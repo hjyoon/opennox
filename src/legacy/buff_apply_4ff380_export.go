@@ -7,21 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func buffApplyRuntime4FF380() server.BuffApplyRuntime4FF380 {
-	return server.BuffApplyRuntime4FF380{
-		BuffOff: func(unit *server.Object, buff server.EnchantID) int32 {
-			return spellBuffOffLegacy4FF5B0(unit, int32(buff))
-		},
-		ResetPlayerProtection: func(player *server.Player, flags uint32) {
-			Nox_xxx_playerResetProtectionCRC_56F7D0(player.ProtUnitBuffs, int(flags))
-		},
-	}
-}
-
-func buffApplyLegacy4FF380(unit *server.Object, buff int32, duration int16, power int8) {
-	GetServer().S().BuffApply4FF380(unit, buff, duration, power, buffApplyRuntime4FF380())
-}
-
 var buffApplyExportImpl4FF380 = buffApplyLegacy4FF380
 
 func buffApplyExportCall4FF380(unit *server.Object, buff int32, duration int16, power int8) {

@@ -3373,6 +3373,21 @@ NPC targets and observes natural expiry in both client and server.
 The cgo-disabled server reports 307 unresolved references across
 228 names.
 
+### Unit health and enchantment bindings
+
+The original health setter at `4E4560` reads the health owner before
+updating sync state and held-item checksums. The enchantment removal
+at `4FF5B0` masks the active bit, then clears the timer word and
+power byte at their original widths. Health and enchantment service
+bindings compile as Go, and their C entries preserve pointer-width
+health results and signed enchantment arguments.
+
+Strict tests pass for live health owners, buffs, sync fields, and the
+public C entries. The host Warrior replay observes the real stun
+effect and its natural expiry. A second replay applies real unarmed
+damage and kills the stock spider. The cgo-disabled server reports
+293 unresolved references across 223 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -1,0 +1,77 @@
+package legacy
+
+import "github.com/opennox/opennox/v1/server"
+
+func resetUnitBuffProtection(player *server.Player, flags uint32) {
+	setPlayerProtectedStat(player.ProtUnitBuffs, flags)
+}
+
+func spellBuffOffRuntime4FF5B0() server.SpellBuffOffRuntime4FF5B0 {
+	return server.SpellBuffOffRuntime4FF5B0{
+		ResetPlayerProtection: resetUnitBuffProtection,
+	}
+}
+
+func spellBuffOffLegacy4FF5B0(unit *server.Object, buff int32) int32 {
+	return GetServer().S().SpellBuffOff4FF5B0(unit, buff, spellBuffOffRuntime4FF5B0())
+}
+
+func buffApplyRuntime4FF380() server.BuffApplyRuntime4FF380 {
+	return server.BuffApplyRuntime4FF380{
+		BuffOff: func(unit *server.Object, buff server.EnchantID) int32 {
+			return spellBuffOffLegacy4FF5B0(unit, int32(buff))
+		},
+		ResetPlayerProtection: resetUnitBuffProtection,
+	}
+}
+
+func buffApplyLegacy4FF380(unit *server.Object, buff int32, duration int16, power int8) {
+	GetServer().S().BuffApply4FF380(unit, buff, duration, power, buffApplyRuntime4FF380())
+}
+
+func unitBuffClearRuntime4FF580() server.UnitBuffClearRuntime4FF580 {
+	return server.UnitBuffClearRuntime4FF580{
+		ResetPlayerProtection: resetUnitBuffProtection,
+	}
+}
+
+func unitBuffClearLegacy4FF580(unit *server.Object) {
+	unit.UnitBuffClear4FF580(unitBuffClearRuntime4FF580())
+}
+
+func unitBuffUpdateRuntime4FF620(srv Server) server.UnitBuffUpdateRuntime4FF620 {
+	return server.UnitBuffUpdateRuntime4FF620{
+		DamageClear: unitDamageClearCall4EE5E0,
+		IncrementElimDeath: func(unit *server.Object) {
+			srv.PlayerIncrementElimDeath4D8D40(unit)
+		},
+		BuffOff: func(unit *server.Object, buff server.EnchantID) {
+			_ = spellBuffOffLegacy4FF5B0(unit, int32(buff))
+		},
+	}
+}
+
+func unitBuffUpdateLegacy4FF620(unit *server.Object) {
+	srv := GetServer()
+	srv.S().UnitBuffUpdate4FF620(unit, unitBuffUpdateRuntime4FF620(srv))
+}
+
+func unitBuffTimerLegacy4FF550(unit *server.Object, buff int32) uint32 {
+	return unit.UnitBuffTimer4FF550(buff)
+}
+
+func unitBuffPowerLegacy4FF570(unit *server.Object, buff int32) uint8 {
+	return unit.UnitBuffPower4FF570(buff)
+}
+
+func Nox_xxx_buffApplyTo_4FF380(a1 *server.Object, a2 server.EnchantID, dur int, power int) {
+	buffApplyLegacy4FF380(a1, int32(a2), int16(dur), int8(power))
+}
+
+func Nox_xxx_spellBuffOff_4FF5B0(a1 *server.Object, a2 server.EnchantID) {
+	_ = spellBuffOffLegacy4FF5B0(a1, int32(a2))
+}
+
+func Nox_xxx_unitRaise_4E46F0(a1 *server.Object, a2 float32) {
+	a1.Raise(a2)
+}

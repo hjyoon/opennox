@@ -7,18 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func spellBuffOffRuntime4FF5B0() server.SpellBuffOffRuntime4FF5B0 {
-	return server.SpellBuffOffRuntime4FF5B0{
-		ResetPlayerProtection: func(player *server.Player, flags uint32) {
-			Nox_xxx_playerResetProtectionCRC_56F7D0(player.ProtUnitBuffs, int(flags))
-		},
-	}
-}
-
-func spellBuffOffLegacy4FF5B0(unit *server.Object, buff int32) int32 {
-	return GetServer().S().SpellBuffOff4FF5B0(unit, buff, spellBuffOffRuntime4FF5B0())
-}
-
 var spellBuffOffExportImpl4FF5B0 = spellBuffOffLegacy4FF5B0
 
 func spellBuffOffExportCall4FF5B0(unit *server.Object, buff int32) int32 {

@@ -7,10 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func unitBuffPowerLegacy4FF570(unit *server.Object, buff int32) uint8 {
-	return unit.UnitBuffPower4FF570(buff)
-}
-
 var unitBuffPowerExportImpl4FF570 = unitBuffPowerLegacy4FF570
 
 func unitBuffPowerExportCall4FF570(unit *server.Object, buff int32) uint8 {

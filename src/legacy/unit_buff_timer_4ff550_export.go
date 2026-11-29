@@ -7,10 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func unitBuffTimerLegacy4FF550(unit *server.Object, buff int32) uint32 {
-	return unit.UnitBuffTimer4FF550(buff)
-}
-
 var unitBuffTimerExportImpl4FF550 = unitBuffTimerLegacy4FF550
 
 func unitBuffTimerExportCall4FF550(unit *server.Object, buff int32) uint32 {

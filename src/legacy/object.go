@@ -746,15 +746,6 @@ func nox_xxx_action_4DA9F0(obj *nox_object_t) *C.uint32_t {
 	Nox_xxx_action_4DA9F0(asObjectS(obj))
 	return (*C.uint32_t)(unsafe.Pointer(obj))
 }
-func Nox_xxx_buffApplyTo_4FF380(a1 *server.Object, a2 server.EnchantID, dur int, power int) {
-	buffApplyLegacy4FF380(a1, int32(a2), int16(dur), int8(power))
-}
-func Nox_xxx_spellBuffOff_4FF5B0(a1 *server.Object, a2 server.EnchantID) {
-	_ = spellBuffOffLegacy4FF5B0(a1, int32(a2))
-}
-func Nox_xxx_unitRaise_4E46F0(a1 *server.Object, a2 float32) {
-	a1.Raise(a2)
-}
 func objectRaiseC(a1 *server.Object, a2 float32) {
 	defer pinObjectForC(a1)()
 	C.nox_xxx_unitRaise_4E46F0(asObjectC(a1), C.float(a2))

@@ -20,18 +20,7 @@ typedef struct {
 } special_death_player_update_54e460;
 _Static_assert(sizeof(special_death_player_update_54e460)==(sizeof(void*)==4?556:656),"complete PlayerUpdate allocation");
 
-static void special_death_old_54e460(void(*fn)(int),nox_object_t* u){fn((int)(uintptr_t)u);}
-static void special_death_native_54e460(void(*fn)(nox_object_t*),nox_object_t* u){fn(u);}
-#define SPECIAL_DEATH_CALL_54E460(fn,u) _Generic(&(fn),void(*)(int):special_death_old_54e460,void(*)(nox_object_t*):special_death_native_54e460)(&(fn),u)
 #define SPECIAL_DEATH_ABI_54E460(fn) _Generic(&(fn),void(*)(int):32,void(*)(nox_object_t*):64)
-static void special_death_public_54e460(int entry,nox_object_t* u){
- switch(entry){
- case 0:SPECIAL_DEATH_CALL_54E460(nox_xxx_dieMarker_54E460,u);break;
- case 1:SPECIAL_DEATH_CALL_54E460(nox_xxx_dieBoulder_54E4B0,u);break;
- case 2:SPECIAL_DEATH_CALL_54E460(nox_xxx_dieMonsterGen_54E630,u);break;
- case 3:SPECIAL_DEATH_CALL_54E460(sub_4D61B0,u);break;
- }
-}
 enum {
  special_marker_abi_54e460 = SPECIAL_DEATH_ABI_54E460(nox_xxx_dieMarker_54E460),
  special_boulder_abi_54e460 = SPECIAL_DEATH_ABI_54E460(nox_xxx_dieBoulder_54E4B0),
@@ -76,15 +65,6 @@ static void special_death_object_54e460(nox_object_t* u,uintptr_t* p,uint32_t* w
  p[4]=(uintptr_t)&u->x;p[5]=(uintptr_t)&u->y;p[6]=(uintptr_t)&u->field_27;p[7]=(uintptr_t)&u->field_29;
  w[0]=u->typ_ind;w[1]=u->obj_class;w[2]=u->obj_flags;memcpy(w+3,&u->x,8);memcpy(w+5,&u->field_27,4);w[6]=u->field_29;
 }
-static void special_death_player_54e460(nox_object_t* u,uintptr_t* p,uint32_t* w){
- special_death_player_update_54e460* full=u->data_update;
- nox_player_update_data_t* d=&full->prefix;nox_playerInfo* player=d->player;
- p[0]=(uintptr_t)d;p[1]=(uintptr_t)player;
- for(int i=0;i<4;i++)p[2+i]=(uintptr_t)d->field_29[i];
- p[6]=(uintptr_t)&player->field_4668;p[7]=(uintptr_t)&player->field_4692;
- p[8]=(uintptr_t)&full->lives;p[9]=(uintptr_t)&full->frame137;
- w[0]=player->field_4668;w[1]=player->field_4692;w[2]=full->lives;w[3]=full->frame137;
-}
 static void special_death_generator_54e460(nox_object_t* u,uintptr_t* p,uint32_t* w){
  nox_monster_generator_update_data_t* d=u->data_update;
  p[0]=(uintptr_t)d;p[1]=(uintptr_t)&d->pre_collision[2];p[2]=(uintptr_t)&d->pre_collision[3];p[3]=(uintptr_t)d->objects[0];
@@ -97,10 +77,25 @@ static void special_death_audio_54e460(uint32_t id,nox_object_t* u){nox_xxx_aud_
 */
 import "C"
 
-import "github.com/opennox/opennox/v1/server"
+import (
+	"runtime"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
+)
 
 func specialDeathOriginalC54E460(entry int, source *server.Object) {
-	C.special_death_public_54e460(C.int(entry), asObjectC(source))
+	unit := asObjectC(source)
+	switch int32(entry) {
+	case 0:
+		C.nox_xxx_dieMarker_54E460(unit)
+	case 1:
+		C.nox_xxx_dieBoulder_54E4B0(unit)
+	case 2:
+		C.nox_xxx_dieMonsterGen_54E630(unit)
+	case 3:
+		C.sub_4D61B0(unit)
+	}
 }
 
 func specialDeathOriginalABI54E460(entry int) int {
@@ -137,15 +132,20 @@ func specialDeathOriginalObject54E460(unit *server.Object) (pointers [8]uintptr,
 }
 
 func specialDeathOriginalPlayer54E460(unit *server.Object) (pointers [10]uintptr, words [4]uint32) {
-	var p [10]C.uintptr_t
-	var w [4]C.uint32_t
-	C.special_death_player_54e460(asObjectC(unit), &p[0], &w[0])
-	for i := range p {
-		pointers[i] = uintptr(p[i])
+	full := (*C.special_death_player_update_54e460)(asObjectC(unit).data_update)
+	update := &full.prefix
+	player := update.player
+	pointers[0] = uintptr(unsafe.Pointer(update))
+	pointers[1] = uintptr(unsafe.Pointer(player))
+	for i, item := range update.field_29 {
+		pointers[2+i] = uintptr(unsafe.Pointer(item))
 	}
-	for i := range w {
-		words[i] = uint32(w[i])
-	}
+	pointers[6] = uintptr(unsafe.Pointer(&player.field_4668))
+	pointers[7] = uintptr(unsafe.Pointer(&player.field_4692))
+	pointers[8] = uintptr(unsafe.Pointer(&full.lives))
+	pointers[9] = uintptr(unsafe.Pointer(&full.frame137))
+	words = [4]uint32{uint32(player.field_4668), uint32(player.field_4692), uint32(full.lives), uint32(full.frame137)}
+	runtime.KeepAlive(unit)
 	return
 }
 

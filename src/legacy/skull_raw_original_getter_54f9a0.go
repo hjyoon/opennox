@@ -16,24 +16,6 @@ typedef struct {
 typedef struct {int32_t damage,field4;} skull_original_collide_54f9a0;
 _Static_assert(sizeof(skull_original_data_54f9a0)==52,"independent Skull update width");
 _Static_assert(sizeof(skull_original_collide_54f9a0)==8,"independent projectile collide width");
-static int skull_old_int_54f9a0(int(*f)(int),nox_object_t* u){return f((int)(uintptr_t)u);}
-static int skull_native_int_54f9a0(int(*f)(nox_object_t*),nox_object_t* u){return f(u);}
-static void skull_old_void_54f9a0(void(*f)(int),nox_object_t* u){f((int)(uintptr_t)u);}
-static void skull_native_void_54f9a0(void(*f)(nox_object_t*),nox_object_t* u){f(u);}
-static void skull_old_num_54f9a0(void(*f)(int,int),nox_object_t* u,uint32_t n){f((int)(uintptr_t)u,(int32_t)n);}
-static void skull_native_num_54f9a0(void(*f)(nox_object_t*,int),nox_object_t* u,uint32_t n){f(u,(int32_t)n);}
-static void skull_old_pair_54f9a0(void(*f)(int,int),nox_object_t* a,nox_object_t* b){f((int)(uintptr_t)a,(int)(uintptr_t)b);}
-static void skull_native_pair_54f9a0(void(*f)(nox_object_t*,nox_object_t*),nox_object_t* a,nox_object_t* b){f(a,b);}
-static uint32_t skull_public_54f9a0(int entry,nox_object_t* source,nox_object_t* target,uint32_t id){
- switch(entry){
- case 0:return (uint32_t)_Generic(&nox_xxx_updateShootingTrap_54F9A0,int(*)(int):skull_old_int_54f9a0,int(*)(nox_object_t*):skull_native_int_54f9a0)(&nox_xxx_updateShootingTrap_54F9A0,source);
- case 1:_Generic(&nox_xxx_createArrowTrapProjectile_54FA80,void(*)(int,int):skull_old_num_54f9a0,void(*)(nox_object_t*,int):skull_native_num_54f9a0)(&nox_xxx_createArrowTrapProjectile_54FA80,source,id);break;
- case 2:_Generic(&sub_54FBB0,void(*)(int):skull_old_void_54f9a0,void(*)(nox_object_t*):skull_native_void_54f9a0)(&sub_54FBB0,source);break;
- case 3:return (uint32_t)_Generic(&sub_54FBF0,int(*)(int):skull_old_int_54f9a0,int(*)(nox_object_t*):skull_native_int_54f9a0)(&sub_54FBF0,source);
- case 4:_Generic(&nox_xxx_unitIsAttackReachable_54FC50,void(*)(int,int):skull_old_pair_54f9a0,void(*)(nox_object_t*,nox_object_t*):skull_native_pair_54f9a0)(&nox_xxx_unitIsAttackReachable_54FC50,target,source);break;
- }
- return 0;
-}
 enum {
  skull_update_abi_54f9a0 = _Generic(&nox_xxx_updateShootingTrap_54F9A0,int(*)(int):32,int(*)(nox_object_t*):64),
  skull_create_abi_54f9a0 = _Generic(&nox_xxx_createArrowTrapProjectile_54FA80,void(*)(int,int):32,void(*)(nox_object_t*,int):64),
@@ -73,7 +55,20 @@ import "C"
 import "github.com/opennox/opennox/v1/server"
 
 func skullOriginalC54F9A0(entry int, source, target *server.Object, projectile uint32) uint32 {
-	return uint32(C.skull_public_54f9a0(C.int(entry), asObjectC(source), asObjectC(target), C.uint32_t(projectile)))
+	unit := asObjectC(source)
+	switch int32(entry) {
+	case 0:
+		return uint32(C.nox_xxx_updateShootingTrap_54F9A0(unit))
+	case 1:
+		C.nox_xxx_createArrowTrapProjectile_54FA80(unit, C.int(int32(projectile)))
+	case 2:
+		C.sub_54FBB0(unit)
+	case 3:
+		return uint32(C.sub_54FBF0(unit))
+	case 4:
+		C.nox_xxx_unitIsAttackReachable_54FC50(asObjectC(target), unit)
+	}
+	return 0
 }
 
 // The marker distinguishes the signed32 and typed-pointer public prototypes

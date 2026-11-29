@@ -31,18 +31,6 @@ static void* regeneration_raw_bad_4e01d0(void* heap,size_t guard) {return (void*
 
 typedef void (*regeneration_raw_old_4e01d0)(int,int);
 typedef void (*regeneration_raw_native_4e01d0)(void*,nox_object_t*);
-static void regeneration_raw_old_call_4e01d0(regeneration_raw_old_4e01d0 fn,void* effect,nox_object_t* item) {
- fn((int)(uintptr_t)effect,(int)(uintptr_t)item);
-}
-static void regeneration_raw_native_call_4e01d0(regeneration_raw_native_4e01d0 fn,void* effect,nox_object_t* item) {
- fn(effect,item);
-}
-static void regeneration_raw_public_4e01d0(void* effect,nox_object_t* item) {
- _Generic(&nox_xxx_effectRegeneration_4E01D0,
-  regeneration_raw_old_4e01d0:regeneration_raw_old_call_4e01d0,
-  regeneration_raw_native_4e01d0:regeneration_raw_native_call_4e01d0)
- (&nox_xxx_effectRegeneration_4E01D0,effect,item);
-}
 enum { regeneration_raw_abi_4e01d0 = _Generic(&nox_xxx_effectRegeneration_4E01D0,regeneration_raw_old_4e01d0:1,regeneration_raw_native_4e01d0:2) };
 static uintptr_t regeneration_raw_layout_4e01d0(int index) {
  switch(index) {
@@ -105,5 +93,5 @@ func regenerationRawInitialC4E01D0(base unsafe.Pointer, kind int) uintptr {
 }
 
 func regenerationRawPublic4E01D0(effect, item unsafe.Pointer) {
-	C.regeneration_raw_public_4e01d0(effect, (*C.nox_object_t)(item))
+	C.nox_xxx_effectRegeneration_4E01D0(effect, (*C.nox_object_t)(item))
 }

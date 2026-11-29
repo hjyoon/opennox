@@ -10,19 +10,6 @@ package legacy
 #include "GAME4.h"
 #include "GAME5.h"
 
-static int simple_polyp_old_int_54cae0(int(*fn)(int),nox_object_t* u) {return fn((int)(uintptr_t)u);}
-static int simple_polyp_native_int_54cae0(int(*fn)(nox_object_t*),nox_object_t* u) {return fn(u);}
-static void simple_polyp_old_void_54cae0(void(*fn)(int),nox_object_t* u) {fn((int)(uintptr_t)u);}
-static void simple_polyp_native_void_54cae0(void(*fn)(nox_object_t*),nox_object_t* u) {fn(u);}
-static uint32_t simple_polyp_public_54cae0(int entry,nox_object_t* u) {
- if(entry==0)return (uint32_t)_Generic(&nox_xxx_dieImpEgg_54CAE0,
- int(*)(int):simple_polyp_old_int_54cae0,int(*)(nox_object_t*):simple_polyp_native_int_54cae0)(&nox_xxx_dieImpEgg_54CAE0,u);
- if(entry==1)_Generic(&nox_xxx_diePolyp_54CB10,
- void(*)(int):simple_polyp_old_void_54cae0,void(*)(nox_object_t*):simple_polyp_native_void_54cae0)(&nox_xxx_diePolyp_54CB10,u);
- else _Generic(&nox_xxx_diePotion_54CBB0,
- void(*)(int):simple_polyp_old_void_54cae0,void(*)(nox_object_t*):simple_polyp_native_void_54cae0)(&nox_xxx_diePotion_54CBB0,u);
- return 0;
-}
 enum {
  imp_egg_abi_54cae0 = _Generic(&nox_xxx_dieImpEgg_54CAE0,int(*)(int):32,int(*)(nox_object_t*):64),
  polyp_abi_54cae0 = _Generic(&nox_xxx_diePolyp_54CB10,void(*)(int):32,void(*)(nox_object_t*):64),
@@ -56,7 +43,16 @@ import (
 )
 
 func simplePolypOriginalC54CAE0(entry int, source *server.Object) uint32 {
-	return uint32(C.simple_polyp_public_54cae0(C.int(entry), asObjectC(source)))
+	unit := asObjectC(source)
+	switch int32(entry) {
+	case 0:
+		return uint32(C.nox_xxx_dieImpEgg_54CAE0(unit))
+	case 1:
+		C.nox_xxx_diePolyp_54CB10(unit)
+	default:
+		C.nox_xxx_diePotion_54CBB0(unit)
+	}
+	return 0
 }
 
 func simplePolypOriginalABI54CAE0(entry int) int {

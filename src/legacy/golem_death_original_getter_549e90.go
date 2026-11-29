@@ -8,12 +8,6 @@ package legacy
 #include "GAME3_2.h"
 #include "GAME3_3.h"
 #include "GAME5.h"
-static int golem_old_call_549e90(int(*fn)(int),nox_object_t* u) {return fn((int)(uintptr_t)u);}
-static int golem_native_call_549e90(int(*fn)(nox_object_t*),nox_object_t* u) {return fn(u);}
-#define GOLEM_CALL(fn,u) _Generic(&(fn),int(*)(int):golem_old_call_549e90,int(*)(nox_object_t*):golem_native_call_549e90)(&(fn),u)
-static int golem_public_549e90(int mech,nox_object_t* u) {
- if(mech)return GOLEM_CALL(sub_549E90,u);return GOLEM_CALL(sub_549FA0,u);
-}
 enum {
  golem_mech_abi_549e90 = _Generic(&sub_549E90,int(*)(int):32,int(*)(nox_object_t*):64),
  golem_stone_abi_549e90 = _Generic(&sub_549FA0,int(*)(int):32,int(*)(nox_object_t*):64),
@@ -52,16 +46,16 @@ static nox_object_t* golem_new_549e90(char* name) {return nox_xxx_newObjectByTyp
 */
 import "C"
 import (
-	"github.com/opennox/opennox/v1/server"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 func golemOriginalC549E90(mech bool, unit *server.Object) int32 {
-	n := C.int(0)
 	if mech {
-		n = 1
+		return int32(C.sub_549E90(asObjectC(unit)))
 	}
-	return int32(C.golem_public_549e90(n, asObjectC(unit)))
+	return int32(C.sub_549FA0(asObjectC(unit)))
 }
 func golemOriginalABI549E90(mech bool) int {
 	if mech {

@@ -8,11 +8,6 @@ package legacy
 #include "GAME4.h"
 typedef int (*inversion_inventory_old_4fa4f0)(int,int);
 typedef int32_t (*inversion_inventory_native_4fa4f0)(nox_object_t*,nox_object_t*);
-static int32_t inversion_inventory_call_old_4fa4f0(inversion_inventory_old_4fa4f0 fn,nox_object_t* root,nox_object_t* target){return fn((int)(uintptr_t)root,(int)(uintptr_t)target);}
-static int32_t inversion_inventory_call_native_4fa4f0(inversion_inventory_native_4fa4f0 fn,nox_object_t* root,nox_object_t* target){return fn(root,target);}
-static int32_t inversion_inventory_public_4fa4f0(nox_object_t* root,nox_object_t* target){
- return _Generic(&nox_xxx_checkInversionEffect_4FA4F0,inversion_inventory_old_4fa4f0:inversion_inventory_call_old_4fa4f0,inversion_inventory_native_4fa4f0:inversion_inventory_call_native_4fa4f0)(&nox_xxx_checkInversionEffect_4FA4F0,root,target);
-}
 enum { inversion_inventory_abi_4fa4f0 = _Generic(&nox_xxx_checkInversionEffect_4FA4F0,inversion_inventory_old_4fa4f0:1,inversion_inventory_native_4fa4f0:2) };
 static uintptr_t inversion_inventory_layout_4fa4f0(int field){
  switch(field){
@@ -68,5 +63,5 @@ func inversionInventoryParent4FA4F0(p unsafe.Pointer) unsafe.Pointer {
 }
 
 func inversionInventoryPublic4FA4F0(root, target unsafe.Pointer) int32 {
-	return int32(C.inversion_inventory_public_4fa4f0((*C.nox_object_t)(root), (*C.nox_object_t)(target)))
+	return int32(C.nox_xxx_checkInversionEffect_4FA4F0((*C.nox_object_t)(root), (*C.nox_object_t)(target)))
 }

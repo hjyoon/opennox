@@ -34,7 +34,7 @@ func fireballDefaultRuntime52C790() server.SpellFireballRuntime52C790 {
 		Balance: func(index int32) float64 {
 			return GetServer().S().Balance.FloatInd("FireballSpeedCoeff", int(index))
 		},
-		Sound: func(id int32) int32 { return nox_xxx_spellGetAud44_424800(id, 0) },
+		Sound: func(id int32) int32 { return spellAudio424800(id, 0) },
 		Audio: func(id int32, owner *server.Object) {
 			GetServer().S().Audio.EventObj(sound.ID(id), owner, 0, 0)
 		},

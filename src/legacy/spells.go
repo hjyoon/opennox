@@ -109,9 +109,7 @@ func nox_xxx_spellFlySearchTarget_540610(cpos *C.float2, msl *nox_object_t, sfla
 
 //export nox_xxx_spellGetAud44_424800
 func nox_xxx_spellGetAud44_424800(ind_cgo, a2_cgo int32) int32 {
-	ind := int(ind_cgo)
-	a2 := int(a2_cgo)
-	return int32(int(GetServer().S().Spells.DefByInd(spell.ID(ind)).GetAudio(a2)))
+	return spellAudio424800(ind_cgo, a2_cgo)
 }
 
 //export nox_xxx_spellTitle_424930

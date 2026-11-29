@@ -3745,6 +3745,22 @@ queue, radial, object state, and elevator tests pass. The real
 Warrior elevator completes its player round trip. The cgo-disabled
 server reports 173 unresolved references across 151 names.
 
+### Projectile, trap, and spell effect services
+
+The original spark and projectile trail entries at `53ADC0`
+and `53AEC0` preserve their distinct return and lifetime
+rules. Their Go runtime uses the same direction words, logic
+RNG, spark factory, and collision wake service. Scorch,
+arachnaphobia, trap door, and Undead Killer update providers
+also compile with cgo disabled, while their C entries keep
+their existing argument and result types.
+
+Strict original and live pointer tests pass spark, trail,
+radial push, state changes, and Scorch. The hosted projectile
+replay decodes SentryRay and GreenZap, verifies five ricochets,
+and observes renderer expiry and queue cleanup. The cgo-disabled
+server reports 165 unresolved references across 147 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

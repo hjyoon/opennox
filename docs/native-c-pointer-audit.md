@@ -4737,6 +4737,19 @@ list insertion.
 Go 1.27.4 strict tests covered the mixed signed coordinates, effect
 palette, and ballistic and falling-spark native payloads.
 
+### Go lightning and plasma drawing
+
+Lightning, chain lightning, energy bolts, green bolts and plasma use Go
+for their draw registration, endpoint decoding and rendering. The port
+retains signed packed points, unsigned endpoint words, recursion and
+random order, fractional spline updates and transient spark lifetimes.
+Native line and spline entries continue to use the 32-bit coordinate
+layout and preserve the spline callback ABI.
+
+Go 1.27.4 verified the original forward-difference table and native ray
+payloads. The stock Chain Lightning and Plasma sessions exercised spell
+effects and client rendering.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -47,30 +47,18 @@ int nox_thing_particle_draw_native(nox_draw_viewport_t* a1, nox_drawable* dr);
 void nox_xxx_drawObject_4C4770_draw(nox_draw_viewport_t* vp, nox_drawable* dr, void* img);
 */
 import "C"
-import (
-	"unsafe"
 
+import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 )
 
-func init() {
-	registerLegacyDraw("LightningDraw", C.nox_thing_lightning_draw, nox_thing_lightning_draw, 0, nil)
-	registerLegacyDraw("ChainLightningBoltDraw", C.nox_thing_chain_lightning_bolt_draw, nox_thing_chain_lightning_bolt_draw, 0, nil)
-	registerLegacyDraw("EnergyBoltDraw", C.nox_thing_energy_bolt_draw, nox_thing_energy_bolt_draw, 0, nil)
-	registerLegacyDraw("GreenBoltDraw", C.nox_thing_green_bolt_draw, nox_thing_green_bolt_draw, 0, nil)
-	registerLegacyDraw("PlasmaDraw", C.nox_thing_plasma_draw, nox_thing_plasma_draw, 0, nil)
-}
-
-func registerLegacyDraw[V any, R ~int32](name string, addr unsafe.Pointer, fn func(*V, *nox_drawable) R, kind int, parse client.ThingFieldFunc) {
-	client.RegisterDraw(name, addr, kind, parse)
-	bindLegacyDraw(addr, fn)
-}
-
-func bindLegacyDraw[V any, R ~int32](addr unsafe.Pointer, fn func(*V, *nox_drawable) R) {
-	client.BindDrawGo(addr, func(vp *noxrender.Viewport, dr *client.Drawable) int32 {
-		return int32(fn((*V)(vp.C()), (*nox_drawable)(dr.C())))
-	})
+var rayDrawIDs = rayDrawIdentities{
+	lightning: C.nox_thing_lightning_draw,
+	chain:     C.nox_thing_chain_lightning_bolt_draw,
+	energy:    C.nox_thing_energy_bolt_draw,
+	green:     C.nox_thing_green_bolt_draw,
+	plasma:    C.nox_thing_plasma_draw,
 }
 
 var clientDefaultDrawID = C.nox_thing_debug_draw

@@ -16,7 +16,6 @@ import (
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -333,15 +332,10 @@ func sub_4BE610() C.int {
 
 //export sub_4BE800
 func sub_4BE800(value C.int) C.int {
-	*g2ServerWord(1316980) = uint32(value)
-	return value
+	return C.int(setPlasmaColor(int32(value)))
 }
 
 //export sub_4BE810
 func sub_4BE810(a, b, c C.int, d C.char) C.char {
-	*g2ServerWord(1316988) = uint32(a)
-	*g2ServerWord(1316984) = uint32(b)
-	*g2ServerWord(1316992) = uint32(c)
-	*memmap.PtrUint8(0x5D4594, 1316996) = byte(d)
-	return d
+	return C.char(setPlasmaHalo(int32(a), int32(b), int32(c), byte(d)))
 }

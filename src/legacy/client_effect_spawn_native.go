@@ -95,29 +95,9 @@ func nox_xxx_makePointFxCli_499610(typeID, count, maxSpeed, minLifetime, x, y C.
 	return C.int(makePointFX499610(int32(typeID), int32(count), int32(maxSpeed), int32(minLifetime), int32(x), int32(y)))
 }
 
-func setElectricSparkTrajectory(dr *client.Drawable, x, y int32, angleLine int32) {
-	state := dr.UnionEffect()
-	state.Field_108, state.Field_109 = uint32(x)<<12, uint32(y)<<12
-	dr.Field_74_4 = byte(drawFXRandom(0, 255, angleLine))
-	state.Field_110 = uint32(drawFXRandom(1, 3000, angleLine+3))
-	state.Field_112 = gameFrame() + uint32(drawFXRandom(5, 20, angleLine+6))
-	state.Field_111 = gameFrame()
-}
-
 //export nox_xxx_drawEnergyBolt_499710
 func nox_xxx_drawEnergyBolt_499710(x, y C.int, z C.short, typeID C.int) C.int {
-	for range 2 {
-		dr := nox_xxx_spriteLoadAdd_45A360_drawable(int32(typeID), int32(x), int32(y))
-		if dr == nil {
-			continue
-		}
-		d := asDrawable(dr)
-		setElectricSparkTrajectory(d, int32(x), int32(y), 268)
-		d.ZVal = uint16(int32(z) + drawFXRandom(0, 20, 279))
-		d.VelZ = int8(drawFXRandom(0, 4, 280))
-		nox_xxx_sprite_45A110_drawable(dr)
-	}
-	return 0
+	return C.int(spawnEnergyBoltSparks(int32(x), int32(y), int16(z), int32(typeID)))
 }
 
 func setFallingSparkPayload(dr *client.Drawable, origin *C.int2, z uint16, velocity int8, fade byte) {
@@ -151,29 +131,7 @@ func sub_499950(typeID C.int, spawn, origin *C.int2, z C.ushort, velocity C.char
 
 //export nox_xxx_makeLightningParticles_4999D0
 func nox_xxx_makeLightningParticles_4999D0(typeID C.int, from, to *C.int2) C.int {
-	dx, dy := int32(to.field_0-from.field_0), int32(to.field_4-from.field_4)
-	squared := dx*dx + dy*dy
-	if squared <= 0 {
-		return 0
-	}
-	length := int32(math.Sqrt(float64(squared)))
-	at := drawFXRandom(0, length, 437)
-	step := at
-	for at <= length {
-		x := int32(from.field_0) + dx*at/length
-		y := int32(from.field_4) + dy*at/length
-		dr := nox_xxx_spriteLoadAdd_45A360_drawable(int32(typeID), x, y)
-		if dr != nil {
-			d := asDrawable(dr)
-			setElectricSparkTrajectory(d, x, y, 458)
-			d.ZVal = uint16(drawFXRandom(15, 30, 471))
-			d.VelZ = int8(drawFXRandom(-4, 4, 472))
-			nox_xxx_sprite_45A110_drawable(dr)
-		}
-		step = drawFXRandom(8, 100, 439)
-		at += step
-	}
-	return C.int(step)
+	return C.int(makeLightningParticles(int32(typeID), (*rayPoint)(unsafe.Pointer(from)), (*rayPoint)(unsafe.Pointer(to))))
 }
 
 //export nox_xxx_draw_499E70

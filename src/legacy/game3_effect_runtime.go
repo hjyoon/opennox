@@ -3,6 +3,7 @@ package legacy
 import (
 	"encoding/binary"
 	"image"
+	"math"
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -199,4 +200,52 @@ func makePointFX499610(typeID, count, maxSpeed, minLifetime, x, y int32) int32 {
 		GetClient().Cli().Objs.List34Add(d)
 	}
 	return count
+}
+
+func setElectricSparkTrajectory(dr *client.Drawable, x, y int32, angleLine int32) {
+	state := dr.UnionEffect()
+	state.Field_108, state.Field_109 = uint32(x)<<12, uint32(y)<<12
+	dr.Field_74_4 = byte(drawFXRandom(0, 255, angleLine))
+	state.Field_110 = uint32(drawFXRandom(1, 3000, angleLine+3))
+	state.Field_112 = gameFrame() + uint32(drawFXRandom(5, 20, angleLine+6))
+	state.Field_111 = gameFrame()
+}
+
+func spawnEnergyBoltSparks(x, y int32, z int16, typeID int32) int32 {
+	for range 2 {
+		d := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(typeID), image.Pt(int(x), int(y)))
+		if d == nil {
+			continue
+		}
+		setElectricSparkTrajectory(d, x, y, 268)
+		d.ZVal = uint16(int32(z) + drawFXRandom(0, 20, 279))
+		d.VelZ = int8(drawFXRandom(0, 4, 280))
+		GetClient().Cli().Objs.List34Add(d)
+	}
+	return 0
+}
+
+func makeLightningParticles(typeID int32, from, to *rayPoint) int32 {
+	dx, dy := to.field_0-from.field_0, to.field_4-from.field_4
+	squared := dx*dx + dy*dy
+	if squared <= 0 {
+		return 0
+	}
+	length := int32(math.Sqrt(float64(squared)))
+	at := drawFXRandom(0, length, 437)
+	step := at
+	for at <= length {
+		x := from.field_0 + dx*at/length
+		y := from.field_4 + dy*at/length
+		d := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(typeID), image.Pt(int(x), int(y)))
+		if d != nil {
+			setElectricSparkTrajectory(d, x, y, 458)
+			d.ZVal = uint16(drawFXRandom(15, 30, 471))
+			d.VelZ = int8(drawFXRandom(-4, 4, 472))
+			GetClient().Cli().Objs.List34Add(d)
+		}
+		step = drawFXRandom(8, 100, 439)
+		at += step
+	}
+	return step
 }

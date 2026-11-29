@@ -1,6 +1,11 @@
 name: Build and release
 on:
   workflow_dispatch:
+    inputs:
+      windows_archive_run:
+        description: Verify Windows packaging using the executables from this build run
+        type: string
+        default: ''
   push:
     branches:
       - main
@@ -16,6 +21,8 @@ on:
       - docker/**
       - scripts/go.sh
       - scripts/go.ps1
+      - scripts/check-windows-archive.py
+      - scripts/bundle-windows-runtime.ps1
       - snap/**
       - src/**
       - go.work*
@@ -33,6 +40,7 @@ env:
 jobs:
   native_products:
     name: Build ${{ matrix.os }}/${{ matrix.arch }}
+    if: ${{ !inputs.windows_archive_run }}
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.image || '' }}
     timeout-minutes: 45
@@ -104,7 +112,7 @@ jobs:
           install: >-
             mingw-w64-${{ matrix.mingw }}-clang
             mingw-w64-${{ matrix.mingw }}-llvm
-            mingw-w64-${{ matrix.mingw }}-SDL2
+            mingw-w64-${{ matrix.mingw }}-sdl2-compat
             mingw-w64-${{ matrix.mingw }}-openal
 
       - name: Locate Windows toolchain
@@ -177,27 +185,7 @@ jobs:
         working-directory: src
         run: |
           $ErrorActionPreference = 'Stop'
-          $libraries = $env:MINGW_DIR
-          # Include every DLL in the compiler prefix that the products import.
-          $pending = [Collections.Generic.Queue[string]]::new()
-          $included = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-          foreach ($product in (Get-ChildItem -LiteralPath $env:PRODUCT_DIR -Filter 'opennox*.exe')) {
-            $pending.Enqueue($product.FullName)
-          }
-          while ($pending.Count) {
-            $file = $pending.Dequeue()
-            Write-Host "Reading imports from $(Split-Path -Leaf $file)"
-            $imports = & "$libraries/bin/llvm-objdump.exe" -p $file
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            foreach ($entry in $imports | Select-String '^\s+DLL Name:\s+(\S+)') {
-              $name = $entry.Matches[0].Groups[1].Value
-              $dependency = Join-Path "$libraries/bin" $name
-              if ((Test-Path -LiteralPath $dependency) -and $included.Add($name)) {
-                Copy-Item -LiteralPath $dependency -Destination $env:PRODUCT_DIR
-                $pending.Enqueue($dependency)
-              }
-            }
-          }
+          & ..\scripts\bundle-windows-runtime.ps1 -ProductDirectory $env:PRODUCT_DIR -ToolchainDirectory $env:MINGW_DIR
           Copy-Item ../CHANGELOG.md, ../LICENSE $env:PRODUCT_DIR
           New-Item -ItemType Directory -Force $env:ARCHIVE_DIR | Out-Null
           Compress-Archive -Path "$env:PRODUCT_DIR/*" -DestinationPath "$env:ARCHIVE_DIR/OpenNox-windows-$env:TARGET_ARCH.zip"
@@ -214,67 +202,61 @@ jobs:
         timeout-minutes: 4
         shell: pwsh
         run: |
-          @'
-          import ctypes
-          import os
-          from pathlib import Path
-          import subprocess
-          import tempfile
-          import zipfile
+          python scripts/check-windows-archive.py "$env:ARCHIVE_DIR/OpenNox-windows-$env:TARGET_ARCH.zip" --arch $env:TARGET_ARCH --toolchain-bin "$env:MINGW_DIR/bin"
+          exit $LASTEXITCODE
 
-          # Inherit SEM_FAILCRITICALERRORS and SEM_NOGPFAULTERRORBOX in the children.
-          kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-          kernel.SetErrorMode(kernel.GetErrorMode() | 0x0003)
-
-          runtime = Path(os.environ["MINGW_DIR"]) / "bin"
-          environment = dict(os.environ)
-          environment["PATH"] = os.pathsep.join(
-              entry for entry in environment["PATH"].split(os.pathsep)
-              if Path(entry) != runtime
-          )
-          environment["GODEBUG"] = ",".join(
-              setting for setting in (environment.get("GODEBUG"), "inittrace=1") if setting
-          )
-          archive = Path(os.environ["ARCHIVE_DIR"]) / f'OpenNox-windows-{os.environ["TARGET_ARCH"]}.zip'
-          failures = []
-          with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as extracted:
-              directory = Path(extracted)
-              with zipfile.ZipFile(archive) as bundle:
-                  bundle.extractall(directory)
-              products = sorted(directory.glob("opennox*.exe"))
-              if len(products) != 6:
-                  raise SystemExit(f"Expected six Windows products, found {len(products)}")
-              for product in products:
-                  print(f"Starting {product.name} -h", flush=True)
-                  with tempfile.TemporaryFile() as log:
-                      try:
-                          result = subprocess.run(
-                              [str(product), "-h"], cwd=directory, env=environment,
-                              stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                              creationflags=subprocess.CREATE_NO_WINDOW, timeout=25,
-                          )
-                          if result.returncode == 0:
-                              print(f"{product.name} help passed", flush=True)
-                              continue
-                          status = f"exit {result.returncode:#x}"
-                      except subprocess.TimeoutExpired:
-                          status = "timed out after 25 seconds"
-                      except OSError as err:
-                          status = str(err)
-                      log.seek(0, os.SEEK_END)
-                      log.seek(max(0, log.tell() - 8000))
-                      print(log.read().decode(errors="replace"), flush=True)
-                      print(f"{product.name} help failed: {status}", flush=True)
-                      failures.append(product.name)
-          if failures:
-              raise SystemExit(f"Windows startup failed for {', '.join(failures)}")
-          '@ | python -
+  windows_archive_diagnostics:
+    name: Verify Windows/${{ matrix.arch }} archive packaging
+    if: ${{ inputs.windows_archive_run }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: windows-2025, msystem: CLANG64, mingw: clang-x86_64 }
+          - { arch: arm64, runner: windows-11-arm, msystem: CLANGARM64, mingw: clang-aarch64 }
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.windows_archive_run }}
+          name: opennox-build-windows-${{ matrix.arch }}
+          path: ${{ runner.temp }}/opennox-archive
+      - uses: msys2/setup-msys2@v2.33.0
+        with:
+          msystem: ${{ matrix.msystem }}
+          update: true
+          install: >-
+            mingw-w64-${{ matrix.mingw }}-llvm
+            mingw-w64-${{ matrix.mingw }}-sdl3
+      - name: Locate Windows runtime libraries
+        shell: msys2 {0}
+        run: |
+          set -eu
+          echo "MINGW_DIR=$(cygpath -m "$MINGW_PREFIX")" >> "$GITHUB_ENV"
+      - name: Repackage and start the retained executables
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $products = Join-Path $env:RUNNER_TEMP 'opennox-retained-products'
+          Expand-Archive -LiteralPath "$env:RUNNER_TEMP/opennox-archive/OpenNox-windows-${{ matrix.arch }}.zip" -DestinationPath $products
+          & .\scripts\bundle-windows-runtime.ps1 -ProductDirectory $products -ToolchainDirectory $env:MINGW_DIR
+          $archive = Join-Path $env:RUNNER_TEMP 'opennox-retained-repackaged.zip'
+          Compress-Archive -Path "$products/*" -DestinationPath $archive
+          python scripts/check-windows-archive.py $archive --arch ${{ matrix.arch }} --toolchain-bin "$env:MINGW_DIR/bin"
           exit $LASTEXITCODE
 
   snapcraft_linux:
     name: Go build for Snapcraft
     runs-on: ${{ matrix.runner }}
-    if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/dev')
+    if: ${{ !inputs.windows_archive_run && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/dev') }}
     strategy:
       fail-fast: false
       matrix:
@@ -307,7 +289,7 @@ jobs:
   docker_server:
     name: Docker server build
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/dev') || (github.ref == 'refs/heads/ci_tests')
+    if: ${{ !inputs.windows_archive_run && (startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/ci_tests') }}
     strategy:
       fail-fast: true
 

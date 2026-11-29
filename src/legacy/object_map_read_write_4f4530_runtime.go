@@ -172,3 +172,7 @@ func objectMapReadWriteNative4F4530(
 			},
 		})
 }
+
+func objectMapScriptHandlerNative4F4530(object *server.Object, context unsafe.Pointer) int32 {
+	return scriptHandlerXferRuntime4F5580(&object.ScriptPickup, context)
+}

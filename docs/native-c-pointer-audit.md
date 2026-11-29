@@ -3967,6 +3967,20 @@ references across 113 names.
   and dequip cycles produced matching server, cached and client armor
   values at every checkpoint.
 
+### Map scripts, object transfer and journal state
+
+- The read-only script initializer at GAME.EXE `004F5540` passes the
+  active cryptfile handle to the same map script scanner. The Go handle,
+  read admission, script flag check, and callback store preserve their
+  order. The C entry resolves the same file owner.
+- Generator type lookup keeps the initialization before the nil unit gate
+  at `0051A509`. Monster references resolve directly against native
+  object and waypoint owners. Script handler and object transfer fixtures
+  exercised native pointers, field order, and exact wire bytes.
+- The host journal recomputes its height from the Go journal list and
+  renderer. C entry points still call the same implementation. Player
+  journal add, mutation, and network tests passed with strict checking.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

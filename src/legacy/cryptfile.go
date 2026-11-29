@@ -15,7 +15,7 @@ import (
 
 //export nox_crypt_IsReadOnly
 func nox_crypt_IsReadOnly() int32 {
-	return int32(bool2int(cryptfile.Global().ReadOnly()))
+	return scriptReadOnly4F5540()
 }
 
 //export nox_xxx_cryptSetTypeMB_426A50
@@ -49,7 +49,7 @@ func nox_xxx_cryptClose_4269F0() {
 
 //export nox_xxx_mapgenGetSomeFile_426A60
 func nox_xxx_mapgenGetSomeFile_426A60() *C.FILE {
-	return NewFileHandle(cryptfile.Global().File.File)
+	return (*C.FILE)(scriptFile4F5540())
 }
 
 //export nox_xxx_cryptSeekCur_40E0A0

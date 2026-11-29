@@ -185,3 +185,5 @@ func Nox_xxx_XFerMonsterGenNative4F7130(
 ) int32 {
 	return monsterGeneratorXferNative4F7130(cf, object, monsterGeneratorXferRuntimeDeps4F7130(cf))
 }
+
+var Nox_xxx_xfer_saveObj51DF90 func(cf *cryptfile.CryptFile, a1p *server.Object) int

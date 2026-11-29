@@ -11,18 +11,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Nox_xxx_cliBuildJournalString_469BC0() {
-	nox_xxx_cliBuildJournalString_469BC0()
-}
-
-func journalEntryAddLegacy427500(unit *server.Object, message string, entryType uint16) *server.PlayerJournal {
-	entry := GetServer().S().JournalEntryAdd427500(unit, message, entryType)
-	if entry != nil && unit.ControllingPlayer().PlayerInd == server.HostPlayerIndex {
-		Nox_xxx_cliBuildJournalString_469BC0()
-	}
-	return entry
-}
-
 //export nox_xxx_journalEntryAdd_427490
 func nox_xxx_journalEntryAdd_427490(player *C.nox_playerInfo, message *C.char, entryType C.short) *C.nox_playerInfo_journal {
 	entry := server.JournalEntryAdd427490(

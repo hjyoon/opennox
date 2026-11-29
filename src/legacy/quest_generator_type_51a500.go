@@ -42,7 +42,7 @@ var questGeneratorTypeDepsFactory51A500 = func() questGeneratorTypeDeps51A500 {
 			return memmap.Uint32(0x5D4594, 2388664)
 		},
 		initialize: func() {
-			questGeneratorTypesInitCEntry51A550()
+			questGeneratorTypesInitNative51A550(questGeneratorTypesInitDepsFactory51A550())
 		},
 		generatorName: questGeneratorName51A550,
 		objectType: func(unit *server.Object) uint16 {

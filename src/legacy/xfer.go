@@ -39,7 +39,6 @@ import (
 )
 
 var (
-	Nox_xxx_xfer_saveObj51DF90        func(cf *cryptfile.CryptFile, a1p *server.Object) int
 	Nox_xxx_XFer_ReadShopItem_52A840  func(a1 unsafe.Pointer, a2 int)
 	Nox_xxx_XFer_WriteShopItem_52A5F0 func(a1 unsafe.Pointer)
 )
@@ -185,10 +184,6 @@ func Get_nox_xxx_XFerMover_4F5730() unsafe.Pointer {
 
 func Get_nox_xxx_XFerGlyph_4F5890() unsafe.Pointer {
 	return C.nox_xxx_XFerGlyph_4F5890
-}
-
-func objectMapScriptHandlerNative4F4530(object *server.Object, context unsafe.Pointer) int32 {
-	return scriptHandlerXferRuntime4F5580(&object.ScriptPickup, context)
 }
 
 func Nox_xxx_mapReadWriteObjData_4F4530(a1 *server.Object, a2 int) int {

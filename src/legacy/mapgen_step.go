@@ -40,7 +40,7 @@ func mapgenBuildRooms(theme *C.uint8_t) C.int {
 		return 2
 	}
 	mapgenExpandStartingRooms()
-	if nox_xxx_mapGen_InPrefab2_5266F0(theme) == 0 {
+	if !connectMapgenPrefabs(theme) {
 		return 2
 	}
 	if nox_xxx_mapGenPlacePrefabs_526830(theme) == 0 {

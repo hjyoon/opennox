@@ -5040,6 +5040,13 @@ and starting positions. Placement keeps signed displacement and marker
 coordinates. Strict marker analysis, initial placement, and live position
 tests passed.
 
+### Go prefab hall connections
+
+The generator replaces prefab room outlines and builds straight and
+elbow connectors from the original candidate order. Signed widths,
+registered room pointers and ordered link publication are preserved.
+The native nearest-room, callback and actual-connector fixtures passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

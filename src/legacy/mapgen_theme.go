@@ -15,12 +15,9 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const mapgenThemeWordCount = 0x45c / 4
-
 //export nox_xxx_mapGenSpellIdByName_51E1D0
 func nox_xxx_mapGenSpellIdByName_51E1D0(name *C.nox_cgo_const_char) C.int {
-	full := "SPELL_" + mapgenUppercaseToken(GoStringP(unsafe.Pointer(name)))
-	return C.int(nox_xxx_spellNameToN_4243F0(internCStr(full)))
+	return C.int(mapgenSpellIDByName(GoStringP(unsafe.Pointer(name))))
 }
 
 func mapgenReadThemeSections(theme *[mapgenThemeWordCount]C.int, file *C.FILE) bool {

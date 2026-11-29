@@ -20,24 +20,7 @@ type mapgenExitRoom struct {
 	blocked [4]byte
 }
 
-type mapgenExitDefinition struct {
-	name [60]byte
-	side uint32
-}
-
-type mapgenExitTheme struct {
-	_           [216]byte
-	exits       [4]mapgenExitDefinition
-	exitCount   int32
-	destination [60]byte
-}
-
-var (
-	_ [216]byte = [unsafe.Offsetof(mapgenExitRoom{}.blocked)]byte{}
-	_ [64]byte  = [unsafe.Sizeof(mapgenExitDefinition{})]byte{}
-	_ [472]byte = [unsafe.Offsetof(mapgenExitTheme{}.exitCount)]byte{}
-	_ [476]byte = [unsafe.Offsetof(mapgenExitTheme{}.destination)]byte{}
-)
+var _ [216]byte = [unsafe.Offsetof(mapgenExitRoom{}.blocked)]byte{}
 
 type mapgenExitPlacementAccess struct {
 	selectType func(*byte)

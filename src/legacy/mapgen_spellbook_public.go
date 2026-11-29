@@ -12,12 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	mapGenThemeSpellCountOffset5220E0 = 1096
-	mapGenThemeSpellIDsOffset5220E0   = 548
-	mapGenThemeSpellStride5220E0      = 4
-)
-
 type mapGenSpellbookRuntime5220E0 struct {
 	allocate func() *server.Object
 	release  func(*server.Object)

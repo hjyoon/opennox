@@ -4909,6 +4909,14 @@ and preserves integer arithmetic and draw order. Encrypted integration,
 conditional branches, and the original integer random vectors pass with
 Go 1.27.4 strict pointer checks.
 
+### Go algorithm, spell, and exit theme sections
+
+The theme readers share the Go token stream and operate on the original
+theme fields. They retain bounded names, exit direction and count
+fields, spell enumeration, and the merge-rate and x87-compatible float
+inputs. The encrypted integration and condition tests passed. Optimized
+and unoptimized archived theme and spell-name cases also passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

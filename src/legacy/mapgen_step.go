@@ -14,8 +14,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const mapgenThemeOffset = 1549796
-
 func mapgenThemeHalfGrid() int32 {
 	radius := memmap.Float32(0x5D4594, 1549860)
 	return x87TruncQwordLow(float64(radius) * 0.030743772)

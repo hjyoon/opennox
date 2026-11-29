@@ -4942,6 +4942,14 @@ keep their 64-byte layout, native-width owner and four-byte indices.
 The strict retry, scratch-file, area-record and native pointer tests
 pass with Go 1.27.4.
 
+### Go recursive map generation rooms and halls
+
+The starting rooms, ring skeleton, recursive hall expansion, and hall
+attachment coordinates use the shared Go runtime. They retain the
+original random draws, signed and unsigned widths, directed links,
+collision checks and x87 conversion order. Strict native ring, neighbor,
+merge-rate, coordinate and CRT draw tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -5,30 +5,10 @@ package legacy
 */
 import "C"
 
-import (
-	"math"
-	"unsafe"
-)
-
-func mapGenRoomOffset521B00(room, other *mapgenRoomGeometry, axis int, attach bool, roll func(int32, int32) int32) float64 {
-	span := int32(room.cellDimensions[axis]) - int32(other.cellDimensions[axis])
-	cells := roll(0, span)
-	delta := mulFloat64TowardZero(float64(cells), mapgenCellSize)
-	if attach {
-		edge := math.Float32frombits(uint32(other.position[axis]))
-		return addFloat64TowardZero(float64(edge), -delta)
-	}
-	edge := math.Float32frombits(uint32(room.position[axis]))
-	return addFloat64TowardZero(delta, float64(edge))
-}
+import "unsafe"
 
 func mapGenRoomOffsetNative(room, other *C.nox_mapgen_readonly_room_t, axis int, attach bool) C.float {
-	value := mapGenRoomOffset521B00((*mapgenRoomGeometry)(unsafe.Pointer(room)),
-		(*mapgenRoomGeometry)(unsafe.Pointer(other)), axis, attach, func(low, high int32) int32 {
-			return int32(nox_xxx_mapGenRandFunc_526AC0(C.int(low), C.int(high)))
-		})
-	// Both original callers spill the result to a binary32 coordinate.
-	return C.float(storeFloat32TowardZero(value))
+	return mapgenRoomOffset((*C.uint8_t)(unsafe.Pointer(room)), (*C.uint8_t)(unsafe.Pointer(other)), axis, attach)
 }
 
 //export nox_mapgenRoomRandPosXNative_521B00

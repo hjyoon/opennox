@@ -633,9 +633,6 @@ func Nox_xxx_mapFindPlayerStart_4F7AB0(a2 *server.Object) types.Pointf {
 func Sub_500510(a1 string) {
 	sub_500510((*C.nox_cgo_const_char)(internCStr(a1)))
 }
-func Nox_xxx_mapSwitchLevel_4D12E0_tileFree() {
-	nox_xxx_mapSwitchLevel_4D12E0_tileFree()
-}
 func Sub_57A1E0(a1 *server.Settings2, a2 string, a3 unsafe.Pointer, a4 int, a5 noxflags.GameFlag) {
 	readMapRuleDefaults57A1E0(a1, internCStr(a2), (*C.int)(a3), uint8(a4), uint16(a5))
 }

@@ -47,7 +47,7 @@ func sub_4C5050() { globalStateNativeMutate(10) }
 func sub_481410() { globalStateNativeMutate(11) }
 
 //export sub_51D0E0
-func sub_51D0E0() { globalStateNativeMutate(12) }
+func sub_51D0E0() { Sub_51D0E0() }
 
 //export nox_client_mapZoomIn_4724E0
 func nox_client_mapZoomIn_4724E0() { globalStateNativeMutate(13) }

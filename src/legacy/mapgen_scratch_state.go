@@ -13,8 +13,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const randomMapNameOffset = 197860
-
 func mapgenTileInitState() *[72]byte {
 	return memmap.PtrT[[72]byte](mapgenTileStateBase, mapgenTileIDOffset)
 }
@@ -27,10 +25,6 @@ func nox_xxx_tileInitdataClear_4D3C50(state *C.nox_cgo_const_void) {
 //export sub_4D3C70
 func sub_4D3C70() *C.uchar {
 	return (*C.uchar)(unsafe.Pointer(mapgenTileInitState()))
-}
-
-func Sub_4D42E0(name string) {
-	sub_4D42E0((*C.nox_cgo_const_char)(internCStr(name)))
 }
 
 //export sub_4D42E0

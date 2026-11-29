@@ -173,23 +173,14 @@ func Nox_xxx_allocVoteArray_5066D0() int {
 func Sub_506700() {
 	C.sub_506700()
 }
-func Sub_421B10() {
-	C.sub_421B10()
-}
 func Sub_506720() {
 	C.sub_506720()
 }
 func Sub_50D820() {
 	C.sub_50D820()
 }
-func Sub_51D0E0() {
-	C.sub_51D0E0()
-}
 func Sub_502DF0() {
 	C.sub_502DF0()
-}
-func Sub_481410() {
-	C.sub_481410()
 }
 func Sub_4D7430() int {
 	return int(sub_4D7430())
@@ -228,9 +219,6 @@ func Nox_xxx_teamAssignFlags_418640() {
 func Nox_xxx_toggleAllTeamFlags_418690(a1 int) {
 	nox_xxx_toggleAllTeamFlags_418690(C.int(a1))
 }
-func Sub_410730() {
-	C.sub_410730()
-}
 
 func Sub_50D7E0() {
 	C.sub_50D7E0()
@@ -238,9 +226,6 @@ func Sub_50D7E0() {
 
 func Nox_xxx_playerBotCreate_4FA700(u *server.Object) {
 	C.nox_xxx_playerBotCreate_4FA700(asObjectC(u))
-}
-func Sub_4E5BF0(a1 bool) {
-	cleanupObjectsForMapLoadRuntime_4E5BF0(bool2int(a1))
 }
 
 func Sub_510E20(playerIndex int) {

@@ -213,9 +213,6 @@ func Sub_459D50(a1 int) {
 func Nox_xxx_gui_43E1A0(a1 int) {
 	C.nox_xxx_gui_43E1A0(C.int(a1))
 }
-func Nox_xxx_mapValidateMB_4CF470(a1 string, a2 uint32) int {
-	return int(validateMapFile4CF470(a1, a2))
-}
 func Nox_xxx_copyServerIPAndPort_431790(a1 string) {
 	nox_xxx_copyServerIPAndPort_431790(internCStr(a1))
 }

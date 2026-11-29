@@ -50,12 +50,7 @@ func sub_421F10(point *C.int, previous C.int) *C.uchar {
 
 //export sub_421B10
 func sub_421B10() *C.uint32_t {
-	sub_421430()
-	sub_421010()
-	result := sub_420C70()
-	*memmap.PtrUint32(0x5D4594, 588076) = 1
-	*memmap.PtrUint16(0x5D4594, polygonDraftCount) = 0
-	return result
+	return (*C.uint32_t)(unsafe.Pointer(resetMapPolygonStorage()))
 }
 
 //export sub_421B40

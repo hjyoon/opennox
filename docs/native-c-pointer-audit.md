@@ -4795,6 +4795,18 @@ Go 1.27.4 strict match, quest scaling, secret wall and client packet tests
 passed. The stock dedicated server advanced ticks in chat and arena
 mode through three map changes.
 
+### Go map validation, rule parsing and teardown
+
+Map CRC validation and rule parsing now run through Go file services,
+preserving mode tokens, byte widening, user-rule precedence and command
+order. Map teardown clears live waypoint, polygon, secret-wall, object
+and floor state. Floor layers release their native subtile links in the
+original column-first order.
+
+Go 1.27.4 strict rule, map validation and named allocation tests passed.
+The dedicated server loaded three stock maps, revisited one and quit
+normally.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

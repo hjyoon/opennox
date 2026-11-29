@@ -71,12 +71,12 @@ func sub_51D120(position *C.float2) *C.nox_waypoint_t {
 	if created == nil {
 		return nil
 	}
-	last := asWaypointS(legacyPointers.mapgenLastWaypoint)
+	last := (*server.Waypoint)(*mapgenLastWaypoint)
 	if last != nil && memmap.Uint32(mapgenWaypointStateBase, mapgenWaypointAutoLinkOffset) == 1 {
 		mapgenLinkWaypoints(last, created, memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset))
-		mapgenLinkWaypoints(created, asWaypointS(legacyPointers.mapgenLastWaypoint), memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset))
+		mapgenLinkWaypoints(created, (*server.Waypoint)(*mapgenLastWaypoint), memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset))
 	}
-	storeForeignPointer(unsafe.Pointer(&legacyPointers.mapgenLastWaypoint), unsafe.Pointer(created))
+	storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint), unsafe.Pointer(created))
 	return asWaypointC(created)
 }
 

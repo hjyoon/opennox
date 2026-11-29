@@ -18,7 +18,6 @@ import (
 )
 
 const (
-	polygonDraftCount    = 588072
 	polygonDraftVertices = 534820
 	polygonDraftCapacity = (mapAngleTableBase - polygonDraftVertices) / 4
 )

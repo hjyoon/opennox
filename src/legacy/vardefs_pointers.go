@@ -42,7 +42,6 @@ var legacyPointers, _ = alloc.New(struct {
 	wolSelectedServer   unsafe.Pointer
 
 	cursorCollisionSource *C.nox_object_t
-	mapgenLastWaypoint    *nox_waypoint_t
 	magicEntityAllocator  unsafe.Pointer
 	chatBubbleAllocator   unsafe.Pointer
 	lastFlagStart         unsafe.Pointer

@@ -164,16 +164,6 @@ func nox_fs_access(path *C.char, mode_cgo int32) int32 {
 	return fsAccess(GoString(path))
 }
 
-func fsAccess(path string) int32 {
-	_, err := ifs.Stat(path)
-	if os.IsNotExist(err) {
-		return int32(-1)
-	} else if err != nil {
-		return int32(-2)
-	}
-	return int32(0)
-}
-
 //export nox_fs_open
 func nox_fs_open(path *C.nox_cgo_const_char) *FILE {
 	f, err := ifs.Open(GoString(path))

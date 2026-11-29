@@ -36,7 +36,7 @@ func globalStateNativeSlot(index int) unsafe.Pointer {
 	case 11:
 		return unsafe.Pointer(&legacyAddressableWords.nox_xxx_waypointCounterMB_587000_154948)
 	case 12:
-		return unsafe.Pointer(&legacyPointers.mapgenLastWaypoint)
+		return unsafe.Pointer(mapgenLastWaypoint)
 	case 13, 14:
 		return unsafe.Pointer(&legacyAddressableWords.nox_xxx_minimap_587000_149232)
 	case 15:
@@ -99,7 +99,7 @@ func globalStateNativeMutate(index int) {
 	case 10:
 		*word = 0
 	case 11:
-		*word = ^uint32(0)
+		Sub_481410()
 	case 13:
 		value := *word - 10
 		if int32(value) < 500 {

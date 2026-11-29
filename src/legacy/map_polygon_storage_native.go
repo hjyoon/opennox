@@ -9,9 +9,6 @@ import "C"
 import (
 	"math"
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 //export nox_xxx_polygonGetDataNative
@@ -73,12 +70,7 @@ func nox_xxx_polygonSetAngle_420D40(x, y C.int, index C.uint, remap C.int) *C.ui
 
 //export sub_421010
 func sub_421010() *C.char {
-	for index := uint32(1); index < mapPolygonAngleCapacity; index++ {
-		mapAngleByIndex(index).Active = 0
-	}
-	legacyWords.nox_xxx_polygonNextAngle_587000_60356 = 1
-	firstPolygon := mapPolygonByIndex(0)
-	return (*C.char)(unsafe.Add(unsafe.Pointer(firstPolygon), 12))
+	return (*C.char)(clearMapPolygonAngles())
 }
 
 //export nox_xxx_polygonGetAngle_421030
@@ -116,22 +108,5 @@ func nox_xxx_polygonGetByIdx_4214A0(index C.int) *C.char {
 
 //export sub_421430
 func sub_421430() unsafe.Pointer {
-	var result unsafe.Pointer
-	release := memmap.Uint32(0x5D4594, 588076) != 0
-	for index := range mapPolygonCapacity {
-		polygon := mapPolygonByIndex(uint32(index))
-		address := unsafe.Pointer(polygon)
-		data, vertices := nox_xxx_polygonGetDataNative(address), nox_xxx_polygonGetVertexIndicesNative(address)
-		result = unsafe.Pointer(vertices)
-		if release {
-			alloc.FreeWithCRT(data)
-			alloc.FreeWithCRT(result)
-		}
-		nox_xxx_polygonSetDataNative(address, nil)
-		nox_xxx_polygonSetVertexIndicesNative(address, nil)
-		polygon.VertexCount, polygon.Index, polygon.Active = 0, 0, 0
-		polygon.Handlers[0].Func, polygon.Handlers[1].Func = -1, -1
-	}
-	worldWordStorage.next_polygon_index = 1
-	return result
+	return clearMapPolygonRecords()
 }

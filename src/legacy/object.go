@@ -108,31 +108,6 @@ func nox_server_testTwoPointsAndDirection_4E6E50(a *C.float2, dir C.int, b *C.fl
 	return C.int(twoPointsAndDirection4E6E50(ap, int32(dir), bp))
 }
 
-func cleanupObjectsForMapLoadRuntime_4E5BF0(mode int) {
-	srv := GetServer()
-	s := srv.S()
-	cleanupObjectsForMapLoad_4E5BF0(mode, objectCleanup4E5BF0Hooks{
-		moonglowTypeInd: func() int {
-			return s.Types.MoonglowID()
-		},
-		firstObject: func() *server.Object {
-			return s.Objs.First()
-		},
-		nextObject: func(obj *server.Object) *server.Object {
-			return obj.Next()
-		},
-		firstMissile: func() *server.Object {
-			return s.Objs.MissileList
-		},
-		nextMissile: func(obj *server.Object) *server.Object {
-			return obj.Next()
-		},
-		isOfflineMigratingMonster: objectIsUnit_4E5B50,
-		isCoopPlayerPixie:         objectIsCoopPlayerPixieRuntime_4E5B80,
-		delayedDelete:             srv.DelayedDelete,
-	})
-}
-
 //export sub_4E5BF0
 func sub_4E5BF0(mode C.int) {
 	cleanupObjectsForMapLoadRuntime_4E5BF0(int(mode))

@@ -30,12 +30,6 @@ func Get_dword_5d4594_814996() *gui.Window {
 func Get_dword_5d4594_814984() *gui.Window {
 	return asWindow(wolWindows.mapPanel)
 }
-func Get_nox_server_resetQuestMinVotes_229988() int {
-	return int(voteStorage.minimum_reset)
-}
-func Get_nox_server_kickQuestPlayerMinVotes_229992() int {
-	return int(voteStorage.minimum_kick)
-}
 
 //export sub_435F60
 func sub_435F60() C.int {
@@ -253,12 +247,6 @@ func Set_dword_5d4594_1548532(v unsafe.Pointer) {
 }
 func Set_dword_5d4594_831260(v int) {
 	briefingState.active = C.uint(v)
-}
-func Set_nox_server_resetQuestMinVotes_229988(v int) {
-	voteStorage.minimum_reset = C.uint(v)
-}
-func Set_nox_server_kickQuestPlayerMinVotes_229992(v int) {
-	voteStorage.minimum_kick = C.uint(v)
 }
 func Set_dword_5d4594_1308156(v unsafe.Pointer) {
 	streetPantsModifier = (*server.Modifier)(v)

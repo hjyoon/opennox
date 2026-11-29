@@ -4817,6 +4817,16 @@ pointers.
 
 Go 1.27.4 strict native MOTD, respawn and team entry tests passed.
 
+### Go vote records and server dispatch
+
+Voting uses a typed allocator, full-width player, team and list links,
+the original vote counts and masks, and the named arena and Quest
+dispatch paths. Native exports retain their signatures and assert the
+record size and link offsets against the C layout.
+
+Go 1.27.4 strict tests compared vote packets, masks, and allocator and
+list lifetime with the retained native reference.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

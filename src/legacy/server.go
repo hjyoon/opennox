@@ -143,9 +143,6 @@ func Sub_4D7150() {
 func Sub_50D890() {
 	C.sub_50D890()
 }
-func Nox_xxx_voteUptate_506F30() {
-	C.nox_xxx_voteUptate_506F30()
-}
 func Sub_4DF120(a1 unsafe.Pointer) {
 	C.sub_4DF120((*C.nox_map_wall_504290)(a1))
 }
@@ -157,15 +154,6 @@ func Nox_xxx_netUpdateObjectSpecial_527E50(a1 *server.Object, a2 *server.Object)
 }
 func Nox_xxx_allocMonsterRelatedArrays_50D780() int {
 	return int(C.nox_xxx_allocMonsterRelatedArrays_50D780())
-}
-func Nox_xxx_allocVoteArray_5066D0() int {
-	return int(C.nox_xxx_allocVoteArray_5066D0())
-}
-func Sub_506700() {
-	C.sub_506700()
-}
-func Sub_506720() {
-	C.sub_506720()
 }
 func Sub_50D820() {
 	C.sub_50D820()

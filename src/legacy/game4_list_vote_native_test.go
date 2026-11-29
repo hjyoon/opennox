@@ -242,7 +242,7 @@ func game4FixturePointer[T any](p unsafe.Pointer, _ *T) *T {
 func game4SupportNameEquality(a, b []uint16) (bool, bool) {
 	first := (*wchar2_t)(unsafe.Pointer(&a[0]))
 	second := (*wchar2_t)(unsafe.Pointer(&b[0]))
-	got := game4VoteNamesEqual(first, second)
+	got := game4VoteNamesEqual((*uint16)(unsafe.Pointer(first)), (*uint16)(unsafe.Pointer(second)))
 	want := cfixture.Game4VoteNameEqual(a, b)
 	runtime.KeepAlive(a)
 	runtime.KeepAlive(b)

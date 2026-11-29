@@ -1,0 +1,104 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"image"
+	"unsafe"
+
+	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+func setLegacyViewBounds(left, top, right, bottom int32) {
+	legacyWords.dword_5d4594_3807140, legacyWords.dword_5d4594_3807136 = legacyUint32(left), legacyUint32(top)
+	legacyWords.dword_5d4594_3807116, legacyWords.dword_5d4594_3807152 = legacyUint32(right), legacyUint32(bottom)
+}
+
+func pollLegacyInputEvents() int32 {
+	// The legacy input polling entry returns zero. Input goes through the Go event loop.
+	return 0
+}
+
+type mapgenProgressServices struct {
+	ticks     func() uint64
+	poll      func() int32
+	threshold func() int32
+	sequence  func() *uint32
+	display   func([3]byte)
+}
+
+func mapgenUpdateProgress(code byte, current, previous *uint32, services mapgenProgressServices) {
+	*current = uint32(services.ticks())
+	if int32(*previous) > int32(*current) {
+		*previous = 0
+	}
+	services.poll()
+	if int32(*current-*previous) <= services.threshold() {
+		return
+	}
+	sequence := services.sequence()
+	packet := [3]byte{code}
+	binary.LittleEndian.PutUint16(packet[1:], uint16(*sequence))
+	*sequence += 1
+	services.display(packet)
+	*previous = *current
+}
+
+func setMapgenProgress(code byte) {
+	if noxflags.HasEngine(noxflags.EngineNoRendering) || noxflags.HasGame(noxflags.GameFlag22) {
+		return
+	}
+	mapgenUpdateProgress(code, (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487564)),
+		(*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487568)), mapgenProgressServices{
+			ticks:     PlatformTicks,
+			poll:      pollLegacyInputEvents,
+			threshold: func() int32 { return memmap.Int32(0x587000, 254948) },
+			sequence:  func() *uint32 { return memmap.PtrUint32(0x5D4594, 2487572) },
+			display:   func(packet [3]byte) { drawMapgenProgress(packet[:]) },
+		})
+}
+
+var mapgenProgressLabels = [...]string{"Generating", "Assembling", "Populating"}
+
+func drawMapgenProgress(packet []byte) int16 {
+	sequence := binary.LittleEndian.Uint16(packet[1:])
+	last := memmap.PtrUint32(0x5D4594, 1309668)
+	if uint32(sequence) == *last {
+		return int16(sequence)
+	}
+	*last = uint32(sequence)
+
+	Nox_xxx_clientPlaySoundSpecial_452D80(897, 50)
+	setLegacyViewBounds(0, 0, int32(clientDisplayStorageNative.width)-1, int32(clientDisplayStorageNative.height)-1)
+	Nox_client_clearScreen_440900()
+	x := int32(clientDisplayStorageNative.width)/2 - 160
+	y := int32(clientDisplayStorageNative.height)/2 - 120
+	at := image.Pt(int(x), int(y))
+	render := GetClient().R2()
+	frame := memmap.PtrUint32(0x5D4594, 1309672)
+	background := memmap.Uint32(0x5D4594, 1309644+4*uintptr(*frame%4))
+	render.DrawImageAt(render.GetBag().ImageByLegacyKey(background), at)
+	arrow := memmap.Uint32(0x5D4594, uintptr(1309516+4*(*frame)))
+	render.DrawImageAt(render.GetBag().ImageByLegacyKey(arrow), at)
+
+	label := memmap.PtrPtr(0x5D4594, 1309660)
+	if index := int(packet[0]) - 0x9B; index >= 0 && index < len(mapgenProgressLabels) {
+		*label = unsafe.Pointer(loadLocalizedString(mapgenProgressLabels[index], `C:\NoxPost\src\client\Gui\guigen.c`))
+	}
+	text := alloc.GoString16((*uint16)(*label))
+	font := render.GetFonts().AsFont(nil)
+	textWidth := int32(render.GetStringSizeWrapped(font, text, 0).X)
+	centerX := (int32(clientDisplayStorageNative.width) - textWidth) / 2
+	centerY := int32(clientDisplayStorageNative.height)/2 - (2*int32(render.FontHeight(font)) + 70)
+	render.Data().SetTextColor(noxcolor.RGBA5551(int(int32(clientRenderColors.white))))
+	render.Data().SetColor(noxcolor.RGBA5551(int(memmap.Int32(0x852978, 4))))
+	render.DrawStringHL(font, text, image.Pt(int(centerX), int(centerY)))
+	*frame += 1
+	if *frame >= 32 {
+		*frame = 0
+	}
+	Nox_video_callCopyBackBuffer_4AD170()
+	return int16(sequence)
+}

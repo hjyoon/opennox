@@ -89,9 +89,7 @@ func nox_xxx_setMouseBounds_430A70(xmin_cgo, xmax_cgo, ymin_cgo, ymax_cgo int32)
 
 //export nox_input_pollEvents_4453A0
 func nox_input_pollEvents_4453A0() int32 {
-	// TODO
-	//inpHandler.Tick()
-	return int32(0)
+	return pollLegacyInputEvents()
 }
 
 //export nox_input_setSensitivity

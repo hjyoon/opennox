@@ -4925,6 +4925,15 @@ and partially published item sets match the archived contracts. Strict
 Go 1.27.4 tests pass for the encrypted parser, native decor graph,
 prefab ordering, and item modifiers.
 
+### Go map generation room graph and progress display
+
+The generator can allocate, rank, link, and release rooms and occupied
+rectangles through the Go runtime. The original pointer and token
+records and rank tie order are preserved. Map progress uses the existing
+Go back buffer, localized font, sound and no-render rules. The strict
+room graph, rect, and callback tests pass. The unchanged standalone
+progress fixture passes at O0 and O2. Its sanitizer process times out.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

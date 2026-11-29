@@ -15,12 +15,7 @@ func sub_520E60(pos *C.int2) unsafe.Pointer {
 
 //export nox_mapgenRoomOccupyNative_521100
 func nox_mapgenRoomOccupyNative_521100(raw *C.uint8_t) C.int {
-	token := registerMapgenPointer(unsafe.Pointer(raw))
-	if token == 0 {
-		return 0
-	}
-	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
-	return C.int(mapgenSetRoomCells(room, token, mapgenCurrentGrid().at))
+	return C.int(occupyMapgenRoom((*mapgenRoomGeometry)(unsafe.Pointer(raw))))
 }
 
 //export nox_mapgenRoomVacateNative_521180

@@ -35,8 +35,7 @@ func nox_client_setMousePos_430B10(x, y C.int) {
 
 //export sub_430B50
 func sub_430B50(left, top, right, bottom C.int) C.int {
-	legacyWords.dword_5d4594_3807140, legacyWords.dword_5d4594_3807136 = C.uint32_t(left), C.uint32_t(top)
-	legacyWords.dword_5d4594_3807116, legacyWords.dword_5d4594_3807152 = C.uint32_t(right), C.uint32_t(bottom)
+	setLegacyViewBounds(int32(left), int32(top), int32(right), int32(bottom))
 	return bottom
 }
 

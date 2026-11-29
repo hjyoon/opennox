@@ -764,7 +764,9 @@ type Player struct {
 	SaveNameBuf         [32]byte     // 1190, 4760; fixed GAME.EXE map-name save buffer
 	Field4792           uint32       // 1198, 4792
 	QuestAnkhs          [5]*Object   // 1199, 4796; active Quest Ankh sources
-	_                   [3]uint32    // remaining original tail words
+	QuestClientRank     uint32       // first tail word, low byte is a rank value
+	QuestClientDetails  uint32       // second tail word, Quest details packet
+	QuestClientKeys     uint32       // third tail word, low bytes are silver and gold key state
 }
 
 func (p *Player) ArmorData() (uint32, *EquipArmorData) {

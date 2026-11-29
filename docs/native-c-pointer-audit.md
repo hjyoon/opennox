@@ -3854,6 +3854,19 @@ potion through player input and verifies the server and client
 state. The cgo-disabled server reports 116 unresolved
 references across 113 names.
 
+### Quest client key state
+
+- The three final player DWORDs hold Quest rank, details, and key state. The
+  C ABI layout checks bind the native field offsets and widths to the header.
+  Byte updates preserve the other three bytes in the corresponding DWORD.
+- GAME.EXE `004D9DF0` and `004D9E30` emit five-byte `F0 16` and `F0 17`
+  packets for the two key markers. The stored markers count as present only
+  when their byte equals one. The Go-only marker test checks all 65,536
+  combinations and confirms that reads leave the player data intact.
+- The stock Quest host loop verified 16 report checkpoints across acquisition,
+  manual drop attempts, and transition to the next stage. The client inventory,
+  server cache, and decoded key markers agreed at each checkpoint.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

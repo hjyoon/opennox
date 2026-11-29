@@ -139,7 +139,7 @@ func sub_46FFD0() C.uchar {
 			*memmap.PtrUint32(0x5D4594, 1088996) = 0
 		}
 		clientRankWriteWideCell(1090060, color, (*wchar2_t)(&row.Name[0]))
-		clientRankWriteNumberCell(1090076, color, int32(uint8(player.tail_padding[0])), "")
+		clientRankWriteNumberCell(1090076, color, int32(uint8(asPlayerS(player).QuestClientRank)), "")
 		health := int32(uint8(player.field_2282))
 		if row.NetCode == local {
 			health = 0

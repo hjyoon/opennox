@@ -467,3 +467,12 @@ func Sub_425ED0(pl *server.Player, a2 int8) {
 func Sub_4E55F0(pli ntype.PlayerInd) {
 	C.sub_4E55F0(C.uint8_t(pli))
 }
+
+var (
+	_ [unsafe.Offsetof(nox_playerInfo{}.tail_padding) - unsafe.Offsetof(server.Player{}.QuestClientRank)]struct{}
+	_ [unsafe.Offsetof(server.Player{}.QuestClientRank) - unsafe.Offsetof(nox_playerInfo{}.tail_padding)]struct{}
+	_ [unsafe.Offsetof(nox_playerInfo{}.tail_padding) + 4 - unsafe.Offsetof(server.Player{}.QuestClientDetails)]struct{}
+	_ [unsafe.Offsetof(server.Player{}.QuestClientDetails) - unsafe.Offsetof(nox_playerInfo{}.tail_padding) - 4]struct{}
+	_ [unsafe.Offsetof(nox_playerInfo{}.tail_padding) + 8 - unsafe.Offsetof(server.Player{}.QuestClientKeys)]struct{}
+	_ [unsafe.Offsetof(server.Player{}.QuestClientKeys) - unsafe.Offsetof(nox_playerInfo{}.tail_padding) - 8]struct{}
+)

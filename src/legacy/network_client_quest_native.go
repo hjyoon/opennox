@@ -186,7 +186,8 @@ func clientQuestPacket(data []byte) int {
 	case 4:
 		code := word(3)
 		if player := nox_common_playerInfoGetByID_417040(int32(code)); player != nil {
-			*(*byte)(unsafe.Pointer(&player.tail_padding[0])) = data[2]
+			p := asPlayerS(player)
+			p.QuestClientRank = p.QuestClientRank&^255 | uint32(data[2])
 		}
 		if uint32(code) == uint32(ClientPlayerNetCode()) {
 			sub_463420(C.int(data[2]))
@@ -207,11 +208,11 @@ func clientQuestPacket(data []byte) int {
 		}
 	case 21:
 		if player := nox_common_playerInfoGetByID_417040(int32(word(6))); player != nil {
-			player.tail_padding[1] = C.uint32_t(binary.LittleEndian.Uint32(data[2:6]))
+			asPlayerS(player).QuestClientDetails = binary.LittleEndian.Uint32(data[2:6])
 		}
 	case 22, 23:
 		if player := nox_common_playerInfoGetByID_417040(int32(word(3))); player != nil {
-			*(*byte)(unsafe.Add(unsafe.Pointer(&player.tail_padding[0]), int(subtype)-14)) = data[2]
+			setPlayerQuestKeyReceived(asPlayerS(player), byte(subtype), data[2])
 		}
 	case 24:
 		serverKeyVisibleRequest(uintptr(data[2]))

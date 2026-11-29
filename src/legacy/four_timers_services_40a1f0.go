@@ -1,14 +1,16 @@
 package legacy
 
-/*
-#include "GAME3_2.h"
-#include <stdint.h>
-_Static_assert(sizeof(int)==4 && sizeof(long long)==8, "timer public ABI widths");
-typedef int (*timer_notify_native_fn_40a1f0)(int,int);
-_Static_assert(_Generic(&nox_xxx_netTimerStatus_4D8F50,timer_notify_native_fn_40a1f0:1,default:0), "actual raw Notify int(int,int)");
-*/
-import "C"
+import "encoding/binary"
+
+func timerStatusPacket4D8F50(status int32) [13]byte {
+	packet := [13]byte{0xd3}
+	binary.LittleEndian.PutUint32(packet[1:5], uint32(status))
+	binary.LittleEndian.PutUint32(packet[5:9], uint32(sub40A230Native()))
+	binary.LittleEndian.PutUint32(packet[9:13], gameFrame())
+	return packet
+}
 
 func timerNativeNotify40A1F0(recipient, active int32) int32 {
-	return int32(nox_xxx_netTimerStatus_4D8F50(C.int(recipient), C.int(active)))
+	packet := timerStatusPacket4D8F50(active)
+	return int32(GetServer().S().NetSendPacketXxx1(int(recipient), packet[:], nil, 1))
 }

@@ -76,10 +76,7 @@ func nox_xxx_netReportLesson_4D8EF0(unit *nox_object_t) C.int {
 
 //export nox_xxx_netTimerStatus_4D8F50
 func nox_xxx_netTimerStatus_4D8F50(recipient, status C.int) C.int {
-	packet := [13]byte{0xd3}
-	binary.LittleEndian.PutUint32(packet[1:5], uint32(status))
-	binary.LittleEndian.PutUint32(packet[5:9], uint32(sub_40A230()))
-	binary.LittleEndian.PutUint32(packet[9:13], gameFrame())
+	packet := timerStatusPacket4D8F50(int32(status))
 	return sendImportantPacketBytes(recipient, packet[:], true, true)
 }
 

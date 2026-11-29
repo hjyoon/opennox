@@ -3929,6 +3929,19 @@ references across 113 names.
   five and on NPC casts, then removed its object and buff. Cleansing Flame
   created 48 flames in each of seven stock cases and verified final cleanup.
 
+### Session clock and sudden-death services
+
+- The settings routines `0040A740` and `0040A770` traverse teams, players,
+  and player units through native records. The unit-class gate and nil
+  results keep their original placement.
+- Sudden death reads the same two balance keys as GAME.EXE `0040A970`,
+  preserves the binary64 values used by the timing logic, and clears
+  status and game flags through the existing Go services.
+- The reliable timer status packet retains the original 13-byte `D3`
+  layout at `004D8F50`: status, remaining time, and frame. Default, pinned
+  and observer tests passed under strict pointer checks. The stock
+  dedicated server completed startup, three map transitions, and quit.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

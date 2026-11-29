@@ -22,10 +22,6 @@ const wallDefNativeSize = 12332 + 2881*(cgoABIPointerSize-4)
 
 var _ = [1]struct{}{}[wallDefNativeSize-unsafe.Sizeof(server.WallDef{})]
 
-func WallMergeDirections(first, second byte) byte {
-	return memmap.Uint8(0x587000, 71276+13*uintptr(first)+uintptr(second))
-}
-
 //export nox_xxx_wall_42A6C0
 func nox_xxx_wall_42A6C0(first, second C.uchar) C.uchar {
 	return C.uchar(WallMergeDirections(byte(first), byte(second)))
@@ -176,24 +172,6 @@ func sub_42A0F0(wallPtr, _ unsafe.Pointer) {
 		memmap.PtrUint32(0x5D4594, 741368),
 		(*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_741364)),
 	)
-}
-
-func wallMapBounds42A0F0(wall *server.Wall, minX, maxX, minY, maxY *uint32) int32 {
-	x := int32(wall.X5)
-	if x < int32(*minX) {
-		*minX = uint32(x)
-	}
-	if x > int32(*maxX) {
-		*maxX = uint32(x)
-	}
-	y := int32(wall.Y6)
-	if y < int32(*minY) {
-		*minY = uint32(y)
-	}
-	if y > int32(*maxY) {
-		*maxY = uint32(y)
-	}
-	return y
 }
 
 //export sub_57B500

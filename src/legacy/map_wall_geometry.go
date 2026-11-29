@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"github.com/opennox/libs/wall"
+	"github.com/opennox/opennox/v1/common/memmap"
 
 	"github.com/opennox/opennox/v1/server"
 )
@@ -39,4 +40,26 @@ func mapWallRegionBounds(region *[8]int32) [4]int32 {
 		min(mapWallWorldSize-1, max(region[2], region[4])),
 		min(mapWallWorldSize-1, max(region[1], region[7])),
 	}
+}
+
+func WallMergeDirections(first, second byte) byte {
+	return memmap.Uint8(0x587000, 71276+13*uintptr(first)+uintptr(second))
+}
+
+func wallMapBounds42A0F0(wall *server.Wall, minX, maxX, minY, maxY *uint32) int32 {
+	x := int32(wall.X5)
+	if x < int32(*minX) {
+		*minX = uint32(x)
+	}
+	if x > int32(*maxX) {
+		*maxX = uint32(x)
+	}
+	y := int32(wall.Y6)
+	if y < int32(*minY) {
+		*minY = uint32(y)
+	}
+	if y > int32(*maxY) {
+		*maxY = uint32(y)
+	}
+	return y
 }

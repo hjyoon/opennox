@@ -4568,6 +4568,17 @@ Go 1.27.4 strict tests passed for polygon allocation, nearest-angle lookup,
 and original monster polygon entry and exit. Stock maps loaded Polygons
 through the client and server on both sides of a Quest stage transition.
 
+### Go wall map and tagged wall codecs
+
+Dense and sparse wall codecs now use the live Go wall grid and MapGen
+staging list. The version gates retain separate byte transfers for original
+CRC ordering. Window, destructible, and secret walls retain signed region
+offsets, node attachment order, and audio-zone lookup.
+
+Go 1.27.4 passed the strict version 1, 2, 5, 6, and 7 wall tests, including
+region transforms and tagged wall order. Original Quest data loaded
+WallMap and its tagged sections during initial connection and transition.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

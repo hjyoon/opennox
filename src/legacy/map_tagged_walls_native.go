@@ -1,11 +1,5 @@
 package legacy
 
-/*
-#include "GAME1_2.h"
-#include "map_temp_lists_503f40.h"
-*/
-import "C"
-
 import (
 	"encoding/binary"
 	"fmt"
@@ -49,9 +43,8 @@ func mapTaggedWallOffset(region unsafe.Pointer) (int32, int32) {
 
 func mapTaggedWallAt(pos image.Point, temporary bool) *server.Wall {
 	if temporary {
-		node := nox_xxx_cliWallGet_5042F0(C.int32_t(pos.X), C.int32_t(pos.Y))
-		if node != nil {
-			return asWallP(unsafe.Pointer(node.wall))
+		if node := mapStagedWallAt(int32(pos.X), int32(pos.Y)); node != nil {
+			return node.wall
 		}
 		return nil
 	}
@@ -103,7 +96,7 @@ func applyMapTaggedWall(w *server.Wall, section mapTaggedWallSection, version in
 		w.Field10 = uint16(*next)
 		*next++
 		if !temporary {
-			nox_xxx_wallBreackableListAdd_410840(w.C())
+			GetServer().S().Walls.AddBreakable(w)
 		}
 	case wall.FlagSecret:
 		if record.State == 0 {
@@ -226,27 +219,14 @@ func mapRWTaggedWalls(cf *cryptfile.CryptFile, region unsafe.Pointer, section ma
 	return writeMapTaggedWalls(cf, region, section)
 }
 
-//export nox_server_mapRWWindowWalls_4292C0
-func nox_server_mapRWWindowWalls_4292C0(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWTaggedWalls(nil, unsafe.Pointer(region), mapWindowWalls) == nil))
+func Nox_server_mapRWSecretWalls_4297C0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
+	return mapRWTaggedWalls(cf, region, mapSecretWalls)
 }
 
-//export nox_server_mapRWDestructableWalls_429530
-func nox_server_mapRWDestructableWalls_429530(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWTaggedWalls(nil, unsafe.Pointer(region), mapBreakableWalls) == nil))
+func Nox_server_mapRWDestructableWalls_429530(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
+	return mapRWTaggedWalls(cf, region, mapBreakableWalls)
 }
 
-//export nox_server_mapRWSecretWalls_4297C0
-func nox_server_mapRWSecretWalls_4297C0(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWTaggedWalls(nil, unsafe.Pointer(region), mapSecretWalls) == nil))
-}
-
-//export nox_xxx_wallBreakableCounterClear_429520
-func nox_xxx_wallBreakableCounterClear_429520() {
-	*memmap.PtrUint32(0x5D4594, mapBreakableWallID) = 0
-}
-
-//export nox_xxx_wallSecretCounterClear_4297B0
-func nox_xxx_wallSecretCounterClear_4297B0() {
-	*memmap.PtrUint32(0x5D4594, mapSecretWallID) = 0
+func Nox_server_mapRWWindowWalls_4292C0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
+	return mapRWTaggedWalls(cf, region, mapWindowWalls)
 }

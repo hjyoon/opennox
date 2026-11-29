@@ -17,6 +17,7 @@ import (
 	"github.com/opennox/libs/prand"
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -189,7 +190,7 @@ func TestPoisonNativeLayout(t *testing.T) {
 	want := [7]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(arg), unsafe.Offsetof(arg.Obj),
 		unsafe.Offsetof(arg.Pos) + unsafe.Offsetof(arg.Pos.X), unsafe.Offsetof(arg.Pos) + unsafe.Offsetof(arg.Pos.Y),
 		poisonCastNativeClassOffset, poisonCastNativeFlagsOffset}
-	if got := poisonCastNativeLayoutC(); got != want {
+	if got := cfixture.PoisonCastNativeLayoutC(); got != want {
 		t.Fatal("independent native C object/acceptance layout", got, want)
 	}
 }
@@ -380,4 +381,11 @@ func TestPoisonNativeDefaultBindings(t *testing.T) {
 			}
 		}
 	}
+}
+
+func poisonCastNativeCall(route int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	if route == 2 {
+		return int32(Nox_xxx_castPoison_52C720(spell.ID(id), second, owner, caster, arg, int(level)))
+	}
+	return cfixture.PoisonCastNativeCall(route, id, second, owner, caster, arg, level)
 }

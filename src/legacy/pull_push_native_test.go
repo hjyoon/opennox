@@ -19,6 +19,7 @@ import (
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -167,7 +168,7 @@ func pullPushNativeRows(t *testing.T) []pullPushNativeCase {
 func TestPullPushNativeLayout(t *testing.T) {
 	var arg server.SpellAcceptArg
 	want := [7]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(arg), unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos) + unsafe.Offsetof(arg.Pos.X), unsafe.Offsetof(arg.Pos) + unsafe.Offsetof(arg.Pos.Y), pullPushPositionOffset, pullPushPositionOffset + 4}
-	if got := pullPushNativeLayoutC(); got != want {
+	if got := cfixture.PullPushNativeLayoutC(); got != want {
 		t.Fatal("independent native C layout", got, want)
 	}
 }
@@ -342,4 +343,14 @@ func TestPullPushNativeDefaultBindings(t *testing.T) {
 			}
 		}
 	}
+}
+
+func pullPushNativeCall(route, cast int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	if route == 2 {
+		if cast != 0 {
+			return int32(Nox_xxx_castPush_52C000(spell.ID(id), second, owner, caster, arg, int(level)))
+		}
+		return int32(Nox_xxx_castPull_52BFA0(spell.ID(id), second, owner, caster, arg, int(level)))
+	}
+	return cfixture.PullPushNativeCall(route, cast, id, second, owner, caster, arg, level)
 }

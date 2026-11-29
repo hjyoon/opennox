@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_2.h"
@@ -17,24 +17,22 @@ static void fireball_layout_C(uintptr_t* v) {
 }
 */
 import "C"
+
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/spell"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func fireballLayoutC() (out [10]uintptr) {
+func FireballLayoutC() (out [10]uintptr) {
 	C.fireball_layout_C((*C.uintptr_t)(unsafe.Pointer(&out[0])))
 	return out
 }
 
-func fireballActualC(route int, id int32, second, caster, firing *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
-	if route == 0 {
-		return int32(C.fireball_call_C(C.int(id), unsafe.Pointer(second), asObjectC(caster), asObjectC(firing), unsafe.Pointer(arg), C.int(level)))
-	}
-	if route == 1 {
-		return int32(Nox_spells_call_intint6_go(unsafe.Pointer(C.fireball_entry_C()), spell.ID(id), second, caster, firing, arg, int(level)))
-	}
-	return int32(Nox_xxx_castFireball_52C790(spell.ID(id), second, caster, firing, arg, int(level)))
+func FireballEntry() unsafe.Pointer {
+	return unsafe.Pointer(C.fireball_entry_C())
+}
+
+func FireballActualC(id int32, second, caster, firing *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	return int32(C.fireball_call_C(C.int(id), unsafe.Pointer(second), (*C.nox_object_t)(caster.CObj()), (*C.nox_object_t)(firing.CObj()), unsafe.Pointer(arg), C.int(level)))
 }

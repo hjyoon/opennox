@@ -15,8 +15,10 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/player"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -92,7 +94,7 @@ func resourceSpellX87References(t *testing.T, cases []resourceSpellOriginalCase)
 		} else if r.Spill != r.OriginalSpill {
 			t.Fatal("unaccounted x87/original mismatch", r.Index)
 		}
-		spill, converted, native := resourceSpellX87C(r.Input, r.Factor, r.Multiply)
+		spill, converted, native := cfixture.ResourceSpellX87C(r.Input, r.Factor, r.Multiply)
 		if native != (runtime.GOARCH == "amd64" || runtime.GOARCH == "386") || native && (spill != r.Spill || converted != r.Converted) {
 			t.Fatal("local x87 sequence disagrees with sealed independent results", r.Index, spill, converted, native)
 		}
@@ -216,7 +218,7 @@ func resourceSpellArenaNew(t *testing.T, placement int) *resourceSpellArena {
 	t.Helper()
 	raw, free := alloc.MakeHigh([]byte{}, 0x40000)
 	t.Cleanup(free)
-	v := &resourceSpellArena{raw: raw, layout: resourceSpellLayoutC(), argOffset: 0x3e000 + placement}
+	v := &resourceSpellArena{raw: raw, layout: cfixture.ResourceSpellLayoutC(), argOffset: 0x3e000 + placement}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(&raw[0])) <= math.MaxUint32 {
 		t.Fatal("actual C owners must be foreign pointers above4GiB")
 	}
@@ -446,7 +448,7 @@ func (v *resourceSpellArena) run(t *testing.T, route int, c resourceSpellOrigina
 	}
 }
 func TestResourceSpellsNativeLayoutCABI(t *testing.T) {
-	layout := resourceSpellLayoutC()
+	layout := cfixture.ResourceSpellLayoutC()
 	if layout[0] > unsafe.Sizeof(server.Object{}) || layout[3] > unsafe.Sizeof(server.PlayerUpdateData{}) || layout[6] > unsafe.Sizeof(server.Player{}) {
 		t.Fatal("C owner exceeds Go foreign allocation", layout)
 	}
@@ -486,4 +488,24 @@ func TestResourceSpellsNativeOriginalCABI(t *testing.T) {
 		}
 	}
 	t.Log("unchanged original resource spell cases=354, roots=351bytes, original converter=17bytes, original startup trace=319bytes; exact canonical control0xe3f; three foreign placements and direct/shared-C/production-Go routes; declared service transcripts and whole native canaries")
+}
+
+func resourceSpellActualC(route, mode int, id int32, second, caster, fourth *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	if route == 0 {
+		return cfixture.ResourceSpellActualC(mode, id, second, caster, fourth, arg, level)
+	}
+	if route == 1 {
+		entry := cfixture.ResourceSpellEntry(mode)
+		return int32(Nox_spells_call_intint6_go(entry, spell.ID(id), second, caster, fourth, arg, int(level)))
+	}
+	switch mode {
+	case 0:
+		return int32(Nox_xxx_castSpellWinkORrestoreHealth_52BF20(spell.ID(id), second, caster, fourth, arg, int(level)))
+	case 1:
+		return int32(Sub_52BF50(spell.ID(id), second, caster, fourth, arg, int(level)))
+	case 2:
+		return int32(Sub_52DD50(spell.ID(id), second, caster, fourth, arg, int(level)))
+	default:
+		panic("unknown resource spell")
+	}
 }

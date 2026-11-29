@@ -20,6 +20,7 @@ import (
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -155,7 +156,7 @@ func inversionNativeRows(t *testing.T) []inversionNativeCase {
 func TestInversionNativeLayout(t *testing.T) {
 	var arg server.SpellAcceptArg
 	want := [8]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(server.Object{}), unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.PosVec) + 4, unsafe.Sizeof(arg), unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos), unsafe.Offsetof(arg.Pos) + 4}
-	got := inversionNativeLayoutC()
+	got := cfixture.InversionNativeLayoutC()
 	if got[1] < got[3]+4 || got[1] > 0x1000 || want[1] > 0x1000 {
 		t.Fatal("native record extent", got, want)
 	}
@@ -341,4 +342,11 @@ func TestInversionNativeDefaultBindings(t *testing.T) {
 			}
 		}
 	}
+}
+
+func inversionNativeCall(route int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	if route == 2 {
+		return int32(Sub_52BEB0(spell.ID(id), second, owner, caster, arg, int(level)))
+	}
+	return cfixture.InversionNativeCall(route, id, second, owner, caster)
 }

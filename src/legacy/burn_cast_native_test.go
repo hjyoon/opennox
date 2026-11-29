@@ -20,6 +20,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -284,7 +285,7 @@ func TestBurnNativeLayout(t *testing.T) {
 		unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Sizeof(server.Object{}.UpdateData),
 		unsafe.Sizeof(server.PlayerUpdateData{}), unsafe.Offsetof(server.PlayerUpdateData{}.Player), unsafe.Sizeof(server.PlayerUpdateData{}.Player),
 		unsafe.Sizeof(server.Player{}), unsafe.Offsetof(server.Player{}.PlayerInd), unsafe.Sizeof(server.Player{}.PlayerInd), unsafe.Sizeof(server.Object{}.TypeInd)}
-	got := burnCastNativeLayoutC()
+	got := cfixture.BurnCastNativeLayoutC()
 	for i := range want {
 		if i != 1 && i != 12 && i != 15 && want[i] != got[i] {
 			t.Fatal("independent C/Go field layout", got, want)
@@ -489,4 +490,11 @@ func TestBurnNativeDefaultBindings(t *testing.T) {
 			}
 		}
 	}
+}
+
+func burnCastNativeCall(route int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	if route == 2 {
+		return int32(Nox_xxx_castBurn_52C3E0(spell.ID(id), second, owner, caster, arg, int(level)))
+	}
+	return cfixture.BurnCastNativeCall(route, id, second, owner, caster, arg)
 }

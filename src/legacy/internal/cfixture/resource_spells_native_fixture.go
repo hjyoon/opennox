@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_2.h"
@@ -58,20 +58,19 @@ static int resource_spell_x87_C(uint64_t input, uint32_t factor_bits, int multip
 }
 */
 import "C"
+
 import (
 	"unsafe"
-
-	"github.com/opennox/libs/spell"
 
 	"github.com/opennox/opennox/v1/server"
 )
 
-func resourceSpellLayoutC() (out [13]uintptr) {
+func ResourceSpellLayoutC() (out [13]uintptr) {
 	C.resource_spell_layout_C((*C.uintptr_t)(unsafe.Pointer(&out[0])))
 	return out
 }
 
-func resourceSpellX87C(input uint64, factor uint32, multiply bool) (spill uint32, converted int32, available bool) {
+func ResourceSpellX87C(input uint64, factor uint32, multiply bool) (spill uint32, converted int32, available bool) {
 	var m C.int
 	if multiply {
 		m = 1
@@ -80,22 +79,10 @@ func resourceSpellX87C(input uint64, factor uint32, multiply bool) (spill uint32
 	return
 }
 
-func resourceSpellActualC(route, mode int, id int32, second, caster, fourth *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
-	if route == 0 {
-		return int32(C.resource_spell_call_C(C.int(mode), C.int(id), unsafe.Pointer(second), asObjectC(caster), asObjectC(fourth), unsafe.Pointer(arg), C.int(level)))
-	}
-	if route == 1 {
-		entry := unsafe.Pointer(C.resource_spell_entry_C(C.int(mode)))
-		return int32(Nox_spells_call_intint6_go(entry, spell.ID(id), second, caster, fourth, arg, int(level)))
-	}
-	switch mode {
-	case 0:
-		return int32(Nox_xxx_castSpellWinkORrestoreHealth_52BF20(spell.ID(id), second, caster, fourth, arg, int(level)))
-	case 1:
-		return int32(Sub_52BF50(spell.ID(id), second, caster, fourth, arg, int(level)))
-	case 2:
-		return int32(Sub_52DD50(spell.ID(id), second, caster, fourth, arg, int(level)))
-	default:
-		panic("unknown resource spell")
-	}
+func ResourceSpellEntry(mode int) unsafe.Pointer {
+	return unsafe.Pointer(C.resource_spell_entry_C(C.int(mode)))
+}
+
+func ResourceSpellActualC(mode int, id int32, second, caster, fourth *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	return int32(C.resource_spell_call_C(C.int(mode), C.int(id), unsafe.Pointer(second), (*C.nox_object_t)(caster.CObj()), (*C.nox_object_t)(fourth.CObj()), unsafe.Pointer(arg), C.int(level)))
 }

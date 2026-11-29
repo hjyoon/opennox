@@ -9,6 +9,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -22,7 +23,7 @@ func TestMagicMissileCNativePointer53BDA0(t *testing.T) {
 		update := (*server.MissileUpdateData)(unsafe.Pointer(&uframe[32]))
 		*owner = server.Object{ObjFlags: 0x20}
 		*update = server.MissileUpdateData{Owner: owner}
-		*missile = server.Object{UpdateData: unsafe.Pointer(update), Collide: magicMissileCollisionPointer53BDA0()}
+		*missile = server.Object{UpdateData: unsafe.Pointer(update), Collide: cfixture.MagicMissileCollisionPointer53BDA0()}
 		magicMissileUpdateRuntime53BDA0 = func() server.MagicMissileUpdateRuntime53BDA0 {
 			return server.MagicMissileUpdateRuntime53BDA0{
 				Frame:         func() uint32 { t.Fatal("destroyed owner must precede frame read"); return 0 },
@@ -30,10 +31,10 @@ func TestMagicMissileCNativePointer53BDA0(t *testing.T) {
 			}
 		}
 		fmt.Printf("NATIVE_MAGIC_MISSILE_CABI_BEGIN missile=%#x owner=%#x update=%#x\n", uintptr(unsafe.Pointer(missile)), uintptr(unsafe.Pointer(owner)), uintptr(unsafe.Pointer(update)))
-		if got := uint32(magicMissileCProbe53BDA0(missile)); got != 0x89abcdef {
+		if got := uint32(cfixture.MagicMissileCProbe53BDA0(missile)); got != 0x89abcdef {
 			t.Fatalf("collision result %#x", got)
 		}
-		if magicMissileCollisionSeen53BDA0(0) != uintptr(unsafe.Pointer(missile)) || magicMissileCollisionSeen53BDA0(1) != 0 || magicMissileCollisionSeen53BDA0(2) != 0 {
+		if cfixture.MagicMissileCollisionSeen53BDA0(0) != uintptr(unsafe.Pointer(missile)) || cfixture.MagicMissileCollisionSeen53BDA0(1) != 0 || cfixture.MagicMissileCollisionSeen53BDA0(2) != 0 {
 			t.Fatal("actual indirect C collision arguments")
 		}
 		fmt.Println("NATIVE_MAGIC_MISSILE_CABI_OK")

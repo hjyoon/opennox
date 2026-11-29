@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_2.h"
@@ -27,18 +27,14 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/spell"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func cleansingFlameLayoutC() (out [34]uintptr) {
+func CleansingFlameLayoutC() (out [34]uintptr) {
 	C.cleansing_flame_layout_C((*C.uintptr_t)(unsafe.Pointer(&out[0])))
 	return
 }
 
-func cleansingFlameActualCall(route int, id int32, second, recipient, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
-	if route == 2 {
-		return int32(Nox_xxx_spellCastCleansingFlame_52D5C0(spell.ID(id), second, recipient, caster, arg, int(level)))
-	}
-	return int32(C.cleansing_flame_call_C(C.int(route), C.int(id), asObjectC(second), asObjectC(recipient), asObjectC(caster), unsafe.Pointer(arg), C.int(level)))
+func CleansingFlameActualCall(route int, id int32, second, recipient, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	return int32(C.cleansing_flame_call_C(C.int(route), C.int(id), (*C.nox_object_t)(second.CObj()), (*C.nox_object_t)(recipient.CObj()), (*C.nox_object_t)(caster.CObj()), unsafe.Pointer(arg), C.int(level)))
 }

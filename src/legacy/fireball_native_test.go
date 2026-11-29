@@ -13,9 +13,11 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -140,7 +142,7 @@ func fireballArenaNew(t *testing.T, placement int) *fireballArena {
 	t.Helper()
 	raw, free := alloc.MakeHigh([]byte{}, 0x40000)
 	t.Cleanup(free)
-	v := &fireballArena{raw: raw, layout: fireballLayoutC()}
+	v := &fireballArena{raw: raw, layout: cfixture.FireballLayoutC()}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(&raw[0])) <= math.MaxUint32 {
 		t.Fatal("foreign native owners must be above4GiB")
 	}
@@ -322,7 +324,7 @@ func (v *fireballArena) run(t *testing.T, route int, c fireballOriginalCase) {
 }
 
 func TestFireballNativeLayoutCABI(t *testing.T) {
-	layout := fireballLayoutC()
+	layout := cfixture.FireballLayoutC()
 	want := [10]uintptr{layout[0], unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.PosVec) + 4, unsafe.Offsetof(server.Object{}.VelVec), unsafe.Offsetof(server.Object{}.VelVec) + 4, unsafe.Offsetof(server.Object{}.Shape) + unsafe.Offsetof(server.Shape{}.Circle), unsafe.Offsetof(server.Object{}.SpeedCur), unsafe.Offsetof(server.Object{}.Direction1), unsafe.Offsetof(server.Object{}.Direction2), unsafe.Sizeof(uintptr(0))}
 	if layout != want || layout[0] > unsafe.Sizeof(server.Object{}) {
 		t.Fatal("independent C/Go object field layouts differ", layout, want, unsafe.Sizeof(server.Object{}))
@@ -365,4 +367,14 @@ func TestFireballNativeOriginalCABI(t *testing.T) {
 		}
 	}
 	t.Log("unchanged original Fireball cases=243, pre-port213case prefix retained, root=312bytes, original startup=319executedbytes, canonical control0xe3f; actual stock packed type slots and immutable direction table, three foreign placements, direct/shared-C/production-Go routes, ordered service mutations, whole object/unused argument canaries")
+}
+
+func fireballActualC(route int, id int32, second, caster, firing *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	if route == 0 {
+		return cfixture.FireballActualC(id, second, caster, firing, arg, level)
+	}
+	if route == 1 {
+		return int32(Nox_spells_call_intint6_go(cfixture.FireballEntry(), spell.ID(id), second, caster, firing, arg, int(level)))
+	}
+	return int32(Nox_xxx_castFireball_52C790(spell.ID(id), second, caster, firing, arg, int(level)))
 }

@@ -14,6 +14,7 @@ import (
 
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -208,7 +209,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 	t.Cleanup(func() { pixieCastRuntime540440, GetServer = oldRuntime, oldGetServer })
 	pixieCastRuntime540440 = func(Server) server.PixieCastRuntime540440 { return runtime }
 	GetServer = func() Server { return nil }
-	result := pixieCastStockFixture540440(in.Spell, target, owner, caster, ignored, in.Level)
+	result := cfixture.PixieCastStockFixture540440(in.Spell, target, owner, caster, ignored, in.Level)
 	gotEvents, err := json.Marshal(events)
 	if err != nil {
 		t.Fatal(err)

@@ -15,6 +15,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -141,7 +142,7 @@ func monsterCastArenaNew(t *testing.T, placement int) *monsterCastArena {
 	t.Helper()
 	raw, free := alloc.MakeHigh([]byte{}, 0x20000)
 	t.Cleanup(free)
-	v := &monsterCastArena{raw: raw, layout: monsterCastLayoutC()}
+	v := &monsterCastArena{raw: raw, layout: cfixture.MonsterCastLayoutC()}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(&raw[0])) <= math.MaxUint32 {
 		t.Fatal("native foreign arena must be above4GiB")
 	}
@@ -517,7 +518,7 @@ func (v *monsterCastArena) run(t *testing.T, route int, c monsterCastCase) {
 }
 
 func TestMonsterCastNativeLayoutCABI(t *testing.T) {
-	v := monsterCastLayoutC()
+	v := cfixture.MonsterCastLayoutC()
 	o := server.Object{}
 	u := server.MonsterUpdateData{}
 	a := server.AIStackItem{}
@@ -542,4 +543,19 @@ func TestMonsterCastNativeOriginalCABI(t *testing.T) {
 		}
 	}
 	t.Log("unchanged original monster-cast cases=428 roots=511bytes startup=319bytes control0xe3f; direct return byte and action/recoil effects, ordered external services, cached update/head links, output aliases, three foreign placements and C/typed-callback/Go routes, complete native arena canaries")
+}
+
+func monsterCastActualC(route int, root string, id int32, unit, target *server.Object, arg *server.SpellAcceptArg, mode int32, out *types.Pointf) byte {
+	if route == 2 {
+		switch root {
+		case "direct":
+			return Nox_xxx_mobCast_541300(id, unit, arg)
+		case "action":
+			Nox_xxx_mobActionCast_5413B0(unit, int(mode))
+		default:
+			Nox_xxx_mobCastRandomRecoil_541490(unit, target, out)
+		}
+		return 0
+	}
+	return cfixture.MonsterCastActualC(route, root, id, unit, target, arg, mode, out)
 }

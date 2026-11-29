@@ -16,6 +16,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -87,7 +88,7 @@ func cleansingFlameArenaNew(t *testing.T, placement int) *cleansingFlameArena {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(&raw[0])) <= math.MaxUint32 {
 		t.Fatal("foreign native objects must be above4GiB")
 	}
-	a := &cleansingFlameArena{raw: raw, layout: cleansingFlameLayoutC(), callback: Get_nox_xxx_updateFlameCleanse_53D510()}
+	a := &cleansingFlameArena{raw: raw, layout: cfixture.CleansingFlameLayoutC(), callback: Get_nox_xxx_updateFlameCleanse_53D510()}
 	for i := range a.objects {
 		a.objects[i] = (*server.Object)(unsafe.Pointer(&raw[0x400+i*0x400+placement]))
 	}
@@ -173,7 +174,7 @@ func (a *cleansingFlameArena) check(t *testing.T) {
 
 func TestCleansingFlameNativeCLayout52D5C0(t *testing.T) {
 	var o server.Object
-	got := cleansingFlameLayoutC()
+	got := cfixture.CleansingFlameLayoutC()
 	want := [16]uintptr{unsafe.Offsetof(o.TypeInd), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.X), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.Y), unsafe.Offsetof(o.VelVec) + unsafe.Offsetof(o.VelVec.X), unsafe.Offsetof(o.VelVec) + unsafe.Offsetof(o.VelVec.Y), unsafe.Offsetof(o.Float28), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.Direction2), unsafe.Offsetof(o.Field34), unsafe.Offsetof(o.Pos39) + unsafe.Offsetof(o.Pos39.X), unsafe.Offsetof(o.Pos39) + unsafe.Offsetof(o.Pos39.Y), unsafe.Offsetof(o.Shape) + unsafe.Offsetof(o.Shape.Circle) + unsafe.Offsetof(o.Shape.Circle.R), unsafe.Offsetof(o.Field128), unsafe.Offsetof(o.Field129), unsafe.Offsetof(o.Update)}
 	if !reflect.DeepEqual(got[:16], want[:]) || got[33] != unsafe.Sizeof(uintptr(0)) || got[32] > unsafe.Sizeof(o) || unsafe.Sizeof(o) > 1024 {
 		t.Fatalf("native shared prefix: C%v Go%v, bytes C%d Go%d", got, want, got[32], unsafe.Sizeof(o))
@@ -415,4 +416,11 @@ func TestCleansingFlameNativeDefaultOwned52D5C0(t *testing.T) {
 			}
 		}
 	}
+}
+
+func cleansingFlameActualCall(route int, id int32, second, recipient, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	if route == 2 {
+		return int32(Nox_xxx_spellCastCleansingFlame_52D5C0(spell.ID(id), second, recipient, caster, arg, int(level)))
+	}
+	return cfixture.CleansingFlameActualCall(route, id, second, recipient, caster, arg, level)
 }

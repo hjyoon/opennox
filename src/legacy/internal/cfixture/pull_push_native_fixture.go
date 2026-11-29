@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_2.h"
@@ -23,21 +23,14 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/spell"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func pullPushNativeLayoutC() (out [7]uintptr) {
+func PullPushNativeLayoutC() (out [7]uintptr) {
 	C.pull_push_layout_C((*C.uintptr_t)(unsafe.Pointer(&out[0])))
 	return
 }
 
-func pullPushNativeCall(route, cast int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
-	if route == 2 {
-		if cast != 0 {
-			return int32(Nox_xxx_castPush_52C000(spell.ID(id), second, owner, caster, arg, int(level)))
-		}
-		return int32(Nox_xxx_castPull_52BFA0(spell.ID(id), second, owner, caster, arg, int(level)))
-	}
-	return int32(C.pull_push_call_C(C.int(route), C.int(cast), C.int(id), asObjectC(second), asObjectC(owner), asObjectC(caster), unsafe.Pointer(arg), C.int(level)))
+func PullPushNativeCall(route, cast int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	return int32(C.pull_push_call_C(C.int(route), C.int(cast), C.int(id), (*C.nox_object_t)(second.CObj()), (*C.nox_object_t)(owner.CObj()), (*C.nox_object_t)(caster.CObj()), unsafe.Pointer(arg), C.int(level)))
 }

@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_3.h"
@@ -19,7 +19,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func pixieCastStockFixture540440(id int32, source, owner, caster *server.Object, args *server.SpellAcceptArg, level int32) int {
-	return int(C.pixie_cast_native_fixture(C.int(id), asObjectC(source), asObjectC(owner), asObjectC(caster),
+func PixieCastStockFixture540440(id int32, source, owner, caster *server.Object, args *server.SpellAcceptArg, level int32) int {
+	return int(C.pixie_cast_native_fixture(C.int(id), (*C.nox_object_t)(source.CObj()), (*C.nox_object_t)(owner.CObj()), (*C.nox_object_t)(caster.CObj()),
 		(*C.nox_spell_accept_arg_t)(unsafe.Pointer(args)), C.int(level)))
 }

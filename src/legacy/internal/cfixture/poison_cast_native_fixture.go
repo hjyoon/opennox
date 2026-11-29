@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_2.h"
@@ -21,18 +21,14 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/spell"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func poisonCastNativeLayoutC() (out [7]uintptr) {
+func PoisonCastNativeLayoutC() (out [7]uintptr) {
 	C.poison_cast_layout_C((*C.uintptr_t)(unsafe.Pointer(&out[0])))
 	return
 }
 
-func poisonCastNativeCall(route int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
-	if route == 2 {
-		return int32(Nox_xxx_castPoison_52C720(spell.ID(id), second, owner, caster, arg, int(level)))
-	}
-	return int32(C.poison_cast_call_C(C.int(route), C.int(id), asObjectC(second), asObjectC(owner), asObjectC(caster), unsafe.Pointer(arg), C.int(level)))
+func PoisonCastNativeCall(route int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	return int32(C.poison_cast_call_C(C.int(route), C.int(id), (*C.nox_object_t)(second.CObj()), (*C.nox_object_t)(owner.CObj()), (*C.nox_object_t)(caster.CObj()), unsafe.Pointer(arg), C.int(level)))
 }

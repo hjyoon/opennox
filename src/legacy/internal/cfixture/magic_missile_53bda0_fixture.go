@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "defs.h"
@@ -19,14 +19,17 @@ static int mm53bda0_probe(nox_object_t* missile) {
 import "C"
 
 import (
-	"github.com/opennox/opennox/v1/server"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
-func magicMissileCProbe53BDA0(missile *server.Object) int32 {
-	return int32(C.mm53bda0_probe(asObjectC(missile)))
+func MagicMissileCProbe53BDA0(missile *server.Object) int32 {
+	return int32(C.mm53bda0_probe((*C.nox_object_t)(missile.CObj())))
 }
-func magicMissileCollisionPointer53BDA0() unsafe.Pointer { return C.mm53bda0_collision_ptr() }
-func magicMissileCollisionSeen53BDA0(n int) uintptr {
+
+func MagicMissileCollisionPointer53BDA0() unsafe.Pointer { return C.mm53bda0_collision_ptr() }
+
+func MagicMissileCollisionSeen53BDA0(n int) uintptr {
 	return uintptr(C.mm53bda0_collision_seen(C.int(n)))
 }

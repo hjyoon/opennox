@@ -20,6 +20,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -208,7 +209,7 @@ func TestFumbleNativeLayout(t *testing.T) {
 	want := [16]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(server.Object{}), unsafe.Sizeof(arg),
 		unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos), unsafe.Offsetof(arg.Pos) + 4}
 	copy(want[6:], fumbleCastNativeOffsets[:])
-	got := fumbleCastNativeLayoutC()
+	got := cfixture.FumbleCastNativeLayoutC()
 	// C's object extent and Go's runtime extent both fit the owned record;
 	// all fields read by the original must have identical independent offsets.
 	if got[1] < got[14]+unsafe.Sizeof(uintptr(0)) || got[1] > 0x1000 || want[1] > 0x1000 {
@@ -429,4 +430,11 @@ func TestFumbleNativeDefaultBindings(t *testing.T) {
 			}
 		}
 	}
+}
+
+func fumbleCastNativeCall(route int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	if route == 2 {
+		return int32(Nox_xxx_castFumble_52C060(spell.ID(id), second, owner, caster, arg, int(level)))
+	}
+	return cfixture.FumbleCastNativeCall(route, id, second, owner, caster, arg)
 }

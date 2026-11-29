@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_3.h"
@@ -37,37 +37,27 @@ static void monster_recoil_call_C(int callback,nox_object_t* unit,nox_object_t* 
 }
 */
 import "C"
-import "unsafe"
 
 import (
+	"unsafe"
+
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func monsterCastLayoutC() (v [24]uintptr) {
+func MonsterCastLayoutC() (v [24]uintptr) {
 	C.monster_cast_layout_C((*C.uintptr_t)(unsafe.Pointer(&v[0])))
 	return v
 }
 
-func monsterCastActualC(route int, root string, id int32, unit, target *server.Object, arg *server.SpellAcceptArg, mode int32, out *types.Pointf) byte {
-	if route == 2 {
-		switch root {
-		case "direct":
-			return Nox_xxx_mobCast_541300(id, unit, arg)
-		case "action":
-			Nox_xxx_mobActionCast_5413B0(unit, int(mode))
-		default:
-			Nox_xxx_mobCastRandomRecoil_541490(unit, target, out)
-		}
-		return 0
-	}
+func MonsterCastActualC(route int, root string, id int32, unit, target *server.Object, arg *server.SpellAcceptArg, mode int32, out *types.Pointf) byte {
 	switch root {
 	case "direct":
-		return byte(C.monster_direct_call_C(C.int(route), C.int(id), asObjectC(unit), (*C.nox_spell_accept_arg_t)(unsafe.Pointer(arg))))
+		return byte(C.monster_direct_call_C(C.int(route), C.int(id), (*C.nox_object_t)(unit.CObj()), (*C.nox_spell_accept_arg_t)(unsafe.Pointer(arg))))
 	case "action":
-		return byte(C.monster_action_call_C(C.int(route), asObjectC(unit), C.int(mode)))
+		return byte(C.monster_action_call_C(C.int(route), (*C.nox_object_t)(unit.CObj()), C.int(mode)))
 	default:
-		C.monster_recoil_call_C(C.int(route), asObjectC(unit), asObjectC(target), (*C.float2)(unsafe.Pointer(out)))
+		C.monster_recoil_call_C(C.int(route), (*C.nox_object_t)(unit.CObj()), (*C.nox_object_t)(target.CObj()), (*C.float2)(unsafe.Pointer(out)))
 		return 0
 	}
 }

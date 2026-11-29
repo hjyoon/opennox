@@ -17,6 +17,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -95,7 +96,7 @@ func meteorCastArenaNew(t *testing.T, placement int) *meteorCastArena {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(&raw[0])) <= math.MaxUint32 {
 		t.Fatal("native meteor owners must be above4GiB")
 	}
-	a := &meteorCastArena{raw: raw, layout: meteorCastLayoutC()}
+	a := &meteorCastArena{raw: raw, layout: cfixture.MeteorCastLayoutC()}
 	for i := range a.objects {
 		a.objects[i] = (*server.Object)(unsafe.Pointer(&raw[0x1000+i*0x400+placement]))
 	}
@@ -261,7 +262,7 @@ func TestMeteorCastNativeLayout(t *testing.T) {
 	var update server.PlayerUpdateData
 	var player server.Player
 	var damage server.MeteorUpdateData
-	c := meteorCastLayoutC()
+	c := cfixture.MeteorCastLayoutC()
 	want := [11]uintptr{unsafe.Offsetof(o.TypeInd), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.Field5), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.X), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.Y), unsafe.Offsetof(o.ZVal), unsafe.Offsetof(o.Field27), unsafe.Offsetof(o.Field128), unsafe.Offsetof(o.Field129), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.ObjOwner)}
 	widths := [11]uintptr{unsafe.Sizeof(o.TypeInd), unsafe.Sizeof(o.ObjClass), unsafe.Sizeof(o.Field5), unsafe.Sizeof(o.PosVec.X), unsafe.Sizeof(o.PosVec.Y), unsafe.Sizeof(o.ZVal), unsafe.Sizeof(o.Field27), unsafe.Sizeof(o.Field128), unsafe.Sizeof(o.Field129), unsafe.Sizeof(o.UpdateData), unsafe.Sizeof(o.ObjOwner)}
 	if !reflect.DeepEqual(c[:11], want[:]) || !reflect.DeepEqual(c[11:22], widths[:]) {
@@ -570,4 +571,14 @@ func TestMeteorCastNativeOriginalMatrix(t *testing.T) {
 			}
 		}
 	}
+}
+
+func meteorCastActualCall(route, root int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
+	if route == 2 {
+		if root == 0 {
+			return int32(Nox_xxx_castMeteorShower_52D8A0(spell.ID(id), second, owner, caster, arg, int(level)))
+		}
+		return int32(Nox_xxx_castMeteor_52D9D0(spell.ID(id), second, owner, caster, arg, int(level)))
+	}
+	return cfixture.MeteorCastActualCall(route, root, id, second, owner, caster, arg, level)
 }

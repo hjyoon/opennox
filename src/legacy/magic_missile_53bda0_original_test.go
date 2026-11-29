@@ -13,6 +13,7 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -219,7 +220,7 @@ func TestMagicMissileOriginalNative53BDA0(t *testing.T) {
 						old := magicMissileUpdateRuntime53BDA0
 						magicMissileUpdateRuntime53BDA0 = func() server.MagicMissileUpdateRuntime53BDA0 { return rt }
 						defer func() { magicMissileUpdateRuntime53BDA0 = old }()
-						got := magicMissileCProbe53BDA0(objects[0])
+						got := cfixture.MagicMissileCProbe53BDA0(objects[0])
 						if uint32(got) != row.Result {
 							t.Errorf("result %#x want %#x", uint32(got), row.Result)
 						}

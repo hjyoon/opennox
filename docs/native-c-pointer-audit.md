@@ -3640,6 +3640,21 @@ runs on macOS ARM64. Strict original comparisons pass the shared
 glyph and meteor fields, rigid collision coefficients, and the
 native reliable queue controls.
 
+### Quest map selection
+
+The original `4D105E` consumes the logic RNG before reloading
+history count at `4D1063` and last index at `4D1078`. The Go
+selector uses the same RNG, signed 32-bit fields, and native
+pointer to the selected name within its 32-byte record. Quest
+startup, exit collision, and reset votes call the Go selector
+directly. The C entry returns the same pointer.
+
+Strict tests pass signed counters, random-boundary reloading,
+observer order, and null and high native names. The hosted Quest
+replay completes 20 stages with the map oracle and terminal
+stage-20 score and gameplay captures. The cgo-disabled server
+reports 214 unresolved references across 180 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

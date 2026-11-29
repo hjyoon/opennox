@@ -41,9 +41,6 @@ func Sub_4E3DD0() {
 func Sub_4F1F20() {
 	rewardContainerProcessCall4F1F20()
 }
-func Nox_xxx_getQuestMapFile_4D0F60() string {
-	return GoString(C.nox_xxx_getQuestMapFile_4D0F60())
-}
 func Sub_4D0F30() {
 	sub_4D0F30()
 }

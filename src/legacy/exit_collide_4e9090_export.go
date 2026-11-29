@@ -43,7 +43,7 @@ var exitCollideCall4E9090 = func(exit, unit *server.Object, collision unsafe.Poi
 				Sub_4DB170(enabled != 0, unsafe.Pointer(obj), int(value))
 			},
 			QuestMapFile: func() unsafe.Pointer {
-				return unsafe.Pointer(C.nox_xxx_getQuestMapFile_4D0F60())
+				return questMapFileCall4D0F60()
 			},
 			DisableAbility: func(obj *server.Object, ability server.Ability) {
 				Sub_4FC300(obj, int32(ability))

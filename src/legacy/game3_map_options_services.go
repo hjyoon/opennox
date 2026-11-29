@@ -29,29 +29,8 @@ import (
 	"math"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/server"
 )
-
-var game3MapFactory = game3MapRuntime
-
-func game3MapLoadError()               { C.nox_xxx_spriteLoadError_4356E0() }
-func game3MapFloatInt(v float32) int32 { return server.X87TruncateSignedDWORD419A70(v) }
-func game3MapTOC(v uint16) uint16      { return uint16(C.nox_xxx_objectTOCgetTT_42C2B0(C.ushort(v))) }
-func game3MapClass(v uint16, kind int) bool {
-	switch kind {
-	case 0:
-		return C.sub_44D060(C.int(v)) != 0
-	case 1:
-		return C.sub_44D040(C.int(v)) != 0
-	default:
-		return C.sub_44D090(C.int(v)) != 0
-	}
-}
-func game3AttachWall(d *client.Drawable, x, y int32) {
-	C.sub_410390((*C.nox_drawable)(d.C()), C.int(x), C.int(y))
-}
 
 //export sub_4ABDA0
 func sub_4ABDA0(id C.int, version, mapVersion C.short, count *C.uint32_t) *C.nox_drawable {
@@ -66,10 +45,6 @@ func nox_xxx_spriteLoadFromMap_4AC020(id C.int, version C.short, count *C.uint32
 //export nox_client_mapSpecialRWObjectData_4AC610
 func nox_client_mapSpecialRWObjectData_4AC610() C.int {
 	return C.int(Nox_client_mapSpecialRWObjectData_4AC610())
-}
-
-func Nox_client_mapSpecialRWObjectData_4AC610() int32 {
-	return game3SpecialObjectData(game3MapFactory())
 }
 
 //export nox_xxx_clientLoadSomeObject_4AC6E0

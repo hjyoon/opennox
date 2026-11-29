@@ -59,6 +59,7 @@ import "C"
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -107,29 +108,17 @@ func g2bEvent(win *C.nox_window, event C.int, arg C.uintptr_t) C.uintptr_t {
 
 //export sub_44D040
 func sub_44D040(id C.int) C.int {
-	p := g2bThing(id)
-	if p == nil {
-		return 0
-	}
-	return C.int((p.pri_class >> 22) & 1)
+	return C.int(bool2int(game3MapThingClass((*client.ObjectType)(unsafe.Pointer(g2bThing(id))), 1)))
 }
 
 //export sub_44D060
 func sub_44D060(id C.int) C.int {
-	p := g2bThing(id)
-	if p != nil && p.pri_class&0x400000 != 0 && p.sub_class&0x18 != 0 {
-		return 1
-	}
-	return 0
+	return C.int(bool2int(game3MapThingClass((*client.ObjectType)(unsafe.Pointer(g2bThing(id))), 0)))
 }
 
 //export sub_44D090
 func sub_44D090(id C.int) C.int {
-	p := g2bThing(id)
-	if p != nil && p.pri_class&0x20400000 != 0 {
-		return 1
-	}
-	return 0
+	return C.int(bool2int(game3MapThingClass((*client.ObjectType)(unsafe.Pointer(g2bThing(id))), 2)))
 }
 
 //export sub_44D960

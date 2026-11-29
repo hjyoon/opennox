@@ -3877,6 +3877,18 @@ references across 113 names.
   A stock hosted game opened Advanced Server Options, edited the value to
   `123`, and received the native checkbox and radio callbacks.
 
+### Client map sprite services
+
+- The Go sprite stream loads the existing type, modifier and object TOC
+  services directly. The retained GAME3 entries at `004ABDA0`, `004AC020`,
+  `004AC610`, and `004AC6E0` keep their byte counts, short inputs, and native
+  drawable addresses. Client sprite and briefing classification share the
+  same DWORD masks `0x400000`, `0x18`, and `0x20400000`.
+- The retained C fixtures and Go tests cover signed sprite fields, full
+  modifier/child pointers, light state, and the briefing class dispatch.
+  A stock hosted map loaded 38 lights and rendered the ColorLight update
+  through the client lighting grid with 51 affected cells.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

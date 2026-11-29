@@ -34,6 +34,41 @@ type game3MapServices struct {
 	attachWall func(*client.Drawable, int32, int32)
 }
 
+var game3MapFactory = game3MapRuntime
+
+func game3MapLoadError() {
+	GetClient().Cli().Nox_xxx_spriteLoadError_4356E0()
+}
+func game3MapFloatInt(v float32) int32 { return server.X87TruncateSignedDWORD419A70(v) }
+func game3MapTOC(v uint16) uint16      { return uint16(Nox_xxx_objectTOCgetTT(v)) }
+
+func game3MapThingClass(thing *client.ObjectType, kind int) bool {
+	if thing == nil {
+		return false
+	}
+	class := uint32(thing.ObjClass)
+	switch kind {
+	case 0:
+		return class&0x400000 != 0 && uint32(thing.ObjSubClass)&0x18 != 0
+	case 1:
+		return class&0x400000 != 0
+	default:
+		return class&0x20400000 != 0
+	}
+}
+
+func game3MapClass(id uint16, kind int) bool {
+	return game3MapThingClass(GetClient().Cli().Things.TypeByInd(int(id)), kind)
+}
+
+func game3AttachWall(d *client.Drawable, x, y int32) {
+	sub410390Native(d.C(), x, y)
+}
+
+func Nox_client_mapSpecialRWObjectData_4AC610() int32 {
+	return game3SpecialObjectData(game3MapFactory())
+}
+
 func game3MapRuntime() game3MapServices {
 	return game3MapServices{
 		rw: func(p []byte) { _, _ = cryptfile.Global().ReadWrite(p) }, crc: func(p []byte) { _ = cryptfile.Global().ReadMaybeAlign(p) },

@@ -1,13 +1,7 @@
 package legacy
 
-/*
-#include "GAME1_1.h"
-*/
-import "C"
-
 import (
 	"fmt"
-	"unsafe"
 
 	"github.com/opennox/libs/wall"
 
@@ -46,7 +40,7 @@ func readDenseFloorMap(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]in
 			if tile == nil {
 				return fmt.Errorf("floor tile (%d, %d) is outside the grid", x, y)
 			}
-			tile.field_0 = C.uint8_t(tileFlags)
+			tile.Flag = tileFlags
 			for _, layer := range [...]byte{1, 2} {
 				if tileFlags&layer != 0 {
 					if err := floorGridLayerIO(cf, tile, layer, true); err != nil {
@@ -82,11 +76,11 @@ func writeDenseFloorMap(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]i
 				continue
 			}
 			tile := grid.cell(x, y)
-			if err := cf.WriteU8(byte(tile.field_0)); err != nil {
+			if err := cf.WriteU8(byte(tile.Flag)); err != nil {
 				return err
 			}
 			for _, layer := range [...]byte{1, 2} {
-				if byte(tile.field_0)&layer != 0 {
+				if byte(tile.Flag)&layer != 0 {
 					if err := floorGridLayerIO(cf, tile, layer, true); err != nil {
 						return err
 					}
@@ -102,13 +96,4 @@ func floorMapV3(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32) er
 		return readDenseFloorMap(cf, grid, region)
 	}
 	return writeDenseFloorMap(cf, grid, region)
-}
-
-//export nox_xxx_tile_422C10
-func nox_xxx_tile_422C10(version C.int, region unsafe.Pointer) C.int {
-	cf := cryptfile.Global()
-	if cf == nil || int16(version) < floorMapDenseVersion {
-		return 0
-	}
-	return C.int(bool2int(floorMapV3(cf, liveFloorMapGrid(), (*[8]int32)(region)) == nil))
 }

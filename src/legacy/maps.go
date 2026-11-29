@@ -90,14 +90,6 @@ func sub_51A100() {
 	GetServer().S().MapSend.Sub_51A100()
 }
 
-func Nox_server_mapRWFloorMap_422230(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
-	return mapRWFloorGrid(cf, (*[8]int32)(region))
-}
-
-func FreeMapgenTileList503F40() {
-	C.nox_mapgen_free_tile_list_503F40()
-}
-
 func Nox_xxx_prepareLightningEffects_4BAB30() {
 	nox_xxx_prepareLightningEffects_4BAB30()
 }
@@ -147,10 +139,6 @@ func Nox_xxx_tileNFromPoint_411160(p types.Pointf) int {
 	defer free()
 	*cp = p
 	return int(C.nox_xxx_tileNFromPoint_411160((*C.float2)(unsafe.Pointer(cp))))
-}
-
-func Nox_xxx_tileFreeTileOne_4221E0(p unsafe.Pointer) {
-	C.nox_xxx_tileFreeTileOne_4221E0(p)
 }
 
 func Get_nox_client_mapSpecialRWObjectData_4AC610() unsafe.Pointer {

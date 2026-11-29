@@ -1,15 +1,7 @@
 package legacy
 
-/*
-#include "GAME1_1.h"
-#include "world_native_storage.h"
-
-*/
-import "C"
-
 import (
 	"fmt"
-	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/wall"
@@ -20,16 +12,16 @@ import (
 
 const floorMapVersion = 4
 
-type floorMapGrid []*C.obj_5D4594_2650668_t
+type floorMapGrid []*worldTileCell411160
 
 func liveFloorMapGrid() floorMapGrid {
 	if worldOwnerStorage.tile_coordinates == nil {
 		return nil
 	}
-	return unsafe.Slice((**C.obj_5D4594_2650668_t)(worldOwnerStorage.tile_coordinates), worldTileCapacity)
+	return unsafe.Slice((**worldTileCell411160)(worldOwnerStorage.tile_coordinates), worldTileCapacity)
 }
 
-func (grid floorMapGrid) cell(x, y int32) *C.obj_5D4594_2650668_t {
+func (grid floorMapGrid) cell(x, y int32) *worldTileCell411160 {
 	size := int32(len(grid))
 	if x < 0 || y < 0 || x >= size || y >= size || grid[x] == nil {
 		return nil
@@ -41,7 +33,7 @@ func (grid floorMapGrid) bounds() (x0, y0, x1, y1 int32) {
 	x0, y0, x1, y1 = int32(len(grid)), int32(len(grid)), -1, -1
 	for x, row := range grid {
 		for y, tile := range unsafe.Slice(row, len(grid)) {
-			if tile.field_0 != 0 {
+			if tile.Flag != 0 {
 				x0, x1 = min(x0, int32(x)), max(x1, int32(x))
 				y0, y1 = min(y0, int32(y)), max(y1, int32(y))
 			}
@@ -54,7 +46,7 @@ func (grid floorMapGrid) clearFlags() {
 	for _, raw := range grid {
 		column := unsafe.Slice(raw, len(grid))
 		for y := range column {
-			column[y].field_0 = 0
+			column[y].Flag = 0
 		}
 	}
 }
@@ -67,14 +59,14 @@ func (grid floorMapGrid) writeBounds(region *[8]int32) (x0, y0, x1, y1 int32) {
 	return bounds[0] / wall.GridStep, bounds[1] / wall.GridStep, bounds[2] / wall.GridStep, bounds[3] / wall.GridStep
 }
 
-func floorGridLayerIO(cf *cryptfile.CryptFile, tile *C.obj_5D4594_2650668_t, layer byte, dense bool) error {
+func floorGridLayerIO(cf *cryptfile.CryptFile, tile *worldTileCell411160, layer byte, dense bool) error {
 	if cf.ReadOnly() {
-		tile.field_0 |= C.uint8_t(layer)
+		tile.Flag |= layer
 	}
 	if layer == 1 {
-		return floorTileLayerIO(cf, (*[4]uint32)(unsafe.Pointer(&tile.field_1)), &tile.field_5, dense)
+		return floorTileLayerIO(cf, (*[4]uint32)(unsafe.Pointer(&tile.Value1)), &tile.List5, dense)
 	}
-	return floorTileLayerIO(cf, (*[4]uint32)(unsafe.Pointer(&tile.field_6)), &tile.field_10, dense)
+	return floorTileLayerIO(cf, (*[4]uint32)(unsafe.Pointer(&tile.Value6)), &tile.List10, dense)
 }
 
 func floorRegionLayer(x, y int32) (column, row int32, layer byte) {
@@ -88,11 +80,11 @@ func floorRegionLayer(x, y int32) (column, row int32, layer byte) {
 func readFloorRegionTile(cf *cryptfile.CryptFile, grid floorMapGrid, x, y int32, dense bool) error {
 	column, row, layer := floorRegionLayer(x, y)
 	if noxflags.HasGame(noxflags.GameFlag23) {
-		entry := nox_xxx_tileAllocTileInCoordList_5040A0(C.int(column), C.int(row), C.float(math.Float32frombits(uint32(layer))))
+		entry := mapStageFloorTile(column, row, layer)
 		if entry == nil || entry.layer == nil {
 			return fmt.Errorf("allocate floor layer %d at (%d, %d)", layer, column, row)
 		}
-		return floorTileLayerIO(cf, (*[4]uint32)(unsafe.Pointer(&entry.layer.field_0)), &entry.layer.subtiles, dense)
+		return floorTileLayerIO(cf, &entry.layer.fields, &entry.layer.subtiles, dense)
 	}
 	tile := grid.cell(column, row)
 	if tile == nil {
@@ -169,13 +161,13 @@ func readFloorMapTiles(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]in
 	}
 }
 
-func floorRegionTileForWrite(grid floorMapGrid, region *[8]int32, x, y int32) (*C.obj_5D4594_2650668_t, byte) {
+func floorRegionTileForWrite(grid floorMapGrid, region *[8]int32, x, y int32) (*worldTileCell411160, byte) {
 	if (x+y)&1 != 0 {
 		return nil, 0
 	}
 	column, row, layer := floorRegionLayer(x, y)
 	tile := grid.cell(column, row)
-	if tile == nil || byte(tile.field_0)&layer == 0 ||
+	if tile == nil || byte(tile.Flag)&layer == 0 ||
 		!mapWallRegionContains(wall.GridStep*x+11, wall.GridStep*y+34, region) {
 		return nil, 0
 	}
@@ -195,10 +187,10 @@ func writeFloorRegionTile(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8
 
 func writeFloorWholeTile(cf *cryptfile.CryptFile, grid floorMapGrid, x, y int32) error {
 	tile := grid.cell(x, y)
-	if tile == nil || tile.field_0&3 == 0 {
+	if tile == nil || tile.Flag&3 == 0 {
 		return nil
 	}
-	flags := tile.field_0
+	flags := tile.Flag
 	encoded := uint16(x)<<8 | uint16(byte(y))
 	if flags&1 != 0 {
 		encoded |= 0x8000
@@ -266,7 +258,6 @@ func mapRWFloorGrid(cf *cryptfile.CryptFile, region *[8]int32) error {
 	return writeFloorMapTiles(cf, grid, region)
 }
 
-//export nox_server_mapRWFloorMap_422230
-func nox_server_mapRWFloorMap_422230(region unsafe.Pointer) C.int {
-	return C.int(bool2int(mapRWFloorGrid(nil, (*[8]int32)(region)) == nil))
+func Nox_server_mapRWFloorMap_422230(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
+	return mapRWFloorGrid(cf, (*[8]int32)(region))
 }

@@ -4579,6 +4579,19 @@ Go 1.27.4 passed the strict version 1, 2, 5, 6, and 7 wall tests, including
 region transforms and tagged wall order. Original Quest data loaded
 WallMap and its tagged sections during initial connection and transition.
 
+### Go floor map and staged floor records
+
+The dense V3 and sparse V4 readers and writers use the shared floor grid
+and native-width subtile links. The port keeps the stream field widths,
+signed variation, adjacent flag bytes, and mode-specific pool allocation.
+The C bridge checks tile and list sizes and the pointer field offsets.
+
+Go 1.27.4 strict tests passed for native map floor records, sparse wire
+output, region transforms, allocation, and staged record cleanup. The
+stock Quest transition loaded FloorMap on both sides. The unrelated
+FloorBrushFillPointsOriginalR305 sanitized child received SIGKILL in
+both the previous and current overlays. Its optimized variant passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

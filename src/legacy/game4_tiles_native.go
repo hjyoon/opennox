@@ -20,35 +20,8 @@ import (
 
 //export nox_xxx_tileAllocTileInCoordList_5040A0
 func nox_xxx_tileAllocTileInCoordList_5040A0(x, y C.int, rawKind C.float) *C.nox_tile_coord_entry_t {
-	entry := (*C.nox_tile_coord_entry_t)(game4SupportAllocate(1, C.sizeof_nox_tile_coord_entry_t))
-	if entry == nil {
-		return nil
-	}
-	entry.layer = (*C.nox_tile_layer_t)(game4SupportAllocate(1, C.sizeof_nox_tile_layer_t))
-	if entry.layer == nil {
-		game4SupportReleaseMemory(unsafe.Pointer(entry))
-		return nil
-	}
-	entry.prev = game4Mapgen.tile_head
-	if entry.prev != nil {
-		entry.prev.next = entry
-	}
-	game4Mapgen.tile_head = entry
-	*memmap.PtrUint32(0x5D4594, 1599560)++
-	// a3 is a raw DWORD carrier despite its historical float ABI spelling.
-	entry.kind = C.uint8_t(math.Float32bits(float32(rawKind)))
-	// GAME.EXE keeps the exact X product for its offset. It stores and
-	// reloads the rounded Y product before adding the Y offset.
-	tileX := int64(x) * 46
-	tileY := float32(int64(y) * 46)
-	if entry.kind == 1 {
-		tileX += 23
-	} else {
-		tileY += 23
-	}
-	entry.x = C.float(tileX)
-	entry.y = C.float(tileY)
-	return entry
+	entry := mapStageFloorTile(int32(x), int32(y), byte(math.Float32bits(float32(rawKind))))
+	return (*C.nox_tile_coord_entry_t)(unsafe.Pointer(entry))
 }
 
 type game4TilesServices struct {

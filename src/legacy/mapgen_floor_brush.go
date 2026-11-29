@@ -100,30 +100,13 @@ func sub_51DA70(x, y, brushToken, layer, merge C.int) C.int {
 
 //export nox_xxx_tileListAddNewSubtile_422160
 func nox_xxx_tileListAddNewSubtile_422160(tile, variation, edge, edgeVariation C.int) *C.nox_tile_list_node_t {
-	node := (*C.nox_tile_list_node_t)(floorEditState.brush_nodes)
-	if node == nil {
-		const batch = 10
-		node = (*C.nox_tile_list_node_t)(C.calloc(batch, C.sizeof_nox_tile_list_node_t))
-		if node == nil {
-			return nil
-		}
-		nodes := unsafe.Slice(node, batch)
-		for i := range nodes[:batch-1] {
-			nodes[i].next = &nodes[i+1]
-		}
-	}
-	floorEditState.brush_nodes = unsafe.Pointer(node.next)
-	node.field_0, node.field_1, node.field_2, node.field_3 = tile, variation, edge, edgeVariation
-	node.next = nil
-	return node
+	node := newFloorSubtile(int32(tile), int32(variation), int32(edge), int32(edgeVariation))
+	return (*C.nox_tile_list_node_t)(unsafe.Pointer(node))
 }
 
 //export nox_xxx_tileFreeTileOne_4221E0
 func nox_xxx_tileFreeTileOne_4221E0(ptr unsafe.Pointer) *C.nox_tile_list_node_t {
-	node := (*C.nox_tile_list_node_t)(ptr)
-	node.next = (*C.nox_tile_list_node_t)(floorEditState.brush_nodes)
-	floorEditState.brush_nodes = ptr
-	return node
+	return (*C.nox_tile_list_node_t)(unsafe.Pointer(freeFloorSubtile((*tileListNativeNode411350)(ptr))))
 }
 
 //export nox_xxx_mapSwitchLevel_4D12E0_tileFree
@@ -147,12 +130,7 @@ func nox_xxx_mapSwitchLevel_4D12E0_tileFree() {
 
 //export nox_xxx_tileFreeTile_422200
 func nox_xxx_tileFreeTile_422200(head **C.nox_tile_list_node_t) {
-	for node := *head; node != nil; {
-		next := node.next
-		nox_xxx_tileFreeTileOne_4221E0(unsafe.Pointer(node))
-		node = next
-	}
-	*head = nil
+	freeFloorSubtiles((**tileListNativeNode411350)(unsafe.Pointer(head)))
 }
 
 func sameFloorSubtile(node *C.nox_tile_list_node_t, tile, variation, edge C.int) bool {
@@ -257,4 +235,8 @@ func nox_xxx_mapGenEdge_543EB0(edge, variation C.int) C.int {
 	default:
 		return variation + C.int(2*(x+y)-12)
 	}
+}
+
+func allocateFloorSubtileBatch(count uintptr) *tileListNativeNode411350 {
+	return (*tileListNativeNode411350)(C.calloc(C.size_t(count), C.sizeof_nox_tile_list_node_t))
 }

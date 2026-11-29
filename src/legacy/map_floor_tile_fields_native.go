@@ -1,15 +1,9 @@
 package legacy
 
-/*
-#include "GAME1_1.h"
-*/
-import "C"
-
 import (
 	"encoding/binary"
 	"fmt"
 	"io"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
@@ -55,7 +49,7 @@ func floorTileRawFieldsIO(cf *cryptfile.CryptFile, data [4]uint32) ([4]uint32, e
 	return data, nil
 }
 
-func floorTileLayerIO(cf *cryptfile.CryptFile, fields *[4]uint32, head **C.nox_tile_list_node_t, dense bool) error {
+func floorTileLayerIO(cf *cryptfile.CryptFile, fields *[4]uint32, head **tileListNativeNode411350, dense bool) error {
 	transfer := floorTileFieldsIO
 	if dense {
 		transfer = floorTileRawFieldsIO
@@ -68,7 +62,7 @@ func floorTileLayerIO(cf *cryptfile.CryptFile, fields *[4]uint32, head **C.nox_t
 
 	var count byte
 	if !cf.ReadOnly() {
-		for node := *head; node != nil; node = node.next {
+		for node := *head; node != nil; node = node.Next {
 			count++
 		}
 	}
@@ -80,36 +74,26 @@ func floorTileLayerIO(cf *cryptfile.CryptFile, fields *[4]uint32, head **C.nox_t
 		*head = nil
 		tail := head
 		for range count {
-			node := nox_xxx_tileListAddNewSubtile_422160(0, 0, 0, 0)
+			node := newFloorSubtile(0, 0, 0, 0)
 			if node == nil {
 				return fmt.Errorf("allocate floor subtile")
 			}
 			row, err := transfer(cf, [4]uint32{})
 			if err != nil {
-				nox_xxx_tileFreeTileOne_4221E0(unsafe.Pointer(node))
+				freeFloorSubtile(node)
 				return err
 			}
-			node.field_0, node.field_1, node.field_2, node.field_3 = C.int(row[0]), C.int(row[1]), C.int(row[2]), C.int(row[3])
+			node.Value, node.Preserved, node.Edge, node.Variation = int32(row[0]), int32(row[1]), int32(row[2]), int32(row[3])
 			*tail = node
-			tail = &node.next
+			tail = &node.Next
 		}
 		return nil
 	}
-	for node := *head; node != nil; node = node.next {
-		row := [4]uint32{uint32(node.field_0), uint32(node.field_1), uint32(node.field_2), uint32(node.field_3)}
+	for node := *head; node != nil; node = node.Next {
+		row := [4]uint32{uint32(node.Value), uint32(node.Preserved), uint32(node.Edge), uint32(node.Variation)}
 		if _, err := transfer(cf, row); err != nil {
 			return err
 		}
 	}
 	return nil
-}
-
-//export nox_xxx_tileReadOne_422A40
-func nox_xxx_tileReadOne_422A40(_ C.int, fields *C.uint32_t, head **C.nox_tile_list_node_t) C.uchar {
-	cf := cryptfile.Global()
-	if cf == nil {
-		return 0
-	}
-	err := floorTileLayerIO(cf, (*[4]uint32)(unsafe.Pointer(fields)), head, false)
-	return C.uchar(bool2int(err == nil))
 }

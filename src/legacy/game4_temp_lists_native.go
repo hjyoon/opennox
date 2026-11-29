@@ -122,16 +122,7 @@ func nox_mapgen_free_waypoint_list_503F40(freePayloads C.int32_t) {
 
 //export nox_mapgen_free_tile_list_503F40
 func nox_mapgen_free_tile_list_503F40() {
-	for entry := game4Mapgen.tile_head; entry != nil; {
-		next := entry.prev
-		if entry.layer != nil {
-			C.nox_xxx_tileFreeTile_422200(&entry.layer.subtiles)
-			game4SupportFree(unsafe.Pointer(entry.layer))
-		}
-		game4SupportFree(unsafe.Pointer(entry))
-		entry = next
-	}
-	game4Mapgen.tile_head = nil
+	FreeMapgenTileList503F40()
 }
 
 //export nox_mapgen_free_wall_list_503F40

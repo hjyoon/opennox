@@ -7,11 +7,9 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var floorEditState, _ = alloc.New(C.nox_floor_edit_state_t{})
+var floorEditState = (*C.nox_floor_edit_state_t)(unsafe.Pointer(floorEditorState))
 
 //export nox_floor_edit_storage
 func nox_floor_edit_storage() *C.nox_floor_edit_state_t { return floorEditState }
@@ -26,4 +24,15 @@ var (
 	_ [unsafe.Sizeof(floorTileState{}) - C.sizeof_nox_floor_tile_storage_t]struct{}
 	_ [unsafe.Offsetof(C.nox_floor_tile_storage_t{}.definitions) - unsafe.Offsetof(floorTileState{}.definitions)]struct{}
 	_ [unsafe.Offsetof(floorTileState{}.definitions) - unsafe.Offsetof(C.nox_floor_tile_storage_t{}.definitions)]struct{}
+)
+
+var (
+	_ [unsafe.Sizeof(floorEditStorage{})]byte             = [C.sizeof_nox_floor_edit_state_t]byte{}
+	_ [unsafe.Sizeof(mapStagedFloorTile{})]byte           = [C.sizeof_nox_tile_coord_entry_t]byte{}
+	_ [unsafe.Sizeof(mapStagedFloorLayer{})]byte          = [C.sizeof_nox_tile_layer_t]byte{}
+	_ [unsafe.Sizeof(tileListNativeNode411350{})]byte     = [C.sizeof_nox_tile_list_node_t]byte{}
+	_ [unsafe.Sizeof(worldTileCell411160{})]byte          = [C.sizeof_obj_5D4594_2650668_t]byte{}
+	_ [unsafe.Offsetof(mapStagedFloorTile{}.next)]byte    = [unsafe.Offsetof(C.nox_tile_coord_entry_t{}.next)]byte{}
+	_ [unsafe.Offsetof(worldTileCell411160{}.List5)]byte  = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_5)]byte{}
+	_ [unsafe.Offsetof(worldTileCell411160{}.List10)]byte = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_10)]byte{}
 )

@@ -20,7 +20,7 @@ type mapStagingState struct {
 	objectHead   *mapStagedObject
 	wallHead     *mapStagedWall
 	waypointHead *mapStagedWaypoint
-	tileHead     unsafe.Pointer
+	tileHead     *mapStagedFloorTile
 }
 
 type mapStagedObject struct {
@@ -225,9 +225,9 @@ func Set_dword_5d4594_1599548(v unsafe.Pointer) {
 }
 
 func Get_dword_5d4594_1599556() unsafe.Pointer {
-	return mapStaging.tileHead
+	return unsafe.Pointer(mapStaging.tileHead)
 }
 
 func Set_dword_5d4594_1599556(v unsafe.Pointer) {
-	mapStaging.tileHead = v
+	mapStaging.tileHead = (*mapStagedFloorTile)(v)
 }

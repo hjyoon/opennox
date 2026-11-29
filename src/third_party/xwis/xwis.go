@@ -161,28 +161,33 @@ func NewClientWithAddress(ctx context.Context, addr, login, pass string) (*Clien
 }
 
 type readStream struct {
-	c    *Client
-	stop chan struct{}
-	msg  chan *irc.Message
-	errc chan error
+	c       *Client
+	stop    chan struct{}
+	results chan readResult
+}
+
+type readResult struct {
+	message *irc.Message
+	err     error
 }
 
 func (s *readStream) WaitFor(ctx context.Context, cmds ...string) (*irc.Message, error) {
 	done := ctx.Done()
 	for {
-		var m *irc.Message
+		var result readResult
 		select {
 		case <-s.c.stop:
 			return nil, ErrClientClosed
 		case <-done:
 			return nil, ctx.Err()
-		case err := <-s.errc:
-			return nil, fmt.Errorf(pkg+": wait(%s): %w", strings.Join(cmds, "|"), err)
-		case m = <-s.msg:
+		case result = <-s.results:
+		}
+		if result.err != nil {
+			return nil, fmt.Errorf(pkg+": wait(%s): %w", strings.Join(cmds, "|"), result.err)
 		}
 		for _, c := range cmds {
-			if c == m.Command {
-				return m, nil
+			if c == result.message.Command {
+				return result.message, nil
 			}
 		}
 	}
@@ -230,29 +235,27 @@ func (c *Client) readLoop() {
 			if DebugLog != nil {
 				DebugLog.Println(err)
 			}
-			if s := c.curStream(); s != nil {
-				select {
-				case <-c.stop:
-				case <-s.stop:
-				case s.errc <- err:
-				}
-			}
-			return
-		}
-		if DebugLog != nil {
+		} else if DebugLog != nil {
 			DebugLog.Println(m)
 		}
 		if s := c.curStream(); s != nil {
 			select {
 			case <-c.stop:
 			case <-s.stop:
-			case s.msg <- m:
+			case s.results <- readResult{message: m, err: err}:
 			}
+		}
+		if err != nil {
+			return
 		}
 	}
 }
 
 func (c *Client) Close() error {
+	return c.close(true)
+}
+
+func (c *Client) close(quit bool) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	select {
@@ -261,9 +264,11 @@ func (c *Client) Close() error {
 	default:
 	}
 	defer close(c.stop)
-	_ = c.c.SetWriteDeadline(time.Now().Add(time.Second))
-	_ = c.w.WriteLine("QUIT")
-	_ = c.w.Flush()
+	if quit {
+		_ = c.c.SetWriteDeadline(time.Now().Add(time.Second))
+		_ = c.w.WriteLine("QUIT")
+		_ = c.w.Flush()
+	}
 	return c.c.Close()
 }
 
@@ -356,8 +361,8 @@ func (c *Client) newStreamUnsafe() *readStream {
 	c.read = &readStream{
 		c:    c,
 		stop: make(chan struct{}),
-		msg:  make(chan *irc.Message, 5),
-		errc: make(chan error, 1),
+		// Deliver the final read error after any queued replies.
+		results: make(chan readResult, 5),
 	}
 	return c.read
 }
@@ -400,7 +405,8 @@ func (c *Client) writeListRoomsReq(ctx context.Context) (*readStream, error) {
 	return c.newStreamUnsafe(), nil
 }
 
-// ListRooms lists all available rooms on XWIS.
+// ListRooms lists all available rooms on XWIS. Cancellation while reading a
+// reply closes the client because remaining replies have no request identifier.
 func (c *Client) ListRooms(ctx context.Context) ([]Room, error) {
 	read, err := c.writeListRoomsReq(ctx)
 	if err != nil {
@@ -409,17 +415,19 @@ func (c *Client) ListRooms(ctx context.Context) ([]Room, error) {
 	defer read.Close()
 	var out []Room
 	for {
-		var m *irc.Message
+		var result readResult
 		select {
 		case <-c.stop:
 			return nil, ErrClientClosed
-		case err := <-read.errc:
-			if err == io.EOF {
-				err = io.ErrUnexpectedEOF
-			}
-			return nil, err
-		case m = <-read.msg:
+		case <-ctx.Done():
+			_ = c.close(false)
+			return nil, ctx.Err()
+		case result = <-read.results:
 		}
+		if result.err != nil {
+			return nil, result.err
+		}
+		m := result.message
 		switch m.Command {
 		case "326": // game
 			if len(m.Params) != 9 {

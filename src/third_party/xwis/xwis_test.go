@@ -128,6 +128,16 @@ func TestList(t *testing.T) {
 }
 
 func TestListRoomsContinuesAfterTruncatedGameInfo(t *testing.T) {
+	t.Run("connection stays open", func(t *testing.T) {
+		testListRoomsAfterTruncatedGameInfo(t, false)
+	})
+	t.Run("connection closes after list", func(t *testing.T) {
+		testListRoomsAfterTruncatedGameInfo(t, true)
+	})
+}
+
+func testListRoomsAfterTruncatedGameInfo(t *testing.T, closeAfterList bool) {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	client, peer := net.Pipe()
@@ -154,7 +164,7 @@ func TestListRoomsContinuesAfterTruncatedGameInfo(t *testing.T) {
 					":fixture 326 probe #valid 0 0 0 0 0 2130706433 :"+encodedInfoHdr+"\n"+
 					":fixture 323 probe :End of list\n")
 		}
-		if err == nil {
+		if err == nil && !closeAfterList {
 			// Keep the stream open until the client finishes processing the list.
 			_, err = r.WaitFor(ctx, "QUIT")
 		}
@@ -171,6 +181,36 @@ func TestListRoomsContinuesAfterTruncatedGameInfo(t *testing.T) {
 	require.Equal(t, "127.0.0.1", rooms[1].Game.Addr)
 	require.NoError(t, cli.Close())
 	require.NoError(t, <-result)
+}
+
+func TestListRoomsCancelsStalledReply(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	client, peer := net.Pipe()
+	cli := &Client{c: client, r: newReader(client), w: newWriter(client), stop: make(chan struct{})}
+	defer cli.Close()
+	defer peer.Close()
+	require.NoError(t, peer.SetDeadline(time.Now().Add(5*time.Second)))
+	go cli.readLoop()
+
+	result := make(chan error, 1)
+	go func() {
+		_, err := cli.ListRooms(ctx)
+		result <- err
+	}()
+	request, err := newReader(peer).ReadLine()
+	require.NoError(t, err)
+	require.Equal(t, "LIST -1 37", request)
+
+	cancel()
+	select {
+	case err := <-result:
+		require.ErrorIs(t, err, context.Canceled)
+	case <-time.After(5 * time.Second):
+		t.Fatal("ListRooms did not return after cancellation")
+	}
+	_, err = newReader(peer).ReadLine()
+	require.ErrorIs(t, err, io.EOF)
 }
 
 func TestListLobbyServers(t *testing.T) {

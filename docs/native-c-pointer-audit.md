@@ -4973,6 +4973,13 @@ point capacity, duplicate-point tolerance and directed connections.
 Strict native room connection, waypoint ownership, and coordinate
 tests passed.
 
+### Go generated walls and junctions
+
+The wall brush uses the server's Go grid and secret-wall lists. It
+preserves staggered grid parity, x87 coordinate conversion, merge modes,
+tile variation, and all sixteen junction masks. Strict wall placement,
+strip, and junction tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

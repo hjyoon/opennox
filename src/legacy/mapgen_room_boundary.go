@@ -134,28 +134,5 @@ func sub_524FB0(room, neighbor, direction C.int) C.int {
 
 //export sub_5253B0
 func sub_5253B0(raw *C.float) C.int {
-	origin := *(*[2]C.float)(unsafe.Pointer(raw))
-	var mask C.int
-	for i, offset := range [...]struct {
-		axis  int
-		delta float64
-	}{
-		{1, -mapgenHallCellSize},
-		{1, mapgenHallCellSize},
-		{0, -mapgenHallCellSize},
-		{0, mapgenHallCellSize},
-	} {
-		point := origin
-		point[offset.axis] = C.float(float64(point[offset.axis]) + offset.delta)
-		var wall unsafe.Pointer
-		if sub_526DD0((*C.float2)(unsafe.Pointer(&point)), &wall) != 0 {
-			mask |= 1 << i
-		}
-	}
-	directions := [...]C.int{-1, -1, -1, 1, -1, 10, 9, 6, -1, 7, 8, 4, 0, 3, 5, 2}
-	if direction := directions[mask]; direction >= 0 {
-		sub_526D50(direction)
-		return sub_526E60(raw)
-	}
-	return mask - 3
+	return mapgenWallJunction(raw)
 }

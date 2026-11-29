@@ -22,7 +22,7 @@ const clientMeterSource = `C:\NoxPost\src\Client\Gui\guimeter.c`
 var clientHealthManaImages [10]*nox_video_bag_image_t
 var clientPoisonTube *nox_video_bag_image_t
 var clientMeterRoot *nox_window
-var clientMeterRecords, _ = alloc.New([7]C.nox_window_yyy{})
+var clientMeterRecords = (*[7]C.nox_window_yyy)(unsafe.Pointer(clientTubeMeters))
 var clientPotionDrawables, _ = alloc.New([3]C.nox_drawable{})
 
 type clientMeterState struct {
@@ -34,7 +34,12 @@ type clientMeterState struct {
 	apple, meat                       C.uint32_t
 }
 
-var meterState, _ = alloc.New(clientMeterState{})
+var meterState = (*clientMeterState)(unsafe.Pointer(clientTubeState))
+
+var (
+	_ [unsafe.Sizeof(clientMeterState{})]byte = [unsafe.Sizeof(clientTubeStorage{})]byte{}
+	_ [C.sizeof_nox_window_yyy]byte           = [unsafe.Sizeof(clientTubeRecord{})]byte{}
+)
 
 //export nox_client_meter_visible_storage
 func nox_client_meter_visible_storage() *C.uint32_t { return &meterState.barsVisible }

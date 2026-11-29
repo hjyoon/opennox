@@ -91,9 +91,7 @@ func nox_inventory_cell_last_net_code_4657E0(cell *C.nox_const_inventory_cell) C
 
 //export sub_461520
 func sub_461520() *C.char {
-	for player := nox_common_playerInfoGetFirst_416EA0(); player != nil; player = nox_common_playerInfoGetNext_416EE0(player) {
-		nox_xxx_playerInitColors_461460(player)
-	}
+	initPlayerColors461520()
 	return nil
 }
 

@@ -1,0 +1,262 @@
+package legacy
+
+import (
+	"unsafe"
+
+	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func prepareLightningEffects4BAB30() int32 {
+	for _, color := range [...]struct {
+		offset  uintptr
+		r, g, b int
+	}{
+		{1316464, 255, 255, 255},
+		{1316488, 128, 128, 255},
+		{1316424, 128, 128, 255},
+		{1316428, 64, 64, 255},
+		{1316516, 200, 200, 255},
+		{1316512, 128, 128, 255},
+		{1316496, 255, 255, 255},
+		{1316468, 255, 255, 0},
+		{1316460, 30, 160, 30},
+		{1316444, 60, 140, 60},
+		{1316504, 40, 225, 40},
+		{1316480, 150, 220, 150},
+	} {
+		*memmap.PtrUint32(0x5D4594, color.offset) = game3EffectColor(color.r, color.g, color.b)
+	}
+	var id int32
+	for i, name := range [...]string{"BlueSpark", "YellowSpark", "GreenSpark"} {
+		id = int32(GetClient().Cli().Things.IndByID(name))
+		*memmap.PtrUint32(0x5D4594, 1316520+4*uintptr(i)) = uint32(id)
+	}
+	return id
+}
+
+func game3EffectColor(r, g, b int) uint32 {
+	// The genuine RGB5551 service consumes the low byte of each component.
+	// Undefined upper bytes of old LOBYTE temporaries never affect its result.
+	return noxcolor.RGB5551Color(byte(r), byte(g), byte(b)).Color32()
+}
+
+func initEffectGradient4B5CD0() int32 {
+	var result uint32
+	for i := 0; i < 64; i++ {
+		v := i * 255 / 63
+		*memmap.PtrUint32(0x5D4594, 1312500+uintptr(4*i)) = game3EffectColor(v/3, 3*v/5, v)
+	}
+	for i := 0; i < 32; i++ {
+		v := i * 255 / 32
+		*memmap.PtrUint32(0x5D4594, 1312756+uintptr(4*i)) = game3EffectColor(v, v, 0)
+		*memmap.PtrUint32(0x5D4594, 1312884+uintptr(4*i)) = game3EffectColor(255, -1-v, 0)
+	}
+	for i := 0; i < 64; i++ {
+		v := i * 255 / 63
+		*memmap.PtrUint32(0x5D4594, 1313012+uintptr(4*i)) = game3EffectColor(v, v, v)
+	}
+	for i := 0; i < 64; i++ {
+		result = game3EffectColor(i*255/63, 50, 50)
+		*memmap.PtrUint32(0x5D4594, 1313268+uintptr(4*i)) = result
+	}
+	return int32(result)
+}
+
+func initEffectPalette4B64C0() int32 {
+	colors := [...][3]int{
+		{255, 255, 0}, {255, 100, 0}, {255, 255, 0}, {0, 0, 255},
+		{0, 200, 255}, {0, 200, 200}, {50, 255, 255}, {255, 0, 255},
+		{255, 200, 255}, {255, 200, 0}, {255, 255, 100}, {100, 255, 50},
+		{150, 255, 150}, {255, 255, 0}, {0, 220, 0}, {150, 255, 150},
+		{200, 200, 200}, {255, 255, 255},
+	}
+	for i, rgb := range colors {
+		v := game3EffectColor(rgb[0], rgb[1], rgb[2])
+		switch i {
+		case 2:
+			legacyWords.dword_5d4594_1313532 = legacyUint32(v)
+		case 3:
+			legacyWords.dword_5d4594_1313536 = legacyUint32(v)
+		case 4:
+			legacyWords.dword_5d4594_1313540 = legacyUint32(v)
+		case 10:
+			legacyWords.dword_5d4594_1313564 = legacyUint32(v)
+		default:
+			*memmap.PtrUint32(0x5D4594, 1313524+uintptr(4*i)) = v
+		}
+	}
+	r, g, b := 255, 255, 255
+	for i := 0; i < 16; i++ {
+		switch {
+		case i <= 3:
+			b = (765 - 255*i) / 3
+		case i <= 7:
+			g = (600-200*i)/4 - 1
+		default:
+			r = (1085-155*i)/9 - 1
+		}
+		*memmap.PtrUint32(0x5D4594, 1313656-uintptr(4*i)) = game3EffectColor(r, g, b)
+	}
+	return initEffectGradient4B5CD0()
+}
+
+func initSentryPalette4C4FD0() uint32 {
+	*memmap.PtrUint32(0x5D4594, 1321536) = uint32(game3EffectColor(255, 200, 255))
+	*memmap.PtrUint32(0x5D4594, 1321796) = uint32(game3EffectColor(255, 0, 255))
+	color := game3EffectColor(100, 40, 100)
+	*memmap.PtrUint32(0x5D4594, 1321532) = color
+	return color
+}
+
+func initBookPalette45AC40() uint32 {
+	*memmap.PtrUint32(0x5D4594, 1046880) = uint32(game3EffectColor(15, 15, 15))
+	value := game3EffectColor(115, 100, 100)
+	*memmap.PtrUint32(0x5D4594, 1046884) = value
+	return value
+}
+
+func clearRankColorState470680() {
+	carriers := memmap.PtrT[[3]uint16](0x5D4594, 1090128)
+	clear(carriers[:])
+}
+
+func initPlayerColors461520() {
+	players := &GetServer().S().Players
+	for player := players.First(); player != nil; player = players.Next(player) {
+		player.InitColors()
+	}
+}
+
+func legacyWindowChildByID(win *gui.Window, id int32) *gui.Window {
+	if win == nil {
+		if GetClient == nil {
+			return nil
+		}
+		c := GetClient()
+		if c == nil {
+			return nil
+		}
+		cli := c.Cli()
+		if cli == nil || cli.GUI == nil {
+			return nil
+		}
+		win = cli.GUI.Last()
+	}
+	return win.ChildByID(uint(int(id)))
+}
+
+func refreshQuitMenuColors445FF0() *gui.Window {
+	if w := quitMenuWindow; w != nil {
+		w.DrawData().BgColorVal = clientRenderColors.black
+	}
+	var result *gui.Window
+	for id := int32(9001); id <= 9006; id++ {
+		result = legacyWindowChildByID(quitMenuWindow, id)
+		if result != nil {
+			result.DrawData().TextColorVal = clientRenderColors.orange
+		}
+	}
+	return result
+}
+
+func Nox_xxx_prepareLightningEffects_4BAB30() {
+	prepareLightningEffects4BAB30()
+}
+
+func Sub_4B64C0() {
+	initEffectPalette4B64C0()
+}
+
+func Nox_xxx_bookSetColor_45AC40() {
+	initBookPalette45AC40()
+}
+
+func Nox_xxx_colorInit_4C4FD0() {
+	initSentryPalette4C4FD0()
+}
+
+func Sub_445FF0() {
+	refreshQuitMenuColors445FF0()
+}
+
+func Sub_470680() {
+	clearRankColorState470680()
+}
+
+func Sub_461520() {
+	initPlayerColors461520()
+}
+
+func Sub_461400() {
+	restoreQuickbarBackup()
+}
+
+func Sub_461450() int {
+	return int(memmap.Int32(0x5D4594, 1049688))
+}
+
+func Nox_xxx_cliShowHideTubes_470AA0(v int) {
+	setClientTubeVisibility(int32(v))
+}
+
+func Nox_xxx_tileNFromPoint_411160(p types.Pointf) int {
+	return int(tileFromPointNative411160(&p))
+}
+
+func Sub_461440(v int) {
+	setQuickbarMapFlag(int32(v))
+}
+
+func setQuickbarMapFlag(value int32) {
+	*memmap.PtrInt32(0x5D4594, 1049688) = value
+}
+
+func Nox_xxx_playerInitColors_461460(pl *server.Player) {
+	pl.InitColors()
+}
+
+type clientRenderPalette struct {
+	black, white, violet, red, green, cyan, blue, orange, yellow uint32
+}
+
+var clientRenderColors, _ = alloc.New(clientRenderPalette{})
+
+type clientTubeStorage struct {
+	font                              unsafe.Pointer
+	barsVisible, iconPhase, iconTicks uint32
+	poisoned                          uint32
+	healthColor, healthShadow         uint32
+	bluePotion, curePotion            uint32
+	apple, meat                       uint32
+}
+
+type clientTubeRecord struct {
+	win              *gui.Window
+	current, maximum uint32
+	color, shadow    uint32
+}
+
+var clientTubeState, _ = alloc.New(clientTubeStorage{})
+var clientTubeMeters, _ = alloc.New([7]clientTubeRecord{})
+
+func setClientTubeVisibility(visible int32) {
+	clientTubeState.barsVisible = uint32(visible)
+	if memmap.Uint32(0x5D4594, 1093176) == 0 {
+		return
+	}
+	for _, index := range [...]int{2, 3} {
+		if meter := clientTubeMeters[index].win; meter != nil {
+			if visible == 0 {
+				meter.Hide()
+			} else {
+				meter.Show()
+			}
+		}
+	}
+}

@@ -4617,6 +4617,18 @@ Go 1.27.4 strict floor image, cache, and draw memory tests passed. Stock
 FlagBall loaded the original floor and edge resources and matched the two
 ball-drop screens and the ready screen.
 
+### Go client map display setup
+
+Client map loading now reaches the typed lightning, sentry, effect and book
+palettes, quit window colors, player color refresh, quickbar backup, and
+meter visibility. The cgo entry points use the same Go functions and
+native-width window slots. The shared palette retains the original byte
+RGB conversion and memory addresses.
+
+Go 1.27.4 strict palette, ray, quickbar, and window tests passed. Original
+Quest data exercised map display initialization, a normal exit transition,
+and drawing and player movement in the second stage.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -141,8 +141,7 @@ func sub_470650(action C.char, code C.short) C.char {
 
 //export sub_470680
 func sub_470680() C.int {
-	carriers := memmap.PtrT[[3]uint16](0x5D4594, 1090128)
-	clear(carriers[:])
+	clearRankColorState470680()
 	return 0
 }
 

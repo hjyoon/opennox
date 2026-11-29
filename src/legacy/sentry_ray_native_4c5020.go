@@ -23,11 +23,7 @@ func sentryRaySlot4C5020(index int) *[4]uint16 {
 
 //export nox_xxx_colorInit_4C4FD0
 func nox_xxx_colorInit_4C4FD0() C.int {
-	*memmap.PtrUint32(0x5D4594, 1321536) = uint32(C.nox_color_rgb_4344A0(255, 200, 255))
-	*memmap.PtrUint32(0x5D4594, 1321796) = uint32(C.nox_color_rgb_4344A0(255, 0, 255))
-	color := C.nox_color_rgb_4344A0(100, 40, 100)
-	*memmap.PtrUint32(0x5D4594, 1321532) = uint32(color)
-	return C.int(color)
+	return C.int(initSentryPalette4C4FD0())
 }
 
 func addSentryRayNative4C5020(ray [4]uint16) int32 {

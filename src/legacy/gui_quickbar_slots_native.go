@@ -144,7 +144,7 @@ func sub_461400() C.int { return C.int(restoreQuickbarBackup()) }
 
 //export sub_461440
 func sub_461440(value C.int) C.int {
-	*memmap.PtrInt32(0x5D4594, 1049688) = int32(value)
+	setQuickbarMapFlag(int32(value))
 	return value
 }
 

@@ -25,12 +25,7 @@ const (
 
 //export nox_xxx_cliShowHideTubes_470AA0
 func nox_xxx_cliShowHideTubes_470AA0(visible C.int) {
-	meterState.barsVisible = C.uint32_t(visible)
-	if memmap.Uint32(0x5D4594, 1093176) != 0 {
-		hidden := int32(bool2int(visible == 0))
-		nox_window_set_hidden(clientMeterRecords[2].win, hidden)
-		nox_window_set_hidden(clientMeterRecords[3].win, hidden)
-	}
+	setClientTubeVisibility(int32(visible))
 }
 
 //export nox_xxx_guiHealthManaColorInit_470B00

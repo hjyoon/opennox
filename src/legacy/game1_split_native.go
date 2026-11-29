@@ -421,17 +421,7 @@ func sub_445C20() {
 
 //export sub_445FF0
 func sub_445FF0() *C.uint32_t {
-	if w := quitMenuWindowC(); w != nil {
-		w.draw_data.bg_color = renderPalette.black
-	}
-	var result *nox_window
-	for id := C.int(9001); id <= 9006; id++ {
-		result = nox_xxx_wndGetChildByID_46B0C0(quitMenuWindowC(), int32(id))
-		if result != nil {
-			result.draw_data.text_color = renderPalette.orange
-		}
-	}
-	return (*C.uint32_t)(unsafe.Pointer(result))
+	return (*C.uint32_t)(refreshQuitMenuColors445FF0().C())
 }
 
 //export nox_gui_xxx_check_446360

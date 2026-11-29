@@ -113,10 +113,7 @@ func compareBookEntries(left, right uint32) int {
 
 //export nox_xxx_bookSetColor_45AC40
 func nox_xxx_bookSetColor_45AC40() C.int {
-	*game2BookU(1046880) = uint32(C.nox_color_rgb_4344A0(15, 15, 15))
-	value := C.nox_color_rgb_4344A0(115, 100, 100)
-	*game2BookU(1046884) = uint32(value)
-	return C.int(value)
+	return C.int(initBookPalette45AC40())
 }
 
 //export nox_client_toggleSpellbook_45AC70

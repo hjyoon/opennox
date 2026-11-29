@@ -77,10 +77,6 @@ func nox_game_showGameSel_native() int32 {
 	return int32(NoxGameShowGameSelNative())
 }
 
-func Sub_461440(v int) {
-	C.sub_461440(C.int(v))
-}
-
 func Sub_4D7440(v int) {
 	sub_4D7440(C.int(v))
 }

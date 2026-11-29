@@ -25,11 +25,9 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
-	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 //export nox_common_checkMapFile_4CFE10
@@ -88,53 +86,6 @@ func nox_xxx_free_503F40() {
 //export sub_51A100
 func sub_51A100() {
 	GetServer().S().MapSend.Sub_51A100()
-}
-
-func Nox_xxx_prepareLightningEffects_4BAB30() {
-	nox_xxx_prepareLightningEffects_4BAB30()
-}
-
-func Sub_4B64C0() {
-	C.sub_4B64C0()
-}
-
-func Nox_xxx_bookSetColor_45AC40() {
-	C.nox_xxx_bookSetColor_45AC40()
-}
-
-func Nox_xxx_colorInit_4C4FD0() {
-	C.nox_xxx_colorInit_4C4FD0()
-}
-
-func Sub_445FF0() {
-	C.sub_445FF0()
-}
-
-func Sub_470680() {
-	sub_470680()
-}
-
-func Sub_461520() {
-	C.sub_461520()
-}
-
-func Sub_461400() {
-	C.sub_461400()
-}
-
-func Sub_461450() int {
-	return int(C.sub_461450())
-}
-
-func Nox_xxx_cliShowHideTubes_470AA0(v int) {
-	C.nox_xxx_cliShowHideTubes_470AA0(C.int(v))
-}
-
-func Nox_xxx_tileNFromPoint_411160(p types.Pointf) int {
-	cp, free := alloc.New(types.Pointf{})
-	defer free()
-	*cp = p
-	return int(C.nox_xxx_tileNFromPoint_411160((*C.float2)(unsafe.Pointer(cp))))
 }
 
 func Get_nox_client_mapSpecialRWObjectData_4AC610() unsafe.Pointer {

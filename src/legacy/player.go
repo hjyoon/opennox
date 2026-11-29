@@ -273,10 +273,6 @@ func nox_xxx_playerInitColors_461460(pl *nox_playerInfo) {
 	asPlayerS(pl).InitColors()
 }
 
-func Nox_xxx_playerInitColors_461460(pl *server.Player) {
-	pl.InitColors()
-}
-
 func Sub_425B30(a1 unsafe.Pointer, a2 ntype.PlayerInd) {
 	C.sub_425B30(a1, C.int(a2))
 }

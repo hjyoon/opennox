@@ -35,9 +35,6 @@ func Sub_4E3DD0() {
 func Sub_4F1F20() {
 	rewardContainerProcessCall4F1F20()
 }
-func Sub_4D0F30() {
-	sub_4D0F30()
-}
 func Sub_51A920(a1 int) {
 	sub_51A920(C.int(a1))
 }

@@ -60,20 +60,12 @@ func Nox_xxx_initSinCosTables_414C90() {
 	trigInitNative414C90()
 }
 
-func Nox_xxx_loadMapCycle_4D0A30() {
-	nox_xxx_loadMapCycle_4D0A30()
-}
-
 //export sub_4D0C80
 func sub_4D0C80(line *C.char) int32 {
 	if line == nil {
 		return -1
 	}
 	return mapCycleModeIndex(GoString(line))
-}
-
-func Nox_xxx_mapSelectFirst_4D0E00() {
-	nox_xxx_mapSelectFirst_4D0E00()
 }
 
 func Sub_4134D0() {
@@ -98,14 +90,6 @@ func Sub_42EDC0() {
 
 func Sub_4D11D0() {
 	sub_4D11D0()
-}
-
-func Sub_4D0DA0() {
-	sub_4D0DA0()
-}
-
-func Nox_common_maplist_free_4D0970() {
-	nox_common_maplist_free_4D0970()
 }
 
 func Sub_451970() {

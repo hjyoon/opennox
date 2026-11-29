@@ -26,7 +26,6 @@ import (
 	"math"
 	"unsafe"
 
-	"github.com/opennox/libs/log"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
@@ -39,21 +38,9 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	gameLog = log.New("game")
-)
-
 //export nox_common_checkMapFile_4CFE10
 func nox_common_checkMapFile_4CFE10(name *C.char) int32 {
 	return int32(bool2int(checkMapFile4CFE10(GoString(name))))
-}
-
-func checkMapFile4CFE10(name string) bool {
-	if err := Nox_common_checkMapFile(name); err != nil {
-		gameLog.Println("check map file:", err)
-		return false
-	}
-	return true
 }
 
 //export nox_xxx_mapReadSection_426EA0

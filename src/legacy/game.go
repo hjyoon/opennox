@@ -346,10 +346,6 @@ func nox_xxx_mapSwitchLevel_4D12E0(a1_cgo int32) {
 	Nox_xxx_mapSwitchLevel_4D12E0(a1 != 0)
 }
 
-func Nox_xxx_getSomeMapName_4D0CF0() string {
-	return GoString(nox_xxx_getSomeMapName_4D0CF0())
-}
-
 func Sub_44E560() unsafe.Pointer {
 	return unsafe.Pointer(C.sub_44E560())
 }

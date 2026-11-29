@@ -4344,6 +4344,12 @@ Server boot, the game loop, configuration, map selection, and player updates now
 
 Go 1.27.4 verification covered the linked C reference for 21 settings operations, neighboring bytes, callback reentry, and plain and encrypted settings. The dedicated stock-data run started on `so_beach`, changed to `estate`, `trilevel`, and `estate`, advanced game ticks at every step, and quit with status 0.
 
+### Go map list and cycle services
+
+The map list, its sentinel, and the map-cycle loader now use the shared Go owner. The C wrappers retain the linked-list ABI and original data-load return behavior. The Go reader preserves the unvalidated first map, subsequent per-mode validation, signed map flags, and the ordering of duplicate names and cycle aliases.
+
+The strict ABI and map-cycle tests covered sentinel and node pointers, bounded map names, the unvalidated first line, and mode-specific rejections. The dedicated stock-data run confirmed three transitions with exactly one load per transition and quit status 0.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

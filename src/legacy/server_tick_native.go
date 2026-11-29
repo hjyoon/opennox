@@ -21,20 +21,7 @@ import (
 )
 
 //export nox_xxx_getSomeMapName_4D0CF0
-func nox_xxx_getSomeMapName_4D0CF0() *C.char {
-	mode := int32(sub_4D0D50(C.int(noxflags.GetGame())))
-	count := *mapCycleModeCount(mode)
-	if count == 0 {
-		return nil
-	}
-	index := memmap.PtrUint32(0x5D4594, mapCycleIndexOff+4*uintptr(mode))
-	if int32(*index) > int32(count) {
-		*index = 0
-	}
-	offset := mapCycleEntriesOff + mapCycleRecordSize*uintptr(*index+uint32(mode)*mapCycleMapLimit)
-	*index = (*index + 1) % count
-	return (*C.char)(memmap.PtrOff(0x5D4594, offset))
-}
+func nox_xxx_getSomeMapName_4D0CF0() *C.char { return (*C.char)(unsafe.Pointer(nextMapCycleName())) }
 
 //export sub_4D10F0
 func sub_4D10F0(name *C.char) {

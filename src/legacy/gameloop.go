@@ -28,7 +28,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
-	"github.com/opennox/opennox/v1/server"
 )
 
 //export nox_client_getIntroScreenDuration_44E3B0
@@ -117,9 +116,7 @@ func Sub_473930() {
 func Sub_43DBA0() {
 	C.sub_43DBA0()
 }
-func Nox_xxx_getHostInfoPtr_431770() *server.PlayerInfo {
-	return (*server.PlayerInfo)(unsafe.Pointer(nox_xxx_getHostInfoPtr_431770()))
-}
+
 func Sub_43AF40() int {
 	return int(sub_43AF40())
 }
@@ -206,7 +203,4 @@ func Sub_459D50(a1 int) {
 }
 func Nox_xxx_gui_43E1A0(a1 int) {
 	C.nox_xxx_gui_43E1A0(C.int(a1))
-}
-func Nox_xxx_copyServerIPAndPort_431790(a1 string) {
-	nox_xxx_copyServerIPAndPort_431790(internCStr(a1))
 }

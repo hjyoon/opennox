@@ -17,8 +17,6 @@ import (
 
 var (
 	wolConnectDeadline uint64
-	wolRefreshDeadline uint64
-	wolConnectionError uint32
 )
 
 func wolWindowString(id string, line int32) *wchar2_t {

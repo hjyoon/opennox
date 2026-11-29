@@ -51,12 +51,7 @@ func Get_dword_5d4594_1090120() int {
 func Get_dword_5d4594_1090100() *gui.Window {
 	return asWindow(clientRankWindow(clientRankPositionOffset))
 }
-func Get_dword_5d4594_814624() unsafe.Pointer {
-	return legacyPointers.wolSelectedServer
-}
-func Set_dword_5d4594_814624(v unsafe.Pointer) {
-	legacyPointers.wolSelectedServer = v
-}
+
 func Get_dword_5d4594_1064868() int {
 	return int(*clientChatActive)
 }
@@ -167,12 +162,6 @@ func Get_dword_5d4594_815004() *gui.Window {
 	return asWindow(wolWindows.serverDetails)
 }
 
-func Set_qword_5d4594_815068(v uint64) {
-	wolRefreshDeadline = v
-}
-func Set_nox_client_connError_814552(v int) {
-	wolConnectionError = uint32(v)
-}
 func Set_nox_alloc_screenParticles_806044(v unsafe.Pointer) {
 	legacyPointers.screenParticleAllocator = v
 }

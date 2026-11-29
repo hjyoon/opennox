@@ -9,7 +9,6 @@ import "C"
 
 import (
 	"fmt"
-	"math"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -22,12 +21,6 @@ var game3NearbyWindow *nox_window
 // Records remain C-owned packed wire payloads; this private registry never
 // stores native links or window pointers in their DWORD fields.
 var game3NearbyServers [2500]*C.nox_gui_server_ent_t
-
-func game3NearbyDistance(xy *uint32, x, y int16, radius float64) bool {
-	p := unsafe.Slice(xy, 2)
-	dx, dy := float64(int32(uint32(int32(x))-p[0])), float64(int32(uint32(int32(y))-p[1]))
-	return math.Sqrt(dy*dy+dx*dx) <= radius
-}
 
 //export sub_4A2560
 func sub_4A2560(xy *C.nox_cgo_const_uint32, s *C.nox_const_gui_server_ent) C.int {

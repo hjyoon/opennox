@@ -38,7 +38,6 @@ var legacyPointers, _ = alloc.New(struct {
 	friendListAllocator unsafe.Pointer
 	friendListHead      *clientFriendNode
 	wolServerList       C.nox_list_item_t
-	wolSelectedServer   unsafe.Pointer
 
 	cursorCollisionSource *C.nox_object_t
 	magicEntityAllocator  unsafe.Pointer

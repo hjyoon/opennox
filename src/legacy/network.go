@@ -36,7 +36,6 @@ int nox_xxx_netPlayerObjSend_518C30(nox_object_t* a1, nox_object_t* a2, int a3, 
 */
 import "C"
 import (
-	"net"
 	"net/netip"
 	"unsafe"
 
@@ -51,13 +50,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
-
-func int2ip(v uint32) netip.Addr {
-	b := (*[4]byte)(unsafe.Pointer(&v))[:]
-	ip := net.IPv4(b[0], b[1], b[2], b[3])
-	addr, _ := netip.AddrFromSlice(ip.To4())
-	return addr
-}
 
 //export nox_xxx_networkLog_print
 func nox_xxx_networkLog_print(cstr *C.char) {
@@ -119,18 +111,6 @@ func sub_43CF40() { Sub_43CF40() }
 
 //export sub_43CF70
 func sub_43CF70() { Sub_43CF70() }
-
-func ClientGetServerPort() int {
-	return int(nox_client_getServerPort_43B320())
-}
-
-func Sub_43AF90(v int) {
-	clientUIWords.network_state = uint32(v)
-}
-
-func Nox_client_getServerAddr_43B300() netip.Addr {
-	return int2ip(uint32(nox_client_getServerAddr_43B300()))
-}
 
 //export nox_xxx_netInformTextMsg_4DA0F0
 func nox_xxx_netInformTextMsg_4DA0F0(index, code C.int, value *C.int) C.int {
@@ -423,6 +403,6 @@ func Nox_xxx_netCode2ChatBubble_48D850(a1 int) int {
 
 //export sub_43AF90
 func sub_43AF90(state C.int) C.int {
-	clientUIWords.network_state = uint32(state)
+	Sub_43AF90(int(state))
 	return state
 }

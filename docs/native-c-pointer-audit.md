@@ -4950,6 +4950,14 @@ original random draws, signed and unsigned widths, directed links,
 collision checks and x87 conversion order. Strict native ring, neighbor,
 merge-rate, coordinate and CRT draw tests passed.
 
+### Go WOL server selection and endpoints
+
+The packed discovery record, installed host information, selected-server
+pointer, join state, and address copy use shared Go storage and accessors.
+IPv4 parsing retains numbers, historical dotted forms, and the native
+integer bytes. Strict WOL list, nearby record, address grammar, and
+reconnect tests pass.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -1,11 +1,6 @@
 package legacy
 
 /*
-#ifdef _WIN32
-#include <winsock.h>
-#else
-#include <arpa/inet.h>
-#endif
 #include "GAME1_2.h"
 #include "GAME2_2.h"
 
@@ -13,6 +8,7 @@ package legacy
 import "C"
 
 import (
+	"encoding/binary"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -41,28 +37,14 @@ func nox_client_setConnError_43AFA0(code C.int) {
 	sub_43AF90(2)
 }
 
-func selectedLegacyServer() *Nox_gui_server_ent_t {
-	if legacyWords.dword_5d4594_815056 == 0 {
-		return nil
-	}
-	return (*Nox_gui_server_ent_t)(Get_dword_5d4594_814624())
-}
-
 //export nox_client_getServerAddr_43B300
 func nox_client_getServerAddr_43B300() C.uint {
-	if server := selectedLegacyServer(); server != nil {
-		return C.uint(C.inet_addr(&server.C().addr[0]))
-	}
-	return 0
+	addr := Nox_client_getServerAddr_43B300().As4()
+	return C.uint(binary.NativeEndian.Uint32(addr[:]))
 }
 
 //export nox_client_getServerPort_43B320
-func nox_client_getServerPort_43B320() C.int {
-	if legacyWords.dword_5d4594_815056 == 0 {
-		return 0
-	}
-	return C.int(memmap.Uint32(0x5D4594, 814604))
-}
+func nox_client_getServerPort_43B320() C.int { return C.int(ClientGetServerPort()) }
 
 //export sub_43B340
 func sub_43B340() C.int {

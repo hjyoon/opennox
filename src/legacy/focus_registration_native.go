@@ -30,18 +30,18 @@ func SetWindowFocused(focused bool) {
 	}
 }
 
-func runFocusCallbacks(records **C.obj_5D4594_754088_t, count *C.int) {
+func runFocusCallbacks(records *unsafe.Pointer, count *int32) {
 	// A callback can register another entry and move the array.
 	for i := 0; *records != nil && i < int(*count); i++ {
-		record := unsafe.Slice(*records, int(*count))[i]
+		record := unsafe.Slice((*C.obj_5D4594_754088_t)(*records), int(*count))[i]
 		ccall.CallVoidInt(unsafe.Pointer(record.fnc), int(record.field_4))
 	}
 }
 
 //export sub_42EDC0
 func sub_42EDC0() {
-	C.free(unsafe.Pointer(worldOwnerStorage.focus_primary))
-	C.free(unsafe.Pointer(worldOwnerStorage.focus_secondary))
+	C.free(worldOwnerStorage.focus_primary)
+	C.free(worldOwnerStorage.focus_secondary)
 	worldOwnerStorage.focus_primary, worldOwnerStorage.focus_secondary = nil, nil
 	worldOwnerStorage.focus_primary_count, worldOwnerStorage.focus_secondary_count = 0, 0
 	windowFocused = true
@@ -49,8 +49,8 @@ func sub_42EDC0() {
 
 //export sub_42EBB0
 func sub_42EBB0(kind C.uint, callback C.nox_focus_callback, field C.int, name *C.nox_focus_name) {
-	var records **C.obj_5D4594_754088_t
-	var count *C.int
+	var records *unsafe.Pointer
+	var count *int32
 	switch kind {
 	case 1:
 		records, count = &worldOwnerStorage.focus_primary, &worldOwnerStorage.focus_primary_count
@@ -61,13 +61,13 @@ func sub_42EBB0(kind C.uint, callback C.nox_focus_callback, field C.int, name *C
 	}
 	label := GoString((*C.char)(name))
 	n := int(*count)
-	size := C.size_t(n+1) * C.size_t(unsafe.Sizeof(**records))
-	*records = (*C.obj_5D4594_754088_t)(C.realloc(unsafe.Pointer(*records), size))
+	size := C.size_t(n+1) * C.sizeof_obj_5D4594_754088_t
+	*records = C.realloc(*records, size)
 	if *records == nil {
 		C.abort()
 		return
 	}
-	record := &unsafe.Slice(*records, n+1)[n]
+	record := &unsafe.Slice((*C.obj_5D4594_754088_t)(*records), n+1)[n]
 	record.fnc = callback
 	record.field_4 = field
 	raw := unsafe.Slice((*byte)(unsafe.Pointer(&record.name[0])), len(record.name))

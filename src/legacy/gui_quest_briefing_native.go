@@ -155,7 +155,7 @@ func sub_44E8E0(_ *C.nox_window, draw *C.nox_window_data) C.int {
 			continue
 		}
 		players++
-		if C.uintptr_t(uintptr(unsafe.Pointer(row.Player))) == worldOwnerStorage.local_player_word {
+		if uintptr(unsafe.Pointer(row.Player)) == worldOwnerStorage.local_player_word {
 			mySecrets = int(row.CoopSecrets)
 		} else {
 			friendsSecrets += int(row.CoopSecrets)

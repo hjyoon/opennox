@@ -24,10 +24,6 @@ func drawableItemData(p *nox_drawable) *client.DrawableUnionItem {
 	return (*client.DrawableUnionItem)(unsafe.Pointer(&asDrawable(p).Union))
 }
 
-func AsDrawableP(p unsafe.Pointer) *client.Drawable {
-	return (*client.Drawable)(p)
-}
-
 type nox_drawable = C.nox_drawable
 
 //export nox_xxx_sprite_49AA00_drawable

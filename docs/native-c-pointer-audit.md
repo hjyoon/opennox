@@ -3469,6 +3469,22 @@ audio and ordinary cleanup. The environmental replay passes 24
 cases. The cgo-disabled server reports 270 unresolved references
 across 214 names.
 
+### World pointer owners and local player
+
+The original trade entry reads the local player pointer from
+`0x853BB0` at `42E859`. The Go owner table keeps six native-width
+slots and two signed focus counts in the C layout. The local player
+uses a typed reference and publishes the same address in the ABI
+word. The quickbar, tile-head, and drawable accessors compile with
+cgo disabled.
+
+The layout test builds on all seven release targets and passes on
+macOS ARM64. Strict tests pass local-player, trade, talk, collision,
+floor, and quickbar checks. The Wizard replay matches five screens,
+opens and closes the quickbar, and writes a co-op save through the
+map exit. The cgo-disabled server reports 261 unresolved references
+across 210 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

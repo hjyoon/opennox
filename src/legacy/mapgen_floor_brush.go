@@ -129,7 +129,7 @@ func nox_xxx_tileFreeTileOne_4221E0(ptr unsafe.Pointer) *C.nox_tile_list_node_t 
 //export nox_xxx_mapSwitchLevel_4D12E0_tileFree
 func nox_xxx_mapSwitchLevel_4D12E0_tileFree() {
 	count := int(worldTileCapacity411160())
-	rows := unsafe.Slice(worldOwnerStorage.tile_coordinates, count)
+	rows := unsafe.Slice((**C.obj_5D4594_2650668_t)(worldOwnerStorage.tile_coordinates), count)
 	// The original traverses the grid column-first. Preserve the order
 	// in which the two layers are returned to the shared subtile pool.
 	for column := range count {

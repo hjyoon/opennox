@@ -11,7 +11,6 @@ package legacy
 */
 import "C"
 import (
-	"sync/atomic"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -649,16 +648,6 @@ func Get_dword_5d4594_826036() *byte {
 	return (*byte)(motdBuffer)
 }
 
-// Keep a typed reference alongside the uintptr mirror consumed by legacy C.
-var currentPlayer8531A02576 atomic.Pointer[server.Player]
-
-func Get_dword_8531A0_2576() *server.Player {
-	return currentPlayer8531A02576.Load()
-}
-func Set_dword_8531A0_2576(p *server.Player) {
-	currentPlayer8531A02576.Store(p)
-	worldOwnerStorage.local_player_word = C.uintptr_t(uintptr(p.C()))
-}
 func Get_dword_8531A0_2572() uint32 {
 	return uint32(worldWordStorage.local_player_color)
 }

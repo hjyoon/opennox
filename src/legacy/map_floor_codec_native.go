@@ -26,7 +26,7 @@ func liveFloorMapGrid() floorMapGrid {
 	if worldOwnerStorage.tile_coordinates == nil {
 		return nil
 	}
-	return unsafe.Slice(worldOwnerStorage.tile_coordinates, int(C.NOX_WORLD_TILE_CAPACITY))
+	return unsafe.Slice((**C.obj_5D4594_2650668_t)(worldOwnerStorage.tile_coordinates), int(C.NOX_WORLD_TILE_CAPACITY))
 }
 
 func (grid floorMapGrid) cell(x, y int32) *C.obj_5D4594_2650668_t {

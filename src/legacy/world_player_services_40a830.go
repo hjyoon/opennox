@@ -82,9 +82,6 @@ func worldPlayerCallDefend415C00(callback unsafe.Pointer, effect *server.Modifie
 	runtime.KeepAlive(item)
 	runtime.KeepAlive(value)
 }
-func worldTileHeadCell411160() unsafe.Pointer {
-	return unsafe.Pointer(&worldOwnerStorage.tile_coordinates)
-}
 func worldTileCapacity411160() int32 { return C.NOX_WORLD_TILE_CAPACITY }
 func worldTileCalloc411160(count, size uintptr) unsafe.Pointer {
 	return game4SupportAllocate(count, size)

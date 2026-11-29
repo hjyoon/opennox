@@ -3,7 +3,8 @@
 
 #if defined(NOX_NATIVE_CALL_FALLBACK)
 #define NOX_NATIVE_CALL(result, name, target, params, body) result name params { body }
-#elif defined(__i386__) || defined(__x86_64__) || defined(__arm__) || defined(__aarch64__)
+#elif defined(__i386__) || defined(__x86_64__) || defined(__arm__) || defined(__aarch64__) || \
+    (defined(__riscv) && __riscv_xlen == 64) || (defined(__loongarch__) && __loongarch_grlen == 64)
 #define NOX_NATIVE_CALL_STRING_(value) #value
 #define NOX_NATIVE_CALL_STRING(value) NOX_NATIVE_CALL_STRING_(value)
 #define NOX_NATIVE_CALL(result, name, target, params, body) \

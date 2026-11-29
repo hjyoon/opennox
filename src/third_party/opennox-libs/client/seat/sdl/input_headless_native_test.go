@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
@@ -22,6 +23,8 @@ import (
 	"github.com/opennox/opennox/v1/client/render"
 	"github.com/opennox/opennox/v1/client/seat/headless"
 	native "github.com/veandco/go-sdl2/sdl"
+
+	"github.com/opennox/libs/client/seat/internal/sdlapi"
 )
 
 const inputNativeChild = "OPENNOX_TEST_SDL_INPUT_HEADLESS_R312"
@@ -76,8 +79,8 @@ func TestSDLKeyboardScancodeBoundary(t *testing.T) {
 					t.Fatalf("unsupported SDL scancode panicked: %v", v)
 				}
 			}()
-			w.processKeyboardEvent(&native.KeyboardEvent{State: native.PRESSED, Keysym: native.Keysym{Scancode: code}})
-			w.processKeyboardEvent(&native.KeyboardEvent{State: native.PRESSED, Keysym: native.Keysym{Scancode: native.SCANCODE_A}})
+			w.processKeyboardEvent((*sdlapi.KeyboardEvent)(unsafe.Pointer(&native.KeyboardEvent{State: native.PRESSED, Keysym: native.Keysym{Scancode: code}})))
+			w.processKeyboardEvent((*sdlapi.KeyboardEvent)(unsafe.Pointer(&native.KeyboardEvent{State: native.PRESSED, Keysym: native.Keysym{Scancode: native.SCANCODE_A}})))
 			if !slices.Equal(keys, []keybind.Key{keybind.KeyA}) {
 				t.Fatalf("unsupported scancode became a game key: %v", keys)
 			}
@@ -130,7 +133,7 @@ func testSDLInputNativeHeadless(t *testing.T, fullName string) {
 		t.Fatal(err)
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	w := &Window{win: win, log: log}
+	w := &Window{win: sdlapi.WrapWindow(unsafe.Pointer(win)), log: log}
 	w.InputTick() // drain native creation events before observing
 	screen := headless.New(size)
 	defer screen.Close()

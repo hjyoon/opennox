@@ -3,7 +3,7 @@ package sdl
 import (
 	"fmt"
 
-	"github.com/veandco/go-sdl2/sdl"
+	sdl "github.com/opennox/libs/client/seat/internal/sdlapi"
 )
 
 // glContextOwner owns the SDL context separately from its window and GL objects.

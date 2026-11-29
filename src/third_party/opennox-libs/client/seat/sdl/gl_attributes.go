@@ -3,7 +3,7 @@ package sdl
 import (
 	"fmt"
 
-	"github.com/veandco/go-sdl2/sdl"
+	sdl "github.com/opennox/libs/client/seat/internal/sdlapi"
 )
 
 // configureGLAttributes requests the context attributes before window creation.

@@ -4323,6 +4323,21 @@ cases in a real macOS OpenGL context. The renderer also presented a frame
 through an SDL2 OpenGL window in a Go-only binary. The desktop smoke
 program cross-compiled with cgo disabled on seven OS/architecture targets.
 
+### SDL2 window and event calls without cgo
+
+The desktop seat calls the platform SDL2 library from Go. The event queue
+uses the original 56-byte aligned union and fixed-width layouts for window,
+keyboard, mouse, text, and controller events. SDL and OpenGL remain on the
+process main thread, matching the earlier binding. The window owner sets
+the macOS core and forward-compatible profile before creating the context.
+
+Go 1.27.4 strict tests passed the original linked SDL keyboard and resize
+fixtures and the context ownership tests. The Go-only desktop smoke test
+created a 320 by 240 logical window with a 640 by 480 drawable, presented an
+RGB5551 frame, pumped events, and closed. The Go-only Nox movie player also
+played the stock WWLOGO.VQA twice and exited normally. Desktop smoke programs
+compiled with cgo disabled for all seven targets checked.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

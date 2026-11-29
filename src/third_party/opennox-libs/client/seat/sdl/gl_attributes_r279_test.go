@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/veandco/go-sdl2/sdl"
+	sdl "github.com/opennox/libs/client/seat/internal/sdlapi"
 )
 
 type glAttributeCallR279 struct {

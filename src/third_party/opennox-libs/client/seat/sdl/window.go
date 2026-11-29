@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/veandco/go-sdl2/sdl"
+	sdl "github.com/opennox/libs/client/seat/internal/sdlapi"
 
 	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/client/seat/opengl"

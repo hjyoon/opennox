@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"slices"
 	"testing"
+	"unsafe"
 
 	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/noximage"
@@ -20,6 +21,8 @@ import (
 	"github.com/opennox/opennox/v1/client/render"
 	"github.com/opennox/opennox/v1/client/seat/headless"
 	native "github.com/veandco/go-sdl2/sdl"
+
+	"github.com/opennox/libs/client/seat/internal/sdlapi"
 )
 
 const resizeNativeChild = "OPENNOX_TEST_SDL_RESIZE_R179"
@@ -88,7 +91,7 @@ func testSDLResizeNativeHeadless(t *testing.T, name string) {
 		t.Fatal(err)
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	w := &Window{win: win, log: log}
+	w := &Window{win: sdlapi.WrapWindow(unsafe.Pointer(win)), log: log}
 	if w.ScreenSize() != image.Pt(640, 480) || win.GetFlags()&native.WINDOW_OPENGL != 0 {
 		t.Fatal("SDL dummy drawable size differs or an OpenGL window was created")
 	}

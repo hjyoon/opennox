@@ -38,9 +38,6 @@ func (c *Client) initSeat(sz image.Point) error {
 		sst = seatheadless.New(sz)
 		c.Log.Info("using headless E2E seat", "size", sz)
 	} else {
-		if err := prepareSeatOpenGL(); err != nil {
-			return err
-		}
 		var err error
 		sst, err = seatsdl.New(c.Log, "OpenNox "+version.ClientVersion(), sz)
 		if err != nil {

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/veandco/go-sdl2/sdl"
+	sdl "github.com/opennox/libs/client/seat/internal/sdlapi"
 )
 
 type glContextRecorderR280 struct {

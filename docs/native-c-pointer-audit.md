@@ -2427,14 +2427,59 @@ reentering the allocator through the dynamic loader. The isolated
 macOS comparisons and the client and server test selections
 completed.
 
-The full RISC-V legacy package still reports a missing monster
-reference resolver and unsigned `char` arguments. The original
+The full RISC-V legacy package at `3ad59fe33` reported a missing
+monster reference resolver and unsigned `char` arguments. The original
 floating-point fixtures report the same 79 failures in the RISC-V
 server comparison with both sets of entry points. All 18 supported
 platform and tag selections report zero standalone C sources in
 `legacy`, `ccall`, and the OpenAL binding. Eight standalone C files
 remain in the root `legacy` package for fallback builds. The shared
 `ccall` package also retains its conditional C source.
+
+### RISC-V and LoongArch callback and formatting entries
+
+Engine `6ea871cfa` forwards callbacks through the shared register
+frames on RISC-V and LoongArch. The two damage callbacks keep their
+named stack frames, and the typed C declarations still select the
+appropriate Go and assembly symbols. The old C and new entries each
+passed 80 general and window callback signatures, eight direct
+aliases, two mixed-type callbacks, and both named damage frames on
+QEMU Linux at `-O0` and `-O2`. The Go `ccall` tests also passed with
+`cgocheck2` and `checkptr=2` on each target.
+
+Engine `32c093e21` saves the variadic register arguments next to the
+incoming stack slots, then passes a cursor to the existing Go
+formatters. The assembly keeps the native libc calls for decimal
+formatting and passes the original double bits. [RISC-V ELF psABI](https://riscv-non-isa.github.io/riscv-elf-psabi-doc/), [LoongArch ELF ABI](https://loongson.github.io/LoongArch-Documentation/LoongArch-ELF-ABI-EN.html)
+
+The existing mixed-argument and cursor-preservation fixtures passed
+against the old and new formatters on both Linux targets. Five more
+entry checks exercised file output, network and AI logs, broadcast,
+and line messages with arguments in registers and on the stack. The
+fixed-decimal entry matched the retained C implementation in 15,444
+comparisons per optimization level and target, including output
+guards, NaN encodings, rounding modes, and exception flags. Clang 19
+assembled all four source files for OpenBSD RISC-V and Linux LoongArch.
+
+The Linux RISC-V and LoongArch package lists now select zero standalone
+C sources in `legacy` and `ccall` with default or `server,safe` tags.
+Engine `b4cff997b` enables the 64-bit monster reference path and uses
+signed C `char` in the engine and its fixtures. Both Linux server
+executables built with `-tags=server` and printed their help through
+QEMU. Nine tests in the full `legacy` package passed on each target,
+covering the formatter, AI log, broadcast, and line-message entries.
+Gameplay parity on these targets still needs qualification.
+Other fallback architectures continue to select the remaining C files.
+
+The default macOS ARM64 client at `e6f42a7d5` selected 150 cgo files
+with fixture in the name. Its binary included C functions such as
+`g1s_call` and `allocate_shop_fixture`, whose Go callers were
+test functions. Engine `7241ed006` moves eight shop fixtures to the
+test dependency, leaving 142 files with fixture in the name in
+the default client selection. All affected shop tests passed with
+`cgocheck2` and `checkptr=2`, and the rebuilt client contained none
+of the eight sampled shop fixture symbols. The client still calls
+the linked OpenAL extension thunk `callDevicePause` during playback.
 
 ### Earned campaign replay of the item effect changes
 

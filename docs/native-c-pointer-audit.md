@@ -4685,6 +4685,16 @@ direction, lock palette and image caching.
 Go 1.27.4 built the legacy package with cgo disabled in both build modes.
 The strict native door test and stock client sessions passed.
 
+### Go drawable callback registry
+
+The DRAW registry now dispatches 35 existing callback identities through
+Go in both build modes. The cgo build retains the native entry addresses.
+The callbacks read their hook at draw time, preserving the optional
+particle, boulder, and undead fallback.
+
+Go 1.27.4 built the legacy package in both cgo modes. Strict drawable
+dispatch and default draw tests and stock client rendering passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

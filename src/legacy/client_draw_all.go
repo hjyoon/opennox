@@ -57,7 +57,6 @@ import (
 func init() {
 	registerLegacyDraw("MonsterGeneratorDraw", C.nox_thing_monster_gen_draw, nox_thing_monster_gen_draw, 4, wrapDrawParse(parseConditionalAnimateDraw))
 	registerLegacyDraw("TriggerDraw", C.nox_thing_trigger_draw, nox_thing_trigger_draw, 0, nil)
-	registerLegacyDraw("PressurePlateDraw", C.nox_thing_pressure_plate_draw, nox_thing_pressure_plate_draw, 0, nil)
 	registerLegacyDraw("LightningDraw", C.nox_thing_lightning_draw, nox_thing_lightning_draw, 0, nil)
 	registerLegacyDraw("ChainLightningBoltDraw", C.nox_thing_chain_lightning_bolt_draw, nox_thing_chain_lightning_bolt_draw, 0, nil)
 	registerLegacyDraw("EnergyBoltDraw", C.nox_thing_energy_bolt_draw, nox_thing_energy_bolt_draw, 0, nil)
@@ -70,57 +69,23 @@ func init() {
 	registerLegacyDraw("GreenSparkDraw", C.nox_thing_green_spark_draw, nox_thing_green_spark_draw, 0, nil)
 	registerLegacyDraw("VioletSparkDraw", C.nox_thing_violet_spark_draw, nox_thing_violet_spark_draw, 0, nil)
 	registerLegacyDraw("WhiteSparkDraw", C.nox_thing_white_spark_draw, nox_thing_white_spark_draw, 0, nil)
-	registerLegacyDraw("BlueRainSparkDraw", C.nox_thing_blue_rain_spark_draw, nox_thing_blue_rain_spark_draw, 0, nil)
 	registerLegacyDraw("DeathBallSparkDraw", C.nox_thing_death_ball_spark_draw, nox_thing_death_ball_spark_draw, 0, nil)
-	registerLegacyDraw("PixieDraw", C.nox_thing_pixie_draw, nox_thing_pixie_draw, 0, nil)
-	registerLegacyDraw("PixieDustDraw", C.nox_thing_pixie_dust_draw, nox_thing_pixie_dust_draw, 0, nil)
-	registerLegacyDraw("ParticleDraw", C.nox_thing_particle_draw_native, nox_thing_particle_draw_native, 0, nil)
-	registerLegacyDraw("BubbleDraw", C.nox_thing_bubble_draw, nox_thing_bubble_draw, 0, nil)
-	registerLegacyDraw("VortexDraw", C.nox_thing_vortex_draw, nox_thing_vortex_draw, 0, nil)
-	registerLegacyDraw("BlackPowderDraw", C.nox_thing_black_powder_draw, nox_thing_black_powder_draw, 0, nil)
-	registerLegacyDraw("SpiderSpitDraw", C.nox_thing_spider_spit_draw, nox_thing_spider_spit_draw, 0, nil)
 	registerLegacyDraw("GlyphDraw", C.nox_thing_glyph_draw, nox_thing_glyph_draw, 3, wrapDrawParse(parseAnimateDraw))
-	registerLegacyDraw("BoulderDraw", C.nox_thing_boulder_draw, nox_thing_boulder_draw, 2, wrapDrawParse(parseSlaveDraw))
 	client.RegisterDraw("DrainManaDraw", C.nox_thing_drain_mana_draw, 0, nil)
 	client.BindDrawGo(C.nox_thing_drain_mana_draw, func(*noxrender.Viewport, *client.Drawable) int32 {
 		return int32(nox_thing_drain_mana_draw())
 	})
-	registerLegacyDraw("GlowOrbDraw", C.nox_thing_glow_orb_draw, nox_thing_glow_orb_draw, 0, nil)
-	registerLegacyDraw("GlowOrbMoveDraw", C.nox_thing_glow_orb_move_draw, nox_thing_glow_orb_move_draw, 0, nil)
-	registerLegacyDraw("MagicDraw", C.nox_thing_magic_draw, nox_thing_magic_draw, 0, nil)
-	registerLegacyDraw("MagicMissileDraw", C.nox_thing_magic_missle_draw, nox_thing_magic_missle_draw, 0, nil)
-	registerLegacyDraw("MagicTailLinkDraw", C.nox_thing_magic_tail_link_draw, nox_thing_magic_tail_link_draw, 0, nil)
-	registerLegacyDraw("MagicMissileTailLinkDraw", C.nox_thing_magic_missle_tail_link_draw, nox_thing_magic_missle_tail_link_draw, 0, nil)
-	registerLegacyDraw("MagicSparkleDraw", C.nox_thing_magic_sparkle_draw, nox_thing_magic_sparkle_draw, 0, nil)
-	registerLegacyDraw("PlayerWaypointDraw", C.nox_thing_player_waypoint_draw, nox_thing_player_waypoint_draw, 0, nil)
 	registerLegacyDraw("WeaponDraw", C.nox_thing_weapon_draw, nox_thing_weapon_draw, 1, wrapDrawParse(parseStaticDraw))
 	registerLegacyDraw("ArmorDraw", C.nox_thing_armor_draw, nox_thing_armor_draw, 1, wrapDrawParse(parseStaticDraw))
 	registerLegacyDraw("WeaponAnimateDraw", C.nox_thing_weapon_animate_draw, nox_thing_weapon_animate_draw, 3, wrapDrawParse(parseAnimateDraw))
 	registerLegacyDraw("ArmorAnimateDraw", C.nox_thing_armor_animate_draw, nox_thing_armor_animate_draw, 3, wrapDrawParse(parseAnimateDraw))
 	registerLegacyDraw("FlagDraw", C.nox_thing_flag_draw, nox_thing_flag_draw, 3, wrapDrawParse(parseAnimateDraw))
 	registerLegacyDraw("BaseDraw", C.nox_thing_base_draw, nox_thing_base_draw, 1, wrapDrawParse(parseStaticDraw))
-	registerLegacyDraw("SphericalShieldDraw", C.nox_thing_spherical_shield_draw, nox_thing_spherical_shield_draw, 3, wrapDrawParse(parseAnimateDraw))
-	registerLegacyDraw("SummonEffectDraw", C.nox_thing_summon_effect_draw, nox_thing_summon_effect_draw, 3, wrapDrawParse(parseAnimateDraw))
-	registerLegacyDraw("UndeadKillerDraw", C.nox_thing_undead_killer_draw, nox_thing_undead_killer_draw, 0, nil)
-	registerLegacyDraw("ArrowDraw", C.nox_thing_arrow_draw, nox_thing_arrow_draw, 2, wrapDrawParse(parseSlaveDraw))
-	registerLegacyDraw("WeakArrowDraw", C.nox_thing_weak_arrow_draw, nox_thing_weak_arrow_draw, 2, wrapDrawParse(parseSlaveDraw))
-	registerLegacyDraw("ArrowTailLinkDraw", C.nox_thing_arrow_tail_link_draw, nox_thing_arrow_tail_link_draw, 0, nil)
-	registerLegacyDraw("WeakArrowTailLinkDraw", C.nox_thing_weak_arrow_tail_link_draw, nox_thing_weak_arrow_tail_link_draw, 0, nil)
-	registerLegacyDraw("BlueRainDraw", C.nox_thing_blue_rain_draw, nox_thing_blue_rain_draw, 0, nil)
-	registerLegacyDraw("LevelUpDraw", C.nox_thing_levelup_draw, nox_thing_levelup_draw, 0, nil)
-	registerLegacyDraw("OblivionUpDraw", C.nox_thing_oblivion_up_draw, nox_thing_oblivion_up_draw, 0, nil)
-	registerLegacyDraw("RainOrbDraw", C.nox_thing_rain_orb_draw, nox_thing_rain_orb_draw, 0, nil)
 	registerLegacyDraw("HarpoonDraw", C.nox_thing_harpoon_draw, nox_thing_harpoon_draw, 2, wrapDrawParse(parseSlaveDraw))
 	registerLegacyDraw("HarpoonRopeDraw", C.nox_thing_harpoon_rope_draw, nox_thing_harpoon_rope_draw, 0, nil)
 
 	// The engine registers these DRAW names and parsers in package opennox.
-	bindLegacyDraw(C.nox_thing_animate_state_draw, nox_thing_animate_state_draw)
 	bindLegacyDraw(C.nox_thing_maiden_draw, nox_thing_maiden_draw)
-	bindLegacyDraw(C.nox_thing_monster_draw, nox_thing_monster_draw)
-	bindLegacyDraw(C.nox_thing_npc_draw, nox_thing_npc_draw)
-	bindLegacyDraw(C.nox_thing_player_draw, nox_thing_player_draw)
-	bindLegacyDraw(C.nox_thing_released_soul_draw, nox_thing_released_soul_draw)
-	bindLegacyDraw(C.nox_thing_vector_animate_draw, nox_thing_vector_animate_draw)
 }
 
 func registerLegacyDraw[V any, R ~int32](name string, addr unsafe.Pointer, fn func(*V, *nox_drawable) R, kind int, parse client.ThingFieldFunc) {
@@ -133,61 +98,6 @@ func bindLegacyDraw[V any, R ~int32](addr unsafe.Pointer, fn func(*V, *nox_drawa
 		return int32(fn((*V)(vp.C()), (*nox_drawable)(dr.C())))
 	})
 }
-
-var (
-	Nox_thing_magic_draw                  func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_magic_missle_draw           func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_magic_missle_tail_link_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_magic_tail_link_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
-)
-
-var (
-	Nox_thing_blue_rain_draw   func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_levelup_draw     func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_oblivion_up_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_rain_orb_draw    func(vp *noxrender.Viewport, dr *client.Drawable) int
-)
-
-var (
-	Nox_thing_glow_orb_draw      func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_glow_orb_move_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-)
-
-var (
-	Nox_thing_magic_sparkle_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_pixie_dust_draw    func(vp *noxrender.Viewport, dr *client.Drawable) int
-)
-
-var Nox_thing_pixie_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-
-var Nox_thing_blue_rain_spark_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-
-var Nox_thing_spherical_shield_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-
-var Nox_thing_summon_effect_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-
-var Nox_thing_player_waypoint_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-
-var Nox_thing_pressure_plate_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-
-var (
-	Nox_thing_spider_spit_draw  func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_black_powder_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-)
-
-var (
-	Nox_thing_arrow_draw                func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_weak_arrow_draw           func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_arrow_tail_link_draw      func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_weak_arrow_tail_link_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-)
-
-var (
-	Nox_thing_boulder_draw       func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_undead_killer_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_bubble_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_vortex_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
-)
 
 var clientDefaultDrawID = C.nox_thing_debug_draw
 
@@ -389,14 +299,8 @@ func Sub_495180(id int) (cur, max int, alt, ok bool) {
 	return int(curV), int(maxV), altV != 0, ok
 }
 
-func Get_nox_thing_boulder_draw() unsafe.Pointer {
-	return C.nox_thing_boulder_draw
-}
 func Get_nox_thing_monster_gen_draw() unsafe.Pointer {
 	return C.nox_thing_monster_gen_draw
-}
-func Get_nox_thing_undead_killer_draw() unsafe.Pointer {
-	return C.nox_thing_undead_killer_draw
 }
 func Get_nox_thing_red_spark_draw() unsafe.Pointer {
 	return C.nox_thing_red_spark_draw
@@ -422,104 +326,14 @@ func Get_nox_thing_white_spark_draw() unsafe.Pointer {
 func Get_nox_thing_death_ball_spark_draw() unsafe.Pointer {
 	return C.nox_thing_death_ball_spark_draw
 }
-func Get_nox_thing_blue_rain_spark_draw() unsafe.Pointer {
-	return C.nox_thing_blue_rain_spark_draw
-}
-func Get_nox_thing_blue_rain_draw() unsafe.Pointer {
-	return C.nox_thing_blue_rain_draw
-}
-func Get_nox_thing_levelup_draw() unsafe.Pointer {
-	return C.nox_thing_levelup_draw
-}
-func Get_nox_thing_oblivion_up_draw() unsafe.Pointer {
-	return C.nox_thing_oblivion_up_draw
-}
-func Get_nox_thing_rain_orb_draw() unsafe.Pointer {
-	return C.nox_thing_rain_orb_draw
-}
-func Get_nox_thing_pixie_draw() unsafe.Pointer {
-	return C.nox_thing_pixie_draw
-}
-func Get_nox_thing_pixie_dust_draw() unsafe.Pointer {
-	return C.nox_thing_pixie_dust_draw
-}
-func Get_nox_thing_magic_sparkle_draw() unsafe.Pointer {
-	return C.nox_thing_magic_sparkle_draw
-}
-func Get_nox_thing_black_powder_draw() unsafe.Pointer {
-	return C.nox_thing_black_powder_draw
-}
-func Get_nox_thing_spider_spit_draw() unsafe.Pointer {
-	return C.nox_thing_spider_spit_draw
-}
-func Get_nox_thing_bubble_draw() unsafe.Pointer {
-	return C.nox_thing_bubble_draw
-}
-func Get_nox_thing_vortex_draw() unsafe.Pointer {
-	return C.nox_thing_vortex_draw
-}
-func Get_nox_thing_magic_draw() unsafe.Pointer {
-	return C.nox_thing_magic_draw
-}
-func Get_nox_thing_magic_missle_draw() unsafe.Pointer {
-	return C.nox_thing_magic_missle_draw
-}
-func Get_nox_thing_magic_tail_link_draw() unsafe.Pointer {
-	return C.nox_thing_magic_tail_link_draw
-}
-func Get_nox_thing_magic_missle_tail_link_draw() unsafe.Pointer {
-	return C.nox_thing_magic_missle_tail_link_draw
-}
-func Get_nox_thing_player_waypoint_draw() unsafe.Pointer {
-	return C.nox_thing_player_waypoint_draw
-}
-func Get_nox_thing_pressure_plate_draw() unsafe.Pointer {
-	return C.nox_thing_pressure_plate_draw
-}
 func Get_nox_thing_trigger_draw() unsafe.Pointer {
 	return C.nox_thing_trigger_draw
-}
-func Get_nox_thing_arrow_draw() unsafe.Pointer {
-	return C.nox_thing_arrow_draw
-}
-func Get_nox_thing_weak_arrow_draw() unsafe.Pointer {
-	return C.nox_thing_weak_arrow_draw
-}
-func Get_nox_thing_arrow_tail_link_draw() unsafe.Pointer {
-	return C.nox_thing_arrow_tail_link_draw
-}
-func Get_nox_thing_weak_arrow_tail_link_draw() unsafe.Pointer {
-	return C.nox_thing_weak_arrow_tail_link_draw
-}
-func Get_nox_thing_monster_draw() unsafe.Pointer {
-	return C.nox_thing_monster_draw
 }
 func Get_nox_thing_maiden_draw() unsafe.Pointer {
 	return C.nox_thing_maiden_draw
 }
-func Get_nox_thing_player_draw() unsafe.Pointer {
-	return C.nox_thing_player_draw
-}
 func Get_nox_thing_glyph_draw() unsafe.Pointer {
 	return C.nox_thing_glyph_draw
-}
-func Get_nox_thing_spherical_shield_draw() unsafe.Pointer {
-	return C.nox_thing_spherical_shield_draw
-}
-func Get_nox_thing_summon_effect_draw() unsafe.Pointer {
-	return C.nox_thing_summon_effect_draw
-}
-func Get_nox_thing_animate_state_draw() unsafe.Pointer {
-	return C.nox_thing_animate_state_draw
-}
-func Get_nox_thing_vector_animate_draw() unsafe.Pointer {
-	return C.nox_thing_vector_animate_draw
-}
-func Get_nox_thing_released_soul_draw() unsafe.Pointer {
-	return C.nox_thing_released_soul_draw
-}
-func Get_nox_thing_npc_draw() unsafe.Pointer {
-	return C.nox_thing_npc_draw
 }
 
 func Nox_thing_animate_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
@@ -533,4 +347,42 @@ var clientDrawParserIDs = clientDrawParserIdentities{
 	conditional:  C.nox_thing_cond_animate_draw,
 	slave:        C.nox_thing_slave_draw,
 	door:         C.nox_thing_door_draw,
+}
+
+var clientDrawHookIDs = clientDrawHookIdentities{
+	pressurePlate:       C.nox_thing_pressure_plate_draw,
+	blueRainSpark:       C.nox_thing_blue_rain_spark_draw,
+	pixie:               C.nox_thing_pixie_draw,
+	pixieDust:           C.nox_thing_pixie_dust_draw,
+	particleDrawNative:  C.nox_thing_particle_draw_native,
+	bubble:              C.nox_thing_bubble_draw,
+	vortex:              C.nox_thing_vortex_draw,
+	blackPowder:         C.nox_thing_black_powder_draw,
+	spiderSpit:          C.nox_thing_spider_spit_draw,
+	boulder:             C.nox_thing_boulder_draw,
+	glowOrb:             C.nox_thing_glow_orb_draw,
+	glowOrbMove:         C.nox_thing_glow_orb_move_draw,
+	magic:               C.nox_thing_magic_draw,
+	magicMissle:         C.nox_thing_magic_missle_draw,
+	magicTailLink:       C.nox_thing_magic_tail_link_draw,
+	magicMissleTailLink: C.nox_thing_magic_missle_tail_link_draw,
+	magicSparkle:        C.nox_thing_magic_sparkle_draw,
+	playerWaypoint:      C.nox_thing_player_waypoint_draw,
+	sphericalShield:     C.nox_thing_spherical_shield_draw,
+	summonEffect:        C.nox_thing_summon_effect_draw,
+	undeadKiller:        C.nox_thing_undead_killer_draw,
+	arrow:               C.nox_thing_arrow_draw,
+	weakArrow:           C.nox_thing_weak_arrow_draw,
+	arrowTailLink:       C.nox_thing_arrow_tail_link_draw,
+	weakArrowTailLink:   C.nox_thing_weak_arrow_tail_link_draw,
+	blueRain:            C.nox_thing_blue_rain_draw,
+	levelup:             C.nox_thing_levelup_draw,
+	oblivionUp:          C.nox_thing_oblivion_up_draw,
+	rainOrb:             C.nox_thing_rain_orb_draw,
+	animateState:        C.nox_thing_animate_state_draw,
+	monster:             C.nox_thing_monster_draw,
+	npc:                 C.nox_thing_npc_draw,
+	player:              C.nox_thing_player_draw,
+	releasedSoul:        C.nox_thing_released_soul_draw,
+	vectorAnimate:       C.nox_thing_vector_animate_draw,
 }

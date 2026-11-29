@@ -1,0 +1,282 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/noxrender"
+)
+
+type clientDrawHookIdentities struct {
+	pressurePlate       unsafe.Pointer
+	blueRainSpark       unsafe.Pointer
+	pixie               unsafe.Pointer
+	pixieDust           unsafe.Pointer
+	particleDrawNative  unsafe.Pointer
+	bubble              unsafe.Pointer
+	vortex              unsafe.Pointer
+	blackPowder         unsafe.Pointer
+	spiderSpit          unsafe.Pointer
+	boulder             unsafe.Pointer
+	glowOrb             unsafe.Pointer
+	glowOrbMove         unsafe.Pointer
+	magic               unsafe.Pointer
+	magicMissle         unsafe.Pointer
+	magicTailLink       unsafe.Pointer
+	magicMissleTailLink unsafe.Pointer
+	magicSparkle        unsafe.Pointer
+	playerWaypoint      unsafe.Pointer
+	sphericalShield     unsafe.Pointer
+	summonEffect        unsafe.Pointer
+	undeadKiller        unsafe.Pointer
+	arrow               unsafe.Pointer
+	weakArrow           unsafe.Pointer
+	arrowTailLink       unsafe.Pointer
+	weakArrowTailLink   unsafe.Pointer
+	blueRain            unsafe.Pointer
+	levelup             unsafe.Pointer
+	oblivionUp          unsafe.Pointer
+	rainOrb             unsafe.Pointer
+	animateState        unsafe.Pointer
+	monster             unsafe.Pointer
+	npc                 unsafe.Pointer
+	player              unsafe.Pointer
+	releasedSoul        unsafe.Pointer
+	vectorAnimate       unsafe.Pointer
+}
+
+var (
+	Nox_thing_pixie_draw                  func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_blue_rain_spark_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_spherical_shield_draw       func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_summon_effect_draw          func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_player_waypoint_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_pressure_plate_draw         func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_pixie_dust_draw             func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_bubble_draw                 func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_vortex_draw                 func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_black_powder_draw           func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_spider_spit_draw            func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_boulder_draw                func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_glow_orb_draw               func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_glow_orb_move_draw          func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_magic_draw                  func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_magic_missle_draw           func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_magic_tail_link_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_magic_missle_tail_link_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_magic_sparkle_draw          func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_undead_killer_draw          func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_arrow_draw                  func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_weak_arrow_draw             func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_arrow_tail_link_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_weak_arrow_tail_link_draw   func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_blue_rain_draw              func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_levelup_draw                func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_oblivion_up_draw            func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_rain_orb_draw               func(vp *noxrender.Viewport, dr *client.Drawable) int
+)
+
+func init() {
+	client.RegisterDraw("PressurePlateDraw", clientDrawHookIDs.pressurePlate, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.pressurePlate, &Nox_thing_pressure_plate_draw, false)
+	client.RegisterDraw("BlueRainSparkDraw", clientDrawHookIDs.blueRainSpark, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.blueRainSpark, &Nox_thing_blue_rain_spark_draw, false)
+	client.RegisterDraw("PixieDraw", clientDrawHookIDs.pixie, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.pixie, &Nox_thing_pixie_draw, false)
+	client.RegisterDraw("PixieDustDraw", clientDrawHookIDs.pixieDust, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.pixieDust, &Nox_thing_pixie_dust_draw, false)
+	client.RegisterDraw("ParticleDraw", clientDrawHookIDs.particleDrawNative, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.particleDrawNative, &Nox_thing_particle_draw, true)
+	client.RegisterDraw("BubbleDraw", clientDrawHookIDs.bubble, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.bubble, &Nox_thing_bubble_draw, false)
+	client.RegisterDraw("VortexDraw", clientDrawHookIDs.vortex, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.vortex, &Nox_thing_vortex_draw, false)
+	client.RegisterDraw("BlackPowderDraw", clientDrawHookIDs.blackPowder, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.blackPowder, &Nox_thing_black_powder_draw, false)
+	client.RegisterDraw("SpiderSpitDraw", clientDrawHookIDs.spiderSpit, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.spiderSpit, &Nox_thing_spider_spit_draw, false)
+	client.RegisterDraw("BoulderDraw", clientDrawHookIDs.boulder, 2, wrapDrawParse(parseSlaveDraw))
+	bindClientDrawHook(clientDrawHookIDs.boulder, &Nox_thing_boulder_draw, true)
+	client.RegisterDraw("GlowOrbDraw", clientDrawHookIDs.glowOrb, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.glowOrb, &Nox_thing_glow_orb_draw, false)
+	client.RegisterDraw("GlowOrbMoveDraw", clientDrawHookIDs.glowOrbMove, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.glowOrbMove, &Nox_thing_glow_orb_move_draw, false)
+	client.RegisterDraw("MagicDraw", clientDrawHookIDs.magic, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.magic, &Nox_thing_magic_draw, false)
+	client.RegisterDraw("MagicMissileDraw", clientDrawHookIDs.magicMissle, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.magicMissle, &Nox_thing_magic_missle_draw, false)
+	client.RegisterDraw("MagicTailLinkDraw", clientDrawHookIDs.magicTailLink, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.magicTailLink, &Nox_thing_magic_tail_link_draw, false)
+	client.RegisterDraw("MagicMissileTailLinkDraw", clientDrawHookIDs.magicMissleTailLink, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.magicMissleTailLink, &Nox_thing_magic_missle_tail_link_draw, false)
+	client.RegisterDraw("MagicSparkleDraw", clientDrawHookIDs.magicSparkle, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.magicSparkle, &Nox_thing_magic_sparkle_draw, false)
+	client.RegisterDraw("PlayerWaypointDraw", clientDrawHookIDs.playerWaypoint, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.playerWaypoint, &Nox_thing_player_waypoint_draw, false)
+	client.RegisterDraw("SphericalShieldDraw", clientDrawHookIDs.sphericalShield, 3, wrapDrawParse(parseAnimateDraw))
+	bindClientDrawHook(clientDrawHookIDs.sphericalShield, &Nox_thing_spherical_shield_draw, false)
+	client.RegisterDraw("SummonEffectDraw", clientDrawHookIDs.summonEffect, 3, wrapDrawParse(parseAnimateDraw))
+	bindClientDrawHook(clientDrawHookIDs.summonEffect, &Nox_thing_summon_effect_draw, false)
+	client.RegisterDraw("UndeadKillerDraw", clientDrawHookIDs.undeadKiller, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.undeadKiller, &Nox_thing_undead_killer_draw, true)
+	client.RegisterDraw("ArrowDraw", clientDrawHookIDs.arrow, 2, wrapDrawParse(parseSlaveDraw))
+	bindClientDrawHook(clientDrawHookIDs.arrow, &Nox_thing_arrow_draw, false)
+	client.RegisterDraw("WeakArrowDraw", clientDrawHookIDs.weakArrow, 2, wrapDrawParse(parseSlaveDraw))
+	bindClientDrawHook(clientDrawHookIDs.weakArrow, &Nox_thing_weak_arrow_draw, false)
+	client.RegisterDraw("ArrowTailLinkDraw", clientDrawHookIDs.arrowTailLink, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.arrowTailLink, &Nox_thing_arrow_tail_link_draw, false)
+	client.RegisterDraw("WeakArrowTailLinkDraw", clientDrawHookIDs.weakArrowTailLink, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.weakArrowTailLink, &Nox_thing_weak_arrow_tail_link_draw, false)
+	client.RegisterDraw("BlueRainDraw", clientDrawHookIDs.blueRain, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.blueRain, &Nox_thing_blue_rain_draw, false)
+	client.RegisterDraw("LevelUpDraw", clientDrawHookIDs.levelup, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.levelup, &Nox_thing_levelup_draw, false)
+	client.RegisterDraw("OblivionUpDraw", clientDrawHookIDs.oblivionUp, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.oblivionUp, &Nox_thing_oblivion_up_draw, false)
+	client.RegisterDraw("RainOrbDraw", clientDrawHookIDs.rainOrb, 0, nil)
+	bindClientDrawHook(clientDrawHookIDs.rainOrb, &Nox_thing_rain_orb_draw, false)
+	bindClientDrawHook(clientDrawHookIDs.animateState, &Nox_thing_animate_state_draw, false)
+	bindClientDrawHook(clientDrawHookIDs.monster, &Nox_thing_monster_draw, false)
+	bindClientDrawHook(clientDrawHookIDs.npc, &Nox_thing_npc_draw, false)
+	bindClientDrawHook(clientDrawHookIDs.player, &Nox_thing_player_draw, false)
+	bindClientDrawHook(clientDrawHookIDs.releasedSoul, &Nox_thing_vector_animate_draw, false)
+	bindClientDrawHook(clientDrawHookIDs.vectorAnimate, &Nox_thing_vector_animate_draw, false)
+}
+
+func bindClientDrawHook(addr unsafe.Pointer, hook *func(*noxrender.Viewport, *client.Drawable) int, optional bool) {
+	client.BindDrawGo(addr, func(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
+		draw := *hook
+		if optional && draw == nil {
+			return 1
+		}
+		return int32(draw(viewport, drawable))
+	})
+}
+
+func Get_nox_thing_pressure_plate_draw() unsafe.Pointer {
+	return clientDrawHookIDs.pressurePlate
+}
+
+func Get_nox_thing_blue_rain_spark_draw() unsafe.Pointer {
+	return clientDrawHookIDs.blueRainSpark
+}
+
+func Get_nox_thing_pixie_draw() unsafe.Pointer {
+	return clientDrawHookIDs.pixie
+}
+
+func Get_nox_thing_pixie_dust_draw() unsafe.Pointer {
+	return clientDrawHookIDs.pixieDust
+}
+
+func Get_nox_thing_bubble_draw() unsafe.Pointer {
+	return clientDrawHookIDs.bubble
+}
+
+func Get_nox_thing_vortex_draw() unsafe.Pointer {
+	return clientDrawHookIDs.vortex
+}
+
+func Get_nox_thing_black_powder_draw() unsafe.Pointer {
+	return clientDrawHookIDs.blackPowder
+}
+
+func Get_nox_thing_spider_spit_draw() unsafe.Pointer {
+	return clientDrawHookIDs.spiderSpit
+}
+
+func Get_nox_thing_boulder_draw() unsafe.Pointer {
+	return clientDrawHookIDs.boulder
+}
+
+func Get_nox_thing_magic_draw() unsafe.Pointer {
+	return clientDrawHookIDs.magic
+}
+
+func Get_nox_thing_magic_missle_draw() unsafe.Pointer {
+	return clientDrawHookIDs.magicMissle
+}
+
+func Get_nox_thing_magic_tail_link_draw() unsafe.Pointer {
+	return clientDrawHookIDs.magicTailLink
+}
+
+func Get_nox_thing_magic_missle_tail_link_draw() unsafe.Pointer {
+	return clientDrawHookIDs.magicMissleTailLink
+}
+
+func Get_nox_thing_magic_sparkle_draw() unsafe.Pointer {
+	return clientDrawHookIDs.magicSparkle
+}
+
+func Get_nox_thing_player_waypoint_draw() unsafe.Pointer {
+	return clientDrawHookIDs.playerWaypoint
+}
+
+func Get_nox_thing_spherical_shield_draw() unsafe.Pointer {
+	return clientDrawHookIDs.sphericalShield
+}
+
+func Get_nox_thing_summon_effect_draw() unsafe.Pointer {
+	return clientDrawHookIDs.summonEffect
+}
+
+func Get_nox_thing_undead_killer_draw() unsafe.Pointer {
+	return clientDrawHookIDs.undeadKiller
+}
+
+func Get_nox_thing_arrow_draw() unsafe.Pointer {
+	return clientDrawHookIDs.arrow
+}
+
+func Get_nox_thing_weak_arrow_draw() unsafe.Pointer {
+	return clientDrawHookIDs.weakArrow
+}
+
+func Get_nox_thing_arrow_tail_link_draw() unsafe.Pointer {
+	return clientDrawHookIDs.arrowTailLink
+}
+
+func Get_nox_thing_weak_arrow_tail_link_draw() unsafe.Pointer {
+	return clientDrawHookIDs.weakArrowTailLink
+}
+
+func Get_nox_thing_blue_rain_draw() unsafe.Pointer {
+	return clientDrawHookIDs.blueRain
+}
+
+func Get_nox_thing_levelup_draw() unsafe.Pointer {
+	return clientDrawHookIDs.levelup
+}
+
+func Get_nox_thing_oblivion_up_draw() unsafe.Pointer {
+	return clientDrawHookIDs.oblivionUp
+}
+
+func Get_nox_thing_rain_orb_draw() unsafe.Pointer {
+	return clientDrawHookIDs.rainOrb
+}
+
+func Get_nox_thing_animate_state_draw() unsafe.Pointer {
+	return clientDrawHookIDs.animateState
+}
+
+func Get_nox_thing_monster_draw() unsafe.Pointer {
+	return clientDrawHookIDs.monster
+}
+
+func Get_nox_thing_npc_draw() unsafe.Pointer {
+	return clientDrawHookIDs.npc
+}
+
+func Get_nox_thing_player_draw() unsafe.Pointer {
+	return clientDrawHookIDs.player
+}
+
+func Get_nox_thing_released_soul_draw() unsafe.Pointer {
+	return clientDrawHookIDs.releasedSoul
+}
+
+func Get_nox_thing_vector_animate_draw() unsafe.Pointer {
+	return clientDrawHookIDs.vectorAnimate
+}

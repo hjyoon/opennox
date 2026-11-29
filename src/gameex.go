@@ -154,6 +154,10 @@ func gameexReadConfig(path string) error {
 	return sc.Err()
 }
 
+// The Go 1.27 s390x backend can emit an invalid global MOVWBR load when
+// it inlines the packet builder.
+//
+//go:noinline
 func gameex_makeExtensionPacket(buf []byte, opcode uint16, needsPlayer bool) {
 	binary.LittleEndian.PutUint16(buf[0:], 0xF13A) // extension packet code
 	binary.LittleEndian.PutUint16(buf[2:], opcode)

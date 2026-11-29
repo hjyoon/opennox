@@ -10,7 +10,9 @@ func monsterResolveXferRefs528DB0(obj *server.Object) {
 		applyMonsterXferRefs528DB0(obj, refs)
 		return
 	}
-	resolveLegacyMonsterRefs528DB0(obj)
+	if cgoABIPointerSize == 4 {
+		resolveLegacyMonsterRefs528DB0(obj)
+	}
 }
 
 func applyMonsterXferRefs528DB0(obj *server.Object, refs *server.MonsterActionRefs) {

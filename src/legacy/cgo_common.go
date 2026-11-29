@@ -1,8 +1,7 @@
 package legacy
 
 /*
-#cgo CFLAGS: -fshort-wchar -fno-strict-aliasing -fno-strict-overflow
-#cgo arm arm64 loong64 riscv64 CFLAGS: -fsigned-char
+#cgo CFLAGS: -fshort-wchar -fsigned-char -fno-strict-aliasing -fno-strict-overflow
 #cgo linux CFLAGS: -fstack-protector-strong
 
 #cgo CFLAGS: -Werror=return-type

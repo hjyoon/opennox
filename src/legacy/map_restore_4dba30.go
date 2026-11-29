@@ -166,3 +166,18 @@ func Sub_4DBA30(switchToSolo bool) {
 	Set_dword_5d4594_1563096(0)
 	Nox_ticks_reset_416D40()
 }
+
+var (
+	Nox_xxx_gameIsNotMultiplayer_4DB250 func() bool
+	Nox_xxx_gameSetSwitchSolo_4DB220    func(a1 int)
+	Nox_xxx_gameIsSwitchToSolo_4DB240   func() bool
+)
+
+var mapRestoreCleanupWord uint32
+
+func Set_dword_5d4594_1563096(v int) {
+	mapRestoreCleanupWord = uint32(v)
+}
+func Get_dword_5d4594_1563096() int {
+	return int(mapRestoreCleanupWord)
+}

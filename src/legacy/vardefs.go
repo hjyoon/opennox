@@ -434,12 +434,6 @@ func Set_nox_gameDisableMapDraw_5d4594_2650672(v int) {
 func Set_dword_5d4594_831224(v int) {
 	legacyWords.dword_5d4594_831224 = C.uint(v)
 }
-func Set_dword_5d4594_1563096(v int) {
-	legacyWords.dword_5d4594_1563096 = C.uint(v)
-}
-func Get_dword_5d4594_1563096() int {
-	return int(legacyWords.dword_5d4594_1563096)
-}
 func Set_nox_win_width(v int) {
 	clientDisplayStorage.width = C.int(v)
 }

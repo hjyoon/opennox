@@ -3715,6 +3715,21 @@ The host Quest replay traverses the exit, loads g_swamp, and
 continues in stage two. The cgo-disabled server reports 191
 unresolved references across 163 names.
 
+### Map restore ownership and migration
+
+The original `516FCF` and `516FDA` look up both script IDs
+before assigning an owner and then follow the next record.
+The Go pending owner store resolves newest entries first and
+preserves both signed IDs. Map restoration and transfer checks
+use the Go mode hooks, cleanup DWORD, and the existing offline
+monster and co-op pixie predicates.
+
+Strict tests pass ownership result width, missing IDs, restore
+branch order and notifications, and both migration predicates.
+The stock Warrior autosave replay selects the isolated save,
+restores the player, and verifies movement. The cgo-disabled
+server reports 179 unresolved references across 154 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

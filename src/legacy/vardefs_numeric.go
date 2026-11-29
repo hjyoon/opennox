@@ -75,7 +75,6 @@ var legacyWords = struct {
 	dword_5d4594_1556128                              C.uint32_t
 	dword_5d4594_1556136                              C.uint32_t
 	dword_5d4594_1556144                              C.uint32_t
-	dword_5d4594_1563096                              C.uint32_t
 	dword_5d4594_1563276                              C.uint32_t
 	dword_5d4594_1565520                              C.uint32_t
 	dword_5d4594_1568028                              C.uint32_t

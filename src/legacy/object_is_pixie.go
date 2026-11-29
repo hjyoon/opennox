@@ -2,6 +2,8 @@ package legacy
 
 import (
 	"github.com/opennox/libs/object"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -21,4 +23,28 @@ func objectIsCoopPlayerPixie_4E5B80(obj *server.Object, hooks objectIsCoopPlayer
 	}
 	owner := hooks.findParentChainPlayer(obj)
 	return owner != nil && owner.Class().Has(object.ClassPlayer)
+}
+
+func objectIsOfflineMigratingMonster_4E5B50(obj *server.Object, gameOnline bool) bool {
+	return !gameOnline &&
+		obj.Class().Has(object.ClassMonster) &&
+		obj.SubClass().AsMonster().Has(object.MonsterMigrate)
+}
+
+func objectIsUnit_4E5B50(obj *server.Object) bool {
+	return objectIsOfflineMigratingMonster_4E5B50(obj, noxflags.HasGame(noxflags.GameOnline))
+}
+
+func objectIsCoopPlayerPixieRuntime_4E5B80(obj *server.Object) bool {
+	return objectIsCoopPlayerPixie_4E5B80(obj, objectIsCoopPlayerPixieHooks{
+		pixieTypeInd: func() int {
+			return GetServer().S().Types.PixieID()
+		},
+		gameCoop: func() bool {
+			return noxflags.HasGame(noxflags.GameModeCoop)
+		},
+		findParentChainPlayer: func(obj *server.Object) *server.Object {
+			return obj.FindOwnerChainPlayer()
+		},
+	})
 }

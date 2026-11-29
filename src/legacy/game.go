@@ -71,19 +71,16 @@ import (
 )
 
 var (
-	Nox_xxx_GetEndgameDialog            func() string
-	GameGetPlayState                    func() int
-	Nox_xxx_serverHost_43B4D0           func()
-	Nox_xxx_netServerCmd_440950         func(id byte, cmd string)
-	ExecConsoleCmd                      func(ctx context.Context, cmd string) bool
-	Nox_xxx_gameIsNotMultiplayer_4DB250 func() bool
-	Nox_xxx_gameSetSwitchSolo_4DB220    func(a1 int)
-	Nox_xxx_gameIsSwitchToSolo_4DB240   func() bool
-	NoxGameShowOptionsNative            func() int
-	Sub_41CC00                          func(s string)
-	Nox_xxx_playerSendMOTD_4DD140       func(a1 ntype.PlayerInd)
-	Nox_client_getChatMap_49FF40        func() string
-	Nox_xxx_mapSwitchLevel_4D12E0       func(a1 bool)
+	Nox_xxx_GetEndgameDialog      func() string
+	GameGetPlayState              func() int
+	Nox_xxx_serverHost_43B4D0     func()
+	Nox_xxx_netServerCmd_440950   func(id byte, cmd string)
+	ExecConsoleCmd                func(ctx context.Context, cmd string) bool
+	NoxGameShowOptionsNative      func() int
+	Sub_41CC00                    func(s string)
+	Nox_xxx_playerSendMOTD_4DD140 func(a1 ntype.PlayerInd)
+	Nox_client_getChatMap_49FF40  func() string
+	Nox_xxx_mapSwitchLevel_4D12E0 func(a1 bool)
 )
 
 func init() {

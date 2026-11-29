@@ -3404,6 +3404,7 @@ arguments, fixed decimals, buffer boundaries, and the format abort
 diagnostic. The host chat replay passes four sends, Hangul IME,
 cancellation, and empty submission. The cgo-disabled server reports 289
 unresolved references across 222 names.
+The host console replay also passes all 44 commands.
 
 ### Map polygon allocation
 
@@ -3431,6 +3432,27 @@ The waypoint constructor builds with cgo disabled. Strict tests
 exercise the public allocator, temporary teardown, publication and
 teardown, and linked CRT control records above 4 GiB. The Game4
 waypoint and map transfer tests pass with those pointer checks.
+
+### Gold operations and inventory restore
+
+The original `4FA590` adds a signed DWORD to the player's balance.
+The subtraction at `4FA5D0` checks the unsigned amount, floors the
+balance at zero, and passes the negated DWORD to protection. Go
+inventory restore, shop, and object operations share these bindings.
+The C entries keep their signed addition and unsigned subtraction
+arguments and return the protection result.
+
+The cgo-disabled and strict C tests pass the signed and unsigned
+boundaries, native pointers, inventory restore, and shop operations.
+The real gold pickup changes both client and server from 100 to 137.
+Purchase, sale, and repair produce balances of 60, 100, and 50 in
+both exact builds. The pre-port and ported shop runs produce seven
+byte-identical PNGs. Their first frame has pixel SHA-256
+`101d9bb14ce3f36687f589f89abc8fc4e2ce161ed3e59dea98879014bc6cf07c`.
+The stored reference expects
+`ce20c9b5e77d6e322d2ebecbeb9098a8a873cb123c8d2230157d6c81b0494e7e`.
+The cgo-disabled server reports 282 unresolved references across 219
+names.
 
 ### Signed visibility edge offsets
 

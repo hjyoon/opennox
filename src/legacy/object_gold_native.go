@@ -46,3 +46,18 @@ func objectSetGoldNative4FA620(
 	player.GoldVal = 0
 	reset(player.ProtPlayerGold, 0)
 }
+
+func Nox_object_getGold_4FA6D0(obj *server.Object) int {
+	return objectGetGoldNative4FA6D0(obj)
+}
+
+func Nox_object_setGold_4FA620(obj *server.Object, v int) {
+	objectSetGoldNative4FA620(
+		obj,
+		int32(v),
+		Nox_xxx_protectGoldDelta_56F920,
+		func(token uint32, value int32) {
+			Nox_xxx_playerResetProtectionCRC_56F7D0(token, int(value))
+		},
+	)
+}

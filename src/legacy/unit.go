@@ -69,9 +69,3 @@ func Nox_xxx_unitSetFollow_5158C0(a1 *server.Object, a2 *server.Object) {
 func Nox_xxx_unitHunt_5157A0(a1 *server.Object) {
 	C.nox_xxx_unitHunt_5157A0(asObjectC(a1))
 }
-func Nox_xxx_playerSubGold_4FA5D0(a1 *server.Object, a2 int) {
-	game4GoldSub(a1, uint32(a2))
-}
-func Nox_xxx_playerAddGold_4FA590(a1 *server.Object, a2 int) {
-	game4GoldAdd(a1, uint32(a2))
-}

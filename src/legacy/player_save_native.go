@@ -674,46 +674,6 @@ type playerInventoryReadHooks41AC30 struct {
 	notifyLoaded         func(byte)
 }
 
-func playerInventorySubGoldNative41AC30(unit *server.Object, amount uint32, protect func(uint32, int32)) error {
-	if unit == nil || unit.UpdateData == nil {
-		return fmt.Errorf("player has no live UpdateData for gold subtraction")
-	}
-	update := (*server.PlayerUpdateData)(unit.UpdateData)
-	player := update.Player
-	if player == nil {
-		return fmt.Errorf("player update has no live Player link for gold subtraction")
-	}
-	if player.GoldVal >= amount {
-		player.GoldVal -= amount
-	} else {
-		player.GoldVal = 0
-	}
-	player = update.Player
-	if player == nil {
-		return fmt.Errorf("player link disappeared during gold subtraction")
-	}
-	protect(player.ProtPlayerGold, int32(uint32(0)-amount))
-	return nil
-}
-
-func playerInventoryAddGoldNative41AC30(unit *server.Object, amount uint32, protect func(uint32, int32)) error {
-	if unit == nil || unit.UpdateData == nil {
-		return fmt.Errorf("player has no live UpdateData for gold addition")
-	}
-	update := (*server.PlayerUpdateData)(unit.UpdateData)
-	player := update.Player
-	if player == nil {
-		return fmt.Errorf("player update has no live Player link for gold addition")
-	}
-	player.GoldVal += amount
-	player = update.Player
-	if player == nil {
-		return fmt.Errorf("player link disappeared during gold addition")
-	}
-	protect(player.ProtPlayerGold, int32(amount))
-	return nil
-}
-
 func playerInventoryFindScriptID41AC30(unit *server.Object, id uint32, each func(*server.Object) bool) {
 	for item := unit.InvFirstItem; item != nil; item = item.InvNextItem {
 		if uint32(item.ScriptIDVal) == id && !each(item) {

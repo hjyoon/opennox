@@ -147,7 +147,6 @@ var legacyWords = struct {
 	nox_xxx_lightningSteps_587000_178216              C.uint32_t
 	nox_xxx_normalWndBits_587000_172880               C.uint32_t
 	nox_xxx_polygonNextAngle_587000_60356             C.uint32_t
-	nox_xxx_respawnAllow_587000_205200                C.uint32_t
 	nox_xxx_screenWidth_587000_184452                 C.uint32_t
 	qword_581450_9512                                 C.uint64_t
 	qword_581450_9544                                 C.uint64_t
@@ -167,7 +166,6 @@ var legacyWords = struct {
 	nox_xxx_lightningSteps_587000_178216:  0x8,
 	nox_xxx_normalWndBits_587000_172880:   0x8,
 	nox_xxx_polygonNextAngle_587000_60356: 0x1,
-	nox_xxx_respawnAllow_587000_205200:    0x1,
 	nox_xxx_screenWidth_587000_184452:     0x32,
 	qword_581450_9512:                     0x3ff0000000000000,
 	qword_581450_9544:                     0x3fe0000000000000,

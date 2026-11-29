@@ -445,10 +445,6 @@ func Nox_xxx_tileNFromPoint_411160(p types.Pointf) int {
 	return int(C.nox_xxx_tileNFromPoint_411160((*C.float2)(unsafe.Pointer(cp))))
 }
 
-func Nox_xxx_unitSetDecayTime_511660(obj *server.Object, a2 int) {
-	GetServer().S().DecaySetTime511660(obj, uint32(a2))
-}
-
 func Nox_xxx_tileFreeTileOne_4221E0(p unsafe.Pointer) {
 	C.nox_xxx_tileFreeTileOne_4221E0(p)
 }

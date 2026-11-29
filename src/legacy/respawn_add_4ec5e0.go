@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include "defs.h"
-*/
-import "C"
-
 import (
 	"math"
 	"unsafe"
@@ -14,19 +9,19 @@ import (
 )
 
 func respawnAddLoadAllow4EC5E0() uint32 {
-	return uint32(legacyWords.nox_xxx_respawnAllow_587000_205200)
+	return itemRespawnAllow
 }
 
 func respawnAddStoreAllow4EC5E0(value uint32) {
-	legacyWords.nox_xxx_respawnAllow_587000_205200 = C.uint32_t(value)
+	itemRespawnAllow = value
 }
 
 func respawnAddLoadHead4EC5E0() *respawnRecord4EC5E0 {
-	return legacyPointers.respawnHead
+	return itemRespawnStorage.head
 }
 
 func respawnAddStoreHead4EC5E0(value *respawnRecord4EC5E0) {
-	storeForeignPointer(unsafe.Pointer(&legacyPointers.respawnHead), unsafe.Pointer(value))
+	storeForeignPointer(unsafe.Pointer(&itemRespawnStorage.head), unsafe.Pointer(value))
 }
 
 // Nox_xxx_respawnAdd_4EC5E0 restores GAME.EXE 004EC5E0 while retaining the

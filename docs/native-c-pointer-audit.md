@@ -3839,6 +3839,21 @@ health through all three death and respawn cycles, including
 the game-over restart. The cgo-disabled server reports 120
 unresolved references across 116 names.
 
+### Item respawn state and decay
+
+Original `4EC5B5` clears the respawn head before releasing
+the allocator's records and enables additions at `4EC5C8`.
+The Go owner keeps the same native pointer cells and DWORD
+gate. The item decay entry preserves conversion to an unsigned
+frame count.
+
+Strict allocator, removal, and scheduler tests pass, including
+native respawn records, a due item, and restoration of a moved
+wand. The hosted treasure replay picks up and drops the same
+potion through player input and verifies the server and client
+state. The cgo-disabled server reports 116 unresolved
+references across 113 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -50,8 +50,6 @@ var legacyPointers, _ = alloc.New(struct {
 	collisionHitAllocator unsafe.Pointer
 	cursorCollisionSource *C.nox_object_t
 	mapgenLastWaypoint    *nox_waypoint_t
-	respawnHead           *respawnRecord4EC5E0
-	respawnAllocator      unsafe.Pointer
 	magicEntityAllocator  unsafe.Pointer
 	chatBubbleAllocator   unsafe.Pointer
 	lastFlagStart         unsafe.Pointer

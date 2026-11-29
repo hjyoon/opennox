@@ -13,11 +13,11 @@ type respawnAllocatorRuntime4ECA60 struct {
 }
 
 func respawnAllocatorLoad4ECA60() unsafe.Pointer {
-	return legacyPointers.respawnAllocator
+	return itemRespawnStorage.allocator
 }
 
 func respawnAllocatorStore4ECA60(value unsafe.Pointer) {
-	storeForeignPointer(unsafe.Pointer(&legacyPointers.respawnAllocator), value)
+	storeForeignPointer(unsafe.Pointer(&itemRespawnStorage.allocator), value)
 }
 
 func respawnAllocatorNative4ECA60(runtime respawnAllocatorRuntime4ECA60) int {

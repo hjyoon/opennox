@@ -12,14 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var moverXferCall4F5730 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-	_ unsafe.Pointer,
-) int32 {
-	return Nox_xxx_XFerMoverNative4F5730(cf, object)
-}
-
 func moverXferExportCall4F5730(
 	object *server.Object,
 	context unsafe.Pointer,

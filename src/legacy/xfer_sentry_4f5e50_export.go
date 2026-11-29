@@ -12,13 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var sentryXferCall4F5E50 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-) int32 {
-	return Nox_xxx_XFerSentryNative4F5E50(cf, object)
-}
-
 func sentryXferExportCall4F5E50(object *server.Object) int32 {
 	return int32(C.nox_xxx_XFerSentry_4F5E50(asObjectC(object)))
 }

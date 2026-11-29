@@ -12,13 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var monsterGeneratorXferCall4F7130 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-) int32 {
-	return Nox_xxx_XFerMonsterGenNative4F7130(cf, object)
-}
-
 func monsterGeneratorXferExportCall4F7130(object *server.Object) int32 {
 	return int32(C.nox_xxx_XFerMonsterGen_4F7130(asObjectC(object)))
 }

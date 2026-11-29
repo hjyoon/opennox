@@ -16,10 +16,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func shiftedMonsterActionFrame(value uint32, delta int32) int32 {
-	return int32(value + uint32(delta))
-}
-
 //export nox_xxx_AssignIfGreater_52A420
 func nox_xxx_AssignIfGreater_52A420(value *C.int, delta C.int) C.int {
 	shifted := shiftedMonsterActionFrame(uint32(*value), int32(delta))
@@ -30,11 +26,6 @@ func nox_xxx_AssignIfGreater_52A420(value *C.int, delta C.int) C.int {
 func legacyActionTransferBytes(data []byte) C.int {
 	ptr := (*C.uchar)(unsafe.Pointer(unsafe.SliceData(data)))
 	return C.int(nox_xxx_fileReadWrite_426AC0_file3_fread_impl(ptr, C.size_t(len(data)), nil, 0))
-}
-
-//go:nocheckptr
-func legacyActionWaypointIndex(address uintptr) uint32 {
-	return (*server.Waypoint)(unsafe.Pointer(address)).Index
 }
 
 //export sub_52A440

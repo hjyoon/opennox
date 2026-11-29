@@ -12,13 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var invLightXferCall4F5AA0 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-) int32 {
-	return Nox_xxx_XFerInvLightNative4F5AA0(cf, object)
-}
-
 func invLightXferExportCall4F5AA0(object *server.Object) int32 {
 	return int32(C.nox_xxx_XFerInvLight_4F5AA0(asObjectC(object)))
 }

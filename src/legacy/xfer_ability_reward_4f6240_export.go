@@ -12,13 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var abilityRewardXferCall4F6240 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-) int32 {
-	return Nox_xxx_XFerAbilityRewardNative4F6240(cf, object)
-}
-
 func abilityRewardXferExportCall4F6240(object *server.Object) int32 {
 	return int32(C.nox_xxx_XFerAbilityReward_4F6240(asObjectC(object)))
 }

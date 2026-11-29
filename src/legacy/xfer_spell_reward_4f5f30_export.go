@@ -12,13 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var spellRewardXferCall4F5F30 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-) int32 {
-	return Nox_xxx_XFerSpellRewardNative4F5F30(cf, object)
-}
-
 func spellRewardXferExportCall4F5F30(object *server.Object) int32 {
 	return int32(C.nox_xxx_XFerSpellReward_4F5F30(asObjectC(object)))
 }

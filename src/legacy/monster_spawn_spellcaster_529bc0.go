@@ -1,19 +1,9 @@
 package legacy
 
-/*
-#include "GAME4_2.h"
-*/
-import "C"
-
 import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/server"
 )
-
-//export nox_xxx_monsterOnSpawnSpellcaster_529BC0
-func nox_xxx_monsterOnSpawnSpellcaster_529BC0(unit *nox_object_t) {
-	monsterOnSpawnNative529BC0(asObjectS(unit), func() *server.Server { return GetServer().S() })
-}
 
 func monsterOnSpawnNative529BC0(obj *server.Object, getServer func() *server.Server) {
 	if obj == nil {

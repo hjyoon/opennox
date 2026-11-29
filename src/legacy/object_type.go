@@ -6,7 +6,6 @@ package legacy
 #include "GAME3_3.h"
 #include "GAME4_3.h"
 #include "GAME5.h"
-#include "xfer_invlight_4f5aa0.h"
 */
 import "C"
 import (
@@ -14,10 +13,6 @@ import (
 
 	"github.com/opennox/opennox/v1/server"
 )
-
-func init() {
-	server.DefaultXfer = C.nox_xxx_XFerDefault_4F49A0
-}
 
 var objectCreationIDs = objectCreationIdentities{
 	createMonster:          C.nox_xxx_monsterCreateFn_54C480,
@@ -156,9 +151,6 @@ func sub_415EC0(a1 *C.char) int32 {
 	return int32(t.Ind())
 }
 
-func Get_nox_xxx_XFerInvLight_4F5AA0() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_XFerInvLight_4F5AA0)
-}
 func Nox_call_objectType_new_go(a1 unsafe.Pointer, a2 *server.Object) {
 	callObjectTypeConstructor(a1, asObjectC(a2))
 }

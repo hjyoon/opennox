@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include "defs.h"
-*/
-import "C"
-
 import (
 	"fmt"
 
@@ -17,10 +12,8 @@ import (
 
 const npcXferVersion52ADE0 = 62
 
-//export nox_xxx_XFerNPC_52ADE0
-func nox_xxx_XFerNPC_52ADE0(objC *nox_object_t) C.int {
-	obj := asObjectS(objC)
-	if err := xferNPCNative52ADE0(cryptfile.Global(), obj); err != nil {
+func npcXferCall52ADE0(cf *cryptfile.CryptFile, obj *server.Object) int32 {
+	if err := xferNPCNative52ADE0(cf, obj); err != nil {
 		mapLog.Printf("nox_xxx_XFerNPC_52ADE0: %v", err)
 		return 0
 	}

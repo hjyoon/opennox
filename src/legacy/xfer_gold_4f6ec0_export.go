@@ -12,13 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var goldXferCall4F6EC0 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-) int32 {
-	return Nox_xxx_XFerGoldNative4F6EC0(cf, object)
-}
-
 func goldXferExportCall4F6EC0(object *server.Object) int32 {
 	return int32(C.nox_xxx_XFerGold_4F6EC0(asObjectC(object)))
 }

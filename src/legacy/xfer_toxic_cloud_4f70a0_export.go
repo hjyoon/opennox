@@ -12,13 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var toxicCloudXferCall4F70A0 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-) int32 {
-	return Nox_xxx_XFerToxicCloudNative4F70A0(cf, object)
-}
-
 func toxicCloudXferExportCall4F70A0(object *server.Object) int32 {
 	return int32(C.nox_xxx_XFerToxicCloud_4F70A0(asObjectC(object)))
 }

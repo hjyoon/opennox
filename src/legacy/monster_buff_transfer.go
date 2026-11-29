@@ -1,30 +1,11 @@
 package legacy
 
-/*
-#include "GAME4_2.h"
-*/
-import "C"
-
 import (
 	"fmt"
 
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
-
-//export nox_xxx_XFer_ReadMonsterBuffs_52AAB0
-func nox_xxx_XFer_ReadMonsterBuffs_52AAB0(objC *nox_object_t) C.int {
-	cf := cryptfile.Global()
-	obj := asObjectS(objC)
-	if cf == nil || obj == nil {
-		return 0
-	}
-	if err := monsterXferBuffs52AAB0(cf, obj); err != nil {
-		mapLog.Printf("nox_xxx_XFer_ReadMonsterBuffs_52AAB0: %v", err)
-		return 0
-	}
-	return 1
-}
 
 func monsterXferBuffs52AAB0(cf *cryptfile.CryptFile, obj *server.Object) error {
 	version, err := monsterRWU16(cf, 2)

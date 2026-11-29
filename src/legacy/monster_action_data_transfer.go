@@ -1,15 +1,11 @@
 package legacy
 
-/*
-#include "GAME4_2.h"
-*/
-import "C"
-
 import (
 	"encoding/binary"
 	"fmt"
 	"io"
 	"math"
+	"unsafe"
 
 	"github.com/opennox/libs/types"
 
@@ -22,27 +18,6 @@ import (
 )
 
 const monsterActionXferVersion529CE0 = 4
-
-//export nox_xxx_XFer_ActionData_529CE0
-func nox_xxx_XFer_ActionData_529CE0(objC *nox_object_t) C.int {
-	obj := asObjectS(objC)
-	cf := cryptfile.Global()
-	if cf == nil || obj == nil || obj.UpdateData == nil {
-		return 0
-	}
-	if cf.ReadOnly() {
-		obj.TakeMonsterActionRefs()
-	}
-	refs := new(server.MonsterActionRefs)
-	if err := monsterXferActionData529CE0(cf, obj, refs, true); err != nil {
-		mapLog.Printf("nox_xxx_XFer_ActionData_529CE0: %v", err)
-		return 0
-	}
-	if cf.ReadOnly() {
-		obj.StoreMonsterActionRefs(refs)
-	}
-	return 1
-}
 
 func monsterRWActionWordPair529CE0(cf *cryptfile.CryptFile, left, right *uint32) error {
 	var buf [8]byte
@@ -578,4 +553,13 @@ func monsterObjectByNetCode528DB0(srv *server.Server, code uint32) *server.Objec
 
 func monsterShiftFrame528DB0(value uint32, delta int32) uint32 {
 	return uint32(max(shiftedMonsterActionFrame(value, delta), 1))
+}
+
+func shiftedMonsterActionFrame(value uint32, delta int32) int32 {
+	return int32(value + uint32(delta))
+}
+
+//go:nocheckptr
+func legacyActionWaypointIndex(address uintptr) uint32 {
+	return (*server.Waypoint)(unsafe.Pointer(address)).Index
 }

@@ -12,13 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var armorXferCall4F6860 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-) int32 {
-	return Nox_xxx_XFerArmorNative4F6860(cf, object)
-}
-
 func armorXferExportCall4F6860(object *server.Object) int32 {
 	return int32(C.nox_xxx_XFerArmor_4F6860(asObjectC(object)))
 }

@@ -12,13 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var fieldGuideXferCall4F6390 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-) int32 {
-	return Nox_xxx_XFerFieldGuideNative4F6390(cf, object)
-}
-
 func fieldGuideXferExportCall4F6390(object *server.Object) int32 {
 	return int32(C.nox_xxx_XFerFieldGuide_4F6390(asObjectC(object)))
 }

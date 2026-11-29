@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include "GAME1.h"
-*/
-import "C"
-
 import (
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
@@ -22,7 +17,7 @@ func doorXferRuntimeDeps4F4CB0() doorXferNativeDeps4F4CB0 {
 		loadDirectionX: server.DoorDirectionX,
 		loadDirectionY: server.DoorDirectionY,
 		attachWall: func(object *server.Object, tileX, tileY int32) {
-			C.nox_xxx_doorAttachWall_410360(asObjectC(object), C.int(tileX), C.int(tileY))
+			doorAttachWallNative410360(object, tileX, tileY)
 		},
 		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
 			return xferInventoryCall4F3E30(object, version, count)

@@ -12,14 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var glyphXferCall4F5890 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-	_ unsafe.Pointer,
-) int32 {
-	return Nox_xxx_XFerGlyphNative4F5890(cf, object)
-}
-
 func glyphXferExportCall4F5890(
 	object *server.Object,
 	context unsafe.Pointer,

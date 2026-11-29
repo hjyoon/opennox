@@ -12,13 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var obeliskXferCall4F6F60 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-) int32 {
-	return Nox_xxx_XFerObeliskNative4F6F60(cf, object)
-}
-
 func obeliskXferExportCall4F6F60(object *server.Object) int32 {
 	return int32(C.nox_xxx_XFerObelisk_4F6F60(asObjectC(object)))
 }

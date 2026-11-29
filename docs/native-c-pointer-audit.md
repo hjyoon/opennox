@@ -4518,6 +4518,21 @@ Stock play verified shield and player HP loss, armor report cache and
 client values through two equip/dequip cycles, and the two powder barrel
 explosions against player, monster, and NPC targets.
 
+### Go object transfer registration
+
+The 28 stock map and save transfer names resolve to shared Go entries.
+The cgo table retains the native entry addresses and the optional context
+argument. The Go registry invokes the live entry hooks, including the
+elevator shaft, mover, and glyph context paths. Monster and NPC transfer
+preserves the serialized versions, action frame widths, buffs, and the
+order of inventory, equipment, and deferred reference restoration.
+
+Go 1.27.4 passed the native transfer and monster action suites with strict
+pointer checking. Stock play completed an elevator round trip and restored
+a saved campaign character's exact stats, equipment and modifiers in the
+same process and in a fresh process. The save scenario used the established
+state checks and captures with the previously diagnosed frame hashes omitted.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

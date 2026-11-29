@@ -12,13 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var rewardMarkerXferCall4F74D0 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-) int32 {
-	return Nox_xxx_XFerRewardMarkerNative4F74D0(cf, object)
-}
-
 func rewardMarkerXferExportCall4F74D0(object *server.Object) int32 {
 	return int32(C.nox_xxx_XFerRewardMarker_4F74D0(asObjectC(object)))
 }

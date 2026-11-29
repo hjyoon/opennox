@@ -12,14 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var elevatorShaftXferCall4F54A0 = func(
-	cf *cryptfile.CryptFile,
-	object *server.Object,
-	_ unsafe.Pointer,
-) int32 {
-	return Nox_xxx_XFerElevatorShaftNative4F54A0(cf, object)
-}
-
 func elevatorShaftXferExportCall4F54A0(
 	object *server.Object,
 	context unsafe.Pointer,

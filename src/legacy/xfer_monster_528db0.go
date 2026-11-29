@@ -1,12 +1,5 @@
 package legacy
 
-/*
-#include "defs.h"
-#include "GAME4_1.h"
-#include "server__script__script.h"
-*/
-import "C"
-
 import (
 	"encoding/binary"
 	"fmt"
@@ -131,10 +124,8 @@ func monsterShopModifierName528DB0(slot uint32, modifierName func(int) (string, 
 	return name, nil
 }
 
-//export nox_xxx_XFerMonster_528DB0
-func nox_xxx_XFerMonster_528DB0(objC *nox_object_t) C.int {
-	obj := asObjectS(objC)
-	if err := xferMonsterNative528DB0(cryptfile.Global(), obj); err != nil {
+func monsterXferCall528DB0(cf *cryptfile.CryptFile, obj *server.Object) int32 {
+	if err := xferMonsterNative528DB0(cf, obj); err != nil {
 		mapLog.Printf("nox_xxx_XFerMonster_528DB0: %v", err)
 		return 0
 	}
@@ -838,9 +829,4 @@ func monsterEnsureGlyph528DB0(obj *server.Object) {
 	data.SpellsCnt = uint32(count)
 	data.SpellArg = server.SpellAcceptArg{Pos: obj.Pos()}
 	Nox_xxx_inventoryPutImpl_4F3070(obj, glyph, 1)
-}
-
-//export nox_server_resolveMonsterXferRefs_528DB0
-func nox_server_resolveMonsterXferRefs_528DB0(objC *nox_object_t) {
-	monsterResolveXferRefs528DB0(asObjectS(objC))
 }

@@ -66,14 +66,14 @@ import (
 )
 
 var (
-	classSelectAnimation   *gui.Anim
-	classSelectNext        *nox_window
-	classSelectRoot        *nox_window
-	classSelectProfile     *C.char
-	disconnectDialog       *nox_window
-	disconnectIndicator    *nox_window
-	colorSelectAnimation   *gui.Anim
-	optionsAnimation       *gui.Anim
+	classSelectAnimation *gui.Anim
+	classSelectNext      *nox_window
+	classSelectRoot      *nox_window
+	classSelectProfile   *C.char
+	disconnectDialog     *nox_window
+	disconnectIndicator  *nox_window
+	colorSelectAnimation *gui.Anim
+
 	streetPantsModifier    *server.Modifier
 	streetShirtModifier    *server.Modifier
 	streetSneakersModifier *server.Modifier

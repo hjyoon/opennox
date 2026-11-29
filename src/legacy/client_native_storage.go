@@ -7,11 +7,16 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var clientDisplayStorage, _ = alloc.New(C.nox_client_display_state_t{})
+var clientDisplayStorage = (*C.nox_client_display_state_t)(unsafe.Pointer(clientDisplayStorageNative))
+
+var (
+	_ [C.sizeof_nox_client_display_state_t - unsafe.Sizeof(clientDisplayState{})]struct{}
+	_ [unsafe.Sizeof(clientDisplayState{}) - C.sizeof_nox_client_display_state_t]struct{}
+	_ [unsafe.Offsetof(C.nox_client_display_state_t{}.edge_images) - unsafe.Offsetof(clientDisplayState{}.edgeImages)]struct{}
+	_ [unsafe.Offsetof(clientDisplayState{}.edgeImages) - unsafe.Offsetof(C.nox_client_display_state_t{}.edge_images)]struct{}
+)
 
 //export nox_client_display_storage
 func nox_client_display_storage() *C.nox_client_display_state_t { return clientDisplayStorage }

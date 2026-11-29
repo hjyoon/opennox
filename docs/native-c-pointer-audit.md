@@ -4372,6 +4372,12 @@ The 16 stock pickup handlers share a Go registry in both build modes. C callers 
 
 Strict linked tests covered the exported pickup functions, inventory placement and equipment callbacks. A `CGO_ENABLED=0` probe called the default pickup and verified all 16 distinct registry entries. The stock-data client scenarios acquired the Great Sword and Leather Armor by mouse input and verified server and client inventory counts and ownership.
 
+### Go status icons and options animation storage
+
+Chat and observer icons use typed windows, a Go-owned display record, and registered Go draw routines. The C records retain their size, image slot offset, and callback addresses. Icon loading, visibility return values, cleanup, localized tooltips, and signed drawing coordinates retain the existing behavior. Options callers use the same typed animation reference at startup and teardown.
+
+Strict options display and client chat tests and the stock main-menu options lifecycle run passed. The stock run completed two open and close cycles and verified the current window and animation. The existing isolated options dialog busy-counter test reproduced the same 0 versus 2 failure on the preceding overlay, before the status icon changes.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

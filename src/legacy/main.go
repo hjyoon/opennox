@@ -41,7 +41,3 @@ func sub_4D0C80(line *C.char) int32 {
 	}
 	return mapCycleModeIndex(GoString(line))
 }
-
-func Nox_xxx_guiChatShowHide_445730(v bool) {
-	C.nox_xxx_guiChatShowHide_445730(C.int(bool2int(v)))
-}

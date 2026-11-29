@@ -32,10 +32,6 @@ func OptionsNewAdvanced4AA6B0(win *gui.Window) int32 {
 	return int32(C.nox_client_advVideoOpts_New_4CB590((*nox_window)(unsafe.Pointer(win))))
 }
 
-func OptionsStoreAnimation4AA6B0(anim *gui.Anim) {
-	optionsAnimation = anim
-}
-
 func OptionsStartOut4AA6B0() unsafe.Pointer { return C.sub_4AA9C0 }
 func OptionsDoneOut4AA6B0() unsafe.Pointer  { return C.sub_4AAA10 }
 

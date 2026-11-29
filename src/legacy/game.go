@@ -519,14 +519,8 @@ func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 func Sub_4AB260() int {
 	return int(C.sub_4AB260())
 }
-func Nox_xxx_guiChatIconLoad_445650() int {
-	return int(nox_xxx_guiChatIconLoad_445650())
-}
 func Sub_4C3390() int {
 	return int(sub_4C3390())
-}
-func Sub_48C980() int {
-	return int(sub_48C980())
 }
 func Sub_4D22B0() {
 	sub_4D22B0()

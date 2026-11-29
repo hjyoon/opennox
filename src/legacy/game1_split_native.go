@@ -405,29 +405,6 @@ func game1CenterFontHeight() int32 {
 	return int32(nox_xxx_guiFontHeightMB_43F320(nil))
 }
 
-//export nox_xxx_guiChatMode_4456E0
-func nox_xxx_guiChatMode_4456E0(w *nox_window, unused unsafe.Pointer) C.int {
-	if w == nil {
-		return 0
-	}
-	var x, y C.uint
-	nox_client_wndGetPosition_46AA60(w, &x, &y)
-	nox_client_drawImageAt_47D2C0((*C.nox_video_bag_image_t)(w.draw_data.bg_image), int32(C.int(x)+C.int(w.draw_data.img_px)), int32(C.int(y)+C.int(w.draw_data.img_py)))
-	return 1
-}
-
-//export nox_xxx_guiChatShowHide_445730
-func nox_xxx_guiChatShowHide_445730(hidden C.int) C.int {
-	return C.int(nox_window_set_hidden(chatStatusIcon, int32(hidden)))
-}
-
-//export sub_445770
-func sub_445770() C.int {
-	result := C.int(nox_xxx_windowDestroyMB_46C4E0(chatStatusIcon))
-	chatStatusIcon = nil
-	return result
-}
-
 //export nox_xxx_quitDialogYes_445B20
 func nox_xxx_quitDialogYes_445B20() { C.nox_client_quit_4460C0(); sub_445C40() }
 

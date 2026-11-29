@@ -41,13 +41,12 @@ func voteNameCount(count C.uint32_t) int {
 
 //export nox_xxx_showObserverWindow_48CA70
 func nox_xxx_showObserverWindow_48CA70(hidden C.int) C.int {
-	return C.int(nox_window_set_hidden(observerStatusIcon, int32(hidden)))
+	return C.int(setStatusHidden(observerStatusIcon, hidden != 0))
 }
 
 //export nox_xxx_cliToggleObsWindow_4357A0
 func nox_xxx_cliToggleObsWindow_4357A0() C.int {
-	player := Get_dword_8531A0_2576()
-	return nox_xxx_showObserverWindow_48CA70(C.int(bool2int(player == nil || player.Field3680&1 == 0)))
+	return C.int(toggleObserverStatusIcon())
 }
 
 //export sub_48CAD0

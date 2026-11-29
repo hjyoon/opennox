@@ -88,10 +88,6 @@ func Nox_xxx_polygonDrawColor_421B80() {
 	nox_xxx_polygonDrawColor_421B80()
 }
 
-func Nox_xxx_cliToggleObsWindow_4357A0() {
-	C.nox_xxx_cliToggleObsWindow_4357A0()
-}
-
 func Nox_xxx_motd_4467F0() {
 	C.nox_xxx_motd_4467F0()
 }

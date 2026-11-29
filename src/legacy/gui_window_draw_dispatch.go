@@ -19,7 +19,6 @@ package legacy
 #include "client__gui__servopts__access.h"
 #include "client__gui__servopts__guiserv.h"
 
-int sub_48C9F0(nox_window* win, void* draw);
 */
 import "C"
 
@@ -109,10 +108,8 @@ func init() {
 	registerWindowDraw(C.sub_4C27F0, sub_4C27F0)
 	registerWindowDraw(C.sub_4CEED0, sub_4CEED0)
 
-	registerWindowDraw(C.nox_xxx_guiChatMode_4456E0, windowDrawWithOpaqueData(nox_xxx_guiChatMode_4456E0))
 	registerWindowDraw(C.nox_xxx_movEax1Sub_4661C0, windowDrawWithOpaqueData(nox_xxx_movEax1Sub_4661C0))
 	registerWindowDraw(C.sub_476E90, windowDrawWithOpaqueData(sub_476E90))
-	registerWindowDraw(C.sub_48C9F0, windowDrawWithOpaqueData(sub_48C9F0))
 	registerWindowDraw(C.sub_4AB420, windowDrawWithOpaqueData(sub_4AB420))
 	registerWindowDraw(C.sub_4C0030, windowDrawWithOpaqueData(sub_4C0030))
 	registerWindowDraw(C.sub_4C3410, windowDrawWithOpaqueData(sub_4C3410))

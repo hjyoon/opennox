@@ -81,10 +81,6 @@ func Sub_4C35B0(v int) {
 	sub_4C35B0(C.int(v))
 }
 
-func Get_nox_wnd_xxx_1309740() *gui.Anim {
-	return optionsAnimation
-}
-
 func Get_dword_5d4594_1309720() *gui.Window {
 	return asWindow(optionsRoot)
 }

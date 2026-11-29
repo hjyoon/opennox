@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include "defs.h"
-*/
-import "C"
-
 import (
 	"unsafe"
 
@@ -38,7 +33,10 @@ func playerBotCreateRuntime4FA700() server.PlayerBotCreateRuntime4FA700 {
 	}
 }
 
-//export nox_xxx_playerBotCreate_4FA700
-func nox_xxx_playerBotCreate_4FA700(unit *nox_object_t) C.int {
-	return C.int(asObjectS(unit).PlayerBotCreate4FA700(playerBotCreateRuntime4FA700()))
+var playerBotCreateRuntimeOverride4FA700 *server.PlayerBotCreateRuntime4FA700
+
+func Nox_xxx_playerBotCreate_4FA700(unit *server.Object) { createPlayerBot4FA700(unit) }
+
+func createPlayerBot4FA700(unit *server.Object) uint32 {
+	return unit.PlayerBotCreate4FA700(playerBotCreateRuntime4FA700())
 }

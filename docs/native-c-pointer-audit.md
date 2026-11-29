@@ -4865,6 +4865,14 @@ The archived no-render and existing-window cases pass, and the stock
 FlagBall scenario completed with all three expected images and both
 charges removing 150 HP from the target.
 
+### Go player bot creation and update
+
+The player, observer, and bot update identities resolve to their Go
+implementations. Player bot creation and update retain native update
+data, spawn ownership, and the unsigned frame arithmetic for respawn.
+The paired archived native and Go creation and update fixtures pass
+under Go 1.27.4 strict pointer checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -19,12 +19,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var playerBotRuntimeOverride4FAB20 *server.PlayerBotRuntime4FAB20
-
 func playerBotRemainingOriginalC4FAB20(root int, unit *server.Object) uint32 {
 	return uint32(C.bot_remaining_original_4fab20(C.int(root), unsafe.Pointer(unit)))
-}
-
-func playerBotRegularUpdate4FAB20() unsafe.Pointer {
-	return C.nox_xxx_updatePlayer_4F8100
 }

@@ -1,11 +1,5 @@
 package legacy
 
-/*
-#include <stdint.h>
-#include "defs.h"
-*/
-import "C"
-
 import (
 	"unsafe"
 
@@ -58,12 +52,33 @@ func playerBotRuntime4FAB20() server.PlayerBotRuntime4FAB20 {
 	}
 }
 
-//export nox_xxx_updatePlayerMonsterBot_4FAB20
-func nox_xxx_updatePlayerMonsterBot_4FAB20(unit *C.uint32_t) C.int {
-	return C.int((*server.Object)(unsafe.Pointer(unit)).PlayerBotUpdate4FAB20(playerBotRuntime4FAB20()))
+var playerBotRuntimeOverride4FAB20 *server.PlayerBotRuntime4FAB20
+
+func playerBotRegularUpdate4FAB20() unsafe.Pointer {
+	return objectUpdateIDs.Player
 }
 
-//export nox_xxx_respawnPlayerBot_4FAC70
-func nox_xxx_respawnPlayerBot_4FAC70(unit *nox_object_t) C.int {
-	return C.int(asObjectS(unit).PlayerBotRespawn4FAC70(playerBotRuntime4FAB20()))
+func Get_nox_xxx_updatePlayer_4F8100() unsafe.Pointer {
+	return playerBotRegularUpdate4FAB20()
+}
+
+func Get_nox_xxx_updatePlayerObserver_4E62F0() unsafe.Pointer {
+	return playerObserverUpdateID
+}
+
+func Get_nox_xxx_updatePlayerMonsterBot_4FAB20() unsafe.Pointer {
+	return playerBotUpdateID
+}
+
+func init() {
+	server.BindObjectUpdateAddressGo(playerBotUpdateID, func(unit *server.Object) {
+		updatePlayerBot4FAB20(unit)
+	})
+	server.BindObjectUpdateAddressGo(playerObserverUpdateID, func(unit *server.Object) {
+		Nox_xxx_updatePlayerObserver_4E62F0(unit)
+	})
+}
+
+func updatePlayerBot4FAB20(unit *server.Object) uint32 {
+	return unit.PlayerBotUpdate4FAB20(playerBotRuntime4FAB20())
 }

@@ -194,7 +194,7 @@ var objUpdate = ccall.NewFuncs(wrapForeignObjectUpdate)
 // while associating it with a pointer-width-safe Go implementation.
 func RegisterObjectUpdateGo(name string, cfnc unsafe.Pointer, fnc UpdateFunc, sz uintptr) {
 	RegisterObjectUpdate(name, cfnc, sz)
-	objUpdate.Register(cfnc, fnc)
+	BindObjectUpdateAddressGo(cfnc, fnc)
 }
 
 // BindObjectUpdateGo selects a native handler for an update that legacy has
@@ -205,7 +205,12 @@ func BindObjectUpdateGo(name string, fnc UpdateFunc) {
 	if !ok || def.Func == nil || fnc == nil {
 		panic("invalid native object update binding: " + name)
 	}
-	objUpdate.Register(def.Func, fnc)
+	BindObjectUpdateAddressGo(def.Func, fnc)
+}
+
+// BindObjectUpdateAddressGo binds an update assigned directly to an object.
+func BindObjectUpdateAddressGo(address unsafe.Pointer, fnc UpdateFunc) {
+	objUpdate.Register(address, fnc)
 }
 
 // CallObjectUpdate dispatches restored handlers without re-entering C.

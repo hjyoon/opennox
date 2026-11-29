@@ -179,10 +179,6 @@ func Sub_50D7E0() {
 	C.sub_50D7E0()
 }
 
-func Nox_xxx_playerBotCreate_4FA700(u *server.Object) {
-	C.nox_xxx_playerBotCreate_4FA700(asObjectC(u))
-}
-
 func Sub_510E20(playerIndex int) {
 	C.sub_510E20(C.int(playerIndex))
 }

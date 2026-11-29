@@ -228,24 +228,12 @@ func Nox_xxx_playerForceDisconnect_4DE7C0(ind ntype.PlayerInd) {
 	nox_xxx_playerForceDisconnect_4DE7C0(C.int(ind))
 }
 
-func Get_nox_xxx_updatePlayerMonsterBot_4FAB20() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updatePlayerMonsterBot_4FAB20)
-}
-
 func Nox_game_sendQuestStage_4D6960(v ntype.PlayerInd) {
 	nox_game_sendQuestStage_4D6960(C.int(v))
 }
 
 func Nox_xxx_playerForceSendLessons_416E50(v int) {
 	C.nox_xxx_playerForceSendLessons_416E50(C.int(v))
-}
-
-func Get_nox_xxx_updatePlayerObserver_4E62F0() unsafe.Pointer {
-	return C.nox_xxx_updatePlayerObserver_4E62F0
-}
-
-func Get_nox_xxx_updatePlayer_4F8100() unsafe.Pointer {
-	return C.nox_xxx_updatePlayer_4F8100
 }
 
 func Nox_xxx_playerResetImportantCtr_4E4F40(v ntype.PlayerInd) int {

@@ -30,8 +30,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var playerBotCreateRuntimeOverride4FA700 *server.PlayerBotCreateRuntime4FA700
-
 func playerBotCreateOriginalUpdateFn4FA700() unsafe.Pointer {
 	return C.bot_create_update_function_4fa700()
 }

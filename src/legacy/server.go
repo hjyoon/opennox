@@ -198,9 +198,6 @@ func Nox_xxx_reconAttempt_41E390() {
 func Sub_5096F0() {
 	C.sub_5096F0()
 }
-func Sub_416720() {
-	C.sub_416720()
-}
 func Sub_40AA00() int {
 	return int(C.sub_40AA00())
 }
@@ -300,9 +297,6 @@ func Sub_506700() {
 func Nox_xxx_monsterList_517520() int {
 	return nox_xxx_monsterList_517520_native()
 }
-func Sub_416920() {
-	C.sub_416920()
-}
 func Nox_xxx_allocPendingOwnsArray_516EE0() int {
 	return int(C.nox_xxx_allocPendingOwnsArray_516EE0())
 }
@@ -320,30 +314,6 @@ func Sub_506720() {
 }
 func Sub_50D820() {
 	C.sub_50D820()
-}
-func Sub_416950() {
-	C.sub_416950()
-}
-func Nox_server_accessAllowedFirst_4168E0() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4168E0())
-}
-func Nox_server_accessAllowedNext_4168F0(a1 unsafe.Pointer) unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4168F0((*C.nox_access_allowed_entry_t)(a1)))
-}
-func Nox_server_accessBannedFirst_416900() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_416900())
-}
-func Nox_server_accessBannedNext_416910(a1 unsafe.Pointer) unsafe.Pointer {
-	return unsafe.Pointer(C.sub_416910((*C.nox_access_banned_entry_t)(a1)))
-}
-func Nox_server_accessAllowedName_4168E0(a1 unsafe.Pointer) string {
-	return GoWString(C.nox_access_allowed_name_4168E0((*C.nox_access_allowed_entry_t)(a1)))
-}
-func Nox_server_accessBannedName_416900(a1 unsafe.Pointer) string {
-	return GoWString(C.nox_access_banned_name_416900((*C.nox_access_banned_entry_t)(a1)))
-}
-func Nox_server_accessBannedSerial_416900(a1 unsafe.Pointer) string {
-	return GoString(C.nox_access_banned_serial_416900((*C.nox_access_banned_entry_t)(a1)))
 }
 func Sub_51D0E0() {
 	C.sub_51D0E0()

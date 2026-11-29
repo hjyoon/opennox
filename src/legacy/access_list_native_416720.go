@@ -2,7 +2,11 @@ package legacy
 
 import (
 	"runtime"
+	"sync"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 type accessListNode416720 struct{ Next, Prev, Owner *accessListNode416720 }
@@ -15,6 +19,28 @@ type accessBanned416720 struct {
 	Name    [26]uint16
 	Expires uint64
 	Serial  [24]byte
+}
+
+var (
+	accessListNativeOwnersOnce416720 sync.Once
+	accessListHeads416720, _         = alloc.New([2]accessListNode416720{})
+	accessListRefreshUI416720        func()
+)
+
+func accessListNativeDefaultHead416720(banned bool) unsafe.Pointer {
+	accessListNativeOwnersOnce416720.Do(func() {
+		for i := range accessListHeads416720 {
+			accessListNativeClear416720(&accessListHeads416720[i])
+		}
+	})
+	if banned {
+		return unsafe.Pointer(&accessListHeads416720[1])
+	}
+	return unsafe.Pointer(&accessListHeads416720[0])
+}
+
+func accessListNativeConfig416720() unsafe.Pointer {
+	return memmap.PtrSizeOff(0x587000, 54280, 4)
 }
 
 // Diagnostic heads are actual native objects, never four-byte PE cells. All
@@ -99,7 +125,8 @@ func accessListNativeAlloc416720(size uintptr) unsafe.Pointer {
 	if h := accessListNativeCurrent416720(); h != nil && h.Allocate != nil {
 		return h.Allocate(size)
 	}
-	return accessListNativeDefaultAlloc416720(size)
+	ptr, _ := alloc.Calloc(1, size)
+	return ptr
 }
 func accessListNativeFree416720(p unsafe.Pointer) {
 	if h := accessListNativeCurrent416720(); h != nil && h.Free != nil {
@@ -107,7 +134,7 @@ func accessListNativeFree416720(p unsafe.Pointer) {
 		runtime.KeepAlive(p)
 		return
 	}
-	accessListNativeDefaultFree416720(p)
+	alloc.FreeWithCRT(p)
 }
 func accessListNativeClock416720() uint32 {
 	if h := accessListNativeCurrent416720(); h != nil && h.Clock != nil {
@@ -119,7 +146,10 @@ func accessListNativeRefresh416720() unsafe.Pointer {
 	if h := accessListNativeCurrent416720(); h != nil && h.Refresh != nil {
 		return h.Refresh()
 	}
-	return accessListNativeDefaultRefresh416720()
+	if accessListRefreshUI416720 != nil {
+		accessListRefreshUI416720()
+	}
+	return nil
 }
 func accessListNativeCopyName416720(dst unsafe.Pointer, src unsafe.Pointer) {
 	// Preserve the original unbounded UTF16 copy. Public callers provide a
@@ -252,13 +282,16 @@ func sub416920Native() int32 {
 	if h := accessListNativeCurrent416720(); h != nil && h.Load != nil {
 		return h.Load(path)
 	}
-	return accessListNativeDefaultLoad416720(path)
+	if loadAccessList4E41B0(GoStringP(path)) {
+		return 1
+	}
+	return 0
 }
 func sub416950Native() unsafe.Pointer {
 	if h := accessListNativeCurrent416720(); h != nil && h.Save != nil {
 		h.Save("ban.txt")
 	} else {
-		accessListNativeDefaultSave416720()
+		saveAccessList4E43F0("ban.txt")
 	}
 	for n := sub4168E0Native(); n != nil; {
 		next := sub4168F0Native(n)
@@ -274,4 +307,45 @@ func sub416950Native() unsafe.Pointer {
 		n = next
 	}
 	return first // Old C's first banned allocation, opaque after Free.
+}
+
+func Sub_416720() { sub416720Native() }
+func Sub_416920() { sub416920Native() }
+func Sub_416950() { sub416950Native() }
+
+func Nox_server_accessAllowedFirst_4168E0() unsafe.Pointer {
+	return sub4168E0Native()
+}
+
+func Nox_server_accessAllowedNext_4168F0(entry unsafe.Pointer) unsafe.Pointer {
+	return sub4168F0Native(entry)
+}
+
+func Nox_server_accessBannedFirst_416900() unsafe.Pointer {
+	return sub416900Native()
+}
+
+func Nox_server_accessBannedNext_416910(entry unsafe.Pointer) unsafe.Pointer {
+	return sub416910Native(entry)
+}
+
+func Nox_server_accessAllowedName_4168E0(p unsafe.Pointer) string {
+	if p == nil {
+		return ""
+	}
+	return GoWStringP(unsafe.Pointer(&(*accessAllowed416720)(p).Name[0]))
+}
+
+func Nox_server_accessBannedName_416900(p unsafe.Pointer) string {
+	if p == nil {
+		return ""
+	}
+	return GoWStringP(unsafe.Pointer(&(*accessBanned416720)(p).Name[0]))
+}
+
+func Nox_server_accessBannedSerial_416900(p unsafe.Pointer) string {
+	if p == nil {
+		return ""
+	}
+	return GoStringP(unsafe.Pointer(&(*accessBanned416720)(p).Serial[0]))
 }

@@ -421,7 +421,7 @@ func sub_506F80(vote *C.nox_vote_5066D0) {
 	}
 	if target := game4VotePlayer(vote.target); target != nil {
 		C.nox_xxx_playerCallDisconnect_4DEAB0(C.int(target.playerInd), 4)
-		C.sub_416770(15, &target.name_final[0], &target.serial[0])
+		sub416770Native(15, unsafe.Pointer(&target.name_final[0]), unsafe.Pointer(&target.serial[0]))
 	}
 	sub_5067B0(vote)
 }
@@ -497,7 +497,7 @@ func sub_507100(vote *C.nox_vote_5066D0) {
 		}
 	}
 	C.sub_4DCFB0(vote.target)
-	C.sub_416770(15, &target.name_final[0], &target.serial[0])
+	sub416770Native(15, unsafe.Pointer(&target.name_final[0]), unsafe.Pointer(&target.serial[0]))
 	sub_5067B0(vote)
 }
 

@@ -343,3 +343,41 @@ func TestAccessListNativeProductionOwner416720(t *testing.T) {
 		t.Fatal("actual C owner and existing consumer identity")
 	}
 }
+
+func TestAccessListNativeDefaultAllocations416720(t *testing.T) {
+	allowed, freeAllowed := alloc.New(accessListNode416720{})
+	defer freeAllowed()
+	accessListNativeClear416720(allowed)
+	pop := pushAccessListNativeHooks416720(&accessListNativeHooks416720{
+		Allowed: allowed,
+		Refresh: func() unsafe.Pointer { return nil },
+	})
+	defer pop()
+	defer func() {
+		for sub4168E0Native() != nil {
+			sub416860Native(0)
+		}
+	}()
+
+	name := [3]uint16{'A', 'B', 0}
+	sub4168A0Native(unsafe.Pointer(&name[0]))
+	owned := sub4168E0Native()
+	if owned == nil || (*accessAllowed416720)(owned).Name[1] != 'B' {
+		t.Fatal("Go allocation did not enter the allowed list intact")
+	}
+	removed, _ := cfixture.AccessListFixtureCall416720(0x416860, 0, nil, nil)
+	if removed != owned || sub4168E0Native() != nil || alloc.TryFreePtr(owned) {
+		t.Fatal("the public C entry did not release the Go allocation")
+	}
+
+	foreign := accessListNativeFixtureAlloc416720(unsafe.Sizeof(accessAllowed416720{}))
+	if foreign == nil {
+		t.Fatal("cannot allocate the C control record")
+	}
+	node := &(*accessAllowed416720)(foreign).List
+	accessListNativeInit416720(node)
+	accessListNativeAppend416720(allowed, node)
+	if sub416860Native(0) != foreign || sub4168E0Native() != nil {
+		t.Fatal("the Go removal did not unlink the CRT record")
+	}
+}

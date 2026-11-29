@@ -160,6 +160,13 @@ func TryFreePtr(ptr unsafe.Pointer) bool {
 	return true
 }
 
+// FreeWithCRT also accepts an unregistered allocation from the external CRT.
+func FreeWithCRT(ptr unsafe.Pointer) {
+	if ptr != nil && !TryFreePtr(ptr) {
+		freeCRT(ptr)
+	}
+}
+
 func Free[T comparable](ptr *T) {
 	FreePtr(unsafe.Pointer(ptr))
 }

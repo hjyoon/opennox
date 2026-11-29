@@ -213,20 +213,20 @@ func nox_xxx_windowAccessProc_454BA0(unused1 *C.nox_window, event C.int, a, b C.
 		case 10112:
 			text := (*C.wchar2_t)(unsafe.Pointer(g2ServerEvent(s.wnd_10111, 16413, 0, 0)))
 			if C.int(wndIsShown_nox_xxx_wndIsShown_46ACC0(s.wnd_10105)) != 0 {
-				C.sub_4168A0(text)
+				sub4168A0Native(unsafe.Pointer(text))
 			} else {
-				C.sub_416770(0, text, nil)
+				sub416770Native(0, unsafe.Pointer(text), nil)
 			}
 			g2ServerText(s.wnd_10111, 16414, g2ServerMem(1045600), 0)
 		case 10113:
 			if s.wnd_10102.draw_data.field_0&4 != 0 {
 				selected := int32(g2ServerEvent(s.wnd_10109, 16404, 0, 0))
 				g2ServerEvent(s.wnd_10109, 16398, uintptr(selected), 0)
-				C.sub_416860(C.int(selected))
+				sub416860Native(selected)
 			} else {
 				selected := int32(g2ServerEvent(s.wnd_10105, 16404, 0, 0))
 				g2ServerEvent(s.wnd_10105, 16398, uintptr(selected), 0)
-				C.sub_416820(C.int(selected))
+				sub416820Native(selected)
 			}
 		case 10124:
 			controls = unsafe.Pointer(C.sub_416630())
@@ -289,7 +289,7 @@ func nox_xxx_windowAccessProc_454BA0(unused1 *C.nox_window, event C.int, a, b C.
 						C.nox_xxx_playerDisconnByPlrID_4DEB00(C.int(player.playerInd))
 					}
 					if id == 10192 {
-						C.sub_416770(0, name, &player.serial[0])
+						sub416770Native(0, unsafe.Pointer(name), unsafe.Pointer(&player.serial[0]))
 					}
 				}
 			}
@@ -343,30 +343,40 @@ func sub_4557D0(v C.int) C.int {
 
 //export sub_455800
 func sub_455800() *C.int {
+	refreshServerAccessUI455800()
+	return nil
+}
+
+func init() {
+	accessListRefreshUI416720 = refreshServerAccessUI455800
+}
+
+func refreshServerAccessUI455800() {
 	s := serverAccessState
 	if s.root == nil {
-		return nil
+		return
 	}
-	g2ServerIntText(s.wnd_10133, int32(C.nox_xxx_servGetPlrLimit_409FA0()), 0)
+	g2ServerIntText(s.wnd_10133, int32(headSettingsGetLimit409470()), 0)
 	if g2ServerGame(1) {
 		g2ServerEvent(s.wnd_10105, 16399, 0, 0)
 		g2ServerEvent(s.wnd_10109, 16399, 0, 0)
-		for p := C.sub_4168E0(); p != nil; p = C.sub_4168F0(p) {
-			g2ServerText(s.wnd_10109, 16397, unsafe.Pointer(&p.name[0]), ^uintptr(0))
+		for p := sub4168E0Native(); p != nil; p = sub4168F0Native(p) {
+			entry := (*accessAllowed416720)(p)
+			g2ServerText(s.wnd_10109, 16397, unsafe.Pointer(&entry.Name[0]), ^uintptr(0))
 		}
-		for p := C.sub_416900(); p != nil; p = C.sub_416910(p) {
-			if p.serial[0] != 0 {
-				g2ServerText(s.wnd_10105, 16397, unsafe.Pointer(&p.name[0]), ^uintptr(0))
+		for p := sub416900Native(); p != nil; p = sub416910Native(p) {
+			entry := (*accessBanned416720)(p)
+			if entry.Serial[0] != 0 {
+				g2ServerText(s.wnd_10105, 16397, unsafe.Pointer(&entry.Name[0]), ^uintptr(0))
 			} else {
 				buf, free := g2ServerTemp(26)
 				buf[0] = '*'
-				copyLegacyCString(buf[1:], (*uint16)(unsafe.Pointer(&p.name[0])))
+				copyLegacyCString(buf[1:], &entry.Name[0])
 				g2ServerText(s.wnd_10105, 16397, unsafe.Pointer(&buf[0]), ^uintptr(0))
 				free()
 			}
 		}
 	}
-	return nil
 }
 
 //export sub_455920

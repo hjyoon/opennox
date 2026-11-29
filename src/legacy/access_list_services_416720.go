@@ -12,47 +12,7 @@ static void access_list_layout_416720(size_t* a) {
 }
 */
 import "C"
-import (
-	"runtime"
-	"sync"
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
-)
-
-var (
-	accessListNativeOwnersOnce416720 sync.Once
-	accessListHeads416720, _         = alloc.New([2]accessListNode416720{})
-)
-
-func accessListNativeEnsure416720() {
-	accessListNativeOwnersOnce416720.Do(func() {
-		// The native sentinels remain at stable addresses for the process lifetime.
-		for i := range accessListHeads416720 {
-			accessListNativeClear416720(&accessListHeads416720[i])
-		}
-	})
-}
-
-func accessListNativeDefaultHead416720(banned bool) unsafe.Pointer {
-	accessListNativeEnsure416720()
-	if banned {
-		return unsafe.Pointer(&accessListHeads416720[1])
-	}
-	return unsafe.Pointer(&accessListHeads416720[0])
-}
-func accessListNativeDefaultAlloc416720(size uintptr) unsafe.Pointer {
-	return C.calloc(1, C.size_t(size))
-}
-func accessListNativeDefaultFree416720(p unsafe.Pointer)   { C.free(p); runtime.KeepAlive(p) }
-func accessListNativeDefaultRefresh416720() unsafe.Pointer { return unsafe.Pointer(sub_455800()) }
-func accessListNativeConfig416720() unsafe.Pointer         { return mem_getPtr(0x587000, 54280) }
-func accessListNativeDefaultLoad416720(p unsafe.Pointer) int32 {
-	loaded := loadAccessList4E41B0(GoString((*C.char)(p)))
-	runtime.KeepAlive(p)
-	return int32(bool2int(loaded))
-}
-func accessListNativeDefaultSave416720() { saveAccessList4E43F0("ban.txt") }
+import "unsafe"
 
 //export sub_4E41B0
 func sub_4E41B0(path *C.char) C.int {

@@ -3341,6 +3341,21 @@ strict C fixture also checks that all exported storage pointers alias
 the Go buffers. The dedicated server starts on So_Beach, switches
 to Estate, Trilevel, and Estate, and exits through the console.
 
+### Server access-list ownership and persistence
+
+The original allowed-user entry at `4168A0` allocates one list
+record, appends it, and refreshes the access window. The allowed and
+banned lists use the shared Go allocator for new records. Their
+release path also accepts CRT allocations. Server lifecycle and
+admission code traverse the same records directly, and the public
+C entries retain the original layouts and pointer returns.
+
+The strict tests cover the original list operations and file bytes,
+C removal of a Go allocation, and Go removal of a CRT allocation.
+The cgo-disabled probe reads and writes the stock access-list format
+and expires a temporary restriction. The host replay opens Advanced
+Server Options and verifies its state and callbacks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

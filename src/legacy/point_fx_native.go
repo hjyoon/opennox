@@ -12,16 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var pointFXRuntimeForCall522FF0 = pointFXDefaultRuntime522FF0
-
-func pointFXDefaultRuntime522FF0() server.PointFXNativeRuntime522FF0 {
-	s := GetServer().S()
-	return server.PointFXNativeRuntime522FF0{Send: func(point *types.Pointf, packet []byte) int32 {
-		s.Nox_xxx_netSendFxAllCli_523030(*point, packet)
-		return 0
-	}}
-}
-
 //export nox_xxx_netSendPointFx_522FF0
 func nox_xxx_netSendPointFx_522FF0(op C.char, point *C.float2) C.int {
 	return C.int(server.NetSendPointFXNative522FF0(byte(op), (*types.Pointf)(unsafe.Pointer(point)), pointFXRuntimeForCall522FF0()))

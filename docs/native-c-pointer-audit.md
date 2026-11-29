@@ -4108,6 +4108,19 @@ registered raw damage callbacks. The stock Shield scenario verified health
 to two NPC fixtures, reduced each target from 2000 to 1999 health, rejected a
 repeat during cooldown, and reported readiness after cooldown.
 
+### Equipment damage modifiers
+
+The gameplay equipment modifier passes use typed Go registries for DrainMana,
+Vampirism, Poison, Panic, and Sympathy. Resource and point-effect services
+use the native game data and packet writer. The linked C entry points retain
+their callback identities and the original 32-bit foreign callback adapter.
+
+Go 1.27.4 tests with `cgocheck2` and `checkptr=2` passed the linked pre-damage
+and late-defend entries, resource ordering, and original raw effect traces.
+The stock poison scenario applied poison damage, then cleared its status and
+HUD through an antidote, a spell, and a mushroom. Equipping and removing a
+FireProtect1 sword changed the live protection mask from 0 to 1 and back to 0.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

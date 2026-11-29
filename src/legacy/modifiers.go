@@ -353,20 +353,6 @@ func init() {
 	registerAttack("RecoilEffect", C.nox_xxx_recoilEffect_4E0640, server.ModEffectParseFloat, nox_xxx_recoilEffect_4E0640)
 	registerAttack("ConfuseEffect", statusEffects[1], server.ModEffectParseInt, nox_xxx_confuseEffect_4E0670)
 	registerAttack("LightningEffect", C.nox_xxx_lightngEffect_4E06F0, server.ModEffectParseFloat, nox_xxx_lightngEffect_4E06F0)
-	server.RegisterNativeModifAttackEffect("DrainManaEffect", C.nox_xxx_drainMEffect_4E0740, server.ModEffectParseFloat,
-		func(effect *server.ModifierEff, _ *server.Object, owner, target *server.Object, context unsafe.Pointer) {
-			modifierDrainMana4E0740(effect, owner, target, (*int32)(context), modifierResourceServices)
-		})
-	server.RegisterNativeModifAttackEffect("VampirismEffect", C.nox_xxx_vampirismEffect_4E07C0, server.ModEffectParseFloat,
-		func(effect *server.ModifierEff, _ *server.Object, owner, target *server.Object, context unsafe.Pointer) {
-			modifierVampirism4E07C0(effect, owner, target, (*int32)(context), modifierResourceServices)
-		})
-	registerAttack("PoisonEffect", C.nox_xxx_poisonEffect_4E0850, server.ModEffectParseInt, nox_xxx_poisonEffect_4E0850)
-	server.RegisterNativeModifDamageEffect("PanicEffect", C.nullsub_39, server.ModEffectParseInt, noop)
-	server.RegisterNativeModifAttackEffect("SympathyEffect", C.nox_xxx_sympathyEffect_4E08E0, server.ModEffectParseFloat,
-		func(effect *server.ModifierEff, _ *server.Object, owner, target *server.Object, context unsafe.Pointer) {
-			modifierSympathy4E08E0(effect, owner, target, (*int32)(context), modifierResourceServices)
-		})
 	server.RegisterNativeModifDamageEffect("ReadinessEffect", C.nullsub_22, server.ModEffectParseInt, noop)
 	server.RegisterNativeModifDamageEffect("ProjectileSpeedEffect", C.nox_xxx_effectProjectileSpeed_4E09B0, server.ModEffectParseFloat,
 		func(effect *server.ModifierEff, context unsafe.Pointer) {

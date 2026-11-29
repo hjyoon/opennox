@@ -1,4 +1,4 @@
-//go:build 386 || amd64 || arm || arm64 || loong64 || ppc64le || riscv64 || s390x
+//go:build 386 || amd64 || arm || arm64 || loong64 || mips || mipsle || mips64 || mips64le || ppc64le || riscv64 || s390x
 
 package legacy
 
@@ -31,7 +31,7 @@ type s390xVariadicArgs struct {
 
 func nativeFormatInteger(args *nativeFormatArgs, _ bool) int32 {
 	slot := nextNativeFormatWord(args)
-	if runtime.GOARCH == "s390x" {
+	if runtime.GOARCH == "s390x" || runtime.GOARCH == "mips64" {
 		// A 32-bit value occupies the low half of its eight-byte slot.
 		slot = unsafe.Add(slot, 4)
 	}
@@ -112,8 +112,9 @@ func nativeFormatDoubleBits(args *nativeFormatArgs) uint64 {
 		return *(*uint64)(nextNativeFormatStackArgument(&list.overflow, doubleSize))
 	default:
 		cursor := (*unsafe.Pointer)(address)
-		if runtime.GOARCH == "arm" {
-			// AAPCS32 aligns the anonymous double after any preceding word.
+		switch runtime.GOARCH {
+		case "arm", "mips", "mipsle":
+			// The 32-bit ARM and MIPS ABIs align each anonymous double.
 			*cursor = unsafe.Add(*cursor, -uintptr(*cursor)&(doubleSize-1))
 		}
 		return *(*uint64)(nextNativeFormatStackArgument(cursor, doubleSize))

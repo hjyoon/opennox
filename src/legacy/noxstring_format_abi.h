@@ -11,7 +11,8 @@ typedef struct nox_format_args {
 
 #if defined(__i386__) || defined(__x86_64__) || defined(__arm__) || defined(__aarch64__) || \
     (defined(__riscv) && __riscv_xlen == 64) || (defined(__loongarch__) && __loongarch_grlen == 64) || \
-    (defined(__powerpc64__) && defined(__LITTLE_ENDIAN__) && _CALL_ELF == 2) || defined(__s390x__)
+    (defined(__powerpc64__) && defined(__LITTLE_ENDIAN__) && _CALL_ELF == 2) || defined(__s390x__) || \
+    (defined(__mips__) && (_MIPS_SIM == _ABIO32 || _MIPS_SIM == _ABI64))
 #define NOX_GO_FORMAT_WORDS
 #if (defined(__x86_64__) && !defined(_WIN32)) || defined(__s390x__)
 /* A va_list in a function prototype decays to the cursor element pointer. */

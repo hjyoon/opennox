@@ -3730,6 +3730,21 @@ The stock Warrior autosave replay selects the isolated save,
 restores the player, and verifies movement. The cgo-disabled
 server reports 179 unresolved references across 154 names.
 
+### Pending collision and object enable state
+
+At `537616` and `537620` the original checks the update and
+collision callbacks before testing flags and special object types.
+Go now owns the queue services and both state words. The C entries
+keep the original callback identities and native signatures. The
+exception for Fist and Undead Killer requires an actual callback
+identity. The object on and off paths use the same queue and
+elevator audio through typed Go services.
+
+The cgo-disabled special-handler gate test passes. Strict original
+queue, radial, object state, and elevator tests pass. The real
+Warrior elevator completes its player round trip. The cgo-disabled
+server reports 173 unresolved references across 151 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

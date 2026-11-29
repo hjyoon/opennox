@@ -7,34 +7,11 @@ package legacy
 */
 import "C"
 
-import (
-	"unsafe"
+import "unsafe"
 
-	"github.com/opennox/opennox/v1/server"
-)
-
-var pendingCollisionQueue537580 server.PendingCollisionQueue537580
-var pendingCollisionRuntime537610 = server.PendingCollisionRuntime537610{
-	TypeByName:   func(name string) uint32 { return uint32(GetServer().S().Types.IndByID(name)) },
-	Fist:         unsafe.Pointer(C.nox_xxx_collideFist_4EADF0),
-	UndeadKiller: unsafe.Pointer(C.nox_xxx_collideUndeadKiller_4EBD40),
-	PreparePath:  sub_50B500,
-}
-
-func pendingCollisionSync537580() {
-	legacyWords.dword_5d4594_2488604 = 0
-	legacyWords.dword_5d4594_2488608 = 0
-	if pendingCollisionQueue537580.Head() != nil {
-		legacyWords.dword_5d4594_2488604 = 1
-	}
-	if pendingCollisionQueue537580.Tail() != nil {
-		legacyWords.dword_5d4594_2488608 = 1
-	}
-}
-func pendingCollisionEnqueue537610(o *server.Object) byte {
-	result := pendingCollisionQueue537580.Enqueue(o, pendingCollisionRuntime537610)
-	pendingCollisionSync537580()
-	return result
+func init() {
+	pendingCollisionRuntime537610.Fist = unsafe.Pointer(C.nox_xxx_collideFist_4EADF0)
+	pendingCollisionRuntime537610.UndeadKiller = unsafe.Pointer(C.nox_xxx_collideUndeadKiller_4EBD40)
 }
 
 //export sub_537580
@@ -55,11 +32,6 @@ func sub_5375A0(o *nox_object_t) {
 	pendingCollisionRemove5375A0(asObjectS(o))
 }
 
-func pendingCollisionRemove5375A0(o *server.Object) {
-	pendingCollisionQueue537580.Remove(o)
-	pendingCollisionSync537580()
-}
-
 //export nox_xxx_unitHasCollideOrUpdateFn_537610
 func nox_xxx_unitHasCollideOrUpdateFn_537610(o *nox_object_t) C.char {
 	return C.char(pendingCollisionEnqueue537610(asObjectS(o)))
@@ -67,9 +39,7 @@ func nox_xxx_unitHasCollideOrUpdateFn_537610(o *nox_object_t) C.char {
 
 //export sub_537700
 func sub_537700() *nox_object_t {
-	o := pendingCollisionQueue537580.Pop()
-	pendingCollisionSync537580()
-	return asObjectC(o)
+	return asObjectC(Sub_537700())
 }
 
 //export sub_537740

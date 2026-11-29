@@ -62,14 +62,14 @@ func ObjectsVelocityCProbe5118A0(step float32) int32 {
 // retaining its production enqueue gates and all production velocity services.
 func ObjectsVelocityQueueFixture5118A0(objects ...*server.Object) func() {
 	old := pendingCollisionQueue537580
-	oldHead, oldTail := legacyWords.dword_5d4594_2488604, legacyWords.dword_5d4594_2488608
+	oldHead, oldTail := pendingCollisionWords.head, pendingCollisionWords.tail
 	pendingCollisionQueue537580 = server.PendingCollisionQueue537580{}
 	for _, o := range objects {
 		pendingCollisionEnqueue537610(o)
 	}
 	return func() {
 		pendingCollisionQueue537580 = old
-		legacyWords.dword_5d4594_2488604, legacyWords.dword_5d4594_2488608 = oldHead, oldTail
+		pendingCollisionWords.head, pendingCollisionWords.tail = oldHead, oldTail
 	}
 }
 

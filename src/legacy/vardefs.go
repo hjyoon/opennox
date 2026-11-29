@@ -57,9 +57,6 @@ func Get_dword_5d4594_814996() *gui.Window {
 func Get_dword_5d4594_814984() *gui.Window {
 	return asWindow(wolWindows.mapPanel)
 }
-func Get_dword_5d4594_2488604() int {
-	return int(legacyWords.dword_5d4594_2488604)
-}
 func Get_dword_5d4594_528252() int {
 	return int(legacyWords.dword_5d4594_528252)
 }

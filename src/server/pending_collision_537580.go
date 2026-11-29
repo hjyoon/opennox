@@ -105,7 +105,8 @@ func (q *PendingCollisionQueue537580) Enqueue(o *Object, runtime PendingCollisio
 		periodic := runtime.TypeByName("PeriodicSpike")
 		result = byte(periodic)
 		class = uint32(o.ObjClass)
-		if class&0xe080 == 0 && o.Collide != runtime.Fist && o.Collide != runtime.UndeadKiller && uint32(o.TypeInd) != spike && uint32(o.TypeInd) != periodic {
+		specialCollide := o.Collide != nil && (o.Collide == runtime.Fist || o.Collide == runtime.UndeadKiller)
+		if class&0xe080 == 0 && !specialCollide && uint32(o.TypeInd) != spike && uint32(o.TypeInd) != periodic {
 			return result
 		}
 	}

@@ -46,7 +46,7 @@ type pendingMachine537580 struct {
 
 func pendingProbeMachine537580(fist, undead unsafe.Pointer) pendingMachine537580 {
 	oldQueue, oldRuntime := pendingCollisionQueue537580, pendingCollisionRuntime537610
-	oldHead, oldTail := legacyWords.dword_5d4594_2488604, legacyWords.dword_5d4594_2488608
+	oldHead, oldTail := pendingCollisionWords.head, pendingCollisionWords.tail
 	pendingCollisionQueue537580 = server.PendingCollisionQueue537580{}
 	pendingCollisionRuntime537610 = server.PendingCollisionRuntime537610{Fist: fist, UndeadKiller: undead,
 		TypeByName:  func(name string) uint32 { return pendingProbeLookup537610(name) },
@@ -71,11 +71,11 @@ func pendingProbeMachine537580(fist, undead unsafe.Pointer) pendingMachine537580
 			return uintptr(o.Field115)
 		},
 		compat: func() [2]uint32 {
-			return [2]uint32{uint32(legacyWords.dword_5d4594_2488604), uint32(legacyWords.dword_5d4594_2488608)}
+			return [2]uint32{uint32(pendingCollisionWords.head), uint32(pendingCollisionWords.tail)}
 		},
 		close: func() {
 			pendingCollisionQueue537580, pendingCollisionRuntime537610 = oldQueue, oldRuntime
-			legacyWords.dword_5d4594_2488604, legacyWords.dword_5d4594_2488608 = oldHead, oldTail
+			pendingCollisionWords.head, pendingCollisionWords.tail = oldHead, oldTail
 		},
 	}
 }

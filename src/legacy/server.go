@@ -180,9 +180,6 @@ func Nox_xxx_collSysAddCollision_548630(first *server.Object, second uintptr, no
 func Sub_548B60() {
 	C.sub_548B60()
 }
-func Sub_537700() *server.Object {
-	return asObjectS(C.sub_537700())
-}
 func Nox_xxx_collide_548740() {
 	C.nox_xxx_collide_548740()
 }

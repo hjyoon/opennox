@@ -614,9 +614,7 @@ func Sub_4E79B0(value uint32) uint32 {
 		*unitFreezeGateRuntimeRef4E79B0() = value
 	})
 }
-func Nox_xxx_playerMakeDefItems_4EF7D0(a1 *server.Object, a2 int32, a3 int32) uint8 {
-	return playerMakeDefItemsCall4EF7D0(a1, a2, a3)
-}
+
 func Sub_4AB4A0(a1 int) {
 	C.sub_4AB4A0(C.int(a1))
 }
@@ -656,21 +654,11 @@ func Sub_57A1E0(a1 *server.Settings2, a2 string, a3 unsafe.Pointer, a4 int, a5 n
 func Sub_57AAA0(a1 string, a2 *server.Settings2, a3 unsafe.Pointer) {
 	C.sub_57AAA0(internCStr(a1), (*C.char)(unsafe.Pointer(a2)), (*C.int)(a3))
 }
-func Nox_xxx_isUnit_4E5B50(a1 *server.Object) int {
-	return bool2int(objectIsUnit_4E5B50(a1))
-}
-func Sub_4E5B80(a1 *server.Object) int {
-	return bool2int(objectIsCoopPlayerPixieRuntime_4E5B80(a1))
-}
-func Sub_4E81D0(a1 *server.Object) {
-	GetServer().S().ClearPixieTarget4E81D0(a1)
-}
+
 func Sub_4D71E0(a1 int) {
 	sub_4D71E0(C.int(a1))
 }
-func Nox_xxx_calcDistance_4E6C00(a1 *server.Object, a2 *server.Object) float32 {
-	return float32(objectDistance_4E6C00(a1, a2))
-}
+
 func Get_nox_game_switchStates_43C0A0() unsafe.Pointer {
 	return C.nox_game_switchStates_43C0A0
 }

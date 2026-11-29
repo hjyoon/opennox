@@ -503,9 +503,6 @@ func sub_415B60(obj *nox_object_t) *wchar2_t {
 	return internWStr(GetServer().S().Armor.Sub_415B60(asObjectS(obj)))
 }
 
-func Nox_server_getObjectFromNetCode_4ECCB0(a1 int) *server.Object {
-	return GetServer().S().ObjectFromNetCode4ECCB0(uint32(a1))
-}
 func Nox_xxx_monsterRemoveMonitors_4E7B60(a1 *server.Object, a2 *server.Object) {
 	unitBecomeEnemyRuntime4E7B60(a1, a2)
 }
@@ -518,15 +515,11 @@ func Sub_50E210(a1 *server.Object) {
 func Sub_506740(a1 *server.Object) {
 	C.sub_506740(asObjectC(a1))
 }
-func Nox_xxx_decay_5116F0(a1 *server.Object) {
-	GetServer().S().DecayRemove5116F0(a1)
-}
+
 func Nox_xxx_netReportDestroyObject_5289D0(a1 *server.Object) {
 	nox_xxx_netReportDestroyObject_5289D0(asObjectC(a1))
 }
-func Sub_4ECFA0(a1 *server.Object) {
-	GetServer().S().ObjectNetCodeCacheRemove4ECFA0(a1)
-}
+
 func Sub_511DE0(a1 *server.Object) {
 	forgetCachedScriptObject(a1)
 }
@@ -601,21 +594,11 @@ func objectIDC(obj *server.Object) unsafe.Pointer {
 func objectHasSyncDataC(obj *server.Object, key uint32) bool {
 	return C.nox_xxx_objectHasSyncData_4E4C90(asObjectC(obj), C.uint(key)) != 0
 }
-func Nox_xxx_objectSetOff_4E7600(a1 *server.Object) {
-	objectSetOffRuntime4E7600(a1)
-}
-func Nox_xxx_objectSetOn_4E75B0(a1 *server.Object) {
-	objectSetOnRuntime4E75B0(a1)
-}
-func Nox_xxx_objectToggle_4E7650(a1 *server.Object) (result byte, wasEnabled bool) {
-	return objectToggleNative4E7650(a1, objectSetOffRuntime4E7600, objectSetOnRuntime4E75B0)
-}
+
 func Sub_4E7680(a1 *server.Object) *server.Object {
 	return objectNormalizeDirectionNative4E7680(a1)
 }
-func Nox_xxx_drop_4ED790(a1 *server.Object, a2 *server.Object, pos types.Pointf) int {
-	return int(objectDropDispatchCall4ED790(a1, a2, &pos))
-}
+
 func Get_nox_objectDropAudEvent_4EE2F0() unsafe.Pointer {
 	return C.nox_objectDropAudEvent_4EE2F0
 }
@@ -671,10 +654,6 @@ func nox_xxx_inventoryPutImpl_4F3070(obj, item *nox_object_t, report C.int) {
 
 func inventoryPutExportCall4F3070(obj, item *server.Object, report int32) {
 	C.nox_xxx_inventoryPutImpl_4F3070(asObjectC(obj), asObjectC(item), C.int32_t(report))
-}
-
-func Nox_xxx_unitsHaveSameTeam_4EC520(a1, a2 *server.Object) bool {
-	return server.UnitsHaveSameTeam4EC520(a1, a2)
 }
 
 var (

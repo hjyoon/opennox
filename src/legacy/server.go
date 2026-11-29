@@ -121,9 +121,7 @@ func Nox_xxx_netInformTextMsg2_4DA180(a1 int, a2 unsafe.Pointer) {
 func Nox_xxx_netReportUnitHeight_4D9020(a1 ntype.PlayerInd, a2 *server.Object) {
 	C.nox_xxx_netReportUnitHeight_4D9020(C.int(a1), asObjectC(a2))
 }
-func Sub_511100(a1 int) {
-	GetServer().S().SentryGlobeSendToPlayer511100(a1)
-}
+
 func Nox_xxx_netSendObjects2Plr_519410(a1 *server.Object, a2 *server.Object) byte {
 	return byte(C.nox_xxx_netSendObjects2Plr_519410(asObjectC(a1), asObjectC(a2)))
 }
@@ -148,10 +146,7 @@ func Sub_519710(a1 unsafe.Pointer) int {
 func Nox_xxx_updateUnits_51B100_D() {
 	nox_xxx_updateUnits_51B100_D()
 }
-func Nox_xxx_decay_511750() {
-	srv := GetServer()
-	srv.S().DecayTick511750(srv.DelayedDelete)
-}
+
 func Nox_server_checkVictory_509A60() {
 	winnerRuntime := deathmatchWinnerRuntime509x()
 	GetServer().S().CheckVictory509A60(server.CheckVictoryRuntime509A60{
@@ -177,12 +172,7 @@ func Sub_548B60() {
 func Nox_xxx_collide_548740() {
 	C.nox_xxx_collide_548740()
 }
-func Nox_xxx_updatePoison_4EE8F0(a1 *server.Object, a2 int) {
-	GetServer().S().UpdatePoison4EE8F0(a1, int32(a2))
-}
-func Nox_xxx_updateUnitBuffs_4FF620(a1 *server.Object) {
-	unitBuffUpdateLegacy4FF620(a1)
-}
+
 func Nox_xxx_reconAttempt_41E390() {
 	nox_xxx_reconAttempt_41E390()
 }
@@ -336,9 +326,7 @@ func Sub_456050() {
 func Sub_455F60() {
 	C.sub_455F60()
 }
-func SetFlagObjectCount417EC0(count uint32) {
-	worldWordStorage.team_entries_limit = uint32(count)
-}
+
 func Nox_xxx_mapFindCrown_4CFC30() {
 	nox_xxx_mapFindCrown_4CFC30()
 }
@@ -363,12 +351,7 @@ func Sub_410730() {
 func Nox_xxx_j_allocHitArray_511840() {
 	nox_xxx_j_allocHitArray_511840()
 }
-func Nox_xxx_decayDestroy_5117B0() {
-	GetServer().S().DecayDestroy5117B0()
-}
-func Sub_510E50() {
-	GetServer().S().SentryGlobeReset510E50()
-}
+
 func Sub_4D1610() {
 	sub_4D1610()
 }
@@ -378,9 +361,7 @@ func Sub_50D7E0() {
 func Sub_4E4F80() {
 	C.sub_4E4F80()
 }
-func Sub_4ECFE0() {
-	GetServer().S().ObjectNetCodeCacheClear4ECFE0()
-}
+
 func Sub_511E20() {
 	clearScriptObjectCache()
 }

@@ -372,9 +372,6 @@ func nox_server_playerCanMove_4F9BC0(unit *nox_object_t) C.int {
 	return C.int(server.PlayerCanMove4F9BC0(asObjectS(unit)))
 }
 
-func Nox_xxx_playerCanMove_4F9BC0(a1 *server.Object) int {
-	return int(server.PlayerCanMove4F9BC0(a1))
-}
 func Sub_4F9AB0(a1 *server.Object) int {
 	return int(C.sub_4F9AB0(asObjectC(a1)))
 }
@@ -512,15 +509,11 @@ func Nox_xxx_monsterTestBlockShield_533E70(a1 *server.Object) int {
 func Nox_common_mapPlrActionToStateId_4FA2B0(a1 *server.Object) int {
 	return int(GetServer().S().PlayerActionState4FA2B0(a1))
 }
-func Nox_xxx_playerCanAttack_4F9C40(a1 *server.Object) int {
-	return int(server.PlayerCanAttack4F9C40(a1))
-}
+
 func Nox_xxx_checkWinkFlags_4F7DF0(a1 *server.Object) int {
 	return int(winkGameBallReleaseCall4F7DF0(a1))
 }
-func Nox_xxx_playerSubStamina_4F7D30(a1 *server.Object, a2 int) int {
-	return int(GetServer().S().PlayerSubStamina4F7D30(a1, int32(a2)))
-}
+
 func playerScheduledSpellRuntime4FB0E0(s *server.Server) server.PlayerScheduledSpellRuntime4FB0E0 {
 	return server.PlayerScheduledSpellRuntime4FB0E0{
 		InformText: func(index ntype.PlayerInd, code byte, value int) {
@@ -551,18 +544,7 @@ func Nox_xxx_playerDoSchedSpell_4FB0E0(a1 *server.Object, a2 *server.Object) {
 func Nox_xxx_playerDoSchedSpellQueue_4FB1D0(a1 *server.Object, a2 *server.Object) {
 	playerDoScheduledSpellQueueLegacy4FB1D0(a1, a2)
 }
-func Sub_4E7540(a1 *server.Object, a2 *server.Object) {
-	recordPlayerAttributionRuntime4E7540(a1, a2)
-}
-func Nox_xxx_playerCheckStrength_4F3180(a1 *server.Object, a2 *server.Object) bool {
-	return playerCheckStrengthCall4F3180(a1, a2) != 0
-}
-func Nox_xxx_unitDamageClear_4EE5E0(a1 *server.Object, a2 int) {
-	unitDamageClearCall4EE5E0(a1, int32(a2))
-}
-func Nox_xxx_unitAdjustHP_4EE460(a1 *server.Object, a2 int) {
-	unitAdjustHPCall4EE460(a1, int32(a2))
-}
+
 func Sub_4D79C0(a1 *server.Object) {
 	questPlayerStateRemove4D79C0(a1)
 }

@@ -4378,6 +4378,12 @@ Chat and observer icons use typed windows, a Go-owned display record, and regist
 
 Strict options display and client chat tests and the stock main-menu options lifecycle run passed. The stock run completed two open and close cycles and verified the current window and animation. The existing isolated options dialog busy-counter test reproduced the same 0 versus 2 failure on the preceding overlay, before the status icon changes.
 
+### Go world object entry points
+
+Thirty-two gameplay entry points now reach the shared Go implementations for object lookup and lifetime, damage and health, player setup and action gates, pickup strength, poison, and timed buffs. This preserves the existing signatures and ABI adapters while making the Go entries available with cgo disabled.
+
+Strict linked tests compared object activation, drop dispatch, player respawn items, and unit damage clearing. The stock scenarios reached melee equipment pickup, armor pickup, and the three levels of player fireball damage against real map units.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -36,12 +36,7 @@ func nox_xxx_unitMove_4E7010(a1 *nox_object_t, pos *C.float2) {
 func nox_xxx_teleportToMB_4E7190(a1 *nox_object_t, pos *C.float2) {
 	TeleportToMBPoint4E7190(asObjectS(a1), (*types.Pointf)(unsafe.Pointer(pos)))
 }
-func Nox_xxx_mobInformOwnerHP_4EE4C0(a1 *server.Object) {
-	mobInformOwnerHPCall4EE4C0(a1)
-}
-func Nox_xxx_protectMana_56F9E0(a1 int, a2 int16) {
-	addPlayerProtectedStat(uint32(a1), uint32(a2))
-}
+
 func Nox_xxx_monsterWalkTo_514110(a1 *server.Object, a2 float32, a3 float32) {
 	monsterWalkToCall514110(a1, a2, a3)
 }

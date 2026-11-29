@@ -1,11 +1,8 @@
 package alloc
 
-/*
-#include <stdlib.h>
-#include <string.h>
-*/
-import "C"
 import (
+	"bytes"
+	"strings"
 	"sync"
 	"unsafe"
 )
@@ -14,7 +11,6 @@ var (
 	allocMu sync.Mutex
 	allocs  = make(map[unsafe.Pointer]uintptr)
 	// Only explicitly requested high-address mappings have a custom release.
-	// Ordinary C allocations continue to use realloc/free.
 	allocReleases = make(map[unsafe.Pointer]func())
 )
 
@@ -28,13 +24,10 @@ func Malloc(size uintptr) (unsafe.Pointer, func()) {
 	if size == 0 {
 		panic("zero alloc")
 	}
-	ptr := C.calloc(1, C.size_t(size))
+	ptr := callocHeap(1, size)
 	if ptr == nil {
 		panic("cannot allocate")
 	}
-	allocMu.Lock()
-	allocs[ptr] = size
-	allocMu.Unlock()
 	return ptr, func() {
 		FreePtr(ptr)
 	}
@@ -46,14 +39,14 @@ type number interface {
 		~uintptr
 }
 
-// New is an analog of builtin new that allocates on C heap.
+// New is an analog of builtin new that allocates outside the Go heap.
 // Since passing types as parameters is not supported, the first argument must be a value, instead of a type.
 func New[T comparable](zero T) (*T, func()) {
 	ptr, free := Malloc(unsafe.Sizeof(zero))
 	return (*T)(ptr), free
 }
 
-// Make is an analog of builtin make that allocates on C heap.
+// Make is an analog of builtin make that allocates outside the Go heap.
 // Since passing types as parameters is not supported, the first argument must be a slice value, instead of a type.
 // If the slice value is not empty, the content of it will be copied to the beginning of a new slice.
 func Make[T comparable, N number](src []T, n N) ([]T, func()) {
@@ -67,7 +60,7 @@ func Make[T comparable, N number](src []T, n N) ([]T, func()) {
 	return out, free
 }
 
-// CloneSlice copies the slice to the C heap.
+// CloneSlice copies the slice to foreign memory.
 func CloneSlice[T comparable](src []T) ([]T, func()) {
 	return Make(src, len(src))
 }
@@ -77,39 +70,45 @@ func Realloc(ptr unsafe.Pointer, size uintptr) unsafe.Pointer {
 		panic("zero alloc")
 	}
 	allocMu.Lock()
-	oldSize, mapped := allocs[ptr], allocReleases[ptr] != nil
+	oldSize := allocs[ptr]
+	ordinary, high := nativeBlocks[ptr] != nil, allocReleases[ptr] != nil
 	allocMu.Unlock()
-	if mapped {
-		next, _ := MallocHigh(size)
-		n := oldSize
-		if size < n {
-			n = size
+	if ptr == nil || ordinary || high {
+		var next unsafe.Pointer
+		switch {
+		case high:
+			next, _ = MallocHigh(size)
+		case ordinary:
+			next = callocNative(1, size)
+		default:
+			next = callocHeap(1, size)
 		}
-		copyNativeBytes(next, ptr, n)
-		FreePtr(ptr)
+		if next != nil && ptr != nil {
+			copyNativeBytes(next, ptr, min(oldSize, size))
+			FreePtr(ptr)
+		}
 		return next
 	}
-	old := ptr
-	ptr = C.realloc(ptr, C.size_t(size))
-	allocMu.Lock()
-	if ptr != old {
-		delete(allocs, old)
+	next := reallocCRT(ptr, size)
+	if next == nil {
+		return nil
 	}
-	allocs[ptr] = size
+	allocMu.Lock()
+	delete(allocs, ptr)
+	allocs[next] = size
 	allocMu.Unlock()
-	return ptr
+	return next
 }
 
 func Calloc(num int, size uintptr) (unsafe.Pointer, func()) {
 	if uintptr(num)*size == 0 {
 		panic("zero alloc")
 	}
-	ptr := C.calloc(C.size_t(num), C.size_t(size))
-	allocMu.Lock()
-	allocs[ptr] = uintptr(num) * size
-	allocMu.Unlock()
+	ptr := callocHeap(uintptr(num), size)
 	return ptr, func() {
-		FreePtr(ptr)
+		if ptr != nil {
+			FreePtr(ptr)
+		}
 	}
 }
 
@@ -147,11 +146,16 @@ func TryFreePtr(ptr unsafe.Pointer) bool {
 	release := allocReleases[ptr]
 	delete(allocs, ptr)
 	delete(allocReleases, ptr)
+	block := nativeBlocks[ptr]
+	if block != nil {
+		delete(nativeBlocks, ptr)
+		release = block.freeBlock(ptr)
+	}
 	allocMu.Unlock()
 	if release != nil {
 		release()
-	} else {
-		C.free(ptr)
+	} else if block == nil {
+		freeCRT(ptr)
 	}
 	return true
 }
@@ -192,7 +196,7 @@ func Memcpy(dst, src unsafe.Pointer, size uintptr) unsafe.Pointer {
 func Memcmp(ptr1, ptr2 unsafe.Pointer, size uintptr) int {
 	logMemRead(ptr1, size)
 	logMemRead(ptr2, size)
-	return int(C.memcmp(ptr1, ptr2, C.size_t(size)))
+	return bytes.Compare(unsafe.Slice((*byte)(ptr1), size), unsafe.Slice((*byte)(ptr2), size))
 }
 
 func strlen[T comparable](s *T) int {
@@ -296,5 +300,5 @@ func Strcmp(str1, str2 unsafe.Pointer) int {
 	n2 := uintptr(strlen((*byte)(str2)))
 	logMemReadString(str1, n1+1)
 	logMemReadString(str2, n2+1)
-	return int(C.strcmp((*C.char)(str1), (*C.char)(str2)))
+	return strings.Compare(unsafe.String((*byte)(str1), n1+1), unsafe.String((*byte)(str2), n2+1))
 }

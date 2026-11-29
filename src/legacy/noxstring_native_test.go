@@ -13,6 +13,21 @@ import (
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
 
+func TestLegacyStringReleaseUsesAllocatorOwner(t *testing.T) {
+	text := CString("legacy")
+	StrFree(text)
+
+	tokens, release := CWStrSlice([]string{"map", "So_Beach"})
+	owners := [2]unsafe.Pointer{unsafe.Pointer(tokens[0]), unsafe.Pointer(tokens[1])}
+	array := unsafe.Pointer(&tokens[0])
+	release()
+	for _, owner := range []unsafe.Pointer{owners[0], owners[1], array} {
+		if alloc.TryFreePtr(owner) {
+			t.Fatal("released command string remained registered")
+		}
+	}
+}
+
 func TestLegacyCStringCopyRetainsCodeUnitsAndBounds(t *testing.T) {
 	wide := [...]uint16{0x0080, 0x0100, 0xd83d, 0x00e9, 0}
 	narrow := [...]byte{0xdd, 0xdd, 0xdd, 0xdd, 0xdd, 0xdd}

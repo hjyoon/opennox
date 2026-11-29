@@ -7,8 +7,8 @@ import (
 
 // MallocHigh allocates zeroed foreign memory for fixtures which must exercise
 // pointer bits above 32. Linux amd64 and arm64 and Windows amd64 request a
-// separate mapping because their C heaps can be below 4 GiB. Ordinary
-// allocations and 32-bit targets use the C allocator.
+// separate mapping because ordinary allocations can be below 4 GiB. Other
+// targets use the ordinary allocator.
 // The returned memory remains compatible with FreePtr and Realloc.
 func MallocHigh(size uintptr) (unsafe.Pointer, func()) {
 	if size == 0 {

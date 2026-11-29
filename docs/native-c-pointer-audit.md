@@ -2967,6 +2967,38 @@ server checks passed 20 tests each on macOS ARM64 and Linux ARM64
 and 21 tests under Linux 386 QEMU. The additional x87 check runs
 on Linux 386.
 
+### Go 1.27.4 and ordinary native allocations
+
+The release workflow, Docker images, and local build and ABI tools pin
+Go 1.27.4. The prepared macOS ARM64 fault test qualified four original
+ordered-word cases through the Go and C entries using the actual Go 1.27.4
+test binary. The installed PE32 reference passed the code oracle's
+3,373 code ranges and 713 data ranges.
+
+The original allocation service at `4041D0` aligns the requested extent
+to 16 bytes, rounds a zero extent up to one before alignment, and clears
+the allocated bytes. The ordinary Go allocator now owns the same
+16-byte-aligned, zeroed storage outside the Go heap. It obtains pages
+through `mmap` on macOS/Linux and `VirtualAlloc` on Windows, reuses blocks
+within a size class, and releases empty mappings. Resize preserves the
+common byte prefix and leaves the old owner valid on allocation failure.
+The C sanitizer build still uses CRT allocation for its heap red zones.
+Adopted CRT allocations keep their original release path.
+
+Native byte and string comparisons use Go and retain the C comparison's
+ordering. An independent libc check passed all 65,536 ordered byte pairs
+for each routine and the external CRT adoption, resize, and release.
+Allocator tests passed on macOS ARM64 and AMD64 and Linux ARM64, AMD64,
+and 386. Windows ARM64 and AMD64 test executables cross-compiled.
+
+The first dedicated-server run caught the console's UTF-16 token cleanup
+passing a Go-owned allocation to the CRT free. String cleanup now uses
+the registered allocator for those tokens and the CRT for its own
+strings. The strict pointer checks and the server package suite passed.
+The dedicated server loaded So_Beach, switched to Estate, Trilevel, and
+Estate, and exited through the console. The Warrior Chapter One client
+replay matched all six reference screens and reached normal cleanup.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

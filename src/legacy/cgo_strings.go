@@ -17,7 +17,10 @@ import (
 type wchar2_t = C.wchar2_t
 
 func StrFree[T comparable](s *T) {
-	C.free(unsafe.Pointer(s))
+	ptr := unsafe.Pointer(s)
+	if !alloc.TryFreePtr(ptr) {
+		C.free(ptr)
+	}
 }
 
 func CStringArray(arr []string) []*C.char {

@@ -36,7 +36,6 @@ var (
 	Sub_4A50D0                             func() int
 	Nox_client_resetScreenParticles_431510 func()
 	Sub_46D6F0                             func() int
-	Sub_413A00                             func(a1 int)
 	Sub_44A400                             func()
 	Nox_game_showSelChar_4A4DB0            func() int
 	Nox_savegame_sub_46D580                func()

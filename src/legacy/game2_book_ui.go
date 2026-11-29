@@ -2,6 +2,11 @@ package legacy
 
 /*
 #include "game2_book_native.h"
+enum {
+    book_reward_active_offset = offsetof(nox_book_state_t, reward_active),
+    book_show_detail_offset = offsetof(nox_book_state_t, show_detail_page),
+    book_list_drag_index_offset = offsetof(nox_book_state_t, list_drag_index)
+};
 */
 import "C"
 
@@ -16,12 +21,18 @@ var bookUI, _ = alloc.New(C.nox_book_ui_slots{})
 
 var bookDetails, _ = alloc.New(C.nox_book_details_t{})
 
-var bookState = func() *C.nox_book_state_t {
-	state, _ := alloc.New(C.nox_book_state_t{})
-	state.show_detail_page = 1
-	state.list_drag_index = ^C.uint32_t(0)
-	return state
-}()
+var bookState = (*C.nox_book_state_t)(unsafe.Pointer(clientBookStateStorage))
+
+var (
+	_ [C.sizeof_nox_book_state_t - unsafe.Sizeof(clientBookState{})]struct{}
+	_ [unsafe.Sizeof(clientBookState{}) - C.sizeof_nox_book_state_t]struct{}
+	_ [C.book_reward_active_offset - unsafe.Offsetof(clientBookState{}.rewardActive)]struct{}
+	_ [unsafe.Offsetof(clientBookState{}.rewardActive) - C.book_reward_active_offset]struct{}
+	_ [C.book_show_detail_offset - unsafe.Offsetof(clientBookState{}.showDetailPage)]struct{}
+	_ [unsafe.Offsetof(clientBookState{}.showDetailPage) - C.book_show_detail_offset]struct{}
+	_ [C.book_list_drag_index_offset - unsafe.Offsetof(clientBookState{}.listDragIndex)]struct{}
+	_ [unsafe.Offsetof(clientBookState{}.listDragIndex) - C.book_list_drag_index_offset]struct{}
+)
 
 //export nox_book_state_storage
 func nox_book_state_storage() *C.nox_book_state_t { return bookState }

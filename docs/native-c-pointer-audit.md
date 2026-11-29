@@ -3981,6 +3981,19 @@ references across 113 names.
   renderer. C entry points still call the same implementation. Player
   journal add, mutation, and network tests passed with strict checking.
 
+### Experience messages and spellbook pause state
+
+- The native line-message producer keeps the `004D9EB0` load order:
+  it caches update data before formatting and resolves the player index
+  afterward. The packet keeps the wrapped length byte, zero terminator,
+  and the original narrow and UTF-16 encoding choices.
+- Experience award and solo kill feedback use the same Go number formatter.
+  Pause effects read the spellbook's Go-owned numeric record. The retained
+  C record view has compile-time size and reward-field offset checks.
+- Strict line-message, spellbook, pause, and experience tests passed.
+  A stock Conjurer opened the book and verified four spell defaults
+  through the actual client input sequence.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

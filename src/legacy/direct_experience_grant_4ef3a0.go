@@ -7,12 +7,8 @@ func directExperienceGrantRuntime4EF3A0() server.DirectExperienceGrantRuntime4EF
 		ProtectExperience: func(token uint32, award float32) {
 			addPlayerProtectedExperience(token, award)
 		},
-		SendLineMessage: func(unit *server.Object, message string, points uint32) {
-			text, free := CWString(message)
-			defer free()
-			sendNumberedLineMessage(unit, text, points)
-		},
-		SyncLevel: experienceLevelUpdateCall4EF2E0,
+		SendLineMessage: sendNumberedLineMessageNative,
+		SyncLevel:       experienceLevelUpdateCall4EF2E0,
 	}
 }
 

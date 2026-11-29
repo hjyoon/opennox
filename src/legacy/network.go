@@ -185,28 +185,6 @@ func Nox_client_getServerAddr_43B300() netip.Addr {
 	return int2ip(uint32(nox_client_getServerAddr_43B300()))
 }
 
-func Nox_xxx_netSendLineMessage_4D9EB0(unit *server.Object, message string) bool {
-	if unit == nil {
-		return false
-	}
-	if !unit.Class().Has(object.ClassPlayer) {
-		return true
-	}
-	var text [256]uint16
-	alloc.StrCopyZero16(text[:], message)
-	return sendLineMessageText(unit.UpdateData, (*wchar2_t)(unsafe.Pointer(&text[0]))) != 0
-}
-
-//export nox_server_playerIndexFromUpdateData_4D9EB0
-func nox_server_playerIndexFromUpdateData_4D9EB0(updateData unsafe.Pointer) C.uint8_t {
-	ud := (*server.PlayerUpdateData)(updateData)
-	return C.uint8_t(netLineMessagePlayerIndex4D9EB0(
-		ud,
-		func(ud *server.PlayerUpdateData) *server.Player { return ud.Player },
-		func(player *server.Player) byte { return player.PlayerInd },
-	))
-}
-
 //export nox_xxx_netInformTextMsg_4DA0F0
 func nox_xxx_netInformTextMsg_4DA0F0(index, code C.int, value *C.int) C.int {
 	var number int

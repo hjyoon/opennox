@@ -4,11 +4,6 @@
 
 package openal
 
-/*
-#include "local.h"
-*/
-import "C"
-
 // Listener properties.
 const (
 	AlOrientation = 0x100F
@@ -26,69 +21,69 @@ type Listener struct{}
 
 // Renamed, was Listenerf.
 func (self Listener) Setf(param int32, value float32) {
-	C.alListenerf(C.ALenum(param), C.ALfloat(value))
+	openAL.AlListenerf(int32(param), float32(value))
 }
 
 // Renamed, was Listener3f.
 func (self Listener) Set3f(param int32, value1, value2, value3 float32) {
-	C.alListener3f(C.ALenum(param), C.ALfloat(value1), C.ALfloat(value2), C.ALfloat(value3))
+	openAL.AlListener3f(int32(param), float32(value1), float32(value2), float32(value3))
 }
 
 // Renamed, was Listenerfv.
 func (self Listener) Setfv(param int32, values []float32) {
-	C.alListenerfv(C.ALenum(param), (*C.ALfloat)(&values[0]))
+	openAL.AlListenerfv(int32(param), (*float32)(&values[0]))
 }
 
 // Renamed, was Listeneri.
 func (self Listener) Seti(param int32, value int32) {
-	C.alListeneri(C.ALenum(param), C.ALint(value))
+	openAL.AlListeneri(int32(param), int32(value))
 }
 
 // Renamed, was Listener3i.
 func (self Listener) Set3i(param int32, value1, value2, value3 int32) {
-	C.alListener3i(C.ALenum(param), C.ALint(value1), C.ALint(value2), C.ALint(value3))
+	openAL.AlListener3i(int32(param), int32(value1), int32(value2), int32(value3))
 }
 
 // Renamed, was Listeneriv.
 func (self Listener) Setiv(param int32, values []int32) {
-	C.alListeneriv(C.ALenum(param), (*C.ALint)(&values[0]))
+	openAL.AlListeneriv(int32(param), (*int32)(&values[0]))
 }
 
 // Renamed, was GetListenerf.
 func (self Listener) Getf(param int32) float32 {
-	var value C.ALfloat
-	C.alGetListenerf(C.ALenum(param), &value)
+	var value float32
+	openAL.AlGetListenerf(int32(param), &value)
 	return float32(value)
 }
 
 // Renamed, was GetListener3f.
 func (self Listener) Get3f(param int32) (v1, v2, v3 float32) {
-	C.alGetListener3f(C.ALenum(param), (*C.ALfloat)(&v1), (*C.ALfloat)(&v2), (*C.ALfloat)(&v3))
+	openAL.AlGetListener3f(int32(param), (*float32)(&v1), (*float32)(&v2), (*float32)(&v3))
 	return
 }
 
 // Renamed, was GetListenerfv.
 func (self Listener) Getfv(param int32, values []float32) {
-	C.alGetListenerfv(C.ALenum(param), (*C.ALfloat)(&values[0]))
+	openAL.AlGetListenerfv(int32(param), (*float32)(&values[0]))
 	return
 }
 
 // Renamed, was GetListeneri.
 func (self Listener) Geti(param int32) int32 {
-	var value C.ALint
-	C.alGetListeneri(C.ALenum(param), &value)
+	var value int32
+	openAL.AlGetListeneri(int32(param), &value)
 	return int32(value)
 }
 
 // Renamed, was GetListener3i.
 func (self Listener) Get3i(param int32) (v1, v2, v3 int32) {
-	C.alGetListener3i(C.ALenum(param), (*C.ALint)(&v1), (*C.ALint)(&v2), (*C.ALint)(&v3))
+	openAL.AlGetListener3i(int32(param), (*int32)(&v1), (*int32)(&v2), (*int32)(&v3))
 	return
 }
 
 // Renamed, was GetListeneriv.
 func (self Listener) Getiv(param int32, values []int32) {
-	C.alGetListeneriv(C.ALenum(param), (*C.ALint)(&values[0]))
+	openAL.AlGetListeneriv(int32(param), (*int32)(&values[0]))
 }
 
 ///// Convenience ////////////////////////////////////////////////////

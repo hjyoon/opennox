@@ -89,12 +89,6 @@
 // the level we operate on. Not yet anyway. Anyone?
 package openal
 
-//#cgo linux freebsd darwin openbsd pkg-config: openal
-//#cgo windows LDFLAGS: -lOpenAL32
-/*
-#include "local.h"
-*/
-import "C"
 import "unsafe"
 
 // General purpose constants. None can be used with SetDistanceModel()
@@ -134,64 +128,68 @@ const (
 )
 
 func GetString(param int32) string {
-	return C.GoString(C.alGetString(C.ALenum(param)))
+	return goString(openAL.AlGetString(int32(param)))
 }
 
 func getBoolean(param int32) bool {
-	return C.alGetBoolean(C.ALenum(param)) != alFalse
+	return openAL.AlGetBoolean(int32(param)) != alFalse
 }
 
 func getInteger(param int32) int32 {
-	return int32(C.alGetInteger(C.ALenum(param)))
+	return int32(openAL.AlGetInteger(int32(param)))
 }
 
 func getFloat(param int32) float32 {
-	return float32(C.alGetFloat(C.ALenum(param)))
+	var result float32
+	openAL.AlGetFloatv(param, &result)
+	return result
 }
 
 func getDouble(param int32) float64 {
-	return float64(C.alGetDouble(C.ALenum(param)))
+	var result float64
+	openAL.AlGetDoublev(param, &result)
+	return result
 }
 
 // Renamed, was GetBooleanv.
 func getBooleans(param int32, data []bool) {
-	C.alGetBooleanv(C.ALenum(param), (*C.ALboolean)(unsafe.Pointer(&data[0])))
+	openAL.AlGetBooleanv(int32(param), (*uint8)(unsafe.Pointer(&data[0])))
 }
 
 // Renamed, was GetIntegerv.
 func getIntegers(param int32, data []int32) {
-	C.alGetIntegerv(C.ALenum(param), (*C.ALint)(&data[0]))
+	openAL.AlGetIntegerv(int32(param), (*int32)(&data[0]))
 }
 
 // Renamed, was GetFloatv.
 func getFloats(param int32, data []float32) {
-	C.alGetFloatv(C.ALenum(param), (*C.ALfloat)(&data[0]))
+	openAL.AlGetFloatv(int32(param), (*float32)(&data[0]))
 }
 
 // Renamed, was GetDoublev.
 func getDoubles(param int32, data []float64) {
-	C.alGetDoublev(C.ALenum(param), (*C.ALdouble)(&data[0]))
+	openAL.AlGetDoublev(int32(param), (*float64)(&data[0]))
 }
 
 // GetError() returns the most recent error generated
 // in the AL state machine.
 func getError() uint32 {
-	return uint32(C.alGetError())
+	return uint32(openAL.AlGetError())
 }
 
 // Renamed, was DopplerFactor.
 func SetDopplerFactor(value float32) {
-	C.alDopplerFactor(C.ALfloat(value))
+	openAL.AlDopplerFactor(float32(value))
 }
 
 // Renamed, was DopplerVelocity.
 func SetDopplerVelocity(value float32) {
-	C.alDopplerVelocity(C.ALfloat(value))
+	openAL.AlDopplerVelocity(float32(value))
 }
 
 // Renamed, was SpeedOfSound.
 func SetSpeedOfSound(value float32) {
-	C.alSpeedOfSound(C.ALfloat(value))
+	openAL.AlSpeedOfSound(float32(value))
 }
 
 // Distance models for SetDistanceModel() and GetDistanceModel().
@@ -208,7 +206,7 @@ const (
 // Pass "None" to disable distance attenuation.
 // Renamed, was DistanceModel.
 func SetDistanceModel(model int32) {
-	C.alDistanceModel(C.ALenum(model))
+	openAL.AlDistanceModel(int32(model))
 }
 
 ///// Crap ///////////////////////////////////////////////////////////
@@ -219,15 +217,15 @@ func SetDistanceModel(model int32) {
 // the API for now, it's complicated enough without them.
 //
 //func Enable(capability int32) {
-//	C.alEnable(C.ALenum(capability));
+//	openAL.AlEnable(int32(capability));
 //}
 //
 //func Disable(capability int32) {
-//	C.alDisable(C.ALenum(capability));
+//	openAL.AlDisable(int32(capability));
 //}
 //
 //func IsEnabled(capability int32) bool {
-//	return C.alIsEnabled(C.ALenum(capability)) != alFalse;
+//	return openAL.AlIsEnabled(int32(capability)) != alFalse;
 //}
 
 // These constants are documented as "not yet exposed". We
@@ -245,9 +243,9 @@ func SetDistanceModel(model int32) {
 // Leaving them out reduces API complexity, a good thing.
 //
 //func IsSource(id uint32) bool {
-//	return C.alIsSource(C.ALuint(id)) != alFalse;
+//	return openAL.AlIsSource(uint32(id)) != alFalse;
 //}
 //
 //func IsBuffer(id uint32) bool {
-//	return C.alIsBuffer(C.ALuint(id)) != alFalse;
+//	return openAL.AlIsBuffer(uint32(id)) != alFalse;
 //}

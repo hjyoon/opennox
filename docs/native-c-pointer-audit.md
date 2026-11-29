@@ -4294,6 +4294,23 @@ Go 1.27.4 strict tests passed the linked audio methods, briefing and audio
 configuration entries, focus reentry, and startup/pause callbacks. The
 dedicated legacy package cross-compiled with cgo disabled on seven targets.
 
+### OpenAL platform calls without cgo
+
+The local OpenAL module binds the OpenAL 1.1 API with Go function signatures
+and loads the platform driver at runtime. ALC handles stay native-width.
+Float queries use their vector counterparts so they read results from memory
+on Windows x86 as well as the other targets. Device pause and resume still use
+the supported ALC_SOFT_pause_device functions. The engine uses purego v0.11.3
+for this platform ABI boundary.
+
+Go 1.27.4 with cgo disabled cross-compiled the binding and smoke test for
+Darwin amd64/arm64, Linux 386/amd64/arm64, and Windows 386/amd64. On macOS the
+driver smoke passed with or without cgo and with `checkptr=2`. The Go-only
+AIL suite passed real OpenAL buffer, pause, seek, and release checks. The
+stock bank test played all 1,780 samples with OpenAL Soft's null output.
+All 44,663 submitted buffers were processed. The stock WWLOGO.VQA lifecycle
+and drain tests also passed with cgo disabled.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

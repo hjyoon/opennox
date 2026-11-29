@@ -25,6 +25,9 @@ func (e ErrorCode) Error() string {
 // Err() returns the most recent error generated
 // in the AL state machine.
 func Err() error {
+	if openALLoadError != nil {
+		return openALLoadError
+	}
 	switch code := getError(); code {
 	case 0x0000:
 		return nil

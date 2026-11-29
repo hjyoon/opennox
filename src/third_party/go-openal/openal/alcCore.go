@@ -18,12 +18,6 @@
 // lot higher, each of those calls triggers an allocation.
 package openal
 
-//#cgo linux freebsd darwin openbsd pkg-config: openal
-//#cgo windows LDFLAGS: -lOpenAL32
-//#include <stdlib.h>
-//#include "local.h"
-// void nox_openal_call_device_pause(void* proc, ALCdevice* device);
-import "C"
 import "unsafe"
 
 const (
@@ -61,13 +55,13 @@ const (
 )
 
 type Device struct {
-	// Use uintptr instead of *C.ALCdevice.
+	// Use uintptr instead of uintptr.
 	// On Mac OS X, this value is 0x18 and might cause crash with a raw pointer.
 	handle uintptr
 }
 
 func (self *Device) getError() uint32 {
-	return uint32(C.alcGetError((*C.ALCdevice)(unsafe.Pointer(self.handle))))
+	return uint32(openAL.AlcGetError(self.handle))
 }
 
 // Err() returns the most recent error generated
@@ -94,36 +88,33 @@ func (self *Device) Err() error {
 func OpenDevice(name string) *Device {
 	// An empty device name asks OpenAL for the platform default. Passing a
 	// pointer to an empty string fails on macOS, where the API expects NULL.
-	var p *C.char
+	var p *byte
 	if name != "" {
-		p = C.CString(name)
+		p = cString(name)
 	}
-	h := C.alcOpenDevice(p)
-	if p != nil {
-		C.free(unsafe.Pointer(p))
-	}
-	if h == nil {
+	h := openAL.AlcOpenDevice(p)
+	if h == 0 {
 		return nil
 	}
-	return &Device{uintptr((unsafe.Pointer)(h))}
+	return &Device{h}
 }
 
-func (self *Device) cHandle() *C.ALCdevice {
-	return (*C.ALCdevice)(unsafe.Pointer(self.handle))
+func (self *Device) cHandle() uintptr {
+	return self.handle
 }
 
 func (self *Device) CloseDevice() bool {
 	//TODO: really a method? or not?
-	return C.alcCloseDevice(self.cHandle()) != 0
+	return openAL.AlcCloseDevice(self.cHandle()) != 0
 }
 
 // SetPlaybackPaused suspends or resumes the mixer's device output.
 // It returns whether the playback device supports the operation.
 func (self *Device) SetPlaybackPaused(paused bool) bool {
 	device := self.cHandle()
-	extension := C.CString("ALC_SOFT_pause_device")
-	supported := C.alcIsExtensionPresent(device, extension) != 0
-	C.free(unsafe.Pointer(extension))
+	extension := cString("ALC_SOFT_pause_device")
+	supported := openAL.AlcIsExtensionPresent(device, extension) != 0
+
 	if !supported {
 		return false
 	}
@@ -132,35 +123,35 @@ func (self *Device) SetPlaybackPaused(paused bool) bool {
 	if paused {
 		name = "alcDevicePauseSOFT"
 	}
-	cname := C.CString(name)
-	proc := C.alcGetProcAddress(device, cname)
-	C.free(unsafe.Pointer(cname))
-	if proc == nil {
+	cname := cString(name)
+	proc := openAL.AlcGetProcAddress(device, cname)
+
+	if proc == 0 {
 		return false
 	}
-	C.nox_openal_call_device_pause(proc, device)
+	callDevicePause(proc, device)
 	return true
 }
 
 func (self *Device) CreateContext() *Context {
 	// TODO: really a method?
 	// TODO: attrlist support
-	c := C.alcCreateContext(self.cHandle(), nil)
-	if c == nil {
+	c := openAL.AlcCreateContext(self.cHandle(), nil)
+	if c == 0 {
 		return nil
 	}
-	return &Context{uintptr(unsafe.Pointer(c))}
+	return &Context{c}
 }
 
 func (self *Device) GetIntegerv(param uint32, size uint32) (result []int32) {
 	result = make([]int32, size)
-	C.alcGetIntegerv(self.cHandle(), C.ALCenum(param), C.ALCsizei(size), (*C.ALCint)(&result[0]))
+	openAL.AlcGetIntegerv(self.cHandle(), int32(param), int32(size), (*int32)(&result[0]))
 	return
 }
 
 func (self *Device) GetInteger(param uint32) int32 {
-	var value C.ALCint
-	C.alcGetIntegerv(self.cHandle(), C.ALCenum(param), 1, &value)
+	var value int32
+	openAL.AlcGetIntegerv(self.cHandle(), int32(param), 1, &value)
 	return int32(value)
 }
 
@@ -172,17 +163,17 @@ type CaptureDevice struct {
 func CaptureOpenDevice(name string, freq uint32, format Format, size uint32) *CaptureDevice {
 	// TODO: turn empty string into nil?
 	// TODO: what about an error return?
-	p := C.CString(name)
-	h := C.alcCaptureOpenDevice(p, C.ALCuint(freq), C.ALCenum(format), C.ALCsizei(size))
-	C.free(unsafe.Pointer(p))
-	return &CaptureDevice{Device{uintptr(unsafe.Pointer(h))}, uint32(format.SampleSize())}
+	p := cString(name)
+	h := openAL.AlcCaptureOpenDevice(p, uint32(freq), int32(format), int32(size))
+
+	return &CaptureDevice{Device{h}, uint32(format.SampleSize())}
 }
 
 // XXX: Override Device.CloseDevice to make sure the correct
 // C function is called even if someone decides to use this
 // behind an interface.
 func (self *CaptureDevice) CloseDevice() bool {
-	return C.alcCaptureCloseDevice(self.cHandle()) != 0
+	return openAL.AlcCaptureCloseDevice(self.cHandle()) != 0
 }
 
 func (self *CaptureDevice) CaptureCloseDevice() bool {
@@ -190,19 +181,19 @@ func (self *CaptureDevice) CaptureCloseDevice() bool {
 }
 
 func (self *CaptureDevice) CaptureStart() {
-	C.alcCaptureStart(self.cHandle())
+	openAL.AlcCaptureStart(self.cHandle())
 }
 
 func (self *CaptureDevice) CaptureStop() {
-	C.alcCaptureStop(self.cHandle())
+	openAL.AlcCaptureStop(self.cHandle())
 }
 
 func (self *CaptureDevice) CaptureTo(data []byte) {
-	C.alcCaptureSamples(self.cHandle(), unsafe.Pointer(&data[0]), C.ALCsizei(uint32(len(data))/self.sampleSize))
+	openAL.AlcCaptureSamples(self.cHandle(), unsafe.Pointer(&data[0]), int32(uint32(len(data))/self.sampleSize))
 }
 
 func (self *CaptureDevice) CaptureToInt16(data []int16) {
-	C.alcCaptureSamples(self.cHandle(), unsafe.Pointer(&data[0]), C.ALCsizei(uint32(len(data))*2/self.sampleSize))
+	openAL.AlcCaptureSamples(self.cHandle(), unsafe.Pointer(&data[0]), int32(uint32(len(data))*2/self.sampleSize))
 }
 
 func (self *CaptureDevice) CaptureMono8To(data []byte) {
@@ -214,11 +205,11 @@ func (self *CaptureDevice) CaptureMono16To(data []int16) {
 }
 
 func (self *CaptureDevice) CaptureStereo8To(data [][2]byte) {
-	C.alcCaptureSamples(self.cHandle(), unsafe.Pointer(&data[0]), C.ALCsizei(uint32(len(data))*2/self.sampleSize))
+	openAL.AlcCaptureSamples(self.cHandle(), unsafe.Pointer(&data[0]), int32(uint32(len(data))*2/self.sampleSize))
 }
 
 func (self *CaptureDevice) CaptureStereo16To(data [][2]int16) {
-	C.alcCaptureSamples(self.cHandle(), unsafe.Pointer(&data[0]), C.ALCsizei(uint32(len(data))*4/self.sampleSize))
+	openAL.AlcCaptureSamples(self.cHandle(), unsafe.Pointer(&data[0]), int32(uint32(len(data))*4/self.sampleSize))
 }
 
 func (self *CaptureDevice) CaptureSamples(size uint32) (data []byte) {
@@ -243,7 +234,7 @@ func (self *CaptureDevice) CapturedSamples() (size uint32) {
 // of the OpenAL state machine. Only one context can
 // be active in a given process.
 type Context struct {
-	// Use uintptr instead of *C.ALCcontext
+	// Use uintptr instead of uintptr
 	// On Mac OS X, this value is 0x19 and might cause crash with a raw pointer.
 	handle uintptr
 }
@@ -253,37 +244,37 @@ type Context struct {
 // details).
 var NullContext Context
 
-func (self *Context) cHandle() *C.ALCcontext {
-	return (*C.ALCcontext)(unsafe.Pointer(self.handle))
+func (self *Context) cHandle() uintptr {
+	return self.handle
 }
 
 // Renamed, was MakeContextCurrent.
 func (self *Context) Activate() bool {
-	return C.alcMakeContextCurrent(self.cHandle()) != alFalse
+	return openAL.AlcMakeContextCurrent(self.cHandle()) != alFalse
 }
 
 // Renamed, was ProcessContext.
 func (self *Context) Process() {
-	C.alcProcessContext(self.cHandle())
+	openAL.AlcProcessContext(self.cHandle())
 }
 
 // Renamed, was SuspendContext.
 func (self *Context) Suspend() {
-	C.alcSuspendContext(self.cHandle())
+	openAL.AlcSuspendContext(self.cHandle())
 }
 
 // Renamed, was DestroyContext.
 func (self *Context) Destroy() {
-	C.alcDestroyContext(self.cHandle())
-	self.handle = uintptr(unsafe.Pointer(nil))
+	openAL.AlcDestroyContext(self.cHandle())
+	self.handle = 0
 }
 
 // Renamed, was GetContextsDevice.
 func (self *Context) GetDevice() *Device {
-	return &Device{uintptr(unsafe.Pointer(C.alcGetContextsDevice(self.cHandle())))}
+	return &Device{openAL.AlcGetContextsDevice(self.cHandle())}
 }
 
 // Renamed, was GetCurrentContext.
 func CurrentContext() *Context {
-	return &Context{uintptr(unsafe.Pointer(C.alcGetCurrentContext()))}
+	return &Context{openAL.AlcGetCurrentContext()}
 }

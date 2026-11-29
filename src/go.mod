@@ -36,6 +36,7 @@ require (
 )
 
 require (
+	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/JoshuaDoes/adpcm-go v0.0.0-20190311011514-2274d526c08b // indirect
 	github.com/alessio/shellescape v1.4.1 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect

@@ -5063,6 +5063,10 @@ Prefab script names are qualified in Go before the temporary blob is installed. 
 
 The Go placement pipeline reads the selected archive entry, computes its offset in the original order, transfers staged sections, resolves object links and merges prefab script bytecode. Placement fixtures compare the original callback sequence and failure prefixes.
 
+### Generated room inventory
+
+Generated-room creatures, spellbooks and enchanted items use Go object creation, inventory transfer and modifier selection. The copied legacy records preserve scalar offsets and full modifier references. The native fixture compares selected modifiers and rejects unsupported items.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

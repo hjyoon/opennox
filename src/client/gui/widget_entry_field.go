@@ -194,15 +194,33 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 	case *WindowMouseUnk:
 		switch ev.Event {
 		case 17:
-			win.DrawData().Field0Set(0x2, true)
-			entryFieldNotify(win, 0x4005, uintptr(unsafe.Pointer(win)), 0)
+			if win.GetFlags().Has(StatusTabStop) {
+				win.DrawData().Field0Set(0x2, true)
+				entryFieldNotify(win, 0x4005, uintptr(unsafe.Pointer(win)), 0)
+				win.Focus()
+			}
 			return RawEventResp(1)
 		case 18:
-			win.DrawData().Field0Set(0x2, false)
-			entryFieldNotify(win, 0x4006, uintptr(unsafe.Pointer(win)), 0)
+			if win.GetFlags().Has(StatusTabStop) {
+				win.DrawData().Field0Set(0x2, false)
+				entryFieldNotify(win, 0x4006, uintptr(unsafe.Pointer(win)), 0)
+			}
 			return RawEventResp(1)
 		}
 	case WindowKeyPress:
+		switch ev.Key {
+		case keybind.KeyEsc,
+			keybind.KeyF1, keybind.KeyF2, keybind.KeyF3, keybind.KeyF4, keybind.KeyF5, keybind.KeyF6,
+			keybind.KeyF7, keybind.KeyF8, keybind.KeyF9, keybind.KeyF10, keybind.KeyF11, keybind.KeyF12,
+			keybind.KeyHome, keybind.KeyPgUp, keybind.KeyEnd, keybind.KeyPgDn:
+			return RawEventResp(0)
+		case keybind.KeyCaps:
+			// Keep the input handler's Caps Lock state while the key bubbles.
+			if inp := win.GUI().inp; ev.Pressed && inp != nil {
+				inp.KeyToWChar(ev.Key)
+			}
+			return RawEventResp(0)
+		}
 		if !ev.Pressed {
 			return RawEventResp(1)
 		}
@@ -217,7 +235,8 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 			entryFieldNotify(win, 0x401F, uintptr(unsafe.Pointer(win)), 0)
 			return RawEventResp(1)
 		}
-		if ev.Key == keybind.KeyTab {
+		switch ev.Key {
+		case keybind.KeyTab, keybind.KeyLeft, keybind.KeyRight, keybind.KeyUp, keybind.KeyDown:
 			return RawEventResp(1)
 		}
 		if win.GUI().inp == nil {

@@ -107,6 +107,84 @@ func TestEntryFieldLegacyKeyboardTextIsPreserved(t *testing.T) {
 	}
 }
 
+func TestEntryFieldPropagatesOriginalUnhandledKeys(t *testing.T) {
+	f := newEntryTextFixture(t, 0, EntryFieldData{Field_1040: 64})
+	parent := f.g.NewWindowRaw(nil, StatusEnabled, 0, 0, 640, 480, nil)
+	if f.win.SetParent(parent) != 0 {
+		t.Fatal("cannot attach edit field to its parent")
+	}
+	var received []WindowKeyPress
+	parent.SetFunc93(func(_ *Window, ev WindowEvent) WindowEventResp {
+		if key, ok := ev.(WindowKeyPress); ok {
+			received = append(received, key)
+		}
+		return RawEventResp(1)
+	})
+	keys := []keybind.Key{
+		keybind.KeyEsc, keybind.KeyCaps,
+		keybind.KeyF1, keybind.KeyF2, keybind.KeyF3, keybind.KeyF4, keybind.KeyF5, keybind.KeyF6,
+		keybind.KeyF7, keybind.KeyF8, keybind.KeyF9, keybind.KeyF10, keybind.KeyF11, keybind.KeyF12,
+		keybind.KeyHome, keybind.KeyPgUp, keybind.KeyEnd, keybind.KeyPgDn,
+	}
+	for _, key := range keys {
+		t.Run(key.String(), func(t *testing.T) {
+			received = received[:0]
+			f.poll(&seat.KeyboardEvent{Key: key, Pressed: true})
+			f.poll(&seat.KeyboardEvent{Key: key, Pressed: false})
+			if len(received) != 2 ||
+				received[0] != (WindowKeyPress{Key: key, Pressed: true}) ||
+				received[1] != (WindowKeyPress{Key: key}) {
+				t.Fatalf("parent key events = %+v, want press and release for %s", received, key)
+			}
+		})
+	}
+	received = received[:0]
+	for _, key := range []keybind.Key{keybind.KeyA, keybind.KeyTab, keybind.KeyLeft, keybind.KeyRight, keybind.KeyUp, keybind.KeyDown} {
+		f.poll(&seat.KeyboardEvent{Key: key, Pressed: true})
+		f.poll(&seat.KeyboardEvent{Key: key, Pressed: false})
+	}
+	if len(received) != 0 || f.text() != "A" {
+		t.Fatalf("parent key events = %+v, text = %q", received, f.text())
+	}
+}
+
+func TestEntryFieldMouseFocusEventsRespectTabStop(t *testing.T) {
+	f := newEntryTextFixture(t, 0, EntryFieldData{Field_1040: 64})
+	f.g.Focus(nil)
+	owner := f.g.NewWindowRaw(nil, StatusEnabled, 0, 0, 640, 480, nil)
+	f.win.DrawData().Window = owner
+	var events []int
+	owner.SetFunc94(func(_ *Window, ev WindowEvent) WindowEventResp {
+		if code := ev.EventCode(); code == 0x4005 || code == 0x4006 {
+			events = append(events, code)
+			if code == 0x4005 && f.g.Focused() != nil {
+				t.Error("the owner must receive the activation event before the field gains focus")
+			}
+		}
+		return RawEventResp(0)
+	})
+	send := func(code int) {
+		t.Helper()
+		if !EventRespBool(f.win.Func93(&WindowMouseUnk{Event: code})) {
+			t.Errorf("mouse event %d was unhandled", code)
+		}
+	}
+	send(17)
+	send(18)
+	if len(events) != 0 || f.g.Focused() != nil || f.win.DrawData().Field0&2 != 0 {
+		t.Fatalf("field without tab stop changed state, events = %v", events)
+	}
+	f.win.Flags |= StatusTabStop
+	send(17)
+	if f.g.Focused() != f.win || f.win.DrawData().Field0&2 == 0 {
+		t.Fatal("the entry did not gain focus on activation")
+	}
+	send(18)
+	if len(events) != 2 || events[0] != 0x4005 || events[1] != 0x4006 || f.win.DrawData().Field0&2 != 0 {
+		t.Fatalf("entry did not clear activation, events = %v", events)
+	}
+}
+
 func TestEntryFieldEnterAfterCommittedText(t *testing.T) {
 	for _, language := range []int{0, 6, 8} {
 		for _, key := range []keybind.Key{keybind.KeyEnter, keybind.KeyKpEnter} {

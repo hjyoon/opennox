@@ -4450,6 +4450,12 @@ The Quest countdown, warp gates, player reset, and death penalties call the esta
 
 The strict linked tests compared the penalty and loss routines with the native inputs and state sequence. The stock Quest gameplay run exercised two player deaths through a real monster, consumed extra lives, and verified the resulting player state.
 
+### Go item names and equipment destruction
+
+Equipment destruction uses typed item names, modifier descriptions, original UTF-16 formatting, line messages, positional sound, and delayed deletion. Item-name storage preserves the shared buffer and original forward copying and concatenation. The armor plural logic and generic sound argument keep their existing ABI and byte behavior.
+
+The strict tests covered item-name composition and failure boundaries, the equipment destruction message and deletion order, and the linked variadic line-message ABI.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

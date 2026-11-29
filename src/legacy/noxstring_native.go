@@ -232,15 +232,6 @@ func nox_itow(value C.int, dst *C.wchar2_t, radix C.int) *C.wchar2_t {
 	return dst
 }
 
-//export nox_wcscat
-func nox_wcscat(dst *C.wchar2_t, src *C.nox_const_string_unit_t) *C.wchar2_t {
-	if src != nil {
-		end := wideStringUnit(dst, uintptr(nox_wcslen(dst)))
-		nox_wcscpy(end, src)
-	}
-	return dst
-}
-
 //export nox_wcschr
 func nox_wcschr(text *C.nox_const_string_unit_t, unit C.wchar2_t) *C.wchar2_t {
 	for ptr := text; *ptr != 0; ptr = wideStringUnit(ptr, 1) {
@@ -265,17 +256,6 @@ func nox_wcscmp(a, b *C.nox_const_string_unit_t) C.int {
 		left, right := *wideStringUnit(a, i), *wideStringUnit(b, i)
 		if left == 0 || left != right {
 			return C.int(left) - C.int(right)
-		}
-	}
-}
-
-//export nox_wcscpy
-func nox_wcscpy(dst *C.wchar2_t, src *C.nox_const_string_unit_t) *C.wchar2_t {
-	for i := uintptr(0); ; i++ {
-		word := *wideStringUnit(src, i)
-		*wideStringUnit(dst, i) = word
-		if word == 0 {
-			return dst
 		}
 	}
 }
@@ -381,4 +361,16 @@ func nox_wcstol(text *C.nox_const_string_unit_t, end **C.wchar2_t, base C.int) C
 		*end = wideStringUnit(text, consumed)
 	}
 	return value
+}
+
+//export nox_wcscpy
+func nox_wcscpy(dst *C.wchar2_t, src *C.nox_const_string_unit_t) *C.wchar2_t {
+	copyLegacyWide((*uint16)(unsafe.Pointer(dst)), (*uint16)(unsafe.Pointer(src)))
+	return dst
+}
+
+//export nox_wcscat
+func nox_wcscat(dst *C.wchar2_t, src *C.nox_const_string_unit_t) *C.wchar2_t {
+	appendLegacyWide((*uint16)(unsafe.Pointer(dst)), (*uint16)(unsafe.Pointer(src)))
+	return dst
 }

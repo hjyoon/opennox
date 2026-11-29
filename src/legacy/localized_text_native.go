@@ -11,11 +11,6 @@ func formatWideNumber(out []wchar2_t, format *wchar2_t, value C.int) {
 	formatBoundedWide(out, format, formatArguments{values: values[:]})
 }
 
-func formatWideStrings(out []wchar2_t, format, first, second *wchar2_t) {
-	values := [...]formatValue{{text: unsafe.Pointer(first)}, {text: unsafe.Pointer(second)}}
-	formatBoundedWide(out, format, formatArguments{values: values[:]})
-}
-
 func formatFixedWide(dst, format *wchar2_t, values ...formatValue) C.int {
 	// Retain the nox_vswprintf capacity and its result in code units.
 	return C.int(formatWithArgs(
@@ -45,4 +40,9 @@ func nox_format_wide_strings_abi(dst *C.wchar2_t, capacity C.size_t, format, fir
 //export nox_format_bounded_wide_go
 func nox_format_bounded_wide_go(dst *C.wchar2_t, capacity C.size_t, format *C.nox_format_word, args *C.nox_format_args) {
 	formatBoundedWide(unsafe.Slice(dst, capacity), format, legacyFormatArguments(args))
+}
+
+func formatWideStrings(out []wchar2_t, format, first, second *wchar2_t) {
+	formatWideStringArgs(unsafe.Slice((*uint16)(unsafe.Pointer(unsafe.SliceData(out))), len(out)),
+		(*uint16)(unsafe.Pointer(format)), (*uint16)(unsafe.Pointer(first)), (*uint16)(unsafe.Pointer(second)))
 }

@@ -4882,6 +4882,16 @@ still release the lazily allocated slots with libc free. The archive
 reader, allocation, record-limit, extraction, and rename tests pass
 under Go 1.27.4 strict pointer checks.
 
+### Go generated map output
+
+The generator shares the Go map writer and crypt stream with the normal
+map path. It retains the signed compression flag, wall minima, section
+call order, checksum placement and failure cleanup. A strict Go 1.27.4
+test writes and decrypts the map and verifies that its NXZ expands to
+identical bytes. The standalone original save fixture passes 48 cases
+each at O0 and O2. Its ASan child reaches the 10-second test timeout on
+both the parent and the port.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

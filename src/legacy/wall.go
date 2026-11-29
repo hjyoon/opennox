@@ -152,17 +152,6 @@ func nox_xxx_mapCountWallsMB_51DEA0(wallPtr, _ unsafe.Pointer) {
 	)
 }
 
-func mapCountWalls51DEA0(wall *server.Wall, minX, minY *uint32) {
-	x := uint32(wall.X5)
-	if x < *minX {
-		*minX = x
-	}
-	y := uint32(wall.Y6)
-	if y < *minY {
-		*minY = y
-	}
-}
-
 //export sub_42A0F0
 func sub_42A0F0(wallPtr, _ unsafe.Pointer) {
 	wallMapBounds42A0F0(

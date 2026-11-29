@@ -1,5 +1,6 @@
 name: Build and release
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -7,8 +8,18 @@ on:
       - dev
       - ci_tests
       - dennwc
+      - port/go1.27-multiarch
     tags:
       - '*'
+    paths:
+      - .github/workflows/build-and-release.yml
+      - docker/**
+      - scripts/go.sh
+      - scripts/go.ps1
+      - snap/**
+      - src/**
+      - go.work*
+      - toolchain/go-version.txt
   pull_request:
     branches:
       - main
@@ -17,135 +28,169 @@ on:
 
 env:
   DOCKER_IMAGE_NAME: ghcr.io/opennox/opennox
+  GOTOOLCHAIN: local
 
 jobs:
-  hybrid_docker_mingw:
-    # Cross compile Windows binaries with mingw on ArchLinux-based Linux environment
-    name: Cross compile for Windows
-    runs-on: ubuntu-latest
+  native_products:
+    name: Build ${{ matrix.os }}/${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows, arch: amd64, runner: windows-2025, msystem: CLANG64, mingw: clang-x86_64 }
+          - { os: darwin, arch: arm64, runner: macos-15 }
+          - { os: linux, arch: amd64, runner: ubuntu-24.04 }
+          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm }
+          - { os: darwin, arch: amd64, runner: macos-15-intel }
+          - { os: linux, arch: '386', runner: ubuntu-24.04 }
+          - { os: windows, arch: arm64, runner: windows-11-arm, msystem: CLANGARM64, mingw: clang-aarch64 }
+    env:
+      TARGET_OS: ${{ matrix.os }}
+      TARGET_ARCH: ${{ matrix.arch }}
+      GOMAXPROCS: '2'
+      PRODUCT_DIR: ${{ github.workspace }}/build/products
+      ARCHIVE_DIR: ${{ github.workspace }}/build/distribution
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           submodules: true
 
-      - name: Get go cache
-        uses: actions/cache@v3
+      - uses: actions/setup-go@v7
         with:
-          path: gocache
-          key: mingw-gocache-v3-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            mingw-gocache-v3-
+          go-version-file: src/go.mod
+          architecture: ${{ matrix.arch == 'arm64' && 'arm64' || 'x64' }}
+          cache: false
 
-      - uses: docker://ghcr.io/opennox/docker-build:latest-win
-        name: Docker build
+      - name: Install Linux client libraries
+        if: matrix.os == 'linux'
+        run: |
+          if [[ "$TARGET_ARCH" == 386 ]]; then
+            sudo dpkg --add-architecture i386
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends gcc-multilib g++-multilib pkg-config libsdl2-dev:i386 libopenal-dev:i386
+            echo 'PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig' >> "$GITHUB_ENV"
+          else
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends gcc g++ pkg-config libsdl2-dev libopenal-dev
+          fi
 
-      - uses: actions/upload-artifact@v3
-        name: Upload artifacts
-        if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/dev') || (github.ref == 'refs/heads/ci_tests')
+      - name: Install macOS client libraries
+        if: matrix.os == 'darwin'
+        run: |
+          brew install sdl2 openal-soft
+          echo "PKG_CONFIG_PATH=$(brew --prefix sdl2)/lib/pkgconfig:$(brew --prefix openal-soft)/lib/pkgconfig" >> "$GITHUB_ENV"
+
+      - name: Install Windows compiler and client libraries
+        if: matrix.os == 'windows'
+        uses: msys2/setup-msys2@v2.33.0
         with:
-          name: opennox-win
-          path: |
-            build/opennox.exe
-            build/opennox-hd.exe
-            build/opennox-debug.exe
-            build/opennox-debug-hd.exe
-            build/opennox-server.exe
-            build/*.dll
-          if-no-files-found: error
-          retention-days: 1
+          msystem: ${{ matrix.msystem }}
+          update: true
+          install: >-
+            mingw-w64-${{ matrix.mingw }}-clang
+            mingw-w64-${{ matrix.mingw }}-llvm
+            mingw-w64-${{ matrix.mingw }}-SDL2
+            mingw-w64-${{ matrix.mingw }}-openal
 
-  hybrid_docker_win7:
-    # Cross compile Windows binaries with downgraded Go toolkit
-    name: Cross compile for Windows (Win7 compatible)
-    runs-on: ubuntu-latest
-    if: false # TODO
-    steps:
-      - uses: actions/checkout@v3
+      - name: Locate Windows toolchain
+        if: matrix.os == 'windows'
+        shell: msys2 {0}
+        run: |
+          set -eu
+          mingw_dir=$(cygpath -m "$MINGW_PREFIX")
+          echo "MINGW_DIR=$mingw_dir" >> "$GITHUB_ENV"
+          echo "$mingw_dir/bin" >> "$GITHUB_PATH"
+
+      - name: Build and test Linux and macOS products
+        if: matrix.os != 'windows'
+        working-directory: src
+        run: |
+          host_arch="$TARGET_ARCH"
+          if [[ "$TARGET_ARCH" == 386 ]]; then host_arch=amd64; fi
+          test "$(../scripts/go.sh env GOHOSTARCH)" = "$host_arch"
+          ../scripts/go.sh run ./internal/noxbuild -o="$PRODUCT_DIR" -os="$TARGET_OS" -arch="$TARGET_ARCH" client client-hd server server-hd
+          ../scripts/go.sh run ./internal/noxbuild -verify "$PRODUCT_DIR"/opennox*
+          for product in "$PRODUCT_DIR"/opennox*; do
+            "$product" -h
+          done
+          cp ../CHANGELOG.md ../LICENSE "$PRODUCT_DIR/"
+          mkdir -p "$ARCHIVE_DIR"
+          tar -C "$PRODUCT_DIR" -czf "$ARCHIVE_DIR/OpenNox-$TARGET_OS-$TARGET_ARCH.tar.gz" .
+
+      - name: Build and test Windows products
+        if: matrix.os == 'windows'
+        shell: pwsh
+        working-directory: src
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $libraries = $env:MINGW_DIR
+          $openalImports = Join-Path $env:RUNNER_TEMP 'opennox-openal-imports'
+          New-Item -ItemType Directory -Force $openalImports | Out-Null
+          # The MSYS2 import library uses the package name instead of OpenAL32.
+          Copy-Item "$libraries/lib/libopenal.dll.a" "$openalImports/libOpenAL32.dll.a"
+          $openalImports = $openalImports.Replace('\', '/')
+          $env:CGO_CPPFLAGS = "-I$($libraries)/include"
+          $env:CGO_LDFLAGS = "-L$($libraries)/lib -L$openalImports"
+          $hostArch = (& ..\scripts\go.ps1 env GOHOSTARCH).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($hostArch -ne $env:TARGET_ARCH) { throw "Expected native Go $env:TARGET_ARCH, got $hostArch" }
+          & ..\scripts\go.ps1 run ./internal/noxbuild "-o=$env:PRODUCT_DIR" -os=windows "-arch=$env:TARGET_ARCH" "-cc=$libraries/bin/clang.exe" "-cxx=$libraries/bin/clang++.exe" client client-hd client-debug client-hd-debug server server-hd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $products = @(Get-ChildItem -LiteralPath $env:PRODUCT_DIR -Filter 'opennox*.exe')
+          & ..\scripts\go.ps1 run ./internal/noxbuild -verify $products.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # Include every DLL in the compiler prefix that the products import.
+          $pending = [Collections.Generic.Queue[string]]::new()
+          $included = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+          foreach ($product in $products) { $pending.Enqueue($product.FullName) }
+          while ($pending.Count) {
+            $imports = & "$libraries/bin/llvm-objdump.exe" -p ($pending.Dequeue())
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            foreach ($entry in $imports | Select-String '^\s+DLL Name:\s+(\S+)') {
+              $name = $entry.Matches[0].Groups[1].Value
+              $dependency = Join-Path "$libraries/bin" $name
+              if ((Test-Path -LiteralPath $dependency) -and $included.Add($name)) {
+                Copy-Item -LiteralPath $dependency -Destination $env:PRODUCT_DIR
+                $pending.Enqueue($dependency)
+              }
+            }
+          }
+          $env:PATH = (($env:PATH -split ';') | Where-Object { $_.Replace('\', '/').TrimEnd('/') -ne "$libraries/bin" }) -join ';'
+          foreach ($product in $products) {
+            $process = Start-Process -FilePath $product.FullName -ArgumentList '-h' -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "$($product.Name) -h exited with $($process.ExitCode)" }
+          }
+          Copy-Item ../CHANGELOG.md, ../LICENSE $env:PRODUCT_DIR
+          New-Item -ItemType Directory -Force $env:ARCHIVE_DIR | Out-Null
+          Compress-Archive -Path "$env:PRODUCT_DIR/*" -DestinationPath "$env:ARCHIVE_DIR/OpenNox-windows-$env:TARGET_ARCH.zip"
+
+      - uses: actions/upload-artifact@v7.0.2
         with:
-          fetch-depth: 0
-          submodules: true
-
-      - name: Get go cache
-        uses: actions/cache@v3
-        with:
-          path: gocache
-          key: mingw-win7-gocache-v3-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            mingw-win7-gocache-v3-
-
-      - uses: docker://ghcr.io/opennox/docker-build:win-go1.21.4
-        name: Docker build
-        env:
-          GOTOOLCHAIN: local
-
-      - uses: actions/upload-artifact@v3
-        name: Upload artifacts
-        if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/dev') || (github.ref == 'refs/heads/ci_tests')
-        with:
-          name: opennox-win7
-          path: |
-            build/opennox.exe
-            build/opennox-hd.exe
-            build/opennox-debug.exe
-            build/opennox-debug-hd.exe
-            build/opennox-server.exe
-            build/*.dll
-          if-no-files-found: error
-          retention-days: 1
-
-  linux_docker:
-    # Compile Linux binaries with a golang docker container
-    name: Compile for Linux
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-          submodules: true
-
-      - name: Get go cache
-        uses: actions/cache@v3
-        with:
-          path: gocache
-          key: linux-gocache-v3-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            linux-gocache-v3-
-
-      - uses: docker://ghcr.io/opennox/docker-build:latest-linux
-        name: Docker build
-
-      - uses: actions/upload-artifact@v3
-        name: Upload artifacts
-        if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/dev') || (github.ref == 'refs/heads/ci_tests')
-        with:
-          name: opennox-linux
-          path: |
-            build/opennox
-            build/opennox-hd
-            build/opennox-server
+          name: opennox-build-${{ matrix.os }}-${{ matrix.arch }}
+          path: ${{ env.ARCHIVE_DIR }}/
           if-no-files-found: error
           retention-days: 1
 
   snapcraft_linux:
     name: Go build for Snapcraft
-    runs-on: 'ubuntu-20.04'
+    runs-on: ${{ matrix.runner }}
     if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/dev')
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           submodules: true
       - name: 'Build Snap package'
         uses: snapcore/action-build@v1
         id: snapcraft
-        with:
-          snapcraft-channel: '7.x'
-#      - name: 'Upload the package'
-#        uses: actions/upload-artifact@v3
-#        with:
-#          name: opennox-snap
-#          path: ${{ steps.snapcraft.outputs.snap }}
       - name: 'Publish to edge channel'
         uses: snapcore/action-publish@v1
         if: github.ref == 'refs/heads/dev'
@@ -171,7 +216,7 @@ jobs:
       fail-fast: true
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           submodules: true
@@ -206,261 +251,37 @@ jobs:
           docker tag $DOCKER_IMAGE_NAME:dev $DOCKER_IMAGE_NAME:latest
           docker push $DOCKER_IMAGE_NAME:latest
 
-  docker_server_demo:
-    name: Docker server build (demo)
-    runs-on: ubuntu-latest
-    if: false # TODO: Internet Archive is down, can't download demo installer
-#    if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/dev') || (github.ref == 'refs/heads/ci_tests')
-
-    steps:
-      - uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-          submodules: true
-
-      - name: Docker build
-        run: |
-          make build-server-demo-docker
-
-      - name: Log in to the Container registry
-        uses: docker/login-action@f054a8b539a109f9f41c372932f1ae047eff08c9
-        if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/dev')
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Push latest
-        if: github.ref == 'refs/heads/dev'
-        run: |
-          docker push $DOCKER_IMAGE_NAME:dev-demo
-
-      - name: Push tagged
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          export VERSION=$(git name-rev --tags --name-only $(git rev-parse HEAD))
-          docker tag $DOCKER_IMAGE_NAME:dev-demo $DOCKER_IMAGE_NAME:${VERSION}-demo
-          docker push $DOCKER_IMAGE_NAME:${VERSION}-demo
-
-      - name: Push latest
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          docker tag $DOCKER_IMAGE_NAME:dev-demo $DOCKER_IMAGE_NAME:demo
-          docker push $DOCKER_IMAGE_NAME:demo
-
-  release_repackage_linux_gzip:
-    name: Repackage Linux release (tar.gz)
-    runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/ci_tests')
-    needs: [linux_docker]
-    steps:
-      - uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-          submodules: true
-
-      - name: Cleanup
-        run: |
-          rm -rf /tmp/linux-tmp
-          mkdir -p /tmp/linux-tmp
-
-      - uses: actions/download-artifact@v3
-        with:
-          name: opennox-linux
-          path: /tmp/linux-tmp/
-
-      - name: Repackage release
-        run: |
-          ls -lh /tmp/linux-tmp/
-
-          rm -rf /tmp/opennox-linux
-          mkdir -p /tmp/opennox-linux
-          cp /tmp/linux-tmp/* /tmp/opennox-linux
-          cp ./CHANGELOG.md /tmp/opennox-linux
-
-          export VERSION=$(git name-rev --tags --name-only $(git rev-parse HEAD))
-          cd /tmp/opennox-linux
-          rm -rf /tmp/opennox-linux-release
-          mkdir -p /tmp/opennox-linux-release
-          tar -czf /tmp/opennox-linux-release/OpenNox-linux-$VERSION.tar.gz ./*
-
-      - name: Upload the archive
-        uses: actions/upload-artifact@v3
-        with:
-          name: opennox-release-linux-tgz
-          path: /tmp/opennox-linux-release/OpenNox-linux-*.tar.gz
-          if-no-files-found: error
-
-  release_repackage_linux_appimage:
-    name: Repackage Linux release (AppImage)
-    runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/appimage-workflow-test') || (github.ref == 'refs/heads/ci_tests')
-    needs: [linux_docker]
-    steps:
-      - uses: actions/download-artifact@v3
-        name: Retrieving compiled OpenNox
-        with:
-          name: opennox-linux
-          path: build
-
-      - uses: docker://ghcr.io/opennox/docker-build:latest-linux-packaging-appimage
-        name: Using docker build - latest-linux-packaging-appimage
-
-      - uses: actions/upload-artifact@v3
-        name: Upload the AppImage
-        if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/appimage-workflow-test') || (github.ref == 'refs/heads/ci_tests')
-        with:
-          name: opennox-release-linux-appimage
-          path: |
-            build/opennox-bundle-i386.AppImage
-          if-no-files-found: error
-          retention-days: 1
-
-  release_repackage_win:
-      name: Repackage Windows release
-      runs-on: ubuntu-latest
-      if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/ci_tests')
-      needs: [hybrid_docker_mingw]
-      steps:
-        - name: Install NSIS
-          run: sudo apt-get install -y nsis
-
-        - uses: actions/checkout@v3
-          with:
-            fetch-depth: 0
-            submodules: true
-
-        - name: Cleanup
-          run: |
-            rm -rf /tmp/win-tmp
-            mkdir -p /tmp/win-tmp
-
-        - uses: actions/download-artifact@v3
-          with:
-            name: opennox-win
-            path: /tmp/win-tmp/
-
-        - name: Repackage release
-          run: |
-            ls -lh /tmp/win-tmp/
-            rm -rf /tmp/opennox-win
-            mkdir -p /tmp/opennox-win
-            cp /tmp/win-tmp/*.exe /tmp/opennox-win/
-            cp /tmp/win-tmp/*.dll /tmp/opennox-win/
-            cp ./CHANGELOG.md /tmp/opennox-win/
-
-            rm -rf /tmp/opennox-win-release
-            mkdir -p /tmp/opennox-win-release
-            export VERSION=$(git name-rev --tags --name-only $(git rev-parse HEAD))
-            makensis -DVERSION="$VERSION" -DDATA="/tmp/opennox-win/" -DOUTDIR="/tmp/opennox-win-release/" ./scripts/opennox.nsi
-
-            cd /tmp/opennox-win
-            zip -9 -r /tmp/opennox-win-release/OpenNox-$VERSION.zip ./*
-
-        - name: Upload the archive
-          uses: actions/upload-artifact@v3
-          with:
-            name: opennox-release-win
-            path: |
-              /tmp/opennox-win-release/OpenNox-*.zip
-              /tmp/opennox-win-release/OpenNox-*.exe
-            if-no-files-found: error
-
-  release_repackage_win7:
-      name: Repackage Windows release (Win7 compatible)
-      runs-on: ubuntu-latest
-      if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/ci_tests')
-      needs: [hybrid_docker_win7]
-      steps:
-        - name: Install NSIS
-          run: sudo apt-get install -y nsis
-
-        - uses: actions/checkout@v3
-          with:
-            fetch-depth: 0
-            submodules: true
-
-        - name: Cleanup
-          run: |
-            rm -rf /tmp/win-tmp
-            mkdir -p /tmp/win-tmp
-
-        - uses: actions/download-artifact@v3
-          with:
-            name: opennox-win7
-            path: /tmp/win-tmp/
-
-        - name: Repackage release
-          run: |
-            ls -lh /tmp/win-tmp/
-            rm -rf /tmp/opennox-win
-            mkdir -p /tmp/opennox-win
-            cp /tmp/win-tmp/*.exe /tmp/opennox-win/
-            cp /tmp/win-tmp/*.dll /tmp/opennox-win/
-            cp ./CHANGELOG.md /tmp/opennox-win/
-
-            rm -rf /tmp/opennox-win-release
-            mkdir -p /tmp/opennox-win-release
-            export VERSION=$(git name-rev --tags --name-only $(git rev-parse HEAD))
-            makensis -DVERSION="win7-$VERSION" -DDATA="/tmp/opennox-win/" -DOUTDIR="/tmp/opennox-win-release/" ./scripts/opennox.nsi
-
-            cd /tmp/opennox-win
-            zip -9 -r /tmp/opennox-win-release/OpenNox-win7-$VERSION.zip ./*
-
-        - name: Upload the archive
-          uses: actions/upload-artifact@v3
-          with:
-            name: opennox-release-win7
-            path: |
-              /tmp/opennox-win-release/OpenNox-win7-*.zip
-              /tmp/opennox-win-release/OpenNox-win7-*.exe
-            if-no-files-found: error
-
   github_release:
-    name: Github release
-    runs-on: ubuntu-latest
+    name: GitHub release
+    runs-on: ubuntu-24.04
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [release_repackage_linux_appimage, release_repackage_linux_gzip, release_repackage_win, release_repackage_win7]
+    needs: [native_products]
+    permissions:
+      contents: write
     steps:
-      - name: Cleanup
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: opennox-build-*
+          merge-multiple: true
+          path: build/distribution
+
+      - name: Build the Windows amd64 installer
         run: |
-          rm -rf /tmp/release-tmp
-          mkdir -p /tmp/release-tmp
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nsis
+          unzip -q build/distribution/OpenNox-windows-amd64.zip -d build/windows-amd64
+          makensis -DVERSION="$GITHUB_REF_NAME" -DDATA="$GITHUB_WORKSPACE/build/windows-amd64" -DOUTDIR="$GITHUB_WORKSPACE/build/distribution" ./scripts/opennox.nsi
 
-      - uses: actions/download-artifact@v3
-        name: Preparing Linux (tar.gz) file for release.
+      - name: Create release draft
+        uses: softprops/action-gh-release@v2
         with:
-          name: opennox-release-linux-tgz
-          path: /tmp/release-tmp/
-
-      - uses: actions/download-artifact@v3
-        name: Preparing Linux (AppImage) file for release.
-        with:
-          name: opennox-release-linux-appimage
-          path: /tmp/release-tmp/
-
-      - uses: actions/download-artifact@v3
-        name: Preparing Windows (NSIS installer, Zip archive) files for release.
-        with:
-          name: opennox-release-win
-          path: /tmp/release-tmp/
-
-      - uses: actions/download-artifact@v3
-        name: Preparing Windows (Win7 compatible) (NSIS installer, Zip archive) files for release.
-        with:
-          name: opennox-release-win7
-          path: /tmp/release-tmp/
-
-      - name: Releasing prepared files.
-        uses: softprops/action-gh-release@v1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          body: |
-            TODO: changelog
           draft: true
           fail_on_unmatched_files: true
           files: |
-            /tmp/release-tmp/opennox-bundle-i386.AppImage
-            /tmp/release-tmp/OpenNox-linux-*.tar.gz
-            /tmp/release-tmp/OpenNox-*.zip
-            /tmp/release-tmp/OpenNox-*.exe
+            build/distribution/OpenNox-linux-amd64.tar.gz
+            build/distribution/OpenNox-linux-arm64.tar.gz
+            build/distribution/OpenNox-darwin-*.tar.gz
+            build/distribution/OpenNox-*.zip
+            build/distribution/OpenNox-*.exe

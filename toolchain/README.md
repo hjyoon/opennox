@@ -6,6 +6,9 @@
 아래 Go 1.26.9 검증 기록은 당시 결과이며 1.27.3 통과 근거로 재사용하지 않는다.
 새 도구 체인의 빌드·포인터·제품 검증은 별도로 기록한다.
 
+현재 제품 빌드는 Windows amd64·arm64, macOS arm64·amd64, Linux
+amd64·arm64·386을 지원한다. Linux 386은 원본 32비트 엔진 비교에 사용한다.
+[지원 대상과 우선순위](../README.md#supported-platforms)
 
 ## R284: 활성 C UI의 네이티브 Player 이름·폰트·아이콘 주소 교정
 

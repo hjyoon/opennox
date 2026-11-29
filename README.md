@@ -48,6 +48,25 @@ This porting branch requires exactly Go 1.27.3. Use `./scripts/go.sh` on macOS/L
 
 For the local reference copy used by this branch, `make oracle-test` first verifies every path, size, and SHA-256 in the private Nox data tree and then runs the implemented semantic comparisons. Original assets remain outside this repository.
 
+### Supported platforms
+
+| OS | Go architecture | Priority | Use |
+| --- | --- | --- | --- |
+| Windows | `amd64` | Highest | Main Windows gaming PCs |
+| macOS | `arm64` | Highest | Apple Silicon |
+| Linux | `amd64` | Highest | PCs and servers |
+| Linux | `arm64` | High | ARM servers and single-board computers |
+| macOS | `amd64` | Standard | Intel Macs |
+| Linux | `386` | Standard | Comparison with the original 32-bit engine |
+| Windows | `arm64` | Standard | Windows on ARM |
+
+The release workflow builds and starts the client, HD client, dedicated server,
+and HD server for each supported target. Linux/386 builds remain available
+as CI artifacts and through `make test-linux-386`. Windows uses the
+architecture-matched MinGW compiler, SDL2, and OpenAL development libraries.
+For a Windows ARM64 cross-build, pass the target compilers with `-cc` and
+`-cxx`.
+
 ### Multiplayer build variants
 
 The normal client and dedicated server use the vanilla protocol. The HD client uses a separate high-resolution protocol and requires an HD host; normal and HD peers intentionally reject each other. To build the matching HD dedicated server on Apple Silicon:

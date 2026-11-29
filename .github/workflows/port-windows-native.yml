@@ -57,7 +57,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: src/go.mod
-          architecture: ${{ matrix.arch }}
+          architecture: ${{ matrix.arch == 'arm64' && 'arm64' || 'x64' }}
           cache: false
 
       - name: Install maintained UCRT compilers

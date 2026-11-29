@@ -1,6 +1,6 @@
 name: opennox
-base: core18
-version: git
+base: core24
+adopt-info: opennox
 title: OpenNox
 summary: Modern implementation of Nox game engine
 #website: https://www.patreon.com/opennox # see https://bugs.launchpad.net/review-tools/+bug/1940880
@@ -16,17 +16,9 @@ description: |
 grade: stable
 confinement: strict
 
-version-script: |
-  set -x
-  cd ./src
-  go run ./internal/vers full
-
-architectures:
-  - build-on: i386
-    run-on: [amd64]
-    
-environment:
-  LIBGL_DRIVERS_PATH: $SNAP/usr/lib/i386-linux-gnu/dri
+platforms:
+  amd64:
+  arm64:
 
 apps:
   opennox:
@@ -63,42 +55,25 @@ apps:
       - network-bind
 
 parts:
-  i386:
-    plugin: nil
-    override-build: |
-      sudo dpkg --add-architecture i386
-      sudo apt-get update
   opennox:
-    after: [i386]
-    plugin: dump
+    plugin: nil
     source: .
-#    override-pull: |
-#      snapcraftctl pull
-#      cd /root/project/src
-#      snapcraftctl set-version "$(go run ./internal/vers full)"
     build-snaps:
       - go
-    build-environment:
-      - PKG_CONFIG_PATH: $PKG_CONFIG_PATH:/usr/lib/i386-linux-gnu/pkgconfig/
+    build-packages:
+      - build-essential
+      - git
+      - pkg-config
+      - libsdl2-dev
+      - libopenal-dev
     override-build: |
-      dpkg --add-architecture i386
-      apt update
-      apt install -y build-essential gcc gcc-multilib libsdl2-dev:i386 libopenal-dev:i386
-      cd /root/parts/opennox/build/src
-      go run ./internal/noxbuild
-      snapcraftctl build
+      craftctl set version="$(git -C "$CRAFT_PROJECT_DIR" describe --tags --always --abbrev=10)"
+      cd "$CRAFT_PART_SRC/src"
+      ../scripts/go.sh run ./internal/noxbuild -o="$CRAFT_PART_INSTALL/bin"
+      install -Dm644 ../snap/opennox.desktop "$CRAFT_PART_INSTALL/usr/share/applications/opennox.desktop"
+      install -Dm644 ../snap/opennox.hd.desktop "$CRAFT_PART_INSTALL/usr/share/applications/opennox.hd.desktop"
+      install -Dm644 ../res/opennox_256.png "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/256x256/apps/opennox.png"
     stage-packages:
-      - libsdl2-2.0-0:i386
-      - libgl1:i386
-      - libopenal1:i386
-    organize:
-      src/opennox: bin/
-      src/opennox-hd: bin/
-      src/opennox-server: bin/
-      snap/*.desktop: usr/share/applications/
-      res/opennox_256.png: usr/share/icons/hicolor/256x256/apps/opennox.png
-    stage:
-      - bin/
-      - etc/
-      - lib/
-      - usr/
+      - libsdl2-2.0-0
+      - libgl1
+      - libopenal1

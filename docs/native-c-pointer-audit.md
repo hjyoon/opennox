@@ -2632,6 +2632,33 @@ definitions in 159 cgo preambles. The syntax scan includes conditional
 arms, test probes, and native ABI helpers. It finds zero names shared
 with the baseline GAME definitions after the two adapters move.
 
+### Live journal callers and supported native targets
+
+Individual source review locates fourteen previously unmatched definitions
+in their current Go owners. Six window, breakable, and secret wall count and
+save entries share `writeMapTaggedWalls`. `41B3E0` shares the quest inventory
+filter. The seven `GAME5.c` entries `547F10`, `547F20`, `549270`, `5494C0`,
+`549800`, `549860`, and `54E850` are covered by the waypoint, melee,
+area-strike, and projectile code. Focused tests exercise wall wire order,
+inventory loading, live area candidates, path handling, and projectile
+subclass and door call order.
+
+The journal broadcasts `427680` and `427770` were also identified. Engine
+`a83e9de63` makes them advance through active slots after each mutation and
+redraws the local host journal at the removal point. Eight executions of
+the sealed x86 bytes compare the service order for empty, single-player,
+stable multiplayer, and changing multiplayer lists. The Go test changes
+active slots during the first packet send and checks the later recipient,
+journal contents, and redraw. The focused journal suites pass on macOS
+ARM64 with `cgocheck2` and `checkptr=2`.
+
+Engine `54999b7d2` restricts product builds to Windows AMD64 and ARM64,
+macOS AMD64 and ARM64, and Linux AMD64, ARM64, and 386. It removes the
+unused C fallbacks and assembly for the retired architectures. Linux/386
+keeps the 32-bit layouts and native comparison path. Windows/386
+executions described in earlier sections are historical evidence.
+The weighted project estimate remains **79%**.
+
 ### Earned campaign replay of the item effect changes
 
 The `a43fd4a31` macOS client passed all 29 individual campaign cases

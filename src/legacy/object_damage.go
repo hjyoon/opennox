@@ -122,18 +122,6 @@ func nox_object_call_damage_native(
 	)))
 }
 
-func fireProtectionCall4DFE40(s *server.Server, target *server.Object) float64 {
-	return s.FireProtection4DFE40(target, server.FireProtectionRuntime4DFE40{
-		FireProtectEngage: C.sub_4DFD10,
-	})
-}
-
-func electricProtectionCall4DFF40(s *server.Server, target *server.Object) float64 {
-	return s.ElectricProtection4DFF40(target, server.ElectricProtectionRuntime4DFF40{
-		ElectricProtectEngage: C.nox_xxx_buff_4DFD80,
-	})
-}
-
 func defaultDamageWorldRuntime4E0B30(s *server.Server) server.DefaultDamageWorldRuntime4E0B30 {
 	return server.DefaultDamageWorldRuntime4E0B30{
 		Frame:         s.Frame,

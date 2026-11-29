@@ -6,7 +6,6 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -40,8 +39,6 @@ func nox_xxx_netSendUnMonitorCrea_4D92A0(recipient C.int, raw *C.uint32_t) C.int
 
 //export nox_xxx_netReportStatsSpeed_4D9360
 func nox_xxx_netReportStatsSpeed_4D9360(recipient C.int, unit *nox_object_t, status C.char, speedBits C.int) C.int {
-	packet := [8]byte{0: byte(netmsg.MSG_REPORT_STAT_MODIFIER), 7: byte(status)}
-	binary.LittleEndian.PutUint16(packet[1:3], uint16(server.ObjectNetCode(asObjectS(unit))))
-	binary.LittleEndian.PutUint32(packet[3:7], uint32(speedBits))
+	packet := creatureSpeedPacket4D9360(asObjectS(unit), byte(status), uint32(speedBits))
 	return sendImportantPacketBytes(recipient, packet[:], true, false)
 }

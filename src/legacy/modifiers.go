@@ -54,12 +54,6 @@ var (
 	Nox_xxx_blueFREffect_4E05F0   func(a1 unsafe.Pointer, a2p, a3p, a4p *server.Object)
 )
 
-// PoisonProtectEffectPointer4DFDE0 exposes only the identity compared by the
-// restored poison-protection traversal. The ABI32 effect is never invoked.
-func PoisonProtectEffectPointer4DFDE0() unsafe.Pointer {
-	return C.nox_xxx_checkPoisonProtectEnch_4DFDE0
-}
-
 // Nox_xxx_itemCheckReadinessEffect_4E0960 restores the modifier lookup without
 // sending the native item or ModifierEff pointers through the ABI32 C body.
 // Readiness effects occupy the two enchantment modifier slots.
@@ -95,44 +89,6 @@ func RecoilEffectPointer4E0640() unsafe.Pointer {
 // by GAME.EXE 00539F40 before its native-width adapter applies the effect.
 func ProjectileSpeedEffectPointer4E09B0() unsafe.Pointer {
 	return C.nox_xxx_effectProjectileSpeed_4E09B0
-}
-
-func modifierEngagePointerNative4DFBB0(flag byte) unsafe.Pointer {
-	switch flag {
-	case 8:
-		return C.sub_4DFB50
-	case 16:
-		return C.nox_xxx_effectSpeedEngage_4DFC30
-	case 1:
-		return C.sub_4DFD10
-	case 4:
-		return C.nox_xxx_buff_4DFD80
-	case 2:
-		return C.nox_xxx_checkPoisonProtectEnch_4DFDE0
-	case 32:
-		return C.sub_4E0140
-	default:
-		return nil
-	}
-}
-
-func modifierDisengagePointerNative4DFBB0(flag byte) unsafe.Pointer {
-	switch flag {
-	case 8:
-		return C.sub_4DFB80
-	case 16:
-		return C.nox_xxx_effectSpeedDisengage_4DFCA0
-	case 1:
-		return C.nox_xxx_modifFireProtection_4DFD40
-	case 4:
-		return C.sub_4DFDB0
-	case 2:
-		return C.sub_4DFE10
-	case 32:
-		return C.sub_4E0170
-	default:
-		return nil
-	}
 }
 
 //export nox_modifier_getColorRGB
@@ -436,18 +392,6 @@ func init() {
 	server.RegisterNativeModifUpdateEffect("ContinualReplenishmentUpdate", C.nox_xxx_attribContinualReplen_4E02C0,
 		server.ModEffectParseInt, continualReplenishmentEffectCall4E02C0)
 
-	registerNativeModifEngageEffect("BrillianceEngage", C.sub_4DFB50, server.ModEffectParseInt, sub_4DFB50)
-	registerNativeModifEngageEffect("BrillianceDisengage", C.sub_4DFB80, server.ModEffectParseInt, sub_4DFB80)
-	registerNativeModifEngageEffect("SpeedEngage", C.nox_xxx_effectSpeedEngage_4DFC30, server.ModEffectParseFloat, nox_xxx_effectSpeedEngage_4DFC30)
-	registerNativeModifEngageEffect("SpeedDisengage", C.nox_xxx_effectSpeedDisengage_4DFCA0, server.ModEffectParseFloat, nox_xxx_effectSpeedDisengage_4DFCA0)
-	registerNativeModifEngageEffect("FireProtectEngage", C.sub_4DFD10, server.ModEffectParseFloat, sub_4DFD10)
-	registerNativeModifEngageEffect("FireProtectDisengage", C.nox_xxx_modifFireProtection_4DFD40, server.ModEffectParseFloat, nox_xxx_modifFireProtection_4DFD40)
-	registerNativeModifEngageEffect("LightningProtectEngage", C.nox_xxx_buff_4DFD80, server.ModEffectParseFloat, nox_xxx_buff_4DFD80)
-	registerNativeModifEngageEffect("LightningProtectDisengage", C.sub_4DFDB0, server.ModEffectParseFloat, sub_4DFDB0)
-	registerNativeModifEngageEffect("PoisonProtectEngage", C.nox_xxx_checkPoisonProtectEnch_4DFDE0, server.ModEffectParseFloat, nox_xxx_checkPoisonProtectEnch_4DFDE0)
-	registerNativeModifEngageEffect("PoisonProtectDisengage", C.sub_4DFE10, server.ModEffectParseFloat, sub_4DFE10)
-	registerNativeModifEngageEffect("RegenerationEngage", C.sub_4E0140, nil, sub_4E0140)
-	registerNativeModifEngageEffect("RegenerationDisengage", C.sub_4E0170, nil, sub_4E0170)
 }
 
 //export nox_xxx_modifGetDescById_413330

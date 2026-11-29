@@ -29,6 +29,6 @@ func nox_xxx_getPoisonDmg_4E0040(unit *nox_object_t) C.double {
 		return 0
 	}
 	return C.double(GetServer().S().PoisonProtection4E0040(asObjectS(unit), server.PoisonProtectionRuntime4E0040{
-		PoisonProtectEngage: C.nox_xxx_checkPoisonProtectEnch_4DFDE0,
+		PoisonProtectEngage: PoisonProtectEffectPointer4DFDE0(),
 	}))
 }

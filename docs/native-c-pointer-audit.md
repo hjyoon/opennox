@@ -4064,6 +4064,20 @@ references across 113 names.
   the harpoon, zero-health, deletion, observer, and quest reward
   cases. Both public C entries still call the same implementations.
 
+### Elemental protection and shield services
+
+- All six modifier engage/disengage pairs use Go implementations.
+  The C ABI keeps the stock callback identities, and Go-only builds
+  register distinct identities for the same effects. The refcount-like
+  inventory check keeps an effect active while equipment still supplies
+  it. The fire nil-item and regeneration non-player gates remain.
+- Speed reports keep their binary32 rounding and non-sequenced reliable
+  packet before the sound. Fire, electricity, poison, and shield damage
+  use the existing typed protection and damage paths.
+- Strict modifier, elemental, poison and shield tests passed. Stock
+  poison was applied and then cleared through an antidote, the spell,
+  and the mushroom, with the expected item consumption and confusion.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

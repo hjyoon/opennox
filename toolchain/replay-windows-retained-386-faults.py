@@ -66,10 +66,13 @@ with zipfile.ZipFile(archive) as bundle:
 
 fixture_artifacts = report / 'native-fixture-artifacts'
 fixture_artifacts.mkdir()
+profile = os.environ.get('RETAINED_386_FAULT_PROFILE', 'retained-386-faults')
 environment = dict(os.environ, GOTOOLCHAIN='local', GOARCH='386', CGO_ENABLED='1',
                    GOGC='100', GODEBUG='', GOMAXPROCS='2',
                    OPENNOX_LOCAL_TEST_ARTIFACTS=str(fixture_artifacts))
 environment.pop('GOEXPERIMENT', None)
+if profile == 'retained-386-readiness':
+    environment.pop('GOMAXPROCS')
 compiler = Path(environment['CC'])
 assert compiler.name == 'i686-w64-mingw32-clang.exe' and compiler.is_file()
 assert environment['CGO_CFLAGS'] == '-O2 -g'
@@ -123,9 +126,13 @@ def replay(label, package, pattern, count=1, gc='100', *, runtime_env=None, time
     print(json.dumps(row), flush=True)
 
 
-profile = os.environ.get('RETAINED_386_FAULT_PROFILE', 'retained-386-faults')
 damage_pattern = '^TestDamagePredicatesInitialMemory4E1400$'
-if profile == 'retained-386-damage':
+focused = {
+    'retained-386-damage': ('legacy-damage', damage_pattern, 10),
+    'retained-386-readiness': ('legacy-readiness', '^TestReadinessRawInitialMemory4E0960$', 50),
+}
+if profile in focused:
+    prefix, pattern, repetitions = focused[profile]
     for label, gc, debug in (
         ('ordinary-gc', '100', ''),
         ('gc-stress', '10', ''),
@@ -133,7 +140,7 @@ if profile == 'retained-386-damage':
         ('fixed-stack', '10', 'gcshrinkstackoff=1'),
         ('synchronous-preemption-fixed-stack', '10', 'asyncpreemptoff=1,gcshrinkstackoff=1'),
     ):
-        replay('legacy-damage-' + label, 'legacy', damage_pattern, count=10, gc=gc,
+        replay(prefix + '-' + label, 'legacy', pattern, count=repetitions, gc=gc,
                runtime_env=dict(environment, GODEBUG=debug), timeout=90)
 else:
     gate_env = dict(environment)

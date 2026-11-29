@@ -10,7 +10,7 @@ on:
       profiles:
         description: Diagnostic profile. Retained 386 profiles require retained_artifact_id.
         type: choice
-        options: [checks, report, checkptr, gccheckmark, race, retained-386-faults, retained-386-damage]
+        options: [checks, report, checkptr, gccheckmark, race, retained-386-faults, retained-386-damage, retained-386-readiness]
         default: checks
       retained_artifact_id:
         description: Optional retained native artifact; replay exact executables without rebuilding
@@ -232,7 +232,7 @@ jobs:
           go-version: ${{ steps.retained_go.outputs.version }}
           cache: false
       - name: Restore original 386 compiler for retained independent C probes
-        if: ${{ inputs.retained_entry_probe || inputs.profiles == 'retained-386-faults' || inputs.profiles == 'retained-386-damage' }}
+        if: ${{ inputs.retained_entry_probe || inputs.profiles == 'retained-386-faults' || inputs.profiles == 'retained-386-damage' || inputs.profiles == 'retained-386-readiness' }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -293,7 +293,7 @@ jobs:
           assert artifact['workflow_run']['head_sha'] == source
           assert not artifact['expired']
           (report/'original-artifact.json').write_text(json.dumps(artifact, indent=2))
-          if os.environ['RETAINED_386_FAULT_PROFILE'] in ('retained-386-faults', 'retained-386-damage'):
+          if os.environ['RETAINED_386_FAULT_PROFILE'] in ('retained-386-faults', 'retained-386-damage', 'retained-386-readiness'):
               assert artifact['name'] == 'opennox-server-windows-386'
               runner = report/'replay-windows-retained-386-faults.py'
               runner.write_bytes(subprocess.check_output([

@@ -1,23 +1,19 @@
 package alloc
 
-/*
-#include <stdint.h>
-#include <windows.h>
-static void* nox_fixture_alloc_high(size_t size) {
- void*p=VirtualAlloc(NULL,size,MEM_RESERVE|MEM_COMMIT|MEM_TOP_DOWN,PAGE_READWRITE);
- if(p&&(uintptr_t)p<=UINT32_MAX){VirtualFree(p,0,MEM_RELEASE);return NULL;}
- return p;
-}
-static int nox_fixture_free_high(void*p) { return VirtualFree(p,0,MEM_RELEASE)!=0; }
-*/
-import "C"
+import (
+	"unsafe"
 
-import "unsafe"
+	"golang.org/x/sys/windows"
+)
 
 func mallocHighMapping(size uintptr) (unsafe.Pointer, func()) {
-	ptr := C.nox_fixture_alloc_high(C.size_t(size))
-	return ptr, func() {
-		if C.nox_fixture_free_high(ptr) == 0 {
+	addr, _ := windows.VirtualAlloc(0, size, windows.MEM_RESERVE|windows.MEM_COMMIT|windows.MEM_TOP_DOWN, windows.PAGE_READWRITE)
+	if addr != 0 && addr <= uintptr(^uint32(0)) {
+		_ = windows.VirtualFree(addr, 0, windows.MEM_RELEASE)
+		addr = 0
+	}
+	return PointerFromNativeWord(addr), func() {
+		if err := windows.VirtualFree(addr, 0, windows.MEM_RELEASE); err != nil {
 			panic("cannot release high native mapping")
 		}
 	}

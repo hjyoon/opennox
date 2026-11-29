@@ -1,0 +1,175 @@
+package legacy
+
+import (
+	"math"
+	"unsafe"
+
+	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/server"
+)
+
+const mapGenMonsterSpread522810 float32 = 0.95
+
+func mapGenPointOccupied5227B0(head uint32, point *types.Pointf, resolve func(uint32) *mapGenOccupiedRect5227B0) bool {
+	for head != 0 {
+		rect := resolve(head)
+		if rect == nil {
+			return false
+		}
+		b := rect.bounds
+		// The original upper-bound branch accepts an unordered comparison.
+		if point.X >= b[0] && !(point.X > b[2]) && point.Y >= b[1] && !(point.Y > b[3]) {
+			return true
+		}
+		head = rect.next
+	}
+	return false
+}
+
+func mapGenPointOffset5226D0(offset float64, scale, center float32) float32 {
+	scaled := mulFloat64TowardZero(offset, float64(scale))
+	return storeFloat32TowardZero(addFloat64TowardZero(scaled, float64(center)))
+}
+
+func mapGenRoomHalfSum5226D0(a, b float32) float32 {
+	value := addFloat64TowardZero(float64(a), float64(b))
+	return storeFloat32TowardZero(value * 0.5)
+}
+
+func mapGenRoomHalfDifference5226D0(a, b float32) float32 {
+	// x87 subtraction propagates the NaN operand with its sign unchanged.
+	if !math.IsNaN(float64(b)) {
+		b = -b
+	}
+	return mapGenRoomHalfSum5226D0(a, b)
+}
+
+func mapGenFindFreePoint5226D0(bounds [4]float32, scale float32, point *types.Pointf,
+	random func(float32, float32) float64, occupied func(*types.Pointf) bool) bool {
+	centerX := mapGenRoomHalfSum5226D0(bounds[0], bounds[2])
+	centerY := mapGenRoomHalfSum5226D0(bounds[1], bounds[3])
+	halfWidth := mapGenRoomHalfDifference5226D0(bounds[2], bounds[0])
+	halfHeight := mapGenRoomHalfDifference5226D0(bounds[3], bounds[1])
+	for i := 0; i < 10; i++ {
+		point.X = mapGenPointOffset5226D0(random(-halfWidth, halfWidth), scale, centerX)
+		point.Y = mapGenPointOffset5226D0(random(-halfHeight, halfHeight), scale, centerY)
+		if !occupied(point) {
+			return true
+		}
+	}
+	return false
+}
+
+type mapGenRoomMonsterRuntime522810 struct {
+	find           func(float32, *types.Pointf) bool
+	selectType     func()
+	place          func(*types.Pointf) *server.Object
+	angle          func(*types.Pointf) int
+	directionIndex func(int) int
+	orient         func(*server.Object, int)
+}
+
+func mapGenSpawnRoomMonster522810(bounds [4]float32, rt mapGenRoomMonsterRuntime522810) *server.Object {
+	centerX := mapGenRoomHalfSum5226D0(bounds[2], bounds[0])
+	centerY := mapGenRoomHalfSum5226D0(bounds[3], bounds[1])
+	var point types.Pointf
+	if !rt.find(mapGenMonsterSpread522810, &point) {
+		return nil
+	}
+	rt.selectType()
+	spawned := rt.place(&point)
+	if spawned != nil && spawned.Class().Has(object.ClassMonster) {
+		direction := types.Pointf{
+			X: storeFloat32TowardZero(addFloat64TowardZero(float64(centerX), -float64(point.X))),
+			Y: storeFloat32TowardZero(addFloat64TowardZero(float64(centerY), -float64(point.Y))),
+		}
+		rt.orient(spawned, rt.directionIndex(rt.angle(&direction)))
+	}
+	return spawned
+}
+
+func mapGenOrientObject527C60(unit *server.Object, direction int32,
+	reduce func(int32) int32, angle func(int32) int32) bool {
+	if unit == nil || unit.UpdateData == nil {
+		return false
+	}
+	if unit.Class().Has(object.ClassMonster) {
+		update := unit.UpdateDataMonster()
+		facing := angle(reduce(direction))
+		update.Direction94 = uint32(facing)
+		unit.Direction1 = server.Dir16(facing)
+		return true
+	}
+	if !unit.Class().Has(object.ClassDoor) {
+		return false
+	}
+	var facing int32
+	switch direction {
+	case 1:
+		facing = 0
+	case 3:
+		facing = 24
+	case 5:
+		facing = 8
+	case 7:
+		facing = 16
+	default:
+		return false
+	}
+	update := unit.UpdateDataDoor()
+	update.CurrentDirection = facing
+	update.TargetDirection = facing
+	update.SyncedDirection = facing
+	return true
+}
+
+func mapGenRoomBounds5226D0(room *mapgenDecorByte) [4]float32 {
+	raw := (*mapgenRoomGeometry)(unsafe.Pointer(room)).bounds
+	var bounds [4]float32
+	for i, value := range raw {
+		bounds[i] = math.Float32frombits(uint32(value))
+	}
+	return bounds
+}
+
+func mapGenRoomOccupied5227B0(room *mapgenDecorByte, point *types.Pointf) bool {
+	return mapGenPointOccupied5227B0(*mapgenRoomRectList(unsafe.Pointer(room)), point, mapGenResolveOccupiedRect)
+}
+
+func mapgenFindRoomPoint(room *mapgenDecorByte, scale float32, point *types.Pointf) bool {
+	if room == nil || point == nil {
+		return false
+	}
+	return mapGenFindFreePoint5226D0(mapGenRoomBounds5226D0(room), scale, point, mapgenRandomFloat,
+		func(point *types.Pointf) bool { return mapGenRoomOccupied5227B0(room, point) })
+}
+
+func spawnMapgenRoomMonster(room *mapgenDecorByte, name string) *server.Object {
+	return mapGenSpawnRoomMonster522810(mapGenRoomBounds5226D0(room), mapGenRoomMonsterRuntime522810{
+		find: func(scale float32, point *types.Pointf) bool {
+			return mapgenFindRoomPoint(room, scale, point)
+		},
+		selectType: func() { selectMapgenObjectType(name) },
+		place: func(point *types.Pointf) *server.Object {
+			return spawnMapgenObject((*mapgenWorldPoint)(unsafe.Pointer(point)))
+		},
+		angle:          func(direction *types.Pointf) int { return int(server.DirFromVec(*direction)) },
+		directionIndex: func(angle int) int { return int(server.DirectionOctant509EA0(int32(angle))) },
+		orient:         func(unit *server.Object, direction int) { orientMapgenObject(unit, int32(direction)) },
+	})
+}
+
+func orientMapgenObject(unit *server.Object, direction int32) bool {
+	return mapGenOrientObject527C60(unit, direction, mapgenOrientationDirection, func(index int32) int32 {
+		return int32(server.DirectionIndexToAngle509E90(index))
+	})
+}
+
+func mapgenOrientationDirection(direction int32) int32 {
+	directions := [...]int32{3, 0, 1, 6, -1, 2, 7, 8, 5}
+	if direction < 0 || int(direction) >= len(directions) {
+		return -1
+	}
+	return directions[direction]
+}

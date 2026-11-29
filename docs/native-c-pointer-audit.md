@@ -4987,6 +4987,14 @@ attacks, polygon entry and sounds are available to both build modes.
 The archived polygon conversion and native monster composition, facing,
 and idle-sound tests pass under Go 1.27.4 strict pointer checks.
 
+### Go generated object placement and orientation
+
+Object selection and placement use the server's Go type registry and
+object lifetime methods. Door recognition keeps the registered XFER
+identity, and position, extent, and orientation keep the original
+width and rounding. Strict transform, object placement, and orientation
+tests passed against the native entries.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

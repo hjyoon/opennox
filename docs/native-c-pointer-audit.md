@@ -3197,6 +3197,20 @@ the pause menu. The host ambient replay checks all 54 stock emitter
 types, continuous and random-delay playback, distance stop, and
 release of both controlled owners on ordinary drawable deletion.
 
+### Server services and clock declarations
+
+The Go server service and script VM interfaces now build independently
+of their C exports. Both builds use the same frame, tick-rate, and
+platform tick hooks. The cgo-disabled clock test reads the live Go
+world at zero, the unsigned limit, and the signed boundary. Strict
+tests also pass the four-timer original fixture and its C entries.
+
+The Go 1.27.4 cgo-disabled dedicated build reports 425 unresolved
+references across 274 names, down from 581 references across 281
+names. The remaining errors include the audio backend and inventory
+transfer dependencies. The cgo server starts on So_Beach, switches
+to Estate, Trilevel, and Estate, and exits through the console.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

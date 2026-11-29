@@ -12,19 +12,11 @@ import (
 
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/server"
-	"github.com/opennox/opennox/v1/server/noxscript"
 )
 
 var (
 	Nox_script_readWriteZzz_541670 func(cpath, cpath2, cdst *byte) int
 )
-
-type NoxScript interface {
-	noxscript.VM
-	ActResolveObjs()
-	ScriptToObject(h int) *server.Object
-	ScriptCallback(b *server.ScriptCallback, caller, trigger *server.Object, eventCode server.ScriptEventType) unsafe.Pointer
-}
 
 //export nox_script_activatorResolveObjs_51B0C0
 func nox_script_activatorResolveObjs_51B0C0() {

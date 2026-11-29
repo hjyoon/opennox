@@ -10,11 +10,6 @@ import (
 	"github.com/opennox/libs/platform"
 )
 
-var (
-	PlatformTicks          func() uint64
-	Nox_ticks_reset_416D40 func()
-)
-
 // GAME.EXE 0040200D consumes a uint32 CRT state and returns only bits 16..30.
 // Its two live consumers are the classic generator's integer/float helpers;
 // an arbitrary Go RandInt value can put prefab coordinates outside the map.

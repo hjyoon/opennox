@@ -1,17 +1,7 @@
 package legacy
 
-/*
-#include "defs.h"
-#include "GAME1_1.h"
-#include "GAME3_3.h"
-#include "GAME4_1.h"
-#include "GAME4_2.h"
-*/
-import "C"
-
 import (
 	"github.com/opennox/libs/object"
-	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/server"
 )
@@ -67,39 +57,4 @@ func npcArmorDequipShieldConflicts53E520(owner *server.Object) {
 		}
 		weapon = next
 	}
-}
-
-func monsterGeneratorRuntime54E930() server.MonsterGeneratorRuntime54E930 {
-	outer := GetServer()
-	return server.MonsterGeneratorRuntime54E930{
-		QuestStage: func() uint32 {
-			return uint32(Nox_game_getQuestStage_4E3CC0())
-		},
-		QuestGroup:           Nox_xxx_getQuestStage_51A930,
-		MapTileAllowTeleport: mapTileAllowTeleport411A90,
-		CreateAt: func(object, owner *server.Object, position types.Pointf) {
-			outer.CreateObjectAt(object, owner, position)
-		},
-		ScriptCallback: func(
-			callback *server.ScriptCallback,
-			caller, trigger *server.Object,
-			event server.ScriptEventType,
-		) {
-			outer.NoxScriptC().ScriptCallback(callback, caller, trigger, event)
-		},
-		SendSpawnFX: func(values [4]int32, length int16) {
-			server.SendGeneratorSpawnFXNative523830(values, uint16(length), pointFXRuntimeForCall522FF0())
-		},
-		InventoryPut: func(owner, item *server.Object, report int32) {
-			inventoryPutImpl4F3070(owner, item, report != 0)
-		},
-		EquipWeapon:       npcWeaponEquipNative53A2C0,
-		EquipArmor:        npcArmorEquipNative53E520,
-		QuestHealthFactor: func() float64 { return questParameterFloat(questHealthScale) },
-		FloatToInt:        server.X87TruncateSignedDWORD419A70,
-	}
-}
-
-var monsterGeneratorUpdateCall54E930 = func(object *server.Object) {
-	GetServer().S().MonsterGeneratorUpdate54E930(object, monsterGeneratorRuntime54E930())
 }

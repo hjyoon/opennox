@@ -9,33 +9,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/types"
-
-	"github.com/opennox/opennox/v1/server"
 )
-
-func pentagramUpdateRuntime53BEF0() server.PentagramUpdateRuntime53BEF0 {
-	return server.PentagramUpdateRuntime53BEF0{
-		Teleport: func(obj *server.Object, destination *types.Pointf) {
-			teleportToMBObject4E7190(obj, func(got *server.Object) {
-				Nox_xxx_unitMove_4E7010(got, *destination)
-			})
-		},
-	}
-}
-
-func teleportPentagramUpdateCall53BEF0(pentagram *server.Object) int32 {
-	return GetServer().S().TeleportPentagramUpdate53BEF0(
-		pentagram,
-		pentagramUpdateRuntime53BEF0(),
-	)
-}
-
-func invisiblePentagramUpdateCall53C0C0(pentagram *server.Object) int32 {
-	return GetServer().S().InvisiblePentagramUpdate53C0C0(
-		pentagram,
-		pentagramUpdateRuntime53BEF0(),
-	)
-}
 
 //export nox_xxx_updateTeleportPentagram_53BEF0
 func nox_xxx_updateTeleportPentagram_53BEF0(pentagram *C.nox_object_t) C.int {

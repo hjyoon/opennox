@@ -16,22 +16,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func obeliskUpdateRuntime53C580() server.ObeliskUpdateRuntime53C580 {
-	return server.ObeliskUpdateRuntime53C580{
-		ReplenishmentEffect: C.nullsub_36,
-		ProtectMana: func(token uint32, delta int16) {
-			addPlayerProtectedStat(token, uint32(delta))
-		},
-		ProtectPlayerHPMana: func(token uint32, value uint16) {
-			setPlayerProtectedStat(token, uint32(value))
-		},
-		ReportCharges: Nox_xxx_netReportCharges_4D82B0,
-	}
-}
-
-func obeliskUpdateCall53C580(obelisk *server.Object) {
-	GetServer().S().ObeliskUpdate53C580(obelisk, obeliskUpdateRuntime53C580())
-}
+var obeliskReplenishmentEffectID = C.nullsub_36
 
 //export nox_xxx_rechargeItem_53C520
 func nox_xxx_rechargeItem_53C520(item *nox_object_t, amount C.int) C.int {
@@ -64,5 +49,5 @@ func obeliskRechargeRateC53C940(item *server.Object) int32 {
 }
 
 func obeliskReplenishmentEffectC53C940() unsafe.Pointer {
-	return C.nullsub_36
+	return obeliskReplenishmentEffectID
 }

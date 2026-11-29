@@ -197,7 +197,7 @@ func TestThingIntegerReadsDecimalPrefixesAndAdvancesPastOverflow(t *testing.T) {
 	defer free()
 	_, reference := cfixture.CompareWideInteger(unsafe.Pointer(wide), 10, false)
 	overflow := int32(reference.Value)
-	arg := text
+	arg := (*byte)(unsafe.Pointer(text))
 	for _, want := range []struct {
 		value int32
 		rest  string
@@ -207,15 +207,15 @@ func TestThingIntegerReadsDecimalPrefixesAndAdvancesPastOverflow(t *testing.T) {
 		{overflow, " -9 no-number"},
 		{-9, " no-number"},
 	} {
-		got, next := scanThingInt(arg)
-		if got != want.value || GoString(next) != want.rest {
-			t.Fatalf("scan at %q = %d, %q, want %d, %q", GoString(arg), got, GoString(next), want.value, want.rest)
+		got, next := scanThingIntNative(arg)
+		if got != want.value || alloc.GoString(next) != want.rest {
+			t.Fatalf("scan at %q = %d, %q, want %d, %q", alloc.GoString(arg), got, alloc.GoString(next), want.value, want.rest)
 		}
 		arg = next
 	}
 	for _, input := range []string{" no-number", " \v-", "\x00+12"} {
 		invalid := CString(input)
-		got, next := scanThingInt(invalid)
+		got, next := scanThingIntNative((*byte)(unsafe.Pointer(invalid)))
 		StrFree(invalid)
 		if got != 0 || next != nil {
 			t.Errorf("scan at %q = %d, %p, want 0, nil", input, got, next)

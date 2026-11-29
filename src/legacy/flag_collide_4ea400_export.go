@@ -16,25 +16,9 @@ import (
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/internal/netlist"
+
 	"github.com/opennox/opennox/v1/server"
 )
-
-func flagPickupBroadcastInform4DA180(s *server.Server, packet []byte) {
-	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
-		if player.PlayerUnit != nil {
-			s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, packet)
-		}
-	}
-}
-
-func flagPickupInformOne4DA180(s *server.Server, code, value uint32) {
-	var packet [6]byte
-	packet[0] = byte(netmsg.MSG_INFORM)
-	packet[1] = byte(code)
-	binary.LittleEndian.PutUint32(packet[2:], value)
-	flagPickupBroadcastInform4DA180(s, packet[:])
-}
 
 func flagPickupInformTwo4DA180(s *server.Server, code, first, second uint32) {
 	var packet [10]byte

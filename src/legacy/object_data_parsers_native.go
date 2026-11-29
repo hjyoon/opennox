@@ -9,9 +9,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/common/sound"
-	"github.com/opennox/opennox/v1/internal/legacycrt"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -33,70 +30,6 @@ func sub_536260(args *C.char, output unsafe.Pointer) C.int {
 	return C.int(bool2int(parseWandUse536260(wandParserNativeTokens(args), (*server.WandUseData)(output))))
 }
 
-//export sub_5364E0
-func sub_5364E0(args *C.char, output unsafe.Pointer) C.int {
-	data := (*server.SkullUpdateData)(output)
-	if name, _ := scanThingWord(GoString(args)); name != "" {
-		alloc.StrCopyZero(data.ProjectileName[:], name)
-	}
-	data.ProjectileType = 0
-	return 1
-}
-
-//export sub_536550
-func sub_536550(args *C.char, output *C.uint32_t) C.int {
-	data := (*server.PushUpdateData53B030)(unsafe.Pointer(output))
-	if radius, rest, ok := legacycrt.ScanFloat32(GoString(args)); ok {
-		data.Radius = radius
-		if force, _, ok := legacycrt.ScanFloat32(rest); ok {
-			data.Force = force
-		}
-	}
-	data.RadiusCopy = data.Radius
-	return 1
-}
-
-func scanThingInt(args *C.char) (int32, *C.char) {
-	value, consumed := scanLegacyLongDecimal((*byte)(unsafe.Pointer(args)))
-	if consumed == 0 {
-		return 0, nil
-	}
-	return int32(value), (*C.char)(unsafe.Add(unsafe.Pointer(args), consumed))
-}
-
-//export sub_536580
-func sub_536580(args *C.char, output *C.int32_t) C.int {
-	data := (*[3]int32)(unsafe.Pointer(output))
-	for i := range data {
-		value, next := scanThingInt(args)
-		if next == nil {
-			break
-		}
-		data[i], args = value, next
-	}
-	return 1
-}
-
-//export sub_5365B0
-func sub_5365B0(args *C.char, output unsafe.Pointer) C.int {
-	data := (*server.TriggerUpdateData)(output)
-	if name, next := nextCollideSpaceToken(args); name != "" {
-		data.SoundActivate = uint32(sound.ByName(name))
-		if other, _ := nextCollideSpaceToken(next); other != "" {
-			data.SoundDeactivate = uint32(sound.ByName(other))
-		}
-	}
-	return 1
-}
-
-//export sub_536600
-func sub_536600(args *C.char, output *C.int32_t) C.int {
-	if value, next := scanThingInt(args); next != nil {
-		*output = C.int32_t(value)
-	}
-	return 1
-}
-
 //export nox_xxx_spellTurnUndeadUpdate_531410
 func nox_xxx_spellTurnUndeadUpdate_531410() C.int {
 	return 0
@@ -114,5 +47,35 @@ func nox_xxx_unitIsMimic_534840(unit *nox_object_t) C.int {
 //export sub_536B40
 func sub_536B40(args *C.char, output unsafe.Pointer) C.int {
 	parseObjectDeathText(GoString(args), (*server.CreateSpawnObjectDeathData54E010)(output))
+	return 1
+}
+
+//export sub_5364E0
+func sub_5364E0(args *C.char, output unsafe.Pointer) C.int {
+	parseUpdateSkull((*byte)(unsafe.Pointer(args)), (*server.SkullUpdateData)(unsafe.Pointer(output)))
+	return 1
+}
+
+//export sub_536550
+func sub_536550(args *C.char, output *C.uint32_t) C.int {
+	parseUpdatePush((*byte)(unsafe.Pointer(args)), (*server.PushUpdateData53B030)(unsafe.Pointer(output)))
+	return 1
+}
+
+//export sub_536580
+func sub_536580(args *C.char, output *C.int32_t) C.int {
+	parseUpdateLoopDamage((*byte)(unsafe.Pointer(args)), (*[3]int32)(unsafe.Pointer(output)))
+	return 1
+}
+
+//export sub_5365B0
+func sub_5365B0(args *C.char, output unsafe.Pointer) C.int {
+	parseUpdateTrigger((*byte)(unsafe.Pointer(args)), (*server.TriggerUpdateData)(unsafe.Pointer(output)))
+	return 1
+}
+
+//export sub_536600
+func sub_536600(args *C.char, output *C.int32_t) C.int {
+	parseUpdateLifetime((*byte)(unsafe.Pointer(args)), (*int32)(unsafe.Pointer(output)))
 	return 1
 }

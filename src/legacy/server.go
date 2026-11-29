@@ -163,9 +163,6 @@ func Nox_xxx_allocHitArray_5486D0() {
 func Nox_xxx_collSysAddCollision_548630(first *server.Object, second uintptr, normal types.Pointf) {
 	C.nox_xxx_collSysAddCollision_548630(asObjectC(first), C.uintptr_t(second), (*C.float2)(unsafe.Pointer(&normal)))
 }
-func Sub_548B60() {
-	C.sub_548B60()
-}
 func Nox_xxx_collide_548740() {
 	C.nox_xxx_collide_548740()
 }

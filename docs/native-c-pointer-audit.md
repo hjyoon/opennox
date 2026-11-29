@@ -4462,6 +4462,23 @@ Fourteen object death handlers and the create and spawn data parser use their ty
 
 Strict linked tests covered stock-style object death, player packets, Quest loss, and the native trade ownership check. Stock gameplay reproduced chest and barrel releases, polyp cloud, marker and boulder effects, and the monster-generator death. Player death passed in both the hosted match and Quest scenarios.
 
+### Go object update registration and runtimes
+
+The stock object update table registers 53 names and 54 distinct callback
+identities including the alternate MonsterIdle entry. The cgo ABI uses the
+original addresses. The Go-only table assigns one stable address to each
+distinct entry and dispatches to the same typed runtime. The port also moves
+the door queue, elevator and trigger services, parser bindings, NPC armor
+setup, and projectile and generator update adapters into Go-only files.
+
+The original Nox door and projectile paths retain x87 rounding, signed
+decimal parsing, the host C long width, and the distinction between consumed
+input and successful numeric conversion. Go 1.27.4 strict pointer tests in
+legacy and server passed, including native object records and decimal prefix
+and overflow cases. Stock headless play verified the switch and secret-wall
+lifecycle, and the Polyp projectile's natural launch, collision, client and
+server HP, poison ticks, and client drawable.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

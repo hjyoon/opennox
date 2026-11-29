@@ -23,8 +23,6 @@ _Static_assert(_Generic(&nox_xxx_warcryStunMonsters_539B90, void (*)(void*, void
 */
 import "C"
 import (
-	"fmt"
-	"strings"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -36,32 +34,61 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Get_nox_xxx_updateTrigger_53B1B0() unsafe.Pointer {
-	return C.nox_xxx_updateTrigger_53B1B0
-}
-
-func Get_nox_xxx_updateElevator_53B5D0() unsafe.Pointer {
-	return C.nox_xxx_updateElevator_53B5D0
-}
-
-func Get_nox_xxx_updateElevatorShaft_53B380() unsafe.Pointer {
-	return C.nox_xxx_updateElevatorShaft_53B380
-}
-
-func Get_nox_xxx_updateTrapDoor_53DE80() unsafe.Pointer {
-	return C.nox_xxx_updateTrapDoor_53DE80
-}
-
-func Get_nox_xxx_updateSwitch_53B320() unsafe.Pointer {
-	return C.nox_xxx_updateSwitch_53B320
-}
-
-func Get_nox_xxx_updateToggle_53B060() unsafe.Pointer {
-	return C.nox_xxx_updateToggle_53B060
-}
-
-func Get_nox_xxx_updateLifetime_53B8F0() unsafe.Pointer {
-	return C.nox_xxx_updateLifetime_53B8F0
+var objectUpdateIDs = objectUpdateIdentities{
+	Player:              C.nox_xxx_updatePlayer_4F8100,
+	Projectile:          C.nox_xxx_updateProjectile_53AC10,
+	SpellProjectile:     C.nox_xxx_spellFlyUpdate_53B940,
+	AntiSpellProjectile: C.nox_xxx_updateAntiSpellProj_53BB00,
+	Door:                C.nox_xxx_updateDoor_53AC50,
+	Spark:               C.nox_xxx_updateSpark_53ADC0,
+	ProjectileTrail:     C.nox_xxx_updateProjTrail_53AEC0,
+	Push:                C.nox_xxx_updatePush_53B030,
+	Trigger:             C.nox_xxx_updateTrigger_53B1B0,
+	Toggle:              C.nox_xxx_updateToggle_53B060,
+	Monster:             C.nox_xxx_unitUpdateMonster_50A5C0,
+	LoopAndDamage:       C.sub_53B300,
+	Elevator:            C.nox_xxx_updateElevator_53B5D0,
+	ElevatorShaft:       C.nox_xxx_updateElevatorShaft_53B380,
+	PhantomPlayer:       C.nox_xxx_updatePhantomPlayer_53B860,
+	Obelisk:             C.nox_xxx_updateObelisk_53C580,
+	Lifetime:            C.nox_xxx_updateLifetime_53B8F0,
+	MagicMissile:        C.nox_xxx_updateMagicMissile_53BDA0,
+	Pixie:               C.nox_xxx_updatePixie_53CD20,
+	Skull:               C.nox_xxx_updateShootingTrap_54F9A0,
+	Pentagram:           C.nox_xxx_updateTeleportPentagram_53BEF0,
+	InvisiblePentagram:  C.nox_xxx_updateInvisiblePentagram_53C0C0,
+	Switch:              C.nox_xxx_updateSwitch_53B320,
+	Blow:                C.nox_xxx_updateBlow_53C160,
+	Mover:               C.nox_xxx_unitUpdateMover_54F740,
+	BlackPowderBarrel:   C.nox_xxx_updateBlackPowderBarrel_53C9A0,
+	OneSecondDie:        C.nox_xxx_updateOneSecondDie_53CB60_go,
+	WaterBarrel:         C.nox_xxx_updateWaterBarrel_53CB90,
+	SelfDestruct:        C.nox_xxx_updateSelfDestruct_53CC90,
+	BlackPowderBurn:     C.nox_xxx_updateBlackPowderBurn_53CCB0,
+	DeathBall:           C.nox_xxx_updateDeathBall_53D080,
+	DeathBallFragment:   C.nox_xxx_updateDeathBallFragment_53D220,
+	Moonglow:            C.nox_xxx_updateMoonglow_53D270,
+	SentryGlobe:         C.nox_xxx_updateSentryGlobe_510E60,
+	Telekinesis:         C.nox_xxx_updateTelekinesis_53D330,
+	Fist:                C.nox_xxx_updateFist_53D400,
+	MeteorShower:        C.nox_xxx_updateMeteorShower_53D5A0,
+	Meteor:              C.nox_xxx_meteorExplode_53D6E0,
+	ToxicCloud:          C.nox_xxx_updateToxicCloud_53D850,
+	SmallToxicCloud:     C.nox_xxx_updateSmallToxicCloud_53D960,
+	Arachnaphobia:       C.nox_xxx_updateArachnaphobia_53DA60,
+	Expire:              C.nox_xxx_updateExpire_53DB00_go,
+	Break:               C.nox_xxx_updateBreak_53DB30,
+	Open:                C.nox_xxx_updateOpen_53DBB0,
+	BreakAndRemove:      C.nox_xxx_updateBreakAndRemove_53DC30,
+	ChakramInMotion:     C.nox_xxx_updateChakramInMotion_53DCC0,
+	Flag:                C.nox_xxx_updateFlag_53DDF0,
+	TrapDoor:            C.nox_xxx_updateTrapDoor_53DE80,
+	Ball:                C.nox_xxx_updateGameBall_53DF40,
+	Crown:               C.nox_xxx_updateCrown_53E1D0,
+	UndeadKiller:        C.nox_xxx_updateUndeadKiller_53E190,
+	Harpoon:             C.nox_xxx_updateHarpoon_54F380,
+	MonsterGenerator:    C.nox_xxx_updateMonsterGenerator_54E930,
+	MonsterIdle:         C.nox_xxx___mkgmtime_538280,
 }
 
 // 189 native pointer slots plus one pointer-alignment unit on 64-bit targets.
@@ -77,182 +104,6 @@ var _ = [1]struct{}{}[monsterUpdateDataNativeSize-unsafe.Sizeof(server.MonsterUp
 const playerUpdateDataNativeSize = 556 + 25*(cgoABIPointerSize-4)
 
 var _ = [1]struct{}{}[playerUpdateDataNativeSize-unsafe.Sizeof(server.PlayerUpdateData{})]
-
-func init() {
-	_ = nox_xxx_updatePlayer_4F8100
-	server.RegisterObjectUpdateGo("PlayerUpdate", C.nox_xxx_updatePlayer_4F8100, func(obj *server.Object) {
-		Nox_xxx_updatePlayer_4F8100(obj)
-	}, unsafe.Sizeof(server.PlayerUpdateData{}))
-	_ = nox_xxx_updateProjectile_53AC10
-	server.RegisterObjectUpdateGo("ProjectileUpdate", C.nox_xxx_updateProjectile_53AC10, func(obj *server.Object) {
-		Nox_xxx_updateProjectile_53AC10(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("SpellProjectileUpdate", C.nox_xxx_spellFlyUpdate_53B940, spellProjectileUpdateCall53B940, unsafe.Sizeof(server.SpellProjectileUpdateData{}))
-	server.RegisterObjectUpdateGo("AntiSpellProjectileUpdate", C.nox_xxx_updateAntiSpellProj_53BB00, antiSpellProjectileUpdateCall53BB00, unsafe.Sizeof(server.MissileUpdateData{}))
-	server.RegisterObjectUpdateGo("DoorUpdate", C.nox_xxx_updateDoor_53AC50, doorUpdateCall53AC50, unsafe.Sizeof(server.DoorUpdateData{}))
-	server.RegisterObjectUpdateGo("SparkUpdate", C.nox_xxx_updateSpark_53ADC0, sparkUpdateCall53ADC0, unsafe.Sizeof(server.SparkUpdateData{}))
-	server.RegisterObjectUpdateGo("ProjectileTrailUpdate", C.nox_xxx_updateProjTrail_53AEC0, projectileTrailUpdateCall53AEC0, 0)
-	server.RegisterObjectUpdateGo("PushUpdate", C.nox_xxx_updatePush_53B030, func(obj *server.Object) {
-		pushUpdateCall53B030(obj)
-	}, unsafe.Sizeof(server.PushUpdateData53B030{}))
-	server.RegisterObjectUpdate("TriggerUpdate", C.nox_xxx_updateTrigger_53B1B0, unsafe.Sizeof(server.TriggerUpdateData{}))
-	server.RegisterObjectUpdate("ToggleUpdate", C.nox_xxx_updateToggle_53B060, 60)
-	server.RegisterObjectUpdateGo("MonsterUpdate", C.nox_xxx_unitUpdateMonster_50A5C0, func(obj *server.Object) {
-		Nox_xxx_unitUpdateMonster_50A5C0(obj)
-	}, unsafe.Sizeof(server.MonsterUpdateData{}))
-	server.RegisterObjectUpdateGo("LoopAndDamageUpdate", C.sub_53B300, server.LoopAndDamageUpdate53B300, 16)
-	server.RegisterObjectUpdate("ElevatorUpdate", C.nox_xxx_updateElevator_53B5D0, unsafe.Sizeof(server.ElevatorUpdateData{}))
-	server.RegisterObjectUpdate("ElevatorShaftUpdate", C.nox_xxx_updateElevatorShaft_53B380, unsafe.Sizeof(server.ElevatorShaftUpdateData{}))
-	server.RegisterObjectUpdateGo(
-		"PhantomPlayerUpdate",
-		C.nox_xxx_updatePhantomPlayer_53B860,
-		func(obj *server.Object) { phantomPlayerUpdateCall53B860(obj) },
-		unsafe.Sizeof(server.PhantomPlayerUpdateData{}),
-	)
-	server.RegisterObjectUpdateGo("ObeliskUpdate", C.nox_xxx_updateObelisk_53C580, obeliskUpdateCall53C580, unsafe.Sizeof(server.ObeliskUpdateData{}))
-	server.RegisterObjectUpdateGo(
-		"LifetimeUpdate",
-		C.nox_xxx_updateLifetime_53B8F0,
-		func(obj *server.Object) { lifetimeUpdateCall53B8F0(obj) },
-		unsafe.Sizeof(server.LifetimeUpdateData53B8F0{}),
-	)
-	server.RegisterObjectUpdateGo("MagicMissileUpdate", C.nox_xxx_updateMagicMissile_53BDA0, magicMissileUpdateCall53BDA0, unsafe.Sizeof(server.MissileUpdateData{}))
-	server.RegisterObjectUpdateGo("PixieUpdate", C.nox_xxx_updatePixie_53CD20, func(obj *server.Object) {
-		Nox_xxx_updatePixie_53CD20(obj)
-	}, unsafe.Sizeof(server.PixieUpdateData{}))
-	server.RegisterObjectUpdateGo(
-		"SkullUpdate",
-		C.nox_xxx_updateShootingTrap_54F9A0,
-		func(obj *server.Object) { skullUpdateCall54F9A0(obj) },
-		unsafe.Sizeof(server.SkullUpdateData{}),
-	)
-	server.RegisterObjectUpdateGo("PentagramUpdate", C.nox_xxx_updateTeleportPentagram_53BEF0, func(obj *server.Object) {
-		teleportPentagramUpdateCall53BEF0(obj)
-	}, unsafe.Sizeof(server.PentagramUpdateData{}))
-	server.RegisterObjectUpdateGo("InvisiblePentagramUpdate", C.nox_xxx_updateInvisiblePentagram_53C0C0, func(obj *server.Object) {
-		invisiblePentagramUpdateCall53C0C0(obj)
-	}, unsafe.Sizeof(server.PentagramUpdateData{}))
-	server.RegisterObjectUpdate("SwitchUpdate", C.nox_xxx_updateSwitch_53B320, 0)
-	server.RegisterObjectUpdateGo("BlowUpdate", C.nox_xxx_updateBlow_53C160, func(obj *server.Object) {
-		blowUpdateCall53C160(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo(
-		"MoverUpdate",
-		C.nox_xxx_unitUpdateMover_54F740,
-		func(obj *server.Object) { moverUpdateCall54F740(obj) },
-		unsafe.Sizeof(server.MoverUpdateData{}),
-	)
-	server.RegisterObjectUpdateGo("BlackPowderBarrelUpdate", C.nox_xxx_updateBlackPowderBarrel_53C9A0, func(obj *server.Object) {
-		blackPowderBarrelUpdateCall53C9A0(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("OneSecondDieUpdate", C.nox_xxx_updateOneSecondDie_53CB60_go, func(obj *server.Object) {
-		oneSecondDieUpdateCall53CB60(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("WaterBarrelUpdate", C.nox_xxx_updateWaterBarrel_53CB90, func(obj *server.Object) {
-		waterBarrelUpdateCall53CB90(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("SelfDestructUpdate", C.nox_xxx_updateSelfDestruct_53CC90, func(obj *server.Object) {
-		selfDestructUpdateCall53CC90(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("BlackPowderBurnUpdate", C.nox_xxx_updateBlackPowderBurn_53CCB0, func(obj *server.Object) {
-		blackPowderBurnUpdateCall53CCB0(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("DeathBallUpdate", C.nox_xxx_updateDeathBall_53D080, func(obj *server.Object) {
-		Nox_xxx_updateDeathBall_53D080(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("DeathBallFragmentUpdate", C.nox_xxx_updateDeathBallFragment_53D220, func(obj *server.Object) {
-		deathBallFragmentUpdateCall53D220(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("MoonglowUpdate", C.nox_xxx_updateMoonglow_53D270, func(obj *server.Object) {
-		moonglowUpdateCall53D270(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("SentryGlobeUpdate", C.nox_xxx_updateSentryGlobe_510E60, func(obj *server.Object) {
-		sentryGlobeUpdateCall510E60(obj)
-	}, unsafe.Sizeof(server.SentryUpdateData{}))
-	server.RegisterObjectUpdateGo("TelekinesisUpdate", C.nox_xxx_updateTelekinesis_53D330, func(obj *server.Object) {
-		telekinesisUpdateCall53D330(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("FistUpdate", C.nox_xxx_updateFist_53D400, func(obj *server.Object) {
-		fistUpdateCall53D400(obj)
-	}, unsafe.Sizeof(server.FistUpdateData{}))
-	server.RegisterObjectUpdateGo("MeteorShowerUpdate", C.nox_xxx_updateMeteorShower_53D5A0, func(obj *server.Object) {
-		meteorShowerUpdateCall53D5A0(obj)
-	}, unsafe.Sizeof(server.MeteorUpdateData{}))
-	server.RegisterObjectUpdateGo("MeteorUpdate", C.nox_xxx_meteorExplode_53D6E0, func(obj *server.Object) {
-		meteorUpdateCall53D6E0(obj)
-	}, unsafe.Sizeof(server.MeteorUpdateData{}))
-	server.RegisterObjectUpdateGo(
-		"ToxicCloudUpdate",
-		C.nox_xxx_updateToxicCloud_53D850,
-		func(obj *server.Object) { toxicCloudUpdateCall53D850(obj) },
-		unsafe.Sizeof(server.ToxicCloudUpdateData{}),
-	)
-	server.RegisterObjectUpdateGo(
-		"SmallToxicCloudUpdate",
-		C.nox_xxx_updateSmallToxicCloud_53D960,
-		func(obj *server.Object) { smallToxicCloudUpdateCall53D960(obj) },
-		unsafe.Sizeof(server.ToxicCloudUpdateData{}),
-	)
-	server.RegisterObjectUpdateGo("ArachnaphobiaUpdate", C.nox_xxx_updateArachnaphobia_53DA60, func(obj *server.Object) {
-		arachnaphobiaUpdateCall53DA60(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("ExpireUpdate", C.nox_xxx_updateExpire_53DB00_go, func(obj *server.Object) {
-		expireUpdateCall53DB00(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("BreakUpdate", C.nox_xxx_updateBreak_53DB30, func(obj *server.Object) {
-		breakUpdateCall53DB30(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("OpenUpdate", C.nox_xxx_updateOpen_53DBB0, func(obj *server.Object) {
-		GetServer().S().OpenUpdate53DBB0(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("BreakAndRemoveUpdate", C.nox_xxx_updateBreakAndRemove_53DC30, func(obj *server.Object) {
-		breakAndRemoveUpdateCall53DC30(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo(
-		"ChakramInMotionUpdate",
-		C.nox_xxx_updateChakramInMotion_53DCC0,
-		func(obj *server.Object) { chakramInMotionUpdateCall53DCC0(obj) },
-		unsafe.Sizeof(server.ChakramUpdateData{}),
-	)
-	server.RegisterObjectUpdateGo(
-		"FlagUpdate",
-		C.nox_xxx_updateFlag_53DDF0,
-		func(obj *server.Object) { _ = flagUpdateCall53DDF0(obj) },
-		unsafe.Sizeof(server.FlagUpdateData4EA490{}),
-	)
-	server.RegisterObjectUpdate("TrapDoorUpdate", C.nox_xxx_updateTrapDoor_53DE80, 0)
-	server.RegisterObjectUpdateGo(
-		"BallUpdate",
-		C.nox_xxx_updateGameBall_53DF40,
-		func(obj *server.Object) { gameBallUpdateCall53DF40(obj) },
-		unsafe.Sizeof(server.GameBallUpdateData4EA800{}),
-	)
-	server.RegisterObjectUpdateGo(
-		"CrownUpdate",
-		C.nox_xxx_updateCrown_53E1D0,
-		func(obj *server.Object) { crownUpdateCall53E1D0(obj) },
-		unsafe.Sizeof(server.CrownUpdateData{}),
-	)
-	server.RegisterObjectUpdateGo("UndeadKillerUpdate", C.nox_xxx_updateUndeadKiller_53E190, func(obj *server.Object) {
-		undeadKillerUpdateCall53E190(obj)
-	}, 0)
-	server.RegisterObjectUpdateGo("HarpoonUpdate", C.nox_xxx_updateHarpoon_54F380, func(obj *server.Object) {
-		Nox_xxx_updateHarpoon_54F380(obj)
-	}, 4)
-	server.RegisterObjectUpdateGo(
-		"MonsterGeneratorUpdate",
-		C.nox_xxx_updateMonsterGenerator_54E930,
-		func(obj *server.Object) { monsterGeneratorUpdateCall54E930(obj) },
-		unsafe.Sizeof(server.MonsterGenUpdateData{}),
-	)
-
-	server.RegisterObjectUpdateParse("PushUpdate", wrapObjectUpdateParse(sub_536550))
-	server.RegisterObjectUpdateParse("TriggerUpdate", wrapObjectUpdateParse(sub_5365B0))
-	server.RegisterObjectUpdateParse("ToggleUpdate", wrapObjectUpdateParse(sub_5365B0))
-	server.RegisterObjectUpdateParse("LoopAndDamageUpdate", wrapObjectUpdateParse(sub_536580))
-	server.RegisterObjectUpdateParse("LifetimeUpdate", wrapObjectUpdateParse(sub_536600))
-	server.RegisterObjectUpdateParse("SkullUpdate", wrapObjectUpdateParse(sub_5364E0))
-}
 
 //export nox_xxx_updatePlayer_4F8100
 func nox_xxx_updatePlayer_4F8100(up *nox_object_t) { Nox_xxx_updatePlayer_4F8100(asObjectS(up)) }
@@ -290,13 +141,6 @@ func nox_xxx_updateDeathBall_53D080(a1 *nox_object_t) {
 	Nox_xxx_updateDeathBall_53D080(asObjectS(a1))
 }
 
-var lifetimeUpdateCall53B8F0 = func(source *server.Object) {
-	outer := GetServer()
-	outer.S().LifetimeUpdate53B8F0(source, server.LifetimeUpdateRuntime53B8F0{
-		DelayedDelete: outer.DelayedDelete,
-	})
-}
-
 func lifetimeUpdateExportCall53B8F0(source *server.Object) {
 	C.nox_xxx_updateLifetime_53B8F0(asObjectC(source))
 }
@@ -306,13 +150,6 @@ func nox_xxx_updateLifetime_53B8F0(source *nox_object_t) {
 	lifetimeUpdateCall53B8F0(asObjectS(source))
 }
 
-var oneSecondDieUpdateCall53CB60 = func(source *server.Object) {
-	outer := GetServer()
-	outer.S().OneSecondDieUpdate53CB60(source, server.OneSecondDieUpdateRuntime53CB60{
-		DelayedDelete: outer.DelayedDelete,
-	})
-}
-
 func oneSecondDieUpdateExportCall53CB60(source *server.Object) {
 	C.nox_xxx_updateOneSecondDie_53CB60_go(asObjectC(source))
 }
@@ -320,13 +157,6 @@ func oneSecondDieUpdateExportCall53CB60(source *server.Object) {
 //export nox_xxx_updateOneSecondDie_53CB60_go
 func nox_xxx_updateOneSecondDie_53CB60_go(source *nox_object_t) {
 	oneSecondDieUpdateCall53CB60(asObjectS(source))
-}
-
-var expireUpdateCall53DB00 = func(source *server.Object) {
-	outer := GetServer()
-	outer.S().ExpireUpdate53DB00(source, server.ExpireUpdateRuntime53DB00{
-		DelayedDelete: outer.DelayedDelete,
-	})
 }
 
 func expireUpdateExportCall53DB00(source *server.Object) {
@@ -341,21 +171,6 @@ func nox_xxx_updateExpire_53DB00_go(source *nox_object_t) {
 //export nox_xxx___mkgmtime_538280
 func nox_xxx___mkgmtime_538280(a1 *nox_object_t) {
 	Nox_xxx___mkgmtime_538280(asObjectS(a1))
-}
-
-func Get_nox_xxx___mkgmtime_538280() unsafe.Pointer {
-	return C.nox_xxx___mkgmtime_538280
-}
-
-func wrapObjectUpdateParse[T unsafe.Pointer | *C.int32_t | *C.uint32_t](parse func(*C.char, T) C.int) server.ObjectParseFunc {
-	return func(objt *server.ObjectType, args []string) error {
-		text := CString(strings.Join(args, " "))
-		defer StrFree(text)
-		if parse(text, T(objt.UpdateData)) == 0 {
-			return fmt.Errorf("cannot parse update data for %q", objt.ID())
-		}
-		return nil
-	}
 }
 
 func Sub_4E4100() uint32 {

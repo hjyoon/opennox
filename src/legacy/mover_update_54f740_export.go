@@ -7,12 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-var moverUpdateCall54F740 = func(source *server.Object) {
-	GetServer().S().MoverUpdate54F740(source, server.MoverUpdateRuntime54F740{
-		Move: Nox_xxx_unitMove_4E7010,
-	})
-}
-
 func moverUpdateExportCall54F740(source *server.Object) {
 	C.nox_xxx_unitUpdateMover_54F740(asObjectC(source))
 }

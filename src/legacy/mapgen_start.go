@@ -5,11 +5,9 @@ package legacy
 */
 import "C"
 
-func mapgenGenerationStep() int { return int(nox_xxx_mapGenStep_4D44E0()) }
-
 //export nox_xxx_mapGenStart_4D4320
 func nox_xxx_mapGenStart_4D4320() C.int {
-	return C.int(startMapGeneration(mapgenGenerationStep))
+	return C.int(Nox_xxx_mapGenStart_4D4320())
 }
 
 //export nox_xxx_mapGenStartAlt_4D5F30

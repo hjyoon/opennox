@@ -95,3 +95,7 @@ func startMapGenerationAlt(step func() int) int {
 func mapgenNameSlot() *byte {
 	return (*byte)(memmap.PtrOff(0x587000, randomMapNameOffset))
 }
+
+func mapgenGenerationStep() int { return int(runMapgenStep(mapgenBuildRooms)) }
+
+func Nox_xxx_mapGenStart_4D4320() int { return startMapGeneration(mapgenGenerationStep) }

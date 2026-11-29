@@ -5071,6 +5071,10 @@ Generated-room creatures, spellbooks and enchanted items use Go object creation,
 
 Room decor, theme item groups and prefab placement markers use the Go selection and object services. The conversion preserves sorted room order, weighted selection and prefab marker lifetime.
 
+### Generated map entry and room pipeline
+
+The map generation entry and room builder execute the Go stages from the encrypted theme through save and reload. On Go 1.27.4, two dedicated runs with the same encrypted test theme and stock Nox data produced byte-identical map and NXZ files before and after the port, read all generated sections, and exited cleanly. The map SHA-256 was `b559e57b05d0c86f040a908f85a1ed66bea4f10dfd97946acd40d4c9cada36fa`.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

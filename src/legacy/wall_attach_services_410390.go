@@ -1,19 +1,7 @@
 package legacy
 
-/*
-#include <stdint.h>
-#include <stddef.h>
-#include "GAME1.h"
-#include "GAME1_1.h"
-
-_Static_assert(sizeof(int) == 4, "wall-attach410390 C int width");
-_Static_assert(sizeof(float) == 4, "wall-attach410390 C float width");
-_Static_assert(sizeof(int2) == 8 && offsetof(int2, field_4) == 4, "wall-attach410390 local int2 layout");
-
-*/
-import "C"
-
 import (
+	"image"
 	"math"
 	"runtime"
 	"unsafe"
@@ -25,13 +13,13 @@ func wallAttachNativeServiceDefault410390(site uint32, args []wallAttachNativeAr
 	defer func() { runtime.KeepAlive(args) }()
 	switch site {
 	case 0x4103a0:
-		return wallAttachNativeReply410390{Pointer: nox_xxx_wall_4105E0(int32(args[0].Word), int32(args[1].Word))}
+		return wallAttachNativeReply410390{Pointer: GetServer().S().Walls.GetWallAtGrid2(image.Pt(int(int32(args[0].Word)), int(int32(args[1].Word)))).C()}
 	case 0x4103b0:
-		return wallAttachNativeReply410390{Pointer: nox_xxx_wallCreateAt_410250(int32(args[0].Word), int32(args[1].Word))}
+		return wallAttachNativeReply410390{Pointer: GetServer().S().Walls.CreateAtGrid(image.Pt(int(int32(args[0].Word)), int(int32(args[1].Word)))).C()}
 	case 0x4103e3:
-		return wallAttachNativeReply410390{Pointer: unsafe.Pointer(nox_xxx_polygonIsPlayerInPolygon_4217B0((*C.int2)(args[0].Pointer), C.int(args[1].Word)))}
+		return wallAttachNativeReply410390{Pointer: unsafe.Pointer(findMapPolygonAt((*[2]int32)(args[0].Pointer), args[1].Word, false))}
 	case 0x4103fa:
-		return wallAttachNativeReply410390{Pointer: unsafe.Pointer(sub_421990((*C.int2)(args[0].Pointer), C.float(math.Float32frombits(args[1].Word)), C.int(args[2].Word)))}
+		return wallAttachNativeReply410390{Pointer: unsafe.Pointer(findMapPolygonNearPoint((*[2]int32)(args[0].Pointer), math.Float32frombits(args[1].Word), args[2].Word))}
 	default:
 		panic("unknown wall-attach410390 service site")
 	}

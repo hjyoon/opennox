@@ -3889,6 +3889,19 @@ references across 113 names.
   A stock hosted map loaded 38 lights and rendered the ColorLight update
   through the client lighting grid with 51 affected cells.
 
+### Wall attachment and polygon navigation
+
+- The wall attachment at GAME.EXE `00410390` now uses native lookup, creation,
+  polygon containment, and nearest-edge services. The wall and polygon entry
+  points preserve their native-width pointers, PE32 coordinate words, and
+  the carried background polygon index.
+- The segment and point query buffers have fixed four- and two-DWORD shapes.
+  The stable vertex table and x87-compatible projection keep their C-facing
+  addresses and rounding. Linked, observer, pinned Go-pointer, polygon
+  remapping, and stock monster polygon tests exercise the affected paths.
+- Two stock secret walls opened on contact, allowed two-way movement in the
+  server and client simulations, and played exactly one opening sound each.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

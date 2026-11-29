@@ -14,32 +14,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const (
-	mapPolygonTableBase = 552228
-	mapAngleTableBase   = 535844
-)
-
-var (
-	mapPolygonScriptData [mapPolygonCapacity]unsafe.Pointer
-	mapPolygonVertexData [mapPolygonCapacity]*C.uint32_t
-)
-
-func mapPolygonIndex(polygon unsafe.Pointer) (int, bool) {
-	start := uintptr(memmap.PtrOff(0x5D4594, mapPolygonTableBase))
-	offset := uintptr(polygon) - start
-	size := unsafe.Sizeof(mapPolygonRecord{})
-	index := offset / size
-	return int(index), offset%size == 0 && index < mapPolygonCapacity
-}
-
-func mapPolygonByIndex(index uint32) *mapPolygonRecord {
-	return memmap.PtrT[mapPolygonRecord](0x5D4594, uintptr(mapPolygonTableBase+int32(index)*int32(unsafe.Sizeof(mapPolygonRecord{}))))
-}
-
-func mapAngleByIndex(index uint32) *Nox_polygon_angle_data {
-	return memmap.PtrT[Nox_polygon_angle_data](0x5D4594, uintptr(mapAngleTableBase+int32(index)*int32(unsafe.Sizeof(Nox_polygon_angle_data{}))))
-}
-
 //export nox_xxx_polygonGetDataNative
 func nox_xxx_polygonGetDataNative(polygon unsafe.Pointer) unsafe.Pointer {
 	if index, ok := mapPolygonIndex(polygon); ok {
@@ -58,16 +32,13 @@ func nox_xxx_polygonSetDataNative(polygon, data unsafe.Pointer) {
 
 //export nox_xxx_polygonGetVertexIndicesNative
 func nox_xxx_polygonGetVertexIndicesNative(polygon unsafe.Pointer) *C.uint32_t {
-	if index, ok := mapPolygonIndex(polygon); ok {
-		return mapPolygonVertexData[index]
-	}
-	return nil
+	return (*C.uint32_t)(mapPolygonVertices(polygon))
 }
 
 //export nox_xxx_polygonSetVertexIndicesNative
 func nox_xxx_polygonSetVertexIndicesNative(polygon unsafe.Pointer, vertices *C.uint32_t) {
 	if index, ok := mapPolygonIndex(polygon); ok {
-		mapPolygonVertexData[index] = vertices
+		mapPolygonVertexData[index] = (*uint32)(vertices)
 		(*mapPolygonRecord)(polygon).VertexMarker = 0
 	}
 }

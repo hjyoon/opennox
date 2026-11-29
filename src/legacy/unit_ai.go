@@ -35,17 +35,6 @@ var (
 	Nox_xxx_unitUpdateMonster_50A5C0     func(a1 *server.Object)
 )
 
-type Nox_player_polygon_check_data struct {
-	Field_0 [35]uint32
-}
-
-type Nox_polygon_angle_data struct {
-	Index  uint32
-	X      float32
-	Y      float32
-	Active uint32
-}
-
 func init() {
 	for typ, a := range map[ai.ActionType]struct {
 		Start, Update, End, Cancel unsafe.Pointer

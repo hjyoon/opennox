@@ -18,33 +18,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	mapPolygonVersion       = 4
-	mapPolygonAngleCapacity = (552228 - 535844) / 16
-	mapPolygonCapacity      = 255
-)
-
-// The map polygon table keeps its fixed-width records. Data and vertex
-// allocations live in the existing native sidecars keyed by record address.
-type mapPolygonRecord struct {
-	DataMarker   uint32
-	Name         [76]byte
-	Index        uint32
-	Active       uint32
-	Bounds       [4]int32
-	Color        [3]byte
-	_            byte
-	VertexMarker uint32
-	Handlers     [2]server.ScriptCallback
-	VertexCount  uint16
-	AudioZone    byte
-	_            byte
-	Flags        uint32
-	Visited      uint32
-}
-
-var _ = [1]struct{}{}[unsafe.Sizeof(Nox_player_polygon_check_data{})-unsafe.Sizeof(mapPolygonRecord{})]
-
 func readMapPolygonAngles(cf *cryptfile.CryptFile, version int16, debug func(string, ...any)) error {
 	count, err := cf.ReadU32()
 	if err != nil {

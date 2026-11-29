@@ -1,7 +1,6 @@
 package legacy
 
 /*
-#include <stdlib.h>
 #include "GAME1_2.h"
 #include "map_temp_lists_503f40.h"
 */
@@ -18,6 +17,7 @@ import (
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -113,7 +113,7 @@ func applyMapTaggedWall(w *server.Wall, section mapTaggedWallSection, version in
 				record.State, record.OpenDelay, record.PlayerBits = 1, 0, 0
 			}
 		}
-		p := C.calloc(1, C.size_t(unsafe.Sizeof(record)))
+		p := alloc.CallocC(1, unsafe.Sizeof(record))
 		if p == nil {
 			return fmt.Errorf("allocate secret wall at %v", w.GridPos())
 		}

@@ -3595,6 +3595,22 @@ Six AI replays verify natural casts from Wizards and Urchin Shamans,
 returned missile damage, and missile cleanup. The cgo-disabled
 server reports 234 unresolved references across 192 names.
 
+### Secret wall list allocation and release
+
+The original clear routine at `41073A` reads the next link before
+freeing the current node and clears the head after the last record.
+The Go list now shares one allocator with map wall loading. The
+same native head, next link, full-width addresses, and C entry
+results are preserved. Foreign CRT controls release through the
+existing matching allocator.
+
+Strict tests pass the live C list, pinned Go list, observer
+reentry, and versioned map wire layout. The map test also verifies
+ownership of temporary records and cleanup of published records.
+Two stock secret walls open upon contact, allow crossing in both
+directions, and play one sound each. The cgo-disabled server
+reports 229 unresolved references across 189 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

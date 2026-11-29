@@ -37,7 +37,7 @@ type secretWallNativeObserver410550 struct {
 	Operand func(secretWallNativeOperand410550)
 	Service func(uint32, []secretWallNativeArg410550) (secretWallNativeReply410550, bool)
 	// Optional actual C-owned/shared native pointer cell. Nil selects the
-	// production C symbol; this diagnostic cell is not a PE/memmap alias.
+	// production Go owner shared with the C entry.
 	HeadCell unsafe.Pointer
 }
 
@@ -249,4 +249,22 @@ func secretWallRemoveNative4107A0(argument unsafe.Pointer) unsafe.Pointer {
 	// Current C returns this typed cached matched pointer. Original post-Free
 	// EAX remains diagnostic/unqualified; it never manufactures this pointer.
 	return node
+}
+
+func secretWallBlockNative410760(node *server.SecretWall) *server.SecretWall {
+	cell := secretWallNativeHeadCell410550()
+	node.Next = (*server.SecretWall)(*(*unsafe.Pointer)(cell))
+	// Pointer-typed store preserves Go write barriers; C callers that retain Go
+	// allocations must individually pin them for the complete C-head lifetime.
+	*(*unsafe.Pointer)(cell) = unsafe.Pointer(node)
+	return node
+}
+func secretWallFirstNative410780() *server.SecretWall {
+	return (*server.SecretWall)(*(*unsafe.Pointer)(secretWallNativeHeadCell410550()))
+}
+func secretWallNextNative410790(node *server.SecretWall) *server.SecretWall {
+	if node == nil {
+		return nil
+	}
+	return node.Next
 }

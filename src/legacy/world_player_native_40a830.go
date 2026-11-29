@@ -133,23 +133,6 @@ func doorAttachWallNative410360(object *server.Object, x, y int32) unsafe.Pointe
 	runtime.KeepAlive(object)
 	return result
 }
-func secretWallBlockNative410760(node *server.SecretWall) *server.SecretWall {
-	cell := secretWallNativeHeadCell410550()
-	node.Next = (*server.SecretWall)(*(*unsafe.Pointer)(cell))
-	// Pointer-typed store preserves Go write barriers; C callers that retain Go
-	// allocations must individually pin them for the complete C-head lifetime.
-	*(*unsafe.Pointer)(cell) = unsafe.Pointer(node)
-	return node
-}
-func secretWallFirstNative410780() *server.SecretWall {
-	return (*server.SecretWall)(*(*unsafe.Pointer)(secretWallNativeHeadCell410550()))
-}
-func secretWallNextNative410790(node *server.SecretWall) *server.SecretWall {
-	if node == nil {
-		return nil
-	}
-	return node.Next
-}
 func modifierNextNative4133C0(modifier *server.ModifierEff) *server.ModifierEff {
 	return modifier.Next()
 }

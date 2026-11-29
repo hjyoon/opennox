@@ -14,6 +14,7 @@ import (
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -118,6 +119,9 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 	t.Cleanup(func() {
 		sub_4107A0(unsafe.Pointer(secret))
 		center.SetData(nil)
+		if alloc.TryFreePtr(unsafe.Pointer(secret)) {
+			t.Error("secret wall remained allocated after removal")
+		}
 	})
 	want := server.SecretWall{Next: (*server.SecretWall)(savedHead), X: 12, Y: 12, Wall: center, OpenWait: openWait,
 		Flags: 8, State: 3, OpenDelay: 23, PlayerBits: ^uint32(0)}
@@ -130,4 +134,17 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 	secretV2 = binary.LittleEndian.AppendUint32(secretV2, 0)
 	secretV2 = binary.LittleEndian.AppendUint32(secretV2, ^uint32(0))
 	checkWritten(mapSecretWalls, secretV2)
+
+	temporary, free := alloc.New(server.Wall{})
+	t.Cleanup(free)
+	if err := applyMapTaggedWall(temporary, mapSecretWalls, 2, *secret, true); err != nil {
+		t.Fatal(err)
+	}
+	if *secretHead != unsafe.Pointer(secret) || temporary.Secret() == nil {
+		t.Fatal("temporary secret wall changed the live list")
+	}
+	if !alloc.TryFreePtr(temporary.Data) {
+		t.Error("temporary secret wall is not owned by the shared allocator")
+	}
+	temporary.SetData(nil)
 }

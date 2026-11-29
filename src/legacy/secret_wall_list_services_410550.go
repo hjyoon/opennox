@@ -1,15 +1,11 @@
 package legacy
 
-/*
-#include <stdlib.h>
-*/
-import "C"
-
 import (
 	"encoding/binary"
 	"runtime"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -31,9 +27,7 @@ func secretWallNativeServiceDefault410550(site uint32, args []secretWallNativeAr
 	case 0x410569, 0x4107b8, 0x4107d2, 0x4107eb:
 		return secretWallNativeReply410550{Pointer: unsafe.Pointer(secretWallNextNative410790((*server.SecretWall)(args[0].Pointer)))}
 	case 0x41073d, 0x4107e0, 0x4107f6:
-		// Real C free is only valid for C-owned allocations. Pinned Go graph
-		// controls must handle Free through the observer without deallocation.
-		C.free(args[0].Pointer)
+		alloc.FreeWithCRT(args[0].Pointer)
 		return secretWallNativeReply410550{}
 	default:
 		panic("unknown secret-wall410550 service site")

@@ -4995,6 +4995,14 @@ identity, and position, extent, and orientation keep the original
 width and rounding. Strict transform, object placement, and orientation
 tests passed against the native entries.
 
+### Go generated wall boundaries and doorways
+
+Room boundaries, wall reservations, doors and adjacent portals use the
+Go wall, room and object routines. The generator keeps ordered neighbor
+edges, signed grid cells, placement offsets and paired waypoint links.
+Strict adjacent reservation, wall junction, room connection, and native
+orientation tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

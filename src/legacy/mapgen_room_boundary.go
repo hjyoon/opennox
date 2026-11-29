@@ -6,42 +6,8 @@ package legacy
 import "C"
 
 import (
-	"math"
 	"unsafe"
 )
-
-func mapgenRoomFloat(bits C.uint32_t) C.float {
-	return C.float(math.Float32frombits(uint32(bits)))
-}
-
-func mapgenPlaceRoomBoundary(room *mapgenRoomGeometry) {
-	left, top := mapgenRoomFloat(room.bounds[0]), mapgenRoomFloat(room.bounds[1])
-	right, bottom := mapgenRoomFloat(room.bounds[2]), mapgenRoomFloat(room.bounds[3])
-	horizontalCount, verticalCount := C.int(room.cellDimensions[0]-1), C.int(room.cellDimensions[1]-1)
-
-	for _, edge := range [...]struct {
-		y              C.float
-		leftDirection  C.int
-		rightDirection C.int
-	}{
-		{top, 8, 9},
-		{bottom, 7, 10},
-	} {
-		point := C.float2{field_0: left, field_4: edge.y}
-		sub_526D50(edge.leftDirection)
-		sub_526E60(&point.field_0)
-		point.field_0 += mapgenCellSize
-		sub_524500(&point, horizontalCount)
-
-		point = C.float2{field_0: right, field_4: edge.y}
-		sub_526D50(edge.rightDirection)
-		sub_526E60(&point.field_0)
-	}
-	for _, x := range [...]C.float{left, right} {
-		point := C.float2{field_0: x, field_4: top + mapgenCellSize}
-		mapgenPlaceWallStrip(&point, verticalCount, 1)
-	}
-}
 
 //export nox_mapgenGenerateRoomNative_524E00
 func nox_mapgenGenerateRoomNative_524E00(theme, raw *C.uint8_t) {
@@ -62,7 +28,7 @@ func nox_mapgenGenerateRoomNative_524E00(theme, raw *C.uint8_t) {
 
 	sub_526C80(0)
 	mapgenVisitRoomNeighbors(raw, func(neighbor *C.uint8_t, direction C.int) {
-		nox_mapgenReserveAdjacentNative_524FB0(raw, neighbor, direction)
+		mapgenReserveAdjacent(raw, neighbor, direction)
 	})
 	sub_526C80(1)
 	nox_mapgenGenerateDoorsNative_525510(theme, raw)
@@ -73,58 +39,9 @@ func nox_xxx_gen_524E00(theme, room C.int) {
 	nox_mapgenGenerateRoomNative_524E00(mapgenThemeByToken(theme), mapgenThemeByToken(room))
 }
 
-func mapgenAdjacentRoomEdge(room, neighbor *mapgenRoomGeometry, direction C.int) (start [2]C.float, axis int, far bool) {
-	axis = int(direction / 2)
-	cross := 1 - axis
-	edge := cross
-	far = direction == 1 || direction == 2
-	if far {
-		edge += 2
-	}
-
-	start[cross] = mapgenRoomFloat(room.bounds[edge])
-	start[axis] = mapgenRoomFloat(room.bounds[axis])
-	if candidate := mapgenRoomFloat(neighbor.bounds[axis]); candidate >= start[axis] {
-		start[axis] = candidate
-	}
-	return start, axis, far
-}
-
 //export nox_mapgenReserveAdjacentNative_524FB0
 func nox_mapgenReserveAdjacentNative_524FB0(raw, other *C.uint8_t, direction C.int) C.int {
-	if raw == nil || other == nil {
-		return 0
-	}
-	if direction < 0 || direction > 3 {
-		return direction
-	}
-	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
-	neighbor := (*mapgenRoomGeometry)(unsafe.Pointer(other))
-	start, axis, far := mapgenAdjacentRoomEdge(room, neighbor, direction)
-	reserved := start
-	if far {
-		cross := 1 - axis
-		reserved[cross] = C.float(float64(reserved[cross]) - mapgenHallCellSize)
-	}
-	short := neighbor
-	if room.cellDimensions[axis] < neighbor.cellDimensions[axis] {
-		short = room
-	}
-	size := [2]C.float{mapgenCellSize, mapgenCellSize}
-	size[axis] = mapgenRoomFloat(short.dimensions[axis])
-	nox_mapgenAddOccupiedRectNative_521BC0(raw, (*C.float2)(unsafe.Pointer(&reserved)), size[0], size[1])
-
-	middle := start
-	middle[axis] = C.float(float64(middle[axis]) + mapgenHallCellSize)
-	mapgenRemoveWallStrip((*C.float2)(unsafe.Pointer(&middle)), C.int(short.cellDimensions[axis]-1), axis)
-	sub_5253B0(&start[0])
-
-	end := start
-	end[axis] = mapgenRoomFloat(room.bounds[axis+2])
-	if candidate := mapgenRoomFloat(neighbor.bounds[axis+2]); candidate <= end[axis] {
-		end[axis] = candidate
-	}
-	return sub_5253B0(&end[0])
+	return mapgenReserveAdjacent(raw, other, direction)
 }
 
 //export sub_524FB0

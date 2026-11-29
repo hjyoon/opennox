@@ -164,10 +164,6 @@ func sub_43CEB0() {
 	*memmap.PtrUint64(0x587000, 91880) = sum / uint64(n)
 }
 
-func game1MusicFrame(index uint32) unsafe.Pointer {
-	return memmap.PtrOff(0x5D4594, 815772+uintptr(16*(index+6*uint32(clientAudioStorage.music_word_816372))))
-}
-
 //export sub_43DA80
 func sub_43DA80() C.int {
 	if int32(clientAudioStorage.music_word_816368) < 6 {

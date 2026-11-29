@@ -334,11 +334,3 @@ func sub_41C080(unit, _ unsafe.Pointer) C.int {
 func Sub_41C280(cf *cryptfile.CryptFile) error {
 	return saveClientGUISection(cf, nil)
 }
-
-func Nox_xxx_parseFileInfoData_41C3B0(cf *cryptfile.CryptFile) error {
-	return saveFileInfoSection(cf, clientSaveFileInfo())
-}
-
-func Sub_41C780(cf *cryptfile.CryptFile) error {
-	return saveClientMusicSection(cf)
-}

@@ -4420,6 +4420,12 @@ The 28 drawable update procedures use build-specific addresses for the same type
 
 The strict linked tests covered drawable update arguments, native pointer widths, and the stock client update and draw dispatch. The stock Skeleton scenario rendered 52 spawned bones through the client after the new tables were installed.
 
+### Go player metadata and music save sections
+
+The player save metadata and music sections now call Go services directly. The metadata retains its time record, local map name, signed level byte, Quest flags, and versioned lengths. The music section preserves field order, online-mode gates, frame bounds, and the current-track restore sequence. The C ABI continues to use the same save record and return values.
+
+Strict save wire and native entry tests passed. The stock manual-save scenario wrote, refused overwrite, overwrote, and reloaded the save slot. A fresh process restored the exact stats and inventory and accepted movement. The existing golden-image check produced the same differing pixel checksum on the preceding build and this build. The state run preserved captures and all gameplay assertions while omitting the golden hashes in a temporary scenario copy.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

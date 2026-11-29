@@ -67,10 +67,7 @@ func globalStateNativeValue(index int) int32 {
 		}
 		return 0
 	case 1:
-		if player := (*server.Player)(globalStateNativePointer(1)); player != nil {
-			return int32(int8(player.Level))
-		}
-		return 1
+		return localPlayerSaveLevel()
 	case 2:
 		if cell := (*C.nox_inventory_cell_t)(globalStateNativePointer(2)); cell != nil {
 			return int32(cell.field_4)

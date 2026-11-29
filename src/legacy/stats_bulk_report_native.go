@@ -11,6 +11,7 @@ typedef const void* nox_stats_const_data_t;
 import "C"
 
 import (
+	"bytes"
 	"encoding/binary"
 	"time"
 	"unsafe"
@@ -28,17 +29,19 @@ type nativeStatsField struct {
 	next   *nativeStatsField
 }
 
-func statsPrependField(head *nativeStatsField, name string, kind, length uint16, data unsafe.Pointer) *nativeStatsField {
-	field := (*nativeStatsField)(C.calloc(1, C.size_t(unsafe.Sizeof(nativeStatsField{}))))
-	copy(field.name[:], name)
+func statsFieldData(kind, length uint16, data unsafe.Pointer) []byte {
 	if kind == 7 {
 		length = uint16(alloc.StrLen((*byte)(data)) + 1)
 	}
-	field.kind, field.length = kind, length
-	// Empty report fields still need a releasable block in the checked allocator.
-	field.data = C.calloc(1, C.size_t(max(length, 1)))
-	copy(unsafe.Slice((*byte)(field.data), int(length)), unsafe.Slice((*byte)(data), int(length)))
-	field.next = head
+	return unsafe.Slice((*byte)(data), int(length))
+}
+
+func statsPrependField(head *nativeStatsField, name string, kind, length uint16, data unsafe.Pointer) *nativeStatsField {
+	payload := bytes.Clone(statsFieldData(kind, length, data))
+	field := &nativeStatsField{
+		kind: kind, length: uint16(len(payload)), data: unsafe.Pointer(unsafe.SliceData(payload)), next: head,
+	}
+	copy(field.name[:], name)
 	return field
 }
 
@@ -59,22 +62,12 @@ func statsFieldString(head *nativeStatsField, name, value string) *nativeStatsFi
 	return statsPrependField(head, name, 7, 0, unsafe.Pointer(&chars[0]))
 }
 
-func statsFreeFields(head *nativeStatsField) {
-	for head != nil {
-		next := head.next
-		C.free(head.data)
-		C.free(unsafe.Pointer(head))
-		head = next
-	}
-}
-
-func statsSerializeFields(head *nativeStatsField, length *uint32) *C.uint16_t {
+func statsSerializeFields(head *nativeStatsField, length *uint32) []byte {
 	*length = 4
 	for field := head; field != nil; field = field.next {
 		*length += uint32(8 + ((int(field.length) + 3) &^ 3))
 	}
-	packet := C.calloc(1, C.size_t(*length))
-	out := unsafe.Slice((*byte)(packet), int(*length))
+	out := make([]byte, int(*length))
 	binary.BigEndian.PutUint16(out, uint16(*length))
 	cursor := out[4:]
 	for field := head; field != nil; field = field.next {
@@ -92,7 +85,7 @@ func statsSerializeFields(head *nativeStatsField, length *uint32) *C.uint16_t {
 		}
 		cursor = cursor[8+((int(field.length)+3)&^3):]
 	}
-	return (*C.uint16_t)(packet)
+	return out
 }
 
 type nativeStatsColumns struct {
@@ -143,7 +136,7 @@ func statsPlayerTag(offset uintptr, index uint32) string {
 	return statsFieldTag(offset)
 }
 
-func statsBuildPacket(columns *nativeStatsColumns, header []byte, mode int, pairs int16, length *uint32) *C.uint16_t {
+func statsBuildPacket(columns *nativeStatsColumns, header []byte, mode int, pairs int16, length *uint32) []byte {
 	var head *nativeStatsField
 	fields := [...]struct {
 		name   string
@@ -204,9 +197,7 @@ func statsBuildPacket(columns *nativeStatsColumns, header []byte, mode int, pair
 		data := columns.pairs[:int(pairLength)]
 		head = statsPrependField(head, statsFieldTag(pairTag), 20, pairLength, unsafe.Pointer(unsafe.SliceData(data)))
 	}
-	packet := statsSerializeFields(head, length)
-	statsFreeFields(head)
-	return packet
+	return statsSerializeFields(head, length)
 }
 
 func statsReport(columns *nativeStatsColumns, header []byte, mode int) C.int {
@@ -215,19 +206,17 @@ func statsReport(columns *nativeStatsColumns, header []byte, mode int) C.int {
 	return encodeStatsReport(packet, length, C.uint16_t(mode))
 }
 
-func encodeStatsReport(packet *C.uint16_t, length *uint32, port C.uint16_t) C.int {
-	encoded := sub_42A8B0((*C.uint8_t)(unsafe.Pointer(packet)), (*C.int)(unsafe.Pointer(length)))
-	freeStatsPacket(packet)
+func encodeStatsReport(packet []byte, length *uint32, port C.uint16_t) C.int {
+	if encoded := statsPacketEnvelope(packet); encoded != nil {
+		*length = uint32(len(encoded))
+	} else {
+		*length = ^uint32(1)
+	}
 	var address [72]C.char
 	if sub_420360(&address[0], &port) != 0 {
 		C.abort()
 	}
-	freeStatsPacket(encoded)
 	return 1
-}
-
-func freeStatsPacket(packet *C.uint16_t) {
-	C.free(unsafe.Pointer(packet))
 }
 
 //export nox_xxx_net_4263C0
@@ -282,7 +271,14 @@ func nox_stats_field_native_prepend(head unsafe.Pointer, name *C.nox_stats_const
 		}
 		tag[i] = unit
 	}
-	field := statsPrependField((*nativeStatsField)(head), string(tag[:]), uint16(kind), uint16(length), unsafe.Pointer(data))
+	field := (*nativeStatsField)(C.calloc(1, C.size_t(unsafe.Sizeof(nativeStatsField{}))))
+	field.name = tag
+	payload := statsFieldData(uint16(kind), uint16(length), unsafe.Pointer(data))
+	field.kind, field.length = uint16(kind), uint16(len(payload))
+	// The C caller owns even a zero-length field until it finishes the list.
+	field.data = C.calloc(1, C.size_t(max(len(payload), 1)))
+	copy(unsafe.Slice((*byte)(field.data), len(payload)), payload)
+	field.next = (*nativeStatsField)(head)
 	return unsafe.Pointer(field)
 }
 
@@ -290,7 +286,14 @@ func nox_stats_field_native_prepend(head unsafe.Pointer, name *C.nox_stats_const
 func nox_stats_packet_native_finish(head unsafe.Pointer, length, sequence *C.uint32_t) *C.uint16_t {
 	fields := (*nativeStatsField)(head)
 	packet := statsSerializeFields(fields, (*uint32)(unsafe.Pointer(length)))
+	out := C.calloc(1, C.size_t(len(packet)))
+	copy(unsafe.Slice((*byte)(out), len(packet)), packet)
 	*sequence++
-	statsFreeFields(fields)
-	return packet
+	for fields != nil {
+		next := fields.next
+		C.free(fields.data)
+		C.free(unsafe.Pointer(fields))
+		fields = next
+	}
+	return (*C.uint16_t)(out)
 }

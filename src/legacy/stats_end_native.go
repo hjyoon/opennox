@@ -64,7 +64,7 @@ func buildQuestStatsPlayers(columns *C.nox_stats_quest_columns_native, header []
 	legacyWords.dword_5d4594_741332 = C.uint32_t(questStatsPlayerCount(header))
 }
 
-func buildQuestStatsPacket(columns *C.nox_stats_quest_columns_native, header []byte, length *C.uint32_t) *C.uint16_t {
+func buildQuestStatsPacket(columns *C.nox_stats_quest_columns_native, header []byte, length *uint32) []byte {
 	var head *nativeStatsField
 	fields := [...]struct {
 		tag    uintptr
@@ -102,7 +102,9 @@ func buildQuestStatsPacket(columns *C.nox_stats_quest_columns_native, header []b
 			head = statsFieldUint32(head, tag, uint32(unsafe.Slice(score, count)[index]))
 		}
 	}
-	return nox_stats_packet_native_finish(unsafe.Pointer(head), length, (*C.uint32_t)(unsafe.Pointer(sequence)))
+	packet := statsSerializeFields(head, length)
+	*sequence++
+	return packet
 }
 
 //export nox_stats_quest_end_native
@@ -111,6 +113,6 @@ func nox_stats_quest_end_native() C.int {
 	columns := nox_stats_quest_columns_native_get()
 	buildQuestStatsPlayers(columns, header)
 	length := memmap.PtrUint32(0x5D4594, 741300)
-	packet := buildQuestStatsPacket(columns, header, (*C.uint32_t)(unsafe.Pointer(length)))
+	packet := buildQuestStatsPacket(columns, header, length)
 	return encodeStatsReport(packet, length, 0)
 }

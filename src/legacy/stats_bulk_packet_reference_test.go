@@ -8,10 +8,23 @@ import (
 	"io"
 	"os/exec"
 	"testing"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
+
+func TestStatsPacketForeignFieldOwnership(t *testing.T) {
+	packet, length, sequence := cfixture.StatsPacketForeignFields()
+	want := [36]byte{
+		0, 36, 0, 0,
+		'Z', 'E', 'R', 'O', 0, 20, 0, 0,
+		'N', 'U', 'M', 0, 0, 3, 0, 2, 0x89, 0xab, 0, 0,
+		'B', 'L', 'O', 'B', 0, 20, 0, 3, 0x12, 0x34, 0x56, 0,
+	}
+	if packet != want || length != uint32(len(want)) || sequence != 0 {
+		t.Fatalf("C field packet = %x, length = %d, sequence = %d", packet, length, sequence)
+	}
+}
 
 func compareStatsBulkPacketReference(t *testing.T, reference string) {
 	t.Helper()
@@ -91,9 +104,7 @@ func compareStatsBulkPacketReference(t *testing.T, reference string) {
 		*sequence = row.Sequence
 		var length uint32
 		packet := statsBuildPacket(&columns, header, row.Mode, row.Pairs, &length)
-		packetBytes := unsafe.Slice((*byte)(unsafe.Pointer(packet)), int(length))
-		equal := bytes.Equal(packetBytes, want)
-		freeStatsPacket(packet)
+		equal := bytes.Equal(packet, want)
 		if !equal || length != row.Length || *sequence != row.ResultSequence {
 			t.Fatalf("mode=%d players=%d pairs=%d case=%d: length=%d/%d sequence=%#x/%#x bytes match=%t",
 				row.Mode, row.Count, row.Pairs, cases, length, row.Length, *sequence, row.ResultSequence, equal)

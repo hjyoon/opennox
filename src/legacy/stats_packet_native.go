@@ -195,32 +195,41 @@ func sub_42AC50(input *C.uint8_t, length *C.size_t) *C.uint8_t {
 	return (*C.uint8_t)(out)
 }
 
-//export sub_42A8B0
-func sub_42A8B0(input *C.uint8_t, length *C.int) *C.uint16_t {
-	if length == nil || input == nil && *length > 0 {
-		return nil
-	}
-	data := unsafe.Slice((*byte)(unsafe.Pointer(input)), max(0, int(*length)))
+func statsPacketEnvelope(data []byte) []byte {
 	encoded := statsPacketScramble(statsCompressRLE(data), statsPacketUnixTime)
 	if encoded == nil {
-		*length = -2
 		return nil
 	}
 
 	fieldLength := int(uint16(len(encoded)))
 	paddedLength := (fieldLength + 3) &^ 3
 	packetLength := 12 + paddedLength
-	ptr := C.calloc(1, C.size_t(packetLength))
-	if ptr == nil {
-		return nil
-	}
-	packet := unsafe.Slice((*byte)(ptr), packetLength)
+	packet := make([]byte, packetLength)
 	binary.BigEndian.PutUint16(packet, uint16(packetLength))
 	tag := memmap.PtrT[[4]byte](0x587000, 71480)
 	copy(packet[4:8], tag[:alloc.StrLenS(tag[:])])
 	binary.BigEndian.PutUint16(packet[8:], 20)
 	binary.BigEndian.PutUint16(packet[10:], uint16(fieldLength))
 	copy(packet[12:], encoded[:fieldLength])
-	*length = C.int(packetLength)
+	return packet
+}
+
+//export sub_42A8B0
+func sub_42A8B0(input *C.uint8_t, length *C.int) *C.uint16_t {
+	if length == nil || input == nil && *length > 0 {
+		return nil
+	}
+	data := unsafe.Slice((*byte)(unsafe.Pointer(input)), max(0, int(*length)))
+	packet := statsPacketEnvelope(data)
+	if packet == nil {
+		*length = -2
+		return nil
+	}
+	ptr := C.calloc(1, C.size_t(len(packet)))
+	if ptr == nil {
+		return nil
+	}
+	copy(unsafe.Slice((*byte)(ptr), len(packet)), packet)
+	*length = C.int(len(packet))
 	return (*C.uint16_t)(ptr)
 }

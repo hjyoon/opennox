@@ -37,12 +37,10 @@ func nox_thing_trigger_draw(view *C.nox_draw_viewport_t, drawable *C.nox_drawabl
 
 //export nox_thing_weapon_draw
 func nox_thing_weapon_draw(view *C.int, drawable *C.nox_drawable) C.int {
-	sub_4B95D0(drawable)
-	return nox_thing_static_draw((*C.uint32_t)(unsafe.Pointer(view)), drawable)
+	return C.int(drawWeaponThing(asViewportP(unsafe.Pointer(view)), asDrawable(drawable)))
 }
 
 //export nox_thing_weapon_animate_draw
 func nox_thing_weapon_animate_draw(view *C.int, drawable *C.nox_drawable) C.int {
-	sub_4B95D0(drawable)
-	return nox_thing_animate_draw((*C.uint32_t)(unsafe.Pointer(view)), drawable)
+	return C.int(drawAnimatedWeaponThing(asViewportP(unsafe.Pointer(view)), asDrawable(drawable)))
 }

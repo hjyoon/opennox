@@ -4706,6 +4706,16 @@ The drain-mana callback keeps its return value.
 Go 1.27.4 strict tests compared the original Maiden palette and exercised
 the native generator ABI, signed frames, fault prefixes and live state.
 
+### Go equipment and objective sprites
+
+Six equipment DRAW registrations use Go for material setup, conditional
+sprites, team flags and chat text. The native wrappers preserve the
+original addresses, modifier slots, signed sprite offsets and return
+values.
+
+Go 1.27.4 strict tests covered native team pointer slots, and stock
+FlagBall matched the original ball-drop screens with live team state.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

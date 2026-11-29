@@ -73,13 +73,7 @@ func sub_418A40(name *wchar2_t) *nox_team_t {
 
 //export sub_418A80
 func sub_418A80(color C.int) *nox_team_t {
-	world := GetServer().S()
-	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
-		if C.int(team.ColorInd) == color {
-			return (*nox_team_t)(team.C())
-		}
-	}
-	return nil
+	return (*nox_team_t)(teamByFlagColor(int32(color)).C())
 }
 
 //export sub_4190F0

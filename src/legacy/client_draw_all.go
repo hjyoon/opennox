@@ -69,12 +69,6 @@ func init() {
 	registerLegacyDraw("WhiteSparkDraw", C.nox_thing_white_spark_draw, nox_thing_white_spark_draw, 0, nil)
 	registerLegacyDraw("DeathBallSparkDraw", C.nox_thing_death_ball_spark_draw, nox_thing_death_ball_spark_draw, 0, nil)
 	registerLegacyDraw("GlyphDraw", C.nox_thing_glyph_draw, nox_thing_glyph_draw, 3, wrapDrawParse(parseAnimateDraw))
-	registerLegacyDraw("WeaponDraw", C.nox_thing_weapon_draw, nox_thing_weapon_draw, 1, wrapDrawParse(parseStaticDraw))
-	registerLegacyDraw("ArmorDraw", C.nox_thing_armor_draw, nox_thing_armor_draw, 1, wrapDrawParse(parseStaticDraw))
-	registerLegacyDraw("WeaponAnimateDraw", C.nox_thing_weapon_animate_draw, nox_thing_weapon_animate_draw, 3, wrapDrawParse(parseAnimateDraw))
-	registerLegacyDraw("ArmorAnimateDraw", C.nox_thing_armor_animate_draw, nox_thing_armor_animate_draw, 3, wrapDrawParse(parseAnimateDraw))
-	registerLegacyDraw("FlagDraw", C.nox_thing_flag_draw, nox_thing_flag_draw, 3, wrapDrawParse(parseAnimateDraw))
-	registerLegacyDraw("BaseDraw", C.nox_thing_base_draw, nox_thing_base_draw, 1, wrapDrawParse(parseStaticDraw))
 	registerLegacyDraw("HarpoonDraw", C.nox_thing_harpoon_draw, nox_thing_harpoon_draw, 2, wrapDrawParse(parseSlaveDraw))
 	registerLegacyDraw("HarpoonRopeDraw", C.nox_thing_harpoon_rope_draw, nox_thing_harpoon_rope_draw, 0, nil)
 }
@@ -374,4 +368,13 @@ var clientSpecialDrawIDs = clientSpecialDrawIdentities{
 	trigger:   C.nox_thing_trigger_draw,
 	maiden:    C.nox_thing_maiden_draw,
 	drainMana: C.nox_thing_drain_mana_draw,
+}
+
+var clientEquipmentDrawIDs = clientEquipmentDrawIdentities{
+	weapon:          C.nox_thing_weapon_draw,
+	armor:           C.nox_thing_armor_draw,
+	weaponAnimation: C.nox_thing_weapon_animate_draw,
+	armorAnimation:  C.nox_thing_armor_animate_draw,
+	flag:            C.nox_thing_flag_draw,
+	base:            C.nox_thing_base_draw,
 }

@@ -55,13 +55,7 @@ import (
 )
 
 func init() {
-	registerLegacyDraw("StaticDraw", C.nox_thing_static_draw, nox_thing_static_draw, 1, wrapDrawParse(parseStaticDraw))
-	registerLegacyDraw("StaticRandomDraw", C.nox_thing_static_random_draw, nox_thing_static_random_draw, 2, wrapDrawParse(parseStaticRandomDraw))
-	registerLegacyDraw("DoorDraw", C.nox_thing_door_draw, nox_thing_door_draw, 2, wrapDrawParse(parseDoorDraw))
-	registerLegacyDraw("AnimateDraw", C.nox_thing_animate_draw, nox_thing_animate_draw, 3, wrapDrawParse(parseAnimateDraw))
-	registerLegacyDraw("ConditionalAnimateDraw", C.nox_thing_cond_animate_draw, nox_thing_cond_animate_draw, 4, wrapDrawParse(parseConditionalAnimateDraw))
 	registerLegacyDraw("MonsterGeneratorDraw", C.nox_thing_monster_gen_draw, nox_thing_monster_gen_draw, 4, wrapDrawParse(parseConditionalAnimateDraw))
-	registerLegacyDraw("SlaveDraw", C.nox_thing_slave_draw, nox_thing_slave_draw, 2, wrapDrawParse(parseSlaveDraw))
 	registerLegacyDraw("TriggerDraw", C.nox_thing_trigger_draw, nox_thing_trigger_draw, 0, nil)
 	registerLegacyDraw("PressurePlateDraw", C.nox_thing_pressure_plate_draw, nox_thing_pressure_plate_draw, 0, nil)
 	registerLegacyDraw("LightningDraw", C.nox_thing_lightning_draw, nox_thing_lightning_draw, 0, nil)
@@ -395,12 +389,6 @@ func Sub_495180(id int) (cur, max int, alt, ok bool) {
 	return int(curV), int(maxV), altV != 0, ok
 }
 
-func Get_nox_thing_static_random_draw() unsafe.Pointer {
-	return C.nox_thing_static_random_draw
-}
-func Get_nox_thing_static_draw() unsafe.Pointer {
-	return C.nox_thing_static_draw
-}
 func Get_nox_thing_boulder_draw() unsafe.Pointer {
 	return C.nox_thing_boulder_draw
 }
@@ -512,9 +500,6 @@ func Get_nox_thing_maiden_draw() unsafe.Pointer {
 func Get_nox_thing_player_draw() unsafe.Pointer {
 	return C.nox_thing_player_draw
 }
-func Get_nox_thing_animate_draw() unsafe.Pointer {
-	return C.nox_thing_animate_draw
-}
 func Get_nox_thing_glyph_draw() unsafe.Pointer {
 	return C.nox_thing_glyph_draw
 }
@@ -535,10 +520,6 @@ func Get_nox_thing_released_soul_draw() unsafe.Pointer {
 }
 func Get_nox_thing_npc_draw() unsafe.Pointer {
 	return C.nox_thing_npc_draw
-}
-
-func Nox_thing_slave_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
-	return int(nox_thing_slave_draw((*C.uint32_t)(vp.C()), (*C.nox_drawable)(dr.C())))
 }
 
 func Nox_thing_animate_draw(vp *noxrender.Viewport, dr *client.Drawable) int {

@@ -10,7 +10,6 @@ package legacy
 import "C"
 
 import (
-	"image"
 	"math"
 	"unsafe"
 
@@ -21,53 +20,7 @@ import (
 
 //export nox_thing_door_draw
 func nox_thing_door_draw(view *C.nox_draw_viewport_t, drawable *C.nox_drawable) C.int {
-	frame := drawable.field_74_4
-	if data := (*C.nox_static_random_draw_data_t)(drawable.field_76); data != nil && data.images != nil && frame < data.count {
-		img := unsafe.Slice(data.images, int(data.count))[frame]
-		nox_xxx_drawObject_4C4770_draw(view, drawable, unsafe.Pointer(img))
-	}
-	door := asDrawable(drawable).UnionDoor()
-	if !noxflags.HasGame(noxflags.GameModeQuest) || door.Field_108_0 != 1 {
-		return 1
-	}
-	if door.Field_109 == nil {
-		door.Field_110 = Nox_xxx_gLoadImg("DoorLockSilverSW").C()
-		door.Field_109 = Nox_xxx_gLoadImg("DoorLockSilverSE").C()
-		door.Field_111 = Nox_xxx_gLoadImg("DoorLockGoldSW").C()
-		door.Field_112 = Nox_xxx_gLoadImg("DoorLockGoldSE").C()
-	}
-	pos := C.int2{field_0: C.int(drawable.pos.x), field_4: C.int(drawable.pos.y)}
-	var screen C.int2
-	sub_4739E0(view, &pos, &screen)
-	x, y := int32(screen.field_0)-64, int32(screen.field_4)-79
-	light := GetClient().Sub469920(image.Pt(int(pos.field_0), int(pos.field_4)))
-	sub_4345F0(1)
-	nox_draw_setColorMultAndIntensityRGB_433CD0(C.uchar(light[0]), C.uchar(light[1]), C.uchar(light[2]))
-
-	// Read the direction and lock type after the object draw and light setup.
-	var west bool
-	switch drawable.field_74_4 {
-	case 0:
-		x, y, west = x-15, y-20, true
-	case 8:
-		x, y = x+15, y-20
-	case 16:
-		x, y, west = x+8, y+2, true
-	default:
-		x, y = x-8, y+2
-	}
-	img := door.Field_112
-	if west {
-		img = door.Field_111
-	}
-	if door.Field_108_1 == 1 {
-		img = door.Field_109
-		if west {
-			img = door.Field_110
-		}
-	}
-	nox_client_drawImageAt_47D2C0((*nox_video_bag_image_t)(img), x, y)
-	return 1
+	return C.int(drawDoorThing(asViewportP(unsafe.Pointer(view)), asDrawable(drawable)))
 }
 
 //export nox_things_door_draw_parse

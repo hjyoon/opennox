@@ -58,7 +58,7 @@ func nox_thing_flag_draw(viewport *C.int, drawable *C.nox_drawable) C.int {
 
 //export nox_thing_slave_draw
 func nox_thing_slave_draw(viewport *C.uint32_t, drawable *C.nox_drawable) C.int {
-	return nox_thing_static_random_draw(viewport, drawable)
+	return C.int(drawStaticRandomThing(asViewportP(unsafe.Pointer(viewport)), asDrawable(drawable)))
 }
 
 //export nox_things_slave_draw_parse

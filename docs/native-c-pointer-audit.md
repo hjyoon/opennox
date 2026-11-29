@@ -4675,6 +4675,16 @@ Go 1.27.4 strict tests covered clip entry and restoration, minimap
 pixels, and the original player status draw. Stock FlagBall matched the
 rendered ball drop.
 
+### Go base drawable callbacks
+
+Static, random, animated, conditional, slave and door callbacks now use
+the shared Go image and object renderers. The animated callbacks keep
+frame timing and signed frame arithmetic. Quest doors retain their
+direction, lock palette and image caching.
+
+Go 1.27.4 built the legacy package with cgo disabled in both build modes.
+The strict native door test and stock client sessions passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

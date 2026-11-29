@@ -25,21 +25,12 @@ func get_animation_kind_id_44B4C0(name *C.nox_cgo_const_char) C.int {
 
 //export nox_thing_static_draw
 func nox_thing_static_draw(viewport *C.uint32_t, drawable *C.nox_drawable) C.int {
-	data := (*C.nox_static_draw_data_t)(drawable.field_76)
-	if data != nil && (drawable.flags28&0x40000 == 0 || drawable.flags30&0x1000000 != 0) {
-		nox_xxx_drawObject_4C4770_draw((*C.nox_draw_viewport_t)(unsafe.Pointer(viewport)), drawable, unsafe.Pointer(data.image))
-	}
-	return 1
+	return C.int(drawStaticThing(asViewportP(unsafe.Pointer(viewport)), asDrawable(drawable)))
 }
 
 //export nox_thing_static_random_draw
 func nox_thing_static_random_draw(viewport *C.uint32_t, drawable *C.nox_drawable) C.int {
-	data := (*C.nox_static_random_draw_data_t)(drawable.field_76)
-	if data != nil && data.images != nil && drawable.field_77 < C.uint32_t(data.count) {
-		image := unsafe.Slice(data.images, int(data.count))[drawable.field_77]
-		nox_xxx_drawObject_4C4770_draw((*C.nox_draw_viewport_t)(unsafe.Pointer(viewport)), drawable, unsafe.Pointer(image))
-	}
-	return 1
+	return C.int(drawStaticRandomThing(asViewportP(unsafe.Pointer(viewport)), asDrawable(drawable)))
 }
 
 //export nox_things_static_draw_parse

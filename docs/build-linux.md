@@ -38,6 +38,8 @@ cd src
 
 This should produce `opennox`, `opennox-hd` and `opennox-server` binaries.
 
-After rebuilding for an XWIS crash, check the executable with
-`../scripts/go.sh version -m ./opennox`. The `github.com/opennox/xwis` entry
-should show a replacement under `third_party/xwis`.
+After rebuilding for an XWIS crash, check `../scripts/go.sh version -m ./opennox`
+for the `github.com/opennox/xwis` replacement under `third_party/xwis`.
+Run `./opennox` to start the executable you just checked. On a clean checkout,
+`../scripts/go.sh run ./internal/noxbuild -go=../scripts/go.sh -verify ./opennox`
+checks both the source revision and the XWIS replacement.

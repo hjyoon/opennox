@@ -104,6 +104,10 @@ jobs:
           sha256sum "$product" > "$NATIVE_REPORT_DIR/product.sha256"
           "$product" -h > "$NATIVE_REPORT_DIR/product-help.txt" 2>&1
 
+      - name: Test XWIS room discovery with local fixtures
+        working-directory: src
+        run: ../scripts/go.sh test -short -race -count=1 github.com/opennox/xwis
+
       - name: Test every package for the product variant
         working-directory: src
         run: |

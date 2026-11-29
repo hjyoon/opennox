@@ -232,3 +232,30 @@ func TestParseProductMetadataRejectsIncompleteBuildInfo(t *testing.T) {
 		})
 	}
 }
+
+func TestVerifyXWISReplacement(t *testing.T) {
+	for _, path := range []string{"./src/third_party/xwis", "./third_party/xwis", `.\src\third_party\xwis`} {
+		info := &debug.BuildInfo{Deps: []*debug.Module{{
+			Path: xwisModule, Version: "v0.1.1",
+			Replace: &debug.Module{Path: path, Version: "(devel)"},
+		}}}
+		if err := verifyXWISReplacement(info); err != nil {
+			t.Errorf("replacement %q rejected: %v", path, err)
+		}
+	}
+	for _, replacement := range []*debug.Module{
+		nil,
+		{Path: "github.com/example/xwis", Version: "v0.1.1"},
+		{Path: "./other/xwis", Version: "(devel)"},
+	} {
+		info := &debug.BuildInfo{Deps: []*debug.Module{{
+			Path: xwisModule, Version: "v0.1.1", Replace: replacement,
+		}}}
+		if err := verifyXWISReplacement(info); err == nil {
+			t.Errorf("XWIS without the repository replacement accepted: %+v", replacement)
+		}
+	}
+	if err := verifyXWISReplacement(&debug.BuildInfo{}); err == nil {
+		t.Error("product without XWIS accepted")
+	}
+}

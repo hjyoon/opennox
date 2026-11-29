@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -27,6 +28,7 @@ const (
 	versPackage       = "github.com/opennox/opennox/v1/internal/version"
 	productBuildPath  = "github.com/opennox/opennox/v1/cmd/opennox"
 	serverBuildPath   = "github.com/opennox/opennox/v1/cmd/opennox-server"
+	xwisModule        = "github.com/opennox/xwis"
 	requiredGoVersion = "go1.27.3"
 	cgoCFlagsAllow    = `(-fsigned-char)|(-fshort-wchar)|(-fno-strict-aliasing)|(-fno-strict-overflow)`
 )
@@ -156,6 +158,23 @@ func validateProductMetadata(meta productMetadata, revision string) error {
 	return nil
 }
 
+func verifyXWISReplacement(info *buildinfo.BuildInfo) error {
+	for _, dep := range info.Deps {
+		if dep.Path != xwisModule {
+			continue
+		}
+		if replacement := dep.Replace; replacement != nil && replacement.Version == "(devel)" {
+			// Go records the path relative to the workspace or module root.
+			switch path.Clean(strings.ReplaceAll(replacement.Path, "\\", "/")) {
+			case "src/third_party/xwis", "third_party/xwis":
+				return nil
+			}
+		}
+		return fmt.Errorf("rebuild with the repository's third_party/xwis replacement for %s", xwisModule)
+	}
+	return fmt.Errorf("missing %s dependency in Go build information", xwisModule)
+}
+
 func cleanSourceRevision() (string, error) {
 	revision := git.SHA()
 	if revision == "" {
@@ -189,6 +208,9 @@ func verifyProducts(paths []string) error {
 			return fmt.Errorf("%s: %w", path, err)
 		}
 		if err := validateProductMetadata(meta, revision); err != nil {
+			return fmt.Errorf("%s: %w", path, err)
+		}
+		if err := verifyXWISReplacement(info); err != nil {
 			return fmt.Errorf("%s: %w", path, err)
 		}
 		fmt.Printf("verified %s: %s %s/%s revision=%s clean\n", path, meta.GoVersion, meta.GOOS, meta.GOARCH, meta.Revision)

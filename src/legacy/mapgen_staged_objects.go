@@ -41,3 +41,48 @@ func positionMapgenStagedObject(object *server.Object, out *mapgenWorldPoint) bo
 	out.y = fixedPosition.y - fixedOrigin.y
 	return true
 }
+
+func placeMapgenStagedObjects(deltaX, deltaY int32) int32 {
+	x, y := float32(deltaX), float32(deltaY)
+	for node := mapStaging.objectHead; node != nil; node = node.next {
+		object := node.object
+		object.PosVec.X += x
+		object = node.object
+		object.PosVec.Y += y
+		object = node.object
+		GetServer().CreateObjectAt(object, nil, object.PosVec)
+		node.object.ObjFlags |= 0x80000000
+	}
+	return 1
+}
+
+func removeMapgenStagedObject(object *server.Object) bool {
+	if object == nil {
+		return false
+	}
+	node := mapStaging.objectHead
+	for node != nil && node.object != object {
+		node = node.next
+	}
+	if node == nil {
+		return false
+	}
+	if node.next != nil {
+		node.next.previous = node.previous
+	}
+	if node.previous != nil {
+		node.previous.next = node.next
+	}
+	if node == mapStaging.objectHead {
+		mapStaging.objectHead = node.next
+	}
+	if object.ObjNext != nil {
+		object.ObjNext.ObjPrev = object.ObjPrev
+	}
+	if object.ObjPrev != nil {
+		object.ObjPrev.ObjNext = object.ObjNext
+	}
+	GetServer().S().Objs.FreeObject(object)
+	game4SupportFree(unsafe.Pointer(node))
+	return true
+}

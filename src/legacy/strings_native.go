@@ -69,19 +69,6 @@ func GoStringP(s unsafe.Pointer) string {
 	return alloc.GoString((*byte)(s))
 }
 
-func equalCStrings(first, second unsafe.Pointer) bool {
-	for offset := uintptr(0); ; offset++ {
-		a := *(*byte)(unsafe.Add(first, offset))
-		b := *(*byte)(unsafe.Add(second, offset))
-		if a != b {
-			return false
-		}
-		if a == 0 {
-			return true
-		}
-	}
-}
-
 func GoStringNP(s unsafe.Pointer, n int) string {
 	b := unsafe.Slice((*byte)(s), n)
 	i := bytes.IndexByte(b, 0)

@@ -21,19 +21,7 @@ func nox_xxx_unitAddToList_5048A0(object *C.nox_object_t) *C.nox_map_object_list
 
 //export sub_504910
 func sub_504910(deltaX, deltaY C.int32_t) C.int32_t {
-	x, y := C.float(deltaX), C.float(deltaY)
-	for node := game4MapObjectHead(); node != nil; node = node.next {
-		object := node.object
-		object.x += x
-		object = node.object
-		object.y += y
-		object = node.object
-		posY, posX := object.y, object.x
-		C.nox_xxx_createAt_4DAA50(object, nil, posX, posY)
-		object = node.object
-		object.obj_flags |= 0x80000000
-	}
-	return 1
+	return C.int32_t(placeMapgenStagedObjects(int32(deltaX), int32(deltaY)))
 }
 
 //export sub_504980
@@ -59,34 +47,7 @@ func sub_5049E0(node *C.nox_map_object_list_node_5048A0) *C.nox_map_object_list_
 
 //export sub_504A10
 func sub_504A10(object *C.nox_object_t) C.int32_t {
-	if object == nil {
-		return 0
-	}
-	node := game4MapObjectHead()
-	for node != nil && node.object != object {
-		node = node.next
-	}
-	if node == nil {
-		return 0
-	}
-	if node.next != nil {
-		node.next.previous = node.previous
-	}
-	if node.previous != nil {
-		node.previous.next = node.next
-	}
-	if node == game4MapObjectHead() {
-		game4SetMapObjectHead(node.next)
-	}
-	if object.object_next != nil {
-		object.object_next.object_prev = object.object_prev
-	}
-	if object.object_prev != nil {
-		object.object_prev.object_next = object.object_next
-	}
-	C.nox_xxx_objectFreeMem_4E38A0(object)
-	game4SupportFree(unsafe.Pointer(node))
-	return 1
+	return C.int32_t(bool2int(removeMapgenStagedObject(asObjectS(object))))
 }
 
 //export nox_map_object_list_node_object_5048A0

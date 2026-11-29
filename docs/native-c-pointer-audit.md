@@ -5047,6 +5047,10 @@ elbow connectors from the original candidate order. Signed widths,
 registered room pointers and ordered link publication are preserved.
 The native nearest-room, callback and actual-connector fixtures passed.
 
+### Map generation staged placement
+
+The staged room tiles, walls, waypoints and objects share Go services with map loading. The staging lists preserve native link widths, and the map tile and wall records retain their original wire widths. Tests cover the original callback and insertion order, wall transfer and waypoint iteration.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

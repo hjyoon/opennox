@@ -13,10 +13,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func mapgenTileInitState() *[72]byte {
-	return memmap.PtrT[[72]byte](mapgenTileStateBase, mapgenTileIDOffset)
-}
-
 //export nox_xxx_tileInitdataClear_4D3C50
 func nox_xxx_tileInitdataClear_4D3C50(state *C.nox_cgo_const_void) {
 	*mapgenTileInitState() = *(*[72]byte)(unsafe.Pointer(state))

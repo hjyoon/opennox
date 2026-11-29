@@ -22,6 +22,7 @@ WORKDIR /home/runner/opennox
 COPY go.mod go.sum ./
 COPY third_party/go-openal/go.mod ./third_party/go-openal/
 COPY third_party/opennox-libs/go.mod third_party/opennox-libs/go.sum ./third_party/opennox-libs/
+COPY third_party/xwis/go.mod third_party/xwis/go.sum ./third_party/xwis/
 
 # The Docker context is src, so recreate the module selection from the root workspace.
 RUN test "$(go env GOVERSION)" = "$(awk '$1 == "toolchain" { print $2 }' go.mod)" && \

@@ -4,7 +4,8 @@ This is the main build procedure for Linux version.
 
 ## Installing Go compiler
 
-Your Go installation must be at least version 1.22.
+Use the Go version pinned in `toolchain/go-version.txt`. The build wrapper can
+select a matching installed goenv toolchain.
 
 If you have the supported version in your repository, you can install Go from there (`golang` package).
 
@@ -32,7 +33,11 @@ sudo apt install libsdl2-dev:i386 libopenal-dev:i386
 
 ```bash
 cd src
-go run ./internal/noxbuild
+../scripts/go.sh run ./internal/noxbuild -go=../scripts/go.sh
 ```
 
 This should produce `opennox`, `opennox-hd` and `opennox-server` binaries.
+
+After rebuilding for an XWIS crash, check the executable with
+`../scripts/go.sh version -m ./opennox`. The `github.com/opennox/xwis` entry
+should show a replacement under `third_party/xwis`.

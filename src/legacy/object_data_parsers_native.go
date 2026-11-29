@@ -16,69 +16,22 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func parseWandCharges(args *C.char, data *server.WandUseData) (next *C.char, ok bool) {
-	token, next := nextCollideSpaceToken(args)
-	if token == "" {
-		return nil, false
+func wandParserNativeTokens(args *C.char) func() string {
+	return func() string {
+		token, rest := nextCollideSpaceToken(args)
+		args = rest
+		return token
 	}
-	count, _ := server.ParseCRTDecimal32(token)
-	data.Charge, data.MaxCharge = uint8(count), uint8(count)
-	data.Progress = 100
-	return next, true
-}
-
-func wandCooldown5361B0(token string) uint32 {
-	return server.WandCooldownFrames5361B0(gameFPS(), legacycrt.Atof(token))
 }
 
 //export sub_5361B0
 func sub_5361B0(args *C.char, output unsafe.Pointer) C.int {
-	data := (*server.WandUseData)(output)
-	data.Kind = 1
-	next, ok := parseWandCharges(args, data)
-	if !ok {
-		return 0
-	}
-	rate, next := nextCollideSpaceToken(next)
-	if rate == "" {
-		return 0
-	}
-	data.Cooldown = wandCooldown5361B0(rate)
-	name, _ := nextCollideSpaceToken(next)
-	if name == "" {
-		return 0
-	}
-	data.Spell = uint32(nox_xxx_spellNameToN_4243F0(internCStr(name)))
-	return 1
+	return C.int(bool2int(parseWandCast5361B0(wandParserNativeTokens(args), (*server.WandUseData)(output))))
 }
 
 //export sub_536260
 func sub_536260(args *C.char, output unsafe.Pointer) C.int {
-	data := (*server.WandUseData)(output)
-	data.Kind = 0
-	next, ok := parseWandCharges(args, data)
-	if !ok {
-		return 0
-	}
-	name, next := nextCollideSpaceToken(next)
-	if name == "" {
-		return 0
-	}
-	alloc.StrCopyZero(data.ProjectileName[:], name)
-	data.ProjectileType = 0
-	rate, next := nextCollideSpaceToken(next)
-	if rate == "" {
-		return 0
-	}
-	data.Cooldown = wandCooldown5361B0(rate)
-	flag, next := nextCollideSpaceToken(next)
-	if flag == "MULTI_SHOT" {
-		data.Flags |= 1
-	}
-	if name, _ := nextCollideSpaceToken(next); name != "" {
-		data.Sound = uint32(sound.ByName(name))
-	}
-	return 1
+	return C.int(bool2int(parseWandUse536260(wandParserNativeTokens(args), (*server.WandUseData)(output))))
 }
 
 func scanThingWord(args string) (word, rest string) {

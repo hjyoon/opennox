@@ -9,10 +9,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func useReadLegacy53F7C0(owner, readable *server.Object) int32 {
-	return GetServer().S().ReadUse53F7C0(owner, readable)
-}
-
 func readUseExportCall53F7C0(owner, readable *server.Object) int32 {
 	return int32(C.nox_xxx_useRead_53F7C0(
 		asObjectC(owner),

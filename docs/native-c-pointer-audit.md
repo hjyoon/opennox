@@ -4360,6 +4360,12 @@ The Go 1.27.4 strict tests exercised linked startup and title fixtures, title ob
 
 The two localized team status messages use the console printer's literal text method. Go 1.27.4 vet checks the variadic formatting method after the vendored client library toolchain update. The selected legacy and server tests ran with vet enabled.
 
+### Go object-use handlers and wand parsers
+
+Fourteen stock use handlers now register their typed Go callbacks in both build modes. The C ABI retains the existing function addresses and signed return values. Go-only builds use distinct handler identities to dispatch through the same registry. Reading signs and warp gates, spell and ability rewards, and field guides use the same server services as their C entries.
+
+WandUse and WandCastUse share the parser for byte charges, projectile and spell names, and original x87 cooldowns. The C wrappers still terminate tokens in the caller's buffer. Both paths commit fields in the same order when later tokens are absent. Strict native tests covered these partial writes, exact stock InfinitePainWand timing, callback addresses, and native-width objects. The stock gameplay runs completed antidote, spell, and mushroom cures and repaired a stock LesserFireballWand through the merchant interface, comparing server and client charges and gold.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

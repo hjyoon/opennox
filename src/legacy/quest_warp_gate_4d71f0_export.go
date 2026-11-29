@@ -17,9 +17,7 @@ import (
 )
 
 const (
-	questStateBase4D71F0       = uintptr(0x5D4594)
 	questWarpFrameOffset4D7600 = uintptr(1556108)
-	questWarpOnOffset4D7520    = uintptr(1556120)
 )
 
 func questWarpGateRuntime4D71F0() server.QuestWarpGateRuntime4D71F0 {
@@ -100,7 +98,7 @@ func sub_4D7520(enabled C.int) C.char {
 
 //export sub_4D75E0
 func sub_4D75E0() C.int {
-	return C.int(memmap.Uint32(questStateBase4D71F0, questWarpOnOffset4D7520))
+	return C.int(questWarpEnabled4D75E0())
 }
 
 //export nox_server_checkWarpGate_4D7600

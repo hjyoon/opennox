@@ -11,28 +11,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func warpReadUseRuntime53F830() server.WarpReadUseRuntime53F830 {
-	return server.WarpReadUseRuntime53F830{
-		WarpEnabled: func() int32 {
-			return int32(C.sub_4D75E0())
-		},
-		CurrentQuestStage: func() int32 {
-			return questStageNative4E3CC0()
-		},
-		NextStageThreshold: func(stage int32) int32 {
-			return Nox_server_questNextStageThreshold_4D74F0(stage)
-		},
-	}
-}
-
-func useWarpReadLegacy53F830(owner, readable *server.Object) int32 {
-	return GetServer().S().WarpReadUse53F830(
-		owner,
-		readable,
-		warpReadUseRuntime53F830(),
-	)
-}
-
 func warpReadUseExportCall53F830(owner, readable *server.Object) int32 {
 	return int32(C.sub_53F830(
 		asObjectC(owner),

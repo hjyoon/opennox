@@ -8,8 +8,6 @@ package legacy
 import "C"
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -62,16 +60,4 @@ func nox_xxx_useFireWand_53F670(
 		asObjectS((*nox_object_t)(owner)),
 		asObjectS((*nox_object_t)(wand)),
 	)))
-}
-
-func Get_nox_xxx_useLesserFireballStaff_53F290() unsafe.Pointer {
-	return C.nox_xxx_useLesserFireballStaff_53F290
-}
-
-func Get_nox_xxx_useWandCastSpell_53F4F0() unsafe.Pointer {
-	return C.nox_xxx_useWandCastSpell_53F4F0
-}
-
-func Get_nox_xxx_useFireWand_53F670() unsafe.Pointer {
-	return C.nox_xxx_useFireWand_53F670
 }

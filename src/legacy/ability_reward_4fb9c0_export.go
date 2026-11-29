@@ -17,10 +17,6 @@ func abilityRewardServLegacy4FB9C0(
 	return GetServer().AbilityRewardServ4FB9C0(unit, ability, rewardArg)
 }
 
-func useAbilityRewardLegacy53FAE0(owner, item *server.Object) int32 {
-	return GetServer().UseAbilityReward53FAE0(owner, item)
-}
-
 func abilityRewardExportCall4FB9C0(
 	unit *server.Object,
 	ability, rewardArg int32,

@@ -9,10 +9,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func useSpellRewardLegacy53F9E0(owner, item *server.Object) int32 {
-	return GetServer().UseSpellReward53F9E0(owner, item)
-}
-
 func spellRewardUseExportCall53F9E0(owner, item *server.Object) int32 {
 	return int32(C.nox_xxx_useSpellReward_53F9E0(
 		asObjectC(owner),

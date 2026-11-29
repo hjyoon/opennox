@@ -17,10 +17,6 @@ func beastGuideAwardLegacy4FAE80(
 	return GetServer().AwardBeastGuide4FAE80(unit, guide, notify)
 }
 
-func useFieldGuideLegacy53F930(owner, item *server.Object) int32 {
-	return GetServer().UseFieldGuide53F930(owner, item)
-}
-
 func beastGuideAwardExportCall4FAE80(
 	unit *server.Object,
 	guide, notify int32,

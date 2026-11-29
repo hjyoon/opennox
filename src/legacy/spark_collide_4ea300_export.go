@@ -7,23 +7,7 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/libs/types"
-
-	"github.com/opennox/opennox/v1/server"
 )
-
-var sparkCollideCall4EA300 = func(source, target *server.Object, collision unsafe.Pointer) {
-	srv := GetServer()
-	srv.S().SparkCollide4EA300(
-		source,
-		target,
-		(*types.Pointf)(collision),
-		server.SparkCollideRuntime4EA300{
-			WallReflect: wallReflectCollideRuntime4E9D80(srv),
-		},
-	)
-}
 
 //export nox_xxx_collideSpark_4EA300
 func nox_xxx_collideSpark_4EA300(

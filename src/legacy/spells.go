@@ -363,9 +363,6 @@ func nox_xxx_netStopRaySpell_4FEF90(p unsafe.Pointer, obj *nox_object_t) {
 	GetServer().S().DurationRayStop4FEF90((*server.DurSpell)(p), asObjectS(obj))
 }
 
-func Nox_xxx_spellGrantToPlayer_4FB550(a1 *server.Object, a2 spell.ID, a3 int, a4 int, a5 int) int {
-	return int(spellGrantToPlayerLegacy4FB550(a1, int32(a2), int32(a3), int32(a4), int32(a5)))
-}
 func Nox_spells_call_intint6_go(a1 unsafe.Pointer, a2 spell.ID, a3 *server.Object, a4 *server.Object, a5 *server.Object, a6 *server.SpellAcceptArg, a7 int) int {
 	return callSpellC(a1, C.int(a2), asObjectC(a3), asObjectC(a4), asObjectC(a5), unsafe.Pointer(a6), C.int(a7))
 }

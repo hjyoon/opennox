@@ -7,13 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func spellGrantToPlayerLegacy4FB550(
-	unit *server.Object,
-	spellID, notify, shop, override int32,
-) int32 {
-	return GetServer().SpellGrantToPlayer4FB550(unit, spellID, notify, shop, override)
-}
-
 func spellGrantExportCall4FB550(
 	unit *server.Object,
 	spellID, notify, shop, override int32,

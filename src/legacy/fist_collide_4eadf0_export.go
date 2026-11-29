@@ -7,15 +7,7 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/libs/types"
-
-	"github.com/opennox/opennox/v1/server"
 )
-
-var fistCollideCall4EADF0 = func(source, target *server.Object, collision unsafe.Pointer) {
-	GetServer().S().FistCollide4EADF0(source, target, (*types.Pointf)(collision))
-}
 
 //export nox_xxx_collideFist_4EADF0
 func nox_xxx_collideFist_4EADF0(

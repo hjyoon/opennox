@@ -4488,6 +4488,20 @@ and error results, including the invalid SparkExplosion record's
 address-derived byte. Native records and boundary inputs passed under Go
 1.27.4 with cgo pointer checking and checkptr enabled.
 
+### Go collision registry and gameplay services
+
+The Go dispatcher registers 53 stock collision names with 52 identities.
+Elevator uses the default callback identity. The cgo build retains the
+original addresses, while the Go-only build dispatches the same typed
+services for objects, walls, projectiles, teams, entrances, and pickups.
+The transferred quest and team services preserve the packet sizes and
+original callback arguments.
+
+Go 1.27.4 passed the strict native collision and server tests and built
+legacy with cgo disabled in both modes. Original data scenarios passed 21
+trap/projectile and target combinations, two harpoon NPC damage checks,
+and repeated FlagBall charge damage, drop, cooldown, and screen assertions.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

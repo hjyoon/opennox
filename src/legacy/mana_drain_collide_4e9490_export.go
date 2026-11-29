@@ -8,20 +8,7 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/server"
 )
-
-var manaDrainCollideCall4E9490 = func(source, target *server.Object, collision unsafe.Pointer) {
-	GetServer().S().ManaDrainCollide4E9490(
-		source,
-		target,
-		collision,
-		func(token uint32, delta int16) {
-			addPlayerProtectedStat(token, uint32(delta))
-		},
-	)
-}
 
 //export nox_xxx_collideManadrain_4E9490
 func nox_xxx_collideManadrain_4E9490(

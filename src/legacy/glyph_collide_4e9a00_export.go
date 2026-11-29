@@ -7,13 +7,7 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/server"
 )
-
-var glyphCollideCall4E9A00 = func(source, target *server.Object, collision unsafe.Pointer) {
-	Nox_xxx_collideGlyph_4E9A00(source, target, collision)
-}
 
 //export nox_xxx_collideGlyph_4E9A00
 func nox_xxx_collideGlyph_4E9A00(

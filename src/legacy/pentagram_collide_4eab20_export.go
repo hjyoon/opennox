@@ -7,15 +7,7 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/libs/types"
-
-	"github.com/opennox/opennox/v1/server"
 )
-
-var pentagramCollideCall4EAB20 = func(source, target *server.Object, collision unsafe.Pointer) {
-	GetServer().S().PentagramCollide4EAB20(source, target, (*types.Pointf)(collision))
-}
 
 //export nox_xxx_collidePentagram_4EAB20
 func nox_xxx_collidePentagram_4EAB20(

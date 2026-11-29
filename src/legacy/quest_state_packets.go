@@ -77,9 +77,7 @@ func sub_4D7440(value C.int) C.int {
 
 //export sub_4D7450
 func sub_4D7450(recipient C.int, stage C.short) C.int {
-	word := uint16(stage)
-	packet := [4]byte{byte(netmsg.MSG_GAUNTLET), 29, byte(word), byte(word >> 8)}
-	return sendImportantPacketBytes(recipient, packet[:], true, false)
+	return C.int(sendQuestStage4D7450(int32(recipient), uint16(stage)))
 }
 
 //export sub_4D75F0

@@ -7,13 +7,7 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/server"
 )
-
-var damageCollideCall4E9430 = func(source, target *server.Object, collision unsafe.Pointer) {
-	GetServer().S().DamageCollide4E9430(source, target, collision)
-}
 
 //export nox_xxx_collideDamage_4E9430
 func nox_xxx_collideDamage_4E9430(

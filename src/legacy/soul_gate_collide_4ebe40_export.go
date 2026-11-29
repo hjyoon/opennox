@@ -10,37 +10,7 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/libs/types"
-
-	"github.com/opennox/opennox/v1/server"
 )
-
-func soulGateCollideRuntime4EBE40() server.SoulGateCollideRuntime4EBE40 {
-	return server.SoulGateCollideRuntime4EBE40{
-		SetQuestMode: func(value int32) {
-			Sub_4D7520(int(value))
-		},
-		SetQuestTimer: func(frame uint32) {
-			Sub_4D71E0(int(frame))
-		},
-		PointFX: func(code uint32, position *types.Pointf) uint32 {
-			return uint32(C.nox_xxx_netSendPointFx_522FF0(
-				C.char(code),
-				(*C.float2)(unsafe.Pointer(position)),
-			))
-		},
-	}
-}
-
-var soulGateCollideCall4EBE40 = func(source, target *server.Object, collision unsafe.Pointer) {
-	GetServer().S().SoulGateCollide4EBE40(
-		source,
-		target,
-		(*types.Pointf)(collision),
-		soulGateCollideRuntime4EBE40(),
-	)
-}
 
 //export sub_4EBE40
 func sub_4EBE40(

@@ -9,40 +9,8 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/object"
-	"github.com/opennox/libs/types"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
-
-var arrowCollideCall4EB490 = func(source, target *server.Object, collision unsafe.Pointer) {
-	srv := GetServer()
-	srv.S().ArrowCollide4EB490(
-		source,
-		target,
-		(*types.Pointf)(collision),
-		server.ArrowCollideRuntime4EB490{
-			TraceHitPoint: func() *ntype.Point32 {
-				if Get_dword_5d4594_2488620() == 0 {
-					return nil
-				}
-				return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
-			},
-			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-				srv.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
-			},
-			DelayedDelete: srv.DelayedDelete,
-			ApplyAttackEffect: func(source, owner *server.Object, attack *server.ArrowAttackData) {
-				srv.S().ItemApplyAttackEffect538840(source, owner, unsafe.Pointer(attack))
-			},
-			PreAttackEffects: func(target, owner, source *server.Object, attack *server.ArrowAttackData) {
-				srv.S().PlayerPreAttackEffects538290(target, owner, source, unsafe.Pointer(attack))
-			},
-		},
-	)
-}
 
 //export nox_xxx_collideArrow_4EB490
 func nox_xxx_collideArrow_4EB490(

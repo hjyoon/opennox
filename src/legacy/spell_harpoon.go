@@ -9,15 +9,7 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/libs/types"
-
-	"github.com/opennox/opennox/v1/server"
 )
-
-var harpoonCollideCall4EB6A0 = func(source, target *server.Object, collision unsafe.Pointer) {
-	Nox_xxx_collideHarpoon_4EB6A0(source, target, (*types.Pointf)(collision))
-}
 
 //export nox_xxx_harpoonBreakForPlr_537520
 func nox_xxx_harpoonBreakForPlr_537520(u *nox_object_t) {

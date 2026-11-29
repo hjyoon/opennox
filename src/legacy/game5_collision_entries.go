@@ -11,8 +11,6 @@ import (
 
 	"github.com/opennox/libs/types"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -34,124 +32,22 @@ func nox_xxx_collide_548740() {
 
 //export sub_548100
 func sub_548100(grid *C.int2, raw *nox_object_t) {
-	w := GetServer().S().Walls.GetWallAtGrid(image.Pt(int(grid.field_0), int(grid.field_4)))
-	if w == nil || w.Flags4&4 == 0 || asObjectS(raw).ObjClass&6 == 0 {
-		return
-	}
-	data := (*server.SecretWall)(w.Data)
-	if data == nil || data.State != 1 || data.Flags&2 == 0 {
-		return
-	}
-	data.State = 4
-	x := uint32(data.X)
-	data.OpenDelay = 0
-	y := uint32(data.Y)
-	pos := types.Ptf(float32(float64(int32(23*x))+11.5), float32(float64(int32(23*y))+11.5))
-	name := GetServer().S().Walls.DefByInd(int(w.Tile1)).OpenSound()
-	GetServer().S().Audio.EventPos(sound.ByName(name), pos, 0, 0)
+	touchSecretWall548100(image.Pt(int(grid.field_0), int(grid.field_4)), asObjectS(raw))
 }
 
 //export sub_5481C0
 func sub_5481C0(raw *nox_object_t) {
-	obj := asObjectS(raw)
-	obj.Pos24 = types.Pointf{}
-	if obj.Flags()&0x60 != 0 {
-		return
-	}
-	rect := types.Rectf{Min: obj.CollideP1, Max: obj.CollideP2}
-	GetServer().S().Map.EachObjInRect(rect, func(candidate *server.Object) bool {
-		sub_548220(asObjectC(candidate), raw)
-		return true
-	})
-	if obj.Flags()&8 == 0 {
-		switch obj.Shape.Kind {
-		case 2:
-			sub_54FEF0_go(raw)
-		case 3:
-			sub_5504B0_go(raw)
-		}
-	}
+	prepareObjectCollision5481C0(asObjectS(raw))
 }
 
 //export sub_548220
 func sub_548220(candidateRaw, movingRaw *nox_object_t) {
-	if sub_548360(movingRaw, candidateRaw) == 0 {
-		return
-	}
-	moving, candidate := asObjectS(movingRaw), asObjectS(candidateRaw)
-	switch {
-	case moving.ObjClass&0x4000 != 0:
-		sub_551AE0_go(movingRaw, candidateRaw, 0)
-	case candidate.ObjClass&0x4000 != 0:
-		sub_551AE0_go(candidateRaw, movingRaw, 1)
-	case moving.ObjClass&0x8000 != 0:
-		sub_551C40_go(movingRaw, candidateRaw)
-	case candidate.ObjClass&0x8000 != 0:
-		sub_551C40_go(candidateRaw, movingRaw)
-	case moving.ObjClass&0x80 != 0:
-		if candidate.Shape.Kind == 2 {
-			sub_5488B0_go(movingRaw, candidateRaw, 0)
-		} else if candidate.Shape.Kind == 3 {
-			sub_551250_go(movingRaw, candidateRaw, 0)
-		}
-	case moving.Shape.Kind == 2:
-		if candidate.ObjClass&0x80 != 0 {
-			sub_5488B0_go(candidateRaw, movingRaw, 1)
-		} else if candidate.Shape.Kind == 2 {
-			nox_xxx_collisionCheckCircleCircle_550D00_go(movingRaw, candidateRaw)
-		} else if candidate.Shape.Kind == 3 {
-			sub_54AD50_go(movingRaw, candidateRaw, 0)
-		}
-	case moving.Shape.Kind == 3:
-		if candidate.ObjClass&0x80 != 0 {
-			sub_551250_go(candidateRaw, movingRaw, 1)
-		} else if candidate.Shape.Kind == 2 {
-			sub_54AD50_go(candidateRaw, movingRaw, 1)
-		} else if candidate.Shape.Kind == 3 {
-			sub_550F80_go(movingRaw, candidateRaw)
-		}
-	}
+	dispatchObjectCollision548220(asObjectS(candidateRaw), asObjectS(movingRaw))
 }
 
 //export sub_548360
 func sub_548360(firstRaw, secondRaw *nox_object_t) C.int {
-	first, second := asObjectS(firstRaw), asObjectS(secondRaw)
-	if legacyWords.dword_5d4594_2490508 == 0 {
-		legacyWords.dword_5d4594_2490508 = C.uint32_t(GetServer().S().Types.IndByID("Trigger"))
-		*memmap.PtrUint32(0x5D4594, 2490512) = uint32(GetServer().S().Types.IndByID("BlackPowder"))
-		*memmap.PtrUint32(0x5D4594, 2490516) = uint32(GetServer().S().Types.IndByID("TelekinesisHand"))
-	}
-	telekinesis := memmap.Uint32(0x5D4594, 2490516)
-	fc, sc := first.Collide, second.Collide
-	pentagram := C.nox_xxx_collidePentagram_4EAB20
-	if fc == pentagram && uint32(second.TypeInd) == telekinesis || sc == pentagram && uint32(first.TypeInd) == telekinesis {
-		return 0
-	}
-	fclass, sclass := first.ObjClass, second.ObjClass
-	if fclass&0x80 != 0 && second.Flags()&9 != 0 || sclass&0x80 != 0 && first.Flags()&9 != 0 {
-		return 0
-	}
-	ff, sf := first.Flags(), second.Flags()
-	if ff&0x60 != 0 || sf&0x60 != 0 || first == second || fc == nil || sc == nil {
-		return 0
-	}
-	if fclass&2 != 0 && ff&0x4000 != 0 && sclass&0xCC00 != 0 {
-		return sub_5485B0_go(firstRaw, secondRaw)
-	}
-	if sclass&2 != 0 && sf&0x4000 != 0 && fclass&0xCC00 != 0 {
-		return sub_5485B0_go(secondRaw, firstRaw)
-	}
-	powder := memmap.Uint32(0x5D4594, 2490512)
-	if fclass&0x2000 != 0 && uint32(second.TypeInd) == powder || sclass&0x2000 != 0 && uint32(first.TypeInd) == powder {
-		return 1
-	}
-	trigger := uint32(legacyWords.dword_5d4594_2490508)
-	if ff&8 != 0 && sf&8 != 0 || fclass&0x80 != 0 && sf&8 != 0 || sclass&0x80 != 0 && ff&8 != 0 ||
-		uint32(first.TypeInd) != trigger && uint32(second.TypeInd) != trigger && (ff&0x11 != 0 && sf&0x24000 != 0 || sf&0x11 != 0 && ff&0x24000 != 0) ||
-		fclass&sclass&0xC080 != 0 || ff&0x400 != 0 && server.UnitsHaveSameTeam4EC520(first, second) {
-		return 0
-	}
-	return 1
+	return C.int(canObjectsCollide548360(asObjectS(firstRaw), asObjectS(secondRaw)))
 }
 
 //export sub_548830
@@ -215,17 +111,10 @@ func sub_54E6F0(first, second *nox_object_t) C.int {
 
 //export sub_550480
 func sub_550480(raw *nox_object_t) C.int {
-	id := memmap.PtrUint32(0x5D4594, 2491788)
-	if *id == 0 {
-		*id = uint32(GetServer().S().Types.IndByID("GameBall"))
-	}
-	return C.int(bool2int(uint32(asObjectS(raw).TypeInd) == *id))
+	return C.int(bool2int(isGameBall550480(asObjectS(raw))))
 }
 
 //export sub_551BF0
 func sub_551BF0() {
-	for i, name := range [...]string{"SmallFist", "MediumFist", "LargeFist", "Meteor"} {
-		*memmap.PtrUint32(0x5D4594, 2491792+4*uintptr(i)) = uint32(GetServer().S().Types.IndByID(name))
-	}
-	*memmap.PtrUint32(0x5D4594, 2491808) = 1
+	initElevatorCollisionTypes551BF0()
 }

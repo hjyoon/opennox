@@ -4827,6 +4827,18 @@ record size and link offsets against the C layout.
 Go 1.27.4 strict tests compared vote packets, masks, and allocator and
 list lifetime with the retained native reference.
 
+### Go collision geometry dispatch and velocity step
+
+Velocity integration reaches the Go collision preparation, geometry and
+wake routines. The dispatch retains class and callback identity checks,
+door and elevator branch order, secret-wall transitions and the native
+collision normal pointer. The native velocity entry retains the raw
+single-precision input bits.
+
+Go 1.27.4 strict collision and velocity tests passed against the original
+references. The stock player completed the linked elevator round trip and
+the FlagBall charges retained damage, drops and the expected screens.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

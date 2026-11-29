@@ -1,16 +1,11 @@
 package legacy
 
-/*
-#include "GAME5.h"
-*/
-import "C"
-
 import "github.com/opennox/opennox/v1/common/memmap"
 
 // Initialization runs after the collision caller caches its update pointer.
 func elevatorCollisionTypeNative551BF0(name string) int {
 	if memmap.Uint32(0x5D4594, 2491808) == 0 {
-		C.sub_551BF0()
+		initElevatorCollisionTypes551BF0()
 	}
 	var index uintptr
 	switch name {

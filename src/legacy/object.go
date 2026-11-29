@@ -195,18 +195,7 @@ func sub_548600(a1 *nox_object_t, a2, a3 C.float) {
 
 //export sub_5485B0_go
 func sub_5485B0_go(a1, a2 *nox_object_t) C.int {
-	obj := asObjectS(a1)
-	other := asObjectS(a2)
-	if obj == nil || other == nil {
-		return 0
-	}
-	ud := obj.UpdateDataMonster()
-	for i := 0; i < int(ud.Field543_0) && i < len(ud.Field535); i++ {
-		if ud.Field535[i] == other.NetCode {
-			return 1
-		}
-	}
-	return 0
+	return C.int(monsterCollisionCandidate5485B0(asObjectS(a1), asObjectS(a2)))
 }
 
 //export nox_xxx_delayedDeleteObject_4E5CC0

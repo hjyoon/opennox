@@ -3327,6 +3327,20 @@ stock spider. The Wizard replay matches five screens, changes spell
 sets, and writes a co-op save through the map exit. The cgo-disabled
 server reports 327 unresolved references across 240 names.
 
+### Memory blob initialization without cgo
+
+The eight original memory blobs, their native allocation, and the
+legacy lookup order now initialize independently of the C accessors.
+The C storage export still returns each buffer's live address and
+size. C invalid-access checks retain their existing diagnostics.
+
+The Go 1.27.4 cgo-disabled layout test passes on macOS ARM64 and
+builds on all seven release targets. It checks the original base
+addresses, end pointers, fallthrough order, and overflow bounds. The
+strict C fixture also checks that all exported storage pointers alias
+the Go buffers. The dedicated server starts on So_Beach, switches
+to Estate, Trilevel, and Estate, and exits through the console.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

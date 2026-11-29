@@ -3165,6 +3165,23 @@ reads ObjectData from War01a and matches six screens. The host color
 light replay reads ObjectData from So_Lod and Bludeath, finds 38 map
 lights, and verifies the new light's grid and rendered color.
 
+### Floor and edge image reference allocation
+
+The original floor and edge readers allocate PE32 pointer tables at
+`485C3A` and `485E56`. The Go readers allocate each table through the
+shared native allocator, using host pointer width and the existing
+record count. They release partial tables on a truncated image name or
+missing edge trailer. The existing tile and edge destructors handle
+the attached tables and keep the foreign CRT release path.
+
+The strict pointer tests pass for empty table ownership, truncated
+input, region loading, and edge callback dispatch. Warrior Chapter One
+matches six screens. Solo Quest advances from `g_lotdd` to `g_swamp`
+through the real exit and verifies movement and stock generators on
+both maps. Two broader reference probes encountered harness conditions.
+The isolated C sanitizer child hit its 10-second limit and the tile
+list oracle requires a prepared `INITIAL_ARTIFACTS` directory.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

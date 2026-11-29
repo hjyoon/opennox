@@ -1,7 +1,6 @@
 package legacy
 
 /*
-#include <stdlib.h>
 #include "GAME2_2.h"
 #include "floor_tile_storage.h"
 
@@ -19,30 +18,31 @@ import (
 )
 
 func readFloorImageRefs(f *binfile.MemFile, name []byte, count int, imageType, defaultName byte) (**nox_video_bag_image_t, bool) {
-	if count > len(f.Data())/4 {
+	if count < 0 || count > len(f.Data())/4 {
 		return nil, false
 	}
-	images := (**nox_video_bag_image_t)(C.calloc(C.size_t(count), C.size_t(unsafe.Sizeof(uintptr(0)))))
-	if images == nil && count != 0 {
+	block, free := alloc.Calloc(max(count, 1), unsafe.Sizeof((*nox_video_bag_image_t)(nil)))
+	if block == nil {
 		return nil, false
 	}
+	images := (**nox_video_bag_image_t)(block)
 	references := unsafe.Slice(images, count)
 	for i := range references {
 		if len(f.Data()) < 4 {
-			C.free(unsafe.Pointer(images))
+			free()
 			return nil, false
 		}
 		id := f.ReadI32()
 		name[0] = defaultName
 		if id == -1 {
 			if len(f.Data()) < 2 {
-				C.free(unsafe.Pointer(images))
+				free()
 				return nil, false
 			}
 			imageType = f.ReadU8()
 			length := int(f.ReadU8())
 			if length >= len(name) || length > len(f.Data()) {
-				C.free(unsafe.Pointer(images))
+				free()
 				return nil, false
 			}
 			copy(name, f.Data()[:length])
@@ -131,7 +131,7 @@ func readFloorEdgeImages(f *binfile.MemFile, scratch []byte) int {
 		return 0
 	}
 	if len(f.Data()) < 4 || f.ReadU32() != 0x454e4420 {
-		C.free(unsafe.Pointer(images))
+		freeDrawMemory(unsafe.Pointer(images))
 		return 0
 	}
 	clientDisplayStorage.edge_images[index] = unsafe.Pointer(images)

@@ -83,8 +83,8 @@ while IFS= read -r -d '' source_map_path; do
 		[Uu][Ss][Ee][Rr].[Rr][Uu][Ll]) continue ;;
 		esac
 		ln -s "$source_map_file" "$runtime_data_dir/maps/$map_name/$file_name"
-	done < <(find "$source_map_path" -mindepth 1 -maxdepth 1 -print0)
-done < <(find "$data_dir/maps" -mindepth 1 -maxdepth 1 -print0)
+	done < <(find -H "$source_map_path" -mindepth 1 -maxdepth 1 -print0)
+done < <(find -H "$data_dir/maps" -mindepth 1 -maxdepth 1 -print0)
 
 base_url="http://127.0.0.1:$server_port"
 metrics_url="http://127.0.0.1:$metrics_port/metrics"

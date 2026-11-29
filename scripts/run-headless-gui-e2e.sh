@@ -169,8 +169,8 @@ while IFS= read -r -d '' source_map_path; do
 		[Uu][Ss][Ee][Rr].[Rr][Uu][Ll]) continue ;;
 		esac
 		cp -Rp "$source_map_file" "$runtime_data_dir/maps/$map_name/$file_name"
-	done < <(find "$source_map_path" -mindepth 1 -maxdepth 1 -print0)
-done < <(find "$data_dir/maps" -mindepth 1 -maxdepth 1 -print0)
+	done < <(find -H "$source_map_path" -mindepth 1 -maxdepth 1 -print0)
+done < <(find -H "$data_dir/maps" -mindepth 1 -maxdepth 1 -print0)
 
 if [[ -n "${NOX_E2E_SAVE_SEED:-}" ]]; then
 	save_seed="$(cd "$NOX_E2E_SAVE_SEED" && pwd -P)"

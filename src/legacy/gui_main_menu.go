@@ -88,9 +88,6 @@ func Sub_4D7440(v int) {
 func Nox_xxx_cliSetMinimapZoom_472520(v int) {
 	nox_xxx_cliSetMinimapZoom_472520(C.int(v))
 }
-func Nox_xxx_monsterListFree_5174F0() {
-	nox_xxx_monsterListFree_5174F0_native()
-}
 func Sub_4A7A60(a1 int) {
 	C.sub_4A7A60(C.int(a1))
 }

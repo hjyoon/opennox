@@ -4390,6 +4390,12 @@ Eighteen immediate spell entries are available without cgo. They use the establi
 
 The strict server spell tests passed. The stock fireball scenario drove projectile casts from NPC and player units and observed the tagged hit and health changes, including a level-three Titan Fireball that changed NPC health from 2,000 to 1,873.
 
+### Go monster definitions and callback identities
+
+The monster.bin reader, definition store, direct loader and lookup, and 26 strike and death identities are available in Go-only builds. The parser preserves the rule for NUL padding, solo and arena sections, and definitions' native-width pointers. The three callback tables keep the same names, nil entries, and original C addresses. Dying, dead, and zombie dependencies use the same typed Go services.
+
+Strict native tests covered monster.bin reference records, strike and death classification, original die callbacks, and linked production death effects. The stock client exercised all four Skeleton death entries, produced 52 visible bones, and verified the expected sound events.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

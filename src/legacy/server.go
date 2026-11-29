@@ -272,9 +272,6 @@ func Nox_xxx_allocVoteArray_5066D0() int {
 func Sub_506700() {
 	C.sub_506700()
 }
-func Nox_xxx_monsterList_517520() int {
-	return nox_xxx_monsterList_517520_native()
-}
 func Nox_xxx_allocPendingOwnsArray_516EE0() int {
 	return int(C.nox_xxx_allocPendingOwnsArray_516EE0())
 }

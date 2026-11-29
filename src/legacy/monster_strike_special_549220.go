@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include "GAME5.h"
-*/
-import "C"
-
 import (
 	"unsafe"
 
@@ -17,25 +12,25 @@ import (
 
 func monsterStrikeNativeKind549220(fnc unsafe.Pointer) (server.MonsterStrikeKind549220, bool) {
 	switch fnc {
-	case unsafe.Pointer(C.nox_xxx_strikeMonsterDefault_549380):
+	case monsterCallbackIDs.strikeDefault:
 		return server.MonsterStrikeDefault549220, true
-	case unsafe.Pointer(C.nox_xxx_strikeSpider_549BC0), unsafe.Pointer(C.nox_xxx_strikeSpittingSpider_549CA0):
+	case monsterCallbackIDs.strikeSpider, monsterCallbackIDs.strikeSpittingSpider:
 		return server.MonsterStrikeSpider549220, true
-	case unsafe.Pointer(C.nox_xxx_strikeOgre_549220):
+	case monsterCallbackIDs.strikeOgre:
 		return server.MonsterStrikeOgre549220, true
-	case unsafe.Pointer(C.nox_xxx_strikeScorpion_5495B0):
+	case monsterCallbackIDs.strikeScorpion:
 		return server.MonsterStrikeScorpion549220, true
-	case unsafe.Pointer(C.nox_xxx_strikeVileZombie_549700):
+	case monsterCallbackIDs.strikeVileZombie:
 		return server.MonsterStrikeZombie549220, true
-	case unsafe.Pointer(C.nox_xxx_strikeStoneGolem_5497E0):
+	case monsterCallbackIDs.strikeStoneGolem:
 		return server.MonsterStrikeStoneGolem549220, true
-	case unsafe.Pointer(C.nox_xxx_strikeMechGolem_549960):
+	case monsterCallbackIDs.strikeMechGolem:
 		return server.MonsterStrikeMechGolem549220, true
-	case unsafe.Pointer(C.nox_xxx_strikeWasp_549980):
+	case monsterCallbackIDs.strikeWasp:
 		return server.MonsterStrikeWasp549220, true
-	case unsafe.Pointer(C.nox_xxx_strikeGhost_549A60):
+	case monsterCallbackIDs.strikeGhost:
 		return server.MonsterStrikeGhost549220, true
-	case unsafe.Pointer(C.nox_xxx_strikeBomber_549BB0):
+	case monsterCallbackIDs.strikeBomber:
 		return server.MonsterStrikeBomber549220, true
 	}
 	return 0, false

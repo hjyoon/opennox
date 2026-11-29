@@ -8,8 +8,6 @@ short nox_xxx_monsterAutoSpells_54C0C0(nox_object_t* a1p);
 import "C"
 import (
 	"github.com/opennox/libs/spell"
-
-	"github.com/opennox/opennox/v1/server"
 )
 
 //export nox_xxx_monsterCast_540A30
@@ -20,12 +18,4 @@ func nox_xxx_monsterCast_540A30(cu *nox_object_t, spellInd C.int, a3p *nox_objec
 //export nox_xxx_monsterCreateFn_54C480
 func nox_xxx_monsterCreateFn_54C480(u *nox_object_t) {
 	Nox_xxx_monsterCreateFn_54C480(asObjectS(u))
-}
-
-func Nox_xxx_monsterDefByTT_517560(typ int) *server.MonsterDef {
-	return nox_xxx_monsterDefByTT_517560_native(typ)
-}
-
-func Nox_xxx_monsterAutoSpells_54C0C0(u *server.Object) {
-	GetServer().S().MonsterAutoSpells54C0C0(u)
 }

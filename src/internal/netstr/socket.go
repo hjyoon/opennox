@@ -100,20 +100,20 @@ func canReadConn(debug bool, log *log.Logger, pc net.PacketConn) (int, error) {
 		panic(fmt.Errorf("unexpected type: %T: %w", pc, err))
 	}
 	var (
-		ierr syscall.Errno
-		cnt  uint32
+		readErr error
+		cnt     uint32
 	)
 	err = rc.Control(func(fd uintptr) {
-		cnt, ierr = netCanRead(fd)
+		cnt, readErr = netCanRead(fd)
 	})
 	if err != nil {
 		return 0, err
 	}
-	if ierr == 0 {
+	if readErr == nil {
 		return int(cnt), nil
 	}
 	if debug {
 		log.Printf("can read: %d", cnt)
 	}
-	return int(cnt), ierr
+	return int(cnt), readErr
 }

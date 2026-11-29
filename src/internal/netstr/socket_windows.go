@@ -2,26 +2,16 @@
 
 package netstr
 
-/*
-#cgo windows LDFLAGS: -lws2_32
-
-#include <winsock2.h>
-*/
-import "C"
 import (
-	"errors"
 	"syscall"
+	"unsafe"
 )
 
-func netCanRead(fd uintptr) (uint32, syscall.Errno) {
-	var n C.ulong
-	r, err := C.ioctlsocket(C.SOCKET(fd), C.FIONREAD, &n)
-	if r != 0 {
-		var ierr syscall.Errno
-		if errors.As(err, &ierr) {
-			return uint32(n), ierr
-		}
-		return uint32(n), 12345 // TODO
-	}
-	return uint32(n), 0
+const fionRead = 0x4004667f // Winsock FIONREAD, _IOR('f', 127, u_long).
+
+func netCanRead(fd uintptr) (uint32, error) {
+	var n, written uint32
+	err := syscall.WSAIoctl(syscall.Handle(fd), fionRead, nil, 0,
+		(*byte)(unsafe.Pointer(&n)), uint32(unsafe.Sizeof(n)), &written, nil, 0)
+	return n, err
 }

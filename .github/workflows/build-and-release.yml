@@ -77,6 +77,15 @@ jobs:
           architecture: ${{ matrix.arch == 'arm64' && 'arm64' || 'x64' }}
           cache: false
 
+      - name: Test Windows socket readiness
+        if: matrix.os == 'windows'
+        shell: pwsh
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          & .\scripts\go.ps1 test -count=1 -run '^TestWindowsSocketReadiness$' ./src/internal/netstr
+          exit $LASTEXITCODE
+
       - name: Install Linux client libraries
         if: matrix.os == 'linux' && matrix.arch != '386'
         run: |

@@ -4,10 +4,15 @@
 // Each entry gives the cgo declaration and the number of callback arguments.
 // The native entries forward register and stack slots without changing C types.
 #ifdef __ASSEMBLER__
+#ifdef _AIX
+#include "ccall_aix_abi.h"
+#define NOX_CCALL_ENTRY(name, count, result, params, body) NOX_AIX_CCALL(name, count)
+#else
 #define NOX_CCALL_SYMBOL_(prefix, name) prefix##name
 #define NOX_CCALL_SYMBOL(prefix, name) NOX_CCALL_SYMBOL_(prefix, name)
 #define NOX_CCALL_ENTRY(name, count, result, params, body) \
     nox_ccall_entry NOX_CCALL_SYMBOL(__USER_LABEL_PREFIX__, name), count
+#endif
 #else
 #include <stdint.h>
 

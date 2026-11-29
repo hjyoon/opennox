@@ -418,3 +418,21 @@ func TestNoxWorldServerInfoPopupMatchesLegacyPlacementAndCoreFields(t *testing.T
 		}
 	}
 }
+
+func TestNoxWorldServerInfoShowsXWISHostBetweenNameAndPing(t *testing.T) {
+	row := noxWorldServerRow{
+		name:   "Friendly match",
+		ping:   "--",
+		server: discover.Server{Source: "xwis", HostName: "Westwood"},
+	}
+	lines := noxWorldServerInfoLines(row, noxWorldTestLocalize)
+	want := []string{"[Name]", "Friendly match", "", "[GameHost]", "Westwood", "", "[Ping]", "--"}
+	if len(lines) < len(want) {
+		t.Fatalf("info lines = %q, want at least %q", lines, want)
+	}
+	for i, value := range want {
+		if lines[i] != value {
+			t.Errorf("info line %d = %q, want %q", i, lines[i], value)
+		}
+	}
+}

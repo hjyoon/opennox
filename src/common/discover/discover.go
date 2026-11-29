@@ -30,6 +30,7 @@ const (
 type Server struct {
 	lobby.Game
 	Source   string
+	HostName string     `json:"host_name,omitempty"`
 	IP       netip.Addr // only IPv4 for now
 	Priority int        // lower values mean higher priority
 	Ping     time.Duration

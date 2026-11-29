@@ -280,11 +280,14 @@ func noxWorldInfoPosition(pos image.Point) image.Point {
 }
 
 func noxWorldServerInfoLines(row noxWorldServerRow, localize func(string) string) []string {
-	lines := []string{
-		localize("Name"), row.name, "",
+	lines := []string{localize("Name"), row.name, ""}
+	if host := row.server.HostName; host != "" {
+		lines = append(lines, localize("GameHost"), host, "")
+	}
+	lines = append(lines,
 		localize("Ping"), row.ping, "",
 		localize("GameType"), row.mode,
-	}
+	)
 	if row.server.Mode == lobby.ModeQuest && row.server.Quest != nil {
 		lines = append(lines, localize("Stage"), strconv.Itoa(row.server.Quest.Stage))
 	}

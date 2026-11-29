@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"math/rand"
 	"net/netip"
+	"strings"
 	"time"
 
 	"github.com/opennox/lobby"
@@ -46,6 +47,7 @@ func init() {
 			case out <- Server{
 				IP:       ip,
 				Source:   backend,
+				HostName: xwisRoomHostName(r.ID),
 				Priority: priorityXWIS,
 				NoPing:   true,
 				Game:     *lobby.GameFromXWIS(r.Game),
@@ -54,4 +56,13 @@ func init() {
 		}
 		return nil
 	})
+}
+
+func xwisRoomHostName(channel string) string {
+	// The room ID carries the account name. Game.Name is the display title.
+	host, _, ok := strings.Cut(strings.TrimPrefix(channel, "#"), "'s_game")
+	if !ok {
+		return ""
+	}
+	return host
 }

@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include <stddef.h>
@@ -71,7 +71,7 @@ static size_t nox_test_slider_draw_disabled_image_offset(void) { return offsetof
 */
 import "C"
 
-func sliderEventCallbackContract(vertical bool) (uintptr, bool) {
+func SliderEventCallbackContract(vertical bool) (uintptr, bool) {
 	var address C.uintptr_t
 	verticalC := C.int(0)
 	if vertical {
@@ -81,11 +81,11 @@ func sliderEventCallbackContract(vertical bool) (uintptr, bool) {
 	return uintptr(address), ok
 }
 
-func sliderPointerSlotsContract(value uintptr) bool {
+func SliderPointerSlotsContract(value uintptr) bool {
 	return C.nox_test_slider_pointer_slots(C.uintptr_t(value)) != 0
 }
 
-func sliderNativeLayout() (windowSize, widgetData, style, owner, enabledColor, highlightColor, thumb, bgImage, disabledImage uintptr) {
+func SliderNativeLayout() (windowSize, widgetData, style, owner, enabledColor, highlightColor, thumb, bgImage, disabledImage uintptr) {
 	return uintptr(C.nox_test_slider_window_size()),
 		uintptr(C.nox_test_slider_widget_data_offset()),
 		uintptr(C.nox_test_slider_style_offset()),

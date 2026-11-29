@@ -2855,6 +2855,34 @@ strict tests pass 30 checks each on macOS ARM64, Linux ARM64, and
 Linux 386 under QEMU. The default macOS ARM64 product selects 585
 literal C definitions across 152 preambles.
 
+The slider event, pointer slot, and layout probes use the same test
+dependency. The C callback signatures and both native layouts are
+checked against the public Go entries. The strict suites pass 179
+checks each on macOS ARM64, Linux ARM64, and Linux 386 under QEMU.
+The Linux ARM64 run used the CI allocator setting to exercise addresses
+above 4 GiB. The client selects 574 literal C definitions across 151
+preambles after moving these 11 definitions.
+
+### Socket readiness and binary memory files
+
+Engine `22f7e0953` reads UDP readiness through the platform's native
+Go syscall binding. It preserves the 32-bit byte count and returns
+the original syscall error. The binary memory file has no C call and
+now builds without its Cgo import. Both packages select zero direct
+Cgo or C source files on all seven supported targets.
+
+UDP readiness tests passed on both macOS architectures and all three
+Linux architectures. The native Windows jobs passed the same empty,
+queued, and drained socket checks, plus the invalid handle case, with
+`CGO_ENABLED=0`.
+[Windows AMD64 socket test](https://github.com/hjyoon/opennox/actions/runs/46278908001/job/141396373117)
+[Windows ARM64 socket test](https://github.com/hjyoon/opennox/actions/runs/46278908001/job/141396372835)
+
+The macOS ARM64 client passed the advanced server options replay.
+The dedicated server built from `cmd/opennox-server` loaded So_Beach,
+changed to Estate, Trilevel, and Estate again, then exited through the
+console.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

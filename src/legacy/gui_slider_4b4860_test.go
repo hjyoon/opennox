@@ -4,6 +4,8 @@ import (
 	"math"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
 
 func TestSliderEventCallbacksReceiveNativeWindowPointer(t *testing.T) {
@@ -15,7 +17,7 @@ func TestSliderEventCallbacksReceiveNativeWindowPointer(t *testing.T) {
 		{name: "vertical", vertical: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			address, ok := sliderEventCallbackContract(tc.vertical)
+			address, ok := cfixture.SliderEventCallbackContract(tc.vertical)
 			if !ok {
 				t.Fatal("callback did not preserve its window and widget-data pointers")
 			}
@@ -32,13 +34,13 @@ func TestSliderWindowPointerSlotsPreserveNativeWidth(t *testing.T) {
 		highBit := uint64(1) << 40
 		want |= uintptr(highBit)
 	}
-	if !sliderPointerSlotsContract(want) {
+	if !cfixture.SliderPointerSlotsContract(want) {
 		t.Fatalf("slider pointer slots truncated %#x", want)
 	}
 }
 
 func TestSliderNativeLayout(t *testing.T) {
-	windowSize, widgetData, style, owner, enabledColor, highlightColor, thumb, bgImage, disabledImage := sliderNativeLayout()
+	windowSize, widgetData, style, owner, enabledColor, highlightColor, thumb, bgImage, disabledImage := cfixture.SliderNativeLayout()
 	if unsafe.Sizeof(uintptr(0)) == 4 {
 		if windowSize != 404 || widgetData != 32 || style != 44 || owner != 52 || enabledColor != 64 ||
 			highlightColor != 72 || thumb != 400 || bgImage != 24 || disabledImage != 48 {

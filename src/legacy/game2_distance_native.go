@@ -7,10 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/common/memmap/nox/blobdata"
 
-func approximateDistance32(dx, dy int32) uint32 {
-	return blobdata.ApproxSqrt32(uint32(dx*dx + dy*dy))
-}
-
 //export sub_48C690
 func sub_48C690(x1, y1, x2, y2 C.int) C.uint {
 	return C.uint(approximateDistance32(int32(x2-x1), int32(y2-y1)))

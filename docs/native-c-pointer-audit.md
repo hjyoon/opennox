@@ -4726,6 +4726,17 @@ entry addresses continue to dispatch the same Go callbacks.
 Go 1.27.4 passed the stock NPC Harpoon scenario with two actual contacts
 and the matching cooldown and HUD transitions.
 
+### Go spark drawing and point effects
+
+Eight moving-spark callbacks now share the Go effect runtime. The spark
+trajectory retains mixed signed coordinate shifts, the signed altitude
+and velocity, frame wrap, palette words and native drawable payload.
+Point effect creation retains the original random consumption and draw
+list insertion.
+
+Go 1.27.4 strict tests covered the mixed signed coordinates, effect
+palette, and ballistic and falling-spark native payloads.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

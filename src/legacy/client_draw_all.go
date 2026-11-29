@@ -60,14 +60,6 @@ func init() {
 	registerLegacyDraw("EnergyBoltDraw", C.nox_thing_energy_bolt_draw, nox_thing_energy_bolt_draw, 0, nil)
 	registerLegacyDraw("GreenBoltDraw", C.nox_thing_green_bolt_draw, nox_thing_green_bolt_draw, 0, nil)
 	registerLegacyDraw("PlasmaDraw", C.nox_thing_plasma_draw, nox_thing_plasma_draw, 0, nil)
-	registerLegacyDraw("YellowSparkDraw", C.nox_thing_yellow_spark_draw, nox_thing_yellow_spark_draw, 0, nil)
-	registerLegacyDraw("RedSparkDraw", C.nox_thing_red_spark_draw, nox_thing_red_spark_draw, 0, nil)
-	registerLegacyDraw("BlueSparkDraw", C.nox_thing_blue_spark_draw, nox_thing_blue_spark_draw, 0, nil)
-	registerLegacyDraw("CyanSparkDraw", C.nox_thing_cyan_spark_draw, nox_thing_cyan_spark_draw, 0, nil)
-	registerLegacyDraw("GreenSparkDraw", C.nox_thing_green_spark_draw, nox_thing_green_spark_draw, 0, nil)
-	registerLegacyDraw("VioletSparkDraw", C.nox_thing_violet_spark_draw, nox_thing_violet_spark_draw, 0, nil)
-	registerLegacyDraw("WhiteSparkDraw", C.nox_thing_white_spark_draw, nox_thing_white_spark_draw, 0, nil)
-	registerLegacyDraw("DeathBallSparkDraw", C.nox_thing_death_ball_spark_draw, nox_thing_death_ball_spark_draw, 0, nil)
 }
 
 func registerLegacyDraw[V any, R ~int32](name string, addr unsafe.Pointer, fn func(*V, *nox_drawable) R, kind int, parse client.ThingFieldFunc) {
@@ -281,30 +273,6 @@ func Sub_495180(id int) (cur, max int, alt, ok bool) {
 	return int(curV), int(maxV), altV != 0, ok
 }
 
-func Get_nox_thing_red_spark_draw() unsafe.Pointer {
-	return C.nox_thing_red_spark_draw
-}
-func Get_nox_thing_blue_spark_draw() unsafe.Pointer {
-	return C.nox_thing_blue_spark_draw
-}
-func Get_nox_thing_yellow_spark_draw() unsafe.Pointer {
-	return C.nox_thing_yellow_spark_draw
-}
-func Get_nox_thing_green_spark_draw() unsafe.Pointer {
-	return C.nox_thing_green_spark_draw
-}
-func Get_nox_thing_cyan_spark_draw() unsafe.Pointer {
-	return C.nox_thing_cyan_spark_draw
-}
-func Get_nox_thing_violet_spark_draw() unsafe.Pointer {
-	return C.nox_thing_violet_spark_draw
-}
-func Get_nox_thing_white_spark_draw() unsafe.Pointer {
-	return C.nox_thing_white_spark_draw
-}
-func Get_nox_thing_death_ball_spark_draw() unsafe.Pointer {
-	return C.nox_thing_death_ball_spark_draw
-}
 func Nox_thing_animate_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 	return int(nox_thing_animate_draw((*C.uint32_t)(vp.C()), (*C.nox_drawable)(dr.C())))
 }
@@ -376,4 +344,15 @@ var glyphHarpoonDrawIDs = glyphHarpoonDrawIdentities{
 	glyph:   C.nox_thing_glyph_draw,
 	harpoon: C.nox_thing_harpoon_draw,
 	rope:    C.nox_thing_harpoon_rope_draw,
+}
+
+var sparkDrawIDs = sparkDrawIdentities{
+	yellow:    C.nox_thing_yellow_spark_draw,
+	red:       C.nox_thing_red_spark_draw,
+	blue:      C.nox_thing_blue_spark_draw,
+	cyan:      C.nox_thing_cyan_spark_draw,
+	green:     C.nox_thing_green_spark_draw,
+	violet:    C.nox_thing_violet_spark_draw,
+	white:     C.nox_thing_white_spark_draw,
+	deathBall: C.nox_thing_death_ball_spark_draw,
 }

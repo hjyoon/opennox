@@ -20,10 +20,6 @@ import (
 
 const drawFXSource = `C:\NoxPost\src\client\Draw\Fx.c`
 
-func drawFXRandom(min, max, line int32) int32 {
-	return nox_common_randomIntMinMax_415FF0(min, max, internCStr(drawFXSource), line)
-}
-
 func setOrbPayload(dr *client.Drawable, destination *[2]C.uint16_t, radius, fade, mode byte) {
 	payload := drawableEffectBytes(dr)
 	binary.LittleEndian.PutUint16(payload[:2], uint16(destination[0]))
@@ -87,14 +83,6 @@ func sub_499520(typeID C.int, path *C.short, angle C.short, reverse, mode C.char
 	}
 }
 
-func setBallisticFX(dr *client.Drawable, speed, start, end uint32, angle byte) {
-	state := dr.UnionEffect()
-	pos := dr.Pos()
-	state.Field_108, state.Field_109 = uint32(pos.X)<<12, uint32(pos.Y)<<12
-	dr.Field_74_4 = angle
-	state.Field_110, state.Field_111, state.Field_112 = speed, start, end
-}
-
 //export nox_client_ballistic_fx_set_state_499610
 func nox_client_ballistic_fx_set_state_499610(dr *nox_drawable, speed, start, end C.uint32_t, angle C.uint8_t) {
 	if dr != nil {
@@ -104,22 +92,7 @@ func nox_client_ballistic_fx_set_state_499610(dr *nox_drawable, speed, start, en
 
 //export nox_xxx_makePointFxCli_499610
 func nox_xxx_makePointFxCli_499610(typeID, count, maxSpeed, minLifetime, x, y C.int) C.int {
-	for ; count > 0; count-- {
-		dr := nox_xxx_spriteLoadAdd_45A360_drawable(int32(typeID), int32(x), int32(y))
-		if dr == nil {
-			continue
-		}
-		frame := gameFrame()
-		angle := byte(drawFXRandom(0, 255, 227))
-		speed := uint32(drawFXRandom(1, int32(maxSpeed), 230))
-		end := frame + uint32(drawFXRandom(int32(minLifetime), 64, 233))
-		d := asDrawable(dr)
-		setBallisticFX(d, speed, frame, end, angle)
-		d.ZVal = 0
-		d.VelZ = int8(drawFXRandom(2, 10, 239))
-		nox_xxx_sprite_45A110_drawable(dr)
-	}
-	return count
+	return C.int(makePointFX499610(int32(typeID), int32(count), int32(maxSpeed), int32(minLifetime), int32(x), int32(y)))
 }
 
 func setElectricSparkTrajectory(dr *client.Drawable, x, y int32, angleLine int32) {

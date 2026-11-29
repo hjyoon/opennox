@@ -2268,6 +2268,60 @@ cover eight address conversions, three native stores, two indirect
 modifier calls, nine original entry probes or accessors, and three
 host `strtol` and `errno` adapters.
 
+### Native pointer storage and modifier callbacks
+
+Engine `a1c684321` removes eight C address conversions and three C
+pointer stores. The unaligned damage, skeleton, Material7, and settings
+readers reuse the existing Go copy of a native pointer from packed
+memory. Aligned Go fields retain typed reads and writes. Foreign
+stores copy exactly one pointer representation. Class and collision
+callbacks decode their native-width arguments in Go, and Regeneration
+uses the address of the exported entry directly.
+
+The pointer regression checks every byte alignment, nil stores, the
+unchanged surrounding bytes, and addresses above 4 GiB on 64-bit
+hosts. macOS ARM64 and Linux ARM64 and QEMU 386 passed the focused
+layout, inventory, window, damage, and pinned-object tests with
+`cgocheck2` and `checkptr=2`. The Linux tests also used `server,safe`
+and PIE. The macOS ordered-WORD damage controls passed in both Go
+and public C modes with the prepared worker. A named test output
+retained the Mach-O text symbols, and `-ldflags=-w` omitted DWARF.
+
+Engine `934206473` records the Grip and Inversion callback arguments,
+signed results, and scratch values in Go. Both callbacks use the
+shared six-argument ABI frame, and the Grip scan calls its exported
+symbol directly. macOS ARM64, Linux ARM64, and QEMU 386 passed the
+original predicate and inventory comparisons. Existing tests also
+confirmed all six native arguments and guarded scratch values during
+forced GC on a pinned Go object graph.
+
+Engine `db7b08847` keeps a Go caller's first window event argument
+typed through dispatch. Native callbacks preserve the two ABI argument
+words. Static text pins a borrowed Go buffer while its foreign record
+holds the pointer and releases it when the text changes or the widget
+is destroyed. The pointer identity, live UTF-16 contents, and widget
+cleanup passed on macOS ARM64, Linux ARM64, and QEMU 386 with strict
+pointer checks.
+
+The strict macOS product completed 12 replays of 11 GUI scenarios with
+21 reference screen matches. The peer trade replay rendered both
+previews and cleared the slots on close. The modifier replay ran ten
+cases through the public C entries. The stock secret wall replay
+confirmed contact, opening, and the server and client round-trip.
+The dedicated server advanced its loop and tick counters at startup
+and on all three map transitions, then exited through its quit command.
+
+Engine `5e0271250` uses the Go Windows bindings for high-address
+allocation and release. The AMD64 allocator requests top-down
+committed memory and rejects mappings at or below 4 GiB. LLVM-MinGW
+linked the allocator, GUI, and legacy test executables on Windows
+AMD64 and 386. The native Windows gate passed for `a1c684321` and
+`934206473`.
+
+The default macOS ARM64 client links 12 direct calls to root
+`legacy` preamble bodies. Nine are reference probes or accessors
+and three are host CRT adapters.
+
 ### Earned campaign replay of the item effect changes
 
 The `a43fd4a31` macOS client passed all 29 individual campaign cases

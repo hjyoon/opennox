@@ -7,8 +7,6 @@ package legacy
 import "C"
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
@@ -17,7 +15,7 @@ import (
 var objectFallRuntime51B870 = server.ObjectFallRuntime51B870{
 	Raise: (*server.Object).Raise,
 	Move: func(obj *server.Object, pos types.Pointf) {
-		nox_xxx_unitMove_4E7010(asObjectC(obj), (*C.float2)(unsafe.Pointer(&pos)))
+		unitMovePoint4E7010(obj, &pos)
 	},
 	Enqueue: Nox_xxx_unitHasCollideOrUpdateFn_537610,
 	LandingSound: func(obj *server.Object) {

@@ -20,12 +20,7 @@ func TeleportToMB4E7190(obj *server.Object, pos types.Pointf) {
 // movement gate has passed, as the C entry does for its float2 argument.
 func TeleportToMBPoint4E7190(obj *server.Object, pos *types.Pointf) {
 	teleportToMBObject4E7190(obj, func(obj *server.Object) {
-		// The original unitMove entry also rejects immobile objects before
-		// dereferencing its point, even when the co-op gate admitted them.
-		if obj.ObjClass.Has(object.ClassImmobile) {
-			return
-		}
-		Nox_xxx_unitMove_4E7010(obj, *pos)
+		unitMovePoint4E7010(obj, pos)
 	})
 }
 

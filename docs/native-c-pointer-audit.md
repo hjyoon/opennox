@@ -3260,6 +3260,11 @@ random-delay emitters, stops them at a distance, and releases both
 through ordinary drawable deletion. At this step the cgo-disabled
 server reports 353 unresolved references across 249 names.
 
+The ordinary-clock run verifies all six gameplay sound phases through
+OpenAL Soft, including pickup, drop, and attack. Earlier attempts
+timed out in the equipment interaction. The pre-port control also
+timed out waiting for the dropped weapon to reappear.
+
 ### Native byte and UTF-16 helpers
 
 Byte buffer copies, bounded byte reads, UTF-16 copies, and raw pointer
@@ -3285,6 +3290,23 @@ The row publisher builds with cgo disabled on Go 1.27.4. The strict
 mode-transition, backbuffer, and wall and floor edge tests pass.
 The stock Warrior Chapter One replay matches all six screens and
 returns from the gameplay mode to the menu.
+
+### Unit movement and the map-load word
+
+The PE32 unit move at `4E7010` checks the object and its immobile
+class bit before loading either coordinate. The Go move adapter
+shares that gate between the C export, fall updates, and teleport
+point dispatch. Its Go service declarations and save services
+compile with cgo disabled. The map-load setter and getter at
+`4DCC70` and `4DCC80` access one 32-bit word. The Go core keeps the
+signed read, and the public C setter returns the original input.
+
+Go 1.27.4 passes the strict movement, elevator, teleport, saved-game
+gate, and signed C/Go flag tests. Solo Quest moves on `g_lotdd`,
+activates the exit, and moves again on `g_swamp`. A separate replay
+writes an autosave, selects it in a fresh process, and moves the
+reloaded Warrior. The cgo-disabled server reports 336 unresolved
+references across 243 names.
 
 ### Signed visibility edge offsets
 

@@ -120,7 +120,7 @@ func sub_456BB0(team *C.nox_team_t) {
 			if p != nil && p.playerUnit != nil {
 				var pos C.float2
 				C.nox_xxx_mapFindPlayerStart_4F7AB0(&pos, p.playerUnit)
-				C.nox_xxx_unitMove_4E7010(p.playerUnit, &pos)
+				nox_xxx_unitMove_4E7010(p.playerUnit, &pos)
 			}
 		}
 	} else if server {

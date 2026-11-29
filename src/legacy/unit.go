@@ -12,16 +12,9 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/server"
-)
-
-var (
-	Nox_xxx_unitIsUnitTT_4E7C80          func(a1 *server.Object, a2 int32) int32
-	Nox_xxx_inventoryCountObjects_4E7D30 func(owner *server.Object, typeInd int32) int32
-	Nox_xxx_unitMove_4E7010              func(a1 *server.Object, pos types.Pointf)
 )
 
 //export nox_xxx_unitIsUnitTT_4E7C80
@@ -36,21 +29,12 @@ func nox_xxx_inventoryCountObjects_4E7D30(owner *nox_object_t, typeInd int32) in
 
 //export nox_xxx_unitMove_4E7010
 func nox_xxx_unitMove_4E7010(a1 *nox_object_t, pos *C.float2) {
-	obj := asObjectS(a1)
-	// GAME.EXE returns before dereferencing pos for null and immobile objects.
-	if obj == nil || obj.ObjClass&object.ClassImmobile != 0 {
-		return
-	}
-	Nox_xxx_unitMove_4E7010(obj, AsPointf(unsafe.Pointer(pos)))
+	unitMovePoint4E7010(asObjectS(a1), (*types.Pointf)(unsafe.Pointer(pos)))
 }
 
 //export nox_xxx_teleportToMB_4E7190
 func nox_xxx_teleportToMB_4E7190(a1 *nox_object_t, pos *C.float2) {
-	obj := asObjectS(a1)
-	teleportToMBObject4E7190(obj, func(obj *server.Object) {
-		// GAME.EXE does not dereference pos until every gate has passed.
-		Nox_xxx_unitMove_4E7010(obj, AsPointf(unsafe.Pointer(pos)))
-	})
+	TeleportToMBPoint4E7190(asObjectS(a1), (*types.Pointf)(unsafe.Pointer(pos)))
 }
 func Nox_xxx_unitSetHP_4E4560(obj *server.Object, amount uint16) {
 	unitSetHPNative4E4560(obj, amount)

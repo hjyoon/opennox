@@ -33,20 +33,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Nox_savegame_rm                      func(name string, rmDir bool) error
-	Nox_client_countPlayerFiles04_4DC7D0 func() int
-	Nox_xxx_gameGet_4DB1B0               func() bool
-	Sub_4DCC90                           func() int
-	Sub_4DB1C0                           func() unsafe.Pointer
-	Sub_4DCBF0                           func(a1 int)
-	Nox_xxx_serverIsClosing_446180       func() int
-	Sub_4DCC10                           func(a1p *server.Object) int
-	Sub_4DCFB0                           func(a1p *server.Object)
-	Sub_4DD0B0                           func(a1p *server.Object)
-	Nox_setSaveFileName_4DB130           func(s string)
-)
-
 //export nox_setSaveFileName_4DB130
 func nox_setSaveFileName_4DB130(s *C.char) {
 	Nox_setSaveFileName_4DB130(GoString(s))
@@ -144,23 +130,15 @@ func nox_xxx_serverIsClosing_446180() int32 { return int32(Nox_xxx_serverIsClosi
 //export sub_4DCC10
 func sub_4DCC10(a1p *nox_object_t) int32 { return int32(Sub_4DCC10(asObjectS(a1p))) }
 
-func Nox_xxx_mapLoadOrSaveMB_4DCC70(value int) {
-	nox_xxx_mapLoadOrSaveMB_4DCC70(C.int(value))
-}
-
 //export nox_xxx_mapLoadOrSaveMB_4DCC70
 func nox_xxx_mapLoadOrSaveMB_4DCC70(value C.int) C.int {
-	*memmap.PtrUint32(0x5D4594, 1563072) = uint32(value)
+	Nox_xxx_mapLoadOrSaveMB_4DCC70(int(value))
 	return value
-}
-
-func Nox_xxx_mapLoadRequired_4DCC80() int {
-	return int(nox_xxx_mapLoadRequired_4DCC80())
 }
 
 //export nox_xxx_mapLoadRequired_4DCC80
 func nox_xxx_mapLoadRequired_4DCC80() C.int {
-	return C.int(*memmap.PtrUint32(0x5D4594, 1563072))
+	return C.int(Nox_xxx_mapLoadRequired_4DCC80())
 }
 
 func Nox_xxx_game_4DCCB0() int {

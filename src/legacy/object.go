@@ -480,9 +480,6 @@ func Nox_xxx_netReportDestroyObject_5289D0(a1 *server.Object) {
 	nox_xxx_netReportDestroyObject_5289D0(asObjectC(a1))
 }
 
-func Sub_511DE0(a1 *server.Object) {
-	forgetCachedScriptObject(a1)
-}
 func Sub_528990(a1 *server.Object) {
 	sub_528990(asObjectC(a1))
 }
@@ -582,25 +579,6 @@ func sub_4E39F0_obj_db(obj *nox_object_t) *wchar2_t {
 
 func Sub_4E39F0_obj_db(obj *server.Object) string {
 	return GetServer().S().ShopObjectName4E39F0(obj)
-}
-func Nox_xxx_mobSetFightTarg_515D30(obj, targ *server.Object) {
-	GetServer().S().MonsterSetFightTarget515D30(obj, targ)
-}
-func Nox_server_scriptFleeFrom_515F70(obj, targ *server.Object, df int) {
-	GetServer().S().MonsterScriptFleeFrom515F70(obj, targ, df)
-}
-func Nox_xxx_monsterGoPatrol_515680(obj *server.Object, p1, p2 types.Pointf, dist float32) {
-	GetServer().S().MonsterGoPatrol515680(obj, p1, p2, dist)
-}
-func Nox_xxx_monsterActionMelee_515A30(obj *server.Object, pos types.Pointf) {
-	GetServer().S().MonsterScriptHitMelee515A30(obj, pos)
-}
-func Nox_xxx_monsterMissileAttack_515B80(obj *server.Object, pos types.Pointf) {
-	GetServer().S().MonsterScriptHitMissile515B80(obj, pos)
-}
-
-func Sub_516090(obj *server.Object, df int) {
-	GetServer().S().MonsterScriptPause516090(obj, df)
 }
 
 func Nox_xxx_monsterCanCast_534300(obj *server.Object) bool {

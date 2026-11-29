@@ -4980,6 +4980,13 @@ preserves staggered grid parity, x87 coordinate conversion, merge modes,
 tile variation, and all sixteen junction masks. Strict wall placement,
 strip, and junction tests passed.
 
+### Shared Go monster and script actions
+
+The Go action bodies for script lookup and movement, monster targeting,
+attacks, polygon entry and sounds are available to both build modes.
+The archived polygon conversion and native monster composition, facing,
+and idle-sound tests pass under Go 1.27.4 strict pointer checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

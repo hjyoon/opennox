@@ -10,7 +10,6 @@ int sub_467B00(int type_id, int amount);
 */
 import "C"
 import (
-	"strings"
 	"unsafe"
 
 	"github.com/opennox/libs/types"
@@ -18,11 +17,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
-
-func Nox_xxx_getObjectByScrName_4DA4F0(name string) *server.Object {
-	name, _, _ = strings.Cut(name, "\x00")
-	return GetServer().S().Objs.FindByScriptName(name)
-}
 
 //export nox_xxx_getObjectByScrName_4DA4F0
 func nox_xxx_getObjectByScrName_4DA4F0(name *C.char) *nox_object_t {
@@ -39,14 +33,6 @@ func sub_4DA660(obj *nox_object_t, name *C.nox_cgo_const_char) *nox_object_t {
 	return asObjectC(asObjectS(obj).FindByScriptName(GoStringP(unsafe.Pointer(name)), false))
 }
 
-func Nox_server_scriptMoveTo_5123C0(a1 *server.Object, a2 *server.Waypoint) {
-	GetServer().S().ScriptMoveTo5123C0(a1, a2, server.ScriptMoveRuntime5123C0{
-		MoverTypeID: func() uint32 {
-			return uint32(Get_dword_5d4594_2386836())
-		},
-		SetOn: Nox_xxx_objectSetOn_4E75B0,
-	})
-}
 func Nox_xxx_playerCanCarryItem_513B00(a1 *server.Object, a2 *server.Object) {
 	s := GetServer().S()
 	glyph := memmap.PtrUint32(0x5D4594, 2386856)
@@ -71,9 +57,6 @@ func Nox_xxx_playerCanCarryItem_513B00(a1 *server.Object, a2 *server.Object) {
 	})
 }
 
-func Sub_516D00(a1 *server.Object) {
-	GetServer().S().ScriptRaiseZombie516D00(a1, monsterRaiseZombieRuntime534AB0())
-}
 func Nox_xxx_netSendChat_528AC0(a1 *server.Object, a2 string, a3 uint16) {
 	GetServer().S().NetSendChat528AC0(a1, a2, a3)
 }

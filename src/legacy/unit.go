@@ -52,9 +52,7 @@ func Nox_xxx_unitUnFreeze_4E7A60(a1 *server.Object, a2 int) {
 func Nox_xxx_scriptMonsterRoam_512930(a1 *server.Object) {
 	monsterWanderCall512930(a1)
 }
-func Nox_server_gotoHome(a1 *server.Object) {
-	GetServer().S().ScriptMonsterGoHome512A00(a1)
-}
+
 func Nox_xxx_unitIdle_515820(a1 *server.Object) {
 	unitIdleCall515820(a1)
 }

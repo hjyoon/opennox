@@ -7,23 +7,6 @@ package legacy
 */
 import "C"
 
-import "github.com/opennox/opennox/v1/internal/binfile"
-
-func scriptOptionalFile(file *FILE) *binfile.File {
-	if file == nil {
-		return nil
-	}
-	return fileByHandle(file)
-}
-
-func transferScriptBytes(source, destination *FILE, size int64) bool {
-	return copyScriptBytes(fileByHandle(source), scriptOptionalFile(destination), size)
-}
-
-func transferLengthPrefixedScriptBytes(source, destination *FILE) bool {
-	return copyLengthPrefixedScriptBytes(fileByHandle(source), scriptOptionalFile(destination))
-}
-
 //export nox_script_readWriteJjj_5418C0
 func nox_script_readWriteJjj_5418C0(first, second, destination *C.FILE) C.int {
 	return C.int(mergeScriptStrings(fileByHandle(first), fileByHandle(second), fileByHandle(destination)))

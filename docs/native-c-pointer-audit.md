@@ -5055,6 +5055,10 @@ The staged room tiles, walls, waypoints and objects share Go services with map l
 
 The script merge accepts Go binary files and preserves the original bytecode operand widths, global ordering, and reference relocation. Existing script fixtures exercise the file entry point and its C-callable adapter.
 
+### Prefab script and callback names
+
+Prefab script names are qualified in Go before the temporary blob is installed. Object and waypoint callback names use the same qualifier and preserve the original order of live successor reads, integer widths and name bounds.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

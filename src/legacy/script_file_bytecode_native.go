@@ -6,11 +6,6 @@ package legacy
 */
 import "C"
 
-func readScriptInt(file *FILE) (C.int, bool) {
-	value, ok := readScriptInt32(fileByHandle(file))
-	return C.int(value), ok
-}
-
 //export nox_script_readInt_542B70
 func nox_script_readInt_542B70(file *C.FILE) C.int {
 	return C.int(scriptReadIntValue(fileByHandle(file)))

@@ -12,10 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var scriptCallbackSetCall509120 = func(object *server.Object, event int, name string) {
-	GetServer().S().NoxScriptVM.Nox_script_objCallbackSet_509120(object, event, name)
-}
-
 func scriptCallbackSetExportCall509120(object *server.Object, event int32, name string) {
 	cname, freeName := alloc.CString(name)
 	defer freeName()

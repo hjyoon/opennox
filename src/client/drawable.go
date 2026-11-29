@@ -513,6 +513,13 @@ func (c *clientDrawables) EachInRect(rect image.Rectangle, fnc func(dr *Drawable
 	}
 }
 
+// DrawableUnion reserves enough aligned storage for the native door view,
+// which holds four image handles. Numeric views keep their 20-byte prefix.
+type DrawableUnion struct {
+	_ [0]uintptr
+	_ [unsafe.Sizeof(DrawableUnionDoor{})]byte
+}
+
 type DrawableUnionMonster struct {
 	Field_108_0 uint8 // 108, 432
 	Field_108_1 uint8 // 108, 433

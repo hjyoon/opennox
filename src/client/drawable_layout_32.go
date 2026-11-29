@@ -4,12 +4,6 @@ package client
 
 import "unsafe"
 
-// DrawableUnion is the original five-dword drawable union on 32-bit targets.
-type DrawableUnion struct {
-	_ [0]uintptr
-	_ [20]byte
-}
-
 var (
 	_ = [1]struct{}{}[20-unsafe.Sizeof(DrawableUnion{})]
 	_ = [1]struct{}{}[4-unsafe.Alignof(DrawableUnion{})]

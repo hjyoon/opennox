@@ -4,14 +4,6 @@ package client
 
 import "unsafe"
 
-// DrawableUnion grows only for native 64-bit builds because the door view
-// owns four image handles. Numeric union views keep their original 20-byte
-// prefix, while the pointer-bearing view receives enough native-width space.
-type DrawableUnion struct {
-	_ [0]uintptr
-	_ [40]byte
-}
-
 var (
 	_ = [1]struct{}{}[40-unsafe.Sizeof(DrawableUnion{})]
 	_ = [1]struct{}{}[8-unsafe.Alignof(DrawableUnion{})]

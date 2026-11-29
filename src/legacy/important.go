@@ -66,10 +66,10 @@ func importantAllocClassC() unsafe.Pointer {
 
 func setImportantAllocClassC(p unsafe.Pointer) {
 	importantQueue.pool = (*C.nox_alloc_class)(p)
-	writeImportantABISlot(memmap.PtrT[C.uint32_t](0x5D4594, 1565508), p)
+	writeImportantABISlot(memmap.PtrUint32(0x5D4594, 1565508), p)
 }
 
-func writeImportantABISlot(slot *C.uint32_t, pointer unsafe.Pointer) {
+func writeImportantABISlot(slot *uint32, pointer unsafe.Pointer) {
 	if unsafe.Sizeof(pointer) == 4 {
 		*(*unsafe.Pointer)(unsafe.Pointer(slot)) = pointer
 	} else {
@@ -134,12 +134,12 @@ func setImportantCapacityC(capacity uint32) {
 }
 
 func setImportantRecipientMaskC(mask uint32) {
-	legacyAddressableWords.dword_5d4594_2649712 = C.uint32_t(mask)
+	legacyAddressableWords.dword_5d4594_2649712 = uint32(mask)
 }
 
 func setImportantListHeadsC(first, last uint32) {
-	legacyAddressableWords.dword_5d4594_1565512 = C.uint32_t(first)
-	legacyAddressableWords.dword_5d4594_1565516 = C.uint32_t(last)
+	legacyAddressableWords.dword_5d4594_1565512 = uint32(first)
+	legacyAddressableWords.dword_5d4594_1565516 = uint32(last)
 }
 
 func importantPacketSizeC() uintptr {

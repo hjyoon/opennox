@@ -2,8 +2,7 @@ package legacy
 
 import "unsafe"
 
-// Collision coefficients are extracted C-owned variables. Their retired blob
-// slots do not own the live values used by the original collision system.
+// Collision coefficients use the original float bits in the live Go words.
 func collisionPushScalePtr550F80() *float32 {
 	return (*float32)(unsafe.Pointer(&legacyAddressableWords.dword_587000_292488))
 }

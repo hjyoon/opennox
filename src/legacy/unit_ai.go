@@ -484,13 +484,13 @@ func monsterActionDeadRuntime544D80() server.MonsterActionDeadRuntime544D80 {
 					return uint32(legacyAddressableWords.dword_5d4594_2491580)
 				},
 				SetGolemPartIndex: func(index uint32) {
-					legacyAddressableWords.dword_5d4594_2491580 = C.uint32_t(index)
+					legacyAddressableWords.dword_5d4594_2491580 = uint32(index)
 				},
 				SkeletonPartIndex: func() uint32 {
 					return uint32(legacyAddressableWords.dword_5d4594_2491588)
 				},
 				SetSkeletonPartIndex: func(index uint32) {
-					legacyAddressableWords.dword_5d4594_2491588 = C.uint32_t(index)
+					legacyAddressableWords.dword_5d4594_2491588 = uint32(index)
 				},
 			}) {
 				if s.Log != nil {

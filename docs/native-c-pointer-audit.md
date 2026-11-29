@@ -3626,6 +3626,20 @@ operations. The secret-wall and 20-stage Quest replays exercise
 terrain loading and rendering. The cgo-disabled server reports 226
 unresolved references across 187 names.
 
+### Shared addressable game words
+
+At original `52CA80` and `52CA99`, Mark loads and conditionally
+stores the same glyph type DWORD. The Go word table retains the 50
+addressable fields, their order, and their initial values. Glyph and
+meteor casts use the same live cache cells. Collision scalars keep
+their original IEEE-754 bits for 40 and 100. The reliable packet
+mirrors keep their native pointer-width guard.
+
+The cgo-disabled word test builds on all seven release targets and
+runs on macOS ARM64. Strict original comparisons pass the shared
+glyph and meteor fields, rigid collision coefficients, and the
+native reliable queue controls.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

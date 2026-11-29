@@ -35,7 +35,7 @@ func addSentryRayNative4C5020(ray [4]uint16) int32 {
 	if count < 32 {
 		*sentryRaySlot4C5020(int(count)) = ray
 		count++
-		legacyAddressableWords.dword_5d4594_1321800 = C.uint32_t(count)
+		legacyAddressableWords.dword_5d4594_1321800 = uint32(count)
 	}
 	return count
 }

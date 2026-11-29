@@ -210,7 +210,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 			next := interestingXferNative4D0010(
 				&origin, int32(legacyAddressableWords.dword_5d4594_3835392), interestingXferRuntimeDeps4D0010(),
 			)
-			legacyAddressableWords.dword_5d4594_3835392 = C.uint32_t(uint32(next))
+			legacyAddressableWords.dword_5d4594_3835392 = uint32(next)
 		},
 		placeGroups: func(delta [2]int32) bool {
 			return GetServer().Sub504720(uint32(delta[0]), uint32(delta[1])) != 0

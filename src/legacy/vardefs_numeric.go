@@ -5,8 +5,6 @@ package legacy
 */
 import "C"
 
-import "github.com/opennox/opennox/v1/legacy/common/alloc"
-
 // Keep the original names and widths so the callers can trace each state word.
 var legacyWords = struct {
 	dword_587000_126996                               C.uint32_t
@@ -181,74 +179,3 @@ var legacyWords = struct {
 	qword_581450_9544:                     0x3fe0000000000000,
 	qword_581450_9552:                     0x40f0000000000000,
 }
-
-// Callbacks and fixtures retain addresses in this storage.
-type legacyAddressableWordState struct {
-	dword_587000_122956                     C.uint32_t
-	dword_587000_292488                     C.uint32_t
-	dword_587000_292492                     C.uint32_t
-	dword_5d4594_1062556                    C.uint32_t
-	dword_5d4594_1062560                    C.uint32_t
-	dword_5d4594_1062564                    C.uint32_t
-	dword_5d4594_1321800                    C.uint32_t
-	dword_5d4594_1548476                    C.uint32_t
-	dword_5d4594_1548480                    C.uint32_t
-	dword_5d4594_1565512                    C.uint32_t
-	dword_5d4594_1565516                    C.uint32_t
-	dword_5d4594_2487564                    C.uint32_t
-	dword_5d4594_2487568                    C.uint32_t
-	dword_5d4594_2487620                    C.uint32_t
-	dword_5d4594_2487624                    C.uint32_t
-	dword_5d4594_2487628                    C.uint32_t
-	dword_5d4594_2487632                    C.uint32_t
-	dword_5d4594_2487712                    C.uint32_t
-	dword_5d4594_2487804                    C.uint32_t
-	dword_5d4594_2491580                    C.uint32_t
-	dword_5d4594_2491588                    C.uint32_t
-	dword_5d4594_2491676                    C.uint32_t
-	dword_5d4594_2491704                    C.uint32_t
-	dword_5d4594_251708                     C.uint32_t
-	dword_5d4594_251712                     C.uint32_t
-	dword_5d4594_251716                     C.uint32_t
-	dword_5d4594_251720                     C.uint32_t
-	dword_5d4594_251744                     C.uint32_t
-	dword_5d4594_2649712                    C.uint32_t
-	dword_5d4594_371692                     C.uint32_t
-	dword_5d4594_3804684                    C.uint32_t
-	dword_5d4594_3835388                    C.uint32_t
-	dword_5d4594_3835392                    C.uint32_t
-	dword_5d4594_741356                     C.uint32_t
-	dword_5d4594_741364                     C.uint32_t
-	dword_5d4594_741648                     C.uint32_t
-	dword_5d4594_741652                     C.uint32_t
-	dword_5d4594_815096                     C.uint32_t
-	dword_5d4594_815100                     C.uint32_t
-	dword_5d4594_831276                     C.uint32_t
-	dword_5d4594_832476                     C.uint32_t
-	dword_5d4594_832480                     C.uint32_t
-	nox_client_fadeObjects_80836            C.uint32_t
-	nox_client_highResFloors_154952         C.uint32_t
-	nox_client_highResFrontWalls_80820      C.uint32_t
-	nox_client_translucentFrontWalls_805844 C.uint32_t
-	nox_wol_servers_sorting_166704          C.uint32_t
-	nox_xxx_aSpellphoneme_3_587000_123008   C.uint32_t
-	nox_xxx_minimap_587000_149232           C.uint32_t
-	nox_xxx_waypointCounterMB_587000_154948 C.uint32_t
-}
-
-var legacyAddressableWords = func() *legacyAddressableWordState {
-	state, _ := alloc.New(legacyAddressableWordState{})
-	*state = legacyAddressableWordState{
-		dword_587000_122956:                     0x1,
-		dword_587000_292488:                     0x42200000,
-		dword_587000_292492:                     0x42c80000,
-		nox_client_fadeObjects_80836:            1,
-		nox_client_highResFloors_154952:         1,
-		nox_client_highResFrontWalls_80820:      0x1,
-		nox_wol_servers_sorting_166704:          0x6,
-		nox_xxx_aSpellphoneme_3_587000_123008:   0x1,
-		nox_xxx_minimap_587000_149232:           0x456,
-		nox_xxx_waypointCounterMB_587000_154948: 0xffffffff,
-	}
-	return state
-}()

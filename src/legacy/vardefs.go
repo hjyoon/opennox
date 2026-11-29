@@ -486,7 +486,7 @@ func Set_dword_5d4594_1193188(v int) {
 	legacyWords.dword_5d4594_1193188 = C.uint(v)
 }
 func Set_dword_5d4594_2649712(v uint32) {
-	legacyAddressableWords.dword_5d4594_2649712 = C.uint(v)
+	legacyAddressableWords.dword_5d4594_2649712 = uint32(v)
 }
 func Set_dword_5d4594_1548524(v int) {
 	legacyWords.dword_5d4594_1548524 = C.uint(v)
@@ -543,7 +543,7 @@ func Set_dword_5d4594_1090120(v int) {
 	clientRankViewMode = uint32(v)
 }
 func Set_dword_5d4594_251744(v int) {
-	legacyAddressableWords.dword_5d4594_251744 = C.uint32_t(v)
+	legacyAddressableWords.dword_5d4594_251744 = uint32(v)
 }
 func Set_dword_5d4594_816340(v int) {
 	clientAudioStorage.music_initialized = C.uint(v)
@@ -558,16 +558,16 @@ func Set_dword_5d4594_831260(v int) {
 	briefingState.active = C.uint(v)
 }
 func Set_nox_client_translucentFrontWalls_805844(v int) {
-	legacyAddressableWords.nox_client_translucentFrontWalls_805844 = C.uint(v)
+	legacyAddressableWords.nox_client_translucentFrontWalls_805844 = uint32(v)
 }
 func Set_nox_client_highResFrontWalls_80820(v int) {
-	legacyAddressableWords.nox_client_highResFrontWalls_80820 = C.uint(v)
+	legacyAddressableWords.nox_client_highResFrontWalls_80820 = uint32(v)
 }
 func Set_nox_client_highResFloors_154952(v int) {
-	legacyAddressableWords.nox_client_highResFloors_154952 = C.uint(v)
+	legacyAddressableWords.nox_client_highResFloors_154952 = uint32(v)
 }
 func Set_nox_client_fadeObjects_80836(v int) {
-	legacyAddressableWords.nox_client_fadeObjects_80836 = C.uint(v)
+	legacyAddressableWords.nox_client_fadeObjects_80836 = uint32(v)
 }
 func Set_nox_client_renderBubbles_80844(v int) {
 	clientUIWords.render_bubbles = uint32(v)
@@ -659,16 +659,6 @@ func Set_dword_8531A0_2572(v uint32) {
 }
 func Get_dword_5d4594_2488620() uint32 {
 	return uint32(worldWordStorage.object_trace_word)
-}
-
-// Glyph casts share this original C-owned DWORD, not its retired blob slot.
-func Get_dword_5d4594_2487712_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487712))
-}
-
-// Meteor casts share this original C-owned DWORD, not its retired blob slot.
-func Get_dword_5d4594_2487804_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487804))
 }
 
 func Set_dword_5d4594_2488620(v uint32) {

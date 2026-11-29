@@ -23,5 +23,5 @@ func DrawMinimap4Sprite4725C0(drawable *client.Drawable) {
 }
 
 func SetMinimapZoom(zoom uint32) {
-	legacyAddressableWords.nox_xxx_minimap_587000_149232 = C.uint32_t(zoom)
+	legacyAddressableWords.nox_xxx_minimap_587000_149232 = uint32(zoom)
 }

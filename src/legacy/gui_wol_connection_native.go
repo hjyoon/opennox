@@ -149,7 +149,7 @@ func sub_43B630() *C.uint32_t {
 	return (*C.uint32_t)(nox_xxx_dialogMsgBoxCreate_449A10(wolWindows.root, nil, message, 34, nil, nil))
 }
 
-func wolDisconnectedNotice(id string, line int32, pending *C.uint32_t) {
+func wolDisconnectedNotice(id string, line int32, pending *uint32) {
 	if wolWindows.root == nil {
 		*pending = 1
 		return

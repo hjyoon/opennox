@@ -31,7 +31,7 @@ func wolServerRecord(item *C.nox_list_item_t) *Nox_gui_server_ent_t {
 
 func wolServerHead() *C.nox_list_item_t { return &legacyPointers.wolServerList }
 
-func wolServerSortMode() *C.uint32_t { return &legacyAddressableWords.nox_wol_servers_sorting_166704 }
+func wolServerSortMode() *uint32 { return &legacyAddressableWords.nox_wol_servers_sorting_166704 }
 
 func ensureWOLServerList() {
 	head := wolServerHead()
@@ -122,7 +122,7 @@ func wolServerSortsBefore(a, b *Nox_gui_server_ent_t, mode uint32) bool {
 
 func insertWOLServer(node *C.nox_list_item_t) C.int {
 	record := wolServerRecord(node)
-	mode := uint32(*wolServerSortMode())
+	mode := *wolServerSortMode()
 	assignWOLSortKey(record, mode)
 	head := wolServerHead()
 	index := C.int(0)
@@ -159,7 +159,7 @@ func nox_wol_servers_sortBtnHandler_4A0290(id C.int) {
 	if column < 0 || column >= 5 {
 		return
 	}
-	mode := C.uint32_t(2 * column)
+	mode := uint32(2 * column)
 	if *wolServerSortMode() == mode {
 		mode++
 	}

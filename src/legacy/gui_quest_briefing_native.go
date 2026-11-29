@@ -65,7 +65,7 @@ func briefingMeasure(font unsafe.Pointer, text *C.wchar2_t) (int32, int32) {
 	return int32(width), int32(height)
 }
 
-func briefingContinue(font unsafe.Pointer, blink *C.uint32_t, y, line int32) C.int {
+func briefingContinue(font unsafe.Pointer, blink *uint32, y, line int32) C.int {
 	result := C.int(gameFrame() / 30)
 	if gameFrame()%30 != 0 {
 		if *blink != 1 {
@@ -73,7 +73,7 @@ func briefingContinue(font unsafe.Pointer, blink *C.uint32_t, y, line int32) C.i
 		}
 	} else {
 		if *blink == 1 {
-			*blink = C.uint32_t(gameFrame() % 30)
+			*blink = uint32(gameFrame() % 30)
 			return 1
 		}
 		*blink = 1

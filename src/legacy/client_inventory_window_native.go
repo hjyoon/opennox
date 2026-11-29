@@ -80,12 +80,12 @@ func clientInventoryInitializeReservedCells() {
 		}
 	}
 	if legacyAddressableWords.dword_5d4594_1062560 == 0 {
-		legacyAddressableWords.dword_5d4594_1062560 = C.uint32_t(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("Gold")))
+		legacyAddressableWords.dword_5d4594_1062560 = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("Gold")))
 		*memmap.PtrUint32(0x5D4594, 1049728) = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("QuestGoldPile")))
 		*memmap.PtrUint32(0x5D4594, 1049724) = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("QuestGoldChest")))
 	}
 	entries := []struct {
-		id   *C.uint32_t
+		id   *uint32
 		name string
 	}{
 		{&legacyAddressableWords.dword_5d4594_1062560, "Gold"},
@@ -94,7 +94,7 @@ func clientInventoryInitializeReservedCells() {
 	}
 	for column, entry := range entries {
 		if *entry.id == 0 && column != 0 {
-			*entry.id = C.uint32_t(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr(entry.name)))
+			*entry.id = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr(entry.name)))
 		}
 		cell := inventoryGridCell(inventoryRows-1, column)
 		cell.field_0 = nox_new_drawable_for_thing(int32(*entry.id))

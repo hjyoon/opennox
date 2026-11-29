@@ -160,7 +160,7 @@ func boulderDeathRuntime54E4B0() server.BoulderDeathRuntime54E4B0 {
 			return uint32(legacyAddressableWords.dword_5d4594_2491704)
 		},
 		SetPartIndex: func(index uint32) {
-			legacyAddressableWords.dword_5d4594_2491704 = C.uint32_t(index)
+			legacyAddressableWords.dword_5d4594_2491704 = uint32(index)
 		},
 		DelayedDelete: outer.DelayedDelete,
 	}

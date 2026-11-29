@@ -60,7 +60,7 @@ func sendLineMessageText(update unsafe.Pointer, text *wchar2_t) C.intptr_t {
 
 //export nox_net_line_message_vprintf_4D9EB0
 func nox_net_line_message_vprintf_4D9EB0(obj *nox_object_t, format *C.nox_format_word, args *C.nox_format_args) C.intptr_t {
-	return sendFormattedLineMessage(asObjectS(obj), format, formatArguments{native: args})
+	return sendFormattedLineMessage(asObjectS(obj), format, legacyFormatArguments(args))
 }
 
 func sendNumberedLineMessage(player *server.Object, format *wchar2_t, value uint32) {

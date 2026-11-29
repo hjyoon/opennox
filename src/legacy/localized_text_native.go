@@ -44,5 +44,5 @@ func nox_format_wide_strings_abi(dst *C.wchar2_t, capacity C.size_t, format, fir
 
 //export nox_format_bounded_wide_go
 func nox_format_bounded_wide_go(dst *C.wchar2_t, capacity C.size_t, format *C.nox_format_word, args *C.nox_format_args) {
-	formatBoundedWide(unsafe.Slice(dst, capacity), format, formatArguments{native: args})
+	formatBoundedWide(unsafe.Slice(dst, capacity), format, legacyFormatArguments(args))
 }

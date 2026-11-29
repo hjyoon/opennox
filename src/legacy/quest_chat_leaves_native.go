@@ -43,7 +43,7 @@ func sub_4D70B0() C.uintptr_t {
 
 //export nox_print_to_all_go_4D9FD0
 func nox_print_to_all_go_4D9FD0(tag C.char, format *C.nox_format_word, args *C.nox_format_args) C.int {
-	return broadcastFormattedText(tag, format, formatArguments{native: args})
+	return broadcastFormattedText(tag, format, legacyFormatArguments(args))
 }
 
 func broadcastFormattedText(tag C.char, format *wchar2_t, args formatArguments) C.int {

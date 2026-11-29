@@ -26,7 +26,7 @@ func nox_gui_console_Print_450B90(cl C.uchar, cstr *wchar2_t) int32 {
 
 //export nox_gui_console_vprintf_450C00
 func nox_gui_console_vprintf_450C00(cl C.uchar, format *C.nox_format_word, args *C.nox_format_args) C.int {
-	return consolePrintFormatted(cl, format, formatArguments{native: args})
+	return consolePrintFormatted(cl, format, legacyFormatArguments(args))
 }
 
 func consolePrintRed(format *wchar2_t, values ...formatValue) {

@@ -3388,6 +3388,23 @@ effect and its natural expiry. A second replay applies real unarmed
 damage and kills the stock spider. The cgo-disabled server reports
 293 unresolved references across 223 names.
 
+### Typed legacy formatter
+
+The byte and UTF-16 formatting core now compiles independently of
+the C variadic entry points. The entries use the original `va_list`
+layouts and pass Go the live register-save and stack cursors. The
+C ABI uses the host CRT for fixed decimals and carries its rounding
+mode and floating-point flags. The cgo-disabled formatter performs
+the bounded fixed-decimal conversion in Go.
+
+Go 1.27.4 builds the typed formatter test on all seven release
+targets, and it passes on macOS ARM64 with cgo disabled and
+`checkptr=2`. The strict C tests cover mixed register and stack
+arguments, fixed decimals, buffer boundaries, and the format abort
+diagnostic. The host chat replay passes four sends, Hangul IME,
+cancellation, and empty submission. The cgo-disabled server reports 289
+unresolved references across 222 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

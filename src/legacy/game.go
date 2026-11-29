@@ -79,8 +79,6 @@ var (
 	Nox_xxx_gameIsNotMultiplayer_4DB250 func() bool
 	Nox_xxx_gameSetSwitchSolo_4DB220    func(a1 int)
 	Nox_xxx_gameIsSwitchToSolo_4DB240   func() bool
-	Nox_xxx_gameSetWallsDamage_4E25A0   func(v int)
-	GetDoDamageWalls                    func() bool
 	NoxGameShowOptionsNative            func() int
 	Sub_41CC00                          func(s string)
 	Nox_xxx_playerSendMOTD_4DD140       func(a1 ntype.PlayerInd)

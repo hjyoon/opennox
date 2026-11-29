@@ -59,7 +59,6 @@ var (
 	Nox_bomberDead_54A150                      func(obj *server.Object) int
 	Nox_xxx_dieGlyph_54DF30                    func(obj *server.Object)
 	Nox_xxx_collideGlyph_4E9A00                func(obj, obj2 *server.Object, collision unsafe.Pointer)
-	Nox_xxx_playerSetState_4FA020              func(a1 *server.Object, a2 server.PlayerState) bool
 	objectNPCWeaponEquipFlags                  = func(item *server.Object) uint32 {
 		return GetServer().S().Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)
 	}

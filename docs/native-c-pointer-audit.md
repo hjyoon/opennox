@@ -3454,6 +3454,21 @@ The stored reference expects
 The cgo-disabled server reports 282 unresolved references across 219
 names.
 
+### Damage and timer game flags
+
+The original `40A5C0` masks the game word from `0x5D53A4` and
+returns a canonical zero or one. Damage and timer services now read
+the same Go flags directly. The C entries preserve their existing
+word and boolean results. The wall damage and player-state hooks
+also compile independently of their C entries.
+
+The strict tests pass the original four timers, native damage flag
+adapters, and pinned object controls. Both stock powder barrel
+variants reproduce radial player, monster, and NPC damage with
+audio and ordinary cleanup. The environmental replay passes 24
+cases. The cgo-disabled server reports 270 unresolved references
+across 214 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

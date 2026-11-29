@@ -3,6 +3,7 @@ package legacy
 import (
 	"unsafe"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
@@ -124,7 +125,7 @@ func timerNativeService40A1F0(site uint32, arguments ...uint32) timerNativeReply
 	case 0x40A20F:
 		return timerNativeReply40A1F0{EAX: uint32(timerNativeNotify40A1F0(int32(arguments[0]), int32(arguments[1])))}
 	case 0x40A252:
-		return timerNativeReply40A1F0{EAX: uint32(nox_common_gameFlags_getVal_40A5B0())}
+		return timerNativeReply40A1F0{EAX: uint32(noxflags.GetGame())}
 	case 0x40A258:
 		// The caller's pushed DWORD is observed above before the existing
 		// helper's public signed-short input conversion.

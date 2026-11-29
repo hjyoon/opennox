@@ -386,9 +386,6 @@ func nox_thing_glow_orb_move_draw(vp *nox_draw_viewport_t, dr *nox_drawable) int
 	return int32(Nox_thing_glow_orb_move_draw(asViewport(vp), asDrawable(dr)))
 }
 
-func Nox_xxx_drawObject_4C4770_draw(vp *noxrender.Viewport, dr *client.Drawable, img noxrender.ImageHandle) {
-	drawObject4C4770(vp, dr, img)
-}
 func Sub_495180(id int) (cur, max int, alt, ok bool) {
 	var (
 		curV, maxV C.uint16_t

@@ -23,20 +23,7 @@ func nox_client_drawable_testBuff_4356C0(dr *nox_drawable, id C.char) C.bool {
 
 //export sub_4C4EC0
 func sub_4C4EC0(vp *nox_draw_viewport_t, dr *nox_drawable) C.char {
-	observer := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
-	if observer.HasEnchant(server.ENCHANT_INFRAVISION) {
-		return ^C.char(0)
-	}
-	view := (*noxrender.Viewport)(unsafe.Pointer(vp))
-	pos := asDrawable(dr).Pos()
-	x := int32(pos.X) - int32(view.Size.X)/2 - int32(view.World.Min.X)
-	y := int32(pos.Y) - int32(view.Size.Y)/2 - int32(view.World.Min.Y)
-	divisor := int32(memmap.Uint32(0x587000, 185464))
-	if divisor == 0 {
-		return 0
-	}
-	alpha := 128 - ((x*x+y*y)<<7)/divisor
-	return C.char(uint8(min(128, max(0, alpha))))
+	return C.char(ghostVisibility4C4EC0(asViewport(vp), asDrawable(dr)))
 }
 
 //export nox_xxx_drawShinySpot_4C4F40

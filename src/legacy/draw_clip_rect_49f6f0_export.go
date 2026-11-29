@@ -5,17 +5,11 @@ package legacy
 */
 import "C"
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/client/noxrender"
-)
+import ()
 
 // Set during video initialization. The video package owns both render-data buffers.
-var currentDrawData *C.nox_render_data_t
-
 func currentDrawClipRect(x, y, w, h C.int) C.int {
-	if drawClipRectNative49F6F0((*noxrender.RenderData)(unsafe.Pointer(currentDrawData)), int32(x), int32(y), int32(w), int32(h)) {
+	if drawClipRectNative49F6F0(currentDrawData, int32(x), int32(y), int32(w), int32(h)) {
 		return 1
 	}
 	return 0

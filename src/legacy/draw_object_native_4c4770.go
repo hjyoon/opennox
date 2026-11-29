@@ -1,19 +1,11 @@
 package legacy
 
-/*
-#include "GAME1_1.h"
-#include "GAME2_1.h"
-#include "GAME2_2.h"
-#include "GAME2_3.h"
-#include "GAME3_1.h"
-#include "client__video__draw_common.h"
-*/
-import "C"
-
 import (
+	"image"
 	"math"
 	"unsafe"
 
+	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -31,33 +23,34 @@ func drawObjectWallVisible4C4770(vp *noxrender.Viewport, dr *client.Drawable, wo
 	if memmap.Uint32(0x587000, 80808) == 0 || dr.Flags()&0x40000001 != 0 || dr.Class()&0x80 == 0 {
 		return true
 	}
-	from := C.int2{field_0: C.int(int32(vp.Screen.Min.X) + worldDX),
-		field_4: C.int(int32(vp.Screen.Min.Y) + int32(dr.Pos().Y) - int32(vp.World.Min.Y))}
+	client := GetClient()
+	from := [2]int32{int32(vp.Screen.Min.X) + worldDX,
+		int32(vp.Screen.Min.Y) + int32(dr.Pos().Y) - int32(vp.World.Min.Y)}
 	direction := dr.Field_74_4
 	offset := 196184 + 8*uintptr(direction)
-	to := C.int2{
-		field_0: from.field_0 + C.int(memmap.Int32(0x587000, offset)),
-		field_4: from.field_4 + C.int(memmap.Int32(0x587000, offset+4)),
+	to := [2]int32{
+		from[0] + memmap.Int32(0x587000, offset),
+		from[1] + memmap.Int32(0x587000, offset+4),
 	}
-	x, y := int32(from.field_0+to.field_0)>>1, int32(from.field_4+to.field_4)>>1
+	x, y := (from[0]+to[0])>>1, (from[1]+to[1])>>1
 	if direction != 0 && direction < 24 && (direction < 8 || direction > 16) {
-		if sub_4C5630(x-5, x-5, y) != 0 {
-			from.field_0 -= 2
-			to.field_0 -= 2
-		} else if sub_4C5630(x+5, x+5, y) != 0 {
-			from.field_0 += 2
-			to.field_0 += 2
+		if client.Sub4C5630(int(x-5), int(x-5), int(y)) != 0 {
+			from[0] -= 2
+			to[0] -= 2
+		} else if client.Sub4C5630(int(x+5), int(x+5), int(y)) != 0 {
+			from[0] += 2
+			to[0] += 2
 		}
-	} else if sub_4C5630(x, x, y-5) != 0 {
-		from.field_4 -= 2
-		to.field_4 -= 2
-	} else if sub_4C5630(x, x, y+5) != 0 {
-		from.field_4 += 2
-		to.field_4 += 2
+	} else if client.Sub4C5630(int(x), int(x), int(y-5)) != 0 {
+		from[1] -= 2
+		to[1] -= 2
+	} else if client.Sub4C5630(int(x), int(x), int(y+5)) != 0 {
+		from[1] += 2
+		to[1] += 2
 	}
-	var clipped int32
-	cutoff := int32(clientDisplayStorage.width)
-	return sub_4C42A0(&from, &to, &clipped, &cutoff) != 0
+	clipped, cutoff := 0, int(clientDisplayStorageNative.width)
+	return client.Sub4C42A0(image.Pt(int(from[0]), int(from[1])), image.Pt(int(to[0]), int(to[1])),
+		&clipped, &cutoff) != 0
 }
 
 func drawObjectLight4C4770(dr *client.Drawable) *[9]byte {
@@ -66,20 +59,23 @@ func drawObjectLight4C4770(dr *client.Drawable) *[9]byte {
 		light = memmap.PtrOff(0x587000, 185472)
 	} else {
 		raw := dr.Pos()
-		pos := C.nox_point{x: C.int(raw.X), y: C.int(raw.Y)}
-		light = unsafe.Pointer(sub_469920(&pos))
+		dst := GetClient().Sub469920(image.Pt(int(int32(raw.X)), int(int32(raw.Y))))
+		light = unsafe.Pointer(&dst[0])
 	}
 	return (*[9]byte)(light)
 }
 
 func drawObjectSetAlpha(alpha byte) {
-	nox_client_drawEnableAlpha_434560(1)
-	nox_client_drawSetAlpha_434580(C.uchar(alpha))
+	data := GetClient().R2().Data()
+	data.SetAlphaEnabled(true)
+	data.SetAlpha(alpha)
 }
 
-func drawObjectSetTint(color C.int) {
-	nox_xxx_draw_434600(1)
-	nox_draw_setColorMultAndIntensity_433E40(int32(color))
+func drawObjectSetTint(color int32) {
+	render := GetClient().R2()
+	render.Data().SetColorize17(1)
+	c := noxrender.SplitColor(noxcolor.RGBA5551(int(color)))
+	render.SetColorMultAndIntensityRGB(byte(c.R), byte(c.G), byte(c.B))
 }
 
 func drawObjectFade4C4770(vp *noxrender.Viewport, dr *client.Drawable) {
@@ -91,13 +87,13 @@ func drawObjectFade4C4770(vp *noxrender.Viewport, dr *client.Drawable) {
 		}
 		fade := byte(alpha * 255)
 		if ghost {
-			fade = min(fade, byte(sub_4C4EC0((*nox_draw_viewport_t)(vp.C()), (*nox_drawable)(dr.C()))))
+			fade = min(fade, ghostVisibility4C4EC0(vp, dr))
 		} else if dr.Flags()&0x4000000 != 0 {
 			fade >>= 1
 		}
 		drawObjectSetAlpha(fade)
 	} else if ghost {
-		drawObjectSetAlpha(byte(sub_4C4EC0((*nox_draw_viewport_t)(vp.C()), (*nox_drawable)(dr.C()))))
+		drawObjectSetAlpha(ghostVisibility4C4EC0(vp, dr))
 	} else if dr.Flags()&0x4000000 != 0 {
 		drawObjectSetAlpha(0x80)
 	}
@@ -123,14 +119,14 @@ func drawObjectInvisibility4C4770(dr, local *client.Drawable, player *server.Pla
 		if scale == 0 {
 			scale = 1
 		}
-		distance = int32(nox_double2int(C.double(math.Sqrt(float64(dx*dx+dy*dy))))) / scale
+		distance = legacyDoubleToInt(math.Sqrt(float64(dx*dx+dy*dy))) / scale
 	}
 	if observer {
 		drawObjectSetAlpha(0x80)
 		return true
 	}
 	if !sameTeam && local.HasEnchant(server.ENCHANT_INFRAVISION) {
-		drawObjectSetTint(C.int(worldWordStorage.local_player_color))
+		drawObjectSetTint(int32(worldWordStorage.local_player_color))
 		drawObjectSetAlpha(0xff)
 		return true
 	}
@@ -143,16 +139,11 @@ func drawObjectInvisibility4C4770(dr, local *client.Drawable, player *server.Pla
 	}
 	if sameTeam && alpha <= 1 &&
 		((dr.Class()&0x2 != 0 && dr.AnimInd == 8) || (dr.Class().Has(object.ClassPlayer) && dr.AnimInd == 0)) {
-		drawObjectSetTint(C.int(worldWordStorage.local_player_color))
+		drawObjectSetTint(int32(worldWordStorage.local_player_color))
 		alpha = 0x80
 	}
 	drawObjectSetAlpha(alpha)
 	return true
-}
-
-//export nox_xxx_drawObject_4C4770_draw
-func nox_xxx_drawObject_4C4770_draw(vp *nox_draw_viewport_t, dr *nox_drawable, img unsafe.Pointer) {
-	drawObject4C4770((*noxrender.Viewport)(unsafe.Pointer(vp)), asDrawable(dr), noxrender.ImageHandle(img))
 }
 
 func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender.ImageHandle) {
@@ -160,22 +151,22 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 		return
 	}
 	if legacyWords.dword_5d4594_1321520 == 0 {
-		legacyWords.dword_5d4594_1321520 = C.uint32_t(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("Ghost")))
+		legacyWords.dword_5d4594_1321520 = legacyUint32(GetClient().Cli().Things.IndByID("Ghost"))
 	}
 	var sameTeam, observer bool
 	if dr.Class().Has(object.ClassPlayer) {
 		localCode := uint32(ClientPlayerNetCode())
-		info := asPlayerS(nox_common_playerInfoGetByID_417040(int32(dr.Field32())))
+		info := lookupPlayerByNetCode417040(dr.Field32())
 		if info != nil && info.Field3680&1 != 0 {
 			if localCode != dr.Field32() {
 				return
 			}
 			observer = true
 		}
-		local := nox_xxx_objGetTeamByNetCode_418C80(C.int(localCode))
-		team := nox_xxx_objGetTeamByNetCode_418C80(C.int(dr.Field32()))
+		local := teamObjectByNetCode418C80(localCode)
+		team := teamObjectByNetCode418C80(dr.Field32())
 		sameTeam = local != nil && team != nil &&
-			(localCode == dr.Field32() || nox_xxx_servCompareTeams_419150(local, team) != 0)
+			(localCode == dr.Field32() || local.SameAs(team))
 	}
 
 	pos := dr.Pos()
@@ -192,12 +183,13 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 	address := uintptr(unsafe.Pointer(dr))
 	restoreClip := z < 0 && drawObjectPrevious.z < 0 && drawObjectPrevious.address == address
 	drawObjectPrevious.address, drawObjectPrevious.z = address, z
+	render := GetClient().R2()
 	if dr.HasEnchant(server.ENCHANT_FREEZE) ||
 		(dr.Class()&0x2 != 0 && dr.Flags()&0x40000000 != 0 && dr.Flags()&0x8020 == 0) {
-		drawObjectSetTint(C.int(renderPalette.blue))
+		drawObjectSetTint(int32(clientRenderColors.blue))
 	} else {
-		sub_4345F0(1)
-		nox_draw_setColorMultAndIntensityRGB_433CD0(C.uint8_t(light[0]), C.uint8_t(light[4]), C.uint8_t(light[8]))
+		render.Data().SetMultiply14(1)
+		render.SetColorMultAndIntensityRGB(light[0], light[4], light[8])
 	}
 
 	drawObjectFade4C4770(vp, dr)
@@ -205,29 +197,33 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 		return
 	}
 	if !dr.Class().Has(object.ClassPlayer) && dr.HasEnchant(server.ENCHANT_INVULNERABLE) && !noxflags.HasGame(noxflags.GameModeCoop) {
-		tint := renderPalette.blue
+		tint := clientRenderColors.blue
 		if gameFrame()&1 != 0 {
-			tint = renderPalette.white
+			tint = clientRenderColors.white
 		}
-		drawObjectSetTint(C.int(tint))
+		drawObjectSetTint(int32(tint))
 	}
 	if !dr.HasEnchant(server.ENCHANT_INVULNERABLE) && dr.HasEnchant(server.ENCHANT_AFRAID) {
-		drawObjectSetTint(C.int(memmap.Int32(0x85B3FC, 956)))
+		drawObjectSetTint(memmap.Int32(0x85B3FC, 956))
 	}
 	if restoreClip {
-		nox_xxx_wndDraw_49F7F0()
-		sub_49F7C0_def()
+		saveRenderClip49F7F0()
+		render.Sub_49F7C0_def_go()
 	} else {
-		sub_47D370(int32(max(0, -z)))
+		render.Set_dword_5d4594_3799484(int(max(0, -z)))
 	}
-	nox_client_drawImageAt_47D2C0((*nox_video_bag_image_t)(img), screenX, screenY)
-	sub_4345F0(0)
-	nox_client_drawEnableAlpha_434560(0)
-	nox_xxx_draw_434600(0)
+	render.DrawImageAt(render.GetBag().AsImage(img), image.Pt(int(screenX), int(screenY)))
+	render.Data().SetMultiply14(0)
+	render.Data().SetAlphaEnabled(false)
+	render.Data().SetColorize17(0)
 	if restoreClip {
-		sub_49F860()
+		restoreRenderClip49F860()
 	}
 	dr.Field_0 = dr.Field_0&0xffff | 1<<16
 	dr.Field_1 = uint32(memmap.Uint16(0x973F18, 88)) | uint32(memmap.Uint16(0x973F18, 76))<<16
 	dr.Field_2 = unsafe.Pointer(img)
+}
+
+func Nox_xxx_drawObject_4C4770_draw(vp *noxrender.Viewport, dr *client.Drawable, img noxrender.ImageHandle) {
+	drawObject4C4770(vp, dr, img)
 }

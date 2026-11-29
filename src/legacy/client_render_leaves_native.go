@@ -40,8 +40,8 @@ func sub_476080(record *C.uchar) C.int {
 
 //export sub_47D380
 func sub_47D380(a, b C.int) C.int {
-	clip := currentDrawData.clip
-	minimum, maximum := C.int(clip.min_x), C.int(clip.max_x)
+	clip := currentDrawData.ClipRect()
+	minimum, maximum := C.int(clip.Min.X), C.int(clip.Max.X)
 	left, right := min(a, b), max(a, b)
 	if left >= maximum || right < minimum {
 		return 0

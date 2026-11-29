@@ -145,6 +145,14 @@ func (p *RenderData) SetMaterialRGBWithExpansion(ind int, r, g, b int, expand bo
 	return int32(blue)
 }
 
+func (p *RenderData) ClipFlag() int32 {
+	return p.useClip
+}
+
+func (p *RenderData) SetClipFlag(value int32) {
+	p.useClip = value
+}
+
 func (p *RenderData) Clip() bool {
 	return p.useClip != 0
 }

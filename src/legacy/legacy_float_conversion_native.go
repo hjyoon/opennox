@@ -33,9 +33,5 @@ func nox_double2float(value C.double) C.float {
 
 //export nox_double2int
 func nox_double2int(value C.double) C.int {
-	x := float64(value)
-	if !(x >= -0x1p63 && x < 0x1p63) {
-		return 0
-	}
-	return C.int(int32(int64(x)))
+	return C.int(legacyDoubleToInt(float64(value)))
 }

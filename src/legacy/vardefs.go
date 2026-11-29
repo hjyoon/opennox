@@ -14,7 +14,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -204,9 +203,6 @@ func Set_nox_win_width(v int) {
 func Set_nox_win_height(v int) {
 	clientDisplayStorage.height = C.int(v)
 }
-func Set_nox_draw_curDrawData_3799572(v *noxrender.RenderData) {
-	currentDrawData = (*nox_render_data_t)(v.C())
-}
 func Set_nox_color_black_2650656(v uint32) {
 	renderPalette.black = C.uint32_t(v)
 }
@@ -233,9 +229,6 @@ func Set_nox_color_orange_2614256(v uint32) {
 }
 func Set_nox_color_yellow_2589772(v uint32) {
 	renderPalette.yellow = C.uint32_t(v)
-}
-func Set_dword_5d4594_1305748(v int) {
-	drawClipSaved = C.uint32_t(v)
 }
 func Set_dword_5d4594_3798812(v int) {
 	clientDisplayStorage.tile_columns = C.uint(v)

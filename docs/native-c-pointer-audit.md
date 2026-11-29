@@ -4664,6 +4664,17 @@ cursor below its backing range before exposing bytes.
 Go 1.27.4 passed the cursor regression, native door and animation tests,
 and stock map loading in the FlagBall and Harpoon sessions.
 
+### Go sprite drawing and clip restoration
+
+The object draw pipeline handles sprite placement, lighting, player
+status, ghost visibility and image callbacks in Go. It preserves signed
+clip edges, the renderer's raw clip word, native object and image
+addresses, and the legacy floating-point conversion.
+
+Go 1.27.4 strict tests covered clip entry and restoration, minimap
+pixels, and the original player status draw. Stock FlagBall matched the
+rendered ball drop.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -3308,6 +3308,25 @@ writes an autosave, selects it in a fresh process, and moves the
 reloaded Warrior. The cgo-disabled server reports 336 unresolved
 references across 243 names.
 
+### Player protection records and checksums
+
+The original allocator at `56F280` clears a 16-byte PE32 node with
+token and value words at offsets 0 and 4. The record now uses the Go
+native allocator and host-width links. The public `56F2F0` entry
+transfers a CRT node to the same ownership table. Removal and the
+`56F3B0` clear walk release both origins and preserve the next-pointer
+read before release. Mask rotation keeps the original RNG arithmetic,
+signed token checks, checksum updates, and word swaps. The original
+notification target at `560840` returns immediately.
+
+The strict tests compare the sealed original RNG stream and validate
+C lookup and removal of a Go-owned node in a mixed list. A cgo-disabled
+probe checks unsigned stat addition, remasking, signed token results,
+and cleanup. The Warrior replay applies and receives damage against a
+stock spider. The Wizard replay matches five screens, changes spell
+sets, and writes a co-op save through the map exit. The cgo-disabled
+server reports 327 unresolved references across 240 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

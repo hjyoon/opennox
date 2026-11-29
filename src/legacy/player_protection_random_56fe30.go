@@ -1,21 +1,14 @@
 package legacy
 
-/*
-#include "GAME5_2.h"
-
-*/
-import "C"
-
 import (
 	"math"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 var (
-	playerProtectionRandomWidth   = (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2516372))
-	playerProtectionRandomMinimum = (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2516380))
+	playerProtectionRandomWidth   = new(uint32)
+	playerProtectionRandomMinimum = new(uint32)
 )
 
 func playerProtectionRandomState() *[5]float64 {
@@ -40,11 +33,6 @@ func nextPlayerProtectionRandom(state, constants *[5]float64) float64 {
 	return state[0]
 }
 
-//export nox_xxx_unkDoubleSmth_56FE30
-func nox_xxx_unkDoubleSmth_56FE30() float64 {
-	return nextPlayerProtectionRandom(playerProtectionRandomState(), playerProtectionRandomConstants())
-}
-
 func seedPlayerProtectionRandom(state, constants *[5]float64, seed uint32) {
 	if seed == 0 {
 		seed = math.MaxUint32
@@ -60,16 +48,14 @@ func seedPlayerProtectionRandom(state, constants *[5]float64, seed uint32) {
 	}
 }
 
-//export sub_56FF00
-func sub_56FF00(seed int32) {
+func seedPlayerProtectionRandomState(seed int32) {
 	seedPlayerProtectionRandom(playerProtectionRandomState(), playerProtectionRandomConstants(), uint32(seed))
 	*playerProtectionRandomMinimum = 0
 	*memmap.PtrUint32(0x5D4594, 2516376) = 99
 	*playerProtectionRandomWidth = 100
 }
 
-//export sub_56FF80
-func sub_56FF80(low, high int32) int32 {
+func playerProtectionRandomRange(low, high int32) int32 {
 	*memmap.PtrUint32(0x5D4594, 2516376) = uint32(high)
 	*playerProtectionRandomMinimum = uint32(low)
 	width := uint32(high) - uint32(low) + 1

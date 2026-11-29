@@ -104,9 +104,6 @@ var legacyWords = struct {
 	dword_5d4594_2490508                              C.uint32_t
 	dword_5d4594_2491544                              C.uint32_t
 	dword_5d4594_2491552                              C.uint32_t
-	dword_5d4594_2516328                              C.uint32_t
-	dword_5d4594_2516348                              C.uint32_t
-	dword_5d4594_2516356                              C.uint32_t
 	dword_5d4594_2523764                              C.uint32_t
 	dword_5d4594_2650652                              C.uint32_t
 	dword_5d4594_2650676                              C.uint32_t
@@ -210,8 +207,6 @@ type legacyAddressableWordState struct {
 	dword_5d4594_2491588                    C.uint32_t
 	dword_5d4594_2491676                    C.uint32_t
 	dword_5d4594_2491704                    C.uint32_t
-	dword_5d4594_2516372                    C.uint32_t
-	dword_5d4594_2516380                    C.uint32_t
 	dword_5d4594_251708                     C.uint32_t
 	dword_5d4594_251712                     C.uint32_t
 	dword_5d4594_251716                     C.uint32_t

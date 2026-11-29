@@ -23,9 +23,7 @@ func nox_common_getEngineFlag(flags C.nox_engine_flag) C.bool {
 
 //export nox_common_randomInt_415FA0
 func nox_common_randomInt_415FA0(min_cgo, max_cgo int32) int32 {
-	min := int(min_cgo)
-	max := int(max_cgo)
-	return int32(GetServer().S().Rand.Logic.IntClamp(min, max))
+	return commonRandomInt(min_cgo, max_cgo)
 }
 
 //export nox_common_randomIntMinMax_415FF0

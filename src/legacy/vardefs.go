@@ -318,9 +318,6 @@ func Get_dword_5d4594_1522628() *gui.Window {
 func Get_dword_5d4594_1062452() *gui.Window {
 	return asWindow(inventoryState.root)
 }
-func Get_dword_5d4594_2516356() int {
-	return int(legacyWords.dword_5d4594_2516356)
-}
 func Get_dword_5d4594_1548524() int {
 	return int(legacyWords.dword_5d4594_1548524)
 }
@@ -626,9 +623,6 @@ func Get_nox_xxx_waypointCounterMB_587000_154948() uint32 {
 }
 func Inc_nox_xxx_waypointCounterMB_587000_154948() {
 	legacyAddressableWords.nox_xxx_waypointCounterMB_587000_154948++
-}
-func Inc_dword_5d4594_2516356() {
-	legacyWords.dword_5d4594_2516356++
 }
 func Inc_dword_5d4594_2386848() {
 	legacyWords.dword_5d4594_2386848++

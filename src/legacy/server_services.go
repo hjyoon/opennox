@@ -126,6 +126,10 @@ var (
 var gameFPSHook = func() uint32 { return GetServer().S().TickRate() }
 var gameFrameHook = func() uint32 { return GetServer().S().Frame() }
 
+func commonRandomInt(min, max int32) int32 {
+	return int32(GetServer().S().Rand.Logic.IntClamp(int(min), int(max)))
+}
+
 func commonRandomIntMinMax(min, max int32) int32 {
 	return int32(GetServer().S().Rand.Other.Int(int(min), int(max)))
 }

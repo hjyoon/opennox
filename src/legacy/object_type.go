@@ -19,10 +19,7 @@ import (
 )
 
 var (
-	Sub_4E3B80                  func(ind int) bool
-	objectInitDataSizeByTypeInd = func(ind int) *server.ObjectType {
-		return GetServer().S().Types.ByInd(ind)
-	}
+	Sub_4E3B80        func(ind int) bool
 	objectHasSyncData = func(obj *server.Object, key uint32) bool {
 		return obj.HasSyncData(key)
 	}
@@ -107,15 +104,7 @@ func nox_xxx_objectTypeByIndHealthData(ind_cgo int32) unsafe.Pointer {
 
 //export nox_xxx_objectGetInitDataSize_4E4C50
 func nox_xxx_objectGetInitDataSize_4E4C50(cobj *nox_object_t) C.uint32_t {
-	item := asObjectS(cobj)
-	if item == nil {
-		return 0
-	}
-	typ := objectInitDataSizeByTypeInd(int(item.TypeInd))
-	if typ == nil {
-		return 0
-	}
-	return C.uint32_t(typ.InitDataSize)
+	return C.uint32_t(objectInitDataSize(asObjectS(cobj)))
 }
 
 //export sub_4F40A0

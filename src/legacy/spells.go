@@ -384,15 +384,6 @@ func nox_xxx_netStopRaySpell_4FEF90(p unsafe.Pointer, obj *nox_object_t) {
 	GetServer().S().DurationRayStop4FEF90((*server.DurSpell)(p), asObjectS(obj))
 }
 
-func Nox_xxx_playerResetProtectionCRC_56F7D0(a1 uint32, a2 int) {
-	setPlayerProtectedStat(uint32(a1), uint32(a2))
-}
-func Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(a1 uint32, a2 int, a3 int) {
-	nox_xxx_playerAwardSpellProtectionCRC_56FCE0(C.int(a1), C.int(a2), C.int(a3))
-}
-func Nox_xxx_playerApplyProtectionCRC_56FD50(a1 uint32, a2 unsafe.Pointer, a3 int) {
-	nox_xxx_playerApplyProtectionCRC_56FD50(C.int(a1), a2, C.int(a3))
-}
 func Nox_xxx_spellGrantToPlayer_4FB550(a1 *server.Object, a2 spell.ID, a3 int, a4 int, a5 int) int {
 	return int(spellGrantToPlayerLegacy4FB550(a1, int32(a2), int32(a3), int32(a4), int32(a5)))
 }

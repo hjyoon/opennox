@@ -36,6 +36,21 @@ func objectTraceID4E4C80(owner *server.Object) unsafe.Pointer {
 	return owner.IDPtr
 }
 
+var objectInitDataSizeByTypeInd = func(ind int) *server.ObjectType {
+	return GetServer().S().Types.ByInd(ind)
+}
+
+func objectInitDataSize(item *server.Object) uint32 {
+	if item == nil {
+		return 0
+	}
+	typ := objectInitDataSizeByTypeInd(int(item.TypeInd))
+	if typ == nil {
+		return 0
+	}
+	return uint32(typ.InitDataSize)
+}
+
 func objectTracePoint537760() *ntype.Point32 {
 	if Get_dword_5d4594_2488620() == 0 {
 		return nil

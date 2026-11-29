@@ -1,4 +1,4 @@
-//go:build !386 && !amd64 && !arm && !arm64 && !loong64 && !riscv64
+//go:build !386 && !amd64 && !arm && !arm64 && !loong64 && !ppc64le && !riscv64 && !s390x
 
 #include "raw_default_damage_native_bridge_4e0b30.h"
 

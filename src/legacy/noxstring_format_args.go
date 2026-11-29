@@ -1,4 +1,4 @@
-//go:build 386 || amd64 || arm || arm64 || loong64 || mips || mipsle || mips64 || mips64le || ppc64le || riscv64 || s390x
+//go:build 386 || amd64 || arm || arm64 || loong64 || mips || mipsle || mips64 || mips64le || ppc64le || riscv64 || s390x || (linux && ppc64)
 
 package legacy
 
@@ -31,7 +31,8 @@ type s390xVariadicArgs struct {
 
 func nativeFormatInteger(args *nativeFormatArgs, _ bool) int32 {
 	slot := nextNativeFormatWord(args)
-	if runtime.GOARCH == "s390x" || runtime.GOARCH == "mips64" {
+	switch runtime.GOARCH {
+	case "mips64", "ppc64", "s390x":
 		// A 32-bit value occupies the low half of its eight-byte slot.
 		slot = unsafe.Add(slot, 4)
 	}

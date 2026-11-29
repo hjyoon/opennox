@@ -1,3 +1,5 @@
+//go:build ppc64le || (linux && ppc64)
+
 .abiversion 2
 .text
 

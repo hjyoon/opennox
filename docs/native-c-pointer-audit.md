@@ -4172,6 +4172,17 @@ and the eight retained native-C packet cases, including callback mutations,
 packet allocation, and release. The stock FlagBall scenario created both
 teams and joined the host through the normal network request.
 
+### Invalid list insertion without cgo
+
+The intrusive list insertion still terminates the process on a nil head or
+item. The linked export keeps the CRT abort and its ABI. The Go-only Unix
+build delivers SIGABRT to its own process. The Go-only Windows build exits
+with status 3, the default Windows CRT abort exit code.
+
+Go 1.27.4 ran the Go-only abort child on macOS and cross-compiled the child
+test for Windows amd64. The existing linked CRT control and invalid-list
+cases also passed with `cgocheck2` and `checkptr=2`.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

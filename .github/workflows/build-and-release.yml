@@ -147,7 +147,7 @@ jobs:
           ../scripts/go.sh test -count=1 ./legacy/common/ccall
           ../scripts/go.sh test -count=1 -run '^Test(MonsterPickMeleeTarget549440|JournalBroadcast427680427770)' ./server
 
-      - name: Build and test Windows products
+      - name: Build and verify Windows products
         if: matrix.os == 'windows'
         shell: pwsh
         working-directory: src
@@ -170,12 +170,24 @@ jobs:
           & ..\scripts\go.ps1 run ./internal/noxbuild -verify $products.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Bundle Windows products and runtime libraries
+        if: matrix.os == 'windows'
+        timeout-minutes: 5
+        shell: pwsh
+        working-directory: src
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $libraries = $env:MINGW_DIR
           # Include every DLL in the compiler prefix that the products import.
           $pending = [Collections.Generic.Queue[string]]::new()
           $included = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-          foreach ($product in $products) { $pending.Enqueue($product.FullName) }
+          foreach ($product in (Get-ChildItem -LiteralPath $env:PRODUCT_DIR -Filter 'opennox*.exe')) {
+            $pending.Enqueue($product.FullName)
+          }
           while ($pending.Count) {
-            $imports = & "$libraries/bin/llvm-objdump.exe" -p ($pending.Dequeue())
+            $file = $pending.Dequeue()
+            Write-Host "Reading imports from $(Split-Path -Leaf $file)"
+            $imports = & "$libraries/bin/llvm-objdump.exe" -p $file
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             foreach ($entry in $imports | Select-String '^\s+DLL Name:\s+(\S+)') {
               $name = $entry.Matches[0].Groups[1].Value
@@ -185,11 +197,6 @@ jobs:
                 $pending.Enqueue($dependency)
               }
             }
-          }
-          $env:PATH = (($env:PATH -split ';') | Where-Object { $_.Replace('\', '/').TrimEnd('/') -ne "$libraries/bin" }) -join ';'
-          foreach ($product in $products) {
-            $process = Start-Process -FilePath $product.FullName -ArgumentList '-h' -Wait -PassThru
-            if ($process.ExitCode -ne 0) { throw "$($product.Name) -h exited with $($process.ExitCode)" }
           }
           Copy-Item ../CHANGELOG.md, ../LICENSE $env:PRODUCT_DIR
           New-Item -ItemType Directory -Force $env:ARCHIVE_DIR | Out-Null
@@ -201,6 +208,41 @@ jobs:
           path: ${{ env.ARCHIVE_DIR }}/
           if-no-files-found: error
           retention-days: 1
+
+      - name: Run the bundled Windows products
+        if: matrix.os == 'windows'
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          directory = Path(os.environ["PRODUCT_DIR"])
+          runtime = Path(os.environ["MINGW_DIR"]) / "bin"
+          environment = dict(os.environ)
+          environment["PATH"] = os.pathsep.join(
+              entry for entry in environment["PATH"].split(os.pathsep)
+              if Path(entry) != runtime
+          )
+          products = sorted(directory.glob("opennox*.exe"))
+          if len(products) != 6:
+              raise SystemExit(f"Expected six Windows products, found {len(products)}")
+          for product in products:
+              print(f"Starting {product.name} -h", flush=True)
+              result = subprocess.run(
+                  [str(product), "-h"], cwd=directory, env=environment,
+                  stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                  stderr=subprocess.STDOUT, text=True, errors="replace",
+                  creationflags=subprocess.CREATE_NO_WINDOW, timeout=25,
+              )
+              if result.returncode != 0:
+                  print(result.stdout)
+                  raise SystemExit(f"{product.name} help failed with exit {result.returncode:#x}")
+              print(f"{product.name} help passed", flush=True)
+          '@ | python -
+          exit $LASTEXITCODE
 
   snapcraft_linux:
     name: Go build for Snapcraft

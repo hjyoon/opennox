@@ -2696,14 +2696,24 @@ Both Windows server suites completed.
 [Windows AMD64 server](https://github.com/hjyoon/opennox/actions/runs/46264678115/job/141351885058)
 [Windows ARM64 server](https://github.com/hjyoon/opennox/actions/runs/46264678115/job/141351884770)
 
-The Apple Silicon GitHub job built and started four product variants.
+The Apple Silicon and Intel GitHub jobs each built and started four
+product variants.
 [macOS ARM64 products](https://github.com/hjyoon/opennox/actions/runs/46264678110/job/141351885004)
+[macOS AMD64 products](https://github.com/hjyoon/opennox/actions/runs/46264678110/job/141351885039)
+
+The first Windows release jobs built and verified six products per
+architecture. Both reached the final product metadata check and
+timed out during the subsequent step. The workflow now logs import
+scanning separately, uploads the archive, and bounds each direct
+`-h` process by 25 seconds.
+[Windows AMD64 release log](https://github.com/hjyoon/opennox/actions/runs/46264678110/job/141351885105)
+[Windows ARM64 release log](https://github.com/hjyoon/opennox/actions/runs/46264678110/job/141351885046)
 
 The local chapter-one replay initially reached the menu's primary
 installation warning because the isolated data view linked the maps
 directory. Both runners now follow explicitly supplied map directory
 links before creating their private views in `43cad1911`. Apple Silicon
-matched all six chapter-one frames. One overlapping Intel replay had
+matched all six chapter-one frames in both normal and HD modes. One overlapping Intel replay had
 a different 20-tick frame. Two Intel replays with separate ports matched
 all six reference frames under Rosetta. The dedicated server passed
 startup, three map transitions, and shutdown using both linked map

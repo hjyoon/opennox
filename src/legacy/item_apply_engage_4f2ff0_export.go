@@ -7,10 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func Nox_xxx_itemApplyEngageEffect_4F2FF0(item, owner *server.Object) {
-	server.ItemApplyEngageEffect4F2FF0(item, owner)
-}
-
 func itemApplyEngageExportCall4F2FF0(item, owner *server.Object) {
 	C.nox_xxx_itemApplyEngageEffect_4F2FF0(asObjectC(item), asObjectC(owner))
 }

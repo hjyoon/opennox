@@ -10,15 +10,11 @@ package legacy
 import "C"
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/server"
 )
-
-const npcArmorSpecialFlag53E520 = object.Flags(0x10000000)
 
 func npcArmorValueNative415C00(item *server.Object) float32 {
 	if item == nil || uint32(item.ObjClass)&0x2000000 == 0 {
@@ -42,19 +38,6 @@ func npcArmorValueNative415C00(item *server.Object) float32 {
 	return value
 }
 
-func npcSetArmorValueNative53E300(owner *server.Object, value float32) {
-	if owner == nil || owner.UpdateData == nil {
-		return
-	}
-	if owner.Class().Has(object.ClassPlayer) {
-		*(*float32)(unsafe.Pointer(&owner.UpdateDataPlayer().Field57)) = value
-		return
-	}
-	if owner.Class().Has(object.ClassMonster) {
-		*(*float32)(unsafe.Pointer(&owner.UpdateDataMonster().Field518)) = value
-	}
-}
-
 func npcRecalculateArmorNative53E300(owner *server.Object) {
 	value := float32(0)
 	for item := owner.FirstItem(); item != nil; item = item.NextItem() {
@@ -68,73 +51,11 @@ func npcRecalculateArmorNative53E300(owner *server.Object) {
 	npcSetArmorValueNative53E300(owner, value)
 }
 
-func npcArmorDequip53E3A0(owner, item *server.Object, recalculate func(*server.Object)) int {
-	if owner == nil || item == nil || uint32(item.ObjClass)&0x2000000 == 0 ||
-		!item.Flags().Has(object.FlagEquipped) {
-		return 0
-	}
-	found := false
-	for candidate := owner.FirstItem(); candidate != nil; candidate = candidate.NextItem() {
-		if candidate == item {
-			found = true
-			break
-		}
-	}
-	if !found {
-		return 0
-	}
-	item.ObjFlags &^= object.FlagEquipped
-	if uint8(owner.ObjSubClass)&0x10 != 0 {
-		owner.SetNPCItemEquipFlags(item, false, objectNPCWeaponEquipFlags, objectNPCArmorEquipFlags)
-	}
-	item.ObjFlags &^= npcArmorSpecialFlag53E520
-	recalculate(owner)
-	Nox_xxx_itemApplyDisengageEffect_4F3030(item, owner)
-	return 1
-}
-
 func npcArmorEquipNative53E520(owner, item *server.Object) int {
 	if owner == nil || owner.UpdateData == nil {
 		return 0
 	}
 	return npcArmorEquip53E520(owner, item, npcRecalculateArmorNative53E300, npcArmorDequipShieldConflicts53E520)
-}
-
-func npcArmorEquip53E520(owner, item *server.Object, recalculate, dequipConflicts func(*server.Object)) int {
-	if owner == nil || item == nil ||
-		uint32(item.ObjClass)&0x2000000 == 0 || item.Flags().Has(object.FlagEquipped) {
-		return 0
-	}
-	found := false
-	for candidate := owner.FirstItem(); candidate != nil; candidate = candidate.NextItem() {
-		if candidate == item {
-			found = true
-			break
-		}
-	}
-	if !found {
-		return 0
-	}
-	for equipped := owner.FirstItem(); equipped != nil; equipped = equipped.NextItem() {
-		if equipped != item && uint32(equipped.ObjClass)&0x2000000 != 0 &&
-			equipped.Flags().Has(object.FlagEquipped) && equipped.ObjSubClass == item.ObjSubClass {
-			npcArmorDequip53E3A0(owner, equipped, recalculate)
-			break
-		}
-	}
-	item.ObjFlags |= object.FlagEquipped
-	if uint8(owner.ObjSubClass)&0x10 != 0 {
-		owner.SetNPCItemEquipFlags(item, true, objectNPCWeaponEquipFlags, objectNPCArmorEquipFlags)
-	}
-	if GetServer().S().Armor.Nox_xxx_unitArmorInventoryEquipFlags_415C70(item)&0xC0D != 0 {
-		item.ObjFlags |= npcArmorSpecialFlag53E520
-	}
-	recalculate(owner)
-	Nox_xxx_itemApplyEngageEffect_4F2FF0(item, owner)
-	if uint8(item.ObjSubClass)&2 != 0 {
-		dequipConflicts(owner)
-	}
-	return 1
 }
 
 func npcArmorDequipShieldConflicts53E520(owner *server.Object) {

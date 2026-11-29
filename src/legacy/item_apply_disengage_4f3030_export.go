@@ -8,10 +8,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func Nox_xxx_itemApplyDisengageEffect_4F3030(item, owner *server.Object) {
-	server.ItemApplyDisengageEffect4F3030(item, owner)
-}
-
 func itemApplyDisengageExportCall4F3030(item, owner *server.Object) {
 	C.nox_xxx_itemApplyDisengageEffect_4F3030(asObjectC(item), asObjectC(owner))
 }

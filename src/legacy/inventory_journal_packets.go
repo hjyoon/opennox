@@ -12,9 +12,7 @@ import (
 	"encoding/binary"
 	"unsafe"
 
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
-	"github.com/opennox/opennox/v1/server"
 )
 
 //export nox_xxx_netCreatureCmd_4D7EE0
@@ -40,14 +38,9 @@ func nox_xxx_netReportModifiablePickup_4D8AD0(recipient C.int, item *nox_object_
 	return nox_xxx_itemReportHealth_4D87A0(recipient, item)
 }
 
-func sendInventoryDrop(recipient C.int, item *nox_object_t) C.int {
-	packet := server.ObjectTypePacket(netmsg.MSG_REPORT_DROP, asObjectS(item))
-	return sendImportantPacketBytes(recipient, packet[:], false, true)
-}
-
 //export nox_xxx_netReportDrop_4D8B50
 func nox_xxx_netReportDrop_4D8B50(recipient C.int, object *C.object_field_const_object_t) C.int {
-	return sendInventoryDrop(recipient, (*nox_object_t)(unsafe.Pointer(object)))
+	return C.int(reportInventoryDrop4D8B50(int32(recipient), asObjectS((*nox_object_t)(unsafe.Pointer(object)))))
 }
 
 //export nox_xxx_netReportLesson_4D8EF0

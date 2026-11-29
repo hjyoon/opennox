@@ -25,15 +25,6 @@ func objectSyncFieldsEnd4E4500(owner *server.Object) unsafe.Pointer {
 	return unsafe.Add(unsafe.Pointer(&owner.Field140[0]), unsafe.Sizeof(owner.Field140))
 }
 
-func objectFieldSameArmor53E7B0(owner, item *server.Object) *server.Object {
-	for it := owner.InvFirstItem; it != nil; it = it.InvNextItem {
-		if uint32(it.ObjFlags)&0x100 != 0 && uint32(it.ObjClass)&0x2000000 != 0 && it.ObjSubClass == item.ObjSubClass {
-			return it
-		}
-	}
-	return nil
-}
-
 func objectFieldDrawableCode578B00(drawable *client.Drawable) uint32 {
 	if drawable == nil || drawable.NetCode32 >= 0x8000 {
 		return 0

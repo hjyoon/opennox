@@ -4134,6 +4134,20 @@ between server armor bits, cached bits, and the client value. The equipped
 appearance scenario verified one sword layer and three armor layers using
 their original modifier materials and actual rendered pixels.
 
+### Equipment selection and inventory detach
+
+Player and NPC equip/dequip, automatic quiver and shield changes, and
+inventory detachment now call typed Go services. The linked C entries retain
+their arguments and return values. Equip masks, native item owners, callback
+ordering, and inventory packets keep the original widths and order. The
+original double at GAME.EXE 00583978 is `000000000000f03f`, the 1.0 armor cap.
+
+Go 1.27.4 with `cgocheck2` and `checkptr=2` passed the linked NPC weapon and
+armor entries, the original armor recalculation, inventory put/detach traces,
+and player equip/dequip dispatch. The stock hosted armor and weapon scenarios
+verified pickup and mouse-driven drop in server and client inventories. The
+FireProtect1 sword scenario verified equip and removal through live input.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

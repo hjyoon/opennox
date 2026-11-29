@@ -70,11 +70,11 @@ func weaponPickup53A720(owner, item *server.Object, report, equipReport C.int) i
 			equipped := 0
 			if update.EquippedWeapon == nil && sub_419E60(asObjectC(owner)) == 0 &&
 				nox_xxx_weaponInventoryEquipFlags_415820(asObjectC(item)) != 2 {
-				equipped = playerEquipWeapon53A420(owner, item, equipReport, false)
+				equipped = playerEquipWeapon53A420(owner, item, int32(equipReport), false)
 			}
 			if sub_419E60(asObjectC(owner)) == 0 && nox_xxx_weaponInventoryEquipFlags_415820(asObjectC(item)) == 2 &&
 				update.Player.WeaponEquip&0xC != 0 && update.Player.WeaponEquip&2 == 0 {
-				equipped = playerEquipWeapon53A420(owner, item, equipReport, false)
+				equipped = playerEquipWeapon53A420(owner, item, int32(equipReport), false)
 			}
 			if equipped == 0 {
 				reportPickedWeaponCharges(update.Player.PlayerInd, item)
@@ -134,7 +134,7 @@ func armorPickup53E7F0(owner, item *server.Object, report, equipReport C.int) in
 		equipped := objectFieldSameArmor53E7B0(owner, item)
 		update := owner.UpdateDataPlayer()
 		if sub_419E60(asObjectC(owner)) == 0 && shouldEquipPickedArmor53E7F0(item, equipped, update) {
-			playerArmorEquip53E650(owner, item, equipReport, false)
+			playerArmorEquip53E650(owner, item, int32(equipReport), false)
 		}
 	}
 	world.ArmorPickupSound53E7F0(owner, item)

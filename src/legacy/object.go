@@ -384,93 +384,6 @@ func nox_xxx_equipWeaponNPC_53A030(owner, item *nox_object_t) C.int {
 	return C.int(npcWeaponDequipNative53A030(asObjectS(owner), asObjectS(item)))
 }
 
-func npcWeaponDequipNative53A030(owner, item *server.Object) int {
-	if owner == nil || !npcWeaponDequipItemEligible53A030(item) {
-		return 0
-	}
-	found := false
-	for it := owner.InvFirstItem; it != nil; it = it.InvNextItem {
-		if it == item {
-			found = true
-			break
-		}
-	}
-	if !found || owner.UpdateData == nil {
-		return 0
-	}
-	update := owner.UpdateDataMonster()
-	update.Field517 &^= 0xff
-	item.ObjFlags &^= object.Flags(0x100)
-	if uint32(owner.ObjSubClass)&0x10 != 0 {
-		owner.SetNPCItemEquipFlags(item, false, objectNPCWeaponEquipFlags, objectNPCArmorEquipFlags)
-	}
-	if uint32(item.ObjSubClass)&0xC != 0 {
-		dequipEquippedQuiver53A0F0(owner, 1, 1)
-	}
-	if uint32(item.ObjSubClass)&2 == 0 {
-		owner.SetNPCWeaponForMeleeUpdate532130(update, nil)
-	}
-	Nox_xxx_itemApplyDisengageEffect_4F3030(item, owner)
-	GetServer().S().Spells.Dur.ItemCancelDurSpells4FEB60(owner, item)
-	return 1
-}
-
-// npcWeaponEquipNative53A2C0 restores GAME.EXE 0053A2C0 while keeping every
-// inventory and update-data reference native-width. MonsterUpdateData.Field516
-// remains an ABI32 compatibility word; the native weapon association follows
-// its exact cached update record and survives live-data changes.
-func npcWeaponEquipNative53A2C0(owner, item *server.Object) int {
-	if owner == nil || item == nil || owner.UpdateData == nil ||
-		!owner.Class().Has(object.ClassMonster) ||
-		uint32(item.ObjClass)&0x1001000 == 0 ||
-		item.Flags().Has(object.FlagEquipped) {
-		return 0
-	}
-	found := false
-	for it := owner.InvFirstItem; it != nil; it = it.InvNextItem {
-		if it == item {
-			found = true
-			break
-		}
-	}
-	if !found {
-		return 0
-	}
-
-	update := owner.UpdateDataMonster()
-	update.Field517 &^= 0xff
-	if uint32(item.ObjSubClass)&0xC == 0 {
-		dequipEquippedQuiver53A0F0(owner, 1, 1)
-	}
-	// Original 0053A330 reloads after quiver-dequip callbacks.
-	newSubclass := uint32(item.ObjSubClass)
-	if newSubclass&2 == 0 {
-		for equipped := owner.InvFirstItem; equipped != nil; equipped = equipped.InvNextItem {
-			if !equipped.Flags().Has(object.FlagEquipped) ||
-				uint32(equipped.ObjClass)&0x1001000 == 0 ||
-				newSubclass&0xC != 0 && uint32(equipped.ObjSubClass)&2 != 0 {
-				continue
-			}
-			npcWeaponDequipNative53A030(owner, equipped)
-			break
-		}
-	}
-
-	item.ObjFlags |= object.FlagEquipped
-	if uint32(owner.ObjSubClass)&0x10 != 0 {
-		owner.SetNPCItemEquipFlags(item, true, objectNPCWeaponEquipFlags, objectNPCArmorEquipFlags)
-	}
-	// Original 0053A390 rereads the subclass after appearance/dequip callbacks.
-	if uint32(item.ObjSubClass)&2 == 0 {
-		owner.SetNPCWeaponForMeleeUpdate532130(update, item)
-	}
-	Nox_xxx_itemApplyEngageEffect_4F2FF0(item, owner)
-	if objectNPCWeaponEquipFlags(item)&0x7FFE40C != 0 {
-		dequipEquippedShields53A3D0(owner)
-	}
-	return 1
-}
-
 //export nox_xxx_NPCEquipWeapon_53A2C0
 func nox_xxx_NPCEquipWeapon_53A2C0(owner, item *nox_object_t) C.int {
 	return C.int(npcWeaponEquipNative53A2C0(asObjectS(owner), asObjectS(item)))
@@ -478,46 +391,12 @@ func nox_xxx_NPCEquipWeapon_53A2C0(owner, item *nox_object_t) C.int {
 
 //export sub_53A0F0
 func sub_53A0F0(owner *nox_object_t, report, broadcast C.int) {
-	dequipEquippedQuiver53A0F0(asObjectS(owner), report, broadcast)
-}
-
-func dequipEquippedQuiver53A0F0(owner *server.Object, report, broadcast C.int) {
-	if owner == nil {
-		return
-	}
-	for item := owner.InvFirstItem; item != nil; item = item.InvNextItem {
-		if item.Flags().Has(object.FlagEquipped) && nox_xxx_weaponInventoryEquipFlags_415820(asObjectC(item)) == 2 {
-			playerDequipWeapon53A140(owner, item, report, broadcast)
-			return
-		}
-	}
+	dequipEquippedQuiver53A0F0(asObjectS(owner), int32(report), int32(broadcast))
 }
 
 //export sub_53A3D0
 func sub_53A3D0(owner *nox_object_t) {
 	dequipEquippedShields53A3D0(asObjectS(owner))
-}
-
-func dequipEquippedShields53A3D0(owner *server.Object) {
-	if owner == nil {
-		return
-	}
-	for item := owner.InvFirstItem; item != nil; item = item.InvNextItem {
-		if item.Class().Has(object.ClassArmor) && item.Flags().Has(object.FlagEquipped) &&
-			nox_xxx_unitArmorInventoryEquipFlags_415C70(asObjectC(item))&0x3000000 != 0 {
-			C.sub_53E430(asObjectC(owner), asObjectC(item), 1, 1)
-		}
-	}
-}
-
-func playerEquipWeaponNativeCall53A420(owner, item *server.Object) int {
-	return playerEquipWeapon53A420(owner, item, 1, true)
-}
-
-func npcWeaponDequipItemEligible53A030(item *server.Object) bool {
-	return item != nil &&
-		uint32(item.ObjClass)&0x1001000 != 0 &&
-		item.ObjFlags.Has(object.FlagEquipped)
 }
 
 //export sub_57AEE0
@@ -637,9 +516,6 @@ func Nox_server_getObjectFromNetCode_4ECCB0(a1 int) *server.Object {
 }
 func Nox_xxx_monsterRemoveMonitors_4E7B60(a1 *server.Object, a2 *server.Object) {
 	unitBecomeEnemyRuntime4E7B60(a1, a2)
-}
-func Sub_4ED0C0(a1 *server.Object, a2 *server.Object) {
-	inventoryDetach4ED0C0(a1, a2)
 }
 func Sub_50E210(a1 *server.Object) {
 	outer := GetServer()

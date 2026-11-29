@@ -7,10 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func playerCheckStrengthCall4F3180(player, item *server.Object) int32 {
-	return GetServer().S().PlayerCheckStrength4F3180(player, item)
-}
-
 func playerCheckStrengthExportCall4F3180(player, item *server.Object) int32 {
 	return int32(C.nox_xxx_playerCheckStrength_4F3180(
 		asObjectC(player),

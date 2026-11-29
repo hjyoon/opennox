@@ -3,7 +3,7 @@ package cfixture
 /*
 #cgo CPPFLAGS: -I${SRCDIR}/../.. -DNOX_CGO
 #cgo CFLAGS: -fshort-wchar -fno-strict-aliasing -fno-strict-overflow
-#cgo arm arm64 CFLAGS: -fsigned-char
+#cgo arm arm64 loong64 riscv64 CFLAGS: -fsigned-char
 #cgo CFLAGS: -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast
 #cgo CFLAGS: -Wno-incompatible-pointer-types -Wno-int-conversion
 #include "memfile.h"

@@ -88,14 +88,6 @@ func flagPickupTeamEligible418BC0(s *server.Server, team *server.Team) int32 {
 	return count
 }
 
-func flagPickupBuffPurgeRuntime4EA7A0(_ *server.Server) server.FlagPickupBuffPurgeRuntime4EA7A0 {
-	return server.FlagPickupBuffPurgeRuntime4EA7A0{
-		BuffOff: func(obj *server.Object, enchant server.EnchantID) int32 {
-			return spellBuffOffLegacy4FF5B0(obj, int32(enchant))
-		},
-	}
-}
-
 func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 	s := srv.S()
 	return server.FlagPickupCTFRuntime4EA490{

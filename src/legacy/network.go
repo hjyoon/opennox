@@ -491,9 +491,6 @@ func nox_xxx_gameServerReadyMB_4DD180(index C.int) C.int {
 	}
 	return C.int(Nox_xxx_netStatsMultiplier_4D9C20(player.PlayerUnit))
 }
-func Nox_xxx_teamCompare2_419180(t *server.ObjectTeam, id server.TeamID) int {
-	return int(C.nox_xxx_teamCompare2_419180((*C.nox_object_team_t)(unsafe.Pointer(t)), C.uchar(id)))
-}
 func Sub_4D12A0(a1 int) int {
 	return int(sub_4D12A0(C.int(a1)))
 }

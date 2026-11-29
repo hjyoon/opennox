@@ -46,7 +46,7 @@ func sub_4D15C0() { *memmap.PtrUint32(0x5d4594, 1548508) = 0 }
 
 //export nox_xxx_scavengerTreasureMax_4D1600
 func nox_xxx_scavengerTreasureMax_4D1600() C.int {
-	return C.int(memmap.Uint32(0x5d4594, 1548528))
+	return C.int(Nox_xxx_scavengerTreasureMax_4D1600())
 }
 
 //export sub_4D1610

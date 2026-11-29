@@ -57,12 +57,6 @@ var (
 	Sub_4E71F0                                 func(obj *server.Object)
 	Nox_bomberDead_54A150                      func(obj *server.Object) int
 	Nox_xxx_collideGlyph_4E9A00                func(obj, obj2 *server.Object, collision unsafe.Pointer)
-	objectNPCWeaponEquipFlags                  = func(item *server.Object) uint32 {
-		return GetServer().S().Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)
-	}
-	objectNPCArmorEquipFlags = func(item *server.Object) uint32 {
-		return GetServer().S().Armor.Nox_xxx_unitArmorInventoryEquipFlags_415C70(item)
-	}
 )
 
 var glyphDieCall54DF30 = func(obj *server.Object) {
@@ -828,21 +822,6 @@ func Nox_xxx_monsterCanCast_534300(obj *server.Object) bool {
 	return C.nox_xxx_monsterCanCast_534300(asObjectC(obj)) != 0
 }
 
-func inventoryPutImpl4F3070(obj, item *server.Object, report bool) {
-	reportValue := int32(0)
-	if report {
-		reportValue = 1
-	}
-	GetServer().S().InventoryPutImpl4F3070(obj, item, reportValue, server.InventoryPutRuntime4F3070{
-		ReportPickup: func(index uint8, item *server.Object) {
-			nox_xxx_netReportPickup_4D8A60(C.int(index), asObjectC(item))
-		},
-		ProtectItem: func(value uint32, item *server.Object) {
-			updatePlayerProtectionItem(int32(value), item)
-		},
-	})
-}
-
 //export nox_xxx_inventoryPutImpl_4F3070
 func nox_xxx_inventoryPutImpl_4F3070(obj, item *nox_object_t, report C.int) {
 	inventoryPutImpl4F3070(asObjectS(obj), asObjectS(item), report != 0)
@@ -850,10 +829,6 @@ func nox_xxx_inventoryPutImpl_4F3070(obj, item *nox_object_t, report C.int) {
 
 func inventoryPutExportCall4F3070(obj, item *server.Object, report int32) {
 	C.nox_xxx_inventoryPutImpl_4F3070(asObjectC(obj), asObjectC(item), C.int32_t(report))
-}
-
-func Nox_xxx_inventoryPutImpl_4F3070(obj, item *server.Object, a3 int) {
-	inventoryPutImpl4F3070(obj, item, a3 != 0)
 }
 
 func Nox_xxx_unitsHaveSameTeam_4EC520(a1, a2 *server.Object) bool {

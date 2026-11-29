@@ -29,26 +29,13 @@ func nox_xxx_netNotifyRate_4D7F10(player C.int) C.int {
 
 //export nox_xxx_netReportPickup_4D8A60
 func nox_xxx_netReportPickup_4D8A60(recipient C.int, item *nox_object_t) C.intptr_t {
-	if asObjectS(item).Class().HasAny(object.Class(0x13001000)) {
-		return nox_xxx_netReportModifiablePickup_4D8AD0(recipient, item)
-	}
-	packet := server.ObjectTypePacket(netmsg.MSG_REPORT_PICKUP, asObjectS(item))
-	sendImportantPacketBytes(recipient, packet[:], false, true)
+	sendImportantPacketBytes(recipient, inventoryPickupPacket4D8A60(asObjectS(item)), false, true)
 	return nox_xxx_itemReportHealth_4D87A0(recipient, item)
 }
 
 //export nox_xxx_netReportModifiablePickup_4D8AD0
 func nox_xxx_netReportModifiablePickup_4D8AD0(recipient C.int, item *nox_object_t) C.intptr_t {
-	var packet [9]byte
-	prefix := server.ObjectTypePacket(netmsg.MSG_REPORT_MODIFIABLE_PICKUP, asObjectS(item))
-	copy(packet[:], prefix[:])
-	attrs := (*server.ModifierInitData)(asObjectS(item).InitData)
-	for i := 0; i < 4; i++ {
-		packet[5+i] = 255
-		if attrs != nil && attrs.Modifiers[i] != nil {
-			packet[5+i] = byte(nox_modifier_getIndex(unsafe.Pointer(attrs.Modifiers[i])))
-		}
-	}
+	packet := inventoryModifiablePickupPacket4D8AD0(asObjectS(item))
 	sendImportantPacketBytes(recipient, packet[:], false, true)
 	return nox_xxx_itemReportHealth_4D87A0(recipient, item)
 }

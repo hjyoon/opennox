@@ -101,12 +101,7 @@ func nox_server_team_attach_object_native(value *C.nox_object_team_t, id C.uchar
 
 //export nox_xxx_teamCompare2_419180
 func nox_xxx_teamCompare2_419180(value *C.nox_object_team_t, id C.uchar) C.int {
-	if value != nil && GetServer().S().Teams.ContainsObject(
-		(*server.ObjectTeam)(unsafe.Pointer(value)), server.TeamID(id),
-	) {
-		return 1
-	}
-	return 0
+	return C.int(Nox_xxx_teamCompare2_419180((*server.ObjectTeam)(unsafe.Pointer(value)), server.TeamID(id)))
 }
 
 //export nox_server_team_detach_object_native

@@ -8,7 +8,6 @@ import "C"
 
 import (
 	"encoding/binary"
-	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 
@@ -37,16 +36,9 @@ func nox_xxx_itemReportHealth_4D87A0(recipient C.int, item *nox_object_t) C.intp
 }
 
 func netReportItemHealth4D87A0(recipient int, item *server.Object) C.intptr_t {
-	if item == nil {
-		return 0
-	}
-	health := item.HealthData
-	if health == nil || health.Max == 0 {
-		return C.intptr_t(uintptr(unsafe.Pointer(health)))
-	}
-	packet := server.BuildShopItemHealthPacket4D87A0(item)
-	binary.LittleEndian.PutUint16(packet[1:3], uint16(server.ObjectNetCode(item)))
-	return C.intptr_t(sendImportantPacketWrapperC(recipient, packet[:], nil, 0, importantPacketSequenceEnabled))
+	return C.intptr_t(reportItemHealth4D87A0(recipient, item, func(index int, packet []byte) int {
+		return sendImportantPacketWrapperC(index, packet, nil, 0, importantPacketSequenceEnabled)
+	}))
 }
 
 //export nox_xxx_servSendStats_4D8990

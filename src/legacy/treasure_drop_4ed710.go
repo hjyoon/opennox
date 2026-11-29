@@ -3,6 +3,7 @@ package legacy
 import (
 	"github.com/opennox/libs/types"
 
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -20,4 +21,8 @@ func treasureDropCall4ED710(
 ) int32 {
 	s := GetServer().S()
 	return s.TreasureDrop4ED710(owner, treasure, point, treasureDropRuntime4ED710(s))
+}
+
+func Nox_xxx_scavengerTreasureMax_4D1600() uint32 {
+	return memmap.Uint32(0x5d4594, 1548528)
 }

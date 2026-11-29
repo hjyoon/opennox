@@ -16,3 +16,11 @@ func trapDropCall4ED580(
 		DefaultDrop:          defaultDropCall4ED290,
 	})
 }
+
+func mapTileAllowTeleport411A90(point *types.Pointf) int32 {
+	return tileAllowsTeleportNative411A90(point)
+}
+
+func MapTileBlocksTeleport411A90(point *types.Pointf) bool {
+	return tileAllowsTeleportNative411A90(point) != 0
+}

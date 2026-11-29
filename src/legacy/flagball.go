@@ -7,8 +7,6 @@ import "C"
 import "unsafe"
 
 var (
-	Sub_4E8290 func(state uint8, netCode uint16) int32
-	Sub_4E82C0 func(teamID, status, flagIndex uint8, carrierNetCode uint16) int32
 	Sub_4E8310 func() unsafe.Pointer
 	Sub_4E8320 func(teamID uint8) unsafe.Pointer
 )

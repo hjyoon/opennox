@@ -45,3 +45,16 @@ var defaultDropCall4ED290 = func(
 	outer := GetServer()
 	return outer.S().DefaultDrop4ED290(owner, item, point, defaultDropRuntime4ED290(outer))
 }
+
+var (
+	Sub_4E8290 func(state uint8, netCode uint16) int32
+	Sub_4E82C0 func(teamID, status, flagIndex uint8, carrierNetCode uint16) int32
+)
+
+func flagPickupBuffPurgeRuntime4EA7A0(_ *server.Server) server.FlagPickupBuffPurgeRuntime4EA7A0 {
+	return server.FlagPickupBuffPurgeRuntime4EA7A0{
+		BuffOff: func(obj *server.Object, enchant server.EnchantID) int32 {
+			return spellBuffOffLegacy4FF5B0(obj, int32(enchant))
+		},
+	}
+}

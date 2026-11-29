@@ -4019,6 +4019,19 @@ references across 113 names.
 - The six actual C production diagnostic tests passed with strict
   pointer checks.
 
+### Inventory reports and objective drop services
+
+- Pickup reports use typed objects, inventory modifiers, and health.
+  The modifiable pickup packet keeps four byte indices and the
+  `0xff` missing-slot marker. The health record is read after
+  the pickup send. C callers retain the original signed sender result
+  and native-width return for skipped health reports.
+- Crown membership, trap tile admission, scavenger limits, reward
+  construction, and flag buff removal call their native services.
+  The original C entry points still share those implementations.
+- Strict ABI and inventory tests passed. Stock objective modes and the
+  armor pickup/drop scenario completed using the actual host and client.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

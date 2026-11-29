@@ -169,7 +169,7 @@ func mapWriteIntro505080(cf *cryptfile.CryptFile, path string, hooks mapIntroHoo
 }
 
 func Nox_server_mapRWMapIntro_505080(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
-	path := mapIntroPath505080(datapath.Data(), Nox_xxx_mapGetMapName_409B40())
+	path := mapIntroPath505080(datapath.Data(), GoStringP(headSettingsMap409470()))
 	return mapRWMapIntro505080(cf, path, mapIntroHooks505080{
 		external:  noxflags.HasGame(noxflags.GameFlag22),
 		parseOnly: noxflags.HasGame(noxflags.GameFlag23),

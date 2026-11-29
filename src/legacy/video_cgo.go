@@ -20,10 +20,10 @@ import (
 )
 
 var (
-	Nox_video_getCutSize_4766D0             func() int
-	Nox_video_setCutSize_4766A0             func(v int)
-	Nox_video_setGammaSlider                func(v int)
-	Sub_43BE50_get_video_mode_id            func() int
+	Nox_video_getCutSize_4766D0 func() int
+	Nox_video_setCutSize_4766A0 func(v int)
+	Nox_video_setGammaSlider    func(v int)
+
 	Get_video_mode_string                   func(id int) string
 	Nox_getBackbufWidth                     func() int
 	Nox_getBackbufHeight                    func() int

@@ -3671,6 +3671,21 @@ OpenAL replay plays the intro, chapter music, and voiced
 dialog, then closes the client. The cgo-disabled server reports
 209 unresolved references across 177 names.
 
+### Game settings providers and equipment masks
+
+The original `4161EA`, `4161F4`, and `4161FC` call the spell,
+weapon, and equipment masks before reading player count and limit.
+The Go providers preserve that ordering, the mask sizes, the
+signed game data word, and the settings layout. The C adapter
+retains host plain-char signedness. The cgo-disabled release build
+uses the verified ABI default for its target.
+
+Strict original and live layout tests pass settings, equipment
+masks, network table fields, and UI deltas. The hosted Advanced
+Server Options replay changes both checkboxes and the selected
+radio option and verifies the text field. The cgo-disabled server
+reports 200 unresolved references across 170 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -158,45 +158,10 @@ func sub_453660(v C.int) C.int {
 func sub_453690(v C.int) C.int { return g2ServerBool(uint32(v)&*g2ServerWord(1045456) != 0) }
 
 //export sub_4536B0
-func sub_4536B0(p *C.uint32_t) C.int {
-	*p = 0xFFFFFFFF
-	flag := uint32(1)
-	bit := byte(1)
-	off := uintptr(0)
-	var result C.int
-	for i := 0; i < 27; i++ {
-		result = C.sub_415840(C.int(flag))
-		if result != 0 {
-			result = C.nox_xxx_getUnitDefDd10_4E3BA0(result)
-			if result == 0 {
-				result = C.int(^bit)
-				*(*byte)(unsafe.Add(unsafe.Pointer(p), off)) &^= bit
-			}
-		}
-		if bit == 128 {
-			bit = 1
-			off++
-		} else {
-			bit *= 2
-		}
-		flag *= 2
-	}
-	return result
-}
+func sub_4536B0(p *C.uint32_t) C.int { return C.int(gameSettingsWeaponMask4536B0((*uint32)(p))) }
 
 //export sub_453710
-func sub_453710() C.int {
-	value := uint32(0xFFFFFFFF)
-	flag := uint32(1)
-	for i := 0; i < 26; i++ {
-		v := C.sub_415CD0(C.int(flag))
-		if v != 0 && C.nox_xxx_getUnitDefDd10_4E3BA0(v) == 0 {
-			value &^= flag
-		}
-		flag *= 2
-	}
-	return C.int(value)
-}
+func sub_453710() C.int { return C.int(gameSettingsEquipmentAllowed453710()) }
 
 //export sub_453750
 func sub_453750() C.int {
@@ -290,20 +255,7 @@ func sub_454000(p *C.nox_cgo_const_void, index C.int) C.int {
 }
 
 //export sub_454040
-func sub_454040(p *C.uint32_t) {
-	if p == nil {
-		return
-	}
-	words := unsafe.Slice((*uint32)(unsafe.Pointer(p)), 5)
-	for i := range words {
-		words[i] = 0xFFFFFFFF
-	}
-	for i := 1; i < int(C.NOX_SPELLS_MAX); i++ {
-		if bool(C.nox_xxx_spellIsValid_424B50(C.int(i))) && uint32(C.nox_xxx_spellFlags_424A70(C.int(i)))&0x7000000 != 0 && !bool(C.nox_xxx_spellIsEnabled_424B70(C.int(i))) {
-			words[i/32] &^= uint32(1) << uint(i%32)
-		}
-	}
-}
+func sub_454040(p *C.uint32_t) { gameSettingsSpellMask454040((*uint32)(p)) }
 
 //export sub_4540E0
 func sub_4540E0(p *C.nox_cgo_const_void) C.int {

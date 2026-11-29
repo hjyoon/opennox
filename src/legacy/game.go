@@ -70,19 +70,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Nox_xxx_GetEndgameDialog      func() string
-	GameGetPlayState              func() int
-	Nox_xxx_serverHost_43B4D0     func()
-	Nox_xxx_netServerCmd_440950   func(id byte, cmd string)
-	ExecConsoleCmd                func(ctx context.Context, cmd string) bool
-	NoxGameShowOptionsNative      func() int
-	Sub_41CC00                    func(s string)
-	Nox_xxx_playerSendMOTD_4DD140 func(a1 ntype.PlayerInd)
-	Nox_client_getChatMap_49FF40  func() string
-	Nox_xxx_mapSwitchLevel_4D12E0 func(a1 bool)
-)
-
 func init() {
 	gui.RegisterState(client.StateOptions, "Options", func() bool {
 		if NoxGameShowOptionsNative != nil {

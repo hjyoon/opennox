@@ -46,14 +46,8 @@ import (
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
 
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
-)
-
-var (
-	Nox_mapToGameFlags func(v int) noxflags.GameFlag
-	Sub_40A1A0         func() int
 )
 
 //export nox_getHostPlayerUnit

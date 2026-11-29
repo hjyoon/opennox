@@ -26,20 +26,7 @@ import (
 )
 
 var (
-	Nox_xxx_pickupDefault_4F31E0      server.PickupFunc
-	Nox_xxx_pickupFood_4F3350         func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupUse_4F34D0          func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupTrap_4F3510         func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupTreasure_4F3580     func(*server.Object, *server.Object, int32, int32) int32
-	Nox_objectPickupAudEvent_4F3D50   func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupAnkhTradable_4F3DD0 func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupOblivion_53A9C0     func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupPotion_4F37D0       func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupGold_4F3A60         func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupAmmo_4F3B00         func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupSpellbook_4F3C60    func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupAbilitybook_4F3CE0  func(*server.Object, *server.Object, int32, int32) int32
-	Sub_57B370                        func(cl object.Class, sub object.SubClass, typ int) byte
+	Nox_xxx_pickupDefault_4F31E0 server.PickupFunc
 )
 
 func init() {

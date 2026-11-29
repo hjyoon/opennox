@@ -10,10 +10,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Nox_xxx_spellCastByPlayer_4FEEF0 func()
-)
-
 //export nox_xxx_spellCastedCaster_native
 func nox_xxx_spellCastedCaster_native(a1 unsafe.Pointer) *nox_object_t {
 	if a1 == nil {

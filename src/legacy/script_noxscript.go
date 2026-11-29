@@ -14,10 +14,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Nox_script_readWriteZzz_541670 func(cpath, cpath2, cdst *byte) int
-)
-
 //export nox_script_activatorResolveObjs_51B0C0
 func nox_script_activatorResolveObjs_51B0C0() {
 	GetServer().NoxScriptC().ActResolveObjs()

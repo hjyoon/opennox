@@ -40,10 +40,7 @@ import (
 )
 
 var (
-	gameLog                           = log.New("game")
-	Nox_common_checkMapFile           func(name string) error
-	Nox_xxx_mapReadSection_426EA0     func(a1 unsafe.Pointer, name string) (bool, error)
-	Nox_xxx_mapWriteSectionsMB_426E20 func(a1 unsafe.Pointer) int
+	gameLog = log.New("game")
 )
 
 //export nox_common_checkMapFile_4CFE10

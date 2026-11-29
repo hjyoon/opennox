@@ -50,14 +50,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Nox_xxx_checkSummonedCreaturesLimit_500D70 func(u *server.Object, ind int32) bool
-	Nox_xxx_unitDoSummonAt_5016C0              func(typID int32, pos *types.Pointf, owner *server.Object, dir uint8) *server.Object
-	Sub_4E71F0                                 func(obj *server.Object)
-	Nox_bomberDead_54A150                      func(obj *server.Object) int
-	Nox_xxx_collideGlyph_4E9A00                func(obj, obj2 *server.Object, collision unsafe.Pointer)
-)
-
 var glyphDieCall54DF30 = func(obj *server.Object) {
 	Nox_xxx_dieGlyph_54DF30(obj)
 }

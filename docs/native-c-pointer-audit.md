@@ -4262,6 +4262,17 @@ verified event buffers for attacks, hits, walking, running, and ambient
 sound. The dedicated scenario passed startup, three map transitions,
 and normal exit.
 
+### Server and gameplay callback declarations
+
+The outer engine installs the same 121 server and gameplay callbacks in
+either Go build mode. Their types and initialization assignments are shared
+with the linked exports.
+
+The dedicated legacy package builds with `CGO_ENABLED=0`. Go 1.27.4 with
+`cgocheck2` and `checkptr=2` passed the selected gameplay, startup, and audio
+entries. The stock dedicated process started, changed maps three times,
+and exited normally.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

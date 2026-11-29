@@ -36,15 +36,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Nox_xxx_updatePlayer_4F8100         func(up *server.Object)
-	Nox_xxx_updatePixie_53CD20          func(cobj *server.Object)
-	Nox_xxx_updatePlayerObserver_4E62F0 func(a1p *server.Object)
-	Nox_xxx_updateProjectile_53AC10     func(a1 *server.Object)
-	Nox_xxx_updateDeathBall_53D080      func(a1 *server.Object)
-	Nox_xxx___mkgmtime_538280           func(a1 *server.Object)
-)
-
 func Get_nox_xxx_updateTrigger_53B1B0() unsafe.Pointer {
 	return C.nox_xxx_updateTrigger_53B1B0
 }

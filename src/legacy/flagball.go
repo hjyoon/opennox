@@ -4,12 +4,6 @@ package legacy
 #include "defs.h"
 */
 import "C"
-import "unsafe"
-
-var (
-	Sub_4E8310 func() unsafe.Pointer
-	Sub_4E8320 func(teamID uint8) unsafe.Pointer
-)
 
 //export sub_4E8290
 func sub_4E8290(state uint8, netCode uint16) int32 {

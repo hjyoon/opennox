@@ -2,22 +2,7 @@ package legacy
 
 import "C"
 import (
-	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/server"
-)
-
-var (
-	Sub_4FC670                         func(value int32) int32
-	Nox_xxx_playerExecuteAbil_4FBB70   func(cu *server.Object, a2 int)
-	Sub_4FC300                         func(cu *server.Object, a2 int32)
-	Nox_xxx_abilityGetName_0_425260    func(ca int) string
-	Nox_xxx_abilityCooldown_4252D0     func(ca int) int
-	Sub_4252F0                         func(ca int) string
-	Nox_xxx_spellGetAbilityIcon_425310 func(abil, icon int) noxrender.ImageHandle
-	Nox_xxx_bookFirstKnownAbil_425330  func() int
-	Nox_xxx_bookNextKnownAbil_425350   func(a1 int) int
-	Sub_425450                         func(a1 int) int
-	Nox_xxx_netAbilRepotState_4D8100   func(a1 *server.Object, a2 server.Ability, a3 byte)
 )
 
 //export sub_4FC0B0

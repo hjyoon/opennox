@@ -44,7 +44,3 @@ func nox_game2_decode_native_object(player, op C.int, data *C.uchar, size C.int)
 	packet := unsafe.Slice((*byte)(unsafe.Pointer(data)), int(size))
 	return C.int(clientNativeObjectPacket(ntype.PlayerInd(player), netmsg.Op(op), packet))
 }
-
-// DecodeNativeClientPacket enters the same typed handlers as the normal
-// client receiver for callers of the legacy switch ABI.
-var DecodeNativeClientPacket func(op netmsg.Op, data []byte) int

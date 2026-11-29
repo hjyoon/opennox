@@ -29,17 +29,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Nox_xxx_playerDisconnByPlrID_4DEB00  func(id ntype.PlayerInd)
-	Nox_xxx_playerCallDisconnect_4DEAB0  func(ind ntype.PlayerInd, v int8)
-	Nox_xxx_playerCameraUnlock_4E6040    func(cplayer *server.Object)
-	Nox_xxx_playerCameraFollow_4E6060    func(cplayer, cunit *server.Object)
-	Nox_xxx_playerGetPossess_4DDF30      func(cplayer *server.Object) *server.Object
-	Nox_xxx_playerGoObserver_4E6860      func(pl *server.Player, a2 int, a3 int) int
-	Nox_xxx_playerLeaveObserver_0_4E6AA0 func(pl *server.Player)
-	Nox_xxx_playerObserveMonster_4DDE80  func(cplayer, cunit *server.Object)
-)
-
 type nox_playerInfo = C.nox_playerInfo
 
 func asPlayerS(p *nox_playerInfo) *server.Player {

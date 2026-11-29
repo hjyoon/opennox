@@ -15,11 +15,6 @@ import (
 	"github.com/opennox/opennox/v1/server/noxscript"
 )
 
-var (
-	Nox_script_shouldReadMoreXxx     func(fi asm.Builtin) bool
-	Nox_script_shouldReadEvenMoreXxx func(fi asm.Builtin) bool
-)
-
 //export nox_script_shouldReadMoreXxx
 func nox_script_shouldReadMoreXxx(fi_cgo int32) C.bool {
 	fi := int(fi_cgo)

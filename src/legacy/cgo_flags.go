@@ -7,11 +7,6 @@ import "C"
 
 import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/server"
-)
-
-var (
-	Nox_xxx_moveUpdateSpecial_517970 func(obj *server.Object)
 )
 
 //export nox_xxx_setGameFlags_40A4D0

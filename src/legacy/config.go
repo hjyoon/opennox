@@ -12,10 +12,6 @@ package legacy
 */
 import "C"
 
-var (
-	WriteConfigLegacy func(name string)
-)
-
 //export nox_common_writecfgfile
 func nox_common_writecfgfile(str *C.char) {
 	WriteConfigLegacy(GoString(str))

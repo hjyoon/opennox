@@ -53,19 +53,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	NetworkLogPrint                   func(str string)
-	ClientSetServerHost               func(addr string)
-	Nox_client_joinGame_438A90        func() int
-	SendXXX_5550D0                    func(addr netip.AddrPort, data []byte) (int, error)
-	Nox_xxx_netStatsMultiplier_4D9C20 func(a1p *server.Object) int
-	Sub_554240                        func(a1 ntype.PlayerInd) int
-	Nox_xxx_netOnPacketRecvCli_48EA70 func(ind ntype.PlayerInd, buf *byte, sz int) int
-	Sub_43C6E0                        func() int
-	Sub_43CF40                        func()
-	Sub_43CF70                        func()
-)
-
 func int2ip(v uint32) netip.Addr {
 	b := (*[4]byte)(unsafe.Pointer(&v))[:]
 	ip := net.IPv4(b[0], b[1], b[2], b[3])

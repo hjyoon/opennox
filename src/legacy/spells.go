@@ -35,19 +35,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Nox_xxx_spellTitle_424930         func(ind int) (string, bool)
-	Nox_xxx_spellDescription_424A30   func(ind int) (string, bool)
-	Nox_xxx_spellIcon_424A90          func(ind int) unsafe.Pointer
-	Nox_xxx_spellIconHighlight_424AB0 func(ind int) unsafe.Pointer
-	Nox_xxx_createSpellFly_4FDDA0     func(*server.Object, *server.Object, spell.ID) *server.Object
-	Nox_xxx_collide_4FDF90            func(*server.Object, *server.Object)
-	Nox_xxx_unused_4FE060             func(uint32, uint32) int32
-	Nox_xxx_spellWallCreate_4FFA90    func(sp *server.DurSpell) int
-	Nox_xxx_spellWallUpdate_500070    func(sp *server.DurSpell) int
-	Nox_xxx_spellWallDestroy_500080   func(sp *server.DurSpell)
-)
-
 //export nox_xxx_spellGetDefArrayPtr_424820
 func nox_xxx_spellGetDefArrayPtr_424820() unsafe.Pointer {
 	return GetServer().S().Spells.PhonemeTree().C()

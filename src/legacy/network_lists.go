@@ -14,10 +14,6 @@ import (
 	"github.com/opennox/opennox/v1/internal/netlist"
 )
 
-var (
-	Nox_netlist_addToMsgListSrv func(ind ntype.PlayerInd, buf []byte) bool
-)
-
 //export nox_netlist_addToMsgListCli_40EBC0
 func nox_netlist_addToMsgListCli_40EBC0(ind1_cgo, ind2_cgo int32, buf *C.uchar, sz_cgo int32) int32 {
 	ind1 := int(ind1_cgo)

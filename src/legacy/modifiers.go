@@ -48,12 +48,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Sub_4A5E90_A                  func()
-	Nox_xxx_fireRingEffect_4E05B0 func(a1 unsafe.Pointer, a2p, a3p, a4p *server.Object)
-	Nox_xxx_blueFREffect_4E05F0   func(a1 unsafe.Pointer, a2p, a3p, a4p *server.Object)
-)
-
 // Nox_xxx_itemCheckReadinessEffect_4E0960 restores the modifier lookup without
 // sending the native item or ModifierEff pointers through the ABI32 C body.
 // Readiness effects occupy the two enchantment modifier slots.

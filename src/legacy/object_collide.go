@@ -12,14 +12,8 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/spell"
-	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/server"
-)
-
-var (
-	Nox_xxx_collideDeathBall_4E9E90 func(a1, a2 *server.Object, pos *types.Pointf)
-	Nox_xxx_castCounterSpell_52BBB0 func(cspl spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int
 )
 
 func init() {

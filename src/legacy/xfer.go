@@ -38,11 +38,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Nox_xxx_XFer_ReadShopItem_52A840  func(a1 unsafe.Pointer, a2 int)
-	Nox_xxx_XFer_WriteShopItem_52A5F0 func(a1 unsafe.Pointer)
-)
-
 func init() {
 	registerObjectXferWithContext("DefaultXfer", C.nox_xxx_XFerDefault_4F49A0, nox_xxx_XFerDefault_4F49A0)
 	registerObjectXferWithContext("SpellPagePedestalXfer", C.nox_xxx_XFerSpellPagePedistal_4F4A20, nox_xxx_XFerSpellPagePedistal_4F4A20)

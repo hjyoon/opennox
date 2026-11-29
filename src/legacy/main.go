@@ -17,12 +17,6 @@ package legacy
 */
 import "C"
 
-var (
-	Nox_exit                                              func(exitCode int)
-	Nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode func(w, h, d *int)
-	Sub_4AA9C0                                            func() int
-)
-
 //export nox_exit
 func nox_exit(exitCode_cgo int32) { exitCode := int(exitCode_cgo); Nox_exit(exitCode) }
 

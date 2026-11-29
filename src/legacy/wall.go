@@ -18,14 +18,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Sub_526CA0                               func(a1 string) int
-	Nox_xxx_mapSetWallInGlobalDir0pr1_5004D0 func()
-	Nox_xxx_map_5004F0                       func()
-	Sub_4FF990                               func(a1 uint32)
-	Sub_5000B0                               func(a1 *server.Object) int
-)
-
 const wallDefNativeSize = 12332 + 2881*(cgoABIPointerSize-4)
 
 var _ = [1]struct{}{}[wallDefNativeSize-unsafe.Sizeof(server.WallDef{})]

@@ -30,11 +30,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Nox_xxx_gameSetAudioFadeoutMb_501AC0 func(v int)
-	Nox_xxx_unitUpdateMonster_50A5C0     func(a1 *server.Object)
-)
-
 func init() {
 	for typ, a := range map[ai.ActionType]struct {
 		Start, Update, End, Cancel unsafe.Pointer

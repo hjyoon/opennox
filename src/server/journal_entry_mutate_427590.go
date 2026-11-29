@@ -96,6 +96,17 @@ func (s *Server) JournalEntryRemove427630(unit *Object, message string) bool {
 	return true
 }
 
+// JournalEntryRemoveAll427680 follows the live player list after each removal.
+func (s *Server) JournalEntryRemoveAll427680(message string, redrawHost func()) {
+	for unit := s.Players.FirstUnit(); unit != nil; unit = s.Players.NextUnit(unit) {
+		player := journalPlayer427630(unit)
+		host := player != nil && player.PlayerInd == HostPlayerIndex
+		if s.JournalEntryRemove427630(unit, message) && host && redrawHost != nil {
+			redrawHost()
+		}
+	}
+}
+
 // JournalEntryUpdate4276B0 restores GAME.EXE 004276B0 with native-width list
 // links. It edits only the first case-sensitive C-string match.
 func JournalEntryUpdate4276B0(player *Player, message string, entryType uint16) *PlayerJournal {
@@ -128,6 +139,13 @@ func (s *Server) JournalEntryUpdate427720(unit *Object, message string, entryTyp
 		s.NetSendPacketXxx0(int(player.PlayerInd), packet[:], nil, 1)
 	}
 	return entry
+}
+
+// JournalEntryUpdateAll427770 follows the live player list after each edit.
+func (s *Server) JournalEntryUpdateAll427770(message string, entryType uint16) {
+	for unit := s.Players.FirstUnit(); unit != nil; unit = s.Players.NextUnit(unit) {
+		s.JournalEntryUpdate427720(unit, message, entryType)
+	}
 }
 
 // JournalEntriesRemoveByMask4277B0 restores GAME.EXE 004277B0 without using

@@ -184,6 +184,68 @@ func TestJournalEntryMutationHostDoesNotSend(t *testing.T) {
 	}
 }
 
+func TestJournalBroadcast427680427770UsesLivePlayers(t *testing.T) {
+	for _, name := range []string{"remove", "update"} {
+		t.Run(name, func(t *testing.T) {
+			s := new(Server)
+			s.Players.list = make([]Player, HostPlayerIndex+1)
+			for _, index := range []byte{0, 1, 2, HostPlayerIndex} {
+				player := &s.Players.list[index]
+				player.Active = 1
+				player.PlayerInd = index
+				update := &PlayerUpdateData{Player: player}
+				player.PlayerUnit = &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
+				if s.JournalEntryAdd427500(player.PlayerUnit, "quest", 7) == nil {
+					t.Fatalf("journal setup for player %d failed", index)
+				}
+				t.Cleanup(func() {
+					if player.Journal != nil {
+						alloc.Free(player.Journal)
+						player.Journal = nil
+					}
+				})
+			}
+			s.Players.list[2].Active = 0
+
+			var recipients []int
+			s.NetSendPacketXxx = func(recipient int, _ []byte, _ *Object, _, _ int) int {
+				recipients = append(recipients, recipient)
+				if recipient == 0 {
+					s.Players.list[1].Active = 0
+					s.Players.list[2].Active = 1
+				}
+				return 1
+			}
+			redraws := 0
+			if name == "remove" {
+				s.JournalEntryRemoveAll427680("quest", func() {
+					redraws++
+					if s.Players.list[HostPlayerIndex].Journal != nil {
+						t.Fatal("host was redrawn before its journal changed")
+					}
+				})
+				if redraws != 1 {
+					t.Fatalf("host redraws = %d, want 1", redraws)
+				}
+			} else {
+				s.JournalEntryUpdateAll427770("quest", 0x8123)
+			}
+			if len(recipients) != 2 || recipients[0] != 0 || recipients[1] != 2 {
+				t.Fatalf("broadcast recipients = %v, want [0 2]", recipients)
+			}
+			if entry := s.Players.list[1].Journal; entry == nil || entry.Field3 != 7 {
+				t.Fatal("broadcast changed the journal of a player deactivated during the call")
+			}
+			for _, index := range []byte{0, 2, HostPlayerIndex} {
+				entry := s.Players.list[index].Journal
+				if name == "remove" && entry != nil || name == "update" && (entry == nil || entry.Field3 != 0x8123) {
+					t.Fatalf("player %d journal after %s = %+v", index, name, entry)
+				}
+			}
+		})
+	}
+}
+
 func TestJournalEntryMutationRejectsInvalidUnits(t *testing.T) {
 	s := new(Server)
 	if s.JournalEntryRemove427630(nil, "entry") || s.JournalEntryUpdate427720(nil, "entry", 1) != nil {

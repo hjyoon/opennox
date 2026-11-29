@@ -56,9 +56,7 @@ func (s noxScriptNS) JournalEntry(obj ns.Obj, msg ns.StringID, typ ns.EntryType)
 
 func (s noxScriptNS) JournalEdit(obj ns.Obj, message ns.StringID, typ ns.EntryType) {
 	if obj == nil {
-		for _, it := range s.s.Players.ListUnits() {
-			s.s.JournalEntryUpdate427720(it, string(message), uint16(typ))
-		}
+		s.s.JournalEntryUpdateAll427770(string(message), uint16(typ))
 		return
 	}
 	s.s.JournalEntryUpdate427720(journalObjectNS(obj), string(message), uint16(typ))
@@ -66,15 +64,7 @@ func (s noxScriptNS) JournalEdit(obj ns.Obj, message ns.StringID, typ ns.EntryTy
 
 func (s noxScriptNS) JournalDelete(obj ns.Obj, message ns.StringID) {
 	if obj == nil {
-		rebuild := false
-		for _, it := range s.s.Players.ListUnits() {
-			if s.s.JournalEntryRemove427630(it, string(message)) && journalHostObjectNS(it) {
-				rebuild = true
-			}
-		}
-		if rebuild {
-			legacy.Nox_xxx_cliBuildJournalString_469BC0()
-		}
+		s.s.JournalEntryRemoveAll427680(string(message), legacy.Nox_xxx_cliBuildJournalString_469BC0)
 		return
 	}
 	unit := journalObjectNS(obj)

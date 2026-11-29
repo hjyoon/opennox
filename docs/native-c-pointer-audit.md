@@ -2363,6 +2363,36 @@ entries when hosted on Fortress, which is now their default map
 profile. The dedicated server advanced its tick counters at startup
 and after three map transitions, then exited through its quit command.
 
+### OpenAL bindings
+
+Engine `ed58e12e6` calls the typed OpenAL API from Go and removes the
+45 AL forwarding functions and four ALC forwarding functions. Go
+also selects the optional pause and resume entries. A C call frame
+invokes the function pointer returned by OpenAL. The client has zero
+standalone C sources in its OpenAL package.
+
+The original single-buffer delete used the source namespace. The
+regression allocated buffer and source ID 1, then observed that the
+original call removed the source and left the buffer. The Go binding
+deletes the buffer through `alDeleteBuffers` and leaves the source
+valid. A probe of five scalar getters recorded zero Go allocations
+per batch before this change and five afterward.
+
+The strict `TestOpenAL` suite passed on macOS ARM64, Linux ARM64,
+and QEMU Linux AMD64 and 386. The macOS checks also exercised the
+public C source, default methods, sound packets and ambient playback.
+The stock logo passed natural completion, early close, input
+cancellation, and renderer retirement. Three client replays
+verified the Warrior chapter music and speech, six gameplay sound
+phases, and both ambient emitters with range stop and deletion.
+OpenAL Soft provided the null output for these playback runs. Both
+macOS builds returned an OpenAL device error on the default output
+available to this environment.
+
+LLVM-MinGW linked the audio test package on Windows 386 and AMD64
+against the OpenAL Soft release import libraries. The ARM64 link
+used an import library generated from the same release export list.
+
 ### Earned campaign replay of the item effect changes
 
 The `a43fd4a31` macOS client passed all 29 individual campaign cases

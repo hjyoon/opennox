@@ -2889,6 +2889,15 @@ remaining launches.
 [Windows process error mode](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode)
 [Native replay](https://github.com/hjyoon/opennox/actions/runs/46271888343)
 
+Both native Windows archive jobs in that replay built and bundled all
+six products. The two dedicated servers on each architecture completed
+the help command. All four client variants on each architecture reached
+the 25-second timeout with empty captured output, including the
+initialization trace. Startup of the bundled Windows clients remains
+unverified.
+[Windows AMD64 job](https://github.com/hjyoon/opennox/actions/runs/46271888343/job/141374419158)
+[Windows ARM64 job](https://github.com/hjyoon/opennox/actions/runs/46271888343/job/141374419103)
+
 ### Earned campaign replay of the item effect changes
 
 The `a43fd4a31` macOS client passed all 29 individual campaign cases

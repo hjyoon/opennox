@@ -88,9 +88,6 @@ func Sub_4D7440(v int) {
 func Nox_xxx_cliSetMinimapZoom_472520(v int) {
 	nox_xxx_cliSetMinimapZoom_472520(C.int(v))
 }
-func Sub_4A7A60(a1 int) {
-	C.sub_4A7A60(C.int(a1))
-}
 func Nox_client_lockScreenBriefing_450160(a1 int, a2 int, a3 int) {
 	C.nox_client_lockScreenBriefing_450160(C.int(a1), C.int(a2), C.char(a3))
 }

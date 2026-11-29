@@ -4402,6 +4402,12 @@ Thirteen audio class and channel callbacks now dispatch directly to Go through t
 
 Go 1.27.4 strict native audio context, source, producer, and effects tests passed. The stock ambient sound scenario used OpenAL and exercised playback, stop, and cleanup.
 
+### Go class and shell configuration entries
+
+Twelve configuration callbacks use the Go string, enum, and numeric readers in both build modes. The entries keep the original byte delimiters, in-place token changes, signed decimal wrap, 128-byte gated copy, and the native-width enum table with adjacent DWORD values. The ABI continues to expose the original callback addresses and results.
+
+The linked configuration tests compared output bytes and canaries with the retained C reference, including the native pointer sidecars and the unknown-value path.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

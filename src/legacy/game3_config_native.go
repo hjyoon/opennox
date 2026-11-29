@@ -16,101 +16,71 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func game3ConfigCopy(s *C.char, off uintptr, limit int) C.int {
-	if s == nil {
-		return 0
-	}
-	text := GoString(s)
-	if limit >= 0 && len(text) > limit {
-		return 0
-	}
-	dst := memmap.Slice(0x5D4594, off)
-	copy(dst[:len(text)+1], text)
-	dst[len(text)] = 0
-	return 1
+//export sub_4A7A80
+func sub_4A7A80(s *C.nox_cgo_const_char) C.int {
+	return C.int(game3ConfigCallbacks[game3ConfigIDs[0]]((*byte)(unsafe.Pointer(s))))
 }
 
-//export sub_4A7A80
-func sub_4A7A80(s *C.nox_cgo_const_char) C.int { return game3ConfigCopy(s, 1308644, -1) }
-
 //export sub_4A7AC0
-func sub_4A7AC0(s *C.nox_cgo_const_char) C.int { return game3ConfigCopy(s, 1308172, -1) }
+func sub_4A7AC0(s *C.nox_cgo_const_char) C.int {
+	return C.int(game3ConfigCallbacks[game3ConfigIDs[1]]((*byte)(unsafe.Pointer(s))))
+}
 
 //export sub_4A7B00
-func sub_4A7B00(s *C.nox_cgo_const_char) C.int { return game3ConfigCopy(s, 1308352, -1) }
-
-//export sub_4A7BC0
-func sub_4A7BC0(s *C.nox_cgo_const_char) C.int { return game3ConfigCopy(s, 1308324, -1) }
-
-//export sub_4A7C00
-func sub_4A7C00(s *C.nox_cgo_const_char) C.int { return game3ConfigCopy(s, 1308364, -1) }
-
-//export sub_4A7D00
-func sub_4A7D00(s *C.nox_cgo_const_char) C.int { return game3ConfigCopy(s, 1308192, 128) }
-
-//export sub_4A7A60
-func sub_4A7A60(v C.int) C.int { legacyWords.dword_587000_171388 = C.uint32_t(v); return v }
-
-//export sub_4A7A70
-func sub_4A7A70(v C.int) C.int { *memmap.PtrUint32(0x5D4594, 1308168) = uint32(v); return v }
+func sub_4A7B00(s *C.nox_cgo_const_char) C.int {
+	return C.int(game3ConfigCallbacks[game3ConfigIDs[2]]((*byte)(unsafe.Pointer(s))))
+}
 
 //export sub_4A7B40
 func sub_4A7B40(s *C.char) C.int {
-	if s == nil {
-		return 0
-	}
-	for i := uintptr(0); ; i++ {
-		name := *memmap.PtrPtr(0x587000, 171856+8*i)
-		if name == nil {
-			return 1
-		}
-		if C.nox_strcmpi((*C.char)(name), s) == 0 {
-			*memmap.PtrUint32(0x5D4594, 1308184) = *memmap.PtrUint32(0x587000, 171860+8*i)
-			return 1
-		}
-	}
-}
-
-func game3ConfigAtoi(s *C.char, off uintptr) C.int {
-	if s == nil {
-		return 0
-	}
-	*memmap.PtrUint32(0x5D4594, off) = uint32(parseLegacyDecimal32(s))
-	return 1
+	return C.int(game3ConfigCallbacks[game3ConfigIDs[3]]((*byte)(unsafe.Pointer(s))))
 }
 
 //export sub_4A7BA0
-func sub_4A7BA0(s *C.char) C.int { return game3ConfigAtoi(s, 1308740) }
+func sub_4A7BA0(s *C.char) C.int {
+	return C.int(game3ConfigCallbacks[game3ConfigIDs[4]]((*byte)(unsafe.Pointer(s))))
+}
+
+//export sub_4A7BC0
+func sub_4A7BC0(s *C.nox_cgo_const_char) C.int {
+	return C.int(game3ConfigCallbacks[game3ConfigIDs[5]]((*byte)(unsafe.Pointer(s))))
+}
+
+//export sub_4A7C00
+func sub_4A7C00(s *C.nox_cgo_const_char) C.int {
+	return C.int(game3ConfigCallbacks[game3ConfigIDs[6]]((*byte)(unsafe.Pointer(s))))
+}
 
 //export sub_4A7C40
-func sub_4A7C40(s *C.char) C.int { return game3ConfigAtoi(s, 1308188) }
-
-//export sub_4A7CE0
-func sub_4A7CE0(s *C.char) C.int { return game3ConfigAtoi(s, 1308728) }
-
-//export sub_4A7D50
-func sub_4A7D50(s *C.char) C.int { return game3ConfigAtoi(s, 1308348) }
+func sub_4A7C40(s *C.char) C.int {
+	return C.int(game3ConfigCallbacks[game3ConfigIDs[7]]((*byte)(unsafe.Pointer(s))))
+}
 
 //export sub_4A7C60
 func sub_4A7C60(s *C.char) C.int {
-	if s == nil {
-		return 0
-	}
-	*memmap.PtrUint32(0x5D4594, 1308736) = 0
-	*memmap.PtrUint32(0x5D4594, 1308732) = 0
-	// The second token permits commas and the first permits spaces.
-	tokens := legacyByteTokens{next: (*byte)(unsafe.Pointer(s))}
-	if p := tokens.take(",\t\r\n"); p != nil {
-		*memmap.PtrUint32(0x5D4594, 1308732) = uint32(parseLegacyDecimal32((*C.char)(unsafe.Pointer(p))))
-	}
-	if p := tokens.take(" \t\r\n"); p != nil {
-		*memmap.PtrUint32(0x5D4594, 1308736) = uint32(parseLegacyDecimal32((*C.char)(unsafe.Pointer(p))))
-	}
-	if *memmap.PtrUint32(0x5D4594, 1308732) != 0 && *memmap.PtrUint32(0x5D4594, 1308736) != 0 {
-		return 1
-	}
-	return 0
+	return C.int(game3ConfigCallbacks[game3ConfigIDs[8]]((*byte)(unsafe.Pointer(s))))
 }
+
+//export sub_4A7CE0
+func sub_4A7CE0(s *C.char) C.int {
+	return C.int(game3ConfigCallbacks[game3ConfigIDs[9]]((*byte)(unsafe.Pointer(s))))
+}
+
+//export sub_4A7D00
+func sub_4A7D00(s *C.nox_cgo_const_char) C.int {
+	return C.int(game3ConfigCallbacks[game3ConfigIDs[10]]((*byte)(unsafe.Pointer(s))))
+}
+
+//export sub_4A7D50
+func sub_4A7D50(s *C.char) C.int {
+	return C.int(game3ConfigCallbacks[game3ConfigIDs[11]]((*byte)(unsafe.Pointer(s))))
+}
+
+//export sub_4A7A60
+func sub_4A7A60(v C.int) C.int { Sub_4A7A60(int(v)); return v }
+
+//export sub_4A7A70
+func sub_4A7A70(v C.int) C.int { *memmap.PtrUint32(0x5D4594, 1308168) = uint32(v); return v }
 
 //export sub_4A7EF0
 func sub_4A7EF0() *C.char { return (*C.char)(memmap.PtrOff(0x5D4594, 1308732)) }

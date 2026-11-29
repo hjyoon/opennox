@@ -83,12 +83,17 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends gcc-multilib g++-multilib pkg-config libsdl2-dev:i386 libopenal-dev:i386
           echo 'PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig' >> "$GITHUB_ENV"
+          # The job container runs as root with the runner's checkout mounted.
+          git config --global --add safe.directory "$(pwd -P)"
 
       - name: Install macOS client libraries
         if: matrix.os == 'darwin'
         run: |
           brew install sdl2 openal-soft
-          echo "PKG_CONFIG_PATH=$(brew --prefix sdl2)/lib/pkgconfig:$(brew --prefix openal-soft)/lib/pkgconfig" >> "$GITHUB_ENV"
+          sdl_lib="$(brew --prefix sdl2)/lib"
+          openal_lib="$(brew --prefix openal-soft)/lib"
+          echo "PKG_CONFIG_PATH=$sdl_lib/pkgconfig:$openal_lib/pkgconfig" >> "$GITHUB_ENV"
+          echo "CGO_LDFLAGS=-Wl,-rpath,$sdl_lib -Wl,-rpath,$openal_lib" >> "$GITHUB_ENV"
 
       - name: Install Windows compiler and client libraries
         if: matrix.os == 'windows'

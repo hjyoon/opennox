@@ -4934,6 +4934,14 @@ Go back buffer, localized font, sound and no-render rules. The strict
 room graph, rect, and callback tests pass. The unchanged standalone
 progress fixture passes at O0 and O2. Its sanitizer process times out.
 
+### Go map generation entry lifecycle and area records
+
+The shared entry manages retry limits, generated object lists, map Info,
+and the original scratch-file policy. Area object attachment records
+keep their 64-byte layout, native-width owner and four-byte indices.
+The strict retry, scratch-file, area-record and native pointer tests
+pass with Go 1.27.4.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

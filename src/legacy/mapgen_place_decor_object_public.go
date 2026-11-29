@@ -14,11 +14,6 @@ import (
 	"github.com/opennox/libs/types"
 )
 
-type mapGenDecorAreaFlags struct {
-	_     [60]byte
-	flags uint32
-}
-
 type mapGenDecorObjectPlacement struct {
 	allocate func() (*mapGenOccupiedRect5227B0, uint32)
 	release  func(*mapGenOccupiedRect5227B0)

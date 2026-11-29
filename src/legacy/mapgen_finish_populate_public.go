@@ -102,11 +102,6 @@ func mapgenCrystalTileCount(minimum, maximum float32) int32 {
 	return x87TruncQwordLow(mulFloat64TowardZero(biased, mapgenWorldToCellScale))
 }
 
-func mapgenReleaseProcessRecords(slot *uint32, release func(uint32)) {
-	release(*slot)
-	*slot = 0
-}
-
 //export sub_4D42C0
 func sub_4D42C0() C.int {
 	return C.int(archiveAndMapgenStorage.room_head)
@@ -120,16 +115,6 @@ func sub_5259D0() C.double {
 //export sub_5259E0
 func sub_5259E0() C.int {
 	return C.int(archiveAndMapgenStorage.farthest_room)
-}
-
-//export sub_526A90
-func sub_526A90() {
-	slot := (*uint32)(unsafe.Pointer(&archiveAndMapgenStorage.object_record_head))
-	mapgenReleaseProcessRecords(slot, func(token uint32) {
-		records := resolveMapgenPointer(uintptr(token))
-		forgetMapgenPointer(records)
-		nox_mapgen_release_memory(records)
-	})
 }
 
 //export nox_mapgenFinishPopulateNative_5228B0

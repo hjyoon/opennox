@@ -9,8 +9,11 @@ import "C"
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
+
+var screenParticleDrawCallback = (*[0]byte)(C.nox_client_screenParticleDraw_489700)
 
 var screenParticleColors = [...][2]uintptr{
 	{806016, 806036},
@@ -43,7 +46,7 @@ func nox_client_newScreenParticle_431540(color, x, y, vx, vy, accel C.int, radiu
 	p.field_32 = p.field_32&^0xff | C.uint32_t(byte(flags))
 	p.field_36 = C.uint32_t(accel) << 16
 	p.field_40 = [4]C.uint8_t{C.uint8_t(radius), C.uint8_t(interval), C.uint8_t(mode), C.uint8_t(interval)}
-	p.draw_fnc = (*[0]byte)(C.nox_client_screenParticleDraw_489700)
+	p.draw_fnc = screenParticleDrawCallback
 	nox_client_addScreenParticle_431680(p)
 	if p.field_36 == 0 && p.field_40[1] == 0 {
 		p.field_40[1], p.field_40[2], p.field_40[3] = 3, 2, 3
@@ -87,16 +90,23 @@ func sub_431700(p *C.nox_screenParticle) {
 
 //export nox_client_screenParticlesDraw_431720
 func nox_client_screenParticlesDraw_431720(view *nox_draw_viewport_t) {
-	if view == nil {
+	drawScreenParticles(asViewport(view))
+}
+
+func drawScreenParticles(vp *noxrender.Viewport) {
+	if vp == nil {
 		return
 	}
-	vp := asViewport(view)
-	C.sub_430B50(C.int(vp.Screen.Min.X), C.int(vp.Screen.Min.Y), C.int(vp.Screen.Max.X), C.int(vp.Screen.Max.Y))
+	sub_430B50(C.int(vp.Screen.Min.X), C.int(vp.Screen.Min.Y), C.int(vp.Screen.Max.X), C.int(vp.Screen.Max.Y))
 	for p := legacyPointers.screenParticleHead; p != nil; {
 		set_dword_5d4594_3799468(1)
 		// The draw callback can release or recycle the current particle.
 		next := p.field_44
-		ccall.CallIntPtr2(unsafe.Pointer(p.draw_fnc), unsafe.Pointer(view), unsafe.Pointer(p))
+		if p.draw_fnc == screenParticleDrawCallback {
+			drawScreenParticle(vp, p)
+		} else {
+			ccall.CallIntPtr2(unsafe.Pointer(p.draw_fnc), vp.C(), unsafe.Pointer(p))
+		}
 		p = next
 	}
 }
@@ -109,7 +119,10 @@ func screenParticleRandom(min, max, line int32) int32 {
 
 //export nox_client_screenParticleDraw_489700
 func nox_client_screenParticleDraw_489700(view unsafe.Pointer, p *C.nox_screenParticle) C.int {
-	vp := asViewportP(view)
+	return drawScreenParticle(asViewportP(view), p)
+}
+
+func drawScreenParticle(vp *noxrender.Viewport, p *nox_screenParticle) C.int {
 	x, y := int32(p.field_24>>16), int32(p.field_28>>16)
 	if x <= 0 || y <= 0 || int(x) >= vp.Size.X || int(y) >= vp.Size.Y {
 		sub_431700(p)

@@ -3131,6 +3131,24 @@ host replay captures identical PNGs for opening the inventory,
 dragging the item, and dropping it. The replay uses separate temporary
 scenario directories for these captures.
 
+### Screen particle draw calls
+
+The original loop at `431759` reads the callback from the particle's
+first word. It saves the next particle from PE32 offset 44 before
+invoking the callback, which can release the current record. The Go
+loop invokes the stock `489700` body directly and keeps the same order
+for viewport setup and the GUI flag. The public C entry and an external
+callback still take the viewport and particle pointers.
+
+The strict ABI test checks the C return and release, then traverses
+two live particles that are freed by their Go draw callbacks. The
+book and drawable layout suites pass under the same pointer checks.
+Warrior Chapter One matches six screens, and the host spellbook
+replay picks up and drops the same world item. The Options replay
+passes all 226 checks with mock audio handles enabled. The initial
+no-audio profile produces the same 11 audio-control failures on
+the control and ported builds.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

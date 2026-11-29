@@ -2724,6 +2724,104 @@ six more frames. The OpenAL Soft stream and device-focus pause checks
 passed with `cgocheck2` and `checkptr=2`. Both Linux AMD64 native audio
 profiles also completed. [Linux AMD64 audio](https://github.com/hjyoon/opennox/actions/runs/46264074837)
 
+### Edit fields, session statistics, and the original function inventory
+
+Engine `ec98d1dab` restores the edit-field input routes in `487D70`.
+The stock key table sends Escape, Caps Lock, F1–F12, Home, End, Page Up,
+and Page Down back to the parent dispatcher. Mouse events 17 and 18
+check the tab-stop flag, and event 17 notifies the owner before focusing
+the field. The new tests reproduce both differences on the preceding
+revision and pass with strict pointer checks on macOS ARM64 and Linux
+ARM64. Caps Lock retains the current Go input handler's letter-case
+state. The stock host chat replay sends four messages and checks
+cancellation and reopening. The main-menu options replay passes 226
+checks.
+
+Engine `6a9734830` builds the regular and Quest report fields, serialized
+packets, and envelopes in Go memory. The public C field and envelope
+entries allocate their return buffers on the C heap. A C caller checks
+the padded wire order, source-buffer copies, empty fields, and the
+32-bit sequence wrap, then frees the returned packet with the same CRT.
+The independent C comparison matches 34 bulk packets. The Quest and
+envelope suites pass with strict pointer checks on macOS ARM64, Linux
+ARM64, and Linux 386 under QEMU.
+
+The original reporting helpers have the following live Go owners.
+
+| Original entries | Go owner |
+| --- | --- |
+| `4282F0`, `428540` | Bulk player and pair column builders |
+| `4285C0`, `4289D0` | Quest column construction and release |
+| `428810`, `428890`, `42ADA0`, `42B810` | Bulk and Quest packet builders and envelope dispatch |
+| `42ABF0` | Mask generation in `statsPacketScramble` |
+| `42BCE0`, `42BD50`, `42BDC0`, `42BE30`, `42BEA0`, `42C360`, `42C7F0`, `42C820`, `42C8B0`, `42C8E0`, `42C910`, `42C9A0`, `42CA00`, `42CB20`, `42CB80`, `42CBF0` | Typed report field construction and prepend |
+| `42C480`, `42CC70`, `42CCE0` | Field serialization and big-endian wire conversion |
+| `42C330`, `42C770`, `42CC50` | Report field lifetime |
+
+The other traced entries are the elevator height magnitude at `419A10`,
+rank-cell text at `46DC30`, floor raster spans at `4831C0` and `484450`,
+edit-field keys at `487D70`, and secondary update-stream records at
+`494C30`. The shared quest modifier rule covers `4F2B20`. The intro
+buffer reset covers `505060`. Monster action argument clearing, scheduled
+action lookup, enemy scanning, and mana target selection cover `509FF0`,
+`50A090`, `50CAC0`, and `52E660`. The three default collision registrations
+retain their Go no-op callbacks.
+
+Engine `bb6740b1c` restores the XWIS host display from `439CC0`. The
+browser takes the account name before the room delimiter and shows it
+between the game title and ping. Three executions of the installed
+PE32 entry under QEMU agree with the Go parser. The parser also covers
+empty and unavailable room IDs. The GUI and discovery protocol checks
+pass, and the local XWIS suite passes with the race detector. An
+isolated live list request completed on retry after an EOF in the full
+external test run. The current macOS ARM64 normal and HD clients each
+match all six Warrior chapter-one reference screens.
+
+The macOS ARM64 client selection has 3,003 normalized name matches,
+135 address matches, and 71 individually traced Go owners. This
+accounts for **3,209 of 3,211 baseline definitions (99.94%)**. The archived
+`418840` helper has no source caller and no direct reference or literal
+pointer in the installed executable. The original call at `4E5329`
+targets a single `RET` at `4E5AB0`. The Go packet queue calls the rate-kick
+routine at the same point. These two entries complete the source
+classification. The weighted full-project estimate is **79%**.
+
+Engine `5a1b3c8c6` moves eight combat, spell-mask, and report ABI
+probes to the test dependency. The syntax scan counts 613 C function
+definitions in 154 preambles selected by the default macOS ARM64
+client. Its symbol table confirms the removal of all eight probe
+calls and the linkage of their ten public C entries. The focused suites
+pass 1,423 tests each on macOS ARM64 and Linux ARM64 with strict pointer
+checks. Linux 386 under QEMU passes 1,422 tests. They exercise direct
+and indirect dispatch, high-address records, packed masks, and the
+original report fixtures. The rebuilt host client sends four messages
+and cancels and reopens the chat modal. All seven product targets
+select zero standalone C files in the legacy and callback packages
+with both the default and `server,safe` tags.
+
+### Windows archive startup diagnostics
+
+The Windows AMD64 and ARM64 release jobs at `a1a7dc958` each verified
+six executables and uploaded an archive. Both timed out after 25 seconds
+in the first debug client's help process. Inspecting both archives
+confirmed the matching PE architecture and all three runtime libraries
+required by their non-system imports. Local Wine startup stopped at a
+Rosetta GDT fault for the AMD64 server and a command-shell timeout on
+ARM64. The other five platform jobs completed their build and help checks.
+[Windows AMD64 job](https://github.com/hjyoon/opennox/actions/runs/46269035353/job/141365514614)
+[Windows ARM64 job](https://github.com/hjyoon/opennox/actions/runs/46269035353/job/141365514542)
+
+Engine `90bf62b81` runs the help checks from a fresh extraction of the
+release ZIP and captures output in files. A failing product reports its
+loader status or timeout and the end of its initialization log. The
+other bundled products each get their own bounded check. The launcher
+sets the inherited Windows error mode before it starts any children.
+The local archive simulation passes six successful launches and
+records separate error and timeout cases while reaching the four
+remaining launches.
+[Windows process error mode](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode)
+[Native replay](https://github.com/hjyoon/opennox/actions/runs/46271888343)
+
 ### Earned campaign replay of the item effect changes
 
 The `a43fd4a31` macOS client passed all 29 individual campaign cases

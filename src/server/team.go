@@ -467,7 +467,7 @@ func (s *serverTeams) GetOrCreate(id TeamID) *Team {
 func (s *serverTeams) Create(id TeamID) *Team {
 	if s.Count() >= s.Max() {
 		text := s.sm.GetStringInFile("teamexceed", "team.c")
-		s.pr.Printf(console.ColorRed, text)
+		s.pr.Print(console.ColorRed, text)
 		return nil
 	}
 	t := s.create(id)
@@ -475,7 +475,7 @@ func (s *serverTeams) Create(id TeamID) *Team {
 	s.HookCreateOrRemove()
 	if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
 		text := s.sm.GetStringInFile("teamcreate", "team.c")
-		s.pr.Printf(console.ColorRed, text)
+		s.pr.Print(console.ColorRed, text)
 	}
 	return t
 }

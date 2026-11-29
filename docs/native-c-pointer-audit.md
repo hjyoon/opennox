@@ -4356,6 +4356,10 @@ Startup and shutdown call the existing Go owners directly for equipment title ta
 
 The Go 1.27.4 strict tests exercised linked startup and title fixtures, title observers, remote grant lifetimes, and remote command authorization. The stock dedicated server advanced game ticks through startup and three map transitions before quitting with status 0.
 
+### Literal localized team messages
+
+The two localized team status messages use the console printer's literal text method. Go 1.27.4 vet checks the variadic formatting method after the vendored client library toolchain update. The selected legacy and server tests ran with vet enabled.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -3792,6 +3792,22 @@ Server Options replay verifies the checkboxes, radio group,
 and editable setting. The cgo-disabled server reports 151
 unresolved references across 136 names.
 
+### Radial force call services
+
+The original `52E040` retains the origin pointer and copies
+the optional callback and its argument before candidate
+traversal. The Go force entry uses that same point, callback
+words, radius calculations, and queue wake. The C ABI keeps
+its transport for native foreign callback addresses. Stock
+Go effects use the Go path with no foreign callback.
+
+Strict original root and candidate controls pass full-width
+points and callback arguments. Pull and Push spell tests pass
+the real binding. Both stock powder barrels damage the
+intended player, monster, and NPC while leaving the outside
+target unchanged. The cgo-disabled server reports 149
+unresolved references across 135 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

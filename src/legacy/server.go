@@ -152,9 +152,6 @@ func Nox_xxx_allocMonsterRelatedArrays_50D780() int {
 func Sub_50D820() {
 	C.sub_50D820()
 }
-func Sub_502DF0() {
-	C.sub_502DF0()
-}
 func Sub_4D7430() int {
 	return int(sub_4D7430())
 }

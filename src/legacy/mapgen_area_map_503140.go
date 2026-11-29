@@ -13,7 +13,6 @@ import (
 	"github.com/opennox/libs/ifs"
 )
 
-const mapgenPathBufferSize503140 = 0x800
 const mapgenBackupSuffix503140 = `\AreaMap.bak`
 
 func mapgenPrepareAreaMapWithFS503140(source, directory string, remove func(string) error, rename func(string, string) error) bool {

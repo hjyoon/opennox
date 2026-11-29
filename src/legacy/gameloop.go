@@ -198,9 +198,6 @@ func Sub_49AEA0() {
 func Nox_xxx_netSavePlayer_41CE00() {
 	nox_xxx_netSavePlayer_41CE00()
 }
-func Sub_4D39F0(a1 string) {
-	mapgenInitializeAreaArchive(a1)
-}
 func Sub_48D4B0(a1 int) {
 	sub_48D4B0(C.int(a1))
 }

@@ -4873,6 +4873,15 @@ data, spawn ownership, and the unsigned frame arithmetic for respawn.
 The paired archived native and Go creation and update fixtures pass
 under Go 1.27.4 strict pointer checks.
 
+### Go map generation archive reader and initialization
+
+The archive lifecycle uses the shared filesystem and crypt streams. Index
+records retain their 76-byte layout, native-width handle and pointer
+slots, and original index ordering and validation. Native clients can
+still release the lazily allocated slots with libc free. The archive
+reader, allocation, record-limit, extraction, and rename tests pass
+under Go 1.27.4 strict pointer checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

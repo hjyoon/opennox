@@ -19,10 +19,11 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const game4MapRecordBytes = 76
-
-func game4MapRecord(index int32) unsafe.Pointer {
-	return unsafe.Add(unsafe.Pointer(archiveAndMapgenStorage.archive_records), uintptr(index)*game4MapRecordBytes)
+func init() {
+	// Native callers can release the lazily allocated archive slots with free.
+	mapgenArchiveAllocate = func(count, size uintptr) unsafe.Pointer {
+		return C.calloc(C.size_t(count), C.size_t(size))
+	}
 }
 
 //export sub_5029A0
@@ -56,28 +57,9 @@ func sub_502A20() C.int { return C.int(int32(archiveAndMapgenStorage.archive_rec
 //export sub_502A30
 func sub_502A30(name *C.char) C.int { return sub_502D70(sub_5029A0(name)) }
 
-func writeGame4MapPath(dst unsafe.Pointer, name *C.char) {
-	// The final byte of the path slot is reserved by the original setters.
-	path := unsafe.Slice((*byte)(dst), mapgenPathBufferSize503140-1)
-	for i := range path {
-		ch := *(*byte)(unsafe.Add(unsafe.Pointer(name), i))
-		if ch == 0 {
-			clear(path[i:])
-			return
-		}
-		path[i] = ch
-	}
-}
-
 //export sub_502A50
 func sub_502A50(name *C.char) C.int {
-	sub_502DF0()
-	if name != nil {
-		writeGame4MapPath(game4Mapgen.archive_path, name)
-		return 1
-	}
-	*(*byte)(game4Mapgen.archive_path) = *memmap.PtrUint8(0x5D4594, 1599608)
-	return 0
+	return C.int(setMapgenArchivePath((*byte)(unsafe.Pointer(name))))
 }
 
 //export sub_502A90
@@ -91,12 +73,7 @@ func sub_502A90() *C.char {
 
 //export sub_502AB0
 func sub_502AB0(name *C.char) C.int {
-	if name != nil {
-		writeGame4MapPath(game4Mapgen.staging_path, name)
-		return 1
-	}
-	*(*byte)(game4Mapgen.staging_path) = *memmap.PtrUint8(0x5D4594, 1599612)
-	return 0
+	return C.int(setMapgenStagingPath((*byte)(unsafe.Pointer(name))))
 }
 
 //export sub_502AF0
@@ -111,101 +88,16 @@ func sub_502AF0() *C.char {
 // A FILE* is the existing filesystem registry's native-width handle. Never
 // reinterpret it as a Go object or dereference it as a libc FILE structure.
 func game4MapReadExact(file *C.FILE, dst []byte) bool {
-	for len(dst) != 0 {
-		n := int(nox_fs_fread(file, unsafe.Pointer(&dst[0]), int32(len(dst))))
-		if n <= 0 || n > len(dst) {
-			return false
-		}
-		dst = dst[n:]
-	}
-	return true
+	return readAreaArchiveExact(unsafe.Pointer(file), dst)
 }
 
 func game4MapReadU32(file *C.FILE) (uint32, bool) {
-	var data [4]byte
-	if !game4MapReadExact(file, data[:]) {
-		return 0, false
-	}
-	return binary.LittleEndian.Uint32(data[:]), true
+	return readAreaArchiveWord(unsafe.Pointer(file))
 }
 
 //export sub_502B10
 func sub_502B10() C.int {
-	archiveAndMapgenStorage.archive_record_count = 0
-	if game4Mapgen.archive_path == nil {
-		game4Mapgen.archive_path = C.calloc(1, mapgenPathBufferSize503140)
-	}
-	if game4Mapgen.staging_path == nil {
-		game4Mapgen.staging_path = C.calloc(1, mapgenPathBufferSize503140)
-	}
-	if archiveAndMapgenStorage.archive_records == nil {
-		archiveAndMapgenStorage.archive_records = (*C.char)(C.calloc(1, 0x26000))
-	}
-	if game4Mapgen.archive_path == nil || game4Mapgen.staging_path == nil || archiveAndMapgenStorage.archive_records == nil {
-		return 0
-	}
-	first := (*C.char)(game4Mapgen.archive_path)
-	path := unsafe.Slice((*byte)(unsafe.Pointer(first)), mapgenPathBufferSize503140)
-	if n := StrLenBytes(path); n == 0 || n == len(path) {
-		return 0
-	}
-	if sub_502DA0(first) == 0 {
-		return 0
-	}
-	defer sub_502DF0()
-	if magic, ok := game4MapReadU32(game4Mapgen.archive); !ok || magic != 0xCAFEDEAD {
-		return 0
-	}
-	for {
-		word, ok := game4MapReadU32(game4Mapgen.archive)
-		if !ok {
-			return 0
-		}
-		length := int32(word)
-		if length == 0 {
-			return 1
-		}
-		if archiveAndMapgenStorage.archive_record_count >= 2048 || length < 11 {
-			return 0
-		}
-		afterLength := int64(nox_fs_ftell(game4Mapgen.archive))
-		if afterLength < 4 || uint64(afterLength-4) > math.MaxUint32 {
-			return 0
-		}
-		var one [1]byte
-		if !game4MapReadExact(game4Mapgen.archive, one[:]) || one[0] >= 64 || length < 11+int32(one[0]) {
-			return 0
-		}
-		nameLength := int(one[0])
-		var name [64]byte
-		if !game4MapReadExact(game4Mapgen.archive, name[:nameLength]) {
-			return 0
-		}
-		var flags [2]byte
-		if !game4MapReadExact(game4Mapgen.archive, flags[:]) {
-			return 0
-		}
-		x, ok := game4MapReadU32(game4Mapgen.archive)
-		if !ok {
-			return 0
-		}
-		y, ok := game4MapReadU32(game4Mapgen.archive)
-		if !ok {
-			return 0
-		}
-		record := unsafe.Slice((*byte)(game4MapRecord(int32(archiveAndMapgenStorage.archive_record_count))), game4MapRecordBytes)
-		// Consume the declared bytes, but emulate strcpy's embedded-NUL stop
-		// and leave the remainder of the existing 64-byte name slot intact.
-		n := StrLenBytes(name[:])
-		copy(record[:], name[:n+1])
-		binary.LittleEndian.PutUint32(record[64:], x)
-		binary.LittleEndian.PutUint32(record[68:], y)
-		binary.LittleEndian.PutUint32(record[72:], uint32(afterLength-4))
-		archiveAndMapgenStorage.archive_record_count++
-		if nox_fs_fseek(game4Mapgen.archive, C.long(length-11-int32(nameLength)), int32(C.SEEK_CUR)) != 0 {
-			return 0
-		}
-	}
+	return C.int(readMapgenArchive())
 }
 
 //export sub_502D70
@@ -219,29 +111,12 @@ func sub_502D70(index C.int) C.int {
 
 //export sub_502DA0
 func sub_502DA0(name *C.char) C.int {
-	file := game4Mapgen.archive
-	if file == nil {
-		if nox_xxx_cryptOpen_426910(name, 1, -1) == 0 {
-			return 0
-		}
-		file = nox_xxx_mapgenGetSomeFile_426A60()
-		game4Mapgen.archive = file
-		if file == nil {
-			return 0
-		}
-	}
-	nox_fs_fseek(file, 0, int32(C.SEEK_SET))
-	return 1
+	return C.int(openMapgenArchive((*byte)(unsafe.Pointer(name))))
 }
 
 //export sub_502DF0
 func sub_502DF0() *C.FILE {
-	file := game4Mapgen.archive
-	if file != nil {
-		nox_xxx_cryptClose_4269F0()
-		game4Mapgen.archive = nil
-	}
-	return file
+	return (*C.FILE)(closeMapgenArchive())
 }
 
 //export sub_502E10

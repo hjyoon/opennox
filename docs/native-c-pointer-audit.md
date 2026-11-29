@@ -3902,6 +3902,17 @@ references across 113 names.
 - Two stock secret walls opened on contact, allowed two-way movement in the
   server and client simulations, and played exactly one opening sound each.
 
+### Creature acquisition and monitoring packets
+
+- GAME.EXE `004D91A0` sends a five-byte `6C` record, sets the type WORD's high
+  bit under game flag `0x08000000`, and then calls the total-health reporter.
+  The Go and C entry points share the same encoder. The second packet rereads
+  live health, and its result is returned even when the first send failed.
+- The native tests cover the complete recipient argument, health replacement
+  during the first send, no-health behavior, and monitor/unmonitor opcodes.
+  Ordinary Quest summons, Charm, and Pixie Swarm survived through the active
+  stage and were removed from world, owner, and draw lists on stage transition.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

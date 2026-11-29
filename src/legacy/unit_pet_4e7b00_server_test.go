@@ -5,8 +5,10 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -207,5 +209,43 @@ func TestNetUnmonitorCreatureNative4D92A0Packet(t *testing.T) {
 	}
 	if want := []byte{0xdc, 0x68, 0x24}; !reflect.DeepEqual(gotPacket, want) {
 		t.Fatalf("packet = %v, want %v", gotPacket, want)
+	}
+}
+
+func TestReportAcquireCreature4D91A0FlagAndHealthReload(t *testing.T) {
+	saved := noxflags.GetGame()
+	t.Cleanup(func() {
+		noxflags.ResetGame()
+		noxflags.SetGame(saved)
+	})
+	for _, tc := range []struct {
+		flags  noxflags.GameFlag
+		typeHi byte
+	}{
+		{0, 0x56},
+		{noxflags.GameFlag28, 0xd6},
+	} {
+		noxflags.ResetGame()
+		noxflags.SetGame(tc.flags)
+		obj := &server.Object{TypeInd: 0x5678, NetCode: 0x1234}
+		var packets [][]byte
+		send := func(recipient int, packet []byte) int {
+			if recipient != 0x180 {
+				t.Fatalf("recipient = %#x", recipient)
+			}
+			packets = append(packets, append([]byte(nil), packet...))
+			if len(packets) == 1 {
+				obj.HealthData = &server.HealthData{Cur: 0x5555, Max: 0x6789}
+				return 0
+			}
+			return -7
+		}
+		if got := reportCreatureStatus(netmsg.MSG_REPORT_ACQUIRE_CREATURE, 0x180, obj, send); got != -7 {
+			t.Fatalf("result = %d, want -7", got)
+		}
+		want := [][]byte{{0x6c, 0x34, 0x12, 0x78, tc.typeHi}, {0xdd, 0x34, 0x12, 0x55, 0x55, 0x89, 0x67}}
+		if !reflect.DeepEqual(packets, want) {
+			t.Fatalf("flags %#x packets = %v, want %v", tc.flags, packets, want)
+		}
 	}
 }

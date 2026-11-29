@@ -79,9 +79,7 @@ func unitPetRuntimeDeps4E7B00(s *server.Server) unitPetNativeDeps4E7B00 {
 }
 
 func netMonitorCreatureNative4D9250(s *server.Server, playerInd byte, obj *server.Object) int {
-	packet := server.ObjectTypePacket(netmsg.MSG_REPORT_MONITOR_CREATURE, obj)
-	s.NetSendPacketXxx1(int(playerInd), packet[:], nil, 1)
-	return netReportTotalHealthNative4D85C0(s, playerInd, obj)
+	return reportCreatureStatus(netmsg.MSG_REPORT_MONITOR_CREATURE, int(playerInd), obj, reportCreaturePacketSender(s))
 }
 
 func netUnmonitorCreatureNative4D92A0(s *server.Server, playerInd byte, obj *server.Object) int {
@@ -90,11 +88,7 @@ func netUnmonitorCreatureNative4D92A0(s *server.Server, playerInd byte, obj *ser
 }
 
 func netReportTotalHealthNative4D85C0(s *server.Server, playerInd byte, obj *server.Object) int {
-	packet, ok := server.CreatureTotalHealthPacket(obj)
-	if !ok {
-		return 0
-	}
-	return s.NetSendPacketXxx1(int(playerInd), packet[:], nil, 1)
+	return reportCreatureTotalHealth(int(playerInd), obj, reportCreaturePacketSender(s))
 }
 
 // NetReportTotalHealthNative4D85C0 exposes the native-width implementation to

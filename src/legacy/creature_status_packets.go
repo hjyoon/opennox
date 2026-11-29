@@ -10,39 +10,26 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
 
+func sendSequencedCreaturePacket(recipient int, packet []byte) int {
+	return int(sendImportantPacketBytes(C.int(recipient), packet, true, true))
+}
+
 //export nox_xxx_netReportTotalHealth_4D85C0
 func nox_xxx_netReportTotalHealth_4D85C0(recipient C.int, unit *nox_object_t) C.int {
-	packet, ok := server.CreatureTotalHealthPacket(asObjectS(unit))
-	if !ok {
-		return 0
-	}
-	return sendImportantPacketBytes(recipient, packet[:], true, true)
+	return C.int(reportCreatureTotalHealth(int(recipient), asObjectS(unit), sendSequencedCreaturePacket))
 }
 
 //export nox_xxx_netReportAcquireCreature_4D91A0
 func nox_xxx_netReportAcquireCreature_4D91A0(recipient C.int, unit *nox_object_t) C.int {
-	packet := server.ObjectTypePacket(netmsg.MSG_REPORT_ACQUIRE_CREATURE, asObjectS(unit))
-	if noxflags.HasGame(noxflags.GameFlag28) {
-		packet[4] |= 0x80
-	}
-	sendImportantPacketBytes(recipient, packet[:], true, true)
-	return nox_xxx_netReportTotalHealth_4D85C0(recipient, unit)
+	return C.int(reportCreatureStatus(netmsg.MSG_REPORT_ACQUIRE_CREATURE, int(recipient), asObjectS(unit), sendSequencedCreaturePacket))
 }
 
 //export nox_xxx_netMonitorCreature_4D9250
 func nox_xxx_netMonitorCreature_4D9250(recipient C.int, unit *nox_object_t) C.int {
-	packet := server.ObjectTypePacket(netmsg.MSG_REPORT_MONITOR_CREATURE, asObjectS(unit))
-	sendImportantPacketBytes(recipient, packet[:], true, true)
-	return nox_xxx_netReportTotalHealth_4D85C0(recipient, unit)
-}
-
-func creatureUnmonitorPacket(unit *server.Object) [3]byte {
-	code := uint16(server.ObjectNetCode(unit))
-	return [3]byte{byte(netmsg.MSG_REPORT_UNMONITOR_CREATURE), byte(code), byte(code >> 8)}
+	return C.int(reportCreatureStatus(netmsg.MSG_REPORT_MONITOR_CREATURE, int(recipient), asObjectS(unit), sendSequencedCreaturePacket))
 }
 
 //export nox_xxx_netSendUnMonitorCrea_4D92A0

@@ -587,6 +587,20 @@ func (t *Team) NameUTF16() *uint16 {
 	return &t.name[0]
 }
 
+// SetNameUTF16 updates the first 21 words and the mode in the original record.
+func (t *Team) SetNameUTF16(source *uint16, mode uint32) {
+	i := 0
+	for ; i < 20; i++ {
+		unit := *(*uint16)(unsafe.Add(unsafe.Pointer(source), 2*i))
+		if unit == 0 {
+			break
+		}
+		t.name[i] = unit
+	}
+	clear(t.name[i:21])
+	t.field_68 = mode
+}
+
 // NameMode returns the original mode word stored alongside the team name.
 func (t *Team) NameMode() uint32 {
 	return t.field_68
@@ -609,6 +623,17 @@ func (t *Team) Ind60() int {
 		return 0
 	}
 	return int(t.field_60)
+}
+
+func (t *Team) SetInd60(value uint32) {
+	t.field_60 = value
+}
+
+// DecrementMemberCount updates the published word before the membership unlink.
+func (t *Team) DecrementMemberCount() {
+	if t.field_48 != 0 {
+		t.field_48--
+	}
 }
 
 func (t *Team) Active() bool {

@@ -67,23 +67,6 @@ func flagPickupFlagWinner4D8C80(s *server.Server, team *server.Team, kind uint32
 	s.NetSendPacketXxx1(255, packet[:], nil, 1)
 }
 
-func flagPickupTeamEligible418BC0(s *server.Server, team *server.Team) int32 {
-	if team == nil {
-		return 0
-	}
-	var count int32
-	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
-		unit := player.PlayerUnit
-		if s.ObjectByNetCode != nil {
-			unit = s.ObjectByNetCode(player.NetCode())
-		}
-		if unit != nil && unit.TeamVal.ID == team.ID() {
-			count++
-		}
-	}
-	return count
-}
-
 func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 	s := srv.S()
 	return server.FlagPickupCTFRuntime4EA490{

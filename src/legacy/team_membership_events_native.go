@@ -15,16 +15,10 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
-	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
-
-func sendTeamMembershipPacket(packet []byte) {
-	nox_xxx_netSendPacket1_4E5390(159, C.nox_important_payload_t(unsafe.Pointer(&packet[0])), C.int(len(packet)), nil, 1)
-}
 
 //export nox_xxx_teamRenameMB_418CD0
 func nox_xxx_teamRenameMB_418CD0(team *C.nox_team_t, name *C.wchar2_t) {
@@ -56,51 +50,12 @@ func nox_xxx_teamRenameMB_418CD0(team *C.nox_team_t, name *C.wchar2_t) {
 
 //export sub_418D80
 func sub_418D80(team *C.nox_team_t) {
-	if sub_418BC0(team) == 0 {
-		return
-	}
-	world := GetServer().S()
-	if noxflags.HasGame(noxflags.GameHost) {
-		packet := [6]byte{byte(netmsg.MSG_TEAM_MSG), 5}
-		binary.LittleEndian.PutUint32(packet[2:], uint32(team.field_57))
-		sendTeamMembershipPacket(packet[:])
-	}
-	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
-		member := teamObjectByNetCode418C80(player.NetCodeVal)
-		if member != nil && member.ID == server.TeamID(team.field_57) {
-			sub_4571A0(C.int(player.NetCodeVal), 0)
-			sub_418E40(team, (*C.nox_object_team_t)(member.C()))
-		}
-	}
+	Sub_418D80(asTeam(team))
 }
 
 //export sub_418E40
 func sub_418E40(team *C.nox_team_t, value *C.nox_object_team_t) *C.nox_object_team_t {
-	if team == nil || value == nil {
-		return value
-	}
-	world := GetServer().S()
-	member := (*server.ObjectTeam)(unsafe.Pointer(value))
-	if !world.Teams.ContainsObject(member, server.TeamID(team.field_57)) {
-		return value
-	}
-	world.Teams.DetachObject(member)
-	for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
-		if &unit.TeamVal != member {
-			continue
-		}
-		if player := nox_common_playerInfoGetByID_417040(int32(unit.NetCode)); player != nil {
-			sub_4D97E0(C.int(player.playerInd))
-			world.RebuildObjectPlayerMasks4E8110(int32(player.playerInd))
-		}
-		world.Nox_xxx_monsterMarkUpdate_4E8020(unit)
-		for owned := unit.FirstOwned516(); owned != nil; owned = owned.NextOwned512() {
-			if owned.ObjClass&(object.ClassMonster|object.ClassPlayer) != 0 {
-				world.Nox_xxx_monsterMarkUpdate_4E8020(owned)
-			}
-		}
-		break
-	}
+	Sub_418E40(asTeam(team), (*server.ObjectTeam)(unsafe.Pointer(value)))
 	return value
 }
 
@@ -120,61 +75,12 @@ func nox_xxx_netChangeTeamID_419090(team *C.nox_team_t, lessons C.int) {
 
 //export nox_xxx_netChangeTeamMb_419570
 func nox_xxx_netChangeTeamMb_419570(value *C.nox_object_team_t, netCode C.int) {
-	if value == nil {
-		return
-	}
-	world := GetServer().S()
-	member := (*server.ObjectTeam)(unsafe.Pointer(value))
-	team := (*C.nox_team_t)(world.Teams.ByID(member.ID).C())
-	if team == nil || !world.Teams.ContainsObject(member, member.ID) {
-		return
-	}
-	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameOnline) {
-		nox_common_playerInfoGetByID_417040(int32(netCode))
-		sub_4571A0(netCode, 0)
-		packet := [6]byte{byte(netmsg.MSG_TEAM_MSG), 2}
-		binary.LittleEndian.PutUint32(packet[2:], uint32(netCode))
-		sendTeamMembershipPacket(packet[:])
-	}
-	sub_418E40(team, value)
-	if (sub_40A740() != 0 || noxflags.HasGame(noxflags.GameFlag16)) && sub_418BC0(team) == 0 {
-		if noxflags.HasGame(noxflags.GameModeCTF|noxflags.GameModeFlagBall) ||
-			(noxflags.HasGame(noxflags.GameModeKOTR) && bool(nox_xxx_CheckGameplayFlags_417DA0(4))) {
-			team.field_60 = 0
-			sub_418800(&team.name[0], (*C.wchar2_t)(memmap.PtrOff(0x5D4594, 527664)), 0)
-		} else {
-			sub_418F20(team, 1)
-		}
-	}
+	Nox_xxx_netChangeTeamMb_419570((*server.ObjectTeam)(unsafe.Pointer(value)), uint32(netCode))
 }
 
 //export sub_4196D0
-func sub_4196D0(rawMember, rawTeam unsafe.Pointer, netCode, flags C.int) C.int {
-	value, team := (*C.nox_object_team_t)(rawMember), (*C.nox_team_t)(rawTeam)
-	if value == nil || team == nil || nox_xxx_teamCompare2_419180(value, value.id) == 0 {
-		return 0
-	}
-	nox_common_playerInfoGetByID_417040(int32(netCode))
-	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameOnline) {
-		packet := [10]byte{byte(netmsg.MSG_TEAM_MSG), 3}
-		binary.LittleEndian.PutUint32(packet[2:], uint32(team.field_57))
-		binary.LittleEndian.PutUint16(packet[6:], uint16(netCode))
-		sendTeamMembershipPacket(packet[:])
-		sub_4571A0(netCode, C.int(team.field_57))
-	}
-	previous := nox_xxx_getTeamByID_418AB0(int32(value.id))
-	if previous == nil {
-		return 0
-	}
-	if previous.field_48 > 0 {
-		previous.field_48--
-	}
-	sub_418E40(previous, value)
-	nox_xxx_createAtImpl_4191D0(team.field_57, value, 0, netCode, flags)
-	if uint32(netCode) == clientPlayerNetCode {
-		sub_455E70(team.field_57)
-	}
-	return 1
+func sub_4196D0(member, team unsafe.Pointer, netCode, flags C.int) C.int {
+	return C.int(changeTeam4196D0((*server.ObjectTeam)(member), (*server.Team)(team), uint32(netCode), int32(flags)))
 }
 
 func requestTeamChange(team *C.nox_team_t, value *C.nox_object_team_t, netCode C.short, operation byte) C.char {

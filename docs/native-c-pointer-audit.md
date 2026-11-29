@@ -4196,6 +4196,22 @@ FlagBall player join ran through the centered-text path. The standalone
 Quest title declaration fixture passed at O0 and O2. Its sanitizer subprocesses
 hit the existing 10-second limits on both the prior branch and this port.
 
+### Team membership and FlagBall services
+
+Team creation, removal, change, and automatic assignment now use Go team
+and object pointers, player indexing, UI handlers, and the important-packet
+queue. Team-change entries preserve their integer and UTF-16 wire fields,
+mask invalidation order, and linked C signatures. FlagBall collision and
+player damage use the same team services.
+
+Go 1.27.4 strict pointer tests passed membership owner and packet fixtures,
+assignment and create-at ordering, the eight team descriptor cases, and the
+FlagBall collision and damage contracts. The stock hosted scenario joined
+the host to a team and verified two Charge hits with health 2000 to 1850 and
+ball ownership cleared. The hosted chat scenario verified four input paths,
+including Unicode composition. The legacy package compiles with
+`CGO_ENABLED=0` and the dedicated server tag.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

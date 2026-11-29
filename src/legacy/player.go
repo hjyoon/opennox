@@ -40,8 +40,6 @@ var (
 	Nox_xxx_playerObserveMonster_4DDE80  func(cplayer, cunit *server.Object)
 )
 
-var clientPlayerNetCode uint32
-
 type nox_playerInfo = C.nox_playerInfo
 
 func asPlayerS(p *nox_playerInfo) *server.Player {
@@ -157,18 +155,8 @@ func nox_common_playerInfoCount_416F40() int32 {
 }
 
 //export nox_common_playerInfoGetByID_417040
-func nox_common_playerInfoGetByID_417040(id_cgo int32) *nox_playerInfo {
-	players := &GetServer().S().Players
-	for i := 0; ; i++ {
-		p := players.ByIndRaw(ntype.PlayerInd(i))
-		if p == nil {
-			return nil
-		}
-		if p.IsActive() && p.NetCodeVal == uint32(id_cgo) {
-			p.PlayerInd = byte(i)
-			return (*nox_playerInfo)(p.C())
-		}
-	}
+func nox_common_playerInfoGetByID_417040(id int32) *nox_playerInfo {
+	return (*nox_playerInfo)(lookupPlayerByNetCode417040(uint32(id)).C())
 }
 
 //export nox_common_playerInfoFromNum_417090
@@ -240,14 +228,6 @@ func PrintToPlayers(text string) {
 	cstr, free := CWString(text)
 	defer free()
 	broadcastFormattedText(0, cstr, formatArguments{})
-}
-
-func ClientPlayerNetCode() int {
-	return int(clientPlayerNetCode)
-}
-
-func ClientSetPlayerNetCode(id int) {
-	clientPlayerNetCode = uint32(id)
 }
 
 //export nox_client_player_net_code

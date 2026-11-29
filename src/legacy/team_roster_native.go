@@ -11,7 +11,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -20,23 +19,14 @@ func sub_418800(name, source *C.wchar2_t, mode C.int) {
 	if name == nil {
 		return
 	}
-	team := (*nox_team_t)(unsafe.Pointer(name))
-	i := 0
-	for ; i < 20; i++ {
-		v := *(*C.wchar2_t)(unsafe.Add(unsafe.Pointer(source), uintptr(i)*unsafe.Sizeof(*source)))
-		if v == 0 {
-			break
-		}
-		team.name[i] = v
-	}
-	clear(team.name[i:21])
-	team.field_68 = C.uint32_t(mode)
+	team := (*server.Team)(unsafe.Pointer(name))
+	team.SetNameUTF16((*uint16)(unsafe.Pointer(source)), uint32(mode))
 }
 
 //export sub_418830
 func sub_418830(team *nox_team_t, id C.int) {
 	if team != nil {
-		team.field_60 = C.uint32_t(id)
+		asTeam(team).SetInd60(uint32(id))
 	}
 }
 
@@ -46,7 +36,7 @@ func sub_4189D0() *nox_team_t {
 	minimum := 32
 	var selected *server.Team
 	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
-		count := countTeamPlayers418BC0(world, (*nox_team_t)(team.C()))
+		count := countTeamPlayers418BC0(world, team)
 		if count < minimum {
 			minimum = count
 			selected = team
@@ -97,34 +87,12 @@ func sub_4190F0(name *wchar2_t) C.int {
 	return C.int(bool2int(sub_418A40(name) != nil))
 }
 
-func teamObjectByNetCode418C80(code uint32) *server.ObjectTeam {
-	if noxflags.HasGame(noxflags.GameHost) {
-		if object := GetServer().S().ObjectFromNetCode4ECCB0(code); object != nil {
-			return &object.TeamVal
-		}
-	} else if drawable := GetClient().Cli().Objs.ByNetCodeDynamic(int(int32(code))); drawable != nil {
-		return &drawable.TeamVal
-	}
-	return nil
-}
-
-func countTeamPlayers418BC0(world *server.Server, team *nox_team_t) int {
-	count := 0
-	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
-		member := teamObjectByNetCode418C80(uint32(player.NetCode()))
-		if world.Teams.ContainsObject(member, server.TeamID(team.field_57)) {
-			count++
-		}
-	}
-	return count
-}
-
 //export sub_418BC0
 func sub_418BC0(team *nox_team_t) C.int {
 	if team == nil {
 		return 0
 	}
-	return C.int(countTeamPlayers418BC0(GetServer().S(), team))
+	return C.int(countTeamPlayers418BC0(GetServer().S(), asTeam(team)))
 }
 
 //export nox_xxx_objGetTeamByNetCode_418C80

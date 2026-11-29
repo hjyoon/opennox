@@ -202,10 +202,6 @@ func nox_xxx_netPrintLineToAll_4DA390(text *C.nox_cgo_const_char) C.int {
 	return 0
 }
 
-func Sub_40A740() int {
-	return int(C.sub_40A740())
-}
-
 func Sub_417DE0() int {
 	return int(C.sub_417DE0())
 }
@@ -276,9 +272,6 @@ func Sub_456DF0(a1 int) {
 }
 func Sub_455950(a1 *uint16) {
 	C.sub_455950((*C.ushort)(unsafe.Pointer(a1)))
-}
-func Nox_xxx_netChangeTeamMb_419570(a1 *server.ObjectTeam, a2 uint32) {
-	C.nox_xxx_netChangeTeamMb_419570((*C.nox_object_team_t)(a1.C()), C.int(a2))
 }
 func Sub_49BB80(a1 byte) {
 	sub_49BB80(C.char(a1))
@@ -460,9 +453,6 @@ func Sub_4D1210(a1 int) {
 }
 func Nox_net_importantACK_4E55A0(playerIndex ntype.PlayerInd, frame uint32) {
 	C.nox_net_importantACK_4E55A0(C.uint8_t(playerIndex), C.uint32_t(frame))
-}
-func Sub_4196D0(a1 unsafe.Pointer, a2 unsafe.Pointer, a3 int, a4 int) {
-	C.sub_4196D0(a1, a2, C.int(a3), C.int(a4))
 }
 func Nox_xxx_netOnPacketRecvServ_51BAD0_net_sdecode_switch(_ ntype.PlayerInd, data []byte, player *server.Player, unit *server.Object, update unsafe.Pointer) int {
 	return networkServerDecode51BAD0(data, player, unit, (*server.PlayerUpdateData)(update))

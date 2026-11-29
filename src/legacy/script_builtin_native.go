@@ -8,9 +8,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/object"
-
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -47,28 +44,6 @@ func nox_script_GiveExp_516190() C.int {
 		Nox_xxx_plyrGiveExp_4EF3A0_exp_level(unit, award)
 	}
 	return 0
-}
-
-func Nox_script_StartupScreen_516600_A() {
-	runtime := GetServer()
-	s := runtime.S()
-	var host *server.Object
-	for unit := s.Players.FirstUnit(); unit != nil; unit = s.Players.NextUnit(unit) {
-		update := unit.UpdateDataPlayer()
-		if update != nil && update.Player != nil && update.Player.PlayerInd == server.HostPlayerIndex {
-			host = unit
-			break
-		}
-	}
-	server.JournalEntriesRemoveByMask4277B0(host, 0xE)
-	for item := host.FirstItem(); item != nil; {
-		next := item.NextItem()
-		if item.Class().Has(object.ClassKey) {
-			runtime.DelayedDelete(item)
-		}
-		item = next
-	}
-	*memmap.PtrUint32(0x5D4594, 2386832) = 1
 }
 
 //export nox_script_StartupScreen_516600_A

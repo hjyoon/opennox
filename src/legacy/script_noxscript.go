@@ -99,7 +99,3 @@ func nox_script_objCallbackName_508CB0(obj *nox_object_t, event_cgo int32) *C.ch
 	}
 	return internCStr(s)
 }
-
-func Sub_516570() {
-	sub_516570()
-}

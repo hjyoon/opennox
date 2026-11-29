@@ -5087,6 +5087,10 @@ The connection selector registers stable Go callback identities for the three an
 
 Quest map history, stage state, notifications and theme spawning share Go entry points. The port preserves the signed state words, group history updates, minion state, original packet bytes and per-packet queue flags. C entry points adapt native arguments at the boundary.
 
+### Quest journal and chapter transitions
+
+Script journal nodes are Go-defined records with native-width links and fixed-width fields. The C adapter asserts their size and field offsets. The journal keeps the original insertion return, existing entry kind, ASCII name behavior, and versioned format. Chapter completion and player chat use Go packet services with the original flags and UTF-16 input.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

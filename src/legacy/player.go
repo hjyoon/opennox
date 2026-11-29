@@ -213,12 +213,6 @@ func Nox_xxx_netMsgFadeBeginPlayer(ind int, dir int, a3 int) {
 	nox_xxx_netMsgFadeBeginPlayer(C.int(ind), C.int(dir), C.int(a3))
 }
 
-func PrintToPlayers(text string) {
-	cstr, free := CWString(text)
-	defer free()
-	broadcastFormattedText(0, cstr, formatArguments{})
-}
-
 //export nox_client_player_net_code
 func nox_client_player_net_code() C.uint32_t {
 	return C.uint32_t(clientPlayerNetCode)

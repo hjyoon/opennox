@@ -56,7 +56,3 @@ func Nox_xxx_playerCanCarryItem_513B00(a1 *server.Object, a2 *server.Object) {
 		},
 	})
 }
-
-func Nox_xxx_netSendChat_528AC0(a1 *server.Object, a2 string, a3 uint16) {
-	GetServer().S().NetSendChat528AC0(a1, a2, a3)
-}

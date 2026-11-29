@@ -137,9 +137,6 @@ func Sub_519710(a1 unsafe.Pointer) int {
 func Nox_xxx_reconAttempt_41E390() {
 	nox_xxx_reconAttempt_41E390()
 }
-func Sub_4183C0() {
-	C.sub_4183C0()
-}
 func Sub_4D7150() {
 	sub_4D7150()
 }
@@ -157,12 +154,6 @@ func Sub_4DF180(a1 unsafe.Pointer) {
 }
 func Nox_xxx_netUpdateObjectSpecial_527E50(a1 *server.Object, a2 *server.Object) {
 	C.nox_xxx_netUpdateObjectSpecial_527E50(asObjectC(a1), asObjectC(a2))
-}
-func Sub_41E4B0(a1 int) {
-	sub_41E4B0(C.int(a1))
-}
-func Nox_motd_4463E0(a1 int) {
-	C.nox_motd_4463E0(C.int(a1))
 }
 func Nox_xxx_allocMonsterRelatedArrays_50D780() int {
 	return int(C.nox_xxx_allocMonsterRelatedArrays_50D780())

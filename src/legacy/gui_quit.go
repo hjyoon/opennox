@@ -31,10 +31,6 @@ func Sub_41EC30() {
 	sub_41EC30()
 }
 
-func Sub_446490(v int) {
-	sub_446490(C.int(v))
-}
-
 func Nox_xxx_guiServerOptionsHide_4597E0(v int) {
 	nox_xxx_guiServerOptionsHide_4597E0(C.int(v))
 }

@@ -100,9 +100,6 @@ func Sub_4D9D20(a1 int, a2 *server.Object) {
 	GetServer().S().QuestNotifyPlayer4D9D20(a1, a2)
 }
 
-func Nox_xxx_modifSetItemAttrs_4E4990(a1 *server.Object, attrs *server.ModifierInitData) {
-	C.nox_xxx_modifSetItemAttrs_4E4990(asObjectC(a1), (*C.nox_modifier_attrs_t)(unsafe.Pointer(attrs)))
-}
 func Sub_4184D0(a1 unsafe.Pointer) {
 	C.sub_4184D0((*nox_team_t)(a1))
 }

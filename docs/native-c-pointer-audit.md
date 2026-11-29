@@ -4807,6 +4807,16 @@ Go 1.27.4 strict rule, map validation and named allocation tests passed.
 The dedicated server loaded three stock maps, revisited one and quit
 normally.
 
+### Go respawn scheduler and server message of the day
+
+The host respawn scheduler, team balancing, reconnect reset and startup
+MOTD use Go entry points. The MOTD owner retains byte length including
+the final NUL, native allocation and the signed release result. The
+scheduler retains the captured respawn record and its native modifier
+pointers.
+
+Go 1.27.4 strict native MOTD, respawn and team entry tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

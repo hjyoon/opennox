@@ -430,53 +430,12 @@ func nox_gui_xxx_check_446360() C.uint {
 }
 
 var motdRoot, motdList *nox_window
-var motdBuffer unsafe.Pointer
-
-func motdLengthSlotOffset(index C.int) uintptr {
-	// The indexed address wraps at 32 bits in GAME.EXE.
-	return uintptr(uint32(826040) + 4*uint32(index))
-}
 
 //export nox_motd_4463E0
-func nox_motd_4463E0(index C.int) C.int {
-	motdBuffer = nil
-	size := memmap.PtrUint32(0x5D4594, motdLengthSlotOffset(index))
-	*size = 0
-	f := C.nox_fs_open(internCStr("motd.txt"))
-	if f == nil {
-		return 0
-	}
-	defer C.nox_fs_close(f)
-	length := C.nox_fs_fsize(f)
-	if length < 0 || uint64(length) >= uint64(^uint32(0)) {
-		return 0
-	}
-	*size = uint32(length)
-	p := C.calloc(C.size_t(*size)+1, 1)
-	if p == nil {
-		return 0
-	}
-	motdBuffer = p
-	C.nox_binfile_fread_raw_40ADD0((*C.char)(p), C.size_t(*size), 1, f)
-	*(*byte)(unsafe.Add(p, uintptr(*size))) = 0
-	*size++
-	return 0
-}
+func nox_motd_4463E0(index C.int) C.int { return C.int(readServerMOTD(int32(index))) }
 
 //export sub_446490
-func sub_446490(index C.int) C.int {
-	var result C.int
-	if p := motdBuffer; p != nil {
-		C.free(p)
-		result = index
-	}
-	motdBuffer = nil
-	// Offset 826036 aliases the owner in the PE32 layout.
-	if offset := motdLengthSlotOffset(index); offset != 826036 {
-		*memmap.PtrUint32(0x5D4594, offset) = 0
-	}
-	return result
-}
+func sub_446490(index C.int) C.int { return C.int(freeServerMOTD(int32(index))) }
 
 //export nox_xxx_guiMotdLoad_4465C0
 func nox_xxx_guiMotdLoad_4465C0() *nox_window {

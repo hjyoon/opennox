@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include <stdint.h>
-*/
-import "C"
-
 import (
 	"unsafe"
 
@@ -70,7 +65,7 @@ func respawnSchedulerLoadCrown4EC720() uint32 {
 }
 
 func respawnSchedulerStoreCrown4EC720(value uint32) {
-	legacyWords.dword_5d4594_1568028 = C.uint32_t(value)
+	legacyWords.dword_5d4594_1568028 = legacyUint32(value)
 }
 
 func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
@@ -241,9 +236,4 @@ func Sub_4EC720() {
 		CopyModifierAttrs: Nox_xxx_modifSetItemAttrs_4E4990,
 		DelayedDelete:     outer.DelayedDelete,
 	})
-}
-
-//export sub_4EC720
-func sub_4EC720() {
-	Sub_4EC720()
 }

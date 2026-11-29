@@ -5,11 +5,7 @@ package legacy
 */
 import "C"
 
-import (
-	"fmt"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-)
+import "fmt"
 
 const (
 	reconnectWindowSeconds = 3600
@@ -70,6 +66,6 @@ func sub_41E470() C.int {
 
 //export sub_41E4B0
 func sub_41E4B0(value C.int) C.int {
-	*memmap.PtrInt32(0x5D4594, 528268) = int32(value)
+	Sub_41E4B0(int(value))
 	return value
 }

@@ -278,9 +278,6 @@ func Set_nox_alloc_magicEnt_1569668(v unsafe.Pointer) {
 func Get_dword_5d4594_1123524() *gui.Window {
 	return AsWindowP(unsafe.Pointer(npcDialogWindow))
 }
-func Get_dword_5d4594_826036() *byte {
-	return (*byte)(motdBuffer)
-}
 
 func Nox_xxx_playerGet_470A90() int {
 	return int(meterState.barsVisible)

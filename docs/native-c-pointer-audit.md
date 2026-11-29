@@ -5067,6 +5067,10 @@ The Go placement pipeline reads the selected archive entry, computes its offset 
 
 Generated-room creatures, spellbooks and enchanted items use Go object creation, inventory transfer and modifier selection. The copied legacy records preserve scalar offsets and full modifier references. The native fixture compares selected modifiers and rejects unsupported items.
 
+### Generated decor and markers
+
+Room decor, theme item groups and prefab placement markers use the Go selection and object services. The conversion preserves sorted room order, weighted selection and prefab marker lifetime.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

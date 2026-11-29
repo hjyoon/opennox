@@ -30,7 +30,7 @@ func mapgenGenerateBackdrop(theme *C.uint8_t) {
 	}
 	selectMapgenBackdrop(theme, (*C.uint8_t)(room))
 	generateMapgenRoom(theme, (*C.uint8_t)(room))
-	C.nox_mapgenPopulateDecorNative_522340(theme, (*C.uint8_t)(room))
+	populateMapgenRoomDecor(theme, (*C.uint8_t)(room))
 	sub_521A10(room)
 }
 
@@ -43,7 +43,7 @@ func mapgenBuildRooms(theme *C.uint8_t) C.int {
 	if !connectMapgenPrefabs(theme) {
 		return 2
 	}
-	if nox_xxx_mapGenPlacePrefabs_526830(theme) == 0 {
+	if !placeMapgenPrefabs(theme) {
 		return 0
 	}
 	root := mapgenRankedRoomByToken(mapArchive.roomHead)

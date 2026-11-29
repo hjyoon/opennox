@@ -15,12 +15,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	mapgenWaypointStateBase      = 0x973F18
-	mapgenWaypointKindOffset     = 35972
-	mapgenWaypointAutoLinkOffset = 35976
-)
-
 func mapgenLinkWaypoints(from, to *server.Waypoint, kind byte) bool {
 	if from == nil || to == nil || from == to || from.PointsCnt >= 31 {
 		return false
@@ -53,13 +47,7 @@ func sub_51D0F0(kind C.char) C.int {
 }
 
 //export sub_51D100
-func sub_51D100(mode C.int) C.int {
-	if mode != 0 && mode != 1 {
-		return 0
-	}
-	*memmap.PtrUint32(mapgenWaypointStateBase, mapgenWaypointAutoLinkOffset) = uint32(mode)
-	return 1
-}
+func sub_51D100(mode C.int) C.int { return C.int(setMapgenWaypointAutoLink(int32(mode))) }
 
 //export sub_51D120
 func sub_51D120(position *C.float2) *C.nox_waypoint_t {

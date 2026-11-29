@@ -15,13 +15,7 @@ import (
 const mapgenWallCoordinateScale = 0x1.642c86p-5
 
 //export sub_526C40
-func sub_526C40(mode C.int) C.int {
-	if mode != 0 && mode != 1 {
-		return 0
-	}
-	legacyWords.dword_5d4594_3835364 = C.uint32_t(mode)
-	return 1
-}
+func sub_526C40(mode C.int) C.int { return C.int(setMapgenWallMode(int32(mode))) }
 
 //export sub_526C80
 func sub_526C80(mode C.int) C.int {

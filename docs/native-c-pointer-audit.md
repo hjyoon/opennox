@@ -4958,6 +4958,13 @@ IPv4 parsing retains numbers, historical dotted forms, and the native
 integer bytes. Strict WOL list, nearby record, address grammar, and
 reconnect tests pass.
 
+### Go room decor selection and generation step state
+
+The step owns theme loading, seed, generation modes, scratch records, and
+cleanup through shared Go procedures. Room and backdrop decor preserve
+the original weighted selection, occurrence limits, and required-room
+ordering. Strict encrypted theme and decor graphs passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "world_native_storage.h"
@@ -65,49 +65,45 @@ static void g2qt_swap(void*data,int a,int b){nox_xxx_clientSwapQuickbarKeys_45F3
 import "C"
 import "unsafe"
 
-func g2qTestLayout(f int) uintptr  { return uintptr(C.g2qt_layout(C.int(f))) }
-func g2qTestArray() unsafe.Pointer { return C.g2qt_array() }
-func g2qTestPointer(field int, p unsafe.Pointer, set bool) unsafe.Pointer {
+func QuickbarFixtureLayout(f int) uintptr  { return uintptr(C.g2qt_layout(C.int(f))) }
+func QuickbarFixtureArray() unsafe.Pointer { return C.g2qt_array() }
+func QuickbarFixturePointer(field int, p unsafe.Pointer, set bool) unsafe.Pointer {
 	s := C.int(0)
 	if set {
 		s = 1
 	}
 	return C.g2qt_pointer(C.int(field), p, s)
 }
-func g2qTestWord(field int, v uint32, set bool) uint32 {
+func QuickbarFixtureWord(field int, v uint32, set bool) uint32 {
 	s := C.int(0)
 	if set {
 		s = 1
 	}
 	return uint32(C.g2qt_word(C.int(field), C.uint32_t(v), s))
 }
-func g2qTestOwner(index int, data, root, buttons, nuggets, children unsafe.Pointer) {
+func QuickbarFixtureOwner(index int, data, root, buttons, nuggets, children unsafe.Pointer) {
 	C.g2qt_owner(C.int(index), data, (*C.nox_window)(root),
 		(*C.nox_window)(buttons), (*C.nox_window)(nuggets), (*C.nox_window)(children))
 }
-func g2qTestLookup(kind int, data unsafe.Pointer, index int) unsafe.Pointer {
+func QuickbarFixtureLookup(kind int, data unsafe.Pointer, index int) unsafe.Pointer {
 	return C.g2qt_lookup(C.int(kind), data, C.int(index))
 }
-func g2qTestSet(child bool, data unsafe.Pointer, index int, win unsafe.Pointer) {
+func QuickbarFixtureSet(child bool, data unsafe.Pointer, index int, win unsafe.Pointer) {
 	c := C.int(0)
 	if child {
 		c = 1
 	}
 	C.g2qt_set(c, data, C.int(index), win)
 }
-func g2qTestCall(op, arg int, data unsafe.Pointer) int32 {
+func QuickbarFixtureCall(op, arg int, data unsafe.Pointer) int32 {
 	return int32(C.g2qt_call(C.int(op), C.int(arg), data))
 }
-func g2qTestSwap(data unsafe.Pointer, a, b int) { C.g2qt_swap(data, C.int(a), C.int(b)) }
+func QuickbarFixtureSwap(data unsafe.Pointer, a, b int) { C.g2qt_swap(data, C.int(a), C.int(b)) }
 
-func g2qTestBookInsert(kind uintptr, spell, slot int32) uintptr {
+func QuickbarFixtureBookInsert(kind uintptr, spell, slot int32) uintptr {
 	return uintptr(C.nox_xxx_book_45DBE0(C.uintptr_t(kind), C.int(spell), C.int(slot)))
 }
 
-func g2qTestEvent(win unsafe.Pointer, event int, pos uint32) int32 {
+func QuickbarFixtureEvent(win unsafe.Pointer, event int, pos uint32) int32 {
 	return int32(C.g2qt_event(win, C.int(event), C.uint(pos)))
-}
-
-func g2qTestPlayerClass(p unsafe.Pointer) byte {
-	return byte(game2PlayerClass((*C.nox_playerInfo)(p)))
 }

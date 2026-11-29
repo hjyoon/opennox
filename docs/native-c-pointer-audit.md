@@ -2838,6 +2838,14 @@ host advanced server options replay verified its callbacks at native
 addresses. The FlagBall replay joined a team over the network and
 observed both carrier hits and ball drops after host configuration.
 
+### Quickbar ABI fixtures
+
+The quickbar layout, owner registration and event probes link from
+the test-only Cgo package. The retained C callers still verify the
+native pointer slots and real Go exports. Strict tests passed on
+macOS ARM64 and Linux 386 under QEMU. The default macOS ARM64 client
+now selects 603 literal C definitions across 153 preambles.
+
 ### Windows archive startup diagnostics
 
 The Windows AMD64 and ARM64 release jobs at `a1a7dc958` each verified

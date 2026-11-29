@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
 
 func TestTrapQuickbarVisibility460B90NativeBodies(t *testing.T) {
@@ -67,9 +69,9 @@ func TestTrapQuickbarTogglePreservesWindowOrderAndSounds(t *testing.T) {
 	root := g2qTestObjects(t, 1)
 	replacement := g2qTestObjects(t, 1)
 	button := g2qTestObjects(t, 1)
-	g2qTestOwner(1, g2qTrap(), root, root, root, root)
-	g2qTestPointer(5, replacement, true)
-	g2qTestPointer(2, button, true)
+	cfixture.QuickbarFixtureOwner(1, g2qTrap(), root, root, root, root)
+	cfixture.QuickbarFixturePointer(5, replacement, true)
+	cfixture.QuickbarFixturePointer(2, button, true)
 	type step struct {
 		kind string
 		win  unsafe.Pointer
@@ -92,12 +94,12 @@ func TestTrapQuickbarTogglePreservesWindowOrderAndSounds(t *testing.T) {
 	}
 	sub_461010()
 	sub_461060()
-	if state := g2qTestWord(1, 0, false); state != 1 {
+	if state := cfixture.QuickbarFixtureWord(1, 0, false); state != 1 {
 		t.Fatalf("opened trap state = %d", state)
 	}
 	sub_461060()
 	sub_461010()
-	if state := g2qTestWord(1, 0, false); state != 0 {
+	if state := cfixture.QuickbarFixtureWord(1, 0, false); state != 0 {
 		t.Fatalf("closed trap state = %d", state)
 	}
 	want := []step{

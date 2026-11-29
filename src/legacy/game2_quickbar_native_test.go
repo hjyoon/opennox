@@ -16,22 +16,23 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
 
 func g2qTestIsolate(t *testing.T) {
 	t.Helper()
-	array := unsafe.Slice((*byte)(g2qTestArray()), 8*int(g2qTestLayout(0)))
+	array := unsafe.Slice((*byte)(cfixture.QuickbarFixtureArray()), 8*int(cfixture.QuickbarFixtureLayout(0)))
 	before := append([]byte(nil), array...)
 	clear(array)
 	var ptrs [11]unsafe.Pointer
 	for i := range ptrs {
-		ptrs[i] = g2qTestPointer(i, nil, false)
-		g2qTestPointer(i, nil, true)
+		ptrs[i] = cfixture.QuickbarFixturePointer(i, nil, false)
+		cfixture.QuickbarFixturePointer(i, nil, true)
 	}
 	var words [4]uint32
 	for i := range words {
-		words[i] = g2qTestWord(i, 0, false)
-		g2qTestWord(i, 0, true)
+		words[i] = cfixture.QuickbarFixtureWord(i, 0, false)
+		cfixture.QuickbarFixtureWord(i, 0, true)
 	}
 	packed := memmap.Slice(0x5D4594, 1047764)[:2000]
 	saved := append([]byte(nil), packed...)
@@ -42,17 +43,17 @@ func g2qTestIsolate(t *testing.T) {
 		game2QuickbarTestHooks = hooks
 		copy(array, before)
 		for i, v := range ptrs {
-			g2qTestPointer(i, v, true)
+			cfixture.QuickbarFixturePointer(i, v, true)
 		}
 		for i, v := range words {
-			g2qTestWord(i, v, true)
+			cfixture.QuickbarFixtureWord(i, v, true)
 		}
 		copy(packed, saved)
 	})
 }
 func g2qTestObjects(t *testing.T, count int) unsafe.Pointer {
 	t.Helper()
-	b, free := alloc.MakeHigh([]byte{}, count*int(g2qTestLayout(6)))
+	b, free := alloc.MakeHigh([]byte{}, count*int(cfixture.QuickbarFixtureLayout(6)))
 	t.Cleanup(free)
 	return unsafe.Pointer(&b[0])
 }
@@ -63,7 +64,7 @@ func TestGame2QuickbarBookInsert45DBE0UsesLiveRow(t *testing.T) {
 	defer freeBefore()
 	after, freeAfter := alloc.NewHigh([256]byte{})
 	defer freeAfter()
-	defer g2qTestPointer(0, nil, true)
+	defer cfixture.QuickbarFixturePointer(0, nil, true)
 	before[200], after[200] = 1, 3
 	baseBefore, baseAfter := unsafe.Pointer(before), unsafe.Pointer(after)
 	afterWord := uintptr(baseAfter)
@@ -85,7 +86,7 @@ func TestGame2QuickbarBookInsert45DBE0UsesLiveRow(t *testing.T) {
 		{"signed flag", -17, ^uintptr(0) - 16, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			g2qTestPointer(0, baseBefore, true)
+			cfixture.QuickbarFixturePointer(0, baseBefore, true)
 			*spellBefore, *spellAfter = 0, 0x10203040
 			*flagBefore, *flagAfter = 0xa5, 0x5a
 			checks := 0
@@ -94,26 +95,26 @@ func TestGame2QuickbarBookInsert45DBE0UsesLiveRow(t *testing.T) {
 				if id != uint32(spell) || mask != 0x600 || *spellBefore != uint32(spell) {
 					t.Errorf("flag query = (%d, %#x) with slot %d", id, mask, *spellBefore)
 				}
-				g2qTestPointer(0, baseAfter, true)
+				cfixture.QuickbarFixturePointer(0, baseAfter, true)
 				return tc.flags
 			}
-			if got := g2qTestBookInsert(2, spell, slot); got != tc.word || checks != 1 ||
+			if got := cfixture.QuickbarFixtureBookInsert(2, spell, slot); got != tc.word || checks != 1 ||
 				*flagBefore != 0xa5 || *flagAfter != tc.flag || *spellAfter != 0x10203040 {
 				t.Fatalf("result %#x, checks %d, flags %x/%x, replacement spell %#x", got, checks, *flagBefore, *flagAfter, *spellAfter)
 			}
 		})
 	}
 
-	g2qTestPointer(0, baseBefore, true)
+	cfixture.QuickbarFixturePointer(0, baseBefore, true)
 	game2QuickbarTestHooks.SpellFlags = func(uint32, uint32) int32 {
 		t.Error("unexpected spell flags query")
 		return 0
 	}
-	if got := g2qTestBookInsert(afterWord, 71, slot); got != afterWord || *spellBefore != 71 {
+	if got := cfixture.QuickbarFixtureBookInsert(afterWord, 71, slot); got != afterWord || *spellBefore != 71 {
 		t.Fatalf("opaque kind returned %#x with slot %d, want %#x with 71", got, *spellBefore, afterWord)
 	}
-	g2qTestPointer(0, nil, true)
-	if got := g2qTestBookInsert(2, spell, slot); got != 2 {
+	cfixture.QuickbarFixturePointer(0, nil, true)
+	if got := cfixture.QuickbarFixtureBookInsert(2, spell, slot); got != 2 {
 		t.Fatalf("missing row returned %#x, want 2", got)
 	}
 }
@@ -126,7 +127,7 @@ func TestGame2QuickbarNativeRegistryABIAndGC(t *testing.T) {
 	}
 	want := []uintptr{unsafe.Sizeof(owner{}), unsafe.Offsetof(owner{}.Data), unsafe.Offsetof(owner{}.Root), unsafe.Offsetof(owner{}.Buttons), unsafe.Offsetof(owner{}.Nuggets), unsafe.Offsetof(owner{}.Children)}
 	for i, v := range want {
-		if g2qTestLayout(i) != v {
+		if cfixture.QuickbarFixtureLayout(i) != v {
 			t.Fatalf("C/Go native owner field%d", i)
 		}
 	}
@@ -134,27 +135,27 @@ func TestGame2QuickbarNativeRegistryABIAndGC(t *testing.T) {
 	var pin runtime.Pinner
 	pin.Pin(&data[0])
 	defer func() {
-		clear(unsafe.Slice((*byte)(g2qTestArray()), 8*int(g2qTestLayout(0))))
+		clear(unsafe.Slice((*byte)(cfixture.QuickbarFixtureArray()), 8*int(cfixture.QuickbarFixtureLayout(0))))
 		pin.Unpin()
 	}()
 	windows := g2qTestObjects(t, 8*16)
-	stride := g2qTestLayout(6)
+	stride := cfixture.QuickbarFixtureLayout(6)
 	for i := 0; i < 8; i++ {
 		p := unsafe.Pointer(&data[i*256])
 		w := unsafe.Add(windows, uintptr(i*16)*stride)
-		g2qTestOwner(i, p, w, unsafe.Add(w, stride), unsafe.Add(w, 6*stride), unsafe.Add(w, 11*stride))
+		cfixture.QuickbarFixtureOwner(i, p, w, unsafe.Add(w, stride), unsafe.Add(w, 6*stride), unsafe.Add(w, 11*stride))
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(p) <= math.MaxUint32 || uintptr(w) <= math.MaxUint32) {
 			t.Fatal("full native owners must exceed4GiB")
 		}
 		runtime.GC()
-		if g2qTestLookup(0, p, 0) != w {
+		if cfixture.QuickbarFixtureLookup(0, p, 0) != w {
 			t.Fatal("root lookup C entry")
 		}
 		for j := 0; j < 5; j++ {
 			for kind, start := range []int{1, 6, 11} {
-				actual := g2qTestLookup(kind+1, p, j)
+				actual := cfixture.QuickbarFixtureLookup(kind+1, p, j)
 				expected := unsafe.Add(w, uintptr(start+j)*stride)
-				if actual != expected || g2qTestLookup(4, expected, 0) != p {
+				if actual != expected || cfixture.QuickbarFixtureLookup(4, expected, 0) != p {
 					t.Fatal("full pointer child registry")
 				}
 			}
@@ -162,22 +163,22 @@ func TestGame2QuickbarNativeRegistryABIAndGC(t *testing.T) {
 	}
 	extra := new([256]byte)
 	pin.Pin(extra)
-	g2qTestSet(false, unsafe.Pointer(extra), 0, windows)
-	if g2qTestLookup(2, unsafe.Pointer(extra), 0) != nil {
+	cfixture.QuickbarFixtureSet(false, unsafe.Pointer(extra), 0, windows)
+	if cfixture.QuickbarFixtureLookup(2, unsafe.Pointer(extra), 0) != nil {
 		t.Fatal("ninth registry key must not replace existing owner")
 	}
 	for _, index := range []int{-1, 5, math.MaxInt32} {
-		if g2qTestLookup(1, unsafe.Pointer(&data[0]), index) != nil {
+		if cfixture.QuickbarFixtureLookup(1, unsafe.Pointer(&data[0]), index) != nil {
 			t.Fatal("slot guard")
 		}
 	}
-	g2qTestCall(0, 0, unsafe.Pointer(&data[0]))
-	g2qTestSet(true, unsafe.Pointer(extra), 4, windows)
-	if g2qTestLookup(3, unsafe.Pointer(extra), 4) != windows {
+	cfixture.QuickbarFixtureCall(0, 0, unsafe.Pointer(&data[0]))
+	cfixture.QuickbarFixtureSet(true, unsafe.Pointer(extra), 4, windows)
+	if cfixture.QuickbarFixtureLookup(3, unsafe.Pointer(extra), 4) != windows {
 		t.Fatal("cleared registry slot reuse")
 	}
 	// Release every retained Go pointer before unpinning, including callback keys.
-	clear(unsafe.Slice((*byte)(g2qTestArray()), 8*int(g2qTestLayout(0))))
+	clear(unsafe.Slice((*byte)(cfixture.QuickbarFixtureArray()), 8*int(cfixture.QuickbarFixtureLayout(0))))
 	runtime.KeepAlive(data)
 	runtime.KeepAlive(extra)
 }
@@ -190,8 +191,8 @@ func TestGame2QuickbarNativePackedRowsAndExpandedRoundtrip(t *testing.T) {
 		storage[i] = byte(i*29 + 7)
 	}
 	base := unsafe.Pointer(&storage[16])
-	g2qTestPointer(0, base, true)
-	g2qTestPointer(1, nil, true)
+	cfixture.QuickbarFixturePointer(0, base, true)
+	cfixture.QuickbarFixturePointer(1, nil, true)
 	expanded := memmap.Slice(0x5D4594, 1048196)[:1280]
 	for i := range expanded {
 		expanded[i] = 0xa7
@@ -211,7 +212,7 @@ func TestGame2QuickbarNativePackedRowsAndExpandedRoundtrip(t *testing.T) {
 		sounds = append(sounds, id)
 	}
 	game2QuickbarTestHooks.Hidden = func(unsafe.Pointer, int32) int32 { hidden++; return 0 }
-	g2qTestCall(5, 0, nil)
+	cfixture.QuickbarFixtureCall(5, 0, nil)
 	if memmap.Uint32(0x5D4594, 1049476) != 1 || memmap.Uint32(0x5D4594, 1047912) != 2 || *(*byte)(unsafe.Add(base, 200)) != 4 {
 		t.Fatal("expanded opening row state")
 	}
@@ -235,7 +236,7 @@ func TestGame2QuickbarNativePackedRowsAndExpandedRoundtrip(t *testing.T) {
 			expanded[o+4] = byte(0x80 | slot)
 		}
 	}
-	if g2qTestCall(4, 0, nil) != 1 {
+	if cfixture.QuickbarFixtureCall(4, 0, nil) != 1 {
 		t.Fatal("close result")
 	}
 	if memmap.Uint32(0x5D4594, 1049476) != 0 || *(*byte)(unsafe.Add(base, 200)) != 2 {
@@ -270,14 +271,14 @@ func TestGame2QuickbarNativeSelectorsAndSwap(t *testing.T) {
 		data[i] = byte(i*13 + 3)
 	}
 	base := unsafe.Pointer(&data[0])
-	g2qTestPointer(0, base, true)
+	cfixture.QuickbarFixturePointer(0, base, true)
 	for _, v := range []int{-1, 0, 1, 2, 3, 255} {
 		before := *memmap.PtrUint8(0x5D4594, 1048140)
 		want := int32(v)
 		if v >= 0 && v < 3 {
 			want = int32(v * 5)
 		}
-		if g2qTestCall(6, v, nil) != want {
+		if cfixture.QuickbarFixtureCall(6, v, nil) != want {
 			t.Fatal("trap selector result")
 		}
 		if v < 0 || v >= 3 {
@@ -287,21 +288,21 @@ func TestGame2QuickbarNativeSelectorsAndSwap(t *testing.T) {
 		}
 	}
 	*memmap.PtrUint8(0x5D4594, 1048140) = 2
-	g2qTestCall(7, 0, nil)
-	if g2qTestCall(9, 0, nil) != 0 {
+	cfixture.QuickbarFixtureCall(7, 0, nil)
+	if cfixture.QuickbarFixtureCall(9, 0, nil) != 0 {
 		t.Fatal("trap next wrap")
 	}
-	g2qTestCall(8, 0, nil)
-	if g2qTestCall(9, 0, nil) != 2 {
+	cfixture.QuickbarFixtureCall(8, 0, nil)
+	if cfixture.QuickbarFixtureCall(9, 0, nil) != 2 {
 		t.Fatal("trap prev wrap")
 	}
 	*memmap.PtrUint32(0x5D4594, 1049476) = 0
-	g2qTestWord(0, 0, true)
-	if g2qTestCall(2, 3, nil) != 0 || g2qTestCall(3, 0, nil) != 3 {
+	cfixture.QuickbarFixtureWord(0, 0, true)
+	if cfixture.QuickbarFixtureCall(2, 3, nil) != 0 || cfixture.QuickbarFixtureCall(3, 0, nil) != 3 {
 		t.Fatal("main row selector")
 	}
 	before := append([]byte(nil), data...)
-	g2qTestSwap(base, 0, 4)
+	cfixture.QuickbarFixtureSwap(base, 0, 4)
 	want := append([]byte(nil), before...)
 	copy(want[120:128], before[152:160])
 	copy(want[152:160], before[120:128])
@@ -309,12 +310,12 @@ func TestGame2QuickbarNativeSelectorsAndSwap(t *testing.T) {
 		t.Fatal("swap full8 scalar bytes only")
 	}
 	for _, invalid := range []int{-1, 5} {
-		g2qTestSwap(base, invalid, 0)
+		cfixture.QuickbarFixtureSwap(base, invalid, 0)
 		if !bytes.Equal(data, want) {
 			t.Fatal("invalid swap changed bytes")
 		}
 	}
-	if g2qTestCall(10, 0, nil) != 1 || g2qTestCall(11, 0, nil) != 0 {
+	if cfixture.QuickbarFixtureCall(10, 0, nil) != 1 || cfixture.QuickbarFixtureCall(11, 0, nil) != 0 {
 		t.Fatal("draw stubs")
 	}
 }
@@ -324,11 +325,11 @@ func TestGame2QuickbarNativeDestroyOrder(t *testing.T) {
 	data, free := alloc.MakeHigh([]byte{}, 256)
 	defer free()
 	objects := g2qTestObjects(t, 16)
-	s := g2qTestLayout(6)
-	g2qTestOwner(0, unsafe.Pointer(&data[0]), objects, unsafe.Add(objects, s), unsafe.Add(objects, 6*s), unsafe.Add(objects, 11*s))
+	s := cfixture.QuickbarFixtureLayout(6)
+	cfixture.QuickbarFixtureOwner(0, unsafe.Pointer(&data[0]), objects, unsafe.Add(objects, s), unsafe.Add(objects, 6*s), unsafe.Add(objects, 11*s))
 	var calls []unsafe.Pointer
 	game2QuickbarTestHooks.Destroy = func(p unsafe.Pointer) int32 { calls = append(calls, p); return 0 }
-	g2qTestCall(1, 0, nil)
+	cfixture.QuickbarFixtureCall(1, 0, nil)
 	if len(calls) != 128 {
 		t.Fatalf("all8sets*16 actual destroy calls: %d", len(calls))
 	}
@@ -342,7 +343,7 @@ func TestGame2QuickbarNativeDestroyOrder(t *testing.T) {
 			}
 		}
 	}
-	for _, b := range unsafe.Slice((*byte)(g2qTestArray()), 8*int(g2qTestLayout(0))) {
+	for _, b := range unsafe.Slice((*byte)(cfixture.QuickbarFixtureArray()), 8*int(cfixture.QuickbarFixtureLayout(0))) {
 		if b != 0 {
 			t.Fatal("registry reset")
 		}
@@ -361,21 +362,21 @@ func TestGame2QuickbarControlCleanup(t *testing.T) {
 	storeWindowReference(&quickbarControls.trap_activate, (*nox_window)(button.C()))
 	storeWindowReference(&quickbarControls.right, (*nox_window)(replacement.C()))
 	registerQuickbarDragCleanup((*nox_window)(button.C()))
-	g2qTestPointer(8, button.C(), true)
+	cfixture.QuickbarFixturePointer(8, button.C(), true)
 	*memmap.PtrUint32(0x5D4594, 1047928) = 1
-	g2qTestWord(2, 1, true)
+	cfixture.QuickbarFixtureWord(2, 1, true)
 
 	root.Destroy()
 	g.FreeDestroyed()
-	if g2qTestPointer(3, nil, false) != replacement.C() {
+	if cfixture.QuickbarFixturePointer(3, nil, false) != replacement.C() {
 		t.Fatal("destroyed root cleared the replacement")
 	}
-	if g2qTestPointer(6, nil, false) != nil || g2qTestPointer(8, nil, false) != nil ||
-		memmap.Uint32(0x5D4594, 1047928) != 0 || g2qTestWord(2, 0, false) != 0 {
+	if cfixture.QuickbarFixturePointer(6, nil, false) != nil || cfixture.QuickbarFixturePointer(8, nil, false) != nil ||
+		memmap.Uint32(0x5D4594, 1047928) != 0 || cfixture.QuickbarFixtureWord(2, 0, false) != 0 {
 		t.Fatal("destroyed child left a control reference or active drag")
 	}
 	g.DestroyAll()
-	if g2qTestPointer(3, nil, false) != nil {
+	if cfixture.QuickbarFixturePointer(3, nil, false) != nil {
 		t.Fatal("pool teardown left a root reference")
 	}
 }
@@ -426,7 +427,7 @@ func TestGame2Quickbar45EF50ActualGoFrozenOriginal245(t *testing.T) {
 			*memmap.PtrPtr(0x852978, 8) = nil
 			defer func() { *memmap.PtrPtr(0x852978, 8) = local }()
 			objects := g2qTestObjects(t, 32)
-			stride := g2qTestLayout(6)
+			stride := cfixture.QuickbarFixtureLayout(6)
 			var buttons [2][5]unsafe.Pointer
 			for b := 0; b < 2; b++ {
 				for i := range bars[b] {
@@ -441,7 +442,7 @@ func TestGame2Quickbar45EF50ActualGoFrozenOriginal245(t *testing.T) {
 				}
 				bars[b][200] = 0
 				w := unsafe.Add(objects, uintptr(b*16)*stride)
-				g2qTestOwner(b, bases[b], w, unsafe.Add(w, stride), unsafe.Add(w, 6*stride), unsafe.Add(w, 11*stride))
+				cfixture.QuickbarFixtureOwner(b, bases[b], w, unsafe.Add(w, stride), unsafe.Add(w, 6*stride), unsafe.Add(w, 11*stride))
 				for s := 0; s < 5; s++ {
 					buttons[b][s] = unsafe.Add(w, uintptr(s+1)*stride)
 				}
@@ -455,10 +456,10 @@ func TestGame2Quickbar45EF50ActualGoFrozenOriginal245(t *testing.T) {
 			for _, change := range row.Changes {
 				expected[change[0]][change[1]] = byte(change[2])
 			}
-			player, fp := alloc.MakeHigh([]byte{}, int(g2qTestLayout(8)))
+			player, fp := alloc.MakeHigh([]byte{}, int(cfixture.QuickbarFixtureLayout(8)))
 			defer fp()
-			player[g2qTestLayout(9)] = byte(c.PlayerClass)
-			g2qTestPointer(1, unsafe.Pointer(&player[0]), true)
+			player[cfixture.QuickbarFixtureLayout(9)] = byte(c.PlayerClass)
+			cfixture.QuickbarFixturePointer(1, unsafe.Pointer(&player[0]), true)
 			win := buttons[c.Bar][c.Slot]
 			var capture unsafe.Pointer
 			var calls []string
@@ -576,18 +577,18 @@ func TestGame2Quickbar45EF50ActualGoFrozenOriginal245(t *testing.T) {
 			h.TargetClick = func(uint32) { t.Fatal("unselected original target") }
 			press := int32(-1)
 			if c.Mode != 3 {
-				press = g2qTestEvent(win, 5, 743<<16|438)
-				if g2qTestPointer(9, nil, false) != bases[c.Bar] || g2qTestPointer(10, nil, false) != unsafe.Add(bases[c.Bar], 40*c.Row) {
+				press = cfixture.QuickbarFixtureEvent(win, 5, 743<<16|438)
+				if cfixture.QuickbarFixturePointer(9, nil, false) != bases[c.Bar] || cfixture.QuickbarFixturePointer(10, nil, false) != unsafe.Add(bases[c.Bar], 40*c.Row) {
 					t.Fatal("native drag owner/row")
 				}
 			}
 			if c.Mode == 1 {
-				g2qTestPointer(10, nil, true)
+				cfixture.QuickbarFixturePointer(10, nil, true)
 			}
 			if c.Mode == 2 {
 				bars[c.Bar][200] = byte((c.Row + 1) % 5)
 			}
-			release := g2qTestEvent(win, c.Event, uint32(c.X)|uint32(c.Y)<<16)
+			release := cfixture.QuickbarFixtureEvent(win, c.Event, uint32(c.X)|uint32(c.Y)<<16)
 			for b := range bars {
 				if !bytes.Equal(bars[b][:201], expected[b]) {
 					t.Fatalf("bar%d Go/publicC bytes%x != original%x", b, bars[b][:201], expected[b])
@@ -599,7 +600,7 @@ func TestGame2Quickbar45EF50ActualGoFrozenOriginal245(t *testing.T) {
 			if len(calls) != len(row.Calls) || (len(calls) > 0 && !reflect.DeepEqual(calls, row.Calls)) {
 				t.Fatalf("actual Go service order %v != original %v", calls, row.Calls)
 			}
-			if press != int32(row.Press) || release != int32(row.Release) || (capture != nil) != row.Captured || (g2qTestPointer(8, nil, false) == nil) != row.LastButtonNil {
+			if press != int32(row.Press) || release != int32(row.Release) || (capture != nil) != row.Captured || (cfixture.QuickbarFixturePointer(8, nil, false) == nil) != row.LastButtonNil {
 				t.Fatal("actual Go/publicC return/capture/cleanup differs frozen original")
 			}
 			for _, v := range unsafe.Slice((*byte)(objects), int(32*stride)) {
@@ -612,7 +613,7 @@ func TestGame2Quickbar45EF50ActualGoFrozenOriginal245(t *testing.T) {
 }
 
 func TestGame2PlayerClassNativePackedField(t *testing.T) {
-	size, off := int(g2qTestLayout(8)), int(g2qTestLayout(9))
+	size, off := int(cfixture.QuickbarFixtureLayout(8)), int(cfixture.QuickbarFixtureLayout(9))
 	data, free := alloc.MakeHigh([]byte{}, size+32)
 	defer free()
 	p := unsafe.Pointer(&data[16])
@@ -626,14 +627,14 @@ func TestGame2PlayerClassNativePackedField(t *testing.T) {
 		data[16+off] = class
 		before := bytes.Clone(data)
 		runtime.GC()
-		if got := g2qTestPlayerClass(p); got != class {
+		if got := byte(game2PlayerClass((*nox_playerInfo)(p))); got != class {
 			t.Fatalf("packed C offsetof class %d, native Go accessor %d", class, got)
 		}
 		if !bytes.Equal(data, before) {
 			t.Fatal("class accessor changed player bytes or canaries")
 		}
 	}
-	if g2qTestPlayerClass(nil) != 0 {
+	if game2PlayerClass(nil) != 0 {
 		t.Fatal("nil native player")
 	}
 }

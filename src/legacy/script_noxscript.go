@@ -10,7 +10,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -103,8 +102,4 @@ func nox_script_objCallbackName_508CB0(obj *nox_object_t, event_cgo int32) *C.ch
 
 func Sub_516570() {
 	sub_516570()
-}
-
-func Nox_script_readWriteWww_5417C0(a1 *binfile.File, a2 *binfile.File, a3 *binfile.File) {
-	nox_script_readWriteWww_5417C0(NewFileHandle(a1), NewFileHandle(a2), NewFileHandle(a3))
 }

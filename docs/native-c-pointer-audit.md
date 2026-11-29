@@ -2576,6 +2576,62 @@ signatures. The cause of the original runtime failures remains open.
 [Original run](https://github.com/hjyoon/opennox/actions/runs/46252161017)
 [Retained executable replay](https://github.com/hjyoon/opennox/actions/runs/46256257185)
 
+### Original function census and cursor calls
+
+The branch merge base `2d691ff42` contains 3,211 distinct C function
+definitions in eighteen `src/legacy/GAME*.c` files. A C syntax-tree scan
+counts the literal definitions at that revision. The current macOS
+ARM64 default client selects zero of those files. Comparing the
+historical function names to Go declarations selected by `go list
+-deps -json ./cmd/opennox` finds 3,003 matches after normalizing case
+and underscores, plus 134 with a matching original six-digit address
+suffix. That is 3,137 of 3,211, or 97.7% source correspondence. The 74
+other entries need an individual owner or reachability check. The
+whole-project maturity estimate uses the existing weighted gameplay,
+build, audio, UI, network, campaign, and stability assessments and
+gives 79%.
+[Weighted estimate](porting-completion.md)
+
+Engine `10b6297ed` routes cursor state, book state, summon lookup, and
+tooltip requests directly through Go. Its macOS client drops four
+outbound cgo entries and still links the five public C entries.
+The tooltip copy uses the original bounded UTF-16 destination.
+The C comparison checks short, empty, embedded-zero, invalid UTF-8,
+and boundary-surrogate input, including the word beyond the buffer.
+Fifteen selected legacy tests pass with `cgocheck2` and `checkptr=2`.
+Both isolated warrior hover replays exit successfully and produce
+identical hashes for eight screens, text for seven tooltips, and
+eight clear events.
+
+Engine `6fa86992a` moves the two C preamble definitions that still
+shared names with the baseline, the pointer-returning adapters for
+`5125A0` and `516F90`. The native frames preserve the C declarations
+while carrying the results as `uintptr` from Go. The original look-at result includes
+both an angle word and a live action pointer. The current pending-owner
+entry reflects the queued state as zero or one. Both historical caller
+sites discarded that result. The test probes cast the results to words
+on the C side. The fallback still selects the typed C entries on AIX.
+
+The two frames pass the old/new C comparison on macOS ARM64 and AMD64
+and on 13 Linux ABIs at `-O0` and `-O2`. The big-endian POWER
+comparison uses a freestanding ELFv2 executable, and the other Linux
+probes call through shared libraries. Windows x86, x64, and ARM64 pass
+PE linkage. POWER uses ELFv2 TOC setup for the call to the Go export.
+[OpenPOWER ELF ABI](https://openpowerfoundation.org/specifications/64bitelfabi/)
+
+The linked macOS client branches from both public symbols to the Go
+exports. Seventeen selected tests pass on macOS ARM64 and 28 pass on
+each of Linux ARM64 and Linux/386 with `cgocheck2` and `checkptr=2`.
+The first Linux/386 run stopped two separately compiled book fixtures
+at startup. Passing the emulated loader path to child processes let
+both fixtures complete in the final run. An additional Go/386 cgo
+probe compared pointer and scalar results 100 times.
+
+The current client dependency selection still contains 621 literal C
+definitions in 159 cgo preambles. The syntax scan includes conditional
+arms, test probes, and native ABI helpers. It finds zero names shared
+with the baseline GAME definitions after the two adapters move.
+
 ### Earned campaign replay of the item effect changes
 
 The `a43fd4a31` macOS client passed all 29 individual campaign cases

@@ -56,25 +56,6 @@ func listBoxRowText(w *nox_window, index uintptr) *wchar2_t {
 	return (*wchar2_t)(unsafe.Pointer(g2ServerEvent(w, 16406, index, 0)))
 }
 
-func g2ServerItems(d *gui.ScrollListBoxData) []gui.ScrollListBoxItem {
-	if d == nil || d.Items == nil {
-		return nil
-	}
-	return unsafe.Slice(d.Items, int(d.Count))
-}
-func g2ServerFirstVisible(d *gui.ScrollListBoxData) int {
-	if d == nil || d.Items == nil || d.Field_11_0 == 0 {
-		return 0
-	}
-	items := g2ServerItems(d)
-	scroll := int(d.Field_13_1)
-	for i := 0; i < int(d.Field_11_0); i++ {
-		if int(int32(items[i].Field_0)) > scroll {
-			return i
-		}
-	}
-	return 0
-}
 func g2ServerName(p unsafe.Pointer) *C.wchar2_t { return (*C.wchar2_t)(p) }
 func g2ServerCString(s string) *C.char          { return internCStr(s) }
 func g2ServerTemp(units int) ([]uint16, func()) { return alloc.Make([]uint16{}, units) }

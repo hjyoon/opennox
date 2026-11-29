@@ -11,7 +11,6 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 type serverOptionsChildWindows struct {
@@ -31,7 +30,14 @@ type serverOptionsChildWindows struct {
 var serverOptionsChildren serverOptionsChildWindows
 var serverOptionsTabImage2, serverOptionsTabImage3 unsafe.Pointer
 
-var serverSharedWindows, _ = alloc.New(C.nox_game2_server_windows_t{})
+var serverSharedWindows = (*C.nox_game2_server_windows_t)(unsafe.Pointer(serverWindows))
+
+var (
+	_ [C.sizeof_nox_game2_server_windows_t - unsafe.Sizeof(serverWindowState{})]struct{}
+	_ [unsafe.Sizeof(serverWindowState{}) - C.sizeof_nox_game2_server_windows_t]struct{}
+	_ [unsafe.Offsetof(C.nox_game2_server_windows_t{}.spell_names) - unsafe.Offsetof(serverWindowState{}.spellNames)]struct{}
+	_ [unsafe.Offsetof(serverWindowState{}.spellNames) - unsafe.Offsetof(C.nox_game2_server_windows_t{}.spell_names)]struct{}
+)
 
 //export nox_game2_server_windows_storage
 func nox_game2_server_windows_storage() *C.nox_game2_server_windows_t { return serverSharedWindows }

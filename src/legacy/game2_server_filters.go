@@ -137,65 +137,19 @@ func sub_453640(p *C.uint32_t, mask, set C.int) *C.uint32_t {
 
 //export sub_453660
 func sub_453660(v C.int) C.int {
-	index := uintptr(0)
-	word := int32(v)
-	if word > 0 {
-		for {
-			next := word >> 8
-			if next > 0 {
-				word = next
-			}
-			index++
-			if next <= 0 {
-				break
-			}
-		}
-	}
-	return g2ServerBool(byte(word)&*g2ServerByte(1045451 + index) != 0)
+	return C.int(bool2int(serverEquipmentMaskHas453660(int32(v))))
 }
 
 //export sub_453690
-func sub_453690(v C.int) C.int { return g2ServerBool(uint32(v)&*g2ServerWord(1045456) != 0) }
+func sub_453690(v C.int) C.int {
+	return C.int(bool2int(serverArmorMaskHas453690(uint32(v))))
+}
 
 //export sub_4536B0
 func sub_4536B0(p *C.uint32_t) C.int { return C.int(gameSettingsWeaponMask4536B0((*uint32)(p))) }
 
 //export sub_453710
 func sub_453710() C.int { return C.int(gameSettingsEquipmentAllowed453710()) }
-
-//export sub_453750
-func sub_453750() C.int {
-	w, root := serverSharedWindows.object_list, serverSharedWindows.object_filter
-	if w == nil || root == nil {
-		return 0
-	}
-	index := g2ServerFirstVisible(g2ServerList(w))
-	count := int32(*g2ServerWord(1045472 + 4*uintptr(legacyWords.dword_5d4594_1045460)))
-	var result C.int
-	for id := 1520; id <= 1533; id++ {
-		box := g2ServerChild(root, id)
-		for index >= 0 && index < 32 && (uint32(1)<<uint(index))&0x33 != 0 {
-			index++
-		}
-		if box == nil {
-			index++
-			continue
-		}
-		if index < 0 || index >= int(count) || index >= 32 {
-			result = g2ServerHidden(box, true)
-		} else {
-			g2ServerHidden(box, false)
-			if C.sub_453080(C.char(index)) != 0 {
-				box.draw_data.field_0 |= 4
-			} else {
-				box.draw_data.field_0 &^= 4
-			}
-			result = C.int(box.draw_data.field_0)
-		}
-		index++
-	}
-	return result
-}
 
 //export sub_453B00
 func sub_453B00() *C.nox_window {
@@ -247,13 +201,6 @@ func sub_453FA0(p unsafe.Pointer, index, set C.int) C.int {
 	return C.int(^mask)
 }
 
-//export sub_454000
-func sub_454000(p *C.nox_cgo_const_void, index C.int) C.int {
-	word := uint32(int32(index)/32) & 255
-	mask := uint32(1) << uint(uint32(index)&31)
-	return g2ServerBool(*(*uint32)(unsafe.Add(unsafe.Pointer(p), uintptr(word)*4))&mask != 0)
-}
-
 //export sub_454040
 func sub_454040(p *C.uint32_t) { gameSettingsSpellMask454040((*uint32)(p)) }
 
@@ -270,35 +217,13 @@ func sub_4540E0(p *C.nox_cgo_const_void) C.int {
 	return result
 }
 
+//export sub_453750
+func sub_453750() C.int { return C.int(serverFilterCallbacks[serverObjectFilterID]()) }
+
 //export sub_454120
-func sub_454120() C.int {
-	w, root := serverSharedWindows.spell_names, serverSharedWindows.spell_filter
-	if w == nil || root == nil {
-		return 0
-	}
-	d := g2ServerList(w)
-	index := g2ServerFirstVisible(d)
-	var result C.int
-	for id := 1120; id <= 1133; id++ {
-		box := g2ServerChild(root, id)
-		if box == nil {
-			index++
-			continue
-		}
-		var spell C.int
-		if d != nil && d.Items != nil && index >= 0 && index < int(d.Field_11_0) && g2ServerItems(d)[index].Text[0] != 0 {
-			spell = C.nox_xxx_spellByTitle_424960((*C.wchar2_t)(unsafe.Pointer(&g2ServerItems(d)[index].Text[0])))
-			g2ServerHidden(box, false)
-		} else {
-			g2ServerHidden(box, true)
-		}
-		if spell != 0 && sub_454000((*C.nox_cgo_const_void)(g2ServerMem(1045488)), spell) != 0 {
-			box.draw_data.field_0 |= 4
-		} else {
-			box.draw_data.field_0 &^= 4
-		}
-		result = C.int(box.draw_data.field_0)
-		index++
-	}
-	return result
+func sub_454120() C.int { return C.int(serverFilterCallbacks[serverSpellFilterID]()) }
+
+//export sub_454000
+func sub_454000(p *C.nox_cgo_const_void, index C.int) C.int {
+	return C.int(bool2int(serverSpellFilterHas(unsafe.Pointer(p), int32(index))))
 }

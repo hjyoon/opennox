@@ -4408,6 +4408,12 @@ Twelve configuration callbacks use the Go string, enum, and numeric readers in b
 
 The linked configuration tests compared output bytes and canaries with the retained C reference, including the native pointer sidecars and the unknown-value path.
 
+### Go server options filter callbacks
+
+The server options GUI stores its 11 window pointers in a typed Go record with the existing native layout. Object and spell filter updates keep the selection indices, checkbox visibility, signed equipment masks, and live spell names. Both C callbacks and Go startup use the same handler identities.
+
+Strict native-layout, filter, and mask tests passed. On stock data, the advanced server options window advanced the frame counter and verified checkbox, radio, and numeric-entry callbacks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

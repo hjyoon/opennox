@@ -10,14 +10,6 @@ import (
 	"github.com/opennox/opennox/v1/internal/binfile"
 )
 
-func game2AudioMask453080(bit int8) int32 {
-	mask := C.int(uint32(1) << (uint8(bit) & 31))
-	if legacyWords.dword_5d4594_1045460 != 0 {
-		return int32(sub_453690(mask))
-	}
-	return int32(sub_453660(mask))
-}
-
 // Every public entry serializes mutations. Audio-thread callbacks only enqueue
 // completion tokens and never re-enter this lock while AIL End/Init is running.
 //

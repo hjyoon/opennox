@@ -134,9 +134,6 @@ func Sub_519710(a1 unsafe.Pointer) int {
 	return int(C.sub_519710(a1))
 }
 
-func Nox_xxx_reconAttempt_41E390() {
-	nox_xxx_reconAttempt_41E390()
-}
 func Sub_50D890() {
 	C.sub_50D890()
 }

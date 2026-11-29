@@ -4850,6 +4850,13 @@ creation path as the native entry.
 Go 1.27.4 strict flag, team and observer tests passed. The stock FlagBall
 scenario matched all three screens and Quest advanced to the second map.
 
+### Go reconnect state and WOL record lookup
+
+The retry counter and reconnect decisions now use shared Go state. The
+official WOL record reads the same mode flags and writes the original
+native-width pointer fields. Strict Go 1.27.4 tests cover reconnect frame
+rollover, the WOL record, and the global record layout and bounded reads.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

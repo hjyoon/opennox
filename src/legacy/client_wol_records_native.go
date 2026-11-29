@@ -7,13 +7,9 @@ typedef const char global_record_const_char_t;
 import "C"
 
 import (
-	"bytes"
-	"strings"
 	"unsafe"
 
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 const wolQueueSize = 23
@@ -54,38 +50,4 @@ func sub_4207E0() unsafe.Pointer {
 }
 
 //export nox_xxx_officialStringCmp_41FDE0
-func nox_xxx_officialStringCmp_41FDE0() C.int {
-	clear(memmap.Slice(0x85B3FC, 10308)[:0x6c])
-	var first, second *C.global_record_const_char_t
-	if sub_41FBE0(&first, &second) != 1 {
-		return 0
-	}
-	record := sub_4207E0()
-	if record == nil {
-		return 1
-	}
-	wolCopyCString(unsafe.Add(record, 228), unsafe.Pointer(first))
-	wolCopyCString(unsafe.Add(record, 238), unsafe.Pointer(second))
-	sub_41FA50(first)
-
-	const titleOffset = 24
-	title := alloc.GoString((*byte)(unsafe.Add(record, titleOffset)))
-	separator := strings.IndexByte(title, ':')
-	if separator < 0 {
-		separator = len(title)
-	}
-	const official = "Official"
-	prefix := unsafe.Slice((*byte)(unsafe.Add(record, titleOffset+separator+1)), len(official))
-	if bytes.Equal(prefix, []byte(official)) {
-		noxflags.SetGame(noxflags.GameFlag25)
-	} else {
-		noxflags.UnsetGame(noxflags.GameFlag25)
-	}
-	return 1
-}
-
-func wolCopyCString(destination, source unsafe.Pointer) {
-	src := (*byte)(source)
-	size := alloc.StrLen(src) + 1
-	copy(unsafe.Slice((*byte)(destination), size), unsafe.Slice(src, size))
-}
+func nox_xxx_officialStringCmp_41FDE0() C.int { return C.int(restoreOfficialWOLRecord()) }

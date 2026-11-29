@@ -7,7 +7,6 @@ import "C"
 
 // Keep the original names and widths so the callers can trace each state word.
 var legacyWords = struct {
-	dword_587000_126996                               C.uint32_t
 	dword_587000_129656                               C.uint32_t
 	dword_587000_136184                               C.uint32_t
 	dword_587000_171388                               C.uint32_t
@@ -18,7 +17,6 @@ var legacyWords = struct {
 	dword_587000_237036                               C.uint32_t
 	dword_587000_87408                                C.uint32_t
 	dword_587000_87412                                C.int
-	dword_5d4594_1045432                              C.uint32_t
 	dword_5d4594_1045460                              C.uint32_t
 	dword_5d4594_1045640                              C.uint32_t
 	dword_5d4594_1047548                              C.uint32_t
@@ -159,7 +157,6 @@ var legacyWords = struct {
 	qword_581450_9552                                 C.uint64_t
 	qword_5d4594_1567940                              C.uint64_t
 }{
-	dword_587000_126996:                   0x1,
 	dword_587000_129656:                   0x1,
 	dword_587000_136184:                   0xffffff1f,
 	dword_587000_171388:                   0x1,

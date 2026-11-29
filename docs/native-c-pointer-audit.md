@@ -3655,6 +3655,22 @@ replay completes 20 stages with the map oracle and terminal
 stage-20 score and gameplay captures. The cgo-disabled server
 reports 214 unresolved references across 180 names.
 
+### Client audio timer and state ownership
+
+Original Game2 audio init at `451885` publishes the context and
+bank before its null test. The same init and shutdown can now read
+the effects timer and write the initialization word without
+cgo. The shared client audio owner preserves the C layout with
+two native pointers followed by ten DWORDs. Music and dialog
+services bind directly to those same words.
+
+The cgo-disabled layout and timer identity test builds on all
+seven release targets and runs on macOS ARM64. Strict Game2
+and source audio tests pass. The ordinary-clock Warrior
+OpenAL replay plays the intro, chapter music, and voiced
+dialog, then closes the client. The cgo-disabled server reports
+209 unresolved references across 177 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -546,10 +546,10 @@ func Set_dword_5d4594_251744(v int) {
 	legacyAddressableWords.dword_5d4594_251744 = uint32(v)
 }
 func Set_dword_5d4594_816340(v int) {
-	clientAudioStorage.music_initialized = C.uint(v)
+	clientAudioStorage.music_initialized = uint32(v)
 }
 func Set_dword_5d4594_816348(v int) {
-	clientAudioStorage.music_state = C.uint(v)
+	clientAudioStorage.music_state = uint32(v)
 }
 func Set_dword_5d4594_1548532(v unsafe.Pointer) {
 	legacyPointers.lastFlagStart = v

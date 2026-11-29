@@ -193,7 +193,7 @@ func sub_43DB20() C.int { return C.int(clientAudioStorage.music_word_816368) }
 
 //export sub_43DB30
 func sub_43DB30(value C.int) C.int {
-	clientAudioStorage.music_word_816368 = C.uint32_t(value)
+	clientAudioStorage.music_word_816368 = uint32(value)
 	return value
 }
 
@@ -218,7 +218,7 @@ func sub_43DB60() C.int {
 func sub_43DBA0() {
 	if clientAudioStorage.music_word_816372 > 0 {
 		clientAudioStorage.music_word_816372--
-		clientAudioStorage.music_word_816368 = C.uint32_t(memmap.Uint32(0x5D4594, 816076+uintptr(4*uint32(clientAudioStorage.music_word_816372))))
+		clientAudioStorage.music_word_816368 = memmap.Uint32(0x5D4594, 816076+uintptr(4*clientAudioStorage.music_word_816372))
 		sub_43DAD0()
 	} else {
 		clientAudioStorage.music_word_816372 = 0

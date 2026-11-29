@@ -8,21 +8,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/internal/binfile"
-	"github.com/opennox/opennox/v1/legacy/timer"
 )
-
-func game2AudioFXFlag() uint32     { return uint32(legacyWords.dword_587000_126996) }
-func game2AudioSetFXFlag(v uint32) { legacyWords.dword_587000_126996 = C.uint32_t(v) }
-func game2AudioSetInitialized(v bool) {
-	legacyWords.dword_5d4594_1045432 = C.uint32_t(game2AudioBool(v))
-}
-
-func game2AudioFXMaster() *timer.TimerGroup {
-	if p := unsafe.Pointer(clientAudioStorage.effects_timer); p != nil {
-		return (*timer.TimerGroup)(p)
-	}
-	return nil // absent FX is skipped; adaptive EventMaster is a separate stage.
-}
 
 func game2AudioMask453080(bit int8) int32 {
 	mask := C.int(uint32(1) << (uint8(bit) & 31))

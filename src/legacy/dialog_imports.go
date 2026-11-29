@@ -28,7 +28,7 @@ func initDialog() {
 	Dialogs = dialog.NewDialog(
 		"dialog",
 		(*uint32)(&briefingState.dialog_enabled),
-		(*uint32)(&clientAudioStorage.dialog_state), (*uint32)(&clientAudioStorage.dialog_flag), &dialogFallbackMode, (*uint32)(&clientAudioStorage.dialog_initialized), &dialogAudioDriver,
+		&clientAudioStorage.dialog_state, &clientAudioStorage.dialog_flag, &dialogFallbackMode, &clientAudioStorage.dialog_initialized, &dialogAudioDriver,
 		memmap.PtrUint32(0x5D4594, 830860),
 		func() *strman.StringManager {
 			return GetServer().S().Strings()

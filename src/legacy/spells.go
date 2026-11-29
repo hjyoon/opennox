@@ -462,18 +462,6 @@ func sub_52F670(sp unsafe.Pointer) C.int {
 	return C.int(SpellShieldDestroyNative52F670((*server.DurSpell)(sp)))
 }
 
-func Nox_xxx_spellArachna_52DC80(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return arachnaphobiaCastCall52DC80(spellID, a2, a3, a4, sa, lvl)
-}
-
-func Nox_xxx_castBurn_52C3E0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return burnCastCall52C3E0(spellID, a2, a3, a4, sa, lvl)
-}
-
-func Nox_xxx_spellCastCleansingFlame_52D5C0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return cleansingFlameCastCall52D5C0(spellID, a2, a3, a4, sa, lvl)
-}
-
 func Nox_xxx_castConfuse_52C1E0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
 	return Nox_spells_call_intint6_go(C.nox_xxx_castConfuse_52C1E0, spellID, a2, a3, a4, sa, lvl)
 }
@@ -482,64 +470,16 @@ func Nox_xxx_castCurePoison_52CDB0(spellID spell.ID, a2, a3, a4 *server.Object, 
 	return curePoisonCastCall52CDB0(spellID, a2, a3, a4, sa, lvl)
 }
 
-func Nox_xxx_castEquake_52DE40(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return earthquakeCastCall52DE40(spellID, a2, a3, a4, sa, lvl)
-}
-
 func Nox_xxx_castFireball_52C790(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
 	return int(fireballCall52C790(int32(spellID), a4, int32(lvl)))
-}
-
-func Nox_xxx_castFist_52D3C0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return fistCastCall52D3C0(spellID, a2, a3, a4, sa, lvl)
-}
-
-func Nox_xxx_castFumble_52C060(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return fumbleCastCall52C060(spellID, a2, a3, a4, sa, lvl)
-}
-
-func Sub_52BEB0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return inversionCastCall52BEB0(spellID, a2, a3, a4, sa, lvl)
 }
 
 func Sub_52DD50(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
 	return int(resourceLesserHeal52DD50(int32(spellID), a2, a3, sa, resourceSpellDepsForCall52BF20()))
 }
 
-func Nox_xxx_castLock_52CE90(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return lockCastCall52CE90(spellID, a2, a3, a4, sa, lvl)
-}
-
-func Sub_52CA80(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return markCastCall52CA80(spellID, a2, a3, a4, sa, lvl)
-}
-
-func Sub_52CBD0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return markSlotCastCall52CBD0(spellID, a2, a3, a4, sa, lvl)
-}
-
-func Nox_xxx_castMeteor_52D9D0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return meteorCastCall52D9D0(spellID, a2, a3, a4, sa, lvl)
-}
-
-func Nox_xxx_castMeteorShower_52D8A0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return meteorShowerCastCall52D8A0(spellID, a2, a3, a4, sa, lvl)
-}
-
 func Nox_xxx_castPixies_540440(spellID spell.ID, _ *server.Object, owner, caster *server.Object, _ *server.SpellAcceptArg, level int) int {
 	return CastPixies540440(GetServer(), spellID, owner, caster, level)
-}
-
-func Nox_xxx_castPoison_52C720(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return poisonCastCall52C720(spellID, a2, a3, a4, sa, lvl)
-}
-
-func Nox_xxx_castPull_52BFA0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return pullCastCall52BFA0(spellID, a2, a3, a4, sa, lvl)
-}
-
-func Nox_xxx_castPush_52C000(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return pushCastCall52C000(spellID, a2, a3, a4, sa, lvl)
 }
 
 func Nox_xxx_castSpellWinkORrestoreHealth_52BF20(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
@@ -556,18 +496,6 @@ func Nox_xxx_useShock_52C5A0(spellID spell.ID, a2, a3, a4 *server.Object, sa *se
 
 func Nox_xxx_castStun_52C2C0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
 	return Nox_spells_call_intint6_go(C.nox_xxx_castStun_52C2C0, spellID, a2, a3, a4, sa, lvl)
-}
-
-func Nox_xxx_castTelekinesis_52D330(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return telekinesisCastCall52D330(spellID, a2, a3, a4, sa, lvl)
-}
-
-func Nox_xxx_castToxicCloud_52DB60(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return toxicCloudCastCall52DB60(spellID, a2, a3, a4, sa, lvl)
-}
-
-func Sub_52CCD0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return triggerGlyphCastCall52CCD0(spellID, a2, a3, a4, sa, lvl)
 }
 
 func Get_nox_xxx_spellBlink2_530310() unsafe.Pointer {

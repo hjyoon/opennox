@@ -4384,6 +4384,12 @@ Thirty-two gameplay entry points now reach the shared Go implementations for obj
 
 Strict linked tests compared object activation, drop dispatch, player respawn items, and unit damage clearing. The stock scenarios reached melee equipment pickup, armor pickup, and the three levels of player fireball damage against real map units.
 
+### Go immediate spell entry points
+
+Eighteen immediate spell entries are available without cgo. They use the established server implementations with their original argument ordering and return types. The C ABI continues to call the same implementations.
+
+The strict server spell tests passed. The stock fireball scenario drove projectile casts from NPC and player units and observed the tagged hit and health changes, including a level-three Titan Fireball that changed NPC health from 2,000 to 1,873.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

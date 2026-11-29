@@ -4783,6 +4783,18 @@ quickbar slot, tooltip, sound and flag ordering.
 Go 1.27.4 strict console, access-list, level and quickbar tests passed.
 The stock console verified both cycle changes and the LAN preset.
 
+### Go match and world tick entry points
+
+Match limit processing and victory reports now use the typed server
+runtime. The winner ABI retains the native pointer return for a
+non-player and the mode-specific packet codes. Quest health scaling,
+hazard type initialization and secret wall updates keep their original
+frame gates, live cells, update order and collision wake behavior.
+
+Go 1.27.4 strict match, quest scaling, secret wall and client packet tests
+passed. The stock dedicated server advanced ticks in chat and arena
+mode through three map changes.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

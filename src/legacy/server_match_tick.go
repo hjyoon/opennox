@@ -1,0 +1,210 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func Sub_5096F0() { matchLimitStateCall5096F0() }
+
+func Nox_xxx_countNonEliminatedPlayersInTeam_40A830(team *server.Team) int {
+	return int(countNonEliminatedNative40A830(team))
+}
+
+func Nox_server_checkVictory_509A60() {
+	winnerRuntime := deathmatchWinnerRuntime509x()
+	GetServer().S().CheckVictory509A60(server.CheckVictoryRuntime509A60{
+		ScoreLimit: func(flags uint16) uint16 {
+			return uint16(Nox_xxx_servGamedataGet_40A020(flags))
+		},
+		GameplayHasRivals: func() bool {
+			return Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0
+		},
+		SendTeamWinner:   winnerRuntime.SendTeamWinner,
+		SendPlayerWinner: winnerRuntime.SendPlayerWinner,
+	})
+}
+
+var deathmatchHighScoreWinnerCall5098A0 = func() int32 {
+	return GetServer().S().DeathmatchHighScoreWinner5098A0(deathmatchWinnerRuntime509x())
+}
+
+var teamHighScoreWinnerCall5099B0 = func() int32 {
+	return GetServer().S().TeamHighScoreWinner5099B0()
+}
+
+var matchLimitStateCall5096F0 = func() int32 {
+	outer := GetServer()
+	srv := outer.S()
+	return srv.MatchLimitState5096F0(server.MatchLimitStateRuntime5096F0{
+		LimitExpired: func() int32 {
+			return int32(Sub_40A1A0())
+		},
+		SwitchToNextMap: func() {
+			outer.SwitchMap(alloc.GoString((*byte)(memmap.PtrOff(0x5D4594, 1567844))))
+		},
+		PrintAutoExit: func() {
+			srv.NetPrintLineToAll("chklimit.c:AutoExitToNextMap")
+		},
+		MatchStateActive: func() int32 {
+			if outer.GetFlag3592() {
+				return 1
+			}
+			return 0
+		},
+		ResolveTeamMode:  teamHighScoreWinnerCall5099B0,
+		ResolveHighScore: deathmatchHighScoreWinnerCall5098A0,
+		ResolveLowScore:  deathmatchLowScoreWinnerCall5095E0,
+		ClearTimer: func() int32 {
+			return sub40A1F0Native(0)
+		},
+	})
+}
+
+func deathmatchWinnerRuntime509x() server.DeathmatchLowScoreWinnerRuntime5095E0 {
+	return server.DeathmatchLowScoreWinnerRuntime5095E0{
+		SendTeamWinner: func(team *server.Team, flag uint8) int32 {
+			return sendTeamWinnerReport(netmsg.MSG_REPORT_DEATHMATCH_TEAM_WINNER, team, flag, 0)
+		},
+		SendPlayerWinner: func(unit *server.Object, flag uint8) int32 {
+			return int32(sendPlayerWinnerReport(unit, flag))
+		},
+	}
+}
+
+var deathmatchLowScoreWinnerCall5095E0 = func() int32 {
+	return GetServer().S().DeathmatchLowScoreWinner5095E0(deathmatchWinnerRuntime509x())
+}
+
+func sendPlayerWinnerReport(unit *server.Object, arg uint8) uintptr {
+	if unit != nil && !unit.Class().Has(object.ClassPlayer) {
+		// The original returns the input pointer for non-players.
+		return uintptr(unsafe.Pointer(unit))
+	}
+	code := uint16(server.ObjectNetCode(unit))
+	frame := gameFrame()
+	return uintptr(GetServer().S().SendMatchWinner(netmsg.MSG_REPORT_DEATHMATCH_WINNER, code, arg, frame))
+}
+
+func sendTeamWinnerReport(op netmsg.Op, team *server.Team, arg uint8, code uint16) int32 {
+	if team != nil {
+		code = uint16(team.ID())
+	}
+	frame := gameFrame()
+	return int32(GetServer().S().SendMatchWinner(op, code, arg, frame))
+}
+
+func questHealthScaleRuntime4E3DD0() server.QuestHealthScaleRuntime4E3DD0 {
+	return server.QuestHealthScaleRuntime4E3DD0{
+		Ready:            memmap.PtrUint32(0x5D4594, 1563932),
+		DamageInit:       memmap.PtrFloat32(0x5D4594, 1563908),
+		HealthInit:       memmap.PtrFloat32(0x5D4594, 1563916),
+		DamageCoeff:      memmap.PtrFloat32(0x5D4594, 1563920),
+		HealthCoeff:      memmap.PtrFloat32(0x5D4594, 1563924),
+		Difficulty:       func() float64 { return questParameterFloat(questDifficulty) },
+		StoreDamageScale: setQuestDamageScale,
+		StoreHealthScale: setQuestHealthScale,
+		HealthScale:      func() float64 { return questParameterFloat(questHealthScale) },
+		SetHP: func(obj *server.Object, value uint16) int32 {
+			// Quest scaling observes only the low WORD of the setter result.
+			return int32(uint16(unitSetHPNative4E4560(obj, value)))
+		},
+	}
+}
+
+var questHealthScaleCall4E3DD0 = func() int16 {
+	return GetServer().S().QuestHealthScale4E3DD0(questHealthScaleRuntime4E3DD0())
+}
+
+func Sub_4E4170() {
+	if gameFrame()%(5*gameFPS()) != 0 {
+		return
+	}
+	before := float32(questParameterFloat(questDifficulty))
+	questDifficultyNative4E3D50()
+	if float64(questParameterFloat(questDifficulty)) != float64(before) {
+		questHealthScaleCall4E3DD0()
+	}
+}
+
+func playSecretWallSound(wall *server.SecretWall, name string) {
+	pos := types.Pointf{X: float32(23*wall.X + 11), Y: float32(23*wall.Y + 11)}
+	id := sound.ByName(name)
+	GetServer().S().Audio.EventPos(id, pos, 0, 0)
+}
+
+func Nox_xxx_updateUnits_51B100_D() {
+	moving := false
+	for wall := secretWallFirstNative410780(); wall != nil; wall = secretWallNextNative410790(wall) {
+		switch wall.State {
+		case 1:
+			moving = false
+			if wall.Flags&0xc == 0xc {
+				wall.LastOpen--
+				if wall.LastOpen == 0 {
+					wall.State = 4
+					playSecretWallSound(wall, GetServer().S().Walls.DefByInd(int(wall.Wall.Tile1)).OpenSound())
+				}
+			}
+		case 2:
+			wall.OpenDelay--
+			if wall.OpenDelay == 0 {
+				wall.State = 1
+				wall.LastOpen = gameFPS() * wall.OpenWait
+			}
+			moving = true
+		case 3:
+			moving = false
+			if wall.Flags&0xc == 4 {
+				wall.LastOpen--
+				if wall.LastOpen == 0 {
+					wall.State = 2
+					playSecretWallSound(wall, GetServer().S().Walls.DefByInd(int(wall.Wall.Tile1)).CloseSound())
+				}
+			}
+		case 4:
+			wall.OpenDelay++
+			if wall.OpenDelay == 23 {
+				wall.State = 3
+				wall.LastOpen = gameFPS() * wall.OpenWait
+			}
+			moving = true
+		}
+		if moving {
+			x, y := float64(23*wall.X)+11.5, float64(23*wall.Y)+11.5
+			rect := types.Rectf{
+				Min: types.Pointf{X: float32(x - 42.5), Y: float32(y - 42.5)},
+				Max: types.Pointf{X: float32(x + 42.5), Y: float32(y + 42.5)},
+			}
+			GetServer().S().Map.EachObjInRect(rect, func(obj *server.Object) bool {
+				if obj != nil {
+					pendingCollisionEnqueue537610(obj)
+				}
+				return true
+			})
+		}
+	}
+}
+
+var mapHazardTypeByName518770 = func(name string) int32 {
+	return int32(GetServer().S().Types.IndByID(name))
+}
+
+func Sub_518770() int {
+	names := [...]string{"TeleportPentagram", "PressurePlate", "Spike", "PeriodicSpike"}
+	for i, name := range names {
+		id := mapHazardTypeByName518770(name)
+		*memmap.PtrUint32(0x5D4594, 2386972+4*uintptr(i)) = uint32(id)
+		if id == 0 {
+			return 0
+		}
+	}
+	return 1
+}

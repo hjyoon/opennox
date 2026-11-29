@@ -11,11 +11,8 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/types"
-
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -112,14 +109,7 @@ func sub_4D22B0() {
 
 //export sub_4E4170
 func sub_4E4170() {
-	if gameFrame()%(5*gameFPS()) != 0 {
-		return
-	}
-	before := float32(sub_4E3CA0())
-	sub_4E3D50()
-	if float64(sub_4E3CA0()) != float64(before) {
-		sub_4E3DD0()
-	}
+	Sub_4E4170()
 }
 
 //export sub_500510
@@ -139,60 +129,5 @@ func sub_51A920(value C.int) C.int {
 	return value
 }
 
-func playSecretWallSound(wall *server.SecretWall, name *C.char) {
-	pos := types.Pointf{X: float32(23*wall.X + 11), Y: float32(23*wall.Y + 11)}
-	id := sound.ID(nox_xxx_utilFindSound_40AF50(name))
-	GetServer().S().Audio.EventPos(id, pos, 0, 0)
-}
-
 //export nox_xxx_updateUnits_51B100_D
-func nox_xxx_updateUnits_51B100_D() {
-	moving := false
-	for wall := secretWallFirstNative410780(); wall != nil; wall = secretWallNextNative410790(wall) {
-		switch wall.State {
-		case 1:
-			moving = false
-			if wall.Flags&0xc == 0xc {
-				wall.LastOpen--
-				if wall.LastOpen == 0 {
-					wall.State = 4
-					playSecretWallSound(wall, nox_xxx_wallFindOpenSound_410EE0(int32(wall.Wall.Tile1)))
-				}
-			}
-		case 2:
-			wall.OpenDelay--
-			if wall.OpenDelay == 0 {
-				wall.State = 1
-				wall.LastOpen = gameFPS() * wall.OpenWait
-			}
-			moving = true
-		case 3:
-			moving = false
-			if wall.Flags&0xc == 4 {
-				wall.LastOpen--
-				if wall.LastOpen == 0 {
-					wall.State = 2
-					playSecretWallSound(wall, nox_xxx_wallFindCloseSound_410F20(int32(wall.Wall.Tile1)))
-				}
-			}
-		case 4:
-			wall.OpenDelay++
-			if wall.OpenDelay == 23 {
-				wall.State = 3
-				wall.LastOpen = gameFPS() * wall.OpenWait
-			}
-			moving = true
-		}
-		if moving {
-			x, y := float64(23*wall.X)+11.5, float64(23*wall.Y)+11.5
-			rect := types.Rectf{
-				Min: types.Pointf{X: float32(x - 42.5), Y: float32(y - 42.5)},
-				Max: types.Pointf{X: float32(x + 42.5), Y: float32(y + 42.5)},
-			}
-			GetServer().S().Map.EachObjInRect(rect, func(obj *server.Object) bool {
-				sub_51B860(asObjectC(obj))
-				return true
-			})
-		}
-	}
-}
+func nox_xxx_updateUnits_51B100_D() { Nox_xxx_updateUnits_51B100_D() }

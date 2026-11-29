@@ -133,32 +133,9 @@ func Nox_xxx_playerMapTracksObj_4173D0(a1 int, a2 *server.Object) int {
 func Sub_519710(a1 unsafe.Pointer) int {
 	return int(C.sub_519710(a1))
 }
-func Nox_xxx_updateUnits_51B100_D() {
-	nox_xxx_updateUnits_51B100_D()
-}
-
-func Nox_server_checkVictory_509A60() {
-	winnerRuntime := deathmatchWinnerRuntime509x()
-	GetServer().S().CheckVictory509A60(server.CheckVictoryRuntime509A60{
-		ScoreLimit: func(flags uint16) uint16 {
-			return uint16(Nox_xxx_servGamedataGet_40A020(flags))
-		},
-		GameplayHasRivals: func() bool {
-			return Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0
-		},
-		SendTeamWinner:   winnerRuntime.SendTeamWinner,
-		SendPlayerWinner: winnerRuntime.SendPlayerWinner,
-	})
-}
 
 func Nox_xxx_reconAttempt_41E390() {
 	nox_xxx_reconAttempt_41E390()
-}
-func Sub_5096F0() {
-	C.sub_5096F0()
-}
-func Nox_xxx_countNonEliminatedPlayersInTeam_40A830(a1 *server.Team) int {
-	return int(C.nox_xxx_countNonEliminatedPlayersInTeam_40A830((*nox_team_t)(a1.C())))
 }
 func Sub_4183C0() {
 	C.sub_4183C0()
@@ -168,9 +145,6 @@ func Sub_4D7150() {
 }
 func Sub_50D890() {
 	C.sub_50D890()
-}
-func Sub_4E4170() {
-	sub_4E4170()
 }
 func Nox_xxx_voteUptate_506F30() {
 	C.nox_xxx_voteUptate_506F30()
@@ -189,9 +163,6 @@ func Sub_41E4B0(a1 int) {
 }
 func Nox_motd_4463E0(a1 int) {
 	C.nox_motd_4463E0(C.int(a1))
-}
-func Sub_518770() int {
-	return int(sub_518770())
 }
 func Nox_xxx_allocMonsterRelatedArrays_50D780() int {
 	return int(C.nox_xxx_allocMonsterRelatedArrays_50D780())

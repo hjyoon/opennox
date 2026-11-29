@@ -7,22 +7,8 @@ import "C"
 
 import "github.com/opennox/opennox/v1/common/memmap"
 
-var mapHazardTypeByName518770 = func(name string) int32 {
-	return int32(GetServer().S().Types.IndByID(name))
-}
-
 //export sub_518770
-func sub_518770() C.int {
-	names := [...]string{"TeleportPentagram", "PressurePlate", "Spike", "PeriodicSpike"}
-	for i, name := range names {
-		id := mapHazardTypeByName518770(name)
-		*memmap.PtrUint32(0x5D4594, 2386972+4*uintptr(i)) = uint32(id)
-		if id == 0 {
-			return 0
-		}
-	}
-	return 1
-}
+func sub_518770() C.int { return C.int(Sub_518770()) }
 
 //export nox_xxx_getQuestStage_51A930
 func nox_xxx_getQuestStage_51A930() C.int {

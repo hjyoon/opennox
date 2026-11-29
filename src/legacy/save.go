@@ -330,7 +330,3 @@ func sub_41C080(unit, _ unsafe.Pointer) C.int {
 	)
 	return C.int(bool2int(err == nil))
 }
-
-func Sub_41C280(cf *cryptfile.CryptFile) error {
-	return saveClientGUISection(cf, nil)
-}

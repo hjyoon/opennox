@@ -4426,6 +4426,12 @@ The player save metadata and music sections now call Go services directly. The m
 
 Strict save wire and native entry tests passed. The stock manual-save scenario wrote, refused overwrite, overwrote, and reloaded the save slot. A fresh process restored the exact stats and inventory and accepted movement. The existing golden-image check produced the same differing pixel checksum on the preceding build and this build. The state run preserved captures and all gameplay assertions while omitting the golden hashes in a temporary scenario copy.
 
+### Go quickbar save sections and window storage
+
+Quickbar save records share their implementation across the Go and C entries. The typed quickbar storage keeps the original native offsets, five main rows, three trap rows, partial read behavior, spell and ability names, and selection callbacks. The Go save path updates the same window registry, sound, and unit-order state.
+
+Strict quickbar, native ABI, and saved-player tests passed. The stock manual-save flow completed live and fresh-process reloads, preserved the character and four equipped items, and accepted movement after loading.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

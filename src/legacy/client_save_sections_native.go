@@ -8,66 +8,13 @@ import "C"
 
 import (
 	"encoding/binary"
-	"errors"
-	"fmt"
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 
-	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
-
-func saveClientGUISection(cf *cryptfile.CryptFile, arg unsafe.Pointer) error {
-	if cf == nil {
-		return errors.New("GUI save data requires an open crypt file")
-	}
-	version, err := cf.ReadWriteU16(3)
-	if err != nil {
-		return err
-	}
-	if int16(version) > 3 {
-		return fmt.Errorf("unsupported GUI save version %d", version)
-	}
-	previous := cryptfile.Global()
-	cryptfile.SetGlobal(cf)
-	defer cryptfile.SetGlobal(previous)
-	if sub_460940(arg) == 0 {
-		return errors.New("read or write quickbar data")
-	}
-	if int16(version) >= 2 {
-		row, err := cf.ReadWriteU8(byte(nox_xxx_buttonsGetSelectedRow_45E180()))
-		if err != nil {
-			return err
-		}
-		if cf.ReadOnly() {
-			nox_xxx_clientUpdateButtonRow_45E110(C.int(row))
-		}
-		trap, err := cf.ReadWriteU8(byte(sub_4604E0()))
-		if err != nil {
-			return err
-		}
-		if cf.ReadOnly() {
-			nox_client_trapSetSelect_4604B0(C.int(trap))
-		}
-	}
-	if int16(version) >= 3 {
-		player := nox_common_playerInfoGetByID_417040(int32(clientPlayerNetCode))
-		order := byte(4)
-		if player != nil {
-			order = byte(player.field_3648)
-		}
-		order, err = cf.ReadWriteU8(order)
-		if err != nil {
-			return err
-		}
-		if cf.ReadOnly() && noxflags.HasGame(noxflags.GameModeCoop) && player != nil {
-			nox_xxx_orderUnitLocal_500C70(C.int32_t(player.playerInd), C.int32_t(order))
-		}
-	}
-	return nil
-}
 
 //export sub_41C280
 func sub_41C280(arg unsafe.Pointer) C.int {

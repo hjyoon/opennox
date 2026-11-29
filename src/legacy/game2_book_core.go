@@ -356,23 +356,12 @@ func nox_xxx_guiSpellTargetClickCheckSend_45DBB0() {
 
 //export nox_quickbar_selected_row
 func nox_quickbar_selected_row(base unsafe.Pointer) *C.uchar {
-	if base == nil {
-		return nil
-	}
-	row := *(*byte)(unsafe.Add(base, 200))
-	if row >= 5 {
-		return nil
-	}
-	return (*C.uchar)(unsafe.Add(base, 40*uintptr(row)))
+	return (*C.uchar)(quickbarSelectedRow(base))
 }
 
 //export nox_quickbar_trap_selected_row
 func nox_quickbar_trap_selected_row() *C.uchar {
-	row := *memmap.PtrUint8(0x5D4594, 1048140)
-	if row >= 3 {
-		return nil
-	}
-	return (*C.uchar)(memmap.PtrOff(0x5D4594, 1047940+40*uintptr(row)))
+	return (*C.uchar)(quickbarTrapSelectedRow())
 }
 
 //export nox_quickbar_selected_slot

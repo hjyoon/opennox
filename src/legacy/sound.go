@@ -12,19 +12,9 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	ClientPlaySoundSpecial func(sound.ID, int)
-)
-
 //export nox_xxx_clientPlaySoundSpecial_452D80
 func nox_xxx_clientPlaySoundSpecial_452D80(id, volume C.int) {
-	if ClientPlaySoundSpecial != nil {
-		ClientPlaySoundSpecial(sound.ID(id), int(volume))
-	}
-}
-
-func Nox_xxx_clientPlaySoundSpecial_452D80(id sound.ID, volume int) {
-	nox_xxx_clientPlaySoundSpecial_452D80(C.int(id), C.int(volume))
+	Nox_xxx_clientPlaySoundSpecial_452D80(sound.ID(id), int(volume))
 }
 
 func Sub_4133D0(a1 *server.Object) int {

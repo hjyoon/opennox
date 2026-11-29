@@ -12,12 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-type quickbarSpellSlot struct {
-	id   uint32
-	mode uint8
-	_    [3]byte
-}
-
 func quickbarSpellRows() (*[5][5]quickbarSpellSlot, int) {
 	data := g2qMain()
 	if data == nil {
@@ -146,20 +140,7 @@ func sub_461360(id C.int) C.int {
 }
 
 //export sub_461400
-func sub_461400() C.int {
-	rows := (*[5][5]quickbarSpellSlot)(g2qMain())
-	if rows == nil {
-		return 0
-	}
-	for slot := range rows[0] {
-		for row := range rows {
-			off := uintptr(1047564 + 40*row + 8*slot)
-			rows[row][slot].id = memmap.Uint32(0x5D4594, off)
-			rows[row][slot].mode = memmap.Uint8(0x5D4594, off+4)
-		}
-	}
-	return 232
-}
+func sub_461400() C.int { return C.int(restoreQuickbarBackup()) }
 
 //export sub_461440
 func sub_461440(value C.int) C.int {

@@ -58,59 +58,32 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
 // The C fixtures share the same control slots as the callbacks.
-var quickbarControls, _ = alloc.New(C.nox_quickbar_controls_t{})
+var quickbarControls = (*C.nox_quickbar_controls_t)(unsafe.Pointer(quickbarControlStorage))
 
 //export nox_quickbar_controls_storage
 func nox_quickbar_controls_storage() *C.nox_quickbar_controls_t { return quickbarControls }
 
 // C retains registry addresses across calls. The native storage lives for the process.
-var quickbarWindowSets, _ = alloc.New([8]C.nox_quickbar_window_set{})
+var quickbarWindowSets = (*[8]C.nox_quickbar_window_set)(unsafe.Pointer(quickbarWindowStorage))
+
+var (
+	_ [C.sizeof_nox_quickbar_controls_t - unsafe.Sizeof(quickbarControlState{})]struct{}
+	_ [unsafe.Sizeof(quickbarControlState{}) - C.sizeof_nox_quickbar_controls_t]struct{}
+	_ [C.sizeof_nox_quickbar_window_set - unsafe.Sizeof(quickbarWindowSet{})]struct{}
+	_ [unsafe.Sizeof(quickbarWindowSet{}) - C.sizeof_nox_quickbar_window_set]struct{}
+	_ [unsafe.Offsetof(C.nox_quickbar_controls_t{}.expanded) - unsafe.Offsetof(quickbarControlState{}.expanded)]struct{}
+	_ [unsafe.Offsetof(quickbarControlState{}.expanded) - unsafe.Offsetof(C.nox_quickbar_controls_t{}.expanded)]struct{}
+)
 
 //export nox_quickbar_window_storage
 func nox_quickbar_window_storage() *C.nox_quickbar_window_set {
 	return &quickbarWindowSets[0]
 }
 
-// Serial test seams control external UI/audio services.
-type game2QuickbarHooks struct {
-	Sound         func(int32, int32)
-	Destroy       func(unsafe.Pointer) int32
-	Hidden        func(unsafe.Pointer, int32) int32
-	Style         func(unsafe.Pointer, int32) int32
-	SpellFlags    func(uint32, uint32) int32
-	Tooltip       func(unsafe.Pointer, uint32)
-	Capture       func() unsafe.Pointer
-	SetCapture    func(unsafe.Pointer)
-	ClearCapture  func(unsafe.Pointer)
-	DragSave      func(uint32, int32)
-	DragClear     func()
-	Blocked       func() int32
-	Enabled       func(uint32) bool
-	PointIn       func(unsafe.Pointer, int32, int32) bool
-	PointRect     func(int32, int32) bool
-	Drop          func(uint32, byte, int32, int32, unsafe.Pointer) uint32
-	TargetClick   func(uint32)
-	StoreButton   func(int32)
-	AbilityCursor func(uint32) int32
-	SpellCursor   func(uint32, byte) int32
-	EventSwap     func(unsafe.Pointer, int32, int32)
-	EventUpdate   func(unsafe.Pointer)
-	CancelAbility func()
-}
-
-var game2QuickbarTestHooks *game2QuickbarHooks
-
-func g2qSound(id, vol int32) {
-	if h := game2QuickbarTestHooks; h != nil && h.Sound != nil {
-		h.Sound(id, vol)
-		return
-	}
-	nox_xxx_clientPlaySoundSpecial_452D80(C.int(id), C.int(vol))
-}
 func g2qDestroy(w *C.nox_window) int32 {
 	if h := game2QuickbarTestHooks; h != nil && h.Destroy != nil {
 		return h.Destroy(unsafe.Pointer(w))
@@ -124,13 +97,7 @@ func g2qHidden(w *C.nox_window, hidden int32) int32 {
 	return int32(nox_window_set_hidden(w, int32(hidden)))
 }
 func g2qStyle(w *C.nox_window, on int32) int32 {
-	if h := game2QuickbarTestHooks; h != nil && h.Style != nil {
-		return h.Style(unsafe.Pointer(w), on)
-	}
-	if C.sub_46AE10(w, C.int(on)) != nil {
-		return 1
-	}
-	return 0
+	return quickbarIconStyle(asWindow(w), on)
 }
 func g2qFlags(spell uint32, mask uint32) int32 {
 	if h := game2QuickbarTestHooks; h != nil && h.SpellFlags != nil {
@@ -148,44 +115,16 @@ func g2qTooltip(w *C.nox_window, spell uint32) {
 	}
 	C.nox_xxx_wndWddSetTooltip_46B000(&w.draw_data, (*C.wchar2_t)(unsafe.Pointer(C.nox_xxx_spellTitle_424930(C.int(spell)))))
 }
-func g2qB(p unsafe.Pointer, o uintptr) *byte   { return (*byte)(unsafe.Add(p, o)) }
-func g2qW(p unsafe.Pointer, o uintptr) *uint32 { return (*uint32)(unsafe.Add(p, o)) }
-func g2qRow(p unsafe.Pointer) unsafe.Pointer   { return unsafe.Pointer(nox_quickbar_selected_row(p)) }
-func g2qMain() unsafe.Pointer                  { return worldOwnerStorage.quickbar_data }
-func g2qTrap() unsafe.Pointer                  { return memmap.PtrOff(0x5D4594, 1047940) }
-func g2qExpanded(i int) unsafe.Pointer         { return memmap.PtrOff(0x5D4594, 1048196+uintptr(256*i)) }
+func g2qRow(p unsafe.Pointer) unsafe.Pointer { return unsafe.Pointer(nox_quickbar_selected_row(p)) }
+func g2qExpanded(i int) unsafe.Pointer       { return memmap.PtrOff(0x5D4594, 1048196+uintptr(256*i)) }
 func g2qPlayer() *C.nox_playerInfo {
 	return *(**C.nox_playerInfo)(unsafe.Pointer(&worldOwnerStorage.local_player_word))
-}
-func g2qMirror(p unsafe.Pointer) {
-	if unsafe.Sizeof(uintptr(0)) == 4 && p != nil {
-		*g2qW(p, 204) = uint32(uintptr(g2qRow(p)))
-	}
-}
-func g2qTrapMirror() {
-	if unsafe.Sizeof(uintptr(0)) == 4 {
-		*memmap.PtrUint32(0x5D4594, 1048144) = uint32(uintptr(unsafe.Pointer(nox_quickbar_trap_selected_row())))
-	}
 }
 
 // Keep window pointers in the eight native registry entries and match nil keys
 // in the same order as any other key.
 func g2qWindows(data unsafe.Pointer, create bool) *C.nox_quickbar_window_set {
-	var empty *C.nox_quickbar_window_set
-	for i := range quickbarWindowSets {
-		p := &quickbarWindowSets[i]
-		if p.data == data {
-			return p
-		}
-		if p.data == nil && empty == nil {
-			empty = p
-		}
-	}
-	if create && empty != nil {
-		empty.data = data
-		return empty
-	}
-	return nil
+	return (*C.nox_quickbar_window_set)(unsafe.Pointer(quickbarWindowsFor(data, create)))
 }
 
 //export nox_quickbar_root
@@ -349,26 +288,12 @@ func nox_xxx_bookSpellDrop_45DCA0(spell C.int, flags C.char, x, y C.int, source 
 
 //export nox_xxx_updateSpellIcons_45DDF0
 func nox_xxx_updateSpellIcons_45DDF0(data unsafe.Pointer) C.int {
-	var result C.int
-	for i := C.int(0); i < 5; i++ {
-		result = nox_xxx_updateSpellIconDir_45DE10(i, data)
-	}
-	return result
+	return C.int(updateQuickbarIcons(data))
 }
 
 //export nox_xxx_updateSpellIconDir_45DE10
 func nox_xxx_updateSpellIconDir_45DE10(index C.int, data unsafe.Pointer) C.int {
-	row := g2qRow(data)
-	if row == nil || index < 0 || index >= 5 {
-		return 0
-	}
-	spell := *g2qW(row, uintptr(8*index))
-	flags := *g2qB(row, uintptr(8*index+4))
-	on := int32(0)
-	if flags&1 != 0 && spell != 0 {
-		on = 1
-	}
-	return C.int(g2qStyle(nox_quickbar_nugget(data, index), on))
+	return C.int(updateQuickbarIcon(int32(index), data))
 }
 
 //export nox_xxx_spellBoxPointToWnd_45DE60
@@ -421,27 +346,12 @@ func sub_45DFC0(ability C.int) C.int {
 
 //export nox_xxx_clientUpdateButtonRow_45E110
 func nox_xxx_clientUpdateButtonRow_45E110(index C.int) C.int {
-	if index >= 0 && index < 5 && memmap.Uint32(0x5D4594, 1049476) == 0 && quickbarControls.expanded == 0 {
-		data := g2qMain()
-		if data == nil {
-			return index
-		}
-		*g2qB(data, 200) = byte(index)
-		if worldOwnerStorage.local_player_word != 0 {
-			g2qSound(798, 100)
-		}
-		g2qMirror(data)
-		return nox_xxx_updateSpellIcons_45DDF0(data)
-	}
-	return index
+	return C.int(setQuickbarRow(int32(index)))
 }
 
 //export nox_xxx_buttonsGetSelectedRow_45E180
 func nox_xxx_buttonsGetSelectedRow_45E180() C.int {
-	if p := g2qMain(); p != nil {
-		return C.int(*g2qB(p, 200))
-	}
-	return 0
+	return C.int(quickbarRow())
 }
 
 //export nox_xxx_quickbarButtonBookDraw_45EF30
@@ -947,12 +857,7 @@ func nox_client_trapSetPrev_4603F0() {
 
 //export nox_client_trapSetSelect_4604B0
 func nox_client_trapSetSelect_4604B0(index C.int) C.int {
-	if index >= 0 && index < 3 {
-		*memmap.PtrUint8(0x5D4594, 1048140) = byte(index)
-		g2qTrapMirror()
-		return C.int(5 * byte(index))
-	}
-	return index
+	return C.int(setQuickbarTrapRow(int32(index)))
 }
 
 //export sub_4604E0
@@ -1164,78 +1069,13 @@ func sub_460920() {
 }
 
 //export sub_460940
-func sub_460940(unused1 unsafe.Pointer) C.int {
-	if C.nox_crypt_IsReadOnly() == 0 && C.sub_461450() == 1 {
-		C.sub_461400()
-		C.sub_461440(0)
-	}
-	var kind C.uint8_t
-	if p := g2qPlayer(); p != nil {
-		kind = C.uint8_t(game2PlayerClass(p))
-	} else {
-		kind = *(*C.uint8_t)(unsafe.Add(unsafe.Pointer(C.nox_xxx_getHostInfoPtr_431770()), 66))
-	}
-	g2qCrypt((*C.uint8_t)(unsafe.Pointer(&kind)), 1)
-	if kind == 0 {
-		if sub_460A10(g2qMain(), 5, 5, 0) == 0 {
-			return 0
-		}
-		return 1
-	}
-	result := sub_460A10(g2qMain(), 5, 5, C.char(kind))
-	if result != 0 {
-		result = sub_460A10(g2qTrap(), 3, 3, C.char(kind))
-		if result != 0 {
-			if nox_quickbar_nugget(g2qMain(), 0) != nil {
-				nox_xxx_updateSpellIcons_45DDF0(g2qMain())
-			}
-			return 1
-		}
-	}
-	return result
+func sub_460940(_ unsafe.Pointer) C.int {
+	return C.int(saveQuickbarContent(cryptfile.Global()))
 }
 
 //export sub_460A10
 func sub_460A10(data unsafe.Pointer, rows, slots C.int, kind C.char) C.int {
-	if rows <= 0 {
-		return 1
-	}
-	// The C byte/buffer persist across records, including a later short read.
-	// Their initial zero value defines only the old uninitialized-input edge.
-	var length C.uint8_t
-	var name [256]C.char
-	for row := C.int(0); row < rows; row++ {
-		for slot := C.int(0); slot < slots; slot++ {
-			p := unsafe.Add(data, uintptr(row*40+slot*8))
-			if C.nox_crypt_IsReadOnly() == 1 {
-				g2qCrypt(&length, 1)
-				g2qCrypt((*C.uint8_t)(unsafe.Pointer(&name[0])), C.size_t(length))
-				name[int(length)] = 0
-				if kind != 0 {
-					*g2qW(p, 0) = uint32(C.nox_xxx_spellNameToN_4243F0(&name[0]))
-				} else {
-					*g2qW(p, 0) = uint32(abilityIDBySaveName(GoString(&name[0])))
-				}
-			} else {
-				var name *C.char
-				if kind != 0 {
-					name = C.nox_xxx_spellNameByN_424870(C.int(*g2qW(p, 0)))
-				} else {
-					name = C.nox_xxx_abilityGetName_425250(C.int(*g2qW(p, 0)))
-				}
-				length = C.uint8_t(C.strlen(name))
-				g2qCrypt(&length, 1)
-				if kind != 0 {
-					name = C.nox_xxx_spellNameByN_424870(C.int(*g2qW(p, 0)))
-				} else {
-					name = C.nox_xxx_abilityGetName_425250(C.int(*g2qW(p, 0)))
-				}
-				g2qCrypt((*C.uint8_t)(unsafe.Pointer(name)), C.size_t(length))
-			}
-			g2qCrypt((*C.uint8_t)(unsafe.Add(p, 4)), 1)
-		}
-	}
-	return 1
+	return C.int(saveQuickbarRows(cryptfile.Global(), data, int32(rows), int32(slots), byte(kind)))
 }
 
 //export sub_460B90
@@ -1271,10 +1111,6 @@ func sub_460B90(show C.int) C.int {
 		g2qHidden(quickbarControls.title, 1)
 	}
 	return 1
-}
-
-func g2qCrypt(p *C.uint8_t, n C.size_t) {
-	C.nox_xxx_fileReadWrite_426AC0_file3_fread_impl((*C.uchar)(unsafe.Pointer(p)), n, nil, 0)
 }
 
 func g2qCapture() *C.nox_window {

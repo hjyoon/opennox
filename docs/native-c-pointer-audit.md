@@ -4414,6 +4414,12 @@ The server options GUI stores its 11 window pointers in a typed Go record with t
 
 Strict native-layout, filter, and mask tests passed. On stock data, the advanced server options window advanced the frame counter and verified checkbox, radio, and numeric-entry callbacks.
 
+### Go drawable update callback identities
+
+The 28 drawable update procedures use build-specific addresses for the same typed Go client dispatch. The legacy C ABI keeps the public function addresses. Go-only builds preserve distinct identities for the primary and secondary effects, including all five fireball powers and both cloud thresholds.
+
+The strict linked tests covered drawable update arguments, native pointer widths, and the stock client update and draw dispatch. The stock Skeleton scenario rendered 52 spawned bones through the client after the new tables were installed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

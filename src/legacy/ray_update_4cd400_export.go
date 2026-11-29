@@ -8,17 +8,6 @@ package legacy
 */
 import "C"
 
-import (
-	"github.com/opennox/opennox/v1/client"
-	"github.com/opennox/opennox/v1/client/noxrender"
-)
-
-var (
-	ClientUpdateCharm4CD400     func(*noxrender.Viewport, *client.Drawable) int
-	ClientUpdateHeal4CD450      func(*noxrender.Viewport, *client.Drawable) int
-	ClientUpdateDrainMana4CD690 func(*noxrender.Viewport, *client.Drawable) int
-)
-
 // The drawable-update table retains these C symbols. Forward their native
 // viewport and drawable pointers to the same implementations as world updates.
 // A dedicated server has no renderer and therefore keeps the drawable alive.

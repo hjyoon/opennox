@@ -21,4 +21,7 @@ var (
 	ClientUpdateFist4CCDB0           func(*noxrender.Viewport, *client.Drawable) int
 	ClientUpdatePredictLinear4CA540  func(*noxrender.Viewport, *client.Drawable) int
 	ClientUpdateMagic4CDD80          func(*noxrender.Viewport, *client.Drawable)
+	ClientUpdateCharm4CD400          func(*noxrender.Viewport, *client.Drawable) int
+	ClientUpdateHeal4CD450           func(*noxrender.Viewport, *client.Drawable) int
+	ClientUpdateDrainMana4CD690      func(*noxrender.Viewport, *client.Drawable) int
 )

@@ -84,31 +84,31 @@ func InitBlobData() {
 		Ptr_sub_4A7CE0:                            game3ConfigIDs[9],
 		Ptr_sub_4A7D00:                            game3ConfigIDs[10],
 		Ptr_sub_4A7D50:                            game3ConfigIDs[11],
-		Ptr_nox_xxx_updDrawColorlight_4CE390:      unsafe.Pointer(C.nox_xxx_updDrawColorlight_4CE390),
-		Ptr_nox_xxx_updDrawCloud_4CE1D0:           unsafe.Pointer(C.nox_xxx_updDrawCloud_4CE1D0),
-		Ptr_sub_4CE360:                            unsafe.Pointer(C.sub_4CE360),
-		Ptr_nox_xxx_updDrawDBall_4CDF80:           unsafe.Pointer(C.nox_xxx_updDrawDBall_4CDF80),
-		Ptr_sub_4CE0A0:                            unsafe.Pointer(C.sub_4CE0A0),
-		Ptr_nox_xxx_updDrawDBallCharge_4CE0C0:     unsafe.Pointer(C.nox_xxx_updDrawDBallCharge_4CE0C0),
-		Ptr_nox_xxx_updDrawMagic_4CDD80:           unsafe.Pointer(C.nox_xxx_updDrawMagic_4CDD80),
-		Ptr_nox_xxx_updDrawSparkleTrail_4CDBF0:    unsafe.Pointer(C.nox_xxx_updDrawSparkleTrail_4CDBF0),
-		Ptr_nox_xxx_updDrawMagicMissile_4CD9E0:    unsafe.Pointer(C.nox_xxx_updDrawMagicMissile_4CD9E0),
-		Ptr_nox_xxx_updDrawTeleportWake_4CD8D0:    unsafe.Pointer(C.nox_xxx_updDrawTeleportWake_4CD8D0),
-		Ptr_sub_4CD690:                            unsafe.Pointer(C.sub_4CD690),
-		Ptr_sub_4CD450:                            unsafe.Pointer(C.sub_4CD450),
-		Ptr_sub_4CD400:                            unsafe.Pointer(C.sub_4CD400),
-		Ptr_sub_4CCE70:                            unsafe.Pointer(C.sub_4CCE70),
-		Ptr_sub_4CD090:                            unsafe.Pointer(C.sub_4CD090),
-		Ptr_sub_4CD0C0:                            unsafe.Pointer(C.sub_4CD0C0),
-		Ptr_sub_4CD0F0:                            unsafe.Pointer(C.sub_4CD0F0),
-		Ptr_sub_4CD120:                            unsafe.Pointer(C.sub_4CD120),
-		Ptr_nox_xxx_updDrawFist_4CCDB0:            unsafe.Pointer(C.nox_xxx_updDrawFist_4CCDB0),
-		Ptr_sub_4CCD00:                            unsafe.Pointer(C.sub_4CCD00),
-		Ptr_nox_xxx_updDrawUndeadKiller_4CCCF0:    unsafe.Pointer(C.nox_xxx_updDrawUndeadKiller_4CCCF0),
-		Ptr_nox_xxx_updDrawManabombCharge_4CCAC0:  unsafe.Pointer(C.nox_xxx_updDrawManabombCharge_4CCAC0),
-		Ptr_nox_xxx_updDrawVortexSource_4CC950:    unsafe.Pointer(C.nox_xxx_updDrawVortexSource_4CC950),
-		Ptr_sub_4CA650:                            unsafe.Pointer(C.sub_4CA650),
-		Ptr_nox_xxx_updDrawMonsterGen_4BC920:      unsafe.Pointer(C.nox_xxx_updDrawMonsterGen_4BC920),
+		Ptr_nox_xxx_updDrawColorlight_4CE390:      drawableUpdateIDs.colorLight,
+		Ptr_nox_xxx_updDrawCloud_4CE1D0:           drawableUpdateIDs.cloud,
+		Ptr_sub_4CE360:                            drawableUpdateIDs.shortCloud,
+		Ptr_nox_xxx_updDrawDBall_4CDF80:           drawableUpdateIDs.deathBall,
+		Ptr_sub_4CE0A0:                            drawableUpdateIDs.deathBallSmall,
+		Ptr_nox_xxx_updDrawDBallCharge_4CE0C0:     drawableUpdateIDs.deathBallCharge,
+		Ptr_nox_xxx_updDrawMagic_4CDD80:           drawableUpdateIDs.magic,
+		Ptr_nox_xxx_updDrawSparkleTrail_4CDBF0:    drawableUpdateIDs.sparkleTrail,
+		Ptr_nox_xxx_updDrawMagicMissile_4CD9E0:    drawableUpdateIDs.magicMissile,
+		Ptr_nox_xxx_updDrawTeleportWake_4CD8D0:    drawableUpdateIDs.teleportWake,
+		Ptr_sub_4CD690:                            drawableUpdateIDs.drainMana,
+		Ptr_sub_4CD450:                            drawableUpdateIDs.heal,
+		Ptr_sub_4CD400:                            drawableUpdateIDs.charm,
+		Ptr_sub_4CCE70:                            drawableUpdateIDs.fireball,
+		Ptr_sub_4CD090:                            drawableUpdateIDs.fireballStrong,
+		Ptr_sub_4CD0C0:                            drawableUpdateIDs.fireballMedium,
+		Ptr_sub_4CD0F0:                            drawableUpdateIDs.fireballWeak,
+		Ptr_sub_4CD120:                            drawableUpdateIDs.fireballSmall,
+		Ptr_nox_xxx_updDrawFist_4CCDB0:            drawableUpdateIDs.fist,
+		Ptr_sub_4CCD00:                            drawableUpdateIDs.meteor,
+		Ptr_nox_xxx_updDrawUndeadKiller_4CCCF0:    drawableUpdateIDs.undeadKiller,
+		Ptr_nox_xxx_updDrawManabombCharge_4CCAC0:  drawableUpdateIDs.manaBombCharge,
+		Ptr_nox_xxx_updDrawVortexSource_4CC950:    drawableUpdateIDs.vortex,
+		Ptr_sub_4CA650:                            drawableUpdateIDs.linearOrb,
+		Ptr_nox_xxx_updDrawMonsterGen_4BC920:      drawableUpdateIDs.monsterGenerator,
 		Ptr_sub_454120:                            serverSpellFilterID,
 		Ptr_sub_453750:                            serverObjectFilterID,
 
@@ -142,116 +142,4 @@ func InitBlobData() {
 	initMusic()
 	initDialog()
 	initAudioNativeGlobal()
-}
-
-func Get_nox_xxx_updDrawDBall_4CDF80() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawDBall_4CDF80)
-}
-
-func Get_sub_4CE0A0() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CE0A0)
-}
-
-func Get_nox_xxx_updDrawDBallCharge_4CE0C0() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawDBallCharge_4CE0C0)
-}
-
-func Get_nox_xxx_updDrawMagic_4CDD80() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawMagic_4CDD80)
-}
-
-func Get_nox_xxx_updDrawVortexSource_4CC950() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawVortexSource_4CC950)
-}
-
-func Get_sub_4CCD00() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CCD00)
-}
-
-func Get_nox_xxx_updDrawFist_4CCDB0() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawFist_4CCDB0)
-}
-
-func Get_nox_xxx_updDrawColorlight_4CE390() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawColorlight_4CE390)
-}
-
-func Get_nox_xxx_updDrawUndeadKiller_4CCCF0() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawUndeadKiller_4CCCF0)
-}
-
-func Get_nox_xxx_updDrawMonsterGen_4BC920() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawMonsterGen_4BC920)
-}
-
-func Get_nox_xxx_updDrawCloud_4CE1D0() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawCloud_4CE1D0)
-}
-
-func Get_sub_4CE340() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CE340)
-}
-
-func Get_sub_4CE360() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CE360)
-}
-
-func Get_nox_xxx_sprite_4CA540() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_sprite_4CA540)
-}
-
-func Get_sub_4CA650() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CA650)
-}
-
-func Get_sub_4CD450() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CD450)
-}
-
-func Get_sub_4CD400() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CD400)
-}
-
-func Get_sub_4CCE70() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CCE70)
-}
-
-func Get_sub_4CD090() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CD090)
-}
-
-func Get_sub_4CD0C0() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CD0C0)
-}
-
-func Get_sub_4CD0F0() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CD0F0)
-}
-
-func Get_sub_4CD120() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CD120)
-}
-
-func Get_sub_4CD690() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CD690)
-}
-
-func Get_nox_xxx_updDrawManabombCharge_4CCAC0() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawManabombCharge_4CCAC0)
-}
-
-func Get_nox_xxx_updDrawTeleportWake_4CD8D0() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawTeleportWake_4CD8D0)
-}
-
-func Get_nox_xxx_updDrawSparkleTrail_4CDBF0() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawSparkleTrail_4CDBF0)
-}
-
-func Get_nox_xxx_updDrawMagicMissile_4CD9E0() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_updDrawMagicMissile_4CD9E0)
-}
-
-func Get_sub_4CA720() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_4CA720)
 }

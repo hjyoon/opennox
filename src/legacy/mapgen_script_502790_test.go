@@ -44,13 +44,13 @@ func TestMapgenScript502790OriginalMetadataAndWideHandle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handle := NewFileHandle(cf.File.File)
-	t.Cleanup(func() { nox_fs_close(handle) })
-	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(handle)) <= math.MaxUint32 {
+	handle := newNativeFileHandle(cf.File.File)
+	t.Cleanup(func() { closeNativeFileHandle(handle) })
+	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(handle) <= math.MaxUint32 {
 		t.Fatalf("file handle = %p, want native-width address", handle)
 	}
 	handler := &server.ScriptCallback{Flags: 0x11223344, Func: 77}
-	if got := mapgenMakeScript502790(unsafe.Pointer(handle), handler); got != 1 {
+	if got := mapgenMakeScript502790(handle, handler); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if *handler != (server.ScriptCallback{Flags: 0xa1b2c3d4, Func: 77}) {

@@ -124,3 +124,12 @@ func legacyWideStringLength(text *uint16) uintptr {
 		}
 	}
 }
+
+func isLegacyTokenSpace(b byte) bool {
+	switch b {
+	case ' ', '\t', '\n', '\r', '\v', '\f':
+		return true
+	default:
+		return false
+	}
+}

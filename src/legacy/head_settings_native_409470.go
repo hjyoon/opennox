@@ -28,8 +28,8 @@ func headSettingsParse409470(file, out unsafe.Pointer) int32 {
 	leading := true
 	for {
 		previous := current
-		headSettingsRead409470(file, unsafe.Pointer(&word))
-		if headSettingsLastErr409470(file) == -1 {
+		binfileRead408E40(unsafe.Pointer(&word), 1, 1, file)
+		if binfileLastErr409370(file) == -1 {
 			runtime.KeepAlive(out)
 			return 0
 		}
@@ -48,7 +48,7 @@ func headSettingsParse409470(file, out unsafe.Pointer) int32 {
 			*(*byte)(unsafe.Add(out, off)) = byte(current)
 			off++
 		} else {
-			headSettingsSkipLine409470(file)
+			binfileSkipLine409520(file)
 			off = 0
 			current = word
 			leading = true

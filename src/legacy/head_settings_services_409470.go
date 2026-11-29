@@ -42,13 +42,6 @@ func headSettingsNotify409470(v int32) int32 {
 func headSettingsCompare409470(a, b unsafe.Pointer) int32 {
 	return int32(compareLegacyStringBytes(a, b, -1))
 }
-func headSettingsRead409470(file, out unsafe.Pointer) {
-	nox_binfile_fread_408E40((*C.char)(out), 1, 1, (*C.FILE)(file))
-}
-func headSettingsLastErr409470(file unsafe.Pointer) int32 {
-	return nox_binfile_lastErr_409370((*C.FILE)(file))
-}
-func headSettingsSkipLine409470(file unsafe.Pointer) { nox_binfile_skipLine_409520((*C.FILE)(file)) }
 
 // Reference-only services use the same controlled service boundary while the
 // private C bodies themselves are retained byte-for-byte apart from names.

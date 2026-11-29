@@ -61,7 +61,7 @@ var _ io.ReadSeeker = mapScriptFile502790{}
 
 func mapgenMakeScript502790(file unsafe.Pointer, handler *server.ScriptCallback) int32 {
 	return noxscriptwire.Scan(
-		mapScriptFile502790{file: fileByHandle((*FILE)(file))},
+		mapScriptFile502790{file: nativeFileByHandle(file)},
 		mapScriptMetadata502790{},
 		&handler.Flags,
 	)

@@ -3686,6 +3686,22 @@ Server Options replay changes both checkboxes and the selected
 radio option and verifies the text field. The cgo-disabled server
 reports 200 unresolved references across 170 names.
 
+### Binfile handles and map script reads
+
+The original map script reader at `5027A9` reads one four-byte
+length, then reads that many bytes through the same binfile handle.
+The Go handle registry and read operations are shared by map
+scripts, settings, and the C file entries. The reader preserves the
+existing EOF latch and encrypted cursor semantics.
+
+Strict tests pass original script metadata, high handles,
+encrypted theme data, and plain and encrypted settings. The
+standalone theme reference fixture's sanitizer child reached
+its timeout in the before and after builds. Its optimized case
+passes. An autosave restores the Warrior and he moves normally.
+The cgo-disabled server reports 193 unresolved references
+across 164 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

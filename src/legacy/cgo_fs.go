@@ -11,20 +11,13 @@ import (
 	"errors"
 	"io"
 	"os"
-	"sync"
 	"unsafe"
 
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
 
 	"github.com/opennox/opennox/v1/internal/binfile"
-	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
-
-var files struct {
-	sync.RWMutex
-	byHandle map[unsafe.Pointer]*binfile.File
-}
 
 type FILE = C.FILE
 
@@ -164,47 +157,15 @@ func nox_fs_feof(f *FILE) C.bool {
 }
 
 func fileByHandle(f *FILE) *binfile.File {
-	h := unsafe.Pointer(f)
-	handles.AssertValidPtr(h)
-	files.RLock()
-	fp := files.byHandle[h]
-	files.RUnlock()
-	return fp
+	return nativeFileByHandle(unsafe.Pointer(f))
 }
 
 //export nox_fs_close
-func nox_fs_close(f *FILE) {
-	if f == nil {
-		return
-	}
-	h := unsafe.Pointer(f)
-	handles.AssertValidPtr(h)
-	files.Lock()
-	defer files.Unlock()
-	fp := files.byHandle[h]
-	if fp != nil {
-		_ = fp.Close()
-		delete(files.byHandle, h)
-	}
-}
+func nox_fs_close(f *FILE) { closeNativeFileHandle(unsafe.Pointer(f)) }
 
-func Nox_fs_close(f *FILE) {
-	nox_fs_close(f)
-}
+func Nox_fs_close(f *FILE) { nox_fs_close(f) }
 
-func NewFileHandle(f *binfile.File) *FILE {
-	if f.Handle != nil {
-		return (*FILE)(f.Handle)
-	}
-	f.Handle = handles.NewPtr()
-	files.Lock()
-	defer files.Unlock()
-	if files.byHandle == nil {
-		files.byHandle = make(map[unsafe.Pointer]*binfile.File)
-	}
-	files.byHandle[f.Handle] = f
-	return (*FILE)(f.Handle)
-}
+func NewFileHandle(f *binfile.File) *FILE { return (*FILE)(newNativeFileHandle(f)) }
 
 //export nox_fs_access
 func nox_fs_access(path *C.char, mode_cgo int32) int32 {

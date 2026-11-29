@@ -41,11 +41,7 @@ func nox_binfile_ftell_426A50(cfile *C.FILE) int32 {
 
 //export nox_binfile_lastErr_409370
 func nox_binfile_lastErr_409370(cfile *C.FILE) int32 {
-	file := fileByHandle(cfile)
-	if file.Err != nil {
-		return int32(-1)
-	}
-	return int32(0)
+	return binfileLastErr409370(unsafe.Pointer(cfile))
 }
 
 //export nox_binfile_cryptSet_408D40
@@ -63,19 +59,7 @@ func nox_binfile_cryptSet_408D40(cfile *C.FILE, ckey_cgo int32) int32 {
 
 //export nox_binfile_fread_408E40
 func nox_binfile_fread_408E40(cbuf *C.char, sz_cgo, cnt_cgo int32, cfile *C.FILE) int32 {
-	sz := int(sz_cgo)
-	cnt := int(cnt_cgo)
-	if sz*cnt == 0 {
-		return int32(0)
-	}
-	file := fileByHandle(cfile)
-	bin := file.Bin
-	buf := unsafe.Slice((*byte)(unsafe.Pointer(cbuf)), sz*cnt)
-	n, err := bin.Read(buf)
-	if err != nil {
-		file.Err = err
-	}
-	return int32(n / sz)
+	return binfileRead408E40(unsafe.Pointer(cbuf), int(sz_cgo), int(cnt_cgo), unsafe.Pointer(cfile))
 }
 
 //export nox_binfile_fread_raw_40ADD0
@@ -112,12 +96,7 @@ func nox_binfile_fread_align_408FE0(cbuf *C.char, sz_cgo, cnt_cgo int32, cfile *
 
 //export nox_binfile_skipLine_409520
 func nox_binfile_skipLine_409520(cfile *C.FILE) int32 {
-	file := fileByHandle(cfile)
-	if err := file.Bin.SkipLine(); err != nil {
-		binfile.Log.Println(err)
-		return int32(-1)
-	}
-	return int32(0)
+	return binfileSkipLine409520(unsafe.Pointer(cfile))
 }
 
 //export nox_binfile_fseek_409050

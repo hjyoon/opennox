@@ -220,15 +220,6 @@ func skipMonsterBinLine(readByte func() (byte, error)) error {
 	}
 }
 
-func isLegacyTokenSpace(b byte) bool {
-	switch b {
-	case ' ', '\t', '\n', '\r', '\v', '\f':
-		return true
-	default:
-		return false
-	}
-}
-
 func copyMonsterString(dst []byte, value string) error {
 	if strings.EqualFold(value, "NULL") {
 		value = ""

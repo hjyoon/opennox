@@ -324,3 +324,11 @@ func ConsoleKick(index, count int, token func(int) *uint16) bool {
 	}
 	return true
 }
+
+func ConsoleTeam(_, count int, _ func(int) *uint16) bool {
+	if count != 2 {
+		return false
+	}
+	Nox_xxx_wndGuiTeamCreate_4185B0()
+	return true
+}

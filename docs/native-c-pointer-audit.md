@@ -4839,6 +4839,17 @@ Go 1.27.4 strict collision and velocity tests passed against the original
 references. The stock player completed the linked elevator round trip and
 the FlagBall charges retained damage, drops and the expected screens.
 
+### Go team assignment and quest observer recovery
+
+The map team entry points now choose and initialize teams in Go, assign
+and toggle flags, and recover Quest observers. Raw UTF-16 team names,
+existing team slots, and the first nearest or least populated choices
+retain their legacy behavior. The dedicated team command uses the same
+creation path as the native entry.
+
+Go 1.27.4 strict flag, team and observer tests passed. The stock FlagBall
+scenario matched all three screens and Quest advanced to the second map.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -32,28 +32,12 @@ func sub_418830(team *nox_team_t, id C.int) {
 
 //export sub_4189D0
 func sub_4189D0() *nox_team_t {
-	world := GetServer().S()
-	minimum := 32
-	var selected *server.Team
-	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
-		count := countTeamPlayers418BC0(world, team)
-		if count < minimum {
-			minimum = count
-			selected = team
-		}
-	}
-	return (*nox_team_t)(selected.C())
+	return (*nox_team_t)(teamWithFewestPlayers4189D0().C())
 }
 
 //export sub_418A10
 func sub_418A10() *nox_team_t {
-	world := GetServer().S()
-	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
-		if team.Ind60() == 0 {
-			return (*nox_team_t)(team.C())
-		}
-	}
-	return (*nox_team_t)(world.Teams.Create(0).C())
+	return (*nox_team_t)(teamWithoutInd60418A10().C())
 }
 
 //export sub_418A40

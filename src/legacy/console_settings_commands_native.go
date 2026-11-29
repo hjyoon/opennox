@@ -27,11 +27,7 @@ func callNativeConsoleCommand(command consoleCommand, i, n C.int, tokens **wchar
 
 //export nox_cmd_offonly1
 func nox_cmd_offonly1(i, n C.int, tokens **C.wchar2_t) C.int {
-	if n != 2 {
-		return 0
-	}
-	Nox_xxx_wndGuiTeamCreate_4185B0()
-	return 1
+	return callNativeConsoleCommand(ConsoleTeam, i, n, tokens)
 }
 
 //export nox_cmd_set_net_debug

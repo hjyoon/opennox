@@ -1,11 +1,5 @@
 package legacy
 
-/*
-#include "GAME3_2.h"
-
-*/
-import "C"
-
 import "github.com/opennox/opennox/v1/server"
 
 func questObserverReadyPlayer4D7150(unit *server.Object) *server.Player {
@@ -21,8 +15,7 @@ func questObserverReadyPlayer4D7150(unit *server.Object) *server.Player {
 	return player
 }
 
-//export sub_4D7150
-func sub_4D7150() {
+func Sub_4D7150() {
 	if legacyWords.dword_5d4594_1556144 == 0 || gameFrame() <= uint32(legacyWords.dword_5d4594_1556144) {
 		return
 	}

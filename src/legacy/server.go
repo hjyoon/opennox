@@ -137,9 +137,6 @@ func Sub_519710(a1 unsafe.Pointer) int {
 func Nox_xxx_reconAttempt_41E390() {
 	nox_xxx_reconAttempt_41E390()
 }
-func Sub_4D7150() {
-	sub_4D7150()
-}
 func Sub_50D890() {
 	C.sub_50D890()
 }
@@ -191,12 +188,6 @@ func Nox_xxx_mapInfoSetFlagball_417F30() int {
 }
 func Nox_xxx_mapInfoSetKotr_4180D0() int {
 	return int(C.nox_xxx_mapInfoSetKotr_4180D0())
-}
-func Nox_xxx_teamAssignFlags_418640() {
-	nox_xxx_teamAssignFlags_418640()
-}
-func Nox_xxx_toggleAllTeamFlags_418690(a1 int) {
-	nox_xxx_toggleAllTeamFlags_418690(C.int(a1))
 }
 
 func Sub_50D7E0() {

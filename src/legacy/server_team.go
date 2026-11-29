@@ -1,0 +1,127 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/libs/object"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func Nox_xxx_teamAssignFlags_418640() { assignTeamFlags(GetServer().S(), false) }
+
+func assignTeamFlags(world *server.Server, rename bool) {
+	for flag := world.Objs.First(); flag != nil; flag = flag.Next() {
+		if !flag.Class().Has(object.ClassFlag) {
+			continue
+		}
+		team := world.Teams.ByID(flag.TeamVal.ID)
+		if team == nil {
+			continue
+		}
+		index := server.TeamMaterialObjectIndex4ECBD0(flag)
+		if rename {
+			if title := alloc.InternCString16(world.Teams.TeamTitle(server.TeamColor(index))); title != nil {
+				team.SetNameUTF16(title, 1)
+			}
+			team.ColorInd = server.TeamColor(index)
+			sub4184D0Native(team)
+		} else {
+			team.ColorInd = server.TeamColor(index)
+		}
+		team.Field_72 = unsafe.Pointer(flag)
+	}
+}
+
+func Nox_xxx_wndGuiTeamCreate_4185B0() {
+	world := GetServer().S()
+	noxflags.SetGamePlay(noxflags.GameplayFlag4)
+	world.Teams.Create(0)
+	world.Teams.Create(0)
+	assignTeamFlags(world, true)
+}
+
+func Nox_xxx_toggleAllTeamFlags_418690(on int) {
+	world := GetServer().S()
+	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
+		if flag := (*server.Object)(team.Field_72); flag != nil {
+			if on != 0 {
+				objectSetOnRuntime4E75B0(flag)
+			} else {
+				objectSetOffRuntime4E7600(flag)
+			}
+		}
+	}
+}
+
+func teamWithFewestPlayers4189D0() *server.Team {
+	world := GetServer().S()
+	minimum := 32
+	var selected *server.Team
+	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
+		count := countTeamPlayers418BC0(world, team)
+		if count < minimum {
+			minimum = count
+			selected = team
+		}
+	}
+	return selected
+}
+
+func teamWithoutInd60418A10() *server.Team {
+	world := GetServer().S()
+	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
+		if team.Ind60() == 0 {
+			return team
+		}
+	}
+	return world.Teams.Create(0)
+}
+
+func Sub_4DF3C0(player *server.Player) {
+	if player == nil || player.PlayerUnit == nil {
+		return
+	}
+	unit := player.PlayerUnit
+	world := GetServer().S()
+	settings := sub416640Native()
+	if sub40A740Native() == 0 && !noxflags.HasGame(noxflags.GameFlag16) {
+		if world.Teams.Count() != 0 {
+			if team := teamWithFewestPlayers4189D0(); team != nil && !unit.TeamVal.Has() {
+				Nox_xxx_createAtImpl_4191D0(team.ID(), &unit.TeamVal, 1, int(unit.NetCode), 1)
+			}
+		}
+		return
+	}
+	if player.Field2068 == 0 {
+		return
+	}
+
+	team := world.Teams.ByXxx(int(int32(player.Field2068)))
+	if team == nil {
+		maximum := *(*byte)(unsafe.Add(settings, 52))
+		objective := noxflags.GameModeCTF | noxflags.GameModeFlagBall
+		if noxflags.HasGame(objective) ||
+			noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayFlag4) {
+			maximum = min(maximum, 2)
+		}
+		if sub417DE0Native() >= maximum ||
+			noxflags.HasGame(objective) && int32(sub417DE0Native()) >= sub417DC0Native() {
+			return
+		}
+		record := teamWithoutInd60418A10()
+		if record == nil {
+			return
+		}
+		record.SetNameUTF16(&player.Field2072[0], 0)
+		record.SetInd60(uint32(player.Field2068))
+		team = record
+		sub4184D0Native(team)
+	}
+	if unit.TeamVal.Has() {
+		Sub_4196D0(unit.TeamVal.C(), team.C(), int(unit.NetCode), 0)
+	} else {
+		Nox_xxx_createAtImpl_4191D0(team.ID(), &unit.TeamVal, 1, int(unit.NetCode), 0)
+	}
+}

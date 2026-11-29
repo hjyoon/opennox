@@ -41,7 +41,6 @@ import (
 
 var (
 	gameLog                           = log.New("game")
-	mapLog                            = log.New("map")
 	Nox_common_checkMapFile           func(name string) error
 	Nox_xxx_mapReadSection_426EA0     func(a1 unsafe.Pointer, name string) (bool, error)
 	Nox_xxx_mapWriteSectionsMB_426E20 func(a1 unsafe.Pointer) int

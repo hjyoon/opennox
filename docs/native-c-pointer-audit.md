@@ -3226,6 +3226,23 @@ passes the strict quest, cursor, and input tests. The Options replay
 passes 226 checks, and Solo Quest reaches its second stage through
 the stock exit.
 
+### Inventory stream and object type lookup
+
+The original inventory reader at `4F3E30` tests the signed count
+before fetching the owner. Its version comparison at `4F3E51` selects
+the object type table at version 60. The Go inventory reader, encrypted
+stream helpers, and type lookup hook now build with cgo disabled. The
+public C export delegates to the same reader with 16-bit version and
+signed 32-bit count.
+
+The cgo-disabled check passes zero and both negative count boundaries
+before any global service is resolved. The strict transfer tests pass
+with the legacy name and type-table cases, recursive transfer,
+insertion order, and failure boundaries. The client replay creates an
+isolated stock autosave, restarts, selects it, and moves the reloaded
+Warrior. At this step the complete cgo-disabled server build reports
+390 unresolved references across 270 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

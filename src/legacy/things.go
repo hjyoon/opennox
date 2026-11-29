@@ -20,13 +20,12 @@ import (
 )
 
 var (
-	Sub_42BFB0             func()
-	Nox_xxx_objectTOCgetTT func(a1 uint16) int
-	Sub_42C310             func(a1 int, a2 uint16)
-	Sub_42C2E0             func(a1 int) uint16
-	Sub_42C300             func() uint16
-	Sub_42BFE0             func()
-	Sub_4E3AD0             func(ind int) int
+	Sub_42BFB0 func()
+	Sub_42C310 func(a1 int, a2 uint16)
+	Sub_42C2E0 func(a1 int) uint16
+	Sub_42C300 func() uint16
+	Sub_42BFE0 func()
+	Sub_4E3AD0 func(ind int) int
 )
 
 //export sub_42BFB0

@@ -4183,6 +4183,19 @@ Go 1.27.4 ran the Go-only abort child on macOS and cross-compiled the child
 test for Windows amd64. The existing linked CRT control and invalid-list
 cases also passed with `cgocheck2` and `checkptr=2`.
 
+### Centered message storage and formatting
+
+Centered messages now write the same three-slot UTF-16 ring from Go, with
+the original modulo, expiry tick, suppression byte, and bounded formatting.
+The linked C export and C item-state access expose the same native owner.
+The native build checks the item record size and centered-index offset.
+
+Go 1.27.4 strict pointer tests passed the original clear and draw cases and
+the actual client score and match-winner packet dispatchers. The hosted
+FlagBall player join ran through the centered-text path. The standalone
+Quest title declaration fixture passed at O0 and O2. Its sanitizer subprocesses
+hit the existing 10-second limits on both the prior branch and this port.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

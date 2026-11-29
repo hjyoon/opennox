@@ -11,29 +11,15 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const centerMessageWords = 318
+func init() {
+	centerMessageMemory = game1CenterMemory
+}
 
 //export nox_xxx_printCentered_445490
 func nox_xxx_printCentered_445490(text *C.wchar2_t) {
-	if text == nil {
-		return
-	}
-	index := clientItemStorage.center_message_index + 1
-	if index >= 3 {
-		index = 0
-	}
-	clientItemStorage.center_message_index = index
-	offset := 644 * uintptr(index)
-	destination := (*[centerMessageWords]uint16)(game1CenterMemory(0x5D4594, 823804+offset))
-	alloc.StrCopyZero16P(destination[:], (*uint16)(unsafe.Pointer(text)))
-	*(*uint32)(game1CenterMemory(0x5D4594, 824440+offset)) = gameFrame() + 4*gameFPS() + gameFPS()
-	*(*byte)(game1CenterMemory(0x5D4594, 824444+offset)) = 0
-	format := nox_strman_loadString_40F1D0(internCStr("systemmsg"), nil,
-		internCStr(`C:\NoxPost\src\Client\Gui\guimsg.c`), 69)
-	consolePrintRed(format, formatValue{text: unsafe.Pointer(text)})
+	printCenteredText445490((*uint16)(unsafe.Pointer(text)))
 }
 
 func centerMessageWithNumber(format *wchar2_t, value C.int) {

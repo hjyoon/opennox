@@ -9,7 +9,6 @@ import "C"
 import "github.com/opennox/libs/console"
 
 var (
-	GetConsole                     func() *console.Console
 	Nox_gui_console_flagXxx_451410 func() int
 	Nox_gui_console_Hide_4512B0    func() int
 )

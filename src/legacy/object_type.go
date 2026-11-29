@@ -7,9 +7,6 @@ package legacy
 #include "GAME4_3.h"
 #include "GAME5.h"
 #include "xfer_invlight_4f5aa0.h"
-
-int nox_xxx_damageDefaultProc_4E0B30_go(nox_object_t* target, nox_object_t* source,
-	nox_object_t* weapon, int damage, int damage_type);
 */
 import "C"
 import (
@@ -19,8 +16,6 @@ import (
 )
 
 func init() {
-	server.DefaultDamage = C.nox_xxx_damageDefaultProc_4E0B30_go
-	server.DefaultDamageSound = C.nox_xxx_soundDefaultDamageSound_532E20
 	server.DefaultXfer = C.nox_xxx_XFerDefault_4F49A0
 }
 

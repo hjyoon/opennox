@@ -4502,6 +4502,22 @@ legacy with cgo disabled in both modes. Original data scenarios passed 21
 trap/projectile and target combinations, two harpoon NPC damage checks,
 and repeated FlagBall charge damage, drop, cooldown, and screen assertions.
 
+### Go object damage and guard dispatch
+
+The object loader now registers 11 damage routines and two damage sound
+identities in both builds. The native ABI uses the original entry addresses.
+Both builds use typed object arguments and signed damage and type words.
+The player guard keeps its 32-bit fallback, shield selection, armor
+coefficient reads, and item wear order. The generator continues to use the
+active server and its script callback.
+
+The strict Go 1.27.4 damage, armor, and defend tests passed in legacy and
+server. The original-entry initial-memory comparison covered 1,038 cases
+and 158,814 reads on each side through the C worker and Go adapter.
+Stock play verified shield and player HP loss, armor report cache and
+client values through two equip/dequip cycles, and the two powder barrel
+explosions against player, monster, and NPC targets.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

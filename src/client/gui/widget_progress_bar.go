@@ -89,14 +89,14 @@ func progressBarDraw(win *Window, draw *WindowData) int {
 	if textColor := draw.TextColor(); textColor.Color32() != noxcolor.Transparent32RGBA5551 {
 		if win.GetFlags().Has(StatusSmoothText) {
 			r.SetTextSmooting(true)
-			defer r.SetTextSmooting(false)
 		}
 		text := fmt.Sprintf("%d%%", progressBarValue(win))
 		font := draw.Font()
-		textSize := r.GetStringSizeWrapped(font, text, 0)
-		textPos := image.Pt(pos.X+(sz.X-textSize.X)/2, pos.Y+(sz.Y-textSize.Y)/2+1)
+		textSize := r.GetStringSizeWrapped(font, text, 64)
+		textPos := image.Pt(pos.X+sz.X/2-textSize.X/2, pos.Y+sz.Y/2-textSize.Y/2+1)
 		r.Data().SetTextColor(textColor)
 		r.DrawStringWrapped(font, text, image.Rectangle{Min: textPos, Max: textPos.Add(image.Pt(sz.X, 0))})
+		r.SetTextSmooting(false)
 	}
 	if border := draw.EnabledColor(); border.Color32() != noxcolor.Transparent32RGBA5551 {
 		r.DrawBorder(pos.X, pos.Y, sz.X, sz.Y, border)

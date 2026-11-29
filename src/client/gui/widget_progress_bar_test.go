@@ -1,9 +1,13 @@
 package gui
 
 import (
+	"image"
+	"image/color"
 	"math"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/libs/noximage"
 )
 
 func TestProgressBarNativeParentAndValue(t *testing.T) {
@@ -56,5 +60,51 @@ func TestProgressBarNativeRejectsWrongStyle(t *testing.T) {
 
 	if win := NewProgressBarRaw(g, nil, 0, 0, 0, 100, 10, &WindowData{}); win != nil {
 		t.Fatalf("NewProgressBarRaw returned %p for non-progress style", win)
+	}
+}
+
+func TestProgressBarTextUsesOriginalCenterAndSmoothing(t *testing.T) {
+	r := listBoxTestRender(t)
+	g := New(r)
+	defer g.alloc.Free()
+
+	draw := WindowData{Style: StyleProgressBar}
+	draw.SetBackgroundColor(color.Transparent)
+	draw.SetHighlightColor(color.Transparent)
+	draw.SetEnabledColor(color.Transparent)
+	draw.SetTextColor(color.White)
+	draw.SetFont(r.Fonts.FontPtrByName("default"))
+	font := r.Fonts.DefaultFont()
+	const text = "0%"
+	size := r.GetStringSizeWrapped(font, text, 64)
+	if size.X%2 == 0 && size.Y%2 == 0 {
+		t.Fatalf("test label measures %v, want odd width or height", size)
+	}
+
+	win := NewProgressBarRaw(g, nil, 0, 20, 25, 120, 36, &draw)
+	if win == nil {
+		t.Fatal("cannot create progress bar")
+	}
+	following := image.Rect(20, 90, 140, 90)
+
+	expected := noximage.NewImage16(r.Data().Rect3())
+	r.SetPixBuffer(expected)
+	r.Data().SetTextColor(draw.TextColor())
+	r.SetTextSmooting(true)
+	// The original truncates each half before subtracting them.
+	origin := image.Pt(20+60-size.X/2, 25+18-size.Y/2+1)
+	r.DrawStringWrapped(font, text, image.Rectangle{Min: origin, Max: origin.Add(image.Pt(120, 0))})
+	r.SetTextSmooting(false)
+	r.DrawStringWrapped(font, text, following)
+
+	actual := noximage.NewImage16(r.Data().Rect3())
+	r.SetPixBuffer(actual)
+	r.SetTextSmooting(true)
+	win.Draw()
+	r.DrawStringWrapped(font, text, following)
+	for i, want := range expected.Pix {
+		if got := actual.Pix[i]; got != want {
+			t.Fatalf("pixel %d = %#x, want %#x for %q measured at %v", i, got, want, text, size)
+		}
 	}
 }

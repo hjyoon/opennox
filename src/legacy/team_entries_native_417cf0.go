@@ -135,12 +135,10 @@ func sub4184D0Native(team *server.Team) {
 	}
 	rt := teamEntriesCurrent417CF0()
 	rt.Prepare(team)
-	p := team.C()
-	header, size := teamDescriptorHeader((*nox_team_t)(p), rt.Flag512)
+	header, size := teamDescriptorHeader(team, rt.Flag512)
 	allocation := rt.Alloc(uintptr(size))
 	defer func() { rt.Free(allocation); runtime.KeepAlive(team) }()
 	packet := unsafe.Slice((*byte)(allocation), size)
-	copy(packet, header[:])
-	copy(packet[18:], unsafe.Slice((*byte)(p), size-18))
+	writeTeamDescriptor(packet, header, team)
 	rt.Send(allocation, size)
 }

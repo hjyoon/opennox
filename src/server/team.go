@@ -582,6 +582,16 @@ func (t *Team) Name() string {
 	return alloc.GoString16S(t.name[:])
 }
 
+// NameUTF16 returns the first code unit of the original team record.
+func (t *Team) NameUTF16() *uint16 {
+	return &t.name[0]
+}
+
+// NameMode returns the original mode word stored alongside the team name.
+func (t *Team) NameMode() uint32 {
+	return t.field_68
+}
+
 func (t *Team) ID() TeamID {
 	return t.IDVal
 }

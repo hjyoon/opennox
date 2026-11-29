@@ -4160,6 +4160,18 @@ entry, original startup precision fixtures, x87 rounding, carry accumulation,
 and health-band refresh decisions. The stock spider/shield and Fireball
 scenarios passed through the live server and client damage paths.
 
+### Team descriptor packets
+
+The team roster and broadcast entries use the same Go header encoder and
+copy the original UTF-16 code units from the team owner. The 18-byte prefix
+retains the full team word, signed lessons bits, status, and mode bytes.
+The mode callback still runs after those reads and before the name scan.
+
+Go 1.27.4 with `cgocheck2` and `checkptr=2` passed the linked roster entry
+and the eight retained native-C packet cases, including callback mutations,
+packet allocation, and release. The stock FlagBall scenario created both
+teams and joined the host through the normal network request.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

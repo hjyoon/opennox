@@ -12,7 +12,6 @@ import (
 
 	"github.com/opennox/libs/noxnet/netmsg"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -133,34 +132,10 @@ func nox_xxx_objGetTeamByNetCode_418C80(code C.int) *C.nox_object_team_t {
 	return (*C.nox_object_team_t)(unsafe.Pointer(teamObjectByNetCode418C80(uint32(code))))
 }
 
-func teamDescriptorHeader(team *nox_team_t, coopTeam func() bool) (header [18]byte, size int) {
-	// GAME.EXE reads these fields before checking the mode and scanning the name.
-	binary.LittleEndian.PutUint32(header[6:10], uint32(team.field_60))
-	binary.LittleEndian.PutUint32(header[2:6], uint32(team.field_57))
-	header[0] = byte(netmsg.MSG_TEAM_MSG)
-	binary.LittleEndian.PutUint32(header[10:14], uint32(team.lessons))
-	header[16], header[17] = byte(team.def_ind), byte(team.field_68)
-	if coopTeam() {
-		header[14] = 1
-	}
-	header[15] = byte(alloc.StrLen((*uint16)(unsafe.Pointer(team))))
-	return header, len(header) + 2*int(header[15])
-}
-
-func sendTeamDescriptor4197C0(team *nox_team_t, recipient C.int) {
-	header, size := teamDescriptorHeader(team, func() bool {
-		return noxflags.HasGame(noxflags.GameModeCoopTeam)
-	})
-	var packet [18 + 2*255]byte
-	copy(packet[:], header[:])
-	copy(packet[len(header):size], unsafe.Slice((*byte)(unsafe.Pointer(team)), size-len(header)))
-	sendImportantPacketBytes(recipient, packet[:size], true, true)
-}
-
 //export sub_4197C0
 func sub_4197C0(name *C.wchar2_t, recipient C.int) {
 	if name != nil {
-		sendTeamDescriptor4197C0((*nox_team_t)(unsafe.Pointer(name)), recipient)
+		sendTeamDescriptor4197C0((*server.Team)(unsafe.Pointer(name)), int32(recipient))
 	}
 }
 
@@ -188,7 +163,7 @@ func sub_4DF2E0(recipient C.int) {
 	}
 	world := GetServer().S()
 	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
-		sendTeamDescriptor4197C0((*nox_team_t)(team.C()), recipient)
+		sendTeamDescriptor4197C0(team, int32(recipient))
 		for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
 			if world.Teams.ContainsObject(&unit.TeamVal, team.ID()) {
 				sendTeamMember4198A0(world, &unit.TeamVal, recipient, unit.NetCode)

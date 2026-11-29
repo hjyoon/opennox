@@ -116,10 +116,12 @@ func TestStartupPauseNativeDefaults4134D0(t *testing.T) {
 	t.Run("typed_focus_registration", func(t *testing.T) {
 		spSaveCells4134D0(t)
 		cfixture.StartupPauseFixtureFocusBegin4134D0()
-		defer cfixture.StartupPauseFixtureFocusEnd4134D0()
 		previousFocus := windowFocused
 		windowFocused = true
-		defer func() { windowFocused = previousFocus }()
+		defer func() {
+			cfixture.StartupPauseFixtureFocusEnd4134D0()
+			windowFocused = previousFocus
+		}()
 		var pauses []uint32
 		pauseState := uint32(0x80000000)
 		o := &startupPauseObserver4134D0{Service: func(site uint32, args []startupPauseArg4134D0) (uint32, bool) {

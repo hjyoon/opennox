@@ -3,6 +3,7 @@ package legacy
 /*
 #include <stdint.h>
 #include "cgo_const.h"
+#include "GAME1.h"
 */
 import "C"
 import "unsafe"
@@ -31,4 +32,11 @@ func sub_4139B0() C.int { return C.int(sub4139B0Native()) }
 //export sub_413F60
 func sub_413F60(a, b *C.nox_cgo_const_void) C.int {
 	return C.int(sub413F60Native(unsafe.Pointer(a), unsafe.Pointer(b)))
+}
+
+func startupPauseCallback4134D0(kind uint32) unsafe.Pointer {
+	if kind == 1 {
+		return unsafe.Pointer(C.sub_413900)
+	}
+	return unsafe.Pointer(C.sub_4138E0)
 }

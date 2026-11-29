@@ -38,7 +38,6 @@ var (
 	Sub_480860                           func(dst, src []uint16, w int, a4p, a5p []uint32)
 	Sub_473970                           func(a1 image.Point) image.Point
 	Nox_client_isConnected               func() bool
-	Nox_video_inFadeTransition_44E0D0    func() int
 )
 
 var (

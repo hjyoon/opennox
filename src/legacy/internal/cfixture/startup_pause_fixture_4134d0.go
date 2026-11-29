@@ -7,6 +7,7 @@ package cfixture
 #define ptr_5D4594_754092 (nox_world_owner_storage()->focus_secondary)
 #define ptr_5D4594_754092_cnt (nox_world_owner_storage()->focus_secondary_count)
 #include "GAME1.h"
+void sub_42EDC0(void);
 #include "defs.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -54,7 +55,7 @@ static int sp_fixture_focus_record_4134d0(int kind,int index) {
     return p[index].fnc==(kind==1?sub_413900:sub_4138E0) && p[index].field_4==0 && strcmp(p[index].name,"Pause")==0;
 }
 static void sp_fixture_focus_end_4134d0(void) {
-    free(ptr_5D4594_754088);free(ptr_5D4594_754092);
+    sub_42EDC0();
     ptr_5D4594_754088=sp_focus_saved_4134d0.a;ptr_5D4594_754092=sp_focus_saved_4134d0.b;
     ptr_5D4594_754088_cnt=sp_focus_saved_4134d0.na;ptr_5D4594_754092_cnt=sp_focus_saved_4134d0.nb;
 }

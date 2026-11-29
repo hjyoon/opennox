@@ -1,18 +1,11 @@
 package legacy
 
-/*
-#include "GAME1.h"
-#include "GAME1_3.h"
-#include "GAME2.h"
-#include "client__io__win95__focus.h"
-*/
-import "C"
-
 import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/music"
 )
 
 var startupPauseNames4134D0 = func() *[2][6]byte {
@@ -43,12 +36,6 @@ func startupPauseDefaultCell4134D0(field int) unsafe.Pointer {
 	}
 }
 func startupPauseDefaultBuffer4134D0() unsafe.Pointer { return memmap.PtrOff(0x5D4594, 251636) }
-func startupPauseCallback4134D0(kind uint32) unsafe.Pointer {
-	if kind == 1 {
-		return unsafe.Pointer(C.sub_413900)
-	}
-	return unsafe.Pointer(C.sub_4138E0)
-}
 func startupPauseString4134D0(kind uint32) unsafe.Pointer {
 	if kind == 1 {
 		return unsafe.Pointer(&startupPauseNames4134D0[0][0])
@@ -58,20 +45,30 @@ func startupPauseString4134D0(kind uint32) unsafe.Pointer {
 func startupPauseDefaultService4134D0(site uint32, args []startupPauseArg4134D0) uint32 {
 	switch site {
 	case 0x4137f3:
-		sub_43DBE0()
+		MusicModule.Sub_43DBE0()
 	case 0x4138e0:
-		return uint32(nox_xxx_checkGameFlagPause_413A50())
+		return uint32(checkPauseNative413A50())
 	case 0x413900:
-		return uint32(nox_video_inFadeTransition_44E0D0())
+		return uint32(Nox_video_inFadeTransition_44E0D0())
 	case 0x4138ec, 0x413914:
-		sub_413A00(int32(args[0].Word))
+		Sub_413A00(int(int32(args[0].Word)))
 	case 0x41392e, 0x413941:
 		kind := args[0].Word
-		callback := C.nox_focus_callback(startupPauseCallback4134D0(kind))
-		name := (*C.nox_focus_name)(startupPauseString4134D0(kind))
-		sub_42EBB0(C.uint(kind), callback, 0, name)
+		identity := startupPauseCallback4134D0(kind)
+		label := (*byte)(startupPauseString4134D0(kind))
+		registerFocusCallback(kind, identity, 0, label)
 	default:
 		panic("unknown startup/pause service")
 	}
 	return 0 // void services have no original physical EAX contract.
+}
+
+var (
+	MusicModule                       *music.Module
+	Nox_video_inFadeTransition_44E0D0 func() int
+)
+
+func init() {
+	focusHandlers.Register(startupPauseCallback4134D0(1), sub413900Native)
+	focusHandlers.Register(startupPauseCallback4134D0(2), sub4138E0Native)
 }

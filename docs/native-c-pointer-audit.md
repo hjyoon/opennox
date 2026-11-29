@@ -3994,6 +3994,19 @@ references across 113 names.
   A stock Conjurer opened the book and verified four spell defaults
   through the actual client input sequence.
 
+### Startup and pause focus dispatch
+
+- The two startup callbacks keep the identities published by GAME.EXE
+  `00413920`, their fixed-width arguments, and their `Pause` labels.
+  Registered stock callbacks dispatch in Go. C fixtures can also invoke
+  the retained ABI addresses directly.
+- Focus records keep the C layout and reload the live array after a
+  callback can append a record. The startup fixture uses the production
+  release entry for Go-owned records and restores the saved focus state.
+- Startup, pause, focus reentry, and GUI input capture tests passed
+  under strict pointer checking. The stock Conjurer book and Warrior
+  campaign startup scenarios completed using the resulting binary.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

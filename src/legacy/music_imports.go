@@ -15,10 +15,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
-var (
-	MusicModule *music.Module
-)
-
 func initMusic() {
 	var (
 		dword_5d4594_816368      *uint32            = &clientAudioStorage.music_word_816368

@@ -63,6 +63,9 @@ func TestDrawableCallDrawUsesRegisteredGoCallback(t *testing.T) {
 	if got := dr.CallDraw(vp); got != 0 {
 		t.Fatalf("unregistered draw result = %d, want 0", got)
 	}
+	if got := dr.CallDrawUnchecked(vp); got != result {
+		t.Fatalf("unchecked draw result = %d, want %d", got, result)
+	}
 	const name = "TestDrawableCallDrawUsesRegisteredGoCallback"
 	RegisterDraw(name, addr, 7, nil)
 	t.Cleanup(func() {

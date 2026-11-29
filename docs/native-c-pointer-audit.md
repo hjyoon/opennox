@@ -3111,6 +3111,26 @@ The pre-port and ported builds produce identical PNG bytes with a pixel
 SHA-256 of `3295126c3ce6ef17477111edec7f92eb5982d8d9d60af6807de04cbe1fe80535`.
 The stored reference expects `f13a2f33bdbcfc866c9d456213fef15a488602033972ad4f1ea5f1f16c140f91`.
 
+### Inventory and quest preview drawable calls
+
+The original equipped weapon, alternate weapon, inventory tray, and
+potion slot call drawable offset 300 at `465D91`, `462676`,
+`4645E4`, and `471AE9`. The quest guide at `44F300` calls the same
+slot for its icons, beginning at `44F47C`. These callers now use the
+typed Go draw dispatch. Each inventory caller retains its nil slot
+check, and the quest guide takes the raw slot path. The inventory
+viewport export and native callers refresh the same viewport record
+from the 13 PE32 words.
+
+The strict pointer tests pass for the quest draw hook, including a
+drawable carrying Go-owned data, and for the inventory and quest
+fixtures. The Warrior inventory clipping replay matches all five
+screen references. The Solo Quest replay dismisses the guide and
+advances through the stock exit to the second stage. A differential
+host replay captures identical PNGs for opening the inventory,
+dragging the item, and dropping it. The replay uses separate temporary
+scenario directories for these captures.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

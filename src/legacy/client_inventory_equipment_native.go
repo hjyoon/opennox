@@ -15,7 +15,6 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 //export sub_461F90
@@ -188,7 +187,7 @@ func sub_4625D0(win *C.nox_window, draw *C.nox_window_data) C.int {
 		item.pos.x = C.intptr_t(x + w/2)
 		item.pos.y = C.intptr_t(y + h/2)
 		if item.draw_func != nil {
-			ccall.CallIntPtr2(unsafe.Pointer(item.draw_func), unsafe.Pointer(nox_client_inventory_viewport_native()), unsafe.Pointer(item))
+			asDrawable(item).CallDrawUnchecked(inventoryViewportNative())
 		}
 	}
 	if key := sub_42E8E0(35, 1); key != nil {

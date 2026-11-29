@@ -9,8 +9,6 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 var (
@@ -28,8 +26,7 @@ func sub_465D50_draw(win *C.nox_window) C.int {
 	if item := sub_4615C0(); item != nil {
 		item.pos.x, item.pos.y = C.intptr_t(x+51), C.intptr_t(y+81)
 		if item.draw_func != nil {
-			viewport := nox_client_inventory_viewport_native()
-			ccall.CallIntPtr2(unsafe.Pointer(item.draw_func), unsafe.Pointer(viewport), unsafe.Pointer(item))
+			asDrawable(item).CallDrawUnchecked(inventoryViewportNative())
 		}
 	} else if legacyWords.dword_5d4594_1062496 == 0 && legacyPointers.inventoryDragItem == nil {
 		nox_client_drawImageAt_47D2C0(inventoryImages[C.NOX_INV_IMG_FIST], int32(x+21), int32(y+50))

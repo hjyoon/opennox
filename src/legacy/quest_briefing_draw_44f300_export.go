@@ -14,7 +14,6 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 func questBriefingBlinkSlot44F300() *uint32 {
@@ -65,9 +64,7 @@ func questBriefingDrawNativeHooks44F300(draw *gui.WindowData) questBriefingDrawH
 				int(y+int32(vp.World.Min.Y)-int32(vp.Screen.Min.Y)))
 		},
 		drawDrawable: func(vp *noxrender.Viewport, dr *client.Drawable) {
-			// Keep the actual indirect call contract; CallDraw's additional
-			// nil/callability guards are not part of this original body.
-			ccall.CallIntPtr2(dr.DrawFuncPtr, vp.C(), dr.C())
+			dr.CallDrawUnchecked(vp)
 		},
 		frame:      gameFrame,
 		loadBlink:  func() uint32 { return *questBriefingBlinkSlot44F300() },

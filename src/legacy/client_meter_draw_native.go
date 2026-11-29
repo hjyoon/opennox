@@ -14,7 +14,6 @@ import (
 
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 func meterWindowPosition(win *C.nox_window) (C.int, C.int) {
@@ -159,7 +158,7 @@ func nox_xxx_guiBottleSlotDrawFn_471A80(win *C.nox_window, _ *C.nox_window_data)
 		if drawable.draw_func != nil {
 			drawable.pos.x, drawable.pos.y = C.intptr_t(x+14), C.intptr_t(y+15)
 			viewport := legacyViewportFromWords32(memmap.PtrT[[13]uint32](0x5D4594, 1091908))
-			ccall.CallIntPtr2(unsafe.Pointer(drawable.draw_func), viewport.C(), unsafe.Pointer(drawable))
+			asDrawable(drawable).CallDrawUnchecked(&viewport)
 		}
 		var buffer [16]uint16
 		nox_xxx_drawSetTextColor_434390(int32(renderPalette.white))

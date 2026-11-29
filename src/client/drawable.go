@@ -822,6 +822,12 @@ func (s *Drawable) CallDraw(vp *noxrender.Viewport) int {
 	if s == nil || vp == nil || !drawableDrawFuncCallable(s.DrawFuncPtr) {
 		return 0
 	}
+	return s.CallDrawUnchecked(vp)
+}
+
+// CallDrawUnchecked dispatches the raw callback slot for legacy callers with
+// their own eligibility rules.
+func (s *Drawable) CallDrawUnchecked(vp *noxrender.Viewport) int {
 	if draw := drawFuncsGo[s.DrawFuncPtr]; draw != nil {
 		return int(draw(vp, s))
 	}

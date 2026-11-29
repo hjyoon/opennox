@@ -14,7 +14,6 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 //export nox_xxx_inventoryDrawAllMB_463430
@@ -207,7 +206,7 @@ func clientInventoryDrawTrayCell(cell *C.nox_inventory_cell_t, x, y int32, buffe
 	nox_client_drawEnableAlpha_434560(0)
 	drawable.pos.x, drawable.pos.y = C.intptr_t(x+25), C.intptr_t(y+25)
 	if drawable.draw_func != nil {
-		ccall.CallIntPtr2(unsafe.Pointer(drawable.draw_func), unsafe.Pointer(nox_client_inventory_viewport_native()), unsafe.Pointer(drawable))
+		asDrawable(drawable).CallDrawUnchecked(inventoryViewportNative())
 	}
 	item := drawableItemData(drawable)
 	if inventoryState.mode == 6 {

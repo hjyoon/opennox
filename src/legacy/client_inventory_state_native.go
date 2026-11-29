@@ -39,9 +39,13 @@ func legacyViewportFromWords32(words *[13]uint32) noxrender.Viewport {
 
 //export nox_client_inventory_viewport_native
 func nox_client_inventory_viewport_native() *C.nox_const_inventory_viewport {
+	return (*C.nox_const_inventory_viewport)(inventoryViewportNative().C())
+}
+
+func inventoryViewportNative() *noxrender.Viewport {
 	words := memmap.PtrT[[13]uint32](0x5D4594, 1049732)
 	*clientInventoryViewport = legacyViewportFromWords32(words)
-	return (*C.nox_const_inventory_viewport)(clientInventoryViewport.C())
+	return clientInventoryViewport
 }
 
 //export nox_client_inventory_get_dragged

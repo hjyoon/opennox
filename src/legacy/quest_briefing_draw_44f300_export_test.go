@@ -43,6 +43,29 @@ func TestQuestBriefingDraw44F300CEntryFullPointersAndReturn(t *testing.T) {
 	}
 }
 
+func TestQuestBriefingDraw44F300DispatchesNativeDrawable(t *testing.T) {
+	vp := &noxrender.Viewport{}
+	data := 42
+	dr := &client.Drawable{
+		DrawFuncPtr: Get_nox_thing_debug_draw(),
+		DrawData:    unsafe.Pointer(&data),
+	}
+	previous := Nox_thing_debug_draw
+	t.Cleanup(func() { Nox_thing_debug_draw = previous })
+	calls := 0
+	Nox_thing_debug_draw = func(gotVP *noxrender.Viewport, gotDR *client.Drawable) int {
+		if gotVP != vp || gotDR != dr || gotDR.DrawData != unsafe.Pointer(&data) {
+			t.Fatalf("wrong draw arguments: %p, %p", gotVP, gotDR)
+		}
+		calls++
+		return 1
+	}
+	questBriefingDrawNativeHooks44F300(nil).drawDrawable(vp, dr)
+	if calls != 1 {
+		t.Fatalf("draw callback called %d times, want 1", calls)
+	}
+}
+
 func TestQuestBriefingDraw44F300NativeCEntryFieldsAndCaches(t *testing.T) {
 	slots := preserveQuestPreviewSlots44E110(t)
 	preserveQuestBriefingDraw44F300(t)

@@ -29,7 +29,7 @@ func mapgenGenerateBackdrop(theme *C.uint8_t) {
 		nox_mapgenAddOccupiedRectNative_521BC0((*C.uint8_t)(room), position, width, height)
 	}
 	selectMapgenBackdrop(theme, (*C.uint8_t)(room))
-	C.nox_mapgenGenerateRoomNative_524E00(theme, (*C.uint8_t)(room))
+	generateMapgenRoom(theme, (*C.uint8_t)(room))
 	C.nox_mapgenPopulateDecorNative_522340(theme, (*C.uint8_t)(room))
 	sub_521A10(room)
 }
@@ -59,8 +59,8 @@ func mapgenBuildRooms(theme *C.uint8_t) C.int {
 		for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
 			room := unsafe.Pointer(node)
 			if mapgenIsHall(uint32((*mapgenRoomGeometry)(room).kind)) == roomType {
-				nox_xxx_mapGenSetFlags_5235F0(C.char(-100))
-				C.nox_mapgenGenerateRoomNative_524E00(theme, (*C.uint8_t)(room))
+				setMapgenProgress(0x9c)
+				generateMapgenRoom(theme, (*C.uint8_t)(room))
 			}
 		}
 	}

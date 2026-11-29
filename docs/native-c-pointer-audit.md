@@ -5016,6 +5016,14 @@ The flood fill retains its 500-entry worklist, overflow marker, layer
 rules and original variation table. Strict brush ABI, repeatability,
 room floor and scratch tests passed.
 
+### Go tile emission and wall rebuilding
+
+Room paint now uses the Go brush and edge flood fill. Rectangle,
+beveled and irregular floor patterns keep their coordinate updates and
+random draws. Tile-triggered wall rebuild retains the original masks
+and protected flags. Strict floor pattern, room interior and wall
+tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

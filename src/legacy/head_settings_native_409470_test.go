@@ -196,10 +196,13 @@ func TestHeadSettingsStringsCurrentCAndNativePolicy(t *testing.T) {
 		t.Fatal("nil name byte-only side effect")
 	}
 	// Native-only safety domain: never run the old undefined huge strncpy.
+	// Inspect the retired cyan slot while safe builds guard ordinary access.
+	retiredColor := memmap.BlobByAddr(0x85b3fc).Data[116:120]
 	for _, s := range []string{"dir\\x", "dir\\", "dir\\" + strings.Repeat("b", 120) + ".map"} {
 		headSettingsRestore409470(initial)
 		p := headSettingsString409470(t, s, false)
-		guard := bytes.Clone(unsafe.Slice((*byte)(memmap.PtrOff(0x85b3fc, 116)), 4))
+		guard := [4]byte(retiredColor)
+		cyan := Get_nox_color_cyan_2649820()
 		if cfixture.HeadSettingsPointer(false, 0x409d70, p) != headSettingsMap409470() {
 			t.Fatal("native policy result")
 		}
@@ -207,7 +210,7 @@ func TestHeadSettingsStringsCurrentCAndNativePolicy(t *testing.T) {
 		if len(s) > 8 {
 			n = 79
 		}
-		if *(*byte)(unsafe.Add(headSettingsMap409470(), n)) != 0 || !bytes.Equal(guard, unsafe.Slice((*byte)(memmap.PtrOff(0x85b3fc, 116)), 4)) {
+		if *(*byte)(unsafe.Add(headSettingsMap409470(), n)) != 0 || [4]byte(retiredColor) != guard || Get_nox_color_cyan_2649820() != cyan {
 			t.Fatal("native basename policy boundary")
 		}
 	}

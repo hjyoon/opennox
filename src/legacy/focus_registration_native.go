@@ -10,6 +10,7 @@ import "C"
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
@@ -40,8 +41,8 @@ func runFocusCallbacks(records *unsafe.Pointer, count *int32) {
 
 //export sub_42EDC0
 func sub_42EDC0() {
-	C.free(worldOwnerStorage.focus_primary)
-	C.free(worldOwnerStorage.focus_secondary)
+	alloc.FreeWithCRT(worldOwnerStorage.focus_primary)
+	alloc.FreeWithCRT(worldOwnerStorage.focus_secondary)
 	worldOwnerStorage.focus_primary, worldOwnerStorage.focus_secondary = nil, nil
 	worldOwnerStorage.focus_primary_count, worldOwnerStorage.focus_secondary_count = 0, 0
 	windowFocused = true
@@ -61,8 +62,8 @@ func sub_42EBB0(kind C.uint, callback C.nox_focus_callback, field C.int, name *C
 	}
 	label := GoString((*C.char)(name))
 	n := int(*count)
-	size := C.size_t(n+1) * C.sizeof_obj_5D4594_754088_t
-	*records = C.realloc(*records, size)
+	size := uintptr(n+1) * C.sizeof_obj_5D4594_754088_t
+	*records = alloc.Realloc(*records, size)
 	if *records == nil {
 		C.abort()
 		return

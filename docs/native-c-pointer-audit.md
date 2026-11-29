@@ -3531,6 +3531,23 @@ Warrior replay matches six reference frames. The hosted Advanced
 Server Options replay verifies both checkboxes, the selected radio
 button, and editable text.
 
+### Focus callback records
+
+The original `42EBCA` sizes the array as the new count times 20
+on PE32. Native records keep their platform's C size. The Go
+allocator now grows and releases both focus arrays. The C callback
+signature and the live reload of the array and count after each
+callback are preserved.
+
+The strict C entry test reenters registration from a callback and
+observes calls in the order 4, 1, 2, 3. It also verifies release of
+the replaced allocation and shutdown cleanup. The Warrior replay
+opens and closes the Escape menu with both builds and produces
+byte-identical PNGs. The original stored reference expects pixel
+SHA-256 `bae8ac36db905adc8e6ca291a7da5a8295fbd581db9d119a53ac40a485e65c08`.
+Both builds produce
+`e94064916548df20da0e6f45bc411b92be165ba7e488fa34c3c6791db6898d1f`.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -28,6 +28,7 @@ func TeamEntriesCall417DC0() int32           { return int32(C.sub_417DC0()) }
 func TeamEntriesCall417DE0() byte            { return byte(C.sub_417DE0()) }
 func TeamEntriesCall418390() int32           { return int32(C.sub_418390()) }
 func TeamEntriesCall4183C0() int32           { return int32(C.sub_4183C0()) }
+func PrivateTeamSetupCall418840() int32      { return int32(C.nox_xxx_unused_418840()) }
 func TeamEntriesCall4184D0(p unsafe.Pointer) { C.team_entries_packet_call_417cf0(p) }
 func TeamEntriesLayout417CF0(field int) uintptr {
 	return uintptr(C.team_entries_layout_417cf0(C.int(field)))

@@ -30,7 +30,7 @@ func sub_418800(name, source *C.wchar2_t, mode C.int) {
 		}
 		team.name[i] = v
 	}
-	clear(team.name[i:])
+	clear(team.name[i:21])
 	team.field_68 = C.uint32_t(mode)
 }
 

@@ -9,6 +9,7 @@
 void* sub_421430();
 void sub_418800(wchar2_t* a1, wchar2_t* a2, int a3);
 void sub_418830(nox_team_t* team, int id);
+int nox_xxx_unused_418840(void);
 nox_team_t* sub_4189D0(void);
 nox_team_t* sub_418A10(void);
 nox_team_t* sub_418A40(wchar2_t* a1);

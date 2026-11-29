@@ -2799,6 +2799,30 @@ and cancels and reopens the chat modal. All seven product targets
 select zero standalone C files in the legacy and callback packages
 with both the default and `server,safe` tags.
 
+### Private-match team setup and the baseline GAME inventory
+
+The Go export for `418840` uses the native private-player records and
+team and player owners. It preserves the live team limit, unsuccessful
+allocations, raw UTF-16 names, descriptor and membership order, and the
+observer fallback on both rendered and headless servers. The team-name
+helper writes through UTF-16 unit 20 and preserves unit 21. The archive's
+pseudocode gives a return value of 1. The installed PE32 routine returns
+4 from its final call to `417D50`.
+
+Four executions of the installed original cover the changing limit,
+exhausted slots, a limit of zero, and an empty private roster. The replay
+executes the original settings selectors, name and ID stores, membership
+check, and gameplay flag routine. The C ABI tests exercise the same
+outcomes using the native Go owners with `cgocheck2` and `checkptr=2` on
+macOS ARM64.
+
+The last baseline no-op, `nullsub_24` in `GAME5_2.c`, corresponds to the
+existing Go export `nox_xxx_noop_4E5AB0`. With the new team setup owner,
+all **3,211 of 3,211** definitions in the baseline `GAME*.c` inventory
+have a Go counterpart. This census covers that source set. The remaining
+Cgo bodies and the runtime qualification of the seven products have
+separate evidence.
+
 ### Windows archive startup diagnostics
 
 The Windows AMD64 and ARM64 release jobs at `a1a7dc958` each verified

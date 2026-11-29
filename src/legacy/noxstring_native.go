@@ -10,54 +10,76 @@ package legacy
 typedef const wchar2_t nox_const_string_unit_t;
 typedef const char nox_const_string_byte_t;
 
-struct nox_strtol_dialect {
-	int auto_binary;
-	int base2_binary;
-	int auto_reject_bare_hex;
-	int base16_reject_bare_hex;
-	int missing_digits_errno;
-};
-
-static struct nox_strtol_dialect nox_strtol_dialect(void) {
-	const char binary[] = "0b1";
-	const char bare_hex[] = "0x";
-	struct nox_strtol_dialect result;
-	char* end;
-	int saved = errno;
-	strtol(binary, &end, 0);
-	result.auto_binary = end == binary + 3;
-	strtol(binary, &end, 2);
-	result.base2_binary = end == binary + 3;
-	strtol(bare_hex, &end, 0);
-	result.auto_reject_bare_hex = end == bare_hex;
-	strtol(bare_hex, &end, 16);
-	result.base16_reject_bare_hex = end == bare_hex;
-	errno = 0;
-	strtol("!", &end, 10);
-	result.missing_digits_errno = errno;
-	errno = saved;
-	return result;
-}
-
-static void nox_strtol_set_errno(int value) {
-	errno = value;
-}
-
-// Invalid bases can invoke the host CRT's invalid-parameter handler.
-static void nox_strtol_invalid_base(int base) {
-	strtol("", NULL, base);
-}
+#if defined(_WIN32)
+#define nox_host_errno _errno
+#elif defined(__APPLE__)
+#define nox_host_errno __error
+#elif defined(__ANDROID__)
+#define nox_host_errno __errno
+#elif defined(__linux__)
+#define nox_host_errno __errno_location
+#else
+static int* nox_host_errno(void) { return &errno; }
+#endif
 */
 import "C"
 
 import (
+	"runtime"
 	"strconv"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/server"
 )
 
-var legacyLongDialect = C.nox_strtol_dialect()
+type legacyCRTDialect struct {
+	autoBinary, base2Binary            bool
+	autoRejectBareHex, rejectBareHex16 bool
+	missingDigitsErrno                 C.int
+}
+
+var legacyLongDialect = probeLegacyLongDialect()
+
+// The slot belongs to the current OS thread. Callers hold that thread until
+// they finish reading or writing it.
+func legacyErrnoSlot() *C.int {
+	return C.nox_host_errno()
+}
+
+func probeLegacyLongDialect() legacyCRTDialect {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	errno := legacyErrnoSlot()
+	saved := *errno
+	defer func() { *errno = saved }()
+
+	binary := [...]C.char{'0', 'b', '1', 0}
+	bareHex := [...]C.char{'0', 'x', 0}
+	result := legacyCRTDialect{
+		autoBinary:        legacyStrtolEndsAt(&binary[0], &binary[3], 0),
+		base2Binary:       legacyStrtolEndsAt(&binary[0], &binary[3], 2),
+		autoRejectBareHex: legacyStrtolEndsAt(&bareHex[0], &bareHex[0], 0),
+		rejectBareHex16:   legacyStrtolEndsAt(&bareHex[0], &bareHex[0], 16),
+	}
+	missing := [...]C.char{'!', 0}
+	var end *C.char
+	*errno = 0
+	C.strtol(&missing[0], &end, 10)
+	result.missingDigitsErrno = *errno
+	return result
+}
+
+func legacyStrtolEndsAt(text, want *C.char, base C.int) bool {
+	var end *C.char
+	C.strtol(text, &end, base)
+	return end == want
+}
+
+func setLegacyErrno(value C.int) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	*legacyErrnoSlot() = value
+}
 
 // Keep caller-owned UTF-16 buffers within Go when the caller is native Go.
 func copyWideString(dst, src *wchar2_t) *wchar2_t {
@@ -372,20 +394,22 @@ func nox_wcstol(text *C.nox_const_string_unit_t, end **C.wchar2_t, base C.int) C
 	var value C.long
 	var consumed uintptr
 	if base != 0 && (base < 2 || base > 36) {
-		C.nox_strtol_invalid_base(base)
+		// The host CRT may invoke its invalid-parameter handler.
+		var empty C.char
+		C.strtol(&empty, nil, base)
 	} else {
 		prefixes := legacyLongPrefixes{
-			binary: base == 0 && legacyLongDialect.auto_binary != 0 ||
-				base == 2 && legacyLongDialect.base2_binary != 0,
-			rejectBareHex: base == 0 && legacyLongDialect.auto_reject_bare_hex != 0 ||
-				base == 16 && legacyLongDialect.base16_reject_bare_hex != 0,
+			binary: base == 0 && legacyLongDialect.autoBinary ||
+				base == 2 && legacyLongDialect.base2Binary,
+			rejectBareHex: base == 0 && legacyLongDialect.autoRejectBareHex ||
+				base == 16 && legacyLongDialect.rejectBareHex16,
 		}
 		var overflow bool
 		value, consumed, overflow = scanLegacyLong((*uint16)(unsafe.Pointer(text)), int(base), prefixes)
 		if overflow {
-			C.nox_strtol_set_errno(C.ERANGE)
-		} else if consumed == 0 && legacyLongDialect.missing_digits_errno != 0 {
-			C.nox_strtol_set_errno(legacyLongDialect.missing_digits_errno)
+			setLegacyErrno(C.ERANGE)
+		} else if consumed == 0 && legacyLongDialect.missingDigitsErrno != 0 {
+			setLegacyErrno(legacyLongDialect.missingDigitsErrno)
 		}
 	}
 	if end != nil {

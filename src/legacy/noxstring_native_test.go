@@ -119,6 +119,22 @@ func TestLegacyWideIntegerMatchesRetainedC(t *testing.T) {
 	}
 }
 
+func TestLegacyWideIntegerDialectPreservesHostErrno(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	errno := legacyErrnoSlot()
+	saved := *errno
+	defer func() { *errno = saved }()
+
+	const callerErrno = 123
+	*errno = callerErrno
+	dialect := probeLegacyLongDialect()
+	got := *errno
+	if dialect != legacyLongDialect || got != callerErrno {
+		t.Fatalf("CRT probe returned %+v with errno %d, want %+v with errno %d", dialect, got, legacyLongDialect, callerErrno)
+	}
+}
+
 func TestLegacyWideIntegerBinaryPrefixDialect(t *testing.T) {
 	for _, base := range []int{0, 2} {
 		for _, tc := range []struct {

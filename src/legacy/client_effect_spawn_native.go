@@ -24,10 +24,6 @@ func drawFXRandom(min, max, line int32) int32 {
 	return nox_common_randomIntMinMax_415FF0(min, max, internCStr(drawFXSource), line)
 }
 
-func drawableEffectBytes(dr *client.Drawable) *[20]byte {
-	return (*[20]byte)(unsafe.Pointer(&dr.Union))
-}
-
 func setOrbPayload(dr *client.Drawable, destination *[2]C.uint16_t, radius, fade, mode byte) {
 	payload := drawableEffectBytes(dr)
 	binary.LittleEndian.PutUint16(payload[:2], uint16(destination[0]))

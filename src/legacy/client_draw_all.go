@@ -68,9 +68,6 @@ func init() {
 	registerLegacyDraw("VioletSparkDraw", C.nox_thing_violet_spark_draw, nox_thing_violet_spark_draw, 0, nil)
 	registerLegacyDraw("WhiteSparkDraw", C.nox_thing_white_spark_draw, nox_thing_white_spark_draw, 0, nil)
 	registerLegacyDraw("DeathBallSparkDraw", C.nox_thing_death_ball_spark_draw, nox_thing_death_ball_spark_draw, 0, nil)
-	registerLegacyDraw("GlyphDraw", C.nox_thing_glyph_draw, nox_thing_glyph_draw, 3, wrapDrawParse(parseAnimateDraw))
-	registerLegacyDraw("HarpoonDraw", C.nox_thing_harpoon_draw, nox_thing_harpoon_draw, 2, wrapDrawParse(parseSlaveDraw))
-	registerLegacyDraw("HarpoonRopeDraw", C.nox_thing_harpoon_rope_draw, nox_thing_harpoon_rope_draw, 0, nil)
 }
 
 func registerLegacyDraw[V any, R ~int32](name string, addr unsafe.Pointer, fn func(*V, *nox_drawable) R, kind int, parse client.ThingFieldFunc) {
@@ -308,10 +305,6 @@ func Get_nox_thing_white_spark_draw() unsafe.Pointer {
 func Get_nox_thing_death_ball_spark_draw() unsafe.Pointer {
 	return C.nox_thing_death_ball_spark_draw
 }
-func Get_nox_thing_glyph_draw() unsafe.Pointer {
-	return C.nox_thing_glyph_draw
-}
-
 func Nox_thing_animate_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 	return int(nox_thing_animate_draw((*C.uint32_t)(vp.C()), (*C.nox_drawable)(dr.C())))
 }
@@ -377,4 +370,10 @@ var clientEquipmentDrawIDs = clientEquipmentDrawIdentities{
 	armorAnimation:  C.nox_thing_armor_animate_draw,
 	flag:            C.nox_thing_flag_draw,
 	base:            C.nox_thing_base_draw,
+}
+
+var glyphHarpoonDrawIDs = glyphHarpoonDrawIdentities{
+	glyph:   C.nox_thing_glyph_draw,
+	harpoon: C.nox_thing_harpoon_draw,
+	rope:    C.nox_thing_harpoon_rope_draw,
 }

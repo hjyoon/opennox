@@ -4716,6 +4716,16 @@ values.
 Go 1.27.4 strict tests covered native team pointer slots, and stock
 FlagBall matched the original ball-drop screens with live team state.
 
+### Go glyph and harpoon sprites
+
+Glyph drawing preserves its visibility check and alpha sequence. Harpoon
+drawing reads the original network codes and signed altitudes, projects
+each endpoint and preserves the rope colors and draw order. The native
+entry addresses continue to dispatch the same Go callbacks.
+
+Go 1.27.4 passed the stock NPC Harpoon scenario with two actual contacts
+and the matching cooldown and HUD transitions.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

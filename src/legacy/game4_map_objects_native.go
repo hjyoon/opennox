@@ -16,23 +16,7 @@ func game4SetMapObjectHead(node *C.nox_map_object_list_node_5048A0) {
 
 //export nox_xxx_unitAddToList_5048A0
 func nox_xxx_unitAddToList_5048A0(object *C.nox_object_t) *C.nox_map_object_list_node_5048A0 {
-	node := (*C.nox_map_object_list_node_5048A0)(game4SupportAllocate(1, C.sizeof_nox_map_object_list_node_5048A0))
-	if node == nil {
-		return nil
-	}
-	node.previous, node.object, node.next = nil, object, game4MapObjectHead()
-	if node.next != nil {
-		node.next.previous = node
-	}
-	game4SetMapObjectHead(node)
-	object.object_prev = nil
-	if node.next != nil {
-		object.object_next = node.next.object
-		node.next.object.object_prev = object
-	} else {
-		object.object_next = nil
-	}
-	return node
+	return (*C.nox_map_object_list_node_5048A0)(mapObjectListAdd5048A0(asObjectS(object)))
 }
 
 //export sub_504910
@@ -128,5 +112,5 @@ func nox_map_object_list_node_next_5048A0(node *C.nox_map_object_list_node_5048A
 
 //export nox_map_object_list_node_free_5048A0
 func nox_map_object_list_node_free_5048A0(node *C.nox_map_object_list_node_5048A0) {
-	game4SupportFree(unsafe.Pointer(node))
+	FreeMapObjectListNode5048A0(unsafe.Pointer(node))
 }

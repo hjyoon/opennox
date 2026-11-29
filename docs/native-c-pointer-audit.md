@@ -4545,6 +4545,18 @@ The Go 1.27.4 metadata, group, and transfer suites passed with strict
 pointer checks. Stock campaign loads, a save and fresh-process restore,
 and a Quest stage transition exercised the codecs through normal map loading.
 
+### Go map staging lists and waypoint transfer
+
+The archive staging owner now uses typed object, wall, and waypoint links.
+The C bridge checks the native sizes and pointer slot offsets on each cgo
+target. Object staging updates both the temporary and object link sets.
+Waypoint staging keeps the original coordinate spill order, native-width
+links, versioned connections, and payload cleanup order.
+
+Go 1.27.4 strict map list, object placement, and waypoint fixtures passed.
+Stock Quest moved into the next stage through the loaded exit, and the
+campaign elevator reached its upper and lower stops with the player aboard.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -72,30 +72,6 @@ func Get_dword_5d4594_1064868() int {
 func Get_dword_5d4594_1316972() *gui.Window {
 	return asWindow(serverPerformanceWindow)
 }
-func Get_dword_5d4594_1599588() unsafe.Pointer {
-	return game4Mapgen.archive_path
-}
-func Get_dword_5d4594_1599592() unsafe.Pointer {
-	return game4Mapgen.staging_path
-}
-func Get_dword_5d4594_1599540() unsafe.Pointer {
-	return unsafe.Pointer(game4Mapgen.object_head)
-}
-func Get_dword_5d4594_1599476() int {
-	return int(game4Mapgen.tiles_placed)
-}
-func Get_dword_5d4594_1599480() uint32 {
-	return uint32(game4Mapgen.loaded_index)
-}
-func Get_dword_5d4594_1599548() unsafe.Pointer {
-	return unsafe.Pointer(game4Mapgen.waypoint_head)
-}
-func Get_dword_5d4594_1599556() unsafe.Pointer {
-	return unsafe.Pointer(game4Mapgen.tile_head)
-}
-func Get_dword_5d4594_1599532() unsafe.Pointer {
-	return unsafe.Pointer(game4Mapgen.wall_head)
-}
 func Get_nox_alloc_screenParticles_806044() unsafe.Pointer {
 	return legacyPointers.screenParticleAllocator
 }
@@ -210,24 +186,6 @@ func Nox_xxx_get_57AF20() int {
 func Set_dword_5d4594_1599644(v int) {
 	archiveAndMapgenStorage.objects_placed = C.uint32_t(v)
 }
-func Set_dword_5d4594_1599480(v uint32) {
-	game4Mapgen.loaded_index = C.uint(v)
-}
-func Set_dword_5d4594_1599476(v int) {
-	game4Mapgen.tiles_placed = C.uint(v)
-}
-func Set_dword_5d4594_1599540(v unsafe.Pointer) {
-	game4Mapgen.object_head = (*C.nox_map_object_list_node_5048A0)(v)
-}
-func Set_dword_5d4594_1599532(v unsafe.Pointer) {
-	game4Mapgen.wall_head = (*C.nox_map_wall_list_node_504290)(v)
-}
-func Set_dword_5d4594_1599556(v unsafe.Pointer) {
-	game4Mapgen.tile_head = (*C.nox_tile_coord_entry_t)(v)
-}
-func Set_dword_5d4594_1599548(v unsafe.Pointer) {
-	game4Mapgen.waypoint_head = (*C.nox_map_waypoint_list_node_5044B0)(v)
-}
 func Set_qword_5d4594_815068(v uint64) {
 	wolRefreshDeadline = v
 }
@@ -335,12 +293,6 @@ func Set_qword_5d4594_814956(v uint64) {
 }
 func Set_nox_alloc_magicEnt_1569668(v unsafe.Pointer) {
 	legacyPointers.magicEntityAllocator = v
-}
-func Set_dword_5d4594_1599588(v unsafe.Pointer) {
-	game4Mapgen.archive_path = v
-}
-func Set_dword_5d4594_1599592(v unsafe.Pointer) {
-	game4Mapgen.staging_path = v
 }
 func Get_dword_5d4594_1123524() *gui.Window {
 	return AsWindowP(unsafe.Pointer(npcDialogWindow))

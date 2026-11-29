@@ -5,7 +5,10 @@ package legacy
 */
 import "C"
 
-import "unsafe"
+import (
+	"github.com/opennox/libs/types"
+	"unsafe"
+)
 
 func game4WallHead() *C.nox_map_wall_list_node_504290 {
 	return game4Mapgen.wall_head
@@ -22,32 +25,12 @@ func game4SetWaypointHead(node *C.nox_map_waypoint_list_node_5044B0) {
 
 //export sub_504290
 func sub_504290(x, y C.int8_t) *C.nox_map_wall_list_node_504290 {
-	node := (*C.nox_map_wall_list_node_504290)(game4SupportAllocate(1, C.sizeof_nox_map_wall_list_node_504290))
-	if node == nil {
-		return nil
-	}
-	node.wall = (*C.nox_map_wall_504290)(game4SupportAllocate(1, C.sizeof_nox_map_wall_504290))
-	if node.wall == nil {
-		game4SupportFree(unsafe.Pointer(node))
-		return nil
-	}
-	node.wall.x, node.wall.y = C.uint8_t(x), C.uint8_t(y)
-	node.next = game4WallHead()
-	if node.next != nil {
-		node.next.previous = node
-	}
-	game4SetWallHead(node)
-	return node
+	return (*C.nox_map_wall_list_node_504290)(unsafe.Pointer(mapStageWall(int8(x), int8(y))))
 }
 
 //export nox_xxx_cliWallGet_5042F0
 func nox_xxx_cliWallGet_5042F0(x, y C.int32_t) *C.nox_map_wall_list_node_504290 {
-	for node := game4WallHead(); node != nil; node = node.next {
-		if C.int32_t(node.wall.x) == x && C.int32_t(node.wall.y) == y {
-			return node
-		}
-	}
-	return nil
+	return (*C.nox_map_wall_list_node_504290)(unsafe.Pointer(mapStagedWallAt(int32(x), int32(y))))
 }
 
 //export sub_504330
@@ -101,30 +84,8 @@ func sub_504330(deltaX, deltaY C.int32_t) C.int32_t {
 
 //export sub_5044B0
 func sub_5044B0(index C.int32_t, x, y C.float) *C.nox_map_waypoint_list_node_5044B0 {
-	node := (*C.nox_map_waypoint_list_node_5044B0)(game4SupportAllocate(1, C.sizeof_nox_map_waypoint_list_node_5044B0))
-	if node == nil {
-		return nil
-	}
-	node.waypoint = asWaypointC(allocateMapgenWaypoint())
-	if node.waypoint == nil {
-		game4SupportFree(unsafe.Pointer(node))
-		return nil
-	}
-	node.next = game4WaypointHead()
-	if node.next != nil {
-		node.next.previous = node
-	}
-	game4SetWaypointHead(node)
-	node.waypoint.ind = C.uint32_t(index)
-	node.waypoint.pos.field_0, node.waypoint.pos.field_4 = x, y
-	node.waypoint.prev = nil
-	if node.next != nil {
-		node.waypoint.next = node.next.waypoint
-		node.next.waypoint.prev = node.waypoint
-	} else {
-		node.waypoint.next = nil
-	}
-	return node
+	node := mapStageWaypoint(int32(index), types.Ptf(float32(x), float32(y)))
+	return (*C.nox_map_waypoint_list_node_5044B0)(unsafe.Pointer(node))
 }
 
 //export sub_504560
@@ -156,15 +117,7 @@ func nox_map_waypoint_list_value_5044B0(node *C.nox_map_waypoint_list_node_5044B
 
 //export nox_mapgen_free_waypoint_list_503F40
 func nox_mapgen_free_waypoint_list_503F40(freePayloads C.int32_t) {
-	for node := game4WaypointHead(); node != nil; {
-		next := node.next
-		if freePayloads != 0 && node.waypoint != nil {
-			game4SupportFree(unsafe.Pointer(node.waypoint))
-		}
-		game4SupportFree(unsafe.Pointer(node))
-		node = next
-	}
-	game4SetWaypointHead(nil)
+	FreeMapgenWaypointList503F40(freePayloads != 0)
 }
 
 //export nox_mapgen_free_tile_list_503F40
@@ -183,18 +136,7 @@ func nox_mapgen_free_tile_list_503F40() {
 
 //export nox_mapgen_free_wall_list_503F40
 func nox_mapgen_free_wall_list_503F40(freePayloads C.int32_t) {
-	for node := game4WallHead(); node != nil; {
-		next := node.next
-		if node.wall != nil {
-			if freePayloads != 0 && node.wall.flags&0x04 != 0 {
-				game4SupportFree(node.wall.data)
-			}
-			game4SupportFree(unsafe.Pointer(node.wall))
-		}
-		game4SupportFree(unsafe.Pointer(node))
-		node = next
-	}
-	game4SetWallHead(nil)
+	FreeMapgenWallList503F40(freePayloads != 0)
 }
 
 //export nox_mapgen_adjust_waypoint_506260
@@ -202,15 +144,6 @@ func nox_mapgen_adjust_waypoint_506260(bounds unsafe.Pointer, position *C.float2
 	if bounds == nil || position == nil {
 		return
 	}
-	size := (*[2]C.int32_t)(unsafe.Pointer(nox_xxx_mapGetWallSize_426A70()))
-	var origin C.int4
-	C.sub_428170(bounds, &origin)
-	x := float32(position.field_0) - float32(23*int32(size[0]))
-	x = x + float32(origin.field_0)
-	x = x - 11
-	position.field_0 = C.float(x)
-	y := float32(position.field_4) - float32(23*int32(size[1]))
-	y = y + float32(origin.field_4)
-	y = y - 11
-	position.field_4 = C.float(y)
+	pos := mapAdjustStagedWaypoint((*[8]int32)(bounds), types.Ptf(float32(position.field_0), float32(position.field_4)))
+	position.field_0, position.field_4 = C.float(pos.X), C.float(pos.Y)
 }

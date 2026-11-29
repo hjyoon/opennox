@@ -22,18 +22,14 @@ package legacy
 */
 import "C"
 import (
-	"fmt"
-	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/server"
 )
 
 //export nox_common_checkMapFile_4CFE10
@@ -106,215 +102,16 @@ func Nox_server_mapRWSecretWalls_4297C0(cf *cryptfile.CryptFile, region unsafe.P
 func Nox_server_mapRWDestructableWalls_429530(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
 	return mapRWTaggedWalls(cf, region, mapBreakableWalls)
 }
-func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, a1 unsafe.Pointer) error {
-	if cf == nil {
-		return fmt.Errorf("%s: nil crypt file", caller(0))
-	}
-	if !cf.ReadOnly() {
-		return mapWriteWaypoints506260(cf, GetServer().S().WPs.First(), func(wp *server.Waypoint) bool {
-			if a1 == nil {
-				return true
-			}
-			return mapWallRegionContains(int32(wp.PosVec.X), int32(wp.PosVec.Y), (*[8]int32)(a1))
-		})
-	}
-	hooks := mapWaypointReadHooks506260{
-		newWaypoint: func(ind int, pos types.Pointf) *server.Waypoint {
-			if noxflags.HasGame(noxflags.GameFlag23) {
-				node := C.sub_5044B0(C.int32_t(ind), C.float(pos.X), C.float(pos.Y))
-				return (*server.Waypoint)(unsafe.Pointer(C.nox_map_waypoint_list_value_5044B0(node)))
-			}
-			return GetServer().S().WPs.Nox_xxx_waypointNewNotMap_579970(ind, pos)
-		},
-	}
-	if a1 != nil {
-		hooks.adjust = func(pos types.Pointf) types.Pointf {
-			cpos := C.float2{field_0: C.float(pos.X), field_4: C.float(pos.Y)}
-			C.nox_mapgen_adjust_waypoint_506260(a1, &cpos)
-			return types.Ptf(float32(cpos.field_0), float32(cpos.field_4))
-		}
-	}
-	return mapReadWaypoints506260(cf, hooks)
-}
-
-type mapWaypointReadHooks506260 struct {
-	adjust      func(types.Pointf) types.Pointf
-	newWaypoint func(int, types.Pointf) *server.Waypoint
-}
-
-func mapReadWaypoints506260(cf *cryptfile.CryptFile, hooks mapWaypointReadHooks506260) error {
-	version, err := cf.ReadU16()
-	if err != nil {
-		return err
-	}
-	if int16(version) > 4 {
-		return fmt.Errorf("unsupported waypoint section version: %d", version)
-	}
-	count, err := cf.ReadU32()
-	if err != nil {
-		return err
-	}
-	if int32(count) <= 0 {
-		return nil
-	}
-	if hooks.newWaypoint == nil {
-		return fmt.Errorf("waypoint allocator is not configured")
-	}
-	for i := uint32(0); i < count; i++ {
-		index, err := cf.ReadU32()
-		if err != nil {
-			return err
-		}
-		xbits, err := cf.ReadU32()
-		if err != nil {
-			return err
-		}
-		ybits, err := cf.ReadU32()
-		if err != nil {
-			return err
-		}
-		var pos types.Pointf
-		if int16(version) < 4 {
-			pos = types.Ptf(float32(xbits), float32(ybits))
-		} else {
-			pos = types.Ptf(math.Float32frombits(xbits), math.Float32frombits(ybits))
-		}
-		name := ""
-		if int16(version) >= 3 {
-			name, err = cf.ReadString8()
-			if err != nil {
-				return err
-			}
-		}
-		if hooks.adjust != nil {
-			pos = hooks.adjust(pos)
-		}
-		wp := hooks.newWaypoint(int(index), pos)
-		if wp == nil {
-			return fmt.Errorf("cannot allocate waypoint %d", index)
-		}
-		wp.SetName(name)
-		wp.Flags, err = cf.ReadU32()
-		if err != nil {
-			return err
-		}
-		if int16(version) < 4 {
-			value, err := cf.ReadU32()
-			if err != nil {
-				return err
-			}
-			wp.PointsCnt = byte(value)
-		} else {
-			wp.PointsCnt, err = cf.ReadU8()
-			if err != nil {
-				return err
-			}
-		}
-		if int(wp.PointsCnt) > len(wp.Points) {
-			return fmt.Errorf("waypoint %d has too many connections: %d", index, wp.PointsCnt)
-		}
-		for j := 0; j < int(wp.PointsCnt); j++ {
-			wp.Field348[j], err = cf.ReadU32()
-			if err != nil {
-				return err
-			}
-			if int16(version) >= 2 {
-				wp.Points[j].Ind, err = cf.ReadU8()
-				if err != nil {
-					return err
-				}
-			} else {
-				wp.Points[j].Ind = 2
-			}
-		}
-	}
-	return nil
-}
-
-func FreeMapgenWaypointList503F40(freePayloads bool) {
-	C.nox_mapgen_free_waypoint_list_503F40(C.int32_t(bool2int(freePayloads)))
-}
 
 func FreeMapgenTileList503F40() {
 	C.nox_mapgen_free_tile_list_503F40()
 }
 
-func FreeMapgenWallList503F40(freePayloads bool) {
-	C.nox_mapgen_free_wall_list_503F40(C.int32_t(bool2int(freePayloads)))
-}
-
-func mapWriteWaypoints506260(cf *cryptfile.CryptFile, first *server.Waypoint, accept func(*server.Waypoint) bool) error {
-	if err := cf.WriteU16(4); err != nil {
-		return err
-	}
-	var count uint32
-	for wp := first; wp != nil; wp = wp.WpNext {
-		if accept(wp) {
-			count++
-		}
-	}
-	if err := cf.WriteU32(count); err != nil {
-		return err
-	}
-	for wp := first; wp != nil; wp = wp.WpNext {
-		if !accept(wp) {
-			continue
-		}
-		if err := cf.WriteU32(wp.Index); err != nil {
-			return err
-		}
-		if err := cf.WriteU32(math.Float32bits(wp.PosVec.X)); err != nil {
-			return err
-		}
-		if err := cf.WriteU32(math.Float32bits(wp.PosVec.Y)); err != nil {
-			return err
-		}
-		if err := cf.WriteString8(wp.Name()); err != nil {
-			return err
-		}
-		if err := cf.WriteU32(wp.Flags & 1); err != nil {
-			return err
-		}
-		if err := cf.WriteU8(wp.PointsCnt); err != nil {
-			return err
-		}
-		for i := 0; i < int(wp.PointsCnt); i++ {
-			point := &wp.Points[i]
-			if err := cf.WriteU32(point.Waypoint.Index); err != nil {
-				return err
-			}
-			if err := cf.WriteU8(point.Ind); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
-}
 func Nox_server_mapRWWindowWalls_4292C0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
 	return mapRWTaggedWalls(cf, region, mapWindowWalls)
 }
 func Nox_server_mapRWPolygons_428CD0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
 	return mapRWPolygons(cf, region != nil)
-}
-
-func mapObjectListAdd5048A0(obj *server.Object) unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_unitAddToList_5048A0(asObjectC(obj)))
-}
-
-func MapObjectListNodeObject5048A0(node unsafe.Pointer) *server.Object {
-	return asObjectS((*nox_object_t)(C.nox_map_object_list_node_object_5048A0(
-		(*C.nox_map_object_list_node_5048A0)(node),
-	)))
-}
-
-func MapObjectListNodeNext5048A0(node unsafe.Pointer) unsafe.Pointer {
-	return unsafe.Pointer(C.nox_map_object_list_node_next_5048A0(
-		(*C.nox_map_object_list_node_5048A0)(node),
-	))
-}
-
-func FreeMapObjectListNode5048A0(node unsafe.Pointer) {
-	C.nox_map_object_list_node_free_5048A0((*C.nox_map_object_list_node_5048A0)(node))
 }
 
 func Nox_xxx_prepareLightningEffects_4BAB30() {

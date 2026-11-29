@@ -215,32 +215,59 @@ jobs:
         shell: pwsh
         run: |
           @'
+          import ctypes
           import os
           from pathlib import Path
           import subprocess
+          import tempfile
+          import zipfile
 
-          directory = Path(os.environ["PRODUCT_DIR"])
+          # Inherit SEM_FAILCRITICALERRORS and SEM_NOGPFAULTERRORBOX in the children.
+          kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+          kernel.SetErrorMode(kernel.GetErrorMode() | 0x0003)
+
           runtime = Path(os.environ["MINGW_DIR"]) / "bin"
           environment = dict(os.environ)
           environment["PATH"] = os.pathsep.join(
               entry for entry in environment["PATH"].split(os.pathsep)
               if Path(entry) != runtime
           )
-          products = sorted(directory.glob("opennox*.exe"))
-          if len(products) != 6:
-              raise SystemExit(f"Expected six Windows products, found {len(products)}")
-          for product in products:
-              print(f"Starting {product.name} -h", flush=True)
-              result = subprocess.run(
-                  [str(product), "-h"], cwd=directory, env=environment,
-                  stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                  stderr=subprocess.STDOUT, text=True, errors="replace",
-                  creationflags=subprocess.CREATE_NO_WINDOW, timeout=25,
-              )
-              if result.returncode != 0:
-                  print(result.stdout)
-                  raise SystemExit(f"{product.name} help failed with exit {result.returncode:#x}")
-              print(f"{product.name} help passed", flush=True)
+          environment["GODEBUG"] = ",".join(
+              setting for setting in (environment.get("GODEBUG"), "inittrace=1") if setting
+          )
+          archive = Path(os.environ["ARCHIVE_DIR"]) / f'OpenNox-windows-{os.environ["TARGET_ARCH"]}.zip'
+          failures = []
+          with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as extracted:
+              directory = Path(extracted)
+              with zipfile.ZipFile(archive) as bundle:
+                  bundle.extractall(directory)
+              products = sorted(directory.glob("opennox*.exe"))
+              if len(products) != 6:
+                  raise SystemExit(f"Expected six Windows products, found {len(products)}")
+              for product in products:
+                  print(f"Starting {product.name} -h", flush=True)
+                  with tempfile.TemporaryFile() as log:
+                      try:
+                          result = subprocess.run(
+                              [str(product), "-h"], cwd=directory, env=environment,
+                              stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                              creationflags=subprocess.CREATE_NO_WINDOW, timeout=25,
+                          )
+                          if result.returncode == 0:
+                              print(f"{product.name} help passed", flush=True)
+                              continue
+                          status = f"exit {result.returncode:#x}"
+                      except subprocess.TimeoutExpired:
+                          status = "timed out after 25 seconds"
+                      except OSError as err:
+                          status = str(err)
+                      log.seek(0, os.SEEK_END)
+                      log.seek(max(0, log.tell() - 8000))
+                      print(log.read().decode(errors="replace"), flush=True)
+                      print(f"{product.name} help failed: {status}", flush=True)
+                      failures.append(product.name)
+          if failures:
+              raise SystemExit(f"Windows startup failed for {', '.join(failures)}")
           '@ | python -
           exit $LASTEXITCODE
 

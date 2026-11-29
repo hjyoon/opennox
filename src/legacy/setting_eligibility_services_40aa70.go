@@ -3,6 +3,8 @@ package legacy
 import (
 	"runtime"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 // Defaults use the actual existing product services. Observation occurs before
@@ -19,7 +21,7 @@ func settingEligibilityNativeServiceDefault40AA70(site uint32, arguments []setti
 	case 0x40AAC1:
 		return settingEligibilityNativeReply40AA70{Word: uint32(sub40A740Native())}
 	case 0x40AAED:
-		return settingEligibilityNativeReply40AA70{Pointer: unsafe.Pointer(nox_server_teamByXxx_418AE0(int32(arguments[0].Word)))}
+		return settingEligibilityNativeReply40AA70{Pointer: unsafe.Pointer(GetServer().S().Teams.ByXxx(int(int32(arguments[0].Word))))}
 	case 0x40AB1E:
 		return settingEligibilityNativeReply40AA70{Word: rawDefaultDamageGameplayFlagsNative4E0B30(int32(arguments[0].Word))}
 	case 0x40AB34, 0x40AB56:
@@ -27,9 +29,9 @@ func settingEligibilityNativeServiceDefault40AA70(site uint32, arguments []setti
 	case 0x40AB63:
 		return settingEligibilityNativeReply40AA70{Word: uint32(sub417DC0Native())}
 	case 0x40AB94:
-		return settingEligibilityNativeReply40AA70{Pointer: unsafe.Pointer(nox_common_playerInfoGetFirst_416EA0())}
+		return settingEligibilityNativeReply40AA70{Pointer: unsafe.Pointer(GetServer().S().Players.First())}
 	case 0x40ABA8:
-		return settingEligibilityNativeReply40AA70{Pointer: unsafe.Pointer(nox_common_playerInfoGetNext_416EE0((*nox_playerInfo)(arguments[0].Pointer)))}
+		return settingEligibilityNativeReply40AA70{Pointer: unsafe.Pointer(GetServer().S().Players.Next((*server.Player)(arguments[0].Pointer)))}
 	case 0x40ABBC:
 		return settingEligibilityNativeReply40AA70{Word: uint32(sub40AA00Native())}
 	default:

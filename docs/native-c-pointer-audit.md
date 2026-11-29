@@ -3867,6 +3867,16 @@ references across 113 names.
   manual drop attempts, and transition to the next stage. The client inventory,
   server cache, and decoded key markers agreed at each checkpoint.
 
+### Server settings eligibility services
+
+- The native eligibility routine at GAME.EXE `0040AA70` now resolves the
+  signed team lookup argument and traverses native player records directly.
+  The original team-count byte truncation, signed player comparison, and
+  nil traversal terminators remain at their original decision points.
+- The default and pinned Go-pointer service tests exercise the linked paths.
+  A stock hosted game opened Advanced Server Options, edited the value to
+  `123`, and received the native checkbox and radio callbacks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -46,7 +46,9 @@
   },
   "pinned_go_versions": [
     "go1.27.3",
-    "go1.27.3-X:cgocheck2"
+    "go1.27.3-X:cgocheck2",
+    "go1.27.4",
+    "go1.27.4-X:cgocheck2"
   ],
   "fullrow_qualification_requires_actual_dispatch": true,
   "original_or_expected_data_used": false,

@@ -260,7 +260,7 @@ class MachO:
         require(start < end, 'nonempty C text symbol interval')
         return {'name':name,'start':start,'end':end,'boundary':'next-unstripped-text-symbol-conservative-upper-bound'}
 
-    def version(self):
+    def version(self, pinned_versions):
         marker=b'\xff Go buildinf:'
         candidates=[]
         offset=0
@@ -281,8 +281,8 @@ class MachO:
                 require(value < 128 and at+value <= len(self.data),'Go version extent')
                 candidates.append(self.data[at:at+value].decode('ascii'))
             offset+=1
-        require(len(candidates) == 1 and candidates[0] in ('go1.27.3','go1.27.3-X:cgocheck2'),
-                'unique pinned Go1.27.3 build information required')
+        require(len(candidates) == 1 and candidates[0] in pinned_versions,
+                'unique pinned Go build information required')
         return candidates[0]
 
 def contains(function, address):
@@ -538,7 +538,7 @@ def qualify(args,inputs,audit):
         require(len(main) == info.file_size and digest(main) == hex_sha(args.main_sha256,'main SHA'),
                 'whole actual main bytes/SHA mismatch')
     image=MachO(main)
-    audit['main']={'bytes':len(main),'sha256':digest(main),'GoVersion':image.version(),'cpu_subtype':image.cpu_subtype}
+    audit['main']={'bytes':len(main),'sha256':digest(main),'GoVersion':image.version(contract['pinned_go_versions']),'cpu_subtype':image.cpu_subtype}
     directory=Path(args.child_directory).resolve(strict=True)
     require(directory.is_dir(),'retained child directory')
     pre=inputs.json(directory/'actual-child-PREEXEC.json')

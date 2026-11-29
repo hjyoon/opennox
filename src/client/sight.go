@@ -94,41 +94,33 @@ func (c *Client) Sub_498AE0() {
 
 func (c *Client) sub_498B50(cl color.Color, p1, p2 image.Point) {
 	r := c.Render()
-	v7 := p1.Y - p2.Y
-	v8 := p1.X - p2.X
-	v9 := v8
-	v10 := -v7
-	if v8 < 0 {
-		v8 = -v8
+	delta := p2.Sub(p1)
+	width, height := delta.X, delta.Y
+	if width < 0 {
+		width = -width
 	}
-	if v7 < 0 {
-		v7 = -v7
+	if height < 0 {
+		height = -height
 	}
-	var sy, sx int
-	if v8 <= v7 {
-		if v10 < 0 {
-			sx = 1
-		} else {
-			sx = -1
+	var step image.Point
+	if width <= height {
+		step.X = -1
+		if delta.Y < 0 {
+			step.X = 1
 		}
 	} else {
-		v11a := 0
-		if v9 < 0 {
-			v11a = 1
+		step.Y = 1
+		if delta.X < 0 {
+			step.Y = -1
 		}
-		v11 := uint32(v11a - 1)
-		v11 &= 0xFFFFFFFE
-		sy = int(v11 + 1)
 	}
 	alpha := byte(208)
-	cp := p1
-	vpt := p2.Sub(p1)
+	start := p1
 	for i := 0; i < 10; i++ {
 		r.Data().SetAlpha(alpha)
 		alpha -= 20
-		r.DrawVector(cp, vpt, cl)
-		cp.X += sx
-		cp.Y += sy
+		r.DrawVector(start, delta, cl)
+		start = start.Add(step)
 	}
 }
 

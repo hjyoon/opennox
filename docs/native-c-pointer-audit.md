@@ -2846,6 +2846,26 @@ native pointer slots and real Go exports. Strict tests passed on
 macOS ARM64 and Linux 386 under QEMU. The default macOS ARM64 client
 now selects 603 literal C definitions across 153 preambles.
 
+### Signed visibility edge offsets
+
+The live soft shadow at `498B50` uses a signed one-pixel step on the
+minor axis. The previous Go conversion extended the negative Y step
+to 4,294,967,295 on 64-bit builds. Three shallow leftward directions
+lost nine of the ten gradient lines. The signed step preserves the
+original axis choice and the ten alpha values.
+
+Sixteen directions execute in the installed PE32 routine and issue
+160 original line draws. The matching pixel regression passes on
+macOS ARM64 and Linux 386 under QEMU. The macOS client and renderer
+suites also pass the strict pointer checks.
+
+On both stock text editions, chapter one and FlagBall captures show
+the same 13 changed frames out of 21. Their changed color channels
+darken and their alpha values are identical. The affected screen
+references use the verified pixel digests. The two editions pass ten
+standard replays for the three chapter one starts, the Conjurer book
+defaults, and FlagBall, with 47 explicit screen matches.
+
 ### Windows archive startup diagnostics
 
 The Windows AMD64 and ARM64 release jobs at `a1a7dc958` each verified

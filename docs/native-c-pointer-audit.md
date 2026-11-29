@@ -2652,12 +2652,67 @@ active slots during the first packet send and checks the later recipient,
 journal contents, and redraw. The focused journal suites pass on macOS
 ARM64 with `cgocheck2` and `checkptr=2`.
 
+Further review traces `484C00`, `484C30`, and `484D70` to the drawable
+light setters, `53CC30` to the water-barrel update callback, and
+`511CB0`, `511CE0`, `511D20`, and `511DC0` to the script object cache.
+The existing strict tests exercise native drawing fields, original
+angle and intensity values, live positions, and cache recency.
+
+The four progress-bar helpers `4CAF80`, `4CAFB0`, `4CAFF0`, and
+`4CB1A0` use the Go window procedure, callback selection, text and
+image drawing. Engine `ce403bc97` restores the 64-pixel measurement
+width, separate integer halves for centering, and the smoothing reset
+after drawing. The new raster comparison reproduces the offset on
+the preceding revision and passes with strict pointer checks on macOS
+ARM64 and Linux ARM64. Its test binary also links for both Windows
+architectures.
+
+The current Apple Silicon client selection gives 3,003 normalized
+name matches and 135 original address matches. With the 26 individual
+source reviews, 3,164 of 3,211 baseline definitions have an identified
+Go owner (98.5%).
+
 Engine `54999b7d2` restricts product builds to Windows AMD64 and ARM64,
 macOS AMD64 and ARM64, and Linux AMD64, ARM64, and 386. It removes the
 unused C fallbacks and assembly for the retired architectures. Linux/386
 keeps the 32-bit layouts and native comparison path. Windows/386
 executions described in earlier sections are historical evidence.
+The default and `server,safe` package selections find zero standalone
+C sources in `legacy` and `ccall` on all seven targets.
 The weighted project estimate remains **79%**.
+
+The Linux AMD64, ARM64, and 386 GitHub jobs built all four client
+and server variants, verified their Go metadata, and ran their help
+commands. The Linux 386 job also passed native callbacks and the
+original comparison tests. It uses Debian multilib after Ubuntu's
+32-bit GLib development dependency failed installation.
+[Linux products](https://github.com/hjyoon/opennox/actions/runs/46265206898)
+[Linux 386 checks](https://github.com/hjyoon/opennox/actions/runs/46265206898/job/141353540849)
+
+Both Windows architectures linked the client, server, and movie player
+as matching PE images with LLVM-MinGW. The native CI runners separately
+passed server metadata, startup help, and foreign-allocation checks.
+Both Windows server suites completed.
+[Windows AMD64 server](https://github.com/hjyoon/opennox/actions/runs/46264678115/job/141351885058)
+[Windows ARM64 server](https://github.com/hjyoon/opennox/actions/runs/46264678115/job/141351884770)
+
+The Apple Silicon GitHub job built and started four product variants.
+[macOS ARM64 products](https://github.com/hjyoon/opennox/actions/runs/46264678110/job/141351885004)
+
+The local chapter-one replay initially reached the menu's primary
+installation warning because the isolated data view linked the maps
+directory. Both runners now follow explicitly supplied map directory
+links before creating their private views in `43cad1911`. Apple Silicon
+matched all six chapter-one frames. One overlapping Intel replay had
+a different 20-tick frame. Two Intel replays with separate ports matched
+all six reference frames under Rosetta. The dedicated server passed
+startup, three map transitions, and shutdown using both linked map
+layouts.
+
+The Apple Silicon host movement, melee, and inventory replays matched
+six more frames. The OpenAL Soft stream and device-focus pause checks
+passed with `cgocheck2` and `checkptr=2`. Both Linux AMD64 native audio
+profiles also completed. [Linux AMD64 audio](https://github.com/hjyoon/opennox/actions/runs/46264074837)
 
 ### Earned campaign replay of the item effect changes
 

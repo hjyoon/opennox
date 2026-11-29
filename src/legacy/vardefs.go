@@ -408,13 +408,13 @@ func Set_dword_5d4594_815056(v int) {
 	legacyWords.dword_5d4594_815056 = C.uint(v)
 }
 func Set_nox_game_createOrJoin_815048(v int) {
-	clientUIWords.create_or_join = C.uint32_t(v)
+	clientUIWords.create_or_join = uint32(v)
 }
 func Set_dword_587000_87412(v int) {
 	legacyWords.dword_587000_87412 = C.int(v)
 }
 func Set_dword_5d4594_527988(v int) {
-	clientUIWords.wol_status = C.uint(v)
+	clientUIWords.wol_status = uint32(v)
 }
 func Set_dword_5d4594_10984(v int) {
 	worldWordStorage.settings_scalar = uint32(v)
@@ -570,7 +570,7 @@ func Set_nox_client_fadeObjects_80836(v int) {
 	legacyAddressableWords.nox_client_fadeObjects_80836 = C.uint(v)
 }
 func Set_nox_client_renderBubbles_80844(v int) {
-	clientUIWords.render_bubbles = C.uint(v)
+	clientUIWords.render_bubbles = uint32(v)
 }
 func Set_nox_server_sanctuaryHelp_54276(v int) {
 	legacyWords.nox_server_sanctuaryHelp_54276 = C.uint(v)
@@ -642,7 +642,7 @@ func Get_dword_5d4594_1123524() *gui.Window {
 	return AsWindowP(unsafe.Pointer(npcDialogWindow))
 }
 func Set_dword_5d4594_1123520(v int) {
-	clientUIWords.dialog_active = C.uint(v)
+	clientUIWords.dialog_active = uint32(v)
 }
 func Get_dword_5d4594_826036() *byte {
 	return (*byte)(motdBuffer)

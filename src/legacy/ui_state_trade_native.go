@@ -13,19 +13,18 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
-var clientUIWords = func() *C.nox_client_ui_words_t {
-	state, _ := alloc.New(C.nox_client_ui_words_t{})
-	state.audio_mask = 5
-	state.render_bubbles = 1
-	return state
-}()
-
 //export nox_client_ui_words_storage
-func nox_client_ui_words_storage() *C.nox_client_ui_words_t { return clientUIWords }
+func nox_client_ui_words_storage() *C.nox_client_ui_words_t {
+	return (*C.nox_client_ui_words_t)(unsafe.Pointer(clientUIWords))
+}
+
+var (
+	_ [C.sizeof_nox_client_ui_words_t - unsafe.Sizeof(clientUIWordState{})]struct{}
+	_ [unsafe.Sizeof(clientUIWordState{}) - C.sizeof_nox_client_ui_words_t]struct{}
+)
 
 // Each getter keeps the original signed 32-bit C ABI and reads the existing shared word.
 //
@@ -52,8 +51,6 @@ func sub_4611A0() C.int { return C.int(quickbarControls.targeting_ability) }
 
 //export sub_4674A0
 func sub_4674A0() C.int { return C.int(clientUIWords.player_gold) }
-
-func Nox_client_gold_4674A0() uint32 { return uint32(sub_4674A0()) }
 
 //export sub_4675B0
 func sub_4675B0() C.int { return C.int(inventoryState.mode) }

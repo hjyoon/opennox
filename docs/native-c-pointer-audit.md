@@ -3485,6 +3485,21 @@ opens and closes the quickbar, and writes a co-op save through the
 map exit. The cgo-disabled server reports 261 unresolved references
 across 210 names.
 
+### Client interface words
+
+The original shop and dialog accessors at `478030` and `47A260`
+load one DWORD into EAX. The Go owners keep the 11-word C layout.
+Go interaction reads preserve signed scalar results and unsigned
+player gold. The exported C accessors use the same storage.
+
+The cgo-disabled layout and signed-width test builds on all seven
+release targets and runs on macOS ARM64. Strict UI, trade, talk,
+and network tests pass. The host gold replay updates both sides
+to 137. The quest item sale is rejected, the client and server
+retain a balance of 100, and the shop closes through the server
+acknowledgement. The cgo-disabled server reports 259 unresolved
+references across 208 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

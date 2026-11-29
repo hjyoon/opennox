@@ -213,9 +213,6 @@ func nox_xxx_guiCursor_477600() C.int {
 	return C.int(*memmap.PtrUint32(0x5D4594, 1096672))
 }
 
-func Nox_client_mousePriKey_430AF0() int {
-	return int(nox_client_mousePriKey_430AF0())
-}
 func Sub_42EB90(a1 int) {
 	sub_42EB90(C.int(a1))
 }

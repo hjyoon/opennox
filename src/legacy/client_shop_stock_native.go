@@ -85,7 +85,7 @@ func sub_478F10() {
 //export nox_gui_shop_state
 func nox_gui_shop_state(mode, count *C.uint32_t) C.int {
 	if mode != nil {
-		*mode = clientUIWords.shop_mode
+		*mode = C.uint32_t(clientUIWords.shop_mode)
 	}
 	if count != nil {
 		var total C.uint32_t
@@ -256,7 +256,7 @@ func sub_4795A0(mode C.int) {
 	if clientUIWords.shop_mode == 4 && mode != 4 {
 		sub_467680()
 	}
-	clientUIWords.shop_mode = C.uint32_t(mode)
+	clientUIWords.shop_mode = uint32(mode)
 }
 
 //export sub_479880

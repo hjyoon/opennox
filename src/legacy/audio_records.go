@@ -1,0 +1,157 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
+	"github.com/opennox/opennox/v1/legacy/timer"
+)
+
+var (
+	Sub_43EA20 func(a1 unsafe.Pointer) int
+	Sub_43E9F0 func()
+	Sub_43E940 func(a1 unsafe.Pointer) int
+	Sub_43EFD0 func(a1 unsafe.Pointer) int
+	Sub_43EC10 func() int
+	Sub_43F130 func() ail.Driver
+	Sub_43ED00 func(a1p unsafe.Pointer) int
+	Sub_43D6A0 func()
+	Sub_44D640 func()
+	Sub_44D7E0 func(a1 int) int
+	Sub_44D660 func(a1 string) bool
+	Sub_43F060 func(a1p unsafe.Pointer) int
+	Sub_43EC30 func(a1 unsafe.Pointer) int
+	Sub_43ECB0 func(a1 unsafe.Pointer) int
+)
+
+const audioSampleNativeSize = 32 + 8*(unsafe.Sizeof(uintptr(0))-4)
+
+var _ = [1]struct{}{}[audioSampleNativeSize-unsafe.Sizeof(AudioSample{})]
+
+type AudioSample struct {
+	Dev    ail.Driver     // 0, 0
+	Field1 unsafe.Pointer // 1, 4
+	Smp    ail.Sample     // 2, 8
+	Field3 uint32         // 3, 12
+	Field4 unsafe.Pointer // 4, 16
+	Data1  *byte          // 5, 20
+	Data2  *byte          // 6, 24
+	Flag7  uint32         // 7, 28
+}
+
+// These private layouts replace the packed PE32 owners as a unit. In
+// particular Cursor and Available no longer overlap at old offsets 296/300.
+// All stored pointers refer to native allocations, interned data or C callbacks.
+type audioNativeLink struct{ Next, Prev, Head *audioNativeLink }
+
+func (n *audioNativeLink) init() { n.Next, n.Prev, n.Head = n, n, n }
+func (n *audioNativeLink) first() *audioNativeLink {
+	if n.Next == n || n.Next == nil {
+		return nil
+	}
+	return n.Next
+}
+func (n *audioNativeLink) next() *audioNativeLink {
+	if n.Next == n.Head || n.Next == nil {
+		return nil
+	}
+	return n.Next
+}
+func (n *audioNativeLink) remove() {
+	if n.Next != nil && n.Prev != nil {
+		n.Next.Prev, n.Prev.Next = n.Prev, n.Next
+	}
+	n.init()
+}
+func (n *audioNativeLink) append(v *audioNativeLink) {
+	v.Next, v.Prev, v.Head = n, n.Prev, n
+	n.Prev.Next, n.Prev = v, v
+}
+func (n *audioNativeLink) prepend(v *audioNativeLink) {
+	v.Next, v.Prev, v.Head = n.Next, n, n
+	n.Next.Prev, n.Next = v, v
+}
+
+type AudioChunkNative struct {
+	Link   audioNativeLink
+	Data   *byte
+	Size   uint32
+	Buffer *AudioBufferNative
+}
+type AudioBufferNative struct {
+	Data    *byte
+	Size    uint32
+	Chunks  audioNativeLink
+	Format  *[7]uint32
+	Field24 uint32
+}
+type AudioMethodsNative struct {
+	Reserved, Create, Destroy, Play, Stop   unsafe.Pointer
+	Pause, Resume, Status, Refresh, Restart unsafe.Pointer
+}
+type AudioClassNative struct {
+	Name                                                     unsafe.Pointer
+	Field4, Flags, State                                     uint32
+	Reserved, Create, Destroy, ContextCreate, ContextDestroy unsafe.Pointer
+	Methods                                                  *AudioMethodsNative
+}
+type AudioDeviceNative struct {
+	Link         audioNativeLink
+	Class        *AudioClassNative
+	Count, Limit uint32
+	Contexts     [16]*AudioContextNative
+}
+type AudioContextNative struct {
+	Link                        audioNativeLink
+	Kind                        int32
+	Users                       uint32
+	Device                      *AudioDeviceNative
+	Index                       int32
+	Field28                     uint32
+	Format32, Format60          [7]uint32
+	Group                       timer.TimerGroup
+	Master                      *timer.TimerGroup
+	Priority, Count, Limit      int32
+	Voices                      audioNativeLink
+	Busy                        int32
+	Update                      unsafe.Pointer
+	Field220                    uint32
+	Interval, Delta, Peak, Last uint64
+	Methods                     *AudioMethodsNative
+	Field260                    uint32
+}
+type AudioVoiceNative struct {
+	Link                           audioNativeLink
+	Kind                           int32
+	Group                          timer.TimerGroup
+	OwnerGroup, Master             *timer.TimerGroup
+	Priority                       int32
+	Flags                          uint32
+	Repeat                         int32
+	Context                        *AudioContextNative
+	OnRefill, OnRestart, OnEnd     unsafe.Pointer
+	OnStop, UserData               unsafe.Pointer
+	Reserved                       [4]uint32
+	Methods                        *AudioMethodsNative
+	Mixed                          timer.TimerGroup
+	Sample                         *AudioSample
+	Refill, Restart, Finish        unsafe.Pointer
+	Buffer                         *AudioBufferNative
+	Chunk                          *AudioChunkNative
+	Cursor                         *byte
+	Available, Remaining, Field308 uint32
+}
+type audioGlobalNative struct {
+	Devices, Contexts audioNativeLink
+	Busy              int32
+	Group             timer.TimerGroup
+	GroupInitialized  uint32
+}
+
+func Get_dword_587000_127004() unsafe.Pointer {
+	return clientAudioStorage.effects_timer
+}
+
+func Sub_486640(a1 unsafe.Pointer, a2 int) int {
+	return int(timer.ScalePercentageNative486640((*timer.TimerGroup)(a1), int32(a2)))
+}

@@ -156,16 +156,8 @@ func nox_fs_feof(f *FILE) C.bool {
 	return fp.Err == io.EOF
 }
 
-func fileByHandle(f *FILE) *binfile.File {
-	return nativeFileByHandle(unsafe.Pointer(f))
-}
-
 //export nox_fs_close
 func nox_fs_close(f *FILE) { closeNativeFileHandle(unsafe.Pointer(f)) }
-
-func Nox_fs_close(f *FILE) { nox_fs_close(f) }
-
-func NewFileHandle(f *binfile.File) *FILE { return (*FILE)(newNativeFileHandle(f)) }
 
 //export nox_fs_access
 func nox_fs_access(path *C.char, mode_cgo int32) int32 {

@@ -152,3 +152,15 @@ func soundSetName(data unsafe.Pointer) string {
 	}
 	return ""
 }
+
+func Nox_xxx_parseSoundSetBin_424170(path string) int {
+	if err := parseSoundSetBin(path); err != nil {
+		binfile.Log.Println(err)
+		return 0
+	}
+	return 1
+}
+
+func Nox_xxx_getDefaultSoundSet_424350(name string) unsafe.Pointer {
+	return getDefaultSoundSet(name)
+}

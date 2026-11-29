@@ -48,3 +48,11 @@ func newNativeFileHandle(f *binfile.File) unsafe.Pointer {
 	files.byHandle[f.Handle] = f
 	return f.Handle
 }
+
+func fileByHandle(f *FILE) *binfile.File {
+	return nativeFileByHandle(unsafe.Pointer(f))
+}
+
+func Nox_fs_close(f *FILE) { closeNativeFileHandle(unsafe.Pointer(f)) }
+
+func NewFileHandle(f *binfile.File) *FILE { return (*FILE)(newNativeFileHandle(f)) }

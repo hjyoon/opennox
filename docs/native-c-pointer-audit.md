@@ -4223,6 +4223,17 @@ Go 1.27.4 strict pointer tests passed the linked settings-scalar fixtures,
 client UI signed values, addressable-word layout, and display palette.
 The hosted FlagBall and chat scenarios also ran with these scalar services.
 
+### Audio records and file handles
+
+The AIL sample, source, device, and context records and the audio-bank
+services are available to Go builds. Linked file operations and Go callers
+use the same opaque native handle registry. Sound-set files still load
+through the original Go reader with their encrypted key and packed DWORDs.
+
+Go 1.27.4 strict pointer tests passed the audio layouts, bank file/index
+lookup, and original sound-set parsers. The stock audio scenario opened
+Audio.idx and Audio.bag and matched 1,780 bank records and 1,004 definitions.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -27,7 +27,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/timer"
@@ -49,21 +48,6 @@ var (
 	musicAudioDriver           ail.Driver
 	musicAudioDriverLegacyWord uint32
 	dialogAudioDriver          ail.Driver
-
-	Sub_43EA20 func(a1 unsafe.Pointer) int
-	Sub_43E9F0 func()
-	Sub_43E940 func(a1 unsafe.Pointer) int
-	Sub_43EFD0 func(a1 unsafe.Pointer) int
-	Sub_43EC10 func() int
-	Sub_43F130 func() ail.Driver
-	Sub_43ED00 func(a1p unsafe.Pointer) int
-	Sub_43D6A0 func()
-	Sub_44D640 func()
-	Sub_44D7E0 func(a1 int) int
-	Sub_44D660 func(a1 string) bool
-	Sub_43F060 func(a1p unsafe.Pointer) int
-	Sub_43EC30 func(a1 unsafe.Pointer) int
-	Sub_43ECB0 func(a1 unsafe.Pointer) int
 )
 
 type _WIN32_FIND_DATAA = C.struct__WIN32_FIND_DATAA
@@ -88,21 +72,6 @@ var _ [findFileDataSize - unsafe.Sizeof(WIN32_FIND_DATAA{})]byte
 var _ [unsafe.Sizeof(WIN32_FIND_DATAA{}) - findFileDataSize]byte
 
 func FindClose(h uintptr) { closeFileSearch(h) }
-
-const audioSampleNativeSize = 32 + 8*(unsafe.Sizeof(uintptr(0))-4)
-
-var _ = [1]struct{}{}[audioSampleNativeSize-unsafe.Sizeof(AudioSample{})]
-
-type AudioSample struct {
-	Dev    ail.Driver     // 0, 0
-	Field1 unsafe.Pointer // 1, 4
-	Smp    ail.Sample     // 2, 8
-	Field3 uint32         // 3, 12
-	Field4 unsafe.Pointer // 4, 16
-	Data1  *byte          // 5, 20
-	Data2  *byte          // 6, 24
-	Flag7  uint32         // 7, 28
-}
 
 //export sub_43E8E0
 func sub_43E8E0(_ C.int) {
@@ -277,10 +246,6 @@ func Get_sub_43E8E0() unsafe.Pointer {
 	return C.sub_43E8E0
 }
 
-func Get_dword_587000_127004() unsafe.Pointer {
-	return clientAudioStorage.effects_timer
-}
-
 func Sub_43F0E0(v unsafe.Pointer) int {
 	return int(C.sub_43F0E0((*C.uint)(v)))
 }
@@ -295,14 +260,6 @@ func Sub_43EDB0(v ail.Sample) {
 
 func Sub_413890() string {
 	return GoString(C.sub_413890())
-}
-
-func Nox_xxx_parseSoundSetBin_424170(path string) int {
-	if err := parseSoundSetBin(path); err != nil {
-		binfile.Log.Println(err)
-		return 0
-	}
-	return 1
 }
 
 func Sub_43DC00() {
@@ -370,10 +327,6 @@ func sub_486350(p unsafe.Pointer, a2 C.int) C.int {
 //export sub_4863B0
 func sub_4863B0(p unsafe.Pointer) C.int {
 	return C.int(bool2int((*timer.Timer)(p).Update()))
-}
-
-func Sub_486640(a1 unsafe.Pointer, a2 int) int {
-	return int(timer.ScalePercentageNative486640((*timer.TimerGroup)(a1), int32(a2)))
 }
 
 func Get_dword_5d4594_805984() unsafe.Pointer {

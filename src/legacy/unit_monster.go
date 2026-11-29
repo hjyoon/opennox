@@ -7,8 +7,6 @@ short nox_xxx_monsterAutoSpells_54C0C0(nox_object_t* a1p);
 */
 import "C"
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/spell"
 
 	"github.com/opennox/opennox/v1/server"
@@ -34,8 +32,4 @@ func Nox_xxx_monsterDefByTT_517560(typ int) *server.MonsterDef {
 
 func Nox_xxx_monsterAutoSpells_54C0C0(u *server.Object) {
 	GetServer().S().MonsterAutoSpells54C0C0(u)
-}
-
-func Nox_xxx_getDefaultSoundSet_424350(name string) unsafe.Pointer {
-	return getDefaultSoundSet(name)
 }

@@ -12,13 +12,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
-	"github.com/opennox/opennox/v1/legacy/timer"
 )
-
-// These private layouts replace the packed PE32 owners as a unit. In
-// particular Cursor and Available no longer overlap at old offsets 296/300.
-// All stored pointers refer to native allocations, interned data or C callbacks.
-type audioNativeLink struct{ Next, Prev, Head *audioNativeLink }
 
 // Synchronous fixtures can supply their own allocation and release services.
 var audioNativeAllocationService func(uintptr) unsafe.Pointer
@@ -40,110 +34,6 @@ func audioNativeFree(p unsafe.Pointer) {
 	} else if !alloc.TryFreePtr(p) {
 		C.free(p)
 	}
-}
-
-func (n *audioNativeLink) init() { n.Next, n.Prev, n.Head = n, n, n }
-func (n *audioNativeLink) first() *audioNativeLink {
-	if n.Next == n || n.Next == nil {
-		return nil
-	}
-	return n.Next
-}
-func (n *audioNativeLink) next() *audioNativeLink {
-	if n.Next == n.Head || n.Next == nil {
-		return nil
-	}
-	return n.Next
-}
-func (n *audioNativeLink) remove() {
-	if n.Next != nil && n.Prev != nil {
-		n.Next.Prev, n.Prev.Next = n.Prev, n.Next
-	}
-	n.init()
-}
-func (n *audioNativeLink) append(v *audioNativeLink) {
-	v.Next, v.Prev, v.Head = n, n.Prev, n
-	n.Prev.Next, n.Prev = v, v
-}
-func (n *audioNativeLink) prepend(v *audioNativeLink) {
-	v.Next, v.Prev, v.Head = n.Next, n, n
-	n.Next.Prev, n.Next = v, v
-}
-
-type AudioChunkNative struct {
-	Link   audioNativeLink
-	Data   *byte
-	Size   uint32
-	Buffer *AudioBufferNative
-}
-type AudioBufferNative struct {
-	Data    *byte
-	Size    uint32
-	Chunks  audioNativeLink
-	Format  *[7]uint32
-	Field24 uint32
-}
-type AudioMethodsNative struct {
-	Reserved, Create, Destroy, Play, Stop   unsafe.Pointer
-	Pause, Resume, Status, Refresh, Restart unsafe.Pointer
-}
-type AudioClassNative struct {
-	Name                                                     unsafe.Pointer
-	Field4, Flags, State                                     uint32
-	Reserved, Create, Destroy, ContextCreate, ContextDestroy unsafe.Pointer
-	Methods                                                  *AudioMethodsNative
-}
-type AudioDeviceNative struct {
-	Link         audioNativeLink
-	Class        *AudioClassNative
-	Count, Limit uint32
-	Contexts     [16]*AudioContextNative
-}
-type AudioContextNative struct {
-	Link                        audioNativeLink
-	Kind                        int32
-	Users                       uint32
-	Device                      *AudioDeviceNative
-	Index                       int32
-	Field28                     uint32
-	Format32, Format60          [7]uint32
-	Group                       timer.TimerGroup
-	Master                      *timer.TimerGroup
-	Priority, Count, Limit      int32
-	Voices                      audioNativeLink
-	Busy                        int32
-	Update                      unsafe.Pointer
-	Field220                    uint32
-	Interval, Delta, Peak, Last uint64
-	Methods                     *AudioMethodsNative
-	Field260                    uint32
-}
-type AudioVoiceNative struct {
-	Link                           audioNativeLink
-	Kind                           int32
-	Group                          timer.TimerGroup
-	OwnerGroup, Master             *timer.TimerGroup
-	Priority                       int32
-	Flags                          uint32
-	Repeat                         int32
-	Context                        *AudioContextNative
-	OnRefill, OnRestart, OnEnd     unsafe.Pointer
-	OnStop, UserData               unsafe.Pointer
-	Reserved                       [4]uint32
-	Methods                        *AudioMethodsNative
-	Mixed                          timer.TimerGroup
-	Sample                         *AudioSample
-	Refill, Restart, Finish        unsafe.Pointer
-	Buffer                         *AudioBufferNative
-	Chunk                          *AudioChunkNative
-	Cursor                         *byte
-	Available, Remaining, Field308 uint32
-}
-type audioGlobalNative struct {
-	Devices, Contexts audioNativeLink
-	Busy              int32
-	Group             timer.TimerGroup
-	GroupInitialized  uint32
 }
 
 func audioNativeCall(f unsafe.Pointer, p unsafe.Pointer) int32 {

@@ -4283,6 +4283,17 @@ Go 1.27.4 strict pointer tests passed the selected startup and audio entries.
 The stock hosted client passed gameplay audio, ambient audio, and the
 ColorLight scenario with the moved engine bindings.
 
+### Audio controls and focus registration
+
+Audio enable flags, configuration ownership, music and dialog construction,
+and input/audio focus handlers are shared by the Go build modes. The original
+briefing storage layout and linked focus callback identities are preserved.
+The Go-only path installs the same focus handlers through the native registry.
+
+Go 1.27.4 strict tests passed the linked audio methods, briefing and audio
+configuration entries, focus reentry, and startup/pause callbacks. The
+dedicated legacy package cross-compiled with cgo disabled on seven targets.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

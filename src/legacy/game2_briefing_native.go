@@ -61,14 +61,16 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var briefingState = func() *C.nox_briefing_state_t {
-	state, _ := alloc.New(C.nox_briefing_state_t{})
-	state.dialog_enabled = 1
-	return state
-}()
+var briefingState = (*C.nox_briefing_state_t)(unsafe.Pointer(briefingStorage))
+
+var (
+	_ [C.sizeof_nox_briefing_state_t - unsafe.Sizeof(briefingStateNative{})]struct{}
+	_ [unsafe.Sizeof(briefingStateNative{}) - C.sizeof_nox_briefing_state_t]struct{}
+	_ [unsafe.Offsetof(C.nox_briefing_state_t{}.dialog_enabled) - unsafe.Offsetof(briefingStateNative{}.dialogEnabled)]struct{}
+	_ [unsafe.Offsetof(briefingStateNative{}.dialogEnabled) - unsafe.Offsetof(C.nox_briefing_state_t{}.dialog_enabled)]struct{}
+)
 
 //export nox_briefing_storage
 func nox_briefing_storage() *C.nox_briefing_state_t { return briefingState }
@@ -122,7 +124,7 @@ func sub_44D090(id C.int) C.int {
 }
 
 //export sub_44D960
-func sub_44D960() { briefingState.dialog_enabled = 0 }
+func sub_44D960() { Sub_44D960() }
 
 //export sub_44D970
 func sub_44D970() C.int {
@@ -134,7 +136,7 @@ func sub_44D970() C.int {
 }
 
 //export sub_44D990
-func sub_44D990() C.int { return C.int(briefingState.dialog_enabled) }
+func sub_44D990() C.int { return C.int(Sub_44D990()) }
 
 //export sub_44E110
 func sub_44E110() *C.uint32_t { return nox_client_questPreview_native_44E110() }

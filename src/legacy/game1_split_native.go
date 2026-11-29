@@ -226,7 +226,7 @@ func sub_43DBA0() {
 }
 
 //export sub_43DC00
-func sub_43DC00() { clientAudioStorage.music_enabled = 0 }
+func sub_43DC00() { Sub_43DC00() }
 
 //export sub_43DC10
 func sub_43DC10() C.int {
@@ -238,7 +238,7 @@ func sub_43DC10() C.int {
 }
 
 //export sub_43DC30
-func sub_43DC30() C.int { return C.int(clientAudioStorage.music_enabled) }
+func sub_43DC30() C.int { return C.int(Sub_43DC30()) }
 
 var shellBackdrop *nox_window
 

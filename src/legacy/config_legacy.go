@@ -17,15 +17,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func Sub_453070() int {
-	return int(C.sub_453070())
-}
-func Sub_44D990() int {
-	return int(C.sub_44D990())
-}
-func Sub_43DC30() int {
-	return int(C.sub_43DC30())
-}
 func Nox_xxx_sysopGetPass_40A630() string {
 	return GoWString(C.nox_xxx_sysopGetPass_40A630())
 }

@@ -20,7 +20,6 @@ void sub_45D870();
 import "C"
 import (
 	"image"
-	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
 
@@ -210,6 +209,6 @@ func Sub_46B630(a1 *gui.Window, a2 int, a3 int) *gui.Window {
 	return asWindow(sub_46B630((*nox_window)(a1.C()), C.int(a2), C.int(a3)))
 }
 
-func Get_nox_input_reset_430140() unsafe.Pointer {
-	return C.nox_input_reset_430140
+func init() {
+	installInputFocus(C.nox_input_reset_430140)
 }

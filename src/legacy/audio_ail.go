@@ -28,41 +28,21 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
 // Keep the fixed-width mirror accessible to the native briefing fixture.
-var dialogAudioDriverWord, _ = alloc.New(C.uint32_t(0))
-
+//
 //export nox_dialog_audio_driver_word
 func nox_dialog_audio_driver_word() *C.uint32_t {
-	return dialogAudioDriverWord
+	return (*C.uint32_t)(unsafe.Pointer(dialogAudioDriverWord))
 }
-
-var (
-	// The original executable stored Miles driver handles in 32-bit globals.
-	// OpenNox handles are native-width opaque values, so overlaying ail.Driver on
-	// those globals corrupts adjacent C state on 64-bit targets. Keep the real
-	// values in Go and expose a fixed-width availability word to legacy callers.
-	musicAudioDriver           ail.Driver
-	musicAudioDriverLegacyWord uint32
-	dialogAudioDriver          ail.Driver
-)
 
 //export sub_43E8E0
-func sub_43E8E0(_ C.int) {
-	if Sub_43F130 != nil {
-		Sub_43F130().SetPlaybackPaused(true)
-	}
-}
+func sub_43E8E0(_ C.int) { setAudioFocusPaused(true) }
 
 //export sub_43E910
-func sub_43E910(_ C.int) {
-	if Sub_43F130 != nil {
-		Sub_43F130().SetPlaybackPaused(false)
-	}
-}
+func sub_43E910(_ C.int) { setAudioFocusPaused(false) }
 
 //export sub_43F050
 func sub_43F050() C.int {
@@ -211,72 +191,6 @@ func sub_486520(a2 unsafe.Pointer) C.int {
 	return 0
 }
 
-func Sub_42EBB0(a1 int, a2 unsafe.Pointer, a3 int, a4 string) {
-	C.sub_42EBB0(C.uint(a1), (*[0]byte)(a2), C.int(a3), internCStr(a4))
-}
-
-func Get_sub_43E910() unsafe.Pointer {
-	return C.sub_43E910
-}
-
-func Get_sub_43E8E0() unsafe.Pointer {
-	return C.sub_43E8E0
-}
-
-func Sub_413890() string {
-	return GoString(C.sub_413890())
-}
-
-func Sub_43DC00() {
-	C.sub_43DC00()
-}
-
-func Sub_44D960() {
-	C.sub_44D960()
-}
-
-func Sub_453050() {
-	C.sub_453050()
-}
-
-func audioDriverLegacyMirror(drv ail.Driver) uint32 {
-	if drv == 0 {
-		return 0
-	}
-	if unsafe.Sizeof(drv) <= unsafe.Sizeof(uint32(0)) {
-		return uint32(drv)
-	}
-	// The remaining C consumers only test this value for zero and ignore the
-	// returned handle. A stable nonzero marker avoids truncating a 64-bit handle.
-	return 1
-}
-
-func setMusicAudioDriver(drv ail.Driver) {
-	musicAudioDriver = drv
-	musicAudioDriverLegacyWord = audioDriverLegacyMirror(drv)
-}
-
-func setDialogAudioDriver(drv ail.Driver) {
-	dialogAudioDriver = drv
-	*dialogAudioDriverWord = C.uint32_t(audioDriverLegacyMirror(drv))
-}
-
-func musicAudioDriverLegacyMirror() uint32 {
-	return musicAudioDriverLegacyWord
-}
-
-func dialogAudioDriverLegacyMirror() uint32 {
-	return uint32(*dialogAudioDriverWord)
-}
-
-func Get_dword_5d4594_816376() ail.Driver {
-	return musicAudioDriver
-}
-
-func Set_dword_5d4594_816376(drv ail.Driver) {
-	setMusicAudioDriver(drv)
-}
-
 //export sub_486320
 func sub_486320(a1 unsafe.Pointer, a2 C.int) unsafe.Pointer {
 	(*timer.Timer)(a1).SetRaw(uint32(a2))
@@ -311,14 +225,14 @@ func sub_4862E0(a1 unsafe.Pointer, a2 int32) C.int {
 	return C.int(bool2int((*timer.Timer)(a1).Init(a2)))
 }
 
-func Sub_451850(a1 unsafe.Pointer, a2 unsafe.Pointer) {
-	C.sub_451850(a1, a2)
-}
-
 //export sub_44D8F0
 func sub_44D8F0() { Dialogs.Sub_44D8F0() }
 
 //export sub_44D5C0
 func sub_44D5C0(a1 C.int, a2 C.int) {
 	Dialogs.Sub_44D5C0(ail.Stream(a1), int(a2))
+}
+
+func init() {
+	installAudioFocus(C.sub_43E910, C.sub_43E8E0)
 }

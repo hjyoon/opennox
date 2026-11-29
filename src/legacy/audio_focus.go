@@ -1,0 +1,44 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+var focusServiceMarkers [3]byte
+var audioFocusResume = unsafe.Pointer(&focusServiceMarkers[0])
+var audioFocusPause = unsafe.Pointer(&focusServiceMarkers[1])
+var inputFocusReset = unsafe.Pointer(&focusServiceMarkers[2])
+
+func init() {
+	installAudioFocus(audioFocusResume, audioFocusPause)
+	installInputFocus(inputFocusReset)
+}
+
+func installAudioFocus(resume, pause unsafe.Pointer) {
+	audioFocusResume, audioFocusPause = resume, pause
+	focusHandlers.Register(resume, func(int32) { setAudioFocusPaused(false) })
+	focusHandlers.Register(pause, func(int32) { setAudioFocusPaused(true) })
+}
+
+func installInputFocus(reset unsafe.Pointer) {
+	inputFocusReset = reset
+	focusHandlers.Register(reset, func(value int32) { Nox_input_reset_430140(int(value)) })
+}
+
+func setAudioFocusPaused(paused bool) {
+	if Sub_43F130 != nil {
+		Sub_43F130().SetPlaybackPaused(paused)
+	}
+}
+
+func Sub_42EBB0(kind int, callback unsafe.Pointer, field int, name string) {
+	registerFocusCallback(uint32(kind), callback, int32(field), alloc.InternCString(name))
+}
+
+func Get_sub_43E910() unsafe.Pointer { return audioFocusResume }
+
+func Get_sub_43E8E0() unsafe.Pointer { return audioFocusPause }
+
+func Get_nox_input_reset_430140() unsafe.Pointer { return inputFocusReset }

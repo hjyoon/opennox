@@ -23,9 +23,7 @@ func game2AudioMask453080(bit int8) int32 {
 //
 //export sub_451850
 func sub_451850(context, bank unsafe.Pointer) C.int {
-	game2AudioMu.Lock()
-	defer game2AudioMu.Unlock()
-	return C.int(game2AudioInit451850(context, bank))
+	return C.int(game2AudioInitLocked451850(context, bank))
 }
 
 //export sub_451920
@@ -301,21 +299,13 @@ func sub_452FE0(p unsafe.Pointer, v C.int) C.int {
 }
 
 //export sub_453050
-func sub_453050() { game2AudioMu.Lock(); defer game2AudioMu.Unlock(); game2AudioSetFXFlag(0) }
+func sub_453050() { Sub_453050() }
 
 //export nox_xxx____setargv_9_453060
-func nox_xxx____setargv_9_453060() {
-	game2AudioMu.Lock()
-	defer game2AudioMu.Unlock()
-	game2AudioSetFXFlag(1)
-}
+func nox_xxx____setargv_9_453060() { setAudioEffectsEnabled(1) }
 
 //export sub_453070
-func sub_453070() C.int {
-	game2AudioMu.Lock()
-	defer game2AudioMu.Unlock()
-	return C.int(game2AudioFXFlag())
-}
+func sub_453070() C.int { return C.int(Sub_453070()) }
 
 //export sub_453080
 func sub_453080(bit C.char) C.int { return C.int(game2AudioMask453080(int8(bit))) }

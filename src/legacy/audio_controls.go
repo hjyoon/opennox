@@ -1,0 +1,90 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+var dialogAudioDriverWord, _ = alloc.New(uint32(0))
+
+var (
+	// The original executable stored Miles driver handles in 32-bit globals.
+	// OpenNox handles are native-width opaque values, so overlaying ail.Driver on
+	// those globals corrupts adjacent C state on 64-bit targets. Keep the real
+	// values in Go and expose a fixed-width availability word to legacy callers.
+	musicAudioDriver           ail.Driver
+	musicAudioDriverLegacyWord uint32
+	dialogAudioDriver          ail.Driver
+)
+
+func audioDriverLegacyMirror(drv ail.Driver) uint32 {
+	if drv == 0 {
+		return 0
+	}
+	if unsafe.Sizeof(drv) <= unsafe.Sizeof(uint32(0)) {
+		return uint32(drv)
+	}
+	// The remaining C consumers only test this value for zero and ignore the
+	// returned handle. A stable nonzero marker avoids truncating a 64-bit handle.
+	return 1
+}
+
+func setMusicAudioDriver(drv ail.Driver) {
+	musicAudioDriver = drv
+	musicAudioDriverLegacyWord = audioDriverLegacyMirror(drv)
+}
+
+func setDialogAudioDriver(drv ail.Driver) {
+	dialogAudioDriver = drv
+	*dialogAudioDriverWord = audioDriverLegacyMirror(drv)
+}
+
+func musicAudioDriverLegacyMirror() uint32 {
+	return musicAudioDriverLegacyWord
+}
+
+func dialogAudioDriverLegacyMirror() uint32 {
+	return uint32(*dialogAudioDriverWord)
+}
+
+func Get_dword_5d4594_816376() ail.Driver {
+	return musicAudioDriver
+}
+
+func Set_dword_5d4594_816376(drv ail.Driver) {
+	setMusicAudioDriver(drv)
+}
+
+func Sub_413890() string {
+	return alloc.GoString((*byte)(sub413890Native()))
+}
+
+func Sub_43DC00() { clientAudioStorage.music_enabled = 0 }
+
+func Sub_43DC30() int { return int(clientAudioStorage.music_enabled) }
+
+func Sub_453050() { setAudioEffectsEnabled(0) }
+
+func setAudioEffectsEnabled(value uint32) {
+	game2AudioMu.Lock()
+	defer game2AudioMu.Unlock()
+	game2AudioSetFXFlag(value)
+}
+
+func Sub_453070() int {
+	game2AudioMu.Lock()
+	defer game2AudioMu.Unlock()
+	return int(game2AudioFXFlag())
+}
+
+func Sub_451850(context, bank unsafe.Pointer) {
+	game2AudioInitLocked451850(context, bank)
+}
+
+func game2AudioInitLocked451850(context, bank unsafe.Pointer) int32 {
+	game2AudioMu.Lock()
+	defer game2AudioMu.Unlock()
+	return game2AudioInit451850(context, bank)
+}

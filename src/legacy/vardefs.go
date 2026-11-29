@@ -31,9 +31,6 @@ func Get_dword_5d4594_814996() *gui.Window {
 func Get_dword_5d4594_814984() *gui.Window {
 	return asWindow(wolWindows.mapPanel)
 }
-func Get_dword_587000_122852() unsafe.Pointer {
-	return legacyPointers.dialogTimer
-}
 func Get_nox_server_resetQuestMinVotes_229988() int {
 	return int(voteStorage.minimum_reset)
 }
@@ -191,9 +188,6 @@ func Get_dword_5d4594_1522628() *gui.Window {
 }
 func Get_dword_5d4594_1062452() *gui.Window {
 	return asWindow(inventoryState.root)
-}
-func Get_dword_587000_155144() unsafe.Pointer {
-	return legacyPointers.audioGlobal
 }
 func Get_nox_alloc_magicEnt_1569668() unsafe.Pointer {
 	return legacyPointers.magicEntityAllocator

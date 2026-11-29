@@ -274,27 +274,7 @@ func sub_43E8C0(value C.int) C.int { *memmap.PtrUint32(0x5D4594, 816408) = uint3
 
 //export sub_43F0E0
 func sub_43F0E0(raw *C.uint32_t) C.int {
-	if raw == nil {
-		return 0
-	}
-	fields := unsafe.Slice((*uint32)(unsafe.Pointer(raw)), 5)
-	if fields[1] == 2 {
-		if fields[3] == 2 {
-			return 7
-		}
-		return 5
-	}
-	if fields[1] != 0 {
-		return 0
-	}
-	result := C.int(0)
-	if fields[4] == 2 {
-		result++
-	}
-	if fields[3] == 2 {
-		result += 2
-	}
-	return result
+	return C.int(audioFormatFlags43F0E0((*uint32)(unsafe.Pointer(raw))))
 }
 
 //export sub_4417E0

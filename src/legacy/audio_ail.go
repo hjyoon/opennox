@@ -223,18 +223,6 @@ func Get_sub_43E8E0() unsafe.Pointer {
 	return C.sub_43E8E0
 }
 
-func Sub_43F0E0(v unsafe.Pointer) int {
-	return int(C.sub_43F0E0((*C.uint)(v)))
-}
-
-func Sub_43EE00(v *AudioSample) {
-	C.sub_43EE00(unsafe.Pointer(v))
-}
-
-func Sub_43EDB0(v ail.Sample) {
-	C.sub_43EDB0((C.HSAMPLE)(unsafe.Pointer(v)))
-}
-
 func Sub_413890() string {
 	return GoString(C.sub_413890())
 }
@@ -306,18 +294,6 @@ func sub_4863B0(p unsafe.Pointer) C.int {
 	return C.int(bool2int((*timer.Timer)(p).Update()))
 }
 
-func Get_dword_5d4594_805984() unsafe.Pointer {
-	return legacyPointers.audioPlaybackContext
-}
-
-func Set_dword_5d4594_805984(v unsafe.Pointer) {
-	legacyPointers.audioPlaybackContext = v
-}
-
-func Set_dword_587000_81128(v unsafe.Pointer) {
-	legacyPointers.ordinaryMusicTimer = v
-}
-
 //export sub_4864A0
 func sub_4864A0(a3 unsafe.Pointer) unsafe.Pointer {
 	(*timer.TimerGroup)(a3).Init()
@@ -337,22 +313,6 @@ func sub_4862E0(a1 unsafe.Pointer, a2 int32) C.int {
 
 func Sub_451850(a1 unsafe.Pointer, a2 unsafe.Pointer) {
 	C.sub_451850(a1, a2)
-}
-
-func Sub_486FA0(a1 unsafe.Pointer) {
-	C.sub_486FA0(a1)
-}
-
-func Sub_487D00(a1 unsafe.Pointer) {
-	C.sub_487D00((*C.uint32_t)(a1))
-}
-
-func Sub_487150(a1 int, a2 unsafe.Pointer) unsafe.Pointer {
-	return sub_487150(C.int(a1), (*C.nox_cgo_const_void)(a2))
-}
-
-func Sub_487790(a1 unsafe.Pointer, a2 int) int {
-	return int(C.sub_487790(a1, C.int(a2)))
 }
 
 //export sub_44D8F0

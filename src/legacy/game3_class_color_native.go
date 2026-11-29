@@ -634,7 +634,7 @@ func sub_4AABE0(win *C.nox_window, event C.int, sender *C.nox_window, arg C.uint
 			game3OptionsToggle(optionsAudioChecks[0])
 			return 0
 		case 352:
-			C.sub_486320(legacyPointers.dialogTimer, C.int(arg))
+			C.sub_486320(audioPointers.dialogTimer, C.int(arg))
 			if arg != 0 {
 				if C.sub_44D990() != 0 {
 					optionsDialogCycleNative4AA650()
@@ -677,7 +677,7 @@ func sub_4AABE0(win *C.nox_window, event C.int, sender *C.nox_window, arg C.uint
 			if id != 1 {
 				return 0
 			}
-			C.sub_486320(legacyPointers.dialogTimer, C.int(arg))
+			C.sub_486320(audioPointers.dialogTimer, C.int(arg))
 			if arg != 0 {
 				if C.sub_44D990() == 0 {
 					game3OptionsToggle(optionsAudioChecks[1])

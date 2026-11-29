@@ -14,11 +14,6 @@ import (
 // Keep process-lifetime pointer slots in native memory, including slots passed
 // by address and slots that carry legacy values outside the Go heap.
 var legacyPointers, _ = alloc.New(struct {
-	audioGlobal          unsafe.Pointer
-	dialogTimer          unsafe.Pointer
-	ordinaryMusicTimer   unsafe.Pointer
-	audioPlaybackContext unsafe.Pointer
-
 	inventoryDragItem            *nox_drawable
 	inventoryTooltipItem         *nox_drawable
 	inventoryPreviousTooltipItem *nox_drawable

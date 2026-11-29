@@ -4248,6 +4248,20 @@ negation, and explicit dot components. The pattern test also ran with
 `CGO_ENABLED=0`. The dedicated legacy package cross-compiled these layouts
 on seven OS and architecture combinations.
 
+### Audio source and context lifecycle
+
+Native audio voice, AIL sample, device, and context operations now execute
+their existing buffering, refill, restart, mix, and retirement logic in Go.
+The four stock internal callback identities dispatch directly, and the
+linked exports keep their original addresses and argument conversion.
+The Go audio pointer owner backs the same relocated global references.
+
+Go 1.27.4 strict tests passed the linked source producers, context lifecycle,
+callback layouts, and original CPU reference. The stock hosted scenarios
+verified event buffers for attacks, hits, walking, running, and ambient
+sound. The dedicated scenario passed startup, three map transitions,
+and normal exit.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

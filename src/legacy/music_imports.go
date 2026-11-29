@@ -23,7 +23,7 @@ func initMusic() {
 		dword_587000_93160       *uint32            = &clientAudioStorage.music_idle
 		dword_5d4594_816340      *uint32            = &clientAudioStorage.music_initialized
 		counter_5d4594_816244    *timer.TimerGroup  = memmap.PtrT[timer.TimerGroup](0x5d4594, 816244)
-		ptr_counter_587000_81128 **timer.TimerGroup = (**timer.TimerGroup)(unsafe.Pointer(&legacyPointers.ordinaryMusicTimer))
+		ptr_counter_587000_81128 **timer.TimerGroup = (**timer.TimerGroup)(unsafe.Pointer(&audioPointers.ordinaryMusicTimer))
 		dword_5d4594_816348      *uint32            = &clientAudioStorage.music_state
 	)
 	MusicModule = music.NewModule(

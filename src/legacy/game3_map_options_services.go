@@ -264,7 +264,7 @@ func nox_game_initOptionsInGame_4ADAD0() C.int {
 	}
 	inGameOptionsWindows.audioChecks[0] = nox_xxx_wndGetChildByID_46B0C0(root, 361)
 	game3IngameOptionsChecked(inGameOptionsWindows.audioChecks[0], C.sub_453070())
-	if !game3IngameOptionsSlider(nox_xxx_wndGetChildByID_46B0C0(root, 352), legacyPointers.dialogTimer, image, lit) {
+	if !game3IngameOptionsSlider(nox_xxx_wndGetChildByID_46B0C0(root, 352), audioPointers.dialogTimer, image, lit) {
 		return 0
 	}
 	inGameOptionsWindows.audioChecks[1] = nox_xxx_wndGetChildByID_46B0C0(root, 362)
@@ -399,7 +399,7 @@ func nox_xxx_windowOptionsProc_4ADF30(win *C.nox_window, event C.int, sender *C.
 				game3IngameOptionsToggle(inGameOptionsWindows.audioChecks[0])
 			}
 		case 352:
-			C.sub_486320(legacyPointers.dialogTimer, value)
+			C.sub_486320(audioPointers.dialogTimer, value)
 			if arg != 0 {
 				if C.sub_44D990() == 0 {
 					game3IngameOptionsToggle(inGameOptionsWindows.audioChecks[1])

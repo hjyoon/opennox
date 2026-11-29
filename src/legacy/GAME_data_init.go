@@ -44,11 +44,11 @@ import (
 func InitBlobData() {
 	blobdata.Init(&blobdata.Ptrs{
 		Ptr_nox_xxx_aClosewoodengat_587000_133480: &worldOwnerStorage.quickbar_data,
-		Ptr_dword_587000_155144:                   &legacyPointers.audioGlobal,
+		Ptr_dword_587000_155144:                   &audioPointers.audioGlobal,
 		Ptr_dword_587000_127004:                   &clientAudioStorage.effects_timer,
 		Ptr_dword_587000_93164:                    &clientAudioStorage.music_timer,
-		Ptr_dword_587000_122852:                   &legacyPointers.dialogTimer,
-		Ptr_dword_587000_81128:                    &legacyPointers.ordinaryMusicTimer,
+		Ptr_dword_587000_122852:                   &audioPointers.dialogTimer,
+		Ptr_dword_587000_81128:                    &audioPointers.ordinaryMusicTimer,
 
 		Ptr_sub_4DFB50:                            unsafe.Pointer(C.sub_4DFB50),
 		Ptr_nox_xxx_effectSpeedEngage_4DFC30:      unsafe.Pointer(C.nox_xxx_effectSpeedEngage_4DFC30),

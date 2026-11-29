@@ -35,8 +35,8 @@ func initDialog() {
 		},
 		memmap.PtrT[timer.TimerGroup](0x5D4594, 830876),
 		memmap.PtrT[timer.TimerGroup](0x5D4594, 830980),
-		(*timer.TimerGroup)(legacyPointers.ordinaryMusicTimer),
-		(*timer.TimerGroup)(legacyPointers.dialogTimer),
+		(*timer.TimerGroup)(audioPointers.ordinaryMusicTimer),
+		(*timer.TimerGroup)(audioPointers.dialogTimer),
 		Sub_413890,
 
 		func() ail.Driver {

@@ -4,6 +4,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
@@ -154,4 +155,83 @@ func Get_dword_587000_127004() unsafe.Pointer {
 
 func Sub_486640(a1 unsafe.Pointer, a2 int) int {
 	return int(timer.ScalePercentageNative486640((*timer.TimerGroup)(a1), int32(a2)))
+}
+
+var audioPointers, _ = alloc.New(struct {
+	audioGlobal          unsafe.Pointer
+	dialogTimer          unsafe.Pointer
+	ordinaryMusicTimer   unsafe.Pointer
+	audioPlaybackContext unsafe.Pointer
+}{})
+
+func Get_dword_587000_122852() unsafe.Pointer {
+	return audioPointers.dialogTimer
+}
+
+func Get_dword_587000_155144() unsafe.Pointer {
+	return audioPointers.audioGlobal
+}
+
+func Sub_43F0E0(v unsafe.Pointer) int {
+	return int(audioFormatFlags43F0E0((*uint32)(v)))
+}
+
+func Sub_43EE00(v *AudioSample) {
+	sub_43EE00Native(unsafe.Pointer(v))
+}
+
+func Sub_43EDB0(v ail.Sample) {
+	sub_43EDB0Native(v)
+}
+
+func Get_dword_5d4594_805984() unsafe.Pointer {
+	return audioPointers.audioPlaybackContext
+}
+
+func Set_dword_5d4594_805984(v unsafe.Pointer) {
+	audioPointers.audioPlaybackContext = v
+}
+
+func Set_dword_587000_81128(v unsafe.Pointer) {
+	audioPointers.ordinaryMusicTimer = v
+}
+
+func Sub_486FA0(a1 unsafe.Pointer) {
+	sub_486FA0Native(a1)
+}
+
+func Sub_487D00(a1 unsafe.Pointer) {
+	sub_487D00Native((*uint32)(a1))
+}
+
+func Sub_487150(a1 int, a2 unsafe.Pointer) unsafe.Pointer {
+	return sub_487150Native(int32(a1), a2)
+}
+
+func Sub_487790(a1 unsafe.Pointer, a2 int) int {
+	return int(sub_487790Native(a1, int32(a2)))
+}
+
+func audioFormatFlags43F0E0(raw *uint32) int32 {
+	if raw == nil {
+		return 0
+	}
+	fields := unsafe.Slice(raw, 5)
+	if fields[1] == 2 {
+		if fields[3] == 2 {
+			return 7
+		}
+		return 5
+	}
+	if fields[1] != 0 {
+		return 0
+	}
+	result := int32(0)
+	if fields[4] == 2 {
+		result++
+	}
+	if fields[3] == 2 {
+		result += 2
+	}
+	return result
 }

@@ -4,7 +4,7 @@ NOX_ORACLE_MANIFEST ?= toolchain/oracle/nox-2023-1003-01.json
 NOX_CODE_MANIFEST ?= toolchain/oracle/game-exe-functions.json
 LOCAL_TEST_PYTHON ?= python3
 
-.PHONY: oracle-verify oracle-code-verify oracle-test test-linux-pie test-linux-386 test-linux-armv7 test-darwin-amd64 test-darwin-amd64-server test-darwin-arm64 test-darwin-arm64-server build-darwin-arm64
+.PHONY: oracle-verify oracle-code-verify oracle-test test-linux-pie test-linux-386 test-linux-arm64 test-darwin-amd64 test-darwin-amd64-server test-darwin-arm64 test-darwin-arm64-server build-darwin-arm64
 
 # Linux non-PIE executables may place the C heap below 4 GiB. The native-width
 # CGo tests intentionally require high addresses, so run their full gate as PIE.
@@ -13,14 +13,14 @@ test-linux-pie:
 
 # Requires a Linux builder with i386 multilib and 32-bit OpenAL/ALSA/SDL2.
 test-linux-386:
-	CGO_CFLAGS_ALLOW='-f.*' GOARCH=386 CGO_ENABLED=1 CC='gcc -m32' \
+	CGO_CFLAGS_ALLOW='-f.*' GOOS=linux GOARCH=386 CGO_ENABLED=1 CC='gcc -m32' \
 		PKG_CONFIG_LIBDIR='/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig' \
 		./scripts/go.sh -C src test . ./server ./legacy -count=1
 
-# Requires a native/emulated Linux arm/v7 builder with OpenAL/ALSA/SDL2.
-test-linux-armv7:
-	CGO_CFLAGS_ALLOW='-f.*' GOARCH=arm GOARM=7 CGO_ENABLED=1 \
-		./scripts/go.sh -C src test . ./server ./legacy -count=1
+# Requires a Linux ARM64 builder with OpenAL and SDL2.
+test-linux-arm64:
+	CGO_CFLAGS_ALLOW='-f.*' GOOS=linux GOARCH=arm64 CGO_ENABLED=1 \
+		./scripts/go.sh -C src test -buildmode=pie . ./server ./legacy -count=1
 
 # Requires macOS with an x86_64 Clang target; Apple Silicon also needs Rosetta.
 # Server-tag root/server/legacy tests do not require client-side OpenAL.
@@ -73,15 +73,15 @@ format:
 
 build-server:
 	cd ./src; \
-	$(GO_WRAPPER) run ./internal/noxbuild -go=$(GO_WRAPPER) -arch=386 server
+	$(GO_WRAPPER) run ./internal/noxbuild -go=$(GO_WRAPPER) server
 
 build-client:
 	cd ./src; \
-	$(GO_WRAPPER) run ./internal/noxbuild -go=$(GO_WRAPPER) -arch=386 client client-hd
+	$(GO_WRAPPER) run ./internal/noxbuild -go=$(GO_WRAPPER) client client-hd
 
 build-client-win:
 	cd ./src; \
-	$(GO_WRAPPER) run ./internal/noxbuild -go=$(GO_WRAPPER) -os=windows -arch=386 client client-hd
+	$(GO_WRAPPER) run ./internal/noxbuild -go=$(GO_WRAPPER) -os=windows -arch=amd64 client client-hd
 
 # Build the native Apple Silicon clients and dedicated server products together.
 build-darwin-arm64:

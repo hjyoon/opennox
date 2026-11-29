@@ -1,3 +1,5 @@
+//go:build (linux && !android && (386 || amd64 || arm64)) || (darwin && !ios && (amd64 || arm64)) || (windows && (amd64 || arm64))
+
 package main
 
 import (

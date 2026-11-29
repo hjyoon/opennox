@@ -137,19 +137,7 @@ func generateHeader(w *bytes.Buffer, cname string, ret *Type, args []Type) {
 		w.WriteString(" a")
 		w.WriteString(strconv.Itoa(i + 1))
 	}
-	w.WriteString("),\n    ")
-	if ret != nil {
-		w.WriteString("return ")
-	}
-	w.WriteString("fnc(")
-	for i := range args {
-		if i != 0 {
-			w.WriteString(", ")
-		}
-		w.WriteString("a")
-		w.WriteString(strconv.Itoa(i + 1))
-	}
-	w.WriteString(");)\n")
+	w.WriteString("))\n")
 }
 
 func generateGo(w *bytes.Buffer, cname, goname string, ret *Type, args []Type) {

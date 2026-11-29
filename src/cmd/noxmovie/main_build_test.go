@@ -1,4 +1,4 @@
-//go:build !server
+//go:build !server && ((linux && !android && (386 || amd64 || arm64)) || (darwin && !ios && (amd64 || arm64)) || (windows && (amd64 || arm64)))
 
 package main
 
@@ -18,9 +18,7 @@ func TestMovieCommandClientBuildTags(t *testing.T) {
 		{"darwin", "amd64"},
 		{"linux", "amd64"},
 		{"linux", "386"},
-		{"linux", "arm"},
 		{"linux", "arm64"},
-		{"windows", "386"},
 		{"windows", "amd64"},
 		{"windows", "arm64"},
 	}

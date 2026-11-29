@@ -2,15 +2,6 @@ name: Porting Windows native gate
 
 on:
   workflow_dispatch:
-    inputs:
-      replay_artifact:
-        description: Optional retained Windows/386 artifact ID; replay without rebuilding
-        type: string
-        default: ''
-      replay_source:
-        description: Exact source SHA of the retained artifact
-        type: string
-        default: ''
   push:
     branches:
       - port/go1.26-multiarch
@@ -29,28 +20,32 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   server:
     name: Windows/${{ matrix.arch }} server
-    if: inputs.replay_artifact == ''
-    runs-on: windows-2025
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         include:
-          - arch: '386'
-            cflags: '-O2 -g'
           - arch: amd64
-            cflags: '-O2 -g'
+            runner: windows-2025
+            compiler_target: x86_64
+            compiler_sha256: fd5462b7f5d93b2ff981fcd3f9c7e427e47f3203c64ea91c27bcc444eebd74cd
+          - arch: arm64
+            runner: windows-11-arm
+            compiler_target: aarch64
+            compiler_sha256: 8f24fedd0b75c674c6c83dec2d76a7ac31a690120212843a17e465ef49854f69
     env:
       GOOS: windows
       CGO_ENABLED: '1'
       CGO_CFLAGS_ALLOW: '-f.*'
-      CGO_CFLAGS: ${{ matrix.cflags }}
+      CGO_CFLAGS: '-O2 -g'
       TARGET_ARCH: ${{ matrix.arch }}
+      COMPILER_TARGET: ${{ matrix.compiler_target }}
+      COMPILER_SHA256: ${{ matrix.compiler_sha256 }}
       OPENNOX_LOCAL_TEST_ARTIFACTS: ${{ github.workspace }}/build/windows-${{ matrix.arch }}/native-fixture-artifacts
       # Pre-build Python checks must preserve a clean source tree for -verify.
       PYTHONDONTWRITEBYTECODE: '1'
@@ -62,42 +57,36 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: src/go.mod
+          architecture: ${{ matrix.arch }}
           cache: false
 
       - name: Install maintained UCRT compilers
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          # One pinned native Windows toolchain targets both architectures.
-          # Its compiler setup does not start or upgrade an MSYS2 subsystem.
-          $name = 'llvm-mingw-20261020-ucrt-x86_64'
+          $name = "llvm-mingw-20261020-ucrt-$env:COMPILER_TARGET"
           $archive = Join-Path $env:RUNNER_TEMP "$name.zip"
           Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/20261020/$name.zip" -OutFile $archive
-          $expected = 'fd5462b7f5d93b2ff981fcd3f9c7e427e47f3203c64ea91c27bcc444eebd74cd'
           $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
-          if ($actual -ne $expected) { throw "LLVM-MinGW archive digest mismatch: $actual" }
+          if ($actual -ne $env:COMPILER_SHA256) { throw "LLVM-MinGW archive digest mismatch: $actual" }
           Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
           "LLVM_MINGW_BIN=$(Join-Path (Join-Path $env:RUNNER_TEMP $name) 'bin')" >> $env:GITHUB_ENV
 
       - name: Verify toolchain
         shell: pwsh
         run: |
-          if ($env:TARGET_ARCH -eq '386') {
-            $compilerTarget = 'i686'
-          } else {
-            $compilerTarget = 'x86_64'
-          }
           $mingwBin = $env:LLVM_MINGW_BIN
-          $env:CC = Join-Path $mingwBin "$compilerTarget-w64-mingw32-clang.exe"
-          $env:CXX = Join-Path $mingwBin "$compilerTarget-w64-mingw32-clang++.exe"
+          $env:CC = Join-Path $mingwBin "$($env:COMPILER_TARGET)-w64-mingw32-clang.exe"
+          $env:CXX = Join-Path $mingwBin "$($env:COMPILER_TARGET)-w64-mingw32-clang++.exe"
           if (-not (Test-Path $env:CC)) { throw "Missing compiler: $env:CC" }
           # cgo compiler/linker child processes need the toolchain DLLs on PATH.
           $env:PATH = "$mingwBin;$env:PATH"
           $mingwBin >> $env:GITHUB_PATH
           "CC=$env:CC" >> $env:GITHUB_ENV
           "CXX=$env:CXX" >> $env:GITHUB_ENV
-          & .\scripts\go.ps1 version
+          $hostArch = (& .\scripts\go.ps1 env GOHOSTARCH).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($hostArch -ne $env:TARGET_ARCH) { throw "Expected native Go $env:TARGET_ARCH, got $hostArch" }
           & $env:CC --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           'int opennox_cgo_probe;' | & $env:CC -x c -fsyntax-only -
@@ -108,16 +97,6 @@ jobs:
           & git rev-parse HEAD | Set-Content -Encoding utf8 (Join-Path $report 'source-revision.txt')
           @{ GOARCH=$env:TARGET_ARCH; CC=$env:CC; CGO_CFLAGS=$env:CGO_CFLAGS; CRT='ucrt' } |
             ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $report 'compiler-profile.json')
-
-      - name: Probe Windows/386 cgo toolchain
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOARCH: '386'
-        run: |
-          & ..\scripts\go.ps1 test -x runtime/cgo
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify pre-execution retention and independent deadlines
         shell: pwsh
@@ -189,270 +168,10 @@ jobs:
           python ../scripts/preserve-go-test-binaries.py $report $testOutput --allow-incomplete
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Replay exact Windows/386 Skeleton, Golem and trade references under GC pressure
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOGC: '10'
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $report = [System.IO.Path]::GetFullPath("../build/windows-$env:TARGET_ARCH")
-          $stressBinary = Join-Path $report 'test-binaries/legacy.test.exe'
-          $expectedBinary = @((Get-Content -Raw (Join-Path $report 'test-binaries.json') | ConvertFrom-Json) | Where-Object { $_.name -eq 'legacy.test.exe' })
-          if ($expectedBinary.Count -ne 1) { throw 'Missing exact legacy test manifest' }
-          $stressHash = (Get-FileHash $stressBinary -Algorithm SHA256).Hash.ToLower()
-          if ($stressHash -ne $expectedBinary[0].sha256) { throw 'Legacy executable changed before replay' }
-          $stressReport = Join-Path $report 'skeleton-original-GOGC10'
-          New-Item -ItemType Directory $stressReport | Out-Null
-          $stressProc = [System.Diagnostics.Process]::new()
-          $stressProc.StartInfo.FileName = $stressBinary
-          $stressProc.StartInfo.WorkingDirectory = [System.IO.Path]::GetFullPath('legacy')
-          $stressProc.StartInfo.UseShellExecute = $false
-          $stressProc.StartInfo.RedirectStandardOutput = $true
-          $stressProc.StartInfo.RedirectStandardError = $true
-          foreach ($arg in @('-test.v','-test.count=10','-test.timeout=5m','-test.run=^Test(SkeletonDeathOriginal54A310|GolemDeathOriginal549E90|UIStateTradeNativeValue)$')) {
-            $stressProc.StartInfo.ArgumentList.Add($arg)
-          }
-          $stressOutPath = Join-Path $stressReport 'native.stdout.log'
-          $stressOut = [System.IO.File]::Open($stressOutPath, [System.IO.FileMode]::CreateNew)
-          $stressErr = [System.IO.File]::Open((Join-Path $stressReport 'native.stderr.log'), [System.IO.FileMode]::CreateNew)
-          try {
-            if (-not $stressProc.Start()) { throw 'Exact PE replay did not start' }
-            $stressCopyOut = $stressProc.StandardOutput.BaseStream.CopyToAsync($stressOut)
-            $stressCopyErr = $stressProc.StandardError.BaseStream.CopyToAsync($stressErr)
-            $stressProc.WaitForExit()
-            [System.Threading.Tasks.Task]::WaitAll(@($stressCopyOut, $stressCopyErr))
-            $stressExit = $stressProc.ExitCode
-          } finally {
-            $stressOut.Dispose()
-            $stressErr.Dispose()
-            $stressProc.Dispose()
-          }
-          $stressText = [System.IO.File]::ReadAllText($stressOutPath)
-          $stressLeaves = [regex]::Matches($stressText, '(?m)^\s*--- PASS: TestSkeletonDeathOriginal54A310/(?:pc53_tozero|pc53_nearest)/(?:Go|C)/[^\r\n]+ \(').Count
-          $stressNilFaults = [regex]::Matches($stressText, '(?m)^\s*--- PASS: TestSkeletonDeathOriginal54A310/(?:pc53_tozero|pc53_nearest)/C/bad-unit--1-world-origin-read \(').Count
-          $stressNilReturns = [regex]::Matches($stressText, '(?m)^\s*--- PASS: TestSkeletonDeathOriginal54A310/(?:pc53_tozero|pc53_nearest)/C/bad-unit--1-constructor-fails \(').Count
-          $golemLeaves = [regex]::Matches($stressText, '(?m)^\s*--- PASS: TestGolemDeathOriginal549E90/(?:pc53_tozero|pc53_nearest)/(?:Go|C)/[^\r\n]+ \(').Count
-          $golemNilFaults = [regex]::Matches($stressText, '(?m)^\s*--- PASS: TestGolemDeathOriginal549E90/(?:pc53_tozero|pc53_nearest)/C/549(?:e90|fa0)-unit--1-origin-read \(').Count
-          $golemNilReturns = [regex]::Matches($stressText, '(?m)^\s*--- PASS: TestGolemDeathOriginal549E90/(?:pc53_tozero|pc53_nearest)/C/549(?:e90|fa0)-unit--1-allocation-fails \(').Count
-          $tradeLeaves = [regex]::Matches($stressText, '(?m)^\s*--- PASS: TestUIStateTradeNativeValue/route[0-2]/place(?:0|64|512)/[^\r\n]+ \(').Count
-          $tradeRoots = [regex]::Matches($stressText, '(?m)^\s*--- PASS: TestUIStateTradeNativeValue \(').Count
-          $stressHashAfter = (Get-FileHash $stressBinary -Algorithm SHA256).Hash.ToLower()
-          @{
-            source=(Get-Content -Raw (Join-Path $report 'source-revision.txt')).Trim()
-            native_exit_code=$stressExit
-            GOGC=10
-            repetitions=10
-            original_leaf_passes=$stressLeaves
-            actual_C_nil_origin_fault_passes=$stressNilFaults
-            actual_C_nil_allocation_failure_returns=$stressNilReturns
-            golem_original_leaf_passes=$golemLeaves
-            golem_actual_C_nil_origin_fault_passes=$golemNilFaults
-            golem_actual_C_nil_allocation_failure_returns=$golemNilReturns
-            ui_trade_leaf_passes=$tradeLeaves
-            ui_trade_root_passes=$tradeRoots
-            exact_primary_PE_sha256=$stressHash
-            PE_hash_after_replay=$stressHashAfter
-            rebuilt=$false
-          } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $stressReport 'summary.json')
-          if ($stressExit -ne 0) { exit $stressExit }
-          if ($stressLeaves -ne 6760 -or $stressNilFaults -ne 20 -or $stressNilReturns -ne 20 -or $golemLeaves -ne 6560 -or $golemNilFaults -ne 40 -or $golemNilReturns -ne 40 -or $tradeLeaves -ne 18720 -or $tradeRoots -ne 10 -or $stressHashAfter -ne $stressHash) {
-            throw 'Incomplete exact-PE Skeleton/Golem/trade original replay'
-          }
-
-      - name: Replay exact Windows/386 global record references under GC pressure
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOARCH: '386'
-        run: |
-          python ../scripts/replay-global-record-native-pe.py --report "../build/windows-$env:TARGET_ARCH"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Replay exact Windows/386 inventory lookup references under GC pressure
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOARCH: '386'
-        run: |
-          python ../scripts/replay-inventory-lookup-native-pe.py --report "../build/windows-$env:TARGET_ARCH"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Replay exact Windows/386 cache list entries under GC pressure
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOARCH: '386'
-        run: |
-          python ../scripts/replay-cache-list-native-pe.py --report "../build/windows-$env:TARGET_ARCH"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Replay exact Windows/386 NPC equipment references under GC pressure
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOARCH: '386'
-        run: |
-          python ../scripts/replay-npc-equipment-native-pe.py --report "../build/windows-$env:TARGET_ARCH"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Replay exact Windows/386 team predicate references under GC pressure
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOARCH: '386'
-        run: |
-          python ../scripts/replay-team-predicate-native-pe.py --report "../build/windows-$env:TARGET_ARCH"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Replay exact Windows/386 retreat references under GC pressure
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOARCH: '386'
-        run: |
-          python ../scripts/replay-monster-retreat-native-pe.py --report "../build/windows-$env:TARGET_ARCH"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Replay exact Windows/386 flag predicate references under GC pressure
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOARCH: '386'
-        run: |
-          python ../scripts/replay-flag-predicate-native-pe.py --report "../build/windows-$env:TARGET_ARCH"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Replay exact Windows/386 team membership pointers under GC pressure
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOARCH: '386'
-        run: |
-          python ../scripts/replay-team-membership-native-pe.py --report "../build/windows-$env:TARGET_ARCH"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Replay exact Windows/386 monster spawn owner lifetimes under GC pressure
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOARCH: '386'
-        run: |
-          python ../scripts/replay-monster-spawn-owner-native-pe.py --report "../build/windows-$env:TARGET_ARCH"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Replay exact Windows/386 monster spawn C entries under GC pressure
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOARCH: '386'
-        run: |
-          python ../scripts/replay-monster-spawn-registry-native-pe.py --report "../build/windows-$env:TARGET_ARCH"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Replay exact Windows/386 script zombie raise C entry under GC pressure
-        if: matrix.arch == '386'
-        working-directory: src
-        shell: pwsh
-        env:
-          GOARCH: '386'
-        run: |
-          python ../scripts/replay-script-raise-zombie-native-pe.py --report "../build/windows-$env:TARGET_ARCH"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: opennox-server-windows-${{ matrix.arch }}
           path: build/windows-${{ matrix.arch }}/
           if-no-files-found: warn
-          retention-days: 1
-
-  retained-global-record-replay:
-    name: Windows/386 retained global record GC replay
-    if: github.event_name == 'workflow_dispatch' && inputs.replay_artifact != ''
-    runs-on: windows-2025
-    timeout-minutes: 15
-    env:
-      GOARCH: '386'
-      GOEXPERIMENT: ''
-      PYTHONDONTWRITEBYTECODE: '1'
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ inputs.replay_source }}
-
-      - name: Restore exact primary artifact and verify provenance
-        shell: python
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPLAY_ARTIFACT: ${{ inputs.replay_artifact }}
-          REPLAY_SOURCE: ${{ inputs.replay_source }}
-          WORKFLOW_REVISION: ${{ github.sha }}
-        run: |
-          from pathlib import Path
-          import hashlib, json, os, re, subprocess, urllib.error, urllib.request, zipfile
-          source = os.environ['REPLAY_SOURCE']
-          artifact = os.environ['REPLAY_ARTIFACT']
-          assert re.fullmatch(r'[0-9a-f]{40}', source) and artifact.isdecimal()
-          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == source
-          api = 'https://api.github.com/repos/' + os.environ['GITHUB_REPOSITORY'] + '/actions/artifacts/' + artifact
-          headers = {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
-          with urllib.request.urlopen(urllib.request.Request(api, headers=headers), timeout=60) as response:
-              meta = json.load(response)
-          assert meta['id'] == int(artifact) and not meta['expired']
-          assert meta['name'] == 'opennox-server-windows-386'
-          assert meta['workflow_run']['head_sha'] == source
-          class NoRedirect(urllib.request.HTTPRedirectHandler):
-              def redirect_request(self, request, fp, code, msg, response_headers, newurl):
-                  return None
-          try:
-              urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(api + '/zip', headers=headers), timeout=60)
-              raise AssertionError('Expected authenticated artifact redirect')
-          except urllib.error.HTTPError as response:
-              assert response.code == 302
-              location = response.headers['Location']
-          archive = Path('build/retained-primary.zip')
-          archive.parent.mkdir()
-          with urllib.request.urlopen(location, timeout=120) as response, archive.open('xb') as output:
-              while chunk := response.read(1024 * 1024):
-                  output.write(chunk)
-          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-          assert archive.stat().st_size == meta['size_in_bytes'] and 'sha256:' + digest == meta['digest']
-          report = Path('build/replay-windows-386')
-          report.mkdir()
-          with zipfile.ZipFile(archive) as original:
-              assert original.read('source-revision.txt').decode('utf-8-sig').strip() == source
-              for member in original.infolist():
-                  assert not Path(member.filename).is_absolute() and '..' not in Path(member.filename).parts
-              original.extractall(report)
-          assert not (report / 'global-record-original-GOGC10').exists()
-          record = dict(original_artifact=meta, exact_primary_archive_sha256=digest, source_revision=source,
-                        workflow_revision=os.environ['WORKFLOW_REVISION'], rebuilt=False,
-                        correction='Set GOARCH=386 explicitly for the previously unstarted GC replay.')
-          (report / 'retained-primary-replay-provenance.json').write_text(json.dumps(record, indent=2) + '\n')
-
-      - name: Replay the unchanged primary PE against unchanged original vectors
-        shell: pwsh
-        run: |
-          python scripts/replay-global-record-native-pe.py --report build/replay-windows-386
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - uses: actions/upload-artifact@v7.0.2
-        if: always()
-        with:
-          name: windows-386-global-record-retained-replay
-          path: build/replay-windows-386/
-          if-no-files-found: error
           retention-days: 1

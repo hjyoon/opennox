@@ -9,9 +9,7 @@ func TestLegacyHighResBuildConstraintsMatchGoVariant(t *testing.T) {
 	platforms := []buildPlatform{
 		{GOOS: "linux", GOARCH: "386"},
 		{GOOS: "linux", GOARCH: "amd64"},
-		{GOOS: "linux", GOARCH: "arm"},
 		{GOOS: "linux", GOARCH: "arm64"},
-		{GOOS: "windows", GOARCH: "386"},
 		{GOOS: "windows", GOARCH: "amd64"},
 		{GOOS: "windows", GOARCH: "arm64"},
 		{GOOS: "darwin", GOARCH: "amd64"},

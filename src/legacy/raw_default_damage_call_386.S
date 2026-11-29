@@ -1,3 +1,5 @@
+//go:build linux && !android
+
 .text
 
 // Cdecl places the callback first, followed by the callback's own arguments.

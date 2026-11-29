@@ -1,3 +1,5 @@
+//go:build linux && !android
+
 .text
 
 // i386 cdecl stores all arguments in four-byte stack slots. Keep the list

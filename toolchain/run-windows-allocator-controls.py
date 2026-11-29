@@ -19,7 +19,7 @@ def main():
         ['go', 'env', '-json', 'GOVERSION', 'GOOS', 'GOARCH', 'CGO_ENABLED', 'GOEXPERIMENT'], text=True))
     assert os.name == 'nt' and facts['GOOS'] == 'windows'
     assert facts['GOVERSION'] == (repo / 'toolchain/go-version.txt').read_text().strip()
-    assert facts['GOARCH'] in ['386', 'amd64'] and facts['CGO_ENABLED'] == '1'
+    assert facts['GOARCH'] in ['amd64', 'arm64'] and facts['CGO_ENABLED'] == '1'
     requirements = {
         'alloc': ['TestHighAllocationOwnershipAndRealloc',
                   'TestHighFixtureTypedFramesAndClassOwnership',

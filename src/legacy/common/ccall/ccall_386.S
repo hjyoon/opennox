@@ -1,3 +1,5 @@
+//go:build linux && !android
+
 .text
 
 // The cdecl callback gets its own aligned argument area.

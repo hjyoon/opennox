@@ -1,3 +1,5 @@
+//go:build linux && !android
+
 #ifdef _WIN32
 #define NOX_FIXED _nox_format_fixed_bits
 #else

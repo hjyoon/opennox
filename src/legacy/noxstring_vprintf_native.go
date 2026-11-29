@@ -1,4 +1,4 @@
-//go:build 386 || amd64 || arm || arm64 || loong64 || mips || mipsle || mips64 || mips64le || ppc64le || riscv64 || s390x || (linux && ppc64)
+//go:build 386 || amd64 || arm64
 
 package legacy
 
@@ -6,7 +6,7 @@ package legacy
 #include <stdio.h>
 #include "noxstring_format_abi.h"
 
-#if (defined(__x86_64__) && !defined(_WIN32)) || defined(__s390x__)
+#if defined(__x86_64__) && !defined(_WIN32)
 // GCC can give cgo a different struct tag for its built-in va_list.
 // The adjusted CRT parameter is a pointer to the cursor array element.
 typedef void* nox_crt_format_list_arg;
@@ -29,7 +29,7 @@ import (
 )
 
 const (
-	nativeFormatListByPointer = runtime.GOARCH == "s390x" || (runtime.GOARCH == "amd64" && runtime.GOOS != "windows")
+	nativeFormatListByPointer = runtime.GOARCH == "amd64" && runtime.GOOS != "windows"
 	narrowFormatMaximum       = 0x7fffffff
 	wideFormatMaximum         = 0x3fffffff
 )

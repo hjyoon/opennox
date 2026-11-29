@@ -1,7 +1,9 @@
 package main
 
 import (
+	"go/build"
 	"os"
+	"path/filepath"
 	"runtime/debug"
 	"strings"
 	"testing"
@@ -41,9 +43,7 @@ func TestBuildPlatformValidate(t *testing.T) {
 	valid := []buildPlatform{
 		{GOOS: "linux", GOARCH: "386"},
 		{GOOS: "linux", GOARCH: "amd64"},
-		{GOOS: "linux", GOARCH: "arm"},
 		{GOOS: "linux", GOARCH: "arm64"},
-		{GOOS: "windows", GOARCH: "386"},
 		{GOOS: "windows", GOARCH: "amd64"},
 		{GOOS: "windows", GOARCH: "arm64"},
 		{GOOS: "darwin", GOARCH: "amd64"},
@@ -53,17 +53,38 @@ func TestBuildPlatformValidate(t *testing.T) {
 		if err := target.validate(); err != nil {
 			t.Errorf("valid target %s rejected: %v", target, err)
 		}
+		checkProductBuildConstraints(t, target, true)
 	}
 
 	invalid := []buildPlatform{
+		{GOOS: "linux", GOARCH: "arm"},
+		{GOOS: "windows", GOARCH: "386"},
 		{GOOS: "windows", GOARCH: "arm"},
 		{GOOS: "darwin", GOARCH: "386"},
 		{GOOS: "linux", GOARCH: "mips"},
+		{GOOS: "aix", GOARCH: "ppc64"},
+		{GOOS: "android", GOARCH: "arm64"},
+		{GOOS: "ios", GOARCH: "arm64"},
+		{GOOS: "freebsd", GOARCH: "amd64"},
 		{GOOS: "plan9", GOARCH: "amd64"},
 	}
 	for _, target := range invalid {
 		if err := target.validate(); err == nil {
 			t.Errorf("invalid target %s accepted", target)
+		}
+		checkProductBuildConstraints(t, target, false)
+	}
+}
+
+func checkProductBuildConstraints(t *testing.T, target buildPlatform, want bool) {
+	t.Helper()
+	ctx := build.Default
+	ctx.GOOS, ctx.GOARCH, ctx.CgoEnabled = target.GOOS, target.GOARCH, true
+	ctx.BuildTags = nil
+	for _, command := range []string{"opennox", "opennox-server", "noxmovie"} {
+		matches, err := ctx.MatchFile(filepath.Join("..", "..", "cmd", command), "main.go")
+		if err != nil || matches != want {
+			t.Errorf("%s on %s: enabled = %t, want %t, error = %v", command, target, matches, want, err)
 		}
 	}
 }
@@ -75,11 +96,10 @@ func TestBuildPlatformTuningEnv(t *testing.T) {
 	}{
 		{buildPlatform{GOOS: "linux", GOARCH: "386"}, "GO386=sse2"},
 		{buildPlatform{GOOS: "linux", GOARCH: "amd64"}, "GOAMD64=v1"},
-		{buildPlatform{GOOS: "linux", GOARCH: "arm"}, "GOARM=7,hardfloat"},
 		{buildPlatform{GOOS: "linux", GOARCH: "arm64"}, "GOARM64=v8.0"},
 	}
 	for _, tc := range tests {
-		if got := tc.target.tuningEnv("sse2", "v1", "7,hardfloat", "v8.0"); got != tc.want {
+		if got := tc.target.tuningEnv("sse2", "v1", "v8.0"); got != tc.want {
 			t.Errorf("%s tuning = %q, want %q", tc.target, got, tc.want)
 		}
 	}
@@ -92,9 +112,7 @@ func TestDefaultCrossCompilers(t *testing.T) {
 		wantCC string
 	}{
 		{buildPlatform{GOOS: "linux", GOARCH: "386"}, "gcc -m32"},
-		{buildPlatform{GOOS: "linux", GOARCH: "arm"}, "arm-linux-gnueabihf-gcc"},
 		{buildPlatform{GOOS: "linux", GOARCH: "arm64"}, "aarch64-linux-gnu-gcc"},
-		{buildPlatform{GOOS: "windows", GOARCH: "386"}, "i686-w64-mingw32-gcc"},
 		{buildPlatform{GOOS: "windows", GOARCH: "amd64"}, "x86_64-w64-mingw32-gcc"},
 	}
 	for _, tc := range tests {

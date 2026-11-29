@@ -16,9 +16,7 @@ func TestDialogAudioBuildTags(t *testing.T) {
 		{"darwin", "amd64"},
 		{"linux", "amd64"},
 		{"linux", "386"},
-		{"linux", "arm"},
 		{"linux", "arm64"},
-		{"windows", "386"},
 		{"windows", "amd64"},
 		{"windows", "arm64"},
 	}

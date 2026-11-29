@@ -45,7 +45,6 @@ var (
 	fCXX     = flag.String("cxx", "", "C++ compiler for the target")
 	fGO386   = flag.String("go386", "sse2", "GO386 tuning value")
 	fGOAMD64 = flag.String("goamd64", "v1", "GOAMD64 tuning value")
-	fGOARM   = flag.String("goarm", "7,hardfloat", "GOARM tuning value")
 	fGOARM64 = flag.String("goarm64", "v8.0", "GOARM64 tuning value")
 	fSafe    = flag.Bool("safe", false, "build a safe version (will run significantly slower)")
 	fDryRun  = flag.Bool("n", false, "print build commands without running them")
@@ -289,10 +288,8 @@ func (p buildPlatform) validate() error {
 	valid := false
 	switch p.GOOS {
 	case "linux":
-		valid = p.GOARCH == "386" || p.GOARCH == "amd64" || p.GOARCH == "arm" || p.GOARCH == "arm64"
-	case "windows":
 		valid = p.GOARCH == "386" || p.GOARCH == "amd64" || p.GOARCH == "arm64"
-	case "darwin":
+	case "darwin", "windows":
 		valid = p.GOARCH == "amd64" || p.GOARCH == "arm64"
 	}
 	if !valid {
@@ -301,14 +298,12 @@ func (p buildPlatform) validate() error {
 	return nil
 }
 
-func (p buildPlatform) tuningEnv(go386, goamd64, goarm, goarm64 string) string {
+func (p buildPlatform) tuningEnv(go386, goamd64, goarm64 string) string {
 	switch p.GOARCH {
 	case "386":
 		return "GO386=" + go386
 	case "amd64":
 		return "GOAMD64=" + goamd64
-	case "arm":
-		return "GOARM=" + goarm
 	case "arm64":
 		return "GOARM64=" + goarm64
 	default:
@@ -319,10 +314,7 @@ func (p buildPlatform) tuningEnv(go386, goamd64, goarm, goarm64 string) string {
 func defaultCrossCompilers(host, target buildPlatform) (cc, cxx string) {
 	switch target.GOOS {
 	case "windows":
-		switch target.GOARCH {
-		case "386":
-			return "i686-w64-mingw32-gcc", "i686-w64-mingw32-g++"
-		case "amd64":
+		if target.GOARCH == "amd64" {
 			return "x86_64-w64-mingw32-gcc", "x86_64-w64-mingw32-g++"
 		}
 	case "linux":
@@ -337,8 +329,6 @@ func defaultCrossCompilers(host, target buildPlatform) (cc, cxx string) {
 				return "gcc -m64", "g++ -m64"
 			}
 			return "x86_64-linux-gnu-gcc", "x86_64-linux-gnu-g++"
-		case "arm":
-			return "arm-linux-gnueabihf-gcc", "arm-linux-gnueabihf-g++"
 		case "arm64":
 			return "aarch64-linux-gnu-gcc", "aarch64-linux-gnu-g++"
 		}
@@ -444,7 +434,7 @@ func goBuild(cmd string, bin string, opts *buildOpts) error {
 	envs = append(envs,
 		"GOOS="+goos,
 		"GOARCH="+target.GOARCH,
-		target.tuningEnv(*fGO386, *fGOAMD64, *fGOARM, *fGOARM64),
+		target.tuningEnv(*fGO386, *fGOAMD64, *fGOARM64),
 	)
 	if opts.CGO {
 		envs = append(envs,

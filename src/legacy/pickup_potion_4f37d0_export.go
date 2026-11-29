@@ -7,13 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func pickupPotionCall4F37D0(
-	owner, potion *server.Object,
-	arg3, arg4 int32,
-) int32 {
-	return Nox_xxx_pickupPotion_4F37D0(owner, potion, arg3, arg4)
-}
-
 func pickupPotionExportCall4F37D0(
 	owner, potion *server.Object,
 	arg3, arg4 int32,

@@ -7,13 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func pickupAnkhTradableCall4F3DD0(
-	owner, item *server.Object,
-	arg3, arg4 int32,
-) int32 {
-	return Nox_xxx_pickupAnkhTradable_4F3DD0(owner, item, arg3, arg4)
-}
-
 func pickupAnkhTradableExportCall4F3DD0(
 	owner, item *server.Object,
 	arg3, arg4 int32,

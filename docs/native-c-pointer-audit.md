@@ -4366,6 +4366,12 @@ Fourteen stock use handlers now register their typed Go callbacks in both build 
 
 WandUse and WandCastUse share the parser for byte charges, projectile and spell names, and original x87 cooldowns. The C wrappers still terminate tokens in the caller's buffer. Both paths commit fields in the same order when later tokens are absent. Strict native tests covered these partial writes, exact stock InfinitePainWand timing, callback addresses, and native-width objects. The stock gameplay runs completed antidote, spell, and mushroom cures and repaired a stock LesserFireballWand through the merchant interface, comparing server and client charges and gold.
 
+### Go inventory pickup dispatch
+
+The 16 stock pickup handlers share a Go registry in both build modes. C callers retain their original handler addresses, two signed scalar arguments, and 32-bit result. The armor and weapon pickup paths use typed class checks, owner fields, balance values, setting masks, and charge reports. They preserve the original x87 Force of Nature Staff limit and the armor type cache.
+
+Strict linked tests covered the exported pickup functions, inventory placement and equipment callbacks. A `CGO_ENABLED=0` probe called the default pickup and verified all 16 distinct registry entries. The stock-data client scenarios acquired the Great Sword and Leather Armor by mouse input and verified server and client inventory counts and ownership.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

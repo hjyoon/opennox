@@ -7,13 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func pickupSpellBookCall4F3C60(
-	owner, item *server.Object,
-	arg3, arg4 int32,
-) int32 {
-	return Nox_xxx_pickupSpellbook_4F3C60(owner, item, arg3, arg4)
-}
-
 func pickupSpellBookExportCall4F3C60(
 	owner, item *server.Object,
 	arg3, arg4 int32,

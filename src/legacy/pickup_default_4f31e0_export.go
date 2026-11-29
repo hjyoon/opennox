@@ -7,18 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func pickupDefaultCall4F31E0(
-	owner, item *server.Object,
-	report, ignored int32,
-) int32 {
-	return int32(bool2int(Nox_xxx_pickupDefault_4F31E0(
-		owner,
-		item,
-		int(report),
-		int(ignored),
-	)))
-}
-
 func pickupDefaultExportCall4F31E0(
 	owner, item *server.Object,
 	report, ignored int32,

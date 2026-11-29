@@ -7,13 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func audEventPickupCall4F3D50(
-	owner, item *server.Object,
-	arg3, arg4 int32,
-) int32 {
-	return Nox_objectPickupAudEvent_4F3D50(owner, item, arg3, arg4)
-}
-
 func audEventPickupExportCall4F3D50(
 	owner, item *server.Object,
 	arg3, arg4 int32,

@@ -10,13 +10,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func pickupGoldCall4F3A60(
-	owner, item *server.Object,
-	arg3, arg4 int32,
-) int32 {
-	return Nox_xxx_pickupGold_4F3A60(owner, item, arg3, arg4)
-}
-
 func pickupGoldExportCall4F3A60(
 	owner, item *server.Object,
 	arg3, arg4 int32,

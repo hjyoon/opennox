@@ -21,37 +21,25 @@ import "C"
 import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/player"
-
-	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Nox_xxx_pickupDefault_4F31E0 server.PickupFunc
-)
-
-func init() {
-	server.RegisterObjectPickupResult("DefaultPickup", C.nox_xxx_pickupDefault_4F31E0, pickupDefaultCall4F31E0)
-	server.RegisterObjectPickupResult("FoodPickup", C.nox_xxx_pickupFood_4F3350, pickupFoodCall4F3350)
-	server.RegisterObjectPickupResult("UsePickup", C.nox_xxx_pickupUse_4F34D0, pickupUseCall4F34D0)
-	server.RegisterObjectPickupResult("TrapPickup", C.nox_xxx_pickupTrap_4F3510, pickupTrapCall4F3510)
-	server.RegisterObjectPickupResult("TreasurePickup", C.nox_xxx_pickupTreasure_4F3580, pickupTreasureCall4F3580)
-	server.RegisterObjectPickupResult("ArmorPickup", C.nox_xxx_pickupArmor_53E7F0, func(who, it *server.Object, a3, a4 int32) int32 {
-		return int32(armorPickup53E7F0(who, it, C.int(a3), C.int(a4)))
-	})
-	server.RegisterObjectPickupResult("WeaponPickup", C.sub_53A720, func(who, it *server.Object, a3, a4 int32) int32 {
-		return int32(weaponPickup53A720(who, it, C.int(a3), C.int(a4)))
-	})
-	server.RegisterObjectPickupResult("OblivionPickup", C.nox_xxx_sendMsgOblivionPickup_53A9C0, pickupOblivionCall53A9C0)
-	server.RegisterObjectPickupResult("PotionPickup", C.nox_xxx_pickupPotion_4F37D0, pickupPotionCall4F37D0)
-	server.RegisterObjectPickupResult("GoldPickup", C.nox_xxx_pickupGold_4F3A60, pickupGoldCall4F3A60)
-	server.RegisterObjectPickupResult("AmmoPickup", C.nox_xxx_pickupAmmo_4F3B00, pickupAmmoCall4F3B00)
-	server.RegisterObjectPickupResult("SpellBookPickup", C.nox_xxx_pickupSpellbook_4F3C60, pickupSpellBookCall4F3C60)
-	server.RegisterObjectPickupResult("AbilityBookPickup", C.nox_xxx_pickupAbilitybook_4F3CE0, pickupAbilityBookCall4F3CE0)
-	server.RegisterObjectPickupResult("CrownPickup", C.sub_4F3400, func(who, crown *server.Object, a3, a4 int32) int32 {
-		return int32(crownPickupCall4F3400(GetServer().S(), who, crown, a3, a4))
-	})
-	server.RegisterObjectPickupResult("AudEventPickup", C.nox_objectPickupAudEvent_4F3D50, audEventPickupCall4F3D50)
-	server.RegisterObjectPickupResult("AnkhTradablePickup", C.nox_xxx_pickupAnkhTradable_4F3DD0, pickupAnkhTradableCall4F3DD0)
+var objectPickupIDs = objectPickupIdentities{
+	Default:      C.nox_xxx_pickupDefault_4F31E0,
+	Food:         C.nox_xxx_pickupFood_4F3350,
+	Use:          C.nox_xxx_pickupUse_4F34D0,
+	Trap:         C.nox_xxx_pickupTrap_4F3510,
+	Treasure:     C.nox_xxx_pickupTreasure_4F3580,
+	Armor:        C.nox_xxx_pickupArmor_53E7F0,
+	Weapon:       C.sub_53A720,
+	Oblivion:     C.nox_xxx_sendMsgOblivionPickup_53A9C0,
+	Potion:       C.nox_xxx_pickupPotion_4F37D0,
+	Gold:         C.nox_xxx_pickupGold_4F3A60,
+	Ammo:         C.nox_xxx_pickupAmmo_4F3B00,
+	SpellBook:    C.nox_xxx_pickupSpellbook_4F3C60,
+	AbilityBook:  C.nox_xxx_pickupAbilitybook_4F3CE0,
+	Crown:        C.sub_4F3400,
+	AudEvent:     C.nox_objectPickupAudEvent_4F3D50,
+	AnkhTradable: C.nox_xxx_pickupAnkhTradable_4F3DD0,
 }
 
 //export sub_57B370

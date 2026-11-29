@@ -7,13 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func pickupUseCall4F34D0(
-	owner, item *server.Object,
-	arg3, arg4 int32,
-) int32 {
-	return Nox_xxx_pickupUse_4F34D0(owner, item, arg3, arg4)
-}
-
 func pickupUseExportCall4F34D0(
 	owner, item *server.Object,
 	arg3, arg4 int32,

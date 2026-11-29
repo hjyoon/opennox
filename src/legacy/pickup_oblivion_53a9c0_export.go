@@ -7,13 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func pickupOblivionCall53A9C0(
-	owner, item *server.Object,
-	arg3, arg4 int32,
-) int32 {
-	return Nox_xxx_pickupOblivion_53A9C0(owner, item, arg3, arg4)
-}
-
 func pickupOblivionExportCall53A9C0(
 	owner, item *server.Object,
 	arg3, arg4 int32,

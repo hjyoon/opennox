@@ -11,13 +11,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func pickupAmmoCall4F3B00(
-	owner, item *server.Object,
-	arg3, arg4 int32,
-) int32 {
-	return Nox_xxx_pickupAmmo_4F3B00(owner, item, arg3, arg4)
-}
-
 func pickupAmmoExportCall4F3B00(
 	owner, item *server.Object,
 	arg3, arg4 int32,

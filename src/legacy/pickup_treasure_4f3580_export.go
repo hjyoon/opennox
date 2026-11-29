@@ -7,13 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func pickupTreasureCall4F3580(
-	owner, item *server.Object,
-	arg3, arg4 int32,
-) int32 {
-	return Nox_xxx_pickupTreasure_4F3580(owner, item, arg3, arg4)
-}
-
 func pickupTreasureExportCall4F3580(
 	owner, item *server.Object,
 	arg3, arg4 int32,

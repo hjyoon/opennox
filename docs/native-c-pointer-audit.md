@@ -3548,6 +3548,20 @@ SHA-256 `bae8ac36db905adc8e6ca291a7da5a8295fbd581db9d119a53ac40a485e65c08`.
 Both builds produce
 `e94064916548df20da0e6f45bc411b92be165ba7e488fa34c3c6791db6898d1f`.
 
+### Escape menu ownership and visibility
+
+The original `446360` returns zero for a null window and otherwise
+returns the inverse of flag bit 4. The typed Go window retains the
+same address for C menu calls. Destroying the current window clears
+the reference. Destroying an earlier window leaves the current one
+available.
+
+The visibility and lifecycle test passes with cgo disabled and under
+strict pointer checks. The before and after Warrior replays open and
+close the menu and produce the same PNG as the focus allocation
+comparison. The cgo-disabled server reports 254 unresolved
+references across 205 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

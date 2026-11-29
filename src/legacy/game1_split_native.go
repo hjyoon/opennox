@@ -453,7 +453,7 @@ func nox_xxx_quitDialogYes_445B20() { C.nox_client_quit_4460C0(); sub_445C40() }
 
 //export nox_xxx_quitDialogNo_445B30
 func nox_xxx_quitDialogNo_445B30() C.int {
-	return C.int(nox_xxx_wndSetCaptureMain_46ADC0(quitMenuWindow))
+	return C.int(nox_xxx_wndSetCaptureMain_46ADC0(quitMenuWindowC()))
 }
 
 //export sub_445BA0
@@ -461,19 +461,19 @@ func sub_445BA0() { C.sub_413A00(0) }
 
 //export sub_445C20
 func sub_445C20() {
-	if nox_xxx_wndGetFlags_46ADA0(quitMenuWindow)&0x10 == 0 {
+	if nox_xxx_wndGetFlags_46ADA0(quitMenuWindowC())&0x10 == 0 {
 		sub_445C40()
 	}
 }
 
 //export sub_445FF0
 func sub_445FF0() *C.uint32_t {
-	if w := quitMenuWindow; w != nil {
+	if w := quitMenuWindowC(); w != nil {
 		w.draw_data.bg_color = renderPalette.black
 	}
 	var result *nox_window
 	for id := C.int(9001); id <= 9006; id++ {
-		result = nox_xxx_wndGetChildByID_46B0C0(quitMenuWindow, int32(id))
+		result = nox_xxx_wndGetChildByID_46B0C0(quitMenuWindowC(), int32(id))
 		if result != nil {
 			result.draw_data.text_color = renderPalette.orange
 		}
@@ -483,10 +483,7 @@ func sub_445FF0() *C.uint32_t {
 
 //export nox_gui_xxx_check_446360
 func nox_gui_xxx_check_446360() C.uint {
-	if w := quitMenuWindow; w != nil {
-		return C.uint((^uint32(nox_xxx_wndGetFlags_46ADA0(w)) >> 4) & 1)
-	}
-	return 0
+	return C.uint(Nox_gui_xxx_check_446360())
 }
 
 var motdRoot, motdList *nox_window

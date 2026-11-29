@@ -135,7 +135,3 @@ func Sub_470C40(v int) int {
 func Nox_xxx_wndEditProc_487D70(a1 *gui.Window, ev gui.WindowEvent) gui.RawEventResp {
 	return gui.RawEventResp(gui.EventRespInt(gui.EntryFieldProc(a1, ev)))
 }
-
-func Nox_gui_xxx_check_446360() int {
-	return int(C.nox_gui_xxx_check_446360())
-}

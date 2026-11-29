@@ -10,16 +10,12 @@ package legacy
 import "C"
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/client/gui"
 )
 
 var (
 	Sub_446380 func()
 	Sub_445B40 func() int
 )
-
-var quitMenuWindow *nox_window
 
 //export nox_xxx____setargv_4_44B000
 func nox_xxx____setargv_4_44B000() {
@@ -56,9 +52,7 @@ func quitMenuCanAutoSave445830() bool {
 	return C.nox_xxx_quitMenuCanAutoSave_445830() != 0
 }
 
-func Set_nox_wnd_quitMenu_825760(win *gui.Window) {
-	storeWindowReference(&quitMenuWindow, (*nox_window)(win.C()))
-}
+func quitMenuWindowC() *nox_window { return (*nox_window)(quitMenuWindow.C()) }
 
 func Nox_xxx____setargv_4_44B000() {
 	nox_xxx____setargv_4_44B000()

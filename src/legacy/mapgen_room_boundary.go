@@ -68,19 +68,6 @@ func nox_mapgenGenerateRoomNative_524E00(theme, raw *C.uint8_t) {
 	nox_mapgenGenerateDoorsNative_525510(theme, raw)
 }
 
-func mapgenVisitRoomNeighbors(raw *C.uint8_t, visit func(*C.uint8_t, C.int)) {
-	links := (*mapgenRoomLinkRecord)(unsafe.Pointer(raw))
-	for direction := range links.links {
-		count := min(int(links.counts[direction]), len(links.links[direction]))
-		for _, token := range links.links[direction][:count] {
-			neighbor := mapgenResolveRoomLinkRecord(token)
-			if neighbor != nil {
-				visit((*C.uint8_t)(unsafe.Pointer(neighbor)), C.int(direction))
-			}
-		}
-	}
-}
-
 //export nox_xxx_gen_524E00
 func nox_xxx_gen_524E00(theme, room C.int) {
 	nox_mapgenGenerateRoomNative_524E00(mapgenThemeByToken(theme), mapgenThemeByToken(room))

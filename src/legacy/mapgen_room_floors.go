@@ -11,8 +11,6 @@ import "C"
 import (
 	"math"
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 //export sub_5244D0
@@ -35,11 +33,7 @@ func sub_5244D0(token C.int) C.int {
 
 //export sub_524660
 func sub_524660(a, b C.float) C.int {
-	difference := float64(float32(a - b))
-	if C.nox_mapgen_float_eval_method > 0 {
-		difference = float64(a) - float64(b)
-	}
-	return C.int(bool2int(math.Abs(difference) < memmap.Float64(0x581450, 10432)))
+	return C.int(bool2int(mapgenNearCoordinate(a, b)))
 }
 
 func mapgenHallFloorLength(origin *C.float, length C.int, start, end *mapgenRoomLinkRecord, fromLow bool) C.int {

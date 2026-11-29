@@ -64,9 +64,9 @@ func mapgenBuildRooms(theme *C.uint8_t) C.int {
 			}
 		}
 	}
-	nox_mapgenConnectRoomLinesNative_522D30(theme)
+	connectMapgenRoomLines(theme)
 	nox_xxx_mapgen_Doors_4D4790()
-	nox_mapgenConnectRoomPointsNative_522F40(theme)
+	connectMapgenRoomPoints(theme)
 	nox_mapgenFinishPopulateNative_5228B0(theme)
 	return 1
 }

@@ -4965,6 +4965,14 @@ cleanup through shared Go procedures. Room and backdrop decor preserve
 the original weighted selection, occurrence limits, and required-room
 ordering. Strict encrypted theme and decor graphs passed.
 
+### Go generated navigation paths
+
+The generator builds and links room and hall waypoints through the Go
+server. The shared code preserves the original coordinate transform,
+point capacity, duplicate-point tolerance and directed connections.
+Strict native room connection, waypoint ownership, and coordinate
+tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

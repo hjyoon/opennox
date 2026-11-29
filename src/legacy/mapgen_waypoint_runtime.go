@@ -1,0 +1,80 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func mapgenLinkWaypoints(from, to *server.Waypoint, kind byte) bool {
+	if from == nil || to == nil || from == to || from.PointsCnt >= 31 {
+		return false
+	}
+	for _, link := range from.Points[:from.PointsCnt] {
+		if link.Waypoint == to && link.Ind == kind {
+			return false
+		}
+	}
+	point := &from.Points[from.PointsCnt]
+	// The next slot belongs to C and can still contain an unused pointer.
+	storeForeignPointer(unsafe.Pointer(&point.Waypoint), unsafe.Pointer(to))
+	point.Ind = kind
+	from.PointsCnt++
+	return true
+}
+
+func mapgenFindWaypoint(position *mapgenWaypointPoint) *server.Waypoint {
+	var fixed mapgenWorldPoint
+	if !mapgenFixWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(position)), &fixed) {
+		return nil
+	}
+	return GetServer().S().WPs.Sub_579AD0(types.Ptf(fixed.x, fixed.y))
+}
+
+func setMapgenWaypointKind(kind byte) {
+	*memmap.PtrUint8(mapgenWaypointStateBase, mapgenWaypointKindOffset) = kind
+}
+
+func addMapgenWaypoint(position *mapgenWaypointPoint) *server.Waypoint {
+	var fixed mapgenWorldPoint
+	if !mapgenFixWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(position)), &fixed) {
+		return nil
+	}
+	created := GetServer().S().NewWaypoint(types.Ptf(fixed.x, fixed.y))
+	if created == nil {
+		return nil
+	}
+	last := (*server.Waypoint)(*mapgenLastWaypoint)
+	if last != nil && memmap.Uint32(mapgenWaypointStateBase, mapgenWaypointAutoLinkOffset) == 1 {
+		mapgenLinkWaypoints(last, created, memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset))
+		mapgenLinkWaypoints(created, (*server.Waypoint)(*mapgenLastWaypoint), memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset))
+	}
+	storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint), unsafe.Pointer(created))
+	return created
+}
+
+func linkMapgenWaypointPositions(from, to *mapgenWaypointPoint) bool {
+	if from == nil || to == nil {
+		return false
+	}
+	source := mapgenFindWaypoint(from)
+	if source == nil {
+		return false
+	}
+	target := mapgenFindWaypoint(to)
+	if target == nil {
+		return false
+	}
+	kind := memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset)
+	return mapgenLinkWaypoints(source, target, kind)
+}
+
+func ensureMapgenWaypoint(position *mapgenWaypointPoint) *server.Waypoint {
+	if existing := mapgenFindWaypoint(position); existing != nil {
+		return existing
+	}
+	return addMapgenWaypoint(position)
+}

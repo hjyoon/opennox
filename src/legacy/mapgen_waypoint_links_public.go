@@ -7,42 +7,13 @@ package legacy
 import "C"
 
 import (
-	"unsafe"
-
-	"github.com/opennox/libs/types"
-
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func mapgenLinkWaypoints(from, to *server.Waypoint, kind byte) bool {
-	if from == nil || to == nil || from == to || from.PointsCnt >= 31 {
-		return false
-	}
-	for _, link := range from.Points[:from.PointsCnt] {
-		if link.Waypoint == to && link.Ind == kind {
-			return false
-		}
-	}
-	point := &from.Points[from.PointsCnt]
-	// The next slot belongs to C and can still contain an unused pointer.
-	storeForeignPointer(unsafe.Pointer(&point.Waypoint), unsafe.Pointer(to))
-	point.Ind = kind
-	from.PointsCnt++
-	return true
-}
-
-func mapgenFindWaypoint(position *C.float2) *server.Waypoint {
-	var fixed mapgenWorldPoint
-	if !mapgenFixWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(position)), &fixed) {
-		return nil
-	}
-	return GetServer().S().WPs.Sub_579AD0(types.Ptf(fixed.x, fixed.y))
-}
-
 //export sub_51D0F0
 func sub_51D0F0(kind C.char) C.int {
-	*memmap.PtrUint8(mapgenWaypointStateBase, mapgenWaypointKindOffset) = byte(kind)
+	setMapgenWaypointKind(byte(kind))
 	return 1
 }
 
@@ -51,21 +22,7 @@ func sub_51D100(mode C.int) C.int { return C.int(setMapgenWaypointAutoLink(int32
 
 //export sub_51D120
 func sub_51D120(position *C.float2) *C.nox_waypoint_t {
-	var fixed mapgenWorldPoint
-	if !mapgenFixWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(position)), &fixed) {
-		return nil
-	}
-	created := GetServer().S().NewWaypoint(types.Ptf(fixed.x, fixed.y))
-	if created == nil {
-		return nil
-	}
-	last := (*server.Waypoint)(*mapgenLastWaypoint)
-	if last != nil && memmap.Uint32(mapgenWaypointStateBase, mapgenWaypointAutoLinkOffset) == 1 {
-		mapgenLinkWaypoints(last, created, memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset))
-		mapgenLinkWaypoints(created, (*server.Waypoint)(*mapgenLastWaypoint), memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset))
-	}
-	storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint), unsafe.Pointer(created))
-	return asWaypointC(created)
+	return asWaypointC(addMapgenWaypoint(position))
 }
 
 //export sub_51D1A0
@@ -75,27 +32,12 @@ func sub_51D1A0(position *C.float2) *C.nox_waypoint_t {
 
 //export sub_51D3F0
 func sub_51D3F0(from, to *C.float2) C.int {
-	if from == nil || to == nil {
-		return 0
-	}
-	source := mapgenFindWaypoint(from)
-	if source == nil {
-		return 0
-	}
-	target := mapgenFindWaypoint(to)
-	if target == nil {
-		return 0
-	}
-	kind := memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset)
-	return C.int(bool2int(mapgenLinkWaypoints(source, target, kind)))
+	return C.int(bool2int(linkMapgenWaypointPositions(from, to)))
 }
 
 //export sub_522C80
 func sub_522C80(position *C.float2) *C.nox_waypoint_t {
-	if existing := mapgenFindWaypoint(position); existing != nil {
-		return asWaypointC(existing)
-	}
-	return sub_51D120(position)
+	return asWaypointC(ensureMapgenWaypoint(position))
 }
 
 //export nox_mapgenWaypointLinkNative_51D300

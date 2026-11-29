@@ -32,19 +32,5 @@ func nox_xxx_mapGenSetRoomPos_521880(room *C.uint32_t, pos *C.float2) *C.uint32_
 
 //export sub_521AA0
 func sub_521AA0(room *C.uint32_t, direction C.int) C.int {
-	switch *room {
-	case 1:
-		return 0
-	case 2:
-		return C.int(bool2int(direction == 1))
-	case 3:
-		return C.int(bool2int(direction == 0))
-	case 4:
-		return C.int(bool2int(direction == 3))
-	case 5:
-		return C.int(bool2int(direction == 2))
-	default:
-		// Compare the incoming 32-bit address at the room's native width.
-		return C.int(bool2int(uintptr(uint32(direction)) == uintptr(unsafe.Pointer(room))))
-	}
+	return C.int(bool2int(mapgenRoomSideBlocked(room, direction)))
 }

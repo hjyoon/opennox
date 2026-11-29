@@ -9,7 +9,8 @@ typedef struct nox_format_args {
 	va_list list;
 } nox_format_args;
 
-#if defined(__i386__) || defined(__x86_64__) || defined(__arm__) || defined(__aarch64__)
+#if defined(__i386__) || defined(__x86_64__) || defined(__arm__) || defined(__aarch64__) || \
+    (defined(__riscv) && __riscv_xlen == 64) || (defined(__loongarch__) && __loongarch_grlen == 64)
 #define NOX_GO_FORMAT_WORDS
 #if defined(__x86_64__) && !defined(_WIN32)
 /* A va_list in a function prototype decays to the cursor element pointer. */

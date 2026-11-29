@@ -1,4 +1,4 @@
-//go:build !386 && !amd64 && !arm && !arm64
+//go:build !386 && !amd64 && !arm && !arm64 && !loong64 && !riscv64
 
 #include "GAME4_3.h"
 #include "noxstring_format_abi.h"

@@ -15,10 +15,6 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
-var (
-	Nox_gui_makeAnimation_43C5B0 func(win *gui.Window, x1, y1, x2, y2, in_dx, in_dy, out_dx, out_dy int) *gui.Anim
-)
-
 func init() {
 	registerAnimationProc(Get_nox_game_switchStates_43C0A0(), nox_game_switchStates_43C0A0)
 	registerAnimationProc(Get_nox_game_showOptions_4AA6B0(), nox_game_showOptions_native)

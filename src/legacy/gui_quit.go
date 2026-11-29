@@ -12,11 +12,6 @@ import (
 	"unsafe"
 )
 
-var (
-	Sub_446380 func()
-	Sub_445B40 func() int
-)
-
 //export nox_xxx____setargv_4_44B000
 func nox_xxx____setargv_4_44B000() {
 	legacyWords.dword_5d4594_830272 = 1

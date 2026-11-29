@@ -29,20 +29,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Sub_4A1BE0                             func(a1 int) int
-	Sub_41E300                             func(a1 int) int
-	Sub_4A50A0                             func() int
-	Sub_4A50D0                             func() int
-	Nox_client_resetScreenParticles_431510 func()
-	Sub_46D6F0                             func() int
-	Sub_44A400                             func()
-	Nox_game_showSelChar_4A4DB0            func() int
-	Nox_savegame_sub_46D580                func()
-	Sub_450580                             func()
-	Sub_4DB170                             func(a1 bool, a2 unsafe.Pointer, a3 int)
-)
-
 var _ = [1]struct{}{}[unsafe.Sizeof(C.nox_screenParticle{})-unsafe.Sizeof(Nox_screenParticle{})]
 
 type nox_screenParticle = C.nox_screenParticle

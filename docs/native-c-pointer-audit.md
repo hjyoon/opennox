@@ -4273,6 +4273,16 @@ The dedicated legacy package builds with `CGO_ENABLED=0`. Go 1.27.4 with
 entries. The stock dedicated process started, changed maps three times,
 and exited normally.
 
+### Client callback declarations
+
+The outer engine installs its 107 client, input, draw, and video callbacks
+through Go-visible declarations. The linked C entry points use the same
+function variables and retain their signatures.
+
+Go 1.27.4 strict pointer tests passed the selected startup and audio entries.
+The stock hosted client passed gameplay audio, ambient audio, and the
+ColorLight scenario with the moved engine bindings.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

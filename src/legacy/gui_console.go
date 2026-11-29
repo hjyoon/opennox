@@ -8,11 +8,6 @@ unsigned int nox_gui_xxx_check_446360();
 import "C"
 import "github.com/opennox/libs/console"
 
-var (
-	Nox_gui_console_flagXxx_451410 func() int
-	Nox_gui_console_Hide_4512B0    func() int
-)
-
 //export nox_gui_console_flagXxx_451410
 func nox_gui_console_flagXxx_451410() int32 { return int32(Nox_gui_console_flagXxx_451410()) }
 

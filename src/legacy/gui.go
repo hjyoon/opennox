@@ -23,13 +23,6 @@ var (
 	guiDebug = os.Getenv("NOX_DEBUG_GUI") == "true"
 )
 
-var (
-	Nox_client_gui_set_flag_815132 func(v int)
-	Nox_client_onClientStatusA     func(v int)
-	Nox_client_setRenderGUI        func(v int)
-	Nox_client_getRenderGUI        func() int
-)
-
 var _ = [1]struct{}{}[unsafe.Sizeof(C.nox_window_data{})-unsafe.Sizeof(gui.WindowData{})]
 
 func asWindowDataP(data unsafe.Pointer) *gui.WindowData {

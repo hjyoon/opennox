@@ -191,17 +191,10 @@ var (
 )
 
 var (
-	Nox_thing_debug_draw          func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_monster_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_vector_animate_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_animate_state_draw  func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_player_draw         func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_npc_draw            func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_particle_draw       func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_boulder_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_undead_killer_draw  func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_bubble_draw         func(vp *noxrender.Viewport, dr *client.Drawable) int
-	Nox_thing_vortex_draw         func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_boulder_draw       func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_undead_killer_draw func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_bubble_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
+	Nox_thing_vortex_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
 )
 
 func wrapDrawParse(parse func(*C.nox_thing, *C.nox_memfile, *C.char, bool) C.bool) client.ThingFieldFunc {

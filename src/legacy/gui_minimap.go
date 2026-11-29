@@ -7,11 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/client"
 
-var (
-	Sub_473670                  func() int
-	Nox_client_toggleMap_473610 func() int
-)
-
 //export sub_473670
 func sub_473670() int32 { return int32(Sub_473670()) }
 

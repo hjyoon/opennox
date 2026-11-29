@@ -19,14 +19,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var (
-	Nox_client_refreshServerList_4378B0 func()
-	Sub_438770_waitList                 func()
-	Nox_xxx_createSocketLocal           func(port int) error
-	Sub_554D10                          func() int
-	Sub_4373A0                          func()
-)
-
 var _ = [1]struct{}{}[100-unsafe.Offsetof(Nox_gui_server_ent_t{}.StatusVal)]
 var _ = [1]struct{}{}[168-unsafe.Offsetof(Nox_gui_server_ent_t{}.Field_42)]
 var _ = [1]struct{}{}[172-unsafe.Sizeof(Nox_gui_server_ent_t{})] // FIXME: should be 169

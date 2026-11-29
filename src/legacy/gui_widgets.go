@@ -18,10 +18,6 @@ var _ = [1]struct{}{}[unsafe.Sizeof(C.nox_scrollListBox_item{})-unsafe.Sizeof(gu
 var _ = [1]struct{}{}[unsafe.Sizeof(C.nox_scrollListBox_data{})-unsafe.Sizeof(gui.ScrollListBoxData{})]
 var _ = [1]struct{}{}[1056-unsafe.Sizeof(gui.EntryFieldData{})]
 
-var (
-	NewButtonOrCheckbox func(parent *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData) *gui.Window
-)
-
 //export nox_gui_newStaticText_489300
 func nox_gui_newStaticText_489300(par *nox_window, status C.int, px, py, w, h C.int, draw *C.nox_window_data, data *C.nox_staticText_data) *nox_window {
 	return (*nox_window)(GetClient().Cli().GUI.NewStaticTextRaw(asWindow(par), gui.StatusFlags(status), int(px), int(py), int(w), int(h), asWindowData(draw), (*gui.StaticTextData)(unsafe.Pointer(data))).C())

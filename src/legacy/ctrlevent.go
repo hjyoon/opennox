@@ -30,10 +30,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-var (
-	Nox_client_parseConfigHotkeysLine_42CF50 func(s string) int
-)
-
 //export nox_xxx_playerResetControlBuffer_51AC30
 func nox_xxx_playerResetControlBuffer_51AC30(pi_cgo int32) {
 	pi := int(pi_cgo)

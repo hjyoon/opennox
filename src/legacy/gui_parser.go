@@ -11,10 +11,6 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
-var (
-	Nox_new_window_from_file func(name string, fnc gui.WindowFunc) *gui.Window
-)
-
 //export nox_new_window_from_file
 func nox_new_window_from_file(cname *C.nox_cgo_const_char, fnc unsafe.Pointer) *nox_window {
 	return loadWindowFromFile(GoString(cname), fnc)

@@ -34,19 +34,6 @@ func InputMouseButtonCount47DBC0() uint8 {
 	return uint8(sub_47DBC0())
 }
 
-var (
-	InputSetKeyTimeoutLegacy                 func(key byte)
-	InputKeyCheckTimeoutLegacy               func(key byte, dt uint32) bool
-	Sub_416120                               func(key byte) bool
-	Sub_416170                               func(key int) int
-	Sub_416150                               func(key, ts int) int
-	Nox_xxx_keybind_nameByTitle_42E960       func(title string) keybind.Key
-	Nox_xxx_bindevent_bindNameByTitle_42EA40 func(title string) *keybind.BindEvent
-	Sub_4C3B70                               func()
-	Sub_4CBBF0                               func()
-	Nox_input_reset_430140                   func(a1 int)
-)
-
 //export nox_xxx_setKeybTimeout_4160D0
 func nox_xxx_setKeybTimeout_4160D0(key_cgo int32) int32 {
 	key := int(key_cgo)

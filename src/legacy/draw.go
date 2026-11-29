@@ -32,15 +32,6 @@ import (
 )
 
 var (
-	Nox_xxx_cliUpdateCameraPos_435600    func(x, y int)
-	Sub_437260                           func()
-	Get_nox_client_texturedFloors_154956 func() bool
-	Sub_480860                           func(dst, src []uint16, w int, a4p, a5p []uint32)
-	Sub_473970                           func(a1 image.Point) image.Point
-	Nox_client_isConnected               func() bool
-)
-
-var (
 	_ = [1]struct{}{}[unsafe.Sizeof(C.nox_render_data_t{})-unsafe.Sizeof(noxrender.RenderData{})]
 	_ = [1]struct{}{}[unsafe.Sizeof(C.nox_render_mat_t{})-unsafe.Sizeof(noxrender.RenderMat{})]
 	_ = [1]struct{}{}[unsafe.Sizeof(C.nox_draw_viewport_t{})-unsafe.Sizeof(noxrender.Viewport{})]

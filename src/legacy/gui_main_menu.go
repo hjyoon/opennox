@@ -21,20 +21,6 @@ int nox_game_showGameSel_native();
 import "C"
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/client/gui"
-)
-
-var (
-	WinMainMenuAnimOutStartFnc   func() int
-	Sub_44E320                   func()
-	WinMainMenuAnimOutDoneFnc    func() int
-	Sub_4A24C0                   func(a1 int) int
-	Nox_game_showMainMenu_4A1C00 func() int
-	Sub_43BE40                   func(a1 int)
-	Sub_43BE30                   func() int
-	Sub_4A18E0                   func(a1 *gui.Window, a2, a3, a4 int) int
-	NoxGameShowGameSelNative     func() int
 )
 
 //export winMainMenuAnimOutStartFnc

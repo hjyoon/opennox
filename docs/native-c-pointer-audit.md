@@ -3953,6 +3953,20 @@ references across 113 names.
   fixtures passed at native addresses. Stock equipment rendering verified
   one weapon layer and three armor layers with their modifier colors.
 
+### World, player and armor service bindings
+
+- World player services traverse native players, create and attach door
+  walls, publish minimap markers, and send the original lesson words
+  directly through the Go server. The C entry points retain their
+  fixed-width fields and continue to share the encoder and storage.
+- The armor value routine at GAME.EXE `00415C00` uses the live armor
+  definition and first defend effect. Stock scalar and predicate identities
+  dispatch to Go. The C fixture verifies the separately retained foreign
+  callback receives the full modifier and item addresses.
+- Strict world, armor, and player status tests passed. Two stock equip
+  and dequip cycles produced matching server, cached and client armor
+  values at every checkpoint.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

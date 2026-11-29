@@ -1,23 +1,13 @@
 package legacy
 
-/*
-#include <stdlib.h>
-#include <stdint.h>
-#include "GAME1.h"
-#include "GAME1_1.h"
-#include "GAME3_2.h"
-#include "GAME3_3.h"
-#include "noxstring.h"
-#include "world_native_storage.h"
-_Static_assert(sizeof(int)==4 && sizeof(short)==2 && sizeof(float)==4,"world/player scalar ABI");
-*/
-import "C"
-
 import (
+	"encoding/binary"
+	"image"
 	"runtime"
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -43,41 +33,56 @@ var worldPlayerDefaults40A830 = worldPlayerRuntime40A830{
 	TimerStart:  func() { sub40A250Native() },
 	TimerSet:    sub40A1F0Native,
 	Send: func(recipient int32, packet []byte) int32 {
-		result := int32(nox_xxx_netSendPacket1_4E5390(C.int(recipient), C.nox_important_payload_t(unsafe.Pointer(&packet[0])), C.int(len(packet)), nil, 0))
-		runtime.KeepAlive(packet)
-		return result
+		return int32(GetServer().S().NetSendPacketXxx1(int(recipient), packet, nil, 0))
 	},
 	Lesson: func(unit *server.Object) {
-		nox_xxx_netReportLesson_4D8EF0((*C.nox_object_t)(unsafe.Pointer(unit)))
-		runtime.KeepAlive(unit)
+		packet := playerLessonPacket4D8EF0(unit)
+		GetServer().S().NetSendPacketXxx1(255, packet[:], nil, 1)
 	},
 	Minimap: func(mark bool, index byte, object *server.Object, flags uint32) {
+		players := &GetServer().S().Players
 		if mark {
-			nox_xxx_netMarkMinimapObject_417190(int32(index), asObjectC(object), flags)
+			players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(index), object, flags)
 		} else {
-			nox_xxx_netUnmarkMinimapObj_417300(int32(index), asObjectC(object), flags)
+			players.Nox_xxx_netUnmarkMinimapObj_417300(ntype.PlayerInd(index), object, flags)
 		}
-		runtime.KeepAlive(object)
 	},
 	WallCreate: func(x, y int32) *server.Wall {
-		return (*server.Wall)(nox_xxx_wallCreateAt_410250(x, y))
+		return GetServer().S().Walls.CreateAtGrid(image.Pt(int(x), int(y)))
 	},
 	WallAttach: func(w *server.Wall, o *server.Object) unsafe.Pointer {
-		return nox_server_wallAttachDoor(unsafe.Pointer(w), asObjectC(o))
+		if w != nil {
+			w.AttachDoor(o)
+		}
+		return w.C()
 	},
 	ArmorDefinition: func(kind uint16) *server.Modifier {
-		return (*server.Modifier)(nox_xxx_equipClothFindDefByTT_413270(int32(kind)))
+		return GetServer().S().Modif.Nox_xxx_equipClothFindDefByTT413270(int(kind))
 	},
-	CompareNames: func(a, b *uint16) int32 {
-		return int32(_nox_wcsicmp((*wchar2_t)(unsafe.Pointer(a)), (*wchar2_t)(unsafe.Pointer(b))))
-	},
+	CompareNames: compareLegacyStringWide,
+}
+
+func playerLessonPacket4D8EF0(unit *server.Object) [11]byte {
+	player := unit.UpdateDataPlayer().Player
+	packet := [11]byte{78}
+	binary.LittleEndian.PutUint16(packet[1:3], uint16(unit.NetCode))
+	binary.LittleEndian.PutUint32(packet[3:7], uint32(player.Lessons))
+	binary.LittleEndian.PutUint32(packet[7:11], player.Field2140)
+	return packet
 }
 
 func worldPlayerCallDefend415C00(callback unsafe.Pointer, effect *server.ModifierEff, item *server.Object, value *float32) {
 	if applyModifierDefendScalar(callback, effect, value) {
 		return
 	}
-	callWorldDefend(callback, unsafe.Pointer(effect), (*C.nox_object_t)(unsafe.Pointer(item)), (*C.float)(unsafe.Pointer(value)))
+	switch callback {
+	case modifierPredicatesCallback4E03D0(0):
+		modifierPredicateNative4E03D0(unsafe.Pointer(effect), (*int32)(unsafe.Pointer(value)), true)
+	case modifierPredicatesCallback4E03D0(1):
+		modifierPredicateNative4E03D0(unsafe.Pointer(effect), (*int32)(unsafe.Pointer(value)), false)
+	default:
+		worldPlayerForeignDefend415C00(callback, effect, item, value)
+	}
 	runtime.KeepAlive(effect)
 	runtime.KeepAlive(item)
 	runtime.KeepAlive(value)

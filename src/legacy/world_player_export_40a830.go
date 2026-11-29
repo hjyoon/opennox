@@ -1,7 +1,15 @@
 package legacy
 
 /*
+#include <stdlib.h>
+#include <stdint.h>
 #include "GAME1.h"
+#include "GAME1_1.h"
+#include "GAME3_2.h"
+#include "GAME3_3.h"
+#include "noxstring.h"
+#include "world_native_storage.h"
+_Static_assert(sizeof(int)==4 && sizeof(short)==2 && sizeof(float)==4,"world/player scalar ABI");
 */
 import "C"
 import (
@@ -115,4 +123,8 @@ func nox_xxx_sendAllClientStatus_4175C0(player *C.nox_playerInfo) *C.char {
 //export nox_xxx_netReportPlayerStatus_417630
 func nox_xxx_netReportPlayerStatus_417630(player *C.nox_playerInfo) C.int {
 	return C.int(netReportStatusNative417630((*server.Player)(unsafe.Pointer(player))))
+}
+
+func worldPlayerForeignDefend415C00(callback unsafe.Pointer, effect *server.ModifierEff, item *server.Object, value *float32) {
+	callWorldDefend(callback, unsafe.Pointer(effect), (*C.nox_object_t)(unsafe.Pointer(item)), (*C.float)(unsafe.Pointer(value)))
 }

@@ -50,18 +50,8 @@ func sub_4E0380(effect unsafe.Pointer, item *nox_object_t, context C.uintptr_t, 
 	return value
 }
 
-func applyModifierDefendScalar(callback unsafe.Pointer, effect *server.ModifierEff, value *float32) bool {
-	switch callback {
-	case C.sub_4E0370:
-		sub_4E0370(effect.C(), nil, 0, nil, 0, (*C.float)(unsafe.Pointer(value)))
-	case C.sub_4E0380:
-		sub_4E0380(effect.C(), nil, 0, nil, 0, (*C.float)(unsafe.Pointer(value)))
-	case C.nullsub_40, C.nullsub_41, C.nullsub_42:
-		// Reserved defend effects leave the scalar alone.
-	default:
-		return false
-	}
-	return true
+var modifierDefendScalarIDs = [5]unsafe.Pointer{
+	C.sub_4E0370, C.sub_4E0380, C.nullsub_40, C.nullsub_41, C.nullsub_42,
 }
 
 func applyModifierDamageMultiplier4E04C0(effect *server.ModifierEff, damage *float32) {

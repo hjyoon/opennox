@@ -65,12 +65,7 @@ func nox_xxx_netReportDrop_4D8B50(recipient C.int, object *C.object_field_const_
 
 //export nox_xxx_netReportLesson_4D8EF0
 func nox_xxx_netReportLesson_4D8EF0(unit *nox_object_t) C.int {
-	object := asObjectS(unit)
-	player := object.UpdateDataPlayer().Player
-	packet := [11]byte{78}
-	binary.LittleEndian.PutUint16(packet[1:3], uint16(object.NetCode))
-	binary.LittleEndian.PutUint32(packet[3:7], uint32(player.Lessons))
-	binary.LittleEndian.PutUint32(packet[7:11], player.Field2140)
+	packet := playerLessonPacket4D8EF0(asObjectS(unit))
 	return sendImportantPacketBytes(255, packet[:], true, true)
 }
 

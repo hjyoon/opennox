@@ -3273,6 +3273,19 @@ at the buffer boundary. The host multiplayer replay sends four
 messages through the real packet path, including a Hangul IME
 commit, and verifies cancellation and empty submission.
 
+### Framebuffer row publication
+
+The original edge draw body at `48109E` loads the framebuffer row
+table, whose entries address 16-bit pixels. The renderer publishes
+the same native-width row addresses through a typed Go slot. The
+edge draw adapter and the mode and backbuffer ownership probes
+read that shared slot.
+
+The row publisher builds with cgo disabled on Go 1.27.4. The strict
+mode-transition, backbuffer, and wall and floor edge tests pass.
+The stock Warrior Chapter One replay matches all six screens and
+returns from the gameplay mode to the menu.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -31,7 +31,6 @@ var legacyPointers, _ = alloc.New(struct {
 
 	pixelSpanAllocator      unsafe.Pointer
 	pixelSpanBuffer         unsafe.Pointer
-	videoRows               **C.uchar
 	highlightedSprite       unsafe.Pointer
 	spriteUnderCursor       unsafe.Pointer
 	flagTeamBorder          *C.nox_video_bag_image_t

@@ -486,9 +486,6 @@ func Set_nox_color_yellow_2589772(v uint32) {
 func Set_dword_5d4594_1305748(v int) {
 	drawClipSaved = C.uint32_t(v)
 }
-func Set_nox_pixbuffer_rows_3798784(v unsafe.Pointer) {
-	legacyPointers.videoRows = (**C.uchar)(v)
-}
 func Set_dword_5d4594_1193188(v int) {
 	legacyWords.dword_5d4594_1193188 = C.uint(v)
 }

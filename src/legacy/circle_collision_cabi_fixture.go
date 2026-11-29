@@ -14,10 +14,10 @@ import (
 )
 
 func circleCollisionCABIReleaseFixturePool() {
-	if legacyPointers.collisionHitAllocator != nil {
+	if game5Collisions.allocator != nil {
 		C.nox_xxx_allocHitArray_5486D0()
-		C.nox_free_alloc_class((*C.nox_alloc_class)(legacyPointers.collisionHitAllocator))
-		legacyPointers.collisionHitAllocator = nil
+		C.nox_free_alloc_class((*C.nox_alloc_class)(game5Collisions.allocator))
+		game5Collisions.allocator = nil
 	}
 }
 

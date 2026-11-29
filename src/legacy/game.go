@@ -400,9 +400,6 @@ func Sub_4951C0() {
 func Nox_xxx_netGameSettings_4DEF00() {
 	nox_xxx_netGameSettings_4DEF00()
 }
-func Sub_416650() int {
-	return int(C.sub_416650())
-}
 func Sub_46DCC0() {
 	sub_46DCC0()
 }
@@ -414,9 +411,6 @@ func Sub_4573B0() {
 }
 func Sub_4264D0() {
 	sub_4264D0()
-}
-func Sub_416690() {
-	C.sub_416690()
 }
 func Sub_426060() {
 	sub_426060()
@@ -593,9 +587,6 @@ func Sub_460D50() {
 }
 func Nox_xxx_guiServerOptionsGetGametypeName_4573C0(a1 noxflags.GameFlag) string {
 	return GoWString(nox_xxx_guiServerOptionsGetGametypeName_4573C0(C.short(a1)))
-}
-func Sub_40A180(a1 noxflags.GameFlag) int {
-	return int(C.sub_40A180(C.short(a1)))
 }
 func Sub_41D1A0(a1 int) {
 	sub_41D1A0(C.int(a1))

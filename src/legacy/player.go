@@ -232,14 +232,6 @@ func Get_nox_xxx_updatePlayerMonsterBot_4FAB20() unsafe.Pointer {
 	return unsafe.Pointer(C.nox_xxx_updatePlayerMonsterBot_4FAB20)
 }
 
-func Nox_xxx_netNeedTimestampStatus_4174F0(pl *server.Player, v int) {
-	GetServer().S().NeedPlayerStatus4174F0(pl, uint32(v))
-}
-
-func Sub_40A1F0(v int) {
-	C.sub_40A1F0(C.int(v))
-}
-
 func Nox_game_sendQuestStage_4D6960(v ntype.PlayerInd) {
 	nox_game_sendQuestStage_4D6960(C.int(v))
 }
@@ -254,10 +246,6 @@ func Get_nox_xxx_updatePlayerObserver_4E62F0() unsafe.Pointer {
 
 func Get_nox_xxx_updatePlayer_4F8100() unsafe.Pointer {
 	return C.nox_xxx_updatePlayer_4F8100
-}
-
-func Nox_xxx_playerUnsetStatus_417530(p *server.Player, a2 int) {
-	C.nox_xxx_playerUnsetStatus_417530((*nox_playerInfo)(p.C()), C.int(a2))
 }
 
 func Nox_xxx_playerResetImportantCtr_4E4F40(v ntype.PlayerInd) int {
@@ -291,10 +279,6 @@ func Sub_41D670(a1 string) {
 
 func Sub_425F10(p *server.Player) {
 	sub_425F10((*nox_playerInfo)(p.C()))
-}
-
-func Sub_40AA70(p *server.Player) int {
-	return int(C.sub_40AA70((*nox_playerInfo)(p.C())))
 }
 
 func Nox_xxx_netReportPlayerStatus_417630(p *server.Player) {

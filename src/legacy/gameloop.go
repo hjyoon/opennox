@@ -102,17 +102,11 @@ func Nox_xxx_mapGenStart_4D4320() int {
 func Nox_xxx_servResetPlayers_4D23C0() {
 	nox_xxx_servResetPlayers_4D23C0()
 }
-func Nox_xxx_gameLoopMemDump_413E30() {
-	C.nox_xxx_gameLoopMemDump_413E30()
-}
 func Sub_4137E0() {
 	C.sub_4137E0()
 }
 func Nox_xxx_getRandomName_4358A0() string {
 	return GoString(nox_xxx_getRandomName_4358A0())
-}
-func Sub_4E4EF0() int {
-	return int(C.sub_4E4EF0())
 }
 func Sub_48D740() {
 	sub_48D740()
@@ -140,9 +134,6 @@ func Sub_459D60() int {
 }
 func Sub_459DA0() int {
 	return int(C.sub_459DA0())
-}
-func Sub_4161E0() {
-	C.sub_4161E0()
 }
 func Sub_473960() {
 	C.sub_473960()
@@ -191,9 +182,6 @@ func Sub_4FC950() {
 }
 func Sub_4FE840() {
 	sub_4FE840()
-}
-func Sub_4E4DE0() int {
-	return int(C.sub_4E4DE0())
 }
 func Sub_48D760() {
 	sub_48D760()

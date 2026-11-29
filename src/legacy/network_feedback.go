@@ -36,8 +36,6 @@ func sub_4D9CF0(recipient C.int) C.int {
 
 //export nox_xxx_netReportAllLatency_4D3050
 func nox_xxx_netReportAllLatency_4D3050() *nox_playerInfo {
-	GetServer().S().NetReportAllLatency4D3050(func(ind ntype.PlayerInd) int32 {
-		return sub_554240(int32(ind))
-	})
+	Nox_xxx_netReportAllLatency_4D3050()
 	return nil
 }

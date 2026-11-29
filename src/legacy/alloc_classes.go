@@ -10,8 +10,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const DeadWord = 0xacacacac
-
 //export nox_new_alloc_class
 func nox_new_alloc_class(name *C.char, size, cnt C.int) *C.nox_alloc_class {
 	return (*C.nox_alloc_class)(alloc.NewClass(GoString(name), uintptr(size), int(cnt)).UPtr())

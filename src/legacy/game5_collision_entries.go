@@ -9,7 +9,6 @@ import (
 	"image"
 	"unsafe"
 
-	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -18,95 +17,19 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// Only the second word has the historical mixed domain: 0..6 are collision
-// tokens and larger values are native object addresses. No pointer is narrowed.
-type game5CollisionHit struct {
-	bucketNext, allNext *game5CollisionHit
-	first               *server.Object
-	second              uintptr
-	normal              types.Pointf
-	bucket              uint32
-}
-
-var game5Collisions struct {
-	buckets [256]*game5CollisionHit
-	head    *game5CollisionHit
-	owners  map[*game5CollisionHit][2]*server.Object
-}
-
-func game5CollisionPeer(word uintptr) *server.Object {
-	if word <= 6 {
-		return nil
-	}
-	return (*server.Object)(alloc.PointerFromNativeWord(word))
-}
-
 //export nox_xxx_collSysAddCollision_548630
 func nox_xxx_collSysAddCollision_548630(raw *nox_object_t, word C.uintptr_t, normal *C.float2) {
-	first, second := asObjectS(raw), game5CollisionPeer(uintptr(word))
-	hash := first.NetCode
-	if second != nil {
-		hash += second.NetCode
-	}
-	bucket := hash % 256
-	for it := game5Collisions.buckets[bucket]; it != nil; it = it.bucketNext {
-		if it.first == first && it.second == uintptr(word) || uintptr(unsafe.Pointer(it.first)) == uintptr(word) && it.second == uintptr(unsafe.Pointer(first)) {
-			return
-		}
-	}
-	hit := (*game5CollisionHit)(alloc.AsClass(legacyPointers.collisionHitAllocator).NewObject())
-	if hit == nil {
-		return
-	}
-	hit.first, hit.second = first, uintptr(word)
-	hit.normal, hit.bucket = *(*types.Pointf)(unsafe.Pointer(normal)), bucket
-	hit.bucketNext, hit.allNext = game5Collisions.buckets[bucket], game5Collisions.head
-	if game5Collisions.owners == nil {
-		game5Collisions.owners = make(map[*game5CollisionHit][2]*server.Object)
-	}
-	game5Collisions.owners[hit] = [2]*server.Object{first, second}
-	game5Collisions.buckets[bucket], game5Collisions.head = hit, hit
+	addGame5Collision(asObjectS(raw), uintptr(word), (*types.Pointf)(unsafe.Pointer(normal)))
 }
 
 //export nox_xxx_allocHitArray_5486D0
 func nox_xxx_allocHitArray_5486D0() {
-	if legacyPointers.collisionHitAllocator == nil {
-		legacyPointers.collisionHitAllocator = alloc.NewClass("Hit", unsafe.Sizeof(game5CollisionHit{}), 1024).UPtr()
-	}
-	game5Collisions.buckets = [256]*game5CollisionHit{}
-	game5Collisions.head = nil
-	clear(game5Collisions.owners)
-	alloc.AsClass(legacyPointers.collisionHitAllocator).FreeAllObjects()
-	clear(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 2490520)), 0x400))
-	legacyWords.dword_5d4594_2491544 = 0
+	Nox_xxx_allocHitArray_5486D0()
 }
 
 //export nox_xxx_collide_548740
 func nox_xxx_collide_548740() {
-	for hit := game5Collisions.head; hit != nil; hit = hit.allNext {
-		first, second := hit.first, game5CollisionPeer(hit.second)
-		if hit.second > 6 || hit.second == 0 {
-			server.CallObjectCollide(first.Collide, first, second, unsafe.Pointer(&hit.normal))
-			if second != nil {
-				Nox_xxx_collide_4FDF90(first, second)
-			}
-		}
-		if hit.second == 6 {
-			if first.Damage != nil {
-				first.CallDamage(nil, nil, 2, object.DamageType(12))
-			}
-			Nox_xxx_unitHasCollideOrUpdateFn_537610(first)
-		} else if second != nil {
-			reverse := types.Ptf(-hit.normal.X, -hit.normal.Y)
-			server.CallObjectCollide(second.Collide, second, first, unsafe.Pointer(&reverse))
-			Nox_xxx_collide_4FDF90(second, first)
-			if first.Flags()&8 != 0 {
-				Nox_xxx_unitHasCollideOrUpdateFn_537610(second)
-			} else if second.Flags()&8 != 0 {
-				Nox_xxx_unitHasCollideOrUpdateFn_537610(first)
-			}
-		}
-	}
+	Nox_xxx_collide_548740()
 }
 
 //export sub_548100

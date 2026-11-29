@@ -44,7 +44,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/strman"
-	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
@@ -112,9 +111,6 @@ func gameFPS() uint32 { return gameFPSHook() }
 
 //export gameFrame
 func gameFrame() uint32 { return gameFrameHook() }
-func Sub_409A70(a1 int) int {
-	return int(C.sub_409A70(C.short(a1)))
-}
 func Nox_xxx_netReportUnitHeight_4D9020(a1 ntype.PlayerInd, a2 *server.Object) {
 	C.nox_xxx_netReportUnitHeight_4D9020(C.int(a1), asObjectC(a2))
 }
@@ -130,9 +126,6 @@ func Sub_4D6880(a1 int, a2 int) {
 }
 func Sub_4D60B0() {
 	resetQuestPlayers4D60B0()
-}
-func Sub_4CFDF0(a1 int) {
-	sub_4CFDF0(C.int(a1))
 }
 func Nox_xxx_playerMapTracksObj_4173D0(a1 int, a2 *server.Object) int {
 	return int(C.nox_xxx_playerMapTracksObj_4173D0(C.int(a1), asObjectC(a2)))
@@ -157,15 +150,6 @@ func Nox_server_checkVictory_509A60() {
 		SendPlayerWinner: winnerRuntime.SendPlayerWinner,
 	})
 }
-func Nox_xxx_allocHitArray_5486D0() {
-	C.nox_xxx_allocHitArray_5486D0()
-}
-func Nox_xxx_collSysAddCollision_548630(first *server.Object, second uintptr, normal types.Pointf) {
-	C.nox_xxx_collSysAddCollision_548630(asObjectC(first), C.uintptr_t(second), (*C.float2)(unsafe.Pointer(&normal)))
-}
-func Nox_xxx_collide_548740() {
-	C.nox_xxx_collide_548740()
-}
 
 func Nox_xxx_reconAttempt_41E390() {
 	nox_xxx_reconAttempt_41E390()
@@ -173,41 +157,14 @@ func Nox_xxx_reconAttempt_41E390() {
 func Sub_5096F0() {
 	C.sub_5096F0()
 }
-func Sub_40AA00() int {
-	return int(C.sub_40AA00())
-}
-func Sub_40AA20() int {
-	return int(C.sub_40AA20())
-}
-func Sub_40AA30(v int) int {
-	return int(C.sub_40AA30(C.int(v)))
-}
-func Sub_40AA40() int {
-	return int(C.sub_40AA40())
-}
 func Nox_xxx_countNonEliminatedPlayersInTeam_40A830(a1 *server.Team) int {
 	return int(C.nox_xxx_countNonEliminatedPlayersInTeam_40A830((*nox_team_t)(a1.C())))
-}
-func Sub_40A770() int {
-	return int(C.sub_40A770())
-}
-func Sub_40A6B0() int {
-	return int(C.sub_40A6B0())
-}
-func Sub_40A6A0(a1 int) {
-	C.sub_40A6A0(C.int(a1))
-}
-func Nox_xxx_netReportAllLatency_4D3050() {
-	nox_xxx_netReportAllLatency_4D3050()
 }
 func Sub_4183C0() {
 	C.sub_4183C0()
 }
 func Sub_4D7150() {
 	sub_4D7150()
-}
-func Sub_4D7A80() {
-	questPlayerStateExpire4D7A80()
 }
 func Sub_50D890() {
 	C.sub_50D890()
@@ -218,12 +175,6 @@ func Sub_4E4170() {
 func Nox_xxx_voteUptate_506F30() {
 	C.nox_xxx_voteUptate_506F30()
 }
-func Sub_57B140() bool {
-	return pauseFXExpired57B140(&pauseFXStateNative57AF30, PlatformTicks())
-}
-func Sub_57B0A0() {
-	pauseFXFinishCall57B0A0()
-}
 func Sub_4DF120(a1 unsafe.Pointer) {
 	C.sub_4DF120((*C.nox_map_wall_504290)(a1))
 }
@@ -233,26 +184,11 @@ func Sub_4DF180(a1 unsafe.Pointer) {
 func Nox_xxx_netUpdateObjectSpecial_527E50(a1 *server.Object, a2 *server.Object) {
 	C.nox_xxx_netUpdateObjectSpecial_527E50(asObjectC(a1), asObjectC(a2))
 }
-func Sub_4D15C0() {
-	sub_4D15C0()
-}
-func Sub_4D7B40() {
-	questPlayerStateClear4D7B40()
-}
 func Sub_41E4B0(a1 int) {
 	sub_41E4B0(C.int(a1))
 }
-func Sub_56F1C0() {
-	initPlayerProtection()
-}
-func Sub_4E4ED0() int {
-	return int(C.sub_4E4ED0())
-}
 func Nox_motd_4463E0(a1 int) {
 	C.nox_motd_4463E0(C.int(a1))
-}
-func Sub_4259C0() {
-	C.sub_4259C0()
 }
 func Sub_518770() int {
 	return int(sub_518770())
@@ -266,17 +202,8 @@ func Nox_xxx_allocVoteArray_5066D0() int {
 func Sub_506700() {
 	C.sub_506700()
 }
-func Nox_xxx_allocPendingOwnsArray_516EE0() int {
-	return int(C.nox_xxx_allocPendingOwnsArray_516EE0())
-}
 func Sub_421B10() {
 	C.sub_421B10()
-}
-func Sub_516F10() {
-	C.sub_516F10()
-}
-func Sub_4259F0() {
-	C.sub_4259F0()
 }
 func Sub_506720() {
 	C.sub_506720()
@@ -292,9 +219,6 @@ func Sub_502DF0() {
 }
 func Sub_481410() {
 	C.sub_481410()
-}
-func Sub_4165F0(a1 int, a2 int) {
-	C.sub_4165F0(C.int(a1), C.int(a2))
 }
 func Sub_4D7430() int {
 	return int(sub_4D7430())
@@ -318,9 +242,6 @@ func Sub_455F60() {
 	C.sub_455F60()
 }
 
-func Nox_xxx_mapFindCrown_4CFC30() {
-	nox_xxx_mapFindCrown_4CFC30()
-}
 func Nox_xxx_mapInfoSetCapflag_417EA0() int {
 	return int(C.nox_xxx_mapInfoSetCapflag_417EA0())
 }
@@ -339,26 +260,11 @@ func Nox_xxx_toggleAllTeamFlags_418690(a1 int) {
 func Sub_410730() {
 	C.sub_410730()
 }
-func Nox_xxx_j_allocHitArray_511840() {
-	nox_xxx_j_allocHitArray_511840()
-}
 
-func Sub_4D1610() {
-	sub_4D1610()
-}
 func Sub_50D7E0() {
 	C.sub_50D7E0()
 }
-func Sub_4E4F80() {
-	C.sub_4E4F80()
-}
 
-func Sub_511E20() {
-	clearScriptObjectCache()
-}
-func Sub_516F30() {
-	C.sub_516F30()
-}
 func Nox_xxx_playerBotCreate_4FA700(u *server.Object) {
 	C.nox_xxx_playerBotCreate_4FA700(asObjectC(u))
 }

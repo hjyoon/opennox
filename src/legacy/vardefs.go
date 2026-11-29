@@ -173,13 +173,6 @@ func Get_dword_5d4594_815004() *gui.Window {
 	return asWindow(wolWindows.serverDetails)
 }
 
-func Nox_xxx_get_57AF20() int {
-	if pauseFXStateNative57AF30.active {
-		return 1
-	}
-	return 0
-}
-
 func Set_qword_5d4594_815068(v uint64) {
 	wolRefreshDeadline = v
 }

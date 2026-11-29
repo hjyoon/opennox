@@ -24,8 +24,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/object"
-
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
@@ -90,26 +88,6 @@ func sub_51A100() {
 
 func Get_nox_client_mapSpecialRWObjectData_4AC610() unsafe.Pointer {
 	return C.nox_client_mapSpecialRWObjectData_4AC610
-}
-
-func Sub_4DE410(pli ntype.PlayerInd) {
-	const syncedClasses = object.ClassImmobile | object.ClassClientPersist
-	mask := uint32(1) << pli
-	for obj := GetServer().S().Objs.First(); obj != nil; obj = obj.Next() {
-		obj.Field38 |= mask
-		requiresSync := obj.Class().HasAny(syncedClasses)
-		if !requiresSync {
-			obj.Field37 &^= mask
-		}
-		obj.Field140[pli] &= 0xfff
-		if requiresSync {
-			for key := uint32(1); key < 1<<16; key <<= 1 {
-				if objectHasSyncData(obj, key) {
-					obj.Field140[pli] |= key << 16
-				}
-			}
-		}
-	}
 }
 
 //export sub_4DE410

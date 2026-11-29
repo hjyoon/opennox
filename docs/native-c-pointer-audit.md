@@ -4761,6 +4761,17 @@ Go 1.27.4 strict console, settings and numeric parsing tests passed.
 The stock host exercised the console through F1, text entry and Enter,
 including the equipment rule switches and player-limit update.
 
+### Go server lifecycle, settings and collision queue
+
+Server startup and shutdown now call the shared Go settings, timer,
+important packet, pending-owner, player record, script cache and collision
+queue routines. The native entry points retain the signed scalar results,
+full object and allocator pointers, and collision read and dispatch order.
+
+Go 1.27.4 strict settings, pending owner, script cache and collision queue
+tests passed. The dedicated server started with stock data, advanced its
+ticks through three map transitions, and exited with status zero.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

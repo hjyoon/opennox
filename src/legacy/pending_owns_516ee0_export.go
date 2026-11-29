@@ -7,10 +7,7 @@ import "C"
 
 //export nox_xxx_allocPendingOwnsArray_516EE0
 func nox_xxx_allocPendingOwnsArray_516EE0() C.int {
-	if pendingOwns516EE0.alloc() {
-		return 1
-	}
-	return 0
+	return C.int(Nox_xxx_allocPendingOwnsArray_516EE0())
 }
 
 //export sub_516F10

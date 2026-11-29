@@ -16,25 +16,12 @@ import (
 
 //export nox_xxx_mapFindCrown_4CFC30
 func nox_xxx_mapFindCrown_4CFC30() {
-	outer := GetServer()
-	world := outer.S()
-	crownType := memmap.PtrUint32(0x5d4594, 1523076)
-	if *crownType == 0 {
-		*crownType = uint32(world.Types.IndByID("Crown"))
-	}
-	for obj := world.Objs.First(); obj != nil; {
-		next := obj.Next()
-		if uint32(obj.TypeInd) == *crownType {
-			outer.DelayedDelete(obj)
-			Nox_xxx_respawnRemove_4EC6A0(obj)
-		}
-		obj = next
-	}
+	Nox_xxx_mapFindCrown_4CFC30()
 }
 
 //export sub_4CFDF0
 func sub_4CFDF0(value C.int) C.int {
-	*memmap.PtrUint32(0x5d4594, 1523072) = uint32(value)
+	Sub_4CFDF0(int(value))
 	return value
 }
 
@@ -42,7 +29,7 @@ func sub_4CFDF0(value C.int) C.int {
 func sub_4CFE00() C.int { return C.int(questDefaultItemsReady4CFE00()) }
 
 //export sub_4D15C0
-func sub_4D15C0() { *memmap.PtrUint32(0x5d4594, 1548508) = 0 }
+func sub_4D15C0() { Sub_4D15C0() }
 
 //export nox_xxx_scavengerTreasureMax_4D1600
 func nox_xxx_scavengerTreasureMax_4D1600() C.int {
@@ -50,7 +37,7 @@ func nox_xxx_scavengerTreasureMax_4D1600() C.int {
 }
 
 //export sub_4D1610
-func sub_4D1610() { *memmap.PtrUint32(0x5d4594, 1548528) = 0 }
+func sub_4D1610() { Sub_4D1610() }
 
 //export nox_xxx_servResetPlayers_4D23C0
 func nox_xxx_servResetPlayers_4D23C0() C.int {

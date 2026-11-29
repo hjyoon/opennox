@@ -4,8 +4,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
-
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 // PlayerRespawnItemRuntime4EF750 supplies the two services whose current
@@ -94,7 +92,11 @@ func playerRespawnItemServerDeps4EF750(
 	return playerRespawnItemNativeDeps4EF750{
 		newObject: s.NewObjectByTypeID,
 		callInit: func(init unsafe.Pointer, item *Object, value uint32) {
-			ccall.CallVoidUPtr2(init, uintptr(item.CObj()), uintptr(value))
+			if fnc, ok := objInit.Lookup(init); ok {
+				fnc(item)
+				return
+			}
+			callForeignRespawnInit(init, item, value)
 		},
 		applyAttrs:     runtime.ApplyModifierAttrs,
 		placeInventory: runtime.PlaceInventory,

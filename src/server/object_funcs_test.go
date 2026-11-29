@@ -90,6 +90,11 @@ func TestObjectInitDispatchPreservesNativePointer(t *testing.T) {
 	if got != obj || got.ObjOwner != owner {
 		t.Fatalf("init object = %p owner %p, want %p owner %p", got, got.ObjOwner, obj, owner)
 	}
+	got = nil
+	playerRespawnItemServerDeps4EF750(new(Server), PlayerRespawnItemRuntime4EF750{}).callInit(callback, obj, 0)
+	if got != obj {
+		t.Fatalf("respawn initializer got %p, want %p", got, obj)
+	}
 
 	CallObjectInit(nil, obj)
 	if gotCallback, gotSize, ok := ObjectInitHandler(name + "Missing"); ok || gotCallback != nil || gotSize != 0 {

@@ -15,7 +15,6 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 func init() {
@@ -96,7 +95,7 @@ func CallModifierAttackEffect(fnc unsafe.Pointer, effect *ModifierEff, item, own
 		apply(effect, item, owner, target, context)
 		return
 	}
-	ccall.CallVoidPtr5(fnc, effect.C(), item.CObj(), owner.CObj(), target.CObj(), context)
+	callForeignModifierAttackEffect(fnc, effect, item, owner, target, context)
 }
 
 func RegisterModifDefendEffect(name string, fnc unsafe.Pointer, parse ModifierParseFunc) {
@@ -118,7 +117,7 @@ func callModifierUpdateEffect(fnc unsafe.Pointer, effect *ModifierEff, item *Obj
 		apply(effect, item)
 		return
 	}
-	ccall.CallVoidPtr3(fnc, effect.C(), item.CObj(), nil)
+	callForeignModifierUpdateEffect(fnc, effect, item)
 }
 
 func RegisterModifEngageEffect(name string, fnc unsafe.Pointer, parse ModifierParseFunc) {
@@ -136,7 +135,7 @@ func callModifierEngageEffect(fnc unsafe.Pointer, effect *ModifierEff, owner, it
 		apply(effect, owner, item)
 		return
 	}
-	ccall.CallVoidPtr3(fnc, effect.C(), owner.CObj(), item.CObj())
+	callForeignModifierEngageEffect(fnc, effect, owner, item)
 }
 
 type serverModifiers struct {

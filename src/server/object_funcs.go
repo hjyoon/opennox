@@ -94,11 +94,7 @@ func RegisterObjectCreate(name string, fnc unsafe.Pointer) {
 // live Go Object pointer directly.
 type CreateFunc func(obj *Object)
 
-var objCreate = ccall.NewFuncs(func(cfnc unsafe.Pointer) CreateFunc {
-	return func(obj *Object) {
-		ccall.CallVoidPtr(cfnc, obj.CObj())
-	}
-})
+var objCreate = ccall.NewFuncs(wrapForeignObjectCreate)
 
 // RegisterObjectCreateGo preserves the callback identity stored in thing.bin
 // while associating it with a pointer-width-safe Go implementation.
@@ -135,11 +131,7 @@ func RegisterObjectInit(name string, fnc unsafe.Pointer, sz uintptr) {
 // insertion callers discard those results and observe only their side effects.
 type InitFunc func(obj *Object)
 
-var objInit = ccall.NewFuncs(func(cfnc unsafe.Pointer) InitFunc {
-	return func(obj *Object) {
-		ccall.CallVoidPtr(cfnc, obj.CObj())
-	}
-})
+var objInit = ccall.NewFuncs(wrapForeignObjectInit)
 
 // RegisterObjectInitGo preserves the callback identity stored in thing.bin
 // while associating it with a pointer-width-safe Go implementation.
@@ -196,17 +188,7 @@ func writeCObjectUpdateTrace(w io.Writer, name string, cfnc unsafe.Pointer, obj 
 		name, cfnc, obj, obj.UpdateData, obj.TypeInd, obj.Extent)
 }
 
-var objUpdate = ccall.NewFuncs(func(cfnc unsafe.Pointer) UpdateFunc {
-	return func(obj *Object) {
-		if traceCObjectUpdates != "" {
-			name := objectUpdateName(cfnc)
-			if traceCObjectUpdates == "1" || traceCObjectUpdates == name {
-				writeCObjectUpdateTrace(os.Stderr, name, cfnc, obj)
-			}
-		}
-		ccall.CallVoidPtr(cfnc, obj.CObj())
-	}
-})
+var objUpdate = ccall.NewFuncs(wrapForeignObjectUpdate)
 
 // RegisterObjectUpdateGo preserves the callback identity used by thing.bin
 // while associating it with a pointer-width-safe Go implementation.
@@ -261,16 +243,7 @@ func RegisterObjectCollide(name string, fnc unsafe.Pointer, sz uintptr) {
 // callback. Collision normals are optional, so collision may be nil.
 type CollideFunc func(obj, other *Object, collision unsafe.Pointer)
 
-var objCollide = ccall.NewFuncs(func(cfnc unsafe.Pointer) CollideFunc {
-	return func(obj, other *Object, collision unsafe.Pointer) {
-		ccall.CallVoidUPtr3(
-			cfnc,
-			uintptr(obj.CObj()),
-			uintptr(toObjectC(other)),
-			uintptr(collision),
-		)
-	}
-})
+var objCollide = ccall.NewFuncs(wrapForeignObjectCollide)
 
 // RegisterObjectCollideGo preserves the C callback identity stored in object
 // definitions while associating it with a pointer-width-safe Go handler.
@@ -316,11 +289,7 @@ func (p UseFuncPtr) Get() UseFunc {
 
 type UseFunc func(obj, obj2 *Object) bool
 
-var objUse = ccall.NewFuncs(func(cfnc unsafe.Pointer) UseFunc {
-	return func(obj, obj2 *Object) bool {
-		return ccall.CallIntPtr2(cfnc, obj.CObj(), obj2.CObj()) != 0
-	}
-})
+var objUse = ccall.NewFuncs(wrapForeignObjectUse)
 
 func RegisterObjectUseC(name string, cfnc unsafe.Pointer, sz uintptr) {
 	if _, ok := useFuncs[name]; ok {
@@ -364,14 +333,7 @@ var objDamage = ccall.NewFuncs(func(cfnc unsafe.Pointer) DamageFunc {
 		if unsafe.Sizeof(uintptr(0)) != 4 {
 			return false
 		}
-		return ccall.CallIntUPtr5(
-			cfnc,
-			uintptr(target.CObj()),
-			uintptr(source.CObj()),
-			uintptr(weapon.CObj()),
-			uintptr(uint32(damage)),
-			uintptr(uint32(typ)),
-		) != 0
+		return callForeignObjectDamage(cfnc, target, source, weapon, damage, typ)
 	}
 })
 
@@ -442,11 +404,7 @@ func RegisterObjectDeath(name string, fnc unsafe.Pointer, sz uintptr) {
 // in Go, avoiding an unnecessary indirect C call through the PE32 boundary.
 type DeathFunc func(obj *Object)
 
-var objDeath = ccall.NewFuncs(func(cfnc unsafe.Pointer) DeathFunc {
-	return func(obj *Object) {
-		ccall.CallVoidPtr(cfnc, obj.CObj())
-	}
-})
+var objDeath = ccall.NewFuncs(wrapForeignObjectDeath)
 
 // RegisterObjectDeathGo registers the public C callback identity used by
 // thing.bin together with its native Go implementation.
@@ -489,11 +447,7 @@ func (p DropFuncPtr) Get() DropFunc {
 
 type DropFunc func(obj, obj2 *Object, pos *types.Pointf) int32
 
-var objDrop = ccall.NewFuncs(func(cfnc unsafe.Pointer) DropFunc {
-	return func(obj, obj2 *Object, pos *types.Pointf) int32 {
-		return int32(ccall.CallIntPtr3(cfnc, obj.CObj(), obj2.CObj(), unsafe.Pointer(pos)))
-	}
-})
+var objDrop = ccall.NewFuncs(wrapForeignObjectDrop)
 
 func RegisterObjectDropC(name string, cfnc unsafe.Pointer) {
 	if _, ok := dropFuncs[name]; ok {
@@ -534,13 +488,7 @@ func (p PickupFuncPtr) CallInt32(who, it *Object, a3, a4 int32) int32 {
 	if fnc := objPickupResults[p.Ptr]; fnc != nil {
 		return fnc(who, it, a3, a4)
 	}
-	return int32(ccall.CallIntUPtr4(
-		p.Ptr,
-		uintptr(who.CObj()),
-		uintptr(it.CObj()),
-		uintptr(a3),
-		uintptr(a4),
-	))
+	return callForeignObjectPickup(p.Ptr, who, it, uintptr(a3), uintptr(a4))
 }
 
 type PickupFunc func(who, it *Object, a3, a4 int) bool
@@ -548,11 +496,7 @@ type PickupResultFunc func(who, it *Object, a3, a4 int32) int32
 
 var objPickupResults = make(map[unsafe.Pointer]PickupResultFunc)
 
-var objPickup = ccall.NewFuncs(func(cfnc unsafe.Pointer) PickupFunc {
-	return func(who, it *Object, a3, a4 int) bool {
-		return ccall.CallIntUPtr4(cfnc, uintptr(who.CObj()), uintptr(it.CObj()), uintptr(a3), uintptr(a4)) != 0
-	}
-})
+var objPickup = ccall.NewFuncs(wrapForeignObjectPickup)
 
 func RegisterObjectPickupC(name string, cfnc unsafe.Pointer) {
 	if _, ok := pickupFuncs[name]; ok {

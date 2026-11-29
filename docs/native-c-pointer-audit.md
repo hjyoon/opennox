@@ -3069,6 +3069,25 @@ pointers. The public C ABI tests also passed. The armor and weapon
 replays used real pickup input and verified LeatherArmor and GreatSword
 ownership on the server and client, followed by their return to the world.
 
+### Server object and modifier callback boundary
+
+The server package selects its foreign object and modifier call adapters
+only in cgo builds. Registered handlers dispatch through the Go
+registries in both builds. The PE32-only damage fallback retains its
+pointer-width guard.
+
+The original respawn routine at `4EF750` reads the initializer from PE32
+object offset 688 and passes the item with a zero scalar. The registered
+thing initializers take one object argument. Respawn now reaches those
+same Go initializers directly. The foreign initializer adapter still
+passes both entry arguments.
+
+The server package built with cgo disabled on all seven release targets.
+Its complete macOS ARM64 test suite passed with cgo disabled and
+`checkptr=2`. The focused cgo ABI tests passed with `cgocheck2` and
+`checkptr=2`. The dedicated server started on So_Beach, switched to
+Estate, Trilevel, and Estate, and exited through the console.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

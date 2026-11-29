@@ -22,13 +22,7 @@ package openal
 //#cgo windows LDFLAGS: -lOpenAL32
 //#include <stdlib.h>
 //#include "local.h"
-/*
-typedef void (ALC_APIENTRY *walcDevicePauseProc)(ALCdevice *);
-
-static void callDevicePause(void* proc, ALCdevice* device) {
-	((walcDevicePauseProc)proc)(device);
-}
-*/
+// void nox_openal_call_device_pause(void* proc, ALCdevice* device);
 import "C"
 import "unsafe"
 
@@ -144,7 +138,7 @@ func (self *Device) SetPlaybackPaused(paused bool) bool {
 	if proc == nil {
 		return false
 	}
-	C.callDevicePause(proc, device)
+	C.nox_openal_call_device_pause(proc, device)
 	return true
 }
 

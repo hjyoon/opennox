@@ -6,7 +6,6 @@ package legacy
 import "C"
 
 import (
-	"strings"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -32,15 +31,6 @@ func sub_5361B0(args *C.char, output unsafe.Pointer) C.int {
 //export sub_536260
 func sub_536260(args *C.char, output unsafe.Pointer) C.int {
 	return C.int(bool2int(parseWandUse536260(wandParserNativeTokens(args), (*server.WandUseData)(output))))
-}
-
-func scanThingWord(args string) (word, rest string) {
-	const whitespace = " \t\n\r\f\v"
-	args = strings.TrimLeft(args, whitespace)
-	if end := strings.IndexAny(args, whitespace); end >= 0 {
-		return args[:end], args[end:]
-	}
-	return args, ""
 }
 
 //export sub_5364E0
@@ -107,18 +97,6 @@ func sub_536600(args *C.char, output *C.int32_t) C.int {
 	return 1
 }
 
-//export sub_536B40
-func sub_536B40(args *C.char, output unsafe.Pointer) C.int {
-	data := (*server.CreateSpawnObjectDeathData54E010)(output)
-	name, rest := scanThingWord(GoString(args))
-	if name != "" {
-		alloc.StrCopyZero(data.TypeID[:], name)
-	}
-	effect, _ := scanThingWord(rest)
-	data.Sound = uint32(sound.ByName(effect))
-	return 1
-}
-
 //export nox_xxx_spellTurnUndeadUpdate_531410
 func nox_xxx_spellTurnUndeadUpdate_531410() C.int {
 	return 0
@@ -131,4 +109,10 @@ func nox_xxx_unitIsMimic_534840(unit *nox_object_t) C.int {
 		*cache = uint32(GetServer().S().Types.IndByID("Mimic"))
 	}
 	return C.int(bool2int(uint32(unit.typ_ind) == *cache))
+}
+
+//export sub_536B40
+func sub_536B40(args *C.char, output unsafe.Pointer) C.int {
+	parseObjectDeathText(GoString(args), (*server.CreateSpawnObjectDeathData54E010)(output))
+	return 1
 }

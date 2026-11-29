@@ -115,9 +115,6 @@ func gameFrame() uint32 { return gameFrameHook() }
 func Sub_409A70(a1 int) int {
 	return int(C.sub_409A70(C.short(a1)))
 }
-func Nox_xxx_netInformTextMsg2_4DA180(a1 int, a2 unsafe.Pointer) {
-	netInformTextBroadcast4DA180(int32(a1), (*byte)(a2))
-}
 func Nox_xxx_netReportUnitHeight_4D9020(a1 ntype.PlayerInd, a2 *server.Object) {
 	C.nox_xxx_netReportUnitHeight_4D9020(C.int(a1), asObjectC(a2))
 }
@@ -370,10 +367,6 @@ func Nox_xxx_playerBotCreate_4FA700(u *server.Object) {
 }
 func Sub_4E5BF0(a1 bool) {
 	cleanupObjectsForMapLoadRuntime_4E5BF0(bool2int(a1))
-}
-
-func Nox_xxx_shopCancelSession_510DC0(a1 *server.TradeSession) {
-	C.nox_xxx_shopCancelSession_510DC0(unsafe.Pointer(a1))
 }
 
 func Sub_510E20(playerIndex int) {

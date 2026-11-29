@@ -50,10 +50,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var glyphDieCall54DF30 = func(obj *server.Object) {
-	Nox_xxx_dieGlyph_54DF30(obj)
-}
-
 const missileUpdateDataNativeSize = 28 + 3*(cgoABIPointerSize-4)
 
 var _ = [1]struct{}{}[missileUpdateDataNativeSize-unsafe.Sizeof(server.MissileUpdateData{})]

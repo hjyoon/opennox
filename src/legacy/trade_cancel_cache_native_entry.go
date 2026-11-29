@@ -16,15 +16,11 @@ import (
 
 //export nox_xxx_shopCancelSession_510DC0
 func nox_xxx_shopCancelSession_510DC0(ptr unsafe.Pointer) {
-	if ptr == nil {
-		return
-	}
-	session := (*server.TradeSession)(ptr)
-	if GetServer != nil {
-		if srv := GetServer(); srv != nil && srv.ShopCancelSessionNative510DC0(session) {
-			return
-		}
-	}
+	Nox_xxx_shopCancelSession_510DC0((*server.TradeSession)(ptr))
+}
+
+func cancelPE32TradeSession(session *server.TradeSession) {
+	ptr := unsafe.Pointer(session)
 	if cgoABIPointerSize != 4 || !alloc.AsClass(legacyTradePools.sessions).HasActiveObject(ptr) {
 		return
 	}

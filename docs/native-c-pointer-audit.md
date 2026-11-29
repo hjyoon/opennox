@@ -4456,6 +4456,12 @@ Equipment destruction uses typed item names, modifier descriptions, original UTF
 
 The strict tests covered item-name composition and failure boundaries, the equipment destruction message and deletion order, and the linked variadic line-message ABI.
 
+### Go object death dispatch
+
+Fourteen object death handlers and the create and spawn data parser use their typed Go services in both build modes. The C entry addresses and native-width handler data are preserved. The existing trade-session adapter continues to handle the foreign 32-bit pool while Go-owned sessions use the server allocator.
+
+Strict linked tests covered stock-style object death, player packets, Quest loss, and the native trade ownership check. Stock gameplay reproduced chest and barrel releases, polyp cloud, marker and boulder effects, and the monster-generator death. Player death passed in both the hosted match and Quest scenarios.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

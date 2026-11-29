@@ -48,7 +48,6 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
-	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -149,29 +148,6 @@ func nox_xxx_netInformTextMsg_4DA0F0(index, code C.int, value *C.int) C.int {
 //export nox_xxx_netInformTextMsg2_4DA180
 func nox_xxx_netInformTextMsg2_4DA180(code C.int, data *C.uint8_t) C.intptr_t {
 	return C.intptr_t(netInformTextBroadcast4DA180(int32(code), (*byte)(unsafe.Pointer(data))))
-}
-
-func netInformTextBroadcast4DA180(code int32, data *byte) int32 {
-	var storage [6]byte
-	var packet []byte
-	switch code {
-	case 3, 4, 8, 18, 19, 21:
-		packet = storage[:]
-		copy(packet[2:], unsafe.Slice(data, 4))
-	case 5, 6, 7, 9, 10, 11:
-		packet = unsafe.Slice(data, 10)
-	case 14:
-		packet = unsafe.Slice(data, 11)
-	default:
-		return code
-	}
-	packet[0], packet[1] = byte(netmsg.MSG_INFORM), byte(code)
-	s := GetServer().S()
-	for unit := s.Players.FirstUnit(); unit != nil; unit = s.NextPlayerUnit4DA7F0(unit) {
-		update := (*server.PlayerUpdateData)(unit.UpdateData)
-		s.NetList.AddToMsgListCli(ntype.PlayerInd(update.Player.PlayerInd), netlist.Kind1, packet)
-	}
-	return 0
 }
 
 //export nox_xxx_netPriMsgToPlayer_4DA2C0

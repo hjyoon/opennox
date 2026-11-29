@@ -166,21 +166,6 @@ func Sub_43AF90(v int) {
 	clientUIWords.network_state = uint32(v)
 }
 
-func Nox_xxx_netSendPacket_4E5030(
-	recipient int, buf []byte, relatedObject *server.Object, removeIfDisconnected, sequenceEnabled int,
-) int {
-	var payload unsafe.Pointer
-	if len(buf) != 0 {
-		b, free := alloc.CloneSlice(buf)
-		defer free()
-		payload = unsafe.Pointer(&b[0])
-	}
-	return int(C.nox_xxx_netSendPacket_4E5030(
-		C.int(recipient), C.nox_important_payload_t(payload), C.int(len(buf)), asObjectC(relatedObject),
-		C.int(removeIfDisconnected), C.char(sequenceEnabled),
-	))
-}
-
 func Nox_client_getServerAddr_43B300() netip.Addr {
 	return int2ip(uint32(nox_client_getServerAddr_43B300()))
 }

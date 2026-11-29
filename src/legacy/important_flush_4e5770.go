@@ -1,21 +1,14 @@
 package legacy
 
-/*
-#include "GAME3_3.h"
-*/
-import "C"
-
 import (
 	"encoding/binary"
-	"unsafe"
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 )
 
-//export nox_xxx_netImportant_4E5770
-func nox_xxx_netImportant_4E5770(index C.uint8_t, messageKind C.int) {
+func sendQueuedImportant(index uint8, messageKind int32) {
 	rates := importantRates4E4E50()
 	if int(index) >= len(rates) {
 		return
@@ -26,13 +19,13 @@ func nox_xxx_netImportant_4E5770(index C.uint8_t, messageKind C.int) {
 	}
 
 	rate := &rates[index]
-	clientMask := C.uint32_t(1) << index
+	clientMask := uint32(1) << index
 	var resent int
 	headerPending := true
-	var prev *importantPacketC
+	var prev *importantPacket
 	for packet := importantQueue.last; packet != nil; packet = prev {
 		prev = packet.prev
-		related := asObjectS(packet.related_object)
+		related := packet.related_object
 		if related != nil && related.Flags().Has(object.FlagDestroyed) {
 			setImportantRelatedObject(packet, nil)
 			related = nil
@@ -48,7 +41,7 @@ func nox_xxx_netImportant_4E5770(index C.uint8_t, messageKind C.int) {
 		}
 		if (related != nil && related.Field37&uint32(clientMask) == 0) ||
 			(packet.remove_if_disconnected != 0 && importantRecipientMaskC()&uint32(clientMask) == 0) {
-			sub_4E54D0(clientMask, packet, C.int(index))
+			acknowledgeImportantPacket(clientMask, packet, int32(index))
 			return
 		}
 
@@ -79,9 +72,9 @@ func nox_xxx_netImportant_4E5770(index C.uint8_t, messageKind C.int) {
 		}
 
 		size := int(packet.payload_size)
-		payload := (*[len(importantPacketC{}.payload)]byte)(unsafe.Pointer(&packet.payload))[:size]
+		payload := packet.payload[:size]
 		if packet.sequence_enabled != 0 {
-			scratch := memmap.PtrT[[4 + len(importantPacketC{}.payload)]byte](0x5D4594, 1564964)
+			scratch := memmap.PtrT[[4 + len(importantPacket{}.payload)]byte](0x5D4594, 1564964)
 			scratch[0] = 0xcc
 			binary.LittleEndian.PutUint16(scratch[1:], uint16(packet.sequence[index]))
 			scratch[3] = byte(size)
@@ -92,10 +85,10 @@ func nox_xxx_netImportant_4E5770(index C.uint8_t, messageKind C.int) {
 			packet.sent_mask |= clientMask
 			updateRate := importantRateGetHook()
 			interval := uint32(rate.resend_interval)
-			packet.retry_delay[index] = C.uint8_t((gameFPS() * interval) / updateRate)
-			packet.last_send_frame[index] = C.uint32_t(gameFrame())
+			packet.retry_delay[index] = uint8((gameFPS() * interval) / updateRate)
+			packet.last_send_frame[index] = uint32(gameFrame())
 			if importantReplayReadHook() {
-				sub_4E54D0(clientMask, packet, C.int(index))
+				acknowledgeImportantPacket(clientMask, packet, int32(index))
 			}
 		}
 	}

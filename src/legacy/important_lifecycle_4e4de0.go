@@ -1,31 +1,26 @@
 package legacy
 
-/*
-#include "GAME3_3.h"
-*/
-import "C"
-
 import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func importantRates4E4E50() *C.nox_important_rate_controls_t {
-	return memmap.PtrT[C.nox_important_rate_controls_t](0x5D4594, 1565124)
+func importantRates4E4E50() *importantRateControls {
+	return memmap.PtrT[importantRateControls](0x5D4594, 1565124)
 }
 
-func importantCounters4E4ED0() *C.nox_important_player_counters_t {
-	return memmap.PtrT[C.nox_important_player_counters_t](0x5D4594, 1565524)
+func importantCounters4E4ED0() *importantCounters {
+	return memmap.PtrT[importantCounters](0x5D4594, 1565524)
 }
 
-//export sub_4E4DE0
-func sub_4E4DE0() C.int {
+func resetImportantQueue() int32 {
 	if pool := importantQueue.pool; pool != nil {
-		nox_free_alloc_class(pool)
+		alloc.AsClass(pool).Free()
 	}
 	setImportantAllocClassC(nil)
-	sub_4E4ED0()
+	resetImportantCounters()
 	rates := importantRates4E4E50()
 	clear(rates[:])
 	setImportantFirst(nil)
@@ -33,10 +28,9 @@ func sub_4E4DE0() C.int {
 	return initializeImportantRates4E4EF0(rates)
 }
 
-//export sub_4E4E50
-func sub_4E4E50(index C.int) C.int {
+func updateImportantRateControl(index int32) int32 {
 	divisor := uint32(1)
-	if Get_dword_5d4594_2650652() == 1 {
+	if serverNetworkMode == 1 {
 		divisor = uint32(headSettingsRate409470())
 	}
 
@@ -44,66 +38,60 @@ func sub_4E4E50(index C.int) C.int {
 	interval := uint32(rate.resend_interval)
 	if interval > 2 {
 		frames := gameFPS() / divisor
-		rate.lower_threshold = C.uint32_t(frames * (interval - 1) * uint32(rate.resends_per_update))
+		rate.lower_threshold = uint32(frames * (interval - 1) * uint32(rate.resends_per_update))
 	} else {
 		rate.lower_threshold = 0
 	}
 	frames := gameFPS() / divisor
-	rate.threshold = C.uint32_t(frames * interval * uint32(rate.resends_per_update))
-	return C.int(rate.threshold)
+	rate.threshold = uint32(frames * interval * uint32(rate.resends_per_update))
+	return int32(rate.threshold)
 }
 
-//export sub_4E4ED0
-func sub_4E4ED0() C.int {
+func resetImportantCounters() int32 {
 	clear(importantCounters4E4ED0()[:])
 	return 0
 }
 
-//export sub_4E4EF0
-func sub_4E4EF0() C.int {
+func resetImportantRates() int32 {
 	rates := importantRates4E4E50()
 	clear(rates[:])
 	return initializeImportantRates4E4EF0(rates)
 }
 
-func initializeImportantRates4E4EF0(rates *C.nox_important_rate_controls_t) C.int {
-	var result C.int
+func initializeImportantRates4E4EF0(rates *importantRateControls) int32 {
+	var result int32
 	for index := range rates {
-		result = nox_xxx_playerResetImportantCtr_4E4F40(C.int(index))
+		result = resetImportantPlayerRate(int32(index))
 	}
 	return result
 }
 
-//export sub_4E4F30
-func sub_4E4F30(index C.int) C.int {
+func resetImportantPlayerCounter(index int32) int32 {
 	importantCounters4E4ED0()[index] = 0
 	return index
 }
 
-//export nox_xxx_playerResetImportantCtr_4E4F40
-func nox_xxx_playerResetImportantCtr_4E4F40(index C.int) C.int {
+func resetImportantPlayerRate(index int32) int32 {
 	rate := &importantRates4E4E50()[index]
 	rate.resend_interval = 2
 	rate.resends_per_update = 1
-	rate.update_rate = C.uint8_t(headSettingsRate409470())
-	return sub_4E4E50(index)
+	rate.update_rate = uint8(headSettingsRate409470())
+	return updateImportantRateControl(index)
 }
 
-//export sub_4E4F80
-func sub_4E4F80() C.int {
+func cleanupImportantPackets() int32 {
 	for packet := importantQueue.first; packet != nil; {
 		kind := packet.payload[0]
 		next := packet.next
 		if kind >= 0x31 && kind <= 0x33 {
-			sub_4E4FC0(packet)
+			removeImportantPacket(packet)
 		}
 		packet = next
 	}
 	return 0
 }
 
-//export sub_4E4FC0
-func sub_4E4FC0(packet *C.nox_important_packet_t) {
+func removeImportantPacket(packet *importantPacket) {
 	prev := packet.prev
 	next := packet.next
 	if prev != nil {
@@ -116,5 +104,5 @@ func sub_4E4FC0(packet *C.nox_important_packet_t) {
 	} else {
 		setImportantLast(prev)
 	}
-	nox_alloc_class_free_obj_first(importantQueue.pool, unsafe.Pointer(packet))
+	alloc.AsClass(importantQueue.pool).FreeObjectFirst(unsafe.Pointer(packet))
 }

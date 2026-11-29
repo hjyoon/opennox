@@ -133,7 +133,7 @@ func nox_cmd_window(i, n C.int, tokens **C.wchar2_t) C.int {
 }
 
 func consoleSetConnectionQuality(rate C.int, internet bool) C.int {
-	legacyWords.dword_5d4594_2650652 = C.uint32_t(bool2int(internet))
+	serverNetworkMode = uint32(bool2int(internet))
 	nox_xxx_rateUpdate_40A6D0(sub_40A710(rate))
 	Set_nox_server_connectionType_3596(int(rate))
 	Sub_4AD840()

@@ -4032,6 +4032,19 @@ references across 113 names.
 - Strict ABI and inventory tests passed. Stock objective modes and the
   armor pickup/drop scenario completed using the actual host and client.
 
+### Important packet queue and mana updates
+
+- The Go queue owns its packet records, heads, allocator and capacity.
+  The C entries for creation, replacement, acknowledgement, flush, and
+  rate adjustment retain the original signatures and packed state.
+- The packet payload begins at byte 251 and the size at 401. The three
+  pointer words begin at 404 on PE32 and at 416 on 64-bit targets. The
+  Go layouts were checked for seven supported OS and architecture pairs.
+- Original queue contract tests covered player masks, retry counters,
+  sequence wrap, buffer capacity and replacement order. After the
+  transition to the Go queue, stock Quest key reporting passed 16
+  checkpoints and resource restoration passed 30 scenarios.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

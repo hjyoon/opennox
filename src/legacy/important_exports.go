@@ -1,0 +1,137 @@
+package legacy
+
+/*
+#include "GAME3_3.h"
+*/
+import "C"
+
+import (
+	"unsafe"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+)
+
+func sendImportantPacketBytes(recipient C.int, packet []byte, removeIfDisconnected, sequenced bool) C.int {
+	payload := C.nox_important_payload_t(unsafe.Pointer(unsafe.SliceData(packet)))
+	return nox_xxx_netSendPacket_4E5030(recipient, payload, C.int(len(packet)), nil,
+		C.int(bool2int(removeIfDisconnected)), C.char(bool2int(sequenced)))
+}
+
+//export nox_xxx_netSendPacket1_4E5390
+func nox_xxx_netSendPacket1_4E5390(
+	recipient C.int, payload C.nox_important_payload_t, size C.int,
+	related *C.nox_object_t, removeIfDisconnected C.int,
+) C.int {
+	return nox_xxx_netSendPacket_4E5030(recipient, payload, size, related, removeIfDisconnected, 1)
+}
+
+//export nox_xxx_netClientSend2_4E53C0
+func nox_xxx_netClientSend2_4E53C0(
+	recipient C.int, payload C.nox_important_payload_t, size C.int,
+	related *C.nox_object_t, removeIfDisconnected C.int,
+) C.int {
+	if noxflags.HasGame(noxflags.GameHost) {
+		nox_netlist_addToMsgListCli_40EBC0(int32(recipient), 0, (*C.uchar)(unsafe.Pointer(payload)), int32(size))
+		return 1
+	}
+	if recipient == 0xff || recipient&0x80 != 0 {
+		return 0
+	}
+	return nox_xxx_netSendPacket0_4E5420(recipient, payload, size, related, removeIfDisconnected)
+}
+
+//export nox_xxx_netSendPacket0_4E5420
+func nox_xxx_netSendPacket0_4E5420(
+	recipient C.int, payload C.nox_important_payload_t, size C.int,
+	related *C.nox_object_t, removeIfDisconnected C.int,
+) C.int {
+	return nox_xxx_netSendPacket_4E5030(recipient, payload, size, related, removeIfDisconnected, 0)
+}
+
+var (
+	_ [C.sizeof_nox_important_packet_t - unsafe.Sizeof(importantPacket{})]struct{}
+	_ [unsafe.Sizeof(importantPacket{}) - C.sizeof_nox_important_packet_t]struct{}
+	_ [C.sizeof_nox_important_rate_control_t - unsafe.Sizeof(importantRateEntry{})]struct{}
+	_ [unsafe.Sizeof(importantRateEntry{}) - C.sizeof_nox_important_rate_control_t]struct{}
+)
+
+//export nox_xxx_netSendPacket_4E5030
+func nox_xxx_netSendPacket_4E5030(recipient C.int, payload C.nox_important_payload_t, size C.int,
+	related *C.nox_object_t, remove C.int, sequence C.char,
+) C.int {
+	return C.int(sendImportantPacketNative(int32(recipient), unsafe.Pointer(payload), int32(size),
+		asObjectS(related), int32(remove), uint8(sequence)))
+}
+
+//export sub_4E5450
+func sub_4E5450(recipient C.int, payload C.nox_important_payload_t, size C.int, related *C.nox_object_t, remove C.int) C.int {
+	return C.int(replaceImportantPacket(int32(recipient), unsafe.Pointer(payload), int32(size), asObjectS(related), int32(remove)))
+}
+
+//export sub_4E54D0
+func sub_4E54D0(mask C.uint32_t, packet *C.nox_important_packet_t, index C.int) {
+	acknowledgeImportantPacket(uint32(mask), (*importantPacket)(unsafe.Pointer(packet)), int32(index))
+}
+
+//export nox_net_importantACK_4E55A0
+func nox_net_importantACK_4E55A0(index C.uint8_t, frame C.uint32_t) C.int {
+	return C.int(acknowledgeImportantFrame(uint8(index), uint32(frame)))
+}
+
+//export sub_4E55F0
+func sub_4E55F0(index C.uint8_t) C.int { return C.int(cleanupImportantPlayerPackets(uint8(index))) }
+
+//export sub_4E5630
+func sub_4E5630(index C.uint8_t, threshold, interval, resends *C.uint32_t) C.uint32_t {
+	return C.uint32_t(readImportantRateControl(uint8(index),
+		(*uint32)(unsafe.Pointer(threshold)), (*uint32)(unsafe.Pointer(interval)), (*uint32)(unsafe.Pointer(resends))))
+}
+
+//export nox_xxx_importantFreeSlots_4E5A90
+func nox_xxx_importantFreeSlots_4E5A90() C.uint32_t { return C.uint32_t(importantFreeSlots()) }
+
+//export sub_4E4DE0
+func sub_4E4DE0() C.int { return C.int(resetImportantQueue()) }
+
+//export sub_4E4E50
+func sub_4E4E50(index C.int) C.int { return C.int(updateImportantRateControl(int32(index))) }
+
+//export sub_4E4ED0
+func sub_4E4ED0() C.int { return C.int(resetImportantCounters()) }
+
+//export sub_4E4EF0
+func sub_4E4EF0() C.int { return C.int(resetImportantRates()) }
+
+//export sub_4E4F30
+func sub_4E4F30(index C.int) C.int { return C.int(resetImportantPlayerCounter(int32(index))) }
+
+//export nox_xxx_playerResetImportantCtr_4E4F40
+func nox_xxx_playerResetImportantCtr_4E4F40(index C.int) C.int {
+	return C.int(resetImportantPlayerRate(int32(index)))
+}
+
+//export sub_4E4F80
+func sub_4E4F80() C.int { return C.int(cleanupImportantPackets()) }
+
+//export sub_4E4FC0
+func sub_4E4FC0(packet *C.nox_important_packet_t) {
+	removeImportantPacket((*importantPacket)(unsafe.Pointer(packet)))
+}
+
+//export nox_xxx_netImportant_4E5770
+func nox_xxx_netImportant_4E5770(index C.uint8_t, kind C.int) {
+	sendQueuedImportant(uint8(index), int32(kind))
+}
+
+//export nox_xxx_importantCheckRate_4E52B0
+func nox_xxx_importantCheckRate_4E52B0() C.int { return C.int(checkImportantRate()) }
+
+//export nox_xxx_playerKickDueToRate_4E5360
+func nox_xxx_playerKickDueToRate_4E5360(index C.int) C.int {
+	return C.int(kickPlayerDueToRate(int32(index)))
+}
+
+//export nox_xxx_importantCheckRate2_4E5670
+func nox_xxx_importantCheckRate2_4E5670(index C.uint8_t) C.uint32_t {
+	return C.uint32_t(adjustImportantRate(uint8(index)))
+}

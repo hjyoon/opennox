@@ -7,11 +7,7 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
-
-	"github.com/opennox/libs/noxnet/netmsg"
-	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/server"
 )
@@ -55,36 +51,6 @@ func vitalReportResult(unit *nox_object_t, result int32, sent bool) C.intptr_t {
 		return C.intptr_t(result)
 	}
 	return C.intptr_t(uintptr(unsafe.Pointer(unit)))
-}
-
-func NetReportTotalManaNative4D88C0(s *server.Server, recipient uint8, unit *server.Object) {
-	netReportManaNative(s, int(recipient), unit, true)
-}
-
-func NetReportManaNative4D8930(s *server.Server, recipient uint8, unit *server.Object) int {
-	result, _ := netReportManaNative(s, int(recipient), unit, false)
-	return result
-}
-
-func netReportManaNative(s *server.Server, recipient int, unit *server.Object, includeMaximum bool) (int, bool) {
-	if unit == nil || unit.ObjClass&object.ClassPlayer == 0 || unit.UpdateData == nil {
-		return 0, false
-	}
-	update := (*server.PlayerUpdateData)(unit.UpdateData)
-	if update.Player.PlayerClass() == 0 {
-		return 0, false
-	}
-	var packet [7]byte
-	length := 5
-	packet[0] = byte(netmsg.MSG_REPORT_MANA)
-	binary.LittleEndian.PutUint16(packet[1:], uint16(s.GetUnitNetCode(unit)))
-	binary.LittleEndian.PutUint16(packet[3:], update.ManaCur)
-	if includeMaximum {
-		length = 7
-		packet[0] = byte(netmsg.MSG_REPORT_TOTAL_MANA)
-		binary.LittleEndian.PutUint16(packet[5:], update.ManaMax)
-	}
-	return sendImportantPacketWrapperC(recipient, packet[:length], nil, 1, importantPacketReplaceExisting), true
 }
 
 //export nox_xxx_netSendTeam_4D8670

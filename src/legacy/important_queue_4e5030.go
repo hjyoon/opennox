@@ -1,42 +1,31 @@
 package legacy
 
-/*
-#include "GAME3_3.h"
-*/
-import "C"
-
 import (
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
-func sendImportantPacketBytes(recipient C.int, packet []byte, removeIfDisconnected, sequenced bool) C.int {
-	payload := C.nox_important_payload_t(unsafe.Pointer(unsafe.SliceData(packet)))
-	return nox_xxx_netSendPacket_4E5030(recipient, payload, C.int(len(packet)), nil,
-		C.int(bool2int(removeIfDisconnected)), C.char(bool2int(sequenced)))
-}
-
-//export nox_xxx_netSendPacket_4E5030
-func nox_xxx_netSendPacket_4E5030(
-	recipient C.int, payload C.nox_important_payload_t, size C.int,
-	related *C.nox_object_t, removeIfDisconnected C.int, sequenceEnabled C.char,
-) C.int {
+func sendImportantPacketNative(
+	recipient int32, payload unsafe.Pointer, size int32,
+	related *server.Object, removeIfDisconnected int32, sequenceEnabled uint8,
+) int32 {
 	excludesPlayer := recipient != 0xff && recipient&0x80 != 0
 	if excludesPlayer && importantRecipientMaskC()&^(1<<(uint32(recipient)&31)) == 0 {
 		return 1
 	}
-	if size < 0 || size > C.int(len(importantPacketC{}.payload)) || (size != 0 && payload == nil) {
+	if size < 0 || size > int32(len(importantPacket{}.payload)) || (size != 0 && payload == nil) {
 		return 0
 	}
 	if sequenceEnabled != 0 && recipient != 0xff && !excludesPlayer &&
-		(recipient < 0 || int(recipient) >= len(importantPacketC{}.sequence)) {
+		(recipient < 0 || int(recipient) >= len(importantPacket{}.sequence)) {
 		return 0
 	}
 
-	pool := alloc.AsClassT[importantPacketC](importantAllocClassC())
+	pool := alloc.AsClassT[importantPacket](importantAllocClassC())
 	if pool.Class == nil {
 		capacity := 256
 		if noxflags.HasGame(noxflags.GameModeCoop) {
@@ -46,37 +35,37 @@ func nox_xxx_netSendPacket_4E5030(
 		}
 		setImportantCapacityC(uint32(capacity))
 		if noxflags.HasGame(noxflags.GameModeCoop) {
-			pool = alloc.NewDynamicClassT("importantClass", importantPacketC{}, capacity)
+			pool = alloc.NewDynamicClassT("importantClass", importantPacket{}, capacity)
 		} else {
-			pool = alloc.NewClassT("importantClass", importantPacketC{}, capacity)
+			pool = alloc.NewClassT("importantClass", importantPacket{}, capacity)
 		}
 		setImportantAllocClassC(pool.UPtr())
 	}
 	packet := pool.NewObject()
 	if packet == nil {
-		if nox_xxx_importantCheckRate_4E52B0() != 1 {
+		if checkImportantRate() != 1 {
 			return 0
 		}
-		pool = alloc.AsClassT[importantPacketC](importantAllocClassC())
+		pool = alloc.AsClassT[importantPacket](importantAllocClassC())
 		packet = pool.NewObject()
 		if packet == nil {
 			return 0
 		}
 	}
 
-	destination := unsafe.Slice((*byte)(unsafe.Pointer(&packet.payload[0])), int(size))
-	copy(destination, unsafe.Slice((*byte)(unsafe.Pointer(payload)), int(size)))
-	packet.payload_size = C.uint8_t(size)
+	destination := packet.payload[:size]
+	copy(destination, unsafe.Slice((*byte)(payload), int(size)))
+	packet.payload_size = uint8(size)
 	setImportantRelatedObject(packet, related)
-	packet.recipient = C.int8_t(recipient)
-	packet.remove_if_disconnected = C.uint32_t(removeIfDisconnected)
-	packet.sequence_enabled = C.uint8_t(sequenceEnabled)
+	packet.recipient = int8(recipient)
+	packet.remove_if_disconnected = uint32(removeIfDisconnected)
+	packet.sequence_enabled = uint8(sequenceEnabled)
 	packet.sent_mask = 0
 	packet.acknowledged_mask = 0
 	packet.send_count = 0
-	packet.recipient_mask = C.uint32_t(importantRecipientMaskC())
+	packet.recipient_mask = uint32(importantRecipientMaskC())
 	clear(packet.last_send_frame[:])
-	packet.created_frame = C.uint32_t(gameFrame())
+	packet.created_frame = uint32(gameFrame())
 	clear(packet.sequence[:])
 
 	if packet.sequence_enabled != 0 {
@@ -86,7 +75,7 @@ func nox_xxx_netSendPacket_4E5030(
 			counters[recipient]++
 		} else {
 			mask := packet.recipient_mask
-			if excludesPlayer && recipient&0x7f < C.int(len(packet.sequence)) {
+			if excludesPlayer && recipient&0x7f < int32(len(packet.sequence)) {
 				mask &^= 1 << (recipient & 0x7f)
 			}
 			for index := range packet.sequence {
@@ -110,11 +99,10 @@ func nox_xxx_netSendPacket_4E5030(
 	return 1
 }
 
-//export nox_xxx_importantCheckRate_4E52B0
-func nox_xxx_importantCheckRate_4E52B0() C.int {
-	var oldest *importantPacketC
-	oldestFrame := C.uint32_t(999999999)
-	var playerCounts [len(importantPacketC{}.sequence)]uint16
+func checkImportantRate() int32 {
+	var oldest *importantPacket
+	oldestFrame := uint32(999999999)
+	var playerCounts [len(importantPacket{}.sequence)]uint16
 	kickIndex := -1
 	var mostPackets uint16
 	for packet := importantQueue.first; packet != nil; packet = packet.next {
@@ -129,80 +117,47 @@ func nox_xxx_importantCheckRate_4E52B0() C.int {
 		}
 	}
 	if kickIndex != -1 {
-		nox_xxx_playerKickDueToRate_4E5360(C.int(kickIndex))
+		kickPlayerDueToRate(int32(kickIndex))
 	}
 	if oldest == nil {
 		return 0
 	}
 	// The kick can acknowledge and free the same packet selected for eviction.
 	if pool := alloc.AsClass(importantAllocClassC()); pool.HasActiveObject(unsafe.Pointer(oldest)) {
-		sub_4E4FC0(oldest)
+		removeImportantPacket(oldest)
 	}
 	return 1
 }
 
-//export nox_xxx_netSendPacket1_4E5390
-func nox_xxx_netSendPacket1_4E5390(
-	recipient C.int, payload C.nox_important_payload_t, size C.int,
-	related *C.nox_object_t, removeIfDisconnected C.int,
-) C.int {
-	return nox_xxx_netSendPacket_4E5030(recipient, payload, size, related, removeIfDisconnected, 1)
-}
-
-//export nox_xxx_netClientSend2_4E53C0
-func nox_xxx_netClientSend2_4E53C0(
-	recipient C.int, payload C.nox_important_payload_t, size C.int,
-	related *C.nox_object_t, removeIfDisconnected C.int,
-) C.int {
-	if noxflags.HasGame(noxflags.GameHost) {
-		nox_netlist_addToMsgListCli_40EBC0(int32(recipient), 0, (*C.uchar)(unsafe.Pointer(payload)), int32(size))
-		return 1
-	}
-	if recipient == 0xff || recipient&0x80 != 0 {
-		return 0
-	}
-	return nox_xxx_netSendPacket0_4E5420(recipient, payload, size, related, removeIfDisconnected)
-}
-
-//export nox_xxx_netSendPacket0_4E5420
-func nox_xxx_netSendPacket0_4E5420(
-	recipient C.int, payload C.nox_important_payload_t, size C.int,
-	related *C.nox_object_t, removeIfDisconnected C.int,
-) C.int {
-	return nox_xxx_netSendPacket_4E5030(recipient, payload, size, related, removeIfDisconnected, 0)
-}
-
-//export sub_4E5450
-func sub_4E5450(
-	recipient C.int, payload C.nox_important_payload_t, size C.int,
-	related *C.nox_object_t, removeIfDisconnected C.int,
-) C.int {
+func replaceImportantPacket(
+	recipient int32, payload unsafe.Pointer, size int32,
+	related *server.Object, removeIfDisconnected int32,
+) int32 {
 	if payload == nil {
 		return 0
 	}
-	kind := *(*C.uint8_t)(unsafe.Pointer(payload))
+	kind := *(*uint8)(payload)
 	for packet := importantQueue.first; packet != nil; {
 		next := packet.next
 		if kind == packet.payload[0] {
 			if recipient == 0xff || recipient&0x80 != 0 {
-				sub_4E4FC0(packet)
+				removeImportantPacket(packet)
 			} else {
-				mask := C.uint32_t(1) << (uint32(recipient) & 31)
-				sub_4E54D0(mask, packet, recipient)
+				mask := uint32(1) << (uint32(recipient) & 31)
+				acknowledgeImportantPacket(mask, packet, recipient)
 			}
 		}
 		packet = next
 	}
-	return nox_xxx_netSendPacket0_4E5420(recipient, payload, size, related, removeIfDisconnected)
+	return sendImportantPacketNative(recipient, payload, size, related, removeIfDisconnected, 0)
 }
 
-//export nox_xxx_importantCheckRate2_4E5670
-func nox_xxx_importantCheckRate2_4E5670(playerIndex C.uint8_t) C.uint32_t {
+func adjustImportantRate(playerIndex uint8) uint32 {
 	rates := importantRates4E4E50()
 	if int(playerIndex) >= len(rates) {
 		return 0
 	}
-	clientMask := C.uint32_t(1) << playerIndex
+	clientMask := uint32(1) << playerIndex
 	var pending int32
 	importantPlayerByIndHook(ntype.PlayerInd(playerIndex))
 	for packet := importantQueue.last; packet != nil; packet = packet.prev {
@@ -218,18 +173,18 @@ func nox_xxx_importantCheckRate2_4E5670(playerIndex C.uint8_t) C.uint32_t {
 
 	rate := &rates[playerIndex]
 	if importantRateGetHook() != uint32(rate.update_rate) {
-		rate.update_rate = C.uint8_t(importantRateGetHook())
+		rate.update_rate = uint8(importantRateGetHook())
 	}
 	if pending > int32(rate.threshold) {
 		rate.resend_interval++
 		if rate.resend_interval > 5 {
 			if rate.resends_per_update == 2 {
-				nox_xxx_playerKickDueToRate_4E5360(C.int(playerIndex))
+				kickPlayerDueToRate(int32(playerIndex))
 			}
 			rate.resend_interval = 5
 			rate.resends_per_update = 2
 		}
-		rate.update_rate = C.uint8_t(importantRateGetHook())
+		rate.update_rate = uint8(importantRateGetHook())
 	} else if lower := int32(rate.lower_threshold); lower > 0 && pending < lower {
 		if rate.resends_per_update == 2 {
 			rate.resends_per_update = 1
@@ -240,5 +195,15 @@ func nox_xxx_importantCheckRate2_4E5670(playerIndex C.uint8_t) C.uint32_t {
 			}
 		}
 	}
-	return C.uint32_t(sub_4E4E50(C.int(playerIndex)))
+	return uint32(updateImportantRateControl(int32(playerIndex)))
+}
+
+func Nox_xxx_netSendPacket_4E5030(recipient int, packet []byte, related *server.Object, remove, sequence int) int {
+	return int(sendImportantPacketNative(
+		int32(recipient), unsafe.Pointer(unsafe.SliceData(packet)), int32(len(packet)), related, int32(remove), uint8(sequence),
+	))
+}
+
+func Nox_xxx_netImportant_4E5770(index byte, messageKind int) {
+	sendQueuedImportant(index, int32(messageKind))
 }

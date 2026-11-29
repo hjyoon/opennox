@@ -58,14 +58,6 @@ func Nox_xxx____setargv_4_44B000() {
 	nox_xxx____setargv_4_44B000()
 }
 
-func Get_dword_5d4594_2650652() int {
-	return int(legacyWords.dword_5d4594_2650652)
-}
-
-func Set_dword_5d4594_2650652(v int) {
-	legacyWords.dword_5d4594_2650652 = C.uint(v)
-}
-
 func Sub_41CEE0(p unsafe.Pointer, a2 int) {
 	writeClientSaveHeader(p, a2 != 0)
 }

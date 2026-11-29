@@ -9,132 +9,13 @@ import "C"
 import (
 	"unsafe"
 
-	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
-type importantPacketC = C.nox_important_packet_t
-
-var importantQueue struct {
-	pool        *C.nox_alloc_class
-	first, last *importantPacketC
-}
-
-var (
-	importantPlayerByIndHook = func(ind ntype.PlayerInd) *server.Player {
-		return GetServer().S().Players.ByInd(ind)
-	}
-	importantRateGetHook = func() uint32 {
-		return memmap.Uint32(0x587000, 4728)
-	}
-	importantPlayerPacketCleanupHook = func(ind uint8) {
-		sub_4E55F0(C.uint8_t(ind))
-	}
-	importantGameHostHook = func() bool {
-		return noxflags.HasGame(noxflags.GameHost)
-	}
-	importantReplayReadHook = func() bool {
-		return noxflags.HasEngine(noxflags.EngineReplayRead)
-	}
-	importantRateAdjustHook = func(ind uint8) {
-		nox_xxx_importantCheckRate2_4E5670(C.uint8_t(ind))
-	}
-)
-
-const importantRateKickStatus = uint32(0x80)
-
-//export nox_xxx_playerKickDueToRate_4E5360
-func nox_xxx_playerKickDueToRate_4E5360(playerIndex C.int) C.int {
-	ind := ntype.PlayerInd(playerIndex)
-	player := importantPlayerByIndHook(ind)
-	if player == nil {
-		return 0
-	}
-	importantPlayerPacketCleanupHook(uint8(playerIndex))
-	player.Field3680 |= importantRateKickStatus
-	// The original calls 0x004174F0 with 0x80. That mask cannot enter its
-	// 0x423 reporting branch, so its exact return is the GameHost check.
-	return C.int(bool2int(importantGameHostHook()))
-}
-
-func importantAllocClassC() unsafe.Pointer {
-	return unsafe.Pointer(importantQueue.pool)
-}
-
-func setImportantAllocClassC(p unsafe.Pointer) {
-	importantQueue.pool = (*C.nox_alloc_class)(p)
-	writeImportantABISlot(memmap.PtrUint32(0x5D4594, 1565508), p)
-}
-
-func writeImportantABISlot(slot *uint32, pointer unsafe.Pointer) {
-	if unsafe.Sizeof(pointer) == 4 {
-		*(*unsafe.Pointer)(unsafe.Pointer(slot)) = pointer
-	} else {
-		*slot = 0
-	}
-}
-
-func setImportantFirst(packet *importantPacketC) {
-	importantQueue.first = packet
-	writeImportantABISlot(&legacyAddressableWords.dword_5d4594_1565512, unsafe.Pointer(packet))
-}
-
-func setImportantLast(packet *importantPacketC) {
-	importantQueue.last = packet
-	writeImportantABISlot(&legacyAddressableWords.dword_5d4594_1565516, unsafe.Pointer(packet))
-}
-
-type importantLegacyPointers struct {
-	related, next, prev uint32
-}
-
-func importantLegacySlots(packet *importantPacketC) *importantLegacyPointers {
-	const offset = unsafe.Offsetof(importantPacketC{}.reserved_402) + unsafe.Sizeof(importantPacketC{}.reserved_402)
-	return (*importantLegacyPointers)(unsafe.Add(unsafe.Pointer(packet), offset))
-}
-
-func setImportantRelatedObject(packet *importantPacketC, object *nox_object_t) {
-	if unsafe.Sizeof(object) > 4 {
-		importantLegacySlots(packet).related = 0
-	}
-	packet.related_object = object
-}
-
-func setImportantNext(packet, next *importantPacketC) {
-	if unsafe.Sizeof(next) > 4 {
-		importantLegacySlots(packet).next = 0
-	}
-	packet.next = next
-}
-
-func setImportantPrev(packet, prev *importantPacketC) {
-	if unsafe.Sizeof(prev) > 4 {
-		importantLegacySlots(packet).prev = 0
-	}
-	packet.prev = prev
-}
-
 func importantListHeadsC() (first, last uint32) {
 	return uint32(legacyAddressableWords.dword_5d4594_1565512), uint32(legacyAddressableWords.dword_5d4594_1565516)
-}
-
-func importantRecipientMaskC() uint32 {
-	return uint32(legacyAddressableWords.dword_5d4594_2649712)
-}
-
-func importantCapacityC() uint32 {
-	return uint32(legacyWords.dword_5d4594_1565520)
-}
-
-func setImportantCapacityC(capacity uint32) {
-	legacyWords.dword_5d4594_1565520 = C.uint32_t(capacity)
-}
-
-func setImportantRecipientMaskC(mask uint32) {
-	legacyAddressableWords.dword_5d4594_2649712 = uint32(mask)
 }
 
 func setImportantListHeadsC(first, last uint32) {
@@ -160,7 +41,7 @@ func importantPacketRelatedObjectC(packet unsafe.Pointer) unsafe.Pointer {
 }
 
 func setImportantPacketRelatedObjectC(packet, object unsafe.Pointer) {
-	setImportantRelatedObject((*importantPacketC)(packet), (*nox_object_t)(object))
+	setImportantRelatedObject((*importantPacketC)(packet), (*server.Object)(object))
 }
 
 func importantPacketNextC(packet unsafe.Pointer) unsafe.Pointer {
@@ -188,7 +69,7 @@ func removeImportantPacketC(packet unsafe.Pointer) {
 }
 
 func acknowledgeImportantPacketC(clientMask uint32, packet *importantPacketC, playerIndex int) {
-	C.sub_4E54D0(C.uint32_t(clientMask), packet, C.int(playerIndex))
+	C.sub_4E54D0(C.uint32_t(clientMask), (*C.nox_important_packet_t)(unsafe.Pointer(packet)), C.int(playerIndex))
 }
 
 func acknowledgeImportantFrameC(playerIndex uint8, frame uint32) int {

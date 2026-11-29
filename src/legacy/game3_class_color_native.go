@@ -767,7 +767,7 @@ func sub_4AB390(win *C.nox_window, event C.int, sender *C.nox_window, arg C.int)
 		return 0
 	}
 	C.sub_446380()
-	if legacyWords.dword_5d4594_2650652 != 0 && C.sub_41E2F0() == 9 {
+	if serverNetworkMode != 0 && C.sub_41E2F0() == 9 {
 		sub_41F4B0()
 		sub_41EC30()
 		Sub_446490(0)

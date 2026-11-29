@@ -15,16 +15,7 @@ import (
 )
 
 var (
-	GetNetPlayerBufSize         func() int
 	Nox_netlist_addToMsgListSrv func(ind ntype.PlayerInd, buf []byte) bool
-	importantNetSendHook        = func(playerIndex uint8, messageKind int, data []byte) bool {
-		ind := ntype.PlayerInd(playerIndex)
-		kind := netlist.Kind(messageKind)
-		if playerIndex == 31 {
-			return GetServer().S().NetList.AddToMsgListCli(ind, kind, data)
-		}
-		return GetServer().S().NetList.ClientSend0(ind, kind, data, GetNetPlayerBufSize())
-	}
 )
 
 //export nox_netlist_addToMsgListCli_40EBC0
@@ -48,8 +39,4 @@ func nox_netlist_addToMsgListSrv_40EF40(ind_cgo int32, buf *C.uchar, sz_cgo int3
 	ind := int(ind_cgo)
 	sz := int(sz_cgo)
 	return C.bool(Nox_netlist_addToMsgListSrv(ntype.PlayerInd(ind), unsafe.Slice((*byte)(unsafe.Pointer(buf)), sz)))
-}
-
-func Nox_xxx_netImportant_4E5770(a1 byte, a2 int) {
-	C.nox_xxx_netImportant_4E5770(C.uint8_t(a1), C.int(a2))
 }

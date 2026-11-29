@@ -73,7 +73,7 @@ func sub_4AD040(id C.int) C.int { return C.int(game3LoadObject(int32(id), 4, gam
 
 //export sub_4AD570
 func sub_4AD570(win *C.nox_window, draw *C.nox_window_data) C.int {
-	if legacyWords.dword_5d4594_2650652 != 1 || serverGeneralWindow == nil {
+	if serverNetworkMode != 1 || serverGeneralWindow == nil {
 		return 1
 	}
 	list := nox_xxx_wndGetChildByID_46B0C0(serverGeneralWindow, 10317)

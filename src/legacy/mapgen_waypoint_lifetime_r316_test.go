@@ -6,6 +6,7 @@ import (
 
 	"github.com/opennox/libs/types"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -66,4 +67,40 @@ func TestMapgenWaypointLifetime316MixedAllocators(t *testing.T) {
 	s.Nox_xxx_waypointDeleteAll_579DD0()
 	// A second empty teardown must not retain or release either old pointer.
 	s.Nox_xxx_waypointDeleteAll_579DD0()
+}
+
+func TestMapgenWaypointNativeOwner316(t *testing.T) {
+	if noxflags.HasGame(1) {
+		t.Fatal("fixture requires the isolated non-host test state")
+	}
+	probe := mapgenWaypointEntry316()
+	if probe == nil {
+		t.Fatal("cannot allocate probe waypoint")
+	}
+	if !alloc.TryFreePtr(unsafe.Pointer(probe)) {
+		game4SupportReleaseMemory(unsafe.Pointer(probe))
+		t.Fatal("the C entry returned an unregistered allocation")
+	}
+
+	for _, publish := range []bool{false, true} {
+		wp := mapgenWaypointEntry316()
+		if wp == nil || wp.Flags != 0x1000000 || wp.WpNext != nil || wp.WpPrev != nil {
+			t.Fatal("waypoint entry did not return a clear prefab waypoint")
+		}
+		if publish {
+			var s server.Server
+			wp.Index = 42
+			s.Sub_579E90(wp)
+			s.Nox_xxx_waypoint_5799C0()
+			if s.WPs.ByInd(42) != wp {
+				t.Fatal("publication replaced the native pointer")
+			}
+			s.Nox_xxx_waypointDeleteAll_579DD0()
+		} else {
+			game4SupportReleaseMemory(unsafe.Pointer(wp))
+		}
+		if alloc.TryFreePtr(unsafe.Pointer(wp)) {
+			t.Fatal("waypoint storage retained an owner after cleanup")
+		}
+	}
 }

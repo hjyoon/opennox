@@ -48,13 +48,6 @@ func sub_5798A0(wp *nox_waypoint_t) *nox_waypoint_t {
 	return asWaypointC(waypointNext579870(asWaypointS(wp)))
 }
 
-func waypointNext579870(wp *server.Waypoint) *server.Waypoint {
-	if wp == nil {
-		return nil
-	}
-	return wp.WpNext
-}
-
 //export sub_579890
 func sub_579890() *nox_waypoint_t {
 	return asWaypointC(GetServer().S().WPs.Sub_579890())
@@ -72,13 +65,7 @@ func sub_579C80(a1 uint32) *nox_waypoint_t {
 
 //export sub_579E70
 func sub_579E70() *nox_waypoint_t {
-	// The temporary map list can release this payload with its native free.
-	// The waypoint list adopts it only if the prefab is published.
-	wp := (*server.Waypoint)(C.calloc(1, C.size_t(unsafe.Sizeof(server.Waypoint{}))))
-	if wp != nil {
-		wp.Flags |= 0x1000000
-	}
-	return asWaypointC(wp)
+	return asWaypointC(allocateMapgenWaypoint())
 }
 
 //export nox_xxx_waypointNew_5798F0

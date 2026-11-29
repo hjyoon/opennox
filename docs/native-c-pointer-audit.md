@@ -3418,6 +3418,20 @@ The arena replay loads So_Lod and Bludeath and verifies the rendered
 light after the map switch. The Wizard matches five Chapter One
 screens and writes the map and player save through the active exit.
 
+### Generated waypoint ownership
+
+The original `579E70` clears a 516-byte PE32 waypoint and sets mask
+`0x1000000` at offset 480. The Go allocator clears the native-width
+record and sets that mask. The temporary list owns its container.
+The waypoint owner transfers to the published list when a prefab is
+placed. Both paths release the original allocation through the
+shared allocator, including CRT waypoints accepted by the C ABI.
+
+The waypoint constructor builds with cgo disabled. Strict tests
+exercise the public allocator, temporary teardown, publication and
+teardown, and linked CRT control records above 4 GiB. The Game4
+waypoint and map transfer tests pass with those pointer checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

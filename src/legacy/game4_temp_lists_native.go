@@ -105,7 +105,7 @@ func sub_5044B0(index C.int32_t, x, y C.float) *C.nox_map_waypoint_list_node_504
 	if node == nil {
 		return nil
 	}
-	node.waypoint = sub_579E70()
+	node.waypoint = asWaypointC(allocateMapgenWaypoint())
 	if node.waypoint == nil {
 		game4SupportFree(unsafe.Pointer(node))
 		return nil
@@ -133,7 +133,7 @@ func sub_504560(deltaX, deltaY C.int32_t) C.int32_t {
 	for node := game4WaypointHead(); node != nil; node = node.next {
 		node.waypoint.pos.field_0 += x
 		node.waypoint.pos.field_4 += y
-		C.sub_579E90(node.waypoint)
+		GetServer().S().Sub_579E90(asWaypointS(node.waypoint))
 	}
 	return 1
 }

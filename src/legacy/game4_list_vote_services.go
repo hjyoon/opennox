@@ -36,7 +36,7 @@ func game4SupportReleaseMemory(p unsafe.Pointer) {
 	if game4SupportReleaseService != nil {
 		game4SupportReleaseService(p)
 	} else {
-		C.free(p)
+		alloc.FreeWithCRT(p)
 	}
 }
 
@@ -91,7 +91,7 @@ func game4SupportHighFixtureMemory() func() {
 		} else if oldRelease != nil {
 			oldRelease(p)
 		} else {
-			C.free(p)
+			alloc.FreeWithCRT(p)
 		}
 	}
 	game4SupportClassService = func(name string, size uintptr, count int) unsafe.Pointer {

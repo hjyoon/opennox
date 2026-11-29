@@ -17,9 +17,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func Nox_xxx_sysopGetPass_40A630() string {
-	return GoWString(C.nox_xxx_sysopGetPass_40A630())
-}
 func Sub_4D0D70() int {
 	return int(sub_4D0D70())
 }
@@ -28,26 +25,11 @@ func Sub_4D0D70() int {
 func sub_4D0D70() C.int {
 	return C.int(bool2int(memmap.Uint32(0x5D4594, mapCycleEnabledOff) != 0 || noxflags.HasEngine(noxflags.EngineNoRendering)))
 }
-func Nox_xxx_getServerSubFlags_409E60() uint32 {
-	return uint32(C.nox_xxx_getServerSubFlags_409E60())
-}
-func Nox_xxx_gameSetServername_40A440(a1 string) {
-	C.nox_xxx_gameSetServername_40A440(internCStr(a1))
-}
-func Nox_xxx_sysopSetPass_40A610(a1 string) {
-	C.nox_xxx_sysopSetPass_40A610(internWStr(a1))
-}
-func Nox_xxx_rateUpdate_40A6D0(a1 int) {
-	C.nox_xxx_rateUpdate_40A6D0(C.int(a1))
-}
 func Sub_4D0D90(a1 int) {
 	sub_4D0D90(C.int(a1))
 }
 func Sub_409FB0_settings(a1 uint16, a2 uint16) {
 	sub_409FB0_settings(C.short(a1), C.ushort(a2))
-}
-func Sub_409EC0(a1 int) {
-	C.sub_409EC0(C.int(a1))
 }
 func Sub_4D0DC0(a1 uint32, a2 int) {
 	sub_4D0DC0(C.int(a1), C.int(a2))

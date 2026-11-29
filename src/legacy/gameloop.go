@@ -135,9 +135,6 @@ func Sub_43AF40() int {
 func Sub_43AA70() {
 	sub_43AA70()
 }
-func Nox_server_gameDoSwitchMap_40A680() int {
-	return int(C.nox_server_gameDoSwitchMap_40A680())
-}
 func Sub_459D60() int {
 	return int(C.sub_459D60())
 }
@@ -222,14 +219,8 @@ func Sub_4D39F0(a1 string) {
 func Sub_48D4B0(a1 int) {
 	sub_48D4B0(C.int(a1))
 }
-func Nox_xxx_set3512_40A340(a1 int) {
-	C.nox_xxx_set3512_40A340(C.int(a1))
-}
 func Sub_459D50(a1 int) {
 	C.sub_459D50(C.int(a1))
-}
-func Nox_xxx_gameSetMapPath_409D70(a1 string) {
-	C.nox_xxx_gameSetMapPath_409D70(internCStr(a1))
 }
 func Nox_xxx_gui_43E1A0(a1 int) {
 	C.nox_xxx_gui_43E1A0(C.int(a1))

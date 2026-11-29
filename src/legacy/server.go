@@ -324,9 +324,6 @@ func Sub_4D76F0() int {
 func Sub_4D76E0(a1 int) {
 	sub_4D76E0(C.int(a1))
 }
-func Nox_xxx_ruleSetNoRespawn_40A5E0(a1 int) {
-	C.nox_xxx_ruleSetNoRespawn_40A5E0(C.int(a1))
-}
 func Sub_455C10() {
 	C.sub_455C10()
 }

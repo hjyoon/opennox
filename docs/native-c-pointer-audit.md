@@ -4338,6 +4338,12 @@ RGB5551 frame, pumped events, and closed. The Go-only Nox movie player also
 played the stock WWLOGO.VQA twice and exited normally. Desktop smoke programs
 compiled with cgo disabled for all seven targets checked.
 
+### Go entry points for server settings
+
+Server boot, the game loop, configuration, map selection, and player updates now call the common 409470 settings owner directly. The 18 entry points preserve signed scalar widths, the title and password's UTF-16 storage, dirty tracking, setter return values, and network-mode reset ordering. The C ABI continues to expose the same live fields.
+
+Go 1.27.4 verification covered the linked C reference for 21 settings operations, neighboring bytes, callback reentry, and plain and encrypted settings. The dedicated stock-data run started on `so_beach`, changed to `estate`, `trilevel`, and `estate`, advanced game ticks at every step, and quit with status 0.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

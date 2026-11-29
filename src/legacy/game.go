@@ -350,25 +350,8 @@ func Nox_xxx_getSomeMapName_4D0CF0() string {
 	return GoString(nox_xxx_getSomeMapName_4D0CF0())
 }
 
-func Nox_server_gameSettingsUpdated_40A670() {
-	nox_server_gameSettingsUpdated_40A670()
-}
-
-func Sub_43AF50() {
-	Set_dword_5d4594_2650652(0)
-}
-
 func Sub_44E560() unsafe.Pointer {
 	return unsafe.Pointer(C.sub_44E560())
-}
-func Nox_xxx_serverOptionsGetServername_40A4C0() string {
-	return GoString(C.nox_xxx_serverOptionsGetServername_40A4C0())
-}
-func Nox_xxx_mapGetMapName_409B40() string {
-	return GoString(C.nox_xxx_mapGetMapName_409B40())
-}
-func Nox_xxx_servGetPlrLimit_409FA0() int {
-	return int(C.nox_xxx_servGetPlrLimit_409FA0())
 }
 func Nox_client_xxx_switchChatMap_43B510() {
 	C.nox_client_xxx_switchChatMap_43B510()
@@ -420,9 +403,6 @@ func Sub_4951C0() {
 }
 func Nox_xxx_netGameSettings_4DEF00() {
 	nox_xxx_netGameSettings_4DEF00()
-}
-func Nox_server_gameUnsetMapLoad_40A690() {
-	C.nox_server_gameUnsetMapLoad_40A690()
 }
 func Sub_416650() int {
 	return int(C.sub_416650())

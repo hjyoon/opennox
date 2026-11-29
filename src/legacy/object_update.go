@@ -358,9 +358,6 @@ func wrapObjectUpdateParse[T unsafe.Pointer | *C.int32_t | *C.uint32_t](parse fu
 	}
 }
 
-func Nox_server_doPlayersAutoRespawn_40A5F0() int {
-	return int(C.nox_server_doPlayersAutoRespawn_40A5F0())
-}
 func Sub_4E4100() uint32 {
 	return uint32(C.sub_4E4100())
 }

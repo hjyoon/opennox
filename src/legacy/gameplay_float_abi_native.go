@@ -1,4 +1,4 @@
-//go:build amd64 || arm || arm64
+//go:build !386
 
 package legacy
 

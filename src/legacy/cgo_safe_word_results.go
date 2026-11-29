@@ -1,4 +1,4 @@
-//go:build safe && (386 || amd64 || arm || arm64)
+//go:build safe
 
 package legacy
 

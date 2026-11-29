@@ -13,6 +13,7 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -88,8 +89,8 @@ func TestGame5SecretWallPublicCStateAndAudio(t *testing.T) {
 		center := func(v int32) float32 { return float32(float64(int32(uint32(v)*23)) + 11.5) }
 		want := types.Ptf(center(grid[0]), center(grid[1]))
 		s.Audio.Reset()
-		game5SecretWallTouchC([2]int32{37, 91}, owner)
-		game5SecretWallTouchC([2]int32{37, 91}, owner)
+		cfixture.Game5SecretWallTouchC([2]int32{37, 91}, owner)
+		cfixture.Game5SecretWallTouchC([2]int32{37, 91}, owner)
 		if *secret != expected {
 			t.Fatal("native secret-wall stores", *secret, expected)
 		}
@@ -109,7 +110,11 @@ func TestGame5SecretWallPublicCStateAndAudio(t *testing.T) {
 func TestGame5CursorNativeProjectionAndPublicC(t *testing.T) {
 	s := npcReflectLegacyServer4E17B0(t)
 	s.Map.Init()
-	defer game5CursorClearFixture()
+	defer func() {
+		game5Cursor.source = nil
+		game5Cursor.result = nil
+		legacyPointers.cursorCollisionSource = nil
+	}()
 	defer s.Map.Free()
 	source := game5HighObject(t, 1)
 	source.ObjClass = object.ClassPlayer
@@ -121,10 +126,10 @@ func TestGame5CursorNativeProjectionAndPublicC(t *testing.T) {
 	source.UpdateData = unsafe.Pointer(update)
 	defer func() { source.UpdateData = nil; update.Player = nil }()
 	player.SetCursorPos(image.Pt(100, 80))
-	if got := game5CursorFindC(source); got != nil {
+	if got := cfixture.Game5CursorFindC(source); got != nil {
 		t.Fatal("empty native cursor query", got)
 	}
-	game5CursorScanC(source, &types.Pointf{X: 100, Y: 80}) // Source is excluded before vision lookup.
+	cfixture.Game5CursorScanC(source, &types.Pointf{X: 100, Y: 80}) // Source is excluded before vision lookup.
 	obj := game5HighObject(t, 2)
 	obj.PosVec = types.Ptf(100, 100)
 	obj.ZVal = 20
@@ -138,7 +143,7 @@ func TestGame5CursorNativeProjectionAndPublicC(t *testing.T) {
 		{types.Ptf(100, 89), true}, {types.Ptf(100, 90), false}, {types.Ptf(100, 71), true},
 		{types.Ptf(100, 70), false}, {types.Ptf(109, 89), false},
 	} {
-		if got := game5CursorContainsForTest(obj, &tc.point); got != tc.want {
+		if got := game5CursorContains(obj, &tc.point); got != tc.want {
 			t.Fatal("projected circle boundary", tc.point, got, tc.want)
 		}
 	}
@@ -147,11 +152,11 @@ func TestGame5CursorNativeProjectionAndPublicC(t *testing.T) {
 	obj.Shape.Box.H = 20
 	obj.Shape.Box.Calc()
 	center := types.Ptf(100, 80)
-	if !game5CursorContainsForTest(obj, &center) {
+	if !game5CursorContains(obj, &center) {
 		t.Fatal("native box projection")
 	}
 	obj.ObjFlags = 0x20
-	game5CursorScanC(obj, &center)
+	cfixture.Game5CursorScanC(obj, &center)
 	if game5Cursor.result != nil {
 		t.Fatal("disabled cursor candidate selected")
 	}

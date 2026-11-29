@@ -13,6 +13,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -87,7 +88,7 @@ func TestNativeItemUseCABI53F8E0(t *testing.T) {
 				if in.Item != nil {
 					item = game4ConsumerValue(t, server.Object{NetCode: 0xfedcad12})
 					if in.Callback != nil {
-						item.Use.Ptr = itemUseFixtureCallback53F8E0()
+						item.Use.Ptr = cfixture.ItemUseFixtureCallback53F8E0()
 					}
 				}
 				wantCalls := 0
@@ -96,7 +97,7 @@ func TestNativeItemUseCABI53F8E0(t *testing.T) {
 						wantCalls++
 					}
 				}
-				got, calls, gotOwner, gotItem := callItemUseNative53F8E0(route, owner, item, in.CallbackResult)
+				got, calls, gotOwner, gotItem := cfixture.CallItemUseNative53F8E0(route, owner, item, in.CallbackResult)
 				if got != row.Observed.ReturnWord || calls != wantCalls {
 					t.Fatalf("entry returned %#08x and called %d times, want %#08x and %d",
 						got, calls, row.Observed.ReturnWord, wantCalls)
@@ -151,7 +152,7 @@ func TestNativeMonsterPickupCABI544B90(t *testing.T) {
 					head.SetArgs(item)
 				}
 				wantPop := int8(in.StackSlot - 1)
-				if got := callMonsterPickupNative544B90(route, actor); got != wantPop {
+				if got := cfixture.CallMonsterPickupNative544B90(route, actor); got != wantPop {
 					t.Fatalf("entry pop result = %d, want %d", got, wantPop)
 				}
 				if data.AIStackInd != max(wantPop, 0) || !world.AI.StackChanged {

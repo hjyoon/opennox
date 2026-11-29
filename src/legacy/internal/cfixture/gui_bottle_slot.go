@@ -1,6 +1,6 @@
 //go:build !server
 
-package legacy
+package cfixture
 
 /*
 #include "GAME2_1.h"
@@ -135,16 +135,16 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
-func bottleSlotDrawC471A80(win *gui.Window, words [13]uint32, slot int, count uint16,
+func BottleSlotDrawC471A80(win *gui.Window, drawables unsafe.Pointer, font *unsafe.Pointer, words [13]uint32, slot int, count uint16,
 	callback, mutateViewport bool, newCount int, binding [4]uint16) [30]int64 {
 	var out [30]int64
-	C.nox_test_bottle_slot_draw_471A80((*C.nox_window)(win.C()), &clientPotionDrawables[0], &meterState.font,
+	C.nox_test_bottle_slot_draw_471A80((*C.nox_window)(win.C()), (*C.nox_drawable)(drawables), font,
 		(*C.uint32_t)(unsafe.Pointer(&words[0])), C.int(slot), C.uint16_t(count),
-		C.int(bool2int(callback)), C.int(bool2int(mutateViewport)), C.int(newCount),
+		C.int(boolInt(callback)), C.int(boolInt(mutateViewport)), C.int(newCount),
 		(*C.uint16_t)(unsafe.Pointer(&binding[0])), (*C.int64_t)(unsafe.Pointer(&out[0])))
 	return out
 }
 
-func bottleSlotDrawCallCount471A80() int {
+func BottleSlotDrawCallCount471A80() int {
 	return int(C.nox_test_bottle_calls_471A80())
 }

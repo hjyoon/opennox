@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_3.h"
@@ -52,16 +52,16 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func itemUseFixtureCallback53F8E0() unsafe.Pointer {
+func ItemUseFixtureCallback53F8E0() unsafe.Pointer {
 	return C.item_use_fixture_callback_address()
 }
 
-func callItemUseNative53F8E0(route int, owner, item *server.Object, raw uint32) (uint32, int, *server.Object, *server.Object) {
+func CallItemUseNative53F8E0(route int, owner, item *server.Object, raw uint32) (uint32, int, *server.Object, *server.Object) {
 	var trace C.item_use_trace_t
-	result := C.item_use_entry_fixture(C.int(route), asObjectC(owner), asObjectC(item), C.int(int32(raw)), &trace)
-	return uint32(result), int(trace.calls), asObjectS(trace.owner), asObjectS(trace.item)
+	result := C.item_use_entry_fixture(C.int(route), (*C.nox_object_t)(owner.CObj()), (*C.nox_object_t)(item.CObj()), C.int(int32(raw)), &trace)
+	return uint32(result), int(trace.calls), (*server.Object)(unsafe.Pointer(trace.owner)), (*server.Object)(unsafe.Pointer(trace.item))
 }
 
-func callMonsterPickupNative544B90(route int, unit *server.Object) int8 {
-	return int8(C.monster_pickup_entry_fixture(C.int(route), asObjectC(unit)))
+func CallMonsterPickupNative544B90(route int, unit *server.Object) int8 {
+	return int8(C.monster_pickup_entry_fixture(C.int(route), (*C.nox_object_t)(unit.CObj())))
 }

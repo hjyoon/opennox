@@ -6,6 +6,7 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -35,7 +36,7 @@ func TestToxicCloudNativeDamageDispatch53D8C0(t *testing.T) {
 	cloud.Field34 = 9
 	cloud.ObjOwner = owner
 	target.ObjClass = object.ClassPlayer
-	fn0, fn1 := toxicCloudDamageProbePtr53D850(0), toxicCloudDamageProbePtr53D850(1)
+	fn0, fn1 := cfixture.ToxicCloudDamageProbePtr53D850(0), cfixture.ToxicCloudDamageProbePtr53D850(1)
 	if fn0 == nil || fn1 == nil || fn0 == fn1 {
 		t.Fatal("distinct native damage callback identities")
 	}
@@ -107,7 +108,7 @@ func TestToxicCloudNativeDamageDispatch53D8C0(t *testing.T) {
 	old := toxicCloudRawRuntime53D850
 	toxicCloudRawRuntime53D850 = func() server.ToxicCloudRawRuntime53D850 { return h }
 	defer func() { toxicCloudRawRuntime53D850 = old }()
-	toxicCloudNativeProbe53D850(0, cloud, target)
+	cfixture.ToxicCloudNativeProbe53D850(0, cloud, target)
 	if calls != 2 || poisons != 2 || ownerReads != 4 || circles != 1 || cloud.Field34 != 26 || data.Duration != 1 {
 		t.Fatalf("native dispatch calls=%d poison=%d owners=%d circle=%d next=%d duration=%d", calls, poisons, ownerReads, circles, cloud.Field34, data.Duration)
 	}

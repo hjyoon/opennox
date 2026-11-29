@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "defs.h"
@@ -23,14 +23,16 @@ static void* nox_toxic_cloud_damage_probe_ptr(int index) {
 */
 import "C"
 
-import "unsafe"
+import (
+	"unsafe"
 
-import "github.com/opennox/opennox/v1/server"
+	"github.com/opennox/opennox/v1/server"
+)
 
-func toxicCloudNativeProbe53D850(kind int, cloud, target *server.Object) {
-	C.nox_toxic_cloud_native_probe(C.int(kind), asObjectC(cloud), asObjectC(target))
+func ToxicCloudNativeProbe53D850(kind int, cloud, target *server.Object) {
+	C.nox_toxic_cloud_native_probe(C.int(kind), (*C.nox_object_t)(cloud.CObj()), (*C.nox_object_t)(target.CObj()))
 }
 
-func toxicCloudDamageProbePtr53D850(index int) unsafe.Pointer {
+func ToxicCloudDamageProbePtr53D850(index int) unsafe.Pointer {
 	return C.nox_toxic_cloud_damage_probe_ptr(C.int(index))
 }

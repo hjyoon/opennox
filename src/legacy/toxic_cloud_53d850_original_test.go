@@ -12,6 +12,7 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -276,7 +277,7 @@ func cloudOriginalRun53D850(t *testing.T, input cloudOriginalInput53D850, source
 	var recovered any
 	func() {
 		defer func() { recovered = recover() }()
-		toxicCloudNativeProbe53D850(input.Kind, ref(sourceRef), ref(targetRef))
+		cfixture.ToxicCloudNativeProbe53D850(input.Kind, ref(sourceRef), ref(targetRef))
 	}()
 	putPointer := func(dst []byte, off int, p unsafe.Pointer) {
 		if unsafe.Sizeof(uintptr(0)) == 8 {

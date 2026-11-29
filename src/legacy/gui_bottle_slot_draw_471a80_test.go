@@ -18,7 +18,14 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
+
+func bottleSlotDrawC471A80(win *gui.Window, words [13]uint32, slot int, count uint16,
+	callback, mutateViewport bool, newCount int, binding [4]uint16) [30]int64 {
+	return cfixture.BottleSlotDrawC471A80(win, unsafe.Pointer(clientPotionDrawables), &meterState.font,
+		words, slot, count, callback, mutateViewport, newCount, binding)
+}
 
 type bottleSlotText471A80 struct {
 	text      string
@@ -42,7 +49,7 @@ func (r *bottleSlotRender471A80) FontHeight(font.Face) int {
 	return r.height
 }
 func (r *bottleSlotRender471A80) DrawString(_ font.Face, s string, pos image.Point) int {
-	r.texts = append(r.texts, bottleSlotText471A80{s, pos, bottleSlotDrawCallCount471A80()})
+	r.texts = append(r.texts, bottleSlotText471A80{s, pos, cfixture.BottleSlotDrawCallCount471A80()})
 	return -13
 }
 

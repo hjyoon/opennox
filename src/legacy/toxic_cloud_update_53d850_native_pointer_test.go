@@ -11,6 +11,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -37,7 +38,7 @@ func TestToxicCloudCNativePointers53D850(t *testing.T) {
 			return server.ToxicCloudRawRuntime53D850{Frame: gameFrameHook}
 		}
 		fmt.Printf("NATIVE_CLOUD_BEGIN kind=%d cloud=%#x target=%#x data=%#x\n", kind, uintptr(unsafe.Pointer(cloud)), uintptr(unsafe.Pointer(target)), uintptr(unsafe.Pointer(data)))
-		toxicCloudNativeProbe53D850(kind, cloud, target)
+		cfixture.ToxicCloudNativeProbe53D850(kind, cloud, target)
 		if kind == 0 || kind == 2 {
 			binary.LittleEndian.PutUint32(wantData[32:], 1)
 		}

@@ -15,6 +15,7 @@ import (
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -105,14 +106,14 @@ func TestRadialPushRootCNativeMapOriginal(t *testing.T) {
 			pointFrame := radialCFrameOriginal(t, unsafe.Sizeof(types.Pointf{}))
 			point := (*types.Pointf)(unsafe.Pointer(&pointFrame[32]))
 			*point = types.Ptf(300.1, 300.1)
-			_, probeSize := radialPushCSize52E0E0()
+			_, probeSize := cfixture.RadialPushCSize52E0E0()
 			probeFrame := radialCFrameOriginal(t, probeSize)
 			probe := unsafe.Pointer(&probeFrame[32])
-			radialPushCProbeInit52E0E0(probe)
-			radialPushCProbeOrigin52E0E0(probe, point)
+			cfixture.RadialPushCProbeInit52E0E0(probe)
+			cfixture.RadialPushCProbeOrigin52E0E0(probe, point)
 			before := [][]byte{bytes.Clone(frames[0]), bytes.Clone(frames[1])}
-			radialPushCRoot52E040(point, 50, 10, 100, nil, radialPushCProbePointer52E0E0(), uintptr(probe))
-			offsets := radialPushCProbeOffsets52E0E0()
+			cfixture.RadialPushCRoot52E040(point, 50, 10, 100, nil, cfixture.RadialPushCProbePointer52E0E0(), uintptr(probe))
+			offsets := cfixture.RadialPushCProbeOffsets52E0E0()
 			readWord := func(offset uintptr) uintptr {
 				if unsafe.Sizeof(uintptr(0)) == 8 {
 					return uintptr(binary.LittleEndian.Uint64(probeFrame[32+offset:]))
@@ -158,7 +159,7 @@ func TestRadialPushCArgumentWordsAndPointReference(t *testing.T) {
 	source := (*server.Object)(unsafe.Pointer(&sourceFrame[32]))
 	*point = types.Ptf(300, 400)
 	*source = server.Object{}
-	callback := radialPushCProbePointer52E0E0()
+	callback := cfixture.RadialPushCProbePointer52E0E0()
 	arg := uintptr(unsafe.Pointer(source))
 	if unsafe.Sizeof(uintptr(0)) > 4 && callback <= math.MaxUint32 {
 		t.Fatal("callback code below 4 GiB")
@@ -173,7 +174,7 @@ func TestRadialPushCArgumentWordsAndPointReference(t *testing.T) {
 		}
 		p.X = 301
 	}
-	radialPushCRoot52E040(point, 100, 30, 60, source, callback, arg)
+	cfixture.RadialPushCRoot52E040(point, 100, 30, 60, source, callback, arg)
 	if calls != 1 || point.X != 301 {
 		t.Fatal("C entry copied the borrowed point")
 	}
@@ -224,9 +225,9 @@ func TestRadialPushCandidateCEntryOriginal(t *testing.T) {
 	oldServer := GetServer
 	GetServer = func() Server { return &powderCService53C9A0{srv: srv} }
 	t.Cleanup(func() { GetServer = oldServer })
-	argsSize, probeSize := radialPushCSize52E0E0()
-	callback := radialPushCProbePointer52E0E0()
-	offsets := radialPushCProbeOffsets52E0E0()
+	argsSize, probeSize := cfixture.RadialPushCSize52E0E0()
+	callback := cfixture.RadialPushCProbePointer52E0E0()
+	offsets := cfixture.RadialPushCProbeOffsets52E0E0()
 	if argsSize != map[uintptr]uintptr{4: 28, 8: 48}[unsafe.Sizeof(uintptr(0))] {
 		t.Fatal("native callback record size")
 	}
@@ -249,8 +250,8 @@ func TestRadialPushCandidateCEntryOriginal(t *testing.T) {
 			d := i.Objects[0]
 			*obj = server.Object{PosVec: rigidNativePoint([2]uint32{d[0], d[1]}), ForceVec: rigidNativePoint([2]uint32{d[2], d[3]}), Mass: math.Float32frombits(d[4]), ObjClass: object.Class(d[5]), ObjFlags: object.Flags(d[6]), Field37: 0x55667788, Field38: 0x11223344}
 			*point = rigidNativePoint(i.Origin)
-			radialPushCProbeInit52E0E0(probe)
-			radialPushCInit52E0E0(data, point, math.Float32frombits(i.Outer), math.Float32frombits(i.Inner), math.Float32frombits(i.Force), nil, callback, uintptr(probe))
+			cfixture.RadialPushCProbeInit52E0E0(probe)
+			cfixture.RadialPushCInit52E0E0(data, point, math.Float32frombits(i.Outer), math.Float32frombits(i.Inner), math.Float32frombits(i.Force), nil, callback, uintptr(probe))
 			wantObj, wantPoint, wantArgs, wantProbe := bytes.Clone(objFrame), bytes.Clone(pointFrame), bytes.Clone(argsFrame), bytes.Clone(probeFrame)
 			binary.LittleEndian.PutUint32(wantObj[32+unsafe.Offsetof(obj.ForceVec):], row.Objects[0][2])
 			binary.LittleEndian.PutUint32(wantObj[36+unsafe.Offsetof(obj.ForceVec):], row.Objects[0][3])
@@ -277,7 +278,7 @@ func TestRadialPushCandidateCEntryOriginal(t *testing.T) {
 					word(wantProbe, offsets[3], uintptr(probe))
 				}
 			}
-			radialPushCCandidate52E0E0(obj, data)
+			cfixture.RadialPushCCandidate52E0E0(obj, data)
 			if !bytes.Equal(objFrame, wantObj) || !bytes.Equal(pointFrame, wantPoint) || !bytes.Equal(argsFrame, wantArgs) || !bytes.Equal(probeFrame, wantProbe) {
 				t.Fatalf("native C frames differ: object=%t origin=%t args=%t probe=%t expected callback=%t", bytes.Equal(objFrame, wantObj), bytes.Equal(pointFrame, wantPoint), bytes.Equal(argsFrame, wantArgs), bytes.Equal(probeFrame, wantProbe), called)
 			}

@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include <stddef.h>
@@ -33,31 +33,33 @@ enum {
 import "C"
 
 import (
-	"github.com/opennox/libs/types"
-	"github.com/opennox/opennox/v1/server"
 	"unsafe"
+
+	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
-func radialPushCSize52E0E0() (uintptr, uintptr) {
+func RadialPushCSize52E0E0() (uintptr, uintptr) {
 	return C.sizeof_nox_map_push_args_52E0E0, C.sizeof_nox_radial_probe_52E0E0
 }
-func radialPushCProbePointer52E0E0() uintptr { return uintptr(C.nox_radial_probe_pointer_52E0E0()) }
-func radialPushCProbeOffsets52E0E0() [4]uintptr {
+func RadialPushCProbePointer52E0E0() uintptr { return uintptr(C.nox_radial_probe_pointer_52E0E0()) }
+func RadialPushCProbeOffsets52E0E0() [4]uintptr {
 	return [4]uintptr{C.nox_radial_probe_calls, C.nox_radial_probe_unit, C.nox_radial_probe_distance, C.nox_radial_probe_arg}
 }
-func radialPushCInit52E0E0(data unsafe.Pointer, origin *types.Pointf, radius, inner, scaled float32, source *server.Object, callback, arg uintptr) {
-	*(*C.nox_map_push_args_52E0E0)(data) = C.nox_map_push_args_52E0E0{origin: (*C.float2)(unsafe.Pointer(origin)), radius: C.float(radius), inner: C.float(inner), scaled_force: C.float(scaled), source: asObjectC(source), callback: C.uintptr_t(callback), callback_arg: C.uintptr_t(arg)}
+func RadialPushCInit52E0E0(data unsafe.Pointer, origin *types.Pointf, radius, inner, scaled float32, source *server.Object, callback, arg uintptr) {
+	*(*C.nox_map_push_args_52E0E0)(data) = C.nox_map_push_args_52E0E0{origin: (*C.float2)(unsafe.Pointer(origin)), radius: C.float(radius), inner: C.float(inner), scaled_force: C.float(scaled), source: (*C.nox_object_t)(source.CObj()), callback: C.uintptr_t(callback), callback_arg: C.uintptr_t(arg)}
 }
-func radialPushCProbeInit52E0E0(data unsafe.Pointer) {
+func RadialPushCProbeInit52E0E0(data unsafe.Pointer) {
 	*(*C.nox_radial_probe_52E0E0)(data) = C.nox_radial_probe_52E0E0{token: 0x12345678}
 }
 
-func radialPushCProbeOrigin52E0E0(data unsafe.Pointer, origin *types.Pointf) {
+func RadialPushCProbeOrigin52E0E0(data unsafe.Pointer, origin *types.Pointf) {
 	(*C.nox_radial_probe_52E0E0)(data).origin = (*C.float2)(unsafe.Pointer(origin))
 }
-func radialPushCCandidate52E0E0(unit *server.Object, data unsafe.Pointer) {
-	C.nox_xxx_unitPushAroundFn_52E0E0(asObjectC(unit), (*C.nox_map_push_args_52E0E0)(data))
+func RadialPushCCandidate52E0E0(unit *server.Object, data unsafe.Pointer) {
+	C.nox_xxx_unitPushAroundFn_52E0E0((*C.nox_object_t)(unit.CObj()), (*C.nox_map_push_args_52E0E0)(data))
 }
-func radialPushCRoot52E040(origin *types.Pointf, outer, inner, force float32, source *server.Object, callback, arg uintptr) {
-	C.nox_xxx_mapPushUnitsAround_52E040(unsafe.Pointer(origin), C.float(outer), C.float(inner), C.float(force), asObjectC(source), C.uintptr_t(callback), C.uintptr_t(arg))
+func RadialPushCRoot52E040(origin *types.Pointf, outer, inner, force float32, source *server.Object, callback, arg uintptr) {
+	C.nox_xxx_mapPushUnitsAround_52E040(unsafe.Pointer(origin), C.float(outer), C.float(inner), C.float(force), (*C.nox_object_t)(source.CObj()), C.uintptr_t(callback), C.uintptr_t(arg))
 }

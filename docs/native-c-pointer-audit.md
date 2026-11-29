@@ -2906,6 +2906,35 @@ The macOS ARM64 client matched all three FlagBall charge screens.
 The Warrior shuriken replay recorded a projectile launch, 30 damage
 to the Troll, and one charge consumed from the equipped item.
 
+### Collision, effects, and bottle slot ABI fixtures
+
+Five C preambles for the collision queue, radial push, toxic cloud,
+item use and monster pickup, and bottle slot drawing now build in
+the test dependency. The C bodies are preserved. The tests still
+exercise direct and indirect entries, callback mutations, and the
+actual window, drawable, object, and callback records. All 18
+focused tests pass with strict pointer checks on macOS ARM64,
+Linux ARM64, and QEMU Linux 386.
+
+The rebuilt macOS ARM64 client retains the five corresponding public
+entries. It omits the local probe callbacks and selects 544 literal C
+definitions across 143 root legacy preambles. The host replays for
+Warrior charge collisions, Push, and Toxic Cloud passed.
+
+### Linux client and dedicated server using release archives
+
+The seven release jobs at `22f7e0953` passed their build and startup
+checks. The Linux AMD64 and ARM64 client and server executables from
+that run also played the stock scenarios from their release archives.
+The three Chapter One starts and the FlagBall charge replay matched
+21 reference screens on each architecture. Each dedicated server
+loaded So_Beach, switched to Estate, Trilevel, and Estate, and
+exited through the console. The Linux ARM64 container ran on the
+ARM64 host. The Linux AMD64 container ran through Docker's AMD64
+emulation. The asset view used video bags from the owned installation
+with byte-matching indexes.
+[Release build and archives](https://github.com/hjyoon/opennox/actions/runs/46278908001)
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

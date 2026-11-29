@@ -5,6 +5,7 @@ import (
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 	"math"
 	"reflect"
@@ -17,7 +18,7 @@ func game5HighObject(t *testing.T, code uint32) *server.Object {
 	obj, free := alloc.NewHigh(server.Object{})
 	t.Cleanup(free)
 	obj.NetCode = code
-	obj.Collide = game5HitCallback()
+	obj.Collide = cfixture.Game5HitCallback()
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 {
 		t.Fatal("high native object required")
 	}
@@ -31,39 +32,39 @@ func TestGame5CollisionQueuePublicCNativeOwners(t *testing.T) {
 	t.Cleanup(func() { Nox_xxx_collide_4FDF90 = saved; circleCollisionCABIReleaseFixturePool() })
 	var enchantOrder []int
 	Nox_xxx_collide_4FDF90 = func(a, b *server.Object) {
-		enchantOrder = append(enchantOrder, game5HitCount())
+		enchantOrder = append(enchantOrder, cfixture.Game5HitCount())
 		if a != first && a != second || b != first && b != second {
 			t.Fatal("enchant owner identity")
 		}
 	}
 	normal := types.Ptf(3, 4)
-	game5HitInit(true)
-	game5HitAdd(first, second, 0, &normal)
-	game5HitAdd(second, first, 0, &types.Pointf{X: 100, Y: 200})
-	game5HitAdd(first, second, 0, nil) // Duplicate detection precedes the normal read.
-	game5HitFlush()
-	if game5HitCount() != 2 || !reflect.DeepEqual(enchantOrder, []int{1, 2}) {
-		t.Fatal("deduplication or ordered callbacks", game5HitCount(), enchantOrder)
+	cfixture.Game5HitInit(true)
+	cfixture.Game5HitAdd(first, second, 0, &normal)
+	cfixture.Game5HitAdd(second, first, 0, &types.Pointf{X: 100, Y: 200})
+	cfixture.Game5HitAdd(first, second, 0, nil) // Duplicate detection precedes the normal read.
+	cfixture.Game5HitFlush()
+	if cfixture.Game5HitCount() != 2 || !reflect.DeepEqual(enchantOrder, []int{1, 2}) {
+		t.Fatal("deduplication or ordered callbacks", cfixture.Game5HitCount(), enchantOrder)
 	}
-	a, b, n := game5HitRecord(0)
+	a, b, n := cfixture.Game5HitRecord(0)
 	if a != uintptr(unsafe.Pointer(first)) || b != uintptr(unsafe.Pointer(second)) || n != normal {
 		t.Fatal("forward native C callback", a, b, n)
 	}
-	a, b, n = game5HitRecord(1)
+	a, b, n = cfixture.Game5HitRecord(1)
 	if a != uintptr(unsafe.Pointer(second)) || b != uintptr(unsafe.Pointer(first)) || n != types.Ptf(-7, 9) {
 		t.Fatal("reverse callback must reload the live normal", a, b, n)
 	}
 	for token := uintptr(0); token <= 5; token++ {
-		game5HitInit(false)
+		cfixture.Game5HitInit(false)
 		enchantOrder = nil
-		game5HitAdd(first, nil, token, &normal)
-		game5HitFlush()
+		cfixture.Game5HitAdd(first, nil, token, &normal)
+		cfixture.Game5HitFlush()
 		want := 0
 		if token == 0 {
 			want = 1
 		}
-		if game5HitCount() != want || len(enchantOrder) != 0 {
-			t.Fatal("wall token contract", token, game5HitCount(), enchantOrder)
+		if cfixture.Game5HitCount() != want || len(enchantOrder) != 0 {
+			t.Fatal("wall token contract", token, cfixture.Game5HitCount(), enchantOrder)
 		}
 	}
 }
@@ -105,13 +106,13 @@ func TestGame5DoorQueuePublicCHighData(t *testing.T) {
 			o := game5HighObject(t, 1)
 			o.UpdateData = unsafe.Pointer(d)
 			defer func() { o.UpdateData = nil }()
-			game5DoorDelta(o, tc.delta)
-			game5DoorQueue(d) // A second enqueue must not apply velocity twice.
+			cfixture.Game5DoorDelta(o, tc.delta)
+			cfixture.Game5DoorQueue(d) // A second enqueue must not apply velocity twice.
 			if d.Queued != 1 {
 				t.Fatal("queue marker")
 			}
-			game5DoorFlush()
-			game5DoorFlush()
+			cfixture.Game5DoorFlush()
+			cfixture.Game5DoorFlush()
 			if !bytes.Equal(frame, want) {
 				t.Fatalf("whole native door owner differs: %+v want %+v", *d, *expected)
 			}
@@ -133,7 +134,7 @@ func TestGame5GeometryPublicCOutputsAndGuards(t *testing.T) {
 		frame[i] = 0xa5
 	}
 	out := (*types.Pointf)(unsafe.Add(raw, 16))
-	if n := game5IntersectionC(segment, rect, out, 2); n != 2 {
+	if n := cfixture.Game5IntersectionC(segment, rect, out, 2); n != 2 {
 		t.Fatal("crossing count", n)
 	}
 	points := unsafe.Slice(out, 2)
@@ -146,17 +147,17 @@ func TestGame5GeometryPublicCOutputsAndGuards(t *testing.T) {
 		}
 	}
 	before := bytes.Clone(frame)
-	if game5AxisC(false, segment, -1, 1, 2, out) {
+	if cfixture.Game5AxisC(false, segment, -1, 1, 2, out) {
 		t.Fatal("parallel line intersects")
 	}
 	if !bytes.Equal(frame, before) {
 		t.Fatal("rejected intersection wrote output")
 	}
-	if n := game5IntersectionC(segment, rect, nil, 0); n != 0 {
+	if n := cfixture.Game5IntersectionC(segment, rect, nil, 0); n != 0 {
 		t.Fatal("zero-limit output access", n)
 	}
 	for _, limit := range []int32{0, -1} {
-		if n := game5IntersectionC(nil, nil, nil, limit); n != 0 {
+		if n := cfixture.Game5IntersectionC(nil, nil, nil, limit); n != 0 {
 			t.Fatal("nonpositive limit must not access any buffer", limit, n)
 		}
 	}

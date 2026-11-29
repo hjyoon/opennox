@@ -13,6 +13,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -111,14 +112,14 @@ func TestPendingCollisionRadialRootNativeMapOriginal(t *testing.T) {
 			point := (*types.Pointf)(unsafe.Pointer(&pointFrame[32]))
 			*point = types.Ptf(300.1, 300.1)
 			pointBefore := bytes.Clone(pointFrame)
-			_, probeSize := radialPushCSize52E0E0()
+			_, probeSize := cfixture.RadialPushCSize52E0E0()
 			probeFrame := radialCFrameOriginal(t, probeSize)
 			probe := unsafe.Pointer(&probeFrame[32])
-			radialPushCProbeInit52E0E0(probe)
-			radialPushCProbeOrigin52E0E0(probe, point)
+			cfixture.RadialPushCProbeInit52E0E0(probe)
+			cfixture.RadialPushCProbeOrigin52E0E0(probe, point)
 			probeBefore := bytes.Clone(probeFrame)
-			radialPushCRoot52E040(point, 50, 10, 100, nil, radialPushCProbePointer52E0E0(), uintptr(probe))
-			offsets := radialPushCProbeOffsets52E0E0()
+			cfixture.RadialPushCRoot52E040(point, 50, 10, 100, nil, cfixture.RadialPushCProbePointer52E0E0(), uintptr(probe))
+			offsets := cfixture.RadialPushCProbeOffsets52E0E0()
 			readWord := func(offset uintptr) uintptr {
 				if unsafe.Sizeof(uintptr(0)) == 8 {
 					return uintptr(binary.LittleEndian.Uint64(probeFrame[32+offset:]))

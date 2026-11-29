@@ -3,6 +3,8 @@ package legacy
 import (
 	"unsafe"
 
+	"github.com/opennox/libs/types"
+
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -13,4 +15,8 @@ func applyForceExport52DF80(unit *server.Object, origin unsafe.Pointer, force fl
 		return
 	}
 	GetServer().ApplyForce(unit, AsPointf(origin), float64(force))
+}
+
+func AsPointf(p unsafe.Pointer) types.Pointf {
+	return *(*types.Pointf)(p)
 }

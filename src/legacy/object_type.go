@@ -19,7 +19,6 @@ import (
 )
 
 var (
-	Sub_4E3B80        func(ind int) bool
 	objectHasSyncData = func(obj *server.Object, key uint32) bool {
 		return obj.HasSyncData(key)
 	}

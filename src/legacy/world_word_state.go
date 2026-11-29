@@ -33,3 +33,11 @@ var worldWordStorage = func() *worldWordState {
 	state.next_polygon_index = 0x1
 	return state
 }()
+
+func Get_dword_5d4594_2488620() uint32 {
+	return worldWordStorage.object_trace_word
+}
+
+func Set_dword_5d4594_2488620(v uint32) {
+	worldWordStorage.object_trace_word = v
+}

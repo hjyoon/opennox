@@ -338,13 +338,6 @@ func nox_npc_set_328(id_cgo, val_cgo int32) {
 	GetServer().S().NPCs.Set328(id, val)
 }
 
-func AsPointf(p unsafe.Pointer) types.Pointf {
-	cp := (*C.float2)(p)
-	return types.Pointf{
-		X: float32(cp.field_0),
-		Y: float32(cp.field_4),
-	}
-}
 func AsPoint(p unsafe.Pointer) image.Point {
 	cp := (*C.nox_point)(p)
 	return image.Point{
@@ -874,3 +867,8 @@ func Nox_xxx_inventoryPutImpl_4F3070(obj, item *server.Object, a3 int) {
 func Nox_xxx_unitsHaveSameTeam_4EC520(a1, a2 *server.Object) bool {
 	return server.UnitsHaveSameTeam4EC520(a1, a2)
 }
+
+var (
+	_ [C.sizeof_float2 - unsafe.Sizeof(types.Pointf{})]struct{}
+	_ [unsafe.Sizeof(types.Pointf{}) - C.sizeof_float2]struct{}
+)

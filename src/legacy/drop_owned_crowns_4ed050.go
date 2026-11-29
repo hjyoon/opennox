@@ -12,8 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const dropOwnedCrownsTypeCacheOffset4ED050 = uintptr(1568248)
-
 func dropOwnedCrownsRuntime4ED050(s *server.Server) server.DropOwnedCrownsRuntime4ED050 {
 	return server.DropOwnedCrownsRuntime4ED050{
 		LoadCrownTypeCache: func() uint32 {

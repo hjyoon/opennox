@@ -43,7 +43,6 @@ var (
 	Nox_xxx_spellDescription_424A30   func(ind int) (string, bool)
 	Nox_xxx_spellIcon_424A90          func(ind int) unsafe.Pointer
 	Nox_xxx_spellIconHighlight_424AB0 func(ind int) unsafe.Pointer
-	Nox_xxx_castSpellByUser_4FDD20    func(int32, *server.Object, *server.SpellAcceptArg) int32
 	Nox_xxx_createSpellFly_4FDDA0     func(*server.Object, *server.Object, spell.ID) *server.Object
 	Nox_xxx_collide_4FDF90            func(*server.Object, *server.Object)
 	Nox_xxx_unused_4FE060             func(uint32, uint32) int32

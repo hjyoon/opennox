@@ -3808,6 +3808,22 @@ intended player, monster, and NPC while leaving the outside
 target unchanged. The cgo-disabled server reports 149
 unresolved references across 135 names.
 
+### Native object and casting lookups
+
+Original `424300` returns nil for an absent or non-monster
+object and otherwise reads the sound set pointer from the
+monster update record. The same Go service now feeds the
+cast and damage paths directly. Coordinate reads keep both
+float words and the existing movable gate. Go providers also
+expose the trace-ready word, crown type cache, and object
+type and cast callbacks.
+
+Strict tests pass original trace and direction records,
+cast arguments, crown and team controls, and the apply-force
+fault order. Six live AI replays verify natural casts,
+reflected damage, and missile cleanup. The cgo-disabled
+server reports 138 unresolved references across 127 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

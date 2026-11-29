@@ -648,13 +648,7 @@ func Get_dword_8531A0_2572_ptr() *uint32 {
 func Set_dword_8531A0_2572(v uint32) {
 	worldWordStorage.local_player_color = uint32(v)
 }
-func Get_dword_5d4594_2488620() uint32 {
-	return uint32(worldWordStorage.object_trace_word)
-}
 
-func Set_dword_5d4594_2488620(v uint32) {
-	worldWordStorage.object_trace_word = uint32(v)
-}
 func Get_dword_5d4594_608316() uint32 {
 	return uint32(legacyWords.dword_5d4594_608316)
 }

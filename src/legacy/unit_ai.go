@@ -1084,12 +1084,6 @@ func Sub_421F10(a1 unsafe.Pointer, a2 int) *Nox_player_polygon_check_data {
 func Nox_xxx_mobAction_50A910(a1 *server.Object) {
 	GetServer().S().MonsterActionRefresh50A910(a1)
 }
-func Nox_xxx_monsterGetSoundSet_424300(a1 *server.Object) unsafe.Pointer {
-	if a1 == nil || !a1.Class().Has(object.ClassMonster) {
-		return nil
-	}
-	return a1.UpdateDataMonster().SoundSet122
-}
 func Nox_xxx_monsterPlayHurtSound_532800(a1 *server.Object) {
 	GetServer().S().MonsterHurtSound532800(a1)
 }

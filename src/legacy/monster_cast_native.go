@@ -1,6 +1,9 @@
 package legacy
 
 import (
+	"unsafe"
+
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
@@ -48,4 +51,17 @@ func Nox_xxx_mobCast_541300(id int32, unit *server.Object, arg *server.SpellAcce
 
 func Nox_xxx_mobCastRandomRecoil_541490(unit, target *server.Object, out *types.Pointf) {
 	monsterCastRandomRecoilCall541490(unit, target, out)
+}
+
+var Nox_xxx_castSpellByUser_4FDD20 func(int32, *server.Object, *server.SpellAcceptArg) int32
+
+func Nox_xxx_monsterGetSoundSet_424300(a1 *server.Object) unsafe.Pointer {
+	if a1 == nil || !a1.Class().Has(object.ClassMonster) {
+		return nil
+	}
+	return a1.UpdateDataMonster().SoundSet122
+}
+
+func Nox_xxx_mobCalcDir_533CC0(unit *server.Object, position *types.Pointf) {
+	server.MonsterCastDirection533CC0(unit, position)
 }

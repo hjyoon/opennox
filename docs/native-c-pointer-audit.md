@@ -4652,6 +4652,18 @@ Go 1.27.4 strict native loader and drawable tests passed. A stock Fireball
 scenario exercised visible projectile creation, natural NPC contact,
 server and client HP reports, and removal on impact.
 
+### Go static and animated draw records
+
+Six DRAW parsers now load fixed, random, animated, conditional, slave,
+and door records through the Go memory file. The native wrappers retain
+record size and offset checks, native image pointer slots and allocation
+owners. Short image IDs leave the cursor in place and short named images
+still terminate at the declared name length. The memory file rejects a
+cursor below its backing range before exposing bytes.
+
+Go 1.27.4 passed the cursor regression, native door and animation tests,
+and stock map loading in the FlagBall and Harpoon sessions.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

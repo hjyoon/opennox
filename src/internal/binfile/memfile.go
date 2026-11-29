@@ -71,7 +71,7 @@ func (f *MemFile) Data() []byte {
 		return nil
 	}
 	sp, ep := uintptr(f.cur), uintptr(f.end)
-	if sp == 0 || ep == 0 || sp >= ep {
+	if sp < uintptr(f.data) || sp >= ep {
 		return nil
 	}
 	return unsafe.Slice((*byte)(f.cur), int(ep-sp))

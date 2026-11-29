@@ -52,7 +52,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
-	"github.com/opennox/opennox/v1/internal/binfile"
 )
 
 func init() {
@@ -195,14 +194,6 @@ var (
 	Nox_thing_bubble_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
 	Nox_thing_vortex_draw        func(vp *noxrender.Viewport, dr *client.Drawable) int
 )
-
-func wrapDrawParse(parse func(*C.nox_thing, *C.nox_memfile, *C.char, bool) C.bool) client.ThingFieldFunc {
-	return func(typ *client.ObjectType, f *binfile.MemFile, str string, buf []byte) error {
-		StrNCopyBytes(buf, str)
-		parse((*C.nox_thing)(typ.C()), (*C.nox_memfile)(f.C()), (*C.char)(unsafe.Pointer(&buf[0])), typ.UsesHighNativeMemory())
-		return nil
-	}
-}
 
 var clientDefaultDrawID = C.nox_thing_debug_draw
 
@@ -555,4 +546,13 @@ func Nox_thing_slave_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 
 func Nox_thing_animate_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 	return int(nox_thing_animate_draw((*C.uint32_t)(vp.C()), (*C.nox_drawable)(dr.C())))
+}
+
+var clientDrawParserIDs = clientDrawParserIdentities{
+	static:       C.nox_thing_static_draw,
+	staticRandom: C.nox_thing_static_random_draw,
+	animate:      C.nox_thing_animate_draw,
+	conditional:  C.nox_thing_cond_animate_draw,
+	slave:        C.nox_thing_slave_draw,
+	door:         C.nox_thing_door_draw,
 }

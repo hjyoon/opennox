@@ -14,6 +14,8 @@ import (
 	"math"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client"
+
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
@@ -69,15 +71,8 @@ func nox_thing_door_draw(view *C.nox_draw_viewport_t, drawable *C.nox_drawable) 
 }
 
 //export nox_things_door_draw_parse
-func nox_things_door_draw_parse(thing *C.nox_thing, file *C.nox_memfile, attrs *C.char) C.bool {
-	return parseDoorDraw(thing, file, attrs, false)
-}
-
-func parseDoorDraw(thing *C.nox_thing, file *C.nox_memfile, attrs *C.char, high bool) C.bool {
-	thing.draw_func = (*[0]byte)(C.nox_thing_door_draw)
-	data := loadStaticRandomDrawData(attrs, file, high)
-	thing.field_5c = unsafe.Pointer(data)
-	return C.bool(data != nil)
+func nox_things_door_draw_parse(thing *C.nox_thing, file *C.nox_memfile, scratch *C.char) C.bool {
+	return C.bool(parseDoorDraw((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), (*byte)(unsafe.Pointer(scratch)), false))
 }
 
 //export nox_thing_maiden_draw

@@ -15,13 +15,6 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
-func readLegacyAnimationKind(file *C.nox_memfile, scratch *C.char) C.uint32_t {
-	length := nox_memfile_read_u8(file)
-	nox_memfile_read(unsafe.Pointer(scratch), 1, C.int(length), file)
-	*(*C.char)(unsafe.Add(unsafe.Pointer(scratch), uintptr(length))) = 0
-	return C.uint32_t(client.ParseAnimKind(GoString(scratch)))
-}
-
 func drawLegacyAnimationFrame(viewport *C.uint32_t, drawable *C.nox_drawable, images **nox_video_bag_image_t, count, frame int32) {
 	image := unsafe.Slice(images, int(count))[frame]
 	nox_xxx_drawObject_4C4770_draw((*C.nox_draw_viewport_t)(unsafe.Pointer(viewport)), drawable, unsafe.Pointer(image))
@@ -83,28 +76,7 @@ func nox_thing_animate_draw(viewport *C.uint32_t, drawable *C.nox_drawable) C.in
 
 //export nox_things_animate_draw_parse
 func nox_things_animate_draw_parse(thing *C.nox_thing, file *C.nox_memfile, scratch *C.char) C.bool {
-	return parseAnimateDraw(thing, file, scratch, false)
-}
-
-func parseAnimateDraw(thing *C.nox_thing, file *C.nox_memfile, scratch *C.char, high bool) C.bool {
-	size := unsafe.Sizeof(C.nox_animate_draw_data_t{})
-	data := (*C.nox_animate_draw_data_t)(allocateDrawMemory(1, size, high))
-	if data == nil {
-		return false
-	}
-	data.size = C.uint32_t(size)
-	data.frame_count = nox_memfile_read_u8(file)
-	data.frame_delay = nox_memfile_read_u8(file)
-	data.animation_kind = readLegacyAnimationKind(file, scratch)
-	images, ok := legacyDrawImageList(file, scratch, int(data.frame_count), 830832, high)
-	if !ok {
-		freeDrawMemory(unsafe.Pointer(data))
-		return false
-	}
-	data.images = images
-	thing.field_5c = unsafe.Pointer(data)
-	thing.draw_func = (*[0]byte)(C.nox_thing_animate_draw)
-	return true
+	return C.bool(parseAnimateDraw((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), (*byte)(unsafe.Pointer(scratch)), false))
 }
 
 //export nox_thing_cond_animate_draw
@@ -139,39 +111,7 @@ func nox_thing_cond_animate_draw(viewport *C.uint32_t, drawable *C.nox_drawable)
 
 //export nox_things_cond_animate_draw_parse
 func nox_things_cond_animate_draw_parse(thing *C.nox_thing, file *C.nox_memfile, scratch *C.char) C.bool {
-	return parseConditionalAnimateDraw(thing, file, scratch, false)
-}
-
-func parseConditionalAnimateDraw(thing *C.nox_thing, file *C.nox_memfile, scratch *C.char, high bool) C.bool {
-	size := unsafe.Sizeof(C.nox_cond_animate_draw_data_t{})
-	data := (*C.nox_cond_animate_draw_data_t)(allocateDrawMemory(1, size, high))
-	if data == nil {
-		return false
-	}
-	data.size = C.uint32_t(size)
-	states := int(nox_memfile_read_u8(file))
-	if states > len(data.images) {
-		freeDrawMemory(unsafe.Pointer(data))
-		return false
-	}
-	for state := range states {
-		data.frame_count[state] = nox_memfile_read_u8(file)
-		data.frame_delay[state] = nox_memfile_read_u8(file)
-		data.animation_kind[state] = readLegacyAnimationKind(file, scratch)
-		images, ok := legacyDrawImageList(file, scratch, int(data.frame_count[state]), 830836, high)
-		if !ok {
-			for _, previous := range data.images[:state] {
-				freeDrawMemory(unsafe.Pointer(previous))
-			}
-			freeDrawMemory(unsafe.Pointer(data))
-			return false
-		}
-		data.images[state] = images
-	}
-	thing.field_5c = unsafe.Pointer(data)
-	thing.draw_func = (*[0]byte)(C.nox_thing_cond_animate_draw)
-	thing.field_60 = 0
-	return true
+	return C.bool(parseConditionalAnimateDraw((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), (*byte)(unsafe.Pointer(scratch)), false))
 }
 
 //export nox_things_animate_state_draw_parse
@@ -194,14 +134,6 @@ func nox_things_animate_state_draw_parse(thing *C.nox_thing, file *C.nox_memfile
 	return true
 }
 
-func legacyAllocateAnimationFrames(count int) ([]noxrender.ImageHandle, func()) {
-	pointer := allocateDrawMemory(count, unsafe.Sizeof(noxrender.ImageHandle(nil)), false)
-	if pointer == nil {
-		return nil, nil
-	}
-	return unsafe.Slice((*noxrender.ImageHandle)(pointer), count), func() { freeDrawMemory(pointer) }
-}
-
 //export nox_xxx_loadVectorAnimated_44B8B0
 func nox_xxx_loadVectorAnimated_44B8B0(pointer unsafe.Pointer, file *C.nox_memfile) C.int {
 	vector := (*client.AnimationVector)(pointer)
@@ -219,12 +151,12 @@ func nox_xxx_loadVectorAnimated_44B8B0(pointer unsafe.Pointer, file *C.nox_memfi
 //export sub_44BE90
 func sub_44BE90(pointer unsafe.Pointer, file *C.nox_memfile) C.int {
 	vector := (*client.AnimationVector)(pointer)
-	var scratch [256]C.char
-	images, ok := legacyDrawImageList(file, &scratch[0], int(vector.Cnt40), 830848, false)
+	var scratch [256]byte
+	images, ok := legacyDrawImageList(asMemfile(file), &scratch[0], int(vector.Cnt40), 830848, false)
 	if !ok {
 		return 0
 	}
-	vector.Frames[0] = (*noxrender.ImageHandle)(unsafe.Pointer(images))
+	vector.Frames[0] = images
 	return 1
 }
 
@@ -232,19 +164,19 @@ func sub_44BE90(pointer unsafe.Pointer, file *C.nox_memfile) C.int {
 func nox_xxx_loadVectorAnimated_44BC50(pointer unsafe.Pointer, file *C.nox_memfile) C.int {
 	vector := (*client.AnimationVector)(pointer)
 	var frames [9]*noxrender.ImageHandle
-	var scratch [256]C.char
+	var scratch [256]byte
 	for direction := range frames {
 		if direction == 4 {
 			continue
 		}
-		images, ok := legacyDrawImageList(file, &scratch[0], int(vector.Cnt40), 830844, false)
+		images, ok := legacyDrawImageList(asMemfile(file), &scratch[0], int(vector.Cnt40), 830844, false)
 		if !ok {
 			for _, frame := range frames[:direction] {
 				freeDrawMemory(unsafe.Pointer(frame))
 			}
 			return 0
 		}
-		frames[direction] = (*noxrender.ImageHandle)(unsafe.Pointer(images))
+		frames[direction] = images
 	}
 	frames[4] = vector.Frames[4]
 	vector.Frames = frames

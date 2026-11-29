@@ -16,7 +16,6 @@ package legacy
 #include "client__gui__gamewin__gamewin.h"
 
 void sub_45D870();
-static bool iswalpha_go(wchar2_t r) { return iswalpha(r); }
 */
 import "C"
 import (
@@ -196,7 +195,7 @@ func NoxInputOnChar(c uint16) {
 	}
 }
 func Nox_xxx_clientIsObserver_4372E0() int {
-	return int(C.nox_xxx_clientIsObserver_4372E0())
+	return int(nox_xxx_clientIsObserver_4372E0())
 }
 func Sub_4675B0() int {
 	return int(sub_4675B0())
@@ -214,7 +213,7 @@ func Nox_xxx_cursor_430B00() int {
 	return int(nox_xxx_cursor_430B00())
 }
 func Sub_45D9B0() int {
-	return int(C.sub_45D9B0())
+	return int(sub_45D9B0())
 }
 func Sub_45D870() {
 	sub_45D870()
@@ -229,20 +228,8 @@ func spriteHasState4C3220(a1 *client.Drawable, lookup func(uint32) bool) int {
 
 func Nox_xxx_sprite_4C3220(a1 *client.Drawable) int {
 	return spriteHasState4C3220(a1, func(netCode uint32) bool {
-		return C.sub_4C31D0(C.int(netCode)) != nil
+		return summonRecordByNetCode(netCode) != nil
 	})
-}
-func Nox_xxx_clientAskInfoMb_4BF050(a1 *client.Drawable) string {
-	return GoWString(C.nox_xxx_clientAskInfoMb_4BF050((*nox_drawable)(a1.C())))
-}
-func Nox_xxx_cursorSetTooltip_4776B0(a1 string) {
-	if a1 == "" {
-		nox_xxx_cursorSetTooltip_4776B0(nil)
-		return
-	}
-	wstr, free := CWString(a1)
-	defer free()
-	nox_xxx_cursorSetTooltip_4776B0(wstr)
 }
 func Sub_57B450(a1 *client.Drawable) int {
 	return clientDrawableCanPickup57B450(a1)

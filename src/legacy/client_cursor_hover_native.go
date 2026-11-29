@@ -8,6 +8,7 @@ import "C"
 
 import (
 	"image"
+	"strings"
 	"unsafe"
 
 	"github.com/opennox/libs/player"
@@ -145,9 +146,19 @@ func cursorHoverContains(dr *client.Drawable, mouse image.Point) bool {
 	}
 }
 
+func cursorTooltipBuffer() *[256]uint16 {
+	return memmap.PtrT[[256]uint16](0x5D4594, 1096676)
+}
+
+func Nox_xxx_cursorSetTooltip_4776B0(text string) {
+	text, _, _ = strings.Cut(text, "\x00")
+	dst := cursorTooltipBuffer()
+	CWStringCopyTo((*wchar2_t)(unsafe.Pointer(&dst[0])), len(dst), text)
+}
+
 //export nox_xxx_cursorSetTooltip_4776B0
 func nox_xxx_cursorSetTooltip_4776B0(text *wchar2_t) {
-	dst := memmap.PtrT[[256]uint16](0x5D4594, 1096676)
+	dst := cursorTooltipBuffer()
 	if text == nil {
 		dst[0] = 0
 		return

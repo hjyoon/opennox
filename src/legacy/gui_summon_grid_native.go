@@ -261,6 +261,10 @@ func removeSummonCreature(code C.int, silent bool) {
 
 //export sub_4C31D0
 func sub_4C31D0(code C.int) *summonRecord {
+	return summonRecordByNetCode(uint32(code))
+}
+
+func summonRecordByNetCode(code uint32) *summonRecord {
 	for i := 0; i < summonRecordCount; i++ {
 		record := summonRecordAt(i)
 		if record.active != 0 && record.net_code == C.uint32_t(code) {
@@ -278,7 +282,7 @@ func sub_4C3210(record *summonRecord) *summonRecord {
 
 //export nox_xxx_sprite_4C3220
 func nox_xxx_sprite_4C3220(sprite *nox_drawable) C.int {
-	return C.int(bool2int(sub_4C31D0(C.int(sprite.field_32)) != nil))
+	return C.int(Nox_xxx_sprite_4C3220(asDrawable(sprite)))
 }
 
 //export sub_4C3260

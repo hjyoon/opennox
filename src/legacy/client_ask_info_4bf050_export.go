@@ -29,7 +29,7 @@ var clientAskInfoDepsFactory4BF050 = func() clientAskInfoDeps4BF050 {
 			copyWideString((*wchar2_t)(unsafe.Pointer(dst)), (*wchar2_t)(unsafe.Pointer(src)))
 		},
 		appendText: func(dst, src *uint16) {
-			C.nox_wcscat((*wchar2_t)(unsafe.Pointer(dst)), (*wchar2_t)(unsafe.Pointer(src)))
+			appendWideString((*wchar2_t)(unsafe.Pointer(dst)), (*wchar2_t)(unsafe.Pointer(src)))
 		},
 		formatText: func(dst, format *uint16, arg unsafe.Pointer) {
 			formatFixedWide((*wchar2_t)(unsafe.Pointer(dst)), (*wchar2_t)(unsafe.Pointer(format)), formatValue{text: arg})
@@ -60,10 +60,14 @@ var clientAskInfoDepsFactory4BF050 = func() clientAskInfoDeps4BF050 {
 			return (*uint16)(unsafe.Pointer(nox_xxx_abilityGetName_0_425260(int32(id))))
 		},
 		unitCode: func(dr *client.Drawable) uint16 {
-			return uint16(C.nox_xxx_netGetUnitCodeCli_578B00((*nox_drawable)(dr.C())))
+			return uint16(objectFieldDrawableCode578B00(dr))
 		},
 		send: Nox_xxx_netClientSend2_4E53C0,
 	}
+}
+
+func Nox_xxx_clientAskInfoMb_4BF050(dr *client.Drawable) string {
+	return alloc.GoString16(clientAskInfoNative4BF050(dr, clientAskInfoDepsFactory4BF050()))
 }
 
 //export nox_xxx_clientAskInfoMb_4BF050

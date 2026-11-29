@@ -12,6 +12,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -411,21 +412,22 @@ func TestClientAskInfo4BF050CEntryHighPointersAndRawUTF16(t *testing.T) {
 	old := clientAskInfoDepsFactory4BF050
 	clientAskInfoDepsFactory4BF050 = func() clientAskInfoDeps4BF050 { return f.d }
 	t.Cleanup(func() { clientAskInfoDepsFactory4BF050 = old })
+	call := func() *uint16 { return cfixture.ClientAskInfoEntry4BF050(f.dr.C()) }
 	before := *f.dr
-	if got := Nox_xxx_clientAskInfoMb_4BF050(f.dr); got != "사과" || *f.dr != before {
+	if got := alloc.GoString16(call()); got != "사과" || *f.dr != before {
 		t.Fatalf("real C entry name=%q", got)
 	}
 	f.dr.ObjClass = object.ClassWeapon
 	base, free := alloc.CloneSliceHigh([]uint16{0xD800, 0xAC00, 0})
 	t.Cleanup(free)
 	f.d.weaponDef = func(uint32) *server.Modifier { return &server.Modifier{Desc8: &base[0]} }
-	Nox_xxx_clientAskInfoMb_4BF050(f.dr)
+	call()
 	if !reflect.DeepEqual(f.buf[:3], base) {
 		t.Fatalf("raw UTF-16 units changed: %x want=%x", f.buf[:3], base)
 	}
 	f.dr.ObjClass, f.dr.ObjSubClass = object.ClassInfoBook, object.SubClass(4)
 	f.dr.UnionEffect().Field_108 = 17
-	if got := Nox_xxx_clientAskInfoMb_4BF050(f.dr); got != "BOOK ABILITY" {
+	if got := alloc.GoString16(call()); got != "BOOK ABILITY" {
 		t.Fatalf("real C entry book title = %q", got)
 	}
 }
@@ -445,7 +447,7 @@ func TestClientAskInfo4BF050CursorUTF16Boundary(t *testing.T) {
 		buf[256] = 0x55AA
 		name := Nox_xxx_clientAskInfoMb_4BF050(f.dr)
 		if name != value {
-			t.Fatalf("C entry UTF-16 name = %q, want %q", name, value)
+			t.Fatalf("Go entry UTF-16 name = %q, want %q", name, value)
 		}
 		Nox_xxx_cursorSetTooltip_4776B0(name)
 		want := []rune(value)
@@ -455,5 +457,40 @@ func TestClientAskInfo4BF050CursorUTF16Boundary(t *testing.T) {
 		if got := alloc.GoString16(&buf[0]); got != string(want) || buf[256] != 0x55AA {
 			t.Fatalf("cursor text/guard = %q/%#x, want %q/0x55AA", got, buf[256], string(want))
 		}
+	}
+}
+
+func TestCursorTooltip4776B0GoMatchesCEntry(t *testing.T) {
+	buf := memmap.PtrT[[257]uint16](0x5D4594, 1096676)
+	saved := *buf
+	t.Cleanup(func() { *buf = saved })
+	for _, test := range []struct {
+		name, text string
+	}{
+		{"clear", ""},
+		{"localized", "사과 😀"},
+		{"embedded terminator", "사과\x00untouched"},
+		{"invalid UTF-8", "apple\xff"},
+		{"surrogate at the limit", strings.Repeat("가", 254) + "😀"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			for i := range buf {
+				buf[i] = 0x55AA
+			}
+			initial := *buf
+			if test.text == "" {
+				cfixture.CursorSetTooltipEntry4776B0(nil)
+			} else {
+				p, free := alloc.CString16(test.text)
+				defer free()
+				cfixture.CursorSetTooltipEntry4776B0(p)
+			}
+			want := *buf
+			*buf = initial
+			Nox_xxx_cursorSetTooltip_4776B0(test.text)
+			if *buf != want || buf[256] != 0x55AA {
+				t.Fatalf("Go and C cursor writes differ or overwrote the guard")
+			}
+		})
 	}
 }

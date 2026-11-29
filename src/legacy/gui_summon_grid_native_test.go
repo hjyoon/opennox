@@ -3,6 +3,7 @@ package legacy
 import (
 	"testing"
 
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
@@ -50,12 +51,19 @@ func TestSummonGrid4C2F70PacksBySizeAndRetainsRecordPointers(t *testing.T) {
 	if tall.grid_x != 1 || tall.grid_y != 0 || sub_4C31D0(wireCode-(1<<32)) != tall {
 		t.Fatalf("tall summon at (%d, %d) with net code %#x", tall.grid_x, tall.grid_y, tall.net_code)
 	}
+	sprite := &client.Drawable{NetCode32: wireCode}
+	if got := Nox_xxx_sprite_4C3220(sprite); got != 1 {
+		t.Fatalf("active summon cursor state = %d", got)
+	}
 
 	sub_4C3210(small)
 	sub_4C2F70()
 	checkGrid([4]*summonRecord{tall, tall, nil, nil})
 
 	sub_4C3210(tall)
+	if got := Nox_xxx_sprite_4C3220(sprite); got != 0 {
+		t.Fatalf("inactive summon cursor state = %d", got)
+	}
 	sub_4C2F70()
 	checkGrid([4]*summonRecord{large, large, large, large})
 	if first := sub_4C2D60(); first != large || sub_4C2D90(first) != nil {

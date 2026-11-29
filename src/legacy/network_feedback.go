@@ -8,7 +8,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/ntype"
 )
@@ -30,8 +29,7 @@ func nox_xxx_earthquakeSend_4D9110(pos *C.float, strength C.int) C.int {
 
 //export sub_4D9CF0
 func sub_4D9CF0(recipient C.int) C.int {
-	packet := [2]byte{byte(netmsg.MSG_GAUNTLET), 0}
-	return sendImportantPacketBytes(recipient, packet[:], true, true)
+	return C.int(sendQuestStartNotice(int32(recipient)))
 }
 
 //export nox_xxx_netReportAllLatency_4D3050

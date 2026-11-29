@@ -5083,6 +5083,10 @@ The GUI constructors, draw dispatch, inventory scroll state and quickbar control
 
 The connection selector registers stable Go callback identities for the three animation transitions when cgo is disabled. The native exports use the same invocation and nil handling, preserving the signed result expected by older callers. The native selector tests cover animation order, branches, and stale callback handling.
 
+### Quest stage and theme services
+
+Quest map history, stage state, notifications and theme spawning share Go entry points. The port preserves the signed state words, group history updates, minion state, original packet bytes and per-packet queue flags. C entry points adapt native arguments at the boundary.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

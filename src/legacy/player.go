@@ -228,10 +228,6 @@ func Nox_xxx_playerForceDisconnect_4DE7C0(ind ntype.PlayerInd) {
 	nox_xxx_playerForceDisconnect_4DE7C0(C.int(ind))
 }
 
-func Nox_game_sendQuestStage_4D6960(v ntype.PlayerInd) {
-	nox_game_sendQuestStage_4D6960(C.int(v))
-}
-
 func Nox_xxx_playerForceSendLessons_416E50(v int) {
 	C.nox_xxx_playerForceSendLessons_416E50(C.int(v))
 }

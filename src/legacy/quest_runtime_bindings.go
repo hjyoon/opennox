@@ -1,0 +1,165 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"unsafe"
+
+	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func questStatsExponent4D66E0() float64 {
+	return memmap.Float64(0x581450, 10088)
+}
+
+func resetQuestPlayers4D60B0() int {
+	GetServer().S().ResetQuestPlayers4D60B0(func() uint32 {
+		return uint32(Nox_game_getQuestStage_4E3CC0())
+	})
+	return 0
+}
+
+func sendQuestStats4D6770(ind ntype.PlayerInd) int {
+	return GetServer().S().SendQuestStats4D6770(
+		ind,
+		uint16(memmap.Uint32(0x5D4594, 1556132)),
+		questStatsExponent4D66E0(),
+	)
+}
+
+func Sub_4E3DD0() {
+	questHealthScaleCall4E3DD0()
+}
+
+func Sub_4F1F20() {
+	rewardContainerProcessCall4F1F20()
+}
+
+func Sub_4D9D20(a1 int, a2 *server.Object) {
+	GetServer().S().QuestNotifyPlayer4D9D20(a1, a2)
+}
+func Sub_4D6770(a1 ntype.PlayerInd) {
+	sendQuestStats4D6770(a1)
+}
+
+func Sub_4D60B0() {
+	resetQuestPlayers4D60B0()
+}
+func recordQuestMapUse(name *byte) {
+	if name == nil {
+		return
+	}
+	count, clock := questMapFileGlobals4D0F60()
+	for i := int32(0); i < int32(*count); i++ {
+		entry := questMapEntryNative4D0F60(i)
+		entryName := unsafe.Pointer(&entry.Name[0])
+		if compareLegacyStringBytes(entryName, unsafe.Pointer(name), -1) != 0 {
+			continue
+		}
+		stamp := *clock
+		*memmap.PtrUint32(0x587000, 191880) = uint32(i)
+		entry.Uses++
+		entry.LastUsed = stamp
+		for j := int32(0); j < int32(*count); j++ {
+			related := questMapEntryNative4D0F60(j)
+			if j != i && related.Group == entry.Group {
+				related.Uses++
+				related.LastUsed = stamp
+			}
+		}
+		*clock = stamp + 1
+		return
+	}
+}
+
+const (
+	questStageFirstNameOffset  = 3838
+	questStageSecondNameOffset = 3806
+)
+
+func writeQuestStageName(dst []byte, offset uintptr) {
+	headSettingsPath409470()
+	source := memmap.Slice(0x973F18, offset)[:len(dst)]
+	alloc.StrCopyZero(dst, alloc.GoStringS(source))
+}
+
+func sendQuestStagePacket(recipient int32, kind byte, ready bool) int32 {
+	packet := [69]byte{byte(netmsg.MSG_GAUNTLET), kind}
+	if ready {
+		packet[4] |= 1
+	}
+	if memmap.Uint32(0x5D4594, 2388656) != 0 {
+		packet[4] |= 2
+	}
+	binary.LittleEndian.PutUint16(packet[2:4], uint16(Nox_game_getQuestStage_4E3CC0()))
+	writeQuestStageName(packet[5:37], questStageFirstNameOffset)
+	writeQuestStageName(packet[37:69], questStageSecondNameOffset)
+	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 1)
+}
+
+func Sub_51A920(value int) {
+	*memmap.PtrUint32(0x5D4594, 2388660) = uint32(value)
+}
+
+func Sub_4D10F0(name string) {
+	recordQuestMapUse(alloc.InternCString(name))
+}
+
+func Sub_4D7430() int {
+	return int(int32(*legacyQuestStateWord(1556116)))
+}
+
+func Sub_4D7440(value int) {
+	*legacyQuestStateWord(1556116) = uint32(value)
+}
+
+func Sub_4D76E0(value int) {
+	*legacyQuestStateWord(1556124) = uint32(value)
+}
+
+func Sub_4D76F0() int {
+	return int(int32(*legacyQuestStateWord(1556124)))
+}
+
+func Sub_4D6F80(value int) {
+	*legacyQuestStateWord(1556164) = uint32(value)
+}
+
+func Sub_4D6880(recipient, ready int) {
+	sendQuestStagePacket(int32(recipient), 13, int32(ready) != 0)
+}
+
+func Nox_game_sendQuestStage_4D6960(recipient ntype.PlayerInd) {
+	sendQuestStagePacket(int32(recipient), 14, false)
+}
+
+func sendQuestStartNotice(recipient int32) int32 {
+	packet := [2]byte{byte(netmsg.MSG_GAUNTLET), 0}
+	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 1)
+}
+
+func Sub_4D9CF0(recipient int) {
+	sendQuestStartNotice(int32(recipient))
+}
+
+func Sub_4E4100() uint32 {
+	return uint32(GetServer().S().QuestCanJoin4E4100())
+}
+
+func Sub_4184D0(team unsafe.Pointer) {
+	sub4184D0Native((*server.Team)(team))
+}
+
+func closeQuestSettings() uintptr {
+	if state := memmap.Uint32(0x5D4594, 1556152); state != 0 {
+		return uintptr(state)
+	}
+	return uintptr(sub4169F0Native())
+}
+
+func Sub_4D70B0() {
+	closeQuestSettings()
+}

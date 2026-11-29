@@ -77,10 +77,6 @@ func nox_game_showGameSel_native() int32 {
 	return int32(NoxGameShowGameSelNative())
 }
 
-func Sub_4D7440(v int) {
-	sub_4D7440(C.int(v))
-}
-
 func Nox_xxx_cliSetMinimapZoom_472520(v int) {
 	nox_xxx_cliSetMinimapZoom_472520(C.int(v))
 }
@@ -89,9 +85,6 @@ func Nox_client_lockScreenBriefing_450160(a1 int, a2 int, a3 int) {
 }
 func Sub_43E8C0(a1 int) {
 	C.sub_43E8C0(C.int(a1))
-}
-func Sub_4D6F80(a1 int) {
-	sub_4D6F80(C.int(a1))
 }
 func Sub_4A7A70(a1 int) {
 	C.sub_4A7A70(C.int(a1))

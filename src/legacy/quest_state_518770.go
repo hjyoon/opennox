@@ -17,7 +17,7 @@ func nox_xxx_getQuestStage_51A930() C.int {
 
 //export sub_51A940
 func sub_51A940(value C.int) C.int {
-	*memmap.PtrUint32(0x5D4594, 2388656) = uint32(value)
+	setQuestThemeMinions(int32(value))
 	return value
 }
 

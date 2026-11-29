@@ -32,7 +32,8 @@ func sub_4D6F70() C.int {
 
 //export sub_4D6F80
 func sub_4D6F80(value C.int) C.int {
-	return setLegacyQuestStateWord(1556164, value)
+	Sub_4D6F80(int(value))
+	return value
 }
 
 //export sub_4D6FA0
@@ -64,12 +65,13 @@ func sub_4D7300() C.int {
 
 //export sub_4D7430
 func sub_4D7430() C.int {
-	return C.int(int32(*legacyQuestStateWord(1556116)))
+	return C.int(Sub_4D7430())
 }
 
 //export sub_4D7440
 func sub_4D7440(value C.int) C.int {
-	return setLegacyQuestStateWord(1556116, value)
+	Sub_4D7440(int(value))
+	return value
 }
 
 //export sub_4D7450
@@ -84,12 +86,13 @@ func sub_4D75F0(frame C.int) C.int {
 
 //export sub_4D76E0
 func sub_4D76E0(value C.int) C.int {
-	return setLegacyQuestStateWord(1556124, value)
+	Sub_4D76E0(int(value))
+	return value
 }
 
 //export sub_4D76F0
 func sub_4D76F0() C.int {
-	return C.int(int32(*legacyQuestStateWord(1556124)))
+	return C.int(Sub_4D76F0())
 }
 
 //export sub_4D79A0

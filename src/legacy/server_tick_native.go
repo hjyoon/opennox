@@ -22,30 +22,7 @@ func nox_xxx_getSomeMapName_4D0CF0() *C.char { return (*C.char)(unsafe.Pointer(n
 
 //export sub_4D10F0
 func sub_4D10F0(name *C.char) {
-	if name == nil {
-		return
-	}
-	count, clock := questMapFileGlobals4D0F60()
-	for i := int32(0); i < int32(*count); i++ {
-		entry := questMapEntryNative4D0F60(i)
-		entryName := (*C.char)(unsafe.Pointer(&entry.Name[0]))
-		if C.nox_strcmpi(entryName, name) != 0 {
-			continue
-		}
-		stamp := *clock
-		*memmap.PtrUint32(0x587000, 191880) = uint32(i)
-		entry.Uses++
-		entry.LastUsed = stamp
-		for j := int32(0); j < int32(*count); j++ {
-			related := questMapEntryNative4D0F60(j)
-			if j != i && related.Group == entry.Group {
-				related.Uses++
-				related.LastUsed = stamp
-			}
-		}
-		*clock = stamp + 1
-		return
-	}
+	recordQuestMapUse((*byte)(unsafe.Pointer(name)))
 }
 
 //export sub_4D2160
@@ -125,7 +102,7 @@ func sub_500510(name *C.nox_cgo_const_char) {
 
 //export sub_51A920
 func sub_51A920(value C.int) C.int {
-	*memmap.PtrUint32(0x5D4594, 2388660) = uint32(value)
+	Sub_51A920(int(value))
 	return value
 }
 

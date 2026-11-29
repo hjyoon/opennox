@@ -173,9 +173,6 @@ func nox_xxx___mkgmtime_538280(a1 *nox_object_t) {
 	Nox_xxx___mkgmtime_538280(asObjectS(a1))
 }
 
-func Sub_4E4100() uint32 {
-	return uint32(C.sub_4E4100())
-}
 func Nox_call_objectType_parseUpdate_go(a1 unsafe.Pointer, a2 string, a3 unsafe.Pointer) int {
 	cstr := CString(a2)
 	defer StrFree(cstr)

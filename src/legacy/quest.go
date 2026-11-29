@@ -12,9 +12,6 @@ void sub_51A1F0(int a1);
 */
 import "C"
 import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -26,41 +23,12 @@ func nox_server_questNextStageThreshold_4D74F0(lvl C.int) C.int {
 
 //export sub_4D6F30
 func sub_4D6F30() int32 { return int32(Sub_4D6F30()) }
-func Sub_4E3DD0() {
-	questHealthScaleCall4E3DD0()
-}
-func Sub_4F1F20() {
-	rewardContainerProcessCall4F1F20()
-}
-func Sub_51A920(a1 int) {
-	sub_51A920(C.int(a1))
-}
-func Sub_51A1F0(a1 int) {
-	sub_51A1F0(C.int(a1))
-}
-func Sub_4D10F0(a1 string) {
-	sub_4D10F0(internCStr(a1))
-}
-func Sub_4D9CF0(a1 int) {
-	sub_4D9CF0(C.int(a1))
-}
 
 //export sub_4D6000
 func sub_4D6000(a1 *nox_object_t) C.int {
 	obj := asObjectS(a1)
 	Sub_4D6000(obj)
 	return C.int(bool2int(obj != nil))
-}
-
-func questStatsExponent4D66E0() float64 {
-	return memmap.Float64(0x581450, 10088)
-}
-
-func resetQuestPlayers4D60B0() int {
-	GetServer().S().ResetQuestPlayers4D60B0(func() uint32 {
-		return uint32(Nox_game_getQuestStage_4E3CC0())
-	})
-	return 0
 }
 
 //export sub_4D60B0
@@ -84,25 +52,11 @@ func sub_4D66E0(generators, secrets, monsters, stage C.uint) C.int {
 	)))
 }
 
-func sendQuestStats4D6770(ind ntype.PlayerInd) int {
-	return GetServer().S().SendQuestStats4D6770(
-		ind,
-		uint16(memmap.Uint32(0x5D4594, 1556132)),
-		questStatsExponent4D66E0(),
-	)
-}
-
 //export sub_4D6770
 func sub_4D6770(ind C.int) C.int {
 	return C.int(sendQuestStats4D6770(ntype.PlayerInd(ind)))
 }
-func Sub_4D9D20(a1 int, a2 *server.Object) {
-	GetServer().S().QuestNotifyPlayer4D9D20(a1, a2)
-}
 
-func Sub_4184D0(a1 unsafe.Pointer) {
-	C.sub_4184D0((*nox_team_t)(a1))
-}
 func Nox_xxx_cliPlrInfoLoadFromFile_41A2E0(a1 string, a2 ntype.PlayerInd) int {
 	return bool2int(loadServerPlayerSave(a1, int32(a2)) == nil)
 }

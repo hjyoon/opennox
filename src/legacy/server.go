@@ -118,15 +118,6 @@ func Nox_xxx_netReportUnitHeight_4D9020(a1 ntype.PlayerInd, a2 *server.Object) {
 func Nox_xxx_netSendObjects2Plr_519410(a1 *server.Object, a2 *server.Object) byte {
 	return byte(C.nox_xxx_netSendObjects2Plr_519410(asObjectC(a1), asObjectC(a2)))
 }
-func Sub_4D6770(a1 ntype.PlayerInd) {
-	sendQuestStats4D6770(a1)
-}
-func Sub_4D6880(a1 int, a2 int) {
-	sub_4D6880(C.int(a1), C.int(a2))
-}
-func Sub_4D60B0() {
-	resetQuestPlayers4D60B0()
-}
 func Nox_xxx_playerMapTracksObj_4173D0(a1 int, a2 *server.Object) int {
 	return int(C.nox_xxx_playerMapTracksObj_4173D0(C.int(a1), asObjectC(a2)))
 }
@@ -151,15 +142,6 @@ func Nox_xxx_allocMonsterRelatedArrays_50D780() int {
 }
 func Sub_50D820() {
 	C.sub_50D820()
-}
-func Sub_4D7430() int {
-	return int(sub_4D7430())
-}
-func Sub_4D76F0() int {
-	return int(sub_4D76F0())
-}
-func Sub_4D76E0(a1 int) {
-	sub_4D76E0(C.int(a1))
 }
 
 func Nox_xxx_mapInfoSetCapflag_417EA0() int {

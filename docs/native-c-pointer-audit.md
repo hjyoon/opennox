@@ -4045,6 +4045,16 @@ references across 113 names.
   transition to the Go queue, stock Quest key reporting passed 16
   checkpoints and resource restoration passed 30 scenarios.
 
+### Player respawn and owned creature cleanup
+
+- The Go respawn path uses native player settings, the original
+  direction octant and corpse part offsets, and typed wall and crown
+  services. The C return stays a signed 16-bit value.
+- Player death keeps the specialized Wizard glyph and Conjurer pet
+  cleanup, caching the next owner link before deleting the current
+  unit. The native contract and ABI tests passed. The stock Quest
+  death scenario completed its respawn and game-over paths.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

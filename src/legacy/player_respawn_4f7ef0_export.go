@@ -34,3 +34,8 @@ func nox_xxx_respawnPlayerImpl_53FBC0(center *C.float2, direction C.int32_t) {
 		int16(direction),
 	)
 }
+
+//export nox_xxx_createCorpse_53FCA0
+func nox_xxx_createCorpse_53FCA0() {
+	initCorpsePartTypes53FCA0(GetServer().S())
+}

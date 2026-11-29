@@ -1,6 +1,10 @@
 package legacy
 
-import "github.com/opennox/libs/types"
+import (
+	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/server"
+)
 
 // twoPointsDirectionResults4E6E50 is GAME.EXE's 9-by-16 uint32 table at
 // 0x005B8708. Rows are the {-1,0,1} X/Y facing cells and columns are the
@@ -57,4 +61,8 @@ func twoPointsAndDirection4E6E50(a types.Pointf, dir int32, b types.Pointf) int3
 
 func Nox_server_testTwoPointsAndDirection_4E6E50(p1 types.Pointf, dir int16, p2 types.Pointf) int {
 	return int(twoPointsAndDirection4E6E50(p1, int32(dir), p2))
+}
+
+func Nox_xxx_math_509EA0(a1 int) int {
+	return int(server.DirectionOctant509EA0(int32(a1)))
 }

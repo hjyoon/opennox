@@ -344,7 +344,3 @@ func Sub_5071C0() bool {
 func Nox_xxx_math_509ED0(pos types.Pointf) int {
 	return int(server.DirFromVec(pos))
 }
-
-func Nox_xxx_math_509EA0(a1 int) int {
-	return int(server.DirectionOctant509EA0(int32(a1)))
-}

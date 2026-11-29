@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include "GAME4_3.h"
-*/
-import "C"
-
 import (
 	"github.com/opennox/libs/types"
 
@@ -30,11 +25,6 @@ func respawnPlayerCorpseTypeOffset53FBC0(direction int32, part int) uintptr {
 
 func respawnPlayerTypeIndex53FBC0(direction int32, part int) uint32 {
 	return memmap.Uint32(playerRespawnSettingsBase4F7EF0, respawnPlayerCorpseTypeOffset53FBC0(direction, part))
-}
-
-//export nox_xxx_createCorpse_53FCA0
-func nox_xxx_createCorpse_53FCA0() {
-	initCorpsePartTypes53FCA0(GetServer().S())
 }
 
 func initCorpsePartTypes53FCA0(world *server.Server) {
@@ -127,4 +117,8 @@ func playerRespawnRuntime4F7EF0() server.PlayerRespawnRuntime4F7EF0 {
 
 func playerRespawnCall4F7EF0(unit *server.Object) int16 {
 	return GetServer().S().PlayerRespawn4F7EF0(unit, playerRespawnRuntime4F7EF0())
+}
+
+func Nox_xxx_playerRespawn_4F7EF0(a1 *server.Object) {
+	_ = playerRespawnCall4F7EF0(a1)
 }

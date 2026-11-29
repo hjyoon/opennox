@@ -6,7 +6,6 @@ package legacy
 */
 import "C"
 import (
-	"os"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/internal/binfile"
@@ -14,23 +13,11 @@ import (
 
 //export nox_binfile_open_408CC0
 func nox_binfile_open_408CC0(cpath *C.char, cmode_cgo int32) *C.FILE {
-	cmode := int(cmode_cgo)
-	file, err := binfile.BinfileOpen(GoString(cpath), binfile.Mode(cmode))
-	if os.IsNotExist(err) {
-		return nil
-	} else if err != nil {
-		binfile.Log.Println(err)
-		return nil
-	}
-	return NewFileHandle(file.File)
+	return (*C.FILE)(binfileOpen408CC0(GoString(cpath), int(cmode_cgo)))
 }
 
 //export nox_binfile_close_408D90
-func nox_binfile_close_408D90(cfile *C.FILE) int32 {
-	file := fileByHandle(cfile)
-	file.Close()
-	return int32(1)
-}
+func nox_binfile_close_408D90(cfile *C.FILE) int32 { return binfileClose408D90(unsafe.Pointer(cfile)) }
 
 //export nox_binfile_ftell_426A50
 func nox_binfile_ftell_426A50(cfile *C.FILE) int32 {
@@ -46,15 +33,7 @@ func nox_binfile_lastErr_409370(cfile *C.FILE) int32 {
 
 //export nox_binfile_cryptSet_408D40
 func nox_binfile_cryptSet_408D40(cfile *C.FILE, ckey_cgo int32) int32 {
-	ckey := int(ckey_cgo)
-	file := fileByHandle(cfile)
-	bin := file.Bin
-	err := bin.SetKey(ckey)
-	if err != nil {
-		binfile.Log.Println(err)
-		return int32(0)
-	}
-	return int32(1)
+	return binfileCryptSet408D40(unsafe.Pointer(cfile), int(ckey_cgo))
 }
 
 //export nox_binfile_fread_408E40

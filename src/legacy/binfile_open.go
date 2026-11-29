@@ -1,0 +1,36 @@
+package legacy
+
+import (
+	"os"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/internal/binfile"
+)
+
+func binfileOpen408CC0(path string, mode int) unsafe.Pointer {
+	file, err := binfile.BinfileOpen(path, binfile.Mode(mode))
+	if os.IsNotExist(err) {
+		return nil
+	} else if err != nil {
+		binfile.Log.Println(err)
+		return nil
+	}
+	return newNativeFileHandle(file.File)
+}
+
+func binfileClose408D90(handle unsafe.Pointer) int32 {
+	file := nativeFileByHandle(handle)
+	file.Close()
+	return int32(1)
+}
+
+func binfileCryptSet408D40(handle unsafe.Pointer, key int) int32 {
+	file := nativeFileByHandle(handle)
+	bin := file.Bin
+	err := bin.SetKey(key)
+	if err != nil {
+		binfile.Log.Println(err)
+		return int32(0)
+	}
+	return int32(1)
+}

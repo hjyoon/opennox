@@ -1,9 +1,5 @@
 package legacy
 
-/*
-#include <stdio.h>
-*/
-import "C"
 import (
 	"unsafe"
 
@@ -40,14 +36,14 @@ func soundSetParserOpen424170(path unsafe.Pointer) unsafe.Pointer {
 	if o := soundSetParserObserved424170; o != nil && o.Open != nil {
 		return o.Open(path, 0)
 	}
-	return unsafe.Pointer(nox_binfile_open_408CC0((*C.char)(path), 0))
+	return binfileOpen408CC0(GoStringP(path), 0)
 }
 
 func soundSetParserKey424170(file unsafe.Pointer) int32 {
 	if o := soundSetParserObserved424170; o != nil && o.Key != nil {
 		return o.Key(file, 5)
 	}
-	return nox_binfile_cryptSet_408D40((*C.FILE)(file), 5)
+	return binfileCryptSet408D40(file, 5)
 }
 
 func soundSetParserToken424170(file, out unsafe.Pointer) int32 {
@@ -83,5 +79,5 @@ func soundSetParserClose424170(file unsafe.Pointer) {
 		o.Close(file)
 		return
 	}
-	nox_binfile_close_408D90((*C.FILE)(file))
+	binfileClose408D90(file)
 }

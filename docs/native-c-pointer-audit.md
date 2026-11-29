@@ -3761,6 +3761,20 @@ replay decodes SentryRay and GreenZap, verifies five ricochets,
 and observes renderer expiry and queue cleanup. The cgo-disabled
 server reports 165 unresolved references across 147 names.
 
+### Sound set encrypted binfile services
+
+Original `424181` opens the path in mode 0, `42419D` sets
+key 5, and `4241BA` reads the first token. The Go sound set
+parser now uses the same handle, open, key, token, and close
+services directly. C entry result widths and the existing
+parser observer order are preserved.
+
+Strict tests pass the original sound set matrix, encrypted
+file parser, and retained names. The ordinary-clock OpenAL
+replay verifies 54 ambient types, continuous and random-delay
+playback, and range and drawable cleanup. The cgo-disabled
+server reports 157 unresolved references across 140 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

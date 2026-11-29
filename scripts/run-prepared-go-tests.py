@@ -14,7 +14,7 @@ import uuid
 
 sys.dont_write_bytecode = True
 
-# cmd/go Go1.27.3 work.AddBuildFlags/AddCoverFlags and test.testFlags.
+# cmd/go Go1.27.4 work.AddBuildFlags/AddCoverFlags and test.testFlags.
 # These sets classify metadata flags only. Actual test arguments are unchanged.
 BUILD_BOOL = set('a asan buildvcs cover linkshared modcacherw msan race trimpath work n x'.split())
 BUILD_VALUE = set(('p asmflags compiler buildmode gcflags gccgoflags mod modfile overlay installsuffix '
@@ -42,7 +42,7 @@ def save(path, value):
 
 
 def metadata_arguments(arguments):
-    """Mirror Go1.27.3 testFlags package-list/unknown-flag boundaries.
+    """Mirror Go1.27.4 testFlags package-list/unknown-flag boundaries.
 
     Test selectors and binary arguments never become go-list build flags.
     Build flags from GOFLAGS remain inherited by both commands unchanged.
@@ -253,7 +253,7 @@ def main():
         go = args.go.resolve(strict=True)
     facts = json.loads(query([str(go), 'env', '-json', 'GOVERSION', 'GOROOT', 'GOOS', 'GOARCH', 'GOEXPERIMENT', 'GOFLAGS'],
                              repo/'src', environment, report, 'pinned-Go-entry-facts'))
-    assert facts['GOVERSION'] == (repo/'toolchain/go-version.txt').read_text().strip() == 'go1.27.3'
+    assert facts['GOVERSION'] == (repo/'toolchain/go-version.txt').read_text().strip()
     build_flags, packages = metadata_arguments(arguments)
     package_rows = list(json_values(query([str(go), 'list', '-json', *build_flags, *packages],
                                          repo/'src', environment, report, 'selected-package-metadata')))

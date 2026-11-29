@@ -29,7 +29,7 @@ const (
 	productBuildPath  = "github.com/opennox/opennox/v1/cmd/opennox"
 	serverBuildPath   = "github.com/opennox/opennox/v1/cmd/opennox-server"
 	xwisModule        = "github.com/opennox/xwis"
-	requiredGoVersion = "go1.27.3"
+	requiredGoVersion = "go1.27.4"
 	cgoCFlagsAllow    = `(-fsigned-char)|(-fshort-wchar)|(-fno-strict-aliasing)|(-fno-strict-overflow)`
 )
 

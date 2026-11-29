@@ -17,6 +17,7 @@ variant = os.environ['GATE_VARIANT']
 source = os.environ['SOURCE_REVISION']
 assert re.fullmatch(r'[0-9a-f]{40}', source)
 assert variant in ['normal', 'hd', 'server', 'server-hd', 'strict']
+required_go = (repo / 'toolchain/go-version.txt').read_text().strip()
 report = repo / 'build' / ('macos-arm64-' + variant)
 report.mkdir(parents=True)
 env = dict(os.environ, GOTOOLCHAIN='local')
@@ -45,7 +46,7 @@ def capture(label, args, required=True):
 
 
 capture('go-version', ['go', 'version'])
-assert 'go1.27.3 darwin/arm64' in (report / 'go-version.stdout.log').read_text()
+assert f'{required_go} darwin/arm64' in (report / 'go-version.stdout.log').read_text()
 capture('compiler', ['clang', '--version'])
 capture('libraries', ['pkg-config', '--modversion', 'sdl2', 'openal'])
 capture('SDK', ['xcrun', '--show-sdk-path'])
@@ -77,7 +78,7 @@ if variant != 'strict':
     capture('product-verify', ['go', 'run', './internal/noxbuild', '-verify', str(binary)])
     capture('product-build-info', ['go', 'version', '-m', str(binary)])
     info = (report / 'product-build-info.stdout.log').read_text()
-    for token in ['go1.27.3', 'GOOS=darwin', 'GOARCH=arm64', 'CGO_ENABLED=1',
+    for token in [required_go, 'GOOS=darwin', 'GOARCH=arm64', 'CGO_ENABLED=1',
                   'vcs.modified=false', 'vcs.revision=' + source]:
         assert token in info, token
     capture('product-help', [str(binary), '-h'])

@@ -15,7 +15,7 @@ import (
 	"golang.org/x/tools/go/packages"
 )
 
-const requiredGoVersion = "go1.27.3"
+const requiredGoVersion = "go1.27.4"
 
 var (
 	targetOS   = flag.String("os", runtime.GOOS, "target GOOS")

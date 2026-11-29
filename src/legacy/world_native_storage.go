@@ -27,6 +27,8 @@ func nox_world_word_storage() *C.nox_world_word_state_t {
 }
 
 var (
+	_ [C.NOX_WORLD_TILE_CAPACITY - worldTileCapacity]struct{}
+	_ [worldTileCapacity - C.NOX_WORLD_TILE_CAPACITY]struct{}
 	_ [C.sizeof_nox_world_owner_state_t - unsafe.Sizeof(worldOwnerState{})]struct{}
 	_ [unsafe.Sizeof(worldOwnerState{}) - C.sizeof_nox_world_owner_state_t]struct{}
 	_ [C.sizeof_nox_world_word_state_t - unsafe.Sizeof(worldWordState{})]struct{}

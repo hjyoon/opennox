@@ -18,12 +18,8 @@ import (
 var _ = [1]struct{}{}[unsafe.Sizeof(server.TileDef{})-C.sizeof_nox_tileDef_t]
 var _ = [1]struct{}{}[C.sizeof_nox_tileDef_t-unsafe.Sizeof(server.TileDef{})]
 
-func thingTileCountCell411540() *uint32 { return (*uint32)(unsafe.Pointer(&floorTileStorage.count)) }
 func thingEdgeCountCell411850() *uint32 {
 	return (*uint32)(unsafe.Pointer(&clientDisplayStorage.edge_count))
-}
-func thingTileOwner411540(i uint32) *server.TileDef {
-	return (*server.TileDef)(unsafe.Pointer(&floorTileStorage.definitions[i]))
 }
 func thingEdgeImageCell411850(i uint32) *unsafe.Pointer {
 	return (*unsafe.Pointer)(unsafe.Pointer(&clientDisplayStorage.edge_images[i]))

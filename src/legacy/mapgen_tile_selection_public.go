@@ -53,8 +53,7 @@ func nox_xxx_tileGetDefByName_51D4D0(name *C.char) C.int {
 	matched := false
 	for i := range floorTileStorage.definitions {
 		def := &floorTileStorage.definitions[i]
-		buffer := unsafe.Slice((*byte)(unsafe.Pointer(&def.name[0])), len(def.name))
-		if mapgenTileNamesEqual(alloc.GoStringS(buffer), text) {
+		if mapgenTileNamesEqual(def.Name(), text) {
 			*selected = uint32(i)
 			matched = true
 		}
@@ -87,7 +86,7 @@ func nox_xxx_tileCheckImageVari_51D570(variation C.int) C.int {
 	// The name selector can leave the NONE sentinel in this slot.
 	if index < uint32(len(floorTileStorage.definitions)) {
 		def := &floorTileStorage.definitions[index]
-		if variation < C.int(def.field_52)*C.int(def.field_53) {
+		if variation < C.int(def.Field52)*C.int(def.Field53) {
 			legacyWords.dword_5d4594_3835348 = C.uint32_t(variation)
 			return 1
 		}

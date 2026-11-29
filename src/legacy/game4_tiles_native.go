@@ -92,7 +92,7 @@ func nox_xxx_tileInit_504150(x, y C.int) C.int {
 		// TransparentFloor deliberately leaves the cache -1 and continues.
 		name := unsafe.Pointer(internCStr("TransparentFloor"))
 		for i := uint32(0); i < uint32(floorTileStorage.count); i++ {
-			if equalCStrings(unsafe.Pointer(&floorTileStorage.definitions[i].name[0]), name) {
+			if equalCStrings(unsafe.Pointer(&floorTileStorage.definitions[i].NameBuf[0]), name) {
 				*transparent = int32(i)
 				break
 			}

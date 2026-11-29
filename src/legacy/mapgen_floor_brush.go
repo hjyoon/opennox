@@ -39,7 +39,7 @@ func mapgenBrushVariation(brush *mapgenFloorBrush, x, y, layer int32) C.int {
 		}
 	}
 	def := &floorTileStorage.definitions[brush.tileID]
-	width, height := int32(def.field_52), int32(def.field_53)
+	width, height := int32(def.Field52), int32(def.Field53)
 	column, row := (y+x)%width, (parity+y-x)%height
 	if column < 0 {
 		column += width

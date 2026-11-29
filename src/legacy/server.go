@@ -425,7 +425,5 @@ const tileDefNativeSize = 60 + (cgoABIPointerSize - 4)
 var _ = [1]struct{}{}[tileDefNativeSize-unsafe.Sizeof(server.TileDef{})]
 
 func Get_nox_tile_defs_arr() []server.TileDef {
-	ptr := (*server.TileDef)(unsafe.Pointer(&floorTileStorage.definitions[0]))
-	sz := int(floorTileStorage.count)
-	return unsafe.Slice(ptr, len(floorTileStorage.definitions))[:sz]
+	return worldTileDefinitions411160()[:floorTileStorage.count]
 }

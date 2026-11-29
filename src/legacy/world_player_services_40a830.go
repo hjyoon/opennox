@@ -82,7 +82,3 @@ func worldPlayerCallDefend415C00(callback unsafe.Pointer, effect *server.Modifie
 	runtime.KeepAlive(item)
 	runtime.KeepAlive(value)
 }
-func worldTileCapacity411160() int32 { return C.NOX_WORLD_TILE_CAPACITY }
-func worldTileDefinitions411160() []server.TileDef {
-	return unsafe.Slice((*server.TileDef)(unsafe.Pointer(&floorTileStorage.definitions[0])), len(floorTileStorage.definitions))
-}

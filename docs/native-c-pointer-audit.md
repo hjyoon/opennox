@@ -3611,6 +3611,21 @@ Two stock secret walls open upon contact, allow crossing in both
 directions, and play one sound each. The cgo-disabled server
 reports 229 unresolved references across 189 names.
 
+### Floor definition table and tile capacity
+
+The original `410F60` allocates 128 row pointers and 128 tile cells
+per row, with 44 bytes per PE32 cell. The Go owner keeps the existing
+native row capacity and uses typed tile definitions. The C view and
+Go loaders share the count and all 176 definitions. Compile-time
+checks compare the C and Go aggregate size and the definition offset.
+
+The cgo-disabled layout test builds on all seven release targets
+and runs on macOS ARM64. Strict tests pass terrain parsing, image
+release, viewport reads, edge callbacks, map codec and brush
+operations. The secret-wall and 20-stage Quest replays exercise
+terrain loading and rendering. The cgo-disabled server reports 226
+unresolved references across 187 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

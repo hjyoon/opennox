@@ -63,15 +63,15 @@ func nox_xxx_tileCallDrawEdges_481BF0(pos *C.int2, edges *C.nox_tile_list_node_t
 }
 
 func drawFloorCellPart(pos *C.int2, tileIndex C.uint16_t, variation C.int, edges *C.nox_tile_list_node_t) {
-	if C.uint32_t(tileIndex) >= floorTileStorage.count {
+	if uint32(tileIndex) >= floorTileStorage.count {
 		return
 	}
 	tile := &floorTileStorage.definitions[tileIndex]
-	index := int(variation) + int(tile.field_46)
-	if tile.data_32 == nil || index < 0 {
+	index := int(variation) + int(tile.Field46)
+	if tile.Data32 == nil || index < 0 {
 		return
 	}
-	image := floorDrawImageAt(unsafe.Pointer(tile.data_32), index)
+	image := floorDrawImageAt(tile.Data32, index)
 	switch fn := floorTileDraw; fn {
 	case nil:
 		return
@@ -113,7 +113,7 @@ func floorVisibleCells(vp *nox_draw_viewport_t, width, height, capacity int32) (
 }
 
 func floorTileNeedsTextures(tile C.int) bool {
-	return tile >= 0 && C.uint32_t(tile) < floorTileStorage.count && floorTileStorage.definitions[tile].field_58&1 != 0
+	return tile >= 0 && uint32(tile) < floorTileStorage.count && floorTileStorage.definitions[tile].Field58&1 != 0
 }
 
 //export nox_xxx_tileCheckRedrawMB_482570

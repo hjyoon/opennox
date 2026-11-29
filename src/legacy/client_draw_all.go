@@ -55,8 +55,6 @@ import (
 )
 
 func init() {
-	registerLegacyDraw("MonsterGeneratorDraw", C.nox_thing_monster_gen_draw, nox_thing_monster_gen_draw, 4, wrapDrawParse(parseConditionalAnimateDraw))
-	registerLegacyDraw("TriggerDraw", C.nox_thing_trigger_draw, nox_thing_trigger_draw, 0, nil)
 	registerLegacyDraw("LightningDraw", C.nox_thing_lightning_draw, nox_thing_lightning_draw, 0, nil)
 	registerLegacyDraw("ChainLightningBoltDraw", C.nox_thing_chain_lightning_bolt_draw, nox_thing_chain_lightning_bolt_draw, 0, nil)
 	registerLegacyDraw("EnergyBoltDraw", C.nox_thing_energy_bolt_draw, nox_thing_energy_bolt_draw, 0, nil)
@@ -71,10 +69,6 @@ func init() {
 	registerLegacyDraw("WhiteSparkDraw", C.nox_thing_white_spark_draw, nox_thing_white_spark_draw, 0, nil)
 	registerLegacyDraw("DeathBallSparkDraw", C.nox_thing_death_ball_spark_draw, nox_thing_death_ball_spark_draw, 0, nil)
 	registerLegacyDraw("GlyphDraw", C.nox_thing_glyph_draw, nox_thing_glyph_draw, 3, wrapDrawParse(parseAnimateDraw))
-	client.RegisterDraw("DrainManaDraw", C.nox_thing_drain_mana_draw, 0, nil)
-	client.BindDrawGo(C.nox_thing_drain_mana_draw, func(*noxrender.Viewport, *client.Drawable) int32 {
-		return int32(nox_thing_drain_mana_draw())
-	})
 	registerLegacyDraw("WeaponDraw", C.nox_thing_weapon_draw, nox_thing_weapon_draw, 1, wrapDrawParse(parseStaticDraw))
 	registerLegacyDraw("ArmorDraw", C.nox_thing_armor_draw, nox_thing_armor_draw, 1, wrapDrawParse(parseStaticDraw))
 	registerLegacyDraw("WeaponAnimateDraw", C.nox_thing_weapon_animate_draw, nox_thing_weapon_animate_draw, 3, wrapDrawParse(parseAnimateDraw))
@@ -83,9 +77,6 @@ func init() {
 	registerLegacyDraw("BaseDraw", C.nox_thing_base_draw, nox_thing_base_draw, 1, wrapDrawParse(parseStaticDraw))
 	registerLegacyDraw("HarpoonDraw", C.nox_thing_harpoon_draw, nox_thing_harpoon_draw, 2, wrapDrawParse(parseSlaveDraw))
 	registerLegacyDraw("HarpoonRopeDraw", C.nox_thing_harpoon_rope_draw, nox_thing_harpoon_rope_draw, 0, nil)
-
-	// The engine registers these DRAW names and parsers in package opennox.
-	bindLegacyDraw(C.nox_thing_maiden_draw, nox_thing_maiden_draw)
 }
 
 func registerLegacyDraw[V any, R ~int32](name string, addr unsafe.Pointer, fn func(*V, *nox_drawable) R, kind int, parse client.ThingFieldFunc) {
@@ -299,9 +290,6 @@ func Sub_495180(id int) (cur, max int, alt, ok bool) {
 	return int(curV), int(maxV), altV != 0, ok
 }
 
-func Get_nox_thing_monster_gen_draw() unsafe.Pointer {
-	return C.nox_thing_monster_gen_draw
-}
 func Get_nox_thing_red_spark_draw() unsafe.Pointer {
 	return C.nox_thing_red_spark_draw
 }
@@ -325,12 +313,6 @@ func Get_nox_thing_white_spark_draw() unsafe.Pointer {
 }
 func Get_nox_thing_death_ball_spark_draw() unsafe.Pointer {
 	return C.nox_thing_death_ball_spark_draw
-}
-func Get_nox_thing_trigger_draw() unsafe.Pointer {
-	return C.nox_thing_trigger_draw
-}
-func Get_nox_thing_maiden_draw() unsafe.Pointer {
-	return C.nox_thing_maiden_draw
 }
 func Get_nox_thing_glyph_draw() unsafe.Pointer {
 	return C.nox_thing_glyph_draw
@@ -385,4 +367,11 @@ var clientDrawHookIDs = clientDrawHookIdentities{
 	player:              C.nox_thing_player_draw,
 	releasedSoul:        C.nox_thing_released_soul_draw,
 	vectorAnimate:       C.nox_thing_vector_animate_draw,
+}
+
+var clientSpecialDrawIDs = clientSpecialDrawIdentities{
+	generator: C.nox_thing_monster_gen_draw,
+	trigger:   C.nox_thing_trigger_draw,
+	maiden:    C.nox_thing_maiden_draw,
+	drainMana: C.nox_thing_drain_mana_draw,
 }

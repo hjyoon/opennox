@@ -4695,6 +4695,17 @@ particle, boulder, and undead fallback.
 Go 1.27.4 built the legacy package in both cgo modes. Strict drawable
 dispatch and default draw tests and stock client rendering passed.
 
+### Go generator, trigger, maiden and drain-mana draws
+
+The conditional generator draw retains its cached image record and live
+overlays. Trigger drawing keeps the x87 coordinate rounding, color and
+edge order. Maiden materials use the NPC palette or the first server
+extent match and retain the selected update record during all six writes.
+The drain-mana callback keeps its return value.
+
+Go 1.27.4 strict tests compared the original Maiden palette and exercised
+the native generator ABI, signed frames, fault prefixes and live state.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

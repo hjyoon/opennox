@@ -15,8 +15,6 @@ import (
 	"encoding/binary"
 	"math"
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 //export nox_mapgenClearPendingScriptIDs_503B30
@@ -159,19 +157,5 @@ func sub_503B30(at *C.float2) C.int {
 
 //export sub_503EC0
 func sub_503EC0(object *C.nox_object_t, out *C.float2) C.int {
-	if game4Mapgen.loaded_index != archiveAndMapgenStorage.selected_archive_index || int32(game4Mapgen.loaded_index) == -1 || game4Mapgen.tiles_placed == 1 {
-		return 0
-	}
-	origin := C.float2{
-		field_0: C.float(*memmap.PtrInt32(0x5D4594, 1599508)),
-		field_4: C.float(*memmap.PtrInt32(0x5D4594, 1599512)),
-	}
-	var fixedOrigin, fixedPosition C.float2
-	C.sub_4D3E30(&origin, &fixedOrigin)
-	// The transform clamps this live pair in place. Native offsetof comes
-	// from the actual object type, never the original PE32 +56 literal.
-	C.sub_4D3E30((*C.float2)(unsafe.Pointer(&object.x)), &fixedPosition)
-	out.field_0 = fixedPosition.field_0 - fixedOrigin.field_0
-	out.field_4 = fixedPosition.field_4 - fixedOrigin.field_4
-	return 1
+	return C.int(bool2int(positionMapgenStagedObject(asObjectS(object), (*mapgenWorldPoint)(unsafe.Pointer(out)))))
 }

@@ -1,0 +1,253 @@
+package legacy
+
+import (
+	"math"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/memmap"
+)
+
+func mapgenDisplacedPosition(room, blocker *mapgenRoomGeometry) ([2]uint32, bool) {
+	x, y := int32(room.grid[0]), int32(room.grid[1])
+	bx, by := int32(blocker.grid[0]), int32(blocker.grid[1])
+	margins := [4]int32{
+		by + int32(blocker.cellDimensions[1]) - y,
+		y + int32(room.cellDimensions[1]) - by,
+		bx + int32(blocker.cellDimensions[0]) - x,
+		x + int32(room.cellDimensions[0]) - bx,
+	}
+	direction, distance := -1, int32(99999)
+	// The original tie order is Y+, Y-, X+, X-.
+	for candidate, size := range margins {
+		if size < distance {
+			direction, distance = candidate, size
+		}
+	}
+	if direction < 0 {
+		return [2]uint32{}, false
+	}
+
+	axis := 1 - direction/2
+	position := [2]uint32{uint32(room.position[0]), uint32(room.position[1])}
+	delta := mulFloat64TowardZero(float64(distance), mapgenCellSize)
+	if direction%2 != 0 {
+		delta = -delta
+	}
+	start := float64(math.Float32frombits(position[axis]))
+	position[axis] = math.Float32bits(storeFloat32TowardZero(addFloat64TowardZero(start, delta)))
+	return position, true
+}
+
+func mapgenDisplaceRoom(room, blocker *mapgenRoomGeometry, move func(*mapgenRoomGeometry, [2]uint32) *mapgenRoomGeometry) bool {
+	for attempt := 0; attempt < 25; attempt++ {
+		position, ok := mapgenDisplacedPosition(room, blocker)
+		if !ok {
+			return false
+		}
+		blocker = move(room, position)
+		if blocker == nil {
+			return true
+		}
+	}
+	return false
+}
+
+func shiftMapgenPrefabRoom(room, blocker *mapgenRoomGeometry) bool {
+	return mapgenDisplaceRoom(room, blocker, func(room *mapgenRoomGeometry, coordinates [2]uint32) *mapgenRoomGeometry {
+		setMapgenRoomPosition(room, (*[2]float32)(unsafe.Pointer(&coordinates[0])))
+		return (*mapgenRoomGeometry)(findMapgenRoomAt((*mapgenDecorByte)(unsafe.Pointer(room))))
+	})
+}
+func mapgenPrefabStartCells() [10]*uint32 {
+	// The second and third position pairs use named C globals.
+	return [10]*uint32{
+		memmap.PtrUint32(0x5D4594, 2487612), memmap.PtrUint32(0x5D4594, 2487616),
+		(*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487620)), (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487624)),
+		(*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487628)), (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487632)),
+		memmap.PtrUint32(0x5D4594, 2487636), memmap.PtrUint32(0x5D4594, 2487640),
+		memmap.PtrUint32(0x5D4594, 2487644), memmap.PtrUint32(0x5D4594, 2487648),
+	}
+}
+
+func mapgenStorePrefabStartPositions(positions [][2]float32) {
+	cells := mapgenPrefabStartCells()
+	for index, point := range positions {
+		*cells[2*index] = math.Float32bits(point[0])
+		*cells[2*index+1] = math.Float32bits(point[1])
+	}
+}
+
+func mapgenPrefabStarts(count int, size float32, roll func() int, coordinate func() float32) [5][2]float32 {
+	var positions [5][2]float32
+	switch count {
+	case 1:
+		positions[0] = [2]float32{coordinate(), coordinate()}
+	case 2:
+		if roll() >= 50 {
+			positions[0] = [2]float32{-size, coordinate()}
+			positions[1] = [2]float32{size, coordinate()}
+		} else {
+			positions[0] = [2]float32{coordinate(), -size}
+			positions[1] = [2]float32{coordinate(), size}
+		}
+	case 3:
+		switch roll := roll(); {
+		case roll < 25:
+			positions = [5][2]float32{{-size, -size}, {size, -size}, {0, size}}
+		case roll < 50:
+			positions = [5][2]float32{{-size, size}, {size, size}, {0, -size}}
+		case roll < 75:
+			positions = [5][2]float32{{size, -size}, {size, size}, {-size, 0}}
+		default:
+			positions = [5][2]float32{{-size, -size}, {-size, size}, {size, 0}}
+		}
+	default:
+		positions = [5][2]float32{{-size, -size}, {size, -size}, {-size, size}, {size, size}}
+	}
+	return positions
+}
+
+func mapgenShufflePrefabStarts(order []uint32, random func(int, int) int) {
+	for i := range order {
+		order[i] = uint32(i)
+	}
+	switch count := len(order); {
+	case count < 2:
+	case count == 2:
+		if random(0, 100) >= 50 {
+			order[0], order[1] = order[1], order[0]
+		}
+	default:
+		for range order {
+			index := random(0, count-2)
+			order[index], order[index+1] = order[index+1], order[index]
+		}
+	}
+}
+
+func prepareMapgenPrefabStarts(raw *mapgenDecorByte) {
+	theme := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(raw))
+	count := min(int(int32(theme[21])), 5)
+	size := float32(mapgenRoomFloat(theme[16])) * 0.5
+	*memmap.PtrUint32(0x5D4594, 2487608) = 0
+	legacyWords.dword_5d4594_2487652 = legacyUint32(count)
+	if count <= 0 {
+		return
+	}
+	order := (*[5]uint32)(memmap.PtrOff(0x5D4594, 2487588))
+	random := func(low, high int) int {
+		return int(mapgenRandomRange(int32(low), int32(high)))
+	}
+	mapgenShufflePrefabStarts(order[:count], random)
+	positions := mapgenPrefabStarts(count, size, func() int { return random(0, 100) }, func() float32 {
+		return float32(mapgenRandomFloat(-size, size))
+	})
+	written := count
+	if count >= 4 {
+		written = 5
+	}
+	mapgenStorePrefabStartPositions(positions[:written])
+}
+func mapgenPositionPrefabRoom(raw *mapgenDecorByte, destination *mapgenDecorFloat) int64 {
+	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
+	next := memmap.PtrUint32(0x5D4594, 2487608)
+	index := memmap.Uint32(0x5D4594, 2487588+4*uintptr(*next))
+	slots := mapgenPrefabStartCells()
+	start := [2]float32{math.Float32frombits(*slots[2*index]), math.Float32frombits(*slots[2*index+1])}
+	*next++
+	output := (*[2]mapgenDecorFloat)(unsafe.Pointer(destination))
+	var cell int64
+	for axis, position := range start {
+		extent := float64(mapgenRoomFloat(room.dimensions[axis]))
+		centered := float32(float64(position) - 0.5*extent)
+		cell = x87TruncQword(float64(centered) * 0.030743772)
+		output[axis] = mapgenDecorFloat(float64(int32(cell)) * mapgenHallCellSize)
+	}
+	return cell
+}
+
+func mapgenPrefabRoomCells(size float32, maxMarkerCount uint32) legacyInt32 {
+	grid := x87TruncQwordLow(float64(size)*0.030743772 + 0.5)
+	return legacyInt32(4*maxMarkerCount + uint32(grid))
+}
+
+func makeMapgenPrefabRoom(theme, raw *mapgenDecorByte) legacyInt32 {
+	if theme == nil || raw == nil || !mapgenPrefabAnalyzeEntry5262F0(unsafe.Pointer(theme), unsafe.Pointer(raw)) {
+		return 0
+	}
+	prefab := (*mapgenThemePrefabRecord)(unsafe.Pointer(raw))
+	width := mapgenPrefabRoomCells(prefab.width, prefab.maxMarkerCount)
+	height := mapgenPrefabRoomCells(prefab.height, prefab.maxMarkerCount)
+	room := unsafe.Pointer(allocateMapgenRoom(int32(width), int32(height)))
+	if room == nil {
+		return 0
+	}
+	prefab.room = mapgenRegisterListedRoom((*mapgenRoomListNode)(room))
+	native := (*mapgenDecorByte)(room)
+	var position mapgenWaypointPoint
+	mapgenPositionPrefabRoom(native, &position.field_0)
+	setMapgenRoomPosBits((*legacyUint32)(room), &position)
+
+	blocker := findMapgenRoomAt(native)
+	canPlace := blocker == nil || shiftMapgenPrefabRoom((*mapgenRoomGeometry)(room), (*mapgenRoomGeometry)(blocker))
+	if mapgenThemeContainsRoom(theme, native) == 0 || !canPlace {
+		freeMapgenRoom(room)
+		prefab.room = 0
+		return 0
+	}
+
+	mapgenListRoom((*legacyUint32)(room))
+	record := (*mapgenRankedRoom)(room)
+	record.flags |= 2
+	relative := 2 * prefab.maxMarkerCount
+	for i := range prefab.markers {
+		marker := &prefab.markers[i]
+		if marker.present != 0 {
+			marker.x += int32(relative + uint32(record.grid[0]))
+			marker.y += int32(relative + uint32(record.grid[1]))
+		}
+	}
+	return 1
+}
+func mapgenInitializePrefabExitTypes() {
+	if mapArchive.northPrefab != 0 {
+		return
+	}
+	mapArchive.northPrefab = uint32(GetServer().S().Types.IndByID("ExitNorthMarker"))
+	for i, name := range [...]string{"ExitSouthMarker", "ExitEastMarker", "ExitWestMarker"} {
+		*memmap.PtrUint32(0x5D4594, uintptr(2487660+4*i)) = uint32(GetServer().S().Types.IndByID(name))
+	}
+}
+
+func mapgenInitialPrefabs(theme *mapgenDecorByte, place func(*mapgenThemePrefabRecord) bool) bool {
+	mapgenInitializePrefabExitTypes()
+	prepareMapgenPrefabStarts(theme)
+	words := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(theme))
+	const maxInitialPrefabs = 5
+	placed := 0
+	for _, required := range [...]bool{true, false} {
+		for record := mapgenResolveThemePrefab(words[20]); record != nil; record = mapgenResolveThemePrefab(legacyUint32(record.next)) {
+			if (record.required != 0) != required {
+				continue
+			}
+			if placed == maxInitialPrefabs {
+				return !required
+			}
+			if !place(record) {
+				return false
+			}
+			record.placed = 1
+			placed++
+		}
+	}
+	return true
+}
+
+func placeMapgenInitialPrefabs(theme *mapgenDecorByte) bool {
+	if theme == nil {
+		return false
+	}
+	return mapgenInitialPrefabs(theme, func(prefab *mapgenThemePrefabRecord) bool {
+		return makeMapgenPrefabRoom(theme, (*mapgenDecorByte)(unsafe.Pointer(prefab))) != 0
+	})
+}

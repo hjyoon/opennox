@@ -36,7 +36,7 @@ func mapgenGenerateBackdrop(theme *C.uint8_t) {
 
 func mapgenBuildRooms(theme *C.uint8_t) C.int {
 	makeMapgenStartingRoom(theme)
-	if nox_xxx_mapGen_InPrefab1_525D20(theme) == 0 {
+	if !placeMapgenInitialPrefabs(theme) {
 		return 2
 	}
 	mapgenExpandStartingRooms()

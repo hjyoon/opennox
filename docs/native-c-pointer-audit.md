@@ -5032,6 +5032,14 @@ selected record, section position, rollback and native object lifecycle.
 Strict loader and archive tests passed including malformed records,
 unknown object transfers and overread detection.
 
+### Go starting prefab rooms and marker analysis
+
+The generator scans staged objects and their native-width links, copies
+the original marker geometry, and applies the original prefab ordering
+and starting positions. Placement keeps signed displacement and marker
+coordinates. Strict marker analysis, initial placement, and live position
+tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -2999,6 +2999,20 @@ The dedicated server loaded So_Beach, switched to Estate, Trilevel, and
 Estate, and exited through the console. The Warrior Chapter One client
 replay matched all six reference screens and reached normal cleanup.
 
+### Player bot records and team packets
+
+The normal player-bot constructor at `4FA700` obtains its update record
+from the Go allocator. The original executable calls its calloc service
+only when the player lacks a bot record, then tests the returned pointer
+before initializing it. The team descriptor at `4184D0` now uses a
+Go-owned temporary buffer through its existing allocation and release
+hooks. The original uses an 18-byte prefix followed by two bytes per
+name code unit, sends it through `4E5390`, and releases that allocation.
+The strict native fixture comparisons passed for both entries, and the
+team packet test checked the registered owner and its release. The
+macOS ARM64 FlagBall replay matched all three reference screens and
+observed both carrier hits and ball drops.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

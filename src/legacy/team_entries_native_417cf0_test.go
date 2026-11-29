@@ -285,6 +285,21 @@ func TestRemainingTeamEntries417CF0ABIAndServices(t *testing.T) {
 	}
 }
 
+func TestRemainingTeamEntries4184D0PacketOwner(t *testing.T) {
+	rt := teamEntriesDefaults417CF0
+	p := rt.Alloc(18)
+	if !alloc.TryFreePtr(p) {
+		rt.Free(p)
+		t.Fatal("packet storage was not registered with its allocator")
+	}
+
+	p = rt.Alloc(18)
+	rt.Free(p)
+	if alloc.TryFreePtr(p) {
+		t.Fatal("releasing the packet retained its allocator registration")
+	}
+}
+
 func TestRemainingTeamEntries4184D0NativePacket(t *testing.T) {
 	data, err := os.ReadFile("testdata/team_packet_native_before_port_v1.json")
 	if err != nil {

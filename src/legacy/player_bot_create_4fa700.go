@@ -1,7 +1,6 @@
 package legacy
 
 /*
-#include <stdlib.h>
 #include "defs.h"
 */
 import "C"
@@ -14,12 +13,7 @@ import (
 )
 
 func playerBotCreateAllocate4FA700() *server.MonsterUpdateData {
-	size := unsafe.Sizeof(server.MonsterUpdateData{})
-	p := C.calloc(1, C.size_t(size))
-	if p == nil {
-		return nil
-	}
-	alloc.AdoptCAllocation(p, size)
+	p, _ := alloc.Calloc(1, unsafe.Sizeof(server.MonsterUpdateData{}))
 	return (*server.MonsterUpdateData)(p)
 }
 

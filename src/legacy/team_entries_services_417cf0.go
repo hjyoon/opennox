@@ -1,7 +1,6 @@
 package legacy
 
 /*
-#include <stdlib.h>
 #include "GAME1.h"
 #include "GAME1_1.h"
 #include "GAME3_3.h"
@@ -14,6 +13,7 @@ import (
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -38,8 +38,15 @@ var teamEntriesDefaults417CF0 = teamEntriesRuntime417CF0{
 	},
 	Prepare: func(t *server.Team) { sub_457230((*C.wchar2_t)(t.C())) },
 	Flag512: func() bool { return noxflags.HasGame(noxflags.GameFlag(512)) },
-	Alloc:   func(n uintptr) unsafe.Pointer { return C.calloc(1, C.size_t(n)) },
-	Free:    func(p unsafe.Pointer) { C.free(p) },
+	Alloc: func(n uintptr) unsafe.Pointer {
+		p, _ := alloc.Calloc(1, n)
+		return p
+	},
+	Free: func(p unsafe.Pointer) {
+		if p != nil {
+			alloc.FreePtr(p)
+		}
+	},
 	Send: func(p unsafe.Pointer, n int) {
 		nox_xxx_netSendPacket1_4E5390(159, C.nox_important_payload_t(p), C.int(n), nil, 1)
 	},

@@ -5,12 +5,6 @@ package legacy
 */
 import "C"
 
-// The extracted C scalar is independent of the raw blob at the same PE32
-// address. Keep its live owner while the table retains packed DWORD stride.
-func buffIterationCountScalar424CB0() int32 {
-	return int32(worldWordStorage.buff_iteration_count)
-}
-
 //export sub_424CB0
 func sub_424CB0(unit *C.nox_object_t) C.char {
 	return C.char(buffIterationCountNative424CB0(asObjectS((*nox_object_t)(unit))))

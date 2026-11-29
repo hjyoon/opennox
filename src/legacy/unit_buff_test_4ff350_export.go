@@ -7,10 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func unitBuffTestLegacy4FF350(unit *server.Object, buff int32) int32 {
-	return unit.UnitBuffTest4FF350(buff)
-}
-
 func unitBuffTestExportCall4FF350(unit *server.Object, buff int32) int32 {
 	return int32(C.nox_xxx_testUnitBuffs_4FF350(asObjectC(unit), C.int32_t(buff)))
 }

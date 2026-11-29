@@ -102,7 +102,7 @@ func sub_4211D0(raw unsafe.Pointer) C.int {
 func sub_421230() *C.uchar {
 	index := uint32(sub_421130())
 	if index >= mapPolygonCapacity {
-		worldWordStorage.next_polygon_index = C.uint32_t(index)
+		worldWordStorage.next_polygon_index = uint32(index)
 		return nil
 	}
 	polygon := mapPolygonByIndex(index)

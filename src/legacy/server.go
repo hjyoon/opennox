@@ -352,7 +352,7 @@ func Sub_455F60() {
 	C.sub_455F60()
 }
 func SetFlagObjectCount417EC0(count uint32) {
-	worldWordStorage.team_entries_limit = C.uint32_t(count)
+	worldWordStorage.team_entries_limit = uint32(count)
 }
 func Nox_xxx_mapFindCrown_4CFC30() {
 	nox_xxx_mapFindCrown_4CFC30()

@@ -3356,6 +3356,23 @@ The cgo-disabled probe reads and writes the stock access-list format
 and expires a temporary restriction. The host replay opens Advanced
 Server Options and verifies its state and callbacks.
 
+### World words, settings flags, and buff iteration
+
+The world word table uses 15 Go DWORD fields in the C declaration's
+order. Both settings cells retain their addresses, widths, and guard
+bytes. The original `40E090` clears a single settings DWORD.
+The buff iterator at `424CB0` reloads the signed count at `0x597244`
+and advances across the table at `0x5971D0` in four-byte steps.
+The Go iterator keeps that layout and calls the native buff test.
+
+The cgo-disabled layout test passes. Strict tests pass the original
+settings scalar and flags comparisons, live aliases, and buff
+iteration and save order. The host replay passes Advanced Server
+Options. The Wizard uses Haste and Protection From Fire on self and
+NPC targets and observes natural expiry in both client and server.
+The cgo-disabled server reports 307 unresolved references across
+228 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

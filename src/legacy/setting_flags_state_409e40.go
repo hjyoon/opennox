@@ -16,34 +16,10 @@ static size_t setting_flags_subflags_align_409e40(void) { return _Alignof(uint32
 */
 import "C"
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
-)
-
-// The native ABI tests snapshot 16 bytes on either side of the dirty word.
-var settingsDirtyStorage, _ = alloc.NewHigh(struct {
-	before [16]byte
-	dirty  C.int
-	after  [16]byte
-}{})
-var settingsDirtyWord = &settingsDirtyStorage.dirty
+import "unsafe"
 
 //export nox_settings_dirty_cell_409E40
-func nox_settings_dirty_cell_409E40() *C.int { return settingsDirtyWord }
-
-// Subflags and the settings dirty word use separate native DWORD cells.
-func settingFlagsNativeCell409E40(field int) unsafe.Pointer {
-	switch field {
-	case 0:
-		return unsafe.Pointer(&worldWordStorage.server_subflags)
-	case 1:
-		return unsafe.Pointer(settingsDirtyWord)
-	default:
-		panic("unknown setting flags field")
-	}
-}
+func nox_settings_dirty_cell_409E40() *C.int { return (*C.int)(unsafe.Pointer(settingsDirtyWord)) }
 
 func settingFlagsNativeCellWidth409E40(field int) uintptr {
 	switch field {
@@ -65,8 +41,4 @@ func settingFlagsNativeCellAlign409E40(field int) uintptr {
 	default:
 		panic("unknown setting flags field")
 	}
-}
-
-func settingFlagsNativeRefresh409E40() int32 {
-	return int32(sub_4D7EA0())
 }

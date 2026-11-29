@@ -27,7 +27,7 @@ func sub_512E80(value *C.wchar2_t) C.int {
 			*slot = unsafe.Pointer(value)
 		}
 		result = count + 1
-		worldWordStorage.script_pointer_word = C.uint(result)
+		worldWordStorage.script_pointer_word = uint32(result)
 	}
 	return C.int(int32(result - 1))
 }

@@ -32,3 +32,13 @@ func buffIterationNextNative424D20(buff int32) int32 {
 	}
 	return -1
 }
+
+// The extracted C scalar is independent of the raw blob at the same PE32
+// address. Keep its live owner while the table retains packed DWORD stride.
+func buffIterationCountScalar424CB0() int32 {
+	return int32(worldWordStorage.buff_iteration_count)
+}
+
+func unitBuffTestLegacy4FF350(unit *server.Object, buff int32) int32 {
+	return unit.UnitBuffTest4FF350(buff)
+}

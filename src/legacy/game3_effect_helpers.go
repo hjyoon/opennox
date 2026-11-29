@@ -229,7 +229,7 @@ func sub_4B7EE0(id C.short) {
 		*p = h.typeID("SummonEffect")
 	}
 	if worldWordStorage.map_effect_word_1313740 == 0 {
-		worldWordStorage.map_effect_word_1313740 = C.uint32_t(h.typeID("BlueSpark"))
+		worldWordStorage.map_effect_word_1313740 = h.typeID("BlueSpark")
 	}
 	for d := h.first(); d != nil; d = d.Next() {
 		if d.TypeIDVal == *p && d.UnionSummon().ID == uint16(id) {

@@ -332,7 +332,7 @@ func Get_nox_client_gui_flag_1556112() int {
 }
 
 func Set_dword_5d4594_1599628(v int) {
-	worldWordStorage.script_pointer_word = C.uint(v)
+	worldWordStorage.script_pointer_word = uint32(v)
 }
 
 func Sub_41E2F0() int {
@@ -418,7 +418,7 @@ func Set_dword_5d4594_527988(v int) {
 	clientUIWords.wol_status = C.uint(v)
 }
 func Set_dword_5d4594_10984(v int) {
-	worldWordStorage.settings_scalar = C.uint(v)
+	worldWordStorage.settings_scalar = uint32(v)
 }
 func Set_nox_alloc_screenParticles_806044(v unsafe.Pointer) {
 	legacyPointers.screenParticleAllocator = v
@@ -663,10 +663,10 @@ func Get_dword_8531A0_2572() uint32 {
 	return uint32(worldWordStorage.local_player_color)
 }
 func Get_dword_8531A0_2572_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&worldWordStorage.local_player_color))
+	return &worldWordStorage.local_player_color
 }
 func Set_dword_8531A0_2572(v uint32) {
-	worldWordStorage.local_player_color = C.uint(v)
+	worldWordStorage.local_player_color = uint32(v)
 }
 func Get_dword_5d4594_2488620() uint32 {
 	return uint32(worldWordStorage.object_trace_word)
@@ -683,7 +683,7 @@ func Get_dword_5d4594_2487804_ptr() *uint32 {
 }
 
 func Set_dword_5d4594_2488620(v uint32) {
-	worldWordStorage.object_trace_word = C.uint32_t(v)
+	worldWordStorage.object_trace_word = uint32(v)
 }
 func Get_dword_5d4594_608316() uint32 {
 	return uint32(legacyWords.dword_5d4594_608316)

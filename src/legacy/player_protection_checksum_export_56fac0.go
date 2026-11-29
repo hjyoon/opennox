@@ -24,12 +24,7 @@ func nox_xxx_protectionStringCRCLen_56FAE0(data *C.int, length C.uint) C.int {
 
 //export sub_56FB00
 func sub_56FB00(data *C.int, length C.uint, token C.int) C.int {
-	record := playerProtectionChecksumRecord(int32(token))
-	if record == nil {
-		return 0
-	}
-	checksum := uint32(nox_xxx_protectionStringCRCLen_56FAE0(data, length))
-	return C.int(bool2int(checksum^playerProtectionState.key == record.value))
+	return C.int(checkPlayerStringProtection(unsafe.Pointer(data), uint32(length), int32(token)))
 }
 
 //export sub_56FB60

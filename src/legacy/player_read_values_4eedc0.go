@@ -1,7 +1,5 @@
 package legacy
 
-import "C"
-
 import "github.com/opennox/opennox/v1/server"
 
 func playerReadValuesRuntime4EEDC0() server.PlayerReadValuesRuntime4EEDC0 {
@@ -18,10 +16,10 @@ func playerReadValuesRuntime4EEDC0() server.PlayerReadValuesRuntime4EEDC0 {
 			setPlayerProtectedStat(token, uint32(value))
 		},
 		WideLen: func(info *server.PlayerInfo) uint32 {
-			return uint32(nox_wcslen((*wchar2_t)(info.C())))
+			return uint32(legacyWideStringLength((*uint16)(info.C())))
 		},
 		ProtectName: func(info *server.PlayerInfo, size, token uint32) int32 {
-			return int32(sub_56FB00((*C.int)(info.C()), C.uint(size), C.int(token)))
+			return checkPlayerStringProtection(info.C(), size, int32(token))
 		},
 	}
 }

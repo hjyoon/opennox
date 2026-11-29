@@ -19,11 +19,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	Nox_server_questNextStageThreshold_4D74F0 func(lvl int32) int32
-	Sub_4D6F30                                func() int
-)
-
 //export nox_server_questNextStageThreshold_4D74F0
 func nox_server_questNextStageThreshold_4D74F0(lvl C.int) C.int {
 	return C.int(Nox_server_questNextStageThreshold_4D74F0(int32(lvl)))

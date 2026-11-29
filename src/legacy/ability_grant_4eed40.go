@@ -1,15 +1,5 @@
 package legacy
 
-/*
-#include <stdint.h>
-
-#include "ability_grant_4eed40.h"
-
-int nox_xxx_isQuest_4D6F50(void);
-int sub_4D6F70(void);
-*/
-import "C"
-
 import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
@@ -26,13 +16,13 @@ func abilityGivePlayerAllRuntime4EED40() server.AbilityGivePlayerAllRuntime4EED4
 			)
 		},
 		IsQuest: func() int32 {
-			return int32(nox_xxx_isQuest_4D6F50())
+			return int32(*legacyQuestStateWord(1556160))
 		},
 		QuestMode: func() int32 {
-			return int32(sub_4D6F70())
+			return int32(*legacyQuestStateWord(1556164))
 		},
 		RewardAbility: func(unit *server.Object, ability, rewardArg int32) {
-			_ = abilityRewardServLegacy4FB9C0(unit, ability, rewardArg)
+			_ = GetServer().AbilityRewardServ4FB9C0(unit, ability, rewardArg)
 		},
 	}
 }

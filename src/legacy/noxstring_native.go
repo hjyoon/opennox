@@ -282,11 +282,7 @@ func nox_wcscpy(dst *C.wchar2_t, src *C.nox_const_string_unit_t) *C.wchar2_t {
 
 //export nox_wcslen
 func nox_wcslen(text *C.nox_const_string_unit_t) C.size_t {
-	for i := uintptr(0); ; i++ {
-		if *wideStringUnit(text, i) == 0 {
-			return C.size_t(i)
-		}
-	}
+	return C.size_t(legacyWideStringLength((*uint16)(unsafe.Pointer(text))))
 }
 
 //export nox_wcsncpy

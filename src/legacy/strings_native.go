@@ -116,3 +116,11 @@ func GoWStringBytes(arr []byte) string {
 func CWLen(s string) int {
 	return len(utf16.Encode([]rune(s)))
 }
+
+func legacyWideStringLength(text *uint16) uintptr {
+	for i := uintptr(0); ; i++ {
+		if *(*uint16)(unsafe.Add(unsafe.Pointer(text), i*2)) == 0 {
+			return i
+		}
+	}
+}

@@ -8,12 +8,7 @@ import "C"
 
 import (
 	"github.com/opennox/libs/noxnet/netmsg"
-	"github.com/opennox/opennox/v1/common/memmap"
 )
-
-func legacyQuestStateWord(offset uintptr) *uint32 {
-	return memmap.PtrUint32(0x5D4594, offset)
-}
 
 func setLegacyQuestStateWord(offset uintptr, value C.int) C.int {
 	*legacyQuestStateWord(offset) = uint32(value)

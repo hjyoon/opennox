@@ -103,3 +103,15 @@ func Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(token uint32, index, level int
 func Nox_xxx_playerApplyProtectionCRC_56FD50(token uint32, levels unsafe.Pointer, count int) {
 	checkPlayerSpellProtection(int32(token), levels, int32(count))
 }
+
+func checkPlayerStringProtection(data unsafe.Pointer, length uint32, token int32) int32 {
+	record := playerProtectionChecksumRecord(token)
+	if record == nil {
+		return 0
+	}
+	var checksum uint32
+	if data != nil {
+		checksum = playerProtectionChecksumWords(data, uintptr(length>>2))
+	}
+	return int32(bool2int(checksum^playerProtectionState.key == record.value))
+}

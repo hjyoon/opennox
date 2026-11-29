@@ -3562,6 +3562,21 @@ close the menu and produce the same PNG as the focus allocation
 comparison. The cgo-disabled server reports 254 unresolved
 references across 205 names.
 
+### Player values, abilities, and mana recharge
+
+The original `4FD030` checks class bit 2 before forwarding the
+full signed recharge amount. The Go service preserves that gate and
+the C entry's result width. Player value refresh and ability grant
+now read the same quest state, UTF-16 length, and protection mask
+directly from Go.
+
+Strict tests pass the original Wizard level matrix, signed player
+levels, ability gating, and the signed recharge limits. In the
+Wizard replay, Haste and Protection from Fire both cast on the
+player and another unit. All four screens and both natural expiry
+checks pass. The cgo-disabled server reports 249 unresolved
+references across 203 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

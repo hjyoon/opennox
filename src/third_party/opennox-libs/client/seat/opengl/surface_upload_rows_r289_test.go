@@ -55,6 +55,9 @@ func TestSurfaceUpdatePacked16RowsAndUnpackStateR289(t *testing.T) {
 	if context.initialUnpack != 4 {
 		t.Fatalf("fresh context initial UNPACK_ALIGNMENT=%d, want observed default4", context.initialUnpack)
 	}
+	if err := gl.Init(); err != nil {
+		t.Fatalf("load OpenGL reference API: %v", err)
+	}
 	var backend Window
 	if err := backend.Init(slog.New(slog.NewTextHandler(io.Discard, nil))); err != nil {
 		t.Fatal(err)

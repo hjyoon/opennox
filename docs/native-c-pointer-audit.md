@@ -4311,6 +4311,18 @@ stock bank test played all 1,780 samples with OpenAL Soft's null output.
 All 44,663 submitted buffers were processed. The stock WWLOGO.VQA lifecycle
 and drain tests also passed with cgo disabled.
 
+### OpenGL platform calls without cgo
+
+The seat renderer loads its OpenGL 3.3 entry points in Go for the current
+platform context. Texture upload, packed pixel conversion, shader compilation,
+viewport, and buffer lifetimes use the original OpenGL types and values.
+The port retains Linux GLX, macOS OpenGL, and Windows WGL symbol lookup.
+
+Go 1.27.4 with `checkptr=2` passed all 36 packed-image upload and pixel-store
+cases in a real macOS OpenGL context. The renderer also presented a frame
+through an SDL2 OpenGL window in a Go-only binary. The desktop smoke
+program cross-compiled with cgo disabled on seven OS/architecture targets.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

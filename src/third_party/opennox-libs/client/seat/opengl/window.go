@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/go-gl/gl/v3.3-core/gl"
+	gl "github.com/opennox/libs/client/seat/internal/glapi"
 )
 
 //go:embed shaders/screen.vert
@@ -89,9 +89,8 @@ func (win *Window) compileShader(typ uint32, src string) (uint32, error) {
 		src += "\x00"
 	}
 	s := gl.CreateShader(typ)
-	cstr, free := gl.Strs(src)
-	gl.ShaderSource(s, 1, cstr, nil)
-	free()
+	cstr := gl.Str(src)
+	gl.ShaderSource(s, 1, &cstr, nil)
 	gl.CompileShader(s)
 	var st int32
 	gl.GetShaderiv(s, gl.COMPILE_STATUS, &st)

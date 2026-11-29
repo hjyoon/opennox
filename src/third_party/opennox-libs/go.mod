@@ -1,10 +1,9 @@
 module github.com/opennox/libs
 
-go 1.22.0
-
-toolchain go1.23.3
+go 1.27.4
 
 require (
+	github.com/ebitengine/purego v0.11.3
 	github.com/go-gl/gl v0.0.0-20211210172815-726fda9656d6
 	github.com/go-gl/glfw/v3.3/glfw v0.0.0-20240118000515-a250818d05e3
 	github.com/go-gl/mathgl v1.2.0

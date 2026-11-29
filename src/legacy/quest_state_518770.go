@@ -26,7 +26,7 @@ func sub_518770() C.int {
 
 //export nox_xxx_getQuestStage_51A930
 func nox_xxx_getQuestStage_51A930() C.int {
-	return C.int(memmap.Uint32(0x5D4594, 2388660))
+	return C.int(questGroup51A930())
 }
 
 //export sub_51A940

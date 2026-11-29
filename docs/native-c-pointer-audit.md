@@ -4438,6 +4438,12 @@ The common initializer installs the shared modifier, audio, configuration, objec
 
 An executable Go-only probe resolved all 94 callback relocations and the three audio and module owners. The strict native fixtures and stock-data client passed the audio, monster, server-options, and save-state checks described above. The standalone legacy package builds with cgo disabled using Go 1.27.4.
 
+### Go object creation and initialization registration
+
+Eight object creation handlers and sixteen initialization entries register in both build modes. Monster and Shopkeeper initialization share the same identity and preserve their distinct data sizes. Gold and the rest of the C entries retain their addresses, pointer arguments, and return contracts. Monster generator initialization reads the live Quest group directly.
+
+Strict ABI tests covered armor, weapons, monster and player initialization, and the original native record sizes. The stock gameplay runs created and used native chests, crates, barrels, polyps, boulders, and monster generators.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

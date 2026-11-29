@@ -26,9 +26,6 @@ func nox_server_questNextStageThreshold_4D74F0(lvl C.int) C.int {
 
 //export sub_4D6F30
 func sub_4D6F30() int32 { return int32(Sub_4D6F30()) }
-func Nox_xxx_getQuestStage_51A930() int {
-	return int(nox_xxx_getQuestStage_51A930())
-}
 func Sub_4E3DD0() {
 	questHealthScaleCall4E3DD0()
 }

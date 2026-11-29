@@ -18,67 +18,36 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	objectHasSyncData = func(obj *server.Object, key uint32) bool {
-		return obj.HasSyncData(key)
-	}
-)
-
 func init() {
 	server.DefaultDamage = C.nox_xxx_damageDefaultProc_4E0B30_go
 	server.DefaultDamageSound = C.nox_xxx_soundDefaultDamageSound_532E20
 	server.DefaultXfer = C.nox_xxx_XFerDefault_4F49A0
+}
 
-	server.RegisterObjectCreateGo("MonsterCreate", C.nox_xxx_monsterCreateFn_54C480, func(obj *server.Object) {
-		Nox_xxx_monsterCreateFn_54C480(obj)
-	})
-	server.RegisterObjectCreateGo("ArmorCreate", C.sub_54C950, func(obj *server.Object) {
-		armorCreateCall54C950(obj)
-	})
-	server.RegisterObjectCreateGo("WeaponCreate", C.nox_xxx_createWeapon_54C710, func(obj *server.Object) {
-		weaponCreateCall54C710(obj)
-	})
-	server.RegisterObjectCreateGo("ObeliskCreate", C.nox_xxx_createFnObelisk_54CA10, server.ObeliskCreateNative54CA10)
-	server.RegisterObjectCreateGo("AnimCreate", C.nox_xxx_createFnAnim_54CA50, server.AnimCreateNative54CA50)
-	server.RegisterObjectCreateGo("TriggerCreate", C.nox_xxx_createTrigger_54CA60, server.TriggerCreateNative54CA60)
-	server.RegisterObjectCreateGo("MonsterGeneratorCreate", C.nox_xxx_createMonsterGen_54CA90, server.MonsterGeneratorCreateNative54CA90)
-	server.RegisterObjectCreateGo("RewardMarkerCreate", C.nox_xxx_createRewardMarker_54CAC0, server.RewardMarkerCreateNative54CAC0)
-
-	monsterInit := func(obj *server.Object) { monsterInitCall4F0040(obj) }
-	server.RegisterObjectInitGo("MonsterInit", C.nox_xxx_unitMonsterInit_4F0040, monsterInit, 0)
-	server.RegisterObjectInitGo("PlayerInit", C.nox_xxx_unitInitPlayer_4EFE80, func(obj *server.Object) {
-		_ = playerUnitInitCall4EFE80(obj)
-	}, 0)
-	server.RegisterObjectInitGo("ProjectileInit", C.nox_xxx_unitProjectileInit_4F0380, projectileInitCall4F0380, 0)
-	server.RegisterObjectInitGo("GruntInit", C.nox_xxx_unitGruntInit_4F0360, gruntInitCall4F0360, 0)
-	server.RegisterObjectInitGo("SkeletonInit", C.nox_xxx_unitSkeletonInit_4F0370, skeletonInitCall4F0370, 0)
-	server.RegisterObjectInitGo("SparkInit", C.nox_xxx_unitSparkInit_4F0390, func(obj *server.Object) {
-		_ = sparkInitCall4F0390(obj)
-	}, 0)
-	server.RegisterObjectInitGo("FrogInit", C.nox_xxx_initFrog_4F03B0, func(obj *server.Object) {
-		_ = frogInitCall4F03B0(obj)
-	}, 0)
-	server.RegisterObjectInitGo("ChestInit", C.nox_xxx_initChest_4F0400, chestInitCall4F0400, 0)
-	server.RegisterObjectInitGo("BoulderInit", C.nox_xxx_unitBoulderInit_4F0420, func(obj *server.Object) {
-		_ = boulderInitCall4F0420(obj)
-	}, 0)
-	server.RegisterObjectInitGo("TowerInit", C.nox_xxx_unitTowerInit_4F0440, towerInitCall4F0440, 0)
-	server.RegisterObjectInitGo("BreakInit", C.nox_xxx_breakInit_4F0570, breakInitCall4F0570, 0)
-	server.RegisterObjectInitGo("MonsterGeneratorInit", C.nox_xxx_unitInitGenerator_4F0590, func(obj *server.Object) {
-		_ = monsterGeneratorInitCall4F0590(obj, func() uint32 {
-			return uint32(Nox_xxx_getQuestStage_51A930())
-		})
-	}, 0)
-	server.RegisterObjectInitGo("ShopkeeperInit", C.nox_xxx_unitMonsterInit_4F0040, monsterInit, unsafe.Sizeof(server.ShopkeeperInitData{}))
-	server.RegisterObjectInitGo("SkullInit", C.nox_xxx_unitSkullInit_4F0450, func(obj *server.Object) {
-		_ = skullInitCall4F0450(obj)
-	}, unsafe.Sizeof(server.DirectionInitData{}))
-	server.RegisterObjectInitGo("DirectionInit", C.sub_4F0490, func(obj *server.Object) {
-		_ = directionInitCall4F0490(obj)
-	}, unsafe.Sizeof(server.DirectionInitData{}))
-	server.RegisterObjectInitGo("GoldInit", C.nox_xxx_unitInitGold_4F04B0, func(obj *server.Object) {
-		_ = goldInitCall4F04B0(obj)
-	}, unsafe.Sizeof(server.GoldInitData{}))
+var objectCreationIDs = objectCreationIdentities{
+	createMonster:          C.nox_xxx_monsterCreateFn_54C480,
+	createArmor:            C.sub_54C950,
+	createWeapon:           C.nox_xxx_createWeapon_54C710,
+	createObelisk:          C.nox_xxx_createFnObelisk_54CA10,
+	createAnim:             C.nox_xxx_createFnAnim_54CA50,
+	createTrigger:          C.nox_xxx_createTrigger_54CA60,
+	createMonsterGenerator: C.nox_xxx_createMonsterGen_54CA90,
+	createRewardMarker:     C.nox_xxx_createRewardMarker_54CAC0,
+	initMonster:            C.nox_xxx_unitMonsterInit_4F0040,
+	initPlayer:             C.nox_xxx_unitInitPlayer_4EFE80,
+	initProjectile:         C.nox_xxx_unitProjectileInit_4F0380,
+	initGrunt:              C.nox_xxx_unitGruntInit_4F0360,
+	initSkeleton:           C.nox_xxx_unitSkeletonInit_4F0370,
+	initSpark:              C.nox_xxx_unitSparkInit_4F0390,
+	initFrog:               C.nox_xxx_initFrog_4F03B0,
+	initChest:              C.nox_xxx_initChest_4F0400,
+	initBoulder:            C.nox_xxx_unitBoulderInit_4F0420,
+	initTower:              C.nox_xxx_unitTowerInit_4F0440,
+	initBreak:              C.nox_xxx_breakInit_4F0570,
+	initMonsterGenerator:   C.nox_xxx_unitInitGenerator_4F0590,
+	initSkull:              C.nox_xxx_unitSkullInit_4F0450,
+	initDirection:          C.sub_4F0490,
+	initGold:               C.nox_xxx_unitInitGold_4F04B0,
 }
 
 //export nox_xxx_unitDefGetCount_4E3AC0
@@ -194,9 +163,6 @@ func sub_415EC0(a1 *C.char) int32 {
 
 func Get_nox_xxx_XFerInvLight_4F5AA0() unsafe.Pointer {
 	return unsafe.Pointer(C.nox_xxx_XFerInvLight_4F5AA0)
-}
-func Get_nox_xxx_unitInitGold_4F04B0() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_unitInitGold_4F04B0)
 }
 func Nox_call_objectType_new_go(a1 unsafe.Pointer, a2 *server.Object) {
 	callObjectTypeConstructor(a1, asObjectC(a2))

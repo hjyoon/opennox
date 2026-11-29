@@ -1,0 +1,46 @@
+package legacy
+
+import "unsafe"
+
+type audioDeviceCallbackIdentities struct {
+	createVoice    unsafe.Pointer
+	destroyVoice   unsafe.Pointer
+	playVoice      unsafe.Pointer
+	stopVoice      unsafe.Pointer
+	pauseVoice     unsafe.Pointer
+	resumeVoice    unsafe.Pointer
+	voiceStatus    unsafe.Pointer
+	refreshVoice   unsafe.Pointer
+	restartVoice   unsafe.Pointer
+	createDevice   unsafe.Pointer
+	destroyDevice  unsafe.Pointer
+	createContext  unsafe.Pointer
+	destroyContext unsafe.Pointer
+}
+
+var audioDeviceCallbacks = map[unsafe.Pointer]func(unsafe.Pointer) int32{
+	audioDeviceIDs.createVoice:    func(p unsafe.Pointer) int32 { return int32(Sub_43EC30(p)) },
+	audioDeviceIDs.destroyVoice:   func(p unsafe.Pointer) int32 { return int32(Sub_43ECB0(p)) },
+	audioDeviceIDs.playVoice:      func(p unsafe.Pointer) int32 { return int32(Sub_43ED00(p)) },
+	audioDeviceIDs.stopVoice:      func(p unsafe.Pointer) int32 { return int32(Sub_43EFD0(p)) },
+	audioDeviceIDs.pauseVoice:     audioDeviceStopVoice43F010,
+	audioDeviceIDs.resumeVoice:    audioDeviceUnsupported43F030,
+	audioDeviceIDs.voiceStatus:    audioDeviceNoop,
+	audioDeviceIDs.refreshVoice:   func(p unsafe.Pointer) int32 { return int32(Sub_43F060(p)) },
+	audioDeviceIDs.restartVoice:   audioDeviceNoop,
+	audioDeviceIDs.createDevice:   func(p unsafe.Pointer) int32 { return int32(Sub_43E940(p)) },
+	audioDeviceIDs.destroyDevice:  func(unsafe.Pointer) int32 { Sub_43E9F0(); return 0 },
+	audioDeviceIDs.createContext:  func(p unsafe.Pointer) int32 { return int32(Sub_43EA20(p)) },
+	audioDeviceIDs.destroyContext: func(unsafe.Pointer) int32 { return int32(Sub_43EC10()) },
+}
+
+func audioDeviceStopVoice43F010(p unsafe.Pointer) int32 {
+	(*AudioVoiceNative)(p).Sample.Smp.Stop()
+	return 0
+}
+
+func audioDeviceUnsupported43F030(unsafe.Pointer) int32 {
+	panic("abort")
+}
+
+func audioDeviceNoop(unsafe.Pointer) int32 { return 0 }

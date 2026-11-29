@@ -4396,6 +4396,12 @@ The monster.bin reader, definition store, direct loader and lookup, and 26 strik
 
 Strict native tests covered monster.bin reference records, strike and death classification, original die callbacks, and linked production death effects. The stock client exercised all four Skeleton death entries, produced 52 visible bones, and verified the expected sound events.
 
+### Go audio device callback dispatch
+
+Thirteen audio class and channel callbacks now dispatch directly to Go through the same identity table used at startup. The existing C entry addresses remain available for ABI consumers. Device and context construction preserve their signed result, and teardown preserves the callback order and voice cleanup. The reserved resume entry keeps its existing abort behavior.
+
+Go 1.27.4 strict native audio context, source, producer, and effects tests passed. The stock ambient sound scenario used OpenAL and exercised playback, stop, and cleanup.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

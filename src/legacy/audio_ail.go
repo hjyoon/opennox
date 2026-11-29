@@ -46,17 +46,17 @@ func sub_43E910(_ C.int) { setAudioFocusPaused(false) }
 
 //export sub_43F050
 func sub_43F050() C.int {
-	return 0
+	return C.int(audioDeviceNoop(nil))
 }
 
 //export sub_43F0D0
 func sub_43F0D0() C.int {
-	return 0
+	return C.int(audioDeviceNoop(nil))
 }
 
 //export sub_43F030
-func sub_43F030(a1 C.int) C.int {
-	panic("abort")
+func sub_43F030(_ C.int) C.int {
+	return C.int(audioDeviceUnsupported43F030(nil))
 }
 
 //export AIL_set_stream_volume
@@ -95,9 +95,7 @@ func AIL_sample_user_data(s C.HSAMPLE) unsafe.Pointer {
 
 //export sub_43F010
 func sub_43F010(a1 unsafe.Pointer) C.int {
-	p := (*AudioVoiceNative)(a1).Sample
-	p.Smp.Stop()
-	return 0
+	return C.int(audioDeviceStopVoice43F010(a1))
 }
 
 //export sub_43EA20

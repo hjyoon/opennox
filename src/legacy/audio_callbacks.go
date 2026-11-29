@@ -23,13 +23,20 @@ func audioNativeCall(callback, object unsafe.Pointer) int32 {
 		return sub_4BD9B0Native(object)
 	case audioCallbackIdentities[3]:
 		return sub_4873C0Native(object)
-	default:
-		return callForeignAudio(callback, object)
 	}
+	if fn := audioDeviceCallbacks[callback]; fn != nil {
+		return fn(object)
+	}
+	return callForeignAudio(callback, object)
 }
 
 func audioNativeVoid(callback, object unsafe.Pointer) {
-	if callback != nil {
-		callForeignAudioVoid(callback, object)
+	if callback == nil {
+		return
 	}
+	if fn := audioDeviceCallbacks[callback]; fn != nil {
+		fn(object)
+		return
+	}
+	callForeignAudioVoid(callback, object)
 }

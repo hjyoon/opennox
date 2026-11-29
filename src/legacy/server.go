@@ -164,18 +164,6 @@ func Sub_4D76F0() int {
 func Sub_4D76E0(a1 int) {
 	sub_4D76E0(C.int(a1))
 }
-func Sub_455C10() {
-	C.sub_455C10()
-}
-func Sub_455A50(a1 int) int {
-	return int(C.sub_455A50(C.char(a1)))
-}
-func Sub_456050() {
-	C.sub_456050()
-}
-func Sub_455F60() {
-	C.sub_455F60()
-}
 
 func Nox_xxx_mapInfoSetCapflag_417EA0() int {
 	return int(C.nox_xxx_mapInfoSetCapflag_417EA0())

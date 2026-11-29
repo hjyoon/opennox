@@ -4857,6 +4857,14 @@ official WOL record reads the same mode flags and writes the original
 native-width pointer fields. Strict Go 1.27.4 tests cover reconnect frame
 rollover, the WOL record, and the global record layout and bounded reads.
 
+### Go CTF and FlagBall HUD
+
+The objective summaries use the Go window, image, text, and team APIs.
+Native draw entries keep their addresses and bind to the same callbacks.
+The archived no-render and existing-window cases pass, and the stock
+FlagBall scenario completed with all three expected images and both
+charges removing 150 HP from the target.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

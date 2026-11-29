@@ -415,12 +415,6 @@ func Sub_4264D0() {
 func Sub_426060() {
 	sub_426060()
 }
-func Sub_455C30() int {
-	return int(C.sub_455C30())
-}
-func Sub_456070() int {
-	return int(C.sub_456070())
-}
 func Nox_xxx_guiHealthManaInit_4714E0() int {
 	return int(nox_xxx_guiHealthManaInit_4714E0())
 }
@@ -566,12 +560,6 @@ func Sub_4C34A0() {
 }
 func Sub_445770() {
 	C.sub_445770()
-}
-func Sub_456240() {
-	C.sub_456240()
-}
-func Sub_455EE0() {
-	C.sub_455EE0()
 }
 func Sub_4505E0() {
 	C.sub_4505E0()

@@ -2893,10 +2893,20 @@ Both native Windows archive jobs in that replay built and bundled all
 six products. The two dedicated servers on each architecture completed
 the help command. All four client variants on each architecture reached
 the 25-second timeout with empty captured output, including the
-initialization trace. Startup of the bundled Windows clients remains
-unverified.
+initialization trace.
 [Windows AMD64 job](https://github.com/hjyoon/opennox/actions/runs/46271888343/job/141374419158)
 [Windows ARM64 job](https://github.com/hjyoon/opennox/actions/runs/46271888343/job/141374419103)
+
+Both retained packages contained `sdl2-compat` as `SDL2.dll`. It loads
+`SDL3.dll` at runtime, so the PE import scan missed that dependency.
+The packaging change at `5fb05968d` explicitly selects the compatibility
+library and includes SDL3 and its import closure. Native repackaging of
+the retained executables added `SDL3.dll` and `libiconv-2.dll`. All six
+products on each architecture completed the help command from an
+extracted ZIP without relinking the executables.
+[SDL2 compatibility layer](https://github.com/libsdl-org/sdl2-compat)
+[Windows AMD64 replay](https://github.com/hjyoon/opennox/actions/runs/46278000047/job/141393538681)
+[Windows ARM64 replay](https://github.com/hjyoon/opennox/actions/runs/46278000047/job/141393538674)
 
 ### Earned campaign replay of the item effect changes
 

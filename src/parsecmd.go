@@ -49,10 +49,10 @@ var (
 			setEnableFrameLimit(true)
 			return true
 		}},
-		{Token: "lessons", HelpID: "setlessonshelp", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_lessons)},
+		{Token: "lessons", HelpID: "setlessonshelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetLessons)},
 		{Token: "monsters", HelpID: "setmnstrshelp", Flags: console.Server | console.Cheat, Func: consoleSetMonsters},
 		{Token: "name", HelpID: "setnamehelp", Flags: console.Server, Func: consoleSetName},
-		{Token: "netdebug", HelpID: "setnetdebughelp", Flags: console.ClientServer | console.Cheat, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_net_debug)},
+		{Token: "netdebug", HelpID: "setnetdebughelp", Flags: console.ClientServer | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetNetDebug)},
 		{Token: "ob", HelpID: "setobshelp", Flags: console.ClientServer | console.Cheat, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			cur := console.CurCommand(ctx)
 			s := c.Strings().GetStringInFile("processingobs", "parsecmd.c")
@@ -64,7 +64,7 @@ var (
 			}
 			return true
 		}},
-		{Token: "players", HelpID: "setplayershelp", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_players)},
+		{Token: "players", HelpID: "setplayershelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetPlayers)},
 		{Token: "quality", HelpID: "setqualityhelp", Flags: console.ClientServer, Sub: []*console.Command{
 			{Token: "modem", HelpID: "setqualmodemhelp", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_qual_modem)},
 			{Token: "isdn", HelpID: "setqualisdnhelp", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_qual_isdn)},
@@ -79,11 +79,11 @@ var (
 			return true
 		}},
 		{Token: "spell", HelpID: "setspellhelp", Flags: console.Server, Func: consoleSetSpell},
-		{Token: "spellpoints", HelpID: "setspellptshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_spellpts)},
-		{Token: "staffs", HelpID: "setstaffshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_staffs)},
+		{Token: "spellpoints", HelpID: "setspellptshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleUnavailable)},
+		{Token: "staffs", HelpID: "setstaffshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetStaffs)},
 		{Token: "sysop", HelpID: "setsysophelp", Flags: console.Server, Func: consoleSetSysop},
-		{Token: "time", HelpID: "settimehelp", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_time)},
-		{Token: "weapons", HelpID: "setweaponshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_weapons)},
+		{Token: "time", HelpID: "settimehelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetTime)},
+		{Token: "weapons", HelpID: "setweaponshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetWeapons)},
 		{Token: "team", HelpID: "officialonly", Flags: console.Server | console.Cheat | console.FlagDedicated, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_offonly1)},
 		{Token: "mode", HelpID: "officialonly", Flags: console.Server | console.Cheat | console.FlagDedicated, Func: consoleDedicatedOnly(consoleSetMode)},
 	}}
@@ -95,7 +95,7 @@ var (
 			setEnableFrameLimit(false)
 			return true
 		}},
-		{Token: "netdebug", HelpID: "unsetnetdebug", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_unset_net_debug)},
+		{Token: "netdebug", HelpID: "unsetnetdebug", Flags: console.ClientServer, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleUnsetNetDebug)},
 	}}
 	noxCmdShow = &console.Command{Token: "show", HelpID: "showhelp", Flags: console.ClientServer, Sub: []*console.Command{
 		{
@@ -110,23 +110,23 @@ var (
 			},
 		},
 		{Token: "motd", HelpID: "showmotdhelp", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_show_motd)},
-		{Token: "rank", HelpID: "showrankhelp", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_show_rank)},
+		{Token: "rank", HelpID: "showrankhelp", Flags: console.ClientServer, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowRank)},
 		{Token: "ai", HelpID: "showaihelp", Flags: console.Server | console.Cheat, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			noxflags.ToggleEngine(noxflags.EngineShowAI)
 			return true
 		}},
-		{Token: "info", HelpID: "showinfohelp", Flags: console.ClientServer | console.NoHelp, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_show_info)},
-		{Token: "mem", HelpID: "showmemhelp", Flags: console.ClientServer | console.Cheat, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_show_mem)},
+		{Token: "info", HelpID: "showinfohelp", Flags: console.ClientServer | console.NoHelp, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowInfo)},
+		{Token: "mem", HelpID: "showmemhelp", Flags: console.ClientServer | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowMem)},
 		{Token: "netstat", HelpID: "shownetstathelp", Flags: console.ClientServer, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			noxClient.guiFPS.sub_470A60()
 			return true
 		}},
-		{Token: "seq", HelpID: "showseqhelp", Flags: console.ClientServer | console.Cheat, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_show_seq)},
+		{Token: "seq", HelpID: "showseqhelp", Flags: console.ClientServer | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowSequence)},
 	}}
 	noxCmdCheat = &console.Command{Token: "cheat", HelpID: "cheathelp", Flags: console.Server | console.Cheat, Sub: []*console.Command{
 		{Token: "ability", HelpID: "cheatabilityhelp", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_cheat_ability)},
 		{Token: "level", HelpID: "cheatlevelhelp", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_cheat_level)},
-		{Token: "re-enter", HelpID: "", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_reenter)},
+		{Token: "re-enter", HelpID: "", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleReenter)},
 	}}
 	noxCommands = []*console.Command{
 		noxCmdList,
@@ -135,8 +135,8 @@ var (
 		noxCmdShow,
 		noxCmdCheat,
 		{Token: "allow", HelpID: "allowhelp", Flags: console.Server, Sub: []*console.Command{
-			{Token: "user", HelpID: "allowuserhelp", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_allow_user)},
-			{Token: "IP", HelpID: "allowiphelp", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_allow_ip)},
+			{Token: "user", HelpID: "allowuserhelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleUnavailable)},
+			{Token: "IP", HelpID: "allowiphelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleUnavailable)},
 		}},
 		{Token: "audtest", HelpID: "sethelp", Flags: console.ClientServer, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			return true
@@ -178,6 +178,6 @@ var (
 			return true
 		}},
 		{Token: "unmute", HelpID: "unmutehelp", Flags: console.ClientServer, Func: consoleUnmute},
-		{Token: "window", HelpID: "windowhelp", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_window)},
+		{Token: "window", HelpID: "windowhelp", Flags: console.ClientServer, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleWindow)},
 	}
 )

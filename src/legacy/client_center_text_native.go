@@ -7,11 +7,7 @@ package legacy
 */
 import "C"
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-)
+import "unsafe"
 
 func init() {
 	centerMessageMemory = game1CenterMemory
@@ -36,17 +32,5 @@ func centerMessageWithName(format, name *wchar2_t) {
 
 //export sub_409FB0_settings
 func sub_409FB0_settings(mode C.short, limit C.ushort) {
-	index := sub_409A70(mode)
-	cell := memmap.PtrUint16(0x5D4594, 3488+2*uintptr(index))
-	if *cell == uint16(limit) {
-		return
-	}
-	limit = min(999, limit)
-	*cell = uint16(limit)
-	nox_server_gameSettingsUpdated_40A670()
-	if nox_client_isConnected_43C700() != 0 {
-		format := nox_strman_loadString_40F1D0(internCStr("parsecmd.c:lessonsset"), nil,
-			internCStr(`C:\NoxPost\src\Common\System\settings.c`), 389)
-		centerMessageWithNumber(format, C.int(limit))
-	}
+	setLessons409FB0(int16(mode), uint16(limit))
 }

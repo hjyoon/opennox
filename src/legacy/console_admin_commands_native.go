@@ -38,14 +38,12 @@ func nox_cmd_ban(i, n C.int, tokens **C.wchar2_t) C.int {
 
 //export nox_cmd_allow_user
 func nox_cmd_allow_user(i, n C.int, tokens **C.wchar2_t) C.int {
-	consolePrintRed(consoleLegacyString("notyetimplemented", 3698))
-	return 1
+	return callNativeConsoleCommand(ConsoleUnavailable, i, n, tokens)
 }
 
 //export nox_cmd_allow_ip
 func nox_cmd_allow_ip(i, n C.int, tokens **C.wchar2_t) C.int {
-	consolePrintRed(consoleLegacyString("notyetimplemented", 3704))
-	return 1
+	return callNativeConsoleCommand(ConsoleUnavailable, i, n, tokens)
 }
 
 //export nox_cmd_kick

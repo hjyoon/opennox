@@ -4750,6 +4750,17 @@ Go 1.27.4 verified the original forward-difference table and native ray
 payloads. The stock Chain Lightning and Plasma sessions exercised spell
 effects and client rendering.
 
+### Go console settings and information commands
+
+Sixteen console registrations dispatch directly to Go. The shared
+handlers preserve argument positions, UTF-16 token termination, host
+long parsing, settings widths, equipment masks and message formatting.
+The same handlers serve the native command entry points.
+
+Go 1.27.4 strict console, settings and numeric parsing tests passed.
+The stock host exercised the console through F1, text entry and Enter,
+including the equipment rule switches and player-limit update.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

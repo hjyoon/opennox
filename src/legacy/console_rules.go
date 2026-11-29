@@ -1,0 +1,213 @@
+package legacy
+
+import (
+	"context"
+	"runtime"
+	"strconv"
+	"strings"
+	"unicode/utf16"
+	"unsafe"
+
+	"github.com/opennox/libs/console"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+type consoleCommand func(index, count int, token func(int) *uint16) bool
+
+// BindConsoleCommand preserves the legacy full token array and absolute indexes.
+func BindConsoleCommand(command consoleCommand) console.CommandLegacyFunc {
+	return func(_ context.Context, _ *console.Console, index int, tokens []string) bool {
+		return command(index, len(tokens), func(i int) *uint16 {
+			return &append(utf16.Encode([]rune(tokens[i])), 0)[0]
+		})
+	}
+}
+
+func consoleCommandDecimal(token *uint16) int64 {
+	bits := uintptr(strconv.IntSize)
+	if runtime.GOOS == "windows" {
+		bits = 32
+	}
+	value, _, _ := scanLegacyLongWidth(token, 10, legacyLongPrefixes{}, bits)
+	return value
+}
+
+func consoleCommandString(key string) *uint16 {
+	return loadLocalizedString(key, `C:\NoxPost\src\Client\System\parsecmd.c`)
+}
+
+func printConsoleCommand(format *uint16, values ...formatValue) {
+	var text [512]uint16
+	formatWithArgs(&text[0], uintptr(len(text)-1), format, formatArguments{values: values})
+	GetConsole().Print(console.ColorRed, alloc.GoString16S(text[:]))
+}
+
+func centerConsoleNumber(format *uint16, value int32) {
+	var text [centerMessageWords]uint16
+	values := [...]formatValue{{number: value}}
+	formatWithArgs(&text[0], uintptr(len(text)-1), format, formatArguments{values: values[:]})
+	printCenteredText445490(&text[0])
+}
+
+func ConsoleSetNetDebug(_, count int, _ func(int) *uint16) bool {
+	if count != 2 {
+		return false
+	}
+	noxflags.SetEngine(noxflags.EngineNetDebug)
+	return true
+}
+
+func ConsoleUnsetNetDebug(_, count int, _ func(int) *uint16) bool {
+	if count != 2 {
+		return false
+	}
+	noxflags.UnsetEngine(noxflags.EngineNetDebug)
+	return true
+}
+
+func ConsoleShowInfo(_, _ int, _ func(int) *uint16) bool {
+	Nox_xxx_clientPlaySoundSpecial_452D80(921, 100)
+	toggleConsoleInfo435F60()
+	return true
+}
+
+func toggleConsoleInfo435F60() int32 {
+	store := &legacyWords.dword_5d4594_811904
+	*store = 1 - *store
+	return int32(*store)
+}
+
+func ConsoleShowMem(_, _ int, _ func(int) *uint16) bool {
+	headSettingsPath409470()
+	memDumpNative413E30()
+	return true
+}
+
+func ConsoleShowRank(_, _ int, _ func(int) *uint16) bool {
+	if noxflags.HasGame(noxflags.GameOnline) {
+		Sub_4703F0()
+	}
+	return true
+}
+
+func ConsoleShowSequence(_, count int, _ func(int) *uint16) bool {
+	// The original callback accepts only the command name and subcommand.
+	return count == 2
+}
+
+func ConsoleWindow(index, count int, token func(int) *uint16) bool {
+	if count > 1 {
+		text := token(index)
+		value := int(int32(consoleCommandDecimal(text)))
+		if *text == '+' || *text == '-' {
+			Nox_draw_setCutSize_476700(0, value)
+		} else {
+			Nox_draw_setCutSize_476700(value, 0)
+		}
+	}
+	return true
+}
+
+func consoleSettingsModeValue(settings unsafe.Pointer) int16 {
+	return int16((*server.Settings2)(settings).Field52)
+}
+
+func ConsoleSetTime(_, count int, token func(int) *uint16) bool {
+	if count != 3 {
+		return false
+	}
+	settings := sub4165B0Native()
+	if text := token(2); text != nil {
+		time := byte(consoleCommandDecimal(text))
+		GetServer().Sub40A040settings(int(consoleSettingsModeValue(settings)), int(time))
+	}
+	return true
+}
+
+func ConsoleSetLessons(_, count int, token func(int) *uint16) bool {
+	if count != 3 {
+		return false
+	}
+	text := token(2)
+	settings := sub4165B0Native()
+	if text != nil {
+		setLessons409FB0(consoleSettingsModeValue(settings), uint16(consoleCommandDecimal(text)))
+	}
+	return true
+}
+
+func setLessons409FB0(mode int16, limit uint16) {
+	index := sub409A70Native(mode)
+	cell := memmap.PtrUint16(0x5D4594, 3488+2*uintptr(index))
+	if *cell == limit {
+		return
+	}
+	limit = min(999, limit)
+	*cell = limit
+	Nox_server_gameSettingsUpdated_40A670()
+	if Nox_client_isConnected() {
+		format := loadLocalizedString("parsecmd.c:lessonsset", `C:\NoxPost\src\Common\System\settings.c`)
+		centerConsoleNumber(format, int32(limit))
+	}
+}
+
+func ConsoleReenter(_, _ int, _ func(int) *uint16) bool {
+	if !noxflags.HasGame(noxflags.GameOnline) {
+		sub40AA60Native(1)
+	}
+	return true
+}
+
+func setConsoleEquipmentRule(token *uint16, bit int32, label string) bool {
+	var state string
+	switch strings.ToLower(alloc.GoString16(token)) {
+	case "on":
+		sub409E70Native(bit)
+		state = "cmd_token:on"
+	case "off":
+		sub409EC0Native(bit)
+		state = "cmd_token:off"
+	default:
+		return false
+	}
+	Nox_server_gameSettingsUpdated_40A670()
+	value := consoleCommandString(state)
+	format := consoleCommandString(label)
+	printConsoleCommand(format, formatValue{text: unsafe.Pointer(value)})
+	return true
+}
+
+func ConsoleSetWeapons(index, count int, token func(int) *uint16) bool {
+	return count == 3 && setConsoleEquipmentRule(token(index), 1, "weapons")
+}
+
+func ConsoleSetStaffs(index, count int, token func(int) *uint16) bool {
+	return count == 3 && setConsoleEquipmentRule(token(index), 16, "staffs")
+}
+
+func ConsoleSetPlayers(_, count int, token func(int) *uint16) bool {
+	if count != 3 {
+		return false
+	}
+	var limit int
+	if text := token(2); text != nil {
+		limit = min(999, max(0, int(int32(consoleCommandDecimal(text)))))
+		if Nox_xxx_servGetPlrLimit_409FA0() == limit {
+			return true
+		}
+		Nox_xxx_servSetPlrLimit_409F80(limit)
+		if accessListRefreshUI416720 != nil {
+			accessListRefreshUI416720()
+		}
+	}
+	centerConsoleNumber(consoleCommandString("playersset"), int32(limit))
+	return true
+}
+
+func ConsoleUnavailable(_, _ int, _ func(int) *uint16) bool {
+	printConsoleCommand(consoleCommandString("notyetimplemented"))
+	return true
+}

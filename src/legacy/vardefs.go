@@ -39,9 +39,7 @@ func Get_nox_server_kickQuestPlayerMinVotes_229992() int {
 
 //export sub_435F60
 func sub_435F60() C.int {
-	value := 1 - legacyWords.dword_5d4594_811904
-	legacyWords.dword_5d4594_811904 = value
-	return C.int(value)
+	return C.int(toggleConsoleInfo435F60())
 }
 
 func Get_nox_alloc_chat_1197364() unsafe.Pointer {

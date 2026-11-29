@@ -5059,6 +5059,10 @@ The script merge accepts Go binary files and preserves the original bytecode ope
 
 Prefab script names are qualified in Go before the temporary blob is installed. Object and waypoint callback names use the same qualifier and preserve the original order of live successor reads, integer widths and name bounds.
 
+### AreaMap prefab placement
+
+The Go placement pipeline reads the selected archive entry, computes its offset in the original order, transfers staged sections, resolves object links and merges prefab script bytecode. Placement fixtures compare the original callback sequence and failure prefixes.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

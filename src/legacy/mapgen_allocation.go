@@ -5,25 +5,14 @@ package legacy
 */
 import "C"
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
-)
+import "unsafe"
 
 // The native Mapgen graph and its transferred fixture records share the
 // scoped GAME4 allocation owner.
 //
 //export nox_mapgen_alloc_memory
 func nox_mapgen_alloc_memory(count, size C.size_t) unsafe.Pointer {
-	c, s := uintptr(count), uintptr(size)
-	// Preserve native calloc's zero/overflow result before a diagnostic high
-	// allocator converts count to Go int. Such allocations carry no high
-	// pointer witness and use the shared nullable allocation.
-	if c == 0 || s == 0 || c > uintptr(^uint(0)>>1) || c > ^uintptr(0)/s {
-		return alloc.CallocC(c, s)
-	}
-	return game4SupportAllocate(c, s)
+	return allocateMapgenMemory(uintptr(count), uintptr(size))
 }
 
 //export nox_mapgen_release_memory

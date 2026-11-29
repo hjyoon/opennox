@@ -5,27 +5,9 @@ package legacy
 */
 import "C"
 
-import (
-	"math"
-	"unsafe"
-)
+import "unsafe"
 
-const (
-	mapgenCellSize         = 0x1.04371ep+5
-	mapgenWorldToCellScale = 0x1.f7b4bap-6
-)
-
-func mapgenGridCoordinate(value float32) int64 {
-	bias := 0.5
-	if value < 0 {
-		bias = -0.5
-	}
-	scaled := addFloat64TowardZero(float64(value)*mapgenWorldToCellScale, bias)
-	if !(scaled >= -0x1p63 && scaled < 0x1p63) {
-		return math.MinInt64
-	}
-	return int64(scaled)
-}
+type mapgenDimension = C.int32_t
 
 //export nox_xxx_mapGenRoundFloatToPtr_520DF0
 func nox_xxx_mapGenRoundFloatToPtr_520DF0(pos *C.float2, destination *C.uint32_t) C.longlong {
@@ -36,28 +18,6 @@ func nox_xxx_mapGenRoundFloatToPtr_520DF0(pos *C.float2, destination *C.uint32_t
 	return C.longlong(y)
 }
 
-func mapgenRoomBoundBits(dimension, position C.uint32_t) C.uint32_t {
-	size := float64(math.Float32frombits(uint32(dimension)))
-	coord := float64(math.Float32frombits(uint32(position)))
-	return C.uint32_t(math.Float32bits(storeFloat32TowardZero(addFloat64TowardZero(size, coord))))
-}
-
-type mapgenRoomGeometry struct {
-	kind           C.uint32_t
-	grid           [2]C.uint32_t
-	cellDimensions [2]C.int32_t
-	position       [2]C.uint32_t
-	dimensions     [2]C.uint32_t
-	bounds         [4]C.uint32_t
-}
-
-func updateMapgenRoomRect(room *mapgenRoomGeometry) {
-	maximumX := mapgenRoomBoundBits(room.dimensions[0], room.position[0])
-	room.bounds[0], room.bounds[1] = room.position[0], room.position[1]
-	room.bounds[2] = maximumX
-	room.bounds[3] = mapgenRoomBoundBits(room.dimensions[1], room.position[1])
-}
-
 //export nox_xxx_mapGenUpdateRoomRect_521850
 func nox_xxx_mapGenUpdateRoomRect_521850(room *C.uint8_t) *C.uint8_t {
 	updateMapgenRoomRect((*mapgenRoomGeometry)(unsafe.Pointer(room)))
@@ -66,12 +26,7 @@ func nox_xxx_mapGenUpdateRoomRect_521850(room *C.uint8_t) *C.uint8_t {
 
 //export nox_xxx_mapGenSetRoomPos_521880
 func nox_xxx_mapGenSetRoomPos_521880(room *C.uint32_t, pos *C.float2) *C.uint32_t {
-	record := (*mapgenRoomGeometry)(unsafe.Pointer(room))
-	coordinates := (*[2]C.uint32_t)(unsafe.Pointer(pos))
-	record.position[0] = coordinates[0]
-	record.position[1] = coordinates[1]
-	nox_xxx_mapGenRoundFloatToPtr_520DF0(pos, &record.grid[0])
-	updateMapgenRoomRect(record)
+	setMapgenRoomPosition((*mapgenRoomGeometry)(unsafe.Pointer(room)), (*[2]float32)(unsafe.Pointer(pos)))
 	return room
 }
 

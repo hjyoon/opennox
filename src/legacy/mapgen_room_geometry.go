@@ -1,0 +1,153 @@
+package legacy
+
+import (
+	"math"
+	"unsafe"
+)
+
+const (
+	mapgenCellSize         = 0x1.04371ep+5
+	mapgenWorldToCellScale = 0x1.f7b4bap-6
+)
+
+func mapgenGridCoordinate(value float32) int64 {
+	bias := 0.5
+	if value < 0 {
+		bias = -0.5
+	}
+	scaled := addFloat64TowardZero(float64(value)*mapgenWorldToCellScale, bias)
+	if !(scaled >= -0x1p63 && scaled < 0x1p63) {
+		return math.MinInt64
+	}
+	return int64(scaled)
+}
+
+func mapgenRoomBoundBits(dimension, position legacyUint32) legacyUint32 {
+	size := float64(math.Float32frombits(uint32(dimension)))
+	coord := float64(math.Float32frombits(uint32(position)))
+	return legacyUint32(math.Float32bits(storeFloat32TowardZero(addFloat64TowardZero(size, coord))))
+}
+
+type mapgenRoomGeometry struct {
+	kind           legacyUint32
+	grid           [2]legacyUint32
+	cellDimensions [2]mapgenDimension
+	position       [2]legacyUint32
+	dimensions     [2]legacyUint32
+	bounds         [4]legacyUint32
+}
+
+func updateMapgenRoomRect(room *mapgenRoomGeometry) {
+	maximumX := mapgenRoomBoundBits(room.dimensions[0], room.position[0])
+	room.bounds[0], room.bounds[1] = room.position[0], room.position[1]
+	room.bounds[2] = maximumX
+	room.bounds[3] = mapgenRoomBoundBits(room.dimensions[1], room.position[1])
+}
+
+type mapgenGridCell struct {
+	_    uint32
+	x    int32
+	y    int32
+	_    uint32
+	room uint32
+}
+
+// Remaining C callers use the original 20-byte cell and its PE32 room token.
+var (
+	_ [20]byte = [unsafe.Sizeof(mapgenGridCell{})]byte{}
+	_ [4]byte  = [unsafe.Offsetof(mapgenGridCell{}.x)]byte{}
+	_ [8]byte  = [unsafe.Offsetof(mapgenGridCell{}.y)]byte{}
+	_ [16]byte = [unsafe.Offsetof(mapgenGridCell{}.room)]byte{}
+)
+
+type mapgenGridView struct {
+	rows   []*mapgenGridCell
+	offset int32
+}
+
+func (grid mapgenGridView) at(x, y int32) *mapgenGridCell {
+	x += grid.offset
+	y += grid.offset
+	side := int32(len(grid.rows))
+	if x < 0 || y < 0 || x >= side || y >= side {
+		return nil
+	}
+	row := grid.rows[x]
+	if row == nil {
+		return nil
+	}
+	return &unsafe.Slice(row, side)[y]
+}
+
+func mapgenCurrentGrid() mapgenGridView {
+	return mapgenGrid.mapgenGridView
+}
+
+func mapgenWalkRoomCells(room *mapgenRoomGeometry, visit func(int32, int32) bool) {
+	x0 := int32(mapgenGridCoordinate(math.Float32frombits(uint32(room.position[0]))))
+	y0 := int32(mapgenGridCoordinate(math.Float32frombits(uint32(room.position[1]))))
+	for y := int32(0); y < int32(room.cellDimensions[1]); y++ {
+		for x := int32(0); x < int32(room.cellDimensions[0]); x++ {
+			if visit(x0+x, y0+y) {
+				return
+			}
+		}
+	}
+}
+
+func mapgenSetRoomCells(room *mapgenRoomGeometry, token uint32, at func(int32, int32) *mapgenGridCell) int32 {
+	mapgenWalkRoomCells(room, func(x, y int32) bool {
+		if cell := at(x, y); cell != nil {
+			cell.room = token
+		}
+		return false
+	})
+	return int32(room.cellDimensions[1])
+}
+
+func mapgenFindRoomOccupant(room *mapgenRoomGeometry, at func(int32, int32) *mapgenGridCell) uint32 {
+	var token uint32
+	mapgenWalkRoomCells(room, func(x, y int32) bool {
+		if cell := at(x, y); cell != nil {
+			token = cell.room
+		}
+		return token != 0
+	})
+	return token
+}
+
+func mapgenRoomWithinTheme(room *mapgenRoomGeometry, radius float32) bool {
+	width, height := int32(room.cellDimensions[0]), int32(room.cellDimensions[1])
+	startX := float64(math.Float32frombits(uint32(room.position[0])))
+	y := float64(math.Float32frombits(uint32(room.position[1])))
+	limit := float64(radius)
+	for row := int32(0); row < height; row++ {
+		x := startX
+		for column := int32(0); column < width; column++ {
+			if !(limit >= math.Abs(x) && limit >= math.Abs(y)) {
+				return false
+			}
+			x = addFloat64TowardZero(x, mapgenCellSize)
+		}
+		y = addFloat64TowardZero(y, mapgenCellSize)
+	}
+	return true
+}
+
+type mapgenThemeBounds struct {
+	_        [64]byte
+	radius   float32
+	gridHalf uint32
+}
+
+func mapgenRoomFits(room *mapgenRoomGeometry, radius float32, at func(int32, int32) *mapgenGridCell) bool {
+	return mapgenRoomWithinTheme(room, radius) && mapgenFindRoomOccupant(room, at) == 0
+}
+
+func setMapgenRoomPosition(room *mapgenRoomGeometry, pos *[2]float32) {
+	room.position[0] = legacyUint32(math.Float32bits(pos[0]))
+	room.position[1] = legacyUint32(math.Float32bits(pos[1]))
+	room.grid[0] = legacyUint32(mapgenGridCoordinate(pos[0]))
+	room.grid[1] = legacyUint32(mapgenGridCoordinate(pos[1]))
+	updateMapgenRoomRect(room)
+}

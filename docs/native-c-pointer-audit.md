@@ -4892,6 +4892,14 @@ identical bytes. The standalone original save fixture passes 48 cases
 each at O0 and O2. Its ASan child reaches the 10-second test timeout on
 both the parent and the port.
 
+### Go map generation workspace
+
+The shared generator owns the scratch buffer and grid rows. The original
+global cells retain 32-bit registered tokens while the row table stores
+native pointers. Room geometry keeps signed cell coordinates and the
+archived floating-point conversion order. Strict buffer, coordinate
+grid, recursive hall, and room pointer lifecycle tests pass.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

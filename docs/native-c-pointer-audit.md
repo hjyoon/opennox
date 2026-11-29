@@ -3516,6 +3516,21 @@ loads So_Beach, Estate, Trilevel, and Estate again before exiting with
 status 0. The cgo-disabled server reports 256 unresolved references
 across 206 names.
 
+### Server player list and drawable allocations
+
+The original server player window at `457140` allocates its list
+record, initializes the links, and publishes the record before copying
+the player name and network code. The current native list record and
+the static and animated drawable loaders now use the shared Go
+allocator. Both release paths also accept foreign CRT memory. The
+drawable fixture can still request high addresses explicitly.
+
+The allocation providers build with cgo disabled. Strict tests pass
+server list, drawable, inventory, and floor native controls. The
+Warrior replay matches six reference frames. The hosted Advanced
+Server Options replay verifies both checkboxes, the selected radio
+button, and editable text.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

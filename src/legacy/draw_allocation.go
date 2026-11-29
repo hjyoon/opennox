@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include <stdlib.h>
-*/
-import "C"
-
 import (
 	"unsafe"
 
@@ -16,11 +11,9 @@ func allocateDrawMemory(count int, size uintptr, high bool) unsafe.Pointer {
 		p, _ := alloc.CallocHigh(count, size)
 		return p
 	}
-	return C.calloc(C.size_t(count), C.size_t(size))
+	return alloc.CallocC(uintptr(count), size)
 }
 
 func freeDrawMemory(ptr unsafe.Pointer) {
-	if !alloc.TryFreePtr(ptr) {
-		C.free(ptr)
-	}
+	alloc.FreeWithCRT(ptr)
 }

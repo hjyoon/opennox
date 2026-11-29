@@ -76,7 +76,3 @@ func nox_server_mapLoadAddGroup_57C0C0(name *C.char, ind uint32, typ byte) int32
 func sub_504720(a1, a2 uint32) int32 {
 	return GetServer().Sub504720(a1, a2)
 }
-
-func Get_dword_5d4594_3835312() int {
-	return int(legacyWords.dword_5d4594_3835312)
-}

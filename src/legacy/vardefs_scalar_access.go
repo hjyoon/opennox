@@ -1,0 +1,422 @@
+package legacy
+
+import "unsafe"
+
+func Get_dword_5d4594_3835312() int {
+	return int(legacyWords.dword_5d4594_3835312)
+}
+
+func Set_dword_5d4594_816444(v int) {
+	legacyWords.dword_5d4594_816444 = legacyUint32(v)
+}
+
+func Sub_49B3C0() {
+	legacyWords.dword_5d4594_1301812 = 0
+	legacyWords.dword_5d4594_1301816 = 0
+	legacyWords.dword_5d4594_1301808 = 0
+	legacyWords.dword_5d4594_1301796 = 0
+}
+
+func Set_dword_5d4594_1193156(v int) {
+	legacyWords.dword_5d4594_1193156 = legacyUint32(v)
+}
+
+func Get_nox_client_fadeObjects_80836_ptr() *uint32 {
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.nox_client_fadeObjects_80836))
+}
+
+func Get_nox_client_translucentFrontWalls_805844_ptr() *uint32 {
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.nox_client_translucentFrontWalls_805844))
+}
+
+func Get_nox_client_highResFrontWalls_80820_ptr() *uint32 {
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.nox_client_highResFrontWalls_80820))
+}
+
+func Get_nox_client_highResFloors_154952_ptr() *uint32 {
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.nox_client_highResFloors_154952))
+}
+
+func Sub_4D7140(a1 uint32) {
+	legacyWords.dword_5d4594_1556144 = legacyUint32(a1)
+}
+
+func Sub_43AF30() uint32 {
+	return uint32(clientUIWords.wol_game_data_ready)
+}
+
+func Get_nox_wol_server_result_cnt_815088() int {
+	return int(legacyWords.nox_wol_server_result_cnt_815088)
+}
+
+func Get_dword_5d4594_815044() int {
+	return int(clientItemStorageNative.menuWord815044)
+}
+
+func Set_dword_5d4594_815044(v int) {
+	clientItemStorageNative.menuWord815044 = uint32(v)
+}
+
+func Get_dword_587000_87412() int {
+	return int(legacyWords.dword_587000_87412)
+}
+
+func Get_dword_587000_87408() int {
+	return int(legacyWords.dword_587000_87408)
+}
+
+func Get_nox_game_createOrJoin_815048() int {
+	return int(clientUIWords.create_or_join)
+}
+
+func Get_dword_5d4594_528252() int {
+	return int(legacyWords.dword_5d4594_528252)
+}
+
+func Get_dword_5d4594_528260() int {
+	return int(legacyWords.dword_5d4594_528260)
+}
+
+func Get_dword_587000_93164() unsafe.Pointer {
+	return clientAudioStorage.music_timer
+}
+
+func Get_nox_client_translucentFrontWalls_805844() int {
+	return int(legacyAddressableWords.nox_client_translucentFrontWalls_805844)
+}
+
+func Get_nox_client_highResFrontWalls_80820() int {
+	return int(legacyAddressableWords.nox_client_highResFrontWalls_80820)
+}
+
+func Get_nox_client_highResFloors_154952() int {
+	return int(legacyAddressableWords.nox_client_highResFloors_154952)
+}
+
+func Get_nox_client_fadeObjects_80836() int {
+	return int(legacyAddressableWords.nox_client_fadeObjects_80836)
+}
+
+func Get_nox_client_renderBubbles_80844() int {
+	return int(clientUIWords.render_bubbles)
+}
+
+func Get_nox_server_sanctuaryHelp_54276() int {
+	return int(legacyWords.nox_server_sanctuaryHelp_54276)
+}
+
+func Get_nox_server_sendMotd_108752() int {
+	return int(legacyWords.nox_server_sendMotd_108752)
+}
+
+func Get_nox_server_connectionType_3596() int {
+	return int(legacyWords.nox_server_connectionType_3596)
+}
+
+func Get_dword_5d4594_816340() int {
+	return int(clientAudioStorage.music_initialized)
+}
+
+func Get_dword_587000_93156() int {
+	return int(clientAudioStorage.music_enabled)
+}
+
+func Get_dword_587000_93160() int {
+	return int(clientAudioStorage.music_idle)
+}
+
+func Get_dword_5d4594_816348() int {
+	return int(clientAudioStorage.music_state)
+}
+
+func Get_dword_5d4594_811904() int {
+	return int(legacyWords.dword_5d4594_811904)
+}
+
+func Get_dword_5d4594_1193156() int {
+	return int(legacyWords.dword_5d4594_1193156)
+}
+
+func Get_dword_5d4594_1193188() int {
+	return int(legacyWords.dword_5d4594_1193188)
+}
+
+func Get_dword_5d4594_3798840() int {
+	return int(int32(legacyWords.dword_5d4594_3798840))
+}
+
+func Get_dword_5d4594_3798824() int {
+	return int(int32(legacyWords.dword_5d4594_3798824))
+}
+
+func Get_dword_5d4594_3798836() int {
+	return int(int32(legacyWords.dword_5d4594_3798836))
+}
+
+func Get_dword_5d4594_3798820() int {
+	return int(int32(legacyWords.dword_5d4594_3798820))
+}
+
+func Get_dword_5d4594_2660032() int {
+	return int(legacyWords.dword_5d4594_2660032)
+}
+
+func Get_dword_5d4594_251560() unsafe.Pointer {
+	return worldOwnerStorage.secret_wall_head
+}
+
+func Get_dword_5d4594_1200804() int {
+	return int(legacyWords.dword_5d4594_1200804)
+}
+
+func Get_nox_gameDisableMapDraw_5d4594_2650672() int {
+	return int(legacyWords.nox_gameDisableMapDraw_5d4594_2650672)
+}
+
+func Get_dword_5d4594_528256() int {
+	return int(legacyWords.dword_5d4594_528256)
+}
+
+func Get_dword_5d4594_527988() int {
+	return int(clientUIWords.wol_status)
+}
+
+func Get_dword_5d4594_251744() int {
+	return int(legacyAddressableWords.dword_5d4594_251744)
+}
+
+func Get_dword_5d4594_823776() int {
+	return int(legacyWords.dword_5d4594_823776)
+}
+
+func Get_dword_5d4594_1049844() int {
+	return int(legacyWords.dword_5d4594_1049844)
+}
+
+func Get_dword_5d4594_3799452() int {
+	return int(legacyWords.dword_5d4594_3799452)
+}
+
+func Get_dword_5d4594_1548524() int {
+	return int(legacyWords.dword_5d4594_1548524)
+}
+
+func Get_nox_client_gui_flag_1556112() int {
+	return int(legacyWords.nox_client_gui_flag_1556112)
+}
+
+func Set_dword_5d4594_1599628(v int) {
+	worldWordStorage.script_pointer_word = uint32(v)
+}
+
+func Sub_41E2F0() int {
+	return int(clientUIWords.wol_status)
+}
+
+func Get_dword_5d4594_2386836() int {
+	return int(legacyWords.dword_5d4594_2386836)
+}
+
+func Set_dword_5d4594_2386836(v int) {
+	legacyWords.dword_5d4594_2386836 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_2386848(v int) {
+	legacyWords.dword_5d4594_2386848 = legacyInt32(v)
+}
+
+func Get_dword_5d4594_2386848() int {
+	return int(legacyWords.dword_5d4594_2386848)
+}
+
+func Set_dword_5d4594_2386852(v int) {
+	legacyWords.dword_5d4594_2386852 = legacyUint32(v)
+}
+
+func Get_dword_5d4594_2386852() uint32 {
+	return uint32(legacyWords.dword_5d4594_2386852)
+}
+
+func Set_dword_5d4594_815104(v int) {
+	legacyWords.dword_5d4594_815104 = legacyInt32(v)
+}
+
+func Set_nox_wol_server_result_cnt_815088(v int) {
+	legacyWords.nox_wol_server_result_cnt_815088 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_815056(v int) {
+	legacyWords.dword_5d4594_815056 = legacyUint32(v)
+}
+
+func Set_nox_game_createOrJoin_815048(v int) {
+	clientUIWords.create_or_join = uint32(v)
+}
+
+func Set_dword_587000_87412(v int) {
+	legacyWords.dword_587000_87412 = legacyInt32(v)
+}
+
+func Set_dword_5d4594_527988(v int) {
+	clientUIWords.wol_status = uint32(v)
+}
+
+func Set_dword_5d4594_10984(v int) {
+	worldWordStorage.settings_scalar = uint32(v)
+}
+
+func Set_nox_gameDisableMapDraw_5d4594_2650672(v int) {
+	legacyWords.nox_gameDisableMapDraw_5d4594_2650672 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_831224(v int) {
+	legacyWords.dword_5d4594_831224 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_823776(v int) {
+	legacyWords.dword_5d4594_823776 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_1193188(v int) {
+	legacyWords.dword_5d4594_1193188 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_2649712(v uint32) {
+	legacyAddressableWords.dword_5d4594_2649712 = uint32(v)
+}
+
+func Set_dword_5d4594_1548524(v int) {
+	legacyWords.dword_5d4594_1548524 = legacyUint32(v)
+}
+
+func Set_nox_client_gui_flag_1556112(v int) {
+	legacyWords.nox_client_gui_flag_1556112 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_3798820(v int) {
+	legacyWords.dword_5d4594_3798820 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_3798824(v int) {
+	legacyWords.dword_5d4594_3798824 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_3798828(v int) {
+	legacyWords.dword_5d4594_3798828 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_3798832(v int) {
+	legacyWords.dword_5d4594_3798832 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_3798836(v int) {
+	legacyWords.dword_5d4594_3798836 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_3798840(v int) {
+	legacyWords.dword_5d4594_3798840 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_3799452(v int) {
+	legacyWords.dword_5d4594_3799452 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_251744(v int) {
+	legacyAddressableWords.dword_5d4594_251744 = uint32(v)
+}
+
+func Set_dword_5d4594_816340(v int) {
+	clientAudioStorage.music_initialized = uint32(v)
+}
+
+func Set_dword_5d4594_816348(v int) {
+	clientAudioStorage.music_state = uint32(v)
+}
+
+func Set_nox_client_translucentFrontWalls_805844(v int) {
+	legacyAddressableWords.nox_client_translucentFrontWalls_805844 = uint32(v)
+}
+
+func Set_nox_client_highResFrontWalls_80820(v int) {
+	legacyAddressableWords.nox_client_highResFrontWalls_80820 = uint32(v)
+}
+
+func Set_nox_client_highResFloors_154952(v int) {
+	legacyAddressableWords.nox_client_highResFloors_154952 = uint32(v)
+}
+
+func Set_nox_client_fadeObjects_80836(v int) {
+	legacyAddressableWords.nox_client_fadeObjects_80836 = uint32(v)
+}
+
+func Set_nox_client_renderBubbles_80844(v int) {
+	clientUIWords.render_bubbles = uint32(v)
+}
+
+func Set_nox_server_sanctuaryHelp_54276(v int) {
+	legacyWords.nox_server_sanctuaryHelp_54276 = legacyUint32(v)
+}
+
+func Set_nox_server_sendMotd_108752(v int) {
+	legacyWords.nox_server_sendMotd_108752 = legacyUint32(v)
+}
+
+func Set_nox_server_connectionType_3596(v int) {
+	legacyWords.nox_server_connectionType_3596 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_2650676(v int) {
+	legacyWords.dword_5d4594_2650676 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_2650680(v int) {
+	legacyWords.dword_5d4594_2650680 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_1200804(v uint32) {
+	legacyWords.dword_5d4594_1200804 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_1200832(v int) {
+	legacyWords.dword_5d4594_1200832 = legacyUint32(v)
+}
+
+func Set_dword_5d4594_1569672(v int) {
+	legacyWords.dword_5d4594_1569672 = legacyUint32(v)
+}
+
+func Get_nox_xxx_waypointCounterMB_587000_154948() uint32 {
+	return uint32(legacyAddressableWords.nox_xxx_waypointCounterMB_587000_154948)
+}
+
+func Inc_nox_xxx_waypointCounterMB_587000_154948() {
+	legacyAddressableWords.nox_xxx_waypointCounterMB_587000_154948++
+}
+
+func Inc_dword_5d4594_2386848() {
+	legacyWords.dword_5d4594_2386848++
+}
+
+func Inc_nox_wol_server_result_cnt_815088() {
+	legacyWords.nox_wol_server_result_cnt_815088++
+}
+
+func Get_dword_5d4594_1599592_ptr() *uint32 {
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2649712))
+}
+
+func Set_dword_5d4594_1123520(v int) {
+	clientUIWords.dialog_active = uint32(v)
+}
+
+func Get_dword_8531A0_2572() uint32 {
+	return uint32(worldWordStorage.local_player_color)
+}
+
+func Get_dword_8531A0_2572_ptr() *uint32 {
+	return &worldWordStorage.local_player_color
+}
+
+func Set_dword_8531A0_2572(v uint32) {
+	worldWordStorage.local_player_color = uint32(v)
+}

@@ -22,34 +22,8 @@ func Sub_460D40() bool {
 	return quickbarControls.left != nil
 }
 
-func Sub_4D7140(a1 uint32) {
-	legacyWords.dword_5d4594_1556144 = C.uint32_t(a1)
-}
-
-func Sub_43AF30() uint32 {
-	return uint32(clientUIWords.wol_game_data_ready)
-}
-
-func Get_nox_wol_server_result_cnt_815088() int {
-	return int(legacyWords.nox_wol_server_result_cnt_815088)
-}
-func Get_dword_5d4594_815044() int {
-	return int(clientItemStorage.menu_word_815044)
-}
-func Set_dword_5d4594_815044(v int) {
-	clientItemStorage.menu_word_815044 = C.uint(v)
-}
-func Get_dword_587000_87412() int {
-	return int(legacyWords.dword_587000_87412)
-}
 func Get_dword_5d4594_815000() *gui.Window {
 	return asWindow(wolWindows.serverInfo)
-}
-func Get_dword_587000_87408() int {
-	return int(legacyWords.dword_587000_87408)
-}
-func Get_nox_game_createOrJoin_815048() int {
-	return int(clientUIWords.create_or_join)
 }
 func Get_dword_5d4594_814996() *gui.Window {
 	return asWindow(wolWindows.heading)
@@ -57,59 +31,14 @@ func Get_dword_5d4594_814996() *gui.Window {
 func Get_dword_5d4594_814984() *gui.Window {
 	return asWindow(wolWindows.mapPanel)
 }
-func Get_dword_5d4594_528252() int {
-	return int(legacyWords.dword_5d4594_528252)
-}
-func Get_dword_5d4594_528260() int {
-	return int(legacyWords.dword_5d4594_528260)
-}
 func Get_dword_587000_122852() unsafe.Pointer {
 	return legacyPointers.dialogTimer
-}
-func Get_dword_587000_93164() unsafe.Pointer {
-	return clientAudioStorage.music_timer
-}
-func Get_nox_client_translucentFrontWalls_805844() int {
-	return int(legacyAddressableWords.nox_client_translucentFrontWalls_805844)
-}
-func Get_nox_client_highResFrontWalls_80820() int {
-	return int(legacyAddressableWords.nox_client_highResFrontWalls_80820)
-}
-func Get_nox_client_highResFloors_154952() int {
-	return int(legacyAddressableWords.nox_client_highResFloors_154952)
-}
-func Get_nox_client_fadeObjects_80836() int {
-	return int(legacyAddressableWords.nox_client_fadeObjects_80836)
-}
-func Get_nox_client_renderBubbles_80844() int {
-	return int(clientUIWords.render_bubbles)
-}
-func Get_nox_server_sanctuaryHelp_54276() int {
-	return int(legacyWords.nox_server_sanctuaryHelp_54276)
-}
-func Get_nox_server_sendMotd_108752() int {
-	return int(legacyWords.nox_server_sendMotd_108752)
-}
-func Get_nox_server_connectionType_3596() int {
-	return int(legacyWords.nox_server_connectionType_3596)
 }
 func Get_nox_server_resetQuestMinVotes_229988() int {
 	return int(voteStorage.minimum_reset)
 }
 func Get_nox_server_kickQuestPlayerMinVotes_229992() int {
 	return int(voteStorage.minimum_kick)
-}
-func Get_dword_5d4594_816340() int {
-	return int(clientAudioStorage.music_initialized)
-}
-func Get_dword_587000_93156() int {
-	return int(clientAudioStorage.music_enabled)
-}
-func Get_dword_587000_93160() int {
-	return int(clientAudioStorage.music_idle)
-}
-func Get_dword_5d4594_816348() int {
-	return int(clientAudioStorage.music_state)
 }
 
 //export sub_435F60
@@ -119,32 +48,8 @@ func sub_435F60() C.int {
 	return C.int(value)
 }
 
-func Get_dword_5d4594_811904() int {
-	return int(legacyWords.dword_5d4594_811904)
-}
-func Get_dword_5d4594_1193156() int {
-	return int(legacyWords.dword_5d4594_1193156)
-}
-func Get_dword_5d4594_1193188() int {
-	return int(legacyWords.dword_5d4594_1193188)
-}
-func Get_dword_5d4594_3798840() int {
-	return int(int32(legacyWords.dword_5d4594_3798840))
-}
-func Get_dword_5d4594_3798824() int {
-	return int(int32(legacyWords.dword_5d4594_3798824))
-}
-func Get_dword_5d4594_3798836() int {
-	return int(int32(legacyWords.dword_5d4594_3798836))
-}
-func Get_dword_5d4594_3798820() int {
-	return int(int32(legacyWords.dword_5d4594_3798820))
-}
 func Get_nox_alloc_chat_1197364() unsafe.Pointer {
 	return legacyPointers.chatBubbleAllocator
-}
-func Get_dword_5d4594_2660032() int {
-	return int(legacyWords.dword_5d4594_2660032)
 }
 func Get_dword_5d4594_1090048() *gui.Window {
 	return asWindow(clientRankRoot)
@@ -163,9 +68,6 @@ func Get_dword_5d4594_814624() unsafe.Pointer {
 }
 func Set_dword_5d4594_814624(v unsafe.Pointer) {
 	legacyPointers.wolSelectedServer = v
-}
-func Get_dword_5d4594_251560() unsafe.Pointer {
-	return worldOwnerStorage.secret_wall_head
 }
 func Get_dword_5d4594_1064868() int {
 	return int(*clientChatActive)
@@ -197,23 +99,8 @@ func Get_dword_5d4594_1599556() unsafe.Pointer {
 func Get_dword_5d4594_1599532() unsafe.Pointer {
 	return unsafe.Pointer(game4Mapgen.wall_head)
 }
-func Get_dword_5d4594_1200804() int {
-	return int(legacyWords.dword_5d4594_1200804)
-}
-func Get_nox_gameDisableMapDraw_5d4594_2650672() int {
-	return int(legacyWords.nox_gameDisableMapDraw_5d4594_2650672)
-}
-func Get_dword_5d4594_528256() int {
-	return int(legacyWords.dword_5d4594_528256)
-}
-func Get_dword_5d4594_527988() int {
-	return int(clientUIWords.wol_status)
-}
 func Get_nox_alloc_screenParticles_806044() unsafe.Pointer {
 	return legacyPointers.screenParticleAllocator
-}
-func Get_dword_5d4594_251744() int {
-	return int(legacyAddressableWords.dword_5d4594_251744)
 }
 func Get_dword_5d4594_831260() int {
 	return int(briefingState.active)
@@ -275,17 +162,8 @@ func Get_nox_color_orange_2614256_ptr() *uint32 {
 func Get_nox_color_yellow_2589772_ptr() *uint32 {
 	return (*uint32)(unsafe.Pointer(&renderPalette.yellow))
 }
-func Get_dword_5d4594_823776() int {
-	return int(legacyWords.dword_5d4594_823776)
-}
 func Get_dword_5d4594_831236() *gui.Window {
 	return asWindow(briefingState.outer)
-}
-func Get_dword_5d4594_1049844() int {
-	return int(legacyWords.dword_5d4594_1049844)
-}
-func Get_dword_5d4594_3799452() int {
-	return int(legacyWords.dword_5d4594_3799452)
 }
 func Get_dword_5d4594_1321236() *gui.Window {
 	return asWindow(gameInputBindings.actions)
@@ -314,27 +192,12 @@ func Get_dword_5d4594_1522628() *gui.Window {
 func Get_dword_5d4594_1062452() *gui.Window {
 	return asWindow(inventoryState.root)
 }
-func Get_dword_5d4594_1548524() int {
-	return int(legacyWords.dword_5d4594_1548524)
-}
 func Get_dword_587000_155144() unsafe.Pointer {
 	return legacyPointers.audioGlobal
 }
 func Get_nox_alloc_magicEnt_1569668() unsafe.Pointer {
 	return legacyPointers.magicEntityAllocator
 }
-func Get_nox_client_gui_flag_1556112() int {
-	return int(legacyWords.nox_client_gui_flag_1556112)
-}
-
-func Set_dword_5d4594_1599628(v int) {
-	worldWordStorage.script_pointer_word = uint32(v)
-}
-
-func Sub_41E2F0() int {
-	return int(clientUIWords.wol_status)
-}
-
 func Get_nox_wol_wnd_world_814980() *gui.Window {
 	return asWindow(wolWindows.root)
 }
@@ -371,50 +234,11 @@ func Set_dword_5d4594_1599556(v unsafe.Pointer) {
 func Set_dword_5d4594_1599548(v unsafe.Pointer) {
 	game4Mapgen.waypoint_head = (*C.nox_map_waypoint_list_node_5044B0)(v)
 }
-func Get_dword_5d4594_2386836() int {
-	return int(legacyWords.dword_5d4594_2386836)
-}
-func Set_dword_5d4594_2386836(v int) {
-	legacyWords.dword_5d4594_2386836 = C.uint(v)
-}
-func Set_dword_5d4594_2386848(v int) {
-	legacyWords.dword_5d4594_2386848 = C.int(v)
-}
-func Get_dword_5d4594_2386848() int {
-	return int(legacyWords.dword_5d4594_2386848)
-}
-func Set_dword_5d4594_2386852(v int) {
-	legacyWords.dword_5d4594_2386852 = C.uint(v)
-}
-func Get_dword_5d4594_2386852() uint32 {
-	return uint32(legacyWords.dword_5d4594_2386852)
-}
-func Set_dword_5d4594_815104(v int) {
-	legacyWords.dword_5d4594_815104 = C.int(v)
-}
-func Set_nox_wol_server_result_cnt_815088(v int) {
-	legacyWords.nox_wol_server_result_cnt_815088 = C.uint(v)
-}
 func Set_qword_5d4594_815068(v uint64) {
 	wolRefreshDeadline = v
 }
 func Set_nox_client_connError_814552(v int) {
 	wolConnectionError = uint32(v)
-}
-func Set_dword_5d4594_815056(v int) {
-	legacyWords.dword_5d4594_815056 = C.uint(v)
-}
-func Set_nox_game_createOrJoin_815048(v int) {
-	clientUIWords.create_or_join = uint32(v)
-}
-func Set_dword_587000_87412(v int) {
-	legacyWords.dword_587000_87412 = C.int(v)
-}
-func Set_dword_5d4594_527988(v int) {
-	clientUIWords.wol_status = uint32(v)
-}
-func Set_dword_5d4594_10984(v int) {
-	worldWordStorage.settings_scalar = uint32(v)
 }
 func Set_nox_alloc_screenParticles_806044(v unsafe.Pointer) {
 	legacyPointers.screenParticleAllocator = v
@@ -425,20 +249,11 @@ func Set_nox_screenParticles_head(v unsafe.Pointer) {
 func Set_dword_5d4594_806052(v unsafe.Pointer) {
 	legacyPointers.screenParticleTail = (*C.nox_screenParticle)(v)
 }
-func Set_nox_gameDisableMapDraw_5d4594_2650672(v int) {
-	legacyWords.nox_gameDisableMapDraw_5d4594_2650672 = C.uint(v)
-}
-func Set_dword_5d4594_831224(v int) {
-	legacyWords.dword_5d4594_831224 = C.uint(v)
-}
 func Set_nox_win_width(v int) {
 	clientDisplayStorage.width = C.int(v)
 }
 func Set_nox_win_height(v int) {
 	clientDisplayStorage.height = C.int(v)
-}
-func Set_dword_5d4594_823776(v int) {
-	legacyWords.dword_5d4594_823776 = C.uint(v)
 }
 func Set_nox_draw_curDrawData_3799572(v *noxrender.RenderData) {
 	currentDrawData = (*nox_render_data_t)(v.C())
@@ -473,18 +288,6 @@ func Set_nox_color_yellow_2589772(v uint32) {
 func Set_dword_5d4594_1305748(v int) {
 	drawClipSaved = C.uint32_t(v)
 }
-func Set_dword_5d4594_1193188(v int) {
-	legacyWords.dword_5d4594_1193188 = C.uint(v)
-}
-func Set_dword_5d4594_2649712(v uint32) {
-	legacyAddressableWords.dword_5d4594_2649712 = uint32(v)
-}
-func Set_dword_5d4594_1548524(v int) {
-	legacyWords.dword_5d4594_1548524 = C.uint(v)
-}
-func Set_nox_client_gui_flag_1556112(v int) {
-	legacyWords.nox_client_gui_flag_1556112 = C.uint(v)
-}
 func Set_dword_5d4594_3798812(v int) {
 	clientDisplayStorage.tile_columns = C.uint(v)
 }
@@ -500,27 +303,6 @@ func Set_dword_5d4594_3798808(v int) {
 func Set_dword_5d4594_3798804(v int) {
 	clientDisplayStorage.tile_stride = C.uint(v)
 }
-func Set_dword_5d4594_3798820(v int) {
-	legacyWords.dword_5d4594_3798820 = C.uint(v)
-}
-func Set_dword_5d4594_3798824(v int) {
-	legacyWords.dword_5d4594_3798824 = C.uint(v)
-}
-func Set_dword_5d4594_3798828(v int) {
-	legacyWords.dword_5d4594_3798828 = C.uint(v)
-}
-func Set_dword_5d4594_3798832(v int) {
-	legacyWords.dword_5d4594_3798832 = C.uint(v)
-}
-func Set_dword_5d4594_3798836(v int) {
-	legacyWords.dword_5d4594_3798836 = C.uint(v)
-}
-func Set_dword_5d4594_3798840(v int) {
-	legacyWords.dword_5d4594_3798840 = C.uint(v)
-}
-func Set_dword_5d4594_3799452(v int) {
-	legacyWords.dword_5d4594_3799452 = C.uint(v)
-}
 func Set_nox_alloc_chat_1197364(v unsafe.Pointer) {
 	legacyPointers.chatBubbleAllocator = v
 }
@@ -533,44 +315,11 @@ func Set_dword_587000_145668(v int) {
 func Set_dword_5d4594_1090120(v int) {
 	clientRankViewMode = uint32(v)
 }
-func Set_dword_5d4594_251744(v int) {
-	legacyAddressableWords.dword_5d4594_251744 = uint32(v)
-}
-func Set_dword_5d4594_816340(v int) {
-	clientAudioStorage.music_initialized = uint32(v)
-}
-func Set_dword_5d4594_816348(v int) {
-	clientAudioStorage.music_state = uint32(v)
-}
 func Set_dword_5d4594_1548532(v unsafe.Pointer) {
 	legacyPointers.lastFlagStart = v
 }
 func Set_dword_5d4594_831260(v int) {
 	briefingState.active = C.uint(v)
-}
-func Set_nox_client_translucentFrontWalls_805844(v int) {
-	legacyAddressableWords.nox_client_translucentFrontWalls_805844 = uint32(v)
-}
-func Set_nox_client_highResFrontWalls_80820(v int) {
-	legacyAddressableWords.nox_client_highResFrontWalls_80820 = uint32(v)
-}
-func Set_nox_client_highResFloors_154952(v int) {
-	legacyAddressableWords.nox_client_highResFloors_154952 = uint32(v)
-}
-func Set_nox_client_fadeObjects_80836(v int) {
-	legacyAddressableWords.nox_client_fadeObjects_80836 = uint32(v)
-}
-func Set_nox_client_renderBubbles_80844(v int) {
-	clientUIWords.render_bubbles = uint32(v)
-}
-func Set_nox_server_sanctuaryHelp_54276(v int) {
-	legacyWords.nox_server_sanctuaryHelp_54276 = C.uint(v)
-}
-func Set_nox_server_sendMotd_108752(v int) {
-	legacyWords.nox_server_sendMotd_108752 = C.uint(v)
-}
-func Set_nox_server_connectionType_3596(v int) {
-	legacyWords.nox_server_connectionType_3596 = C.uint(v)
 }
 func Set_nox_server_resetQuestMinVotes_229988(v int) {
 	voteStorage.minimum_reset = C.uint(v)
@@ -587,38 +336,11 @@ func Set_dword_5d4594_1308160(v unsafe.Pointer) {
 func Set_dword_5d4594_1308164(v unsafe.Pointer) {
 	streetSneakersModifier = (*server.Modifier)(v)
 }
-func Set_dword_5d4594_2650676(v int) {
-	legacyWords.dword_5d4594_2650676 = C.uint(v)
-}
-func Set_dword_5d4594_2650680(v int) {
-	legacyWords.dword_5d4594_2650680 = C.uint(v)
-}
 func Set_qword_5d4594_814956(v uint64) {
 	wolConnectDeadline = v
 }
-func Set_dword_5d4594_1200804(v uint32) {
-	legacyWords.dword_5d4594_1200804 = C.uint(v)
-}
-func Set_dword_5d4594_1200832(v int) {
-	legacyWords.dword_5d4594_1200832 = C.uint(v)
-}
 func Set_nox_alloc_magicEnt_1569668(v unsafe.Pointer) {
 	legacyPointers.magicEntityAllocator = v
-}
-func Set_dword_5d4594_1569672(v int) {
-	legacyWords.dword_5d4594_1569672 = C.uint(v)
-}
-func Get_nox_xxx_waypointCounterMB_587000_154948() uint32 {
-	return uint32(legacyAddressableWords.nox_xxx_waypointCounterMB_587000_154948)
-}
-func Inc_nox_xxx_waypointCounterMB_587000_154948() {
-	legacyAddressableWords.nox_xxx_waypointCounterMB_587000_154948++
-}
-func Inc_dword_5d4594_2386848() {
-	legacyWords.dword_5d4594_2386848++
-}
-func Inc_nox_wol_server_result_cnt_815088() {
-	legacyWords.nox_wol_server_result_cnt_815088++
 }
 func Set_dword_5d4594_1599588(v unsafe.Pointer) {
 	game4Mapgen.archive_path = v
@@ -626,27 +348,11 @@ func Set_dword_5d4594_1599588(v unsafe.Pointer) {
 func Set_dword_5d4594_1599592(v unsafe.Pointer) {
 	game4Mapgen.staging_path = v
 }
-func Get_dword_5d4594_1599592_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2649712))
-}
 func Get_dword_5d4594_1123524() *gui.Window {
 	return AsWindowP(unsafe.Pointer(npcDialogWindow))
 }
-func Set_dword_5d4594_1123520(v int) {
-	clientUIWords.dialog_active = uint32(v)
-}
 func Get_dword_5d4594_826036() *byte {
 	return (*byte)(motdBuffer)
-}
-
-func Get_dword_8531A0_2572() uint32 {
-	return uint32(worldWordStorage.local_player_color)
-}
-func Get_dword_8531A0_2572_ptr() *uint32 {
-	return &worldWordStorage.local_player_color
-}
-func Set_dword_8531A0_2572(v uint32) {
-	worldWordStorage.local_player_color = uint32(v)
 }
 
 func Nox_xxx_playerGet_470A90() int {

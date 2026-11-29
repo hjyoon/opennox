@@ -4212,6 +4212,17 @@ ball ownership cleared. The hosted chat scenario verified four input paths,
 including Unicode composition. The legacy package compiles with
 `CGO_ENABLED=0` and the dedicated server tag.
 
+### Fixed-width engine scalar access
+
+Go consumers use shared engine and client scalar accessors. Signed and
+unsigned DWORDs and QWORDs keep their widths, and the cgo type aliases keep
+the existing linked callers attached to the same storage. Addressable
+configuration entries still return their original typed pointers.
+
+Go 1.27.4 strict pointer tests passed the linked settings-scalar fixtures,
+client UI signed values, addressable-word layout, and display palette.
+The hosted FlagBall and chat scenarios also ran with these scalar services.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

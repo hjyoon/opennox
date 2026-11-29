@@ -65,7 +65,11 @@ func nox_xxx_spriteLoadFromMap_4AC020(id C.int, version C.short, count *C.uint32
 
 //export nox_client_mapSpecialRWObjectData_4AC610
 func nox_client_mapSpecialRWObjectData_4AC610() C.int {
-	return C.int(game3SpecialObjectData(game3MapFactory()))
+	return C.int(Nox_client_mapSpecialRWObjectData_4AC610())
+}
+
+func Nox_client_mapSpecialRWObjectData_4AC610() int32 {
+	return game3SpecialObjectData(game3MapFactory())
 }
 
 //export nox_xxx_clientLoadSomeObject_4AC6E0

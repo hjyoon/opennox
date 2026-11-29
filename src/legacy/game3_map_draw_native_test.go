@@ -15,6 +15,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -70,6 +71,48 @@ func game3TestMapIO(t *testing.T, raw []byte, d *client.Drawable, fail bool) (ga
 	}
 	return h, cursor
 }
+
+func TestGame3SpecialObjectDataGoAndCABI(t *testing.T) {
+	oldFactory := game3MapFactory
+	t.Cleanup(func() { game3MapFactory = oldFactory })
+	for _, tc := range []struct {
+		name     string
+		raw      []byte
+		readOnly bool
+		want     int32
+	}{
+		{"empty", []byte{1, 0, 0, 0}, true, 1},
+		{"newer-version", []byte{2, 0}, true, 0},
+		{"read-write", []byte{1, 0}, false, 0},
+		{"unknown-type", []byte{1, 0, 7, 0, 3, 0, 0, 0}, true, 0},
+		{"skip-server-object", []byte{1, 0, 2, 0, 3, 0, 0, 0, 100, 110, 120, 0, 0}, true, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h, cursor := game3TestMapIO(t, tc.raw, nil, false)
+			h.readOnly = func() bool { return tc.readOnly }
+			h.crc = h.rw
+			h.toc = func(id uint16) uint16 {
+				if id == 2 {
+					return 19
+				}
+				return 0
+			}
+			h.class = func(uint16, int) bool { return false }
+			game3MapFactory = func() game3MapServices { return h }
+
+			got := Nox_client_mapSpecialRWObjectData_4AC610()
+			if got != tc.want || *cursor != len(tc.raw) {
+				t.Fatalf("Go result = %d, read %d/%d bytes, want result %d", got, *cursor, len(tc.raw), tc.want)
+			}
+			*cursor = 0
+			got = int32(ccall.CallIntVoid(Get_nox_client_mapSpecialRWObjectData_4AC610()))
+			if got != tc.want || *cursor != len(tc.raw) {
+				t.Fatalf("C result = %d, read %d/%d bytes, want result %d", got, *cursor, len(tc.raw), tc.want)
+			}
+		})
+	}
+}
+
 func game3TestMapRecord(version uint16, withFlags bool) []byte {
 	var b bytes.Buffer
 	put := func(v any) {

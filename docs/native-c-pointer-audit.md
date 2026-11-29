@@ -3149,6 +3149,22 @@ passes all 226 checks with mock audio handles enabled. The initial
 no-audio profile produces the same 11 audio-control failures on
 the control and ported builds.
 
+### Client map ObjectData dispatch
+
+The special map reader dispatches the selected callback at `426FCE`
+and tests EAX for zero at `426FD5`. The client ObjectData parser at
+`4AC610` reads from the active map stream and uses no callback
+argument. The Go client now invokes that parser through a typed
+function with a signed 32-bit result. The C export also invokes the
+same parser through its zero-argument ABI.
+
+The strict map tests pass for both entries on empty sections,
+unsupported versions, writable streams, unknown types, and server
+objects skipped by record length. The Warrior Chapter One replay
+reads ObjectData from War01a and matches six screens. The host color
+light replay reads ObjectData from So_Lod and Bludeath, finds 38 map
+lights, and verifies the new light's grid and rendered color.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

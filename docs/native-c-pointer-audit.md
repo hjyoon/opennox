@@ -3054,6 +3054,21 @@ screen with pixel SHA-256 `f485cd24cdb1d5e59b26c9a2fc68d8dbf74c047c79287bf84f875
 The existing screen expectation remains `ae5a546555b635f2d501ba08632d6f185216d28767717eb5fa2af79036a37497`.
 The replay exits at that comparison before starting the fresh process.
 
+### Inventory pickup callbacks
+
+The original inventory placement at `4F36F0` passes the actor, item, and
+two 32-bit arguments to the pickup callback. It saves the entire result
+and returns it after the placement side effects. The Go registry now
+binds all 16 installed pickups, including armor and weapon pickup, to
+typed Go calls. The inventory caller keeps the signed result, and
+callers that need a boolean test the result for zero.
+
+Strict tests passed with both signed argument limits and the minimum
+signed result through the Go path, including objects containing Go
+pointers. The public C ABI tests also passed. The armor and weapon
+replays used real pickup input and verified LeatherArmor and GreatSword
+ownership on the server and client, followed by their return to the world.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

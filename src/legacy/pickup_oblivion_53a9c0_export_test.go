@@ -63,10 +63,8 @@ func TestPickupOblivionExport53A9C0PreservesNativePointersFourArgumentsAndResult
 }
 
 func TestPickupOblivionRegistration53A9C0UsesExactFourArgumentCallback(t *testing.T) {
-	owner, freeOwner := alloc.NewHigh(server.Object{})
-	defer freeOwner()
-	item, freeItem := alloc.NewHigh(server.Object{})
-	defer freeItem()
+	owner := &server.Object{UpdateData: unsafe.Pointer(new(uint64))}
+	item := &server.Object{UpdateData: unsafe.Pointer(new(uint64))}
 
 	pickup, ok := server.ObjectPickupHandler("OblivionPickup")
 	if !ok || pickup.Ptr == nil {
@@ -86,6 +84,9 @@ func TestPickupOblivionRegistration53A9C0UsesExactFourArgumentCallback(t *testin
 
 	if got := pickup.CallInt32(owner, item, math.MinInt32, math.MaxInt32); got != math.MinInt32 {
 		t.Fatalf("callback result = %d, want %d", got, int32(math.MinInt32))
+	}
+	if !pickup.Get()(owner, item, math.MinInt32, math.MaxInt32) {
+		t.Fatal("boolean dispatch rejected a nonzero result")
 	}
 	runtime.KeepAlive(owner)
 	runtime.KeepAlive(item)

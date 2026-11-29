@@ -528,10 +528,12 @@ func (p PickupFuncPtr) Get() PickupFunc {
 	return objPickup.Get(p.Ptr)
 }
 
-// CallInt32 invokes the registered C callback with its original four-argument
-// ABI and preserves the complete 32-bit return value. Get deliberately keeps
-// the older bool-facing Go API for callers that only need success/failure.
+// CallInt32 preserves the two signed scalar arguments and full result word
+// used by inventory placement.
 func (p PickupFuncPtr) CallInt32(who, it *Object, a3, a4 int32) int32 {
+	if fnc := objPickupResults[p.Ptr]; fnc != nil {
+		return fnc(who, it, a3, a4)
+	}
 	return int32(ccall.CallIntUPtr4(
 		p.Ptr,
 		uintptr(who.CObj()),
@@ -542,6 +544,9 @@ func (p PickupFuncPtr) CallInt32(who, it *Object, a3, a4 int32) int32 {
 }
 
 type PickupFunc func(who, it *Object, a3, a4 int) bool
+type PickupResultFunc func(who, it *Object, a3, a4 int32) int32
+
+var objPickupResults = make(map[unsafe.Pointer]PickupResultFunc)
 
 var objPickup = ccall.NewFuncs(func(cfnc unsafe.Pointer) PickupFunc {
 	return func(who, it *Object, a3, a4 int) bool {
@@ -562,6 +567,15 @@ func RegisterObjectPickup(name string, cfnc unsafe.Pointer, fnc PickupFunc) {
 	}
 	pickupFuncs[name] = cfnc
 	objPickup.Register(cfnc, fnc)
+}
+
+// RegisterObjectPickupResult binds both Go callers to a pickup with its
+// original signed result and retains the registered callback address.
+func RegisterObjectPickupResult(name string, addr unsafe.Pointer, fnc PickupResultFunc) {
+	RegisterObjectPickup(name, addr, func(who, it *Object, a3, a4 int) bool {
+		return fnc(who, it, int32(a3), int32(a4)) != 0
+	})
+	objPickupResults[addr] = fnc
 }
 
 // ObjectPickupHandler returns the exact registered pickup callback for name.

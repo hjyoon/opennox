@@ -44,51 +44,28 @@ var (
 )
 
 func init() {
-	server.RegisterObjectPickup("DefaultPickup", C.nox_xxx_pickupDefault_4F31E0, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_xxx_pickupDefault_4F31E0(who, it, a3, a4)
+	server.RegisterObjectPickupResult("DefaultPickup", C.nox_xxx_pickupDefault_4F31E0, pickupDefaultCall4F31E0)
+	server.RegisterObjectPickupResult("FoodPickup", C.nox_xxx_pickupFood_4F3350, pickupFoodCall4F3350)
+	server.RegisterObjectPickupResult("UsePickup", C.nox_xxx_pickupUse_4F34D0, pickupUseCall4F34D0)
+	server.RegisterObjectPickupResult("TrapPickup", C.nox_xxx_pickupTrap_4F3510, pickupTrapCall4F3510)
+	server.RegisterObjectPickupResult("TreasurePickup", C.nox_xxx_pickupTreasure_4F3580, pickupTreasureCall4F3580)
+	server.RegisterObjectPickupResult("ArmorPickup", C.nox_xxx_pickupArmor_53E7F0, func(who, it *server.Object, a3, a4 int32) int32 {
+		return int32(armorPickup53E7F0(who, it, C.int(a3), C.int(a4)))
 	})
-	server.RegisterObjectPickup("FoodPickup", C.nox_xxx_pickupFood_4F3350, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_xxx_pickupFood_4F3350(who, it, int32(a3), int32(a4)) != 0
+	server.RegisterObjectPickupResult("WeaponPickup", C.sub_53A720, func(who, it *server.Object, a3, a4 int32) int32 {
+		return int32(weaponPickup53A720(who, it, C.int(a3), C.int(a4)))
 	})
-	server.RegisterObjectPickup("UsePickup", C.nox_xxx_pickupUse_4F34D0, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_xxx_pickupUse_4F34D0(who, it, int32(a3), int32(a4)) != 0
+	server.RegisterObjectPickupResult("OblivionPickup", C.nox_xxx_sendMsgOblivionPickup_53A9C0, pickupOblivionCall53A9C0)
+	server.RegisterObjectPickupResult("PotionPickup", C.nox_xxx_pickupPotion_4F37D0, pickupPotionCall4F37D0)
+	server.RegisterObjectPickupResult("GoldPickup", C.nox_xxx_pickupGold_4F3A60, pickupGoldCall4F3A60)
+	server.RegisterObjectPickupResult("AmmoPickup", C.nox_xxx_pickupAmmo_4F3B00, pickupAmmoCall4F3B00)
+	server.RegisterObjectPickupResult("SpellBookPickup", C.nox_xxx_pickupSpellbook_4F3C60, pickupSpellBookCall4F3C60)
+	server.RegisterObjectPickupResult("AbilityBookPickup", C.nox_xxx_pickupAbilitybook_4F3CE0, pickupAbilityBookCall4F3CE0)
+	server.RegisterObjectPickupResult("CrownPickup", C.sub_4F3400, func(who, crown *server.Object, a3, a4 int32) int32 {
+		return int32(crownPickupCall4F3400(GetServer().S(), who, crown, a3, a4))
 	})
-	server.RegisterObjectPickup("TrapPickup", C.nox_xxx_pickupTrap_4F3510, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_xxx_pickupTrap_4F3510(who, it, int32(a3), int32(a4)) != 0
-	})
-	server.RegisterObjectPickup("TreasurePickup", C.nox_xxx_pickupTreasure_4F3580, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_xxx_pickupTreasure_4F3580(who, it, int32(a3), int32(a4)) != 0
-	})
-	server.RegisterObjectPickupC("ArmorPickup", C.nox_xxx_pickupArmor_53E7F0)
-	server.RegisterObjectPickupC("WeaponPickup", C.sub_53A720)
-	server.RegisterObjectPickup("OblivionPickup", C.nox_xxx_sendMsgOblivionPickup_53A9C0, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_xxx_pickupOblivion_53A9C0(who, it, int32(a3), int32(a4)) != 0
-	})
-	server.RegisterObjectPickup("PotionPickup", C.nox_xxx_pickupPotion_4F37D0, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_xxx_pickupPotion_4F37D0(who, it, int32(a3), int32(a4)) != 0
-	})
-	server.RegisterObjectPickup("GoldPickup", C.nox_xxx_pickupGold_4F3A60, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_xxx_pickupGold_4F3A60(who, it, int32(a3), int32(a4)) != 0
-	})
-	server.RegisterObjectPickup("AmmoPickup", C.nox_xxx_pickupAmmo_4F3B00, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_xxx_pickupAmmo_4F3B00(who, it, int32(a3), int32(a4)) != 0
-	})
-	server.RegisterObjectPickup("SpellBookPickup", C.nox_xxx_pickupSpellbook_4F3C60, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_xxx_pickupSpellbook_4F3C60(who, it, int32(a3), int32(a4)) != 0
-	})
-	server.RegisterObjectPickup("AbilityBookPickup", C.nox_xxx_pickupAbilitybook_4F3CE0, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_xxx_pickupAbilitybook_4F3CE0(who, it, int32(a3), int32(a4)) != 0
-	})
-	server.RegisterObjectPickup("CrownPickup", C.sub_4F3400, func(who, crown *server.Object, a3, a4 int) bool {
-		s := GetServer().S()
-		return crownPickupCall4F3400(s, who, crown, int32(a3), int32(a4)) != 0
-	})
-	server.RegisterObjectPickup("AudEventPickup", C.nox_objectPickupAudEvent_4F3D50, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_objectPickupAudEvent_4F3D50(who, it, int32(a3), int32(a4)) != 0
-	})
-	server.RegisterObjectPickup("AnkhTradablePickup", C.nox_xxx_pickupAnkhTradable_4F3DD0, func(who, it *server.Object, a3, a4 int) bool {
-		return Nox_xxx_pickupAnkhTradable_4F3DD0(who, it, int32(a3), int32(a4)) != 0
-	})
+	server.RegisterObjectPickupResult("AudEventPickup", C.nox_objectPickupAudEvent_4F3D50, audEventPickupCall4F3D50)
+	server.RegisterObjectPickupResult("AnkhTradablePickup", C.nox_xxx_pickupAnkhTradable_4F3DD0, pickupAnkhTradableCall4F3DD0)
 }
 
 //export sub_57B370

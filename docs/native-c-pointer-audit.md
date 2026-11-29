@@ -4432,6 +4432,12 @@ Quickbar save records share their implementation across the Go and C entries. Th
 
 Strict quickbar, native ABI, and saved-player tests passed. The stock manual-save flow completed live and fresh-process reloads, preserved the character and four equipped items, and accepted movement after loading.
 
+### Go data relocation and startup
+
+The common initializer installs the shared modifier, audio, configuration, object, and platform callback identities. All six pointer-cell owner links are preserved. Music, dialog, and audio global initialization follow the original order.
+
+An executable Go-only probe resolved all 94 callback relocations and the three audio and module owners. The strict native fixtures and stock-data client passed the audio, monster, server-options, and save-state checks described above. The standalone legacy package builds with cgo disabled using Go 1.27.4.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

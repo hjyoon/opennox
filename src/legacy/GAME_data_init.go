@@ -1,45 +1,6 @@
 package legacy
 
-/*
-#include "GAME1.h"
-#include "GAME1_1.h"
-#include "GAME1_2.h"
-#include "GAME1_3.h"
-#include "GAME2.h"
-#include "GAME2_1.h"
-#include "GAME3.h"
-#include "GAME3_1.h"
-#include "GAME3_2.h"
-#include "GAME3_3.h"
-#include "GAME4.h"
-#include "GAME4_1.h"
-#include "GAME4_2.h"
-#include "GAME4_3.h"
-#include "GAME5.h"
-#include "GAME5_2.h"
-#include "client__system__parsecmd.h"
-#include "common__object__modifier.h"
-#include "server__script__script.h"
-#include "client__draw__animdraw.h"
-#include "client__draw__canidraw.h"
-#include "client__draw__slavedraw.h"
-#include "client__draw__staticdraw.h"
-#include "client__drawable__update__dball.h"
-#include "client__drawable__update__drainup.h"
-#include "client__drawable__update__healup.h"
-#include "client__drawable__update__manabomb.h"
-#include "client__drawable__update__mmislup.h"
-#include "client__drawable__update__mtailup.h"
-#include "client__drawable__update__sparklup.h"
-#include "client__drawable__update__telwake.h"
-#include "client__drawable__update__vortexup.h"
-*/
-import "C"
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap/nox/blobdata"
-)
+import "github.com/opennox/opennox/v1/common/memmap/nox/blobdata"
 
 func InitBlobData() {
 	blobdata.Init(&blobdata.Ptrs{
@@ -50,15 +11,15 @@ func InitBlobData() {
 		Ptr_dword_587000_122852:                   &audioPointers.dialogTimer,
 		Ptr_dword_587000_81128:                    &audioPointers.ordinaryMusicTimer,
 
-		Ptr_sub_4DFB50:                            unsafe.Pointer(C.sub_4DFB50),
-		Ptr_nox_xxx_effectSpeedEngage_4DFC30:      unsafe.Pointer(C.nox_xxx_effectSpeedEngage_4DFC30),
-		Ptr_sub_4DFD10:                            unsafe.Pointer(C.sub_4DFD10),
-		Ptr_nox_xxx_buff_4DFD80:                   unsafe.Pointer(C.nox_xxx_buff_4DFD80),
-		Ptr_nox_xxx_checkPoisonProtectEnch_4DFDE0: unsafe.Pointer(C.nox_xxx_checkPoisonProtectEnch_4DFDE0),
-		Ptr_sub_4E0140:                            unsafe.Pointer(C.sub_4E0140),
-		Ptr_sub_41C280:                            unsafe.Pointer(C.sub_41C280),
-		Ptr_nox_xxx_parseFileInfoData_41C3B0:      unsafe.Pointer(C.nox_xxx_parseFileInfoData_41C3B0),
-		Ptr_sub_41C780:                            unsafe.Pointer(C.sub_41C780),
+		Ptr_sub_4DFB50:                            modifierEngagements[0].engage,
+		Ptr_nox_xxx_effectSpeedEngage_4DFC30:      modifierEngagements[1].engage,
+		Ptr_sub_4DFD10:                            modifierEngagements[2].engage,
+		Ptr_nox_xxx_buff_4DFD80:                   modifierEngagements[3].engage,
+		Ptr_nox_xxx_checkPoisonProtectEnch_4DFDE0: modifierEngagements[4].engage,
+		Ptr_sub_4E0140:                            modifierEngagements[5].engage,
+		Ptr_sub_41C280:                            clientSaveSectionIDs.quickbar,
+		Ptr_nox_xxx_parseFileInfoData_41C3B0:      clientSaveSectionIDs.fileInfo,
+		Ptr_sub_41C780:                            clientSaveSectionIDs.music,
 		Ptr_sub_43EC30:                            audioDeviceIDs.createVoice,
 		Ptr_sub_43ECB0:                            audioDeviceIDs.destroyVoice,
 		Ptr_sub_43ED00:                            audioDeviceIDs.playVoice,

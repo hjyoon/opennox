@@ -29,19 +29,6 @@ func clientSaveHeaderEntry(index int) (id uint32, present bool) {
 	return memmap.Uint32(0x587000, offset+4), memmap.Uint32(0x587000, offset) != 0
 }
 
-func clientSaveHeaderIO(cf *cryptfile.CryptFile, index int) error {
-	switch index {
-	case 0:
-		return saveClientGUISection(cf, nil)
-	case 1:
-		return saveFileInfoSection(cf, clientSaveFileInfo())
-	case 2:
-		return saveClientMusicSection(cf)
-	default:
-		return fmt.Errorf("unknown client save section %d", index)
-	}
-}
-
 func readClientSaveHeader(cf *cryptfile.CryptFile) (id uint32, size int64, err error) {
 	id, err = cf.ReadU32()
 	if err != nil || id == 0 {

@@ -36,3 +36,22 @@ func playerResetRuntime4EFF10() server.PlayerResetRuntime4EFF10 {
 func playerResetCall4EFF10(unit *server.Object) int32 {
 	return GetServer().S().PlayerReset4EFF10(unit, playerResetRuntime4EFF10())
 }
+
+var (
+	Nox_xxx_spellAwardAll1_4EFD80    func(p *server.Player)
+	Nox_xxx_spellAwardAll2_4EFC80    func(p *server.Player)
+	Nox_xxx_spellAwardAll3_4EFE10    func(p *server.Player)
+	Nox_xxx_playerCancelAbils_4FC180 func(cu *server.Object)
+)
+
+func Nox_xxx_removePoison_4EE9D0(obj *server.Object) {
+	GetServer().S().RemovePoison4EE9D0(obj)
+}
+
+func Nox_xxx_playerCancelSpells_4FEAE0(a1 *server.Object) {
+	_ = playerCancelSpellsLegacy4FEAE0(a1)
+}
+
+func playerCancelSpellsLegacy4FEAE0(caster *server.Object) int32 {
+	return GetServer().S().Spells.Dur.PlayerCancelSpells4FEAE0(caster)
+}

@@ -13,10 +13,7 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/object"
-
 	"github.com/opennox/opennox/v1/client"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -65,29 +62,7 @@ func nox_xxx_setUnitBuffFlags_4E48F0(ptr *nox_object_t, flags C.uint) *C.int {
 
 //export nox_xxx_modifSetItemAttrs_4E4990
 func nox_xxx_modifSetItemAttrs_4E4990(ptr *nox_object_t, attrPtr *C.object_field_const_attrs_t) C.uintptr_t {
-	obj := asObjectS(ptr)
-	attrs := (*server.ModifierInitData)(unsafe.Pointer(attrPtr))
-	forced := obj.Class().Has(object.ClassWand) && uint32(obj.SubClass())&0x047f0000 != 0
-	if !forced {
-		var hasModifiers bool
-		for _, modifier := range attrs.Modifiers {
-			if modifier != nil {
-				hasModifiers = true
-			}
-		}
-		if !hasModifiers {
-			return C.uintptr_t(uintptr(unsafe.Pointer(&attrs.Field16)))
-		}
-	}
-	cache := memmap.PtrUint32(0x5D4594, 1564960)
-	if *cache == 0 {
-		*cache = uint32(GetServer().S().Types.IndByID("TeamBase"))
-	}
-	teamBase := *cache
-	if !obj.SetModifierAttrs(attrs, teamBase) {
-		return C.uintptr_t(teamBase)
-	}
-	return C.uintptr_t(uintptr(objectSyncFieldsEnd4E4500(obj)))
+	return C.uintptr_t(setObjectModifierAttrs4E4990(asObjectS(ptr), (*server.ModifierInitData)(unsafe.Pointer(attrPtr))))
 }
 
 //export nox_xxx_objectGetMass_4E4A70

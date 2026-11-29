@@ -649,9 +649,6 @@ func Nox_xxx_monsterRemoveMonitors_4E7B60(a1 *server.Object, a2 *server.Object) 
 func Sub_4ED0C0(a1 *server.Object, a2 *server.Object) {
 	inventoryDetach4ED0C0(a1, a2)
 }
-func Nox_xxx_playerCancelSpells_4FEAE0(a1 *server.Object) {
-	_ = playerCancelSpellsLegacy4FEAE0(a1)
-}
 func Sub_50E210(a1 *server.Object) {
 	outer := GetServer()
 	outer.S().MonsterSpawnDelete50E210(a1, server.MonsterSpawnDeleteRuntime50E210{

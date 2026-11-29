@@ -39,7 +39,7 @@ func sub_4CFDF0(value C.int) C.int {
 }
 
 //export sub_4CFE00
-func sub_4CFE00() C.int { return C.int(memmap.Uint32(0x5d4594, 1523072)) }
+func sub_4CFE00() C.int { return C.int(questDefaultItemsReady4CFE00()) }
 
 //export sub_4D15C0
 func sub_4D15C0() { *memmap.PtrUint32(0x5d4594, 1548508) = 0 }

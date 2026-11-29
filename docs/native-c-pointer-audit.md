@@ -3824,6 +3824,21 @@ fault order. Six live AI replays verify natural casts,
 reflected damage, and missile cleanup. The cgo-disabled
 server reports 138 unresolved references across 127 names.
 
+### Player reset and default equipment services
+
+The original cooperative level path at `4EF16C` stores byte
+10, protects that byte, and refreshes player values in order.
+The Go reset path uses the native protected stat, spell and
+ability hooks, modifier assignment, inventory placement, and
+custom waypoint cleanup. C callers keep the modifier result
+and the same native record addresses.
+
+Strict level, respawn item, equipment, player initialization,
+and reset tests pass. The hosted Quest replay restores full
+health through all three death and respawn cycles, including
+the game-over restart. The cgo-disabled server reports 120
+unresolved references across 116 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

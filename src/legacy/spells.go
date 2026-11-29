@@ -36,9 +36,6 @@ import (
 )
 
 var (
-	Nox_xxx_spellAwardAll1_4EFD80     func(p *server.Player)
-	Nox_xxx_spellAwardAll2_4EFC80     func(p *server.Player)
-	Nox_xxx_spellAwardAll3_4EFE10     func(p *server.Player)
 	Nox_xxx_spellTitle_424930         func(ind int) (string, bool)
 	Nox_xxx_spellDescription_424A30   func(ind int) (string, bool)
 	Nox_xxx_spellIcon_424A90          func(ind int) unsafe.Pointer

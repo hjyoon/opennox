@@ -402,9 +402,6 @@ func Sub_516F30() {
 func Nox_xxx_playerBotCreate_4FA700(u *server.Object) {
 	C.nox_xxx_playerBotCreate_4FA700(asObjectC(u))
 }
-func Sub_4F7950(u *server.Object) {
-	C.sub_4F7950(asObjectC(u))
-}
 func Sub_4E5BF0(a1 bool) {
 	cleanupObjectsForMapLoadRuntime_4E5BF0(bool2int(a1))
 }

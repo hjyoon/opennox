@@ -92,3 +92,7 @@ func Nox_game_setQuestStage_4E3CD0(a1 int) {
 func Sub_4E3D50() {
 	questDifficultyNative4E3D50()
 }
+
+func Nox_xxx_player_4E3CE0() int {
+	return int(GetServer().S().QuestPlayerCount4E3CE0())
+}

@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -39,9 +40,7 @@ func playerMakeDefItemsRuntime4EF7D0() server.PlayerMakeDefItemsRuntime4EF7D0 {
 			*cattrs = *attrs
 			return playerRespawnItemCall4EF750(unit, typeID, cattrs, a4, a5)
 		},
-		QuestDefaultsReady: func() int32 {
-			return int32(sub_4CFE00())
-		},
+		QuestDefaultsReady: questDefaultItemsReady4CFE00,
 	}
 }
 
@@ -52,4 +51,8 @@ func playerMakeDefItemsCall4EF7D0(unit *server.Object, restoreStats, keepItems i
 		keepItems,
 		playerMakeDefItemsRuntime4EF7D0(),
 	)
+}
+
+func questDefaultItemsReady4CFE00() int32 {
+	return memmap.Int32(0x5d4594, 1523072)
 }

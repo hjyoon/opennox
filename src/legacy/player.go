@@ -444,10 +444,6 @@ func Nox_xxx_plrReadVals_4EEDC0(obj *server.Object, a2 int) {
 	playerReadValuesCall4EEDC0(obj, int32(a2))
 }
 
-func Nox_xxx_removePoison_4EE9D0(obj *server.Object) {
-	GetServer().S().RemovePoison4EE9D0(obj)
-}
-
 func Sub_4FD0E0(obj *server.Object, sp spell.ID) int {
 	return int(GetServer().S().SpellPrecheck4FD0E0(obj, sp))
 }
@@ -458,10 +454,6 @@ func Nox_xxx_checkPlrCantCastSpell_4FD150(obj *server.Object, sp spell.ID, a3 in
 
 func Sub_4D79A0(pli ntype.PlayerInd) {
 	sub_4D79A0(C.char(pli))
-}
-
-func Nox_xxx_player_4E3CE0() int {
-	return int(C.nox_xxx_player_4E3CE0())
 }
 
 func Sub_425E90(pl *server.Player, a2 int8) {

@@ -3702,6 +3702,19 @@ passes. An autosave restores the Warrior and he moves normally.
 The cgo-disabled server reports 193 unresolved references
 across 164 names.
 
+### Quest stage, difficulty, and scale
+
+The original `4E3CA0` widens a binary32 value through x87.
+The stage at `4E3CC0` reads a signed DWORD, and `4E3CD4`
+stores the exact bits. The Go providers use those same words,
+preserve the float and NaN behavior, and read the current Quest
+player count through the Go server.
+
+Strict scalar, difficulty, scale, and player count tests pass.
+The host Quest replay traverses the exit, loads g_swamp, and
+continues in stage two. The cgo-disabled server reports 191
+unresolved references across 163 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

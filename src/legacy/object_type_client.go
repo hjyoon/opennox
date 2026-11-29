@@ -3,25 +3,12 @@ package legacy
 /*
 #include "GAME2_3.h"
 #include "cgo_const.h"
-#include "client__draw__debugdraw.h"
 
 */
 import "C"
 import (
-	"fmt"
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/client"
-	"github.com/opennox/opennox/v1/internal/binfile"
 )
-
-func init() {
-	client.RegisterThingParse("LIGHTDIRECTION", wrapClientThingFunc(nox_parse_thing_light_dir))
-	client.RegisterThingParse("LIGHTPENUMBRA", wrapClientThingFunc(nox_parse_thing_light_penumbra))
-	client.RegisterThingParse("CLIENTUPDATE", wrapClientThingFunc(nox_parse_thing_client_update))
-	client.RegisterThingParse("PRETTYIMAGE", wrapClientThingFunc(nox_parse_thing_pretty_image))
-	client.ThingDrawDefault = C.nox_thing_debug_draw
-}
 
 type nox_thing = C.nox_thing
 
@@ -91,14 +78,4 @@ func nox_get_thing_pretty_image(i_cgo int32) int32 {
 func nox_drawable_link_thing(a1c *nox_drawable, i_cgo int32) int32 {
 	i := int(i_cgo)
 	return int32(GetClient().Cli().DrawableLinkThing(asDrawable(a1c), i))
-}
-
-func wrapClientThingFunc(parse func(*nox_thing, *nox_memfile, *C.char) C.bool) client.ThingFieldFunc {
-	return func(typ *client.ObjectType, f *binfile.MemFile, str string, buf []byte) error {
-		StrNCopyBytes(buf, str)
-		if !parse((*nox_thing)(typ.C()), (*nox_memfile)(f.C()), (*C.char)(unsafe.Pointer(&buf[0]))) {
-			return fmt.Errorf("failed to parse %q", str)
-		}
-		return nil
-	}
 }

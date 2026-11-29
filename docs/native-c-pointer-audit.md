@@ -4639,6 +4639,19 @@ Archive record storage and token fields preserve their widths.
 Go 1.27.4 strict archive ownership, indexing, geometry, and extraction tests
 passed. Stock Quest script-object loading completed on both stages.
 
+### Go client thing attributes and default draw
+
+The light direction and penumbra, update name, and preview image parsers
+now accept typed client objects in both builds. They keep angle bounds,
+delimiters, in-place token termination, cursor advancement, and the
+original preview image word. The update parser uses the 25 stock names
+with the same identities as the drawable update registry. The default draw
+dispatches through its Go hook and retains the original cgo entry address.
+
+Go 1.27.4 strict native loader and drawable tests passed. A stock Fireball
+scenario exercised visible projectile creation, natural NPC contact,
+server and client HP reports, and removal on impact.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

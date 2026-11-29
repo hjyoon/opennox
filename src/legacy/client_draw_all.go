@@ -122,7 +122,6 @@ func init() {
 
 	// The engine registers these DRAW names and parsers in package opennox.
 	bindLegacyDraw(C.nox_thing_animate_state_draw, nox_thing_animate_state_draw)
-	bindLegacyDraw(C.nox_thing_debug_draw, nox_thing_debug_draw)
 	bindLegacyDraw(C.nox_thing_maiden_draw, nox_thing_maiden_draw)
 	bindLegacyDraw(C.nox_thing_monster_draw, nox_thing_monster_draw)
 	bindLegacyDraw(C.nox_thing_npc_draw, nox_thing_npc_draw)
@@ -205,9 +204,11 @@ func wrapDrawParse(parse func(*C.nox_thing, *C.nox_memfile, *C.char, bool) C.boo
 	}
 }
 
+var clientDefaultDrawID = C.nox_thing_debug_draw
+
 //export nox_thing_debug_draw
 func nox_thing_debug_draw(cvp *nox_draw_viewport_t, cdr *nox_drawable) int32 {
-	return int32(Nox_thing_debug_draw(asViewport(cvp), asDrawable(cdr)))
+	return drawDefaultThing(asViewport(cvp), asDrawable(cdr))
 }
 
 //export nox_thing_monster_draw
@@ -543,9 +544,6 @@ func Get_nox_thing_vector_animate_draw() unsafe.Pointer {
 }
 func Get_nox_thing_released_soul_draw() unsafe.Pointer {
 	return C.nox_thing_released_soul_draw
-}
-func Get_nox_thing_debug_draw() unsafe.Pointer {
-	return C.nox_thing_debug_draw
 }
 func Get_nox_thing_npc_draw() unsafe.Pointer {
 	return C.nox_thing_npc_draw

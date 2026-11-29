@@ -88,11 +88,9 @@ func modifierPredicatesABI4E03D0(which int) int {
 	}
 }
 
-func modifierPredicatesCallback4E03D0(which int) unsafe.Pointer {
-	if int32(which) != 0 {
-		return C.nox_xxx_gripEffect_4E0480
-	}
-	return C.nox_xxx_inversionEffect_4E03D0
+func init() {
+	modifierDefendPredicateIDs4E03D0[0] = C.nox_xxx_inversionEffect_4E03D0
+	modifierDefendPredicateIDs4E03D0[1] = C.nox_xxx_gripEffect_4E0480
 }
 
 func modifierPredicatesInitialC4E03D0(p unsafe.Pointer, kind, index int) uintptr {

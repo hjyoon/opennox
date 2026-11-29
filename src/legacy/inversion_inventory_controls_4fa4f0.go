@@ -65,3 +65,20 @@ func inversionInventoryParent4FA4F0(p unsafe.Pointer) unsafe.Pointer {
 func inversionInventoryPublic4FA4F0(root, target unsafe.Pointer) int32 {
 	return int32(C.nox_xxx_checkInversionEffect_4FA4F0((*C.nox_object_t)(root), (*C.nox_object_t)(target)))
 }
+
+func init() {
+	inversionInventoryParentIdentity4FA4F0 = C.nox_xxx_findParentChainPlayer_4EC580
+}
+
+func inversionInventoryTracedPublic4FA4F0(root, target unsafe.Pointer) int32 {
+	call := inversionInventoryCall4FA4F0{Function: inversionInventoryPointer4FA4F0(false), Kind: "checker", Args: [6]uintptr{uintptr(root), uintptr(target)}}
+	if inversionInventoryObserveCall4FA4F0 != nil {
+		inversionInventoryObserveCall4FA4F0(call)
+	}
+	result := inversionInventoryPublic4FA4F0(root, target)
+	if inversionInventoryObserveCall4FA4F0 != nil {
+		call.Complete, call.Word = true, result
+		inversionInventoryObserveCall4FA4F0(call)
+	}
+	return result
+}

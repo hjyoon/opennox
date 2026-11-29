@@ -3577,6 +3577,24 @@ player and another unit. All four screens and both natural expiry
 checks pass. The cgo-disabled server reports 249 unresolved
 references across 203 names.
 
+### Inversion and Grip modifier dispatch
+
+The original `4E03D0` writes a canonical DWORD from the signed
+modifier strength comparison. At `4E042D` the Grip scan compares
+the attached modifier callback to the original Grip identity before
+calling it. Known stock callbacks now dispatch to Go using the live
+item, argument, strength, and ownership fields. The C entries and
+their registered identities remain callable. Foreign callbacks use
+the existing C transport when it is available.
+
+The cgo-disabled stock test covers signed strength boundaries and
+native inventory records. Strict tests pass the Inversion inventory,
+public predicates, and monster entry comparisons. The hosted
+modifier replay verifies 10 scenarios and 40 real C entry calls.
+Six AI replays verify natural casts from Wizards and Urchin Shamans,
+returned missile damage, and missile cleanup. The cgo-disabled
+server reports 234 unresolved references across 192 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

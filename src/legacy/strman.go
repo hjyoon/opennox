@@ -32,8 +32,7 @@ func nox_strman_loadString_40F1D0(name *C.nox_cgo_const_char, strOut **C.char, s
 		*strOut = internCStr(v.Str2)
 		return internWStr(v.Str)
 	}
-	s := GetServer().S().Strings().GetStringInFile(strman.ID(GoString(name)), GoString(srcFile))
-	return internWStr(s)
+	return (*wchar2_t)(unsafe.Pointer(loadLocalizedString(GoString(name), GoString(srcFile))))
 }
 
 //export nox_strman_get_lang_code

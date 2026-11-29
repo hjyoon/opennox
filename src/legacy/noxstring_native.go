@@ -339,18 +339,9 @@ func nox_wcstok(text *C.wchar2_t, delimiters *C.nox_const_string_unit_t) *C.wcha
 
 //export _nox_wcsicmp
 func _nox_wcsicmp(a, b *C.nox_const_string_unit_t) C.int {
-	for i := uintptr(0); ; i++ {
-		left, right := *wideStringUnit(a, i), *wideStringUnit(b, i)
-		if left != right {
-			diff := C.int(C.towlower(C.wint_t(left))) - C.int(C.towlower(C.wint_t(right)))
-			if diff != 0 {
-				return diff
-			}
-		}
-		if left == 0 {
-			return 0
-		}
-	}
+	return C.int(compareLegacyStringWide(
+		(*uint16)(unsafe.Pointer(a)), (*uint16)(unsafe.Pointer(b)),
+	))
 }
 
 //export nox_strcmpi

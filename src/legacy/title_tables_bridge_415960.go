@@ -1,24 +1,21 @@
 package legacy
 
-/*
-#include "defs.h"
-#include "noxstring.h"
-*/
-import "C"
 import (
 	"runtime"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func titleDefaultCompare415960(query, title unsafe.Pointer) int32 {
-	v := int32(C._nox_wcsicmp((*C.wchar2_t)(query), (*C.wchar2_t)(title)))
+	result := compareLegacyStringWide((*uint16)(query), (*uint16)(title))
 	runtime.KeepAlive(query)
 	runtime.KeepAlive(title)
-	return v
+	return result
 }
 
-func titleDefaultLoadString415960(key unsafe.Pointer, source string, line int32) unsafe.Pointer {
-	p := nox_strman_loadString_40F1D0((*C.char)(key), nil, internCStr(source), line)
+func titleDefaultLoadString415960(key unsafe.Pointer, source string, _ int32) unsafe.Pointer {
+	value := loadLocalizedString(alloc.GoString((*byte)(key)), source)
 	runtime.KeepAlive(key)
-	return unsafe.Pointer(p)
+	return unsafe.Pointer(value)
 }

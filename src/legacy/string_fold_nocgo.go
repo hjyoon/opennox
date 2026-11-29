@@ -8,3 +8,10 @@ func foldLegacyStringByte(value byte) byte {
 	}
 	return value
 }
+
+func foldLegacyStringWide(value uint16) uint32 {
+	if value <= 0x7f {
+		return uint32(foldLegacyStringByte(byte(value)))
+	}
+	return uint32(value)
+}

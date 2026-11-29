@@ -3942,6 +3942,17 @@ references across 113 names.
   and observer tests passed under strict pointer checks. The stock
   dedicated server completed startup, three map transitions, and quit.
 
+### Localized title and case-fold services
+
+- The weapon and armor title lookups use the native UTF-16 comparator.
+  GAME.EXE `00415960` compares the displayed title then returns the DWORD
+  from its 12-byte row. The C entry keeps the host C locale's fold, and
+  Go-only builds fold ASCII using the default C locale rules.
+- The string manager call keeps the original source path and returns the
+  same interned UTF-16 pointer for identical strings. Title and string ABI
+  fixtures passed at native addresses. Stock equipment rendering verified
+  one weapon layer and three armor layers with their modifier colors.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

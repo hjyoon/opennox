@@ -4350,6 +4350,12 @@ The map list, its sentinel, and the map-cycle loader now use the shared Go owner
 
 The strict ABI and map-cycle tests covered sentinel and node pointers, bounded map names, the unvalidated first line, and mode-specific rejections. The dedicated stock-data run confirmed three transitions with exactly one load per transition and quit status 0.
 
+### Go startup services and remote console grants
+
+Startup and shutdown call the existing Go owners directly for equipment title tables, world tile allocation, x87 trigonometry, startup pause, focus and dialog state, and audio cleanup. Remote console authorization uses a shared typed grant list and an allocated four-byte token. Its exported C revoke function returns the same released allocation address as a status token. Clearing, duplicate grants, and reused player slots retain their original behavior.
+
+The Go 1.27.4 strict tests exercised linked startup and title fixtures, title observers, remote grant lifetimes, and remote command authorization. The stock dedicated server advanced game ticks through startup and three map transitions before quitting with status 0.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"testing"
+	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 )
@@ -37,7 +38,7 @@ func TestRemoteConsoleGrantsNativeLifetime4D11A0(t *testing.T) {
 		t.Fatal("remote console initialization or duplicate detection lost grants")
 	}
 	marker := remoteConsoleGrants[0].token
-	if sub_4D1250(0) != marker || sub_4D1250(0) != nil || sub_4D12A0(0) != 0 || sub_4D12A0(1) != 1 {
+	if unsafe.Pointer(sub_4D1250(0)) != unsafe.Pointer(marker) || sub_4D1250(0) != nil || sub_4D12A0(0) != 0 || sub_4D12A0(1) != 1 {
 		t.Fatal("remote console revocation did not remove exactly one grant")
 	}
 	first.Active = 0

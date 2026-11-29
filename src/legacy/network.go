@@ -432,12 +432,6 @@ func nox_xxx_gameServerReadyMB_4DD180(index C.int) C.int {
 	}
 	return C.int(Nox_xxx_netStatsMultiplier_4D9C20(player.PlayerUnit))
 }
-func Sub_4D12A0(a1 int) int {
-	return int(sub_4D12A0(C.int(a1)))
-}
-func Sub_4D1210(a1 int) {
-	sub_4D1210(C.int(a1))
-}
 func Nox_net_importantACK_4E55A0(playerIndex ntype.PlayerInd, frame uint32) {
 	C.nox_net_importantACK_4E55A0(C.uint8_t(playerIndex), C.uint32_t(frame))
 }

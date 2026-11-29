@@ -34,82 +34,12 @@ func nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode(w_cgo, h_cgo, d_cgo *
 //export sub_4AA9C0
 func sub_4AA9C0() int32 { return int32(Sub_4AA9C0()) }
 
-func Nox_xxx_loadLook_415D50() {
-	nox_xxx_loadLook_415D50()
-}
-
-func Nox_xxx_loadModifyers_4158C0() {
-	nox_xxx_loadModifyers_4158C0()
-}
-
-func Sub_4D11A0() {
-	sub_4D11A0()
-}
-
-func Sub_431370() int {
-	// The original initializes a four-byte text-input helper and stores its
-	// pointer in a PE32 uint32 global. Native entry fields keep this state in Go.
-	return 1
-}
-
-func Nox_xxx_tileAlloc_410F60_init() int {
-	return int(C.nox_xxx_tileAlloc_410F60_init())
-}
-
-func Nox_xxx_initSinCosTables_414C90() {
-	trigInitNative414C90()
-}
-
 //export sub_4D0C80
 func sub_4D0C80(line *C.char) int32 {
 	if line == nil {
 		return -1
 	}
 	return mapCycleModeIndex(GoString(line))
-}
-
-func Sub_4134D0() {
-	C.sub_4134D0()
-}
-
-func Sub_413920() {
-	C.sub_413920()
-}
-
-func Sub_431380() {
-	// Native entry fields do not allocate the PE32 text-input helper.
-}
-
-func Nox_xxx_tileFree_410FC0_free() {
-	C.nox_xxx_tileFree_410FC0_free()
-}
-
-func Sub_42EDC0() {
-	sub_42EDC0()
-}
-
-func Sub_4D11D0() {
-	sub_4D11D0()
-}
-
-func Sub_451970() {
-	C.sub_451970()
-}
-
-func Sub_431270() {
-	C.sub_431270()
-}
-
-func Sub_4875F0() {
-	C.sub_4875F0()
-}
-
-func Sub_4870A0() {
-	C.sub_4870A0()
-}
-
-func Sub_431290() {
-	C.sub_431290()
 }
 
 func Nox_xxx_guiChatShowHide_445730(v bool) {

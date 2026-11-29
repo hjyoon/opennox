@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include <stdlib.h>
-#include "game2_audio_native.h"
-*/
-import "C"
 import (
 	"encoding/binary"
 	"fmt"
@@ -12,6 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/timer"
 	"io"
 	"strings"
@@ -50,9 +46,7 @@ var game2AudioBanks = make(map[unsafe.Pointer]*game2AudioBank)
 var game2AudioContexts = make(map[unsafe.Pointer]*game2AudioContext)
 var game2AudioSamples = make(map[unsafe.Pointer]*game2AudioSample)
 
-// Synchronous fixture boundaries. Nil keeps the product's calloc/free and
-// existing 200-byte definition owner. Native-pointer comparisons can request
-// foreign high allocations without changing the ordinary runtime allocator.
+// Synchronous fixtures can supply memory and the 200-byte definition owner.
 var game2AudioAllocationService func(uintptr) unsafe.Pointer
 var game2AudioReleaseService func(unsafe.Pointer)
 var game2AudioDefinitionService func(int) unsafe.Pointer
@@ -61,13 +55,14 @@ func game2AudioAlloc(n uintptr) unsafe.Pointer {
 	if game2AudioAllocationService != nil {
 		return game2AudioAllocationService(n)
 	}
-	return C.calloc(1, C.size_t(n))
+	ptr, _ := alloc.Calloc(1, max(n, 1))
+	return ptr
 }
 func game2AudioFree(p unsafe.Pointer) {
 	if game2AudioReleaseService != nil {
 		game2AudioReleaseService(p)
-	} else {
-		C.free(p)
+	} else if p != nil {
+		alloc.FreePtr(p)
 	}
 }
 func game2AudioDefinitionPointer(i int) unsafe.Pointer {
@@ -117,24 +112,13 @@ func game2AudioCloseContext(p unsafe.Pointer) {
 	game2AudioFree(p)
 }
 func game2AudioSoundName(i int) unsafe.Pointer {
-	return unsafe.Pointer(internCStr(sound.ID(i).String()))
-}
-func game2AudioFXFlag() uint32     { return uint32(legacyWords.dword_587000_126996) }
-func game2AudioSetFXFlag(v uint32) { legacyWords.dword_587000_126996 = C.uint32_t(v) }
-func game2AudioSetInitialized(v bool) {
-	legacyWords.dword_5d4594_1045432 = C.uint32_t(game2AudioBool(v))
+	return unsafe.Pointer(alloc.InternCString(sound.ID(i).String()))
 }
 func game2AudioNextSerial() uint32 {
 	p := memmap.PtrUint32(0x587000, 127000)
 	v := *p
 	*p = v + 1
 	return v
-}
-func game2AudioFXMaster() *timer.TimerGroup {
-	if p := unsafe.Pointer(clientAudioStorage.effects_timer); p != nil {
-		return (*timer.TimerGroup)(p)
-	}
-	return nil // absent FX is skipped; adaptive EventMaster is a separate stage.
 }
 func game2AudioReadFile(path string) ([]byte, error) {
 	f, e := ifs.Open(path)
@@ -490,10 +474,8 @@ func game2AudioAcquire452810(priority int32, flags int8) *game2AudioVoice {
 	chosen.Group.Timers[0].SetRaw(0x4000)
 	return chosen
 }
-func game2AudioRandom(lo, hi int32, line int) int32 { return int32(game2AudioRandomC(lo, hi, line)) }
-func game2AudioMask453080(bit int8) int32 {
-	mask := uint32(1) << (uint8(bit) & 31)
-	return game2AudioMaskC(mask, legacyWords.dword_5d4594_1045460 != 0)
+func game2AudioRandom(lo, hi int32, _ int) int32 {
+	return commonRandomIntMinMax(lo, hi)
 }
 
 // No raw offset272 getter is used by the new path: these functions expose the

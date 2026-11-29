@@ -30,9 +30,7 @@ func nox_common_randomInt_415FA0(min_cgo, max_cgo int32) int32 {
 
 //export nox_common_randomIntMinMax_415FF0
 func nox_common_randomIntMinMax_415FF0(min_cgo, max_cgo int32, file *C.char, line_cgo int32) int32 {
-	min := int(min_cgo)
-	max := int(max_cgo)
-	return int32(GetServer().S().Rand.Other.Int(min, max))
+	return commonRandomIntMinMax(min_cgo, max_cgo)
 }
 
 //export nox_common_randomFloat_416030

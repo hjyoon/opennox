@@ -16,6 +16,40 @@ import (
 	"unsafe"
 )
 
+func TestGame2AudioFilterMask453080(t *testing.T) {
+	effects0, effects1 := g2ServerByte(1045452), g2ServerByte(1045453)
+	weapons := g2ServerWord(1045456)
+	oldEffects0, oldEffects1, oldWeapons := *effects0, *effects1, *weapons
+	oldMode := legacyWords.dword_5d4594_1045460
+	t.Cleanup(func() {
+		*effects0, *effects1, *weapons = oldEffects0, oldEffects1, oldWeapons
+		legacyWords.dword_5d4594_1045460 = oldMode
+	})
+	*effects0, *effects1, *weapons = 1, 1, 0x80000000
+
+	for _, tc := range []struct {
+		bit     int8
+		effects int32
+		weapons int32
+	}{
+		{0, 1, 0},
+		{1, 0, 0},
+		{8, 1, 0},
+		{31, 0, 1},
+		{32, 1, 0},
+		{-1, 0, 1},
+	} {
+		legacyWords.dword_5d4594_1045460 = 0
+		if got := game2AudioMask453080(tc.bit); got != tc.effects {
+			t.Fatalf("effects bit %d returned %d, want %d", tc.bit, got, tc.effects)
+		}
+		legacyWords.dword_5d4594_1045460 = 1
+		if got := game2AudioMask453080(tc.bit); got != tc.weapons {
+			t.Fatalf("weapons bit %d returned %d, want %d", tc.bit, got, tc.weapons)
+		}
+	}
+}
+
 func TestGame2AudioPlaySoundSpecialSignedWords452D80(t *testing.T) {
 	old := ClientPlaySoundSpecial
 	t.Cleanup(func() { ClientPlaySoundSpecial = old })

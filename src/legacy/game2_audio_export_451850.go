@@ -2,23 +2,34 @@ package legacy
 
 /*
 #include "game2_audio_native.h"
-int sub_453660(int);
-int sub_453690(int);
 */
 import "C"
 import (
-	"github.com/opennox/opennox/v1/internal/binfile"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
-func game2AudioRandomC(lo, hi int32, line int) int32 {
-	return nox_common_randomIntMinMax_415FF0(lo, hi, internCStr("C:\\NoxPost\\src\\client\\Audio\\AudEvent.c"), int32(line))
+func game2AudioFXFlag() uint32     { return uint32(legacyWords.dword_587000_126996) }
+func game2AudioSetFXFlag(v uint32) { legacyWords.dword_587000_126996 = C.uint32_t(v) }
+func game2AudioSetInitialized(v bool) {
+	legacyWords.dword_5d4594_1045432 = C.uint32_t(game2AudioBool(v))
 }
-func game2AudioMaskC(mask uint32, weapon bool) int32 {
-	if weapon {
-		return int32(C.sub_453690(C.int(mask)))
+
+func game2AudioFXMaster() *timer.TimerGroup {
+	if p := unsafe.Pointer(clientAudioStorage.effects_timer); p != nil {
+		return (*timer.TimerGroup)(p)
 	}
-	return int32(C.sub_453660(C.int(mask)))
+	return nil // absent FX is skipped; adaptive EventMaster is a separate stage.
+}
+
+func game2AudioMask453080(bit int8) int32 {
+	mask := C.int(uint32(1) << (uint8(bit) & 31))
+	if legacyWords.dword_5d4594_1045460 != 0 {
+		return int32(sub_453690(mask))
+	}
+	return int32(sub_453660(mask))
 }
 
 // Every public entry serializes mutations. Audio-thread callbacks only enqueue

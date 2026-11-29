@@ -3243,6 +3243,23 @@ isolated stock autosave, restarts, selects it, and moves the reloaded
 Warrior. At this step the complete cgo-disabled server build reports
 390 unresolved references across 270 names.
 
+### Game2 audio bank and voice allocation
+
+The audio bank, contexts, samples, and voices use the shared native
+allocator for zeroed memory. Fixture-provided allocation and release
+remain paired, and the bank and voice layouts stay at their native
+width. The audio backend reaches the same non-logic random stream
+directly. The effect filter at `453080` retains the low five bits of
+the x86 shift count and selects the same effects or weapon mask.
+
+Go 1.27.4 passes the strict audio, allocator, ambient, and filter ABI
+tests. The Options replay passes all 226 checks. Real OpenAL Soft
+playback verifies player damage, walking, running, and the 54-type
+ambient catalog. The ambient replay starts both continuous and
+random-delay emitters, stops them at a distance, and releases both
+through ordinary drawable deletion. At this step the cgo-disabled
+server reports 353 unresolved references across 249 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -2924,21 +2924,21 @@ Warrior charge collisions, Push, and Toxic Cloud passed.
 ### Linux client and dedicated server using release archives
 
 The seven release jobs at `22f7e0953` passed their build and startup
-checks. The Linux AMD64 and ARM64 client and server executables from
-that run also played the stock scenarios from their release archives.
-The three Chapter One starts and the FlagBall charge replay matched
-21 reference screens on each architecture. Each dedicated server
-loaded So_Beach, switched to Estate, Trilevel, and Estate, and
-exited through the console. The Linux ARM64 container ran on the
-ARM64 host. The Linux AMD64 container ran through Docker's AMD64
-emulation. The asset view used video bags from the owned installation
-with byte-matching indexes.
+checks. The Linux AMD64, ARM64, and 386 client and server executables
+from that run also played the stock scenarios from their release
+archives. The three Chapter One starts and the FlagBall charge
+replay matched 21 reference screens on each architecture. Each
+dedicated server loaded So_Beach, switched to Estate, Trilevel, and
+Estate, and exited through the console. The Linux ARM64 container
+ran on the ARM64 host. Linux AMD64 ran through Docker's AMD64
+emulation, and Linux 386 ran through QEMU. The asset view used video
+bags from the owned installation with byte-matching indexes.
 [Release build and archives](https://github.com/hjyoon/opennox/actions/runs/46278908001)
 
-The Linux 386 archive's separate dedicated server run also passed
-the three map transitions and quit under QEMU. The Warrior and
-Conjurer Chapter One client replays on that archive each matched six
-reference screens.
+At `3e9e279c9`, `go list` selects zero standalone C sources from
+`legacy` and `ccall` for all seven supported targets in both the
+default and `server,safe` builds. The profile selects four legacy
+assembly files and one callback assembly file per target.
 
 ### Map ray grid result
 

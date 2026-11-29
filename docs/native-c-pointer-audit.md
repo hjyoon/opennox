@@ -5024,6 +5024,14 @@ random draws. Tile-triggered wall rebuild retains the original masks
 and protected flags. Strict floor pattern, room interior and wall
 tests passed.
 
+### Go AreaMap loading and archive record selection
+
+The loader reads the archive stream, section lengths, corner words and
+object records through the shared Go file handles. It preserves the
+selected record, section position, rollback and native object lifecycle.
+Strict loader and archive tests passed including malformed records,
+unknown object transfers and overread detection.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

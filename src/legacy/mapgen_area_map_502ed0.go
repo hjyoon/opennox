@@ -18,7 +18,6 @@ import (
 	"github.com/opennox/libs/ifs"
 )
 
-const mapgenMagic502ED0 = 0xCAFEDEAD
 const mapgenMaxNameLength502ED0 = 63
 const mapgenMaxRecords502ED0 = 2048
 

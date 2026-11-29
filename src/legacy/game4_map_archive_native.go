@@ -12,8 +12,6 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
-	"math"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -28,18 +26,7 @@ func init() {
 
 //export sub_5029A0
 func sub_5029A0(name *C.char) C.int {
-	if int32(archiveAndMapgenStorage.archive_record_count) <= 0 {
-		return -1
-	}
-	for i := int32(0); ; {
-		if compareLegacyStringBytes(unsafe.Pointer(name), game4MapRecord(i), -1) == 0 {
-			return C.int(i)
-		}
-		i++
-		if i >= int32(archiveAndMapgenStorage.archive_record_count) {
-			return -1
-		}
-	}
+	return C.int(lookupMapgenArchiveRecord((*byte)(unsafe.Pointer(name))))
 }
 
 //export sub_5029F0
@@ -102,11 +89,7 @@ func sub_502B10() C.int {
 
 //export sub_502D70
 func sub_502D70(index C.int) C.int {
-	if index < 0 || int32(index) >= int32(archiveAndMapgenStorage.archive_record_count) {
-		return 0
-	}
-	archiveAndMapgenStorage.selected_archive_index = C.uint32_t(index)
-	return C.int(bool2int(nox_xxx_mapgenSaveMap_503830(index) == 0))
+	return C.int(selectMapgenArchiveRecord(int32(index)))
 }
 
 //export sub_502DA0
@@ -121,12 +104,7 @@ func sub_502DF0() *C.FILE {
 
 //export sub_502E10
 func sub_502E10(index C.int) *C.FILE {
-	if game4Mapgen.archive == nil || index < 0 || int32(index) >= int32(archiveAndMapgenStorage.archive_record_count) {
-		return nil
-	}
-	offset := binary.LittleEndian.Uint32(unsafe.Slice((*byte)(game4MapRecord(int32(index))), game4MapRecordBytes)[72:])
-	nox_fs_fseek(game4Mapgen.archive, C.long(offset), int32(C.SEEK_SET))
-	return game4Mapgen.archive
+	return (*C.FILE)(seekMapgenArchiveRecord(int32(index)))
 }
 
 //export sub_502E50
@@ -138,11 +116,7 @@ func sub_502E50(name *C.char) *C.FILE {
 }
 
 func game4MapCoordinate(index C.int, offset int) C.double {
-	if index < 0 || int32(index) >= int32(archiveAndMapgenStorage.archive_record_count) {
-		return -1
-	}
-	bits := binary.LittleEndian.Uint32(unsafe.Slice((*byte)(game4MapRecord(int32(index))), game4MapRecordBytes)[offset:])
-	return C.double(math.Float32frombits(bits))
+	return C.double(mapgenArchiveCoordinate(int32(index), offset))
 }
 
 //export sub_502E70
@@ -328,19 +302,5 @@ func sub_5036D0(name, outputPath *C.char) C.int {
 
 //export nox_xxx_mapgenSaveMap_503830
 func nox_xxx_mapgenSaveMap_503830(index C.int) C.int {
-	if index < 0 || int32(index) >= int32(archiveAndMapgenStorage.archive_record_count) {
-		return 0
-	}
-	C.nox_xxx_free_503F40()
-	*memmap.PtrUint32(0x5D4594, 1599572) = math.MaxUint32
-	archiveAndMapgenStorage.objects_placed = 0
-	if sub_502DA0((*C.char)(game4Mapgen.archive_path)) == 0 || sub_502E10(index) == nil || !mapgenLoadCurrent503830() {
-		sub_502DF0()
-		return 0
-	}
-	game4Mapgen.loaded_index = C.uint32_t(index)
-	game4Mapgen.tiles_placed = 0
-	archiveAndMapgenStorage.selected_archive_index = C.uint32_t(index)
-	sub_502DF0()
-	return 1
+	return C.int(loadMapgenAreaRecord(int32(index)))
 }

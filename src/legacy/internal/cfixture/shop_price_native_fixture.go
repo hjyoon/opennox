@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_1.h"
@@ -20,6 +20,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func callShopPriceNative50E3D0(route int, mode int32, session *server.TradeSession, item *server.Object) int32 {
-	return int32(C.shop_price_fixture(C.int(route), C.int(mode), unsafe.Pointer(session), asObjectC(item)))
+func CallShopPriceNative50E3D0(route int, mode int32, session *server.TradeSession, item *server.Object) int32 {
+	return int32(C.shop_price_fixture(C.int(route), C.int(mode), unsafe.Pointer(session), (*C.nox_object_t)(item.CObj())))
 }

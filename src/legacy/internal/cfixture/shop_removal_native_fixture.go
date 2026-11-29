@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_1.h"
@@ -40,6 +40,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func shopRemovalFixtureCall(entry, route int, recipient, item *server.Object, session *server.TradeSession, amount uint16) uint32 {
-	return uint32(C.shop_removal_call(C.int(entry), C.int(route), asObjectC(recipient), asObjectC(item), unsafe.Pointer(session), C.short(amount)))
+func ShopRemovalFixtureCall(entry, route int, recipient, item *server.Object, session *server.TradeSession, amount uint16) uint32 {
+	return uint32(C.shop_removal_call(C.int(entry), C.int(route), (*C.nox_object_t)(recipient.CObj()), (*C.nox_object_t)(item.CObj()), unsafe.Pointer(session), C.short(amount)))
 }

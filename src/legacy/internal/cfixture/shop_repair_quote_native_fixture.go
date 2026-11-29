@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_1.h"
@@ -20,6 +20,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func callShopRepairQuote5108D0(route int, player *server.Object, session *server.TradeSession, code uint32) uintptr {
-	return uintptr(C.repair_quote_fixture(C.int(route), asObjectC(player), unsafe.Pointer(session), C.uint32_t(code)))
+func CallShopRepairQuote5108D0(route int, player *server.Object, session *server.TradeSession, code uint32) uintptr {
+	return uintptr(C.repair_quote_fixture(C.int(route), (*C.nox_object_t)(player.CObj()), unsafe.Pointer(session), C.uint32_t(code)))
 }

@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_1.h"
@@ -36,14 +36,14 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func callShopDefinitionDecrement510320(route int, session *server.TradeSession, item *server.Object) {
-	C.stock_decrement_fixture(C.int(route), asObjectC(item), unsafe.Pointer(session))
+func CallShopDefinitionDecrement510320(route int, session *server.TradeSession, item *server.Object) {
+	C.stock_decrement_fixture(C.int(route), (*C.nox_object_t)(item.CObj()), unsafe.Pointer(session))
 }
 
-func callShopDefinitionIndex5103A0(route int, session *server.TradeSession, item *server.Object) int {
-	return int(C.stock_index_fixture(C.int(route), unsafe.Pointer(session), asObjectC(item)))
+func CallShopDefinitionIndex5103A0(route int, session *server.TradeSession, item *server.Object) int {
+	return int(C.stock_index_fixture(C.int(route), unsafe.Pointer(session), (*C.nox_object_t)(item.CObj())))
 }
 
-func callShopDefinitionMatch5103F0(route int, item *server.Object, definition *server.ShopkeeperItemDefinition) int {
-	return int(C.stock_match_fixture(C.int(route), asObjectC(item), unsafe.Pointer(definition)))
+func CallShopDefinitionMatch5103F0(route int, item *server.Object, definition *server.ShopkeeperItemDefinition) int {
+	return int(C.stock_match_fixture(C.int(route), (*C.nox_object_t)(item.CObj()), unsafe.Pointer(definition)))
 }

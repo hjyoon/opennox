@@ -17,6 +17,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/things"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -179,7 +180,7 @@ func checkShopRemovalCase(t *testing.T, row shopRemovalCase, entry, route int) {
 	if route != 0 && entry == 3 {
 		runtime.GC()
 	}
-	if got := shopRemovalFixtureCall(entry, route, owner, item, session, uint16(in.Code)); got != want.Result {
+	if got := cfixture.ShopRemovalFixtureCall(entry, route, owner, item, session, uint16(in.Code)); got != want.Result {
 		t.Fatalf("C result %#x, want %#x", got, want.Result)
 	}
 	if calls == 0 && len(want.Events) != 0 {

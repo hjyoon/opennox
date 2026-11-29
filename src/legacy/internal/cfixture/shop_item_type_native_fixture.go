@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "server__system__trade.h"
@@ -21,6 +21,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func shopItemTypeFixtureCall(item *server.Object, gem, route int) int {
-	return int(C.shop_item_type_call(asObjectC(item), C.int(gem), C.int(route)))
+func ShopItemTypeFixtureCall(item *server.Object, gem, route int) int {
+	return int(C.shop_item_type_call((*C.nox_object_t)(item.CObj()), C.int(gem), C.int(route)))
 }

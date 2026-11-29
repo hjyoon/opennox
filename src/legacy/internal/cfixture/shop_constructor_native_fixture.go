@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME4_1.h"
@@ -39,14 +39,14 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func shopConstructorAllocateFixture(route int) *server.TradeSession {
+func ShopConstructorAllocateFixture(route int) *server.TradeSession {
 	return (*server.TradeSession)(C.allocate_shop_fixture(C.int(route)))
 }
 
-func shopConstructorOpenFixture(route int, player, merchant *server.Object) *server.TradeSession {
-	return (*server.TradeSession)(C.open_shop_fixture(C.int(route), asObjectC(player), asObjectC(merchant)))
+func ShopConstructorOpenFixture(route int, player, merchant *server.Object) *server.TradeSession {
+	return (*server.TradeSession)(C.open_shop_fixture(C.int(route), (*C.nox_object_t)(player.CObj()), (*C.nox_object_t)(merchant.CObj())))
 }
 
-func shopConstructorLoadFixture(route int, session *server.TradeSession) {
+func ShopConstructorLoadFixture(route int, session *server.TradeSession) {
 	C.load_shop_fixture(C.int(route), unsafe.Pointer(session))
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/things"
 
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -168,15 +169,15 @@ func checkShopDefinitionNativeCase(t *testing.T, route int, row shopDefinitionNa
 		if in.Definitions[0] != nil {
 			def = &stock.Items[0]
 		}
-		result = callShopDefinitionMatch5103F0(route, item, def)
+		result = cfixture.CallShopDefinitionMatch5103F0(route, item, def)
 	case "index":
-		result = callShopDefinitionIndex5103A0(route, session, item)
+		result = cfixture.CallShopDefinitionIndex5103A0(route, session, item)
 	case "decrement":
 		arg := session
 		if in.NilSession {
 			arg = nil
 		}
-		callShopDefinitionDecrement510320(route, arg, item)
+		cfixture.CallShopDefinitionDecrement510320(route, arg, item)
 	default:
 		t.Fatal("unknown stock entry", in.Root)
 	}

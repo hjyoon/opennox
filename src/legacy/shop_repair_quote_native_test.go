@@ -11,6 +11,7 @@ import (
 
 	"github.com/opennox/libs/object"
 
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -127,7 +128,7 @@ func checkShopRepairQuoteCase(t *testing.T, route int, row shopRepairQuoteCase) 
 		return int(int32(in.SendWord))
 	}
 	beforePlayer, beforeFirst, beforeLast := *playerUnit, *first, *last
-	got := callShopRepairQuote5108D0(route, playerUnit, session, in.NetCode)
+	got := cfixture.CallShopRepairQuote5108D0(route, playerUnit, session, in.NetCode)
 	wantResult := uintptr(want.ReturnWord)
 	if expectedQuote {
 		wantResult = uintptr(int32(want.ReturnWord))

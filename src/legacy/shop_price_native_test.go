@@ -19,6 +19,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -184,7 +185,7 @@ func checkShopPriceNativeCase(t *testing.T, route int, row shopPriceNativeCase, 
 		}
 	}
 	before := *item
-	if got := callShopPriceNative50E3D0(route, in.Mode, session, item); got != row.Observed.Cost {
+	if got := cfixture.CallShopPriceNative50E3D0(route, in.Mode, session, item); got != row.Observed.Cost {
 		t.Fatalf("price = %d, original %d", got, row.Observed.Cost)
 	}
 	if *item != before {

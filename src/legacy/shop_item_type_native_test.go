@@ -14,6 +14,7 @@ import (
 	"github.com/opennox/libs/things"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -110,7 +111,7 @@ func TestShopItemTypeNativeOriginal(t *testing.T) {
 					if !in.Null {
 						item = game4ConsumerValue(t, initial)
 					}
-					if got := shopItemTypeFixtureCall(item, gem, route); got != want.Result {
+					if got := cfixture.ShopItemTypeFixtureCall(item, gem, route); got != want.Result {
 						t.Fatalf("C result %d, want %d", got, want.Result)
 					}
 					if [7]uint32(cache[1:8]) != want.Cache || cache[0] != 0x359a694e || cache[8] != 0xab00be44 {

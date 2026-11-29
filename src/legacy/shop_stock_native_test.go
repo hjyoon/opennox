@@ -13,6 +13,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -149,7 +150,7 @@ func checkShopStockOriginalCase(t *testing.T, row shopStockOriginalCase, entry, 
 	if want.ReturnsSession {
 		result = uintptr(unsafe.Pointer(session))
 	}
-	if got := shopStockFixtureCall(entry, route, recipient, session); got != result {
+	if got := cfixture.ShopStockFixtureCall(entry, route, recipient, session); got != result {
 		t.Fatalf("result %#x, want %#x", got, result)
 	}
 	if calls != len(want.Events) || *session != originalSession {

@@ -9,6 +9,7 @@ import (
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/things"
 
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -67,8 +68,8 @@ func TestShopConstructorsNativeCABI50E87050E8F050E970(t *testing.T) {
 				return session
 			}})
 
-			first := shopConstructorAllocateFixture(route)
-			second := shopConstructorAllocateFixture(route)
+			first := cfixture.ShopConstructorAllocateFixture(route)
+			second := cfixture.ShopConstructorAllocateFixture(route)
 			checkShopConstructorSession(t, world, first)
 			checkShopConstructorSession(t, world, second)
 			if second == first || second.Field56 != first || first.Field60 != second || second.Field60 != nil ||
@@ -77,10 +78,10 @@ func TestShopConstructorsNativeCABI50E87050E8F050E970(t *testing.T) {
 				t.Fatal("empty session allocation order or Gold ownership")
 			}
 			first.Field8, first.Field12, first.Field16 = merchant, player, 1
-			shopConstructorLoadFixture(route, first)
+			cfixture.ShopConstructorLoadFixture(route, first)
 			checkShopConstructorStock(t, first, regularType, 3)
 
-			regular := shopConstructorOpenFixture(route, player, merchant)
+			regular := cfixture.ShopConstructorOpenFixture(route, player, merchant)
 			checkShopConstructorSession(t, world, regular)
 			if regular.Field8 != player || regular.Field12 != merchant || regular.Field16 != 1 || loads != 2 {
 				t.Fatal("fresh shop participants or initial stock loading")
@@ -91,13 +92,13 @@ func TestShopConstructorsNativeCABI50E87050E8F050E970(t *testing.T) {
 				t.Fatal("Quest fixture cache")
 			}
 			quest = true
-			reused := shopConstructorOpenFixture(route, player, other)
+			reused := cfixture.ShopConstructorOpenFixture(route, player, other)
 			if reused != regular || reused.Field8 != player || reused.Field12 != other || reused.Field16 != 1 ||
 				reused.Field20 != stock || loads != 2 || world.ClearQuestShopSessionNative510E20(info.Index()) {
 				t.Fatal("cached session or stock changed during reopening")
 			}
 			second.Field8, second.Field12, second.Field16 = player, merchant, 1
-			shopConstructorLoadFixture(route, second)
+			cfixture.ShopConstructorLoadFixture(route, second)
 			checkShopConstructorStock(t, second, diamondType, 5)
 		})
 	}

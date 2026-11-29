@@ -10,6 +10,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -141,7 +142,7 @@ func checkShopSaleQuoteCase(t *testing.T, route int, row shopSaleQuoteCase) {
 		}
 	}
 	beforePlayer, beforeFirst, beforeLast := *player, *first, *last
-	if got := callShopSaleQuote5109C0(route, player, session, in.NetCode); got != wantWord || !slices.Equal(events, want) {
+	if got := cfixture.CallShopSaleQuote5109C0(route, player, session, in.NetCode); got != wantWord || !slices.Equal(events, want) {
 		t.Fatalf("sale quote = %#x, %v, want %#x, %v", got, events, wantWord, want)
 	}
 	if *player != beforePlayer || *first != beforeFirst || *last != beforeLast {
@@ -174,10 +175,10 @@ func TestShopQuoteRejectionNativeAudioAddress(t *testing.T) {
 		},
 	})
 	for route := range 2 {
-		if got := callShopSaleQuote5109C0(route, owner, nil, item.NetCode); got != uintptr(unsafe.Pointer(previous)) {
+		if got := cfixture.CallShopSaleQuote5109C0(route, owner, nil, item.NetCode); got != uintptr(unsafe.Pointer(previous)) {
 			t.Fatalf("sale quote returned %#x, want audio event %p", got, previous)
 		}
-		if got := callShopRepairQuote5108D0(route, owner, nil, item.NetCode); got != uintptr(unsafe.Pointer(previous)) {
+		if got := cfixture.CallShopRepairQuote5108D0(route, owner, nil, item.NetCode); got != uintptr(unsafe.Pointer(previous)) {
 			t.Fatalf("repair quote returned %#x, want audio event %p", got, previous)
 		}
 	}

@@ -2318,9 +2318,50 @@ linked the allocator, GUI, and legacy test executables on Windows
 AMD64 and 386. The native Windows gate passed for `a1c684321` and
 `934206473`.
 
-The default macOS ARM64 client links 12 direct calls to root
-`legacy` preamble bodies. Nine are reference probes or accessors
-and three are host CRT adapters.
+At `c09ffa68c`, the default macOS ARM64 client linked 12 direct calls
+to root `legacy` preamble bodies. Nine were reference probes or
+accessors, and three were host CRT adapters.
+
+### Integer conversion and public diagnostic calls
+
+Engine `ff6215d42` probes the host integer conversion rules in Go.
+The probe binds to the host thread's `errno` and restores the caller's
+value. Overflow and missing digits retain the host error behavior, and
+invalid bases call the native `strtol` entry. The legacy parser keeps
+the host `long` width and its UTF-16 end pointer.
+
+The old C probe and the Go probe match with eight concurrent threads
+and 256 comparisons per runnable profile. The checks covered macOS
+ARM64 and AMD64, Linux ARM64 and QEMU 386, AMD64, and ARMv7, plus musl
+and glibc in C23 mode. The C23 profile accepted binary prefixes, and
+musl reported an error for missing digits. LLVM-MinGW linked the
+probe on Windows 386, AMD64, and ARM64. The retained C integer and
+configuration suites passed on macOS ARM64 and Linux ARM64 and 386.
+Test commit `6cffb015f` keeps the settings bounds assertion on the
+retired blob bytes and also checks their live palette owner.
+
+Engine `03361a502` calls the typed public death, equipment, and
+regeneration entries from Go. The skeleton name table uses the engine's
+interned C strings. The special death probe reads the C player layouts
+through the types generated from the original headers. Fifty-seven
+legacy and seven server tests passed per profile on macOS ARM64,
+Linux ARM64, and Linux 386 under QEMU with strict pointer checks.
+LLVM-MinGW linked the legacy tests on Windows 386 and AMD64.
+
+The default macOS ARM64 client has zero direct links to handwritten
+root `legacy` preamble bodies. Disassembly shows the generated
+`nox_host_errno` stub calling Darwin's `__error`. The root package
+also selects zero standalone C sources across the nine platform pairs
+with both default and `server,safe` tags. Conditional fallback
+sources, generated ABI stubs, and independent C fixtures still have
+their respective build and test roles.
+
+Fourteen GUI replays reached their expected checks, including 18
+reference screen matches across the three chapter-one scenarios.
+The ImpEgg/Polyp and Skull diagnostics both reached their public
+entries when hosted on Fortress, which is now their default map
+profile. The dedicated server advanced its tick counters at startup
+and after three map transitions, then exited through its quit command.
 
 ### Earned campaign replay of the item effect changes
 

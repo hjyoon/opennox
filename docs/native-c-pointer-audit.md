@@ -5079,6 +5079,10 @@ The map generation entry and room builder execute the Go stages from the encrypt
 
 The GUI constructors, draw dispatch, inventory scroll state and quickbar controls can be called from Go with cgo disabled. Existing tests cover the original quickbar packet and input sequencing, widget redraw and row layout, and the full-width drawable and weapon references.
 
+### Connection animation callbacks
+
+The connection selector registers stable Go callback identities for the three animation transitions when cgo is disabled. The native exports use the same invocation and nil handling, preserving the signed result expected by older callers. The native selector tests cover animation order, branches, and stale callback handling.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

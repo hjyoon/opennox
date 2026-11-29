@@ -2,12 +2,13 @@ package legacy
 
 import (
 	"encoding/binary"
+	"unsafe"
+
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/server"
-	"unsafe"
 )
 
 func Nox_client_invokeSpellSlot_45DA50(a1 int) {

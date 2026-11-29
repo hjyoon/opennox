@@ -11,8 +11,6 @@ import (
 	"unsafe"
 )
 
-var UpdateDrawableAudioLoop45A9B0 func(source, listener *client.Drawable)
-
 //export sub_45A9B0
 func sub_45A9B0(source, listener *C.nox_drawable) {
 	if UpdateDrawableAudioLoop45A9B0 != nil {

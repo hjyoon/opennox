@@ -3260,6 +3260,19 @@ random-delay emitters, stops them at a distance, and releases both
 through ordinary drawable deletion. At this step the cgo-disabled
 server reports 353 unresolved references across 249 names.
 
+### Native byte and UTF-16 helpers
+
+Byte buffer copies, bounded byte reads, UTF-16 copies, and raw pointer
+decoding compile without the C string adapter. The raw byte pointer
+reader uses the shared Go allocator's byte decoder. Typed entry
+points keep their buffer lengths and terminator behavior.
+
+Go 1.27.4 passes strict cgo-disabled cases for nil pointers, raw
+non-UTF-8 bytes, UTF-16 Hangul and surrogate pairs, and truncation
+at the buffer boundary. The host multiplayer replay sends four
+messages through the real packet path, including a Hangul IME
+commit, and verifies cancellation and empty submission.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

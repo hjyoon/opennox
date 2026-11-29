@@ -7,7 +7,6 @@ package legacy
 */
 import "C"
 import (
-	"bytes"
 	"unicode/utf16"
 	"unsafe"
 
@@ -32,14 +31,6 @@ func CStringArray(arr []string) []*C.char {
 	return out[:len(arr):len(arr)]
 }
 
-func StrLenBytes(s []byte) int {
-	i := bytes.IndexByte(s, 0)
-	if i < 0 {
-		return len(s)
-	}
-	return i
-}
-
 func StrCopy(dst *C.char, max int, src string) int {
 	d := unsafe.Slice((*byte)(unsafe.Pointer(dst)), max)
 	return StrCopyBytes(d, src)
@@ -50,114 +41,21 @@ func StrNCopy(dst *C.char, max int, src string) int {
 	return StrNCopyBytes(d, src)
 }
 
-func StrCopyP(dst unsafe.Pointer, max int, src string) int {
-	return StrCopy((*C.char)(dst), max, src)
-}
-
-func StrCopyBytes(dst []byte, src string) int {
-	n := copy(dst[:len(dst)-1], src)
-	dst[n] = 0
-	return n
-}
-
-func StrNCopyBytes(dst []byte, src string) int {
-	n := copy(dst, src)
-	if n < len(dst) {
-		dst[n] = 0
-	}
-	return n
-}
-
-func WStrLenBytes(s []byte) int {
-	if s == nil {
-		return 0
-	}
-	n := 0
-	for len(s) >= 2 && s[0] != 0 && s[1] != 0 {
-		s = s[2:]
-		n++
-	}
-	return n
-}
-
 func WStrCopy(p *wchar2_t, max int, src string) int {
 	dst := unsafe.Slice((*uint16)(unsafe.Pointer(p)), max)
-	val := utf16.Encode([]rune(src))
-	n := copy(dst, val)
-	if n < len(dst) {
-		dst[n] = 0
-	}
-	return n
-}
-
-func WStrCopyBytes(p []byte, src string) int {
-	dst := unsafe.Slice((*uint16)(unsafe.Pointer(&p[0])), len(p)/2)
-	val := utf16.Encode([]rune(src))
-	n := copy(dst, val)
-	if n < len(dst) {
-		dst[n] = 0
-	}
-	return n
-}
-
-func WStrCopySlice(dst []uint16, src string) int {
-	val := utf16.Encode([]rune(src))
-	n := copy(dst, val)
-	if n < len(dst) {
-		dst[n] = 0
-	}
-	return n
+	return WStrCopySlice(dst, src)
 }
 
 func GoString(s *C.char) string {
 	return C.GoString(s)
 }
 
-func GoStringP(s unsafe.Pointer) string {
-	return GoString((*C.char)(s))
-}
-
-func equalCStrings(first, second unsafe.Pointer) bool {
-	for offset := uintptr(0); ; offset++ {
-		a := *(*byte)(unsafe.Add(first, offset))
-		b := *(*byte)(unsafe.Add(second, offset))
-		if a != b {
-			return false
-		}
-		if a == 0 {
-			return true
-		}
-	}
-}
-
 func GoStringN(s *C.char, n int) string {
 	return GoStringNP(unsafe.Pointer(s), n)
 }
 
-func GoStringNP(s unsafe.Pointer, n int) string {
-	b := unsafe.Slice((*byte)(s), n)
-	i := bytes.IndexByte(b, 0)
-	if i < 0 {
-		return string(b)
-	}
-	return string(b[:i])
-}
-
-func GoStringS(s []byte) string {
-	return string(s[:StrLenBytes(s)])
-}
-
-func GoWStringP(s unsafe.Pointer) string {
-	return GoWString((*wchar2_t)(s))
-}
-
 func GoWString(s *wchar2_t) string {
-	n := alloc.StrLen(s)
-	if n == 0 {
-		return ""
-	}
-	arr := unsafe.Slice((*uint16)(unsafe.Pointer(s)), n)
-	return GoWStringSlice(arr)
+	return GoWStringP(unsafe.Pointer(s))
 }
 
 func GoWStringN(s *wchar2_t, max int) string {
@@ -169,28 +67,11 @@ func GoWStringN(s *wchar2_t, max int) string {
 	return GoWStringSlice(arr)
 }
 
-func GoWStringSlice(arr []uint16) string {
-	return string(utf16.Decode(arr))
-}
-
-func GoWStringBytes(arr []byte) string {
-	n := WStrLenBytes(arr)
-	if n == 0 {
-		return ""
-	}
-	warr := unsafe.Slice((*uint16)(unsafe.Pointer(&arr[0])), n)
-	return GoWStringSlice(warr)
-}
-
 func CWString(s string) (*wchar2_t, func()) {
 	buf := utf16.Encode([]rune(s))
 	ptr, free := alloc.Calloc(len(buf)+1, 2)
 	copy(unsafe.Slice((*uint16)(ptr), len(buf)), buf)
 	return (*wchar2_t)(ptr), free
-}
-
-func CWLen(s string) int {
-	return len(utf16.Encode([]rune(s)))
 }
 
 func CWStringCopyTo(dst *wchar2_t, dstSz int, src string) {

@@ -2,7 +2,6 @@ package legacy
 
 import "github.com/opennox/opennox/v1/server"
 
-// These services retain native Object pointers across the scoring CGo entries.
 // GameDataLimit preserves the original WORD return, including bit 15; the
 // shared death core performs the original second read and signed comparison.
 func playerDieCompetitiveRuntime54D2B0() server.PlayerDieCompetitiveRuntime54D2B0 {

@@ -9,10 +9,8 @@ typedef const char wol_const_char_t;
 import "C"
 
 import (
-	"strings"
 	"unsafe"
 
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -38,14 +36,6 @@ type wolGameListNode struct {
 	Next *wolGameListNode
 }
 
-type wolServiceEntry struct {
-	_     [20]byte
-	Next  *wolServiceEntry
-	Title [71]byte
-	Kind  [5]byte
-	Args  [128]byte
-}
-
 type wolEndpointPort = C.uint16_t
 
 func wolChannelHead() **wolChannel {
@@ -54,10 +44,6 @@ func wolChannelHead() **wolChannel {
 
 func wolGameListHead() **wolGameListNode {
 	return &legacyPointers.wolGameHead
-}
-
-func wolServiceListHead() **wolServiceEntry {
-	return &legacyPointers.wolServiceHead
 }
 
 func wolFreeOwnedRecord(record unsafe.Pointer) {
@@ -188,83 +174,9 @@ func sub_420230(address *C.char, port *C.uint16_t) C.int {
 
 //export sub_420360
 func sub_420360(address *C.char, port *C.uint16_t) C.int {
-	if address == nil || port == nil {
-		return 0
-	}
-	*address, *port = 0, 0
-	for endpoint := *wolServiceListHead(); endpoint != nil; endpoint = endpoint.Next {
-		if !wolEqualFoldASCII(alloc.GoStringS(endpoint.Kind[:]), "GAM") {
-			continue
-		}
-		title := "Gameres server"
-		if noxflags.HasGame(noxflags.GameModeQuest) {
-			title = "Quest gameres server"
-		} else if !noxflags.HasGame(noxflags.GameModeCoop) {
-			return 0
-		}
-		if wolEqualFoldASCII(alloc.GoStringS(endpoint.Title[:]), title) && wolReadEndpoint(endpoint, address, port) {
-			return 1
-		}
-	}
-	return 0
+	return C.int(wolGameresEndpoint((*byte)(unsafe.Pointer(address)), (*uint16)(unsafe.Pointer(port))))
 }
 
 func wolReadEndpoint(endpoint *wolServiceEntry, address *C.char, port *C.uint16_t) bool {
-	*address, *port = 0, 0
-	var fields [3]string
-	i := 0
-	for part := range strings.SplitSeq(alloc.GoStringS(endpoint.Args[:]), ";") {
-		if part == "" {
-			continue
-		}
-		fields[i] = part
-		i++
-		if i == len(fields) {
-			break
-		}
-	}
-	if host := fields[1]; host != "" {
-		alloc.StrCopy(unsafe.Slice((*byte)(unsafe.Pointer(address)), len(host)+1), host)
-	}
-	*port = C.uint16_t(wolParsePort(fields[2]))
-	return *address != 0 && *port != 0
-}
-
-func wolEqualFoldASCII(first, second string) bool {
-	if len(first) != len(second) {
-		return false
-	}
-	for i := 0; i < len(first); i++ {
-		a, b := first[i], second[i]
-		if a >= 'A' && a <= 'Z' {
-			a += 'a' - 'A'
-		}
-		if b >= 'A' && b <= 'Z' {
-			b += 'a' - 'A'
-		}
-		if a != b {
-			return false
-		}
-	}
-	return true
-}
-
-func wolParsePort(text string) uint16 {
-	text = strings.TrimLeft(text, " \t\n\r\v\f")
-	negative := strings.HasPrefix(text, "-")
-	if negative || strings.HasPrefix(text, "+") {
-		text = text[1:]
-	}
-	var port uint16
-	for i := 0; i < len(text); i++ {
-		digit := text[i] - '0'
-		if digit > 9 {
-			break
-		}
-		port = port*10 + uint16(digit)
-	}
-	if negative {
-		port = -port
-	}
-	return port
+	return wolReadNativeEndpoint(endpoint, (*byte)(unsafe.Pointer(address)), (*uint16)(unsafe.Pointer(port)))
 }

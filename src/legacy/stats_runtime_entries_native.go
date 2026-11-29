@@ -10,7 +10,6 @@ import "C"
 
 import (
 	"encoding/binary"
-	"math/bits"
 	"time"
 	"unsafe"
 
@@ -19,62 +18,18 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func updateStatsPlayerByte(player *nox_playerInfo, value C.char, base uintptr) C.int {
-	if !noxflags.HasGame(noxflags.GameOnline) {
-		return 0
-	}
-	if noxflags.HasGame(noxflags.GameModeQuest) {
-		return 1
-	}
-	if player == nil {
-		return 0
-	}
-	index := asPlayerS(player).Field4648
-	if index == -1 {
-		return -1
-	}
-	relative := 32 * index
-	*memmap.PtrUint8(0x5D4594, base+uintptr(relative)) = byte(value)
-	return C.int(relative)
-}
-
 //export sub_425E90
 func sub_425E90(player *C.nox_playerInfo, value C.char) C.int {
-	return updateStatsPlayerByte(player, value, 600145)
+	return C.int(updateStatsPlayerByte(asPlayerS(player), byte(value), 600145))
 }
 
 //export sub_425ED0
 func sub_425ED0(player *C.nox_playerInfo, value C.char) C.int {
-	return updateStatsPlayerByte(player, value, 600152)
+	return C.int(updateStatsPlayerByte(asPlayerS(player), byte(value), 600152))
 }
 
 //export sub_425F10
-func sub_425F10(raw *C.nox_playerInfo) {
-	if !noxflags.HasGame(noxflags.GameOnline) || noxflags.HasGame(noxflags.GameModeQuest) || raw == nil {
-		return
-	}
-	player := asPlayerS(raw)
-	if player.Field4648 != -1 {
-		return
-	}
-	index := Get_dword_5d4594_608316()
-	Set_dword_5d4594_608316(index + 1)
-	copyStatsPlayerName(index, player)
-	base := 600124 + uintptr(32*index)
-	connection := int32(player.PlayerInd) + 1
-	if player.PlayerInd == 31 {
-		connection = 0
-	}
-	*memmap.PtrUint32(0x5D4594, base+12) = bits.ReverseBytes32(nox_xxx_net_getIP_554200(connection))
-	dedicatedHost := player.PlayerInd == 31 && noxflags.HasEngine(noxflags.EngineNoRendering)
-	observer := player.Field3680&1 != 0 && player.Field3680&0x20 == 0
-	*memmap.PtrUint8(0x5D4594, base+28) = byte(bool2int(!dedicatedHost && !observer))
-	*memmap.PtrUint32(0x5D4594, base+16) = player.Field2068
-	*memmap.PtrUint8(0x5D4594, base+20) = byte(player.Info().PlayerClass())
-	*memmap.PtrUint32(0x5D4594, base+24) = uint32(time.Now().Unix())
-	*memmap.PtrUint8(0x5D4594, base+21) = 1
-	player.Field4648 = int32(index)
-}
+func sub_425F10(raw *C.nox_playerInfo) { statsTrackPlayer425F10(asPlayerS(raw)) }
 
 //export sub_426150
 func sub_426150() {
@@ -124,14 +79,14 @@ func sub_426150() {
 //export sub_4264D0
 func sub_4264D0() C.int {
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		*memmap.PtrUint32(0x5D4594, 739416) = uint32(time.Now().Unix()) - uint32(legacyWords.dword_5d4594_600116)
+		*memmap.PtrUint32(0x5D4594, 739416) = uint32(time.Now().Unix()) - statsStartStamp
 		return nox_stats_quest_end_native()
 	}
 	if noxflags.HasGame(noxflags.GameOnline) {
 		for player := nox_common_playerInfoGetFirst_416EA0(); player != nil; player = nox_common_playerInfoGetNext_416EE0(player) {
 			sub_425E90(player, 1)
 		}
-		*memmap.PtrUint32(0x5D4594, 599504) = uint32(time.Now().Unix()) - uint32(legacyWords.dword_5d4594_600116)
+		*memmap.PtrUint32(0x5D4594, 599504) = uint32(time.Now().Unix()) - statsStartStamp
 	}
 	return nox_stats_session_report_native(2)
 }

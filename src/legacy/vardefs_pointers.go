@@ -41,7 +41,6 @@ var legacyPointers, _ = alloc.New(struct {
 	wolWindowAnimation  *C.nox_gui_animation
 	wolChannelHead      *wolChannel
 	wolGameHead         *wolGameListNode
-	wolServiceHead      *wolServiceEntry
 	friendListAllocator unsafe.Pointer
 	friendListHead      *clientFriendNode
 	wolServerList       C.nox_list_item_t

@@ -1,27 +1,25 @@
 package legacy
 
-/*
-#include <stdint.h>
-*/
-import "C"
-
 import (
+	"math/bits"
+	"net/netip"
+	"time"
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
-// The kill-pair cursor is a relocated C-owned scalar, not the retired blob
-// slot at 5D4594+739392. No player pointer crosses these scalar accessors.
+// The kill-pair cursor preserves the relocated scalar that owns the pair index.
 func playerKillStatsPairCount425CA0() uint32 {
-	return uint32(legacyWords.dword_5d4594_739392)
+	return statsKillPairCount
 }
 
 func playerKillStatsSetPairCount425CA0(value uint32) {
-	legacyWords.dword_5d4594_739392 = C.uint32_t(value)
+	statsKillPairCount = value
 }
 
 func copyStatsPlayerName(index uint32, player *server.Player) {
@@ -41,7 +39,7 @@ func playerKillStatsRuntime425CA0() server.PlayerKillStatsRuntime425CA0 {
 		SetCount:    Set_dword_5d4594_608316,
 		CopyName:    copyStatsPlayerName,
 		ConnectionIP: func(connection int) uint32 {
-			return nox_xxx_net_getIP_554200(int32(connection))
+			return connectionIPWord554200(uint32(connection))
 		},
 		StoreIP: func(index, value uint32) {
 			*memmap.PtrUint32(0x5D4594, uintptr(uint32(600136)+index*32)) = value
@@ -62,4 +60,77 @@ func playerKillStatsRuntime425CA0() server.PlayerKillStatsRuntime425CA0 {
 		// a claim that its remaining ABI32 internals have been ported.
 		Flush: Nox_xxx_net_4263C0,
 	}
+}
+
+func flagPickupObserverUpdate425CA0(first, second *server.Player) {
+	server.PlayerKillStats425CA0(first, second, playerKillStatsRuntime425CA0())
+}
+
+func ip2int(ip netip.Addr) uint32 {
+	if !ip.IsValid() {
+		return 0
+	}
+	b := ip.As4()
+	v := *(*uint32)(unsafe.Pointer(&b[0]))
+	return v
+}
+
+func connectionIPWord554200(index uint32) uint32 {
+	// The original uses an unsigned connection-table index, not a player
+	// limit. Its extra slot 128 cannot be allocated by native Streams.
+	if index >= 128 {
+		return 0
+	}
+	srv := GetServer().S()
+	if index == 0 {
+		return ip2int(srv.OwnIP)
+	}
+	// ConnByPlayerInd adds one internally. Connection 1 is player 0.
+	conn := srv.NetStr.ConnByPlayerInd(ntype.PlayerInd(index - 1))
+	return ip2int(conn.IP())
+}
+
+func updateStatsPlayerByte(player *server.Player, value byte, base uintptr) int32 {
+	if !noxflags.HasGame(noxflags.GameOnline) {
+		return 0
+	}
+	if noxflags.HasGame(noxflags.GameModeQuest) {
+		return 1
+	}
+	if player == nil {
+		return 0
+	}
+	index := player.Field4648
+	if index == -1 {
+		return -1
+	}
+	relative := 32 * index
+	*memmap.PtrUint8(0x5D4594, base+uintptr(relative)) = value
+	return relative
+}
+
+func statsTrackPlayer425F10(player *server.Player) {
+	if !noxflags.HasGame(noxflags.GameOnline) || noxflags.HasGame(noxflags.GameModeQuest) || player == nil {
+		return
+	}
+	if player.Field4648 != -1 {
+		return
+	}
+	index := Get_dword_5d4594_608316()
+	Set_dword_5d4594_608316(index + 1)
+	copyStatsPlayerName(index, player)
+	base := 600124 + uintptr(32*index)
+	connection := int32(player.PlayerInd) + 1
+	if player.PlayerInd == 31 {
+		connection = 0
+	}
+	*memmap.PtrUint32(0x5D4594, base+12) = bits.ReverseBytes32(connectionIPWord554200(uint32(connection)))
+	dedicatedHost := player.PlayerInd == 31 && noxflags.HasEngine(noxflags.EngineNoRendering)
+	observer := player.Field3680&1 != 0 && player.Field3680&0x20 == 0
+	*memmap.PtrUint8(0x5D4594, base+28) = byte(bool2int(!dedicatedHost && !observer))
+	*memmap.PtrUint32(0x5D4594, base+16) = player.Field2068
+	*memmap.PtrUint8(0x5D4594, base+20) = byte(player.Info().PlayerClass())
+	*memmap.PtrUint32(0x5D4594, base+24) = uint32(time.Now().Unix())
+	*memmap.PtrUint8(0x5D4594, base+21) = 1
+	player.Field4648 = int32(index)
 }

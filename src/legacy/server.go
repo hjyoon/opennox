@@ -240,9 +240,6 @@ func Sub_4E4170() {
 func Nox_xxx_voteUptate_506F30() {
 	C.nox_xxx_voteUptate_506F30()
 }
-func Nox_xxx_net_4263C0() {
-	nox_xxx_net_4263C0()
-}
 func Sub_57B140() bool {
 	return pauseFXExpired57B140(&pauseFXStateNative57AF30, PlatformTicks())
 }

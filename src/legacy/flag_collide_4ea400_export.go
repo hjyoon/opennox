@@ -67,10 +67,6 @@ func flagPickupFlagWinner4D8C80(s *server.Server, team *server.Team, kind uint32
 	s.NetSendPacketXxx1(255, packet[:], nil, 1)
 }
 
-func flagPickupObserverUpdate425CA0(first, second *server.Player) {
-	server.PlayerKillStats425CA0(first, second, playerKillStatsRuntime425CA0())
-}
-
 func flagPickupTeamEligible418BC0(s *server.Server, team *server.Team) int32 {
 	if team == nil {
 		return 0

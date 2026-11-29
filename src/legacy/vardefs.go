@@ -649,12 +649,6 @@ func Set_dword_8531A0_2572(v uint32) {
 	worldWordStorage.local_player_color = uint32(v)
 }
 
-func Get_dword_5d4594_608316() uint32 {
-	return uint32(legacyWords.dword_5d4594_608316)
-}
-func Set_dword_5d4594_608316(v uint32) {
-	legacyWords.dword_5d4594_608316 = C.uint32_t(v)
-}
 func Nox_xxx_playerGet_470A90() int {
 	return int(meterState.barsVisible)
 }

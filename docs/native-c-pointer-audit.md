@@ -4078,6 +4078,21 @@ references across 113 names.
   poison was applied and then cleared through an antidote, the spell,
   and the mushroom, with the expected item consumption and confusion.
 
+### Competitive score and player statistics
+
+The score, Elimination death, and King of the Realm death entries use the
+typed player, inventory, and crown services. The linked C entry points keep the
+original signatures. Player tracking and bulk statistics share the Go record
+builder and envelope encoder. The WOL endpoint retains the fixed-width IPv4
+word, original byte order, and configured service search semantics.
+
+Go 1.27.4 tests with `cgocheck2` and `checkptr=2` passed the linked score and
+Elimination/KOTR death entries, foreign tracking records, native bulk report,
+WOL address and list readers, packet RLE, and clock-driven scramble. The stock
+KOTR map accepted the original crown through collision, preserved it on a
+rejected inventory drop, then cleared its owner and restored the minimap marker
+when the player entered observer mode through the escape-menu button.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

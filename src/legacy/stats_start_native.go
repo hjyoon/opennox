@@ -69,7 +69,7 @@ func nox_stats_quest_columns_clear_native() unsafe.Pointer {
 //export sub_426060
 func sub_426060() {
 	Set_dword_5d4594_608316(0)
-	legacyWords.dword_5d4594_600116 = C.uint32_t(time.Now().Unix())
+	statsStartStamp = uint32(time.Now().Unix())
 	port := sub_5545A0()
 	sub_4282D0(sub_554230(), C.int(port))
 	if noxflags.HasGame(noxflags.GameModeQuest) {

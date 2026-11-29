@@ -3,6 +3,7 @@ package legacy
 import (
 	"github.com/opennox/libs/types"
 
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -51,4 +52,35 @@ func crownPickupCall4F3400(
 		flag2,
 		crownPickupRuntime4F3400(s),
 	)
+}
+
+func dropOwnedCrownsRuntime4ED050(s *server.Server) server.DropOwnedCrownsRuntime4ED050 {
+	return server.DropOwnedCrownsRuntime4ED050{
+		LoadCrownTypeCache: func() uint32 {
+			return *memmap.PtrUint32(0x5D4594, dropOwnedCrownsTypeCacheOffset4ED050)
+		},
+		LookupCrownType: func() uint32 {
+			return uint32(s.Types.IndByID("Crown"))
+		},
+		StoreCrownTypeCache: func(value uint32) {
+			*memmap.PtrUint32(0x5D4594, dropOwnedCrownsTypeCacheOffset4ED050) = value
+		},
+		DropCrown: func(owner, crown *server.Object, position *types.Pointf) uint32 {
+			return uint32(objectDropDispatchCall4ED790(owner, crown, position))
+		},
+	}
+}
+
+var unitOwnedTypeNativeHooks = unitOwnedTypeHooks4E7BE0[*uint32, *server.Object]{
+	loadCache:  func(cache *uint32) uint32 { return *cache },
+	storeCache: func(cache *uint32, id uint32) { *cache = id },
+	lookupType: func(name string) uint32 { return uint32(GetServer().S().Types.IndByID(name)) },
+	loadFirst:  func(owner *server.Object) *server.Object { return owner.Field129 },
+	loadType:   func(obj *server.Object) uint16 { return obj.TypeInd },
+	loadNext:   func(obj *server.Object) *server.Object { return obj.Field128 },
+}
+
+func unitHasCrown(owner *server.Object) bool {
+	cache := memmap.PtrUint32(0x5D4594, 1567716)
+	return unitIsCrown4E7BE0(cache, owner, unitOwnedTypeNativeHooks) != 0
 }

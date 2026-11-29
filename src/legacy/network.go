@@ -49,7 +49,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netlist"
-	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -72,15 +71,6 @@ func int2ip(v uint32) netip.Addr {
 	ip := net.IPv4(b[0], b[1], b[2], b[3])
 	addr, _ := netip.AddrFromSlice(ip.To4())
 	return addr
-}
-
-func ip2int(ip netip.Addr) uint32 {
-	if !ip.IsValid() {
-		return 0
-	}
-	b := ip.As4()
-	v := *(*uint32)(unsafe.Pointer(&b[0]))
-	return v
 }
 
 //export nox_xxx_networkLog_print
@@ -126,21 +116,7 @@ func nox_xxx_netStatsMultiplier_4D9C20(a1p *nox_object_t) int32 {
 func sub_554240(a1_cgo int32) int32 { a1 := int(a1_cgo); return int32(Sub_554240(ntype.PlayerInd(a1))) }
 
 //export nox_xxx_net_getIP_554200
-func nox_xxx_net_getIP_554200(a1_cgo int32) uint32 {
-	index := uint32(a1_cgo)
-	// The original uses an unsigned connection-table index, not a player
-	// limit. Its extra slot 128 cannot be allocated by native Streams.
-	if index >= 128 {
-		return 0
-	}
-	srv := GetServer().S()
-	if index == 0 {
-		return ip2int(srv.OwnIP)
-	}
-	// ConnByPlayerInd adds one internally. Connection 1 is player 0.
-	var conn *netstr.Conn = srv.NetStr.ConnByPlayerInd(ntype.PlayerInd(index - 1))
-	return ip2int(conn.IP())
-}
+func nox_xxx_net_getIP_554200(index int32) uint32 { return connectionIPWord554200(uint32(index)) }
 
 //export nox_xxx_netOnPacketRecvCli_48EA70
 func nox_xxx_netOnPacketRecvCli_48EA70(ind_cgo int32, buf *byte, sz_cgo int32) int32 {

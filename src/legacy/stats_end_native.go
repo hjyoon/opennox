@@ -61,7 +61,7 @@ func buildQuestStatsPlayers(columns *C.nox_stats_quest_columns_native, header []
 			index++
 		}
 	}
-	legacyWords.dword_5d4594_741332 = C.uint32_t(questStatsPlayerCount(header))
+	statsReportedPlayerCount = uint32(questStatsPlayerCount(header))
 }
 
 func buildQuestStatsPacket(columns *C.nox_stats_quest_columns_native, header []byte, length *uint32) []byte {

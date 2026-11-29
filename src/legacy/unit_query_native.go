@@ -37,20 +37,6 @@ func sub_4E7EC0(owner, item *C.unit_query_const_object_t) C.int32_t {
 	return C.int32_t(Sub_4E7EC0((*server.Object)(unsafe.Pointer(owner)), (*server.Object)(unsafe.Pointer(item))))
 }
 
-var unitOwnedTypeNativeHooks = unitOwnedTypeHooks4E7BE0[*uint32, *server.Object]{
-	loadCache:  func(cache *uint32) uint32 { return *cache },
-	storeCache: func(cache *uint32, id uint32) { *cache = id },
-	lookupType: func(name string) uint32 { return uint32(GetServer().S().Types.IndByID(name)) },
-	loadFirst:  func(owner *server.Object) *server.Object { return owner.Field129 },
-	loadType:   func(obj *server.Object) uint16 { return obj.TypeInd },
-	loadNext:   func(obj *server.Object) *server.Object { return obj.Field128 },
-}
-
-func unitHasCrown(owner *server.Object) bool {
-	cache := memmap.PtrUint32(0x5D4594, 1567716)
-	return unitIsCrown4E7BE0(cache, owner, unitOwnedTypeNativeHooks) != 0
-}
-
 //export nox_xxx_unitIsCrown_4E7BE0
 func nox_xxx_unitIsCrown_4E7BE0(owner *C.unit_query_const_object_t) C.int {
 	return C.int(bool2int(unitHasCrown((*server.Object)(unsafe.Pointer(owner)))))

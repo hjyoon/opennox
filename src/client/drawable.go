@@ -9,7 +9,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -823,7 +822,10 @@ func (s *Drawable) CallDraw(vp *noxrender.Viewport) int {
 	if s == nil || vp == nil || !drawableDrawFuncCallable(s.DrawFuncPtr) {
 		return 0
 	}
-	return ccall.CallIntPtr2(s.DrawFuncPtr, vp.C(), s.C())
+	if draw := drawFuncsGo[s.DrawFuncPtr]; draw != nil {
+		return int(draw(vp, s))
+	}
+	return callForeignDrawableDraw(s.DrawFuncPtr, vp, s)
 }
 
 func (s *Drawable) HasFX(id int) bool {

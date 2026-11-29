@@ -3088,6 +3088,29 @@ Its complete macOS ARM64 test suite passed with cgo disabled and
 `checkptr=2`. The dedicated server started on So_Beach, switched to
 Estate, Trilevel, and Estate, and exited through the console.
 
+### Drawable callback dispatch
+
+The original render loop calls drawable offset 300 at `475D55`,
+`475F58`, and `47601D`, passing the viewport then the drawable.
+The first call tests the full 32-bit return value for zero. The 68
+stock DRAW callbacks now bind their existing addresses to Go functions.
+The registry supplies the draw kind and parser, and the default debug
+callback follows the same typed dispatch. C exports and the foreign
+callback adapter preserve the pointer arguments and signed result.
+
+Go 1.27.4 builds the client package with cgo disabled on all seven
+release targets. The macOS ARM64 client suite passes with `checkptr=2`,
+and the focused cgo tests pass with `cgocheck2` and `checkptr=2`.
+The default Draw test checks the minimum signed result through the C
+entry and then through Go with a Go-owned drawable payload. The Warrior
+Chapter One replay matches six screen references. The projectile replay
+renders decoded projectile and spell effects and observes expiry.
+
+The host inventory replay stops at its first stored screen comparison.
+The pre-port and ported builds produce identical PNG bytes with a pixel
+SHA-256 of `3295126c3ce6ef17477111edec7f92eb5982d8d9d60af6807de04cbe1fe80535`.
+The stored reference expects `f13a2f33bdbcfc866c9d456213fef15a488602033972ad4f1ea5f1f16c140f91`.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -45,3 +45,34 @@ func TestDrawableDrawCallableAcceptsRegistryAndDefault(t *testing.T) {
 		t.Fatal("nil drawable callback was accepted")
 	}
 }
+
+func TestDrawableCallDrawUsesRegisteredGoCallback(t *testing.T) {
+	marker, payload := 0, 42
+	addr := unsafe.Pointer(&marker)
+	vp := &noxrender.Viewport{}
+	dr := &Drawable{DrawFuncPtr: addr, DrawData: unsafe.Pointer(&payload)}
+	const result = -1 << 31
+	BindDrawGo(addr, func(gotVP *noxrender.Viewport, gotDR *Drawable) int32 {
+		if gotVP != vp || gotDR != dr || gotDR.DrawData != unsafe.Pointer(&payload) {
+			t.Fatalf("wrong callback arguments: %p, %p", gotVP, gotDR)
+		}
+		return result
+	})
+	t.Cleanup(func() { delete(drawFuncsGo, addr) })
+
+	if got := dr.CallDraw(vp); got != 0 {
+		t.Fatalf("unregistered draw result = %d, want 0", got)
+	}
+	const name = "TestDrawableCallDrawUsesRegisteredGoCallback"
+	RegisterDraw(name, addr, 7, nil)
+	t.Cleanup(func() {
+		delete(drawFuncs, name)
+		delete(drawFuncPtrs, addr)
+	})
+	if got := dr.CallDraw(vp); got != result {
+		t.Fatalf("registered draw result = %d, want %d", got, result)
+	}
+	if got := DrawableDataKind(addr); got != 7 {
+		t.Fatalf("registered draw kind = %d, want 7", got)
+	}
+}

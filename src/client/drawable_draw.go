@@ -3,6 +3,7 @@ package client
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/internal/binfile"
 )
 
@@ -22,7 +23,10 @@ type thingsDraw struct {
 var (
 	drawFuncs    = make(map[string]*thingsDraw)
 	drawFuncPtrs = make(map[unsafe.Pointer]struct{})
+	drawFuncsGo  = make(map[unsafe.Pointer]DrawableDrawFunc)
 )
+
+type DrawableDrawFunc func(*noxrender.Viewport, *Drawable) int32
 
 func RegisterDraw(name string, draw unsafe.Pointer, kind int, parse ThingFieldFunc) {
 	if _, ok := drawFuncs[name]; ok {
@@ -30,6 +34,12 @@ func RegisterDraw(name string, draw unsafe.Pointer, kind int, parse ThingFieldFu
 	}
 	drawFuncs[name] = &thingsDraw{Name: name, Draw: draw, Kind: kind, Parse: parse}
 	drawFuncPtrs[draw] = struct{}{}
+}
+
+// BindDrawGo binds a Go implementation to a DRAW callback address. The
+// address still needs to be registered by name or set as ThingDrawDefault.
+func BindDrawGo(draw unsafe.Pointer, fn DrawableDrawFunc) {
+	drawFuncsGo[draw] = fn
 }
 
 // IsRegisteredDrawFunc reports whether fn belongs to the DRAW callback

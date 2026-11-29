@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include "GAME1_2.h"
-*/
-import "C"
-
 import (
 	"fmt"
 
@@ -91,9 +86,4 @@ func mapRWObjectTOC(cf *cryptfile.CryptFile) error {
 		return readMapObjectTOC(cf)
 	}
 	return writeMapObjectTOC(cf)
-}
-
-//export nox_server_mapRWObjectTOC_428B30
-func nox_server_mapRWObjectTOC_428B30() C.int {
-	return C.int(bool2int(mapRWObjectTOC(nil) == nil))
 }

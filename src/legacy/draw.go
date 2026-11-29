@@ -173,13 +173,8 @@ func sub_434990(r_cgo, g_cgo, b_cgo int32) {
 }
 
 //export sub_4349C0
-func sub_4349C0(a1 *C.uint) {
-	arr := unsafe.Slice(a1, 3)
-	GetClient().R2().Data().SetLightColor(noxrender.RGB{
-		R: int(arr[0]),
-		G: int(arr[1]),
-		B: int(arr[2]),
-	})
+func sub_4349C0(color *C.uint) {
+	setRenderLightColor4349C0((*[3]uint32)(unsafe.Pointer(color)))
 }
 
 //export sub_47D370

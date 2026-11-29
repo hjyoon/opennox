@@ -4533,6 +4533,18 @@ a saved campaign character's exact stats, equipment and modifiers in the
 same process and in a fresh process. The save scenario used the established
 state checks and captures with the previously diagnosed frame hashes omitted.
 
+### Go map metadata, group, ambient, and object table records
+
+The map loader now reaches these record codecs in Go-only builds. MapInfo
+keeps its version-specific defaults, GroupData retains the active versus
+staged group routes, AmbientData keeps the three DWORDs and client lighting
+update, and ObjectTOC retains host/client type resolution. The shared region
+utilities keep the signed coordinate bounds and native wall offsets.
+
+The Go 1.27.4 metadata, group, and transfer suites passed with strict
+pointer checks. Stock campaign loads, a save and fresh-process restore,
+and a Quest stage transition exercised the codecs through normal map loading.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

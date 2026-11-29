@@ -30,10 +30,8 @@ import (
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
-	"github.com/opennox/opennox/v1/legacy/cnxz"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -81,14 +79,6 @@ func nox_xxx_nxzCompressFile_57BDD0(a1, a2 *C.char) int32 {
 	return int32(bool2int(compressGeneratedMap(GoString(a1), GoString(a2))))
 }
 
-func compressGeneratedMap(src, dst string) bool {
-	if err := cnxz.CompressFile(src, dst); err != nil {
-		mapLog.Println(err)
-		return false
-	}
-	return true
-}
-
 //export nox_xxx_mapReset_5028E0
 func nox_xxx_mapReset_5028E0() {
 	GetServer().Nox_xxx_mapReset5028E0()
@@ -104,12 +94,6 @@ func sub_51A100() {
 	GetServer().S().MapSend.Sub_51A100()
 }
 
-func Nox_server_mapRWMapInfo_42A6E0(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
-	if cf == nil {
-		cf = cryptfile.Global()
-	}
-	return mapRWMetadata(cf)
-}
 func Nox_server_mapRWWallMap_429B20(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
 	return mapRWWallGrid(cf, (*[8]int32)(region))
 }
@@ -309,49 +293,8 @@ func mapWriteWaypoints506260(cf *cryptfile.CryptFile, first *server.Waypoint, ac
 func Nox_server_mapRWWindowWalls_4292C0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
 	return mapRWTaggedWalls(cf, region, mapWindowWalls)
 }
-func Nox_server_mapRWGroupData_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
-	if cf == nil {
-		return fmt.Errorf("%s: nil crypt file", caller(0))
-	}
-	s := GetServer().S()
-	if !cf.ReadOnly() {
-		return mapWriteGroups505C30(cf, s.MapGroups.GetFirstMapGroup())
-	}
-	hooks := mapGroupReadHooks505C30{}
-	if s.CurrentMapXxx != nil {
-		hooks.currentMap = s.CurrentMapXxx()
-	}
-	hooks.skip = memmap.Uint32(0x5D4594, 739992)&4 != 0
-	if noxflags.HasGame(noxflags.GameFlag23) {
-		hooks.addGroup = func(name string, index uint32, kind server.MapGroupKind) {
-			s.MapGroups.Sub504600(name, index, uint8(kind))
-		}
-		hooks.addItem = func(index uint32, _ server.MapGroupKind, item mapGroupItemRecord505C30) {
-			s.MapGroups.Sub5046A0([]uint32{item.raw0, item.raw4}, index)
-		}
-	} else {
-		if noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
-			hooks.addGroup = func(name string, index uint32, kind server.MapGroupKind) {
-				s.MapGroups.MapLoadAddGroup57C0C0(name, index, byte(kind))
-			}
-		}
-		hooks.addItem = func(index uint32, _ server.MapGroupKind, item mapGroupItemRecord505C30) {
-			s.MapGroups.Sub57C130([]uint32{item.raw0, item.raw4}, index)
-		}
-	}
-	return mapReadGroups505C30(cf, hooks)
-}
-func Nox_server_mapRWAmbientData_429200(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
-	if cf == nil {
-		cf = cryptfile.Global()
-	}
-	return mapRWAmbientColor(cf)
-}
 func Nox_server_mapRWPolygons_428CD0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
 	return mapRWPolygons(cf, region != nil)
-}
-func Nox_server_mapRWObjectTOC_428B30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
-	return mapRWObjectTOC(cf)
 }
 
 func mapObjectListAdd5048A0(obj *server.Object) unsafe.Pointer {
@@ -416,10 +359,6 @@ func Sub_461450() int {
 
 func Nox_xxx_cliShowHideTubes_470AA0(v int) {
 	C.nox_xxx_cliShowHideTubes_470AA0(C.int(v))
-}
-
-func Sub_428170(a1, a2 unsafe.Pointer) {
-	C.sub_428170(a1, (*C.int4)(a2))
 }
 
 func Nox_xxx_tileNFromPoint_411160(p types.Pointf) int {

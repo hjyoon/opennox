@@ -17,19 +17,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	mapWallOffsetX = 739980
-	mapWallOffsetY = 739984
-	mapWallFlags   = 739992
-	mapgenMinWallX = 2487252
-	mapgenMinWallY = 2487256
-)
-
-func SetMapWallOffset(x, y uint32) {
-	*memmap.PtrUint32(0x5D4594, mapWallOffsetX) = x
-	*memmap.PtrUint32(0x5D4594, mapWallOffsetY) = y
-}
-
 //export nox_xxx_wallGet_426A30
 func nox_xxx_wallGet_426A30() C.int {
 	return C.int(memmap.Uint32(0x5D4594, mapWallFlags))

@@ -77,6 +77,18 @@ func (f *MemFile) Data() []byte {
 	return unsafe.Slice((*byte)(f.cur), int(ep-sp))
 }
 
+// CheckedOffset returns the cursor offset if the backing range is valid.
+func (f *MemFile) CheckedOffset() (int, bool) {
+	if f == nil || f.data == nil || f.size < 0 {
+		return 0, false
+	}
+	base, cursor, end := uintptr(f.data), uintptr(f.cur), uintptr(f.end)
+	if end < base || end-base != uintptr(f.size) || cursor < base || cursor > end {
+		return 0, false
+	}
+	return int(cursor - base), true
+}
+
 func (f *MemFile) offset() int {
 	sp, ep := uintptr(f.data), uintptr(f.cur)
 	return int(ep - sp)

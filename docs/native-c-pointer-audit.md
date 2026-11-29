@@ -4592,6 +4592,19 @@ stock Quest transition loaded FloorMap on both sides. The unrelated
 FloorBrushFillPointsOriginalR305 sanitized child received SIGKILL in
 both the previous and current overlays. Its optimized variant passed.
 
+### Go thing.bin section parsers
+
+The loader now reaches the ten shared section parsers through a typed
+MemFile. Native entry adapters keep the buffer and return ABI. The cursor
+keeps alignment, signed counts, completed stores on short input, and the
+live cursor used by the audio record parser. The AVNT paths retain the
+audio mutex and the original entry results.
+
+Go 1.27.4 strict tests passed preserved C records, RGB policy, malformed
+and truncated input, pinned memory, and parser bounds. A stock FlagBall
+session loaded the original data and passed both charge, damage, ball drop,
+and screen assertions.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

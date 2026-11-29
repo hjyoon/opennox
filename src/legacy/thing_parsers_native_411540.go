@@ -1,49 +1,41 @@
 package legacy
 
-/*
-#include "memfile.h"
-*/
-import "C"
-
 import (
 	"encoding/binary"
 	"runtime"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/internal/binfile"
 )
 
 // Wire words remain little-endian DWORD4. Only the memfile owner/cursor and
 // tile/image sidecars are native pointers. Short reads consume available bytes
 // to end, return zero, and retain completed writes; there is no rollback.
 type thingParserCursor struct {
-	f  *nox_memfile
+	f  *binfile.MemFile
 	ok bool
 }
 
-func newThingParserCursor(f *nox_memfile) *thingParserCursor {
-	s := &thingParserCursor{f: f}
-	if f == nil || f.data == nil || f.size < 0 {
-		return s
-	}
-	b, c, e := uintptr(unsafe.Pointer(f.data)), uintptr(unsafe.Pointer(f.cur)), uintptr(unsafe.Pointer(f.end))
-	s.ok = e >= b && e-b == uintptr(uint32(f.size)) && c >= b && c <= e
-	return s
+func newThingParserCursor(f *binfile.MemFile) *thingParserCursor {
+	_, ok := f.CheckedOffset()
+	return &thingParserCursor{f: f, ok: ok}
 }
 
 func (s *thingParserCursor) take(n int) []byte {
 	if !s.ok {
 		return nil
 	}
-	if n < 0 || uintptr(n) > uintptr(unsafe.Pointer(s.f.end))-uintptr(unsafe.Pointer(s.f.cur)) {
+	data := s.f.Data()
+	if n < 0 || n > len(data) {
 		s.ok = false
-		s.f.cur = s.f.end
+		s.f.Skip(len(data))
 		return nil
 	}
 	if n == 0 {
 		return nil
 	}
-	p := unsafe.Pointer(s.f.cur)
-	s.f.cur = (*C.char)(unsafe.Add(p, n))
-	return unsafe.Slice((*byte)(p), n)
+	s.f.Skip(n)
+	return data[:n]
 }
 func (s *thingParserCursor) skip(n int) { s.take(n) }
 func (s *thingParserCursor) u8() byte {
@@ -71,8 +63,8 @@ func (s *thingParserCursor) alignedByte() byte {
 	if !s.ok {
 		return 0
 	}
-	off := uintptr(unsafe.Pointer(s.f.cur)) - uintptr(unsafe.Pointer(s.f.data))
-	s.skip(int((-off) & 7))
+	off, _ := s.f.CheckedOffset()
+	s.skip((-off) & 7)
 	b := s.take(8)
 	if !s.ok {
 		return 0
@@ -125,7 +117,7 @@ func thingParserScratch(p unsafe.Pointer, data []byte, nul bool) bool {
 	return true
 }
 
-func thingReadFloorNative411540(f *nox_memfile, scratch unsafe.Pointer) int32 {
+func thingReadFloorNative411540(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
 	if *thingTileCountCell411540() >= 176 {
 		return 0
 	}
@@ -246,7 +238,7 @@ func thingReadFloorNative411540(f *nox_memfile, scratch unsafe.Pointer) int32 {
 	return 1
 }
 
-func thingReadEdgeNative411850(f *nox_memfile, scratch unsafe.Pointer) int32 {
+func thingReadEdgeNative411850(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
 	i := *thingEdgeCountCell411850()
 	if i >= 64 {
 		return 0
@@ -345,7 +337,7 @@ func thingReadEdgeNative411850(f *nox_memfile, scratch unsafe.Pointer) int32 {
 	return 1
 }
 
-func thingSkipAudioNative414D40(f *nox_memfile) int32 {
+func thingSkipAudioNative414D40(f *binfile.MemFile) int32 {
 	s := newThingParserCursor(f)
 	count := int32(s.u32())
 	if !s.ok {
@@ -370,7 +362,7 @@ func thingSkipAudioNative414D40(f *nox_memfile) int32 {
 	}
 	return s.result(true)
 }
-func thingReadFloorNative414DB0(f *nox_memfile) int32 {
+func thingReadFloorNative414DB0(f *binfile.MemFile) int32 {
 	s := newThingParserCursor(f)
 	s.skip(4)
 	n := s.u8()
@@ -385,7 +377,7 @@ func thingReadFloorNative414DB0(f *nox_memfile) int32 {
 	}
 	return s.result(s.u32() == 0x454e4420)
 }
-func thingReadEdgeNative414E70(f *nox_memfile, scratch unsafe.Pointer) int32 {
+func thingReadEdgeNative414E70(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
 	s := newThingParserCursor(f)
 	s.skip(4)
 	n := s.u8()
@@ -412,7 +404,7 @@ func thingReadEdgeNative414E70(f *nox_memfile, scratch unsafe.Pointer) int32 {
 	}
 	return s.result(s.u32() == 0x454e4420)
 }
-func thingReadWallNative414F60(f *nox_memfile, scratch unsafe.Pointer) int32 {
+func thingReadWallNative414F60(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
 	s := newThingParserCursor(f)
 	readName := func() bool {
 		n := s.u8()
@@ -456,7 +448,7 @@ func thingReadWallNative414F60(f *nox_memfile, scratch unsafe.Pointer) int32 {
 	}
 	return s.result(s.u32() == 0x454e4420)
 }
-func thingSkipSpellsNative415100(f *nox_memfile) int32 {
+func thingSkipSpellsNative415100(f *binfile.MemFile) int32 {
 	s := newThingParserCursor(f)
 	count := int32(s.u32())
 	if !s.ok {
@@ -485,7 +477,7 @@ func thingSkipSpellsNative415100(f *nox_memfile) int32 {
 	}
 	return 1
 }
-func thingReadImageNative415240(f *nox_memfile) int32 {
+func thingReadImageNative415240(f *binfile.MemFile) int32 {
 	s := newThingParserCursor(f)
 	count := int32(s.u32())
 	if !s.ok {
@@ -515,7 +507,7 @@ func thingReadImageNative415240(f *nox_memfile) int32 {
 	}
 	return 1
 }
-func thingReadAbilityNative415320(f *nox_memfile) int32 {
+func thingReadAbilityNative415320(f *binfile.MemFile) int32 {
 	s := newThingParserCursor(f)
 	count := int32(s.u32())
 	if !s.ok {
@@ -542,7 +534,7 @@ func thingReadAbilityNative415320(f *nox_memfile) int32 {
 	}
 	return 1
 }
-func thingReadAudioNative415660(f *nox_memfile, scratch unsafe.Pointer) int32 {
+func thingReadAudioNative415660(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
 	s := newThingParserCursor(f)
 	count := int32(s.u32())
 	if !s.ok {
@@ -554,7 +546,7 @@ func thingReadAudioNative415660(f *nox_memfile, scratch unsafe.Pointer) int32 {
 	for i := int32(0); i < count; i++ {
 		// The existing external sound helper stays real. Preflight a complete
 		// serialized record on a private CURSOR copy, never a copied payload.
-		// On malformed/truncated records do not enter its unchecked C reads.
+		// Move the live cursor to the end if the complete record is missing.
 		probeFile := *f
 		probe := newThingParserCursor(&probeFile)
 		probe.stringSkip()
@@ -562,7 +554,7 @@ func thingReadAudioNative415660(f *nox_memfile, scratch unsafe.Pointer) int32 {
 		for {
 			n := probe.u8()
 			if !probe.ok {
-				f.cur = f.end
+				f.Skip(len(f.Data()))
 				return 0
 			}
 			if n == 0 {

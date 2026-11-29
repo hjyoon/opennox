@@ -7,6 +7,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/internal/porttest"
+	"github.com/opennox/opennox/v1/internal/porttest/radialdamage"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -29,7 +30,7 @@ func TestMapRadialDamageOriginalNativeC4E25B0(t *testing.T) {
 		defer func() { GetServer = old }()
 		GetServer = func() Server { return &radialDamageOriginalServer4E25B0{scene: s} }
 		i := s.Input
-		MapRadialDamageCProbe4E25B0(s.Center(i.Center), math.Float32frombits(i.Outer), math.Float32frombits(i.Inner), i.Damage, object.DamageType(i.Typ), s.Object(i.Source), s.Object(i.Excluded))
+		radialdamage.MapRadialDamageCProbe4E25B0(s.Center(i.Center), math.Float32frombits(i.Outer), math.Float32frombits(i.Inner), i.Damage, object.DamageType(i.Typ), s.Object(i.Source), s.Object(i.Excluded))
 	})
 }
 
@@ -65,7 +66,7 @@ func TestMapRadialDamageCEntryRetainsFloatWords4E25B0(t *testing.T) {
 		{0x80000000, 0x00000001},
 	} {
 		const damage, typ = -19, object.DamageType(-7)
-		MapRadialDamageCProbe4E25B0(center, math.Float32frombits(radii[0]), math.Float32frombits(radii[1]), damage, typ, source, excluded)
+		radialdamage.MapRadialDamageCProbe4E25B0(center, math.Float32frombits(radii[0]), math.Float32frombits(radii[1]), damage, typ, source, excluded)
 		if capture.outer != radii[0] || capture.inner != radii[1] {
 			t.Fatalf("radii = %08x %08x, want %08x %08x", capture.outer, capture.inner, radii[0], radii[1])
 		}

@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "defs.h"
@@ -21,7 +21,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func chakramRetargetProductionRectControl4EB250(rect types.Rectf) []*server.Object {
+func ChakramRetargetRect4EB250(rect types.Rectf) []*server.Object {
 	var probe C.chakram_rect_probe_4eb250
 	C.chakram_rect_probe_call_4eb250((*C.float4)(unsafe.Pointer(&rect)), &probe)
 	out := make([]*server.Object, int(probe.count))

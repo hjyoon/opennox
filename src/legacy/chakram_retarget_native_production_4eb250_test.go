@@ -14,6 +14,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -87,7 +88,7 @@ func TestChakramRetargetActualCProduction4EB250(t *testing.T) {
 			return true
 		})
 		actualRect := types.Rectf{Min: types.Ptf(-390, -380), Max: types.Ptf(410, 420)}
-		actualCEnumerated := chakramRetargetProductionRectControl4EB250(actualRect)
+		actualCEnumerated := cfixture.ChakramRetargetRect4EB250(actualRect)
 		if accepted && !slices.Contains(actualCEnumerated, target) {
 			t.Fatal("actual C rectangle did not admit the valid target", mode)
 		}

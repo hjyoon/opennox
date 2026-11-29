@@ -1,6 +1,8 @@
-package legacy
+package radialdamage
 
 /*
+#cgo CPPFLAGS: -I${SRCDIR}/../../../legacy -DNOX_CGO
+#cgo CFLAGS: -fshort-wchar -fsigned-char -fno-strict-aliasing -fno-strict-overflow
 #include "defs.h"
 #include "GAME3_3.h"
 #include <string.h>
@@ -45,15 +47,22 @@ static nox_object_t* nox_radial_capture_object(int n) {return n==0?nox_radial_ca
 import "C"
 
 import (
-	"github.com/opennox/libs/object"
-	"github.com/opennox/libs/types"
-	"github.com/opennox/opennox/v1/server"
 	"math"
 	"unsafe"
+
+	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 func MapRadialDamageCProbe4E25B0(center *types.Pointf, outer, inner float32, damage int32, typ object.DamageType, source, excluded *server.Object) {
-	C.nox_radial_damage_probe((*C.float2)(unsafe.Pointer(center)), C.uint32_t(math.Float32bits(outer)), C.uint32_t(math.Float32bits(inner)), C.int(damage), C.int(typ), asObjectC(source), asObjectC(excluded))
+	C.nox_radial_damage_probe(
+		(*C.float2)(unsafe.Pointer(center)),
+		C.uint32_t(math.Float32bits(outer)), C.uint32_t(math.Float32bits(inner)),
+		C.int(damage), C.int(typ),
+		(*C.nox_object_t)(source.CObj()), (*C.nox_object_t)(excluded.CObj()),
+	)
 }
 
 func RadialDamageCapturePointer4E25B0(shift bool) unsafe.Pointer {
@@ -63,12 +72,21 @@ func RadialDamageCapturePointer4E25B0(shift bool) unsafe.Pointer {
 	}
 	return C.nox_radial_capture_pointer(n)
 }
+
 func RadialDamageCaptureResult4E25B0() (count, damage, typ int32, target, source, weapon *server.Object) {
-	return int32(C.nox_radial_capture_word(0)), int32(C.nox_radial_capture_word(1)), int32(C.nox_radial_capture_word(2)), asObjectS(C.nox_radial_capture_object(0)), asObjectS(C.nox_radial_capture_object(1)), asObjectS(C.nox_radial_capture_object(2))
+	return int32(C.nox_radial_capture_word(0)),
+		int32(C.nox_radial_capture_word(1)),
+		int32(C.nox_radial_capture_word(2)),
+		(*server.Object)(unsafe.Pointer(C.nox_radial_capture_object(0))),
+		(*server.Object)(unsafe.Pointer(C.nox_radial_capture_object(1))),
+		(*server.Object)(unsafe.Pointer(C.nox_radial_capture_object(2)))
 }
 
 // RadialDamageCaptureCall4E25B0 is the typed native bridge registered by the
 // integration fixture. The production dispatcher rejects unknown PE32 calls.
 func RadialDamageCaptureCall4E25B0(target, source, weapon *server.Object, damage int32, typ object.DamageType) bool {
-	return C.nox_radial_capture(asObjectC(target), asObjectC(source), asObjectC(weapon), C.int(damage), C.int(typ)) != 0
+	return C.nox_radial_capture(
+		(*C.nox_object_t)(target.CObj()), (*C.nox_object_t)(source.CObj()), (*C.nox_object_t)(weapon.CObj()),
+		C.int(damage), C.int(typ),
+	) != 0
 }

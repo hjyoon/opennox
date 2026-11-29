@@ -10,10 +10,15 @@ import (
 
 	"github.com/opennox/libs/object"
 
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
-var objectDamageNativeTestSequence atomic.Uint64
+var (
+	objectDamageNativeTestSequence atomic.Uint64
+	objectDamageNativeProbePtr     = cfixture.ObjectDamageProbePointer
+	objectDamageDispatchCallNative = cfixture.CallObjectDamage
+)
 
 func TestObjectDamageDispatchKeepsNativePointers(t *testing.T) {
 	target := &server.Object{}

@@ -22,6 +22,7 @@ import (
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/netlist"
+	"github.com/opennox/opennox/v1/internal/porttest/radialdamage"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -179,7 +180,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 	unit.Mass, target.Mass = 1, 1
 	unit.Shape.Kind, target.Shape.Kind = server.ShapeKindCenter, server.ShapeKindCenter
 	radialDamageCaptureSetup4E25B0()
-	target.Damage = legacy.RadialDamageCapturePointer4E25B0(false)
+	target.Damage = radialdamage.RadialDamageCapturePointer4E25B0(false)
 	s.Map.AddObjectToIndex(target)
 	t.Cleanup(func() { s.Map.RemoveObjectFromIndex(target) })
 	pl := s.Players.NewRaw(1001)
@@ -206,8 +207,8 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 		if expectedForce.X <= 0 || expectedForce.Y != 0 {
 			t.Fatal("independent typed C push must reach the real indexed target", expectedForce)
 		}
-		legacy.MapRadialDamageCProbe4E25B0(&unit.PosVec, outer, inner, int32(damage), object.DamageType(typ), unit, nil)
-		count, amount, kind, gotTarget, source, weapon := legacy.RadialDamageCaptureResult4E25B0()
+		radialdamage.MapRadialDamageCProbe4E25B0(&unit.PosVec, outer, inner, int32(damage), object.DamageType(typ), unit, nil)
+		count, amount, kind, gotTarget, source, weapon := radialdamage.RadialDamageCaptureResult4E25B0()
 		if count != 1 || amount <= 0 || kind != int32(typ) || gotTarget != target || source != unit || weapon != nil {
 			t.Fatal("typed C real root radial damage positive control", count, amount, kind)
 		}
@@ -217,7 +218,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 		}
 		target.ForceVec = types.Pointf{}
 	}
-	target.Damage = legacy.RadialDamageCapturePointer4E25B0(live)
+	target.Damage = radialdamage.RadialDamageCapturePointer4E25B0(live)
 	doDamageWalls = false
 	newPos := unit.PosVec
 	if live {
@@ -244,7 +245,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 	audioOrderOK := true
 	s.Audio.OnSound(func(id sound.ID, kind int, source *server.Object, pos types.Pointf) {
 		audioIDs = append(audioIDs, id)
-		count, amount, dtype, hit, origin, weapon := legacy.RadialDamageCaptureResult4E25B0()
+		count, amount, dtype, hit, origin, weapon := radialdamage.RadialDamageCaptureResult4E25B0()
 		audioOrderOK = audioOrderOK && id == 42 && kind == 0 && source == unit && pos == newPos && !unit.ObjFlags.Has(object.FlagDestroyed) && count == 1 && amount == expectedDamage && dtype == int32(typ) && hit == target && origin == unit && weapon == nil && target.ForceVec == expectedForce
 		audioPacket = s.NetList.CopyPacketsA(ntype.PlayerInd(pl.PlayerInd), netlist.Kind1)
 	})

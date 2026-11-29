@@ -2883,6 +2883,29 @@ The dedicated server built from `cmd/opennox-server` loaded So_Beach,
 changed to Estate, Trilevel, and Estate again, then exited through the
 console.
 
+### Combat callback fixtures
+
+The Chakram rectangle scan, radial damage, and object damage C probes
+move into test dependencies. The C function bodies and Linux 386 raw
+float call frame are preserved. The radial damage fixture is shared by
+the engine and legacy tests, including mana bomb and monster death
+explosion composition. The rebuilt macOS ARM64 client omits the three
+previously linked local symbols and retains the public Go entries for
+unit scans, radial damage, and object damage dispatch. The selected root
+`legacy` preambles contain 565 literal C definitions across 148 files.
+The product symbol scan matches 21 other preamble definitions for
+caller classification.
+
+The strict macOS ARM64 suites pass 151 engine and legacy tests. The
+focused legacy suite passes 148 tests on Linux ARM64 and 137 under
+Linux 386 QEMU, which skips 11 tests specific to 64-bit pointers.
+The shared fixture passes the three engine composition tests on both
+Linux targets.
+
+The macOS ARM64 client matched all three FlagBall charge screens.
+The Warrior shuriken replay recorded a projectile launch, 30 damage
+to the Troll, and one charge consumed from the equipped item.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the
@@ -2944,6 +2967,12 @@ extracted ZIP without relinking the executables.
 [SDL2 compatibility layer](https://github.com/libsdl-org/sdl2-compat)
 [Windows AMD64 replay](https://github.com/hjyoon/opennox/actions/runs/46278000047/job/141393538681)
 [Windows ARM64 replay](https://github.com/hjyoon/opennox/actions/runs/46278000047/job/141393538674)
+
+The Windows AMD64 and ARM64 jobs also completed fresh builds,
+packaging, and startup checks for all six products per architecture
+at `5fb05968d`.
+[Windows AMD64 fresh build](https://github.com/hjyoon/opennox/actions/runs/46278000046/job/141393534739)
+[Windows ARM64 fresh build](https://github.com/hjyoon/opennox/actions/runs/46278000046/job/141393534759)
 
 ### Earned campaign replay of the item effect changes
 

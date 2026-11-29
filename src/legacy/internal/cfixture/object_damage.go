@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME3_3.h"
@@ -28,16 +28,16 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func objectDamageNativeProbePtr() unsafe.Pointer {
+func ObjectDamageProbePointer() unsafe.Pointer {
 	return C.nox_object_damage_native_probe_ptr()
 }
 
-func objectDamageDispatchCallNative(
+func CallObjectDamage(
 	target, source, weapon *server.Object,
 	damage int32,
 	typ object.DamageType,
 ) bool {
 	return C.nox_object_call_damage_native(
-		asObjectC(target), asObjectC(source), asObjectC(weapon), C.int(damage), C.int(typ),
+		(*C.nox_object_t)(target.CObj()), (*C.nox_object_t)(source.CObj()), (*C.nox_object_t)(weapon.CObj()), C.int(damage), C.int(typ),
 	) != 0
 }

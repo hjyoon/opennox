@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/internal/porttest/radialdamage"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -18,7 +19,7 @@ var radialDamageCaptureRegister4E25B0 sync.Once
 
 func radialDamageCaptureSetup4E25B0() {
 	radialDamageCaptureRegister4E25B0.Do(func() {
-		server.RegisterObjectDamageGo("RadialDamageCaptureFixture4E25B0", legacy.RadialDamageCapturePointer4E25B0(false), legacy.RadialDamageCaptureCall4E25B0)
+		server.RegisterObjectDamageGo("RadialDamageCaptureFixture4E25B0", radialdamage.RadialDamageCapturePointer4E25B0(false), radialdamage.RadialDamageCaptureCall4E25B0)
 	})
 }
 
@@ -83,7 +84,7 @@ func TestMapRadialDamageNative4E25B0RealMapTraceAndCallback(t *testing.T) {
 					t.Cleanup(func() { noxServer = old; legacy.GetServer = oldGet; doDamageWalls = oldFlag })
 					source := s.Objs.NewObject(&server.ObjectType{})
 					source.PosVec = scenario.center
-					callback := legacy.RadialDamageCapturePointer4E25B0(shift)
+					callback := radialdamage.RadialDamageCapturePointer4E25B0(shift)
 					var targets []*server.Object
 					for range 2 {
 						target := s.Objs.NewObject(&server.ObjectType{})
@@ -111,9 +112,9 @@ func TestMapRadialDamageNative4E25B0RealMapTraceAndCallback(t *testing.T) {
 					case "native":
 						s.MapDamageUnitsAroundNative4E25B0(&source.PosVec, 96, 10, 96, object.DamageExplosion, source, nil)
 					case "C":
-						legacy.MapRadialDamageCProbe4E25B0(&source.PosVec, 96, 10, 96, object.DamageExplosion, source, nil)
+						radialdamage.MapRadialDamageCProbe4E25B0(&source.PosVec, 96, 10, 96, object.DamageExplosion, source, nil)
 					}
-					count, damage, typ, target, gotSource, weapon := legacy.RadialDamageCaptureResult4E25B0()
+					count, damage, typ, target, gotSource, weapon := radialdamage.RadialDamageCaptureResult4E25B0()
 					wantCount := int32(2)
 					if shift && mode != "value" {
 						wantCount = 1

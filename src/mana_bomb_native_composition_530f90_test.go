@@ -21,6 +21,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/porttest/radialdamage"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
@@ -243,7 +244,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 		target.PosVec, target.NewPos = types.Ptf(101, 200), types.Ptf(101, 200)
 		target.ObjClass, target.ObjFlags = object.ClassSimple, object.FlagActive
 		target.Shape.Kind, target.Shape.Circle.R, target.Shape.Circle.R2 = server.ShapeKindCircle, 1, 1
-		target.Damage = legacy.RadialDamageCapturePointer4E25B0(false)
+		target.Damage = radialdamage.RadialDamageCapturePointer4E25B0(false)
 		s.Map.AddObjectToIndex(target)
 		t.Cleanup(func() { s.Map.RemoveObjectFromIndex(target) })
 		if !s.MapTraceRay(r.Pos, target.PosVec, server.MapTraceFlag1) {
@@ -301,7 +302,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 					t.Fatal("real mana subtraction/protection")
 				}
 			case "damage":
-				count, damage, typ, gotTarget, source, weapon := legacy.RadialDamageCaptureResult4E25B0()
+				count, damage, typ, gotTarget, source, weapon := radialdamage.RadialDamageCaptureResult4E25B0()
 				if count != 1 || uint32(damage) != uint32(a[3].(float64)) || typ != 15 || gotTarget != target || source != caster || weapon != nil {
 					t.Fatalf("real map/C damage count=%d damage=%d type=%d target=%p source=%p", count, damage, typ, gotTarget, source)
 				}

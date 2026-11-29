@@ -4557,6 +4557,17 @@ Go 1.27.4 strict map list, object placement, and waypoint fixtures passed.
 Stock Quest moved into the next stage through the loaded exit, and the
 campaign elevator reached its upper and lower stops with the player aboard.
 
+### Go map polygon codec and lookup
+
+Polygon loading and writing now use typed vertex and script sidecars in
+both builds. The port keeps the fixed record offsets, vertex remaps, angle
+iteration, audio zone, legacy rounding, and Quest polygon count. Native
+C callers continue to receive the same record addresses and signed results.
+
+Go 1.27.4 strict tests passed for polygon allocation, nearest-angle lookup,
+and original monster polygon entry and exit. Stock maps loaded Polygons
+through the client and server on both sides of a Quest stage transition.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

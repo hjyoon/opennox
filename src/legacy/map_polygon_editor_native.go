@@ -9,7 +9,6 @@ import "C"
 
 import (
 	"math"
-	"strconv"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/flags"
@@ -26,21 +25,7 @@ const (
 
 //export sub_420E80
 func sub_420E80(x, y, limit C.float) *C.uint32_t {
-	var best *Nox_polygon_angle_data
-	for index := uint32(1); index < uint32(legacyWords.nox_xxx_polygonNextAngle_587000_60356); index++ {
-		angle := mapAngleByIndex(index)
-		if angle.Active == 0 {
-			continue
-		}
-		dx := float32(angle.X - float32(x))
-		dy := float64(float32(angle.Y - float32(y)))
-		distance := dy*dy + float64(float32(dx*dx))
-		if distance < float64(limit) {
-			limit = C.float(distance)
-			best = angle
-		}
-	}
-	return (*C.uint32_t)(unsafe.Pointer(best))
+	return (*C.uint32_t)(unsafe.Pointer(Sub_420E80(float32(x), float32(y), float32(limit))))
 }
 
 //export sub_420DA0
@@ -77,12 +62,7 @@ func sub_420DA0(x, y C.float) *C.uint {
 
 //export sub_421160
 func sub_421160(raw unsafe.Pointer) C.int {
-	polygon := (*mapPolygonRecord)(raw)
-	name := memmap.PtrT[[100]byte](0x587000, 60364)
-	alloc.StrCopy(polygon.Name[:], alloc.GoStringS(name[:]))
-	polygon.Color = *memmap.PtrT[[3]byte](0x587000, 60464)
-	polygon.AudioZone = memmap.Uint8(0x587000, 60490)
-	polygon.Flags, polygon.Visited = 0, 0
+	mapPolygonDefaultFields((*mapPolygonRecord)(raw))
 	return 0
 }
 
@@ -99,28 +79,7 @@ func sub_4211D0(raw unsafe.Pointer) C.int {
 
 //export sub_421230
 func sub_421230() *C.uchar {
-	index := uint32(sub_421130())
-	if index >= mapPolygonCapacity {
-		worldWordStorage.next_polygon_index = uint32(index)
-		return nil
-	}
-	polygon := mapPolygonByIndex(index)
-	raw := unsafe.Pointer(polygon)
-	nox_xxx_polygonSetDataNative(raw, nil)
-	nox_xxx_polygonSetVertexIndicesNative(raw, nil)
-	if noxflags.HasGame(noxflags.GameFlag22) {
-		data, _ := alloc.Calloc(1, 256)
-		if data == nil {
-			return nil
-		}
-		nox_xxx_polygonSetDataNative(raw, data)
-	}
-	polygon.Index = index
-	digits := strconv.AppendUint(polygon.Name[:0], uint64(index), 10)
-	polygon.Name[len(digits)] = 0
-	sub_421160(raw)
-	polygon.Active = 1
-	return (*C.uchar)(raw)
+	return (*C.uchar)(unsafe.Pointer(newMapPolygon()))
 }
 
 //export sub_4214D0

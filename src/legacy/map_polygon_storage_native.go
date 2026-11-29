@@ -16,18 +16,12 @@ import (
 
 //export nox_xxx_polygonGetDataNative
 func nox_xxx_polygonGetDataNative(polygon unsafe.Pointer) unsafe.Pointer {
-	if index, ok := mapPolygonIndex(polygon); ok {
-		return mapPolygonScriptData[index]
-	}
-	return nil
+	return mapPolygonScript(polygon)
 }
 
 //export nox_xxx_polygonSetDataNative
 func nox_xxx_polygonSetDataNative(polygon, data unsafe.Pointer) {
-	if index, ok := mapPolygonIndex(polygon); ok {
-		mapPolygonScriptData[index] = data
-		(*mapPolygonRecord)(polygon).DataMarker = 0
-	}
+	setMapPolygonScriptData(polygon, data)
 }
 
 //export nox_xxx_polygonGetVertexIndicesNative
@@ -37,10 +31,7 @@ func nox_xxx_polygonGetVertexIndicesNative(polygon unsafe.Pointer) *C.uint32_t {
 
 //export nox_xxx_polygonSetVertexIndicesNative
 func nox_xxx_polygonSetVertexIndicesNative(polygon unsafe.Pointer, vertices *C.uint32_t) {
-	if index, ok := mapPolygonIndex(polygon); ok {
-		mapPolygonVertexData[index] = (*uint32)(vertices)
-		(*mapPolygonRecord)(polygon).VertexMarker = 0
-	}
+	setMapPolygonVertices(polygon, (*uint32)(vertices))
 }
 
 //export sub_420C40
@@ -51,16 +42,6 @@ func sub_420C40(index, original C.int) *C.uint32_t {
 //export sub_420C70
 func sub_420C70() *C.uint32_t {
 	return (*C.uint32_t)(unsafe.Pointer(clearMapAngleRemaps()))
-}
-
-func mapAngleNext(index uint32) *Nox_polygon_angle_data {
-	for limit := uint32(legacyWords.nox_xxx_polygonNextAngle_587000_60356); index < limit; index++ {
-		angle := mapAngleByIndex(index)
-		if angle.Active != 0 {
-			return angle
-		}
-	}
-	return nil
 }
 
 //export nox_xxx_polygon_420CA0
@@ -87,16 +68,7 @@ func sub_420D10() C.int {
 
 //export nox_xxx_polygonSetAngle_420D40
 func nox_xxx_polygonSetAngle_420D40(x, y C.int, index C.uint, remap C.int) *C.uint {
-	if remap != 0 {
-		addMapAngleRemap(uint32(index), uint32(remap))
-	}
-	angle := mapAngleByIndex(uint32(index))
-	angle.Index, angle.Active = uint32(index), 1
-	angle.X, angle.Y = math.Float32frombits(uint32(x)), math.Float32frombits(uint32(y))
-	if C.uint32_t(index) >= legacyWords.nox_xxx_polygonNextAngle_587000_60356 {
-		legacyWords.nox_xxx_polygonNextAngle_587000_60356 = C.uint32_t(index) + 1
-	}
-	return (*C.uint)(unsafe.Pointer(angle))
+	return (*C.uint)(unsafe.Pointer(Nox_xxx_polygonSetAngle_420D40(math.Float32frombits(uint32(x)), math.Float32frombits(uint32(y)), uint32(index), uint32(remap))))
 }
 
 //export sub_421010
@@ -116,29 +88,7 @@ func nox_xxx_polygonGetAngle_421030(index C.int) *C.char {
 
 //export sub_421040
 func sub_421040(polygon unsafe.Pointer) {
-	data := nox_xxx_polygonGetVertexIndicesNative(polygon)
-	if data == nil {
-		return
-	}
-	vertices := unsafe.Slice(data, (*mapPolygonRecord)(polygon).VertexCount)
-	for i, index := range vertices {
-		for p := mapAngleRemapHead; p != nil; p = p.next {
-			if uint32(index) == p.original {
-				vertices[i] = C.uint32_t(p.index)
-				break
-			}
-		}
-	}
-}
-
-func mapPolygonNext(index uint32) *mapPolygonRecord {
-	for limit := uint32(worldWordStorage.next_polygon_index); index < limit; index++ {
-		polygon := mapPolygonByIndex(index)
-		if polygon.Active != 0 {
-			return polygon
-		}
-	}
-	return nil
+	remapMapPolygonVertices(polygon)
 }
 
 //export nox_xxx_polygonGetNext_4210A0
@@ -153,14 +103,7 @@ func sub_4210E0(previous unsafe.Pointer) *C.char {
 
 //export sub_421130
 func sub_421130() C.int {
-	limit := worldWordStorage.next_polygon_index
-	for index := uint32(1); index < uint32(limit); index++ {
-		if mapPolygonByIndex(index).Active == 0 {
-			return C.int(index)
-		}
-	}
-	worldWordStorage.next_polygon_index++
-	return C.int(limit)
+	return C.int(nextUnusedMapPolygon())
 }
 
 //export nox_xxx_polygonGetByIdx_4214A0

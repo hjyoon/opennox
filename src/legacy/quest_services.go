@@ -10,3 +10,10 @@ var (
 func legacyQuestStateWord(offset uintptr) *uint32 {
 	return memmap.PtrUint32(0x5D4594, offset)
 }
+
+func setQuestPolygonCount4D72D0(stage int32) int32 {
+	previous := uint32(legacyWords.dword_5d4594_1556128)
+	*legacyQuestStateWord(1556132) = previous
+	legacyWords.dword_5d4594_1556128 = legacyUint32(stage)
+	return int32(previous)
+}

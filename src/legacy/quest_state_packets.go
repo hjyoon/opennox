@@ -54,10 +54,7 @@ func sub_4D7280(recipient C.int, status C.char) C.int {
 
 //export sub_4D72D0
 func sub_4D72D0(stage C.int) C.int {
-	previous := uint32(legacyWords.dword_5d4594_1556128)
-	*legacyQuestStateWord(1556132) = previous
-	legacyWords.dword_5d4594_1556128 = C.uint32_t(stage)
-	return C.int(int32(previous))
+	return C.int(setQuestPolygonCount4D72D0(int32(stage)))
 }
 
 //export sub_4D7300

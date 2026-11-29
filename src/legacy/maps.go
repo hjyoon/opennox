@@ -110,9 +110,6 @@ func FreeMapgenTileList503F40() {
 func Nox_server_mapRWWindowWalls_4292C0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
 	return mapRWTaggedWalls(cf, region, mapWindowWalls)
 }
-func Nox_server_mapRWPolygons_428CD0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
-	return mapRWPolygons(cf, region != nil)
-}
 
 func Nox_xxx_prepareLightningEffects_4BAB30() {
 	nox_xxx_prepareLightningEffects_4BAB30()

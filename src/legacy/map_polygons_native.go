@@ -1,11 +1,5 @@
 package legacy
 
-/*
-#include "GAME1_1.h"
-#include "GAME1_2.h"
-*/
-import "C"
-
 import (
 	"encoding/binary"
 	"fmt"
@@ -104,11 +98,10 @@ func mapPolygonHandlers(cf *cryptfile.CryptFile, poly *mapPolygonRecord, context
 
 func readMapPolygon(cf *cryptfile.CryptFile, version int16, index uint32, debug func(string, ...any)) (bool, error) {
 	debug("[polygon] record=%d begin\n", index)
-	raw := sub_421230()
-	if raw == nil {
+	poly := newMapPolygon()
+	if poly == nil {
 		return false, fmt.Errorf("initialize map polygon")
 	}
-	poly := (*mapPolygonRecord)(unsafe.Pointer(raw))
 	size, err := cf.ReadU8()
 	if err != nil {
 		return false, err
@@ -154,15 +147,15 @@ func readMapPolygon(cf *cryptfile.CryptFile, version int16, index uint32, debug 
 		release()
 		return false, err
 	}
-	nox_xxx_polygonSetVertexIndicesNative(unsafe.Pointer(poly), (*C.uint32_t)(vertexData))
-	sub_421040(unsafe.Pointer(poly))
+	setMapPolygonVertices(unsafe.Pointer(poly), (*uint32)(vertexData))
+	remapMapPolygonVertices(unsafe.Pointer(poly))
 	debug("[polygon] record=%d vertices=%d ptr=%p\n", index, poly.VertexCount, vertexData)
 	poly.Bounds, err = mapPolygonBounds(unsafe.Slice((*uint32)(vertexData), poly.VertexCount))
 	if err != nil {
 		return false, err
 	}
 	if version >= 2 {
-		context := nox_xxx_polygonGetDataNative(unsafe.Pointer(poly))
+		context := mapPolygonScript(unsafe.Pointer(poly))
 		debug("[polygon] record=%d handler1 data=%p\n", index, context)
 		if err := mapPolygonHandlers(cf, poly, context); err != nil {
 			return false, err
@@ -180,13 +173,13 @@ func readMapPolygon(cf *cryptfile.CryptFile, version int16, index uint32, debug 
 
 func writeMapPolygonAngles(cf *cryptfile.CryptFile) error {
 	var count uint32
-	for angle := nox_xxx_polygon_420CA0(); angle != nil; angle = nox_xxx_polygon_420CD0((*C.uint32_t)(unsafe.Pointer(angle))) {
+	for angle := mapAngleNext(1); angle != nil; angle = mapAngleNext(angle.Index + 1) {
 		count++
 	}
 	if err := cf.WriteU32(count); err != nil {
 		return err
 	}
-	for angle := nox_xxx_polygon_420CA0(); angle != nil; angle = nox_xxx_polygon_420CD0((*C.uint32_t)(unsafe.Pointer(angle))) {
+	for angle := mapAngleNext(1); angle != nil; angle = mapAngleNext(angle.Index + 1) {
 		raw := unsafe.Slice((*byte)(unsafe.Pointer(angle)), 12)
 		if err := mapSectionTransfer(cf, raw[:4]); err != nil {
 			return err
@@ -217,14 +210,14 @@ func writeMapPolygon(cf *cryptfile.CryptFile, poly *mapPolygonRecord) error {
 	if err := cf.WriteU16(poly.VertexCount); err != nil {
 		return err
 	}
-	vertexData := nox_xxx_polygonGetVertexIndicesNative(unsafe.Pointer(poly))
+	vertexData := mapPolygonVertices(unsafe.Pointer(poly))
 	if vertexData == nil && poly.VertexCount != 0 {
 		return fmt.Errorf("map polygon has %d missing vertices", poly.VertexCount)
 	}
 	if err := mapSectionTransfer(cf, unsafe.Slice((*byte)(unsafe.Pointer(vertexData)), int(poly.VertexCount)*4)); err != nil {
 		return err
 	}
-	context := nox_xxx_polygonGetDataNative(unsafe.Pointer(poly))
+	context := mapPolygonScript(unsafe.Pointer(poly))
 	if err := mapPolygonHandlers(cf, poly, context); err != nil {
 		return err
 	}
@@ -264,7 +257,7 @@ func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool) error {
 		if count >= mapPolygonCapacity {
 			return fmt.Errorf("map has %d polygons, maximum %d", count, mapPolygonCapacity-1)
 		}
-		var questRegions C.int
+		var questRegions int32
 		for i := range count {
 			quest, err := readMapPolygon(cf, int16(version), i+1, debug)
 			if err != nil {
@@ -274,7 +267,7 @@ func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool) error {
 				questRegions++
 			}
 		}
-		sub_4D72D0(questRegions)
+		setQuestPolygonCount4D72D0(questRegions)
 		return nil
 	}
 
@@ -296,7 +289,6 @@ func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool) error {
 	return nil
 }
 
-//export nox_server_mapRWPolygons_428CD0
-func nox_server_mapRWPolygons_428CD0(region C.int) C.int {
-	return C.int(bool2int(mapRWPolygons(nil, region != 0) == nil))
+func Nox_server_mapRWPolygons_428CD0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
+	return mapRWPolygons(cf, region != nil)
 }

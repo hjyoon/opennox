@@ -2846,6 +2846,15 @@ native pointer slots and real Go exports. Strict tests passed on
 macOS ARM64 and Linux 386 under QEMU. The default macOS ARM64 client
 now selects 603 literal C definitions across 153 preambles.
 
+### GUI widget ABI fixtures
+
+The C constructor, edit field, list box, and input binding probes now
+live in the test dependency. Their public calls still exercise native
+window pointers, signed results, and full-width event payloads. The
+strict tests pass 30 checks each on macOS ARM64, Linux ARM64, and
+Linux 386 under QEMU. The default macOS ARM64 product selects 585
+literal C definitions across 152 preambles.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

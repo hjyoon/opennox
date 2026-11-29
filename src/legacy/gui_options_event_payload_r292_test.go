@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -107,7 +108,7 @@ func TestInputConfigApplyUsesLiveSignedRowCountAndReturnsParserStatus(t *testing
 				wantRows = []string{"label", "primary", "secondary"}
 				wantParsed = []string{secondaryLine, primaryLine, escapeLine}
 			}
-			if got := inputConfigApplyBindingsC(shell); got != -73 || cl.resets != 1 ||
+			if got := cfixture.InputConfigApplyBindingsC(shell); got != -73 || cl.resets != 1 ||
 				!slices.Equal(rows, wantRows) || !slices.Equal(parsed, wantParsed) {
 				t.Fatalf("shell=%t rows=%#x returned %d with %d resets, rows %v and parsed %v", shell, count, got, cl.resets, rows, parsed)
 			}
@@ -159,7 +160,7 @@ func TestInputConfigRootCallbacksDecodeEventPayload(t *testing.T) {
 					} else {
 						Sub_4C3A90 = hook
 					}
-					if got := inputConfigRootCallbackC(root, shell, tc.event, tc.a3, tc.a4); got != -17 {
+					if got := cfixture.InputConfigRootCallbackC(root, shell, tc.event, tc.a3, tc.a4); got != -17 {
 						t.Fatalf("C-to-Go root callback response = %d, want -17", got)
 					}
 					if calls != 1 {

@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include <stdint.h>
@@ -169,55 +169,61 @@ static int nox_test_input_config_root_callback(nox_window* win, int shell, int e
 */
 import "C"
 
-import "github.com/opennox/opennox/v1/client/gui"
+import (
+	"unsafe"
 
-func editEventCallbackC(win *gui.Window, event int, a3, a4 uintptr) int {
+	"github.com/opennox/opennox/v1/client/gui"
+)
+
+func EditEventCallbackC(win *gui.Window, event int, a3, a4 uintptr) int {
 	return int(C.nox_test_edit_event_callback((*C.nox_window)(win.C()), C.int(event), C.uintptr_t(a3), C.uintptr_t(a4)))
 }
 
-func editPreCallbackC(win *gui.Window, event int, a3, a4 uintptr) uintptr {
+func EditPreCallbackC(win *gui.Window, event int, a3, a4 uintptr) uintptr {
 	return uintptr(C.nox_test_edit_pre_callback((*C.nox_window)(win.C()), C.uint(event), C.uintptr_t(a3), C.uintptr_t(a4)))
 }
 
-func editDrawCallbackC(win *gui.Window) int {
+func EditDrawCallbackC(win *gui.Window) int {
 	return int(C.nox_test_edit_draw_callback((*C.nox_window)(win.C())))
 }
 
-func editConstructorC(parent *gui.Window, draw *gui.WindowData, data *gui.EntryFieldData) *gui.Window {
-	return asWindow(C.nox_test_edit_constructor(
+func EditConstructorC(parent *gui.Window, draw *gui.WindowData, data *gui.EntryFieldData) *gui.Window {
+	win := C.nox_test_edit_constructor(
 		(*C.nox_window)(parent.C()), (*C.nox_window_data)(draw.C()), data.CWidgetData(),
-	))
+	)
+	return (*gui.Window)(unsafe.Pointer(win))
 }
 
-func windowWithInitializerC() (*gui.Window, uint32) {
+func WindowWithInitializerC() (*gui.Window, uint32) {
 	win := C.nox_test_window_constructor()
 	if win == nil {
 		return nil, 0
 	}
-	return asWindow(win), uint32(win.field_92)
+	return (*gui.Window)(unsafe.Pointer(win)), uint32(win.field_92)
 }
 
-func windowNullSettersC() bool {
+func WindowNullSettersC() bool {
 	return C.nox_test_window_null_setters() != 0
 }
 
-func windowChildByIDC(root *gui.Window, id int32) *gui.Window {
-	return asWindow(C.nox_xxx_wndGetChildByID_46B0C0((*nox_window)(root.C()), C.int(id)))
+func WindowChildByIDC(root *gui.Window, id int32) *gui.Window {
+	win := C.nox_xxx_wndGetChildByID_46B0C0((*C.nox_window)(root.C()), C.int(id))
+	return (*gui.Window)(unsafe.Pointer(win))
 }
 
-func windowSetSignedProcC(win *gui.Window) bool {
-	return C.nox_test_window_set_signed_proc((*nox_window)(win.C())) != 0
+func WindowSetSignedProcC(win *gui.Window) bool {
+	return C.nox_test_window_set_signed_proc((*C.nox_window)(win.C())) != 0
 }
 
-func windowSetDrawAndTooltipC(win *gui.Window) bool {
-	return C.nox_test_window_set_draw_and_tooltip((*nox_window)(win.C())) != 0
+func WindowSetDrawAndTooltipC(win *gui.Window) bool {
+	return C.nox_test_window_set_draw_and_tooltip((*C.nox_window)(win.C())) != 0
 }
 
-func windowCallbackStateC(win *gui.Window) uint32 {
-	return uint32((*nox_window)(win.C()).field_92)
+func WindowCallbackStateC(win *gui.Window) uint32 {
+	return uint32((*C.nox_window)(win.C()).field_92)
 }
 
-func listBoxEventCallbackC(win *gui.Window, multi bool, event int, a3, a4 uintptr) int {
+func ListBoxEventCallbackC(win *gui.Window, multi bool, event int, a3, a4 uintptr) int {
 	var cmulti C.int
 	if multi {
 		cmulti = 1
@@ -225,15 +231,15 @@ func listBoxEventCallbackC(win *gui.Window, multi bool, event int, a3, a4 uintpt
 	return int(C.nox_test_listbox_event_callback((*C.nox_window)(win.C()), cmulti, C.int(event), C.uintptr_t(a3), C.uintptr_t(a4)))
 }
 
-func listBoxPreCallbackC(win *gui.Window, event int, a3, a4 uintptr) uintptr {
+func ListBoxPreCallbackC(win *gui.Window, event int, a3, a4 uintptr) uintptr {
 	return uintptr(C.nox_test_listbox_pre_callback((*C.nox_window)(win.C()), C.uint(event), C.uintptr_t(a3), C.uintptr_t(a4)))
 }
 
-func listBoxInitCallbackC(win *gui.Window) {
+func ListBoxInitCallbackC(win *gui.Window) {
 	C.nox_test_listbox_init_callback((*C.nox_window)(win.C()))
 }
 
-func inputConfigListCallbackC(win *gui.Window, shell bool, event int, a3, a4 uintptr) int {
+func InputConfigListCallbackC(win *gui.Window, shell bool, event int, a3, a4 uintptr) int {
 	var cshell C.int
 	if shell {
 		cshell = 1
@@ -243,7 +249,7 @@ func inputConfigListCallbackC(win *gui.Window, shell bool, event int, a3, a4 uin
 	))
 }
 
-func inputConfigControlCallbackC(win *gui.Window, shell bool, event int, a3, a4 uintptr) int {
+func InputConfigControlCallbackC(win *gui.Window, shell bool, event int, a3, a4 uintptr) int {
 	var cshell C.int
 	if shell {
 		cshell = 1
@@ -253,7 +259,7 @@ func inputConfigControlCallbackC(win *gui.Window, shell bool, event int, a3, a4 
 	))
 }
 
-func inputConfigRootCallbackC(win *gui.Window, shell bool, event int, a3, a4 uintptr) int {
+func InputConfigRootCallbackC(win *gui.Window, shell bool, event int, a3, a4 uintptr) int {
 	var cshell C.int
 	if shell {
 		cshell = 1
@@ -263,7 +269,7 @@ func inputConfigRootCallbackC(win *gui.Window, shell bool, event int, a3, a4 uin
 	))
 }
 
-func inputConfigApplyBindingsC(shell bool) int32 {
+func InputConfigApplyBindingsC(shell bool) int32 {
 	if shell {
 		return int32(C.sub_4CBD30())
 	}

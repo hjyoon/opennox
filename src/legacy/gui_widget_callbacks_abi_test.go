@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"image"
 	"image/color"
 	"math"
@@ -75,7 +76,7 @@ func TestWindowConstructorUsesNativeCallbackABI(t *testing.T) {
 	g := newWidgetCallbackGUI(t)
 	defer g.DestroyAll()
 
-	win, calls := windowWithInitializerC()
+	win, calls := cfixture.WindowWithInitializerC()
 	if win == nil || calls != 1 {
 		t.Fatalf("constructor window = %p, initializer calls = %d", win, calls)
 	}
@@ -89,7 +90,7 @@ func TestWindowConstructorUsesNativeCallbackABI(t *testing.T) {
 		t.Fatalf("server window event response = %#x, want address %#x", got, addr)
 	}
 
-	if !windowSetSignedProcC(win) {
+	if !cfixture.WindowSetSignedProcC(win) {
 		t.Fatal("C setters did not store the signed event callback in both slots")
 	}
 	event := &gui.RawEvent{Event: 0x5005, Arg1: addr, Arg2: ^addr}
@@ -102,7 +103,7 @@ func TestWindowConstructorUsesNativeCallbackABI(t *testing.T) {
 }
 
 func TestWindowCallbackSettersRejectNullThroughC(t *testing.T) {
-	if !windowNullSettersC() {
+	if !cfixture.WindowNullSettersC() {
 		t.Fatal("a window callback setter did not return -2 for a null window")
 	}
 }
@@ -111,7 +112,7 @@ func TestWindowChildLookup46B0C0UsesGlobalRoot(t *testing.T) {
 	g := newWidgetCallbackGUI(t)
 	defer g.DestroyAll()
 	id := int32(-7)
-	if found := windowChildByIDC(nil, id); found != nil {
+	if found := cfixture.WindowChildByIDC(nil, id); found != nil {
 		t.Fatalf("empty global lookup = %p", found)
 	}
 	older := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 10, 10, nil)
@@ -122,18 +123,18 @@ func TestWindowChildLookup46B0C0UsesGlobalRoot(t *testing.T) {
 		win.SetID(uint(int(id)))
 	}
 	requireNativeWindowAddress(t, last)
-	if found := windowChildByIDC(nil, id); found != last {
+	if found := cfixture.WindowChildByIDC(nil, id); found != last {
 		t.Fatalf("global lookup = %p, want last child %p", found, last)
 	}
-	if found := windowChildByIDC(older, id); found != older {
+	if found := cfixture.WindowChildByIDC(older, id); found != older {
 		t.Fatalf("explicit root lookup = %p, want %p", found, older)
 	}
-	if found := windowChildByIDC(nil, 900); found != nil {
+	if found := cfixture.WindowChildByIDC(nil, 900); found != nil {
 		t.Fatalf("missing ID returned %p", found)
 	}
 	root.Destroy()
 	g.FreeDestroyed()
-	if found := windowChildByIDC(nil, id); found != older {
+	if found := cfixture.WindowChildByIDC(nil, id); found != older {
 		t.Fatalf("lookup after root cleanup = %p, want %p", found, older)
 	}
 }
@@ -153,15 +154,15 @@ func TestWindowDrawAndTooltipNativeABI(t *testing.T) {
 
 	win := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 120, 20, nil)
 	requireNativeWindowAddress(t, win)
-	if !windowSetDrawAndTooltipC(win) {
+	if !cfixture.WindowSetDrawAndTooltipC(win) {
 		t.Fatal("C setter did not store the draw and tooltip procedure addresses")
 	}
 	win.Draw()
-	if got := windowCallbackStateC(win); got != 1 {
+	if got := cfixture.WindowCallbackStateC(win); got != 1 {
 		t.Fatalf("draw callback did not receive its window data: %d", got)
 	}
 	win.TooltipFunc(0x80010003)
-	if got := windowCallbackStateC(win); got != 2 {
+	if got := cfixture.WindowCallbackStateC(win); got != 2 {
 		t.Fatalf("tooltip callback did not receive its native arguments: %d", got)
 	}
 }
@@ -180,23 +181,23 @@ func TestEditEventCallbackPreservesNativeWindowPointer(t *testing.T) {
 
 	// This is the exact event and packed cursor position from the reported
 	// crash. The PE32 implementation faulted while reading window offset 44.
-	if got := editEventCallbackC(win, 17, 0x005c0210, 0); got != 1 {
+	if got := cfixture.EditEventCallbackC(win, 17, 0x005c0210, 0); got != 1 {
 		t.Fatalf("edit callback response = %d, want 1", got)
 	}
-	if got, want := editPreCallbackC(win, 0x401d, 0, 0), uintptr(win.WidgetData); got != want {
+	if got, want := cfixture.EditPreCallbackC(win, 0x401d, 0, 0), uintptr(win.WidgetData); got != want {
 		t.Fatalf("edit data pointer = %#x, want %#x", got, want)
 	}
-	if got := editDrawCallbackC(win); got != 1 {
+	if got := cfixture.EditDrawCallbackC(win); got != 1 {
 		t.Fatalf("edit draw callback response = %d, want 1", got)
 	}
 
 	cDraw := gui.WindowData{Window: parent, Style: gui.StyleEntryField}
-	cWin := editConstructorC(parent, &cDraw, &gui.EntryFieldData{Field_1040: 32})
+	cWin := cfixture.EditConstructorC(parent, &cDraw, &gui.EntryFieldData{Field_1040: 32})
 	if cWin == nil {
 		t.Fatal("C entry-field constructor returned nil")
 	}
 	requireNativeWindowAddress(t, cWin)
-	if got, want := editPreCallbackC(cWin, 0x401d, 0, 0), uintptr(cWin.WidgetData); got != want {
+	if got, want := cfixture.EditPreCallbackC(cWin, 0x401d, 0, 0), uintptr(cWin.WidgetData); got != want {
 		t.Fatalf("C entry-field data pointer = %#x, want %#x", got, want)
 	}
 	got := cWin.Func94(gui.AsWindowEvent(0x401d, 0, 0))
@@ -224,23 +225,23 @@ func TestListBoxCallbacksPreserveNativePointers(t *testing.T) {
 			requireNativeWindowAddress(t, win)
 
 			text := alloc.InternCString16("alpha")
-			if got := listBoxPreCallbackC(win, 0x400d, uintptr(unsafe.Pointer(text)), ^uintptr(0)); got != 1 {
+			if got := cfixture.ListBoxPreCallbackC(win, 0x400d, uintptr(unsafe.Pointer(text)), ^uintptr(0)); got != 1 {
 				t.Fatalf("add-line callback response = %d, want 1", got)
 			}
-			gotText := listBoxPreCallbackC(win, 0x4016, 0, 0)
+			gotText := cfixture.ListBoxPreCallbackC(win, 0x4016, 0, 0)
 			if gotText == 0 || alloc.GoString16((*uint16)(unsafe.Pointer(gotText))) != "alpha" {
 				t.Fatalf("item text pointer = %#x, want alpha", gotText)
 			}
 			if unsafe.Sizeof(uintptr(0)) > 4 && gotText <= math.MaxUint32 {
 				t.Fatalf("item text pointer = %#x, want a native-width address", gotText)
 			}
-			if got := listBoxEventCallbackC(win, multi, 17, 0x005c0210, 0); got != 1 {
+			if got := cfixture.ListBoxEventCallbackC(win, multi, 17, 0x005c0210, 0); got != 1 {
 				t.Fatalf("list-box callback response = %d, want 1", got)
 			}
 
 			// The legacy initializer used to reinstall PE32 draw and event
 			// callbacks. It must retain the native Go callbacks instead.
-			listBoxInitCallbackC(win)
+			cfixture.ListBoxInitCallbackC(win)
 			win.Draw()
 		})
 	}
@@ -265,10 +266,10 @@ func TestInputConfigCallbacksPreserveNativeWindowPointer(t *testing.T) {
 
 			// Event 17 makes the list callback inspect the native Window, while
 			// the control callback immediately reads its native widget data.
-			if got := inputConfigListCallbackC(win, shell, 17, 0x005c0210, 0); got != 1 {
+			if got := cfixture.InputConfigListCallbackC(win, shell, 17, 0x005c0210, 0); got != 1 {
 				t.Fatalf("list callback response = %d, want 1", got)
 			}
-			if got := inputConfigControlCallbackC(win, shell, 17, 0x005c0210, 0); got != 0 {
+			if got := cfixture.InputConfigControlCallbackC(win, shell, 17, 0x005c0210, 0); got != 0 {
 				t.Fatalf("control callback response = %d, want 0", got)
 			}
 		})

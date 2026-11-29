@@ -165,11 +165,7 @@ func EntryFieldProcPre(win *Window, ev WindowEvent) WindowEventResp {
 	case 0x401D:
 		return RawEventResp(uintptr(win.WidgetData))
 	case 0x401E:
-		if a1 == 0 {
-			entryFieldSetText(d, "")
-		} else {
-			entryFieldSetText(d, alloc.GoString16((*uint16)(unsafe.Pointer(a1))))
-		}
+		entryFieldSetText(d, alloc.GoString16((*uint16)(windowEventArg1Pointer(ev, a1))))
 	}
 	return RawEventResp(0)
 }

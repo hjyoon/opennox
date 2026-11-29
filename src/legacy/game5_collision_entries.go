@@ -38,7 +38,7 @@ func game5CollisionPeer(word uintptr) *server.Object {
 	if word <= 6 {
 		return nil
 	}
-	return (*server.Object)(nativePointerFromWord(word))
+	return (*server.Object)(alloc.PointerFromNativeWord(word))
 }
 
 //export nox_xxx_collSysAddCollision_548630
@@ -249,7 +249,7 @@ func game5EnqueueDoor(data *server.DoorUpdateData) {
 
 //export sub_548830
 func sub_548830(word C.uintptr_t) {
-	game5EnqueueDoor((*server.DoorUpdateData)(nativePointerFromWord(uintptr(word))))
+	game5EnqueueDoor((*server.DoorUpdateData)(alloc.PointerFromNativeWord(uintptr(word))))
 }
 
 //export sub_548860

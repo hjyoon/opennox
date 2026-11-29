@@ -20,7 +20,7 @@ func TestNativePointerTransport(t *testing.T) {
 	if width == 8 && uint64(word) <= math.MaxUint32 {
 		t.Fatal("native pointer fixture must be above 4 GiB")
 	}
-	if got := nativePointerFromWord(word); got != target || nativePointerFromWord(0) != nil {
+	if got := alloc.PointerFromNativeWord(word); got != target || alloc.PointerFromNativeWord(0) != nil {
 		t.Fatalf("native word %#x decoded to %p, want %p", word, got, target)
 	}
 	for offset := 1; offset <= width; offset++ {

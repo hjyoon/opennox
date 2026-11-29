@@ -172,16 +172,27 @@ func nox_xxx_wndSetRectColor2MB_46AFE0(win *nox_window, a2_cgo int32) int32 {
 
 //export nox_window_call_field_94_fnc
 func nox_window_call_field_94_fnc(p *nox_window, a2_cgo int32, a3, a4 uintptr, file *C.char, line_cgo int32) uintptr {
-	a2 := int(a2_cgo)
-	line := int(line_cgo)
+	return callLegacyWindowField94(p, int(a2_cgo), a3, a4, nil, file, int(line_cgo))
+}
+
+func callLegacyWindowField94(p *nox_window, event int, a1, a2 uintptr, pointer unsafe.Pointer, file *C.char, line int) uintptr {
 	win := resolveLegacyWindow(p, "field94", file, line)
 	if win == nil {
 		return 0
 	}
 	if guiDebug {
-		guiLog.Printf("nox_window_call_field_94(%p, %x, %x, %x): %s:%d", p, a2, a3, a4, GoString(file), line)
+		if pointer != nil {
+			a1 = uintptr(pointer)
+		}
+		guiLog.Printf("nox_window_call_field_94(%p, %x, %x, %x): %s:%d", p, event, a1, a2, GoString(file), line)
 	}
-	r := win.Func94(gui.AsWindowEvent(a2, a3, a4))
+	var ev gui.WindowEvent
+	if pointer != nil {
+		ev = gui.AsWindowPointerEvent(event, pointer, a2)
+	} else {
+		ev = gui.AsWindowEvent(event, a1, a2)
+	}
+	r := win.Func94(ev)
 	if r == nil {
 		return 0
 	}

@@ -7,6 +7,7 @@ import (
 	"github.com/opennox/libs/client/keybind"
 
 	"github.com/opennox/opennox/v1/client/input"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func init() {
@@ -67,22 +68,71 @@ type WindowEvent interface {
 	EventArgsC() (a1, a2 uintptr)
 }
 
-var (
-	winEventTypes = make(map[int]WindowEventTypeFunc)
-)
+var winEventTypes = make(map[int]windowEventDecoder)
 
 type WindowEventTypeFunc func(a1, a2 uintptr) WindowEvent
 
+type windowEventDecoder struct {
+	words   WindowEventTypeFunc
+	pointer func(unsafe.Pointer, uintptr) WindowEvent
+}
+
 func RegisterWindowEvent(typ WindowEvent, fnc WindowEventTypeFunc) {
+	registerWindowEvent(typ, windowEventDecoder{words: fnc})
+}
+
+// RegisterWindowPointerEvent supplies a decoder for an event with a pointer
+// in its first argument slot.
+func RegisterWindowPointerEvent(typ WindowEvent, decode func(unsafe.Pointer, uintptr) WindowEvent) {
+	registerWindowEvent(typ, windowEventDecoder{
+		words: func(a1, a2 uintptr) WindowEvent {
+			return decode(alloc.PointerFromNativeWord(a1), a2)
+		},
+		pointer: decode,
+	})
+}
+
+func registerWindowEvent(typ WindowEvent, decoder windowEventDecoder) {
 	ev := typ.EventCode()
-	if winEventTypes[ev] != nil && fnc != nil {
+	if winEventTypes[ev].words != nil && decoder.words != nil {
 		panic("already registered")
 	}
-	winEventTypes[ev] = fnc
+	winEventTypes[ev] = decoder
+}
+
+// AsWindowPointerEvent carries a Go caller's pointer through event dispatch.
+func AsWindowPointerEvent(ev int, a1 unsafe.Pointer, a2 uintptr) WindowEvent {
+	decoder := winEventTypes[ev]
+	if decoder.pointer != nil {
+		return decoder.pointer(a1, a2)
+	}
+	if decoder.words != nil {
+		return decoder.words(uintptr(a1), a2)
+	}
+	return &windowPointerEvent{event: ev, pointer: a1, word: a2}
+}
+
+type windowPointerEvent struct {
+	event   int
+	pointer unsafe.Pointer
+	word    uintptr
+}
+
+func (ev *windowPointerEvent) EventCode() int                 { return ev.event }
+func (ev *windowPointerEvent) EventArgsC() (uintptr, uintptr) { return uintptr(ev.pointer), ev.word }
+func (ev *windowPointerEvent) EventArg1Pointer() unsafe.Pointer {
+	return ev.pointer
+}
+
+func windowEventArg1Pointer(ev WindowEvent, word uintptr) unsafe.Pointer {
+	if typed, ok := ev.(interface{ EventArg1Pointer() unsafe.Pointer }); ok {
+		return typed.EventArg1Pointer()
+	}
+	return alloc.PointerFromNativeWord(word)
 }
 
 func AsWindowEvent(ev int, a1, a2 uintptr) WindowEvent {
-	if fnc := winEventTypes[ev]; fnc != nil {
+	if fnc := winEventTypes[ev].words; fnc != nil {
 		return fnc(a1, a2)
 	}
 	if ev >= int(input.NOX_MOUSE_LEFT_DOWN) && ev <= int(input.NOX_MOUSE_MIDDLE_PRESSED) { // [5, 16]

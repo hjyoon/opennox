@@ -2,6 +2,7 @@ package gui
 
 import (
 	"image"
+	"runtime"
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -65,6 +66,7 @@ func windowProcResponse(proc nativeWindowProc, win *Window, e WindowEvent) Windo
 	event := e.EventCode()
 	a, b := e.EventArgsC()
 	r := proc(win, event, a, b)
+	runtime.KeepAlive(e)
 	if r == 0 {
 		return nil
 	}

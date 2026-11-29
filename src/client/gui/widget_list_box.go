@@ -525,7 +525,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	}
 	switch e.EventCode() {
 	case 0x4000, 0x4007:
-		ptr := unsafe.Pointer(a1)
+		ptr := windowEventArg1Pointer(e, a1)
 		if ptr == d.Field_7 {
 			scrollListBoxScrollLines(win, -1)
 		} else if ptr == d.Field_8 {
@@ -546,7 +546,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 			}
 		}
 	case 0x400D:
-		if scrollListBoxAddLine(win, alloc.GoString16((*uint16)(unsafe.Pointer(a1))), int(a2)) {
+		if scrollListBoxAddLine(win, alloc.GoString16((*uint16)(windowEventArg1Pointer(e, a1))), int(a2)) {
 			return RawEventResp(1)
 		}
 	case 0x400E:
@@ -603,14 +603,14 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	case 0x4017:
 		ind := int(a2)
 		if ind >= 0 && ind < int(d.Field_11_0) {
-			alloc.StrCopyZero16(scrollListBoxItems(d)[ind].Text[:], alloc.GoString16((*uint16)(unsafe.Pointer(a1))))
+			alloc.StrCopyZero16(scrollListBoxItems(d)[ind].Text[:], alloc.GoString16((*uint16)(windowEventArg1Pointer(e, a1))))
 		}
 	case 0x4018:
-		d.Field_7 = unsafe.Pointer(a1)
+		d.Field_7 = windowEventArg1Pointer(e, a1)
 	case 0x4019:
-		d.Field_8 = unsafe.Pointer(a1)
+		d.Field_8 = windowEventArg1Pointer(e, a1)
 	case 0x401A:
-		d.Field_9 = unsafe.Pointer(a1)
+		d.Field_9 = windowEventArg1Pointer(e, a1)
 		scrollListBoxReflow(win)
 	case 0x401B:
 		ind := min(int(a1), int(d.Field_11_0))

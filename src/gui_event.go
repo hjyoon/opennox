@@ -9,38 +9,38 @@ import (
 )
 
 func init() {
-	gui.RegisterWindowEvent(&WindowEvent0x4000{}, func(a1, a2 uintptr) gui.WindowEvent {
+	gui.RegisterWindowPointerEvent(&WindowEvent0x4000{}, func(a1 unsafe.Pointer, a2 uintptr) gui.WindowEvent {
 		return &WindowEvent0x4000{
-			Win: legacy.AsWindowP(unsafe.Pointer(a1)),
+			Win: legacy.AsWindowP(a1),
 			Val: a2,
 		}
 	})
-	gui.RegisterWindowEvent(&WindowEvent0x4005{}, func(a1, a2 uintptr) gui.WindowEvent {
+	gui.RegisterWindowPointerEvent(&WindowEvent0x4005{}, func(a1 unsafe.Pointer, a2 uintptr) gui.WindowEvent {
 		return &WindowEvent0x4005{
-			Win: legacy.AsWindowP(unsafe.Pointer(a1)),
+			Win: legacy.AsWindowP(a1),
 			Val: a2,
 		}
 	})
-	gui.RegisterWindowEvent(&WindowEvent0x4007{}, func(a1, a2 uintptr) gui.WindowEvent {
+	gui.RegisterWindowPointerEvent(&WindowEvent0x4007{}, func(a1 unsafe.Pointer, a2 uintptr) gui.WindowEvent {
 		return &WindowEvent0x4007{
-			Win: legacy.AsWindowP(unsafe.Pointer(a1)),
+			Win: legacy.AsWindowP(a1),
 			Val: a2,
 		}
 	})
-	gui.RegisterWindowEvent(&WindowEvent0x4009{}, func(a1, a2 uintptr) gui.WindowEvent {
+	gui.RegisterWindowPointerEvent(&WindowEvent0x4009{}, func(a1 unsafe.Pointer, a2 uintptr) gui.WindowEvent {
 		return &WindowEvent0x4009{
-			Win: legacy.AsWindowP(unsafe.Pointer(a1)),
+			Win: legacy.AsWindowP(a1),
 			Val: int(a2),
 		}
 	})
-	gui.RegisterWindowEvent(&WindowEvent0x400c{}, func(a1, a2 uintptr) gui.WindowEvent {
+	gui.RegisterWindowPointerEvent(&WindowEvent0x400c{}, func(a1 unsafe.Pointer, a2 uintptr) gui.WindowEvent {
 		return &WindowEvent0x400c{
-			Win: legacy.AsWindowP(unsafe.Pointer(a1)),
+			Win: legacy.AsWindowP(a1),
 			Val: a2,
 		}
 	})
-	gui.RegisterWindowEvent(&WindowEvent0x400d{}, func(a1, a2 uintptr) gui.WindowEvent {
-		cstr := (*uint16)(unsafe.Pointer(a1))
+	gui.RegisterWindowPointerEvent(&WindowEvent0x400d{}, func(a1 unsafe.Pointer, a2 uintptr) gui.WindowEvent {
+		cstr := (*uint16)(a1)
 		str := alloc.GoString16(cstr)
 		return &WindowEvent0x400d{
 			Str:  str,
@@ -48,9 +48,9 @@ func init() {
 			cstr: cstr,
 		}
 	})
-	gui.RegisterWindowEvent(&WindowEvent0x4010{}, func(a1, a2 uintptr) gui.WindowEvent {
+	gui.RegisterWindowPointerEvent(&WindowEvent0x4010{}, func(a1 unsafe.Pointer, a2 uintptr) gui.WindowEvent {
 		return &WindowEvent0x4010{
-			Win: legacy.AsWindowP(unsafe.Pointer(a1)),
+			Win: legacy.AsWindowP(a1),
 			Val: a2,
 		}
 	})
@@ -60,8 +60,8 @@ func init() {
 			Val2: a2,
 		}
 	})
-	gui.RegisterWindowEvent(&WindowItemSetString0x4017{}, func(a1, a2 uintptr) gui.WindowEvent {
-		cstr := (*uint16)(unsafe.Pointer(a1))
+	gui.RegisterWindowPointerEvent(&WindowItemSetString0x4017{}, func(a1 unsafe.Pointer, a2 uintptr) gui.WindowEvent {
+		cstr := (*uint16)(a1)
 		str := alloc.GoString16(cstr)
 		return &WindowItemSetString0x4017{
 			Str:  str,
@@ -69,15 +69,15 @@ func init() {
 			cstr: cstr,
 		}
 	})
-	gui.RegisterWindowEvent(&WindowEvent0x4018{}, func(a1, a2 uintptr) gui.WindowEvent {
+	gui.RegisterWindowPointerEvent(&WindowEvent0x4018{}, func(a1 unsafe.Pointer, a2 uintptr) gui.WindowEvent {
 		return &WindowEvent0x4018{
-			Win: legacy.AsWindowP(unsafe.Pointer(a1)),
+			Win: legacy.AsWindowP(a1),
 			Val: a2,
 		}
 	})
-	gui.RegisterWindowEvent(&WindowEvent0x4019{}, func(a1, a2 uintptr) gui.WindowEvent {
+	gui.RegisterWindowPointerEvent(&WindowEvent0x4019{}, func(a1 unsafe.Pointer, a2 uintptr) gui.WindowEvent {
 		return &WindowEvent0x4019{
-			Win: legacy.AsWindowP(unsafe.Pointer(a1)),
+			Win: legacy.AsWindowP(a1),
 			Val: a2,
 		}
 	})
@@ -178,10 +178,13 @@ type WindowEvent0x400d struct {
 
 func (*WindowEvent0x400d) EventCode() int { return 0x400d }
 func (ev *WindowEvent0x400d) EventArgsC() (uintptr, uintptr) {
+	return uintptr(ev.EventArg1Pointer()), uintptr(ev.Val)
+}
+func (ev *WindowEvent0x400d) EventArg1Pointer() unsafe.Pointer {
 	if ev.cstr == nil {
 		ev.cstr = alloc.InternCString16(ev.Str)
 	}
-	return uintptr(unsafe.Pointer(ev.cstr)), uintptr(ev.Val)
+	return unsafe.Pointer(ev.cstr)
 }
 
 var _ gui.WindowEvent = &WindowEvent0x4010{}
@@ -218,10 +221,13 @@ type WindowItemSetString0x4017 struct {
 
 func (*WindowItemSetString0x4017) EventCode() int { return 0x4017 }
 func (ev *WindowItemSetString0x4017) EventArgsC() (uintptr, uintptr) {
+	return uintptr(ev.EventArg1Pointer()), uintptr(ev.Ind)
+}
+func (ev *WindowItemSetString0x4017) EventArg1Pointer() unsafe.Pointer {
 	if ev.cstr == nil {
 		ev.cstr = alloc.InternCString16(ev.Str)
 	}
-	return uintptr(unsafe.Pointer(ev.cstr)), uintptr(ev.Ind)
+	return unsafe.Pointer(ev.cstr)
 }
 
 var _ gui.WindowEvent = &WindowEvent0x4018{}

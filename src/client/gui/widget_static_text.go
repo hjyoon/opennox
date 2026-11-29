@@ -3,6 +3,7 @@ package gui
 import (
 	"image"
 	"image/color"
+	"runtime"
 	"strings"
 	"unsafe"
 
@@ -13,8 +14,8 @@ import (
 )
 
 func init() {
-	RegisterWindowEvent(&StaticTextSetText{}, func(a1, a2 uintptr) WindowEvent {
-		cstr := (*uint16)(unsafe.Pointer(a1))
+	RegisterWindowPointerEvent(&StaticTextSetText{}, func(a1 unsafe.Pointer, a2 uintptr) WindowEvent {
+		cstr := (*uint16)(a1)
 		str := alloc.GoString16(cstr)
 		return &StaticTextSetText{
 			Str:  str,
@@ -44,6 +45,18 @@ type StaticTextData struct {
 
 func (d *StaticTextData) CWidgetData() unsafe.Pointer {
 	return unsafe.Pointer(d)
+}
+
+func (d *StaticTextData) setText(text *uint16, pin *runtime.Pinner) {
+	if d.Text == text {
+		return
+	}
+	d.Text = nil
+	pin.Unpin()
+	if text != nil {
+		pin.Pin(text)
+		d.Text = text
+	}
 }
 
 func (g *GUI) NewStaticText(par *Window, id uint, px, py, w, h int, center, glow bool, text string) *Window {
@@ -80,7 +93,10 @@ func (g *GUI) NewStaticTextRaw(par *Window, status StatusFlags, px, py, w, h int
 	if draw.Style&StyleStaticText == 0 {
 		return nil
 	}
-	win := g.NewWindowRaw(par, status, px, py, w, h, nox_xxx_wndStaticProcPre_489390)
+	var textPin runtime.Pinner
+	win := g.NewWindowRaw(par, status, px, py, w, h, func(win *Window, e WindowEvent) WindowEventResp {
+		return nox_xxx_wndStaticProcPre_489390(win, e, &textPin)
+	})
 	if !win.GetFlags().Has(StatusImage) {
 		win.SetAllFuncs(nox_xxx_wndStaticProc_489420, StaticTextDrawNoImage, nil)
 	} else {
@@ -90,25 +106,34 @@ func (g *GUI) NewStaticTextRaw(par *Window, status StatusFlags, px, py, w, h int
 		draw.Window = win
 	}
 	win.CopyDrawData(draw)
-	wdata, _ := newGUIData(g, StaticTextData{})
-	*wdata = *data
+	wdata, free := newGUIData(g, StaticTextData{})
+	wdata.Center, wdata.Glow = data.Center, data.Glow
+	wdata.setText(data.Text, &textPin)
 	win.WidgetData = unsafe.Pointer(wdata)
+	win.AddCleanup(func() {
+		if win.WidgetData == unsafe.Pointer(wdata) {
+			win.WidgetData = nil
+			free()
+		}
+		textPin.Unpin()
+	})
 	return win
 }
 
-func nox_xxx_wndStaticProcPre_489390(win *Window, e WindowEvent) WindowEventResp {
+func nox_xxx_wndStaticProcPre_489390(win *Window, e WindowEvent, textPin *runtime.Pinner) WindowEventResp {
 	switch e := e.(type) {
 	case WindowDestroy:
 		alloc.FreePtr(win.WidgetData)
 		win.WidgetData = nil
+		textPin.Unpin()
 		return nil
 	case *StaticTextSetText:
 		data := (*StaticTextData)(win.WidgetData)
+		var text *uint16
 		if e.Str != "" {
-			data.Text = e.cStr()
-		} else {
-			data.Text = nil
+			text = e.cStr()
 		}
+		data.setText(text, textPin)
 		return nil
 	case StaticTextGetText:
 		data := (*StaticTextData)(win.WidgetData)

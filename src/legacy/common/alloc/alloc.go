@@ -18,6 +18,12 @@ var (
 	allocReleases = make(map[unsafe.Pointer]func())
 )
 
+// PointerFromNativeWord decodes an address supplied by a native ABI.
+// The caller owns its lifetime independently of the numeric value.
+func PointerFromNativeWord(word uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&word))
+}
+
 func Malloc(size uintptr) (unsafe.Pointer, func()) {
 	if size == 0 {
 		panic("zero alloc")

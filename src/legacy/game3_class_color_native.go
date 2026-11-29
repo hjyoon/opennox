@@ -61,6 +61,7 @@ import (
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -378,7 +379,7 @@ func sub_4A7330(win *C.nox_window, event C.int, a3, a4 C.uintptr_t) C.uintptr_t 
 	if event != 16391 {
 		return 0
 	}
-	child := (*C.nox_window)(nativePointerFromWord(uintptr(a3)))
+	child := (*C.nox_window)(alloc.PointerFromNativeWord(uintptr(a3)))
 	id := C.int(nox_xxx_wndGetID_46B0A0(child))
 	switch {
 	case id >= 720 && id <= 729:
@@ -461,7 +462,7 @@ func nox_xxx_wndRadioButtonProcPre_4A93C0(w *C.nox_window, e C.int, a, b C.uintp
 		event = gui.WindowFocus(a != 0)
 	case 16385:
 		// Preserve raw UTF-16 and the original63-word read bound.
-		src := (*uint16)(nativePointerFromWord(uintptr(a)))
+		src := (*uint16)(alloc.PointerFromNativeWord(uintptr(a)))
 		ended := false
 		for i := 0; i < 63; i++ {
 			var value uint16

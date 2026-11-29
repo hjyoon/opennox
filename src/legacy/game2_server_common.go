@@ -36,7 +36,7 @@ func g2ServerEvent(w *g2ServerWindow, e int, a, b uintptr) uintptr {
 	return nox_window_call_field_94_fnc(w, int32(e), a, b, internCStr("game2_server_common.go"), 0)
 }
 func g2ServerText(w *g2ServerWindow, e int, p unsafe.Pointer, b uintptr) uintptr {
-	v := g2ServerEvent(w, e, uintptr(p), b)
+	v := callLegacyWindowField94(w, int(int32(e)), 0, b, p, internCStr("game2_server_common.go"), 0)
 	runtime.KeepAlive(p)
 	return v
 }

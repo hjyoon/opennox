@@ -114,6 +114,11 @@ func nox_xxx_pendingOwnAdd_native_516F90(ownerScriptID, ownedScriptID C.int) C.i
 	return 0
 }
 
+//export nox_server_pending_owner_result_516f90
+func nox_server_pending_owner_result_516f90(ownerScriptID, ownedScriptID C.int) C.uintptr_t {
+	return C.uintptr_t(nox_xxx_pendingOwnAdd_native_516F90(ownerScriptID, ownedScriptID))
+}
+
 //export sub_516FC0
 func sub_516FC0() {
 	resolvePendingOwnsRuntime516FC0()

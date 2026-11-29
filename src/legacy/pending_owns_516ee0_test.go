@@ -1,9 +1,11 @@
 package legacy
 
 import (
+	"math"
 	"reflect"
 	"testing"
 
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -33,6 +35,32 @@ func TestPendingOwnStore516EE0Lifecycle(t *testing.T) {
 	}
 	if store.add(7, 8) {
 		t.Fatal("add succeeded after allocator teardown")
+	}
+}
+
+func TestPendingOwnerCResult516F90(t *testing.T) {
+	store := &pendingOwns516EE0
+	store.Lock()
+	active, entries := store.active, store.entries
+	store.active, store.entries = false, nil
+	store.Unlock()
+	t.Cleanup(func() {
+		store.Lock()
+		store.active, store.entries = active, entries
+		store.Unlock()
+	})
+
+	const owner, owned = math.MaxInt32, math.MinInt32
+	if got := cfixture.PendingOwnerCResult516F90(owner, owned); got != 0 {
+		t.Fatalf("uninitialized store result = %#x, want 0", got)
+	}
+	store.alloc()
+	if got := cfixture.PendingOwnerCResult516F90(owner, owned); got != 1 {
+		t.Fatalf("queued store result = %#x, want 1", got)
+	}
+	want := []pendingOwn516F90{{ownerScriptID: owner, ownedScriptID: owned}}
+	if got := store.take(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("queued records = %+v, want %+v", got, want)
 	}
 }
 

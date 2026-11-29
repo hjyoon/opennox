@@ -13,8 +13,13 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func monsterLookAtCResult5125A0(unit *server.Object, direction int32) uintptr {
+	return cfixture.MonsterLookAtCResult5125A0(unit.CObj(), direction)
+}
 
 func monsterLookAtFixture5125A0(t *testing.T) (*server.Server, *server.Object, *server.MonsterUpdateData) {
 	t.Helper()

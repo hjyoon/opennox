@@ -4900,6 +4900,15 @@ native pointers. Room geometry keeps signed cell coordinates and the
 archived floating-point conversion order. Strict buffer, coordinate
 grid, recursive hall, and room pointer lifecycle tests pass.
 
+### Go map generation tokens, directives, and CRT random stream
+
+The shared reader consumes the encrypted binfile handle and keeps the
+original scratch buffer, line counter, condition nesting, and partial
+failure behavior. Map generation shares the original uint32 CRT stream
+and preserves integer arithmetic and draw order. Encrypted integration,
+conditional branches, and the original integer random vectors pass with
+Go 1.27.4 strict pointer checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -15,6 +15,31 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+func TestAudioSourceNativeAllocationOwnsZeroedMemory(t *testing.T) {
+	const size = 123
+	ptr := audioNativeAlloc(size)
+	if ptr == nil {
+		t.Fatal("audio allocation failed")
+	}
+	data := unsafe.Slice((*byte)(ptr), size)
+	if !bytes.Equal(data, make([]byte, size)) {
+		audioNativeFree(ptr)
+		t.Fatal("audio allocation was not zeroed")
+	}
+	if !alloc.TryFreePtr(ptr) {
+		audioNativeFree(ptr)
+		t.Fatal("audio allocation was not registered")
+	}
+	ptr = audioNativeAlloc(size)
+	if ptr == nil {
+		t.Fatal("audio reallocation failed")
+	}
+	audioNativeFree(ptr)
+	if alloc.TryFreePtr(ptr) {
+		t.Fatal("audio destructor left its allocation registered")
+	}
+}
+
 func TestAudioSourceNativeCLayouts(t *testing.T) {
 	for kind, value := range []any{AudioVoiceNative{}, AudioContextNative{}, AudioBufferNative{}, AudioChunkNative{}, AudioDeviceNative{}, AudioClassNative{}, AudioMethodsNative{}, audioGlobalNative{}, AudioSample{}, audioCacheNative{}, audioCachedSampleNative{}} {
 		typ := reflect.TypeOf(value)

@@ -10,16 +10,17 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
 // These private layouts replace the packed PE32 owners as a unit. In
 // particular Cursor and Available no longer overlap at old offsets 296/300.
-// All stored pointers refer to C allocations, interned data or C callbacks.
+// All stored pointers refer to native allocations, interned data or C callbacks.
 type audioNativeLink struct{ Next, Prev, Head *audioNativeLink }
 
-// Synchronous fixture ownership; ordinary products retain calloc/free.
+// Synchronous fixtures can supply their own allocation and release services.
 var audioNativeAllocationService func(uintptr) unsafe.Pointer
 var audioNativeReleaseService func(unsafe.Pointer)
 
@@ -27,7 +28,8 @@ func audioNativeAlloc(n uintptr) unsafe.Pointer {
 	if audioNativeAllocationService != nil {
 		return audioNativeAllocationService(n)
 	}
-	return C.calloc(1, C.size_t(n))
+	ptr, _ := alloc.Calloc(1, max(n, 1))
+	return ptr
 }
 func audioNativeFree(p unsafe.Pointer) {
 	if p == nil {
@@ -35,7 +37,7 @@ func audioNativeFree(p unsafe.Pointer) {
 	}
 	if audioNativeReleaseService != nil {
 		audioNativeReleaseService(p)
-	} else {
+	} else if !alloc.TryFreePtr(p) {
 		C.free(p)
 	}
 }

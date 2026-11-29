@@ -3182,6 +3182,21 @@ both maps. Two broader reference probes encountered harness conditions.
 The isolated C sanitizer child hit its 10-second limit and the tile
 list oracle requires a prepared `INITIAL_ARTIFACTS` directory.
 
+### Audio source and cache allocation
+
+The original audio pool at `4BD280` allocates one linked block and
+releases its base at `4BD2D0`. The source, device, context, and cache
+owners now use the shared native allocator for zeroed memory. Their
+public C layouts and release entries continue to accept native pointers.
+The release path also accepts a foreign allocation through the CRT.
+
+Go 1.27.4 passes the strict allocation, C layout, audio context, and
+cache lifecycle tests. The stock Warrior replay uses OpenAL Soft to
+play menu audio, chapter music and dialog, and playback after leaving
+the pause menu. The host ambient replay checks all 54 stock emitter
+types, continuous and random-delay playback, distance stop, and
+release of both controlled owners on ordinary drawable deletion.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

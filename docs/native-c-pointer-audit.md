@@ -2481,6 +2481,48 @@ the default client selection. All affected shop tests passed with
 of the eight sampled shop fixture symbols. The client still calls
 the linked OpenAL extension thunk `callDevicePause` during playback.
 
+### Linux POWER, IBM Z, and MIPS call boundaries
+
+Engine `120563cff`, `0e97e3c47`, `3849b5a30`, `8169ad956`, and
+`8d6dfcb18` move the callback frames and variadic arguments for both
+Linux POWER byte orders, IBM Z, and the four MIPS combinations of
+pointer width and byte order. The frames pass native register and
+stack slots to the Go handlers. The formatter uses the IBM Z
+register counts and takes narrow integers from the low half of
+wide slots on big-endian hosts. [OpenPOWER ELF ABI](https://openpowerfoundation.org/specifications/64bitelfabi/), [IBM Z ABI](https://github.com/IBM/s390x-abi), [MIPS ABI handbook](https://techpubs.jurassic.nl/library/manuals/2000/007-2816-005/pdf/007-2816-005.pdf)
+
+On all seven targets, the retained C and new paths passed 80 callback
+signatures, eight direct aliases, two mixed callbacks, and the two
+named damage frames at `-O0` and `-O2`. A shared library callback checked
+the caller's addressing state after return. The Go callback and
+formatting tests passed with `cgocheck2` and `checkptr=2`. They exercised
+mixed register and stack arguments, reuse of the caller's `va_list`,
+and the five file, log, broadcast, and line message entries.
+Fixed decimal output, guard bytes, and exception flags matched in
+15,444 comparisons per target and optimization level.
+
+The big-endian POWER Go tests used an ELFv2 musl build. Go's linker
+rejected the ELFv1 objects from the first compiler probe. The same
+ELFv2 sources also passed the little-endian tests with glibc.
+
+Engine `c8d494765` selects legacy monster reference fixups by pointer
+width and makes C `char` signed in the engine and fixtures. On IBM Z,
+inlining the extension packet builder triggered an invalid byte-reversed
+load in Go 1.27.3. The call boundary restores the server build, and the
+packet checks passed with the expected little-endian bytes and object
+address coverage. The server binaries on all seven targets built and
+printed help through QEMU. Nine tests in the full `legacy` package
+passed on each target, covering formatting, AI logs, broadcast, and
+line messages. The macOS ARM64 formatter and callback tests also passed
+with strict pointer checking, as did the extension packet bounds test.
+
+All 13 Linux architectures listed by Go 1.27.3 select zero standalone
+C sources from `legacy` or `ccall` in both the default and
+`server,safe` profiles. AIX POWER still selects eight C files in
+`legacy` and one in `ccall`. The cgo fixtures and the OpenAL extension
+call still contribute C code to the audit. Gameplay on the newly linked
+Linux targets still needs qualification.
+
 ### Earned campaign replay of the item effect changes
 
 The `a43fd4a31` macOS client passed all 29 individual campaign cases

@@ -4479,6 +4479,15 @@ and overflow cases. Stock headless play verified the switch and secret-wall
 lifecycle, and the Polyp projectile's natural launch, collision, client and
 server HP, poison ticks, and client drawable.
 
+### Go collision record parsers
+
+Six typed parsers now load collision records in both builds. The C
+entry points keep their original signatures, signed storage widths, and
+in-place token splitting. Go object loading keeps the same partial stores
+and error results, including the invalid SparkExplosion record's
+address-derived byte. Native records and boundary inputs passed under Go
+1.27.4 with cgo pointer checking and checkptr enabled.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

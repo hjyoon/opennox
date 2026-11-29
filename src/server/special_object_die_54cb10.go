@@ -195,3 +195,11 @@ func MonsterGeneratorDieNative54E630(source *Object, runtime MonsterGeneratorDea
 	}
 	runtime.DelayedDelete(source)
 }
+
+// ObserveSpecialDeathPlayer54E460 reads generator credit and the player update
+// words checked by the stock special-death diagnostic.
+func (obj *Object) ObserveSpecialDeathPlayer54E460() [4]uint32 {
+	update := obj.UpdateDataPlayer()
+	player := update.Player
+	return [4]uint32{player.field4668, player.field4692, uint32(update.ExtraLives), uint32(update.Field137)}
+}

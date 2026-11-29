@@ -1,3 +1,5 @@
+//go:build cgo
+
 package legacy
 
 import "github.com/opennox/opennox/v1/server"

@@ -4007,6 +4007,18 @@ references across 113 names.
   under strict pointer checking. The stock Conjurer book and Warrior
   campaign startup scenarios completed using the resulting binary.
 
+### Monster death ABI diagnostics
+
+- The Golem, Polyp, Skeleton, Skull, special-death and Troll controls
+  invoke the real C entry only when that ABI is compiled in. Go-only
+  builds report unavailable C transport explicitly. The regular death
+  handlers still use the existing native world services.
+- The Go player-word observer reads the generator credit, quest
+  status, extra lives, and frame through native fields. The C build
+  keeps the independent ABI observer for the same four fields.
+- The six actual C production diagnostic tests passed with strict
+  pointer checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

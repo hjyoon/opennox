@@ -183,9 +183,6 @@ func Nox_xxx_get_57AF20() int {
 	return 0
 }
 
-func Set_dword_5d4594_1599644(v int) {
-	archiveAndMapgenStorage.objects_placed = C.uint32_t(v)
-}
 func Set_qword_5d4594_815068(v uint64) {
 	wolRefreshDeadline = v
 }

@@ -4629,6 +4629,16 @@ Go 1.27.4 strict palette, ray, quickbar, and window tests passed. Original
 Quest data exercised map display initialization, a normal exit transition,
 and drawing and player movement in the second stage.
 
+### Go map archive state owner
+
+The script-object transfer now writes the object count into a shared Go
+archive owner. The cgo bridge keeps the original record pointer and DWORD
+addresses, with compile-time checks on the aggregate and field offsets.
+Archive record storage and token fields preserve their widths.
+
+Go 1.27.4 strict archive ownership, indexing, geometry, and extraction tests
+passed. Stock Quest script-object loading completed on both stages.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -7,11 +7,9 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var archiveAndMapgenStorage, _ = alloc.New(C.nox_archive_mapgen_state_t{})
+var archiveAndMapgenStorage = (*C.nox_archive_mapgen_state_t)(unsafe.Pointer(mapArchive))
 
 //export nox_archive_mapgen_storage
 func nox_archive_mapgen_storage() *C.nox_archive_mapgen_state_t { return archiveAndMapgenStorage }
@@ -33,4 +31,10 @@ var (
 	_ [unsafe.Sizeof(worldOwnerState{}) - C.sizeof_nox_world_owner_state_t]struct{}
 	_ [C.sizeof_nox_world_word_state_t - unsafe.Sizeof(worldWordState{})]struct{}
 	_ [unsafe.Sizeof(worldWordState{}) - C.sizeof_nox_world_word_state_t]struct{}
+)
+
+var (
+	_ [unsafe.Sizeof(mapArchiveState{})]byte                 = [C.sizeof_nox_archive_mapgen_state_t]byte{}
+	_ [unsafe.Offsetof(mapArchiveState{}.objectsPlaced)]byte = [unsafe.Offsetof(C.nox_archive_mapgen_state_t{}.objects_placed)]byte{}
+	_ [unsafe.Offsetof(mapArchiveState{}.northPrefab)]byte   = [unsafe.Offsetof(C.nox_archive_mapgen_state_t{}.north_prefab)]byte{}
 )

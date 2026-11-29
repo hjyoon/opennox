@@ -76,7 +76,7 @@ func sub_4AD570(win *C.nox_window, draw *C.nox_window_data) C.int {
 	if serverNetworkMode != 1 || serverGeneralWindow == nil {
 		return 1
 	}
-	list := nox_xxx_wndGetChildByID_46B0C0(serverGeneralWindow, 10317)
+	list := nox_xxx_wndGetChildByID_46B0C0(serverGeneralWindowC(), 10317)
 	p := GetClient().GetMousePos()
 	if list != nil && C.int(wndIsShown_nox_xxx_wndIsShown_46ACC0(list)) == 0 && !bool(nox_xxx_wndPointInWnd_46AAB0(list, C.int(p.X), C.int(p.Y))) {
 		nox_xxx_wndClearCaptureMain_46ADE0(list)
@@ -116,7 +116,7 @@ func nox_xxx_windowServerOptionsGeneralProc_4AD5D0(win *C.nox_window, event C.in
 				C.sub_4D7EA0()
 			}
 		case 10316:
-			p := nox_xxx_wndGetChildByID_46B0C0(serverGeneralWindow, 10317)
+			p := nox_xxx_wndGetChildByID_46B0C0(serverGeneralWindowC(), 10317)
 			if p != nil {
 				nox_window_set_hidden(p, 0)
 				nox_xxx_wndShowModalMB_46A8C0(p)
@@ -139,8 +139,8 @@ func nox_xxx_windowServerOptionsGeneralProc_4AD5D0(win *C.nox_window, event C.in
 	if data == nil || selected < 0 || selected >= int32(data.field_11_0) {
 		return 0
 	}
-	typ := nox_xxx_wndGetChildByID_46B0C0(serverGeneralWindow, 10316)
-	rate := nox_xxx_wndGetChildByID_46B0C0(serverGeneralWindow, 10312)
+	typ := nox_xxx_wndGetChildByID_46B0C0(serverGeneralWindowC(), 10316)
+	rate := nox_xxx_wndGetChildByID_46B0C0(serverGeneralWindowC(), 10312)
 	if typ == nil || rate == nil {
 		return 0
 	}
@@ -160,7 +160,7 @@ func nox_xxx_windowServerOptionsGeneralProc_4AD5D0(win *C.nox_window, event C.in
 //export sub_4AD820
 func sub_4AD820() C.int {
 	if serverGeneralWindow != nil {
-		nox_xxx_windowDestroyMB_46C4E0(serverGeneralWindow)
+		nox_xxx_windowDestroyMB_46C4E0(serverGeneralWindowC())
 	}
 	serverGeneralWindow = nil
 	return C.sub_4BE610()

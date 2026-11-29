@@ -4772,6 +4772,17 @@ Go 1.27.4 strict settings, pending owner, script cache and collision queue
 tests passed. The dedicated server started with stock data, advanced its
 ticks through three map transitions, and exited with status zero.
 
+### Go console map cycle, connection and player commands
+
+The cycle, five connection presets, ability and level cheats, ban, and
+kick commands now share Go implementations with the native entry points.
+The general options refresh retains the control IDs, live labels and
+response words. The Go level path preserves protection updates and
+quickbar slot, tooltip, sound and flag ordering.
+
+Go 1.27.4 strict console, access-list, level and quickbar tests passed.
+The stock console verified both cycle changes and the LAN preset.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

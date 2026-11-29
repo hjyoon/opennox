@@ -1,21 +1,18 @@
 package legacy
 
-// #include <stdint.h>
-import "C"
-
 import "github.com/opennox/opennox/v1/server"
 
 func playerLevelSetRuntime4EF410() server.PlayerLevelSetRuntime4EF410 {
 	return server.PlayerLevelSetRuntime4EF410{
 		ProtectExperience: func(token uint32, value float32) {
-			sub_56F8C0(C.int(token), C.float(value))
+			setPlayerProtectedStat(token, uint32(x87TruncQwordLow(float64(value))))
 		},
 		ProtectLevel: func(token uint32, level uint8) {
-			sub_56F820(C.int(token), C.uchar(level))
+			setPlayerProtectedStat(token, uint32(level))
 		},
 		ReadValues: playerReadValuesCall4EEDC0,
 		BookAbility: func(kind, ability, index int32) {
-			nox_xxx_book_45DBE0(C.uintptr_t(uint32(kind)), C.int(ability), C.int(index))
+			quickbarInsertBook45DBE0(uintptr(uint32(kind)), ability, index)
 		},
 		PauseFX: experienceLevelUpdateRuntime4EF2E0().PauseFX,
 	}

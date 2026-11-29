@@ -4,19 +4,9 @@ package legacy
 #include <stddef.h>
 #include "nox_wchar.h"
 
-int nox_cmd_set_cycle(int, int, wchar2_t**);
-int nox_cmd_ban(int, int, wchar2_t**);
-int nox_cmd_kick(int, int, wchar2_t**);
 int nox_cmd_offonly1(int, int, wchar2_t**);
 int nox_cmd_show_motd(int, int, wchar2_t**);
-int nox_cmd_cheat_ability(int, int, wchar2_t**);
-int nox_cmd_cheat_level(int, int, wchar2_t**);
 int nox_cmd_cheat_gold(int, int, wchar2_t**);
-int nox_cmd_set_qual_modem(int, int, wchar2_t**);
-int nox_cmd_set_qual_isdn(int, int, wchar2_t**);
-int nox_cmd_set_qual_cable(int, int, wchar2_t**);
-int nox_cmd_set_qual_t1(int, int, wchar2_t**);
-int nox_cmd_set_qual_lan(int, int, wchar2_t**);
 int nox_cmd_menu_options(int, int, wchar2_t**);
 int nox_cmd_menu_vidopt(int, int, wchar2_t**);
 */
@@ -46,41 +36,11 @@ func WrapCommandC(cfnc func(C.int, C.int, **wchar2_t) C.int) console.CommandLega
 	}
 }
 
-func Nox_cmd_set_cycle(i C.int, n C.int, arr **wchar2_t) C.int {
-	return nox_cmd_set_cycle(i, n, arr)
-}
-func Nox_cmd_ban(i C.int, n C.int, arr **wchar2_t) C.int {
-	return nox_cmd_ban(i, n, arr)
-}
-func Nox_cmd_kick(i C.int, n C.int, arr **wchar2_t) C.int {
-	return nox_cmd_kick(i, n, arr)
-}
 func Nox_cmd_offonly1(i C.int, n C.int, arr **wchar2_t) C.int {
 	return nox_cmd_offonly1(i, n, arr)
 }
 func Nox_cmd_show_motd(i C.int, n C.int, arr **wchar2_t) C.int {
 	return nox_cmd_show_motd(i, n, arr)
-}
-func Nox_cmd_cheat_ability(i C.int, n C.int, arr **wchar2_t) C.int {
-	return nox_cmd_cheat_ability(i, n, arr)
-}
-func Nox_cmd_cheat_level(i C.int, n C.int, arr **wchar2_t) C.int {
-	return nox_cmd_cheat_level(i, n, arr)
-}
-func Nox_cmd_set_qual_modem(i C.int, n C.int, arr **wchar2_t) C.int {
-	return nox_cmd_set_qual_modem(i, n, arr)
-}
-func Nox_cmd_set_qual_isdn(i C.int, n C.int, arr **wchar2_t) C.int {
-	return nox_cmd_set_qual_isdn(i, n, arr)
-}
-func Nox_cmd_set_qual_cable(i C.int, n C.int, arr **wchar2_t) C.int {
-	return nox_cmd_set_qual_cable(i, n, arr)
-}
-func Nox_cmd_set_qual_t1(i C.int, n C.int, arr **wchar2_t) C.int {
-	return nox_cmd_set_qual_t1(i, n, arr)
-}
-func Nox_cmd_set_qual_lan(i C.int, n C.int, arr **wchar2_t) C.int {
-	return nox_cmd_set_qual_lan(i, n, arr)
 }
 func Nox_cmd_menu_options(i C.int, n C.int, arr **wchar2_t) C.int {
 	return nox_cmd_menu_options(i, n, arr)

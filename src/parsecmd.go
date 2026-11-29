@@ -41,7 +41,7 @@ var (
 		{Token: "users", HelpID: "listusershelp", Flags: console.ClientServer, Func: consoleListUsers},
 	}}
 	noxCmdSet = &console.Command{Token: "set", HelpID: "sethelp", Flags: console.ClientServer, Sub: []*console.Command{
-		{Token: "cycle", HelpID: "setcyclehelp", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_cycle)},
+		{Token: "cycle", HelpID: "setcyclehelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetCycle)},
 		{Token: "frameratelimiter", HelpID: "setfrhelp", Flags: console.Server | console.Cheat, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			if len(tokens) != 0 {
 				return false
@@ -66,11 +66,11 @@ var (
 		}},
 		{Token: "players", HelpID: "setplayershelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetPlayers)},
 		{Token: "quality", HelpID: "setqualityhelp", Flags: console.ClientServer, Sub: []*console.Command{
-			{Token: "modem", HelpID: "setqualmodemhelp", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_qual_modem)},
-			{Token: "isdn", HelpID: "setqualisdnhelp", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_qual_isdn)},
-			{Token: "cable", HelpID: "setqualcablehelp", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_qual_cable)},
-			{Token: "T1", HelpID: "setqualT1help", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_qual_t1)},
-			{Token: "LAN", HelpID: "setqualLANhelp", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_set_qual_lan)},
+			{Token: "modem", HelpID: "setqualmodemhelp", Flags: console.ClientServer, LegacyFunc: legacy.ConsoleSetConnectionQuality(4, true)},
+			{Token: "isdn", HelpID: "setqualisdnhelp", Flags: console.ClientServer, LegacyFunc: legacy.ConsoleSetConnectionQuality(3, true)},
+			{Token: "cable", HelpID: "setqualcablehelp", Flags: console.ClientServer, LegacyFunc: legacy.ConsoleSetConnectionQuality(2, true)},
+			{Token: "T1", HelpID: "setqualT1help", Flags: console.ClientServer, LegacyFunc: legacy.ConsoleSetConnectionQuality(1, true)},
+			{Token: "LAN", HelpID: "setqualLANhelp", Flags: console.ClientServer, LegacyFunc: legacy.ConsoleSetConnectionQuality(1, false)},
 		}},
 		{Token: "savedebugcmd", HelpID: "setsavedebughelp", Flags: console.Server, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			noxflags.SetEngine(noxflags.EngineSaveDebug)
@@ -124,8 +124,8 @@ var (
 		{Token: "seq", HelpID: "showseqhelp", Flags: console.ClientServer | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowSequence)},
 	}}
 	noxCmdCheat = &console.Command{Token: "cheat", HelpID: "cheathelp", Flags: console.Server | console.Cheat, Sub: []*console.Command{
-		{Token: "ability", HelpID: "cheatabilityhelp", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_cheat_ability)},
-		{Token: "level", HelpID: "cheatlevelhelp", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_cheat_level)},
+		{Token: "ability", HelpID: "cheatabilityhelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleCheatAbility)},
+		{Token: "level", HelpID: "cheatlevelhelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleCheatLevel)},
 		{Token: "re-enter", HelpID: "", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleReenter)},
 	}}
 	noxCommands = []*console.Command{
@@ -141,7 +141,7 @@ var (
 		{Token: "audtest", HelpID: "sethelp", Flags: console.ClientServer, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			return true
 		}},
-		{Token: "ban", HelpID: "banhelp", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_ban)},
+		{Token: "ban", HelpID: "banhelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleBan)},
 		{Token: "exit", HelpID: "exithelp", Flags: console.ClientServer, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			if noxflags.HasGame(noxflags.GameModeQuest) && noxflags.HasGame(noxflags.GameHost) {
 				noxServer.sub_4D6B10(false)
@@ -152,7 +152,7 @@ var (
 			nox_game_exit_xxx2()
 			return true
 		}},
-		{Token: "kick", HelpID: "kickhelp", Flags: console.Server, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_kick)},
+		{Token: "kick", HelpID: "kickhelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleKick)},
 		{Token: "log", HelpID: "loghelp", Flags: console.ClientServer | console.Cheat, Sub: []*console.Command{
 			{Token: "console", HelpID: "logconsolehelp", Flags: console.ClientServer, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 				if len(tokens) != 0 {

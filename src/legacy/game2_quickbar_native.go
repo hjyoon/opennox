@@ -99,22 +99,6 @@ func g2qHidden(w *C.nox_window, hidden int32) int32 {
 func g2qStyle(w *C.nox_window, on int32) int32 {
 	return quickbarIconStyle(asWindow(w), on)
 }
-func g2qFlags(spell uint32, mask uint32) int32 {
-	if h := game2QuickbarTestHooks; h != nil && h.SpellFlags != nil {
-		return h.SpellFlags(spell, mask)
-	}
-	if bool(nox_xxx_spellHasFlags_424A50(int32(spell), int32(mask))) {
-		return 1
-	}
-	return 0
-}
-func g2qTooltip(w *C.nox_window, spell uint32) {
-	if h := game2QuickbarTestHooks; h != nil && h.Tooltip != nil {
-		h.Tooltip(unsafe.Pointer(w), spell)
-		return
-	}
-	C.nox_xxx_wndWddSetTooltip_46B000(&w.draw_data, (*C.wchar2_t)(unsafe.Pointer(C.nox_xxx_spellTitle_424930(C.int(spell)))))
-}
 func g2qRow(p unsafe.Pointer) unsafe.Pointer { return unsafe.Pointer(nox_quickbar_selected_row(p)) }
 func g2qExpanded(i int) unsafe.Pointer       { return memmap.PtrOff(0x5D4594, 1048196+uintptr(256*i)) }
 func g2qPlayer() *C.nox_playerInfo {
@@ -212,41 +196,12 @@ func nox_quickbar_windows_destroy_all() {
 
 //export nox_xxx_book_45DBE0
 func nox_xxx_book_45DBE0(kind C.uintptr_t, spell, slot C.int) C.uintptr_t {
-	nox_xxx_spellKeyPackSetSpell_45DC40(g2qMain(), spell, slot)
-	if kind != 2 || slot < 0 || slot >= 5 || g2qRow(g2qMain()) == nil {
-		return kind
-	}
-	var flags C.uintptr_t
-	if spell != 0 {
-		flags = C.uintptr_t(g2qFlags(uint32(spell), 0x600))
-	}
-	base := g2qMain()
-	row := g2qRow(base)
-	if row == nil {
-		return kind
-	}
-	flag := g2qB(row, uintptr(8*slot+4))
-	if flags != 0 {
-		*flag = 1
-		return flags
-	}
-	*flag = 0
-	return C.uintptr_t(uintptr(base))
+	return C.uintptr_t(quickbarInsertBook45DBE0(uintptr(kind), int32(spell), int32(slot)))
 }
 
 //export nox_xxx_spellKeyPackSetSpell_45DC40
 func nox_xxx_spellKeyPackSetSpell_45DC40(data unsafe.Pointer, spell, slot C.int) {
-	row := g2qRow(data)
-	if row == nil || slot < 0 || slot >= 5 {
-		return
-	}
-	*g2qW(row, uintptr(8*slot)) = uint32(spell)
-	if w := nox_quickbar_button(data, slot); w != nil {
-		g2qTooltip(w, uint32(spell))
-	}
-	if worldOwnerStorage.local_player_word != 0 {
-		g2qSound(794, 100)
-	}
+	quickbarSetSpell45DC40(data, int32(spell), int32(slot))
 }
 
 //export nox_xxx_bookSpellDrop_45DCA0
@@ -470,10 +425,10 @@ func nox_xxx_clientSwapQuickbarKeys_45F300(data unsafe.Pointer, a, b C.int) {
 	*(*[8]byte)(p) = *(*[8]byte)(q)
 	*(*[8]byte)(q) = tmp
 	if w := nox_quickbar_button(data, a); w != nil {
-		g2qTooltip(w, *g2qW(p, 0))
+		g2qTooltip(asWindow(w), *g2qW(p, 0))
 	}
 	if w := nox_quickbar_button(data, b); w != nil {
-		g2qTooltip(w, *g2qW(q, 0))
+		g2qTooltip(asWindow(w), *g2qW(q, 0))
 	}
 }
 
@@ -484,7 +439,7 @@ func sub_45F390(a, b unsafe.Pointer, sa, sb C.int) {
 	*(*[8]byte)(q) = *(*[8]byte)(p)
 	*(*[8]byte)(p) = tmp
 	if w := nox_quickbar_button(g2qMain(), sb); w != nil {
-		g2qTooltip(w, *g2qW(q, 0))
+		g2qTooltip(asWindow(w), *g2qW(q, 0))
 	}
 }
 

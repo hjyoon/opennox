@@ -75,33 +75,12 @@ func nox_cmd_show_seq(i, n C.int, tokens **C.wchar2_t) C.int {
 
 //export nox_cmd_cheat_ability
 func nox_cmd_cheat_ability(i, n C.int, tokens **C.wchar2_t) C.int {
-	if !noxflags.HasGame(noxflags.GameOnline) {
-		players := &GetServer().S().Players
-		for pl := players.First(); pl != nil; pl = players.Next(pl) {
-			if pl.PlayerUnit != nil {
-				nox_xxx_playerCancelAbils_4FC180(asObjectC(pl.PlayerUnit))
-			}
-		}
-	}
-	return 1
+	return callNativeConsoleCommand(ConsoleCheatAbility, i, n, tokens)
 }
 
 //export nox_cmd_cheat_level
 func nox_cmd_cheat_level(i, n C.int, tokens **C.wchar2_t) C.int {
-	if noxflags.HasGame(noxflags.GameOnline) {
-		return 1
-	}
-	if n < 3 {
-		return 0
-	}
-	players := &GetServer().S().Players
-	for pl := players.First(); pl != nil; pl = players.Next(pl) {
-		if pl.PlayerUnit != nil {
-			level := C.uint8_t(parseLegacyWideDecimal(consoleLegacyToken(tokens, 2, n)))
-			sub_4EF410(asObjectC(pl.PlayerUnit), level)
-		}
-	}
-	return 1
+	return callNativeConsoleCommand(ConsoleCheatLevel, i, n, tokens)
 }
 
 //export nox_cmd_window
@@ -110,10 +89,7 @@ func nox_cmd_window(i, n C.int, tokens **C.wchar2_t) C.int {
 }
 
 func consoleSetConnectionQuality(rate C.int, internet bool) C.int {
-	serverNetworkMode = uint32(bool2int(internet))
-	nox_xxx_rateUpdate_40A6D0(sub_40A710(rate))
-	Set_nox_server_connectionType_3596(int(rate))
-	Sub_4AD840()
+	setConsoleConnectionQuality(int32(rate), internet)
 	return 1
 }
 

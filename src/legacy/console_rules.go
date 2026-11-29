@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/libs/console"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -209,5 +210,117 @@ func ConsoleSetPlayers(_, count int, token func(int) *uint16) bool {
 
 func ConsoleUnavailable(_, _ int, _ func(int) *uint16) bool {
 	printConsoleCommand(consoleCommandString("notyetimplemented"))
+	return true
+}
+
+func ConsoleSetCycle(index, count int, token func(int) *uint16) bool {
+	if count != 3 {
+		return false
+	}
+	switch strings.ToLower(alloc.GoString16(token(index))) {
+	case "on":
+		setMapCycleEnabled(1)
+		printConsoleCommand(consoleCommandString("MapCycleOn"))
+	case "off":
+		setMapCycleEnabled(0)
+		printConsoleCommand(consoleCommandString("MapCycleOff"))
+	default:
+		return false
+	}
+	Sub_4AD840()
+	return true
+}
+
+func ConsoleSetConnectionQuality(rate int32, online bool) console.CommandLegacyFunc {
+	return BindConsoleCommand(func(_, _ int, _ func(int) *uint16) bool {
+		setConsoleConnectionQuality(rate, online)
+		return true
+	})
+}
+
+func setConsoleConnectionQuality(rate int32, online bool) {
+	serverNetworkMode = uint32(bool2int(online))
+	headSettingsRateUpdate409470(sub40A710Native(rate))
+	Set_nox_server_connectionType_3596(int(rate))
+	Sub_4AD840()
+}
+
+func ConsoleCheatAbility(_, _ int, _ func(int) *uint16) bool {
+	if !noxflags.HasGame(noxflags.GameOnline) {
+		players := &GetServer().S().Players
+		for pl := players.First(); pl != nil; pl = players.Next(pl) {
+			if pl.PlayerUnit != nil {
+				Nox_xxx_playerCancelAbils_4FC180(pl.PlayerUnit)
+			}
+		}
+	}
+	return true
+}
+
+func ConsoleCheatLevel(_, count int, token func(int) *uint16) bool {
+	if noxflags.HasGame(noxflags.GameOnline) {
+		return true
+	}
+	if count < 3 {
+		return false
+	}
+	players := &GetServer().S().Players
+	for pl := players.First(); pl != nil; pl = players.Next(pl) {
+		if pl.PlayerUnit != nil {
+			playerLevelSetCall4EF410(pl.PlayerUnit, byte(consoleCommandDecimal(token(2))))
+		}
+	}
+	return true
+}
+
+func centerConsoleName(format, name *uint16) {
+	var text [centerMessageWords]uint16
+	formatWideStringArgs(text[:], format, name, nil)
+	printCenteredText445490(&text[0])
+}
+
+func ConsoleBan(index, count int, token func(int) *uint16) bool {
+	if count != 2 {
+		return false
+	}
+	name := token(index)
+	pl := playerByNameNative4170D0(name)
+	if pl == nil {
+		sub416770Native(0, unsafe.Pointer(name), nil)
+		centerConsoleName(consoleCommandString("banDisallow"), name)
+		return true
+	}
+	if pl.PlayerInd == server.HostPlayerIndex {
+		printCenteredText445490(consoleCommandString("cantbanyourself"))
+		return true
+	}
+	if noxflags.HasGame(noxflags.GameModeQuest) {
+		Sub_4DCFB0(pl.PlayerUnit)
+	} else {
+		Nox_xxx_playerDisconnByPlrID_4DEB00(ntype.PlayerInd(pl.PlayerInd))
+	}
+	sub416770Native(0, unsafe.Pointer(name), unsafe.Pointer(&pl.SerialBuf[0]))
+	centerConsoleName(consoleCommandString("banned"), &pl.NameFinal[0])
+	return true
+}
+
+func ConsoleKick(index, count int, token func(int) *uint16) bool {
+	if count != 2 {
+		return false
+	}
+	pl := playerByNameNative4170D0(token(index))
+	if pl == nil {
+		return true
+	}
+	if pl.PlayerInd == server.HostPlayerIndex {
+		printCenteredText445490(consoleCommandString("cantkickyourself"))
+		return true
+	}
+	if noxflags.HasGame(noxflags.GameModeQuest) {
+		Sub_4DCFB0(pl.PlayerUnit)
+	} else {
+		Nox_xxx_playerCallDisconnect_4DEAB0(ntype.PlayerInd(pl.PlayerInd), 4)
+		centerConsoleName(consoleCommandString("kicked"), &pl.NameFinal[0])
+	}
 	return true
 }

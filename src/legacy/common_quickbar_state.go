@@ -3,6 +3,9 @@ package legacy
 import (
 	"unsafe"
 
+	"github.com/opennox/libs/spell"
+	"github.com/opennox/libs/things"
+
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
@@ -204,5 +207,60 @@ var ClientPlaySoundSpecial func(sound.ID, int)
 func Nox_xxx_clientPlaySoundSpecial_452D80(id sound.ID, volume int) {
 	if ClientPlaySoundSpecial != nil {
 		ClientPlaySoundSpecial(sound.ID(int32(id)), int(int32(volume)))
+	}
+}
+
+func g2qFlags(id, mask uint32) int32 {
+	if h := game2QuickbarTestHooks; h != nil && h.SpellFlags != nil {
+		return h.SpellFlags(id, mask)
+	}
+	return int32(bool2int(GetServer().S().Spells.HasFlags(spell.ID(int32(id)), things.SpellFlags(int32(mask)))))
+}
+
+func g2qTooltip(win *gui.Window, id uint32) {
+	if h := game2QuickbarTestHooks; h != nil && h.Tooltip != nil {
+		h.Tooltip(win.C(), id)
+		return
+	}
+	title, _ := Nox_xxx_spellTitle_424930(int(int32(id)))
+	win.DrawData().SetTooltip(GetClient().Cli().Strings(), title)
+}
+
+func quickbarInsertBook45DBE0(kind uintptr, spell, slot int32) uintptr {
+	quickbarSetSpell45DC40(g2qMain(), spell, slot)
+	if kind != 2 || slot < 0 || slot >= 5 || quickbarSelectedRow(g2qMain()) == nil {
+		return kind
+	}
+	var flags uintptr
+	if spell != 0 {
+		flags = uintptr(g2qFlags(uint32(spell), 0x600))
+	}
+	base := g2qMain()
+	row := quickbarSelectedRow(base)
+	if row == nil {
+		return kind
+	}
+	flag := g2qB(row, uintptr(8*slot+4))
+	if flags != 0 {
+		*flag = 1
+		return flags
+	}
+	*flag = 0
+	return uintptr(base)
+}
+
+func quickbarSetSpell45DC40(data unsafe.Pointer, spell, slot int32) {
+	row := quickbarSelectedRow(data)
+	if row == nil || slot < 0 || slot >= 5 {
+		return
+	}
+	*g2qW(row, uintptr(8*slot)) = uint32(spell)
+	if set := quickbarWindowsFor(data, false); set != nil {
+		if win := set.buttons[slot]; win != nil {
+			g2qTooltip(win, uint32(spell))
+		}
+	}
+	if worldOwnerStorage.local_player_word != 0 {
+		g2qSound(794, 100)
 	}
 }

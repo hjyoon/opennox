@@ -14,16 +14,10 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
-const serverGeneralStrings = `C:\NoxPost\src\client\Gui\ServOpts\general.c`
+func serverGeneralWindowC() *nox_window { return (*nox_window)(serverGeneralWindow.C()) }
 
-var serverGeneralWindow *nox_window
-
-func serverConnectionLabel(offset uintptr, line int32) *wchar2_t {
-	key := (*C.char)(g2ServerPointerSlot(0x587000, offset))
-	if key == nil {
-		return nil
-	}
-	return nox_strman_loadString_40F1D0(key, nil, internCStr(serverGeneralStrings), line)
+func serverConnectionLabel(offset uintptr, _ int32) *wchar2_t {
+	return (*wchar2_t)(unsafe.Pointer(serverConnectionLabelWide(offset)))
 }
 
 //export nox_xxx_gui_4AD320
@@ -45,12 +39,12 @@ func nox_xxx_gui_4AD320(parent *C.nox_window) *C.nox_window {
 	}
 	proc := unsafe.Pointer(C.nox_xxx_windowServerOptionsGeneralProc_4AD5D0)
 	root := nox_new_window_from_file(path, proc)
-	serverGeneralWindow = root
+	serverGeneralWindow = asWindow(root)
 	if root == nil {
 		return nil
 	}
 	asWindow(root).AddCleanup(func() {
-		if serverGeneralWindow == root {
+		if serverGeneralWindow == asWindow(root) {
 			serverGeneralWindow = nil
 		}
 	})
@@ -82,12 +76,12 @@ func nox_xxx_gui_4AD320(parent *C.nox_window) *C.nox_window {
 			g2ServerEnabled(video, false)
 		}
 	}
-	return serverGeneralWindow
+	return serverGeneralWindowC()
 }
 
 //export sub_4AD4B0
 func sub_4AD4B0() C.int {
-	root := serverGeneralWindow
+	root := serverGeneralWindowC()
 	if root == nil {
 		return 0
 	}
@@ -110,56 +104,8 @@ func sub_4AD4B0() C.int {
 	return C.int(button.width)
 }
 
-func markServerGeneralChoice(root *C.nox_window, id int) {
-	if control := g2ServerChild(root, id); control != nil {
-		control.draw_data.field_0 |= 4
-	}
-}
-
 //export sub_4AD840
-func sub_4AD840() C.int {
-	root := serverGeneralWindow
-	if root == nil {
-		return 0
-	}
-	if nox_server_doPlayersAutoRespawn_40A5F0() != 0 {
-		if control := g2ServerChild(root, 10301); control != nil {
-			control.draw_data.field_0 |= 4
-			if noxflags.HasGame(noxflags.GameModeElimination) {
-				g2ServerEnabled(control, false)
-			}
-		}
-	}
-	if Get_nox_server_sendMotd_108752() != 0 {
-		markServerGeneralChoice(root, 10302)
-	}
-	if sub_4D0D70() != 0 {
-		markServerGeneralChoice(root, 10304)
-	}
-	if sub_409F40(2) != 0 {
-		markServerGeneralChoice(root, 10305)
-	}
-	if sub_409F40(0x2000) != 0 {
-		markServerGeneralChoice(root, 10306)
-	}
-	if Get_dword_5d4594_2650652() != 1 {
-		return 0
-	}
-	conn := Get_nox_server_connectionType_3596()
-	if conn < 1 || conn > 4 {
-		return 0
-	}
-	kind, rate := g2ServerChild(root, 10316), g2ServerChild(root, 10312)
-	if kind == nil || rate == nil {
-		return 0
-	}
-	label := serverConnectionLabel(uintptr(173536+4*conn), 391)
-	if label == nil {
-		return 0
-	}
-	g2ServerText(kind, 16385, unsafe.Pointer(label), ^uintptr(0))
-	return C.int(g2ServerEvent(rate, 16394, uintptr(int64(4-nox_xxx_rateGet_40A6C0())), 0))
-}
+func sub_4AD840() C.int { return C.int(refreshServerGeneral4AD840()) }
 
 //export sub_4BE2C0
 func sub_4BE2C0(value C.int) C.int {

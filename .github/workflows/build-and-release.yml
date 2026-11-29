@@ -34,6 +34,7 @@ jobs:
   native_products:
     name: Build ${{ matrix.os }}/${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.image || '' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -44,7 +45,10 @@ jobs:
           - { os: linux, arch: amd64, runner: ubuntu-24.04 }
           - { os: linux, arch: arm64, runner: ubuntu-24.04-arm }
           - { os: darwin, arch: amd64, runner: macos-15-intel }
-          - { os: linux, arch: '386', runner: ubuntu-24.04 }
+          - os: linux
+            arch: '386'
+            runner: ubuntu-24.04
+            image: golang:1.27.3-trixie@sha256:af1bfc2614ebb1dbd31af514b78740fd678850e76498762b425ecee4c5c6ea80
           - { os: windows, arch: arm64, runner: windows-11-arm, msystem: CLANGARM64, mingw: clang-aarch64 }
     env:
       TARGET_OS: ${{ matrix.os }}
@@ -59,23 +63,26 @@ jobs:
           submodules: true
 
       - uses: actions/setup-go@v7
+        if: matrix.arch != '386'
         with:
           go-version-file: src/go.mod
           architecture: ${{ matrix.arch == 'arm64' && 'arm64' || 'x64' }}
           cache: false
 
       - name: Install Linux client libraries
-        if: matrix.os == 'linux'
+        if: matrix.os == 'linux' && matrix.arch != '386'
         run: |
-          if [[ "$TARGET_ARCH" == 386 ]]; then
-            sudo dpkg --add-architecture i386
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends gcc-multilib g++-multilib pkg-config libsdl2-dev:i386 libopenal-dev:i386
-            echo 'PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig' >> "$GITHUB_ENV"
-          else
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends gcc g++ pkg-config libsdl2-dev libopenal-dev
-          fi
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc g++ pkg-config libsdl2-dev libopenal-dev
+
+      - name: Install Debian multilib for Linux/386
+        if: matrix.arch == '386'
+        shell: bash
+        run: |
+          dpkg --add-architecture i386
+          apt-get update
+          apt-get install -y --no-install-recommends gcc-multilib g++-multilib pkg-config libsdl2-dev:i386 libopenal-dev:i386
+          echo 'PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig' >> "$GITHUB_ENV"
 
       - name: Install macOS client libraries
         if: matrix.os == 'darwin'
@@ -106,6 +113,7 @@ jobs:
 
       - name: Build and test Linux and macOS products
         if: matrix.os != 'windows'
+        shell: bash
         working-directory: src
         run: |
           host_arch="$TARGET_ARCH"
@@ -119,6 +127,20 @@ jobs:
           cp ../CHANGELOG.md ../LICENSE "$PRODUCT_DIR/"
           mkdir -p "$ARCHIVE_DIR"
           tar -C "$PRODUCT_DIR" -czf "$ARCHIVE_DIR/OpenNox-$TARGET_OS-$TARGET_ARCH.tar.gz" .
+
+      - name: Check the Linux/386 callback and original comparison paths
+        if: matrix.arch == '386'
+        working-directory: src
+        shell: bash
+        env:
+          GOARCH: '386'
+          CGO_ENABLED: '1'
+          CC: gcc -m32
+          CXX: g++ -m32
+          CGO_CFLAGS_ALLOW: '-f.*'
+        run: |
+          ../scripts/go.sh test -count=1 ./legacy/common/ccall
+          ../scripts/go.sh test -count=1 -run '^Test(MonsterPickMeleeTarget549440|JournalBroadcast427680427770)' ./server
 
       - name: Build and test Windows products
         if: matrix.os == 'windows'

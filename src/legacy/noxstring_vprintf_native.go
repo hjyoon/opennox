@@ -1,4 +1,4 @@
-//go:build 386 || amd64 || arm || arm64 || loong64 || riscv64
+//go:build 386 || amd64 || arm || arm64 || loong64 || ppc64le || riscv64 || s390x
 
 package legacy
 
@@ -6,9 +6,9 @@ package legacy
 #include <stdio.h>
 #include "noxstring_format_abi.h"
 
-#if defined(__x86_64__) && !defined(_WIN32)
+#if (defined(__x86_64__) && !defined(_WIN32)) || defined(__s390x__)
 // GCC can give cgo a different struct tag for its built-in va_list.
-// The adjusted CRT parameter is one cursor pointer on SysV AMD64.
+// The adjusted CRT parameter is a pointer to the cursor array element.
 typedef void* nox_crt_format_list_arg;
 #define NOX_VPRINTF_STRINGIFY_(x) #x
 #define NOX_VPRINTF_STRINGIFY(x) NOX_VPRINTF_STRINGIFY_(x)
@@ -29,17 +29,17 @@ import (
 )
 
 const (
-	sysVFormatListByPointer = runtime.GOARCH == "amd64" && runtime.GOOS != "windows"
-	narrowFormatMaximum     = 0x7fffffff
-	wideFormatMaximum       = 0x3fffffff
+	nativeFormatListByPointer = runtime.GOARCH == "s390x" || (runtime.GOARCH == "amd64" && runtime.GOOS != "windows")
+	narrowFormatMaximum       = 0x7fffffff
+	wideFormatMaximum         = 0x3fffffff
 )
 
 // These ABIs copy the cursor by value and have no va_end work after the
-// copy. On SysV AMD64 the incoming parameter points to the cursor array.
-// Its register-save and stack storage stays borrowed through the call.
+// copy. A va_list array parameter points to its first element.
+// Any register-save and stack storage stays borrowed through the call.
 func copyNativeFormatArgs(arg C.nox_format_list_arg) nativeFormatArgs {
 	source := unsafe.Pointer(&arg)
-	if sysVFormatListByPointer {
+	if nativeFormatListByPointer {
 		source = *(*unsafe.Pointer)(source)
 	}
 	return *(*nativeFormatArgs)(source)
@@ -47,7 +47,7 @@ func copyNativeFormatArgs(arg C.nox_format_list_arg) nativeFormatArgs {
 
 func nativeFormatArgsForCRT(args *nativeFormatArgs) C.nox_crt_format_list_arg {
 	cursor := unsafe.Pointer(args)
-	if sysVFormatListByPointer {
+	if nativeFormatListByPointer {
 		return *(*C.nox_crt_format_list_arg)(unsafe.Pointer(&cursor))
 	}
 	return *(*C.nox_crt_format_list_arg)(cursor)

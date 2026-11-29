@@ -1,4 +1,4 @@
-//go:build 386 || amd64 || arm || arm64 || loong64 || riscv64
+//go:build 386 || amd64 || arm || arm64 || loong64 || ppc64le || riscv64 || s390x
 
 package legacy
 
@@ -22,8 +22,20 @@ type aapcs64VariadicArgs struct {
 	floatOffset   int32
 }
 
+type s390xVariadicArgs struct {
+	generalCount uintptr
+	floatCount   uintptr
+	overflow     unsafe.Pointer
+	registers    unsafe.Pointer
+}
+
 func nativeFormatInteger(args *nativeFormatArgs, _ bool) int32 {
-	return *(*int32)(nextNativeFormatWord(args))
+	slot := nextNativeFormatWord(args)
+	if runtime.GOARCH == "s390x" {
+		// A 32-bit value occupies the low half of its eight-byte slot.
+		slot = unsafe.Add(slot, 4)
+	}
+	return *(*int32)(slot)
 }
 
 func nativeFormatStringPointer(args *nativeFormatArgs, _ bool) unsafe.Pointer {
@@ -53,6 +65,14 @@ func nextNativeFormatWord(args *nativeFormatArgs) unsafe.Pointer {
 			}
 		}
 		return nextNativeFormatStackArgument(&list.stack, unsafe.Sizeof(address))
+	case runtime.GOARCH == "s390x":
+		list := (*s390xVariadicArgs)(address)
+		index := list.generalCount
+		list.generalCount++
+		if index < 5 {
+			return unsafe.Add(list.registers, 16+index*registerSize)
+		}
+		return nextNativeFormatStackArgument(&list.overflow, registerSize)
 	default:
 		return nextNativeFormatStackArgument((*unsafe.Pointer)(address), unsafe.Sizeof(address))
 	}
@@ -82,6 +102,14 @@ func nativeFormatDoubleBits(args *nativeFormatArgs) uint64 {
 			}
 		}
 		return *(*uint64)(nextNativeFormatStackArgument(&list.stack, doubleSize))
+	case runtime.GOARCH == "s390x":
+		list := (*s390xVariadicArgs)(address)
+		index := list.floatCount
+		list.floatCount++
+		if index < 4 {
+			return *(*uint64)(unsafe.Add(list.registers, 128+index*doubleSize))
+		}
+		return *(*uint64)(nextNativeFormatStackArgument(&list.overflow, doubleSize))
 	default:
 		cursor := (*unsafe.Pointer)(address)
 		if runtime.GOARCH == "arm" {

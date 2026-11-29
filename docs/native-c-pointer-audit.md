@@ -2523,6 +2523,59 @@ C sources from `legacy` or `ccall` in both the default and
 call still contribute C code to the audit. Gameplay on the newly linked
 Linux targets still needs qualification.
 
+### OpenAL device callbacks and spell test linkage
+
+Engine `405556814` forwards the OpenAL Soft playback-pause extension
+through a native call frame. The Go binding still resolves the procedure
+and passes the device pointer through cgo. The POWER ELFv2 frame saves
+and restores the caller's TOC, and the Windows/386 leaf carries the
+compiler's SafeSEH compatibility flag. AIX retains a typed C fallback.
+
+The preceding C implementation and the native frame preserved the
+device pointer and caller state at `-O0` and `-O2` on macOS ARM64 and
+AMD64 and on 13 Linux ABIs. The big-endian POWER probe used a
+freestanding ELFv2 executable. The other Linux probes called through
+a shared library. Windows x86, x64, and ARM64 passed PE linkage.
+On Linux ARM64, both implementations passed the OpenAL Soft
+playback-focus test under `cgocheck2` and `checkptr=2`. The new frame
+also passed that test on macOS ARM64. The test checks that the playback
+cursor holds while the device is paused, advances after resume, and
+preserves independently paused sources. The native Linux AMD64 audio
+workflow passed both profiles at `405556814`.
+[Linux AMD64 audio verification](https://github.com/hjyoon/opennox/actions/runs/46257594309)
+
+The macOS ARM64 client passed `solo-warrior-native-audio` and
+`host-game-ambient-audio` with OpenAL Soft. The first launches stopped
+on the missing `video.bag` in the supplied installation. The completed
+replays used the manifest-matched video bags through an isolated asset
+view. They checked menu and chapter audio, playback after pause and
+resume, and ambient playback and drawable cleanup after a 54-type
+catalog check.
+
+Engine `84e9fcd73` moves twelve spell C probes to the test dependency.
+The C preambles are byte-identical. The macOS ARM64 default client
+selects 130 cgo files with fixture in the name, down from 142. A symbol
+comparison confirms that the twelve sampled C probe symbols left the
+client and that the native OpenAL entry is linked. All 43 selected
+top-level tests pass on macOS ARM64 and Linux ARM64 with `cgocheck2` and
+`checkptr=2`, including layout, direct C calls, typed callbacks, and
+Go reference comparisons.
+
+The XWIS crash at the original decoder's 12-byte slice boundary was
+checked against the repository replacement. The local short-reply
+regression and discovery tests passed ten race-checked repetitions,
+and the rebuilt client records the `third_party/xwis` replacement.
+All four Linux AMD64 products at `5cc7a60b9` passed dependency
+verification and the local XWIS fixtures.
+[Linux AMD64 verification](https://github.com/hjyoon/opennox/actions/runs/46250581021)
+
+The Windows AMD64 diagnostic reused the three byte-verified test
+executables from the failed `b4cff997b` run. All nine ordinary, forced-GC,
+and full-suite replays exited zero with no unfinished tests or fatal
+signatures. The cause of the original runtime failures remains open.
+[Original run](https://github.com/hjyoon/opennox/actions/runs/46252161017)
+[Retained executable replay](https://github.com/hjyoon/opennox/actions/runs/46256257185)
+
 ### Earned campaign replay of the item effect changes
 
 The `a43fd4a31` macOS client passed all 29 individual campaign cases

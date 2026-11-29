@@ -1,7 +1,6 @@
 package legacy
 
 /*
-#include <stdlib.h>
 #include "GAME1_1.h"
 #include "GAME2_1.h"
 
@@ -110,7 +109,7 @@ func sub_421230() *C.uchar {
 	nox_xxx_polygonSetDataNative(raw, nil)
 	nox_xxx_polygonSetVertexIndicesNative(raw, nil)
 	if noxflags.HasGame(noxflags.GameFlag22) {
-		data := C.calloc(1, 256)
+		data, _ := alloc.Calloc(1, 256)
 		if data == nil {
 			return nil
 		}
@@ -135,13 +134,13 @@ func sub_4214D0() {
 	if err != nil {
 		return
 	}
-	data := C.calloc(C.size_t(*count), 4)
+	data, release := alloc.Calloc(int(*count), 4)
 	if data == nil {
 		return
 	}
 	raw := unsafe.Pointer(sub_421230())
 	if raw == nil {
-		C.free(data)
+		release()
 		return
 	}
 	nox_xxx_polygonSetVertexIndicesNative(raw, (*C.uint32_t)(data))

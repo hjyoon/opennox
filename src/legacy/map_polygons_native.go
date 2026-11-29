@@ -1,7 +1,6 @@
 package legacy
 
 /*
-#include <stdlib.h>
 #include "GAME1_1.h"
 #include "GAME1_2.h"
 */
@@ -174,12 +173,12 @@ func readMapPolygon(cf *cryptfile.CryptFile, version int16, index uint32, debug 
 		return false, fmt.Errorf("map polygon has no vertices")
 	}
 	sizeBytes := 4 * int(poly.VertexCount)
-	vertexData := C.calloc(C.size_t(poly.VertexCount), 4)
+	vertexData, release := alloc.Calloc(int(poly.VertexCount), 4)
 	if vertexData == nil {
 		return false, fmt.Errorf("allocate map polygon vertices")
 	}
 	if err := mapSectionTransfer(cf, unsafe.Slice((*byte)(vertexData), sizeBytes)); err != nil {
-		C.free(vertexData)
+		release()
 		return false, err
 	}
 	nox_xxx_polygonSetVertexIndicesNative(unsafe.Pointer(poly), (*C.uint32_t)(vertexData))

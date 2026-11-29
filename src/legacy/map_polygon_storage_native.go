@@ -1,7 +1,6 @@
 package legacy
 
 /*
-#include <stdlib.h>
 #include "GAME1_1.h"
 
 */
@@ -12,17 +11,13 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 const (
 	mapPolygonTableBase = 552228
 	mapAngleTableBase   = 535844
 )
-
-type mapAngleRemap struct {
-	index, original uint32
-	next            *mapAngleRemap
-}
 
 var (
 	mapPolygonScriptData [mapPolygonCapacity]unsafe.Pointer
@@ -79,26 +74,12 @@ func nox_xxx_polygonSetVertexIndicesNative(polygon unsafe.Pointer, vertices *C.u
 
 //export sub_420C40
 func sub_420C40(index, original C.int) *C.uint32_t {
-	p := (*mapAngleRemap)(C.calloc(1, C.size_t(unsafe.Sizeof(mapAngleRemap{}))))
-	if p == nil {
-		return nil
-	}
-	p.index, p.original = uint32(index), uint32(original)
-	p.next = (*mapAngleRemap)(legacyPointers.polygonAngleRemapHead)
-	legacyPointers.polygonAngleRemapHead = unsafe.Pointer(p)
-	return (*C.uint32_t)(unsafe.Pointer(p))
+	return (*C.uint32_t)(unsafe.Pointer(addMapAngleRemap(uint32(index), uint32(original))))
 }
 
 //export sub_420C70
 func sub_420C70() *C.uint32_t {
-	head := (*mapAngleRemap)(legacyPointers.polygonAngleRemapHead)
-	for p := head; p != nil; {
-		next := p.next
-		C.free(unsafe.Pointer(p))
-		p = next
-	}
-	legacyPointers.polygonAngleRemapHead = nil
-	return (*C.uint32_t)(unsafe.Pointer(head))
+	return (*C.uint32_t)(unsafe.Pointer(clearMapAngleRemaps()))
 }
 
 func mapAngleNext(index uint32) *Nox_polygon_angle_data {
@@ -136,7 +117,7 @@ func sub_420D10() C.int {
 //export nox_xxx_polygonSetAngle_420D40
 func nox_xxx_polygonSetAngle_420D40(x, y C.int, index C.uint, remap C.int) *C.uint {
 	if remap != 0 {
-		sub_420C40(C.int(index), remap)
+		addMapAngleRemap(uint32(index), uint32(remap))
 	}
 	angle := mapAngleByIndex(uint32(index))
 	angle.Index, angle.Active = uint32(index), 1
@@ -170,7 +151,7 @@ func sub_421040(polygon unsafe.Pointer) {
 	}
 	vertices := unsafe.Slice(data, (*mapPolygonRecord)(polygon).VertexCount)
 	for i, index := range vertices {
-		for p := (*mapAngleRemap)(legacyPointers.polygonAngleRemapHead); p != nil; p = p.next {
+		for p := mapAngleRemapHead; p != nil; p = p.next {
 			if uint32(index) == p.original {
 				vertices[i] = C.uint32_t(p.index)
 				break
@@ -229,8 +210,8 @@ func sub_421430() unsafe.Pointer {
 		data, vertices := nox_xxx_polygonGetDataNative(address), nox_xxx_polygonGetVertexIndicesNative(address)
 		result = unsafe.Pointer(vertices)
 		if release {
-			C.free(data)
-			C.free(result)
+			alloc.FreeWithCRT(data)
+			alloc.FreeWithCRT(result)
 		}
 		nox_xxx_polygonSetDataNative(address, nil)
 		nox_xxx_polygonSetVertexIndicesNative(address, nil)

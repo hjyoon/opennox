@@ -3405,6 +3405,19 @@ diagnostic. The host chat replay passes four sends, Hangul IME,
 cancellation, and empty submission. The cgo-disabled server reports 289
 unresolved references across 222 names.
 
+### Map polygon allocation
+
+The PE32 remap constructor at `420C40` allocates two DWORDs followed
+by the previous head pointer. The Go remap list uses the same two
+words and a native-width link. The polygon editor and map reader use
+the shared allocator for vertex arrays and editor data. Polygon
+teardown releases native and CRT owners through the existing flag.
+
+The cgo-disabled allocation test and strict polygon checks pass.
+The arena replay loads So_Lod and Bludeath and verifies the rendered
+light after the map switch. The Wizard matches five Chapter One
+screens and writes the map and player save through the active exit.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

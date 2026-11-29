@@ -4234,6 +4234,20 @@ Go 1.27.4 strict pointer tests passed the audio layouts, bank file/index
 lookup, and original sound-set parsers. The stock audio scenario opened
 Audio.idx and Audio.bag and matched 1,780 bank records and 1,004 definitions.
 
+### Native file search
+
+The ANSI find-data structure uses the original fixed-width file times,
+attributes, file size halves, and filename fields. Go enumerates the
+Unix asset patterns in sorted order, excludes implicit dot entries per path
+component, and retains each independent native-width search cursor. Windows
+uses the original platform FindFirstFileA and FindNextFileA calls.
+
+Go 1.27.4 strict tests passed the linked Unix entries, separate cursors,
+64-bit file length, legacy player save counts, filename ordering, pattern
+negation, and explicit dot components. The pattern test also ran with
+`CGO_ENABLED=0`. The dedicated legacy package cross-compiled these layouts
+on seven OS and architecture combinations.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

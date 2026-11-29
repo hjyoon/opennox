@@ -50,29 +50,6 @@ var (
 	dialogAudioDriver          ail.Driver
 )
 
-type _WIN32_FIND_DATAA = C.struct__WIN32_FIND_DATAA
-type WIN32_FIND_DATAA struct {
-	FileAttributes     uint32
-	ftCreationTime     C.FILETIME
-	ftLastAccessTime   C.FILETIME
-	ftLastWriteTime    C.FILETIME
-	nFileSizeHigh      uint32
-	nFileSizeLow       uint32
-	dwReserved0        uint32
-	dwReserved1        uint32
-	cFileName          [C.MAX_PATH]byte
-	cAlternateFileName [14]byte
-}
-
-const invalidFindFileHandle = ^uintptr(0)
-
-const findFileDataSize = unsafe.Sizeof(_WIN32_FIND_DATAA{})
-
-var _ [findFileDataSize - unsafe.Sizeof(WIN32_FIND_DATAA{})]byte
-var _ [unsafe.Sizeof(WIN32_FIND_DATAA{}) - findFileDataSize]byte
-
-func FindClose(h uintptr) { closeFileSearch(h) }
-
 //export sub_43E8E0
 func sub_43E8E0(_ C.int) {
 	if Sub_43F130 != nil {

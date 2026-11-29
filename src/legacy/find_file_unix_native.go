@@ -2,15 +2,10 @@
 
 package legacy
 
-/*
-#include <glob.h>
-#include "windows_compat.h"
-#include "cgo_const.h"
-*/
-import "C"
-
 import (
 	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"unsafe"
@@ -32,28 +27,28 @@ var findFileSearches = struct {
 
 func findFilePaths(pattern string) []string {
 	pattern = strings.TrimSuffix(ifs.Normalize(pattern), ".*")
-	input := CString(pattern)
-	defer StrFree(input)
-	var matches C.glob_t
-	if C.glob(input, C.GLOB_NOESCAPE, nil, &matches) != 0 {
-		C.globfree(&matches)
+	matches, err := filepath.Glob(strings.ReplaceAll(pattern, "[!", "[^"))
+	if err != nil {
 		return nil
 	}
-	defer C.globfree(&matches)
-
-	paths := make([]string, int(matches.gl_pathc))
-	for i, path := range unsafe.Slice(matches.gl_pathv, len(paths)) {
-		paths[i] = GoString(path)
-	}
-	return paths
+	slices.Sort(matches)
+	parts := strings.Split(filepath.Clean(pattern), "/")
+	return slices.DeleteFunc(matches, func(path string) bool {
+		for i, component := range strings.Split(path, "/") {
+			if strings.HasPrefix(component, ".") && (i >= len(parts) || !strings.HasPrefix(parts[i], ".")) {
+				return true
+			}
+		}
+		return false
+	})
 }
 
 func fillFindFileData(path string, entry *WIN32_FIND_DATAA) {
 	clear(unsafe.Slice((*byte)(unsafe.Pointer(entry)), int(unsafe.Sizeof(*entry))))
-	entry.FileAttributes = C.FILE_ATTRIBUTE_NORMAL
+	entry.FileAttributes = 0x80
 	if info, err := os.Stat(path); err == nil {
 		if info.IsDir() {
-			entry.FileAttributes = C.FILE_ATTRIBUTE_DIRECTORY
+			entry.FileAttributes = 0x10
 		}
 		size := uint64(info.Size())
 		entry.nFileSizeHigh = uint32(size >> 32)
@@ -106,19 +101,4 @@ func closeFileSearch(handle uintptr) int {
 	}
 	search.release()
 	return 1
-}
-
-//export compatFindFirstFileA
-func compatFindFirstFileA(pattern *C.nox_cgo_const_char, entry *C.WIN32_FIND_DATAA) C.HANDLE {
-	return C.HANDLE(FindFirstFileA((*byte)(unsafe.Pointer(pattern)), (*WIN32_FIND_DATAA)(unsafe.Pointer(entry))))
-}
-
-//export compatFindNextFileA
-func compatFindNextFileA(handle C.HANDLE, entry *C.WIN32_FIND_DATAA) C.int {
-	return C.int(FindNextFileA(uintptr(handle), (*WIN32_FIND_DATAA)(unsafe.Pointer(entry))))
-}
-
-//export compatFindClose
-func compatFindClose(handle C.HANDLE) C.int {
-	return C.int(closeFileSearch(uintptr(handle)))
 }

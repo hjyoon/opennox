@@ -3013,6 +3013,24 @@ team packet test checked the registered owner and its release. The
 macOS ARM64 FlagBall replay matched all three reference screens and
 observed both carrier hits and ball drops.
 
+### GUI animation callbacks
+
+The original animation tick calls its completion addresses at PE32
+offsets 56 and 60 after storing the final position and state. The
+class selection completion at `4A49A0` caches its continuation from
+offset 52, frees the animation, destroys the window, and calls the
+cached address. The Go dispatcher keeps that order and resolves
+28 installed callbacks by their existing addresses. These callbacks
+take no arguments and return a signed 32-bit value.
+
+The GUI package builds and runs its registered window and animation
+procedures with cgo disabled. Cgo builds can still invoke foreign
+window and animation callbacks through their original call signatures.
+The macOS ARM64 GUI suite and the focused macOS AMD64 and Linux ARM64,
+AMD64, and 386 callback tests passed without cgo. Both Windows test
+binaries cross-compiled. The strict C ABI tests and the menu Options
+and Input Settings lifecycle replay also passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

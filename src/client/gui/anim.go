@@ -5,7 +5,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 var (
@@ -13,7 +12,23 @@ var (
 
 	animList        *Anim
 	animGlobalState AnimState
+	animationProcs  = make(map[unsafe.Pointer]func() int32)
 )
+
+// RegisterAnimationProcC associates a legacy signed-int animation callback
+// address with its Go implementation.
+func RegisterAnimationProcC(addr unsafe.Pointer, proc func() int32) {
+	animationProcs[addr] = proc
+}
+
+// CallAnimationProc invokes a callback whose address was stored in an
+// animation record. The address can outlive the animation itself.
+func CallAnimationProc(addr unsafe.Pointer) int {
+	if proc := animationProcs[addr]; proc != nil {
+		return int(proc())
+	}
+	return callForeignAnimationProc(addr)
+}
 
 func SetAnimGlobalState(st AnimState) {
 	animGlobalState = st
@@ -129,11 +144,11 @@ func (a *Anim) Window() *Window {
 }
 
 func (a *Anim) Func12() int {
-	return ccall.CallIntVoid(a.Func12Ptr)
+	return CallAnimationProc(a.Func12Ptr)
 }
 
 func (a *Anim) Func13() int {
-	return ccall.CallIntVoid(a.Func13Ptr)
+	return CallAnimationProc(a.Func13Ptr)
 }
 
 func (a *Anim) doOut() {
@@ -170,7 +185,7 @@ func (a *Anim) doOut() {
 		a.SetState(AnimOutDone)
 		SetAnimGlobalState(AnimOutDone)
 		if a.FncDoneOutPtr != nil {
-			ccall.CallIntVoid(a.FncDoneOutPtr)
+			CallAnimationProc(a.FncDoneOutPtr)
 		}
 	}
 }
@@ -209,7 +224,7 @@ func (a *Anim) doIn() {
 		a.SetState(AnimInDone)
 		SetAnimGlobalState(AnimInDone)
 		if a.FncDoneInPtr != nil {
-			ccall.CallVoidVoid(a.FncDoneInPtr)
+			callForeignAnimationDoneIn(a.FncDoneInPtr)
 		}
 		FocusMainBg()
 	}

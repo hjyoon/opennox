@@ -10,7 +10,6 @@ import "C"
 
 import (
 	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 var shellInputAnimation *gui.Anim
@@ -69,7 +68,7 @@ func sub_4CBBB0() C.int {
 	shellInputAnimation.Free()
 	shellInputAnimation = nil
 	shellInputBindings.destroy()
-	ccall.CallIntVoid(next)
+	gui.CallAnimationProc(next)
 	return 1
 }
 

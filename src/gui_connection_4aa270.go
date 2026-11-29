@@ -8,7 +8,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 const connectionState4AA270 = gui.StateID(400)
@@ -150,7 +149,7 @@ func connectionOutDone4AA490() int {
 	winConnection4AA270 = nil
 	st.free()
 	if next != nil {
-		ccall.CallIntVoid(next)
+		gui.CallAnimationProc(next)
 	}
 	return 1
 }

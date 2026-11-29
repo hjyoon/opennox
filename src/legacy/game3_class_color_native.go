@@ -62,7 +62,6 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -127,7 +126,7 @@ func sub_4A49A0() C.int {
 	classSelectAnimation = nil
 	classSelectRoot = nil
 	classSelectNext = nil
-	ccall.CallIntVoid(done)
+	gui.CallAnimationProc(done)
 	return 1
 }
 
@@ -236,7 +235,7 @@ func sub_4A6C90() C.int {
 	clear(colorSelectSwatches[:])
 	clear(colorSelectPreviewControls[:])
 	if done != nil {
-		ccall.CallIntVoid(done)
+		gui.CallAnimationProc(done)
 	} else {
 		C.nox_client_resetScreenParticles_431510()
 		nox_gui_draw()
@@ -719,7 +718,7 @@ func sub_4AB0C0() C.int {
 	optionsAnimation = nil
 	optionsRoot = nil
 	clear(optionsAudioChecks[:])
-	ccall.CallIntVoid(done)
+	gui.CallAnimationProc(done)
 	return 1
 }
 

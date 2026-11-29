@@ -37,5 +37,8 @@ func (r *Funcs[F]) Get(cfnc unsafe.Pointer) F {
 	if ok {
 		return fnc
 	}
+	if r.wrap == nil {
+		panic("unregistered native callback")
+	}
 	return r.wrap(cfnc)
 }

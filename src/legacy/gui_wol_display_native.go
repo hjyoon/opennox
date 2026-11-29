@@ -14,7 +14,6 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 //export sub_437320
@@ -71,7 +70,7 @@ func sub_438330() C.int {
 		nox_client_guiXxx_43A9D0()
 	}
 	if callback != nil {
-		ccall.CallIntVoid(callback)
+		gui.CallAnimationProc(callback)
 	}
 	return 1
 }

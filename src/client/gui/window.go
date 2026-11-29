@@ -19,26 +19,10 @@ type nativeWindowProc func(win *Window, event int, a, b uintptr) uintptr
 type nativeWindowTooltip func(win *Window, draw *WindowData, pos uintptr)
 
 var (
-	windowProcs = ccall.NewFuncs(func(fnc unsafe.Pointer) nativeWindowProc {
-		return func(win *Window, event int, a, b uintptr) uintptr {
-			return uintptr(uint32(ccall.CallWindowProc(fnc, win.C(), event, a, b)))
-		}
-	})
-	windowInitializers = ccall.NewFuncs(func(fnc unsafe.Pointer) nativeWindowProc {
-		return func(win *Window, event int, a, b uintptr) uintptr {
-			return ccall.CallUPtrPtrIntUPtr2(fnc, win.C(), event, a, b)
-		}
-	})
-	windowDraws = ccall.NewFuncs(func(fnc unsafe.Pointer) WindowDrawFunc {
-		return func(win *Window, draw *WindowData) int {
-			return ccall.CallWindowDraw(fnc, win.C(), draw.C())
-		}
-	})
-	windowTooltips = ccall.NewFuncs(func(fnc unsafe.Pointer) nativeWindowTooltip {
-		return func(win *Window, draw *WindowData, pos uintptr) {
-			ccall.CallWindowTooltip(fnc, win.C(), draw.C(), pos)
-		}
-	})
+	windowProcs        = ccall.NewFuncs(wrapWindowProc)
+	windowInitializers = ccall.NewFuncs(wrapWindowInitializer)
+	windowDraws        = ccall.NewFuncs(wrapWindowDraw)
+	windowTooltips     = ccall.NewFuncs(wrapWindowTooltip)
 )
 
 // RegisterWindowProcC associates an exported C address with its Go procedure.

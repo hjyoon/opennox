@@ -5003,6 +5003,12 @@ edges, signed grid cells, placement offsets and paired waypoint links.
 Strict adjacent reservation, wall junction, room connection, and native
 orientation tests passed.
 
+### Go floor and edge tile selection
+
+The generator now reads the shared tile and edge definitions and keeps
+the original selection, variation, and NONE sentinel slots. Strict
+native tile scratch and floor brush tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

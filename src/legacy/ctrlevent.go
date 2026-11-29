@@ -30,11 +30,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-type CtrlEventHandler interface {
-	Reset()
-	Sub_42E8E0_go(key keybind.Event, a2 int) string
-}
-
 var (
 	Nox_client_parseConfigHotkeysLine_42CF50 func(s string) int
 )

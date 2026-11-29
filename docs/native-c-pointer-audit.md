@@ -3211,6 +3211,21 @@ names. The remaining errors include the audio backend and inventory
 transfer dependencies. The cgo server starts on So_Beach, switches
 to Estate, Trilevel, and Estate, and exits through the console.
 
+### Client service and image reference declarations
+
+The client, renderer, and input interfaces and the image reference
+records now build independently of the C video-bag and input exports.
+The image reference keeps the 32-byte name, 64-byte alternate name,
+and pointer at offset 96. Its size is 104 on 32-bit builds and 112 on
+64-bit builds.
+
+The Go declarations build with cgo disabled on all seven release
+targets. The macOS ARM64 test passes name truncation, pointer round
+trips, and live frame access with `checkptr=2`. The rendered client
+passes the strict quest, cursor, and input tests. The Options replay
+passes 226 checks, and Solo Quest reaches its second stage through
+the stock exit.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

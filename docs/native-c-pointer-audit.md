@@ -4917,6 +4917,14 @@ fields, spell enumeration, and the merge-rate and x87-compatible float
 inputs. The encrypted integration and condition tests passed. Optimized
 and unoptimized archived theme and spell-name cases also passed.
 
+### Go map generation theme and allocation graph
+
+Go loads the encrypted theme and owns its decor, choice, prefab, and
+item-set records. Layouts, token links, copied entry ownership, weights,
+and partially published item sets match the archived contracts. Strict
+Go 1.27.4 tests pass for the encrypted parser, native decor graph,
+prefab ordering, and item modifiers.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

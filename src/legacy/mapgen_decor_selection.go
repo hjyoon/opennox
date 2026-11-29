@@ -10,8 +10,6 @@ import (
 	"unsafe"
 )
 
-type mapgenDecorSettings [8]C.int
-
 func mapgenDecorSettingsAt(raw *C.uint8_t, index int) *mapgenDecorSettings {
 	theme := (*[mapgenThemeWordCount]C.int)(unsafe.Pointer(raw))
 	return (*mapgenDecorSettings)(unsafe.Pointer(&theme[index]))

@@ -16,31 +16,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const (
-	mapgenPrefabNorth5262F0 = iota
-	mapgenPrefabSouth5262F0
-	mapgenPrefabEast5262F0
-	mapgenPrefabWest5262F0
-	mapgenPrefabDirections5262F0
-)
-
-type mapgenPrefabFloatPoint5262F0 struct {
-	x float32
-	y float32
-}
-
-type mapgenPrefabIntPoint5262F0 struct {
-	x int32
-	y int32
-}
-
-type mapgenPrefabExit5262F0 struct {
-	x       int32
-	y       int32
-	count   int32
-	present int32
-}
-
 type mapgenPrefabAnalyzeDeps5262F0[T comparable] struct {
 	lookup      func() int32
 	storeIndex  func(int32)

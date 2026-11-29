@@ -11,31 +11,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// The choice and foreach lists are stored in the original fixed-width format.
-// The list links are registry tokens, and object links use native pointers.
-type mapGenChoiceEntry struct {
-	kind uint32
-	name [60]byte
-}
-
-type mapGenChoiceRecord struct {
-	weight int32
-	items  [32]mapGenChoiceEntry
-	count  int32
-	next   uint32
-}
-
-type mapGenForeachRecord struct {
-	typeID  uint32
-	choices uint32
-	next    uint32
-}
-
-var (
-	_ [2060]byte = [unsafe.Sizeof(mapGenChoiceRecord{})]byte{}
-	_ [12]byte   = [unsafe.Sizeof(mapGenForeachRecord{})]byte{}
-)
-
 type mapGenChoiceSetup struct {
 	weaponRef   uint32
 	weaponCount int32
@@ -154,10 +129,6 @@ func nox_xxx_mapgen_521FE0(theme *C.uint8_t, holder *C.nox_object_t, choices C.u
 			mapGenAttachInventory522300(holder, item)
 		},
 	})
-}
-
-func mapGenForeachLookup(ref uintptr) *mapGenForeachRecord {
-	return (*mapGenForeachRecord)(resolveMapgenPointer(uintptr(ref)))
 }
 
 //export nox_mapgenFindForeachChoicesNative_521C60

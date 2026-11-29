@@ -1,0 +1,111 @@
+package legacy
+
+import (
+	"unsafe"
+)
+
+const (
+	mapgenPrefabNorth5262F0 = iota
+	mapgenPrefabSouth5262F0
+	mapgenPrefabEast5262F0
+	mapgenPrefabWest5262F0
+	mapgenPrefabDirections5262F0
+)
+
+type mapgenPrefabFloatPoint5262F0 struct {
+	x float32
+	y float32
+}
+
+type mapgenPrefabIntPoint5262F0 struct {
+	x int32
+	y int32
+}
+
+type mapgenPrefabExit5262F0 struct {
+	x       int32
+	y       int32
+	count   int32
+	present int32
+}
+
+type mapgenThemePrefabRecord struct {
+	name           [60]byte
+	width, height  float32
+	areaIndex      int32
+	required       uint32
+	placed         uint32
+	markers        [mapgenPrefabDirections5262F0]mapgenPrefabExit5262F0
+	maxMarkerCount uint32
+	room           uint32
+	foreach        uint32
+	next           uint32
+}
+
+var (
+	_ [160]byte = [unsafe.Sizeof(mapgenThemePrefabRecord{})]byte{}
+	_ [76]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.placed)]byte{}
+	_ [80]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.markers)]byte{}
+	_ [144]byte = [unsafe.Offsetof(mapgenThemePrefabRecord{}.maxMarkerCount)]byte{}
+	_ [148]byte = [unsafe.Offsetof(mapgenThemePrefabRecord{}.room)]byte{}
+)
+
+func mapgenResolveThemePrefab(token legacyUint32) *mapgenThemePrefabRecord {
+	return (*mapgenThemePrefabRecord)(resolveMapgenPointer(uintptr(token)))
+}
+
+func mapgenReadThemePrefabEntry(theme *[mapgenThemeWordCount]legacyUint32, file unsafe.Pointer) *mapgenThemePrefabRecord {
+	scratch := mapgenTokenScratch()
+	if theme == nil || file == nil || mapgenReadToken(file, scratch) == 0 {
+		return nil
+	}
+	record, token := mapgenAllocateDecorRecord(uintptr(unsafe.Sizeof(mapgenThemePrefabRecord{})))
+	if record == nil {
+		return nil
+	}
+	prefab := (*mapgenThemePrefabRecord)(record)
+	if !copyMapgenName(prefab.name[:], mapgenDecorStringPointer(unsafe.Pointer(scratch))) {
+		mapgenReleaseDecorRecord(record)
+		return nil
+	}
+	prefab.next = uint32(theme[20])
+	theme[20] = token
+	theme[21]++
+	return prefab
+}
+
+func mapgenReadThemePrefab(raw *mapgenDecorByte, file unsafe.Pointer) legacyInt32 {
+	if raw == nil || file == nil {
+		return 0
+	}
+	theme := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(raw))
+	scratch := mapgenTokenScratch()
+	var current *mapgenThemePrefabRecord
+	required := false
+	for mapgenReadToken(file, scratch) != 0 {
+		switch mapgenUppercaseToken(mapgenDecorStringPointer(unsafe.Pointer(scratch))) {
+		case "END":
+			return 1
+		case "MUST_OCCUR":
+			required = true
+		case "AREAMAP":
+			current = mapgenReadThemePrefabEntry(theme, file)
+			if current == nil {
+				return 0
+			}
+			current.required = uint32(bool2int(required))
+			required = false
+		case "FOREACH":
+			if current == nil {
+				return 0
+			}
+			entry, token := mapgenReadForeach(file)
+			if entry == nil {
+				return 0
+			}
+			entry.next = current.foreach
+			current.foreach = uint32(token)
+		}
+	}
+	return 0
+}

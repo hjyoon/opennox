@@ -9,7 +9,6 @@ import (
 var (
 	Sub_4FC670                         func(value int32) int32
 	Nox_xxx_playerExecuteAbil_4FBB70   func(cu *server.Object, a2 int)
-	Sub_4FC0B0                         func(a1 *server.Object, a2 int32)
 	Sub_4FC300                         func(cu *server.Object, a2 int32)
 	Nox_xxx_abilityGetName_0_425260    func(ca int) string
 	Nox_xxx_abilityCooldown_4252D0     func(ca int) int

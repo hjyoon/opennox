@@ -4055,6 +4055,15 @@ references across 113 names.
   unit. The native contract and ABI tests passed. The stock Quest
   death scenario completed its respawn and game-over paths.
 
+### Unit damage and monster death services
+
+- Damage clearing dispatches the harpoon break, solo reward, and
+  monster death paths directly in Go. Shadow removal retains the live
+  object links and clears the same object flags and fields.
+- The existing monster-death and damage-clear contracts passed for
+  the harpoon, zero-health, deletion, observer, and quest reward
+  cases. Both public C entries still call the same implementations.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

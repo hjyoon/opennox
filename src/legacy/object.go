@@ -39,7 +39,6 @@ static uintptr_t nox_test_npcSetItemEquipFlags_resultOffset(nox_object_t* obj, n
 */
 import "C"
 import (
-	"container/list"
 	"image"
 	"unsafe"
 
@@ -667,35 +666,10 @@ func Sub_528990(a1 *server.Object) {
 	sub_528990(asObjectC(a1))
 }
 
-var shadowObjects = list.New()
-
-func Nox_xxx_unitNewAddShadow_4DA9A0(obj *server.Object) {
-	if obj.ObjFlags.HasAny(object.FlagShadow | object.FlagTransient) {
-		return
-	}
-	shadowObjects.PushFront(obj)
-	obj.Field117, obj.Field118 = 0, 0
-	obj.ObjFlags |= object.FlagShadow
-}
-
 //export nox_xxx_unitNewAddShadow_4DA9A0
 func nox_xxx_unitNewAddShadow_4DA9A0(obj *nox_object_t) *C.uint32_t {
 	Nox_xxx_unitNewAddShadow_4DA9A0(asObjectS(obj))
 	return (*C.uint32_t)(unsafe.Pointer(obj))
-}
-
-func Nox_xxx_action_4DA9F0(obj *server.Object) {
-	if !obj.ObjFlags.Has(object.FlagShadow) {
-		return
-	}
-	obj.ObjFlags &^= object.FlagShadow
-	for link := shadowObjects.Front(); link != nil; link = link.Next() {
-		if link.Value == obj {
-			shadowObjects.Remove(link)
-			break
-		}
-	}
-	obj.Field117, obj.Field118 = 0, 0
 }
 
 //export nox_xxx_action_4DA9F0

@@ -16,9 +16,8 @@ import (
 )
 
 var (
-	Nox_xxx_harpoonBreakForPlr_537520 func(u *server.Object)
-	Nox_xxx_collideHarpoon_4EB6A0     func(a1c *server.Object, a2c *server.Object, collision *types.Pointf)
-	Nox_xxx_updateHarpoon_54F380      func(a1c *server.Object)
+	Nox_xxx_collideHarpoon_4EB6A0 func(a1c *server.Object, a2c *server.Object, collision *types.Pointf)
+	Nox_xxx_updateHarpoon_54F380  func(a1c *server.Object)
 )
 
 var harpoonCollideCall4EB6A0 = func(source, target *server.Object, collision unsafe.Pointer) {

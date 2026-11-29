@@ -37,7 +37,6 @@ var (
 	Nox_xxx_playerGetPossess_4DDF30      func(cplayer *server.Object) *server.Object
 	Nox_xxx_playerGoObserver_4E6860      func(pl *server.Player, a2 int, a3 int) int
 	Nox_xxx_playerLeaveObserver_0_4E6AA0 func(pl *server.Player)
-	Nox_xxx_playerObserveClear_4DDEF0    func(cplayer *server.Object)
 	Nox_xxx_playerObserveMonster_4DDE80  func(cplayer, cunit *server.Object)
 )
 

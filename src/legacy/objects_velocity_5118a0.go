@@ -40,7 +40,7 @@ func defaultObjectsVelocityRuntime5118A0() server.ObjectsVelocityRuntime5118A0 {
 			return int32(C.nox_xxx_testUnitBuffs_4FF350(asObjectC(o), C.int32_t(buff)))
 		},
 		Trace: func(ray *types.Rectf, flags byte) int32 {
-			return int32(C.nox_xxx_mapTraceRay_535250((*C.float4)(unsafe.Pointer(ray)), nil, nil, C.char(flags)))
+			return int32(bool2int(GetServer().S().MapTraceRay(ray.Min, ray.Max, server.MapTraceFlags(flags))))
 		},
 		Tile: func(point *types.Pointf) int32 {
 			return int32(C.nox_xxx_tileNFromPoint_411160((*C.float2)(unsafe.Pointer(point))))

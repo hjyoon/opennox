@@ -17,6 +17,17 @@ func newMapgenWallTestState(t *testing.T) (*server.Server, *uint32) {
 	t.Helper()
 	InitBlobData()
 	srv := newMapgenTestWallGrid(t)
+	readEmptyWallTestDefinition(t, srv)
+	tile, direction := memmap.PtrUint32(0x973F18, 35948), memmap.PtrUint32(0x973F18, 35952)
+	previousTile, previousDirection := *tile, *direction
+	t.Cleanup(func() { *tile, *direction = previousTile, previousDirection })
+	*tile = 0
+	t.Cleanup(cfixture.DisableMapgenWallFixtureModes())
+	return srv, direction
+}
+
+func readEmptyWallTestDefinition(t *testing.T, srv *server.Server) {
+	t.Helper()
 	// An empty wall definition has a 40-byte aligned header and zero sprites per direction.
 	size := 40 + 8*int(server.WallDirLeftHalfArrowUp-server.WallDirUp+1)
 	data, _ := alloc.Make([]byte{}, size+4)
@@ -26,13 +37,6 @@ func newMapgenWallTestState(t *testing.T) (*server.Server, *uint32) {
 	if err := srv.Walls.ReadWall(file); err != nil {
 		t.Fatal(err)
 	}
-
-	tile, direction := memmap.PtrUint32(0x973F18, 35948), memmap.PtrUint32(0x973F18, 35952)
-	previousTile, previousDirection := *tile, *direction
-	t.Cleanup(func() { *tile, *direction = previousTile, previousDirection })
-	*tile = 0
-	t.Cleanup(cfixture.DisableMapgenWallFixtureModes())
-	return srv, direction
 }
 
 func TestMapgenWallStripsNative(t *testing.T) {

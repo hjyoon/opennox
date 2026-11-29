@@ -28,8 +28,7 @@ func circleCollisionRuntimeNative550D00() server.CircleCollisionRuntime550D00 {
 	return server.CircleCollisionRuntime550D00{
 		PushScale: collisionPushScaleNative550F80, RandomDirection: circleCollisionDirection550D00,
 		Trace: func(first, second types.Pointf) bool {
-			ray := C.float4{field_0: C.float(first.X), field_4: C.float(first.Y), field_8: C.float(second.X), field_C: C.float(second.Y)}
-			return C.nox_xxx_mapTraceRay_535250(&ray, nil, nil, 0) != 0
+			return GetServer().S().MapTraceRay(first, second, 0)
 		},
 		AddCollision: func(first, second *server.Object, normal types.Pointf) {
 			Nox_xxx_collSysAddCollision_548630(first, uintptr(second.CObj()), normal)

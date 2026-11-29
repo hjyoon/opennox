@@ -2935,6 +2935,38 @@ emulation. The asset view used video bags from the owned installation
 with byte-matching indexes.
 [Release build and archives](https://github.com/hjyoon/opennox/actions/runs/46278908001)
 
+The Linux 386 archive's separate dedicated server run also passed
+the three map transitions and quit under QEMU. The Warrior and
+Conjurer Chapter One client replays on that archive each matched six
+reference screens.
+
+### Map ray grid result
+
+The `535250` C entry returns the hit grid as two 32-bit signed words.
+The previous cast to `*image.Point` wrote two native Go integers.
+On macOS ARM64 the new regression test reproduced a hit at `(10,12)`
+as the C grid `(10,0)` followed by overwritten guard words `(12,0)`.
+The entry now copies each component into its own C field when the
+native ray finds a wall. Clear rays and invalid starts preserve both
+caller outputs.
+
+The installed `GAME.EXE` writes the two grid words at offsets 0 and 4.
+The PE32 replay ran the entry with a controlled wall-query service
+and passed 12 cases covering the four combinations of optional
+outputs on a hit, a clear ray, and an invalid start. The matching
+Go regression uses a live wall index and guards around the C grid.
+Circle collisions, velocity updates, and monster dodge probes now
+call the typed Go ray service directly.
+
+The macOS ARM64 client's symbol table retains the public C entry.
+The Go-to-C call stub for the ray entry is absent. The client passed
+18 Chapter One screen checks and the Warrior charge collision and
+secret-wall replays. The wall replay checked the closed wall, opening
+sound, and passage after opening. The strict engine, legacy, and
+server checks passed 20 tests each on macOS ARM64 and Linux ARM64
+and 21 tests under Linux 386 QEMU. The additional x87 check runs
+on Linux 386.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

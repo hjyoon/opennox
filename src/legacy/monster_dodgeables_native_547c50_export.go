@@ -24,7 +24,8 @@ func monsterDodgeRuntime547C50() monsterDodgeOriginalRuntime547C50 {
 		RandomFloat: func(min, max float32) float64 { return GetServer().S().RandomFloat416030(min, max) },
 		RandomInt:   func(min, max int) int { return GetServer().S().Rand.Logic.IntClamp(min, max) },
 		Trace: func(ray *[4]float32, flags uint32) int {
-			return int(C.nox_xxx_mapTraceRay_535250((*C.float4)(unsafe.Pointer(ray)), nil, nil, C.char(flags)))
+			from, to := types.Ptf(ray[0], ray[1]), types.Ptf(ray[2], ray[3])
+			return bool2int(GetServer().S().MapTraceRay(from, to, server.MapTraceFlags(flags)))
 		},
 		Obstacles: func(unit *server.Object, ray *[4]float32) int {
 			return int(C.nox_xxx_mapTraceObstacles_50B580((*C.nox_object_t)(unsafe.Pointer(unit)), (*C.float4)(unsafe.Pointer(ray))))

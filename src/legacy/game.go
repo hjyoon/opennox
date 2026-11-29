@@ -176,11 +176,13 @@ func nox_xxx_mapTraceRay_535250(a1 *C.float4, a2 *C.float2, a3 *C.int2, a4 C.cha
 	p1 := (*types.Pointf)(unsafe.Pointer(&a1.field_0))
 	p2 := (*types.Pointf)(unsafe.Pointer(&a1.field_8))
 	outPos := (*types.Pointf)(unsafe.Pointer(a2))
-	outGrid := (*image.Point)(unsafe.Pointer(a3))
-	if GetServer().S().MapTraceRayAt(*p1, *p2, outPos, outGrid, server.MapTraceFlags(a4)) {
-		return int32(1)
+	// A hit cell is always in bounds. A clear ray or invalid start leaves it unset.
+	hitCell := image.Pt(-1, -1)
+	clear := GetServer().S().MapTraceRayAt(*p1, *p2, outPos, &hitCell, server.MapTraceFlags(a4))
+	if a3 != nil && hitCell.X >= 0 {
+		a3.field_0, a3.field_4 = C.int(hitCell.X), C.int(hitCell.Y)
 	}
-	return int32(0)
+	return int32(bool2int(clear))
 }
 
 //export nox_xxx_mapTraceObstacles_50B580

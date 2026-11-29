@@ -20,7 +20,6 @@ import (
 var (
 	Nox_xxx_collideDeathBall_4E9E90 func(a1, a2 *server.Object, pos *types.Pointf)
 	Nox_xxx_castCounterSpell_52BBB0 func(cspl spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int
-	Nox_xxx_changeOwner_52BE40      func(a1, a2 *server.Object)
 )
 
 func init() {

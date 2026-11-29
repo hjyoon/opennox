@@ -371,10 +371,6 @@ func Sub_43AF50() {
 	Set_dword_5d4594_2650652(0)
 }
 
-func Nox_server_testTwoPointsAndDirection_4E6E50(p1 types.Pointf, dir int16, p2 types.Pointf) int {
-	return int(twoPointsAndDirection4E6E50(p1, int32(dir), p2))
-}
-
 func Sub_44E560() unsafe.Pointer {
 	return unsafe.Pointer(C.sub_44E560())
 }

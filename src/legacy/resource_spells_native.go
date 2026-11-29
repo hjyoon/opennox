@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
@@ -36,7 +37,7 @@ func resourceSpellDefaultDeps52BF20() resourceSpellDeps52BF20 {
 		},
 		hp:        Nox_xxx_unitGetHP_4EE780,
 		maximumHP: Nox_xxx_unitGetMaxHP_4EE7A0,
-		cost:      nox_xxx_spellManaCost_4249A0,
+		cost:      spellManaCost4249A0,
 		recharge: func(unit *server.Object, amount int32) {
 			// The recharge callee consumes the signed low word of the slot.
 			playerManaRechargeCall4FD030(unit, int16(amount))
@@ -57,7 +58,7 @@ func resourceSpellDefaultDeps52BF20() resourceSpellDeps52BF20 {
 		},
 		convert:  resourceSpellFloatToInt52DD50,
 		adjustHP: unitAdjustHPCall4EE460,
-		sound:    nox_xxx_spellGetAud44_424800,
+		sound:    spellAudio424800,
 		audio: func(id int32, unit *server.Object) {
 			GetServer().S().Audio.EventObj(sound.ID(id), unit, 0, 0)
 		},
@@ -131,4 +132,12 @@ func resourceLesserHeal52DD50(spellID int32, second, caster *server.Object, arg 
 	id := deps.sound(spellID, 1)
 	deps.audio(id, audioTarget)
 	return 1
+}
+
+func spellManaCost4249A0(id, level int32) int32 {
+	return int32(GetServer().S().Spells.ManaCost(spell.ID(id), int(level)))
+}
+
+func resourceSpellFloatToInt52DD50(value float32) int32 {
+	return server.X87TruncateSignedDWORD419A70(value)
 }

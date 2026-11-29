@@ -56,7 +56,6 @@ var (
 	Nox_xxx_unitDoSummonAt_5016C0              func(typID int32, pos *types.Pointf, owner *server.Object, dir uint8) *server.Object
 	Sub_4E71F0                                 func(obj *server.Object)
 	Nox_bomberDead_54A150                      func(obj *server.Object) int
-	Nox_xxx_dieGlyph_54DF30                    func(obj *server.Object)
 	Nox_xxx_collideGlyph_4E9A00                func(obj, obj2 *server.Object, collision unsafe.Pointer)
 	objectNPCWeaponEquipFlags                  = func(item *server.Object) uint32 {
 		return GetServer().S().Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)
@@ -781,10 +780,6 @@ func Sub_4E7680(a1 *server.Object) *server.Object {
 func Nox_xxx_drop_4ED790(a1 *server.Object, a2 *server.Object, pos types.Pointf) int {
 	return int(objectDropDispatchCall4ED790(a1, a2, &pos))
 }
-func Nox_xxx_dropAllItems_4EDA40(a1 *server.Object) {
-	_ = dropAllItemsCall4EDA40(a1)
-}
-
 func Get_nox_objectDropAudEvent_4EE2F0() unsafe.Pointer {
 	return C.nox_objectDropAudEvent_4EE2F0
 }

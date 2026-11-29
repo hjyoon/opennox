@@ -135,9 +135,7 @@ func nox_xxx_spellByTitle_424960(ctitle *wchar2_t) int32 {
 
 //export nox_xxx_spellManaCost_4249A0
 func nox_xxx_spellManaCost_4249A0(ind_cgo, a2_cgo int32) int32 {
-	ind := int(ind_cgo)
-	a2 := int(a2_cgo)
-	return int32(GetServer().S().Spells.ManaCost(spell.ID(ind), a2))
+	return spellManaCost4249A0(ind_cgo, a2_cgo)
 }
 
 //export nox_xxx_spellPhonemes_424A20

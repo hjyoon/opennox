@@ -3913,6 +3913,22 @@ references across 113 names.
   Ordinary Quest summons, Charm, and Pixie Swarm survived through the active
   stage and were removed from world, owner, and draw lists on stage transition.
 
+### Native spell service bindings
+
+- Lesser Heal at GAME.EXE `0052DD50` calls the mana-cost, signed x87 conversion,
+  and spell-audio entries at `004249A0`, `00419A70`, and `00424800`.
+  The Go spell runtime calls those implementations directly. The original C
+  entry points still exercise the same fixed-width argument conversions.
+- Telekinesis applies its buff directly with the same DWORD, short and byte
+  fields. Cleansing Flame keeps the registered update identity in C builds
+  and uses a distinct Go identity in Go-only builds. Fumble inventory drops,
+  inversion owner changes, directional classification, and glyph detonation
+  use the engine's existing typed services.
+- Native ABI, original C, and runtime composition tests passed with strict Go
+  pointer checking. Stock Telekinesis moved the hand at levels one through
+  five and on NPC casts, then removed its object and buff. Cleansing Flame
+  created 48 flames in each of seven stock cases and verified final cleanup.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

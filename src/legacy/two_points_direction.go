@@ -54,3 +54,7 @@ func twoPointsAndDirection4E6E50(a types.Pointf, dir int32, b types.Pointf) int3
 	sector := pointDirection4E6CE0(a, b)
 	return int32(twoPointsDirectionResults4E6E50[row][sector])
 }
+
+func Nox_server_testTwoPointsAndDirection_4E6E50(p1 types.Pointf, dir int16, p2 types.Pointf) int {
+	return int(twoPointsAndDirection4E6E50(p1, int32(dir), p2))
+}

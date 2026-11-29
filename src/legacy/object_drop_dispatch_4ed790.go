@@ -33,3 +33,13 @@ func ObjectDropDispatchCall4ED790(
 ) int32 {
 	return objectDropDispatchCall4ED790(owner, item, point)
 }
+
+func Nox_xxx_dropAllItems_4EDA40(a1 *server.Object) {
+	_ = dropAllItemsCall4EDA40(a1)
+}
+
+func dropAllItemsCall4EDA40(owner *server.Object) int32 {
+	return GetServer().S().DropAllItems4EDA40(owner, server.DropAllItemsRuntime4EDA40{
+		Dispatch: objectDropDispatchCall4ED790,
+	})
+}

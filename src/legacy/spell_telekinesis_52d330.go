@@ -13,7 +13,7 @@ func castTelekinesisNative52D330(id spell.ID, second, owner, caster *server.Obje
 		CreateAt: func(hand, target *server.Object, point types.Pointf) {
 			outer.CreateObjectAt(hand, target, point)
 		},
-		BuffApply: buffApplyExportCall4FF380,
+		BuffApply: buffApplyCall4FF380,
 	}))
 }
 

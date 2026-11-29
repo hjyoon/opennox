@@ -5009,6 +5009,13 @@ The generator now reads the shared tile and edge definitions and keeps
 the original selection, variation, and NONE sentinel slots. Strict
 native tile scratch and floor brush tests passed.
 
+### Go floor brush, flood fill, and subtile records
+
+The brush writes the Go tile grid and its native-width subtile lists.
+The flood fill retains its 500-entry worklist, overflow marker, layer
+rules and original variation table. Strict brush ABI, repeatability,
+room floor and scratch tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

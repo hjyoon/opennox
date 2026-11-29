@@ -4148,6 +4148,18 @@ and player equip/dequip dispatch. The stock hosted armor and weapon scenarios
 verified pickup and mouse-driven drop in server and client inventories. The
 FireProtect1 sword scenario verified equip and removal through live input.
 
+### Equipment durability damage
+
+Weapon and armor durability use the same Go damage, scalar-modifier, and
+health-report services. The five stock defend slots resolve through their
+registered identities. The C entry points keep their original argument
+types, and only the existing 32-bit C path accepts foreign callback pointers.
+
+Go 1.27.4 with `cgocheck2` and `checkptr=2` passed the linked durability
+entry, original startup precision fixtures, x87 rounding, carry accumulation,
+and health-band refresh decisions. The stock spider/shield and Fireball
+scenarios passed through the live server and client damage paths.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

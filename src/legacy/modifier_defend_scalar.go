@@ -26,3 +26,12 @@ func applyModifierDefendScalar(callback unsafe.Pointer, effect *server.ModifierE
 	}
 	return true
 }
+
+func isModifierDefendScalar(callback unsafe.Pointer) bool {
+	for _, known := range modifierDefendScalarIDs {
+		if callback == known {
+			return true
+		}
+	}
+	return false
+}

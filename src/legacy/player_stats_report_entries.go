@@ -11,7 +11,6 @@ import (
 
 	"github.com/opennox/libs/noxnet/netmsg"
 
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -74,32 +73,7 @@ func nox_xxx_itemDestroyed_4E1650(recipient C.int, item *nox_object_t, before, a
 	return C.intptr_t(bucket)
 }
 
-func itemHealthReportDecision4E1650(item *server.Object, before, after uint16) (int, bool) {
-	if noxflags.HasGame(noxflags.GameModeCoop) {
-		return 0, true
-	}
-	oldBucket := itemHealthBucket57B190(before, item.HealthData.Max)
-	newBucket := itemHealthBucket57B190(after, item.HealthData.Max)
-	return newBucket, oldBucket != newBucket
-}
-
 //export sub_57B190
 func sub_57B190(current, maximum C.ushort) C.int {
 	return C.int(itemHealthBucket57B190(uint16(current), uint16(maximum)))
-}
-
-func itemHealthBucket57B190(current, maximum uint16) int {
-	// The original compares against exact binary halves and quarters.
-	switch {
-	case maximum == 0:
-		return 4
-	case current == maximum:
-		return 0
-	case 2*uint32(current) >= uint32(maximum):
-		return 1
-	case 4*uint32(current) >= uint32(maximum):
-		return 2
-	default:
-		return 3
-	}
 }

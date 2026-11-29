@@ -213,22 +213,6 @@ func defaultDamageWorldRuntime4E0B30(s *server.Server) server.DefaultDamageWorld
 	}
 }
 
-func reportItemHealthNative4E1650(s *server.Server, owner, item *server.Object, before, after uint16) {
-	if s == nil || owner == nil || item == nil || item.HealthData == nil ||
-		!owner.ObjClass.Has(object.ClassPlayer) || owner.UpdateData == nil {
-		return
-	}
-	player := owner.UpdateDataPlayer().Player
-	if player == nil || s.NetSendPacketXxx == nil {
-		return
-	}
-	if _, report := itemHealthReportDecision4E1650(item, before, after); !report {
-		return
-	}
-	packet := server.BuildShopItemHealthPacket4D87A0(item)
-	s.NetSendPacketXxx1(player.Index(), packet[:], nil, 0)
-}
-
 //export nox_server_handler_PlayerDamage_4E17B0
 func nox_server_handler_PlayerDamage_4E17B0(
 	targetp, sourcep, weaponp *nox_object_t,

@@ -3775,6 +3775,23 @@ replay verifies 54 ambient types, continuous and random-delay
 playback, and range and drawable cleanup. The cgo-disabled
 server reports 157 unresolved references across 140 names.
 
+### Settings text and rate services
+
+The original settings reader at `409494` requests one byte and
+checks the error latch at `40949A`. The Go reader uses the same
+token and comparison rules. Bounded case-insensitive comparison
+keeps the C host locale fold where the C entry is available.
+The standalone Go build folds ASCII. The rate update notifies
+through the existing reliable Go server transport.
+
+The cgo-disabled comparison test covers NUL termination,
+zero length, and bounded ordering. Strict named bitmask and
+settings tests pass plain and encrypted files, original byte
+spans, flag masks, and rate observer order. The hosted Advanced
+Server Options replay verifies the checkboxes, radio group,
+and editable setting. The cgo-disabled server reports 151
+unresolved references across 136 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

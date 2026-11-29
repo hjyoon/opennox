@@ -26,7 +26,7 @@ func namedBitmaskCompare4239C0(a, b unsafe.Pointer) int32 {
 	if o := namedBitmaskObserved423930; o != nil && o.Compare != nil {
 		return o.Compare(a, b)
 	}
-	return int32(compareLegacyStringBytes(a, b, -1))
+	return compareLegacyStringBytes(a, b, -1)
 }
 
 func namedBitmaskPrefix423930(input unsafe.Pointer) int32 {

@@ -2814,7 +2814,8 @@ exhausted slots, a limit of zero, and an empty private roster. The replay
 executes the original settings selectors, name and ID stores, membership
 check, and gameplay flag routine. The C ABI tests exercise the same
 outcomes using the native Go owners with `cgocheck2` and `checkptr=2` on
-macOS ARM64.
+macOS ARM64, Linux ARM64, and Linux 386 under QEMU. Each ran 362 checks
+in the selected team, roster, and record-layout suites.
 
 The last baseline no-op, `nullsub_24` in `GAME5_2.c`, corresponds to the
 existing Go export `nox_xxx_noop_4E5AB0`. With the new team setup owner,
@@ -2822,6 +2823,20 @@ all **3,211 of 3,211** definitions in the baseline `GAME*.c` inventory
 have a Go counterpart. This census covers that source set. The remaining
 Cgo bodies and the runtime qualification of the seven products have
 separate evidence.
+
+### Server options application
+
+The `459150` C entry applies settings, publishes team descriptors,
+dispatches map switches, and saves rules through the existing Go
+services. It composes the map path from the selected name and the
+stock `.map` suffix in Go. A focused check verifies the path and the
+settings visible to the map switch callback, then checks that editing
+returns to the pending settings slot.
+
+The strict macOS ARM64 team, map-rule and settings suites passed. The
+host advanced server options replay verified its callbacks at native
+addresses. The FlagBall replay joined a team over the network and
+observed both carrier hits and ball drops after host configuration.
 
 ### Windows archive startup diagnostics
 

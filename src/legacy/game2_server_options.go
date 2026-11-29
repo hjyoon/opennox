@@ -8,6 +8,7 @@ import "C"
 import (
 	"unsafe"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -152,65 +153,63 @@ func nox_xxx_guiServerOptionsProc_458590(unused1 *C.nox_window, event C.int, a, 
 
 //export sub_459150
 func sub_459150() C.char {
-	data := C.sub_4165B0()
-	if *(*byte)(g2ServerAt(data, 52))&0x60 != 0 {
-		for i := C.nox_xxx_getTeamCounter_417DD0(); i < 2; i++ {
-			team := C.nox_xxx_teamCreate_4186D0(0)
-			which := C.int(1)
+	data := (*C.char)(sub4165B0Native())
+	if *(*byte)(g2ServerAt(data, 52))&byte(noxflags.GameModeCTF|noxflags.GameModeFlagBall) != 0 {
+		for i := nox_xxx_getTeamCounter_417DD0(); i < 2; i++ {
+			team := nox_xxx_teamCreate_4186D0(0)
+			which := int32(1)
 			if i != 0 {
 				which = 2
 			}
-			if C.sub_40A740() != 0 {
-				C.sub_418800((*C.wchar2_t)(unsafe.Pointer(team)), (*C.wchar2_t)(g2ServerMem(1046564)), 0)
+			if sub40A740Native() != 0 {
+				sub_418800((*C.wchar2_t)(unsafe.Pointer(team)), (*C.wchar2_t)(g2ServerMem(1046564)), 0)
 			} else {
-				C.sub_418800((*C.wchar2_t)(unsafe.Pointer(team)), C.nox_server_teamTitle_418C20(which), 1)
+				sub_418800((*C.wchar2_t)(unsafe.Pointer(team)), nox_server_teamTitle_418C20(which), 1)
 			}
 			team.def_ind = C.uint8_t(which)
-			C.sub_4184D0(team)
+			sub4184D0Native(asTeam(team))
 		}
-		C.nox_xxx_SetGameplayFlag_417D50(4)
+		noxflags.SetGamePlay(noxflags.GameplayFlag4)
 	}
 	result := C.char(*(*byte)(g2ServerAt(data, 57)))
 	current := data
 	if result != 0 {
-		current = C.sub_409B80()
+		current = sub_409B80()
 	}
 	if *current == 0 {
 		return result
 	}
-	different := C.nox_strcmpi(current, C.nox_xxx_mapGetMapName_409B40())
-	C.sub_4165F0(1, 0)
-	settings := C.sub_4165D0(0)
-	C.nox_xxx_gameSetServername_40A440((*C.char)(g2ServerAt(settings, 9)))
+	different := nox_strcmpi(current, nox_xxx_mapGetMapName_409B40())
+	sub4165F0Native(1, 0)
+	settings := (*C.char)(sub4165D0Native(0))
+	nox_xxx_gameSetServername_40A440((*C.char)(g2ServerAt(settings, 9)))
 	mode := g2ServerMode(settings)
 	if mode&0x1000 == 0 {
 		sub_409FB0_settings(C.short(mode), C.ushort(*(*uint16)(g2ServerAt(settings, 54))))
-		C.sub_40A040_settings(C.short(mode), C.uchar(*(*byte)(g2ServerAt(settings, 56))))
+		sub_40A040_settings(C.short(mode), C.uchar(*(*byte)(g2ServerAt(settings, 56))))
 	}
-	if g2ServerGame(128) {
-		C.nox_common_gameFlags_unset_40A540(49152)
-		C.nox_xxx_setGameFlags_40A4D0(C.uint(mode & 0xC000))
+	if noxflags.HasGame(noxflags.GameModeChat) {
+		const optionFlags = noxflags.GameFlag15 | noxflags.GameFlag16
+		noxflags.UnsetGame(optionFlags)
+		noxflags.SetGame(noxflags.GameFlag(mode) & optionFlags)
 	}
 	*(*byte)(g2ServerAt(settings, 57)) = 0
 	if different != 0 {
-		filename, free := alloc.Make([]byte{}, 16)
-		defer free()
-		p := (*C.char)(unsafe.Pointer(&filename[0]))
-		C.strcpy(p, current)
-		off := uintptr(C.strlen(p))
-		*(*uint32)(unsafe.Add(unsafe.Pointer(p), off)) = *(*uint32)(g2ServerMemOff(0x587000, 131668))
-		*(*byte)(unsafe.Add(unsafe.Pointer(p), off+4)) = *(*byte)(g2ServerMemOff(0x587000, 131672))
-		C.nox_xxx_mapLoad_4D2450(p)
-		C.sub_416690()
-		C.sub_4165D0(1)
-		return C.char(uintptr(unsafe.Pointer(nox_xxx_guiServerOptionsHide_4597E0(0))))
+		suffix := unsafe.Slice((*byte)(g2ServerMemOff(0x587000, 131668)), 5)
+		filename := GoString(current) + string(suffix[:alloc.StrLenS(suffix)])
+		GetServer().SwitchMap(filename)
+		sub416690Native()
+		sub4165D0Native(1)
+	} else {
+		nox_xxx_spellEnableAll_424BD0()
+		sub_4537F0()
+		notes := (*C.int)(unsafe.Pointer(serverOptionsRules))
+		userRules := internCStr("user.rul")
+		sub_57AAA0(userRules, nox_xxx_cliGamedataGet_416590(1), notes)
+		sub_57A950(nox_server_currentMapGetFilename_409B30())
+		flags := C.short(noxflags.GetGame())
+		sub_57A1E0((*C.int)(unsafe.Pointer(nox_xxx_cliGamedataGet_416590(0))), userRules, notes, 3, flags)
 	}
-	C.nox_xxx_spellEnableAll_424BD0()
-	C.sub_4537F0()
-	C.sub_57AAA0(internCStr("user.rul"), C.nox_xxx_cliGamedataGet_416590(1), (*C.int)(unsafe.Pointer(serverOptionsRules)))
-	C.sub_57A950(C.nox_server_currentMapGetFilename_409B30())
-	flags := C.short(C.nox_common_gameFlags_getVal_40A5B0())
-	C.sub_57A1E0((*C.int)(unsafe.Pointer(C.nox_xxx_cliGamedataGet_416590(0))), internCStr("user.rul"), (*C.int)(unsafe.Pointer(serverOptionsRules)), 3, flags)
 	return C.char(uintptr(unsafe.Pointer(nox_xxx_guiServerOptionsHide_4597E0(0))))
 }
 

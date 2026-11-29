@@ -21,7 +21,6 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 const (
@@ -1537,8 +1536,15 @@ func (obj *Object) CallDrop(it Obj, pos types.Pointf) bool {
 	return fnc(obj, item, &pos) != 0
 }
 
-func (obj *Object) CallXfer(a2 unsafe.Pointer) error {
-	if ccall.CallIntPtr2(obj.Xfer, obj.CObj(), a2) == 0 {
+func (obj *Object) CallXfer(context unsafe.Pointer) error {
+	addr := obj.Xfer
+	var result int32
+	if xfer := objXfer[addr]; xfer != nil {
+		result = xfer(obj, context)
+	} else {
+		result = callForeignObjectXfer(addr, obj, context)
+	}
+	if result == 0 {
 		return fmt.Errorf("xfer for %s failed", obj.String())
 	}
 	return nil

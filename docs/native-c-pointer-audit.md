@@ -3031,6 +3031,29 @@ AMD64, and 386 callback tests passed without cgo. Both Windows test
 binaries cross-compiled. The strict C ABI tests and the menu Options
 and Input Settings lifecycle replay also passed.
 
+### Map and save object transfers
+
+The original save routine at `51DF90` calls the transfer pointer in the
+PE32 object at offset 704 with the object and a null context, then tests
+the full result word for zero. The Go dispatcher now resolves all 28
+registered object transfers directly. Handlers with a context parameter
+receive the original native pointer. The registry retains the callback
+addresses used by the object types and the public C entry points.
+
+Strict tests check the default writer's byte stream through the new
+dispatcher, the original C elevator-shaft entry, and the Go elevator-shaft
+call with a Go-owned object and context. The latter succeeds with the
+minimum signed 32-bit result. An independent map loader fixture still
+exercises the external C callback with a full-width bounds pointer.
+The Warrior Chapter One replay matched six screens and verified the
+Door, Trigger, Hole, Transporter, and Elevator transfer state.
+
+The manual-save replay restored the same stats, inventory, and position
+on `900629ba3` and the ported build. Both produced an identical restored
+screen with pixel SHA-256 `f485cd24cdb1d5e59b26c9a2fc68d8dbf74c047c79287bf84f8756cd68dae4ad`.
+The existing screen expectation remains `ae5a546555b635f2d501ba08632d6f185216d28767717eb5fa2af79036a37497`.
+The replay exits at that comparison before starting the fresh process.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

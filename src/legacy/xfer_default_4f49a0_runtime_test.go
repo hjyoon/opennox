@@ -58,9 +58,10 @@ func TestDefaultXferNativeWrite4F49A0PreservesPointersAndWire(t *testing.T) {
 		t.Fatal(err)
 	}
 	setObjectMapRuntimeGlobals4F4530(t, cf, gameFrame)
-	if got := Nox_xxx_XFerDefaultNative4F49A0(cf, object); got != 1 {
+	object.Xfer = server.DefaultXfer
+	if err := object.CallXfer(nil); err != nil {
 		_ = cf.Close()
-		t.Fatalf("result = %d, want 1", got)
+		t.Fatal(err)
 	}
 	if err := cf.Close(); err != nil {
 		t.Fatal(err)

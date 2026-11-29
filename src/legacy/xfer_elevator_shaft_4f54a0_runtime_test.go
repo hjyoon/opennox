@@ -346,3 +346,27 @@ func TestElevatorShaftXferExport4F54A0PreservesNativePointersAndResult(t *testin
 	runtime.KeepAlive(object)
 	runtime.KeepAlive(context)
 }
+
+func TestElevatorShaftXferDispatch4F54A0KeepsGoOwnedPointers(t *testing.T) {
+	object := &server.Object{
+		Xfer:       Get_nox_xxx_XFerElevatorShaft_4F54A0(),
+		UpdateData: unsafe.Pointer(new(server.ElevatorShaftUpdateData)),
+	}
+	context := &struct{ bounds *[4]int32 }{bounds: &[4]int32{10, 20, 30, 40}}
+	old := elevatorShaftXferCall4F54A0
+	t.Cleanup(func() { elevatorShaftXferCall4F54A0 = old })
+	calls := 0
+	elevatorShaftXferCall4F54A0 = func(_ *cryptfile.CryptFile, got *server.Object, gotContext unsafe.Pointer) int32 {
+		if got != object || gotContext != unsafe.Pointer(context) {
+			t.Fatalf("transfer received %p, %p, want %p, %p", got, gotContext, object, context)
+		}
+		calls++
+		return math.MinInt32
+	}
+	if err := object.CallXfer(unsafe.Pointer(context)); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 {
+		t.Fatalf("transfer ran %d times, want 1", calls)
+	}
+}

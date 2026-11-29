@@ -45,6 +45,7 @@ var (
 		},
 	}
 	xferFuncs = make(map[string]unsafe.Pointer)
+	objXfer   = make(map[unsafe.Pointer]ObjectXferFunc)
 )
 
 var (
@@ -576,4 +577,14 @@ func RegisterObjectXfer(name string, fnc unsafe.Pointer) {
 		panic("already registered")
 	}
 	xferFuncs[name] = fnc
+}
+
+// ObjectXferFunc transfers an object using the active map or save stream.
+// The optional map context and signed result retain their original ABI widths.
+type ObjectXferFunc func(obj *Object, context unsafe.Pointer) int32
+
+// RegisterObjectXferGo binds the existing callback address to a typed Go call.
+func RegisterObjectXferGo(name string, addr unsafe.Pointer, fnc ObjectXferFunc) {
+	RegisterObjectXfer(name, addr)
+	objXfer[addr] = fnc
 }

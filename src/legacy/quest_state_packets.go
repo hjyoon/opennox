@@ -42,7 +42,7 @@ func sub_4D6FA0() C.int {
 
 //export sub_4D71E0
 func sub_4D71E0(deadline C.int) C.int {
-	legacyWords.dword_5d4594_1556136 = C.uint32_t(deadline)
+	Sub_4D71E0(int(deadline))
 	return deadline
 }
 

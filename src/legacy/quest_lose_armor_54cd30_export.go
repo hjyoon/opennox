@@ -17,6 +17,5 @@ func questLoseArmorCEntry54CD30(unit *server.Object) {
 
 //export nox_server_questLoseArmor_native_54CD30
 func nox_server_questLoseArmor_native_54CD30(unit *nox_object_t) {
-	outer := GetServer()
-	outer.S().QuestLoseArmor54CD30(asObjectS(unit), outer.DelayedDelete)
+	questLoseArmor54CD30(asObjectS(unit))
 }

@@ -4444,6 +4444,12 @@ Eight object creation handlers and sixteen initialization entries register in bo
 
 Strict ABI tests covered armor, weapons, monster and player initialization, and the original native record sizes. The stock gameplay runs created and used native chests, crates, barrels, polyps, boulders, and monster generators.
 
+### Go Quest warp gate and inventory loss
+
+The Quest countdown, warp gates, player reset, and death penalties call the established Go services directly. Their original flags, signed timer type, cached item IDs, and loss ordering remain visible through the C ABI. Gem, armor, and weapon loss preserve the original object references and gold callbacks.
+
+The strict linked tests compared the penalty and loss routines with the native inputs and state sequence. The stock Quest gameplay run exercised two player deaths through a real monster, consumed extra lives, and verified the resulting player state.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

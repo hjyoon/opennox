@@ -3,7 +3,6 @@ package legacy
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -161,11 +160,4 @@ func useAbilityRewardLegacy53FAE0(owner, item *server.Object) int32 {
 
 func useFieldGuideLegacy53F930(owner, item *server.Object) int32 {
 	return GetServer().UseFieldGuide53F930(owner, item)
-}
-
-const questStateBase4D71F0 = uintptr(0x5D4594)
-const questWarpOnOffset4D7520 = uintptr(1556120)
-
-func questWarpEnabled4D75E0() int32 {
-	return memmap.Int32(questStateBase4D71F0, questWarpOnOffset4D7520)
 }

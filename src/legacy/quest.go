@@ -44,11 +44,6 @@ func Sub_4D10F0(a1 string) {
 func Sub_4D9CF0(a1 int) {
 	sub_4D9CF0(C.int(a1))
 }
-func Sub_4D6000(a1 *server.Object) {
-	GetServer().S().ResetQuestPlayer4D6000(a1, func() uint32 {
-		return uint32(Nox_game_getQuestStage_4E3CC0())
-	})
-}
 
 //export sub_4D6000
 func sub_4D6000(a1 *nox_object_t) C.int {

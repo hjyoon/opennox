@@ -8,76 +8,6 @@ package legacy
 */
 import "C"
 
-import (
-	"github.com/opennox/libs/strman"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/common/sound"
-	"github.com/opennox/opennox/v1/server"
-)
-
-const (
-	questWarpFrameOffset4D7600 = uintptr(1556108)
-)
-
-func questWarpGateRuntime4D71F0() server.QuestWarpGateRuntime4D71F0 {
-	s := GetServer().S()
-	return server.QuestWarpGateRuntime4D71F0{
-		ExitCountdownStart: func() uint32 {
-			return uint32(legacyWords.dword_5d4594_1556136)
-		},
-		StoreExitCountdownStart: func(value uint32) {
-			sub_4D71E0(C.int(int32(value)))
-		},
-		WarpEnabled: func() uint32 {
-			return memmap.Uint32(questStateBase4D71F0, questWarpOnOffset4D7520)
-		},
-		StoreWarpEnabled: func(value uint32) {
-			*memmap.PtrUint32(questStateBase4D71F0, questWarpOnOffset4D7520) = value
-		},
-		WarpFrame: func() uint32 {
-			return memmap.Uint32(questStateBase4D71F0, questWarpFrameOffset4D7600)
-		},
-		LeaveObserver: Nox_xxx_playerLeaveObserver_0_4E6AA0,
-		CameraUnlock:  Nox_xxx_playerCameraUnlock_4E6040,
-		Move:          Nox_xxx_unitMove_4E7010,
-		Audio: func(id sound.ID, obj *server.Object, kind int, code uint32) {
-			s.Audio.EventObj(id, obj, kind, code)
-		},
-		PointFX:      s.Nox_xxx_netSendPointFx_522FF0,
-		ObjectSetOff: objectSetOffRuntime4E7600,
-		MaybeWarp: func() int32 {
-			return s.QuestMaybeWarp4E8F60(server.QuestMaybeWarpRuntime4E8F60{
-				CurrentQuestStage: func() uint32 {
-					return uint32(questStageNative4E3CC0())
-				},
-				NextStageThreshold: func(stage uint32) uint32 {
-					return uint32(Nox_server_questNextStageThreshold_4D74F0(int32(stage)))
-				},
-			})
-		},
-		PriMessage: func(obj *server.Object, id strman.ID, value byte) {
-			s.NetPriMsgToPlayer(obj, id, value)
-		},
-	}
-}
-
-func Sub_4D71F0() {
-	GetServer().S().QuestExitTimeout4D71F0(questWarpGateRuntime4D71F0())
-}
-
-func Sub_4D7480(obj *server.Object) {
-	GetServer().S().QuestLeaveWarpGate4D7480(obj, questWarpGateRuntime4D71F0())
-}
-
-func Sub_4D7520(enabled int) {
-	sub_4D7520(C.int(enabled))
-}
-
-func Nox_server_checkWarpGate_4D7600() {
-	GetServer().S().QuestCheckWarpGate4D7600(questWarpGateRuntime4D71F0())
-}
-
 //export sub_4D71F0
 func sub_4D71F0() C.uint {
 	return C.uint(GetServer().S().QuestExitTimeout4D71F0(questWarpGateRuntime4D71F0()))
@@ -90,10 +20,7 @@ func sub_4D7480(obj *nox_object_t) {
 
 //export sub_4D7520
 func sub_4D7520(enabled C.int) C.char {
-	return C.char(GetServer().S().QuestSetWarpEnabled4D7520(
-		int32(enabled),
-		questWarpGateRuntime4D71F0(),
-	))
+	return C.char(questSetWarpEnabled4D7520(int32(enabled)))
 }
 
 //export sub_4D75E0

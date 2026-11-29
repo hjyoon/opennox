@@ -4121,6 +4121,19 @@ The stock poison scenario applied poison damage, then cleared its status and
 HUD through an antidote, a spell, and a mushroom. Equipping and removing a
 FireProtect1 sword changed the live protection mask from 0 to 1 and back to 0.
 
+### Equipment network reports
+
+Equipment appearance, charge, equip, and dequip reports now build their wire
+records directly in Go. The record builders retain opcode selection, holder
+and item code width, modifier index bytes, and the reliable sequence behavior.
+The C exports preserve the original arguments and result widths.
+
+Go 1.27.4 strict pointer tests passed. The stock armor scenario verified eight
+equip, dequip, and stable reports across two cycles, including exact agreement
+between server armor bits, cached bits, and the client value. The equipped
+appearance scenario verified one sword layer and three armor layers using
+their original modifier materials and actual rendered pixels.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -44,22 +44,6 @@ func Nox_xxx_pickupWeapon_53A720(
 	))
 }
 
-// Nox_xxx_netReportCharges_4D82B0 forwards the final two charge bytes for the
-// native inventory object. The original network helper's return is ignored by
-// AmmoPickup.
-func Nox_xxx_netReportCharges_4D82B0(
-	playerInd uint8,
-	item *server.Object,
-	charge1, charge0 uint8,
-) {
-	C.nox_xxx_netReportCharges_4D82B0(
-		C.int(playerInd),
-		asObjectC(item),
-		C.char(charge1),
-		C.char(charge0),
-	)
-}
-
 // Nox_xxx_pickupWeaponAudio_53A6C0 retains the material/class-specific pickup
 // audio that AmmoPickup emits after scheduling deletion of the merged item.
 func Nox_xxx_pickupWeaponAudio_53A6C0(owner, item *server.Object) {

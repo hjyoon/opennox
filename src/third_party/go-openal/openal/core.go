@@ -92,9 +92,7 @@ package openal
 //#cgo linux freebsd darwin openbsd pkg-config: openal
 //#cgo windows LDFLAGS: -lOpenAL32
 /*
-#include <stdlib.h>
 #include "local.h"
-#include "wrapper.h"
 */
 import "C"
 import "unsafe"
@@ -136,7 +134,7 @@ const (
 )
 
 func GetString(param int32) string {
-	return C.GoString(C.walGetString(C.ALenum(param)))
+	return C.GoString(C.alGetString(C.ALenum(param)))
 }
 
 func getBoolean(param int32) bool {
@@ -157,22 +155,22 @@ func getDouble(param int32) float64 {
 
 // Renamed, was GetBooleanv.
 func getBooleans(param int32, data []bool) {
-	C.walGetBooleanv(C.ALenum(param), unsafe.Pointer(&data[0]))
+	C.alGetBooleanv(C.ALenum(param), (*C.ALboolean)(unsafe.Pointer(&data[0])))
 }
 
 // Renamed, was GetIntegerv.
 func getIntegers(param int32, data []int32) {
-	C.walGetIntegerv(C.ALenum(param), unsafe.Pointer(&data[0]))
+	C.alGetIntegerv(C.ALenum(param), (*C.ALint)(&data[0]))
 }
 
 // Renamed, was GetFloatv.
 func getFloats(param int32, data []float32) {
-	C.walGetFloatv(C.ALenum(param), unsafe.Pointer(&data[0]))
+	C.alGetFloatv(C.ALenum(param), (*C.ALfloat)(&data[0]))
 }
 
 // Renamed, was GetDoublev.
 func getDoubles(param int32, data []float64) {
-	C.walGetDoublev(C.ALenum(param), unsafe.Pointer(&data[0]))
+	C.alGetDoublev(C.ALenum(param), (*C.ALdouble)(&data[0]))
 }
 
 // GetError() returns the most recent error generated

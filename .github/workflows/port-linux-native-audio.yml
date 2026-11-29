@@ -7,6 +7,7 @@ on:
       - port/go1.27-multiarch
     paths:
       - .github/workflows/port-linux-native-audio.yml
+      - src/third_party/go-openal/**
       - src/legacy/client/audio/**
       - src/audio_*.go
       - src/ambient_*.go

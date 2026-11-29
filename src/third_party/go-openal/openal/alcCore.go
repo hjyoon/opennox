@@ -23,35 +23,10 @@ package openal
 //#include <stdlib.h>
 //#include "local.h"
 /*
-ALCdevice *walcOpenDevice(const char *devicename) {
-	return alcOpenDevice(devicename);
-}
-const ALCchar *alcGetString( ALCdevice *device, ALCenum param );
-void walcGetIntegerv(ALCdevice *device, ALCenum param, ALCsizei size, void *data) {
-	alcGetIntegerv(device, param, size, data);
-}
-ALCdevice *walcCaptureOpenDevice(const char *devicename, ALCuint frequency, ALCenum format, ALCsizei buffersize) {
-	return alcCaptureOpenDevice(devicename, frequency, format, buffersize);
-}
-ALCint walcGetInteger(ALCdevice *device, ALCenum param) {
-	ALCint result;
-	alcGetIntegerv(device, param, 1, &result);
-	return result;
-}
-
 typedef void (ALC_APIENTRY *walcDevicePauseProc)(ALCdevice *);
 
-static int walcSetDevicePaused(ALCdevice *device, int paused) {
-	if (!alcIsExtensionPresent(device, "ALC_SOFT_pause_device")) {
-		return 0;
-	}
-	const ALCchar *name = paused ? "alcDevicePauseSOFT" : "alcDeviceResumeSOFT";
-	walcDevicePauseProc toggle = (walcDevicePauseProc)alcGetProcAddress(device, name);
-	if (!toggle) {
-		return 0;
-	}
-	toggle(device);
-	return 1;
+static void callDevicePause(void* proc, ALCdevice* device) {
+	((walcDevicePauseProc)proc)(device);
 }
 */
 import "C"
@@ -129,7 +104,7 @@ func OpenDevice(name string) *Device {
 	if name != "" {
 		p = C.CString(name)
 	}
-	h := C.walcOpenDevice(p)
+	h := C.alcOpenDevice(p)
 	if p != nil {
 		C.free(unsafe.Pointer(p))
 	}
@@ -151,11 +126,26 @@ func (self *Device) CloseDevice() bool {
 // SetPlaybackPaused suspends or resumes the mixer's device output.
 // It returns whether the playback device supports the operation.
 func (self *Device) SetPlaybackPaused(paused bool) bool {
-	var mode C.int
-	if paused {
-		mode = 1
+	device := self.cHandle()
+	extension := C.CString("ALC_SOFT_pause_device")
+	supported := C.alcIsExtensionPresent(device, extension) != 0
+	C.free(unsafe.Pointer(extension))
+	if !supported {
+		return false
 	}
-	return C.walcSetDevicePaused(self.cHandle(), mode) != 0
+
+	name := "alcDeviceResumeSOFT"
+	if paused {
+		name = "alcDevicePauseSOFT"
+	}
+	cname := C.CString(name)
+	proc := C.alcGetProcAddress(device, cname)
+	C.free(unsafe.Pointer(cname))
+	if proc == nil {
+		return false
+	}
+	C.callDevicePause(proc, device)
+	return true
 }
 
 func (self *Device) CreateContext() *Context {
@@ -170,12 +160,14 @@ func (self *Device) CreateContext() *Context {
 
 func (self *Device) GetIntegerv(param uint32, size uint32) (result []int32) {
 	result = make([]int32, size)
-	C.walcGetIntegerv(self.cHandle(), C.ALCenum(param), C.ALCsizei(size), unsafe.Pointer(&result[0]))
+	C.alcGetIntegerv(self.cHandle(), C.ALCenum(param), C.ALCsizei(size), (*C.ALCint)(&result[0]))
 	return
 }
 
 func (self *Device) GetInteger(param uint32) int32 {
-	return int32(C.walcGetInteger(self.cHandle(), C.ALCenum(param)))
+	var value C.ALCint
+	C.alcGetIntegerv(self.cHandle(), C.ALCenum(param), 1, &value)
+	return int32(value)
 }
 
 type CaptureDevice struct {
@@ -187,7 +179,7 @@ func CaptureOpenDevice(name string, freq uint32, format Format, size uint32) *Ca
 	// TODO: turn empty string into nil?
 	// TODO: what about an error return?
 	p := C.CString(name)
-	h := C.walcCaptureOpenDevice(p, C.ALCuint(freq), C.ALCenum(format), C.ALCsizei(size))
+	h := C.alcCaptureOpenDevice(p, C.ALCuint(freq), C.ALCenum(format), C.ALCsizei(size))
 	C.free(unsafe.Pointer(p))
 	return &CaptureDevice{Device{uintptr(unsafe.Pointer(h))}, uint32(format.SampleSize())}
 }

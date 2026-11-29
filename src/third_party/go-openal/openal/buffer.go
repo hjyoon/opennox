@@ -5,9 +5,7 @@
 package openal
 
 /*
-#include <stdlib.h>
 #include "local.h"
-#include "wrapper.h"
 */
 import "C"
 import "unsafe"
@@ -29,14 +27,14 @@ type Buffers []Buffer
 // Renamed, was GenBuffers.
 func NewBuffers(n int) (buffers Buffers) {
 	buffers = make(Buffers, n)
-	C.walGenBuffers(C.ALsizei(n), unsafe.Pointer(&buffers[0]))
+	C.alGenBuffers(C.ALsizei(n), (*C.ALuint)(&buffers[0]))
 	return
 }
 
 // Delete() deletes the given buffers.
 func (self Buffers) Delete() {
 	n := len(self)
-	C.walDeleteBuffers(C.ALsizei(n), unsafe.Pointer(&self[0]))
+	C.alDeleteBuffers(C.ALsizei(n), (*C.ALuint)(&self[0]))
 }
 
 // Renamed, was Bufferf.
@@ -51,7 +49,7 @@ func (self Buffer) set3f(param int32, value1, value2, value3 float32) {
 
 // Renamed, was Bufferfv.
 func (self Buffer) setfv(param int32, values []float32) {
-	C.walBufferfv(C.ALuint(self), C.ALenum(param), unsafe.Pointer(&values[0]))
+	C.alBufferfv(C.ALuint(self), C.ALenum(param), (*C.ALfloat)(&values[0]))
 }
 
 // Renamed, was Bufferi.
@@ -66,46 +64,43 @@ func (self Buffer) set3i(param int32, value1, value2, value3 int32) {
 
 // Renamed, was Bufferiv.
 func (self Buffer) setiv(param int32, values []int32) {
-	C.walBufferiv(C.ALuint(self), C.ALenum(param), unsafe.Pointer(&values[0]))
+	C.alBufferiv(C.ALuint(self), C.ALenum(param), (*C.ALint)(&values[0]))
 }
 
 // Renamed, was GetBufferf.
 func (self Buffer) getf(param int32) float32 {
-	return float32(C.walGetBufferf(C.ALuint(self), C.ALenum(param)))
+	var value C.ALfloat
+	C.alGetBufferf(C.ALuint(self), C.ALenum(param), &value)
+	return float32(value)
 }
 
 // Renamed, was GetBuffer3f.
 func (self Buffer) get3f(param int32) (value1, value2, value3 float32) {
-	var v1, v2, v3 float32
-	C.walGetBuffer3f(C.ALuint(self), C.ALenum(param), unsafe.Pointer(&v1),
-		unsafe.Pointer(&v2), unsafe.Pointer(&v3))
-	value1, value2, value3 = v1, v2, v3
+	C.alGetBuffer3f(C.ALuint(self), C.ALenum(param), (*C.ALfloat)(&value1), (*C.ALfloat)(&value2), (*C.ALfloat)(&value3))
 	return
 }
 
 // Renamed, was GetBufferfv.
 func (self Buffer) getfv(param int32, values []float32) {
-	C.walGetBufferfv(C.ALuint(self), C.ALenum(param), unsafe.Pointer(&values[0]))
-	return
+	C.alGetBufferfv(C.ALuint(self), C.ALenum(param), (*C.ALfloat)(&values[0]))
 }
 
 // Renamed, was GetBufferi.
 func (self Buffer) geti(param int32) int32 {
-	return int32(C.walGetBufferi(C.ALuint(self), C.ALenum(param)))
+	var value C.ALint
+	C.alGetBufferi(C.ALuint(self), C.ALenum(param), &value)
+	return int32(value)
 }
 
 // Renamed, was GetBuffer3i.
 func (self Buffer) get3i(param int32) (value1, value2, value3 int32) {
-	var v1, v2, v3 int32
-	C.walGetBuffer3i(C.ALuint(self), C.ALenum(param), unsafe.Pointer(&v1),
-		unsafe.Pointer(&v2), unsafe.Pointer(&v3))
-	value1, value2, value3 = v1, v2, v3
+	C.alGetBuffer3i(C.ALuint(self), C.ALenum(param), (*C.ALint)(&value1), (*C.ALint)(&value2), (*C.ALint)(&value3))
 	return
 }
 
 // Renamed, was GetBufferiv.
 func (self Buffer) getiv(param int32, values []int32) {
-	C.walGetBufferiv(C.ALuint(self), C.ALenum(param), unsafe.Pointer(&values[0]))
+	C.alGetBufferiv(C.ALuint(self), C.ALenum(param), (*C.ALint)(&values[0]))
 }
 
 type Format uint32
@@ -172,13 +167,15 @@ func (self Buffer) SetDataStereo16(data [][2]int16, frequency int32) {
 // NewBuffer() creates a single buffer.
 // Convenience function, see NewBuffers().
 func NewBuffer() Buffer {
-	return Buffer(C.walGenBuffer())
+	var buffer C.ALuint
+	C.alGenBuffers(1, &buffer)
+	return Buffer(buffer)
 }
 
-// Delete() deletes a single buffer.
-// Convenience function, see DeleteBuffers().
+// Delete deletes a single buffer.
 func (self Buffer) Delete() {
-	C.walDeleteSource(C.ALuint(self))
+	buffer := C.ALuint(self)
+	C.alDeleteBuffers(1, &buffer)
 }
 
 // GetFrequency() returns the frequency, in Hz, of the buffer's sample data.

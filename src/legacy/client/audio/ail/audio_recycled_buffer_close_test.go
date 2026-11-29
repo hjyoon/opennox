@@ -62,6 +62,33 @@ func assertNativeCloseBuffersDeleted(t *testing.T, buffers []openal.Buffer) {
 	}
 }
 
+func TestOpenALSingleBufferDeletePreservesSource(t *testing.T) {
+	openPlaybackTestDriver(t)
+	source, buffer := openal.NewSource(), openal.NewBuffer()
+	t.Cleanup(func() {
+		openal.Sources{source}.Delete()
+		_ = openal.Err()
+		openal.Buffers{buffer}.Delete()
+		_ = openal.Err()
+	})
+	if err := openal.Err(); err != nil || source == 0 || buffer == 0 {
+		t.Fatalf("allocate OpenAL source and buffer: source=%d buffer=%d err=%v", source, buffer, err)
+	}
+	buffer.SetDataMono16([]int16{0}, 22050)
+	if size, err := buffer.GetSize(), openal.Err(); size != 2 || err != nil {
+		t.Fatalf("write OpenAL buffer: size=%d err=%v", size, err)
+	}
+
+	buffer.Delete()
+	if err := openal.Err(); err != nil {
+		t.Errorf("delete OpenAL buffer %d: %v", buffer, err)
+	}
+	if state, err := source.State(), openal.Err(); state != openal.Initial || err != nil {
+		t.Errorf("OpenAL source %d after buffer deletion: state=%v err=%v", source, state, err)
+	}
+	assertNativeCloseBuffersDeleted(t, []openal.Buffer{buffer})
+}
+
 func TestOpenALRecycledSampleReleaseDeletesEveryBuffer(t *testing.T) {
 	driver := openPlaybackTestDriver(t)
 	handle := driver.AllocateSample()

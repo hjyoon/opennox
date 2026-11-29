@@ -5,12 +5,9 @@
 package openal
 
 /*
-#include <stdlib.h>
 #include "local.h"
-#include "wrapper.h"
 */
 import "C"
-import "unsafe"
 
 // Listener properties.
 const (
@@ -39,7 +36,7 @@ func (self Listener) Set3f(param int32, value1, value2, value3 float32) {
 
 // Renamed, was Listenerfv.
 func (self Listener) Setfv(param int32, values []float32) {
-	C.walListenerfv(C.ALenum(param), unsafe.Pointer(&values[0]))
+	C.alListenerfv(C.ALenum(param), (*C.ALfloat)(&values[0]))
 }
 
 // Renamed, was Listeneri.
@@ -54,42 +51,44 @@ func (self Listener) Set3i(param int32, value1, value2, value3 int32) {
 
 // Renamed, was Listeneriv.
 func (self Listener) Setiv(param int32, values []int32) {
-	C.walListeneriv(C.ALenum(param), unsafe.Pointer(&values[0]))
+	C.alListeneriv(C.ALenum(param), (*C.ALint)(&values[0]))
 }
 
 // Renamed, was GetListenerf.
 func (self Listener) Getf(param int32) float32 {
-	return float32(C.walGetListenerf(C.ALenum(param)))
+	var value C.ALfloat
+	C.alGetListenerf(C.ALenum(param), &value)
+	return float32(value)
 }
 
 // Renamed, was GetListener3f.
 func (self Listener) Get3f(param int32) (v1, v2, v3 float32) {
-	C.walGetListener3f(C.ALenum(param), unsafe.Pointer(&v1),
-		unsafe.Pointer(&v2), unsafe.Pointer(&v3))
+	C.alGetListener3f(C.ALenum(param), (*C.ALfloat)(&v1), (*C.ALfloat)(&v2), (*C.ALfloat)(&v3))
 	return
 }
 
 // Renamed, was GetListenerfv.
 func (self Listener) Getfv(param int32, values []float32) {
-	C.walGetListenerfv(C.ALenum(param), unsafe.Pointer(&values[0]))
+	C.alGetListenerfv(C.ALenum(param), (*C.ALfloat)(&values[0]))
 	return
 }
 
 // Renamed, was GetListeneri.
 func (self Listener) Geti(param int32) int32 {
-	return int32(C.walGetListeneri(C.ALenum(param)))
+	var value C.ALint
+	C.alGetListeneri(C.ALenum(param), &value)
+	return int32(value)
 }
 
 // Renamed, was GetListener3i.
 func (self Listener) Get3i(param int32) (v1, v2, v3 int32) {
-	C.walGetListener3i(C.ALenum(param), unsafe.Pointer(&v1),
-		unsafe.Pointer(&v2), unsafe.Pointer(&v3))
+	C.alGetListener3i(C.ALenum(param), (*C.ALint)(&v1), (*C.ALint)(&v2), (*C.ALint)(&v3))
 	return
 }
 
 // Renamed, was GetListeneriv.
 func (self Listener) Getiv(param int32, values []int32) {
-	C.walGetListeneriv(C.ALenum(param), unsafe.Pointer(&values[0]))
+	C.alGetListeneriv(C.ALenum(param), (*C.ALint)(&values[0]))
 }
 
 ///// Convenience ////////////////////////////////////////////////////

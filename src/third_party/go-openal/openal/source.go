@@ -5,15 +5,10 @@
 package openal
 
 /*
-#include <stdlib.h>
 #include "local.h"
-#include "wrapper.h"
 */
 import "C"
-import (
-	"fmt"
-	"unsafe"
-)
+import "fmt"
 
 type State int32
 
@@ -79,34 +74,34 @@ type Sources []Source
 // Renamed, was GenSources.
 func NewSources(n int) (sources Sources) {
 	sources = make(Sources, n)
-	C.walGenSources(C.ALsizei(n), unsafe.Pointer(&sources[0]))
+	C.alGenSources(C.ALsizei(n), (*C.ALuint)(&sources[0]))
 	return
 }
 
 // Delete deletes the sources.
 func (self Sources) Delete() {
 	n := len(self)
-	C.walDeleteSources(C.ALsizei(n), unsafe.Pointer(&self[0]))
+	C.alDeleteSources(C.ALsizei(n), (*C.ALuint)(&self[0]))
 }
 
 // Renamed, was SourcePlayv.
 func (self Sources) Play() {
-	C.walSourcePlayv(C.ALsizei(len(self)), unsafe.Pointer(&self[0]))
+	C.alSourcePlayv(C.ALsizei(len(self)), (*C.ALuint)(&self[0]))
 }
 
 // Renamed, was SourceStopv.
 func (self Sources) Stop() {
-	C.walSourceStopv(C.ALsizei(len(self)), unsafe.Pointer(&self[0]))
+	C.alSourceStopv(C.ALsizei(len(self)), (*C.ALuint)(&self[0]))
 }
 
 // Renamed, was SourceRewindv.
 func (self Sources) Rewind() {
-	C.walSourceRewindv(C.ALsizei(len(self)), unsafe.Pointer(&self[0]))
+	C.alSourceRewindv(C.ALsizei(len(self)), (*C.ALuint)(&self[0]))
 }
 
 // Renamed, was SourcePausev.
 func (self Sources) Pause() {
-	C.walSourcePausev(C.ALsizei(len(self)), unsafe.Pointer(&self[0]))
+	C.alSourcePausev(C.ALsizei(len(self)), (*C.ALuint)(&self[0]))
 }
 
 // Renamed, was Sourcef.
@@ -121,7 +116,7 @@ func (self Source) Set3f(param int32, value1, value2, value3 float32) {
 
 // Renamed, was Sourcefv.
 func (self Source) Setfv(param int32, values []float32) {
-	C.walSourcefv(C.ALuint(self), C.ALenum(param), unsafe.Pointer(&values[0]))
+	C.alSourcefv(C.ALuint(self), C.ALenum(param), (*C.ALfloat)(&values[0]))
 }
 
 // Renamed, was Sourcei.
@@ -136,47 +131,50 @@ func (self Source) Set3i(param int32, value1, value2, value3 int32) {
 
 // Renamed, was Sourceiv.
 func (self Source) Setiv(param int32, values []int32) {
-	C.walSourceiv(C.ALuint(self), C.ALenum(param), unsafe.Pointer(&values[0]))
+	C.alSourceiv(C.ALuint(self), C.ALenum(param), (*C.ALint)(&values[0]))
 }
 
 // Renamed, was GetSourcef.
 func (self Source) Getf(param int32) float32 {
-	return float32(C.walGetSourcef(C.ALuint(self), C.ALenum(param)))
+	var value C.ALfloat
+	C.alGetSourcef(C.ALuint(self), C.ALenum(param), &value)
+	return float32(value)
 }
 
 // Renamed, was GetSource3f.
 func (self Source) Get3f(param int32) (v1, v2, v3 float32) {
-	C.walGetSource3f(C.ALuint(self), C.ALenum(param), unsafe.Pointer(&v1),
-		unsafe.Pointer(&v2), unsafe.Pointer(&v3))
+	C.alGetSource3f(C.ALuint(self), C.ALenum(param), (*C.ALfloat)(&v1), (*C.ALfloat)(&v2), (*C.ALfloat)(&v3))
 	return
 }
 
 // Renamed, was GetSourcefv.
 func (self Source) Getfv(param int32, values []float32) {
-	C.walGetSourcefv(C.ALuint(self), C.ALenum(param), unsafe.Pointer(&values[0]))
+	C.alGetSourcefv(C.ALuint(self), C.ALenum(param), (*C.ALfloat)(&values[0]))
 }
 
 // Renamed, was GetSourcei.
 func (self Source) Geti(param int32) int32 {
-	return int32(C.walGetSourcei(C.ALuint(self), C.ALenum(param)))
+	var value C.ALint
+	C.alGetSourcei(C.ALuint(self), C.ALenum(param), &value)
+	return int32(value)
 }
 
 // Renamed, was GetSource3i.
 func (self Source) Get3i(param int32) (v1, v2, v3 int32) {
-	C.walGetSource3i(C.ALuint(self), C.ALenum(param), unsafe.Pointer(&v1),
-		unsafe.Pointer(&v2), unsafe.Pointer(&v3))
+	C.alGetSource3i(C.ALuint(self), C.ALenum(param), (*C.ALint)(&v1), (*C.ALint)(&v2), (*C.ALint)(&v3))
 	return
 }
 
 // Renamed, was GetSourceiv.
 func (self Source) Getiv(param int32, values []int32) {
-	C.walGetSourceiv(C.ALuint(self), C.ALenum(param), unsafe.Pointer(&values[0]))
+	C.alGetSourceiv(C.ALuint(self), C.ALenum(param), (*C.ALint)(&values[0]))
 }
 
 // Delete deletes the source.
 // Convenience function, see DeleteSources().
 func (self Source) Delete() {
-	C.walDeleteSource(C.ALuint(self))
+	source := C.ALuint(self)
+	C.alDeleteSources(1, &source)
 }
 
 // Renamed, was SourcePlay.
@@ -201,12 +199,12 @@ func (self Source) Pause() {
 
 // Renamed, was SourceQueueBuffers.
 func (self Source) QueueBuffers(buffers Buffers) {
-	C.walSourceQueueBuffers(C.ALuint(self), C.ALsizei(len(buffers)), unsafe.Pointer(&buffers[0]))
+	C.alSourceQueueBuffers(C.ALuint(self), C.ALsizei(len(buffers)), (*C.ALuint)(&buffers[0]))
 }
 
 // Renamed, was SourceUnqueueBuffers.
 func (self Source) UnqueueBuffers(buffers Buffers) {
-	C.walSourceUnqueueBuffers(C.ALuint(self), C.ALsizei(len(buffers)), unsafe.Pointer(&buffers[0]))
+	C.alSourceUnqueueBuffers(C.ALuint(self), C.ALsizei(len(buffers)), (*C.ALuint)(&buffers[0]))
 }
 
 ///// Convenience ////////////////////////////////////////////////////
@@ -214,17 +212,22 @@ func (self Source) UnqueueBuffers(buffers Buffers) {
 // NewSource() creates a single source.
 // Convenience function, see NewSources().
 func NewSource() Source {
-	return Source(C.walGenSource())
+	var source C.ALuint
+	C.alGenSources(1, &source)
+	return Source(source)
 }
 
 // Convenience method, see Source.QueueBuffers().
 func (self Source) QueueBuffer(buffer Buffer) {
-	C.walSourceQueueBuffer(C.ALuint(self), C.ALuint(buffer))
+	id := C.ALuint(buffer)
+	C.alSourceQueueBuffers(C.ALuint(self), 1, &id)
 }
 
-// Convenience method, see Source.QueueBuffers().
+// Convenience method, see Source.UnqueueBuffers().
 func (self Source) UnqueueBuffer() Buffer {
-	return Buffer(C.walSourceUnqueueBuffer(C.ALuint(self)))
+	var buffer C.ALuint
+	C.alSourceUnqueueBuffers(C.ALuint(self), 1, &buffer)
+	return Buffer(buffer)
 }
 
 // Source queries.

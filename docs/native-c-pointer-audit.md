@@ -3500,6 +3500,22 @@ retain a balance of 100, and the shop closes through the server
 acknowledgement. The cgo-disabled server reports 259 unresolved
 references across 208 names.
 
+### Game4 and map generation allocation
+
+The original map generator at `504290` checks the list record
+allocation before linking it and calls calloc with count 1 and size 36
+for the payload. OpenNox Game4, map generation, and world tile backing
+now use the shared Go-owned zeroed allocator. The nullable C interface
+still returns nil on overflow and provides a freeable zero-size
+allocation. C-owned controls retain their matching release path.
+
+The default allocation test passes with cgo disabled in both ordinary
+and safe builds. Strict pointer tests pass the Game4 temporary lists,
+map objects, waypoints, and world tile records. The dedicated server
+loads So_Beach, Estate, Trilevel, and Estate again before exiting with
+status 0. The cgo-disabled server reports 256 unresolved references
+across 206 names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

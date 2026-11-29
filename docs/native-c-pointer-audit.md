@@ -4093,6 +4093,21 @@ KOTR map accepted the original crown through collision, preserved it on a
 rejected inventory drop, then cleared its owner and restored the minimap marker
 when the player entered observer mode through the escape-menu button.
 
+### Stock damage callback identities and raw predicates
+
+The raw damage selectors now load object words and native-width pointers in
+Go. Default, PoisonProtect, FlameProtect, ElectricityProtect, and
+CompositeProtect retain their independent registry identities. Skeleton
+fallback sound services and Zombie type lookup use the same original selector
+results. Linked C entries retain their signatures and registered addresses.
+
+Go 1.27.4 tests with `cgocheck2` and `checkptr=2` passed native layout, pinned
+graphs, frozen/original certificates, the default Skeleton fallback, and the
+registered raw damage callbacks. The stock Shield scenario verified health
+150 to 148 and Shield durability 20 to 18. The stock Harpoon scenario attached
+to two NPC fixtures, reduced each target from 2000 to 1999 health, rejected a
+repeat during cooldown, and reported readiness after cooldown.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

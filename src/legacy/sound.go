@@ -13,9 +13,7 @@ import (
 )
 
 var (
-	Nox_xxx_soundPlayerDamageSound_5328B0  func(obj, obj2 *server.Object) int
-	Nox_xxx_soundDefaultDamageSound_532E20 func(obj, obj2 *server.Object) int
-	ClientPlaySoundSpecial                 func(sound.ID, int)
+	ClientPlaySoundSpecial func(sound.ID, int)
 )
 
 //export nox_xxx_clientPlaySoundSpecial_452D80

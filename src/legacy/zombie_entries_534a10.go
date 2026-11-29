@@ -12,7 +12,6 @@ import (
 	"unsafe"
 )
 
-var zombieEntryTypes534A10 = func() server.TypePredicateRuntime534A10 { return GetServer().S().TypePredicateRuntime534A10() }
 var zombieEntryPop534A90 = func(unit *server.Object) uint32 { return uint32(unit.MonsterPopAction()) }
 var zombieEntryRaise534AB0 = func() server.MonsterRaiseZombieRawRuntime534AB0 {
 	return server.MonsterRaiseZombieRawRuntime534AB0{

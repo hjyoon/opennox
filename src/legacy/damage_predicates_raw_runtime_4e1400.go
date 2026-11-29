@@ -54,75 +54,7 @@ import "C"
 import (
 	"runtime"
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/server"
 )
-
-type damagePredicateRawValue4E1400 struct {
-	Pointer unsafe.Pointer
-	Word    uint32
-}
-
-// These hooks are nil in ordinary execution. There is no predicate admission,
-// class mask, branch result or gameplay algorithm in this transport file.
-var damagePredicateRawObserve4E1400 func(complete bool, base unsafe.Pointer, kind int, value damagePredicateRawValue4E1400)
-
-func damagePredicateRawOffset4E1400(kind int) uintptr {
-	var object server.Object
-	var use server.UseDataPtr
-	var wand server.WandUseData
-	switch kind {
-	case 0, 2:
-		return unsafe.Offsetof(object.ObjClass)
-	case 1, 3:
-		return unsafe.Offsetof(object.ObjSubClass)
-	case 4:
-		return unsafe.Offsetof(object.UseData) + unsafe.Offsetof(use.Ptr)
-	case 5:
-		return unsafe.Offsetof(wand.Flags)
-	default:
-		panic("undeclared raw damage field")
-	}
-}
-
-func damagePredicateRawRead4E1400(base unsafe.Pointer, kind int) (value damagePredicateRawValue4E1400) {
-	if damagePredicateRawObserve4E1400 != nil {
-		damagePredicateRawObserve4E1400(false, base, kind, value)
-	}
-	offset := damagePredicateRawOffset4E1400(kind)
-	if base == nil {
-		// An actual nil read keeps the recoverable field-fault domain. Avoid
-		// fatal checkptr arithmetic from unsafe.Add(nil, namedOffset).
-		switch kind {
-		case 1, 5:
-			value.Word = uint32(*(*uint8)(base))
-		case 4:
-			value.Pointer = *(*unsafe.Pointer)(base)
-		default:
-			value.Word = *(*uint32)(base)
-		}
-	} else {
-		address := unsafe.Add(base, offset)
-		switch kind {
-		case 1, 5:
-			value.Word = uint32(*(*uint8)(address))
-		case 4:
-			if uintptr(address)%unsafe.Alignof(unsafe.Pointer(nil)) == 0 {
-				// Actual aligned Go pointer storage retains GC pointer semantics.
-				value.Pointer = *(*unsafe.Pointer)(address)
-			} else {
-				value.Pointer = loadUnalignedNativePointer(address)
-			}
-		default:
-			value.Word = *(*uint32)(address)
-		}
-	}
-	if damagePredicateRawObserve4E1400 != nil {
-		damagePredicateRawObserve4E1400(true, base, kind, value)
-	}
-	runtime.KeepAlive(base)
-	return
-}
 
 type damagePredicateRawTrace4E1400 struct {
 	Function           uintptr
@@ -167,10 +99,6 @@ func damagePredicateRawReturn4E1400(value int32) int32 {
 	return int32(C.damage_raw_return_4e1400(C.int32_t(value)))
 }
 
-// Both remain nil until separately frozen raw engines are installed. The
-// future public exports must call these exact respective engine functions.
-var damagePredicateRawAttackEngine4E1400 func(source, weapon unsafe.Pointer) int32
-var damagePredicateRawFriendlyEngine4E1470 func(weapon unsafe.Pointer) int32
 var damagePredicateRawObserveRoot4E1400 func(complete bool, entry int, args [2]unsafe.Pointer, result int32)
 
 func damagePredicateRawArgs4E1400(entry int, source, weapon unsafe.Pointer) [2]unsafe.Pointer {

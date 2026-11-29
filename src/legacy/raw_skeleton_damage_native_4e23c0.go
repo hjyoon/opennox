@@ -1,9 +1,11 @@
 package legacy
 
 import (
+	"github.com/opennox/libs/types"
 	"runtime"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -170,4 +172,23 @@ func rawSkeletonDamageNative4E23C0(target, source, weapon unsafe.Pointer, damage
 		runtime.KeepAlive(point)
 	}
 	return int32(rawSkeletonCall4E23C0(0x4e249d, ptr(target), ptr(source), ptr(weapon), word(uint32(damage)), word(uint32(typ))))
+}
+
+func rawSkeletonFallbackService4E23C0(call rawSkeletonService4E23C0) uint32 {
+	a := call.Arguments
+	switch call.Site {
+	case 0x4e23ce:
+		return uint32(unitBuffTestLegacy4FF350((*server.Object)(a[0].Pointer), int32(a[1].Word)))
+	case 0x4e23ea, 0x4e247b:
+		GetServer().S().Audio.EventObj(sound.ID(int32(a[0].Word)), (*server.Object)(a[1].Pointer), int(int32(a[2].Word)), a[3].Word)
+		return 0 // Audio has no result consumed by this caller.
+	case 0x4e243f:
+		return uint32(twoPointsAndDirection4E6E50(*(*types.Pointf)(a[0].Pointer), int32(a[1].Word), *(*types.Pointf)(a[2].Pointer)))
+	case 0x4e2452:
+		return uint32((*server.Object)(a[0].Pointer).MonsterActionGet50A020())
+	case 0x4e249d:
+		return uint32(rawDefaultDamageNative4E0B30(a[0].Pointer, a[1].Pointer, a[2].Pointer, int32(a[3].Word), int32(a[4].Word)))
+	default:
+		panic("undeclared raw Skeleton service site")
+	}
 }

@@ -212,7 +212,3 @@ func nox_xxx_guiCursor_477600() C.int {
 func Sub_42EB90(a1 int) {
 	sub_42EB90(C.int(a1))
 }
-
-func Nox_client_invokeSpellSlot_45DA50(a1 int) {
-	clientInvokeSpellSlot45DA50(a1)
-}

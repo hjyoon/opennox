@@ -16,7 +16,3 @@ func nox_client_toggleMap_473610() C.char { return C.char(Nox_client_toggleMap_4
 func DrawMinimap4Sprite4725C0(drawable *client.Drawable) {
 	nox_xxx_drawMinimap4Sprite_4725C0((*C.nox_drawable)(drawable.C()))
 }
-
-func SetMinimapZoom(zoom uint32) {
-	legacyAddressableWords.nox_xxx_minimap_587000_149232 = uint32(zoom)
-}

@@ -7,7 +7,6 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
@@ -18,22 +17,6 @@ import (
 // its item, callback, viewport, or rendered pixels.
 func ClientItemAmountDrawable() *client.Drawable {
 	return asDrawable(itemAmountDialog.drawable)
-}
-
-// ClientQuickbarSnapshot observes the PE32 numeric entries through the live
-// native-width base. Flags includes reserved bytes so E2E can check preservation.
-func ClientQuickbarSnapshot() (entries [25][2]uint32, row int, ok bool) {
-	base := quickBarBase45DA50()
-	if base == nil {
-		return entries, 0, false
-	}
-	data := unsafe.Slice((*byte)(base), quickBarSelected45DA50+1)
-	for i := range entries {
-		entries[i][0] = binary.LittleEndian.Uint32(data[8*i:])
-		entries[i][1] = binary.LittleEndian.Uint32(data[8*i+4:])
-	}
-	row = int(data[quickBarSelected45DA50])
-	return entries, row, row < quickBarRows45DA50
 }
 
 // ClientQuickbarNugget observes the real self/other target toggle window.

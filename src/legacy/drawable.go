@@ -12,7 +12,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
-	"github.com/opennox/opennox/v1/client/noxrender"
+
 	"github.com/opennox/opennox/v1/common/ntype"
 )
 
@@ -197,10 +197,6 @@ func nox_xxx_spriteCreate_48E970(typeID_cgo int32, code uint16, x_cgo, y_cgo int
 //export nox_xxx_spriteLoadError_4356E0
 func nox_xxx_spriteLoadError_4356E0() {
 	GetClient().Cli().Nox_xxx_spriteLoadError_4356E0()
-}
-
-func CallDrawFunc(s *client.Drawable, vp *noxrender.Viewport) int {
-	return s.CallDraw(vp)
 }
 
 func Nox_xxx_spriteGetMB_476F80() *client.Drawable {

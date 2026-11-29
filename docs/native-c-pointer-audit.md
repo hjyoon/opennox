@@ -5075,6 +5075,10 @@ Room decor, theme item groups and prefab placement markers use the Go selection 
 
 The map generation entry and room builder execute the Go stages from the encrypted theme through save and reload. On Go 1.27.4, two dedicated runs with the same encrypted test theme and stock Nox data produced byte-identical map and NXZ files before and after the port, read all generated sections, and exited cleanly. The map SHA-256 was `b559e57b05d0c86f040a908f85a1ed66bea4f10dfd97946acd40d4c9cada36fa`.
 
+### Shared Go GUI controls
+
+The GUI constructors, draw dispatch, inventory scroll state and quickbar controls can be called from Go with cgo disabled. Existing tests cover the original quickbar packet and input sequencing, widget redraw and row layout, and the full-width drawable and weapon references.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

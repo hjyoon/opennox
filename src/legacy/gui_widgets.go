@@ -48,26 +48,6 @@ func nox_xxx_wndButtonDrawNoImg_4A81D0(win *nox_window, draw *C.nox_window_data)
 	return int32(gui.ButtonDrawNoImg(asWindow(win), asWindowData(draw)))
 }
 
-func Nox_gui_newScrollListBox_4A4310(par *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData, tdata *gui.ScrollListBoxData) *gui.Window {
-	var g *gui.GUI
-	if par != nil {
-		g = par.GUI()
-	} else if GetClient != nil {
-		if cl := GetClient(); cl != nil {
-			g = cl.Cli().GUI
-		}
-	}
-	var assets gui.ScrollListBoxAssets
-	if GetClient != nil {
-		if cl := GetClient(); cl != nil {
-			assets.LoadImage = Nox_xxx_gLoadImg
-			assets.UpText = cl.Strings().GetStringInFile("WindowDir:Up", "listbox.c")
-			assets.DownText = cl.Strings().GetStringInFile("WindowDir:Down", "listbox.c")
-		}
-	}
-	return gui.NewScrollListBoxRaw(g, par, status, px, py, w, h, draw, tdata, assets)
-}
-
 //export nox_gui_newScrollListBox_4A4310
 func nox_gui_newScrollListBox_4A4310(par *nox_window, status, px, py, w, h C.int, draw *C.nox_window_data, tdata *C.nox_scrollListBox_data) *nox_window {
 	win := Nox_gui_newScrollListBox_4A4310(asWindow(par), gui.StatusFlags(status), int(px), int(py), int(w), int(h), asWindowData(draw), (*gui.ScrollListBoxData)(unsafe.Pointer(tdata)))
@@ -124,38 +104,6 @@ func nox_gui_newEntryField_488500_go(par *nox_window, status, px, py, w, h C.int
 		return nil
 	}
 	return (*nox_window)(win.C())
-}
-
-func Nox_gui_newEntryField_488500(par *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData, tdata *gui.EntryFieldData) *gui.Window {
-	var g *gui.GUI
-	if par != nil {
-		g = par.GUI()
-	} else {
-		g = GetClient().Cli().GUI
-	}
-	return gui.NewEntryFieldRaw(g, par, status, px, py, w, h, draw, tdata)
-}
-
-func Nox_gui_newSlider_4B4EE0(par *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData, tdata *gui.SliderData) *gui.Window {
-	var g *gui.GUI
-	if par != nil {
-		g = par.GUI()
-	} else {
-		g = GetClient().Cli().GUI
-	}
-	return gui.NewSliderRaw(g, par, status, px, py, w, h, draw, tdata)
-}
-
-func Nox_gui_newProgressBar_4CAF10(par *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData) *gui.Window {
-	var g *gui.GUI
-	if par != nil {
-		g = par.GUI()
-	} else if GetClient != nil {
-		if cl := GetClient(); cl != nil {
-			g = cl.Cli().GUI
-		}
-	}
-	return gui.NewProgressBarRaw(g, par, status, px, py, w, h, draw)
 }
 
 func Nox_xxx_wndRadioButtonSetAllFn_4A87E0(win *gui.Window) {

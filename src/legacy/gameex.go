@@ -14,10 +14,6 @@ void  nox_xxx_printCentered_445490(wchar2_t* a1);
 import "C"
 import (
 	"unsafe"
-
-	"github.com/opennox/libs/types"
-
-	"github.com/opennox/opennox/v1/server"
 )
 
 func Sub_4BDFD0() {
@@ -25,15 +21,6 @@ func Sub_4BDFD0() {
 }
 func Sub_4BE610() {
 	C.sub_4BE610()
-}
-func Mix_MouseKeyboardWeaponRoll(a1 *server.Object, a2 int8) int {
-	return int(weaponRollNative10001EE0(a1, a2, weaponRollNativeDeps10001EE0{
-		loadWeaponFlags: objectNPCWeaponEquipFlags,
-		classCanUse:     Nox_xxx_playerClassCanUseItem_57B3D0,
-		checkStrength:   Nox_xxx_playerCheckStrength_4F3180,
-		tryDequip:       Nox_xxx_playerTryDequip_4F2FB0,
-		tryEquip:        Nox_xxx_playerTryEquip_4F2F70,
-	}))
 }
 
 // GameEx's optional name messages compare the low bytes of the approved UTF-16 name.
@@ -76,16 +63,4 @@ func PlayerInfoStructParser_1(record unsafe.Pointer, teamOut *unsafe.Pointer) in
 		return 1
 	}
 	return 0
-}
-func PlayerDropATrap(a1 *server.Object) {
-	playerDropATrapNative10002030(a1, func(owner, item *server.Object, point *types.Pointf) {
-		objectDropBoundedCall4ED810(owner, item, point)
-	})
-}
-func GetFlagValueFromFlagIndex(index int) uint32 {
-	exponent := int32(index)
-	if exponent < 0 {
-		return 0
-	}
-	return uint32(1) << uint32(exponent)
 }

@@ -287,10 +287,3 @@ func nox_xxx_wnd_46C6E0(p *nox_window) int32 {
 func sub_46C690(p *nox_window) int32 {
 	return int32(asWindow(p).StackPush())
 }
-
-func Nox_xxx_wnd_46ABB0(p *gui.Window, v int) int {
-	if p == nil {
-		return -2
-	}
-	return p.SetEnabled(v != 0)
-}

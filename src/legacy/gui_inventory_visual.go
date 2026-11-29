@@ -54,10 +54,6 @@ func InventoryGridMetrics() (columns, rows, filled, lastRow int) {
 	return inventoryColumns, inventoryRows, filled, lastRow
 }
 
-func InventoryScrollOffset() int {
-	return int(int32(legacyWords.dword_5d4594_1062512))
-}
-
 func InventoryCellDrawable(column, row int) *client.Drawable {
 	if cell := inventoryTrayCell(column, row); cell != nil {
 		return asDrawable(cell.field_0)

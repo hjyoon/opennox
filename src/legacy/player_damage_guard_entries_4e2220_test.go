@@ -14,6 +14,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -242,7 +243,7 @@ func TestPlayerDamageGuardPublicCEntries4E2220(t *testing.T) {
 	}
 	target.InvFirstItem = item
 	before := *item
-	scale, blockedWeapon, blockedArmor := playerDamageGuardPublicCalls4E2220(target, source, weapon)
+	scale, blockedWeapon, blockedArmor := cfixture.PlayerDamageGuard4E2220(target, source, weapon)
 	if scale != 0.75 || blockedWeapon != 0 || blockedArmor != 0 || *item != before {
 		t.Fatalf("public C guard result = %g/%d/%d, item mutated=%t", scale, blockedWeapon, blockedArmor, *item != before)
 	}
@@ -250,7 +251,7 @@ func TestPlayerDamageGuardPublicCEntries4E2220(t *testing.T) {
 		t.Fatalf("ordinary armor material-name path returned %g, want 1", scale)
 	}
 	attrs.Modifiers[1] = cache
-	if scale, _, _ := playerDamageGuardPublicCalls4E2220(target, source, weapon); scale != 1 {
+	if scale, _, _ := cfixture.PlayerDamageGuard4E2220(target, source, weapon); scale != 1 {
 		t.Fatalf("raw armor material identity path returned %g, want 1", scale)
 	}
 	attrs.Modifiers[1] = sameName
@@ -265,7 +266,7 @@ func TestPlayerDamageGuardPublicCEntries4E2220(t *testing.T) {
 		return def.C()
 	}})
 	defer restore()
-	if scale, _, _ := playerDamageGuardPublicCalls4E2220(target, source, weapon); scale != 0.875 || lookups != 1 {
+	if scale, _, _ := cfixture.PlayerDamageGuard4E2220(target, source, weapon); scale != 0.875 || lookups != 1 {
 		t.Fatalf("raw armor coefficient result %g with %d lookups", scale, lookups)
 	}
 }

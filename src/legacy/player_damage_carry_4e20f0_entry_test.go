@@ -9,6 +9,7 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -64,7 +65,7 @@ func TestPlayerDamageCarryPublicCEntry4E20F0(t *testing.T) {
 			if tc.OutputNil {
 				out = nil
 			}
-			playerDamageCarryPublicCall4E20F0(obj, out, math.Float32frombits(tc.Amount))
+			cfixture.PlayerDamageCarry4E20F0(obj, out, math.Float32frombits(tc.Amount))
 			if uint32(output[1]) != tc.WantOutput || player.Field21 != tc.WantPlayer || monster.Field1 != tc.WantMonster {
 				t.Fatalf("C result/output bits = %08x/%08x/%08x, want %08x/%08x/%08x",
 					output[1], player.Field21, monster.Field1, tc.WantOutput, tc.WantPlayer, tc.WantMonster)
@@ -77,7 +78,7 @@ func TestPlayerDamageCarryPublicCEntry4E20F0(t *testing.T) {
 	t.Run("reload-class-after-output-alias", func(t *testing.T) {
 		target.ObjClass = object.ClassMonster
 		player.Field21, monster.Field1 = 0, math.Float32bits(0.5)
-		playerDamageCarryPublicCall4E20F0(target, (*int32)(unsafe.Pointer(&target.ObjClass)), 3.75)
+		cfixture.PlayerDamageCarry4E20F0(target, (*int32)(unsafe.Pointer(&target.ObjClass)), 3.75)
 		if target.ObjClass != object.ClassPlayer || player.Field21 != math.Float32bits(0.25) || monster.Field1 != math.Float32bits(0.5) {
 			t.Fatal("public C entry must store output before selecting the carry write destination")
 		}

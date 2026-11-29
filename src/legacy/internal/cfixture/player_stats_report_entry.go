@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include "GAME1_1.h"
@@ -61,10 +61,10 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func callStatsReportEntry(entry int, recipient int32, unit *server.Object, a, b uint32) uintptr {
-	return uintptr(C.call_stats_report_entry(C.int(entry), C.int(recipient), asObjectC(unit), C.uint32_t(a), C.uint32_t(b)))
+func PlayerStatsReportEntry(entry int, recipient int32, unit *server.Object, a, b uint32) uintptr {
+	return uintptr(C.call_stats_report_entry(C.int(entry), C.int(recipient), (*C.nox_object_t)(unit.CObj()), C.uint32_t(a), C.uint32_t(b)))
 }
 
-func callStatsBulkFlushEntry() int32 {
+func StatsBulkFlushEntry() int32 {
 	return int32(C.call_bulk_stats_flush())
 }

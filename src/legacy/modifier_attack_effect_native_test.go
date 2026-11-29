@@ -6,6 +6,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -129,11 +130,11 @@ func TestPublicAttackModifierEffectsNativeC(t *testing.T) {
 	}
 	for _, indirect := range []bool{false, true} {
 		attack.Damage = 8
-		if result := callItemAttackEffectC538840(indirect, weapon, owner, unsafe.Pointer(attack)); result != 0 || attack.Damage != 40.5 {
+		if result := cfixture.ItemAttackEffectC538840(indirect, weapon, owner, unsafe.Pointer(attack)); result != 0 || attack.Damage != 40.5 {
 			t.Fatalf("item effect indirect=%t result=%d damage=%v", indirect, result, attack.Damage)
 		}
 		attack.Damage = 8
-		if result := callPreHitEffectC538290(indirect, target, owner, weapon, unsafe.Pointer(attack)); result != 0 || attack.Damage != 18 {
+		if result := cfixture.PreHitEffectC538290(indirect, target, owner, weapon, unsafe.Pointer(attack)); result != 0 || attack.Damage != 18 {
 			t.Fatalf("pre-hit indirect=%t result=%d damage=%v", indirect, result, attack.Damage)
 		}
 		if attack.Owner != owner || attack.Source != weapon {

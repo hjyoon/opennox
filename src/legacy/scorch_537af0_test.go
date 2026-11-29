@@ -6,6 +6,8 @@ import (
 
 	"github.com/opennox/libs/things"
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
 
 func TestMakeScorch537AF0UsesNativeDispatch(t *testing.T) {
@@ -42,9 +44,9 @@ func TestMakeScorch537AF0LegacyEntryUsesNativeDispatch(t *testing.T) {
 			t.Fatalf("scorch args = (%v, %d), want (%v, 1)", pos, kind, wantPos)
 		}
 	}
-	makeScorchLegacyEntry537AF0(pos, 1, false)
-	makeScorchLegacyEntry537AF0(pos, 1, true)
-	makeScorchLegacyEntry537AF0(nil, 1, true)
+	cfixture.MakeScorch537AF0(pos, 1, false)
+	cfixture.MakeScorch537AF0(pos, 1, true)
+	cfixture.MakeScorch537AF0(nil, 1, true)
 	if called != 2 {
 		t.Fatalf("direct and indirect C dispatch count = %d, want 2", called)
 	}
@@ -60,7 +62,7 @@ func TestScorchInit537BD0LegacyEntry(t *testing.T) {
 		}
 	}
 	want := s.Types.IndByID("ScorchMarkFloorLargeB")
-	if got := scorchInitLegacyEntry537BD0(); want == 0 || got != want {
+	if got := cfixture.ScorchInit537BD0(); want == 0 || got != want {
 		t.Fatalf("initializer last type = %d, want %d", got, want)
 	}
 }

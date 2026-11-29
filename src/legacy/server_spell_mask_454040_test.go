@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/libs/things"
 
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -48,7 +49,7 @@ func TestServerSpellMask454040NativeStackAndPackedWords(t *testing.T) {
 			want[1+int(id)/32] &^= 1 << (uint(id) % 32)
 		}
 	}
-	got, above32Bits := serverSpellMaskStackCall454040()
+	got, above32Bits := cfixture.ServerSpellMaskStackCall454040()
 	if unsafe.Sizeof(uintptr(0)) == 8 && !above32Bits {
 		t.Fatal("C stack mask address must be above 4 GiB")
 	}
@@ -62,7 +63,7 @@ func TestServerSpellMask454040NativeStackAndPackedWords(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(heap)) <= math.MaxUint32 {
 		t.Fatalf("C heap snapshot address = %p, want above 4 GiB", heap)
 	}
-	serverSpellMaskCall454040(&heap[1])
+	cfixture.ServerSpellMaskCall454040(&heap[1])
 	if *heap != want {
 		t.Fatalf("C heap snapshot = %#v, want %#v", *heap, want)
 	}
@@ -71,14 +72,14 @@ func TestServerSpellMask454040NativeStackAndPackedWords(t *testing.T) {
 	for i := 1; i <= 5; i++ {
 		want[i] = math.MaxUint32
 	}
-	serverSpellMaskCall454040(&heap[1])
+	cfixture.ServerSpellMaskCall454040(&heap[1])
 	if *heap != want {
 		t.Fatalf("reenabled snapshot = %#v, want %#v", *heap, want)
 	}
 	clear(defs)
-	got, _ = serverSpellMaskStackCall454040()
+	got, _ = cfixture.ServerSpellMaskStackCall454040()
 	if got != want {
 		t.Fatalf("empty spell table snapshot = %#v, want %#v", got, want)
 	}
-	serverSpellMaskCall454040(nil)
+	cfixture.ServerSpellMaskCall454040(nil)
 }

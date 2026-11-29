@@ -12,6 +12,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -148,7 +149,7 @@ func TestStatsAndItemReportFrozenOriginalC(t *testing.T) {
 				want = uintptr(unsafe.Pointer(health))
 			}
 			checkQueue := stockReportQueue(t, result.Packet, want)
-			if got := callStatsReportEntry(entry, input.Recipient, unit, a, b); got != want {
+			if got := cfixture.PlayerStatsReportEntry(entry, input.Recipient, unit, a, b); got != want {
 				t.Fatalf("C ABI return=%#x, want %#x", got, want)
 			}
 			if *unit != before || *health != healthBefore {
@@ -222,7 +223,7 @@ func TestItemDurabilityReportFrozenOriginalC(t *testing.T) {
 				want = uintptr(unsafe.Pointer(health))
 			}
 			checkQueue := stockReportQueue(t, packet, want)
-			if got := callStatsReportEntry(4, input.Recipient, item, uint32(input.Before), uint32(input.After)); got != want {
+			if got := cfixture.PlayerStatsReportEntry(4, input.Recipient, item, uint32(input.Before), uint32(input.After)); got != want {
 				t.Fatalf("durability result=%#x want %#x", got, want)
 			}
 			checkQueue()
@@ -239,7 +240,7 @@ func TestItemHealthBucketFrozenOriginalC(t *testing.T) {
 		{49, 100, 2}, {25, 100, 2}, {24, 100, 3},
 		{32768, 65535, 1}, {32767, 65535, 2}, {16383, 65535, 3},
 	} {
-		if got := callStatsReportEntry(5, 0, nil, tc.current, tc.maximum); got != tc.bucket {
+		if got := cfixture.PlayerStatsReportEntry(5, 0, nil, tc.current, tc.maximum); got != tc.bucket {
 			t.Errorf("health %d/%d returned bucket %d, want %d", tc.current, tc.maximum, got, tc.bucket)
 		}
 	}

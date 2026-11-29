@@ -12,6 +12,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -128,7 +129,7 @@ func TestStatsBulk4263C0CgoEntry(t *testing.T) {
 		if got := int32(nox_xxx_net_4263C0()); got != tc.want {
 			t.Fatalf("flags %#x Go result = %#x, want %#x", tc.flags, got, tc.want)
 		}
-		if got := callStatsBulkFlushEntry(); got != tc.want {
+		if got := cfixture.StatsBulkFlushEntry(); got != tc.want {
 			t.Fatalf("flags %#x C result = %#x, want %#x", tc.flags, got, tc.want)
 		}
 	}
@@ -157,7 +158,7 @@ func TestStatsBulk4263C0CgoEntry(t *testing.T) {
 		}
 		Set_dword_5d4594_608316(count)
 		playerKillStatsSetPairCount425CA0(uint32(cycle))
-		if got := callStatsBulkFlushEntry(); got != 0 {
+		if got := cfixture.StatsBulkFlushEntry(); got != 0 {
 			t.Fatalf("cycle %d C result = %#x, want zero", cycle, got)
 		}
 		if got := binary.LittleEndian.Uint16(header[6:8]); got != uint16(count) {

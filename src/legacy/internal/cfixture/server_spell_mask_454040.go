@@ -1,4 +1,4 @@
-package legacy
+package cfixture
 
 /*
 #include <string.h>
@@ -21,11 +21,11 @@ import "C"
 
 import "unsafe"
 
-func serverSpellMaskCall454040(mask *uint32) {
+func ServerSpellMaskCall454040(mask *uint32) {
 	C.sub_454040((*C.uint32_t)(unsafe.Pointer(mask)))
 }
 
-func serverSpellMaskStackCall454040() (words [7]uint32, above32Bits bool) {
+func ServerSpellMaskStackCall454040() (words [7]uint32, above32Bits bool) {
 	above32Bits = bool(C.nox_server_spell_mask_stack_call_454040((*C.uint32_t)(unsafe.Pointer(&words[0]))))
 	return words, above32Bits
 }

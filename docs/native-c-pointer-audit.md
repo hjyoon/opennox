@@ -2392,6 +2392,49 @@ available to this environment.
 LLVM-MinGW linked the audio test package on Windows 386 and AMD64
 against the OpenAL Soft release import libraries. The ARM64 link
 used an import library generated from the same release export list.
+Both profiles of the
+[Linux AMD64 audio gate](https://github.com/hjyoon/opennox/actions/runs/46248211527)
+passed.
+
+### Portable memory and float entries
+
+Engine `4b934164c` derives the drawable union size from the native
+door record. Mover pointer reconstruction and the secondary weapon
+PE32 store select the original four-byte behavior by pointer width.
+The macOS drawable and server tests checked the native layout,
+object identity, and sidecar storage.
+
+Engine `3ad59fe33` removes the C fallback implementations for the
+four safe memory and string results and the two gameplay float
+entries. The public C declarations retain their pointer returns,
+and the existing i386 entry passes the float words through its
+integer argument slots.
+
+The old C and new Go entries each passed 128 C-call comparisons
+per platform on QEMU Linux RISC-V, s390x, and PPC64LE. The checks
+covered signaling and quiet NaNs, signed zero, subnormal values,
+pointer identity, signed integer fields, four rounding modes, and
+the seeded exception flags. The direct C callers also matched all
+four safe memory results for native, borrowed, and pinned input
+buffers. The new entries passed the direct call comparison on
+macOS ARM64 and AMD64. The strict Linux 386 legacy and server
+test selection passed the original radial damage and velocity
+replays, safe memory results, and native pointer checks.
+
+The macOS ARM64 `server,safe` legacy executable timed out during
+startup. A process sample shows the AddressSanitizer initializer
+reentering the allocator through the dynamic loader. The isolated
+macOS comparisons and the client and server test selections
+completed.
+
+The full RISC-V legacy package still reports a missing monster
+reference resolver and unsigned `char` arguments. The original
+floating-point fixtures report the same 79 failures in the RISC-V
+server comparison with both sets of entry points. All 18 supported
+platform and tag selections report zero standalone C sources in
+`legacy`, `ccall`, and the OpenAL binding. Eight standalone C files
+remain in the root `legacy` package for fallback builds. The shared
+`ccall` package also retains its conditional C source.
 
 ### Earned campaign replay of the item effect changes
 

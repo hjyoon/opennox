@@ -373,7 +373,3 @@ func Sub_510E20(playerIndex int) {
 const tileDefNativeSize = 60 + (cgoABIPointerSize - 4)
 
 var _ = [1]struct{}{}[tileDefNativeSize-unsafe.Sizeof(server.TileDef{})]
-
-func Get_nox_tile_defs_arr() []server.TileDef {
-	return worldTileDefinitions411160()[:floorTileStorage.count]
-}

@@ -4605,6 +4605,18 @@ and truncated input, pinned memory, and parser bounds. A stock FlagBall
 session loaded the original data and passed both charge, damage, ball drop,
 and screen assertions.
 
+### Go client floor and edge resources
+
+Floor and edge image loading now uses native-width Go image handles in
+both builds. Allocation and cleanup retain the empty-array owner, short
+named-image behavior, section marker checks, and tile and edge counters.
+The native tile and draw entry points use the same resource storage and
+display stride calculation.
+
+Go 1.27.4 strict floor image, cache, and draw memory tests passed. Stock
+FlagBall loaded the original floor and edge resources and matched the two
+ball-drop screens and the ready screen.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

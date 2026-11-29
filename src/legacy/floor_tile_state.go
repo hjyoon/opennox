@@ -19,3 +19,7 @@ func worldTileDefinitions411160() []server.TileDef { return floorTileStorage.def
 
 func thingTileCountCell411540() *uint32             { return &floorTileStorage.count }
 func thingTileOwner411540(i uint32) *server.TileDef { return &floorTileStorage.definitions[i] }
+
+func Get_nox_tile_defs_arr() []server.TileDef {
+	return worldTileDefinitions411160()[:floorTileStorage.count]
+}

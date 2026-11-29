@@ -1,31 +1,25 @@
 package legacy
 
-/*
-#include "GAME2_2.h"
-#include "floor_tile_storage.h"
-
-*/
-import "C"
-
 import (
 	"fmt"
 	"os"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func readFloorImageRefs(f *binfile.MemFile, name []byte, count int, imageType, defaultName byte) (**nox_video_bag_image_t, bool) {
+func readFloorImageRefs(f *binfile.MemFile, name []byte, count int, imageType, defaultName byte) (*noxrender.ImageHandle, bool) {
 	if count < 0 || count > len(f.Data())/4 {
 		return nil, false
 	}
-	block, free := alloc.Calloc(max(count, 1), unsafe.Sizeof((*nox_video_bag_image_t)(nil)))
+	block, free := alloc.Calloc(max(count, 1), unsafe.Sizeof(noxrender.ImageHandle(nil)))
 	if block == nil {
 		return nil, false
 	}
-	images := (**nox_video_bag_image_t)(block)
+	images := (*noxrender.ImageHandle)(block)
 	references := unsafe.Slice(images, count)
 	for i := range references {
 		if len(f.Data()) < 4 {
@@ -49,7 +43,7 @@ func readFloorImageRefs(f *binfile.MemFile, name []byte, count int, imageType, d
 			name[length] = 0
 			f.Skip(length)
 		}
-		references[i] = nox_xxx_readImgMB_42FAA0(C.int(id), C.char(imageType), (*C.char)(unsafe.Pointer(&name[0])))
+		references[i] = GetClient().R2().GetBag().ImageRef(int(id), imageType, alloc.GoString(&name[0])).C()
 	}
 	return images, true
 }
@@ -64,12 +58,12 @@ func readFloorTileImages(f *binfile.MemFile, scratch []byte) int {
 		return 0
 	}
 	name := alloc.GoStringS(rawName)
-	tiles := nox_floor_tile_storage()
+	tiles := floorTileStorage
 	index := len(rawName)
 	if tiles.count > 0 {
 		index = -1
 		for i := range min(int(tiles.count), len(tiles.definitions)) {
-			tileName := unsafe.Slice((*byte)(unsafe.Pointer(&tiles.definitions[i].name[0])), len(tiles.definitions[i].name))
+			tileName := tiles.definitions[i].NameBuf[:]
 			if alloc.GoStringS(tileName) == name {
 				index = i
 				break
@@ -94,7 +88,7 @@ func readFloorTileImages(f *binfile.MemFile, scratch []byte) int {
 	if !ok {
 		return 0
 	}
-	tiles.definitions[index].data_32 = images
+	tiles.definitions[index].Data32 = unsafe.Pointer(images)
 	if debug {
 		fmt.Fprintf(os.Stderr, "[things-floor] images=%p\n[things-floor] done index=%d\n", images, index)
 	}
@@ -111,7 +105,7 @@ func readFloorEdgeImages(f *binfile.MemFile, scratch []byte) int {
 		return 0
 	}
 	name := alloc.GoStringS(rawName)
-	count := min(int(*thingEdgeCountCell411850()), len(clientDisplayStorage.edge_images))
+	count := min(int(*thingEdgeCountCell411850()), len(clientDisplayStorageNative.edgeImages))
 	index := 0
 	for index < count && GoStringP(memmap.PtrOff(0x85B3FC, 28644+60*uintptr(index))) != name {
 		index++
@@ -134,25 +128,64 @@ func readFloorEdgeImages(f *binfile.MemFile, scratch []byte) int {
 		freeDrawMemory(unsafe.Pointer(images))
 		return 0
 	}
-	clientDisplayStorage.edge_images[index] = unsafe.Pointer(images)
+	clientDisplayStorageNative.edgeImages[index] = unsafe.Pointer(images)
 	*memmap.PtrUint32(0x85B3FC, 28676+60*uintptr(index)) = 0
 	return 1
 }
 
-//export nox_thing_read_floor_485B30
-func nox_thing_read_floor_485B30(file *nox_memfile, scratch *C.char) C.int {
-	return C.int(readFloorTileImages((*binfile.MemFile)(unsafe.Pointer(file)), unsafe.Slice((*byte)(unsafe.Pointer(scratch)), 256)))
-}
-
-//export nox_thing_read_edge_485D40
-func nox_thing_read_edge_485D40(file *nox_memfile, scratch *C.char) C.int {
-	return C.int(readFloorEdgeImages((*binfile.MemFile)(unsafe.Pointer(file)), unsafe.Slice((*byte)(unsafe.Pointer(scratch)), 256)))
-}
-
-//export nox_xxx_tile_486060
-func nox_xxx_tile_486060() C.int {
+func resetFloorDisplay486060() uint32 {
 	Set_dword_5d4594_1193188(1)
-	stride := 45 * uint32(clientDisplayStorage.tile_stride)
+	stride := 45 * clientDisplayStorageNative.tileStride
 	*memmap.PtrUint32(0x973CE0, 376) = stride + uint32(46)<<memmap.Uint8(0x973F18, 7696)
-	return C.int(stride)
+	return stride
+}
+
+func Nox_xxx_tile_486060() {
+	resetFloorDisplay486060()
+}
+
+func freeFloorTileImages() {
+	tiles := floorTileStorage
+	count := min(int(tiles.count), len(tiles.definitions))
+	for i := range count {
+		tile := &tiles.definitions[i]
+		if tile.Data32 != nil {
+			freeDrawMemory(tile.Data32)
+			tile.Data32 = nil
+		}
+	}
+}
+
+func Sub_485CF0() {
+	freeFloorTileImages()
+}
+
+func freeFloorEdgeImages() {
+	count := min(int(int32(*thingEdgeCountCell411850())), len(clientDisplayStorageNative.edgeImages))
+	for i := range count {
+		images := thingEdgeImageCell411850(uint32(i))
+		if *images != nil {
+			freeDrawMemory(*images)
+			*images = nil
+		}
+		thingEdgeStore32411850(uint32(i), 28676, 0)
+	}
+}
+
+func Sub_485F30() {
+	freeFloorEdgeImages()
+}
+
+func Nox_thing_read_floor_485B30(f *binfile.MemFile, buf []byte) int {
+	if cap(buf) < 256*1024 {
+		panic(cap(buf))
+	}
+	return readFloorTileImages(f, buf[:256])
+}
+
+func Nox_thing_read_edge_485D40(f *binfile.MemFile, buf []byte) int {
+	if cap(buf) < 256*1024 {
+		panic(cap(buf))
+	}
+	return readFloorEdgeImages(f, buf[:256])
 }

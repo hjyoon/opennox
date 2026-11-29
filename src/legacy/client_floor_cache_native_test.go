@@ -24,7 +24,7 @@ func TestFloorImageReferenceOwnerAndTruncatedInput(t *testing.T) {
 	tile := &tiles.definitions[0]
 	oldCount, oldImages := tiles.count, tile.data_32
 	t.Cleanup(func() { tiles.count, tile.data_32 = oldCount, oldImages })
-	tiles.count, tile.data_32 = 1, images
+	tiles.count, tile.data_32 = 1, (**nox_video_bag_image_t)(unsafe.Pointer(images))
 	nox_free_tile_defs()
 	if tile.data_32 != nil || alloc.TryFreePtr(unsafe.Pointer(images)) {
 		t.Fatal("tile destructor did not release its image list")

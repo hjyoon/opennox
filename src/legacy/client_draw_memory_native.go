@@ -83,28 +83,12 @@ func nox_xxx_draw_44C650_free_kind(pointer unsafe.Pointer, kind C.int) {
 
 //export nox_free_tile_defs
 func nox_free_tile_defs() C.int {
-	tiles := nox_floor_tile_storage()
-	count := min(int(tiles.count), len(tiles.definitions))
-	for i := range count {
-		tile := &tiles.definitions[i]
-		if tile.data_32 != nil {
-			freeDrawMemory(unsafe.Pointer(tile.data_32))
-			tile.data_32 = nil
-		}
-	}
+	freeFloorTileImages()
 	return 1
 }
 
 //export sub_485F30
 func sub_485F30() C.int {
-	count := min(int(int32(*thingEdgeCountCell411850())), len(clientDisplayStorage.edge_images))
-	for i := range count {
-		images := thingEdgeImageCell411850(uint32(i))
-		if *images != nil {
-			freeDrawMemory(*images)
-			*images = nil
-		}
-		thingEdgeStore32411850(uint32(i), 28676, 0)
-	}
+	freeFloorEdgeImages()
 	return 1
 }

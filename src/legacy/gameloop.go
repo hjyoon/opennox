@@ -93,10 +93,6 @@ func nox_client_quit_4460C0() {
 	Nox_client_quit_4460C0()
 }
 
-func Sub_43AA70() {
-	sub_43AA70()
-}
-
 func Sub_4E4DC0() {
 	C.sub_4E4DC0()
 }

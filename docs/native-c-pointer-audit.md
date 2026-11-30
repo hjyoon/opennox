@@ -5723,6 +5723,10 @@ The native wrappers share the Go implementation and preserve signed results. Str
 
 The strict headless handle comparison passed with 36 actual image loads and 32 paired renderer frames.
 
+### Server advertisement and packed data
+
+The Go path preserves the discovery record size, port, participant adjustments, rule bytes and current version. The checked native binary hosted discovery and the strict server discovery tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

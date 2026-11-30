@@ -5719,6 +5719,10 @@ Go and C agree on record, row and node offsets at compile time. The native-row f
 
 The native wrappers share the Go implementation and preserve signed results. Strict wall sort, health changes, MOTD and network rate tests passed in Go 1.27.4.
 
+### Compass image and angle table initialization
+
+The strict headless handle comparison passed with 36 actual image loads and 32 paired renderer frames.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

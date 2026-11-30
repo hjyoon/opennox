@@ -55,12 +55,10 @@ int nox_gui_menu_proc_ext(int);
 import "C"
 
 import (
-	"strconv"
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -128,18 +126,7 @@ func sub_4A7330(win *C.nox_window, event C.int, a3, a4 C.uintptr_t) C.uintptr_t 
 }
 
 //export nox_xxx_compassGenStrings_4A9C80
-func nox_xxx_compassGenStrings_4A9C80() C.int {
-	*memmap.PtrUint32(0x5D4594, 1309664) = 0
-	for i := 1; i <= 4; i++ {
-		h := Nox_xxx_gLoadImg("Compass" + strconv.Itoa(i)).C()
-		*memmap.PtrUint32(0x5D4594, 1309644+uintptr(4*(i-1))) = uint32(uintptr(h))
-	}
-	for i := 1; i <= 32; i++ {
-		h := Nox_xxx_gLoadImg("CompassMainArrow" + strconv.Itoa(i)).C()
-		*memmap.PtrUint32(0x5D4594, 1309516+uintptr(4*(i-1))) = uint32(uintptr(h))
-	}
-	return 1
-}
+func nox_xxx_compassGenStrings_4A9C80() C.int { return C.int(Nox_xxx_compassGenStrings_4A9C80()) }
 
 //export nox_xxx_wndRadioButtonProc_4A84E0
 func nox_xxx_wndRadioButtonProc_4A84E0(w *C.nox_window, e C.int, a, b C.uintptr_t) C.int {

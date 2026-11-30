@@ -10,6 +10,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func serverOptionsNameInputC() *nox_window { return (*nox_window)(serverOptionsNameEntry.C()) }
@@ -19,11 +20,7 @@ func g2ServerMode(p *C.char) uint16                    { return *(*uint16)(g2Ser
 
 //export sub_457460
 func sub_457460(p *C.nox_cgo_const_char) C.int {
-	g2ServerIntText(serverOptionsChildren.lessonLimit, int32(*(*uint16)(g2ServerAt(p, 54))), 0)
-	buf, free := g2ServerTemp(16)
-	defer free()
-	C.nox_itow(C.int(*(*byte)(g2ServerAt(p, 56))), (*C.wchar2_t)(unsafe.Pointer(&buf[0])), 10)
-	return C.int(g2ServerText(serverOptionsChildren.timeLimit, 16414, unsafe.Pointer(&buf[0]), 0))
+	return C.int(applyServerOptionLimits((*server.Settings2)(unsafe.Pointer(p))))
 }
 
 //export nox_xxx_guiServerOptionsTryHide_4574D0
@@ -33,82 +30,12 @@ func nox_xxx_guiServerOptionsTryHide_4574D0() C.int {
 
 //export sub_457B60
 func sub_457B60(input *C.char) C.int {
-	buf, free := g2ServerTemp(100)
-	defer free()
-	copyLegacyCString(buf, (*byte)(unsafe.Pointer(nox_xxx_serverOptionsGetServername_40A4C0())))
-	g2ServerText(serverOptionsNameInputC(), 16414, unsafe.Pointer(&buf[0]), 0)
-	C.sub_459CD0()
-	id := 10119
-	if g2ServerGame(128) {
-		id = 10122
-	}
-	g2ServerHidden(g2ServerChild(serverSharedWindows.options, id), true)
-	var data *C.char
-	if g2ServerGame(1) {
-		g2ServerEnabled(serverOptionsChildren.pane10199, true)
-		if g2ServerGame(128) {
-			source := C.nox_xxx_cliGamedataGet_416590(1)
-			mode := *(*uint16)(unsafe.Add(unsafe.Pointer(source), 52)) & 0x17F0
-			nox_client_guiserv_updateMapList_458230(C.int(mode), source, true)
-			data = C.sub_4165B0()
-			cell := (*uint16)(g2ServerAt(data, 52))
-			*cell = mode | (*cell & 0xE80F)
-			if C.sub_40A740() != 0 {
-				g2ServerEnabled(serverOptionsChildren.pane10199, false)
-			} else if bool(C.nox_xxx_CheckGameplayFlags_417DA0(4)) {
-				g2ServerChild(serverOptionsChildren.pane10199, 10330).draw_data.field_0 |= 4
-			} else {
-				sub_46AD20(serverOptionsChildren.pane10199, 10331, 10333, 0)
-			}
-		} else {
-			if bool(C.nox_xxx_CheckGameplayFlags_417DA0(4)) {
-				sub_46AD20(serverOptionsChildren.pane10199, 10330, 10331, 0)
-			} else {
-				sub_46AD20(serverOptionsChildren.pane10199, 10330, 10333, 0)
-			}
-			data = input
-			nox_client_guiserv_updateMapList_458230(C.int(g2ServerMode(input)), input, false)
-		}
-		g2ServerIntText(serverOptionsChildren.lessonLimit, int32(uint16(C.nox_xxx_servGamedataGet_40A020(C.short(g2ServerMode(data))))), 0)
-		g2ServerIntText(serverOptionsChildren.timeLimit, int32(C.sub_40A180(C.short(g2ServerMode(data)))), 0)
-		C.sub_4580E0(data)
-	} else {
-		g2ServerEnabled(g2ServerChild(serverSharedWindows.options, 10161), false)
-		g2ServerEnabled(serverOptionsChildren.pane10153, false)
-		serverOptionsChildren.pane10153.flags |= 8
-		g2ServerEnabled(serverOptionsChildren.pane10197, true)
-		sub_46AD20(serverOptionsChildren.pane10197, 10134, 10135, 0)
-		sub_46ACE0(serverSharedWindows.options, 10141, 10141, 1)
-		data = input
-		nox_client_guiserv_updateMapList_458230(C.int(g2ServerMode(input)), input, false)
-		sub_457460(input)
-	}
-	if bool(C.nox_xxx_CheckGameplayFlags_417DA0(2)) {
-		g2ServerChild(serverOptionsChildren.pane10199, 10331).draw_data.field_0 |= 4
-	}
-	if bool(C.nox_xxx_CheckGameplayFlags_417DA0(1)) {
-		g2ServerChild(serverOptionsChildren.pane10199, 10333).draw_data.field_0 |= 4
-	}
-	name := nox_xxx_guiServerOptionsGetGametypeName_4573C0(C.short(g2ServerMode(data)))
-	g2ServerText(g2ServerChild(serverSharedWindows.options, 10119), 16385, unsafe.Pointer(name), 0)
-	sub_459880(data)
-	return sub_457F30(C.int(g2ServerMode(data) >> 12 & 1))
+	return C.int(refreshServerOptionControls((*server.Settings2)(unsafe.Pointer(input))))
 }
 
 //export sub_457F30
 func sub_457F30(value C.int) C.int {
-	enabled := value != 1
-	g2ServerEnabled(g2ServerChild(serverOptionsChildren.pane10197, 10152), enabled)
-	g2ServerEnabled(g2ServerChild(serverOptionsChildren.pane10197, 10141), enabled)
-	g2ServerEnabled(serverOptionsChildren.lessonLimit, enabled)
-	g2ServerEnabled(serverOptionsChildren.timeLimit, enabled)
-	if value == 1 {
-		w := g2ServerChild(serverSharedWindows.options, 10122)
-		if C.int(wndIsShown_nox_xxx_wndIsShown_46ACC0(w)) == 0 {
-			g2ServerHidden(w, true)
-		}
-	}
-	return C.int(nox_window_set_hidden(g2ServerChild(serverSharedWindows.options, 10183), int32(value)))
+	return C.int(showServerOptionQuestControls(int32(value)))
 }
 
 //export nox_xxx_windowServerOptionsDrawProc_458500

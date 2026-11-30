@@ -23,31 +23,7 @@ func nox_xxx_guiServerOptionsGetGametypeName_4573C0(mode C.short) *C.wchar2_t {
 }
 
 //export sub_457A10
-func sub_457A10() {
-	win := nox_xxx_wndGetChildByID_46B0C0(serverSharedWindows.options, 10120)
-	if win == nil {
-		return
-	}
-	nox_gui_gamemode_load_457410()
-	font := win.draw_data.font
-	var widest C.int
-	count := 0
-	for _, mode := range serverOptionModes {
-		if mode.hidden {
-			continue
-		}
-		count++
-		var width C.int
-		nox_xxx_drawGetStringSize_43F840(font, (*C.wchar2_t)(unsafe.Pointer(mode.title)), &width, nil, 0)
-		widest = max(widest, width)
-	}
-	height := C.intptr_t(count*(int(nox_xxx_guiFontHeightMB_43F320(font))+1) + 2)
-	width := C.intptr_t(widest) + 7
-	win.end_y = win.off_y + height
-	win.height = height
-	win.width = width
-	win.off_x = win.end_x - width
-}
+func sub_457A10() { sizeServerOptionModeList() }
 
 //export sub_459650
 func sub_459650(title *C.wchar2_t) C.int {

@@ -60,10 +60,7 @@ func g2ServerName(p unsafe.Pointer) *C.wchar2_t { return (*C.wchar2_t)(p) }
 func g2ServerCString(s string) *C.char          { return internCStr(s) }
 func g2ServerTemp(units int) ([]uint16, func()) { return alloc.Make([]uint16{}, units) }
 func g2ServerIntText(w *g2ServerWindow, value int32, sentinel uintptr) {
-	b, free := g2ServerTemp(16)
-	defer free()
-	C.nox_itow(C.int(value), (*C.wchar2_t)(unsafe.Pointer(&b[0])), 10)
-	g2ServerText(w, 16414, unsafe.Pointer(&b[0]), sentinel)
+	serverOptionIntText(asWindow(w), value, sentinel)
 }
 func g2ServerLoad(key, path string, line int) *C.wchar2_t {
 	return C.nox_strman_loadString_40F1D0(internCStr(key), nil, internCStr(path), C.int(line))

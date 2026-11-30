@@ -5511,6 +5511,10 @@ The writer retains the native line format, settings masks, note tokens and path 
 
 The shared list uses the native rules color and case-insensitive map comparison, preserves the original selected mode and updates pointer-sized row owners. The native option tests and installed host map selection passed.
 
+### Server option window controls
+
+Server mode, lesson and timer fields, quest panel state and dropdown geometry use typed window and settings operations. The strict settings and pointer suite passed, and the installed host opened options and entered its selected map.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

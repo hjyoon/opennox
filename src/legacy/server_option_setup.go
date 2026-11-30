@@ -1,0 +1,139 @@
+package legacy
+
+import (
+	"strconv"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func serverOptionIntText(win *gui.Window, value int32, sentinel uintptr) uintptr {
+	text, free := alloc.Make([]uint16{}, 16)
+	defer free()
+	alloc.StrCopy16(text, strconv.FormatInt(int64(value), 10))
+	return serverOptionText(win, 16414, unsafe.Pointer(&text[0]), sentinel)
+}
+
+func applyServerOptionLimits(settings *server.Settings2) int32 {
+	serverOptionIntText(serverOptionChildren.lessonLimit, int32(settings.Field54), 0)
+	return int32(serverOptionIntText(serverOptionChildren.timeLimit, int32(settings.Field56), 0))
+}
+
+func enableServerOptionRange(root *gui.Window, first, last uint, enabled bool) {
+	for id := first; id <= last; id++ {
+		serverOptionChild(root, id).SetEnabled(enabled)
+	}
+}
+
+func refreshServerOptionControls(input *server.Settings2) int32 {
+	name, free := alloc.Make([]uint16{}, 100)
+	defer free()
+	copyLegacyCString(name, (*byte)(headSettingsName409470()))
+	serverOptionText(serverOptionsNameEntry, 16414, unsafe.Pointer(&name[0]), 0)
+	updateServerTeamCountLabel()
+	root := serverWindows.options
+	id := uint(10119)
+	if noxflags.HasGame(noxflags.GameModeChat) {
+		id = 10122
+	}
+	serverOptionChild(root, id).Hide()
+
+	var data *server.Settings2
+	pane := serverOptionChildren.pane10199
+	if noxflags.HasGame(noxflags.GameHost) {
+		pane.SetEnabled(true)
+		if noxflags.HasGame(noxflags.GameModeChat) {
+			source := (*server.Settings2)(cliGamedataNative416590(1))
+			mode := source.Field52 & 0x17f0
+			updateServerOptionMapList(int32(mode), &source.Field0[0], true)
+			data = (*server.Settings2)(sub4165B0Native())
+			data.Field52 = mode | (data.Field52 & 0xe80f)
+			if sub40A740Native() != 0 {
+				pane.SetEnabled(false)
+			} else if noxflags.HasGamePlay(4) {
+				serverOptionChild(pane, 10330).DrawData().Field0 |= 4
+			} else {
+				enableServerOptionRange(pane, 10331, 10333, false)
+			}
+		} else {
+			if noxflags.HasGamePlay(4) {
+				enableServerOptionRange(pane, 10330, 10331, false)
+			} else {
+				enableServerOptionRange(pane, 10330, 10333, false)
+			}
+			data = input
+			updateServerOptionMapList(int32(data.Field52), &data.Field0[0], false)
+		}
+		serverOptionIntText(serverOptionChildren.lessonLimit, int32(uint16(headSettingsGamedata409470(int16(data.Field52)))), 0)
+		serverOptionIntText(serverOptionChildren.timeLimit, int32(sub40A180Native(int16(data.Field52))), 0)
+		updateServerSettingsLabels(&data.Field0[0])
+	} else {
+		serverOptionChild(root, 10161).SetEnabled(false)
+		serverOptionChildren.pane10153.SetEnabled(false)
+		serverOptionChildren.pane10153.Flags |= 8
+		serverOptionChildren.pane10197.SetEnabled(true)
+		enableServerOptionRange(serverOptionChildren.pane10197, 10134, 10135, false)
+		serverOptionChild(root, 10141).Hide()
+		data = input
+		updateServerOptionMapList(int32(data.Field52), &data.Field0[0], false)
+		applyServerOptionLimits(data)
+	}
+	if noxflags.HasGamePlay(2) {
+		serverOptionChild(pane, 10331).DrawData().Field0 |= 4
+	}
+	if noxflags.HasGamePlay(1) {
+		serverOptionChild(pane, 10333).DrawData().Field0 |= 4
+	}
+	title := serverOptionModeTitle(noxflags.GameFlag(data.Field52))
+	serverOptionText(serverOptionChild(root, 10119), 16385, unsafe.Pointer(title), 0)
+	applyServerOptionLabels(data)
+	return showServerOptionQuestControls(int32(data.Field52 >> 12 & 1))
+}
+
+func showServerOptionQuestControls(value int32) int32 {
+	enabled := value != 1
+	controls := serverOptionChildren
+	serverOptionChild(controls.pane10197, 10152).SetEnabled(enabled)
+	serverOptionChild(controls.pane10197, 10141).SetEnabled(enabled)
+	controls.lessonLimit.SetEnabled(enabled)
+	controls.timeLimit.SetEnabled(enabled)
+	root := serverWindows.options
+	if value == 1 {
+		if win := serverOptionChild(root, 10122); win != nil && !win.GetFlags().IsHidden() {
+			win.Hide()
+		}
+	}
+	win := serverOptionChild(root, 10183)
+	if win == nil {
+		return -2
+	}
+	win.SetHidden(value != 0)
+	return 0
+}
+
+func sizeServerOptionModeList() {
+	win := serverOptionChild(serverWindows.options, 10120)
+	if win == nil {
+		return
+	}
+	loadServerOptionModeStrings()
+	render := GetClient().R2()
+	font := render.GetFonts().AsFont(win.DrawData().FontC())
+	var widest, count int
+	for _, mode := range serverOptionModes {
+		if mode.hidden {
+			continue
+		}
+		count++
+		widest = max(widest, render.GetStringSizeWrapped(font, alloc.GoString16(mode.title), 0).X)
+	}
+	height := count*(render.FontHeight(font)+1) + 2
+	width := widest + 7
+	win.EndPos.Y = win.Off.Y + height
+	win.SizeVal.Y = height
+	win.SizeVal.X = width
+	win.Off.X = win.EndPos.X - width
+}

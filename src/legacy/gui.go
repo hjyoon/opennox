@@ -114,11 +114,3 @@ func nox_xxx_wndWddSetTooltip_46B000(draw *C.nox_window_data, str *wchar2_t) {
 func sub_46B120(a1, a2 *nox_window) int32 {
 	return int32(asWindow(a1).SetParent(asWindow(a2)))
 }
-
-func Sub_46A4A0() int {
-	return int(sub_46A4A0())
-}
-
-func Sub_470C40(v int) int {
-	return int(C.sub_470C40(C.int(v)))
-}

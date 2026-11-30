@@ -1,38 +1,37 @@
 package legacy
 
-/*
-#include "defs.h"
-*/
-import "C"
-
-import "github.com/opennox/opennox/v1/server"
+import (
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
 
 func guiBarStateNativeWord(index int) *uint32 {
 	switch uint32(index) {
 	case 0:
-		return (*uint32)(&meterState.healthShadow)
+		return &clientTubeState.healthShadow
 	case 1:
-		return (*uint32)(&meterState.healthColor)
+		return &clientTubeState.healthColor
 	case 2:
-		return g2ServerWord(1091964)
+		return memmap.PtrUint32(0x5D4594, 1091964)
 	case 3:
-		return g2ServerWord(1092992)
+		return memmap.PtrUint32(0x5D4594, 1092992)
 	case 4:
-		return (*uint32)(&clientMeterRecords[0].field_1)
+		return &clientTubeMeters[0].current
 	case 5:
-		return (*uint32)(&clientMeterRecords[0].field_2)
+		return &clientTubeMeters[0].maximum
 	case 6:
-		return (*uint32)(&clientMeterRecords[0].color_1)
+		return &clientTubeMeters[0].color
 	case 7:
-		return (*uint32)(&clientMeterRecords[0].color_2)
+		return &clientTubeMeters[0].shadow
 	case 8:
-		return (*uint32)(&clientMeterRecords[1].field_1)
+		return &clientTubeMeters[1].current
 	case 9:
-		return (*uint32)(&clientMeterRecords[1].field_2)
+		return &clientTubeMeters[1].maximum
 	case 10:
-		return (*uint32)(&meterState.iconTicks)
+		return &clientTubeState.iconTicks
 	case 11:
-		return (*uint32)(&meterState.poisoned)
+		return &clientTubeState.poisoned
 	default:
 		return nil
 	}
@@ -51,7 +50,7 @@ func guiBarStateNative(index int, value, maximum int32) int32 {
 		*guiBarStateNativeWord(6), *guiBarStateNativeWord(7) = first, second
 		return int32(result)
 	case 1, 3:
-		if player := (*server.Player)(globalStateNativePointer(0)); player != nil {
+		if player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.local_player_word)); player != nil {
 			if index == 1 {
 				player.Info().SetField2247(uint32(maximum))
 			} else {

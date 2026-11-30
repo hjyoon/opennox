@@ -5299,6 +5299,10 @@ GAME.EXE selects 0x4002 for static text before 0x401d for entry fields, returns 
 
 GAME.EXE 00489FF0 stores the mode and copies 11 dwords into the indexed record, returning 11 times the signed index. The native callback and Go configuration caller use the same storage. Strict WOL filter unsigned-ping and quest criteria tests passed.
 
+### HUD bars, chat and ability state
+
+The Go HUD updates use the same current/maximum values, poison colors, icon timer and player-stat bytes. The player lookup still reads the ABI-visible owner slot. The 1,616-case stock GUI bar corpus plus native layout, raw input, and chat state tests passed under strict pointer checking.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

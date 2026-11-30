@@ -25,20 +25,7 @@ func sub_46AEE0(win *C.nox_window, text *C.nox_const_window_text_unit) C.int {
 
 //export sub_46AF00
 func sub_46AF00(win *C.nox_window) *C.wchar2_t {
-	if win == nil {
-		return nil
-	}
-	var event int32
-	switch style := win.draw_data.style; {
-	case style&0x800 != 0:
-		event = 16386
-	case style&0x80 != 0:
-		event = 16413
-	default:
-		return nil
-	}
-	result := nox_window_call_field_94_fnc(win, event, 0, 0, internCStr(clientWindowDataSource), 0)
-	return (*C.wchar2_t)(unsafe.Pointer(result))
+	return (*C.wchar2_t)(unsafe.Pointer(windowText46AF00(asWindow(win))))
 }
 
 //export nox_gui_windowCopyDrawData_46AF80

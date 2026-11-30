@@ -5291,6 +5291,10 @@ The stock 554040 entry reads settings before the eligibility gates and echoes th
 
 Shared Go creates and draws the original multi-column view, sorts player and team rows, and displays quest rank, health, keys, objective carriers and timer labels. The C procedures retain native widget identities and argument widths. Strict tests passed for scoreboard row order, score restoration and objective returns. A real hosted match opened F9 with a root above 4 GiB, displayed the live Jack row, changed 490 framebuffer pixels and closed cleanly.
 
+### Window text and font reads
+
+GAME.EXE selects 0x4002 for static text before 0x401d for entry fields, returns nil for other styles, and reads the native font slot. Both runtimes share the event dispatch and preserve the native pointer result. Strict native field and static text tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

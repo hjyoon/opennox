@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func windowFieldOffset46AE40(win *gui.Window, x, y int32) *gui.Window {
@@ -39,4 +40,32 @@ func windowFieldFont46AF40(win *gui.Window) unsafe.Pointer {
 		return nil
 	}
 	return win.DrawData().FontPtr
+}
+
+func Sub_46AF00(win *gui.Window) string {
+	return alloc.GoString16(windowText46AF00(win))
+}
+
+func Sub_46AF40(win *gui.Window) unsafe.Pointer {
+	return windowFieldFont46AF40(win)
+}
+
+func windowText46AF00(win *gui.Window) *uint16 {
+	if win == nil {
+		return nil
+	}
+	var event int
+	switch style := win.DrawData().Style; {
+	case style.IsStaticText():
+		event = 16386
+	case style.IsEntryField():
+		event = 16413
+	default:
+		return nil
+	}
+	response := win.Func94(gui.AsWindowEvent(event, 0, 0))
+	if response == nil {
+		return nil
+	}
+	return (*uint16)(alloc.PointerFromNativeWord(response.EventRespC()))
 }

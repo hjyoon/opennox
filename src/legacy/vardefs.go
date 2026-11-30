@@ -32,9 +32,6 @@ func sub_435F60() C.int {
 	return C.int(toggleConsoleInfo435F60())
 }
 
-func Get_nox_alloc_chat_1197364() unsafe.Pointer {
-	return legacyPointers.chatBubbleAllocator
-}
 func Get_dword_5d4594_1090048() *gui.Window {
 	return asWindow(clientRankRoot)
 }
@@ -109,9 +106,6 @@ func Set_dword_5d4594_806052(v unsafe.Pointer) {
 	legacyPointers.screenParticleTail = (*C.nox_screenParticle)(v)
 }
 
-func Set_nox_alloc_chat_1197364(v unsafe.Pointer) {
-	legacyPointers.chatBubbleAllocator = v
-}
 func Set_dword_587000_145664(v int) {
 	clientRankDirty = uint32(v)
 }

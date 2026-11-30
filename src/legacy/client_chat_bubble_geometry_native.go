@@ -65,11 +65,11 @@ var chatBubbleMoves = [69][2]byte{
 //export sub_48E240
 func sub_48E240(unused C.int, ptr *C.uint32_t) C.char {
 	bubble := (*C.nox_chat_bubble)(unsafe.Pointer(ptr))
-	if bubble == chatBubbleHead {
+	if bubble == chatBubbleHeadC() {
 		return 0
 	}
 	var result byte
-	for earlier := chatBubbleHead; earlier != nil; earlier = earlier.next {
+	for earlier := chatBubbleHeadC(); earlier != nil; earlier = earlier.next {
 		result = byte(earlier.visible)
 		if earlier.visible == 0 {
 			continue
@@ -145,7 +145,7 @@ func chatBubblePositionAvailable(bubble *C.nox_chat_bubble, x, y C.int32_t) bool
 	if bubble.visible == 0 {
 		return true
 	}
-	for other := chatBubbleHead; other != nil; other = other.next {
+	for other := chatBubbleHeadC(); other != nil; other = other.next {
 		if uint32(other.order) >= uint32(bubble.order) {
 			return true
 		}

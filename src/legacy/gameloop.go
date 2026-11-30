@@ -125,9 +125,6 @@ func Sub_459DA0() int {
 func Sub_473960() {
 	C.sub_473960()
 }
-func Sub_48D800() {
-	sub_48D800()
-}
 
 func Sub_4E4DC0() {
 	C.sub_4E4DC0()

@@ -18,7 +18,7 @@ func sub_48D990(view *nox_draw_viewport_t) {
 	sub_437260()
 	defer sub_437290()
 	sub_48DCF0(view)
-	for bubble := chatBubbleHead; bubble != nil; bubble = bubble.next {
+	for bubble := chatBubbleHeadC(); bubble != nil; bubble = bubble.next {
 		if bubble.visible != 0 {
 			drawChatBubble(bubble, fontHeight)
 		}

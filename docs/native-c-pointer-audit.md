@@ -5159,6 +5159,10 @@ Typed Go object, player and sprite update senders use the live object data and a
 
 The Go queue owns insertion, duplicate suppression, sequence wrap, timed draining and reset. The native queue boundary delegates to the same runtime. Strict tests passed for wrap, deduplication and timeout.
 
+### Chat bubble records and lifetime
+
+Chat text and list ownership use native-width Go records with the fixed UTF-16 capacity and preserved reserve slots. Native list lifecycle and selection-word tests passed with pointer checks. Existing geometry, drawing and callback consumers read the same live list.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

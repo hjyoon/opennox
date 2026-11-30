@@ -381,9 +381,6 @@ func Nox_xxx_netOnPacketRecvServ_51BAD0_net_sdecode_switch(_ ntype.PlayerInd, da
 func Nox_xxx_netSendSimpleObject2_4DF360(pli int, obj *server.Object) {
 	nox_xxx_netSendSimpleObject2_4DF360(C.int(pli), asObjectC(obj))
 }
-func Nox_xxx_netCode2ChatBubble_48D850(a1 int) int {
-	return int(uintptr(unsafe.Pointer(nox_xxx_netCode2ChatBubble_48D850(C.int(a1)))))
-}
 
 //export sub_43AF90
 func sub_43AF90(state C.int) C.int {

@@ -39,6 +39,5 @@ var legacyPointers, _ = alloc.New(struct {
 
 	cursorCollisionSource *C.nox_object_t
 	magicEntityAllocator  unsafe.Pointer
-	chatBubbleAllocator   unsafe.Pointer
 	lastFlagStart         unsafe.Pointer
 }{})

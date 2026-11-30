@@ -19,18 +19,18 @@ func sub_48DCF0(view *nox_draw_viewport_t) {
 	render := GetClient().R2()
 	fontHeight := C.int32_t(render.FontHeight(nil))
 	order := C.int32_t(0)
-	for bubble := chatBubbleHead; bubble != nil; {
+	for bubble := chatBubbleHeadC(); bubble != nil; {
 		next := bubble.next
 		bubble.order = order
 		order++
 		setChatBubblePosition(bubble, vp, render, fontHeight)
 		if gameFrame() > uint32(bubble.expire_frame) {
 			nox_chat_bubble_unlink_48DCF0(bubble)
-			nox_alloc_class_free_obj_first(chatBubblePool(), unsafe.Pointer(bubble))
+			chatBubblePool().FreeObjectFirst(unsafe.Pointer(bubble))
 		}
 		bubble = next
 	}
-	for bubble := chatBubbleHead; bubble != nil; bubble = bubble.next {
+	for bubble := chatBubbleHeadC(); bubble != nil; bubble = bubble.next {
 		sub_48E240(0, (*C.uint32_t)(unsafe.Pointer(bubble)))
 	}
 }

@@ -55,3 +55,30 @@ func restoreRenderClip49F860() int32 {
 func Set_dword_5d4594_1305748(v int) {
 	drawClipSaved = uint32(v)
 }
+
+func Nox_xxx_wndDraw_49F7F0() { saveRenderClip49F7F0() }
+
+func Sub_49F860() { restoreRenderClip49F860() }
+
+func Sub_49F6D0(flag int) int {
+	data := currentDrawData
+	previous := data.ClipFlag()
+	data.SetClipFlag(int32(flag))
+	return int(previous)
+}
+
+func applyCurrentDrawClip(x, y, w, h int32) int32 {
+	return int32(bool2int(drawClipRectNative49F6F0(currentDrawData, x, y, w, h)))
+}
+
+func clipRenderHorizontal(left, right int32) int32 {
+	clip := currentDrawData.ClipRect()
+	left = max(left, int32(clip.Min.X))
+	right = min(right, int32(clip.Max.X))
+	top, bottom := int32(clip.Min.Y), int32(clip.Max.Y)
+	return applyCurrentDrawClip(left, top, right-left, bottom-top)
+}
+
+func Sub_49F780(left, right int) {
+	clipRenderHorizontal(int32(left), int32(right))
+}

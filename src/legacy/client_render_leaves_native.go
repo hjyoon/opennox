@@ -7,7 +7,6 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -76,26 +75,25 @@ func sub_47FCE0(descriptor *C.uint32_t, unused C.int) C.int {
 	return 1
 }
 
+func init() {
+	renderPixelConvertPack = C.sub_480250
+	renderPixelConvertUnpack = C.sub_480220
+}
+
 //export sub_480220
 func sub_480220(rgb *C.uint8_t, packed *C.uint8_t) *C.uint8_t {
-	out := unsafe.Slice((*byte)(unsafe.Pointer(rgb)), 3)
-	in := unsafe.Slice((*byte)(unsafe.Pointer(packed)), 2)
-	out[0] = in[0] << 3
-	out[1] = byte(binary.LittleEndian.Uint16(in)>>3) & 0xfc
-	out[2] = in[1] & 0xf8
+	unpackRenderPixel((*[3]byte)(unsafe.Pointer(rgb)), (*[2]byte)(unsafe.Pointer(packed)))
 	return packed
 }
 
 //export sub_480250
 func sub_480250(rgb *C.uint8_t, packed *C.uint16_t) *C.uint16_t {
-	in := unsafe.Slice((*byte)(unsafe.Pointer(rgb)), 3)
-	pixel := uint16(in[0]>>3) | uint16(in[1]&0xfc)<<3 | uint16(in[2]&0xf8)<<8
-	binary.LittleEndian.PutUint16(unsafe.Slice((*byte)(unsafe.Pointer(packed)), 2), pixel)
+	packRenderPixel((*[3]byte)(unsafe.Pointer(rgb)), (*[2]byte)(unsafe.Pointer(packed)))
 	return packed
 }
 
 //export nox_xxx_setSomeFunc_48A210
 func nox_xxx_setSomeFunc_48A210(callback unsafe.Pointer) unsafe.Pointer {
-	*memmap.PtrPtr(0x5D4594, 1193504) = callback
+	Nox_xxx_setSomeFunc_48A210(callback)
 	return callback
 }

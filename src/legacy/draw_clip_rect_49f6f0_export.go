@@ -5,14 +5,8 @@ package legacy
 */
 import "C"
 
-import ()
-
-// Set during video initialization. The video package owns both render-data buffers.
 func currentDrawClipRect(x, y, w, h C.int) C.int {
-	if drawClipRectNative49F6F0(currentDrawData, int32(x), int32(y), int32(w), int32(h)) {
-		return 1
-	}
-	return 0
+	return C.int(applyCurrentDrawClip(int32(x), int32(y), int32(w), int32(h)))
 }
 
 //export nox_client_copyRect_49F6F0

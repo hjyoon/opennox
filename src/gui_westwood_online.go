@@ -39,10 +39,11 @@ type westwoodOnlineScreen struct {
 	selected                   westwoodProfile
 	useSavedPassword           bool
 	attempt                    *westwoodLoginAttempt
+	listServers                func(context.Context) ([]xwis.LobbyServer, error)
 	authenticate               westwoodAuthenticator
 }
 
-type westwoodAuthenticator func(context.Context, westwoodProfile, int, westwoodChatOptions) westwoodLoginResult
+type westwoodAuthenticator func(context.Context, string, westwoodProfile, int, westwoodChatOptions) westwoodLoginResult
 
 type westwoodLoginResult struct {
 	client *xwis.Client
@@ -51,11 +52,14 @@ type westwoodLoginResult struct {
 
 type westwoodLoginAttempt struct {
 	cancel       context.CancelFunc
+	directory    <-chan westwoodServerListResult
+	serverList   *westwoodServerList
 	result       <-chan westwoodLoginResult
 	progress     *gui.Window
 	legacyDialog *gui.Window
 	connected    *westwoodLoginResult
 	presented    bool
+	connect      func(string)
 	finish       func(westwoodLoginResult)
 }
 
@@ -76,6 +80,7 @@ func showWestwoodOnline() bool {
 		save:         root.ChildByID(westwoodSaveLogin),
 		list:         root.ChildByID(westwoodLoginList),
 		profilePath:  westwoodProfilesPath(),
+		listServers:  xwis.ListLobbyServers,
 		authenticate: authenticateWestwoodLogin,
 	}
 	if st.name == nil || st.password == nil || st.save == nil || st.list == nil ||
@@ -241,16 +246,22 @@ func (st *westwoodOnlineScreen) startLogin(parent *gui.Window, profile westwoodP
 		return
 	}
 	attempt := &westwoodLoginAttempt{}
-	if parent == st.root {
-		attempt.progress = st.showLoginProgress()
-	}
-	if attempt.progress == nil {
-		NewDialogWindow(parent, "", strMan.GetStringInFile("WolProg.wnd:Connecting", "wollogin.c"),
+	showLegacyProgress := func(id strman.ID) {
+		NewDialogWindow(parent, "", strMan.GetStringInFile(id, "wollogin.c"),
 			gui.DialogCancelButton|gui.DialogFlag6, nil, st.cancelLogin)
 		attempt.legacyDialog = nox_gui_curDialog_830224
 	}
 	st.attempt = attempt
-	attempt.cancel, attempt.result = requestWestwoodLogin(st.authenticate, profile, st.profiles.Country, st.profiles.Chat)
+	attempt.connect = func(addr string) {
+		if attempt.progress != nil {
+			showWestwoodProgressStage(attempt.progress.ChildByID(1802))
+			attempt.progress.Focus()
+			attempt.presented = false
+		} else {
+			showLegacyProgress("WolProg.wnd:Connecting")
+		}
+		attempt.cancel, attempt.result = requestWestwoodLogin(st.authenticate, addr, profile, st.profiles.Country, st.profiles.Chat)
+	}
 	attempt.finish = func(result westwoodLoginResult) {
 		if result.err == nil {
 			done(result)
@@ -260,6 +271,45 @@ func (st *westwoodOnlineScreen) startLogin(parent *gui.Window, profile westwoodP
 			st.message(parent, "Wol.c:Connectionerror")
 		}
 	}
+	if parent != st.root {
+		attempt.connect(xwis.DefaultAddress)
+		return
+	}
+	// GAME.EXE 41D530 requests the directory before 41DBE4 opens servlist.wnd.
+	attempt.progress = st.showLoginProgress()
+	if attempt.progress == nil {
+		showLegacyProgress("WolProg.wnd:Checkingforupdates")
+	}
+	attempt.cancel, attempt.directory = requestWestwoodServerList(st.listServers)
+}
+
+func (st *westwoodOnlineScreen) chooseLoginServer(attempt *westwoodLoginAttempt, result westwoodServerListResult) {
+	attempt.cancel()
+	attempt.cancel, attempt.directory = nil, nil
+	attempt.closeLegacyDialog()
+	if result.err != nil || len(result.servers) == 0 {
+		st.cancelLogin()
+		st.message(st.root, "Wol.c:Connectionerror")
+		return
+	}
+	attempt.serverList = newWestwoodServerList(st.cancelLogin, func(addr string) {
+		closeWestwoodModal(attempt.serverList.window)
+		attempt.serverList = nil
+		attempt.connect(addr)
+	})
+	if attempt.serverList == nil {
+		st.cancelLogin()
+		st.message(st.root, "Wol.c:Unknownerror")
+		return
+	}
+	attempt.serverList.fill(result.servers, xwis.DefaultAddress)
+}
+
+func (attempt *westwoodLoginAttempt) closeLegacyDialog() {
+	if attempt.legacyDialog != nil && attempt.legacyDialog == nox_gui_curDialog_830224 {
+		sub_44A400()
+	}
+	attempt.legacyDialog = nil
 }
 
 func (st *westwoodOnlineScreen) cancelLogin() {
@@ -268,12 +318,18 @@ func (st *westwoodOnlineScreen) cancelLogin() {
 		return
 	}
 	st.attempt = nil
-	attempt.cancel()
+	if attempt.cancel != nil {
+		attempt.cancel()
+	}
 	if attempt.connected != nil {
 		closeWestwoodAccount(attempt.connected.client)
 	}
-	if attempt.progress != nil {
-		attempt.progress.Destroy()
+	if attempt.serverList != nil {
+		closeWestwoodModal(attempt.serverList.window)
+	}
+	attempt.closeLegacyDialog()
+	closeWestwoodModal(attempt.progress)
+	if attempt.progress != nil || attempt.serverList != nil {
 		gui.FocusMainBg()
 	}
 }
@@ -292,6 +348,8 @@ func (st *westwoodOnlineScreen) pollLogin() {
 		return
 	}
 	select {
+	case result := <-attempt.directory:
+		st.chooseLoginServer(attempt, result)
 	case result := <-attempt.result:
 		if result.err == nil && attempt.progress != nil {
 			showWestwoodProgressStage(attempt.progress.ChildByID(1803))
@@ -304,20 +362,17 @@ func (st *westwoodOnlineScreen) pollLogin() {
 }
 
 func (st *westwoodOnlineScreen) finishLogin(attempt *westwoodLoginAttempt, result westwoodLoginResult) {
-	if attempt.legacyDialog != nil && attempt.legacyDialog == nox_gui_curDialog_830224 {
-		sub_44A400()
-	}
 	attempt.connected = nil // result now owns the connection
 	st.cancelLogin()
 	attempt.finish(result)
 }
 
-func requestWestwoodLogin(authenticate westwoodAuthenticator, profile westwoodProfile, country int, options westwoodChatOptions) (context.CancelFunc, <-chan westwoodLoginResult) {
+func requestWestwoodLogin(authenticate westwoodAuthenticator, addr string, profile westwoodProfile, country int, options westwoodChatOptions) (context.CancelFunc, <-chan westwoodLoginResult) {
 	ctx, cancel := context.WithCancel(context.Background())
 	result := make(chan westwoodLoginResult)
 	go func() {
 		attemptCtx, stop := context.WithTimeout(ctx, 12*time.Second)
-		reply := authenticate(attemptCtx, profile, country, options)
+		reply := authenticate(attemptCtx, addr, profile, country, options)
 		stop()
 		select {
 		case result <- reply:
@@ -330,8 +385,8 @@ func requestWestwoodLogin(authenticate westwoodAuthenticator, profile westwoodPr
 	return cancel, result
 }
 
-func authenticateWestwoodLogin(ctx context.Context, profile westwoodProfile, country int, options westwoodChatOptions) westwoodLoginResult {
-	cli, err := xwis.NewAccountClient(ctx, profile.Name, profile.Token)
+func authenticateWestwoodLogin(ctx context.Context, addr string, profile westwoodProfile, country int, options westwoodChatOptions) westwoodLoginResult {
+	cli, err := xwis.NewAccountClientWithAddress(ctx, addr, profile.Name, profile.Token)
 	if err != nil {
 		return westwoodLoginResult{err: err}
 	}
@@ -359,7 +414,7 @@ func closeWestwoodAccount(cli *xwis.Client) {
 
 func (st *westwoodOnlineScreen) release() {
 	st.cancelLogin()
-	st.dialog.Destroy()
+	closeWestwoodModal(st.dialog)
 	st.dialog = nil
 	st.anim.Free()
 	st.anim = nil

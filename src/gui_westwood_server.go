@@ -5,6 +5,7 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/xwis"
@@ -13,39 +14,42 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
-func (st *westwoodLobbyScreen) showServers() {
-	// GAME.EXE 449530 loads servlist.wnd. Accepting a server reconnects the
-	// signed-in account through the same lobby flow.
+type westwoodServerList struct {
+	window, list, ok *gui.Window
+	servers          []xwis.LobbyServer
+}
+
+type westwoodServerListResult struct {
+	servers []xwis.LobbyServer
+	err     error
+}
+
+func requestWestwoodServerList(load func(context.Context) ([]xwis.LobbyServer, error)) (context.CancelFunc, <-chan westwoodServerListResult) {
+	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+	result := make(chan westwoodServerListResult, 1)
+	go func() {
+		servers, err := load(ctx)
+		result <- westwoodServerListResult{servers: servers, err: err}
+	}()
+	return cancel, result
+}
+
+func newWestwoodServerList(cancel func(), choose func(string)) *westwoodServerList {
+	// GAME.EXE 449530 opens servlist.wnd during login and from the lobby.
 	const (
 		listID   = 1961
 		okID     = 1962
 		cancelID = 1963
 	)
-	dialog := st.openDialog("servlist.wnd", listID, okID, cancelID)
+	dialog := newWestwoodModal("servlist.wnd", listID, okID, cancelID)
 	if dialog == nil {
-		return
+		return nil
 	}
-	list, ok := dialog.ChildByID(listID), dialog.ChildByID(okID)
-	westwoodScrollbar(dialog, list, 1965, 1966, 1964)
-	ok.SetEnabled(false)
-	var servers []xwis.LobbyServer
-	st.run("", func(ctx context.Context) westwoodLobbyResult {
-		var err error
-		servers, err = xwis.ListLobbyServers(ctx)
-		return westwoodLobbyResult{err: err}
-	}, func(err error) {
-		if err != nil || len(servers) == 0 {
-			st.dialogMessage("Wol.c:Connectionerror")
-			return
-		}
-		servers = servers[:min(len(servers), 16)] // Stock servlist.wnd holds 16 entries.
-		for _, server := range servers {
-			gui.AddScrollListBoxLine(list, server.Name)
-		}
-		i := slices.IndexFunc(servers, func(s xwis.LobbyServer) bool { return strings.EqualFold(s.Addr, st.client.Address()) })
-		list.Func94(gui.AsWindowEvent(0x4013, uintptr(max(0, i)), 0))
-		ok.SetEnabled(true)
-	})
+	centerWestwoodModal(dialog)
+	view := &westwoodServerList{window: dialog, list: dialog.ChildByID(listID), ok: dialog.ChildByID(okID)}
+	westwoodScrollbar(dialog, view.list, 1965, 1966, 1964)
+	view.ok.SetEnabled(false)
+	dialog.SetFunc93(westwoodDialogKey(cancel))
 	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if sub44A4A0() {
 			return nil
@@ -56,19 +60,55 @@ func (st *westwoodLobbyScreen) showServers() {
 		case *WindowEvent0x4007:
 			switch ev.Win.ID() {
 			case okID:
-				i := gui.EventRespInt(list.Func94(gui.AsWindowEvent(0x4014, 0, 0)))
-				if st.request == nil && i >= 0 && i < len(servers) {
+				i := gui.EventRespInt(view.list.Func94(gui.AsWindowEvent(0x4014, 0, 0)))
+				if i >= 0 && i < len(view.servers) {
 					clientPlaySoundSpecial(sound.SoundShellClick, 100)
-					st.switchServer(servers[i].Addr)
+					choose(view.servers[i].Addr)
 				}
 			case cancelID:
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
-				st.closeDialog()
+				cancel()
 			}
 		}
 		return nil
 	})
-	list.Focus()
+	view.list.Focus()
+	return view
+}
+
+func (view *westwoodServerList) fill(servers []xwis.LobbyServer, current string) {
+	view.servers = servers[:min(len(servers), 16)] // Stock servlist.wnd holds 16 entries.
+	view.list.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	for _, server := range view.servers {
+		gui.AddScrollListBoxLine(view.list, server.Name)
+	}
+	i := slices.IndexFunc(view.servers, func(s xwis.LobbyServer) bool { return strings.EqualFold(s.Addr, current) })
+	view.list.Func94(gui.AsWindowEvent(0x4013, uintptr(max(0, i)), 0))
+	view.ok.SetEnabled(len(view.servers) != 0)
+}
+
+func (st *westwoodLobbyScreen) showServers() {
+	if st.dialog != nil || st.request != nil {
+		return
+	}
+	view := newWestwoodServerList(st.closeDialog, st.switchServer)
+	if view == nil {
+		st.dialogMessage("Wol.c:Unknownerror")
+		return
+	}
+	st.dialog = view.window
+	var servers []xwis.LobbyServer
+	st.run("", func(ctx context.Context) westwoodLobbyResult {
+		var err error
+		servers, err = xwis.ListLobbyServers(ctx)
+		return westwoodLobbyResult{err: err}
+	}, func(err error) {
+		if err != nil || len(servers) == 0 {
+			st.dialogMessage("Wol.c:Connectionerror")
+			return
+		}
+		view.fill(servers, st.client.Address())
+	})
 }
 
 func (st *westwoodLobbyScreen) switchServer(addr string) {
@@ -79,13 +119,13 @@ func (st *westwoodLobbyScreen) switchServer(addr string) {
 	var rooms []xwis.Room
 	if st.run("Noxworld.c:ConChatServ", func(ctx context.Context) westwoodLobbyResult {
 		_ = old.Close()
-		cli, err := xwis.NewAccountClientWithAddress(ctx, addr, profile.Name, profile.Token)
-		if err != nil {
-			return westwoodLobbyResult{err: err}
+		login := authenticateWestwoodLogin(ctx, addr, profile, country, options)
+		if login.err != nil {
+			return westwoodLobbyResult{err: login.err}
 		}
-		if err = setWestwoodChatOptions(ctx, cli, country, options); err == nil {
-			rooms, err = cli.ListRooms(ctx)
-		}
+		cli := login.client
+		var err error
+		rooms, err = cli.ListRooms(ctx)
 		if err != nil {
 			_ = cli.Close()
 			return westwoodLobbyResult{err: err}

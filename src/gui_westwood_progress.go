@@ -20,7 +20,6 @@ func (st *westwoodOnlineScreen) showLoginProgress() *gui.Window {
 		return nil
 	}
 	showWestwoodProgressStage(update)
-	showWestwoodProgressStage(connecting)
 	win.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		switch ev := ev.(type) {
 		case gui.WindowFocus:

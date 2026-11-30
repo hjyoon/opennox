@@ -32,6 +32,11 @@ func closeWestwoodModal(dialog *gui.Window) {
 	dialog.Destroy()
 }
 
+func centerWestwoodModal(dialog *gui.Window) {
+	size := dialog.Size()
+	dialog.SetPos(image.Pt((640-size.X)/2, (480-size.Y)/2))
+}
+
 func westwoodDialogKey(close func()) gui.WindowFunc {
 	return func(_ *gui.Window, e gui.WindowEvent) gui.WindowEventResp {
 		if key, ok := e.(gui.WindowKeyPress); ok && key.Key == keybind.KeyEsc {
@@ -55,8 +60,7 @@ func (st *westwoodLobbyScreen) openDialog(file string, controls ...uint) *gui.Wi
 	}
 	st.dialog = dialog
 	dialog.SetFunc93(westwoodDialogKey(st.closeDialog))
-	size := dialog.Size()
-	dialog.SetPos(image.Pt((640-size.X)/2, (480-size.Y)/2))
+	centerWestwoodModal(dialog)
 	return dialog
 }
 

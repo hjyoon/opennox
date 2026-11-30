@@ -45,7 +45,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -169,10 +168,6 @@ func convSendToServerErr(n int, err error) int {
 	return n
 }
 
-func Sub_57B920(a1 unsafe.Pointer) {
-	sub_57B920(a1)
-}
-
 func Sub_457140(a1 int, a2 *uint16) {
 	C.sub_457140(C.int(a1), (*C.ushort)(unsafe.Pointer(a2)))
 }
@@ -247,22 +242,6 @@ func nox_xxx_netOnPacketRecvCli_48EA70_switch(player, op C.int, data *C.uchar, s
 func Nox_xxx_j_inventoryNameSignInit_467460() int {
 	return int(nox_xxx_j_inventoryNameSignInit_467460())
 }
-func Sub_4DDE10(recipient int, player *server.Player) {
-	unit := player.PlayerUnit
-	if unit == nil {
-		return
-	}
-	flagType := legacyWords.dword_5d4594_1563276
-	if flagType == 0 {
-		flagType = C.uint32_t(GetServer().S().Types.IndByID("Flag"))
-		legacyWords.dword_5d4594_1563276 = flagType
-	}
-	for item := unit.InvFirstItem; item != nil; item = item.InvNextItem {
-		if item.Class().Has(object.ClassInfoBook) || C.uint32_t(item.TypeInd) == flagType {
-			sub_4D82F0(C.int(recipient), asObjectC(item))
-		}
-	}
-}
 
 //export sub_4DDE10
 func sub_4DDE10(recipient C.int, player *nox_playerInfo) {
@@ -271,17 +250,7 @@ func sub_4DDE10(recipient C.int, player *nox_playerInfo) {
 
 //export nox_xxx_newPlayerSendAllPlayers_4DE300
 func nox_xxx_newPlayerSendAllPlayers_4DE300(recipient C.int) *C.char {
-	players := &GetServer().S().Players
-	var packet [132]byte
-	for player := players.First(); player != nil; player = players.Next(player) {
-		index := int(player.PlayerInd)
-		if index == int(recipient) || (index == server.HostPlayerIndex && noxflags.HasEngine(noxflags.EngineNoRendering)) {
-			continue
-		}
-		player.EncodeNewPlayerPacket(packet[:])
-		nox_xxx_netSendPacket1_4E5390(recipient, C.nox_important_payload_t(unsafe.Pointer(&packet[0])), 129, nil, 0)
-		Sub_4DDE10(int(recipient), player)
-	}
+	sendExistingPlayers4DE300(int32(recipient))
 	return nil
 }
 
@@ -293,23 +262,10 @@ func nox_xxx_netGauntlet_4D9E70(recipient C.int) C.int {
 
 //export nox_xxx_servMinimapRevealFlag_4DE380
 func nox_xxx_servMinimapRevealFlag_4DE380(recipient C.int) C.int {
-	s := GetServer().S()
-	ball := memmap.PtrUint32(0x5D4594, 1563284)
-	crown := memmap.PtrUint32(0x5D4594, 1563272)
-	if *ball == 0 {
-		*ball = uint32(s.Types.IndByID("GameBall"))
-	}
-	if *crown == 0 {
-		*crown = uint32(s.Types.IndByID("Crown"))
-	}
-	for obj := s.Objs.First(); obj != nil; obj = obj.Next() {
-		typeID := uint32(obj.TypeInd)
-		if obj.Flags().Has(object.FlagActive) && (typeID == *ball || typeID == *crown) {
-			s.Players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(recipient), obj, 1)
-		}
-	}
+	revealMinimapObjectives4DE380(int32(recipient))
 	return 0
 }
+
 func Nox_xxx_netPlayerObjSend_518C30(a1 *server.Object, a2 *server.Object, a3 int, a4 int) int {
 	return int(C.nox_xxx_netPlayerObjSend_518C30(asObjectC(a1), asObjectC(a2), C.int(a3), C.int(a4)))
 }
@@ -360,9 +316,6 @@ func nox_xxx_gameServerReadyMB_4DD180(index C.int) C.int {
 
 func Nox_xxx_netOnPacketRecvServ_51BAD0_net_sdecode_switch(_ ntype.PlayerInd, data []byte, player *server.Player, unit *server.Object, update unsafe.Pointer) int {
 	return networkServerDecode51BAD0(data, player, unit, (*server.PlayerUpdateData)(update))
-}
-func Nox_xxx_netSendSimpleObject2_4DF360(pli int, obj *server.Object) {
-	nox_xxx_netSendSimpleObject2_4DF360(C.int(pli), asObjectC(obj))
 }
 
 //export sub_43AF90

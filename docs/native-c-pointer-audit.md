@@ -5247,6 +5247,10 @@ Shared Go owns the chat window, modal state, party flag and outgoing text packet
 
 Typed Go ownership clears owned channel messages and game rows, retains the native free fallback and enqueues the same fixed-width transition words. Native tests passed for pointer-width ownership, queue bounds and live endpoint data.
 
+### Player join and objective reports
+
+Shared Go uses the live player, object and team services to reset aliases, send existing players, initialize the joining unit and report map objectives. Strict tests passed for pre-init positions, camping markers, team roster packet order, alias state and native-width simple object sends.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

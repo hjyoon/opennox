@@ -13,16 +13,12 @@ import (
 
 //export nox_xxx_netSendFlagStatus_4D95A0
 func nox_xxx_netSendFlagStatus_4D95A0(recipient C.int, id, state, flagIndex C.char, carrier C.short) C.int {
-	packet := [6]byte{0xd8, byte(state), byte(id), byte(flagIndex)}
-	binary.LittleEndian.PutUint16(packet[4:], uint16(carrier))
-	return sendImportantPacketBytes(recipient, packet[:], true, true)
+	return C.int(sendTeamFlagStatus(int32(recipient), byte(id), byte(state), byte(flagIndex), uint16(carrier)))
 }
 
 //export nox_xxx_netSendBallStatus_4D95F0
 func nox_xxx_netSendBallStatus_4D95F0(recipient C.int, state C.char, code C.short) C.int {
-	packet := [4]byte{0xd9, byte(state)}
-	binary.LittleEndian.PutUint16(packet[2:], uint16(code))
-	return sendImportantPacketBytes(recipient, packet[:], true, true)
+	return C.int(sendGameBallStatus(int32(recipient), byte(state), uint16(code)))
 }
 
 //export nox_xxx_netReportSpellStat_4D9630

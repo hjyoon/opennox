@@ -11,13 +11,9 @@ import (
 	"github.com/opennox/opennox/v1/internal/netalias"
 )
 
-func aliasTable57B920(data unsafe.Pointer) netalias.Table {
-	return unsafe.Slice((*byte)(data), netalias.TableSize)
-}
-
 //export sub_57B920
 func sub_57B920(data unsafe.Pointer) C.int {
-	clear(aliasTable57B920(data))
+	Sub_57B920(data)
 	return 0
 }
 

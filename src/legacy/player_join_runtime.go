@@ -1,0 +1,226 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"math"
+	"unsafe"
+
+	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/types"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/netalias"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func Nox_xxx_netPlayerIncomingServ_4DDF60(index int) {
+	playerIndex := int32(index)
+	receiveIncomingPlayer4DDF60(playerIndex)
+	if player := GetServer().S().Players.ByInd(ntype.PlayerInd(playerIndex)); player != nil {
+		// PlayerInit creates the default items and sets this marker. The
+		// OpenNox session entry clears it again after announcing the join.
+		player.Field4700 = 0
+	}
+}
+
+func receiveIncomingPlayer4DDF60(index int32) int32 {
+	world := GetServer().S()
+	player := world.Players.ByInd(ntype.PlayerInd(index))
+	if player == nil {
+		panic("incoming player has no active slot")
+	}
+	if noxflags.HasGame(noxflags.GameModeQuest) {
+		if index != server.HostPlayerIndex && player.PlayerUnit != nil {
+			playerIncomingQuest4DDF60(player.PlayerUnit)
+		}
+		Sub_4D9CF0(int(index))
+		if player.PlayerUnit != nil {
+			Sub_4D6000(player.PlayerUnit)
+		}
+	}
+	Sub_57B920(unsafe.Pointer(&player.NetData16[0]))
+	unit := player.PlayerUnit
+	setImportantRecipientMaskC(importantRecipientMaskC() | (uint32(1) << (uint32(index) & 31)))
+	position := unit.PosVec
+	sendExistingPlayers4DE300(index)
+	initializeIncomingPlayer4DDF60(player, position, unit.CallInit)
+
+	if Get_nox_server_sendMotd_108752() != 0 && noxflags.HasGame(noxflags.GameOnline) &&
+		!noxflags.HasGame(noxflags.GameModeQuest) {
+		Nox_xxx_playerSendMOTD_4DD140(ntype.PlayerInd(index))
+	}
+	for peer := world.Players.First(); peer != nil; peer = world.Players.Next(peer) {
+		if peer.PlayerUnit == nil || peer == player {
+			continue
+		}
+		world.Players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(index), peer.PlayerUnit, 1)
+		world.Players.Nox_xxx_netMarkMinimapObject_417190(peer.PlayerIndex(), player.PlayerUnit, 1)
+		netSendSimpleObjectCall4DF360(int32(peer.Index()), player.PlayerUnit)
+		if noxflags.HasGame(noxflags.GameModeQuest) {
+			world.NetSendTeamHealth4D8670(peer.Index(), player.PlayerUnit)
+			world.NetSendTeamHealth4D8670(int(index), peer.PlayerUnit)
+		}
+	}
+	revealMinimapObjectives4DE380(index)
+	sendTeamRoster4DF2E0(index)
+	if noxflags.HasGame(noxflags.GameModeElimination) && sub40AA70Native(player.C()) == 0 {
+		world.NeedPlayerStatus4174F0(player, 256)
+	}
+	GetServer().S().RebuildObjectPlayerMasks4E8110(index)
+	sendIncomingObjectiveStatus4DDF60(world, index)
+	sendAllStatusNative4175C0(player)
+	if sub409F40Native(0x2000) != 0 {
+		world.SendIncomingCampingMarkers4DE270(player)
+	}
+	if noxflags.HasGame(noxflags.GameModeQuest) {
+		for peer := world.Players.FirstUnit(); peer != nil; peer = world.NextPlayerUnit4DA7F0(peer) {
+			if peer.UpdateDataPlayer().Player.Field4792 == 1 {
+				world.QuestNotifyPlayer4D9D20(int(index), peer)
+			}
+		}
+	}
+	if noxflags.HasGame(noxflags.GameModeQuest) {
+		questPlayerStateMark4D7A60(int(index))
+	}
+	return int32(unit.NetCode)
+}
+
+func initializeIncomingPlayer4DDF60(player *server.Player, position types.Pointf, initialize func()) {
+	player.Field4700 = 0
+	initialize()
+	player.Field3676 = 3
+	if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
+		player.SetPos3632(position)
+	}
+}
+
+func sendIncomingObjectiveStatus4DDF60(world *server.Server, index int32) {
+	if noxflags.HasGame(noxflags.GameModeFlagBall) {
+		status := (*[4]byte)(Sub_4E8310())
+		code, state := binary.NativeEndian.Uint16(status[2:]), status[0]
+		sendGameBallStatus(index, state, code)
+	} else if noxflags.HasGame(noxflags.GameModeCTF) {
+		for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
+			status := (*[6]byte)(Sub_4E8320(uint8(team.ID())))
+			code, flagIndex, state, id := binary.NativeEndian.Uint16(status[4:]), status[1], status[2], status[0]
+			sendTeamFlagStatus(index, id, state, flagIndex, code)
+		}
+	}
+}
+
+// playerIncomingQuest4DDF60 owns the pending-load field at the native update
+// layout. GAME.EXE writes PE32 +552 before the incoming Quest callbacks; that
+// offset is inside RespawnMarkers after native pointers widen the structure.
+func playerIncomingQuest4DDF60(unit *server.Object) {
+	(*server.PlayerUpdateData)(unit.UpdateData).Field138 = 1
+}
+
+func aliasTable57B920(data unsafe.Pointer) netalias.Table {
+	return unsafe.Slice((*byte)(data), netalias.TableSize)
+}
+
+func Sub_57B920(data unsafe.Pointer) { clear(aliasTable57B920(data)) }
+
+func Sub_4DDE10(recipient int, player *server.Player) {
+	unit := player.PlayerUnit
+	if unit == nil {
+		return
+	}
+	flagType := legacyWords.dword_5d4594_1563276
+	if flagType == 0 {
+		flagType = legacyUint32(GetServer().S().Types.IndByID("Flag"))
+		legacyWords.dword_5d4594_1563276 = flagType
+	}
+	for item := unit.InvFirstItem; item != nil; item = item.InvNextItem {
+		if item.Class().Has(object.ClassInfoBook) || legacyUint32(item.TypeInd) == flagType {
+			reportEquipmentAppearance4D82F0(int32(recipient), item)
+		}
+	}
+}
+
+func sendExistingPlayers4DE300(recipient int32) {
+	players := &GetServer().S().Players
+	var packet [132]byte
+	for player := players.First(); player != nil; player = players.Next(player) {
+		index := int(player.PlayerInd)
+		if index == int(recipient) || (index == server.HostPlayerIndex && noxflags.HasEngine(noxflags.EngineNoRendering)) {
+			continue
+		}
+		player.EncodeNewPlayerPacket(packet[:])
+		Nox_xxx_netSendPacket_4E5030(int(recipient), packet[:129], nil, 0, 1)
+		Sub_4DDE10(int(recipient), player)
+	}
+}
+
+func revealMinimapObjectives4DE380(recipient int32) {
+	s := GetServer().S()
+	ball := memmap.PtrUint32(0x5D4594, 1563284)
+	crown := memmap.PtrUint32(0x5D4594, 1563272)
+	if *ball == 0 {
+		*ball = uint32(s.Types.IndByID("GameBall"))
+	}
+	if *crown == 0 {
+		*crown = uint32(s.Types.IndByID("Crown"))
+	}
+	for obj := s.Objs.First(); obj != nil; obj = obj.Next() {
+		typeID := uint32(obj.TypeInd)
+		if obj.Flags().Has(object.FlagActive) && (typeID == *ball || typeID == *crown) {
+			s.Players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(recipient), obj, 1)
+		}
+	}
+}
+func sendTeamMember4198A0(world *server.Server, member *server.ObjectTeam, recipient int32, code uint32) {
+	if object := world.ObjectFromNetCode4ECCB0(code); object != nil {
+		packet := [10]byte{byte(netmsg.MSG_TEAM_MSG), 1}
+		binary.LittleEndian.PutUint32(packet[2:6], uint32(member.ID))
+		binary.LittleEndian.PutUint16(packet[6:8], uint16(code))
+		binary.LittleEndian.PutUint16(packet[8:10], object.TypeInd)
+		Nox_xxx_netSendPacket_4E5030(int(recipient), packet[:], nil, 1, 1)
+	}
+}
+
+func sendTeamRoster4DF2E0(recipient int32) {
+	if recipient == server.HostPlayerIndex {
+		return
+	}
+	world := GetServer().S()
+	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
+		sendTeamDescriptor4197C0(team, int32(recipient))
+		for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
+			if world.Teams.ContainsObject(&unit.TeamVal, team.ID()) {
+				sendTeamMember4198A0(world, &unit.TeamVal, recipient, unit.NetCode)
+			}
+		}
+	}
+}
+func sendTeamFlagStatus(recipient int32, id, state, flagIndex byte, carrier uint16) int32 {
+	packet := [6]byte{0xd8, state, id, flagIndex}
+	binary.LittleEndian.PutUint16(packet[4:], carrier)
+	return int32(Nox_xxx_netSendPacket_4E5030(int(recipient), packet[:], nil, 1, 1))
+}
+
+func sendGameBallStatus(recipient int32, state byte, code uint16) int32 {
+	packet := [4]byte{0xd9, state}
+	binary.LittleEndian.PutUint16(packet[2:], code)
+	return int32(Nox_xxx_netSendPacket_4E5030(int(recipient), packet[:], nil, 1, 1))
+}
+
+// GAME.EXE 00419A70 uses FISTP with round-to-nearest-even. A C integer cast
+// truncates instead, and cannot represent the x87 invalid-conversion result.
+func netSendSimpleObjectFloatToInt4DF360(value float32) int32 {
+	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
+		return math.MinInt32
+	}
+	return int32(math.RoundToEven(float64(value)))
+}
+
+var netSendSimpleObjectCall4DF360 = func(recipient int32, obj *server.Object) int32 {
+	return GetServer().S().NetSendSimpleObject4DF360(recipient, obj, netSendSimpleObjectFloatToInt4DF360)
+}
+
+func Nox_xxx_netSendSimpleObject2_4DF360(pli int, obj *server.Object) {
+	netSendSimpleObjectCall4DF360(int32(pli), obj)
+}

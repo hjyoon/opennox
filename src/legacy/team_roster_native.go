@@ -7,10 +7,8 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
 
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -85,35 +83,12 @@ func sub_4197C0(name *C.wchar2_t, recipient C.int) {
 	}
 }
 
-func sendTeamMember4198A0(world *server.Server, member *server.ObjectTeam, recipient C.int, code uint32) {
-	if object := world.ObjectFromNetCode4ECCB0(code); object != nil {
-		packet := [10]byte{byte(netmsg.MSG_TEAM_MSG), 1}
-		binary.LittleEndian.PutUint32(packet[2:6], uint32(member.ID))
-		binary.LittleEndian.PutUint16(packet[6:8], uint16(code))
-		binary.LittleEndian.PutUint16(packet[8:10], object.TypeInd)
-		sendImportantPacketBytes(recipient, packet[:], true, true)
-	}
-}
-
 //export sub_4198A0
 func sub_4198A0(member *C.nox_object_team_t, recipient, code C.int) {
 	if member != nil {
-		sendTeamMember4198A0(GetServer().S(), (*server.ObjectTeam)(unsafe.Pointer(member)), recipient, uint32(code))
+		sendTeamMember4198A0(GetServer().S(), (*server.ObjectTeam)(unsafe.Pointer(member)), int32(recipient), uint32(code))
 	}
 }
 
 //export sub_4DF2E0
-func sub_4DF2E0(recipient C.int) {
-	if recipient == server.HostPlayerIndex {
-		return
-	}
-	world := GetServer().S()
-	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
-		sendTeamDescriptor4197C0(team, int32(recipient))
-		for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
-			if world.Teams.ContainsObject(&unit.TeamVal, team.ID()) {
-				sendTeamMember4198A0(world, &unit.TeamVal, recipient, unit.NetCode)
-			}
-		}
-	}
-}
+func sub_4DF2E0(recipient C.int) { sendTeamRoster4DF2E0(int32(recipient)) }

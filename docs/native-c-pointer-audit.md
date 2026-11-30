@@ -5555,6 +5555,10 @@ The Go callback preserves signed inclusive dropdown bounds, Escape press handlin
 
 The shared UI preserves native callback identities, connection list bounds, rate selection, and settings writes. Strict pointer tests passed. The installed host opened the general and advanced controls and verified the rate and mode.
 
+### Field guide observation from native width state
+
+The observer reads the same typed live player and guide window state. The strict guide suite passed, and the installed game awarded Urchin at level 1, opened guide page 16 and closed the book.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

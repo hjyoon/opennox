@@ -80,10 +80,6 @@ func Sub_42EBA0() int {
 	return int(sub_42EBA0())
 }
 
-func Sub_49B6E0() {
-	C.sub_49B6E0()
-}
-
 func Get_nox_thing_glow_orb_draw() unsafe.Pointer {
 	return C.nox_thing_glow_orb_draw
 }

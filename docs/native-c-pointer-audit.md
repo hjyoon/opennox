@@ -5731,6 +5731,10 @@ The Go path preserves the discovery record size, port, participant adjustments, 
 
 Pop the server info window before creating the localized attempt dialog and retain the native nil return. The installed client connected with a real UDP link and bound matching player and drawable netcodes.
 
+### Quest results GUI and countdown dispatch
+
+The typed window and timer retain the original GUI event routing, participant check and text buffers. Strict original vectors, C entry, high pointers and live-root timer tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -1,0 +1,47 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func questGameOverTimerRootSlot49B6E0() **gui.Window { return &questGameOverWindow }
+
+func questGameOverTimerBuffer49B6E0() *uint16 {
+	return memmap.PtrUint16(0x5D4594, 1301852)
+}
+
+func questGameOverTimerNativeHooks49B6E0() questGameOverTimerHooks49B6E0[*gui.Window, *server.Player, unsafe.Pointer] {
+	return questGameOverTimerHooks49B6E0[*gui.Window, *server.Player, unsafe.Pointer]{
+		root:      func() *gui.Window { return *questGameOverTimerRootSlot49B6E0() },
+		hidden:    func(win *gui.Window) int32 { return int32(bool2int(win.GetFlags().IsHidden())) },
+		fps:       gameFPS,
+		frame:     gameFrame,
+		start:     func() uint32 { return memmap.Uint32(0x5D4594, 1303456) },
+		player:    Get_dword_8531A0_2576,
+		index:     func(player *server.Player) uint8 { return player.PlayerInd },
+		copyEmpty: func() { copyLegacyWide(questGameOverTimerBuffer49B6E0(), memmap.PtrUint16(0x5D4594, 1303464)) },
+		loadText: func(key, source string, _ int32) unsafe.Pointer {
+			return unsafe.Pointer(loadLocalizedString(key, source))
+		},
+		format: func(title unsafe.Pointer, seconds int32) {
+			formatWithArgs(questGameOverTimerBuffer49B6E0(), 0x3fffffff, alloc.InternCString16(questGameOverTimerFormat49B6E0),
+				formatArguments{values: []formatValue{{text: title}, {number: seconds}}})
+		},
+		child: legacyWindowChildByID,
+		setText: func(win *gui.Window) int32 {
+			ownedServerWindowText(win, 16385, unsafe.Pointer(questGameOverTimerBuffer49B6E0()), 0)
+			return 0
+		},
+	}
+}
+
+var questGameOverTimerCall49B6E0 = func() int32 {
+	return questGameOverTimer49B6E0(questGameOverTimerNativeHooks49B6E0())
+}
+
+func Sub_49B6E0() { questGameOverTimerCall49B6E0() }

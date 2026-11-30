@@ -15,62 +15,23 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/libs/noxnet/netmsg"
 )
 
-var questGameOverWindow *nox_window
+func init() { questGameOverProcC = unsafe.Pointer(C.sub_49B420) }
 
 //export sub_49B3E0
-func sub_49B3E0() C.int {
-	root := nox_new_window_from_file(internCStr("GGOver.wnd"), C.sub_49B420)
-	questGameOverWindow = root
-	if root == nil {
-		return 0
-	}
-	asWindow(root).AddCleanup(func() {
-		if questGameOverWindow == root {
-			questGameOverWindow = nil
-		}
-	})
-	nox_window_set_hidden(root, 1)
-	nox_xxx_wnd_46ABB0_go(root, 0)
-	return 1
-}
+func sub_49B3E0() C.int { return C.int(Sub_49B3E0()) }
 
 //export sub_49B420
 func sub_49B420(win *nox_window, event C.int, arg, value C.uintptr_t) C.int {
-	if event != 16391 {
-		return 0
-	}
-	id := nox_xxx_wndGetID_46B0A0((*nox_window)(unsafe.Pointer(uintptr(arg))))
-	nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-	switch id {
-	case 10701:
-		nox_client_quit_4460C0()
-		sub_49B6B0()
-	case 10702:
-		packet := [...]byte{byte(netmsg.MSG_GAUNTLET), 3}
-		nox_xxx_netClientSend2_4E53C0(31, C.nox_important_payload_t(unsafe.Pointer(&packet[0])), C.int(len(packet)), nil, 1)
-		sub_49B6B0()
-	}
-	return 0
+	return C.int(handleQuestGameOver(int(event), uintptr(arg)))
 }
 
 //export sub_49B490
-func sub_49B490() C.int {
-	result := nox_xxx_windowDestroyMB_46C4E0(questGameOverWindow)
-	questGameOverWindow = nil
-	return C.int(result)
-}
+func sub_49B490() C.int { return C.int(destroyQuestGameOver()) }
 
 //export sub_49B6B0
-func sub_49B6B0() C.int {
-	win := questGameOverWindow
-	nox_window_set_hidden(win, 1)
-	nox_xxx_wnd_46ABB0_go(win, 0)
-	return C.int(nox_xxx_windowFocus_46B500(nil))
-}
+func sub_49B6B0() C.int { hideQuestGameOver(); return 0 }
 
 //export nox_xxx_consoleEsc_49B7A0
 func nox_xxx_consoleEsc_49B7A0() {

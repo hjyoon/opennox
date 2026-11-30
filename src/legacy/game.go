@@ -406,9 +406,6 @@ func Sub_4C09D0() int {
 func Sub_478110() int {
 	return int(sub_478110())
 }
-func Sub_49B3E0() int {
-	return int(sub_49B3E0())
-}
 func Sub_4BFC90() int {
 	return int(C.sub_4BFC90())
 }
@@ -421,9 +418,6 @@ func Sub_48D450() {
 }
 func Sub_4BFD10() {
 	C.sub_4BFD10()
-}
-func Sub_49B490() {
-	sub_49B490()
 }
 
 func Sub_465DE0(a1 int) {

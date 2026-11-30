@@ -148,10 +148,6 @@ func Sub_41D6C0() {
 	sub_41D6C0()
 }
 
-func Sub_49C7A0() {
-	sub_49C7A0()
-}
-
 func convSendToServerErr(n int, err error) int {
 	if err == client.ErrLobbyNoSocket {
 		return -17

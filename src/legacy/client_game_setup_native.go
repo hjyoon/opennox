@@ -12,12 +12,13 @@ package legacy
 import "C"
 
 import (
-	"slices"
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
+
+func init() { gameHelpProcC = unsafe.Pointer(C.nox_xxx_wnd_49C760) }
 
 func showGameSetupDialog(win *nox_window) {
 	sub_46B120(win, nil)
@@ -27,83 +28,15 @@ func showGameSetupDialog(win *nox_window) {
 }
 
 //export nox_xxx_cliShowHelpGui_49C560
-func nox_xxx_cliShowHelpGui_49C560() {
-	lang := nox_strman_get_lang_code()
-	if nox_xxx_guiFontHeightMB_43F320(nil) > 10 {
-		lang = 2
-	}
-	windowPath := (*C.char)(*memmap.PtrPtr(0x587000, 164512+4*uintptr(lang)))
-	win := nox_new_window_from_file(windowPath, C.nox_xxx_wnd_49C760)
-	storeGUIWindowReference(&gameSetupWindows.help, asWindow(win))
-	if win == nil {
-		return
-	}
-	showGameSetupDialog(win)
-	nox_window_setPos_46A9B0(win, int32((int(clientDisplayStorage.width)-int(win.width))/2), int32((int(clientDisplayStorage.height)-int(win.height))/2))
-
-	host := noxflags.HasGame(noxflags.GameHost)
-	child := nox_xxx_wndGetChildByID_46B0C0(win, 4102)
-	optionsKey := sub_42E8E0(45, 1)
-	path := internCStr(`C:\NoxPost\src\client\Gui\chathelp.c`)
-	key, helpLine, chatLine := "Sanchlp.wnd:ClientHelp", int32(94), int32(96)
-	if host {
-		key, helpLine, chatLine = "Sanchlp.wnd:Help", 85, 87
-	}
-	help := unsafe.Slice((*wchar2_t)(memmap.PtrSizeOff(0x5D4594, 1304656, 1024)), 512)
-	format := nox_strman_loadString_40F1D0(internCStr(key), nil, path, helpLine)
-	formatWideStrings(help, format, optionsKey, nil)
-
-	chatKey := sub_42E8E0(8, 1)
-	chat := unsafe.Slice((*wchar2_t)(memmap.PtrSizeOff(0x5D4594, 1304400, 256)), 128)
-	format = nox_strman_loadString_40F1D0(internCStr("cdecode.c:KeyToChat"), nil, path, chatLine)
-	formatWideStrings(chat, format, chatKey, nil)
-	if n := slices.Index(help, 0); n+1 < len(help) {
-		help[n] = ' '
-		end := n + 1 + copy(help[n+1:len(help)-1], chat[:slices.Index(chat, 0)])
-		help[end] = 0
-	}
-	nox_window_call_field_94_fnc(child, 16385, uintptr(unsafe.Pointer(&help[0])), 0, nil, 0)
-	if host {
-		if sub_459DA0() == 0 {
-			C.nox_xxx_guiServerOptsLoad_457500()
-		}
-		sub_459D80(1)
-	}
-	if noxflags.HasGame(noxflags.GameModeQuest) || nox_xxx_isQuest_4D6F50() != 0 {
-		sub_49C7A0()
-	}
-}
+func nox_xxx_cliShowHelpGui_49C560() { showClientGameHelp() }
 
 //export nox_xxx_wnd_49C760
 func nox_xxx_wnd_49C760(window *nox_window, event C.int, control *nox_window, argument C.uintptr_t) C.int {
-	if event == 16391 {
-		id := nox_xxx_wndGetID_46B0A0(control)
-		nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-		if id == 4103 {
-			sub_49C7A0()
-		}
-	}
-	return 1
+	return C.int(handleGameHelpEvent(int(event), asWindow(control)))
 }
 
 //export sub_49C7A0
-func sub_49C7A0() C.int {
-	win := (*nox_window)(gameSetupWindows.help.C())
-	if win == nil {
-		return 0
-	}
-	checkbox := nox_xxx_wndGetChildByID_46B0C0(win, 4104)
-	Set_nox_server_sanctuaryHelp_54276(int(^uint32(checkbox.draw_data.field_0) >> 2 & 1))
-	nox_xxx_wnd_46C6E0(win)
-	nox_xxx_wndClearCaptureMain_46ADE0(win)
-	nox_xxx_windowDestroyMB_46C4E0(win)
-	gameSetupWindows.help = nil
-	nox_xxx_windowFocus_46B500(nil)
-	if noxflags.HasGame(noxflags.GameHost) {
-		return sub_459D80(0)
-	}
-	return 0
-}
+func sub_49C7A0() C.int { return C.int(closeClientGameHelp()) }
 
 const gameConnectionTypes = 4
 

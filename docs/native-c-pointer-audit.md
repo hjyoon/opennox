@@ -5655,6 +5655,10 @@ The typed constructor preserves translated resource lookup, positioning, setup o
 
 The management console calls Go directly and retains the hosting guard. Both installed-game MENU OPTIONS transitions matched the baseline PNGs byte for byte. Console E2E and strict native Go 1.27.4 tests passed.
 
+### Game help and modal ownership
+
+The localized title, role-dependent help text, translated keys and closing callback retain their original ownership and ordering. The installed multiplayer host dismissed the modal and passed its full chat scenario.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

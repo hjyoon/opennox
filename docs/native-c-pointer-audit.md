@@ -5895,6 +5895,10 @@ The typed tube and bottle draws retain packed colors, interpolation, quick potio
 
 The typed constructor preserves side effects, controls, callbacks and initial meter state. The selected strict suite passed. Installed gameplay passed the antidote, Cure Poison and mushroom paths, and the three repair scenarios.
 
+### Multiplayer browser row formatting and event routing
+
+The typed rows preserve the original columns, packed server data, hit geometry, child focus and native callback behavior. Strict native comparisons passed. Installed client joined a separate dedicated server through the browser and moved over real UDP.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

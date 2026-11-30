@@ -82,9 +82,7 @@ func nox_wol_servers_sortBtnHandler_4A0290(id C.int) {
 
 //export sub_4A0360
 func sub_4A0360() *C.nox_list_item_t {
-	for item := nox_common_list_getFirstSafe_425890(wolServerHead()); item != nil; item = nox_common_list_getNextSafe_4258A0(item) {
-		nox_gui_wol_newServerLine_43B7C0(wolServerRecord(item).C())
-	}
+	Sub_4A0360()
 	return nil
 }
 

@@ -1,0 +1,191 @@
+package legacy
+
+import (
+	"strconv"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+var wolServerIcons [2][3][2]*noxrender.Image
+var wolMapRowEventC unsafe.Pointer
+
+func wolCopyBytesToWide[T ~uint16](dst []T, src string) *T {
+	for i := range len(src) {
+		dst[i] = T(src[i])
+	}
+	dst[len(src)] = 0
+	return &dst[0]
+}
+
+func wolAppendListText(win *gui.Window, text *uint16) {
+	if win != nil {
+		win.Func94(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), 4))
+	}
+}
+
+func wolRowAddress(record *Nox_gui_server_ent_t) string {
+	return record.Addr() + ":" + strconv.Itoa(record.Port())
+}
+
+func shortenWOLRowName(text []uint16) {
+	for n := alloc.StrLenS(text); ; n-- {
+		width := clientRankTextWidth(&text[0], 0)
+		text[n] = 0
+		if width+5 <= 100 || n == 0 {
+			return
+		}
+	}
+}
+
+func wolAppendLANRow(record *Nox_gui_server_ent_t) {
+	position := memmap.PtrUint16(0x587000, 91164)
+	wolAppendListText(wolWindowStorage.gameList, position)
+	columns := wolWindowStorage.gameColumns
+	buffer, release := alloc.New([128]uint16{})
+	defer release()
+	text := &buffer[0]
+	label := record.ServerName()
+	if record.ServerNameBuf[0] == memmap.Uint8(0x5D4594, 815120) {
+		label = wolRowAddress(record)
+	}
+	wolCopyBytesToWide(buffer[:], label)
+	shortenWOLRowName(buffer[:])
+	wolAppendListText(columns[0], text)
+
+	population := strconv.Itoa(record.Players()) + "/" + strconv.Itoa(record.MaxPlayers())
+	wolAppendListText(columns[1], wolCopyBytesToWide(buffer[:], population))
+
+	mode := wolGameModeLabel(noxflags.GameFlag(uint16(record.Flags())))
+	if record.Flags().Has(noxflags.GameModeQuest) {
+		dst := memmap.PtrUint16(0x5D4594, 814772)
+		copyLegacyWide(dst, mode)
+		appendLegacyWide(dst, alloc.InternCString16(" "+strconv.Itoa(record.QuestLevel())))
+		mode = dst
+	}
+	wolAppendListText(columns[2], mode)
+
+	ping := "--"
+	if record.Ping() != 9999 {
+		ping = strconv.Itoa(record.Ping())
+	}
+	wolAppendListText(columns[3], wolCopyBytesToWide(buffer[:], ping))
+
+	const source = `C:\NoxPost\src\client\shell\noxworld.c`
+	*text = 0
+	if record.Status()&0x20 != 0 {
+		appendLegacyWide(text, loadLocalizedString("Noxworld.wnd:private", source))
+	}
+	if record.Status()&0x10 != 0 {
+		if *text != 0 {
+			appendLegacyWide(text, alloc.InternCString16("+"))
+		}
+		appendLegacyWide(text, loadLocalizedString("Noxworld.wnd:closed", source))
+	}
+	if *text == 0 {
+		key := "Open"
+		if record.Players() >= record.MaxPlayers() {
+			key = "Full"
+		}
+		appendLegacyWide(text, loadLocalizedString(key, source))
+	}
+	wolAppendListText(columns[4], text)
+}
+
+func wolCreateMapRow(record *Nox_gui_server_ent_t) *gui.Window {
+	draw := gui.WindowData{Style: 257, Window: wolWindowStorage.root}
+	region := Get_dword_587000_87412()
+	if region == -1 {
+		region = Sub_437860(int(record.Field_11_0), int(record.Field_11_2))
+		offset := uintptr(87528 + 8*region)
+		record.Field_11_0 = (record.Field_11_0 - memmap.Int16(0x587000, offset)) >> 1
+		record.Field_11_2 = (record.Field_11_2 - memmap.Int16(0x587000, offset+2)) >> 1
+		parent := legacyWindowChildByID(wolWindowStorage.regionPanel, int32(region+10054))
+		return NewButtonOrCheckbox(parent, 1185, int(record.Field_11_0)-5, int(record.Field_11_2)-5, 10, 10, &draw)
+	}
+	offset := uintptr(87528 + 8*region)
+	record.Field_11_0 -= memmap.Int16(0x587000, offset)
+	record.Field_11_2 -= memmap.Int16(0x587000, offset+2)
+	return NewButtonOrCheckbox(wolWindowStorage.mapPanel, 1192, int(record.Field_11_0)-10, int(record.Field_11_2)-10, 20, 20, &draw)
+}
+
+func wolNodeFromRecord(record *Nox_gui_server_ent_t) *wolServerListNode {
+	const offset = unsafe.Offsetof(wolServerListNode{}.record)
+	return (*wolServerListNode)(unsafe.Add(unsafe.Pointer(record), -int(offset)))
+}
+
+func updateWOLMapRowIcon(record *Nox_gui_server_ent_t) int32 {
+	if record == nil {
+		return 0
+	}
+	row := wolNodeFromRecord(record).row
+	if row == nil {
+		return 0
+	}
+	tier := 0
+	for tier < 2 && record.PingVal > memmap.Int32(0x587000, 87484+4*uintptr(tier)) {
+		tier++
+	}
+	small := bool2int(Get_dword_587000_87412() == -1)
+	images := wolServerIcons[small][tier]
+	draw := row.DrawData()
+	draw.SetBackgroundImage(images[0])
+	draw.SetHighlightImage(images[1])
+	draw.SetDisabledImage(images[0])
+	return 1
+}
+
+func addWOLServerRow(record *Nox_gui_server_ent_t) {
+	if Get_dword_587000_87408() != 0 {
+		wolAppendLANRow(record)
+		return
+	}
+	node := wolNodeFromRecord(record)
+	if node.row != nil {
+		updateWOLMapRowIcon(record)
+		return
+	}
+	row := wolCreateMapRow(record)
+	if row == nil {
+		return
+	}
+	node.row = row
+	updateWOLMapRowIcon(record)
+	label := record.ServerName()
+	if label == "" {
+		label = wolRowAddress(record)
+	}
+	suffix := " -- ms"
+	if record.Ping() != 9999 {
+		suffix = " " + strconv.Itoa(record.Ping()) + "ms"
+	}
+	var tip [128]uint16
+	wolCopyBytesToWide(tip[:], label+suffix)
+	row.DrawData().SetTooltip(GetClient().Cli().Strings(), alloc.GoString16S(tip[:]))
+	if wolMapRowEventC != nil {
+		row.SetFunc94C(wolMapRowEventC)
+	} else {
+		row.SetFunc94(wolMapRowEvent)
+	}
+	row.SetID(uint(int32(record.Field_9) + 10070))
+}
+
+func Sub_4A0360() {
+	for item := intrusiveListFirstSafe425890(&wolServerList); item != nil; item = intrusiveListNextSafe4258A0(item) {
+		addWOLServerRow(&(*wolServerListNode)(unsafe.Pointer(item)).record)
+	}
+}
+
+func wolMapRowEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	if event.EventCode() == 23 {
+		return gui.RawEventResp(1)
+	}
+	if root := wolWindowStorage.root; root != nil && root != win {
+		return root.Func94(event)
+	}
+	return nil
+}

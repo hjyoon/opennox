@@ -31,7 +31,6 @@ type wolWorldWindows struct {
 
 var wolWindows = (*wolWorldWindows)(unsafe.Pointer(&wolWindowStorage))
 
-var wolServerIcons [2][3][2]*C.nox_video_bag_image_t
 var wolMapIcons [4]*C.nox_video_bag_image_t
 
 //export nox_wol_server_icon
@@ -39,7 +38,7 @@ func nox_wol_server_icon(small, tier, lit C.int) *C.nox_video_bag_image_t {
 	if small < 0 || small >= 2 || tier < 0 || tier >= 3 || lit < 0 || lit >= 2 {
 		return nil
 	}
-	return wolServerIcons[small][tier][lit]
+	return (*C.nox_video_bag_image_t)(wolServerIcons[small][tier][lit].C())
 }
 
 //export nox_wol_map_icon
@@ -65,7 +64,7 @@ func wolLoadWorldIcons() {
 	for tier, color := range [...]string{"Green", "Yellow", "Red"} {
 		for small, size := range [...]string{"Large", "Small"} {
 			for lit, suffix := range [...]string{"", "Lit"} {
-				wolServerIcons[small][tier][lit] = wolLoadLegacyImage(offset, "NWGameIcon"+size+color+suffix)
+				wolServerIcons[small][tier][lit] = asImage(wolLoadLegacyImage(offset, "NWGameIcon"+size+color+suffix))
 				offset += 4
 			}
 		}

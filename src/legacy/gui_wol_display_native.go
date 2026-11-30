@@ -13,27 +13,11 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 //export sub_437320
 func sub_437320(record *C.nox_gui_server_ent_t) C.int {
-	if record == nil {
-		return 0
-	}
-	row := wolServerNode(unsafe.Pointer(record)).row
-	if row == nil {
-		return 0
-	}
-	tier := 0
-	for tier < 2 && int32(record.ping) > memmap.Int32(0x587000, 87484+4*uintptr(tier)) {
-		tier++
-	}
-	small := C.int(bool2int(Get_dword_587000_87412() == -1))
-	row.draw_data.bg_image = unsafe.Pointer(nox_wol_server_icon(small, C.int(tier), 0))
-	row.draw_data.hl_image = unsafe.Pointer(nox_wol_server_icon(small, C.int(tier), 1))
-	row.draw_data.dis_image = row.draw_data.bg_image
-	return 1
+	return C.int(updateWOLMapRowIcon((*Nox_gui_server_ent_t)(unsafe.Pointer(record))))
 }
 
 //export sub_4375C0

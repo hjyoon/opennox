@@ -57,11 +57,7 @@ func nox_cmd_show_rank(i, n C.int, tokens **C.wchar2_t) C.int {
 
 //export nox_cmd_show_motd
 func nox_cmd_show_motd(i, n C.int, tokens **C.wchar2_t) C.int {
-	if n != 2 {
-		return 0
-	}
-	nox_xxx_motd_4467F0()
-	return 1
+	return callNativeConsoleCommand(ConsoleShowMOTD, i, n, tokens)
 }
 
 //export nox_cmd_show_seq

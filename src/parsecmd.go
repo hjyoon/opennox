@@ -109,7 +109,7 @@ var (
 				return c.Exec(ctx, "bindings")
 			},
 		},
-		{Token: "motd", HelpID: "showmotdhelp", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_show_motd)},
+		{Token: "motd", HelpID: "showmotdhelp", Flags: console.ClientServer, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowMOTD)},
 		{Token: "rank", HelpID: "showrankhelp", Flags: console.ClientServer, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowRank)},
 		{Token: "ai", HelpID: "showaihelp", Flags: console.Server | console.Cheat, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			noxflags.ToggleEngine(noxflags.EngineShowAI)

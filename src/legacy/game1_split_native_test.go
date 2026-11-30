@@ -252,7 +252,7 @@ func TestGame1SplitMOTDNativeCABI(t *testing.T) {
 		win := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 		requireNativeWindowAddress(t, win)
 		old := motdList
-		storeWindowReference(&motdList, (*nox_window)(win.C()))
+		storeGUIWindowReference(&motdList, win)
 		defer func() { motdList = old }()
 
 		input, release := alloc.CallocHigh(1, 4)

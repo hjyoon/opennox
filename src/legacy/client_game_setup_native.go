@@ -17,14 +17,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
-
-type gameSetupWindowSlots struct {
-	help, connection *nox_window
-}
-
-var gameSetupWindows, _ = alloc.New(gameSetupWindowSlots{})
 
 func showGameSetupDialog(win *nox_window) {
 	sub_46B120(win, nil)
@@ -41,7 +34,7 @@ func nox_xxx_cliShowHelpGui_49C560() {
 	}
 	windowPath := (*C.char)(*memmap.PtrPtr(0x587000, 164512+4*uintptr(lang)))
 	win := nox_new_window_from_file(windowPath, C.nox_xxx_wnd_49C760)
-	storeWindowReference(&gameSetupWindows.help, win)
+	storeGUIWindowReference(&gameSetupWindows.help, asWindow(win))
 	if win == nil {
 		return
 	}
@@ -95,7 +88,7 @@ func nox_xxx_wnd_49C760(window *nox_window, event C.int, control *nox_window, ar
 
 //export sub_49C7A0
 func sub_49C7A0() C.int {
-	win := gameSetupWindows.help
+	win := (*nox_window)(gameSetupWindows.help.C())
 	if win == nil {
 		return 0
 	}
@@ -123,7 +116,7 @@ func gameConnectionTypeText(index int, line int32) *wchar2_t {
 //export sub_49C820
 func sub_49C820() C.int {
 	win := nox_new_window_from_file(internCStr("conntype.wnd"), C.sub_49CA60)
-	storeWindowReference(&gameSetupWindows.connection, win)
+	storeGUIWindowReference(&gameSetupWindows.connection, asWindow(win))
 	if win == nil {
 		return 0
 	}
@@ -146,7 +139,7 @@ func sub_49C820() C.int {
 
 //export sub_49C910
 func sub_49C910() *nox_window {
-	win := gameSetupWindows.connection
+	win := (*nox_window)(gameSetupWindows.connection.C())
 	if win == nil {
 		return nil
 	}
@@ -187,7 +180,7 @@ func sub_49CA60(window *nox_window, event C.int, control *nox_window, argument C
 	}
 	id := nox_xxx_wndGetID_46B0A0(control)
 	nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-	win := gameSetupWindows.connection
+	win := (*nox_window)(gameSetupWindows.connection.C())
 	if id != 10353 || win == nil {
 		return 1
 	}

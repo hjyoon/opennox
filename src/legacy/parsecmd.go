@@ -4,7 +4,6 @@ package legacy
 #include <stddef.h>
 #include "nox_wchar.h"
 
-int nox_cmd_show_motd(int, int, wchar2_t**);
 int nox_cmd_cheat_gold(int, int, wchar2_t**);
 int nox_cmd_menu_options(int, int, wchar2_t**);
 int nox_cmd_menu_vidopt(int, int, wchar2_t**);
@@ -35,9 +34,6 @@ func WrapCommandC(cfnc func(C.int, C.int, **wchar2_t) C.int) console.CommandLega
 	}
 }
 
-func Nox_cmd_show_motd(i C.int, n C.int, arr **wchar2_t) C.int {
-	return nox_cmd_show_motd(i, n, arr)
-}
 func Nox_cmd_menu_options(i C.int, n C.int, arr **wchar2_t) C.int {
 	return nox_cmd_menu_options(i, n, arr)
 }

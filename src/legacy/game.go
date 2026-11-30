@@ -482,9 +482,6 @@ func Sub_4C3500() int {
 func Nox_xxx_guiDrawRank_46E870() unsafe.Pointer {
 	return unsafe.Pointer(nox_xxx_guiDrawRank_46E870())
 }
-func Nox_xxx_guiMotdLoad_4465C0() unsafe.Pointer {
-	return unsafe.Pointer(C.nox_xxx_guiMotdLoad_4465C0())
-}
 func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 	return int(nox_xxx_guiSummonCreatureLoad_4C1D80())
 }

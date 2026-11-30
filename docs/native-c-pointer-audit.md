@@ -5167,6 +5167,10 @@ Chat text and list ownership use native-width Go records with the fixed UTF-16 c
 
 Shared Go services own match controls, frame snapshots, quest warp state, player lessons and outgoing settings messages. Strict native tests passed for round reset and packet recipient modes, settings layouts and signed values, quest flags, and the two frame reads in monster sight.
 
+### Message-of-the-day window and command
+
+The stock MOTD window uses the typed Go GUI, its original controls and modal gates, and native-width window ownership. The runtime reads the existing transfer slot, widens bytes to UTF-16 and keeps line order and callback results. Strict native MOTD tests passed for the buffer and formatter contracts, native pointer results and window event routing.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

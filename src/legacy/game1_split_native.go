@@ -30,6 +30,7 @@ import (
 	"strings"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -267,14 +268,6 @@ func sub_4417E0(dst *wchar2_t, name *C.nox_cgo_const_char) {
 	C.nox_wcscat(dst, (*wchar2_t)(unsafe.Pointer(&wide[0])))
 }
 
-func game1ByteWide(text string) ([]uint16, func()) {
-	wide, free := alloc.Make([]uint16{}, len(text)+1)
-	for i := range len(text) {
-		wide[i] = uint16(text[i])
-	}
-	return wide, free
-}
-
 //export sub_445450
 func sub_445450() *wchar2_t {
 	var result *wchar2_t
@@ -406,7 +399,7 @@ func nox_gui_xxx_check_446360() C.uint {
 	return C.uint(Nox_gui_xxx_check_446360())
 }
 
-var motdRoot, motdList *nox_window
+func init() { motdWindowProcC = unsafe.Pointer(C.sub_4466C0) }
 
 //export nox_motd_4463E0
 func nox_motd_4463E0(index C.int) C.int { return C.int(readServerMOTD(int32(index))) }
@@ -416,41 +409,12 @@ func sub_446490(index C.int) C.int { return C.int(freeServerMOTD(int32(index))) 
 
 //export nox_xxx_guiMotdLoad_4465C0
 func nox_xxx_guiMotdLoad_4465C0() *nox_window {
-	root := loadWindowFromFile("motd.wnd", unsafe.Pointer(C.sub_4466C0))
-	storeWindowReference(&motdRoot, root)
-	if root == nil {
-		return nil
-	}
-	w := nox_xxx_wndGetChildByID_46B0C0(root, 4203)
-	storeWindowReference(&motdList, w)
-	if w == nil {
-		return nil
-	}
-	list := (*C.nox_scrollListBox_data)(w.widget_data)
-	slider := loadImageHandle("UISlider")
-	lit := loadImageHandle("UISliderLit")
-	thumb := nox_xxx_wndGetChildByID_46B0C0(root, 4204)
-	down := nox_xxx_wndGetChildByID_46B0C0(root, 4205)
-	up := nox_xxx_wndGetChildByID_46B0C0(root, 4206)
-	if list == nil || thumb == nil || down == nil || up == nil || thumb.field_100 == nil {
-		return nil
-	}
-	thumb.field_100.width = 16
-	thumb.field_100.height = 10
-	C.sub_4B5700(thumb, nil, nil, unsafe.Pointer(slider), unsafe.Pointer(lit), unsafe.Pointer(lit))
-	nox_xxx_wnd_46B280(thumb, w)
-	nox_xxx_wnd_46B280(down, w)
-	nox_xxx_wnd_46B280(up, w)
-	list.field_9, list.field_7, list.field_8 = unsafe.Pointer(thumb), unsafe.Pointer(down), unsafe.Pointer(up)
-	return root
+	return (*nox_window)(Nox_xxx_guiMotdLoad_4465C0())
 }
 
 //export sub_4466C0
 func sub_4466C0(unused1 C.int, event C.int, unused2 C.int, unused3 C.int) C.int {
-	if event == 16391 {
-		nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-		sub_446780()
-	}
+	motdWindowProc(nil, &gui.RawEvent{Event: int(event)})
 	return 0
 }
 
@@ -485,75 +449,16 @@ func nox_xxx_motdAddSomeTextMB_446730(input *C.uint8_t) C.uintptr_t {
 	if input == nil || *input == 0 {
 		return C.uintptr_t(uintptr(unsafe.Pointer(input)))
 	}
-	// The formatter widens each byte to one UTF-16 code unit. The listbox
-	// copies synchronously, so the buffer is live for the callback.
-	text, free := game1ByteWide(GoString((*C.char)(unsafe.Pointer(input))))
-	defer free()
-	return C.uintptr_t(nox_window_call_field_94_fnc(motdList, 16397, uintptr(unsafe.Pointer(&text[0])), ^uintptr(0), internCStr("game1_split_native.go"), 0))
+	return C.uintptr_t(appendMOTDLine(alloc.GoString((*byte)(unsafe.Pointer(input)))))
 }
 
 //export sub_446780
-func sub_446780() C.int {
-	root, list := motdRoot, motdList
-	if root == nil || list == nil || C.int(wndIsShown_nox_xxx_wndIsShown_46ACC0(root)) != 0 {
-		return 0
-	}
-	nox_xxx_windowFocus_46B500(nil)
-	nox_window_set_hidden(root, 1)
-	root.flags &= ^C.nox_window_flags(8)
-	list.flags &= ^C.nox_window_flags(8)
-	nox_window_call_field_94_fnc(list, 16399, 0, 0, internCStr("game1_split_native.go"), 0)
-	return 1
-}
+func sub_446780() C.int { return C.int(bool2int(closeMOTD())) }
 
 //export nox_xxx_motd_4467F0
-func nox_xxx_motd_4467F0() {
-	if nox_gui_xxx_check_446360() != 0 || (nox_xxx_isQuest_4D6F50() != 0 && bool(C.nox_common_gameFlags_check_40A5C0(128))) {
-		return
-	}
-	root, list := motdRoot, motdList
-	if !bool(C.nox_common_getEngineFlag(C.NOX_ENGINE_FLAG_DISABLE_GRAPHICS_RENDERING)) && root != nil && list != nil &&
-		nox_xxx_wndGetFlags_46ADA0(root)&0x10 != 0 && C.sub_44A4A0() == 0 && C.sub_49C810() == 0 && C.sub_49CB40() == 0 {
-		nox_xxx_wndShowModalMB_46A8C0(root)
-		if other := nox_xxx_wndGetChildByID_46B0C0(nil, 4100); other != nil {
-			nox_xxx_wndShowModalMB_46A8C0(other)
-		}
-		root.flags |= 8
-		list.flags |= 8
-		if p := nox_xxx_xferGetBuffer_446520(1); p != nil {
-			// Split without the old fixed 256-byte stack destination. Final
-			// unterminated lines and empty terminated lines retain their order.
-			text := GoString((*C.char)(p))
-			for len(text) != 0 {
-				end := strings.IndexAny(text, "\r\n")
-				line := text
-				if end >= 0 {
-					line = text[:end]
-					n := end + 1
-					if text[end] == '\r' && n < len(text) && text[n] == '\n' {
-						n++
-					}
-					text = text[n:]
-					if line == "" {
-						line = " "
-					}
-				} else {
-					text = ""
-				}
-				if line != "" {
-					nox_xxx_motdAddSomeTextMB_446730((*C.uint8_t)(unsafe.Pointer(internCStr(line))))
-				}
-			}
-		}
-		nox_xxx_windowFocus_46B500(nox_xxx_wndGetChildByID_46B0C0(root, 4202))
-	}
-	*memmap.PtrUint32(0x5D4594, 826068) = 0
-}
+func nox_xxx_motd_4467F0() { showMOTD() }
 
 //export sub_446950
 func sub_446950() C.int {
-	if w := motdRoot; w != nil && nox_xxx_wndGetFlags_46ADA0(w)&0x10 == 0 {
-		return 1
-	}
-	return 0
+	return C.int(bool2int(motdRoot != nil && !motdRoot.GetFlags().IsHidden()))
 }

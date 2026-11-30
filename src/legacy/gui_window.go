@@ -35,12 +35,7 @@ func asWindow(win *nox_window) *gui.Window {
 
 // Store a GUI-thread reference until its window is returned to the pool.
 func storeWindowReference(slot **nox_window, win *nox_window) {
-	*slot = win
-	asWindow(win).AddCleanup(func() {
-		if *slot == win {
-			*slot = nil
-		}
-	})
+	storeGUIWindowReference((**gui.Window)(unsafe.Pointer(slot)), asWindow(win))
 }
 
 var (

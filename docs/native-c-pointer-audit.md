@@ -5755,6 +5755,10 @@ Start, completion, and mode-specific statistics retain signed ports and packed f
 
 The runtime retains all mode transitions, signed values, spell mask behavior and roster updates. Strict settings tests and live UDP join passed.
 
+### Mundane and modifiable equipment reports
+
+The Go dispatcher preserves 7 and 11-byte consumption, in-place netcode normalization and real modifier lookup. Strict player, NPC and existing equipment tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

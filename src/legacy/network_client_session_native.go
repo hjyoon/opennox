@@ -109,36 +109,3 @@ func clientSessionPacket(op netmsg.Op, data []byte) int {
 	}
 	return size
 }
-
-func clientLegacyEquipmentReport(op netmsg.Op, data []byte) int {
-	size := 7
-	if op == netmsg.MSG_REPORT_MODIFIABLE_WEAPON_EQUIP || op == netmsg.MSG_REPORT_MODIFIABLE_ARMOR_EQUIP {
-		size = 11
-	}
-	if len(data) < size {
-		return -1
-	}
-	if nox_client_isConnected_43C700() == 0 {
-		return size
-	}
-	rawCode := binary.LittleEndian.Uint16(data[1:3])
-	item := C.uint32_t(binary.LittleEndian.Uint32(data[3:7]))
-	if op == netmsg.MSG_REPORT_ARMOR_DEQUIP || op == netmsg.MSG_REPORT_WEAPON_DEQUIP {
-		sub_417B80(C.uint8_t(data[0]), C.int(rawCode), item)
-		return size
-	}
-	code := rawCode & 0x7fff
-	// Keep the legacy ABI's in-place netcode normalization.
-	binary.LittleEndian.PutUint16(data[1:3], code)
-	ids := [4]byte{0xff, 0xff, 0xff, 0xff}
-	if size == 11 {
-		copy(ids[:], data[7:11])
-	}
-	modifiers := C.nox_equipment_modifier_ids(unsafe.Pointer(&ids[0]))
-	if rawCode&0x8000 != 0 {
-		nox_xxx_clientEquipWeaponArmor_417AA0(C.uint8_t(data[0]), C.int(code), item, modifiers)
-	} else {
-		nox_xxx_clientEquip_49A3D0(C.uint8_t(data[0]), C.int(code), item, modifiers)
-	}
-	return size
-}

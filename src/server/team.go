@@ -610,6 +610,8 @@ func (t *Team) NameMode() uint32 {
 	return t.field_68
 }
 
+func (t *Team) SetNameMode(mode uint32) { t.field_68 = mode }
+
 func (t *Team) ID() TeamID {
 	return t.IDVal
 }

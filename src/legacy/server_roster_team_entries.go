@@ -63,16 +63,7 @@ func addServerRosterTeam(name *uint16) uintptr {
 	accessListNativeAppend416720(&serverRoster.teams, &entry.link)
 	copyLegacyWide(&entry.name[0], name)
 	var line [56]uint16
-	copyLegacyWide(&line[0], name)
-	const objectives = noxflags.GameModeCTF | noxflags.GameModeFlagBall
-	settings := (*server.Settings2)(sub4165B0Native())
-	if (noxflags.HasGame(objectives) || (settings != nil && noxflags.GameFlag(settings.Field52).Has(objectives))) && team.ID() < 3 {
-		key := "RedFlag"
-		if team.ID() != 1 {
-			key = "BlueFlag"
-		}
-		appendLegacyWide(&line[0], loadLocalizedString(key, serverPlayersStringsFile))
-	}
+	formatServerRosterTeamName(&line[0], name, team, (*server.Settings2)(sub4165B0Native()))
 	return ownedServerWindowText(list, 16397, unsafe.Pointer(&line[0]), uintptr(entry.color))
 }
 

@@ -180,52 +180,9 @@ func sub_4567C0(unusedWindow *C.nox_window, event C.int, window *C.nox_window, u
 	return 0
 }
 
-func serverRosterTeamTitle(line, name *C.wchar2_t, team *C.nox_team_t, settings *C.char, redLine int) {
-	copyWideString(line, name)
-	if !g2ServerGame(96) && (settings == nil || *(*byte)(g2ServerAt(settings, 52))&0x60 == 0) {
-		return
-	}
-	if team.field_57 >= 3 {
-		return
-	}
-	key := "RedFlag"
-	if team.field_57 != 1 {
-		key = "BlueFlag"
-		redLine += 4
-	}
-	appendWideString(line, g2ServerLoad(key, serverPlayersStringsFile, redLine))
-}
-
 //export sub_457010
 func sub_457010(team *C.nox_team_t, name *C.wchar2_t) C.int {
-	root := serverSharedWindows.players
-	if root == nil || team == nil || name == nil {
-		return 0
-	}
-	head := &serverPlayersState.teams
-	for pointer := g2ServerFirst(head); pointer != nil; pointer = g2ServerNext(pointer) {
-		entry := (*C.nox_gui_server_team_entry)(pointer)
-		if entry.team_id == C.uint32_t(team.field_57) {
-			copyWideString(&entry.name[0], name)
-			break
-		}
-	}
-	settings := sub_4165B0()
-	teams := nox_xxx_wndGetChildByID_46B0C0(root, 10502)
-	if teams == nil {
-		return 0
-	}
-	selected := int32(g2ServerEvent(teams, 16404, 0, 0))
-	if selected < 0 {
-		return 0
-	}
-	var line [56]C.wchar2_t
-	serverRosterTeamTitle(&line[0], name, team, settings, 778)
-	row := uintptr(selected)
-	g2ServerEvent(teams, 16398, row, 0)
-	g2ServerEvent(teams, 16402, row, 0)
-	g2ServerText(teams, 16397, unsafe.Pointer(&line[0]), uintptr(sub_457120(team)))
-	return C.int(g2ServerEvent(teams, 16403, row, 0))
+	return C.int(updateServerRosterTeamName(asTeam(team), (*uint16)(unsafe.Pointer(name))))
 }
 
 //export sub_457230

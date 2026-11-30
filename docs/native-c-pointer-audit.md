@@ -5595,6 +5595,10 @@ The shared drawing and controls preserve native image handles, scrollbar pointer
 
 The shared path keeps client request operations, existing team membership checks, native network code widths and host spawn handling. Strict team and roster fixtures passed.
 
+### Team rename rows and wire text
+
+The rename retains the selected row, team ID, native UTF-16 name and mode, and fixed 46-byte team packet. Strict native team and roster tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

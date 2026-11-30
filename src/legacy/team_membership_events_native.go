@@ -22,30 +22,7 @@ import (
 
 //export nox_xxx_teamRenameMB_418CD0
 func nox_xxx_teamRenameMB_418CD0(team *C.nox_team_t, name *C.wchar2_t) {
-	if team == nil || name == nil {
-		return
-	}
-	C.sub_457010(team, name)
-	team.field_68 = 0
-
-	var units [22]C.wchar2_t
-	n := 0
-	for ; n < len(units)-1; n++ {
-		value := *(*C.wchar2_t)(unsafe.Add(unsafe.Pointer(name), uintptr(n)*unsafe.Sizeof(*name)))
-		if value == 0 {
-			break
-		}
-		units[n] = value
-	}
-	if noxflags.HasGame(noxflags.GameHost) {
-		packet := [46]byte{byte(netmsg.MSG_TEAM_MSG), 4}
-		binary.LittleEndian.PutUint32(packet[2:], uint32(team.field_57))
-		for i, unit := range units[:min(n, (len(packet)-6)/2)] {
-			binary.LittleEndian.PutUint16(packet[6+2*i:], uint16(unit))
-		}
-		sendTeamMembershipPacket(packet[:])
-	}
-	copy(team.name[:], units[:n+1])
+	renameServerRosterTeam(asTeam(team), (*uint16)(unsafe.Pointer(name)))
 }
 
 //export sub_418D80

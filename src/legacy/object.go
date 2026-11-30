@@ -470,10 +470,6 @@ func Sub_50E210(a1 *server.Object) {
 	})
 }
 
-func Sub_528990(a1 *server.Object) {
-	sub_528990(asObjectC(a1))
-}
-
 //export nox_xxx_unitNewAddShadow_4DA9A0
 func nox_xxx_unitNewAddShadow_4DA9A0(obj *nox_object_t) *C.uint32_t {
 	Nox_xxx_unitNewAddShadow_4DA9A0(asObjectS(obj))

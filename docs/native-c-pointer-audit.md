@@ -5463,6 +5463,10 @@ Stock 0x4D2160 retains the player count, RNG and selection order, team membershi
 
 Custom waypoint set and follow use the same native record and callback order on both builds. The original directional force uses the x87 precision model and reloads the live read cursor after deletion. Native high-pointer and precision cases passed.
 
+### Monster sight target removal
+
+Go walks the original live update list, filters destroyed monsters, removes the recorded target, runs the lost-sight callback and reselects the enemy. Native sight and enemy fixtures passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

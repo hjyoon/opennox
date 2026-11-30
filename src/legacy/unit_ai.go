@@ -388,24 +388,12 @@ func nox_xxx_monsterVisionSeeEnemy_5287B0(monster, target *nox_object_t) {
 
 //export sub_528910
 func sub_528910(monster, target *nox_object_t) C.int {
-	obj := asObjectS(monster)
-	targ := asObjectS(target)
-	if obj == nil || targ == nil || !obj.Class().Has(object.ClassMonster) {
-		return 0
-	}
-	index := obj.UpdateDataMonster().MonsterSeenEnemyIndex528950(targ)
-	return C.int(bool2int(monsterLostSightNative528560(obj, index)))
+	return C.int(bool2int(forgetMonsterTarget(asObjectS(monster), asObjectS(target))))
 }
 
 //export sub_528990
 func sub_528990(target *nox_object_t) C.int {
-	for monster := GetServer().S().Objs.UpdatableList; monster != nil; monster = monster.UpdatableNext {
-		if !monster.Class().Has(object.ClassMonster) || monster.Flags().Has(object.FlagDestroyed) {
-			continue
-		}
-		sub_528910(asObjectC(monster), target)
-		monsterSelectEnemyNative528610(monster)
-	}
+	Sub_528990(asObjectS(target))
 	return 0
 }
 

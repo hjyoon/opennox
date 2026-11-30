@@ -334,3 +334,21 @@ func weaponAnimation4FA280(mask uint32) int32 {
 	}
 	return 0
 }
+
+func forgetMonsterTarget(monster, target *server.Object) bool {
+	if monster == nil || target == nil || !monster.Class().Has(object.ClassMonster) {
+		return false
+	}
+	index := monster.UpdateDataMonster().MonsterSeenEnemyIndex528950(target)
+	return monsterLostSightNative528560(monster, index)
+}
+
+func Sub_528990(target *server.Object) {
+	for monster := GetServer().S().Objs.UpdatableList; monster != nil; monster = monster.UpdatableNext {
+		if !monster.Class().Has(object.ClassMonster) || monster.Flags().Has(object.FlagDestroyed) {
+			continue
+		}
+		forgetMonsterTarget(monster, target)
+		monsterSelectEnemyNative528610(monster)
+	}
+}

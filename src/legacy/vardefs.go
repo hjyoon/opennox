@@ -17,10 +17,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Sub_460D40() bool {
-	return quickbarControls.left != nil
-}
-
 func Get_dword_5d4594_815000() *gui.Window {
 	return asWindow(wolWindows.serverInfo)
 }
@@ -61,66 +57,7 @@ func Get_dword_5d4594_1316972() *gui.Window {
 func Get_nox_alloc_screenParticles_806044() unsafe.Pointer {
 	return legacyPointers.screenParticleAllocator
 }
-func Get_dword_5d4594_831260() int {
-	return int(briefingState.active)
-}
-func Get_dword_5d4594_831220() int {
-	return int(briefingState.mode)
-}
-func Get_nox_color_black_2650656() uint32 {
-	return uint32(renderPalette.black)
-}
-func Get_nox_color_white_2523948() uint32 {
-	return uint32(renderPalette.white)
-}
-func Get_nox_color_violet_2598268() uint32 {
-	return uint32(renderPalette.violet)
-}
-func Get_nox_color_red_2589776() uint32 {
-	return uint32(renderPalette.red)
-}
-func Get_nox_color_green_2614268() uint32 {
-	return uint32(renderPalette.green)
-}
-func Get_nox_color_cyan_2649820() uint32 {
-	return uint32(renderPalette.cyan)
-}
-func Get_nox_color_blue_2650684() uint32 {
-	return uint32(renderPalette.blue)
-}
-func Get_nox_color_orange_2614256() uint32 {
-	return uint32(renderPalette.orange)
-}
-func Get_nox_color_yellow_2589772() uint32 {
-	return uint32(renderPalette.yellow)
-}
-func Get_nox_color_black_2650656_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&renderPalette.black))
-}
-func Get_nox_color_white_2523948_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&renderPalette.white))
-}
-func Get_nox_color_violet_2598268_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&renderPalette.violet))
-}
-func Get_nox_color_red_2589776_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&renderPalette.red))
-}
-func Get_nox_color_green_2614268_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&renderPalette.green))
-}
-func Get_nox_color_cyan_2649820_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&renderPalette.cyan))
-}
-func Get_nox_color_blue_2650684_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&renderPalette.blue))
-}
-func Get_nox_color_orange_2614256_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&renderPalette.orange))
-}
-func Get_nox_color_yellow_2589772_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&renderPalette.yellow))
-}
+
 func Get_dword_5d4594_831236() *gui.Window {
 	return asWindow(briefingState.outer)
 }
@@ -171,54 +108,7 @@ func Set_nox_screenParticles_head(v unsafe.Pointer) {
 func Set_dword_5d4594_806052(v unsafe.Pointer) {
 	legacyPointers.screenParticleTail = (*C.nox_screenParticle)(v)
 }
-func Set_nox_win_width(v int) {
-	clientDisplayStorage.width = C.int(v)
-}
-func Set_nox_win_height(v int) {
-	clientDisplayStorage.height = C.int(v)
-}
-func Set_nox_color_black_2650656(v uint32) {
-	renderPalette.black = C.uint32_t(v)
-}
-func Set_nox_color_white_2523948(v uint32) {
-	renderPalette.white = C.uint32_t(v)
-}
-func Set_nox_color_violet_2598268(v uint32) {
-	renderPalette.violet = C.uint32_t(v)
-}
-func Set_nox_color_red_2589776(v uint32) {
-	renderPalette.red = C.uint32_t(v)
-}
-func Set_nox_color_green_2614268(v uint32) {
-	renderPalette.green = C.uint32_t(v)
-}
-func Set_nox_color_cyan_2649820(v uint32) {
-	renderPalette.cyan = C.uint32_t(v)
-}
-func Set_nox_color_blue_2650684(v uint32) {
-	renderPalette.blue = C.uint32_t(v)
-}
-func Set_nox_color_orange_2614256(v uint32) {
-	renderPalette.orange = C.uint32_t(v)
-}
-func Set_nox_color_yellow_2589772(v uint32) {
-	renderPalette.yellow = C.uint32_t(v)
-}
-func Set_dword_5d4594_3798812(v int) {
-	clientDisplayStorage.tile_columns = C.uint(v)
-}
-func Set_dword_5d4594_3798800(v int) {
-	clientDisplayStorage.tile_width = C.uint(v)
-}
-func Set_dword_5d4594_3798816(v int) {
-	clientDisplayStorage.tile_rows = C.uint(v)
-}
-func Set_dword_5d4594_3798808(v int) {
-	clientDisplayStorage.tile_height = C.uint(v)
-}
-func Set_dword_5d4594_3798804(v int) {
-	clientDisplayStorage.tile_stride = C.uint(v)
-}
+
 func Set_nox_alloc_chat_1197364(v unsafe.Pointer) {
 	legacyPointers.chatBubbleAllocator = v
 }
@@ -234,9 +124,7 @@ func Set_dword_5d4594_1090120(v int) {
 func Set_dword_5d4594_1548532(v unsafe.Pointer) {
 	legacyPointers.lastFlagStart = v
 }
-func Set_dword_5d4594_831260(v int) {
-	briefingState.active = C.uint(v)
-}
+
 func Set_dword_5d4594_1308156(v unsafe.Pointer) {
 	streetPantsModifier = (*server.Modifier)(v)
 }
@@ -254,8 +142,4 @@ func Set_nox_alloc_magicEnt_1569668(v unsafe.Pointer) {
 }
 func Get_dword_5d4594_1123524() *gui.Window {
 	return AsWindowP(unsafe.Pointer(npcDialogWindow))
-}
-
-func Nox_xxx_playerGet_470A90() int {
-	return int(meterState.barsVisible)
 }

@@ -5127,6 +5127,10 @@ Round player reset, map bookkeeping, settings packets, and frame-derived time us
 
 Book page callbacks retain their mode and identity through shared Go dispatch. The object death request runs the normal server death registry. Native book layout, callback ownership, and pinned lifetime tests passed with strict pointer checking.
 
+### Renderer palette and display state
+
+Renderer palette slots, view dimensions, briefing modes, minimap and quickbar state use shared Go accessors with the existing fixed-width storage. Tests check palette expansion, exact native storage, briefing pointer slots and cleanup.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

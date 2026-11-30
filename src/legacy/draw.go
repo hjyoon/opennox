@@ -599,15 +599,7 @@ func Get_sub_481770() unsafe.Pointer {
 func Get_nullsub_8() unsafe.Pointer {
 	return C.nullsub_8
 }
-func Sub_435120(a1 unsafe.Pointer, a2 unsafe.Pointer) {
-	sub_435120(a1, a2)
-}
-func Sub_435040() {
-	sub_435040()
-}
-func Sub_435150(a1 unsafe.Pointer, a2 unsafe.Pointer) {
-	sub_435150((*C.uint8_t)(a1), (*C.char)(a2))
-}
+
 func Nox_xxx_wndDraw_49F7F0() {
 	nox_xxx_wndDraw_49F7F0()
 }

@@ -155,6 +155,10 @@ func newClient(ctx context.Context, addr, login, pass string, account bool) (*Cl
 		r:     newReader(conn),
 		login: login,
 		stop:  make(chan struct{}),
+		done:  make(chan struct{}),
+	}
+	if account {
+		c.chat = &Chat{client: c}
 	}
 	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	err = c.handshake(ctx, host, pass, account)
@@ -182,24 +186,27 @@ type readResult struct {
 }
 
 func (s *readStream) WaitFor(ctx context.Context, cmds ...string) (*irc.Message, error) {
-	done := ctx.Done()
 	for {
-		var result readResult
-		select {
-		case <-s.c.stop:
-			return nil, ErrClientClosed
-		case <-done:
-			return nil, ctx.Err()
-		case result = <-s.results:
-		}
-		if result.err != nil {
-			return nil, fmt.Errorf(pkg+": wait(%s): %w", strings.Join(cmds, "|"), result.err)
+		message, err := s.next(ctx)
+		if err != nil {
+			return nil, fmt.Errorf(pkg+": wait(%s): %w", strings.Join(cmds, "|"), err)
 		}
 		for _, c := range cmds {
-			if c == result.message.Command {
-				return result.message, nil
+			if c == message.Command {
+				return message, nil
 			}
 		}
+	}
+}
+
+func (s *readStream) next(ctx context.Context) (*irc.Message, error) {
+	select {
+	case <-s.c.stop:
+		return nil, ErrClientClosed
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case result := <-s.results:
+		return result.message, result.err
 	}
 }
 
@@ -220,7 +227,9 @@ type Client struct {
 	w     *writer
 	r     *reader // owned by readLoop
 	stop  chan struct{}
+	done  chan struct{}
 	read  *readStream
+	chat  *Chat
 }
 
 func (c *Client) curStream() *readStream {
@@ -230,6 +239,9 @@ func (c *Client) curStream() *readStream {
 }
 
 func (c *Client) readLoop() {
+	if c.done != nil {
+		defer close(c.done)
+	}
 	for {
 		select {
 		case <-c.stop:
@@ -248,6 +260,22 @@ func (c *Client) readLoop() {
 		} else if DebugLog != nil {
 			DebugLog.Println(m)
 		}
+		if err == nil && m.Command == "PING" {
+			if pong := pingReply(m); pong != "" {
+				ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+				err = c.writeCommands(ctx, pong)
+				cancel()
+			}
+			if err == nil {
+				continue
+			}
+		}
+		if err == nil && m.Command == "ERROR" {
+			err = ErrClientClosed
+		}
+		if err == nil && c.chat != nil {
+			c.chat.receive(m)
+		}
 		if s := c.curStream(); s != nil {
 			select {
 			case <-c.stop:
@@ -259,6 +287,48 @@ func (c *Client) readLoop() {
 			return
 		}
 	}
+}
+
+// Done closes when the server connection's reader exits.
+func (c *Client) Done() <-chan struct{} { return c.done }
+
+func (c *Client) writeCommands(ctx context.Context, lines ...string) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.writeCommandsLocked(ctx, lines...)
+}
+
+func (c *Client) writeCommandsLocked(ctx context.Context, lines ...string) error {
+	select {
+	case <-c.stop:
+		return ErrClientClosed
+	case <-c.done:
+		return ErrClientClosed
+	case <-ctx.Done():
+		return ctx.Err()
+	default:
+	}
+	if err := c.c.SetWriteDeadline(getDeadline(ctx)); err != nil {
+		return err
+	}
+	defer c.c.SetWriteDeadline(time.Time{})
+	for _, line := range lines {
+		if err := c.w.WriteLine(line); err != nil {
+			return err
+		}
+	}
+	return c.w.Flush()
+}
+
+func pingReply(m *irc.Message) string {
+	if len(m.Params) == 0 {
+		return ""
+	}
+	token := m.Params[len(m.Params)-1]
+	if token == "" || len(token) > 400 || strings.ContainsAny(token, "\r\n\x00") {
+		return ""
+	}
+	return "PONG :" + token
 }
 
 func (c *Client) Close() error {
@@ -364,11 +434,15 @@ func (c *Client) handshake(ctx context.Context, host, pass string, account bool)
 }
 
 type Room struct {
-	ID    string
-	Name  string
-	Users int
-	Game  *GameInfo
+	ID         string
+	Name       string
+	Users      int
+	Game       *GameInfo
+	gameListed bool
 }
+
+// IsChat also excludes game entries whose metadata could not be decoded.
+func (r Room) IsChat() bool { return !r.gameListed && r.Game == nil && validChatChannel(r.ID) }
 
 func (c *Client) newStreamUnsafe() *readStream {
 	c.read = &readStream{
@@ -461,9 +535,10 @@ func (c *Client) ListRooms(ctx context.Context) ([]Room, error) {
 				}
 			}
 			r := Room{
-				ID:   id,
-				Name: name,
-				Game: info,
+				ID:         id,
+				Name:       name,
+				Game:       info,
+				gameListed: true,
 			}
 			if info != nil {
 				r.Name = info.Name

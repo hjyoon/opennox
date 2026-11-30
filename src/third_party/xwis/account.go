@@ -70,6 +70,15 @@ func (c *Client) waitForLogin() error {
 			return err
 		}
 		switch reply.Command {
+		case "PING":
+			if pong := pingReply(reply); pong != "" {
+				if err := c.w.WriteLine(pong); err != nil {
+					return err
+				}
+				if err := c.w.Flush(); err != nil {
+					return err
+				}
+			}
 		case "376", "422":
 			return nil
 		case "431", "432", "433", "436", "451", "464", "465", "ERROR":

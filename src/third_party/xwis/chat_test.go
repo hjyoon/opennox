@@ -1,0 +1,116 @@
+package xwis
+
+import (
+	"bufio"
+	"context"
+	"fmt"
+	"io"
+	"net"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/require"
+)
+
+func TestAccountChatAcrossRoomListAndChannelSwitch(t *testing.T) {
+	conn, peer := net.Pipe()
+	t.Cleanup(func() { _ = conn.Close(); _ = peer.Close() })
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	deadline, _ := ctx.Deadline()
+	require.NoError(t, peer.SetDeadline(deadline))
+
+	client := &Client{login: "TestNox", c: conn, w: newWriter(conn), r: newReader(conn), stop: make(chan struct{}), done: make(chan struct{})}
+	chat := &Chat{client: client}
+	client.chat = chat
+	go client.readLoop()
+
+	type exchange struct{ command, response string }
+	server := []exchange{
+		{"SETLOCALE 20", ""},
+		{"JOIN #Lob_37_0", ":Alice!chat@host JOIN 0 :#unrelated\r\n:TestNox!chat@host JOIN 0 :#Lob_37_0\r\n"},
+		{"NAMES #Lob_37_0", ":server 353 TestNox = #Lob_37_0 :@Alice TestNox\r\n:server 353 TestNox = #Lob_37_0 :+Bob\r\n:server 366 TestNox #Lob_37_0 :End of names\r\n"},
+		{"LIST -1 37", "PING :alive\r\n"},
+		{"PONG :alive", ":Alice!chat@host PRIVMSG #Lob_37_0 :Hello\r\n:server 327 TestNox #Lob_37_0 3 0 388\r\n:server 323 TestNox :End of list\r\n"},
+		{"PRIVMSG Alice :\x01ACTION waves\x01", ":TestNox!chat@host PRIVMSG Alice :\x01ACTION waves\x01\r\n:Alice!chat@host PRIVMSG TestNox :Private reply\r\n"},
+		{"PART #Lob_37_0", ":TestNox!chat@host PART #Lob_37_0\r\n"},
+		{"JOIN #Lob_37_1", ":TestNox!chat@host JOIN :#Lob_37_1\r\n"},
+		{"NAMES #Lob_37_1", ":server 353 TestNox = #Lob_37_1 :TestNox Carol\r\n:server 366 TestNox #Lob_37_1 :End\r\n:Alice!chat@host PRIVMSG #Lob_37_0 :Old channel\r\n:Carol!chat@host PRIVMSG #Lob_37_1 :\x01ACTION bows\x01\r\n"},
+		{"PART #Lob_37_1", ""}, // some servers omit a PART echo to the departing user
+		{"LIST -1 37", ":server 327 TestNox #Lob_37_1 1 0 388\r\n:server 323 TestNox :End of list\r\n"},
+		{"JOIN #Lob_37_1", ":TestNox!chat@host JOIN :#Lob_37_1\r\n"},
+		{"NAMES #Lob_37_1", ":server 353 TestNox = #Lob_37_1 :TestNox Carol\r\n"},
+	}
+	serverResult := make(chan error, 1)
+	go func() {
+		sc := bufio.NewScanner(peer)
+		for _, step := range server {
+			if !sc.Scan() {
+				serverResult <- fmt.Errorf("read %q: %v", step.command, sc.Err())
+				return
+			}
+			if sc.Text() != step.command {
+				serverResult <- fmt.Errorf("got %q, want %q", sc.Text(), step.command)
+				return
+			}
+			if _, err := io.WriteString(peer, step.response); err != nil {
+				serverResult <- err
+				return
+			}
+		}
+		serverResult <- nil
+	}()
+	require.NoError(t, client.SetLocale(ctx, 20))
+	require.NoError(t, chat.Join(ctx, "#Lob_37_0"))
+	require.Eventually(t, func() bool {
+		s, _ := chat.Snapshot(^uint64(0))
+		return strings.Join(s.Users, ",") == "Alice,Bob,TestNox"
+	}, time.Second, time.Millisecond)
+	rooms, err := client.ListRooms(ctx)
+	require.NoError(t, err)
+	require.Equal(t, []Room{{ID: "#Lob_37_0", Name: "Brin", Users: 3}}, rooms)
+	s, _ := chat.Snapshot(^uint64(0))
+	require.Equal(t, []ChatMessage{{Sequence: 1, From: "Alice", Text: "Hello"}}, s.Messages)
+	require.Error(t, chat.Send(ctx, "", "hello\r\nPART #Lob_37_0", false))
+	require.NoError(t, chat.Send(ctx, "Alice", "waves", true))
+	require.Eventually(t, func() bool {
+		s, _ := chat.Snapshot(^uint64(0))
+		return len(s.Messages) == 3
+	}, time.Second, time.Millisecond)
+	s, _ = chat.Snapshot(^uint64(0))
+	for i := range s.Messages {
+		s.Messages[i].Sequence = 0
+	}
+	require.Contains(t, s.Messages, ChatMessage{From: "TestNox", To: "Alice", Text: "waves", Action: true})
+	require.Contains(t, s.Messages, ChatMessage{From: "Alice", To: "TestNox", Text: "Private reply"})
+
+	require.ErrorIs(t, chat.Join(ctx, "#Lob_37_1\nJOIN #other"), ErrChatJoinDenied)
+	require.NoError(t, chat.Join(ctx, "#Lob_37_1"))
+	require.Eventually(t, func() bool {
+		s, _ := chat.Snapshot(^uint64(0))
+		return len(s.Messages) == 1 && s.Messages[0].Text == "bows"
+	}, time.Second, time.Millisecond)
+	s, _ = chat.Snapshot(^uint64(0))
+	require.Equal(t, "#Lob_37_1", s.Channel)
+	require.Equal(t, []string{"Carol", "TestNox"}, s.Users)
+	require.NoError(t, chat.Leave(ctx))
+	s, _ = chat.Snapshot(^uint64(0))
+	require.Empty(t, s.Channel)
+	require.Empty(t, s.Users)
+	require.Empty(t, s.Messages)
+	require.ErrorIs(t, chat.Send(ctx, "", "outside lobby", false), ErrChatNotJoined)
+	rooms, err = client.ListRooms(ctx)
+	require.NoError(t, err)
+	require.Equal(t, []Room{{ID: "#Lob_37_1", Name: "Ix", Users: 1}}, rooms)
+	require.NoError(t, chat.Join(ctx, rooms[0].ID))
+	require.NoError(t, <-serverResult)
+	s, _ = chat.Snapshot(^uint64(0))
+	require.Equal(t, "#Lob_37_1", s.Channel)
+	require.NoError(t, peer.Close())
+	select {
+	case <-client.Done():
+	case <-ctx.Done():
+		t.Fatal("server disconnect left the reader running")
+	}
+}

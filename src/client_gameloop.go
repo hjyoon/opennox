@@ -32,7 +32,7 @@ func (c *Client) drawAndPresent() {
 	if nox_client_gui_flag_815132 != 0 {
 		gui.AnimTick()
 		winWestwoodOnline.pollLogin()
-		winWestwoodLobby.pollRefresh()
+		winWestwoodLobby.poll()
 		noxflags.UnsetEngine(noxflags.EnginePause)
 		if !noxflags.HasEngine(noxflags.EngineNoRendering) {
 			c.generateMouseSparks()

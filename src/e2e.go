@@ -42,7 +42,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
-	"github.com/opennox/xwis"
 )
 
 var (
@@ -9623,8 +9622,8 @@ func (sc *e2eScenario) Load(path string) {
 				st.profiles.Country = 1
 				gui.SetEntryFieldValue(st.name, "TestNox")
 				gui.SetEntryFieldValue(st.password, "Fixture1")
-				st.authenticate = func(context.Context, westwoodProfile) ([]xwis.Room, error) {
-					return nil, nil
+				st.authenticate = func(context.Context, westwoodProfile, int) westwoodLoginResult {
+					return westwoodLoginResult{}
 				}
 			})
 			sc.ClickSlowLeft(202, 624, "log in to Westwood Online")

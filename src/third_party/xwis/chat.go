@@ -1,0 +1,346 @@
+package xwis
+
+import (
+	"context"
+	"errors"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+
+	"gopkg.in/irc.v3"
+)
+
+var (
+	ErrChatNotJoined  = errors.New("not in a Westwood Online chat channel")
+	ErrChatJoinDenied = errors.New("Westwood Online rejected the channel join")
+)
+
+const chatHistoryLimit = 128
+
+// Chat is the live channel state of an authenticated Westwood Online client.
+// It is updated by the connection reader even while a LIST request is pending.
+type Chat struct {
+	client *Client
+	mu     sync.Mutex
+
+	revision uint64
+	sequence uint64
+	channel  string
+	users    map[string]string
+	messages []ChatMessage
+	newNames bool
+}
+
+type ChatMessage struct {
+	Sequence uint64
+	From     string
+	To       string // empty for a public message
+	Text     string
+	Action   bool
+}
+
+type ChatSnapshot struct {
+	Revision uint64
+	Channel  string
+	Users    []string
+	Messages []ChatMessage
+}
+
+// Chat returns the channel controller for an account connection.
+func (c *Client) Chat() *Chat { return c.chat }
+
+// SetLocale applies the country chosen in the Westwood Online locale dialog.
+func (c *Client) SetLocale(ctx context.Context, country int) error {
+	return c.writeCommands(ctx, "SETLOCALE "+strconv.Itoa(country))
+}
+
+func (ch *Chat) Snapshot(after uint64) (ChatSnapshot, bool) {
+	ch.mu.Lock()
+	defer ch.mu.Unlock()
+	if ch.revision == after {
+		return ChatSnapshot{}, false
+	}
+	users := make([]string, 0, len(ch.users))
+	for _, name := range ch.users {
+		users = append(users, name)
+	}
+	slices.SortFunc(users, func(a, b string) int {
+		return strings.Compare(strings.ToLower(a), strings.ToLower(b))
+	})
+	return ChatSnapshot{Revision: ch.revision, Channel: ch.channel, Users: users, Messages: slices.Clone(ch.messages)}, true
+}
+
+func validChatChannel(id string) bool {
+	if len(id) < 2 || len(id) > 64 || id[0] != '#' {
+		return false
+	}
+	for i := 1; i < len(id); i++ {
+		if b := id[i]; b < 33 || b > 126 || b == ':' || b == ',' {
+			return false
+		}
+	}
+	return true
+}
+
+func ircChannel(params []string) string {
+	for _, param := range params {
+		if validChatChannel(param) {
+			return param
+		}
+	}
+	return ""
+}
+
+func (ch *Chat) currentChannel() string {
+	ch.mu.Lock()
+	defer ch.mu.Unlock()
+	return ch.channel
+}
+
+func (ch *Chat) Join(ctx context.Context, id string) error {
+	if !validChatChannel(id) {
+		return ErrChatJoinDenied
+	}
+	c := ch.client
+	if err := c.lockWhenAvailable(ctx); err != nil {
+		return err
+	}
+	if strings.EqualFold(ch.currentChannel(), id) {
+		c.mu.Unlock()
+		return ch.RefreshUsers(ctx)
+	}
+	// WOL keeps one current channel. Some servers interpret PART as
+	// "leave current", so it must precede JOIN when changing channels.
+	if err := ch.leaveLocked(ctx); err != nil {
+		c.mu.Unlock()
+		return err
+	}
+	if err := c.writeCommandsLocked(ctx, "JOIN "+id); err != nil {
+		c.mu.Unlock()
+		return err
+	}
+	read := c.newStreamUnsafe()
+	c.mu.Unlock()
+	err := waitForChatJoin(ctx, read, id)
+	_ = read.Close()
+	if err != nil {
+		return err
+	}
+	return ch.RefreshUsers(ctx)
+}
+
+// Leave exits the current chat channel and keeps the account signed in.
+func (ch *Chat) Leave(ctx context.Context) error {
+	c := ch.client
+	if err := c.lockWhenAvailable(ctx); err != nil {
+		return err
+	}
+	defer c.mu.Unlock()
+	return ch.leaveLocked(ctx)
+}
+
+func (ch *Chat) leaveLocked(ctx context.Context) error {
+	id := ch.currentChannel()
+	if id == "" {
+		return nil
+	}
+	if err := ch.client.writeCommandsLocked(ctx, "PART "+id); err != nil {
+		return err
+	}
+	ch.mu.Lock()
+	defer ch.mu.Unlock()
+	if strings.EqualFold(id, ch.channel) {
+		ch.setChannel("")
+	}
+	return nil
+}
+
+func waitForChatJoin(ctx context.Context, read *readStream, id string) error {
+	for {
+		reply, err := read.next(ctx)
+		if err != nil {
+			return err
+		}
+		room := ircChannel(reply.Params)
+		switch reply.Command {
+		case "JOIN":
+			if strings.EqualFold(room, id) && reply.Prefix != nil && strings.EqualFold(reply.Name, read.c.login) {
+				return nil
+			}
+		case "403", "405", "471", "473", "474", "475", "476":
+			if room == "" || strings.EqualFold(room, id) {
+				return ErrChatJoinDenied
+			}
+		}
+	}
+}
+
+func (ch *Chat) RefreshUsers(ctx context.Context) error {
+	ch.mu.Lock()
+	id := ch.channel
+	ch.newNames = id != ""
+	ch.mu.Unlock()
+	if id == "" {
+		return nil
+	}
+	return ch.client.writeCommands(ctx, "NAMES "+id)
+}
+
+// Send sends normal chat or a CTCP ACTION. A nonempty recipient selects a
+// private message to that nickname.
+func (ch *Chat) Send(ctx context.Context, recipient, text string, action bool) error {
+	text = strings.TrimSpace(text)
+	if text == "" || len(text) > 400 || strings.ContainsAny(text, "\r\n\x00\x01") {
+		return errors.New("invalid Westwood Online chat message")
+	}
+	target := ch.currentChannel()
+	if target == "" {
+		return ErrChatNotJoined
+	}
+	if recipient != "" {
+		if !ValidLoginName(recipient) {
+			return errors.New("invalid Westwood Online chat recipient")
+		}
+		target = recipient
+	}
+	wireText := text
+	if action {
+		wireText = "\x01ACTION " + text + "\x01"
+	}
+	if err := ch.client.writeCommands(ctx, "PRIVMSG "+target+" :"+wireText); err != nil {
+		return err
+	}
+	ch.mu.Lock()
+	defer ch.mu.Unlock()
+	ch.appendMessage(ChatMessage{From: ch.client.login, To: recipient, Text: text, Action: action})
+	return nil
+}
+
+func (ch *Chat) receive(msg *irc.Message) {
+	ch.mu.Lock()
+	defer ch.mu.Unlock()
+	var name string
+	if msg.Prefix != nil {
+		name = msg.Name
+	}
+	own := strings.EqualFold(name, ch.client.login)
+	switch msg.Command {
+	case "JOIN":
+		room := ircChannel(msg.Params)
+		if room == "" {
+			return
+		}
+		if own && !strings.EqualFold(room, ch.channel) {
+			ch.setChannel(room)
+		}
+		if strings.EqualFold(room, ch.channel) {
+			ch.addUser(name)
+		}
+	case "PART", "KICK":
+		room := ircChannel(msg.Params)
+		if room == "" || !strings.EqualFold(room, ch.channel) {
+			return
+		}
+		if msg.Command == "KICK" && len(msg.Params) >= 2 {
+			name = msg.Params[1]
+			own = strings.EqualFold(name, ch.client.login)
+		}
+		if own {
+			ch.setChannel("")
+		} else {
+			ch.removeUser(name)
+		}
+	case "QUIT":
+		if own {
+			ch.setChannel("")
+		} else {
+			ch.removeUser(name)
+		}
+	case "NICK":
+		if _, ok := ch.users[strings.ToLower(name)]; ok && len(msg.Params) > 0 {
+			ch.removeUser(name)
+			ch.addUser(msg.Params[0])
+		}
+	case "353":
+		if ch.channel == "" || len(msg.Params) < 2 || !strings.EqualFold(ircChannel(msg.Params[:len(msg.Params)-1]), ch.channel) {
+			return
+		}
+		ch.resetNames()
+		for _, user := range strings.Fields(msg.Params[len(msg.Params)-1]) {
+			nick, _, _ := strings.Cut(strings.TrimLeft(user, "~&@%+"), "!")
+			ch.addUser(nick)
+		}
+	case "PRIVMSG":
+		if own || !ValidLoginName(name) || len(msg.Params) < 2 {
+			return
+		}
+		target, text := msg.Params[0], msg.Params[1]
+		private := strings.EqualFold(target, ch.client.login)
+		if !private && (ch.channel == "" || !strings.EqualFold(target, ch.channel)) {
+			return
+		}
+		action := strings.HasPrefix(text, "\x01ACTION ") && strings.HasSuffix(text, "\x01")
+		if action {
+			text = strings.TrimSuffix(strings.TrimPrefix(text, "\x01ACTION "), "\x01")
+		}
+		if text == "" || len(text) > 400 || strings.ContainsAny(text, "\r\n\x00\x01") {
+			return
+		}
+		line := ChatMessage{From: name, Text: strings.ToValidUTF8(text, "\uFFFD"), Action: action}
+		if private {
+			line.To = ch.client.login
+		}
+		ch.appendMessage(line)
+	}
+}
+
+func (ch *Chat) setChannel(channel string) {
+	ch.channel, ch.users, ch.messages = channel, nil, nil
+	ch.newNames = false
+	ch.revision++
+}
+
+func (ch *Chat) resetNames() {
+	if ch.newNames {
+		ch.users = nil
+		ch.newNames = false
+		ch.revision++
+		ch.addUser(ch.client.login)
+	}
+}
+
+func (ch *Chat) addUser(name string) {
+	if !ValidLoginName(name) {
+		return
+	}
+	key := strings.ToLower(name)
+	if ch.users[key] == name || len(ch.users) >= 512 {
+		return
+	}
+	if ch.users == nil {
+		ch.users = make(map[string]string)
+	}
+	ch.users[key] = name
+	ch.revision++
+}
+
+func (ch *Chat) removeUser(name string) {
+	key := strings.ToLower(name)
+	if _, ok := ch.users[key]; ok {
+		delete(ch.users, key)
+		ch.revision++
+	}
+}
+
+func (ch *Chat) appendMessage(line ChatMessage) {
+	ch.sequence++
+	line.Sequence = ch.sequence
+	if len(ch.messages) == chatHistoryLimit {
+		copy(ch.messages, ch.messages[1:])
+		ch.messages[chatHistoryLimit-1] = line
+	} else {
+		ch.messages = append(ch.messages, line)
+	}
+	ch.revision++
+}

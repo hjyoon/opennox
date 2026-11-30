@@ -11,7 +11,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -42,11 +41,7 @@ func sub_41F800(name *C.wol_const_char_t) unsafe.Pointer {
 }
 
 //export sub_41D650
-func sub_41D650() C.int {
-	sub_41F800((*C.wol_const_char_t)(sub_41FA40()))
-	*memmap.PtrUint32(0x5D4594, 371700) = 1
-	return 0
-}
+func sub_41D650() C.int { Sub_41D650(); return 0 }
 
 //export sub_41D670
 func sub_41D670(_ *C.char) C.int {

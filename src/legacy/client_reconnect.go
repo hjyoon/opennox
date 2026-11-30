@@ -12,6 +12,8 @@ import (
 )
 
 func Nox_xxx_reconAttempt_41E390() { tryClientReconnect() }
+func Nox_xxx_reconStart_41E400()   { startClientReconnect() }
+func Sub_41E470()                  { retryClientReconnect() }
 
 func wolGlobalRecordName() *byte {
 	return (*byte)(memmap.PtrOff(0x5D4594, 534756))

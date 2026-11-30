@@ -5323,6 +5323,10 @@ The shared teardown preserves script notification, privilege revocation, trade a
 
 Typed Go owns the native-width list, allocation, fixed-point movement and drawing. The native entry retains the stock callback address and preserves traversal when a draw frees its particle. Strict layout, callback and quickbar book reset tests passed.
 
+### Lobby reconnect and queue state
+
+The shared routines keep the original start and retry ticks, word queue clearing and selected map lookup. Strict native frame rollover, pointer and queue bounds tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

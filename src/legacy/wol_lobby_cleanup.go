@@ -86,6 +86,13 @@ func clearWOLGames() int32 {
 func Sub_41EC30() { clearWOLChannelMessages() }
 func Sub_41F4B0() { clearWOLGames() }
 
+func Sub_41D650() {
+	findWOLGame(Sub_41FA40())
+	*memmap.PtrUint32(0x5D4594, 371700) = 1
+}
+
+func Sub_41DA10(index int) { resetWOLQueue(int32(index)) }
+
 func findWOLGame(name string) *wolGameListNode {
 	for game := wolGames; game != nil; game = game.Next {
 		if alloc.GoString((*byte)(unsafe.Add(game.Data, 36))) == name {

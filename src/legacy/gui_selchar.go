@@ -71,12 +71,6 @@ func sub_4DB170(a1_cgo int32, a2 unsafe.Pointer, a3_cgo int32) {
 	Sub_4DB170(a1 != 0, a2, a3)
 }
 
-func Sub_41E470() {
-	C.sub_41E470()
-}
-func Nox_xxx_reconStart_41E400() {
-	nox_xxx_reconStart_41E400()
-}
 func Sub_467C10() int {
 	return int(C.sub_467C10())
 }
@@ -95,9 +89,6 @@ func Sub_467BB0() {
 
 func Nox_xxx_playerAnimCheck_4372B0() int {
 	return int(nox_xxx_playerAnimCheck_4372B0())
-}
-func Sub_41DA10(a1 int) {
-	sub_41DA10(C.int(a1))
 }
 func Nox_xxx_bookHideMB_45ACA0(a1 int) int {
 	return int(C.nox_xxx_bookHideMB_45ACA0(C.int(a1)))

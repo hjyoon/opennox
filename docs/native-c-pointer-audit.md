@@ -5283,6 +5283,10 @@ Shared Go owns spell and ability wire encoding, target clicks, row selection, ti
 
 GAME.EXE uses signed zoom bounds of 500 and 4000, and preserves the raw dword inputs for mouse and viewport state. The Go bindings retain the same state, target code and C ABI. The 2,926-case original global corpus passed at three placements and through three call routes. Two live stock campaign minimap frames and all nine marker checks matched the pre-port binary with the installed asset set. The checked-in full-frame reference differs from that asset-set baseline.
 
+### Server discovery and latency reporting
+
+The stock 554040 entry reads settings before the eligibility gates and echoes the request token. Shared Go retains the field widths, reply header, map-name overlap and original latency filtering and sampling. Strict latency and discovery tests passed. Baseline and ported local hosts each answered with the same complete 73-byte replies for bludeath and so_lod.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

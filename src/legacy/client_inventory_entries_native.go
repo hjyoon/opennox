@@ -13,7 +13,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
@@ -207,32 +206,7 @@ func sub_467930(code, current, maximum C.int) *C.nox_drawable {
 
 //export sub_467B00
 func sub_467B00(thingType, incoming C.int) C.int {
-	var available C.int
-	for row := range inventoryRows - 1 {
-		for column := range inventoryColumns {
-			cell := inventoryGridCell(row, column)
-			count := C.int(cell.field_140)
-			if count == 0 {
-				available++
-				continue
-			}
-			item := cell.field_0
-			if item == nil || item.field_27 != C.uint32_t(thingType) || item.flags28&0x4000000 != 0 {
-				continue
-			}
-			limit := C.int(31)
-			if item.flags28&0x10 != 0 {
-				limit = 3
-				if noxflags.HasGame(noxflags.GameModeCoop | noxflags.GameModeQuest) {
-					limit = 9
-				}
-			}
-			if incoming+count <= limit {
-				available++
-			}
-		}
-	}
-	return available
+	return C.int(inventoryCapacity(uint32(thingType), int32(incoming)))
 }
 
 //export sub_467BB0

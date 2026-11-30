@@ -5371,6 +5371,10 @@ The existing privileges, protected command branches and replay gates use typed G
 
 The original queue, three-byte item packets, cursor and pause gates and quick item lookup now share the typed inventory grid. Strict checks passed for item ordering, drawables, inventory state and native packet related tests.
 
+### Inventory capacity queries
+
+The legacy carry callback and 0x467B00 use the same typed row and stack scans. Tests preserve the incoming signed count, three stock stack limits and native drawable pointers, including addresses above 4 GiB.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

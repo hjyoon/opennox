@@ -5415,6 +5415,10 @@ The typed hit path uses the original inclusive edges and hidden-child filter. Ja
 
 The game cursor retains its original sprite class and body geometry gates, depth comparisons, Polyp and Glyph cache, and selection order. The tooltip buffer still truncates UTF-16 data at 255 units and stops at NUL. Strict pointer and GUI tests passed.
 
+### Item tooltip runtime dependencies
+
+The original tooltip scratch buffers, raw UTF-16 copies, formatted names, modifier and field guide lookup use typed dependencies. Native tests passed for full-width pointers, malformed UTF-16 at the buffer boundary and exact transport.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

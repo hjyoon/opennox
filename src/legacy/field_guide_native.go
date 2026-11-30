@@ -32,10 +32,7 @@ func nox_xxx_guideNameByN_427230(id C.int) *C.char {
 
 //export nox_xxx_guiCreatureGetName_427240
 func nox_xxx_guiCreatureGetName_427240(id C.int) *wchar2_t {
-	if id > 0 && int(id) < len(fieldGuides) && fieldGuides[id].thingType != 0 {
-		return (*wchar2_t)(unsafe.Pointer(fieldGuides[id].name))
-	}
-	return nil
+	return (*wchar2_t)(unsafe.Pointer(fieldGuideNameWide(int(id))))
 }
 
 //export nox_xxx_creatureIsCharmableByTT_4272B0

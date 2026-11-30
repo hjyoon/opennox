@@ -94,13 +94,8 @@ func nox_xxx_spellGetAud44_424800(ind_cgo, a2_cgo int32) int32 {
 }
 
 //export nox_xxx_spellTitle_424930
-func nox_xxx_spellTitle_424930(ind_cgo int32) *wchar2_t {
-	ind := int(ind_cgo)
-	s, ok := Nox_xxx_spellTitle_424930(ind)
-	if !ok {
-		return nil
-	}
-	return internWStr(s)
+func nox_xxx_spellTitle_424930(id int32) *wchar2_t {
+	return (*wchar2_t)(unsafe.Pointer(spellTitleWide(int(id))))
 }
 
 //export nox_xxx_spellDescription_424A30

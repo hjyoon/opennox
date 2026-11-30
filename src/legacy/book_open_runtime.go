@@ -25,9 +25,9 @@ func compareBookEntries(left, right uint32) int {
 	id1, id2 := int(int32(left)), int(int32(right))
 	var first, second *uint16
 	if clientBookStateStorage.pageMode == 1 {
-		first, second = bookGuideName(id1), bookGuideName(id2)
+		first, second = fieldGuideNameWide(id1), fieldGuideNameWide(id2)
 	} else if currentBookPlayer().PlayerClass() != 0 {
-		first, second = bookSpellName(id1), bookSpellName(id2)
+		first, second = spellTitleWide(id1), spellTitleWide(id2)
 	} else {
 		first = alloc.InternCString16(Nox_xxx_abilityGetName_0_425260(id1))
 		second = alloc.InternCString16(Nox_xxx_abilityGetName_0_425260(id2))
@@ -38,14 +38,14 @@ func compareBookEntries(left, right uint32) int {
 	return 0
 }
 
-func bookGuideName(id int) *uint16 {
+func fieldGuideNameWide(id int) *uint16 {
 	if id > 0 && id < len(fieldGuides) && fieldGuides[id].thingType != 0 {
 		return fieldGuides[id].name
 	}
 	return nil
 }
 
-func bookSpellName(id int) *uint16 {
+func spellTitleWide(id int) *uint16 {
 	if value, ok := Nox_xxx_spellTitle_424930(id); ok {
 		return alloc.InternCString16(value)
 	}

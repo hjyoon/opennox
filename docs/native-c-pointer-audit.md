@@ -5427,6 +5427,10 @@ Both query entries retain the low-byte comparison of the approved player name, t
 
 The stock status animation records, return identity, clearing order and six-slot script music state use direct Go. Native status cache, music stack and startup state checks passed with strict pointer validation.
 
+### Shell and flag-start state
+
+The shell transitions retain DWORD slots 816408 and 1308168 and the flag-start field retains its full address. Existing original scalar traces passed with the native wrappers.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

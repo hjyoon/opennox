@@ -28,5 +28,4 @@ var legacyPointers, _ = alloc.New(struct {
 	wolServerList      C.nox_list_item_t
 
 	magicEntityAllocator unsafe.Pointer
-	lastFlagStart        unsafe.Pointer
 }{})

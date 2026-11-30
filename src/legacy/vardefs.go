@@ -32,10 +32,6 @@ func Get_nox_alloc_magicEnt_1569668() unsafe.Pointer {
 	return legacyPointers.magicEntityAllocator
 }
 
-func Set_dword_5d4594_1548532(v unsafe.Pointer) {
-	legacyPointers.lastFlagStart = v
-}
-
 func Set_nox_alloc_magicEnt_1569668(v unsafe.Pointer) {
 	legacyPointers.magicEntityAllocator = v
 }

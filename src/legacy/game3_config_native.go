@@ -80,7 +80,10 @@ func sub_4A7D50(s *C.char) C.int {
 func sub_4A7A60(v C.int) C.int { Sub_4A7A60(int(v)); return v }
 
 //export sub_4A7A70
-func sub_4A7A70(v C.int) C.int { *memmap.PtrUint32(0x5D4594, 1308168) = uint32(v); return v }
+func sub_4A7A70(value C.int) C.int {
+	Sub_4A7A70(int(value))
+	return value
+}
 
 //export sub_4A7EF0
 func sub_4A7EF0() *C.char { return (*C.char)(memmap.PtrOff(0x5D4594, 1308732)) }

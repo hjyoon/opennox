@@ -341,8 +341,7 @@ func nox_xxx_clientSendSpell_45DB20(ids *C.char, count C.int, flag C.char) C.int
 
 //export sub_45DB90
 func sub_45DB90() C.int {
-	clear(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 1049544)), 136))
-	*memmap.PtrUint8(0x5D4594, 1049680) = 0
+	Sub_45DB90()
 	return 0
 }
 

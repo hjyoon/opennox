@@ -62,34 +62,6 @@ func Nox_xxx_packetGetMarshall_476F40() uint32 {
 	return uint32(nox_xxx_packetGetMarshall_476F40())
 }
 
-func Nox_xxx_clientUpdateButtonRow_45E110(ind int) {
-	C.nox_xxx_clientUpdateButtonRow_45E110(C.int(ind))
-}
-
-func Nox_xxx_buttonsGetSelectedRow_45E180() int {
-	return int(C.nox_xxx_buttonsGetSelectedRow_45E180())
-}
-
-func Nox_xxx_quickBarToggle_460920() {
-	C.sub_460920()
-}
-
-func Nox_xxx_quickBarSetSpell(spell, slot int) {
-	C.nox_xxx_spellKeyPackSetSpell_45DC40(worldOwnerStorage.quickbar_data, C.int(spell), C.int(slot))
-}
-
-func Nox_xxx_quickBarSpell(slot int) int {
-	ptr := nox_quickbar_selected_slot(worldOwnerStorage.quickbar_data, C.int(slot))
-	if ptr == nil {
-		return 0
-	}
-	return int(*(*uint32)(unsafe.Pointer(ptr)))
-}
-
-func Nox_client_trapSetSelect_4604B0(ind int) {
-	C.nox_client_trapSetSelect_4604B0(C.int(ind))
-}
-
 func Nox_client_orderCreature(a1, a2 int) {
 	var creature *C.nox_gui_summon_record
 	if a1 != 0 {

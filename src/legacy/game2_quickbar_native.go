@@ -85,10 +85,7 @@ func nox_quickbar_window_storage() *C.nox_quickbar_window_set {
 }
 
 func g2qDestroy(w *C.nox_window) int32 {
-	if h := game2QuickbarTestHooks; h != nil && h.Destroy != nil {
-		return h.Destroy(unsafe.Pointer(w))
-	}
-	return int32(nox_xxx_windowDestroyMB_46C4E0(w))
+	return destroyQuickbarWindow(asWindow(w))
 }
 func g2qHidden(w *C.nox_window, hidden int32) int32 { return setQuickbarHidden(asWindow(w), hidden) }
 
@@ -177,16 +174,7 @@ func nox_quickbar_windows_clear(data unsafe.Pointer) {
 
 //export nox_quickbar_windows_destroy_all
 func nox_quickbar_windows_destroy_all() {
-	for i := range quickbarWindowSets {
-		p := &quickbarWindowSets[i]
-		g2qDestroy(p.root)
-		for j := range p.buttons {
-			g2qDestroy(p.buttons[j])
-			g2qDestroy(p.nuggets[j])
-			g2qDestroy(p.nugget_children[j])
-		}
-		*p = C.nox_quickbar_window_set{}
-	}
+	destroyQuickbarWindows()
 }
 
 //export nox_xxx_book_45DBE0
@@ -749,10 +737,7 @@ func sub_4602F0() unsafe.Pointer { return clearQuickbarForSaveLoad() }
 
 //export sub_460380
 func sub_460380() unsafe.Pointer {
-	for offset := 1047764 + 24 + 16; offset < 1047924; offset += 24 {
-		*memmap.PtrUint32(0x5D4594, uintptr(offset)) = 0
-	}
-	return sub_4602F0()
+	return resetQuickbarCooldowns()
 }
 
 //export nox_client_trapSetNext_4603A0
@@ -864,12 +849,6 @@ func sub_460630() {
 //export nox_xxx_guiSpell_460650
 func nox_xxx_guiSpell_460650() C.int { return C.int(memmap.Uint32(0x5D4594, 1047928)) }
 
-func clearQuickbarDragState() {
-	quickbarControls.dragged_slot = nil
-	*memmap.PtrUint32(0x5D4594, 1047928) = 0
-	quickbarControls.targeting_ability = 0
-}
-
 func registerQuickbarDragCleanup(win *nox_window) {
 	asWindow(win).AddCleanup(func() {
 		if quickbarControls.dragged_slot == win {
@@ -899,67 +878,17 @@ func nox_xxx_quickBarClose_4606B0() C.int { return C.int(closeQuickbar()) }
 
 //export sub_461010
 func sub_461010() {
-	if quickbarControls.trap_visible == 0 {
-		return
-	}
-	g2qHidden(nox_quickbar_root(g2qTrap()), 1)
-	g2qHidden(quickbarControls.title, 0)
-	g2qStyle(quickbarControls.trap_construct, 0)
-	g2qSound(797, 100)
-	quickbarControls.trap_visible = 0
+	closeTrapQuickbar()
 }
 
 //export sub_461060
 func sub_461060() {
-	if quickbarControls.trap_visible == 1 {
-		sub_461010()
-		return
-	}
-	if memmap.Uint32(0x5D4594, 1049476) == 1 {
-		nox_xxx_quickBarClose_4606B0()
-	}
-	g2qHidden(nox_quickbar_root(g2qTrap()), 0)
-	g2qHidden(quickbarControls.title, 1)
-	g2qStyle(quickbarControls.trap_construct, 1)
-	g2qSound(796, 100)
-	quickbarControls.trap_visible = 1
+	toggleTrapQuickbar()
 }
 
 //export sub_460920
 func sub_460920() {
-	if memmap.Uint32(0x5D4594, 1049476) != 0 {
-		nox_xxx_quickBarClose_4606B0()
-		return
-	}
-	if quickbarControls.expanded != 0 || C.nox_xxx_get_57AF20() != 0 {
-		return
-	}
-	if quickbarControls.trap_visible == 1 {
-		sub_461010()
-	}
-	main := g2qMain()
-	if main == nil {
-		return
-	}
-	for row := 0; row < 5; row++ {
-		expanded := g2qExpanded(row)
-		for slot := 0; slot < 5; slot++ {
-			src := unsafe.Add(main, uintptr(row*40+slot*8))
-			dst := unsafe.Add(expanded, uintptr(slot*8))
-			*g2qW(dst, 0) = *g2qW(src, 0)
-			*g2qB(dst, 4) = *g2qB(src, 4)
-			g2qHidden(nox_quickbar_nugget(expanded, C.int(slot)), 0)
-		}
-		g2qHidden(nox_quickbar_root(expanded), 0)
-		nox_xxx_updateSpellIcons_45DDF0(expanded)
-	}
-	*memmap.PtrUint32(0x5D4594, 1047912) = uint32(*g2qB(main, 200))
-	*g2qB(main, 200) = 4
-	g2qMirror(main)
-	nox_xxx_updateSpellIcons_45DDF0(main)
-	g2qHidden(quickbarControls.title, 1)
-	g2qSound(799, 100)
-	*memmap.PtrUint32(0x5D4594, 1049476) = 1
+	Nox_xxx_quickBarToggle_460920()
 }
 
 //export sub_460940
@@ -974,36 +903,7 @@ func sub_460A10(data unsafe.Pointer, rows, slots C.int, kind C.char) C.int {
 
 //export sub_460B90
 func sub_460B90(show C.int) C.int {
-	if show == 0 && memmap.Uint32(0x5D4594, 1049476) != 0 {
-		sub_460920()
-	}
-	hidden := int32(1)
-	if show != 0 {
-		hidden = 0
-	}
-	g2qHidden(quickbarControls.trap_construct, hidden)
-	g2qHidden(quickbarControls.right, hidden)
-	g2qHidden(quickbarControls.trap_activate, hidden)
-	g2qHidden(quickbarControls.left, hidden)
-	g2qHidden(quickbarControls.title, hidden)
-	main := g2qMain()
-	g2qHidden(nox_quickbar_root(main), hidden)
-	for i := C.int(0); i < 5; i++ {
-		g2qHidden(nox_quickbar_button(main, i), hidden)
-		g2qHidden(nox_quickbar_nugget(main, i), hidden)
-	}
-	trapHidden := int32(0)
-	if show == 0 || quickbarControls.trap_visible == 0 {
-		trapHidden = 1
-	}
-	g2qHidden(nox_quickbar_root(g2qTrap()), trapHidden)
-	if show != 0 && quickbarControls.trap_visible != 0 {
-		for i := C.int(0); i < 3; i++ {
-			g2qHidden(nox_quickbar_button(g2qTrap(), i), 0)
-			g2qHidden(nox_quickbar_nugget(g2qTrap(), i), 0)
-		}
-		g2qHidden(quickbarControls.title, 1)
-	}
+	setQuickbarVisible(show != 0)
 	return 1
 }
 

@@ -7,8 +7,6 @@ package legacy
 import "C"
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 )
@@ -17,11 +15,6 @@ import (
 // its item, callback, viewport, or rendered pixels.
 func ClientItemAmountDrawable() *client.Drawable {
 	return asDrawable(itemAmountDialog.drawable)
-}
-
-// ClientQuickbarNugget observes the real self/other target toggle window.
-func ClientQuickbarNugget(slot int) *gui.Window {
-	return AsWindowP(unsafe.Pointer(C.nox_quickbar_nugget(quickBarBase45DA50(), C.int(slot))))
 }
 
 // ClientP2PTradeWindow observes the trade popup and its active state.

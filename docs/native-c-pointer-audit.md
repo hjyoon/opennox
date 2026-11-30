@@ -5227,6 +5227,10 @@ The dialog preview uses the original localization table, busy gate, live counter
 
 The stock Go options window keeps the backdrop, sliders, video selections, extension callbacks, key binding handoff and focus behavior. Settings and audio updates use the live Go services. Strict root close and native extension dispatch tests passed.
 
+### Quickbar controls and teardown
+
+Shared Go handles selected rows and spells, expansion, trap state, visibility and native-width window destruction in the original order. Strict checks passed for packed rows, sidecar identity, cleanup and visibility. A live stock Trap Set drag test verified slot pixels, row changes and HUD visibility.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -355,15 +355,9 @@ func Sub_49FF20() {
 func Sub_445450() {
 	C.sub_445450()
 }
-func Sub_45DB90() {
-	C.sub_45DB90()
-}
 
 func Sub_4958F0() {
 	sub_4958F0()
-}
-func Sub_460380() {
-	C.sub_460380()
 }
 func Nox_xxx_cliPrepareGameplay1_460E60() int {
 	return int(nox_xxx_cliPrepareGameplay1_460E60())
@@ -522,9 +516,6 @@ func Sub_46A860() {
 func Sub_467980() {
 	sub_467980()
 }
-func Sub_460D50() {
-	sub_460D50()
-}
 
 func Sub_465DE0(a1 int) {
 	sub_465DE0(C.int(a1))
@@ -538,9 +529,6 @@ func Sub_4AB4D0(a1 int) {
 }
 func Sub_4721A0(a1 int) {
 	C.sub_4721A0(C.int(a1))
-}
-func Sub_460EA0(a1 int) {
-	sub_460EA0(C.int(a1))
 }
 func Nox_window_set_visible_unk5(a1 int) {
 	C.nox_window_set_visible_unk5(C.int(a1))

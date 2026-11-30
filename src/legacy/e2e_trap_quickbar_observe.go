@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include "GAME2.h"
-*/
-import "C"
-
 import (
 	"encoding/binary"
 	"unsafe"
@@ -20,34 +15,39 @@ func ClientTrapQuickbarSnapshot() (entries [25][2]uint32, row int, open bool) {
 		entries[i][0] = binary.LittleEndian.Uint32(data[8*i:])
 		entries[i][1] = binary.LittleEndian.Uint32(data[8*i+4:])
 	}
-	return entries, int(data[200]), quickbarControls.trap_visible != 0
+	return entries, int(data[200]), quickbarControlStorage.trapVisible != 0
 }
 
 func ClientTrapQuickbarRoot() *gui.Window {
-	return asWindow(nox_quickbar_root(g2qTrap()))
+	return quickbarRoot(g2qTrap())
 }
 
 func ClientTrapQuickbarButton(slot int) *gui.Window {
-	return asWindow(nox_quickbar_button(g2qTrap(), C.int(slot)))
+	return quickbarButton(g2qTrap(), int32(slot))
 }
 
 func ClientTrapQuickbarControl(control int) *gui.Window {
 	control = int(int32(control))
 	if control == 0 {
-		return asWindow(quickbarControls.trap_construct)
+		return quickbarControlStorage.trapConstruct
 	}
-	root := nox_quickbar_root(g2qTrap())
+	root := quickbarRoot(g2qTrap())
 	if root == nil || (control != 3 && control != 4) {
 		return nil
 	}
-	for win := root.field_100; win != nil; win = win.prev {
-		if win.field_92 == C.uint32_t(control) {
-			return asWindow(win)
+	for win := root.Field100(); win != nil; win = win.Prev() {
+		if win.Field92() == uint32(control) {
+			return win
 		}
 	}
 	return nil
 }
 
 func ClientQuickbarButton(slot int) *gui.Window {
-	return asWindow(nox_quickbar_button(quickBarBase45DA50(), C.int(slot)))
+	return quickbarButton(quickBarBase45DA50(), int32(slot))
+}
+
+// ClientQuickbarNugget observes the real self/other target toggle window.
+func ClientQuickbarNugget(slot int) *gui.Window {
+	return quickbarNugget(quickBarBase45DA50(), int32(slot))
 }

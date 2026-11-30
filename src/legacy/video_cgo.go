@@ -100,9 +100,6 @@ func nox_xxx_cursorResetDraggedItem_4776A0() { Nox_xxx_cursorResetDraggedItem_47
 
 //export sub_478000
 func sub_478000() int32 { return int32(Sub_478000()) }
-func Nox_xxx_guiSpell_460650() int {
-	return int(C.nox_xxx_guiSpell_460650())
-}
 func Sub_4611A0() int {
 	return int(sub_4611A0())
 }

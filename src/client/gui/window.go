@@ -270,6 +270,10 @@ func (win *Window) SetParent(par *Window) int {
 	return win.GUI().setParent(win, par)
 }
 
+func (win *Window) Field92() uint32 {
+	return win.field92
+}
+
 func (win *Window) Field100() *Window {
 	if win == nil {
 		return nil

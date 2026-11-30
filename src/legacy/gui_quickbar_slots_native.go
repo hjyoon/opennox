@@ -26,22 +26,7 @@ func quickbarSpellRows() (*[5][5]quickbarSpellSlot, int) {
 
 //export sub_460D50
 func sub_460D50() C.int {
-	slots := [...]**nox_window{
-		&quickbarControls.trap_construct, &quickbarControls.right,
-		&quickbarControls.trap_activate, &quickbarControls.left,
-		&quickbarControls.title, &quickbarControls.drag_window,
-	}
-	for _, slot := range slots {
-		nox_xxx_windowDestroyMB_46C4E0(*slot)
-		*slot = nil
-	}
-	quickbarControls.book_button = nil
-	nox_quickbar_windows_destroy_all()
-	for row := range 5 {
-		clear(memmap.PtrT[[11]uint32](0x5D4594, 1048196+256*uintptr(row)+208)[:])
-	}
-	clear(memmap.PtrT[[4]uint32](0x5D4594, 1048148)[:])
-	clearQuickbarDragState()
+	Sub_460D50()
 	return 0
 }
 

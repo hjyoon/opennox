@@ -5935,6 +5935,10 @@ The shared draw path preserves localized lines, timestamp order and clip decisio
 
 The typed stats path retains signed calculations, bar dimensions, localized values and the per-stack weight and capacity results. Strict inventory weight and equipment checks passed and the installed Stats tab was byte-identical to the pre-port capture.
 
+### Item identification and modifier callback ABI
+
+The typed panel preserves raw modifier identities, damage and durability rounding, ammo selection, localization and packed window data. Strict native checks passed. Both installed identification and scrolled-description screens matched their stored references.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

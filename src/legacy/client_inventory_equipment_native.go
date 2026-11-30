@@ -62,25 +62,12 @@ func sub_4625D0(win *C.nox_window, draw *C.nox_window_data) C.int {
 
 //export sub_4626C0
 func sub_4626C0(drawable *C.inventory_const_drawable_t) C.double {
-	return clientInventoryPreHitAmount((*nox_drawable)(unsafe.Pointer(drawable)), unsafe.Pointer(C.nox_xxx_lightngEffect_4E06F0))
+	return C.double(inventoryPreHitAmount(asDrawable((*nox_drawable)(unsafe.Pointer(drawable))), inventoryIdentifyAttackIDs[0]))
 }
 
 //export sub_462700
 func sub_462700(drawable *C.inventory_const_drawable_t) C.double {
-	return clientInventoryPreHitAmount((*nox_drawable)(unsafe.Pointer(drawable)), unsafe.Pointer(C.nox_xxx_fireEffect_4E0550))
-}
-
-func clientInventoryPreHitAmount(drawable *nox_drawable, effect unsafe.Pointer) C.double {
-	if drawable == nil || drawable.flags28&0x13001000 == 0 {
-		return 0
-	}
-	item := drawableItemData(drawable)
-	for _, modifier := range [2]unsafe.Pointer{item.Field_110, item.Field_111} {
-		if modifier != nil && nox_modifier_effect_getPreHitFunc(modifier) == effect {
-			return C.double(nox_modifier_effect_getPreHitFloat(modifier))
-		}
-	}
-	return 0
+	return C.double(inventoryPreHitAmount(asDrawable((*nox_drawable)(unsafe.Pointer(drawable))), inventoryIdentifyAttackIDs[1]))
 }
 
 //export sub_463370
@@ -94,18 +81,8 @@ func sub_463370(win *C.nox_window, pos *C.nox_point, output *C.uint32_t) C.int {
 
 //export sub_4633B0
 func sub_4633B0(drawable *C.inventory_const_drawable_t, current, maximum *C.float) {
-	item := (*nox_drawable)(unsafe.Pointer(drawable))
-	*current = C.float(item.field_73_1)
-	*maximum = C.float(item.field_73_2)
-	if item.flags28&0x13001000 == 0 {
-		return
-	}
-	modifier := drawableItemData(item).Field_109
-	if modifier != nil && nox_modifier_effect_getDefendFunc(modifier) == unsafe.Pointer(C.sub_4E0380) {
-		multiplier := float64(nox_modifier_effect_getDefendFloat(modifier))
-		*current = C.float(nox_float2int(C.float(float64(*current) * multiplier)))
-		*maximum = C.float(nox_float2int(C.float(float64(*maximum) * multiplier)))
-	}
+	now, max := inventoryIdentifyDurability(asDrawable((*nox_drawable)(unsafe.Pointer(drawable))))
+	*current, *maximum = C.float(now), C.float(max)
 }
 
 //export sub_463420

@@ -12,6 +12,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+var inventoryIdentifyAttackIDs = [3]unsafe.Pointer{
+	C.nox_xxx_lightngEffect_4E06F0, C.nox_xxx_fireEffect_4E0550, C.nox_xxx_effectDamageMultiplier_4E04C0,
+}
+
 func modifierDamageMultiplierPointer4E04C0() unsafe.Pointer {
 	return C.nox_xxx_effectDamageMultiplier_4E04C0
 }
@@ -52,12 +56,6 @@ func sub_4E0380(effect unsafe.Pointer, item *nox_object_t, context C.uintptr_t, 
 
 var modifierDefendScalarIDs = [5]unsafe.Pointer{
 	C.sub_4E0370, C.sub_4E0380, C.nullsub_40, C.nullsub_41, C.nullsub_42,
-}
-
-func applyModifierDamageMultiplier4E04C0(effect *server.ModifierEff, damage *float32) {
-	if effect != nil && damage != nil {
-		*damage = server.ModifierScalarMultiply32(*damage, effect.Attack40.Valf)
-	}
 }
 
 //export nox_xxx_effectDamageMultiplier_4E04C0

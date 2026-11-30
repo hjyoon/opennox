@@ -202,6 +202,3 @@ func nox_xxx_spriteLoadError_4356E0() {
 func Sub_4523D0(p unsafe.Pointer) {
 	C.sub_4523D0(p)
 }
-func Nox_xxx_draw_44C650_free_kind(ptr unsafe.Pointer, kind int) {
-	nox_xxx_draw_44C650_free_kind(ptr, C.int(kind))
-}

@@ -5539,6 +5539,10 @@ Message of the day, quickbar drag and in-game options cleanup use the existing G
 
 The Go render path and native entry share the original equipment scan and modifier color order. The strict material tests and installed gameplay rendering and cleanup passed.
 
+### Drawable record ownership and release order
+
+The release path uses the same typed records with compile-time native layout checks. It preserves the drawable kind and frame traversal order. The strict native suite and installed game loading and cleanup passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

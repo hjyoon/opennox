@@ -1,0 +1,123 @@
+package legacy
+
+import (
+	"math"
+
+	"github.com/opennox/libs/spell"
+
+	"github.com/opennox/opennox/v1/server"
+)
+
+type shieldNativeDeps52F5A0 struct {
+	balance func(string, int) float64
+	frame   func() uint32
+	apply   func(*server.Object, int, int16, byte)
+	off     func(*server.Object, int) int
+}
+
+func shieldRoundNative52F5A0(value float64) int32 {
+	if math.IsNaN(value) || value >= 2147483648 || value < -2147483648 {
+		return math.MinInt32
+	}
+	return int32(math.RoundToEven(value))
+}
+
+func shieldCreateNative52F5A0(sp *server.DurSpell, deps shieldNativeDeps52F5A0) int {
+	target := sp.Target48
+	if target == nil || target.ObjFlags&0x8020 != 0 ||
+		target.ObjClass&2 != 0 && target.ObjSubClass&4 != 0 ||
+		target.ObjClass&6 == 0 {
+		return 1
+	}
+	level := int(sp.Level)
+	duration := shieldRoundNative52F5A0(deps.balance("ShieldDuration", level-1))
+	deps.apply(target, 26, int16(duration), byte(sp.Level))
+	sp.Frame68 = uint32(duration) + deps.frame()
+	sp.Field72 = shieldRoundNative52F5A0(deps.balance("ShieldHealth", level-1))
+	return 0
+}
+
+func shieldUpdateNative52F650(sp *server.DurSpell) int {
+	if sp.Target48 == nil || sp.Target48.ObjFlags&0x8020 != 0 {
+		return 1
+	}
+	return 0
+}
+
+func shieldDestroyNative52F670(sp *server.DurSpell, deps shieldNativeDeps52F5A0) int {
+	if sp.Target48 == nil {
+		return 0
+	}
+	return deps.off(sp.Target48, 26)
+}
+
+func shieldNativeDeps() shieldNativeDeps52F5A0 {
+	return shieldNativeDeps52F5A0{
+		balance: func(key string, index int) float64 {
+			return GetServer().S().Balance.FloatInd(key, index)
+		},
+		frame: func() uint32 {
+			return GetServer().S().Frame()
+		},
+		apply: func(obj *server.Object, buff int, duration int16, power byte) {
+			Nox_xxx_buffApplyTo_4FF380(obj, server.EnchantID(buff), int(duration), int(power))
+		},
+		off: func(obj *server.Object, buff int) int {
+			return int(spellBuffOffLegacy4FF5B0(obj, int32(buff)))
+		},
+	}
+}
+
+// The duration dispatcher can invoke these callbacks directly while keeping
+// their original C addresses as spell-definition identities.
+func SpellShieldCreateNative52F5A0(sp *server.DurSpell) int32 {
+	return int32(shieldCreateNative52F5A0(sp, shieldNativeDeps()))
+}
+
+func SpellShieldUpdateNative52F650(sp *server.DurSpell) int32 {
+	return int32(shieldUpdateNative52F650(sp))
+}
+
+func SpellShieldDestroyNative52F670(sp *server.DurSpell) int32 {
+	return int32(shieldDestroyNative52F670(sp, shieldNativeDeps()))
+}
+
+func Nox_xxx_castConfuse_52C1E0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
+	return int(castConfuseCall52C1E0(a3, sa, int32(lvl)))
+}
+func Nox_xxx_castStun_52C2C0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
+	return int(castStunCall52C2C0(a3, sa, int32(lvl)))
+}
+func Nox_xxx_useShock_52C5A0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
+	return int(castShockCall52C5A0(a3, a4, sa, int32(lvl)))
+}
+
+var castConfuseCall52C1E0 = func(caster *server.Object, arg *server.SpellAcceptArg, power int32) int32 {
+	return GetServer().S().CastConfuse52C1E0(caster, arg, power, server.CastConfuseRuntime52C1E0{
+		BuffApply:   buffApplyCall4FF380,
+		Attribution: recordPlayerAttributionRuntime4E7540,
+	})
+}
+
+var castStunCall52C2C0 = func(caster *server.Object, arg *server.SpellAcceptArg, power int32) int32 {
+	return GetServer().S().CastStun52C2C0(caster, arg, power, server.CastStunRuntime52C2C0{
+		BuffApply:   buffApplyCall4FF380,
+		Attribution: recordPlayerAttributionRuntime4E7540,
+	})
+}
+
+var castShockCall52C5A0 = func(caster, context *server.Object, arg *server.SpellAcceptArg, power int32) int32 {
+	return server.CastShock52C5A0(caster, context, arg, power, server.CastShockRuntime52C5A0{
+		GlyphTypeCache: Get_dword_5d4594_2487712_ptr(),
+		LookupTypeID: func(name string) uint32 {
+			return uint32(GetServer().S().Types.IndByID(name))
+		},
+		BalanceFloat: func(key string) float64 {
+			return GetServer().S().Balance.Float(key)
+		},
+		BalanceFloatInd: func(key string, index int32) float64 {
+			return GetServer().S().Balance.FloatInd(key, int(index))
+		},
+		BuffApply: buffApplyCall4FF380,
+	})
+}

@@ -5111,6 +5111,10 @@ The script hunt path uses the typed monster object and update data in a shared G
 
 Status builtins, the wide-string pointer table and the music stack use shared Go implementations. Tests cover native pointer width, publication and reset of wide strings, status callback faults and the music-stack C ABI.
 
+### Direct spell effects and field guide
+
+Direct confuse, stun and shock dispatch, summon and charm lifecycle, and field guide loading use shared Go state and real typed services. Strict native tests check signed arguments, binary32 boundaries, live object and update-data links, and native record layout.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

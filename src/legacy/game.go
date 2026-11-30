@@ -441,9 +441,6 @@ func Nox_gui_itemAmount_init_4BFEF0() int {
 func Sub_4799A0() int {
 	return int(sub_4799A0())
 }
-func Sub_46A730() unsafe.Pointer {
-	return unsafe.Pointer(sub_46A730())
-}
 func Sub_4C3500() int {
 	return int(sub_4C3500())
 }
@@ -499,9 +496,6 @@ func Sub_445770() {
 }
 func Sub_4505E0() {
 	C.sub_4505E0()
-}
-func Sub_46A860() {
-	sub_46A860()
 }
 func Sub_467980() {
 	sub_467980()

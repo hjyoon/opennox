@@ -1,0 +1,222 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"image"
+	"unsafe"
+
+	"github.com/opennox/libs/noxnet"
+	"github.com/opennox/libs/noxnet/netmsg"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/netlist"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+const clientChatTeamOffset = 1064872
+
+var (
+	clientChatRoot, clientChatEntry             *gui.Window
+	clientChatActive, _                         = alloc.New(uint32(0))
+	clientChatWindowProcC, clientChatEntryProcC unsafe.Pointer
+)
+
+func Get_dword_5d4594_1064868() int { return int(*clientChatActive) }
+
+func clientChatEntryData() *gui.EntryFieldData {
+	if clientChatEntry == nil {
+		return nil
+	}
+	return (*gui.EntryFieldData)(clientChatEntry.WidgetData)
+}
+
+func Nox_client_chatStart_46A430(team int) {
+	if noxflags.HasGame(noxflags.GameModeCoop) || *clientChatActive != 0 {
+		return
+	}
+	data := clientChatEntryData()
+	if data == nil {
+		return
+	}
+	data.Text[0] = 0
+	data.Field_1052 &^= 0xffff
+	root := clientChatRoot
+	root.ShowModal()
+	root.StackPush()
+	GetClient().Cli().GUI.Focus(clientChatEntry)
+	*clientChatActive = 1
+	*memmap.PtrInt32(0x5D4594, clientChatTeamOffset) = int32(team)
+}
+
+func clientChatMessage(text []uint16, narrow, team bool, code, x, y uint16) *noxnet.MsgText {
+	for len(text) != 0 && text[0] == ' ' {
+		text = text[1:]
+	}
+	if len(text) == 0 {
+		return nil
+	}
+	const utf16Flag = noxnet.TextFlags(4)
+	flag, stride := utf16Flag, 2
+	if narrow {
+		flag, stride = noxnet.TextUTF8, 1
+	}
+	if team {
+		flag |= noxnet.TextTeam
+	}
+	size := byte(len(text) + 1)
+	data := make([]byte, stride*int(size))
+	for i, unit := range text[:min(len(text), int(size))] {
+		if narrow {
+			data[i] = byte(unit)
+		} else {
+			binary.LittleEndian.PutUint16(data[2*i:], unit)
+		}
+	}
+	return &noxnet.MsgText{NetCode: code, Flags: flag, PosX: x, PosY: y, Size: size, Data: data}
+}
+
+func sendClientChat(ptr *uint16, team bool) uintptr {
+	code := clientPlayerNetCode
+	drawable := GetClient().Cli().Objs.ByNetCodeDynamic(int(int32(code)))
+	var x, y uint16 = 0xffff, 0xffff
+	if drawable != nil {
+		x, y = uint16(drawable.PosVec.X), uint16(drawable.PosVec.Y)
+	}
+	n := alloc.StrLen(ptr)
+	if n == 0 {
+		return 0
+	}
+	units := unsafe.Slice(ptr, n)
+	message := clientChatMessage(units, cliCanTalkNative4100F0(ptr) != 0, team, uint16(code), x, y)
+	if message == nil {
+		return uintptr(n)
+	}
+	packet, err := netmsg.Append(nil, message)
+	if err != nil {
+		return 0
+	}
+	return uintptr(bool2int(GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(31), netlist.Kind(0), packet)))
+}
+
+func layoutClientChatEntry(win *gui.Window) bool {
+	root, data := clientChatRoot, clientChatEntryData()
+	if root == nil || data == nil {
+		return false
+	}
+	root.ShowModal()
+	GetClient().Cli().GUI.Focus(clientChatEntry)
+	r := GetClient().R2()
+	font := r.GetFonts().AsFont(nil)
+	width := int32(r.GetStringSizeWrapped(font, alloc.GoString16(&data.Text[0]), 0).X)
+	prefix := int32(r.GetStringSizeWrapped(font, alloc.GoString16(&data.Text[256]), 0).X)
+	width = min(320, max(100, width+prefix+10))
+	root.SetPos(image.Pt(int((clientDisplayStorageNative.width-width)/2), int(int32(root.Offs().Y))))
+	win.SetSize(image.Pt(int(width), 20))
+	return true
+}
+
+func closeClientChat() bool {
+	root := clientChatRoot
+	if root == nil || root.GetFlags().IsHidden() {
+		return false
+	}
+	entry := clientChatEntry
+	g := GetClient().Cli().GUI
+	if g.Focused() == entry {
+		g.Focus(nil)
+	}
+	root.StackPop()
+	root.Hide()
+	root.Flags &^= gui.StatusEnabled
+	if entry != nil {
+		entry.Flags &^= gui.StatusEnabled
+	}
+	g.ValYYY = 1
+	*clientChatActive = 0
+	return true
+}
+
+func clientChatRootProc(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	handleClientChatEvent(event.EventCode())
+	return nil
+}
+
+func handleClientChatEvent(event int) {
+	if event != 16415 {
+		return
+	}
+	if data := clientChatEntryData(); data != nil && uint16(data.Field_1052) != 0 {
+		sendClientChat(&data.Text[0], memmap.Int32(0x5D4594, clientChatTeamOffset) != 0)
+	}
+	closeClientChat()
+}
+
+func clientChatTypingProc(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	if event.EventCode() != 21 {
+		return gui.EntryFieldProc(win, event)
+	}
+	key, pressed := event.EventArgsC()
+	if key != 1 {
+		return gui.EntryFieldProc(win, event)
+	}
+	if pressed == 2 && memmap.Uint32(0x5D4594, 1096672) == 0 && Nox_video_inFadeTransition_44E0D0() == 0 {
+		cancelQuickbarInputDrag()
+		closeClientChat()
+	}
+	return gui.RawEventResp(1)
+}
+
+func Sub_46A730() unsafe.Pointer {
+	x, y := clientDisplayStorageNative.width/2, 2*clientDisplayStorageNative.height/3
+	*memmap.PtrInt32(0x5D4594, 1064876) = x
+	*memmap.PtrInt32(0x5D4594, 1064880) = y
+	root := Nox_new_window_from_file("GuiChat.wnd", clientChatRootProc)
+	clientChatRoot = root
+	if root == nil {
+		return nil
+	}
+	if clientChatWindowProcC != nil {
+		root.SetFunc94C(clientChatWindowProcC)
+	}
+	root.AddCleanup(func() {
+		if clientChatRoot == root {
+			resetClientChatWindow()
+		}
+	})
+	root.SetPos(image.Pt(int(x), int(y)))
+	entry := root.ChildByID(9201)
+	storeGUIWindowReference(&clientChatEntry, entry)
+	if entry == nil {
+		return nil
+	}
+	if clientChatEntryProcC != nil {
+		entry.SetFunc93C(clientChatEntryProcC)
+	} else {
+		entry.SetFunc93(clientChatTypingProc)
+	}
+	return root.C()
+}
+
+func resetClientChatWindow() {
+	clientChatRoot, clientChatEntry = nil, nil
+	*clientChatActive = 0
+	*memmap.PtrInt32(0x5D4594, clientChatTeamOffset) = 0
+}
+
+func destroyClientChatWindow() int32 {
+	var result int32
+	if root := clientChatRoot; root != nil {
+		if GetClient().Cli().GUI.OwnsWindow(root) {
+			root.Destroy()
+		} else {
+			result = -2
+		}
+	}
+	resetClientChatWindow()
+	return result
+}
+
+func Sub_46A860() { destroyClientChatWindow() }

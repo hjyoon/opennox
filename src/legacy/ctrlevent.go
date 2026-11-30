@@ -104,10 +104,6 @@ func Sub_4C01C0(win *gui.Window, event int, control *gui.Window, eventArg uintpt
 	sub_4C01C0(cwin, C.int(event), ccontrol, C.uintptr_t(eventArg))
 }
 
-func Nox_client_chatStart_46A430(v int) {
-	nox_client_chatStart_46A430(C.int(v))
-}
-
 func Nox_client_toggleSpellbook_45AC70() {
 	C.nox_client_toggleSpellbook_45AC70()
 }

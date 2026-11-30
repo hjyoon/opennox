@@ -859,18 +859,7 @@ func registerQuickbarDragCleanup(win *nox_window) {
 
 //export sub_460660
 func sub_460660() C.int {
-	if quickbarControls.dragged_slot == nil && memmap.Uint32(0x5D4594, 1047928) == 0 && quickbarControls.targeting_ability == 0 {
-		return 0
-	}
-	capture := quickbarControls.dragged_slot
-	if capture == nil {
-		capture = nox_xxx_wndGetCaptureMain_46AE00()
-	}
-	if capture != nil {
-		nox_xxx_wndClearCaptureMain_46ADE0(capture)
-	}
-	clearQuickbarDragState()
-	return 1
+	return C.int(bool2int(cancelQuickbarInputDrag()))
 }
 
 //export nox_xxx_quickBarClose_4606B0

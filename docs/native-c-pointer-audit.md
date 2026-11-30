@@ -5239,6 +5239,10 @@ The existing GUI and native rule-list boundaries read shared Go settings, labels
 
 Go owns the fixed death feed ring, bow and crossbow remapping, console formatting, icon lookup and render ordering. The retained renderer fixture and native mixed pointer and signed coordinate returns passed with strict pointer checking.
 
+### Client chat window and message wire format
+
+Shared Go owns the chat window, modal state, party flag and outgoing text packet. The native bridge retains the active-word slot and widget callback signatures. Strict wire tests passed for narrow and wide text, coordinates, and the fixed-length packet fields.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

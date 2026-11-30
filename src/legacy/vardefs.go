@@ -44,9 +44,6 @@ func Get_dword_5d4594_1090100() *gui.Window {
 	return asWindow(clientRankWindow(clientRankPositionOffset))
 }
 
-func Get_dword_5d4594_1064868() int {
-	return int(*clientChatActive)
-}
 func Get_dword_5d4594_1316972() *gui.Window {
 	return asWindow(serverPerformanceWindow)
 }

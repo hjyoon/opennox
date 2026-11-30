@@ -203,3 +203,17 @@ func Sub_460D50() {
 	clear(memmap.PtrT[[4]uint32](0x5D4594, 1048148)[:])
 	clearQuickbarDragState()
 }
+
+func cancelQuickbarInputDrag() bool {
+	controls := quickbarControlStorage
+	if controls.draggedSlot == nil && memmap.Uint32(0x5D4594, 1047928) == 0 && controls.targetingAbility == 0 {
+		return false
+	}
+	capture := controls.draggedSlot
+	if capture == nil {
+		capture = GetClient().Cli().GUI.Captured()
+	}
+	capture.Capture(false)
+	clearQuickbarDragState()
+	return true
+}

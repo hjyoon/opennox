@@ -76,12 +76,12 @@ func sub_4627F0(origin *C.uint32_t) C.uintptr_t {
 	nox_client_drawRectFilledOpaque_49CE30(int32(pos[0])+11, int32(pos[1])+15, 200, 200)
 	clientInventoryIdentifyCursor()
 
-	selected := legacyPointers.inventoryTooltipItem
-	previous := legacyPointers.inventoryPreviousTooltipItem
+	selected := (*nox_drawable)(inventoryTooltipItem.C())
+	previous := (*nox_drawable)(inventoryPreviousTooltipItem.C())
 	if selected == previous {
 		return C.uintptr_t(uintptr(unsafe.Pointer(selected)))
 	}
-	legacyPointers.inventoryPreviousTooltipItem = selected
+	inventoryPreviousTooltipItem = asDrawable(selected)
 	root := inventoryWindows.identify
 	title := (*wchar2_t)(memmap.PtrOff(0x5D4594, 1063124))
 	if selected == nil {
@@ -91,7 +91,7 @@ func sub_4627F0(origin *C.uint32_t) C.uintptr_t {
 	}
 	name := GoWString(nox_xxx_clientAskInfoMb_4BF050(selected))
 	if name == GoWString((*wchar2_t)(memmap.PtrOff(0x5D4594, 1063652))) {
-		legacyPointers.inventoryPreviousTooltipItem = nil
+		inventoryPreviousTooltipItem = nil
 	}
 	header := GoWString(clientInventoryString("IdentifyItem", 2545)) + " " + name
 	CWStringCopyTo(title, 260, header)

@@ -17,19 +17,7 @@ import (
 
 //export sub_462740
 func sub_462740() C.int {
-	if wndIsShown_nox_xxx_wndIsShown_46ACC0(inventoryWindows.identify) != 0 {
-		return 0
-	}
-	nox_window_set_hidden(inventoryWindows.identify, 1)
-	legacyPointers.inventoryTooltipItem, legacyPointers.inventoryPreviousTooltipItem = nil, nil
-	text := (*wchar2_t)(memmap.PtrOff(0x5D4594, 1063124))
-	copyWideString(text, clientInventoryString("thing.db:IdentifyDescription", 2361))
-	child := nox_xxx_wndGetChildByID_46B0C0(inventoryWindows.identify, 9156)
-	nox_window_call_field_94_fnc(child, 16399, 0, 0, internCStr("client_inventory_tooltip_native.go"), 0)
-	nox_xxx_wndClearCaptureMain_46ADE0(inventoryWindows.panel)
-	inventoryState.mode = 0
-	nox_client_setCursorType_477610(0)
-	return 1
+	return C.int(bool2int(closeInventoryIdentify()))
 }
 
 //export sub_466160

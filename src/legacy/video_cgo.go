@@ -100,9 +100,6 @@ func nox_xxx_cursorResetDraggedItem_4776A0() { Nox_xxx_cursorResetDraggedItem_47
 
 //export sub_478000
 func sub_478000() int32 { return int32(Sub_478000()) }
-func Sub_467CD0() {
-	sub_467CD0()
-}
 
 func Get_sub_47FCE0() unsafe.Pointer {
 	return C.sub_47FCE0

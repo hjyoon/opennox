@@ -83,7 +83,7 @@ func sub_466BF0(win *C.nox_window, event C.int, arg1, arg2 C.uintptr_t) C.int {
 
 //export sub_466F50
 func sub_466F50(win *C.nox_window, draw *C.nox_window_data) C.int {
-	item := legacyPointers.inventoryTooltipItem
+	item := (*nox_drawable)(inventoryTooltipItem.C())
 	if item == nil {
 		return 1
 	}

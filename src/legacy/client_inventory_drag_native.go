@@ -20,10 +20,6 @@ func sub_4649B0(drawable *C.nox_drawable, column, row C.int) C.int {
 	return C.int(bool2int(placeInventoryDrawable(asDrawable(drawable), int32(column), int32(row))))
 }
 
-func clientInventoryMarkEquipped(cell *C.nox_inventory_cell_t, code uint32) {
-	markInventoryEquipped((*inventoryCell)(unsafe.Pointer(cell)), code)
-}
-
 func clientInventoryStorageIndex(point *C.int2) (column, row C.int) {
 	return (point.field_0 - 314) / 50, C.int((C.uint32_t(point.field_4) + legacyWords.dword_5d4594_1062512 - 13) / 50)
 }
@@ -100,10 +96,10 @@ func clientInventoryPress(local *C.int2) C.int {
 		if clientInventoryPointInRect(local, 0x587000, 136352) {
 			column, row := clientInventoryStorageIndex(local)
 			if sub_464B40(column, row) != 0 {
-				legacyPointers.inventoryTooltipItem = nox_inventory_prepare_tooltip_drawable_466660(inventoryGridCell(int(row), int(column)))
+				inventoryTooltipItem = asDrawable(nox_inventory_prepare_tooltip_drawable_466660(inventoryGridCell(int(row), int(column))))
 			}
 		} else if sub_478030() != 0 && sub_479870() != 0 && bool(sub_479880((*C.uint32_t)(unsafe.Pointer(local)))) {
-			legacyPointers.inventoryTooltipItem = sub_4798A0((*C.uint32_t)(unsafe.Pointer(local)))
+			inventoryTooltipItem = asDrawable(sub_4798A0((*C.uint32_t)(unsafe.Pointer(local))))
 		}
 	case 6:
 		if clientInventoryPointInRect(local, 0x587000, 136352) {

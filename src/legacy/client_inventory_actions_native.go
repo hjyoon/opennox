@@ -9,8 +9,6 @@ package legacy
 import "C"
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
@@ -114,35 +112,5 @@ func sub_467980() C.int {
 
 //export sub_467CD0
 func sub_467CD0() C.int {
-	dragged := nox_client_inventory_get_dragged()
-	if dragged != nil {
-		column := C.int(legacyWords.dword_5d4594_1049796_inventory_click_column_index)
-		row := C.int(legacyWords.dword_5d4594_1049800_inventory_click_row_index)
-		if legacyWords.dword_5d4594_1049856 == 0 && sub_4649B0(dragged, column, row) == 0 {
-			inventoryReinsertDraggedItem(dragged)
-		}
-		nox_client_inventory_set_dragged(nil)
-		legacyWords.dword_5d4594_1049856 = 0
-		nox_xxx_cursorResetDraggedItem_4776A0()
-	}
-	capture := nox_xxx_wndGetCaptureMain_46AE00()
-	if nox_window_is_child(nox_xxx_wndGetHandle_4676A0(), capture) == 1 {
-		nox_xxx_wndClearCaptureMain_46ADE0(capture)
-	}
-	return C.int(bool2int(dragged != nil))
-}
-
-func inventoryReinsertDraggedItem(dragged *nox_drawable) {
-	data := drawableItemData(dragged)
-	attrs := C.nox_modifier_attrs_t{
-		modifiers: [4]unsafe.Pointer{data.Field_108, data.Field_109, data.Field_110, data.Field_111},
-		field_16:  C.uint32_t(uint32(uint16(data.Field_112_0)) | uint32(uint16(data.Field_112_2))<<16),
-	}
-	nox_xxx_spritePickup_461660(C.int(dragged.field_32), C.int(dragged.field_27), &attrs)
-	netCode := uint32(dragged.field_32)
-	cell, _ := inventoryLookupNativeSearch(netCode)
-	if cell == nil {
-		return
-	}
-	clientInventoryMarkEquipped(cell, netCode)
+	return C.int(bool2int(cancelInventoryDrag()))
 }

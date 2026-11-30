@@ -52,7 +52,7 @@ func openInventoryTray() int32 {
 func Sub_467CA0() { resetInventoryScroll() }
 
 func resetInventoryScroll() int32 {
-	if state := Nox_client_inventoryAnimationState(); state == 1 || state == 2 {
+	if inventoryTrayOpen() {
 		return 1
 	}
 	legacyWords.dword_5d4594_1062516 = 0
@@ -62,4 +62,83 @@ func resetInventoryScroll() int32 {
 	}
 	slider := (*gui.SliderData)(win.WidgetData)
 	return int32(gui.EventRespInt(win.Func94(gui.AsWindowEvent(16394, uintptr(slider.Max), 0))))
+}
+
+func inventoryTrayOpen() bool {
+	state := Nox_client_inventoryAnimationState()
+	return state == 1 || state == 2
+}
+
+func Sub_4675B0() int { return int(inventoryOwner.mode) }
+
+func Sub_467C10() int { return bool2int(closeInventoryTray()) }
+
+func Nox_client_toggleInventory_467C60() { toggleInventoryTray() }
+
+func toggleInventoryTray() int32 {
+	if inventoryTrayOpen() {
+		return int32(bool2int(closeInventoryTray()))
+	}
+	return openInventoryTray()
+}
+
+func closeInventoryTray() bool {
+	if inventoryOwner.mode == 6 {
+		return true
+	}
+	if !inventoryTrayOpen() {
+		return false
+	}
+	*memmap.PtrUint8(0x5D4594, 1049868) = 3
+	Nox_xxx_clientPlaySoundSpecial_452D80(790, 100)
+	if inventoryOwner.mode == 5 {
+		closeInventoryIdentify()
+	}
+	cancelInventoryDrag()
+	return true
+}
+
+func closeInventoryIdentify() bool {
+	identify := inventoryWindowOwner.identify
+	if identify == nil || identify.GetFlags().IsHidden() {
+		return false
+	}
+	identify.SetHidden(true)
+	inventoryTooltipItem, inventoryPreviousTooltipItem = nil, nil
+	text := memmap.PtrUint16(0x5D4594, 1063124)
+	copyLegacyWide(text, loadLocalizedString("thing.db:IdentifyDescription", inventoryStringsFile))
+	identify.ChildByID(9156).Func94(gui.AsWindowEvent(16399, 0, 0))
+	inventoryWindowOwner.panel.Capture(false)
+	inventoryOwner.mode = 0
+	GetClient().Nox_client_setCursorType(0)
+	return true
+}
+
+func Sub_467CD0() { cancelInventoryDrag() }
+
+func cancelInventoryDrag() bool {
+	dragged := clientInventoryDragged
+	if dragged != nil {
+		column := int32(legacyWords.dword_5d4594_1049796_inventory_click_column_index)
+		row := int32(legacyWords.dword_5d4594_1049800_inventory_click_row_index)
+		if legacyWords.dword_5d4594_1049856 == 0 && !placeInventoryDrawable(dragged, column, row) {
+			data := inventoryDrawableItemData(dragged)
+			attrs := itemAmountAttributes{
+				modifiers: [4]unsafe.Pointer{data.Field_108, data.Field_109, data.Field_110, data.Field_111},
+				field:     uint32(uint16(data.Field_112_0)) | uint32(uint16(data.Field_112_2))<<16,
+			}
+			pickupInventoryItem(dragged.NetCode32, dragged.TypeIDVal, &attrs)
+			if cell, _ := findInventoryCode(dragged.NetCode32); cell != nil {
+				markInventoryEquipped(cell, dragged.NetCode32)
+			}
+		}
+		setInventoryDragged(nil)
+		legacyWords.dword_5d4594_1049856 = 0
+		Nox_xxx_cursorResetDraggedItem_4776A0()
+	}
+	capture := GetClient().Cli().GUI.Captured()
+	if inventoryOwner.root.IsChild(capture) {
+		capture.Capture(false)
+	}
+	return dragged != nil
 }

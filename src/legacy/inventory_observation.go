@@ -113,6 +113,7 @@ func inventoryStateSet467740(value int32) int32 {
 
 var clientInventoryViewport, _ = alloc.NewHigh(noxrender.Viewport{})
 var clientInventoryDragged *client.Drawable
+var inventoryTooltipItem, inventoryPreviousTooltipItem *client.Drawable
 
 func legacyViewportFromWords32(words *[13]uint32) noxrender.Viewport {
 	point := func(i int) image.Point {

@@ -71,9 +71,6 @@ func sub_4DB170(a1_cgo int32, a2 unsafe.Pointer, a3_cgo int32) {
 	Sub_4DB170(a1 != 0, a2, a3)
 }
 
-func Sub_467C10() int {
-	return int(C.sub_467C10())
-}
 func Nox_xxx_guiServerOptionsTryHide_4574D0() int {
 	return int(C.nox_xxx_guiServerOptionsTryHide_4574D0())
 }

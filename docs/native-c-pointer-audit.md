@@ -5391,6 +5391,10 @@ Native inventory ABI entries retain their result values, row and stack bounds, d
 
 The stock special-item exclusions, stack merge order, new drawable fields, projectile-class eligibility, quick counts and cursor item position now use typed Go. The C position out parameter and full-width modifier addresses are preserved. The real spellbook accepted pickup, drop and reacquisition with matching server/client counts. Potion cancellation and confirmation kept their stock stack counts.
 
+### Inventory close and drag cancellation
+
+The inventory toggle, identify close and active capture handling use shared Go. The drag preserves original-item reinsertion, cursor clearing and player-doll state. All three before and after screenshots matched byte for byte across opening, active drag and reopening after cancel. Both returned to drag state false at offset zero.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

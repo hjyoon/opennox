@@ -171,9 +171,6 @@ func NoxInputOnChar(c uint16) {
 		return
 	}
 }
-func Sub_4675B0() int {
-	return int(sub_4675B0())
-}
 func Sub_45D870() {
 	sub_45D870()
 }

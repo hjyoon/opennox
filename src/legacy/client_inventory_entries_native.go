@@ -211,35 +211,13 @@ func sub_467B00(thingType, incoming C.int) C.int {
 func sub_467BB0() C.int { return C.int(openInventoryTray()) }
 
 //export sub_467C10
-func sub_467C10() C.int {
-	if inventoryState.mode == 6 {
-		return 1
-	}
-	if sub_467C80() == 0 {
-		return 0
-	}
-	*memmap.PtrUint8(0x5D4594, 1049868) = 3
-	nox_xxx_clientPlaySoundSpecial_452D80(790, 100)
-	if inventoryState.mode == 5 {
-		sub_462740()
-	}
-	sub_467CD0()
-	return 1
-}
+func sub_467C10() C.int { return C.int(Sub_467C10()) }
 
 //export nox_client_toggleInventory_467C60
-func nox_client_toggleInventory_467C60() C.int {
-	if sub_467C80() != 0 {
-		return sub_467C10()
-	}
-	return sub_467BB0()
-}
+func nox_client_toggleInventory_467C60() C.int { return C.int(toggleInventoryTray()) }
 
 //export sub_467C80
-func sub_467C80() C.int {
-	state := nox_client_inventory_animation_state()
-	return C.int(bool2int(state == 1 || state == 2))
-}
+func sub_467C80() C.int { return C.int(bool2int(inventoryTrayOpen())) }
 
 //export sub_467CA0
 func sub_467CA0() C.int { return C.int(resetInventoryScroll()) }

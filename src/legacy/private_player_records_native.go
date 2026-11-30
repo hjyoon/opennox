@@ -4,6 +4,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -152,4 +153,16 @@ func (s *privatePlayerRecordStore4259C0) freeAll() *privatePlayerRecord425AD0 {
 		p = next
 	}
 	return first
+}
+
+func Sub_425B30(record unsafe.Pointer, peer ntype.PlayerInd) {
+	privatePlayerRecords4259C0.addChild((*privatePlayerRecord425AD0)(record), int32(peer))
+}
+
+func Sub_425A70(id int) unsafe.Pointer {
+	return unsafe.Pointer(privatePlayerRecords4259C0.find(int32(id)))
+}
+
+func Sub_425AD0(id int, name *uint16) unsafe.Pointer {
+	return unsafe.Pointer(privatePlayerRecords4259C0.create(int32(id), name))
 }

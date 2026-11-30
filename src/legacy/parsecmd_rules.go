@@ -1,16 +1,19 @@
 package legacy
 
-/*
-#include "GAME1.h"
-*/
-import "C"
+import (
+	"unsafe"
 
-func Sub_409E70(a1 int) {
-	C.sub_409E70(C.int(a1))
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+func Sub_409E70(value int) {
+	sub409E70Native(int32(value))
 }
-func Sub_415960(a1 string) uint32 {
-	return uint32(C.sub_415960(internWStr(a1)))
+
+func Sub_415960(name string) uint32 {
+	return titleToMask415960(titleWeapon415960, unsafe.Pointer(alloc.InternCString16(name)))
 }
-func Sub_415DA0(a1 string) uint32 {
-	return uint32(C.sub_415DA0(internWStr(a1)))
+
+func Sub_415DA0(name string) uint32 {
+	return titleToMask415960(titleArmor415960, unsafe.Pointer(alloc.InternCString16(name)))
 }

@@ -5251,6 +5251,10 @@ Typed Go ownership clears owned channel messages and game rows, retains the nati
 
 Shared Go uses the live player, object and team services to reset aliases, send existing players, initialize the joining unit and report map objectives. Strict tests passed for pre-init positions, camping markers, team roster packet order, alias state and native-width simple object sends.
 
+### Rules and private player record bindings
+
+Rule flag and title lookup and native-width private player registration use the existing Go owners directly. Strict setting flags, title table and private record tests passed, including the retained C ABI and original reference controls.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

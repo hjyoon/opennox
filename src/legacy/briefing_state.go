@@ -10,7 +10,11 @@ type briefingStateNative struct {
 	mode, readyForDialogEnd, active, dialogEnabled uint32
 }
 
-var briefingStorage, _ = alloc.New(briefingStateNative{dialogEnabled: 1})
+var briefingStorage = func() *briefingStateNative {
+	state, _ := alloc.New(briefingStateNative{})
+	state.dialogEnabled = 1
+	return state
+}()
 
 func Sub_44D960() { briefingStorage.dialogEnabled = 0 }
 

@@ -203,13 +203,7 @@ func sub_43DBA0() {
 func sub_43DC00() { Sub_43DC00() }
 
 //export sub_43DC10
-func sub_43DC10() C.int {
-	result := musicAudioDriverLegacyMirror()
-	if result != 0 {
-		clientAudioStorage.music_enabled = 1
-	}
-	return C.int(result)
-}
+func sub_43DC10() C.int { return C.int(enableMusicVolume()) }
 
 //export sub_43DC30
 func sub_43DC30() C.int { return C.int(Sub_43DC30()) }

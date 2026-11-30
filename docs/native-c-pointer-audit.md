@@ -5219,6 +5219,10 @@ Go owns the color picker windows, native packed swatches, preview layers, charac
 
 Shared Go controls the real pause menu, save eligibility, modal focus and capture, and the original solo and multiplayer control layout. Native quit-menu pointer and visibility checks passed, along with the root in-game options close path that reopens the escape menu.
 
+### Options audio preview and native defaults
+
+The dialog preview uses the original localization table, busy gate, live counter update and audio handler. GAME.EXE stores 1 at 0x005A4FE0. Initialize that value explicitly because the native allocator returns cleared memory. The isolated busy-dialog and signed counter fixture passed after restoring the stock default.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

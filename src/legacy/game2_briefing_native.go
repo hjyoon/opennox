@@ -127,13 +127,7 @@ func sub_44D090(id C.int) C.int {
 func sub_44D960() { Sub_44D960() }
 
 //export sub_44D970
-func sub_44D970() C.int {
-	v := dialogAudioDriverLegacyMirror()
-	if v != 0 {
-		briefingState.dialog_enabled = 1
-	}
-	return C.int(v)
-}
+func sub_44D970() C.int { return C.int(enableDialogVolume()) }
 
 //export sub_44D990
 func sub_44D990() C.int { return C.int(Sub_44D990()) }

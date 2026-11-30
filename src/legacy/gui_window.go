@@ -7,8 +7,6 @@ package legacy
 import "C"
 import (
 	"image"
-	"log/slog"
-	"runtime/debug"
 	"sync"
 	"unsafe"
 
@@ -18,16 +16,6 @@ import (
 )
 
 type nox_window = C.nox_window
-
-func AsWindowP(win unsafe.Pointer) *gui.Window {
-	w := (*gui.Window)(win)
-	if false && cgoSafe && w.ID() == DeadWord {
-		slog.Error("memory corruption detected")
-		debug.PrintStack()
-		C.abort()
-	}
-	return w
-}
 
 func asWindow(win *nox_window) *gui.Window {
 	return AsWindowP(unsafe.Pointer(win))

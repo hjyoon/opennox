@@ -5271,6 +5271,10 @@ The in-game and shell input panels retain their separate native callbacks, signe
 
 Shared Go owns the original options constructor, animation callbacks, video and audio dispatch, and keyboard setup handoff. The retained callback traces and window tests passed with strict pointer checking. Real mouse and Escape navigation returned to the expected shell states and cleared the native root and animation after exit.
 
+### Window pointer conversion
+
+Both build modes use the same typed conversion from native-width window records. The retained native widget, input, and options tests passed with cgocheck2 and checkptr, including focus restoration through the shared windows.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

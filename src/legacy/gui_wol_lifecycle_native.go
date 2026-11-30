@@ -95,7 +95,7 @@ func nox_client_guiXxx_43A9D0() C.int {
 	if wolWindows.root != nil {
 		nox_xxx_windowDestroyMB_46C4E0(wolWindows.root)
 	}
-	wolWindows = wolWorldWindows{}
+	wolWindowStorage = wolWindowState{}
 	sub_43A920()
 	nox_xxx_windowFocus_46B500(nil)
 	Set_nox_wol_server_result_cnt_815088(0)

@@ -15,10 +15,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-var (
-	wolConnectDeadline uint64
-)
-
 func wolWindowString(id string, line int32) *wchar2_t {
 	const file = `C:\NoxPost\src\client\shell\noxworld.c`
 	return nox_strman_loadString_40F1D0(internCStr(id), nil, internCStr(file), line)
@@ -147,27 +143,13 @@ func sub_43B630() *C.uint32_t {
 	return (*C.uint32_t)(nox_xxx_dialogMsgBoxCreate_449A10(wolWindows.root, nil, message, 34, nil, nil))
 }
 
-func wolDisconnectedNotice(id string, line int32, pending *uint32) {
-	if wolWindows.root == nil {
-		*pending = 1
-		return
-	}
-	message := wolWindowString(id, line)
-	title := wolWindowString("Notification", line)
-	nox_xxx_dialogMsgBoxCreate_449A10(nil, title, message, 33, nil, nil)
-	sub_44A360(1)
-	*pending = 0
-}
-
 //export sub_43B6E0
 func sub_43B6E0() {
-	wolDisconnectedNotice("Kicked", 3331, &legacyAddressableWords.dword_5d4594_815096)
+	wolDisconnectedNotice("Kicked", &legacyAddressableWords.dword_5d4594_815096)
 }
 
 //export sub_43B750
-func sub_43B750() {
-	wolDisconnectedNotice("Timeout", 3351, &legacyAddressableWords.dword_5d4594_815100)
-}
+func sub_43B750() { notifyWOLTimeout() }
 
 //export nox_gui_wol_gameModeString_43BCB0
 func nox_gui_wol_gameModeString_43BCB0(mode C.short) *C.wchar2_t {

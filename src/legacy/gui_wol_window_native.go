@@ -29,7 +29,7 @@ type wolWorldWindows struct {
 	gameColumns      [5]*nox_window
 }
 
-var wolWindows wolWorldWindows
+var wolWindows = (*wolWorldWindows)(unsafe.Pointer(&wolWindowStorage))
 
 var wolServerIcons [2][3][2]*C.nox_video_bag_image_t
 var wolMapIcons [4]*C.nox_video_bag_image_t
@@ -207,9 +207,9 @@ func nox_game_showGameSel_4379F0() C.int {
 	sub_430C30_set_video_max(C.NOX_MAX_WIDTH, C.NOX_MAX_HEIGHT)
 	C.nox_client_setCursorType_477610(0)
 	if legacyAddressableWords.dword_5d4594_815096 != 0 {
-		wolDisconnectedNotice("Kicked", 2616, &legacyAddressableWords.dword_5d4594_815096)
+		wolDisconnectedNotice("Kicked", &legacyAddressableWords.dword_5d4594_815096)
 	} else if legacyAddressableWords.dword_5d4594_815100 != 0 {
-		wolDisconnectedNotice("Timeout", 2623, &legacyAddressableWords.dword_5d4594_815100)
+		wolDisconnectedNotice("Timeout", &legacyAddressableWords.dword_5d4594_815100)
 	}
 	sub_43DE40(C.sub_438770)
 	if sub_44A4A0() != 0 {

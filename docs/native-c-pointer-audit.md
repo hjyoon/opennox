@@ -5255,6 +5255,10 @@ Shared Go uses the live player, object and team services to reset aliases, send 
 
 Rule flag and title lookup and native-width private player registration use the existing Go owners directly. Strict setting flags, title table and private record tests passed, including the retained C ABI and original reference controls.
 
+### Lobby window state and timeout messages
+
+The Go window owner retains native-width WOL window aliases. Timeout and kick messages use the stock localized strings and modal route. Strict WOL window, filter, record and list tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

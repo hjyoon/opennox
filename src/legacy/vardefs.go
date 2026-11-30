@@ -16,16 +16,6 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
-func Get_dword_5d4594_815000() *gui.Window {
-	return asWindow(wolWindows.serverInfo)
-}
-func Get_dword_5d4594_814996() *gui.Window {
-	return asWindow(wolWindows.heading)
-}
-func Get_dword_5d4594_814984() *gui.Window {
-	return asWindow(wolWindows.mapPanel)
-}
-
 //export sub_435F60
 func sub_435F60() C.int {
 	return C.int(toggleConsoleInfo435F60())
@@ -84,13 +74,6 @@ func Get_dword_5d4594_1062452() *gui.Window {
 func Get_nox_alloc_magicEnt_1569668() unsafe.Pointer {
 	return legacyPointers.magicEntityAllocator
 }
-func Get_nox_wol_wnd_world_814980() *gui.Window {
-	return asWindow(wolWindows.root)
-}
-
-func Get_dword_5d4594_815004() *gui.Window {
-	return asWindow(wolWindows.serverDetails)
-}
 
 func Set_nox_alloc_screenParticles_806044(v unsafe.Pointer) {
 	legacyPointers.screenParticleAllocator = v
@@ -115,9 +98,6 @@ func Set_dword_5d4594_1548532(v unsafe.Pointer) {
 	legacyPointers.lastFlagStart = v
 }
 
-func Set_qword_5d4594_814956(v uint64) {
-	wolConnectDeadline = v
-}
 func Set_nox_alloc_magicEnt_1569668(v unsafe.Pointer) {
 	legacyPointers.magicEntityAllocator = v
 }

@@ -1,12 +1,11 @@
 package legacy
 
-import "C"
-
 import (
 	"encoding/binary"
-	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
+
+	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 func clientProgressPacket(op netmsg.Op, data []byte) (int, bool) {
@@ -30,34 +29,34 @@ func clientProgressPacket(op netmsg.Op, data []byte) (int, bool) {
 	if len(data) < size {
 		return 0, true
 	}
-	if op != netmsg.MSG_REPORT_SPELL_STAT && nox_client_isConnected_43C700() == 0 {
+	if op != netmsg.MSG_REPORT_SPELL_STAT && !Nox_client_isConnected() {
 		return size, true
 	}
 	switch op {
 	case netmsg.MSG_REPORT_EXPERIENCE:
-		sub_467440(C.int(binary.LittleEndian.Uint32(data[1:5])))
+		*memmap.PtrInt32(0x5D4594, 1062544) = int32(binary.LittleEndian.Uint32(data[1:5]))
 	case netmsg.MSG_REPORT_SPELL_AWARD:
 		flags := data[3]
-		nox_xxx_netSpellRewardCli_45CFE0(C.int(data[1]), C.int(data[2]), C.int(flags&0x7f), C.int(flags>>7))
+		applyClientSpellReward(int32(data[1]), int32(data[2]), int32(flags&0x7f), int32(flags>>7))
 	case netmsg.MSG_REPORT_ABILITY_AWARD:
 		flags := data[2]
-		clientAbilityReward(C.int(data[1]), C.int(flags&0x7f), flags&0x80 != 0)
+		clientAbilityReward(int32(data[1]), int32(flags&0x7f), flags&0x80 != 0)
 	case netmsg.MSG_REPORT_ABILITY_STATE:
-		sub_461090(C.int(data[1]), C.int(data[2]))
+		setClientAbilityAvailability(int32(data[1]), int32(data[2]))
 	case netmsg.MSG_REPORT_ACTIVE_ABILITIES:
-		sub_461120(C.int(data[1]), C.int(data[2]))
+		setClientAbilityActive(int32(data[1]), int32(data[2]))
 	case netmsg.MSG_REPORT_GUIDE_AWARD:
-		nox_xxx_netGuideRewardCli_45D140(C.int(data[1]), C.int(data[2]&0x7f))
+		clientGuideRewardCall45D140(int32(data[1]), int32(data[2]&0x7f))
 	case netmsg.MSG_CHAPTER_END:
-		nox_client_lockScreenBriefing_450160(C.int(data[1]), C.int(data[2]), 0)
+		Nox_client_lockScreenBriefing_450160(int(data[1]), int(data[2]), 0)
 	case netmsg.MSG_RESET_ABILITIES:
-		sub_4610D0(C.uchar(data[1]))
+		resetClientAbilityAvailability(data[1])
 	case netmsg.MSG_REPORT_CREATURE_CMD:
-		sub_4C1CA0(C.int(data[1]))
+		setSummonCommand(int32(data[1]))
 	case netmsg.MSG_REPORT_SPELL_STAT:
-		sub_460EB0(C.int(binary.LittleEndian.Uint32(data[1:5])), C.char(data[5]))
+		setClientSpellFlash(int32(binary.LittleEndian.Uint32(data[1:5])), data[5])
 	default:
-		nox_xxx_mapGenClientText_4A9D00((*C.uchar)(unsafe.Pointer(&data[0])))
+		drawMapgenProgress(data[:size])
 	}
 	return size, true
 }

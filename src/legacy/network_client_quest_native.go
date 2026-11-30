@@ -1,16 +1,11 @@
 package legacy
 
-/*
-#include "client__gui__guiggovr.h"
-#include "cgo_const.h"
-*/
-import "C"
-
 import (
 	"encoding/binary"
-	"unsafe"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 var clientQuestPacketSizes = [...]uint8{
@@ -41,17 +36,17 @@ func clientQuestPacket(data []byte) int {
 		clientQuestFireBurst(data)
 		return size
 	}
-	connected := nox_client_isConnected_43C700() != 0
+	connected := Nox_client_isConnected()
 	if subtype >= 12 && subtype <= 14 {
 		if connected {
-			packet := (*C.nox_cgo_const_uchar)(unsafe.Pointer(&data[0]))
+			packet := &data[0]
 			switch subtype {
 			case 12:
-				nox_xxx_clientQuestWinScreen_450770(packet)
+				questWinCall450770(packet)
 			case 13:
-				nox_client_showQuestBriefing2_450980(packet, C.int(data[4]&1))
+				questStageBriefingCall450980(packet, int32(data[4]&1))
 			case 14:
-				nox_client_showQuestBriefing_450A30(packet, 1)
+				questStartBriefingCall450A30(packet, 1)
 			}
 		}
 		Set_nox_client_gui_flag_1556112(0)
@@ -63,63 +58,62 @@ func clientQuestPacket(data []byte) int {
 	word := func(index int) uint16 { return binary.LittleEndian.Uint16(data[index : index+2]) }
 	switch subtype {
 	case 0:
-		if g2ServerGame(1) {
-			sub_460380()
-			nox_xxx_cliPrepareGameplay1_460E60()
-			path := (*C.char)(memmap.PtrOff(0x85B3FC, 10984))
-			sub_41CC00(path)
-			nox_xxx_plrLoad_41A480(path)
+		if noxflags.HasGame(noxflags.GameHost) {
+			Sub_460380()
+			Nox_xxx_cliPrepareGameplay1_460E60()
+			path := alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, 10984)))
+			Sub_41CC00(path)
+			loadClientSaveHeader(path)
 		}
-		nox_xxx_cliShowHideTubes_470AA0(1)
-		sub_48D4A0()
-		nox_xxx_cliPrepareGameplay2_4721D0()
-		sub_4705B0()
+		setClientTubeVisibility(1)
+		clearClientVoteOverlay()
+		rebuildClientMeters()
+		clientRankSetModeClosed()
 	case 1:
-		nox_xxx_clientPlaySoundSpecial_452D80(1008, 100)
-		if player := nox_common_playerInfoGetByID_417040(int32(word(2))); player != nil && !g2ServerGame(1) {
-			player.field_4792 = 1
+		Nox_xxx_clientPlaySoundSpecial_452D80(1008, 100)
+		if player := lookupPlayerByNetCode417040(uint32(word(2))); player != nil && !noxflags.HasGame(noxflags.GameHost) {
+			player.Field4792 = 1
 		}
 	case 2:
-		sub_49B4B0((*C.ushort)(unsafe.Pointer(&data[0])))
+		showQuestGameOver(&data[0])
 	case 4:
 		code := word(3)
-		if player := nox_common_playerInfoGetByID_417040(int32(code)); player != nil {
-			p := asPlayerS(player)
-			p.QuestClientRank = p.QuestClientRank&^255 | uint32(data[2])
+		if player := lookupPlayerByNetCode417040(uint32(code)); player != nil {
+			player.QuestClientRank = player.QuestClientRank&^255 | uint32(data[2])
 		}
 		if uint32(code) == uint32(ClientPlayerNetCode()) {
-			sub_463420(C.int(data[2]))
+			*memmap.PtrUint32(0x5D4594, 1050012) = uint32(data[2])
 		}
 	case 15:
-		if drawable := nox_xxx_netSpriteByCodeStatic_45A720(int32(word(2))); drawable != nil {
-			drawableEffectBytes(asDrawable(drawable))[0] = 0
+		if drawable := GetClient().Cli().Objs.ByNetCodeStatic(int(word(2))); drawable != nil {
+			drawableEffectBytes(drawable)[0] = 0
 		}
 	case 17:
-		sub_45D320(C.int(word(2)))
+		removeClientBookSpell(int32(word(2)))
 	case 18:
-		nox_xxx_clientQuestDisableAbility_45D4A0(C.int(word(2)))
+		disableClientBookAbility(int32(word(2)))
 	case 19:
-		sub_45D400(C.int(word(2)))
+		removeClientBookGuide(int32(word(2)))
 	case 20:
-		if sub_470580() == 0 {
-			sub_4705B0()
+		if clientRankIsVisible() == 0 {
+			clientRankSetModeClosed()
 		}
 	case 21:
-		if player := nox_common_playerInfoGetByID_417040(int32(word(6))); player != nil {
-			asPlayerS(player).QuestClientDetails = binary.LittleEndian.Uint32(data[2:6])
+		if player := lookupPlayerByNetCode417040(uint32(word(6))); player != nil {
+			player.QuestClientDetails = binary.LittleEndian.Uint32(data[2:6])
 		}
 	case 22, 23:
-		if player := nox_common_playerInfoGetByID_417040(int32(word(3))); player != nil {
-			setPlayerQuestKeyReceived(asPlayerS(player), byte(subtype), data[2])
+		if player := lookupPlayerByNetCode417040(uint32(word(3))); player != nil {
+			setPlayerQuestKeyReceived(player, byte(subtype), data[2])
 		}
 	case 24:
 		serverKeyVisibleRequest(uintptr(data[2]))
 	case 26:
-		nox_xxx_makePointFxCli_499610(C.int(memmap.Int32(0x5D4594, 1200788)), 25, 500, 25, C.int(int16(word(2))), C.int(int16(word(4))))
+		makePointFX499610(memmap.Int32(0x5D4594, 1200788), 25, 500, 25, int32(int16(word(2))), int32(int16(word(4))))
 	case 28:
-		sub_41D1A0(C.int(data[2]))
+		Sub_41D1A0(int(data[2]))
 	case 29:
-		sub_465DE0(C.int(word(2)))
+		updateInventoryPlayerLevel(int32(word(2)))
 	case 33:
 		clientQuestKeyNotice(data)
 	}

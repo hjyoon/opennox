@@ -5999,6 +5999,10 @@ The Go constructor retains the title font, catalog and page resources, player bi
 
 The shared award paths preserve ability state, guide and spell masks, quickbar slot ownership, proximity, and the native spark coordinate and float widths. Stock Wizard and Quest sessions exercised the runtime through acquisition, casting and a stage transition.
 
+### Client packet dispatch and progress payloads
+
+The shared dispatcher retains packet widths, signed controls, payload copies, disconnect guards and native return values. The installed client verified Wizard preferences and trap interactions, then received synchronized summons and pixies and removed them after a real Quest stage change.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

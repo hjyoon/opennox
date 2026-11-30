@@ -31,8 +31,6 @@ var legacyPointers, _ = alloc.New(struct {
 	screenParticleTail      *C.nox_screenParticle
 
 	wolWindowAnimation *C.nox_gui_animation
-	wolChannelHead     *wolChannel
-	wolGameHead        *wolGameListNode
 	wolServerList      C.nox_list_item_t
 
 	cursorCollisionSource *C.nox_object_t

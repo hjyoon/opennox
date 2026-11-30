@@ -15,97 +15,22 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-// The original 32-bit lists use the same field order with four-byte pointers.
-type wolChannel struct {
-	_        [6]uint32
-	State    uint32
-	Messages *wolChannelMessage
-	Count    uint32
-	Next     *wolChannel
-}
-
-type wolChannelMessage struct {
-	Text unsafe.Pointer
-	_    [36]byte
-	Next *wolChannelMessage
-}
-
-type wolGameListNode struct {
-	Data unsafe.Pointer
-	_    [16]byte
-	Next *wolGameListNode
-}
-
 type wolEndpointPort = C.uint16_t
 
-func wolChannelHead() **wolChannel {
-	return &legacyPointers.wolChannelHead
-}
-
-func wolGameListHead() **wolGameListNode {
-	return &legacyPointers.wolGameHead
-}
-
-func wolFreeOwnedRecord(record unsafe.Pointer) {
-	if record != nil && !alloc.TryFreePtr(record) {
-		C.free(record)
-	}
-}
+func init() { wolFreeForeignRecord = func(record unsafe.Pointer) { C.free(record) } }
 
 //export sub_41EC30
-func sub_41EC30() C.int {
-	head := *wolChannelHead()
-	legacyWords.dword_5d4594_529332 = 0
-	legacyWords.dword_5d4594_529336 = 0
-	for channel := head; channel != nil; channel = channel.Next {
-		for message := channel.Messages; message != nil; {
-			next := message.Next
-			wolFreeOwnedRecord(message.Text)
-			wolFreeOwnedRecord(unsafe.Pointer(message))
-			message = next
-		}
-		channel.Messages = nil
-		channel.Count = 0
-		channel.State = 0
-	}
-	result := sub_41E2F0()
-	if result == 7 {
-		result = sub_41DA70(sub_41E2F0(), 10)
-	}
-	legacyWords.dword_5d4594_529340 = 0
-	return result
-}
+func sub_41EC30() C.int { return C.int(clearWOLChannelMessages()) }
 
 //export sub_41F4B0
-func sub_41F4B0() C.int {
-	for game := *wolGameListHead(); game != nil; {
-		next := game.Next
-		wolFreeOwnedRecord(game.Data)
-		wolFreeOwnedRecord(unsafe.Pointer(game))
-		game = next
-	}
-	legacyPointers.wolGameHead = nil
-	legacyWords.dword_5d4594_531652 = 0
-	legacyWords.dword_5d4594_531656 = 0
-	result := sub_41E2F0()
-	if result == 7 {
-		result = sub_41DA70(sub_41E2F0(), 11)
-	}
-	return result
-}
+func sub_41F4B0() C.int { return C.int(clearWOLGames()) }
 
 //export sub_41F790
 func sub_41F790(name *C.wol_const_char_t) *C.uint32_t {
 	if name == nil {
 		return nil
 	}
-	want := alloc.GoString((*byte)(unsafe.Pointer(name)))
-	for game := *wolGameListHead(); game != nil; game = game.Next {
-		if alloc.GoString((*byte)(unsafe.Add(game.Data, 36))) == want {
-			return (*C.uint32_t)(unsafe.Pointer(game))
-		}
-	}
-	return nil
+	return (*C.uint32_t)(unsafe.Pointer(findWOLGame(alloc.GoString((*byte)(unsafe.Pointer(name))))))
 }
 
 //export sub_41F800

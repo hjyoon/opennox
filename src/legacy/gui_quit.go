@@ -23,14 +23,6 @@ func sub_446380() { Sub_446380() }
 //export sub_445B40
 func sub_445B40() int32 { return int32(Sub_445B40()) }
 
-func Sub_41F4B0() {
-	sub_41F4B0()
-}
-
-func Sub_41EC30() {
-	sub_41EC30()
-}
-
 func Nox_xxx_guiServerOptionsHide_4597E0(v int) {
 	nox_xxx_guiServerOptionsHide_4597E0(C.int(v))
 }

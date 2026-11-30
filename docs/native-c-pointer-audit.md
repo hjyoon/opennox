@@ -5243,6 +5243,10 @@ Go owns the fixed death feed ring, bow and crossbow remapping, console formattin
 
 Shared Go owns the chat window, modal state, party flag and outgoing text packet. The native bridge retains the active-word slot and widget callback signatures. Strict wire tests passed for narrow and wide text, coordinates, and the fixed-length packet fields.
 
+### Lobby message and game list ownership
+
+Typed Go ownership clears owned channel messages and game rows, retains the native free fallback and enqueues the same fixed-width transition words. Native tests passed for pointer-width ownership, queue bounds and live endpoint data.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

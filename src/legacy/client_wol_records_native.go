@@ -12,36 +12,12 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const wolQueueSize = 23
-
 //export sub_41DA10
-func sub_41DA10(index C.int) C.int {
-	offset := uintptr(58132 + 16*int(index))
-	queue := (*[wolQueueSize]uint16)(*memmap.PtrPtr(0x587000, offset))
-	if queue != nil {
-		clear(queue[:])
-		*memmap.PtrUint32(0x587000, offset+4) = 0
-	}
-	return 0
-}
+func sub_41DA10(index C.int) C.int { return C.int(resetWOLQueue(int32(index))) }
 
 //export sub_41DA70
 func sub_41DA70(index C.int, event C.short) C.int {
-	offset := uintptr(58132 + 16*int(index))
-	queue := (*[wolQueueSize]uint16)(*memmap.PtrPtr(0x587000, offset))
-	if queue != nil {
-		count := memmap.PtrUint32(0x587000, offset+4)
-		if *count < wolQueueSize {
-			queue[*count] = uint16(event)
-			(*count)++
-			return 16 * index
-		}
-	}
-	result := sub_41E300(11)
-	if result != 0 {
-		legacyWords.dword_5d4594_2660652 = 0
-	}
-	return C.int(result)
+	return C.int(queueWOLMessage(int32(index), int16(event)))
 }
 
 //export sub_4207E0

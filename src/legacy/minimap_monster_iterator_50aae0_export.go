@@ -7,19 +7,7 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/server"
 )
-
-var minimapMonsterIterator50AAE0 server.MinimapMonsterIterator50AAE0
-
-var minimapMonsterFirstImpl50AAE0 = func() *server.Object {
-	return minimapMonsterIterator50AAE0.First(GetServer().S().Objs.First())
-}
-
-var minimapMonsterNextImpl50AB10 = func() *server.Object {
-	return minimapMonsterIterator50AAE0.Next()
-}
 
 func minimapMonsterFirstExportCall50AAE0() unsafe.Pointer {
 	return unsafe.Pointer(C.nox_xxx_minimapFirstMonster_50AAE0())

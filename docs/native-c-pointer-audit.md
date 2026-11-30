@@ -6019,6 +6019,10 @@ The typed viewport and ray code preserves queue order, the two compositing passe
 
 The shared renderer retains expiration checks, ring traversal, UTF-16 text, shadow offsets, color ordering and native fixture callbacks. The message in the installed Warrior minimap capture matched the previous native build pixel for pixel.
 
+### Minimap geometry, layer and marker clipping
+
+The shared renderer keeps the native wall, door, team and marker ordering and viewport clipping. The installed game exercised nine marker positions, produced 381 changed pixels inside the minimap and zero outside, and restored the previous state. The captured frame was byte-identical to the prior native build.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

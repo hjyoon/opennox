@@ -41,10 +41,6 @@ func Nox_xxx_clientDrawAll_436100_draw_A() {
 	nox_xxx_clientDrawAll_436100_draw_A()
 }
 
-func Nox_xxx_drawMinimapAndLines_4738E0() {
-	nox_xxx_drawMinimapAndLines_4738E0()
-}
-
 func Nox_xxx_clientDrawAll_436100_draw_B() {
 	nox_xxx_clientDrawAll_436100_draw_B()
 }

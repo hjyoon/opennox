@@ -71,17 +71,6 @@ func sub_4DB170(a1_cgo int32, a2 unsafe.Pointer, a3_cgo int32) {
 	Sub_4DB170(a1 != 0, a2, a3)
 }
 
-func Sub_446780() {
-	C.sub_446780()
-}
-func Sub_460660() {
-	C.sub_460660()
-}
-
-func Sub_4AD9B0(a1 int) {
-	C.sub_4AD9B0(C.int(a1))
-}
-
 func Get_sub_4A18E0() unsafe.Pointer {
 	return C.sub_4A18E0
 }

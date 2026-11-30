@@ -214,10 +214,6 @@ func nox_client_player_net_code() C.uint32_t {
 	return C.uint32_t(clientPlayerNetCode)
 }
 
-func Get_dword_5d4594_1046492() unsafe.Pointer {
-	return unsafe.Pointer(serverSharedWindows.options)
-}
-
 //export nox_xxx_playerInitColors_461460
 func nox_xxx_playerInitColors_461460(pl *nox_playerInfo) {
 	asPlayerS(pl).InitColors()

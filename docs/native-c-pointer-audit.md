@@ -5531,6 +5531,10 @@ The typed handlers preserve the raw selections, short mode mask, native widget n
 
 The Go path preserves the signed mode check, team default indices, rule reloads and map application. The strict suite passed, including the native selected-map apply test. The installed host also applied the actual options and entered its match.
 
+### Client cleanup entry points
+
+Message of the day, quickbar drag and in-game options cleanup use the existing Go implementations. The server options getter returns the same native-width live window owner. The strict native window fixtures and installed game teardown passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -5971,6 +5971,10 @@ The typed calls preserve legacy drawable identities, transient ray and spark dis
 
 The shared draw functions preserve spell and ability image selection, signed tint channels, key bindings, localized names, and dynamic window lookup. The installed trap tray matched 886 reference pixels in each set and the Wizard book scenario passed its screen references.
 
+### Quickbar slot input and drag ownership
+
+The typed callbacks retain press and release behavior, modal guards, drag ownership, hit targets, ability readiness and talk bindings. The installed game accepted mouse drops into all three trap sets and kept the main row and reserved slots intact.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

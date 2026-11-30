@@ -10,7 +10,6 @@ import (
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
@@ -81,11 +80,7 @@ func nox_book_anim_start(ref *C.nox_things_imageRef_t) {
 
 //export nox_client_localPlayerHasFlags30
 func nox_client_localPlayerHasFlags30(flags C.uint32_t) C.int {
-	dr := (*C.nox_drawable)(*memmap.PtrPtr(0x852978, 8))
-	if dr != nil && dr.flags30&flags == flags {
-		return 1
-	}
-	return 0
+	return C.int(bool2int(localQuickbarPlayerHasFlag(uint32(flags))))
 }
 
 //export nox_xxx_guiSpellSortFn_45ABC0
@@ -134,27 +129,12 @@ func sub_45D9B0() C.int { return C.int(bookState.reward_active) }
 
 //export nox_xxx_guiSpellTargetClickSet_45D9D0
 func nox_xxx_guiSpellTargetClickSet_45D9D0(id C.int) C.int {
-	if *game2BookU(1047916) != 0 {
-		return 0
-	}
-	*game2BookU(1047916) = uint32(id)
-	*memmap.PtrUint8(0x5D4594, 1047920) = 0
-	C.nox_xxx_setKeybTimeout_4160D0(5)
-	*game2BookU(1047928) = 0
-	*game2BookU(1047924) = 0
-	return 1
+	return C.int(queueQuickbarCast(int32(id), false))
 }
 
 //export nox_xxx_guiSpell_45DA10
 func nox_xxx_guiSpell_45DA10(id C.int) C.int {
-	if *game2BookU(1047916) != 0 {
-		return 0
-	}
-	*game2BookU(1047916) = uint32(id)
-	*memmap.PtrUint8(0x5D4594, 1047920) = 0
-	C.nox_xxx_setKeybTimeout_4160D0(5)
-	*game2BookU(1047924) = 1
-	return 1
+	return C.int(queueQuickbarCast(int32(id), true))
 }
 
 //export nox_client_invokeSpellSlot_45DA50

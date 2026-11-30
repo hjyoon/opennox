@@ -74,15 +74,7 @@ func sub_461160(id C.int) C.int {
 }
 
 //export sub_4611B0
-func sub_4611B0() C.int {
-	id := C.int(quickbarControls.target_ability_id)
-	if id == 0 {
-		return 0
-	}
-	result := nox_xxx_clientSendAbil_45DAF0(id)
-	quickbarControls.target_ability_id, quickbarControls.targeting_ability = 0, 0
-	return result
-}
+func sub_4611B0() C.int { return C.int(cancelQuickbarAbilityTarget()) }
 
 //export nox_xxx_netAbilityRewardCli_4611E0
 func nox_xxx_netAbilityRewardCli_4611E0(id, value C.int, source *C.char) {

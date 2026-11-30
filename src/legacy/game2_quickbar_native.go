@@ -178,39 +178,7 @@ func nox_xxx_spellKeyPackSetSpell_45DC40(data unsafe.Pointer, spell, slot C.int)
 
 //export nox_xxx_bookSpellDrop_45DCA0
 func nox_xxx_bookSpellDrop_45DCA0(spell C.int, flags C.char, x, y C.int, source unsafe.Pointer) C.int {
-	oldSpell := uint16(137)
-	oldFlags := byte(0)
-	trap := g2qTrap()
-	root := nox_quickbar_root(trap)
-	shown := root != nil && C.int(wndIsShown_nox_xxx_wndIsShown_46ACC0(root)) != 0
-	if (shown || nox_xxx_spellPutInBox_45DEB0(trap, spell, x, y) == 0) && source != trap {
-		first := 4
-		if memmap.Uint32(0x5D4594, 1049476) != 0 {
-			first = 0
-		}
-		for i := first; i < 5; i++ {
-			data := g2qExpanded(i)
-			slot := nox_xxx_spellBoxPointToWnd_45DE60(data, x, y)
-			row := g2qRow(data)
-			if slot >= 0 && row != nil {
-				oldSpell = *(*uint16)(unsafe.Add(row, uintptr(8*slot)))
-				oldFlags = *g2qB(row, uintptr(8*slot+4))
-			}
-			if nox_xxx_spellPutInBox_45DEB0(data, spell, x, y) == 0 {
-				continue
-			}
-			if slot >= 0 && row != nil {
-				v := byte(flags)
-				if C.nox_xxx_bookGetSpellDnDType_477670() == 1 {
-					v = byte(g2qFlags(uint32(spell), 0x600))
-				}
-				*g2qB(row, uintptr(8*slot+4)) = v
-			}
-			nox_xxx_updateSpellIcons_45DDF0(data)
-			break
-		}
-	}
-	return C.int(uint32(oldFlags) | (uint32(oldSpell) << 16))
+	return C.int(quickbarDropSpell(int32(spell), byte(flags), int32(x), int32(y), source))
 }
 
 //export nox_xxx_updateSpellIcons_45DDF0
@@ -225,50 +193,17 @@ func nox_xxx_updateSpellIconDir_45DE10(index C.int, data unsafe.Pointer) C.int {
 
 //export nox_xxx_spellBoxPointToWnd_45DE60
 func nox_xxx_spellBoxPointToWnd_45DE60(data unsafe.Pointer, x, y C.int) C.int {
-	for i := C.int(0); i < 5; i++ {
-		w := nox_quickbar_button(data, i)
-		if w != nil && g2qPointIn(w, x, y) {
-			return i
-		}
-	}
-	return -1
+	return C.int(quickbarSlotAtPoint(data, int32(x), int32(y)))
 }
 
 //export nox_xxx_guiSpellSetCursor_45DF60
 func nox_xxx_guiSpellSetCursor_45DF60(spell C.int, flags C.char) C.int {
-	if spell != 0 {
-		g2qSound(766, 100)
-		if byte(flags)&1 == 0 || g2qFlags(uint32(spell), 0x2000) != 0 {
-			*memmap.PtrUint32(0x5D4594, 1047556) = uint32(spell)
-			*memmap.PtrUint32(0x5D4594, 1047928) = 1
-			return 0
-		}
-		C.nox_xxx_guiSpell_45DA10(spell)
-		return 1
-	}
-	*memmap.PtrUint32(0x5D4594, 1047928) = 0
-	return 0
+	return C.int(setQuickbarSpellCursor(int32(spell), byte(flags)))
 }
 
 //export sub_45DFC0
 func sub_45DFC0(ability C.int) C.int {
-	if ability == 0 {
-		quickbarControls.targeting_ability = 0
-		quickbarControls.target_ability_id = 0
-		return 0
-	}
-	word := memmap.Uint32(0x5D4594, 1047764+uintptr(24*ability)+4)
-	if word != 0 {
-		quickbarControls.targeting_ability = 0
-		quickbarControls.target_ability_id = 0
-		C.nox_xxx_clientSendAbil_45DAF0(ability)
-		g2qSound(766, 100)
-		return C.int(word)
-	}
-	quickbarControls.targeting_ability = 1
-	quickbarControls.target_ability_id = C.uint32_t(memmap.Uint32(0x5D4594, 1047764+uintptr(24*ability)))
-	g2qSound(766, 100)
-	return 0
+	return C.int(setQuickbarAbilityCursor(int32(ability)))
 }
 
 //export nox_xxx_clientUpdateButtonRow_45E110
@@ -289,119 +224,12 @@ func sub_45EF40() C.int { return 0 }
 
 //export nox_xxx_quickBarWnd_45EF50
 func nox_xxx_quickBarWnd_45EF50(win *C.nox_window, event C.int, pos C.uint) C.int {
-	data := nox_quickbar_data_for_window(win)
-	player := g2qPlayer()
-	if data == nil {
-		return 0
-	}
-	if C.nox_client_localPlayerHasFlags30(2) != 0 {
-		return 1
-	}
-	slot := C.int(-1)
-	for i := C.int(0); i < 5; i++ {
-		if nox_quickbar_button(data, i) == win {
-			slot = i
-			break
-		}
-	}
-	if slot < 0 {
-		return 0
-	}
-	row := g2qRow(data)
-	if row == nil {
-		return 0
-	}
-	spell := g2qW(row, uintptr(8*slot))
-	x, y := C.int(uint16(pos)), C.int(uint32(pos)>>16)
-	switch event {
-	case 5:
-		if *spell == 0 || memmap.Uint32(0x5D4594, 1047928) != 0 || quickbarControls.targeting_ability != 0 || g2qBlocked() != 0 || (player != nil && game2PlayerClass(player) != 0 && !g2qEnabled(*spell)) {
-			return 1
-		}
-		g2qCaptureSet(win)
-		g2qDragSave(*spell, 2)
-		quickbarControls.drag_source_data = data
-		quickbarControls.drag_source_row = row
-		g2qSound(793, 100)
-		return 1
-	case 6, 7:
-		if g2qCapture() == nil {
-			return 1
-		}
-		target := nox_xxx_spellBoxPointToWnd_45DE60(data, x, y)
-		if g2qBlocked() == 0 && memmap.Uint32(0x5D4594, 1047928) == 0 && quickbarControls.targeting_ability == 0 {
-			if target == slot {
-				quickbarControls.dragged_slot = win
-				if data != g2qTrap() {
-					if player != nil && game2PlayerClass(player) != 0 {
-						if g2qEnabled(*spell) {
-							g2qCursor(*spell, *g2qB(row, uintptr(8*slot+4)))
-							g2qStore(slot)
-						}
-					} else {
-						g2qAbility(*spell)
-						g2qStore(slot)
-					}
-				}
-			} else if target >= 0 {
-				g2qEventSwap(data, slot, target)
-				g2qSound(794, 100)
-				g2qEventUpdate(data)
-			} else {
-				dropped := g2qEventDrop(*spell, *g2qB(row, uintptr(8*slot+4)), x, y, data)
-				replacement := dropped >> 16
-				if replacement == 137 {
-					if !g2qPointRect(x, y) && (quickbarControls.drag_source_row == nil || quickbarControls.drag_source_row == row) {
-						replacement = 0
-						dropped = 0
-					}
-				}
-				if replacement != 137 {
-					*spell = replacement
-					*g2qB(row, uintptr(8*slot+4)) = byte(dropped)
-					if data != g2qTrap() {
-						g2qEventUpdate(data)
-					}
-				}
-			}
-		} else if quickbarControls.targeting_ability != 0 && target < 0 {
-			g2qCancelAbility()
-			quickbarControls.targeting_ability = 0
-		} else if memmap.Uint32(0x5D4594, 1047928) != 0 {
-			if target < 0 {
-				g2qTarget(memmap.Uint32(0x5D4594, 1047556))
-			}
-			*memmap.PtrUint32(0x5D4594, 1047928) = 0
-		}
-		if memmap.Uint32(0x5D4594, 1047928) == 0 && quickbarControls.targeting_ability == 0 {
-			g2qCaptureClear(win)
-			quickbarControls.dragged_slot = nil
-		}
-		g2qDragClear()
-		return 1
-	case 8, 12, 16:
-		return 0
-	default:
-		return 1
-	}
+	return C.int(handleQuickbarSlot(asWindow(win), int(event), uint32(pos)))
 }
 
 //export nox_xxx_clientSwapQuickbarKeys_45F300
 func nox_xxx_clientSwapQuickbarKeys_45F300(data unsafe.Pointer, a, b C.int) {
-	row := g2qRow(data)
-	if row == nil || a < 0 || a >= 5 || b < 0 || b >= 5 {
-		return
-	}
-	p, q := unsafe.Add(row, uintptr(8*a)), unsafe.Add(row, uintptr(8*b))
-	tmp := *(*[8]byte)(p)
-	*(*[8]byte)(p) = *(*[8]byte)(q)
-	*(*[8]byte)(q) = tmp
-	if w := nox_quickbar_button(data, a); w != nil {
-		g2qTooltip(asWindow(w), *g2qW(p, 0))
-	}
-	if w := nox_quickbar_button(data, b); w != nil {
-		g2qTooltip(asWindow(w), *g2qW(q, 0))
-	}
+	swapQuickbarSlots(data, int32(a), int32(b))
 }
 
 //export sub_45F390
@@ -829,118 +657,4 @@ func sub_460A10(data unsafe.Pointer, rows, slots C.int, kind C.char) C.int {
 func sub_460B90(show C.int) C.int {
 	setQuickbarVisible(show != 0)
 	return 1
-}
-
-func g2qCapture() *C.nox_window {
-	if h := game2QuickbarTestHooks; h != nil && h.Capture != nil {
-		return (*C.nox_window)(h.Capture())
-	}
-	return nox_xxx_wndGetCaptureMain_46AE00()
-}
-func g2qCaptureSet(w *C.nox_window) {
-	if h := game2QuickbarTestHooks; h != nil && h.SetCapture != nil {
-		h.SetCapture(unsafe.Pointer(w))
-		return
-	}
-	nox_xxx_wndSetCaptureMain_46ADC0(w)
-}
-func g2qCaptureClear(w *C.nox_window) {
-	if h := game2QuickbarTestHooks; h != nil && h.ClearCapture != nil {
-		h.ClearCapture(unsafe.Pointer(w))
-		return
-	}
-	nox_xxx_wndClearCaptureMain_46ADE0(w)
-}
-func g2qDragSave(spell uint32, kind int32) {
-	if h := game2QuickbarTestHooks; h != nil && h.DragSave != nil {
-		h.DragSave(spell, kind)
-		return
-	}
-	C.nox_xxx_bookSaveSpellForDragDrop_477640(C.int(spell), C.int(kind))
-}
-func g2qDragClear() {
-	if h := game2QuickbarTestHooks; h != nil && h.DragClear != nil {
-		h.DragClear()
-		return
-	}
-	C.nox_xxx_bookSpellDnDclear_477660()
-}
-func g2qBlocked() C.int {
-	if h := game2QuickbarTestHooks; h != nil && h.Blocked != nil {
-		return C.int(h.Blocked())
-	}
-	return C.nox_xxx_get_57AF20()
-}
-func g2qEnabled(spell uint32) bool {
-	if h := game2QuickbarTestHooks; h != nil && h.Enabled != nil {
-		return h.Enabled(spell)
-	}
-	return bool(C.nox_xxx_spellIsEnabled_424B70(C.int(spell)))
-}
-func g2qPointIn(w *C.nox_window, x, y C.int) bool {
-	if h := game2QuickbarTestHooks; h != nil && h.PointIn != nil {
-		return h.PointIn(unsafe.Pointer(w), int32(x), int32(y))
-	}
-	return bool(nox_xxx_wndPointInWnd_46AAB0(w, x, y))
-}
-func g2qPointRect(x, y C.int) bool {
-	if h := game2QuickbarTestHooks; h != nil && h.PointRect != nil {
-		return h.PointRect(int32(x), int32(y))
-	}
-	point := C.int2{field_0: x, field_4: y}
-	return C.nox_xxx_pointInRect_4281F0(&point, (*C.int4)(memmap.PtrOff(0x587000, 133656))) != 0
-}
-func g2qEventDrop(spell uint32, flag byte, x, y C.int, data unsafe.Pointer) uint32 {
-	if h := game2QuickbarTestHooks; h != nil && h.Drop != nil {
-		return h.Drop(spell, flag, int32(x), int32(y), data)
-	}
-	return uint32(nox_xxx_bookSpellDrop_45DCA0(C.int(spell), C.char(flag), x, y, data))
-}
-func g2qTarget(spell uint32) {
-	if h := game2QuickbarTestHooks; h != nil && h.TargetClick != nil {
-		h.TargetClick(spell)
-		return
-	}
-	C.nox_xxx_guiSpellTargetClickSet_45D9D0(C.int(spell))
-}
-func g2qStore(slot C.int) {
-	if h := game2QuickbarTestHooks; h != nil && h.StoreButton != nil {
-		h.StoreButton(int32(slot))
-		return
-	}
-	C.nox_xxx_clientStoreLastButton_45DAD0(slot)
-}
-func g2qAbility(spell uint32) C.int {
-	if h := game2QuickbarTestHooks; h != nil && h.AbilityCursor != nil {
-		return C.int(h.AbilityCursor(spell))
-	}
-	return sub_45DFC0(C.int(spell))
-}
-func g2qCursor(spell uint32, flag byte) C.int {
-	if h := game2QuickbarTestHooks; h != nil && h.SpellCursor != nil {
-		return C.int(h.SpellCursor(spell, flag))
-	}
-	return nox_xxx_guiSpellSetCursor_45DF60(C.int(spell), C.char(flag))
-}
-func g2qEventSwap(data unsafe.Pointer, a, b C.int) {
-	if h := game2QuickbarTestHooks; h != nil && h.EventSwap != nil {
-		h.EventSwap(data, int32(a), int32(b))
-		return
-	}
-	nox_xxx_clientSwapQuickbarKeys_45F300(data, a, b)
-}
-func g2qEventUpdate(data unsafe.Pointer) {
-	if h := game2QuickbarTestHooks; h != nil && h.EventUpdate != nil {
-		h.EventUpdate(data)
-		return
-	}
-	nox_xxx_updateSpellIcons_45DDF0(data)
-}
-
-func g2qCancelAbility() {
-	if h := game2QuickbarTestHooks; h != nil && h.CancelAbility != nil {
-		h.CancelAbility()
-		return
-	}
-	sub_4611B0()
 }

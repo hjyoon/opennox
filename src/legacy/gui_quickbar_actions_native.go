@@ -16,35 +16,9 @@ func quickbarText(key string, line int32) *C.wchar2_t {
 	return nox_strman_loadString_40F1D0(internCStr(key), nil, internCStr(quickbarStringsFile), line)
 }
 
-func quickbarTrapError(key string, line int32) {
-	nox_xxx_printCentered_445490(quickbarText(key, line))
-	nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
-}
-
 //export nox_xxx_spellPutInBox_45DEB0
 func nox_xxx_spellPutInBox_45DEB0(data unsafe.Pointer, spell, x, y C.int) C.int {
-	slot := nox_xxx_spellBoxPointToWnd_45DE60(data, x, y)
-	if slot < 0 {
-		return 0
-	}
-	if data == g2qTrap() {
-		if !bool(nox_xxx_spellCanUseInTrap_424BF0(int32(spell))) {
-			quickbarTrapError("RestrictedTrapSpell", 496)
-			return 0
-		}
-		row := unsafe.Pointer(nox_quickbar_selected_row(data))
-		if row == nil {
-			return 0
-		}
-		for i := range 3 {
-			if *g2qW(row, 8*uintptr(i)) == uint32(spell) {
-				quickbarTrapError("OneSpellPerTrap", 504)
-				return 0
-			}
-		}
-	}
-	nox_xxx_spellKeyPackSetSpell_45DC40(data, spell, slot)
-	return 1
+	return C.int(putQuickbarSpellInBox(data, int32(spell), int32(x), int32(y)))
 }
 
 //export nox_client_buildTrap_45E040

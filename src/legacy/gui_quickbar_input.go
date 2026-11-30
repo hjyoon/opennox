@@ -1,0 +1,386 @@
+package legacy
+
+import (
+	"unsafe"
+
+	spelllib "github.com/opennox/libs/spell"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+)
+
+func quickbarDropSpell(spell int32, flags byte, x, y int32, source unsafe.Pointer) int32 {
+	oldSpell := uint16(137)
+	oldFlags := byte(0)
+	trap := g2qTrap()
+	root := quickbarRoot(trap)
+	shown := root != nil && root.GetFlags().IsHidden()
+	if (shown || putQuickbarSpellInBox(trap, spell, x, y) == 0) && source != trap {
+		first := 4
+		if memmap.Uint32(0x5D4594, 1049476) != 0 {
+			first = 0
+		}
+		for i := first; i < 5; i++ {
+			data := g2qExpanded(i)
+			slot := quickbarSlotAtPoint(data, x, y)
+			row := quickbarSelectedRow(data)
+			if slot >= 0 && row != nil {
+				oldSpell = *(*uint16)(unsafe.Add(row, uintptr(8*slot)))
+				oldFlags = *g2qB(row, uintptr(8*slot+4))
+			}
+			if putQuickbarSpellInBox(data, spell, x, y) == 0 {
+				continue
+			}
+			if slot >= 0 && row != nil {
+				v := flags
+				if Nox_xxx_bookGetSpellDnDType_477670() == 1 {
+					v = byte(g2qFlags(uint32(spell), 0x600))
+				}
+				*g2qB(row, uintptr(8*slot+4)) = v
+			}
+			updateQuickbarIcons(data)
+			break
+		}
+	}
+	return int32(uint32(oldFlags) | (uint32(oldSpell) << 16))
+}
+
+func quickbarSlotAtPoint(data unsafe.Pointer, x, y int32) int32 {
+	for i := int32(0); i < 5; i++ {
+		w := quickbarButton(data, i)
+		if w != nil && g2qPointIn(w, x, y) {
+			return i
+		}
+	}
+	return -1
+}
+
+func setQuickbarSpellCursor(spell int32, flags byte) int32 {
+	if spell != 0 {
+		g2qSound(766, 100)
+		if flags&1 == 0 || g2qFlags(uint32(spell), 0x2000) != 0 {
+			*memmap.PtrUint32(0x5D4594, 1047556) = uint32(spell)
+			*memmap.PtrUint32(0x5D4594, 1047928) = 1
+			return 0
+		}
+		queueQuickbarCast(spell, true)
+		return 1
+	}
+	*memmap.PtrUint32(0x5D4594, 1047928) = 0
+	return 0
+}
+
+func setQuickbarAbilityCursor(ability int32) int32 {
+	if ability == 0 {
+		quickbarControlStorage.targetingAbility = 0
+		quickbarControlStorage.ability = 0
+		return 0
+	}
+	word := memmap.Uint32(0x5D4594, 1047764+uintptr(24*ability)+4)
+	if word != 0 {
+		quickbarControlStorage.targetingAbility = 0
+		quickbarControlStorage.ability = 0
+		sendQuickbarAbility(ability)
+		g2qSound(766, 100)
+		return int32(word)
+	}
+	quickbarControlStorage.targetingAbility = 1
+	quickbarControlStorage.ability = uint32(memmap.Uint32(0x5D4594, 1047764+uintptr(24*ability)))
+	g2qSound(766, 100)
+	return 0
+}
+
+func handleQuickbarSlot(win *gui.Window, event int, pos uint32) int32 {
+	data := quickbarDataForWindow(win)
+	player := Get_dword_8531A0_2576()
+	if data == nil {
+		return 0
+	}
+	if localQuickbarPlayerHasFlag(2) {
+		return 1
+	}
+	slot := int32(-1)
+	for i := int32(0); i < 5; i++ {
+		if quickbarButton(data, i) == win {
+			slot = i
+			break
+		}
+	}
+	if slot < 0 {
+		return 0
+	}
+	row := quickbarSelectedRow(data)
+	if row == nil {
+		return 0
+	}
+	spell := g2qW(row, uintptr(8*slot))
+	x, y := int32(uint16(pos)), int32(pos>>16)
+	switch event {
+	case 5:
+		if *spell == 0 || memmap.Uint32(0x5D4594, 1047928) != 0 || quickbarControlStorage.targetingAbility != 0 || g2qBlocked() != 0 || (player != nil && player.PlayerClass() != 0 && !g2qEnabled(*spell)) {
+			return 1
+		}
+		g2qCaptureSet(win)
+		g2qDragSave(*spell, 2)
+		quickbarControlStorage.dragSourceData = data
+		quickbarControlStorage.dragSourceRow = row
+		g2qSound(793, 100)
+		return 1
+	case 6, 7:
+		if g2qCapture() == nil {
+			return 1
+		}
+		target := quickbarSlotAtPoint(data, x, y)
+		if g2qBlocked() == 0 && memmap.Uint32(0x5D4594, 1047928) == 0 && quickbarControlStorage.targetingAbility == 0 {
+			if target == slot {
+				quickbarControlStorage.draggedSlot = win
+				if data != g2qTrap() {
+					if player != nil && player.PlayerClass() != 0 {
+						if g2qEnabled(*spell) {
+							g2qCursor(*spell, *g2qB(row, uintptr(8*slot+4)))
+							g2qStore(slot)
+						}
+					} else {
+						g2qAbility(*spell)
+						g2qStore(slot)
+					}
+				}
+			} else if target >= 0 {
+				g2qEventSwap(data, slot, target)
+				g2qSound(794, 100)
+				g2qEventUpdate(data)
+			} else {
+				dropped := g2qEventDrop(*spell, *g2qB(row, uintptr(8*slot+4)), x, y, data)
+				replacement := dropped >> 16
+				if replacement == 137 {
+					if !g2qPointRect(x, y) && (quickbarControlStorage.dragSourceRow == nil || quickbarControlStorage.dragSourceRow == row) {
+						replacement = 0
+						dropped = 0
+					}
+				}
+				if replacement != 137 {
+					*spell = replacement
+					*g2qB(row, uintptr(8*slot+4)) = byte(dropped)
+					if data != g2qTrap() {
+						g2qEventUpdate(data)
+					}
+				}
+			}
+		} else if quickbarControlStorage.targetingAbility != 0 && target < 0 {
+			g2qCancelAbility()
+			quickbarControlStorage.targetingAbility = 0
+		} else if memmap.Uint32(0x5D4594, 1047928) != 0 {
+			if target < 0 {
+				g2qTarget(memmap.Uint32(0x5D4594, 1047556))
+			}
+			*memmap.PtrUint32(0x5D4594, 1047928) = 0
+		}
+		if memmap.Uint32(0x5D4594, 1047928) == 0 && quickbarControlStorage.targetingAbility == 0 {
+			g2qCaptureClear(win)
+			quickbarControlStorage.draggedSlot = nil
+		}
+		g2qDragClear()
+		return 1
+	case 8, 12, 16:
+		return 0
+	default:
+		return 1
+	}
+}
+
+func swapQuickbarSlots(data unsafe.Pointer, a, b int32) {
+	row := quickbarSelectedRow(data)
+	if row == nil || a < 0 || a >= 5 || b < 0 || b >= 5 {
+		return
+	}
+	p, q := unsafe.Add(row, uintptr(8*a)), unsafe.Add(row, uintptr(8*b))
+	tmp := *(*[8]byte)(p)
+	*(*[8]byte)(p) = *(*[8]byte)(q)
+	*(*[8]byte)(q) = tmp
+	if w := quickbarButton(data, a); w != nil {
+		g2qTooltip(w, *g2qW(p, 0))
+	}
+	if w := quickbarButton(data, b); w != nil {
+		g2qTooltip(w, *g2qW(q, 0))
+	}
+}
+
+func g2qCapture() *gui.Window {
+	if h := game2QuickbarTestHooks; h != nil && h.Capture != nil {
+		return (*gui.Window)(h.Capture())
+	}
+	return GetClient().Cli().GUI.Captured()
+}
+func g2qCaptureSet(w *gui.Window) {
+	if h := game2QuickbarTestHooks; h != nil && h.SetCapture != nil {
+		h.SetCapture(unsafe.Pointer(w))
+		return
+	}
+	w.Capture(true)
+}
+func g2qCaptureClear(w *gui.Window) {
+	if h := game2QuickbarTestHooks; h != nil && h.ClearCapture != nil {
+		h.ClearCapture(unsafe.Pointer(w))
+		return
+	}
+	w.Capture(false)
+}
+func g2qDragSave(spell uint32, kind int32) {
+	if h := game2QuickbarTestHooks; h != nil && h.DragSave != nil {
+		h.DragSave(spell, kind)
+		return
+	}
+	Nox_xxx_bookSaveSpellForDragDrop_477640(int(int32(spell)), int(kind))
+}
+func g2qDragClear() {
+	if h := game2QuickbarTestHooks; h != nil && h.DragClear != nil {
+		h.DragClear()
+		return
+	}
+	Nox_xxx_bookSpellDnDclear_477660()
+}
+func g2qBlocked() int32 {
+	if h := game2QuickbarTestHooks; h != nil && h.Blocked != nil {
+		return int32(h.Blocked())
+	}
+	return int32(Nox_xxx_get_57AF20())
+}
+func g2qEnabled(spell uint32) bool {
+	if h := game2QuickbarTestHooks; h != nil && h.Enabled != nil {
+		return h.Enabled(spell)
+	}
+	return GetServer().S().Spells.DefByInd(spelllib.ID(int32(spell))).IsEnabled()
+}
+func g2qPointIn(w *gui.Window, x, y int32) bool {
+	if h := game2QuickbarTestHooks; h != nil && h.PointIn != nil {
+		return h.PointIn(unsafe.Pointer(w), int32(x), int32(y))
+	}
+	return quickbarWindowContains(w, x, y)
+}
+func g2qPointRect(x, y int32) bool {
+	if h := game2QuickbarTestHooks; h != nil && h.PointRect != nil {
+		return h.PointRect(int32(x), int32(y))
+	}
+	point := ntype.Point32{X: x, Y: y}
+	return guiGeometryPointInRect4281F0(&point, memmap.PtrT[[4]int32](0x587000, 133656)) != 0
+}
+func g2qEventDrop(spell uint32, flag byte, x, y int32, data unsafe.Pointer) uint32 {
+	if h := game2QuickbarTestHooks; h != nil && h.Drop != nil {
+		return h.Drop(spell, flag, int32(x), int32(y), data)
+	}
+	return uint32(quickbarDropSpell(int32(spell), flag, x, y, data))
+}
+func g2qTarget(spell uint32) {
+	if h := game2QuickbarTestHooks; h != nil && h.TargetClick != nil {
+		h.TargetClick(spell)
+		return
+	}
+	queueQuickbarCast(int32(spell), false)
+}
+func g2qStore(slot int32) {
+	if h := game2QuickbarTestHooks; h != nil && h.StoreButton != nil {
+		h.StoreButton(int32(slot))
+		return
+	}
+	storeLastQuickbarButton(slot)
+}
+func g2qAbility(spell uint32) int32 {
+	if h := game2QuickbarTestHooks; h != nil && h.AbilityCursor != nil {
+		return int32(h.AbilityCursor(spell))
+	}
+	return setQuickbarAbilityCursor(int32(spell))
+}
+func g2qCursor(spell uint32, flag byte) int32 {
+	if h := game2QuickbarTestHooks; h != nil && h.SpellCursor != nil {
+		return int32(h.SpellCursor(spell, flag))
+	}
+	return setQuickbarSpellCursor(int32(spell), flag)
+}
+func g2qEventSwap(data unsafe.Pointer, a, b int32) {
+	if h := game2QuickbarTestHooks; h != nil && h.EventSwap != nil {
+		h.EventSwap(data, int32(a), int32(b))
+		return
+	}
+	swapQuickbarSlots(data, a, b)
+}
+func g2qEventUpdate(data unsafe.Pointer) {
+	if h := game2QuickbarTestHooks; h != nil && h.EventUpdate != nil {
+		h.EventUpdate(data)
+		return
+	}
+	updateQuickbarIcons(data)
+}
+
+func g2qCancelAbility() {
+	if h := game2QuickbarTestHooks; h != nil && h.CancelAbility != nil {
+		h.CancelAbility()
+		return
+	}
+	cancelQuickbarAbilityTarget()
+}
+
+func putQuickbarSpellInBox(data unsafe.Pointer, spell, x, y int32) int32 {
+	slot := quickbarSlotAtPoint(data, x, y)
+	if slot < 0 {
+		return 0
+	}
+	if data == g2qTrap() {
+		if !GetServer().S().Spells.CanUseInTraps(spelllib.ID(spell)) {
+			quickbarTrapError("RestrictedTrapSpell")
+			return 0
+		}
+		row := quickbarSelectedRow(data)
+		if row == nil {
+			return 0
+		}
+		for i := range 3 {
+			if *g2qW(row, 8*uintptr(i)) == uint32(spell) {
+				quickbarTrapError("OneSpellPerTrap")
+				return 0
+			}
+		}
+	}
+	quickbarSetSpell45DC40(data, spell, slot)
+	return 1
+}
+
+func quickbarTrapError(key string) {
+	printCenteredText445490(quickbarLocalizedText(key))
+	Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
+}
+
+func quickbarWindowContains(win *gui.Window, x, y int32) bool {
+	pos, size := win.GlobalPos(), win.Size()
+	left, top := int32(pos.X), int32(pos.Y)
+	return x >= left && x <= left+int32(size.X) && y >= top && y <= top+int32(size.Y)
+}
+
+func localQuickbarPlayerHasFlag(flags uint32) bool {
+	drawable := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
+	return drawable != nil && uint32(drawable.ObjFlags)&flags == flags
+}
+
+func queueQuickbarCast(id int32, immediate bool) int32 {
+	if *game2BookU(1047916) != 0 {
+		return 0
+	}
+	*game2BookU(1047916) = uint32(id)
+	*memmap.PtrUint8(0x5D4594, 1047920) = 0
+	InputSetKeyTimeoutLegacy(5)
+	if !immediate {
+		*game2BookU(1047928) = 0
+	}
+	*game2BookU(1047924) = uint32(bool2int(immediate))
+	return 1
+}
+
+func cancelQuickbarAbilityTarget() int32 {
+	state := quickbarControlStorage
+	if state.ability == 0 {
+		return 0
+	}
+	result := sendQuickbarAbility(int32(state.ability))
+	state.ability, state.targetingAbility = 0, 0
+	return result
+}

@@ -30,6 +30,7 @@ type Chat struct {
 	users    map[string]string
 	messages []ChatMessage
 	newNames bool
+	queries  map[string]chan *irc.Message
 }
 
 type ChatMessage struct {
@@ -38,6 +39,7 @@ type ChatMessage struct {
 	To       string // empty for a public message
 	Text     string
 	Action   bool
+	Page     bool
 }
 
 type ChatSnapshot struct {
@@ -187,11 +189,15 @@ func (ch *Chat) RefreshUsers(ctx context.Context) error {
 	return ch.client.writeCommands(ctx, "NAMES "+id)
 }
 
+func validChatText(text string) bool {
+	return text != "" && len(text) <= 400 && !strings.ContainsAny(text, "\r\n\x00\x01")
+}
+
 // Send sends normal chat or a CTCP ACTION. A nonempty recipient selects a
 // private message to that nickname.
 func (ch *Chat) Send(ctx context.Context, recipient, text string, action bool) error {
 	text = strings.TrimSpace(text)
-	if text == "" || len(text) > 400 || strings.ContainsAny(text, "\r\n\x00\x01") {
+	if !validChatText(text) {
 		return errors.New("invalid Westwood Online chat message")
 	}
 	target := ch.currentChannel()
@@ -271,6 +277,16 @@ func (ch *Chat) receive(msg *irc.Message) {
 			nick, _, _ := strings.Cut(strings.TrimLeft(user, "~&@%+"), "!")
 			ch.addUser(nick)
 		}
+	case "389", "398", "421", "461":
+		ch.receiveQuery(msg)
+	case "PAGE":
+		if own || !ValidLoginName(name) || len(msg.Params) == 0 {
+			return
+		}
+		text := msg.Params[len(msg.Params)-1]
+		if validChatText(text) {
+			ch.appendMessage(ChatMessage{From: name, Text: strings.ToValidUTF8(text, "\uFFFD"), Page: true})
+		}
 	case "PRIVMSG":
 		if own || !ValidLoginName(name) || len(msg.Params) < 2 {
 			return
@@ -284,7 +300,7 @@ func (ch *Chat) receive(msg *irc.Message) {
 		if action {
 			text = strings.TrimSuffix(strings.TrimPrefix(text, "\x01ACTION "), "\x01")
 		}
-		if text == "" || len(text) > 400 || strings.ContainsAny(text, "\r\n\x00\x01") {
+		if !validChatText(text) {
 			return
 		}
 		line := ChatMessage{From: name, Text: strings.ToValidUTF8(text, "\uFFFD"), Action: action}

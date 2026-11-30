@@ -39,19 +39,24 @@ func (st *westwoodOnlineScreen) withCountry(next func()) {
 		next()
 		return
 	}
+	st.dialog = newWestwoodCountryDialog(st.closeAccountDialog, func(country int) {
+		st.profiles.Country = country
+		st.saveProfiles()
+		next()
+	})
+	if st.dialog == nil {
+		st.message(st.root, "Wol.c:Unknownerror")
+	}
+}
+
+func newWestwoodCountryDialog(close func(), choose func(int)) *gui.Window {
 	// GAME.EXE 4B5770 centers locale.wnd and fills it with localized names.
 	const localeFile = "locale.c"
-	dialog := nox_new_window_from_file("locale.wnd", nil)
+	dialog := newWestwoodModal("locale.wnd", 1981, 1985)
 	if dialog == nil {
-		st.message(st.root, "Wol.c:Unknownerror")
-		return
+		return nil
 	}
 	list := dialog.ChildByID(1981)
-	if list == nil || dialog.ShowModal() != 0 || dialog.StackPush() != 0 {
-		dialog.Destroy()
-		st.message(st.root, "Wol.c:Unknownerror")
-		return
-	}
 	dialog.SetPos(image.Pt(245, 163))
 	westwoodScrollbar(dialog, list, 1983, 1984, 1982)
 	var countries []westwoodCountry
@@ -64,8 +69,7 @@ func (st *westwoodOnlineScreen) withCountry(next func()) {
 		gui.AddScrollListBoxLine(list, country.name)
 	}
 	list.Func94(gui.AsWindowEvent(0x4013, 0, 0))
-	st.dialog = dialog
-	dialog.SetFunc93(st.key)
+	dialog.SetFunc93(westwoodDialogKey(close))
 	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		switch ev := ev.(type) {
 		case *WindowEvent0x4005:
@@ -75,16 +79,15 @@ func (st *westwoodOnlineScreen) withCountry(next func()) {
 				i := gui.EventRespInt(list.Func94(gui.AsWindowEvent(0x4014, 0, 0)))
 				if i >= 0 && i < len(countries) {
 					clientPlaySoundSpecial(sound.SoundShellClick, 100)
-					st.profiles.Country = countries[i].id
-					st.saveProfiles()
-					st.closeAccountDialog()
-					next()
+					close()
+					choose(countries[i].id)
 				}
 			}
 		}
 		return nil
 	})
 	list.Focus()
+	return dialog
 }
 
 func (st *westwoodOnlineScreen) showRegistration() {
@@ -164,7 +167,7 @@ func (st *westwoodOnlineScreen) showRegistration() {
 }
 
 func (st *westwoodOnlineScreen) closeAccountDialog() {
-	st.dialog.Destroy()
+	closeWestwoodModal(st.dialog)
 	st.dialog = nil
 	gui.FocusMainBg()
 }

@@ -42,7 +42,7 @@ type westwoodOnlineScreen struct {
 	authenticate               westwoodAuthenticator
 }
 
-type westwoodAuthenticator func(context.Context, westwoodProfile, int) westwoodLoginResult
+type westwoodAuthenticator func(context.Context, westwoodProfile, int, westwoodChatOptions) westwoodLoginResult
 
 type westwoodLoginResult struct {
 	client *xwis.Client
@@ -214,7 +214,7 @@ func (st *westwoodOnlineScreen) login() {
 			transferred := false
 			if !st.slideOut(func() {
 				transferred = true
-				if !openWestwoodLobby(profile.Name, result.client) {
+				if !openWestwoodLobby(profile, st.profiles, st.profilePath, result.client) {
 					closeWestwoodAccount(result.client)
 					showWestwoodOnline()
 				}
@@ -250,7 +250,7 @@ func (st *westwoodOnlineScreen) startLogin(parent *gui.Window, profile westwoodP
 		attempt.legacyDialog = nox_gui_curDialog_830224
 	}
 	st.attempt = attempt
-	attempt.cancel, attempt.result = requestWestwoodLogin(st.authenticate, profile, st.profiles.Country)
+	attempt.cancel, attempt.result = requestWestwoodLogin(st.authenticate, profile, st.profiles.Country, st.profiles.Chat)
 	attempt.finish = func(result westwoodLoginResult) {
 		if result.err == nil {
 			done(result)
@@ -312,12 +312,12 @@ func (st *westwoodOnlineScreen) finishLogin(attempt *westwoodLoginAttempt, resul
 	attempt.finish(result)
 }
 
-func requestWestwoodLogin(authenticate westwoodAuthenticator, profile westwoodProfile, country int) (context.CancelFunc, <-chan westwoodLoginResult) {
+func requestWestwoodLogin(authenticate westwoodAuthenticator, profile westwoodProfile, country int, options westwoodChatOptions) (context.CancelFunc, <-chan westwoodLoginResult) {
 	ctx, cancel := context.WithCancel(context.Background())
 	result := make(chan westwoodLoginResult)
 	go func() {
 		attemptCtx, stop := context.WithTimeout(ctx, 12*time.Second)
-		reply := authenticate(attemptCtx, profile, country)
+		reply := authenticate(attemptCtx, profile, country, options)
 		stop()
 		select {
 		case result <- reply:
@@ -330,18 +330,25 @@ func requestWestwoodLogin(authenticate westwoodAuthenticator, profile westwoodPr
 	return cancel, result
 }
 
-func authenticateWestwoodLogin(ctx context.Context, profile westwoodProfile, country int) westwoodLoginResult {
+func authenticateWestwoodLogin(ctx context.Context, profile westwoodProfile, country int, options westwoodChatOptions) westwoodLoginResult {
 	cli, err := xwis.NewAccountClient(ctx, profile.Name, profile.Token)
 	if err != nil {
 		return westwoodLoginResult{err: err}
 	}
-	if country > 0 && country <= len(westwoodCountryIDs)+1 {
-		if err := cli.SetLocale(ctx, country); err != nil {
-			_ = cli.Close()
-			return westwoodLoginResult{err: err}
-		}
+	if err := setWestwoodChatOptions(ctx, cli, country, options); err != nil {
+		_ = cli.Close()
+		return westwoodLoginResult{err: err}
 	}
 	return westwoodLoginResult{client: cli}
+}
+
+func setWestwoodChatOptions(ctx context.Context, cli *xwis.Client, country int, options westwoodChatOptions) error {
+	if country > 0 && country <= len(westwoodCountryIDs)+1 {
+		if err := cli.SetLocale(ctx, country); err != nil {
+			return err
+		}
+	}
+	return cli.Chat().SetFindPage(ctx, !options.HideFromFind, !options.IgnorePages)
 }
 
 func closeWestwoodAccount(cli *xwis.Client) {

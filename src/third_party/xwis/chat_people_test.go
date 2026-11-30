@@ -1,0 +1,63 @@
+package xwis
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"net"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/require"
+)
+
+func TestFindAndPageOnAccountConnection(t *testing.T) {
+	conn, peer := net.Pipe()
+	t.Cleanup(func() { _ = conn.Close(); _ = peer.Close() })
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	deadline, _ := ctx.Deadline()
+	require.NoError(t, peer.SetDeadline(deadline))
+	client := &Client{login: "TestNox", c: conn, w: newWriter(conn), r: newReader(conn), stop: make(chan struct{}), done: make(chan struct{})}
+	chat := &Chat{client: client}
+	client.chat = chat
+	go client.readLoop()
+
+	steps := []struct{ command, response string }{
+		{"SETOPT 16,33", ""},
+		{"FINDUSEREX alice 0", ":server 398 TestNox 0 :#Lob_37_1,0\r\n"},
+		{"FINDUSEREX noone 0", ":server 398 TestNox 1 :\r\n"},
+		{"PAGE alice :Meet in Ix", ":Alice!w@host PAGE :See you there\r\n:server 389 TestNox 0 :\r\n"},
+		{"PAGE bob :Hello", ":server 421 TestNox PAGE :Unknown Command\r\n"},
+	}
+	result := make(chan error, 1)
+	go func() {
+		reader := newReader(peer)
+		for _, step := range steps {
+			line, err := reader.ReadLine()
+			if err != nil || line != step.command {
+				result <- fmt.Errorf("got %q, want %q: %v", line, step.command, err)
+				return
+			}
+			if _, err := io.WriteString(peer, step.response); err != nil {
+				result <- err
+				return
+			}
+		}
+		result <- nil
+	}()
+
+	require.NoError(t, chat.SetFindPage(ctx, false, true))
+	room, err := chat.FindUser(ctx, "Alice")
+	require.NoError(t, err)
+	require.Equal(t, "#Lob_37_1", room)
+	_, err = chat.FindUser(ctx, "NoOne")
+	require.ErrorIs(t, err, ErrChatUserUnavailable)
+	require.ErrorIs(t, chat.Page(ctx, "0", "Hello"), ErrChatUserUnavailable)
+	require.ErrorIs(t, chat.Page(ctx, "Alice", "Hello\r\nQUIT"), ErrChatUserUnavailable)
+	require.NoError(t, chat.Page(ctx, "Alice", "Meet in Ix"))
+	require.ErrorIs(t, chat.Page(ctx, "Bob", "Hello"), ErrChatQueryUnavailable)
+	require.NoError(t, <-result)
+	state, _ := chat.Snapshot(^uint64(0))
+	require.Equal(t, []ChatMessage{{Sequence: 1, From: "Alice", Text: "See you there", Page: true}}, state.Messages)
+}

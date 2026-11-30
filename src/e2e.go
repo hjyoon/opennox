@@ -9622,7 +9622,7 @@ func (sc *e2eScenario) Load(path string) {
 				st.profiles.Country = 1
 				gui.SetEntryFieldValue(st.name, "TestNox")
 				gui.SetEntryFieldValue(st.password, "Fixture1")
-				st.authenticate = func(context.Context, westwoodProfile, int) westwoodLoginResult {
+				st.authenticate = func(context.Context, westwoodProfile, int, westwoodChatOptions) westwoodLoginResult {
 					return westwoodLoginResult{}
 				}
 			})

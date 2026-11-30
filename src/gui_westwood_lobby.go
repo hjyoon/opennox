@@ -20,6 +20,8 @@ import (
 
 const (
 	westwoodLobbyState  = gui.StateID(1900)
+	westwoodLobbyFind   = 1902
+	westwoodLobbyOpts   = 1904
 	westwoodLobbyGames  = 1905
 	westwoodLobbyClans  = 1926
 	westwoodLobbyLadder = 1927
@@ -28,13 +30,14 @@ const (
 var winWestwoodLobby *westwoodLobbyScreen
 
 type westwoodLobbyScreen struct {
-	root   *gui.Window
-	anim   *gui.Anim
-	client *xwis.Client
-	chat   *xwis.Chat
-	name   string
-	rooms  []xwis.Room
-	wait   *gui.Window
+	root, dialog, locale, wait *gui.Window
+	anim                       *gui.Anim
+	client                     *xwis.Client
+	chat                       *xwis.Chat
+	profile                    westwoodProfile
+	profiles                   westwoodProfiles
+	profilePath                string
+	rooms                      []xwis.Room
 
 	channel, lastChannel, recipient string
 	users                           []string
@@ -47,7 +50,8 @@ type westwoodLobbyRequest struct {
 	cancel context.CancelFunc
 	result <-chan westwoodLobbyResult
 	wait   strman.ID
-	next   func()
+	dialog *gui.Window
+	finish func(error)
 }
 
 type westwoodLobbyResult struct {
@@ -62,8 +66,8 @@ func init() {
 	})
 }
 
-func openWestwoodLobby(name string, cli *xwis.Client) bool {
-	st := &westwoodLobbyScreen{client: cli, name: name}
+func openWestwoodLobby(profile westwoodProfile, profiles westwoodProfiles, profilePath string, cli *xwis.Client) bool {
+	st := &westwoodLobbyScreen{client: cli, profile: profile, profiles: profiles, profilePath: profilePath}
 	if cli != nil {
 		st.chat = cli.Chat()
 	}
@@ -88,7 +92,7 @@ func (st *westwoodLobbyScreen) show() bool {
 	if root == nil {
 		return false
 	}
-	for _, id := range []uint{1903, westwoodLobbyGames, 1906, 1907, 1908, 1909, 1910, 1913, 1916} {
+	for _, id := range []uint{1903, westwoodLobbyFind, westwoodLobbyOpts, westwoodLobbyGames, 1906, 1907, 1908, 1909, 1910, 1913, 1916} {
 		if root.ChildByID(id) == nil {
 			root.Destroy()
 			return false
@@ -109,9 +113,9 @@ func (st *westwoodLobbyScreen) show() bool {
 	westwoodScrollbar(root, root.ChildByID(1907), 1918, 1919, 1917)
 	westwoodScrollbar(root, root.ChildByID(1908), 1921, 1922, 1920)
 	westwoodScrollbar(root, root.ChildByID(1909), 1924, 1925, 1923)
-	for _, id := range []uint{1902, 1904, 1914} {
-		root.ChildByID(id).SetEnabled(false)
-	}
+	root.ChildByID(1914).SetEnabled(false)
+	root.ChildByID(westwoodLobbyFind).SetEnabled(st.chat != nil)
+	root.ChildByID(westwoodLobbyOpts).SetEnabled(st.chat != nil)
 	st.channel, st.recipient, st.users = "", "", nil
 	st.showRooms()
 	st.revision = ^uint64(0)
@@ -167,9 +171,9 @@ func westwoodChatText(id strman.ID, args ...any) string {
 }
 
 func (st *westwoodLobbyScreen) setChannelTitle() {
-	title := westwoodChatText("WolChat.c:NoChannel", st.name)
+	title := westwoodChatText("WolChat.c:NoChannel", st.profile.Name)
 	if st.channel != "" {
-		title = westwoodChatText("WolChat.c:messageTitle", st.name, st.channelName())
+		title = westwoodChatText("WolChat.c:messageTitle", st.profile.Name, st.channelName())
 	}
 	st.root.ChildByID(1916).Func94(&gui.StaticTextSetText{Str: title, Val: -1})
 	st.root.ChildByID(1910).SetEnabled(st.channel != "")
@@ -182,8 +186,14 @@ func (st *westwoodLobbyScreen) addChatLine(text string) {
 }
 
 func (st *westwoodLobbyScreen) formatMessage(line xwis.ChatMessage) string {
+	own := strings.EqualFold(line.From, st.profile.Name)
+	if st.profiles.Chat.Filter && !own {
+		line.Text = filterWestwoodChat(line.Text)
+	}
 	switch {
-	case line.To != "" && strings.EqualFold(line.From, st.name):
+	case line.Page:
+		return westwoodChatText("WolChat.c:PageMsg", line.From, line.Text)
+	case line.To != "" && own:
 		if line.Action {
 			return westwoodChatText("WolChat.c:PrivateToAction", line.To, line.From, line.Text)
 		}
@@ -236,19 +246,21 @@ func (st *westwoodLobbyScreen) updateChat() {
 	}
 	for _, line := range snap.Messages {
 		if line.Sequence > st.lastLine {
-			st.addChatLine(st.formatMessage(line))
+			if !line.Page || !st.profiles.Chat.IgnorePages {
+				st.addChatLine(st.formatMessage(line))
+			}
 			st.lastLine = line.Sequence
 		}
 	}
 }
 
-func (st *westwoodLobbyScreen) run(wait strman.ID, fn func(context.Context) westwoodLobbyResult, next func()) bool {
+func (st *westwoodLobbyScreen) run(wait strman.ID, fn func(context.Context) westwoodLobbyResult, finish func(error)) bool {
 	if st.client == nil || st.request != nil || st.disconnected {
 		return false
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	result := make(chan westwoodLobbyResult, 1)
-	st.request = &westwoodLobbyRequest{cancel: cancel, result: result, wait: wait, next: next}
+	st.request = &westwoodLobbyRequest{cancel: cancel, result: result, wait: wait, dialog: st.dialog, finish: finish}
 	go func() { result <- fn(ctx) }()
 	return true
 }
@@ -261,10 +273,16 @@ func (st *westwoodLobbyScreen) join(id string) {
 
 func (st *westwoodLobbyScreen) loadRooms(enterLobby bool) {
 	wait := strman.ID("Wolchat.c:UpdatingChannels")
-	var next func()
+	var next func(error)
 	if enterLobby {
 		wait = "Wolchat.c:LoadingChannels"
-		next = st.joinDefaultRoom
+		next = func(err error) {
+			if err == nil {
+				st.joinDefaultRoom()
+			} else {
+				st.reportRequestError(err)
+			}
+		}
 	}
 	st.run(wait, func(ctx context.Context) westwoodLobbyResult {
 		rooms, err := st.client.ListRooms(ctx)
@@ -302,7 +320,13 @@ func (st *westwoodLobbyScreen) games() {
 	// GAME.EXE 44804E requests a channel leave and keeps the account signed in.
 	st.run("", func(ctx context.Context) westwoodLobbyResult {
 		return westwoodLobbyResult{err: st.chat.Leave(ctx)}
-	}, next)
+	}, func(err error) {
+		if err == nil {
+			next()
+		} else {
+			st.reportRequestError(err)
+		}
+	})
 }
 
 func (st *westwoodLobbyScreen) send(action bool) {
@@ -326,6 +350,18 @@ func (st *westwoodLobbyScreen) closeWait() {
 	st.wait = nil
 }
 
+func (st *westwoodLobbyScreen) reportRequestError(err error) {
+	text := strman.ID("Wol.c:Connectionerror")
+	switch {
+	case errors.Is(err, xwis.ErrChatNotJoined):
+		text = "WolChat.c:NotJoined"
+	case errors.Is(err, xwis.ErrChatJoinDenied):
+		text = "wolstate.c:channeldoesnotexist"
+		st.showRooms()
+	}
+	st.addChatLine(westwoodChatText(text))
+}
+
 func (st *westwoodLobbyScreen) poll() {
 	if st == nil {
 		return
@@ -339,6 +375,7 @@ func (st *westwoodLobbyScreen) poll() {
 	}
 	if st.disconnected && st.anim.State() == gui.AnimInDone {
 		st.closeWait()
+		st.closeDialog()
 		st.slideOut(func() { returnFromWestwoodLobby(true) })
 		return
 	}
@@ -355,19 +392,12 @@ func (st *westwoodLobbyScreen) poll() {
 					st.setChannelTitle()
 				}
 			}
-			if result.err != nil && st.root != nil {
-				text := strman.ID("Wol.c:Connectionerror")
-				switch {
-				case errors.Is(result.err, xwis.ErrChatNotJoined):
-					text = "WolChat.c:NotJoined"
-				case errors.Is(result.err, xwis.ErrChatJoinDenied):
-					text = "wolstate.c:channeldoesnotexist"
-					st.showRooms()
+			if st.root != nil && st.anim.State() != gui.AnimOut && (request.dialog == nil || request.dialog == st.dialog) {
+				if request.finish != nil {
+					request.finish(result.err)
+				} else if result.err != nil {
+					st.reportRequestError(result.err)
 				}
-				st.addChatLine(westwoodChatText(text))
-			}
-			if result.err == nil && request.next != nil && st.root != nil && st.anim.State() != gui.AnimOut {
-				request.next()
 			}
 			if st.request == nil || st.request.wait != request.wait {
 				st.closeWait()
@@ -389,7 +419,7 @@ func (st *westwoodLobbyScreen) poll() {
 }
 
 func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	if st.anim.State() != gui.AnimInDone {
+	if st.anim.State() != gui.AnimInDone || st.dialog != nil || sub44A4A0() {
 		return nil
 	}
 	switch ev := ev.(type) {
@@ -397,8 +427,12 @@ func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Windo
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 	case *WindowEvent0x4007:
 		switch ev.Win.ID() {
+		case westwoodLobbyFind:
+			st.showFindPage()
 		case 1903:
 			st.loadRooms(false)
+		case westwoodLobbyOpts:
+			st.showOptions()
 		case westwoodLobbyGames:
 			st.games()
 		case 1906:
@@ -444,6 +478,7 @@ func (st *westwoodLobbyScreen) chooseRecipient(index int) {
 
 func (st *westwoodLobbyScreen) releaseWindow() {
 	st.closeWait()
+	st.closeDialog()
 	st.anim.Free()
 	st.anim = nil
 	st.root = nil

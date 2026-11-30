@@ -20,9 +20,16 @@ type westwoodProfile struct {
 }
 
 type westwoodProfiles struct {
-	Country  int               `json:"country"`
-	Selected string            `json:"selected"`
-	Saved    []westwoodProfile `json:"saved"`
+	Country  int                 `json:"country"`
+	Selected string              `json:"selected"`
+	Saved    []westwoodProfile   `json:"saved"`
+	Chat     westwoodChatOptions `json:"chat,omitzero"`
+}
+
+type westwoodChatOptions struct {
+	Filter       bool `json:"filter,omitempty"`
+	HideFromFind bool `json:"hide_from_find,omitempty"`
+	IgnorePages  bool `json:"ignore_pages,omitempty"`
 }
 
 func westwoodProfilesPath() string {

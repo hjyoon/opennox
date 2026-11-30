@@ -16,12 +16,6 @@ func bookRewardRandom(min, max, line int32) C.int {
 	return C.int(nox_common_randomIntMinMax_415FF0(min, max, internCStr(bookStringsFile), line))
 }
 
-func completeBookReward() {
-	kind := C.uintptr_t(memmap.Uint32(0x5D4594, 1046676))
-	nox_xxx_book_45DBE0(kind, C.int(bookState.reward_id), C.int(bookState.reward_slot))
-	sub_45D810()
-}
-
 func burstBookReward(color, x, y C.int) {
 	for range 50 {
 		interval := bookRewardRandom(3, 6, 1287)
@@ -114,26 +108,4 @@ func nox_xxx_bookDrawFn_45C7D0(data *C.uint32_t) C.int {
 }
 
 //export sub_45D870
-func sub_45D870() {
-	if bookState.reward_active == 0 {
-		return
-	}
-	color := C.int(0)
-	if bookState.reward_ability == 1 {
-		color = 3
-	}
-	px := (*C.float)(unsafe.Pointer(&bookState.reward_x_bits))
-	py := (*C.float)(unsafe.Pointer(&bookState.reward_y_bits))
-	dx := (C.int(memmap.Uint32(0x5D4594, 1046668)) - nox_float2int(*px)) / 50
-	dy := (C.int(memmap.Uint32(0x5D4594, 1046672)) - nox_float2int(*py)) / 50
-	x, y := nox_float2int(*px), nox_float2int(*py)
-	for range 50 {
-		radius := bookRewardRandom(3, 4, 2483)
-		py := y - bookRewardRandom(0, 30, 2479)
-		px := x + bookRewardRandom(0, 30, 2478)
-		nox_client_newScreenParticle_431540(color, px, py, 0, 0, 1, C.char(radius), 0, 0, 1)
-		x += dx
-		y += dy
-	}
-	completeBookReward()
-}
+func sub_45D870() { Sub_45D870() }

@@ -159,10 +159,6 @@ func nox_input_scanCodeToAlpha_47F950(r C.ushort) C.ushort {
 	return C.ushort(GetClient().Cli().Inp.KeyToWChar(keybind.Key(r)))
 }
 
-func Sub_45D870() {
-	sub_45D870()
-}
-
 func init() {
 	installInputFocus(C.nox_input_reset_430140)
 }

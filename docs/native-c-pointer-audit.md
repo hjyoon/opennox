@@ -5803,6 +5803,10 @@ The stock UI-equipped sword, leather armor and NPC robe passed all 12 live nativ
 
 The Go paths keep the dialog guard, signed results, shortcut refresh and original pause handling. Strict book and quickbar checks passed.
 
+### Book reward particles and quickbar insertion
+
+The Go completion preserves the stock x87 coordinate narrowing, particle order and random services, then updates the original quickbar slot. Strict book cases passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

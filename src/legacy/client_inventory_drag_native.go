@@ -17,45 +17,11 @@ import (
 
 //export sub_4649B0
 func sub_4649B0(drawable *C.nox_drawable, column, row C.int) C.int {
-	if drawable == nil || sub_464B40(column, row) == 0 {
-		return 0
-	}
-	cell := inventoryGridCell(int(row), int(column))
-	count := int(cell.field_140)
-	if count != 0 && (drawable.flags28&0x4000000 != 0 || cell.field_0 == nil || cell.field_0.field_27 != drawable.field_27) {
-		return 0
-	}
-	if count >= inventoryStackMax {
-		return 0
-	}
-	if count == 0 {
-		cell.field_0 = clientInventoryCloneDrawable(drawable)
-		if cell.field_0 == nil {
-			nox_xxx_printCentered_445490(clientInventoryString("DrawablesExhausted", 898))
-			return 0
-		}
-	}
-	inventoryCellCodes(cell)[count] = drawable.field_32
-	cell.field_140++
-	clientInventoryMarkEquipped(cell, uint32(drawable.field_32))
-	return 1
+	return C.int(bool2int(placeInventoryDrawable(asDrawable(drawable), int32(column), int32(row))))
 }
 
 func clientInventoryMarkEquipped(cell *C.nox_inventory_cell_t, code uint32) {
-	cell.field_132 = 0
-	for _, head := range inventoryStateNativeHeads() {
-		for equipped := head; equipped != nil; equipped = equipped.NextPtr {
-			if equipped.NetCode32 != code {
-				continue
-			}
-			cell.field_132 = 1
-			if cell.field_136 != 0 {
-				nox_xxx_clientSetAltWeapon_461550(nil)
-				cell.field_136 = 0
-			}
-			return
-		}
-	}
+	markInventoryEquipped((*inventoryCell)(unsafe.Pointer(cell)), code)
 }
 
 func clientInventoryStorageIndex(point *C.int2) (column, row C.int) {

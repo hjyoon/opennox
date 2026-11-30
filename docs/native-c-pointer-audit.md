@@ -5383,6 +5383,10 @@ Go owns inventory open gates, animation and scroll restoration, HUD visibility, 
 
 The book uses typed owners for list windows, page state and the local player. The sort layout, stock name lookup, cursor capture, animation and sound retain the existing sequence. Native book tests passed for callback order, packet encoding, state and layout. The installed game opened an acquired field guide on its sorted page and closed it before opening the shop.
 
+### Inventory stack placement and secondary selection
+
+Native inventory ABI entries retain their result values, row and stack bounds, drawable cloning, modifier words, equipment markers and reliable secondary report. Strict inventory search and secondary selection tests passed. Real inventory cancel and quantity tests matched the before-port screenshot bytes.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

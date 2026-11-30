@@ -127,14 +127,7 @@ func sub_461A80(code C.int) {
 }
 
 func clientInventoryCloneDrawable(source *nox_drawable) *nox_drawable {
-	drawable := nox_new_drawable_for_thing(int32(source.field_27))
-	if drawable != nil {
-		drawable.flags30 |= 0x40000000
-		*drawableItemData(drawable) = *drawableItemData(source)
-		drawable.field_113 = source.field_113
-		drawable.field_73_1, drawable.field_73_2 = source.field_73_1, source.field_73_2
-	}
-	return drawable
+	return (*nox_drawable)(cloneInventoryDrawable(asDrawable(source)).C())
 }
 
 //export sub_462040

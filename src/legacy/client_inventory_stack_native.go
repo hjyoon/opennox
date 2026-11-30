@@ -35,22 +35,7 @@ func inventoryCellCodes(cell *C.nox_inventory_cell_t) []C.uint32_t {
 
 //export nox_xxx_clientSetAltWeapon_461550
 func nox_xxx_clientSetAltWeapon_461550(cell *C.nox_inventory_cell_t) C.int {
-	previous := (*C.nox_inventory_cell_t)(globalStateNativePointer(2))
-	clientItemStorage.secondary_previous = 0
-	if previous != nil {
-		clientItemStorage.secondary_previous = previous.field_4
-	}
-	if cell != nil && cell.field_0 == nil {
-		cell = nil
-	}
-	storeForeignPointer(globalStateNativeSlot(2), unsafe.Pointer(cell))
-	sub_4619F0()
-	if cell == nil {
-		return nox_xxx_clientReportSecondaryWeapon_4BF010(nil)
-	}
-	cell.field_0.field_32 = cell.field_4
-	cell.field_136 = 1
-	return nox_xxx_clientReportSecondaryWeapon_4BF010(cell.field_0)
+	return C.int(setInventoryAlternate((*inventoryCell)(unsafe.Pointer(cell))))
 }
 
 //export sub_461970
@@ -80,14 +65,7 @@ func clientInventoryStackPickup(netCode, thingType C.int) (*C.nox_inventory_cell
 
 //export sub_4619F0
 func sub_4619F0() *C.char {
-	for row := range inventoryRows {
-		for column := range inventoryColumns {
-			cell := inventoryGridCell(row, column)
-			if cell.field_140 != 0 {
-				cell.field_136 = 0
-			}
-		}
-	}
+	clearInventoryAlternateMarkers()
 	lastRow := inventoryGridCell(inventoryRows-1, 0)
 	offset := uintptr(inventoryRows*inventoryColumns) * C.sizeof_nox_inventory_cell_t
 	return (*C.char)(unsafe.Add(unsafe.Pointer(&lastRow.field_140), offset))

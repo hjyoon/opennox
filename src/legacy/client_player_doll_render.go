@@ -10,19 +10,14 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 //export nox_xxx_clientReportSecondaryWeapon_4BF010
 func nox_xxx_clientReportSecondaryWeapon_4BF010(drawable *C.nox_drawable) C.int {
-	packet := [3]byte{0xe0}
-	code := objectFieldDrawableCode578B00((*client.Drawable)(unsafe.Pointer(drawable)))
-	binary.LittleEndian.PutUint16(packet[1:], uint16(code))
-	return nox_xxx_netClientSend2_4E53C0(31, C.nox_important_payload_t(unsafe.Pointer(&packet[0])), 3, nil, 1)
+	return C.int(reportInventorySecondary(asDrawable(drawable)))
 }
 
 //export nox_client_getPlayerDollState_4BF7E0

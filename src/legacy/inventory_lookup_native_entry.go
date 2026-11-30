@@ -12,18 +12,8 @@ import (
 )
 
 func inventoryLookupNativeSearch(netCode uint32) (*C.nox_inventory_cell_t, uint32) {
-	for row := range inventoryRows {
-		for column := range inventoryColumns {
-			cell := inventoryGridCell(row, column)
-			codes := unsafe.Slice(&cell.field_4, int(cell.field_140))
-			for index, code := range codes {
-				if uint32(code) == netCode {
-					return cell, uint32(index)
-				}
-			}
-		}
-	}
-	return nil, 0
+	cell, index := findInventoryCode(netCode)
+	return (*C.nox_inventory_cell_t)(unsafe.Pointer(cell)), index
 }
 
 //export nox_inventory_find_cell_native_461EF0

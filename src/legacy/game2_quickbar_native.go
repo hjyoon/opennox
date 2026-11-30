@@ -151,18 +151,7 @@ func nox_quickbar_set_nugget_child(data unsafe.Pointer, index C.int, win *C.nox_
 
 //export nox_quickbar_data_for_window
 func nox_quickbar_data_for_window(win *C.nox_window) unsafe.Pointer {
-	for i := range quickbarWindowSets {
-		p := &quickbarWindowSets[i]
-		if p.root == win {
-			return p.data
-		}
-		for j := range p.buttons {
-			if p.buttons[j] == win || p.nuggets[j] == win || p.nugget_children[j] == win {
-				return p.data
-			}
-		}
-	}
-	return nil
+	return quickbarDataForWindow(asWindow(win))
 }
 
 //export nox_quickbar_windows_clear

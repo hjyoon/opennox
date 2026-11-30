@@ -5967,6 +5967,10 @@ The Go constructor preserves the identify resource, panel buttons, reserved cell
 
 The typed calls preserve legacy drawable identities, transient ray and spark dispatch, polygon colors, and the low-health timer. Native wrappers still supply the ABI checks. The installed Wizard and Quest sessions exercised the shared rendering path.
 
+### Quickbar draw state and command labels
+
+The shared draw functions preserve spell and ability image selection, signed tint channels, key bindings, localized names, and dynamic window lookup. The installed trap tray matched 886 reference pixels in each set and the Wizard book scenario passed its screen references.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

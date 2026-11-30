@@ -20,7 +20,9 @@ const clientMeterSource = `C:\NoxPost\src\Client\Gui\guimeter.c`
 
 var clientHealthManaImages [10]*nox_video_bag_image_t
 var clientPoisonTube *nox_video_bag_image_t
-var clientMeterRoot *nox_window
+
+func meterRootNative() *nox_window { return (*nox_window)(clientMeterRoot.C()) }
+
 var clientMeterRecords = (*[7]C.nox_window_yyy)(unsafe.Pointer(clientTubeMeters))
 var clientPotionDrawables = (*[3]C.nox_drawable)(unsafe.Pointer(quickPotionDrawables))
 
@@ -49,7 +51,7 @@ func clientMeterString(key string, line int32) *wchar2_t {
 
 //export nox_client_guiHealthManaState
 func nox_client_guiHealthManaState(index C.int, state *C.nox_client_gui_health_mana_state) C.int {
-	root := clientMeterRoot
+	root := meterRootNative()
 	if state == nil || root == nil || index < 0 || index >= 2 {
 		return 0
 	}
@@ -156,7 +158,7 @@ func nox_xxx_guiHealthManaInit_4714E0() C.int {
 		meterState.meat = C.uint32_t(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("Meat")))
 	}
 	root := nox_window_new(nil, 136, width-91, height-201, 91, 201, nil)
-	storeWindowReference(&clientMeterRoot, root)
+	storeGUIWindowReference(&clientMeterRoot, asWindow(root))
 	if root == nil {
 		return 0
 	}
@@ -291,7 +293,7 @@ func clientMeterDrawHealthIcon() {
 			meterState.iconPhase = 0
 		}
 	}
-	nox_xxx_wndSetIcon_46AE60(clientMeterRoot, clientHealthManaImages[index])
+	nox_xxx_wndSetIcon_46AE60(meterRootNative(), clientHealthManaImages[index])
 }
 
 //export nox_xxx_guiHealthManaTubeDraw_471D10
@@ -299,7 +301,7 @@ func nox_xxx_guiHealthManaTubeDraw_471D10(win *C.nox_window, draw *C.nox_window_
 	index := int(uintptr(win.widget_data))
 	meter := &clientMeterRecords[index]
 	if index == 0 && meterState.poisoned != 0 {
-		x, y := meterWindowPosition(clientMeterRoot)
+		x, y := meterWindowPosition(meterRootNative())
 		nox_client_drawImageAt_47D2C0(clientPoisonTube, int32(x), int32(y))
 	}
 	x, y := meterWindowPosition(win)

@@ -5807,6 +5807,10 @@ The Go paths keep the dialog guard, signed results, shortcut refresh and origina
 
 The Go completion preserves the stock x87 coordinate narrowing, particle order and random services, then updates the original quickbar slot. Strict book cases passed.
 
+### Meter root owner and visibility
+
+The typed window retains the original absent-window return, visibility and native state layout. Strict health and meter checks passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -168,13 +168,11 @@ func nox_xxx_guiHealthManaTubeProc_472100(_ *C.nox_window, event C.int) C.int {
 }
 
 //export sub_4721A0
-func sub_4721A0(visible C.int) C.int {
-	return C.int(nox_window_set_hidden(clientMeterRoot, int32(bool2int(visible == 0))))
-}
+func sub_4721A0(visible C.int) C.int { return C.int(setClientMeterVisibility(visible != 0)) }
 
 //export nox_xxx_cliPrepareGameplay2_4721D0
 func nox_xxx_cliPrepareGameplay2_4721D0() C.int {
-	nox_xxx_windowDestroyMB_46C4E0(clientMeterRoot)
+	nox_xxx_windowDestroyMB_46C4E0(meterRootNative())
 	nox_xxx_windowDestroyMB_46C4E0(clientMeterRecords[2].win)
 	if win := clientMeterRecords[3].win; win != nil {
 		nox_xxx_windowDestroyMB_46C4E0(win)

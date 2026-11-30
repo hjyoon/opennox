@@ -209,9 +209,6 @@ func nox_xxx_playerObserveClear_4DDEF0(cplayer *nox_object_t) {
 func nox_xxx_playerObserveMonster_4DDE80(cplayer, cunit *nox_object_t) {
 	Nox_xxx_playerObserveMonster_4DDE80(asObjectS(cplayer), asObjectS(cunit))
 }
-func Nox_xxx_netMsgFadeBeginPlayer(ind int, dir int, a3 int) {
-	nox_xxx_netMsgFadeBeginPlayer(C.int(ind), C.int(dir), C.int(a3))
-}
 
 //export nox_client_player_net_code
 func nox_client_player_net_code() C.uint32_t {
@@ -224,10 +221,6 @@ func Nox_xxx_playerForceDisconnect_4DE7C0(ind ntype.PlayerInd) {
 
 func Nox_xxx_playerForceSendLessons_416E50(v int) {
 	C.nox_xxx_playerForceSendLessons_416E50(C.int(v))
-}
-
-func Nox_xxx_playerResetImportantCtr_4E4F40(v ntype.PlayerInd) int {
-	return int(C.nox_xxx_playerResetImportantCtr_4E4F40(C.int(v)))
 }
 
 func Get_dword_5d4594_1046492() unsafe.Pointer {
@@ -257,10 +250,6 @@ func Sub_41D670(a1 string) {
 
 func Sub_425F10(p *server.Player) {
 	sub_425F10((*nox_playerInfo)(p.C()))
-}
-
-func Nox_xxx_netReportPlayerStatus_417630(p *server.Player) {
-	C.nox_xxx_netReportPlayerStatus_417630((*nox_playerInfo)(p.C()))
 }
 
 func Nox_xxx_netGuiGameSettings_4DD9B0(code int, settings *server.Settings2, index int) {
@@ -309,10 +298,6 @@ func Sub_425E90(pl *server.Player, a2 int8) {
 
 func Sub_425ED0(pl *server.Player, a2 int8) {
 	sub_425ED0((*nox_playerInfo)(pl.C()), C.char(a2))
-}
-
-func Sub_4E55F0(pli ntype.PlayerInd) {
-	C.sub_4E55F0(C.uint8_t(pli))
 }
 
 var (

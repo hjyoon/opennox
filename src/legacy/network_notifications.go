@@ -1,0 +1,90 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"unsafe"
+
+	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/object"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/netlist"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func Nox_xxx_netClientSend2_4E53C0(recipient int, buf []byte, related *server.Object, removeIfDisconnected int) int {
+	index := int32(recipient)
+	if noxflags.HasGame(noxflags.GameHost) {
+		GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(index), netlist.Kind(0), buf)
+		return 1
+	}
+	if index == 0xff || index&0x80 != 0 {
+		return 0
+	}
+	return int(sendImportantPacketNative(index, unsafe.Pointer(unsafe.SliceData(buf)), int32(len(buf)), related, int32(removeIfDisconnected), 0))
+}
+
+func Nox_net_importantACK_4E55A0(playerIndex ntype.PlayerInd, frame uint32) {
+	acknowledgeImportantFrame(uint8(playerIndex), frame)
+}
+
+func Sub_4E55F0(playerIndex ntype.PlayerInd) {
+	cleanupImportantPlayerPackets(uint8(playerIndex))
+}
+
+func Nox_xxx_playerResetImportantCtr_4E4F40(playerIndex ntype.PlayerInd) int {
+	return int(resetImportantPlayerRate(int32(playerIndex)))
+}
+
+func Nox_xxx_netReportPlayerStatus_417630(player *server.Player) {
+	netReportStatusNative417630(player)
+}
+
+func sendFadeBeginPlayer(recipient int32, direction, flag bool) int32 {
+	packet := [3]byte{0xe4, byte(bool2int(direction)), byte(bool2int(flag))}
+	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 1)
+}
+
+func Nox_xxx_netMsgFadeBeginPlayer(recipient, direction, flag int) {
+	sendFadeBeginPlayer(int32(recipient), int32(direction) != 0, int32(flag) != 0)
+}
+
+func sendObjectFriend(recipient int32, unit *server.Object, add bool) int32 {
+	code := uint16(GetServer().S().GetUnitNetCode(unit))
+	op := byte(53)
+	if add {
+		op = 52
+	}
+	packet := [3]byte{op, byte(code), byte(code >> 8)}
+	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 1)
+}
+
+func Nox_xxx_netReportDestroyObject_5289D0(obj *server.Object) {
+	players := &GetServer().S().Players
+	for player := players.First(); player != nil; player = players.Next(player) {
+		index := int32(player.PlayerInd)
+		if obj.Field37&(uint32(1)<<player.PlayerInd) != 0 {
+			code := uint16(GetServer().S().GetUnitNetCode(obj))
+			packet := [3]byte{0x31 | byte(obj.Field5)>>6, byte(code), byte(code >> 8)}
+			sendImportantPacketNative(index, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 0)
+		}
+		if obj.Class().HasAny(object.ClassMonster | object.ClassPlayer) {
+			sendObjectFriend(index, obj, false)
+		}
+	}
+}
+func netReportHealthDelta4D8760(recipient int, code uint16, delta int16) int16 {
+	if delta >= 0 {
+		return delta
+	}
+	packet := [5]byte{byte(netmsg.MSG_REPORT_HEALTH_DELTA)}
+	binary.LittleEndian.PutUint16(packet[1:3], code)
+	binary.LittleEndian.PutUint16(packet[3:5], uint16(delta))
+	return int16(sendImportantPacketNative(int32(recipient), unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 0))
+}
+func Nox_xxx_netSavePlayer_41CE00() {
+	packet := [3]byte{byte(netmsg.MSG_REQUEST_SAVE_PLAYER)}
+	binary.LittleEndian.PutUint16(packet[1:], uint16(clientPlayerNetCode))
+	Nox_xxx_netClientSend2_4E53C0(server.HostPlayerIndex, packet[:], nil, 1)
+}

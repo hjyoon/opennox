@@ -5147,6 +5147,10 @@ The friend list uses native-width Go records and a shared allocation and teardow
 
 Health change and reflective shield allocation and cleanup use shared Go storage. Native layout, list linking, signed shield offsets, and rendering and expiry of health change messages passed strict checks.
 
+### Reliable gameplay notifications
+
+Status, health, death, fade, friend and save request senders use typed Go queues. The Go packet path preserves recipient masks, fixed-width encoding, sequence acknowledgements and native record links. Strict packet ABI tests and the reliable-queue GAME.EXE contract tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

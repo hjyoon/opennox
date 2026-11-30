@@ -473,10 +473,6 @@ func Sub_506740(a1 *server.Object) {
 	C.sub_506740(asObjectC(a1))
 }
 
-func Nox_xxx_netReportDestroyObject_5289D0(a1 *server.Object) {
-	nox_xxx_netReportDestroyObject_5289D0(asObjectC(a1))
-}
-
 func Sub_528990(a1 *server.Object) {
 	sub_528990(asObjectC(a1))
 }

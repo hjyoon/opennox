@@ -185,19 +185,7 @@ func convSendToServerErr(n int, err error) int {
 	}
 	return n
 }
-func Nox_xxx_netClientSend2_4E53C0(
-	recipient int, buf []byte, relatedObject *server.Object, removeIfDisconnected int,
-) int {
-	var payload unsafe.Pointer
-	if len(buf) != 0 {
-		data, free := alloc.CloneSlice(buf)
-		defer free()
-		payload = unsafe.Pointer(&data[0])
-	}
-	return int(C.nox_xxx_netClientSend2_4E53C0(
-		C.int(recipient), C.nox_important_payload_t(payload), C.int(len(buf)), asObjectC(relatedObject), C.int(removeIfDisconnected),
-	))
-}
+
 func Sub_57B920(a1 unsafe.Pointer) {
 	sub_57B920(a1)
 }
@@ -388,9 +376,7 @@ func nox_xxx_gameServerReadyMB_4DD180(index C.int) C.int {
 	}
 	return C.int(Nox_xxx_netStatsMultiplier_4D9C20(player.PlayerUnit))
 }
-func Nox_net_importantACK_4E55A0(playerIndex ntype.PlayerInd, frame uint32) {
-	C.nox_net_importantACK_4E55A0(C.uint8_t(playerIndex), C.uint32_t(frame))
-}
+
 func Nox_xxx_netOnPacketRecvServ_51BAD0_net_sdecode_switch(_ ntype.PlayerInd, data []byte, player *server.Player, unit *server.Object, update unsafe.Pointer) int {
 	return networkServerDecode51BAD0(data, player, unit, (*server.PlayerUpdateData)(update))
 }

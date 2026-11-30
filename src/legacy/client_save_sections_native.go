@@ -7,10 +7,7 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
-
-	"github.com/opennox/libs/noxnet/netmsg"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
@@ -33,9 +30,7 @@ func sub_41B3B0() C.int {
 
 //export nox_xxx_netSavePlayer_41CE00
 func nox_xxx_netSavePlayer_41CE00() C.int {
-	packet := [3]byte{byte(netmsg.MSG_REQUEST_SAVE_PLAYER)}
-	binary.LittleEndian.PutUint16(packet[1:], uint16(clientPlayerNetCode))
-	nox_xxx_netClientSend2_4E53C0(31, C.nox_important_payload_t(unsafe.Pointer(&packet[0])), C.int(len(packet)), nil, 1)
+	Nox_xxx_netSavePlayer_41CE00()
 	return 1
 }
 

@@ -7,26 +7,12 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
-
-	"github.com/opennox/libs/noxnet/netmsg"
-
 	"github.com/opennox/opennox/v1/server"
 )
 
 //export nox_xxx_netReportHealthDelta_4D8760
 func nox_xxx_netReportHealthDelta_4D8760(recipient C.int, code, delta C.short) C.short {
 	return C.short(netReportHealthDelta4D8760(int(recipient), uint16(code), int16(delta)))
-}
-
-func netReportHealthDelta4D8760(recipient int, code uint16, delta int16) int16 {
-	if delta >= 0 {
-		return delta
-	}
-	packet := [5]byte{byte(netmsg.MSG_REPORT_HEALTH_DELTA)}
-	binary.LittleEndian.PutUint16(packet[1:3], code)
-	binary.LittleEndian.PutUint16(packet[3:5], uint16(delta))
-	return int16(sendImportantPacketWrapperC(recipient, packet[:], nil, 1, importantPacketSequenceDisabled))
 }
 
 //export nox_xxx_itemReportHealth_4D87A0

@@ -6031,6 +6031,10 @@ The typed overlay path preserves pause and menu guards, multiplayer HUD rules, l
 
 The shared renderer preserves signed clip spans, native sprite identities, lighting gradients, floor bounds, and viewport projection. Go-only installed gameplay passed both previous native Warrior captures byte for byte, including walls, floor edges and the minimap boundaries.
 
+### Stock object drop identities and dispatch
+
+The shared registry binds eleven stock drop names to the same Go handlers and keeps the original C addresses for ABI tests. The Go-only client and host loaded the stock handlers and picked up, dragged out, and replicated the same GreatSword world record.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

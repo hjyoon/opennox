@@ -5231,6 +5231,10 @@ The stock Go options window keeps the backdrop, sliders, video selections, exten
 
 Shared Go handles selected rows and spells, expansion, trap state, visibility and native-width window destruction in the original order. Strict checks passed for packed rows, sidecar identity, cleanup and visibility. A live stock Trap Set drag test verified slot pixels, row changes and HUD visibility.
 
+### Server options labels and rule list head
+
+The existing GUI and native rule-list boundaries read shared Go settings, labels and the same pointer-width list head. Strict options and owner tests passed for signed event values, native name inputs and rule storage.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

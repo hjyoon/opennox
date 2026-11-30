@@ -66,7 +66,7 @@ func nox_xxx_guiServerOptsLoad_457500() C.int {
 	if noxflags.HasGame(noxflags.GameHost) {
 		sub_459D50(1)
 		if legacyWords.dword_587000_129656 != 0 {
-			nox_common_list_clear_425760(serverOptionsRules)
+			intrusiveListClear425760(serverOptionsRules)
 		}
 	}
 	pre := unsafe.Pointer(C.nox_xxx_guiServerOptionsProcPre_4585D0)

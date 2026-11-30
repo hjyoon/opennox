@@ -370,9 +370,6 @@ func Sub_46DCC0() {
 	sub_46DCC0()
 }
 
-func Sub_4573B0() {
-	C.sub_4573B0()
-}
 func Sub_4264D0() {
 	sub_4264D0()
 }
@@ -464,10 +461,6 @@ func Sub_4AB260() int {
 }
 func Sub_4C3390() int {
 	return int(sub_4C3390())
-}
-
-func Sub_459870() unsafe.Pointer {
-	return unsafe.Pointer(C.sub_459870())
 }
 
 func Sub_4D2160() {

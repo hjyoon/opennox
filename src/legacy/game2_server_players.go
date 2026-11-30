@@ -368,4 +368,4 @@ func sub_4573A0() C.int {
 }
 
 //export sub_4573B0
-func sub_4573B0() { *g2ServerWord(1045696) = 0 }
+func sub_4573B0() { Sub_4573B0() }

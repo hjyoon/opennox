@@ -14,13 +14,6 @@ import (
 
 var serverOptionsNameInput *C.nox_window
 
-// The rule list head returned to legacy callers has a stable native address.
-var serverOptionsRules = func() *C.nox_list_item_t {
-	head, _ := alloc.New(C.nox_list_item_t{})
-	nox_common_list_clear_425760(head)
-	return head
-}()
-
 func g2ServerAt(p *C.char, off uintptr) unsafe.Pointer { return unsafe.Add(unsafe.Pointer(p), off) }
 func g2ServerMode(p *C.char) uint16                    { return *(*uint16)(g2ServerAt(p, 52)) }
 

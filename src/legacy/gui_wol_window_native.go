@@ -141,6 +141,8 @@ func wolBindListControls(parent, list *nox_window, sliderID, upID, downID int32)
 	return slider.field_100
 }
 
+func showGameSelectionStateFallback() bool { return nox_game_showGameSel_4379F0() != 0 }
+
 //export nox_game_showGameSel_4379F0
 func nox_game_showGameSel_4379F0() C.int {
 	nox_xxx_setQuest_4D6F60(0)

@@ -47,3 +47,5 @@ func Get_nox_client_drawGeneralCallback_4A2200() unsafe.Pointer {
 }
 
 func Get_sub_4A18E0() unsafe.Pointer { return unsafe.Pointer(&menuCallbackTokens[10]) }
+
+func showGameSelectionStateFallback() bool { return false }

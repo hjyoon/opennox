@@ -61,40 +61,12 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
-	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/server"
 )
-
-func init() {
-	gui.RegisterState(client.StateOptions, "Options", func() bool {
-		if NoxGameShowOptionsNative != nil {
-			return NoxGameShowOptionsNative() != 0
-		}
-		return C.nox_game_showOptions_4AA6B0() != 0
-	})
-	gui.RegisterState(client.StateClassSelect, "ClassSelect", func() bool {
-		return showCharacterClass() != 0
-	})
-	gui.RegisterState(client.StateColorSelect, "ColorSelect", func() bool {
-		return showCharacterColor() != 0
-	})
-	gui.RegisterState(client.StateServerList, "ServerList", func() bool {
-		if NoxGameShowGameSelNative != nil {
-			return NoxGameShowGameSelNative() != 0
-		}
-		return nox_game_showGameSel_4379F0() != 0
-	})
-	gui.RegisterState(client.StateXxx, "StateXxx", func() bool {
-		if NoxGameShowGameSelNative != nil {
-			return NoxGameShowGameSelNative() != 0
-		}
-		return nox_game_showGameSel_4379F0() != 0
-	})
-}
 
 //export nox_xxx_gameGetPlayState_4356B0
 func nox_xxx_gameGetPlayState_4356B0() int32 {

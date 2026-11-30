@@ -6007,6 +6007,10 @@ The shared dispatcher retains packet widths, signed controls, payload copies, di
 
 Both builds register the stock modifier names and typed implementations, including the stock empty effects and the distinct callback identities. On Go 1.27.4 the dedicated executable built with CGO_ENABLED=0 loaded the installed modifier table and estate, accepted a separate client, and served normal play and movement.
 
+### Menu states and multiplayer character setup
+
+The Go state registry preserves IDs, state names, dispatch and the native server-list fallback. The installed CGO_ENABLED=0 client and dedicated server joined over UDP, matched player and drawable netcodes, processed normal movement and disconnected successfully.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -2,10 +2,31 @@ package legacy
 
 import (
 	"github.com/opennox/libs/log"
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
 var guiLog = log.New("gui")
+
+func init() {
+	gui.RegisterState(client.StateOptions, "Options", func() bool {
+		return showOptionsAnimation() != 0
+	})
+	gui.RegisterState(client.StateClassSelect, "ClassSelect", func() bool {
+		return showCharacterClass() != 0
+	})
+	gui.RegisterState(client.StateColorSelect, "ColorSelect", func() bool {
+		return showCharacterColor() != 0
+	})
+	showServerList := func() bool {
+		if NoxGameShowGameSelNative != nil {
+			return showGameSelectionAnimation() != 0
+		}
+		return showGameSelectionStateFallback()
+	}
+	gui.RegisterState(client.StateServerList, "ServerList", showServerList)
+	gui.RegisterState(client.StateXxx, "StateXxx", showServerList)
+}
 
 func switchMenuState() int32 {
 	return int32(bool2int(GetClient().GameStateSwitch()))

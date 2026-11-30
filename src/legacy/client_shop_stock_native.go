@@ -11,29 +11,27 @@ typedef const uint32_t nox_shop_position_word_t;
 import "C"
 
 import (
-	"slices"
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
-)
-
-const (
-	shopRows     = C.NOX_SHOP_INVENTORY_ROW_COUNT
-	shopCols     = C.NOX_SHOP_INVENTORY_COLUMN_COUNT
-	shopStackMax = C.NOX_SHOP_INVENTORY_STACK_MAX
 )
 
 type shopInventoryCell = C.nox_shop_inventory_cell_t
 
-// C callers keep cell addresses across stock changes and shop resets.
-var shopInventory, _ = alloc.New(C.nox_shop_inventory_t{})
+var shopInventory = (*C.nox_shop_inventory_t)(unsafe.Pointer(shopInventoryRuntime))
+
+var (
+	_ [C.sizeof_nox_shop_inventory_cell_t]byte             = [unsafe.Sizeof(shopStockCell{})]byte{}
+	_ [C.sizeof_nox_shop_inventory_t]byte                  = [unsafe.Sizeof(*shopInventoryRuntime)]byte{}
+	_ [unsafe.Offsetof(shopInventoryCell{}.count)]byte     = [unsafe.Offsetof(shopStockCell{}.count)]byte{}
+	_ [unsafe.Offsetof(shopInventoryCell{}.net_codes)]byte = [unsafe.Offsetof(shopStockCell{}.netCodes)]byte{}
+	_ [unsafe.Offsetof(shopInventoryCell{}.price)]byte     = [unsafe.Offsetof(shopStockCell{}.price)]byte{}
+)
 
 //export nox_client_shop_inventory_storage
 func nox_client_shop_inventory_storage() *C.nox_shop_inventory_t {
 	return shopInventory
 }
 
-func shopRoot() *nox_window { return shopWindow }
+func shopRoot() *nox_window { return (*nox_window)(shopWindow.C()) }
 
 func shopCell(row, col int) *shopInventoryCell {
 	return &shopInventory[row+shopRows*col]
@@ -69,46 +67,22 @@ func sub_4780A0(code C.uint32_t) *shopInventoryCell {
 }
 
 //export sub_478F10
-func sub_478F10() {
-	for row := range shopRows {
-		for col := range shopCols {
-			cell := shopCell(row, col)
-			if cell.drawable != nil {
-				nox_xxx_spriteDelete_45A4B0(cell.drawable)
-			}
-			*cell = shopInventoryCell{}
-		}
-	}
-	clientItemStorage.shop_scroll = 0
-}
+func sub_478F10() { resetShopStock() }
 
 //export nox_gui_shop_state
 func nox_gui_shop_state(mode, count *C.uint32_t) C.int {
+	active, currentMode, itemCount := Nox_gui_shopState()
 	if mode != nil {
-		*mode = C.uint32_t(clientUIWords.shop_mode)
+		*mode = C.uint32_t(currentMode)
 	}
 	if count != nil {
-		var total C.uint32_t
-		for i := range shopInventory {
-			total += shopInventory[i].count
-		}
-		*count = total
+		*count = C.uint32_t(itemCount)
 	}
-	return C.int(bool2int(shopRoot() != nil && clientUIWords.shop_active != 0))
+	return C.int(bool2int(active))
 }
 
 //export sub_478F80
-func sub_478F80() C.int {
-	sub_478F10()
-	sub_44D8F0()
-	nox_xxx_windowDestroyMB_46C4E0(shopRoot())
-	shopWindow, shopSlider = nil, nil
-	clientUIWords.shop_active, clientUIWords.shop_mode = 0, 1
-	legacyPointers.shopSellInstructions, legacyPointers.shopRepairInstructions, legacyPointers.shopBuyInstructions = nil, nil, nil
-	legacyPointers.shopDialogFile = nil
-	legacyWords.dword_5d4594_1098616 = 0
-	return 0
-}
+func sub_478F80() C.int { Sub_478F80(); return 0 }
 
 var shopPortraits = [...]struct {
 	typeOffset uintptr
@@ -281,26 +255,4 @@ func sub_4798A0(point *C.nox_shop_position_word_t) *nox_drawable {
 	}
 	cell.drawable.field_32 = cell.net_codes[0]
 	return cell.drawable
-}
-
-// Nox_client_shopItemLocation locates an active stack entry in screen coordinates.
-func Nox_client_shopItemLocation(netCode uint32) (found bool, x, y int, thingType, count, price uint32) {
-	if netCode == 0 || clientUIWords.shop_active == 0 {
-		return
-	}
-	for row := range shopRows {
-		for col := range shopCols {
-			cell := shopCell(row, col)
-			if cell.drawable == nil || cell.count == 0 || cell.count > shopStackMax {
-				continue
-			}
-			if !slices.Contains(cell.net_codes[:cell.count], C.uint32_t(netCode)) {
-				continue
-			}
-			x := int32(*g2ServerWord(1098380)) + int32(50*col+25)
-			y := int32(*g2ServerWord(1098384)) + int32(50*row+25) - int32(clientItemStorage.shop_scroll)
-			return true, int(x), int(y), uint32(cell.drawable.field_27), uint32(cell.count), uint32(cell.price)
-		}
-	}
-	return
 }

@@ -23,7 +23,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var shopWindow, shopSlider *nox_window
 var shopBorderImage *nox_video_bag_image_t
 var shopScrollLimit C.uint32_t
 
@@ -49,7 +48,7 @@ func nox_client_shop_viewport() *C.nox_shop_const_viewport_t {
 func sub_478110() C.int {
 	nox_client_shop_viewport_init(clientDisplayStorage.width, clientDisplayStorage.height)
 	root := nox_new_window_from_file(internCStr("Shop.wnd"), C.sub_478480)
-	shopWindow, shopSlider = root, nil
+	shopWindow, shopSlider = asWindow(root), nil
 	if root == nil {
 		return 0
 	}
@@ -62,7 +61,7 @@ func sub_478110() C.int {
 		return 0
 	}
 	asWindow(root).AddCleanup(func() {
-		if shopWindow == root {
+		if shopWindow == asWindow(root) {
 			shopWindow, shopSlider = nil, nil
 		}
 	})
@@ -92,7 +91,7 @@ func sub_478110() C.int {
 	for _, entry := range shopPortraits[:6] {
 		Nox_xxx_gLoadImg(entry.image)
 	}
-	shopSlider = slider
+	shopSlider = asWindow(slider)
 	origin := asWindow(inventory).GlobalPos()
 	end := origin.Add(asWindow(inventory).Size())
 	*g2ServerWord(1098380), *g2ServerWord(1098384) = uint32(origin.X), uint32(origin.Y)
@@ -160,7 +159,7 @@ func sub_478480(win *nox_window, event C.int, arg, value C.uintptr_t) C.int {
 
 func shopSetScrollOffset(offset C.uint32_t) {
 	clientItemStorage.shop_scroll = offset
-	g2ServerEvent(shopSlider, 16394, uintptr(shopScrollLimit-offset), 0)
+	g2ServerEvent((*nox_window)(shopSlider.C()), 16394, uintptr(shopScrollLimit-offset), 0)
 }
 
 func shopMousePosition(packed C.uintptr_t) C.int2 {

@@ -5559,6 +5559,10 @@ The shared UI preserves native callback identities, connection list bounds, rate
 
 The observer reads the same typed live player and guide window state. The strict guide suite passed, and the installed game awarded Urchin at level 1, opened guide page 16 and closed the book.
 
+### Shop cell layout and reset
+
+The shop grid retains native stride and offsets, row-first lookup, stable cell addresses, and stock and dialog reset order. Strict shop tests passed, and the installed game opened the real shop after closing the field guide.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

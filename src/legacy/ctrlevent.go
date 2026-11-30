@@ -51,12 +51,6 @@ func nox_client_parseConfigHotkeysLine_42CF50(a1 *C.char) int32 {
 	return int32(Nox_client_parseConfigHotkeysLine_42CF50(GoString(a1)))
 }
 
-func Nox_gui_shopState() (active bool, mode, itemCount uint32) {
-	var cmode, ccount C.uint32_t
-	active = nox_gui_shop_state(&cmode, &ccount) != 0
-	return active, uint32(cmode), uint32(ccount)
-}
-
 func Nox_xxx_guiServerOptsLoad_457500() {
 	C.nox_xxx_guiServerOptsLoad_457500()
 }

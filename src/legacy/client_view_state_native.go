@@ -60,19 +60,5 @@ func sub_435690(dst *C.uint32_t) *C.uint32_t {
 
 //export sub_435700
 func sub_435700(text *wchar2_t, style C.int) *wchar2_t {
-	buffer := memmap.PtrT[[264]uint16](0x5D4594, 811376)[:]
-	n := 0
-	if text != nil {
-		for n < len(buffer)-1 {
-			unit := *(*uint16)(unsafe.Add(unsafe.Pointer(text), 2*n))
-			if unit == 0 {
-				break
-			}
-			buffer[n] = unit
-			n++
-		}
-	}
-	buffer[n] = 0
-	*memmap.PtrInt32(0x5D4594, 811060) = int32(style)
-	return (*wchar2_t)(unsafe.Pointer(&buffer[0]))
+	return (*wchar2_t)(unsafe.Pointer(setClientResultText((*uint16)(unsafe.Pointer(text)), int32(style))))
 }

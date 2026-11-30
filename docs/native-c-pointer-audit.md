@@ -5851,6 +5851,10 @@ The shared decoder retains the original subtype sizes, signed prices, title byte
 
 The typed decoder retains variable packet lengths, team IDs, roster order, legacy name words, membership changes and outgoing lessons bytes. Strict membership and packet tests passed. Installed play verified CTF flags, FlagBall team joins and scoring, and King of the Realm state.
 
+### Score packets, match result text and winner state
+
+The typed handlers preserve score and death fields, treasure timestamps, signed frame comparisons, host and remote team membership, and localized result styles. Original and production decoder tests, winner state tests, and installed FlagBall scoring passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

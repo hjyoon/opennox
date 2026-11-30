@@ -683,7 +683,7 @@ type Player struct {
 	field2148           uint32 // 537, 2148
 	Field2152           uint32 // 538, 2152
 	Field2156           uint32 // 539, 2156
-	field2160           uint32 // 540, 2160
+	TreasureReportFrame uint32 // 540, 2160
 	GoldVal             uint32 // 541, 2164
 	Field2168           uint32 // 542, 2168
 	Field2172           byte   // 543, 2172

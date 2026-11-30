@@ -1,0 +1,141 @@
+package legacy
+
+import (
+	"strings"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+// The packed payload ends at byte 169. The native row slot starts on
+// the next pointer-aligned boundary on both PE32 and 64-bit ports.
+const wolServerRecordBytes = 169
+
+type wolServerListNode struct {
+	link   intrusiveListNode425760
+	record Nox_gui_server_ent_t
+	row    *gui.Window
+}
+
+var wolServerList intrusiveListNode425760
+
+func wolServerSortMode() *uint32 {
+	return &legacyAddressableWords.nox_wol_servers_sorting_166704
+}
+
+func ensureWOLServerList() {
+	if wolServerList.next == nil || wolServerList.prev == nil {
+		intrusiveListClear425760(&wolServerList)
+	}
+}
+
+func Sub_49FFA0(destroy int) { clearWOLServers(int32(destroy) != 0) }
+
+func clearWOLServers(destroy bool) {
+	head := &wolServerList
+	initialized := memmap.PtrUint32(0x5D4594, 1305808)
+	if *initialized == 0 {
+		intrusiveListClear425760(head)
+	} else {
+		ensureWOLServerList()
+	}
+	for item := intrusiveListFirstSafe425890(head); item != nil; {
+		next := intrusiveListNextSafe4258A0(item)
+		node := (*wolServerListNode)(unsafe.Pointer(item))
+		intrusiveListRemove425920(item)
+		if destroy && node.row != nil {
+			destroyClientWindow(node.row)
+		}
+		alloc.FreeWithCRT(unsafe.Pointer(node))
+		item = next
+	}
+	*initialized = 1
+}
+
+func assignWOLSortKey(record *Nox_gui_server_ent_t, mode uint32) {
+	switch mode {
+	case 2:
+		record.Sort_key = int32(record.PlayersVal)
+	case 3:
+		record.Sort_key = 32 - int32(record.PlayersVal)
+	case 6:
+		record.Sort_key = record.PingVal
+	case 7:
+		record.Sort_key = 1000 - record.PingVal
+	case 8:
+		record.Sort_key = int32(record.StatusVal & 0x30)
+	case 9:
+		record.Sort_key = 48 - int32(record.StatusVal&0x30)
+	}
+}
+
+func wolServerSortsBefore(a, b *Nox_gui_server_ent_t, mode uint32) bool {
+	switch mode {
+	case 0, 1:
+		cmp := compareLegacyStringBytes(unsafe.Pointer(&a.ServerNameBuf[0]), unsafe.Pointer(&b.ServerNameBuf[0]), -1)
+		if mode == 0 {
+			return cmp <= 0
+		}
+		return cmp >= 0
+	case 4, 5:
+		first := wolGameModeLabel(a.Flags())
+		second := wolGameModeLabel(b.Flags())
+		cmp := compareWOLModeLabels(first, second)
+		if mode == 4 {
+			return cmp <= 0
+		}
+		return cmp >= 0
+	case 2, 3, 6, 7, 8, 9:
+		return a.Sort_key <= b.Sort_key
+	}
+	return false
+}
+
+func insertWOLServerNode(node *intrusiveListNode425760) int32 {
+	record := &(*wolServerListNode)(unsafe.Pointer(node)).record
+	mode := *wolServerSortMode()
+	assignWOLSortKey(record, mode)
+	var index int32
+	for item := intrusiveListFirstSafe425890(&wolServerList); item != nil; item = intrusiveListNextSafe4258A0(item) {
+		candidate := &(*wolServerListNode)(unsafe.Pointer(item)).record
+		if wolServerSortsBefore(record, candidate, mode) {
+			intrusiveListBefore4258E0(item, node)
+			return index
+		}
+		index++
+	}
+	intrusiveListBefore4258E0(&wolServerList, node)
+	return index
+}
+
+func Nox_wol_servers_addResult_4A0030(record *Nox_gui_server_ent_t) { addWOLServer(record) }
+
+func addWOLServer(record *Nox_gui_server_ent_t) int32 {
+	if record == nil {
+		return -1
+	}
+	ensureWOLServerList()
+	node := (*wolServerListNode)(alloc.CallocC(1, unsafe.Sizeof(wolServerListNode{})))
+	if node == nil {
+		return -1
+	}
+	dst := unsafe.Slice((*byte)(unsafe.Pointer(&node.record)), wolServerRecordBytes)
+	src := unsafe.Slice((*byte)(unsafe.Pointer(record)), wolServerRecordBytes)
+	copy(dst, src)
+	return insertWOLServerNode(&node.link)
+}
+
+func Sub_4A0410(address string, port int) bool {
+	if end := strings.IndexByte(address, 0); end >= 0 {
+		address = address[:end]
+	}
+	for item := intrusiveListFirstSafe425890(&wolServerList); item != nil; item = intrusiveListNextSafe4258A0(item) {
+		server := &(*wolServerListNode)(unsafe.Pointer(item)).record
+		if server.Addr() == address && server.Port() == int(int16(port)) {
+			return false
+		}
+	}
+	return true
+}

@@ -153,22 +153,5 @@ func sub_43B750() { notifyWOLTimeout() }
 
 //export nox_gui_wol_gameModeString_43BCB0
 func nox_gui_wol_gameModeString_43BCB0(mode C.short) *C.wchar2_t {
-	flags := noxflags.GameFlag(uint16(mode))
-	for _, choice := range [...]struct {
-		flags noxflags.GameFlag
-		id    string
-		line  int32
-	}{
-		{noxflags.GameModeQuest, "Quest", 3534},
-		{noxflags.GameModeCTF, "CTF", 3541},
-		{noxflags.GameModeElimination, "Highlander", 3545},
-		{noxflags.GameModeKOTR, "KotR", 3550},
-		{noxflags.GameModeFlagBall, "Flagball", 3555},
-		{noxflags.GameModeChat, "Chat", 3559},
-	} {
-		if flags.Has(choice.flags) {
-			return wolWindowString(choice.id, choice.line)
-		}
-	}
-	return wolWindowString("Arena", 3563)
+	return (*C.wchar2_t)(unsafe.Pointer(wolGameModeLabel(noxflags.GameFlag(uint16(mode)))))
 }

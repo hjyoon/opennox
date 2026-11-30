@@ -18,7 +18,6 @@ var legacyPointers, _ = alloc.New(struct {
 	entryFieldBuffer unsafe.Pointer
 
 	wolWindowAnimation *C.nox_gui_animation
-	wolServerList      C.nox_list_item_t
 
 	magicEntityAllocator unsafe.Pointer
 }{})

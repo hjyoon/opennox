@@ -5711,6 +5711,10 @@ Go owns resource lookup, frame expiry, signed phoneme lookup and sound progressi
 
 The typed path preserves the endpoint mutation contract, signed port and original batch traversal. WOL lookup and original abort behavior passed the focused strict suite.
 
+### WOL list allocation, sorting, lookup and teardown
+
+Go and C agree on record, row and node offsets at compile time. The native-row fixture preserves all 169 payload bytes and equal-name insertion order. The installed client discovered and joined the separate local server and moved.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

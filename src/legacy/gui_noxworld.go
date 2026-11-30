@@ -39,23 +39,10 @@ func sub_554D10() int32 { return int32(Sub_554D10()) }
 //export sub_4373A0
 func sub_4373A0() { Sub_4373A0() }
 
-func Sub_4A0410(addr string, port int) bool {
-	cstr := CString(addr)
-	defer StrFree(cstr)
-	v := C.sub_4A0410(cstr, C.short(port))
-	return v != 0
-}
-
 func Sub_438770() bool {
 	return sub_438770() != 0
 }
 
 func Sub_4A0360() {
 	sub_4A0360()
-}
-func Sub_49FFA0(a1 int) {
-	sub_49FFA0(C.int(a1))
-}
-func Nox_wol_servers_addResult_4A0030(a1 *Nox_gui_server_ent_t) {
-	nox_wol_servers_addResult_4A0030(a1.C())
 }

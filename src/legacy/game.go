@@ -477,9 +477,6 @@ func Nox_xxx_mapFindPlayerStart_4F7AB0(a2 *server.Object) types.Pointf {
 	return GetServer().S().MapFindPlayerStart4F7AB0(a2)
 }
 
-func Sub_57A1E0(a1 *server.Settings2, a2 string, a3 unsafe.Pointer, a4 int, a5 noxflags.GameFlag) {
-	readMapRuleDefaults57A1E0(a1, internCStr(a2), (*C.int)(a3), uint8(a4), uint16(a5))
-}
 func Sub_57AAA0(a1 string, a2 *server.Settings2, a3 unsafe.Pointer) {
 	C.sub_57AAA0(internCStr(a1), (*C.char)(unsafe.Pointer(a2)), (*C.int)(a3))
 }

@@ -5499,6 +5499,10 @@ Shared Go keeps the raw UTF-16 mode match and name bytes, absent fields, signed 
 
 The rule parser uses typed notes with native layout checks and preserves the original localized lookup, spell bit, weapon and armor matching. The native rule suite and installed maps for CTF, FlagBall and KOTR passed.
 
+### Map rule sources and default flags
+
+The shared implementation applies map, user and internet rule files in the existing order. It preserves the signed mode branches and FlagBall wall spell change. The native rule tests and all three installed objective modes passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

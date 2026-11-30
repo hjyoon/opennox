@@ -5103,6 +5103,10 @@ The player sections and server restore path use typed Go records and preserve th
 
 Production callers now use the existing typed Go unit, AI and player services for script orders, movement, visibility, freeze and pet control. C-facing boundaries keep their native object pointers, signed order values and gameplay callback routes. Runtime tests cover branch and fault ordering, action-stack contents, live object identity and the real C-to-Go callbacks.
 
+### Scripted monster hunt callback
+
+The script hunt path uses the typed monster object and update data in a shared Go entry. The compatibility adapter preserves the original stack layout, null gate, and action ordering. Real C wrapper, script trigger and native layout tests passed with pointer checking enabled.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

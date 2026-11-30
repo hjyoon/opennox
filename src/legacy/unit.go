@@ -13,8 +13,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/types"
-
-	"github.com/opennox/opennox/v1/server"
 )
 
 //export nox_xxx_unitIsUnitTT_4E7C80
@@ -35,8 +33,4 @@ func nox_xxx_unitMove_4E7010(a1 *nox_object_t, pos *C.float2) {
 //export nox_xxx_teleportToMB_4E7190
 func nox_xxx_teleportToMB_4E7190(a1 *nox_object_t, pos *C.float2) {
 	TeleportToMBPoint4E7190(asObjectS(a1), (*types.Pointf)(unsafe.Pointer(pos)))
-}
-
-func Nox_xxx_unitHunt_5157A0(a1 *server.Object) {
-	C.nox_xxx_unitHunt_5157A0(asObjectC(a1))
 }

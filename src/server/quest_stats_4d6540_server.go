@@ -124,3 +124,8 @@ func (p *Player) StoreQuestStageSecrets() {
 	p.field4676 = 0
 	p.field4680 = count
 }
+
+// QuestStatsReportColumns returns the live fields in the stock report order.
+func (p *Player) QuestStatsReportColumns() [7]uint32 {
+	return [7]uint32{p.field4688, p.field4688, p.field4664, p.field4660, p.field4668, p.field4672, p.field4684}
+}

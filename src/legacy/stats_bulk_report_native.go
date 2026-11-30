@@ -18,10 +18,6 @@ import (
 
 func abortWOLStatsReport() { C.abort() }
 
-func encodeStatsReport(packet []byte, length *uint32, port C.uint16_t) C.int {
-	return C.int(encodeStatsReportNative(packet, length, uint16(port)))
-}
-
 //export nox_xxx_net_4263C0
 func nox_xxx_net_4263C0() C.int { return C.int(flushStatsReport4263C0()) }
 

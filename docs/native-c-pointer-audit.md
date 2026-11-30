@@ -5743,6 +5743,10 @@ The Go path retains the local camera coordinates, signed drawable positions, cac
 
 The typed implementation preserves the four DWORD keys and the native callback address. The native callback and registered-address comparisons passed.
 
+### Quest statistics column owners and packet values
+
+The Go column owner retains the 11 native-width slots, original player scores and real armor and session data. The strict Quest report fields and packet tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

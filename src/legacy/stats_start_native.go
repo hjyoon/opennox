@@ -15,56 +15,22 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
-)
-
-const (
-	questStatsHeaderBase = 739396
-	questStatsHeaderSize = 580
 )
 
 var (
-	questStatsColumns, _ = alloc.New(C.nox_stats_quest_columns_native{})
-	questStatsNameCount  int
+	_ [C.sizeof_nox_stats_quest_columns_native - unsafe.Sizeof(questStatsColumnStorage{})]byte
+	_ [unsafe.Sizeof(questStatsColumnStorage{}) - C.sizeof_nox_stats_quest_columns_native]byte
+	_ [unsafe.Offsetof(questStatsColumnStorage{}.scores) - unsafe.Offsetof(C.nox_stats_quest_columns_native{}.scores)]byte
+	_ [unsafe.Offsetof(C.nox_stats_quest_columns_native{}.scores) - unsafe.Offsetof(questStatsColumnStorage{}.scores)]byte
 )
-
-func questStatsHeader() []byte {
-	return memmap.Slice(0x5D4594, questStatsHeaderBase)[:questStatsHeaderSize]
-}
-
-func statsCopyStringField(dst, src []byte) {
-	n := copy(dst, src[:alloc.StrLenS(src)])
-	clear(dst[n:])
-}
 
 //export nox_stats_quest_columns_native_get
 func nox_stats_quest_columns_native_get() *C.nox_stats_quest_columns_native {
-	return questStatsColumns
+	return (*C.nox_stats_quest_columns_native)(unsafe.Pointer(questStatsColumns))
 }
 
 //export nox_stats_quest_columns_clear_native
-func nox_stats_quest_columns_clear_native() unsafe.Pointer {
-	columns := nox_stats_quest_columns_native_get()
-	if columns.names != nil {
-		names := unsafe.Slice(columns.names, questStatsNameCount)
-		for i, name := range names {
-			C.free(unsafe.Pointer(name))
-			names[i] = nil
-		}
-		C.free(unsafe.Pointer(columns.names))
-		columns.names = nil
-	}
-	questStatsNameCount = 0
-	C.free(unsafe.Pointer(columns.ips))
-	C.free(unsafe.Pointer(columns.classes))
-	columns.ips, columns.classes = nil, nil
-	lastScoreColumn := unsafe.Pointer(columns.scores[7])
-	for i, score := range columns.scores {
-		C.free(unsafe.Pointer(score))
-		columns.scores[i] = nil
-	}
-	return lastScoreColumn
-}
+func nox_stats_quest_columns_clear_native() unsafe.Pointer { return clearQuestStatsColumns() }
 
 //export sub_426060
 func sub_426060() {

@@ -5503,6 +5503,10 @@ The rule parser uses typed notes with native layout checks and preserves the ori
 
 The shared implementation applies map, user and internet rule files in the existing order. It preserves the signed mode branches and FlagBall wall spell change. The native rule tests and all three installed objective modes passed.
 
+### Map rule serialization and note ownership
+
+The writer retains the native line format, settings masks, note tokens and path rules. The strict map rule suite passed and the installed host applied server options and started its map.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

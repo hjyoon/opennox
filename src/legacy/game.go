@@ -62,7 +62,6 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/client"
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 
@@ -475,10 +474,6 @@ func Sub_455F10(a1 int) {
 }
 func Nox_xxx_mapFindPlayerStart_4F7AB0(a2 *server.Object) types.Pointf {
 	return GetServer().S().MapFindPlayerStart4F7AB0(a2)
-}
-
-func Sub_57AAA0(a1 string, a2 *server.Settings2, a3 unsafe.Pointer) {
-	C.sub_57AAA0(internCStr(a1), (*C.char)(unsafe.Pointer(a2)), (*C.int)(a3))
 }
 
 func Get_nox_game_switchStates_43C0A0() unsafe.Pointer {

@@ -184,6 +184,12 @@ func (win *Window) processMouseButtonEvent(ev *sdl.MouseButtonEvent) {
 	})
 }
 
+func (win *Window) WarpMouse(pos image.Point) {
+	if win.win != nil && !win.rel {
+		win.win.WarpMouse(int32(pos.X), int32(pos.Y))
+	}
+}
+
 func (win *Window) processMotionEvent(ev *sdl.MouseMotionEvent) {
 	win.inputEvent(&seat.MouseMoveEvent{
 		Relative: win.rel,

@@ -303,8 +303,12 @@ func (h *mouseHandler) SetMouseWheel(v int) {
 	h.cur.wheel = v
 }
 
-func (h *mouseHandler) ChangeMousePos(p image.Point, isAbs bool) {
+func (h *mouseHandler) ChangeMousePos(p image.Point, isAbs bool) image.Point {
 	h.changeMousePos(p, isAbs)
+	pos := h.win.toWindowSpace(h.cur.pos)
+	// Relative movement, button and wheel events also use this position.
+	h.pos = types.Point2f(pos)
+	return pos
 }
 
 func (h *mouseHandler) changeMousePos(p image.Point, isAbs bool) {

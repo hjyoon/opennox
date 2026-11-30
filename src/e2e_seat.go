@@ -121,6 +121,12 @@ func (e *e2eSeat) InputTick() {
 	e2eInputTick()
 }
 
+func (e *e2eSeat) WarpMouse(pos image.Point) {
+	if warper, ok := e.s.(seat.MouseWarper); ok {
+		warper.WarpMouse(pos)
+	}
+}
+
 func (e *e2eSeat) OnInput(fnc func(ev seat.InputEvent)) {
 	e2e.onInput = append(e2e.onInput, fnc)
 }

@@ -76,7 +76,10 @@ func (h *Handler) GetMouseRel() image.Point {
 
 // ChangeMousePos changes mouse position either in absolute value or relatively.
 func (h *Handler) ChangeMousePos(p image.Point, isAbs bool) {
-	h.m.ChangeMousePos(p, isAbs)
+	pos := h.m.ChangeMousePos(p, isAbs)
+	if warper, ok := h.inp.(seat.MouseWarper); ok {
+		warper.WarpMouse(pos)
+	}
 }
 
 // SetMouseBounds changes mouse boundaries.

@@ -6,10 +6,63 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/client/seat"
+	"github.com/opennox/libs/types"
 	"github.com/stretchr/testify/require"
 
 	seatheadless "github.com/opennox/opennox/v1/client/seat/headless"
 )
+
+type mouseWarpSeat struct {
+	*seatheadless.Seat
+	pos image.Point
+}
+
+func (s *mouseWarpSeat) WarpMouse(pos image.Point) {
+	s.pos = pos
+}
+
+func TestChangeMousePosRebasesNextMotion(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		relative bool
+	}{
+		{name: "windowed"},
+		{name: "fullscreen", relative: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			st := &mouseWarpSeat{Seat: seatheadless.New(image.Pt(1440, 1000))}
+			t.Cleanup(func() { _ = st.Close() })
+			var inp seat.Input = st
+			if tc.relative {
+				inp = st.Seat
+			}
+			h := New(slog.Default(), inp, false, 0)
+			h.SetWinSize(image.Rect(80, 20, 1360, 980))
+			h.SetDrawWinSize(image.Pt(640, 480))
+			st.pos = h.DrawPosToWindow(image.Pt(114, 65))
+			st.QueueInput(&seat.MouseMoveEvent{Pos: st.pos})
+			h.Tick()
+
+			target := image.Pt(408, 239)
+			h.ChangeMousePos(target, true)
+			h.Tick()
+			require.Equal(t, target, h.GetMousePos(), "idle tick after moving the cursor")
+
+			st.QueueInput(&seat.MouseWheelEvent{Wheel: 19})
+			h.Tick()
+			require.Equal(t, target, h.GetMousePos(), "wheel input after moving the cursor")
+
+			delta := image.Pt(8, -4)
+			st.pos = st.pos.Add(delta)
+			st.QueueInput(&seat.MouseMoveEvent{
+				Relative: tc.relative, Pos: st.pos, Rel: types.Point2f(delta),
+			})
+			h.Tick()
+			require.Equal(t, image.Pt(412, 237), h.GetMousePos(), "first move from relocated cursor")
+			require.Equal(t, image.Pt(4, -2), h.GetMouseRel())
+		})
+	}
+}
 
 func TestMouseButtonCountMatchesNativeInput(t *testing.T) {
 	buttons := []seat.MouseButton{seat.MouseButtonLeft, seat.MouseButtonRight, seat.MouseButtonMiddle}

@@ -115,6 +115,8 @@ func (w *Window) SetBordered(value bool)  { sdl.SetWindowBordered(w.native, bool
 func SetRelativeMouseMode(value bool) int { return int(sdl.SetRelativeMouseMode(boolValue(value))) }
 func ShowCursor(toggle int) int           { return int(sdl.ShowCursor(int32(toggle))) }
 
+func (w *Window) WarpMouse(x, y int32) { sdl.WarpMouseInWindow(w.native, x, y) }
+
 func GLSetAttribute(attr GLattr, value int) error {
 	return result(sdl.GL_SetAttribute(attr, int32(value)))
 }

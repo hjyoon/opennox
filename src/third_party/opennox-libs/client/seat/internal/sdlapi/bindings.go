@@ -38,6 +38,7 @@ var sdl struct {
 	SetWindowBordered     func(unsafe.Pointer, int32)
 	GetDisplayBounds      func(int32, *Rect) int32
 	SetRelativeMouseMode  func(int32) int32
+	WarpMouseInWindow     func(unsafe.Pointer, int32, int32)
 	ShowCursor            func(int32) int32
 	GL_SetAttribute       func(GLattr, int32) int32
 	GL_CreateContext      func(unsafe.Pointer) GLContext

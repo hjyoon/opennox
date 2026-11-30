@@ -20,6 +20,12 @@ type Input interface {
 	SetTextInput(enable bool)
 }
 
+// MouseWarper synchronizes the native cursor in absolute mouse mode.
+type MouseWarper interface {
+	// WarpMouse moves the cursor to a position in logical window coordinates.
+	WarpMouse(pos image.Point)
+}
+
 type InputEvent interface {
 	isInputEvent()
 }

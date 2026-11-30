@@ -5343,6 +5343,10 @@ The public Go routes reuse the live lobby mode, ranking refresh, shell key apply
 
 The same atomic cheat value and drawable eligibility logic are available in both builds. Strict player strength tests passed for live equipment state, the cheat boundary, and high-address owners.
 
+### Server cursor selection
+
+The native entry and typed caller share the cursor owner, candidate filtering, height ordering and result. The native projection and C-entry test passed with real object pointers.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

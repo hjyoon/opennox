@@ -113,7 +113,6 @@ func TestGame5CursorNativeProjectionAndPublicC(t *testing.T) {
 	defer func() {
 		game5Cursor.source = nil
 		game5Cursor.result = nil
-		legacyPointers.cursorCollisionSource = nil
 	}()
 	defer s.Map.Free()
 	source := game5HighObject(t, 1)

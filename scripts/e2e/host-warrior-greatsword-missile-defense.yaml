@@ -11,7 +11,7 @@ steps:
   - action: wait
     dt: 600
     name: wait for main menu
-  - action: click
+  - action: open-multiplayer
     x: 448
     y: 264
     name: open multiplayer

@@ -21,19 +21,19 @@ var connectionMode43AF50 uint32 = 2
 // Go owns callbacks and UI services; only native C function pointers are
 // stored in the C-allocated animation records.
 type connectionServices4AA270 struct {
-	closeDialog    func()
-	pushState      func(gui.StateID)
-	enableOptions  func(int)
-	setMode        func(int)
-	newWindow      func() *gui.Window
-	setBackLabel   func()
-	back           func()
-	sharedProc     gui.WindowFunc
-	flags          func() noxflags.GameFlag
-	solo           func() bool
-	request        func() uint32
-	playSound      func(sound.ID, int)
-	wolUnavailable func(*gui.Window)
+	closeDialog   func()
+	pushState     func(gui.StateID)
+	enableOptions func(int)
+	setMode       func(int)
+	newWindow     func() *gui.Window
+	setBackLabel  func()
+	back          func()
+	sharedProc    gui.WindowFunc
+	flags         func() noxflags.GameFlag
+	solo          func() bool
+	request       func() uint32
+	playSound     func(sound.ID, int)
+	selectOnline  func(bool)
 }
 
 type connectionScreen4AA270 struct {
@@ -74,13 +74,8 @@ func noxGameShowConnection4AA270() int {
 		solo:       sub4D6F30,
 		request:    func() uint32 { return memmap.Uint32(0x5D4594, 1556104) },
 		playSound:  clientPlaySoundSpecial,
-		wolUnavailable: func(root *gui.Window) {
-			// The legacy WOL API/login service is not implemented by this
-			// cross-platform client. Preserve 41D440 == 0's error branch;
-			// do not silently route a WOL request to LAN/Solo Quest.
-			const file = "C:\\NoxPost\\src\\client\\shell\\ArnaMain.c"
-			NewDialogWindow(root, strMan.GetStringInFile("Error", file),
-				strMan.GetStringInFile("WOLAPIINIT_Failed", file), gui.DialogOKButton|gui.DialogFlag6, nil, nil)
+		selectOnline: func(online bool) {
+			noxServer.Announce = online
 		},
 	})
 }
@@ -172,15 +167,15 @@ func (st *connectionScreen4AA270) proc4AA4D0(_ *gui.Window, ev gui.WindowEvent) 
 			return nil
 		}
 		if st.top.State() == gui.AnimInDone || st.services.flags().Has(noxflags.GameFlag26) || st.services.solo() {
-			switch ev.Win.ID() {
-			case 421:
+			switch id := ev.Win.ID(); id {
+			case 411, 421: // Westwood Online and Network
 				connectionOutStart4AA450()
 				st.top.Func13Ptr = legacy.Get_nox_game_showGameSel_4379F0()
+				// Both choices use the native browser and game transport.
+				// Public discovery and advertisement follow the chosen button.
 				st.services.setMode(0)
+				st.services.selectOnline(id == 411)
 				noxflags.UnsetGame(noxflags.GameFlag25)
-			case 411:
-				st.services.wolUnavailable(st.root)
-				return nil
 			}
 		}
 		st.services.playSound(sound.SoundShellClick, 100)

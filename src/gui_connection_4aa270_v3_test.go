@@ -14,7 +14,6 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 // Constants and ordering below come from identity-checked GAME.EXE
@@ -29,7 +28,7 @@ type connectionFixture4AA270 struct {
 	solo     bool
 	events   []string
 	sounds   []sound.ID
-	wol      int
+	routes   []bool
 	back     int
 	next     int
 }
@@ -86,12 +85,7 @@ func newConnectionFixture4AA270(t *testing.T) *connectionFixture4AA270 {
 				t.Errorf("volume=%d, want 100", volume)
 			}
 		},
-		wolUnavailable: func(root *gui.Window) {
-			f.wol++
-			if root != f.root {
-				t.Errorf("WOL dialog owner=%p, want %p", root, f.root)
-			}
-		},
+		selectOnline: func(online bool) { f.routes = append(f.routes, online) },
 	}
 	legacy.NoxGameShowGameSelNative = func() int {
 		f.next++
@@ -134,7 +128,7 @@ func TestConnectionSelector4AA270MainMenuRoute(t *testing.T) {
 	}
 	for _, tc := range []struct{ name, id, want string }{
 		{"Solo Quest retains original connection stage", "131", "GetNoxGameShowConnection4AA270"},
-		{"regular multiplayer entry not changed in Solo Quest port", "112", "Get_nox_game_showGameSel_4379F0"},
+		{"multiplayer opens the connection selector", "112", "GetNoxGameShowConnection4AA270"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := ""
@@ -253,12 +247,15 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 			}
 			st := winConnection4AA270
 			switch tc.want {
-			case "LAN":
+			case "LAN", "WOL":
 				if st.top.State() != gui.AnimOut || st.bottom.State() != gui.AnimOut || st.top.Func13Ptr != legacy.Get_nox_game_showGameSel_4379F0() {
-					t.Fatal("Solo Quest did not select LAN before slide-in completion")
+					t.Fatal("automatic route did not start the browser transition during slide-in")
+				}
+				if want := []bool{tc.want == "WOL"}; !reflect.DeepEqual(f.routes, want) {
+					t.Fatalf("online routes=%v, want %v", f.routes, want)
 				}
 				if connectionMode43AF50 != 0 || legacy.Get_dword_5d4594_2650652() != 0 || noxflags.HasGame(noxflags.GameFlag25) {
-					t.Fatal("LAN mode/flag cleanup differs from original")
+					t.Fatal("browser transport mode or flag cleanup differs")
 				}
 				if want := []sound.ID{sound.SoundShellSlideOut, sound.SoundShellClick}; !reflect.DeepEqual(f.sounds, want) {
 					t.Fatalf("sounds=%v, want %v", f.sounds, want)
@@ -275,15 +272,11 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 					t.Fatal("network entry repeated after released animation")
 				}
 			case "Back":
-				if f.back != 1 || f.wol != 0 || st.top.Func13Ptr != nil {
+				if f.back != 1 || len(f.routes) != 0 || st.top.Func13Ptr != nil {
 					t.Fatal("request2 did not dispatch only shared Back")
 				}
-			case "WOL":
-				if f.wol != 1 || f.back != 0 || st.top.Func13Ptr != nil || st.top.State() != gui.AnimIn || !noxflags.HasGame(noxflags.GameFlag25) || len(f.sounds) != 0 {
-					t.Fatal("unavailable WOL fell through to LAN/Back or altered original error branch")
-				}
 			case "wait":
-				if f.back != 0 || f.wol != 0 || st.top.Func13Ptr != nil || st.top.State() != gui.AnimIn || len(f.sounds) != 0 {
+				if f.back != 0 || len(f.routes) != 0 || st.top.Func13Ptr != nil || st.top.State() != gui.AnimIn || len(f.sounds) != 0 {
 					t.Fatal("ordinary selection was not left pending")
 				}
 			}
@@ -352,7 +345,7 @@ func TestConnectionSelector4AA270NativeStartAndBackCallbacks(t *testing.T) {
 	if f.next != 1 || winConnection4AA270 != nil || gui.FindAnimForStateID(connectionState4AA270) != nil {
 		t.Fatal("native done-out retained owner/animations")
 	}
-	if ccall.CallIntVoid(legacy.GetConnectionOutStart4AA450()) != 0 || ccall.CallIntVoid(legacy.GetConnectionOutDone4AA490()) != 0 {
+	if gui.CallAnimationProc(legacy.GetConnectionOutStart4AA450()) != 0 || gui.CallAnimationProc(legacy.GetConnectionOutDone4AA490()) != 0 {
 		t.Fatal("stale completion callback was not rejected")
 	}
 }
@@ -384,7 +377,7 @@ func TestConnectionSelector4AA270HoverAndUnknownEvents(t *testing.T) {
 	if gui.EventRespInt(f.root.Func94(&WindowEvent0x4005{Win: f.root.ChildByID(421)})) != 1 || !reflect.DeepEqual(f.sounds, []sound.ID{sound.SoundShellSelect}) {
 		t.Fatal("hover feedback differs")
 	}
-	if f.root.Func94(gui.WindowFocus(true)) != nil || f.next != 0 || f.wol != 0 {
+	if f.root.Func94(gui.WindowFocus(true)) != nil || f.next != 0 || len(f.routes) != 0 {
 		t.Fatal("unknown event was handled as a click")
 	}
 }

@@ -26,7 +26,7 @@ steps:
     name: skip startup movie
   - action: wait
     dt: 600
-  - action: click
+  - action: open-multiplayer
     x: 448
     y: 264
     name: open multiplayer

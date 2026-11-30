@@ -821,7 +821,7 @@ func noxGameShowGameSelNative() int {
 	if memmap.Uint32(0x5D4594, 1556104) == 2 {
 		noxServer.nox_xxx_setQuest_4D6F60(0)
 		legacy.Sub_4D6F80(0)
-		closeNoxWorldToMainMenu()
+		closeNoxWorldToPreviousMenu()
 		return 1
 	}
 
@@ -850,6 +850,9 @@ func noxGameShowGameSelNative() int {
 		win.Destroy()
 		winNoxWorld = nil
 		return 0
+	}
+	if !noxServer.Announce {
+		noxWorldNative.discover = discover.ListLANServers
 	}
 	noxWorldClearSelectedServer()
 	if err := nox_xxx_createSocketLocal(0); err != nil {
@@ -928,7 +931,7 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			}
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 10010: // Back
-			closeNoxWorldToMainMenu()
+			closeNoxWorldToPreviousMenu()
 		case 10006: // Refresh
 			if noxWorldNative != nil {
 				noxWorldNative.startRefresh()
@@ -980,14 +983,14 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return gui.RawEventResp(1)
 	case gui.WindowKeyPress:
 		if ev.Key == keybind.KeyEsc && ev.Pressed {
-			closeNoxWorldToMainMenu()
+			closeNoxWorldToPreviousMenu()
 			return gui.RawEventResp(1)
 		}
 	}
 	return nil
 }
 
-func closeNoxWorldToMainMenu() {
+func closeNoxWorldToPreviousMenu() {
 	closeNoxWorldNativeState()
 	legacy.Set_dword_5d4594_815044(0)
 	legacy.Sub_43AF90(0)
@@ -1004,6 +1007,13 @@ func closeNoxWorldToMainMenu() {
 	sub4A24C0(true)
 	sub_4A1BE0(1)
 	gui.SetAnimGlobalState(gui.AnimInDone)
+	if noxClient.GameGetStateCode() == connectionState4AA270 {
+		if memmap.Uint32(0x5D4594, 1556104) != 2 && noxClient.GameStateSwitch() {
+			clientPlaySoundSpecial(sound.SoundShellClick, 100)
+			return
+		}
+		noxClient.GamePopState()
+	}
 	nox_game_showMainMenu_4A1C00()
 	clientPlaySoundSpecial(sound.SoundShellClick, 100)
 }
@@ -1301,7 +1311,7 @@ func sub_4373A0() {
 	// GAME.EXE routes the shared MainBG Escape key here. Native browser
 	// windows have their own owner, not the old C controller globals.
 	if noxWorldNative != nil {
-		closeNoxWorldToMainMenu()
+		closeNoxWorldToPreviousMenu()
 		return
 	}
 

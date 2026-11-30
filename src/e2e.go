@@ -9606,6 +9606,14 @@ func (sc *e2eScenario) Load(path string) {
 		case "click-item-description-scroll":
 			sc.Wait(dt, "")
 			sc.ClickItemDescriptionScroll(l.Name)
+		case "open-multiplayer":
+			sc.Wait(dt, "")
+			sc.ClickLeft(l.X, l.Y, l.Name)
+			sc.addWhen(0, "wait for connection selector", 120, func() bool {
+				st := winConnection4AA270
+				return st != nil && st.top.State() == gui.AnimInDone && st.bottom.State() == gui.AnimInDone
+			}, nil)
+			sc.ClickSlowLeft(512, 318, "choose Westwood Online")
 		case "click":
 			if dt != 0 {
 				sc.Wait(dt, "")

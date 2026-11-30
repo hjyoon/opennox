@@ -62,7 +62,7 @@ func TestSoloQuestCancellationEntryPath(t *testing.T) {
 			}
 		}},
 		{"native cleanup owns return", func(t *testing.T) {
-			if len(first.Body.List) < 3 || compact(first.Body.List[2]) != "closeNoxWorldToMainMenu()" {
+			if len(first.Body.List) < 3 || compact(first.Body.List[2]) != "closeNoxWorldToPreviousMenu()" {
 				t.Error("cancellation bypasses native owner/socket cleanup and main-menu return")
 			}
 		}},
@@ -81,7 +81,7 @@ func TestSoloQuestCancellationEntryPath(t *testing.T) {
 			ast.Inspect(entry.Body, func(node ast.Node) bool {
 				branch, ok := node.(*ast.IfStmt)
 				if ok && compact(branch.Cond) == "memmap.Uint32(0x5D4594,1556104)==1" {
-					found = strings.Contains(compact(branch.Body), "noxWorldNative.host(true)")
+					found = strings.Contains(compact(branch.Body), "noxWorldNative.beginHost(true,false)")
 				}
 				return true
 			})

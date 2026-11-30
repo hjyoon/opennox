@@ -26,7 +26,7 @@ func TestNoxWorldSharedBackEntryPath(t *testing.T) {
 			switch function.Name.Name {
 			case "sub_4373A0":
 				entry = function
-			case "closeNoxWorldToMainMenu":
+			case "closeNoxWorldToPreviousMenu":
 				closeBrowser = function
 			}
 		}
@@ -51,7 +51,7 @@ func TestNoxWorldSharedBackEntryPath(t *testing.T) {
 		}
 	})
 	t.Run("native owner cleanup", func(t *testing.T) {
-		if !ok || len(first.Body.List) < 1 || compact(first.Body.List[0]) != "closeNoxWorldToMainMenu()" {
+		if !ok || len(first.Body.List) < 1 || compact(first.Body.List[0]) != "closeNoxWorldToPreviousMenu()" {
 			t.Error("shared Back does not close the native discovery/socket/window owner")
 		}
 	})

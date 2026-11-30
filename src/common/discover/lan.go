@@ -12,12 +12,23 @@ import (
 
 const (
 	lanTimeout = 400 * time.Millisecond
+	lanBackend = "lan"
 )
 
+// ListLANServers discovers servers with the local UDP broadcast.
+func ListLANServers(ctx context.Context, log *slog.Logger) ([]Server, error) {
+	ctx, cancel := context.WithTimeout(ctx, lanTimeout)
+	defer cancel()
+	var servers []Server
+	_, err := eachServerWith(ctx, log, nil, func(s Server) error {
+		servers = append(servers, s)
+		return nil
+	}, map[string]SearchFunc{lanBackend: backends[lanBackend]})
+	return servers, err
+}
+
 func init() {
-	rnd := rand.New(rand.NewSource(time.Now().UnixNano()))
-	const backend = "lan"
-	RegisterBackend(backend, func(ctx context.Context, log *slog.Logger, out chan<- Server) error {
+	RegisterBackend(lanBackend, func(ctx context.Context, log *slog.Logger, out chan<- Server) error {
 		if deadline, ok := ctx.Deadline(); ok {
 			if dt := time.Until(deadline); dt > lanTimeout {
 				var cancel func()
@@ -32,7 +43,7 @@ func init() {
 		}
 		defer l.Close()
 
-		token := rnd.Uint32()
+		token := rand.Uint32()
 		if err := sendLANDiscovery(ctx, log, l, encodeGameDiscovery(token), common.GamePort, lanBroadcastTargets); err != nil {
 			return err
 		}
@@ -58,7 +69,7 @@ func init() {
 					continue
 				}
 				if g := convGameInfo(addr, m, buf); g != nil {
-					g.Source = backend
+					g.Source = lanBackend
 					g.Priority = priorityLAN
 					g.Ping = time.Since(start)
 					g.NoPing = true // already pinged

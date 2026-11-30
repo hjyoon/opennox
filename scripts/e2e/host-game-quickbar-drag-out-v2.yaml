@@ -9,7 +9,7 @@ steps:
     y: 240
   - action: wait
     dt: 600
-  - action: click
+  - action: open-multiplayer
     x: 448
     y: 264
   - action: wait

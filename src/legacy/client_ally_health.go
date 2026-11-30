@@ -87,3 +87,70 @@ func Sub_494F00() int {
 	legacyWords.dword_5d4594_1200796 = legacyUint32(violet)
 	return bool2int(violet != 0)
 }
+
+func registerAllyHealth(code uint32, current, maximum uint16) int32 {
+	for _, record := range clientAllyHealthRecords() {
+		if record.active == 1 && record.code == code {
+			return 1
+		}
+	}
+	record := clientAllyHealthFree()
+	if record == nil {
+		return 0
+	}
+	record.code, record.alternate, record.active = code, 0, 1
+	record.current, record.maximum = current, maximum
+	return 1
+}
+
+func unregisterAllyHealth(code uint32) int32 {
+	record := clientAllyHealthFind(code)
+	if record == nil {
+		return 0
+	}
+	record.active = 0
+	return 1
+}
+
+func setAllyHealthColor(code uint32, alternate byte) int32 {
+	record := clientAllyHealthFind(code)
+	if record == nil {
+		return 0
+	}
+	record.alternate = alternate
+	return 1
+}
+
+func setAllyHealthMaximum(code uint32, current, maximum uint16) int32 {
+	record := clientAllyHealthFind(code)
+	if record == nil {
+		return 0
+	}
+	record.current, record.maximum = current, maximum
+	return 1
+}
+
+func setAllyHealthCurrent(code uint32, current uint16) int32 {
+	record := clientAllyHealthFind(code)
+	if record == nil {
+		return 0
+	}
+	record.current = current
+	return 1
+}
+
+func Sub_495060(code, current, maximum int) int {
+	return int(registerAllyHealth(uint32(code), uint16(current), uint16(maximum)))
+}
+
+func Sub_4950C0(code int) int {
+	return int(unregisterAllyHealth(uint32(code)))
+}
+
+func Sub_495180(code int) (current, maximum int, alternate, ok bool) {
+	record := clientAllyHealthFind(uint32(code))
+	if record == nil {
+		return 0, 0, false, false
+	}
+	return int(record.current), int(record.maximum), record.alternate != 0, true
+}

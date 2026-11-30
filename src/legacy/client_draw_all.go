@@ -252,15 +252,6 @@ func nox_thing_glow_orb_move_draw(vp *nox_draw_viewport_t, dr *nox_drawable) int
 	return int32(Nox_thing_glow_orb_move_draw(asViewport(vp), asDrawable(dr)))
 }
 
-func Sub_495180(id int) (cur, max int, alt, ok bool) {
-	var (
-		curV, maxV C.uint16_t
-		altV       C.uint8_t
-	)
-	ok = sub_495180(C.int(id), &curV, &maxV, &altV) != 0
-	return int(curV), int(maxV), altV != 0, ok
-}
-
 func Nox_thing_animate_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 	return int(nox_thing_animate_draw((*C.uint32_t)(vp.C()), (*C.nox_drawable)(dr.C())))
 }

@@ -5351,6 +5351,10 @@ The native entry and typed caller share the cursor owner, candidate filtering, h
 
 The main AI uses the actual Go RNG, audio, collision, object selection and script services. Native exports preserve the old callback widths. Strict stock branch fixtures passed for sight, NPC animation, mimic morph, shield probing, dodge, retreat, spell admission and action-stack transitions.
 
+### Ally health packet handlers
+
+Go applies ally registration, deletion and health updates to the live fixed-size record table. The 0x495060, 0x4950C0 and 0x495180 entry points retain their native result and slot behavior. Strict tests passed for every slot, lifecycle and the actual inbound packet dispatcher.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

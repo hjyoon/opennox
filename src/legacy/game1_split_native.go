@@ -175,29 +175,10 @@ func sub_43DB30(value C.int) C.int {
 func sub_43DB40(index C.int) *C.char { return (*C.char)(game1MusicFrame(uint32(index))) }
 
 //export sub_43DB60
-func sub_43DB60() C.int {
-	if int32(clientAudioStorage.music_word_816372) >= 3 {
-		clientAudioStorage.music_word_816372 = 3
-		return 3
-	}
-	sub_43DA80()
-	level := uint32(clientAudioStorage.music_word_816372)
-	*memmap.PtrUint32(0x5D4594, 816076+uintptr(4*level)) = uint32(clientAudioStorage.music_word_816368)
-	clientAudioStorage.music_word_816368 = 0
-	clientAudioStorage.music_word_816372++
-	return C.int(clientAudioStorage.music_word_816372)
-}
+func sub_43DB60() C.int { return C.int(pushScriptMusicScope()) }
 
 //export sub_43DBA0
-func sub_43DBA0() {
-	if clientAudioStorage.music_word_816372 > 0 {
-		clientAudioStorage.music_word_816372--
-		clientAudioStorage.music_word_816368 = memmap.Uint32(0x5D4594, 816076+uintptr(4*clientAudioStorage.music_word_816372))
-		sub_43DAD0()
-	} else {
-		clientAudioStorage.music_word_816372 = 0
-	}
-}
+func sub_43DBA0() { popScriptMusicScope() }
 
 //export sub_43DC00
 func sub_43DC00() { Sub_43DC00() }

@@ -5423,6 +5423,10 @@ The original tooltip scratch buffers, raw UTF-16 copies, formatted names, modifi
 
 Both query entries retain the low-byte comparison of the approved player name, the sentinel gate, first active match and exact two-byte response with optional native team pointer. GameEx lookup and packet boundary suites passed under strict pointer checks.
 
+### Client status animation and music lifecycle
+
+The stock status animation records, return identity, clearing order and six-slot script music state use direct Go. Native status cache, music stack and startup state checks passed with strict pointer validation.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

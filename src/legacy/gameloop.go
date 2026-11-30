@@ -92,27 +92,9 @@ func nox_client_guiXxxDestroy_4A24A0() int32 {
 func nox_client_quit_4460C0() {
 	Nox_client_quit_4460C0()
 }
-func Sub_43DB60() {
-	C.sub_43DB60()
-}
-
-func Sub_4137E0() {
-	C.sub_4137E0()
-}
-
-func Sub_473930() {
-	C.sub_473930()
-}
-func Sub_43DBA0() {
-	C.sub_43DBA0()
-}
 
 func Sub_43AA70() {
 	sub_43AA70()
-}
-
-func Sub_473960() {
-	C.sub_473960()
 }
 
 func Sub_4E4DC0() {

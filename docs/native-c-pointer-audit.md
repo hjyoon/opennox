@@ -5931,6 +5931,10 @@ The Go renderer retains the original color, layer selection, equipment images an
 
 The shared draw path preserves localized lines, timestamp order and clip decisions. Selected journal and inventory checks passed and the installed Journal tab was byte-identical to the pre-port capture.
 
+### Player statistic bars, values and weight
+
+The typed stats path retains signed calculations, bar dimensions, localized values and the per-stack weight and capacity results. Strict inventory weight and equipment checks passed and the installed Stats tab was byte-identical to the pre-port capture.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -37,28 +37,6 @@ func nox_xxx_teleportToMB_4E7190(a1 *nox_object_t, pos *C.float2) {
 	TeleportToMBPoint4E7190(asObjectS(a1), (*types.Pointf)(unsafe.Pointer(pos)))
 }
 
-func Nox_xxx_monsterWalkTo_514110(a1 *server.Object, a2 float32, a3 float32) {
-	monsterWalkToCall514110(a1, a2, a3)
-}
-func Nox_xxx_monsterLookAt_5125A0(a1 *server.Object, a2 int) {
-	monsterLookAtCall5125A0(a1, int32(a2))
-}
-func Nox_xxx_unitFreeze_4E79C0(a1 *server.Object, a2 int) {
-	unitFreezeRuntime4E79C0(a1, uint32(a2))
-}
-func Nox_xxx_unitUnFreeze_4E7A60(a1 *server.Object, a2 int) {
-	unitUnfreezeRuntime4E7A60(a1, uint32(a2))
-}
-func Nox_xxx_scriptMonsterRoam_512930(a1 *server.Object) {
-	monsterWanderCall512930(a1)
-}
-
-func Nox_xxx_unitIdle_515820(a1 *server.Object) {
-	unitIdleCall515820(a1)
-}
-func Nox_xxx_unitSetFollow_5158C0(a1 *server.Object, a2 *server.Object) {
-	unitFollowCall5158C0(a1, a2)
-}
 func Nox_xxx_unitHunt_5157A0(a1 *server.Object) {
 	C.nox_xxx_unitHunt_5157A0(asObjectC(a1))
 }

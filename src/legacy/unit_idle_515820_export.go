@@ -7,10 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-var unitIdleCall515820 = func(unit *server.Object) {
-	GetServer().S().UnitIdle515820(unit)
-}
-
 func unitIdleExportCall515820(unit *server.Object) {
 	C.nox_xxx_unitIdle_515820(asObjectC(unit))
 }

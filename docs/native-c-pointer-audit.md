@@ -5099,6 +5099,10 @@ The save preview, header reader and writer, save-slot scan and quickbar reset sh
 
 The player sections and server restore path use typed Go records and preserve the original section identifiers, alignment, numeric widths and load order. The inventory grid has an asserted C layout and shares its live primary codes and selection with the save path. ABI tests passed with strict pointer checking. The stock Warrior campaign restored player statistics and inventory through the real Save and Load windows, with the same post-restore image as the pre-port build.
 
+### Unit script and AI control services
+
+Production callers now use the existing typed Go unit, AI and player services for script orders, movement, visibility, freeze and pet control. C-facing boundaries keep their native object pointers, signed order values and gameplay callback routes. Runtime tests cover branch and fault ordering, action-stack contents, live object identity and the real C-to-Go callbacks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

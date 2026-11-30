@@ -7,10 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-var monsterWanderCall512930 = func(unit *server.Object) {
-	GetServer().S().ScriptMonsterRoam512930(unit)
-}
-
 func monsterWanderExportCall512930(unit *server.Object) {
 	C.nox_xxx_scriptMonsterRoam_512930(asObjectC(unit))
 }

@@ -7,10 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-var unitFollowCall5158C0 = func(unit, target *server.Object) {
-	GetServer().S().UnitSetFollow5158C0(unit, target)
-}
-
 func unitFollowExportCall5158C0(unit, target *server.Object) {
 	C.nox_xxx_unitSetFollow_5158C0(asObjectC(unit), asObjectC(target))
 }

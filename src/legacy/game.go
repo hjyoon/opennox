@@ -583,11 +583,6 @@ func Sub_41D1A0(a1 int) {
 func Sub_465DE0(a1 int) {
 	sub_465DE0(C.int(a1))
 }
-func Sub_4E79B0(value uint32) uint32 {
-	return unitFreezeGateSet4E79B0(value, func(value uint32) {
-		*unitFreezeGateRuntimeRef4E79B0() = value
-	})
-}
 
 func Sub_4AB4A0(a1 int) {
 	C.sub_4AB4A0(C.int(a1))

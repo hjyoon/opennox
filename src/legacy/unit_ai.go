@@ -361,13 +361,6 @@ func nox_xxx_unitUpdateMonster_50A5C0(a1 *nox_object_t) {
 	Nox_xxx_unitUpdateMonster_50A5C0(asObjectS(a1))
 }
 
-func monsterSightKillable528190(obj *server.Object) bool {
-	if obj == nil {
-		return false
-	}
-	return server.ObjectKillableNative528190(obj) != 0
-}
-
 func monsterLostSightNative528560(monster *server.Object, index int) bool {
 	if monster == nil || !monster.Class().Has(object.ClassMonster) {
 		return false
@@ -688,9 +681,6 @@ func Nox_xxx_mobSearchEdible_544A00(a1 *server.Object, a2 float32) *server.Objec
 }
 func Nox_xxx_weaponGetStaminaByType_4F7E80(a1 int) int {
 	return int(server.WeaponStaminaByType4F7E80(uint32(a1)))
-}
-func Nox_xxx_checkIsKillable_528190(a1 *server.Object) int {
-	return bool2int(monsterSightKillable528190(a1))
 }
 
 func Nox_xxx_unitUpdateSightMB_5281F0(a1 *server.Object) {

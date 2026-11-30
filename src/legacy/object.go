@@ -463,9 +463,6 @@ func sub_415B60(obj *nox_object_t) *wchar2_t {
 	return internWStr(GetServer().S().Armor.Sub_415B60(asObjectS(obj)))
 }
 
-func Nox_xxx_monsterRemoveMonitors_4E7B60(a1 *server.Object, a2 *server.Object) {
-	unitBecomeEnemyRuntime4E7B60(a1, a2)
-}
 func Sub_50E210(a1 *server.Object) {
 	outer := GetServer()
 	outer.S().MonsterSpawnDelete50E210(a1, server.MonsterSpawnDeleteRuntime50E210{

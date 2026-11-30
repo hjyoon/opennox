@@ -71,7 +71,7 @@ func drawFloorCellPart(pos *C.int2, tileIndex C.uint16_t, variation C.int, edges
 	if tile.Data32 == nil || index < 0 {
 		return
 	}
-	image := floorDrawImageAt(tile.Data32, index)
+	image := (*nox_video_bag_image_t)(floorDrawImageAt(tile.Data32, index))
 	switch fn := floorTileDraw; fn {
 	case nil:
 		return

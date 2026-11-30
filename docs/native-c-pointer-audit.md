@@ -5183,6 +5183,10 @@ The shared monster movement service uses the existing fixed-width polygon record
 
 Transient ray creation, capacity, teardown and orb payload writes use shared Go drawable services. Strict native tests preserve the 96-entry capacity, full addresses above 4 GiB and endpoint and orb offsets inside the native drawable union.
 
+### Floor pixel and static sprite renderer
+
+Typed Go tile, drawable and image handles drive solid fills, textured row copies and edge command decoding. Strict native tests passed for circular pixel spans, native image storage, floor definition layout and high-width callbacks. A real campaign restore matched the verified baseline capture.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

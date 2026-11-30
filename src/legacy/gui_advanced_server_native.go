@@ -12,7 +12,6 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -48,16 +47,7 @@ func nox_xxx_loadAdvancedWnd_4BDC10(settings *C.int) C.int {
 	return sub_4BDC70(settings)
 }
 
-func setAdvancedRadio(win *nox_window, selected bool) {
-	if win == nil {
-		return
-	}
-	if selected {
-		win.draw_data.field_0 |= 4
-	} else {
-		win.draw_data.field_0 &^= 4
-	}
-}
+func setAdvancedRadio(win *nox_window, selected bool) { setOptionRadio(asWindow(win), selected) }
 
 func applyAdvancedFilters(settings *server.Settings2) {
 	sub_453F70((*C.nox_cgo_const_void)(unsafe.Pointer(&settings.Field24)))
@@ -181,140 +171,25 @@ func sub_4BDF90(settings *C.int) C.int {
 	}
 }
 
-const (
-	advancedPerfDrawMode  = 58
-	advancedPerfLockMode  = 62
-	advancedPerfRateMode  = 66
-	advancedPerfRateValue = 70
-)
-
-func performanceRecord(ptr unsafe.Pointer) []byte {
-	return unsafe.Slice((*byte)(ptr), advancedPerfRateValue+4)
+func init() {
+	serverPerformanceProcC = C.sub_4BE330
+	serverPerformanceClickC = C.sub_4BE320
 }
 
 //export sub_4BDFD0
-func sub_4BDFD0() C.int {
-	settings := sub_416640()
-	lang := nox_strman_get_lang_code()
-	if nox_xxx_guiFontHeightMB_43F320(nil) > 10 {
-		lang = 2
-	}
-	resource := (*C.char)(g2ServerPointerSlot(0x587000, uintptr(180048+4*lang)))
-	root := nox_new_window_from_file(resource, C.sub_4BE330)
-	if root == nil {
-		return 0
-	}
-	serverPerformanceWindow = asWindow(root)
-	asWindow(root).AddCleanup(func() {
-		if serverPerformanceWindow == asWindow(root) {
-			serverPerformanceWindow = nil
-		}
-	})
-	sub_46B120(root, nil)
-	sub_46C690(root)
-	nox_xxx_wndShowModalMB_46A8C0(root)
-	nox_xxx_windowFocus_46B500(root)
-	nox_xxx_wndSetWindowProc_46B300(root, C.sub_4BE320)
-	host := g2ServerChild(nil, 10100)
-	var x, y C.uint
-	nox_gui_getWindowOffs_46AA20(host, &x, &y)
-	nox_window_setPos_46A9B0(root, int32(x)+15, int32(y)+80)
-	if panel := g2ServerChild(root, 2104); panel != nil {
-		nox_xxx_wnd_46B280(panel, root)
-		nox_xxx_wndSetProc_46B2C0(panel, C.sub_4BE330)
-	}
-	return sub_4BE120(settings)
-}
+func sub_4BDFD0() C.int { return C.int(openServerPerformance()) }
 
 //export sub_4BE120
-func sub_4BE120(ptr unsafe.Pointer) C.int {
-	root := (*nox_window)(serverPerformanceWindow.C())
-	if ptr == nil || root == nil {
-		return 0
-	}
-	settings := performanceRecord(ptr)
-	setAdvancedRadio(g2ServerChild(root, 2102), binary.LittleEndian.Uint32(settings[advancedPerfDrawMode:]) != 0)
-	setAdvancedRadio(g2ServerChild(root, 2103), binary.LittleEndian.Uint32(settings[advancedPerfLockMode:]) != 0)
-	entry := g2ServerChild(root, 2110)
-	if entry != nil {
-		g2ServerIntText(entry, int32(binary.LittleEndian.Uint32(settings[advancedPerfRateValue:])), ^uintptr(0))
-	}
-	mode := binary.LittleEndian.Uint32(settings[advancedPerfRateMode:])
-	for id := 2106; id <= 2109; id++ {
-		setAdvancedRadio(g2ServerChild(root, id), false)
-	}
-	if mode <= 3 {
-		setAdvancedRadio(g2ServerChild(root, 2106+int(mode)), true)
-	}
-	if entry != nil {
-		g2ServerEnabled(entry, mode == 3)
-	}
-	return 0
-}
+func sub_4BE120(ptr unsafe.Pointer) C.int { return C.int(refreshServerPerformance(ptr)) }
 
 //export sub_4BE320
 func sub_4BE320(win *nox_window, event C.int, arg1, arg2 C.uintptr_t) C.int {
 	return 1
 }
 
-func performanceRate(entry *nox_window) (uint32, bool) {
-	text := (*wchar2_t)(unsafe.Pointer(g2ServerEvent(entry, 16413, 0, 0)))
-	if text == nil || *text == 0 {
-		return 0, false
-	}
-	return uint32(max(0, int32(parseLegacyWideDecimal(text)))), true
-}
-
 //export sub_4BE330
-func sub_4BE330(win *nox_window, event C.int, arg1, arg2 C.uintptr_t) C.int {
-	settings := performanceRecord(sub_416640())
-	if event > 0x4007 {
-		switch event {
-		case 16393:
-			sub_4BE2C0(C.int(arg2))
-			nox_xxx_gameSetAudioFadeoutMb_501AC0(int32(arg2))
-		case 16415:
-			if entry := (*nox_window)(unsafe.Pointer(uintptr(arg1))); entry != nil {
-				if value, ok := performanceRate(entry); ok && C.int(nox_xxx_wndGetID_46B0A0(entry)) == 2110 {
-					binary.LittleEndian.PutUint32(settings[advancedPerfRateValue:], value)
-				}
-			}
-		}
-		return 1
-	}
-	if event == 16387 {
-		entry := g2ServerChild((*nox_window)(serverPerformanceWindow.C()), int(int32(arg2)))
-		if entry == nil || uint16(arg1) == 1 {
-			return 0
-		}
-		if value, ok := performanceRate(entry); ok && arg2 == 2110 {
-			binary.LittleEndian.PutUint32(settings[advancedPerfRateValue:], value)
-		}
-		return 1
-	}
-	control := (*nox_window)(unsafe.Pointer(uintptr(arg1)))
-	if event != 16391 || control == nil {
-		return 1
-	}
-	id := int(nox_xxx_wndGetID_46B0A0(control))
-	nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-	switch id {
-	case 2102:
-		field := settings[advancedPerfDrawMode:]
-		binary.LittleEndian.PutUint32(field, binary.LittleEndian.Uint32(field)^1)
-	case 2103:
-		field := settings[advancedPerfLockMode:]
-		binary.LittleEndian.PutUint32(field, binary.LittleEndian.Uint32(field)^1)
-	case 2106, 2107, 2108, 2109:
-		if entry := g2ServerChild((*nox_window)(serverPerformanceWindow.C()), 2110); entry != nil {
-			g2ServerEnabled(entry, id == 2109)
-		}
-		binary.LittleEndian.PutUint32(settings[advancedPerfRateMode:], uint32(id-2106))
-		sub_40A6A0(1)
-	case 2130:
-		sub_4BE610()
-	}
-	return 1
+func sub_4BE330(win *nox_window, event C.int, first, second C.uintptr_t) C.int {
+	return C.int(handleServerPerformanceEvent(int32(event), uintptr(first), uintptr(second)))
 }
 
 //export sub_4BE610

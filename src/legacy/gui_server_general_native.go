@@ -8,7 +8,6 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -108,12 +107,4 @@ func sub_4AD4B0() C.int {
 func sub_4AD840() C.int { return C.int(refreshServerGeneral4AD840()) }
 
 //export sub_4BE2C0
-func sub_4BE2C0(value C.int) C.int {
-	field := unsafe.Slice((*byte)(unsafe.Add(sub_416640(), 74)), 4)
-	binary.LittleEndian.PutUint32(field, uint32(value))
-	dst := (*C.wchar2_t)(g2ServerMem(1316716))
-	format := g2ServerLoad("AudCullDesc", `C:\NoxPost\src\client\Gui\ServOpts\advserv.c`, 71)
-	formatFixedWide(dst, format, formatValue{number: int32(value)})
-	control := g2ServerChild((*nox_window)(serverPerformanceWindow.C()), 2120)
-	return C.int(g2ServerText(control, 16385, unsafe.Pointer(dst), ^uintptr(0)))
-}
+func sub_4BE2C0(value C.int) C.int { return C.int(updateServerAudioFalloff(int32(value))) }

@@ -5515,6 +5515,10 @@ The shared list uses the native rules color and case-insensitive map comparison,
 
 Server mode, lesson and timer fields, quest panel state and dropdown geometry use typed window and settings operations. The strict settings and pointer suite passed, and the installed host opened options and entered its selected map.
 
+### Performance dialog widgets and callbacks
+
+The Go implementation retains the native callback identities and slider and list widget layout. The strict server window suite passed. The installed game verified the high native window address, checkboxes true and false, radio 2108, rate text 123 and callback mode 2.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

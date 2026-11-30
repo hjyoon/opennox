@@ -71,11 +71,14 @@ if variant == 'strict':
 if variant != 'strict':
     product = {'normal': 'opennox', 'hd': 'opennox-hd', 'server': 'opennox-server',
                'server-hd': 'opennox-server-hd'}[variant]
-    capture('product-build', ['go', 'run', './internal/noxbuild', '-o=' + str(report),
+    builder = ['go', 'run', './internal/noxbuild']
+    if 'flag.Bool("cgo",' in (repo / 'src/internal/noxbuild/main.go').read_text():
+        builder.append('-cgo')
+    capture('product-build', builder + ['-o=' + str(report),
                              '-os=darwin', '-arch=arm64', '-cc=clang', '-cxx=clang++', product])
     binary = report / product
     assert binary.is_file()
-    capture('product-verify', ['go', 'run', './internal/noxbuild', '-verify', str(binary)])
+    capture('product-verify', builder + ['-verify', str(binary)])
     capture('product-build-info', ['go', 'version', '-m', str(binary)])
     info = (report / 'product-build-info.stdout.log').read_text()
     for token in [required_go, 'GOOS=darwin', 'GOARCH=arm64', 'CGO_ENABLED=1',

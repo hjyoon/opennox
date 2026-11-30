@@ -2,7 +2,8 @@ param (
     [Parameter(Mandatory)]
     [string]$ProductDirectory,
     [Parameter(Mandatory)]
-    [string]$ToolchainDirectory
+    [string]$ToolchainDirectory,
+    [switch]$PureGoProducts
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,6 +30,15 @@ function Add-RuntimeLibrary([string]$Name) {
 
 foreach ($product in (Get-ChildItem -LiteralPath $ProductDirectory -Filter 'opennox*.exe' -File)) {
     $pending.Enqueue($product.FullName)
+}
+
+if ($PureGoProducts) {
+    foreach ($name in @('SDL2.dll', 'libopenal-1.dll')) {
+        Add-RuntimeLibrary $name
+        if (!(Test-Path -LiteralPath (Join-Path $ProductDirectory $name) -PathType Leaf)) {
+            throw "$name is required by the OpenNox client"
+        }
+    }
 }
 
 # sdl2-compat loads this dependency at runtime, outside the PE import table.

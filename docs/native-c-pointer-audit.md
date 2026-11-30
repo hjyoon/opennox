@@ -6039,6 +6039,10 @@ The shared registry binds eleven stock drop names to the same Go handlers and ke
 
 The shared registry activates all 27 actions and retains native ABI callbacks and the typed fallback order. The Go-only game passed eight stock NPC and monster retreat and periodic food cases. The Wizard chapter transition and gameplay captures matched their original references.
 
+### Pure Go release products
+
+The product builder selects CGO_ENABLED=0 under Go 1.27.4 for the standard and HD clients and dedicated servers. Product verification checks the recorded CGo mode, platform and clean source revision. Native ABI diagnostics retain their CGo product and allocator options. The Go-only desktop loader resolves the documented SDL2 and OpenAL runtime libraries, and Windows archives include the dynamically loaded binaries. The builder tests passed, all four Apple Silicon products ran their help entry points, and Linux and Windows cross-builds produced their platform executables.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

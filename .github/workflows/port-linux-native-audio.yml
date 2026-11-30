@@ -73,8 +73,8 @@ jobs:
         if: matrix.profile == 'normal'
         working-directory: src
         run: |
-          ../scripts/go.sh run ./internal/noxbuild -o="$AUDIO_REPORT" -os=linux -arch=amd64 -cc=gcc -cxx=g++ opennox
-          ../scripts/go.sh run ./internal/noxbuild -verify "$AUDIO_REPORT/opennox" > "$AUDIO_REPORT/product-verification.txt"
+          ../scripts/go.sh run ./internal/noxbuild -cgo -o="$AUDIO_REPORT" -os=linux -arch=amd64 -cc=gcc -cxx=g++ opennox
+          ../scripts/go.sh run ./internal/noxbuild -cgo -verify "$AUDIO_REPORT/opennox" > "$AUDIO_REPORT/product-verification.txt"
           ../scripts/go.sh version -m "$AUDIO_REPORT/opennox" > "$AUDIO_REPORT/product-build-info.txt"
           sha256sum "$AUDIO_REPORT/opennox" > "$AUDIO_REPORT/product.sha256"
           "$AUDIO_REPORT/opennox" -h > "$AUDIO_REPORT/product-help.txt" 2>&1

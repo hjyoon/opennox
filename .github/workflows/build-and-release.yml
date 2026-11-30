@@ -170,18 +170,10 @@ jobs:
         working-directory: src
         run: |
           $ErrorActionPreference = 'Stop'
-          $libraries = $env:MINGW_DIR
-          $openalImports = Join-Path $env:RUNNER_TEMP 'opennox-openal-imports'
-          New-Item -ItemType Directory -Force $openalImports | Out-Null
-          # The MSYS2 import library uses the package name instead of OpenAL32.
-          Copy-Item "$libraries/lib/libopenal.dll.a" "$openalImports/libOpenAL32.dll.a"
-          $openalImports = $openalImports.Replace('\', '/')
-          $env:CGO_CPPFLAGS = "-I$($libraries)/include"
-          $env:CGO_LDFLAGS = "-L$($libraries)/lib -L$openalImports"
           $hostArch = (& ..\scripts\go.ps1 env GOHOSTARCH).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($hostArch -ne $env:TARGET_ARCH) { throw "Expected native Go $env:TARGET_ARCH, got $hostArch" }
-          & ..\scripts\go.ps1 run ./internal/noxbuild "-o=$env:PRODUCT_DIR" -os=windows "-arch=$env:TARGET_ARCH" "-cc=$libraries/bin/clang.exe" "-cxx=$libraries/bin/clang++.exe" client client-hd client-debug client-hd-debug server server-hd
+          & ..\scripts\go.ps1 run ./internal/noxbuild "-o=$env:PRODUCT_DIR" -os=windows "-arch=$env:TARGET_ARCH" client client-hd client-debug client-hd-debug server server-hd
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $products = @(Get-ChildItem -LiteralPath $env:PRODUCT_DIR -Filter 'opennox*.exe')
           & ..\scripts\go.ps1 run ./internal/noxbuild -verify $products.FullName
@@ -194,7 +186,7 @@ jobs:
         working-directory: src
         run: |
           $ErrorActionPreference = 'Stop'
-          & ..\scripts\bundle-windows-runtime.ps1 -ProductDirectory $env:PRODUCT_DIR -ToolchainDirectory $env:MINGW_DIR
+          & ..\scripts\bundle-windows-runtime.ps1 -ProductDirectory $env:PRODUCT_DIR -ToolchainDirectory $env:MINGW_DIR -PureGoProducts
           Copy-Item ../CHANGELOG.md, ../LICENSE $env:PRODUCT_DIR
           New-Item -ItemType Directory -Force $env:ARCHIVE_DIR | Out-Null
           Compress-Archive -Path "$env:PRODUCT_DIR/*" -DestinationPath "$env:ARCHIVE_DIR/OpenNox-windows-$env:TARGET_ARCH.zip"

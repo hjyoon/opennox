@@ -108,7 +108,7 @@ jobs:
         working-directory: src
         shell: pwsh
         run: |
-          & ..\scripts\go.ps1 run ./internal/noxbuild "-o=../build/windows-$env:TARGET_ARCH" -os=windows "-arch=$env:TARGET_ARCH" "-cc=$env:CC" "-cxx=$env:CXX" opennox-server
+          & ..\scripts\go.ps1 run ./internal/noxbuild -cgo "-o=../build/windows-$env:TARGET_ARCH" -os=windows "-arch=$env:TARGET_ARCH" "-cc=$env:CC" "-cxx=$env:CXX" opennox-server
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify product and run help
@@ -116,7 +116,7 @@ jobs:
         shell: pwsh
         run: |
           $product = [System.IO.Path]::GetFullPath("../build/windows-$env:TARGET_ARCH/opennox-server.exe")
-          & ..\scripts\go.ps1 run ./internal/noxbuild -verify $product
+          & ..\scripts\go.ps1 run ./internal/noxbuild -cgo -verify $product
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $product -h
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

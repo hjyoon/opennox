@@ -55,15 +55,17 @@ func testDedicatedHighResServerCommand(t *testing.T, target, goos string, safe b
 		t.Fatalf("HD dedicated target rejected: %v", buildErr)
 	}
 	tags := "server,highres"
+	cgoSetting := "CGO_ENABLED=0"
 	if safe {
 		tags += ",safe"
+		cgoSetting = "CGO_ENABLED=1"
 	}
 	name := "opennox-server-hd"
 	if goos == "windows" {
 		name += ".exe"
 	}
 	command := string(data)
-	for _, part := range []string{"GOOS=" + goos, "GOARCH=arm64", "CGO_ENABLED=1", "fixture-go build", "-tags " + tags, "-o " + filepath.Join(out, name), "./cmd/opennox-server"} {
+	for _, part := range []string{"GOOS=" + goos, "GOARCH=arm64", cgoSetting, "fixture-go build", "-tags " + tags, "-o " + filepath.Join(out, name), "./cmd/opennox-server"} {
 		if !strings.Contains(command, part) {
 			t.Errorf("dedicated HD command missing %q: %s", part, command)
 		}
@@ -90,13 +92,14 @@ func TestDedicatedHighResServerMetadataEntrypoint(t *testing.T) {
 					{Key: "GOARCH", Value: "arm64"},
 					{Key: "vcs.revision", Value: "fixture-revision"},
 					{Key: "vcs.modified", Value: "false"},
+					{Key: "CGO_ENABLED", Value: "0"},
 				},
 			}
 			meta, err := parseProductMetadata(info, productBuildPathForFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := validateProductMetadata(meta, "fixture-revision"); err != nil {
+			if err := validateProductMetadata(meta, "fixture-revision", false); err != nil {
 				t.Fatal(err)
 			}
 			info.Path = productBuildPath

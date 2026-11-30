@@ -97,9 +97,9 @@ jobs:
         id: native_build
         working-directory: src
         run: |
-          ../scripts/go.sh run ./internal/noxbuild -o="$NATIVE_REPORT_DIR" -os=linux -arch="$GOARCH" -cc=gcc -cxx=g++ "$NATIVE_PRODUCT"
+          ../scripts/go.sh run ./internal/noxbuild -cgo -o="$NATIVE_REPORT_DIR" -os=linux -arch="$GOARCH" -cc=gcc -cxx=g++ "$NATIVE_PRODUCT"
           product="$NATIVE_REPORT_DIR/$NATIVE_PRODUCT"
-          ../scripts/go.sh run ./internal/noxbuild -verify "$product" > "$NATIVE_REPORT_DIR/product-verification.txt"
+          ../scripts/go.sh run ./internal/noxbuild -cgo -verify "$product" > "$NATIVE_REPORT_DIR/product-verification.txt"
           ../scripts/go.sh version -m "$product" > "$NATIVE_REPORT_DIR/product-build-info.txt"
           sha256sum "$product" > "$NATIVE_REPORT_DIR/product.sha256"
           "$product" -h > "$NATIVE_REPORT_DIR/product-help.txt" 2>&1

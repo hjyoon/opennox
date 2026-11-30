@@ -1,9 +1,6 @@
 FROM golang:1.27.4-trixie@sha256:430985542100b871e108ccc00e8dcc5eef08ca14ee5825e98ebf563d8ffec4ee
 
-# GCC 14.2 ICEs in peephole2 on large legacy C translation units.
-ENV GOTOOLCHAIN=local \
-    GOEXPERIMENT="" \
-    CGO_CFLAGS="-O2 -g -fno-peephole2"
+ENV GOTOOLCHAIN=local
 
 ARG UID=1000
 ARG GID=1000
@@ -11,7 +8,7 @@ ARG GIT_SHA=""
 ARG GIT_TAG=""
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends gcc pkg-config libsdl2-dev libopenal-dev && \
+    apt-get install -y --no-install-recommends libsdl2-2.0-0 libopenal1 libgl1 && \
     rm -rf /var/lib/apt/lists/*
 
 RUN groupadd --gid $GID runner && \

@@ -62,10 +62,14 @@ For the local reference copy used by this branch, `make oracle-test` first verif
 
 The release workflow builds and starts the client, HD client, dedicated server,
 and HD server for each supported target. Linux/386 builds remain available
-as CI artifacts and through `make test-linux-386`. Windows uses the
-architecture-matched MinGW compiler, SDL2, and OpenAL development libraries.
-For a Windows ARM64 cross-build, pass the target compilers with `-cc` and
-`-cxx`.
+as CI artifacts and through `make test-linux-386`. The product builder uses
+`CGO_ENABLED=0` on each supported platform. The desktop client loads SDL2
+and OpenAL at runtime, and Windows release archives bundle their runtime
+libraries. The dedicated server does not load the desktop libraries.
+
+For native ABI comparisons, pass `-cgo` to the product builder and verifier.
+Pass `-cc` and `-cxx` with `-cgo` when a cross-compiler is needed. The
+`-safe` diagnostic build still uses the CGo allocator for C sanitizers.
 
 ### Multiplayer build variants
 

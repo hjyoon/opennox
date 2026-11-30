@@ -41,12 +41,13 @@ var (
 	fSrc     = flag.String("s", "", "source directory")
 	fOS      = flag.String("os", runtime.GOOS, "target OS to build for")
 	fArch    = flag.String("arch", runtime.GOARCH, "target architecture to build for")
-	fCC      = flag.String("cc", "", "C compiler for the target (required when no cross compiler default exists)")
-	fCXX     = flag.String("cxx", "", "C++ compiler for the target")
+	fCGO     = flag.Bool("cgo", false, "build or verify a CGo compatibility product for ABI comparisons")
+	fCC      = flag.String("cc", "", "C compiler for a compatibility build (required when no cross compiler default exists)")
+	fCXX     = flag.String("cxx", "", "C++ compiler for a compatibility build")
 	fGO386   = flag.String("go386", "sse2", "GO386 tuning value")
 	fGOAMD64 = flag.String("goamd64", "v1", "GOAMD64 tuning value")
 	fGOARM64 = flag.String("goarm64", "v8.0", "GOARM64 tuning value")
-	fSafe    = flag.Bool("safe", false, "build a safe version (will run significantly slower)")
+	fSafe    = flag.Bool("safe", false, "enable CGo ABI diagnostics and the diagnostic allocator")
 	fDryRun  = flag.Bool("n", false, "print build commands without running them")
 	fGo      = flag.String("go", "go", "go command to use")
 	fVerify  = flag.Bool("verify", false, "verify product metadata against the clean current source revision instead of building")
@@ -91,11 +92,12 @@ func checkGoVersion(name, got string) error {
 }
 
 type productMetadata struct {
-	GoVersion string
-	GOOS      string
-	GOARCH    string
-	Revision  string
-	Modified  bool
+	GoVersion  string
+	GOOS       string
+	GOARCH     string
+	Revision   string
+	Modified   bool
+	CGOEnabled bool
 }
 
 func productBuildPathForFile(path string) string {
@@ -117,7 +119,7 @@ func parseProductMetadata(info *buildinfo.BuildInfo, wantPath string) (productMe
 	for _, setting := range info.Settings {
 		settings[setting.Key] = setting.Value
 	}
-	required := []string{"GOOS", "GOARCH", "vcs.revision", "vcs.modified"}
+	required := []string{"GOOS", "GOARCH", "vcs.revision", "vcs.modified", "CGO_ENABLED"}
 	for _, key := range required {
 		if _, ok := settings[key]; !ok {
 			return productMetadata{}, fmt.Errorf("missing %s build setting", key)
@@ -131,22 +133,34 @@ func parseProductMetadata(info *buildinfo.BuildInfo, wantPath string) (productMe
 	default:
 		return productMetadata{}, fmt.Errorf("invalid vcs.modified setting %q", settings["vcs.modified"])
 	}
+	var cgoEnabled bool
+	switch settings["CGO_ENABLED"] {
+	case "0":
+	case "1":
+		cgoEnabled = true
+	default:
+		return productMetadata{}, fmt.Errorf("invalid CGO_ENABLED build setting %q", settings["CGO_ENABLED"])
+	}
 	return productMetadata{
-		GoVersion: info.GoVersion,
-		GOOS:      settings["GOOS"],
-		GOARCH:    settings["GOARCH"],
-		Revision:  settings["vcs.revision"],
-		Modified:  modified,
+		CGOEnabled: cgoEnabled,
+		GoVersion:  info.GoVersion,
+		GOOS:       settings["GOOS"],
+		GOARCH:     settings["GOARCH"],
+		Revision:   settings["vcs.revision"],
+		Modified:   modified,
 	}, nil
 }
 
-func validateProductMetadata(meta productMetadata, revision string) error {
+func validateProductMetadata(meta productMetadata, revision string, wantCGO bool) error {
 	if meta.GoVersion != requiredGoVersion {
 		return fmt.Errorf("Go version is %q, want %q", meta.GoVersion, requiredGoVersion)
 	}
 	platform := buildPlatform{GOOS: meta.GOOS, GOARCH: meta.GOARCH}
 	if err := platform.validate(); err != nil {
 		return err
+	}
+	if meta.CGOEnabled != wantCGO {
+		return fmt.Errorf("build CGo enabled is %t, want %t", meta.CGOEnabled, wantCGO)
 	}
 	if meta.Revision != revision {
 		return fmt.Errorf("stale product revision %q, current source revision is %q; stop old OpenNox processes and rebuild", meta.Revision, revision)
@@ -206,13 +220,13 @@ func verifyProducts(paths []string) error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", path, err)
 		}
-		if err := validateProductMetadata(meta, revision); err != nil {
+		if err := validateProductMetadata(meta, revision, useCGO()); err != nil {
 			return fmt.Errorf("%s: %w", path, err)
 		}
 		if err := verifyXWISReplacement(info); err != nil {
 			return fmt.Errorf("%s: %w", path, err)
 		}
-		fmt.Printf("verified %s: %s %s/%s revision=%s clean\n", path, meta.GoVersion, meta.GOOS, meta.GOARCH, meta.Revision)
+		fmt.Printf("verified %s: %s %s/%s revision=%s cgo=%t clean\n", path, meta.GoVersion, meta.GOOS, meta.GOARCH, meta.Revision, meta.CGOEnabled)
 	}
 	return nil
 }
@@ -244,33 +258,30 @@ func buildTarget(target string) error {
 		return fmt.Errorf("unsupported target: %q", target)
 	case BinServer, "server":
 		return goBuild("opennox-server", BinServer, &buildOpts{
-			CGO: true, Tags: []string{"server"},
+			Tags: []string{"server"},
 		})
 	case BinServerHD, "server-hd", "server-highres":
 		return goBuild("opennox-server", BinServerHD, &buildOpts{
-			CGO: true, Tags: []string{"server", "highres"},
+			Tags: []string{"server", "highres"},
 		})
 	case BinOpenNox, "client":
 		return goBuild("opennox", BinOpenNox, &buildOpts{
-			CGO: true, GUI: true,
+			GUI: true,
 		})
 	case BinOpenNoxHD, "client-hd", "hd":
 		return goBuild("opennox", BinOpenNoxHD, &buildOpts{
-			CGO: true, GUI: true, Tags: []string{"highres"},
+			GUI: true, Tags: []string{"highres"},
 		})
 	case BinOpenNoxDebug, "client-debug":
-		return goBuild("opennox", BinOpenNoxDebug, &buildOpts{
-			CGO: true,
-		})
+		return goBuild("opennox", BinOpenNoxDebug, nil)
 	case BinOpenNoxHDDebug, "client-hd-debug":
 		return goBuild("opennox", BinOpenNoxHDDebug, &buildOpts{
-			CGO: true, Tags: []string{"highres"},
+			Tags: []string{"highres"},
 		})
 	}
 }
 
 type buildOpts struct {
-	CGO  bool
 	GUI  bool
 	Tags []string
 }
@@ -369,6 +380,8 @@ func cgoCompilerEnv(host, target buildPlatform, cc, cxx string) ([]string, error
 	return envs, nil
 }
 
+func useCGO() bool { return *fCGO || *fSafe }
+
 func goBuild(cmd string, bin string, opts *buildOpts) error {
 	target := buildPlatform{GOOS: *fOS, GOARCH: *fArch}
 	if err := target.validate(); err != nil {
@@ -436,7 +449,7 @@ func goBuild(cmd string, bin string, opts *buildOpts) error {
 		"GOARCH="+target.GOARCH,
 		target.tuningEnv(*fGO386, *fGOAMD64, *fGOARM64),
 	)
-	if opts.CGO {
+	if useCGO() {
 		envs = append(envs,
 			"CGO_ENABLED=1",
 			"CGO_CFLAGS_ALLOW="+cgoCFlagsAllow,

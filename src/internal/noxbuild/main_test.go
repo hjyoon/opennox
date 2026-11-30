@@ -153,13 +153,14 @@ func TestParseAndValidateProductMetadata(t *testing.T) {
 			{Key: "GOARCH", Value: "amd64"},
 			{Key: "vcs.revision", Value: revision},
 			{Key: "vcs.modified", Value: "false"},
+			{Key: "CGO_ENABLED", Value: "0"},
 		},
 	}
 	meta, err := parseProductMetadata(info, productBuildPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := validateProductMetadata(meta, revision); err != nil {
+	if err := validateProductMetadata(meta, revision, false); err != nil {
 		t.Fatal(err)
 	}
 	if meta.GOOS != "linux" || meta.GOARCH != "amd64" || meta.Modified {
@@ -207,6 +208,7 @@ func TestValidateProductMetadataRejectsUnsafeProducts(t *testing.T) {
 	}{
 		{"stale revision", func(meta *productMetadata) { meta.Revision = "24d2db56cdd6c0e8097eda61b46e475eca3d006a" }, "stale product revision"},
 		{"dirty product", func(meta *productMetadata) { meta.Modified = true }, "modified source tree"},
+		{"unexpected CGo", func(meta *productMetadata) { meta.CGOEnabled = true }, "CGo enabled"},
 		{"wrong Go", func(meta *productMetadata) { meta.GoVersion = "go1.26.4" }, requiredGoVersion},
 		{"unsupported target", func(meta *productMetadata) { meta.GOARCH = "mips" }, "unsupported target platform"},
 	}
@@ -214,7 +216,7 @@ func TestValidateProductMetadataRejectsUnsafeProducts(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			meta := base
 			tc.edit(&meta)
-			err := validateProductMetadata(meta, revision)
+			err := validateProductMetadata(meta, revision, false)
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("error = %v, want substring %q", err, tc.want)
 			}
@@ -238,6 +240,7 @@ func TestParseProductMetadataRejectsIncompleteBuildInfo(t *testing.T) {
 				{Key: "GOARCH", Value: "amd64"},
 				{Key: "vcs.revision", Value: "revision"},
 				{Key: "vcs.modified", Value: "maybe"},
+				{Key: "CGO_ENABLED", Value: "0"},
 			},
 		}, "invalid vcs.modified"},
 	}

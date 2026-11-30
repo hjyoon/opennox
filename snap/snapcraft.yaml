@@ -61,11 +61,7 @@ parts:
     build-snaps:
       - go
     build-packages:
-      - build-essential
       - git
-      - pkg-config
-      - libsdl2-dev
-      - libopenal-dev
     override-build: |
       craftctl set version="$(git -C "$CRAFT_PROJECT_DIR" describe --tags --always --abbrev=10)"
       cd "$CRAFT_PART_SRC/src"

@@ -5,6 +5,9 @@ import "syscall"
 func loadOpenALLibrary() (func(string) (uintptr, error), error) {
 	library, err := syscall.LoadDLL("OpenAL32.dll")
 	if err != nil {
+		library, err = syscall.LoadDLL("libopenal-1.dll")
+	}
+	if err != nil {
 		return nil, err
 	}
 	return func(symbol string) (uintptr, error) {

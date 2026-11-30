@@ -5927,6 +5927,10 @@ The common handlers retain the stock control IDs, scroll bounds, journal offsets
 
 The Go renderer retains the original color, layer selection, equipment images and callback return values. Strict equipment checks and the installed five-frame inventory comparison passed.
 
+### Journal entry layout and clipping
+
+The shared draw path preserves localized lines, timestamp order and clip decisions. Selected journal and inventory checks passed and the installed Journal tab was byte-identical to the pre-port capture.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -5199,6 +5199,10 @@ The Go class selection uses the existing window, animations, localized descripti
 
 The Go drawing path saves and restores the native clip state, applies the signed 32-bit bounds, and packs or unpacks RGB565 through the existing callback ABI. Strict tests passed for the clip rectangle, minimap pixels, signed restoration, and native video callback addresses and consumers.
 
+### Server game mode labels
+
+Shared Go loads the original localized game mode keys and selects the same masked flag, default and UTF-16 value. The C window and query boundaries use that shared table. Strict server options tests and the real multiplayer setup in the Charm scenario passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -46,10 +46,6 @@ func Sub_4A0410(addr string, port int) bool {
 	return v != 0
 }
 
-func Sub_43B6D0() int {
-	return int(C.sub_43B6D0())
-}
-
 func Sub_438770() bool {
 	return sub_438770() != 0
 }

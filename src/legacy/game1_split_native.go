@@ -86,7 +86,7 @@ func nox_client_xxx_switchChatMap_43B510() {
 }
 
 //export sub_43B6D0
-func sub_43B6D0() C.int { return C.int(clientItemStorage.menu_word_815044) }
+func sub_43B6D0() C.int { return C.int(Sub_43B6D0()) }
 
 //export sub_43BDB0
 func sub_43BDB0() C.int { return C.int(memmap.Uint32(0x5D4594, 815092)) }

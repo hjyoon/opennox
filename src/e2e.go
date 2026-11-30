@@ -40,7 +40,6 @@ import (
 	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -6404,7 +6403,7 @@ func (sc *e2eScenario) ObjectDeathSpawns(name string) {
 		for _, obj := range noxServer.S().Objs.AllObjects() {
 			baseline[obj] = struct{}{}
 		}
-		ccall.CallVoidPtr(crate.Death, crate.CObj())
+		server.CallObjectDeath(crate.Death, crate)
 		noxServer.ObjectsAddPending()
 		if !crate.Flags().Has(object.FlagDestroyed) || crate.Flags().Has(object.FlagDead) || crate.DeathData != unsafe.Pointer(crateData) {
 			e2eError(fmt.Errorf("CreateObjectDie result = flags:%#x data:%p, want DESTROYED without DEAD and data %p", uint32(crate.Flags()), crate.DeathData, crateData))

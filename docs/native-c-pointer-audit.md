@@ -5123,6 +5123,10 @@ The Go dispatch recognizes the 53 built-in callback identities, including summon
 
 Round player reset, map bookkeeping, settings packets, and frame-derived time use shared Go services. Game settings retain the protocol widths and existing version-specific constants. Native packet and ABI tests passed. A live dedicated server started on so_beach, changed maps to estate, trilevel and estate, and exited cleanly.
 
+### Book animation and object death dispatch
+
+Book page callbacks retain their mode and identity through shared Go dispatch. The object death request runs the normal server death registry. Native book layout, callback ownership, and pinned lifetime tests passed with strict pointer checking.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

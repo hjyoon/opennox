@@ -13,6 +13,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
 //export nox_xxx_bookCreatureTest_4D70C0
@@ -46,12 +47,18 @@ func game2BookHide(w *C.nox_window, hidden C.int) C.int {
 	return C.int(nox_window_set_hidden(w, int32(hidden)))
 }
 func game2BookPtr32(p unsafe.Pointer, i int) *uint32 { return (*uint32)(unsafe.Add(p, i*4)) }
+
+var bookAnimationCallbackIDs = [2]unsafe.Pointer{
+	C.nox_xxx_bookClickSpell_45B1F0,
+	C.nox_xxx_bookClickCreature_45B200,
+}
+
 func game2BookAnimChoose(ref *C.nox_things_imageRef_t, guide bool) {
-	fn := unsafe.Pointer(C.nox_xxx_bookClickSpell_45B1F0)
-	if guide {
-		fn = unsafe.Pointer(C.nox_xxx_bookClickCreature_45B200)
-	}
-	nox_book_anim_set_end(ref, fn)
+	setBookPageAnimation((*ImageRef)(unsafe.Pointer(ref)), guide)
+}
+
+func callForeignImageAnimationEnd(callback unsafe.Pointer, ref *ImageRef) {
+	ccall.CallVoidPtr(callback, ref.C())
 }
 
 //export nox_book_anim_data
@@ -226,16 +233,12 @@ func nox_xxx_book_45B010(force C.int) {
 
 //export nox_xxx_bookClickSpell_45B1F0
 func nox_xxx_bookClickSpell_45B1F0() C.int {
-	bookState.page_mode = 0
-	bookState.guide_mode = 0
-	return 0
+	return C.int(setBookPageMode(0))
 }
 
 //export nox_xxx_bookClickCreature_45B200
 func nox_xxx_bookClickCreature_45B200() C.int {
-	bookState.page_mode = 1
-	bookState.guide_mode = 1
-	return 1
+	return C.int(setBookPageMode(1))
 }
 
 //export sub_45CFC0

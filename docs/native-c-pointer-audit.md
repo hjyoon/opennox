@@ -5775,6 +5775,10 @@ The shared route keeps the fixed bounds, variable sign strings, native localizat
 
 The installed inventory verified real item silhouettes, 21 occupied cells, two scroll positions, zero pixels outside the clip and restored clipping. All five inventory screenshot checks matched their references.
 
+### Server key indicator lifetime and callback
+
+The typed dialog retains the resource, mode and paired native callback. The native Quest and client packet checks passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

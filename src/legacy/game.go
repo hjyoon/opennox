@@ -400,18 +400,12 @@ func Sub_4C09D0() int {
 func Sub_478110() int {
 	return int(sub_478110())
 }
-func Sub_4BFC90() int {
-	return int(C.sub_4BFC90())
-}
 func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 	return int(nox_xxx_guiSummonCreatureLoad_4C1D80())
 }
 
 func Sub_48D450() {
 	C.sub_48D450()
-}
-func Sub_4BFD10() {
-	C.sub_4BFD10()
 }
 
 func Sub_4721A0(a1 int) {

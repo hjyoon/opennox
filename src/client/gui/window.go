@@ -14,6 +14,7 @@ const deadWord = 0xacacacac
 
 type WindowFunc func(win *Window, ev WindowEvent) WindowEventResp
 type WindowDrawFunc func(win *Window, draw *WindowData) int
+type WindowTooltipFunc func(win *Window, draw *WindowData, position uintptr)
 
 type nativeWindowProc func(win *Window, event int, a, b uintptr) uintptr
 type nativeWindowTooltip func(win *Window, draw *WindowData, pos uintptr)
@@ -72,10 +73,11 @@ func WrapDrawFuncC(fnc unsafe.Pointer) WindowDrawFunc {
 }
 
 type windowExt struct {
-	GUI    *GUI
-	Func93 WindowFunc
-	Func94 WindowFunc
-	Draw   WindowDrawFunc
+	GUI     *GUI
+	Func93  WindowFunc
+	Func94  WindowFunc
+	Draw    WindowDrawFunc
+	Tooltip WindowTooltipFunc
 
 	initializer unsafe.Pointer
 
@@ -488,7 +490,26 @@ func (win *Window) SetTooltipFunc(fnc unsafe.Pointer) {
 	if win.isNilOrDead() {
 		return
 	}
+	if ext := win.ext(); ext != nil {
+		ext.Tooltip = nil
+	}
 	win.TooltipFuncPtr = fnc
+}
+
+func (win *Window) SetTooltip(fnc WindowTooltipFunc) {
+	if win.isNilOrDead() {
+		return
+	}
+	win.TooltipFuncPtr = nil
+	win.ext().Tooltip = fnc
+}
+
+func (win *Window) HasTooltip() bool {
+	if win.isNilOrDead() {
+		return false
+	}
+	ext := win.ext()
+	return win.TooltipFuncPtr != nil || ext != nil && ext.Tooltip != nil
 }
 
 func (win *Window) SetAllFuncs(a2 WindowFunc, draw WindowDrawFunc, tooltip unsafe.Pointer) {
@@ -588,6 +609,10 @@ func (win *Window) Draw() {
 
 func (win *Window) TooltipFunc(a1 uintptr) {
 	if win.isNilOrDead() {
+		return
+	}
+	if ext := win.ext(); ext != nil && ext.Tooltip != nil {
+		ext.Tooltip(win, win.DrawData(), a1)
 		return
 	}
 	if win.TooltipFuncPtr == nil || uintptr(win.TooltipFuncPtr) == deadWord {

@@ -612,7 +612,7 @@ func (c *Client) nox_xxx_cursorUpdate_46B740() {
 		}
 		if c.Inp.GetDistSlow() {
 			if v0 != nil {
-				if v0.TooltipFuncPtr != nil {
+				if v0.HasTooltip() {
 					sx := uint16(mpos.X)
 					sy := uint16(mpos.Y)
 					spos := uintptr(uint32(sx) | (uint32(sy) << 16))

@@ -5431,6 +5431,10 @@ The stock status animation records, return identity, clearing order and six-slot
 
 The shell transitions retain DWORD slots 816408 and 1308168 and the flag-start field retains its full address. Existing original scalar traces passed with the native wrappers.
 
+### Typed window tooltip dispatch
+
+Typed callbacks follow the existing cursor event and native callback contract while the ABI-visible field remains in place. Strict GUI callbacks, field offsets, click and tooltip tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

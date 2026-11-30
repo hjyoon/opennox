@@ -5739,6 +5739,10 @@ The typed window and timer retain the original GUI event routing, participant ch
 
 The Go path retains the local camera coordinates, signed drawable positions, cached polygon index and default audio zone. The native minimap and geometry tests passed.
 
+### Video descriptor storage and ABI identity
+
+The typed implementation preserves the four DWORD keys and the native callback address. The native callback and registered-address comparisons passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -12,9 +12,7 @@ package legacy
 #include "common__magic__speltree.h"
 */
 import "C"
-import (
-	"unsafe"
-)
+import ()
 
 type nox_render_data_t = C.nox_render_data_t
 
@@ -100,7 +98,3 @@ func nox_xxx_cursorResetDraggedItem_4776A0() { Nox_xxx_cursorResetDraggedItem_47
 
 //export sub_478000
 func sub_478000() int32 { return int32(Sub_478000()) }
-
-func Get_sub_47FCE0() unsafe.Pointer {
-	return C.sub_47FCE0
-}

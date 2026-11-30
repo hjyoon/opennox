@@ -78,94 +78,17 @@ func nox_xxx_bookMoveToPage_45B930(index C.int) C.int {
 //export nox_xxx_book_45BD30
 func nox_xxx_book_45BD30(unused1 *C.nox_window, unused2 *C.nox_window_data) C.int { return 1 }
 
-//export nox_xxx_bookInit_45B9D0
-func nox_xxx_bookInit_45B9D0() C.int {
-	bookState.player_word = C.uintptr_t(worldOwnerStorage.local_player_word)
-	loadImage := func(name string) *C.nox_video_bag_image_t {
-		p := CString(name)
-		defer C.free(unsafe.Pointer(p))
-		return nox_xxx_gLoadImg_42F970(p)
-	}
-	for i, name := range []string{"ArrowNW", "ArrowN", "ArrowNE", "ArrowW", "ArrowE", "ArrowSW", "ArrowS", "ArrowSE"} {
-		image := loadImage(name)
-		bookUI.arrows[i] = image
-		if image == nil {
-			return 0
-		}
-	}
-	bookUI.background = loadImage("BookOfKnowledge")
-	if bookUI.background == nil {
-		return 0
-	}
-	bookUI.guide_tab_lit = loadImage("GuideTabLit")
-	if bookUI.guide_tab_lit == nil {
-		return 0
-	}
-	bookUI.spell_tab_lit = loadImage("SpellTabLit")
-	if bookUI.spell_tab_lit == nil {
-		return 0
-	}
-	loadAnim := func(name string) *C.nox_things_imageRef_t {
-		p := CString(name)
-		defer C.free(unsafe.Pointer(p))
-		return nox_xxx_gLoadAnim_42FA20(p)
-	}
-	bookDetails.forward = loadAnim("BookPageForward")
-	if bookDetails.forward == nil {
-		return 0
-	}
-	nox_book_anim_set_end(bookDetails.forward, unsafe.Pointer(C.nox_xxx_bookClickSpell_45B1F0))
-	bookDetails.backward = loadAnim("BookPageBackward")
-	if bookDetails.backward == nil {
-		return 0
-	}
-	nox_book_anim_set_end(bookDetails.backward, unsafe.Pointer(C.nox_xxx_bookClickSpell_45B1F0))
-	bookUI.list_window = nox_window_new(nil, 1196, 5, clientDisplayStorage.height-323, 285, 168, nil)
-	root := bookUI.list_window
-	asWindow(root).AddCleanup(func() {
-		if bookUI.list_window == root {
-			bookUI.list_window = nil
-			bookDetails.left_arrow, bookDetails.right_arrow, bookDetails.page_icon = nil, nil, nil
-		}
-	})
-	nox_window_set_all_funcs(bookUI.list_window, unsafe.Pointer(C.nox_xxx_bookListWndProc_45B5F0), unsafe.Pointer(C.nox_xxx_bookDrawList_45BD40), nil)
-	game2BookHide(bookUI.list_window, 1)
-	first := nox_window_new(bookUI.list_window, 8, 257, 15, 27, 40, nil)
-	if first == nil {
-		return 0
-	}
-	nox_window_set_all_funcs(first, unsafe.Pointer(C.nox_xxx_bookChildWndProcMB_45B360), unsafe.Pointer(C.nox_xxx_book_45BD30), unsafe.Pointer(C.nox_xxx_book_45CF00))
-	first.id = 1320
-	second := nox_window_new(bookUI.list_window, 8, 253, 61, 27, 40, nil)
-	if second == nil {
-		return 0
-	}
-	nox_window_set_all_funcs(second, unsafe.Pointer(C.nox_xxx_bookChildWndProcMB_45B360), unsafe.Pointer(C.nox_xxx_book_45BD30), unsafe.Pointer(C.nox_xxx_book_45CF00))
-	second.id = 1310
-	bookDetails.left_arrow = nox_window_new(bookUI.list_window, 136, 24, 138, 20, 20, nil)
-	nox_window_set_all_funcs(bookDetails.left_arrow, unsafe.Pointer(C.nox_xxx_book_45B210), nil, nil)
-	nox_xxx_wndSetIcon_46AE60(bookDetails.left_arrow, loadImage("ArrowW"))
-	bookDetails.right_arrow = nox_window_new(bookUI.list_window, 136, 233, 138, 20, 20, nil)
-	nox_window_set_all_funcs(bookDetails.right_arrow, unsafe.Pointer(C.nox_xxx_bookWndProc_45B070), nil, nil)
-	nox_xxx_wndSetIcon_46AE60(bookDetails.right_arrow, loadImage("ArrowE"))
-	bookDetails.page_icon = nox_window_new(bookUI.list_window, 8, 63, 19, 30, 30, nil)
-	nox_window_set_all_funcs(bookDetails.page_icon, unsafe.Pointer(C.nox_xxx_bookWndFn_45CC10), unsafe.Pointer(C.nox_xxx_bookDrawIconFn_45CB30), nil)
-	game2BookHide(bookDetails.page_icon, 1)
-	bookDetails.reward = nox_window_new(nil, 40, 0, 0, 30, 30, nil)
-	reward := bookDetails.reward
-	asWindow(reward).AddCleanup(func() {
-		if bookDetails.reward == reward {
-			bookDetails.reward = nil
-		}
-	})
-	nox_window_set_all_funcs(bookDetails.reward, nil, unsafe.Pointer(C.nox_xxx_bookDrawFn_45C7D0), nil)
-	game2BookHide(bookDetails.reward, 1)
-	bookState.page_mode = 0
-	bookState.guide_mode = 0
-	bookState.show_detail_page = 1
-	bookState.list_page = 0
-	return 1
+func init() {
+	bookWindowABI.list = bookWidgetCallbacks{event: unsafe.Pointer(C.nox_xxx_bookListWndProc_45B5F0), draw: unsafe.Pointer(C.nox_xxx_bookDrawList_45BD40)}
+	bookWindowABI.tab = bookWidgetCallbacks{unsafe.Pointer(C.nox_xxx_bookChildWndProcMB_45B360), unsafe.Pointer(C.nox_xxx_book_45BD30), unsafe.Pointer(C.nox_xxx_book_45CF00)}
+	bookWindowABI.previous = bookWidgetCallbacks{event: unsafe.Pointer(C.nox_xxx_book_45B210)}
+	bookWindowABI.next = bookWidgetCallbacks{event: unsafe.Pointer(C.nox_xxx_bookWndProc_45B070)}
+	bookWindowABI.icon = bookWidgetCallbacks{event: unsafe.Pointer(C.nox_xxx_bookWndFn_45CC10), draw: unsafe.Pointer(C.nox_xxx_bookDrawIconFn_45CB30)}
+	bookWindowABI.reward = bookWidgetCallbacks{draw: unsafe.Pointer(C.nox_xxx_bookDrawFn_45C7D0)}
 }
+
+//export nox_xxx_bookInit_45B9D0
+func nox_xxx_bookInit_45B9D0() C.int { return C.int(Nox_xxx_bookInit_45B9D0()) }
 
 //export nox_xxx_bookDrawIconFn_45CB30
 func nox_xxx_bookDrawIconFn_45CB30(window *C.uint32_t) C.int {

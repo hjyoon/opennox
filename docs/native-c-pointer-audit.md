@@ -5991,6 +5991,10 @@ The shared drawing paths preserve list and detail geometry, category labels, spe
 
 The typed callbacks preserve page and list release, tab focus, pointer capture, and ability and spell targeting. The installed game exercised the book defaults and manual preference sequence with real mouse input.
 
+### Book resource and window lifecycle
+
+The Go constructor retains the title font, catalog and page resources, player binding, child ordering and native callbacks. The stock Wizard path opened the book and verified its default and manual preferences.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

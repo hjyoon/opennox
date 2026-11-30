@@ -10,16 +10,9 @@ int nox_cmd_menu_options(int, int, wchar2_t**);
 import "C"
 import (
 	"context"
-	"sync/atomic"
 
 	"github.com/opennox/libs/console"
 )
-
-var cheatEquipAll atomic.Bool
-
-func CheatEquipAll(v bool) {
-	cheatEquipAll.Store(v)
-}
 
 func WrapCommandC(cfnc func(C.int, C.int, **wchar2_t) C.int) console.CommandLegacyFunc {
 	return func(_ context.Context, _ *console.Console, tokInd int, tokens []string) bool {

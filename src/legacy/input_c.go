@@ -23,7 +23,6 @@ import (
 
 	"github.com/opennox/libs/client/keybind"
 
-	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
@@ -182,9 +181,6 @@ func Sub_45D870() {
 	sub_45D870()
 }
 
-func Sub_57B450(a1 *client.Drawable) int {
-	return clientDrawableCanPickup57B450(a1)
-}
 func Sub_46B630(a1 *gui.Window, a2 int, a3 int) *gui.Window {
 	return asWindow(sub_46B630((*nox_window)(a1.C()), C.int(a2), C.int(a3)))
 }

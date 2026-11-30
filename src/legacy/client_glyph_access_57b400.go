@@ -7,6 +7,7 @@ import "C"
 
 import (
 	"github.com/opennox/libs/player"
+	"sync/atomic"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -51,4 +52,14 @@ func clientDrawableCanPickup57B450(d *client.Drawable) int {
 	classBit := byte(1 << (p.PlayerClass() & 31))
 	allowed := Sub_57B370(d.ObjClass, d.ObjSubClass, int(int32(d.TypeIDVal)))
 	return bool2int(classBit&allowed != 0)
+}
+
+var cheatEquipAll atomic.Bool
+
+func CheatEquipAll(v bool) {
+	cheatEquipAll.Store(v)
+}
+
+func Sub_57B450(a1 *client.Drawable) int {
+	return clientDrawableCanPickup57B450(a1)
 }

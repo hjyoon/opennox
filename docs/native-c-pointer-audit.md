@@ -5339,6 +5339,10 @@ The Go packet path submits, withdraws and clears votes through the same typed re
 
 The public Go routes reuse the live lobby mode, ranking refresh, shell key apply and rate words. Tests passed for signed input rows and parser status, rank state, and original reliable-rate aliasing and offsets.
 
+### Equipment cheat and pickup eligibility
+
+The same atomic cheat value and drawable eligibility logic are available in both builds. Strict player strength tests passed for live equipment state, the cheat boundary, and high-address owners.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -7,6 +7,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/spell"
+	"github.com/opennox/libs/things"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -57,39 +58,46 @@ func wolInfoSeparator(offset uintptr) {
 	wolInfoAppend((*uint16)(memmap.PtrOff(0x587000, offset)), -1)
 }
 
-func wolInfoSpellRules(record *Nox_gui_server_ent_t) {
-	wolInfoAppend(wolDetailsString("DisabledSpells"), 14)
+// AppendWOLServerRuleDetails adds the advertised allow masks as the original
+// three scrollable lists of disabled items.
+func AppendWOLServerRuleDetails(win *gui.Window, spellMask [20]byte, weapons, armor [4]byte, localize func(string) string) {
+	section := func(title string) {
+		gui.AddScrollListBoxLine(win, "")
+		gui.AddScrollListBoxLineColor(win, localize(title), 14)
+	}
+	section("DisabledSpells")
+	const classes = things.SpellClassAny | things.SpellClassWizard | things.SpellClassConjurer
 	found := false
 	spells := &GetServer().S().Spells
-	for id := int32(1); id <= 136; id++ {
-		if !spells.DefByInd(spell.ID(id)).IsValid() {
-			continue
-		}
-		mask := binary.LittleEndian.Uint32(record.Field_33_3[4*(id/32):])
-		if mask&(1<<uint32(id%32)) == 0 && spells.Flags(spell.ID(id))&0x7000000 != 0 {
-			wolInfoAppend(spellTitleWide(int(id)), 4)
+	for id := spell.ID(1); id <= 136; id++ {
+		def := spells.DefByInd(id)
+		if spellMask[id/8]&(1<<uint(id%8)) == 0 && def.IsValid() && spells.Flags(id)&classes != 0 {
+			gui.AddScrollListBoxLineColor(win, def.Title, 4)
 			found = true
 		}
 	}
 	if !found {
-		wolInfoAppend(wolDetailsString("None"), 4)
+		gui.AddScrollListBoxLineColor(win, localize("None"), 4)
 	}
+	section("DisabledWeapons")
+	wolInfoEquipmentRules(win, binary.LittleEndian.Uint32(weapons[:]), 27, titleWeapon415960, localize)
+	section("DisabledArmor")
+	wolInfoEquipmentRules(win, binary.LittleEndian.Uint32(armor[:]), 26, titleArmor415960, localize)
 }
 
-func wolInfoEquipmentRules(mask uint32, count int, title string, lookup func(uint32) *uint16) {
-	wolInfoAppend(wolDetailsString(title), 14)
+func wolInfoEquipmentRules(win *gui.Window, mask uint32, count int, titles titleTable415960, localize func(string) string) {
 	found := false
 	for i := range count {
 		bit := uint32(1) << i
 		if mask&bit == 0 {
-			if name := lookup(bit); name != nil {
-				wolInfoAppend(name, -1)
+			if name := (*uint16)(titleFromMask415960(titles, bit)); name != nil {
+				gui.AddScrollListBoxLine(win, alloc.GoString16(name))
 				found = true
 			}
 		}
 	}
 	if !found {
-		wolInfoAppend(wolDetailsString("None"), 4)
+		gui.AddScrollListBoxLineColor(win, localize("None"), 4)
 	}
 }
 
@@ -144,10 +152,7 @@ func populateWOLServerDetails(record *Nox_gui_server_ent_t) {
 	wolInfoSeparator(89860)
 	wolInfoAppend(wolDetailsString("Resolution"), 14)
 	wolInfoAppend(alloc.InternCString16(Get_video_mode_string(int(resolution))), -1)
-	wolInfoSeparator(89916)
-	wolInfoSpellRules(record)
-	wolInfoSeparator(90024)
-	wolInfoEquipmentRules(binary.LittleEndian.Uint32(record.Field_38_3[:]), 27, "DisabledWeapons", func(mask uint32) *uint16 { return (*uint16)(titleFromMask415960(titleWeapon415960, mask)) })
-	wolInfoSeparator(90132)
-	wolInfoEquipmentRules(binary.LittleEndian.Uint32(record.Field_39_3[:]), 26, "DisabledArmor", func(mask uint32) *uint16 { return (*uint16)(titleFromMask415960(titleArmor415960, mask)) })
+	AppendWOLServerRuleDetails(wolWindowStorage.serverDetails, record.Field_33_3, record.Field_38_3, record.Field_39_3, func(key string) string {
+		return alloc.GoString16(wolDetailsString(key))
+	})
 }

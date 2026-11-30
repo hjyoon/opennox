@@ -3,6 +3,7 @@ package opennox
 import (
 	"image"
 	"net/netip"
+	"slices"
 	"testing"
 	"time"
 	"unsafe"
@@ -426,42 +427,71 @@ func TestNoxWorldServerInfoPopupMatchesLegacyPlacementAndCoreFields(t *testing.T
 		mode:    "[Quest] 9",
 		ping:    "31",
 		server: discover.Server{Game: lobby.Game{
+			Name:  "quest-server",
 			Map:   "war01a",
 			Mode:  lobby.ModeQuest,
 			Quest: &lobby.QuestInfo{Stage: 9},
 		}},
 	}
 	got := noxWorldServerInfoLines(row, noxWorldTestLocalize)
-	want := []string{
-		"[Name]", "quest-server", "",
-		"[Ping]", "31", "",
-		"[GameType]", "[Quest] 9", "[Stage]", "9",
-		"", "[Map]", "war01a", "", "[Occupancy]", "2/4",
+	want := []noxWorldInfoLine{
+		{"[Name]", 14}, {"quest-server", -1}, {"", -1},
+		{"[Ping]", 14}, {"31", -1}, {"", -1},
+		{"[GameType]", 14}, {"[Quest]", -1}, {"", -1},
+		{"[Stage]", 14}, {"9", -1}, {"", -1},
+		{"[Map]", 14}, {"war01a", -1}, {"", -1}, {"", -1},
+		{"[Occupancy]", 14}, {"2/4", -1},
 	}
-	if len(got) != len(want) {
-		t.Fatalf("info line count = %d, want %d: %q", len(got), len(want), got)
-	}
-	for i := range want {
-		if got[i] != want[i] {
-			t.Errorf("info line %d = %q, want %q", i, got[i], want[i])
-		}
+	if !slices.Equal(got, want) {
+		t.Errorf("info lines = %+v, want %+v", got, want)
 	}
 }
 
 func TestNoxWorldServerInfoShowsXWISHostBetweenNameAndPing(t *testing.T) {
 	row := noxWorldServerRow{
-		name:   "Friendly match",
-		ping:   "--",
-		server: discover.Server{Source: "xwis", HostName: "Westwood"},
+		name: "Friendly match",
+		ping: "--",
+		server: discover.Server{
+			Source: "xwis", HostName: "Westwood",
+			Game: lobby.Game{Name: "Friendly match"},
+		},
 	}
 	lines := noxWorldServerInfoLines(row, noxWorldTestLocalize)
-	want := []string{"[Name]", "Friendly match", "", "[GameHost]", "Westwood", "", "[Ping]", "--"}
-	if len(lines) < len(want) {
-		t.Fatalf("info lines = %q, want at least %q", lines, want)
+	want := []noxWorldInfoLine{
+		{"[Name]", 14}, {"Friendly match", -1}, {"", -1},
+		{"[GameHost]", 14}, {"Westwood", -1}, {"", -1},
+		{"[Ping]", 14}, {"--", -1},
 	}
-	for i, value := range want {
-		if lines[i] != value {
-			t.Errorf("info line %d = %q, want %q", i, lines[i], value)
-		}
+	if len(lines) < len(want) || !slices.Equal(lines[:len(want)], want) {
+		t.Errorf("info lines = %+v, want prefix %+v", lines, want)
+	}
+}
+
+func TestNoxWorldServerInfoUsesAdvertisedSettings(t *testing.T) {
+	const endpoint = "192.168.100.200"
+	row := noxWorldServerRows([]discover.Server{{
+		Game: lobby.Game{
+			Address: endpoint, Port: 18590, Map: "estate", Mode: lobby.ModeArena,
+			Res: lobby.Resolution{Width: 1920, Height: 1080}, Players: lobby.PlayersInfo{Cur: 3, Max: 8},
+		},
+		Ping:            9999 * time.Millisecond,
+		ProtocolVersion: new(uint32),
+		FilterInfo: &discover.ServerFilterInfo{
+			Flags:   uint16(noxflags.GameOnline | noxflags.GameModeCTF | noxflags.GameModeKOTR | noxflags.GameFlag16),
+			MapName: "WIZ01A", Resolution: 0x81,
+		},
+	}}, noxWorldTestLocalize)[0]
+	got := noxWorldServerInfoLines(row, noxWorldTestLocalize)
+	want := []noxWorldInfoLine{
+		{"[Name]", 14}, {endpoint + ":18590", -1}, {"", -1},
+		{"[Ping]", 14}, {"--", -1}, {"", -1},
+		{"[GameType]", 14}, {"[CTF]", -1}, {"", -1},
+		{"[Map]", 14}, {"WIZ01A", -1}, {"", -1},
+		{"[Clan]", 6}, {"[Ladder]", 6}, {"", -1},
+		{"[Occupancy]", 14}, {"3/8", -1}, {"", -1},
+		{"[Resolution]", 14}, {"800x600", -1},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("info lines = %+v, want %+v", got, want)
 	}
 }

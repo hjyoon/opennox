@@ -219,6 +219,17 @@ func TestDiscoveryProtocolSurvivesAllPingMergePaths(t *testing.T) {
 	}
 }
 
+func TestMergeInfoPreservesLiveQuestStage(t *testing.T) {
+	listed := lobby.Game{Mode: lobby.ModeQuest, Quest: &lobby.QuestInfo{Stage: 2}}
+	reply := &lobby.Game{Mode: lobby.ModeQuest, Quest: &lobby.QuestInfo{Stage: 9}}
+	if got := mergeInfo(listed, reply); got.Quest.Stage != 9 {
+		t.Errorf("quest stage = %d, want live stage 9", got.Quest.Stage)
+	}
+	if got := mergeInfo(listed, &lobby.Game{}); got.Quest.Stage != 2 {
+		t.Errorf("quest stage = %d, want listed stage 2", got.Quest.Stage)
+	}
+}
+
 func TestDiscoveryProtocolKeepsPublicPingerGameAPI(t *testing.T) {
 	for _, api := range []string{"Ping", "SendPing"} {
 		t.Run(api, func(t *testing.T) {

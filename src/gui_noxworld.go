@@ -23,6 +23,7 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/lobby"
+	"github.com/opennox/xwis"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
@@ -116,28 +117,7 @@ func noxWorldLocalizedString(id string) string {
 }
 
 func noxWorldGameModeString(mode lobby.GameMode, localize func(string) string) string {
-	// GAME.EXE nox_gui_wol_gameModeString_43BCB0 tests these mode bits in
-	// this order. In the modern lobby schema, elimination is the original
-	// Highlander mode and coop/custom fall through to Arena, just as an
-	// unrecognized legacy flag did.
-	var id string
-	switch mode {
-	case lobby.ModeQuest:
-		id = "Quest"
-	case lobby.ModeCTF:
-		id = "CTF"
-	case lobby.ModeElimination:
-		id = "Highlander"
-	case lobby.ModeKOTR:
-		id = "KotR"
-	case lobby.ModeFlagBall:
-		id = "Flagball"
-	case lobby.ModeChat:
-		id = "Chat"
-	default:
-		id = "Arena"
-	}
-	return localize(id)
+	return localize(legacy.WOLGameModeStringID(noxflags.GameFlag(gameModeToFlags(mode))))
 }
 
 func noxWorldTruncateServerName(s string) string {
@@ -286,23 +266,82 @@ func noxWorldInfoPosition(pos image.Point) image.Point {
 	)
 }
 
-func noxWorldServerInfoLines(row noxWorldServerRow, localize func(string) string) []string {
-	lines := []string{localize("Name"), row.name, ""}
-	if host := row.server.HostName; host != "" {
-		lines = append(lines, localize("GameHost"), host, "")
+type noxWorldInfoLine struct {
+	text  string
+	color int
+}
+
+func noxWorldServerInfoLines(row noxWorldServerRow, localize func(string) string) []noxWorldInfoLine {
+	// GAME.EXE 4394D0 draws the details separately from the list columns.
+	srv := row.server
+	flags := noxflags.GameFlag(gameModeToFlags(srv.Mode))
+	mapName := srv.Map
+	if info := srv.FilterInfo; info != nil {
+		flags = noxflags.GameFlag(info.Flags)
+		mapName = info.MapName
 	}
-	lines = append(lines,
-		localize("Ping"), row.ping, "",
-		localize("GameType"), row.mode,
-	)
-	if row.server.Mode == lobby.ModeQuest && row.server.Quest != nil {
-		lines = append(lines, localize("Stage"), strconv.Itoa(row.server.Quest.Stage))
+
+	name := row.name
+	if srv.Name == "" {
+		if endpoint, err := noxWorldServerEndpoint(srv); err == nil {
+			name = endpoint.String()
+		}
 	}
-	lines = append(lines,
-		"", localize("Map"), row.server.Map,
-		"", localize("Occupancy"), row.players,
-	)
+	ping := row.ping
+	if row.pingValue == 9999 {
+		ping = "--"
+	}
+	gap := noxWorldInfoLine{"", -1}
+	lines := make([]noxWorldInfoLine, 0, 24)
+	field := func(key, value string) {
+		if len(lines) != 0 {
+			lines = append(lines, gap)
+		}
+		lines = append(lines, noxWorldInfoLine{localize(key), 14}, noxWorldInfoLine{value, -1})
+	}
+	field("Name", name)
+	if srv.HostName != "" {
+		field("GameHost", srv.HostName)
+	}
+	field("Ping", ping)
+	field("GameType", localize(legacy.WOLGameModeStringID(flags)))
+	if flags.Has(noxflags.GameModeQuest) && srv.Quest != nil {
+		field("Stage", strconv.Itoa(srv.Quest.Stage))
+	}
+	field("Map", mapName)
+	lines = append(lines, gap)
+	if flags&(noxflags.GameFlag15|noxflags.GameFlag16) != 0 {
+		kind := "Clan"
+		if flags.Has(noxflags.GameFlag15) {
+			kind = "Individual"
+		}
+		lines = append(lines, noxWorldInfoLine{localize(kind), 6}, noxWorldInfoLine{localize("Ladder"), 6})
+	}
+	field("Occupancy", row.players)
+	if res := noxWorldServerInfoResolution(srv, flags); res != "" {
+		field("Resolution", res)
+	}
 	return lines
+}
+
+func noxWorldServerInfoResolution(srv discover.Server, flags noxflags.GameFlag) string {
+	if info := srv.FilterInfo; info != nil {
+		if !flags.Has(noxflags.GameOnline) {
+			return ""
+		}
+		code := info.Resolution & 0x7f
+		if srv.Source == "xwis" && srv.ProtocolVersion == nil {
+			if res := xwis.Resolution(code); !res.Unknown() {
+				return res.String()
+			}
+			return ""
+		}
+		return get_video_mode_string(int(code))
+	}
+	if srv.Res.Width > 0 && srv.Res.Height > 0 {
+		return fmt.Sprintf("%dx%d", srv.Res.Width, srv.Res.Height)
+	}
+	return ""
 }
 
 func noxWorldServerRows(servers []discover.Server, localize func(string) string) []noxWorldServerRow {
@@ -536,7 +575,10 @@ func (st *noxWorldNativeState) selectServer(ind int, pos image.Point) error {
 	if st.infoList != nil {
 		st.infoList.Func94(gui.AsWindowEvent(0x400F, 0, 0))
 		for _, line := range noxWorldServerInfoLines(row, noxWorldLocalizedString) {
-			noxWorldAddListLine(st.infoList, line)
+			gui.AddScrollListBoxLineColor(st.infoList, line.text, line.color)
+		}
+		if info := row.server.FilterInfo; info != nil && noxflags.GameFlag(info.Flags).Has(noxflags.GameOnline) {
+			legacy.AppendWOLServerRuleDetails(st.infoList, info.Spells, info.Weapons, info.Armor, noxWorldLocalizedString)
 		}
 	}
 	if st.info != nil {

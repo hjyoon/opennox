@@ -8,6 +8,11 @@ import (
 
 func wolGameModeLabel(flags noxflags.GameFlag) *uint16 {
 	const source = `C:\NoxPost\src\client\shell\noxworld.c`
+	return loadLocalizedString(WOLGameModeStringID(flags), source)
+}
+
+// WOLGameModeStringID resolves the mode in GAME.EXE 43BCB0 priority order.
+func WOLGameModeStringID(flags noxflags.GameFlag) string {
 	for _, choice := range [...]struct {
 		flags noxflags.GameFlag
 		id    string
@@ -20,10 +25,10 @@ func wolGameModeLabel(flags noxflags.GameFlag) *uint16 {
 		{noxflags.GameModeChat, "Chat"},
 	} {
 		if flags.Has(choice.flags) {
-			return loadLocalizedString(choice.id, source)
+			return choice.id
 		}
 	}
-	return loadLocalizedString("Arena", source)
+	return "Arena"
 }
 
 func compareWOLModeLabels(first, second *uint16) int32 {

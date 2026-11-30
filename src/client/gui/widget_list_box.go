@@ -248,6 +248,12 @@ func AddScrollListBoxLine(win *Window, text string) {
 	scrollListBoxAddLine(win, text, -1)
 }
 
+// AddScrollListBoxLineColor adds a line using the list box palette. A negative
+// index uses the widget's text color.
+func AddScrollListBoxLineColor(win *Window, text string, colorIndex int) {
+	scrollListBoxAddLine(win, text, colorIndex)
+}
+
 func scrollListBoxItems(d *ScrollListBoxData) []ScrollListBoxItem {
 	if d == nil || d.Items == nil || d.Count == 0 {
 		return nil

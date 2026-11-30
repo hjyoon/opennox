@@ -42,7 +42,7 @@ type Server struct {
 	FilterInfo      *ServerFilterInfo `json:"-"`
 }
 
-// ServerFilterInfo holds the original filter fields from a UDP server reply.
+// ServerFilterInfo holds the original settings from a UDP reply or XWIS room.
 type ServerFilterInfo struct {
 	Status     byte
 	Resolution byte
@@ -145,6 +145,9 @@ func mergeInfo(g1 lobby.Game, g2 *lobby.Game) lobby.Game {
 	}
 	if g1.Mode == "" {
 		g1.Mode = g2.Mode
+	}
+	if g2.Quest != nil {
+		g1.Quest = g2.Quest
 	}
 	g1.Players.Cur = g2.Players.Cur
 	g1.Players.Max = g2.Players.Max

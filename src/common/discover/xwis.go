@@ -45,17 +45,36 @@ func init() {
 			case <-ctx.Done():
 				return ctx.Err()
 			case out <- Server{
-				IP:       ip,
-				Source:   backend,
-				HostName: xwisRoomHostName(r.ID),
-				Priority: priorityXWIS,
-				NoPing:   true,
-				Game:     *lobby.GameFromXWIS(r.Game),
+				IP:         ip,
+				Source:     backend,
+				HostName:   xwisRoomHostName(r.ID),
+				Priority:   priorityXWIS,
+				NoPing:     true,
+				Game:       *lobby.GameFromXWIS(r.Game),
+				FilterInfo: xwisServerFilterInfo(r.Game),
 			}:
 			}
 		}
 		return nil
 	})
+}
+
+func xwisServerFilterInfo(g *xwis.GameInfo) *ServerFilterInfo {
+	info := &ServerFilterInfo{
+		Status:     byte(g.Access<<4) | byte(g.Disallow&0xf),
+		Resolution: byte(g.Resolution),
+		Flags:      uint16(g.Flags) | uint16(g.MapType),
+		MapName:    g.Map,
+	}
+	if g.LimitRes {
+		info.Resolution |= 0x80
+	}
+	// GAME.EXE 4394D0 reads the advertised rules at bytes 35..62 of
+	// the game settings record, in spell, weapon, and armor order.
+	copy(info.Spells[:], g.Unk3[:20])
+	copy(info.Weapons[:], g.Unk3[20:24])
+	copy(info.Armor[:], g.Unk3[24:])
+	return info
 }
 
 func xwisRoomHostName(channel string) string {

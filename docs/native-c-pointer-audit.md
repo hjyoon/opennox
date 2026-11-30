@@ -5187,6 +5187,10 @@ Transient ray creation, capacity, teardown and orb payload writes use shared Go 
 
 Typed Go tile, drawable and image handles drive solid fills, textured row copies and edge command decoding. Strict native tests passed for circular pixel spans, native image storage, floor definition layout and high-width callbacks. A real campaign restore matched the verified baseline capture.
 
+### Floor cache and viewport updates
+
+The Go cache reads the existing native floor grid and renders the same tile layers, dirty flags and horizontal and vertical strips. Stock draw identities map to typed Go operations. The native bridge preserves custom edge callback arguments. Strict tests passed for visible-cell bounds, native callback order and map tile records. A live campaign reload and subsequent movement passed with a matching restored frame.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

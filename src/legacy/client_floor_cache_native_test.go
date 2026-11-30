@@ -50,7 +50,7 @@ func TestFloorVisibleCellsUsesNativeViewportCoordinates(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			vp := noxrender.Viewport{Screen: image.Rect(10, 20, 650, 500), World: tc.world}
-			x0, y0, x1, y1 := floorVisibleCells((*nox_draw_viewport_t)(vp.C()), 21, 17, 128)
+			x0, y0, x1, y1 := floorVisibleCells(&vp, 21, 17, 128)
 			if got := [4]int32{x0, y0, x1, y1}; got != tc.want {
 				t.Fatalf("visible floor cells = %v, want %v", got, tc.want)
 			}

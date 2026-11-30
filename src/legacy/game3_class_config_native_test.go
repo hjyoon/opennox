@@ -140,7 +140,7 @@ func TestGame3PaletteNativePointerAndMixedReturn(t *testing.T) {
 	t.Cleanup(g.DestroyAll)
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 100, nil)
 	old := colorSelectRoot
-	colorSelectRoot = (*nox_window)(root.C())
+	colorSelectRoot = root
 	t.Cleanup(func() { colorSelectRoot = old })
 	w := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 8, 8, nil)
 	w.SetID(721)
@@ -176,7 +176,7 @@ func TestGame3PaletteNativePointerAndMixedReturn(t *testing.T) {
 				t.Fatalf("palette word group %d index %d = %#x, want %#x", group, index, *packed, wantPacked)
 			}
 			if index < 32 {
-				if gotRGB := colorSelectionRGB((*nox_window)(w.C())); gotRGB != rgb {
+				if gotRGB := colorSelectionRGB(w); gotRGB != rgb {
 					t.Fatalf("palette RGB group %d index %d = %v, want %v", group, index, gotRGB, rgb)
 				}
 			}

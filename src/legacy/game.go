@@ -81,7 +81,7 @@ func init() {
 		return showCharacterClass() != 0
 	})
 	gui.RegisterState(client.StateColorSelect, "ColorSelect", func() bool {
-		return C.nox_game_showSelColor_4A5D00() != 0
+		return showCharacterColor() != 0
 	})
 	gui.RegisterState(client.StateServerList, "ServerList", func() bool {
 		if NoxGameShowGameSelNative != nil {
@@ -95,13 +95,6 @@ func init() {
 		}
 		return nox_game_showGameSel_4379F0() != 0
 	})
-}
-
-func Nox_client_selColorSetEquipmentPalette(index int) bool {
-	if index < 0 || index >= 32 {
-		return false
-	}
-	return nox_client_selColorSetEquipmentPalette(C.uchar(index)) != 0
 }
 
 //export nox_xxx_gameGetPlayState_4356B0
@@ -432,9 +425,6 @@ func Nox_xxx_bookInit_45B9D0() int {
 }
 func Sub_476E20() unsafe.Pointer {
 	return unsafe.Pointer(sub_476E20())
-}
-func Sub_4BFAD0() int {
-	return int(C.sub_4BFAD0())
 }
 func Nox_xxx_wndCreateInventoryMB_465E00() unsafe.Pointer {
 	return unsafe.Pointer(nox_xxx_wndCreateInventoryMB_465E00())

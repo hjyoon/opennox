@@ -127,25 +127,5 @@ func sub_4BF9F0(mask, thingType, x, y C.int, offset C.uintptr_t, layer, cloak C.
 	return C.short(uintptr(unsafe.Pointer(drawable)))
 }
 
-func loadDollTexture(source, destination uintptr) {
-	name := (*C.char)(*memmap.PtrPtr(0x587000, source))
-	*memmap.PtrPtr(0x973A20, destination) = unsafe.Pointer(nox_xxx_gLoadImg_42F970(name))
-}
-
 //export sub_4BFAD0
-func sub_4BFAD0() C.int {
-	for variant := uintptr(0); variant < 2; variant++ {
-		loadDollTexture(180960+4*variant, 16+4*variant)
-		loadDollTexture(180968+4*variant, 24+4*variant)
-		for layer := uintptr(0); layer < 26; layer++ {
-			index := 26*variant + layer
-			loadDollTexture(180976+4*index, 32+4*index)
-		}
-		for layer := uintptr(0); layer < 27; layer++ {
-			index := 27*variant + layer
-			loadDollTexture(181184+4*index, 256+4*index)
-		}
-	}
-	*memmap.PtrPtr(0x5D4594, 1319052) = unsafe.Pointer(Nox_xxx_gLoadImg("MaleMedievalCloakTop").C())
-	return 1
-}
+func sub_4BFAD0() C.int { return C.int(Sub_4BFAD0()) }

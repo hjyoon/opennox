@@ -1,0 +1,526 @@
+package legacy
+
+import (
+	"fmt"
+	"image"
+	"unsafe"
+
+	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/datapath"
+	"github.com/opennox/libs/ifs"
+
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+const colorSelectionStringsFile = `C:\NoxPost\src\client\shell\SelColor.c`
+
+type colorSelectionIdentities struct {
+	event, paletteEvent, swatchDraw, modelDraw, startOut, doneOut unsafe.Pointer
+}
+
+var (
+	colorSelectRoot            *gui.Window
+	colorSelectPalette         *gui.Window
+	colorSelectName            *gui.Window
+	colorSelectSwatches        [10]*gui.Window
+	colorSelectPreviewControls [4]*gui.Window
+	colorSelectProfile         *server.PlayerInfo
+	colorSelectPaletteButton   uint32
+	colorSelectAnimation       *gui.Anim
+
+	streetPantsModifier    *server.Modifier
+	streetShirtModifier    *server.Modifier
+	streetSneakersModifier *server.Modifier
+)
+
+func Set_dword_5d4594_1308156(v unsafe.Pointer) { streetPantsModifier = (*server.Modifier)(v) }
+func Set_dword_5d4594_1308160(v unsafe.Pointer) { streetShirtModifier = (*server.Modifier)(v) }
+func Set_dword_5d4594_1308164(v unsafe.Pointer) { streetSneakersModifier = (*server.Modifier)(v) }
+
+func colorSelectionPacked(window *gui.Window) uint32 {
+	if window == nil {
+		return 0
+	}
+	return uint32(uintptr(window.WidgetData))
+}
+
+func setColorSelectionPacked(window *gui.Window, value uint32) {
+	if window != nil {
+		// The field holds two packed words in the color picker.
+		*(*uintptr)(unsafe.Pointer(&window.WidgetData)) = uintptr(value)
+	}
+}
+
+func colorSelectionRGB(window *gui.Window) [3]byte {
+	value := colorSelectionPacked(window)
+	index := (value >> 16) + 32*uint32(uint16(value))
+	data := memmap.Slice(0x5D4594, 1307796+3*uintptr(index))
+	return [3]byte{data[0], data[1], data[2]}
+}
+
+func Nox_client_selColorSetEquipmentPalette(index int) bool {
+	if index < 0 || index >= 32 {
+		return false
+	}
+	equipment := colorSelectSwatches[5:]
+	for _, window := range equipment {
+		if window == nil {
+			return false
+		}
+	}
+	for _, window := range equipment {
+		value := colorSelectionPacked(window)
+		setColorSelectionPacked(window, value&0xffff|uint32(index)<<16)
+	}
+	return true
+}
+
+func showCharacterColor() int32 {
+	GetClient().GameAddStateCode(client.StateColorSelect)
+	colorSelectProfile = Nox_xxx_getHostInfoPtr_431770()
+	colorSelectProfile.SetIsFemale(0)
+	root := Nox_new_window_from_file("SelColor.wnd", colorSelectionEvent)
+	colorSelectRoot = root
+	if root == nil {
+		return 0
+	}
+	root.SetFunc94C(colorSelectionIDs.event)
+	root.SetFunc93C(Get_sub_4A18E0())
+	animation := Nox_gui_makeAnimation_43C5B0(root, 0, 0, 0, -440, 0, 20, 0, -40)
+	colorSelectAnimation = animation
+	if animation == nil {
+		return 0
+	}
+	animation.StateID = client.StateColorSelect
+	animation.Func12Ptr = colorSelectionIDs.startOut
+	animation.FncDoneOutPtr = colorSelectionIDs.doneOut
+	initColorSelection()
+	for _, ids := range [...][2]uint{{720, 729}, {761, 792}} {
+		for id := ids[0]; id <= ids[1]; id++ {
+			root.ChildByID(id).SetDrawC(colorSelectionIDs.swatchDraw)
+		}
+	}
+	if legacyWords.dword_587000_171388 != 0 {
+		name := loadLocalizedString("DefaultName", colorSelectionStringsFile)
+		colorSelectName.Func94(gui.AsWindowPointerEvent(16414, unsafe.Pointer(name), 0))
+	}
+	palette := root.ChildByID(760)
+	colorSelectPalette = palette
+	palette.SetFunc94C(colorSelectionIDs.event)
+	palette.SetFunc93C(colorSelectionIDs.paletteEvent)
+	palette.SetParent(nil)
+	Sub_4BFAD0()
+	root.ChildByID(740).SetDrawC(colorSelectionIDs.modelDraw)
+	return 1
+}
+
+func initColorSelection() int32 {
+	Sub_4A5E90_A()
+	for i := range colorSelectSwatches {
+		win := colorSelectRoot.ChildByID(uint(720 + i))
+		colorSelectSwatches[i] = win
+		value := uint32(589825)
+		if i == 0 {
+			value = 131074
+		}
+		if i >= 5 {
+			value = uint32(memmap.Uint16(0x587000, 171372+uintptr(2*(i-5)))) << 16
+		}
+		setColorSelectionPacked(win, value)
+	}
+	for i, id := range [...]uint{711, 712, 713, 714} {
+		colorSelectPreviewControls[i] = colorSelectRoot.ChildByID(id)
+	}
+	colorSelectName = colorSelectRoot.ChildByID(751)
+	result := int32(legacyWords.dword_587000_171388)
+	if result == 0 {
+		base := colorSelectProfile.C()
+		colorSelectName.Func94(gui.AsWindowPointerEvent(16414, base, 0))
+		for i, off := range [...]int{71, 68, 74, 77, 80} {
+			group := int32(1)
+			if i == 0 {
+				group = 2
+			}
+			matchColorSelection(colorSelectSwatches[i], group, (*[3]byte)(unsafe.Add(base, off)))
+		}
+		for i := 5; i < len(colorSelectSwatches); i++ {
+			result = int32(uint32(*(*byte)(unsafe.Add(base, 78+i))) << 16)
+			setColorSelectionPacked(colorSelectSwatches[i], uint32(result))
+		}
+	}
+	return result
+}
+
+func matchColorSelection(win *gui.Window, group int32, rgb *[3]byte) uintptr {
+	index := uint32(0)
+	p := memmap.PtrOff(0x5D4594, uintptr(1307797+96*int64(group)))
+	result := uintptr(p)
+	for index < 32 {
+		if *(*byte)(unsafe.Add(p, -1)) == rgb[0] && *(*byte)(p) == rgb[1] && *(*byte)(unsafe.Add(p, 1)) == rgb[2] {
+			break
+		}
+		index++
+		p = unsafe.Add(p, 3)
+		result = uintptr(p)
+	}
+	if index < 32 && group == 1 {
+		colorSelectRoot.ChildByID(win.ID() - 10).SetEnabled(true)
+		w := colorSelectRoot.ChildByID(win.ID() + 10)
+		if w != nil {
+			w.DrawData().Field0 |= 6
+		}
+		result = uintptr(w.C())
+	}
+	if index == 32 && group == 1 {
+		result = uintptr(colorSelectRoot.ChildByID(win.ID() - 10).SetEnabled(false))
+		index = 9
+	}
+	setColorSelectionPacked(win, uint32(uint16(group))|uint32(uint16(index))<<16)
+	return result
+}
+
+func colorSelectionStartOut() int32 {
+	colorSelectAnimation.SetState(gui.AnimOut)
+	Sub_43BE40(2)
+	Nox_xxx_clientPlaySoundSpecial_452D80(923, 100)
+	saveColorSelectionProfile()
+	return 1
+}
+
+func colorSelectionDoneOut() int32 {
+	done := colorSelectAnimation.Func13Ptr
+	colorSelectAnimation.Free()
+	colorSelectRoot.Destroy()
+	colorSelectPalette.Destroy()
+	colorSelectAnimation = nil
+	colorSelectRoot = nil
+	colorSelectPalette = nil
+	colorSelectName = nil
+	clear(colorSelectSwatches[:])
+	clear(colorSelectPreviewControls[:])
+	if done != nil {
+		gui.CallAnimationProc(done)
+	} else {
+		Nox_client_resetScreenParticles_431510()
+		GetClient().Cli().GUI.Draw()
+		if !noxflags.HasGame(noxflags.GameOnline) {
+			Nox_client_guiXxxDestroy_4A24A0()
+			return 1
+		}
+		Nox_xxx_serverHost_43B4D0()
+	}
+	return 1
+}
+
+func copyColorSelectionName(dst, src *uint16) {
+	n := alloc.StrLen(src) + 1
+	copy(unsafe.Slice(dst, n), unsafe.Slice(src, n))
+}
+
+func colorSelectionName(dst *uint16) {
+	var name *uint16
+	if result := colorSelectName.Func94(gui.AsWindowEvent(16413, 0, 0)); result != nil {
+		name = (*uint16)(alloc.PointerFromNativeWord(result.EventRespC()))
+	}
+	if name == nil {
+		name = loadLocalizedString("DefaultName", colorSelectionStringsFile)
+	} else if *name == 0 {
+		copyColorSelectionName(name, loadLocalizedString("DefaultName", colorSelectionStringsFile))
+	}
+	copyColorSelectionName(dst, name)
+	if !normalizeColorSelectionName(dst) {
+		copyColorSelectionName(dst, loadLocalizedString("DefaultName", colorSelectionStringsFile))
+	}
+}
+
+func captureColorSelection() [20]byte {
+	var colors [20]byte
+	primary := colorSelectionRGB(colorSelectSwatches[0])
+	copy(colors[:3], primary[:])
+	for i, toggle := range colorSelectPreviewControls {
+		color := primary
+		if toggle.GetFlags().IsEnabled() {
+			color = colorSelectionRGB(colorSelectSwatches[i+1])
+		}
+		copy(colors[3+3*i:6+3*i], color[:])
+	}
+	for i, window := range colorSelectSwatches[5:] {
+		colors[15+i] = byte(colorSelectionPacked(window) >> 16)
+	}
+	return colors
+}
+
+func saveColorSelectionProfile() *uint16 {
+	base := colorSelectProfile.C()
+	name := (*uint16)(base)
+	colorSelectionName(name)
+	profile := unsafe.Slice((*byte)(base), 88)
+	colors := captureColorSelection()
+	for i, off := range [...]int{71, 68, 74, 77, 80} {
+		copy(profile[off:off+3], colors[3*i:3*i+3])
+	}
+	copy(profile[83:88], colors[15:])
+	return name
+}
+
+func colorSelectionSaveName(save *server.SaveGameInfo) string {
+	if noxflags.HasGame(noxflags.GameModeCoop) {
+		return "Player.plr"
+	}
+	prefix := alloc.GoStringS(unsafe.Slice((*byte)(unsafe.Pointer(&save.Player.NameBuf[0])), 6))
+	for i := range 100 {
+		name := fmt.Sprintf("%s%02d.plr", prefix, i)
+		file, err := ifs.Open(name)
+		if err != nil {
+			return name
+		}
+		file.Close()
+	}
+	return ""
+}
+
+func saveColorSelection() bool {
+	var save server.SaveGameInfo
+	coop := noxflags.HasGame(noxflags.GameModeCoop)
+	if coop {
+		Nox_savegame_rm("WORKING", false)
+	}
+	colorSelectionName(&save.Player.NameBuf[0])
+	save.Field1276 = 1
+	save.Player.PlayerClassVal = byte(colorSelectProfile.PlayerClass())
+	*(*[20]byte)(unsafe.Pointer(&save.Player)) = captureColorSelection()
+
+	root := datapath.Data()
+	path := root + "\\Save\\"
+	if coop {
+		path += "WORKING\\"
+	}
+	if len(path) >= len(save.PathBuf) {
+		return false
+	}
+	ifs.Mkdir(path)
+	ifs.Chdir(path)
+	filename := colorSelectionSaveName(&save)
+	ifs.Chdir(root)
+	if filename == "" || len(path)+len(filename) >= len(save.PathBuf) {
+		return false
+	}
+	alloc.StrCopyZero(save.PathBuf[:], path+filename)
+	if coop {
+		firstMap := [...]string{"War01a.map", "Wiz01a.map", "Con01a.map"}
+		if class := int(save.Player.PlayerClassVal); class < len(firstMap) {
+			Nox_xxx_gameSetMapPath_409D70(firstMap[class])
+		}
+	}
+	return writeClientSaveHeader(unsafe.Pointer(&save), true) == nil
+}
+
+func colorSelectionEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	a, b := ev.EventArgsC()
+	if result := colorSelectionHandleEvent(ev.EventCode(), a, b); result != 0 {
+		return gui.RawEventResp(result)
+	}
+	return nil
+}
+
+func colorSelectionHandleEvent(event int, first, second uintptr) uintptr {
+	if event == 16389 {
+		Nox_xxx_clientPlaySoundSpecial_452D80(920, 100)
+		return 1
+	}
+	if event != 16391 {
+		return 0
+	}
+	child := (*gui.Window)(alloc.PointerFromNativeWord(first))
+	id := child.ID()
+	switch {
+	case id >= 720 && id <= 729:
+		colorSelectPaletteButton = uint32(id)
+		group := uint16(0)
+		if id == 720 {
+			group = 2
+		} else if id <= 724 {
+			group = 1
+		}
+		fillColorSelectionPalette(group)
+		showColorSelectionPalette(int32(uint16(second)), int32(second>>16))
+	case id >= 731 && id <= 734:
+		w := colorSelectRoot.ChildByID(id - 20)
+		if w != nil {
+			w.SetEnabled(!w.GetFlags().IsEnabled())
+		}
+	case id >= 761 && id <= 792:
+		closeColorSelectionPalette(uint16(id - 761))
+	case id == 799:
+		client := GetClient()
+		if memmap.Uint32(0x5D4594, 1308168) == 1 {
+			client.GamePopState()
+		}
+		client.GamePopState()
+		client.GamePopState()
+		legacyWords.dword_587000_171388 = 1
+		if saveColorSelection() {
+			firstMap := [...]string{"war01a.map", "wiz01a.map", "con01a.map"}
+			if class := int(colorSelectProfile.PlayerClass()); class < len(firstMap) {
+				Nox_xxx_gameSetMapPath_409D70(firstMap[class])
+			}
+			Sub_4A24C0(0)
+			colorSelectionStartOut()
+			colorSelectAnimation.Func13Ptr = nil
+		}
+	}
+	Nox_xxx_clientPlaySoundSpecial_452D80(921, 100)
+	return 1
+}
+
+func closeColorSelectionPalette(index uint16) *gui.Window {
+	colorSelectPalette.StackPop()
+	colorSelectPalette.Hide()
+	if index >= 32 {
+		return nil
+	}
+	win := colorSelectPalette.ChildByID(uint(colorSelectPaletteButton))
+	if win != nil {
+		setColorSelectionPacked(win, uint32(memmap.Uint16(0x5D4594, 1307788))|uint32(index)<<16)
+	}
+	return win
+}
+
+func fillColorSelectionPalette(group uint16) *gui.Window {
+	*memmap.PtrUint32(0x5D4594, 1307788) = uint32(group)
+	var win *gui.Window
+	for id := uint(761); id <= 792; id++ {
+		win = colorSelectPalette.ChildByID(id)
+		if win != nil {
+			setColorSelectionPacked(win, uint32(group)|uint32(id-761)<<16)
+		}
+	}
+	return win
+}
+
+func showColorSelectionPalette(x, y int32) int32 {
+	win := colorSelectPalette
+	win.ShowModal()
+	win.StackPush()
+	if win == nil {
+		return -2
+	}
+	size := win.Size()
+	win.SetPos(image.Pt(int(int32(int64(x)-int64(size.X))), int(int32(int64(y)-int64(size.Y)/2))))
+	return 0
+}
+
+func colorSelectionPaletteEvent(win *gui.Window, event int, first, _ uintptr) uintptr {
+	if event != 5 {
+		return 0
+	}
+	pos, size := win.GlobalPos(), win.Size()
+	x, y := int32(uint16(first)), int32(first>>16)
+	left, top := int32(pos.X), int32(pos.Y)
+	if x >= left && x <= left+int32(size.X) && y >= top && y <= top+int32(size.Y) {
+		return 0
+	}
+	closeColorSelectionPalette(0xDEAD)
+	return 1
+}
+
+func colorSelectionColor(win *gui.Window) noxcolor.RGBA5551 {
+	rgb := colorSelectionRGB(win)
+	return noxcolor.RGBA5551(noxcolor.RGB5551Color(rgb[0], rgb[1], rgb[2]).Color32())
+}
+
+func drawColorSelectionSwatch(win *gui.Window, _ *gui.WindowData) int {
+	r := GetClient().R2()
+	p, size := win.GlobalPos(), win.Size()
+	r.Data().SetColor2(colorSelectionColor(win))
+	r.DrawRectFilledOpaque(int(int32(p.X)), int(int32(p.Y)), int(int32(size.X)), int(int32(size.Y)), r.Data().Color2())
+	return 1
+}
+
+func drawColorSelectionModel(win *gui.Window, _ *gui.WindowData) int {
+	r := GetClient().R2()
+	data := r.Data()
+	pos := win.GlobalPos()
+	pos = image.Pt(int(int32(pos.X)), int(int32(pos.Y)))
+	drawLayer := func(off uintptr) {
+		handle := noxrender.ImageHandle(*memmap.PtrPtr(0x973A20, off))
+		r.DrawImageAt(r.GetBag().AsImage(handle), pos)
+	}
+	body := colorSelectionColor(colorSelectSwatches[0])
+	data.SetMaterial(6, body)
+	data.SetMaterial(1, colorSelectionColor(colorSelectSwatches[1]))
+	for _, layer := range [...]struct{ control, swatch, material int }{{2, 3, 2}, {-1, 0, 3}, {3, 4, 4}, {1, 2, 5}} {
+		color := body
+		if layer.control >= 0 && colorSelectPreviewControls[layer.control].Flags.IsEnabled() {
+			color = colorSelectionColor(colorSelectSwatches[layer.swatch])
+		}
+		data.SetMaterial(layer.material, color)
+	}
+	variant := uintptr(colorSelectProfile.FemaleFlag())
+	off := 24 + 4*variant
+	if colorSelectPreviewControls[0].Flags.IsEnabled() {
+		off = 16 + 4*variant
+	}
+	drawLayer(off)
+	for _, layer := range [...]struct {
+		index  uintptr
+		mod    *server.Modifier
+		swatch int
+	}{{0, streetSneakersModifier, 8}, {2, streetPantsModifier, 5}, {10, streetShirtModifier, 6}} {
+		var material, accent int32
+		for i := 1; i < 8; i++ {
+			var red, green, blue int32
+			if layer.mod != nil {
+				rgb := layer.mod.Colors12[i]
+				red, green, blue = int32(rgb.R), int32(rgb.G), int32(rgb.B)
+			}
+			setMaterialRGB4340A0(data, int32(i), red, green, blue)
+		}
+		if layer.mod != nil {
+			material = layer.mod.Material40
+			if layer.index == 0 {
+				accent = layer.mod.Effectiveness36
+			} else {
+				accent = layer.mod.PriEnchant44
+			}
+		}
+		data.SetMaterial(int(material), colorSelectionColor(colorSelectSwatches[layer.swatch]))
+		if layer.index != 2 {
+			data.SetMaterial(int(accent), colorSelectionColor(colorSelectSwatches[layer.swatch+1]))
+		}
+		drawLayer(32 + 104*variant + 4*layer.index)
+	}
+	return 1
+}
+
+func normalizeColorSelectionName(p *uint16) bool {
+	n := alloc.StrLen(p)
+	s := unsafe.Slice(p, n+1)
+	space := func(c uint16) bool { return c == ' ' || (c >= '\t' && c <= '\r') }
+	first := 0
+	for first < n && space(s[first]) {
+		first++
+	}
+	if first == n {
+		return false
+	}
+	switch s[first] {
+	case '*', '?', '<', '>', '\\', '/', ':', '"', '|':
+		s[first] = '-'
+	}
+	text := append([]uint16(nil), s[first:n]...)
+	copy(s, text)
+	s[len(text)] = 0
+	last := len(text) - 1
+	for last >= 0 && space(text[last]) {
+		last--
+	}
+	s[last+1] = 0
+	return true
+}

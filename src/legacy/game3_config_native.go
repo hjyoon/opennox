@@ -87,32 +87,5 @@ func sub_4A7EF0() *C.char { return (*C.char)(memmap.PtrOff(0x5D4594, 1308732)) }
 
 //export sub_4A6B50
 func sub_4A6B50(p *C.wchar2_t) C.int {
-	// Valid NUL-terminated caller memory is required, as before. A Go scratch
-	// slice additionally avoids the old 26-word local overflow for long names.
-	n := 0
-	for *(*uint16)(unsafe.Add(unsafe.Pointer(p), 2*n)) != 0 {
-		n++
-	}
-	s := unsafe.Slice((*uint16)(unsafe.Pointer(p)), n+1)
-	space := func(v uint16) bool { return C.iswspace(C.wint_t(v)) != 0 }
-	first := 0
-	for first < n && space(s[first]) {
-		first++
-	}
-	if first == n {
-		return 0
-	}
-	switch s[first] {
-	case '*', '?', '<', '>', '\\', '/', ':', '"', '|':
-		s[first] = '-'
-	}
-	tmp := append([]uint16(nil), s[first:n]...)
-	copy(s, tmp)
-	s[len(tmp)] = 0
-	last := len(tmp) - 1
-	for last >= 0 && space(tmp[last]) {
-		last--
-	}
-	s[last+1] = 0
-	return 1
+	return C.int(bool2int(normalizeColorSelectionName((*uint16)(unsafe.Pointer(p)))))
 }

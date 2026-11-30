@@ -14,7 +14,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/server"
 )
 
 func Get_dword_5d4594_815000() *gui.Window {
@@ -119,15 +118,6 @@ func Set_dword_5d4594_1548532(v unsafe.Pointer) {
 	legacyPointers.lastFlagStart = v
 }
 
-func Set_dword_5d4594_1308156(v unsafe.Pointer) {
-	streetPantsModifier = (*server.Modifier)(v)
-}
-func Set_dword_5d4594_1308160(v unsafe.Pointer) {
-	streetShirtModifier = (*server.Modifier)(v)
-}
-func Set_dword_5d4594_1308164(v unsafe.Pointer) {
-	streetSneakersModifier = (*server.Modifier)(v)
-}
 func Set_qword_5d4594_814956(v uint64) {
 	wolConnectDeadline = v
 }

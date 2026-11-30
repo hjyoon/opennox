@@ -1,0 +1,32 @@
+//go:build !cgo
+
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+)
+
+var colorSelectTokens [6]byte
+
+var colorSelectionIDs = colorSelectionIdentities{
+	event:        unsafe.Pointer(&colorSelectTokens[0]),
+	paletteEvent: unsafe.Pointer(&colorSelectTokens[1]),
+	swatchDraw:   unsafe.Pointer(&colorSelectTokens[2]),
+	modelDraw:    unsafe.Pointer(&colorSelectTokens[3]),
+	startOut:     unsafe.Pointer(&colorSelectTokens[4]),
+	doneOut:      unsafe.Pointer(&colorSelectTokens[5]),
+}
+
+func init() {
+	gui.RegisterAnimationProcC(classSelectionIDs.color, showCharacterColor)
+	gui.RegisterAnimationProcC(colorSelectionIDs.startOut, colorSelectionStartOut)
+	gui.RegisterAnimationProcC(colorSelectionIDs.doneOut, colorSelectionDoneOut)
+	gui.RegisterWindowProcC(colorSelectionIDs.event, func(_ *gui.Window, ev int, first, second uintptr) uintptr {
+		return colorSelectionHandleEvent(ev, first, second)
+	})
+	gui.RegisterWindowProcC(colorSelectionIDs.paletteEvent, colorSelectionPaletteEvent)
+	gui.RegisterWindowDrawC(colorSelectionIDs.swatchDraw, drawColorSelectionSwatch)
+	gui.RegisterWindowDrawC(colorSelectionIDs.modelDraw, drawColorSelectionModel)
+}

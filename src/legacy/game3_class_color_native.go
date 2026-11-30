@@ -62,17 +62,11 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/server"
 )
 
 var (
-	disconnectDialog     *nox_window
-	disconnectIndicator  *nox_window
-	colorSelectAnimation *gui.Anim
-
-	streetPantsModifier    *server.Modifier
-	streetShirtModifier    *server.Modifier
-	streetSneakersModifier *server.Modifier
+	disconnectDialog    *nox_window
+	disconnectIndicator *nox_window
 )
 
 //export nox_game_showSelClass_4A4840
@@ -90,284 +84,52 @@ func sub_4A49D0(win *C.nox_window, draw *C.nox_window_data) C.int {
 }
 
 //export sub_4A5E90
-func sub_4A5E90() C.int {
-	sub_4A5E90_A()
-	for i := range colorSelectSwatches {
-		win := nox_xxx_wndGetChildByID_46B0C0(colorSelectRoot, int32(720+i))
-		colorSelectSwatches[i] = win
-		value := uint32(589825)
-		if i == 0 {
-			value = 131074
-		}
-		if i >= 5 {
-			value = uint32(memmap.Uint16(0x587000, 171372+uintptr(2*(i-5)))) << 16
-		}
-		setColorSelectionPacked(win, value)
-	}
-	for i, id := range [...]C.int{711, 712, 713, 714} {
-		colorSelectPreviewControls[i] = nox_xxx_wndGetChildByID_46B0C0(colorSelectRoot, int32(id))
-	}
-	colorSelectName = nox_xxx_wndGetChildByID_46B0C0(colorSelectRoot, 751)
-	result := C.int(legacyWords.dword_587000_171388)
-	if legacyWords.dword_587000_171388 == 0 {
-		nox_window_call_field_94_fnc(colorSelectName, 16414, uintptr(unsafe.Pointer(colorSelectProfile)), 0, internCStr("game3_class_config_native.go"), 0)
-		for i, off := range []int{71, 68, 74, 77, 80} {
-			group := C.int(1)
-			if i == 0 {
-				group = 2
-			}
-			sub_4A61E0(colorSelectSwatches[i], group, (*C.uchar)(unsafe.Add(unsafe.Pointer(colorSelectProfile), off)))
-		}
-		for i := 5; i < len(colorSelectSwatches); i++ {
-			result = C.int(uint32(*(*byte)(unsafe.Add(unsafe.Pointer(colorSelectProfile), 78+i))) << 16)
-			setColorSelectionPacked(colorSelectSwatches[i], uint32(result))
-		}
-	}
-	return result
-}
+func sub_4A5E90() C.int { return C.int(initColorSelection()) }
 
 //export sub_4A61E0
 func sub_4A61E0(win *C.nox_window, group C.int, rgb *C.uchar) C.uintptr_t {
-	index := uint32(0)
-	p := memmap.PtrOff(0x5D4594, uintptr(int64(1307797)+96*int64(group)))
-	result := uintptr(p)
-	for {
-		if *(*byte)(unsafe.Add(p, -1)) == byte(*rgb) && *(*byte)(p) == *(*byte)(unsafe.Add(unsafe.Pointer(rgb), 1)) && *(*byte)(unsafe.Add(p, 1)) == *(*byte)(unsafe.Add(unsafe.Pointer(rgb), 2)) {
-			break
-		}
-		index++
-		p = unsafe.Add(p, 3)
-		result = uintptr(p)
-		if index >= 32 {
-			break
-		}
-	}
-	if index < 32 && group == 1 {
-		w := nox_xxx_wndGetChildByID_46B0C0(colorSelectRoot, nox_xxx_wndGetID_46B0A0(win)-10)
-		nox_xxx_wnd_46ABB0(w, 1)
-		w = nox_xxx_wndGetChildByID_46B0C0(colorSelectRoot, nox_xxx_wndGetID_46B0A0(win)+10)
-		if w != nil {
-			w.draw_data.field_0 |= 6
-		}
-		result = uintptr(unsafe.Pointer(w))
-	}
-	if index == 32 && group == 1 {
-		w := nox_xxx_wndGetChildByID_46B0C0(colorSelectRoot, nox_xxx_wndGetID_46B0A0(win)-10)
-		result = uintptr(int(nox_xxx_wnd_46ABB0(w, 0)))
-		index = 9
-	}
-	setColorSelectionPacked(win, uint32(uint16(group))|uint32(uint16(index))<<16)
-	return C.uintptr_t(result)
+	return C.uintptr_t(matchColorSelection(asWindow(win), int32(group), (*[3]byte)(unsafe.Pointer(rgb))))
 }
 
 //export sub_4A6890
-func sub_4A6890() C.int {
-	colorSelectAnimation.SetState(gui.AnimOut)
-	C.sub_43BE40(2)
-	nox_xxx_clientPlaySoundSpecial_452D80(923, 100)
-	sub_4A68C0()
-	return 1
-}
+func sub_4A6890() C.int { return C.int(colorSelectionStartOut()) }
 
 //export sub_4A6C90
-func sub_4A6C90() C.int {
-	done := colorSelectAnimation.Func13Ptr
-	colorSelectAnimation.Free()
-	nox_xxx_windowDestroyMB_46C4E0(colorSelectRoot)
-	nox_xxx_windowDestroyMB_46C4E0(colorSelectPalette)
-	colorSelectAnimation = nil
-	colorSelectRoot = nil
-	colorSelectPalette = nil
-	colorSelectName = nil
-	clear(colorSelectSwatches[:])
-	clear(colorSelectPreviewControls[:])
-	if done != nil {
-		gui.CallAnimationProc(done)
-	} else {
-		C.nox_client_resetScreenParticles_431510()
-		nox_gui_draw()
-		if !bool(C.nox_common_gameFlags_check_40A5C0(0x2000)) {
-			C.nox_client_guiXxxDestroy_4A24A0()
-			return 1
-		}
-		C.nox_xxx_serverHost_43B4D0()
-	}
-	return 1
-}
-func game3PaletteColor(win *C.nox_window) C.int {
-	off := colorSelectionPaletteOffset(win)
-	return C.int(C.nox_color_rgb_4344A0(C.int(memmap.Uint8(0x5D4594, off)), C.int(memmap.Uint8(0x5D4594, off+1)), C.int(memmap.Uint8(0x5D4594, off+2))))
-}
-func game3ModifierPalette(mod unsafe.Pointer) {
-	for i := 1; i < 8; i++ {
-		rgb := uint32(nox_modifier_getColorRGB(mod, C.int(i)))
-		nox_draw_setMaterial_4340A0(int32(i), int32(rgb&255), int32((rgb>>8)&255), int32((rgb>>16)&255))
-	}
-}
+func sub_4A6C90() C.int { return C.int(colorSelectionDoneOut()) }
 
 //export sub_4A6D20
 func sub_4A6D20(win *C.nox_window, draw *C.nox_window_data) C.int {
-	var x, y C.uint
-	var w, h C.int
-	nox_client_wndGetPosition_46AA60(win, &x, &y)
-	nox_window_get_size(win, &w, &h)
-	nox_client_drawSetColor_434460(int32(game3PaletteColor(win)))
-	nox_client_drawRectFilledOpaque_49CE30(int32(x), int32(y), int32(w), int32(h))
-	return 1
+	return C.int(drawColorSelectionSwatch(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_4A6DC0
 func sub_4A6DC0(win *C.nox_window, draw *C.nox_window_data) C.int {
-	var x, y C.uint
-	nox_client_wndGetPosition_46AA60(win, &x, &y)
-	body := game3PaletteColor(colorSelectSwatches[0])
-	nox_draw_setMaterial_4341D0(6, int32(body))
-	nox_draw_setMaterial_4341D0(1, int32(game3PaletteColor(colorSelectSwatches[1])))
-	color := body
-	if colorSelectPreviewControls[2].flags&8 != 0 {
-		color = game3PaletteColor(colorSelectSwatches[3])
-	}
-	nox_draw_setMaterial_4341D0(2, int32(color))
-	nox_draw_setMaterial_4341D0(3, int32(body))
-	color = body
-	if colorSelectPreviewControls[3].flags&8 != 0 {
-		color = game3PaletteColor(colorSelectSwatches[4])
-	}
-	nox_draw_setMaterial_4341D0(4, int32(color))
-	color = body
-	if colorSelectPreviewControls[1].flags&8 != 0 {
-		color = game3PaletteColor(colorSelectSwatches[2])
-	}
-	nox_draw_setMaterial_4341D0(5, int32(color))
-	variant := uint32(*(*byte)(unsafe.Add(unsafe.Pointer(colorSelectProfile), 67)))
-	off := uintptr(24 + 4*variant)
-	if colorSelectPreviewControls[0].flags&8 != 0 {
-		off = uintptr(16 + 4*variant)
-	}
-	nox_client_drawImageAt_47D2C0((*C.nox_video_bag_image_t)(mem_getPtrValue(0x973A20, C.uintptr_t(off))), int32(x), int32(y))
-	for layer := 0; layer < 26; layer++ {
-		var mod unsafe.Pointer
-		switch uint32(1) << layer {
-		case 4:
-			mod = streetPantsModifier.C()
-			game3ModifierPalette(mod)
-			nox_draw_setMaterial_4341D0(int32(nox_modifier_getMaterial(mod)), int32(game3PaletteColor(colorSelectSwatches[5])))
-		case 1024:
-			mod = streetShirtModifier.C()
-			game3ModifierPalette(mod)
-			nox_draw_setMaterial_4341D0(int32(nox_modifier_getMaterial(mod)), int32(game3PaletteColor(colorSelectSwatches[6])))
-			nox_draw_setMaterial_4341D0(int32(nox_modifier_getPriEnchant(mod)), int32(game3PaletteColor(colorSelectSwatches[7])))
-		case 1:
-			mod = streetSneakersModifier.C()
-			game3ModifierPalette(mod)
-			nox_draw_setMaterial_4341D0(int32(nox_modifier_getMaterial(mod)), int32(game3PaletteColor(colorSelectSwatches[8])))
-			nox_draw_setMaterial_4341D0(int32(nox_modifier_getEffectiveness(mod)), int32(game3PaletteColor(colorSelectSwatches[9])))
-		default:
-			continue
-		}
-		nox_client_drawImageAt_47D2C0((*C.nox_video_bag_image_t)(mem_getPtrValue(0x973A20, C.uintptr_t(32+104*variant+4*uint32(layer)))), int32(x), int32(y))
-	}
-	return 1
+	return C.int(drawColorSelectionModel(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_4A7270
 func sub_4A7270(win *C.nox_window, event C.int, a3, a4 C.uintptr_t) C.int {
-	if event != 5 {
-		return 0
-	}
-	if bool(nox_xxx_wndPointInWnd_46AAB0(win, C.int(uint16(a3)), C.int(uintptr(a3)>>16))) {
-		return 0
-	}
-	sub_4A72D0(0xDEAD)
-	return 1
+	return C.int(colorSelectionPaletteEvent(asWindow(win), int(event), uintptr(a3), uintptr(a4)))
 }
 
 //export sub_4A72D0
 func sub_4A72D0(index C.ushort) *C.nox_window {
-	nox_xxx_wnd_46C6E0(colorSelectPalette)
-	nox_window_set_hidden(colorSelectPalette, 1)
-	if index < 32 {
-		w := nox_xxx_wndGetChildByID_46B0C0(colorSelectPalette, int32(colorSelectPaletteButton))
-		if w != nil {
-			setColorSelectionPacked(w, uint32(memmap.Uint16(0x5D4594, 1307788))|uint32(index)<<16)
-		}
-		return w
-	}
-	return nil
+	return (*C.nox_window)(closeColorSelectionPalette(uint16(index)).C())
 }
 
 //export sub_4A7530
 func sub_4A7530(group C.ushort) *C.nox_window {
-	*memmap.PtrUint32(0x5D4594, 1307788) = uint32(group)
-	var w *C.nox_window
-	for id := 761; id <= 792; id++ {
-		w = nox_xxx_wndGetChildByID_46B0C0(colorSelectPalette, int32(id))
-		if w != nil {
-			setColorSelectionPacked(w, uint32(group)|uint32(id-761)<<16)
-		}
-	}
-	return w
+	return (*C.nox_window)(fillColorSelectionPalette(uint16(group)).C())
 }
 
 //export sub_4A7580
 func sub_4A7580(x, y C.int) C.int {
-	nox_xxx_wndShowModalMB_46A8C0(colorSelectPalette)
-	sub_46C690(colorSelectPalette)
-	return C.int(nox_window_setPos_46A9B0(colorSelectPalette, int32(int64(x)-int64(colorSelectPalette.width)), int32(int64(y)-int64(colorSelectPalette.height)/2)))
+	return C.int(showColorSelectionPalette(int32(x), int32(y)))
 }
 
 //export sub_4A7330
 func sub_4A7330(win *C.nox_window, event C.int, a3, a4 C.uintptr_t) C.uintptr_t {
-	if event == 16389 {
-		nox_xxx_clientPlaySoundSpecial_452D80(920, 100)
-		return 1
-	}
-	if event != 16391 {
-		return 0
-	}
-	child := (*C.nox_window)(alloc.PointerFromNativeWord(uintptr(a3)))
-	id := C.int(nox_xxx_wndGetID_46B0A0(child))
-	switch {
-	case id >= 720 && id <= 729:
-		colorSelectPaletteButton = uint32(id)
-		group := C.ushort(0)
-		if id == 720 {
-			group = 2
-		} else if id <= 724 {
-			group = 1
-		}
-		sub_4A7530(group)
-		sub_4A7580(C.int(uint16(a4)), C.int(uintptr(a4)>>16))
-	case id >= 731 && id <= 734:
-		w := nox_xxx_wndGetChildByID_46B0C0(colorSelectRoot, int32(id-20))
-		if w != nil {
-			nox_xxx_wnd_46ABB0(w, C.int((^uint32(w.flags)>>3)&1))
-		}
-	case id >= 761 && id <= 792:
-		sub_4A72D0(C.ushort(id - 761))
-	case id == 799:
-		if memmap.Uint32(0x5D4594, 1308168) == 1 {
-			C.nox_game_decStateInd_43BDC0()
-		}
-		C.nox_game_decStateInd_43BDC0()
-		C.nox_game_decStateInd_43BDC0()
-		legacyWords.dword_587000_171388 = 1
-		if sub_4A75C0() != 0 {
-			switch *(*byte)(unsafe.Add(unsafe.Pointer(colorSelectProfile), 66)) {
-			case 0:
-				C.nox_xxx_gameSetMapPath_409D70(internCStr("war01a.map"))
-			case 1:
-				C.nox_xxx_gameSetMapPath_409D70(internCStr("wiz01a.map"))
-			case 2:
-				C.nox_xxx_gameSetMapPath_409D70(internCStr("con01a.map"))
-			}
-			C.sub_4A24C0(0)
-			sub_4A6890()
-			colorSelectAnimation.Func13Ptr = nil
-		}
-	}
-	nox_xxx_clientPlaySoundSpecial_452D80(921, 100)
-	return 1
+	return C.uintptr_t(colorSelectionHandleEvent(int(event), uintptr(a3), uintptr(a4)))
 }
 
 //export nox_xxx_compassGenStrings_4A9C80

@@ -5211,6 +5211,10 @@ The Go runtime reads and resets the fixed-width ally table and initializes its s
 
 The client updates the existing locked Go audio scheduler directly. The native entry forwards into the same lock and frame service. Strict tests passed for native audio layout, scheduling, ranking, callbacks, and gain.
 
+### Character color selection and profile creation
+
+Go owns the color picker windows, native packed swatches, preview layers, character profile and initial save. The original palette lookup, mixed pointer return and name trimming passed strict fixture checks. A live Warrior accepted class and color, entered the stock campaign, saved and restored the game, matched the baseline frame and moved after restoration.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -12,6 +12,7 @@ import "C"
 
 import (
 	"encoding/binary"
+	"image"
 	"math"
 	"unsafe"
 
@@ -146,24 +147,6 @@ func nox_xxx_draw_499E70(color, x, y, width, height, edge, motion C.int) C.int {
 
 //export sub_49A150
 func sub_49A150(pos *C.int2, typeID C.int, intensity C.uchar) C.int {
-	value := int32(intensity)
-	maxSpeed := 2400*value/255 + 200
-	minLifetime := 10*value/255 + 5
-	for range 180*value/255 + 10 {
-		dr := nox_xxx_spriteLoadAdd_45A360_drawable(int32(typeID), int32(pos.field_0), int32(pos.field_4))
-		if dr == nil {
-			continue
-		}
-		frame := gameFrame()
-		angle := byte(drawFXRandom(0, 255, 822))
-		speed := uint32(drawFXRandom(1, maxSpeed, 825))
-		end := frame + uint32(drawFXRandom(minLifetime, 96, 828))
-		d := asDrawable(dr)
-		setBallisticFX(d, speed, frame, end, angle)
-		d.ZVal = uint16(drawFXRandom(5, 15, 834))
-		d.ZVal2 = 0
-		d.VelZ = int8(drawFXRandom(0, 8, 836))
-		nox_xxx_sprite_45A110_drawable(dr)
-	}
+	spawnQuestBurstSparks(image.Pt(int(pos.field_0), int(pos.field_4)), int32(typeID), byte(intensity))
 	return 0
 }

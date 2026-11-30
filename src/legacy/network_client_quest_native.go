@@ -21,49 +21,6 @@ var clientQuestPacketSizes = [...]uint8{
 	28: 3, 29: 4, 30: 5, 31: 5, 32: 5, 33: 52,
 }
 
-func clientQuestSpriteType(offset uintptr, name string) uint32 {
-	slot := memmap.PtrUint32(0x5D4594, offset)
-	if *slot == 0 {
-		*slot = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr(name)))
-	}
-	return *slot
-}
-
-func clientQuestGreenZap(data []byte) {
-	typeID := clientQuestSpriteType(1200904, "GreenZap")
-	if nox_client_isConnected_43C700() == 0 {
-		return
-	}
-	x := binary.LittleEndian.Uint16(data[6:8])
-	y := binary.LittleEndian.Uint16(data[8:10])
-	drawable := nox_xxx_spriteLoadAdd_45A360_drawable(int32(typeID), int32(x), int32(y))
-	if drawable == nil {
-		return
-	}
-	payload := drawableEffectBytes(asDrawable(drawable))
-	payload[0] = 0
-	duration := binary.LittleEndian.Uint16(data[10:12])
-	binary.LittleEndian.PutUint32(payload[1:5], uint32(duration))
-	copy(payload[5:13], data[2:10])
-	nox_xxx_spriteTransparentDecay_49B950(drawable, int32(duration))
-}
-
-func clientQuestFireBurst(data []byte) {
-	if memmap.Uint32(0x5D4594, 1200908) == 0 {
-		*memmap.PtrUint32(0x5D4594, 1200908) = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("GreenSpark")))
-		*memmap.PtrUint32(0x5D4594, 1200912) = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("FireBoom")))
-	}
-	x := int16(binary.LittleEndian.Uint16(data[2:4]))
-	y := int16(binary.LittleEndian.Uint16(data[4:6]))
-	if drawable := nox_xxx_spriteLoadAdd_45A360_drawable(memmap.Int32(0x5D4594, 1200912), int32(x), int32(y)); drawable != nil {
-		nox_xxx_sprite_45A110_drawable(drawable)
-	}
-	if nox_client_isConnected_43C700() != 0 {
-		pos := C.int2{field_0: C.int(x), field_4: C.int(y)}
-		sub_49A150(&pos, C.int(memmap.Int32(0x5D4594, 1200908)), C.uchar(data[6]))
-	}
-}
-
 func clientQuestPacket(data []byte) int {
 	if len(data) < 2 || int(data[1]) >= len(clientQuestPacketSizes) {
 		return -1

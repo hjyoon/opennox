@@ -5871,6 +5871,10 @@ Typed window ownership preserves modal focus, input, clip restoration, dialog an
 
 The typed packet handlers preserve the original little-endian fields, key masks, localized spell, guide and ability titles, and UTF-16 formatting. Selected strict regression tests and installed Quest gameplay passed. The archived sanitizer child for R306 was excluded from this run after its independent ten-second timeout.
 
+### Quest effect packets and green spark allocation
+
+The typed handlers preserve signed and unsigned wire coordinates, the packed direction, sprite flags, random bounds and lifetimes from the archived C routines. The native build and selected strict regression suite passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

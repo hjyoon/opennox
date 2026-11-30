@@ -156,24 +156,10 @@ func sub_43CEB0() {
 }
 
 //export sub_43DA80
-func sub_43DA80() C.int {
-	if int32(clientAudioStorage.music_word_816368) < 6 {
-		sub_43DD10(game1MusicFrame(uint32(clientAudioStorage.music_word_816368)))
-		clientAudioStorage.music_word_816368++
-		return 1
-	}
-	clientAudioStorage.music_word_816368 = 6
-	return 0
-}
+func sub_43DA80() C.int { return C.int(pushScriptMusic()) }
 
 //export sub_43DAD0
-func sub_43DAD0() {
-	if clientAudioStorage.music_word_816368 > 0 {
-		clientAudioStorage.music_word_816368--
-		sub_43D9E0(game1MusicFrame(uint32(clientAudioStorage.music_word_816368)))
-	}
-	clientAudioStorage.music_word_816368 = 0
-}
+func sub_43DAD0() { restoreScriptMusic() }
 
 //export sub_43DB20
 func sub_43DB20() C.int { return C.int(clientAudioStorage.music_word_816368) }

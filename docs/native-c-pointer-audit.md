@@ -5107,6 +5107,10 @@ Production callers now use the existing typed Go unit, AI and player services fo
 
 The script hunt path uses the typed monster object and update data in a shared Go entry. The compatibility adapter preserves the original stack layout, null gate, and action ordering. Real C wrapper, script trigger and native layout tests passed with pointer checking enabled.
 
+### Client services for scripts
+
+Status builtins, the wide-string pointer table and the music stack use shared Go implementations. Tests cover native pointer width, publication and reset of wide strings, status callback faults and the music-stack C ABI.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

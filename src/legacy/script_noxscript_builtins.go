@@ -11,8 +11,6 @@ int sub_512E80(wchar2_t* a1);
 import "C"
 import (
 	"github.com/opennox/noxscript/ns/asm"
-
-	"github.com/opennox/opennox/v1/server/noxscript"
 )
 
 //export nox_script_shouldReadMoreXxx
@@ -25,26 +23,4 @@ func nox_script_shouldReadMoreXxx(fi_cgo int32) C.bool {
 func nox_script_shouldReadEvenMoreXxx(fi_cgo int32) C.bool {
 	fi := int(fi_cgo)
 	return C.bool(Nox_script_shouldReadEvenMoreXxx(asm.Builtin(fi)))
-}
-
-func CallScriptBuiltin(fi asm.Builtin) (int, bool) {
-	if fi < 0 || int(fi) >= len(noxScriptBuiltins) {
-		return 0, false
-	}
-	fnc := noxScriptBuiltins[fi]
-	if fnc == nil {
-		return 0, false
-	}
-	res := fnc(GetServer().NoxScriptC())
-	return res, true
-}
-
-func Sub_512E80(str string) int {
-	cstr, _ := CWString(str)
-	return int(C.sub_512E80(cstr))
-}
-
-var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
-	asm.BuiltinIsTalking: noxScriptIsTalkingBuiltin5166A0,
-	asm.BuiltinIsTrading: noxScriptPlayerIsTradingBuiltin5166E0,
 }

@@ -5599,6 +5599,10 @@ The shared path keeps client request operations, existing team membership checks
 
 The rename retains the selected row, team ID, native UTF-16 name and mode, and fixed 46-byte team packet. Strict native team and roster tests passed.
 
+### Destructive UTF-16 token extraction
+
+The tokenizer preserves the original delimiter skip, write termination, and continuation pointer with the C export forwarding to the same implementation. The strict wide-string pointer and code-unit tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

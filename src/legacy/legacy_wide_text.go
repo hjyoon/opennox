@@ -75,3 +75,41 @@ func equalLegacyWide(a, b *uint16) bool {
 		}
 	}
 }
+
+var wideStringTokenNext *uint16
+
+func nextLegacyWideToken(text, delimiters *uint16) *uint16 {
+	if text == nil {
+		text = wideStringTokenNext
+	}
+	if text == nil {
+		return nil
+	}
+	advance := func(p *uint16) *uint16 { return (*uint16)(unsafe.Add(unsafe.Pointer(p), 2)) }
+	isDelimiter := func(unit uint16) bool {
+		for p := delimiters; *p != 0; p = advance(p) {
+			if *p == unit {
+				return true
+			}
+		}
+		return false
+	}
+	for *text != 0 && isDelimiter(*text) {
+		text = advance(text)
+	}
+	if *text == 0 {
+		wideStringTokenNext = nil
+		return nil
+	}
+	for p := text; ; p = advance(p) {
+		if *p == 0 {
+			wideStringTokenNext = p
+			return text
+		}
+		if isDelimiter(*p) {
+			*p = 0
+			wideStringTokenNext = advance(p)
+			return text
+		}
+	}
+}

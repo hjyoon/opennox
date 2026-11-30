@@ -184,32 +184,10 @@ func nox_wcsspn(text, accept *C.nox_const_string_unit_t) C.size_t {
 	}
 }
 
-var wideStringTokenNext *wchar2_t
-
 //export nox_wcstok
 func nox_wcstok(text *C.wchar2_t, delimiters *C.nox_const_string_unit_t) *C.wchar2_t {
-	if text == nil {
-		text = wideStringTokenNext
-	}
-	if text == nil {
-		return nil
-	}
-	text = wideStringUnit(text, uintptr(nox_wcsspn(text, delimiters)))
-	if *text == 0 {
-		wideStringTokenNext = nil
-		return nil
-	}
-	for pos := text; ; pos = wideStringUnit(pos, 1) {
-		if *pos == 0 {
-			wideStringTokenNext = pos
-			return text
-		}
-		if nox_wcschr(delimiters, *pos) != nil {
-			*pos = 0
-			wideStringTokenNext = wideStringUnit(pos, 1)
-			return text
-		}
-	}
+	token := nextLegacyWideToken((*uint16)(unsafe.Pointer(text)), (*uint16)(unsafe.Pointer(delimiters)))
+	return (*C.wchar2_t)(unsafe.Pointer(token))
 }
 
 //export _nox_wcsicmp

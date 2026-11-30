@@ -42,16 +42,16 @@ func TestNoxWorldWaitDialogFollowsActiveRefresh(t *testing.T) {
 	}
 	noxWorldNative = st
 	st.results <- noxWorldDiscoveryResult{generation: 1}
-	noxWorldPollRefresh()
+	noxWorldPoll()
 	if len(st.results) != 1 || g.StackHead() != wait {
 		t.Fatal("opening poll must leave the wait dialog visible for the first draw")
 	}
-	noxWorldPollRefresh()
+	noxWorldPoll()
 	if len(st.results) != 0 || g.StackHead() != wait || ctx.Err() != nil {
 		t.Fatal("a stale response must leave the current discovery and dialog active")
 	}
 	st.results <- noxWorldDiscoveryResult{generation: 2}
-	noxWorldPollRefresh()
+	noxWorldPoll()
 	if g.StackHead() != nil || nox_gui_curDialog_830224 != nil || st.refreshDialog != nil || ctx.Err() == nil {
 		t.Fatal("the current response must release discovery and close its wait dialog")
 	}

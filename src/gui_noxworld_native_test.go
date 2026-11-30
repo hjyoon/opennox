@@ -9,6 +9,8 @@ import (
 
 	"github.com/opennox/lobby"
 
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/discover"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
@@ -376,6 +378,33 @@ func TestNoxWorldHostButtonsChooseExactOriginalMode(t *testing.T) {
 	}
 	if len(got) != 2 || got[0] || !got[1] {
 		t.Fatalf("host callbacks = %v, want [false true]", got)
+	}
+}
+
+func TestNoxWorldHostCursorPrecedesPlayerSelection(t *testing.T) {
+	previousClient, previousBrowser := noxClient, noxWorldNative
+	t.Cleanup(func() { noxClient, noxWorldNative = previousClient, previousBrowser })
+	noxClient = &Client{Client: &client.Client{Cursor: gui.CursorSelect}}
+	selected := 0
+	noxWorldNative = &noxWorldNativeState{
+		hostCursorPending: true,
+		hostSelection: func() error {
+			selected++
+			if noxClient.Cursor != gui.CursorSelect {
+				t.Fatalf("player selection opened with cursor %v", noxClient.Cursor)
+			}
+			return nil
+		},
+	}
+
+	noxWorldPoll()
+	if noxClient.Cursor != gui.CursorCreateGame || selected != 0 {
+		t.Fatal("the browser must stay open with the create-game cursor for one draw")
+	}
+	noxWorldPoll()
+	noxWorldPoll()
+	if selected != 1 {
+		t.Fatalf("player selection opened %d times, want once", selected)
 	}
 }
 

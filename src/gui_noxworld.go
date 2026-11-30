@@ -107,6 +107,8 @@ type noxWorldNativeState struct {
 	refreshDialog      *gui.Window
 	refreshDeferred    bool
 	refreshDrawPending bool
+	hostSelection      func() error
+	hostCursorPending  bool
 }
 
 func noxWorldLocalizedString(id string) string {
@@ -428,8 +430,8 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 		results:    make(chan noxWorldDiscoveryResult, 4),
 		discover:   discover.ListServers,
 		onJoin:     beginNoxWorldJoin,
-		onHost:     beginNoxWorldHost,
 	}
+	st.onHost = func(quest bool) error { return st.beginHost(quest, true) }
 	for i, id := range [...]uint{10038, 10039, 10040, 10041, 10042} {
 		st.columns[i] = win.ChildByID(id)
 	}
@@ -628,9 +630,24 @@ func (st *noxWorldNativeState) closeRefreshDialog() {
 	st.refreshDrawPending = false
 }
 
-func noxWorldPollRefresh() bool {
+func noxWorldPoll() bool {
 	st := noxWorldNative
 	if st == nil {
+		return true
+	}
+	if selectPlayer := st.hostSelection; selectPlayer != nil {
+		if st.hostCursorPending {
+			// GAME.EXE 438C80 selects cursor 9 in create mode. Leave the
+			// browser open for the draw that follows this update.
+			st.hostCursorPending = false
+			noxClient.Nox_client_setCursorType(gui.CursorCreateGame)
+			return true
+		}
+		st.hostSelection = nil
+		noxClient.Nox_client_setCursorType(gui.CursorSelect)
+		if err := selectPlayer(); err != nil {
+			noxClient.Log.Warn("cannot open host player selection", "err", err)
+		}
 		return true
 	}
 	if st.refreshDeferred && !sub44A4A0() {
@@ -676,6 +693,9 @@ func closeNoxWorldNativeState() {
 			noxWorldNative.cancel()
 		}
 		noxWorldNative.closeRefreshDialog()
+		if noxWorldNative.hostSelection != nil {
+			noxClient.Nox_client_setCursorType(gui.CursorSelect)
+		}
 		if noxWorldNative.filter != nil {
 			legacy.DestroyWOLFilter()
 		}
@@ -716,14 +736,14 @@ func showNoxWorldPlayerSelection(quest bool) error {
 	return nil
 }
 
-func beginNoxWorldHost(quest bool) error {
+func (st *noxWorldNativeState) beginHost(quest, drawCursor bool) error {
 	// GAME.EXE IDs 10002 and 10003 both enter create mode, select the
 	// first map region, and continue into the player picker. Keep the map
 	// selector as a 32-bit game value but retain every runtime pointer in
 	// the native GUI owner.
 	plan := noxWorldPlanHost(noxflags.GetGame(), quest)
 	noxClient.Log.Info("NoxWorld host action", "quest", plan.quest, "allowed", plan.allowed, "flags", plan.flags)
-	if !plan.allowed {
+	if !plan.allowed || st.hostSelection != nil {
 		return nil
 	}
 	noxWorldClearSelectedServer()
@@ -741,8 +761,16 @@ func beginNoxWorldHost(quest bool) error {
 	noxServer.nox_xxx_setQuest_4D6F60(bool2int(plan.quest))
 	legacy.Nox_xxx_cliShowHideTubes_470AA0(bool2int(plan.showTubes))
 
-	leaveNoxWorldForPlayerSelection()
-	return showNoxWorldPlayerSelection(plan.quest)
+	selectPlayer := func() error {
+		leaveNoxWorldForPlayerSelection()
+		return showNoxWorldPlayerSelection(plan.quest)
+	}
+	if !drawCursor {
+		return selectPlayer()
+	}
+	st.hostSelection = selectPlayer
+	st.hostCursorPending = true
+	return nil
 }
 
 func beginNoxWorldJoin(srv discover.Server) error {
@@ -831,7 +859,7 @@ func noxGameShowGameSelNative() int {
 		winNoxWorld = nil
 		return 0
 	}
-	noxServer.SetUpdateFunc2(noxWorldPollRefresh)
+	noxServer.SetUpdateFunc2(noxWorldPoll)
 
 	noxClient.GameAddStateCode(client.StateServerList)
 	sub4A24C0(true)
@@ -841,7 +869,7 @@ func noxGameShowGameSelNative() int {
 	// Quest mode, and clicking map region (408, 239). The native host path
 	// performs those same steps and chooses the Quest character picker.
 	if memmap.Uint32(0x5D4594, 1556104) == 1 {
-		if err := noxWorldNative.host(true); err != nil {
+		if err := noxWorldNative.beginHost(true, false); err != nil {
 			noxClient.Log.Error("cannot enter Solo Quest character selection", "err", err)
 			return 0
 		}
@@ -852,6 +880,9 @@ func noxGameShowGameSelNative() int {
 }
 
 func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	if st := noxWorldNative; st != nil && st.hostSelection != nil {
+		return gui.RawEventResp(1)
+	}
 	switch ev := ev.(type) {
 	case *WindowEvent0x4005:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)

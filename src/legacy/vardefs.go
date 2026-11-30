@@ -21,10 +21,6 @@ func sub_435F60() C.int {
 	return C.int(toggleConsoleInfo435F60())
 }
 
-func Get_dword_5d4594_1316972() *gui.Window {
-	return asWindow(serverPerformanceWindow)
-}
-
 func Get_dword_5d4594_831236() *gui.Window {
 	return asWindow(briefingState.outer)
 }

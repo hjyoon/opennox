@@ -27,7 +27,6 @@ import "C"
 
 import (
 	"unsafe"
-
 )
 
 //export sub_4ABDA0
@@ -157,11 +156,8 @@ func nox_xxx_windowServerOptionsGeneralProc_4AD5D0(win *C.nox_window, event C.in
 
 //export sub_4AD820
 func sub_4AD820() C.int {
-	if serverGeneralWindow != nil {
-		nox_xxx_windowDestroyMB_46C4E0(serverGeneralWindowC())
-	}
-	serverGeneralWindow = nil
-	return C.sub_4BE610()
+	closeServerGeneralWindow()
+	return 0
 }
 
 func init() {

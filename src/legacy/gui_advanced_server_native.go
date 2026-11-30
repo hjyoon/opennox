@@ -20,10 +20,9 @@ import (
 )
 
 var (
-	advancedServerWindow    *nox_window
-	advancedServerTab       *nox_window
-	advancedServerTabIndex  uint32
-	serverPerformanceWindow *nox_window
+	advancedServerWindow   *nox_window
+	advancedServerTab      *nox_window
+	advancedServerTabIndex uint32
 )
 
 //export nox_xxx_loadAdvancedWnd_4BDC10
@@ -205,9 +204,9 @@ func sub_4BDFD0() C.int {
 	if root == nil {
 		return 0
 	}
-	serverPerformanceWindow = root
+	serverPerformanceWindow = asWindow(root)
 	asWindow(root).AddCleanup(func() {
-		if serverPerformanceWindow == root {
+		if serverPerformanceWindow == asWindow(root) {
 			serverPerformanceWindow = nil
 		}
 	})
@@ -229,7 +228,7 @@ func sub_4BDFD0() C.int {
 
 //export sub_4BE120
 func sub_4BE120(ptr unsafe.Pointer) C.int {
-	root := serverPerformanceWindow
+	root := (*nox_window)(serverPerformanceWindow.C())
 	if ptr == nil || root == nil {
 		return 0
 	}
@@ -284,7 +283,7 @@ func sub_4BE330(win *nox_window, event C.int, arg1, arg2 C.uintptr_t) C.int {
 		return 1
 	}
 	if event == 16387 {
-		entry := g2ServerChild(serverPerformanceWindow, int(int32(arg2)))
+		entry := g2ServerChild((*nox_window)(serverPerformanceWindow.C()), int(int32(arg2)))
 		if entry == nil || uint16(arg1) == 1 {
 			return 0
 		}
@@ -307,7 +306,7 @@ func sub_4BE330(win *nox_window, event C.int, arg1, arg2 C.uintptr_t) C.int {
 		field := settings[advancedPerfLockMode:]
 		binary.LittleEndian.PutUint32(field, binary.LittleEndian.Uint32(field)^1)
 	case 2106, 2107, 2108, 2109:
-		if entry := g2ServerChild(serverPerformanceWindow, 2110); entry != nil {
+		if entry := g2ServerChild((*nox_window)(serverPerformanceWindow.C()), 2110); entry != nil {
 			g2ServerEnabled(entry, id == 2109)
 		}
 		binary.LittleEndian.PutUint32(settings[advancedPerfRateMode:], uint32(id-2106))
@@ -320,14 +319,8 @@ func sub_4BE330(win *nox_window, event C.int, arg1, arg2 C.uintptr_t) C.int {
 
 //export sub_4BE610
 func sub_4BE610() C.int {
-	root := serverPerformanceWindow
-	if root == nil {
-		return 0
-	}
-	nox_xxx_wnd_46C6E0(root)
-	nox_xxx_windowDestroyMB_46C4E0(root)
-	serverPerformanceWindow = nil
-	return C.int(nox_xxx_windowFocus_46B500(nil))
+	closeServerPerformanceWindow()
+	return 0
 }
 
 //export sub_4BE800

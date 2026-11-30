@@ -5483,6 +5483,10 @@ Native exports retain fixed-width fields and pointer arguments while Go runs pro
 
 The original melee, Warcry, Berserk, unarmed, staff, hammer and NPC state use shared Go. Strict runtime tests passed for callbacks, attack order, native pointers and precision. Active NPC play completed three full cycles each for the longsword, staff and hammer and received all six incoming attack types.
 
+### Performance window close and focus restoration
+
+The typed live owner keeps the same native window identity, stack removal, destruction and focus clearing. The strict server window suite passed and the original performance dialog fixture checked the same values and signals before and after.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

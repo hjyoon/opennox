@@ -114,6 +114,6 @@ func sub_4BE2C0(value C.int) C.int {
 	dst := (*C.wchar2_t)(g2ServerMem(1316716))
 	format := g2ServerLoad("AudCullDesc", `C:\NoxPost\src\client\Gui\ServOpts\advserv.c`, 71)
 	formatFixedWide(dst, format, formatValue{number: int32(value)})
-	control := g2ServerChild(serverPerformanceWindow, 2120)
+	control := g2ServerChild((*nox_window)(serverPerformanceWindow.C()), 2120)
 	return C.int(g2ServerText(control, 16385, unsafe.Pointer(dst), ^uintptr(0)))
 }

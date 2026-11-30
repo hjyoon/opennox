@@ -16,6 +16,3 @@ import "C"
 func Sub_4BDFD0() {
 	C.sub_4BDFD0()
 }
-func Sub_4BE610() {
-	C.sub_4BE610()
-}

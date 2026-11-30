@@ -545,15 +545,6 @@ func Sub_4E7680(a1 *server.Object) *server.Object {
 func Get_nox_objectDropAudEvent_4EE2F0() unsafe.Pointer {
 	return C.nox_objectDropAudEvent_4EE2F0
 }
-func Get_nox_xxx_XFerDefault_4F49A0() unsafe.Pointer {
-	return C.nox_xxx_XFerDefault_4F49A0
-}
-func Get_nox_xxx_updateHarpoon_54F380() unsafe.Pointer {
-	return C.nox_xxx_updateHarpoon_54F380
-}
-func Get_nox_xxx_updatePixie_53CD20() unsafe.Pointer {
-	return C.nox_xxx_updatePixie_53CD20
-}
 func Nox_xxx_script_forcedialog_548CD0(obj, obj2 *server.Object) {
 	C.nox_xxx_script_forcedialog_548CD0(asObjectC(obj), asObjectC(obj2))
 }

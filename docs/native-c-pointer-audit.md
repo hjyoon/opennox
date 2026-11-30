@@ -5683,6 +5683,10 @@ The toolchain was Go 1.27.4 with cgocheck2 and checkptr. Four actual host chat c
 
 The typed source retains outer and panel destruction, the original drawable removal order, the final callback result and the native state layout. The strict ABI tests passed. Six installed warrior campaign captures from briefing through play matched the existing references.
 
+### Harpoon, Pixie and default transfer identities
+
+The C build retains the native pointers already used by its registries. The Go build obtains identities from the same descriptor registries. Strict native transfer, Harpoon and Pixie cases passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

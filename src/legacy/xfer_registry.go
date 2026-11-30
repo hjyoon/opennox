@@ -38,6 +38,8 @@ type objectXferIdentities struct {
 	RewardMarker      unsafe.Pointer
 }
 
+func Get_nox_xxx_XFerDefault_4F49A0() unsafe.Pointer { return objectXferIDs.Default }
+
 func init() {
 	server.DefaultXfer = objectXferIDs.Default
 

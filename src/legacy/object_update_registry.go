@@ -87,6 +87,10 @@ func Get_nox_xxx_updateToggle_53B060() unsafe.Pointer {
 	return objectUpdateIDs.Toggle
 }
 
+func Get_nox_xxx_updateHarpoon_54F380() unsafe.Pointer { return objectUpdateIDs.Harpoon }
+
+func Get_nox_xxx_updatePixie_53CD20() unsafe.Pointer { return objectUpdateIDs.Pixie }
+
 func Get_nox_xxx_updateLifetime_53B8F0() unsafe.Pointer {
 	return objectUpdateIDs.Lifetime
 }

@@ -5459,6 +5459,10 @@ The original WeaponPickup gate and numbered GoldPickup text now invoke their typ
 
 Stock 0x4D2160 retains the player count, RNG and selection order, team membership gates, live flag reload and both pickup flags. Original selection, reload and fault cases and the actual C ABI entry passed. The installed CTF, FlagBall and KOTR transitions completed with the expected crown ownership and observer release.
 
+### Player waypoint selection and movement
+
+Custom waypoint set and follow use the same native record and callback order on both builds. The original directional force uses the x87 precision model and reloads the live read cursor after deletion. Native high-pointer and precision cases passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

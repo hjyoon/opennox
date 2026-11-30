@@ -182,9 +182,6 @@ func nox_server_playerCanMove_4F9BC0(unit *nox_object_t) C.int {
 	return C.int(server.PlayerCanMove4F9BC0(asObjectS(unit)))
 }
 
-func Sub_4F9AB0(a1 *server.Object) int {
-	return int(C.sub_4F9AB0(asObjectC(a1)))
-}
 func Nox_xxx_playerConfusedGetDirection_4F7A40(a1 *server.Object) server.Dir16 {
 	return GetServer().S().PlayerConfusedDirection4F7A40(a1)
 }
@@ -310,9 +307,6 @@ func Nox_xxx_playerAttack_538960(a1 *server.Object) int {
 	return playerAttackNativeData538960(a1)
 }
 
-func Sub_4F9A80(a1 *server.Object) int {
-	return int(C.sub_4F9A80(asObjectC(a1)))
-}
 func Nox_common_mapPlrActionToStateId_4FA2B0(a1 *server.Object) int {
 	return int(GetServer().S().PlayerActionState4FA2B0(a1))
 }

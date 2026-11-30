@@ -12,70 +12,17 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
-	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 //export sub_461F90
 func sub_461F90(code C.int) *C.nox_drawable {
-	heads := inventoryStateNativeHeads()
-	for slot, head := range heads {
-		for item := head; item != nil; item = item.NextPtr {
-			if item.NetCode32 != uint32(code) {
-				continue
-			}
-			prev, next := item.Field_93, item.NextPtr
-			if prev != nil {
-				prev.NextPtr = next
-			} else {
-				heads[slot] = next
-			}
-			if next != nil {
-				next.Field_93 = prev
-			}
-			if uint32(item.ObjClass)&0x1000 != 0 || nox_xxx_ammoCheck_415880(int32(item.TypeIDVal)) == 2 ||
-				nox_xxx_ammoCheck_415880(int32(item.TypeIDVal)) == 128 {
-				sub_470D70()
-			}
-			item.NextPtr, item.Field_93 = nil, nil
-			return (*C.nox_drawable)(item.C())
-		}
-	}
-	return nil
+	return (*C.nox_drawable)(detachEquippedInventoryDrawable(uint32(code)).C())
 }
 
 //export sub_4622E0
 func sub_4622E0(drawable *C.nox_drawable) C.int {
-	primary, secondary := drawable.flags28, drawable.flags29
-	if primary&0x1000000 != 0 && secondary&2 != 0 {
-		return 0
-	}
-	if primary&0x2000000 != 0 {
-		switch {
-		case secondary&1 != 0:
-			return 1
-		case secondary&0x144 != 0:
-			return 2
-		case secondary&0x90 != 0:
-			return 3
-		case secondary&0x20 != 0:
-			return 4
-		case secondary&2 != 0:
-			return 8
-		case secondary&8 != 0:
-			return 5
-		}
-	}
-	if primary&0x1000000 != 0 {
-		if secondary&4 != 0 {
-			return 8
-		}
-		return 7
-	}
-	if primary&0x1000 != 0 {
-		return 7
-	}
-	return 9
+	return C.int(inventoryEquipmentSlot(asDrawable(drawable)))
 }
 
 func clientInventorySendPacket(packet []byte) C.int { return C.int(queueInventoryPacket(packet)) }
@@ -96,38 +43,7 @@ func nox_xxx_clientDequip_464B70(drawable *C.nox_drawable) C.int {
 
 //export sub_4623E0
 func sub_4623E0(drawable *C.nox_drawable, slot C.int) *C.nox_drawable {
-	heads := inventoryStateNativeHeads()
-	if slot < 0 || int(slot) >= len(heads) {
-		return nil
-	}
-	item := asDrawable(drawable)
-	head := heads[slot]
-	var previous *client.Drawable
-	if drawable.flags28&0x2000000 != 0 && drawable.flags29&0x150 != 0 {
-		for tail := head; tail != nil; tail = tail.NextPtr {
-			previous = tail
-		}
-		if previous != nil && drawable.flags29&0x40 != 0 &&
-			uint32(previous.ObjClass)&0x2000000 != 0 && uint32(previous.SubClass())&0x100 != 0 {
-			previous = previous.Field_93
-		}
-	}
-	if previous != nil {
-		item.NextPtr = previous.NextPtr
-		if item.NextPtr != nil {
-			item.NextPtr.Field_93 = item
-		}
-		previous.NextPtr = item
-		item.Field_93 = previous
-		return (*C.nox_drawable)(previous.C())
-	}
-	item.Field_93 = nil
-	item.NextPtr = head
-	if head != nil {
-		head.Field_93 = item
-	}
-	heads[slot] = item
-	return (*C.nox_drawable)(head.C())
+	return (*C.nox_drawable)(insertEquippedInventoryDrawable(asDrawable(drawable), int(slot)).C())
 }
 
 func clientInventoryAlternateCell() *C.nox_inventory_cell_t {
@@ -136,34 +52,7 @@ func clientInventoryAlternateCell() *C.nox_inventory_cell_t {
 
 //export sub_4624D0
 func sub_4624D0(code C.int) C.int {
-	equipped := sub_461F90(code)
-	if equipped == nil {
-		return 0
-	}
-	source, _ := inventoryLookupNativeSearch(uint32(code))
-	if source == nil {
-		return C.int(nox_xxx_spriteDelete_45A4B0(equipped))
-	}
-	source.field_132 = 0
-	if inventorySwitchingWeapon != asDrawable(equipped) {
-		alternate := clientInventoryAlternateCell()
-		if nox_xxx_ammoCheck_415880(int32(equipped.field_27))&0xc != 0 && alternate != nil &&
-			alternate.field_0 != nil && nox_xxx_ammoCheck_415880(int32(alternate.field_0.field_27)) == 2 {
-			alternate.field_136 = 0
-			nox_xxx_clientSetAltWeapon_461550(nil)
-		}
-		return C.int(nox_xxx_spriteDelete_45A4B0(equipped))
-	}
-	inventorySwitchingWeapon = nil
-	if alternate := clientInventoryAlternateCell(); alternate != nil && alternate.field_0 != nil {
-		legacyWords.dword_5d4594_1062496 = equipped.field_32
-		alternate.field_0.field_32 = alternate.field_4
-		nox_xxx_clientEquip_4623B0(alternate.field_0)
-	} else {
-		nox_xxx_clientSetAltWeapon_461550(source)
-		source.field_136 = 1
-	}
-	return C.int(nox_xxx_spriteDelete_45A4B0(equipped))
+	return C.int(dequipClientInventoryCode(uint32(code)))
 }
 
 //export sub_4625D0

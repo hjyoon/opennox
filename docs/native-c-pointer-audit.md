@@ -5879,6 +5879,10 @@ The typed handlers preserve signed and unsigned wire coordinates, the packed dir
 
 The shared compaction routine preserves row-first moves, the count and unit-code arrays, alternate and selected pointers, and native inventory cell layout. Strict inventory regression tests and installed repair and equipment counts passed.
 
+### Pickup, drop, equipment and charge mutations
+
+The typed paths retain class masks, success and rejection results, charge values, and alternate selection updates. Strict inventory tests and three installed shop repair transactions passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

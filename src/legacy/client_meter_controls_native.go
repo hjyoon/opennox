@@ -53,31 +53,17 @@ func nox_xxx_guiHealthManaColorInit_470B00() *C.uchar {
 
 //export sub_470D20
 func sub_470D20(current, maximum C.int) C.int {
-	meter := &clientMeterRecords[4]
-	meter.field_1, meter.field_2 = C.uint32_t(current), C.uint32_t(maximum)
-	if current != maximum {
-		return C.int(nox_xxx_setKeybTimeout_4160D0(17))
-	}
-	return current
+	return C.int(setClientStamina(int32(current), int32(maximum)))
 }
 
 //export sub_470D70
 func sub_470D70() {
-	for i := 5; i <= 6; i++ {
-		nox_window_set_hidden(clientMeterRecords[i].win, 1)
-	}
+	hideClientCharges()
 }
 
 //export sub_470D90
 func sub_470D90(current, maximum C.int) C.int {
-	for i := 5; i <= 6; i++ {
-		nox_window_set_hidden(clientMeterRecords[i].win, 0)
-	}
-	for i := 5; i <= 6; i++ {
-		meter := &clientMeterRecords[i]
-		meter.field_1, meter.field_2 = C.uint32_t(current), C.uint32_t(maximum)
-	}
-	return current
+	return C.int(setClientCharges(int32(current), int32(maximum)))
 }
 
 //export sub_470DE0

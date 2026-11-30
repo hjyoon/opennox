@@ -5259,6 +5259,10 @@ Rule flag and title lookup and native-width private player registration use the 
 
 The Go window owner retains native-width WOL window aliases. Timeout and kick messages use the stock localized strings and modal route. Strict WOL window, filter, record and list tests passed.
 
+### Disconnect window and indicator
+
+The live disconnect GUI uses typed Go window state, registered callbacks, legacy-coordinate drawing and normal session cleanup. Native Game3 entry checks and WOL cleanup tests passed with pointer checking.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

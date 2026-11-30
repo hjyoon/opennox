@@ -450,9 +450,6 @@ func Nox_xxx_guiDrawRank_46E870() unsafe.Pointer {
 func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 	return int(nox_xxx_guiSummonCreatureLoad_4C1D80())
 }
-func Sub_4AB260() int {
-	return int(C.sub_4AB260())
-}
 func Sub_4C3390() int {
 	return int(sub_4C3390())
 }
@@ -485,9 +482,6 @@ func Sub_478F80() {
 func Sub_479D10() {
 	sub_479D10()
 }
-func Sub_4AB470() {
-	C.sub_4AB470()
-}
 func Sub_4C34A0() {
 	sub_4C34A0()
 }
@@ -505,12 +499,6 @@ func Sub_465DE0(a1 int) {
 	sub_465DE0(C.int(a1))
 }
 
-func Sub_4AB4A0(a1 int) {
-	C.sub_4AB4A0(C.int(a1))
-}
-func Sub_4AB4D0(a1 int) {
-	C.sub_4AB4D0(C.int(a1))
-}
 func Sub_4721A0(a1 int) {
 	C.sub_4721A0(C.int(a1))
 }

@@ -14,7 +14,7 @@ import (
 
 //export nox_xxx____setargv_4_44B000
 func nox_xxx____setargv_4_44B000() {
-	legacyWords.dword_5d4594_830272 = 1
+	Nox_xxx____setargv_4_44B000()
 }
 
 //export sub_446380
@@ -28,10 +28,6 @@ func Nox_xxx_guiServerOptionsHide_4597E0(v int) {
 }
 
 func quitMenuWindowC() *nox_window { return (*nox_window)(quitMenuWindow.C()) }
-
-func Nox_xxx____setargv_4_44B000() {
-	nox_xxx____setargv_4_44B000()
-}
 
 func Get_nox_xxx_menuGameOnButton_445840() unsafe.Pointer {
 	return C.nox_xxx_menuGameOnButton_445840

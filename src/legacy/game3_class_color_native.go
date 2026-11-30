@@ -64,11 +64,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var (
-	disconnectDialog    *nox_window
-	disconnectIndicator *nox_window
-)
-
 //export nox_game_showSelClass_4A4840
 func nox_game_showSelClass_4A4840() C.int { return C.int(showCharacterClass()) }
 
@@ -431,101 +426,35 @@ func sub_4AB0C0() C.int {
 	return 1
 }
 
-//export sub_4AB260
-func sub_4AB260() C.int {
-	mem_setPtrValue(0x5D4594, 1309752, unsafe.Pointer(loadImageHandle("DisconnectIcon")))
-	disconnectIndicator = nox_window_new(nil, 136, clientDisplayStorage.width-50, clientDisplayStorage.height/2+3, 50, 50, nil)
-	nox_xxx_wndSetIcon_46AE60(disconnectIndicator, (*C.nox_video_bag_image_t)(mem_getPtrValue(0x5D4594, 1309752)))
-	nox_window_set_all_funcs(disconnectIndicator, nil, C.sub_4AB420, nil)
-	disconnectDialog = loadWindowFromFile("discon.wnd", C.sub_4AB390)
-	nox_xxx_wndSetWindowProc_46B300(disconnectDialog, C.sub_4AB340)
-	sub_46B120(disconnectDialog, nil)
-	nox_window_setPos_46A9B0(disconnectDialog, int32(int64(clientDisplayStorage.width)/2-int64(disconnectDialog.end_x)/2), int32(int64(clientDisplayStorage.height)/2-int64(disconnectDialog.end_y)/2))
-	return 1
+func init() {
+	disconnectKeysC = C.sub_4AB340
+	disconnectProcC = C.sub_4AB390
+	disconnectDrawC = C.sub_4AB420
 }
+
+//export sub_4AB260
+func sub_4AB260() C.int { return C.int(Sub_4AB260()) }
 
 //export sub_4AB340
 func sub_4AB340(win *C.nox_window, event, a3, a4 C.int) C.int {
-	if event != 21 {
-		return 0
-	}
-	if a3 == 1 {
-		return 1
-	}
-	if a3 == 57 {
-		p := C.nox_client_getMousePos_4309F0()
-		nox_window_call_field_93(win, 5, uintptr(uint32(p.x)|uint32(p.y)<<16), 0)
-	}
-	return 0
+	return C.int(disconnectKeyEvent(asWindow(win), int32(event), int32(a3)))
 }
 
 //export sub_4AB390
 func sub_4AB390(win *C.nox_window, event C.int, sender *C.nox_window, arg C.int) C.int {
-	if event == 23 {
-		return 1
-	}
-	if event != 16391 {
-		return 0
-	}
-	id := C.int(nox_xxx_wndGetID_46B0A0(sender)) - 576
-	if id == 0 {
-		C.sub_43CF40()
-		return 0
-	}
-	if id != 1 {
-		return 0
-	}
-	C.sub_446380()
-	if serverNetworkMode != 0 && C.sub_41E2F0() == 9 {
-		sub_41F4B0()
-		sub_41EC30()
-		Sub_446490(0)
-		C.nox_xxx____setargv_4_44B000()
-		sub_4AB4D0(0)
-	} else {
-		sub_43B750()
-		sub_4AB4D0(0)
-	}
-	return 0
+	return C.int(handleDisconnectWindow(int32(event), asWindow(sender)))
 }
 
 //export sub_4AB420
 func sub_4AB420(win *C.nox_window, draw unsafe.Pointer) C.int {
-	var x, y C.uint
-	nox_client_wndGetPosition_46AA60(win, &x, &y)
-	nox_client_drawImageAt_47D2C0((*C.nox_video_bag_image_t)(win.draw_data.bg_image), int32(int64(x)+int64(win.draw_data.img_px)), int32(int64(y)+int64(win.draw_data.img_py)))
-	return 1
+	return C.int(drawDisconnectIndicator(asWindow(win), nil))
 }
 
 //export sub_4AB470
-func sub_4AB470() C.int {
-	nox_xxx_windowDestroyMB_46C4E0(disconnectDialog)
-	nox_xxx_windowDestroyMB_46C4E0(disconnectIndicator)
-	disconnectIndicator = nil
-	disconnectDialog = nil
-	return 0
-}
+func sub_4AB470() C.int { Sub_4AB470(); return 0 }
 
 //export sub_4AB4A0
-func sub_4AB4A0(show C.int) C.int {
-	if show != 0 {
-		return C.int(nox_window_set_hidden(disconnectIndicator, 0))
-	}
-	return C.int(nox_window_set_hidden(disconnectIndicator, 1))
-}
+func sub_4AB4A0(show C.int) C.int { return C.int(setDisconnectIndicatorVisible(show != 0)) }
 
 //export sub_4AB4D0
-func sub_4AB4D0(show C.int) C.int {
-	if show != 0 {
-		nox_video_stopAllFades_44E040()
-		nox_window_set_hidden(disconnectDialog, 0)
-		nox_xxx_wndShowModalMB_46A8C0(disconnectDialog)
-		sub_46C690(disconnectDialog)
-		nox_xxx_windowFocus_46B500(disconnectDialog)
-		return nox_xxx_wnd_46ABB0(disconnectDialog, 1)
-	}
-	nox_window_set_hidden(disconnectDialog, 1)
-	nox_xxx_wnd_46C6E0(disconnectDialog)
-	nox_xxx_windowFocus_46B500(nil)
-	return nox_xxx_wnd_46ABB0(disconnectDialog, 0)
-}
+func sub_4AB4D0(show C.int) C.int { return C.int(setDisconnectDialogVisible(show != 0)) }

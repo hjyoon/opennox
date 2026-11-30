@@ -16,12 +16,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var game3NearbyWindow *nox_window
-
-// Records remain C-owned packed wire payloads; this private registry never
-// stores native links or window pointers in their DWORD fields.
-var game3NearbyServers [2500]*C.nox_gui_server_ent_t
-
 //export sub_4A2560
 func sub_4A2560(xy *C.nox_cgo_const_uint32, s *C.nox_const_gui_server_ent) C.int {
 	if xy == nil || s == nil {
@@ -54,19 +48,19 @@ func sub_4A2610(owner *C.nox_window, xy *C.uint32_t, head *C.nox_list_item_t) *C
 	for it := nox_common_list_getFirstSafe_425890(head); it != nil; it = nox_common_list_getNextSafe_4258A0(it) {
 		s := wolServerRecord(it).C()
 		if sub_4A2560(xy, s) != 0 && int(worldWordStorage.nearby_server_count) < len(game3NearbyServers) {
-			game3NearbyServers[int(worldWordStorage.nearby_server_count)] = s
+			game3NearbyServers[int(worldWordStorage.nearby_server_count)] = (*Nox_gui_server_ent_t)(unsafe.Pointer(s))
 			worldWordStorage.nearby_server_count++
 		}
 	}
 	if worldWordStorage.nearby_server_count == 0 {
-		return game3NearbyWindow
+		return (*nox_window)(game3NearbyWindow.C())
 	}
 	var callback unsafe.Pointer
 	if owner != nil {
 		callback = unsafe.Pointer(owner.field_94)
 	}
 	popup := nox_new_window_from_file(internCStr("proxlist.wnd"), callback)
-	game3NearbyWindow = popup
+	game3NearbyWindow = asWindow(popup)
 	if popup == nil {
 		return nil
 	}
@@ -147,16 +141,7 @@ func sub_4A2830(x, y C.int, out *C.uint32_t) *C.uint32_t {
 }
 
 //export sub_4A2890
-func sub_4A2890() C.int {
-	var result C.int
-	if game3NearbyWindow != nil {
-		result = C.int(nox_xxx_windowDestroyMB_46C4E0(game3NearbyWindow))
-		game3NearbyWindow = nil
-	}
-	worldWordStorage.nearby_server_count = 0
-	clear(game3NearbyServers[:])
-	return result
-}
+func sub_4A2890() C.int { return C.int(closeWOLNearby()) }
 
 //export sub_4A28B0
 func sub_4A28B0() C.int {
@@ -169,7 +154,7 @@ func sub_4A28B0() C.int {
 //export sub_4A28C0
 func sub_4A28C0(i C.int) *C.nox_gui_server_ent_t {
 	if i >= 0 && i < C.int(worldWordStorage.nearby_server_count) && int(i) < len(game3NearbyServers) {
-		return game3NearbyServers[int(i)]
+		return game3NearbyServers[int(i)].C()
 	}
 	return nil
 }

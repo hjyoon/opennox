@@ -5787,6 +5787,10 @@ The Go state machine keeps native DWORD tick arithmetic and passes the native jo
 
 The typed window keeps the mode, selected controls and native signed long conversion. All strict WOL filter cases and actual server discovery passed.
 
+### Nearby browser record and window ownership
+
+The typed nearby records keep the native wire identity. Cleanup retains window result and zeroes all original slots. The installed client discovery and the native nearby list checks passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

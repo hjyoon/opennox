@@ -79,27 +79,11 @@ func nox_window_set_visible_unk5(visible C.int) {
 }
 
 //export nox_xxx_cliUseCurePoison_4674E0
-func nox_xxx_cliUseCurePoison_4674E0(thingType C.int) {
-	if nox_xxx_guiCursor_477600() == 1 || nox_xxx_checkGameFlagPause_413A50() != 0 {
-		return
-	}
-	if cell := nox_xxx_cliInventoryFirstItemByTT_467520(thingType); cell != nil && cell.field_0 != nil {
-		cell.field_0.field_32 = cell.field_4
-		nox_xxx_clientUse_465C70(cell.field_0)
-	}
-}
+func nox_xxx_cliUseCurePoison_4674E0(thingType C.int) { useInventoryPotion(int32(thingType)) }
 
 //export nox_xxx_cliInventoryFirstItemByTT_467520
 func nox_xxx_cliInventoryFirstItemByTT_467520(thingType C.int) *C.nox_inventory_cell_t {
-	for row := range inventoryRows {
-		for column := range inventoryColumns {
-			cell := inventoryGridCell(row, column)
-			if cell.field_140 != 0 && cell.field_0 != nil && cell.field_0.field_27 == C.uint32_t(thingType) {
-				return cell
-			}
-		}
-	}
-	return nil
+	return (*C.nox_inventory_cell_t)(unsafe.Pointer(firstInventoryItem(uint32(thingType))))
 }
 
 func draggedInventoryItem(code C.int) *nox_drawable {

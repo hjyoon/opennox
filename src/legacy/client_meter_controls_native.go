@@ -184,28 +184,14 @@ func nox_xxx_cliPrepareGameplay2_4721D0() C.int {
 	return sub_4721A0(C.int(nox_client_getRenderGUI()))
 }
 
-func useQuickPotion(slot uintptr) {
-	if nox_xxx_guiCursor_477600() == 0 {
-		if item := memmap.Int32(0x5D4594, slot); item != 0 {
-			C.nox_xxx_cliUseCurePoison_4674E0(C.int(item))
-		}
-	}
-}
-
 //export nox_client_quickHealthPotion_472220
-func nox_client_quickHealthPotion_472220() {
-	useQuickPotion(healthQuickItem)
-}
+func nox_client_quickHealthPotion_472220() { Nox_client_quickHealthPotion_472220() }
 
 //export nox_client_quickManaPotion_472240
-func nox_client_quickManaPotion_472240() {
-	useQuickPotion(manaQuickItem)
-}
+func nox_client_quickManaPotion_472240() { Nox_client_quickManaPotion_472240() }
 
 //export nox_client_quickCurePoisonPotion_472260
-func nox_client_quickCurePoisonPotion_472260() {
-	useQuickPotion(cureQuickItem)
-}
+func nox_client_quickCurePoisonPotion_472260() { Nox_client_quickCurePoisonPotion_472260() }
 
 //export sub_472280
 func sub_472280() *C.wchar2_t { return (*C.wchar2_t)(refreshPotionShortcutLabels()) }

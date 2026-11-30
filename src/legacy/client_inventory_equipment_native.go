@@ -9,7 +9,6 @@ typedef const nox_drawable inventory_const_drawable_t;
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -79,14 +78,10 @@ func sub_4622E0(drawable *C.nox_drawable) C.int {
 	return 9
 }
 
-func clientInventorySendPacket(packet []byte) C.int {
-	return C.int(nox_netlist_addToMsgListCli_40EBC0(31, 0, (*C.uchar)(&packet[0]), int32(len(packet))))
-}
+func clientInventorySendPacket(packet []byte) C.int { return C.int(queueInventoryPacket(packet)) }
 
 func clientInventorySendItem(op netmsg.Op, drawable *nox_drawable) C.int {
-	packet := [3]byte{byte(op)}
-	binary.LittleEndian.PutUint16(packet[1:], uint16(nox_xxx_netGetUnitCodeCli_578B00(drawable)))
-	return clientInventorySendPacket(packet[:])
+	return C.int(sendInventoryItem(op, asDrawable(drawable)))
 }
 
 //export nox_xxx_clientEquip_4623B0

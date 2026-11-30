@@ -5367,6 +5367,10 @@ The existing client readiness gates, player index, two-byte 0xEC payload and rel
 
 The existing privileges, protected command branches and replay gates use typed Go. The C entry retains localized UTF-16 feedback, console color, client camera and script dispatch. Native test cases exercised the authorization, mode gates and message wire.
 
+### Inventory action packet encoding
+
+The original queue, three-byte item packets, cursor and pause gates and quick item lookup now share the typed inventory grid. Strict checks passed for item ordering, drawables, inventory state and native packet related tests.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

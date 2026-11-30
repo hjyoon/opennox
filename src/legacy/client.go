@@ -11,7 +11,3 @@ import "C"
 func Sub_479280() {
 	sub_479280()
 }
-
-func Sub_45D810() {
-	C.sub_45D810()
-}

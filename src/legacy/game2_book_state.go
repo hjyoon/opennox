@@ -171,20 +171,7 @@ func nox_xxx_clientQuestDisableAbility_45D4A0(id C.int) C.int {
 }
 
 //export sub_45D500
-func sub_45D500(show C.int) C.int {
-	result := C.int(bookState.open_requested)
-	if show != 0 {
-		if bookState.open_requested != 0 {
-			result = game2BookHide(bookUI.list_window, 0)
-		}
-	} else if bookState.open_requested != 0 {
-		result = C.sub_47A260()
-		if result == 0 {
-			result = game2BookHide(bookUI.list_window, 1)
-		}
-	}
-	return result
-}
+func sub_45D500(show C.int) C.int { return C.int(updateBookVisibility(int32(show) != 0)) }
 
 //export sub_45D550
 func sub_45D550(position *C.uint32_t) C.int {
@@ -284,15 +271,4 @@ func sub_45D7D0(a, b *C.int) C.int {
 }
 
 //export sub_45D810
-func sub_45D810() {
-	if bookState.reward_active != 0 {
-		bookState.reward_active = 0
-		game2BookHide(bookDetails.reward, 1)
-		bookState.reward_start_frame = 0
-		C.nox_xxx_clientUpdateButtonRow_45E110(C.int(*game2BookU(1046612)))
-		if game2BookGameFlag(2048) {
-			C.sub_57B0A0()
-			C.sub_413A00(0)
-		}
-	}
-}
+func sub_45D810() { Sub_45D810() }

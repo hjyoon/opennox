@@ -5799,6 +5799,10 @@ The typed path clears the original capture, windows, list records, socket and up
 
 The stock UI-equipped sword, leather armor and NPC robe passed all 12 live native cases, with three health increases, nine unchanged and original states restored. The strict original and pinned pointer tests passed. Go-only dispatch uses the actual raw body and a separate registered identity.
 
+### Spell book visibility and reward lifecycle
+
+The Go paths keep the dialog guard, signed results, shortcut refresh and original pause handling. Strict book and quickbar checks passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

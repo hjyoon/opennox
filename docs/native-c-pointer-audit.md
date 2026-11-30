@@ -5139,6 +5139,10 @@ Combat callers use typed Go object, update, spell queue and report services. Sha
 
 Menu, connection, options and game selection bindings use shared Go code and preserve native callback identity and event results. Native construction, window lifecycle, click gates, fault ordering and signed callback tests passed.
 
+### Friend list ownership and teardown
+
+The friend list uses native-width Go records and a shared allocation and teardown path. The original C-facing head and tail continue to refer to the live records. Native list topology and record access passed strict pointer checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

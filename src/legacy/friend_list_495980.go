@@ -7,93 +7,27 @@ package legacy
 */
 import "C"
 
-import "unsafe"
-
-type clientFriendNode struct {
-	code uint32
-	next *clientFriendNode
-}
-
-var (
-	_ = [1]struct{}{}[unsafe.Offsetof(clientFriendNode{}.next)-unsafe.Sizeof(uintptr(0))]
-	_ = [1]struct{}{}[unsafe.Sizeof(clientFriendNode{})-2*unsafe.Sizeof(uintptr(0))]
-)
-
-func friendListHeadSlot() **clientFriendNode {
-	return &legacyPointers.friendListHead
-}
-
-func friendListAllocator() *C.nox_alloc_class {
-	return (*C.nox_alloc_class)(legacyPointers.friendListAllocator)
-}
-
 //export nox_xxx_allocClassListFriends_495980
 func nox_xxx_allocClassListFriends_495980() C.int {
-	pool := nox_new_alloc_class(internCStr("FriendListClass"), C.int(unsafe.Sizeof(clientFriendNode{})), 128)
-	legacyPointers.friendListAllocator = unsafe.Pointer(pool)
-	return C.int(bool2int(pool != nil))
+	return C.int(Nox_xxx_allocClassListFriends_495980())
 }
 
 //export sub_4959B0
-func sub_4959B0() {
-	nox_alloc_class_free_all(friendListAllocator())
-	*friendListHeadSlot() = nil
-}
+func sub_4959B0() { Sub_4959B0() }
 
 //export sub_4959D0
 func sub_4959D0() C.int {
-	nox_free_alloc_class(friendListAllocator())
-	legacyPointers.friendListAllocator = nil
-	*friendListHeadSlot() = nil
+	Sub_4959D0()
 	return 0
 }
 
 //export nox_xxx_cliAddObjFriend_4959F0
 func nox_xxx_cliAddObjFriend_4959F0(code C.int) *C.uint32_t {
-	node := (*clientFriendNode)(nox_alloc_class_new_obj_zero(friendListAllocator()))
-	if node == nil {
-		return nil
-	}
-	head := friendListHeadSlot()
-	node.code, node.next = uint32(code), *head
-	*head = node
-	return (*C.uint32_t)(&node.code)
+	return (*C.uint32_t)(Nox_xxx_cliAddObjFriend_4959F0(uint32(code)))
 }
 
 //export sub_495A20
-func sub_495A20(code C.int) {
-	for link := friendListHeadSlot(); *link != nil; link = &(*link).next {
-		node := *link
-		if node.code == uint32(code) {
-			*link = node.next
-			nox_alloc_class_free_obj_first(friendListAllocator(), unsafe.Pointer(node))
-			return
-		}
-	}
-}
+func sub_495A20(code C.int) { Sub_495A20(uint32(code)) }
 
 //export sub_495A80
-func sub_495A80(code C.int) C.int {
-	for node := *friendListHeadSlot(); node != nil; node = node.next {
-		if node.code == uint32(code) {
-			return 1
-		}
-	}
-	return 0
-}
-
-func Nox_xxx_cliAddObjFriend_4959F0(netCode uint32) unsafe.Pointer {
-	return unsafe.Pointer(nox_xxx_cliAddObjFriend_4959F0(C.int(netCode)))
-}
-
-func Sub_4959B0() {
-	sub_4959B0()
-}
-
-func Sub_495A20(netCode uint32) {
-	sub_495A20(C.int(netCode))
-}
-
-func friendListHead495980() unsafe.Pointer {
-	return unsafe.Pointer(*friendListHeadSlot())
-}
+func sub_495A80(code C.int) C.int { return C.int(bool2int(clientFriendContains(uint32(code)))) }

@@ -5363,6 +5363,10 @@ The signed phoneme input, male and female sound selection, and live report path 
 
 The existing client readiness gates, player index, two-byte 0xEC payload and reliable sequencing are shared by Go and the native entry. The original-compatible important rate controls, active packet reads and thresholds passed with strict pointer checks.
 
+### Remote console privileges and command dispatch
+
+The existing privileges, protected command branches and replay gates use typed Go. The C entry retains localized UTF-16 feedback, console color, client camera and script dispatch. Native test cases exercised the authorization, mode gates and message wire.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

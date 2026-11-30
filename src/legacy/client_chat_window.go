@@ -220,3 +220,9 @@ func destroyClientChatWindow() int32 {
 }
 
 func Sub_46A860() { destroyClientChatWindow() }
+
+func Nox_xxx_cmdSayDo_46A4B0(input string, team int) {
+	text, free := alloc.CString16(input)
+	defer free()
+	sendClientChat(text, int32(team) != 0)
+}

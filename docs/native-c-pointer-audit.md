@@ -5811,6 +5811,10 @@ The Go completion preserves the stock x87 coordinate narrowing, particle order a
 
 The typed window retains the original absent-window return, visibility and native state layout. Strict health and meter checks passed.
 
+### Vote window, selection and native packet formats
+
+The Go owner preserves modal order, old to new name selection changes, and reset or kick dispatch. The native test observed three 52-byte packets containing the original UTF-16 player names.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

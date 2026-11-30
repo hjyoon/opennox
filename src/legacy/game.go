@@ -388,9 +388,6 @@ func Nox_xxx_bookInit_45B9D0() int {
 func Nox_xxx_wndCreateInventoryMB_465E00() unsafe.Pointer {
 	return unsafe.Pointer(nox_xxx_wndCreateInventoryMB_465E00())
 }
-func Sub_48D000_initGuiKick() int {
-	return int(sub_48D000_initGuiKick())
-}
 func Sub_4C09D0() int {
 	return int(sub_4C09D0())
 }
@@ -399,10 +396,6 @@ func Sub_478110() int {
 }
 func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 	return int(nox_xxx_guiSummonCreatureLoad_4C1D80())
-}
-
-func Sub_48D450() {
-	C.sub_48D450()
 }
 
 func Nox_xxx_mapFindPlayerStart_4F7AB0(a2 *server.Object) types.Pointf {

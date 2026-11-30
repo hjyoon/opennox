@@ -8,28 +8,8 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/server"
 )
-
-func applyModifierStatusCast4E04D0(
-	effect *server.ModifierEff,
-	owner, target *server.Object,
-	status int32,
-	cast func(*server.Object, *server.SpellAcceptArg, int32) int32,
-	inform func(byte, int32),
-) {
-	if !target.ObjClass.HasAny(modifierUnitClasses) {
-		return
-	}
-	arg := server.SpellAcceptArg{Obj: target, Pos: target.PosVec}
-	power := int32(nox_modifier_effect_getPreHitInt(effect.C()))
-	cast(owner, &arg, power)
-	if target.ObjClass.Has(object.ClassPlayer) {
-		update := (*server.PlayerUpdateData)(target.UpdateData)
-		inform(update.Player.PlayerInd, status)
-	}
-}
 
 //export nox_xxx_stunEffect_4E04D0
 func nox_xxx_stunEffect_4E04D0(effect unsafe.Pointer, weapon, owner, target *nox_object_t, context unsafe.Pointer) {

@@ -305,16 +305,10 @@ func init() {
 		func(effect *server.ModifierEff, context unsafe.Pointer) {
 			applyModifierDamageMultiplier4E04C0(effect, (*float32)(context))
 		})
-	noop := func(*server.ModifierEff, unsafe.Pointer) {}
-	registerAttack("StunEffect", statusEffects[0], server.ModEffectParseInt, nox_xxx_stunEffect_4E04D0)
 	registerAttack("FireEffect", C.nox_xxx_fireEffect_4E0550, server.ModEffectParseFloat, nox_xxx_fireEffect_4E0550)
-	registerAttack("FireRingEffect", C.nox_xxx_fireRingEffect_4E05B0, server.ModEffectParseInt, nox_xxx_fireRingEffect_4E05B0)
-	registerAttack("BlueFireRingEffect", C.nox_xxx_blueFREffect_4E05F0, server.ModEffectParseInt, nox_xxx_blueFREffect_4E05F0)
-	server.RegisterNativeModifDamageEffect("FrostEffect", C.nullsub_38, server.ModEffectParseInt, noop)
-	registerAttack("ConfuseEffect", statusEffects[1], server.ModEffectParseInt, nox_xxx_confuseEffect_4E0670)
 	registerAttack("LightningEffect", C.nox_xxx_lightngEffect_4E06F0, server.ModEffectParseFloat, nox_xxx_lightngEffect_4E06F0)
 	registerProjectileModifiers(C.nullsub_22, C.nox_xxx_recoilEffect_4E0640, C.nox_xxx_effectProjectileSpeed_4E09B0)
-	server.RegisterNativeModifDamageEffect("ReplenishmentEffect", C.nullsub_36, server.ModEffectParseInt, noop)
+	server.RegisterNativeModifDamageEffect("ReplenishmentEffect", C.nullsub_36, server.ModEffectParseInt, func(*server.ModifierEff, unsafe.Pointer) {})
 
 	server.RegisterModifDefendEffect("ArmorMultiplierEffect", C.sub_4E0370, server.ModEffectParseFloat)
 	server.RegisterModifDefendEffect("DurabilityMultiplierEffect", C.sub_4E0380, server.ModEffectParseFloat)
@@ -324,12 +318,16 @@ func init() {
 	server.RegisterModifDefendEffect("BreakingEffect", C.nullsub_41, server.ModEffectParseFloat)
 	server.RegisterModifDefendEffect("PunctureProneEffect", C.nullsub_42, server.ModEffectParseFloat)
 
-	noopUpdate := func(*server.ModifierEff, *server.Object) {}
-	server.RegisterNativeModifUpdateEffect("ParasiteUpdate", C.nullsub_43, server.ModEffectParseInt, noopUpdate)
-	server.RegisterNativeModifUpdateEffect("AttractionUpdate", C.nullsub_44, server.ModEffectParseInt, noopUpdate)
-	server.RegisterNativeModifUpdateEffect("ContinualReplenishmentUpdate", C.nox_xxx_attribContinualReplen_4E02C0,
-		server.ModEffectParseInt, continualReplenishmentEffectCall4E02C0)
-
+	registerStockModifierEffects(stockModifierAddresses{
+		stun:         statusEffects[0],
+		confuse:      statusEffects[1],
+		fireRing:     C.nox_xxx_fireRingEffect_4E05B0,
+		blueFireRing: C.nox_xxx_blueFREffect_4E05F0,
+		frost:        C.nullsub_38,
+		parasite:     C.nullsub_43,
+		attraction:   C.nullsub_44,
+		replenish:    C.nox_xxx_attribContinualReplen_4E02C0,
+	})
 }
 
 //export nox_xxx_modifGetDescById_413330

@@ -49,10 +49,6 @@ func Nox_xxx____setargv_4_44B000() {
 	nox_xxx____setargv_4_44B000()
 }
 
-func Sub_41CEE0(p unsafe.Pointer, a2 int) {
-	writeClientSaveHeader(p, a2 != 0)
-}
-
 func Get_nox_xxx_menuGameOnButton_445840() unsafe.Pointer {
 	return C.nox_xxx_menuGameOnButton_445840
 }

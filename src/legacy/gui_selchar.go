@@ -25,8 +25,6 @@ package legacy
 import "C"
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/server"
 )
 
 var _ = [1]struct{}{}[unsafe.Sizeof(C.nox_screenParticle{})-unsafe.Sizeof(Nox_screenParticle{})]
@@ -109,9 +107,7 @@ func Sub_460660() {
 func Sub_467BB0() {
 	C.sub_467BB0()
 }
-func Sub_4602F0() {
-	C.sub_4602F0()
-}
+
 func Nox_xxx_playerAnimCheck_4372B0() int {
 	return int(nox_xxx_playerAnimCheck_4372B0())
 }
@@ -127,9 +123,7 @@ func Sub_4AD9B0(a1 int) {
 func Nox_xxx_bookShowMB_45AD70(a1 int) {
 	nox_xxx_bookShowMB_45AD70(C.int(a1))
 }
-func Sub_41A000(a1 string, a2 *server.SaveGameInfo) int {
-	return bool2int(readPlayerSavePreview(a1, unsafe.Pointer(a2)) == nil)
-}
+
 func Get_sub_4A18E0() unsafe.Pointer {
 	return C.sub_4A18E0
 }

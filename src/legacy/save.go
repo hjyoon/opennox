@@ -17,18 +17,8 @@ int sub_41C780(int a1);
 */
 import "C"
 import (
-	"fmt"
-	"os"
-	"path/filepath"
 	"unsafe"
 
-	"github.com/opennox/libs/common"
-	"github.com/opennox/libs/datapath"
-	"github.com/opennox/libs/ifs"
-	"github.com/opennox/libs/object"
-
-	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -53,63 +43,12 @@ func nox_client_countPlayerFiles04_4DC7D0() int32 {
 	return int32(Nox_client_countPlayerFiles04_4DC7D0())
 }
 
-func Nox_client_countSaveFiles_4DC550() int {
-	return int(nox_client_countSaveFiles_4DC550())
-}
-
 //export nox_client_countSaveFiles_4DC550
-func nox_client_countSaveFiles_4DC550() C.int {
-	dir := datapath.Data("Save")
-	_ = ifs.Mkdir(dir)
-	hasPlayerFile := func(slot string) bool {
-		_, err := ifs.Stat(filepath.Join(dir, slot, "Player.plr"))
-		return !os.IsNotExist(err)
-	}
-	count := 0
-	if hasPlayerFile(common.SaveAuto) {
-		count++
-	}
-	for attempt := 0; attempt < 13; attempt++ {
-		if hasPlayerFile(fmt.Sprintf(common.SaveFormat, count)) {
-			count++
-		}
-	}
-	return C.int(count)
-}
-
-func Nox_client_countPlayerFiles02_4DC630() int {
-	return int(nox_client_countPlayerFiles02_4DC630())
-}
+func nox_client_countSaveFiles_4DC550() C.int { return C.int(Nox_client_countSaveFiles_4DC550()) }
 
 //export nox_client_countPlayerFiles02_4DC630
 func nox_client_countPlayerFiles02_4DC630() C.int {
-	root := datapath.Data()
-	dir := filepath.Join(root, "Save")
-	_ = ifs.Mkdir(dir)
-	_ = ifs.Chdir(dir)
-	defer ifs.Chdir(root)
-
-	var entry WIN32_FIND_DATAA
-	search := FindFirstFileA((*byte)(unsafe.Pointer(internCStr("*.plr"))), &entry)
-	if search == invalidFindFileHandle {
-		return 0
-	}
-	defer FindClose(search)
-
-	var info server.SaveGameInfo
-	var count C.int
-	for {
-		if entry.FileAttributes&C.FILE_ATTRIBUTE_DIRECTORY == 0 {
-			name := GoStringS(entry.cFileName[:])
-			Sub_41A000(root+"\\Save\\"+name, &info)
-			if info.Flags&2 != 0 {
-				count++
-			}
-		}
-		if FindNextFileA(search, &entry) == 0 {
-			return count
-		}
-	}
+	return C.int(Nox_client_countPlayerFiles02_4DC630())
 }
 
 //export nox_xxx_gameGet_4DB1B0
@@ -141,39 +80,14 @@ func nox_xxx_mapLoadRequired_4DCC80() C.int {
 	return C.int(Nox_xxx_mapLoadRequired_4DCC80())
 }
 
-func Nox_xxx_game_4DCCB0() int {
-	return int(nox_xxx_game_4DCCB0())
-}
-
 //export nox_xxx_game_4DCCB0
-func nox_xxx_game_4DCCB0() C.int {
-	if !noxflags.HasGame(noxflags.GameModeCoop) {
-		return 1
-	}
-	host := GetServer().S().Players.ByInd(31)
-	if host == nil || host.PlayerUnit == nil {
-		return 0
-	}
-	unit := host.PlayerUnit
-	if sub_4DCC90() != 0 || sub4139B0Native() != 0 ||
-		gameFrame()-*memmap.PtrUint32(0x5D4594, 1563068) < 30 ||
-		nox_xxx_guiCursor_477600() != 0 || unit.ObjFlags.Has(object.FlagAirborne) {
-		return 0
-	}
-	return C.int(bool2int(int32(Sub_4DCC10(unit)) != 0))
-}
+func nox_xxx_game_4DCCB0() C.int { return C.int(Nox_xxx_game_4DCCB0()) }
 
 //export sub_4DCFB0
 func sub_4DCFB0(a1p *nox_object_t) { Sub_4DCFB0(asObjectS(a1p)) }
 
 //export sub_4DD0B0
 func sub_4DD0B0(a1p *nox_object_t) { Sub_4DD0B0(asObjectS(a1p)) }
-func Nox_xxx_destroyEveryChatMB_528D60() {
-	GetServer().S().DestroyEveryChat528D60()
-}
-func Nox_xxx_quickBarClose_4606B0() {
-	C.nox_xxx_quickBarClose_4606B0()
-}
 
 func Sub_41A590(cf *cryptfile.CryptFile, u *server.Object, pinfo *server.PlayerInfo) error {
 	old := cryptfile.Global()

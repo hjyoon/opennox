@@ -90,17 +90,12 @@ func g2qDestroy(w *C.nox_window) int32 {
 	}
 	return int32(nox_xxx_windowDestroyMB_46C4E0(w))
 }
-func g2qHidden(w *C.nox_window, hidden int32) int32 {
-	if h := game2QuickbarTestHooks; h != nil && h.Hidden != nil {
-		return h.Hidden(unsafe.Pointer(w), hidden)
-	}
-	return int32(nox_window_set_hidden(w, int32(hidden)))
-}
+func g2qHidden(w *C.nox_window, hidden int32) int32 { return setQuickbarHidden(asWindow(w), hidden) }
+
 func g2qStyle(w *C.nox_window, on int32) int32 {
 	return quickbarIconStyle(asWindow(w), on)
 }
 func g2qRow(p unsafe.Pointer) unsafe.Pointer { return unsafe.Pointer(nox_quickbar_selected_row(p)) }
-func g2qExpanded(i int) unsafe.Pointer       { return memmap.PtrOff(0x5D4594, 1048196+uintptr(256*i)) }
 func g2qPlayer() *C.nox_playerInfo {
 	return *(**C.nox_playerInfo)(unsafe.Pointer(&worldOwnerStorage.local_player_word))
 }
@@ -750,33 +745,7 @@ func nox_xxx_quickBarInitWindow_4601F0(data unsafe.Pointer, x, y, count, spacing
 }
 
 //export sub_4602F0
-func sub_4602F0() unsafe.Pointer {
-	nox_xxx_quickBarClose_4606B0()
-	main := g2qMain()
-	if main == nil {
-		return nil
-	}
-	for row := 0; row < 5; row++ {
-		expanded := g2qExpanded(row)
-		for slot := 0; slot < 5; slot++ {
-			dst := unsafe.Add(main, uintptr(40*row+8*slot))
-			src := unsafe.Add(expanded, uintptr(8*slot))
-			*g2qW(dst, 0) = 0
-			*g2qB(dst, 4) = 0
-			*g2qW(src, 0) = 0
-			*g2qB(src, 4) = 0
-		}
-	}
-	for row := 0; row < 3; row++ {
-		for slot := 0; slot < 3; slot++ {
-			p := unsafe.Add(g2qTrap(), uintptr(40*row+8*slot))
-			*g2qW(p, 0) = 0
-			*g2qB(p, 4) = 0
-		}
-	}
-	nox_xxx_updateSpellIcons_45DDF0(main)
-	return main
-}
+func sub_4602F0() unsafe.Pointer { return clearQuickbarForSaveLoad() }
 
 //export sub_460380
 func sub_460380() unsafe.Pointer {
@@ -926,37 +895,7 @@ func sub_460660() C.int {
 }
 
 //export nox_xxx_quickBarClose_4606B0
-func nox_xxx_quickBarClose_4606B0() C.int {
-	if memmap.Uint32(0x5D4594, 1049476) != 1 {
-		return 0
-	}
-	main := g2qMain()
-	if main == nil {
-		return 0
-	}
-	for row := 0; row < 5; row++ {
-		expanded := g2qExpanded(row)
-		for slot := 0; slot < 5; slot++ {
-			src := unsafe.Add(expanded, uintptr(slot*8))
-			dst := unsafe.Add(main, uintptr(row*40+slot*8))
-			*g2qW(dst, 0) = *g2qW(src, 0)
-			*g2qB(dst, 4) = *g2qB(src, 4)
-			g2qHidden(nox_quickbar_nugget(expanded, C.int(slot)), 1)
-		}
-		g2qHidden(nox_quickbar_root(expanded), 1)
-	}
-	selected := memmap.Uint32(0x5D4594, 1047912)
-	if selected >= 5 {
-		selected = 0
-	}
-	*g2qB(main, 200) = byte(selected)
-	g2qMirror(main)
-	nox_xxx_updateSpellIcons_45DDF0(main)
-	g2qHidden(quickbarControls.title, 0)
-	g2qSound(800, 100)
-	*memmap.PtrUint32(0x5D4594, 1049476) = 0
-	return 1
-}
+func nox_xxx_quickBarClose_4606B0() C.int { return C.int(closeQuickbar()) }
 
 //export sub_461010
 func sub_461010() {

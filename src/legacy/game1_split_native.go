@@ -34,10 +34,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-// The transfer owners are separate from the original adjacent DWORD lengths.
-// All retained values are foreign pointers; the caller owns their lifetime.
-var game1TransferBuffers [2]unsafe.Pointer
-
 type game1SplitHooks struct {
 	NewBackdrop   func() *nox_window
 	DestroyWindow func(*nox_window) int32
@@ -55,17 +51,12 @@ var game1SplitTestHooks *game1SplitHooks
 
 //export nox_xxx_xferSetBuffer_446520
 func nox_xxx_xferSetBuffer_446520(index C.int, p unsafe.Pointer) {
-	if uint32(index) < 2 {
-		game1TransferBuffers[index] = p
-	}
+	SetXferBuffer446520(int(index), p)
 }
 
 //export nox_xxx_xferGetBuffer_446520
 func nox_xxx_xferGetBuffer_446520(index C.int) unsafe.Pointer {
-	if uint32(index) < 2 {
-		return game1TransferBuffers[index]
-	}
-	return nil
+	return GetXferBuffer446520(int(index))
 }
 
 //export nox_client_xxx_switchChatMap_43B510

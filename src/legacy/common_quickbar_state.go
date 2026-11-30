@@ -264,3 +264,88 @@ func quickbarSetSpell45DC40(data unsafe.Pointer, spell, slot int32) {
 		g2qSound(794, 100)
 	}
 }
+
+func g2qExpanded(i int) unsafe.Pointer { return memmap.PtrOff(0x5D4594, 1048196+uintptr(256*i)) }
+
+func quickbarRoot(data unsafe.Pointer) *gui.Window {
+	if set := quickbarWindowsFor(data, false); set != nil {
+		return set.root
+	}
+	return nil
+}
+
+func Nox_xxx_quickBarClose_4606B0() {
+	closeQuickbar()
+}
+
+func Sub_4602F0() {
+	clearQuickbarForSaveLoad()
+}
+func setQuickbarHidden(w *gui.Window, hidden int32) int32 {
+	if h := game2QuickbarTestHooks; h != nil && h.Hidden != nil {
+		return h.Hidden(unsafe.Pointer(w), hidden)
+	}
+	if w == nil {
+		return -2
+	}
+	w.SetHidden(hidden != 0)
+	return 0
+}
+func closeQuickbar() int32 {
+	if memmap.Uint32(0x5D4594, 1049476) != 1 {
+		return 0
+	}
+	main := g2qMain()
+	if main == nil {
+		return 0
+	}
+	for row := 0; row < 5; row++ {
+		expanded := g2qExpanded(row)
+		for slot := 0; slot < 5; slot++ {
+			src := unsafe.Add(expanded, uintptr(slot*8))
+			dst := unsafe.Add(main, uintptr(row*40+slot*8))
+			*g2qW(dst, 0) = *g2qW(src, 0)
+			*g2qB(dst, 4) = *g2qB(src, 4)
+			setQuickbarHidden(quickbarNugget(expanded, int32(slot)), 1)
+		}
+		setQuickbarHidden(quickbarRoot(expanded), 1)
+	}
+	selected := memmap.Uint32(0x5D4594, 1047912)
+	if selected >= 5 {
+		selected = 0
+	}
+	*g2qB(main, 200) = byte(selected)
+	g2qMirror(main)
+	updateQuickbarIcons(main)
+	setQuickbarHidden(quickbarControlStorage.title, 0)
+	g2qSound(800, 100)
+	*memmap.PtrUint32(0x5D4594, 1049476) = 0
+	return 1
+}
+func clearQuickbarForSaveLoad() unsafe.Pointer {
+	closeQuickbar()
+	main := g2qMain()
+	if main == nil {
+		return nil
+	}
+	for row := 0; row < 5; row++ {
+		expanded := g2qExpanded(row)
+		for slot := 0; slot < 5; slot++ {
+			dst := unsafe.Add(main, uintptr(40*row+8*slot))
+			src := unsafe.Add(expanded, uintptr(8*slot))
+			*g2qW(dst, 0) = 0
+			*g2qB(dst, 4) = 0
+			*g2qW(src, 0) = 0
+			*g2qB(src, 4) = 0
+		}
+	}
+	for row := 0; row < 3; row++ {
+		for slot := 0; slot < 3; slot++ {
+			p := unsafe.Add(g2qTrap(), uintptr(40*row+8*slot))
+			*g2qW(p, 0) = 0
+			*g2qB(p, 4) = 0
+		}
+	}
+	updateQuickbarIcons(main)
+	return main
+}

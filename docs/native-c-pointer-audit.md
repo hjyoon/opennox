@@ -5091,6 +5091,10 @@ Quest map history, stage state, notifications and theme spawning share Go entry 
 
 Script journal nodes are Go-defined records with native-width links and fixed-width fields. The C adapter asserts their size and field offsets. The journal keeps the original insertion return, existing entry kind, ASCII name behavior, and versioned format. Chapter completion and player chat use Go packet services with the original flags and UTF-16 input.
 
+### Client save headers and transfer owners
+
+The save preview, header reader and writer, save-slot scan and quickbar reset share Go implementations. The file info uses the original 1,278-byte record and the C adapter asserts its exact size. Transfer slots retain native addresses and the same index truncation.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

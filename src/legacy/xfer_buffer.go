@@ -1,16 +1,22 @@
 package legacy
 
-/*
-#include "GAME1_3.h"
-*/
-import "C"
-
 import "unsafe"
 
-func SetXferBuffer446520(ind int, ptr unsafe.Pointer) {
-	C.nox_xxx_xferSetBuffer_446520(C.int(ind), ptr)
+// The transfer owners are separate from the original adjacent DWORD lengths.
+// All retained values are foreign pointers; the caller owns their lifetime.
+var game1TransferBuffers [2]unsafe.Pointer
+
+func SetXferBuffer446520(index int, ptr unsafe.Pointer) {
+	slot := uint32(index)
+	if slot < uint32(len(game1TransferBuffers)) {
+		game1TransferBuffers[slot] = ptr
+	}
 }
 
-func GetXferBuffer446520(ind int) unsafe.Pointer {
-	return C.nox_xxx_xferGetBuffer_446520(C.int(ind))
+func GetXferBuffer446520(index int) unsafe.Pointer {
+	slot := uint32(index)
+	if slot < uint32(len(game1TransferBuffers)) {
+		return game1TransferBuffers[slot]
+	}
+	return nil
 }

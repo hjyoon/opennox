@@ -94,42 +94,6 @@ func clientInventoryDrawStatusIcons(x, y int32) {
 	}
 }
 
-func clientInventoryAdvanceAnimation() {
-	state := memmap.PtrUint8(0x5D4594, 1049868)
-	offset := int32(legacyWords.dword_587000_136184)
-	switch *state {
-	case 1:
-		offset += 64
-		if offset > 0 {
-			offset = 0
-			*state = 2
-		}
-		legacyWords.dword_587000_136184 = C.uint32_t(offset)
-	case 3:
-		offset -= 32
-		if offset > -225 {
-			legacyWords.dword_587000_136184 = C.uint32_t(offset)
-			return
-		}
-		legacyWords.dword_587000_136184 = ^C.uint32_t(224)
-		*state = 0
-		journal := memmap.PtrUint8(0x5D4594, 1049869)
-		switch *journal {
-		case 0:
-			legacyWords.dword_5d4594_1062516 = legacyWords.dword_5d4594_1062512
-		case 1:
-			legacyWords.dword_5d4594_1062520 = legacyWords.dword_5d4594_1062512
-		}
-		*journal = 0
-		legacyWords.dword_5d4594_1062512 = legacyWords.dword_5d4594_1062516
-		clientInventoryChangeScrollRange(inventoryWindows.slider, 850)
-		clientInventorySetButton(inventoryWindows.journal, nil, inventoryImages[C.NOX_INV_IMG_JOURNAL_LIT], 9105)
-		*memmap.PtrUint8(0x5D4594, 1049870) = 0
-		clientInventorySetButton(inventoryWindows.stats, inventoryImages[C.NOX_INV_IMG_STATS], inventoryImages[C.NOX_INV_IMG_STATS_LIT], 9107)
-		nox_window_set_hidden(inventoryWindows.weapon, 0)
-	}
-}
-
 func clientInventoryNumberText(buffer *[16]uint16, number int32, prefix string) *wchar2_t {
 	var bytes [16]byte
 	text := strconv.AppendInt(append(bytes[:0], prefix...), int64(number), 10)

@@ -5919,6 +5919,10 @@ The shared cage preserves the native callback identities, slot order, draw color
 
 The typed constructor clears the original grid, preserves the cached thing IDs and initializes the original reserved slots. The strict inventory tests passed. Installed campaign inventory matched the stock utility and storage screen captures.
 
+### Inventory navigation and animation state
+
+The common handlers retain the stock control IDs, scroll bounds, journal offsets and opening and closing frame progression. The selected strict checks passed. Real inventory, stats and journal mouse input produced identical captures to the pre-port build.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

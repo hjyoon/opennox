@@ -12,6 +12,9 @@ import "C"
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
@@ -77,88 +80,11 @@ func nox_xxx_wndCreateInventoryMB_465E00() *C.nox_window {
 
 //export sub_466220
 func sub_466220(win *C.nox_window, event C.int, arg1, arg2 C.uintptr_t) C.uintptr_t {
-	scroll := inventoryWindows.slider
-	switch event {
-	case 16393:
-		if slider := game3Slider(scroll); slider != nil {
-			legacyWords.dword_5d4594_1062512 = C.uint32_t(uintptr(slider.Max) - uintptr(arg2))
-		}
-	case 16391:
-		control := (*nox_window)(unsafe.Pointer(uintptr(arg1)))
-		id := nox_xxx_wndGetID_46B0A0(control)
-		switch id {
-		case 9102, 9103:
-			slider := game3Slider(scroll)
-			if slider == nil {
-				return 0
-			}
-			value := int32(legacyWords.dword_5d4594_1062512)
-			if id == 9102 {
-				value = max(0, value-25) / 50 * 50
-			} else {
-				value += 50
-				if value <= slider.Max {
-					value -= value % 50
-				} else {
-					value = slider.Max
-				}
-			}
-			legacyWords.dword_5d4594_1062512 = C.uint32_t(value)
-			clientInventorySyncScroll(scroll, slider)
-			nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-		case 9105:
-			height := max(0, sub_469FA0()-150)
-			if inventoryState.mode == 5 {
-				return 0
-			}
-			*memmap.PtrUint8(0x5D4594, 1049869) = 1
-			legacyWords.dword_5d4594_1062516 = legacyWords.dword_5d4594_1062512
-			legacyWords.dword_5d4594_1062512 = legacyWords.dword_5d4594_1062520
-			clientInventoryChangeScrollRange(scroll, uintptr(height))
-			clientInventorySetButton(inventoryWindows.journal, inventoryImages[C.NOX_INV_IMG_INVENTORY], inventoryImages[C.NOX_INV_IMG_INVENTORY_LIT], 9106)
-		case 9106:
-			*memmap.PtrUint8(0x5D4594, 1049869) = 0
-			legacyWords.dword_5d4594_1062520 = legacyWords.dword_5d4594_1062512
-			legacyWords.dword_5d4594_1062512 = legacyWords.dword_5d4594_1062516
-			clientInventoryChangeScrollRange(scroll, 850)
-			clientInventorySetButton(inventoryWindows.journal, nil, inventoryImages[C.NOX_INV_IMG_JOURNAL_LIT], 9105)
-		case 9107:
-			if inventoryState.mode != 5 {
-				*memmap.PtrUint8(0x5D4594, 1049870) = 1
-				clientInventorySetButton(inventoryWindows.stats, nil, inventoryImages[C.NOX_INV_IMG_DOLL_LIT], 9108)
-				nox_window_set_hidden(inventoryWindows.weapon, 1)
-			}
-		case 9108:
-			if inventoryState.mode != 5 {
-				*memmap.PtrUint8(0x5D4594, 1049870) = 0
-				clientInventorySetButton(inventoryWindows.stats, inventoryImages[C.NOX_INV_IMG_STATS], inventoryImages[C.NOX_INV_IMG_STATS_LIT], 9107)
-				nox_window_set_hidden(inventoryWindows.weapon, 0)
-			}
-		case 9111:
-			sub_467C10()
-		}
+	var control *gui.Window
+	if event == 16391 {
+		control = AsWindowP(alloc.PointerFromNativeWord(uintptr(arg1)))
 	}
-	return 0
-}
-
-func clientInventoryChangeScrollRange(win *nox_window, height uintptr) {
-	slider := game3Slider(win)
-	if slider == nil {
-		return
-	}
-	nox_window_call_field_94_fnc(win, 16395, 0, height, internCStr("client_inventory_window_native.go"), 0)
-	clientInventorySyncScroll(win, slider)
-}
-
-func clientInventorySyncScroll(win *nox_window, slider *game3SliderData) {
-	value := uint32(slider.Max) - uint32(legacyWords.dword_5d4594_1062512)
-	nox_window_call_field_94_fnc(win, 16394, uintptr(value), 0, internCStr("client_inventory_window_native.go"), 0)
-}
-
-func clientInventorySetButton(win *nox_window, image, selected *nox_video_bag_image_t, id int32) {
-	nox_xxx_wndSetIcon_46AE60(win, image)
-	sub_46AEC0(win, selected)
-	nox_xxx_wndSetID_46B080(win, id)
+	return C.uintptr_t(handleInventoryPanelControl(int(event), control, uintptr(arg2)))
 }
 
 //export sub_466550

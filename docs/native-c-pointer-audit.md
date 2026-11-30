@@ -5115,6 +5115,10 @@ Status builtins, the wide-string pointer table and the music stack use shared Go
 
 Direct confuse, stun and shock dispatch, summon and charm lifecycle, and field guide loading use shared Go state and real typed services. Strict native tests check signed arguments, binary32 boundaries, live object and update-data links, and native record layout.
 
+### Duration spell callback dispatch
+
+The Go dispatch recognizes the 53 built-in callback identities, including summon, wall and the original empty operation. The non-cgo build assigns distinct stable identities. Existing native callbacks preserve their addresses, including the platform boundary for foreign callbacks. Duration allocator, list, and root spell dispatch tests passed with strict pointer checking.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

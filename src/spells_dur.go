@@ -12,7 +12,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -104,8 +103,18 @@ func (sp *spellsDuration) callDestroy4FEDA0(callback unsafe.Pointer, record *ser
 		server.SpellPlasmaDestroy5319E0(record, sp.plasmaRuntime531580())
 		return
 	}
-	traceCDurationCall("destroy", callback, record)
-	ccall.CallVoidPtr(callback, record.C())
+	if callback == legacy.Get_nox_xxx_summonCancel_5011C0() {
+		legacy.SummonCancel5011C0(record)
+		return
+	}
+	if callback == legacy.Get_nox_xxx_spellWallDestroy_500080() {
+		legacy.Nox_xxx_spellWallDestroy_500080(record)
+		return
+	}
+	if callback == legacy.Get_nullsub_29() {
+		return
+	}
+	callForeignDurationDestroy(callback, record)
 }
 
 func (sp *spellsDuration) process4FEEF0() {
@@ -173,8 +182,13 @@ func (sp *spellsDuration) callUpdate4FEEF0(callback unsafe.Pointer, record *serv
 	if callback == legacy.Get_nox_xxx_plasmaShot_531600() {
 		return server.SpellPlasmaUpdate531600(record, sp.plasmaRuntime531580())
 	}
-	traceCDurationCall("update", callback, record)
-	return int32(ccall.CallIntPtr(callback, record.C()))
+	if callback == legacy.Get_nox_xxx_summonFinish_5010D0() {
+		return legacy.SummonFinish5010D0(record)
+	}
+	if callback == legacy.Get_nox_xxx_spellWallUpdate_500070() {
+		return int32(legacy.Nox_xxx_spellWallUpdate_500070(record))
+	}
+	return callForeignDuration("update", callback, record)
 }
 
 func (sp *spellsDuration) callCreate4FEBA0(callback unsafe.Pointer, record *server.DurSpell) int32 {
@@ -229,8 +243,13 @@ func (sp *spellsDuration) callCreate4FEBA0(callback unsafe.Pointer, record *serv
 	if callback == legacy.Get_nox_xxx_plasmaSmth_531580() {
 		return server.SpellPlasmaCreate531580(record, sp.plasmaRuntime531580())
 	}
-	traceCDurationCall("create", callback, record)
-	return int32(ccall.CallIntPtr(callback, record.C()))
+	if callback == legacy.Get_nox_xxx_summonStart_500DA0() {
+		return legacy.SummonStart500DA0(record)
+	}
+	if callback == legacy.Get_nox_xxx_spellWallCreate_4FFA90() {
+		return int32(legacy.Nox_xxx_spellWallCreate_4FFA90(record))
+	}
+	return callForeignDuration("create", callback, record)
 }
 
 func (sp *spellsDuration) blinkRuntime530310() server.SpellBlinkRuntime530310 {

@@ -8,10 +8,6 @@ void sub_45D810();
 */
 import "C"
 
-func Sub_495430() {
-	sub_495430()
-}
-
 func Sub_479280() {
 	sub_479280()
 }

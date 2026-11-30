@@ -356,9 +356,6 @@ func Sub_445450() {
 	C.sub_445450()
 }
 
-func Sub_4958F0() {
-	sub_4958F0()
-}
 func Nox_xxx_cliPrepareGameplay1_460E60() int {
 	return int(nox_xxx_cliPrepareGameplay1_460E60())
 }

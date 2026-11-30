@@ -5191,6 +5191,10 @@ Typed Go tile, drawable and image handles drive solid fills, textured row copies
 
 The Go cache reads the existing native floor grid and renders the same tile layers, dirty flags and horizontal and vertical strips. Stock draw identities map to typed Go operations. The native bridge preserves custom edge callback arguments. Strict tests passed for visible-cell bounds, native callback order and map tile records. A live campaign reload and subsequent movement passed with a matching restored frame.
 
+### Character class selection
+
+The Go class selection uses the existing window, animations, localized descriptions, profile and starting quickbar tables. The native callbacks retain their addresses and return types. Strict class and quickbar tests passed. A live Conjurer selected its class, entered the game and cast Charm through visible ray and orb creation and cleanup.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

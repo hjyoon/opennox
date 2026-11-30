@@ -66,10 +66,6 @@ import (
 )
 
 var (
-	classSelectAnimation *gui.Anim
-	classSelectNext      *nox_window
-	classSelectRoot      *nox_window
-	classSelectProfile   *C.char
 	disconnectDialog     *nox_window
 	disconnectIndicator  *nox_window
 	colorSelectAnimation *gui.Anim
@@ -80,66 +76,17 @@ var (
 )
 
 //export nox_game_showSelClass_4A4840
-func nox_game_showSelClass_4A4840() C.int {
-	C.sub_5007E0(internCStr("*:*"))
-	C.sub_4A1BE0(1)
-	classSelectProfile = C.nox_xxx_getHostInfoPtr_431770()
-	C.nox_game_addStateCode_43BDD0(600)
-	classSelectRoot = loadWindowFromFile("SelClass.wnd", C.sub_4A4A20)
-	if classSelectRoot == nil {
-		return 0
-	}
-	nox_xxx_wndSetWindowProc_46B300(classSelectRoot, C.sub_4A18E0)
-	a := Nox_gui_makeAnimation_43C5B0(asWindow(classSelectRoot), 0, 0, 0, -460, 0, 20, 0, -40)
-	classSelectAnimation = a
-	if a == nil {
-		return 0
-	}
-	a.StateID = 600
-	a.Func12Ptr = C.sub_4A4970
-	a.FncDoneOutPtr = C.sub_4A49A0
-	for _, id := range []int{601, 603, 602} {
-		w := nox_xxx_wndGetChildByID_46B0C0(classSelectRoot, int32(id))
-		nox_xxx_wndSetDrawFn_46B340(w, C.sub_4A49D0)
-	}
-	classSelectNext = nox_xxx_wndGetChildByID_46B0C0(classSelectRoot, 610)
-	C.nox_xxx_wndRetNULL_46A8A0()
-	*memmap.PtrUint32(0x5D4594, 1307740) = 0
-	C.sub_4A19F0(internCStr("OptsBack.wnd:Back"))
-	C.sub_4602F0()
-	return 1
-}
+func nox_game_showSelClass_4A4840() C.int { return C.int(showCharacterClass()) }
 
 //export sub_4A4970
-func sub_4A4970() C.int {
-	classSelectAnimation.SetState(gui.AnimOut)
-	C.sub_43BE40(2)
-	nox_xxx_clientPlaySoundSpecial_452D80(923, 100)
-	return 1
-}
+func sub_4A4970() C.int { return C.int(classSelectionStartOut()) }
 
 //export sub_4A49A0
-func sub_4A49A0() C.int {
-	done := classSelectAnimation.Func13Ptr
-	classSelectAnimation.Free()
-	nox_xxx_windowDestroyMB_46C4E0(classSelectRoot)
-	classSelectAnimation = nil
-	classSelectRoot = nil
-	classSelectNext = nil
-	gui.CallAnimationProc(done)
-	return 1
-}
+func sub_4A49A0() C.int { return C.int(classSelectionDoneOut()) }
 
 //export sub_4A49D0
 func sub_4A49D0(win *C.nox_window, draw *C.nox_window_data) C.int {
-	if memmap.Uint32(0x5D4594, 1307740) != uint32(nox_xxx_wndGetID_46B0A0(win)) {
-		var x, y C.uint
-		var w, h C.int
-		nox_client_wndGetPosition_46AA60(win, &x, &y)
-		nox_window_get_size(win, &w, &h)
-		nox_client_drawRectFilledAlpha_49CF10(int32(x), int32(y), int32(w), int32(h))
-	}
-	return 1
+	return C.int(classSelectionDraw(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_4A5E90

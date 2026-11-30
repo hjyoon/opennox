@@ -78,7 +78,7 @@ func init() {
 		return C.nox_game_showOptions_4AA6B0() != 0
 	})
 	gui.RegisterState(client.StateClassSelect, "ClassSelect", func() bool {
-		return C.nox_game_showSelClass_4A4840() != 0
+		return showCharacterClass() != 0
 	})
 	gui.RegisterState(client.StateColorSelect, "ColorSelect", func() bool {
 		return C.nox_game_showSelColor_4A5D00() != 0

@@ -102,6 +102,10 @@ type noxWorldNativeState struct {
 	discover   noxWorldDiscoverFunc
 	onJoin     func(discover.Server) error
 	onHost     func(bool) error
+
+	refreshDialog      *gui.Window
+	refreshDeferred    bool
+	refreshDrawPending bool
 }
 
 func noxWorldLocalizedString(id string) string {
@@ -579,6 +583,11 @@ func (st *noxWorldNativeState) startRefresh() {
 	if st == nil {
 		return
 	}
+	if sub44A4A0() {
+		st.refreshDeferred = true
+		return
+	}
+	st.refreshDeferred = false
 	if st.cancel != nil {
 		st.cancel()
 	}
@@ -589,7 +598,9 @@ func (st *noxWorldNativeState) startRefresh() {
 	st.clearSelection()
 	st.rows = nil
 	st.clearList()
-	st.setStatus(noxWorldLocalizedString("Wolchat.c:PleaseWait"))
+	winNewDialogID(st.root, "Wolchat.c:PleaseWait", noxWorldStringsFile)
+	st.refreshDialog = nox_gui_curDialog_830224
+	st.refreshDrawPending = st.refreshDialog != nil
 
 	results := st.results
 	discoverServers := st.discover
@@ -607,9 +618,26 @@ func (st *noxWorldNativeState) startRefresh() {
 	}()
 }
 
+func (st *noxWorldNativeState) closeRefreshDialog() {
+	if st.refreshDialog != nil && st.refreshDialog == nox_gui_curDialog_830224 && dword_5d4594_830228 == st.root {
+		sub_44A400()
+	}
+	st.refreshDialog = nil
+	st.refreshDrawPending = false
+}
+
 func noxWorldPollRefresh() bool {
 	st := noxWorldNative
 	if st == nil {
+		return true
+	}
+	if st.refreshDeferred && !sub44A4A0() {
+		st.startRefresh()
+	}
+	if st.refreshDrawPending {
+		// Client.Update draws immediately after this poll. Keep the dialog
+		// through that draw even if discovery completed in the opening frame.
+		st.refreshDrawPending = false
 		return true
 	}
 	for {
@@ -618,6 +646,11 @@ func noxWorldPollRefresh() bool {
 			if res.generation != st.generation {
 				continue
 			}
+			if st.cancel != nil {
+				st.cancel()
+				st.cancel = nil
+			}
+			st.closeRefreshDialog()
 			if res.err != nil && !isCtxTimeout(res.err) {
 				noxlog.WithSystem(noxClient.Log, "discover").Warn("server refresh failed", "err", res.err)
 			}
@@ -637,6 +670,7 @@ func closeNoxWorldNativeState() {
 		if noxWorldNative.cancel != nil {
 			noxWorldNative.cancel()
 		}
+		noxWorldNative.closeRefreshDialog()
 		if noxWorldNative.info != nil {
 			noxWorldNative.info.Destroy()
 		}

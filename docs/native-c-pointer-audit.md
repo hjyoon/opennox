@@ -5887,6 +5887,10 @@ The typed paths retain class masks, success and rejection results, charge values
 
 The shared packet handlers retain the per-opcode record sizes, high-bit net codes, sprite lifetime and meter updates. The strict selected suite passed, including the inventory adapter and packet checks. Installed repair and poison cure flows passed.
 
+### Meter geometry and native bottle callback ABI
+
+The typed tube and bottle draws retain packed colors, interpolation, quick potion slots and floating bars. Native fixture records use the live Go array stride for slot indexing and still compare the per-record ABI. Strict native comparisons passed and the installed poison test confirmed the green, red and blue HUD states.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

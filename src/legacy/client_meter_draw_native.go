@@ -12,7 +12,6 @@ import (
 	"strconv"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
@@ -150,72 +149,15 @@ func sub_471450(win *C.nox_window, _ *C.nox_window_data) C.int {
 
 //export nox_xxx_guiBottleSlotDrawFn_471A80
 func nox_xxx_guiBottleSlotDrawFn_471A80(win *C.nox_window, _ *C.nox_window_data) C.int {
-	index := uintptr(win.widget_data)
-	offset := healthQuickItem + 536*index
-	x, y := meterWindowPosition(win)
-	if memmap.Uint16(0x5D4594, offset+4) != 0 {
-		drawable := &clientPotionDrawables[index]
-		if drawable.draw_func != nil {
-			drawable.pos.x, drawable.pos.y = C.intptr_t(x+14), C.intptr_t(y+15)
-			viewport := legacyViewportFromWords32(memmap.PtrT[[13]uint32](0x5D4594, 1091908))
-			asDrawable(drawable).CallDrawUnchecked(&viewport)
-		}
-		var buffer [16]uint16
-		nox_xxx_drawSetTextColor_434390(int32(renderPalette.white))
-		count := memmap.Uint16(0x5D4594, offset+4)
-		text := meterDecimalText(&buffer, int32(count))
-		height := nox_xxx_guiFontHeightMB_43F320(meterState.font)
-		nox_xxx_drawString_43F6E0(meterState.font, text, int32(x-2), int32(y)-height+10)
-	}
-	label := (*wchar2_t)(memmap.PtrOff(0x5D4594, offset-8))
-	height := nox_xxx_guiFontHeightMB_43F320(meterState.font)
-	nox_xxx_drawString_43F6E0(meterState.font, label, int32(x-2), int32(y)-height+33)
-	return 1
+	return C.int(drawClientBottle(asWindow(win), nil))
 }
 
 //export nox_xxx_guiBottleSlotProc_471B90
 func nox_xxx_guiBottleSlotProc_471B90(win *C.nox_window, event C.int) C.int {
-	switch event {
-	case 5:
-		offset := healthQuickItem + 536*uintptr(win.widget_data)
-		if id := memmap.Int32(0x5D4594, offset); id != 0 {
-			nox_xxx_cliUseCurePoison_4674E0(C.int(id))
-		}
-		return 1
-	case 8, 12, 16:
-		return 0
-	default:
-		return 1
-	}
+	return C.int(handleClientBottleEvent(asWindow(win), int(event)))
 }
 
 //export nox_xxx_drawHealthManaBar_471C00
 func nox_xxx_drawHealthManaBar_471C00(win *C.nox_window, _ *C.nox_window_data) C.int {
-	index := uintptr(win.widget_data)
-	meter := &clientMeterRecords[index]
-	if nox_xxx_clientIsObserver_4372E0() != 0 || Get_nox_gameDisableMapDraw_5d4594_2650672() != 0 ||
-		noxflags.HasGame(noxflags.GameFlag21|noxflags.GameFlag24) {
-		return 1
-	}
-	x, y := clientDisplayStorage.width/2+15, clientDisplayStorage.height/2-48
-	if index != 0 {
-		x += 6
-	}
-	var fill C.int
-	if meter.field_2 != 0 {
-		fill = C.int(48 * meter.field_1 / meter.field_2)
-	}
-	nox_client_drawSetColor_434460(int32(renderPalette.black))
-	nox_client_drawRectFilledOpaque_49CE30(int32(x), int32(y), 2, 48)
-	nox_client_drawSetColor_434460(int32(meter.color_1))
-	nox_client_drawRectFilledOpaque_49CE30(int32(x), int32(y-fill+48), 2, int32(fill))
-	border := int32(renderPalette.violet)
-	if index != 0 {
-		border = memmap.Int32(0x85B3FC, 944)
-	} else if meterState.poisoned != 0 {
-		border = memmap.Int32(0x85B3FC, 984)
-	}
-	nox_client_drawSetColor_434460(border)
-	nox_client_drawBorderLines_49CC70(int32(x-1), int32(y-1), 4, 50)
-	return 1
+	return C.int(drawClientFloatingMeter(asWindow(win), nil))
 }

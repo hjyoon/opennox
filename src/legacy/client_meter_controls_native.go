@@ -114,16 +114,7 @@ func nox_win_init_cur_weapon(parent *C.nox_window, x, y, width, height C.int) {
 
 //export sub_472080
 func sub_472080() C.int {
-	meter := &clientMeterRecords[4]
-	if meter.field_1 == meter.field_2 {
-		return C.int(meter.field_1)
-	}
-	if !sub_416120(17) {
-		return 0
-	}
-	add := 100 / gameFPS()
-	meter.field_1 += C.uint32_t(add)
-	return C.int(add)
+	return C.int(updateClientStamina())
 }
 
 //export sub_4720C0
@@ -136,21 +127,7 @@ func sub_4720C0(x, y C.int) C.int {
 
 //export nox_xxx_guiHealthManaTubeProc_472100
 func nox_xxx_guiHealthManaTubeProc_472100(_ *C.nox_window, event C.int) C.int {
-	switch event {
-	case 7:
-		previous := meterState.barsVisible
-		meterState.barsVisible = 1 - previous
-		nox_window_set_hidden(clientMeterRecords[2].win, int32(bool2int(previous == 1)))
-		if memmap.Uint8(0x85B3FC, 12254) != 0 {
-			nox_window_set_hidden(clientMeterRecords[3].win, int32(bool2int(meterState.barsVisible == 0)))
-		}
-		nox_xxx_clientPlaySoundSpecial_452D80(901, 100)
-		return 1
-	case 8, 12, 16:
-		return 0
-	default:
-		return 1
-	}
+	return C.int(handleClientTubeEvent(int(event)))
 }
 
 //export sub_4721A0

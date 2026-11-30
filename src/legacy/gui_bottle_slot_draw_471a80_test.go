@@ -23,7 +23,7 @@ import (
 
 func bottleSlotDrawC471A80(win *gui.Window, words [13]uint32, slot int, count uint16,
 	callback, mutateViewport bool, newCount int, binding [4]uint16) [30]int64 {
-	return cfixture.BottleSlotDrawC471A80(win, unsafe.Pointer(clientPotionDrawables), &meterState.font,
+	return cfixture.BottleSlotDrawC471A80(win, unsafe.Pointer(quickPotionDrawables), unsafe.Sizeof(quickPotionDrawables[0]), &meterState.font,
 		words, slot, count, callback, mutateViewport, newCount, binding)
 }
 

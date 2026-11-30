@@ -1,0 +1,106 @@
+package legacy
+
+import (
+	"image"
+	"strconv"
+
+	noxcolor "github.com/opennox/libs/color"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+const (
+	inventoryImageBase          = 0
+	inventoryImageIdentifyBase  = 1
+	inventoryImageSharedKeyMode = 24
+)
+
+func drawInventoryWindow(win *gui.Window) int {
+	if parent := win.Parent(); parent != nil {
+		parent.SetPos(image.Pt(0, int(int32(legacyWords.dword_587000_136184))))
+	}
+	at := win.GlobalPos()
+	x, y := int32(at.X), int32(at.Y)
+	render := GetClient().R2()
+	render.FontHeight(nil)
+	clientInventoryDrawStatusIcons(render, x+10, y+234)
+	if Nox_client_inventoryAnimationState() != 0 {
+		if y+163 > 0 {
+			left, top := x+254, y+13
+			saveRenderClip49F7F0()
+			applyCurrentDrawClip(left, top, 260, 150)
+			switch memmap.Uint8(0x5D4594, 1049869) {
+			case 0:
+				drawInventoryTray(left, top)
+			case 1:
+				drawClientJournal(left, top, int32(legacyWords.dword_5d4594_1062512))
+			}
+			restoreRenderClip49F860()
+		}
+		if inventoryOwner.mode == 5 {
+			drawInventoryIdentify(int(x), int(y))
+			drawInventoryImage(render, inventoryImageIdentifyBase, x, y)
+		} else {
+			switch memmap.Uint8(0x5D4594, 1049870) {
+			case 0:
+				drawInventoryPlayerDoll(x, y)
+				drawInventoryImage(render, inventoryImageBase, x, y)
+			case 1:
+				drawInventoryStats(int(x), int(y))
+				drawInventoryImage(render, inventoryImageIdentifyBase, x, y)
+			}
+			render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
+			text := alloc.GoString16((*uint16)(memmap.PtrOff(0x5D4594, 1062588)))
+			render.DrawStringWrapped(nil, text, image.Rect(int(x+13), int(y+17), int(x+209), int(y+17)))
+		}
+	}
+	clientInventoryAdvanceAnimation()
+	if inventoryTrayOpen() && Nox_xxx_playerAnimCheck_4372B0() != 0 {
+		Sub_467C10()
+	}
+	return 1
+}
+
+func clientInventoryDrawStatusIcons(render Render2, x, y int32) {
+	draw := func(handle noxrender.ImageHandle, x, y int32) {
+		render.DrawImageAt(render.GetBag().AsImage(handle), image.Pt(int(x), int(y)))
+	}
+	for i := range 30 {
+		if memmap.Uint32(0x5D4594, 1062540)&(uint32(1)<<i) != 0 {
+			icon := Nox_xxx_spellIcon_424A90(int(server.EnchantID(i).Spell()))
+			draw(noxrender.ImageHandle(icon), x, y)
+			x += 35
+		}
+	}
+	for i := range 6 {
+		mask := byte(1) << i
+		if memmap.Uint8(0x5D4594, 1062536)&mask != 0 {
+			draw(noxrender.ImageHandle(itemEnchantmentIconCall413420(mask)), x, y)
+			x += 35
+		}
+	}
+	if !noxflags.HasGame(noxflags.GameModeQuest) {
+		return
+	}
+	if inventoryExtraLives != nil {
+		x, y = x+6, y+5
+		anim := (*ImageRefAnim)(inventoryExtraLives.Field_24)
+		if anim != nil && anim.ImagesSz != 0 {
+			draw(anim.Images()[gameFrame()%uint32(anim.ImagesSz)], x-58, y-53)
+		}
+		text := "X " + strconv.Itoa(int(memmap.Int32(0x5D4594, 1050012)))
+		render.Data().SetTextColor(noxcolor.RGBA5551(memmap.Uint32(0x852978, 0)))
+		render.DrawString(render.GetFonts().AsFont(inventoryFont), text, image.Pt(int(x+20), int(y+9)))
+		*memmap.PtrT[[4]int32](0x5D4594, 1049812) = [4]int32{x - 30, y - 20, x + 30, y + 20}
+	}
+	if serverKeyMode != 0 {
+		x, y = x+66, y+5
+		drawInventoryImage(render, inventoryImageSharedKeyMode, x-64, y-58)
+		*memmap.PtrT[[4]int32](0x5D4594, 1049828) = [4]int32{x - 30, y - 20, x + 30, y + 20}
+	}
+}

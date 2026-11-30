@@ -5939,6 +5939,10 @@ The typed stats path retains signed calculations, bar dimensions, localized valu
 
 The typed panel preserves raw modifier identities, damage and durability rounding, ammo selection, localization and packed window data. Strict native checks passed. Both installed identification and scrolled-description screens matched their stored references.
 
+### Inventory clipping and status rendering
+
+The shared callback preserves draw order, clip restoration, animated Quest indicators and native image handles. The selected strict four-package run passed, and all five installed campaign inventory captures matched their stored references.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

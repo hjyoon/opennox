@@ -5679,6 +5679,10 @@ The Go layout retains signed arithmetic, overlap ordering, viewport clipping and
 
 The toolchain was Go 1.27.4 with cgocheck2 and checkptr. Four actual host chat captures were byte-identical to the baseline, with the same four sends, one cancellation and one empty submission.
 
+### Briefing teardown and quest preview ownership
+
+The typed source retains outer and panel destruction, the original drawable removal order, the final callback result and the native state layout. The strict ABI tests passed. Six installed warrior campaign captures from briefing through play matched the existing references.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

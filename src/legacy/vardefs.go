@@ -10,20 +10,13 @@ package legacy
 #include "client_ui_words.h"
 */
 import "C"
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/client/gui"
-)
+import "unsafe"
 
 //export sub_435F60
 func sub_435F60() C.int {
 	return C.int(toggleConsoleInfo435F60())
 }
 
-func Get_dword_5d4594_831236() *gui.Window {
-	return asWindow(briefingState.outer)
-}
 func Get_nox_alloc_magicEnt_1569668() unsafe.Pointer {
 	return legacyPointers.magicEntityAllocator
 }

@@ -353,26 +353,9 @@ func nox_client_lockScreenBriefing_450160(screen, mode C.int, flags C.char) C.in
 
 //export sub_4505E0
 func sub_4505E0() C.int {
-	if win := briefingState.outer; win != nil {
-		g2qDestroy(win)
-		briefingState.outer = nil
-		briefingState.panel = nil
-	}
-	briefingState.active = 0
-	briefingState.preview_font = nil
-	slots := questPreviewSlots44E110()
-	result := C.int(0)
-	for _, index := range []int{3, 0, 2, 1, 4, 5, 6, 7, 8, 9, 10, 11} {
-		slot := slots[index]
-		if *slot != nil {
-			v := g2bDelete(unsafe.Pointer(*slot))
-			if index == 11 {
-				result = C.int(v)
-			}
-		}
-		*slot = nil
-	}
-	return result
+	return C.int(closeClientBriefingScreen(func(drawable *client.Drawable) int32 {
+		return g2bDelete(drawable.C())
+	}))
 }
 
 //export sub_450750

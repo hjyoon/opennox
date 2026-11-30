@@ -5479,6 +5479,10 @@ The shared registrations retain the native C callback identities and give the Go
 
 Native exports retain fixed-width fields and pointer arguments while Go runs projectile selection, charge timing, quiver reload, shuriken re-equip and event reporting. Original bow and projectile, later frame and modifier fixtures passed.
 
+### Player and NPC attack lifecycle
+
+The original melee, Warcry, Berserk, unarmed, staff, hammer and NPC state use shared Go. Strict runtime tests passed for callbacks, attack order, native pointers and precision. Active NPC play completed three full cycles each for the longsword, staff and hammer and received all six incoming attack types.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -25,9 +25,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/object"
-	"github.com/opennox/libs/spell"
-
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -191,42 +188,6 @@ func nox_server_playerCanAttack_4F9C40(unit *nox_object_t) C.int {
 	return C.int(server.PlayerCanAttack4F9C40(asObjectS(unit)))
 }
 
-func playerAttackNativeData538960(unit *server.Object) int {
-	if unit == nil {
-		return 0
-	}
-	if unit.Class().Has(object.ClassMonster) && unit.MonsterClass().Has(object.MonsterNPC) {
-		return playerAttackNativeNPCData538960(unit)
-	}
-	if !unit.Class().Has(object.ClassPlayer) {
-		return 0
-	}
-	update := unit.UpdateDataPlayer()
-	if update == nil || update.Player == nil {
-		return 0
-	}
-	return playerMeleeUpdate538960(unit, update, update.Player)
-}
-
-func playerAttackNativeNPCData538960(unit *server.Object) int {
-	update := unit.UpdateDataMonster()
-	if update == nil {
-		return 0
-	}
-	// GAME.EXE 005389BB reads byte +481, not DWORD field index 481.
-	// This same native byte is sent in complex NPC animation packets.
-	storedFrame := update.Field120_1
-	originalAnimation := uint8(update.Field517)
-	storedAnimation := originalAnimation
-	result := npcMeleeUpdate538960(unit, unit.NPCEquippedWeapon538960(), update.WeaponEquipFlags,
-		storedFrame, storedAnimation, &storedFrame, &storedAnimation)
-	update.Field120_1 = storedFrame
-	if storedAnimation != originalAnimation {
-		update.Field517 = update.Field517&^0xff | uint32(storedAnimation)
-	}
-	return result
-}
-
 //export nox_xxx_playerAttackNPCUseWeaponNative_538960
 func nox_xxx_playerAttackNPCUseWeaponNative_538960(owner, weapon *nox_object_t) C.int {
 	return C.int(GetServer().S().UseByNetCode53F8E0(asObjectS(owner), asObjectS(weapon)))
@@ -241,19 +202,6 @@ func nox_xxx_playerAttack_538960(unit *nox_object_t) C.int {
 	return C.int(playerAttackNativeData538960(asObjectS(unit)))
 }
 
-func playerAttackWarcryStunnable538960(target *server.Object) bool {
-	return target != nil &&
-		target.Class().Has(object.ClassMonster) &&
-		target.MonsterClass().Has(object.MonsterWarcryStun) &&
-		!target.Flags().HasAny(object.FlagDead|object.FlagDestroyed)
-}
-
-func playerAttackWarcryStun539B90(target, source *server.Object, apply func(*server.Object, int32, int16, int8)) {
-	if source != nil && playerAttackWarcryStunnable538960(target) {
-		apply(target, int32(server.ENCHANT_HELD), 90, 3)
-	}
-}
-
 //export nox_xxx_warcryStunMonsters_539B90
 func nox_xxx_warcryStunMonsters_539B90(target, source unsafe.Pointer) {
 	playerAttackWarcryStun539B90((*server.Object)(target), (*server.Object)(source), buffApplyExportImpl4FF380)
@@ -263,34 +211,9 @@ func playerAttackWarcryStunCallC539B90(target, source *server.Object) {
 	C.nox_xxx_warcryStunMonsters_539B90(unsafe.Pointer(target), unsafe.Pointer(source))
 }
 
-func playerAttackWarcryNative538960(unit *server.Object) {
-	if unit == nil {
-		return
-	}
-	srv := GetServer().S()
-	pos := unit.Pos()
-	srv.Nox_xxx_earthquakeSend_4D9110(pos, 15)
-	srv.Map.EachObjInCircle(pos, 300, func(target *server.Object) bool {
-		playerAttackWarcryStun539B90(target, unit, buffApplyLegacy4FF380)
-		return true
-	})
-	Nox_xxx_castCounterSpell_52BBB0(spell.SPELL_COUNTERSPELL, unit, unit, unit, nil, 0)
-}
-
 //export nox_xxx_playerAttackWarcryNative_538960
 func nox_xxx_playerAttackWarcryNative_538960(unit *nox_object_t) {
 	playerAttackWarcryNative538960(asObjectS(unit))
-}
-
-func playerAttackBerserkNative538960(unit *server.Object) {
-	if unit == nil {
-		return
-	}
-	speed := float64(unit.SpeedBase) * 6.0
-	cosine, sine := server.SinCosDir(byte(unit.Direction1))
-	unit.SpeedCur = float32(speed)
-	unit.ForceVec.X = float32(speed*float64(cosine) + float64(unit.ForceVec.X))
-	unit.ForceVec.Y = float32(speed*float64(sine) + float64(unit.ForceVec.Y))
 }
 
 //export nox_xxx_playerAttackBerserkNative_538960
@@ -301,10 +224,6 @@ func nox_xxx_playerAttackBerserkNative_538960(unit *nox_object_t) {
 //export nox_xxx_playerAttackNative_538960
 func nox_xxx_playerAttackNative_538960(unit *nox_object_t) C.int {
 	return C.int(playerAttackNativeData538960(asObjectS(unit)))
-}
-
-func Nox_xxx_playerAttack_538960(a1 *server.Object) int {
-	return playerAttackNativeData538960(a1)
 }
 
 func Nox_common_mapPlrActionToStateId_4FA2B0(a1 *server.Object) int {

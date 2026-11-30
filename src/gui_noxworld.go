@@ -950,7 +950,8 @@ func closeNoxWorldToMainMenu() {
 	}
 	noxWorldClearSelectedServer()
 	sub_554D10()
-	sub4A24C0(false)
+	// GAME.EXE keeps the MainBG loading label hidden on a menu return.
+	sub4A24C0(true)
 	sub_4A1BE0(1)
 	gui.SetAnimGlobalState(gui.AnimInDone)
 	nox_game_showMainMenu_4A1C00()

@@ -20,11 +20,15 @@ func TestNoxWorldSharedBackEntryPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var entry *ast.FuncDecl
+	var entry, closeBrowser *ast.FuncDecl
 	for _, declaration := range file.Decls {
-		if function, ok := declaration.(*ast.FuncDecl); ok && function.Name.Name == "sub_4373A0" {
-			entry = function
-			break
+		if function, ok := declaration.(*ast.FuncDecl); ok {
+			switch function.Name.Name {
+			case "sub_4373A0":
+				entry = function
+			case "closeNoxWorldToMainMenu":
+				closeBrowser = function
+			}
 		}
 	}
 	if entry == nil || entry.Body == nil || len(entry.Body.List) < 2 {
@@ -49,6 +53,21 @@ func TestNoxWorldSharedBackEntryPath(t *testing.T) {
 	t.Run("native owner cleanup", func(t *testing.T) {
 		if !ok || len(first.Body.List) < 1 || compact(first.Body.List[0]) != "closeNoxWorldToMainMenu()" {
 			t.Error("shared Back does not close the native discovery/socket/window owner")
+		}
+	})
+	t.Run("native Back keeps the loading label hidden", func(t *testing.T) {
+		if closeBrowser == nil {
+			t.Fatal("missing native browser teardown")
+		}
+		var calls []string
+		ast.Inspect(closeBrowser.Body, func(node ast.Node) bool {
+			if call, ok := node.(*ast.CallExpr); ok && compact(call.Fun) == "sub4A24C0" {
+				calls = append(calls, compact(call))
+			}
+			return true
+		})
+		if len(calls) != 1 || calls[0] != "sub4A24C0(true)" {
+			t.Fatalf("browser teardown must hide MainBG's loading label, got %v", calls)
 		}
 	})
 	t.Run("native owner return", func(t *testing.T) {

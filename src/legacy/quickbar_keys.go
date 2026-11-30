@@ -1,0 +1,146 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/netlist"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func storeLastQuickbarButton(index int32) {
+	*memmap.PtrUint32(0x587000, 133484) = uint32(index)
+	*memmap.PtrUint32(0x5D4594, 1049540) = gameFrame()
+}
+
+var game2BookCursor = func() int32 { return memmap.Int32(0x5D4594, 1096672) }
+
+var game2BookSend = func(packet []byte) int32 {
+	return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(31), netlist.Kind(0), packet)))
+}
+
+func sendQuickbarAbility(id int32) int32 {
+	if blocked := game2BookCursor(); blocked != 0 {
+		return blocked
+	}
+	if id == 0 {
+		return 0
+	}
+	return game2BookSend([]byte{122, byte(id)})
+}
+
+func sendQuickbarSpells(ids unsafe.Pointer, count int32, flag byte) int32 {
+	if blocked := game2BookCursor(); blocked != 0 {
+		return blocked
+	}
+	if *(*uint32)(ids) == 0 {
+		return 0
+	}
+	packet := make([]byte, 22)
+	packet[0] = 121
+	for i := range min(5, int(count)) {
+		id := *(*uint32)(unsafe.Add(ids, 4*i))
+		binary.LittleEndian.PutUint32(packet[1+4*i:], id)
+	}
+	packet[21] = flag
+	return game2BookSend(packet)
+}
+
+func Nox_xxx_guiSpellTargetClickCheckSend_45DBB0() {
+	p := memmap.PtrUint32(0x5D4594, 1047916)
+	if *p != 0 {
+		sendQuickbarSpells(unsafe.Pointer(p), 1, memmap.Uint8(0x5D4594, 1047924))
+		*p = 0
+	}
+}
+
+func stepQuickbarRow(delta int32) int32 {
+	if state := memmap.Int32(0x5D4594, 1049476); state != 0 {
+		return state
+	}
+	if state := int32(quickbarControlStorage.expanded); state != 0 {
+		return state
+	}
+	if paused := int32(Nox_xxx_get_57AF20()); paused != 0 {
+		return paused
+	}
+	storeLastQuickbarButton(-1)
+	row := int32(quickbarRow()) + delta
+	if delta > 0 && row > 4 {
+		row = 0
+	} else if row < 0 {
+		row = 4
+	}
+	return setQuickbarRow(row)
+}
+
+func Nox_client_spellSetNext_4604F0() { stepQuickbarRow(1) }
+
+func Nox_client_spellSetPrev_460540() { stepQuickbarRow(-1) }
+
+func Nox_client_spellSetSelect_460590() {
+	if memmap.Uint32(0x5D4594, 1049476) != 0 || quickbarControlStorage.expanded != 0 {
+		return
+	}
+	data := g2qMain()
+	if data == nil {
+		return
+	}
+	var row uint32
+	if InputKeyCheckTimeoutLegacy(7, gameFPS()>>1) {
+		*memmap.PtrUint32(0x5D4594, 1049712) = 0
+	} else {
+		p := memmap.PtrUint32(0x5D4594, 1049712)
+		*p++
+		row = *p
+		if int32(*p) >= 5 {
+			row = 4
+		}
+	}
+	*g2qB(data, 200) = byte(row)
+	g2qMirror(data)
+	InputSetKeyTimeoutLegacy(7)
+	g2qSound(798, 100)
+	updateQuickbarIcons(data)
+}
+
+func Sub_460630() {
+	if memmap.Uint32(0x5D4594, 1049476) == 0 {
+		*memmap.PtrUint32(0x5D4594, 1049492) = uint32(GetClient().GetInputSeq())
+	}
+}
+
+func Nox_client_buildTrap_45E040() {
+	row := quickbarTrapSelectedRow()
+	if row == nil {
+		return
+	}
+	var spells [4]uint32
+	count := 0
+	for i := range 3 {
+		if id := *g2qW(row, 8*uintptr(i)); id != 0 {
+			spells[count] = id
+			count++
+		}
+	}
+	const trapSpell = 34
+	if count == 0 {
+		player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.local_player_word))
+		if player != nil && player.SpellLvl[trapSpell] != 0 {
+			text := loadLocalizedString("TrapError", quickbarStringsFile)
+			Nox_xxx_printCentered_445490(alloc.GoString16(text))
+			Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
+		}
+		return
+	}
+	*memmap.PtrUint8(0x5D4594, 1049488) = 0
+	spells[count] = trapSpell
+	sendQuickbarSpells(unsafe.Pointer(&spells[0]), int32(count+1), memmap.Uint8(0x5D4594, 1047924))
+	*memmap.PtrUint32(0x5D4594, 1047916) = 0
+	*memmap.PtrUint32(0x5D4594, 1049480) = 0
+}
+
+const quickbarStringsFile = "C:\\NoxPost\\src\\Client\\Gui\\guispell.c"

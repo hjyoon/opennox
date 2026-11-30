@@ -10,10 +10,7 @@ import (
 	"unsafe"
 
 	playerlib "github.com/opennox/libs/player"
-	"github.com/opennox/opennox/v1/common/memmap"
 )
-
-const quickbarStringsFile = "C:\\NoxPost\\src\\Client\\Gui\\guispell.c"
 
 func quickbarText(key string, line int32) *C.wchar2_t {
 	return nox_strman_loadString_40F1D0(internCStr(key), nil, internCStr(quickbarStringsFile), line)
@@ -52,31 +49,7 @@ func nox_xxx_spellPutInBox_45DEB0(data unsafe.Pointer, spell, x, y C.int) C.int 
 
 //export nox_client_buildTrap_45E040
 func nox_client_buildTrap_45E040() {
-	row := unsafe.Pointer(nox_quickbar_trap_selected_row())
-	if row == nil {
-		return
-	}
-	var spells [4]uint32
-	count := 0
-	for i := range 3 {
-		if id := *g2qW(row, 8*uintptr(i)); id != 0 {
-			spells[count] = id
-			count++
-		}
-	}
-	const trapSpell = 34
-	if count == 0 {
-		if player := g2qPlayer(); player != nil && player.spell_lvl[trapSpell] != 0 {
-			quickbarTrapError("TrapError", 1145)
-		}
-		return
-	}
-	*memmap.PtrUint8(0x5D4594, 1049488) = 0
-	spells[count] = trapSpell
-	flag := C.char(memmap.Uint8(0x5D4594, 1047924))
-	nox_xxx_clientSendSpell_45DB20((*C.char)(unsafe.Pointer(&spells[0])), C.int(count+1), flag)
-	*memmap.PtrUint32(0x5D4594, 1047916) = 0
-	*memmap.PtrUint32(0x5D4594, 1049480) = 0
+	Nox_client_buildTrap_45E040()
 }
 
 //export nox_xxx_quickbarButtonBook_45F3F0

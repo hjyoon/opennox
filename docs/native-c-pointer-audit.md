@@ -5275,6 +5275,10 @@ Shared Go owns the original options constructor, animation callbacks, video and 
 
 Both build modes use the same typed conversion from native-width window records. The retained native widget, input, and options tests passed with cgocheck2 and checkptr, including focus restoration through the shared windows.
 
+### Quickbar keys and spell packets
+
+Shared Go owns spell and ability wire encoding, target clicks, row selection, timing gates and trap construction. Native book packet fixtures and 245 stock quickbar input cases passed. The installed-game Trap Set scenario matched all 886 reference pixels in the visible icon and verified row wrap, reserved entries and F11 visibility.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

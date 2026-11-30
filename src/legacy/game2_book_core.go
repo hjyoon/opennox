@@ -7,8 +7,6 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
-	"runtime"
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -294,49 +292,17 @@ func nox_client_invokeSpellSlot_45DA50(index C.int) {
 
 //export nox_xxx_clientStoreLastButton_45DAD0
 func nox_xxx_clientStoreLastButton_45DAD0(index C.int) {
-	*memmap.PtrUint32(0x587000, 133484) = uint32(index)
-	*game2BookU(1049540) = uint32(C.gameFrame())
-}
-
-// The transport hooks are synchronous: packet storage is never retained by C.
-var game2BookCursor = func() int32 { return int32(C.nox_xxx_guiCursor_477600()) }
-var game2BookSend = func(packet []byte) int32 {
-	result := int32(C.nox_netlist_addToMsgListCli_40EBC0(31, 0, (*C.uchar)(unsafe.Pointer(&packet[0])), C.int(len(packet))))
-	runtime.KeepAlive(packet)
-	return result
+	storeLastQuickbarButton(int32(index))
 }
 
 //export nox_xxx_clientSendAbil_45DAF0
 func nox_xxx_clientSendAbil_45DAF0(id C.int) C.int {
-	result := game2BookCursor()
-	if result != 0 {
-		return C.int(result)
-	}
-	if id == 0 {
-		return 0
-	}
-	return C.int(game2BookSend([]byte{122, byte(id)}))
+	return C.int(sendQuickbarAbility(int32(id)))
 }
 
 //export nox_xxx_clientSendSpell_45DB20
 func nox_xxx_clientSendSpell_45DB20(ids *C.char, count C.int, flag C.char) C.int {
-	result := game2BookCursor()
-	if result != 0 {
-		return C.int(result)
-	}
-	p := unsafe.Pointer(ids)
-	if *(*uint32)(p) == 0 {
-		return 0
-	}
-	packet := make([]byte, 22)
-	packet[0] = 121
-	for i := 0; i < 5; i++ {
-		if i < int(count) {
-			binary.LittleEndian.PutUint32(packet[1+4*i:], *game2BookPtr32(p, i))
-		}
-	}
-	packet[21] = byte(flag)
-	return C.int(game2BookSend(packet))
+	return C.int(sendQuickbarSpells(unsafe.Pointer(ids), int32(count), byte(flag)))
 }
 
 //export sub_45DB90
@@ -347,10 +313,7 @@ func sub_45DB90() C.int {
 
 //export nox_xxx_guiSpellTargetClickCheckSend_45DBB0
 func nox_xxx_guiSpellTargetClickCheckSend_45DBB0() {
-	if *game2BookU(1047916) != 0 {
-		nox_xxx_clientSendSpell_45DB20((*C.char)(memmap.PtrOff(0x5D4594, 1047916)), 1, C.char(*memmap.PtrUint8(0x5D4594, 1047924)))
-		*game2BookU(1047916) = 0
-	}
+	Nox_xxx_guiSpellTargetClickCheckSend_45DBB0()
 }
 
 //export nox_quickbar_selected_row

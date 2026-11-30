@@ -774,76 +774,22 @@ func sub_4604E0() C.int { return C.int(memmap.Uint8(0x5D4594, 1048140)) }
 
 //export nox_client_spellSetNext_4604F0
 func nox_client_spellSetNext_4604F0() C.int {
-	result := C.int(memmap.Uint32(0x5D4594, 1049476))
-	if result == 0 {
-		result = C.int(quickbarControls.expanded)
-		if result == 0 {
-			result = C.nox_xxx_get_57AF20()
-			if result == 0 {
-				C.nox_xxx_clientStoreLastButton_45DAD0(-1)
-				row := nox_xxx_buttonsGetSelectedRow_45E180() + 1
-				if row > 4 {
-					row = 0
-				}
-				result = nox_xxx_clientUpdateButtonRow_45E110(row)
-			}
-		}
-	}
-	return result
+	return C.int(stepQuickbarRow(1))
 }
 
 //export nox_client_spellSetPrev_460540
 func nox_client_spellSetPrev_460540() C.int {
-	result := C.int(memmap.Uint32(0x5D4594, 1049476))
-	if result == 0 {
-		result = C.int(quickbarControls.expanded)
-		if result == 0 {
-			result = C.nox_xxx_get_57AF20()
-			if result == 0 {
-				C.nox_xxx_clientStoreLastButton_45DAD0(-1)
-				row := nox_xxx_buttonsGetSelectedRow_45E180() - 1
-				if row < 0 {
-					row = 4
-				}
-				result = nox_xxx_clientUpdateButtonRow_45E110(row)
-			}
-		}
-	}
-	return result
+	return C.int(stepQuickbarRow(-1))
 }
 
 //export nox_client_spellSetSelect_460590
 func nox_client_spellSetSelect_460590() {
-	if memmap.Uint32(0x5D4594, 1049476) != 0 || quickbarControls.expanded != 0 {
-		return
-	}
-	data := g2qMain()
-	if data == nil {
-		return
-	}
-	var row uint32
-	if bool(C.nox_xxx_checkKeybTimeout_4160F0(7, C.gameFPS()>>1)) {
-		*memmap.PtrUint32(0x5D4594, 1049712) = 0
-	} else {
-		p := memmap.PtrUint32(0x5D4594, 1049712)
-		*p++
-		row = *p
-		if int32(*p) >= 5 {
-			row = 4
-		}
-	}
-	*g2qB(data, 200) = byte(row)
-	g2qMirror(data)
-	C.nox_xxx_setKeybTimeout_4160D0(7)
-	g2qSound(798, 100)
-	nox_xxx_updateSpellIcons_45DDF0(data)
+	Nox_client_spellSetSelect_460590()
 }
 
 //export sub_460630
 func sub_460630() {
-	if memmap.Uint32(0x5D4594, 1049476) == 0 {
-		*memmap.PtrUint32(0x5D4594, 1049492) = uint32(C.nox_xxx_bookGet_430B40_get_mouse_prev_seq())
-	}
+	Sub_460630()
 }
 
 //export nox_xxx_guiSpell_460650

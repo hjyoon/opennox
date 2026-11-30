@@ -54,10 +54,6 @@ func nox_client_parseConfigHotkeysLine_42CF50(a1 *C.char) int32 {
 	return int32(Nox_client_parseConfigHotkeysLine_42CF50(GoString(a1)))
 }
 
-func Nox_xxx_guiSpellTargetClickCheckSend_45DBB0() {
-	C.nox_xxx_guiSpellTargetClickCheckSend_45DBB0()
-}
-
 func Nox_xxx_packetGetMarshall_476F40() uint32 {
 	return uint32(nox_xxx_packetGetMarshall_476F40())
 }
@@ -148,28 +144,8 @@ func Nox_client_quickCurePoisonPotion_472260() {
 	C.nox_client_quickCurePoisonPotion_472260()
 }
 
-func Nox_client_spellSetNext_4604F0() {
-	C.nox_client_spellSetNext_4604F0()
-}
-
-func Nox_client_spellSetPrev_460540() {
-	C.nox_client_spellSetPrev_460540()
-}
-
-func Nox_client_spellSetSelect_460590() {
-	C.nox_client_spellSetSelect_460590()
-}
-
-func Nox_client_buildTrap_45E040() {
-	nox_client_buildTrap_45E040()
-}
-
 func Nox_xxx_guiServerOptsLoad_457500() {
 	C.nox_xxx_guiServerOptsLoad_457500()
-}
-
-func Sub_460630() {
-	C.sub_460630()
 }
 
 //export nox_xxx_guiCursor_477600

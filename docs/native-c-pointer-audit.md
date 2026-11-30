@@ -5631,6 +5631,10 @@ The shared tab callbacks retain active child teardown, native image handles, loc
 
 The Go lists preserve native item titles, visibility, control geometry, signed weapon masks and armor masks. The installed Weapons and Armor panels matched the baseline images byte for byte.
 
+### Spell filter rows and masks
+
+The shared filter preserves class and title rows, callback ordering, FlagBall and internet restrictions, and native spell bit operations. Strict spell mask cases passed and the installed Spells panel was byte-identical.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

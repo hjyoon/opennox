@@ -1,0 +1,222 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/libs/spell"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+const serverSpellFilterStrings = `C:\NoxPost\src\client\Gui\ServOpts\spelllst.c`
+
+var serverSpellFilterProcC, serverSpellFilterDrawC unsafe.Pointer
+
+func openServerSpellFilter(parent *gui.Window) *gui.Window {
+	initializer := serverSpellFilterEvent
+	if serverSpellFilterProcC != nil {
+		initializer = gui.WrapFuncC(serverSpellFilterProcC)
+	}
+	root := Nox_new_window_from_file("spelllst.wnd", initializer)
+	serverWindows.spellFilter = root
+	if root == nil {
+		return nil
+	}
+	if serverSpellFilterProcC != nil {
+		root.SetFunc94C(serverSpellFilterProcC)
+	}
+	root.AddCleanup(func() {
+		if serverWindows.spellFilter == root {
+			serverWindows.spellFilter, serverWindows.spellNames, serverWindows.spellClasses = nil, nil, nil
+		}
+	})
+	if serverSpellFilterDrawC != nil {
+		root.SetDrawC(serverSpellFilterDrawC)
+	} else {
+		root.SetDraw(drawServerFilter)
+	}
+	root.SetParent(parent)
+	root.DrawData().Window = parent
+	if parent == nil {
+		root.DrawData().Window = root
+	}
+	names, classes := root.ChildByID(1110), root.ChildByID(1112)
+	serverWindows.spellNames, serverWindows.spellClasses = names, classes
+	if names == nil || classes == nil {
+		destroyClientWindow(root)
+		serverWindows.spellFilter, serverWindows.spellNames, serverWindows.spellClasses = nil, nil, nil
+		return nil
+	}
+	layoutServerSpellFilter()
+	ownedServerWindowEvent(names, 16399, 0, 0)
+	ownedServerWindowEvent(classes, 16399, 0, 0)
+	appendServerSpellRows(names, classes)
+	up, down := root.ChildByID(1113), root.ChildByID(1114)
+	ownedServerWindowText(names, 16408, up.C(), 0)
+	ownedServerWindowText(classes, 16408, up.C(), 0)
+	ownedServerWindowText(names, 16409, down.C(), 0)
+	ownedServerWindowText(classes, 16409, down.C(), 0)
+	gameSettingsSpellMask454040(memmap.PtrUint32(0x5D4594, 1045488))
+	refreshServerSpellFilter454120()
+	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) {
+		enableServerOptionRange(root, 1115, 1133, false)
+	}
+	return serverWindows.spellFilter
+}
+
+func appendServerSpellRows(names, classes *gui.Window) {
+	spells := &GetServer().S().Spells
+	for id := spell.ID(1); id < 137; id++ {
+		if !spells.DefByInd(id).IsValid() {
+			continue
+		}
+		flags := uint32(spells.Flags(id))
+		if flags&0x15000 != 0 || flags&0x7000000 == 0 {
+			continue
+		}
+		var key string
+		switch {
+		case flags&0x1000000 != 0 || flags&0x6000000 == 0x6000000:
+			key = "Common"
+		case flags&0x2000000 != 0:
+			key = "SpellWizard"
+		default:
+			key = "SpellConjurer"
+		}
+		var title [64]uint16
+		appendLegacyWide(&title[0], loadLocalizedString(key, serverSpellFilterStrings))
+		ownedServerWindowText(classes, 16397, unsafe.Pointer(&title[0]), ^uintptr(0))
+		clear(title[:])
+		raw := spellTitleWide(int(id))
+		for i := 0; i < len(title)-1; i++ {
+			unit := *(*uint16)(unsafe.Add(unsafe.Pointer(raw), 2*uintptr(i)))
+			if unit == 0 {
+				break
+			}
+			title[i] = unit
+		}
+		ownedServerWindowText(names, 16397, unsafe.Pointer(&title[0]), ^uintptr(0))
+	}
+}
+
+func layoutServerSpellFilter() *gui.Window {
+	root, names, classes := serverWindows.spellFilter, serverWindows.spellNames, serverWindows.spellClasses
+	if root == nil || names == nil || classes == nil {
+		return nil
+	}
+	return layoutServerFilterLists(root, names, classes, 1120)
+}
+
+func scrollServerSpellFilter(names, classes, control *gui.Window) {
+	ownedServerWindowText(names, 0x4000, control.C(), 0)
+	ownedServerWindowText(classes, 0x4000, control.C(), 0)
+	refreshServerSpellFilter454120()
+}
+
+func serverSpellUnavailableInFlagBall(settings *server.Settings2, id int32) bool {
+	const wall = 132
+	return id == wall && (noxflags.HasGame(noxflags.GameModeFlagBall) ||
+		settings != nil && noxflags.GameFlag(settings.Field52).Has(noxflags.GameModeFlagBall))
+}
+
+func setAllServerSpellFilters(names *gui.Window, enabled bool) {
+	data := (*gui.ScrollListBoxData)(names.WidgetData)
+	settings := (*server.Settings2)(sub4165B0Native())
+	mask := memmap.PtrT[server.Settings3](0x5D4594, 1045488)
+	if items := g2ServerItems(data); items != nil {
+		for i := range int(data.Field_11_0) {
+			if items[i].Text[0] == 0 {
+				continue
+			}
+			id := int32(GetServer().S().Spells.ByTitle(alloc.GoString16(&items[i].Text[0])))
+			if id != 0 && (!enabled || !serverSpellUnavailableInFlagBall(settings, id)) {
+				setMapRuleSpellBit(unsafe.Pointer(mask), id, enabled)
+			}
+		}
+	}
+	if serverNetworkMode != 0 {
+		var online server.Settings2
+		readMapRuleDefaults(&online, nil, nil, ruleSourceInternet, 6128)
+		for i := range mask.Vals {
+			mask.Vals[i] &= online.Field24.Vals[i]
+		}
+	}
+	refreshServerSpellFilter454120()
+	Sub_459D50(1)
+}
+
+func serverSpellFilterNotice(root, control *gui.Window, key string) {
+	control.DrawData().Field0 ^= 4
+	message := alloc.GoString16(loadLocalizedString(key, serverSpellFilterStrings))
+	caption := alloc.GoString16(loadLocalizedString("Notice", serverSpellFilterStrings))
+	Nox_xxx_dialogMsgBoxCreate_449A10(root, caption, message, gui.DialogFlags(33), nil, nil)
+	Sub_44A360(1)
+}
+
+func setServerSpellFilter(root, names, control *gui.Window, row int) {
+	data := (*gui.ScrollListBoxData)(names.WidgetData)
+	index := g2ServerFirstVisible(data) + row
+	items := g2ServerItems(data)
+	if data == nil || items == nil || index < 0 || index >= int(data.Field_11_0) || items[index].Text[0] == 0 {
+		Sub_459D50(1)
+		return
+	}
+	id := int32(GetServer().S().Spells.ByTitle(alloc.GoString16(&items[index].Text[0])))
+	if id == 0 {
+		Sub_459D50(1)
+		return
+	}
+	if serverNetworkMode != 0 {
+		var online server.Settings2
+		readMapRuleDefaults(&online, nil, nil, ruleSourceInternet, 6128)
+		if !serverSpellFilterHas(unsafe.Pointer(&online.Field24), id) {
+			serverSpellFilterNotice(root, control, "NotInternet")
+			return
+		}
+	}
+	if serverSpellUnavailableInFlagBall((*server.Settings2)(sub4165B0Native()), id) {
+		serverSpellFilterNotice(root, control, "plyrspel.c:Illegal")
+		return
+	}
+	setMapRuleSpellBit(memmap.PtrOff(0x5D4594, 1045488), id, control.DrawData().Field0&4 == 0)
+	Sub_459D50(1)
+}
+
+func serverSpellFilterEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	if code := event.EventCode(); code == 0x4000 || code == 16391 {
+		first, _ := event.EventArgsC()
+		handleServerSpellFilter(code, AsWindowP(alloc.PointerFromNativeWord(first)))
+	}
+	return gui.RawEventResp(0)
+}
+
+func handleServerSpellFilter(event int, control *gui.Window) {
+	root, names, classes := serverWindows.spellFilter, serverWindows.spellNames, serverWindows.spellClasses
+	if root == nil || names == nil || classes == nil || control == nil {
+		return
+	}
+	switch event {
+	case 0x4000:
+		if control == root.ChildByID(1113) || control == root.ChildByID(1114) {
+			scrollServerSpellFilter(names, classes, control)
+		}
+	case 16391:
+		id := control.ID()
+		switch id {
+		case 1113, 1114:
+			scrollServerSpellFilter(names, classes, control)
+			return
+		case 1115, 1116:
+			setAllServerSpellFilters(names, id == 1115)
+		default:
+			if id >= 1120 && id <= 1133 {
+				setServerSpellFilter(root, names, control, int(id-1120))
+			}
+		}
+		Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
+	}
+}

@@ -70,32 +70,11 @@ func sub_4536B0(p *C.uint32_t) C.int { return C.int(gameSettingsWeaponMask4536B0
 func sub_453710() C.int { return C.int(gameSettingsEquipmentAllowed453710()) }
 
 //export sub_453B00
-func sub_453B00() *C.nox_window {
-	w, other, root := serverSharedWindows.spell_names, serverSharedWindows.spell_classes, serverSharedWindows.spell_filter
-	if w == nil || other == nil || root == nil {
-		return nil
-	}
-	h := C.int(nox_xxx_guiFontHeightMB_43F320(w.draw_data.font)) + 1
-	sub_46AB20(w, C.int(w.width), 15*h+2)
-	sub_46AB20(other, C.int(other.width), 15*h+2)
-	y := w.off_y + C.intptr_t(h) + 2
-	var last *C.nox_window
-	for id := 1120; id < 1134; id++ {
-		last = g2ServerChild(root, id)
-		if last != nil {
-			last.off_y = y
-		}
-		y += C.intptr_t(h)
-	}
-	return last
-}
+func sub_453B00() *C.nox_window { return (*C.nox_window)(layoutServerSpellFilter().C()) }
 
 //export sub_453B80
 func sub_453B80(w *C.nox_window, d *C.nox_window_data) C.int {
-	if w == nil || d == nil {
-		return 0
-	}
-	return g2ServerDrawBackground(w, d, true)
+	return C.int(drawServerFilter(asWindow(w), asWindowData(d)))
 }
 
 //export sub_453F70

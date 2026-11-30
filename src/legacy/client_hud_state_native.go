@@ -9,11 +9,6 @@ package legacy
 */
 import "C"
 
-import (
-	"github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
-)
-
 //export sub_42EB90
 func sub_42EB90(value C.int) C.int {
 	Sub_42EB90(int(value))
@@ -26,36 +21,10 @@ func sub_42EBA0() C.int {
 }
 
 //export sub_436550
-func sub_436550() C.int {
-	blocked := sub_459DA0() != 0 || nox_gui_xxx_check_446360() != 0 || sub_49CB40() != 0 ||
-		sub_49C810() != 0 || sub_446950() != 0 || sub_4706A0() != 0 || nox_gui_console_flagXxx_451410() != 0
-	frame := gameFrame()
-	if !blocked && gameFrame() != 2 {
-		return C.int(bool2int(gameFrame()-memmap.Uint32(0x5D4594, 811920) == 1))
-	}
-	*memmap.PtrUint32(0x5D4594, 811920) = frame
-	return 1
-}
+func sub_436550() C.int { return C.int(bool2int(clientOverlayInProgress())) }
 
 //export sub_437100
-func sub_437100() {
-	show := nox_client_getRenderGUI()
-	state := memmap.PtrInt32(0x5D4594, 811064)
-	if *state == show || noxflags.HasEngine(noxflags.EngineNoRendering) {
-		return
-	}
-	*state = show
-	C.sub_4721A0(C.int(show))
-	sub_460EA0(C.int(show))
-	C.nox_window_set_visible_unk5(C.int(show))
-	sub_45D500(C.int(show))
-	sub_455A00(C.int(show))
-	sub_455F10(C.int(show))
-	sub_4706C0(show)
-	if show == 0 {
-		sub_478000()
-	}
-}
+func sub_437100() { Sub_437100() }
 
 //export nox_xxx_playerAnimCheck_4372B0
 func nox_xxx_playerAnimCheck_4372B0() C.int { return C.int(Nox_xxx_playerAnimCheck_4372B0()) }

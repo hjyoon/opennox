@@ -6023,6 +6023,10 @@ The shared renderer retains expiration checks, ring traversal, UTF-16 text, shad
 
 The shared renderer keeps the native wall, door, team and marker ordering and viewport clipping. The installed game exercised nine marker positions, produced 381 changed pixels inside the minimap and zero outside, and restored the previous state. The captured frame was byte-identical to the prior native build.
 
+### Client overlay state, dialog and map labels
+
+The typed overlay path preserves pause and menu guards, multiplayer HUD rules, line wrapping and the original font and display coordinates. The installed Go-only client exercised solo briefing and dialogue, dedicated multiplayer and all six sentry cases. Both Warrior minimap captures matched the previous native product.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

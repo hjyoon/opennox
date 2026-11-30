@@ -37,22 +37,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Nox_xxx_clientDrawAll_436100_draw_A() {
-	nox_xxx_clientDrawAll_436100_draw_A()
-}
-
-func Nox_xxx_clientDrawAll_436100_draw_B() {
-	nox_xxx_clientDrawAll_436100_draw_B()
-}
-
-func Sub_436F50() {
-	sub_436F50()
-}
-
-func Sub_437100() {
-	sub_437100()
-}
-
 func Nox_xxx_drawAllMB_475810_draw_B(vp *noxrender.Viewport) int {
 	return int(nox_xxx_drawAllMB_475810_draw_B((*nox_draw_viewport_t)(vp.C())))
 }

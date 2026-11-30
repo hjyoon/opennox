@@ -147,6 +147,10 @@ func guiOptsBackProc(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 						v4 := strMan.GetStringInFile("GUIQuit.c:ReallyQuitTitle", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
 						NewDialogWindow(guiOptsBack, v4, v6, 56, sub_4A19D0, nil)
 					} else {
+						if noxClient.GameGetStateCode() == westwoodOnlineState {
+							backFromWestwoodOnline()
+							return gui.RawEventResp(1)
+						}
 						if sub4D6F30() {
 							sub_4D6F90(2)
 						}
@@ -436,6 +440,8 @@ func sub4A18E0(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if !sub44A4A0() {
 			if noxClient.GameGetStateCode() == client.StateServerList {
 				sub_4373A0()
+			} else if noxClient.GameGetStateCode() == westwoodOnlineState {
+				backFromWestwoodOnline()
 			} else if noxClient.GameGetStateCode() == client.StateMainMenu {
 				v6 := strMan.GetStringInFile("GUIQuit.c:ReallyQuitMessage", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
 				v5 := strMan.GetStringInFile("GUIQuit.c:ReallyQuitTitle", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")

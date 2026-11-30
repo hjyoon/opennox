@@ -868,6 +868,7 @@ func noxGameShowGameSelNative() int {
 	sub4A24C0(true)
 	sub_4A1BE0(0)
 	gui.SetAnimGlobalState(gui.AnimInDone)
+	gui.FocusMainBg()
 	// GAME.EXE 4379F0 handles request 1 by entering create mode, setting
 	// Quest mode, and clicking map region (408, 239). The native host path
 	// performs those same steps and chooses the Quest character picker.
@@ -1007,6 +1008,13 @@ func closeNoxWorldToPreviousMenu() {
 	sub4A24C0(true)
 	sub_4A1BE0(1)
 	gui.SetAnimGlobalState(gui.AnimInDone)
+	if noxClient.GameGetStateCode() == westwoodOnlineState {
+		if noxClient.GameStateSwitch() {
+			clientPlaySoundSpecial(sound.SoundShellClick, 100)
+			return
+		}
+		noxClient.GamePopState()
+	}
 	if noxClient.GameGetStateCode() == connectionState4AA270 {
 		if memmap.Uint32(0x5D4594, 1556104) != 2 && noxClient.GameStateSwitch() {
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)

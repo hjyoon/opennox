@@ -13,6 +13,7 @@ var (
 	animList        *Anim
 	animGlobalState AnimState
 	animationProcs  = make(map[unsafe.Pointer]func() int32)
+	animDoneOut     = make(map[*Anim]func())
 )
 
 // RegisterAnimationProcC associates a legacy signed-int animation callback
@@ -122,7 +123,13 @@ func (a *Anim) Free() {
 	} else {
 		animList = a.next
 	}
+	delete(animDoneOut, a)
 	alloc.Free(a)
+}
+
+// SetDoneOut sets a Go completion callback without changing the animation ABI.
+func (a *Anim) SetDoneOut(fn func()) {
+	animDoneOut[a] = fn
 }
 
 func (a *Anim) State() AnimState {
@@ -184,7 +191,9 @@ func (a *Anim) doOut() {
 	if maxed == 2 {
 		a.SetState(AnimOutDone)
 		SetAnimGlobalState(AnimOutDone)
-		if a.FncDoneOutPtr != nil {
+		if fn := animDoneOut[a]; fn != nil {
+			fn()
+		} else if a.FncDoneOutPtr != nil {
 			CallAnimationProc(a.FncDoneOutPtr)
 		}
 	}

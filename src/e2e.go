@@ -9614,6 +9614,10 @@ func (sc *e2eScenario) Load(path string) {
 				return st != nil && st.top.State() == gui.AnimInDone && st.bottom.State() == gui.AnimInDone
 			}, nil)
 			sc.ClickSlowLeft(512, 318, "choose Westwood Online")
+			sc.addWhen(0, "wait for Westwood Online login screen", 120, func() bool {
+				return winWestwoodOnline != nil && winWestwoodOnline.anim.State() == gui.AnimInDone
+			}, nil)
+			sc.ClickSlowLeft(202, 624, "open the online server list")
 		case "click":
 			if dt != 0 {
 				sc.Wait(dt, "")

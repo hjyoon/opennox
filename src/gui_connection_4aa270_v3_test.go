@@ -28,7 +28,7 @@ type connectionFixture4AA270 struct {
 	solo     bool
 	events   []string
 	sounds   []sound.ID
-	routes   []bool
+	routes   []string
 	back     int
 	next     int
 }
@@ -85,7 +85,14 @@ func newConnectionFixture4AA270(t *testing.T) *connectionFixture4AA270 {
 				t.Errorf("volume=%d, want 100", volume)
 			}
 		},
-		selectOnline: func(online bool) { f.routes = append(f.routes, online) },
+		selectLAN: func() { f.routes = append(f.routes, "LAN") },
+		showOnline: func() {
+			f.routes = append(f.routes, "WOL")
+			f.next++
+			if winConnection4AA270 != nil || gui.FindAnimForStateID(connectionState4AA270) != nil || !f.root.Flags.Has(gui.StatusDestroyed) {
+				t.Error("Westwood Online opened before the selector was released")
+			}
+		},
 	}
 	legacy.NoxGameShowGameSelNative = func() int {
 		f.next++
@@ -248,13 +255,21 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 			st := winConnection4AA270
 			switch tc.want {
 			case "LAN", "WOL":
-				if st.top.State() != gui.AnimOut || st.bottom.State() != gui.AnimOut || st.top.Func13Ptr != legacy.Get_nox_game_showGameSel_4379F0() {
-					t.Fatal("automatic route did not start the browser transition during slide-in")
+				if st.top.State() != gui.AnimOut || st.bottom.State() != gui.AnimOut {
+					t.Fatal("automatic route did not start the transition during slide-in")
 				}
-				if want := []bool{tc.want == "WOL"}; !reflect.DeepEqual(f.routes, want) {
-					t.Fatalf("online routes=%v, want %v", f.routes, want)
+				mode := uint32(2)
+				if tc.want == "WOL" {
+					if !st.openOnline || st.top.Func13Ptr != nil || len(f.routes) != 0 {
+						t.Fatal("WOL should queue the login screen without starting server discovery")
+					}
+				} else {
+					mode = 0
+					if st.openOnline || st.top.Func13Ptr != legacy.Get_nox_game_showGameSel_4379F0() || !reflect.DeepEqual(f.routes, []string{"LAN"}) {
+						t.Fatal("LAN should queue the native browser")
+					}
 				}
-				if connectionMode43AF50 != 0 || legacy.Get_dword_5d4594_2650652() != 0 || noxflags.HasGame(noxflags.GameFlag25) {
+				if connectionMode43AF50 != mode || legacy.Get_dword_5d4594_2650652() != 0 || noxflags.HasGame(noxflags.GameFlag25) {
 					t.Fatal("browser transport mode or flag cleanup differs")
 				}
 				if want := []sound.ID{sound.SoundShellSlideOut, sound.SoundShellClick}; !reflect.DeepEqual(f.sounds, want) {
@@ -265,7 +280,10 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 				}
 				gui.AnimTick()
 				if f.next != 1 || winConnection4AA270 != nil {
-					t.Fatal("C animation completion did not invoke network entry once")
+					t.Fatal("animation completion did not invoke the selected screen once")
+				}
+				if !reflect.DeepEqual(f.routes, []string{tc.want}) {
+					t.Fatalf("completed routes=%v, want %s", f.routes, tc.want)
 				}
 				gui.AnimTick()
 				if f.next != 1 {
@@ -319,6 +337,32 @@ func TestConnectionSelector4AA270ClickGuard(t *testing.T) {
 				t.Fatal("click feedback missing")
 			}
 		})
+	}
+}
+
+func TestConnectionSelector4AA270WestwoodOnlineClick(t *testing.T) {
+	f := newConnectionFixture4AA270(t)
+	if showConnection4AA270(f.services) != 1 {
+		t.Fatal("entry failed")
+	}
+	wol := &WindowEvent0x4007{Win: f.root.ChildByID(411)}
+	f.root.Func94(wol)
+	if winConnection4AA270.openOnline {
+		t.Fatal("Westwood Online click was accepted during slide-in")
+	}
+	for range 12 {
+		gui.AnimTick()
+	}
+	f.root.Func94(wol)
+	f.root.Func94(&WindowEvent0x4007{Win: f.root.ChildByID(421)})
+	if !winConnection4AA270.openOnline || f.next != 0 || len(f.routes) != 0 {
+		t.Fatal("Westwood Online should wait for the selector to finish sliding out")
+	}
+	for range 6 {
+		gui.AnimTick()
+	}
+	if winConnection4AA270 != nil || f.next != 1 || !reflect.DeepEqual(f.routes, []string{"WOL"}) {
+		t.Fatalf("Westwood Online click opened the wrong route: %v", f.routes)
 	}
 }
 

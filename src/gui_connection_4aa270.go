@@ -33,13 +33,15 @@ type connectionServices4AA270 struct {
 	solo          func() bool
 	request       func() uint32
 	playSound     func(sound.ID, int)
-	selectOnline  func(bool)
+	selectLAN     func()
+	showOnline    func()
 }
 
 type connectionScreen4AA270 struct {
 	root        *gui.Window
 	top, bottom *gui.Anim
 	services    connectionServices4AA270
+	openOnline  bool
 }
 
 func init() {
@@ -74,8 +76,13 @@ func noxGameShowConnection4AA270() int {
 		solo:       sub4D6F30,
 		request:    func() uint32 { return memmap.Uint32(0x5D4594, 1556104) },
 		playSound:  clientPlaySoundSpecial,
-		selectOnline: func(online bool) {
-			noxServer.Announce = online
+		selectLAN: func() {
+			noxServer.Announce = false
+		},
+		showOnline: func() {
+			if !showWestwoodOnline() {
+				openWestwoodOnlineServers()
+			}
 		},
 	})
 }
@@ -143,7 +150,9 @@ func connectionOutDone4AA490() int {
 	next := st.top.Func13Ptr
 	winConnection4AA270 = nil
 	st.free()
-	if next != nil {
+	if st.openOnline {
+		st.services.showOnline()
+	} else if next != nil {
 		gui.CallAnimationProc(next)
 	}
 	return 1
@@ -166,15 +175,18 @@ func (st *connectionScreen4AA270) proc4AA4D0(_ *gui.Window, ev gui.WindowEvent) 
 		if st.top == nil || ev.Win == nil {
 			return nil
 		}
-		if st.top.State() == gui.AnimInDone || st.services.flags().Has(noxflags.GameFlag26) || st.services.solo() {
+		if state := st.top.State(); state == gui.AnimInDone ||
+			state == gui.AnimIn && (st.services.flags().Has(noxflags.GameFlag26) || st.services.solo()) {
 			switch id := ev.Win.ID(); id {
 			case 411, 421: // Westwood Online and Network
 				connectionOutStart4AA450()
-				st.top.Func13Ptr = legacy.Get_nox_game_showGameSel_4379F0()
-				// Both choices use the native browser and game transport.
-				// Public discovery and advertisement follow the chosen button.
-				st.services.setMode(0)
-				st.services.selectOnline(id == 411)
+				if id == 411 {
+					st.openOnline = true
+				} else {
+					st.top.Func13Ptr = legacy.Get_nox_game_showGameSel_4379F0()
+					st.services.setMode(0)
+					st.services.selectLAN()
+				}
 				noxflags.UnsetGame(noxflags.GameFlag25)
 			}
 		}

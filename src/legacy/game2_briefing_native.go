@@ -179,11 +179,7 @@ func sub_450960(a, b *C.nox_cgo_const_void) C.int {
 
 //export sub_450AD0
 func sub_450AD0(image *C.nox_video_bag_image_t) *C.nox_video_bag_image_t {
-	if image == nil {
-		image = (*C.nox_video_bag_image_t)(loadBriefingImage("WarriorChapterBegin8"))
-	}
-	*memmap.PtrPtr(0x5D4594, 832460) = unsafe.Pointer(image)
-	return image
+	return (*C.nox_video_bag_image_t)(setQuestBriefingImage(unsafe.Pointer(image)))
 }
 
 //export sub_450AF0

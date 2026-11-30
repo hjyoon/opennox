@@ -5907,6 +5907,10 @@ The Go detail panel preserves packed masks, stock positioning, image handles and
 
 The shared popup preserves stock hit order, child slots, formatting and native callbacks. The nearby native C reference tests and installed LAN browser path passed.
 
+### Quest briefing and score wire records
+
+The Go handlers preserve the three original record lengths, fixed fields and localized service calls. Strict adapter tests passed. Installed Quest displayed and dismissed the post-exit stage score before continuing on the destination map.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

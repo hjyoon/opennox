@@ -1,0 +1,125 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func setQuestBriefingImage(image unsafe.Pointer) unsafe.Pointer {
+	if image == nil {
+		image = loadBriefingImage("WarriorChapterBegin8")
+	}
+	*memmap.PtrPtr(0x5D4594, 832460) = image
+	return image
+}
+
+func questStartBriefingStatePtr450A30() *uint32 {
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_832480))
+}
+
+func questStartBriefingNativeHooks450A30() questStartBriefingHooks450A30[*byte, unsafe.Pointer, unsafe.Pointer] {
+	return questStartBriefingHooks450A30[*byte, unsafe.Pointer, unsafe.Pointer]{
+		storeState:     func(v uint32) { *questStartBriefingStatePtr450A30() = v },
+		resetParticles: func() { Nox_client_resetScreenParticles_431510() },
+		hideBook:       func(v int32) int32 { return int32(Nox_xxx_bookHideMB_45ACA0(int(v))) },
+		prepare:        Sub_446780,
+		offset:         func(p *byte, off uintptr) *byte { return (*byte)(unsafe.Add(unsafe.Pointer(p), off)) },
+		loadImage: func(name *byte) unsafe.Pointer {
+			return loadBriefingImage(alloc.GoString(name))
+		},
+		setImage: func(image unsafe.Pointer) { setQuestBriefingImage(image) },
+		// Preserve the original unbounded NUL scan, not a capped 32-byte field.
+		stringLength: func(key *byte) uintptr { return uintptr(alloc.StrLen(key)) },
+		loadText: func(key *byte, source string, _ int32) unsafe.Pointer {
+			return unsafe.Pointer(loadLocalizedString(alloc.GoString(key), source))
+		},
+		// This is the address of an inline empty UTF-16 string, not a pointer slot.
+		emptyText: func() unsafe.Pointer { return memmap.Ptr(0x5D4594 + 832548) },
+		setText:   func(text unsafe.Pointer) { *memmap.PtrPtr(0x5D4594, 832464) = text },
+		stage: func(packet *byte) uint16 {
+			return binary.LittleEndian.Uint16(unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(packet), 2)), 2))
+		},
+		setStage: func(stage uint32) { *memmap.PtrUint32(0x5D4594, 832468) = stage },
+		lock: func(screen, mode int32, flags int8) int32 {
+			return lockClientBriefing(screen, mode, byte(flags))
+		},
+	}
+}
+
+var questStartBriefingCall450A30 = func(packet *byte, show int32) int32 {
+	return questStartBriefing450A30(packet, show, questStartBriefingNativeHooks450A30())
+}
+
+func questStageBriefingNativeHooks450980() questStageBriefingHooks450980[*byte, unsafe.Pointer, unsafe.Pointer] {
+	h := questStageBriefingHooks450980[*byte, unsafe.Pointer, unsafe.Pointer]{
+		questStartBriefingHooks450A30: questStartBriefingNativeHooks450A30(),
+		flags: func(packet *byte) uint8 {
+			return *(*byte)(unsafe.Add(unsafe.Pointer(packet), 4))
+		},
+	}
+	// Inline empty UTF-16 data, not a pointer slot and not 450A30's +832548.
+	h.emptyText = func() unsafe.Pointer { return memmap.Ptr(0x5D4594 + 832544) }
+	return h
+}
+
+var questStageBriefingCall450980 = func(packet *byte, show int32) int32 {
+	return questStageBriefing450980(packet, show, questStageBriefingNativeHooks450980())
+}
+
+func questWinNativeHooks450770() questWinHooks450770[*byte, *server.Player, *gui.Window, unsafe.Pointer, *uint16] {
+	rows := questWinRows450770()
+	return questWinHooks450770[*byte, *server.Player, *gui.Window, unsafe.Pointer, *uint16]{
+		clearRows:  func() { *rows = [6]questWinRow450770{} },
+		storeTotal: func(v uint32) { *memmap.PtrUint32(0x5D4594, 832356) = v },
+		storeStage: func(v uint32) { *memmap.PtrUint32(0x5D4594, 831228) = v },
+		read16: func(p *byte, off uintptr) uint16 {
+			return binary.LittleEndian.Uint16(unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(p), off)), 2))
+		},
+		read32: func(p *byte, off uintptr) uint32 {
+			return binary.LittleEndian.Uint32(unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(p), off)), 4))
+		},
+		lookup: func(id uint16) *server.Player {
+			return lookupPlayerByNetCode417040(uint32(id))
+		},
+		storePlayer: func(i int, p *server.Player) { rows[i].Player = p },
+		store16: func(i int, f questWinField450770, v uint16) {
+			switch f {
+			case questWinKills450770:
+				rows[i].Kills = v
+			case questWinGenerators450770:
+				rows[i].Generators = v
+			case questWinSecrets450770:
+				rows[i].Secrets = v
+			case questWinCoopSecrets450770:
+				rows[i].CoopSecrets = v
+			}
+		},
+		storeScore: func(i int, v uint32) { rows[i].Score = v },
+		sort:       questWinSortRows450770,
+		loadWidth:  func() int32 { return int32(*questWinWidthSlot450770()) },
+		storeWidth: func(v int32) { *questWinWidthSlot450770() = uint32(v) },
+		child: func(id int32) *gui.Window {
+			return legacyWindowChildByID(briefingStorage.panel, id)
+		},
+		loadText: func(key, source string, _ int32) *uint16 {
+			return loadLocalizedString(key, source)
+		},
+		font: func(w *gui.Window) unsafe.Pointer { return w.DrawData().FontC() },
+		measure: func(font unsafe.Pointer, text *uint16) int32 {
+			width, _ := briefingMeasure(font, text)
+			return width
+		},
+		lock: func(screen, mode int32, flags int8) int32 {
+			return lockClientBriefing(screen, mode, byte(flags))
+		},
+	}
+}
+
+var questWinCall450770 = func(packet *byte) int32 {
+	return questWinScreen450770(packet, questWinNativeHooks450770())
+}

@@ -5,11 +5,7 @@ package legacy
 */
 import "C"
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/client"
-)
+import "unsafe"
 
 //export nox_xxx_clientAddRayEffect_49C160
 func nox_xxx_clientAddRayEffect_49C160(packet *C.uint8_t) *C.nox_drawable {
@@ -38,17 +34,6 @@ func nox_xxx_spriteDeleteSomeList_49C4B0() {
 	Nox_xxx_spriteDeleteSomeList_49C4B0()
 }
 
-func Nox_xxx_spriteDeleteSomeList_49C4B0() {
-	count := clientTransientRayCount49BDD0()
-	for i := range count {
-		if dr := nox_client_transient_ray_at(C.size_t(i)); dr != nil {
-			GetClient().Nox_xxx_spriteDeleteStatic_45A4E0_drawable(asDrawable(dr))
-		}
-	}
-	clientTransientRayClear49BDD0()
-	sub_4C5050()
-}
-
 //export nox_xxx_sprite_49C4F0
 func nox_xxx_sprite_49C4F0() {
 	if GetClient == nil {
@@ -57,10 +42,6 @@ func nox_xxx_sprite_49C4F0() {
 	if cli := GetClient(); cli != nil {
 		cli.ClearDurationRays()
 	}
-}
-
-func ClientTransientRayContains(dr *client.Drawable) bool {
-	return dr != nil && nox_client_transient_ray_contains((*nox_drawable)(dr.C())) != 0
 }
 
 //export sub_49C520

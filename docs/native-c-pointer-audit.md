@@ -5179,6 +5179,10 @@ The shared runtime owns live typed hover and highlight pointers, local and globa
 
 The shared monster movement service uses the existing fixed-width polygon records and retains x87 unordered comparisons and callback order. Native initial, transition, and exit tests passed alongside the frozen GAME.EXE control.
 
+### Transient ray registry and orb payloads
+
+Transient ray creation, capacity, teardown and orb payload writes use shared Go drawable services. Strict native tests preserve the 96-entry capacity, full addresses above 4 GiB and endpoint and orb offsets inside the native drawable union.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

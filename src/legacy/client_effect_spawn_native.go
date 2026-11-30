@@ -20,28 +20,16 @@ import (
 
 const drawFXSource = `C:\NoxPost\src\client\Draw\Fx.c`
 
-func setOrbPayload(dr *client.Drawable, destination *[2]C.uint16_t, radius, fade, mode byte) {
-	payload := drawableEffectBytes(dr)
-	binary.LittleEndian.PutUint16(payload[:2], uint16(destination[0]))
-	binary.LittleEndian.PutUint16(payload[2:4], uint16(destination[1]))
-	payload[11], payload[12], payload[13], payload[14] = radius, fade, mode, mode
-}
-
 //export nox_client_orb_set_payload_499490
 func nox_client_orb_set_payload_499490(dr *nox_drawable, destination *C.nox_effect_const_destination, radius, fade, mode C.uint8_t) {
 	if dr != nil && destination != nil {
-		setOrbPayload(asDrawable(dr), (*[2]C.uint16_t)(unsafe.Pointer(destination)), byte(radius), byte(fade), byte(mode))
+		setOrbPayload(asDrawable(dr), (*[2]uint16)(unsafe.Pointer(destination)), byte(radius), byte(fade), byte(mode))
 	}
 }
 
 //export sub_499490
 func sub_499490(typeID C.int, route *C.uint16_t, dx, dy C.int, radius, mode C.char) {
-	points := (*[4]C.uint16_t)(unsafe.Pointer(route))
-	dr := nox_xxx_spriteLoadAdd_45A360_drawable(int32(typeID), int32(dx)+int32(points[2]), int32(dy)+int32(points[3]))
-	if dr != nil {
-		setOrbPayload(asDrawable(dr), (*[2]C.uint16_t)(unsafe.Pointer(route)), byte(radius), byte(drawFXRandom(3, 10, 138)), byte(mode))
-		nox_xxx_sprite_45A110_drawable(dr)
-	}
+	addRouteOrb(int32(typeID), (*[4]uint16)(unsafe.Pointer(route)), int32(dx), int32(dy), byte(radius), byte(mode))
 }
 
 func setManaBombOrbPayload(dr *client.Drawable, path *[4]C.short, angle uint16, reverse, fade, mode byte) {

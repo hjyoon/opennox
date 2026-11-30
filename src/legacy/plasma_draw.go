@@ -144,11 +144,6 @@ func plasmaRememberSegment(from, to *plasmaCurvePoint, lane int) byte {
 	return byte(spawnEnergyBoltSparks(x, y, 8, int32(*spark)))
 }
 
-// The endpoint fields are unaligned inside the native drawable union.
-func drawableRayPayload(d *client.Drawable) *[13]byte {
-	return (*[13]byte)(drawableEffectBytes(d)[:13])
-}
-
 func drawableRayEndpoints(ray *[13]byte) (from, to rayPoint, ok bool) {
 	source := binary.LittleEndian.Uint32(ray[5:9])
 	target := binary.LittleEndian.Uint32(ray[9:13])

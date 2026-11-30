@@ -134,10 +134,6 @@ func drawHarpoonLine(a, b game3LinePoint) int32 {
 	})
 }
 
-func drawableEffectBytes(dr *client.Drawable) *[20]byte {
-	return (*[20]byte)(unsafe.Pointer(&dr.Union))
-}
-
 type game3LinePoint struct{ x, y int32 }
 
 // game3HarpoonLines preserves the PE32 geometry and the three draw-call order.

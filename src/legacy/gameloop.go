@@ -96,9 +96,6 @@ func Sub_43DB60() {
 	C.sub_43DB60()
 }
 
-func Nox_xxx_servResetPlayers_4D23C0() {
-	nox_xxx_servResetPlayers_4D23C0()
-}
 func Sub_4137E0() {
 	C.sub_4137E0()
 }

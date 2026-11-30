@@ -1,0 +1,118 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"unsafe"
+
+	"github.com/opennox/libs/types"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func resetRoundPlayers() int32 {
+	world := GetServer().S()
+	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
+		if player.PlayerUnit == nil {
+			continue
+		}
+		setImportantRecipientMaskC(importantRecipientMaskC() &^ (1 << (uint8(player.PlayerInd) & 31)))
+		player.Field3676 = 2
+		playerMakeDefItemsCall4EF7D0(player.PlayerUnit, 1, 0)
+		player.Field2140 = 0
+		player.Lessons = 0
+	}
+	world.MapSend.Sub_51A100()
+	noxflags.UnsetGame(noxflags.GameFlag18)
+	sendGameSettings()
+	headSettingsDirty409470(0)
+	return 1
+}
+func sendGameSettings() int32 {
+	settings := (*server.Settings2)(cliGamedataNative416590(0))
+	frame := gameFrameHook()
+	flags := uint32(noxflags.GetGame())
+	subflags := uint32(headSettingsSubflags409470())
+	limit := byte(headSettingsGetLimit409470())
+	game := server.GameSettingsPacket(frame, legacyProtocolVersion, flags, subflags, limit,
+		byte(headSettingsGamedata409470(int16(settings.Field52))), sub40A180Native(int16(settings.Field52)))
+	name := alloc.GoStringS(memmap.Slice(0x5d4594, 1324)[:16])
+	details := server.GameSettingsDetailsPacket(name, settings)
+	if sub40A220Native() != 0 && (GetServer().GetFlag3592() || sub40A180Native(int16(settings.Field52)) != 0) {
+		binary.LittleEndian.PutUint32(details[45:49], uint32(sub40A230Native()))
+	}
+	const clients = int32(0x80 | server.HostPlayerIndex)
+	sendImportantPacketNative(clients, unsafe.Pointer(&game[0]), int32(len(game)), nil, 0, 1)
+	return sendImportantPacketNative(clients, unsafe.Pointer(&details[0]), int32(len(details)), nil, 0, 1)
+}
+
+func Nox_xxx_servResetPlayers_4D23C0() {
+	resetRoundPlayers()
+}
+
+func Nox_xxx_netGameSettings_4DEF00() {
+	sendGameSettings()
+}
+
+func Sub_409B80() string {
+	return alloc.GoString((*byte)(sub409B80Native()))
+}
+
+func Sub_40A250() {
+	sub40A250Native()
+}
+
+func Sub_40A970() {
+	sub40A970Native()
+}
+func Nox_xxx_math_509ED0(pos types.Pointf) int {
+	return int(server.DirFromVec(pos))
+}
+func initClientGameTime() uint64 {
+	ticks := uint64(uint32(PlatformTicks()))
+	*memmap.PtrUint64(0x5D4594, 811908) = ticks
+	return ticks
+}
+
+func Nox_xxx_initTime_435570() {
+	initClientGameTime()
+}
+func Sub_4D22B0() {
+	players := &GetServer().S().Players
+	for player := players.First(); player != nil; player = players.Next(player) {
+		unit := player.PlayerUnit
+		if unit == nil {
+			continue
+		}
+		update := (*server.PlayerUpdateData)(unit.UpdateData)
+		if update.Trade70 != nil {
+			Nox_xxx_shopCancelSession_510DC0(update.Trade70)
+		}
+		update.Trade70 = nil
+		players.Control.Player(int(player.PlayerInd)).Reset()
+		if noxflags.HasGame(noxflags.GameModeQuest) {
+			player.StoreQuestStageSecrets()
+		}
+		if !Nox_xxx_playerSetState_4FA020(player.PlayerUnit, server.PlayerState13) ||
+			!noxflags.HasGame(noxflags.GameModeCoopTeam) {
+			player.Field4700 = 0
+			keepItems := (uint32(questDefaultItemsReady4CFE00()) >> 1) & 1
+			restoreStats := !Nox_xxx_gameIsSwitchToSolo_4DB240()
+			playerMakeDefItemsCall4EF7D0(player.PlayerUnit, int32(bool2int(restoreStats)), int32(keepItems))
+		}
+		if uint32(player.Field3680)&0x20 != 0 {
+			Nox_xxx_playerLeaveObserver_0_4E6AA0(player)
+			Nox_xxx_playerCameraUnlock_4E6040(player.PlayerUnit)
+		}
+		unit = player.PlayerUnit
+		unit.Field34 = gameFrameHook()
+	}
+}
+
+func Sub_500510(value string) {
+	slot := memmap.Slice(questJournalMemoryBase5009B0, questJournalMapNameOffset5009B0)
+	slot = slot[:questJournalScratchOffset5009B0-questJournalMapNameOffset5009B0]
+	alloc.StrCopy(slot, value)
+}

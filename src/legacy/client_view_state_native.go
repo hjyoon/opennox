@@ -56,11 +56,7 @@ func nox_xxx_getHostInfoPtr_431770() *C.char {
 }
 
 //export nox_xxx_initTime_435570
-func nox_xxx_initTime_435570() C.longlong {
-	ticks := uint64(nox_platform_get_ticks())
-	*memmap.PtrUint64(0x5D4594, 811908) = ticks
-	return C.longlong(ticks)
-}
+func nox_xxx_initTime_435570() C.longlong { return C.longlong(initClientGameTime()) }
 
 //export sub_435690
 func sub_435690(dst *C.uint32_t) *C.uint32_t {

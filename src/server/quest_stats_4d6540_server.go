@@ -118,3 +118,9 @@ func (s *Server) SendQuestStats4D6770(recipient ntype.PlayerInd, questCounter ui
 	}
 	return s.NetSendPacketXxx1(int(recipient), packet[:], nil, 1)
 }
+
+func (p *Player) StoreQuestStageSecrets() {
+	count := p.field4676
+	p.field4676 = 0
+	p.field4680 = count
+}

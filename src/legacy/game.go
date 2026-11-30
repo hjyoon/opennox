@@ -367,9 +367,7 @@ func Sub_445450() {
 func Sub_45DB90() {
 	C.sub_45DB90()
 }
-func Nox_xxx_initTime_435570() {
-	nox_xxx_initTime_435570()
-}
+
 func Nox_xxx_allocArrayHealthChanges_49A5F0() int {
 	return int(C.nox_xxx_allocArrayHealthChanges_49A5F0())
 }
@@ -397,15 +395,11 @@ func Nox_xxx_cliPrepareGameplay2_4721D0() {
 func Sub_4951C0() {
 	sub_4951C0()
 }
-func Nox_xxx_netGameSettings_4DEF00() {
-	nox_xxx_netGameSettings_4DEF00()
-}
+
 func Sub_46DCC0() {
 	sub_46DCC0()
 }
-func Sub_409B80() string {
-	return GoString(C.sub_409B80())
-}
+
 func Sub_4573B0() {
 	C.sub_4573B0()
 }
@@ -510,21 +504,15 @@ func Sub_4AB260() int {
 func Sub_4C3390() int {
 	return int(sub_4C3390())
 }
-func Sub_4D22B0() {
-	sub_4D22B0()
-}
+
 func Sub_459870() unsafe.Pointer {
 	return unsafe.Pointer(C.sub_459870())
 }
-func Sub_40A250() {
-	C.sub_40A250()
-}
+
 func Sub_4D2160() {
 	sub_4D2160()
 }
-func Sub_40A970() {
-	C.sub_40A970()
-}
+
 func Nox_gui_itemAmount_free_4C03E0() {
 	C.nox_gui_itemAmount_free_4C03E0()
 }
@@ -611,9 +599,7 @@ func Sub_455F10(a1 int) {
 func Nox_xxx_mapFindPlayerStart_4F7AB0(a2 *server.Object) types.Pointf {
 	return GetServer().S().MapFindPlayerStart4F7AB0(a2)
 }
-func Sub_500510(a1 string) {
-	sub_500510((*C.nox_cgo_const_char)(internCStr(a1)))
-}
+
 func Sub_57A1E0(a1 *server.Settings2, a2 string, a3 unsafe.Pointer, a4 int, a5 noxflags.GameFlag) {
 	readMapRuleDefaults57A1E0(a1, internCStr(a2), (*C.int)(a3), uint8(a4), uint16(a5))
 }

@@ -10,11 +10,6 @@ import "C"
 
 import (
 	"unsafe"
-
-	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/server"
 )
 
 //export nox_xxx_getSomeMapName_4D0CF0
@@ -51,38 +46,7 @@ func sub_4D2160() {
 }
 
 //export sub_4D22B0
-func sub_4D22B0() {
-	for player := nox_common_playerInfoGetFirst_416EA0(); player != nil; player = nox_common_playerInfoGetNext_416EE0(player) {
-		unit := player.playerUnit
-		if unit == nil {
-			continue
-		}
-		update := (*C.nox_player_update_data_t)(unit.data_update)
-		if update.trade_70 != nil {
-			nox_xxx_shopCancelSession_510DC0(update.trade_70)
-		}
-		update.trade_70 = nil
-		nox_xxx_playerResetControlBuffer_51AC30(int32(player.playerInd))
-		if noxflags.HasGame(noxflags.GameModeQuest) {
-			value := player.field_4676
-			player.field_4676 = 0
-			player.field_4680 = value
-		}
-		if nox_xxx_playerSetState_4FA020(player.playerUnit, int32(server.PlayerState13)) == 0 ||
-			!noxflags.HasGame(noxflags.GameModeCoopTeam) {
-			player.field_4700 = 0
-			keepItems := (uint32(sub_4CFE00()) >> 1) & 1
-			restoreStats := nox_xxx_gameIsSwitchToSolo_4DB240() == 0
-			nox_xxx_playerMakeDefItems_4EF7D0(player.playerUnit, C.int32_t(bool2int(restoreStats)), C.int32_t(keepItems))
-		}
-		if uint32(player.field_3680)&0x20 != 0 {
-			nox_xxx_playerLeaveObserver_0_4E6AA0(player)
-			nox_xxx_playerCameraUnlock_4E6040(player.playerUnit)
-		}
-		unit = player.playerUnit
-		unit.field_34 = C.uint32_t(gameFrame())
-	}
-}
+func sub_4D22B0() { Sub_4D22B0() }
 
 //export sub_4E4170
 func sub_4E4170() {
@@ -91,13 +55,9 @@ func sub_4E4170() {
 
 //export sub_500510
 func sub_500510(name *C.nox_cgo_const_char) {
-	if name == nil {
-		return
+	if name != nil {
+		Sub_500510(GoString((*C.char)(name)))
 	}
-	value := GoString((*C.char)(name))
-	slot := memmap.Slice(questJournalMemoryBase5009B0, questJournalMapNameOffset5009B0)
-	slot = slot[:questJournalScratchOffset5009B0-questJournalMapNameOffset5009B0]
-	alloc.StrCopy(slot, value)
 }
 
 //export sub_51A920

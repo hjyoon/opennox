@@ -299,7 +299,3 @@ func nox_xxx_wall_4DF1E0(a1_cgo int32) {
 func Sub_5071C0() bool {
 	return C.sub_5071C0() != 0
 }
-
-func Nox_xxx_math_509ED0(pos types.Pointf) int {
-	return int(server.DirFromVec(pos))
-}

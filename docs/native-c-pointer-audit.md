@@ -5119,6 +5119,10 @@ Direct confuse, stun and shock dispatch, summon and charm lifecycle, and field g
 
 The Go dispatch recognizes the 53 built-in callback identities, including summon, wall and the original empty operation. The non-cgo build assigns distinct stable identities. Existing native callbacks preserve their addresses, including the platform boundary for foreign callbacks. Duration allocator, list, and root spell dispatch tests passed with strict pointer checking.
 
+### Round transition and settings services
+
+Round player reset, map bookkeeping, settings packets, and frame-derived time use shared Go services. Game settings retain the protocol widths and existing version-specific constants. Native packet and ABI tests passed. A live dedicated server started on so_beach, changed maps to estate, trilevel and estate, and exited cleanly.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

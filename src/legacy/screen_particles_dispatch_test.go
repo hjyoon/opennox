@@ -27,17 +27,17 @@ func TestScreenParticleDispatchPreservesTraversalAndCEntry(t *testing.T) {
 	t.Cleanup(handles.Release)
 	pool := alloc.NewClass("TestScreenParticleDispatch", unsafe.Sizeof(Nox_screenParticle{}), 2)
 	t.Cleanup(pool.Free)
-	oldPool, oldHead, oldTail := legacyPointers.screenParticleAllocator, legacyPointers.screenParticleHead, legacyPointers.screenParticleTail
+	oldPool, oldHead, oldTail := screenParticles.allocator, screenParticles.head, screenParticles.tail
 	oldClient := GetClient
 	oldLeft, oldTop := legacyWords.dword_5d4594_3807140, legacyWords.dword_5d4594_3807136
 	oldRight, oldBottom := legacyWords.dword_5d4594_3807116, legacyWords.dword_5d4594_3807152
 	t.Cleanup(func() {
 		GetClient = oldClient
-		legacyPointers.screenParticleAllocator, legacyPointers.screenParticleHead, legacyPointers.screenParticleTail = oldPool, oldHead, oldTail
+		screenParticles.allocator, screenParticles.head, screenParticles.tail = oldPool, oldHead, oldTail
 		legacyWords.dword_5d4594_3807140, legacyWords.dword_5d4594_3807136 = oldLeft, oldTop
 		legacyWords.dword_5d4594_3807116, legacyWords.dword_5d4594_3807152 = oldRight, oldBottom
 	})
-	legacyPointers.screenParticleAllocator, legacyPointers.screenParticleHead, legacyPointers.screenParticleTail = pool.UPtr(), nil, nil
+	screenParticles.allocator, screenParticles.head, screenParticles.tail = pool.UPtr(), nil, nil
 	c := &screenParticleTestClient{core: client.Client{GUI: &gui.GUI{}}}
 	GetClient = func() Client { return c }
 	vp := &noxrender.Viewport{Screen: image.Rect(3, 5, 103, 85), Size: image.Pt(100, 80)}
@@ -52,11 +52,11 @@ func TestScreenParticleDispatchPreservesTraversalAndCEntry(t *testing.T) {
 
 	first := nox_client_newScreenParticle_431540(0, 0, 4, 0, 0, 0, 1, 1, 1, 0)
 	second := nox_client_newScreenParticle_431540(0, 100, 4, 0, 0, 0, 1, 1, 1, 0)
-	if first == nil || second == nil || legacyPointers.screenParticleHead != second || second.field_44 != first {
+	if first == nil || second == nil || unsafe.Pointer(screenParticles.head) != unsafe.Pointer(second) || second.field_44 != first {
 		t.Fatal("producer did not link both particles")
 	}
 	drawScreenParticles(vp)
-	if legacyPointers.screenParticleHead != nil || legacyPointers.screenParticleTail != nil ||
+	if screenParticles.head != nil || screenParticles.tail != nil ||
 		pool.HasActiveObject(unsafe.Pointer(first)) || pool.HasActiveObject(unsafe.Pointer(second)) {
 		t.Fatal("draw loop did not release both out-of-bounds particles")
 	}

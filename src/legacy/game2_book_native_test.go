@@ -118,17 +118,17 @@ func TestGame2BookRewardReadsLiveSequenceAfterCoopGate(t *testing.T) {
 	last := g2ServerWord(1217504)
 	cursor := memmap.PtrUint32(0x5D4594, 1096672)
 	oldLast, oldCursor := *last, *cursor
-	oldList, oldPool := bookUI.list_window, legacyPointers.screenParticleAllocator
+	oldList, oldPool := bookUI.list_window, screenParticles.allocator
 	defer func() {
 		GetClient, GetServer = oldClient, oldServer
 		noxflags.ResetGame()
 		noxflags.SetGame(oldGame)
 		*last, *cursor = oldLast, oldCursor
-		bookUI.list_window, legacyPointers.screenParticleAllocator = oldList, oldPool
+		bookUI.list_window, screenParticles.allocator = oldList, oldPool
 	}()
 	*cursor = 1
 	bookUI.list_window = nil
-	legacyPointers.screenParticleAllocator = nil
+	screenParticles.allocator = nil
 	srv := &game2BookRewardTestServer{}
 	srv.native.Rand.Other = prand.New(0)
 	GetServer = func() Server { return srv }

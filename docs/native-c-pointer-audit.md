@@ -5319,6 +5319,10 @@ The shared runtime preserves the stock release order, active allocator checks, q
 
 The shared teardown preserves script notification, privilege revocation, trade and protection cleanup, reliable quit packets, peer slots and quest exit decisions. The dedicated client-DWORD gate follows the product build tag. Strict peer isolation, quest warp and native trade lifetime tests passed.
 
+### Screen particle records and callbacks
+
+Typed Go owns the native-width list, allocation, fixed-point movement and drawing. The native entry retains the stock callback address and preserves traversal when a draw frees its particle. Strict layout, callback and quickbar book reset tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

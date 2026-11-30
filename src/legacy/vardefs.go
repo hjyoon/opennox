@@ -24,25 +24,12 @@ func sub_435F60() C.int {
 func Get_dword_5d4594_1316972() *gui.Window {
 	return asWindow(serverPerformanceWindow)
 }
-func Get_nox_alloc_screenParticles_806044() unsafe.Pointer {
-	return legacyPointers.screenParticleAllocator
-}
 
 func Get_dword_5d4594_831236() *gui.Window {
 	return asWindow(briefingState.outer)
 }
 func Get_nox_alloc_magicEnt_1569668() unsafe.Pointer {
 	return legacyPointers.magicEntityAllocator
-}
-
-func Set_nox_alloc_screenParticles_806044(v unsafe.Pointer) {
-	legacyPointers.screenParticleAllocator = v
-}
-func Set_nox_screenParticles_head(v unsafe.Pointer) {
-	legacyPointers.screenParticleHead = (*C.nox_screenParticle)(v)
-}
-func Set_dword_5d4594_806052(v unsafe.Pointer) {
-	legacyPointers.screenParticleTail = (*C.nox_screenParticle)(v)
 }
 
 func Set_dword_5d4594_1548532(v unsafe.Pointer) {

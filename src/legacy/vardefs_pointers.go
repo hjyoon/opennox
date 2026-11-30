@@ -24,11 +24,8 @@ var legacyPointers, _ = alloc.New(struct {
 	entryFieldState              unsafe.Pointer
 	entryFieldBuffer             unsafe.Pointer
 
-	pixelSpanAllocator      unsafe.Pointer
-	pixelSpanBuffer         unsafe.Pointer
-	screenParticleAllocator unsafe.Pointer
-	screenParticleHead      *C.nox_screenParticle
-	screenParticleTail      *C.nox_screenParticle
+	pixelSpanAllocator unsafe.Pointer
+	pixelSpanBuffer    unsafe.Pointer
 
 	wolWindowAnimation *C.nox_gui_animation
 	wolServerList      C.nox_list_item_t

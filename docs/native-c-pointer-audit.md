@@ -5759,6 +5759,10 @@ The runtime retains all mode transitions, signed values, spell mask behavior and
 
 The Go dispatcher preserves 7 and 11-byte consumption, in-place netcode normalization and real modifier lookup. Strict player, NPC and existing equipment tests passed.
 
+### Session notifications, flags, ball and respawn packets
+
+The Go route preserves the fixed packet bounds, connection gates, friend and objective state, light update, sysop message and respawn. Native packet tests and real remote play passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

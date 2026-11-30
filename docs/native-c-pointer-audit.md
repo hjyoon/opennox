@@ -5603,6 +5603,10 @@ The rename retains the selected row, team ID, native UTF-16 name and mode, and f
 
 The tokenizer preserves the original delimiter skip, write termination, and continuation pointer with the C export forwarding to the same implementation. The strict wide-string pointer and code-unit tests passed.
 
+### Server roster window and control callbacks
+
+The shared constructor retains native callback identities, parent and list order, row-token handling, host assignment and rename actions. The strict roster suite passed and the four installed tab screenshots matched the preceding build.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

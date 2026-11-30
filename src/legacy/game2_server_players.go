@@ -49,27 +49,8 @@ func sub_456BB0(team *C.nox_team_t) { joinServerRosterTeam(asTeam(team)) }
 
 //export sub_456D00
 func sub_456D00(index C.int, out *C.wchar2_t) *C.wchar2_t {
-	root := serverSharedWindows.players
-	if out == nil || root == nil || index < 0 {
-		return nil
-	}
-	w := g2ServerChild(root, 10502)
-	if w == nil {
-		return nil
-	}
-	line := (*C.wchar2_t)(unsafe.Pointer(g2ServerEvent(w, 16406, uintptr(index), 0)))
-	if line == nil {
-		return nil
-	}
-	buf, free := g2ServerTemp(56)
-	defer free()
-	p := (*C.wchar2_t)(unsafe.Pointer(&buf[0]))
-	copyWideString(p, line)
-	name := C.nox_wcstok(p, (*C.wchar2_t)(internWStr("\t\n\r")))
-	if name == nil {
-		return nil
-	}
-	return copyWideString(out, name)
+	name := serverRosterSelectedName(int32(index), (*uint16)(unsafe.Pointer(out)))
+	return (*C.wchar2_t)(unsafe.Pointer(name))
 }
 
 //export sub_456D60

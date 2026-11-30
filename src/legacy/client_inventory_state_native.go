@@ -11,7 +11,6 @@ typedef const nox_inventory_cell_t nox_const_inventory_cell;
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
 )
 
@@ -71,7 +70,5 @@ func sub_4615C0() *nox_drawable {
 
 //export nox_xxx_send2ServInvenFail_461630
 func nox_xxx_send2ServInvenFail_461630(code C.short) C.int {
-	packet := [3]byte{0xf1}
-	binary.LittleEndian.PutUint16(packet[1:], uint16(code))
-	return nox_xxx_netClientSend2_4E53C0(31, C.nox_important_payload_t(unsafe.Pointer(&packet[0])), C.int(len(packet)), nil, 0)
+	return C.int(reportInventoryPickupFailure(uint16(code)))
 }

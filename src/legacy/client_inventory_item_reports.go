@@ -1,0 +1,76 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client"
+)
+
+func setInventoryItemHealth(code uint32, current, maximum uint16) uint16 {
+	var item *client.Drawable
+	if cell, _ := findInventoryCode(code); cell != nil {
+		item = cell.drawable
+	}
+	if item == nil {
+		item = findDraggedInventoryItem(code)
+	}
+	if item == nil {
+		return 0
+	}
+	item.Field_73_1, item.Field_73_2 = current, maximum
+	return maximum
+}
+
+func setInventoryItemCharges(code uint32, current, maximum int32) *client.Drawable {
+	if code == 0 {
+		return nil
+	}
+	cell, _ := findInventoryCode(code)
+	if cell == nil || cell.drawable == nil {
+		return nil
+	}
+	item := cell.drawable
+	data := inventoryDrawableItemData(item)
+	data.Field_112_0, data.Field_112_2 = int16(current), int16(maximum)
+	if cell.field132 == 1 {
+		setClientCharges(current, maximum)
+	}
+	return item
+}
+
+func reportInventoryAlternate(code uint32, rejected byte) int32 {
+	previous := savedAlternateWeaponCell()
+	if code != 0 {
+		if cell, _ := findInventoryCode(code); cell != nil {
+			if previous != nil {
+				previous.alternate = 0
+			}
+			storeForeignPointer(unsafe.Pointer(&clientItemStorageNative.secondarySelected), unsafe.Pointer(cell))
+			cell.alternate = 1
+			return 1
+		}
+	} else {
+		clearInventoryAlternateCell()
+	}
+	if rejected != 0 {
+		if rejected != 1 {
+			return 0
+		}
+		printInventoryMessage("Weapon2CantUse")
+		if code := clientItemStorageNative.secondaryPrevious; code != 0 {
+			if cell, _ := findInventoryCode(code); cell != nil {
+				setInventoryAlternate(cell)
+				return 0
+			}
+		}
+	}
+	clientItemStorageNative.secondaryPrevious = 0
+	return 0
+}
+
+func reportInventoryPickupFailure(code uint16) int {
+	packet := [3]byte{0xf1}
+	binary.LittleEndian.PutUint16(packet[1:], code)
+	return Nox_xxx_netClientSend2_4E53C0(31, packet[:], nil, 0)
+}

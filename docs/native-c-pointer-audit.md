@@ -5883,6 +5883,10 @@ The shared compaction routine preserves row-first moves, the count and unit-code
 
 The typed paths retain class masks, success and rejection results, charge values, and alternate selection updates. Strict inventory tests and three installed shop repair transactions passed.
 
+### Client inventory reports and player meter state
+
+The shared packet handlers retain the per-opcode record sizes, high-bit net codes, sprite lifetime and meter updates. The strict selected suite passed, including the inventory adapter and packet checks. Installed repair and poison cure flows passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

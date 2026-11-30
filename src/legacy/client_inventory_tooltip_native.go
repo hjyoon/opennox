@@ -163,31 +163,5 @@ func nox_xxx_inventoryNameSignInit_4671E0() C.int {
 
 //export sub_467750
 func sub_467750(code C.int, rejected C.char) C.int {
-	previous := clientInventoryAlternateCell()
-	if code != 0 {
-		if cell, _ := inventoryLookupNativeSearch(uint32(code)); cell != nil {
-			if previous != nil {
-				previous.field_136 = 0
-			}
-			storeForeignPointer(globalStateNativeSlot(2), unsafe.Pointer(cell))
-			cell.field_136 = 1
-			return 1
-		}
-	} else {
-		clearInventoryAlternateCell()
-	}
-	if rejected != 0 {
-		if rejected != 1 {
-			return 0
-		}
-		nox_xxx_printCentered_445490(clientInventoryString("Weapon2CantUse", 5379))
-		if code := clientItemStorage.secondary_previous; code != 0 {
-			if cell, _ := inventoryLookupNativeSearch(uint32(code)); cell != nil {
-				nox_xxx_clientSetAltWeapon_461550(cell)
-				return 0
-			}
-		}
-	}
-	clientItemStorage.secondary_previous = 0
-	return 0
+	return C.int(reportInventoryAlternate(uint32(code), byte(rejected)))
 }

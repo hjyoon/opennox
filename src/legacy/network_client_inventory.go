@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include "defs.h"
-*/
-import "C"
-
 import (
 	"encoding/binary"
 
@@ -36,38 +31,30 @@ func clientInventoryReportSize(op netmsg.Op) int {
 	}
 }
 
-func clientPacketDrawable(rawCode uint16) *nox_drawable {
-	code := int32(rawCode & 0x7fff)
-	if rawCode&0x8000 != 0 {
-		return nox_xxx_netSpriteByCodeStatic_45A720(code)
-	}
-	return nox_xxx_netSpriteByCodeDynamic_45A6F0(code)
-}
-
-func clientInventoryReportPickup(op netmsg.Op, code C.int, data []byte) {
-	attrs := C.nox_modifier_attrs_t{field_16: ^C.uint32_t(0)}
+func clientInventoryReportPickup(op netmsg.Op, code uint32, data []byte) {
+	attrs := itemAmountAttributes{field: ^uint32(0)}
 	if op == netmsg.MSG_REPORT_MODIFIABLE_PICKUP {
 		for i, id := range data[5:9] {
-			attrs.modifiers[i] = nox_xxx_modifGetDescById_413330(int32(id))
+			attrs.modifiers[i] = GetServer().S().Modif.Nox_xxx_modifGetDescById413330(int(id)).C()
 		}
 	}
 	thing := binary.LittleEndian.Uint16(data[3:5])
-	if nox_xxx_spritePickup_461660(code, C.int(thing), &attrs) == 0 {
-		nox_xxx_send2ServInvenFail_461630(C.short(code))
+	if !pickupInventoryItem(code, uint32(thing), &attrs) {
+		reportInventoryPickupFailure(uint16(code))
 	}
 }
 
 func clientInventoryReportBook(rawCode uint16, page byte) {
-	code := C.uint32_t(rawCode & 0x7fff)
-	drawable := sub_478080(code)
+	code := uint32(rawCode & 0x7fff)
+	drawable := findShopDrawable(code)
 	if drawable == nil {
-		drawable = sub_4676D0(C.int(code))
+		drawable = findClientInventoryDrawable(code)
 	}
 	if drawable == nil {
-		drawable = clientPacketDrawable(rawCode)
+		drawable = GetClient().Cli().Objs.ByNetCode(rawCode)
 	}
 	if drawable != nil {
-		drawableEffectBytes(asDrawable(drawable))[0] = page
+		drawableEffectBytes(drawable)[0] = page
 	}
 }
 
@@ -83,73 +70,73 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 	case netmsg.MSG_REPORT_HEALTH_DELTA:
 		code := binary.LittleEndian.Uint16(data[1:3])
 		delta := binary.LittleEndian.Uint16(data[3:5])
-		nox_xxx_cliAddHealthChange_49A650(C.int(code), C.short(delta))
+		addHealthChange(uint32(code), int16(delta))
 		return size
 	case netmsg.MSG_REPORT_SECONDARY_WEAPON:
 		code := binary.LittleEndian.Uint16(data[1:3]) & 0x7fff
-		sub_467750(C.int(code), C.char(data[3]))
+		reportInventoryAlternate(uint32(code), data[3])
 		return size
 	case netmsg.MSG_REPORT_LAST_QUIVER:
 		code := binary.LittleEndian.Uint16(data[1:3]) & 0x7fff
-		sub_467740(C.int(code))
+		inventoryStateSet467740(int32(code))
 		return size
 	case netmsg.MSG_INFO_BOOK_DATA:
 		clientInventoryReportBook(binary.LittleEndian.Uint16(data[1:3]), data[3])
 		return size
 	}
 
-	if nox_client_isConnected_43C700() == 0 {
+	if !Nox_client_isConnected() {
 		return size
 	}
 	if op == netmsg.MSG_REPORT_STAMINA {
-		sub_470D20(C.int(data[1]), C.int(memmap.Int32(0x587000, 157092)))
+		setClientStamina(int32(data[1]), memmap.Int32(0x587000, 157092))
 		return size
 	}
 
 	rawCode := binary.LittleEndian.Uint16(data[1:3])
-	code := C.int(rawCode & 0x7fff)
+	code := uint32(rawCode & 0x7fff)
 	word := func(offset int) uint16 { return binary.LittleEndian.Uint16(data[offset : offset+2]) }
 	switch op {
 	case netmsg.MSG_REPORT_HEALTH:
-		if nox_xxx_unitSpriteCheckAlly_4951F0(C.int(rawCode)) != 0 {
-			sub_495150(C.int(rawCode), 2*C.short(data[3]))
+		if Nox_xxx_unitSpriteCheckAlly_4951F0(int(rawCode)) {
+			setAllyHealthCurrent(uint32(rawCode), 2*uint16(data[3]))
 		}
 	case netmsg.MSG_REPORT_PLAYER_HEALTH:
-		sub_470CB0(C.int(int16(rawCode)))
+		guiBarStateNative(2, int32(int16(rawCode)), 0)
 	case netmsg.MSG_REPORT_ITEM_HEALTH:
-		sub_4675E0(code, C.short(word(3)), C.short(word(5)))
+		setInventoryItemHealth(code, word(3), word(5))
 	case netmsg.MSG_REPORT_MANA:
 		if int(code) == ClientPlayerNetCode() {
-			nox_xxx_cliSetMana_470D10(C.int(word(3)))
+			guiBarStateNative(4, int32(word(3)), 0)
 		}
 	case netmsg.MSG_REPORT_ARMOR_VALUE:
-		sub_467450(C.int(binary.LittleEndian.Uint32(data[1:5])))
+		*memmap.PtrUint32(0x5D4594, 1062548) = binary.LittleEndian.Uint32(data[1:5])
 	case netmsg.MSG_REPORT_GOLD:
-		sub_467490(C.int(binary.LittleEndian.Uint32(data[1:5])))
+		clientUIWords.player_gold = binary.LittleEndian.Uint32(data[1:5])
 	case netmsg.MSG_REPORT_PICKUP, netmsg.MSG_REPORT_MODIFIABLE_PICKUP:
 		clientInventoryReportPickup(op, code, data)
 	case netmsg.MSG_REPORT_DROP:
-		sub_461A80(code)
+		dropClientInventoryCode(code)
 	case netmsg.MSG_REPORT_EQUIP:
-		sub_462040(code)
+		equipClientInventoryCode(code)
 	case netmsg.MSG_REPORT_DEQUIP:
-		sub_4624D0(code)
+		dequipClientInventoryCode(code)
 	case netmsg.MSG_REPORT_CHARGES:
-		sub_467930(code, C.int(data[3]), C.int(data[4]))
+		setInventoryItemCharges(code, int32(data[3]), int32(data[4]))
 	case netmsg.MSG_REPORT_OBJECT_POISON:
-		if nox_xxx_unitSpriteCheckAlly_4951F0(code) != 0 {
-			sub_4950F0(code, C.char(data[3]))
+		if Nox_xxx_unitSpriteCheckAlly_4951F0(int(code)) {
+			setAllyHealthColor(code, data[3])
 		}
-		nox_npc_set_328(int32(code), int32(data[3]))
+		GetServer().S().NPCs.Set328(int(code), int(data[3]))
 	case netmsg.MSG_REPORT_TOTAL_HEALTH:
 		if int(code) == ClientPlayerNetCode() {
-			nox_xxx_cliSetTotalHealth_470C80(C.int(word(3)), C.int(word(5)))
-		} else if nox_xxx_unitSpriteCheckAlly_4951F0(C.int(rawCode)) != 0 {
-			sub_495120(C.int(rawCode), C.short(word(3)), C.short(word(5)))
+			guiBarStateNative(1, int32(word(3)), int32(word(5)))
+		} else if Nox_xxx_unitSpriteCheckAlly_4951F0(int(rawCode)) {
+			setAllyHealthMaximum(uint32(rawCode), word(3), word(5))
 		}
 	case netmsg.MSG_REPORT_TOTAL_MANA:
 		if int(code) == ClientPlayerNetCode() {
-			nox_xxx_cliSetManaAndMax_470CE0(C.int(word(3)), C.int(word(5)))
+			guiBarStateNative(3, int32(word(3)), int32(word(5)))
 		}
 	}
 	return size

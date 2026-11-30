@@ -69,7 +69,7 @@ func inventoryTrayOpen() bool {
 	return state == 1 || state == 2
 }
 
-func Sub_4675B0() int { return int(inventoryOwner.mode) }
+func Sub_4675B0() int { return int(int32(inventoryOwner.mode)) }
 
 func Sub_467C10() int { return bool2int(closeInventoryTray()) }
 

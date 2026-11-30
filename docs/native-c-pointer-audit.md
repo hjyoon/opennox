@@ -5611,6 +5611,10 @@ The shared constructor retains native callback identities, parent and list order
 
 The Go path preserves list classes, original bounds, raw UTF-16 settings, password and player limit writes, and little-endian latency fields. The strict settings suite and installed tab screenshots passed.
 
+### Inventory mode sign extension
+
+The public Go call sign-extends the native 32-bit inventory mode before widening to int. The existing retained original test covered high-bit words on every route and passed under strict pointer checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

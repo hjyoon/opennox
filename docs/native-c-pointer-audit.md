@@ -5815,6 +5815,10 @@ The typed window retains the original absent-window return, visibility and nativ
 
 The Go owner preserves modal order, old to new name selection changes, and reset or kick dispatch. The native test observed three 52-byte packets containing the original UTF-16 player names.
 
+### Trade offer cells and item removal
+
+The typed offer state preserves item modifiers, network codes, prices, per-cell quantity and the original capacity. Strict trade tests passed. The installed peer session showed distinct local and remote previews and removed one item from a stacked offer.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

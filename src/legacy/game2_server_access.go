@@ -6,11 +6,14 @@ package legacy
 import "C"
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var serverAccessState, _ = alloc.New(C.nox_gui_server_access_state{})
+var serverAccessState = (*C.nox_gui_server_access_state)(unsafe.Pointer(serverAccessWindows))
+
+var (
+	_ [unsafe.Sizeof(serverAccessWindowState{})]byte               = [C.sizeof_nox_gui_server_access_state]byte{}
+	_ [unsafe.Offsetof(serverAccessWindowState{}.active_list)]byte = [unsafe.Offsetof(C.nox_gui_server_access_state{}.active_list)]byte{}
+)
 
 //export nox_gui_server_access_storage
 func nox_gui_server_access_storage() *C.nox_gui_server_access_state { return serverAccessState }
@@ -331,14 +334,8 @@ func sub_455770() C.int {
 }
 
 //export sub_4557D0
-func sub_4557D0(v C.int) C.int {
-	s := serverAccessState
-	result := v
-	if v != 0 && s.root != nil {
-		result = C.int(nox_xxx_windowDestroyMB_46C4E0(s.root))
-	}
-	*s = C.nox_gui_server_access_state{}
-	return result
+func sub_4557D0(destroy C.int) C.int {
+	return C.int(clearServerAccessWindows(int32(destroy)))
 }
 
 //export sub_455800

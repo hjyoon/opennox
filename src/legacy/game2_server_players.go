@@ -7,11 +7,14 @@ package legacy
 import "C"
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var serverPlayersState, _ = alloc.New(C.nox_gui_server_players_state{})
+var serverPlayersState = (*C.nox_gui_server_players_state)(unsafe.Pointer(serverRoster))
+
+var (
+	_ [unsafe.Sizeof(serverRosterState{})]byte         = [C.sizeof_nox_gui_server_players_state]byte{}
+	_ [unsafe.Offsetof(serverRosterState{}.teams)]byte = [unsafe.Offsetof(C.nox_gui_server_players_state{}.teams)]byte{}
+)
 
 //export nox_gui_server_players_storage
 func nox_gui_server_players_storage() *C.nox_gui_server_players_state { return serverPlayersState }
@@ -23,13 +26,7 @@ func g2ServerNext(p unsafe.Pointer) unsafe.Pointer {
 	return unsafe.Pointer(accessListNativeNext416720((*accessListNode416720)(p)))
 }
 func g2ServerClearList(head *C.nox_list_item_t) {
-	for p := g2ServerFirst(head); p != nil; {
-		next := g2ServerNext(p)
-		accessListNativeRemove416720((*accessListNode416720)(p))
-		g2ServerRelease(p)
-		p = next
-	}
-	accessListNativeClear416720((*accessListNode416720)(unsafe.Pointer(head)))
+	clearServerRosterList((*accessListNode416720)(unsafe.Pointer(head)))
 }
 
 //export sub_456500
@@ -158,14 +155,7 @@ func sub_456D00(index C.int, out *C.wchar2_t) *C.wchar2_t {
 
 //export sub_456D60
 func sub_456D60(destroy C.int) *C.int {
-	if destroy != 0 && serverSharedWindows.players != nil {
-		nox_xxx_windowDestroyMB_46C4E0(serverSharedWindows.players)
-	}
-	g2ServerClearList(&serverPlayersState.players)
-	g2ServerClearList(&serverPlayersState.teams)
-	serverSharedWindows.players = nil
-	serverSharedWindows.remove_team = nil
-	serverSharedWindows.rename_team = nil
+	clearServerRosterWindows(destroy != 0)
 	return nil
 }
 

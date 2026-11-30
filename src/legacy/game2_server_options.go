@@ -12,7 +12,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var serverOptionsNameInput *C.nox_window
+func serverOptionsNameInputC() *nox_window { return (*nox_window)(serverOptionsNameEntry.C()) }
 
 func g2ServerAt(p *C.char, off uintptr) unsafe.Pointer { return unsafe.Add(unsafe.Pointer(p), off) }
 func g2ServerMode(p *C.char) uint16                    { return *(*uint16)(g2ServerAt(p, 52)) }
@@ -28,12 +28,7 @@ func sub_457460(p *C.nox_cgo_const_char) C.int {
 
 //export nox_xxx_guiServerOptionsTryHide_4574D0
 func nox_xxx_guiServerOptionsTryHide_4574D0() C.int {
-	if serverSharedWindows.options == nil {
-		return 0
-	}
-	nox_xxx_guiServerOptionsHide_4597E0(0)
-	serverSharedWindows.options = nil
-	return 1
+	return C.int(Nox_xxx_guiServerOptionsTryHide_4574D0())
 }
 
 //export sub_457B60
@@ -41,7 +36,7 @@ func sub_457B60(input *C.char) C.int {
 	buf, free := g2ServerTemp(100)
 	defer free()
 	copyLegacyCString(buf, (*byte)(unsafe.Pointer(nox_xxx_serverOptionsGetServername_40A4C0())))
-	g2ServerText(serverOptionsNameInput, 16414, unsafe.Pointer(&buf[0]), 0)
+	g2ServerText(serverOptionsNameInputC(), 16414, unsafe.Pointer(&buf[0]), 0)
 	C.sub_459CD0()
 	id := 10119
 	if g2ServerGame(128) {
@@ -328,29 +323,7 @@ func sub_459700() C.int {
 
 //export nox_xxx_guiServerOptionsHide_4597E0
 func nox_xxx_guiServerOptionsHide_4597E0(save C.int) *C.int {
-	root := serverSharedWindows.options
-	if root != nil {
-		focus := nox_xxx_wndGetFocus_46B4F0()
-		if nox_window_is_child(root, focus) != 0 {
-			nox_xxx_windowFocus_46B500(nil)
-		}
-		nox_xxx_windowDestroyMB_46C4E0(root)
-		serverSharedWindows.options = nil
-		sub_456D60(0)
-		C.sub_4BE610()
-		serverOptionsChildren.playersTab = nil
-		sub_4557D0(0)
-		serverOptionsChildren.accessTab = nil
-		C.sub_4AD820()
-		serverOptionsChildren = serverOptionsChildWindows{}
-		serverOptionsNameInput = nil
-	}
-	if save != 0 {
-		result := sub_57ADF0((*C.int)(unsafe.Pointer(serverOptionsRules)))
-		legacyWords.dword_587000_129656 = 1
-		return result
-	}
-	return nil
+	return (*C.int)(unsafe.Pointer(closeServerOptionsWindow(save != 0)))
 }
 
 //export sub_459870
@@ -361,7 +334,7 @@ func sub_459A40(name *C.char) C.int {
 	wide, freeWide := g2ServerTemp(100)
 	defer freeWide()
 	copyLegacyCString(wide[:16], (*byte)(unsafe.Pointer(name)))
-	return C.int(g2ServerText(serverOptionsNameInput, 16414, unsafe.Pointer(&wide[0]), 0))
+	return C.int(g2ServerText(serverOptionsNameInputC(), 16414, unsafe.Pointer(&wide[0]), 0))
 }
 
 //export sub_459AA0
@@ -373,7 +346,7 @@ func game2ServerApply459AA0(output unsafe.Pointer) int32 {
 	narrow, free := alloc.Make([]byte{}, 100)
 	defer free()
 	buf := (*C.char)(unsafe.Pointer(&narrow[0]))
-	name := (*C.wchar2_t)(unsafe.Pointer(g2ServerEvent(serverOptionsNameInput, 16413, 0, 0)))
+	name := (*C.wchar2_t)(unsafe.Pointer(g2ServerEvent(serverOptionsNameInputC(), 16413, 0, 0)))
 	copyLegacyCString(narrow, (*uint16)(unsafe.Pointer(name)))
 	C.strncpy((*C.char)(unsafe.Add(output, 9)), buf, 15)
 	*(*uint16)(unsafe.Add(output, 52)) = uint16(sub_459C10())
@@ -432,10 +405,7 @@ func sub_459D60() C.int { return C.int(Sub_459D60()) }
 
 //export sub_459D80
 func sub_459D80(hidden C.int) C.int {
-	if serverSharedWindows.options != nil {
-		return C.int(nox_window_set_hidden(serverSharedWindows.options, int32(hidden)))
-	}
-	return 0
+	return C.int(setServerOptionsHidden(hidden != 0))
 }
 
 //export sub_459DA0

@@ -23,10 +23,6 @@ func sub_446380() { Sub_446380() }
 //export sub_445B40
 func sub_445B40() int32 { return int32(Sub_445B40()) }
 
-func Nox_xxx_guiServerOptionsHide_4597E0(v int) {
-	nox_xxx_guiServerOptionsHide_4597E0(C.int(v))
-}
-
 func quitMenuWindowC() *nox_window { return (*nox_window)(quitMenuWindow.C()) }
 
 func Get_nox_xxx_menuGameOnButton_445840() unsafe.Pointer {

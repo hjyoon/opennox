@@ -27,7 +27,9 @@ type serverOptionsChildWindows struct {
 	generalTab  *nox_window
 }
 
-var serverOptionsChildren serverOptionsChildWindows
+var serverOptionsChildren = (*serverOptionsChildWindows)(unsafe.Pointer(&serverOptionChildren))
+
+var _ [unsafe.Sizeof(serverOptionWindowChildren{})]byte = [unsafe.Sizeof(serverOptionsChildWindows{})]byte{}
 var serverOptionsTabImage2, serverOptionsTabImage3 unsafe.Pointer
 
 var serverSharedWindows = (*C.nox_game2_server_windows_t)(unsafe.Pointer(serverWindows))
@@ -81,7 +83,7 @@ func nox_xxx_guiServerOptsLoad_457500() C.int {
 	nox_xxx_wndSetWindowProc_46B300(root, unsafe.Pointer(C.nox_xxx_guiServerOptionsProc_458590))
 	nox_xxx_wndSetDrawFn_46B340(root, unsafe.Pointer(C.nox_xxx_windowServerOptionsDrawProc_458500))
 	child := func(id int32) *nox_window { return nox_xxx_wndGetChildByID_46B0C0(root, id) }
-	serverOptionsNameInput = child(10101)
+	serverOptionsNameEntry = asWindow(child(10101))
 	serverOptionsChildren.mapList = child(10114)
 	serverOptionsChildren.mapPanel = child(10183)
 	serverOptionsChildren.pane10197 = child(10197)

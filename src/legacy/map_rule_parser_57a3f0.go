@@ -269,16 +269,3 @@ func sub_57ADF0(notes *C.int) *C.int {
 	first := clearMapRuleNotes((*intrusiveListNode425760)(unsafe.Pointer(notes)))
 	return (*C.int)(unsafe.Pointer(first))
 }
-
-func clearMapRuleNotes(notes *intrusiveListNode425760) *intrusiveListNode425760 {
-	first := intrusiveListFirstSafe425890(notes)
-	for item := first; item != nil; {
-		next := intrusiveListNextSafe4258A0(item)
-		intrusiveListRemove425920(item)
-		if ptr := unsafe.Pointer(item); !alloc.TryFreePtr(ptr) {
-			C.free(ptr)
-		}
-		item = next
-	}
-	return first
-}

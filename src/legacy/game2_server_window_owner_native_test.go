@@ -85,9 +85,9 @@ func TestGame2ServerNativeOptionsWindowGetter(t *testing.T) {
 func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 	g := newWidgetCallbackGUI(t)
 	defer g.DestroyAll()
-	oldRoot, oldName, oldChildren := serverSharedWindows.options, serverOptionsNameInput, serverOptionsChildren
+	oldRoot, oldName, oldChildren := serverSharedWindows.options, serverOptionsNameEntry, *serverOptionsChildren
 	defer func() {
-		serverSharedWindows.options, serverOptionsNameInput, serverOptionsChildren = oldRoot, oldName, oldChildren
+		serverSharedWindows.options, serverOptionsNameEntry, *serverOptionsChildren = oldRoot, oldName, oldChildren
 	}()
 
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 10, 10, nil)
@@ -111,7 +111,7 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 		})
 		return (*nox_window)(win.C())
 	}
-	serverOptionsNameInput = input([]uint16{'H', 'o', 's', 't', 0})
+	serverOptionsNameEntry = asWindow(input([]uint16{'H', 'o', 's', 't', 0}))
 	serverOptionsChildren.lessonLimit = input([]uint16{'1', '2', 0})
 	serverOptionsChildren.timeLimit = input([]uint16{0})
 	mapText := wideWord([]uint16{'c', 'a', 's', 't', 'l', 'e', '\t', 'x', 0})

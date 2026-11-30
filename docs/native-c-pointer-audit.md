@@ -5487,6 +5487,10 @@ The original melee, Warcry, Berserk, unarmed, staff, hammer and NPC state use sh
 
 The typed live owner keeps the same native window identity, stack removal, destruction and focus clearing. The strict server window suite passed and the original performance dialog fixture checked the same values and signals before and after.
 
+### Server options teardown and native owner records
+
+A shared typed close path preserves teardown order, roster release, access record reset, focus and optional rules release. Native size and field location checks and real server options lifecycle passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -24,30 +24,7 @@ func nox_xxx_cliShowHideTubes_470AA0(visible C.int) {
 
 //export nox_xxx_guiHealthManaColorInit_470B00
 func nox_xxx_guiHealthManaColorInit_470B00() *C.uchar {
-	red := nox_color_rgb_4344A0(255, 0, 0)
-	darkRed := nox_color_rgb_4344A0(100, 0, 0)
-	meterState.healthColor, meterState.healthShadow = red, darkRed
-	*memmap.PtrUint32(0x5D4594, 1091964) = uint32(nox_color_rgb_4344A0(0, 255, 0))
-	*memmap.PtrUint32(0x5D4594, 1092992) = uint32(nox_color_rgb_4344A0(0, 100, 0))
-
-	health := &clientMeterRecords[0]
-	health.color_1, health.color_2 = red, darkRed
-	mana := &clientMeterRecords[1]
-	mana.color_1 = nox_color_rgb_4344A0(0, 0, 255)
-	mana.color_2 = nox_color_rgb_4344A0(0, 0, 100)
-	for i := 4; i <= 6; i++ {
-		level := int32(255)
-		if i == 4 {
-			level = 240
-		}
-		meter := &clientMeterRecords[i]
-		meter.color_1 = nox_color_rgb_4344A0(level, 0, level)
-		meter.color_2 = nox_color_rgb_4344A0(50, 0, 50)
-	}
-	for row := range uintptr(64) {
-		*memmap.PtrUint32(0x5D4594, 1093196+24*row) = 0
-		*memmap.PtrUint32(0x5D4594, 1094732+24*row) = 0
-	}
+	initClientMeterColors()
 	return (*C.uchar)(memmap.PtrOff(0x5D4594, 1096268))
 }
 
@@ -135,14 +112,7 @@ func sub_4721A0(visible C.int) C.int { return C.int(setClientMeterVisibility(vis
 
 //export nox_xxx_cliPrepareGameplay2_4721D0
 func nox_xxx_cliPrepareGameplay2_4721D0() C.int {
-	nox_xxx_windowDestroyMB_46C4E0(meterRootNative())
-	nox_xxx_windowDestroyMB_46C4E0(clientMeterRecords[2].win)
-	if win := clientMeterRecords[3].win; win != nil {
-		nox_xxx_windowDestroyMB_46C4E0(win)
-	}
-	nox_xxx_guiHealthManaInit_4714E0()
-	sub_472310()
-	return sub_4721A0(C.int(nox_client_getRenderGUI()))
+	return C.int(rebuildClientMeters())
 }
 
 //export nox_client_quickHealthPotion_472220

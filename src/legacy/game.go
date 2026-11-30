@@ -339,45 +339,6 @@ func nox_xxx_mapSwitchLevel_4D12E0(a1_cgo int32) {
 func Nox_xxx_cliPrepareGameplay1_460E60() int {
 	return int(nox_xxx_cliPrepareGameplay1_460E60())
 }
-func Nox_xxx_cliPrepareGameplay2_4721D0() {
-	C.nox_xxx_cliPrepareGameplay2_4721D0()
-}
-
-func Nox_xxx_guiHealthManaInit_4714E0() int {
-	return int(nox_xxx_guiHealthManaInit_4714E0())
-}
-
-type GUIHealthManaState struct {
-	Current         uint32
-	Maximum         uint32
-	PrimaryColor    uint32
-	SecondaryColor  uint32
-	Poisoned        bool
-	MeterX          int
-	MeterY          int
-	RootX           int
-	RootY           int
-	PoisonTubeReady bool
-}
-
-func Nox_client_guiHealthManaState(meter int) (GUIHealthManaState, bool) {
-	var state C.nox_client_gui_health_mana_state
-	if nox_client_guiHealthManaState(C.int(meter), &state) == 0 {
-		return GUIHealthManaState{}, false
-	}
-	return GUIHealthManaState{
-		Current:         uint32(state.current),
-		Maximum:         uint32(state.maximum),
-		PrimaryColor:    uint32(state.primary_color),
-		SecondaryColor:  uint32(state.secondary_color),
-		Poisoned:        state.poisoned != 0,
-		MeterX:          int(state.meter_x),
-		MeterY:          int(state.meter_y),
-		RootX:           int(state.root_x),
-		RootY:           int(state.root_y),
-		PoisonTubeReady: state.poison_tube_ready != 0,
-	}, true
-}
 func Nox_xxx_bookInit_45B9D0() int {
 	return int(C.nox_xxx_bookInit_45B9D0())
 }

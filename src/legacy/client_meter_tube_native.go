@@ -8,15 +8,10 @@ package legacy
 import "C"
 
 import (
-	"strconv"
 	"unsafe"
 
-	"github.com/opennox/libs/player"
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
-
-const clientMeterSource = `C:\NoxPost\src\Client\Gui\guimeter.c`
 
 func meterRootNative() *nox_window { return (*nox_window)(clientMeterRoot.C()) }
 
@@ -116,103 +111,13 @@ func sub_471160(parent *C.nox_window, x, y, w, h C.int) C.int {
 	return C.int(bool2int(charges.win != nil))
 }
 
-func clientMeterBottle(root *nox_window, x C.int, index int, label string, line int32) {
-	clientMeterWindow(root, 8, x, 166, 28, 30, index,
-		C.nox_xxx_guiBottleSlotProc_471B90, C.nox_xxx_guiBottleSlotDrawFn_471A80, label, line)
-}
-
-func clientMeterAssignPotion(slot int, countOffset, typeOffset uintptr, thingType C.uint32_t) {
-	*memmap.PtrUint16(0x5D4594, countOffset) = 0
-	if thing := nox_get_thing(int32(thingType)); thing != nil {
-		drawable := (*C.nox_drawable)(unsafe.Pointer(&quickPotionDrawables[slot]))
-		nox_drawable_link_thing(drawable, int32(thing.field_1c))
-		drawable.flags30 |= 0x40000000
-	}
-	*memmap.PtrUint32(0x5D4594, typeOffset) = uint32(thingType)
-}
-
 //export nox_xxx_guiHealthManaInit_4714E0
-func nox_xxx_guiHealthManaInit_4714E0() C.int {
-	pl := Get_dword_8531A0_2576()
-	if pl == nil {
-		return 0
-	}
-	meterState.font = nox_xxx_guiFontPtrByName_43F360(internCStr("small"))
-	meterState.poisoned, meterState.iconPhase, meterState.iconTicks = 0, 0, 0
-	width, height := clientDisplayStorage.width, clientDisplayStorage.height
-	*memmap.PtrT[[6]uint32](0x5D4594, 1091908) = [6]uint32{0, 0, uint32(width), uint32(height), 0, 0}
-	*memmap.PtrUint32(0x5D4594, 1091940) = uint32(width)
-	*memmap.PtrUint32(0x5D4594, 1091944) = uint32(height)
-	for i := range clientHealthManaImages {
-		clientHealthManaImages[i] = Nox_xxx_gLoadImg("HealthMana" + strconv.Itoa(i+1))
-	}
-	if red := memmap.PtrUint32(0x5D4594, 1096268); *red == 0 {
-		*red = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("RedPotion")))
-		meterState.bluePotion = C.uint32_t(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("BluePotion")))
-		meterState.curePotion = C.uint32_t(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("CurePoisonPotion")))
-		meterState.apple = C.uint32_t(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("RedApple")))
-		meterState.meat = C.uint32_t(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("Meat")))
-	}
-	root := nox_window_new(nil, 136, width-91, height-201, 91, 201, nil)
-	storeGUIWindowReference(&clientMeterRoot, asWindow(root))
-	if root == nil {
-		return 0
-	}
-	asWindow(root).DrawData().SetBackgroundImage(clientHealthManaImages[0])
-	clientMeterBottle(root, 6, 2, "CurePoisonSlotTT", 1029)
-	clientMeterAssignPotion(2, 1091384, 1091380, meterState.curePotion)
-	clientMeterBottle(root, 34, 0, "HealthSlotTT", 1060)
-	*memmap.PtrUint16(0x5D4594, 1090312) = 0
-	*memmap.PtrUint32(0x5D4594, 1090296) = 0
-	*memmap.PtrUint32(0x5D4594, 1090308) = 0
+func nox_xxx_guiHealthManaInit_4714E0() C.int { return C.int(Nox_xxx_guiHealthManaInit_4714E0()) }
 
-	mana := pl.PlayerClass() != player.Warrior
-	parentIcon, poisonIcon := "WarriorHealthTube", "WarriorPoisonTube"
-	healthTipLine := int32(1173)
-	floatingFlags := C.int(24)
-	if mana {
-		clientMeterBottle(root, 62, 1, "ManaSlotTT", 1083)
-		clientMeterAssignPotion(1, 1090848, 1090844, meterState.bluePotion)
-		parentIcon, poisonIcon = "HealthManaTubes", "PoisonTube"
-		healthTipLine = 1135
-		floatingFlags = 8
-	}
-	clientPoisonTube = Nox_xxx_gLoadImg(poisonIcon)
-	panel := nox_window_new(root, 136, 0, 0, 91, 159, nil)
-	nox_xxx_wndSetIcon_46AE60(panel, nox_xxx_gLoadImg_42F970(internCStr(parentIcon)))
-	if mana {
-		window := clientMeterWindow(panel, 8, 60, 34, 25, 125, 1,
-			C.nox_xxx_guiHealthManaTubeProc_472100, C.nox_xxx_guiHealthManaTubeDraw_471D10,
-			"ToolTipMana", 1122)
-		storeWindowReference(&clientMeterRecords[1].win, window)
-	} else {
-		clientMeterRecords[1].win = nil
-	}
-	healthTube := clientMeterWindow(panel, 8, 34, 34, 25, 125, 0,
-		C.nox_xxx_guiHealthManaTubeProc_472100, C.nox_xxx_guiHealthManaTubeDraw_471D10,
-		"ToolTipHealth", healthTipLine)
-	storeWindowReference(&clientMeterRecords[0].win, healthTube)
-	healthBar := clientMeterWindow(nil, floatingFlags, 0, 0, 0, 0, 0,
-		nil, C.nox_xxx_drawHealthManaBar_471C00, "", 0)
-	storeWindowReference(&clientMeterRecords[2].win, healthBar)
-	if mana {
-		window := clientMeterWindow(nil, 8, 0, 0, 0, 0, 1,
-			nil, C.nox_xxx_drawHealthManaBar_471C00, "", 0)
-		storeWindowReference(&clientMeterRecords[3].win, window)
-		*memmap.PtrUint32(0x5D4594, 1093176) = 1
-	} else {
-		clientMeterRecords[3].win = nil
-	}
-	sub_472280()
-	nox_xxx_guiHealthManaColorInit_470B00()
-	if noxflags.HasGame(noxflags.GameModeQuest) {
-		meterState.barsVisible = 1
-	} else {
-		meterState.barsVisible = 0
-		nox_window_set_hidden(clientMeterRecords[2].win, 1)
-		nox_window_set_hidden(clientMeterRecords[3].win, 1)
-	}
-	return 1
+func init() {
+	clientMeterBottleCallbacks = clientMeterCallbacks{unsafe.Pointer(C.nox_xxx_guiBottleSlotProc_471B90), unsafe.Pointer(C.nox_xxx_guiBottleSlotDrawFn_471A80)}
+	clientMeterTubeCallbacks = clientMeterCallbacks{unsafe.Pointer(C.nox_xxx_guiHealthManaTubeProc_472100), unsafe.Pointer(C.nox_xxx_guiHealthManaTubeDraw_471D10)}
+	clientMeterFloatingCallbacks = clientMeterCallbacks{draw: unsafe.Pointer(C.nox_xxx_drawHealthManaBar_471C00)}
 }
 
 //export nox_xxx_guiHealthManaTubeDraw_471D10

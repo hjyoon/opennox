@@ -5891,6 +5891,10 @@ The shared packet handlers retain the per-opcode record sizes, high-bit net code
 
 The typed tube and bottle draws retain packed colors, interpolation, quick potion slots and floating bars. Native fixture records use the live Go array stride for slot indexing and still compare the per-record ABI. Strict native comparisons passed and the installed poison test confirmed the green, red and blue HUD states.
 
+### Meter and gameplay window construction
+
+The typed constructor preserves side effects, controls, callbacks and initial meter state. The selected strict suite passed. Installed gameplay passed the antidote, Cure Poison and mushroom paths, and the three repair scenarios.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

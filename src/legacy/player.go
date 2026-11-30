@@ -214,10 +214,6 @@ func nox_client_player_net_code() C.uint32_t {
 	return C.uint32_t(clientPlayerNetCode)
 }
 
-func Nox_xxx_playerForceDisconnect_4DE7C0(ind ntype.PlayerInd) {
-	nox_xxx_playerForceDisconnect_4DE7C0(C.int(ind))
-}
-
 func Get_dword_5d4594_1046492() unsafe.Pointer {
 	return unsafe.Pointer(serverSharedWindows.options)
 }

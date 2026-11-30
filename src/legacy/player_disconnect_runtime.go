@@ -1,0 +1,121 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"unsafe"
+
+	"github.com/opennox/libs/noxnet/netmsg"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func Nox_xxx_playerForceDisconnect_4DE7C0(index ntype.PlayerInd) {
+	disconnectPlayer4DE7C0(int32(index))
+}
+
+func disconnectPlayer4DE7C0(index int32) {
+	outer := GetServer()
+	world := outer.S()
+	player := world.Players.ByInd(ntype.PlayerInd(index))
+	outer.Nox_script_event_playerLeave(player)
+	revokeRemoteConsole(index)
+	if player.Field2068 != 0 {
+		if record := privatePlayerRecords4259C0.find(int32(player.Field2068)); record != nil {
+			privatePlayerRecords4259C0.removeChild(record, index)
+		}
+	}
+
+	update := player.PlayerUnit.UpdateDataPlayer()
+	if update.Trade70 != nil {
+		Nox_xxx_shopCancelSession_510DC0(update.Trade70)
+	}
+	update.Trade70 = nil
+	Sub_510E20(int(player.Index()))
+	Sub_4FF990(uint32(1) << (player.PlayerInd & 31))
+	if disconnectDedicatedBuild || !noxflags.HasGame(noxflags.GameClient) {
+		clear(unsafe.Slice(&player.Active, 4))
+	}
+	clearDisconnectedPlayerProtection4DE7C0(player)
+
+	packet := [3]byte{byte(netmsg.MSG_PLAYER_QUIT)}
+	binary.LittleEndian.PutUint16(packet[1:], uint16(world.GetUnitNetCode(player.PlayerUnit)))
+	sendImportantPacketNative(index|0x80, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, 0)
+	outer.DelayedDelete(player.PlayerUnit)
+	player.PlayerUnit = nil
+	clearDisconnectedPeerState4DE7C0(world, int(index))
+
+	if gamePlayAnyNative40A8A0() != 0 {
+		if noxflags.HasGame(noxflags.GameModeElimination) && int32(Nox_xxx_serverIsClosing_446180()) == 0 && sub40A770Native() == 1 {
+			deathmatchLowScoreWinnerCall5095E0()
+		}
+	} else {
+		sub40A1F0Native(0)
+		playerForceLessonsNative416E50(1)
+		world.TeamsResetYyy()
+		sub40A970Native()
+	}
+	cleanupImportantPlayerPackets(uint8(index))
+	resetImportantPlayerRate(index)
+	resetImportantPlayerCounter(index)
+	if noxflags.HasGame(noxflags.GameModeQuest) {
+		resumeQuestAfterDisconnect4DE7C0(world)
+	}
+}
+
+func clearDisconnectedPlayerProtection4DE7C0(player *server.Player) {
+	tokens := [...]*uint32{
+		&player.ProtUnitHPCur, &player.ProtUnitHPMax, &player.ProtUnitManaCur, &player.ProtUnitManaMax,
+		&player.ProtUnitExperience, &player.ProtUnitMass, &player.ProtUnitBuffs, &player.ProtPlayerClass,
+		&player.ProtPlayerField2235, &player.ProtPlayerField2239, &player.ProtPlayerOrigName,
+		&player.Prot4632, &player.Prot4636, &player.ProtPlayerGold, &player.Prot4640, &player.ProtPlayerLevel,
+	}
+	for _, token := range tokens {
+		if removePlayerProtectionRecord(*token) != 0 {
+			*token = 0
+		}
+	}
+}
+
+func clearDisconnectedPeerState4DE7C0(world *server.Server, index int) {
+	for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
+		data := unit.UpdateDataPlayer()
+		data.RespawnMarkers[index] = 0
+		data.QuestPlayerState[index] = 0
+		data.QuestPlayerFlagsA[index] = 0
+		data.QuestPlayerFlagsB[index] = 0
+	}
+}
+
+func resumeQuestAfterDisconnect4DE7C0(world *server.Server) {
+	switch {
+	case world.QuestAllPlayersExited4E9010() == 1:
+		GetServer().SwitchMap(GoStringP(memmap.PtrOff(0x5D4594, 1567844)))
+	case questMaybeWarp4E8F60(world) != 0:
+		Sub_4D60B0()
+		Sub_4D76E0(1)
+		stage := questStageNative4E3CC0()
+		setQuestStageNative4E3CD0(Nox_server_questNextStageThreshold_4D74F0(stage) - 1)
+		GetServer().SwitchMap(GoStringP(memmap.PtrOff(0x5D4594, 1567844)))
+	default:
+		for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
+			if unit.UpdateDataPlayer().QuestExit != nil {
+				world.QuestExitCountdown4E8E60(questExitCountdownRuntime4E8E60())
+				break
+			}
+		}
+	}
+}
+
+func questMaybeWarp4E8F60(world *server.Server) int32 {
+	return world.QuestMaybeWarp4E8F60(server.QuestMaybeWarpRuntime4E8F60{
+		CurrentQuestStage: func() uint32 {
+			return uint32(questStageNative4E3CC0())
+		},
+		NextStageThreshold: func(stage uint32) uint32 {
+			return uint32(Nox_server_questNextStageThreshold_4D74F0(int32(stage)))
+		},
+	})
+}

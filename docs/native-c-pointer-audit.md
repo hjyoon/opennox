@@ -5315,6 +5315,10 @@ The typed dialog preserves the viewport, images, controls, numeric bounds and na
 
 The shared runtime preserves the stock release order, active allocator checks, quest cache clearing and the PE32 compatibility pools. The original release-order and native session, ownership and cache tests passed.
 
+### Player disconnect cleanup
+
+The shared teardown preserves script notification, privilege revocation, trade and protection cleanup, reliable quit packets, peer slots and quest exit decisions. The dedicated client-DWORD gate follows the product build tag. Strict peer isolation, quest warp and native trade lifetime tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

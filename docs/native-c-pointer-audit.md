@@ -5855,6 +5855,10 @@ The typed decoder retains variable packet lengths, team IDs, roster order, legac
 
 The typed handlers preserve score and death fields, treasure timestamps, signed frame comparisons, host and remote team membership, and localized result styles. Original and production decoder tests, winner state tests, and installed FlagBall scoring passed.
 
+### Gameplay Escape dispatch order
+
+The shared dispatcher preserves drag, chat, modal, shop, book and console handling order and retains each return and short-circuit rule. Strict Escape and options tests passed. The installed objective-mode run opened Escape and returned cleanly to the game.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

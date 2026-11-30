@@ -40,7 +40,3 @@ func nox_gui_console_PrintOrError_450C30(cl C.uchar, cstr *wchar2_t) {
 
 //export nox_gui_console_Hide_4512B0
 func nox_gui_console_Hide_4512B0() int32 { return int32(Nox_gui_console_Hide_4512B0()) }
-
-func Nox_xxx_consoleEsc_49B7A0() {
-	nox_xxx_consoleEsc_49B7A0()
-}

@@ -5467,6 +5467,10 @@ Custom waypoint set and follow use the same native record and callback order on 
 
 Go walks the original live update list, filters destroyed monsters, removes the recorded target, runs the lost-sight callback and reselects the enemy. Native sight and enemy fixtures passed.
 
+### Player melee target and trace geometry
+
+The shared trace follows the original map scan and target order, force, wall damage and FX byte. It reaches the same circle-box geometry and random direction directly. Indexed C-frame precision tests and live combat passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

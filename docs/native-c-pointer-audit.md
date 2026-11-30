@@ -5331,6 +5331,10 @@ The shared routines keep the original start and retry ticks, word queue clearing
 
 The original 32-byte records and four native-width cells keep size-based placement and pointer identity. Go performs duplicate detection, record removal, visibility and the stock 0x78 order packet. The grid test passed for the high-bit net code, occupied cells, packing order and removal.
 
+### Vote command and player removal routes
+
+The Go packet path submits, withdraws and clears votes through the same typed records as the native ABI. Strict native tests passed for allocator ownership, team pointers, player slot validation, threshold bytes, packets and unlinking.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

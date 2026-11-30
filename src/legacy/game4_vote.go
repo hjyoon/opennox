@@ -522,3 +522,23 @@ func hasActiveVote5071C0() int32 {
 	}
 	return 0
 }
+
+// VoteStart506870 starts or joins a vote. The optional name is NUL-terminated.
+func VoteStart506870(kind int, player *server.Object, name []uint16) bool {
+	return submitVote506870(int32(kind), player, voteNamePointer(name)) != 0
+}
+
+func VoteCancel506C90(kind int, player *server.Object, name []uint16) {
+	withdrawVote506C90(int32(kind), player, voteNamePointer(name))
+}
+
+func Sub_506740(player *server.Object) { removePlayerVotes506740(player) }
+
+func Sub_5071C0() bool { return hasActiveVote5071C0() != 0 }
+
+func voteNamePointer(name []uint16) *uint16 {
+	if len(name) == 0 {
+		return nil
+	}
+	return &name[0]
+}

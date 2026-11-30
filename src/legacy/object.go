@@ -469,9 +469,6 @@ func Sub_50E210(a1 *server.Object) {
 		DelayedDelete: outer.DelayedDelete,
 	})
 }
-func Sub_506740(a1 *server.Object) {
-	C.sub_506740(asObjectC(a1))
-}
 
 func Sub_528990(a1 *server.Object) {
 	sub_528990(asObjectC(a1))

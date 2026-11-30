@@ -295,7 +295,3 @@ func nox_xxx_wall_4DF1E0(a1_cgo int32) {
 	a1 := int(a1_cgo)
 	GetServer().Nox_xxx_wall_4DF1E0(a1)
 }
-
-func Sub_5071C0() bool {
-	return C.sub_5071C0() != 0
-}

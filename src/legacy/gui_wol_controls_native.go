@@ -117,20 +117,8 @@ func sub_439450(x, y C.int, dst *C.uint32_t) *C.uint32_t {
 	if dst == nil {
 		return nil
 	}
+	p := constrainWOLDetails(image.Pt(int(x), int(y)))
 	out := unsafe.Slice(dst, 2)
-	x -= 65
-	y -= 20
-	if x+130 > 600 {
-		x = 470
-	}
-	if y+120 > 451 {
-		y = 331
-	}
-	minY := C.uint32_t(27)
-	if Get_dword_587000_87408() == 1 {
-		minY = 55
-	}
-	out[0] = C.uint32_t(max(x, 216))
-	out[1] = max(C.uint32_t(y), minY)
+	out[0], out[1] = C.uint32_t(p.X), C.uint32_t(p.Y)
 	return dst
 }

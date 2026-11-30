@@ -5899,6 +5899,10 @@ The typed constructor preserves side effects, controls, callbacks and initial me
 
 The typed rows preserve the original columns, packed server data, hit geometry, child focus and native callback behavior. Strict native comparisons passed. Installed client joined a separate dedicated server through the browser and moved over real UDP.
 
+### Packed multiplayer details and map markers
+
+The Go detail panel preserves packed masks, stock positioning, image handles and localized game rules. Strict comparisons passed and the installed browser rendered and selected a live server.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

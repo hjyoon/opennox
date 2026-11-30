@@ -53,10 +53,11 @@ func ValidPasswordToken(token string) bool {
 // NewAccountClient signs in with a Westwood Online password token. The legacy
 // protocol sends the token over TCP to the XWIS game server.
 func NewAccountClient(ctx context.Context, login, token string) (*Client, error) {
-	return newAccountClient(ctx, DefaultAddress, login, token)
+	return NewAccountClientWithAddress(ctx, DefaultAddress, login, token)
 }
 
-func newAccountClient(ctx context.Context, addr, login, token string) (*Client, error) {
+// NewAccountClientWithAddress signs in to a selected Westwood Online server.
+func NewAccountClientWithAddress(ctx context.Context, addr, login, token string) (*Client, error) {
 	if !ValidLoginName(login) || !ValidPasswordToken(token) {
 		return nil, ErrLoginRejected
 	}

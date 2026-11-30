@@ -62,9 +62,7 @@ func (st *westwoodLobbyScreen) openDialog(file string, controls ...uint) *gui.Wi
 
 func (st *westwoodLobbyScreen) cancelDialogRequest() {
 	if st.request != nil && st.request.dialog == st.dialog {
-		st.request.cancel()
-		st.request = nil
-		st.closeWait()
+		st.cancelRequest()
 	}
 }
 

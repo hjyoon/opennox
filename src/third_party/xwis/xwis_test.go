@@ -214,6 +214,19 @@ func TestListRoomsCancelsStalledReply(t *testing.T) {
 	require.ErrorIs(t, err, io.EOF)
 }
 
+func TestParseLobbyServer(t *testing.T) {
+	server, ok := parseLobbyServer("xwis.net 4000 '0:XWIS' -8 36.1083 -115.0582")
+	require.True(t, ok)
+	require.Equal(t, LobbyServer{Addr: "xwis.net:4000", Name: "XWIS"}, server)
+	server, ok = parseLobbyServer("west.example 4000 'IRC:Westwood West' -8 0 0")
+	require.True(t, ok)
+	require.Equal(t, LobbyServer{Addr: "west.example:4000", Name: "Westwood West"}, server)
+	_, ok = parseLobbyServer("west.example 4000 'LAD:Westwood Ladder' -8 0 0")
+	require.False(t, ok)
+	_, ok = parseLobbyServer("west.example 70000 '0:Bad port' 0 0 0")
+	require.False(t, ok)
+}
+
 func TestListLobbyServers(t *testing.T) {
 	if testing.Short() {
 		t.SkipNow()

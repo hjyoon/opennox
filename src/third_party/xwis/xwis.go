@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"math/rand"
+	"math/rand/v2"
 	"net"
 	"strconv"
 	"strings"
@@ -18,7 +18,6 @@ import (
 
 var (
 	dialer     net.Dialer
-	rander     = rand.New(rand.NewSource(time.Now().UnixNano()))
 	lobbyNames = []string{
 		"Brin",
 		"Ix",
@@ -43,7 +42,7 @@ type LobbyServer struct {
 }
 
 func randomLogin() string {
-	return fmt.Sprintf("probe%04x", rander.Intn(0x10000))
+	return fmt.Sprintf("probe%04x", rand.IntN(0x10000))
 }
 
 func ListLobbyServers(ctx context.Context) ([]LobbyServer, error) {
@@ -52,9 +51,18 @@ func ListLobbyServers(ctx context.Context) ([]LobbyServer, error) {
 		return nil, err
 	}
 	defer conn.Close()
+	if err := conn.SetDeadline(getDeadline(ctx)); err != nil {
+		return nil, err
+	}
+	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
+	defer stop()
 
 	name := randomLogin()
-	return listLobbyServers(ctx, conn, name)
+	servers, err := listLobbyServers(ctx, conn, name)
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	return servers, err
 }
 
 func listLobbyServers(ctx context.Context, conn net.Conn, name string) ([]LobbyServer, error) {
@@ -103,24 +111,41 @@ func listLobbyServers(ctx context.Context, conn net.Conn, name string) ([]LobbyS
 			if len(m.Params) < 2 {
 				return nil, fmt.Errorf(pkg+": unexpected line: %q", m.String())
 			}
-			args := strings.SplitN(m.Params[1], " ", 4)
-			if len(args) != 4 {
-				return nil, fmt.Errorf(pkg+": unexpected line: %q", m.String())
+			if server, ok := parseLobbyServer(m.Params[1]); ok {
+				out = append(out, server)
 			}
-			addr := strings.Join([]string{
-				args[0], // addr
-				args[1], // port
-			}, ":")
-			name := strings.Trim(args[2], "'")
-			if sname := strings.SplitN(name, ":", 2); len(sname) > 1 {
-				name = sname[1]
-			}
-			out = append(out, LobbyServer{
-				Addr: addr,
-				Name: name,
-			})
 		}
 	}
+}
+
+func parseLobbyServer(line string) (LobbyServer, bool) {
+	parts := strings.SplitN(line, " ", 3)
+	if len(parts) != 3 || parts[0] == "" {
+		return LobbyServer{}, false
+	}
+	port, err := strconv.ParseUint(parts[1], 10, 16)
+	if err != nil || port == 0 {
+		return LobbyServer{}, false
+	}
+	label, quoted := strings.CutPrefix(parts[2], "'")
+	if quoted {
+		label, _, _ = strings.Cut(label, "'")
+	} else {
+		label, _, _ = strings.Cut(label, " ")
+	}
+	if kind, name, ok := strings.Cut(label, ":"); ok {
+		// XWIS sends the numeric chat service type. Other WOL directories
+		// use the IRC service label.
+		if kind != "0" && !strings.EqualFold(kind, "IRC") {
+			return LobbyServer{}, false
+		}
+		label = name
+	}
+	addr := net.JoinHostPort(strings.Trim(parts[0], "[]"), strconv.FormatUint(port, 10))
+	if label == "" {
+		label = addr
+	}
+	return LobbyServer{Addr: addr, Name: label}, true
 }
 
 func NewClient(ctx context.Context, login, pass string) (*Client, error) {
@@ -150,6 +175,7 @@ func newClient(ctx context.Context, addr, login, pass string, account bool) (*Cl
 		return nil, err
 	}
 	c := &Client{
+		addr:  addr,
 		c:     conn,
 		w:     newWriter(conn),
 		r:     newReader(conn),
@@ -221,6 +247,7 @@ func (s *readStream) Close() error {
 }
 
 type Client struct {
+	addr  string
 	login string
 	mu    sync.Mutex
 	c     net.Conn
@@ -231,6 +258,9 @@ type Client struct {
 	read  *readStream
 	chat  *Chat
 }
+
+// Address returns the endpoint used to open this connection.
+func (c *Client) Address() string { return c.addr }
 
 func (c *Client) curStream() *readStream {
 	c.mu.Lock()

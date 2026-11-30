@@ -23,6 +23,7 @@ const (
 	westwoodLobbyFind   = 1902
 	westwoodLobbyOpts   = 1904
 	westwoodLobbyGames  = 1905
+	westwoodLobbyServer = 1914
 	westwoodLobbyClans  = 1926
 	westwoodLobbyLadder = 1927
 )
@@ -47,14 +48,16 @@ type westwoodLobbyScreen struct {
 }
 
 type westwoodLobbyRequest struct {
-	cancel context.CancelFunc
-	result <-chan westwoodLobbyResult
-	wait   strman.ID
-	dialog *gui.Window
-	finish func(error)
+	cancel    context.CancelFunc
+	result    <-chan westwoodLobbyResult
+	wait      strman.ID
+	dialog    *gui.Window
+	finish    func(error)
+	reconnect bool
 }
 
 type westwoodLobbyResult struct {
+	client    *xwis.Client
 	rooms     []xwis.Room
 	refreshed bool
 	err       error
@@ -92,7 +95,7 @@ func (st *westwoodLobbyScreen) show() bool {
 	if root == nil {
 		return false
 	}
-	for _, id := range []uint{1903, westwoodLobbyFind, westwoodLobbyOpts, westwoodLobbyGames, 1906, 1907, 1908, 1909, 1910, 1913, 1916} {
+	for _, id := range []uint{1903, westwoodLobbyFind, westwoodLobbyOpts, westwoodLobbyGames, 1906, 1907, 1908, 1909, 1910, 1913, westwoodLobbyServer, 1916} {
 		if root.ChildByID(id) == nil {
 			root.Destroy()
 			return false
@@ -113,9 +116,9 @@ func (st *westwoodLobbyScreen) show() bool {
 	westwoodScrollbar(root, root.ChildByID(1907), 1918, 1919, 1917)
 	westwoodScrollbar(root, root.ChildByID(1908), 1921, 1922, 1920)
 	westwoodScrollbar(root, root.ChildByID(1909), 1924, 1925, 1923)
-	root.ChildByID(1914).SetEnabled(false)
 	root.ChildByID(westwoodLobbyFind).SetEnabled(st.chat != nil)
 	root.ChildByID(westwoodLobbyOpts).SetEnabled(st.chat != nil)
+	root.ChildByID(westwoodLobbyServer).SetEnabled(st.client != nil)
 	st.channel, st.recipient, st.users = "", "", nil
 	st.showRooms()
 	st.revision = ^uint64(0)
@@ -258,16 +261,26 @@ func (st *westwoodLobbyScreen) run(wait strman.ID, fn func(context.Context) west
 	if st.client == nil || st.request != nil || st.disconnected {
 		return false
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
-	result := make(chan westwoodLobbyResult, 1)
+	ctx, cancel := context.WithCancel(context.Background())
+	result := make(chan westwoodLobbyResult)
 	st.request = &westwoodLobbyRequest{cancel: cancel, result: result, wait: wait, dialog: st.dialog, finish: finish}
-	go func() { result <- fn(ctx) }()
+	go func() {
+		work, stop := context.WithTimeout(ctx, 8*time.Second)
+		reply := fn(work)
+		stop()
+		select {
+		case result <- reply:
+		case <-ctx.Done():
+			closeWestwoodAccount(reply.client)
+		}
+	}()
 	return true
 }
 
 func (st *westwoodLobbyScreen) join(id string) {
+	chat := st.chat
 	st.run("Wolchat.c:LoadingChannels", func(ctx context.Context) westwoodLobbyResult {
-		return westwoodLobbyResult{err: st.chat.Join(ctx, id)}
+		return westwoodLobbyResult{err: chat.Join(ctx, id)}
 	}, nil)
 }
 
@@ -284,13 +297,14 @@ func (st *westwoodLobbyScreen) loadRooms(enterLobby bool) {
 			}
 		}
 	}
+	cli, chat := st.client, st.chat
 	st.run(wait, func(ctx context.Context) westwoodLobbyResult {
-		rooms, err := st.client.ListRooms(ctx)
+		rooms, err := cli.ListRooms(ctx)
 		if err != nil {
 			return westwoodLobbyResult{err: err}
 		}
-		if !enterLobby && st.chat != nil {
-			err = st.chat.RefreshUsers(ctx)
+		if !enterLobby && chat != nil {
+			err = chat.RefreshUsers(ctx)
 		}
 		return westwoodLobbyResult{rooms: rooms, refreshed: true, err: err}
 	}, next)
@@ -318,8 +332,9 @@ func (st *westwoodLobbyScreen) games() {
 		return
 	}
 	// GAME.EXE 44804E requests a channel leave and keeps the account signed in.
+	chat := st.chat
 	st.run("", func(ctx context.Context) westwoodLobbyResult {
-		return westwoodLobbyResult{err: st.chat.Leave(ctx)}
+		return westwoodLobbyResult{err: chat.Leave(ctx)}
 	}, func(err error) {
 		if err == nil {
 			next()
@@ -335,8 +350,9 @@ func (st *westwoodLobbyScreen) send(action bool) {
 	if strings.TrimSpace(message) == "" || st.chat == nil {
 		return
 	}
+	chat := st.chat
 	if st.run("", func(ctx context.Context) westwoodLobbyResult {
-		return westwoodLobbyResult{err: st.chat.Send(ctx, recipient, message, action)}
+		return westwoodLobbyResult{err: chat.Send(ctx, recipient, message, action)}
 	}, nil) {
 		gui.SetEntryFieldValue(entry, "")
 		entry.Focus()
@@ -348,6 +364,14 @@ func (st *westwoodLobbyScreen) closeWait() {
 		sub_44A400()
 	}
 	st.wait = nil
+}
+
+func (st *westwoodLobbyScreen) cancelRequest() {
+	if st.request != nil {
+		st.request.cancel()
+		st.request = nil
+	}
+	st.closeWait()
 }
 
 func (st *westwoodLobbyScreen) reportRequestError(err error) {
@@ -373,10 +397,10 @@ func (st *westwoodLobbyScreen) poll() {
 		default:
 		}
 	}
-	if st.disconnected && st.anim.State() == gui.AnimInDone {
+	if st.disconnected && st.anim.State() == gui.AnimInDone && (st.request == nil || !st.request.reconnect) {
 		st.closeWait()
 		st.closeDialog()
-		st.slideOut(func() { returnFromWestwoodLobby(true) })
+		st.slideOut(func() { returnFromWestwoodLobby("WolDisc.c:LostConnection") })
 		return
 	}
 	if st.request != nil {
@@ -398,6 +422,8 @@ func (st *westwoodLobbyScreen) poll() {
 				} else if result.err != nil {
 					st.reportRequestError(result.err)
 				}
+			} else {
+				closeWestwoodAccount(result.client)
 			}
 			if st.request == nil || st.request.wait != request.wait {
 				st.closeWait()
@@ -407,6 +433,9 @@ func (st *westwoodLobbyScreen) poll() {
 				NewDialogWindow(st.root, westwoodChatText("Wolchat.c:PleaseWait"), westwoodChatText(st.request.wait),
 					gui.DialogCancelButton|gui.DialogFlag6, nil, func() {
 						st.wait = nil
+						if st.request != nil && st.request.reconnect {
+							st.cancelRequest()
+						}
 						backFromWestwoodLobby()
 					})
 				st.wait = nox_gui_curDialog_830224
@@ -439,6 +468,8 @@ func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Windo
 			backFromWestwoodLobby()
 		case 1913:
 			st.send(true)
+		case westwoodLobbyServer:
+			st.showServers()
 		case westwoodLobbyClans:
 			st.openWebPage(westwoodClansURL)
 		case westwoodLobbyLadder:
@@ -491,10 +522,7 @@ func closeWestwoodLobby() {
 	if st == nil {
 		return
 	}
-	if st.request != nil {
-		st.request.cancel()
-		st.request = nil
-	}
+	st.cancelRequest()
 	closeWestwoodAccount(st.client)
 	if st.root != nil {
 		root := st.root
@@ -519,16 +547,16 @@ func (st *westwoodLobbyScreen) slideOut(next func()) {
 }
 
 func backFromWestwoodLobby() {
-	winWestwoodLobby.slideOut(func() { returnFromWestwoodLobby(false) })
+	winWestwoodLobby.slideOut(func() { returnFromWestwoodLobby("") })
 }
 
-func returnFromWestwoodLobby(disconnected bool) {
+func returnFromWestwoodLobby(notice strman.ID) {
 	closeWestwoodLobby()
 	noxClient.GamePopState()
 	if !noxClient.GameStateSwitch() {
 		noxClient.GamePopStateUntil(client.StateMainMenu)
 		nox_game_showMainMenu_4A1C00()
-	} else if disconnected && winWestwoodOnline != nil {
-		winWestwoodOnline.message(winWestwoodOnline.root, "WolDisc.c:LostConnection")
+	} else if notice != "" && winWestwoodOnline != nil {
+		winWestwoodOnline.message(winWestwoodOnline.root, notice)
 	}
 }

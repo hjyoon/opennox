@@ -5399,6 +5399,10 @@ The inventory toggle, identify close and active capture handling use shared Go. 
 
 The original local sprite, cursor, charge, ammo and equipped masks drive the same equip and dequip packets from Go. Weapon transition identity uses the live drawable pointer and the ability table retains its fixed record stride. Strict ability, secondary-grid and inventory fixtures passed. The installed warrior campaign selected a Sword by drag and confirmed the same native server and client net code. The V key swap matched all four before-port screenshots byte for byte.
 
+### Inventory reset and image references
+
+Go clears the live tray and equipped lists, resets UI and scroll state, and loads the original inventory images in ABI order. The stock exit follows the same widget callbacks and packet sequence. Strict pointer and inventory tests passed and three real inventory scenarios exited normally.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

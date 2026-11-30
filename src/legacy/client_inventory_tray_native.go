@@ -77,7 +77,7 @@ func clientInventoryDrawStatusIcons(x, y int32) {
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) && inventoryExtraLives != nil {
 		x, y = x+6, y+5
-		anim := (*C.nox_image_ref_anim_t)(inventoryExtraLives.field_24)
+		anim := (*C.nox_image_ref_anim_t)(inventoryExtraLives.Field_24)
 		if anim != nil && anim.images_sz != 0 {
 			images := unsafe.Slice(anim.images, int(anim.images_sz))
 			nox_client_drawImageAt_47D2C0(images[gameFrame()%uint32(anim.images_sz)], x-58, y-53)

@@ -1,0 +1,91 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/common/memmap"
+)
+
+const (
+	inventoryImageJournalLit = 17
+	inventoryImageStats      = 21
+	inventoryImageStatsLit   = 22
+)
+
+var inventoryImageHandles [25]noxrender.ImageHandle
+var inventoryExtraLives *ImageRef
+
+func loadInventoryImages() *ImageRef {
+	names := [len(inventoryImageHandles)]string{
+		"InventoryBase", "InventoryIdentifyBase", "InventoryTray1", "InventoryTray2", "InventoryTray3",
+		"InventoryTraySpecial", "InventoryTrayIdentifyLit", "InventoryTrayMapLit", "InventoryUpButton",
+		"InventoryUpButtonLit", "InventoryDownButton", "InventoryDownButtonLit", "InventorySliderButton",
+		"InventorySliderButtonLit", "InventoryEquipRing", "InventoryQuickItemRing", "InventoryCloseButtonLit",
+		"InventoryJournalButtonLit", "InventoryInventoryButton", "InventoryInventoryButtonLit",
+		"InventoryDollButtonLit", "InventoryStatsButton", "InventoryStatsButtonLit", "GUIFist", "SharedKeyMode",
+	}
+	for index, name := range names {
+		inventoryImageHandles[index] = Nox_xxx_gLoadImg(name).C()
+	}
+	inventoryExtraLives = Nox_xxx_gLoadAnim("ExtraLives")
+	return inventoryExtraLives
+}
+
+func Sub_467980() { resetClientInventory() }
+
+func resetClientInventory() int32 {
+	for row := range inventoryRows {
+		for column := range inventoryColumns {
+			cell := saveInventoryCell(row, column)
+			if cell.drawable != nil {
+				GetClient().Nox_xxx_spriteDelete_45A4B0(cell.drawable)
+				cell.drawable = nil
+			}
+			cell.count, cell.field132, cell.alternate = 0, 0, 0
+		}
+	}
+	setInventoryDragged(nil)
+	legacyWords.dword_5d4594_1049856 = 0
+	closeInventoryIdentify()
+	inventoryOwner.mode = 0
+	setInventoryAlternate(nil)
+	clientItemStorageNative.equippedItemCode = 0
+	clear(inventoryStateNativeHeads()[:])
+	inventorySwitchingWeapon = nil
+	legacyWords.dword_5d4594_1062496 = 0
+	*memmap.PtrUint8(0x5D4594, 1062536) = 0
+	*memmap.PtrUint32(0x5D4594, 1062540) = 0
+	*memmap.PtrUint32(0x5D4594, 1062544) = 0
+	*memmap.PtrUint32(0x5D4594, 1062548) = 0
+	clientUIWords.player_gold = 0
+	refreshQuickPotionItems()
+	legacyWords.dword_587000_136184 = ^legacyUint32(224) // -225, the closed tray offset.
+	*memmap.PtrUint8(0x5D4594, 1049868) = 0
+	*memmap.PtrUint8(0x5D4594, 1049869) = 0
+	legacyWords.dword_5d4594_1062516 = 0
+	legacyWords.dword_5d4594_1062520 = 0
+	legacyWords.dword_5d4594_1062512 = 0
+	scroll := inventoryWindowOwner.slider
+	if scroll != nil && scroll.WidgetData != nil {
+		slider := (*gui.SliderData)(scroll.WidgetData)
+		scroll.Func94(gui.AsWindowEvent(16395, 0, 850))
+		scroll.Func94(gui.AsWindowEvent(16394, uintptr(slider.Max-uint32(legacyWords.dword_5d4594_1062512)), 0))
+	}
+	journal := inventoryWindowOwner.journal
+	windowFieldImage(journal, nil, 1)
+	windowFieldImage(journal, unsafe.Pointer(inventoryImageHandles[inventoryImageJournalLit]), 3)
+	journal.SetID(9105)
+	*memmap.PtrUint8(0x5D4594, 1049870) = 0
+	stats := inventoryWindowOwner.stats
+	windowFieldImage(stats, unsafe.Pointer(inventoryImageHandles[inventoryImageStats]), 1)
+	windowFieldImage(stats, unsafe.Pointer(inventoryImageHandles[inventoryImageStatsLit]), 3)
+	stats.SetID(9107)
+	weapon := inventoryWindowOwner.weapon
+	if weapon == nil {
+		return -2
+	}
+	weapon.Show()
+	return 0
+}

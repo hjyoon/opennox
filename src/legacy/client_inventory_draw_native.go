@@ -11,10 +11,14 @@ import (
 	"unsafe"
 )
 
+var inventoryFont unsafe.Pointer
+var inventoryImages = (*[C.NOX_INV_IMG_COUNT]*nox_video_bag_image_t)(unsafe.Pointer(&inventoryImageHandles))
+
 var (
-	inventoryFont       unsafe.Pointer
-	inventoryImages     [C.NOX_INV_IMG_COUNT]*nox_video_bag_image_t
-	inventoryExtraLives *nox_things_imageRef_t
+	_ [len(inventoryImageHandles)]byte = [C.NOX_INV_IMG_COUNT]byte{}
+	_ [inventoryImageJournalLit]byte   = [C.NOX_INV_IMG_JOURNAL_LIT]byte{}
+	_ [inventoryImageStats]byte        = [C.NOX_INV_IMG_STATS]byte{}
+	_ [inventoryImageStatsLit]byte     = [C.NOX_INV_IMG_STATS_LIT]byte{}
 )
 
 //export sub_465D50_draw
@@ -103,17 +107,5 @@ func sub_466F50(win *C.nox_window, draw *C.nox_window_data) C.int {
 
 //export nox_xxx_inventoryLoadImages_467050
 func nox_xxx_inventoryLoadImages_467050() *C.nox_things_imageRef_t {
-	names := [C.NOX_INV_IMG_COUNT]string{
-		"InventoryBase", "InventoryIdentifyBase", "InventoryTray1", "InventoryTray2", "InventoryTray3",
-		"InventoryTraySpecial", "InventoryTrayIdentifyLit", "InventoryTrayMapLit", "InventoryUpButton",
-		"InventoryUpButtonLit", "InventoryDownButton", "InventoryDownButtonLit", "InventorySliderButton",
-		"InventorySliderButtonLit", "InventoryEquipRing", "InventoryQuickItemRing", "InventoryCloseButtonLit",
-		"InventoryJournalButtonLit", "InventoryInventoryButton", "InventoryInventoryButtonLit",
-		"InventoryDollButtonLit", "InventoryStatsButton", "InventoryStatsButtonLit", "GUIFist", "SharedKeyMode",
-	}
-	for index, name := range names {
-		inventoryImages[index] = nox_xxx_gLoadImg_42F970(internCStr(name))
-	}
-	inventoryExtraLives = nox_xxx_gLoadAnim_42FA20(internCStr("ExtraLives"))
-	return inventoryExtraLives
+	return (*C.nox_things_imageRef_t)(loadInventoryImages().C())
 }

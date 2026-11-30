@@ -469,9 +469,6 @@ func Sub_445770() {
 func Sub_4505E0() {
 	C.sub_4505E0()
 }
-func Sub_467980() {
-	sub_467980()
-}
 
 func Sub_465DE0(a1 int) {
 	sub_465DE0(C.int(a1))

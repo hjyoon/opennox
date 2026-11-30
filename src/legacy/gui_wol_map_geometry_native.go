@@ -38,11 +38,4 @@ func sub_49FDB0(region C.int) {
 }
 
 //export sub_49FF20
-func sub_49FF20() *C.uint32_t {
-	if legacyWords.dword_5d4594_1305788 == 0 {
-		return nil
-	}
-	result := C.sub_421B10()
-	legacyWords.dword_5d4594_1305788 = 0
-	return result
-}
+func sub_49FF20() *C.uint32_t { return (*C.uint32_t)(unsafe.Pointer(clearWOLMapGeometry())) }

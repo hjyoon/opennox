@@ -5691,6 +5691,10 @@ The C build retains the native pointers already used by its registries. The Go b
 
 Free the pool and buffer through their respective allocators before clearing the owner slots. The installed game passed campaign play, mode changes and shutdown.
 
+### WOL list controls and original map geometry
+
+The runtime preserves signed region comparisons, row event range and polygon cleanup result. Strict world region tests and real UDP selection, join and movement against a separate local dedicated server passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

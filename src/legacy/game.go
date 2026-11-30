@@ -345,9 +345,6 @@ func Nox_client_guiXxx_43A9D0() {
 func Sub_43B630() {
 	sub_43B630()
 }
-func Sub_49FF20() {
-	sub_49FF20()
-}
 
 func Nox_xxx_cliPrepareGameplay1_460E60() int {
 	return int(nox_xxx_cliPrepareGameplay1_460E60())

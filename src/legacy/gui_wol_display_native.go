@@ -37,29 +37,13 @@ func sub_437320(record *C.nox_gui_server_ent_t) C.int {
 }
 
 //export sub_4375C0
-func sub_4375C0(enabled C.int) {
-	if count := Get_nox_wol_server_result_cnt_815088(); count != 0 {
-		sub_46AD20(wolWindows.root, 10070, C.int(count+10069), enabled)
-	}
-}
+func sub_4375C0(enabled C.int) { Sub_4375C0(int(enabled)) }
 
 //export sub_437860
-func sub_437860(x, y C.int) C.int {
-	bounds := memmap.PtrT[[4][4]int16](0x587000, 87528)
-	for index, rect := range bounds {
-		if C.int(rect[0]) < x && x < C.int(rect[2]) && C.int(rect[1]) < y && y < C.int(rect[3]) {
-			return C.int(index)
-		}
-	}
-	return 0
-}
+func sub_437860(x, y C.int) C.int { return C.int(Sub_437860(int(x), int(y))) }
 
 //export sub_4379C0
-func sub_4379C0() {
-	if Get_dword_587000_87408() == 1 {
-		nox_window_call_field_94_fnc(wolWindows.gameList, 16399, 0, 0, nil, 0)
-	}
-}
+func sub_4379C0() { Sub_4379C0() }
 
 //export sub_438330
 func sub_438330() C.int {

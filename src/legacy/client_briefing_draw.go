@@ -1,0 +1,189 @@
+package legacy
+
+import (
+	"image"
+	"strconv"
+	"unsafe"
+
+	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+var briefingPairFormat = alloc.InternCString16("%s - %s")
+var briefingPlayerFormat = alloc.InternCString16("%d) %s")
+
+func briefingLocalizedText(key string) *uint16 {
+	return loadLocalizedString(key, `C:\NoxPost\src\client\Gui\GUIBrief.c`)
+}
+
+func briefingMeasure(font unsafe.Pointer, text *uint16) (int32, int32) {
+	renderer := GetClient().R2()
+	size := renderer.GetStringSizeWrapped(renderer.GetFonts().AsFont(font), alloc.GoString16(text), 0)
+	return int32(size.X), int32(size.Y)
+}
+
+func setBriefingTextColor(color uint32) {
+	GetClient().R2().Data().SetTextColor(noxcolor.RGBA5551(int32(color)))
+}
+
+func drawBriefingText(font unsafe.Pointer, text *uint16, x, y int32) int32 {
+	renderer := GetClient().R2()
+	return int32(renderer.DrawString(renderer.GetFonts().AsFont(font), alloc.GoString16(text), image.Pt(int(x), int(y))))
+}
+
+func drawBriefingWrappedText(font unsafe.Pointer, text *uint16, x, y, width, height int32) int32 {
+	renderer := GetClient().R2()
+	rect := image.Rect(int(x), int(y), int(x)+int(width), int(y)+int(height))
+	return int32(renderer.DrawStringWrapped(renderer.GetFonts().AsFont(font), alloc.GoString16(text), rect))
+}
+
+func formatBriefingText(dst, format *uint16, values ...formatValue) {
+	formatWithArgs(dst, 0x3fffffff, format, formatArguments{values: values})
+}
+
+func briefingContinue(font unsafe.Pointer, blink *uint32, y int32) int32 {
+	result := int32(gameFrame() / 30)
+	if gameFrame()%30 != 0 {
+		if *blink != 1 {
+			return result
+		}
+	} else {
+		if *blink == 1 {
+			*blink = uint32(gameFrame() % 30)
+			return 1
+		}
+		*blink = 1
+	}
+	text := briefingLocalizedText("GeneralPrint:QuestSplash12")
+	width, _ := briefingMeasure(font, text)
+	x := (int32(clientDisplayStorageNative.width)-640)/2 + 640/2
+	setBriefingTextColor(Get_nox_color_white_2523948())
+	return drawBriefingText(font, text, x-width/2, y)
+}
+
+func drawQuestScoreRow(font unsafe.Pointer, row *questWinRow450770, rank int, x, y, nameWidth, width, lineHeight, spacing int32) {
+	var text [256]uint16
+	setBriefingTextColor(Get_nox_color_orange_2614256())
+	name := &row.Player.NameFinal[0]
+	formatBriefingText(&text[0], briefingPlayerFormat, formatValue{number: int32(rank)}, formatValue{text: unsafe.Pointer(name)})
+	length := alloc.StrLenN(&text[0], len(text))
+	measured, _ := briefingMeasure(font, &text[0])
+	for measured >= nameWidth && length > 5 {
+		length--
+		text[length] = 0
+		measured, _ = briefingMeasure(font, &text[0])
+	}
+	drawBriefingWrappedText(font, &text[0], x, y, width, lineHeight)
+
+	format := alloc.InternCString16(" %d")
+	labelWidth := int32(*questWinWidthSlot450770())
+	y += spacing + spacing/2
+	fields := [...]struct {
+		key   string
+		value int32
+		color uint32
+	}{
+		{"GUIBrief.c:GeneratorsDestroyed", int32(row.Generators), Get_nox_color_green_2614268()},
+		{"GUIBrief.c:numSecretsFound", int32(row.Secrets), Get_nox_color_green_2614268()},
+		{"GUIBrief.c:Kills", int32(row.Kills), Get_nox_color_green_2614268()},
+		{"GUIBrief.c:TotalScore", int32(row.Score), Get_nox_color_blue_2650684()},
+	}
+	for _, field := range fields {
+		setBriefingTextColor(Get_nox_color_white_2523948())
+		label := briefingLocalizedText(field.key)
+		drawBriefingWrappedText(font, label, x, y, labelWidth, lineHeight)
+		formatBriefingText(&text[0], format, formatValue{number: int32(field.value)})
+		setBriefingTextColor(field.color)
+		drawBriefingWrappedText(font, &text[0], x+labelWidth, y, width-labelWidth, lineHeight)
+		y += spacing
+	}
+}
+
+func drawQuestBriefingScore(draw *gui.WindowData) int32 {
+	width, height := int32(clientDisplayStorageNative.width), int32(clientDisplayStorageNative.height)
+	originX := (width - 640) / 2
+	originY := (height - 480) / 2
+	font := draw.FontC()
+	var title, details, text [256]uint16
+
+	setBriefingTextColor(Get_nox_color_white_2523948())
+	copyLegacyWide(&title[0], briefingLocalizedText("GUIBrief.c:GauntletStatTitle"))
+	copyLegacyWide(&details[0], briefingLocalizedText("Noxworld.c:Stage"))
+	appendLegacyWide(&details[0], alloc.InternCString16(" "))
+	appendLegacyWide(&details[0], alloc.InternCString16(strconv.FormatInt(int64(memmap.Int32(0x5D4594, 831228)), 10)))
+	formatBriefingText(&text[0], briefingPairFormat, formatValue{text: unsafe.Pointer(&title[0])}, formatValue{text: unsafe.Pointer(&details[0])})
+	tw, lineHeight := briefingMeasure(font, &text[0])
+	setBriefingTextColor(Get_nox_color_white_2523948())
+	drawBriefingText(font, &text[0], width/2-tw/2, height/2-240+lineHeight)
+
+	firstX := memmap.Int32(0x587000, 122960)
+	nextX := memmap.Int32(0x587000, 122968)
+	rowWidth := nextX - memmap.Int32(0x587000, 122964) - 8
+	nameWidth := nextX - firstX - 16
+	spacing := server.X87TruncateSignedDWORD419A70(float32(float64(lineHeight) * 1.5))
+	rows := questWinRows450770()
+	var players, mySecrets, friendsSecrets int
+	for i, row := range rows {
+		if row.Player == nil {
+			continue
+		}
+		players++
+		if uintptr(unsafe.Pointer(row.Player)) == worldOwnerStorage.local_player_word {
+			mySecrets = int(row.CoopSecrets)
+		} else {
+			friendsSecrets += int(row.CoopSecrets)
+		}
+		offset := uintptr(122960 + 8*i)
+		x := width/2 - 320 + memmap.Int32(0x587000, offset)
+		y := height/2 - 240 + memmap.Int32(0x587000, offset+4)
+		drawQuestScoreRow(font, &row, i+1, x, y, nameWidth, rowWidth, lineHeight, spacing)
+	}
+
+	total := int32(memmap.Uint32(0x5D4594, 832356))
+	formatBriefingText(&title[0], briefingLocalizedText("GeneralPrint:SecretsTotal"), formatValue{number: int32(total)})
+	tw, th := briefingMeasure(font, &title[0])
+	setBriefingTextColor(Get_nox_color_orange_2614256())
+	drawBriefingText(font, &title[0], originX+320-tw/2, originY+3*(150-th))
+
+	if mySecrets != 0 {
+		formatBriefingText(&title[0], briefingLocalizedText("GeneralPrint:SecretsFound"), formatValue{number: int32(mySecrets)})
+	} else {
+		formatBriefingText(&title[0], briefingLocalizedText("GeneralPrint:SecretsNoneFound"))
+	}
+	if players <= 1 {
+		copyLegacyWide(&text[0], &title[0])
+	} else {
+		if friendsSecrets != 0 {
+			if format := briefingLocalizedText("GeneralPrint:SecretsFoundByFriends"); format != nil {
+				formatBriefingText(&details[0], format, formatValue{number: int32(friendsSecrets)})
+			}
+		} else {
+			copyLegacyWide(&details[0], briefingLocalizedText("GeneralPrint:SecretsNoneFoundByFriends"))
+		}
+		formatBriefingText(&text[0], briefingPairFormat, formatValue{text: unsafe.Pointer(&title[0])}, formatValue{text: unsafe.Pointer(&details[0])})
+	}
+	tw, th = briefingMeasure(font, &text[0])
+	setBriefingTextColor(Get_nox_color_orange_2614256())
+	drawBriefingText(font, &text[0], originX+320-tw/2, originY+2*(225-th))
+	return briefingContinue(font, &legacyAddressableWords.dword_587000_122956, originY+450)
+}
+
+func drawQuestBriefingStage(draw *gui.WindowData) int32 {
+	width, height := int32(clientDisplayStorageNative.width), int32(clientDisplayStorageNative.height)
+	font := draw.FontC()
+	var format, stage [256]uint16
+	setBriefingTextColor(Get_nox_color_white_2523948())
+	copyLegacyWide(&format[0], briefingLocalizedText("Noxworld.c:Stage"))
+	appendLegacyWide(&format[0], alloc.InternCString16(" %d"))
+	formatBriefingText(&stage[0], &format[0], formatValue{number: memmap.Int32(0x5D4594, 832468)})
+	tw, th := briefingMeasure(font, &stage[0])
+	drawBriefingText(font, &stage[0], width/2-tw/2, height/2+3*(th-80))
+	if message := (*uint16)(*memmap.PtrPtr(0x5D4594, 832464)); message != nil {
+		tw, th = briefingMeasure(font, message)
+		drawBriefingText(font, message, width/2-tw/2, height/2+3*(80-th))
+	}
+	return briefingContinue(font, &legacyAddressableWords.nox_xxx_aSpellphoneme_3_587000_123008, (height-480)/2+462)
+}

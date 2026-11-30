@@ -1,11 +1,5 @@
 package legacy
 
-/*
-#include "quest_win_screen_450770.h"
-#include "GAME2.h"
-*/
-import "C"
-
 import (
 	"cmp"
 	"encoding/binary"
@@ -26,8 +20,6 @@ type questWinRow450770 struct {
 
 type questWinRowBytes450770 [unsafe.Sizeof(questWinRow450770{})]byte
 
-var _ [C.sizeof_nox_quest_stats_row_450770]byte = questWinRowBytes450770{}
-
 // The score comparator takes native row pointers, and sorting swaps whole rows.
 var questWinStats450770, _ = alloc.New([6]questWinRow450770{})
 
@@ -46,8 +38,6 @@ func questWinCompareRows450960(a, b *questWinRowBytes450770) int {
 	return cmp.Compare(binary.LittleEndian.Uint32(b[score:]), binary.LittleEndian.Uint32(a[score:]))
 }
 
-func questWinCompareC450960(a, b *questWinRow450770) int32 {
-	return int32(C.sub_450960(unsafe.Pointer(a), unsafe.Pointer(b)))
+func questWinWidthSlot450770() *uint32 {
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_832476))
 }
-
-func questWinRowCSize450770() uintptr { return C.sizeof_nox_quest_stats_row_450770 }

@@ -19,10 +19,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func questWinWidthSlot450770() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_832476))
-}
-
 func questWinNativeHooks450770() questWinHooks450770[*byte, *server.Player, *gui.Window, unsafe.Pointer, *uint16] {
 	rows := questWinRows450770()
 	return questWinHooks450770[*byte, *server.Player, *gui.Window, unsafe.Pointer, *uint16]{

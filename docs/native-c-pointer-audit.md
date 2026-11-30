@@ -5859,6 +5859,10 @@ The typed handlers preserve score and death fields, treasure timestamps, signed 
 
 The shared dispatcher preserves drag, chat, modal, shop, book and console handling order and retains each return and short-circuit rule. Strict Escape and options tests passed. The installed King of the Realm run opened Escape, entered observer mode and replicated the dropped crown.
 
+### Quest briefing renderers and score records
+
+The preview, stage, and score drawing paths share typed window and font access. The six pinned score rows preserve native size, unsigned sort and text offsets. Strict original, native ABI and render callback tests passed, and the installed Quest flow rendered its briefings and reached stage two.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

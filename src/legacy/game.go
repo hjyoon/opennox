@@ -340,9 +340,6 @@ func nox_xxx_mapSwitchLevel_4D12E0(a1_cgo int32) {
 func Sub_44E560() unsafe.Pointer {
 	return unsafe.Pointer(C.sub_44E560())
 }
-func Nox_client_xxx_switchChatMap_43B510() {
-	C.nox_client_xxx_switchChatMap_43B510()
-}
 func Nox_client_guiXxx_43A9D0() {
 	C.nox_client_guiXxx_43A9D0()
 }

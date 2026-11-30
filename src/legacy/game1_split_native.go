@@ -61,29 +61,7 @@ func nox_xxx_xferGetBuffer_446520(index C.int) unsafe.Pointer {
 }
 
 //export nox_client_xxx_switchChatMap_43B510
-func nox_client_xxx_switchChatMap_43B510() {
-	C.nox_client_gui_set_flag_815132(0)
-	C.nox_xxx_setGameFlags_40A4D0(5)
-	C.nox_xxx_setMouseBounds_430A70(0, clientDisplayStorage.width-1, 0, clientDisplayStorage.height-1)
-	position := C.uint32_t(memmap.Uint32(0x5D4594, 814916))
-	name := GoString(C.nox_client_getChatMap_49FF40((*C.short)(unsafe.Pointer(&position))))
-	if strings.Contains(name, ".") {
-		return
-	}
-	C.sub_409B50(internCStr(name))
-	var extension [4]byte
-	copy(extension[:], unsafe.Slice((*byte)(memmap.PtrOff(0x587000, 90856)), 4))
-	name += string(extension[:])
-	if !bool(C.nox_common_getEngineFlag(C.NOX_ENGINE_FLAG_REPLAY_READ)) {
-		C.nox_xxx_gameSetMapPath_409D70(internCStr(name))
-	}
-	C.nox_common_gameFlags_unset_40A540(55280)
-	C.nox_xxx_setGameFlags_40A4D0(128)
-	if p := C.sub_4165D0(0); p != nil {
-		flags := (*uint16)(unsafe.Add(unsafe.Pointer(p), 52))
-		*flags = (*flags & 0x280F) | 0x80
-	}
-}
+func nox_client_xxx_switchChatMap_43B510() { Nox_client_xxx_switchChatMap_43B510() }
 
 //export sub_43B6D0
 func sub_43B6D0() C.int { return C.int(Sub_43B6D0()) }

@@ -5447,6 +5447,10 @@ The original DWORD clock widening, 60-sample index, unsigned delta math and star
 
 The typed backdrop retains the resource owner, stock flags, color word, draw size and destruction ordering. The native fixture injected >4 GiB windows, checked exact color offset with canaries, and exercised allocation failure and repeated teardown.
 
+### Chat map selection and transition
+
+The existing engine flag and input-boundary calls, replay skip, map extension bytes, packed game-mode bits and early exit use typed Go. The installed host reached the original chat map and then entered the game with working field guide and shop transitions.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

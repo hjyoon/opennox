@@ -6051,6 +6051,10 @@ The shared team path preserves roster insertion and membership color updates, th
 
 The native book callbacks check the busy state and input event before reading the window record. The list callback also handles summary events without converting the window to a complete Go record. The retained busy-input C ABI comparison passed with Go 1.27.4, cgocheck2 and checkptr=2.
 
+### Quickbar player argument at the native callback
+
+The quickbar's native entry uses the player pointer at the original ABI boundary. Go window events pass the typed client player to the same handler. All 245 frozen GAME.EXE quickbar cases passed with Go 1.27.4, cgocheck2 and checkptr=2, including the spell cursor order for same-slot releases. The Go-only game also verified real trap slot drag and drop, the three row icons, and HUD restoration.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

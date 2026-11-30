@@ -224,7 +224,7 @@ func sub_45EF40() C.int { return 0 }
 
 //export nox_xxx_quickBarWnd_45EF50
 func nox_xxx_quickBarWnd_45EF50(win *C.nox_window, event C.int, pos C.uint) C.int {
-	return C.int(handleQuickbarSlot(asWindow(win), int(event), uint32(pos)))
+	return C.int(handleQuickbarSlot(asWindow(win), int(event), uint32(pos), asPlayerS(g2qPlayer())))
 }
 
 //export nox_xxx_clientSwapQuickbarKeys_45F300

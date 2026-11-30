@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func quickbarDropSpell(spell int32, flags byte, x, y int32, source unsafe.Pointer) int32 {
@@ -91,9 +92,8 @@ func setQuickbarAbilityCursor(ability int32) int32 {
 	return 0
 }
 
-func handleQuickbarSlot(win *gui.Window, event int, pos uint32) int32 {
+func handleQuickbarSlot(win *gui.Window, event int, pos uint32, player *server.Player) int32 {
 	data := quickbarDataForWindow(win)
-	player := Get_dword_8531A0_2576()
 	if data == nil {
 		return 0
 	}

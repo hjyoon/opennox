@@ -53,7 +53,7 @@ func quickbarFrameEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventRes
 
 func quickbarSlotEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	pos, _ := event.EventArgsC()
-	return gui.RawEventResp(handleQuickbarSlot(win, event.EventCode(), uint32(pos)))
+	return gui.RawEventResp(handleQuickbarSlot(win, event.EventCode(), uint32(pos), Get_dword_8531A0_2576()))
 }
 
 func quickbarArrowEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {

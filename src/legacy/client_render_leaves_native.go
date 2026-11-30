@@ -17,22 +17,7 @@ func sub_476080(record *C.uchar) C.int { return C.int(Sub_476080(unsafe.Pointer(
 
 //export sub_47D380
 func sub_47D380(a, b C.int) C.int {
-	clip := currentDrawData.ClipRect()
-	minimum, maximum := C.int(clip.Min.X), C.int(clip.Max.X)
-	left, right := min(a, b), max(a, b)
-	if left >= maximum || right < minimum {
-		return 0
-	}
-	left, right = max(left, minimum), min(right, maximum)
-	if left == right {
-		return 0
-	}
-	if left != minimum || right != maximum {
-		*memmap.PtrInt32(0x973F18, 52) = int32(left)
-		*memmap.PtrInt32(0x973F18, 12) = int32(right)
-		Set_dword_5d4594_3799452(1)
-	}
-	return 1
+	return C.int(bool2int(setHorizontalSpriteClip47D380(int32(a), int32(b))))
 }
 
 //export sub_47DBC0

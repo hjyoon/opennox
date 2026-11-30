@@ -6027,6 +6027,10 @@ The shared renderer keeps the native wall, door, team and marker ordering and vi
 
 The typed overlay path preserves pause and menu guards, multiplayer HUD rules, line wrapping and the original font and display coordinates. The installed Go-only client exercised solo briefing and dialogue, dedicated multiplayer and all six sentry cases. Both Warrior minimap captures matched the previous native product.
 
+### Wall clipping, gradients and viewport visibility
+
+The shared renderer preserves signed clip spans, native sprite identities, lighting gradients, floor bounds, and viewport projection. Go-only installed gameplay passed both previous native Warrior captures byte for byte, including walls, floor edges and the minimap boundaries.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

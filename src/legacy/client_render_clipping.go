@@ -82,3 +82,22 @@ func clipRenderHorizontal(left, right int32) int32 {
 func Sub_49F780(left, right int) {
 	clipRenderHorizontal(int32(left), int32(right))
 }
+
+func setHorizontalSpriteClip47D380(a, b int32) bool {
+	clip := currentDrawData.ClipRect()
+	minimum, maximum := int32(clip.Min.X), int32(clip.Max.X)
+	left, right := min(a, b), max(a, b)
+	if left >= maximum || right < minimum {
+		return false
+	}
+	left, right = max(left, minimum), min(right, maximum)
+	if left == right {
+		return false
+	}
+	if left != minimum || right != maximum {
+		*memmap.PtrInt32(0x973F18, 52) = left
+		*memmap.PtrInt32(0x973F18, 12) = right
+		Set_dword_5d4594_3799452(1)
+	}
+	return true
+}

@@ -51,10 +51,6 @@ func nox_client_parseConfigHotkeysLine_42CF50(a1 *C.char) int32 {
 	return int32(Nox_client_parseConfigHotkeysLine_42CF50(GoString(a1)))
 }
 
-func Nox_xxx_guiServerOptsLoad_457500() {
-	C.nox_xxx_guiServerOptsLoad_457500()
-}
-
 //export nox_xxx_guiCursor_477600
 func nox_xxx_guiCursor_477600() C.int {
 	return C.int(*memmap.PtrUint32(0x5D4594, 1096672))

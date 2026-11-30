@@ -5647,6 +5647,10 @@ The typed advanced flow preserves focus, modal order, native callback identities
 
 The shared dispatcher handles the original events and signed settings, team toggles and modal controls. Strict option tests and installed options, performance and rule screens passed.
 
+### Server options window resource and lifecycle
+
+The typed constructor preserves translated resource lookup, positioning, setup order and native callback identities. The installed game opened its options and verified both checkboxes, radio 2108, value 123 and callback mode 2.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

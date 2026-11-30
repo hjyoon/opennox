@@ -5,6 +5,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"unicode/utf16"
+	"unsafe"
 
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/types"
@@ -175,4 +176,20 @@ func clientGlyphAccess(drawable *client.Drawable) bool {
 	glyph := clientGlyphType57B400(2523876)
 	p := Get_dword_8531A0_2576()
 	return p != nil && (drawable.TypeIDVal != glyph || p.PlayerClass() == player.Wizard)
+}
+
+func setCursorTooltipWide(text *uint16) {
+	dst := cursorTooltipBuffer()
+	if text == nil {
+		dst[0] = 0
+		return
+	}
+	for i := range len(dst) - 1 {
+		word := *(*uint16)(unsafe.Add(unsafe.Pointer(text), i*2))
+		dst[i] = word
+		if word == 0 {
+			return
+		}
+	}
+	dst[len(dst)-1] = 0
 }

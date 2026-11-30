@@ -112,7 +112,7 @@ func g1sMotdInsert(text unsafe.Pointer) uintptr {
 
 func g1sSwapBackdrop(p unsafe.Pointer) unsafe.Pointer {
 	old := shellBackdrop
-	shellBackdrop = (*nox_window)(p)
+	shellBackdrop = AsWindowP(p)
 	return unsafe.Pointer(old)
 }
 func g1sBackdrop() unsafe.Pointer { return unsafe.Pointer(shellBackdrop) }

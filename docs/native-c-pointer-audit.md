@@ -5443,6 +5443,10 @@ The dialog window preserves the stock resource, scroll links, action codes, defa
 
 The original DWORD clock widening, 60-sample index, unsigned delta math and startup 33 fallback now share the same Go state as the native entry. Strict original scalar traces exercised rollover and averaging.
 
+### Shell backdrop lifecycle
+
+The typed backdrop retains the resource owner, stock flags, color word, draw size and destruction ordering. The native fixture injected >4 GiB windows, checked exact color offset with canaries, and exercised allocation failure and repeated teardown.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

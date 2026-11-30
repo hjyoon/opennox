@@ -144,7 +144,3 @@ func Sub_49AEA0() {
 func Sub_48D4B0(a1 int) {
 	sub_48D4B0(C.int(a1))
 }
-
-func Nox_xxx_gui_43E1A0(a1 int) {
-	C.nox_xxx_gui_43E1A0(C.int(a1))
-}

@@ -161,33 +161,26 @@ func sub_43DC10() C.int { return C.int(enableMusicVolume()) }
 //export sub_43DC30
 func sub_43DC30() C.int { return C.int(Sub_43DC30()) }
 
-var shellBackdrop *nox_window
+func init() {
+	create, destroy := newShellBackdrop, destroyShellBackdrop
+	newShellBackdrop = func() *gui.Window {
+		if h := game1SplitTestHooks; h != nil && h.NewBackdrop != nil {
+			return asWindow(h.NewBackdrop())
+		}
+		return create()
+	}
+	destroyShellBackdrop = func(win *gui.Window) {
+		if h := game1SplitTestHooks; h != nil && h.DestroyWindow != nil {
+			h.DestroyWindow((*nox_window)(win.C()))
+		} else {
+			destroy(win)
+		}
+	}
+}
 
 //export nox_xxx_gui_43E1A0
 func nox_xxx_gui_43E1A0(show C.int) *C.uint32_t {
-	if show != 0 {
-		var w *nox_window
-		if h := game1SplitTestHooks; h != nil && h.NewBackdrop != nil {
-			w = h.NewBackdrop()
-		} else {
-			w = nox_window_new(nil, 552, 0, 0, clientDisplayStorage.width, clientDisplayStorage.height, nil)
-		}
-		storeWindowReference(&shellBackdrop, w)
-		if w != nil {
-			w.draw_data.bg_color = renderPalette.black
-		}
-		return (*C.uint32_t)(unsafe.Pointer(w))
-	}
-	if w := shellBackdrop; w != nil {
-		if h := game1SplitTestHooks; h != nil && h.DestroyWindow != nil {
-			h.DestroyWindow(w)
-		} else {
-			nox_xxx_windowDestroyMB_46C4E0(w)
-		}
-		shellBackdrop = nil
-	}
-	// All callers discard the old destroy-status-as-pointer return value.
-	return nil
+	return (*C.uint32_t)(showShellBackdrop(show != 0).C())
 }
 
 //export sub_43E8C0

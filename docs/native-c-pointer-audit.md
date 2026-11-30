@@ -5663,6 +5663,10 @@ The localized title, role-dependent help text, translated keys and closing callb
 
 The original native entry test passed with cgocheck2 and checkptr. The installed host entered live multiplayer, applied server options and exchanged chat.
 
+### Vote overlay graphics and lifetime
+
+The typed window keeps draw offsets, icon coordinates, static layout and callback identities. Strict vote-window and allocator tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

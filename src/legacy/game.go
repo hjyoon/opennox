@@ -424,9 +424,6 @@ func Sub_4BFC90() int {
 func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 	return int(nox_xxx_guiSummonCreatureLoad_4C1D80())
 }
-func Sub_4C3390() int {
-	return int(sub_4C3390())
-}
 
 func Sub_48D450() {
 	C.sub_48D450()
@@ -437,9 +434,7 @@ func Sub_4BFD10() {
 func Sub_49B490() {
 	sub_49B490()
 }
-func Sub_4C34A0() {
-	sub_4C34A0()
-}
+
 func Sub_4505E0() {
 	C.sub_4505E0()
 }

@@ -216,16 +216,10 @@ func sub_48D450() C.int {
 }
 
 //export sub_48D4A0
-func sub_48D4A0() C.int {
-	legacyWords.dword_5d4594_1197332, legacyWords.dword_5d4594_1197336 = 0, 0
-	return 0
-}
+func sub_48D4A0() C.int { clearClientVoteOverlay(); return 0 }
 
 //export sub_48D4B0
-func sub_48D4B0(mode C.int) C.int {
-	*g2ServerWord(1197304) = uint32(mode)
-	return sub_4C3460(C.int(bool2int(mode != 1)))
-}
+func sub_48D4B0(mode C.int) C.int { return C.int(setClientVoteOverlayMode(int32(mode))) }
 
 const voteWindowSource = `C:\NoxPost\src\client\Gui\GUIVote.c`
 

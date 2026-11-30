@@ -67,6 +67,6 @@ func sub_425960(node *C.nox_list_item_t) *C.nox_list_item_t {
 	return (*C.nox_list_item_t)(unsafe.Pointer(intrusiveListPrevious425960((*intrusiveListNode425760)(unsafe.Pointer(node)))))
 }
 
-func intrusiveListAbort4258E0() {
+func abortLegacyProcess() {
 	C.abort()
 }

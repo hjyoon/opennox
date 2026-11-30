@@ -7,7 +7,7 @@ import (
 	"syscall"
 )
 
-func intrusiveListAbort4258E0() {
+func abortLegacyProcess() {
 	if err := syscall.Kill(os.Getpid(), syscall.SIGABRT); err != nil {
 		os.Exit(3)
 	}

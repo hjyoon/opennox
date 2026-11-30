@@ -4,6 +4,6 @@ package legacy
 
 import "os"
 
-func intrusiveListAbort4258E0() {
+func abortLegacyProcess() {
 	os.Exit(3)
 }

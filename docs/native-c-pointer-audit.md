@@ -5707,6 +5707,10 @@ The Go entry retains the exact simple, complex and player sizes and consumed res
 
 Go owns resource lookup, frame expiry, signed phoneme lookup and sound progression. The original draws through the same callback address on native builds. The native signed phoneme boundary and installed client initialization passed.
 
+### Ladder lookup and report guards
+
+The typed path preserves the endpoint mutation contract, signed port and original batch traversal. WOL lookup and original abort behavior passed the focused strict suite.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

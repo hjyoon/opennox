@@ -44,52 +44,14 @@ func sub_41F800(name *C.wol_const_char_t) unsafe.Pointer {
 func sub_41D650() C.int { Sub_41D650(); return 0 }
 
 //export sub_41D670
-func sub_41D670(_ *C.char) C.int {
-	var address [128]C.char
-	var port C.uint16_t
-	if sub_420230(&address[0], &port) != 0 {
-		wolAbortLadderRequest()
-	}
-	return 0
-}
+func sub_41D670(_ *C.char) C.int { return C.int(requestWOLLadder()) }
 
 //export sub_41D6C0
-func sub_41D6C0() C.int {
-	var address [128]C.char
-	var port C.uint16_t
-	if sub_420230(&address[0], &port) == 0 {
-		return 0
-	}
-	players := &GetServer().S().Players
-	split := players.Count() > 25
-	for player, i := players.First(), 0; player != nil; player, i = players.Next(player), i+1 {
-		// The stock second batch starts after the first 25 and the intervening player.
-		if split && i == 25 {
-			continue
-		}
-		if player.Field2096Buf[0] != 0 {
-			wolAbortLadderRequest()
-		}
-	}
-	return 1
-}
-
-func wolAbortLadderRequest() {
-	sub_4200E0()
-	C.abort()
-}
+func sub_41D6C0() C.int { return C.int(reportWOLLadder()) }
 
 //export sub_420230
 func sub_420230(address *C.char, port *C.uint16_t) C.int {
-	if address == nil || port == nil {
-		return 0
-	}
-	for endpoint := *wolServiceListHead(); endpoint != nil; endpoint = endpoint.Next {
-		if wolEqualFoldASCII(alloc.GoStringS(endpoint.Kind[:]), "LAD") && wolReadEndpoint(endpoint, address, port) {
-			return 1
-		}
-	}
-	return 0
+	return C.int(wolLadderEndpoint((*byte)(unsafe.Pointer(address)), (*uint16)(unsafe.Pointer(port))))
 }
 
 //export sub_420360

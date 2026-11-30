@@ -82,7 +82,7 @@ func intrusiveListAt4258C0(head *intrusiveListNode425760, index int32) *intrusiv
 
 func intrusiveListBefore4258E0(head, node *intrusiveListNode425760) {
 	if head == nil || node == nil {
-		intrusiveListAbort4258E0()
+		abortLegacyProcess()
 		return
 	}
 	previous := head.prev

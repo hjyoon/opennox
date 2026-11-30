@@ -15,17 +15,7 @@ import (
 
 //export sub_430AA0
 func sub_430AA0(mode C.int) C.int {
-	switch mode {
-	case 1:
-		clientUIWords.mouse_primary, clientUIWords.audio_mask = 1, 9
-		return 0
-	case 2:
-		clientUIWords.mouse_primary, clientUIWords.audio_mask = 2, 13
-		return 0
-	default:
-		clientUIWords.mouse_primary, clientUIWords.audio_mask = 0, 5
-		return mode - 2
-	}
+	return C.int(setPrimaryMouseMode(int32(mode)))
 }
 
 //export nox_client_setMousePos_430B10

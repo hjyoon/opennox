@@ -54,10 +54,6 @@ func nox_client_parseConfigHotkeysLine_42CF50(a1 *C.char) int32 {
 	return int32(Nox_client_parseConfigHotkeysLine_42CF50(GoString(a1)))
 }
 
-func Nox_xxx_packetGetMarshall_476F40() uint32 {
-	return uint32(nox_xxx_packetGetMarshall_476F40())
-}
-
 func Nox_client_orderCreature(a1, a2 int) {
 	var creature *C.nox_gui_summon_record
 	if a1 != 0 {
@@ -120,14 +116,6 @@ func Nox_client_inventoryHasDragged() bool {
 	return C.nox_client_inventory_has_dragged() != 0
 }
 
-func Nox_client_mapZoomIn_4724E0() {
-	C.nox_client_mapZoomIn_4724E0()
-}
-
-func Nox_client_mapZoomOut_472500() {
-	C.nox_client_mapZoomOut_472500()
-}
-
 func Nox_client_invAlterWeapon_4672C0() {
 	nox_client_invAlterWeapon_4672C0()
 }
@@ -151,8 +139,4 @@ func Nox_xxx_guiServerOptsLoad_457500() {
 //export nox_xxx_guiCursor_477600
 func nox_xxx_guiCursor_477600() C.int {
 	return C.int(*memmap.PtrUint32(0x5D4594, 1096672))
-}
-
-func Sub_42EB90(a1 int) {
-	sub_42EB90(C.int(a1))
 }

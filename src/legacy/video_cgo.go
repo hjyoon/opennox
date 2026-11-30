@@ -106,9 +106,6 @@ func Sub_4611A0() int {
 func Sub_467CD0() {
 	sub_467CD0()
 }
-func Sub_430B50(a1 int, a2 int, a3 int, a4 int) {
-	sub_430B50(C.int(a1), C.int(a2), C.int(a3), C.int(a4))
-}
 
 func Get_sub_47FCE0() unsafe.Pointer {
 	return C.sub_47FCE0

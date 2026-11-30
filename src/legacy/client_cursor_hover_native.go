@@ -21,7 +21,7 @@ import (
 
 //export nox_xxx_packetGetMarshall_476F40
 func nox_xxx_packetGetMarshall_476F40() C.uint {
-	return C.uint(objectFieldDrawableCode578B00(Get_dword_5d4594_1096640()))
+	return C.uint(Nox_xxx_packetGetMarshall_476F40())
 }
 
 //export nox_xxx_clientEnumHover_476FA0

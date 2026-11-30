@@ -101,17 +101,9 @@ func globalStateNativeMutate(index int) {
 	case 11:
 		Sub_481410()
 	case 13:
-		value := *word - 10
-		if int32(value) < 500 {
-			value = 500
-		}
-		*word = value
+		Nox_client_mapZoomIn_4724E0()
 	case 14:
-		value := *word + 10
-		if int32(value) > 4000 {
-			value = 4000
-		}
-		*word = value
+		Nox_client_mapZoomOut_472500()
 	default:
 		panic("invalid global mutation entry")
 	}

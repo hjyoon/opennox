@@ -71,8 +71,4 @@ func Sub_4CBD30() {
 	shellInputBindings.apply()
 }
 
-func Sub_430AA0(v int) {
-	sub_430AA0(C.int(v))
-}
-
 func OptionsInGameProc4ADF30() unsafe.Pointer { return C.nox_xxx_windowOptionsProc_4ADF30 }

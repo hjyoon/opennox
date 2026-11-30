@@ -63,9 +63,6 @@ func Get_nox_game_showGameSel_4379F0() unsafe.Pointer {
 //export nox_game_showGameSel_native
 func nox_game_showGameSel_native() int32 { return showGameSelectionAnimation() }
 
-func Nox_xxx_cliSetMinimapZoom_472520(v int) {
-	nox_xxx_cliSetMinimapZoom_472520(C.int(v))
-}
 func Nox_client_lockScreenBriefing_450160(a1 int, a2 int, a3 int) {
 	C.nox_client_lockScreenBriefing_450160(C.int(a1), C.int(a2), C.char(a3))
 }

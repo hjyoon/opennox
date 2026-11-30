@@ -16,7 +16,7 @@ import (
 
 //export sub_42EB90
 func sub_42EB90(value C.int) C.int {
-	*memmap.PtrInt32(0x5D4594, 754052) = int32(value)
+	Sub_42EB90(int(value))
 	return value
 }
 

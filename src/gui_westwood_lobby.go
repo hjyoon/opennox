@@ -19,8 +19,10 @@ import (
 )
 
 const (
-	westwoodLobbyState = gui.StateID(1900)
-	westwoodLobbyGames = 1905
+	westwoodLobbyState  = gui.StateID(1900)
+	westwoodLobbyGames  = 1905
+	westwoodLobbyClans  = 1926
+	westwoodLobbyLadder = 1927
 )
 
 var winWestwoodLobby *westwoodLobbyScreen
@@ -107,7 +109,7 @@ func (st *westwoodLobbyScreen) show() bool {
 	westwoodScrollbar(root, root.ChildByID(1907), 1918, 1919, 1917)
 	westwoodScrollbar(root, root.ChildByID(1908), 1921, 1922, 1920)
 	westwoodScrollbar(root, root.ChildByID(1909), 1924, 1925, 1923)
-	for _, id := range []uint{1902, 1904, 1914, 1926, 1927} {
+	for _, id := range []uint{1902, 1904, 1914} {
 		root.ChildByID(id).SetEnabled(false)
 	}
 	st.channel, st.recipient, st.users = "", "", nil
@@ -403,6 +405,10 @@ func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Windo
 			backFromWestwoodLobby()
 		case 1913:
 			st.send(true)
+		case westwoodLobbyClans:
+			st.openWebPage(westwoodClansURL)
+		case westwoodLobbyLadder:
+			st.openWebPage(westwoodLadderURL)
 		default:
 			return nil
 		}

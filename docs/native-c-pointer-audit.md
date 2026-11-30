@@ -5587,6 +5587,10 @@ The typed list keeps the original native name offset, code, allocation and remov
 
 The typed refresh preserves team indices, name matching, flag suffixes, roster palette slots and host filtering. Native team, roster and palette fixtures passed. The installed game displayed the same roster and tab images.
 
+### Roster drawing and scrollbar owners
+
+The shared drawing and controls preserve native image handles, scrollbar pointer slots, row selection and signed bounds. Strict GUI fixtures and all four installed option screen comparisons passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

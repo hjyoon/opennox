@@ -41,33 +41,7 @@ func sub_456500() C.int { return C.int(refreshServerRoster()) }
 
 //export sub_456640
 func sub_456640(w *C.nox_window, d *C.nox_window_data) C.int {
-	root := serverSharedWindows.players
-	if w == nil || d == nil || root == nil {
-		return 0
-	}
-	g2ServerDrawBackground(w, d, true)
-	if g2ServerGame(1) && !g2ServerGame(0x8000) && C.sub_40A740() == 0 {
-		teams, assign := g2ServerChild(root, 10502), g2ServerChild(root, 10503)
-		if teams == nil || assign == nil {
-			return 1
-		}
-		if int32(g2ServerEvent(teams, 16404, 0, 0)) < 0 {
-			g2ServerEnabled(assign, false)
-		} else {
-			players := g2ServerChild(root, 10501)
-			var selections *int32
-			if players != nil {
-				selections = (*int32)(unsafe.Pointer(g2ServerEvent(players, 16404, 0, 0)))
-			}
-			g2ServerEnabled(assign, selections != nil && *selections >= 0)
-		}
-	}
-	teams := g2ServerChild(root, 10502)
-	if teams != nil && int32(g2ServerEvent(teams, 16404, 0, 0)) < 0 {
-		g2ServerEnabled(serverSharedWindows.remove_team, false)
-		g2ServerEnabled(serverSharedWindows.rename_team, false)
-	}
-	return 1
+	return C.int(drawServerRoster(asWindow(w), asWindowData(d)))
 }
 
 //export sub_456BB0

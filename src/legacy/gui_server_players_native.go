@@ -10,29 +10,15 @@ import "C"
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client/noxrender"
+
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 func attachServerListScrollbar(root, list *nox_window, thumbID, upID, downID int32, slider, lit unsafe.Pointer) {
-	if root == nil || list == nil {
-		return
-	}
-	data := g2ServerList(list)
-	thumb := nox_xxx_wndGetChildByID_46B0C0(root, thumbID)
-	up := nox_xxx_wndGetChildByID_46B0C0(root, upID)
-	down := nox_xxx_wndGetChildByID_46B0C0(root, downID)
-	if data == nil || thumb == nil || up == nil || down == nil {
-		return
-	}
-	if thumb.field_100 != nil {
-		thumb.field_100.width, thumb.field_100.height = 16, 10
-	}
-	sub_4B5700(thumb, nil, nil, slider, lit, lit)
-	nox_xxx_wnd_46B280(thumb, list)
-	nox_xxx_wnd_46B280(up, list)
-	nox_xxx_wnd_46B280(down, list)
-	data.Field_9, data.Field_7, data.Field_8 = unsafe.Pointer(thumb), unsafe.Pointer(up), unsafe.Pointer(down)
+	configureServerListScrollbar(asWindow(root), asWindow(list), uint(thumbID), uint(upID), uint(downID),
+		noxrender.ImageHandle(slider), noxrender.ImageHandle(lit))
 }
 
 func serverPlayersWindowFile(language int32) *C.char {

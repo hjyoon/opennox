@@ -69,14 +69,5 @@ func g2ServerPlayerByName(name *C.wchar2_t) *C.nox_playerInfo {
 	return (*C.nox_playerInfo)(serverAccessPlayerByName((*uint16)(unsafe.Pointer(name))).C())
 }
 func g2ServerDrawBackground(w *C.nox_window, d *C.nox_window_data, requireImage bool) C.int {
-	var x, y C.uint
-	nox_client_wndGetPosition_46AA60(w, &x, &y)
-	if int8(w.flags) >= 0 {
-		if uint32(d.bg_color) != 0x80000000 {
-			nox_client_drawRectFilledAlpha_49CF10(int32(x), int32(y), int32(w.width), int32(w.height))
-		}
-	} else if !requireImage || d.bg_image != nil {
-		nox_client_drawImageAt_47D2C0((*C.nox_video_bag_image_t)(d.bg_image), int32(x), int32(y))
-	}
-	return 1
+	return C.int(drawServerTabBackground(asWindow(w), asWindowData(d), requireImage))
 }

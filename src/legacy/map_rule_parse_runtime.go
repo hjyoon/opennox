@@ -1,0 +1,240 @@
+package legacy
+
+import (
+	"bytes"
+	"math/bits"
+	"unsafe"
+
+	"github.com/opennox/libs/ifs"
+	"github.com/opennox/libs/spell"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+const mapRuleLineWidth = 256
+
+type mapRuleNote struct {
+	link intrusiveListNode425760
+	text [mapRuleLineWidth]uint16
+}
+
+func readMapRuleFile(path string, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) bool {
+	legacyWords.dword_5d4594_2523764 = legacyUint32(noxflags.GameModeMask)
+	r, err := ifs.Open(path)
+	if err != nil {
+		return false
+	}
+	file := binfile.NewTextFile(r)
+	defer file.Close()
+
+	var wide [mapRuleLineWidth - 1]uint16
+	for {
+		data, err := file.ReadStringLimit(mapRuleLineWidth - 1)
+		data, _, _ = bytes.Cut(data, []byte{0})
+		data = bytes.TrimSuffix(data, []byte{'\n'})
+		for i, b := range data {
+			wide[i] = uint16(b)
+		}
+		if len(data) != 0 {
+			readMapRuleLine(wide[:len(data)], settings, notes, mode)
+		}
+		if err != nil {
+			return true
+		}
+	}
+}
+
+func readMapRuleLine(line []uint16, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) {
+	sub416580Native()
+	tokens := splitMapRuleLine(line)
+	if len(tokens) == 0 || applyMapRuleTokens(tokens, settings, mode) || notes == nil {
+		return
+	}
+	note, _ := alloc.New(mapRuleNote{})
+	if note == nil {
+		return
+	}
+	copy(note.text[:mapRuleLineWidth-1], line)
+	intrusiveListBefore4258E0(notes, &note.link)
+}
+
+func mapRuleWide(ptr unsafe.Pointer) []uint16 {
+	n := alloc.StrLenN((*uint16)(ptr), mapRuleLineWidth-1)
+	return unsafe.Slice((*uint16)(ptr), n)
+}
+
+func splitMapRuleLine(line []uint16) [][]uint16 {
+	var tokens [][]uint16
+	pos := 0
+	quoted := len(line) > 0 && line[0] == '"'
+	if quoted {
+		pos++
+	}
+	for pos < len(line) {
+		for pos < len(line) && mapRuleSeparator(line[pos], quoted) {
+			pos++
+		}
+		start := pos
+		for pos < len(line) && !mapRuleSeparator(line[pos], quoted) {
+			pos++
+		}
+		if start == pos {
+			break
+		}
+		tokens = append(tokens, line[start:pos])
+		if pos == len(line) {
+			break
+		}
+		pos++
+
+		// Stock checks for a quote before skipping separators. A quoted token
+		// advances the quote check by one extra code unit.
+		look := pos
+		if quoted {
+			look++
+		}
+		quoted = look < len(line) && line[look] == '"'
+		if quoted {
+			pos = look + 1
+		}
+	}
+	return tokens
+}
+
+func mapRuleSeparator(ch uint16, quoted bool) bool {
+	if quoted {
+		return ch == '"' || ch == '\n' || ch == '\r'
+	}
+	return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r'
+}
+
+func mapRuleKeyword(token []uint16, keyword string) bool {
+	if len(token) != len(keyword) {
+		return false
+	}
+	for i, ch := range token {
+		if ch >= 'A' && ch <= 'Z' {
+			ch += 'a' - 'A'
+		}
+		if ch != uint16(keyword[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func mapRuleNarrow(token []uint16) string {
+	// nox_sprintf("%S") stores the low byte of each UTF-16 code unit.
+	narrow := make([]byte, 0, len(token))
+	for _, ch := range token {
+		if byte(ch) == 0 {
+			break
+		}
+		narrow = append(narrow, byte(ch))
+	}
+	return string(narrow)
+}
+
+func applyMapRuleTokens(tokens [][]uint16, settings *server.Settings2, mode noxflags.GameFlag) bool {
+	if len(tokens) == 0 {
+		return false
+	}
+	if section := mapRuleModeByName(mapRuleNarrow(tokens[0])); section != 0 {
+		legacyWords.dword_5d4594_2523764 = legacyUint32(section)
+		return mode == section
+	}
+	active := noxflags.GameFlag(legacyWords.dword_5d4594_2523764)
+	if active&mode == 0 || len(tokens) != 4 || !mapRuleKeyword(tokens[0], "set") {
+		return false
+	}
+	off := mapRuleKeyword(tokens[3], "off")
+	switch {
+	case mapRuleKeyword(tokens[1], "spell"):
+		if !applyMapRuleSpell(settings, tokens[2], off) {
+			return false
+		}
+	case mapRuleKeyword(tokens[1], "weapon"):
+		if !noxflags.HasGame(noxflags.GameHost) || !applyMapRuleWeapon(settings, tokens[2], off) {
+			return false
+		}
+	case mapRuleKeyword(tokens[1], "armor"):
+		if !noxflags.HasGame(noxflags.GameHost) || !applyMapRuleArmor(settings, tokens[2], off) {
+			return false
+		}
+	default:
+		return false
+	}
+	return mode == noxflags.GameFlag(legacyWords.dword_5d4594_2523764)
+}
+
+func applyMapRuleSpell(settings *server.Settings2, token []uint16, off bool) bool {
+	spellID := spell.ParseID(mapRuleNarrow(token))
+	if spellID <= 0 {
+		spellID = GetServer().S().Spells.ByTitle(alloc.GoString16S(token))
+	}
+	if spellID == 0 || !GetServer().S().Spells.DefByInd(spellID).IsValid() {
+		return false
+	}
+	if GetServer().S().Spells.Flags(spellID)&0x7000000 != 0 && off {
+		setMapRuleSpellBit(unsafe.Pointer(&settings.Field24), int32(spellID), false)
+	}
+	return true
+}
+
+func applyMapRuleWeapon(settings *server.Settings2, token []uint16, off bool) bool {
+	thing := GetServer().S().Sub415A30(mapRuleNarrow(token))
+	if thing == nil {
+		return false
+	}
+	mask := int32(GetServer().S().Weapons.Nox_xxx_ammoCheck_415880(int(int32(thing.Ind()))))
+	if mask == 0 {
+		return false
+	}
+
+	// The original signed shift loop starts one byte before the weapon bits.
+	// Positive masks advance it to the byte containing the highest set bit.
+	offset := -1
+	if mask > 0 {
+		offset = (bits.Len32(uint32(mask)) - 1) / 8
+		mask >>= 8 * offset
+	}
+	slot := (*byte)(unsafe.Add(unsafe.Pointer(&settings.Field44[0]), offset))
+	if off {
+		*slot &^= byte(mask)
+	} else {
+		*slot |= byte(mask)
+	}
+	return true
+}
+
+func applyMapRuleArmor(settings *server.Settings2, token []uint16, off bool) bool {
+	thing := GetServer().S().Sub415EC0(mapRuleNarrow(token))
+	if thing == nil {
+		return false
+	}
+	mask := uint32(GetServer().S().Armor.Sub_415D10(int(int32(thing.Ind()))))
+	if mask == 0 {
+		return false
+	}
+	if off {
+		settings.Field48 &^= mask
+	} else {
+		settings.Field48 |= mask
+	}
+	return true
+}
+
+func setMapRuleSpellBit(data unsafe.Pointer, index int32, enabled bool) int32 {
+	word := uint8(index / 32)
+	mask := uint32(1) << (uint32(index) & 31)
+	slot := (*uint32)(unsafe.Add(data, uintptr(word)*4))
+	if enabled {
+		*slot |= mask
+		return int32(mask)
+	}
+	*slot &^= mask
+	return int32(^mask)
+}

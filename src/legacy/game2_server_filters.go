@@ -190,15 +190,7 @@ func sub_453F90() *C.char { return (*C.char)(g2ServerMem(1045488)) }
 
 //export sub_453FA0
 func sub_453FA0(p unsafe.Pointer, index, set C.int) C.int {
-	word := uint8(int32(index) / 32)
-	mask := uint32(1) << uint(uint32(index)&31)
-	slot := (*uint32)(unsafe.Add(p, uintptr(word)*4))
-	if set != 0 {
-		*slot |= mask
-		return C.int(mask)
-	}
-	*slot &^= mask
-	return C.int(^mask)
+	return C.int(setMapRuleSpellBit(p, int32(index), set != 0))
 }
 
 //export sub_454040

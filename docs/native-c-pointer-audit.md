@@ -5495,6 +5495,10 @@ A shared typed close path preserves teardown order, roster release, access recor
 
 Shared Go keeps the raw UTF-16 mode match and name bytes, absent fields, signed map selection, numeric bounds and unchanged settings suppression. The strict settings and pointer suite passed, and the installed performance page retained its stock checkbox, radio, and rate values.
 
+### Map rule parser and note layout
+
+The rule parser uses typed notes with native layout checks and preserves the original localized lookup, spell bit, weapon and armor matching. The native rule suite and installed maps for CTF, FlagBall and KOTR passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

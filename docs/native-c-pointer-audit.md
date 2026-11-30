@@ -5491,6 +5491,10 @@ The typed live owner keeps the same native window identity, stack removal, destr
 
 A shared typed close path preserves teardown order, roster release, access record reset, focus and optional rules release. Native size and field location checks and real server options lifecycle passed.
 
+### Server options readback and wire delta
+
+Shared Go keeps the raw UTF-16 mode match and name bytes, absent fields, signed map selection, numeric bounds and unchanged settings suppression. The strict settings and pointer suite passed, and the installed performance page retained its stock checkbox, radio, and rate values.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

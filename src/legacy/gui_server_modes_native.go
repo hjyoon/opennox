@@ -51,23 +51,11 @@ func sub_457A10() {
 
 //export sub_459650
 func sub_459650(title *C.wchar2_t) C.int {
-	nox_gui_gamemode_load_457410()
-	for _, mode := range serverOptionModes {
-		if C.nox_wcscmp((*C.wchar2_t)(unsafe.Pointer(mode.title)), title) == 0 {
-			return C.int(mode.flag)
-		}
-	}
-	return 0
+	return C.int(serverOptionModeForTitle((*uint16)(unsafe.Pointer(title))))
 }
 
 //export sub_459C10
-func sub_459C10() C.int {
-	win := nox_xxx_wndGetChildByID_46B0C0(serverSharedWindows.options, 10119)
-	if win == nil {
-		return 0
-	}
-	return sub_459650(&win.draw_data.text[0])
-}
+func sub_459C10() C.int { return C.int(readServerOptionMode()) }
 
 //export nox_xxx_windowServerOptionsFillGametypeList_4596A0
 func nox_xxx_windowServerOptionsFillGametypeList_4596A0() {

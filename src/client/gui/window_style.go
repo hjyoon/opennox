@@ -82,6 +82,8 @@ func (d *WindowData) SetText(s string) {
 	alloc.StrCopyZero16(d.text[:], s)
 }
 
+func (d *WindowData) TextUTF16() *uint16 { return &d.text[0] }
+
 func (d *WindowData) SetTextUTF16(text *uint16) {
 	alloc.StrCopyZero16P(d.text[:], text)
 }

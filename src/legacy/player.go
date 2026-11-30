@@ -240,10 +240,6 @@ func nox_xxx_netNewPlayerMakePacket_4DDA90(buf *C.uchar, player *nox_playerInfo)
 	p.EncodeNewPlayerPacket(unsafe.Slice((*byte)(unsafe.Pointer(buf)), size))
 }
 
-func Sub_459AA0(a1 *server.Settings2) {
-	game2ServerApply459AA0(unsafe.Pointer(a1))
-}
-
 func Sub_4FD0E0(obj *server.Object, sp spell.ID) int {
 	return int(GetServer().S().SpellPrecheck4FD0E0(obj, sp))
 }

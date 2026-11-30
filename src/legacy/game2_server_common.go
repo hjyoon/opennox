@@ -66,15 +66,7 @@ func g2ServerLoad(key, path string, line int) *C.wchar2_t {
 	return C.nox_strman_loadString_40F1D0(internCStr(key), nil, internCStr(path), C.int(line))
 }
 func g2ServerPlayerByName(name *C.wchar2_t) *C.nox_playerInfo {
-	if name == nil {
-		return nil
-	}
-	for p := C.nox_common_playerInfoGetFirst_416EA0(); p != nil; p = C.nox_common_playerInfoGetNext_416EE0(p) {
-		if _nox_wcsicmp(&p.name_final[0], name) == 0 {
-			return p
-		}
-	}
-	return nil
+	return (*C.nox_playerInfo)(serverAccessPlayerByName((*uint16)(unsafe.Pointer(name))).C())
 }
 func g2ServerDrawBackground(w *C.nox_window, d *C.nox_window_data, requireImage bool) C.int {
 	var x, y C.uint

@@ -5575,6 +5575,10 @@ The existing Go implementations preserve visibility, sound and registry checks w
 
 Go owns the live trade window and all fixed-width slot records. Native stride, count, item IDs and totals retain their existing layout. The installed P2P preview verified separate high native items, stacked offer removal and complete slot reset.
 
+### Server access player lookup and lifecycle
+
+The shared path retains full-width window owners, UTF-16 lookup and updates, and the host player exclusion. Native tests passed and the installed access tab matched the preceding build pixel for pixel.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

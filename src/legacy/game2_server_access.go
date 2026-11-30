@@ -314,24 +314,7 @@ func nox_xxx_windowAccessProc_454BA0(unused1 *C.nox_window, event C.int, a, b C.
 }
 
 //export sub_455770
-func sub_455770() C.int {
-	s := serverAccessState
-	if s.wnd_10200 == nil {
-		return 0
-	}
-	p := (*int32)(unsafe.Pointer(g2ServerEvent(s.wnd_10200, 16404, 0, 0)))
-	if p == nil {
-		return 0
-	}
-	for ; *p >= 0; p = (*int32)(unsafe.Add(unsafe.Pointer(p), 4)) {
-		name := (*C.wchar2_t)(unsafe.Pointer(g2ServerEvent(s.wnd_10200, 16406, uintptr(*p), 0)))
-		player := g2ServerPlayerByName(name)
-		if player != nil && player.playerInd != 31 {
-			return 1
-		}
-	}
-	return 0
-}
+func sub_455770() C.int { return C.int(bool2int(serverAccessHasRemoteSelection())) }
 
 //export sub_4557D0
 func sub_4557D0(destroy C.int) C.int {
@@ -378,42 +361,13 @@ func refreshServerAccessUI455800() {
 
 //export sub_455920
 func sub_455920(name *C.wchar2_t) C.int {
-	s := serverAccessState
-	if s.root == nil || s.wnd_10200 == nil {
-		return 0
-	}
-	return C.int(g2ServerText(s.wnd_10200, 16397, unsafe.Pointer(name), 3))
+	return C.int(addServerAccessPlayer((*uint16)(unsafe.Pointer(name))))
 }
 
 //export sub_455950
-func sub_455950(name *C.wchar2_t) {
-	s := serverAccessState
-	if s.root != nil {
-		i := sub_4559B0(name)
-		if i != -1 {
-			g2ServerEvent(s.wnd_10200, 16398, uintptr(i), 0)
-			if sub_455770() == 0 {
-				sub_46AD20(s.root, 10191, 10192, 0)
-			}
-		}
-	}
-}
+func sub_455950(name *C.wchar2_t) { Sub_455950((*uint16)(unsafe.Pointer(name))) }
 
 //export sub_4559B0
 func sub_4559B0(name *C.wchar2_t) C.int {
-	s := serverAccessState
-	if s.wnd_10200 == nil {
-		return -1
-	}
-	d := g2ServerList(s.wnd_10200)
-	if d == nil || d.Field_11_0 == 0 {
-		return -1
-	}
-	for i := 0; i < int(d.Field_11_0); i++ {
-		p := (*C.wchar2_t)(unsafe.Pointer(g2ServerEvent(s.wnd_10200, 16406, uintptr(i), 0)))
-		if p != nil && C.nox_wcscmp(p, name) == 0 {
-			return C.int(i)
-		}
-	}
-	return -1
+	return C.int(findServerAccessPlayer((*uint16)(unsafe.Pointer(name))))
 }

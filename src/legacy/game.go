@@ -388,9 +388,6 @@ func Nox_xxx_bookInit_45B9D0() int {
 func Nox_xxx_wndCreateInventoryMB_465E00() unsafe.Pointer {
 	return unsafe.Pointer(nox_xxx_wndCreateInventoryMB_465E00())
 }
-func Sub_4C09D0() int {
-	return int(sub_4C09D0())
-}
 func Sub_478110() int {
 	return int(sub_478110())
 }

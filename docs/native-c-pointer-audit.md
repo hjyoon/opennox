@@ -5823,6 +5823,10 @@ The typed offer state preserves item modifiers, network codes, prices, per-cell 
 
 The client uses Go callbacks for start, reset, confirmation, dragging, and cancellation while retaining the native callback addresses and packet layouts. Strict trade tests passed. Two installed peers exchanged live offers and verified slot reset on close.
 
+### Trade window and drag preview lifetime
+
+The constructor and draw callbacks retain the original window geometry, item preview positions, tooltip paths, and clipping. The installed peer run rendered distinct local and remote previews, restored both offer grids on close and shut down cleanly.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

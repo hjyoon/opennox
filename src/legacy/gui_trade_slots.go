@@ -70,10 +70,6 @@ func nox_gui_trade_slot_at(remote, index C.int) *tradeClientSlot {
 //export nox_gui_trade_slots_reset
 func nox_gui_trade_slots_reset() { resetTradeOfferSlots() }
 
-func tradeString(name string, _ C.int) *wchar2_t {
-	return (*wchar2_t)(unsafe.Pointer(loadClientTradeString(name)))
-}
-
 //export sub_4C15D0
 func sub_4C15D0(data *C.nox_trade_const_u8_t) C.int {
 	return C.int(removeTradeOffer(unsafe.Pointer(data)))

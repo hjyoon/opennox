@@ -8,98 +8,16 @@ import "C"
 import "unsafe"
 
 //export sub_4532E0
-func sub_4532E0() *C.nox_window {
-	w, root := serverSharedWindows.object_list, serverSharedWindows.object_filter
-	if w == nil || root == nil {
-		return nil
-	}
-	h := C.int(nox_xxx_guiFontHeightMB_43F320(w.draw_data.font)) + 1
-	sub_46AB20(w, C.int(w.width), 15*h+2)
-	y := w.off_y + C.intptr_t(h) + 2
-	var last *C.nox_window
-	for id := 1520; id < 1534; id++ {
-		last = g2ServerChild(root, id)
-		if last != nil {
-			last.off_y = y
-		}
-		y += C.intptr_t(h)
-	}
-	return last
-}
+func sub_4532E0() *C.nox_window { return (*C.nox_window)(layoutServerObjectFilters().C()) }
 
 //export sub_453350
 func sub_453350(w *C.nox_window, d *C.nox_window_data) C.int {
-	if w == nil || d == nil {
-		return 0
-	}
-	return g2ServerDrawBackground(w, d, true)
+	return C.int(drawServerFilter(asWindow(w), asWindowData(d)))
 }
 
 //export sub_4533D0
 func sub_4533D0(unused1 *C.nox_window, event C.int, control *C.nox_window, unused2 C.uintptr_t) C.int {
-	root, w := serverSharedWindows.object_filter, serverSharedWindows.object_list
-	if root == nil || w == nil || control == nil {
-		return 0
-	}
-	id := int(control.id)
-	if event == 0x4000 {
-		if control == g2ServerChild(root, 1513) || control == g2ServerChild(root, 1514) {
-			g2ServerText(w, 0x4000, unsafe.Pointer(control), 0)
-			sub_453750()
-		}
-		return 0
-	}
-	if event != 16391 {
-		return 0
-	}
-	switch id {
-	case 1513, 1514:
-		g2ServerText(w, 0x4000, unsafe.Pointer(control), 0)
-		sub_453750()
-		return 0
-	case 1515, 1516:
-		off := uintptr(1045452)
-		if legacyWords.dword_5d4594_1045460 != 0 {
-			off = 1045456
-		}
-		*g2ServerWord(off) = 0
-		if id == 1515 {
-			*g2ServerWord(off) = 0xFFFFFFFF
-		}
-		sub_453750()
-		sub_459D50(1)
-	default:
-		if id >= 1520 && id <= 1533 {
-			d := g2ServerList(w)
-			i := g2ServerFirstVisible(d) + id - 1520
-			if d == nil || d.Items == nil || i < 0 || i >= int(d.Field_11_0) || g2ServerItems(d)[i].Text[0] == 0 {
-				break
-			}
-			name := (*C.wchar2_t)(unsafe.Pointer(&g2ServerItems(d)[i].Text[0]))
-			var flag C.int
-			if legacyWords.dword_5d4594_1045460 != 0 {
-				flag = C.sub_415DA0(name)
-			} else {
-				flag = C.sub_415960(name)
-			}
-			if flag == 0 {
-				break
-			}
-			enabled := g2ServerBool(control.draw_data.field_0&4 == 0)
-			if legacyWords.dword_5d4594_1045460 != 0 {
-				sub_453640((*C.uint32_t)(g2ServerMem(1045456)), flag, enabled)
-			} else {
-				i := uintptr(0)
-				for flag > 255 {
-					flag >>= 8
-					i++
-				}
-				sub_453620((*C.uint8_t)(g2ServerMem(1045452+i)), C.char(flag), enabled)
-			}
-			sub_459D50(1)
-		}
-	}
-	nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
+	handleServerObjectFilter(int(event), asWindow(control))
 	return 0
 }
 

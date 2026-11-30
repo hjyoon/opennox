@@ -5627,6 +5627,10 @@ The typed constructor retains the language-selected resource, list owners and sc
 
 The shared tab callbacks retain active child teardown, native image handles, local host branches and sibling ordering. The strict server options and native owner tests passed.
 
+### Weapon and armor filtering widgets
+
+The Go lists preserve native item titles, visibility, control geometry, signed weapon masks and armor masks. The installed Weapons and Armor panels matched the baseline images byte for byte.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

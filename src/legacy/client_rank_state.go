@@ -45,7 +45,7 @@ func clientRankLocalPosition() byte {
 			place := byte(1)
 			ascending := noxflags.HasGame(noxflags.GameModeElimination)
 			for index := range count {
-				if clientRankAhead(clientRankPlayerAt(index).Score, row.Score, ascending) {
+				if clientRankAhead(int32(clientRankPlayerAt(index).Score), int32(row.Score), ascending) {
 					place++
 				}
 			}
@@ -59,14 +59,14 @@ func clientRankTeamPosition(score int32) byte {
 	place := byte(1)
 	ascending := noxflags.HasGame(noxflags.GameModeElimination)
 	for i := range memmap.Uint8(0x5D4594, 1090116) {
-		if clientRankAhead(uint32(clientRankTeamAt(i).Score), uint32(score), ascending) {
+		if clientRankAhead(clientRankTeamAt(i).Score, score, ascending) {
 			place++
 		}
 	}
 	return place
 }
 
-func clientRankAhead(a, b uint32, ascending bool) bool {
+func clientRankAhead(a, b int32, ascending bool) bool {
 	if ascending {
 		return a < b
 	}

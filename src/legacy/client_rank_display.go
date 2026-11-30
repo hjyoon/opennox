@@ -168,7 +168,8 @@ func clientRankDisplayTeams(count byte) {
 
 func clientRankDisplayPlayer(mode int, limit int32, page int, row *clientRankPlayerRow, local uint32) {
 	start := 1090060 + 4*page
-	overLimit := noxflags.HasGame(noxflags.GameModeElimination) && limit > 0 && int32(row.Score) >= limit
+	score := int32(row.Score)
+	overLimit := noxflags.HasGame(noxflags.GameModeElimination) && limit > 0 && score >= limit
 	color := byte(9)
 	if row.Status&1 == 0 || row.Status&0x20 != 0 || overLimit {
 		dim := row.Status&0x20 != 0 || overLimit
@@ -190,8 +191,8 @@ func clientRankDisplayPlayer(mode int, limit int32, page int, row *clientRankPla
 	}
 	clientRankWriteWideCell(start, color, (*uint16)(&row.Name[0]))
 	clientRankWriteWideCell(start+16, color, clientRankClassName(uint32(row.Class)))
-	if mode != 5 || row.Score > 0 {
-		clientRankWriteNumberCell(start+24, color, int32(row.Score), "")
+	if mode != 5 || score > 0 {
+		clientRankWriteNumberCell(start+24, color, score, "")
 	} else {
 		clientRankWriteWideCell(start+24, color, clientRankStockText(146640))
 	}

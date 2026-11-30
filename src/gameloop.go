@@ -452,6 +452,9 @@ func CONNECT_OR_HOST() error {
 	}
 	popts.Field2072 = memmap.String(0x85B3FC, 10395)
 	popts.Field2096 = legacy.Sub_41FA40()
+	if lobby := winWestwoodLobby; noxServer.Announce && lobby != nil {
+		popts.Field2096 = lobby.profile.Name
+	}
 	popts.Field2068 = int(legacy.Get_dword_5d4594_2660032())
 	popts.Info = *info
 
@@ -741,26 +744,32 @@ func sub_470510() {
 
 func sub_470550() {
 	if legacy.Get_dword_5d4594_1090048() != nil && legacy.Get_dword_5d4594_1090120() != 0 {
-		legacy.Set_dword_5d4594_1090120(4)
-		sub_4703F0()
+		setRankView(0)
 	}
 }
 
-func sub_4703F0() {
-	legacy.Set_dword_5d4594_1090120((legacy.Get_dword_5d4594_1090120() + 1) % 6)
-	v1 := int32(legacy.Get_dword_5d4594_1090120())
-	if false || v1 != 5 {
-		if v1 == 1 {
-			if !noxflags.HasGame(noxflags.GameModeQuest) {
-				v1 = int32((legacy.Get_dword_5d4594_1090120() + 1) % 6)
-				legacy.Set_dword_5d4594_1090120((legacy.Get_dword_5d4594_1090120() + 1) % 6)
-			}
-		}
-	} else {
-		v1 = 0
-		legacy.Set_dword_5d4594_1090120(0)
+// nextRankView follows GAME.EXE 4703F0. Quest opens on its stats page,
+// and the Westwood ladder page is skipped in Network mode.
+func nextRankView(current int, quest, westwood bool) int {
+	next := (current + 1) % 6
+	if next == 1 && !quest {
+		return 2
 	}
-	switch v1 {
+	if next == 5 && !westwood {
+		return 0
+	}
+	return next
+}
+
+func sub_4703F0() {
+	// The Go Westwood browser keeps the transport in Network mode.
+	westwood := connectionMode43AF50 != 0 || noxServer.Announce
+	setRankView(nextRankView(legacy.Get_dword_5d4594_1090120(), noxflags.HasGame(noxflags.GameModeQuest), westwood))
+}
+
+func setRankView(mode int) {
+	legacy.Set_dword_5d4594_1090120(mode)
+	switch mode {
 	case 0:
 		noxClient.GUI.Focus(nil)
 		legacy.Get_dword_5d4594_1090048().Hide()

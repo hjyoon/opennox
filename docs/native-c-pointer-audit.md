@@ -5695,6 +5695,10 @@ Free the pool and buffer through their respective allocators before clearing the
 
 The runtime preserves signed region comparisons, row event range and polygon cleanup result. Strict world region tests and real UDP selection, join and movement against a separate local dedicated server passed.
 
+### WOL rules and version checks
+
+The Go filter retains unsigned latency and unknown ping behavior, the signed quest byte, status and version checks, and stock rule comparisons. All strict filter subcases and native server discovery passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -5667,6 +5667,10 @@ The original native entry test passed with cgocheck2 and checkptr. The installed
 
 The typed window keeps draw offsets, icon coordinates, static layout and callback identities. Strict vote-window and allocator tests passed.
 
+### Client control packet storage and dispatch
+
+The runtime retains frame and timer updates, latency low-word behavior, important acknowledgements, chat clear and WOL notification paths. Strict packet tests passed and the installed host completed English, Unicode, keypad and IME chat with the expected records.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

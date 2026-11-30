@@ -1449,3 +1449,7 @@ var PlayerWeaponNames = [PlayerWeaponCnt]string{
 func (p *Player) ClientLatency() uint16 {
 	return uint16(p.field2148)
 }
+
+func (p *Player) SetClientLatency(latency uint16) {
+	p.field2148 = p.field2148&0xffff0000 | uint32(latency)
+}

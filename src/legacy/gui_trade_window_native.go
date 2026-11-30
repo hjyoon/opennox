@@ -16,8 +16,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const tradeCellSize = 50
-
 func tradeRoot() *nox_window { return (*nox_window)(tradeWindow.C()) }
 
 func tradeChild(id int) *nox_window { return g2ServerChild(tradeRoot(), id) }

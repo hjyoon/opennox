@@ -5819,6 +5819,10 @@ The Go owner preserves modal order, old to new name selection changes, and reset
 
 The typed offer state preserves item modifiers, network codes, prices, per-cell quantity and the original capacity. Strict trade tests passed. The installed peer session showed distinct local and remote previews and removed one item from a stacked offer.
 
+### Trade session inputs and packets
+
+The client uses Go callbacks for start, reset, confirmation, dragging, and cancellation while retaining the native callback addresses and packet layouts. Strict trade tests passed. Two installed peers exchanged live offers and verified slot reset on close.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

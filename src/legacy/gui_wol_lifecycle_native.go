@@ -72,35 +72,7 @@ func sub_439D90(x, y C.uint) C.int {
 }
 
 //export sub_43A920
-func sub_43A920() C.int {
-	nox_xxx_windowFocus_46B500(wolWindows.root)
-	if sub_43BE30() == 0 || memmap.Uint32(0x5D4594, 815084) == 0 {
-		C.sub_44A400()
-	}
-	result := sub_43AF90(0)
-	Set_dword_5d4594_815044(0)
-	return result
-}
+func sub_43A920() C.int { resetWOLWindowConnection(); return 0 }
 
 //export nox_client_guiXxx_43A9D0
-func nox_client_guiXxx_43A9D0() C.int {
-	nox_xxx_wndClearCaptureMain_46ADE0(wolWindows.mapPanel)
-	sub_489FB0()
-	sub_4A2890()
-	if popup := wolWindows.serverInfo; popup != nil && popup.parent == nil {
-		nox_xxx_wnd_46C6E0(popup)
-		nox_xxx_windowDestroyMB_46C4E0(wolWindows.serverInfo)
-		wolWindows.serverInfo = nil
-	}
-	if wolWindows.root != nil {
-		nox_xxx_windowDestroyMB_46C4E0(wolWindows.root)
-	}
-	wolWindowStorage = wolWindowState{}
-	sub_43A920()
-	nox_xxx_windowFocus_46B500(nil)
-	Set_nox_wol_server_result_cnt_815088(0)
-	sub_49FFA0(0)
-	C.sub_554D10()
-	C.nox_client_setCursorType_477610(0)
-	return C.sub_43DE40(nil)
-}
+func nox_client_guiXxx_43A9D0() C.int { Nox_client_guiXxx_43A9D0(); return 1 }

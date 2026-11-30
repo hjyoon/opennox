@@ -339,9 +339,6 @@ func nox_xxx_mapSwitchLevel_4D12E0(a1_cgo int32) {
 func Sub_44E560() unsafe.Pointer {
 	return unsafe.Pointer(C.sub_44E560())
 }
-func Nox_client_guiXxx_43A9D0() {
-	C.nox_client_guiXxx_43A9D0()
-}
 
 func Nox_xxx_cliPrepareGameplay1_460E60() int {
 	return int(nox_xxx_cliPrepareGameplay1_460E60())

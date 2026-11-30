@@ -5791,6 +5791,10 @@ The typed window keeps the mode, selected controls and native signed long conver
 
 The typed nearby records keep the native wire identity. Cleanup retains window result and zeroes all original slots. The installed client discovery and the native nearby list checks passed.
 
+### Server browser cleanup and connection handoff
+
+The typed path clears the original capture, windows, list records, socket and update hook in the original order. An installed client left the browser through actual join and later disconnected cleanly.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

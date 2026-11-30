@@ -1,21 +1,7 @@
 package legacy
 
-/*
-#include "defs.h"
-#include "GAME1_1.h"
-#include "GAME3_2.h"
-#include "GAME4.h"
-#include "GAME4_1.h"
-#include "GAME4_3.h"
-#include "GAME5_2.h"
-#include "common__random.h"
-#include "common__net_list.h"
-*/
-import "C"
-
 import (
-	"unsafe"
-
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -24,23 +10,22 @@ var complexObjectSendRuntimeNative518960 = func() server.ComplexObjectSendNative
 		Frame:        func() uint32 { return GetServer().S().Frame() },
 		ReportHealth: PlayerSendHealthDeltaNative4D8760,
 		UnitCode: func(unit *server.Object) uint32 {
-			return uint32(nox_xxx_netGetUnitCodeServ_578AC0(asObjectC(unit)))
+			return uint32(GetServer().S().GetUnitNetCode(unit))
 		},
 		FloatToInt: server.X87TruncateSignedDWORD419A70,
 		Animation: func(unit *server.Object) int32 {
-			return int32(nox_xxx_mobActionToAnimation_533790(asObjectC(unit)))
+			return server.MonsterAnimationNative533790(unit, monsterAnimationRuntimeNative533790())
 		},
-		Random: nox_common_randomInt_415FA0,
+		Random: commonRandomInt,
 		Frames: func(index int32) (int32, int32) {
-			var frames, duration C.int
-			nox_xxx_animPlayerGetFrameRange_4F9F90(index, &frames, &duration)
+			frames, duration := playerAnimFrames4F9F90(int(index))
 			return int32(frames), int32(duration)
 		},
 		Direction: func(index int32, out *server.IndexedDirectionVector509E20) {
 			server.IndexedDirection509E20(index, out)
 		},
 		Enqueue: func(player int32, packet [11]byte) int32 {
-			if nox_netlist_addToMsgListSrv_40EF40(player, (*C.uchar)(unsafe.Pointer(&packet[0])), int32(len(packet))) {
+			if Nox_netlist_addToMsgListSrv(ntype.PlayerInd(player), packet[:]) {
 				return 1
 			}
 			return 0

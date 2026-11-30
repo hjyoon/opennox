@@ -5151,6 +5151,10 @@ Health change and reflective shield allocation and cleanup use shared Go storage
 
 Status, health, death, fade, friend and save request senders use typed Go queues. The Go packet path preserves recipient masks, fixed-width encoding, sequence acknowledgements and native record links. Strict packet ABI tests and the reliable-queue GAME.EXE contract tests passed.
 
+### Object update packet bindings
+
+Typed Go object, player and sprite update senders use the live object data and animation frame services. Strict tests passed for ordinary object bindings, fixed sprite formats, elevator frame and shaft links and the outgoing draw frame.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

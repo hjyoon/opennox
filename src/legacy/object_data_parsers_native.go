@@ -8,7 +8,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -37,11 +36,7 @@ func nox_xxx_spellTurnUndeadUpdate_531410() C.int {
 
 //export nox_xxx_unitIsMimic_534840
 func nox_xxx_unitIsMimic_534840(unit *nox_object_t) C.int {
-	cache := memmap.PtrUint32(0x5D4594, 2488524)
-	if *cache == 0 {
-		*cache = uint32(GetServer().S().Types.IndByID("Mimic"))
-	}
-	return C.int(bool2int(uint32(unit.typ_ind) == *cache))
+	return C.int(monsterTypeIsMimic(asObjectS(unit)))
 }
 
 //export sub_536B40

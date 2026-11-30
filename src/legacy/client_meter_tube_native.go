@@ -9,8 +9,6 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 func meterRootNative() *nox_window { return (*nox_window)(clientMeterRoot.C()) }
@@ -61,60 +59,23 @@ func nox_client_guiHealthManaState(index C.int, state *C.nox_client_gui_health_m
 
 //export sub_4710B0
 func sub_4710B0() C.int {
-	current := sub_4615C0()
-	if current == nil {
-		nox_xxx_cursorSetTooltip_4776B0(clientMeterString("ToolTipCurWeapon", 881))
-		return 1
-	}
-	text := (*wchar2_t)(memmap.PtrOff(0x5D4594, 1091968))
-	nox_wcscpy(text, nox_xxx_clientAskInfoMb_4BF050(current))
-	if current.flags29&0xc != 0 {
-		quiverType := memmap.PtrUint32(0x5D4594, 1096292)
-		if *quiverType == 0 {
-			*quiverType = uint32(nox_xxx_getNameId_4E3AA0(internCStr("Quiver")))
-		}
-		if quiver := sub_461600(C.int(*quiverType)); quiver != nil {
-			nox_wcscat(text, internWStr("\n"))
-			nox_wcscat(text, nox_xxx_clientAskInfoMb_4BF050(quiver))
-		}
-	}
-	nox_xxx_cursorSetTooltip_4776B0(text)
-	return 1
-}
-
-func configureClientMeterWindow(win *nox_window, index int, procedure, draw unsafe.Pointer, label string, line int32) {
-	if win == nil {
-		return
-	}
-	nox_window_set_all_funcs(win, procedure, draw, nil)
-	if label != "" {
-		nox_xxx_wndWddSetTooltip_46B000(&win.draw_data, clientMeterString(label, line))
-	}
-	*(*uintptr)(unsafe.Pointer(&win.widget_data)) = uintptr(index)
-}
-
-func clientMeterWindow(parent *nox_window, flags, x, y, w, h C.int, index int,
-	procedure, draw unsafe.Pointer, label string, line int32) *nox_window {
-	win := nox_window_new(parent, flags, x, y, w, h, nil)
-	configureClientMeterWindow(win, index, procedure, draw, label, line)
-	return win
+	return C.int(equippedWeaponMeterTooltip())
 }
 
 //export sub_471160
 func sub_471160(parent *C.nox_window, x, y, w, h C.int) C.int {
-	charges := &clientMeterRecords[5]
-	icon := &clientMeterRecords[6]
-	storeWindowReference(&charges.win, nox_window_new(parent, 1032, x, y, w, h, nil))
-	storeWindowReference(&icon.win, nox_window_new(parent, 1032, x-17, y-15, 15, 15, nil))
-	configureClientMeterWindow(charges.win, 5, nil, C.sub_471250, "ToolTipCharges", 921)
-	configureClientMeterWindow(icon.win, 6, nil, C.sub_471450, "ToolTipCharges", 925)
-	return C.int(bool2int(charges.win != nil))
+	return C.int(bool2int(initWeaponCharges(asWindow(parent), int32(x), int32(y), int32(w), int32(h))))
 }
 
 //export nox_xxx_guiHealthManaInit_4714E0
 func nox_xxx_guiHealthManaInit_4714E0() C.int { return C.int(Nox_xxx_guiHealthManaInit_4714E0()) }
 
 func init() {
+	weaponMeterEventC = unsafe.Pointer(C.sub_470E90)
+	weaponMeterDrawC = unsafe.Pointer(C.sub_470F40_draw)
+	weaponMeterTooltipC = unsafe.Pointer(C.sub_4710B0)
+	weaponChargeDrawC = unsafe.Pointer(C.sub_471250)
+	weaponChargeNumberDrawC = unsafe.Pointer(C.sub_471450)
 	clientMeterBottleCallbacks = clientMeterCallbacks{unsafe.Pointer(C.nox_xxx_guiBottleSlotProc_471B90), unsafe.Pointer(C.nox_xxx_guiBottleSlotDrawFn_471A80)}
 	clientMeterTubeCallbacks = clientMeterCallbacks{unsafe.Pointer(C.nox_xxx_guiHealthManaTubeProc_472100), unsafe.Pointer(C.nox_xxx_guiHealthManaTubeDraw_471D10)}
 	clientMeterFloatingCallbacks = clientMeterCallbacks{draw: unsafe.Pointer(C.nox_xxx_drawHealthManaBar_471C00)}

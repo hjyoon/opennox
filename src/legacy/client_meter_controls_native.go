@@ -10,8 +10,6 @@ package legacy
 import "C"
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
@@ -68,25 +66,12 @@ func sub_470DE0() C.int {
 
 //export sub_470E90
 func sub_470E90(_ *C.nox_window, event C.int) C.int {
-	switch event {
-	case 5:
-		nox_client_invAlterWeapon_4672C0()
-		return 1
-	case 8, 12, 16:
-		return 0
-	default:
-		return 1
-	}
+	return C.int(handleEquippedWeaponMeter(int(event)))
 }
 
 //export nox_win_init_cur_weapon
 func nox_win_init_cur_weapon(parent *C.nox_window, x, y, width, height C.int) {
-	win := nox_window_new(parent, 0x408, x, y, width, height, nil)
-	storeWindowReference(&clientMeterRecords[4].win, win)
-	if win != nil {
-		nox_window_set_all_funcs(win, C.sub_470E90, C.sub_470F40_draw, C.sub_4710B0)
-		*(*uintptr)(unsafe.Pointer(&win.widget_data)) = 4
-	}
+	initEquippedWeaponMeter(asWindow(parent), int32(x), int32(y), int32(width), int32(height))
 }
 
 //export sub_472080

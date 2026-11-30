@@ -129,16 +129,7 @@ func sub_467870(column, row C.int) *C.char {
 
 //export sub_4678D0
 func sub_4678D0() *C.nox_drawable {
-	player := Get_dword_8531A0_2576()
-	if player == nil {
-		return nil
-	}
-	if item := inventoryEquippedWeapon(player.WeaponEquip); item != nil {
-		if cell, _ := inventoryLookupNativeSearch(item.NetCode32); cell != nil {
-			return cell.field_0
-		}
-	}
-	return nil
+	return (*C.nox_drawable)(inventoryEquippedDurability().C())
 }
 
 //export sub_467930

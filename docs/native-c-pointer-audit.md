@@ -5955,6 +5955,10 @@ The gameplay callbacks preserve the UTF-16 item identity and details, 31 spell f
 
 The typed widget retains native value fields, thumb dimensions, bounds, packed input coordinates, pointer notifications and cleanup. Native widget regressions passed and the installed inventory scrollbar matched its visible-row and clipping references.
 
+### Current weapon HUD and charge rows
+
+The typed meter preserves figure selection, charge animation sequence, alpha, native tooltip addresses and durability thresholds. The strict meter and equipment suite passed and the current and alternate weapon icons matched the campaign reference.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

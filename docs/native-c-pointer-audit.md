@@ -6011,6 +6011,10 @@ Both builds register the stock modifier names and typed implementations, includi
 
 The Go state registry preserves IDs, state names, dispatch and the native server-list fallback. The installed CGO_ENABLED=0 client and dedicated server joined over UDP, matched player and drawable netcodes, processed normal movement and disconnected successfully.
 
+### Sentry ray queue and compositing
+
+The typed viewport and ray code preserves queue order, the two compositing passes and the legacy endpoint projection. Six installed-game damage cases exercised the Go-only client. Each rendered 32 beam pixels, synchronized 500 points of damage and cleared its queue and pixels when disabled.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

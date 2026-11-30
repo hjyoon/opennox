@@ -1,0 +1,131 @@
+package legacy
+
+import (
+	"runtime"
+	"strings"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func serverOptionMapRowColor(name string, mode uint16) uintptr {
+	var standard server.Settings2
+	alloc.StrCopy(standard.Field0[:], name)
+	user := standard
+	readMapRuleDefaults(&standard, nil, nil, ruleSourceMap, mode)
+	readMapRuleDefaults(&user, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser, mode)
+	if standard.Field24 != user.Field24 || standard.Field44 != user.Field44 || standard.Field48 != user.Field48 {
+		return 6
+	}
+	return ^uintptr(0)
+}
+
+func readServerOptionMapName(text *uint16) string {
+	if text == nil {
+		return ""
+	}
+	var narrow [200]byte
+	copyLegacyCString(narrow[:], text)
+	name, _, _ := strings.Cut(strings.TrimLeft(alloc.GoStringS(narrow[:]), "\t"), "\t")
+	return name
+}
+
+func updateServerOptionMapList(mode int32, current *byte, apply bool) {
+	list := serverOptionChildren.mapList
+	serverOptionEvent(list, 16399, 0, 0)
+	*memmap.PtrUint32(0x5D4594, 1046552) = uint32(mode)
+	matched := false
+	row := uintptr(0)
+	var title [100]uint16
+	for mapInfo := firstMapListItem(); mapInfo != nil; mapInfo = nextMapListItem(mapInfo) {
+		if mapInfo.Field_6 == 0 || mapListGameFlags4CFFC0(mapInfo)&mode == 0 {
+			continue
+		}
+		name := &mapInfo.Name[0]
+		color := serverOptionMapRowColor(alloc.GoString(name), uint16(mode))
+		format := loadLocalizedString("RecPlayers", serverOptionsStringsFile)
+		formatServerOptionLabel(&title[0], format, formatValue{text: unsafe.Pointer(name)}, formatValue{number: int32(mapInfo.Field_8_0)}, formatValue{number: int32(mapInfo.Field_8_1)})
+		serverOptionText(list, 16397, unsafe.Pointer(&title[0]), color)
+		if compareLegacyStringBytes(unsafe.Pointer(current), unsafe.Pointer(name), -1) == 0 {
+			matched = true
+			serverOptionEvent(list, 16403, row, 0)
+			serverOptionEvent(list, 16412, row, 0)
+		}
+		row++
+	}
+	if !matched {
+		serverOptionEvent(list, 16403, 0, 0)
+		serverOptionEvent(list, 16412, 0, 0)
+	}
+	if !apply {
+		return
+	}
+
+	record := sub4165B0Native()
+	settings := (*server.Settings2)(record)
+	name := ""
+	selected := serverOptionEvent(list, 16404, 0, 0)
+	if int(selected) >= 0 {
+		name = readServerOptionMapName((*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(list, 16406, selected, 0))))
+	}
+	alloc.StrCopy(settings.Field0[:9], name)
+	readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, uint16(mode))
+	applyServerOptionLabels(settings)
+}
+
+func applyServerOptionLabels(settings *server.Settings2) int32 {
+	mode := noxflags.GameFlag(settings.Field52)
+	unlocked := settings.Field57 == 0
+	labelKey := "Servopts.wnd:KillLimit"
+	switch {
+	case mode.Has(noxflags.GameModeCTF):
+		labelKey = "Servopts.wnd:CaptureLimit"
+	case mode.Has(noxflags.GameModeElimination):
+		labelKey = "Servopts.wnd:DeathLimit"
+	}
+	if unlocked && noxflags.HasGame(noxflags.GameHost) &&
+		(mode&(noxflags.GameModeCTF|noxflags.GameModeElimination) != 0 ||
+			!noxflags.HasGame(serverOptionsIndividualLadder|serverOptionsClanLadder)) {
+		serverOptionChildren.lessonLimit.SetEnabled(true)
+		serverOptionChildren.timeLimit.SetEnabled(true)
+	}
+	title := loadLocalizedString(labelKey, serverOptionsStringsFile)
+	copyLegacyWide(serverOptionChildren.lessonLimit.DrawData().TextUTF16(), title)
+	updateServerSettingsLabels(&settings.Field0[0])
+	setServerOptionName(&settings.Field0[9])
+	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(serverOptionsIndividualLadder|serverOptionsClanLadder) {
+		serverOptionChildren.mapPanel.SetEnabled(settings.Field57 == 0)
+		serverOptionChildren.pane10197.SetEnabled(settings.Field57 == 0)
+	}
+	toggle := serverOptionChild(serverWindows.options, 10122)
+	if settings.Field57 != 0 {
+		toggle.DrawData().Field0 |= 4
+	} else {
+		toggle.DrawData().Field0 &^= 4
+	}
+	*memmap.PtrT[server.Settings3](0x5D4594, 1045488) = settings.Field24
+	*memmap.PtrT[[4]byte](0x5D4594, 1045452) = settings.Field44
+	mask := settings.Field48
+	*memmap.PtrUint32(0x5D4594, 1045456) = mask
+	return int32(mask)
+}
+
+func serverOptionText(win *gui.Window, event int, text unsafe.Pointer, value uintptr) uintptr {
+	reply := win.Func94(gui.AsWindowPointerEvent(event, text, value))
+	runtime.KeepAlive(text)
+	if reply == nil {
+		return 0
+	}
+	return reply.EventRespC()
+}
+
+func setServerOptionName(name *byte) uintptr {
+	wide, free := alloc.Make([]uint16{}, 100)
+	defer free()
+	copyLegacyCString(wide[:16], name)
+	return serverOptionText(serverOptionsNameEntry, 16414, unsafe.Pointer(&wide[0]), 0)
+}

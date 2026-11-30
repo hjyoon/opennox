@@ -331,10 +331,7 @@ func sub_459870() *C.char { return (*C.char)(unsafe.Pointer(serverOptionsRules))
 
 //export sub_459A40
 func sub_459A40(name *C.char) C.int {
-	wide, freeWide := g2ServerTemp(100)
-	defer freeWide()
-	copyLegacyCString(wide[:16], (*byte)(unsafe.Pointer(name)))
-	return C.int(g2ServerText(serverOptionsNameInputC(), 16414, unsafe.Pointer(&wide[0]), 0))
+	return C.int(setServerOptionName((*byte)(unsafe.Pointer(name))))
 }
 
 //export sub_459AA0

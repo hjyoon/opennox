@@ -5507,6 +5507,10 @@ The shared implementation applies map, user and internet rule files in the exist
 
 The writer retains the native line format, settings masks, note tokens and path rules. The strict map rule suite passed and the installed host applied server options and started its map.
 
+### Server map rows and mode filtering
+
+The shared list uses the native rules color and case-insensitive map comparison, preserves the original selected mode and updates pointer-sized row owners. The native option tests and installed host map selection passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

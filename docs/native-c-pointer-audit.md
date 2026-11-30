@@ -5979,6 +5979,10 @@ The typed callbacks retain press and release behavior, modal guards, drag owners
 
 The control dispatch preserves native field 92, mouse event counters, tooltip and button resources, and trap unlock feedback. Installed gameplay verified set wrapping, reversed arrows and hiding and restoring the trap tray.
 
+### Quickbar and trap window construction
+
+The typed constructors retain window resources, callback and owner identities, visibility and reserved slot geometry. The installed Wizard and trap tray scenarios exercised the initialized controls through real mouse input.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

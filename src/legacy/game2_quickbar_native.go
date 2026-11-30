@@ -308,37 +308,8 @@ func nox_xxx_quickbarDrawFn_460000(unused1 *C.nox_window, unused2 *C.nox_window_
 
 //export nox_xxx_quickBarInitWindow_4601F0
 func nox_xxx_quickBarInitWindow_4601F0(data unsafe.Pointer, x, y, count, spacing C.int, proc, draw unsafe.Pointer) C.int {
-	set := g2qWindows(data, true)
-	if data == nil || set == nil || count < 0 || count > 5 {
-		return 0
-	}
-	set.root = nox_window_new(nil, 1224, x-10, y-15, 199, 59, nil)
-	if set.root == nil {
-		nox_quickbar_windows_clear(data)
-		return 0
-	}
-	nox_xxx_wndSetIcon_46AE60(set.root, loadImageHandle("QuickBarBase"))
-	nox_xxx_wndSetOffsetMB_46AE40(set.root, -61, -18)
-	nox_xxx_wndSetWindowProc_46B300(set.root, unsafe.Pointer(C.nox_xxx_quickbar_45F8D0))
-	bx := spacing + 10
-	for i := C.int(0); i < count; i++ {
-		set.buttons[i] = nox_window_new(set.root, 1032, bx, 15, 34, 34, nil)
-		if set.buttons[i] == nil {
-			return 0
-		}
-		registerQuickbarDragCleanup(set.buttons[i])
-		nox_window_set_all_funcs(set.buttons[i], proc, draw, nil)
-		if unsafe.Sizeof(uintptr(0)) == 4 {
-			*(*unsafe.Pointer)(unsafe.Add(data, uintptr(212+4*i))) = unsafe.Pointer(set.buttons[i])
-			set.buttons[i].field_92 = C.uint(uintptr(data))
-		}
-		bx += C.int(memmap.Uint32(0x587000, 133488+uintptr(4*i)))
-	}
-	if unsafe.Sizeof(uintptr(0)) == 4 {
-		*(*unsafe.Pointer)(unsafe.Add(data, 208)) = unsafe.Pointer(set.root)
-		g2qMirror(data)
-	}
-	return C.int(*g2qB(data, 200))
+	return C.int(newQuickbarRowWindow(data, int32(x), int32(y), int32(count), int32(spacing),
+		quickbarWindowCallbacks{event: proc, draw: draw}, nil, nil))
 }
 
 //export sub_4602F0
@@ -389,14 +360,6 @@ func sub_460630() {
 
 //export nox_xxx_guiSpell_460650
 func nox_xxx_guiSpell_460650() C.int { return C.int(memmap.Uint32(0x5D4594, 1047928)) }
-
-func registerQuickbarDragCleanup(win *nox_window) {
-	asWindow(win).AddCleanup(func() {
-		if quickbarControls.dragged_slot == win {
-			clearQuickbarDragState()
-		}
-	})
-}
 
 //export sub_460660
 func sub_460660() C.int {

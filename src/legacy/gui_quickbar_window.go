@@ -1,0 +1,375 @@
+package legacy
+
+import (
+	"fmt"
+	"unsafe"
+
+	playerlib "github.com/opennox/libs/player"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
+)
+
+type quickbarWindowCallbacks struct {
+	event, draw, tooltip unsafe.Pointer
+}
+
+var quickbarWindowABI struct {
+	blankDraw, frame, slot, spell, ability, construct, trapLabel, spellLabel, key unsafe.Pointer
+	arrow, activate, book, drag, nugget                                           quickbarWindowCallbacks
+}
+
+func newQuickbarWindow(parent *gui.Window, flags gui.StatusFlags, x, y, w, h int32) *gui.Window {
+	return GetClient().Cli().GUI.NewWindowRaw(parent, flags, int(x), int(y), int(w), int(h), nil)
+}
+
+func setQuickbarWindowCallbacks(win *gui.Window, abi quickbarWindowCallbacks, event gui.WindowFunc, draw gui.WindowDrawFunc, tooltip gui.WindowTooltipFunc) {
+	if win == nil {
+		return
+	}
+	if abi.event != nil || abi.draw != nil || abi.tooltip != nil {
+		win.SetFunc93C(abi.event)
+		win.SetDrawC(abi.draw)
+		win.SetTooltipFunc(abi.tooltip)
+		return
+	}
+	win.SetAllFuncs(event, draw, nil)
+	win.SetTooltip(tooltip)
+}
+
+func setQuickbarDraw(win *gui.Window, abi unsafe.Pointer, draw gui.WindowDrawFunc) {
+	if abi != nil {
+		win.SetDrawC(abi)
+	} else {
+		win.SetDraw(draw)
+	}
+}
+
+func quickbarFrameEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	return gui.RawEventResp(handleQuickbarFrame(event.EventCode()))
+}
+
+func quickbarSlotEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	pos, _ := event.EventArgsC()
+	return gui.RawEventResp(handleQuickbarSlot(win, event.EventCode(), uint32(pos)))
+}
+
+func quickbarArrowEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	return gui.RawEventResp(handleQuickbarArrow(win, uint32(event.EventCode())))
+}
+
+func quickbarActivateEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	pos, _ := event.EventArgsC()
+	return gui.RawEventResp(handleQuickbarTrapActivate(win, uint32(event.EventCode()), uint32(pos)))
+}
+
+func quickbarConstructEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	return gui.RawEventResp(handleQuickbarTrapConstruct(win, uint32(event.EventCode())))
+}
+
+func quickbarBookEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	return gui.RawEventResp(handleQuickbarBookButton(uint32(event.EventCode())))
+}
+
+func quickbarNuggetEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	return gui.RawEventResp(handleQuickbarNugget(win, uint32(event.EventCode())))
+}
+
+func quickbarDragEvent(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(0) }
+func drawBlankQuickbarWindow(*gui.Window, *gui.WindowData) int           { return 1 }
+func drawQuickbarDrag(*gui.Window, *gui.WindowData) int {
+	quickbarDragModeTick()
+	return 1
+}
+
+func quickbarBookHover(*gui.Window, *gui.WindowData, uintptr)           { quickbarBookTooltip() }
+func quickbarNuggetHover(win *gui.Window, _ *gui.WindowData, _ uintptr) { quickbarNuggetTooltip(win) }
+
+func registerQuickbarDragCleanup(win *gui.Window) {
+	win.AddCleanup(func() {
+		if quickbarControlStorage.draggedSlot == win {
+			clearQuickbarDragState()
+		}
+	})
+}
+
+func newQuickbarRowWindow(data unsafe.Pointer, x, y, count, spacing int32, abi quickbarWindowCallbacks, event gui.WindowFunc, draw gui.WindowDrawFunc) int32 {
+	set := quickbarWindowsFor(data, true)
+	if data == nil || set == nil || count < 0 || count > 5 {
+		return 0
+	}
+	root := newQuickbarWindow(nil, 1224, x-10, y-15, 199, 59)
+	set.root = root
+	if root == nil {
+		*set = quickbarWindowSet{}
+		return 0
+	}
+	root.DrawData().BgImageHnd = Nox_xxx_gLoadImg("QuickBarBase").C()
+	windowFieldOffset46AE40(root, -61, -18)
+	setQuickbarWindowCallbacks(root, quickbarWindowCallbacks{event: quickbarWindowABI.frame}, quickbarFrameEvent, nil, nil)
+	bx := spacing + 10
+	for i := range count {
+		win := newQuickbarWindow(root, 1032, bx, 15, 34, 34)
+		set.buttons[i] = win
+		if win == nil {
+			return 0
+		}
+		registerQuickbarDragCleanup(win)
+		setQuickbarWindowCallbacks(win, abi, event, draw, nil)
+		if unsafe.Sizeof(uintptr(0)) == 4 {
+			*(*unsafe.Pointer)(unsafe.Add(data, uintptr(212+4*i))) = win.C()
+			win.SetField92(uint32(uintptr(data)))
+		}
+		bx += int32(memmap.Uint32(0x587000, 133488+uintptr(4*i)))
+	}
+	if unsafe.Sizeof(uintptr(0)) == 4 {
+		*(*unsafe.Pointer)(unsafe.Add(data, 208)) = root.C()
+		g2qMirror(data)
+	}
+	return int32(*g2qB(data, 200))
+}
+
+func Nox_xxx_cliPrepareGameplay1_460E60() int {
+	if quickbarControlStorage.left != nil {
+		Sub_460D50()
+	}
+	if !createQuickbarWindows() {
+		return 0
+	}
+	Sub_460EA0(Nox_client_getRenderGUI())
+	return 1
+}
+
+type quickbarArrowSpec struct {
+	x, y, width, height int32
+	iconX, iconY        int32
+	image, tooltip      string
+	id                  uint
+}
+
+func newQuickbarArrow(parent *gui.Window, spec quickbarArrowSpec) {
+	win := newQuickbarWindow(parent, 1032, spec.x, spec.y, spec.width, spec.height)
+	windowFieldOffset46AE40(win, spec.iconX, spec.iconY)
+	win.DrawData().BgImageHnd = nil
+	win.DrawData().HlImageHnd = Nox_xxx_gLoadImg(spec.image).C()
+	setQuickbarWindowCallbacks(win, quickbarWindowABI.arrow, quickbarArrowEvent, drawQuickbarArrow, nil)
+	win.SetField92(uint32(spec.id))
+	setQuickbarTooltip(win, spec.tooltip)
+}
+
+func createQuickbarRight(x, y int32, player *server.Player, class playerlib.Class) {
+	warrior := class == playerlib.Warrior
+	style := gui.StatusFlags(1160)
+	if warrior {
+		style = 1672
+	}
+	root := newQuickbarWindow(nil, style, x+260, y, 45, 66)
+	storeGUIWindowReference(&quickbarControlStorage.right, root)
+	windowFieldOffset46AE40(root, -263, 0)
+	legacyWords.dword_5d4594_1049536 = legacyUint32(y)
+	setQuickbarWindowCallbacks(root, quickbarWindowCallbacks{event: quickbarWindowABI.frame}, quickbarFrameEvent, nil, nil)
+	if warrior {
+		setQuickbarIcons(root, "QuickBarWarriorRight", "QuickBarWarriorRight")
+		return
+	}
+
+	activate := newQuickbarWindow(root, 1032, 9, 33, 32, 32)
+	storeGUIWindowReference(&quickbarControlStorage.trapActivate, activate)
+	registerQuickbarDragCleanup(activate)
+	setQuickbarWindowCallbacks(activate, quickbarWindowABI.activate, quickbarActivateEvent, drawQuickbarTrapActivate, nil)
+	construct := newQuickbarWindow(root, 1160, 0, 19, 12, 12)
+	storeGUIWindowReference(&quickbarControlStorage.trapConstruct, construct)
+	setQuickbarWindowCallbacks(construct, quickbarWindowCallbacks{event: quickbarWindowABI.construct}, quickbarConstructEvent, nil, nil)
+	windowFieldOffset46AE40(construct, -265, -23)
+	setQuickbarIcons(construct, "QuickBarTrapButton", "QuickBarTrapButtonLit")
+
+	var icon, tooltip string
+	switch class {
+	case playerlib.Wizard:
+		icon, tooltip = "QuickBarTrap", "ToolTipLayTrap"
+	case playerlib.Conjurer:
+		icon, tooltip = "QuickBarBomber", "ToolTipSummonBomber"
+	default:
+		return
+	}
+	if player.SpellLvl[34] == 0 && (!noxflags.HasGame(noxflags.GameOnline) ||
+		noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(1556160) != 0 || *legacyQuestStateWord(1556164) != 0) {
+		setQuickbarIcons(root, "QuickBarWarriorRight", "QuickBarWarriorRight")
+		activate.Flags &^= 8
+		construct.Flags &^= 8
+		setQuickbarDraw(construct, quickbarWindowABI.blankDraw, drawBlankQuickbarWindow)
+		return
+	}
+	setQuickbarIcons(root, icon, icon+"Hit")
+	setQuickbarTooltip(activate, tooltip)
+	activate.Flags |= 8
+	setQuickbarTooltip(construct, "ToolTipTrapConstruct")
+	construct.Flags |= 8
+}
+
+func createQuickbarTrapTray(x, y, fontHeight int32) {
+	bar := g2qTrap()
+	newQuickbarRowWindow(bar, x+122, y-17, 3, 21, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: quickbarWindowABI.spell}, quickbarSlotEvent, drawQuickbarSpell)
+	root := quickbarRoot(bar)
+	root.DrawData().BgImageHnd = Nox_xxx_gLoadImg("QuickBarTrapTray").C()
+	windowFieldOffset46AE40(root, -40, -20)
+	*memmap.PtrUint8(0x5D4594, 1048192) |= 1
+	root.Hide()
+	quickbarControlStorage.trapVisible = 0
+
+	label := newQuickbarWindow(root, 1032, 20, -7, 110, fontHeight)
+	setQuickbarDraw(label, quickbarWindowABI.trapLabel, drawQuickbarTrapSet)
+	newQuickbarArrow(root, quickbarArrowSpec{
+		x: 15, y: 12, width: 10, height: 14, iconX: -55, iconY: -32,
+		image: "QuickBarTrapTrayUpLit", tooltip: "ToolTipPrevTrap", id: 3,
+	})
+	newQuickbarArrow(root, quickbarArrowSpec{
+		x: 15, y: 32, width: 10, height: 14, iconX: -55, iconY: -52,
+		image: "QuickBarTrapTrayDownLit", tooltip: "ToolTipNextTrap", id: 4,
+	})
+}
+
+func createQuickbarLeft(x, y int32, warrior bool) {
+	root := newQuickbarWindow(nil, 1032, x-1, y+26, 61, 48)
+	storeGUIWindowReference(&quickbarControlStorage.left, root)
+	windowFieldOffset46AE40(root, 1, -26)
+	icon := "QuickBarSpellSetBase"
+	if warrior {
+		icon = "QuickBarWarriorLeft"
+	}
+	setQuickbarIcons(root, icon, icon)
+	if !warrior {
+		root.SetField92(5)
+	}
+	setQuickbarWindowCallbacks(root, quickbarWindowCallbacks{event: quickbarWindowABI.frame, draw: quickbarWindowABI.arrow.draw}, quickbarFrameEvent, drawQuickbarArrow, nil)
+	bookBase := newQuickbarWindow(root, 1160, 0, 9, 29, 30)
+	storeGUIWindowReference(&quickbarControlStorage.bookButton, bookBase)
+	setQuickbarIcons(bookBase, "SpellbookButton", "SpellbookButtonLit")
+	book := newQuickbarWindow(bookBase, 1064, 1, 2, 28, 28)
+	setQuickbarWindowCallbacks(book, quickbarWindowABI.book, quickbarBookEvent, drawBlankQuickbarWindow, quickbarBookHover)
+	setQuickbarTooltip(book, "OpenSpellBookTT")
+	if warrior {
+		return
+	}
+	for _, spec := range [...]quickbarArrowSpec{
+		{x: 30, y: 0, width: 15, height: 19, iconX: -29, iconY: -26,
+			image: "QuickBarSpellSetUpLit", tooltip: "ToolTipPrevSpellSet", id: 0},
+		{x: 30, y: 29, width: 15, height: 19, iconX: -29, iconY: -55,
+			image: "QuickBarSpellSetDownLit", tooltip: "ToolTipNextSpellSet", id: 1},
+		{x: 48, y: 16, width: 13, height: 17, iconX: -47, iconY: -42,
+			image: "QuickBarSpellSetMaxLit", tooltip: "ToolTipAllSpellSets", id: 2},
+	} {
+		newQuickbarArrow(root, spec)
+	}
+	drag := newQuickbarWindow(nil, 1032, 0, 0, 1, 1)
+	storeGUIWindowReference(&quickbarControlStorage.dragWindow, drag)
+	setQuickbarWindowCallbacks(drag, quickbarWindowABI.drag, quickbarDragEvent, drawQuickbarDrag, nil)
+	title := newQuickbarWindow(nil, 1152, x, y, 2, 2)
+	storeGUIWindowReference(&quickbarControlStorage.title, title)
+	title.DrawData().BgImageHnd = Nox_xxx_gLoadImg("QuickBarTitle").C()
+	label := newQuickbarWindow(title, 8, 115, 6, 101, 14)
+	setQuickbarDraw(label, quickbarWindowABI.spellLabel, drawQuickbarSpellSet)
+}
+
+func createQuickbarNuggets(warrior bool) bool {
+	prefix, suffix := "QuickBarNugget", memmap.String(0x587000, 134996)
+	if warrior {
+		prefix, suffix = "QuickBarWarriorNugget", ""
+	}
+	for rowIndex := range 5 {
+		bar := g2qExpanded(rowIndex)
+		root := quickbarRoot(bar)
+		if root == nil {
+			return false
+		}
+		x, y := int32(root.Offs().X)+10, int32(root.Offs().Y)+5
+		offset := int32(0)
+		for slot := range 5 {
+			index := int32(0)
+			if rowIndex == 4 {
+				index = int32(slot)
+			}
+			win := newQuickbarWindow(nil, 1160, x+offset, y, 30, 10)
+			image := fmt.Sprintf("%s%d", prefix, index+1)
+			setQuickbarIcons(win, image, image+suffix)
+			windowFieldOffset46AE40(win, -70-offset, -23)
+			setQuickbarWindowCallbacks(win, quickbarWindowCallbacks{event: quickbarWindowABI.frame}, quickbarFrameEvent, nil, nil)
+			quickbarWindowsFor(bar, true).nuggets[slot] = win
+			updateQuickbarIcon(index, bar)
+			if !warrior {
+				child := newQuickbarWindow(win, 1032, 12, 0, 10, 10)
+				setQuickbarWindowCallbacks(child, quickbarWindowABI.nugget, quickbarNuggetEvent, drawBlankQuickbarWindow, quickbarNuggetHover)
+				child.SetField92(uint32(index) | uint32(rowIndex)<<16)
+				quickbarWindowsFor(bar, true).nuggetChildren[slot] = child
+			}
+			if rowIndex == 4 {
+				key := newQuickbarWindow(win, 1032, 13, 39, 10, 10)
+				setQuickbarDraw(key, quickbarWindowABI.key, drawQuickbarKey)
+				key.SetField92(uint32(index))
+			} else {
+				win.Hide()
+			}
+			offset += int32(memmap.Uint32(0x587000, 133488+4*uintptr(slot)))
+		}
+	}
+	return true
+}
+
+func createQuickbarWindows() bool {
+	*memmap.PtrUint32(0x5D4594, 1047916) = 0
+	*memmap.PtrUint8(0x5D4594, 1047920) = 0
+	Sub_416170(5)
+	*memmap.PtrUint32(0x5D4594, 1047924) = 0
+	*memmap.PtrUint32(0x5D4594, 1047928) = 0
+	*memmap.PtrUint32(0x5D4594, 1049480) = 0
+	*memmap.PtrUint8(0x5D4594, 1049488) = 0
+	fontHeight := int32(GetClient().R2().FontHeight(nil))
+	x, y := (clientDisplayStorageNative.width-320)/2, clientDisplayStorageNative.height-74
+	legacyWords.dword_5d4594_1047548, legacyWords.dword_5d4594_1047552 = legacyUint32(x), legacyUint32(y)
+	quickbarControlStorage.font = GetClient().R2().GetFonts().FontPtrByName("small")
+	if unsafe.Sizeof(uintptr(0)) == 4 {
+		*memmap.PtrUint32(0x5D4594, 1049684) = uint32(uintptr(quickbarControlStorage.font))
+	}
+	*memmap.PtrUint32(0x587000, 133656) = uint32(x)
+	*memmap.PtrUint32(0x587000, 133660) = uint32(y - 17)
+	*memmap.PtrUint32(0x587000, 133664) = uint32(x + 320)
+	*memmap.PtrUint32(0x587000, 133668) = uint32(clientDisplayStorageNative.height)
+	player := Get_dword_8531A0_2576()
+	if player == nil {
+		return false
+	}
+	class := player.PlayerClass()
+	warrior := class == playerlib.Warrior
+	drawC, draw := quickbarWindowABI.spell, drawQuickbarSpell
+	if warrior {
+		drawC, draw = quickbarWindowABI.ability, drawQuickbarAbility
+	}
+	newQuickbarRowWindow(g2qMain(), x+69, y+32, 5, 0, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: drawC}, quickbarSlotEvent, draw)
+	for row := 3; row >= 0; row-- {
+		bar := g2qExpanded(row)
+		newQuickbarRowWindow(bar, x+69, y+32-int32(60*(4-row)), 5, 0,
+			quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: quickbarWindowABI.spell}, quickbarSlotEvent, drawQuickbarSpell)
+		quickbarRoot(bar).Hide()
+		*g2qB(bar, 200) = 0
+		g2qMirror(bar)
+	}
+	createQuickbarRight(x, y, player, class)
+	if !warrior {
+		createQuickbarTrapTray(x, y, fontHeight)
+	}
+	createQuickbarLeft(x, y, warrior)
+	if !createQuickbarNuggets(warrior) {
+		return false
+	}
+	if warrior {
+		for i := uintptr(0); i < 5; i++ {
+			dst := memmap.Slice(0x5D4594, 1047788+24*i)[:24]
+			copy(dst[:20], memmap.Slice(0x587000, 133536+24*i)[:20])
+			clear(dst[20:])
+		}
+	}
+	setQuickbarRow(0)
+	return true
+}

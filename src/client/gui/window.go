@@ -276,6 +276,10 @@ func (win *Window) Field92() uint32 {
 	return win.field92
 }
 
+func (win *Window) SetField92(value uint32) {
+	win.field92 = value
+}
+
 func (win *Window) Field100() *Window {
 	if win == nil {
 		return nil

@@ -336,9 +336,6 @@ func nox_xxx_mapSwitchLevel_4D12E0(a1_cgo int32) {
 	Nox_xxx_mapSwitchLevel_4D12E0(a1 != 0)
 }
 
-func Nox_xxx_cliPrepareGameplay1_460E60() int {
-	return int(nox_xxx_cliPrepareGameplay1_460E60())
-}
 func Nox_xxx_bookInit_45B9D0() int {
 	return int(C.nox_xxx_bookInit_45B9D0())
 }

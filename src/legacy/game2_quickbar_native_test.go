@@ -361,7 +361,7 @@ func TestGame2QuickbarControlCleanup(t *testing.T) {
 	storeWindowReference(&quickbarControls.right, (*nox_window)(root.C()))
 	storeWindowReference(&quickbarControls.trap_activate, (*nox_window)(button.C()))
 	storeWindowReference(&quickbarControls.right, (*nox_window)(replacement.C()))
-	registerQuickbarDragCleanup((*nox_window)(button.C()))
+	registerQuickbarDragCleanup(button)
 	cfixture.QuickbarFixturePointer(8, button.C(), true)
 	*memmap.PtrUint32(0x5D4594, 1047928) = 1
 	cfixture.QuickbarFixtureWord(2, 1, true)

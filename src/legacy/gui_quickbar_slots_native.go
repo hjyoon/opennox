@@ -31,16 +31,7 @@ func sub_460D50() C.int {
 }
 
 //export nox_xxx_cliPrepareGameplay1_460E60
-func nox_xxx_cliPrepareGameplay1_460E60() C.int {
-	if sub_460D40() != 0 {
-		sub_460D50()
-	}
-	if nox_xxx_quickBarCreate_45E190() == 0 {
-		return 0
-	}
-	sub_460EA0(C.int(nox_client_getRenderGUI()))
-	return 1
-}
+func nox_xxx_cliPrepareGameplay1_460E60() C.int { return C.int(Nox_xxx_cliPrepareGameplay1_460E60()) }
 
 //export sub_460EA0
 func sub_460EA0(show C.int) C.int {

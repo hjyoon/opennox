@@ -10,10 +10,6 @@ import (
 	"unsafe"
 )
 
-func quickbarText(key string, line int32) *C.wchar2_t {
-	return nox_strman_loadString_40F1D0(internCStr(key), nil, internCStr(quickbarStringsFile), line)
-}
-
 //export nox_xxx_spellPutInBox_45DEB0
 func nox_xxx_spellPutInBox_45DEB0(data unsafe.Pointer, spell, x, y C.int) C.int {
 	return C.int(putQuickbarSpellInBox(data, int32(spell), int32(x), int32(y)))

@@ -10,7 +10,6 @@ import (
 	"image"
 	"unsafe"
 
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -32,30 +31,7 @@ func nox_xxx_drawShield_499810(view *nox_draw_viewport_t, drawable *nox_drawable
 
 //export nox_xxx_bookRewardCli_499CF0
 func nox_xxx_bookRewardCli_499CF0(kind C.uintptr_t, id, extra C.int) {
-	last := g2ServerWord(1217504)
-	if noxflags.HasGame(noxflags.GameModeCoop) && uint32(nox_xxx_bookGet_430B40_get_mouse_prev_seq())-*last < 2 {
-		return
-	}
-	*last = uint32(nox_xxx_bookGet_430B40_get_mouse_prev_seq())
-	color := C.int(2)
-	switch kind {
-	case 2:
-		color = 0
-	case 3:
-		color = 3
-	}
-	at := C.int2{field_0: 5, field_4: clientDisplayStorage.height / 3}
-	nox_xxx_bookSetForward_45D200(kind, id, &at)
-	x, y := at.field_0, at.field_4
-	nox_xxx_draw_499E70(color, x, y, 271, 166, 1, 1)
-	nox_xxx_draw_499E70(color, x, y, 135, 166, 2, 1)
-	nox_xxx_draw_499E70(color, x, y+166, 135, 166, 2, 1)
-	nox_xxx_draw_499E70(color, x+271, y, 271, 166, 1, 2)
-	nox_xxx_draw_499E70(color, x+135, y, 135, 166, 2, 2)
-	nox_xxx_draw_499E70(color, x+135, y+166, 135, 166, 2, 2)
-	if kind != 4 && extra == 1 {
-		nox_xxx_bookFillAll_45D570(C.int(kind), id)
-	}
+	notifyBookReward(uintptr(kind), int32(id), int32(extra))
 }
 
 //export sub_499F60

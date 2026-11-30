@@ -1,0 +1,82 @@
+package legacy
+
+import (
+	"unsafe"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+)
+
+func setClientSpellFlash(index int32, flag byte) {
+	if index >= 0 && index < 140 {
+		*memmap.PtrUint8(0x5D4594, 1049544+uintptr(index)) = uint8(flag)
+	}
+}
+
+func setClientAbilityAvailability(id, availability int32) unsafe.Pointer {
+	frame := gameFrame()
+	if availability != 0 {
+		frame = 0
+	}
+	states := clientAbilityStates()
+	for i := range states {
+		state := &states[i]
+		if state.id == uint32(id) {
+			state.available = uint32(availability)
+			state.frame = frame
+		}
+	}
+	return (unsafe.Pointer)(memmap.PtrOff(0x5D4594, clientAbilityTableOffset+6*24+20))
+}
+
+func resetClientAbilityAvailability(index byte) unsafe.Pointer {
+	if index != 6 {
+		id := memmap.Uint32(0x5D4594, clientAbilityTableOffset+24*uintptr(index))
+		return setClientAbilityAvailability(int32(id), 1)
+	}
+	var result unsafe.Pointer
+	for _, state := range clientAbilityStates() {
+		result = setClientAbilityAvailability(int32(state.id), 1)
+	}
+	return result
+}
+
+func setClientAbilityActive(id, active int32) unsafe.Pointer {
+	mask := uint32(1) << (uint32(id) & 31)
+	states := clientAbilityStates()
+	for i := range states {
+		state := &states[i]
+		if state.id != uint32(id) {
+			continue
+		}
+		if active != 0 {
+			state.active |= mask
+		} else {
+			state.active &^= mask
+		}
+	}
+	return (unsafe.Pointer)(memmap.PtrOff(0x5D4594, clientAbilityTableOffset+6*24+12))
+}
+
+func clientAbilityReward(id, value int32, notify bool) {
+	if id < 1 || id >= 6 {
+		return
+	}
+	states := clientAbilityStates()
+	for i := range states {
+		state := &states[i]
+		if state.id != uint32(id) || state.reward == uint32(value) {
+			continue
+		}
+		if noxflags.HasGame(noxflags.GameClient) {
+			if p := Get_dword_8531A0_2576(); p != nil {
+				p.SpellLvl[id] = uint32(value)
+			}
+		}
+		state.reward = uint32(value)
+		if value != 0 {
+			bit := int32(bool2int(notify))
+			notifyClientAbilityReward(id, uintptr(bit), bit)
+		}
+	}
+}

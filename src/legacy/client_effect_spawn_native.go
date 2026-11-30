@@ -125,24 +125,7 @@ func nox_xxx_makeLightningParticles_4999D0(typeID C.int, from, to *C.int2) C.int
 
 //export nox_xxx_draw_499E70
 func nox_xxx_draw_499E70(color, x, y, width, height, edge, motion C.int) C.int {
-	for range 100 {
-		px, py := x, y
-		if edge == 2 {
-			px += C.int(drawFXRandom(0, int32(width), 555))
-		} else {
-			py += C.int(drawFXRandom(0, int32(height), 563))
-		}
-		size := C.char(drawFXRandom(2, 5, 568))
-		vy := C.int(drawFXRandom(-40, -20, 571))
-		var vx C.int
-		if motion == 1 {
-			vx = C.int(drawFXRandom(-20, 0, 573))
-		} else {
-			vx = C.int(drawFXRandom(0, 20, 575))
-		}
-		nox_client_newScreenParticle_431540(color, px, py, vx, vy, 1, size, 0, 0, 1)
-	}
-	return 0
+	return C.int(emitBookRewardEdge(int32(color), int32(x), int32(y), int32(width), int32(height), int32(edge), int32(motion)))
 }
 
 //export sub_49A150

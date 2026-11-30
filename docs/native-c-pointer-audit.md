@@ -5995,6 +5995,10 @@ The typed callbacks preserve page and list release, tab focus, pointer capture, 
 
 The Go constructor retains the title font, catalog and page resources, player binding, child ordering and native callbacks. The stock Wizard path opened the book and verified its default and manual preferences.
 
+### Reward state and animation setup
+
+The shared award paths preserve ability state, guide and spell masks, quickbar slot ownership, proximity, and the native spark coordinate and float widths. Stock Wizard and Quest sessions exercised the runtime through acquisition, casting and a stage transition.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

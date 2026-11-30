@@ -127,3 +127,9 @@ func HealthChangeForDrawable(drawableID uint32) (int16, bool) {
 	}
 	return 0, false
 }
+
+func Sub_49A630() { resetHealthChanges() }
+
+func Sub_49A6A0(view *noxrender.Viewport, drawable *client.Drawable) {
+	drawHealthChanges(view, drawable)
+}

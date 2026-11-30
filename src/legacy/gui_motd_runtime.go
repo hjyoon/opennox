@@ -147,3 +147,5 @@ func ConsoleShowMOTD(_, count int, _ func(int) *uint16) bool {
 	showMOTD()
 	return true
 }
+
+func Nox_xxx_motd_4467F0() { showMOTD() }

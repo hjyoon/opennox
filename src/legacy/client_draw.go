@@ -76,10 +76,6 @@ func Nox_xxx_polygonDrawColor_421B80() {
 	nox_xxx_polygonDrawColor_421B80()
 }
 
-func Nox_xxx_motd_4467F0() {
-	C.nox_xxx_motd_4467F0()
-}
-
 func Sub_42EBA0() int {
 	return int(sub_42EBA0())
 }
@@ -137,17 +133,8 @@ func clientSentryRayScreenPosition4C5060(vp *noxrender.Viewport, from, to image.
 func Nox_xxx_drawWalls_473C10(vp *noxrender.Viewport, a2 *server.Wall) {
 	nox_xxx_drawWalls_473C10((*nox_draw_viewport_t)(vp.C()), a2.C())
 }
-func Sub_476080(a1 unsafe.Pointer) int {
-	return int(sub_476080((*C.uchar)(a1)))
-}
-func Sub_459DB0(dr *client.Drawable) int {
-	return int(C.sub_459DB0((*nox_drawable)(dr.C())))
-}
 func Sub_472540(dr *client.Drawable) int {
 	return int(sub_472540((*nox_drawable)(dr.C())))
-}
-func Sub_49A6A0(vp *noxrender.Viewport, dr *client.Drawable) {
-	sub_49A6A0((*nox_draw_viewport_t)(vp.C()), (*nox_drawable)(dr.C()))
 }
 func Nox_xxx_sprite_4756E0_drawable(dr *client.Drawable) int {
 	return int(C.nox_xxx_sprite_4756E0_drawable((*nox_drawable)(dr.C())))

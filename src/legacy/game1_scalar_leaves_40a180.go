@@ -49,3 +49,5 @@ func sub40A710TableNative(value int32, table unsafe.Pointer) int32 {
 func sub40A710Native(value int32) int32 {
 	return sub40A710TableNative(value, memmap.PtrOff(0x587000, 4664))
 }
+
+func Sub_40A710(value int) uint32 { return uint32(sub40A710Native(int32(value))) }

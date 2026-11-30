@@ -5715,6 +5715,10 @@ The typed path preserves the endpoint mutation contract, signed port and origina
 
 Go and C agree on record, row and node offsets at compile time. The native-row fixture preserves all 169 payload bytes and equal-name insertion order. The installed client discovered and joined the separate local server and moved.
 
+### Wall depth, drawable predicate, MOTD, health changes and network rate
+
+The native wrappers share the Go implementation and preserve signed results. Strict wall sort, health changes, MOTD and network rate tests passed in Go 1.27.4.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

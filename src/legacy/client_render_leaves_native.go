@@ -13,29 +13,7 @@ import (
 )
 
 //export sub_476080
-func sub_476080(record *C.uchar) C.int {
-	wall := unsafe.Slice(record, 7)
-	y := 23 * int32(wall[6])
-	player := asDrawable((*nox_drawable)(*memmap.PtrPtr(0x852978, 8)))
-	if player == nil {
-		return C.int(y + 11)
-	}
-	x := 23 * int32(wall[5])
-	dx, dy := int32(player.PosVec.X)-x, int32(player.PosVec.Y)-y
-	var side int32
-	switch wall[0] {
-	case 0, 3, 11:
-		side = 23 * (dx - 22 + dy)
-	case 1, 4, 12:
-		side = 23 * (dy - dx)
-	default:
-		return C.int(y + 11)
-	}
-	if side < 0 {
-		y += 22
-	}
-	return C.int(y)
-}
+func sub_476080(record *C.uchar) C.int { return C.int(Sub_476080(unsafe.Pointer(record))) }
 
 //export sub_47D380
 func sub_47D380(a, b C.int) C.int {

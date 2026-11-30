@@ -15,7 +15,3 @@ func Sub_479280() {
 func Sub_45D810() {
 	C.sub_45D810()
 }
-
-func Sub_49A630() {
-	sub_49A630()
-}

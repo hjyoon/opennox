@@ -22,8 +22,6 @@ import (
 	"image"
 
 	"github.com/opennox/libs/client/keybind"
-
-	"github.com/opennox/opennox/v1/client/gui"
 )
 
 //export nox_xxx_setKeybTimeout_4160D0
@@ -161,22 +159,8 @@ func nox_input_scanCodeToAlpha_47F950(r C.ushort) C.ushort {
 	return C.ushort(GetClient().Cli().Inp.KeyToWChar(keybind.Key(r)))
 }
 
-func NoxInputOnChar(c uint16) {
-	lang := GetClient().Strings().Lang()
-	if lang != 6 && lang != 8 {
-		return
-	}
-	cli := GetClient().Cli()
-	if cli != nil && gui.EntryFieldOnChar(cli.GUI.Focused(), c) {
-		return
-	}
-}
 func Sub_45D870() {
 	sub_45D870()
-}
-
-func Sub_46B630(a1 *gui.Window, a2 int, a3 int) *gui.Window {
-	return asWindow(sub_46B630((*nox_window)(a1.C()), C.int(a2), C.int(a3)))
 }
 
 func init() {

@@ -5407,6 +5407,10 @@ Go clears the live tray and equipped lists, resets UI and scroll state, and load
 
 The typed client pickup entry retains the Gold and Quest Gold type cache, capacity gate, original MSG_TRY_GET packet and the localized rejection. Existing strict inventory tests passed and the installed game retained real pickup and shop interactions.
 
+### Window hit and character dispatch
+
+The typed hit path uses the original inclusive edges and hidden-child filter. Japanese and Korean character input keeps the same focused entry dispatch. The native GUI suites and installed mouse interactions passed with the shared window pointers.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

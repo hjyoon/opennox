@@ -234,6 +234,20 @@ func scrollListBoxData(win *Window) *ScrollListBoxData {
 	return (*ScrollListBoxData)(win.WidgetData)
 }
 
+// AttachScrollListBoxControls connects sibling controls declared in a WND file.
+func AttachScrollListBoxControls(list, up, down, slider *Window) {
+	d := scrollListBoxData(list)
+	d.Field_7, d.Field_8, d.Field_9 = up.C(), down.C(), slider.C()
+	up.DrawData().Window = list
+	down.DrawData().Window = list
+	slider.DrawData().Window = list
+	scrollListBoxReflow(list)
+}
+
+func AddScrollListBoxLine(win *Window, text string) {
+	scrollListBoxAddLine(win, text, -1)
+}
+
 func scrollListBoxItems(d *ScrollListBoxData) []ScrollListBoxItem {
 	if d == nil || d.Items == nil || d.Count == 0 {
 		return nil

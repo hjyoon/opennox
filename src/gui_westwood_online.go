@@ -1,7 +1,15 @@
 package opennox
 
 import (
+	"context"
+	"errors"
 	"image"
+	"strings"
+	"time"
+
+	"github.com/opennox/libs/client/keybind"
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/xwis"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
@@ -10,14 +18,35 @@ import (
 
 const (
 	westwoodOnlineState = gui.StateID(1700)
+	westwoodLoginName   = 1701
+	westwoodPassword    = 1702
+	westwoodSaveLogin   = 1703
+	westwoodRegister    = 1705
 	westwoodOnlineLogin = 1706
+	westwoodLoginList   = 1708
+	westwoodSavedMask   = "********"
 )
 
 var winWestwoodOnline *westwoodOnlineScreen
 
 type westwoodOnlineScreen struct {
-	root *gui.Window
-	anim *gui.Anim
+	root                       *gui.Window
+	anim                       *gui.Anim
+	name, password, save, list *gui.Window
+	dialog                     *gui.Window
+	profiles                   westwoodProfiles
+	profilePath                string
+	selected                   westwoodProfile
+	useSavedPassword           bool
+	attempt                    *westwoodLoginAttempt
+	authenticate               func(context.Context, westwoodProfile) error
+}
+
+type westwoodLoginAttempt struct {
+	cancel   context.CancelFunc
+	result   <-chan error
+	progress *gui.Window
+	finish   func(error)
 }
 
 func init() {
@@ -30,19 +59,34 @@ func showWestwoodOnline() bool {
 	if root == nil {
 		return false
 	}
-	login := root.ChildByID(westwoodOnlineLogin)
-	if login == nil || root.ShowModal() != 0 {
+	st := &westwoodOnlineScreen{
+		root:         root,
+		name:         root.ChildByID(westwoodLoginName),
+		password:     root.ChildByID(westwoodPassword),
+		save:         root.ChildByID(westwoodSaveLogin),
+		list:         root.ChildByID(westwoodLoginList),
+		profilePath:  westwoodProfilesPath(),
+		authenticate: authenticateWestwoodLogin,
+	}
+	if st.name == nil || st.password == nil || st.save == nil || st.list == nil ||
+		root.ChildByID(westwoodRegister) == nil || root.ChildByID(westwoodOnlineLogin) == nil || root.ShowModal() != 0 {
 		root.Destroy()
 		return false
 	}
-	// OpenNox public discovery is account-free. Keep the stock layout while
-	// disabling the Westwood account controls.
-	for _, id := range []uint{1701, 1702, 1703, 1705} {
-		root.ChildByID(id).SetEnabled(false)
-	}
-	login.DrawData().SetTooltip(strMan, "Open the online server list")
-	st := &westwoodOnlineScreen{root: root}
+	st.profiles, _ = loadWestwoodProfiles(st.profilePath)
+	westwoodScrollbar(root, st.list, 1710, 1711, 1709)
+	st.refreshLogins()
 	root.SetFunc94(st.proc)
+	root.SetFunc93(st.key)
+	st.name.SetFunc93(westwoodEntryKeys(st.password))
+	st.password.SetFunc93(westwoodEntryKeys(st.name))
+	st.password.SetFunc94(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		if focus, ok := ev.(gui.WindowFocus); ok && bool(focus) && st.useSavedPassword {
+			st.useSavedPassword = false
+			gui.SetEntryFieldValue(win, "")
+		}
+		return gui.EntryFieldProcPre(win, ev)
+	})
 	root.AddCleanup(st.release)
 	st.anim = gui.NewAnim(root, image.Point{}, image.Pt(-480, 0), image.Pt(20, 0), image.Pt(-40, 0))
 	st.anim.StateID = westwoodOnlineState
@@ -56,20 +100,180 @@ func showWestwoodOnline() bool {
 }
 
 func (st *westwoodOnlineScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	if st.anim.State() != gui.AnimInDone || st.dialog != nil || st.attempt != nil || sub44A4A0() {
+		return nil
+	}
 	switch ev := ev.(type) {
 	case *WindowEvent0x4005:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
 	case *WindowEvent0x4007:
-		if ev.Win.ID() == westwoodOnlineLogin && st.slideOut(openWestwoodOnlineServers) {
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
+		switch ev.Win.ID() {
+		case westwoodRegister:
+			st.withCountry(st.showRegistration)
+		case westwoodOnlineLogin:
+			st.login()
+		case westwoodSaveLogin:
+			// The checkbox toggles its bit after notifying its owner.
+			if st.save.DrawData().Field0&4 != 0 && st.selected.Name != "" {
+				st.profiles.remember(st.selected, false)
+				st.saveProfiles()
+				st.refreshLogins()
+			}
+		default:
+			return nil
+		}
+		clientPlaySoundSpecial(sound.SoundShellClick, 100)
+		return gui.RawEventResp(1)
+	case *WindowEvent0x4010:
+		if ev.Win == st.list && ev.Val < uintptr(len(st.profiles.Saved)) {
+			st.selectLogin(st.profiles.Saved[ev.Val])
 			return gui.RawEventResp(1)
 		}
 	}
 	return nil
 }
 
+func (st *westwoodOnlineScreen) key(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	if key, ok := ev.(gui.WindowKeyPress); ok && key.Key == keybind.KeyEsc {
+		if key.Pressed && !sub44A4A0() {
+			backFromWestwoodOnline()
+		}
+		return gui.RawEventResp(1)
+	}
+	return nil
+}
+
+func westwoodEntryKeys(next *gui.Window) gui.WindowFunc {
+	return func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		if key, ok := ev.(gui.WindowKeyPress); ok && key.Key == keybind.KeyTab {
+			if key.Pressed {
+				next.Focus()
+			}
+			return gui.RawEventResp(1)
+		}
+		return gui.EntryFieldProc(win, ev)
+	}
+}
+
+func (st *westwoodOnlineScreen) refreshLogins() {
+	st.list.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	for i, profile := range st.profiles.Saved {
+		gui.AddScrollListBoxLine(st.list, profile.Name)
+		if strings.EqualFold(profile.Name, st.profiles.Selected) {
+			st.list.Func94(gui.AsWindowEvent(0x4013, uintptr(i), 0))
+			st.selectLogin(profile)
+		}
+	}
+}
+
+func (st *westwoodOnlineScreen) selectLogin(profile westwoodProfile) {
+	st.selected = profile
+	st.useSavedPassword = true
+	gui.SetEntryFieldValue(st.name, profile.Name)
+	gui.SetEntryFieldValue(st.password, westwoodSavedMask)
+	st.save.DrawData().Field0Set(4, true)
+}
+
+func (st *westwoodOnlineScreen) saveProfiles() {
+	if err := st.profiles.save(st.profilePath); err != nil {
+		noxClient.Log.Warn("cannot save Westwood Online logins", "err", err)
+	}
+}
+
+func (st *westwoodOnlineScreen) loginProfile() (westwoodProfile, bool) {
+	name, password := gui.EntryFieldValue(st.name), gui.EntryFieldValue(st.password)
+	if st.useSavedPassword {
+		return st.selected, strings.EqualFold(name, st.selected.Name)
+	}
+	token, ok := xwis.PasswordToken(password)
+	return westwoodProfile{Name: name, Token: token}, ok && xwis.ValidLoginName(name)
+}
+
+func (st *westwoodOnlineScreen) login() {
+	profile, ok := st.loginProfile()
+	if !ok {
+		st.message(st.root, "Wol.c:InvalidPass")
+		return
+	}
+	save := st.save.DrawData().Field0&4 != 0
+	st.withCountry(func() {
+		st.startLogin(st.root, profile, func() {
+			st.profiles.remember(profile, save)
+			st.saveProfiles()
+			st.slideOut(openWestwoodOnlineServers)
+		})
+	})
+}
+
+func (st *westwoodOnlineScreen) message(parent *gui.Window, id strman.ID) {
+	NewDialogWindow(parent, strMan.GetStringInFile("Notice", "wollogin.c"),
+		strMan.GetStringInFile(id, "wollogin.c"), gui.DialogOKButton|gui.DialogFlag6, nil, nil)
+}
+
+func (st *westwoodOnlineScreen) startLogin(parent *gui.Window, profile westwoodProfile, done func()) {
+	if st.attempt != nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+	result := make(chan error, 1)
+	attempt := &westwoodLoginAttempt{cancel: cancel, result: result}
+	st.attempt = attempt
+	NewDialogWindow(parent, "", strMan.GetStringInFile("WolProg.wnd:Connecting", "wollogin.c"),
+		gui.DialogCancelButton|gui.DialogFlag6, nil, st.cancelLogin)
+	attempt.progress = nox_gui_curDialog_830224
+	auth := st.authenticate
+	go func() { result <- auth(ctx, profile) }()
+	attempt.finish = func(err error) {
+		if err == nil {
+			done()
+		} else if errors.Is(err, xwis.ErrLoginRejected) {
+			st.message(parent, "Wol.c:InvalidPass")
+		} else {
+			st.message(parent, "Wol.c:Connectionerror")
+		}
+	}
+}
+
+func (st *westwoodOnlineScreen) cancelLogin() {
+	if st.attempt != nil {
+		st.attempt.cancel()
+		st.attempt = nil
+	}
+}
+
+func (st *westwoodOnlineScreen) pollLogin() {
+	if st == nil || st.attempt == nil {
+		return
+	}
+	select {
+	case err := <-st.attempt.result:
+		finish := st.attempt.finish
+		if st.attempt.progress != nil && st.attempt.progress == nox_gui_curDialog_830224 {
+			sub_44A400()
+		}
+		st.cancelLogin()
+		finish(err)
+	default:
+	}
+}
+
+func authenticateWestwoodLogin(ctx context.Context, profile westwoodProfile) error {
+	cli, err := xwis.NewAccountClient(ctx, profile.Name, profile.Token)
+	if err != nil {
+		return err
+	}
+	defer cli.Close()
+	// The room list also confirms access when a server returns a MOTD before
+	// enabling authenticated commands.
+	_, err = cli.ListRooms(ctx)
+	return err
+}
+
 func (st *westwoodOnlineScreen) release() {
+	st.cancelLogin()
+	st.dialog.Destroy()
+	st.dialog = nil
 	st.anim.Free()
 	st.anim = nil
 	if winWestwoodOnline == st {
@@ -93,7 +297,15 @@ func (st *westwoodOnlineScreen) slideOut(next func()) bool {
 }
 
 func backFromWestwoodOnline() {
-	winWestwoodOnline.slideOut(func() {
+	st := winWestwoodOnline
+	if st == nil || sub44A4A0() {
+		return
+	}
+	if st.dialog != nil {
+		st.closeAccountDialog()
+		return
+	}
+	st.slideOut(func() {
 		noxClient.GamePopState()
 		if !noxClient.GameStateSwitch() {
 			noxClient.GamePopStateUntil(client.StateMainMenu)

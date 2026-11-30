@@ -68,6 +68,17 @@ func entryFieldData(win *Window) *EntryFieldData {
 	return (*EntryFieldData)(win.WidgetData)
 }
 
+func EntryFieldValue(win *Window) string {
+	if d := entryFieldData(win); d != nil {
+		return alloc.GoString16S(d.Text[:])
+	}
+	return ""
+}
+
+func SetEntryFieldValue(win *Window, text string) {
+	entryFieldSetText(entryFieldData(win), text)
+}
+
 func entryFieldLen(d *EntryFieldData) int {
 	if d == nil {
 		return 0

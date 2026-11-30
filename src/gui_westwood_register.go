@@ -1,0 +1,169 @@
+package opennox
+
+import (
+	"image"
+	"sort"
+
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/xwis"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/sound"
+)
+
+func westwoodScrollbar(root, list *gui.Window, upID, downID, sliderID uint) {
+	up, down, slider := root.ChildByID(upID), root.ChildByID(downID), root.ChildByID(sliderID)
+	if up == nil || down == nil || slider == nil || slider.Field100() == nil {
+		return
+	}
+	thumb := slider.Field100()
+	_ = thumb.SetSize(image.Pt(16, 10))
+	normal, highlight := nox_xxx_gLoadImg("UISlider"), nox_xxx_gLoadImg("UISliderLit")
+	gui.ButtonSetImage(slider, nil, nil, normal.C(), highlight.C(), highlight.C())
+	gui.AttachScrollListBoxControls(list, up, down, slider)
+}
+
+var westwoodCountryIDs = [...]strman.ID{
+	"USA", "Canada", "UK", "Germany", "France", "Spain", "Netherlands", "Belgium", "Austria",
+	"Switzerland", "Italy", "Denmark", "Sweden", "Norway", "Finland", "Israel", "SouthAfrica",
+	"Japan", "SouthKorea", "China", "Singapore", "Taiwan", "Malaysia", "Australia", "NewZealand",
+}
+
+type westwoodCountry struct {
+	id   int
+	name string
+}
+
+func (st *westwoodOnlineScreen) withCountry(next func()) {
+	if st.profiles.Country > 0 {
+		next()
+		return
+	}
+	// GAME.EXE 4B5770 centers locale.wnd and fills it with localized names.
+	const localeFile = "locale.c"
+	dialog := nox_new_window_from_file("locale.wnd", nil)
+	if dialog == nil {
+		st.message(st.root, "Wol.c:Unknownerror")
+		return
+	}
+	list := dialog.ChildByID(1981)
+	if list == nil || dialog.ShowModal() != 0 || dialog.StackPush() != 0 {
+		dialog.Destroy()
+		st.message(st.root, "Wol.c:Unknownerror")
+		return
+	}
+	dialog.SetPos(image.Pt(245, 163))
+	westwoodScrollbar(dialog, list, 1983, 1984, 1982)
+	var countries []westwoodCountry
+	for i, id := range westwoodCountryIDs {
+		countries = append(countries, westwoodCountry{i + 2, strMan.GetStringInFile("locale.c:"+id, localeFile)})
+	}
+	sort.SliceStable(countries, func(i, j int) bool { return countries[i].name < countries[j].name })
+	countries = append(countries, westwoodCountry{1, strMan.GetStringInFile("locale.c:Other", localeFile)})
+	for _, country := range countries {
+		gui.AddScrollListBoxLine(list, country.name)
+	}
+	list.Func94(gui.AsWindowEvent(0x4013, 0, 0))
+	st.dialog = dialog
+	dialog.SetFunc93(st.key)
+	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		switch ev := ev.(type) {
+		case *WindowEvent0x4005:
+			clientPlaySoundSpecial(sound.SoundShellSelect, 100)
+		case *WindowEvent0x4007:
+			if ev.Win.ID() == 1985 {
+				i := gui.EventRespInt(list.Func94(gui.AsWindowEvent(0x4014, 0, 0)))
+				if i >= 0 && i < len(countries) {
+					clientPlaySoundSpecial(sound.SoundShellClick, 100)
+					st.profiles.Country = countries[i].id
+					st.saveProfiles()
+					st.closeAccountDialog()
+					next()
+				}
+			}
+		}
+		return nil
+	})
+	list.Focus()
+}
+
+func (st *westwoodOnlineScreen) showRegistration() {
+	const (
+		regOK       = 1752
+		regBack     = 1753
+		regAge      = 1755
+		regAccount  = 1756
+		regName     = 1762
+		regPassword = 1763
+		regVerify   = 1764
+	)
+	dialog := nox_new_window_from_file("wolreg.wnd", nil)
+	if dialog == nil {
+		st.message(st.root, "Wol.c:Unknownerror")
+		return
+	}
+	name, password, verify := dialog.ChildByID(regName), dialog.ChildByID(regPassword), dialog.ChildByID(regVerify)
+	if name == nil || password == nil || verify == nil || dialog.ShowModal() != 0 || dialog.StackPush() != 0 {
+		dialog.Destroy()
+		st.message(st.root, "Wol.c:Unknownerror")
+		return
+	}
+	// XWIS creates a Nox nickname on first successful login. Use the stock
+	// nickname form, with no email, date-of-birth or marketing fields.
+	dialog.ChildByID(regAge).Hide()
+	dialog.ChildByID(regAccount).Show()
+	dialog.ChildByID(1766).Hide()
+	dialog.ChildByID(1767).Hide()
+	gui.SetEntryFieldValue(name, gui.EntryFieldValue(st.name))
+	name.SetFunc93(westwoodEntryKeys(password))
+	password.SetFunc93(westwoodEntryKeys(verify))
+	verify.SetFunc93(westwoodEntryKeys(name))
+	st.dialog = dialog
+	dialog.SetFunc93(st.key)
+	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		if st.attempt != nil || sub44A4A0() {
+			return nil
+		}
+		switch ev := ev.(type) {
+		case *WindowEvent0x4005:
+			clientPlaySoundSpecial(sound.SoundShellSelect, 100)
+		case *WindowEvent0x4007:
+			switch ev.Win.ID() {
+			case regBack:
+				st.closeAccountDialog()
+			case regOK:
+				nick := gui.EntryFieldValue(name)
+				cleartext := gui.EntryFieldValue(password)
+				token, ok := xwis.PasswordToken(cleartext)
+				switch {
+				case !xwis.ValidLoginName(nick):
+					st.message(dialog, "Wolreg.c:ErrNoNick")
+				case !(nick[0] >= 'a' && nick[0] <= 'z' || nick[0] >= 'A' && nick[0] <= 'Z'):
+					st.message(dialog, "Wolreg.c:ErrNickFirstLetter")
+				case !ok:
+					st.message(dialog, "Wolreg.c:ErrPasswordLength")
+				case cleartext != gui.EntryFieldValue(verify):
+					st.message(dialog, "Wolreg.c:ErrPassDontMatch")
+				default:
+					profile := westwoodProfile{Name: nick, Token: token}
+					st.startLogin(dialog, profile, func() {
+						st.closeAccountDialog()
+						st.selectLogin(profile)
+						st.save.DrawData().Field0Set(4, false)
+					})
+				}
+			default:
+				return nil
+			}
+			clientPlaySoundSpecial(sound.SoundShellClick, 100)
+		}
+		return nil
+	})
+	name.Focus()
+}
+
+func (st *westwoodOnlineScreen) closeAccountDialog() {
+	st.dialog.Destroy()
+	st.dialog = nil
+	gui.FocusMainBg()
+}

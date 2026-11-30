@@ -137,6 +137,10 @@ func NewClientWithAddress(ctx context.Context, addr, login, pass string) (*Clien
 	if len(login) > maxLogin {
 		login = login[:maxLogin]
 	}
+	return newClient(ctx, addr, login, pass, false)
+}
+
+func newClient(ctx context.Context, addr, login, pass string, account bool) (*Client, error) {
 	host, _, err := net.SplitHostPort(addr)
 	if err != nil {
 		return nil, err
@@ -152,7 +156,13 @@ func NewClientWithAddress(ctx context.Context, addr, login, pass string) (*Clien
 		login: login,
 		stop:  make(chan struct{}),
 	}
-	if err := c.handshake(ctx, host, pass); err != nil {
+	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
+	err = c.handshake(ctx, host, pass, account)
+	stop()
+	if ctx.Err() != nil {
+		err = ctx.Err()
+	}
+	if err != nil {
 		_ = conn.Close()
 		return nil, err
 	}
@@ -280,7 +290,7 @@ func getDeadline(ctx context.Context) time.Time {
 	return deadline
 }
 
-func (c *Client) handshake(ctx context.Context, host, pass string) error {
+func (c *Client) handshake(ctx context.Context, host, pass string, account bool) error {
 	const (
 		versCheck = false
 		setCP     = false
@@ -302,7 +312,7 @@ func (c *Client) handshake(ctx context.Context, host, pass string) error {
 	if err := c.w.WriteLinef("NICK %s", c.login); err != nil {
 		return err
 	}
-	if err := c.w.WriteLinef("apgar %s 0", pass); err != nil {
+	if _, err := fmt.Fprintf(c.w.bw, "apgar %s 0%s", pass, eol); err != nil {
 		return err
 	}
 	if err := c.w.WriteLinef("USER UserName HostName %s :RealName", host); err != nil {
@@ -333,6 +343,9 @@ func (c *Client) handshake(ctx context.Context, host, pass string) error {
 	defer c.c.SetReadDeadline(time.Time{})
 
 	// login itself
+	if account {
+		return c.waitForLogin()
+	}
 	if _, err := c.r.WaitFor(ctx, "376"); err != nil {
 		return err
 	}

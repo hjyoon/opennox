@@ -161,12 +161,6 @@ func convSendToServerErr(n int, err error) int {
 	return n
 }
 
-func Sub_457140(a1 int, a2 *uint16) {
-	C.sub_457140(C.int(a1), (*C.ushort)(unsafe.Pointer(a2)))
-}
-func Sub_456DF0(a1 int) {
-	C.sub_456DF0(C.int(a1))
-}
 func Sub_49BB80(a1 byte) {
 	sub_49BB80(C.char(a1))
 }

@@ -5579,6 +5579,10 @@ Go owns the live trade window and all fixed-width slot records. Native stride, c
 
 The shared path retains full-width window owners, UTF-16 lookup and updates, and the host player exclusion. Native tests passed and the installed access tab matched the preceding build pixel for pixel.
 
+### Server roster player entry layout
+
+The typed list keeps the original native name offset, code, allocation and removal order. Strict native roster layout and ownership cases passed. The installed Players, Access, General and Game screens matched the preceding build byte for byte.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

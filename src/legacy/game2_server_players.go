@@ -12,8 +12,11 @@ import (
 var serverPlayersState = (*C.nox_gui_server_players_state)(unsafe.Pointer(serverRoster))
 
 var (
-	_ [unsafe.Sizeof(serverRosterState{})]byte         = [C.sizeof_nox_gui_server_players_state]byte{}
-	_ [unsafe.Offsetof(serverRosterState{}.teams)]byte = [unsafe.Offsetof(C.nox_gui_server_players_state{}.teams)]byte{}
+	_ [C.sizeof_nox_gui_server_player_entry]byte                      = [unsafe.Sizeof(serverRosterPlayerEntry{})]byte{}
+	_ [unsafe.Offsetof(C.nox_gui_server_player_entry{}.name)]byte     = [unsafe.Offsetof(serverRosterPlayerEntry{}.name)]byte{}
+	_ [unsafe.Offsetof(C.nox_gui_server_player_entry{}.net_code)]byte = [unsafe.Offsetof(serverRosterPlayerEntry{}.netCode)]byte{}
+	_ [unsafe.Sizeof(serverRosterState{})]byte                        = [C.sizeof_nox_gui_server_players_state]byte{}
+	_ [unsafe.Offsetof(serverRosterState{}.teams)]byte                = [unsafe.Offsetof(C.nox_gui_server_players_state{}.teams)]byte{}
 )
 
 //export nox_gui_server_players_storage
@@ -160,37 +163,11 @@ func sub_456D60(destroy C.int) *C.int {
 }
 
 //export sub_456DF0
-func sub_456DF0(id C.int) C.int {
-	root := serverSharedWindows.players
-	if root == nil {
-		return 0
-	}
-	i := sub_456E40(id, 1)
-	if i < 0 {
-		return -1
-	}
-	w := g2ServerChild(root, 10501)
-	if w == nil {
-		return 0
-	}
-	return C.int(g2ServerEvent(w, 16398, uintptr(i), 0))
-}
+func sub_456DF0(id C.int) C.int { return C.int(removeServerRosterPlayer(uint32(id))) }
 
 //export sub_456E40
 func sub_456E40(id, remove C.int) C.int {
-	i := 0
-	for p := g2ServerFirst(&serverPlayersState.players); p != nil; p = g2ServerNext(p) {
-		entry := (*C.nox_gui_server_player_entry)(p)
-		if uint32(entry.net_code) == uint32(id) {
-			if remove != 0 {
-				accessListNativeRemove416720((*accessListNode416720)(p))
-				g2ServerRelease(p)
-			}
-			return C.int(i)
-		}
-		i++
-	}
-	return -1
+	return C.int(findServerRosterPlayer(uint32(id), remove != 0))
 }
 
 //export sub_456EA0
@@ -252,24 +229,7 @@ func sub_457120(team *C.nox_team_t) C.uchar {
 
 //export sub_457140
 func sub_457140(id C.int, name *C.wchar2_t) C.int {
-	root := serverSharedWindows.players
-	if root == nil || name == nil {
-		return 0
-	}
-	w := g2ServerChild(root, 10501)
-	if w == nil {
-		return 0
-	}
-	p := g2ServerAllocate(1, C.sizeof_nox_gui_server_player_entry)
-	if p == nil {
-		return 0
-	}
-	entry := (*C.nox_gui_server_player_entry)(p)
-	accessListNativeInit416720((*accessListNode416720)(p))
-	accessListNativeAppend416720((*accessListNode416720)(unsafe.Pointer(&serverPlayersState.players)), (*accessListNode416720)(p))
-	copyWideString(&entry.name[0], name)
-	entry.net_code = C.uint32_t(id)
-	return C.int(g2ServerText(w, 16397, unsafe.Pointer(name), 3))
+	return C.int(addServerRosterPlayer(uint32(id), (*uint16)(unsafe.Pointer(name))))
 }
 func g2ServerPlayerColor(index int) uint32 {
 	switch index {

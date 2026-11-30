@@ -54,7 +54,7 @@ func init() {
 }
 
 func showWestwoodOnline() bool {
-	// GAME.EXE 44A560 opens the stock login window and slides it in from the left.
+	// GAME.EXE 44A560 slides the stock login window down from above the screen.
 	root := nox_new_window_from_file("wolapi.wnd", nil)
 	if root == nil {
 		return false
@@ -88,7 +88,7 @@ func showWestwoodOnline() bool {
 		return gui.EntryFieldProcPre(win, ev)
 	})
 	root.AddCleanup(st.release)
-	st.anim = gui.NewAnim(root, image.Point{}, image.Pt(-480, 0), image.Pt(20, 0), image.Pt(-40, 0))
+	st.anim = gui.NewAnim(root, image.Point{}, image.Pt(0, -480), image.Pt(0, 20), image.Pt(0, -40))
 	st.anim.StateID = westwoodOnlineState
 	winWestwoodOnline = st
 	noxClient.GameAddStateCode(westwoodOnlineState)

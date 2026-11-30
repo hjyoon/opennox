@@ -5983,6 +5983,10 @@ The control dispatch preserves native field 92, mouse event counters, tooltip an
 
 The typed constructors retain window resources, callback and owner identities, visibility and reserved slot geometry. The installed Wizard and trap tray scenarios exercised the initialized controls through real mouse input.
 
+### Spell book page drawing and reward sprites
+
+The shared drawing paths preserve list and detail geometry, category labels, spell and creature contents, and the legacy particle positions. The installed Wizard briefing, gameplay and book-default screens matched all four stock references.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

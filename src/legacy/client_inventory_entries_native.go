@@ -164,21 +164,8 @@ func sub_4678D0() *C.nox_drawable {
 		return nil
 	}
 	if item := inventoryEquippedWeapon(player.WeaponEquip); item != nil {
-		if cell, _ := inventoryLookupNativeSearch(uint32(item.field_32)); cell != nil {
+		if cell, _ := inventoryLookupNativeSearch(item.NetCode32); cell != nil {
 			return cell.field_0
-		}
-	}
-	return nil
-}
-
-func inventoryEquippedWeapon(weapons uint32) *nox_drawable {
-	for bit := 2; bit < 27; bit++ {
-		mask := uint32(1) << bit
-		if weapons&mask == 0 {
-			continue
-		}
-		if item := sub_461600(C.int(sub_415840(int32(mask)))); item != nil {
-			return item
 		}
 	}
 	return nil

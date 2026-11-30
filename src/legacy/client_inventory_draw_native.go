@@ -28,7 +28,7 @@ func sub_465D50_draw(win *C.nox_window) C.int {
 		if item.draw_func != nil {
 			asDrawable(item).CallDrawUnchecked(inventoryViewportNative())
 		}
-	} else if legacyWords.dword_5d4594_1062496 == 0 && legacyPointers.inventoryDragItem == nil {
+	} else if legacyWords.dword_5d4594_1062496 == 0 && inventorySwitchingWeapon == nil {
 		nox_client_drawImageAt_47D2C0(inventoryImages[C.NOX_INV_IMG_FIST], int32(x+21), int32(y+50))
 	}
 	return 1

@@ -13,18 +13,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const clientAbilityTableOffset = 1047764
-
-type clientAbilityState struct {
-	id, field4        uint32
-	available, active uint32
-	reward, frame     uint32
-}
-
-func clientAbilityStates() []clientAbilityState {
-	return memmap.PtrT[[6]clientAbilityState](0x5D4594, clientAbilityTableOffset)[1:]
-}
-
 //export sub_460EB0
 func sub_460EB0(index C.int, flag C.char) {
 	if index >= 0 && index < 140 {
@@ -82,13 +70,7 @@ func sub_461120(id, active C.int) *C.char {
 
 //export sub_461160
 func sub_461160(id C.int) C.int {
-	mask := uint32(1) << (uint32(id) & 31)
-	for _, state := range clientAbilityStates() {
-		if state.id == uint32(id) {
-			return C.int(bool2int(state.active&mask != 0))
-		}
-	}
-	return 0
+	return C.int(bool2int(clientAbilityActive(uint32(id))))
 }
 
 //export sub_4611B0

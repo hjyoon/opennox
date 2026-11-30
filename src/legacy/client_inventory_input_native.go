@@ -60,7 +60,7 @@ func clientInventoryReleaseOnAlternate(dragged *nox_drawable) bool {
 			if clientInventoryAlternateCell() != nil {
 				nox_client_invAlterWeapon_4672C0()
 			} else {
-				legacyPointers.inventoryDragItem = dragged
+				inventorySwitchingWeapon = asDrawable(dragged)
 				nox_xxx_clientDequip_464B70(dragged)
 			}
 		}

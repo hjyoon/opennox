@@ -57,10 +57,6 @@ func Nox_gui_shopState() (active bool, mode, itemCount uint32) {
 	return active, uint32(cmode), uint32(ccount)
 }
 
-func Nox_client_invAlterWeapon_4672C0() {
-	nox_client_invAlterWeapon_4672C0()
-}
-
 func Nox_xxx_guiServerOptsLoad_457500() {
 	C.nox_xxx_guiServerOptsLoad_457500()
 }

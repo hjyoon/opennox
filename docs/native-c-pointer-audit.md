@@ -5395,6 +5395,10 @@ The stock special-item exclusions, stack merge order, new drawable fields, proje
 
 The inventory toggle, identify close and active capture handling use shared Go. The drag preserves original-item reinsertion, cursor clearing and player-doll state. All three before and after screenshots matched byte for byte across opening, active drag and reopening after cancel. Both returned to drag state false at offset zero.
 
+### Inventory weapon switching
+
+The original local sprite, cursor, charge, ammo and equipped masks drive the same equip and dequip packets from Go. Weapon transition identity uses the live drawable pointer and the ability table retains its fixed record stride. Strict ability, secondary-grid and inventory fixtures passed. The installed warrior campaign selected a Sword by drag and confirmed the same native server and client net code. The V key swap matched all four before-port screenshots byte for byte.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -14,8 +14,6 @@ import (
 // Keep process-lifetime pointer slots in native memory, including slots passed
 // by address and slots that carry legacy values outside the Go heap.
 var legacyPointers, _ = alloc.New(struct {
-	inventoryDragItem *nox_drawable
-
 	shopSellInstructions   *C.wchar2_t
 	shopRepairInstructions *C.wchar2_t
 	shopBuyInstructions    *C.wchar2_t

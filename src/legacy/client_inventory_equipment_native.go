@@ -145,7 +145,7 @@ func sub_4624D0(code C.int) C.int {
 		return C.int(nox_xxx_spriteDelete_45A4B0(equipped))
 	}
 	source.field_132 = 0
-	if legacyPointers.inventoryDragItem != equipped {
+	if inventorySwitchingWeapon != asDrawable(equipped) {
 		alternate := clientInventoryAlternateCell()
 		if nox_xxx_ammoCheck_415880(int32(equipped.field_27))&0xc != 0 && alternate != nil &&
 			alternate.field_0 != nil && nox_xxx_ammoCheck_415880(int32(alternate.field_0.field_27)) == 2 {
@@ -154,7 +154,7 @@ func sub_4624D0(code C.int) C.int {
 		}
 		return C.int(nox_xxx_spriteDelete_45A4B0(equipped))
 	}
-	legacyPointers.inventoryDragItem = nil
+	inventorySwitchingWeapon = nil
 	if alternate := clientInventoryAlternateCell(); alternate != nil && alternate.field_0 != nil {
 		legacyWords.dword_5d4594_1062496 = equipped.field_32
 		alternate.field_0.field_32 = alternate.field_4

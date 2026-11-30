@@ -5951,6 +5951,10 @@ The typed handlers preserve slot order, capture and release rules, alternate sel
 
 The gameplay callbacks preserve the UTF-16 item identity and details, 31 spell flags, six modifier flags and the original Help and Quest targets. Strict tooltip and enchantment adapter checks passed, and installed inventory captures matched.
 
+### Slider widget creation, input and drawing
+
+The typed widget retains native value fields, thumb dimensions, bounds, packed input coordinates, pointer notifications and cleanup. Native widget regressions passed and the installed inventory scrollbar matched its visible-row and clipping references.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -7,6 +7,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func Nox_xxx_pickupWeapon_53A720(owner, item *server.Object, report, equipReport int32) int32 {
+	return weaponPickup53A720(owner, item, report, equipReport)
+}
+
 func equipmentPickupRulesAllowed() bool {
 	return !noxflags.HasGame(noxflags.GameModeCoop | noxflags.GameModeQuest)
 }

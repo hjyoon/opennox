@@ -90,6 +90,10 @@ func sendNumberedWideLineMessage(player *server.Object, format *uint16, value ui
 	sendFormattedLineMessageNative(player, format, formatArguments{values: values[:]})
 }
 
+func Nox_xxx_pickupGoldSendLine_4F3A60(owner *server.Object, message string, amount uint32) {
+	sendNumberedLineMessageNative(owner, message, amount)
+}
+
 func sendNumberedLineMessageNative(player *server.Object, format string, value uint32) {
 	text, free := alloc.CString16(format)
 	defer free()

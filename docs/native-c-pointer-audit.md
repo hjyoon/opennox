@@ -5451,6 +5451,10 @@ The typed backdrop retains the resource owner, stock flags, color word, draw siz
 
 The existing engine flag and input-boundary calls, replay skip, map extension bytes, packed game-mode bits and early exit use typed Go. The installed host reached the original chat map and then entered the game with working field guide and shop transitions.
 
+### Server weapon and gold pickup callbacks
+
+The original WeaponPickup gate and numbered GoldPickup text now invoke their typed runtime directly. The actual GreatSword was acquired and dropped through its native handlers. The live gold pickup took the server and client from 100 to 137.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

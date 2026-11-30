@@ -22,18 +22,6 @@ func pickupGoldExportCall4F3A60(
 	))
 }
 
-// Nox_xxx_pickupGoldSendLine_4F3A60 formats the localized GoldPickup message
-// with the shared line-message formatter.
-func Nox_xxx_pickupGoldSendLine_4F3A60(
-	owner *server.Object,
-	message string,
-	amount uint32,
-) {
-	text, free := CWString(message)
-	defer free()
-	sendNumberedLineMessage(owner, text, amount)
-}
-
 //export nox_xxx_pickupGold_4F3A60
 func nox_xxx_pickupGold_4F3A60(
 	owner, item *C.nox_object_t,

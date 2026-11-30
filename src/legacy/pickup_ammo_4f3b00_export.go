@@ -23,20 +23,6 @@ func pickupAmmoExportCall4F3B00(
 	))
 }
 
-// Nox_xxx_pickupWeapon_53A720 keeps the existing WeaponPickup implementation
-// behind an exact native-pointer/fixed-width Go callback.
-func Nox_xxx_pickupWeapon_53A720(
-	owner, item *server.Object,
-	arg3, arg4 int32,
-) int32 {
-	return int32(C.sub_53A720(
-		asObjectC(owner),
-		asObjectC(item),
-		C.int(arg3),
-		C.int(arg4),
-	))
-}
-
 //export nox_xxx_pickupAmmo_4F3B00
 func nox_xxx_pickupAmmo_4F3B00(
 	owner, item *C.nox_object_t,

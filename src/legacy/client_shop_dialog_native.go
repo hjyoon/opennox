@@ -25,51 +25,24 @@ func init() {
 	shopCancelRepairAction.identity = unsafe.Pointer(C.sub_479810)
 }
 
-func shopString(key string, line int32) *wchar2_t {
-	return nox_strman_loadString_40F1D0(internCStr(key), nil, internCStr(shopSource), line)
-}
-
-func shopItemAttrs(dr *nox_drawable) *C.nox_item_amount_const_attrs_t {
-	if dr.flags28&0x13001000 != 0 {
-		return (*C.nox_item_amount_const_attrs_t)(unsafe.Pointer(drawableItemData(dr)))
-	}
-	return nil
-}
-
 //export sub_478730
 func sub_478730(point *C.int) { openShopBuy(*(*ntype.Point32)(unsafe.Pointer(point))) }
 
-func drawShopInstructions(pos *C.int2, text **uint16, key string, line int32, white bool) C.int {
-	inventory := asWindow(nox_xxx_wndGetChildByID_46B0C0(shopRoot(), 3806))
-	origin, size := inventory.GlobalPos(), inventory.Size()
-	if white {
-		nox_xxx_drawSetTextColor_434390(int32(renderPalette.white))
-	}
-	nox_client_drawImageAt_47D2C0(shopBorderImage, int32(pos.field_0), int32(pos.field_4))
-	if *text == nil && key != "" {
-		*text = (*uint16)(unsafe.Pointer(shopString(key, line)))
-	}
-	if *text == nil {
-		return 0
-	}
-	return C.int(nox_xxx_drawStringWrap_43FAF0(nil, (*wchar2_t)(unsafe.Pointer(*text)), int32(origin.X)+8, int32(origin.Y)+8,
-		int32(size.X)-16, int32(size.Y)-16))
-}
-
 //export sub_478A70
 func sub_478A70(pos *C.int2) C.int {
-	return drawShopInstructions(pos, &shopDialogText.buy, "", 0, true)
+	return C.int(drawShopInstructions(int32(pos.field_0), int32(pos.field_4), &shopDialogText.buy, "", true))
 }
 
 //export sub_478B10
 func sub_478B10(pos *C.int2) *wchar2_t {
-	drawShopInstructions(pos, &shopDialogText.sell, "SellInstructions", 597, false)
+	drawShopInstructions(int32(pos.field_0), int32(pos.field_4), &shopDialogText.sell, "SellInstructions", false)
 	return (*wchar2_t)(unsafe.Pointer(shopDialogText.sell))
 }
 
 //export sub_478BC0
 func sub_478BC0(pos *C.int) *wchar2_t {
-	drawShopInstructions((*C.int2)(unsafe.Pointer(pos)), &shopDialogText.repair, "RepairInstructions", 628, true)
+	point := (*ntype.Point32)(unsafe.Pointer(pos))
+	drawShopInstructions(point.X, point.Y, &shopDialogText.repair, "RepairInstructions", true)
 	return (*wchar2_t)(unsafe.Pointer(shopDialogText.repair))
 }
 

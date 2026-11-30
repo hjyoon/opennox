@@ -34,19 +34,7 @@ func sub_459650(title *C.wchar2_t) C.int {
 func sub_459C10() C.int { return C.int(readServerOptionMode()) }
 
 //export nox_xxx_windowServerOptionsFillGametypeList_4596A0
-func nox_xxx_windowServerOptionsFillGametypeList_4596A0() {
-	win := nox_xxx_wndGetChildByID_46B0C0(serverSharedWindows.options, 10120)
-	if win == nil {
-		return
-	}
-	nox_gui_gamemode_load_457410()
-	g2ServerEvent(win, 16399, 0, 0)
-	for _, mode := range serverOptionModes {
-		if !mode.hidden {
-			g2ServerText(win, 16397, unsafe.Pointer(mode.title), ^uintptr(0))
-		}
-	}
-}
+func nox_xxx_windowServerOptionsFillGametypeList_4596A0() { fillServerOptionModeList() }
 
 //export nox_xxx_options_457AA0
 func nox_xxx_options_457AA0(_ C.int, flags *C.uint8_t) C.int {

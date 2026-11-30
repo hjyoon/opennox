@@ -7,7 +7,6 @@ package legacy
 import "C"
 
 import (
-	"github.com/opennox/libs/ifs"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
@@ -27,7 +26,5 @@ func sub_57AE30(name *C.nox_cgo_const_char) C.int {
 
 //export sub_57A9F0
 func sub_57A9F0(mapName, filename *C.nox_cgo_const_char) C.int {
-	path := "maps\\" + GoString((*C.char)(mapName)) + "\\" + GoString((*C.char)(filename))
-	// The OpenNox filesystem API reports successful removal as true.
-	return C.int(bool2int(ifs.Remove(path) == nil))
+	return C.int(bool2int(removeMapRuleFile(GoString((*C.char)(mapName)), GoString((*C.char)(filename)))))
 }

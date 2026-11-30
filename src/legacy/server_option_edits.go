@@ -1,0 +1,145 @@
+package legacy
+
+import (
+	"unsafe"
+
+	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/ifs"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func removeMapRuleFile(mapName, filename string) bool {
+	return ifs.Remove("maps\\"+mapName+"\\"+filename) == nil
+}
+
+func serverOptionListRow(win *gui.Window, index uintptr) *uint16 {
+	return (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(win, 16406, index, 0)))
+}
+
+func resetSelectedServerRules() int32 {
+	sub416580Native()
+	settings := (*server.Settings2)(sub4165B0Native())
+	index := int(serverOptionEvent(serverOptionChildren.mapList, 16404, 0, 0))
+	line := serverOptionListRow(serverOptionChildren.mapList, uintptr(index))
+	text, free := alloc.Make([]uint16{}, 256)
+	defer free()
+	if line != nil {
+		copy(text[:255], unsafe.Slice(line, alloc.StrLenN(line, 255)))
+	}
+	row := uintptr(int32(index))
+	serverOptionEvent(serverOptionChildren.mapList, 16398, row, 0)
+	serverOptionEvent(serverOptionChildren.mapList, 16402, row, 0)
+	serverOptionText(serverOptionChildren.mapList, 16397, unsafe.Pointer(&text[0]), ^uintptr(0))
+	serverOptionEvent(serverOptionChildren.mapList, 16403, row, 0)
+	removeMapRuleFile(alloc.GoString(&settings.Field0[0]), "user.rul")
+	readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceInternet, settings.Field52)
+	applyServerOptionLabels(settings)
+	Sub_459D50(1)
+	return 1
+}
+
+func fillServerOptionModeList() {
+	win := serverOptionChild(serverWindows.options, 10120)
+	if win == nil {
+		return
+	}
+	loadServerOptionModeStrings()
+	serverOptionEvent(win, 16399, 0, 0)
+	for _, mode := range serverOptionModes {
+		if !mode.hidden {
+			serverOptionText(win, 16397, unsafe.Pointer(mode.title), ^uintptr(0))
+		}
+	}
+}
+
+func changeServerOptionList(win *gui.Window, row uintptr) {
+	switch win.ID() {
+	case 10114:
+		if int(serverOptionEvent(win, 16404, 0, 0)) < 0 {
+			return
+		}
+		name := readServerOptionMapName(serverOptionListRow(win, row))
+		settings := (*server.Settings2)(sub4165B0Native())
+		alloc.StrCopy(settings.Field0[:9], name)
+		readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, settings.Field52)
+		applyServerOptionLabels(settings)
+		Sub_459D50(1)
+	case 10120:
+		settings := (*server.Settings2)(sub4165B0Native())
+		modeButton := serverOptionChild(serverWindows.options, 10119)
+		selected := int(serverOptionEvent(win, 16404, 0, 0))
+		data := (*gui.ScrollListBoxData)(win.WidgetData)
+		if data == nil || selected < 0 || selected >= int(data.Field_11_0) {
+			return
+		}
+		title := serverOptionListRow(win, row)
+		serverOptionText(modeButton, 16385, unsafe.Pointer(title), ^uintptr(0))
+		mask := uint16(noxflags.GameModeMask)
+		oldMode := settings.Field52 & mask
+		settings.Field52 = settings.Field52&^mask | serverOptionModeForTitle(title)
+		if settings.Field52&mask != oldMode {
+			updateServerOptionMapList(int32(settings.Field52), memmap.PtrUint8(0x5D4594, 1046556), true)
+		}
+		win.Hide()
+		win.Capture(false)
+		settings.Field54 = uint16(headSettingsGamedata409470(int16(settings.Field52)))
+		settings.Field56 = sub40A180Native(int16(settings.Field52))
+		applyServerOptionLimits(settings)
+		Sub_459D50(1)
+		if noxflags.GameFlag(settings.Field52).Has(noxflags.GameModeQuest) {
+			GetServer().S().Spells.EnableAll()
+			GetServer().S().Sub4537F0()
+			resetSelectedServerRules()
+		}
+		showServerOptionQuestControls(int32(bool2int(noxflags.GameFlag(settings.Field52).Has(noxflags.GameModeQuest))))
+	}
+}
+
+func changeServerOptionField(eventArg, id uintptr) int32 {
+	win := serverOptionChild(serverWindows.options, uint(int32(id)))
+	settings := (*server.Settings2)(sub4165B0Native())
+	if win == nil {
+		return 0
+	}
+	if uint16(eventArg) == 1 {
+		if id == 10101 {
+			win.DrawData().TextColorVal = clientRenderColors.white
+		}
+		return 1
+	}
+	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(win, 16413, 0, 0)))
+	if text == nil {
+		return 1
+	}
+	var narrow [200]byte
+	copyLegacyCString(narrow[:], text)
+	if narrow[0] == 0 {
+		return 1
+	}
+	name := alloc.GoStringS(narrow[:])
+	switch id {
+	case 10101:
+		win.DrawData().TextColorVal = noxcolor.RGB5551Color(230, 165, 65).Color32()
+		alloc.StrCopy(settings.Field0[9:], name)
+		headSettingsSetName409470(unsafe.Pointer(&settings.Field0[9]))
+	case 10134:
+		value, _ := server.ParseCRTDecimal32(name)
+		settings.Field54 = uint16(max(value, 0))
+		Sub_459D50(1)
+	case 10135:
+		value, _ := server.ParseCRTDecimal32(name)
+		value = max(value, 0)
+		if value > 255 {
+			value = 255
+			serverOptionIntText(win, 255, ^uintptr(0))
+		}
+		settings.Field56 = uint8(value)
+		Sub_459D50(1)
+	}
+	return 1
+}

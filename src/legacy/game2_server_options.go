@@ -227,26 +227,7 @@ func sub_459560(id C.int) C.int {
 }
 
 //export sub_459700
-func sub_459700() C.int {
-	C.sub_416580()
-	data := C.sub_4165B0()
-	index := int(g2ServerEvent(serverOptionsChildren.mapList, 16404, 0, 0))
-	line := (*C.wchar2_t)(unsafe.Pointer(g2ServerEvent(serverOptionsChildren.mapList, 16406, uintptr(index), 0)))
-	buf, free := g2ServerTemp(256)
-	defer free()
-	if line != nil {
-		nox_wcsncpy((*C.wchar2_t)(unsafe.Pointer(&buf[0])), line, 255)
-		buf[255] = 0
-	}
-	g2ServerEvent(serverOptionsChildren.mapList, 16398, uintptr(int32(index)), 0)
-	g2ServerEvent(serverOptionsChildren.mapList, 16402, uintptr(int32(index)), 0)
-	g2ServerText(serverOptionsChildren.mapList, 16397, unsafe.Pointer(&buf[0]), ^uintptr(0))
-	g2ServerEvent(serverOptionsChildren.mapList, 16403, uintptr(int32(index)), 0)
-	C.sub_57A9F0(data, internCStr("user.rul"))
-	C.sub_57A1E0((*C.int)(unsafe.Pointer(data)), internCStr("user.rul"), nil, 5, C.short(g2ServerMode(data)))
-	sub_459880(data)
-	return sub_459D50(1)
-}
+func sub_459700() C.int { return C.int(resetSelectedServerRules()) }
 
 //export nox_xxx_guiServerOptionsHide_4597E0
 func nox_xxx_guiServerOptionsHide_4597E0(save C.int) *C.int {

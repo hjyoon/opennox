@@ -5523,6 +5523,10 @@ The Go implementation retains the native callback identities and slider and list
 
 The shared destroy path preserves the registry check and rejection of windows owned outside the active client GUI. The strict native GUI fixtures and installed server option window teardown passed.
 
+### Server option edit events and rule reset
+
+The typed handlers preserve the raw selections, short mode mask, native widget notifications and rule file reset order. The strict option fixtures and installed server option and objective mode scenarios passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

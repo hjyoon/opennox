@@ -15,7 +15,6 @@ import (
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -24,48 +23,7 @@ func serverOptionsChild(id int32) *nox_window {
 }
 
 func serverOptionsListChanged(window *nox_window, row uintptr) {
-	switch nox_xxx_wndGetID_46B0A0(window) {
-	case 10114:
-		if int(g2ServerEvent(window, 16404, 0, 0)) < 0 {
-			return
-		}
-		name := serverOptionMapNameFromRow(listBoxRowText(window, row))
-		record := sub_4165B0()
-		settings := (*server.Settings2)(unsafe.Pointer(record))
-		alloc.StrCopy(settings.Field0[:9], name)
-		readMapRuleDefaults57A1E0(settings, internCStr("user.rul"), nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, settings.Field52)
-		sub_459880(record)
-		sub_459D50(1)
-	case 10120:
-		record := sub_4165B0()
-		modeButton := serverOptionsChild(10119)
-		selected := int(g2ServerEvent(window, 16404, 0, 0))
-		data := g2ServerList(window)
-		if data == nil || selected < 0 || selected >= int(data.Field_11_0) {
-			return
-		}
-		settings := (*server.Settings2)(unsafe.Pointer(record))
-		title := listBoxRowText(window, row)
-		g2ServerText(modeButton, 16385, unsafe.Pointer(title), ^uintptr(0))
-		mask := uint16(noxflags.GameModeMask)
-		oldMode := settings.Field52 & mask
-		settings.Field52 = settings.Field52&^mask | uint16(sub_459650(title))
-		if settings.Field52&mask != oldMode {
-			nox_client_guiserv_updateMapList_458230(C.int(settings.Field52), (*C.char)(g2ServerMem(1046556)), true)
-		}
-		g2ServerHidden(window, true)
-		nox_xxx_wndClearCaptureMain_46ADE0(window)
-		settings.Field54 = uint16(nox_xxx_servGamedataGet_40A020(C.short(settings.Field52)))
-		settings.Field56 = uint8(sub_40A180(C.short(settings.Field52)))
-		sub_457460((*C.nox_cgo_const_char)(unsafe.Pointer(record)))
-		sub_459D50(1)
-		if noxflags.GameFlag(settings.Field52).Has(noxflags.GameModeQuest) {
-			C.nox_xxx_spellEnableAll_424BD0()
-			sub_4537F0()
-			C.sub_459700()
-		}
-		sub_457F30(g2ServerBool(noxflags.GameFlag(settings.Field52).Has(noxflags.GameModeQuest)))
-	}
+	changeServerOptionList(asWindow(window), row)
 }
 
 func serverOptionsApply() {
@@ -223,44 +181,7 @@ func serverOptionsButton(window *nox_window) {
 }
 
 func serverOptionsFieldChanged(eventArg, id uintptr) C.int {
-	window := serverOptionsChild(int32(id))
-	settings := (*server.Settings2)(unsafe.Pointer(sub_4165B0()))
-	if window == nil {
-		return 0
-	}
-	if uint16(eventArg) == 1 {
-		if id == 10101 {
-			window.draw_data.text_color = C.uint32_t(Get_nox_color_white_2523948())
-		}
-		return 1
-	}
-	text := (*C.wchar2_t)(unsafe.Pointer(g2ServerEvent(window, 16413, 0, 0)))
-	if text == nil {
-		return 1
-	}
-	var narrow [200]byte
-	copyLegacyCString(narrow[:], (*uint16)(unsafe.Pointer(text)))
-	if narrow[0] == 0 {
-		return 1
-	}
-	switch id {
-	case 10101:
-		window.draw_data.text_color = C.uint32_t(nox_color_rgb_4344A0(230, 165, 65))
-		alloc.StrCopy(settings.Field0[9:], string(narrow[:StrLenBytes(narrow[:])]))
-		nox_xxx_gameSetServername_40A440((*C.char)(unsafe.Pointer(&settings.Field0[9])))
-	case 10134:
-		settings.Field54 = uint16(max(parseLegacyDecimal32((*C.char)(unsafe.Pointer(&narrow[0]))), 0))
-		sub_459D50(1)
-	case 10135:
-		value := max(parseLegacyDecimal32((*C.char)(unsafe.Pointer(&narrow[0]))), 0)
-		if value > 255 {
-			value = 255
-			g2ServerIntText(window, 255, ^uintptr(0))
-		}
-		settings.Field56 = uint8(value)
-		sub_459D50(1)
-	}
-	return 1
+	return C.int(changeServerOptionField(eventArg, id))
 }
 
 //export nox_xxx_guiServerOptionsProcPre_4585D0

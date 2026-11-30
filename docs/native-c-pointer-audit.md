@@ -5699,6 +5699,10 @@ The runtime preserves signed region comparisons, row event range and polygon cle
 
 The Go filter retains unsigned latency and unknown ping behavior, the signed quest byte, status and version checks, and stock rule comparisons. All strict filter subcases and native server discovery passed.
 
+### Object packet sizes and receiver ownership
+
+The Go entry retains the exact simple, complex and player sizes and consumed result. Strict packed packet cases and a real remote client receiving the map and player drawable before movement passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

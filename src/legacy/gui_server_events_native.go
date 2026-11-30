@@ -29,45 +29,7 @@ func serverOptionsListChanged(window *nox_window, row uintptr) {
 func serverOptionsApply() { applyServerOptionsFromWindow() }
 
 func serverOptionsSwitchTab(window *nox_window, showTeams bool) {
-	root := serverSharedWindows.options
-	parent := window.parent
-	sub_46B120(window, nil)
-	sub_46B120(window, parent)
-	if showTeams {
-		if noxflags.HasGame(noxflags.GameHost) {
-			g2ServerHidden(serverOptionsChild(10196), false)
-			sub_46ACE0(root, 10161, 10163, 0)
-			sub_46AD20(root, 10161, 10163, 1)
-			C.sub_4593B0(0)
-			serverOptionsChild(10163).draw_data.field_0 |= 4
-			serverOptionsChild(10161).draw_data.field_0 &^= 4
-			serverOptionsChild(10162).draw_data.field_0 &^= 4
-		} else {
-			g2ServerHidden(serverOptionsChild(10196), true)
-			serverOptionsChildren.playersTab = nox_xxx_guiServerPlayersLoad_456270(root)
-		}
-		sub_46ACE0(root, 10141, 10141, 1)
-		g2ServerHidden(serverOptionsChildren.pane10150, true)
-		return
-	}
-	if serverOptionsChildren.playersTab != nil {
-		C.sub_456D60(1)
-		serverOptionsChildren.playersTab = nil
-	}
-	if serverOptionsChildren.accessTab != nil {
-		C.sub_4557D0(1)
-		serverOptionsChildren.accessTab = nil
-	}
-	if serverOptionsChildren.pane10153 != nil {
-		C.sub_4AD820()
-		serverOptionsChildren.generalTab = nil
-	}
-	sub_46ACE0(root, 10161, 10163, 1)
-	if noxflags.HasGame(noxflags.GameHost) {
-		sub_46ACE0(root, 10141, 10141, 0)
-	}
-	g2ServerHidden(serverOptionsChild(10196), true)
-	g2ServerHidden(serverOptionsChildren.pane10150, false)
+	switchServerOptionPanel(asWindow(window), showTeams)
 }
 
 func serverOptionsButton(window *nox_window) {

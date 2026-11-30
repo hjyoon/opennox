@@ -30,7 +30,6 @@ type serverOptionsChildWindows struct {
 var serverOptionsChildren = (*serverOptionsChildWindows)(unsafe.Pointer(&serverOptionChildren))
 
 var _ [unsafe.Sizeof(serverOptionWindowChildren{})]byte = [unsafe.Sizeof(serverOptionsChildWindows{})]byte{}
-var serverOptionsTabImage2, serverOptionsTabImage3 unsafe.Pointer
 
 var serverSharedWindows = (*C.nox_game2_server_windows_t)(unsafe.Pointer(serverWindows))
 
@@ -107,8 +106,8 @@ func nox_xxx_guiServerOptsLoad_457500() C.int {
 	}
 
 	*memmap.PtrPtr(0x5D4594, 1046352) = unsafe.Pointer(nox_xxx_gLoadImg_42F970(internCStr("UITabs1")))
-	serverOptionsTabImage2 = unsafe.Pointer(nox_xxx_gLoadImg_42F970(internCStr("UITabs2")))
-	serverOptionsTabImage3 = unsafe.Pointer(nox_xxx_gLoadImg_42F970(internCStr("UITabs3")))
+	serverOptionsTabImage2 = Nox_xxx_gLoadImg("UITabs2").C()
+	serverOptionsTabImage3 = Nox_xxx_gLoadImg("UITabs3").C()
 	slider := unsafe.Pointer(nox_xxx_gLoadImg_42F970(internCStr("UISlider")))
 	sliderLit := unsafe.Pointer(nox_xxx_gLoadImg_42F970(internCStr("UISliderLit")))
 	attachServerListScrollbar(serverOptionsChildren.mapPanel, serverOptionsChildren.mapList, 10182, 10180, 10181, slider, sliderLit)

@@ -5623,6 +5623,10 @@ The runtime preserves owner checks, selection order, numeric masks, allow and bl
 
 The typed constructor retains the language-selected resource, list owners and scrollbar sizing, tab initialization, and native callback addresses. Strict window tests passed.
 
+### Server option tab lifetime and stacking
+
+The shared tab callbacks retain active child teardown, native image handles, local host branches and sibling ordering. The strict server options and native owner tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

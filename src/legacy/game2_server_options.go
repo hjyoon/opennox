@@ -50,66 +50,7 @@ func nox_xxx_guiServerOptionsProc_458590(unused1 *C.nox_window, event C.int, a, 
 func sub_459150() C.char { return C.char(finishServerOptionApply()) }
 
 //export sub_4593B0
-func sub_4593B0(tab C.int) C.int {
-	root := serverSharedWindows.options
-	if root == nil {
-		return 0
-	}
-	v1, v2, v3 := g2ServerChild(root, 10163), g2ServerChild(root, 10161), g2ServerChild(root, 10162)
-	if v1 == nil || v2 == nil || v3 == nil {
-		return 0
-	}
-	if tab == 1 {
-		v1.draw_data.bg_image = serverOptionsTabImage3
-		v3.draw_data.bg_image = serverOptionsTabImage2
-		if serverOptionsChildren.playersTab != nil {
-			sub_456D60(1)
-			serverOptionsChildren.playersTab = nil
-		}
-		if serverOptionsChildren.generalTab != nil {
-			C.sub_4AD820()
-			serverOptionsChildren.generalTab = nil
-		}
-		serverOptionsChildren.accessTab = nox_xxx_guiServerAccessLoad_4541D0(root)
-		return sub_459560(10161)
-	}
-	if tab == 2 {
-		v1.draw_data.bg_image = serverOptionsTabImage3
-		if g2ServerGame(1) {
-			v2.draw_data.bg_image = serverOptionsTabImage3
-		} else {
-			v2.draw_data.dis_image = serverOptionsTabImage3
-		}
-		if serverOptionsChildren.accessTab != nil {
-			sub_4557D0(1)
-			serverOptionsChildren.accessTab = nil
-		}
-		if serverOptionsChildren.generalTab != nil {
-			C.sub_4AD820()
-			serverOptionsChildren.generalTab = nil
-		}
-		serverOptionsChildren.playersTab = nox_xxx_guiServerPlayersLoad_456270(root)
-		return sub_459560(10162)
-	}
-	if tab != 0 {
-		return tab - 2
-	}
-	if g2ServerGame(1) {
-		v2.draw_data.bg_image = serverOptionsTabImage2
-	} else {
-		v2.draw_data.dis_image = serverOptionsTabImage2
-	}
-	v3.draw_data.bg_image = serverOptionsTabImage2
-	if serverOptionsChildren.playersTab != nil {
-		sub_456D60(1)
-		serverOptionsChildren.playersTab = nil
-	} else if serverOptionsChildren.accessTab != nil {
-		sub_4557D0(1)
-		serverOptionsChildren.accessTab = nil
-	}
-	serverOptionsChildren.generalTab = nox_xxx_gui_4AD320(root)
-	return sub_459560(10163)
-}
+func sub_4593B0(tab C.int) C.int { return C.int(selectServerOptionTab(int32(tab))) }
 
 //export sub_459560
 func sub_459560(id C.int) C.int { return C.int(orderServerOptionTabs(int32(id))) }

@@ -5419,6 +5419,10 @@ The game cursor retains its original sprite class and body geometry gates, depth
 
 The original tooltip scratch buffers, raw UTF-16 copies, formatted names, modifier and field guide lookup use typed dependencies. Native tests passed for full-width pointers, malformed UTF-16 at the buffer boundary and exact transport.
 
+### GameEx player lookup
+
+Both query entries retain the low-byte comparison of the approved player name, the sentinel gate, first active match and exact two-byte response with optional native team pointer. GameEx lookup and packet boundary suites passed under strict pointer checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

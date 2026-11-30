@@ -5735,6 +5735,10 @@ Pop the server info window before creating the localized attempt dialog and reta
 
 The typed window and timer retain the original GUI event routing, participant check and text buffers. Strict original vectors, C entry, high pointers and live-root timer tests passed.
 
+### Minimap polygon audio zone lookup
+
+The Go path retains the local camera coordinates, signed drawable positions, cached polygon index and default audio zone. The native minimap and geometry tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

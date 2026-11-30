@@ -22,25 +22,7 @@ func nox_xxx_cliSetMinimapZoom_472520(zoom C.int) C.int {
 }
 
 //export sub_472540
-func sub_472540(drawable *C.nox_drawable) C.int {
-	var position C.int2
-	local := (*C.nox_drawable)(*memmap.PtrPtr(0x852978, 8))
-	if drawable == local {
-		nox_xxx_getSomeCoods_435670(&position)
-	} else if drawable != nil {
-		position.field_0, position.field_4 = C.int(drawable.pos.x), C.int(drawable.pos.y)
-	}
-	previous := memmap.PtrInt32(0x5D4594, 1096312)
-	if index := nox_xxx_polygonGetIdxA_421790(&position, C.int(*previous)); index != 0 {
-		*previous = int32(index)
-	}
-	if *previous != 0 {
-		if polygon := mapPolygonByIndex(uint32(*previous)); polygon != nil {
-			return C.int(polygon.AudioZone)
-		}
-	}
-	return 1
-}
+func sub_472540(drawable *C.nox_drawable) C.int { return C.int(Sub_472540(asDrawable(drawable))) }
 
 //export nox_xxx_drawMinimap4Sprite_4725C0
 func nox_xxx_drawMinimap4Sprite_4725C0(drawable *C.nox_drawable) {

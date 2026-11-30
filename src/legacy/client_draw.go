@@ -129,9 +129,6 @@ func clientSentryRayScreenPosition4C5060(vp *noxrender.Viewport, from, to image.
 func Nox_xxx_drawWalls_473C10(vp *noxrender.Viewport, a2 *server.Wall) {
 	nox_xxx_drawWalls_473C10((*nox_draw_viewport_t)(vp.C()), a2.C())
 }
-func Sub_472540(dr *client.Drawable) int {
-	return int(sub_472540((*nox_drawable)(dr.C())))
-}
 func Nox_xxx_sprite_4756E0_drawable(dr *client.Drawable) int {
 	return int(C.nox_xxx_sprite_4756E0_drawable((*nox_drawable)(dr.C())))
 }

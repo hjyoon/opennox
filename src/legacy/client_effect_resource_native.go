@@ -7,14 +7,10 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -62,52 +58,10 @@ func nox_xxx_bookRewardCli_499CF0(kind C.uintptr_t, id, extra C.int) {
 	}
 }
 
-var bubbleParticleTypes = [...]struct {
-	name   string
-	center [3]byte
-}{
-	{"RedBubbleParticle", [3]byte{255, 128, 128}},
-	{"WhiteBubbleParticle", [3]byte{255, 255, 255}},
-	{"LightBlueBubbleParticle", [3]byte{200, 200, 255}},
-	{"OrangeBubbleParticle", [3]byte{255, 100, 50}},
-	{"GreenBubbleParticle", [3]byte{64, 255, 64}},
-	{"VioletBubbleParticle", [3]byte{255, 100, 255}},
-	{"LightVioletBubbleParticle", [3]byte{255, 200, 255}},
-	{"YellowBubbleParticle", [3]byte{255, 255, 200}},
-}
-
 //export sub_499F60
 func sub_499F60(typeID, x, y C.int, z C.short, radius, interval, mode, fade, extra C.char, lifetime C.int) {
-	types := memmap.PtrT[[len(bubbleParticleTypes)]uint32](0x5D4594, 1217512)
-	if types[0] == 0 {
-		for i, entry := range bubbleParticleTypes {
-			types[i] = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr(entry.name)))
-		}
-	}
-	dr := nox_xxx_spriteLoadAdd_45A360_drawable(int32(typeID), int32(x), int32(y))
-	if dr == nil {
-		return
-	}
-	d := asDrawable(dr)
-	d.ZVal = uint16(z)
-	light := d.LightColor
-	base := noxcolor.RGB5551Color(byte(light.R), byte(light.G), byte(light.B))
-	center := bubbleParticleTypes[2].center
-	for i, id := range types {
-		if i != 2 && id == uint32(typeID) {
-			center = bubbleParticleTypes[i].center
-			break
-		}
-	}
-	payload := drawableEffectBytes(d)
-	binary.LittleEndian.PutUint32(payload[:4], base.Color32())
-	binary.LittleEndian.PutUint32(payload[4:8], noxcolor.RGB5551Color(center[0], center[1], center[2]).Color32())
-	payload[8], payload[9] = byte(radius), 1
-	payload[10], payload[11] = byte(interval), byte(interval)
-	payload[12], payload[13], payload[14] = byte(fade), byte(extra), byte(mode)
-	nox_xxx_spriteToSightDestroyList_49BAB0_drawable(dr)
-	nox_xxx_spriteTransparentDecay_49B950(dr, int32(lifetime))
-	nox_xxx_sprite_45A110_drawable(dr)
+	spawnBubbleParticle(int32(typeID), int32(x), int32(y), int16(z), byte(radius), byte(interval),
+		byte(mode), byte(fade), byte(extra), int32(lifetime))
 }
 
 //export nox_xxx_fxDrawTurnUndead_499880

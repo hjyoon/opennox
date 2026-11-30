@@ -5543,6 +5543,10 @@ The Go render path and native entry share the original equipment scan and modifi
 
 The release path uses the same typed records with compile-time native layout checks. It preserves the drawable kind and frame traversal order. The strict native suite and installed game loading and cleanup passed.
 
+### Client effect spawn scalar widths and lists
+
+The shared entry points retain signed coordinate and lifetime widths, raw byte payloads and sight, decay and update list order. Native allocation and list tests passed with full-width drawables.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

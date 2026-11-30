@@ -209,9 +209,8 @@ func sub_467750(code C.int, rejected C.char) C.int {
 			cell.field_136 = 1
 			return 1
 		}
-	} else if previous != nil {
-		previous.field_136 = 0
-		storeForeignPointer(globalStateNativeSlot(2), nil)
+	} else {
+		clearInventoryAlternateCell()
 	}
 	if rejected != 0 {
 		if rejected != 1 {

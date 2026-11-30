@@ -89,16 +89,6 @@ func sub_4DCFB0(a1p *nox_object_t) { Sub_4DCFB0(asObjectS(a1p)) }
 //export sub_4DD0B0
 func sub_4DD0B0(a1p *nox_object_t) { Sub_4DD0B0(asObjectS(a1p)) }
 
-func Sub_41A590(cf *cryptfile.CryptFile, u *server.Object, pinfo *server.PlayerInfo) error {
-	old := cryptfile.Global()
-	cryptfile.SetGlobal(cf)
-	defer cryptfile.SetGlobal(old)
-	if cf != nil && !cf.ReadOnly() {
-		return playerAttribWriteNative41A590(cf, u, pinfo)
-	}
-	return playerAttribReadRuntime41A590(cf, u, pinfo)
-}
-
 //export sub_41A590
 func sub_41A590(unit, info unsafe.Pointer) C.int {
 	err := playerAttribReadRuntime41A590(
@@ -107,16 +97,6 @@ func sub_41A590(unit, info unsafe.Pointer) C.int {
 		(*server.PlayerInfo)(info),
 	)
 	return C.int(bool2int(err == nil))
-}
-
-func Sub_41AA30(cf *cryptfile.CryptFile, u *server.Object, pinfo *server.PlayerInfo) error {
-	old := cryptfile.Global()
-	cryptfile.SetGlobal(cf)
-	defer cryptfile.SetGlobal(old)
-	if cf != nil && !cf.ReadOnly() {
-		return playerStatusWriteNative41AA30(cf, u, pinfo)
-	}
-	return playerStatusReadRuntime41AA30(cf, u)
 }
 
 //export sub_41AA30
@@ -128,16 +108,6 @@ func sub_41AA30(unit, _ unsafe.Pointer) C.int {
 	return C.int(bool2int(err == nil))
 }
 
-func Sub_41AC30(cf *cryptfile.CryptFile, u *server.Object, pinfo *server.PlayerInfo) error {
-	old := cryptfile.Global()
-	cryptfile.SetGlobal(cf)
-	defer cryptfile.SetGlobal(old)
-	if cf != nil && !cf.ReadOnly() {
-		return playerInventoryWriteNative41AC30(cf, u, pinfo)
-	}
-	return playerInventoryReadRuntime41AC30(cf, u)
-}
-
 //export sub_41AC30
 func sub_41AC30(unit, _ unsafe.Pointer) C.int {
 	err := playerInventoryReadRuntime41AC30(
@@ -145,16 +115,6 @@ func sub_41AC30(unit, _ unsafe.Pointer) C.int {
 		asObjectS((*nox_object_t)(unit)),
 	)
 	return C.int(bool2int(err == nil))
-}
-
-func Nox_xxx_guiFieldbook_41B420(cf *cryptfile.CryptFile, u *server.Object, pinfo *server.PlayerInfo) error {
-	old := cryptfile.Global()
-	cryptfile.SetGlobal(cf)
-	defer cryptfile.SetGlobal(old)
-	if cf != nil && !cf.ReadOnly() {
-		return playerFieldbookWriteNative41B420(cf, u, pinfo)
-	}
-	return playerFieldbookReadRuntime41B420(cf, u)
 }
 
 //export nox_xxx_guiFieldbook_41B420
@@ -166,16 +126,6 @@ func nox_xxx_guiFieldbook_41B420(unit, _ unsafe.Pointer) C.int {
 	return C.int(bool2int(err == nil))
 }
 
-func Nox_xxx_guiSpellbook_41B660(cf *cryptfile.CryptFile, u *server.Object, pinfo *server.PlayerInfo) error {
-	old := cryptfile.Global()
-	cryptfile.SetGlobal(cf)
-	defer cryptfile.SetGlobal(old)
-	if cf != nil && !cf.ReadOnly() {
-		return playerSpellbookWriteNative41B660(cf, u, pinfo)
-	}
-	return playerSpellbookReadRuntime41B660(cf, u)
-}
-
 //export nox_xxx_guiSpellbook_41B660
 func nox_xxx_guiSpellbook_41B660(unit, _ unsafe.Pointer) C.int {
 	err := playerSpellbookReadRuntime41B660(
@@ -183,16 +133,6 @@ func nox_xxx_guiSpellbook_41B660(unit, _ unsafe.Pointer) C.int {
 		asObjectS((*nox_object_t)(unit)),
 	)
 	return C.int(bool2int(err == nil))
-}
-
-func Nox_xxx_guiEnchantment_41B9C0(cf *cryptfile.CryptFile, u *server.Object, pinfo *server.PlayerInfo) error {
-	old := cryptfile.Global()
-	cryptfile.SetGlobal(cf)
-	defer cryptfile.SetGlobal(old)
-	if cf != nil && !cf.ReadOnly() {
-		return playerEnchantmentWriteNative41B9C0(cf, u, pinfo)
-	}
-	return playerEnchantmentReadRuntime41B9C0(cf, u)
 }
 
 //export nox_xxx_guiEnchantment_41B9C0
@@ -204,16 +144,6 @@ func nox_xxx_guiEnchantment_41B9C0(unit, _ unsafe.Pointer) C.int {
 	return C.int(bool2int(err == nil))
 }
 
-func Sub_41BEC0(cf *cryptfile.CryptFile, u *server.Object, pinfo *server.PlayerInfo) error {
-	old := cryptfile.Global()
-	cryptfile.SetGlobal(cf)
-	defer cryptfile.SetGlobal(old)
-	if cf != nil && !cf.ReadOnly() {
-		return playerJournalWriteNative41BEC0(cf, u, pinfo)
-	}
-	return playerJournalReadRuntime41BEC0(cf, u)
-}
-
 //export sub_41BEC0
 func sub_41BEC0(unit, _ unsafe.Pointer) C.int {
 	err := playerJournalReadRuntime41BEC0(
@@ -221,16 +151,6 @@ func sub_41BEC0(unit, _ unsafe.Pointer) C.int {
 		asObjectS((*nox_object_t)(unit)),
 	)
 	return C.int(bool2int(err == nil))
-}
-
-func Sub_41C080(cf *cryptfile.CryptFile, u *server.Object, pinfo *server.PlayerInfo) error {
-	old := cryptfile.Global()
-	cryptfile.SetGlobal(cf)
-	defer cryptfile.SetGlobal(old)
-	if cf != nil && !cf.ReadOnly() {
-		return playerGameWriteNative41C080(cf, u, pinfo)
-	}
-	return playerGameReadRuntime41C080(cf, u)
 }
 
 //export sub_41C080

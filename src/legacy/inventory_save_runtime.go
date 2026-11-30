@@ -1,0 +1,92 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+const (
+	inventoryRows     = 21
+	inventoryColumns  = 4
+	inventoryStackMax = 32
+)
+
+type inventoryCell struct {
+	drawable  *client.Drawable
+	codes     [inventoryStackMax]uint32
+	field132  uint32
+	alternate uint32
+	count     uint8
+	_         [3]byte
+	field144  uint32
+}
+
+// Inventory callbacks retain cell addresses in equipment and drag state.
+var inventoryGrid, _ = alloc.New([inventoryRows * inventoryColumns]inventoryCell{})
+
+func saveInventoryCell(row, column int) *inventoryCell {
+	return &inventoryGrid[row+inventoryRows*column]
+}
+
+func playerInventoryGridCount41AC30() int {
+	var count int
+	for row := range inventoryRows - 1 {
+		for column := range inventoryColumns {
+			count += int(saveInventoryCell(row, column).count)
+		}
+	}
+	return count
+}
+
+func playerInventoryGridCodes41AC30(column, row int) []uint32 {
+	if column < 0 || column >= inventoryColumns || row < 0 || row >= inventoryRows-1 {
+		return nil
+	}
+	cell := saveInventoryCell(row, column)
+	if cell.count == 0 {
+		return nil
+	}
+	return append([]uint32(nil), unsafe.Slice(&cell.codes[0], int(cell.count))...)
+}
+
+func savedAlternateWeaponCell() *inventoryCell {
+	return *(**inventoryCell)(unsafe.Pointer(&clientItemStorageNative.secondarySelected))
+}
+
+func playerInventorySelectedCodes41AC30() (secondary, quiver uint32) {
+	if cell := savedAlternateWeaponCell(); cell != nil {
+		secondary = cell.codes[0]
+	}
+	return secondary, clientItemStorageNative.equippedItemCode
+}
+
+func clearInventoryAlternateCell() {
+	if previous := savedAlternateWeaponCell(); previous != nil {
+		previous.alternate = 0
+		storeForeignPointer(unsafe.Pointer(&clientItemStorageNative.secondarySelected), nil)
+	}
+}
+
+func sendSavedSecondaryWeapon(recipient int32, item *server.Object, status byte) int32 {
+	code := uint16(GetServer().S().GetUnitNetCode(item))
+	packet := [4]byte{0xe0, byte(code), byte(code >> 8), status}
+	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, 1)
+}
+
+func sendSavedQuiver(recipient int32, item *server.Object) int32 {
+	code := uint16(GetServer().S().GetUnitNetCode(item))
+	packet := [3]byte{0xe1, byte(code), byte(code >> 8)}
+	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, 1)
+}
+
+func sendInventoryLoaded(recipient int32) int32 {
+	packet := [1]byte{113}
+	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, 1)
+}
+
+func playerInventoryNotifyLoaded41AC30(ind byte) {
+	sendInventoryLoaded(int32(ind))
+}

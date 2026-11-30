@@ -1,16 +1,5 @@
 package legacy
 
-/*
-#include "GAME1_1.h"
-#include "GAME2_1.h"
-#include "GAME3_2.h"
-#include "GAME5_2.h"
-#include "client__gui__guiinv.h"
-#include "common__magic__speltree.h"
-#include "server__ability__ability.h"
-*/
-import "C"
-
 import (
 	"bytes"
 	"encoding/binary"
@@ -276,13 +265,13 @@ func playerAttribReadRuntime41A590(cf *cryptfile.CryptFile, unit *server.Object,
 		},
 		protectName: func(token uint32, name []byte) {
 			crc := PlayerProtectionChecksum(name)
-			nox_xxx_playerResetProtectionCRC_56F7D0(C.int(token), C.int(crc))
+			setPlayerProtectedStat(token, crc)
 		},
 		protectInt: func(token, value uint32) {
 			setPlayerProtectedStat(uint32(token), uint32(value))
 		},
 		protectClass: func(token uint32, class byte) {
-			sub_56F820(C.int(token), C.uchar(class))
+			setPlayerProtectedStat(token, uint32(class))
 		},
 		initColors: func(netCode uint32) {
 			if player := GetServer().S().Players.ByID(int(netCode)); player != nil {
@@ -295,7 +284,7 @@ func playerAttribReadRuntime41A590(cf *cryptfile.CryptFile, unit *server.Object,
 		},
 		resetQuest: Sub_4D6000,
 		sendQuestStage: func(player *server.Player) {
-			sub_4D7450(C.int(player.PlayerInd), C.short(player.QuestStage))
+			sendQuestStage4D7450(int32(player.PlayerInd), uint16(player.QuestStage))
 		},
 	})
 }
@@ -474,41 +463,12 @@ func playerStatusReadRuntime41AA30(cf *cryptfile.CryptFile, unit *server.Object)
 			setSomePoisonDataCall4EEA90(unit, int32(poison))
 		},
 		protectExperience: func(token uint32, experience float32) {
-			sub_56F8C0(C.int(token), C.float(experience))
+			setPlayerProtectedStat(token, uint32(x87TruncQwordLow(float64(experience))))
 		},
 		reportExperience: func(unit *server.Object) {
 			GetServer().S().NetReportExperience(unit)
 		},
 	})
-}
-
-func playerInventoryGridCount41AC30() int {
-	return int(sub_41B3B0())
-}
-
-func playerInventoryGridCodes41AC30(column, row int) []uint32 {
-	cnt := int(C.sub_467810(C.int(column), C.int(row)))
-	if cnt <= 0 {
-		return nil
-	}
-	ptr := C.sub_467870(C.int(column), C.int(row))
-	if ptr == nil {
-		return nil
-	}
-	vals := unsafe.Slice((*C.int)(unsafe.Pointer(ptr)), cnt)
-	out := make([]uint32, cnt)
-	for i, value := range vals {
-		out[i] = uint32(value)
-	}
-	return out
-}
-
-func playerInventorySelectedCodes41AC30() (secondary, quiver uint32) {
-	return uint32(C.sub_4678B0()), uint32(C.sub_4678C0())
-}
-
-func playerInventoryNotifyLoaded41AC30(ind byte) {
-	C.nox_xxx_netMsgInventoryLoaded_4D96E0(C.int(ind))
 }
 
 func playerInventoryQuestSaveable41AC30(item *server.Object, glyph uint16) bool {
@@ -878,14 +838,15 @@ func playerInventoryReadRuntime41AC30(cf *cryptfile.CryptFile, unit *server.Obje
 		tryDequip: Nox_xxx_playerTryDequip_4F2FB0,
 		tryEquip:  Nox_xxx_playerTryEquip_4F2F70,
 		clearClientSelection: func() {
-			sub_467750(0, 0)
-			C.sub_467740(0)
+			clearInventoryAlternateCell()
+			clientItemStorageNative.secondaryPrevious = 0
+			clientItemStorageNative.equippedItemCode = 0
 		},
 		reportSecondary: func(ind byte, item *server.Object) {
-			C.nox_xxx_netSendSecondaryWeapon_4D9670(C.int(ind), (*C.uint)(item.CObj()), 0)
+			sendSavedSecondaryWeapon(int32(ind), item, 0)
 		},
 		reportQuiver: func(ind byte, item *server.Object) {
-			C.nox_xxx_netMsgLastQuiver_4D96B0(C.int(ind), (*C.uint)(item.CObj()))
+			sendSavedQuiver(int32(ind), item)
 		},
 		nextScriptID: func() uint32 {
 			return uint32(srv.Objs.NextObjectScriptID())
@@ -1127,11 +1088,11 @@ func playerFieldbookReadRuntime41B420(cf *cryptfile.CryptFile, unit *server.Obje
 }
 
 func playerSpellName41B660(ind int) string {
-	return GoString(C.nox_xxx_spellNameByN_424870(C.int(ind)))
+	return spell.ID(int32(ind)).String()
 }
 
 func playerAbilityName41B660(ind int) string {
-	return GoString(C.nox_xxx_abilityGetName_425250(C.int(ind)))
+	return server.Ability(int32(ind)).String()
 }
 
 func playerSpellbookWriteNative41B660(cf *cryptfile.CryptFile, unit *server.Object, info *server.PlayerInfo) error {
@@ -1305,7 +1266,7 @@ func playerSpellbookReadRuntime41B660(cf *cryptfile.CryptFile, unit *server.Obje
 			_ = Nox_xxx_spellGrantToPlayer_4FB550(unit, spell.ID(spellID), 0, 0, int(level))
 		},
 		awardAbility: func(unit *server.Object, ability int) {
-			_ = abilityRewardServLegacy4FB9C0(unit, int32(ability), 0)
+			_ = GetServer().AbilityRewardServ4FB9C0(unit, int32(ability), 0)
 		},
 	})
 }
@@ -1506,7 +1467,7 @@ func playerEnchantIDs41B9C0() []server.EnchantID {
 }
 
 func playerEnchantName41B9C0(ind server.EnchantID) string {
-	return GoString(C.nox_xxx_getEnchantName_4248F0(C.int(ind)))
+	return server.EnchantID(int32(ind)).String()
 }
 
 func playerShieldHealth41B9C0(unit *server.Object) uint32 {

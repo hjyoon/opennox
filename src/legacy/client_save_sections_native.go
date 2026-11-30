@@ -28,13 +28,7 @@ func sub_41C780(_ C.int) C.int {
 
 //export sub_41B3B0
 func sub_41B3B0() C.int {
-	var count C.int
-	for row := range inventoryRows - 1 {
-		for column := range inventoryColumns {
-			count += C.int(inventoryGridCell(row, column).field_140)
-		}
-	}
-	return count
+	return C.int(playerInventoryGridCount41AC30())
 }
 
 //export nox_xxx_netSavePlayer_41CE00

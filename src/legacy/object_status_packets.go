@@ -36,21 +36,17 @@ func nox_xxx_netReportSpellStat_4D9630(recipient, spell C.int, status C.char) C.
 
 //export nox_xxx_netSendSecondaryWeapon_4D9670
 func nox_xxx_netSendSecondaryWeapon_4D9670(recipient C.int, unit *C.uint32_t, status C.char) C.int {
-	code := uint16(nox_xxx_netGetUnitCodeServ_578AC0((*nox_object_t)(unsafe.Pointer(unit))))
-	packet := [4]byte{0xe0, byte(code), byte(code >> 8), byte(status)}
-	return sendImportantPacketBytes(recipient, packet[:], false, true)
+	return C.int(sendSavedSecondaryWeapon(int32(recipient), AsObjectP(unsafe.Pointer(unit)), byte(status)))
 }
 
 //export nox_xxx_netMsgLastQuiver_4D96B0
 func nox_xxx_netMsgLastQuiver_4D96B0(recipient C.int, unit *C.uint32_t) C.int {
-	code := uint16(nox_xxx_netGetUnitCodeServ_578AC0((*nox_object_t)(unsafe.Pointer(unit))))
-	packet := [3]byte{0xe1, byte(code), byte(code >> 8)}
-	return sendImportantPacketBytes(recipient, packet[:], false, true)
+	return C.int(sendSavedQuiver(int32(recipient), AsObjectP(unsafe.Pointer(unit))))
 }
 
 //export nox_xxx_netMsgInventoryLoaded_4D96E0
 func nox_xxx_netMsgInventoryLoaded_4D96E0(recipient C.int) C.int {
-	return sendImportantPacketBytes(recipient, []byte{113}, false, true)
+	return C.int(sendInventoryLoaded(int32(recipient)))
 }
 
 //export nox_xxx_netFriendAddRemove_4D97A0

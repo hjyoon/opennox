@@ -5095,6 +5095,10 @@ Script journal nodes are Go-defined records with native-width links and fixed-wi
 
 The save preview, header reader and writer, save-slot scan and quickbar reset share Go implementations. The file info uses the original 1,278-byte record and the C adapter asserts its exact size. Transfer slots retain native addresses and the same index truncation.
 
+### Player save sections and restore
+
+The player sections and server restore path use typed Go records and preserve the original section identifiers, alignment, numeric widths and load order. The inventory grid has an asserted C layout and shares its live primary codes and selection with the save path. ABI tests passed with strict pointer checking. The stock Warrior campaign restored player statistics and inventory through the real Save and Load windows, with the same post-restore image as the pre-port build.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

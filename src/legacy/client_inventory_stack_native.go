@@ -10,26 +10,23 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const (
-	inventoryRows     = int(C.NOX_INVENTORY_ROW_COUNT)
-	inventoryColumns  = int(C.NOX_INVENTORY_COL_COUNT)
-	inventoryStackMax = 32
+var (
+	_ [unsafe.Sizeof(inventoryCell{}) - C.sizeof_nox_inventory_cell_t]struct{}
+	_ [C.sizeof_nox_inventory_cell_t - unsafe.Sizeof(inventoryCell{})]struct{}
+	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_inventory_cell_t{}.field_4)-unsafe.Offsetof(inventoryCell{}.codes)]
+	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_inventory_cell_t{}.field_136)-unsafe.Offsetof(inventoryCell{}.alternate)]
+	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_inventory_cell_t{}.field_140)-unsafe.Offsetof(inventoryCell{}.count)]
 )
-
-// Inventory callbacks retain cell addresses in the equipment and drag state.
-var inventoryGrid, _ = alloc.New(C.nox_inventory_grid_t{})
 
 //export nox_inventory_grid_storage
 func nox_inventory_grid_storage() *C.nox_inventory_grid_t {
-	return inventoryGrid
+	return (*C.nox_inventory_grid_t)(unsafe.Pointer(inventoryGrid))
 }
 
 func inventoryGridCell(row, column int) *C.nox_inventory_cell_t {
-	return &inventoryGrid[row+inventoryRows*column]
+	return (*C.nox_inventory_cell_t)(unsafe.Pointer(saveInventoryCell(row, column)))
 }
 
 func inventoryCellCodes(cell *C.nox_inventory_cell_t) []C.uint32_t {

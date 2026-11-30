@@ -643,12 +643,7 @@ func nox_game_showOptions_native() int32 {
 func Get_nox_game_showMainMenu_4A1C00() unsafe.Pointer {
 	return C.nox_game_showMainMenu_4A1C00
 }
-func Sub_41CAC0(a1 string, data []byte) {
-	wire, err := serverPlayerSaveWire(a1)
-	if err == nil && len(data) >= len(wire) {
-		copy(data, wire)
-	}
-}
+
 func Nox_xxx_spell_4FE680(a1 *server.Object, a2 float32) {
 	C.nox_xxx_spell_4FE680(asObjectC(a1), C.float(a2))
 }

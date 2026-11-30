@@ -56,7 +56,3 @@ func sub_4D66E0(generators, secrets, monsters, stage C.uint) C.int {
 func sub_4D6770(ind C.int) C.int {
 	return C.int(sendQuestStats4D6770(ntype.PlayerInd(ind)))
 }
-
-func Nox_xxx_cliPlrInfoLoadFromFile_41A2E0(a1 string, a2 ntype.PlayerInd) int {
-	return bool2int(loadServerPlayerSave(a1, int32(a2)) == nil)
-}

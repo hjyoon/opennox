@@ -285,9 +285,7 @@ func nox_game_decStateInd_43BDC0() {
 }
 
 //export nox_game_switchStates_43C0A0
-func nox_game_switchStates_43C0A0() int32 {
-	return int32(bool2int(GetClient().GameStateSwitch()))
-}
+func nox_game_switchStates_43C0A0() int32 { return switchMenuState() }
 
 //export sub_4537F0
 func sub_4537F0() {
@@ -615,12 +613,7 @@ func Get_nox_game_showOptions_4AA6B0() unsafe.Pointer {
 }
 
 //export nox_game_showOptions_native
-func nox_game_showOptions_native() int32 {
-	if NoxGameShowOptionsNative == nil {
-		return 0
-	}
-	return int32(NoxGameShowOptionsNative())
-}
+func nox_game_showOptions_native() int32 { return showOptionsAnimation() }
 func Get_nox_game_showMainMenu_4A1C00() unsafe.Pointer {
 	return C.nox_game_showMainMenu_4A1C00
 }

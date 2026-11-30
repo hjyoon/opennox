@@ -5135,6 +5135,10 @@ Renderer palette slots, view dimensions, briefing modes, minimap and quickbar st
 
 Combat callers use typed Go object, update, spell queue and report services. Shared bindings preserve object pointers, status fields, pickup and death routing, and ball-release callback order. Native scheduled spell, ball release, vital report and status tests passed with pointer checks.
 
+### Menu navigation and animation runtime
+
+Menu, connection, options and game selection bindings use shared Go code and preserve native callback identity and event results. Native construction, window lifecycle, click gates, fault ordering and signed callback tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

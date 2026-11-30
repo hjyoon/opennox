@@ -45,21 +45,12 @@ func sub_43BE40(a1_cgo int32) { a1 := int(a1_cgo); Sub_43BE40(a1) }
 func sub_43BE30() int32 { return int32(Sub_43BE30()) }
 
 //export sub_4A18E0
-func sub_4A18E0(a1 unsafe.Pointer, a2_cgo int32, a3_cgo, a4_cgo uintptr) uintptr {
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	a4 := int(a4_cgo)
-	return uintptr(Sub_4A18E0(AsWindowP(a1), a2, a3, a4))
+func sub_4A18E0(win unsafe.Pointer, event int32, first, second uintptr) uintptr {
+	return menuWindowProc(AsWindowP(win), int(event), first, second)
 }
 
 //export nox_client_drawGeneralCallback_4A2200
-func nox_client_drawGeneralCallback_4A2200() int32 {
-	if err := GetClient().DrawGeneral(false); err != nil {
-		guiLog.Println(err)
-		return int32(0)
-	}
-	return int32(1)
-}
+func nox_client_drawGeneralCallback_4A2200() int32 { return drawGeneralAnimation() }
 
 func Get_nox_client_drawGeneralCallback_4A2200() unsafe.Pointer {
 	return unsafe.Pointer(C.nox_client_drawGeneralCallback_4A2200)
@@ -70,12 +61,7 @@ func Get_nox_game_showGameSel_4379F0() unsafe.Pointer {
 }
 
 //export nox_game_showGameSel_native
-func nox_game_showGameSel_native() int32 {
-	if NoxGameShowGameSelNative == nil {
-		return 0
-	}
-	return int32(NoxGameShowGameSelNative())
-}
+func nox_game_showGameSel_native() int32 { return showGameSelectionAnimation() }
 
 func Nox_xxx_cliSetMinimapZoom_472520(v int) {
 	nox_xxx_cliSetMinimapZoom_472520(C.int(v))

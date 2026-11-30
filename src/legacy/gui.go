@@ -13,13 +13,11 @@ import (
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
-	"github.com/opennox/libs/log"
 
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
 var (
-	guiLog   = log.New("gui")
 	guiDebug = os.Getenv("NOX_DEBUG_GUI") == "true"
 )
 

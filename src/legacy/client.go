@@ -7,7 +7,3 @@ void sub_44D3A0();
 void sub_45D810();
 */
 import "C"
-
-func Sub_479280() {
-	sub_479280()
-}

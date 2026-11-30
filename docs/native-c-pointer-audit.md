@@ -5831,6 +5831,10 @@ The constructor and draw callbacks retain the original window geometry, item pre
 
 The typed button handlers preserve the original save and autosave checks, modal handlers, event results and native callback addresses. Strict escape tests passed. The installed campaign opened and closed the menu in both builds, with byte-identical captures under the same assets and settings.
 
+### Shop stock ownership and lookup
+
+The typed cells keep their addresses, row-first lookup order and all 32 stored net codes. Strict native pointer and full-stack insertion tests passed. Installed shopping preserved stock counts, item type, current price and merchant portrait.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

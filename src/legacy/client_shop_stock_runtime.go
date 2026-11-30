@@ -2,9 +2,11 @@ package legacy
 
 import (
 	"slices"
+	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -80,4 +82,181 @@ func Sub_478F80() {
 	shopDialogText.sell, shopDialogText.repair, shopDialogText.buy = nil, nil, nil
 	shopDialogText.file = nil
 	legacyWords.dword_5d4594_1098616 = 0
+}
+
+var shopPortraits = [...]struct {
+	typeOffset uintptr
+	merchant   string
+	image      string
+}{
+	{1098396, "Shopkeeper", "ShopKeeperPic"},
+	{1098560, "ShopkeeperWarriorsRealm", "ShopKeeperWarriorPic"},
+	{1098556, "ShopkeeperConjurerRealm", "ShopKeeperConjurerPic"},
+	{1098564, "ShopkeeperWizardRealm", "ShopKeeperWizardPic"},
+	{1098572, "ShopkeeperLandOfTheDead", "ShopKeeperLandOfTheDeadPic"},
+	{1098568, "ShopkeeperMagicShop", "ShopKeeperMagicShopPic"},
+	{1098484, "ShopkeeperPurple", "ShopKeeperPurplePic"},
+	{1097292, "ShopkeeperYellow", "ShopKeeperBrownPic"},
+}
+
+func shopStockAt(row, col int) *shopStockCell {
+	return &shopInventoryRuntime[row+shopRows*col]
+}
+
+func findShopDrawable(code uint32) *client.Drawable {
+	if cell := activeShopStock(code); cell != nil {
+		return cell.drawable
+	}
+	return nil
+}
+
+func activeShopStock(code uint32) *shopStockCell {
+	if clientUIWords.shop_active == 0 {
+		return nil
+	}
+	return lookupShopStock(code)
+}
+
+func lookupShopStock(code uint32) *shopStockCell {
+	// GAME.EXE searches by row even though the cells are stored by column.
+	for row := range shopRows {
+		for col := range shopCols {
+			cell := shopStockAt(row, col)
+			if cell.count == 0 {
+				continue
+			}
+			for _, stored := range &cell.netCodes {
+				if stored == code {
+					return cell
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func loadShopPortrait(typeID int32) *noxrender.Image {
+	portrait := legacyWindowChildByID(shopWindow, 3805)
+	if *memmap.PtrUint32(0x5D4594, 1107040) == 0 {
+		for _, entry := range shopPortraits {
+			*memmap.PtrUint32(0x5D4594, entry.typeOffset) = uint32(GetClient().Cli().Things.IndByID(entry.merchant))
+		}
+		*memmap.PtrUint32(0x5D4594, 1107040) = 1
+	}
+	name := shopPortraits[0].image
+	for _, entry := range shopPortraits {
+		if *memmap.PtrUint32(0x5D4594, entry.typeOffset) == uint32(typeID) {
+			name = entry.image
+			break
+		}
+	}
+	img := Nox_xxx_gLoadImg(name)
+	if portrait != nil {
+		portrait.DrawData().SetBackgroundImage(img)
+	}
+	return img
+}
+
+func Sub_479280() {
+	if clientUIWords.shop_active == 0 {
+		return
+	}
+	inventoryStateReset467680()
+	clientUIWords.shop_active, clientUIWords.shop_mode = 0, 0
+	resetShopStock()
+	Dialogs.Sub_44D8F0()
+	shopWindow.Hide()
+	shopWindow.SetEnabled(false)
+	Sub_467C10()
+	GetClient().Nox_client_setCursorType(0)
+	if Nox_client_getRenderGUI() == 0 && *memmap.PtrUint32(0x5D4594, 1098612) == 1 {
+		Nox_client_setRenderGUI(1)
+	}
+}
+
+func addShopStock(typeID, code, price uint32, durability uint16, modifiers *[4]byte) uint32 {
+	cell := findShopStockSlot(typeID)
+	if cell == nil {
+		return 0
+	}
+	if cell.drawable == nil {
+		dr := GetClient().Nox_new_drawable_for_thing(int(int32(typeID)))
+		if dr == nil {
+			return 0
+		}
+		dr.ObjFlags |= 0x40000000
+		dr.Field_73_2, dr.Field_73_1 = durability, durability
+		if dr.ObjClass&0x13001000 != 0 && modifiers != nil {
+			var attrs [4]unsafe.Pointer
+			for i, id := range modifiers {
+				if id != 0xff {
+					attrs[i] = GetServer().S().Modif.Nox_xxx_modifGetDescById413330(int(id)).C()
+				}
+			}
+			item := inventoryDrawableItemData(dr)
+			item.Field_108, item.Field_109, item.Field_110, item.Field_111 = attrs[0], attrs[1], attrs[2], attrs[3]
+		}
+		cell.drawable, cell.count = dr, 0
+	}
+	cell.netCodes[cell.count] = code
+	cell.count++
+	cell.price = price
+	return cell.count
+}
+
+func findShopStockSlot(typeID uint32) *shopStockCell {
+	for row := range shopRows {
+		for col := range shopCols {
+			cell := shopStockAt(row, col)
+			if cell.count > 0 && cell.count < shopStackMax && cell.drawable != nil && cell.drawable.TypeIDVal == typeID &&
+				cell.drawable.ObjClass&0x4000000 == 0 {
+				return cell
+			}
+		}
+	}
+	return firstEmptyShopStock()
+}
+
+func firstEmptyShopStock() *shopStockCell {
+	for row := range shopRows {
+		for col := range shopCols {
+			cell := shopStockAt(row, col)
+			if cell.count == 0 {
+				return cell
+			}
+		}
+	}
+	return nil
+}
+
+func removeShopStock(code uint32) uint32 {
+	cell := lookupShopStock(code)
+	if cell == nil {
+		return 0
+	}
+	removeShopStockCode(cell, code)
+	cell.count--
+	if cell.count == 0 {
+		GetClient().Nox_xxx_spriteDelete_45A4B0(cell.drawable)
+		cell.drawable, cell.price = nil, 0
+	}
+	return cell.count
+}
+
+func removeShopStockCode(cell *shopStockCell, code uint32) int32 {
+	for i, stored := range &cell.netCodes {
+		if stored == code {
+			copy(cell.netCodes[i:], cell.netCodes[i+1:])
+			cell.netCodes[shopStackMax-1] = 0
+			return int32(i)
+		}
+	}
+	return shopStackMax
+}
+
+func setShopMode(mode int32) {
+	if clientUIWords.shop_mode == 4 && mode != 4 {
+		inventoryStateReset467680()
+	}
+	clientUIWords.shop_mode = uint32(mode)
 }

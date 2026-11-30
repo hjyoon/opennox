@@ -5355,6 +5355,10 @@ The main AI uses the actual Go RNG, audio, collision, object selection and scrip
 
 Go applies ally registration, deletion and health updates to the live fixed-size record table. The 0x495060, 0x4950C0 and 0x495180 entry points retain their native result and slot behavior. Strict tests passed for every slot, lifecycle and the actual inbound packet dispatcher.
 
+### Player phoneme selection and packets
+
+The signed phoneme input, male and female sound selection, and live report path use the same Go handler. The native corpus passed for all signed inputs, selection conditions and broadcast order with strict pointer checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

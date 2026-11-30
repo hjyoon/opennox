@@ -27,12 +27,6 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
-// InputMouseButtonCount47DBC0 reads the legacy mouse capability BYTE used by
-// the shell and in-game InputCfg constructors.
-func InputMouseButtonCount47DBC0() uint8 {
-	return uint8(sub_47DBC0())
-}
-
 //export nox_xxx_setKeybTimeout_4160D0
 func nox_xxx_setKeybTimeout_4160D0(key_cgo int32) int32 {
 	key := int(key_cgo)

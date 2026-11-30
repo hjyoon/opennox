@@ -13,15 +13,9 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	healthQuickItem = 1090308
-	manaQuickItem   = 1090844
-	cureQuickItem   = 1091380
-)
+const ()
 
 //export nox_xxx_cliShowHideTubes_470AA0
 func nox_xxx_cliShowHideTubes_470AA0(visible C.int) {
@@ -213,30 +207,8 @@ func nox_client_quickCurePoisonPotion_472260() {
 	useQuickPotion(cureQuickItem)
 }
 
-func copyPotionShortcutLabel(key C.int, offset uintptr) *C.wchar2_t {
-	label := C.sub_42E8E0(key, 1)
-	dst := memmap.PtrT[[4]uint16](0x5D4594, offset)
-	*dst = [4]uint16{}
-	if label != nil {
-		src := unsafe.Slice((*uint16)(unsafe.Pointer(label)), 3)
-		copy(dst[:], src[:alloc.StrLenS(src)])
-	}
-	return (*C.wchar2_t)(unsafe.Pointer(dst))
-}
-
 //export sub_472280
-func sub_472280() *C.wchar2_t {
-	player := (*server.Player)(globalStateNativePointer(0))
-	if player == nil {
-		return nil
-	}
-	copyPotionShortcutLabel(38, cureQuickItem-8)
-	copyPotionShortcutLabel(36, healthQuickItem-8)
-	if player.PlayerClass() != 0 {
-		return copyPotionShortcutLabel(37, manaQuickItem-8)
-	}
-	return (*C.wchar2_t)(unsafe.Pointer(player))
-}
+func sub_472280() *C.wchar2_t { return (*C.wchar2_t)(refreshPotionShortcutLabels()) }
 
 func linkQuickPotionDrawable(index int, thingID C.int) {
 	drawable := &clientPotionDrawables[index]

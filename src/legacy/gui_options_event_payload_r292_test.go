@@ -83,8 +83,8 @@ func TestInputConfigApplyUsesLiveSignedRowCountAndReturnsParserStatus(t *testing
 	defer func() { labels.WidgetData = nil }()
 	main, secondary := rowWindow("primary"), rowWindow("secondary")
 	for _, panel := range []*inputBindingPanel{&gameInputBindings, &shellInputBindings} {
-		panel.labels = (*nox_window)(labels.C())
-		panel.columns = [2]*nox_window{(*nox_window)(main.C()), (*nox_window)(secondary.C())}
+		panel.labels = labels
+		panel.columns = [2]*gui.Window{main, secondary}
 	}
 	primaryLine := keybind.KeyA.String() + " = (null)"
 	secondaryLine := keybind.KeyB.String() + " = (null)"

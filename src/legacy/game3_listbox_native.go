@@ -18,29 +18,6 @@ func game3ListData(w *C.nox_window) *gui.ScrollListBoxData {
 	}
 	return (*gui.ScrollListBoxData)(w.widget_data)
 }
-func game3ListItems(d *gui.ScrollListBoxData) []gui.ScrollListBoxItem {
-	if d == nil || d.Items == nil {
-		return nil
-	}
-	return unsafe.Slice(d.Items, int(d.Count))
-}
-func game3ListFirst(d *gui.ScrollListBoxData) int32 {
-	if d == nil || d.Items == nil {
-		return 0
-	}
-	items := game3ListItems(d)
-	// Valid list state has populated<=capacity; malformed metadata is rejected
-	// before a slice can escape the native item allocation.
-	if int(d.Field_11_0) > len(items) {
-		return 0
-	}
-	for i := 0; i < int(d.Field_11_0); i++ {
-		if items[i].Field_0 > uint32(d.Field_13_1) {
-			return int32(i)
-		}
-	}
-	return 0
-}
 
 //export nox_xxx_wndListBoxFirstVisible
 func nox_xxx_wndListBoxFirstVisible(w *C.nox_window) C.int {

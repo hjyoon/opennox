@@ -420,9 +420,6 @@ func Nox_xxx_wndCreateInventoryMB_465E00() unsafe.Pointer {
 func Sub_48D000_initGuiKick() int {
 	return int(sub_48D000_initGuiKick())
 }
-func Sub_4C3760() int {
-	return int(sub_4C3760())
-}
 func Sub_4C09D0() int {
 	return int(sub_4C09D0())
 }
@@ -440,9 +437,6 @@ func Nox_gui_itemAmount_init_4BFEF0() int {
 }
 func Sub_4799A0() int {
 	return int(sub_4799A0())
-}
-func Sub_4C3500() int {
-	return int(sub_4C3500())
 }
 func Nox_xxx_guiDrawRank_46E870() unsafe.Pointer {
 	return unsafe.Pointer(nox_xxx_guiDrawRank_46E870())
@@ -463,9 +457,6 @@ func Nox_gui_itemAmount_free_4C03E0() {
 }
 func Sub_48D450() {
 	C.sub_48D450()
-}
-func Sub_4C4220() {
-	sub_4C4220()
 }
 func Nox_xxx_closeP2PTradeWnd_4C12A0() {
 	nox_xxx_closeP2PTradeWnd_4C12A0()

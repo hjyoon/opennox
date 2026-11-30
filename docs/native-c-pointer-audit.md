@@ -5263,6 +5263,10 @@ The Go window owner retains native-width WOL window aliases. Timeout and kick me
 
 The live disconnect GUI uses typed Go window state, registered callbacks, legacy-coordinate drawing and normal session cleanup. Native Game3 entry checks and WOL cleanup tests passed with pointer checking.
 
+### Input binding panels
+
+The in-game and shell input panels retain their separate native callbacks, signed row counts, fixed UTF-16 buffers, keyboard capture and focus restoration. Strict native tests passed for parser status, raw event payloads, callbacks and queued capture input. The installed-game lifecycle opened and closed the shell keyboard panel twice.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

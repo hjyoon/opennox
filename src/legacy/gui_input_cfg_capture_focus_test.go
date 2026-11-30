@@ -57,7 +57,7 @@ func newInputCfgCaptureFocusFixture4CC170(t *testing.T) (*gui.GUI, *gui.Window, 
 		requireNativeWindowAddress(t, win)
 	}
 	gui.MainBg = background
-	shellInputBindings.prompt = (*nox_window)(prompt.C())
+	shellInputBindings.prompt = prompt
 	shellInputBindings.selected = nil
 	prompt.SetFunc93C(inputCfgCapturePromptCEntry4CC170)
 	if got := prompt.StackPush(); got != 0 {

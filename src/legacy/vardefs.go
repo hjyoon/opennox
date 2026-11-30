@@ -44,30 +44,6 @@ func Get_nox_alloc_screenParticles_806044() unsafe.Pointer {
 func Get_dword_5d4594_831236() *gui.Window {
 	return asWindow(briefingState.outer)
 }
-func Get_dword_5d4594_1321236() *gui.Window {
-	return asWindow(gameInputBindings.actions)
-}
-func Get_dword_5d4594_1321240() *gui.Window {
-	return asWindow(gameInputBindings.labels)
-}
-func Get_dword_5d4594_1321244() *gui.Window {
-	return asWindow(gameInputBindings.columns[0])
-}
-func Get_dword_5d4594_1321248() *gui.Window {
-	return asWindow(gameInputBindings.columns[1])
-}
-func Get_dword_5d4594_1522616() *gui.Window {
-	return asWindow(shellInputBindings.actions)
-}
-func Get_dword_5d4594_1522620() *gui.Window {
-	return asWindow(shellInputBindings.labels)
-}
-func Get_dword_5d4594_1522624() *gui.Window {
-	return asWindow(shellInputBindings.columns[0])
-}
-func Get_dword_5d4594_1522628() *gui.Window {
-	return asWindow(shellInputBindings.columns[1])
-}
 func Get_dword_5d4594_1062452() *gui.Window {
 	return asWindow(inventoryState.root)
 }

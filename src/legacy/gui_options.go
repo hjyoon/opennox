@@ -77,10 +77,6 @@ func Sub_430AA0(v int) {
 	sub_430AA0(C.int(v))
 }
 
-func Sub_4C35B0(v int) {
-	sub_4C35B0(C.int(v))
-}
-
 func Get_dword_5d4594_1309720() *gui.Window {
 	return asWindow(optionsRoot)
 }

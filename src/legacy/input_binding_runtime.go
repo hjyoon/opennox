@@ -1,0 +1,534 @@
+package legacy
+
+import (
+	"image"
+	"slices"
+	"unicode/utf16"
+	"unsafe"
+
+	"github.com/opennox/libs/client/keybind"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+type inputBindingWindowIdentities struct {
+	gameRoot, shellRoot, gameList, shellList unsafe.Pointer
+	gameListKey, shellListKey                unsafe.Pointer
+	gameCapture, shellCapture                unsafe.Pointer
+	shellStartOut, shellDoneOut, shellEntry  unsafe.Pointer
+}
+
+type inputBindingPanel struct {
+	rootSlot     **gui.Window
+	actions      *gui.Window
+	labels       *gui.Window
+	prompt       *gui.Window
+	selected     *gui.Window
+	columns      [2]*gui.Window
+	promptOffset uintptr
+	promptUnits  int
+	keyEmpty     uintptr
+	source       string
+	restoreFocus bool
+}
+
+var gameInputBindings = inputBindingPanel{
+	rootSlot:     &gameInputBindingRoot,
+	promptOffset: 1321256,
+	promptUnits:  (1321520 - 1321256) / 2,
+	keyEmpty:     185444,
+	source:       `C:\NoxPost\src\client\Gui\GuiInput.c`,
+}
+
+var shellInputBindings = inputBindingPanel{
+	rootSlot:     &shellInputBindingRoot,
+	promptOffset: 1522636,
+	promptUnits:  (1522892 - 1522636) / 2,
+	keyEmpty:     187824,
+	source:       `C:\NoxPost\src\Client\shell\InputCfg\inputcfg.c`,
+	restoreFocus: true,
+}
+
+var shellInputAnimation *gui.Anim
+
+func inputBindingEventName(title *uint16) string {
+	event := Nox_xxx_bindevent_bindNameByTitle_42EA40(alloc.GoString16(title))
+	if event == nil {
+		return "(null)"
+	}
+	return event.Name
+}
+
+func inputBindingList(win *gui.Window) *gui.ScrollListBoxData {
+	if win == nil {
+		return nil
+	}
+	return (*gui.ScrollListBoxData)(win.WidgetData)
+}
+
+func inputBindingResponse(win *gui.Window, kind int, first, second uintptr) uintptr {
+	if r := win.Func94(gui.AsWindowEvent(kind, first, second)); r != nil {
+		return r.EventRespC()
+	}
+	return 0
+}
+
+func inputBindingText(win *gui.Window, kind int, text unsafe.Pointer, index uintptr) {
+	win.Func94(gui.AsWindowPointerEvent(kind, text, index))
+}
+
+func inputBindingRowText(win *gui.Window, index uintptr) *uint16 {
+	return (*uint16)(alloc.PointerFromNativeWord(inputBindingResponse(win, 16406, index, 0)))
+}
+
+func (p *inputBindingPanel) apply() int32 {
+	list := inputBindingList(p.labels)
+	GetClient().GetCtrlEvent().Reset()
+	if list != nil {
+		for i := 0; i < int(int16(list.Field_11_0)); i++ {
+			event := inputBindingEventName(inputBindingRowText(p.labels, uintptr(i)))
+			primary := Nox_xxx_keybind_nameByTitle_42E960(alloc.GoString16(inputBindingRowText(p.columns[0], uintptr(i))))
+			secondary := Nox_xxx_keybind_nameByTitle_42E960(alloc.GoString16(inputBindingRowText(p.columns[1], uintptr(i))))
+			if secondary != 0 {
+				Nox_client_parseConfigHotkeysLine_42CF50(secondary.String() + " = " + event)
+			}
+			if primary != 0 {
+				Nox_client_parseConfigHotkeysLine_42CF50(primary.String() + " = " + event)
+			}
+		}
+	}
+	event := inputBindingEventName(loadLocalizedString("bindevent:ToggleQuitMenu", p.source))
+	escape := Nox_xxx_keybind_nameByTitle_42E960(alloc.GoString16(loadLocalizedString("keybind:Esc", p.source)))
+	if escape == 0 {
+		return 0
+	}
+	return int32(Nox_client_parseConfigHotkeysLine_42CF50(escape.String() + " = " + event))
+}
+
+func (p *inputBindingPanel) listColumns() [3]*gui.Window {
+	return [3]*gui.Window{p.labels, p.columns[0], p.columns[1]}
+}
+
+func (p *inputBindingPanel) attachLists(actionsProc, listKey unsafe.Pointer) bool {
+	root := *p.rootSlot
+	p.actions = root.ChildByID(910)
+	p.labels = root.ChildByID(911)
+	p.columns[0] = root.ChildByID(912)
+	p.columns[1] = root.ChildByID(913)
+	if p.actions == nil || p.labels == nil || p.columns[0] == nil || p.columns[1] == nil {
+		return false
+	}
+	list := inputBindingList(p.actions)
+	if list == nil || list.Field_7 == nil || list.Field_8 == nil || list.Field_9 == nil {
+		return false
+	}
+	(*gui.Window)(list.Field_7).SetID(921)
+	(*gui.Window)(list.Field_8).SetID(922)
+	(*gui.Window)(list.Field_9).SetID(920)
+	p.actions.SetFunc94C(actionsProc)
+	for _, column := range p.listColumns() {
+		column.SetParent(p.actions)
+	}
+	p.columns[0].SetFunc93C(listKey)
+	p.columns[1].SetFunc93C(listKey)
+	up, down := root.ChildByID(921), root.ChildByID(922)
+	for _, column := range p.listColumns() {
+		inputBindingText(column, 16408, up.C(), 0)
+		inputBindingText(column, 16409, down.C(), 0)
+	}
+	return true
+}
+
+func InputMouseButtonCount47DBC0() uint8 { return memmap.Uint8(0x5D4594, 1193128) }
+
+func (p *inputBindingPanel) setMouseButtons() {
+	root := *p.rootSlot
+	for id, end := 971, 971+int(InputMouseButtonCount47DBC0()); id < end; id++ {
+		root.ChildByID(uint(id)).SetEnabled(true)
+	}
+	inputBindingResponse(root.ChildByID(uint(971+Nox_client_mousePriKey_430AF0())), 16392, 1, 0)
+}
+
+func (p *inputBindingPanel) bindPromptLabel() {
+	if label := p.prompt.ChildByID(981); label != nil {
+		inputBindingText(label, 16385, memmap.PtrOff(0x5D4594, p.promptOffset), 0)
+	}
+}
+
+func (p *inputBindingPanel) handleList(win *gui.Window, event int32, a, b uintptr) int32 {
+	switch event {
+	case 23:
+		return 1
+	case 16391, 16384:
+		root := *p.rootSlot
+		up := uintptr(root.ChildByID(921).C())
+		down := uintptr(root.ChildByID(922).C())
+		if a == up || a == down {
+			for _, column := range p.listColumns() {
+				inputBindingResponse(column, int(event), a, 0)
+			}
+		}
+	case 16393:
+		gui.ScrollListBoxProcPre(win, gui.AsWindowEvent(int(event), a, b))
+		first := uintptr(game3ListFirst(inputBindingList(win)))
+		for _, column := range p.listColumns() {
+			inputBindingResponse(column, 16412, first, 0)
+		}
+	case 16400:
+		sender := (*gui.Window)(alloc.PointerFromNativeWord(a))
+		index := int32(inputBindingResponse(sender, 16404, 0, 0))
+		if index >= 0 {
+			p.selected = sender
+			p.showCapture(uintptr(index))
+		}
+	}
+	return int32(gui.EventRespInt(gui.ScrollListBoxProcPre(win, gui.AsWindowEvent(int(uint32(event)), a, b))))
+}
+
+func inputPromptPart(text *uint16) *uint16 {
+	if text == nil {
+		return alloc.InternCString16("(null)")
+	}
+	return text
+}
+
+func (p *inputBindingPanel) showCapture(index uintptr) {
+	item := inputBindingRowText(p.labels, index)
+	prompt := loadLocalizedString("InputCfg.wnd:PressKey", p.source)
+	text := unsafe.Slice((*uint16)(memmap.PtrOff(0x5D4594, p.promptOffset)), p.promptUnits)
+	body := text[:len(text)-1]
+	n := alloc.StrCopy16P(body, inputPromptPart(prompt))
+	n += copy(body[n:], []uint16{'\n', '\''})
+	n += alloc.StrCopy16P(body[n:], inputPromptPart(item))
+	n += copy(body[n:], []uint16{'\''})
+	text[n] = 0
+	p.prompt.ShowModal()
+	GetClient().Cli().GUI.Focus(p.prompt)
+	p.prompt.StackPush()
+}
+
+func (p *inputBindingPanel) hideCapture() {
+	GetClient().Cli().GUI.Focus(nil)
+	p.prompt.StackPop()
+	p.prompt.Hide()
+	if p.restoreFocus {
+		gui.FocusMainBg()
+	}
+}
+
+func (p *inputBindingPanel) handleCapture(event int32, a, b uintptr) int32 {
+	var button uint32
+	switch event {
+	case 6, 7:
+		button = 0x10000
+	case 10, 11:
+		button = 0x10002
+	case 14, 15:
+		button = 0x10001
+	case 19:
+		button = 0x10003
+	case 20:
+		button = 0x10004
+	case 21:
+		if a == 1 {
+			if b == 2 {
+				p.hideCapture()
+				if p.selected != nil {
+					inputBindingResponse(p.selected, 16403, ^uintptr(0), 0)
+				}
+			}
+			return 1
+		}
+		if b == 1 && p.setKey(uint32(a)) != 0 {
+			button = 0x10000
+		} else {
+			return 0
+		}
+	default:
+		return 0
+	}
+	p.setButton(button)
+	p.hideCapture()
+	return 1
+}
+
+func clearInputBinding(list *gui.Window, name *uint16, empty unsafe.Pointer) {
+	data := inputBindingList(list)
+	if data == nil {
+		return
+	}
+	count := int(data.Field_11_0)
+	for i := range count {
+		current := inputBindingRowText(list, uintptr(i))
+		if current != nil && slices.Equal(unsafe.Slice(current, alloc.StrLen(current)), unsafe.Slice(name, alloc.StrLen(name))) {
+			inputBindingText(list, 16407, empty, uintptr(i))
+		}
+	}
+}
+
+func (p *inputBindingPanel) set(name *uint16, offset uintptr) {
+	for i, column := range p.columns {
+		clearInputBinding(column, name, memmap.PtrOff(0x587000, offset+4*uintptr(i)))
+	}
+	index := int32(inputBindingResponse(p.selected, 16404, 0, 0))
+	inputBindingText(p.selected, 16407, unsafe.Pointer(name), uintptr(index))
+	inputBindingResponse(p.selected, 16403, ^uintptr(0), 0)
+	p.selected = nil
+}
+
+func inputKeyTitle(key keybind.Key) string {
+	if key.IsValid() {
+		return key.Title(GetClient().Strings())
+	}
+	return ""
+}
+
+func (p *inputBindingPanel) setKey(key uint32) int32 {
+	k := keybind.Key(key)
+	if !k.IsValid() {
+		return 0
+	}
+	name := alloc.InternCString16(inputKeyTitle(k))
+	if p.selected != nil {
+		p.set(name, p.keyEmpty)
+	}
+	return 1
+}
+
+func (p *inputBindingPanel) setButton(key uint32) int32 {
+	name := alloc.InternCString16(inputKeyTitle(keybind.Key(key)))
+	if p.selected != nil {
+		p.set(name, p.keyEmpty+8)
+	}
+	return 1
+}
+
+func (p *inputBindingPanel) destroy() {
+	g := GetClient().Cli().GUI
+	if root := *p.rootSlot; g.OwnsWindow(root) {
+		root.Destroy()
+	}
+	if g.OwnsWindow(p.prompt) {
+		p.prompt.Destroy()
+	}
+	*p.rootSlot, p.prompt, p.selected = nil, nil, nil
+	p.actions, p.labels = nil, nil
+	clear(p.columns[:])
+}
+
+func sub4C35B0(cancel bool) int32 {
+	if !inGameInputBindingsVisible() {
+		return 0
+	}
+	Sub_413A00(0)
+	if cancel {
+		gameInputBindingRoot.Hide()
+	} else {
+		gameInputBindings.apply()
+		WriteConfigLegacy("nox.cfg")
+		gameInputBindingRoot.Hide()
+		refreshPotionShortcutLabels()
+		showInGameOptions()
+	}
+	return 1
+}
+
+func Sub_4C35B0(cancel int) { sub4C35B0(int32(cancel) != 0) }
+
+func Sub_4C4220() { gameInputBindings.destroy() }
+
+func Sub_4C3500() int {
+	root := Nox_new_window_from_file("yesno.wnd", nil)
+	root.SetPos(image.Pt(int((clientDisplayStorageNative.width-320)/2), int((clientDisplayStorageNative.height-240)/2)))
+	root.Hide()
+	return bool2int(root != nil)
+}
+
+func newInputBindingRoot(panel *inputBindingPanel, proc unsafe.Pointer) *gui.Window {
+	root := Nox_new_window_from_file("InputCfg.wnd", gui.WrapFuncC(proc))
+	storeGUIWindowReference(panel.rootSlot, root)
+	if root != nil {
+		root.SetFunc94C(proc)
+	}
+	return root
+}
+
+func Sub_4C3760() int {
+	p := &gameInputBindings
+	root := newInputBindingRoot(p, inputBindingIDs.gameRoot)
+	if root == nil || !p.attachLists(inputBindingIDs.gameList, inputBindingIDs.gameListKey) {
+		return 0
+	}
+	p.setMouseButtons()
+	width := clientDisplayStorageNative.width
+	root.SetPos(image.Pt(int((width-int32(root.Size().X))/2), 0))
+	prompt := root.ChildByID(980)
+	p.prompt = prompt
+	if prompt == nil {
+		return 0
+	}
+	prompt.SetParent(nil)
+	prompt.SetFunc94C(inputBindingIDs.gameRoot)
+	prompt.SetFunc93C(inputBindingIDs.gameCapture)
+	prompt.Hide()
+	prompt.SetPos(image.Pt(int((width-int32(prompt.Size().X))/2), int(int32(prompt.Offs().Y))))
+	p.bindPromptLabel()
+	root.ChildByID(932).SetEnabled(true)
+	root.Hide()
+	return 1
+}
+
+func showShellInputBindings() int32 {
+	GetClient().GameAddStateCode(900)
+	p := &shellInputBindings
+	root := newInputBindingRoot(p, inputBindingIDs.shellRoot)
+	if root == nil {
+		return 0
+	}
+	root.SetFunc93C(Get_sub_4A18E0())
+	anim := Nox_gui_makeAnimation_43C5B0(root, 0, 0, 0, -480, 0, 20, 0, -40)
+	shellInputAnimation = anim
+	if anim == nil {
+		return 0
+	}
+	anim.StateID = 900
+	anim.Func12Ptr = inputBindingIDs.shellStartOut
+	anim.FncDoneOutPtr = inputBindingIDs.shellDoneOut
+	if !p.attachLists(inputBindingIDs.shellList, inputBindingIDs.shellListKey) {
+		return 0
+	}
+	Sub_4CBBF0()
+	p.setMouseButtons()
+	prompt := root.ChildByID(980)
+	p.prompt = prompt
+	if prompt == nil {
+		return 0
+	}
+	prompt.SetParent(nil)
+	prompt.SetFunc94C(inputBindingIDs.shellRoot)
+	prompt.SetFunc93C(inputBindingIDs.shellCapture)
+	prompt.Hide()
+	p.bindPromptLabel()
+	return 1
+}
+
+func shellInputStartOut() int32 {
+	shellInputBindings.apply()
+	WriteConfigLegacy("nox.cfg")
+	shellInputAnimation.SetState(gui.AnimOut)
+	Sub_43BE40(2)
+	Nox_xxx_clientPlaySoundSpecial_452D80(923, 100)
+	return 1
+}
+
+func shellInputDoneOut() int32 {
+	next := shellInputAnimation.Func13Ptr
+	shellInputAnimation.Free()
+	shellInputAnimation = nil
+	shellInputBindings.destroy()
+	gui.CallAnimationProc(next)
+	return 1
+}
+
+const (
+	healthQuickItem = 1090308
+	manaQuickItem   = 1090844
+	cureQuickItem   = 1091380
+)
+
+func copyPotionShortcutLabel(key keybind.Event, offset uintptr) *uint16 {
+	label := GetClient().GetCtrlEvent().Sub_42E8E0_go(key, 1)
+	dst := memmap.PtrT[[4]uint16](0x5D4594, offset)
+	*dst = [4]uint16{}
+	src := utf16.Encode([]rune(label))
+	src = src[:min(3, alloc.StrLenS(src))]
+	copy(dst[:], src)
+	return &dst[0]
+}
+
+func refreshPotionShortcutLabels() unsafe.Pointer {
+	player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.local_player_word))
+	if player == nil {
+		return nil
+	}
+	copyPotionShortcutLabel(38, cureQuickItem-8)
+	copyPotionShortcutLabel(36, healthQuickItem-8)
+	if player.PlayerClass() != 0 {
+		return unsafe.Pointer(copyPotionShortcutLabel(37, manaQuickItem-8))
+	}
+	return unsafe.Pointer(player)
+}
+
+func inputBindingKeyProc(win *gui.Window, event int32, a, b uintptr) int32 {
+	if event == 19 || event == 20 {
+		return 0
+	}
+	return int32(gui.EventRespInt(gui.ScrollListBoxProc(win, gui.AsWindowEvent(int(event), a, b))))
+}
+
+func inputBindingAction(proc func(int, int, unsafe.Pointer, int) int, win *gui.Window, event int32, a, b uintptr) int32 {
+	var sender unsafe.Pointer
+	if event == 16391 {
+		sender = alloc.PointerFromNativeWord(a)
+	}
+	return int32(proc(int(uintptr(win.C())), int(event), sender, int(b)))
+}
+
+func game3ListItems(d *gui.ScrollListBoxData) []gui.ScrollListBoxItem {
+	if d == nil || d.Items == nil {
+		return nil
+	}
+	return unsafe.Slice(d.Items, int(d.Count))
+}
+func game3ListFirst(d *gui.ScrollListBoxData) int32 {
+	if d == nil || d.Items == nil {
+		return 0
+	}
+	items := game3ListItems(d)
+	// Valid list state has populated<=capacity; malformed metadata is rejected
+	// before a slice can escape the native item allocation.
+	if int(d.Field_11_0) > len(items) {
+		return 0
+	}
+	for i := 0; i < int(d.Field_11_0); i++ {
+		if items[i].Field_0 > uint32(d.Field_13_1) {
+			return int32(i)
+		}
+	}
+	return 0
+}
+
+func Get_dword_5d4594_1321236() *gui.Window {
+	return gameInputBindings.actions
+}
+
+func Get_dword_5d4594_1321240() *gui.Window {
+	return gameInputBindings.labels
+}
+
+func Get_dword_5d4594_1321244() *gui.Window {
+	return gameInputBindings.columns[0]
+}
+
+func Get_dword_5d4594_1321248() *gui.Window {
+	return gameInputBindings.columns[1]
+}
+
+func Get_dword_5d4594_1522616() *gui.Window {
+	return shellInputBindings.actions
+}
+
+func Get_dword_5d4594_1522620() *gui.Window {
+	return shellInputBindings.labels
+}
+
+func Get_dword_5d4594_1522624() *gui.Window {
+	return shellInputBindings.columns[0]
+}
+
+func Get_dword_5d4594_1522628() *gui.Window {
+	return shellInputBindings.columns[1]
+}

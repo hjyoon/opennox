@@ -7,7 +7,6 @@ package legacy
 import "C"
 
 import (
-	"bytes"
 	"encoding/binary"
 	"unsafe"
 
@@ -63,64 +62,6 @@ func clientQuestFireBurst(data []byte) {
 		pos := C.int2{field_0: C.int(x), field_4: C.int(y)}
 		sub_49A150(&pos, C.int(memmap.Int32(0x5D4594, 1200908)), C.uchar(data[6]))
 	}
-}
-
-func clientQuestAwardNotice(data []byte) {
-	id := int32(binary.LittleEndian.Uint16(data[3:5]))
-	player := nox_common_playerInfoGetByID_417040(id)
-	if nox_client_isConnected_43C700() == 0 || player == nil {
-		return
-	}
-	self := asPlayerS(player) == Get_dword_8531A0_2576()
-	value := int32(data[2])
-	var title *wchar2_t
-	var key string
-	var line int32
-	switch data[1] {
-	case 30:
-		title = nox_xxx_spellTitle_424930(value)
-		key, line = "plyrspel.c:AwardSpell", 8112
-		if !self {
-			key, line = "plyrspel.c:AwardSpellToOther", 8115
-		}
-	case 31:
-		title = nox_xxx_guiCreatureGetName_427240(C.int(value))
-		key, line = "PlyrGide.c:AwardGuide", 8145
-		if !self {
-			key, line = "PlyrGide.c:AwardGuideToOther", 8148
-		}
-	case 32:
-		title = nox_xxx_abilityGetName_0_425260(value)
-		key, line = "ComAblty.c:AwardAbility", 8178
-		if !self {
-			key, line = "ComAblty.c:AwardAbilityToOther", 8181
-		}
-	}
-	format := clientDecodeString(key, line)
-	var text [256]wchar2_t
-	if self {
-		formatWideStrings(text[:], format, title, nil)
-	} else {
-		formatWideStrings(text[:], format, &player.name_final[0], title)
-	}
-	nox_xxx_printCentered_445490(&text[0])
-}
-
-func clientQuestKeyNotice(data []byte) {
-	keyOffsets := [...]uintptr{160948, 160988, 161028, 161068, 161112}
-	if int(data[51]) >= len(keyOffsets) {
-		return
-	}
-	item := (*C.char)(memmap.PtrOff(0x587000, keyOffsets[data[51]]))
-	title := nox_strman_loadString_40F1D0(item, nil, internCStr(clientDecodeStringsFile), 8217)
-	key := data[2:51]
-	if n := bytes.IndexByte(key, 0); n >= 0 {
-		key = key[:n]
-	}
-	format := clientDecodeString(string(key), 8216)
-	var text [256]wchar2_t
-	formatWideStrings(text[:], format, title, nil)
-	nox_xxx_printCentered_445490(&text[0])
 }
 
 func clientQuestPacket(data []byte) int {

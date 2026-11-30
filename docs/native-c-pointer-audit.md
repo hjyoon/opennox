@@ -5867,6 +5867,10 @@ The preview, stage, and score drawing paths share typed window and font access. 
 
 Typed window ownership preserves modal focus, input, clip restoration, dialog and fade order, and the shared chapter-loss and peer frame area. Strict tests passed. Six stock campaign screen hashes matched through briefing, opening dialog and movement, and the installed Quest flow completed a map exit to stage two.
 
+### Quest message labels and key sprites
+
+The typed packet handlers preserve the original little-endian fields, key masks, localized spell, guide and ability titles, and UTF-16 formatting. Selected strict regression tests and installed Quest gameplay passed. The archived sanitizer child for R306 was excluded from this run after its independent ten-second timeout.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

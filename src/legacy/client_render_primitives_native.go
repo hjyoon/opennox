@@ -14,17 +14,7 @@ import (
 )
 
 //export sub_49AEA0
-func sub_49AEA0() C.int {
-	if pool := legacyPointers.pixelSpanAllocator; pool != nil {
-		nox_free_alloc_class((*C.nox_alloc_class)(pool))
-		legacyPointers.pixelSpanAllocator = nil
-	}
-	if pixels := legacyPointers.pixelSpanBuffer; pixels != nil {
-		C.free(pixels)
-		legacyPointers.pixelSpanBuffer = nil
-	}
-	return 1
-}
+func sub_49AEA0() C.int { Sub_49AEA0(); return 1 }
 
 //export sub_49CD30
 func sub_49CD30(x, y, width, height, color, level C.int) {

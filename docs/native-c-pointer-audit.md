@@ -5687,6 +5687,10 @@ The typed source retains outer and panel destruction, the original drawable remo
 
 The C build retains the native pointers already used by its registries. The Go build obtains identities from the same descriptor registries. Strict native transfer, Harpoon and Pixie cases passed.
 
+### Pixel span pool and buffer cleanup
+
+Free the pool and buffer through their respective allocators before clearing the owner slots. The installed game passed campaign play, mode changes and shutdown.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

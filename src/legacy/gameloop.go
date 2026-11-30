@@ -136,7 +136,3 @@ func Sub_4FC950() {
 func Sub_4FE840() {
 	sub_4FE840()
 }
-
-func Sub_49AEA0() {
-	sub_49AEA0()
-}

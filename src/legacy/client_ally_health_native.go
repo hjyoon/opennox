@@ -8,47 +8,6 @@ import "C"
 
 import "unsafe"
 
-const (
-	clientAllyHealthOffset = 1200916
-	clientAllyHealthCount  = 32
-)
-
-type clientAllyHealth struct {
-	code      uint32
-	alternate byte
-	_         byte
-	current   uint16
-	maximum   uint16
-	_         uint16
-	active    uint32
-}
-
-var _ = [1]struct{}{}[unsafe.Sizeof(clientAllyHealth{})-16]
-
-func clientAllyHealthRecords() *[clientAllyHealthCount]clientAllyHealth {
-	return (*[clientAllyHealthCount]clientAllyHealth)(g2ServerMem(clientAllyHealthOffset))
-}
-
-func clientAllyHealthFind(code uint32) *clientAllyHealth {
-	tab := clientAllyHealthRecords()
-	for i := range tab {
-		if entry := &tab[i]; entry.active != 0 && entry.code == code {
-			return entry
-		}
-	}
-	return nil
-}
-
-func clientAllyHealthFree() *clientAllyHealth {
-	tab := clientAllyHealthRecords()
-	for i := range tab {
-		if entry := &tab[i]; entry.active == 0 {
-			return entry
-		}
-	}
-	return nil
-}
-
 //export sub_494FF0
 func sub_494FF0() *C.char {
 	return (*C.char)(unsafe.Pointer(clientAllyHealthFree()))
@@ -126,43 +85,12 @@ func sub_495180(code C.int, current, maximum *C.uint16_t, alternate *C.uint8_t) 
 }
 
 //export sub_4951C0
-func sub_4951C0() *C.char {
-	tab := clientAllyHealthRecords()
-	for i := range tab {
-		record := &tab[i]
-		record.code, record.alternate, record.current, record.maximum, record.active = 0, 0, 0, 0, 0
-	}
-	return (*C.char)(g2ServerMem(clientAllyHealthOffset + unsafe.Sizeof(*tab) + unsafe.Offsetof(tab[0].current)))
-}
+func sub_4951C0() *C.char { return (*C.char)(resetClientAllyHealth()) }
 
 //export nox_xxx_unitSpriteCheckAlly_4951F0
 func nox_xxx_unitSpriteCheckAlly_4951F0(code C.int) C.int {
-	return C.int(bool2int(clientAllyHealthFind(uint32(code)) != nil))
+	return C.int(bool2int(Nox_xxx_unitSpriteCheckAlly_4951F0(int(code))))
 }
 
 //export sub_494F00
-func sub_494F00() C.int {
-	names := [...]string{"Spark", "BlueSpark", "YellowSpark", "CyanSpark", "GreenSpark", "Puff"}
-	things := GetClient().Cli().Things
-	for index, name := range names {
-		id := uint32(things.IndByID(name))
-		if index == 1 {
-			legacyWords.dword_5d4594_1200776 = C.uint32_t(id)
-		} else {
-			*g2ServerWord(1200772 + 4*uintptr(index)) = id
-		}
-		if id == 0 {
-			return 0
-		}
-	}
-	for index, name := range names[:5] {
-		id := uint32(things.IndByID(name))
-		*g2ServerWord(1200812 + 4*uintptr(index)) = id
-		if id == 0 {
-			return 0
-		}
-	}
-	violet := things.IndByID("VioletSpark")
-	legacyWords.dword_5d4594_1200796 = C.uint32_t(violet)
-	return C.int(bool2int(violet != 0))
-}
+func sub_494F00() C.int { return C.int(Sub_494F00()) }

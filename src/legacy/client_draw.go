@@ -72,10 +72,6 @@ func Nox_xxx_makeRayPlasmaParticles_49BDD0(to image.Point) {
 	nox_xxx_drawEnergyBolt_499710(C.int(to.X), C.int(to.Y), 10, C.int(legacyWords.dword_5d4594_1200776))
 }
 
-func Sub_49BBC0() {
-	sub_49BBC0()
-}
-
 func Nox_xxx_polygonDrawColor_421B80() {
 	nox_xxx_polygonDrawColor_421B80()
 }

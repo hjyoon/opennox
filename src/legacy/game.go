@@ -397,9 +397,6 @@ func Nox_client_guiHealthManaState(meter int) (GUIHealthManaState, bool) {
 func Nox_xxx_bookInit_45B9D0() int {
 	return int(C.nox_xxx_bookInit_45B9D0())
 }
-func Sub_476E20() unsafe.Pointer {
-	return unsafe.Pointer(sub_476E20())
-}
 func Nox_xxx_wndCreateInventoryMB_465E00() unsafe.Pointer {
 	return unsafe.Pointer(nox_xxx_wndCreateInventoryMB_465E00())
 }

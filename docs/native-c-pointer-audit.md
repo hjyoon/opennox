@@ -5435,6 +5435,10 @@ The shell transitions retain DWORD slots 816408 and 1308168 and the flag-start f
 
 Typed callbacks follow the existing cursor event and native callback contract while the ABI-visible field remains in place. Strict GUI callbacks, field offsets, click and tooltip tests passed.
 
+### NPC dialog constructor, actions and rendering
+
+The dialog window preserves the stock resource, scroll links, action codes, default position and Done highlight. Native test procedures passed for full-width file and window identity, repeat, pause, and answer ordering. Both installed runs played the stock voice and two natural repeats, rejected busy duplicates, and closed with their original text and choice intact.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

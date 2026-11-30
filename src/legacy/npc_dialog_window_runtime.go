@@ -1,0 +1,158 @@
+package legacy
+
+import (
+	"image"
+	"unsafe"
+
+	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/noxnet/netmsg"
+
+	"github.com/opennox/libs/client/seat"
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/netlist"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+var npcDialogWindow *gui.Window
+var npcDialogProcC, npcDialogTooltipC unsafe.Pointer
+
+func Get_dword_5d4594_1123524() *gui.Window { return npcDialogWindow }
+func Sub_4799A0() int                       { return bool2int(createNPCDialogWindow()) }
+func Sub_479D10()                           { destroyNPCDialogWindow() }
+
+func closeNPCDialogChoice() bool {
+	win := npcDialogWindow
+	if win == nil || win.GetFlags().IsHidden() {
+		return false
+	}
+	npcDialogSendResponse(0)
+	return true
+}
+
+func createNPCDialogWindow() bool {
+	*memmap.PtrUint32(0x5D4594, 1107052) = uint32(noxcolor.RGB5551Color(240, 128, 64).Color32())
+	root := Nox_new_window_from_file("Dialog.wnd", npcDialogWindowProc)
+	npcDialogWindow = root
+	if root == nil {
+		return false
+	}
+	root.AddCleanup(func() {
+		if npcDialogWindow == root {
+			npcDialogWindow, clientUIWords.dialog_active = nil, 0
+		}
+	})
+	if npcDialogProcC != nil {
+		root.SetFunc94C(npcDialogProcC)
+	}
+	root.SetFunc93(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
+	root.SetDraw(drawNPCDialogBackground)
+	if npcDialogTooltipC != nil {
+		root.SetTooltipFunc(npcDialogTooltipC)
+	} else {
+		root.SetTooltip(func(*gui.Window, *gui.WindowData, uintptr) {})
+	}
+
+	slider, up, down := root.ChildByID(3904), root.ChildByID(3903), root.ChildByID(3902)
+	list, done := root.ChildByID(3901), root.ChildByID(3906)
+	if slider == nil || up == nil || down == nil || done == nil || list == nil || list.WidgetData == nil {
+		root.Destroy()
+		npcDialogWindow = nil
+		return false
+	}
+	data := (*gui.ScrollListBoxData)(list.WidgetData)
+	lit := Nox_xxx_gLoadImg("UISliderLit").C()
+	normal := Nox_xxx_gLoadImg("UISlider").C()
+	gui.ButtonSetImage(slider, nil, nil, normal, lit, lit)
+	slider.DrawData().Window, up.DrawData().Window, down.DrawData().Window = list, list, list
+	data.Field_9, data.Field_7, data.Field_8 = slider.C(), up.C(), down.C()
+	done.SetDraw(drawNPCDialogDone)
+	root.SetEnabled(false)
+	root.Hide()
+	clientUIWords.dialog_active = 0
+	return true
+}
+
+func npcDialogWindowProc(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	if event.EventCode() != 0x4007 {
+		return nil
+	}
+	word, _ := event.EventArgsC()
+	button := AsWindowP(alloc.PointerFromNativeWord(word))
+	return gui.RawEventResp(gui.NPCDialogProc479B00(event.EventCode(), button, npcDialogRuntime479B00()))
+}
+
+func drawNPCDialogDone(win *gui.Window, draw *gui.WindowData) int {
+	frame := byte(GetClient().GetInputSeq())
+	if !Dialogs.Sub_44D930() && frame&0x7f < 30 && frame&8 != 0 {
+		origin, size := win.GlobalPos(), win.Size()
+		drawGlowRect(int32(origin.X), int32(origin.Y), int32(size.X), int32(size.Y)-2, memmap.Int32(0x5D4594, 1107052), 4)
+	}
+	return gui.ButtonDrawNoImg(win, draw)
+}
+
+func drawNPCDialogBackground(_ *gui.Window, draw *gui.WindowData) int {
+	pos := image.Pt(int(clientDisplayStorageNative.width)-seat.DefaultWidth, int(clientDisplayStorageNative.height)-seat.DefaultHeight)
+	render := GetClient().R2()
+	render.DrawImageAt(render.GetBag().AsImage(draw.BgImageHnd), pos)
+	return 1
+}
+
+func destroyNPCDialogWindow() {
+	npcDialogWindow.Destroy()
+	npcDialogWindow, clientUIWords.dialog_active = nil, 0
+}
+
+func npcDialogRuntime479B00() gui.NPCDialogRuntime479B00 {
+	return gui.NPCDialogRuntime479B00{
+		Paused: Sub_45D9B0,
+		ClickSound: func() {
+			Nox_xxx_clientPlaySoundSpecial_452D80(sound.ID(766), 100)
+		},
+		Done: func() { closeNPCDialogChoice() },
+		Repeat: func() {
+			// Use the same native pointer slot as guiOpenNPCDialogRaw. The
+			// packed PE32 DWORD is neither this slot nor a host-width pointer.
+			file := (*byte)(*memmap.PtrPtr(0x5D4594, 1115312))
+			Dialogs.PlayFile(alloc.GoString(file), 100)
+		},
+		Answer: npcDialogSendResponse,
+	}
+}
+
+func npcDialogSendResponse(choice byte) {
+	*memmap.PtrUint8(0x5D4594, 1123516) = choice
+	packet := [3]byte{byte(netmsg.MSG_DIALOG), 2, choice}
+	GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(31), netlist.Kind0, packet[:])
+}
+
+func drawGlowRect(x, y, width, height, color, level int32) {
+	if width == 0 || height == 0 {
+		return
+	}
+	r := GetClient().R2()
+	draw := r.Data()
+	right, bottom := x+width, y+height
+	if draw.Clip() {
+		clip := draw.ClipRect()
+		if max(int(x), clip.Min.X) >= min(int(right), clip.Max.X) ||
+			max(int(y), clip.Min.Y) >= min(int(bottom), clip.Max.Y) {
+			return
+		}
+	}
+	rgb := noxrender.SplitColor(noxcolor.RGBA5551(color))
+	draw.SetColorInt54(noxrender.RGB{R: int(rgb.R), G: int(rgb.G), B: int(rgb.B)})
+	draw.SetField262(int(level))
+	line := func(x0, y0, x1, y1 int32) {
+		r.AddPoint(image.Pt(int(x0), int(y0)))
+		r.AddPoint(image.Pt(int(x1), int(y1)))
+		r.DrawParticles49ED80(64)
+	}
+	line(x, y, right-1, y)
+	line(right, y, right, bottom-1)
+	line(right, bottom, x, bottom)
+	line(x, bottom-1, x, y+1)
+}

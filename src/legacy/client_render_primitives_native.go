@@ -10,7 +10,6 @@ import "C"
 
 import (
 	"encoding/binary"
-	"image"
 	"unsafe"
 )
 
@@ -29,30 +28,7 @@ func sub_49AEA0() C.int {
 
 //export sub_49CD30
 func sub_49CD30(x, y, width, height, color, level C.int) {
-	if width == 0 || height == 0 {
-		return
-	}
-	r := GetClient().R2()
-	draw := r.Data()
-	right, bottom := x+width, y+height
-	if draw.Clip() {
-		clip := draw.ClipRect()
-		if max(int(x), clip.Min.X) >= min(int(right), clip.Max.X) ||
-			max(int(y), clip.Min.Y) >= min(int(bottom), clip.Max.Y) {
-			return
-		}
-	}
-	nox_draw_set54RGB32_434040(int32(color))
-	sub_434080(int32(level))
-	line := func(x0, y0, x1, y1 C.int) {
-		r.AddPoint(image.Pt(int(x0), int(y0)))
-		r.AddPoint(image.Pt(int(x1), int(y1)))
-		r.DrawParticles49ED80(64)
-	}
-	line(x, y, right-1, y)
-	line(right, y, right, bottom-1)
-	line(right, bottom, x, bottom)
-	line(x, bottom-1, x, y+1)
+	drawGlowRect(int32(x), int32(y), int32(width), int32(height), int32(color), int32(level))
 }
 
 //export sub_49D1C0

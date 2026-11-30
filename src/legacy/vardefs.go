@@ -35,6 +35,3 @@ func Get_nox_alloc_magicEnt_1569668() unsafe.Pointer {
 func Set_nox_alloc_magicEnt_1569668(v unsafe.Pointer) {
 	legacyPointers.magicEntityAllocator = v
 }
-func Get_dword_5d4594_1123524() *gui.Window {
-	return AsWindowP(unsafe.Pointer(npcDialogWindow))
-}

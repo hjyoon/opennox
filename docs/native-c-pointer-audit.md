@@ -5767,6 +5767,10 @@ The Go route preserves the fixed packet bounds, connection gates, friend and obj
 
 The name sign uses the original localized format, signed quest level and title buffer. The installed inventory and item description frames matched the existing image references.
 
+### Informational status, player, sign and team messages
+
+The shared route keeps the fixed bounds, variable sign strings, native localization and statuses. Client native packet tests, real opponent discovery and gameplay passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

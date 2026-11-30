@@ -324,10 +324,6 @@ func init() {
 	server.RegisterModifDefendEffect("BreakingEffect", C.nullsub_41, server.ModEffectParseFloat)
 	server.RegisterModifDefendEffect("PunctureProneEffect", C.nullsub_42, server.ModEffectParseFloat)
 
-	server.RegisterNativeModifUpdateEffect("RegenerationUpdate", C.nox_xxx_effectRegenerationNative_4E01D0, server.ModEffectParseInt,
-		func(effect *server.ModifierEff, item *server.Object) {
-			regenerationEffectCall4E01D0(effect, item)
-		})
 	noopUpdate := func(*server.ModifierEff, *server.Object) {}
 	server.RegisterNativeModifUpdateEffect("ParasiteUpdate", C.nullsub_43, server.ModEffectParseInt, noopUpdate)
 	server.RegisterNativeModifUpdateEffect("AttractionUpdate", C.nullsub_44, server.ModEffectParseInt, noopUpdate)

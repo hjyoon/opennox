@@ -21,6 +21,7 @@ import (
 const e2eRawRegenerationWaitFrames = 3600
 
 type e2eRawRegenerationFixture struct {
+	transport                   string
 	host, sword, leather, robe  *server.Object
 	robeOwner                   *server.Object
 	modifier                    *server.ModifierEff
@@ -93,8 +94,8 @@ func (f *e2eRawRegenerationFixture) validate() error {
 		}
 	}
 	facts, ok := legacy.RegenerationRawActualServices4E01D0(f.sword)
-	if !ok || facts.FPS != f.fps || facts.RegisteredUpdate != f.modifier.Update100.Fnc || facts.RawEntry == nil || facts.RawEntry == facts.RegisteredUpdate {
-		return fmt.Errorf("ordinary live frame/FPS/armor/HP services, nil observers and distinct raw C entry required")
+	if !ok || facts.FPS != f.fps || facts.RegisteredUpdate != f.modifier.Update100.Fnc || facts.RawEntry == nil || facts.RawEntry == facts.RegisteredUpdate || facts.Transport != f.transport {
+		return fmt.Errorf("ordinary live frame/FPS/armor/HP services, nil observers and distinct raw entry required")
 	}
 	return nil
 }
@@ -111,7 +112,7 @@ func (f *e2eRawRegenerationFixture) prepare() error {
 	}
 	facts, ok := legacy.RegenerationRawActualServices4E01D0(f.sword)
 	if !ok || facts.FPS == 0 || facts.RegisteredUpdate != f.modifier.Update100.Fnc {
-		return fmt.Errorf("stock registered callback and actual default raw-C services required")
+		return fmt.Errorf("stock registered callback and actual default raw services required")
 	}
 	f.modifierBefore, f.health = *f.modifier, f.host.HealthData
 	f.maximum, f.savedHP = f.health.Max, f.health.Cur
@@ -119,6 +120,7 @@ func (f *e2eRawRegenerationFixture) prepare() error {
 		return fmt.Errorf("fresh arena fixture must start at full living HP")
 	}
 	f.fps = facts.FPS
+	f.transport = facts.Transport
 	rate := uint32(f.modifier.Update100.Val)
 	f.interval = rate * f.fps / uint32(f.maximum)
 	// Warrior cannot pick up WizardRobe under the ordinary class admission.
@@ -152,7 +154,7 @@ func (f *e2eRawRegenerationFixture) prepare() error {
 	if err := f.validate(); err != nil {
 		return err
 	}
-	e2eLog.Printf("RAW REGEN C PREPARED: host=%p health=%p sword=%p leather=%p robe=%p robe-holder=%p robe-holder-type=NPC robe-max=%d robe-capacity=%d robe-weight=%d modifier=%p stock=%s rate=%d max=%d fps=%d intervals=%d/%d raw=%p registered=%p stock-active=true class-admission=ordinary original-descriptor=unchanged clocks=live services=default observers=nil earned-campaign-credit=false", f.host, f.health, f.sword, f.leather, f.robe, f.robeOwner, f.robeMaximum, f.robeOwner.CarryCapacity, f.robe.Weight, f.modifier, f.modifier.Name(), rate, f.maximum, f.fps, f.interval, f.robeInterval, facts.RawEntry, facts.RegisteredUpdate)
+	e2eLog.Printf("RAW REGEN %s PREPARED: host=%p health=%p sword=%p leather=%p robe=%p robe-holder=%p robe-holder-type=NPC robe-max=%d robe-capacity=%d robe-weight=%d modifier=%p stock=%s rate=%d max=%d fps=%d intervals=%d/%d raw=%p registered=%p stock-active=true class-admission=ordinary original-descriptor=unchanged clocks=live services=default observers=nil earned-campaign-credit=false", f.transport, f.host, f.health, f.sword, f.leather, f.robe, f.robeOwner, f.robeMaximum, f.robeOwner.CarryCapacity, f.robe.Weight, f.modifier, f.modifier.Name(), rate, f.maximum, f.fps, f.interval, f.robeInterval, facts.RawEntry, facts.RegisteredUpdate)
 	return nil
 }
 
@@ -248,8 +250,8 @@ func (f *e2eRawRegenerationFixture) run(row e2eRawRegenerationCase) error {
 			itemHealthBefore[index] = *hp
 		}
 	}
-	if !legacy.RegenerationRawActualDefaultC4E01D0(effect, item) {
-		return fmt.Errorf("actual raw public C transport or ordinary services unavailable")
+	if !legacy.RegenerationRawActualDefault4E01D0(effect, item) {
+		return fmt.Errorf("actual raw public transport or ordinary services unavailable")
 	}
 	f.calls++
 	want := healthBefore
@@ -259,7 +261,7 @@ func (f *e2eRawRegenerationFixture) run(row e2eRawRegenerationCase) error {
 	if *health != want || *otherHealth != otherHealthBefore || owner.HealthData != healthPointerBefore || (item != nil && item.InvHolder != holderBefore) ||
 		owner.Flags() != preparedFlags || owner.Frame134 != preparedFrame ||
 		noxServer.Frame() != frame || noxServer.TickRate() != f.fps || *f.modifier != f.modifierBefore {
-		return fmt.Errorf("case=%s direct C health/whole-health guards/flags/cooldown/clock/descriptor mismatch: HP=%d->%d want=%d frame=%d", row.name, before, health.Cur, want.Cur, frame)
+		return fmt.Errorf("case=%s direct raw health/whole-health guards/flags/cooldown/clock/descriptor mismatch: HP=%d->%d want=%d frame=%d", row.name, before, health.Cur, want.Cur, frame)
 	}
 	for index, obj := range []*server.Object{f.sword, f.leather, f.robe} {
 		if *obj.InitDataModifier() != attrsBefore[index] || obj.HealthData != itemHealth[index] ||
@@ -268,7 +270,7 @@ func (f *e2eRawRegenerationFixture) run(row e2eRawRegenerationCase) error {
 		}
 	}
 	f.cases++
-	e2eLog.Printf("RAW REGEN C PASS: case=%s item=%s holder=%p holder-class=%#x frame=%d fps=%d hp=%d->%d/%d positive=%t actual-public-two-pointer-C=true hp-adjust=real armor-table=real clocks=live observers=nil whole-health-guards=unchanged descriptor=unchanged prepared-inputs=true earned-campaign-credit=false", row.name, row.item, owner, uint32(owner.Class()), frame, f.fps, before, health.Cur, maximum, row.positive)
+	e2eLog.Printf("RAW REGEN %s PASS: case=%s item=%s holder=%p holder-class=%#x frame=%d fps=%d hp=%d->%d/%d positive=%t actual-public-two-pointer-%s=true hp-adjust=real armor-table=real clocks=live observers=nil whole-health-guards=unchanged descriptor=unchanged prepared-inputs=true earned-campaign-credit=false", f.transport, row.name, row.item, owner, uint32(owner.Class()), frame, f.fps, before, health.Cur, maximum, row.positive, f.transport)
 	return nil
 }
 
@@ -291,18 +293,18 @@ func (sc *e2eScenario) CheckRawRegenerationNative(name string) {
 	}
 	sc.Wait(2, name+" publish restored fixture HP")
 	sc.Screen(name + " actual raw regeneration complete")
-	sc.add(0, name+" finalize raw C diagnostic", func() {
+	sc.add(0, name+" finalize raw diagnostic", func() {
 		if err := f.validate(); err != nil {
 			e2eError(err)
 			return
 		}
 		if f.cases != 12 || f.calls != 12 || f.restores != 12 || f.health.Cur != f.savedHP || f.robeHealth.Cur != f.robeSavedHP {
-			e2eError(fmt.Errorf("all12 direct C conditions and exact fixture HP/cooldown/flags restoration required"))
+			e2eError(fmt.Errorf("all12 direct raw conditions and exact fixture HP/cooldown/flags restoration required"))
 			return
 		}
 		noxServer.DelayedDelete(f.leather)
 		noxServer.DelayedDelete(f.robe)
 		noxServer.DelayedDelete(f.robeOwner)
-		e2eLog.Printf("RAW REGEN C VERIFIED: cases=%d calls=%d positive=3 negative=9 stock-Regeneration1=active actual-stock-items=true actual-mouse-equipment=true robe-holder=actual-owned-NPC class-admission=ordinary actual-public-two-pointer-C=true native-data-above4GiB=true services=default observers=nil original-descriptor=unchanged fixture-restored=true prepared-inputs=true earned-campaign-credit=false", f.cases, f.calls)
+		e2eLog.Printf("RAW REGEN %s VERIFIED: cases=%d calls=%d positive=3 negative=9 stock-Regeneration1=active actual-stock-items=true actual-mouse-equipment=true robe-holder=actual-owned-NPC class-admission=ordinary actual-public-two-pointer-%s=true native-data-above4GiB=true services=default observers=nil original-descriptor=unchanged fixture-restored=true prepared-inputs=true earned-campaign-credit=false", f.transport, f.cases, f.calls, f.transport)
 	})
 }

@@ -1,11 +1,5 @@
 package legacy
 
-/*
-#include <stdint.h>
-#include "regeneration_raw_4e01d0.h"
-*/
-import "C"
-
 import (
 	"reflect"
 	"runtime"
@@ -27,13 +21,14 @@ type RegenerationRawProductFacts4E01D0 struct {
 	Frame, FPS, ArmorFlags uint32
 	RawEntry               unsafe.Pointer
 	RegisteredUpdate       unsafe.Pointer
+	Transport              string
 }
 
 // RegenerationRawActualServices4E01D0 reports live production facts. It
 // refuses raw-root and HP-getter observers, substituted world/armor/HP services, an old integer
 // public ABI or a missing native engine. It changes no world state.
 func RegenerationRawActualServices4E01D0(item *server.Object) (RegenerationRawProductFacts4E01D0, bool) {
-	if regenerationRawABI4E01D0() != 2 || regenerationRawEngine4E01D0 == nil ||
+	if regenerationRawProductABI4E01D0() != 2 || regenerationRawEngine4E01D0 == nil ||
 		regenerationRawObserveRead4E01D0 != nil || regenerationRawObserveCall4E01D0 != nil || regenerationRawObserveArithmetic4E01D0 != nil ||
 		server.ObserveUnitHPRead4EE780 != nil {
 		return RegenerationRawProductFacts4E01D0{}, false
@@ -56,19 +51,19 @@ func RegenerationRawActualServices4E01D0(item *server.Object) (RegenerationRawPr
 	}
 	return RegenerationRawProductFacts4E01D0{
 		Frame: srv.Frame(), FPS: srv.TickRate(), ArmorFlags: armor,
-		RawEntry:         C.nox_xxx_effectRegeneration_4E01D0,
+		RawEntry:         regenerationRawEntry4E01D0,
 		RegisteredUpdate: regenerationEffectPointerNative4E01D0(),
+		Transport:        regenerationRawTransportLabel4E01D0,
 	}, true
 }
 
-// RegenerationRawActualDefaultC4E01D0 directly transports the two native
-// pointers through the real public C entry. The root is void: callers check
-// real health effects themselves. No callback or expected result is supplied.
-func RegenerationRawActualDefaultC4E01D0(effect *server.ModifierEff, item *server.Object) bool {
+// RegenerationRawActualDefault4E01D0 calls the live standalone raw entry.
+// The root is void. Callers observe the resulting health state.
+func RegenerationRawActualDefault4E01D0(effect *server.ModifierEff, item *server.Object) bool {
 	if _, ok := RegenerationRawActualServices4E01D0(item); !ok {
 		return false
 	}
-	regenerationRawPublic4E01D0(unsafe.Pointer(effect), unsafe.Pointer(item))
+	regenerationRawDispatchPublic4E01D0(unsafe.Pointer(effect), unsafe.Pointer(item))
 	runtime.KeepAlive(effect)
 	runtime.KeepAlive(item)
 	return true

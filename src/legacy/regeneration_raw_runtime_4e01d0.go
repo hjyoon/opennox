@@ -1,29 +1,18 @@
 package legacy
 
-/*
-#include <stdint.h>
-#include "regeneration_raw_4e01d0.h"
-typedef void (*regeneration_raw_transport_fn_4e01d0)(void*,nox_object_t*);
-static uintptr_t regeneration_raw_transport_seen_4e01d0[2];
-static void regeneration_raw_transport_stub_4e01d0(void* effect,nox_object_t* item) {
- regeneration_raw_transport_seen_4e01d0[0]=(uintptr_t)effect;
- regeneration_raw_transport_seen_4e01d0[1]=(uintptr_t)item;
-}
-static void regeneration_raw_transport_control_4e01d0(void* effect,nox_object_t* item) {
- regeneration_raw_transport_fn_4e01d0 fn=regeneration_raw_transport_stub_4e01d0;
- fn(effect,item);
-}
-static uintptr_t regeneration_raw_transport_get_4e01d0(int index) {
- return regeneration_raw_transport_seen_4e01d0[index];
-}
-*/
-import "C"
-
 import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/server"
 )
+
+var regenerationRawEntryToken4E01D0 byte
+var regenerationRawEntry4E01D0 = unsafe.Pointer(&regenerationRawEntryToken4E01D0)
+var regenerationRawProductABI4E01D0 = func() int { return 2 }
+var regenerationRawTransportLabel4E01D0 = "Go"
+var regenerationRawDispatchPublic4E01D0 = func(effect, item unsafe.Pointer) {
+	regenerationRawNative4E01D0(effect, (*server.Object)(item))
+}
 
 type regenerationRawValue4E01D0 struct {
 	Pointer unsafe.Pointer
@@ -84,7 +73,7 @@ var regenerationRawObserveCall4E01D0 func(regenerationRawCall4E01D0)
 func regenerationRawCallBegin4E01D0(kind string, first, second uintptr) regenerationRawCall4E01D0 {
 	call := regenerationRawCall4E01D0{Kind: kind, Args: [2]uintptr{first, second}}
 	if kind == "regeneration" {
-		call.Function = uintptr(C.nox_xxx_effectRegeneration_4E01D0)
+		call.Function = uintptr(regenerationRawEntry4E01D0)
 	}
 	if regenerationRawObserveCall4E01D0 != nil {
 		regenerationRawObserveCall4E01D0(call)
@@ -153,24 +142,46 @@ func regenerationRawDivide4E01D0(stage int, dividend, divisor uint32) (result ui
 	return
 }
 
-// The implementation is deliberately absent during consumer preparation.
-// The later raw engine registers the same function used by its public export.
-var regenerationRawEngine4E01D0 func(effect unsafe.Pointer, item *server.Object)
+var regenerationRawEngine4E01D0 = regenerationRawNative4E01D0
 
 func regenerationRawInvoke4E01D0(public bool, effect, item unsafe.Pointer) {
 	call := regenerationRawCallBegin4E01D0("regeneration", uintptr(effect), uintptr(item))
 	if public {
-		regenerationRawPublic4E01D0(effect, item)
+		regenerationRawDispatchPublic4E01D0(effect, item)
 	} else {
 		regenerationRawEngine4E01D0(effect, (*server.Object)(item))
 	}
 	regenerationRawCallEnd4E01D0(call, 0)
 }
 
-func regenerationRawTransportControl4E01D0(effect, item unsafe.Pointer) (actual [2]uintptr) {
-	C.regeneration_raw_transport_control_4e01d0(effect, (*C.nox_object_t)(item))
-	for i := range actual {
-		actual[i] = uintptr(C.regeneration_raw_transport_get_4e01d0(C.int(i)))
+func regenerationRawNative4E01D0(effect unsafe.Pointer, item *server.Object) {
+	if item == nil {
+		return
 	}
-	return
+	owner := (*server.Object)(regenerationRawRead4E01D0(unsafe.Pointer(item), 0).Pointer)
+	if owner == nil || regenerationRawRead4E01D0(unsafe.Pointer(owner), 2).Pointer == nil {
+		return
+	}
+	frame := regenerationRawRead4E01D0(nil, 8).Word
+	last := regenerationRawRead4E01D0(unsafe.Pointer(owner), 3).Word
+	fps := regenerationRawRead4E01D0(nil, 9).Word
+	if frame-last < fps || regenerationRawRead4E01D0(unsafe.Pointer(owner), 4).Word&0x8020 != 0 {
+		return
+	}
+	maximum := regenerationRawMaximum4E01D0(owner)
+	if regenerationRawCurrent4E01D0(owner) >= maximum {
+		return
+	}
+	class := regenerationRawRead4E01D0(unsafe.Pointer(item), 1).Word
+	rate := regenerationRawRead4E01D0(effect, 5).Word
+	if class&0x02000000 != 0 && regenerationRawArmor4E01D0(item)&0x4000 != 0 {
+		rate /= 3
+	}
+	maximum = regenerationRawMaximum4E01D0(owner)
+	fps = regenerationRawRead4E01D0(nil, 9).Word
+	interval := regenerationRawDivide4E01D0(0, rate*fps, uint32(maximum))
+	frame = regenerationRawRead4E01D0(nil, 8).Word
+	if regenerationRawDivide4E01D0(1, frame, interval) == 0 {
+		regenerationRawAdjust4E01D0(owner, 1)
+	}
 }

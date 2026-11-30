@@ -1,6 +1,10 @@
 package legacy
 
-import "github.com/opennox/opennox/v1/legacy/common/alloc"
+import (
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
 
 type clientBookState struct {
 	playerWord       uintptr
@@ -33,3 +37,17 @@ var clientBookStateStorage, _ = alloc.New(clientBookState{
 })
 
 func Sub_45D9B0() int { return int(int32(clientBookStateStorage.rewardActive)) }
+
+type clientBookWindows struct {
+	list                                 *gui.Window
+	arrows                               [8]noxrender.ImageHandle
+	background, guideTabLit, spellTabLit noxrender.ImageHandle
+}
+
+type clientBookDetails struct {
+	leftArrow, rightArrow, pageIcon, reward *gui.Window
+	forward, backward                       *ImageRef
+}
+
+var bookWindowStorage, _ = alloc.New(clientBookWindows{})
+var bookDetailStorage, _ = alloc.New(clientBookDetails{})

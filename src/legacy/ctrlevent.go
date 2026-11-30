@@ -57,10 +57,6 @@ func Nox_gui_shopState() (active bool, mode, itemCount uint32) {
 	return active, uint32(cmode), uint32(ccount)
 }
 
-func Nox_client_toggleSpellbook_45AC70() {
-	C.nox_client_toggleSpellbook_45AC70()
-}
-
 func Nox_client_toggleInventory_467C60() {
 	nox_client_toggleInventory_467C60()
 }

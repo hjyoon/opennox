@@ -12,14 +12,19 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 // Share native window and image slots with the retained C book reference.
-var bookUI, _ = alloc.New(C.nox_book_ui_slots{})
+var bookUI = (*C.nox_book_ui_slots)(unsafe.Pointer(bookWindowStorage))
 
-var bookDetails, _ = alloc.New(C.nox_book_details_t{})
+var bookDetails = (*C.nox_book_details_t)(unsafe.Pointer(bookDetailStorage))
+
+var (
+	_ [unsafe.Sizeof(clientBookWindows{}) - C.sizeof_nox_book_ui_slots]struct{}
+	_ [C.sizeof_nox_book_ui_slots - unsafe.Sizeof(clientBookWindows{})]struct{}
+	_ [unsafe.Sizeof(clientBookDetails{}) - C.sizeof_nox_book_details_t]struct{}
+	_ [C.sizeof_nox_book_details_t - unsafe.Sizeof(clientBookDetails{})]struct{}
+)
 
 var bookState = (*C.nox_book_state_t)(unsafe.Pointer(clientBookStateStorage))
 

@@ -84,14 +84,8 @@ func Sub_460660() {
 	C.sub_460660()
 }
 
-func Nox_xxx_bookHideMB_45ACA0(a1 int) int {
-	return int(C.nox_xxx_bookHideMB_45ACA0(C.int(a1)))
-}
 func Sub_4AD9B0(a1 int) {
 	C.sub_4AD9B0(C.int(a1))
-}
-func Nox_xxx_bookShowMB_45AD70(a1 int) {
-	nox_xxx_bookShowMB_45AD70(C.int(a1))
 }
 
 func Get_sub_4A18E0() unsafe.Pointer {

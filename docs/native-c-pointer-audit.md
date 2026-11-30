@@ -5379,6 +5379,10 @@ The legacy carry callback and 0x467B00 use the same typed row and stack scans. T
 
 Go owns inventory open gates, animation and scroll restoration, HUD visibility, and observer state. The live observer active-word comparison and inventory mode passed native layout and original-operation tests with strict pointer checking.
 
+### Spellbook transitions and sort state
+
+The book uses typed owners for list windows, page state and the local player. The sort layout, stock name lookup, cursor capture, animation and sound retain the existing sequence. Native book tests passed for callback order, packet encoding, state and layout. The installed game opened an acquired field guide on its sorted page and closed it before opening the shop.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

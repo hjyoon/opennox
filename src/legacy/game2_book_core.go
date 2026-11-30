@@ -33,9 +33,7 @@ func bookSelectedPlayer() *nox_playerInfo {
 	return *(**nox_playerInfo)(unsafe.Pointer(&bookState.player_word))
 }
 
-func game2BookU(off uintptr) *uint32  { return memmap.PtrUint32(0x5D4594, off) }
-func game2BookID(index uint32) uint32 { return *game2BookU(1046960 + 4*uintptr(index)) }
-func game2BookClass() C.int           { return C.int(game2PlayerClass(bookSelectedPlayer())) }
+func game2BookClass() C.int { return C.int(game2PlayerClass(bookSelectedPlayer())) }
 func game2BookGameFlag(flag C.int) bool {
 	return bool(C.nox_common_gameFlags_check_40A5C0(C.uint(flag)))
 }
@@ -97,137 +95,24 @@ func nox_xxx_guiSpellSortFn_45ABC0(a, b *C.nox_cgo_const_void) C.int {
 	return C.int(compareBookEntries(id1, id2))
 }
 
-func compareBookEntries(left, right uint32) int {
-	id1, id2 := int32(left), int32(right)
-	var s1, s2 *C.wchar2_t
-	if bookState.page_mode == 1 {
-		s1 = nox_xxx_guiCreatureGetName_427240(C.int(id1))
-		s2 = nox_xxx_guiCreatureGetName_427240(C.int(id2))
-	} else if game2PlayerClass(bookSelectedPlayer()) != 0 {
-		s1 = nox_xxx_spellTitle_424930(id1)
-		s2 = nox_xxx_spellTitle_424930(id2)
-	} else {
-		s1 = nox_xxx_abilityGetName_0_425260(id1)
-		s2 = nox_xxx_abilityGetName_0_425260(id2)
-	}
-	if s1 != nil && s2 != nil {
-		return int(_nox_wcsicmp(s1, s2))
-	}
-	return 0
-}
-
 //export nox_xxx_bookSetColor_45AC40
 func nox_xxx_bookSetColor_45AC40() C.int {
 	return C.int(initBookPalette45AC40())
 }
 
 //export nox_client_toggleSpellbook_45AC70
-func nox_client_toggleSpellbook_45AC70() {
-	if C.int(wndIsShown_nox_xxx_wndIsShown_46ACC0(bookUI.list_window)) != 0 {
-		nox_xxx_bookShowMB_45AD70(0)
-	} else {
-		nox_xxx_bookHideMB_45ACA0(0)
-	}
-}
+func nox_client_toggleSpellbook_45AC70() { Nox_client_toggleSpellbook_45AC70() }
 
 //export nox_xxx_bookHideMB_45ACA0
 func nox_xxx_bookHideMB_45ACA0(animate C.int) C.int {
-	if C.int(wndIsShown_nox_xxx_wndIsShown_46ACC0(bookUI.list_window)) != 0 || bookState.reward_active == 1 {
-		return 0
-	}
-	bookState.open_requested = 0
-	C.set_dword_5d4594_3799468(1)
-	bookState.page_mode = 0
-	if bookState.guide_mode != 0 {
-		bookState.page_mode = 1
-	}
-	if nox_xxx_wndGetCaptureMain_46AE00() == bookUI.list_window {
-		nox_xxx_wndClearCaptureMain_46ADE0(bookUI.list_window)
-	}
-	game2BookHide(bookUI.list_window, 1)
-	game2BookSound(787)
-	if animate != 0 {
-		bookState.show_detail_page = 1
-		bookState.list_page = 0
-		game2BookHide(bookDetails.page_icon, 1)
-	}
-	if C.nox_xxx_bookGetSpellDnDType_477670() == 1 {
-		C.nox_xxx_bookSpellDnDclear_477660()
-	}
-	return 1
+	return C.int(Nox_xxx_bookHideMB_45ACA0(int(animate)))
 }
 
 //export nox_xxx_guiSpellSortList_45ADF0
-func nox_xxx_guiSpellSortList_45ADF0(class C.int) C.int {
-	player := bookSelectedPlayer()
-	found := C.int(0)
-	bookState.line_height = C.uint32_t(C.int(nox_xxx_guiFontHeightMB_43F320(nil)) + 2)
-	*game2BookU(1047508) = 0
-	bookState.hidden_entry_count = 0
-	perPage := uint32(2*(uint32(141)/uint32(bookState.line_height)) - 2)
-	appendID := func(id C.int) {
-		found = 1
-		n := *game2BookU(1047508)
-		*game2BookU(1046960 + 4*uintptr(n)) = uint32(id)
-		*game2BookU(1047508) = n + 1
-	}
-	known := func(id C.int, guide bool) bool {
-		if game2BookGameFlag(0x2000) && !game2BookGameFlag(4096) {
-			return true
-		}
-		if guide {
-			return player.beast_scroll_lvl[int(id)] != 0
-		}
-		return player.spell_lvl[int(id)] != 0
-	}
-	if bookState.page_mode == 1 {
-		for id := nox_xxx_bookGetFirstCreMB_427300(); id != 0; id = nox_xxx_bookGetNextCre_427320(id) {
-			if known(id, true) && nox_xxx_bookCreatureTest_4D70C0(id) != 0 {
-				appendID(id)
-			}
-		}
-	} else if class != 0 {
-		for id := C.nox_xxx_spellFirstValid_424AD0(); id != 0; id = C.nox_xxx_spellNextValid_424AF0(id) {
-			if id != 34 && nox_xxx_playerCheckSpellClass_57AEA0(class, id) == 0 && known(id, false) {
-				if game2BookSpellFlag(id, 0x15000) {
-					bookState.hidden_entry_count++
-				}
-				if !game2BookSpellFlag(id, 0x2000) {
-					appendID(id)
-				}
-			}
-		}
-	} else {
-		for id := C.nox_xxx_bookFirstKnownAbil_425330(); id != 0; id = C.nox_xxx_bookNextKnownAbil_425350(id) {
-			if known(id, false) {
-				appendID(id)
-			}
-		}
-	}
-	count := *game2BookU(1047508)
-	n := count - min(count, uint32(bookState.hidden_entry_count))
-	*game2BookU(1046940) = n/perPage + 1
-	sortLegacyQsort(unsafe.Slice(game2BookU(1046960), int(n)), func(left, right *uint32) int {
-		return compareBookEntries(*left, *right)
-	})
-	return found
-}
+func nox_xxx_guiSpellSortList_45ADF0(class C.int) C.int { return C.int(sortBookEntries(int32(class))) }
 
 //export nox_xxx_book_45B010
-func nox_xxx_book_45B010(force C.int) {
-	if C.nox_gui_xxx_check_446360() != 0 || C.sub_4AE3D0() != 0 {
-		return
-	}
-	if force != 0 || C.nox_xxx_get_57AF20() == 0 {
-		bookState.open_requested = 1
-		bookState.page_mode = 0
-		if bookState.guide_mode != 0 {
-			bookState.page_mode = 1
-		}
-		nox_xxx_wndShowModalMB_46A8C0(bookUI.list_window)
-		game2BookSound(786)
-	}
-}
+func nox_xxx_book_45B010(force C.int) { openBook(int32(force)) }
 
 //export nox_xxx_bookClickSpell_45B1F0
 func nox_xxx_bookClickSpell_45B1F0() C.int {

@@ -64,6 +64,8 @@ func setStatusHidden(win *gui.Window, hidden bool) int32 {
 	return 0
 }
 
+func Sub_445770() { destroyChatStatusIcon() }
+
 func destroyChatStatusIcon() int32 {
 	win := chatStatusIcon
 	if !GetClient().Cli().GUI.OwnsWindow(win) {

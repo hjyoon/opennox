@@ -297,11 +297,7 @@ func nox_xxx_quitDialogNo_445B30() C.int {
 func sub_445BA0() { C.sub_413A00(0) }
 
 //export sub_445C20
-func sub_445C20() {
-	if nox_xxx_wndGetFlags_46ADA0(quitMenuWindowC())&0x10 == 0 {
-		sub_445C40()
-	}
-}
+func sub_445C20() { Sub_445C20() }
 
 //export sub_445FF0
 func sub_445FF0() *C.uint32_t {

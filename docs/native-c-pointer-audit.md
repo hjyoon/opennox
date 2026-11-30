@@ -5567,6 +5567,10 @@ The shop grid retains native stride and offsets, row-first lookup, stable cell a
 
 The shared queue reset preserves original UTF-16 copying, all byte and word offsets and the native returned pointer. The retained original and public ABI matched across 405 strict clear cases.
 
+### Escape menu and objective HUD lifecycle entry points
+
+The existing Go implementations preserve visibility, sound and registry checks while supplying shared client entry points. Strict HUD, quit menu and native window tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

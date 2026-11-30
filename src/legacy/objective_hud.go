@@ -321,3 +321,6 @@ func setFlagBallHUDStatus456140(status byte) {
 	root.DrawData().BgImageHnd = noxrender.ImageHandle(Nox_xxx_gLoadImg(imageName).C())
 	setObjectiveHUDTooltip(root, tooltip, clientFlagBallSource)
 }
+
+func Sub_455A00(show int) { showCTFHUD455A00(int32(show) != 0) }
+func Sub_455F10(show int) { showFlagBallHUD455F10(int32(show) != 0) }

@@ -84,6 +84,12 @@ func showEscapeMultiplayer(menu *gui.Window) {
 	}
 }
 
+func Sub_445C20() {
+	if windowFlags46ADA0(quitMenuWindow)&int32(gui.StatusHidden) == 0 {
+		Sub_445C40()
+	}
+}
+
 func Sub_445C40() {
 	menu := quitMenuWindow
 	if menu == nil {

@@ -443,9 +443,6 @@ func Sub_49B490() {
 func Sub_4C34A0() {
 	sub_4C34A0()
 }
-func Sub_445770() {
-	C.sub_445770()
-}
 func Sub_4505E0() {
 	C.sub_4505E0()
 }
@@ -459,12 +456,6 @@ func Sub_4721A0(a1 int) {
 }
 func Sub_45D500(a1 int) {
 	C.sub_45D500(C.int(a1))
-}
-func Sub_455A00(a1 int) {
-	C.sub_455A00(C.int(a1))
-}
-func Sub_455F10(a1 int) {
-	C.sub_455F10(C.int(a1))
 }
 func Nox_xxx_mapFindPlayerStart_4F7AB0(a2 *server.Object) types.Pointf {
 	return GetServer().S().MapFindPlayerStart4F7AB0(a2)

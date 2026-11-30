@@ -107,49 +107,7 @@ func sub_454A90(w *C.nox_window, d *C.nox_window_data) C.int {
 	return 1
 }
 func g2ServerAccessEdit(edit *C.nox_window, id int) {
-	controls := unsafe.Pointer(C.sub_416630())
-	settings := C.sub_416640()
-	p := (*C.wchar2_t)(unsafe.Pointer(g2ServerEvent(edit, 16413, 0, 0)))
-	var value int32
-	if p != nil && *p != 0 {
-		value = int32(parseLegacyWideDecimal(p))
-		if value < 0 {
-			value = 0
-		}
-	}
-	switch id {
-	case 10104:
-		if p != nil {
-			copyWideString((*C.wchar2_t)(unsafe.Add(settings, 78)), p)
-		}
-	case 10126, 10128:
-		if value > 14 {
-			value = 14
-			g2ServerIntText(edit, value, ^uintptr(0))
-		}
-		b := (*byte)(unsafe.Add(controls, 1))
-		if id == 10126 {
-			*b = byte(value) | (*b & 0xF0)
-		} else {
-			*b = byte(value*16) | (*b & 0x0F)
-		}
-	case 10130:
-		*(*uint16)(unsafe.Add(controls, 5)) = uint16(value)
-	case 10132:
-		*(*uint16)(unsafe.Add(controls, 7)) = uint16(value)
-	case 10133:
-		if value < 1 {
-			value = 1
-			g2ServerIntText(edit, value, ^uintptr(0))
-		} else if value > 32 {
-			value = 32
-			g2ServerIntText(edit, value, ^uintptr(0))
-		}
-		C.nox_xxx_servSetPlrLimit_409F80(C.int(value))
-		*(*byte)(unsafe.Add(controls, 4)) = byte(value)
-	case 10136:
-		C.nox_xxx_sysopSetPass_40A610(p)
-	}
+	editServerAccessSetting(asWindow(edit), uint(id))
 }
 
 //export nox_xxx_windowAccessProc_454BA0
@@ -325,38 +283,6 @@ func sub_4557D0(destroy C.int) C.int {
 func sub_455800() *C.int {
 	refreshServerAccessUI455800()
 	return nil
-}
-
-func init() {
-	accessListRefreshUI416720 = refreshServerAccessUI455800
-}
-
-func refreshServerAccessUI455800() {
-	s := serverAccessState
-	if s.root == nil {
-		return
-	}
-	g2ServerIntText(s.wnd_10133, int32(headSettingsGetLimit409470()), 0)
-	if g2ServerGame(1) {
-		g2ServerEvent(s.wnd_10105, 16399, 0, 0)
-		g2ServerEvent(s.wnd_10109, 16399, 0, 0)
-		for p := sub4168E0Native(); p != nil; p = sub4168F0Native(p) {
-			entry := (*accessAllowed416720)(p)
-			g2ServerText(s.wnd_10109, 16397, unsafe.Pointer(&entry.Name[0]), ^uintptr(0))
-		}
-		for p := sub416900Native(); p != nil; p = sub416910Native(p) {
-			entry := (*accessBanned416720)(p)
-			if entry.Serial[0] != 0 {
-				g2ServerText(s.wnd_10105, 16397, unsafe.Pointer(&entry.Name[0]), ^uintptr(0))
-			} else {
-				buf, free := g2ServerTemp(26)
-				buf[0] = '*'
-				copyLegacyCString(buf[1:], &entry.Name[0])
-				g2ServerText(s.wnd_10105, 16397, unsafe.Pointer(&buf[0]), ^uintptr(0))
-				free()
-			}
-		}
-	}
 }
 
 //export sub_455920

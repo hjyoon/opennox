@@ -1,0 +1,174 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+const serverAccessStrings = `C:\NoxPost\src\client\Gui\ServOpts\access.c`
+
+var serverAccessClassLabels = [...]string{"WARRIOR", "WIZARD", "CONJURER"}
+
+func sizeServerAccessClassList() int32 {
+	list := serverAccessWindows.wnd_10123
+	if list == nil {
+		return 0
+	}
+	render := GetClient().R2()
+	font := render.GetFonts().AsFont(list.DrawData().FontC())
+	list.SizeVal.Y = int(4*(int32(render.FontHeight(font))+1) + 2)
+	list.EndPos.Y = list.Off.Y + list.SizeVal.Y
+	var widest int32
+	for _, label := range serverAccessClassLabels {
+		text := alloc.GoString16(loadLocalizedString(label, serverAccessStrings))
+		sz := render.GetStringSizeWrapped(font, text, 0)
+		widest = max(widest, int32(sz.X))
+	}
+	list.SizeVal.X = int(widest) + 7
+	list.EndPos.X = list.Off.X + list.SizeVal.X
+	return int32(list.EndPos.X)
+}
+
+func setServerAccessLatency(control, checkbox *gui.Window, value uint16) {
+	if value != 0xffff {
+		control.SetEnabled(true)
+		checkbox.DrawData().Field0 |= 4
+		serverOptionIntText(control, int32(value), 0)
+	}
+}
+
+func initializeServerAccessSettings() {
+	s := serverAccessWindows
+	settings := unsafe.Slice((*byte)(sub416640Native()), 109)
+	password := serverOptionChild(s.root, 10136)
+	ownedServerWindowText(password, 16414, headSettingsPass409470(), 0)
+	setServerAccessLatency(s.wnd_10130, s.wnd_10129, binary.LittleEndian.Uint16(settings[105:107]))
+	setServerAccessLatency(s.wnd_10132, s.wnd_10131, binary.LittleEndian.Uint16(settings[107:109]))
+	if int8(settings[102]) < 0 {
+		serverOptionChild(s.root, 10124).DrawData().Field0 |= 4
+	}
+	if settings[100]&0x20 != 0 {
+		s.wnd_10104.SetEnabled(true)
+		s.wnd_10103.DrawData().Field0 |= 4
+	}
+	ownedServerWindowText(s.wnd_10104, 16414, unsafe.Pointer(&settings[78]), 0)
+	if Sub_4D6F30() != 0 {
+		s.wnd_10102.SetEnabled(false)
+	} else {
+		s.wnd_10102.SetEnabled(true)
+		if settings[100]&0x10 != 0 {
+			s.wnd_10102.DrawData().Field0 = 4
+		} else {
+			serverOptionChild(s.root, 10206).SetEnabled(false)
+		}
+	}
+	serverOptionChild(s.root, 10207).DrawData().Field0 |= 4
+	s.active_list = s.wnd_10105
+	for _, label := range serverAccessClassLabels {
+		text := loadLocalizedString(label, serverAccessStrings)
+		ownedServerWindowText(s.wnd_10123, 16397, unsafe.Pointer(text), ^uintptr(0))
+	}
+	if settings[100]&0x10 != 0 {
+		s.wnd_10109.SetHidden(false)
+		s.wnd_10105.SetHidden(true)
+	}
+	if mask := settings[100]; mask != 0 {
+		if data := (*gui.ScrollListBoxData)(s.wnd_10123.WidgetData); data != nil && data.Field_12 != nil {
+			selected := unsafe.Slice(data.Field_12, 4)
+			n := 0
+			for i := range serverAccessClassLabels {
+				if mask&(1<<i) != 0 {
+					selected[n] = uint32(i)
+					n++
+					selected[n] = ^uint32(0)
+				}
+			}
+		}
+	}
+	serverOptionIntText(s.wnd_10133, int32(settings[104]), 0)
+	players := &GetServer().S().Players
+	for player := players.First(); player != nil; player = players.Next(player) {
+		if player.Index() != server.HostPlayerIndex || !noxflags.HasEngine(noxflags.EngineNoRendering) {
+			addServerAccessPlayer(&player.NameFinal[0])
+		}
+	}
+	refreshServerAccessUI455800()
+}
+
+func init() {
+	accessListRefreshUI416720 = refreshServerAccessUI455800
+}
+
+func refreshServerAccessUI455800() {
+	s := serverAccessWindows
+	if s.root == nil {
+		return
+	}
+	serverOptionIntText(s.wnd_10133, int32(headSettingsGetLimit409470()), 0)
+	if !noxflags.HasGame(noxflags.GameHost) {
+		return
+	}
+	ownedServerWindowEvent(s.wnd_10105, 16399, 0, 0)
+	ownedServerWindowEvent(s.wnd_10109, 16399, 0, 0)
+	for p := sub4168E0Native(); p != nil; p = sub4168F0Native(p) {
+		entry := (*accessAllowed416720)(p)
+		ownedServerWindowText(s.wnd_10109, 16397, unsafe.Pointer(&entry.Name[0]), ^uintptr(0))
+	}
+	for p := sub416900Native(); p != nil; p = sub416910Native(p) {
+		entry := (*accessBanned416720)(p)
+		if entry.Serial[0] != 0 {
+			ownedServerWindowText(s.wnd_10105, 16397, unsafe.Pointer(&entry.Name[0]), ^uintptr(0))
+		} else {
+			buf, free := alloc.Make([]uint16{}, 26)
+			buf[0] = '*'
+			copyLegacyCString(buf[1:], &entry.Name[0])
+			ownedServerWindowText(s.wnd_10105, 16397, unsafe.Pointer(&buf[0]), ^uintptr(0))
+			free()
+		}
+	}
+}
+
+func editServerAccessSetting(entry *gui.Window, id uint) {
+	controls := sub416630Native()
+	settings := sub416640Native()
+	text := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(entry, 16413, 0, 0)))
+	var value int32
+	if text != nil && *text != 0 {
+		value = max(0, int32(readServerOptionDecimal(text)))
+	}
+	switch id {
+	case 10104:
+		if text != nil {
+			copyLegacyWide((*uint16)(unsafe.Add(settings, 78)), text)
+		}
+	case 10126, 10128:
+		if value > 14 {
+			value = 14
+			serverOptionIntText(entry, value, ^uintptr(0))
+		}
+		limit := (*byte)(unsafe.Add(controls, 1))
+		if id == 10126 {
+			*limit = byte(value) | (*limit & 0xf0)
+		} else {
+			*limit = byte(value*16) | (*limit & 0x0f)
+		}
+	case 10130:
+		binary.LittleEndian.PutUint16(unsafe.Slice((*byte)(unsafe.Add(controls, 5)), 2), uint16(value))
+	case 10132:
+		binary.LittleEndian.PutUint16(unsafe.Slice((*byte)(unsafe.Add(controls, 7)), 2), uint16(value))
+	case 10133:
+		clamped := min(max(value, 1), 32)
+		if clamped != value {
+			serverOptionIntText(entry, clamped, ^uintptr(0))
+		}
+		headSettingsSetLimit409470(clamped)
+		*(*byte)(unsafe.Add(controls, 4)) = byte(clamped)
+	case 10136:
+		headSettingsSetPass409470(unsafe.Pointer(text))
+	}
+}

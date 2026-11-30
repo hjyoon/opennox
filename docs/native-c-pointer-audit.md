@@ -5607,6 +5607,10 @@ The tokenizer preserves the original delimiter skip, write termination, and cont
 
 The shared constructor retains native callback identities, parent and list order, row-token handling, host assignment and rename actions. The strict roster suite passed and the four installed tab screenshots matched the preceding build.
 
+### Server access controls and packed settings
+
+The Go path preserves list classes, original bounds, raw UTF-16 settings, password and player limit writes, and little-endian latency fields. The strict settings suite and installed tab screenshots passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

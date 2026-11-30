@@ -8,8 +8,6 @@ import "C"
 
 import (
 	"unsafe"
-
-	playerlib "github.com/opennox/libs/player"
 )
 
 func quickbarText(key string, line int32) *C.wchar2_t {
@@ -28,85 +26,20 @@ func nox_client_buildTrap_45E040() {
 
 //export nox_xxx_quickbarButtonBook_45F3F0
 func nox_xxx_quickbarButtonBook_45F3F0() C.int {
-	key, line := "OpenSpellbookTT", int32(905)
-	if sub_45CFC0() != 0 {
-		key, line = "CloseSpellbookTT", 901
-	}
-	nox_xxx_cursorSetTooltip_4776B0(quickbarText(key, line))
-	return 1
+	return C.int(quickbarBookTooltip())
 }
 
 //export sub_45F480
 func sub_45F480(win *C.nox_window, unusedDraw *C.nox_window_data, unusedEvent C.int) C.int {
-	if win == nil {
-		return 0
-	}
-	row, slot := uint32(win.field_92)>>16, uint32(win.field_92)&0xffff
-	if row >= 5 || slot >= 5 {
-		return 0
-	}
-	key, line := "ToolTipCastAtOther", int32(945)
-	if sub_45F500(C.int(slot), g2qExpanded(int(row))) != 0 {
-		key, line = "ToolTipCastOnMe", 941
-	}
-	nox_xxx_cursorSetTooltip_4776B0(quickbarText(key, line))
-	return 1
+	return C.int(quickbarNuggetTooltip(asWindow(win)))
 }
 
 //export sub_460070
 func sub_460070() C.int {
-	player := g2qPlayer()
-	if player == nil {
-		return 0
-	}
-	icon := quickbarControls.right
-	activate := quickbarControls.trap_activate
-	construct := quickbarControls.trap_construct
-	if icon == nil || activate == nil || construct == nil {
-		return 1
-	}
-	var asset, tooltip string
-	var line int32
-	switch asPlayerS(player).PlayerClass() {
-	case playerlib.Wizard:
-		asset, tooltip, line = "QuickBarTrap", "ToolTipLayTrap", 1544
-	case playerlib.Conjurer:
-		asset, tooltip, line = "QuickBarBomber", "ToolTipSummonBomber", 1559
-	default:
-		return 1
-	}
-	nox_xxx_wndSetIcon_46AE60(icon, nox_xxx_gLoadImg_42F970(internCStr(asset)))
-	nox_xxx_wndSetIconLit_46AEA0(icon, nox_xxx_gLoadImg_42F970(internCStr(asset+"Hit")))
-	nox_xxx_wndWddSetTooltip_46B000(&activate.draw_data, quickbarText(tooltip, line))
-	nox_xxx_wnd_46AD60(activate, 8)
-	nox_xxx_wndWddSetTooltip_46B000(&construct.draw_data, quickbarText("ToolTipTrapConstruct", line+3))
-	nox_xxx_wnd_46AD60(construct, 8)
-	nox_xxx_wndSetDrawFn_46B340(construct, nil)
-	return 1
+	return C.int(showQuickbarTrapControls())
 }
 
 //export nox_xxx_quickbarAddTrap_460EC0
 func nox_xxx_quickbarAddTrap_460EC0(show C.int) *C.uint32_t {
-	if show == 0 {
-		sub_460070()
-		return nil
-	}
-	construct := quickbarControls.trap_construct
-	icon := quickbarControls.right
-	if construct == nil || icon == nil || construct.flags&8 != 0 {
-		return (*C.uint32_t)(unsafe.Pointer(construct))
-	}
-	legacyWords.dword_5d4594_1049536 = C.uint32_t(clientDisplayStorage.height + 1)
-	source := internCStr(quickbarStringsFile)
-	var particle *C.nox_screenParticle
-	for range 50 {
-		interval := nox_common_randomIntMinMax_415FF0(4, 6, source, 2732)
-		radius := nox_common_randomIntMinMax_415FF0(3, 6, source, 2731)
-		vy := nox_common_randomIntMinMax_415FF0(-20, -5, source, 2729)
-		vx := nox_common_randomIntMinMax_415FF0(-5, 5, source, 2728)
-		y := nox_common_randomIntMinMax_415FF0(0, 20, source, 2727) + int32(icon.off_y) + 10
-		x := nox_common_randomIntMinMax_415FF0(0, 20, source, 2726) + int32(icon.off_x) + 10
-		particle = nox_client_newScreenParticle_431540(0, C.int(x), C.int(y), C.int(vx), C.int(vy), 1, C.char(radius), C.char(interval), 2, 1)
-	}
-	return (*C.uint32_t)(unsafe.Pointer(particle))
+	return (*C.uint32_t)(addQuickbarTrapControls(int32(show)))
 }

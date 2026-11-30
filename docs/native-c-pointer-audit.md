@@ -5975,6 +5975,10 @@ The shared draw functions preserve spell and ability image selection, signed tin
 
 The typed callbacks retain press and release behavior, modal guards, drag ownership, hit targets, ability readiness and talk bindings. The installed game accepted mouse drops into all three trap sets and kept the main row and reserved slots intact.
 
+### Quickbar selector, book and trap controls
+
+The control dispatch preserves native field 92, mouse event counters, tooltip and button resources, and trap unlock feedback. Installed gameplay verified set wrapping, reversed arrows and hiding and restoring the trap tray.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

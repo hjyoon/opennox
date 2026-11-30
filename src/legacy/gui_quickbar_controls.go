@@ -1,0 +1,384 @@
+package legacy
+
+import (
+	"image"
+	"unsafe"
+
+	"github.com/opennox/libs/client/keybind"
+	noxcolor "github.com/opennox/libs/color"
+	playerlib "github.com/opennox/libs/player"
+	spelllib "github.com/opennox/libs/spell"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+func quickbarBookVisible() bool {
+	win := bookWindowStorage.list
+	return win != nil && !win.GetFlags().IsHidden()
+}
+
+func setQuickbarIcons(win *gui.Window, base, lit string) {
+	draw := win.DrawData()
+	draw.BgImageHnd = Nox_xxx_gLoadImg(base).C()
+	draw.HlImageHnd = Nox_xxx_gLoadImg(lit).C()
+}
+
+func setQuickbarTooltip(win *gui.Window, key string) {
+	win.DrawData().SetTooltip(GetClient().Cli().Strings(), alloc.GoString16(quickbarLocalizedText(key)))
+}
+
+func handleQuickbarBookButton(event uint32) int32 {
+	if event >= 5 {
+		if event <= 6 {
+			return 1
+		}
+		if event == 7 {
+			Nox_client_toggleSpellbook_45AC70()
+			return 1
+		}
+	}
+	return 0
+}
+
+func quickbarNuggetSelected(slot int32, data unsafe.Pointer) int32 {
+	if w := quickbarNugget(data, slot); w != nil {
+		return int32((w.DrawData().Field0 >> 1) & 1)
+	}
+	return 0
+}
+
+func handleQuickbarNugget(win *gui.Window, event uint32) int32 {
+	if win == nil {
+		return 0
+	}
+	ri, slot := win.Field92()>>16, win.Field92()&0xffff
+	if ri >= 5 || slot >= 5 {
+		return 0
+	}
+	data := g2qExpanded(int(ri))
+	row := quickbarSelectedRow(data)
+	if row == nil {
+		return 0
+	}
+	entry := unsafe.Add(row, uintptr(8*slot))
+	spell := *g2qW(entry, 0)
+	if spell == 0 {
+		return 0
+	}
+	if event != 5 {
+		if event > 5 && event <= 7 {
+			return 1
+		}
+		return 0
+	}
+	if g2qFlags(spell, 0x200400) != 0 {
+		g2qSound(925, 100)
+	} else {
+		*g2qB(entry, 4) ^= 1
+		updateQuickbarIcon(int32(slot), data)
+		g2qSound(921, 100)
+	}
+	return 1
+}
+
+func drawQuickbarKey(win *gui.Window, _ *gui.WindowData) int {
+	if win == nil {
+		return 0
+	}
+	render := GetClient().R2()
+	text := GetClient().GetCtrlEvent().Sub_42E8E0_go(keybind.Event(win.Field92()+28), 1)
+	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
+	render.DrawString(render.GetFonts().AsFont(quickbarControlStorage.font), text, win.GlobalPos())
+	return 1
+}
+
+func handleQuickbarArrow(win *gui.Window, event uint32) int32 {
+	if win == nil {
+		return 0
+	}
+	control := win.Field92()
+	if !localQuickbarPlayerHasFlag(2) && !inGameOptionsVisible() && !inGameInputBindingsVisible() {
+		if event == 5 {
+			if control <= 2 && quickbarControlStorage.left != nil {
+				quickbarControlStorage.left.DrawData().BgImageHnd = nil
+			}
+			switch control {
+			case 0:
+				stepQuickbarRow(-1)
+			case 1:
+				stepQuickbarRow(1)
+			case 2:
+				Nox_xxx_quickBarToggle_460920()
+			case 3:
+				quickbarTrapPrev()
+			case 4:
+				quickbarTrapNext()
+			}
+			*memmap.PtrUint32(0x5D4594, 1049700) = 2
+			*memmap.PtrUint32(0x5D4594, 1049704) = control
+		} else if event <= 5 || event > 7 {
+			return 0
+		}
+	}
+	return 1
+}
+
+func drawQuickbarArrow(win *gui.Window, data *gui.WindowData) int {
+	if win == nil {
+		return 0
+	}
+	if data == nil {
+		data = win.DrawData()
+	}
+	render := GetClient().R2()
+	pos := win.GlobalPos().Add(data.ImgPtVal)
+	if memmap.Int32(0x5D4594, 1049700) <= 0 || memmap.Int32(0x5D4594, 1049704) != int32(win.Field92()) {
+		if data.BgImageHnd != nil {
+			render.DrawImageAt(render.GetBag().AsImage(data.BgImageHnd), pos)
+		}
+	} else {
+		if data.HlImageHnd != nil {
+			render.DrawImageAt(render.GetBag().AsImage(data.HlImageHnd), pos)
+		}
+		p := memmap.PtrUint32(0x5D4594, 1049700)
+		*p--
+		if *p == 0 && memmap.Uint32(0x5D4594, 1049704) <= 2 && quickbarControlStorage.left != nil {
+			draw := quickbarControlStorage.left.DrawData()
+			draw.BgImageHnd = draw.HlImageHnd
+		}
+	}
+	quickbarIconStyle(quickbarControlStorage.bookButton, int32(bool2int(quickbarBookVisible())))
+	return 1
+}
+
+func handleQuickbarTrapActivate(win *gui.Window, event, pos uint32) int32 {
+	if win == nil {
+		return 0
+	}
+	if event < 5 {
+		quickbarIconStyle(quickbarControlStorage.right, 0)
+		return 0
+	}
+	if event <= 6 {
+		return 1
+	}
+	if event != 7 {
+		quickbarIconStyle(quickbarControlStorage.right, 0)
+		return 0
+	}
+	if memmap.Uint32(0x5D4594, 1047928) != 0 {
+		if !quickbarWindowContains(win, int32(uint16(pos)), int32(pos>>16)) {
+			Nox_client_buildTrap_45E040()
+		}
+		win.Capture(false)
+		quickbarControlStorage.draggedSlot = nil
+		*memmap.PtrUint32(0x5D4594, 1047928) = 0
+		return 1
+	}
+	quickbarIconStyle(quickbarControlStorage.right, 1)
+	player := Get_dword_8531A0_2576()
+	if player == nil {
+		return 1
+	}
+	if player.PlayerClass() == playerlib.Wizard && quickbarTrapNeedsTarget() {
+		win.Capture(true)
+		quickbarControlStorage.draggedSlot = win
+		*memmap.PtrUint32(0x5D4594, 1047928) = 1
+	} else {
+		Nox_client_buildTrap_45E040()
+	}
+	return 1
+}
+
+func quickbarTrapNeedsTarget() bool {
+	row := quickbarTrapSelectedRow()
+	if row == nil {
+		return false
+	}
+	for i := 0; i < 3; i++ {
+		spell := *g2qW(row, uintptr(i*8))
+		if spell != 0 && uint32(GetServer().S().Spells.Flags(spelllib.ID(int32(spell))))&8 == 8 {
+			return true
+		}
+	}
+	return false
+}
+
+func handleQuickbarFrame(event int) int32 {
+	if event != 8 && event != 12 && event != 16 {
+		return 1
+	}
+	return 0
+}
+
+func quickbarDragModeTick() {
+	data := g2qMain()
+	if data == nil {
+		return
+	}
+	sequence := uint32(GetClient().GetInputSeq())
+	old := memmap.Uint32(0x5D4594, 1049492)
+	if quickbarControlStorage.expanded != 0 {
+		if old == sequence {
+			return
+		}
+		quickbarControlStorage.expanded = 0
+	} else {
+		if old != sequence {
+			return
+		}
+		quickbarControlStorage.expanded = 1
+	}
+	row := quickbarSelectedRow(data)
+	if row == nil {
+		return
+	}
+	for i := 0; i < 5; i++ {
+		spell := *g2qW(row, uintptr(8*i))
+		if spell != 0 && g2qFlags(spell, 0x200400) == 0 {
+			*g2qB(row, uintptr(8*i+4)) ^= 1
+			updateQuickbarIcon(int32(i), data)
+		}
+	}
+	updateQuickbarIcons(data)
+	g2qSound(921, 100)
+}
+
+func handleQuickbarTrapConstruct(win *gui.Window, event uint32) int32 {
+	if event >= 5 {
+		if event <= 6 {
+			return 1
+		}
+		if event == 7 {
+			if win != nil && !win.GetFlags().IsHidden() {
+				toggleTrapQuickbar()
+			}
+			return 1
+		}
+	}
+	return 0
+}
+
+func drawQuickbarTrapActivate(_ *gui.Window, _ *gui.WindowData) int {
+	win := quickbarControlStorage.right
+	if win == nil {
+		return 0
+	}
+	y := int32(win.Offs().Y)
+	delta := y - int32(legacyWords.dword_5d4594_1049536)
+	if delta >= 0 {
+		if delta <= 0 {
+			if uint32(legacyWords.dword_5d4594_1049536) > uint32(clientDisplayStorageNative.height) {
+				showQuickbarTrapControls()
+				legacyWords.dword_5d4594_1049536 = legacyUint32(clientDisplayStorageNative.height - 74)
+			}
+		} else {
+			win.SetPos(image.Pt(win.Offs().X, int(y-1)))
+		}
+	} else {
+		win.SetPos(image.Pt(win.Offs().X, int(y+1)))
+	}
+	return 1
+}
+
+func quickbarTrapNext() {
+	p := memmap.PtrUint8(0x5D4594, 1048140)
+	if *p == 2 {
+		*p = 0
+	} else {
+		*p++
+	}
+	g2qTrapMirror()
+	g2qSound(798, 100)
+}
+
+func quickbarTrapPrev() {
+	p := memmap.PtrUint8(0x5D4594, 1048140)
+	if *p != 0 {
+		*p--
+	} else {
+		*p = 2
+	}
+	g2qTrapMirror()
+	g2qSound(798, 100)
+}
+
+func quickbarBookTooltip() int32 {
+	key := "OpenSpellbookTT"
+	if quickbarBookVisible() {
+		key = "CloseSpellbookTT"
+	}
+	setCursorTooltipWide(quickbarLocalizedText(key))
+	return 1
+}
+
+func quickbarNuggetTooltip(win *gui.Window) int32 {
+	if win == nil {
+		return 0
+	}
+	row, slot := win.Field92()>>16, win.Field92()&0xffff
+	if row >= 5 || slot >= 5 {
+		return 0
+	}
+	key := "ToolTipCastAtOther"
+	if quickbarNuggetSelected(int32(slot), g2qExpanded(int(row))) != 0 {
+		key = "ToolTipCastOnMe"
+	}
+	setCursorTooltipWide(quickbarLocalizedText(key))
+	return 1
+}
+
+func showQuickbarTrapControls() int32 {
+	player := Get_dword_8531A0_2576()
+	if player == nil {
+		return 0
+	}
+	icon := quickbarControlStorage.right
+	activate := quickbarControlStorage.trapActivate
+	construct := quickbarControlStorage.trapConstruct
+	if icon == nil || activate == nil || construct == nil {
+		return 1
+	}
+	var asset, tooltip string
+	switch player.PlayerClass() {
+	case playerlib.Wizard:
+		asset, tooltip = "QuickBarTrap", "ToolTipLayTrap"
+	case playerlib.Conjurer:
+		asset, tooltip = "QuickBarBomber", "ToolTipSummonBomber"
+	default:
+		return 1
+	}
+	setQuickbarIcons(icon, asset, asset+"Hit")
+	setQuickbarTooltip(activate, tooltip)
+	activate.Flags |= 8
+	setQuickbarTooltip(construct, "ToolTipTrapConstruct")
+	construct.Flags |= 8
+	construct.SetDraw(nil)
+	return 1
+}
+
+func addQuickbarTrapControls(show int32) unsafe.Pointer {
+	if show == 0 {
+		showQuickbarTrapControls()
+		return nil
+	}
+	construct := quickbarControlStorage.trapConstruct
+	icon := quickbarControlStorage.right
+	if construct == nil || icon == nil || construct.Flags&8 != 0 {
+		return construct.C()
+	}
+	legacyWords.dword_5d4594_1049536 = legacyUint32(clientDisplayStorageNative.height + 1)
+	var particle *Nox_screenParticle
+	for range 50 {
+		interval := commonRandomIntMinMax(4, 6)
+		radius := commonRandomIntMinMax(3, 6)
+		vy := commonRandomIntMinMax(-20, -5)
+		vx := commonRandomIntMinMax(-5, 5)
+		y := commonRandomIntMinMax(0, 20) + int32(icon.Offs().Y) + 10
+		x := commonRandomIntMinMax(0, 20) + int32(icon.Offs().X) + 10
+		particle = newScreenParticle(0, x, y, vx, vy, 1, byte(radius), byte(interval), 2, 1)
+	}
+	return unsafe.Pointer(particle)
+}

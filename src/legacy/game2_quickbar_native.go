@@ -245,197 +245,47 @@ func sub_45F390(a, b unsafe.Pointer, sa, sb C.int) {
 
 //export nox_xxx_quickbarButtonBookWnd_45F450
 func nox_xxx_quickbarButtonBookWnd_45F450(unused1 *C.nox_window, event C.uint) C.int {
-	if event >= 5 {
-		if event <= 6 {
-			return 1
-		}
-		if event == 7 {
-			C.nox_client_toggleSpellbook_45AC70()
-			return 1
-		}
-	}
-	return 0
+	return C.int(handleQuickbarBookButton(uint32(event)))
 }
 
 //export sub_45F500
 func sub_45F500(slot C.int, data unsafe.Pointer) C.int {
-	if w := nox_quickbar_nugget(data, slot); w != nil {
-		return C.int((w.draw_data.field_0 >> 1) & 1)
-	}
-	return 0
+	return C.int(quickbarNuggetSelected(int32(slot), data))
 }
 
 //export sub_45F520
 func sub_45F520(win *C.nox_window, event C.uint) C.int {
-	if win == nil {
-		return 0
-	}
-	ri, slot := uint32(win.field_92)>>16, uint32(win.field_92)&0xffff
-	if ri >= 5 || slot >= 5 {
-		return 0
-	}
-	data := g2qExpanded(int(ri))
-	row := g2qRow(data)
-	if row == nil {
-		return 0
-	}
-	entry := unsafe.Add(row, uintptr(8*slot))
-	spell := *g2qW(entry, 0)
-	if spell == 0 {
-		return 0
-	}
-	if event != 5 {
-		if event > 5 && event <= 7 {
-			return 1
-		}
-		return 0
-	}
-	if g2qFlags(spell, 0x200400) != 0 {
-		g2qSound(925, 100)
-	} else {
-		*g2qB(entry, 4) ^= 1
-		nox_xxx_updateSpellIconDir_45DE10(C.int(slot), data)
-		g2qSound(921, 100)
-	}
-	return 1
+	return C.int(handleQuickbarNugget(asWindow(win), uint32(event)))
 }
 
 //export sub_45F5D0
 func sub_45F5D0(win *C.nox_window, unused1 *C.nox_window_data) C.int {
-	if win == nil {
-		return 0
-	}
-	var x, y C.uint
-	nox_client_wndGetPosition_46AA60(win, &x, &y)
-	if text := C.sub_42E8E0(C.int(win.field_92+28), 1); text != nil {
-		nox_xxx_drawSetTextColor_434390(int32(renderPalette.white))
-		nox_xxx_drawString_43F6E0(quickbarControls.font, (*C.wchar2_t)(unsafe.Pointer(text)), int32(x), int32(y))
-	}
-	return 1
+	return C.int(drawQuickbarKey(asWindow(win), nil))
 }
 
 //export nox_xxx_quickbarTrapUpDownProc_45F630
 func nox_xxx_quickbarTrapUpDownProc_45F630(win *C.nox_window, event C.uint) C.int {
-	if win == nil {
-		return 0
-	}
-	control := uint32(win.field_92)
-	if C.nox_client_localPlayerHasFlags30(2) == 0 && C.sub_4AE3D0() == 0 {
-		if event == 5 {
-			if control <= 2 && quickbarControls.left != nil {
-				quickbarControls.left.draw_data.bg_image = nil
-			}
-			switch control {
-			case 0:
-				nox_client_spellSetPrev_460540()
-			case 1:
-				nox_client_spellSetNext_4604F0()
-			case 2:
-				sub_460920()
-			case 3:
-				nox_client_trapSetPrev_4603F0()
-			case 4:
-				nox_client_trapSetNext_4603A0()
-			}
-			*memmap.PtrUint32(0x5D4594, 1049700) = 2
-			*memmap.PtrUint32(0x5D4594, 1049704) = control
-		} else if event <= 5 || event > 7 {
-			return 0
-		}
-	}
-	return 1
+	return C.int(handleQuickbarArrow(asWindow(win), uint32(event)))
 }
 
 //export nox_xxx_quickbarTrapUpDownDraw_45F6F0
 func nox_xxx_quickbarTrapUpDownDraw_45F6F0(win *C.nox_window, data *C.nox_window_data) C.int {
-	if win == nil {
-		return 0
-	}
-	if data == nil {
-		data = &win.draw_data
-	}
-	var x, y C.uint
-	nox_client_wndGetPosition_46AA60(win, &x, &y)
-	dx, dy := C.int(int32(x)+int32(data.img_px)), C.int(int32(y)+int32(data.img_py))
-	if memmap.Int32(0x5D4594, 1049700) <= 0 || memmap.Int32(0x5D4594, 1049704) != int32(win.field_92) {
-		if data.bg_image != nil {
-			nox_client_drawImageAt_47D2C0((*C.nox_video_bag_image_t)(data.bg_image), int32(dx), int32(dy))
-		}
-	} else {
-		if data.hl_image != nil {
-			nox_client_drawImageAt_47D2C0((*C.nox_video_bag_image_t)(data.hl_image), int32(dx), int32(dy))
-		}
-		p := memmap.PtrUint32(0x5D4594, 1049700)
-		*p--
-		if *p == 0 && memmap.Uint32(0x5D4594, 1049704) <= 2 && quickbarControls.left != nil {
-			quickbarControls.left.draw_data.bg_image = quickbarControls.left.draw_data.hl_image
-		}
-	}
-	g2qStyle(quickbarControls.book_button, int32(C.sub_45CFC0()))
-	return 1
+	return C.int(drawQuickbarArrow(asWindow(win), asWindowData(data)))
 }
 
 //export nox_xxx_quickbarTrapButtonProc_45F7A0
 func nox_xxx_quickbarTrapButtonProc_45F7A0(win *C.nox_window, event, pos C.uint) C.int {
-	if win == nil {
-		return 0
-	}
-	if event < 5 {
-		g2qStyle(quickbarControls.right, 0)
-		return 0
-	}
-	if event <= 6 {
-		return 1
-	}
-	if event != 7 {
-		g2qStyle(quickbarControls.right, 0)
-		return 0
-	}
-	if memmap.Uint32(0x5D4594, 1047928) != 0 {
-		if !bool(nox_xxx_wndPointInWnd_46AAB0(win, C.int(uint16(pos)), C.int(uint32(pos)>>16))) {
-			nox_client_buildTrap_45E040()
-		}
-		nox_xxx_wndClearCaptureMain_46ADE0(win)
-		quickbarControls.dragged_slot = nil
-		*memmap.PtrUint32(0x5D4594, 1047928) = 0
-		return 1
-	}
-	g2qStyle(quickbarControls.right, 1)
-	player := g2qPlayer()
-	if player == nil {
-		return 1
-	}
-	if game2PlayerClass(player) == 1 && sub_45F890() != 0 {
-		nox_xxx_wndSetCaptureMain_46ADC0(win)
-		quickbarControls.dragged_slot = win
-		*memmap.PtrUint32(0x5D4594, 1047928) = 1
-	} else {
-		nox_client_buildTrap_45E040()
-	}
-	return 1
+	return C.int(handleQuickbarTrapActivate(asWindow(win), uint32(event), uint32(pos)))
 }
 
 //export sub_45F890
 func sub_45F890() C.int {
-	row := unsafe.Pointer(nox_quickbar_trap_selected_row())
-	if row == nil {
-		return 0
-	}
-	for i := 0; i < 3; i++ {
-		spell := *g2qW(row, uintptr(i*8))
-		if spell != 0 && uint32(C.nox_xxx_spellFlags_424A70(C.int(spell)))&8 == 8 {
-			return 1
-		}
-	}
-	return 0
+	return C.int(bool2int(quickbarTrapNeedsTarget()))
 }
 
 //export nox_xxx_quickbar_45F8D0
 func nox_xxx_quickbar_45F8D0(unused1 *C.nox_window, event C.int, unused2 C.uintptr_t, unused3 C.uintptr_t) C.int {
-	if event != 8 && event != 12 && event != 16 {
-		return 1
-	}
-	return 0
+	return C.int(handleQuickbarFrame(int(event)))
 }
 
 //export sub_45F8F0
@@ -443,75 +293,17 @@ func sub_45F8F0() C.int { sub_45F900(); return 1 }
 
 //export sub_45F900
 func sub_45F900() {
-	data := g2qMain()
-	if data == nil {
-		return
-	}
-	sequence := uint32(C.nox_xxx_bookGet_430B40_get_mouse_prev_seq())
-	old := memmap.Uint32(0x5D4594, 1049492)
-	if quickbarControls.expanded != 0 {
-		if old == sequence {
-			return
-		}
-		quickbarControls.expanded = 0
-	} else {
-		if old != sequence {
-			return
-		}
-		quickbarControls.expanded = 1
-	}
-	row := g2qRow(data)
-	if row == nil {
-		return
-	}
-	for i := 0; i < 5; i++ {
-		spell := *g2qW(row, uintptr(8*i))
-		if spell != 0 && g2qFlags(spell, 0x200400) == 0 {
-			*g2qB(row, uintptr(8*i+4)) ^= 1
-			nox_xxx_updateSpellIconDir_45DE10(C.int(i), data)
-		}
-	}
-	nox_xxx_updateSpellIcons_45DDF0(data)
-	g2qSound(921, 100)
+	quickbarDragModeTick()
 }
 
 //export nox_xxx_quickbarTrapProc_45FB90
 func nox_xxx_quickbarTrapProc_45FB90(win *C.nox_window, event C.uint, unused1 C.uintptr_t, unused2 C.uintptr_t) C.int {
-	if event >= 5 {
-		if event <= 6 {
-			return 1
-		}
-		if event == 7 {
-			if win != nil && C.int(wndIsShown_nox_xxx_wndIsShown_46ACC0(win)) == 0 {
-				sub_461060()
-			}
-			return 1
-		}
-	}
-	return 0
+	return C.int(handleQuickbarTrapConstruct(asWindow(win), uint32(event)))
 }
 
 //export nox_xxx_quickbarDrawFn_460000
 func nox_xxx_quickbarDrawFn_460000(unused1 *C.nox_window, unused2 *C.nox_window_data) C.int {
-	win := quickbarControls.right
-	if win == nil {
-		return 0
-	}
-	y := int32(win.off_y)
-	delta := y - int32(legacyWords.dword_5d4594_1049536)
-	if delta >= 0 {
-		if delta <= 0 {
-			if uint32(legacyWords.dword_5d4594_1049536) > uint32(clientDisplayStorage.height) {
-				sub_460070()
-				legacyWords.dword_5d4594_1049536 = C.uint32_t(clientDisplayStorage.height - 74)
-			}
-		} else {
-			nox_window_setPos_46A9B0(win, int32(win.off_x), int32(y-1))
-		}
-	} else {
-		nox_window_setPos_46A9B0(win, int32(win.off_x), int32(y+1))
-	}
-	return 1
+	return C.int(drawQuickbarTrapActivate(nil, nil))
 }
 
 //export nox_xxx_quickBarInitWindow_4601F0
@@ -559,26 +351,12 @@ func sub_460380() unsafe.Pointer {
 
 //export nox_client_trapSetNext_4603A0
 func nox_client_trapSetNext_4603A0() {
-	p := memmap.PtrUint8(0x5D4594, 1048140)
-	if *p == 2 {
-		*p = 0
-	} else {
-		*p++
-	}
-	g2qTrapMirror()
-	g2qSound(798, 100)
+	quickbarTrapNext()
 }
 
 //export nox_client_trapSetPrev_4603F0
 func nox_client_trapSetPrev_4603F0() {
-	p := memmap.PtrUint8(0x5D4594, 1048140)
-	if *p != 0 {
-		*p--
-	} else {
-		*p = 2
-	}
-	g2qTrapMirror()
-	g2qSound(798, 100)
+	quickbarTrapPrev()
 }
 
 //export nox_client_trapSetSelect_4604B0

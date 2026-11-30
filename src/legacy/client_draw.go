@@ -62,10 +62,6 @@ func Sub_470DE0() {
 	C.sub_470DE0()
 }
 
-func Nox_xxx_clientEnumHover_476FA0() {
-	nox_xxx_clientEnumHover_476FA0()
-}
-
 func Nox_xxx_makeRayLightningParticles_49BDD0(from, to image.Point) {
 	first := C.int2{field_0: C.int(from.X), field_4: C.int(from.Y)}
 	last := C.int2{field_0: C.int(to.X), field_4: C.int(to.Y)}

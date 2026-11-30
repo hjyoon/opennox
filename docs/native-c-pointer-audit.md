@@ -5411,6 +5411,10 @@ The typed client pickup entry retains the Gold and Quest Gold type cache, capaci
 
 The typed hit path uses the original inclusive edges and hidden-child filter. Japanese and Korean character input keeps the same focused entry dispatch. The native GUI suites and installed mouse interactions passed with the shared window pointers.
 
+### Client hover and glyph access
+
+The game cursor retains its original sprite class and body geometry gates, depth comparisons, Polyp and Glyph cache, and selection order. The tooltip buffer still truncates UTF-16 data at 255 units and stops at NUL. Strict pointer and GUI tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

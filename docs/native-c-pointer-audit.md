@@ -5547,6 +5547,10 @@ The release path uses the same typed records with compile-time native layout che
 
 The shared entry points retain signed coordinate and lifetime widths, raw byte payloads and sight, decay and update list order. Native allocation and list tests passed with full-width drawables.
 
+### Server option frame and tab ordering
+
+The Go callback preserves signed inclusive dropdown bounds, Escape press handling, and sibling tab order. The strict native suite and installed server option and objective mode scenarios passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

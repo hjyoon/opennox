@@ -1,0 +1,71 @@
+package legacy
+
+import (
+	"github.com/opennox/libs/client/keybind"
+
+	"github.com/opennox/opennox/v1/client/gui"
+)
+
+func drawServerOptionsFrame(win *gui.Window, _ *gui.WindowData) int {
+	cli := GetClient()
+	mouse := cli.GetMousePos()
+	pos, size := win.GlobalPos(), win.Size()
+	cli.R2().DrawRectFilledAlpha(int(int32(pos.X)), int(int32(pos.Y)+25), int(int32(size.X)), int(int32(size.Y)-25))
+	modes := serverOptionChild(serverWindows.options, 10120)
+	if modes != nil && !modes.GetFlags().IsHidden() {
+		pos, size := modes.GlobalPos(), modes.Size()
+		x, y := int32(mouse.X), int32(mouse.Y)
+		left, top := int32(pos.X), int32(pos.Y)
+		if x < left || x > left+int32(size.X) || y < top || y > top+int32(size.Y) {
+			modes.Capture(false)
+			modes.SetHidden(true)
+		}
+	}
+	return 1
+}
+
+func serverOptionWindowKey(event int, key, state uintptr) int {
+	if event == (gui.WindowKeyPress{}).EventCode() {
+		if key != uintptr(keybind.KeyEsc) {
+			return 0
+		}
+		if state == 2 {
+			Nox_xxx_clientPlaySoundSpecial_452D80(231, 100)
+			closeServerOptionsWindow(false)
+		}
+	}
+	return 1
+}
+
+func orderServerOptionTabs(id int32) int {
+	root := serverWindows.options
+	if root == nil {
+		return 0
+	}
+	selected := serverOptionChild(root, uint(id))
+	if selected == nil || selected.Parent() == nil {
+		return 0
+	}
+	parent := selected.Parent()
+	var firstID, secondID int32
+	switch id {
+	case 10161:
+		firstID, secondID = 10163, 10162
+	case 10162:
+		firstID, secondID = 10163, 10161
+	case 10163:
+		firstID, secondID = 10162, 10161
+	default:
+		return 0
+	}
+	first, second := serverOptionChild(root, uint(firstID)), serverOptionChild(root, uint(secondID))
+	if first == nil || second == nil {
+		return 0
+	}
+	first.SetParent(nil)
+	first.SetParent(parent)
+	second.SetParent(nil)
+	second.SetParent(parent)
+	selected.SetParent(nil)
+	return selected.SetParent(parent)
+}

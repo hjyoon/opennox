@@ -38,30 +38,12 @@ func sub_457F30(value C.int) C.int {
 
 //export nox_xxx_windowServerOptionsDrawProc_458500
 func nox_xxx_windowServerOptionsDrawProc_458500(w *C.nox_window, unused1 C.int) C.int {
-	pos := C.nox_client_getMousePos_4309F0()
-	var x, y C.uint
-	nox_client_wndGetPosition_46AA60(w, &x, &y)
-	nox_client_drawRectFilledAlpha_49CF10(int32(x), int32(C.int(y)+25), int32(w.width), int32(C.int(w.height)-25))
-	v := g2ServerChild(serverSharedWindows.options, 10120)
-	if C.int(wndIsShown_nox_xxx_wndIsShown_46ACC0(v)) == 0 && !bool(nox_xxx_wndPointInWnd_46AAB0(v, pos.x, pos.y)) {
-		nox_xxx_wndClearCaptureMain_46ADE0(v)
-		g2ServerHidden(v, true)
-	}
-	return 1
+	return C.int(drawServerOptionsFrame(asWindow(w), nil))
 }
 
 //export nox_xxx_guiServerOptionsProc_458590
 func nox_xxx_guiServerOptionsProc_458590(unused1 *C.nox_window, event C.int, a, b C.uintptr_t) C.int {
-	if event == 21 {
-		if a != 1 {
-			return 0
-		}
-		if b == 2 {
-			nox_xxx_clientPlaySoundSpecial_452D80(231, 100)
-			nox_xxx_guiServerOptionsHide_4597E0(0)
-		}
-	}
-	return 1
+	return C.int(serverOptionWindowKey(int(event), uintptr(a), uintptr(b)))
 }
 
 //export sub_459150
@@ -130,40 +112,7 @@ func sub_4593B0(tab C.int) C.int {
 }
 
 //export sub_459560
-func sub_459560(id C.int) C.int {
-	root := serverSharedWindows.options
-	if root == nil {
-		return 0
-	}
-	selected := g2ServerChild(root, int(id))
-	if selected == nil || selected.parent == nil {
-		return 0
-	}
-	parent := selected.parent
-	var first, second *C.nox_window
-	switch id {
-	case 10161:
-		first = g2ServerChild(root, 10163)
-		second = g2ServerChild(root, 10162)
-	case 10162:
-		first = g2ServerChild(root, 10163)
-		second = g2ServerChild(root, 10161)
-	case 10163:
-		first = g2ServerChild(root, 10162)
-		second = g2ServerChild(root, 10161)
-	default:
-		return 0
-	}
-	if first == nil || second == nil {
-		return 0
-	}
-	sub_46B120(first, nil)
-	sub_46B120(first, parent)
-	sub_46B120(second, nil)
-	sub_46B120(second, parent)
-	sub_46B120(selected, nil)
-	return C.int(sub_46B120(selected, parent))
-}
+func sub_459560(id C.int) C.int { return C.int(orderServerOptionTabs(int32(id))) }
 
 //export sub_459700
 func sub_459700() C.int { return C.int(resetSelectedServerRules()) }

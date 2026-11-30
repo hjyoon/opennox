@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"image"
 	"slices"
 	"strconv"
 	"strings"
@@ -124,7 +123,7 @@ func (st *westwoodLobbyScreen) show() bool {
 	st.revision = ^uint64(0)
 	st.lastLine = 0
 	st.setChannelTitle()
-	st.anim = gui.NewAnim(root, image.Point{}, image.Pt(0, -480), image.Pt(0, 20), image.Pt(0, -40))
+	st.anim = nox_gui_makeAnimation(root, 0, 0, 0, -480, 0, 20, 0, -40)
 	st.anim.StateID = westwoodLobbyState
 	noxClient.GameAddStateCode(westwoodLobbyState)
 	guiOptsBack.Hide()

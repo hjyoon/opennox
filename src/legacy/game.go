@@ -414,10 +414,6 @@ func Sub_4BFD10() {
 	C.sub_4BFD10()
 }
 
-func Sub_465DE0(a1 int) {
-	sub_465DE0(C.int(a1))
-}
-
 func Sub_4721A0(a1 int) {
 	C.sub_4721A0(C.int(a1))
 }

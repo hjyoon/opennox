@@ -5763,6 +5763,10 @@ The Go dispatcher preserves 7 and 11-byte consumption, in-place netcode normaliz
 
 The Go route preserves the fixed packet bounds, connection gates, friend and objective state, light update, sysop message and respawn. Native packet tests and real remote play passed.
 
+### Inventory title and quest level
+
+The name sign uses the original localized format, signed quest level and title buffer. The installed inventory and item description frames matched the existing image references.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

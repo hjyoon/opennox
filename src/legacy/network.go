@@ -208,9 +208,6 @@ func nox_xxx_netOnPacketRecvCli_48EA70_switch(player, op C.int, data *C.uchar, s
 	packet := unsafe.Slice((*byte)(unsafe.Pointer(data)), int(size))
 	return C.int(Nox_xxx_netOnPacketRecvCli_48EA70_switch(ntype.PlayerInd(player), netmsg.Op(op), packet))
 }
-func Nox_xxx_j_inventoryNameSignInit_467460() int {
-	return int(nox_xxx_j_inventoryNameSignInit_467460())
-}
 
 //export sub_4DDE10
 func sub_4DDE10(recipient C.int, player *nox_playerInfo) {

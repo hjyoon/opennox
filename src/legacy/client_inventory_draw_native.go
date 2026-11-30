@@ -39,10 +39,7 @@ func sub_465D50_draw(win *C.nox_window) C.int {
 }
 
 //export sub_465DE0
-func sub_465DE0(value C.int) C.int {
-	legacyWords.dword_5d4594_1049844 = C.uint32_t(value)
-	return nox_xxx_j_inventoryNameSignInit_467460()
-}
+func sub_465DE0(value C.int) C.int { return C.int(updateInventoryPlayerLevel(int32(value))) }
 
 //export nox_xxx_movEax1Sub_4661C0
 func nox_xxx_movEax1Sub_4661C0(win *C.nox_window, data unsafe.Pointer) C.int { return 1 }

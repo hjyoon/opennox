@@ -8,7 +8,6 @@ package legacy
 import "C"
 
 import (
-	"strconv"
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -159,30 +158,7 @@ func sub_466E20(id *C.uint32_t) C.int {
 
 //export nox_xxx_inventoryNameSignInit_4671E0
 func nox_xxx_inventoryNameSignInit_4671E0() C.int {
-	title := (*wchar2_t)(memmap.PtrOff(0x5D4594, 1062588))
-	copyWideString(title, (*wchar2_t)(memmap.PtrOff(0x5D4594, 1063676)))
-	player := Get_dword_8531A0_2576()
-	var level int32
-	if noxflags.HasGame(noxflags.GameModeQuest) || nox_xxx_isQuest_4D6F50() != 0 || sub_4D6F70() != 0 {
-		level = min(int32(legacyWords.dword_5d4594_1049844), C.NOX_PLAYER_MAX_LEVEL)
-	} else {
-		if player == nil {
-			return 0
-		}
-		level = int32(player.Level)
-	}
-	if player != nil {
-		names := [...]string{"Warrior", "Wizard", "Conjurer"}
-		class := int(player.PlayerClass())
-		if class < len(names) {
-			key := "experience:" + names[class] + strconv.Itoa(int(level))
-			levelName := clientInventoryString(key, 4763)
-			format := clientInventoryString("ElaborateNameFormat", 4761)
-			name := (*wchar2_t)(unsafe.Pointer(&player.NameFinal[0]))
-			return formatFixedWide(title, format, formatValue{text: unsafe.Pointer(name)}, formatValue{text: unsafe.Pointer(levelName)})
-		}
-	}
-	return C.int(level)
+	return C.int(Nox_xxx_j_inventoryNameSignInit_467460())
 }
 
 //export sub_467750

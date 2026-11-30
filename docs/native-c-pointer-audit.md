@@ -5527,6 +5527,10 @@ The shared destroy path preserves the registry check and rejection of windows ow
 
 The typed handlers preserve the raw selections, short mode mask, native widget notifications and rule file reset order. The strict option fixtures and installed server option and objective mode scenarios passed.
 
+### Server option apply and team confirmation
+
+The Go path preserves the signed mode check, team default indices, rule reloads and map application. The strict suite passed, including the native selected-map apply test. The installed host also applied the actual options and entered its match.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -26,39 +26,7 @@ func serverOptionsListChanged(window *nox_window, row uintptr) {
 	changeServerOptionList(asWindow(window), row)
 }
 
-func serverOptionsApply() {
-	record := C.nox_xxx_cliGamedataGet_416590(1)
-	game2ServerApply459AA0(unsafe.Pointer(record))
-	sub_4165F0(1, 0)
-	count := int(nox_xxx_getTeamCounter_417DD0())
-	root := serverSharedWindows.options
-	if noxflags.HasGame(noxflags.GameModeChat) {
-		mode := (*server.Settings2)(unsafe.Pointer(record)).Field52
-		lastLine := 0
-		if mode&uint16(noxflags.GameModeCTF|noxflags.GameModeFlagBall) != 0 {
-			if int16(mode) >= 0 && count < 2 {
-				message := g2ServerLoad("NeedTeams", serverOptionsStringsFile, 1363)
-				title := serverOptionsText(1046560)
-				nox_xxx_dialogMsgBoxCreate_449A10(root, title, message, 56, unsafe.Pointer(C.sub_459150), nil)
-				C.sub_44A360(1)
-				return
-			}
-			if count > 2 {
-				lastLine = 1371
-			}
-		} else if noxflags.HasGame(noxflags.GameModeKOTR) && bool(nox_xxx_CheckGameplayFlags_417DA0(4)) && count > 2 {
-			lastLine = 1384
-		}
-		if lastLine != 0 {
-			message := g2ServerLoad("TooManyTeams", serverOptionsStringsFile, lastLine)
-			title := g2ServerLoad("Notice", serverOptionsStringsFile, lastLine-1)
-			nox_xxx_dialogMsgBoxCreate_449A10(root, title, message, 33, nil, nil)
-			C.sub_44A360(1)
-			return
-		}
-	}
-	sub_459150()
-}
+func serverOptionsApply() { applyServerOptionsFromWindow() }
 
 func serverOptionsSwitchTab(window *nox_window, showTeams bool) {
 	root := serverSharedWindows.options

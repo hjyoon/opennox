@@ -578,6 +578,8 @@ func (t *Team) C() unsafe.Pointer {
 	return unsafe.Pointer(t)
 }
 
+func (t *Team) SetDefaultIndex(index byte) { t.ind = index }
+
 func (t *Team) Name() string {
 	return alloc.GoString16S(t.name[:])
 }

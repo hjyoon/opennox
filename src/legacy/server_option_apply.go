@@ -1,0 +1,124 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func loadSelectedMapRules(filename string) bool {
+	if len(filename) < 4 {
+		return false
+	}
+	path := "maps\\" + filename[:len(filename)-4] + "\\" + filename
+	return loadMapRules4D0550(path, readMapRuleFile4D0670)
+}
+
+func finishServerOptionApply() int8 {
+	draft := (*server.Settings2)(sub4165B0Native())
+	if draft.Field52&uint16(noxflags.GameModeCTF|noxflags.GameModeFlagBall) != 0 {
+		for i := uint8(GetServer().S().Teams.Count()); i < 2; i++ {
+			team := GetServer().S().Teams.Create(0)
+			which := byte(1)
+			if i != 0 {
+				which = 2
+			}
+			var source *uint16
+			var kind uint32
+			if sub40A740Native() != 0 {
+				source = serverOptionsTextBuffer(1046564)
+			} else {
+				source = alloc.InternCString16(GetServer().S().Teams.TeamTitle(server.TeamColor(which)))
+				kind = 1
+			}
+			if team != nil {
+				team.SetNameUTF16(source, kind)
+			}
+			team.SetDefaultIndex(which)
+			sub4184D0Native(team)
+		}
+		noxflags.SetGamePlay(noxflags.GameplayFlag4)
+	}
+	result := int8(draft.Field57)
+	current := &draft.Field0[0]
+	if result != 0 {
+		current = (*byte)(sub409B80Native())
+	}
+	if *current == 0 {
+		return result
+	}
+	different := compareLegacyStringBytes(unsafe.Pointer(current), headSettingsMap409470(), -1)
+	sub4165F0Native(1, 0)
+	settings := (*server.Settings2)(sub4165D0Native(0))
+	headSettingsSetName409470(unsafe.Pointer(&settings.Field0[9]))
+	mode := settings.Field52
+	if mode&0x1000 == 0 {
+		setLessons409FB0(int16(mode), settings.Field54)
+		GetServer().Sub40A040settings(int(int16(mode)), int(settings.Field56))
+	}
+	if noxflags.HasGame(noxflags.GameModeChat) {
+		const optionFlags = noxflags.GameFlag15 | noxflags.GameFlag16
+		noxflags.UnsetGame(optionFlags)
+		noxflags.SetGame(noxflags.GameFlag(mode) & optionFlags)
+	}
+	settings.Field57 = 0
+	if different != 0 {
+		suffix := memmap.PtrT[[5]byte](0x587000, 131668)
+		filename := alloc.GoString(current) + alloc.GoStringS(suffix[:])
+		GetServer().SwitchMap(filename)
+		sub416690Native()
+		sub4165D0Native(1)
+	} else {
+		GetServer().S().Spells.EnableAll()
+		GetServer().S().Sub4537F0()
+		current := (*server.Settings2)(cliGamedataNative416590(1))
+		saveMapRules("user.rul", current, serverOptionsRules)
+		loadSelectedMapRules(alloc.GoString((*byte)(headSettingsPath409470())))
+		mode := uint16(noxflags.GetGame())
+		readMapRuleDefaults((*server.Settings2)(cliGamedataNative416590(0)), alloc.InternCString("user.rul"),
+			serverOptionsRules, ruleSourceMap|ruleSourceUser, mode)
+	}
+	closeServerOptionsWindow(false)
+	return 0
+}
+
+func applyServerOptionsFromWindow() {
+	record := cliGamedataNative416590(1)
+	game2ServerApply459AA0(record)
+	sub4165F0Native(1, 0)
+	count := int(uint8(GetServer().S().Teams.Count()))
+	root := serverWindows.options
+	if noxflags.HasGame(noxflags.GameModeChat) {
+		mode := (*server.Settings2)(record).Field52
+		tooManyTeams := false
+		if mode&uint16(noxflags.GameModeCTF|noxflags.GameModeFlagBall) != 0 {
+			if int16(mode) >= 0 && count < 2 {
+				message := loadLocalizedString("NeedTeams", serverOptionsStringsFile)
+				title := memmapWideText(1046560)
+				Nox_xxx_dialogMsgBoxCreate_449A10(root, title, alloc.GoString16(message), gui.DialogFlags(56),
+					func() { finishServerOptionApply() }, nil)
+				Sub_44A360(1)
+				return
+			}
+			tooManyTeams = count > 2
+		} else if noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayFlag4) {
+			tooManyTeams = count > 2
+		}
+		if tooManyTeams {
+			message := loadLocalizedString("TooManyTeams", serverOptionsStringsFile)
+			title := loadLocalizedString("Notice", serverOptionsStringsFile)
+			Nox_xxx_dialogMsgBoxCreate_449A10(root, alloc.GoString16(title), alloc.GoString16(message), gui.DialogFlags(33), nil, nil)
+			Sub_44A360(1)
+			return
+		}
+	}
+	finishServerOptionApply()
+}
+
+func memmapWideText(offset uintptr) string {
+	return alloc.GoString16((*uint16)(memmap.PtrOff(0x5D4594, offset)))
+}

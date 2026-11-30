@@ -1,0 +1,514 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"image"
+	"unsafe"
+
+	"github.com/opennox/libs/noxnet/netmsg"
+
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+)
+
+func clientInventoryStorageIndex(point *ntype.Point32) (column, row int32) {
+	return (point.X - 314) / 50, int32((uint32(point.Y) + uint32(legacyWords.dword_5d4594_1062512) - 13) / 50)
+}
+
+func clientInventoryCheckTabs(point *ntype.Point32) bool {
+	return inventoryPointInRect(point, 0x587000, 136384) || inventoryPointInRect(point, 0x587000, 136400)
+}
+
+func handleInventoryPointer(event int, packed uintptr) int32 {
+	screen := ntype.Point32{X: int32(uint16(packed)), Y: int32(packed >> 16)}
+	local := inventoryLocalPoint(screen)
+	if Sub_45D9B0() != 0 || Nox_client_inventoryAnimationState() != 2 {
+		return 1
+	}
+	switch event {
+	case 5:
+		if Nox_xxx_playerAnimCheck_4372B0() != 0 {
+			return 1
+		}
+		return clientInventoryPress(&local)
+	case 7:
+		if Nox_xxx_playerAnimCheck_4372B0() != 0 || inventoryOwner.mode == 6 {
+			return 1
+		}
+		if memmap.Uint8(0x5D4594, 1049869) == 0 &&
+			inventoryPointInRect(&local, 0x587000, 136368) && (local.Y-13)/50 == 1 {
+			if inventoryOwner.mode == 5 {
+				closeInventoryIdentify()
+			} else {
+				openInventoryIdentify()
+			}
+			return 1
+		}
+		fallthrough
+	case 6:
+		if Nox_xxx_playerAnimCheck_4372B0() != 0 || inventoryOwner.mode == 6 {
+			return 1
+		}
+		clientInventoryRelease(&screen, &local)
+		return 1
+	case 8:
+		return 1
+	case 9:
+		if inventoryOwner.mode == 5 {
+			closeInventoryIdentify()
+			return 1
+		}
+		return 0
+	case 19, 20:
+		if Nox_xxx_playerAnimCheck_4372B0() != 0 {
+			return 1
+		}
+		if clientInventoryCheckTabs(&local) {
+			return int32(bool2int(inventoryOwner.mode == 5))
+		}
+		button := inventoryWindowOwner.scrollUp
+		if event == 20 {
+			button = inventoryWindowOwner.scrollDown
+		}
+		inventoryWindowOwner.panel.Func94(gui.AsWindowPointerEvent(16391, unsafe.Pointer(button), 0))
+		return 1
+	default:
+		return int32(bool2int(inventoryOwner.mode == 5))
+	}
+}
+
+func clientInventoryPress(local *ntype.Point32) int32 {
+	switch inventoryOwner.mode {
+	case 5:
+		if inventoryPointInRect(local, 0x587000, 136352) {
+			column, row := clientInventoryStorageIndex(local)
+			if inventoryStateBounds464B40(column, row) != 0 {
+				inventoryTooltipItem = inventoryTooltipDrawable(saveInventoryCell(int(row), int(column)))
+			}
+		} else if clientUIWords.shop_active != 0 && clientUIWords.shop_mode == 2 && inventoryPointInRect(local, 0x5D4594, 1098380) {
+			inventoryTooltipItem = shopInventoryTooltipDrawable(local)
+		}
+	case 6:
+		if inventoryPointInRect(local, 0x587000, 136352) {
+			column, row := clientInventoryStorageIndex(local)
+			if inventoryStateBounds464B40(column, row) != 0 {
+				cell := saveInventoryCell(int(row), int(column))
+				if drawable := inventoryTooltipDrawable(cell); drawable != nil {
+					sendShopItemPacket(30, uint16(drawable.NetCode32))
+				}
+			}
+		}
+	default:
+		if memmap.Uint8(0x5D4594, 1049870) == 1 && inventoryPointInRect(local, 0x587000, 136336) {
+			return 1
+		}
+		if clientInventoryCheckTabs(local) {
+			return 0
+		}
+		if memmap.Uint8(0x5D4594, 1049869) != 0 {
+			return 1
+		}
+		inventoryWindowOwner.panel.Capture(true)
+		if clientUIWords.shop_mode == 3 {
+			requestInventoryShopSell(local)
+		} else {
+			beginInventoryPointerDrag(local)
+		}
+		if dragged := clientInventoryDragged; dragged != nil {
+			Nox_xxx_cursorSetDraggedItem_477690(dragged)
+			InputSetKeyTimeoutLegacy(0)
+			*memmap.PtrT[ntype.Point32](0x5D4594, 1062572) = *local
+			Nox_xxx_clientPlaySoundSpecial_452D80(791, 100)
+		}
+	}
+	return 1
+}
+
+func clientInventoryRelease(screen, local *ntype.Point32) {
+	if inventoryOwner.mode == 5 {
+		if GetClient().Cli().CursorPrev == 7 {
+			closeInventoryIdentify()
+			return
+		}
+	} else {
+		inventoryWindowOwner.panel.Capture(false)
+	}
+	if inventoryOwner.mode == 4 {
+		clientInventoryCheckWorldTarget(screen)
+		return
+	}
+	dragged := clientInventoryDragged
+	if dragged == nil {
+		return
+	}
+	defer clientInventoryFinishDrag(dragged)
+
+	fromColumn := int32(legacyWords.dword_5d4594_1049796_inventory_click_column_index)
+	fromRow := int32(legacyWords.dword_5d4594_1049800_inventory_click_row_index)
+	if !inventoryPanelContains(screen) || clientInventoryCheckTabs(local) {
+		clientInventoryDropOutside(dragged, screen, fromColumn, fromRow)
+		return
+	}
+	initial := memmap.PtrT[ntype.Point32](0x5D4594, 1062572)
+	dx, dy := initial.X-local.X, initial.Y-local.Y
+	inStorage := inventoryPointInRect(local, 0x587000, 136352)
+	if !InputKeyCheckTimeoutLegacy(0, uint32(gameFPS()/3)) && dx*dx+dy*dy < 100 {
+		if inStorage {
+			clientInventoryUseFromCell(dragged, fromColumn, fromRow)
+			placeInventoryDrawable(dragged, fromColumn, fromRow)
+		}
+		return
+	}
+	if inventoryPointInRect(local, 0x587000, 136336) && memmap.Uint8(0x5D4594, 1049870) == 0 {
+		if legacyWords.dword_5d4594_1049856 == 0 {
+			sendInventoryItem(netmsg.MSG_TRY_EQUIP, dragged)
+			placeInventoryDrawable(dragged, fromColumn, fromRow)
+		}
+		return
+	}
+	if !inStorage || clientInventoryIsSpecialThing(dragged.TypeIDVal) {
+		placeInventoryDrawable(dragged, fromColumn, fromRow)
+		return
+	}
+	column, row := clientInventoryStorageIndex(local)
+	legacyWords.dword_5d4594_1049804, legacyWords.dword_5d4594_1049808 = legacyUint32(column), legacyUint32(row)
+	if inventoryStateBounds464B40(column, row) == 0 {
+		return
+	}
+	destination := saveInventoryCell(int(row), int(column))
+	if legacyWords.dword_5d4594_1049856 != 0 {
+		*memmap.PtrUint32(0x5D4594, 1049860) = 1
+		if item := destination.drawable; destination.count != 0 && item != nil && clientInventoryEquipmentMatches(item, dragged) {
+			item.NetCode32 = destination.codes[0]
+			sendInventoryItem(netmsg.MSG_TRY_EQUIP, item)
+		} else {
+			sendInventoryItem(netmsg.MSG_TRY_DEQUIP, dragged)
+		}
+		return
+	}
+	source := saveInventoryCell(int(fromRow), int(fromColumn))
+	if source.count != 0 || !placeInventoryDrawable(dragged, column, row) {
+		placeInventoryDrawable(dragged, fromColumn, fromRow)
+		return
+	}
+	Nox_xxx_clientPlaySoundSpecial_452D80(792, 100)
+	if source.alternate != 0 {
+		destination.alternate, source.alternate = source.alternate, 0
+		storeForeignPointer(unsafe.Pointer(&clientItemStorageNative.secondarySelected), unsafe.Pointer(destination))
+	}
+	compactClientInventory()
+}
+
+func clientInventoryEquipmentMatches(a, b *client.Drawable) bool {
+	return a.ObjClass&0x2000000 != 0 && b.ObjClass&0x2000000 != 0 && a.ObjSubClass == b.ObjSubClass ||
+		a.ObjClass&0x1001000 != 0 && b.ObjClass&0x1001000 != 0
+}
+
+func clientInventoryUseFromCell(dragged *client.Drawable, column, row int32) {
+	if tradeActive != 0 {
+		return
+	}
+	if dragged.ObjClass&0x3001000 == 0 {
+		sendInventoryItem(netmsg.MSG_TRY_USE, dragged)
+		return
+	}
+	cell := saveInventoryCell(int(row), int(column))
+	switch {
+	case cell.alternate != 0:
+		setInventoryAlternate(nil)
+		cell.alternate = 0
+	case cell.field132 != 0:
+		sendInventoryItem(netmsg.MSG_TRY_DEQUIP, dragged)
+	default:
+		keyEquipInventoryItem(column, row)
+	}
+}
+
+func clientInventoryCheckWorldTarget(screen *ntype.Point32) {
+	defer func() { inventoryOwner.mode = 0 }()
+	world := Sub_473970(inventoryImagePoint(screen))
+	target := GetClient().Nox_drawable_find(world, 20)
+	if target == nil {
+		printCenteredText445490(inventoryLocalizedString("NoObject"))
+		return
+	}
+	center := Sub_473970(image.Pt(int(clientDisplayStorageNative.width)/2, int(clientDisplayStorageNative.height)/2))
+	dx := int32(center.X) - int32(target.PosVec.X)
+	dy := int32(center.Y) - int32(target.PosVec.Y)
+	if dx*dx+dy*dy > 5625 {
+		printCenteredText445490(inventoryLocalizedString("ObjectTooFar"))
+	}
+}
+
+func clientInventoryDropOutside(dragged *client.Drawable, screen *ntype.Point32, column, row int32) {
+	world := Sub_473970(inventoryImagePoint(screen))
+	if legacyWords.dword_5d4594_1049856 == 1 {
+		if tradeActive == 0 {
+			dropDraggedInventoryItem(world)
+		}
+		return
+	}
+	count := saveInventoryCell(int(row), int(column)).count
+	if count != 0 {
+		inventoryWindowOwner.panel.Capture(false)
+		var attrs *itemAmountAttributes
+		if dragged.ObjClass&0x13001000 != 0 {
+			attrs = (*itemAmountAttributes)(unsafe.Pointer(inventoryDrawableItemData(dragged)))
+		}
+		itemAmountSetPrice(0, 0)
+		openItemAmount(inventoryLocalizedString("DropLabel"), screen.X, screen.Y,
+			dragged.NetCode32, dragged.TypeIDVal, attrs, uint32(count)+1, 0, inventoryDropAction, itemAmountAction{})
+	} else if tradeActive == 0 {
+		dropDraggedInventoryItem(world)
+	}
+	if legacyWords.dword_5d4594_1049856 == 0 {
+		placeInventoryDrawable(dragged, column, row)
+	}
+}
+func handleInventoryAlternatePointer(event int, packed uintptr) int32 {
+	if inventoryOwner.mode == 6 {
+		return 1
+	}
+	switch event {
+	case 5, 8:
+		return 1
+	case 6:
+		if dragged := clientInventoryDragged; dragged != nil {
+			inside := inventoryPanelContains(&ntype.Point32{X: int32(uint16(packed)), Y: int32(uint32(packed) >> 16)})
+			clearCapture := !inside || clientInventoryReleaseOnAlternate(dragged)
+			clientInventoryFinishDrag(dragged)
+			if !clearCapture {
+				return 1
+			}
+		}
+		inventoryWindowOwner.panel.Capture(false)
+		return 1
+	case 7:
+		if savedAlternateWeaponCell() != nil {
+			Nox_client_invAlterWeapon_4672C0()
+		}
+		return 1
+	}
+	return 0
+}
+
+func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
+	weapon := dragged.ObjClass&0x1001000 != 0
+	if legacyWords.dword_5d4594_1049856 != 0 {
+		if weapon {
+			if savedAlternateWeaponCell() != nil {
+				Nox_client_invAlterWeapon_4672C0()
+			} else {
+				inventorySwitchingWeapon = dragged
+				sendInventoryItem(netmsg.MSG_TRY_DEQUIP, dragged)
+			}
+		}
+		return true
+	}
+	column := int32(legacyWords.dword_5d4594_1049796_inventory_click_column_index)
+	row := int32(legacyWords.dword_5d4594_1049800_inventory_click_row_index)
+	if !weapon || inventoryStateBounds464B40(column, row) == 0 {
+		placeInventoryDrawable(dragged, column, row)
+		return true
+	}
+	cell := saveInventoryCell(int(row), int(column))
+	if cell.field132 != 0 {
+		placeInventoryDrawable(dragged, column, row)
+		return true
+	}
+	if GetServer().S().Weapons.Nox_xxx_ammoCheck_415880(int(int32(dragged.TypeIDVal))) == 2 {
+		ammo4 := inventoryStateFindType461600(uint32(GetServer().S().Weapons.Sub_415840(4)))
+		ammo8 := inventoryStateFindType461600(uint32(GetServer().S().Weapons.Sub_415840(8)))
+		if ammo4 == nil && ammo8 == nil {
+			placeInventoryDrawable(dragged, column, row)
+			return false
+		}
+	}
+	if alternate := savedAlternateWeaponCell(); alternate != nil {
+		alternate.alternate = 0
+	}
+	placeInventoryDrawable(dragged, column, row)
+	setInventoryAlternate(cell)
+	cell.alternate = 1
+	return true
+}
+
+func clientInventoryFinishDrag(dragged *client.Drawable) {
+	Nox_xxx_cursorResetDraggedItem_4776A0()
+	if legacyWords.dword_5d4594_1049856 == 0 {
+		GetClient().Nox_xxx_spriteDelete_45A4B0(dragged)
+	}
+	setInventoryDragged(nil)
+	legacyWords.dword_5d4594_1049856 = 0
+}
+
+func inventoryFramePointerEvent(event int) int32 {
+	return int32(bool2int(event != 8 && event != 12 && event != 16))
+}
+
+func inventoryPointInRect(point *ntype.Point32, base, offset uintptr) bool {
+	return guiGeometryPointInRect4281F0(point, memmap.PtrT[[4]int32](base, offset)) != 0
+}
+
+func inventoryImagePoint(point *ntype.Point32) image.Point {
+	return image.Pt(int(point.X), int(point.Y))
+}
+
+func inventoryLocalPoint(point ntype.Point32) ntype.Point32 {
+	pos := inventoryWindowOwner.panel.GlobalPos()
+	return ntype.Point32{X: point.X - int32(pos.X), Y: point.Y - int32(pos.Y)}
+}
+
+func inventoryPanelContains(point *ntype.Point32) bool {
+	win := inventoryWindowOwner.panel
+	pos, size := win.GlobalPos(), win.Size()
+	x, y := int32(pos.X), int32(pos.Y)
+	return point.X >= x && point.X <= x+int32(size.X) &&
+		point.Y >= y && point.Y <= y+int32(size.Y)
+}
+
+func inventoryTooltipDrawable(cell *inventoryCell) *client.Drawable {
+	if cell == nil || cell.count == 0 || cell.drawable == nil {
+		return nil
+	}
+	cell.drawable.NetCode32 = cell.codes[0]
+	return cell.drawable
+}
+
+func shopInventoryTooltipDrawable(point *ntype.Point32) *client.Drawable {
+	column := (uint32(point.X) - memmap.Uint32(0x5D4594, 1098380)) / 50
+	row := (uint32(point.Y) - memmap.Uint32(0x5D4594, 1098384) + clientItemStorageNative.shopScroll) / 50
+	cell := shopStockAt(int(min(row, shopRows-1)), int(min(column, shopCols-1)))
+	if cell.count == 0 {
+		return nil
+	}
+	cell.drawable.NetCode32 = cell.netCodes[0]
+	return cell.drawable
+}
+
+func requestInventoryShopSell(point *ntype.Point32) int32 {
+	if !inventoryPointInRect(point, 0x587000, 136352) {
+		return 0
+	}
+	column := (uint32(point.X) - 314) / 50
+	row := (uint32(point.Y) + uint32(legacyWords.dword_5d4594_1062512) - 13) / 50
+	if column >= inventoryColumns || row >= inventoryRows {
+		return 0
+	}
+	cell := saveInventoryCell(int(row), int(column))
+	if cell.count == 0 {
+		return 0
+	}
+	const words = (unsafe.Offsetof(inventoryCell{}.count) - unsafe.Offsetof(inventoryCell{}.codes)) / 4
+	var code uint32
+	if int(cell.count) <= int(words) {
+		code = unsafe.Slice(&cell.codes[0], words)[cell.count-1]
+	}
+	return int32(sendShopItemPacket(28, uint16(code)))
+}
+
+func beginInventoryPointerDrag(point *ntype.Point32) {
+	if Nox_client_inventoryAnimationState() != 2 {
+		return
+	}
+	switch {
+	case inventoryPointInRect(point, 0x587000, 136336):
+		var dragged *client.Drawable
+		if slot := inventoryStateEquippedZone465990(*point); slot >= 0 {
+			dragged = inventoryStateNativeHeads()[slot]
+		}
+		setInventoryDragged(dragged)
+		legacyWords.dword_5d4594_1049856 = legacyUint32(bool2int(dragged != nil))
+	case inventoryPointInRect(point, 0x587000, 136368):
+		legacyWords.dword_5d4594_1049856 = 0
+		if (point.Y-13)/50 == 2 {
+			Nox_client_toggleMap_473610()
+		}
+	default:
+		legacyWords.dword_5d4594_1049856 = 0
+		if inventoryPointInRect(point, 0x587000, 136352) {
+			column, row := (point.X-314)/50, (point.Y+int32(legacyWords.dword_5d4594_1062512)-13)/50
+			setInventoryClickCell(column, row)
+			if inventoryStateBounds464B40(column, row) != 0 {
+				updateInventoryDragSprite()
+			}
+		}
+	}
+}
+
+func setInventoryClickCell(column, row int32) {
+	legacyWords.dword_5d4594_1049796_inventory_click_column_index = legacyUint32(column)
+	legacyWords.dword_5d4594_1049800_inventory_click_row_index = legacyUint32(row)
+}
+
+func updateInventoryDragSprite() {
+	cell := saveInventoryCell(int(legacyWords.dword_5d4594_1049800_inventory_click_row_index), int(legacyWords.dword_5d4594_1049796_inventory_click_column_index))
+	if cell.count == 0 {
+		return
+	}
+	dragged := cloneInventoryDrawable(cell.drawable)
+	setInventoryDragged(dragged)
+	if dragged == nil {
+		printCenteredText445490(inventoryLocalizedString("DrawablesExhausted"))
+		return
+	}
+	dragged.NetCode32 = cell.codes[0]
+	removeInventoryStackEntry(cell, 0)
+}
+
+func dropDraggedInventoryItem(position image.Point) int32 {
+	dragged := clientInventoryDragged
+	if dragged == nil {
+		return 0
+	}
+	packet := [7]byte{byte(netmsg.MSG_TRY_DROP)}
+	binary.LittleEndian.PutUint16(packet[1:], uint16(objectFieldDrawableCode578B00(dragged)))
+	binary.LittleEndian.PutUint16(packet[3:], uint16(position.X))
+	binary.LittleEndian.PutUint16(packet[5:], uint16(position.Y))
+	return queueInventoryPacket(packet[:])
+}
+
+func keyEquipInventoryItem(column, row int32) bool {
+	setInventoryClickCell(column, row)
+	updateInventoryDragSprite()
+	dragged := clientInventoryDragged
+	if dragged == nil {
+		return false
+	}
+	sendInventoryItem(netmsg.MSG_TRY_EQUIP, dragged)
+	return placeInventoryDrawable(dragged, column, row)
+}
+
+func openInventoryIdentify() int32 {
+	inventoryWindowOwner.identify.Show()
+	inventoryOwner.mode = 5
+	GetClient().Nox_client_setCursorType(6)
+	if !inventoryWindowOwner.panel.Capture(true) {
+		return -4
+	}
+	return 0
+}
+
+var inventoryDropAction = itemAmountAction{run: acceptInventoryDrop}
+
+func acceptInventoryDrop(position *ntype.Point32, code, _, amount, _ uint32) {
+	if amount == 0 {
+		return
+	}
+	projected := Sub_473970(inventoryImagePoint(position))
+	cell, _ := findInventoryCode(code)
+	if cell == nil || cell.drawable == nil {
+		return
+	}
+	for _, itemCode := range cell.codes[:min(amount, uint32(len(cell.codes)))] {
+		dragged := cell.drawable
+		setInventoryDragged(dragged)
+		dragged.NetCode32 = itemCode
+		if tradeActive == 0 {
+			dropDraggedInventoryItem(projected)
+		}
+		setInventoryDragged(nil)
+	}
+}

@@ -41,27 +41,10 @@ func sub_461A80(code C.int) {
 	dropClientInventoryCode(uint32(code))
 }
 
-func clientInventoryCloneDrawable(source *nox_drawable) *nox_drawable {
-	return (*nox_drawable)(cloneInventoryDrawable(asDrawable(source)).C())
-}
-
 //export sub_462040
 func sub_462040(code C.int) {
 	equipClientInventoryCode(uint32(code))
 }
 
 //export nox_xxx_cliInventorySpriteUpd_465A30
-func nox_xxx_cliInventorySpriteUpd_465A30() {
-	cell := inventoryGridCell(int(legacyWords.dword_5d4594_1049800_inventory_click_row_index), int(legacyWords.dword_5d4594_1049796_inventory_click_column_index))
-	if cell.field_140 == 0 {
-		return
-	}
-	dragged := clientInventoryCloneDrawable(cell.field_0)
-	nox_client_inventory_set_dragged(dragged)
-	if dragged == nil {
-		nox_xxx_printCentered_445490(clientInventoryString("DrawablesExhausted", 1123))
-		return
-	}
-	dragged.field_32 = cell.field_4
-	sub_461E60(cell, 0)
-}
+func nox_xxx_cliInventorySpriteUpd_465A30() { updateInventoryDragSprite() }

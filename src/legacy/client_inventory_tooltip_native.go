@@ -12,6 +12,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 )
 
 //export sub_462740
@@ -41,12 +42,7 @@ func sub_4661D0() C.int {
 
 //export nox_inventory_prepare_tooltip_drawable_466660
 func nox_inventory_prepare_tooltip_drawable_466660(cell *C.nox_inventory_cell_t) *C.nox_drawable {
-	if cell == nil || cell.field_140 == 0 || cell.field_0 == nil {
-		return nil
-	}
-	drawable := cell.field_0
-	drawable.field_32 = cell.field_4
-	return drawable
+	return (*C.nox_drawable)(inventoryTooltipDrawable((*inventoryCell)(unsafe.Pointer(cell))).C())
 }
 
 func clientInventoryPointInRect(point *C.int2, segment, offset uintptr) bool {
@@ -78,7 +74,8 @@ func sub_466660(_ C.int, point *C.int2) *C.wchar2_t {
 		column = (point.field_4 - 13) / 50
 		row = C.int(inventoryRows - 1)
 	case clientInventoryPointInRect(point, 0x587000, 136352):
-		column, row = clientInventoryStorageIndex(point)
+		x, y := clientInventoryStorageIndex((*ntype.Point32)(unsafe.Pointer(point)))
+		column, row = C.int(x), C.int(y)
 	default:
 		return nil
 	}

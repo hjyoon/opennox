@@ -5943,6 +5943,10 @@ The typed panel preserves raw modifier identities, damage and durability roundin
 
 The shared callback preserves draw order, clip restoration, animated Quest indicators and native image handles. The selected strict four-package run passed, and all five installed campaign inventory captures matched their stored references.
 
+### Inventory pointer capture and drop packets
+
+The typed handlers preserve slot order, capture and release rules, alternate selection, packet payloads and stack split behavior. Installed mouse input synchronized the alternate weapon. Quantity selection, cancel and drop acceptance passed with three byte-identical pre-port screen comparisons and matching counts on both peers of the local session.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

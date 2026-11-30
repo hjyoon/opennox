@@ -13,18 +13,20 @@ import (
 	"slices"
 	"strconv"
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 type tradeClientSlot = C.nox_gui_trade_slot
 
-// The C accessor and the drag state keep slot addresses for the life of a game.
-var tradeClientSlots, _ = alloc.New([2][C.NOX_GUI_TRADE_SLOT_COUNT]tradeClientSlot{})
+var tradeClientSlots = (*[2][C.NOX_GUI_TRADE_SLOT_COUNT]tradeClientSlot)(unsafe.Pointer(tradeClientStorage))
 
-const (
-	tradeSlotCapacity = C.NOX_GUI_TRADE_SLOT_ITEM_CAPACITY
-	tradeUnstackable  = 0x13001000
+const tradeUnstackable = 0x13001000
+
+var (
+	_ [C.sizeof_nox_gui_trade_slot]byte                   = [unsafe.Sizeof(tradeOfferSlot{})]byte{}
+	_ [unsafe.Sizeof(*tradeClientSlots)]byte              = [unsafe.Sizeof(*tradeClientStorage)]byte{}
+	_ [unsafe.Offsetof(tradeClientSlot{}.count)]byte      = [unsafe.Offsetof(tradeOfferSlot{}.count)]byte{}
+	_ [unsafe.Offsetof(tradeClientSlot{}.item_ids)]byte   = [unsafe.Offsetof(tradeOfferSlot{}.itemIDs)]byte{}
+	_ [unsafe.Offsetof(tradeClientSlot{}.total_cost)]byte = [unsafe.Offsetof(tradeOfferSlot{}.total)]byte{}
 )
 
 //export sub_4C1710
@@ -165,13 +167,7 @@ func sub_4C1BC0(data *C.nox_trade_const_u8_t) C.int {
 
 //export nox_gui_trade_slot_at
 func nox_gui_trade_slot_at(remote, index C.int) *tradeClientSlot {
-	if index < 0 || index >= C.NOX_GUI_TRADE_SLOT_COUNT {
-		return nil
-	}
-	if remote != 0 {
-		return &tradeClientSlots[1][index]
-	}
-	return &tradeClientSlots[0][index]
+	return (*tradeClientSlot)(unsafe.Pointer(tradeOfferAt(remote != 0, int(index))))
 }
 
 //export nox_gui_trade_slots_reset

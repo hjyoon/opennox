@@ -123,8 +123,7 @@ func sub_4C0C90(win *nox_window, event C.int, arg, unused C.uintptr_t) C.int {
 
 //export nox_xxx_closeP2PTradeWnd_4C12A0
 func nox_xxx_closeP2PTradeWnd_4C12A0() C.int {
-	nox_xxx_windowDestroyMB_46C4E0(tradeRoot())
-	tradeWindow, tradeActive = nil, 0
+	Nox_xxx_closeP2PTradeWnd_4C12A0()
 	return 0
 }
 

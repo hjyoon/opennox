@@ -431,9 +431,6 @@ func Sub_4C3390() int {
 func Sub_48D450() {
 	C.sub_48D450()
 }
-func Nox_xxx_closeP2PTradeWnd_4C12A0() {
-	nox_xxx_closeP2PTradeWnd_4C12A0()
-}
 func Sub_4BFD10() {
 	C.sub_4BFD10()
 }

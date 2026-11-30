@@ -18,10 +18,7 @@ import (
 
 const tradeCellSize = 50
 
-var tradeWindow *nox_window
-var tradeActive, tradeLocalAccepted, tradeRemoteAccepted uint32
-
-func tradeRoot() *nox_window { return tradeWindow }
+func tradeRoot() *nox_window { return (*nox_window)(tradeWindow.C()) }
 
 func tradeChild(id int) *nox_window { return g2ServerChild(tradeRoot(), id) }
 
@@ -32,12 +29,12 @@ func tradeImage(offset uintptr) *nox_video_bag_image_t {
 //export sub_4C09D0
 func sub_4C09D0() C.int {
 	root := nox_new_window_from_file(internCStr("Trade.wnd"), C.sub_4C0C90)
-	tradeWindow = root
+	tradeWindow = asWindow(root)
 	if root == nil {
 		return 0
 	}
 	asWindow(root).AddCleanup(func() {
-		if tradeWindow == root {
+		if tradeWindow == asWindow(root) {
 			tradeWindow, tradeActive = nil, 0
 		}
 	})

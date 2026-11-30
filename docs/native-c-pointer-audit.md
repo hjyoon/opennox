@@ -5359,6 +5359,10 @@ Go applies ally registration, deletion and health updates to the live fixed-size
 
 The signed phoneme input, male and female sound selection, and live report path use the same Go handler. The native corpus passed for all signed inputs, selection conditions and broadcast order with strict pointer checks.
 
+### Player rate change packet
+
+The existing client readiness gates, player index, two-byte 0xEC payload and reliable sequencing are shared by Go and the native entry. The original-compatible important rate controls, active packet reads and thresholds passed with strict pointer checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

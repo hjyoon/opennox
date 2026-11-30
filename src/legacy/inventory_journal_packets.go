@@ -22,7 +22,7 @@ func nox_xxx_netCreatureCmd_4D7EE0(player C.int, orderType C.char) C.int {
 
 //export nox_xxx_netNotifyRate_4D7F10
 func nox_xxx_netNotifyRate_4D7F10(player C.int) C.int {
-	return sendImportantPacketBytes(player, []byte{0xec, byte(nox_xxx_rateGet_40A6C0())}, true, true)
+	return C.int(sendPlayerRate4D7F10(int32(player)))
 }
 
 //export nox_xxx_netReportPickup_4D8A60

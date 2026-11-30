@@ -244,10 +244,6 @@ func Sub_459AA0(a1 *server.Settings2) {
 	game2ServerApply459AA0(unsafe.Pointer(a1))
 }
 
-func Nox_xxx_netNotifyRate_4D7F10(v ntype.PlayerInd) {
-	nox_xxx_netNotifyRate_4D7F10(C.int(v))
-}
-
 func Sub_4FD0E0(obj *server.Object, sp spell.ID) int {
 	return int(GetServer().S().SpellPrecheck4FD0E0(obj, sp))
 }

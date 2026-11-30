@@ -5335,6 +5335,10 @@ The original 32-byte records and four native-width cells keep size-based placeme
 
 The Go packet path submits, withdraws and clears votes through the same typed records as the native ABI. Strict native tests passed for allocator ownership, team pointers, player slot validation, threshold bytes, packets and unlinking.
 
+### GUI refresh and rate readback
+
+The public Go routes reuse the live lobby mode, ranking refresh, shell key apply and rate words. Tests passed for signed input rows and parser status, rank state, and original reliable-rate aliasing and offsets.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

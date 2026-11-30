@@ -107,9 +107,6 @@ func Sub_43DBA0() {
 	C.sub_43DBA0()
 }
 
-func Sub_43AF40() int {
-	return int(sub_43AF40())
-}
 func Sub_43AA70() {
 	sub_43AA70()
 }

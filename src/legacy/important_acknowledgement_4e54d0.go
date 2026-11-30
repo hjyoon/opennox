@@ -1,5 +1,7 @@
 package legacy
 
+import "github.com/opennox/opennox/v1/common/ntype"
+
 func acknowledgeImportantPacket(clientMask uint32, packet *importantPacket, playerIndex int32) {
 	if related := packet.related_object; related != nil {
 		kind := packet.payload[0]
@@ -64,4 +66,9 @@ func importantFreeSlots() uint32 {
 		count++
 	}
 	return uint32(importantCapacityC() - count)
+}
+
+func Sub_4E5630(playerIndex ntype.PlayerInd) (offset, threshold, resendInterval, resendsPerUpdate uint32) {
+	offset = readImportantRateControl(uint8(playerIndex), &threshold, &resendInterval, &resendsPerUpdate)
+	return offset, threshold, resendInterval, resendsPerUpdate
 }

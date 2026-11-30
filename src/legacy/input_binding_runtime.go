@@ -532,3 +532,7 @@ func Get_dword_5d4594_1522624() *gui.Window {
 func Get_dword_5d4594_1522628() *gui.Window {
 	return shellInputBindings.columns[1]
 }
+
+func Sub_4CBD30() {
+	shellInputBindings.apply()
+}

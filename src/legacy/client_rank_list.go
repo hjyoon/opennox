@@ -356,3 +356,7 @@ func clientRankDispatchRow(win *gui.Window, event int, text *uint16, color byte)
 	}
 	return resp.EventRespC()
 }
+
+func Sub_46DCC0() {
+	clientRankUpdateRows()
+}

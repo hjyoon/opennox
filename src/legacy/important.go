@@ -9,7 +9,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -78,11 +77,6 @@ func acknowledgeImportantFrameC(playerIndex uint8, frame uint32) int {
 
 func cleanupImportantPlayerPacketsC(playerIndex uint8) int {
 	return int(C.sub_4E55F0(C.uint8_t(playerIndex)))
-}
-
-func Sub_4E5630(playerIndex ntype.PlayerInd) (offset, threshold, resendInterval, resendsPerUpdate uint32) {
-	offset = readImportantRateControlC(uint8(playerIndex), &threshold, &resendInterval, &resendsPerUpdate)
-	return offset, threshold, resendInterval, resendsPerUpdate
 }
 
 func readImportantRateControlC(playerIndex uint8, threshold, interval, resends *uint32) uint32 {

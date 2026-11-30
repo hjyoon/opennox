@@ -41,7 +41,7 @@ func nox_xxx_cursor_430B00() C.int { return C.int(clientUIWords.audio_mask) }
 func sub_43AF30() C.int { return C.int(clientUIWords.wol_game_data_ready) }
 
 //export sub_43AF40
-func sub_43AF40() C.int { return C.int(clientUIWords.create_or_join) }
+func sub_43AF40() C.int { return C.int(Sub_43AF40()) }
 
 //export sub_43AF80
 func sub_43AF80() C.int { return C.int(Sub_43AF80()) }

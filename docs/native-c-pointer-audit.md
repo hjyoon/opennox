@@ -6047,6 +6047,10 @@ The product builder selects CGO_ENABLED=0 under Go 1.27.4 for the standard and H
 
 The shared team path preserves roster insertion and membership color updates, the local team highlight, and the absent HUD guard. The Go-only installed game loaded Capture the Flag with both objectives and team markers, completed a FlagBall goal, and verified the King of the Realm crown passed through pickup, rejected inventory drop, and observer-mode release.
 
+### Book window ABI preflight
+
+The native book callbacks check the busy state and input event before reading the window record. The list callback also handles summary events without converting the window to a complete Go record. The retained busy-input C ABI comparison passed with Go 1.27.4, cgocheck2 and checkptr=2.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

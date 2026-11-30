@@ -62,11 +62,25 @@ func nox_xxx_book_45B210(unused1 *C.nox_window, event C.int) C.int {
 
 //export nox_xxx_bookChildWndProcMB_45B360
 func nox_xxx_bookChildWndProcMB_45B360(window *C.uint32_t, event C.uint) C.int {
-	return C.int(handleBookTab(uint32(*window), uint32(event)))
+	if game2BookInputBlocked() {
+		return 1
+	}
+	var id uint32
+	if event == 5 {
+		id = uint32(*window)
+	}
+	return C.int(handleBookTab(id, uint32(event)))
 }
 
 //export nox_xxx_bookListWndProc_45B5F0
 func nox_xxx_bookListWndProc_45B5F0(win *C.nox_window, event, pos C.uint) C.int {
+	// Busy and summary inputs can arrive without a full native window record.
+	if game2BookInputBlocked() {
+		return 1
+	}
+	if clientBookStateStorage.showDetailPage == 0 {
+		return C.int(handleBookList(nil, uint32(event), uint32(pos)))
+	}
 	return C.int(handleBookList(asWindow(win), uint32(event), uint32(pos)))
 }
 

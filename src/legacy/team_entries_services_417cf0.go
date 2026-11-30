@@ -28,9 +28,7 @@ var teamEntriesDefaults417CF0 = teamEntriesRuntime417CF0{
 		createTeamAt4191D0(id, value, 1, uint32(code), 0)
 	},
 	Prepare: func(t *server.Team) {
-		if teamRosterPrepare != nil {
-			teamRosterPrepare(t)
-		}
+		addServerRosterTeam(t.NameUTF16())
 	},
 	Flag512: func() bool { return noxflags.HasGame(noxflags.GameFlag(512)) },
 	Alloc: func(n uintptr) unsafe.Pointer {

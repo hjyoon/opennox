@@ -12,22 +12,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// The roster and HUD install handlers when those controls are available.
-var (
-	teamRosterPrepare       func(*server.Team)
-	teamRosterSetPlayerTeam func(uint32, server.TeamID)
-	teamHUDSelectTeam       func(server.TeamID)
-)
-
 func updateTeamRoster(code uint32, id server.TeamID) {
-	if teamRosterSetPlayerTeam != nil {
-		teamRosterSetPlayerTeam(code, id)
-	}
+	colorServerRosterPlayer(code, uint32(id))
 }
 
 func selectTeamHUD(id server.TeamID) {
-	if teamHUDSelectTeam != nil {
-		teamHUDSelectTeam(id)
+	if serverWindows.ctfHUD != nil {
+		setObjectiveHUDTeam455E70(byte(id))
 	}
 }
 

@@ -3,7 +3,6 @@ package noxrender
 import (
 	"encoding/binary"
 	"image"
-	"unsafe"
 )
 
 type drawOp16Func func(dst []uint16, src []byte, val int) (outDst []uint16, outSrc []byte)
@@ -404,13 +403,11 @@ func (r *NoxRender) nox_client_drawXxx_4C7C80(ops *drawOps, pix []byte, pos imag
 }
 
 func copy16b(dst []uint16, src []byte) int {
-	n16 := len(src) / 2
-	if n16 == 0 {
-		return 0
+	n := min(len(dst), len(src)/2)
+	for i := range dst[:n] {
+		dst[i] = binary.LittleEndian.Uint16(src[2*i:])
 	}
-	src = src[:n16*2]
-	src16 := unsafe.Slice((*uint16)(unsafe.Pointer(&src[0])), n16)
-	return copy(dst, src16)
+	return n
 }
 
 type pixdataRun struct {

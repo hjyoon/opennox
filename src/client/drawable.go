@@ -853,8 +853,7 @@ func (s *Drawable) SetFrameMB(a2 int) { // Nox_xxx_spriteSetFrameMB_45AB80
 func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	*s = Drawable{clientHandle: s.clientHandle}
 	s.TypeIDVal = uint32(typeID)
-	*(*uint8)(unsafe.Add(unsafe.Pointer(&s.Field_0), 0)) = typ.HWidth
-	*(*uint8)(unsafe.Add(unsafe.Pointer(&s.Field_0), 1)) = typ.HHeight
+	s.Field_0 = uint32(typ.HWidth) | uint32(typ.HHeight)<<8
 	s.ZVal2 = typ.Z // TODO: shouldn't it put this in dr.z?
 	s.ObjClass = typ.ObjClass
 	s.ObjSubClass = typ.ObjSubClass

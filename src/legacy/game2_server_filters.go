@@ -94,17 +94,7 @@ func sub_453FA0(p unsafe.Pointer, index, set C.int) C.int {
 func sub_454040(p *C.uint32_t) { gameSettingsSpellMask454040((*uint32)(p)) }
 
 //export sub_4540E0
-func sub_4540E0(p *C.nox_cgo_const_void) C.int {
-	var result C.int
-	for i := 1; i < 137; i++ {
-		if sub_454000(p, C.int(i)) != 0 {
-			result = g2ServerBool(bool(C.nox_xxx_spellEnable_424B90(C.int(i))))
-		} else {
-			result = g2ServerBool(bool(C.nox_xxx_spellDisable_424BB0(C.int(i))))
-		}
-	}
-	return result
-}
+func sub_4540E0(p *C.nox_cgo_const_void) C.int { return C.int(applyServerSpellMask(unsafe.Pointer(p))) }
 
 //export sub_453750
 func sub_453750() C.int { return C.int(serverFilterCallbacks[serverObjectFilterID]()) }

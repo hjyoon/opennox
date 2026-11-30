@@ -5751,6 +5751,10 @@ The Go column owner retains the 11 native-width slots, original player scores an
 
 Start, completion, and mode-specific statistics retain signed ports and packed fields. The strict original stats start, end and bulk packet cases passed.
 
+### Game settings packet handling
+
+The runtime retains all mode transitions, signed values, spell mask behavior and roster updates. Strict settings tests and live UDP join passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

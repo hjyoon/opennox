@@ -5295,6 +5295,10 @@ Shared Go creates and draws the original multi-column view, sorts player and tea
 
 GAME.EXE selects 0x4002 for static text before 0x401d for entry fields, returns nil for other styles, and reads the native font slot. Both runtimes share the event dispatch and preserve the native pointer result. Strict native field and static text tests passed.
 
+### Lobby filter record storage
+
+GAME.EXE 00489FF0 stores the mode and copies 11 dwords into the indexed record, returning 11 times the signed index. The native callback and Go configuration caller use the same storage. Strict WOL filter unsigned-ping and quest criteria tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

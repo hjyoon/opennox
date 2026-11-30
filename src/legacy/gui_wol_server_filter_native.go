@@ -13,30 +13,10 @@ import (
 	"strconv"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
 var wolFilterWindow, wolFilterOptions *nox_window
-
-type wolServerFilter struct {
-	checkLatency   uint32
-	excludeClosed  uint32
-	excludePrivate uint32
-	questLevel     uint32
-	maxLatency     uint32
-	matchRules     uint32
-	reserved       [4]uint32
-	matchVersion   uint32
-}
-
-func wolServerFilterMode(index C.int) *uint32 {
-	return memmap.PtrUint32(0x5D4594, uintptr(1193372+4*index))
-}
-
-func wolServerFilterRecord(index C.int) *wolServerFilter {
-	return memmap.PtrT[wolServerFilter](0x5D4594, uintptr(1193388+44*index))
-}
 
 func wolFilterSelected(win *nox_window) uint32 {
 	return uint32(win.draw_data.field_0 >> 2 & 1)
@@ -223,7 +203,5 @@ func sub_489FB0() C.int {
 
 //export sub_489FF0
 func sub_489FF0(index, mode C.int, setup C.nox_wol_filter_const_data) C.int {
-	*wolServerFilterMode(index) = uint32(mode)
-	*wolServerFilterRecord(index) = *(*wolServerFilter)(unsafe.Pointer(setup))
-	return 11 * index
+	return C.int(writeWOLServerFilter(int32(index), uint32(mode), unsafe.Pointer(setup)))
 }

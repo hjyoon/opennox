@@ -5915,6 +5915,10 @@ The Go handlers preserve the three original record lengths, fixed fields and loc
 
 The shared cage preserves the native callback identities, slot order, draw colors, control events, and popup ownership. The strict four-package selection passed. Installed Quest cast Summon Wolf, Summon Urchin, Charm and Pixie Swarm, advanced through a stock stage exit and verified pet cleanup after moving on the destination map.
 
+### Gold, identify and automap slot initialization
+
+The typed constructor clears the original grid, preserves the cached thing IDs and initializes the original reserved slots. The strict inventory tests passed. Installed campaign inventory matched the stock utility and storage screen captures.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

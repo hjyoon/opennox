@@ -75,37 +75,6 @@ func nox_xxx_wndCreateInventoryMB_465E00() *C.nox_window {
 	return inventory
 }
 
-func clientInventoryInitializeReservedCells() {
-	for column := range inventoryColumns {
-		for row := range inventoryRows {
-			*inventoryGridCell(row, column) = C.nox_inventory_cell_t{}
-		}
-	}
-	if legacyAddressableWords.dword_5d4594_1062560 == 0 {
-		legacyAddressableWords.dword_5d4594_1062560 = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("Gold")))
-		*memmap.PtrUint32(0x5D4594, 1049728) = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("QuestGoldPile")))
-		*memmap.PtrUint32(0x5D4594, 1049724) = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("QuestGoldChest")))
-	}
-	entries := []struct {
-		id   *uint32
-		name string
-	}{
-		{&legacyAddressableWords.dword_5d4594_1062560, "Gold"},
-		{&legacyAddressableWords.dword_5d4594_1062564, "Identify"},
-		{&legacyAddressableWords.dword_5d4594_1062556, "AutoMap"},
-	}
-	for column, entry := range entries {
-		if *entry.id == 0 && column != 0 {
-			*entry.id = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr(entry.name)))
-		}
-		cell := inventoryGridCell(inventoryRows-1, column)
-		cell.field_0 = nox_new_drawable_for_thing(int32(*entry.id))
-		if cell.field_0 != nil {
-			cell.field_140 = 1
-		}
-	}
-}
-
 //export sub_466220
 func sub_466220(win *C.nox_window, event C.int, arg1, arg2 C.uintptr_t) C.uintptr_t {
 	scroll := inventoryWindows.slider

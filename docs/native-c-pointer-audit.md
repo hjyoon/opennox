@@ -5635,6 +5635,10 @@ The Go lists preserve native item titles, visibility, control geometry, signed w
 
 The shared filter preserves class and title rows, callback ordering, FlagBall and internet restrictions, and native spell bit operations. Strict spell mask cases passed and the installed Spells panel was byte-identical.
 
+### Rule list filenames and save events
+
+The Go panel retains filename searches and exclusions, narrow title bytes, and save, load and removal actions. Native rule tests passed. Replacing the same seeded rule in the installed game produced identical output bytes and screen captures.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

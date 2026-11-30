@@ -5771,6 +5771,10 @@ The name sign uses the original localized format, signed quest level and title b
 
 The shared route keeps the fixed bounds, variable sign strings, native localization and statuses. Client native packet tests, real opponent discovery and gameplay passed.
 
+### Clipped tray renderer and weapon drawing
+
+The installed inventory verified real item silhouettes, 21 occupied cells, two scroll positions, zero pixels outside the clip and restored clipping. All five inventory screenshot checks matched their references.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

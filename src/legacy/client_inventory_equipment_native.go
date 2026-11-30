@@ -168,27 +168,7 @@ func sub_4624D0(code C.int) C.int {
 
 //export sub_4625D0
 func sub_4625D0(win *C.nox_window, draw *C.nox_window_data) C.int {
-	if inventoryState.mode == 5 {
-		return 1
-	}
-	x, y := meterWindowPosition(win)
-	w, h := C.int(win.width), C.int(win.height)
-	if y+h <= 0 {
-		return 1
-	}
-	nox_xxx_drawSetTextColor_434390(int32(renderPalette.white))
-	if cell := clientInventoryAlternateCell(); cell != nil && cell.field_0 != nil {
-		item := cell.field_0
-		item.pos.x = C.intptr_t(x + w/2)
-		item.pos.y = C.intptr_t(y + h/2)
-		if item.draw_func != nil {
-			asDrawable(item).CallDrawUnchecked(inventoryViewportNative())
-		}
-	}
-	if key := sub_42E8E0(35, 1); key != nil {
-		nox_xxx_drawString_43F6E0(inventoryFont, key, int32(x+22), int32(y+41))
-	}
-	return 1
+	return C.int(drawInventoryAlternateWeapon(asWindow(win)))
 }
 
 //export sub_4626C0

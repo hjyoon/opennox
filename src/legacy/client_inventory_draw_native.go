@@ -11,7 +11,6 @@ import (
 	"unsafe"
 )
 
-var inventoryFont unsafe.Pointer
 var inventoryImages = (*[C.NOX_INV_IMG_COUNT]*nox_video_bag_image_t)(unsafe.Pointer(&inventoryImageHandles))
 
 var (
@@ -23,19 +22,7 @@ var (
 
 //export sub_465D50_draw
 func sub_465D50_draw(win *C.nox_window) C.int {
-	if win == nil || win.parent == nil {
-		return 1
-	}
-	x, y := meterWindowPosition(win.parent)
-	if item := sub_4615C0(); item != nil {
-		item.pos.x, item.pos.y = C.intptr_t(x+51), C.intptr_t(y+81)
-		if item.draw_func != nil {
-			asDrawable(item).CallDrawUnchecked(inventoryViewportNative())
-		}
-	} else if legacyWords.dword_5d4594_1062496 == 0 && inventorySwitchingWeapon == nil {
-		nox_client_drawImageAt_47D2C0(inventoryImages[C.NOX_INV_IMG_FIST], int32(x+21), int32(y+50))
-	}
-	return 1
+	return C.int(drawInventoryCurrentWeapon(asWindow(win)))
 }
 
 //export sub_465DE0

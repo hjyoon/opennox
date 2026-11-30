@@ -8,7 +8,6 @@ package legacy
 import "C"
 
 import (
-	"math"
 	"strconv"
 	"unsafe"
 
@@ -143,88 +142,5 @@ func clientInventoryNumberText(buffer *[16]uint16, number int32, prefix string) 
 
 //export nox_xxx_guiDrawInventoryTray_4643B0
 func nox_xxx_guiDrawInventoryTray_4643B0(left, top C.int) C.int {
-	x, y := int32(left), int32(top)
-	nox_client_drawImageAt_47D2C0(inventoryImages[C.NOX_INV_IMG_TRAY_SPECIAL], x, y)
-	var buffer [16]uint16
-	text := clientInventoryNumberText(&buffer, int32(clientUIWords.player_gold), "")
-	nox_xxx_drawSetTextColor_434390(int32(renderPalette.yellow))
-	var width C.int
-	nox_xxx_drawGetStringSize_43F840(inventoryFont, text, &width, nil, 0)
-	nox_xxx_drawString_43F6E0(inventoryFont, text, x-int32(width)+43, y+36)
-	if inventoryState.mode == 5 {
-		nox_client_drawImageAt_47D2C0(inventoryImages[C.NOX_INV_IMG_TRAY_IDENTIFY_LIT], x, y+50)
-	}
-	if sub_473670() != 0 {
-		nox_client_drawImageAt_47D2C0(inventoryImages[C.NOX_INV_IMG_TRAY_MAP_LIT], x, y+100)
-	}
-	for row := range inventoryRows {
-		rowY := y - int32(legacyWords.dword_5d4594_1062512) + 50*int32(row)
-		if rowY <= y-50 {
-			continue
-		}
-		if rowY > y+150 {
-			break
-		}
-		nox_client_drawImageAt_47D2C0(inventoryImages[C.NOX_INV_IMG_TRAY1+row%3], x+60, rowY)
-		for column := range inventoryColumns {
-			cell := inventoryGridCell(row, column)
-			if cell.field_140 != 0 && cell.field_0 != nil {
-				clientInventoryDrawTrayCell(cell, x+60+50*int32(column), rowY, &buffer)
-			}
-		}
-	}
-	return top + 150
-}
-
-func clientInventoryDrawTrayCell(cell *C.nox_inventory_cell_t, x, y int32, buffer *[16]uint16) {
-	drawable := cell.field_0
-	nox_client_drawEnableAlpha_434560(1)
-	nox_client_drawSetAlpha_434580(0x40)
-	durability, maximum := float64(drawable.field_73_1), float64(drawable.field_73_2)
-	color := uint32(0x80000000)
-	if durability < maximum*memmap.Float64(0x581450, 9608) {
-		color = memmap.Uint32(0x85B3FC, 940)
-	} else if durability < maximum*math.Float64frombits(uint64(legacyWords.qword_581450_9544)) {
-		color = uint32(renderPalette.yellow)
-	}
-	if color != 0x80000000 {
-		nox_client_drawSetColor_434460(int32(color))
-		nox_client_drawRectFilledOpaque_49CE30(x, y, 50, 50)
-	}
-	nox_client_drawSetAlpha_434580(0x80)
-	switch {
-	case cell.field_132 != 0:
-		nox_client_drawImageAt_47D2C0(inventoryImages[C.NOX_INV_IMG_EQUIP_RING], x, y)
-	case cell.field_136 != 0:
-		nox_client_drawImageAt_47D2C0(inventoryImages[C.NOX_INV_IMG_QUICK_ITEM_RING], x, y)
-	case cell.field_4 == clientItemStorage.equipped_item_code:
-		if alt := clientInventoryAlternateCell(); alt != nil && alt.field_0 != nil &&
-			alt.field_0.flags28&0x1000000 != 0 && alt.field_0.flags29&0xc != 0 {
-			nox_client_drawImageAt_47D2C0(inventoryImages[C.NOX_INV_IMG_QUICK_ITEM_RING], x, y)
-		}
-	}
-	nox_client_drawEnableAlpha_434560(0)
-	drawable.pos.x, drawable.pos.y = C.intptr_t(x+25), C.intptr_t(y+25)
-	if drawable.draw_func != nil {
-		asDrawable(drawable).CallDrawUnchecked(inventoryViewportNative())
-	}
-	item := drawableItemData(drawable)
-	if inventoryState.mode == 6 {
-		depletedAmmo := drawable.flags28&0x1000 != 0 && item.Field_112_2 != 0 && item.Field_112_0 < item.Field_112_2
-		if (drawable.field_73_1 == drawable.field_73_2 || drawable.field_73_2 == 0) && !depletedAmmo {
-			nox_client_drawRectFilledAlpha_49CF10(x, y, 50, 50)
-		}
-	}
-	if cell.field_140 > 1 {
-		text := clientInventoryNumberText(buffer, int32(cell.field_140), "")
-		nox_xxx_drawSetTextColor_434390(int32(renderPalette.white))
-		nox_xxx_drawString_43F6E0(inventoryFont, text, x+6, y+6)
-	}
-	if drawable.flags28&0x13001000 != 0 && item.Field_112_0 >= 0 {
-		text := clientInventoryNumberText(buffer, int32(item.Field_112_0), "")
-		nox_xxx_drawSetTextColor_434390(int32(renderPalette.blue))
-		var width C.int
-		nox_xxx_drawGetStringSize_43F840(inventoryFont, text, &width, nil, 0)
-		nox_xxx_drawString_43F6E0(inventoryFont, text, x-int32(width)+44, y+6)
-	}
+	return C.int(drawInventoryTray(int32(left), int32(top)))
 }

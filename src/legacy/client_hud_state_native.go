@@ -58,10 +58,4 @@ func sub_437100() {
 }
 
 //export nox_xxx_playerAnimCheck_4372B0
-func nox_xxx_playerAnimCheck_4372B0() C.int {
-	player := (*nox_drawable)(*memmap.PtrPtr(0x852978, 8))
-	if player == nil {
-		return 1
-	}
-	return C.int(bool2int(player.field_69 == 1 || player.field_69 == 2 || player.field_69 == 51))
-}
+func nox_xxx_playerAnimCheck_4372B0() C.int { return C.int(Nox_xxx_playerAnimCheck_4372B0()) }

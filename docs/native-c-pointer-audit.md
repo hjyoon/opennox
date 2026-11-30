@@ -5375,6 +5375,10 @@ The original queue, three-byte item packets, cursor and pause gates and quick it
 
 The legacy carry callback and 0x467B00 use the same typed row and stack scans. Tests preserve the incoming signed count, three stock stack limits and native drawable pointers, including addresses above 4 GiB.
 
+### Inventory tray opening and observer state
+
+Go owns inventory open gates, animation and scroll restoration, HUD visibility, and observer state. The live observer active-word comparison and inventory mode passed native layout and original-operation tests with strict pointer checking.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

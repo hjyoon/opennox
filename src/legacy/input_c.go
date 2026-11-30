@@ -171,9 +171,6 @@ func NoxInputOnChar(c uint16) {
 		return
 	}
 }
-func Nox_xxx_clientIsObserver_4372E0() int {
-	return int(nox_xxx_clientIsObserver_4372E0())
-}
 func Sub_4675B0() int {
 	return int(sub_4675B0())
 }

@@ -73,9 +73,7 @@ func sub_467490(value C.int) C.int {
 }
 
 //export nox_window_set_visible_unk5
-func nox_window_set_visible_unk5(visible C.int) {
-	nox_window_set_hidden(inventoryWindows.weaponHUD, int32(bool2int(visible == 0)))
-}
+func nox_window_set_visible_unk5(visible C.int) { Nox_window_set_visible_unk5(int(visible)) }
 
 //export nox_xxx_cliUseCurePoison_4674E0
 func nox_xxx_cliUseCurePoison_4674E0(thingType C.int) { useInventoryPotion(int32(thingType)) }
@@ -210,31 +208,7 @@ func sub_467B00(thingType, incoming C.int) C.int {
 }
 
 //export sub_467BB0
-func sub_467BB0() C.int {
-	if result := nox_gui_xxx_check_446360(); result != 0 {
-		return C.int(result)
-	}
-	if result := sub_4AE3D0(); result != 0 {
-		return result
-	}
-	if result := nox_xxx_guiCursor_477600(); result != 0 {
-		return result
-	}
-	if result := nox_xxx_playerAnimCheck_4372B0(); result != 0 {
-		return result
-	}
-	if result := nox_xxx_get_57AF20(); result != 0 {
-		return result
-	}
-	state := memmap.PtrUint8(0x5D4594, 1049868)
-	if *state == 3 || *state == 0 {
-		*state = 1
-		nox_xxx_clientPlaySoundSpecial_452D80(789, 100)
-	}
-	position := legacyWords.dword_5d4594_1062516
-	legacyWords.dword_5d4594_1062512 = position
-	return C.int(position)
-}
+func sub_467BB0() C.int { return C.int(openInventoryTray()) }
 
 //export sub_467C10
 func sub_467C10() C.int {
@@ -268,15 +242,4 @@ func sub_467C80() C.int {
 }
 
 //export sub_467CA0
-func sub_467CA0() C.int {
-	if result := sub_467C80(); result != 0 {
-		return result
-	}
-	legacyWords.dword_5d4594_1062516 = 0
-	win := inventoryWindows.slider
-	if win == nil {
-		return 0
-	}
-	slider := game3Slider(win)
-	return C.int(nox_window_call_field_94_fnc(win, 16394, uintptr(slider.Max), 0, internCStr("client_inventory_entries_native.go"), 0))
-}
+func sub_467CA0() C.int { return C.int(resetInventoryScroll()) }

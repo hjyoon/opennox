@@ -83,13 +83,7 @@ func Sub_446780() {
 func Sub_460660() {
 	C.sub_460660()
 }
-func Sub_467BB0() {
-	C.sub_467BB0()
-}
 
-func Nox_xxx_playerAnimCheck_4372B0() int {
-	return int(nox_xxx_playerAnimCheck_4372B0())
-}
 func Nox_xxx_bookHideMB_45ACA0(a1 int) int {
 	return int(C.nox_xxx_bookHideMB_45ACA0(C.int(a1)))
 }

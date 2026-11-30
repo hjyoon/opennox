@@ -7,8 +7,6 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/server"
 )
 
 func globalStateNativeSlot(index int) unsafe.Pointer {
@@ -59,13 +57,7 @@ func globalStateNativePointer(index int) unsafe.Pointer {
 func globalStateNativeValue(index int) int32 {
 	switch index {
 	case 0:
-		player := (*server.Player)(globalStateNativePointer(0))
-		// The stock instruction compares the complete active word, including its
-		// three reserved bytes. Locate that word through the native Player field.
-		if player != nil && *(*uint32)(unsafe.Pointer(&player.Active)) == 1 && player.Field3680&3 != 0 {
-			return 1
-		}
-		return 0
+		return int32(Nox_xxx_clientIsObserver_4372E0())
 	case 1:
 		return localPlayerSaveLevel()
 	case 2:

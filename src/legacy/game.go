@@ -345,10 +345,6 @@ func Nox_xxx_bookInit_45B9D0() int {
 func Nox_xxx_wndCreateInventoryMB_465E00() unsafe.Pointer {
 	return unsafe.Pointer(nox_xxx_wndCreateInventoryMB_465E00())
 }
-func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
-	return int(nox_xxx_guiSummonCreatureLoad_4C1D80())
-}
-
 func Nox_xxx_mapFindPlayerStart_4F7AB0(a2 *server.Object) types.Pointf {
 	return GetServer().S().MapFindPlayerStart4F7AB0(a2)
 }

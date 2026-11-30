@@ -5303,6 +5303,10 @@ GAME.EXE 00489FF0 stores the mode and copies 11 dwords into the indexed record, 
 
 The Go HUD updates use the same current/maximum values, poison colors, icon timer and player-stat bytes. The player lookup still reads the ABI-visible owner slot. The 1,616-case stock GUI bar corpus plus native layout, raw input, and chat state tests passed under strict pointer checking.
 
+### Inventory state, viewport and observations
+
+Typed Go owners share the same equipment heads, active windows, drag pointer and 13 viewport fields with the native entry points. The original grid and pointer-layout tests passed. Three live inventory frames were byte-identical to the pre-port installed-game run while opening, dragging and dropping.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

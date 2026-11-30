@@ -15,10 +15,12 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-var inventoryWindows struct {
+type inventoryWindowView struct {
 	panel, weapon, identify, slider, weaponHUD  *nox_window
 	journal, stats, scrollUp, scrollDown, close *nox_window
 }
+
+var inventoryWindows = (*inventoryWindowView)(unsafe.Pointer(&inventoryWindowOwner))
 
 //export nox_xxx_wndCreateInventoryMB_465E00
 func nox_xxx_wndCreateInventoryMB_465E00() *C.nox_window {

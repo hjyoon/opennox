@@ -31,9 +31,6 @@ func Get_nox_alloc_screenParticles_806044() unsafe.Pointer {
 func Get_dword_5d4594_831236() *gui.Window {
 	return asWindow(briefingState.outer)
 }
-func Get_dword_5d4594_1062452() *gui.Window {
-	return asWindow(inventoryState.root)
-}
 func Get_nox_alloc_magicEnt_1569668() unsafe.Pointer {
 	return legacyPointers.magicEntityAllocator
 }

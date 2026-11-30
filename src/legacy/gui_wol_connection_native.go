@@ -137,11 +137,7 @@ func sub_43A810() {
 }
 
 //export sub_43B630
-func sub_43B630() *C.uint32_t {
-	nox_xxx_wnd_46C6E0(wolWindows.serverInfo)
-	message := wolWindowString("AttemptingConn", 1284)
-	return (*C.uint32_t)(nox_xxx_dialogMsgBoxCreate_449A10(wolWindows.root, nil, message, 34, nil, nil))
-}
+func sub_43B630() *C.uint32_t { Sub_43B630(); return nil }
 
 //export sub_43B6E0
 func sub_43B6E0() {

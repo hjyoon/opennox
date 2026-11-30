@@ -342,9 +342,6 @@ func Sub_44E560() unsafe.Pointer {
 func Nox_client_guiXxx_43A9D0() {
 	C.nox_client_guiXxx_43A9D0()
 }
-func Sub_43B630() {
-	sub_43B630()
-}
 
 func Nox_xxx_cliPrepareGameplay1_460E60() int {
 	return int(nox_xxx_cliPrepareGameplay1_460E60())

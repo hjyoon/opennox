@@ -5727,6 +5727,10 @@ The strict headless handle comparison passed with 36 actual image loads and 32 p
 
 The Go path preserves the discovery record size, port, participant adjustments, rule bytes and current version. The checked native binary hosted discovery and the strict server discovery tests passed.
 
+### Connection modal order and localization
+
+Pop the server info window before creating the localized attempt dialog and retain the native nil return. The installed client connected with a real UDP link and bound matching player and drawable netcodes.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -2,6 +2,7 @@ package discover
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"time"
 
@@ -13,7 +14,8 @@ import (
 )
 
 const (
-	lobbyInterval = lobby.DefaultTimeout / 3
+	lobbyInterval     = lobby.DefaultTimeout / 3
+	defaultServerName = "OpenNox Server"
 )
 
 var (
@@ -108,8 +110,13 @@ type gameRegHost struct {
 }
 
 func (h gameRegHost) GameInfo(ctx context.Context) (*lobby.Game, error) {
-	info := h.s.info()
-	return &info.Game, nil
+	game := h.s.info().Game
+	// The HTTP lobby requires a nonempty name without surrounding whitespace.
+	game.Name = strings.TrimSpace(game.Name)
+	if game.Name == "" {
+		game.Name = defaultServerName
+	}
+	return &game, nil
 }
 
 func (s *RegServer) doLobby(ctx context.Context) error {
@@ -188,7 +195,7 @@ func (s *RegServer) xwisUpdateLoop(ctx context.Context, game *xwis.Game) error {
 
 func infoSetDefaults(info *xwis.GameInfo) {
 	if info.Name == "" {
-		info.Name = "OpenNox Server"
+		info.Name = defaultServerName
 	}
 	if info.Map == "" {
 		info.Map = "estate"

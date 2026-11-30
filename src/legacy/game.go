@@ -432,10 +432,6 @@ func Sub_4C3390() int {
 	return int(sub_4C3390())
 }
 
-func Sub_4D2160() {
-	sub_4D2160()
-}
-
 func Sub_48D450() {
 	C.sub_48D450()
 }

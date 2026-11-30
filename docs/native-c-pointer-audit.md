@@ -5455,6 +5455,10 @@ The existing engine flag and input-boundary calls, replay skip, map extension by
 
 The original WeaponPickup gate and numbered GoldPickup text now invoke their typed runtime directly. The actual GreatSword was acquired and dropped through its native handlers. The live gold pickup took the server and client from 100 to 137.
 
+### Round crown assignment
+
+Stock 0x4D2160 retains the player count, RNG and selection order, team membership gates, live flag reload and both pickup flags. Original selection, reload and fault cases and the actual C ABI entry passed. The installed CTF, FlagBall and KOTR transitions completed with the expected crown ownership and observer release.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

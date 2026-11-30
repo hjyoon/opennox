@@ -5651,6 +5651,10 @@ The shared dispatcher handles the original events and signed settings, team togg
 
 The typed constructor preserves translated resource lookup, positioning, setup order and native callback identities. The installed game opened its options and verified both checkboxes, radio 2108, value 123 and callback mode 2.
 
+### Console server options entry
+
+The management console calls Go directly and retains the hosting guard. Both installed-game MENU OPTIONS transitions matched the baseline PNGs byte for byte. Console E2E and strict native Go 1.27.4 tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

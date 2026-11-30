@@ -11,8 +11,6 @@ import "C"
 
 import (
 	"unsafe"
-
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
 func consoleLegacyToken(tokens **wchar2_t, i, n C.int) *wchar2_t {
@@ -122,10 +120,7 @@ func nox_cmd_set_lessons(i, n C.int, tokens **C.wchar2_t) C.int {
 
 //export nox_cmd_menu_options
 func nox_cmd_menu_options(i, n C.int, tokens **C.wchar2_t) C.int {
-	if !noxflags.HasGame(noxflags.GameFlag4) && noxflags.HasGame(noxflags.GameOnline) {
-		C.nox_xxx_guiServerOptsLoad_457500()
-	}
-	return 1
+	return callNativeConsoleCommand(ConsoleMenuServerOptions, i, n, tokens)
 }
 
 //export nox_cmd_menu_vidopt

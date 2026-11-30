@@ -18,69 +18,14 @@ var (
 //export nox_gui_server_access_storage
 func nox_gui_server_access_storage() *C.nox_gui_server_access_state { return serverAccessState }
 
+func init() {
+	serverAccessProcC = unsafe.Pointer(C.nox_xxx_windowAccessProc_454BA0)
+	serverAccessDrawC = unsafe.Pointer(C.sub_454A90)
+}
+
 //export nox_xxx_guiServerAccessLoad_4541D0
 func nox_xxx_guiServerAccessLoad_4541D0(parent *C.nox_window) *C.nox_window {
-	s := serverAccessState
-	if s.root != nil {
-		return nil
-	}
-	lang := int(C.nox_strman_get_lang_code())
-	if C.int(nox_xxx_guiFontHeightMB_43F320(nil)) > 10 {
-		lang = 2
-	}
-	path := (*C.char)(g2ServerPointerSlot(0x587000, uintptr(127824+4*lang)))
-	s.root = nox_new_window_from_file(path, unsafe.Pointer(C.nox_xxx_windowAccessProc_454BA0))
-	if s.root == nil {
-		return nil
-	}
-	nox_draw_setTabWidth_43FE20(100)
-	sub_46B120(s.root, parent)
-	s.wnd_10102 = g2ServerChild(s.root, 10102)
-	s.wnd_10103 = g2ServerChild(s.root, 10103)
-	s.wnd_10104 = g2ServerChild(s.root, 10104)
-	s.wnd_10105 = g2ServerChild(s.root, 10105)
-	s.wnd_10109 = g2ServerChild(s.root, 10109)
-	s.wnd_10111 = g2ServerChild(s.root, 10111)
-	s.wnd_10112 = g2ServerChild(s.root, 10112)
-	s.wnd_10113 = g2ServerChild(s.root, 10113)
-	s.wnd_10123 = g2ServerChild(s.root, 10123)
-	s.wnd_10125 = g2ServerChild(s.root, 10125)
-	s.wnd_10126 = g2ServerChild(s.root, 10126)
-	s.wnd_10127 = g2ServerChild(s.root, 10127)
-	s.wnd_10128 = g2ServerChild(s.root, 10128)
-	s.wnd_10129 = g2ServerChild(s.root, 10129)
-	s.wnd_10130 = g2ServerChild(s.root, 10130)
-	s.wnd_10131 = g2ServerChild(s.root, 10131)
-	s.wnd_10132 = g2ServerChild(s.root, 10132)
-	s.wnd_10133 = g2ServerChild(s.root, 10133)
-	s.wnd_10200 = g2ServerChild(s.root, 10200)
-	slider := loadImageHandle("UISlider")
-	lit := loadImageHandle("UISliderLit")
-	for _, row := range []struct {
-		list            *C.nox_window
-		thumb, up, down int
-	}{{s.wnd_10109, 10190, 10188, 10189}, {s.wnd_10105, 10187, 10185, 10186}, {s.wnd_10200, 10203, 10201, 10202}} {
-		d := g2ServerList(row.list)
-		thumb, up, down := g2ServerChild(s.root, row.thumb), g2ServerChild(s.root, row.up), g2ServerChild(s.root, row.down)
-		if thumb.field_100 != nil {
-			thumb.field_100.width = 16
-			thumb.field_100.height = 10
-		}
-		C.sub_4B5700(thumb, nil, nil, unsafe.Pointer(slider), unsafe.Pointer(lit), unsafe.Pointer(lit))
-		nox_xxx_wnd_46B280(thumb, row.list)
-		nox_xxx_wnd_46B280(up, row.list)
-		nox_xxx_wnd_46B280(down, row.list)
-		d.Field_9 = unsafe.Pointer(thumb)
-		d.Field_7 = unsafe.Pointer(up)
-		d.Field_8 = unsafe.Pointer(down)
-	}
-	sub_454740()
-	sub_454640()
-	if g2ServerGame(1) {
-		nox_xxx_wndSetDrawFn_46B340(s.root, unsafe.Pointer(C.sub_454A90))
-	}
-	C.nox_xxx_wndRetNULL_46A8A0()
-	return s.root
+	return (*C.nox_window)(openServerAccess(asWindow(parent)).C())
 }
 
 //export sub_454A90

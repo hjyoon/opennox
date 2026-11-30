@@ -5619,6 +5619,10 @@ The public Go call sign-extends the native 32-bit inventory mode before widening
 
 The runtime preserves owner checks, selection order, numeric masks, allow and block lists, and the original host exclusion. Strict access tests and actual host startup passed.
 
+### Server access window construction
+
+The typed constructor retains the language-selected resource, list owners and scrollbar sizing, tab initialization, and native callback addresses. Strict window tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

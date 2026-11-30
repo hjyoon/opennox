@@ -53,79 +53,10 @@ func sub_4619F0() *C.char {
 }
 
 //export sub_461B50
-func sub_461B50() {
-	var ordered [(inventoryRows - 1) * inventoryColumns]*C.nox_inventory_cell_t
-	for row := range inventoryRows - 1 {
-		for column := range inventoryColumns {
-			ordered[row*inventoryColumns+column] = inventoryGridCell(row, column)
-		}
-	}
-	for i := 0; i < len(ordered); {
-		target := ordered[i]
-		if target.field_140 != 0 {
-			i++
-			continue
-		}
-		j := i + 1
-		for j < len(ordered) && ordered[j].field_140 == 0 {
-			j++
-		}
-		if j == len(ordered) {
-			for _, empty := range ordered[i:] {
-				empty.field_132, empty.field_136 = 0, 0
-			}
-			return
-		}
-		source := ordered[j]
-		appearance := source.field_0
-		if appearance != nil && appearance.flags28&0x4000000 == 0 && source.field_140 <= inventoryStackMax {
-			codes := inventoryCellCodes(source)
-			for _, dest := range ordered {
-				if source.field_140 == 0 {
-					break
-				}
-				if dest == source || dest.field_140 == 0 || dest.field_140 >= inventoryStackMax ||
-					dest.field_0 == nil || dest.field_0.field_27 != appearance.field_27 {
-					continue
-				}
-				destCodes := inventoryCellCodes(dest)
-				for source.field_140 > 0 && dest.field_140 < inventoryStackMax {
-					source.field_140--
-					destCodes[dest.field_140] = codes[source.field_140]
-					dest.field_140++
-				}
-			}
-			if source.field_140 == 0 {
-				nox_xxx_spriteDelete_45A4B0(source.field_0)
-				source.field_0 = nil
-				continue
-			}
-		}
-		*target = *source
-		if target.field_136 != 0 {
-			storeForeignPointer(globalStateNativeSlot(2), unsafe.Pointer(target))
-		}
-		source.field_140, source.field_0, source.field_132 = 0, nil, 0
-		i++
-	}
-}
+func sub_461B50() { compactClientInventory() }
 
 //export sub_461E60
 func sub_461E60(cell *C.nox_inventory_cell_t, stackIndex C.uint32_t) *C.nox_inventory_cell_t {
-	if cell == nil || stackIndex >= C.uint32_t(cell.field_140) || cell.field_140 > inventoryStackMax {
-		return cell
-	}
-	count := int(cell.field_140)
-	codes := inventoryCellCodes(cell)
-	copy(codes[stackIndex:count-1], codes[stackIndex+1:count])
-	cell.field_140--
-	if cell.field_140 == 0 {
-		nox_xxx_spriteDelete_45A4B0(cell.field_0)
-		cell.field_0 = nil
-	}
-	if cell.field_136 != 0 {
-		nox_xxx_clientSetAltWeapon_461550(nil)
-		cell.field_136 = 0
-	}
+	removeInventoryStackEntry((*inventoryCell)(unsafe.Pointer(cell)), uint32(stackIndex))
 	return cell
 }

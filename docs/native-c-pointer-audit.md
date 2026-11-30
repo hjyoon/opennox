@@ -5875,6 +5875,10 @@ The typed packet handlers preserve the original little-endian fields, key masks,
 
 The typed handlers preserve signed and unsigned wire coordinates, the packed direction, sprite flags, random bounds and lifetimes from the archived C routines. The native build and selected strict regression suite passed.
 
+### Inventory stack migration and active selections
+
+The shared compaction routine preserves row-first moves, the count and unit-code arrays, alternate and selected pointers, and native inventory cell layout. Strict inventory regression tests and installed repair and equipment counts passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

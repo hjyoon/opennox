@@ -33,17 +33,7 @@ func nox_xxx_movEax1Sub_4661C0(win *C.nox_window, data unsafe.Pointer) C.int { r
 
 //export nox_xxx_inventoryDrawProc_466580
 func nox_xxx_inventoryDrawProc_466580(win *C.nox_window, draw *C.nox_window_data) C.int {
-	x, y := meterWindowPosition(win)
-	image := draw.bg_image
-	if nox_client_inventory_animation_state() != 0 {
-		image = draw.hl_image
-	}
-	nox_client_drawImageAt_47D2C0((*nox_video_bag_image_t)(image), int32(x), int32(y))
-	nox_xxx_drawSetTextColor_434390(int32(renderPalette.white))
-	if key := sub_42E8E0(35, 1); key != nil {
-		nox_xxx_drawString_43F6E0(inventoryFont, key, int32(x+19), int32(y+102))
-	}
-	return 1
+	return C.int(drawInventoryHUD(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_466620
@@ -53,38 +43,17 @@ func sub_466620(control, _ C.int, packed C.uint) C.int {
 
 //export sub_466BA0
 func sub_466BA0(win *C.nox_window, event C.int, arg1, arg2 C.uintptr_t) C.int {
-	if nox_client_inventory_get_dragged() != nil {
-		return C.sub_464BD0(win, event, arg1, arg2)
-	}
-	return nox_xxx_wndButtonProc_4A7F50(win, event, C.int(arg1), C.int(arg2))
+	return C.int(inventoryThumbPointer(asWindow(win), int(event), uintptr(arg1), uintptr(arg2)))
 }
 
 //export sub_466BF0
 func sub_466BF0(win *C.nox_window, event C.int, arg1, arg2 C.uintptr_t) C.int {
-	if nox_client_inventory_get_dragged() != nil {
-		return C.sub_464BD0(win, event, arg1, arg2)
-	}
-	return nox_xxx_wndScrollBoxDraw_4B4BA0(win, event, arg1, arg2)
+	return C.int(inventorySliderPointer(asWindow(win), int(event), uintptr(arg1), uintptr(arg2)))
 }
 
 //export sub_466F50
 func sub_466F50(win *C.nox_window, draw *C.nox_window_data) C.int {
-	item := (*nox_drawable)(inventoryTooltipItem.C())
-	if item == nil {
-		return 1
-	}
-	if item.flags28&0x13001000 != 0 {
-		var definition unsafe.Pointer
-		if item.flags28&0x11001000 != 0 {
-			definition = nox_xxx_getProjectileClassById_413250(int32(item.field_27))
-		} else {
-			definition = nox_xxx_equipClothFindDefByTT_413270(int32(item.field_27))
-		}
-		applyEquipmentMaterials(definition, item)
-	}
-	x, y := meterWindowPosition(win)
-	nox_client_drawImageAt_47D2C0((*nox_video_bag_image_t)(draw.bg_image), int32(x)+int32(draw.img_px), int32(y)+int32(draw.img_py))
-	return 1
+	return C.int(drawInventoryIdentifyIcon(asWindow(win), asWindowData(draw)))
 }
 
 //export nox_xxx_inventoryLoadImages_467050

@@ -342,9 +342,6 @@ func Nox_xxx_cliPrepareGameplay1_460E60() int {
 func Nox_xxx_bookInit_45B9D0() int {
 	return int(C.nox_xxx_bookInit_45B9D0())
 }
-func Nox_xxx_wndCreateInventoryMB_465E00() unsafe.Pointer {
-	return unsafe.Pointer(nox_xxx_wndCreateInventoryMB_465E00())
-}
 func Nox_xxx_mapFindPlayerStart_4F7AB0(a2 *server.Object) types.Pointf {
 	return GetServer().S().MapFindPlayerStart4F7AB0(a2)
 }

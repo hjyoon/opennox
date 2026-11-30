@@ -1,0 +1,307 @@
+package legacy
+
+import (
+	"image"
+	"unsafe"
+
+	"github.com/opennox/libs/client/keybind"
+	noxcolor "github.com/opennox/libs/color"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+const (
+	inventoryImageUp        = 8
+	inventoryImageUpLit     = 9
+	inventoryImageDown      = 10
+	inventoryImageDownLit   = 11
+	inventoryImageSlider    = 12
+	inventoryImageSliderLit = 13
+	inventoryImageCloseLit  = 16
+)
+
+type inventoryWidgetCallbacks struct {
+	event, draw, tooltip unsafe.Pointer
+}
+
+var inventoryWindowABI struct {
+	root, hover, panel, overlay, alternate, hud, toggle               inventoryWidgetCallbacks
+	initializer, sliderEvent, thumbEvent, buttonTooltip, identifyDraw unsafe.Pointer
+}
+
+func setInventoryCallbacks(win *gui.Window, abi inventoryWidgetCallbacks, event gui.WindowFunc, draw gui.WindowDrawFunc, tooltip gui.WindowTooltipFunc) {
+	if win == nil {
+		return
+	}
+	if abi.draw != nil {
+		win.SetFunc93C(abi.event)
+		win.SetDrawC(abi.draw)
+		win.SetTooltipFunc(abi.tooltip)
+		return
+	}
+	win.SetAllFuncs(event, draw, nil)
+	win.SetTooltip(tooltip)
+}
+
+func Nox_xxx_wndCreateInventoryMB_465E00() unsafe.Pointer { return newInventoryWindow().C() }
+
+func newInventoryWindow() *gui.Window {
+	loadInventoryImages()
+	Nox_xxx_j_inventoryNameSignInit_467460()
+	front := GetClient()
+	inventoryFont = front.R2().GetFonts().FontPtrByName("small")
+	width, height := int(clientDisplayStorageNative.width), int(clientDisplayStorageNative.height)
+	*memmap.PtrT[[6]uint32](0x5D4594, 1049732) = [6]uint32{0, 0, uint32(width), uint32(height), 0, 0}
+	*memmap.PtrUint32(0x5D4594, 1049764) = uint32(width)
+	*memmap.PtrUint32(0x5D4594, 1049768) = uint32(height)
+	g := front.Cli().GUI
+	abi := &inventoryWindowABI
+	root := g.NewWindowRaw(nil, 552, 0, 0, 563, 264, nil)
+	inventoryOwner.root = root
+	if root == nil {
+		return nil
+	}
+	setInventoryCallbacks(root, abi.root, nil, drawBlankInventoryWindow, nil)
+	hover := g.NewWindowRaw(root, 8, 0, 224, width, 40, nil)
+	setInventoryCallbacks(hover, abi.hover,
+		func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(0) },
+		drawBlankInventoryWindow,
+		func(_ *gui.Window, _ *gui.WindowData, packed uintptr) { inventoryStatusTooltip(uint32(packed)) },
+	)
+
+	inventory := g.NewWindowRaw(root, 40, 0, 0, 563, 224, nil)
+	if abi.initializer != nil {
+		inventory.SetInitializerC(abi.initializer)
+	} else {
+		inventory.SetFunc94(inventoryPanelControlEvent)
+	}
+	inventory.Func94(gui.WindowInit{})
+	inventoryWindowOwner.panel = inventory
+	if inventory == nil {
+		return nil
+	}
+	setInventoryCallbacks(inventory, abi.panel, inventoryPointerEvent,
+		func(win *gui.Window, _ *gui.WindowData) int { return drawInventoryWindow(win) },
+		func(_ *gui.Window, _ *gui.WindowData, packed uintptr) { inventoryPanelTooltip(uint32(packed)) },
+	)
+	inventory.DrawData().Style |= 0x100
+	overlay := g.NewWindowRaw(root, 40, 0, 0, 1, 1, nil)
+	setInventoryCallbacks(overlay, abi.overlay, inventoryPointerEvent, drawBlankInventoryWindow, nil)
+	alternate := g.NewWindowRaw(inventory, 40, 173, 174, 50, 50, nil)
+	inventoryWindowOwner.weapon = alternate
+	setInventoryCallbacks(alternate, abi.alternate,
+		func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+			packed, _ := ev.EventArgsC()
+			return gui.RawEventResp(handleInventoryAlternatePointer(ev.EventCode(), packed))
+		},
+		func(win *gui.Window, _ *gui.WindowData) int { return drawInventoryAlternateWeapon(win) },
+		func(*gui.Window, *gui.WindowData, uintptr) { inventoryAlternateTooltip() },
+	)
+	alternate.DrawData().Style |= 0x100
+
+	if !createInventoryScroll(inventory) || !createInventoryPanelButtons(inventory) || !createInventoryIdentifyWindow(inventory) {
+		return nil
+	}
+	hud := g.NewWindowRaw(nil, 0x408|0x40, -1, height-127, 111, 127, nil)
+	inventoryWindowOwner.weaponHUD = hud
+	if hud == nil {
+		return nil
+	}
+	setInventoryCallbacks(hud, abi.hud, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		return gui.RawEventResp(inventoryFramePointerEvent(ev.EventCode()))
+	}, drawInventoryHUD, nil)
+	hud.DrawData().BgImageHnd = Nox_xxx_gLoadImg("CurrentWeapon").C()
+	hud.DrawData().HlImageHnd = Nox_xxx_gLoadImg("CurrentWeaponLit").C()
+	windowFieldOffset46AE40(hud, -1, 0)
+	initEquippedWeaponMeter(hud, 24, 51, 53, 53)
+	initWeaponCharges(hud, 79, 40, 20, 127)
+	hideClientCharges()
+	toggle := g.NewWindowRaw(hud, 8, 5, 11, 28, 29, nil)
+	setInventoryCallbacks(toggle, abi.toggle, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		return gui.RawEventResp(handleInventoryToggle(ev.EventCode()))
+	}, drawBlankInventoryWindow, func(*gui.Window, *gui.WindowData, uintptr) { inventoryToggleTooltip() })
+	clientInventoryInitializeReservedCells()
+	return inventory
+}
+
+func drawBlankInventoryWindow(*gui.Window, *gui.WindowData) int { return 1 }
+
+func inventoryPointerEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	packed, _ := ev.EventArgsC()
+	return gui.RawEventResp(handleInventoryPointer(ev.EventCode(), packed))
+}
+
+func inventoryPanelControlEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	a, b := ev.EventArgsC()
+	var control *gui.Window
+	if ev.EventCode() == 16391 {
+		if value, ok := ev.(interface{ EventArg1Pointer() unsafe.Pointer }); ok {
+			control = AsWindowP(value.EventArg1Pointer())
+		} else {
+			control = AsWindowP(alloc.PointerFromNativeWord(a))
+		}
+	}
+	return gui.RawEventResp(handleInventoryPanelControl(ev.EventCode(), control, b))
+}
+
+func handleInventoryToggle(event int) int32 {
+	switch event {
+	case 5, 6:
+		return 1
+	case 7:
+		Nox_client_toggleInventory_467C60()
+		return 1
+	default:
+		return 0
+	}
+}
+
+func drawInventoryHUD(win *gui.Window, draw *gui.WindowData) int {
+	render := GetClient().R2()
+	pos := win.GlobalPos()
+	handle := draw.BgImageHnd
+	if Nox_client_inventoryAnimationState() != 0 {
+		handle = draw.HlImageHnd
+	}
+	render.DrawImageAt(render.GetBag().AsImage(handle), pos)
+	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
+	key := GetClient().GetCtrlEvent().Sub_42E8E0_go(keybind.Event(35), 1)
+	render.DrawString(render.GetFonts().AsFont(inventoryFont), key, pos.Add(image.Pt(19, 102)))
+	return 1
+}
+
+func inventoryThumbPointer(win *gui.Window, event int, a, b uintptr) int32 {
+	if clientInventoryDragged != nil {
+		return handleInventoryPointer(event, a)
+	}
+	ev := gui.AsWindowEvent(event, uintptr(int32(a)), uintptr(int32(b)))
+	return int32(gui.EventRespInt(gui.ButtonProc2(win, ev)))
+}
+
+func inventorySliderPointer(win *gui.Window, event int, a, b uintptr) int32 {
+	if clientInventoryDragged != nil {
+		return handleInventoryPointer(event, a)
+	}
+	return game3SliderInput(win, true, event, a, b)
+}
+
+func createInventoryScroll(parent *gui.Window) bool {
+	draw := gui.WindowData{Style: 1, Window: parent, TextColorVal: 0x80000000}
+	for _, item := range [...]struct {
+		out         **gui.Window
+		y           int
+		id          uint
+		normal, lit int
+	}{
+		{&inventoryWindowOwner.scrollUp, 2, 9102, inventoryImageUp, inventoryImageUpLit},
+		{&inventoryWindowOwner.scrollDown, 148, 9103, inventoryImageDown, inventoryImageDownLit},
+	} {
+		draw.EnImageHnd = inventoryImageHandles[item.normal]
+		draw.HlImageHnd = inventoryImageHandles[item.lit]
+		draw.SelImageHnd = draw.HlImageHnd
+		button := NewButtonOrCheckbox(parent, 1161, 522, item.y, 20, 25, &draw)
+		*item.out = button
+		if button == nil {
+			return false
+		}
+		button.SetID(item.id)
+	}
+	draw = gui.WindowData{Style: 8, Window: parent, BgColorVal: 0x80000000, EnColorVal: 0x80000000,
+		HlColorVal: 0x80000000, DisColorVal: 0x80000000, SelColorVal: 0x80000000}
+	values := game3SliderData{Max: 850}
+	slider := newGame3Slider(parent, 1033, 524, 42, 16, 91, &draw, &values)
+	inventoryWindowOwner.slider = slider
+	if slider == nil {
+		return false
+	}
+	thumb := slider.Field100()
+	if inventoryWindowABI.sliderEvent != nil {
+		slider.SetFunc93C(inventoryWindowABI.sliderEvent)
+		thumb.SetFunc93C(inventoryWindowABI.thumbEvent)
+	} else {
+		slider.SetFunc93(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+			a, b := ev.EventArgsC()
+			return gui.RawEventResp(inventorySliderPointer(win, ev.EventCode(), a, b))
+		})
+		thumb.SetFunc93(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+			a, b := ev.EventArgsC()
+			return gui.RawEventResp(inventoryThumbPointer(win, ev.EventCode(), a, b))
+		})
+	}
+	thumb.SizeVal = image.Pt(16, 16)
+	windowFieldOffset46AE40(thumb, 0, -15)
+	normal, lit := inventoryImageHandles[inventoryImageSlider], inventoryImageHandles[inventoryImageSliderLit]
+	gui.ButtonSetImage(slider, nil, nil, normal, lit, lit)
+	return true
+}
+
+func createInventoryPanelButtons(parent *gui.Window) bool {
+	for _, item := range [...]struct {
+		out        **gui.Window
+		x, y, size int
+		id         uint
+		normal     noxrender.ImageHandle
+		lit        int
+	}{
+		{&inventoryWindowOwner.journal, 243, 170, 34, 9105, nil, inventoryImageJournalLit},
+		{&inventoryWindowOwner.stats, 5, 186, 34, 9107, inventoryImageHandles[inventoryImageStats], inventoryImageStatsLit},
+		{&inventoryWindowOwner.close, 547, 2, 16, 9111, nil, inventoryImageCloseLit},
+	} {
+		draw := gui.WindowData{Style: 1, Window: parent, BgImageHnd: item.normal,
+			SelImageHnd: inventoryImageHandles[item.lit], ImgPtVal: image.Pt(-item.x, -item.y)}
+		button := NewButtonOrCheckbox(parent, 1161, item.x, item.y, item.size, item.size, &draw)
+		*item.out = button
+		if button == nil {
+			return false
+		}
+		button.SetID(item.id)
+		if inventoryWindowABI.buttonTooltip != nil {
+			button.SetTooltipFunc(inventoryWindowABI.buttonTooltip)
+		} else {
+			button.SetTooltip(func(win *gui.Window, _ *gui.WindowData, _ uintptr) { inventoryPanelButtonTooltip(uint32(win.ID())) })
+		}
+	}
+	return true
+}
+
+func createInventoryIdentifyWindow(parent *gui.Window) bool {
+	win := Nox_new_window_from_file("identify.wnd", nil)
+	inventoryWindowOwner.identify = win
+	if win == nil {
+		return false
+	}
+	win.SetSize(image.Pt(200, 200))
+	win.SetParent(parent)
+	win.SetPos(image.Pt(51, 15))
+	child := win.ChildByID(9155)
+	if inventoryWindowABI.identifyDraw != nil {
+		child.SetDrawC(inventoryWindowABI.identifyDraw)
+	} else {
+		child.SetDraw(drawInventoryIdentifyIcon)
+	}
+	return true
+}
+
+func drawInventoryIdentifyIcon(win *gui.Window, draw *gui.WindowData) int {
+	item := inventoryTooltipItem
+	if item == nil {
+		return 1
+	}
+	if item.ObjClass&0x13001000 != 0 {
+		var def *server.Modifier
+		modifiers := &GetServer().S().Modif
+		if item.ObjClass&0x11001000 != 0 {
+			def = modifiers.Nox_xxx_getProjectileClassById413250(int(int32(item.TypeIDVal)))
+		} else {
+			def = modifiers.Nox_xxx_equipClothFindDefByTT413270(int(int32(item.TypeIDVal)))
+		}
+		applyDrawableEquipmentMaterials(def, item)
+	}
+	render := GetClient().R2()
+	render.DrawImageAt(render.GetBag().AsImage(draw.BgImageHnd), win.GlobalPos().Add(draw.ImgPtVal))
+	return 1
+}

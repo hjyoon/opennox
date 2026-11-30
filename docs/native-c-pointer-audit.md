@@ -5959,6 +5959,10 @@ The typed widget retains native value fields, thumb dimensions, bounds, packed i
 
 The typed meter preserves figure selection, charge animation sequence, alpha, native tooltip addresses and durability thresholds. The strict meter and equipment suite passed and the current and alternate weapon icons matched the campaign reference.
 
+### Inventory window tree and production entry
+
+The Go constructor preserves the identify resource, panel buttons, reserved cells, slider thumb and current weapon HUD. Strict native checks passed. All five installed campaign captures matched, and the stock amount dialog split and cancel sequence passed with exact baseline screen pixels.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

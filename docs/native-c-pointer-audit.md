@@ -5827,6 +5827,10 @@ The client uses Go callbacks for start, reset, confirmation, dragging, and cance
 
 The constructor and draw callbacks retain the original window geometry, item preview positions, tooltip paths, and clipping. The installed peer run rendered distinct local and remote previews, restored both offer grids on close and shut down cleanly.
 
+### Escape menu controls and confirmation
+
+The typed button handlers preserve the original save and autosave checks, modal handlers, event results and native callback addresses. Strict escape tests passed. The installed campaign opened and closed the menu in both builds, with byte-identical captures under the same assets and settings.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

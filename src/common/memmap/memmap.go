@@ -2,7 +2,9 @@ package memmap
 
 import (
 	"bytes"
+	"encoding/binary"
 	"fmt"
+	"math"
 	"sort"
 	"strconv"
 	"sync"
@@ -337,43 +339,43 @@ func PtrFloat64(base, off uintptr) *float64 {
 }
 
 func Uint8(base, off uintptr) byte {
-	return *(*byte)(PtrSizeOff(base, off, 1))
+	return Slice(base, off)[0]
 }
 
 func Int8(base, off uintptr) int8 {
-	return *(*int8)(PtrSizeOff(base, off, 1))
+	return int8(Uint8(base, off))
 }
 
 func Uint16(base, off uintptr) uint16 {
-	return *(*uint16)(PtrSizeOff(base, off, 2))
+	return binary.LittleEndian.Uint16(Slice(base, off))
 }
 
 func Int16(base, off uintptr) int16 {
-	return *(*int16)(PtrSizeOff(base, off, 2))
+	return int16(Uint16(base, off))
 }
 
 func Uint32(base, off uintptr) uint32 {
-	return *(*uint32)(PtrSizeOff(base, off, 4))
+	return binary.LittleEndian.Uint32(Slice(base, off))
 }
 
 func Int32(base, off uintptr) int32 {
-	return *(*int32)(PtrSizeOff(base, off, 4))
+	return int32(Uint32(base, off))
 }
 
 func Uint64(base, off uintptr) uint64 {
-	return *(*uint64)(PtrSizeOff(base, off, 8))
+	return binary.LittleEndian.Uint64(Slice(base, off))
 }
 
 func Int64(base, off uintptr) int64 {
-	return *(*int64)(PtrSizeOff(base, off, 8))
+	return int64(Uint64(base, off))
 }
 
 func Float32(base, off uintptr) float32 {
-	return *(*float32)(PtrSizeOff(base, off, 4))
+	return math.Float32frombits(Uint32(base, off))
 }
 
 func Float64(base, off uintptr) float64 {
-	return *(*float64)(PtrSizeOff(base, off, 8))
+	return math.Float64frombits(Uint64(base, off))
 }
 
 func String(base, off uintptr) string {

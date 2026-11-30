@@ -5535,6 +5535,10 @@ The Go path preserves the signed mode check, team default indices, rule reloads 
 
 Message of the day, quickbar drag and in-game options cleanup use the existing Go implementations. The server options getter returns the same native-width live window owner. The strict native window fixtures and installed game teardown passed.
 
+### Equipped weapon material layers
+
+The Go render path and native entry share the original equipment scan and modifier color order. The strict material tests and installed gameplay rendering and cleanup passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -58,36 +58,6 @@ func Sub_437100() {
 	sub_437100()
 }
 
-func Sub_470DE0() {
-	C.sub_470DE0()
-}
-
-func Nox_xxx_makeRayLightningParticles_49BDD0(from, to image.Point) {
-	first := C.int2{field_0: C.int(from.X), field_4: C.int(from.Y)}
-	last := C.int2{field_0: C.int(to.X), field_4: C.int(to.Y)}
-	nox_xxx_makeLightningParticles_4999D0(C.int(legacyWords.dword_5d4594_1200776), &first, &last)
-}
-
-func Nox_xxx_makeRayPlasmaParticles_49BDD0(to image.Point) {
-	nox_xxx_drawEnergyBolt_499710(C.int(to.X), C.int(to.Y), 10, C.int(legacyWords.dword_5d4594_1200776))
-}
-
-func Nox_xxx_polygonDrawColor_421B80() {
-	nox_xxx_polygonDrawColor_421B80()
-}
-
-func Sub_42EBA0() int {
-	return int(sub_42EBA0())
-}
-
-func Get_nox_thing_glow_orb_draw() unsafe.Pointer {
-	return C.nox_thing_glow_orb_draw
-}
-
-func Get_nox_thing_glow_orb_move_draw() unsafe.Pointer {
-	return C.nox_thing_glow_orb_move_draw
-}
-
 func Nox_xxx_drawAllMB_475810_draw_B(vp *noxrender.Viewport) int {
 	return int(nox_xxx_drawAllMB_475810_draw_B((*nox_draw_viewport_t)(vp.C())))
 }

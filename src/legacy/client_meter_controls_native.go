@@ -42,27 +42,7 @@ func sub_470D90(current, maximum C.int) C.int {
 }
 
 //export sub_470DE0
-func sub_470DE0() C.int {
-	netcode := clientPlayerNetCode
-	health := &clientMeterRecords[0]
-	current, maximum := uint32(health.field_1), uint32(health.field_2)
-	if netcode == 0 || current == 0 {
-		return C.int(netcode)
-	}
-	threshold := 2 * maximum / 5
-	if current >= threshold {
-		return C.int(maximum) * C.int(-858993458)
-	}
-	rate := gameFPS()
-	interval := rate/3 + current*((3*rate)>>2)/threshold
-	*memmap.PtrUint32(0x5D4594, 1091960) = interval
-	if !nox_xxx_checkKeybTimeout_4160F0(4, C.uint(interval-1)) {
-		return 0
-	}
-	volume := 66*(threshold-current)/threshold + 33
-	nox_xxx_clientPlaySoundSpecial_452D80(896, C.int(volume))
-	return C.int(nox_xxx_setKeybTimeout_4160D0(4))
-}
+func sub_470DE0() C.int { return C.int(playLowHealthHeartbeat()) }
 
 //export sub_470E90
 func sub_470E90(_ *C.nox_window, event C.int) C.int {

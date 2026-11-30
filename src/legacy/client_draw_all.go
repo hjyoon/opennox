@@ -48,10 +48,7 @@ void nox_xxx_drawObject_4C4770_draw(nox_draw_viewport_t* vp, nox_drawable* dr, v
 */
 import "C"
 
-import (
-	"github.com/opennox/opennox/v1/client"
-	"github.com/opennox/opennox/v1/client/noxrender"
-)
+import ()
 
 var rayDrawIDs = rayDrawIdentities{
 	lightning: C.nox_thing_lightning_draw,
@@ -250,10 +247,6 @@ func nox_thing_glow_orb_draw(vp *nox_draw_viewport_t, dr *nox_drawable) int32 {
 //export nox_thing_glow_orb_move_draw
 func nox_thing_glow_orb_move_draw(vp *nox_draw_viewport_t, dr *nox_drawable) int32 {
 	return int32(Nox_thing_glow_orb_move_draw(asViewport(vp), asDrawable(dr)))
-}
-
-func Nox_thing_animate_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
-	return int(nox_thing_animate_draw((*C.uint32_t)(vp.C()), (*C.nox_drawable)(dr.C())))
 }
 
 var clientDrawParserIDs = clientDrawParserIdentities{

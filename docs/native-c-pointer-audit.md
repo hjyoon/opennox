@@ -5963,6 +5963,10 @@ The typed meter preserves figure selection, charge animation sequence, alpha, na
 
 The Go constructor preserves the identify resource, panel buttons, reserved cells, slider thumb and current weapon HUD. Strict native checks passed. All five installed campaign captures matched, and the stock amount dialog split and cancel sequence passed with exact baseline screen pixels.
 
+### Direct drawing and health feedback
+
+The typed calls preserve legacy drawable identities, transient ray and spark dispatch, polygon colors, and the low-health timer. Native wrappers still supply the ABI checks. The installed Wizard and Quest sessions exercised the shared rendering path.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

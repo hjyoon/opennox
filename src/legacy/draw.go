@@ -562,14 +562,6 @@ func setRect(cr *C.nox_rect, r image.Rectangle) {
 	cr.max_y = C.intptr_t(r.Max.Y)
 }
 
-func Nox_xxx_drawShinySpot_4C4F40(vp *noxrender.Viewport, dr *client.Drawable) {
-	drawShinySpot4C4F40(vp, dr)
-}
-
 func Get_nullsub_8() unsafe.Pointer {
 	return C.nullsub_8
-}
-
-func Sub_495BB0(dr *client.Drawable, vp *noxrender.Viewport) {
-	drawDrawableTrails(dr, vp)
 }

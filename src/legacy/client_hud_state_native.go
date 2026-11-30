@@ -22,7 +22,7 @@ func sub_42EB90(value C.int) C.int {
 
 //export sub_42EBA0
 func sub_42EBA0() C.int {
-	return C.int(memmap.Int32(0x5D4594, 754052))
+	return C.int(Sub_42EBA0())
 }
 
 //export sub_436550

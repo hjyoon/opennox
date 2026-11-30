@@ -109,34 +109,4 @@ func sub_4214D0() {
 }
 
 //export nox_xxx_polygonDrawColor_421B80
-func nox_xxx_polygonDrawColor_421B80() {
-	drawable := (*nox_drawable)(*memmap.PtrPtr(0x852978, 8))
-	if drawable == nil {
-		return
-	}
-	var now, previous C.int2
-	nox_xxx_getSomeCoods_435670(&now)
-	sub_435690((*C.uint32_t)(unsafe.Pointer(&previous)))
-	player := asPlayerS(nox_common_playerInfoGetByID_417040(int32(drawable.field_32)))
-	if player == nil {
-		return
-	}
-	if worldWordStorage.next_polygon_index > 1 {
-		id := player.LocalPolygonID()
-		if id != 0xdeadface && now == previous {
-			return
-		}
-		point := [2]int32{int32(now.field_0), int32(now.field_4)}
-		if polygon := findMapPolygonAt(&point, id, false); polygon != nil {
-			if id != polygon.Index {
-				player.SetAudioZone(polygon.AudioZone)
-				player.SetLocalPolygonID(polygon.Index)
-				sub_434990(int32(polygon.Color[0]), int32(polygon.Color[1]), int32(polygon.Color[2]))
-			}
-			return
-		}
-	}
-	player.SetAudioZone(1)
-	player.SetLocalPolygonID(0)
-	sub_4349C0((*C.uint)(unsafe.Pointer(ambientMapColor())))
-}
+func nox_xxx_polygonDrawColor_421B80() { Nox_xxx_polygonDrawColor_421B80() }

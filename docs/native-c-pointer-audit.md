@@ -5403,6 +5403,10 @@ The original local sprite, cursor, charge, ammo and equipped masks drive the sam
 
 Go clears the live tray and equipped lists, resets UI and scroll state, and loads the original inventory images in ABI order. The stock exit follows the same widget callbacks and packet sequence. Strict pointer and inventory tests passed and three real inventory scenarios exited normally.
 
+### Client world item pickup request
+
+The typed client pickup entry retains the Gold and Quest Gold type cache, capacity gate, original MSG_TRY_GET packet and the localized rejection. Existing strict inventory tests passed and the installed game retained real pickup and shop interactions.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

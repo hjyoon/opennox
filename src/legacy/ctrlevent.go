@@ -26,7 +26,6 @@ import (
 
 	"github.com/opennox/libs/client/keybind"
 
-	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
@@ -62,38 +61,10 @@ func Nox_client_orderCreature(a1, a2 int) {
 	nox_client_orderCreature(creature, C.int(a2))
 }
 
-func Get_nox_gui_itemAmount_dialog_1319228() *gui.Window {
-	return asWindow(itemAmountRoot())
-}
-
-func Nox_gui_itemAmountState() (active bool, amount, maxAmount uint32) {
-	var camount, cmax C.uint32_t
-	active = nox_gui_item_amount_state(&camount, &cmax) != 0
-	return active, uint32(camount), uint32(cmax)
-}
-
-func Nox_gui_itemAmountPrice() (enabled bool, unitPrice uint32) {
-	if !itemAmountDialog.active || itemAmountDialog.priceMode == 0 {
-		return false, 0
-	}
-	return true, itemAmountDialog.unitPrice
-}
-
 func Nox_gui_shopState() (active bool, mode, itemCount uint32) {
 	var cmode, ccount C.uint32_t
 	active = nox_gui_shop_state(&cmode, &ccount) != 0
 	return active, uint32(cmode), uint32(ccount)
-}
-
-func Sub_4C01C0(win *gui.Window, event int, control *gui.Window, eventArg uintptr) {
-	var cwin, ccontrol *nox_window
-	if win != nil {
-		cwin = (*nox_window)(win.C())
-	}
-	if control != nil {
-		ccontrol = (*nox_window)(control.C())
-	}
-	sub_4C01C0(cwin, C.int(event), ccontrol, C.uintptr_t(eventArg))
 }
 
 func Nox_client_toggleSpellbook_45AC70() {

@@ -11,12 +11,6 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
-// ClientItemAmountDrawable observes the live quantity dialog without replacing
-// its item, callback, viewport, or rendered pixels.
-func ClientItemAmountDrawable() *client.Drawable {
-	return asDrawable(itemAmountDialog.drawable)
-}
-
 // ClientP2PTradeWindow observes the trade popup and its active state.
 func ClientP2PTradeWindow() (*gui.Window, bool) {
 	return asWindow(tradeRoot()), sub_4C12C0() != 0

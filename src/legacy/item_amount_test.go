@@ -5,6 +5,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
@@ -37,9 +38,9 @@ func TestItemAmountPointerSlotsPreserveNativeWidth(t *testing.T) {
 	saved := itemAmountDialog
 	t.Cleanup(func() { itemAmountDialog = saved })
 
-	itemAmountDialog.root, itemAmountDialog.drawable = root, item
-	itemAmountDialog.images[7] = (*nox_video_bag_image_t)(unsafe.Pointer(image))
-	itemAmountDialog.accept, itemAmountDialog.cancel = itemAmountCallback(accept), itemAmountCallback(cancel)
+	itemAmountDialog.root, itemAmountDialog.drawable = asWindow(root), asDrawable(item)
+	itemAmountDialog.images[7] = noxrender.ImageHandle(unsafe.Pointer(image))
+	itemAmountDialog.accept, itemAmountDialog.cancel = itemAmountAction{identity: accept}, itemAmountAction{identity: cancel}
 	runtime.GC()
 
 	slots := []struct {
@@ -49,8 +50,8 @@ func TestItemAmountPointerSlotsPreserveNativeWidth(t *testing.T) {
 		{"dialog", Get_nox_gui_itemAmount_dialog_1319228().C(), unsafe.Pointer(root)},
 		{"item", ClientItemAmountDrawable().C(), unsafe.Pointer(item)},
 		{"image", unsafe.Pointer(itemAmountDialog.images[7]), unsafe.Pointer(image)},
-		{"accept callback", unsafe.Pointer(itemAmountDialog.accept), accept},
-		{"cancel callback", unsafe.Pointer(itemAmountDialog.cancel), cancel},
+		{"accept callback", itemAmountDialog.accept.identity, accept},
+		{"cancel callback", itemAmountDialog.cancel.identity, cancel},
 	}
 	for i, slot := range slots {
 		if slot.got != slot.want {

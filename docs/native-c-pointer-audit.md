@@ -5307,6 +5307,10 @@ The Go HUD updates use the same current/maximum values, poison colors, icon time
 
 Typed Go owners share the same equipment heads, active windows, drag pointer and 13 viewport fields with the native entry points. The original grid and pointer-layout tests passed. Three live inventory frames were byte-identical to the pre-port installed-game run while opening, dragging and dropping.
 
+### Item quantity dialog
+
+The typed dialog preserves the viewport, images, controls, numeric bounds and native callback argument order. Strict native tests passed for the stock drawer, payload and high-address pointers. The installed-game comparison matched all three frames through increment, cancel and confirm. Cancel kept three potions and confirm left one on both client and server. The checked-in hosted frame references differ from the pre-port installed-asset baseline.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

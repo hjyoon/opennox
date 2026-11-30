@@ -6,13 +6,11 @@ package legacy
 import "C"
 
 //export sub_539FB0
-func sub_539FB0(owner *nox_object_t) C.int {
-	return C.int(equipFirstInventoryWeapon(asObjectS(owner), func(flags uint32) bool { return flags == 128 }))
-}
+func sub_539FB0(owner *nox_object_t) C.int { return C.int(equipNextShuriken(asObjectS(owner))) }
 
 //export nox_xxx_playerTryReloadQuiver_539FF0
 func nox_xxx_playerTryReloadQuiver_539FF0(owner *nox_object_t) C.int {
-	return C.int(equipFirstInventoryWeapon(asObjectS(owner), func(flags uint32) bool { return flags == 2 }))
+	return C.int(reloadPlayerQuiver(asObjectS(owner)))
 }
 
 //export sub_53A680

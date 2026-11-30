@@ -274,6 +274,14 @@ func npcWeaponDequipItemEligible53A030(item *server.Object) bool {
 		item.ObjFlags.Has(object.FlagEquipped)
 }
 
+func reloadPlayerQuiver(owner *server.Object) int32 {
+	return equipFirstInventoryWeapon(owner, func(flags uint32) bool { return flags == 2 })
+}
+
+func equipNextShuriken(owner *server.Object) int32 {
+	return equipFirstInventoryWeapon(owner, func(flags uint32) bool { return flags == 128 })
+}
+
 func equipFirstInventoryWeapon(owner *server.Object, matches func(uint32) bool) int32 {
 	if owner == nil {
 		return 0

@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include "GAME4_3.h"
-*/
-import "C"
-
 import (
 	"unsafe"
 
@@ -393,15 +388,4 @@ func playerAttackNPCProjectileNative538960(
 	default:
 		return 0
 	}
-}
-
-//export nox_xxx_playerAttackNPCProjectileNative_538960
-func nox_xxx_playerAttackNPCProjectileNative_538960(
-	cowner, cweapon *nox_object_t, equipment C.uint32_t,
-	previous C.uint8_t, stored *C.uint8_t,
-) C.int {
-	return C.int(playerAttackNPCProjectileNative538960(
-		asObjectS(cowner), asObjectS(cweapon), uint32(equipment), uint8(previous),
-		(*uint8)(unsafe.Pointer(stored)), playerAttackProjectileRuntimeFactory538960(),
-	))
 }

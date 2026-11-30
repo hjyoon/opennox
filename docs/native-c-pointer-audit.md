@@ -5475,6 +5475,10 @@ The shared trace follows the original map scan and target order, force, wall dam
 
 The shared registrations retain the native C callback identities and give the Go-only build stable identities for the same effects. Modifier and readiness tests passed for slots, typed directions, force and scalar behavior.
 
+### Player bow, NPC projectiles and thrown weapons
+
+Native exports retain fixed-width fields and pointer arguments while Go runs projectile selection, charge timing, quiver reload, shuriken re-equip and event reporting. Original bow and projectile, later frame and modifier fixtures passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

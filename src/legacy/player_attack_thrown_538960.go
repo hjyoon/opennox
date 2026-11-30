@@ -1,10 +1,5 @@
 package legacy
 
-/*
-#include "GAME4_3.h"
-*/
-import "C"
-
 import (
 	"unsafe"
 
@@ -63,7 +58,7 @@ var playerAttackThrownRuntimeFactory538960 = func() playerAttackThrownRuntime538
 		DelayedDelete: outer.DelayedDelete,
 		ReportCharges: Nox_xxx_netReportCharges_4D82B0,
 		AutoEquipShuriken: func(owner *server.Object) {
-			C.sub_539FB0(asObjectC(owner))
+			equipNextShuriken(owner)
 		},
 	}
 }
@@ -158,15 +153,4 @@ func playerAttackThrownNative538960(
 		}
 	}
 	return playerAttackThrownFinish538960(owner, update, current, frames)
-}
-
-//export nox_xxx_playerAttackThrownNative_538960
-func nox_xxx_playerAttackThrownNative_538960(
-	cowner, cweapon *nox_object_t, cupdate *C.nox_player_update_data_t,
-	equipment C.uint32_t, previous C.uint8_t,
-) C.int {
-	return C.int(playerAttackThrownNative538960(
-		asObjectS(cowner), asObjectS(cweapon), (*server.PlayerUpdateData)(unsafe.Pointer(cupdate)),
-		uint32(equipment), uint8(previous), playerAttackThrownRuntimeFactory538960(),
-	))
 }

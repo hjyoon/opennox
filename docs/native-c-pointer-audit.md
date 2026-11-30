@@ -5347,6 +5347,10 @@ The same atomic cheat value and drawable eligibility logic are available in both
 
 The native entry and typed caller share the cursor owner, candidate filtering, height ordering and result. The native projection and C-entry test passed with real object pointers.
 
+### Monster sight, animation and main AI
+
+The main AI uses the actual Go RNG, audio, collision, object selection and script services. Native exports preserve the old callback widths. Strict stock branch fixtures passed for sight, NPC animation, mimic morph, shield probing, dodge, retreat, spell admission and action-stack transitions.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -10,7 +10,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/types"
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -79,34 +78,13 @@ func nox_xxx_script_forcedialog_548CD0(playerRaw, monsterRaw *nox_object_t) {
 }
 
 //export sub_54E730
-func sub_54E730(firstRaw, secondRaw *nox_object_t) C.int {
-	first, second := asObjectS(firstRaw), asObjectS(secondRaw)
-	if second.ObjClass&1 != 0 || first.Flags()&0x20 != 0 {
-		return 0
-	}
-	ff, sf := first.Flags(), second.Flags()
-	if sf&0x60 != 0 || first.Collide == nil || second.Collide == nil {
-		return 0
-	}
-	if sf&0x80 != 0 {
-		return 1
-	}
-	owner := first.ObjOwner
-	if ff&0x11 != 0 && sf&0x4000 != 0 || sf&0x11 != 0 && ff&0x4000 != 0 ||
-		(ff|sf)&0x400 != 0 && server.UnitsHaveSameTeam4EC520(second, first) ||
-		owner != nil && first.ObjClass&1 != 0 && first.ObjSubClass&2 == 0 && owner.ObjClass&2 != 0 && second.ObjClass&2 != 0 &&
-			(!owner.IsEnemyTo(second) || server.UnitsHaveSameTeam4EC520(second, owner)) {
-		return 0
-	}
-	return 1
+func sub_54E730(first, second *nox_object_t) C.int {
+	return C.int(bool2int(canCollide54E730(asObjectS(first), asObjectS(second))))
 }
 
 //export sub_54E6F0
 func sub_54E6F0(first, second *nox_object_t) C.int {
-	if sub_54E730(second, first) == 0 {
-		return 0
-	}
-	return C.int(bool2int(!server.UnitsHaveSameTeam4EC520(asObjectS(first), asObjectS(second)) || noxflags.HasGamePlay(1)))
+	return C.int(bool2int(canCollideExcludedTeam54E6F0(asObjectS(first), asObjectS(second))))
 }
 
 //export sub_550480

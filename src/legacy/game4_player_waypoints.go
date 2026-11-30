@@ -105,11 +105,4 @@ func nox_xxx_playerCanAttack_4F9C40(unit *C.nox_object_t) C.int {
 }
 
 //export sub_4FA280
-func sub_4FA280(mask C.int) C.int {
-	for bit := uint(2); bit < 27; bit++ {
-		if uint32(mask)&(1<<bit) != 0 {
-			return C.int(int32(memmap.Uint32(0x587000, uintptr(215824+4*bit))))
-		}
-	}
-	return 0
-}
+func sub_4FA280(mask C.int) C.int { return C.int(weaponAnimation4FA280(uint32(mask))) }

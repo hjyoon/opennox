@@ -562,10 +562,6 @@ func setRect(cr *C.nox_rect, r image.Rectangle) {
 	cr.max_y = C.intptr_t(r.Max.Y)
 }
 
-func Sub_437180() {
-	sub_48D990((*nox_draw_viewport_t)(GetClient().Viewport().C()))
-}
-
 func Nox_xxx_drawShinySpot_4C4F40(vp *noxrender.Viewport, dr *client.Drawable) {
 	drawShinySpot4C4F40(vp, dr)
 }

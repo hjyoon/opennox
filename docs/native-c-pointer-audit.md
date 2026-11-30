@@ -5675,6 +5675,10 @@ The runtime retains frame and timer updates, latency low-word behavior, importan
 
 The Go layout retains signed arithmetic, overlap ordering, viewport clipping and the original native aggregate output. The strict candidate and list-lifecycle tests passed.
 
+### Chat bubble rendering and color selection
+
+The toolchain was Go 1.27.4 with cgocheck2 and checkptr. Four actual host chat captures were byte-identical to the baseline, with the same four sends, one cancellation and one empty submission.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -5171,6 +5171,10 @@ Shared Go services own match controls, frame snapshots, quest warp state, player
 
 The stock MOTD window uses the typed Go GUI, its original controls and modal gates, and native-width window ownership. The runtime reads the existing transfer slot, widens bytes to UTF-16 and keeps line order and callback results. Strict native MOTD tests passed for the buffer and formatter contracts, native pointer results and window event routing.
 
+### Drawable selection and trail bindings
+
+The shared runtime owns live typed hover and highlight pointers, local and global trail links, and the positional audio boundary. Strict tests cover the trail alpha steps and coordinates, friend lookup, and native pointer retention.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

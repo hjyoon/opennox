@@ -67,3 +67,5 @@ func clientFriendContains(netCode uint32) bool {
 func friendListHead495980() unsafe.Pointer {
 	return unsafe.Pointer(clientFriendHead)
 }
+
+func Sub_495A80(netCode uint32) int { return bool2int(clientFriendContains(netCode)) }

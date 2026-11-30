@@ -199,36 +199,8 @@ func nox_xxx_spriteLoadError_4356E0() {
 	GetClient().Cli().Nox_xxx_spriteLoadError_4356E0()
 }
 
-func Nox_xxx_spriteGetMB_476F80() *client.Drawable {
-	return asDrawable((*nox_drawable)(legacyPointers.highlightedSprite))
-}
-
-func Nox_xxx_clientGetSpriteAtCursor_476F90() *client.Drawable {
-	return asDrawable((*nox_drawable)(legacyPointers.spriteUnderCursor))
-}
-func Get_dword_5d4594_1096640() *client.Drawable {
-	return AsDrawableP(legacyPointers.highlightedSprite)
-}
-func Set_dword_5d4594_1096640(dr *client.Drawable) {
-	legacyPointers.highlightedSprite = dr.C()
-}
-func Get_nox_client_spriteUnderCursorXxx_1096644() *client.Drawable {
-	return AsDrawableP(legacyPointers.spriteUnderCursor)
-}
-func Set_nox_client_spriteUnderCursorXxx_1096644(dr *client.Drawable) {
-	legacyPointers.spriteUnderCursor = dr.C()
-}
-func Sub_495B50(fx *client.DrawableFX) {
-	unlinkDrawableFX(fx)
-}
 func Sub_4523D0(p unsafe.Pointer) {
 	C.sub_4523D0(p)
-}
-func Sub_495FC0(p *client.DrawableFX, dr *client.Drawable) {
-	linkDrawableFX(p, dr)
-}
-func Sub_45A9B0(a1, a2 *client.Drawable) {
-	C.sub_45A9B0((*nox_drawable)(a1.C()), (*nox_drawable)(a2.C()))
 }
 func Nox_xxx_unitSpriteCheckAlly_4951F0(id int) bool {
 	return nox_xxx_unitSpriteCheckAlly_4951F0(C.int(id)) != 0

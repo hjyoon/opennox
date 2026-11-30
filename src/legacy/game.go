@@ -438,9 +438,6 @@ func Nox_gui_itemAmount_init_4BFEF0() int {
 func Sub_4799A0() int {
 	return int(sub_4799A0())
 }
-func Nox_xxx_guiDrawRank_46E870() unsafe.Pointer {
-	return unsafe.Pointer(nox_xxx_guiDrawRank_46E870())
-}
 func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 	return int(nox_xxx_guiSummonCreatureLoad_4C1D80())
 }

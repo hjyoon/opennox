@@ -1445,3 +1445,7 @@ var PlayerWeaponNames = [PlayerWeaponCnt]string{
 	"STAFF_OBLIVION_WIERDLING",
 	"STAFF_OBLIVION_ORB",
 }
+
+func (p *Player) ClientLatency() uint16 {
+	return uint16(p.field2148)
+}

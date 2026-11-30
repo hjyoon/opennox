@@ -21,19 +21,6 @@ func sub_435F60() C.int {
 	return C.int(toggleConsoleInfo435F60())
 }
 
-func Get_dword_5d4594_1090048() *gui.Window {
-	return asWindow(clientRankRoot)
-}
-func Get_nox_rank_window(offset int) *gui.Window {
-	return asWindow(nox_rank_window_at(C.int(offset)))
-}
-func Get_dword_5d4594_1090120() int {
-	return int(clientRankViewMode)
-}
-func Get_dword_5d4594_1090100() *gui.Window {
-	return asWindow(clientRankWindow(clientRankPositionOffset))
-}
-
 func Get_dword_5d4594_1316972() *gui.Window {
 	return asWindow(serverPerformanceWindow)
 }
@@ -61,15 +48,6 @@ func Set_dword_5d4594_806052(v unsafe.Pointer) {
 	legacyPointers.screenParticleTail = (*C.nox_screenParticle)(v)
 }
 
-func Set_dword_587000_145664(v int) {
-	clientRankDirty = uint32(v)
-}
-func Set_dword_587000_145668(v int) {
-	clientRankPendingMode = uint32(v)
-}
-func Set_dword_5d4594_1090120(v int) {
-	clientRankViewMode = uint32(v)
-}
 func Set_dword_5d4594_1548532(v unsafe.Pointer) {
 	legacyPointers.lastFlagStart = v
 }

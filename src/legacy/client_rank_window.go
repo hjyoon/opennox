@@ -1,0 +1,225 @@
+package legacy
+
+import (
+	"fmt"
+	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"math"
+	"unsafe"
+)
+
+const (
+	clientRankFirstWindow    = 1090052
+	clientRankPositionOffset = 1090100
+	clientRankTimerOffset    = 1090108
+	clientRankLimitOffset    = 1090112
+	clientRankLastWindow     = clientRankLimitOffset
+	clientRankTransparent    = 0x80000000
+)
+
+var (
+	clientRankRoot         *gui.Window
+	clientRankViewMode     uint32
+	clientRankDirty        uint32 = 1
+	clientRankPendingMode  uint32 = 6
+	clientRankHighlightRow uint32 = math.MaxUint32
+)
+
+var clientRankWindows [1 + (clientRankLastWindow-clientRankFirstWindow)/4]*gui.Window
+var clientRankClassNames [3]*uint16
+
+func clientRankWindow(offset int) *gui.Window {
+	if offset < clientRankFirstWindow || offset > clientRankLastWindow || (offset-clientRankFirstWindow)%4 != 0 {
+		return nil
+	}
+	return clientRankWindows[(offset-clientRankFirstWindow)/4]
+}
+
+func clientRankStoreWindow(offset int, window *gui.Window) {
+	clientRankWindows[(offset-clientRankFirstWindow)/4] = window
+}
+
+func clientRankClassName(class uint32) *uint16 {
+	if class < uint32(len(clientRankClassNames)) && clientRankClassNames[class] != nil {
+		return clientRankClassNames[class]
+	}
+	return clientRankLocalized("InternalError", 1050)
+}
+
+func clientRankLoadClassNames() *uint16 {
+	var name *uint16
+
+	for i := range clientRankClassNames {
+		id := GoStringP(*memmap.PtrPtr(0x587000, 145676+4*uintptr(i)))
+		name = clientRankLocalized(id, 167)
+		clientRankClassNames[i] = name
+	}
+	return name
+}
+
+func newClientRankWindow() *gui.Window {
+	clientRankPendingMode = 6
+	clientRankLoadClassNames()
+	g := GetClient().Cli().GUI
+	render := GetClient().R2()
+	height := render.FontHeight(render.GetFonts().AsFont(nil))
+	columns := clientRankMeasureColumns()
+	var width int
+	for _, value := range columns {
+		width += int(value)
+	}
+	root := g.NewWindowRaw(nil, 1560, 0, height+40, 1, 1, nil)
+	clientRankRoot = root
+	clear(clientRankWindows[:])
+	if root == nil {
+		return nil
+	}
+	root.AddCleanup(func() {
+		if clientRankRoot == root {
+			clientRankRoot = nil
+			clear(clientRankWindows[:])
+		}
+	})
+	root.SetFunc93C(clientRankProc.event)
+	root.SetDrawC(clientRankProc.draw)
+	clientRankSetTransparentColors(root.DrawData())
+	draw := gui.WindowData{Style: 32, TextColorVal: memmap.Uint32(0x85B3FC, 940)}
+	clientRankSetTransparentColors(&draw)
+	text := (*uint16)(memmap.PtrOff(0x5D4594, 1090136))
+	draw.SetTextUTF16(text)
+	options := gui.ScrollListBoxData{Count: 64, Line_height: uint16(height + 1), Field_2: 1}
+	listHeight := 439 - height - 2*(height+1)
+	for page := 0; page < 2; page++ {
+		container := Nox_gui_newScrollListBox_4A4310(root, 1088, page*width, 3*height+1, width, listHeight, &draw, &options)
+		clientRankStoreWindow(1090052+4*page, container)
+		var x int
+		for column, span := range columns {
+			win := Nox_gui_newScrollListBox_4A4310(container, 1088, x, 2*height, int(span), listHeight, &draw, &options)
+			clientRankStoreWindow(1090060+8*column+4*page, win)
+			x += int(span)
+		}
+		container.SetFunc94C(clientRankProc.list)
+		for column := range columns {
+			clientRankWindow(1090060 + 8*column + 4*page).SetParent(container)
+		}
+	}
+	draw.Style = gui.StyleStaticText
+	textData := gui.StaticTextData{}
+	labels := []struct {
+		offset int
+		y      int
+		color  uint32
+		id     string
+		line   int32
+	}{
+		{clientRankPositionOffset, height, clientRenderColors.yellow, "yourrank", 1772},
+		{clientRankLimitOffset, 2 * height, clientRenderColors.white, "WindowDir:Empty", 1782},
+		{clientRankTimerOffset, 3 * height, uint32(memmap.Uint32(0x85B3FC, 940)), "WindowDir:Empty", 1790},
+		{1090104, 0, uint32(worldWordStorage.local_player_color), "TeamPlayerRank", 1798},
+	}
+	for _, label := range labels {
+		draw.TextColorVal = label.color
+		textData.Text = clientRankLocalized(label.id, label.line)
+		win := g.NewStaticTextRaw(root, 1088, 0, label.y, width, height+1, &draw, &textData)
+		clientRankStoreWindow(label.offset, win)
+	}
+	clientRankDirty = 1
+	return root
+}
+
+func clientRankSetTransparentColors(draw *gui.WindowData) {
+	draw.BgColorVal = clientRankTransparent
+	draw.EnColorVal = clientRankTransparent
+	draw.HlColorVal = clientRankTransparent
+	draw.DisColorVal = clientRankTransparent
+	draw.SelColorVal = clientRankTransparent
+}
+
+func clientRankMeasureColumns() *[5]int32 {
+	columns := memmap.PtrT[[5]int32](0x5D4594, 1084036)
+	measure := func(text *uint16) int32 {
+		return clientRankTextWidth(text, int(clientDisplayStorageNative.width))
+	}
+	columns[0] = 80
+	columns[1] = max(18, measure(clientRankLocalized("Flag", 1641))) + 14
+	columns[3] = max(measure(clientRankLocalized("Score", 1649)), measure(clientRankLocalized("HealthHeading", 1650))) + 7
+	columns[4] = max(measure(clientRankLocalized("Ping", 1657)), measure(clientRankStockText(145972))) + 7
+	columns[2] = max(
+		measure(clientRankLocalized("Class", 1667)),
+		measure(clientRankLocalized("Warrior", 1668)),
+		measure(clientRankLocalized("Wizard", 1671)),
+		measure(clientRankLocalized("Conjurer", 1674)),
+		measure(clientRankLocalized("LivesHeading", 1677)),
+	) + 7
+	return columns
+}
+
+func clientRankUpdateTimer() byte {
+	win := clientRankWindow(clientRankTimerOffset)
+	if win == nil {
+		return 0
+	}
+	if sub40A220Native() == 0 || !clientRankTimerMode() {
+		return byte(clientRankHideLabel(win))
+	}
+	if !clientRankTimerMode() {
+		return 0
+	}
+	if win.GetFlags().IsHidden() {
+		win.Show()
+	}
+	remaining := sub40A230Native()
+	format := alloc.GoString16(clientRankLocalized("TimeRemaining", 352))
+	buffer := memmap.PtrT[[32]uint16](0x5D4594, 1084068)
+	alloc.StrCopyZero16(buffer[:], fmt.Sprintf(format, remaining/60000, remaining%60000/1000))
+	return byte(clientRankSetText(win, (*uint16)(&buffer[0])))
+}
+
+func clientRankTimerMode() bool {
+	return !noxflags.HasGame(noxflags.GameHost) || GetServer().GetFlag3592() || sub40A180Native(int16(noxflags.GetGame())) != 0
+}
+
+func clientRankUpdateLimit() int32 {
+	win := clientRankWindow(clientRankLimitOffset)
+	if win == nil {
+		return 0
+	}
+	if noxflags.HasGame(noxflags.GameModeChat | noxflags.GameModeQuest) {
+		return int32(clientRankHideLabel(win))
+	}
+	if win.GetFlags().IsHidden() {
+		win.Show()
+	}
+	format := alloc.GoString16(clientRankLocalized("LessonLimit", 390))
+	buffer := memmap.PtrT[[32]uint16](0x5D4594, 1083972)
+	alloc.StrCopyZero16(buffer[:], fmt.Sprintf(format, clientRankGameLimit()))
+	return int32(clientRankSetText(win, (*uint16)(&buffer[0])))
+}
+
+func clientRankHideLabel(win *gui.Window) int32 {
+	if win.GetFlags().IsHidden() {
+		return 1
+	}
+	win.Hide()
+	return 0
+}
+
+func clientRankTextWidth(text *uint16, maximumWidth int) int32 {
+	render := GetClient().R2()
+	return int32(render.GetStringSizeWrapped(render.GetFonts().AsFont(nil), alloc.GoString16(text), maximumWidth).X)
+}
+
+func Nox_xxx_guiDrawRank_46E870() unsafe.Pointer {
+	return newClientRankWindow().C()
+}
+
+func Get_dword_5d4594_1090048() *gui.Window      { return clientRankRoot }
+func Get_nox_rank_window(offset int) *gui.Window { return clientRankWindow(offset) }
+func Get_dword_5d4594_1090120() int              { return int(clientRankViewMode) }
+func Get_dword_5d4594_1090100() *gui.Window      { return clientRankWindow(clientRankPositionOffset) }
+
+func Set_dword_587000_145664(v int)  { clientRankDirty = uint32(v) }
+func Set_dword_587000_145668(v int)  { clientRankPendingMode = uint32(v) }
+func Set_dword_5d4594_1090120(v int) { clientRankViewMode = uint32(v) }

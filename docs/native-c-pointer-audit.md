@@ -5287,6 +5287,10 @@ GAME.EXE uses signed zoom bounds of 500 and 4000, and preserves the raw dword in
 
 The stock 554040 entry reads settings before the eligibility gates and echoes the request token. Shared Go retains the field widths, reply header, map-name overlap and original latency filtering and sampling. Strict latency and discovery tests passed. Baseline and ported local hosts each answered with the same complete 73-byte replies for bludeath and so_lod.
 
+### Client rank window and live player rows
+
+Shared Go creates and draws the original multi-column view, sorts player and team rows, and displays quest rank, health, keys, objective carriers and timer labels. The C procedures retain native widget identities and argument widths. Strict tests passed for scoreboard row order, score restoration and objective returns. A real hosted match opened F9 with a root above 4 GiB, displayed the live Jack row, changed 490 framebuffer pixels and closed cleanly.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

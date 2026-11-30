@@ -82,6 +82,10 @@ func (d *WindowData) SetText(s string) {
 	alloc.StrCopyZero16(d.text[:], s)
 }
 
+func (d *WindowData) SetTextUTF16(text *uint16) {
+	alloc.StrCopyZero16P(d.text[:], text)
+}
+
 func (d *WindowData) SetTooltip(sm *strman.StringManager, s string) {
 	n := alloc.StrCopyZero16(d.tooltip[:], s)
 	if n >= len(d.tooltip) && sm != nil {

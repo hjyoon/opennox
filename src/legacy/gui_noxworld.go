@@ -39,10 +39,6 @@ func sub_554D10() int32 { return int32(Sub_554D10()) }
 //export sub_4373A0
 func sub_4373A0() { Sub_4373A0() }
 
-func Sub_438770() bool {
-	return sub_438770() != 0
-}
-
 func Sub_4A0360() {
 	sub_4A0360()
 }

@@ -5779,6 +5779,10 @@ The installed inventory verified real item silhouettes, 21 occupied cells, two s
 
 The typed dialog retains the resource, mode and paired native callback. The native Quest and client packet checks passed.
 
+### Connection state clock, modal and draw transitions
+
+The Go state machine keeps native DWORD tick arithmetic and passes the native join and reconnect check. The installed client joined a local dedicated host over UDP and moved with matching player and drawable netcodes.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

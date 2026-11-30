@@ -12,7 +12,6 @@ import (
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 func wolWindowString(id string, line int32) *wchar2_t {
@@ -41,86 +40,10 @@ func sub_4383A0() C.int {
 }
 
 //export sub_438770
-func sub_438770() C.int {
-	switch sub_43AF80() {
-	case 0:
-		listVisible := wndIsShown_nox_xxx_wndIsShown_46ACC0(wolWindows.mapPanel) == 0 ||
-			wndIsShown_nox_xxx_wndIsShown_46ACC0(wolWindows.regionPanel) == 0 ||
-			wndIsShown_nox_xxx_wndIsShown_46ACC0(wolWindows.gameList) == 0
-		if listVisible && Get_nox_game_createOrJoin_815048() == 0 && Get_dword_5d4594_815044() == 0 &&
-			Sub_43AF30() == 0 && wndIsShown_nox_xxx_wndIsShown_46ACC0(wolWindows.serverInfo) != 0 {
-			if uint64(nox_platform_get_ticks()) > wolRefreshDeadline {
-				nox_client_refreshServerList_4378B0()
-			} else {
-				sub_438770_waitList()
-			}
-		}
-	case 2:
-		sub_438BD0()
-		sub_43AF90(1)
-	case 3:
-		if uint64(nox_platform_get_ticks()) >= wolConnectDeadline {
-			nox_client_setConnError_43AFA0(8)
-		}
-	case 4:
-		sub_43AF90(3)
-		sub_449E30(wolWindowString("TestCon", 1343))
-		Set_qword_5d4594_814956(uint64(nox_platform_get_ticks() + 20000))
-	case 5:
-		sub_449E00(wolWindowString("Password", 1349))
-		sub_449E30(wolWindowString("PasswordRequired", 1350))
-		sub_449EA0(7)
-		sub_44A360(0)
-		sub_43AF90(6)
-		sub_4A24C0(1)
-	case 7:
-		sub_44A360(1)
-		sub_449E30(wolWindowString("Connected", 1364))
-		sub_449EA0(0)
-		nox_game_SetCliDrawFunc(C.nox_xxx_cliDrawConnectedLoop_43B360)
-		sub_43AF90(1)
-	case 8:
-		ticks := uint64(nox_platform_get_ticks())
-		sub_43AF90(9)
-		*memmap.PtrUint64(0x5D4594, 814972) = ticks + 1000
-	case 9:
-		if uint64(nox_platform_get_ticks()) > memmap.Uint64(0x5D4594, 814972) {
-			nox_client_joinGame_438A90()
-		}
-	case 10:
-		password := (*wchar2_t)(unsafe.Pointer(uintptr(sub_449E60(4))))
-		button := nox_xxx_wndGetChildByID_46B0C0(nil, 4001)
-		nox_xxx_wnd_46ABB0_go(button, int32(bool2int(password != nil && *password != 0)))
-	}
-	return 1
-}
+func sub_438770() C.int { return C.int(bool2int(Sub_438770())) }
 
 //export sub_438BD0
-func sub_438BD0() C.int {
-	if sub_44A4A0() == 0 {
-		nox_xxx_dialogMsgBoxCreate_449A10(wolWindows.root, nil, nil, 0, nil, nil)
-	}
-	code := wolConnectionError
-	if code != 8 && code != 9 && code != 10 {
-		sub_449E00(wolWindowString("ConnError", 1262))
-		code = wolConnectionError
-	}
-	ids := [...]string{
-		"ErrLowPing", "ErrHighPing", "ErrLowLevel", "ErrHighLevel",
-		"ErrClosed", "ErrBanned", "ErrWrongPassword", "ErrIllegalClass",
-		"ErrTimeOut", "ErrFindFailed", "ErrNeedRefresh", "ErrFull",
-		"ErrDupSerial", "ErrWrongVer",
-	}
-	message := "ConnError"
-	if uint(code) < uint(len(ids)) {
-		message = ids[code]
-	}
-	sub_449E30(wolWindowString(message, 1265))
-	Set_dword_5d4594_815044(0)
-	sub_449EA0(1)
-	sub_44A360(1)
-	return C.int(sub_4A24C0(1))
-}
+func sub_438BD0() C.int { return C.int(showWOLConnectionError()) }
 
 //export sub_43A810
 func sub_43A810() {

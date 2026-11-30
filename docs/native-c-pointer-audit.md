@@ -5215,6 +5215,10 @@ The client updates the existing locked Go audio scheduler directly. The native e
 
 Go owns the color picker windows, native packed swatches, preview layers, character profile and initial save. The original palette lookup, mixed pointer return and name trimming passed strict fixture checks. A live Warrior accepted class and color, entered the stock campaign, saved and restored the game, matched the baseline frame and moved after restoration.
 
+### Escape menu visibility and layout
+
+Shared Go controls the real pause menu, save eligibility, modal focus and capture, and the original solo and multiplayer control layout. Native quit-menu pointer and visibility checks passed, along with the root in-game options close path that reopens the escape menu.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -35,14 +35,6 @@ func Nox_xxx_guiServerOptionsHide_4597E0(v int) {
 	nox_xxx_guiServerOptionsHide_4597E0(C.int(v))
 }
 
-func Sub_445C40() {
-	sub_445C40()
-}
-
-func quitMenuCanAutoSave445830() bool {
-	return C.nox_xxx_quitMenuCanAutoSave_445830() != 0
-}
-
 func quitMenuWindowC() *nox_window { return (*nox_window)(quitMenuWindow.C()) }
 
 func Nox_xxx____setargv_4_44B000() {

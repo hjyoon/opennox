@@ -38,7 +38,19 @@ type Server struct {
 	// ProtocolVersion is the exact UDP wire version, not the lobby's product
 	// version or resolution hint. Nil means it has not been observed; zero is
 	// an observed value and must not be replaced with a guessed version.
-	ProtocolVersion *uint32 `json:"protocol_version,omitempty"`
+	ProtocolVersion *uint32           `json:"protocol_version,omitempty"`
+	FilterInfo      *ServerFilterInfo `json:"-"`
+}
+
+// ServerFilterInfo holds the original filter fields from a UDP server reply.
+type ServerFilterInfo struct {
+	Status     byte
+	Resolution byte
+	Flags      uint16
+	MapName    string
+	Spells     [20]byte
+	Weapons    [4]byte
+	Armor      [4]byte
 }
 
 type SearchFunc func(ctx context.Context, log *slog.Logger, out chan<- Server) error
@@ -203,6 +215,7 @@ func eachServerWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn, fnc 
 							s.Ping = time.Since(start)
 							s.Game = mergeInfo(s.Game, &g.Game)
 							s.ProtocolVersion = g.ProtocolVersion
+							s.FilterInfo = g.FilterInfo
 						}
 					}
 					select {
@@ -295,6 +308,7 @@ func listServersWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn) ([]
 				pingResp[key] = &Server{
 					Game:            g.Game,
 					ProtocolVersion: g.ProtocolVersion,
+					FilterInfo:      g.FilterInfo,
 					Ping:            time.Since(start),
 					NoPing:          true,
 				}
@@ -365,6 +379,7 @@ func listServersWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn) ([]
 			v.NoPing = v.NoPing || p.NoPing
 			v.Game = mergeInfo(v.Game, &p.Game)
 			v.ProtocolVersion = p.ProtocolVersion
+			v.FilterInfo = p.FilterInfo
 		}
 		out = append(out, *v)
 	}

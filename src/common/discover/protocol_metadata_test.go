@@ -46,7 +46,10 @@ func discoveryProtocolPacket(t *testing.T, version, token uint32) []byte {
 	m := &wire.MsgServerInfo{
 		PlayersCur: 2, PlayersMax: 8, MapName: "WIZ01A",
 		ServerName: "WireName", Flags: uint16(noxflags.GameModeArena), Token: token,
+		Status1: 0x81, Status2: 0x20,
+		Unk2: [5]byte{0, 0, 1, 2, 3}, Unk29: [8]byte{4, 5, 6, 7}, Unk45: [20]byte{8, 9},
 	}
+	m.Unk19[0] = 0x10
 	binary.LittleEndian.PutUint32(m.Unk19[3:], version)
 	data, err := netmsg.Append([]byte{0, 0}, m)
 	if err != nil {
@@ -56,6 +59,17 @@ func discoveryProtocolPacket(t *testing.T, version, token uint32) []byte {
 		t.Fatal("fixture protocol is not at original datagram offset 24")
 	}
 	return data
+}
+
+func requireDiscoveryFilterInfo(t *testing.T, srv Server) {
+	t.Helper()
+	want := ServerFilterInfo{
+		Status: 0x30, Resolution: 0x81, Flags: uint16(noxflags.GameModeArena), MapName: "WIZ01A",
+		Weapons: [4]byte{1, 2, 3, 'W'}, Armor: [4]byte{4, 5, 6, 7}, Spells: [20]byte{8, 9},
+	}
+	if srv.FilterInfo == nil || *srv.FilterInfo != want {
+		t.Fatalf("wire filter metadata = %+v, want %+v", srv.FilterInfo, want)
+	}
 }
 
 func TestDiscoveryProtocolConversionCopiesExactWireVersion(t *testing.T) {
@@ -69,12 +83,14 @@ func TestDiscoveryProtocolConversionCopiesExactWireVersion(t *testing.T) {
 			}
 			g := convGameInfo(netip.MustParseAddrPort("127.0.0.1:18590"), m, data)
 			requireDiscoveryProtocol(t, g, version)
+			requireDiscoveryFilterInfo(t, *g)
 			if !bytes.Equal(data, before) {
 				t.Fatal("conversion mutated the response")
 			}
 			clear(data)
 			clear(m.Unk19[:])
 			requireDiscoveryProtocol(t, g, version)
+			requireDiscoveryFilterInfo(t, *g)
 		})
 	}
 }
@@ -142,6 +158,7 @@ func discoveryLobbyRecord(addr netip.AddrPort) Server {
 func requireDiscoveryLobbyPreserved(t *testing.T, got Server, want Server, version uint32) {
 	t.Helper()
 	requireDiscoveryProtocol(t, got, version)
+	requireDiscoveryFilterInfo(t, got)
 	if got.Name != want.Name || got.Address != want.Address || got.Port != want.Port ||
 		got.Map != want.Map || got.Mode != want.Mode || got.Vers != want.Vers ||
 		got.Res != want.Res || got.Source != want.Source || got.Priority != want.Priority || got.IP != want.IP {

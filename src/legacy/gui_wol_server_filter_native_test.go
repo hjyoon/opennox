@@ -37,3 +37,37 @@ func TestWOLServerFilterUnsignedPingAndQuestByte(t *testing.T) {
 		})
 	}
 }
+
+func TestWOLServerFilterDefaultAndUnknownRules(t *testing.T) {
+	mode, filter := wolServerFilterMode(0), wolServerFilterRecord(0)
+	savedMode, saved := *mode, *filter
+	t.Cleanup(func() { *mode, *filter = savedMode, saved })
+	*mode = 1
+	entry := Nox_gui_server_ent_t{VersionVal: legacyProtocolVersion}
+	if !WOLServerPassesFilter(&entry, false) {
+		t.Fatal("default filter rejected an open server on this protocol")
+	}
+	entry.StatusVal = byte(server.ServerPrivate)
+	if WOLServerPassesFilter(&entry, true) {
+		t.Fatal("default filter accepted a password-protected server")
+	}
+	entry.StatusVal = 0
+	entry.VersionVal ^= 1
+	if WOLServerPassesFilter(&entry, true) {
+		t.Fatal("default filter accepted a different protocol")
+	}
+	*mode = 2
+	*filter = wolServerFilter{matchRules: 1}
+	if WOLServerPassesFilter(&entry, false) {
+		t.Fatal("a server with unavailable UDP rules cannot qualify as unmodified")
+	}
+	entry.SetMapName("map/sub")
+	for _, mask := range [][]byte{entry.Field_33_3[:], entry.Field_38_3[:], entry.Field_39_3[:]} {
+		for i := range mask {
+			mask[i] = 0xff
+		}
+	}
+	if WOLServerPassesFilter(&entry, true) {
+		t.Fatal("a map name containing a path separator cannot qualify as unmodified")
+	}
+}

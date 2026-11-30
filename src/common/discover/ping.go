@@ -61,6 +61,7 @@ loop:
 				s.Ping = time.Since(start)
 				s.Game = mergeInfo(s.Game, &g.Game)
 				s.ProtocolVersion = g.ProtocolVersion
+				s.FilterInfo = g.FilterInfo
 				s.NoPing = true
 			} else {
 				log.Warn("cannot find server", "addr", g.Address, "port", g.Port)
@@ -251,9 +252,12 @@ func convGameInfo(addr netip.AddrPort, m *discover.MsgServerInfo, buf []byte) *S
 	if flags.Has(noxflags.GameModeQuest) {
 		q = &lobby.QuestInfo{Stage: int(binary.LittleEndian.Uint16(buf[68:]))}
 	}
-	// TODO: more fields
 	protocol := binary.LittleEndian.Uint32(m.Unk19[3:7]) // datagram bytes 24..27
-	return &Server{IP: addr.Addr(), ProtocolVersion: &protocol, Game: lobby.Game{
+	filter := &ServerFilterInfo{Status: status, Resolution: m.Status1, Flags: m.Flags, MapName: mname, Spells: m.Unk45}
+	// GAME.EXE 437703 copies all four bytes, including the first map-name byte.
+	copy(filter.Weapons[:], buf[7:11])
+	copy(filter.Armor[:], m.Unk29[:4])
+	return &Server{IP: addr.Addr(), ProtocolVersion: &protocol, FilterInfo: filter, Game: lobby.Game{
 		Name:    name,
 		Address: addr.Addr().String(),
 		Port:    int(addr.Port()),

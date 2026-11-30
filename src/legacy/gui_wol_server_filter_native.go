@@ -16,7 +16,7 @@ import (
 func init() { wolFilterProcC = unsafe.Pointer(C.nox_xxx_windowMplayFilterProc_489E70) }
 
 //export sub_489870
-func sub_489870() C.int { return C.int(saveWOLFilterAndHide()) }
+func sub_489870() C.int { return C.int(HideWOLFilter()) }
 
 //export nox_xxx_checkSomeFlagsOnJoin_4899C0
 func nox_xxx_checkSomeFlagsOnJoin_4899C0(raw *C.nox_gui_server_ent_t) C.int {
@@ -25,7 +25,7 @@ func nox_xxx_checkSomeFlagsOnJoin_4899C0(raw *C.nox_gui_server_ent_t) C.int {
 
 //export sub_489B80
 func sub_489B80(parent *nox_window) *nox_window {
-	return (*nox_window)(createWOLFilter(asWindow(parent)).C())
+	return (*nox_window)(NewWOLFilter(asWindow(parent)).C())
 }
 
 //export sub_489DC0

@@ -83,6 +83,7 @@ type noxWorldNativeState struct {
 	root       *gui.Window
 	status     *gui.Window
 	list       *gui.Window
+	filter     *gui.Window
 	columns    [5]*gui.Window
 	slider     *gui.Window
 	up         *gui.Window
@@ -465,6 +466,7 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 	if st.info.SetParent(nil) != 0 {
 		return nil
 	}
+	st.filter = legacy.NewWOLFilter(win)
 
 	// The native controller opens directly in the original list-mode view.
 	for _, id := range [...]uint{10020, 10021} {
@@ -489,7 +491,7 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 
 func (st *noxWorldNativeState) setStatus(text string) {
 	if st != nil && st.status != nil {
-		st.status.DrawData().SetText(text)
+		st.status.Func94(&gui.StaticTextSetText{Str: text})
 	}
 }
 
@@ -654,7 +656,10 @@ func noxWorldPollRefresh() bool {
 			if res.err != nil && !isCtxTimeout(res.err) {
 				noxlog.WithSystem(noxClient.Log, "discover").Warn("server refresh failed", "err", res.err)
 			}
-			st.rows = noxWorldServerRows(res.servers, noxWorldLocalizedString)
+			servers := slices.DeleteFunc(res.servers, func(srv discover.Server) bool {
+				return !noxWorldServerPassesFilter(srv)
+			})
+			st.rows = noxWorldServerRows(servers, noxWorldLocalizedString)
 			noxWorldSortRows(st.rows, st.sorting)
 			st.renderRows()
 			st.setStatus(noxWorldLocalizedString("ListJoinServer"))
@@ -671,6 +676,9 @@ func closeNoxWorldNativeState() {
 			noxWorldNative.cancel()
 		}
 		noxWorldNative.closeRefreshDialog()
+		if noxWorldNative.filter != nil {
+			legacy.DestroyWOLFilter()
+		}
 		if noxWorldNative.info != nil {
 			noxWorldNative.info.Destroy()
 		}
@@ -875,6 +883,17 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 					noxClient.Log.Warn("cannot host quest game", "err", err)
 					noxWorldNative.setStatus(err.Error())
 				}
+			}
+			clientPlaySoundSpecial(sound.SoundShellClick, 100)
+		case 10004: // List
+			if st := noxWorldNative; st != nil {
+				st.setFilterVisible(false)
+				st.startRefresh()
+			}
+			clientPlaySoundSpecial(sound.SoundShellClick, 100)
+		case 10005: // Filters
+			if st := noxWorldNative; st != nil {
+				st.setFilterVisible(true)
 			}
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 10010: // Back

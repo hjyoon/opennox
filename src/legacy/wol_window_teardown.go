@@ -17,7 +17,7 @@ func resetWOLWindowConnection() {
 func Nox_client_guiXxx_43A9D0() {
 	win := &wolWindowStorage
 	win.mapPanel.Capture(false)
-	destroyWOLFilter()
+	DestroyWOLFilter()
 	closeWOLNearby()
 	if popup := win.serverInfo; popup != nil && popup.Parent() == nil {
 		popup.StackPop()

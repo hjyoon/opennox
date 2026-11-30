@@ -2,11 +2,16 @@ package legacy
 
 import (
 	"encoding/binary"
+	"strings"
 
 	"github.com/opennox/opennox/v1/server"
 )
 
 func wolServerMatchesRules(record *Nox_gui_server_ent_t) bool {
+	name := record.MapName()
+	if name == "." || name == ".." || strings.ContainsAny(name, `/\:`) {
+		return false
+	}
 	var rules server.Settings2
 	copy(rules.Field0[:], record.MapNameBuf[:])
 	readMapRuleDefaults(&rules, nil, nil, ruleSourceMap|ruleSourceInternet, uint16(record.Flags()))
@@ -19,29 +24,33 @@ func wolServerMatchesRules(record *Nox_gui_server_ent_t) bool {
 }
 
 func Nox_xxx_checkSomeFlagsOnJoin_4899C0(record *Nox_gui_server_ent_t) int {
+	return bool2int(WOLServerPassesFilter(record, true))
+}
+
+func WOLServerPassesFilter(record *Nox_gui_server_ent_t, rulesKnown bool) bool {
 	switch *wolServerFilterMode(0) {
 	case 1:
 		status := server.ServerFlags(record.StatusVal)
-		return bool2int(!status.Has(server.ServerClosed|server.ServerPrivate) && record.VersionVal == legacyProtocolVersion)
+		return !status.Has(server.ServerClosed|server.ServerPrivate) && record.VersionVal == legacyProtocolVersion
 	case 2:
 		filter := wolServerFilterRecord(0)
 		ping := uint32(record.PingVal)
 		if filter.checkLatency != 0 && ping > filter.maxLatency && ping != 9999 {
-			return 0
+			return false
 		}
 		status := server.ServerFlags(record.StatusVal)
 		if filter.excludeClosed != 0 && status.Has(server.ServerClosed) ||
 			filter.excludePrivate != 0 && status.Has(server.ServerPrivate) {
-			return 0
+			return false
 		}
 		if stage := record.Field_25_2; int8(stage) < 0 && filter.questLevel > uint32(stage&0x7f) {
-			return 0
+			return false
 		}
-		if filter.matchRules != 0 && !wolServerMatchesRules(record) {
-			return 0
+		if filter.matchRules != 0 && (!rulesKnown || !wolServerMatchesRules(record)) {
+			return false
 		}
-		return bool2int(filter.matchVersion == 0 || record.VersionVal == legacyProtocolVersion)
+		return filter.matchVersion == 0 || record.VersionVal == legacyProtocolVersion
 	default:
-		return 1
+		return true
 	}
 }

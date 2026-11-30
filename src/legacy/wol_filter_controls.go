@@ -12,8 +12,13 @@ var wolFilterWindow, wolFilterOptions *gui.Window
 var wolFilterProcC unsafe.Pointer
 
 func wolFilterEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	sender, _ := event.EventArgsC()
-	return gui.RawEventResp(handleWOLFilterEvent(event.EventCode(), AsWindowP(alloc.PointerFromNativeWord(sender))))
+	code := event.EventCode()
+	var control *gui.Window
+	if code == 0x4007 {
+		sender, _ := event.EventArgsC()
+		control = AsWindowP(alloc.PointerFromNativeWord(sender))
+	}
+	return gui.RawEventResp(handleWOLFilterEvent(code, control))
 }
 
 func setWOLQuestFiltersEnabled(parent *gui.Window, enabled bool) {
@@ -26,8 +31,11 @@ func wolFilterSelected(win *gui.Window) uint32 {
 	return win.DrawData().Field0 >> 2 & 1
 }
 
-func saveWOLFilterAndHide() int32 {
+func HideWOLFilter() int32 {
 	win := wolFilterWindow
+	if win == nil {
+		return -2
+	}
 	if *wolServerFilterMode(0) == 2 {
 		filter := wolServerFilterRecord(0)
 		child := func(id int32) *gui.Window { return legacyWindowChildByID(win, id) }
@@ -48,14 +56,11 @@ func saveWOLFilterAndHide() int32 {
 		filter.matchRules = wolFilterSelected(child(10014))
 		filter.matchVersion = wolFilterSelected(child(10018))
 	}
-	if win == nil {
-		return -2
-	}
 	win.Hide()
 	return 0
 }
 
-func createWOLFilter(parent *gui.Window) *gui.Window {
+func NewWOLFilter(parent *gui.Window) *gui.Window {
 	initialize := wolFilterEvent
 	if wolFilterProcC != nil {
 		initialize = gui.WrapFuncC(wolFilterProcC)
@@ -162,12 +167,12 @@ func handleWOLFilterEvent(event int, control *gui.Window) int {
 	return 0
 }
 
-func destroyWOLFilter() int32 {
+func DestroyWOLFilter() int32 {
 	win := wolFilterWindow
 	if win == nil {
 		return 0
 	}
-	saveWOLFilterAndHide()
+	HideWOLFilter()
 	win.Capture(false)
 	ret := destroyClientWindow(win)
 	wolFilterWindow, wolFilterOptions = nil, nil

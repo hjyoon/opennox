@@ -10,8 +10,6 @@ import "C"
 import (
 	"unsafe"
 
-	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 )
 
@@ -21,136 +19,29 @@ func sub_462740() C.int {
 }
 
 //export sub_466160
-func sub_466160() C.int {
-	if nox_client_inventory_animation_state() == 2 {
-		nox_xxx_cursorSetTooltip_4776B0(clientInventoryString("CloseInventoryTT", 410))
-	} else {
-		nox_xxx_cursorSetTooltip_4776B0(clientInventoryString("OpenInventoryTT", 414))
-	}
-	return 1
-}
+func sub_466160() C.int { return C.int(inventoryToggleTooltip()) }
 
 //export sub_4661D0
-func sub_4661D0() C.int {
-	if cell := clientInventoryAlternateCell(); cell != nil {
-		nox_xxx_cursorSetTooltip_4776B0(nox_xxx_clientAskInfoMb_4BF050(cell.field_0))
-	} else {
-		nox_xxx_cursorSetTooltip_4776B0(clientInventoryString("ToolTipWeapon2Area", 3331))
-	}
-	return 1
-}
+func sub_4661D0() C.int { return C.int(inventoryAlternateTooltip()) }
 
 //export nox_inventory_prepare_tooltip_drawable_466660
 func nox_inventory_prepare_tooltip_drawable_466660(cell *C.nox_inventory_cell_t) *C.nox_drawable {
 	return (*C.nox_drawable)(inventoryTooltipDrawable((*inventoryCell)(unsafe.Pointer(cell))).C())
 }
 
-func clientInventoryPointInRect(point *C.int2, segment, offset uintptr) bool {
-	bounds := (*C.int4)(memmap.PtrOff(segment, offset))
-	return nox_xxx_pointInRect_4281F0(point, bounds) != 0
-}
-
 //export sub_466660
 func sub_466660(_ C.int, point *C.int2) *C.wchar2_t {
-	if clientInventoryPointInRect(point, 0x587000, 136336) {
-		if memmap.Uint8(0x5D4594, 1049870) == 1 {
-			return nil
-		}
-		slot := sub_465990((*C.uint32_t)(unsafe.Pointer(point)))
-		if slot == -1 {
-			return clientInventoryString("DollRegionError", 3155)
-		}
-		if drawable := inventoryStateNativeHeads()[slot]; drawable != nil {
-			return nox_xxx_clientAskInfoMb_4BF050((*nox_drawable)(drawable.C()))
-		}
-		return clientInventoryString("ToolTipDrag", 3159)
-	}
-	if memmap.Uint8(0x5D4594, 1049869) != 0 {
-		return nil
-	}
-	var row, column C.int
-	switch {
-	case clientInventoryPointInRect(point, 0x587000, 136368):
-		column = (point.field_4 - 13) / 50
-		row = C.int(inventoryRows - 1)
-	case clientInventoryPointInRect(point, 0x587000, 136352):
-		x, y := clientInventoryStorageIndex((*ntype.Point32)(unsafe.Pointer(point)))
-		column, row = C.int(x), C.int(y)
-	default:
-		return nil
-	}
-	legacyWords.dword_5d4594_1049796_inventory_click_column_index = C.uint32_t(column)
-	legacyWords.dword_5d4594_1049800_inventory_click_row_index = C.uint32_t(row)
-	if sub_464B40(column, row) != 0 {
-		drawable := nox_inventory_prepare_tooltip_drawable_466660(inventoryGridCell(int(row), int(column)))
-		if drawable != nil {
-			return nox_xxx_clientAskInfoMb_4BF050(drawable)
-		}
-	}
-	return nil
+	return (*C.wchar2_t)(unsafe.Pointer(inventoryTooltipText((*ntype.Point32)(unsafe.Pointer(point)))))
 }
 
 //export nox_xxx_inventroryOnHovewerSub_4667E0
 func nox_xxx_inventroryOnHovewerSub_4667E0(control, event C.int, packed C.uint) C.int {
-	x := int(uint16(packed))
-	icon := 0
-	for boundary := 40; boundary <= x; boundary += 35 {
-		icon++
-	}
-	for spell := range 31 {
-		if memmap.Uint32(0x5D4594, 1062540)&(uint32(1)<<spell) == 0 {
-			continue
-		}
-		if icon == 0 {
-			nox_xxx_cursorSetTooltip_4776B0(nox_xxx_spellTitle_424930(nox_xxx_getEnchantSpell_424920(int32(spell))))
-			return 1
-		}
-		icon--
-	}
-	for effect := range 6 {
-		mask := byte(1) << effect
-		if memmap.Uint8(0x5D4594, 1062536)&mask == 0 {
-			continue
-		}
-		if icon == 0 {
-			nox_xxx_cursorSetTooltip_4776B0(sub_413480(C.char(mask)))
-			return 1
-		}
-		icon--
-	}
-	var text *wchar2_t
-	if noxflags.HasGame(noxflags.GameModeQuest) {
-		point := C.int2{field_0: C.int(x), field_4: C.int(packed >> 16)}
-		switch {
-		case clientInventoryPointInRect(&point, 0x5D4594, 1049812):
-			text = clientInventoryString("thing.db:AnkhGUI", 4385)
-		case clientInventoryPointInRect(&point, 0x5D4594, 1049828) && sub_4BFD30() == 1:
-			text = clientInventoryString("GeneralPrint:TooltipKeyIcon", 4388)
-		}
-	}
-	nox_xxx_cursorSetTooltip_4776B0(text)
-	return 1
+	return C.int(inventoryStatusTooltip(uint32(packed)))
 }
 
 //export sub_466E20
 func sub_466E20(id *C.uint32_t) C.int {
-	var text *wchar2_t
-	switch *id {
-	case 9105:
-		text = clientInventoryString("JournalModeTT", 424)
-	case 9106:
-		text = clientInventoryString("InventoryModeTT", 428)
-	case 9107:
-		text = clientInventoryString("StatsModeTT", 432)
-	case 9108:
-		text = clientInventoryString("PaperDollModeTT", 436)
-	case 9111:
-		text = clientInventoryString("CloseInventoryTT", 440)
-	default:
-		return 0
-	}
-	nox_xxx_cursorSetTooltip_4776B0(text)
-	return 1
+	return C.int(inventoryPanelButtonTooltip(uint32(*id)))
 }
 
 //export nox_xxx_inventoryNameSignInit_4671E0

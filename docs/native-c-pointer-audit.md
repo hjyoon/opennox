@@ -5947,6 +5947,10 @@ The shared callback preserves draw order, clip restoration, animated Quest indic
 
 The typed handlers preserve slot order, capture and release rules, alternate selection, packet payloads and stack split behavior. Installed mouse input synchronized the alternate weapon. Quantity selection, cancel and drop acceptance passed with three byte-identical pre-port screen comparisons and matching counts on both peers of the local session.
 
+### Hover labels and status icon tooltips
+
+The gameplay callbacks preserve the UTF-16 item identity and details, 31 spell flags, six modifier flags and the original Help and Quest targets. Strict tooltip and enchantment adapter checks passed, and installed inventory captures matched.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

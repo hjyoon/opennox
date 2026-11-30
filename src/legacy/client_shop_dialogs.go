@@ -1,0 +1,198 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"unsafe"
+
+	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/strman"
+
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/netlist"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+const shopSource = `C:\NoxPost\src\client\Gui\GUIShop.c`
+
+var shopScrollLimit uint32
+
+var (
+	shopBuyAction = itemAmountAction{run: func(_ *ntype.Point32, item, thing, amount, _ uint32) {
+		switch amount {
+		case 0:
+		case 1:
+			acceptShopBuy(thing, uint16(item), 1)
+		default:
+			buyShopItems(thing, int32(amount))
+		}
+	}}
+	shopCancelSellAction = itemAmountAction{run: func(*ntype.Point32, uint32, uint32, uint32, uint32) {
+		legacyWords.dword_5d4594_1098616 = 0
+	}}
+	shopSellAction = itemAmountAction{run: func(_ *ntype.Point32, item, thing, amount, _ uint32) {
+		legacyWords.dword_5d4594_1098616 = 0
+		switch amount {
+		case 0:
+		case 1:
+			sendShopItemPacket(24, uint16(item))
+		default:
+			sendShopItemPacket(25, uint16(thing), byte(amount))
+		}
+	}}
+	shopCancelRepairAction = itemAmountAction{run: func(*ntype.Point32, uint32, uint32, uint32, uint32) {
+		legacyWords.dword_5d4594_1098620 = 0
+	}}
+	shopRepairAction = itemAmountAction{run: func(_ *ntype.Point32, item, _, _, _ uint32) {
+		sendShopItemPacket(26, uint16(item))
+		legacyWords.dword_5d4594_1098620 = 0
+	}}
+)
+
+func clientShopText(key string) *uint16 { return loadLocalizedString(key, shopSource) }
+
+func clientShopItemAttrs(item *client.Drawable) *itemAmountAttributes {
+	if item.ObjClass&tradeUnstackable != 0 {
+		return (*itemAmountAttributes)(unsafe.Pointer(inventoryDrawableItemData(item)))
+	}
+	return nil
+}
+
+func tryClientShopClose() int32 {
+	if clientUIWords.shop_active == 0 {
+		return 0
+	}
+	tradeActionPacket(18)
+	inventoryStateReset467680()
+	return 1
+}
+
+func sendShopItemPacket(command byte, item uint16, amount ...byte) int32 {
+	var packet [5]byte
+	packet[0], packet[1] = byte(netmsg.MSG_TRADE), command
+	binary.LittleEndian.PutUint16(packet[2:4], item)
+	n := 4 + copy(packet[4:], amount)
+	return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(31, netlist.Kind0, packet[:n])))
+}
+
+func acceptShopBuy(thing uint32, item uint16, count int32) {
+	if inventoryCapacity(thing, count) != 0 {
+		sendShopItemPacket(22, item)
+	} else {
+		shopBuyTooHeavy()
+	}
+}
+
+func buyShopItems(thing uint32, amount int32) {
+	if inventoryCapacity(thing, amount) != 0 {
+		sendShopItemPacket(23, uint16(thing), byte(amount))
+	} else {
+		shopBuyTooHeavy()
+	}
+}
+
+func shopBuyTooHeavy() {
+	Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
+	printCenteredText445490(clientShopText("pickup.c:CarryingTooMuch"))
+}
+
+func openShopBuy(point ntype.Point32) {
+	col := (uint32(point.X) - memmap.Uint32(0x5D4594, 1098380)) / 50
+	row := (uint32(point.Y) - memmap.Uint32(0x5D4594, 1098384) + clientItemStorageNative.shopScroll) / 50
+	cell := shopStockAt(int(min(row, shopRows-1)), int(min(col, shopCols-1)))
+	if cell.count == 0 {
+		return
+	}
+	gold, quantity := clientUIWords.player_gold, cell.count
+	if gold < quantity*cell.price {
+		quantity = gold / cell.price
+	}
+	if quantity == 0 {
+		showShopInsufficientGold(int32(cell.price - gold))
+		return
+	}
+	item := cell.drawable
+	itemAmountSetPrice(1, int32(cell.price))
+	openItemAmount(clientShopText("BuyLabel"), point.X, point.Y, cell.netCodes[cell.count-1], item.TypeIDVal,
+		clientShopItemAttrs(item), quantity, 0, shopBuyAction, itemAmountAction{})
+}
+
+func openClientShop(name *uint16, intro string, typeID int32) int32 {
+	root := shopWindow
+	label := legacyWindowChildByID(root, 3810)
+	Sub_445C20()
+	clientUIWords.shop_active, clientUIWords.shop_mode = 1, 1
+	root.Show()
+	root.SetEnabled(true)
+	root.ShowModal()
+	*memmap.PtrUint32(0x5D4594, 1098612) = uint32(Nox_client_getRenderGUI())
+	Nox_client_setRenderGUI(0)
+	openInventoryTray()
+	if name == nil {
+		name = memmap.PtrUint16(0x5D4594, 1107044)
+	}
+	title := memmap.PtrUint16(0x5D4594, 1097300)
+	copyLegacyWide(title, name)
+	ownedServerWindowText(label, 16385, unsafe.Pointer(title), 0)
+	if intro != "" {
+		variant, _ := GetServer().S().Strings().GetVariantInFile(strman.ID(intro), shopSource)
+		shopDialogText.buy, shopDialogText.file = alloc.InternCString16(variant.Str), alloc.InternCString(variant.Str2)
+	} else {
+		shopDialogText.buy, shopDialogText.file = nil, nil
+	}
+	loadShopPortrait(typeID)
+	if file := shopDialogText.file; file != nil {
+		Dialogs.PlayFile(alloc.GoString(file), 100)
+	}
+	clientItemStorageNative.shopScroll = 0
+	return int32(ownedServerWindowEvent(shopSlider, 16394, uintptr(shopScrollLimit), 0))
+}
+
+func showShopInsufficientGold(amount int32) {
+	text := memmap.PtrUint16(0x5D4594, 1097352)
+	args := [...]formatValue{{number: amount}}
+	formatWithArgs(text, 0x3fffffff, clientShopText("NotEnoughGold"), formatArguments{values: args[:]})
+	title := alloc.GoString16(clientShopText("ShopInformationTitle"))
+	Nox_xxx_dialogMsgBoxCreate_449A10(shopWindow, title, alloc.GoString16(text), 33, nil, nil)
+	Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
+}
+
+func openShopSell(code uint32, price int32) int32 {
+	pos := GetClient().GetMousePos()
+	active := legacyWords.dword_5d4594_1098616
+	if active == 1 {
+		return 1
+	}
+	item := findClientInventoryDrawable(code)
+	if item == nil {
+		return int32(active)
+	}
+	itemAmountSetPrice(1, price)
+	quantity := uint32(countClientInventoryItems(code))
+	openItemAmount(clientShopText("SellLabel"), int32(pos.X), int32(pos.Y), code, item.TypeIDVal,
+		clientShopItemAttrs(item), quantity, 0, shopSellAction, shopCancelSellAction)
+	legacyWords.dword_5d4594_1098616 = 1
+	return 0
+}
+
+func openShopRepair(code, price uint32) {
+	pos := GetClient().GetMousePos()
+	gold := clientUIWords.player_gold
+	if legacyWords.dword_5d4594_1098620 == 1 {
+		return
+	}
+	item := findClientInventoryDrawable(code)
+	if item == nil {
+		return
+	}
+	itemAmountSetPrice(1, int32(price))
+	if price > gold {
+		showShopInsufficientGold(int32(price - gold))
+		inventoryStateReset467680()
+		return
+	}
+	openItemAmount(clientShopText("RepairLabel"), int32(pos.X), int32(pos.Y), code, item.TypeIDVal,
+		clientShopItemAttrs(item), 1, 0, shopRepairAction, shopCancelRepairAction)
+	legacyWords.dword_5d4594_1098620 = 1
+}

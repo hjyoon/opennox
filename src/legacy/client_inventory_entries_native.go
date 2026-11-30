@@ -84,10 +84,7 @@ func nox_xxx_cliInventoryFirstItemByTT_467520(thingType C.int) *C.nox_inventory_
 }
 
 func draggedInventoryItem(code C.int) *nox_drawable {
-	if dragged := nox_client_inventory_get_dragged(); dragged != nil && dragged.field_32 == C.uint32_t(code) {
-		return dragged
-	}
-	return nil
+	return (*nox_drawable)(findDraggedInventoryItem(uint32(code)).C())
 }
 
 //export sub_4675E0
@@ -119,19 +116,11 @@ func sub_467650() C.int {
 
 //export sub_4676D0
 func sub_4676D0(code C.int) *C.nox_drawable {
-	if cell, _ := inventoryLookupNativeSearch(uint32(code)); cell != nil {
-		return cell.field_0
-	}
-	return draggedInventoryItem(code)
+	return (*C.nox_drawable)(findClientInventoryDrawable(uint32(code)).C())
 }
 
 //export sub_467700
-func sub_467700(code C.int) C.int {
-	if cell, _ := inventoryLookupNativeSearch(uint32(code)); cell != nil {
-		return C.int(cell.field_140)
-	}
-	return C.int(bool2int(draggedInventoryItem(code) != nil))
-}
+func sub_467700(code C.int) C.int { return C.int(countClientInventoryItems(uint32(code))) }
 
 //export sub_467810
 func sub_467810(column, row C.int) C.int {

@@ -5835,6 +5835,10 @@ The typed button handlers preserve the original save and autosave checks, modal 
 
 The typed cells keep their addresses, row-first lookup order and all 32 stored net codes. Strict native pointer and full-stack insertion tests passed. Installed shopping preserved stock counts, item type, current price and merchant portrait.
 
+### Shop amount controls and transactions
+
+The dialog callbacks retain the original sizes, amount bounds, stock and gold checks, and wire units. Installed purchases, field guide rewards, three charge and durability repair cases, and quantity and equipped item sales all passed. OpenAL confirmed original sale effect 307.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

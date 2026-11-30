@@ -24,7 +24,6 @@ import (
 )
 
 var shopBorderImage *nox_video_bag_image_t
-var shopScrollLimit C.uint32_t
 
 var shopDrawViewport, _ = alloc.New(C.nox_draw_viewport_t{})
 
@@ -99,14 +98,14 @@ func sub_478110() C.int {
 	slider.field_100.width, slider.field_100.height = 16, 12
 	nox_xxx_wndSetOffsetMB_46AE40(slider.field_100, 0, -15)
 	C.sub_4B5700(slider, nil, nil, unsafe.Pointer(thumb.C()), unsafe.Pointer(thumbPressed.C()), unsafe.Pointer(thumbPressed.C()))
-	shopScrollLimit = (*[2]C.uint32_t)(slider.widget_data)[1]
+	shopScrollLimit = uint32((*[2]C.uint32_t)(slider.widget_data)[1])
 	return 1
 }
 
 //export sub_478480
 func sub_478480(win *nox_window, event C.int, arg, value C.uintptr_t) C.int {
 	if event == 16393 {
-		clientItemStorage.shop_scroll = shopScrollLimit - C.uint32_t(value)
+		clientItemStorage.shop_scroll = C.uint32_t(shopScrollLimit) - C.uint32_t(value)
 	}
 	if event != 16391 || sub_45D9B0() != 0 {
 		return 0
@@ -151,7 +150,7 @@ func sub_478480(win *nox_window, event C.int, arg, value C.uintptr_t) C.int {
 		if int32(offset) <= int32(shopScrollLimit) {
 			shopSetScrollOffset(offset - offset%50)
 		} else {
-			shopSetScrollOffset(shopScrollLimit)
+			shopSetScrollOffset(C.uint32_t(shopScrollLimit))
 		}
 	}
 	return 0
@@ -159,7 +158,7 @@ func sub_478480(win *nox_window, event C.int, arg, value C.uintptr_t) C.int {
 
 func shopSetScrollOffset(offset C.uint32_t) {
 	clientItemStorage.shop_scroll = offset
-	g2ServerEvent((*nox_window)(shopSlider.C()), 16394, uintptr(shopScrollLimit-offset), 0)
+	g2ServerEvent((*nox_window)(shopSlider.C()), 16394, uintptr(shopScrollLimit-uint32(offset)), 0)
 }
 
 func shopMousePosition(packed C.uintptr_t) C.int2 {

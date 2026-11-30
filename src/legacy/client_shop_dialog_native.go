@@ -12,7 +12,18 @@ typedef const wchar2_t nox_shop_const_wchar2_t;
 */
 import "C"
 
-import "unsafe"
+import (
+	"github.com/opennox/opennox/v1/common/ntype"
+	"unsafe"
+)
+
+func init() {
+	shopBuyAction.identity = unsafe.Pointer(C.sub_478850)
+	shopSellAction.identity = unsafe.Pointer(C.sub_479690)
+	shopCancelSellAction.identity = unsafe.Pointer(C.sub_479680)
+	shopRepairAction.identity = unsafe.Pointer(C.sub_479820)
+	shopCancelRepairAction.identity = unsafe.Pointer(C.sub_479810)
+}
 
 func shopString(key string, line int32) *wchar2_t {
 	return nox_strman_loadString_40F1D0(internCStr(key), nil, internCStr(shopSource), line)
@@ -26,26 +37,7 @@ func shopItemAttrs(dr *nox_drawable) *C.nox_item_amount_const_attrs_t {
 }
 
 //export sub_478730
-func sub_478730(point *C.int) {
-	pos := (*C.int2)(unsafe.Pointer(point))
-	cell := shopCellAt(pos)
-	if cell.count == 0 {
-		return
-	}
-	gold, quantity := C.uint32_t(sub_4674A0()), cell.count
-	if gold < quantity*cell.price {
-		quantity = gold / cell.price
-	}
-	if quantity == 0 {
-		sub_479520(C.int(cell.price - gold))
-		return
-	}
-	dr := cell.drawable
-	sub_4C05F0(1, C.int(cell.price))
-	nox_gui_itemAmountDialog_4C0430(shopString("BuyLabel", 328), pos.field_0, pos.field_4,
-		cell.net_codes[cell.count-1], dr.field_27, shopItemAttrs(dr), quantity, 0,
-		(C.nox_gui_item_amount_callback_t)(C.sub_478850), nil)
-}
+func sub_478730(point *C.int) { openShopBuy(*(*ntype.Point32)(unsafe.Pointer(point))) }
 
 func drawShopInstructions(pos *C.int2, text **uint16, key string, line int32, white bool) C.int {
 	inventory := asWindow(nox_xxx_wndGetChildByID_46B0C0(shopRoot(), 3806))
@@ -83,84 +75,16 @@ func sub_478BC0(pos *C.int) *wchar2_t {
 
 //export nox_xxx_cliStartShopDlg_478FD0
 func nox_xxx_cliStartShopDlg_478FD0(name *C.nox_shop_const_wchar2_t, intro *C.char, typeID C.int) C.int {
-	root := shopRoot()
-	label := nox_xxx_wndGetChildByID_46B0C0(root, 3810)
-	sub_445C20()
-	clientUIWords.shop_active, clientUIWords.shop_mode = 1, 1
-	nox_window_set_hidden(root, 0)
-	nox_xxx_wnd_46ABB0_go(root, 1)
-	nox_xxx_wndShowModalMB_46A8C0(root)
-	*g2ServerWord(1098612) = uint32(nox_client_getRenderGUI())
-	nox_client_setRenderGUI(0)
-	C.sub_467BB0()
-	if name == nil {
-		name = (*C.nox_shop_const_wchar2_t)(g2ServerMem(1107044))
-	}
-	title := (*wchar2_t)(g2ServerMem(1097300))
-	copyWideString(title, (*wchar2_t)(unsafe.Pointer(name)))
-	C.sub_46AEE0(label, title)
-	if intro != nil && *intro != 0 {
-		shopDialogText.buy = (*uint16)(unsafe.Pointer(nox_strman_loadString_40F1D0(intro,
-			(**C.char)(unsafe.Pointer(&shopDialogText.file)), internCStr(shopSource), 1128)))
-	} else {
-		shopDialogText.buy, shopDialogText.file = nil, nil
-	}
-	nox_xxx_getShopPic_4790F0(typeID)
-	if file := shopDialogText.file; file != nil {
-		nox_xxx_playDialogFile_44D900(file, 100)
-	}
-	clientItemStorage.shop_scroll = 0
-	return C.int(g2ServerEvent((*nox_window)(shopSlider.C()), 16394, uintptr(shopScrollLimit), 0))
+	return C.int(openClientShop((*uint16)(unsafe.Pointer(name)), GoString(intro), int32(typeID)))
 }
 
 //export sub_479520
-func sub_479520(amount C.int) {
-	format := shopString("NotEnoughGold", 1346)
-	text := (*wchar2_t)(g2ServerMem(1097352))
-	formatFixedWide(text, format, formatValue{number: int32(amount)})
-	nox_xxx_dialogMsgBoxCreate_449A10(shopRoot(), shopString("ShopInformationTitle", 1350), text, 33, nil, nil)
-	nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
-}
+func sub_479520(amount C.int) { showShopInsufficientGold(int32(amount)) }
 
 //export sub_4795E0
 func sub_4795E0(code, price C.int) C.int {
-	pos := nox_client_getMousePos_4309F0()
-	active := legacyWords.dword_5d4594_1098616
-	if active == 1 {
-		return 1
-	}
-	dr := C.sub_4676D0(code)
-	if dr == nil {
-		return C.int(active)
-	}
-	sub_4C05F0(1, price)
-	quantity := C.sub_467700(code)
-	result := nox_gui_itemAmountDialog_4C0430(shopString("SellLabel", 1504), pos.x, pos.y,
-		C.uint32_t(code), dr.field_27, shopItemAttrs(dr), C.uint32_t(quantity), 0,
-		(C.nox_gui_item_amount_callback_t)(C.sub_479690), (C.nox_gui_item_amount_callback_t)(C.sub_479680))
-	legacyWords.dword_5d4594_1098616 = 1
-	return result
+	return C.int(openShopSell(uint32(code), int32(price)))
 }
 
 //export sub_479740
-func sub_479740(code C.int, price C.uint) {
-	pos := nox_client_getMousePos_4309F0()
-	gold := C.uint(sub_4674A0())
-	if legacyWords.dword_5d4594_1098620 == 1 {
-		return
-	}
-	dr := C.sub_4676D0(code)
-	if dr == nil {
-		return
-	}
-	sub_4C05F0(1, C.int(price))
-	if price > gold {
-		sub_479520(C.int(price - gold))
-		sub_467680()
-		return
-	}
-	nox_gui_itemAmountDialog_4C0430(shopString("RepairLabel", 1580), pos.x, pos.y,
-		C.uint32_t(code), dr.field_27, shopItemAttrs(dr), 1, 0,
-		(C.nox_gui_item_amount_callback_t)(C.sub_479820), (C.nox_gui_item_amount_callback_t)(C.sub_479810))
-	legacyWords.dword_5d4594_1098620 = 1
-}
+func sub_479740(code C.int, price C.uint) { openShopRepair(uint32(code), uint32(price)) }

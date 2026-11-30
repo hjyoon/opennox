@@ -12,7 +12,6 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -20,17 +19,13 @@ import (
 
 const summonSourceFile = "C:\\NoxPost\\src\\Client\\Gui\\guisumn.c"
 
-var summonWindows struct {
-	root   *nox_window
-	grid   *nox_window
-	button *nox_window
-	popup  *nox_window
+type summonNativeWindows struct {
+	root, grid, button, popup *nox_window
 }
 
-var summonCageX, summonCageY int32
-var summonCount uint32
+var summonWindows = (*summonNativeWindows)(unsafe.Pointer(&summonWindowOwner))
+
 var summonEscortLit *nox_video_bag_image_t
-var summonSelectedRecord *C.nox_gui_summon_record
 
 func summonText(name *C.char, line C.int) *wchar2_t {
 	return C.nox_strman_loadString_40F1D0(name, nil, internCStr(summonSourceFile), line)
@@ -126,8 +121,8 @@ func nox_xxx_guiSummonCreatureLoad_4C1D80() C.int {
 	for i := 0; i < summonRecordCount; i++ {
 		summonRecordAt(i).active = 0
 	}
-	sub_4C2BF0()
-	summonWindows.popup, summonSelectedRecord, summonCount = nil, nil, 0
+	clearSummonGrid()
+	summonWindows.popup, summonSelected, summonCount = nil, nil, 0
 	return 1
 }
 
@@ -231,7 +226,7 @@ func nox_xxx_guiDrawSummonBox_4C1FE0(win *nox_window, draw *C.nox_window_data) C
 	if bool(nox_xxx_wndPointInWnd_46AAB0(win, mouse.x, mouse.y)) || overButton || *hoverFlag == 1 {
 		hovered := summonRecordUnder(mouse.x, mouse.y, wx, wy)
 		*hoverFlag = 0
-		for record := sub_4C2D60(); record != nil; record = sub_4C2D90(record) {
+		for record := firstSummon(); record != nil; record = nextSummon(record) {
 			if sprite := nox_xxx_netSpriteByCodeDynamic_45A6F0(int32(record.net_code)); sprite != nil {
 				if record == hovered || overButton {
 					sprite.flags30 |= 0x40000000
@@ -259,13 +254,7 @@ func nox_xxx_guiDrawSummon_4C2440(thing C.int) *nox_video_bag_image_t {
 
 //export nox_xxx_guiHideSummonWindow_4C2470
 func nox_xxx_guiHideSummonWindow_4C2470() C.int {
-	nox_xxx_windowDestroyMB_46C4E0(summonWindows.popup)
-	summonWindows.popup, summonSelectedRecord = nil, nil
-	nox_xxx_clientPlaySoundSpecial_452D80(920, 100)
-	if button := summonWindows.button; button != nil {
-		button.draw_data.field_0 &^= 2
-	}
-	return 1
+	return C.int(hideSummonPopup())
 }
 
 //export sub_4C24A0
@@ -281,7 +270,7 @@ func nox_xxx_wndSummonBigButtonProc_4C24B0(win *nox_window, event C.int, packed,
 	case 5, 6:
 		return 1
 	case 7:
-		summonSelectedRecord = nil
+		summonSelected = nil
 		p := summonPointerPosition(packed)
 		nox_xxx_wndSummonCreateList_4C2560(&p)
 		summonWindows.button.draw_data.field_0 |= 2
@@ -327,7 +316,7 @@ func nox_xxx_wndSummonCreateList_4C2560(pos *C.int2) {
 	asWindow(popup).AddCleanup(func() {
 		if summonWindows.popup == popup {
 			summonWindows.popup = nil
-			summonSelectedRecord = nil
+			summonSelected = nil
 		}
 	})
 	nox_window_set_all_funcs(popup, nil, C.sub_4C26F0, nil)
@@ -360,7 +349,7 @@ func sub_4C2A00(x, y, color, shadow C.int, text *C.short) C.int {
 func sub_4C27F0(win *nox_window, draw *C.nox_window_data) C.int {
 	command := uintptr(win.widget_data)
 	summonCarnivorousPlant()
-	selected := summonSelectedRecord
+	selected := summonSelected
 	if selected == nil && command == 1 {
 		return 1
 	}
@@ -385,7 +374,7 @@ func sub_4C27F0(win *nox_window, draw *C.nox_window_data) C.int {
 	}
 	color := C.int(memmap.Int32(0x85B3FC, 956))
 	if selected != nil {
-		if sub_4C2DD0((*C.nox_summon_const_record_t)(selected)) != 0 || (command != 4 && command != 5) {
+		if summonMayMove(selected) || (command != 4 && command != 5) {
 			color = C.int(renderPalette.white)
 		}
 	} else if (command != 4 && command != 5) || sub_4C2E00() != 0 {
@@ -396,20 +385,8 @@ func sub_4C27F0(win *nox_window, draw *C.nox_window_data) C.int {
 }
 
 //export nox_client_orderCreature
-func nox_client_orderCreature(creature *summonRecord, command C.int) {
-	packet := [4]byte{0x78, 0, 0, byte(command)}
-	if creature != nil {
-		binary.LittleEndian.PutUint16(packet[1:3], uint16(creature.net_code))
-	} else if command == 1 {
-		return
-	}
-	nox_netlist_addToMsgListCli_40EBC0(31, 0, (*C.uchar)(&packet[0]), int32(len(packet)))
-	nox_xxx_guiHideSummonWindow_4C2470()
-	if command == 0 {
-		nox_xxx_clientPlaySoundSpecial_452D80(777, 100)
-	} else {
-		nox_xxx_clientPlaySoundSpecial_452D80(898, 100)
-	}
+func nox_client_orderCreature(creature *C.nox_gui_summon_record, command C.int) {
+	orderSummon(asSummonRecord(unsafe.Pointer(creature)), int32(command))
 }
 
 //export nox_xxx_clientOrderCreature_4C2A60
@@ -419,9 +396,9 @@ func nox_xxx_clientOrderCreature_4C2A60(win *nox_window, event C.int, a, b C.uin
 		return 1
 	case 7:
 		command := C.int(uintptr(win.widget_data))
-		selected := summonSelectedRecord
+		selected := summonSelected
 		if command != 2 && (selected != nil || command != 1) {
-			nox_client_orderCreature(selected, command)
+			orderSummon(selected, int32(command))
 		}
 		return 1
 	default:
@@ -438,7 +415,7 @@ func nox_xxx_wndSummonProc_4C2B10(win *nox_window, event C.int, packed, unused C
 		pos := summonPointerPosition(packed)
 		wx, wy := summonWindowPosition(win)
 		record := summonRecordUnder(pos.field_0, pos.field_4, wx, wy)
-		summonSelectedRecord = record
+		summonSelected = record
 		if record != nil {
 			nox_xxx_wndSummonCreateList_4C2560(&pos)
 		}

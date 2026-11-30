@@ -7,18 +7,6 @@ package legacy
 */
 import "C"
 
-func Nox_xxx_cliSummonCreat_4C2E50(netCode, typeID int, silent bool) {
-	var silentC C.int
-	if silent {
-		silentC = 1
-	}
-	nox_xxx_cliSummonCreat_4C2E50(C.int(netCode), C.int(typeID), silentC)
-}
-
-func Nox_xxx_cliSummonOnDieOrBanish_4C3140(netCode int, silent bool) {
-	removeSummonCreature(C.int(netCode), silent)
-}
-
 func Sub_495060(netCode, x, y int) int {
 	return int(sub_495060(C.int(netCode), C.short(x), C.short(y)))
 }

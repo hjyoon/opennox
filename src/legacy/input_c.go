@@ -182,18 +182,6 @@ func Sub_45D870() {
 	sub_45D870()
 }
 
-func spriteHasState4C3220(a1 *client.Drawable, lookup func(uint32) bool) int {
-	if lookup(a1.NetCode32) {
-		return 1
-	}
-	return 0
-}
-
-func Nox_xxx_sprite_4C3220(a1 *client.Drawable) int {
-	return spriteHasState4C3220(a1, func(netCode uint32) bool {
-		return summonRecordByNetCode(netCode) != nil
-	})
-}
 func Sub_57B450(a1 *client.Drawable) int {
 	return clientDrawableCanPickup57B450(a1)
 }

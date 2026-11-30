@@ -22,8 +22,6 @@ int nox_ctrlevent_add_ticks_42E630();
 */
 import "C"
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/client/keybind"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -51,14 +49,6 @@ func sub_42CD90() {
 //export nox_client_parseConfigHotkeysLine_42CF50
 func nox_client_parseConfigHotkeysLine_42CF50(a1 *C.char) int32 {
 	return int32(Nox_client_parseConfigHotkeysLine_42CF50(GoString(a1)))
-}
-
-func Nox_client_orderCreature(a1, a2 int) {
-	var creature *C.nox_gui_summon_record
-	if a1 != 0 {
-		creature = (*C.nox_gui_summon_record)(unsafe.Pointer(uintptr(a1)))
-	}
-	nox_client_orderCreature(creature, C.int(a2))
 }
 
 func Nox_gui_shopState() (active bool, mode, itemCount uint32) {

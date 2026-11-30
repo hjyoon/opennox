@@ -123,38 +123,10 @@ func nox_sprintAddrPort_43BC80(addr *C.nox_cgo_const_char, port C.ushort, dst *C
 }
 
 //export sub_43C650
-func sub_43C650() C.int {
-	// The platform C ABI returns a DWORD even when its Go clock is wider.
-	now := uint64(uint32(PlatformTicks()))
-	previous := memmap.Uint64(0x5D4594, 815740)
-	index := memmap.Uint32(0x5D4594, 815756)
-	delta := now
-	if previous != 0 {
-		delta -= previous
-	}
-	*memmap.PtrUint64(0x5D4594, 815220+uintptr(index)*8) = delta
-	*memmap.PtrUint64(0x5D4594, 815756) = (memmap.Uint64(0x5D4594, 815756) + 1) % 60
-	*memmap.PtrUint64(0x5D4594, 815740) = now
-	clientItemStorage.frame_sample_count++
-	return C.int(clientItemStorage.frame_sample_count)
-}
+func sub_43C650() C.int { return C.int(sampleClientFrameTime()) }
 
 //export sub_43CEB0
-func sub_43CEB0() {
-	n := int32(clientItemStorage.frame_sample_count)
-	if n >= 60 {
-		n = 60
-	}
-	if n <= 10 {
-		*memmap.PtrUint64(0x587000, 91880) = 33
-		return
-	}
-	var sum uint64
-	for i := int32(0); i < n; i++ {
-		sum += memmap.Uint64(0x5D4594, 815220+uintptr(i)*8)
-	}
-	*memmap.PtrUint64(0x587000, 91880) = sum / uint64(n)
-}
+func sub_43CEB0() { Sub_43CEB0() }
 
 //export sub_43DA80
 func sub_43DA80() C.int { return C.int(pushScriptMusic()) }

@@ -5439,6 +5439,10 @@ Typed callbacks follow the existing cursor event and native callback contract wh
 
 The dialog window preserves the stock resource, scroll links, action codes, default position and Done highlight. Native test procedures passed for full-width file and window identity, repeat, pause, and answer ordering. Both installed runs played the stock voice and two natural repeats, rejected busy duplicates, and closed with their original text and choice intact.
 
+### Client frame duration ring
+
+The original DWORD clock widening, 60-sample index, unsigned delta math and startup 33 fallback now share the same Go state as the native entry. Strict original scalar traces exercised rollover and averaging.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

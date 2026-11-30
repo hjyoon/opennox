@@ -144,10 +144,6 @@ func nox_xxx_netPrintLineToAll_4DA390(text *C.nox_cgo_const_char) C.int {
 	return 0
 }
 
-func Sub_43C650() {
-	C.sub_43C650()
-}
-
 func Sub_41D6C0() {
 	sub_41D6C0()
 }

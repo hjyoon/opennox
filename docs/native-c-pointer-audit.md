@@ -5671,6 +5671,10 @@ The typed window keeps draw offsets, icon coordinates, static layout and callbac
 
 The runtime retains frame and timer updates, latency low-word behavior, important acknowledgements, chat clear and WOL notification paths. Strict packet tests passed and the installed host completed English, Unicode, keypad and IME chat with the expected records.
 
+### Chat bubble placement and native rectangle bounds
+
+The Go layout retains signed arithmetic, overlap ordering, viewport clipping and the original native aggregate output. The strict candidate and list-lifecycle tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

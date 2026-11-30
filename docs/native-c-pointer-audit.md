@@ -5471,6 +5471,10 @@ Go walks the original live update list, filters destroyed monsters, removes the 
 
 The shared trace follows the original map scan and target order, force, wall damage and FX byte. It reaches the same circle-box geometry and random direction directly. Indexed C-frame precision tests and live combat passed.
 
+### Projectile readiness, recoil and speed modifiers
+
+The shared registrations retain the native C callback identities and give the Go-only build stable identities for the same effects. Modifier and readiness tests passed for slots, typed directions, force and scalar behavior.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

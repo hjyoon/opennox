@@ -48,41 +48,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// Nox_xxx_itemCheckReadinessEffect_4E0960 restores the modifier lookup without
-// sending the native item or ModifierEff pointers through the ABI32 C body.
-// Readiness effects occupy the two enchantment modifier slots.
-func Nox_xxx_itemCheckReadinessEffect_4E0960(item *server.Object) int32 {
-	const readinessClasses = uint32(0x13001000)
-	if item == nil || uint32(item.ObjClass)&readinessClasses == 0 || item.InitData == nil {
-		return 0
-	}
-	for _, mod := range item.InitDataModifier().Modifiers[2:] {
-		if mod != nil && mod.Attack40.Fnc == C.nullsub_22 {
-			return mod.Attack40.Val
-		}
-	}
-	return 0
-}
-
-func ReadinessEffectPointer4E0960() unsafe.Pointer {
-	return C.nullsub_22
-}
-
 func modifierStatusEffectPointers4E04D0() [2]unsafe.Pointer {
 	return [2]unsafe.Pointer{C.nox_xxx_stunEffect_4E04D0, C.nox_xxx_confuseEffect_4E0670}
-}
-
-// RecoilEffectPointer4E0640 exposes only the identity checked by the restored
-// projectile launch path. The legacy callback itself is never invoked there;
-// GAME.EXE stores the modifier on the projectile for collision-time handling.
-func RecoilEffectPointer4E0640() unsafe.Pointer {
-	return C.nox_xxx_recoilEffect_4E0640
-}
-
-// ProjectileSpeedEffectPointer4E09B0 exposes the other callback identity used
-// by GAME.EXE 00539F40 before its native-width adapter applies the effect.
-func ProjectileSpeedEffectPointer4E09B0() unsafe.Pointer {
-	return C.nox_xxx_effectProjectileSpeed_4E09B0
 }
 
 //export nox_modifier_getColorRGB
@@ -344,14 +311,9 @@ func init() {
 	registerAttack("FireRingEffect", C.nox_xxx_fireRingEffect_4E05B0, server.ModEffectParseInt, nox_xxx_fireRingEffect_4E05B0)
 	registerAttack("BlueFireRingEffect", C.nox_xxx_blueFREffect_4E05F0, server.ModEffectParseInt, nox_xxx_blueFREffect_4E05F0)
 	server.RegisterNativeModifDamageEffect("FrostEffect", C.nullsub_38, server.ModEffectParseInt, noop)
-	registerAttack("RecoilEffect", C.nox_xxx_recoilEffect_4E0640, server.ModEffectParseFloat, nox_xxx_recoilEffect_4E0640)
 	registerAttack("ConfuseEffect", statusEffects[1], server.ModEffectParseInt, nox_xxx_confuseEffect_4E0670)
 	registerAttack("LightningEffect", C.nox_xxx_lightngEffect_4E06F0, server.ModEffectParseFloat, nox_xxx_lightngEffect_4E06F0)
-	server.RegisterNativeModifDamageEffect("ReadinessEffect", C.nullsub_22, server.ModEffectParseInt, noop)
-	server.RegisterNativeModifDamageEffect("ProjectileSpeedEffect", C.nox_xxx_effectProjectileSpeed_4E09B0, server.ModEffectParseFloat,
-		func(effect *server.ModifierEff, context unsafe.Pointer) {
-			applyModifierProjectileSpeed4E09B0(effect, (*server.Object)(context))
-		})
+	registerProjectileModifiers(C.nullsub_22, C.nox_xxx_recoilEffect_4E0640, C.nox_xxx_effectProjectileSpeed_4E09B0)
 	server.RegisterNativeModifDamageEffect("ReplenishmentEffect", C.nullsub_36, server.ModEffectParseInt, noop)
 
 	server.RegisterModifDefendEffect("ArmorMultiplierEffect", C.sub_4E0370, server.ModEffectParseFloat)

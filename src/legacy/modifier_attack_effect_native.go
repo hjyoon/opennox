@@ -66,12 +66,6 @@ func nox_xxx_effectDamageMultiplier_4E04C0(effect unsafe.Pointer, weapon, owner,
 	return damage
 }
 
-func applyModifierProjectileSpeed4E09B0(effect *server.ModifierEff, projectile *server.Object) {
-	if effect != nil && projectile != nil {
-		projectile.SpeedCur = server.ModifierScalarMultiply32(projectile.SpeedCur, effect.Attack40.Valf)
-	}
-}
-
 //export nox_xxx_effectProjectileSpeed_4E09B0
 func nox_xxx_effectProjectileSpeed_4E09B0(effect unsafe.Pointer, weapon, owner, target *nox_object_t, projectile *nox_object_t) *nox_object_t {
 	applyModifierProjectileSpeed4E09B0((*server.ModifierEff)(effect), asObjectS(projectile))

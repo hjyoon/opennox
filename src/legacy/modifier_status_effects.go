@@ -45,11 +45,7 @@ func nox_xxx_confuseEffect_4E0670(effect unsafe.Pointer, weapon, owner, target *
 
 //export nox_xxx_recoilEffect_4E0640
 func nox_xxx_recoilEffect_4E0640(effect unsafe.Pointer, weapon, owner, target *nox_object_t, context unsafe.Pointer) {
-	if effect != nil && weapon != nil && target != nil {
-		origin := &asObjectS(weapon).PosVec
-		force := (*server.ModifierEff)(effect).AttackPreHit52.Valf
-		applyForceExport52DF80(asObjectS(target), unsafe.Pointer(origin), force)
-	}
+	applyModifierRecoil4E0640((*server.ModifierEff)(effect), asObjectS(weapon), asObjectS(owner), asObjectS(target), context)
 }
 
 //export nox_xxx_poisonEffect_4E0850

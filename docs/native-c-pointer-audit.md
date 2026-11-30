@@ -5615,6 +5615,10 @@ The Go path preserves list classes, original bounds, raw UTF-16 settings, passwo
 
 The public Go call sign-extends the native 32-bit inventory mode before widening to int. The existing retained original test covered high-bit words on every route and passed under strict pointer checks.
 
+### Access controls and player actions
+
+The runtime preserves owner checks, selection order, numeric masks, allow and block lists, and the original host exclusion. Strict access tests and actual host startup passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

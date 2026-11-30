@@ -26,11 +26,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// BoulderDeathIndex54E4B0 is the actual extracted C cache also shared by the
-// ordinary Boulder dispatcher. It is distinct from the Golem debris cache.
-func BoulderDeathIndex54E4B0() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2491704))
-}
 func specialDeathState54E460() *server.GolemDeathState549E90 {
 	if specialDeathOriginalStateOverride54E460 != nil {
 		return specialDeathOriginalStateOverride54E460

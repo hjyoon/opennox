@@ -6,34 +6,9 @@ package legacy
 */
 import "C"
 
-import (
-	"github.com/opennox/libs/types"
-	"github.com/opennox/opennox/v1/common/sound"
-	"github.com/opennox/opennox/v1/server"
-)
-
-var objectFallRuntime51B870 = server.ObjectFallRuntime51B870{
-	Raise: (*server.Object).Raise,
-	Move: func(obj *server.Object, pos types.Pointf) {
-		unitMovePoint4E7010(obj, &pos)
-	},
-	Enqueue: Nox_xxx_unitHasCollideOrUpdateFn_537610,
-	LandingSound: func(obj *server.Object) {
-		GetServer().S().Audio.EventObj(sound.SoundPlayerFallThud, obj, 0, 0)
-	},
-}
-
-func Sub_51B810(obj *server.Object) {
-	server.IntegrateObjectMotion51B810(obj)
-}
-
 //export sub_51B810
 func sub_51B810(obj *C.nox_object_t) {
 	Sub_51B810(asObjectS(obj))
-}
-
-func Nox_xxx_updateFallLogic_51B870(obj *server.Object) {
-	server.UpdateObjectFall51B870(obj, objectFallRuntime51B870)
 }
 
 //export nox_xxx_updateFallLogic_51B870

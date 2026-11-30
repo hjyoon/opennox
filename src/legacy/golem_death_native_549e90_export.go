@@ -58,11 +58,6 @@ func debrisPointFXAtAddress(id uint32, address uintptr) uint32 {
 	return uint32(C.nox_legacy_point_fx_at_address(C.char(id), C.uintptr_t(address)))
 }
 
-// GolemDeathIndex549E90 is the actual extracted C cache shared by ordinary
-// Golem callbacks. The old blob address is separate, retired scalar storage.
-func GolemDeathIndex549E90() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2491580))
-}
 func golemDeathState549E90() *server.GolemDeathState549E90 {
 	if golemOriginalStateOverride549E90 != nil {
 		return golemOriginalStateOverride549E90

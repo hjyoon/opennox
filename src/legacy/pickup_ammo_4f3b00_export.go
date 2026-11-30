@@ -37,14 +37,6 @@ func Nox_xxx_pickupWeapon_53A720(
 	))
 }
 
-// Nox_xxx_pickupWeaponAudio_53A6C0 retains the material/class-specific pickup
-// audio that AmmoPickup emits after scheduling deletion of the merged item.
-func Nox_xxx_pickupWeaponAudio_53A6C0(owner, item *server.Object) {
-	if owner != nil && item != nil {
-		GetServer().S().WeaponPickupSound53A6C0(owner, item)
-	}
-}
-
 //export nox_xxx_pickupAmmo_4F3B00
 func nox_xxx_pickupAmmo_4F3B00(
 	owner, item *C.nox_object_t,

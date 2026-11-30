@@ -5131,6 +5131,10 @@ Book page callbacks retain their mode and identity through shared Go dispatch. T
 
 Renderer palette slots, view dimensions, briefing modes, minimap and quickbar state use shared Go accessors with the existing fixed-width storage. Tests check palette expansion, exact native storage, briefing pointer slots and cleanup.
 
+### Combat and inventory runtime bindings
+
+Combat callers use typed Go object, update, spell queue and report services. Shared bindings preserve object pointers, status fields, pickup and death routing, and ball-release callback order. Native scheduled spell, ball release, vital report and status tests passed with pointer checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

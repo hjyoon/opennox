@@ -24,12 +24,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// SkeletonDeathIndex54A310 is the extracted C DWORD shared with the ordinary
-// monster callback. Its former blob slot is separate storage.
-func SkeletonDeathIndex54A310() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2491588))
-}
-
 func skeletonDeathState54A310() *server.SkeletonDeathState54A310 {
 	if skeletonOriginalStateOverride54A310 != nil {
 		return skeletonOriginalStateOverride54A310

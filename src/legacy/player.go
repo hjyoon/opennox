@@ -291,10 +291,6 @@ func Nox_xxx_netNotifyRate_4D7F10(v ntype.PlayerInd) {
 	nox_xxx_netNotifyRate_4D7F10(C.int(v))
 }
 
-func Nox_xxx_plrReadVals_4EEDC0(obj *server.Object, a2 int) {
-	playerReadValuesCall4EEDC0(obj, int32(a2))
-}
-
 func Sub_4FD0E0(obj *server.Object, sp spell.ID) int {
 	return int(GetServer().S().SpellPrecheck4FD0E0(obj, sp))
 }

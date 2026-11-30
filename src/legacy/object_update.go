@@ -28,8 +28,6 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
 
-	"github.com/opennox/opennox/v1/common/ntype"
-	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -320,43 +318,4 @@ func Nox_xxx_monsterTestBlockShield_533E70(a1 *server.Object) int {
 }
 func Nox_common_mapPlrActionToStateId_4FA2B0(a1 *server.Object) int {
 	return int(GetServer().S().PlayerActionState4FA2B0(a1))
-}
-
-func Nox_xxx_checkWinkFlags_4F7DF0(a1 *server.Object) int {
-	return int(winkGameBallReleaseCall4F7DF0(a1))
-}
-
-func playerScheduledSpellRuntime4FB0E0(s *server.Server) server.PlayerScheduledSpellRuntime4FB0E0 {
-	return server.PlayerScheduledSpellRuntime4FB0E0{
-		InformText: func(index ntype.PlayerInd, code byte, value int) {
-			s.NetInformTextMsg(index, code, value)
-		},
-		AudioEvent: func(id sound.ID, unit *server.Object, kind int, code uint32) {
-			s.Audio.EventObj(id, unit, kind, code)
-		},
-		CastSpell: func(id spell.ID, unit *server.Object, arg *server.SpellAcceptArg) {
-			Nox_xxx_castSpellByUser_4FDD20(int32(id), unit, arg)
-		},
-	}
-}
-
-func playerDoScheduledSpellLegacy4FB0E0(unit, target *server.Object) int32 {
-	s := GetServer().S()
-	return s.PlayerDoScheduledSpell4FB0E0(unit, target, playerScheduledSpellRuntime4FB0E0(s))
-}
-
-func playerDoScheduledSpellQueueLegacy4FB1D0(unit, target *server.Object) int32 {
-	s := GetServer().S()
-	return s.PlayerDoScheduledSpellQueue4FB1D0(unit, target, playerScheduledSpellRuntime4FB0E0(s))
-}
-
-func Nox_xxx_playerDoSchedSpell_4FB0E0(a1 *server.Object, a2 *server.Object) {
-	playerDoScheduledSpellLegacy4FB0E0(a1, a2)
-}
-func Nox_xxx_playerDoSchedSpellQueue_4FB1D0(a1 *server.Object, a2 *server.Object) {
-	playerDoScheduledSpellQueueLegacy4FB1D0(a1, a2)
-}
-
-func Sub_4D79C0(a1 *server.Object) {
-	questPlayerStateRemove4D79C0(a1)
 }

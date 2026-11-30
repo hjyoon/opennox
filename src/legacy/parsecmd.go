@@ -6,7 +6,6 @@ package legacy
 
 int nox_cmd_cheat_gold(int, int, wchar2_t**);
 int nox_cmd_menu_options(int, int, wchar2_t**);
-int nox_cmd_menu_vidopt(int, int, wchar2_t**);
 */
 import "C"
 import (
@@ -36,7 +35,4 @@ func WrapCommandC(cfnc func(C.int, C.int, **wchar2_t) C.int) console.CommandLega
 
 func Nox_cmd_menu_options(i C.int, n C.int, arr **wchar2_t) C.int {
 	return nox_cmd_menu_options(i, n, arr)
-}
-func Nox_cmd_menu_vidopt(i C.int, n C.int, arr **wchar2_t) C.int {
-	return nox_cmd_menu_vidopt(i, n, arr)
 }

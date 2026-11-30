@@ -429,9 +429,6 @@ func Sub_476E20() unsafe.Pointer {
 func Nox_xxx_wndCreateInventoryMB_465E00() unsafe.Pointer {
 	return unsafe.Pointer(nox_xxx_wndCreateInventoryMB_465E00())
 }
-func Nox_game_initOptionsInGame_4ADAD0() int {
-	return int(C.nox_game_initOptionsInGame_4ADAD0())
-}
 func Sub_48D000_initGuiKick() int {
 	return int(sub_48D000_initGuiKick())
 }
@@ -485,9 +482,6 @@ func Sub_4D2160() {
 
 func Nox_gui_itemAmount_free_4C03E0() {
 	C.nox_gui_itemAmount_free_4C03E0()
-}
-func Sub_4AE3B0() {
-	C.sub_4AE3B0()
 }
 func Sub_48D450() {
 	C.sub_48D450()

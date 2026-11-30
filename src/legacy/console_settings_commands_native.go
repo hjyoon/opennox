@@ -130,8 +130,7 @@ func nox_cmd_menu_options(i, n C.int, tokens **C.wchar2_t) C.int {
 
 //export nox_cmd_menu_vidopt
 func nox_cmd_menu_vidopt(i, n C.int, tokens **C.wchar2_t) C.int {
-	sub_4ADA40()
-	return 1
+	return callNativeConsoleCommand(ConsoleMenuVideoOptions, i, n, tokens)
 }
 
 //export nox_cmd_reenter

@@ -5223,6 +5223,10 @@ Shared Go controls the real pause menu, save eligibility, modal focus and captur
 
 The dialog preview uses the original localization table, busy gate, live counter update and audio handler. GAME.EXE stores 1 at 0x005A4FE0. Initialize that value explicitly because the native allocator returns cleared memory. The isolated busy-dialog and signed counter fixture passed after restoring the stock default.
 
+### In-game options
+
+The stock Go options window keeps the backdrop, sliders, video selections, extension callbacks, key binding handoff and focus behavior. Settings and audio updates use the live Go services. Strict root close and native extension dispatch tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

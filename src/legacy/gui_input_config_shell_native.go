@@ -19,7 +19,7 @@ func sub_4CB880() C.int {
 	nox_game_addStateCode_43BDD0(900)
 	p := &shellInputBindings
 	root := nox_new_window_from_file(internCStr("InputCfg.wnd"), C.sub_4CBE70)
-	p.root = root
+	storeGUIWindowReference(p.rootSlot, asWindow(root))
 	if root == nil {
 		return 0
 	}

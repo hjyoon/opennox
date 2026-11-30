@@ -169,7 +169,7 @@ var (
 			}},
 		}},
 		{Token: "menu", HelpID: "menuhelp", Flags: console.ClientServer, Sub: []*console.Command{
-			{Token: "vidopt", HelpID: "menuvidopthelp", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_menu_vidopt)},
+			{Token: "vidopt", HelpID: "menuvidopthelp", Flags: console.ClientServer, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleMenuVideoOptions)},
 			{Token: "options", HelpID: "menuoptionshelp", Flags: console.ClientServer, LegacyFunc: legacy.WrapCommandC(legacy.Nox_cmd_menu_options)},
 		}},
 		{Token: "mute", HelpID: "mutehelp", Flags: console.ClientServer, Func: consoleMute},

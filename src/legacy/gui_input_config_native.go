@@ -12,6 +12,7 @@ import "C"
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -28,16 +29,16 @@ func sub_4C3500() C.int {
 
 //export sub_4C35B0
 func sub_4C35B0(cancel C.int) C.int {
-	if wndIsShown_nox_xxx_wndIsShown_46ACC0(gameInputBindings.root) != 0 {
+	if wndIsShown_nox_xxx_wndIsShown_46ACC0(gameInputBindings.rootC()) != 0 {
 		return 0
 	}
 	sub_413A00(0)
 	if cancel != 0 {
-		g2ServerHidden(gameInputBindings.root, true)
+		g2ServerHidden(gameInputBindings.rootC(), true)
 	} else {
 		sub_4C3620()
 		nox_common_writecfgfile(internCStr("nox.cfg"))
-		g2ServerHidden(gameInputBindings.root, true)
+		g2ServerHidden(gameInputBindings.rootC(), true)
 		C.sub_472280()
 		sub_4ADA40()
 	}
@@ -53,7 +54,7 @@ func sub_4C3A60(win *nox_window, event C.int, a, b C.uintptr_t) C.int {
 }
 
 type inputBindingPanel struct {
-	root         *nox_window
+	rootSlot     **gui.Window
 	actions      *nox_window
 	labels       *nox_window
 	prompt       *nox_window
@@ -69,6 +70,7 @@ type inputBindingPanel struct {
 }
 
 var gameInputBindings = inputBindingPanel{
+	rootSlot:     &gameInputBindingRoot,
 	promptOffset: 1321256,
 	promptUnits:  (1321520 - 1321256) / 2,
 	keyEmpty:     185444,
@@ -78,6 +80,7 @@ var gameInputBindings = inputBindingPanel{
 }
 
 var shellInputBindings = inputBindingPanel{
+	rootSlot:     &shellInputBindingRoot,
 	promptOffset: 1522636,
 	promptUnits:  (1522892 - 1522636) / 2,
 	keyEmpty:     187824,
@@ -129,12 +132,16 @@ func sub_4C3620() C.int { return gameInputBindings.apply() }
 //export sub_4CBD30
 func sub_4CBD30() C.int { return shellInputBindings.apply() }
 
+func (p *inputBindingPanel) rootC() *nox_window {
+	return (*nox_window)((*p.rootSlot).C())
+}
+
 func (p *inputBindingPanel) listColumns() [3]*nox_window {
 	return [3]*nox_window{p.labels, p.columns[0], p.columns[1]}
 }
 
 func (p *inputBindingPanel) attachLists(actionsProc, keyProc unsafe.Pointer) bool {
-	root := p.root
+	root := p.rootC()
 	actions := g2ServerChild(root, 910)
 	p.actions = actions
 	p.labels = g2ServerChild(root, 911)
@@ -165,7 +172,7 @@ func (p *inputBindingPanel) attachLists(actionsProc, keyProc unsafe.Pointer) boo
 }
 
 func (p *inputBindingPanel) setMouseButtons() {
-	root := p.root
+	root := p.rootC()
 	for id, end := 971, 971+int(InputMouseButtonCount47DBC0()); id < end; id++ {
 		g2ServerEnabled(g2ServerChild(root, id), true)
 	}
@@ -184,7 +191,7 @@ func (p *inputBindingPanel) bindPromptLabel() {
 func sub_4C3760() C.int {
 	p := &gameInputBindings
 	root := nox_new_window_from_file(internCStr("InputCfg.wnd"), C.sub_4C3A90)
-	p.root = root
+	storeGUIWindowReference(p.rootSlot, asWindow(root))
 	if root == nil || !p.attachLists(C.sub_4C3CD0, C.sub_4C3A60) {
 		return 0
 	}
@@ -222,7 +229,7 @@ func (p *inputBindingPanel) handleList(win *nox_window, event C.int, a, b C.uint
 	case 23:
 		return 1
 	case 16391, 16384:
-		root := p.root
+		root := p.rootC()
 		up := C.uintptr_t(uintptr(unsafe.Pointer(g2ServerChild(root, 921))))
 		down := C.uintptr_t(uintptr(unsafe.Pointer(g2ServerChild(root, 922))))
 		if a == up || a == down {
@@ -374,9 +381,9 @@ func sub_4C3FC0(key C.uint) C.int { return gameInputBindings.setKey(key) }
 func sub_4C4100(key C.uint) C.int { return gameInputBindings.setButton(key) }
 
 func (p *inputBindingPanel) destroy() {
-	nox_xxx_windowDestroyMB_46C4E0(p.root)
+	nox_xxx_windowDestroyMB_46C4E0(p.rootC())
 	nox_xxx_windowDestroyMB_46C4E0(p.prompt)
-	p.root, p.prompt, p.selected = nil, nil, nil
+	*p.rootSlot, p.prompt, p.selected = nil, nil, nil
 	p.actions, p.labels = nil, nil
 	clear(p.columns[:])
 }
@@ -388,13 +395,7 @@ func sub_4C4220() C.int {
 }
 
 //export sub_4C4260
-func sub_4C4260() {
-	C.sub_4C3B70()
-	nox_xxx_wndShowModalMB_46A8C0(gameInputBindings.root)
-	sub_413A00(1)
-}
+func sub_4C4260() { openInGameInputBindings() }
 
 //export sub_4C4280
-func sub_4C4280() C.int {
-	return C.int(bool2int(wndIsShown_nox_xxx_wndIsShown_46ACC0(gameInputBindings.root) == 0))
-}
+func sub_4C4280() C.int { return C.int(bool2int(inGameInputBindingsVisible())) }

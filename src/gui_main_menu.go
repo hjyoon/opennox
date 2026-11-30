@@ -364,6 +364,7 @@ func nox_game_showMainMenu_4A1C00() int {
 	return 0
 }
 func nox_game_showMainMenu4A1C00() bool {
+	closeWestwoodLobby()
 	sub4D6F40(false)
 	sub_4D6F90(0)
 	noxClient.GameAddStateCode(client.StateMainMenu)
@@ -442,6 +443,8 @@ func sub4A18E0(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 				sub_4373A0()
 			} else if noxClient.GameGetStateCode() == westwoodOnlineState {
 				backFromWestwoodOnline()
+			} else if noxClient.GameGetStateCode() == westwoodLobbyState {
+				backFromWestwoodLobby()
 			} else if noxClient.GameGetStateCode() == client.StateMainMenu {
 				v6 := strMan.GetStringInFile("GUIQuit.c:ReallyQuitMessage", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
 				v5 := strMan.GetStringInFile("GUIQuit.c:ReallyQuitTitle", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")

@@ -1008,6 +1008,14 @@ func closeNoxWorldToPreviousMenu() {
 	sub4A24C0(true)
 	sub_4A1BE0(1)
 	gui.SetAnimGlobalState(gui.AnimInDone)
+	if noxClient.GameGetStateCode() == westwoodLobbyState {
+		if noxClient.GameStateSwitch() {
+			clientPlaySoundSpecial(sound.SoundShellClick, 100)
+			return
+		}
+		closeWestwoodLobby()
+		noxClient.GamePopState()
+	}
 	if noxClient.GameGetStateCode() == westwoodOnlineState {
 		if noxClient.GameStateSwitch() {
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)

@@ -42,6 +42,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
+	"github.com/opennox/xwis"
 )
 
 var (
@@ -9622,9 +9623,15 @@ func (sc *e2eScenario) Load(path string) {
 				st.profiles.Country = 1
 				gui.SetEntryFieldValue(st.name, "TestNox")
 				gui.SetEntryFieldValue(st.password, "Fixture1")
-				st.authenticate = func(context.Context, westwoodProfile) error { return nil }
+				st.authenticate = func(context.Context, westwoodProfile) ([]xwis.Room, error) {
+					return nil, nil
+				}
 			})
-			sc.ClickSlowLeft(202, 624, "open the online server list")
+			sc.ClickSlowLeft(202, 624, "log in to Westwood Online")
+			sc.addWhen(0, "wait for Westwood Online lobby", 120, func() bool {
+				return winWestwoodLobby != nil && winWestwoodLobby.anim.State() == gui.AnimInDone
+			}, nil)
+			sc.ClickSlowLeft(851, 699, "open the online server list")
 		case "click":
 			if dt != 0 {
 				sc.Wait(dt, "")

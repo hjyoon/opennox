@@ -146,7 +146,7 @@ func (st *westwoodOnlineScreen) showRegistration() {
 					st.message(dialog, "Wolreg.c:ErrPassDontMatch")
 				default:
 					profile := westwoodProfile{Name: nick, Token: token}
-					st.startLogin(dialog, profile, func() {
+					st.startLogin(dialog, profile, func([]xwis.Room) {
 						st.closeAccountDialog()
 						st.selectLogin(profile)
 						st.save.DrawData().Field0Set(4, false)

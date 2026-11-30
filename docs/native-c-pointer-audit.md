@@ -5987,6 +5987,10 @@ The typed constructors retain window resources, callback and owner identities, v
 
 The shared drawing paths preserve list and detail geometry, category labels, spell and creature contents, and the legacy particle positions. The installed Wizard briefing, gameplay and book-default screens matched all four stock references.
 
+### Book page input and targeting
+
+The typed callbacks preserve page and list release, tab focus, pointer capture, and ability and spell targeting. The installed game exercised the book defaults and manual preference sequence with real mouse input.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

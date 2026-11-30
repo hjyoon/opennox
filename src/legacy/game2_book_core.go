@@ -73,9 +73,7 @@ func nox_book_anim_set_end(ref *C.nox_things_imageRef_t, fn unsafe.Pointer) {
 
 //export nox_book_anim_start
 func nox_book_anim_start(ref *C.nox_things_imageRef_t) {
-	if anim := nox_book_anim_data(ref); anim != nil {
-		anim.field_3 = C.uint32_t(C.nox_xxx_bookGet_430B40_get_mouse_prev_seq())
-	}
+	startBookPageAnimation((*ImageRef)(unsafe.Pointer(ref)))
 }
 
 //export nox_client_localPlayerHasFlags30

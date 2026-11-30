@@ -3,7 +3,6 @@ package opennox
 import (
 	"context"
 	"errors"
-	"image"
 	"strings"
 	"time"
 
@@ -103,7 +102,7 @@ func showWestwoodOnline() bool {
 		return gui.EntryFieldProcPre(win, ev)
 	})
 	root.AddCleanup(st.release)
-	st.anim = gui.NewAnim(root, image.Point{}, image.Pt(0, -480), image.Pt(0, 20), image.Pt(0, -40))
+	st.anim = nox_gui_makeAnimation(root, 0, 0, 0, -480, 0, 20, 0, -40)
 	st.anim.StateID = westwoodOnlineState
 	winWestwoodOnline = st
 	noxClient.GameAddStateCode(westwoodOnlineState)

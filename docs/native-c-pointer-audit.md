@@ -5923,6 +5923,10 @@ The typed constructor clears the original grid, preserves the cached thing IDs a
 
 The common handlers retain the stock control IDs, scroll bounds, journal offsets and opening and closing frame progression. The selected strict checks passed. Real inventory, stats and journal mouse input produced identical captures to the pre-port build.
 
+### Paper doll body and equipment layer order
+
+The Go renderer retains the original color, layer selection, equipment images and callback return values. Strict equipment checks and the installed five-frame inventory comparison passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

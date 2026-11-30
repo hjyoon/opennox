@@ -48,78 +48,13 @@ func nox_client_getPlayerDollImage_4BF9F0(offset C.uintptr_t, layer C.int) *C.no
 
 //export sub_4BF7E0
 func sub_4BF7E0(origin *C.uint32_t) C.short {
-	p := (*[2]C.uint32_t)(unsafe.Pointer(origin))
-	x, y := C.int(p[0]+11), C.int(p[1]+15)
-	nox_client_drawSetColor_434460(int32(renderPalette.black))
-	nox_client_drawRectFilledOpaque_49CE30(int32(x), int32(y), 200, 200)
-	if *memmap.PtrPtr(0x852978, 8) == nil {
-		return 0
-	}
-	var doll C.nox_player_doll_state_t
-	if nox_client_getPlayerDollState_4BF7E0(&doll) == 0 {
-		return 0
-	}
-	nox_draw_setMaterial_4341D0(1, int32(doll.color_hair))
-	nox_draw_setMaterial_4341D0(2, int32(doll.color_goatee))
-	nox_draw_setMaterial_4341D0(3, int32(doll.color_unknown))
-	nox_draw_setMaterial_4341D0(4, int32(doll.color_beard))
-	nox_draw_setMaterial_4341D0(5, int32(doll.color_mustache))
-	nox_draw_setMaterial_4341D0(6, int32(doll.color_skin))
-	base := C.uintptr_t(16)
-	if doll.color_skin == doll.color_hair {
-		base = 24
-	}
-	nox_client_drawImageAt_47D2C0(nox_client_getPlayerDollImage_4BF9F0(base, C.int(doll.variant)), int32(x), int32(y))
-
-	armor := C.uintptr_t(32 + 104*uintptr(doll.variant))
-	for layer := 0; layer < 24; layer++ {
-		bit := uint32(1) << layer
-		if uint32(doll.armor_mask)&bit != 0 {
-			sub_4BF9F0(C.int(bit), C.int(sub_415CD0(int32(bit))), x, y, armor, C.int(layer), 0)
-		}
-	}
-	if doll.armor_mask&2 != 0 {
-		sub_4BF9F0(2, C.int(sub_415CD0(2)), x, y, armor, 0, 1)
-	}
-	for layer := 24; layer < 26; layer++ {
-		bit := uint32(1) << layer
-		if uint32(doll.armor_mask)&bit != 0 {
-			sub_4BF9F0(C.int(bit), C.int(sub_415CD0(int32(bit))), x, y, armor, C.int(layer), 0)
-		}
-	}
-	weapons := C.uintptr_t(256 + 108*uintptr(doll.variant))
-	result := C.short(doll.weapon_mask)
-	for layer := 0; layer < 27; layer++ {
-		result = C.short(doll.weapon_mask)
-		bit := uint32(1) << layer
-		if uint32(doll.weapon_mask)&bit != 0 {
-			result = sub_4BF9F0(C.int(bit), C.int(sub_415840(int32(bit))), x, y, weapons, C.int(layer), 0)
-		}
-	}
-	return result
+	pos := (*[2]uint32)(unsafe.Pointer(origin))
+	return C.short(drawInventoryPlayerDoll(int32(pos[0]), int32(pos[1])))
 }
 
 //export sub_4BF9F0
 func sub_4BF9F0(mask, thingType, x, y C.int, offset C.uintptr_t, layer, cloak C.int) C.short {
-	drawable := sub_461600(thingType)
-	if drawable == nil {
-		return 0
-	}
-	var def unsafe.Pointer
-	if drawable.flags28&0x2000000 != 0 {
-		def = nox_xxx_equipClothFindDefByTT_413270(int32(drawable.field_27))
-	} else {
-		def = nox_xxx_getProjectileClassById_413250(int32(drawable.field_27))
-	}
-	applyEquipmentMaterials(def, drawable)
-	var img *C.nox_video_bag_image_t
-	if cloak != 0 {
-		img = (*C.nox_video_bag_image_t)(*memmap.PtrPtr(0x5D4594, 1319052))
-	} else {
-		img = nox_client_getPlayerDollImage_4BF9F0(offset, layer)
-	}
-	nox_client_drawImageAt_47D2C0(img, int32(x), int32(y))
-	return C.short(uintptr(unsafe.Pointer(drawable)))
+	return C.short(drawInventoryDollEquipment(int32(thingType), int32(x), int32(y), uintptr(offset), int32(layer), cloak != 0))
 }
 
 //export sub_4BFAD0

@@ -5903,6 +5903,10 @@ The typed rows preserve the original columns, packed server data, hit geometry, 
 
 The Go detail panel preserves packed masks, stock positioning, image handles and localized game rules. Strict comparisons passed and the installed browser rendered and selected a live server.
 
+### Nearby browser rows and popup ownership
+
+The shared popup preserves stock hit order, child slots, formatting and native callbacks. The nearby native C reference tests and installed LAN browser path passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -5843,6 +5843,10 @@ The dialog callbacks retain the original sizes, amount bounds, stock and gold ch
 
 The client builds the original Shop.wnd, draws the stock and portrait in Go, preserves viewport and slider geometry, and releases input on exit. The seven shop window crops matched between the installed pre-port and post-port builds. Animated map pixels differed between repeated baseline runs as well.
 
+### Trade packet sizes and routing
+
+The shared decoder retains the original subtype sizes, signed prices, title bytes and modifier payloads. Strict shop and trade tests passed. Actual vendor traffic completed purchase, sale and repair, and the peer trade packet replay through the installed client verified offer rendering, stacked removal and teardown.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

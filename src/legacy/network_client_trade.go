@@ -1,0 +1,79 @@
+package legacy
+
+import (
+	"encoding/binary"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+var clientTradePacketSizes = [...]uint8{
+	1: 2, 2: 2, 3: 3, 4: 15, 5: 4, 6: 14, 7: 2, 8: 18, 9: 4,
+	12: 52, 13: 86, 27: 4, 29: 8, 31: 8,
+}
+
+func clientTradeStartPeer(data []byte) {
+	// The ABI reader accepts a terminated name after the two header bytes.
+	var packet [27]uint16
+	for i := 0; i < len(data)/2; i++ {
+		packet[i] = binary.LittleEndian.Uint16(data[2*i : 2*i+2])
+	}
+	startClientTrade(unsafe.Pointer(&packet[0]))
+}
+
+func clientTradeStartShop(data []byte) {
+	var title [26]uint16
+	for i := 0; i < len(title)-1; i++ {
+		title[i] = binary.LittleEndian.Uint16(data[4+2*i : 6+2*i])
+	}
+	intro := alloc.GoStringS(data[54:86])
+	kind := int32(binary.LittleEndian.Uint16(data[2:4]))
+	openClientShop(&title[0], intro, kind)
+}
+
+func clientTradePacket(data []byte) int {
+	if len(data) < 2 || int(data[1]) >= len(clientTradePacketSizes) {
+		return -1
+	}
+	size := int(clientTradePacketSizes[data[1]])
+	if size == 0 || len(data) < size {
+		return -1
+	}
+	if !Nox_client_isConnected() {
+		return size
+	}
+	raw := unsafe.Pointer(&data[0])
+	word := func(offset int) uint16 { return binary.LittleEndian.Uint16(data[offset : offset+2]) }
+	switch data[1] {
+	case 1:
+		finishClientTrade()
+	case 2:
+		Sub_479280()
+	case 3:
+		updateTradeOfferAccept(raw)
+	case 4:
+		addTradeOffer(raw)
+	case 5:
+		removeTradeOffer(raw)
+	case 6:
+		updateTradeOfferTotals(raw)
+	case 7:
+		prepareClientTrade()
+	case 8:
+		price := binary.LittleEndian.Uint32(data[6:10])
+		addShopStock(uint32(word(2)), uint32(word(4)), price, word(10), (*[4]byte)(data[14:18]))
+	case 9:
+		removeShopStock(uint32(word(2)))
+	case 12:
+		clientTradeStartPeer(data[:size])
+	case 13:
+		clientTradeStartShop(data[:size])
+	case 27:
+		showShopInsufficientGold(int32(word(2)))
+	case 29:
+		openShopSell(uint32(word(2)), int32(binary.LittleEndian.Uint32(data[4:8])))
+	case 31:
+		openShopRepair(uint32(word(2)), binary.LittleEndian.Uint32(data[4:8]))
+	}
+	return size
+}

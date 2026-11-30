@@ -573,6 +573,12 @@ func game2AudioPlayAt452DC0(id, volume, pan, category int32) {
 	e.Category = category
 	game2AudioAdvance452510(e)
 }
+func Sub_4519C0() {
+	game2AudioMu.Lock()
+	defer game2AudioMu.Unlock()
+	game2AudioFrame4519C0()
+}
+
 func game2AudioFrame4519C0() {
 	s := &game2Audio
 	if !s.Initialized || s.Busy {

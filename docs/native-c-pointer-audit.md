@@ -5207,6 +5207,10 @@ Shared Go loads the original localized game mode keys and selects the same maske
 
 The Go runtime reads and resets the fixed-width ally table and initializes its stock effect IDs. Native dispatch, free-slot, 32-entry insertion, lookup and reset tests passed with strict pointer checks.
 
+### Client audio frame service
+
+The client updates the existing locked Go audio scheduler directly. The native entry forwards into the same lock and frame service. Strict tests passed for native audio layout, scheduling, ranking, callbacks, and gain.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

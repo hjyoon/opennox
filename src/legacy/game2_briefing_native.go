@@ -75,37 +75,17 @@ var (
 //export nox_briefing_storage
 func nox_briefing_storage() *C.nox_briefing_state_t { return briefingState }
 
-type game2BriefingHooks struct {
-	Thing        func(int32) unsafe.Pointer
-	Image        func(string) unsafe.Pointer
-	DeleteSprite func(unsafe.Pointer) int32
-}
-
-var game2BriefingTestHooks *game2BriefingHooks
-
 func g2bThing(id C.int) *C.nox_thing {
 	if h := game2BriefingTestHooks; h != nil && h.Thing != nil {
 		return (*C.nox_thing)(h.Thing(int32(id)))
 	}
 	return C.nox_get_thing(id)
 }
-func g2bImage(name string) *C.nox_video_bag_image_t {
-	if h := game2BriefingTestHooks; h != nil && h.Image != nil {
-		return (*C.nox_video_bag_image_t)(h.Image(name))
-	}
-	return nox_xxx_gLoadImg_42F970(internCStr(name))
-}
 func g2bDelete(p unsafe.Pointer) int32 {
 	if h := game2BriefingTestHooks; h != nil && h.DeleteSprite != nil {
 		return h.DeleteSprite(p)
 	}
 	return int32(C.nox_xxx_spriteDelete_45A4B0((*C.nox_drawable)(p)))
-}
-func g2bPosition() *float32 {
-	return (*float32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_831276))
-}
-func g2bEvent(win *C.nox_window, event C.int, arg C.uintptr_t) C.uintptr_t {
-	return C.uintptr_t(nox_window_call_field_94_fnc(win, int32(event), uintptr(arg), 0, internCStr("GAME2.c"), 0))
 }
 
 //export sub_44D040
@@ -137,58 +117,17 @@ func sub_44E110() *C.uint32_t { return nox_client_questPreview_native_44E110() }
 
 //export nox_xxx_playGMCAPsmth_44E3E0
 func nox_xxx_playGMCAPsmth_44E3E0() C.int {
-	result := C.int(legacyWords.dword_5d4594_831224)
-	*memmap.PtrUint32(0x5D4594, 831248) = 1
-	if result != 0 {
-		result = C.nox_xxx_playDialogFile_44D900((*C.uchar)(unsafe.Pointer(briefingState.dialog_path)), 100)
-		briefingState.ready_for_dialog_end = 1
-	}
-	return result
+	return C.int(startBriefingDialog())
 }
 
 //export sub_44E560
 func sub_44E560() *C.nox_window {
-	*memmap.PtrUint32(0x5D4594, 831284) = uint32((clientDisplayStorage.width - 640) / 2)
-	*memmap.PtrUint32(0x5D4594, 831288) = uint32((clientDisplayStorage.height - 480) / 2)
-	result := nox_window_new(nil, 56, 0, 0, clientDisplayStorage.width, clientDisplayStorage.height, C.nox_window_init_proc(C.nox_xxx_wndProc_44E6E0))
-	storeWindowReference(&briefingState.outer, result)
-	if result != nil {
-		nox_xxx_wndSetWindowProc_46B300(result, unsafe.Pointer(C.nox_client_wndQuestBriefProc_44E630))
-		result.draw_data.bg_color = renderPalette.black
-		result = loadWindowFromFile("Briefing.wnd", nil)
-		storeWindowReference(&briefingState.panel, result)
-		if result != nil {
-			sub_46B120(result, briefingState.outer)
-			nox_window_setPos_46A9B0(result, int32(memmap.Int32(0x5D4594, 831284)), int32(memmap.Int32(0x5D4594, 831288)))
-			child := nox_xxx_wndGetChildByID_46B0C0(result, 1010)
-			nox_xxx_wndSetDrawFn_46B340(child, unsafe.Pointer(C.sub_44E6F0))
-			sub_44E410()
-			result = briefingState.outer
-		}
-	}
-	return result
+	return (*C.nox_window)(Sub_44E560())
 }
 
 //export nox_client_wndQuestBriefProc_44E630
 func nox_client_wndQuestBriefProc_44E630(unused1 *C.nox_window, event C.int, unused2 C.uintptr_t, unused3 C.uintptr_t) C.int {
-	if memmap.Uint32(0x5D4594, 831248) != 0 && event != 18 && event != 17 && sub_41D1B0() != 1 {
-		C.sub_450580()
-		if briefingState.mode != 0 {
-			if briefingState.mode == 255 {
-				legacyWords.nox_gameDisableMapDraw_5d4594_2650672 = 0
-				duration := C.nox_client_getIntroScreenDuration_44E3B0()
-				nox_video_fadeInScreen_44DAB0(duration, 1, unsafe.Pointer(C.sub_44E320))
-				legacyWords.nox_gameDisableMapDraw_5d4594_2650672 = 1
-			}
-		} else {
-			nox_xxx_wndClearCaptureMain_46ADE0(briefingState.outer)
-			nox_xxx_windowFocus_46B500(nil)
-			legacyWords.dword_5d4594_831256 = 1
-			C.nox_savegame_sub_46D580()
-		}
-		nox_xxx_wndSetWindowProc_46B300(briefingState.outer, nil)
-	}
-	return 1
+	return C.int(handleBriefingInput(int(event)))
 }
 
 //export nox_xxx_wndProc_44E6E0
@@ -201,45 +140,12 @@ func nox_xxx_wndProc_44E6E0(unused1 *C.nox_window, event C.int, unused2 C.uintpt
 
 //export sub_44E6F0
 func sub_44E6F0(win *C.nox_window, draw *C.nox_window_data) C.int {
-	*g2bPosition() = float32(float64(*g2bPosition()) - float64(sub_44E8B0()))
-	y := nox_float2int(C.float(*g2bPosition()))
-	nox_window_setPos_46A9B0(win, 0, int32(y))
-	currentDrawClipRect(C.int(memmap.Int32(0x5D4594, 831284)), C.int(memmap.Int32(0x5D4594, 831288)), 640, 480)
-	flags := memmap.Uint8(0x5D4594, 832472)
-	if flags&1 != 0 {
-		sub_44E8E0(win, draw)
-	} else if flags&2 != 0 {
-		sub_44F0F0(win, draw)
-	} else if flags&4 != 0 {
-		sub_44F300(win, draw)
-	} else {
-		C.nox_xxx_wndStaticDrawNoImage_488D00(win, draw)
-	}
-	currentDrawClipRect(0, 0, C.int(nox_getBackbufWidth()), C.int(nox_getBackbufHeight()))
-	if int64(*g2bPosition()) <= int64(memmap.Int32(0x5D4594, 831280)) && briefingState.ready_for_dialog_end == 1 && C.sub_44D930() == 0 && uint64(C.nox_platform_get_ticks())-memmap.Uint64(0x5D4594, 831292) > uint64(C.nox_client_getBriefDuration()) && (memmap.Uint32(0x5D4594, 832488) == 1 || flags&5 == 0) {
-		if flags&2 != 0 && legacyAddressableWords.dword_5d4594_832480 != 0 {
-			g2qSound(582, 100)
-		}
-		C.sub_450580()
-		if briefingState.mode != 0 {
-			legacyWords.nox_gameDisableMapDraw_5d4594_2650672 = 0
-			duration := C.nox_client_getIntroScreenDuration_44E3B0()
-			nox_video_fadeInScreen_44DAB0(duration, 1, unsafe.Pointer(C.sub_44E320))
-			legacyWords.nox_gameDisableMapDraw_5d4594_2650672 = 1
-		} else if legacyWords.dword_5d4594_831256 == 0 {
-			nox_xxx_wndClearCaptureMain_46ADE0(briefingState.outer)
-			legacyWords.dword_5d4594_831256 = 1
-			C.nox_savegame_sub_46D580()
-			nox_xxx_wndSetWindowProc_46B300(briefingState.outer, nil)
-		}
-		nox_xxx_wndSetDrawFn_46B340(win, unsafe.Pointer(C.sub_44E8D0))
-	}
-	return 1
+	return C.int(drawClientBriefing(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_44E8B0
 func sub_44E8B0() C.double {
-	if briefingState.mode == 255 {
+	if briefingStorage.mode == 255 {
 		return 1
 	}
 	return 0
@@ -250,105 +156,7 @@ func sub_44E8D0(unused1 *C.nox_window, unused2 *C.nox_window_data) C.int { retur
 
 //export nox_client_lockScreenBriefing_450160
 func nox_client_lockScreenBriefing_450160(screen, mode C.int, flags C.char) C.int {
-	player := g2qPlayer()
-	briefingState.active = 1
-	briefingState.ready_for_dialog_end = 1
-	*memmap.PtrUint32(0x5D4594, 832488) = 0
-	*memmap.PtrUint32(0x5D4594, 832472) = 0
-	legacyWords.dword_5d4594_831256 = 0
-	*memmap.PtrUint8(0x5D4594, 831252) = byte(screen + 1)
-	class := mode
-	if player != nil {
-		class = C.int(game2PlayerClass(player))
-	}
-	outer := briefingState.outer
-	nox_xxx_wndShowModalMB_46A8C0(outer)
-	nox_xxx_wndSetCaptureMain_46ADC0(outer)
-	nox_xxx_windowFocus_46B500(outer)
-	nox_xxx_wndSetWindowProc_46B300(outer, unsafe.Pointer(C.nox_client_wndQuestBriefProc_44E630))
-	textWin := nox_xxx_wndGetChildByID_46B0C0(briefingState.panel, 1010)
-	nox_xxx_wndSetDrawFn_46B340(textWin, unsafe.Pointer(C.sub_44E6F0))
-	briefingState.mode = C.uint32_t(mode)
-	sound := C.int(0)
-	switch screen {
-	case 255:
-		nox_xxx_wndSetIcon_46AE60(briefingState.panel, nil)
-		g2bEvent(textWin, 16385, C.uintptr_t(uintptr(*memmap.PtrPtr(0x5D4594, 831268))))
-		nox_xxx_wndClearFlag_46AD80(textWin, 0x2000)
-		briefingState.dialog_path = C.nox_xxx_GetEndgameDialog_578D80()
-		sound = 24
-		briefingState.mode = 255
-	case 254:
-		C.nox_server_currentMapGetFilename_409B30()
-		nox_xxx_wndSetIcon_46AE60(briefingState.panel, g2bImage("GauntletStartMines"))
-		g2bEvent(textWin, 16385, C.uintptr_t(uintptr(memmap.PtrOff(0x5D4594, 832540))))
-		if byte(flags)&1 != 0 {
-			*memmap.PtrUint32(0x5D4594, 832472) = 1
-			nox_xxx_wndSetIcon_46AE60(briefingState.panel, g2bImage("MenuSystemBG"))
-		} else if byte(flags)&4 != 0 {
-			*memmap.PtrUint32(0x5D4594, 832472) = 4
-			nox_xxx_wndSetIcon_46AE60(briefingState.panel, g2bImage("GauntletInstructionBackground"))
-		} else {
-			*memmap.PtrUint32(0x5D4594, 832472) = 2
-			nox_xxx_wndSetIcon_46AE60(briefingState.panel, (*C.nox_video_bag_image_t)(*memmap.PtrPtr(0x5D4594, 832460)))
-			if text := *memmap.PtrPtr(0x5D4594, 832464); text != nil {
-				g2bEvent(textWin, 16385, C.uintptr_t(uintptr(text)))
-			}
-		}
-		C.nox_client_resetScreenParticles_431510()
-		C.nox_xxx_bookHideMB_45ACA0(1)
-		C.sub_446780()
-		briefingState.dialog_path = nil
-		briefingState.ready_for_dialog_end = 1
-		legacyWords.dword_5d4594_831224 = 0
-	default:
-		offset := uintptr(32 * (screen + class + 10*class))
-		base := uintptr(831300)
-		if mode == 0 {
-			base = 831316
-		}
-		nox_xxx_wndSetIcon_46AE60(briefingState.panel, (*C.nox_video_bag_image_t)(*memmap.PtrPtr(0x5D4594, base+offset)))
-		g2bEvent(textWin, 16385, C.uintptr_t(uintptr(*memmap.PtrPtr(0x5D4594, base+4+offset))))
-		briefingState.dialog_path = (*C.char)(*memmap.PtrPtr(0x5D4594, base+8+offset))
-		sound = C.int(memmap.Uint32(0x5D4594, base+12+offset))
-	}
-	text := *(**C.wchar2_t)(textWin.widget_data)
-	height := (*C.int)(memmap.PtrOff(0x5D4594, 831280))
-	nox_xxx_drawGetStringSize_43F840(textWin.draw_data.font, text, nil, height, 480)
-	sub_46AB20(textWin, 640, *height)
-	if screen == 255 {
-		legacyAddressableWords.dword_5d4594_831276 = 1140457472
-		*height = -20 - *height
-	} else {
-		*height = (480 - C.int(nox_xxx_guiFontHeightMB_43F320(textWin.draw_data.font)) - *height) / 2
-		*g2bPosition() = float32(*height)
-	}
-	C.sub_431290()
-	legacyWords.dword_5d4594_831224 = 0
-	if mode != 0 || screen == 255 {
-		if screen != 254 {
-			legacyWords.dword_5d4594_831224 = 1
-		}
-	} else if screen != 254 {
-		if player.field_4408_4576[screen] != 0 {
-			nox_xxx_wndClearCaptureMain_46ADE0(outer)
-			legacyWords.dword_5d4594_831256 = 1
-			C.nox_savegame_sub_46D580()
-			nox_xxx_wndSetWindowProc_46B300(outer, nil)
-		} else {
-			legacyWords.dword_5d4594_831224 = 1
-			player.field_4408_4576[screen] = 1
-		}
-	}
-	C.sub_43DD70(sound, 50)
-	*memmap.PtrUint64(0x5D4594, 831292) = uint64(C.nox_platform_get_ticks())
-	*memmap.PtrUint32(0x5D4594, 831248) = 0
-	duration := C.nox_client_getIntroScreenDuration_44E3B0()
-	nox_video_fadeOutScreen_44DB30(duration, 1, unsafe.Pointer(C.nox_xxx_playGMCAPsmth_44E3E0))
-	if legacyWords.dword_5d4594_831224 != 0 {
-		briefingState.ready_for_dialog_end = 0
-	}
-	return C.int(legacyWords.dword_5d4594_831224)
+	return C.int(lockClientBriefing(int32(screen), int32(mode), byte(flags)))
 }
 
 //export sub_4505E0
@@ -372,7 +180,7 @@ func sub_450960(a, b *C.nox_cgo_const_void) C.int {
 //export sub_450AD0
 func sub_450AD0(image *C.nox_video_bag_image_t) *C.nox_video_bag_image_t {
 	if image == nil {
-		image = g2bImage("WarriorChapterBegin8")
+		image = (*C.nox_video_bag_image_t)(loadBriefingImage("WarriorChapterBegin8"))
 	}
 	*memmap.PtrPtr(0x5D4594, 832460) = unsafe.Pointer(image)
 	return image
@@ -389,3 +197,10 @@ func nox_gui_setQuestStage_450B00(value C.int) { *memmap.PtrUint32(0x5D4594, 832
 
 //export nox_gui_getQuestStage_450B10
 func nox_gui_getQuestStage_450B10() C.int { return C.int(memmap.Uint32(0x5D4594, 832468)) }
+
+func init() {
+	briefingWindowCallbacks.focus = unsafe.Pointer(C.nox_xxx_wndProc_44E6E0)
+	briefingWindowCallbacks.input = unsafe.Pointer(C.nox_client_wndQuestBriefProc_44E630)
+	briefingWindowCallbacks.draw = unsafe.Pointer(C.sub_44E6F0)
+	briefingWindowCallbacks.drawDone = unsafe.Pointer(C.sub_44E8D0)
+}

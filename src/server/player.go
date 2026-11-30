@@ -727,7 +727,7 @@ type Player struct {
 	Field3692           uint32
 	SpellLvl            [137]uint32 // 3696
 	BeastScrollLvl      [41]uint32  // 4244
-	_                   [11]uint32
+	chapterLossSeen     [11]uint32
 	PeerUpdateFrames    [32]uint32   `json:"-"` // original4452; recipient cache indexed by the reported player slot
 	Field4580           *MinimapItem // 1145, 4580
 	ProtUnitHPCur       uint32       // 1146, 4584
@@ -1452,4 +1452,13 @@ func (p *Player) ClientLatency() uint16 {
 
 func (p *Player) SetClientLatency(latency uint16) {
 	p.field2148 = p.field2148&0xffff0000 | uint32(latency)
+}
+
+// ChapterLossSeen addresses the original 43-word client briefing record.
+// The recipient update frames reuse the last 32 words in the server role.
+func (p *Player) ChapterLossSeen(index int) *uint32 {
+	if index < len(p.chapterLossSeen) {
+		return &p.chapterLossSeen[index]
+	}
+	return &p.PeerUpdateFrames[index-len(p.chapterLossSeen)]
 }

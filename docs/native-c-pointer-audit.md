@@ -5863,6 +5863,10 @@ The shared dispatcher preserves drag, chat, modal, shop, book and console handli
 
 The preview, stage, and score drawing paths share typed window and font access. The six pinned score rows preserve native size, unsigned sort and text offsets. Strict original, native ABI and render callback tests passed, and the installed Quest flow rendered its briefings and reached stage two.
 
+### Briefing resources, dialogs and chapter flow
+
+Typed window ownership preserves modal focus, input, clip restoration, dialog and fade order, and the shared chapter-loss and peer frame area. Strict tests passed. Six stock campaign screen hashes matched through briefing, opening dialog and movement, and the installed Quest flow completed a map exit to stage two.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -1,0 +1,328 @@
+package legacy
+
+import (
+	"fmt"
+	"image"
+	"unsafe"
+
+	"github.com/opennox/libs/strman"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+const briefingStringsFile = `C:\NoxPost\src\client\Gui\GUIBrief.c`
+
+type game2BriefingHooks struct {
+	Thing        func(int32) unsafe.Pointer
+	Image        func(string) unsafe.Pointer
+	DeleteSprite func(unsafe.Pointer) int32
+}
+
+var game2BriefingTestHooks *game2BriefingHooks
+
+var briefingWindowCallbacks struct {
+	focus, input, draw, drawDone unsafe.Pointer
+}
+
+func loadBriefingImage(name string) unsafe.Pointer {
+	if h := game2BriefingTestHooks; h != nil && h.Image != nil {
+		return h.Image(name)
+	}
+	return unsafe.Pointer(Nox_xxx_gLoadImg(name).C())
+}
+
+func loadBriefingTextVariant(key string, offset uintptr) *uint16 {
+	variant, _ := GetServer().S().Strings().GetVariantInFile(strman.ID(key), briefingStringsFile)
+	text := alloc.InternCString16(variant.Str)
+	*memmap.PtrPtr(0x5D4594, offset) = unsafe.Pointer(text)
+	*memmap.PtrPtr(0x5D4594, offset+4) = unsafe.Pointer(alloc.InternCString(variant.Str2))
+	return text
+}
+
+func loadChapterBriefing(name string, offset uintptr) {
+	*memmap.PtrPtr(0x5D4594, offset) = loadBriefingImage(name)
+	loadBriefingTextVariant("Briefing:"+name, offset+4)
+}
+
+func loadBriefingResources() *uint16 {
+	for chapter := 1; chapter <= 11; chapter++ {
+		for class := range 3 {
+			className := alloc.GoString((*byte)(*memmap.PtrPtr(0x587000, 122944+4*uintptr(class))))
+			sound := uint32(chapter + 2)
+			switch chapter {
+			case 1:
+				sound = 1
+			case 2:
+				sound = [...]uint32{4, 2, 3}[class]
+			}
+			offset := 831300 + 32*uintptr(11*class+chapter-1)
+			loadChapterBriefing(fmt.Sprintf("%sChapterBegin%d", className, chapter), offset)
+			*memmap.PtrUint32(0x5D4594, offset+12) = sound
+			loadChapterBriefing(fmt.Sprintf("%sChapterLoss%d", className, chapter), offset+16)
+			*memmap.PtrUint32(0x5D4594, offset+28) = sound
+		}
+	}
+	*memmap.PtrPtr(0x5D4594, 831264) = loadBriefingImage("CreditsImage")
+	return loadBriefingTextVariant("Nox:Credits", 831268)
+}
+
+func briefingPosition() *float32 {
+	return (*float32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_831276))
+}
+
+func Sub_44E560() unsafe.Pointer {
+	return createClientBriefing().C()
+}
+
+func createClientBriefing() *gui.Window {
+	width, height := clientDisplayStorageNative.width, clientDisplayStorageNative.height
+	x, y := (width-640)/2, (height-480)/2
+	*memmap.PtrInt32(0x5D4594, 831284) = x
+	*memmap.PtrInt32(0x5D4594, 831288) = y
+	outer := GetClient().Cli().GUI.NewWindowRaw(nil, 56, 0, 0, int(width), int(height), nil)
+	if fn := briefingWindowCallbacks.focus; fn != nil {
+		outer.SetInitializerC(fn)
+	} else {
+		outer.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+			return gui.RawEventResp(bool2int(ev.EventCode() == 23))
+		})
+	}
+	outer.Func94(gui.WindowInit{})
+	storeGUIWindowReference(&briefingStorage.outer, outer)
+	if outer == nil {
+		return nil
+	}
+	setBriefingInput(outer)
+	outer.DrawData().BgColorVal = clientRenderColors.black
+	panel := Nox_new_window_from_file("Briefing.wnd", nil)
+	storeGUIWindowReference(&briefingStorage.panel, panel)
+	if panel == nil {
+		return nil
+	}
+	panel.SetParent(outer)
+	panel.SetPos(image.Pt(int(x), int(y)))
+	setBriefingDraw(legacyWindowChildByID(panel, 1010))
+	loadBriefingResources()
+	return outer
+}
+
+func setBriefingInput(win *gui.Window) {
+	if fn := briefingWindowCallbacks.input; fn != nil {
+		win.SetFunc93C(fn)
+		return
+	}
+	win.SetFunc93(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		return gui.RawEventResp(handleBriefingInput(ev.EventCode()))
+	})
+}
+
+func setBriefingDraw(win *gui.Window) {
+	if fn := briefingWindowCallbacks.draw; fn != nil {
+		win.SetDrawC(fn)
+		return
+	}
+	win.SetDraw(drawClientBriefing)
+}
+
+func setBriefingFinishedDraw(win *gui.Window) {
+	if fn := briefingWindowCallbacks.drawDone; fn != nil {
+		win.SetDrawC(fn)
+		return
+	}
+	win.SetDraw(func(*gui.Window, *gui.WindowData) int { return 1 })
+}
+
+func startBriefingDialog() int32 {
+	result := int32(legacyWords.dword_5d4594_831224)
+	*memmap.PtrUint32(0x5D4594, 831248) = 1
+	if result != 0 {
+		result = int32(Dialogs.PlayFile(alloc.GoString(briefingStorage.dialogPath), 100))
+		briefingStorage.readyForDialogEnd = 1
+	}
+	return result
+}
+
+func fadeInAfterBriefing() {
+	legacyWords.nox_gameDisableMapDraw_5d4594_2650672 = 0
+	duration := int(int32(Nox_client_getIntroScreenDuration_44E3B0()))
+	GetClient().R2().FadeInScreen(duration, true, Sub_44E320)
+	legacyWords.nox_gameDisableMapDraw_5d4594_2650672 = 1
+}
+
+func handleBriefingInput(event int) int {
+	if memmap.Uint32(0x5D4594, 831248) == 0 || event == 18 || event == 17 || memmap.Int32(0x5D4594, 527720) == 1 {
+		return 1
+	}
+	Sub_450580()
+	outer := briefingStorage.outer
+	switch briefingStorage.mode {
+	case 255:
+		fadeInAfterBriefing()
+	case 0:
+		outer.Capture(false)
+		GetClient().Cli().GUI.Focus(nil)
+		legacyWords.dword_5d4594_831256 = 1
+		Nox_savegame_sub_46D580()
+	}
+	briefingStorage.outer.SetFunc93(nil)
+	return 1
+}
+
+func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
+	pos := briefingPosition()
+	if briefingStorage.mode == 255 {
+		*pos = float32(float64(*pos) - 1)
+	}
+	win.SetPos(image.Pt(0, int(server.X87TruncateSignedDWORD419A70(*pos))))
+	applyCurrentDrawClip(memmap.Int32(0x5D4594, 831284), memmap.Int32(0x5D4594, 831288), 640, 480)
+	flags := memmap.Uint8(0x5D4594, 832472)
+	switch {
+	case flags&1 != 0:
+		drawQuestBriefingScore(draw)
+	case flags&2 != 0:
+		drawQuestBriefingStage(draw)
+	case flags&4 != 0:
+		questBriefingDrawCall44F300(win, draw)
+	default:
+		gui.StaticTextDrawNoImage(win, draw)
+	}
+	applyCurrentDrawClip(0, 0, int32(Nox_getBackbufWidth()), int32(Nox_getBackbufHeight()))
+	if int64(*pos) <= int64(memmap.Int32(0x5D4594, 831280)) && briefingStorage.readyForDialogEnd == 1 &&
+		!Dialogs.Sub_44D930() && uint64(uint32(PlatformTicks()))-memmap.Uint64(0x5D4594, 831292) > uint64(int32(Nox_client_getBriefDuration())) &&
+		(memmap.Uint32(0x5D4594, 832488) == 1 || flags&5 == 0) {
+		if flags&2 != 0 && legacyAddressableWords.dword_5d4594_832480 != 0 {
+			g2qSound(582, 100)
+		}
+		Sub_450580()
+		if briefingStorage.mode != 0 {
+			fadeInAfterBriefing()
+		} else if legacyWords.dword_5d4594_831256 == 0 {
+			briefingStorage.outer.Capture(false)
+			legacyWords.dword_5d4594_831256 = 1
+			Nox_savegame_sub_46D580()
+			briefingStorage.outer.SetFunc93(nil)
+		}
+		setBriefingFinishedDraw(win)
+	}
+	return 1
+}
+
+func Nox_client_lockScreenBriefing_450160(screen, mode, flags int) {
+	lockClientBriefing(int32(screen), int32(mode), byte(flags))
+}
+
+func setBriefingText(win *gui.Window, text unsafe.Pointer) {
+	win.Func94(gui.AsWindowPointerEvent(0x4001, text, 0))
+}
+
+func lockClientBriefing(screen, mode int32, flags byte) int32 {
+	player := Get_dword_8531A0_2576()
+	state := briefingStorage
+	state.active, state.readyForDialogEnd = 1, 1
+	*memmap.PtrUint32(0x5D4594, 832488) = 0
+	*memmap.PtrUint32(0x5D4594, 832472) = 0
+	legacyWords.dword_5d4594_831256 = 0
+	*memmap.PtrUint8(0x5D4594, 831252) = byte(screen + 1)
+	class := mode
+	if player != nil {
+		class = int32(player.PlayerClass())
+	}
+	outer, panel := state.outer, state.panel
+	outer.ShowModal()
+	outer.Capture(true)
+	GetClient().Cli().GUI.Focus(outer)
+	setBriefingInput(outer)
+	textWin := legacyWindowChildByID(panel, 1010)
+	setBriefingDraw(textWin)
+	state.mode = uint32(mode)
+	var sound uint32
+	switch screen {
+	case 255:
+		windowFieldImage(panel, nil, 1)
+		setBriefingText(textWin, *memmap.PtrPtr(0x5D4594, 831268))
+		textWin.Flags &^= 0x2000
+		state.dialogPath = nil
+		if path := Nox_xxx_GetEndgameDialog(); path != "" {
+			state.dialogPath = alloc.InternCString(path)
+		}
+		sound = 24
+		state.mode = 255
+	case 254:
+		headSettingsPath409470()
+		windowFieldImage(panel, loadBriefingImage("GauntletStartMines"), 1)
+		setBriefingText(textWin, memmap.PtrOff(0x5D4594, 832540))
+		switch {
+		case flags&1 != 0:
+			*memmap.PtrUint32(0x5D4594, 832472) = 1
+			windowFieldImage(panel, loadBriefingImage("MenuSystemBG"), 1)
+		case flags&4 != 0:
+			*memmap.PtrUint32(0x5D4594, 832472) = 4
+			windowFieldImage(panel, loadBriefingImage("GauntletInstructionBackground"), 1)
+		default:
+			*memmap.PtrUint32(0x5D4594, 832472) = 2
+			windowFieldImage(panel, *memmap.PtrPtr(0x5D4594, 832460), 1)
+			if text := *memmap.PtrPtr(0x5D4594, 832464); text != nil {
+				setBriefingText(textWin, text)
+			}
+		}
+		Nox_client_resetScreenParticles_431510()
+		Nox_xxx_bookHideMB_45ACA0(1)
+		closeMOTD()
+		state.dialogPath = nil
+		state.readyForDialogEnd = 1
+		legacyWords.dword_5d4594_831224 = 0
+	default:
+		offset := uintptr(32 * (screen + class + 10*class))
+		base := uintptr(831300)
+		if mode == 0 {
+			base = 831316
+		}
+		windowFieldImage(panel, *memmap.PtrPtr(0x5D4594, base+offset), 1)
+		setBriefingText(textWin, *memmap.PtrPtr(0x5D4594, base+4+offset))
+		state.dialogPath = (*byte)(*memmap.PtrPtr(0x5D4594, base+8+offset))
+		sound = memmap.Uint32(0x5D4594, base+12+offset)
+	}
+	text := (*gui.StaticTextData)(textWin.WidgetData).Text
+	renderer := GetClient().R2()
+	font := textWin.DrawData().Font()
+	height := memmap.PtrInt32(0x5D4594, 831280)
+	*height = int32(renderer.GetStringSizeWrapped(font, alloc.GoString16(text), 480).Y)
+	textWin.SetSize(image.Pt(640, int(*height)))
+	if screen == 255 {
+		legacyAddressableWords.dword_5d4594_831276 = 1140457472
+		*height = -20 - *height
+	} else {
+		*height = (480 - int32(renderer.FontHeight(font)) - *height) / 2
+		*briefingPosition() = float32(*height)
+	}
+	sub_431290Native()
+	legacyWords.dword_5d4594_831224 = 0
+	if mode != 0 || screen == 255 {
+		if screen != 254 {
+			legacyWords.dword_5d4594_831224 = 1
+		}
+	} else if screen != 254 {
+		seen := player.ChapterLossSeen(int(screen))
+		if *seen != 0 {
+			outer.Capture(false)
+			legacyWords.dword_5d4594_831256 = 1
+			Nox_savegame_sub_46D580()
+			outer.SetFunc93(nil)
+		} else {
+			legacyWords.dword_5d4594_831224 = 1
+			*seen = 1
+		}
+	}
+	MusicModule.Sub_43DD70(sound, 50)
+	*memmap.PtrUint64(0x5D4594, 831292) = uint64(uint32(PlatformTicks()))
+	*memmap.PtrUint32(0x5D4594, 831248) = 0
+	duration := int(int32(Nox_client_getIntroScreenDuration_44E3B0()))
+	GetClient().R2().FadeOutScreen(duration, true, func() { startBriefingDialog() })
+	if legacyWords.dword_5d4594_831224 != 0 {
+		state.readyForDialogEnd = 0
+	}
+	return int32(legacyWords.dword_5d4594_831224)
+}

@@ -5519,6 +5519,10 @@ Server mode, lesson and timer fields, quest panel state and dropdown geometry us
 
 The Go implementation retains the native callback identities and slider and list widget layout. The strict server window suite passed. The installed game verified the high native window address, checkboxes true and false, radio 2108, rate text 123 and callback mode 2.
 
+### Window deletion ownership parity
+
+The shared destroy path preserves the registry check and rejection of windows owned outside the active client GUI. The strict native GUI fixtures and installed server option window teardown passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

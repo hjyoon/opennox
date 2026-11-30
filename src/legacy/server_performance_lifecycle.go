@@ -11,14 +11,16 @@ func Sub_4BE610() { closeServerPerformanceWindow() }
 func closeServerPerformanceWindow() {
 	if root := serverPerformanceWindow; root != nil {
 		root.StackPop()
-		root.Destroy()
+		destroyClientWindow(root)
 		serverPerformanceWindow = nil
 		GetClient().Cli().GUI.Focus(nil)
 	}
 }
 
 func closeServerGeneralWindow() {
-	serverGeneralWindow.Destroy()
+	if serverGeneralWindow != nil {
+		destroyClientWindow(serverGeneralWindow)
+	}
 	serverGeneralWindow = nil
 	closeServerPerformanceWindow()
 }

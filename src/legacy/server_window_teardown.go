@@ -31,8 +31,7 @@ func clearServerAccessWindows(destroy int32) int32 {
 	root := serverAccessWindows.root
 	result := destroy
 	if destroy != 0 && root != nil {
-		root.Destroy()
-		result = 0
+		result = destroyClientWindow(root)
 	}
 	*serverAccessWindows = serverAccessWindowState{}
 	return result
@@ -50,7 +49,7 @@ func clearServerRosterList(head *accessListNode416720) {
 
 func clearServerRosterWindows(destroy bool) {
 	if destroy && serverWindows.players != nil {
-		serverWindows.players.Destroy()
+		destroyClientWindow(serverWindows.players)
 	}
 	clearServerRosterList(&serverRoster.players)
 	clearServerRosterList(&serverRoster.teams)
@@ -74,7 +73,7 @@ func closeServerOptionsWindow(save bool) *intrusiveListNode425760 {
 		if root.IsChild(g.Focused()) {
 			g.Focus(nil)
 		}
-		root.Destroy()
+		destroyClientWindow(root)
 		serverWindows.options = nil
 		clearServerRosterWindows(false)
 		closeServerPerformanceWindow()

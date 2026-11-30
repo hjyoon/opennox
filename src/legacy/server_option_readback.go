@@ -13,10 +13,7 @@ import (
 )
 
 func serverOptionChild(root *gui.Window, id uint) *gui.Window {
-	if root == nil {
-		return GetClient().Cli().GUI.ChildByID(id)
-	}
-	return root.ChildByID(id)
+	return legacyWindowChildByID(root, int32(id))
 }
 
 func serverOptionEvent(win *gui.Window, event int, a, b uintptr) uintptr {

@@ -5175,6 +5175,10 @@ The stock MOTD window uses the typed Go GUI, its original controls and modal gat
 
 The shared runtime owns live typed hover and highlight pointers, local and global trail links, and the positional audio boundary. Strict tests cover the trail alpha steps and coordinates, friend lookup, and native pointer retention.
 
+### Monster polygon transitions
+
+The shared monster movement service uses the existing fixed-width polygon records and retains x87 unordered comparisons and callback order. Native initial, transition, and exit tests passed alongside the frozen GAME.EXE control.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

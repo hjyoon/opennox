@@ -5747,6 +5747,10 @@ The typed implementation preserves the four DWORD keys and the native callback a
 
 The Go column owner retains the 11 native-width slots, original player scores and real armor and session data. The strict Quest report fields and packet tests passed.
 
+### Session statistics startup and report finalization
+
+Start, completion, and mode-specific statistics retain signed ports and packed fields. The strict original stats start, end and bulk packet cases passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

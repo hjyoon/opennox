@@ -350,12 +350,6 @@ func Nox_xxx_cliPrepareGameplay2_4721D0() {
 	C.nox_xxx_cliPrepareGameplay2_4721D0()
 }
 
-func Sub_4264D0() {
-	sub_4264D0()
-}
-func Sub_426060() {
-	sub_426060()
-}
 func Nox_xxx_guiHealthManaInit_4714E0() int {
 	return int(nox_xxx_guiHealthManaInit_4714E0())
 }

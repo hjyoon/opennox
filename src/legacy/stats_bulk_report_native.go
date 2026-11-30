@@ -12,8 +12,6 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 func abortWOLStatsReport() { C.abort() }
@@ -23,11 +21,7 @@ func nox_xxx_net_4263C0() C.int { return C.int(flushStatsReport4263C0()) }
 
 //export nox_stats_session_report_native
 func nox_stats_session_report_native(mode C.int) C.int {
-	if mode == 0 {
-		statsBulkColumns.names, statsBulkColumns.ips, statsBulkColumns.teams = nil, nil, nil
-		statsBulkColumns.classes, statsBulkColumns.pairs = nil, nil
-	}
-	return C.int(statsReport(&statsBulkColumns, memmap.Slice(0x5D4594, 599476), int(mode)))
+	return C.int(sendSessionStatsReport(int32(mode)))
 }
 
 //export nox_stats_field_native_prepend

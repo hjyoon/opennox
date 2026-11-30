@@ -5643,6 +5643,10 @@ The Go panel retains filename searches and exclusions, narrow title bytes, and s
 
 The typed advanced flow preserves focus, modal order, native callback identities, filter masks and selection pages. All five installed rules and filter screen comparisons passed.
 
+### Server option event dispatch and settings refresh
+
+The shared dispatcher handles the original events and signed settings, team toggles and modal controls. Strict option tests and installed options, performance and rule screens passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

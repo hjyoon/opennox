@@ -1,0 +1,118 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func serverOptionEventCallback(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	first, second := event.EventArgsC()
+	return gui.RawEventResp(handleServerOptionEvent(event.EventCode(), first, second))
+}
+
+func handleServerOptionEvent(event int, first, second uintptr) int32 {
+	switch event {
+	case 23:
+		return 0
+	case 16387:
+		return changeServerOptionField(first, second)
+	case 16391:
+		pressServerOptionButton(AsWindowP(alloc.PointerFromNativeWord(first)))
+	case 16400:
+		changeServerOptionList(AsWindowP(alloc.PointerFromNativeWord(first)), second)
+	}
+	return 1
+}
+
+func pressServerOptionButton(button *gui.Window) {
+	id := button.ID()
+	root := serverWindows.options
+	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
+	switch id {
+	case 10119:
+		modes := serverOptionChild(root, 10120)
+		modes.SetHidden(false)
+		modes.Capture(true)
+		modes.ShowModal()
+		fillServerOptionModeList()
+	case 10122:
+		enable := button.DrawData().Field0&4 != 0
+		if !noxflags.HasGame(serverOptionsIndividualLadder | serverOptionsClanLadder) {
+			serverOptionChildren.mapPanel.SetEnabled(enable)
+			serverOptionChildren.pane10197.SetEnabled(enable)
+		}
+		Sub_459D50(1)
+	case 10141:
+		resetSelectedServerRules()
+	case 10145:
+		applyServerOptionsFromWindow()
+	case 10146:
+		settings := (*server.Settings2)(sub4165B0Native())
+		if noxflags.HasGame(noxflags.GameModeChat) {
+			if int16(settings.Field52) < 0 {
+				GetServer().TeamsRemoveActive(true)
+			}
+			settings.Field52 &= 0x3fff
+		}
+		closeServerOptionsWindow(false)
+	case 10149:
+		closeServerOptionsWindow(false)
+	case 10152:
+		openAdvancedServerOptions((*server.Settings2)(cliGamedataNative416590(1)))
+	case 10159, 10160:
+		switchServerOptionPanel(button, id == 10159)
+	case 10161, 10162:
+		selectServerOptionTab(int32(id - 10160))
+	case 10163:
+		selectServerOptionTab(0)
+	case 10330:
+		panel := serverOptionChildren.pane10199
+		if noxflags.HasGamePlay(noxflags.GameplayFlag4) {
+			Nox_xxx_toggleAllTeamFlags_418690(0)
+			GetServer().TeamsRemoveActive(true)
+			enableServerOptionRange(panel, 10331, 10333, false)
+		} else {
+			Nox_xxx_wndGuiTeamCreate_4185B0()
+			if noxflags.HasGamePlay(noxflags.GameplayFlag2) {
+				TeamAutoAssign4181F0(false)
+			} else {
+				Nox_xxx_toggleAllTeamFlags_418690(1)
+			}
+			enableServerOptionRange(panel, 10331, 10333, true)
+		}
+	case 10331:
+		if noxflags.HasGamePlay(noxflags.GameplayFlag2) {
+			noxflags.UnsetGamePlay(noxflags.GameplayFlag2)
+			Nox_xxx_toggleAllTeamFlags_418690(1)
+		} else {
+			Nox_xxx_toggleAllTeamFlags_418690(0)
+			sub418390Native()
+		}
+	case 10332:
+		TeamAutoAssign4181F0(true)
+	case 10333:
+		if noxflags.HasGamePlay(noxflags.GameplayFlag1) {
+			noxflags.UnsetGamePlay(noxflags.GameplayFlag1)
+		} else {
+			noxflags.SetGamePlay(noxflags.GameplayFlag1)
+		}
+	}
+}
+
+func refreshServerOptionsFromLive() int32 {
+	settings := (*server.Settings2)(cliGamedataNative416590(1))
+	applyServerFilterSettings(settings)
+	if serverWindows.options == nil {
+		return 0
+	}
+	applyServerOptionLabels(settings)
+	refreshOpenAdvancedServerOptions(settings)
+	updateServerOptionMapList(int32(settings.Field52), &settings.Field0[0], false)
+	applyServerOptionLimits(settings)
+	name := serverOptionModeTitle(noxflags.GameFlag(settings.Field52))
+	return int32(serverOptionText(serverOptionChild(serverWindows.options, 10119), 16385, unsafe.Pointer(name), 0))
+}

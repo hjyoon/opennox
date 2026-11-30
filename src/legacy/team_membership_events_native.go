@@ -84,16 +84,7 @@ func sub_4196D0(member, team unsafe.Pointer, netCode, flags C.int) C.int {
 }
 
 func requestTeamChange(team *C.nox_team_t, value *C.nox_object_team_t, netCode C.short, operation byte) C.char {
-	if team == nil || value == nil {
-		return 0
-	}
-	if value.id == team.field_57 {
-		return C.char(team.field_57)
-	}
-	packet := [10]byte{byte(netmsg.MSG_TEAM_MSG), operation}
-	binary.LittleEndian.PutUint32(packet[2:], uint32(team.field_57))
-	binary.LittleEndian.PutUint16(packet[6:], uint16(netCode))
-	return C.char(nox_xxx_netClientSend2_4E53C0(31, C.nox_important_payload_t(unsafe.Pointer(&packet[0])), C.int(len(packet)), nil, 1))
+	return C.char(requestRosterTeamChange(asTeam(team), (*server.ObjectTeam)(unsafe.Pointer(value)), uint16(netCode), operation))
 }
 
 //export sub_419900

@@ -45,38 +45,7 @@ func sub_456640(w *C.nox_window, d *C.nox_window_data) C.int {
 }
 
 //export sub_456BB0
-func sub_456BB0(team *C.nox_team_t) {
-	local := (*C.nox_playerInfo)(unsafe.Pointer(uintptr(worldOwnerStorage.local_player_word)))
-	if team == nil || (local != nil && (local.field_4&1 != 0 || local.field_3680&1 != 0)) {
-		return
-	}
-	server := g2ServerGame(1)
-	value := C.nox_xxx_objGetTeamByNetCode_418C80(C.int(clientPlayerNetCode))
-	if value == nil {
-		return
-	}
-	if C.nox_xxx_servObjectHasTeam_419130(value) != 0 {
-		if !server {
-			C.sub_419960(team, value, C.short(clientPlayerNetCode))
-			*g2ServerWord(1045696)++
-			return
-		}
-		C.sub_4196D0(unsafe.Pointer(value), unsafe.Pointer(team), C.int(clientPlayerNetCode), 1)
-		if !g2ServerGame(128) {
-			p := C.nox_common_playerInfoGetByID_417040(C.int(clientPlayerNetCode))
-			if p != nil && p.playerUnit != nil {
-				var pos C.float2
-				C.nox_xxx_mapFindPlayerStart_4F7AB0(&pos, p.playerUnit)
-				nox_xxx_unitMove_4E7010(p.playerUnit, &pos)
-			}
-		}
-	} else if server {
-		nox_xxx_createAtImpl_4191D0(team.field_57, value, 1, C.int(clientPlayerNetCode), 1)
-	} else {
-		C.sub_419900(team, value, C.short(clientPlayerNetCode))
-	}
-	*g2ServerWord(1045696)++
-}
+func sub_456BB0(team *C.nox_team_t) { joinServerRosterTeam(asTeam(team)) }
 
 //export sub_456D00
 func sub_456D00(index C.int, out *C.wchar2_t) *C.wchar2_t {

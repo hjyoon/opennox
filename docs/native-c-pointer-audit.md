@@ -5591,6 +5591,10 @@ The typed refresh preserves team indices, name matching, flag suffixes, roster p
 
 The shared drawing and controls preserve native image handles, scrollbar pointer slots, row selection and signed bounds. Strict GUI fixtures and all four installed option screen comparisons passed.
 
+### Team joins and native packet fields
+
+The shared path keeps client request operations, existing team membership checks, native network code widths and host spawn handling. Strict team and roster fixtures passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

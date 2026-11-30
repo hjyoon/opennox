@@ -196,42 +196,7 @@ func nox_client_quickCurePoisonPotion_472260() { Nox_client_quickCurePoisonPotio
 //export sub_472280
 func sub_472280() *C.wchar2_t { return (*C.wchar2_t)(refreshPotionShortcutLabels()) }
 
-func linkQuickPotionDrawable(index int, thingID C.int) {
-	drawable := &clientPotionDrawables[index]
-	*drawable = C.nox_drawable{}
-	if thingID == 0 {
-		return
-	}
-	if thing := nox_get_thing(int32(thingID)); thing != nil {
-		nox_drawable_link_thing(drawable, int32(thing.field_1c))
-		drawable.flags30 |= 0x40000000
-	}
-}
-
 //export sub_472310
 func sub_472310() *C.uchar {
-	cure := C.int(meterState.curePotion)
-	mana := C.int(meterState.bluePotion)
-	*memmap.PtrUint16(0x5D4594, cureQuickItem+4) = uint16(C.sub_467850(cure))
-	*memmap.PtrUint16(0x5D4594, manaQuickItem+4) = uint16(C.sub_467850(mana))
-
-	healthCount := memmap.PtrUint16(0x5D4594, healthQuickItem+4)
-	var health C.int
-	for _, id := range [...]C.int{C.int(memmap.Uint32(0x5D4594, 1096268)), C.int(meterState.meat), C.int(meterState.apple)} {
-		*healthCount = uint16(C.sub_467850(id))
-		if *healthCount != 0 {
-			health = id
-			break
-		}
-	}
-	*memmap.PtrUint32(0x5D4594, healthQuickItem) = uint32(health)
-	*memmap.PtrUint32(0x5D4594, manaQuickItem) = uint32(mana)
-	*memmap.PtrUint32(0x5D4594, cureQuickItem) = uint32(cure)
-	linkQuickPotionDrawable(0, health)
-	linkQuickPotionDrawable(1, mana)
-	linkQuickPotionDrawable(2, cure)
-	if health == 0 {
-		return nil
-	}
-	return (*C.uchar)(unsafe.Pointer(&clientPotionDrawables[0]))
+	return (*C.uchar)(refreshQuickPotionItems().C())
 }

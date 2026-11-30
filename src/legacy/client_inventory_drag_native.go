@@ -183,7 +183,7 @@ func clientInventoryRelease(screen, local *C.int2) {
 		}
 		return
 	}
-	if !inStorage || clientInventoryIsSpecialThing(dragged.field_27) {
+	if !inStorage || clientInventoryIsSpecialThing(uint32(dragged.field_27)) {
 		sub_4649B0(dragged, fromColumn, fromRow)
 		return
 	}

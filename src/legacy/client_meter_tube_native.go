@@ -14,7 +14,6 @@ import (
 	"github.com/opennox/libs/player"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 const clientMeterSource = `C:\NoxPost\src\Client\Gui\guimeter.c`
@@ -23,7 +22,7 @@ var clientHealthManaImages [10]*nox_video_bag_image_t
 var clientPoisonTube *nox_video_bag_image_t
 var clientMeterRoot *nox_window
 var clientMeterRecords = (*[7]C.nox_window_yyy)(unsafe.Pointer(clientTubeMeters))
-var clientPotionDrawables, _ = alloc.New([3]C.nox_drawable{})
+var clientPotionDrawables = (*[3]C.nox_drawable)(unsafe.Pointer(quickPotionDrawables))
 
 type clientMeterState struct {
 	font                              unsafe.Pointer

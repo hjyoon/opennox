@@ -5387,6 +5387,10 @@ The book uses typed owners for list windows, page state and the local player. Th
 
 Native inventory ABI entries retain their result values, row and stack bounds, drawable cloning, modifier words, equipment markers and reliable secondary report. Strict inventory search and secondary selection tests passed. Real inventory cancel and quantity tests matched the before-port screenshot bytes.
 
+### Inventory acquisition and quick potion counts
+
+The stock special-item exclusions, stack merge order, new drawable fields, projectile-class eligibility, quick counts and cursor item position now use typed Go. The C position out parameter and full-width modifier addresses are preserved. The real spellbook accepted pickup, drop and reacquisition with matching server/client counts. Potion cancellation and confirmation kept their stock stack counts.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -1,0 +1,161 @@
+package legacy
+
+import (
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+var quickPotionDrawables, _ = alloc.New([3]client.Drawable{})
+
+func refreshQuickPotionItems() *client.Drawable {
+	cure, mana := clientTubeState.curePotion, clientTubeState.bluePotion
+	*memmap.PtrUint16(0x5D4594, cureQuickItem+4) = quickPotionInventoryCount(cure)
+	*memmap.PtrUint16(0x5D4594, manaQuickItem+4) = quickPotionInventoryCount(mana)
+
+	healthCount := memmap.PtrUint16(0x5D4594, healthQuickItem+4)
+	var health uint32
+	for _, id := range [...]uint32{memmap.Uint32(0x5D4594, 1096268), clientTubeState.meat, clientTubeState.apple} {
+		*healthCount = quickPotionInventoryCount(id)
+		if *healthCount != 0 {
+			health = id
+			break
+		}
+	}
+	*memmap.PtrUint32(0x5D4594, healthQuickItem) = health
+	*memmap.PtrUint32(0x5D4594, manaQuickItem) = mana
+	*memmap.PtrUint32(0x5D4594, cureQuickItem) = cure
+	linkQuickPotionDrawable(0, health)
+	linkQuickPotionDrawable(1, mana)
+	linkQuickPotionDrawable(2, cure)
+	if health == 0 {
+		return nil
+	}
+	return &quickPotionDrawables[0]
+}
+
+func quickPotionInventoryCount(typeID uint32) uint16 {
+	if cell := firstInventoryItem(typeID); cell != nil {
+		return uint16(cell.count)
+	}
+	return 0
+}
+
+func linkQuickPotionDrawable(index int, typeID uint32) {
+	drawable := &quickPotionDrawables[index]
+	*drawable = client.Drawable{}
+	if typeID == 0 {
+		return
+	}
+	cli := GetClient().Cli()
+	if thing := cli.Things.TypeByInd(int(int32(typeID))); thing != nil {
+		cli.DrawableLinkThing(drawable, int(thing.Field_1c))
+		drawable.ObjFlags |= 0x40000000
+	}
+}
+
+func clientInventoryIsSpecialThing(typeID uint32) bool {
+	switch typeID {
+	case legacyAddressableWords.dword_5d4594_1062560, memmap.Uint32(0x5D4594, 1049728),
+		memmap.Uint32(0x5D4594, 1049724), legacyAddressableWords.dword_5d4594_1062556,
+		legacyAddressableWords.dword_5d4594_1062564:
+		return true
+	}
+	return false
+}
+
+func stackPickedUpInventoryItem(code, typeID uint32) (*inventoryCell, int, int) {
+	thing := GetClient().Cli().Things.TypeByInd(int(int32(typeID)))
+	if thing == nil || thing.ObjClass&0x4000000 != 0 {
+		return nil, 0, 0
+	}
+	for row := range inventoryRows - 1 {
+		for column := range inventoryColumns {
+			cell := inventoryItemCell(row, column, typeID)
+			if cell != nil && cell.count < inventoryStackMax {
+				cell.codes[cell.count] = code
+				cell.count++
+				return cell, row, column
+			}
+		}
+	}
+	return nil, 0, 0
+}
+
+func insertNewInventoryItem(code, typeID uint32, attrs *itemAmountAttributes, position *ntype.Point32) bool {
+	for row := range inventoryRows - 1 {
+		for column := range inventoryColumns {
+			cell := saveInventoryCell(row, column)
+			if cell.count != 0 {
+				continue
+			}
+			drawable := GetClient().Nox_new_drawable_for_thing(int(int32(typeID)))
+			cell.drawable = drawable
+			if drawable == nil {
+				printInventoryMessage("DrawablesExhausted")
+				return false
+			}
+			drawable.ObjFlags |= 0x40000000
+			cell.codes[0], cell.count = code, 1
+			if drawable.ObjClass&0x13001000 != 0 {
+				item := inventoryDrawableItemData(drawable)
+				item.Field_108, item.Field_109 = attrs.modifiers[0], attrs.modifiers[1]
+				item.Field_110, item.Field_111 = attrs.modifiers[2], attrs.modifiers[3]
+				item.Field_112_0, item.Field_112_2 = int16(attrs.field), int16(attrs.field>>16)
+			}
+			if position != nil {
+				position.X, position.Y = int32(column), int32(row)
+			}
+			if inventoryStateHasClass461930() != 0 && savedAlternateWeaponCell() == nil &&
+				(drawable.ObjClass&0x1000 != 0 || drawable.ObjClass&0x1000000 != 0 && drawable.ObjSubClass&2 == 0) {
+				projectile := GetServer().S().Modif.Nox_xxx_getProjectileClassById413250(int(drawable.TypeIDVal))
+				player := Get_dword_8531A0_2576()
+				if projectile == nil || player != nil && projectile.Classes62&(byte(1)<<player.PlayerClass()) != 0 {
+					setInventoryAlternate(cell)
+					cell.alternate = 1
+				}
+			}
+			return true
+		}
+	}
+	return false
+}
+
+func pickupInventoryItem(code, typeID uint32, attrs *itemAmountAttributes) bool {
+	if clientInventoryIsSpecialThing(typeID) {
+		return true
+	}
+	cell, row, column := stackPickedUpInventoryItem(code, typeID)
+	if cell != nil {
+		if cell.drawable.ObjClass&0x10 != 0 {
+			refreshQuickPotionItems()
+		}
+	} else {
+		var position ntype.Point32
+		if !insertNewInventoryItem(code, typeID, attrs, &position) {
+			printInventoryMessage("InventoryFull")
+			return false
+		}
+		row, column = int(position.Y), int(position.X)
+		drawable := saveInventoryCell(row, column).drawable
+		if drawable.ObjClass&0x10 != 0 {
+			refreshQuickPotionItems()
+		}
+		if drawable.ObjClass&0x03001000 != 0 {
+			legacyWords.dword_5d4594_1062516 = 0
+			if row >= 3 {
+				legacyWords.dword_5d4594_1062516 = legacyUint32(10 * (5*row - 10))
+			}
+		}
+	}
+	if thing := GetClient().Cli().Things.TypeByInd(int(int32(typeID))); thing != nil && thing.ObjClass&0x01001000 != 0 {
+		setInventoryPickupPosition(int32(column), int32(row))
+	}
+	return true
+}
+
+func setInventoryPickupPosition(column, row int32) {
+	*memmap.PtrInt32(0x5D4594, 1062580) = column
+	*memmap.PtrInt32(0x5D4594, 1062584) = row
+}

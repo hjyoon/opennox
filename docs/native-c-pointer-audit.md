@@ -6035,6 +6035,10 @@ The shared renderer preserves signed clip spans, native sprite identities, light
 
 The shared registry binds eleven stock drop names to the same Go handlers and keeps the original C addresses for ABI tests. The Go-only client and host loaded the stock handlers and picked up, dragged out, and replicated the same GreatSword world record.
 
+### Monster action lifecycle and dispatch
+
+The shared registry activates all 27 actions and retains native ABI callbacks and the typed fallback order. The Go-only game passed eight stock NPC and monster retreat and periodic food cases. The Wizard chapter transition and gameplay captures matched their original references.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

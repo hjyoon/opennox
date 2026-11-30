@@ -23,304 +23,32 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func init() {
-	for typ, a := range map[ai.ActionType]struct {
-		Start, Update, End, Cancel unsafe.Pointer
-	}{
-		ai.ACTION_ESCORT:            {},
-		ai.ACTION_GUARD:             {}, // Native Go update; the public C bridge remains available.
-		ai.ACTION_HUNT:              {},
-		ai.ACTION_RETREAT:           {},
-		ai.ACTION_MOVE_TO:           {},
-		ai.ACTION_FAR_MOVE_TO:       {},
-		ai.ACTION_DODGE:             {},
-		ai.ACTION_ROAM:              {},
-		ai.ACTION_PICKUP_OBJECT:     {},
-		ai.ACTION_RETREAT_TO_MASTER: {},
-		ai.ACTION_FIGHT:             {},
-		ai.ACTION_MELEE_ATTACK:      {},
-		ai.ACTION_MISSILE_ATTACK:    {},
-		ai.ACTION_BLOCK_ATTACK:      {},
-		ai.ACTION_BLOCK_FINISH:      {},
-		ai.ACTION_WEAPON_BLOCK:      {},
-		ai.ACTION_FLEE:              {},
-		ai.ACTION_FACE_LOCATION:     {Update: C.sub_545210, Cancel: C.nox_ai_action_pop_532100},
-		ai.ACTION_FACE_OBJECT:       {Update: C.sub_545300, Cancel: C.nox_ai_action_pop_532100},
-		ai.ACTION_FACE_ANGLE:        {Update: C.sub_545340, Cancel: C.nox_ai_action_pop_532100},
-		ai.ACTION_SET_ANGLE:         {Update: C.sub_5453E0, Cancel: C.nox_ai_action_pop_532100},
-		ai.ACTION_RANDOM_WALK:       {},
-		ai.ACTION_DYING:             {Start: C.nox_xxx_mobGenericDeath_544C40, Update: C.sub_544D60, End: C.nox_xxx_zombieBurnDeleteCheck_544CA0},
-		ai.ACTION_DEAD:              {Start: C.nox_xxx_mobActionDead1_544D80, Update: C.nox_xxx_mobActionDead2_544EC0},
-		ai.ACTION_GET_UP:            {},
-		ai.ACTION_CONFUSED:          {},
-		ai.ACTION_MOVE_TO_HOME:      {},
-	} {
-		server.RegisterAIAction(cgoAIAction{typ: typ, start: a.Start, update: a.Update, end: a.End, cancel: a.Cancel})
-	}
+type cgoAIAction = monsterAIAction
+
+var monsterActionABI = map[ai.ActionType]monsterActionNativeCallbacks{
+	ai.ACTION_FACE_LOCATION: {update: C.sub_545210, cancel: C.nox_ai_action_pop_532100},
+	ai.ACTION_FACE_OBJECT:   {update: C.sub_545300, cancel: C.nox_ai_action_pop_532100},
+	ai.ACTION_FACE_ANGLE:    {update: C.sub_545340, cancel: C.nox_ai_action_pop_532100},
+	ai.ACTION_SET_ANGLE:     {update: C.sub_5453E0, cancel: C.nox_ai_action_pop_532100},
+	ai.ACTION_DYING: {
+		start:  C.nox_xxx_mobGenericDeath_544C40,
+		update: C.sub_544D60,
+		end:    C.nox_xxx_zombieBurnDeleteCheck_544CA0,
+	},
+	ai.ACTION_DEAD: {start: C.nox_xxx_mobActionDead1_544D80, update: C.nox_xxx_mobActionDead2_544EC0},
 }
 
-type cgoAIAction struct {
-	typ                        ai.ActionType
-	start, update, end, cancel unsafe.Pointer
+func monsterActionNativeSlots(action ai.ActionType) monsterActionNativeCallbacks {
+	return monsterActionABI[action]
 }
 
-func (a cgoAIAction) Type() ai.ActionType {
-	return a.typ
-}
-
-func monsterFightStartRuntime531E20() server.MonsterActionFightStartRuntime531E20 {
-	return server.MonsterActionFightStartRuntime531E20{
-		AudioEvent: func(id uint32, unit *server.Object) {
-			C.nox_xxx_aud_501960(C.int(id), asObjectC(unit), 0, 0)
-		},
-		ScriptCallback: func(block *server.ScriptCallback, caller, trigger *server.Object, event server.ScriptEventType) {
-			GetServer().NoxScriptC().ScriptCallback(block, caller, trigger, event)
-		},
-		CopyFrameCounter: func() {
-			*memmap.PtrUint32(0x5D4594, 2487684) = GetServer().S().Frame()
-		},
-		UpdateSight: Nox_xxx_unitUpdateSightMB_5281F0,
-	}
-}
-
-func (a cgoAIAction) Start(u *server.Object) {
-	switch a.typ {
-	case ai.ACTION_FIGHT:
-		GetServer().S().MonsterActionFightStart531E20(u, monsterFightStartRuntime531E20())
-		return
-	case ai.ACTION_MELEE_ATTACK:
-		GetServer().S().MonsterActionMeleeStart532130(u, monsterActionMeleeRuntime532130())
-		return
-	case ai.ACTION_MISSILE_ATTACK:
-		GetServer().S().MonsterActionMissileStart532540(u, monsterActionMissileRuntime532540())
-		return
-	case ai.ACTION_FLEE, ai.ACTION_MOVE_TO_HOME, ai.ACTION_RETREAT_TO_MASTER:
-		GetServer().S().MonsterActionRunStart534750(u)
-		return
-	case ai.ACTION_ROAM:
-		GetServer().S().MonsterActionRoamStart545790(u)
-		return
-	case ai.ACTION_DYING:
-		if GetServer().S().MonsterActionDyingStart544C40(u, monsterActionDyingRuntime544C40()) {
-			return
-		}
-		if unsafe.Sizeof(uintptr(0)) != 4 {
-			GetServer().DelayedDelete(u)
-			return
-		}
-	case ai.ACTION_DEAD:
-		if GetServer().S().MonsterActionDeadStart544D80(u, monsterActionDeadRuntime544D80()) {
-			return
-		}
-		if unsafe.Sizeof(uintptr(0)) != 4 {
-			GetServer().DelayedDelete(u)
-			return
-		}
-	}
-	if a.start != nil {
-		ccall.CallVoidPtr(a.start, u.CObj())
-	}
-}
-
-func (a cgoAIAction) Update(u *server.Object) {
-	switch a.typ {
-	case ai.ACTION_ESCORT:
-		GetServer().S().MonsterActionEscort546430(u, Sub_5466F0)
-		return
-	case ai.ACTION_FIGHT:
-		GetServer().S().MonsterActionFight531EC0(u, monsterFightActionRuntime531EC0())
-		return
-	case ai.ACTION_MELEE_ATTACK:
-		GetServer().S().MonsterActionMeleeUpdate532440(u, monsterActionMeleeRuntime532130())
-		return
-	case ai.ACTION_MISSILE_ATTACK:
-		GetServer().S().MonsterActionMissileUpdate532610(u, monsterActionMissileRuntime532540())
-		return
-	case ai.ACTION_BLOCK_ATTACK:
-		GetServer().S().MonsterActionBlockAttack532070(u, server.MonsterActionBlockRuntime532070{
-			TestShield: Nox_xxx_monsterTestBlockShield_533E70,
-		})
-		return
-	case ai.ACTION_BLOCK_FINISH:
-		GetServer().S().MonsterActionBlockFinish5320E0(u)
-		return
-	case ai.ACTION_WEAPON_BLOCK:
-		GetServer().S().MonsterActionWeaponBlock532110(u)
-		return
-	case ai.ACTION_RETREAT:
-		GetServer().S().MonsterActionRetreat545440(u)
-		return
-	case ai.ACTION_PICKUP_OBJECT:
-		GetServer().S().MonsterActionPickupObject544B90(u, Nox_xxx_inventoryServPlace_4F36F0)
-		return
-	case ai.ACTION_RETREAT_TO_MASTER:
-		GetServer().S().MonsterActionRetreatToMaster5456D0(u)
-		return
-	case ai.ACTION_HUNT:
-		GetServer().S().MonsterActionHunt5449D0(u)
-		return
-	case ai.ACTION_DODGE:
-		GetServer().S().MonsterActionDodge544640(u)
-		return
-	case ai.ACTION_MOVE_TO:
-		s := GetServer()
-		s.S().MonsterActionMoveTo5443F0(u, s.Sub_50CB20, s.Nox_xxx_creatureSetDetailedPath_50D220)
-		return
-	case ai.ACTION_FAR_MOVE_TO:
-		s := GetServer()
-		s.S().MonsterActionFarMoveTo5445C0(u, s.Sub_50CB20, s.Nox_xxx_creatureSetDetailedPath_50D220)
-		return
-	case ai.ACTION_MOVE_TO_HOME:
-		s := GetServer()
-		s.S().MonsterActionMoveToHome544950(u, s.Sub_50CB20, s.Nox_xxx_creatureSetDetailedPath_50D220)
-		return
-	case ai.ACTION_FLEE:
-		s := GetServer()
-		s.S().MonsterActionFlee544760(u, s.Nox_xxx_generateRetreatPath_50CA00)
-		return
-	case ai.ACTION_FACE_LOCATION:
-		GetServer().S().MonsterActionFaceLocation545210(u)
-		return
-	case ai.ACTION_FACE_OBJECT:
-		GetServer().S().MonsterActionFaceObject545300(u)
-		return
-	case ai.ACTION_FACE_ANGLE:
-		GetServer().S().MonsterActionFaceAngle545340(u)
-		return
-	case ai.ACTION_SET_ANGLE:
-		GetServer().S().MonsterActionSetAngle5453E0(u)
-		return
-	case ai.ACTION_RANDOM_WALK:
-		GetServer().S().MonsterActionRandomWalk545020(u, Nox_xxx_tileNFromPoint_411160)
-		return
-	case ai.ACTION_CONFUSED:
-		GetServer().S().MonsterActionConfused545140(u, Nox_xxx_tileNFromPoint_411160)
-		return
-	case ai.ACTION_GET_UP:
-		GetServer().S().MonsterActionGetUp534A90(u)
-		return
-	case ai.ACTION_DYING:
-		if GetServer().S().MonsterActionDyingUpdate544D60(u) {
-			return
-		}
-	case ai.ACTION_DEAD:
-		if GetServer().S().MonsterActionDeadUpdate544EC0(u, monsterActionDeadRuntime544D80()) {
-			return
-		}
-		if unsafe.Sizeof(uintptr(0)) != 4 {
-			GetServer().DelayedDelete(u)
-			return
-		}
-	}
-	if a.typ == ai.ACTION_GUARD {
-		s := GetServer()
-		s.S().MonsterActionGuard546010(u, Sub_5466F0)
-		return
-	}
-	if a.typ == ai.ACTION_ROAM {
-		s := GetServer()
-		s.S().MonsterActionRoam5457E0(u, Sub_5466F0, s.Sub_50CB20, s.Nox_xxx_creatureSetDetailedPath_50D220)
-		return
-	}
-	if a.update != nil {
-		ccall.CallVoidPtr(a.update, u.CObj())
-	}
-}
-
-func (a cgoAIAction) End(u *server.Object) {
-	switch a.typ {
-	case ai.ACTION_FIGHT:
-		GetServer().S().MonsterActionFightEnd531E90(u)
-		return
-	case ai.ACTION_ESCORT, ai.ACTION_FLEE, ai.ACTION_MOVE_TO_HOME, ai.ACTION_RETREAT_TO_MASTER:
-		GetServer().S().MonsterActionRunEnd534780(u)
-		return
-	case ai.ACTION_DYING:
-		if GetServer().S().MonsterActionDyingEnd544CA0(u, monsterActionDyingRuntime544C40()) {
-			return
-		}
-		if unsafe.Sizeof(uintptr(0)) != 4 {
-			GetServer().DelayedDelete(u)
-			return
-		}
-	}
-	if a.end != nil {
-		ccall.CallVoidPtr(a.end, u.CObj())
-	}
-}
-
-func (a cgoAIAction) Cancel(u *server.Object) {
-	switch a.typ {
-	case ai.ACTION_ESCORT:
-		GetServer().S().MonsterActionRunEnd534780(u)
-		return
-	case ai.ACTION_MELEE_ATTACK, ai.ACTION_MISSILE_ATTACK,
-		ai.ACTION_BLOCK_ATTACK, ai.ACTION_BLOCK_FINISH, ai.ACTION_WEAPON_BLOCK:
-		u.MonsterPopAction()
-		return
-	case ai.ACTION_FACE_LOCATION, ai.ACTION_FACE_OBJECT, ai.ACTION_FACE_ANGLE, ai.ACTION_SET_ANGLE:
-		u.MonsterPopAction()
-		return
-	case ai.ACTION_MOVE_TO_HOME:
-		GetServer().S().MonsterActionRunEnd534780(u)
-		return
-	}
-	if a.typ == ai.ACTION_ROAM {
-		GetServer().S().MonsterActionRoamCancel5457C0(u)
-		return
-	}
-	if a.cancel != nil {
-		ccall.CallVoidPtr(a.cancel, u.CObj())
-	}
-}
-
-func monsterActionMeleeCanStrike532440(fnc unsafe.Pointer) bool {
-	return fnc == monsterCallbackIDs.strikeDefault ||
-		fnc == monsterCallbackIDs.strikeSpider ||
-		fnc == monsterCallbackIDs.strikeSpittingSpider
-}
-
-func monsterActionMeleeRuntime532130() server.MonsterActionMeleeRuntime532130 {
-	return server.MonsterActionMeleeRuntime532130{
-		AudioEvent: func(id uint32, unit *server.Object) {
-			C.nox_xxx_aud_501960(C.int(id), asObjectC(unit), 0, 0)
-		},
-		BuffOff:      Nox_xxx_spellBuffOff_4FF5B0,
-		PlayerAttack: Nox_xxx_playerAttack_538960,
-		CanStrike: func(fnc unsafe.Pointer) bool {
-			_, ok := monsterStrikeNativeKind549220(fnc)
-			return ok
-		},
-		Strike: func(unit *server.Object, fnc unsafe.Pointer) int {
-			kind, ok := monsterStrikeNativeKind549220(fnc)
-			if !ok {
-				return 0
-			}
-			return GetServer().S().MonsterStrikeSpecial549220(unit, kind, monsterStrikeNativeSpecialRuntime549220())
-		},
-	}
-}
-
-func monsterActionMissileRuntime532540() server.MonsterActionMissileRuntime532540 {
-	srv := GetServer()
-	s := srv.S()
-	return server.MonsterActionMissileRuntime532540{
-		AudioEvent: func(id uint32, unit *server.Object) {
-			s.Audio.EventObj(sound.ID(id), unit, 0, 0)
-		},
-		BuffOff:      Nox_xxx_spellBuffOff_4FF5B0,
-		PlayerAttack: Nox_xxx_playerAttack_538960,
-		CreateObjectAt: func(obj, owner *server.Object, pos types.Pointf) {
-			srv.CreateObjectAt(obj, owner, pos)
-		},
-		DelayedDelete: srv.DelayedDelete,
-	}
+func invokeMonsterActionNative(callback unsafe.Pointer, unit *server.Object) {
+	ccall.CallVoidPtr(callback, unit.CObj())
 }
 
 //export nox_ai_debug_vprintf_5341A0

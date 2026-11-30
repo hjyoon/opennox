@@ -14,15 +14,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-func monsterFightSchedulerRuntime531B40() server.MonsterFightSchedulerRuntime531B40 {
-	return server.MonsterFightSchedulerRuntime531B40{
-		CanSummon: func(unit *server.Object, guideIndex int) bool {
-			return Nox_xxx_checkSummonedCreaturesLimit_500D70 != nil &&
-				Nox_xxx_checkSummonedCreaturesLimit_500D70(unit, int32(guideIndex))
-		},
-	}
-}
-
 //export nox_xxx_TODOsomeCallingMeleeAttack_531B40
 func nox_xxx_TODOsomeCallingMeleeAttack_531B40(unit, target *C.nox_object_t) C.uintptr_t {
 	return C.uintptr_t(monsterFightScheduler531B40(0x531B40, asObjectS(unit), asObjectS(target)))

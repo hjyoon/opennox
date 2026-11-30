@@ -5155,6 +5155,10 @@ Status, health, death, fade, friend and save request senders use typed Go queues
 
 Typed Go object, player and sprite update senders use the live object data and animation frame services. Strict tests passed for ordinary object bindings, fixed sprite formats, elevator frame and shaft links and the outgoing draw frame.
 
+### Ordered client packet queue
+
+The Go queue owns insertion, duplicate suppression, sequence wrap, timed draining and reset. The native queue boundary delegates to the same runtime. Strict tests passed for wrap, deduplication and timeout.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

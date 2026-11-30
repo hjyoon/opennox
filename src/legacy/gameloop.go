@@ -102,9 +102,7 @@ func Sub_4137E0() {
 func Nox_xxx_getRandomName_4358A0() string {
 	return GoString(nox_xxx_getRandomName_4358A0())
 }
-func Sub_48D740() {
-	sub_48D740()
-}
+
 func Sub_473930() {
 	C.sub_473930()
 }
@@ -170,9 +168,7 @@ func Sub_4FC950() {
 func Sub_4FE840() {
 	sub_4FE840()
 }
-func Sub_48D760() {
-	sub_48D760()
-}
+
 func Sub_417CF0() {
 	C.sub_417CF0()
 }

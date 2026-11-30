@@ -1,0 +1,216 @@
+package legacy
+
+import (
+	"math"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/timer"
+)
+
+type shellOptionsIdentities struct {
+	proc, startOut, doneOut, keyboardOut unsafe.Pointer
+}
+
+var (
+	optionsRoot        *gui.Window
+	optionsAudioChecks [3]*gui.Window
+)
+
+func Get_dword_5d4594_1309720() *gui.Window { return optionsRoot }
+
+func OptionsNewWindow4AA6B0(name string) *gui.Window {
+	proc := shellOptionsIDs.proc
+	win := Nox_new_window_from_file(name, gui.WrapFuncC(proc))
+	if win != nil {
+		win.SetFunc94C(proc)
+	}
+	return win
+}
+
+func OptionsStoreRoot4AA6B0(win *gui.Window) { optionsRoot = win }
+
+func OptionsNewAdvanced4AA6B0(win *gui.Window) int32 {
+	GetClient().NewGUIAdvOptsOn(win)
+	return 1
+}
+
+func OptionsStartOut4AA6B0() unsafe.Pointer { return shellOptionsIDs.startOut }
+func OptionsDoneOut4AA6B0() unsafe.Pointer  { return shellOptionsIDs.doneOut }
+
+func optionsAudioChannel(channel int32) int32 {
+	if channel == 0 || channel == 1 {
+		return channel
+	}
+	return 2
+}
+
+func OptionsStoreCheckbox4AA6B0(channel int32, win *gui.Window) {
+	optionsAudioChecks[optionsAudioChannel(channel)] = win
+}
+
+func OptionsCheckbox4AA6B0(channel int32) *gui.Window {
+	return optionsAudioChecks[optionsAudioChannel(channel)]
+}
+
+// The stock operation at this point in construction returns zero.
+func OptionsReturnNull4AA6B0(_ *gui.Window) {}
+
+func OptionsInitVideo4AA6B0() { initShellOptionsVideo() }
+
+func initShellOptionsVideo() uintptr {
+	if optionsRoot == nil {
+		return 0
+	}
+	Nox_video_setMenuOptions(optionsRoot)
+	id := uint(331)
+	if int32(Nox_video_getFullScreen()) != 0 {
+		id = 332
+	}
+	optionsRoot.ChildByID(id).Func94(gui.AsWindowEvent(16392, 1, 0))
+	cut := int32(Nox_video_getCutSize_4766D0())
+	*memmap.PtrUint32(0x587000, 172884) = uint32(cut)
+	switch {
+	case cut <= 69:
+		id = 311
+	case cut <= 79:
+		id = 312
+	case cut <= 89:
+		id = 313
+	default:
+		id = 314
+	}
+	if result := optionsRoot.ChildByID(id).Func94(gui.AsWindowEvent(16392, 1, 0)); result != nil {
+		return result.EventRespC()
+	}
+	return 0
+}
+
+func shellMenuOptionsEvent(event int, a, b uintptr) int32 {
+	var sender *gui.Window
+	if event == 16391 || event == 16393 || event == 16396 {
+		sender = (*gui.Window)(alloc.PointerFromNativeWord(a))
+	}
+	return handleShellMenuOptions(event, sender, b)
+}
+
+func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
+	switch event {
+	case 16389:
+		Nox_xxx_clientPlaySoundSpecial_452D80(920, 100)
+		return 1
+	case 16391:
+		id := int32(sender.ID())
+		if id >= 380 {
+			return int32(Nox_gui_menu_proc_ext(int(id)))
+		}
+		switch id {
+		case 311:
+			Nox_video_setCutSize_4766A0(65)
+		case 312:
+			Nox_video_setCutSize_4766A0(75)
+		case 313:
+			Nox_video_setCutSize_4766A0(85)
+		case 314:
+			Nox_video_setCutSize_4766A0(100)
+		case 332:
+			legacyWords.nox_xxx_normalWndBits_587000_172880 = 16
+			Nox_video_setFullScreen(1)
+		case 333:
+			Nox_video_setFullScreen(1)
+		case 331:
+			legacyWords.nox_xxx_normalWndBits_587000_172880 = 8
+			Nox_video_setFullScreen(0)
+		case 334:
+			Nox_video_setFullScreen(0)
+		case 341:
+			Sub_4AA9C0()
+			anim := optionsAnimation
+			anim.FncDoneOutPtr = shellOptionsIDs.keyboardOut
+			anim.Func13Ptr = inputBindingIDs.shellEntry
+		case 361:
+			if Sub_453070() == 1 {
+				Sub_453050()
+			} else {
+				setAudioEffectsEnabled(1)
+			}
+		case 362:
+			if Sub_44D990() == 1 {
+				Sub_44D960()
+			} else {
+				enableDialogVolume()
+			}
+		case 363:
+			if Sub_43DC30() == 1 {
+				Sub_43DC00()
+			} else {
+				enableMusicVolume()
+				music := clientAudioStorage.music_timer
+				value := *(*uint32)(unsafe.Add(music, 4))
+				(*timer.Timer)(music).SetRaw(value >> 16)
+			}
+		}
+		Nox_xxx_clientPlaySoundSpecial_452D80(921, 100)
+		return 1
+	case 16393, 16396:
+		id := int32(sender.ID())
+		if event == 16396 && id != 351 && id != 352 {
+			return 0
+		}
+		var active *gui.Window
+		if event == 16393 {
+			active = GetClient().Cli().GUI.WinYYY
+		}
+		value := int32(arg)
+		switch id {
+		case 351:
+			(*timer.Timer)(clientAudioStorage.effects_timer).SetRaw(uint32(value))
+			if active != nil && active.Parent() == sender {
+				return 0
+			}
+			if arg != 0 {
+				if Sub_453070() == 0 {
+					game3IngameOptionsToggle(optionsAudioChecks[0])
+				}
+				Nox_xxx_clientPlaySoundSpecial_452D80(768, 100)
+			} else if Sub_453070() == 1 {
+				game3IngameOptionsToggle(optionsAudioChecks[0])
+			}
+		case 352:
+			(*timer.Timer)(audioPointers.dialogTimer).SetRaw(uint32(value))
+			if arg != 0 {
+				if Sub_44D990() == 0 {
+					game3IngameOptionsToggle(optionsAudioChecks[1])
+				}
+				optionsDialogCycleNative4AA650()
+			} else if Sub_44D990() == 1 {
+				game3IngameOptionsToggle(optionsAudioChecks[1])
+			}
+		case 353:
+			(*timer.Timer)(clientAudioStorage.music_timer).SetRaw(uint32(value))
+			if (arg != 0 && Sub_43DC30() == 0) || (arg == 0 && Sub_43DC30() == 1) {
+				game3IngameOptionsToggle(optionsAudioChecks[2])
+			}
+		case 316:
+			Nox_video_setGammaSlider(int(value))
+		case 318:
+			GetClient().SetSensitivity(float32(math.Pow(10, float64(float32(value)/50-1))))
+		}
+	}
+	return 0
+}
+
+func shellOptionsKeyboardOut() int32 {
+	done := optionsAnimation.Func13Ptr
+	optionsAnimation.Free()
+	if GetClient().Cli().GUI.OwnsWindow(optionsRoot) {
+		optionsRoot.Destroy()
+	}
+	optionsAnimation = nil
+	optionsRoot = nil
+	clear(optionsAudioChecks[:])
+	gui.CallAnimationProc(done)
+	return 1
+}

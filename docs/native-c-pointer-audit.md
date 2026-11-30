@@ -5267,6 +5267,10 @@ The live disconnect GUI uses typed Go window state, registered callbacks, legacy
 
 The in-game and shell input panels retain their separate native callbacks, signed row counts, fixed UTF-16 buffers, keyboard capture and focus restoration. Strict native tests passed for parser status, raw event payloads, callbacks and queued capture input. The installed-game lifecycle opened and closed the shell keyboard panel twice.
 
+### Main menu options navigation
+
+Shared Go owns the original options constructor, animation callbacks, video and audio dispatch, and keyboard setup handoff. The retained callback traces and window tests passed with strict pointer checking. Real mouse and Escape navigation returned to the expected shell states and cleared the native root and animation after exit.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

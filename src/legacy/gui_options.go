@@ -11,8 +11,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/strman"
-
-	"github.com/opennox/opennox/v1/client/gui"
 )
 
 var (
@@ -75,10 +73,6 @@ func Sub_4CBD30() {
 
 func Sub_430AA0(v int) {
 	sub_430AA0(C.int(v))
-}
-
-func Get_dword_5d4594_1309720() *gui.Window {
-	return asWindow(optionsRoot)
 }
 
 func OptionsInGameProc4ADF30() unsafe.Pointer { return C.nox_xxx_windowOptionsProc_4ADF30 }

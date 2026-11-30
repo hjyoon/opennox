@@ -5745,7 +5745,7 @@ The typed implementation preserves the four DWORD keys and the native callback a
 
 ### Quest statistics column owners and packet values
 
-The Go column owner retains the 11 native-width slots, original player scores and real armor and session data. The strict Quest report fields and packet tests passed.
+The Go column owner retains the 11 native-width slots, original player scores, classes, network addresses and session times. The strict Quest report fields and packet tests passed.
 
 ### Session statistics startup and report finalization
 
@@ -5821,7 +5821,7 @@ The typed offer state preserves item modifiers, network codes, prices, per-cell 
 
 ### Trade session inputs and packets
 
-The client uses Go callbacks for start, reset, confirmation, dragging, and cancellation while retaining the native callback addresses and packet layouts. Strict trade tests passed. Two installed peers exchanged live offers and verified slot reset on close.
+The client uses Go callbacks for start, reset, confirmation, dragging, and cancellation while retaining the native callback addresses and packet layouts. Strict trade tests passed. The installed client replayed peer offer packets and verified slot reset on close.
 
 ### Trade window and drag preview lifetime
 
@@ -5857,7 +5857,7 @@ The typed handlers preserve score and death fields, treasure timestamps, signed 
 
 ### Gameplay Escape dispatch order
 
-The shared dispatcher preserves drag, chat, modal, shop, book and console handling order and retains each return and short-circuit rule. Strict Escape and options tests passed. The installed objective-mode run opened Escape and returned cleanly to the game.
+The shared dispatcher preserves drag, chat, modal, shop, book and console handling order and retains each return and short-circuit rule. Strict Escape and options tests passed. The installed King of the Realm run opened Escape, entered observer mode and replicated the dropped crown.
 
 ### Signed visibility edge offsets
 

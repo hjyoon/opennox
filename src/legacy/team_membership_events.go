@@ -147,3 +147,16 @@ func changeTeam4196D0(member *server.ObjectTeam, team *server.Team, code uint32,
 	}
 	return 1
 }
+
+func setTeamLessons(team *server.Team, lessons int32) {
+	if team == nil {
+		return
+	}
+	team.Lessons = lessons
+	if noxflags.HasGame(noxflags.GameHost) {
+		packet := [10]byte{byte(netmsg.MSG_TEAM_MSG), 8}
+		binary.LittleEndian.PutUint32(packet[2:], uint32(team.IDVal))
+		binary.LittleEndian.PutUint32(packet[6:], uint32(lessons))
+		sendTeamMembershipPacket(packet[:])
+	}
+}

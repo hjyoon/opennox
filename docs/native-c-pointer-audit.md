@@ -5847,6 +5847,10 @@ The client builds the original Shop.wnd, draws the stock and portrait in Go, pre
 
 The shared decoder retains the original subtype sizes, signed prices, title bytes and modifier payloads. Strict shop and trade tests passed. Actual vendor traffic completed purchase, sale and repair, and the peer trade packet replay through the installed client verified offer rendering, stacked removal and teardown.
 
+### Client team messages and roster updates
+
+The typed decoder retains variable packet lengths, team IDs, roster order, legacy name words, membership changes and outgoing lessons bytes. Strict membership and packet tests passed. Installed play verified CTF flags, FlagBall team joins and scoring, and King of the Realm state.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

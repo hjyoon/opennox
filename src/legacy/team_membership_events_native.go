@@ -11,12 +11,8 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
 
-	"github.com/opennox/libs/noxnet/netmsg"
-
-	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -38,16 +34,7 @@ func sub_418E40(team *C.nox_team_t, value *C.nox_object_team_t) *C.nox_object_te
 
 //export nox_xxx_netChangeTeamID_419090
 func nox_xxx_netChangeTeamID_419090(team *C.nox_team_t, lessons C.int) {
-	if team == nil {
-		return
-	}
-	team.lessons = lessons
-	if noxflags.HasGame(noxflags.GameHost) {
-		packet := [10]byte{byte(netmsg.MSG_TEAM_MSG), 8}
-		binary.LittleEndian.PutUint32(packet[2:], uint32(team.field_57))
-		binary.LittleEndian.PutUint32(packet[6:], uint32(lessons))
-		sendTeamMembershipPacket(packet[:])
-	}
+	setTeamLessons(asTeam(team), int32(lessons))
 }
 
 //export nox_xxx_netChangeTeamMb_419570

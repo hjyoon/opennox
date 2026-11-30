@@ -9,8 +9,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -19,41 +17,5 @@ func nox_xxx_shopCancelSession_510DC0(ptr unsafe.Pointer) {
 	Nox_xxx_shopCancelSession_510DC0((*server.TradeSession)(ptr))
 }
 
-func cancelPE32TradeSession(session *server.TradeSession) {
-	ptr := unsafe.Pointer(session)
-	if cgoABIPointerSize != 4 || !alloc.AsClass(legacyTradePools.sessions).HasActiveObject(ptr) {
-		return
-	}
-	if session.Field16 != 0 {
-		nox_xxx_shopExit_50F4C0(ptr)
-	} else {
-		sub_50F3A0(ptr)
-	}
-}
-
-// questShopSessionSlotPE32 is used only when a native pointer fits the legacy slot.
-func questShopSessionSlotPE32(index int) *unsafe.Pointer {
-	return memmap.PtrPtr(0x5D4594, 2386364+4*uintptr(index))
-}
-
 //export sub_510E20
-func sub_510E20(playerIndex C.int) {
-	index := int(playerIndex)
-	if index < 0 || index >= 32 {
-		return
-	}
-	cleared := false
-	if GetServer != nil {
-		if srv := GetServer(); srv != nil {
-			cleared = srv.ClearQuestShopSessionNative510E20(index)
-		}
-	}
-	if cgoABIPointerSize != 4 {
-		return
-	}
-	slot := questShopSessionSlotPE32(index)
-	if !cleared {
-		sub_510000(*slot)
-	}
-	*slot = nil
-}
+func sub_510E20(playerIndex C.int) { Sub_510E20(int(playerIndex)) }

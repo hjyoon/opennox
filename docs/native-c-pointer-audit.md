@@ -5311,6 +5311,10 @@ Typed Go owners share the same equipment heads, active windows, drag pointer and
 
 The typed dialog preserves the viewport, images, controls, numeric bounds and native callback argument order. Strict native tests passed for the stock drawer, payload and high-address pointers. The installed-game comparison matched all three frames through increment, cancel and confirm. Cancel kept three potions and confirm left one on both client and server. The checked-in hosted frame references differ from the pre-port installed-asset baseline.
 
+### Trade release and quest cache
+
+The shared runtime preserves the stock release order, active allocator checks, quest cache clearing and the PE32 compatibility pools. The original release-order and native session, ownership and cache tests passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

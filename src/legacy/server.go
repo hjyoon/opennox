@@ -158,10 +158,6 @@ func Sub_50D7E0() {
 	C.sub_50D7E0()
 }
 
-func Sub_510E20(playerIndex int) {
-	C.sub_510E20(C.int(playerIndex))
-}
-
 const tileDefNativeSize = 60 + (cgoABIPointerSize - 4)
 
 var _ = [1]struct{}{}[tileDefNativeSize-unsafe.Sizeof(server.TileDef{})]

@@ -13,8 +13,7 @@ import (
 
 //export sub_50F3A0
 func sub_50F3A0(ptr unsafe.Pointer) {
-	rt := game4TradeRuntime()
-	rt.world.CancelP2PTradeNative50F3A0((*server.TradeSession)(ptr), rt.p2p())
+	cancelP2PTrade50F3A0((*server.TradeSession)(ptr))
 }
 
 //export sub_50F7F0

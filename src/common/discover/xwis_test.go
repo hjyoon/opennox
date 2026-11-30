@@ -1,10 +1,51 @@
 package discover
 
 import (
+	"context"
+	"errors"
 	"testing"
+	"time"
 
 	"github.com/opennox/xwis"
 )
+
+func TestListWestwoodRoomsKeepsPendingReplyAliveOnCancel(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	started := make(chan context.Context, 1)
+	reply := make(chan struct{})
+	defer close(reply)
+	finished := make(chan error, 1)
+	go func() {
+		_, err := listWestwoodRooms(ctx, func(work context.Context) ([]xwis.Room, error) {
+			started <- work
+			select {
+			case <-work.Done():
+				return nil, work.Err()
+			case <-reply:
+				return nil, nil
+			}
+		})
+		finished <- err
+	}()
+	select {
+	case <-ctx.Done():
+		t.Fatal("relay request did not start")
+	case work := <-started:
+		cancel()
+		select {
+		case err := <-finished:
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("caller error = %v, want canceled", err)
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatal("caller kept waiting for the reply after canceling")
+		}
+		if err := work.Err(); err != nil {
+			t.Errorf("relay request ended before receiving the reply: %v", err)
+		}
+	}
+}
 
 func TestXWISRoomHostName(t *testing.T) {
 	for _, tc := range []struct {

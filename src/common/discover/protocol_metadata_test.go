@@ -219,6 +219,41 @@ func TestDiscoveryProtocolSurvivesAllPingMergePaths(t *testing.T) {
 	}
 }
 
+func TestListServersKeepsRoomHostAcrossDuplicateSources(t *testing.T) {
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	for _, first := range []string{"lobby", "xwis"} {
+		t.Run(first+" first", func(t *testing.T) {
+			const version = 0x0001039a
+			addr, local := discoveryProtocolResponder(t, version)
+			preferred := discoveryLobbyRecord(addr)
+			preferred.Source = "lobby"
+			room := preferred
+			room.Name, room.Source, room.HostName, room.Priority = "Room title", "xwis", "RoomOwner", priorityXWIS
+			ordered := []Server{preferred, room}
+			if first == room.Source {
+				ordered[0], ordered[1] = ordered[1], ordered[0]
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			defer cancel()
+			servers, err := listServersWith(ctx, log, local, func(_ context.Context, _ *slog.Logger, emit ServerFunc) error {
+				for _, srv := range ordered {
+					if err := emit(srv); err != nil {
+						return err
+					}
+				}
+				return nil
+			})
+			if err != nil || len(servers) != 1 {
+				t.Fatalf("server list = %+v, err = %v", servers, err)
+			}
+			requireDiscoveryLobbyPreserved(t, servers[0], preferred, version)
+			if got := servers[0].HostName; got != room.HostName {
+				t.Errorf("host name = %q, want %q", got, room.HostName)
+			}
+		})
+	}
+}
+
 func TestMergeInfoPreservesLiveQuestStage(t *testing.T) {
 	listed := lobby.Game{Mode: lobby.ModeQuest, Quest: &lobby.QuestInfo{Stage: 2}}
 	reply := &lobby.Game{Mode: lobby.ModeQuest, Quest: &lobby.QuestInfo{Stage: 9}}

@@ -102,6 +102,7 @@ type noxWorldNativeState struct {
 	results    chan noxWorldDiscoveryResult
 	cancel     context.CancelFunc
 	discover   noxWorldDiscoverFunc
+	online     bool
 	onJoin     func(discover.Server) error
 	onHost     func(bool) error
 
@@ -271,7 +272,7 @@ type noxWorldInfoLine struct {
 	color int
 }
 
-func noxWorldServerInfoLines(row noxWorldServerRow, localize func(string) string) []noxWorldInfoLine {
+func noxWorldServerInfoLines(row noxWorldServerRow, online bool, localize func(string) string) []noxWorldInfoLine {
 	// GAME.EXE 4394D0 draws the details separately from the list columns.
 	srv := row.server
 	flags := noxflags.GameFlag(gameModeToFlags(srv.Mode))
@@ -281,11 +282,10 @@ func noxWorldServerInfoLines(row noxWorldServerRow, localize func(string) string
 		mapName = info.MapName
 	}
 
+	endpoint, _ := noxWorldServerEndpoint(srv)
 	name := row.name
-	if srv.Name == "" {
-		if endpoint, err := noxWorldServerEndpoint(srv); err == nil {
-			name = endpoint.String()
-		}
+	if srv.Name == "" && endpoint.IsValid() {
+		name = endpoint.String()
 	}
 	ping := row.ping
 	if row.pingValue == 9999 {
@@ -302,6 +302,8 @@ func noxWorldServerInfoLines(row noxWorldServerRow, localize func(string) string
 	field("Name", name)
 	if srv.HostName != "" {
 		field("GameHost", srv.HostName)
+	} else if online && endpoint.IsValid() {
+		field("GameHost", endpoint.String())
 	}
 	field("Ping", ping)
 	field("GameType", localize(legacy.WOLGameModeStringID(flags)))
@@ -574,7 +576,7 @@ func (st *noxWorldNativeState) selectServer(ind int, pos image.Point) error {
 	st.selected = ind
 	if st.infoList != nil {
 		st.infoList.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-		for _, line := range noxWorldServerInfoLines(row, noxWorldLocalizedString) {
+		for _, line := range noxWorldServerInfoLines(row, st.online, noxWorldLocalizedString) {
 			gui.AddScrollListBoxLineColor(st.infoList, line.text, line.color)
 		}
 		if info := row.server.FilterInfo; info != nil && noxflags.GameFlag(info.Flags).Has(noxflags.GameOnline) {
@@ -893,8 +895,14 @@ func noxGameShowGameSelNative() int {
 		winNoxWorld = nil
 		return 0
 	}
-	if !noxServer.Announce {
+	noxWorldNative.online = noxServer.Announce
+	if !noxWorldNative.online {
 		noxWorldNative.discover = discover.ListLANServers
+	} else if lobby := winWestwoodLobby; lobby != nil && lobby.client != nil {
+		listRooms := lobby.client.ListRooms
+		noxWorldNative.discover = func(ctx context.Context, log *slog.Logger) ([]discover.Server, error) {
+			return discover.ListWestwoodServers(ctx, log, listRooms)
+		}
 	}
 	noxWorldClearSelectedServer()
 	if err := nox_xxx_createSocketLocal(0); err != nil {

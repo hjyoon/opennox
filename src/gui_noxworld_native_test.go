@@ -433,7 +433,7 @@ func TestNoxWorldServerInfoPopupMatchesLegacyPlacementAndCoreFields(t *testing.T
 			Quest: &lobby.QuestInfo{Stage: 9},
 		}},
 	}
-	got := noxWorldServerInfoLines(row, noxWorldTestLocalize)
+	got := noxWorldServerInfoLines(row, false, noxWorldTestLocalize)
 	want := []noxWorldInfoLine{
 		{"[Name]", 14}, {"quest-server", -1}, {"", -1},
 		{"[Ping]", 14}, {"31", -1}, {"", -1},
@@ -456,10 +456,28 @@ func TestNoxWorldServerInfoShowsXWISHostBetweenNameAndPing(t *testing.T) {
 			Game: lobby.Game{Name: "Friendly match"},
 		},
 	}
-	lines := noxWorldServerInfoLines(row, noxWorldTestLocalize)
+	lines := noxWorldServerInfoLines(row, true, noxWorldTestLocalize)
 	want := []noxWorldInfoLine{
 		{"[Name]", 14}, {"Friendly match", -1}, {"", -1},
 		{"[GameHost]", 14}, {"Westwood", -1}, {"", -1},
+		{"[Ping]", 14}, {"--", -1},
+	}
+	if len(lines) < len(want) || !slices.Equal(lines[:len(want)], want) {
+		t.Errorf("info lines = %+v, want prefix %+v", lines, want)
+	}
+}
+
+func TestNoxWorldServerInfoShowsAddressForOnlineHostWithoutAccount(t *testing.T) {
+	rows := noxWorldServerRows([]discover.Server{{
+		Source: "lobby",
+		Game: lobby.Game{
+			Name: "Friendly match", Address: "192.0.2.10", Port: 18590,
+		},
+	}}, noxWorldTestLocalize)
+	lines := noxWorldServerInfoLines(rows[0], true, noxWorldTestLocalize)
+	want := []noxWorldInfoLine{
+		{"[Name]", 14}, {"Friendly match", -1}, {"", -1},
+		{"[GameHost]", 14}, {"192.0.2.10:18590", -1}, {"", -1},
 		{"[Ping]", 14}, {"--", -1},
 	}
 	if len(lines) < len(want) || !slices.Equal(lines[:len(want)], want) {
@@ -481,7 +499,7 @@ func TestNoxWorldServerInfoUsesAdvertisedSettings(t *testing.T) {
 			MapName: "WIZ01A", Resolution: 0x81,
 		},
 	}}, noxWorldTestLocalize)[0]
-	got := noxWorldServerInfoLines(row, noxWorldTestLocalize)
+	got := noxWorldServerInfoLines(row, false, noxWorldTestLocalize)
 	want := []noxWorldInfoLine{
 		{"[Name]", 14}, {endpoint + ":18590", -1}, {"", -1},
 		{"[Ping]", 14}, {"--", -1}, {"", -1},

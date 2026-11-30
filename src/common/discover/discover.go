@@ -112,6 +112,7 @@ func serversWith(ctx context.Context, log *slog.Logger, out chan<- Server, list 
 }
 
 type ServerFunc func(s Server) error
+type eachServerFunc func(context.Context, *slog.Logger, ServerFunc) error
 
 // EachServer discovers Nox servers and calls fnc for each of them sequentially.
 // It will not ping the servers additionally. See PingEachServer.
@@ -256,16 +257,20 @@ func eachServerWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn, fnc 
 }
 
 func ListServers(ctx context.Context, log *slog.Logger) ([]Server, error) {
+	return listServers(ctx, log, EachServer)
+}
+
+func listServers(ctx context.Context, log *slog.Logger, each eachServerFunc) ([]Server, error) {
 	l, err := net.ListenUDP("udp4", &net.UDPAddr{IP: nil, Port: 0})
 	if err != nil {
 		return nil, err
 	}
 	defer l.Close()
-	return listServersWith(ctx, log, l)
+	return listServersWith(ctx, log, l, each)
 }
 
 func ListServersWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn) ([]Server, error) {
-	return listServersWith(ctx, log, pc)
+	return listServersWith(ctx, log, pc, EachServer)
 }
 
 func (a Server) key() serverKey {
@@ -277,7 +282,7 @@ type serverKey struct {
 	Port int
 }
 
-func listServersWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn) ([]Server, error) {
+func listServersWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn, each eachServerFunc) ([]Server, error) {
 	if _, ok := ctx.Deadline(); !ok {
 		var cancel func()
 		ctx, cancel = context.WithTimeout(ctx, discoverTimeout)
@@ -351,7 +356,7 @@ func listServersWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn) ([]
 			}
 		}
 	}()
-	err := EachServer(ctx, log, func(s Server) error {
+	err := each(ctx, log, func(s Server) error {
 		key := s.key()
 
 		seenMu.Lock()
@@ -359,7 +364,12 @@ func listServersWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn) ([]
 		if !ok {
 			seen[key] = &s
 		} else if s.Priority < s2.Priority {
+			if s.HostName == "" {
+				s.HostName = s2.HostName
+			}
 			*s2 = s
+		} else if s2.HostName == "" {
+			s2.HostName = s.HostName
 		}
 		seenMu.Unlock()
 		if !ok {

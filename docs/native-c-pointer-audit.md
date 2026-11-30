@@ -5583,6 +5583,10 @@ The shared path retains full-width window owners, UTF-16 lookup and updates, and
 
 The typed list keeps the original native name offset, code, allocation and removal order. Strict native roster layout and ownership cases passed. The installed Players, Access, General and Game screens matched the preceding build byte for byte.
 
+### Server roster teams and player colors
+
+The typed refresh preserves team indices, name matching, flag suffixes, roster palette slots and host filtering. Native team, roster and palette fixtures passed. The installed game displayed the same roster and tab images.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

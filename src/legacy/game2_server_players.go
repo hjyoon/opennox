@@ -12,6 +12,10 @@ import (
 var serverPlayersState = (*C.nox_gui_server_players_state)(unsafe.Pointer(serverRoster))
 
 var (
+	_ [C.sizeof_nox_gui_server_team_entry]byte                        = [unsafe.Sizeof(serverRosterTeamEntry{})]byte{}
+	_ [unsafe.Offsetof(C.nox_gui_server_team_entry{}.name)]byte       = [unsafe.Offsetof(serverRosterTeamEntry{}.name)]byte{}
+	_ [unsafe.Offsetof(C.nox_gui_server_team_entry{}.team_id)]byte    = [unsafe.Offsetof(serverRosterTeamEntry{}.id)]byte{}
+	_ [unsafe.Offsetof(C.nox_gui_server_team_entry{}.def_ind)]byte    = [unsafe.Offsetof(serverRosterTeamEntry{}.defaultIndex)]byte{}
 	_ [C.sizeof_nox_gui_server_player_entry]byte                      = [unsafe.Sizeof(serverRosterPlayerEntry{})]byte{}
 	_ [unsafe.Offsetof(C.nox_gui_server_player_entry{}.name)]byte     = [unsafe.Offsetof(serverRosterPlayerEntry{}.name)]byte{}
 	_ [unsafe.Offsetof(C.nox_gui_server_player_entry{}.net_code)]byte = [unsafe.Offsetof(serverRosterPlayerEntry{}.netCode)]byte{}
@@ -33,38 +37,7 @@ func g2ServerClearList(head *C.nox_list_item_t) {
 }
 
 //export sub_456500
-func sub_456500() C.int {
-	root := serverSharedWindows.players
-	if root == nil {
-		return 0
-	}
-	players, teams := g2ServerChild(root, 10501), g2ServerChild(root, 10502)
-	if players == nil || teams == nil {
-		return 0
-	}
-	g2ServerEvent(players, 16399, 0, 0)
-	g2ServerEvent(teams, 16399, 0, 0)
-	g2ServerClearList(&serverPlayersState.players)
-	g2ServerClearList(&serverPlayersState.teams)
-	g2ServerEnabled(serverSharedWindows.remove_team, false)
-	g2ServerEnabled(serverSharedWindows.rename_team, false)
-	for team := C.nox_server_teamFirst_418B10(); team != nil; team = C.nox_server_teamNext_418B60(team) {
-		C.sub_457230(&team.name[0])
-	}
-	for player := C.nox_common_playerInfoGetFirst_416EA0(); player != nil; player = C.nox_common_playerInfoGetNext_416EE0(player) {
-		if player.playerInd == 31 && g2ServerEngine(C.NOX_ENGINE_FLAG_DISABLE_GRAPHICS_RENDERING) {
-			continue
-		}
-		sub_457140(C.int(player.netCode), &player.name_final[0])
-		value := C.nox_xxx_objGetTeamByNetCode_418C80(C.int(player.netCode))
-		if value != nil && C.nox_xxx_servObjectHasTeam_419130(value) != 0 {
-			sub_4571A0(C.int(player.netCode), C.int(value.id))
-		}
-	}
-	visible := !g2ServerGame(4096)
-	g2ServerEnabled(players, visible)
-	return g2ServerEnabled(teams, visible)
-}
+func sub_456500() C.int { return C.int(refreshServerRoster()) }
 
 //export sub_456640
 func sub_456640(w *C.nox_window, d *C.nox_window_data) C.int {
@@ -172,130 +145,28 @@ func sub_456E40(id, remove C.int) C.int {
 
 //export sub_456EA0
 func sub_456EA0(name *C.wchar2_t) C.int {
-	root := serverSharedWindows.players
-	if root == nil {
-		return 0
-	}
-	w := g2ServerChild(root, 10502)
-	if w == nil {
-		return 0
-	}
-	i := sub_456F10(name, 1)
-	if i >= 0 {
-		g2ServerEvent(w, 16404, 0, 0)
-		g2ServerEvent(w, 16398, uintptr(i), 0)
-	}
-	return sub_456500()
+	return C.int(removeServerRosterTeam((*uint16)(unsafe.Pointer(name))))
 }
 
 //export sub_456F10
 func sub_456F10(name *C.wchar2_t, remove C.int) C.int {
-	if name == nil {
-		return -1
-	}
-	i := 0
-	for p := g2ServerFirst(&serverPlayersState.teams); p != nil; p = g2ServerNext(p) {
-		entry := (*C.nox_gui_server_team_entry)(p)
-		if _nox_wcsicmp(&entry.name[0], name) == 0 {
-			if remove != 0 {
-				accessListNativeRemove416720((*accessListNode416720)(p))
-				g2ServerRelease(p)
-			}
-			return C.int(i)
-		}
-		i++
-	}
-	return -1
+	return C.int(findServerRosterTeam((*uint16)(unsafe.Pointer(name)), remove != 0))
 }
 
 //export sub_456FA0
-func sub_456FA0() C.int {
-	if serverSharedWindows.players == nil {
-		return 0
-	}
-	g2ServerClearList(&serverPlayersState.teams)
-	g2ServerEnabled(serverSharedWindows.remove_team, false)
-	g2ServerEnabled(serverSharedWindows.rename_team, false)
-	return sub_456500()
-}
+func sub_456FA0() C.int { return C.int(resetServerRosterTeams()) }
 
 //export sub_457120
-func sub_457120(team *C.nox_team_t) C.uchar {
-	if team == nil {
-		return 3
-	}
-	return C.uchar(*(*byte)(g2ServerMemOff(0x587000, 128968+8*uintptr(team.def_ind%10))))
-}
+func sub_457120(team *C.nox_team_t) C.uchar { return C.uchar(serverRosterTeamColor(asTeam(team))) }
 
 //export sub_457140
 func sub_457140(id C.int, name *C.wchar2_t) C.int {
 	return C.int(addServerRosterPlayer(uint32(id), (*uint16)(unsafe.Pointer(name))))
 }
-func g2ServerPlayerColor(index int) uint32 {
-	switch index {
-	case 0:
-		return uint32(renderPalette.black)
-	case 1:
-		return *(*uint32)(g2ServerMemOff(0x852978, 4))
-	case 2:
-		return *(*uint32)(g2ServerMemOff(0x85B3FC, 956))
-	case 3:
-		return *g2ServerWord(2597996)
-	case 4:
-		return uint32(renderPalette.white)
-	case 5:
-		return uint32(renderPalette.violet)
-	case 6:
-		return *(*uint32)(g2ServerMemOff(0x85B3FC, 940))
-	case 7:
-		return uint32(renderPalette.red)
-	case 8:
-		return *(*uint32)(g2ServerMemOff(0x85B3FC, 984))
-	case 9:
-		return uint32(worldWordStorage.local_player_color)
-	case 10:
-		return uint32(renderPalette.green)
-	case 11:
-		return *(*uint32)(g2ServerMemOff(0x85B3FC, 944))
-	case 12:
-		return uint32(renderPalette.cyan)
-	case 13:
-		return uint32(renderPalette.blue)
-	case 14:
-		return uint32(renderPalette.orange)
-	case 15:
-		return uint32(renderPalette.yellow)
-	case 16:
-		return *(*uint32)(g2ServerMemOff(0x852978, 0))
-	default:
-		return *g2ServerWord(2597996)
-	}
-}
 
 //export sub_4571A0
 func sub_4571A0(playerID, teamID C.int) C.int {
-	root := serverSharedWindows.players
-	if root == nil {
-		return 0
-	}
-	w := g2ServerChild(root, 10501)
-	d := g2ServerList(w)
-	i := int(sub_456E40(playerID, 0))
-	if d == nil || d.Items == nil || i < 0 || i >= int(d.Field_11_0) {
-		return 0
-	}
-	color := 3
-	if teamID != 0 {
-		for p := g2ServerFirst(&serverPlayersState.teams); p != nil; p = g2ServerNext(p) {
-			team := (*C.nox_gui_server_team_entry)(p)
-			if uint32(team.team_id) == uint32(teamID) {
-				color = int(team.color)
-				break
-			}
-		}
-	}
-	g2ServerItems(d)[i].Field_129 = g2ServerPlayerColor(color)
-	return 1
+	return C.int(colorServerRosterPlayer(uint32(playerID), uint32(teamID)))
 }
 
 //export sub_457350

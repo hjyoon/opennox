@@ -40,17 +40,7 @@ func sub_418A10() *nox_team_t {
 
 //export sub_418A40
 func sub_418A40(name *wchar2_t) *nox_team_t {
-	if name == nil {
-		return nil
-	}
-	teams := &GetServer().S().Teams
-	for team := teams.First(); team != nil; team = teams.Next(team) {
-		record := (*nox_team_t)(team.C())
-		if C._nox_wcsicmp(&record.name[0], name) == 0 {
-			return record
-		}
-	}
-	return nil
+	return (*nox_team_t)(serverRosterTeamByName((*uint16)(unsafe.Pointer(name))).C())
 }
 
 //export sub_418A80

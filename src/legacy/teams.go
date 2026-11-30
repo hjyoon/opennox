@@ -132,9 +132,3 @@ func sub_418F20(t *nox_team_t, a2_cgo int32) {
 	a2 := int(a2_cgo)
 	GetServer().TeamRemove(asTeam(t), a2 != 0)
 }
-func Sub_456FA0() {
-	C.sub_456FA0()
-}
-func Sub_456EA0(name string) {
-	C.sub_456EA0(internWStr(name))
-}

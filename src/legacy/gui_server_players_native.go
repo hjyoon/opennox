@@ -14,8 +14,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const serverPlayersStringsFile = "C:\\NoxPost\\src\\client\\Gui\\ServOpts\\playrlst.c"
-
 func attachServerListScrollbar(root, list *nox_window, thumbID, upID, downID int32, slider, lit unsafe.Pointer) {
 	if root == nil || list == nil {
 		return
@@ -246,30 +244,5 @@ func sub_457010(team *C.nox_team_t, name *C.wchar2_t) C.int {
 
 //export sub_457230
 func sub_457230(name *C.wchar2_t) C.uintptr_t {
-	root := serverSharedWindows.players
-	if root == nil || name == nil {
-		return 0
-	}
-	teams := nox_xxx_wndGetChildByID_46B0C0(root, 10502)
-	if teams == nil {
-		return 0
-	}
-	team := sub_418A40(name)
-	if team == nil {
-		return 0
-	}
-	entry := (*C.nox_gui_server_team_entry)(C.calloc(1, C.size_t(unsafe.Sizeof(C.nox_gui_server_team_entry{}))))
-	if entry == nil {
-		return 0
-	}
-	entry.team_id = C.uint32_t(team.field_57)
-	entry.def_ind = C.uint32_t(team.def_ind)
-	entry.color = C.uint8_t(sub_457120(team))
-	sub_425770(unsafe.Pointer(&entry.list))
-	nox_common_list_append_4258E0(&serverPlayersState.teams, &entry.list)
-	copyWideString(&entry.name[0], name)
-
-	var line [56]C.wchar2_t
-	serverRosterTeamTitle(&line[0], name, team, sub_4165B0(), 893)
-	return C.uintptr_t(g2ServerText(teams, 16397, unsafe.Pointer(&line[0]), uintptr(entry.color)))
+	return C.uintptr_t(addServerRosterTeam((*uint16)(unsafe.Pointer(name))))
 }

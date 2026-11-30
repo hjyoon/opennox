@@ -191,20 +191,13 @@ func sub_4417E0(dst *wchar2_t, name *C.nox_cgo_const_char) {
 
 //export sub_445450
 func sub_445450() *wchar2_t {
-	var result *wchar2_t
-	for i := uintptr(0); i < 3; i++ {
-		dst := (*wchar2_t)(game1CenterMemory(0x5D4594, 823804+644*i))
-		src := (*wchar2_t)(game1CenterMemory(0x5D4594, 825740))
-		if h := game1SplitTestHooks; h != nil && h.CopyText != nil {
-			result = h.CopyText(dst, src)
-		} else {
-			result = copyWideString(dst, src)
+	copyText := copyCenterMessage
+	if h := game1SplitTestHooks; h != nil && h.CopyText != nil {
+		copyText = func(dst, src *uint16) *uint16 {
+			return (*uint16)(unsafe.Pointer(h.CopyText((*wchar2_t)(unsafe.Pointer(dst)), (*wchar2_t)(unsafe.Pointer(src)))))
 		}
-		*(*uint32)(game1CenterMemory(0x5D4594, 824440+644*i)) = 0
-		*(*byte)(game1CenterMemory(0x5D4594, 824444+644*i)) = 0
 	}
-	clientItemStorage.center_message_index = 0
-	return result
+	return (*wchar2_t)(unsafe.Pointer(resetCenterMessages445450(game1CenterMemory, copyText)))
 }
 
 //export nox_xxx_drawMessageLines_445530

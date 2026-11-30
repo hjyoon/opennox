@@ -348,9 +348,6 @@ func Sub_43B630() {
 func Sub_49FF20() {
 	sub_49FF20()
 }
-func Sub_445450() {
-	C.sub_445450()
-}
 
 func Nox_xxx_cliPrepareGameplay1_460E60() int {
 	return int(nox_xxx_cliPrepareGameplay1_460E60())

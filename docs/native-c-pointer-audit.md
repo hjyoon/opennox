@@ -5563,6 +5563,10 @@ The observer reads the same typed live player and guide window state. The strict
 
 The shop grid retains native stride and offsets, row-first lookup, stable cell addresses, and stock and dialog reset order. Strict shop tests passed, and the installed game opened the real shop after closing the field guide.
 
+### Center message storage and UTF-16 reset
+
+The shared queue reset preserves original UTF-16 copying, all byte and word offsets and the native returned pointer. The retained original and public ABI matched across 405 strict clear cases.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

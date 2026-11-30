@@ -5551,6 +5551,10 @@ The shared entry points retain signed coordinate and lifetime widths, raw byte p
 
 The Go callback preserves signed inclusive dropdown bounds, Escape press handling, and sibling tab order. The strict native suite and installed server option and objective mode scenarios passed.
 
+### General server controls and connection dropdown
+
+The shared UI preserves native callback identities, connection list bounds, rate selection, and settings writes. Strict pointer tests passed. The installed host opened the general and advanced controls and verified the rate and mode.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

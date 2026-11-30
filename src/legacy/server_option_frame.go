@@ -1,6 +1,8 @@
 package legacy
 
 import (
+	"image"
+
 	"github.com/opennox/libs/client/keybind"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -11,17 +13,21 @@ func drawServerOptionsFrame(win *gui.Window, _ *gui.WindowData) int {
 	mouse := cli.GetMousePos()
 	pos, size := win.GlobalPos(), win.Size()
 	cli.R2().DrawRectFilledAlpha(int(int32(pos.X)), int(int32(pos.Y)+25), int(int32(size.X)), int(int32(size.Y)-25))
-	modes := serverOptionChild(serverWindows.options, 10120)
-	if modes != nil && !modes.GetFlags().IsHidden() {
-		pos, size := modes.GlobalPos(), modes.Size()
-		x, y := int32(mouse.X), int32(mouse.Y)
-		left, top := int32(pos.X), int32(pos.Y)
-		if x < left || x > left+int32(size.X) || y < top || y > top+int32(size.Y) {
-			modes.Capture(false)
-			modes.SetHidden(true)
-		}
-	}
+	dismissServerOptionListOutside(serverOptionChild(serverWindows.options, 10120), mouse)
 	return 1
+}
+
+func dismissServerOptionListOutside(list *gui.Window, mouse image.Point) {
+	if list == nil || list.GetFlags().IsHidden() {
+		return
+	}
+	pos, size := list.GlobalPos(), list.Size()
+	x, y := int32(mouse.X), int32(mouse.Y)
+	left, top := int32(pos.X), int32(pos.Y)
+	if x < left || x > left+int32(size.X) || y < top || y > top+int32(size.Y) {
+		list.Capture(false)
+		list.SetHidden(true)
+	}
 }
 
 func serverOptionWindowKey(event int, key, state uintptr) int {

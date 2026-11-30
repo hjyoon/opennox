@@ -5639,6 +5639,10 @@ The shared filter preserves class and title rows, callback ordering, FlagBall an
 
 The Go panel retains filename searches and exclusions, narrow title bytes, and save, load and removal actions. Native rule tests passed. Replacing the same seeded rule in the installed game produced identical output bytes and screen captures.
 
+### Advanced server window and filter lifetime
+
+The typed advanced flow preserves focus, modal order, native callback identities, filter masks and selection pages. All five installed rules and filter screen comparisons passed.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

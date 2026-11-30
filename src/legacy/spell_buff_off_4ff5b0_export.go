@@ -7,8 +7,6 @@ import "C"
 
 import "github.com/opennox/opennox/v1/server"
 
-var spellBuffOffExportImpl4FF5B0 = spellBuffOffLegacy4FF5B0
-
 func spellBuffOffExportCall4FF5B0(unit *server.Object, buff int32) int32 {
 	return int32(C.nox_xxx_spellBuffOff_4FF5B0(
 		asObjectC(unit),

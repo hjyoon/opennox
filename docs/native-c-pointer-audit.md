@@ -5659,6 +5659,10 @@ The management console calls Go directly and retains the hosting guard. Both ins
 
 The localized title, role-dependent help text, translated keys and closing callback retain their original ownership and ordering. The installed multiplayer host dismissed the modal and passed its full chat scenario.
 
+### Server readiness and initial player state
+
+The original native entry test passed with cgocheck2 and checkptr. The installed host entered live multiplayer, applied server options and exchanged chat.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -1,0 +1,57 @@
+package legacy
+
+import (
+	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/object"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func Nox_xxx_gameServerReadyMB_4DD180(index int) { gameServerReady4DD180(int32(index)) }
+
+func sendGauntletReady4D9E70(recipient int) int {
+	packet := [2]byte{byte(netmsg.MSG_GAUNTLET), 20}
+	return Nox_xxx_netSendPacket_4E5030(recipient, packet[:], nil, 1, 0)
+}
+
+func gameServerReady4DD180(index int32) int {
+	outer := GetServer()
+	world := outer.S()
+	player := world.Players.ByInd(ntype.PlayerInd(index))
+	if player == nil {
+		return 0
+	}
+	world.NeedPlayerStatus4174F0(player, 16)
+	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
+		if player.PlayerUnit != nil {
+			const invulnerable = int32(server.ENCHANT_INVULNERABLE)
+			spellBuffOffExportImpl4FF5B0(player.PlayerUnit, invulnerable)
+			buffApplyExportImpl4FF380(player.PlayerUnit, invulnerable, int16(5*int(uint16(gameFPS()))), 5)
+		}
+		for obj := world.Objs.First(); obj != nil; obj = obj.Next() {
+			if obj.Class().Has(object.ClassFlag) {
+				world.Players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(index), obj, 1)
+			}
+		}
+	}
+	if player.Field3680&1 != 0 && player.PlayerUnit != nil {
+		player.SetPos3632(player.PlayerUnit.PosVec)
+		if noxflags.HasGame(noxflags.GameModeCoopTeam) {
+			Nox_xxx_playerLeaveObserver_0_4E6AA0(player)
+		}
+	}
+	outer.Nox_xxx_wall_4DF1E0(int(index))
+	if noxflags.HasGame(noxflags.GameModeQuest) && outer.GetFlag3592() {
+		sendGauntletReady4D9E70(int(index))
+	}
+	if index == server.HostPlayerIndex && noxflags.HasGame(noxflags.GameModeChat) {
+		if Get_nox_server_sanctuaryHelp_54276() == 1 {
+			showClientGameHelp()
+		} else {
+			openServerOptionsWindow()
+		}
+	}
+	return Nox_xxx_netStatsMultiplier_4D9C20(player.PlayerUnit)
+}

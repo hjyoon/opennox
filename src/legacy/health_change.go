@@ -182,18 +182,6 @@ func healthChangeHeadEmpty() bool {
 	return C.nox_test_health_change_head_empty() != 0
 }
 
-// HealthChangeForDrawable reports the newest live damage-number event for a
-// client drawable. It is read-only and is also used by gameplay E2E checks to
-// verify that a server health delta reached the actual client display list.
-func HealthChangeForDrawable(drawableID uint32) (int16, bool) {
-	for entry := healthChangeHead(); entry != nil; entry = entry.next {
-		if uint32(entry.drawable_id) == drawableID {
-			return int16(entry.delta), true
-		}
-	}
-	return 0, false
-}
-
 func healthChangePointerRoundTrip(slot int, value uintptr) uintptr {
 	return uintptr(C.nox_test_health_change_pointer_round_trip(C.int(slot), C.uintptr_t(value)))
 }

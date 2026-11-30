@@ -612,9 +612,7 @@ func Sub_49F860() {
 func Nox_xxx_drawEnergyBolt_499710(a1 int, a2 int, a3 int, a4 int) {
 	nox_xxx_drawEnergyBolt_499710(C.int(a1), C.int(a2), C.short(a3), C.int(a4))
 }
-func Nox_xxx_drawShield_499810(vp *noxrender.Viewport, dr *client.Drawable) {
-	nox_xxx_drawShield_499810((*nox_draw_viewport_t)(vp.C()), (*nox_drawable)(dr.C()))
-}
+
 func Sub_495BB0(dr *client.Drawable, vp *noxrender.Viewport) {
 	drawDrawableTrails(dr, vp)
 }

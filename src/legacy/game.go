@@ -366,14 +366,8 @@ func Sub_45DB90() {
 	C.sub_45DB90()
 }
 
-func Nox_xxx_allocArrayHealthChanges_49A5F0() int {
-	return int(C.nox_xxx_allocArrayHealthChanges_49A5F0())
-}
 func Sub_494F00() int {
 	return int(sub_494F00())
-}
-func Nox_xxx_loadReflSheild_499360() int {
-	return int(nox_xxx_loadReflSheild_499360())
 }
 
 func Sub_4958F0() {

@@ -5143,6 +5143,10 @@ Menu, connection, options and game selection bindings use shared Go code and pre
 
 The friend list uses native-width Go records and a shared allocation and teardown path. The original C-facing head and tail continue to refer to the live records. Native list topology and record access passed strict pointer checks.
 
+### Client effect ownership
+
+Health change and reflective shield allocation and cleanup use shared Go storage. Native layout, list linking, signed shield offsets, and rendering and expiry of health change messages passed strict checks.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

@@ -18,61 +18,19 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var reflectiveShieldTypes = [...]string{
-	"ReflectiveShieldNW", "ReflectiveShieldN", "ReflectiveShieldNE",
-	"ReflectiveShieldW", "", "ReflectiveShieldE",
-	"ReflectiveShieldSW", "ReflectiveShieldS", "ReflectiveShieldSE",
-}
-
 func reflectiveShieldSlot(direction int) **nox_drawable {
-	return (**nox_drawable)(unsafe.Pointer(memmap.PtrPtr(0x5D4594, 1217468+4*uintptr(direction))))
+	return (**nox_drawable)(unsafe.Pointer(shieldDrawableSlot(direction)))
 }
 
 //export nox_xxx_loadReflSheild_499360
-func nox_xxx_loadReflSheild_499360() C.int {
-	for direction, name := range reflectiveShieldTypes {
-		var shield *nox_drawable
-		if name != "" {
-			shield = nox_new_drawable_for_thing(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr(name)))
-			if shield == nil {
-				return 0
-			}
-			shield.flags30 |= 0x1000000
-		}
-		*reflectiveShieldSlot(direction) = shield
-	}
-	*g2ServerWord(1217504) = 0
-	return 1
-}
+func nox_xxx_loadReflSheild_499360() C.int { return C.int(Nox_xxx_loadReflSheild_499360()) }
 
 //export sub_499450
-func sub_499450() C.int {
-	var result C.int
-	for direction := range reflectiveShieldTypes {
-		slot := reflectiveShieldSlot(direction)
-		if shield := *slot; shield != nil {
-			result = C.int(nox_xxx_spriteDelete_45A4B0(shield))
-		}
-		*slot = nil
-	}
-	*g2ServerWord(1217504) = 0
-	return result
-}
+func sub_499450() C.int { return C.int(releaseReflectiveShields()) }
 
 //export nox_xxx_drawShield_499810
 func nox_xxx_drawShield_499810(view *nox_draw_viewport_t, drawable *nox_drawable) C.int {
-	d := asDrawable(drawable)
-	direction := int(d.AnimDir)
-	if direction >= len(reflectiveShieldTypes) {
-		return 0
-	}
-	shield := asDrawable(*reflectiveShieldSlot(direction))
-	if shield != nil {
-		offsets := memmap.PtrT[[9][2]int32](0x587000, 161776)
-		at := offsets[direction]
-		shield.SetPos(d.Pos().Add(image.Pt(int(at[0]), int(d.ZVal)+int(at[1]))))
-		shield.CallDraw(asViewport(view))
-	}
+	Nox_xxx_drawShield_499810(asViewport(view), asDrawable(drawable))
 	return 0
 }
 

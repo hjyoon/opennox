@@ -6015,6 +6015,10 @@ The Go state registry preserves IDs, state names, dispatch and the native server
 
 The typed viewport and ray code preserves queue order, the two compositing passes and the legacy endpoint projection. Six installed-game damage cases exercised the Go-only client. Each rendered 32 beam pixels, synchronized 500 points of damage and cleared its queue and pixels when disabled.
 
+### Center message line order and text
+
+The shared renderer retains expiration checks, ring traversal, UTF-16 text, shadow offsets, color ordering and native fixture callbacks. The message in the installed Warrior minimap capture matched the previous native build pixel for pixel.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

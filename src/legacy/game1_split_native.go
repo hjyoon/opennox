@@ -202,39 +202,18 @@ func sub_445450() *wchar2_t {
 
 //export nox_xxx_drawMessageLines_445530
 func nox_xxx_drawMessageLines_445530() C.int {
-	height, top := game1CenterViewport()
-	y := 3*height/4 + top - 15
-	index := uint32(clientItemStorage.center_message_index)
-	result := C.int(0)
-	for line := 0; line < 3; line++ {
-		result = C.int(game1CenterFrame())
-		if *(*uint32)(game1CenterMemory(0x5D4594, 824440+uintptr(644*index))) < game1CenterFrame() {
-			break
-		}
-		game1CenterColor(uint32(renderPalette.black))
-		text := (*wchar2_t)(game1CenterMemory(0x5D4594, 823804+uintptr(644*index)))
-		width := game1CenterWidth(text)
-		x := (int32(clientDisplayStorage.width) - width) / 2
-		for shadow := uintptr(0); shadow < 4; shadow++ {
-			sx := *(*int32)(game1CenterMemory(0x587000, 107848+8*shadow))
-			sy := *(*int32)(game1CenterMemory(0x587000, 107852+8*shadow))
-			game1CenterDraw(text, x+sx, y+sy)
-		}
-		color := uint32(renderPalette.white)
-		if line != 0 {
-			color = *(*uint32)(game1CenterMemory(0x5D4594, 2597996))
-		}
-		game1CenterColor(color)
-		game1CenterDraw(text, x, y)
-		y -= 4 + game1CenterFontHeight()
-		result = C.int(index)
-		if index == 0 {
-			index = 2
-		} else {
-			index--
-		}
+	if game1SplitTestHooks == nil {
+		return C.int(drawClientMessageLines())
 	}
-	return result
+	return C.int(drawClientMessageLinesWith(centerLineRenderServices{
+		viewport:   game1CenterViewport,
+		frame:      game1CenterFrame,
+		color:      game1CenterColor,
+		memory:     game1CenterMemory,
+		width:      func(text *uint16) int32 { return game1CenterWidth((*wchar2_t)(unsafe.Pointer(text))) },
+		draw:       func(text *uint16, x, y int32) { game1CenterDraw((*wchar2_t)(unsafe.Pointer(text)), x, y) },
+		fontHeight: game1CenterFontHeight,
+	}))
 }
 
 func game1CenterMemory(base, off uintptr) unsafe.Pointer {

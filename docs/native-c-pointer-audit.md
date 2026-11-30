@@ -5163,6 +5163,10 @@ The Go queue owns insertion, duplicate suppression, sequence wrap, timed drainin
 
 Chat text and list ownership use native-width Go records with the fixed UTF-16 capacity and preserved reserve slots. Native list lifecycle and selection-word tests passed with pointer checks. Existing geometry, drawing and callback consumers read the same live list.
 
+### Round controls and state notifications
+
+Shared Go services own match controls, frame snapshots, quest warp state, player lessons and outgoing settings messages. Strict native tests passed for round reset and packet recipient modes, settings layouts and signed values, quest flags, and the two frame reads in monster sight.
+
 ### Signed visibility edge offsets
 
 The live soft shadow at `498B50` uses a signed one-pixel step on the

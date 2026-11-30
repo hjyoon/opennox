@@ -19,7 +19,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/spell"
@@ -219,10 +218,6 @@ func Nox_xxx_playerForceDisconnect_4DE7C0(ind ntype.PlayerInd) {
 	nox_xxx_playerForceDisconnect_4DE7C0(C.int(ind))
 }
 
-func Nox_xxx_playerForceSendLessons_416E50(v int) {
-	C.nox_xxx_playerForceSendLessons_416E50(C.int(v))
-}
-
 func Get_dword_5d4594_1046492() unsafe.Pointer {
 	return unsafe.Pointer(serverSharedWindows.options)
 }
@@ -248,20 +243,9 @@ func Sub_41D670(a1 string) {
 	sub_41D670(internCStr(a1))
 }
 
-func Sub_425F10(p *server.Player) {
-	sub_425F10((*nox_playerInfo)(p.C()))
-}
-
-func Nox_xxx_netGuiGameSettings_4DD9B0(code int, settings *server.Settings2, index int) {
-	nox_xxx_netGuiGameSettings_4DD9B0(C.char(code), C.nox_important_payload_t(unsafe.Pointer(settings)), C.int(index))
-}
-
 //export nox_xxx_netGuiGameSettings_4DD9B0
 func nox_xxx_netGuiGameSettings_4DD9B0(code C.char, settings C.nox_important_payload_t, index C.int) C.int {
-	var packet [60]byte
-	packet[0], packet[1] = byte(netmsg.MSG_UPDATE_GUI_GAME_SETTINGS), byte(code)
-	copy(packet[2:], unsafe.Slice((*byte)(unsafe.Pointer(settings)), len(packet)-2))
-	return nox_xxx_netSendPacket1_4E5390(index, C.nox_important_payload_t(unsafe.Pointer(&packet[0])), C.int(len(packet)), nil, 0)
+	return C.int(sendGUISettings(byte(code), unsafe.Pointer(settings), int32(index)))
 }
 
 //export nox_xxx_netNewPlayerMakePacket_4DDA90
@@ -286,14 +270,6 @@ func Sub_4FD0E0(obj *server.Object, sp spell.ID) int {
 
 func Nox_xxx_checkPlrCantCastSpell_4FD150(obj *server.Object, sp spell.ID, a3 int) int {
 	return int(GetServer().S().CheckPlayerCantCastSpell4FD150(obj, sp, a3))
-}
-
-func Sub_4D79A0(pli ntype.PlayerInd) {
-	sub_4D79A0(C.char(pli))
-}
-
-func Sub_425E90(pl *server.Player, a2 int8) {
-	sub_425E90((*nox_playerInfo)(pl.C()), C.char(a2))
 }
 
 func Sub_425ED0(pl *server.Player, a2 int8) {

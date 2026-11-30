@@ -99,9 +99,6 @@ func Sub_43DB60() {
 func Sub_4137E0() {
 	C.sub_4137E0()
 }
-func Nox_xxx_getRandomName_4358A0() string {
-	return GoString(nox_xxx_getRandomName_4358A0())
-}
 
 func Sub_473930() {
 	C.sub_473930()
@@ -116,12 +113,7 @@ func Sub_43AF40() int {
 func Sub_43AA70() {
 	sub_43AA70()
 }
-func Sub_459D60() int {
-	return int(C.sub_459D60())
-}
-func Sub_459DA0() int {
-	return int(C.sub_459DA0())
-}
+
 func Sub_473960() {
 	C.sub_473960()
 }
@@ -166,10 +158,6 @@ func Sub_4FE840() {
 	sub_4FE840()
 }
 
-func Sub_417CF0() {
-	C.sub_417CF0()
-}
-
 func Sub_49AEA0() {
 	sub_49AEA0()
 }
@@ -177,9 +165,7 @@ func Sub_49AEA0() {
 func Sub_48D4B0(a1 int) {
 	sub_48D4B0(C.int(a1))
 }
-func Sub_459D50(a1 int) {
-	C.sub_459D50(C.int(a1))
-}
+
 func Nox_xxx_gui_43E1A0(a1 int) {
 	C.nox_xxx_gui_43E1A0(C.int(a1))
 }

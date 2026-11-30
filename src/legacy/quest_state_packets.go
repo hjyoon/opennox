@@ -97,8 +97,5 @@ func sub_4D76F0() C.int {
 
 //export sub_4D79A0
 func sub_4D79A0(player C.char) C.int {
-	// GAME.EXE uses SHL EAX, CL, which masks the count to five bits.
-	mask := ^(uint32(1) << (uint8(player) & 31))
-	*legacyQuestStateWord(1556300) &= mask
-	return C.int(int32(mask))
+	return C.int(clearQuestPlayerWarp(uint8(player)))
 }

@@ -432,10 +432,10 @@ func sub_459C30() C.int {
 }
 
 //export sub_459D50
-func sub_459D50(v C.int) C.int { *g2ServerWord(1046544) = uint32(v); return v }
+func sub_459D50(v C.int) C.int { Sub_459D50(int(v)); return v }
 
 //export sub_459D60
-func sub_459D60() C.int { return C.int(*g2ServerWord(1046544)) }
+func sub_459D60() C.int { return C.int(Sub_459D60()) }
 
 //export sub_459D80
 func sub_459D80(hidden C.int) C.int {
@@ -446,4 +446,4 @@ func sub_459D80(hidden C.int) C.int {
 }
 
 //export sub_459DA0
-func sub_459DA0() C.int { return g2ServerBool(serverSharedWindows.options != nil) }
+func sub_459DA0() C.int { return C.int(Sub_459DA0()) }

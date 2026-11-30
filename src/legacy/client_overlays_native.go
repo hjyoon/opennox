@@ -123,17 +123,4 @@ func sub_436F50() C.int {
 }
 
 //export nox_xxx_getRandomName_4358A0
-func nox_xxx_getRandomName_4358A0() *C.char {
-	names := [...]string{
-		"Dweezle", "Glork", "Floogle", "Goombah", "Kraun", "Kloog", "Zurg", "Darg",
-		"Arfingle", "Buurl", "Gurgin", "Grok", "Hurlong", "Luric", "Lupis", "Mallik",
-		"Thrall", "Norwood", "Nulik", "Orin", "Olaf", "Orguk", "Pervis", "Paavik",
-		"Qix", "Xevin", "Xurcon", "Markoan", "Yuric", "Yoovis", "Yalek", "Zug", "Zivik",
-	}
-	count := memmap.PtrUint32(0x5D4594, 814516)
-	if *count == 0 || *count > uint32(len(names)) {
-		*count = uint32(len(names))
-	}
-	index := nox_common_randomIntMinMax_415FF0(0, int32(*count)-1, internCStr(clientOverlayStrings), 559)
-	return internCStr(names[index])
-}
+func nox_xxx_getRandomName_4358A0() *C.char { return internCStr(Nox_xxx_getRandomName_4358A0()) }

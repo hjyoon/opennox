@@ -145,14 +145,6 @@ func nox_xxx_netPrintLineToAll_4DA390(text *C.nox_cgo_const_char) C.int {
 	return 0
 }
 
-func Sub_417DE0() int {
-	return int(C.sub_417DE0())
-}
-
-func Nox_xxx_countObserverPlayers_425BF0() int {
-	return int(C.nox_xxx_countObserverPlayers_425BF0())
-}
-
 func Sub_43C650() {
 	C.sub_43C650()
 }
@@ -168,13 +160,6 @@ func Sub_467CA0() {
 	C.sub_467CA0()
 }
 
-func Sub_40A220() int {
-	return int(C.sub_40A220())
-}
-func Sub_40A230() uint32 {
-	return uint32(C.sub_40A230())
-}
-
 func convSendToServerErr(n int, err error) int {
 	if err == client.ErrLobbyNoSocket {
 		return -17
@@ -187,9 +172,7 @@ func convSendToServerErr(n int, err error) int {
 func Sub_57B920(a1 unsafe.Pointer) {
 	sub_57B920(a1)
 }
-func Nox_xxx_cliSetSettingsAcquired_4169D0(a1 int) {
-	C.nox_xxx_cliSetSettingsAcquired_4169D0(C.int(a1))
-}
+
 func Sub_457140(a1 int, a2 *uint16) {
 	C.sub_457140(C.int(a1), (*C.ushort)(unsafe.Pointer(a2)))
 }

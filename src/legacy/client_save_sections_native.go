@@ -36,7 +36,7 @@ func nox_xxx_netSavePlayer_41CE00() C.int {
 
 //export sub_41D1A0
 func sub_41D1A0(value C.int) C.int {
-	*memmap.PtrInt32(0x5D4594, 527720) = int32(value)
+	Sub_41D1A0(int(value))
 	return value
 }
 

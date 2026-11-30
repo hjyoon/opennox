@@ -554,9 +554,6 @@ func Sub_460D50() {
 func Nox_xxx_guiServerOptionsGetGametypeName_4573C0(a1 noxflags.GameFlag) string {
 	return GoWString(nox_xxx_guiServerOptionsGetGametypeName_4573C0(C.short(a1)))
 }
-func Sub_41D1A0(a1 int) {
-	sub_41D1A0(C.int(a1))
-}
 
 func Sub_465DE0(a1 int) {
 	sub_465DE0(C.int(a1))

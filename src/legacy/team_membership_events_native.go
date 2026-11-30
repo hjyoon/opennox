@@ -107,16 +107,4 @@ func sub_419960(team *C.nox_team_t, value *C.nox_object_team_t, netCode C.short)
 }
 
 //export nox_xxx_countObserverPlayers_425BF0
-func nox_xxx_countObserverPlayers_425BF0() C.int {
-	if !noxflags.HasGame(noxflags.GameFlag16) {
-		return 0
-	}
-	players := &GetServer().S().Players
-	var count C.int
-	for player := players.First(); player != nil; player = players.Next(player) {
-		if player.Field3680&1 != 0 && player.Field3680&0x20 == 0 && player.PlayerInd != 31 {
-			count++
-		}
-	}
-	return count
-}
+func nox_xxx_countObserverPlayers_425BF0() C.int { return C.int(Nox_xxx_countObserverPlayers_425BF0()) }

@@ -1,0 +1,113 @@
+package legacy
+
+import (
+	"unsafe"
+
+	"github.com/opennox/libs/noxnet/netmsg"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func Sub_417DE0() int { return int(sub417DE0Native()) }
+
+func Sub_417CF0() {
+	sub417CF0Native()
+}
+
+func Sub_40A220() int { return int(sub40A220Native()) }
+
+func Sub_40A230() uint32 { return uint32(sub40A230Native()) }
+
+func Sub_41D1A0(value int) {
+	*memmap.PtrInt32(0x5D4594, 527720) = int32(value)
+}
+
+func Sub_409FB0_settings(mode, limit uint16) {
+	setLessons409FB0(int16(mode), limit)
+}
+
+func Sub_459D50(value int) {
+	*memmap.PtrUint32(0x5D4594, 1046544) = uint32(value)
+}
+
+func Sub_459D60() int { return int(memmap.Int32(0x5D4594, 1046544)) }
+
+func Sub_459DA0() int { return bool2int(serverWindows.options != nil) }
+
+func Nox_xxx_cliSetSettingsAcquired_4169D0(value int) {
+	settingsAcquiredNative4169D0(int32(value))
+}
+
+func clearQuestPlayerWarp(player uint8) int32 {
+	// The original x86 shift uses the low five bits of the player index.
+	mask := ^(uint32(1) << (player & 31))
+	*legacyQuestStateWord(1556300) &= mask
+	return int32(mask)
+}
+
+func Sub_4D79A0(player ntype.PlayerInd) {
+	clearQuestPlayerWarp(uint8(player))
+}
+
+func Sub_425E90(player *server.Player, value int8) {
+	updateStatsPlayerByte(player, byte(value), 600145)
+}
+
+func Sub_425F10(player *server.Player) {
+	statsTrackPlayer425F10(player)
+}
+
+func Nox_xxx_playerForceSendLessons_416E50(value int) {
+	playerForceLessonsNative416E50(int32(value))
+}
+
+func sendGUISettings(code byte, settings unsafe.Pointer, player int32) int32 {
+	var packet [60]byte
+	packet[0], packet[1] = byte(netmsg.MSG_UPDATE_GUI_GAME_SETTINGS), code
+	copy(packet[2:], unsafe.Slice((*byte)(settings), len(packet)-2))
+	return sendImportantPacketNative(player, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, 1)
+}
+
+func Nox_xxx_netGuiGameSettings_4DD9B0(code int, settings *server.Settings2, player int) {
+	sendGUISettings(byte(code), unsafe.Pointer(settings), int32(player))
+}
+
+func Nox_xxx_frameCounterSetCopyToNextFrame_5281D0() {
+	setMonsterSightFrameCopy(1)
+}
+
+func Nox_xxx_countObserverPlayers_425BF0() int {
+	if !noxflags.HasGame(noxflags.GameFlag16) {
+		return 0
+	}
+	players := &GetServer().S().Players
+	var count int
+	for player := players.First(); player != nil; player = players.Next(player) {
+		if player.Field3680&1 != 0 && player.Field3680&0x20 == 0 && player.PlayerInd != 31 {
+			count++
+		}
+	}
+	return count
+}
+func Nox_xxx_getRandomName_4358A0() string {
+	names := [...]string{
+		"Dweezle", "Glork", "Floogle", "Goombah", "Kraun", "Kloog", "Zurg", "Darg",
+		"Arfingle", "Buurl", "Gurgin", "Grok", "Hurlong", "Luric", "Lupis", "Mallik",
+		"Thrall", "Norwood", "Nulik", "Orin", "Olaf", "Orguk", "Pervis", "Paavik",
+		"Qix", "Xevin", "Xurcon", "Markoan", "Yuric", "Yoovis", "Yalek", "Zug", "Zivik",
+	}
+	count := memmap.PtrUint32(0x5D4594, 814516)
+	if *count == 0 || *count > uint32(len(names)) {
+		*count = uint32(len(names))
+	}
+	index := commonRandomIntMinMax(0, int32(*count)-1)
+	return names[index]
+}
+func setMonsterSightFrameCopy(increment uint32) int32 {
+	frame := gameFrame() + increment
+	*memmap.PtrUint32(0x5D4594, 2487684) = gameFrame() + increment
+	return int32(frame)
+}

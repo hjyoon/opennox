@@ -5531,6 +5531,16 @@ func (sc *e2eScenario) ArmRankWindow(name string) {
 				return
 			}
 		}
+		if noxServer.Announce || legacy.Get_dword_5d4594_2650652() != 0 {
+			// GAME.EXE 46E8AE measures nine account characters and parentheses.
+			render := noxClient.r
+			nameWidth := render.GetStringSizeWrapped(render.GetFonts().AsFont(nil), "(wwwwwwwww)", 0).X
+			want := max(18, nameWidth) + 14
+			if got := legacy.Get_nox_rank_window(1090068).Size().X; got != want {
+				fail(fmt.Errorf("Westwood rank account column is %d pixels wide, want %d", got, want))
+				return
+			}
+		}
 
 		netCode := legacy.ClientPlayerNetCode()
 		if netCode <= 0 {

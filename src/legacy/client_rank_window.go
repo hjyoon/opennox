@@ -143,7 +143,15 @@ func clientRankMeasureColumns() *[5]int32 {
 		return clientRankTextWidth(text, int(clientDisplayStorageNative.width))
 	}
 	columns[0] = 80
-	columns[1] = max(18, measure(clientRankLocalized("Flag", 1641))) + 14
+	// GAME.EXE 46E8A4 measures a full nine-character account name in
+	// Westwood mode. Go's Westwood browser also uses the Network transport.
+	var secondary *uint16
+	if Get_dword_5d4594_2650652() != 0 || GetServer().S().Announce {
+		secondary = alloc.InternCString16("(wwwwwwwww)")
+	} else {
+		secondary = clientRankLocalized("Flag", 1641)
+	}
+	columns[1] = max(18, measure(secondary)) + 14
 	columns[3] = max(measure(clientRankLocalized("Score", 1649)), measure(clientRankLocalized("HealthHeading", 1650))) + 7
 	columns[4] = max(measure(clientRankLocalized("Ping", 1657)), measure(clientRankStockText(145972))) + 7
 	columns[2] = max(

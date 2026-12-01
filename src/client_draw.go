@@ -530,7 +530,9 @@ LOOP:
 		} else {
 			sy = math.MaxInt32
 		}
-		if dr.TypeIDVal == memmap.Uint32(0x5D4594, 1096448) && c.srv.Teams.First() != nil {
+		// Each team has its own crown. GAME.EXE only hides the ground sprite
+		// in free-for-all games when a crown is already held.
+		if dr.TypeIDVal == memmap.Uint32(0x5D4594, 1096448) && c.srv.Teams.First() == nil {
 			for v25 := c.Objs.FirstPlayerList(); v25 != nil; v25 = v25.Field104() {
 				if v25.HasEnchant(server.ENCHANT_CROWN) {
 					continue LOOP

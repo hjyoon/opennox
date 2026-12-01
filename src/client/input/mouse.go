@@ -80,6 +80,8 @@ const (
 	NOX_MOUSE_MIDDLE_DRAG_END = MouseStateCode(4*(int(NOX_MOUSE_MIDDLE)+1) + int(NOX_MOUSE_DRAG_END)) // 14
 	NOX_MOUSE_MIDDLE_UP       = MouseStateCode(4*(int(NOX_MOUSE_MIDDLE)+1) + int(NOX_MOUSE_UP))       // 15
 	NOX_MOUSE_MIDDLE_PRESSED  = MouseStateCode(4*(int(NOX_MOUSE_MIDDLE)+1) + int(NOX_MOUSE_PRESSED))  // 16
+	NOX_MOUSE_WHEEL_UP        = MouseStateCode(19)
+	NOX_MOUSE_WHEEL_DOWN      = MouseStateCode(20)
 )
 
 type MouseStateCode uint
@@ -462,11 +464,11 @@ func (h *mouseHandler) MouseAction(key keybind.Key, ev keybind.Event) bool {
 			return true
 		}
 	} else if key == keybind.KeyMouseWheelUp {
-		if h.GetMouseWheel() != 19 {
+		if h.GetMouseWheel() != int(NOX_MOUSE_WHEEL_UP) {
 			return true
 		}
 	} else if key == keybind.KeyMouseWheelDown {
-		if h.GetMouseWheel() != 20 {
+		if h.GetMouseWheel() != int(NOX_MOUSE_WHEEL_DOWN) {
 			return true
 		}
 	}
@@ -528,10 +530,10 @@ func (h *mouseHandler) nox_client_processMouseEvents_4302A0(cseq uint, evNum int
 			if h.cur.wheel >= 0 {
 				h.cur.wheel = 0
 			} else {
-				h.cur.wheel = 20
+				h.cur.wheel = int(NOX_MOUSE_WHEEL_DOWN)
 			}
 		} else {
-			h.cur.wheel = 19
+			h.cur.wheel = int(NOX_MOUSE_WHEEL_UP)
 		}
 		h.prev = h.cur
 	}

@@ -27,6 +27,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/common/discover"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -491,6 +492,7 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 		if col == nil {
 			return nil
 		}
+		col.SetFunc93(st.listInput)
 		// Preserve the widget's structural parent, but route notifications to
 		// the native-width controller instead of the legacy master list proc.
 		col.DrawData().Window = win
@@ -498,6 +500,7 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 		col.Func94(&WindowEvent0x4019{Win: st.down})
 		col.Func94(gui.AsWindowEvent(0x401A, uintptr(st.slider.C()), 0))
 	}
+	st.list.SetFunc93(st.listInput)
 	st.slider.DrawData().Window = win
 	st.up.DrawData().Window = win
 	st.down.DrawData().Window = win
@@ -539,6 +542,21 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 	}
 	st.setStatus(noxWorldLocalizedString("ListJoinServer"))
 	return st
+}
+
+func (st *noxWorldNativeState) listInput(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	var arrow *gui.Window
+	switch ev.EventCode() {
+	case int(input.NOX_MOUSE_WHEEL_UP):
+		arrow = st.up
+	case int(input.NOX_MOUSE_WHEEL_DOWN):
+		arrow = st.down
+	default:
+		return gui.ScrollListBoxProc(win, ev)
+	}
+	st.root.Func94(&WindowEvent0x4007{Win: arrow})
+	// GAME.EXE 438EF0 lets the event reach the master list after the column.
+	return nil
 }
 
 func (st *noxWorldNativeState) setStatus(text string) {

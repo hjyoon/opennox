@@ -353,28 +353,43 @@ func TestScrollListBoxMouseWheel(t *testing.T) {
 	}
 
 	single := newList(0, false)
-	if !EventRespBool(single.Func93(&WindowMouseState{State: input.MouseStateCode(20)})) {
-		t.Fatal("single-select wheel-down event was not handled")
-	}
-	if got := scrollListBoxSelection(single); got != 0 {
-		t.Fatalf("selection after first wheel-down = %d, want 0", got)
-	}
-	single.Func93(&WindowMouseState{State: input.MouseStateCode(20)})
-	if got := scrollListBoxSelection(single); got != 1 {
-		t.Fatalf("selection after second wheel-down = %d, want 1", got)
-	}
-	single.Func93(&WindowMouseState{State: input.MouseStateCode(19)})
-	if got := scrollListBoxSelection(single); got != 0 {
-		t.Fatalf("selection after wheel-up = %d, want 0", got)
+	for i, step := range []struct {
+		event     input.MouseStateCode
+		selection int
+		offset    uint16
+	}{
+		{input.NOX_MOUSE_WHEEL_DOWN, 0, 0},
+		{input.NOX_MOUSE_WHEEL_DOWN, 1, 0},
+		{input.NOX_MOUSE_WHEEL_DOWN, 2, 12},
+		{input.NOX_MOUSE_WHEEL_DOWN, 3, 23},
+		{input.NOX_MOUSE_WHEEL_DOWN, 4, 34},
+		{input.NOX_MOUSE_WHEEL_DOWN, 5, 45},
+		{input.NOX_MOUSE_WHEEL_UP, 4, 45},
+		{input.NOX_MOUSE_WHEEL_UP, 3, 34},
+	} {
+		event := AsWindowEvent(int(step.event), 15|20<<16, 0)
+		if !EventRespBool(single.Func93(event)) {
+			t.Fatalf("wheel event %d was not handled", i)
+		}
+		if selection, offset := scrollListBoxSelection(single), scrollListBoxData(single).Field_13_1; selection != step.selection || offset != step.offset {
+			t.Fatalf("wheel event %d: selection=%d offset=%d, want %d,%d", i, selection, offset, step.selection, step.offset)
+		}
+		if step.offset == 45 {
+			// The last row step can extend past the range of the thumb.
+			slider := scrollListBoxWindow(scrollListBoxData(single).Field_9)
+			if got := sliderData(slider).Field3; got != 5 {
+				t.Fatalf("thumb value past its lower endpoint = %d, want 5", got)
+			}
+		}
 	}
 
 	multiple := newList(40, true)
 	md := scrollListBoxData(multiple)
-	multiple.Func93(&WindowMouseState{State: input.MouseStateCode(20)})
+	multiple.Func93(AsWindowEvent(int(input.NOX_MOUSE_WHEEL_DOWN), 15|50<<16, 0))
 	if got := md.Field_13_1; got == 0 {
 		t.Fatal("multi-select wheel-down did not scroll the viewport")
 	}
-	multiple.Func93(&WindowMouseState{State: input.MouseStateCode(19)})
+	multiple.Func93(AsWindowEvent(int(input.NOX_MOUSE_WHEEL_UP), 15|50<<16, 0))
 	if got := md.Field_13_1; got != 0 {
 		t.Fatalf("multi-select wheel-up offset = %d, want 0", got)
 	}

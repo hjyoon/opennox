@@ -12,12 +12,68 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/common/discover"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
 func noxWorldTestLocalize(id string) string { return "[" + id + "]" }
+
+func TestNoxWorldWheelScrollsAllColumns(t *testing.T) {
+	g := gui.New(nil)
+	t.Cleanup(g.DestroyAll)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 60, noxWorldWindowProc)
+	master := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 100, 60, nil)
+	st := &noxWorldNativeState{root: root, list: master, selected: -1}
+	previous := noxWorldNative
+	noxWorldNative = st
+	t.Cleanup(func() { noxWorldNative = previous })
+	st.up = g.NewWindowRaw(master, gui.StatusEnabled, 90, 0, 10, 10, nil)
+	st.down = g.NewWindowRaw(master, gui.StatusEnabled, 90, 50, 10, 10, nil)
+	st.up.SetID(10043)
+	st.down.SetID(10044)
+	master.SetFunc93(st.listInput)
+	for i := range st.columns {
+		draw := gui.WindowData{Window: root, Style: gui.StyleScrollListBox}
+		data := gui.ScrollListBoxData{Count: 10, Line_height: 10}
+		col := gui.NewScrollListBoxRaw(g, master, gui.StatusEnabled, i*15, 0, 15, 60, &draw, &data)
+		col.SetID(uint(10038 + i))
+		col.SetFunc93(st.listInput)
+		col.Func94(&WindowEvent0x4018{Win: st.up})
+		col.Func94(&WindowEvent0x4019{Win: st.down})
+		for range 10 {
+			gui.AddScrollListBoxLine(col, "row")
+		}
+		st.columns[i] = col
+	}
+
+	for _, step := range []struct {
+		hit    *gui.Window
+		event  input.MouseStateCode
+		offset uint16
+	}{
+		{st.columns[0], input.NOX_MOUSE_WHEEL_DOWN, 23},
+		{st.up, input.NOX_MOUSE_WHEEL_UP, 12},
+		{st.columns[4], input.NOX_MOUSE_WHEEL_UP, 0},
+	} {
+		event := gui.AsWindowEvent(int(step.event), 0, 0)
+		for win := step.hit; win != nil; win = win.Parent() {
+			if gui.EventRespBool(win.Func93(event)) {
+				break
+			}
+		}
+		for i, col := range st.columns {
+			data := (*gui.ScrollListBoxData)(col.WidgetData)
+			if data.Field_13_1 != step.offset {
+				t.Errorf("wheel %d over %d: column %d offset=%d, want %d", step.event, step.hit.ID(), i, data.Field_13_1, step.offset)
+			}
+		}
+		if st.selected != -1 {
+			t.Fatal("the wheel selected a server")
+		}
+	}
+}
 
 func TestNoxWorldServerRowsMatchLegacyColumns(t *testing.T) {
 	servers := []discover.Server{

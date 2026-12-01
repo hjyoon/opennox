@@ -385,8 +385,12 @@ func scrollListBoxSetScrollImpl(win *Window, off int, updateSlider bool) {
 		return
 	}
 	maxOff := max(int(d.Field_10)-int(d.Field_13_0)+1, 0)
-	off = min(max(off, 0), maxOff)
-	d.Field_13_1 = uint16(min(off, int(^uint16(0))))
+	scrollListBoxApplyScroll(d, min(max(off, 0), maxOff), updateSlider)
+}
+
+func scrollListBoxApplyScroll(d *ScrollListBoxData, off int, updateSlider bool) {
+	off = min(off, int(^uint16(0)))
+	d.Field_13_1 = uint16(off)
 	if !updateSlider {
 		return
 	}
@@ -394,7 +398,9 @@ func scrollListBoxSetScrollImpl(win *Window, off int, updateSlider bool) {
 		sd := (*SliderData)(slider.WidgetData)
 		if sd != nil {
 			value := int(sd.Max) - off
-			slider.Func94(AsWindowEvent(0x400A, uintptr(max(value, int(sd.Min))), 0))
+			if value >= int(sd.Min) {
+				slider.Func94(AsWindowEvent(0x400A, uintptr(value), 0))
+			}
 		}
 	}
 }
@@ -414,7 +420,8 @@ func scrollListBoxScrollLines(win *Window, lines int) {
 	if cur > 0 {
 		off = int(items[cur-1].Field_0) + 1
 	}
-	scrollListBoxSetScroll(win, off)
+	// GAME.EXE 4A2D10 aligns wheel and arrow steps to the start of a row.
+	scrollListBoxApplyScroll(d, off, true)
 }
 
 func scrollListBoxReflow(win *Window) {
@@ -546,9 +553,9 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	switch e.EventCode() {
 	case 0x4000, 0x4007:
 		ptr := windowEventArg1Pointer(e, a1)
-		if ptr == d.Field_7 {
+		if ptr != nil && ptr == d.Field_7 && d.Field_13_1 > 0 {
 			scrollListBoxScrollLines(win, -1)
-		} else if ptr == d.Field_8 {
+		} else if ptr != nil && ptr == d.Field_8 && int(d.Field_13_1)+int(d.Field_13_0) <= int(d.Field_10) {
 			scrollListBoxScrollLines(win, 1)
 		}
 	case 0x4004:
@@ -661,13 +668,22 @@ func scrollListBoxMoveSelection(win *Window, delta int) {
 	if d == nil || d.Field_4 != 0 || d.Field_11_0 == 0 {
 		return
 	}
-	ind := scrollListBoxSelection(win)
-	if ind < 0 {
-		ind = 0
-	} else {
-		ind = min(max(ind+delta, 0), int(d.Field_11_0)-1)
+	previous := scrollListBoxSelection(win)
+	ind := 0
+	if previous >= 0 {
+		ind = min(max(previous+delta, 0), int(d.Field_11_0)-1)
 	}
-	win.Func94(AsWindowEvent(0x4013, uintptr(ind), 0))
+	scrollListBoxSetSelection(win, ind)
+	offset := int(d.Field_13_1)
+	bottom := int(scrollListBoxItems(d)[ind].Field_0)
+	switch {
+	case previous < 0:
+		scrollListBoxScrollLines(win, 0)
+	case ind < previous && bottom < offset:
+		scrollListBoxScrollLines(win, -1)
+	case ind > previous && bottom > offset+int(d.Field_13_0):
+		scrollListBoxScrollLines(win, 1)
+	}
 	scrollListBoxNotify(win, 0x4010, uintptr(unsafe.Pointer(win)), uintptr(ind))
 }
 
@@ -691,14 +707,14 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 				scrollListBoxNotify(win, 0x4000, uintptr(unsafe.Pointer(win)), 0)
 			}
 			return RawEventResp(1)
-		case 19: // mouse wheel up
+		case input.NOX_MOUSE_WHEEL_UP:
 			if d.Field_4 == 0 {
 				scrollListBoxMoveSelection(win, -1)
 			} else if d.Field_7 != nil && d.Field_13_1 > 0 {
 				scrollListBoxScrollLines(win, -1)
 			}
 			return RawEventResp(1)
-		case 20: // mouse wheel down
+		case input.NOX_MOUSE_WHEEL_DOWN:
 			if d.Field_4 == 0 {
 				scrollListBoxMoveSelection(win, 1)
 			} else if d.Field_8 != nil && int(d.Field_13_1)+int(d.Field_13_0) <= int(d.Field_10) {

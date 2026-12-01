@@ -135,7 +135,8 @@ func AsWindowEvent(ev int, a1, a2 uintptr) WindowEvent {
 	if fnc := winEventTypes[ev].words; fnc != nil {
 		return fnc(a1, a2)
 	}
-	if ev >= int(input.NOX_MOUSE_LEFT_DOWN) && ev <= int(input.NOX_MOUSE_MIDDLE_PRESSED) { // [5, 16]
+	if (ev >= int(input.NOX_MOUSE_LEFT_DOWN) && ev <= int(input.NOX_MOUSE_MIDDLE_PRESSED)) ||
+		ev == int(input.NOX_MOUSE_WHEEL_UP) || ev == int(input.NOX_MOUSE_WHEEL_DOWN) {
 		if a2 != 0 {
 			panic("unexpected event")
 		}

@@ -15,6 +15,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
@@ -135,6 +136,9 @@ func (st *westwoodLobbyScreen) show() bool {
 	westwoodScrollbar(root, root.ChildByID(1907), 1918, 1919, 1917)
 	westwoodScrollbar(root, root.ChildByID(1908), 1921, 1922, 1920)
 	westwoodScrollbar(root, root.ChildByID(1909), 1924, 1925, 1923)
+	for _, id := range []uint{1907, 1908, 1909} {
+		root.ChildByID(id).SetFunc93(westwoodLobbyListInput)
+	}
 	root.ChildByID(westwoodLobbyFind).SetEnabled(st.chat != nil)
 	root.ChildByID(westwoodLobbyOpts).SetEnabled(st.chat != nil)
 	root.ChildByID(westwoodLobbyServer).SetEnabled(st.client != nil)
@@ -151,6 +155,25 @@ func (st *westwoodLobbyScreen) show() bool {
 	root.ChildByID(westwoodLobbyEntry).Focus()
 	st.loadRooms(true)
 	return true
+}
+
+func westwoodLobbyListInput(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	code := ev.EventCode()
+	if code != int(input.NOX_MOUSE_WHEEL_UP) && code != int(input.NOX_MOUSE_WHEEL_DOWN) {
+		return gui.ScrollListBoxProc(win, ev)
+	}
+	// GAME.EXE 447BF0 sends the corresponding scrollbar arrow notification.
+	d := (*gui.ScrollListBoxData)(win.WidgetData)
+	if d != nil {
+		button := d.Field_7
+		if code == int(input.NOX_MOUSE_WHEEL_DOWN) {
+			button = d.Field_8
+		}
+		if button != nil {
+			win.Func94(gui.AsWindowPointerEvent(0x4007, button, 0))
+		}
+	}
+	return nil
 }
 
 func (st *westwoodLobbyScreen) showRooms() {

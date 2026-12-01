@@ -6,6 +6,7 @@ import (
 	"github.com/opennox/xwis"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -34,6 +35,38 @@ func TestWestwoodLobbyChannelCountRows(t *testing.T) {
 		}
 		if got := gui.EventRespInt(list.Func94(gui.AsWindowEvent(0x4014, 0, 0))); got != 0 {
 			t.Errorf("selected row = %d, want 0", got)
+		}
+	}
+}
+
+func TestWestwoodLobbyWheelKeepsSelection(t *testing.T) {
+	g := gui.New(nil)
+	t.Cleanup(g.DestroyAll)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 100, nil)
+	draw := gui.WindowData{Window: root, Style: gui.StyleScrollListBox}
+	list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 90, 30, &draw,
+		&gui.ScrollListBoxData{Count: 6, Line_height: 10, Field_3: 1})
+	for range 6 {
+		gui.AddScrollListBoxLine(list, "channel")
+	}
+	list.Func94(gui.AsWindowEvent(0x4013, 0, 0))
+	list.SetFunc93(westwoodLobbyListInput)
+
+	for _, step := range []struct {
+		event  input.MouseStateCode
+		offset uint16
+	}{
+		{input.NOX_MOUSE_WHEEL_DOWN, 12},
+		{input.NOX_MOUSE_WHEEL_DOWN, 23},
+		{input.NOX_MOUSE_WHEEL_UP, 12},
+	} {
+		list.Func93(gui.AsWindowEvent(int(step.event), 0, 0))
+		data := (*gui.ScrollListBoxData)(list.WidgetData)
+		if data.Field_13_1 != step.offset {
+			t.Fatalf("wheel %d: offset=%d, want %d", step.event, data.Field_13_1, step.offset)
+		}
+		if selected := gui.EventRespInt(list.Func94(gui.AsWindowEvent(0x4014, 0, 0))); selected != 0 {
+			t.Fatalf("wheel %d changed selection to %d", step.event, selected)
 		}
 	}
 }

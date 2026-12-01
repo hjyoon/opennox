@@ -126,7 +126,6 @@ func (st *westwoodLobbyScreen) show() bool {
 	st.anim = nox_gui_makeAnimation(root, 0, 0, 0, -480, 0, 20, 0, -40)
 	st.anim.StateID = westwoodLobbyState
 	noxClient.GameAddStateCode(westwoodLobbyState)
-	guiOptsBack.Hide()
 	gui.FocusMainBg()
 	st.loadRooms(true)
 	return true

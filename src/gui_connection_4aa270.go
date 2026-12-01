@@ -67,10 +67,7 @@ func noxGameShowConnection4AA270() int {
 		enableOptions: sub_4A1A40,
 		setMode:       connectionSetMode43AF50,
 		newWindow:     func() *gui.Window { return nox_new_window_from_file("ArnaMain.wnd", nil) },
-		setBackLabel: func() {
-			guiOptsBack.Show()
-			guiSetBackButtonText("OptsBack.wnd:Back")
-		},
+		setBackLabel:  func() { guiSetBackButtonText("OptsBack.wnd:Back") },
 		back: func() {
 			guiOptsBack.Func94(&WindowEvent0x4007{Win: guiOptsBack.ChildByID(152)})
 		},

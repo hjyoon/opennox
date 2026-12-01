@@ -37,6 +37,7 @@ type westwoodOnlineScreen struct {
 	profilePath                string
 	selected                   westwoodProfile
 	useSavedPassword           bool
+	toolbarAbove               bool
 	attempt                    *westwoodLoginAttempt
 	listServers                func(context.Context) ([]xwis.LobbyServer, error)
 	authenticate               westwoodAuthenticator
@@ -106,9 +107,15 @@ func showWestwoodOnline() bool {
 	st.anim.StateID = westwoodOnlineState
 	winWestwoodOnline = st
 	noxClient.GameAddStateCode(westwoodOnlineState)
-	// Keep the shared shell buttons behind the Westwood Online screens,
-	// including the login and lobby slide animations.
-	guiOptsBack.Hide()
+	// Draw the toolbar before the sliding panel in the middle pass so the
+	// login progress and registration windows can still draw over it.
+	if guiOptsBack.GetFlags().Has(gui.StatusAbove) {
+		guiOptsBack.Flags &^= gui.StatusAbove
+		st.toolbarAbove = true
+	}
+	sub_4A1BE0(1)
+	sub_4A1A40(0)
+	guiSetBackButtonText("OptsBack.wnd:Back")
 	gui.FocusMainBg()
 	return true
 }
@@ -418,6 +425,9 @@ func (st *westwoodOnlineScreen) release() {
 	st.anim.Free()
 	st.anim = nil
 	if winWestwoodOnline == st {
+		if st.toolbarAbove && guiOptsBack != nil {
+			guiOptsBack.Flags |= gui.StatusAbove
+		}
 		winWestwoodOnline = nil
 	}
 }

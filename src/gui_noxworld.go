@@ -769,14 +769,14 @@ func showNoxWorldPlayerSelection(quest bool) error {
 		if nox_game_showSelChar_4A4DB0() == 0 {
 			return errors.New("cannot show character selection")
 		}
-	} else {
-		legacy.Sub_4A7A70(0)
-		noxClient.GameAddStateCode(client.StateClassSelect)
-		if !noxClient.GameStateSwitch() {
-			return errors.New("cannot show class selection")
-		}
+		return nil
 	}
-	guiOptsBack.Show()
+
+	legacy.Sub_4A7A70(0)
+	noxClient.GameAddStateCode(client.StateClassSelect)
+	if !noxClient.GameStateSwitch() {
+		return errors.New("cannot show class selection")
+	}
 	return nil
 }
 
@@ -917,9 +917,6 @@ func noxGameShowGameSelNative() int {
 	noxClient.GameAddStateCode(client.StateServerList)
 	sub4A24C0(true)
 	sub_4A1BE0(0)
-	if winWestwoodLobby != nil {
-		guiOptsBack.Hide()
-	}
 	gui.SetAnimGlobalState(gui.AnimInDone)
 	gui.FocusMainBg()
 	// GAME.EXE 4379F0 handles request 1 by entering create mode, setting

@@ -47,8 +47,10 @@ var (
 )
 
 const (
-	noxWorldMaxServers  = 2500
-	noxWorldStringsFile = "C:\\NoxPost\\src\\client\\shell\\noxworld.c"
+	noxWorldMaxServers          = 2500
+	noxWorldStringsFile         = "C:\\NoxPost\\src\\client\\shell\\noxworld.c"
+	noxWorldInitialRefreshDelay = 1000   // milliseconds
+	noxWorldRefreshInterval     = 120000 // milliseconds
 )
 
 type noxWorldDiscoverFunc func(context.Context, *slog.Logger) ([]discover.Server, error)
@@ -110,6 +112,7 @@ type noxWorldNativeState struct {
 	refreshDialog      *gui.Window
 	refreshDeferred    bool
 	refreshDrawPending bool
+	nextRefresh        uint64
 	hostSelection      func() error
 	hostCursorPending  bool
 }
@@ -667,6 +670,7 @@ func (st *noxWorldNativeState) startSlideIn() {
 	// GAME.EXE 437AD8 creates the same vertical slide for both Games and Network.
 	st.anim = nox_gui_makeAnimation(st.root, 0, 0, 0, -480, 0, 20, 0, -40)
 	st.root.AddCleanup(st.freeAnimation)
+	st.nextRefresh = platformTicks() + noxWorldInitialRefreshDelay // GAME.EXE 438013
 }
 
 func (st *noxWorldNativeState) startSlideOut(done func()) {
@@ -720,6 +724,7 @@ func (st *noxWorldNativeState) startRefresh() {
 		return
 	}
 	st.refreshDeferred = false
+	st.nextRefresh = platformTicks() + noxWorldRefreshInterval // GAME.EXE 437997
 	if st.cancel != nil {
 		st.cancel()
 	}
@@ -748,6 +753,15 @@ func (st *noxWorldNativeState) startRefresh() {
 		case <-ctx.Done():
 		}
 	}()
+}
+
+func (st *noxWorldNativeState) autoRefreshDue(now uint64) bool {
+	// GAME.EXE 43898A only polls discovery in the list view, with no server
+	// info popup or pending join/host selection.
+	return st.nextRefresh != 0 && now > st.nextRefresh && st.cancel == nil && !st.refreshDeferred &&
+		!st.root.GetFlags().IsHidden() && st.list != nil && !st.list.GetFlags().IsHidden() &&
+		(st.info == nil || st.info.GetFlags().IsHidden()) &&
+		legacy.Get_nox_game_createOrJoin_815048() == 0 && legacy.Get_dword_5d4594_815044() == 0
 }
 
 func (st *noxWorldNativeState) closeRefreshDialog() {
@@ -814,6 +828,9 @@ func noxWorldPoll() bool {
 			st.setStatus(noxWorldLocalizedString("ListJoinServer"))
 			noxlog.WithSystem(noxClient.Log, "discover").Info("native server list updated", "servers", len(st.rows))
 		default:
+			if st.autoRefreshDue(platformTicks()) {
+				st.startRefresh()
+			}
 			return true
 		}
 	}
@@ -1005,6 +1022,7 @@ func noxGameShowGameSelNative() int {
 		}
 	}
 	noxWorldClearSelectedServer()
+	legacy.Set_nox_game_createOrJoin_815048(0)
 	if err := nox_xxx_createSocketLocal(0); err != nil {
 		noxClient.Log.Error("cannot create Nox World socket", "err", err)
 		closeNoxWorldNativeState()
@@ -1030,7 +1048,6 @@ func noxGameShowGameSelNative() int {
 		return 1
 	}
 	noxWorldNative.startSlideIn()
-	noxWorldNative.startRefresh()
 	return 1
 }
 
@@ -1088,6 +1105,7 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			closeNoxWorldToPreviousMenu()
 		case 10006: // Refresh
 			if noxWorldNative != nil {
+				legacy.Set_nox_game_createOrJoin_815048(0)
 				noxWorldNative.startRefresh()
 			}
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
@@ -1275,7 +1293,7 @@ func nox_client_refreshServerList_4378B0() {
 	legacy.Set_dword_5d4594_815104(0)
 	legacy.Set_qword_5d4594_815068(
 		// next auto-refresh
-		*memmap.PtrUint64(0x5D4594, 815076) + 120000)
+		*memmap.PtrUint64(0x5D4594, 815076) + noxWorldRefreshInterval)
 }
 
 func sub_438770_waitList() {

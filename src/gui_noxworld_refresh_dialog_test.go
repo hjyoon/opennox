@@ -9,8 +9,54 @@ import (
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestNoxWorldAutoRefreshWaitsForTheGameList(t *testing.T) {
+	oldJoin, oldCreate := legacy.Get_dword_5d4594_815044(), legacy.Get_nox_game_createOrJoin_815048()
+	legacy.Set_dword_5d4594_815044(0)
+	legacy.Set_nox_game_createOrJoin_815048(0)
+	t.Cleanup(func() {
+		legacy.Set_dword_5d4594_815044(oldJoin)
+		legacy.Set_nox_game_createOrJoin_815048(oldCreate)
+	})
+	g := gui.New(nil)
+	t.Cleanup(g.DestroyAll)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+	st := &noxWorldNativeState{
+		root:        root,
+		list:        g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 640, 400, nil),
+		info:        g.NewWindowRaw(nil, gui.StatusEnabled|gui.StatusHidden, 240, 160, 150, 155, nil),
+		nextRefresh: 120000,
+	}
+	if st.autoRefreshDue(120000) || !st.autoRefreshDue(120001) {
+		t.Fatal("the refresh should become due after the deadline passes")
+	}
+	st.info.Show()
+	if st.autoRefreshDue(120001) {
+		t.Fatal("the server info popup must defer the refresh")
+	}
+	st.info.Hide()
+	st.list.Hide()
+	if st.autoRefreshDue(120001) {
+		t.Fatal("the filter view must defer the refresh")
+	}
+	st.list.Show()
+	legacy.Set_dword_5d4594_815044(1)
+	if st.autoRefreshDue(120001) {
+		t.Fatal("a pending join must defer the refresh")
+	}
+	legacy.Set_dword_5d4594_815044(0)
+	st.cancel = func() {}
+	if st.autoRefreshDue(120001) {
+		t.Fatal("refreshes must not overlap")
+	}
+	st.cancel = nil
+	if !st.autoRefreshDue(120001) {
+		t.Fatal("the same deadline should remain due after the list becomes available")
+	}
+}
 
 func TestNoxWorldBrowserSlides(t *testing.T) {
 	oldBrowser, oldBG := noxWorldNative, gui.MainBg

@@ -163,10 +163,13 @@ func (h *Handler) KeyboardKeys() []keybind.Key {
 
 // SetTextInput enables or disables text input mode.
 func (h *Handler) SetTextInput(enable bool) {
+	if !enable {
+		h.k.setIMEBuffer("")
+	}
 	h.inp.SetTextInput(enable)
 }
 
-// GetTextEditBuf returns a text edit buffer containing IME characters of an incomplete UTF-8 rune.
+// GetTextEditBuf returns the current uncommitted IME composition.
 func (h *Handler) GetTextEditBuf() string {
 	return h.k.GetInputEditBuffer()
 }

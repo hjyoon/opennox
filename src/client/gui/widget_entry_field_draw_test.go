@@ -3,11 +3,61 @@ package gui
 import (
 	"image"
 	"image/color"
+	"slices"
 	"testing"
 
+	"github.com/opennox/libs/client/seat"
 	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/noximage"
 )
+
+func TestEntryFieldDrawShowsIMEComposition(t *testing.T) {
+	r := listBoxTestRender(t)
+	for _, tc := range []struct {
+		name     string
+		password uint32
+	}{
+		{name: "chat"},
+		{name: "password", password: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newEntryTextFixture(t, 6, EntryFieldData{Field_1040: 16, Field_1024: tc.password})
+			f.g.r = r
+			f.win.DrawData().SetTextColor(color.White)
+			f.win.DrawData().SetFont(r.Fonts.FontPtrByName("default"))
+			draw := func() []uint16 {
+				pix := noximage.NewImage16(r.Data().Rect3())
+				r.SetPixBuffer(pix)
+				f.win.Draw()
+				return pix.Pix
+			}
+			isPurple := func(pixel uint16) bool {
+				r, g, b, _ := noxcolor.RGBA5551(pixel).RGBA()
+				return r > g && b > g
+			}
+			// Use glyphs in the fixture font to verify the actual pixels of the preview.
+			f.poll(&seat.TextInputEvent{Text: "a"}, &seat.TextEditEvent{Text: "B"})
+			preview := draw()
+			if !slices.ContainsFunc(preview, isPurple) || f.text() != "a" {
+				t.Fatalf("expected a visible preview and committed text %q, got text %q", "a", f.text())
+			}
+			f.poll(&seat.TextEditEvent{Text: "i"})
+			if equal := slices.Equal(preview, draw()); equal != (tc.password != 0) {
+				t.Fatalf("composition masking changed the displayed glyphs: equal=%t", equal)
+			}
+			f.poll(&seat.TextInputEvent{Text: "i"})
+			if f.text() != "ai" || slices.ContainsFunc(draw(), isPurple) {
+				t.Fatal("committing the composition must replace the preview with the completed text")
+			}
+			f.poll(&seat.TextEditEvent{Text: "z"})
+			f.g.Focus(nil)
+			f.g.Focus(f.win)
+			if f.inp.GetTextEditBuf() != "" || slices.ContainsFunc(draw(), isPurple) {
+				t.Fatal("the previous composition survived a focus change")
+			}
+		})
+	}
+}
 
 func TestEntryFieldDrawKeepsCaptionOutsideBox(t *testing.T) {
 	r := listBoxTestRender(t)

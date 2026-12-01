@@ -9,6 +9,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
+	noxcolor "github.com/opennox/libs/color"
 
 	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -288,7 +289,8 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 // EntryFieldDraw renders both image-backed and color-backed entry fields using
 // the native Window and WindowData layouts.
 func EntryFieldDraw(win *Window, draw *WindowData) int {
-	r := win.GUI().Render()
+	g := win.GUI()
+	r := g.Render()
 	if r == nil {
 		return 1
 	}
@@ -357,20 +359,42 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 
 	x += 5
 	text := alloc.GoString16(&d.Text[0])
+	focused := g.Focused() == win
+	var composition string
+	if focused && g.inp != nil && (g.inp.Language() == 6 || g.inp.Language() == 8) {
+		composition = g.inp.GetTextEditBuf()
+	}
 	if d.Field_1024 != 0 {
-		text = strings.Repeat("*", len([]rune(text)))
+		text = strings.Repeat("*", utf8.RuneCountInString(text))
+		composition = strings.Repeat("*", utf8.RuneCountInString(composition))
 	}
 	trimWidth := width - 5
 	if !imageBacked && flags.Has(StatusOneLine) && width >= 10 {
 		trimWidth = width
 	}
-	for text != "" && r.GetStringSizeWrapped(font, text, 0).X+10 > trimWidth {
+	textWidth := r.GetStringSizeWrapped(font, text, 0).X
+	compositionWidth := r.GetStringSizeWrapped(font, composition, 0).X
+	for text != "" && textWidth+compositionWidth+10 > trimWidth {
 		_, n := utf8.DecodeRuneInString(text)
 		text = text[n:]
+		textWidth = r.GetStringSizeWrapped(font, text, 0).X
 	}
-	r.DrawStringWrapped(font, text, image.Rect(x, y, pos.X+sz.X-2, y+fh))
-	if win.GUI().Focused() == win {
-		cx := x + r.GetStringSizeWrapped(font, text, 0).X
+	for composition != "" && compositionWidth+10 > trimWidth {
+		_, n := utf8.DecodeRuneInString(composition)
+		composition = composition[n:]
+		compositionWidth = r.GetStringSizeWrapped(font, composition, 0).X
+	}
+	bounds := image.Rect(x, y, pos.X+sz.X-2, y+fh)
+	r.DrawStringWrapped(font, text, bounds)
+	if composition != "" {
+		// GAME.EXE draws the IME preview in purple after the committed text.
+		bounds.Min.X += textWidth
+		r.Data().SetTextColor(noxcolor.RGB5551Color(192, 0, 192))
+		r.DrawStringWrapped(font, composition, bounds)
+		r.Data().SetTextColor(textColor)
+	}
+	if focused {
+		cx := x + textWidth + compositionWidth
 		r.DrawRectFilledOpaque(cx, y, 2, fh, textColor)
 	}
 	return 1

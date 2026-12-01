@@ -60,5 +60,5 @@ var objectUpdateIDs = objectUpdateIdentities{
 	UndeadKiller:        unsafe.Pointer(&objectUpdateTokens[50]),
 	Harpoon:             unsafe.Pointer(&objectUpdateTokens[51]),
 	MonsterGenerator:    unsafe.Pointer(&objectUpdateTokens[52]),
-	MonsterIdle:         unsafe.Pointer(&objectUpdateTokens[53]),
+	GlyphDetonate:       unsafe.Pointer(&objectUpdateTokens[53]),
 }

@@ -83,7 +83,7 @@ var objectUpdateIDs = objectUpdateIdentities{
 	UndeadKiller:        C.nox_xxx_updateUndeadKiller_53E190,
 	Harpoon:             C.nox_xxx_updateHarpoon_54F380,
 	MonsterGenerator:    C.nox_xxx_updateMonsterGenerator_54E930,
-	MonsterIdle:         C.nox_xxx___mkgmtime_538280,
+	GlyphDetonate:       C.nox_xxx___mkgmtime_538280,
 }
 
 // 189 native pointer slots plus one pointer-alignment unit on 64-bit targets.

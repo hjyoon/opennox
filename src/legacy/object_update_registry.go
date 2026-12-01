@@ -60,7 +60,7 @@ type objectUpdateIdentities struct {
 	UndeadKiller        unsafe.Pointer
 	Harpoon             unsafe.Pointer
 	MonsterGenerator    unsafe.Pointer
-	MonsterIdle         unsafe.Pointer
+	GlyphDetonate       unsafe.Pointer
 }
 
 func Get_nox_xxx_updateTrigger_53B1B0() unsafe.Pointer {
@@ -96,7 +96,7 @@ func Get_nox_xxx_updateLifetime_53B8F0() unsafe.Pointer {
 }
 
 func Get_nox_xxx___mkgmtime_538280() unsafe.Pointer {
-	return objectUpdateIDs.MonsterIdle
+	return objectUpdateIDs.GlyphDetonate
 }
 
 func init() {
@@ -264,6 +264,11 @@ func init() {
 		func(obj *server.Object) { monsterGeneratorUpdateCall54E930(obj) },
 		unsafe.Sizeof(server.MonsterGenUpdateData{}),
 	)
+
+	// Chain reactions assign this callback directly to nearby glyphs.
+	server.BindObjectUpdateAddressGo(objectUpdateIDs.GlyphDetonate, func(obj *server.Object) {
+		Nox_xxx___mkgmtime_538280(obj)
+	})
 
 	server.RegisterObjectUpdateParse("PushUpdate", objectUpdateParser(parseUpdatePush))
 	server.RegisterObjectUpdateParse("TriggerUpdate", objectUpdateParser(parseUpdateTrigger))

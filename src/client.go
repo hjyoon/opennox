@@ -3,6 +3,7 @@ package opennox
 import (
 	"image"
 	"log/slog"
+	"time"
 	"unsafe"
 
 	"github.com/opennox/libs/console"
@@ -64,6 +65,7 @@ type Client struct {
 	netPrevMouse           image.Point
 	inSub4312C0            bool
 	ticks805996            uint64
+	joinedFrameDeadline    time.Duration
 	inDraw1                bool
 	dragndrapSpell         uint32
 	dragndropSpellType     int

@@ -17,10 +17,9 @@ type guiFPS struct {
 	font    font.Face
 	enabled bool
 
-	dword1090256 int
-	dword147864  int
-	dword1090260 int
-	dword1090268 uint64
+	fps          int
+	sampleFrames uint64
+	sampleStart  uint64
 	dword1090248 int
 	dword1090246 int
 	dword1090252 int
@@ -32,7 +31,6 @@ func (c *guiFPS) sub_470A80() {
 }
 
 func (c *guiFPS) initGuiFPS(r *noxrender.NoxRender, g *gui.GUI) int {
-	c.dword147864 = 10
 	c.win = newWindowFromFile(g, "GuiFps.wnd", nil)
 	if c.win == nil {
 		return 0
@@ -46,16 +44,23 @@ func (c *guiFPS) initGuiFPS(r *noxrender.NoxRender, g *gui.GUI) int {
 	return 1
 }
 
+func (c *guiFPS) sample(now uint64) {
+	if c.sampleFrames >= 10 && now > c.sampleStart {
+		elapsed := now - c.sampleStart
+		c.fps = int((1000*c.sampleFrames + elapsed/2) / elapsed)
+		c.sampleFrames = 0
+	}
+	if c.sampleFrames == 0 {
+		c.sampleStart = now
+	}
+	c.sampleFrames++
+}
+
 func (c *guiFPS) guiDrawFPS(r *noxrender.NoxRender, win *gui.Window, _ *gui.WindowData) int {
 	mon := noxPerfmon
 	pos := win.GlobalPos()
 	wsz := win.Size()
-	if c.dword1090256 >= c.dword147864 {
-		c.dword147864 = c.dword1090256 + 10
-		ticks := platformTicks()
-		c.dword1090260 = 10000 / int(ticks-c.dword1090268)
-		c.dword1090268 = ticks
-	}
+	c.sample(platformTicks())
 	if c.dword1090246 != 0 {
 		c.dword1090246 = 0
 		c.arr1090184[c.dword1090248]++
@@ -65,7 +70,7 @@ func (c *guiFPS) guiDrawFPS(r *noxrender.NoxRender, win *gui.Window, _ *gui.Wind
 		c.dword1090248 = (c.dword1090248 + 1) % 31
 	}
 	r.DrawRectFilledAlpha(pos.X, pos.Y, wsz.X, wsz.Y)
-	str := strconv.Itoa(c.dword1090260)
+	str := strconv.Itoa(c.fps)
 	tsz := r.GetStringSizeWrapped(c.font, str, 0)
 	r.Data().SetTextColor(nox_color_white_2523948)
 	r.DrawString(c.font, str, pos.Add(image.Pt((wsz.X-tsz.X)/2, 3)))
@@ -103,13 +108,14 @@ func (c *guiFPS) guiDrawFPS(r *noxrender.NoxRender, win *gui.Window, _ *gui.Wind
 	r.Data().SetTextColor(cl)
 	r.DrawString(c.font, str, pos.Add(image.Pt((wsz.X-tsz.X)/2, 22)))
 	r.DrawBorder(pos.X, pos.Y, wsz.X, wsz.Y, nox_color_gray1)
-	c.dword1090256++
 	return 1
 }
 
 func (c *guiFPS) sub_4706C0(a1 int) {
 	win := c.win
 	if a1 != 0 && c.enabled && win.GetFlags().IsHidden() {
+		c.fps = 0
+		c.sampleFrames = 0
 		win.ShowModal()
 	} else {
 		win.Hide()

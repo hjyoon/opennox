@@ -15,6 +15,7 @@ import (
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/env"
 	"github.com/opennox/libs/log"
+	"github.com/opennox/libs/platform"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -81,8 +82,35 @@ func nox_game_exit_xxx2() {
 	nox_game_exit_xxx_43DE60()
 }
 
+const joinedFrameInterval = time.Second / 30
+
+func joinedClientPacingActive() bool {
+	const playing = noxflags.GameClient | noxflags.GameFlag29
+	return noxflags.GetGame()&(playing|noxflags.GameHost) == playing &&
+		!noxflags.HasEngine(noxflags.EngineNoRendering) && nox_client_isConnected()
+}
+
+func (c *Client) prepareFrameLimit() {
+	c.srv.SetRateLimit(30)
+	if !useFrameLimit || !joinedClientPacingActive() {
+		c.joinedFrameDeadline = 0
+		return
+	}
+	now := platform.Ticks()
+	// Carry small timer overruns into the next frame. Rebase after a missed
+	// interval so a long stall does not cause a run of catch-up frames.
+	if c.joinedFrameDeadline == 0 || now >= c.joinedFrameDeadline+joinedFrameInterval {
+		c.joinedFrameDeadline = now
+	}
+	c.joinedFrameDeadline += joinedFrameInterval
+}
+
 func (c *Client) mainloopFrameLimit() {
 	if !useFrameLimit {
+		return
+	}
+	if c.joinedFrameDeadline != 0 && joinedClientPacingActive() {
+		c.srv.LoopSleep(c.joinedFrameDeadline - platform.Ticks())
 		return
 	}
 	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameClient) && !noxflags.HasEngine(noxflags.EngineNoRendering) && noxflags.HasGame(noxflags.GameFlag29) {
@@ -117,6 +145,7 @@ func (c *Client) mainloop_43E290(exitPath bool) {
 	mainloopStopError = false
 	mainloopContinue = true
 	continueMenuOrHost = true
+	c.joinedFrameDeadline = 0
 	c.srv.mainloopInit()
 
 	// XXX
@@ -127,6 +156,7 @@ mainloop:
 		c.srv.mainloopPre()
 
 		if c.mapsend.Downloading() {
+			c.joinedFrameDeadline = 0
 			if done, err := noxClient.mapDownloadLoop(false); !done {
 				continue mainloop
 			} else if err != nil {
@@ -156,7 +186,7 @@ mainloop:
 				goto MAINLOOP_EXIT
 			}
 		}
-		c.Server.SetRateLimit(30)
+		c.prepareFrameLimit()
 		c.processInput()
 		c.nox_game_cdMaybeSwitchState_413800()
 

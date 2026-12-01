@@ -7,6 +7,7 @@ import (
 	"github.com/opennox/libs/platform"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -156,4 +157,46 @@ func TestMainloopFrameLimitUnpausedSimulationDeadline(t *testing.T) {
 		t.Fatalf("original one-frame synchronization deadline changed: %s", dt)
 	}
 	frameLimitTestWait(t, c)
+}
+
+func TestMainloopFrameLimitJoinedClientKeepsItsDeadline(t *testing.T) {
+	c, clock := frameLimitTestClient(t)
+	noxflags.UnsetGame(noxflags.GameHost)
+	connected := memmap.PtrUint32(0x5D4594, 815764)
+	previousConnected := *connected
+	t.Cleanup(func() { *connected = previousConnected })
+	*connected = 1
+
+	c.prepareFrameLimit()
+	first := clock.now + joinedFrameInterval
+	if c.joinedFrameDeadline != first {
+		t.Fatalf("first joined frame deadline = %s, want %s", c.joinedFrameDeadline, first)
+	}
+	clock.now = first + 2*time.Millisecond
+	c.prepareFrameLimit()
+	second := first + joinedFrameInterval
+	if c.joinedFrameDeadline != second {
+		t.Fatalf("timer overrun shifted the deadline to %s, want %s", c.joinedFrameDeadline, second)
+	}
+	clock.now = second + time.Second
+	c.prepareFrameLimit()
+	if want := clock.now + joinedFrameInterval; c.joinedFrameDeadline != want {
+		t.Fatalf("deadline after a stall = %s, want %s", c.joinedFrameDeadline, want)
+	}
+
+	useFrameLimit = false
+	c.prepareFrameLimit()
+	if c.joinedFrameDeadline != 0 {
+		t.Fatal("disabling the limiter must discard the previous deadline")
+	}
+	useFrameLimit = true
+	c.prepareFrameLimit()
+	if c.joinedFrameDeadline != clock.now+joinedFrameInterval {
+		t.Fatal("re-enabling the limiter must start a new deadline")
+	}
+	*connected = 0
+	c.prepareFrameLimit()
+	if c.joinedFrameDeadline != 0 {
+		t.Fatal("disconnecting must discard the joined game deadline")
+	}
 }

@@ -649,7 +649,10 @@ func (AIActionIdle) Cancel(_ *server.Object) {}
 func (AIActionIdle) Update(u *server.Object) {
 	s := asObjectS(u).getServer()
 	ud := u.UpdateDataMonster()
-	if uint16(s.Frame()-ud.AIStackHead().ArgU32(0)) == uint16(ud.Field305) {
+	// GAME.EXE 00546873 sign-extends the map's delay and compares all 32
+	// bits of the elapsed frame count.
+	elapsed := s.Frame() - ud.AIStackHead().ArgU32(0)
+	if int32(elapsed) == int32(int16(ud.Field305)) {
 		s.noxScript.ScriptCallback(&ud.ScriptLookingForEnemy, nil, u, server.NoxEventMonsterIdle)
 	}
 	if u.Flags().Has(object.FlagEnabled) && (u.Sub_5343C0() || u.Nox_xxx_monsterCanAttackAtWill_534390()) {

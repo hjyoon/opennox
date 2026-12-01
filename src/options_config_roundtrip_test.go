@@ -400,8 +400,8 @@ func TestOptionsConfigChild(t *testing.T) {
 		if got := animation.Func12(); got != 1 {
 			t.Fatalf("C options close returned %d", got)
 		}
-		if sc.ScreenSize() != guiOptionsRes || c.videoGetGameMode() != guiOptionsRes || c.GetWindowMode() != windowMode || g_fullscreen_cfg != windowMode {
-			t.Fatal("options close did not apply the size or retain the window mode")
+		if sc.ScreenSize() != image.Pt(640, 480) || c.videoGetGameMode() != guiOptionsRes || c.GetWindowMode() != windowMode || g_fullscreen_cfg != windowMode {
+			t.Fatal("options close did not save the game resolution while retaining the menu window")
 		}
 		if animation.State() != gui.AnimOut || gui.AnimGlobalState() != gui.AnimOut {
 			t.Fatal("options close did not start the animation")
@@ -437,7 +437,7 @@ func TestOptionsConfigChild(t *testing.T) {
 	c.Win.SetStretched(viper.GetBool(configVideoStretch))
 	c.Win.SetFiltering(viper.GetBool(configVideoFiltering))
 	videoUpdateGameMode(image.Pt(viper.GetInt(configVideoWidth), viper.GetInt(configVideoHeight)))
-	if !c.GetStretch() || c.GetFiltering() || c.videoGetGameMode() != image.Pt(800, 600) || sc.ScreenSize() != image.Pt(800, 600) || viper.GetString("options_test_unrelated") != "preserved" || configDirty {
+	if !c.GetStretch() || c.GetFiltering() || c.videoGetGameMode() != image.Pt(800, 600) || sc.ScreenSize() != image.Pt(640, 480) || viper.GetString("options_test_unrelated") != "preserved" || configDirty {
 		t.Fatal("fresh process did not restore YAML settings/size or modified unrelated data")
 	}
 	if getGamma() != gammaMin+gammaMax*0.73 || legacyGamma != 37 || nox_video_getCutSize() != 83 || c.GetSensitivity() != 1.75 || c.GetWindowMode() != windowMode {

@@ -40,7 +40,7 @@ import (
 const videoModeTransitionChild = "NOX_TEST_VIDEO_MODE_TRANSITION_CHILD"
 
 // This is a non-E2E video/API integration, not a stock GUI/game-loop playback.
-// It uses the actual C apply entry, gameResetVideoMode, render initialization,
+// It uses the options selection and gameResetVideoMode paths, render initialization,
 // fonts, C-owned pixbuffer/row table, upload and queued headless mouse events.
 // Only the seat and font assets are fixtures. No production video callback is
 // replaced; no stock/personal data, config or Save directory is accessed.
@@ -162,16 +162,20 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 	verify("initial menu", menu)
 	for _, windowMode := range []int{-3, -1, -2} {
 		c.Win.SetWindowMode(windowMode)
+		menuWindow := menu
+		if c.Win.IsFullScreen() {
+			menuWindow = image.Pt(1920, 1080)
+			sc.ResizeScreen(menuWindow)
+		}
 		for _, size := range getResolutionOptions() {
 			if size == (image.Point{}) {
 				continue
 			}
 			label := fmt.Sprintf("mode %d size %v", windowMode, size)
 			before, beforeResize := noxPixBuffer.img, resizes
-			guiOptionsRes = size
-			ccall.CallVoidVoid(legacy.OptionsApplyVideoModeCEntry)
-			if c.videoGetGameMode() != size || sc.ScreenSize() != size || g_fullscreen_cfg != windowMode {
-				t.Fatalf("%s: C apply did not update game/seat/checkpoint", label)
+			videoUpdateGameMode(size)
+			if c.videoGetGameMode() != size || sc.ScreenSize() != menuWindow || g_fullscreen_cfg != windowMode {
+				t.Fatalf("%s: staged option changed the menu window or failed to save the game mode", label)
 			}
 			// Shell options stage the game resolution; the menu canvas remains
 			// 640x480 until the existing game-entry reset is explicitly called.
@@ -188,6 +192,13 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 			if resizes != wantResizes {
 				t.Fatalf("%s: resize callbacks = %d, want %d", label, resizes, wantResizes)
 			}
+			gameWindow := menuWindow
+			if !c.Win.IsFullScreen() {
+				gameWindow = size
+			}
+			if got := sc.ScreenSize(); got != gameWindow {
+				t.Fatalf("%s: active window size = %v, want %v", label, got, gameWindow)
+			}
 			verify(label+" game entry", size)
 			before, beforeResize = noxPixBuffer.img, resizes
 			if err := gameUpdateVideoMode(false); err != nil {
@@ -199,17 +210,18 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 			verify(label+" unchanged", size)
 			// A window resize presents the previous canvas, not a new game
 			// resolution. Its letterboxed input must continue to address it.
-			sc.ResizeScreen(size.Add(image.Pt(200, 100)))
-			if noxPixBuffer.img != before || resizes != beforeResize {
-				t.Fatalf("%s: seat resize recreated the game canvas", label)
+			if !c.Win.IsFullScreen() {
+				sc.ResizeScreen(size.Add(image.Pt(200, 100)))
+				if noxPixBuffer.img != before || resizes != beforeResize {
+					t.Fatalf("%s: seat resize recreated the game canvas", label)
+				}
+				verify(label+" window resize", size)
 			}
-			verify(label+" window resize", size)
-			seatSize := sc.ScreenSize()
 			if err := gameUpdateVideoMode(true); err != nil {
 				t.Fatal(err)
 			}
-			if c.videoGetGameMode() != size || sc.ScreenSize() != seatSize {
-				t.Fatalf("%s: menu return discarded the selected game/seat mode", label)
+			if c.videoGetGameMode() != size || sc.ScreenSize() != menuWindow {
+				t.Fatalf("%s: menu return failed to restore its window or retain the game resolution", label)
 			}
 			verify(label+" menu return", menu)
 		}

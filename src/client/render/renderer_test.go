@@ -9,6 +9,45 @@ import (
 	"github.com/opennox/opennox/v1/client/seat/headless"
 )
 
+type windowedTestSeat struct {
+	*headless.Seat
+	resizable bool
+}
+
+func (s *windowedTestSeat) SetWindowResizable(v bool) {
+	s.resizable = v
+}
+
+func TestWindowedSizeFollowsGameTransitions(t *testing.T) {
+	menu, game, display := image.Pt(640, 480), image.Pt(1024, 768), image.Pt(1920, 1080)
+	for _, fullscreen := range []int{-1, -2} {
+		sc := &windowedTestSeat{Seat: headless.New(menu), resizable: true}
+		r, err := New(sc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		check := func(want image.Point, resizable bool) {
+			t.Helper()
+			if sc.ScreenSize() != want || sc.resizable != resizable {
+				t.Fatalf("mode %d: size = %v and resizable = %t, want %v and %t", r.WindowMode(), sc.ScreenSize(), sc.resizable, want, resizable)
+			}
+		}
+
+		r.SetWindowedSize(menu, false)
+		check(menu, false)
+		r.SetWindowMode(fullscreen)
+		sc.ResizeScreen(display)
+		r.SetWindowedSize(game, true)
+		check(display, false)
+		r.ToggleWindowMode()
+		check(game, true)
+		r.SetWindowedSize(menu, false)
+		check(menu, false)
+		r.Close()
+		_ = sc.Close()
+	}
+}
+
 func TestResizePreservesCanvasAspectRatio(t *testing.T) {
 	sc := headless.New(image.Pt(640, 480))
 	r, err := New(sc)

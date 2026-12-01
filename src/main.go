@@ -244,7 +244,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	}
 	if *fWindow {
 		dword_5d4594_805860 = false
-		noxClient.UpdateFullScreen(-2)
+		noxClient.UpdateFullScreen(-3)
 	}
 	if *fSWindow {
 		dword_5d4594_805860 = true

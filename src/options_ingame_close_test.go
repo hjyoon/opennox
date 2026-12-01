@@ -39,6 +39,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 	strMan = c.Strings()
 	openedSize := image.Pt(800, 600)
 	c.videoSetGameMode(openedSize)
+	c.Win.SetWindowedSize(openedSize, true)
 	guiOptionsRes = image.Pt(640, 480) // A stale pending value before construction.
 	if err := os.Mkdir("window", 0o700); err != nil {
 		t.Fatal(err)
@@ -123,6 +124,8 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		root.Show()
 		quit.Show()
 		c.videoSetGameMode(initial)
+		c.UpdateFullScreen(-3)
+		c.Win.SetWindowedSize(initial, true)
 		c.UpdateFullScreen(-2) // Live borderless, different from the save checkpoint.
 		g_fullscreen_cfg = -3
 		writeSentinel()
@@ -158,8 +161,8 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		if phase == "ingame-save" {
 			wantMode, wantCheckpoint = res, -2
 		}
-		if got := sc.ScreenSize(); got != wantMode || c.videoGetGameMode() != wantMode || g_fullscreen_cfg != wantCheckpoint {
-			t.Errorf("%s resolution %d: seat=%v game=%v checkpoint=%d; want %v/%d", phase, index, got, c.videoGetGameMode(), g_fullscreen_cfg, wantMode, wantCheckpoint)
+		if got := sc.ScreenSize(); got != initial || c.videoGetGameMode() != wantMode || g_fullscreen_cfg != wantCheckpoint {
+			t.Errorf("%s resolution %d: seat=%v game=%v checkpoint=%d; want %v/%v/%d", phase, index, got, c.videoGetGameMode(), g_fullscreen_cfg, initial, wantMode, wantCheckpoint)
 		}
 		data, err := os.ReadFile("nox.cfg")
 		if err != nil {

@@ -141,7 +141,7 @@ func nox_getBackbufHeight() int {
 }
 
 func nox_video_getFullScreen() int {
-	return noxClient.GetWindowMode()
+	return bool2int(noxClient.Win != nil && noxClient.Win.IsFullScreen())
 }
 
 func nox_video_setFullScreen(v int) {
@@ -162,7 +162,6 @@ func (c *Client) videoGetGameMode() image.Point {
 func (c *Client) videoSetGameMode(mode image.Point) {
 	nox_win_width_game = mode.X
 	nox_win_height_game = mode.Y
-	c.SetScreenSize(mode)
 }
 
 func nox_video_setBackBufferCopyFunc_4AD100() error {

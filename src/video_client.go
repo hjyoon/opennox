@@ -99,14 +99,17 @@ func (c *Client) gameResetVideoMode(inMenu, force bool) error {
 	}
 	videoLog.Printf("mode switch: %+v (menu: %v)", mode, inMenu)
 	videoResizeView(mode)
-	if !force && mode == noxPixBuffer.img.Size() {
-		return nil
+	mode = videoGetWindowSize()
+	if force || mode != noxPixBuffer.img.Size() {
+		if err := recreateBuffersAndTarget(mode); err != nil {
+			return err
+		}
+		c.nox_xxx_loadPal_4A96C0_video_read_palette()
+		legacy.Sub_461520()
 	}
-	if err := recreateBuffersAndTarget(mode); err != nil {
-		return err
+	if c.Win != nil {
+		c.Win.SetWindowedSize(mode, !inMenu)
 	}
-	c.nox_xxx_loadPal_4A96C0_video_read_palette()
-	legacy.Sub_461520()
 	return nil
 }
 

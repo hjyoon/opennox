@@ -20,6 +20,11 @@ const (
 
 type ScreenMode int
 
+// WindowResizeControl allows a screen to enable or disable interactive resizing.
+type WindowResizeControl interface {
+	SetWindowResizable(resizable bool)
+}
+
 type Screen interface {
 	// ScreenSize returns current size of the screen.
 	ScreenSize() image.Point

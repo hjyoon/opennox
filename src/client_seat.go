@@ -97,7 +97,7 @@ func (c *Client) initSeat(sz image.Point) error {
 	inp = input.New(c.Log, c.Seat, false, c.Strings().Lang())
 	c.Inp = inp
 	c.GUI.SetInput(inp)
-	if !headless && e2ePlay != "" {
+	if e2ePlay != "" {
 		e2e.inputToWindow = func(p image.Point) image.Point {
 			syncInputViewport()
 			return inp.DrawPosToWindow(p)

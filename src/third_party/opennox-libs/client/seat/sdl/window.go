@@ -145,11 +145,17 @@ func (win *Window) center() {
 }
 
 func (win *Window) ResizeScreen(sz image.Point) {
-	if win.mode != seat.Windowed {
+	if win.mode != seat.Windowed || win.LogicalSize() == sz {
 		return
 	}
 	win.setSize(sz)
 	win.prevSz = sz
+}
+
+func (win *Window) SetWindowResizable(resizable bool) {
+	if win.mode == seat.Windowed {
+		win.win.SetResizable(resizable)
+	}
 }
 
 func (win *Window) setRelative(rel bool) {
@@ -167,7 +173,7 @@ func (win *Window) SetScreenMode(mode seat.ScreenMode) {
 	}
 	if win.mode == seat.Windowed {
 		// preserve size and pos, so we can restore them later
-		win.prevSz = win.ScreenSize()
+		win.prevSz = win.LogicalSize()
 		win.prevPos = win.screenPos()
 	}
 	switch mode {

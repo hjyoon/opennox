@@ -92,6 +92,12 @@ func (e *e2eSeat) ResizeScreen(sz image.Point) {
 	e.s.ResizeScreen(sz)
 }
 
+func (e *e2eSeat) SetWindowResizable(resizable bool) {
+	if s, ok := e.s.(seat.WindowResizeControl); ok {
+		s.SetWindowResizable(resizable)
+	}
+}
+
 func (e *e2eSeat) SetScreenMode(mode seat.ScreenMode) {
 	e.s.SetScreenMode(mode)
 }

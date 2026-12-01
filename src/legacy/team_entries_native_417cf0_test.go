@@ -61,7 +61,7 @@ func TestRemainingTeamEntries4183C0FrozenOriginal(t *testing.T) {
 						if v.Flag != 0 {
 							flag = uintptr(unsafe.Pointer(&flags[i]))
 						}
-						*(*uintptr)(unsafe.Pointer(&teams[i].Field_72)) = flag
+						*(*uintptr)(unsafe.Pointer(&teams[i].ChatSpawnFlag)) = flag
 						flags[i].PosVec.X = math.Float32frombits(v.X)
 						flags[i].PosVec.Y = math.Float32frombits(v.Y)
 					}
@@ -199,7 +199,7 @@ func TestRemainingTeamEntries417CF0ABIAndServices(t *testing.T) {
 	if unsafe.Sizeof(server.Object{}) != prefix+2*unsafe.Sizeof(uintptr(0)) {
 		t.Fatal("native object prefix followed by two Go-only handles")
 	}
-	want := []uintptr{unsafe.Sizeof(server.Team{}), 60, unsafe.Offsetof(server.Team{}.Field_72), prefix, unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.PlayerUpdateData{}.Player), unsafe.Offsetof(server.Player{}.NetCodeVal), unsafe.Offsetof(server.Player{}.Field3680)}
+	want := []uintptr{unsafe.Sizeof(server.Team{}), 60, unsafe.Offsetof(server.Team{}.ChatSpawnFlag), prefix, unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.PlayerUpdateData{}.Player), unsafe.Offsetof(server.Player{}.NetCodeVal), unsafe.Offsetof(server.Player{}.Field3680)}
 	for i, v := range want {
 		if c := cfixture.TeamEntriesLayout417CF0(i); c != v {
 			t.Fatalf("C/Go layout field%d %d/%d", i, c, v)

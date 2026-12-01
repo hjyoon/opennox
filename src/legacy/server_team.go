@@ -30,7 +30,7 @@ func assignTeamFlags(world *server.Server, rename bool) {
 		} else {
 			team.ColorInd = server.TeamColor(index)
 		}
-		team.Field_72 = unsafe.Pointer(flag)
+		team.ChatSpawnFlag = flag
 	}
 }
 
@@ -45,7 +45,7 @@ func Nox_xxx_wndGuiTeamCreate_4185B0() {
 func Nox_xxx_toggleAllTeamFlags_418690(on int) {
 	world := GetServer().S()
 	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
-		if flag := (*server.Object)(team.Field_72); flag != nil {
+		if flag := team.ChatSpawnFlag; flag != nil {
 			if on != 0 {
 				objectSetOnRuntime4E75B0(flag)
 			} else {

@@ -105,7 +105,7 @@ func sub4183C0Native() int32 {
 		var nearest *server.Team
 		best := float32(1000000000)
 		for team := rt.FirstTeam(); team != nil; team = rt.NextTeam(team) {
-			flag := (*server.Object)(team.Field_72)
+			flag := team.ChatSpawnFlag
 			if flag == nil {
 				continue
 			}

@@ -1,0 +1,96 @@
+steps:
+  - action: slow
+    dur: 5ms
+  - action: click
+    dt: 30
+    x: 320
+    y: 240
+    name: skip startup movie
+  - action: wait
+    dt: 600
+    name: wait for main menu
+  - action: open-multiplayer
+    x: 448
+    y: 264
+    name: open multiplayer
+  - action: wait
+    dt: 700
+    name: wait for native server discovery
+  - action: click
+    x: 184
+    y: 104
+    name: host regular game
+  - action: wait
+    dt: 400
+    name: wait for class selection
+  - action: click
+    x: 256
+    y: 208
+    name: select warrior
+  - action: wait
+    dt: 60
+    name: wait for class details
+  - action: click
+    x: 512
+    y: 656
+    name: accept class
+  - action: wait
+    dt: 700
+    name: wait for color selection
+  - action: click
+    x: 352
+    y: 608
+    name: accept color selection
+  - action: wait
+    dt: 400
+    name: wait for host startup
+  - action: click
+    x: 512
+    y: 487
+    name: dismiss chat area help
+  - action: interact
+    dt: 30
+    x: 836
+    y: 278
+    name: enable Use Teams
+  - action: interact
+    dt: 20
+    x: 696
+    y: 300
+    name: clear Auto-Assign
+  - action: interact
+    dt: 20
+    x: 937
+    y: 98
+    name: open game types
+  - action: interact
+    dt: 20
+    x: 900
+    y: 167
+    name: select Chat
+  - action: interact
+    dt: 20
+    x: 723
+    y: 117
+    name: select So_Beach
+  - action: interact
+    dt: 20
+    x: 703
+    y: 380
+    name: apply Chat map change
+  - action: wait-map
+    map: so_beach
+    name: wait for So_Beach
+  - action: assert-manual-chat-spawn
+    name: verify So_Beach team spawn
+  - action: switch-map
+    dt: 45
+    map: so_brin
+    name: switch from So_Beach to So_Brin
+  - action: wait-map
+    map: so_brin
+    name: wait for So_Brin
+  - action: assert-manual-chat-spawn
+    name: verify So_Brin team spawn
+  - action: quit
+    dt: 1

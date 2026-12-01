@@ -9923,6 +9923,8 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.WaitMap(l.Map, l.Name)
+		case "assert-manual-chat-spawn":
+			sc.AssertManualChatSpawn(l.Name)
 		case "wait-client-connected":
 			if dt != 0 {
 				sc.Wait(dt, "")

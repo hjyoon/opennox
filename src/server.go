@@ -1132,6 +1132,11 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 	noxflags.SetGame(noxflags.GameFlag20)
 	defer noxflags.UnsetGame(noxflags.GameFlag20)
 
+	// Teams can persist across maps, but their spawn flags belong to the old map.
+	for team := s.Teams.First(); team != nil; team = s.Teams.Next(team) {
+		team.ChatSpawnFlag = nil
+	}
+
 	legacy.Sub_516F30()
 	legacy.Sub_421B10()
 	acl := [3]uint32{

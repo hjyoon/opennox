@@ -176,7 +176,7 @@ func (s *serverTeams) Reset() {
 	for i := 0; i < len(s.Arr)-1; i++ { // TODO: why -1 ?
 		t := &s.Arr[i]
 		t.IDVal = 0
-		t.Field_72 = nil
+		t.ChatSpawnFlag = nil
 		t.field_76 = 0
 		t.field_60 = 0
 	}
@@ -547,19 +547,19 @@ type TeamID byte
 type TeamColor byte
 
 type Team struct {
-	name     [22]uint16     // 0, 0
-	field_44 uint32         // 11, 44
-	field_48 uint32         // 12, 48
-	Lessons  int32          // 13, 52
-	ColorInd TeamColor      // 14, 56
-	IDVal    TeamID         // 14, 57 TODO: team def code?
-	ind      byte           // 14, 58
-	_        byte           // 14, 59
-	field_60 uint32         // 15, 60 TODO: id? net code?
-	active   uint32         // 16, 64
-	field_68 uint32         // 17, 68
-	Field_72 unsafe.Pointer // 18, 72 TODO: team flag? team spawn?
-	field_76 uint32         // 19, 76
+	name          [22]uint16 // 0, 0
+	field_44      uint32     // 11, 44
+	field_48      uint32     // 12, 48
+	Lessons       int32      // 13, 52
+	ColorInd      TeamColor  // 14, 56
+	IDVal         TeamID     // 14, 57 TODO: team def code?
+	ind           byte       // 14, 58
+	_             byte       // 14, 59
+	field_60      uint32     // 15, 60 TODO: id? net code?
+	active        uint32     // 16, 64
+	field_68      uint32     // 17, 68
+	ChatSpawnFlag *Object    // Map flag used for manual team spawns in Chat.
+	field_76      uint32     // 19, 76
 }
 
 func (t *Team) Reset() {
@@ -569,7 +569,7 @@ func (t *Team) Reset() {
 	t.active = 0
 	t.field_60 = 0
 	t.field_68 = 0
-	t.Field_72 = nil
+	t.ChatSpawnFlag = nil
 	t.field_76 = 0
 	t.IDVal = 0
 }

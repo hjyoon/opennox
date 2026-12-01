@@ -31,7 +31,7 @@ func (sc *e2eScenario) CreateObjectiveTeams(name string) {
 			return
 		}
 		for team := noxServer.Teams.First(); team != nil; team = noxServer.Teams.Next(team) {
-			flag := (*server.Object)(team.Field_72)
+			flag := team.ChatSpawnFlag
 			if flag == nil || !flag.Class().Has(object.ClassFlag) || flag.TeamVal.ID != team.ID() {
 				e2eError(fmt.Errorf("team %d has no valid native flag: %p", team.ID(), flag))
 				return
@@ -50,6 +50,37 @@ func (sc *e2eScenario) ResetObjectiveTeams(name string) {
 		}
 		sc.objective = e2eObjectiveFixture{}
 		e2eLog.Printf("OBJECTIVE TEAMS RESET: frame=%d", noxServer.Frame())
+	})
+}
+
+func (sc *e2eScenario) AssertManualChatSpawn(name string) {
+	sc.add(0, name, func() {
+		if !noxflags.HasGame(noxflags.GameModeChat) || !noxflags.HasGamePlay(noxflags.GameplayFlag4) ||
+			noxflags.HasGamePlay(noxflags.GameplayFlag2) {
+			e2eError(fmt.Errorf("map must be in Chat mode with manual teams"))
+			return
+		}
+		player := noxServer.Players.HostUnit()
+		team := player.Team()
+		if team == nil || team.ChatSpawnFlag == nil {
+			e2eError(fmt.Errorf("host player has no Chat team spawn flag"))
+			return
+		}
+		for flag := noxServer.Objs.First(); flag != nil; flag = flag.Next() {
+			if flag != team.ChatSpawnFlag {
+				continue
+			}
+			distance := player.Pos().Sub(flag.Pos()).Len()
+			if !flag.Class().Has(object.ClassFlag) || flag.TeamVal.ID != team.ID() || !(distance <= 50.001) {
+				e2eError(fmt.Errorf("Chat team %d spawn at %v, flag at %v (distance %.3f)",
+					team.ID(), player.Pos(), flag.Pos(), distance))
+				return
+			}
+			e2eLog.Printf("CHAT TEAM SPAWN: team=%d player=%v flag=%v distance=%.3f",
+				team.ID(), player.Pos(), flag.Pos(), distance)
+			return
+		}
+		e2eError(fmt.Errorf("Chat team %d flag is missing from the loaded map", team.ID()))
 	})
 }
 

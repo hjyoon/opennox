@@ -1174,15 +1174,14 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 	s.ObjectsAddPending()
 	for _, k := range s.Players.ListUnits() {
 		s.PlayerRespawnStateReset4EF660(k)
-		v61 := s.nox_xxx_mapFindPlayerStart_4F7AB0(k)
-		if noxflags.HasGame(noxflags.GameModeChat) && s.Teams.Count() != 0 {
-			if !noxflags.HasGamePlay(noxflags.GameplayFlag2) && !noxflags.HasGame(noxflags.GameFlag16) {
-				if t := k.Team(); t != nil {
-					v61 = s.RandomReachablePointAround(50.0, legacy.AsPointf(unsafe.Add(t.Field_72, 56)))
-				}
+		spawn := s.nox_xxx_mapFindPlayerStart_4F7AB0(k)
+		if noxflags.HasGame(noxflags.GameModeChat) && s.Teams.Count() != 0 &&
+			!noxflags.HasGamePlay(noxflags.GameplayFlag2) && !noxflags.HasGame(noxflags.GameFlag16) {
+			if team := k.Team(); team != nil && team.ChatSpawnFlag != nil {
+				s.RandomReachablePointAroundInto4ED970(50, &team.ChatSpawnFlag.PosVec, &spawn)
 			}
 		}
-		asObjectS(k).SetPos(v61)
+		asObjectS(k).SetPos(spawn)
 		if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			plx := k.ControllingPlayer()
 			plx.Lessons = 0

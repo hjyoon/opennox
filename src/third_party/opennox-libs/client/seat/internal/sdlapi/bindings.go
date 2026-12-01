@@ -27,6 +27,7 @@ var sdl struct {
 	CreateWindow          func(string, int32, int32, int32, int32, uint32) unsafe.Pointer
 	DestroyWindow         func(unsafe.Pointer)
 	GetWindowID           func(unsafe.Pointer) uint32
+	GetWindowFlags        func(unsafe.Pointer) uint32
 	GetWindowSize         func(unsafe.Pointer, *int32, *int32)
 	GetWindowPosition     func(unsafe.Pointer, *int32, *int32)
 	GetWindowDisplayIndex func(unsafe.Pointer) int32

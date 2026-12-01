@@ -36,7 +36,8 @@ func (win *Window) InputTick() {
 	for {
 		switch ev := sdl.PollEvent().(type) {
 		case nil:
-			// no more events
+			// SDL has processed any window-manager state changes in this batch.
+			win.applyWindowedChanges()
 			return
 		case sdl.TextEditingEvent:
 			win.processTextEditingEvent(&ev)

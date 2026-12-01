@@ -53,7 +53,9 @@ const (
 	WINDOWPOS_CENTERED                 = 0x2fff0000
 	WINDOWPOS_UNDEFINED                = 0x1fff0000
 	WINDOW_ALLOW_HIGHDPI               = 0x2000
-	WINDOW_FULLSCREEN_DESKTOP          = 0x1001
+	WINDOW_FULLSCREEN                  = 0x1
+	WINDOW_FULLSCREEN_DESKTOP          = WINDOW_FULLSCREEN | 0x1000
+	WINDOW_MAXIMIZED                   = 0x80
 	WINDOW_OPENGL                      = 0x2
 	WINDOW_RESIZABLE                   = 0x20
 )

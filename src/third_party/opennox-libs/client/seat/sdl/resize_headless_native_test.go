@@ -27,7 +27,7 @@ import (
 
 const resizeNativeChild = "OPENNOX_TEST_SDL_RESIZE_R179"
 
-var resizeNativeCases = []string{"api", "duplicates", "resized-payload", "restored", "display-change", "other-window", "mouse-order", "retired-renderer", "focus-quit", "empty"}
+var resizeNativeCases = []string{"api", "duplicates", "resized-payload", "restored", "display-change", "other-window", "mouse-order", "retired-renderer", "focus-quit", "empty", "fullscreen-restore"}
 
 // Run the real SDL dummy video driver/event queue, Window.InputTick and game
 // renderer/input handler without an OS window or an OpenGL context. Only the
@@ -94,6 +94,11 @@ func testSDLResizeNativeHeadless(t *testing.T, name string) {
 	w := &Window{win: sdlapi.WrapWindow(unsafe.Pointer(win)), log: log}
 	if w.ScreenSize() != image.Pt(640, 480) || win.GetFlags()&native.WINDOW_OPENGL != 0 {
 		t.Fatal("SDL dummy drawable size differs or an OpenGL window was created")
+	}
+	if name == "fullscreen-restore" {
+		testSDLDeferredWindowResize(t, w, win)
+		fmt.Println("SDL RESIZE HEADLESS PASS: " + name)
+		return
 	}
 	// Drain native creation events before installing the observers.
 	w.InputTick()
@@ -235,4 +240,40 @@ func testSDLResizeNativeHeadless(t *testing.T, name string) {
 		}
 	}
 	fmt.Println("SDL RESIZE HEADLESS PASS: " + name)
+}
+
+func testSDLDeferredWindowResize(t *testing.T, w *Window, nativeWindow *native.Window) {
+	t.Helper()
+	w.mode = seat.Windowed
+	nativeWindow.Show()
+	if err := nativeWindow.SetFullscreen(uint32(native.WINDOW_FULLSCREEN_DESKTOP)); err != nil {
+		t.Fatal(err)
+	}
+	w.InputTick()
+	full := w.LogicalSize()
+	if nativeWindow.GetFlags()&native.WINDOW_FULLSCREEN == 0 {
+		t.Fatal("test requires SDL fullscreen with the application still in windowed mode")
+	}
+
+	game := image.Pt(800, 600)
+	w.ResizeScreen(image.Pt(720, 540))
+	w.ResizeScreen(game)
+	w.InputTick()
+	if got := w.LogicalSize(); got != full {
+		t.Fatalf("fullscreen size changed to %v, want %v", got, full)
+	}
+	if err := nativeWindow.SetFullscreen(0); err != nil {
+		t.Fatal(err)
+	}
+	// Model a window manager restoring the old menu size on exit.
+	nativeWindow.SetSize(640, 480)
+	w.InputTick()
+	if got := w.LogicalSize(); got != game {
+		t.Fatalf("restored window size = %v, want %v", got, game)
+	}
+	nativeWindow.SetSize(900, 650)
+	w.InputTick()
+	if got := w.LogicalSize(); got != image.Pt(900, 650) {
+		t.Fatalf("saved resolution was reapplied over a later resize: %v", got)
+	}
 }

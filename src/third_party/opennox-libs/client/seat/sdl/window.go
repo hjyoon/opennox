@@ -67,6 +67,9 @@ type Window struct {
 	mpos      image.Point
 	onResize  []func(sz image.Point)
 	onInput   []func(ev seat.InputEvent)
+
+	pendingSize      image.Point
+	pendingResizable *bool
 }
 
 func (win *Window) Close() error {
@@ -145,16 +148,40 @@ func (win *Window) center() {
 }
 
 func (win *Window) ResizeScreen(sz image.Point) {
-	if win.mode != seat.Windowed || win.LogicalSize() == sz {
+	if win.mode != seat.Windowed {
 		return
 	}
-	win.setSize(sz)
-	win.prevSz = sz
+	win.pendingSize = sz
+	win.applyWindowedChanges()
 }
 
 func (win *Window) SetWindowResizable(resizable bool) {
-	if win.mode == seat.Windowed {
-		win.win.SetResizable(resizable)
+	if win.mode != seat.Windowed {
+		return
+	}
+	win.pendingResizable = &resizable
+	win.applyWindowedChanges()
+}
+
+func (win *Window) applyWindowedChanges() {
+	if win.win == nil || win.mode != seat.Windowed ||
+		(win.pendingSize == (image.Point{}) && win.pendingResizable == nil) {
+		return
+	}
+	// The window manager can enter fullscreen without calling SetScreenMode.
+	if win.win.GetFlags()&(sdl.WINDOW_FULLSCREEN|sdl.WINDOW_MAXIMIZED) != 0 {
+		return
+	}
+	if resizable := win.pendingResizable; resizable != nil {
+		win.pendingResizable = nil
+		win.win.SetResizable(*resizable)
+	}
+	if sz := win.pendingSize; sz != (image.Point{}) {
+		win.pendingSize = image.Point{}
+		if sz != win.LogicalSize() {
+			win.setSize(sz)
+		}
+		win.prevSz = sz
 	}
 }
 

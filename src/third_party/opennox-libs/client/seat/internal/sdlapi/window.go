@@ -80,6 +80,10 @@ func (w *Window) GetID() (uint32, error) {
 	return 0, lastError()
 }
 
+func (w *Window) GetFlags() uint32 {
+	return sdl.GetWindowFlags(w.native)
+}
+
 func (w *Window) GetSize() (x, y int32) {
 	sdl.GetWindowSize(w.native, &x, &y)
 	return

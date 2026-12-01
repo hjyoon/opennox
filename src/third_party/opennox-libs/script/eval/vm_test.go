@@ -1,6 +1,8 @@
 package eval
 
 import (
+	"bytes"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,6 +13,54 @@ import (
 	"github.com/opennox/libs/script"
 	"github.com/opennox/libs/script/scripttest"
 )
+
+func TestOptionalMapGoScript(t *testing.T) {
+	var rt script.VMRuntime
+	for _, candidate := range script.VMRuntimes() {
+		if candidate.Name == "eval" {
+			rt = candidate
+			break
+		}
+	}
+	if rt.NewMap == nil {
+		t.Fatal("Go map runtime is unavailable")
+	}
+	for _, tc := range []struct {
+		name, file, source string
+		wantError          bool
+	}{
+		{name: "missing directory"},
+		{name: "map only", file: "so_grok.map"},
+		{name: "missing dependency", file: "script.go", source: `package so_grok
+import _ "missing.example/mod"
+`, wantError: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			if tc.file != "" {
+				dir := filepath.Join(root, "so_grok")
+				must.NoError(t, os.Mkdir(dir, 0755))
+				must.NoError(t, os.WriteFile(filepath.Join(dir, tc.file), []byte(tc.source), 0644))
+			}
+			var output bytes.Buffer
+			log := slog.New(slog.NewTextHandler(&output, nil))
+			vm, err := rt.NewMap(log, &scripttest.Game{T: t}, root, "so_grok")
+			if tc.wantError {
+				if err == nil || vm != nil || !strings.Contains(output.String(), "level=ERROR") {
+					t.Fatalf("missing dependency was not reported: vm=%T err=%v log=%q", vm, err, output.String())
+				}
+				return
+			}
+			if err != nil || vm == nil || output.Len() != 0 {
+				t.Fatalf("optional source changed map startup: vm=%T err=%v log=%q", vm, err, output.String())
+			}
+			defer vm.Close()
+			result, err := vm.Exec("1 + 1")
+			must.NoError(t, err)
+			must.Eq(t, int64(2), result.Int())
+		})
+	}
+}
 
 func TestScriptDir(t *testing.T) {
 	dir, err := os.MkdirTemp("", "opennox_eval_*")

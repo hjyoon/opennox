@@ -45,7 +45,7 @@ func init() {
 			})
 			err := vm.ExecFile(name)
 			if os.IsNotExist(err) {
-				log.Warn("no go files")
+				log.Debug("no Go map scripts", "map", name)
 				return vm, nil // still run the empty script for commands
 			} else if err != nil {
 				return nil, err
@@ -339,8 +339,18 @@ func (vm *VM) ExecFile(pkg string) error {
 	log := vm.log.With("pkg", pkg)
 	_, err := vm.vm.EvalPath(pkg)
 	if err != nil {
-		if strings.Contains(err.Error(), "no Go files") {
+		if strings.HasPrefix(err.Error(), "no Go files in ") {
 			return os.ErrNotExist
+		}
+		// Yaegi reports a missing top-level source directory without wrapping
+		// os.ErrNotExist. Confirm both of its lookup paths before treating it
+		// as optional, so dependency or filesystem errors are still visible.
+		if err.Error() == fmt.Sprintf("unable to find source related to: %q", pkg) {
+			_, sourceErr := vm.fs.Stat(filepath.Join(rootPref, pkg))
+			_, vendorErr := vm.fs.Stat(filepath.Join(rootPref, "vendor", pkg))
+			if os.IsNotExist(sourceErr) && os.IsNotExist(vendorErr) {
+				return os.ErrNotExist
+			}
 		}
 		log.Error("cannot load package", "err", err)
 		return err

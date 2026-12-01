@@ -290,57 +290,81 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 		return 1
 	}
 	pos, sz := win.GlobalPos(), win.Size()
-	if win.GetFlags().Has(StatusSmoothText) {
+	flags := win.GetFlags()
+	if flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
 		defer r.SetTextSmooting(false)
 	}
-	if win.GetFlags().Has(StatusImage) {
+	font := draw.Font()
+	fh := r.FontHeight(font)
+	x, y, width := pos.X, pos.Y+(sz.Y-fh)/2, sz.X
+	imageBacked := flags.Has(StatusImage)
+	if imageBacked {
 		img := draw.BackgroundImage()
-		if !win.GetFlags().IsEnabled() {
+		if !flags.IsEnabled() {
 			img = draw.DisabledImage()
 		}
 		if img != nil {
 			r.DrawImage16(img, pos.Add(draw.ImagePoint()))
 		}
 	} else {
-		bg := draw.BackgroundColor()
-		if !win.GetFlags().IsEnabled() {
+		y = pos.Y + sz.Y/2 - fh/2
+	}
+
+	textColor := draw.TextColor()
+	r.Data().SetTextColor(textColor)
+	if label := draw.Text(); label != "" {
+		bounds := image.Rect(pos.X+2, y, pos.X+sz.X, y+fh)
+		if !imageBacked {
+			bounds.Max = image.Pt(pos.X+2+sz.X, y)
+		}
+		r.DrawStringWrapped(font, label, bounds)
+		labelSpace := r.GetStringSizeWrapped(font, label, 0).X + 6
+		x += labelSpace
+		width -= labelSpace
+	}
+
+	if !imageBacked {
+		// GAME.EXE (0x488160) gives the caption its own space and aligns a
+		// width-limited edit box to the right edge of the control.
+		if maxWidth := int(d.Field_1042); maxWidth > 0 && width > maxWidth {
+			x = pos.X + sz.X - maxWidth
+			width = maxWidth
+		}
+		if width <= 0 || sz.Y <= 0 {
+			return 1
+		}
+		bg, border := draw.BackgroundColor(), draw.EnabledColor()
+		if !flags.IsEnabled() {
 			bg = draw.DisabledColor()
-		}
-		if _, _, _, a := bg.RGBA(); a != 0 {
-			r.DrawRectFilledOpaque(pos.X, pos.Y, sz.X, sz.Y, bg)
-		}
-		border := draw.EnabledColor()
-		if draw.Field0&0x2 != 0 {
+		} else if draw.Field0&0x2 != 0 {
 			border = draw.HighlightColor()
 		}
+		if _, _, _, a := bg.RGBA(); a != 0 && width > 2 && sz.Y > 2 {
+			r.DrawRectFilledOpaque(x+1, pos.Y+1, width-2, sz.Y-2, bg)
+		}
 		if _, _, _, a := border.RGBA(); a != 0 {
-			r.DrawBorder(pos.X, pos.Y, sz.X, sz.Y, border)
+			r.DrawBorder(x, pos.Y, width, sz.Y, border)
 		}
 	}
 
-	font := draw.Font()
-	fh := r.FontHeight(font)
-	y := pos.Y + (sz.Y-fh)/2
-	x := pos.X + 5
-	if label := draw.Text(); label != "" {
-		r.Data().SetTextColor(draw.TextColor())
-		r.DrawStringWrapped(font, label, image.Rect(pos.X+2, y, pos.X+sz.X, y+fh))
-		x += r.GetStringSizeWrapped(font, label, 0).X + 6
-	}
+	x += 5
 	text := alloc.GoString16(&d.Text[0])
 	if d.Field_1024 != 0 {
 		text = strings.Repeat("*", len([]rune(text)))
 	}
-	for text != "" && r.GetStringSizeWrapped(font, text, 0).X+10 > pos.X+sz.X-x {
+	trimWidth := width - 5
+	if !imageBacked && flags.Has(StatusOneLine) && width >= 10 {
+		trimWidth = width
+	}
+	for text != "" && r.GetStringSizeWrapped(font, text, 0).X+10 > trimWidth {
 		_, n := utf8.DecodeRuneInString(text)
 		text = text[n:]
 	}
-	r.Data().SetTextColor(draw.TextColor())
 	r.DrawStringWrapped(font, text, image.Rect(x, y, pos.X+sz.X-2, y+fh))
 	if win.GUI().Focused() == win {
 		cx := x + r.GetStringSizeWrapped(font, text, 0).X
-		r.DrawRectFilledOpaque(cx, y, 2, fh, draw.TextColor())
+		r.DrawRectFilledOpaque(cx, y, 2, fh, textColor)
 	}
 	return 1
 }

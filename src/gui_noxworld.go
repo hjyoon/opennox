@@ -82,6 +82,7 @@ type noxWorldServerRow struct {
 
 type noxWorldNativeState struct {
 	root       *gui.Window
+	anim       *gui.Anim
 	status     *gui.Window
 	list       *gui.Window
 	filter     *gui.Window
@@ -627,11 +628,32 @@ func (st *noxWorldNativeState) renderRows() {
 	}
 }
 
+func (st *noxWorldNativeState) startSlideIn() {
+	// GAME.EXE 437AD8 creates the same vertical slide for both Games and Network.
+	st.anim = nox_gui_makeAnimation(st.root, 0, 0, 0, -480, 0, 20, 0, -40)
+	st.root.AddCleanup(st.freeAnimation)
+}
+
+func (st *noxWorldNativeState) startSlideOut(done func()) {
+	// GAME.EXE 438370 slides the browser out before returning to the previous menu.
+	st.closeRefreshDialog()
+	st.info.Hide()
+	st.anim.SetState(gui.AnimOut)
+	gui.SetAnimGlobalState(gui.AnimOut)
+	st.anim.SetDoneOut(done)
+	clientPlaySoundSpecial(sound.SoundShellSlideOut, 100)
+}
+
+func (st *noxWorldNativeState) freeAnimation() {
+	st.anim.Free()
+	st.anim = nil
+}
+
 func (st *noxWorldNativeState) startRefresh() {
 	if st == nil {
 		return
 	}
-	if sub44A4A0() {
+	if st.anim.State() == gui.AnimIn || sub44A4A0() {
 		st.refreshDeferred = true
 		return
 	}
@@ -677,6 +699,10 @@ func (st *noxWorldNativeState) closeRefreshDialog() {
 func noxWorldPoll() bool {
 	st := noxWorldNative
 	if st == nil {
+		return true
+	}
+	switch st.anim.State() {
+	case gui.AnimIn, gui.AnimOut:
 		return true
 	}
 	if selectPlayer := st.hostSelection; selectPlayer != nil {
@@ -733,6 +759,7 @@ func noxWorldPoll() bool {
 
 func closeNoxWorldNativeState() {
 	if noxWorldNative != nil {
+		noxWorldNative.freeAnimation()
 		if noxWorldNative.cancel != nil {
 			noxWorldNative.cancel()
 		}
@@ -873,7 +900,9 @@ func noxGameShowGameSelNative() int {
 	legacy.Sub_43AF90(0)
 	if winNoxWorld != nil && !winNoxWorld.GetFlags().Has(gui.StatusDestroyed) {
 		winNoxWorld.ShowModal()
-		gui.SetAnimGlobalState(gui.AnimInDone)
+		if noxWorldNative == nil || noxWorldNative.anim == nil {
+			gui.SetAnimGlobalState(gui.AnimInDone)
+		}
 		return 1
 	}
 
@@ -917,25 +946,28 @@ func noxGameShowGameSelNative() int {
 	noxClient.GameAddStateCode(client.StateServerList)
 	sub4A24C0(true)
 	sub_4A1BE0(0)
-	gui.SetAnimGlobalState(gui.AnimInDone)
 	gui.FocusMainBg()
 	// GAME.EXE 4379F0 handles request 1 by entering create mode, setting
 	// Quest mode, and clicking map region (408, 239). The native host path
 	// performs those same steps and chooses the Quest character picker.
 	if memmap.Uint32(0x5D4594, 1556104) == 1 {
+		gui.SetAnimGlobalState(gui.AnimInDone)
 		if err := noxWorldNative.beginHost(true, false); err != nil {
 			noxClient.Log.Error("cannot enter Solo Quest character selection", "err", err)
 			return 0
 		}
 		return 1
 	}
+	noxWorldNative.startSlideIn()
 	noxWorldNative.startRefresh()
 	return 1
 }
 
 func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	if st := noxWorldNative; st != nil && st.hostSelection != nil {
-		return gui.RawEventResp(1)
+	if st := noxWorldNative; st != nil {
+		if st.hostSelection != nil || st.anim != nil && st.anim.State() != gui.AnimInDone {
+			return gui.RawEventResp(1)
+		}
 	}
 	switch ev := ev.(type) {
 	case *WindowEvent0x4005:
@@ -1042,6 +1074,15 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 }
 
 func closeNoxWorldToPreviousMenu() {
+	if st := noxWorldNative; st != nil {
+		switch st.anim.State() {
+		case gui.AnimIn, gui.AnimOut:
+			return
+		case gui.AnimInDone:
+			st.startSlideOut(closeNoxWorldToPreviousMenu)
+			return
+		}
+	}
 	closeNoxWorldNativeState()
 	legacy.Set_dword_5d4594_815044(0)
 	legacy.Sub_43AF90(0)

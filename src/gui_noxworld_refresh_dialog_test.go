@@ -2,6 +2,7 @@ package opennox
 
 import (
 	"context"
+	"image"
 	"log/slog"
 	"testing"
 
@@ -10,6 +11,65 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestNoxWorldBrowserSlides(t *testing.T) {
+	oldBrowser, oldBG := noxWorldNative, gui.MainBg
+	oldState, oldSpeed := gui.AnimGlobalState(), gui.AnimSpeed
+	g := gui.New(nil)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+	info := g.NewWindowRaw(nil, gui.StatusEnabled, 240, 160, 150, 155, nil)
+	st := &noxWorldNativeState{root: root, info: info}
+	noxWorldNative, gui.MainBg, gui.AnimSpeed = st, nil, 1
+	t.Cleanup(func() {
+		g.DestroyAll()
+		noxWorldNative, gui.MainBg, gui.AnimSpeed = oldBrowser, oldBG, oldSpeed
+		gui.SetAnimGlobalState(oldState)
+	})
+
+	st.startSlideIn()
+	if got := root.Offs(); got != image.Pt(0, -480) || gui.AnimGlobalState() != gui.AnimIn {
+		t.Fatalf("browser opened at %v, animation state %v", got, gui.AnimGlobalState())
+	}
+	st.startRefresh()
+	noxWorldPoll()
+	if !st.refreshDeferred || st.cancel != nil {
+		t.Fatal("opening animation must finish before the refresh dialog starts")
+	}
+	// Back during the entrance must leave the browser attached to its animation.
+	closeNoxWorldToPreviousMenu()
+	for frame := 1; frame <= 24; frame++ {
+		gui.AnimTick()
+		if got, want := root.Offs(), image.Pt(0, -480+20*frame); got != want {
+			t.Fatalf("entrance frame %d at %v, want %v", frame, got, want)
+		}
+	}
+	if gui.AnimGlobalState() != gui.AnimInDone {
+		t.Fatal("browser entrance did not complete")
+	}
+
+	closed := false
+	st.startSlideOut(func() {
+		closed = true
+		root.Destroy()
+	})
+	if !info.Flags.IsHidden() || gui.AnimGlobalState() != gui.AnimOut {
+		t.Fatal("browser exit must close the detached info popup and start a slide")
+	}
+	for frame := 1; frame < 12; frame++ {
+		gui.AnimTick()
+		if got, want := root.Offs(), image.Pt(0, -40*frame); got != want || closed {
+			t.Fatalf("exit frame %d at %v, want %v before closing", frame, got, want)
+		}
+	}
+	gui.AnimTick()
+	if !closed || gui.AnimGlobalState() != gui.AnimOutDone {
+		t.Fatal("browser exit did not close at the last frame")
+	}
+	g.FreeDestroyed()
+	if st.anim != nil {
+		t.Fatal("window cleanup retained the browser animation")
+	}
+}
 
 func TestNoxWorldWaitDialogFollowsActiveRefresh(t *testing.T) {
 	previousClient, previousServer, previousBrowser := noxClient, noxServer, noxWorldNative

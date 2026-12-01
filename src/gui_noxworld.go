@@ -679,9 +679,9 @@ func (st *noxWorldNativeState) startSlideOut(done func()) {
 	clientPlaySoundSpecial(sound.SoundShellSlideOut, 100)
 }
 
-func (st *noxWorldNativeState) suspendForJoin() {
-	// GAME.EXE 43B460 slides the browser out alongside the player picker,
-	// then hides it until the player returns or the connection succeeds.
+func (st *noxWorldNativeState) suspendForPlayerSelection() {
+	// GAME.EXE 43B460 slides the browser out alongside the player picker
+	// and keeps the browser for a possible return.
 	st.startSlideOut(func() {
 		st.root.Hide()
 		if picker := gui.FindAnimForStateID(noxClient.GameGetStateCode()); picker != nil {
@@ -690,12 +690,13 @@ func (st *noxWorldNativeState) suspendForJoin() {
 	})
 }
 
-func (st *noxWorldNativeState) resumeAfterJoin() {
+func (st *noxWorldNativeState) resumeAfterPlayerSelection() {
 	// GAME.EXE 43823C reuses the browser and its results.
 	st.anim.SetDoneOut(nil)
 	st.anim.SetState(gui.AnimIn)
 	gui.SetAnimGlobalState(gui.AnimIn)
 	noxWorldClearSelectedServer()
+	legacy.Set_nox_game_createOrJoin_815048(0)
 	noxServer.nox_xxx_setQuest_4D6F60(0)
 	legacy.Sub_4D6F80(0)
 	noxServer.SetUpdateFunc2(noxWorldPoll)
@@ -763,7 +764,7 @@ func noxWorldPoll() bool {
 		return true
 	}
 	switch st.anim.State() {
-	case gui.AnimIn, gui.AnimOut:
+	case gui.AnimIn, gui.AnimOut, gui.AnimOutDone:
 		return true
 	}
 	if selectPlayer := st.hostSelection; selectPlayer != nil {
@@ -868,6 +869,16 @@ func showNoxWorldPlayerSelection(quest bool) error {
 	return nil
 }
 
+func (st *noxWorldNativeState) slideToPlayerSelection(quest bool) error {
+	st.suspendForPlayerSelection()
+	if err := showNoxWorldPlayerSelection(quest); err != nil {
+		noxClient.GamePopState()
+		noxGameShowGameSelNative()
+		return err
+	}
+	return nil
+}
+
 func (st *noxWorldNativeState) beginHost(quest, drawCursor bool) error {
 	// GAME.EXE IDs 10002 and 10003 both enter create mode, select the
 	// first map region, and continue into the player picker. Keep the map
@@ -893,14 +904,13 @@ func (st *noxWorldNativeState) beginHost(quest, drawCursor bool) error {
 	noxServer.nox_xxx_setQuest_4D6F60(bool2int(plan.quest))
 	legacy.Nox_xxx_cliShowHideTubes_470AA0(bool2int(plan.showTubes))
 
-	selectPlayer := func() error {
+	if !drawCursor {
 		leaveNoxWorldForPlayerSelection()
 		return showNoxWorldPlayerSelection(plan.quest)
 	}
-	if !drawCursor {
-		return selectPlayer()
+	st.hostSelection = func() error {
+		return st.slideToPlayerSelection(plan.quest)
 	}
-	st.hostSelection = selectPlayer
 	st.hostCursorPending = true
 	return nil
 }
@@ -932,14 +942,8 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 		legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
 	}
 
-	st.suspendForJoin()
 	startNoxWorldJoin()
-	if err := showNoxWorldPlayerSelection(srv.Mode == lobby.ModeQuest); err != nil {
-		noxClient.GamePopState()
-		noxGameShowGameSelNative()
-		return err
-	}
-	return nil
+	return st.slideToPlayerSelection(srv.Mode == lobby.ModeQuest)
 }
 
 // noxGameShowGameSelNative owns the Nox World window through native pointers.
@@ -954,15 +958,14 @@ func noxGameShowGameSelNative() int {
 		return 1
 	}
 
-	returningFromJoin := legacy.Get_dword_5d4594_815044() != 0
 	legacy.Set_dword_5d4594_815044(0)
 	legacy.Sub_43AF90(0)
 	if winNoxWorld != nil && !winNoxWorld.GetFlags().Has(gui.StatusDestroyed) {
 		winNoxWorld.ShowModal()
 		if st := noxWorldNative; st == nil || st.anim == nil {
 			gui.SetAnimGlobalState(gui.AnimInDone)
-		} else if returningFromJoin || st.anim.State() == gui.AnimOutDone {
-			st.resumeAfterJoin()
+		} else if state := st.anim.State(); state == gui.AnimOut || state == gui.AnimOutDone {
+			st.resumeAfterPlayerSelection()
 		}
 		return 1
 	}

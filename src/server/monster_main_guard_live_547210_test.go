@@ -11,17 +11,19 @@ import (
 
 func TestMonsterMainGuard547210UsesLivePredicatesButCachedStimulusRecord(t *testing.T) {
 	for _, tc := range []struct {
-		name                string
-		liveAggression      float32
-		liveGuard, liveHunt bool
-		wantQuery           bool
+		name           string
+		liveAggression float32
+		liveGuard      bool
+		queuedAction   ai.ActionType
+		wantQuery      bool
 	}{
-		{"replacement-guard", 1, true, false, true},
-		{"replacement-passive", 0, true, false, false},
-		{"replacement-hunt", 1, true, true, false},
-		{"replacement-no-guard", 1, false, false, false},
-		{"replacement-head-guard", 1, true, false, false},
-		{"replacement-unordered-aggression", float32(math.NaN()), true, false, false},
+		{"replacement-guard", 1, true, ai.ACTION_IDLE, true},
+		{"replacement-passive", 0, true, ai.ACTION_IDLE, false},
+		{"replacement-hunt", 1, true, ai.ACTION_HUNT, true},
+		{"replacement-fight", 1, true, ai.ACTION_FIGHT, false},
+		{"replacement-no-guard", 1, false, ai.ACTION_IDLE, false},
+		{"replacement-head-guard", 1, true, ai.ACTION_IDLE, false},
+		{"replacement-unordered-aggression", float32(math.NaN()), true, ai.ACTION_IDLE, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s, unit, cached := monsterScriptHitFixture515A30(t)
@@ -40,9 +42,9 @@ func TestMonsterMainGuard547210UsesLivePredicatesButCachedStimulusRecord(t *test
 				live.AIStackInd++
 				live.AIStack[live.AIStackInd].Action = uint32(ai.ACTION_GUARD)
 			}
-			if tc.liveHunt {
+			if tc.queuedAction != ai.ACTION_IDLE {
 				live.AIStackInd++
-				live.AIStack[live.AIStackInd].Action = uint32(ai.ACTION_HUNT)
+				live.AIStack[live.AIStackInd].Action = uint32(tc.queuedAction)
 			}
 			live.AIStackInd++
 			live.AIStack[live.AIStackInd].Action = uint32(ai.ACTION_WAIT)
@@ -74,6 +76,10 @@ func TestMonsterMainGuard547210UsesLivePredicatesButCachedStimulusRecord(t *test
 			if tc.wantQuery && (!cached.StatusFlags.Has(object.MonStatusInjured) ||
 				unit.Obj130 != cached.CurrentEnemy || unit.Field131 != 11 || unit.Frame134 != 209) {
 				t.Fatal("GUARD did not retain the cached record and post-query frame")
+			}
+			if !tc.wantQuery && (cached.StatusFlags.Has(object.MonStatusInjured) ||
+				unit.Obj130 != nil || unit.Field131 != 0 || unit.Frame134 != 0) {
+				t.Fatal("skipped GUARD query changed injury state")
 			}
 		})
 	}

@@ -13,7 +13,7 @@ func TestMonsterMainThreat547210GuardProbePrecedesBlink(t *testing.T) {
 	update.StatusFlags, update.Field376 = object.MonStatusCanCastSpells, 1
 	update.AIStackInd = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
-	update.AIStack[1].Action = uint32(ai.ACTION_FIGHT)
+	update.AIStack[1].Action = uint32(ai.ACTION_HUNT)
 	step := 0
 	if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
 		EnemyAggro: func(got *Object, radius float32) *Object {
@@ -56,7 +56,7 @@ func TestMonsterMainThreat547210FearStillPreemptsGuardAndBlink(t *testing.T) {
 	update.StatusFlags, update.Field376 = object.MonStatusCanCastSpells, 1
 	update.AIStackInd = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
-	update.AIStack[1].Action = uint32(ai.ACTION_FIGHT)
+	update.AIStack[1].Action = uint32(ai.ACTION_HUNT)
 	if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
 		EnemyAggro: func(*Object, float32) *Object { t.Fatal("GUARD ran after a fear early return"); return nil },
 		CastSpell:  func(int32, *Object, *SpellAcceptArg) { t.Fatal("Blink ran after a fear early return") },

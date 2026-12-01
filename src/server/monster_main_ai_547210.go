@@ -468,9 +468,8 @@ func (s *Server) monsterMainActiveCombatStable547210(unit *Object, update *Monst
 
 // monsterMainGuardEnemyStimulus547210 is GAME.EXE 005474EE..00547550.
 // A GUARD retained below another action probes for a nearby enemy every 16th
-// frame. A unit result is represented as the same one-tick stimulus used by a
-// real hit; notably, the recorded source is CurrentEnemy rather than the
-// object returned by the radius query.
+// frame while FIGHT is absent. A unit result produces the same one-tick
+// stimulus as a real hit and records CurrentEnemy as its source.
 func (s *Server) monsterMainGuardEnemyStimulus547210(unit *Object, update *MonsterUpdateData, runtime MonsterMainRuntime547210, head ai.ActionType) {
 	if runtime.guardStimulusDone || unit == nil || unit.UpdateData == nil || update == nil || byte(s.Frame())&0xf != 0 {
 		return
@@ -484,7 +483,7 @@ func (s *Server) monsterMainGuardEnemyStimulus547210(unit *Object, update *Monst
 	}
 	head = liveHead.Type()
 	if !monsterMainCanAcquireEnemy547210(live.Aggression) || !live.HasAction(ai.ACTION_GUARD) ||
-		head == ai.ACTION_GUARD || live.HasAction(ai.ACTION_HUNT) {
+		head == ai.ACTION_GUARD || live.HasAction(ai.ACTION_FIGHT) {
 		return
 	}
 	enemyAggro := runtime.EnemyAggro

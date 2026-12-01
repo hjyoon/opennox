@@ -12,16 +12,17 @@ import (
 )
 
 const (
-	udpReadSize = 16384
-	udpQueueCap = 128
+	udpReadSize          = 16384
+	udpQueueCap          = 128
+	gameFrameInterval    = time.Second / 30
+	gameFrameJitterDecay = 250 * time.Microsecond
 )
 
 type udpDatagram struct {
-	data      []byte
-	from      netip.AddrPort
-	arrived   time.Time
-	replied   bool
-	gameFrame bool
+	data    []byte
+	from    netip.AddrPort
+	arrived time.Time
+	replied bool
 }
 
 // The reader owns socket reads. Only the game loop touches deferred packets
@@ -33,10 +34,10 @@ type udpReceiver struct {
 	deferred      [udpQueueCap]udpDatagram
 	head          int
 	count         int
-	queuedFrames  int
 	ended         bool
 	lastFrame     time.Time
 	regularFrames bool
+	frameJitter   time.Duration
 }
 
 func (r *udpReceiver) run(pc *net.UDPConn, log *log.Logger) {
@@ -97,28 +98,20 @@ func (ns *Conn) DeferDatagram(packet udpDatagram, ok bool) {
 		return
 	}
 	packet.replied = ns.replyToQueuedPing(packet)
-	packet.gameFrame = ns.isServerFrame(packet)
-	if packet.gameFrame {
-		r.queuedFrames++
+	if ns.isServerFrame(packet) {
 		r.observeGameFrame(packet.arrived)
 	}
 	r.deferred[(r.head+r.count)%len(r.deferred)] = packet
 	r.count++
 }
 
-// HasQueuedGameFrame reports whether a server snapshot is waiting for the
-// joined client's usual receive and draw pass.
-func (ns *Conn) HasQueuedGameFrame() bool {
-	return ns != nil && ns.udp != nil && ns.udp.queuedFrames != 0
-}
-
-// GameFrameArrival returns the latest receipt and whether successive
-// snapshots have been arriving at roughly the ordinary 30 Hz game rate.
-func (ns *Conn) GameFrameArrival() (time.Time, bool) {
+// GameFrameArrival reports when the last snapshot arrived, the recent late
+// variation in packet spacing, and whether the game is sending around 30 Hz.
+func (ns *Conn) GameFrameArrival() (time.Time, time.Duration, bool) {
 	if ns == nil || ns.udp == nil {
-		return time.Time{}, false
+		return time.Time{}, 0, false
 	}
-	return ns.udp.lastFrame, ns.udp.regularFrames
+	return ns.udp.lastFrame, ns.udp.frameJitter, ns.udp.regularFrames
 }
 
 func (r *udpReceiver) observeGameFrame(arrived time.Time) {
@@ -127,6 +120,12 @@ func (r *udpReceiver) observeGameFrame(arrived time.Time) {
 		return // duplicates, or a burst of already delayed frames
 	}
 	r.regularFrames = gap >= 25*time.Millisecond && gap <= 42*time.Millisecond
+	// Keep the recent late variation across the short gaps that follow a
+	// delayed packet. Give up the extra margin gradually when it goes away.
+	r.frameJitter = max(0, r.frameJitter-gameFrameJitterDecay)
+	if r.regularFrames {
+		r.frameJitter = max(r.frameJitter, gap-gameFrameInterval)
+	}
 	r.lastFrame = arrived
 }
 
@@ -184,9 +183,6 @@ func (r *udpReceiver) read(poll bool) (udpDatagram, bool) {
 		r.deferred[r.head] = udpDatagram{}
 		r.head = (r.head + 1) % len(r.deferred)
 		r.count--
-		if packet.gameFrame {
-			r.queuedFrames--
-		}
 		return packet, true
 	}
 	var packet udpDatagram
@@ -208,7 +204,7 @@ func (ns *Conn) readDatagram(poll bool) (udpDatagram, bool, error) {
 	if ns.udp != nil {
 		packet, ok := ns.udp.read(poll)
 		if ok {
-			if !packet.gameFrame && ns.isServerFrame(packet) {
+			if ns.isServerFrame(packet) {
 				ns.udp.observeGameFrame(packet.arrived)
 			}
 			if ns.g.Debug {

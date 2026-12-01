@@ -292,16 +292,16 @@ func (s *Server) RunLoopHooks() {
 }
 
 func (s *Server) LoopSleep(dt time.Duration) {
-	s.loopSleep(dt, s.loopHooks, false)
+	s.loopSleep(dt, s.loopHooks)
 }
 
-// WaitForGameFrame queues UDP traffic while the client is preparing a draw.
-// Loop hooks run at the frame boundary, where they can change game state.
-func (s *Server) WaitForGameFrame(dt time.Duration) {
-	s.loopSleep(dt, nil, true)
+// WaitForDraw queues UDP traffic until the client's scheduled draw. Loop
+// hooks run at the frame boundary, where they can change game state.
+func (s *Server) WaitForDraw(dt time.Duration) {
+	s.loopSleep(dt, nil)
 }
 
-func (s *Server) loopSleep(dt time.Duration, hooks <-chan func(), untilGameFrame bool) {
+func (s *Server) loopSleep(dt time.Duration, hooks <-chan func()) {
 	if dt <= 0 {
 		return
 	}
@@ -318,9 +318,6 @@ func (s *Server) loopSleep(dt time.Duration, hooks <-chan func(), untilGameFrame
 		var stream *netstr.Conn
 		if network && s.NetStr != nil && !noxflags.HasEngine(noxflags.EngineReplayRead) {
 			stream = s.NetStr.Host()
-		}
-		if untilGameFrame && stream.HasQueuedGameFrame() {
-			return
 		}
 		select {
 		case <-tm.C:

@@ -201,20 +201,31 @@ func TestMainloopFrameLimitJoinedClientKeepsItsDeadline(t *testing.T) {
 	}
 }
 
-func TestJoinedFrameWaitWindow(t *testing.T) {
-	frameAge := 10 * time.Millisecond
-	target := joinedFrameInterval - frameAge
-	minGap := target - joinedFrameAdvance
-	if from, until := joinedFrameWaitWindow(target, frameAge, 0, false); from != minGap || until != target {
-		t.Fatalf("ordinary input window = [%s, %s], want [%s, %s]", from, until, minGap, target)
+func TestJoinedFramePhaseCorrectionIsBounded(t *testing.T) {
+	for _, test := range []struct {
+		offset, correction time.Duration
+	}{
+		{0, 0},
+		{400 * time.Microsecond, 400 * time.Microsecond},
+		{13 * time.Millisecond, joinedFramePhaseStep},
+		{-13 * time.Millisecond, -joinedFramePhaseStep},
+		{joinedFrameInterval - 500*time.Microsecond, -500 * time.Microsecond},
+		{-joinedFrameInterval + 500*time.Microsecond, 500 * time.Microsecond},
+	} {
+		if got := joinedFramePhaseCorrection(test.offset); got != test.correction {
+			t.Errorf("phase correction for %s = %s, want %s", test.offset, got, test.correction)
+		}
 	}
-	if from, until := joinedFrameWaitWindow(target, frameAge, frameAge, true); from != minGap || until != target+joinedSnapshotGrace {
-		t.Fatalf("regular snapshot wait = [%s, %s], want [%s, %s]", from, until, minGap, target+joinedSnapshotGrace)
-	}
-	if _, until := joinedFrameWaitWindow(target, frameAge, 0, true); until != target+joinedFrameAdvance {
-		t.Fatalf("maximum snapshot wait = %s, want %s", until, target+joinedFrameAdvance)
-	}
-	if _, until := joinedFrameWaitWindow(target, frameAge, 2*joinedFrameInterval, true); until != target {
-		t.Fatalf("delayed snapshot shortened the fallback wait to %s, want %s", until, target)
+}
+
+func TestJoinedFramePacingBoundsCatchupAfterLateDraw(t *testing.T) {
+	c, clock := frameLimitTestClient(t)
+	c.joinedFrameDeadline = clock.now + time.Millisecond
+	c.joinedDrawStarted = clock.now - 10*time.Millisecond
+	want := c.joinedDrawStarted + joinedFrameInterval - joinedFramePacingSlack
+	start := time.Now()
+	c.waitForJoinedFrame()
+	if c.joinedFrameDeadline != want || time.Since(start) < want-clock.now {
+		t.Fatalf("catch-up deadline = %s after %s, want %s", c.joinedFrameDeadline, time.Since(start), want)
 	}
 }

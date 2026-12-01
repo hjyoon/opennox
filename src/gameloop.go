@@ -85,10 +85,12 @@ func nox_game_exit_xxx2() {
 const joinedFrameInterval = time.Second / 30
 
 const (
-	joinedFrameAdvance  = joinedFrameInterval / 4
-	joinedInputPoll     = 2 * time.Millisecond
-	joinedInputAdvance  = joinedFrameInterval / 2
-	joinedSnapshotGrace = 4 * time.Millisecond
+	joinedInputPoll        = 2 * time.Millisecond
+	joinedInputAdvance     = joinedFrameInterval / 2
+	joinedSnapshotGrace    = 4 * time.Millisecond
+	joinedSnapshotMargin   = 2 * time.Millisecond
+	joinedFramePhaseStep   = time.Millisecond
+	joinedFramePacingSlack = 3 * time.Millisecond
 )
 
 func joinedClientPacingActive() bool {
@@ -101,10 +103,11 @@ func (c *Client) prepareFrameLimit() {
 	c.srv.SetRateLimit(30)
 	if !useFrameLimit || !joinedClientPacingActive() {
 		c.joinedFrameDeadline = 0
+		c.joinedDrawStarted = 0
+		c.joinedDrawDeadline = time.Time{}
 		return
 	}
 	now := platform.Ticks()
-	c.joinedFrameStart = now
 	// Carry small timer overruns into the next frame. Rebase after a missed
 	// interval so a long stall does not cause a run of catch-up frames.
 	if c.joinedFrameDeadline == 0 || now >= c.joinedFrameDeadline+joinedFrameInterval {
@@ -125,44 +128,42 @@ func (c *Client) canAdvanceJoinedFrame() bool {
 		(modal == nil || modal == c.guiFPS.win)
 }
 
-func joinedFrameWaitWindow(target, frameAge, snapshotAge time.Duration, regular bool) (earliest, deadline time.Duration) {
-	minGap := joinedFrameInterval - joinedFrameAdvance - frameAge
-	if !regular {
-		return max(target-joinedFrameAdvance, minGap), target
+func joinedFramePhaseCorrection(offset time.Duration) time.Duration {
+	// Use the nearest slot in the server's cadence. Correct the phase a
+	// little at a time so a delayed packet cannot move a whole draw slot.
+	offset %= joinedFrameInterval
+	if offset > joinedFrameInterval/2 {
+		offset -= joinedFrameInterval
+	} else if offset < -joinedFrameInterval/2 {
+		offset += joinedFrameInterval
 	}
-	// Give the next snapshot time to arrive before drawing the old one
-	// again. Bound this wait so a stalled stream keeps drawing.
-	next := joinedFrameInterval + joinedSnapshotGrace - snapshotAge
-	return minGap, min(joinedFrameInterval+joinedFrameAdvance-frameAge, max(joinedFrameInterval-frameAge, next))
+	return max(-joinedFramePhaseStep, min(joinedFramePhaseStep, offset))
 }
 
 func (c *Client) waitForJoinedFrame() {
-	c.joinedSnapshotDeadline = time.Time{}
+	c.joinedDrawDeadline = time.Time{}
 	now := platform.Ticks()
 	target := c.joinedFrameDeadline - now
-	if !c.canAdvanceJoinedFrame() {
-		c.srv.LoopSleep(target)
-		return
-	}
+	interactive := c.canAdvanceJoinedFrame()
 	wall := time.Now()
-	arrived, regular := c.Conn.GameFrameArrival()
-	snapshotAge := wall.Sub(arrived)
-	regular = regular && snapshotAge < 2*joinedFrameInterval
-	frameAge := now - c.joinedFrameStart
-	earliest, target := joinedFrameWaitWindow(target, frameAge, snapshotAge, regular)
-	snapshotReadyAt := wall.Add(earliest)
-	if regular {
-		earliest = joinedFrameInterval - joinedInputAdvance - frameAge
-		defer func() {
-			c.joinedFrameDeadline = platform.Ticks()
-		}()
+	if interactive {
+		arrived, jitter, regular := c.Conn.GameFrameArrival()
+		if regular && wall.Sub(arrived) < 2*joinedFrameInterval {
+			margin := max(joinedSnapshotGrace, jitter+joinedSnapshotMargin)
+			next := arrived.Sub(wall) + joinedFrameInterval + margin
+			target += joinedFramePhaseCorrection(next - target)
+		}
 	}
-	if target <= 0 || earliest >= target {
+	if c.joinedDrawStarted != 0 {
+		target = max(target, c.joinedDrawStarted+joinedFrameInterval-joinedFramePacingSlack-now)
+	}
+	c.joinedFrameDeadline = now + target
+	if target <= 0 || !interactive {
 		c.srv.LoopSleep(target)
 		return
 	}
 	deadline := wall.Add(target)
-	c.srv.LoopSleep(earliest)
+	c.srv.LoopSleep(time.Until(deadline) - joinedInputAdvance)
 	for {
 		dt := time.Until(deadline)
 		if dt <= 0 {
@@ -172,35 +173,26 @@ func (c *Client) waitForJoinedFrame() {
 			c.srv.LoopSleep(dt)
 			return
 		}
-		// Wake the regular frame once. Its input sequence, wire encoding and
-		// game callbacks still run in their ordinary order on the main thread.
-		if c.Conn.HasQueuedGameFrame() && !time.Now().Before(snapshotReadyAt) {
-			return
-		}
 		if c.Inp.PollPendingControls() || !mainloopContinue {
-			if regular {
-				// Start sending input now. Give the pending server tick a
-				// chance to reach this same frame's receive and draw pass.
-				c.joinedSnapshotDeadline = deadline
-			}
+			// The next frame can send controls early. Its draw still uses
+			// the scheduled slot and whatever server state has arrived then.
+			c.joinedDrawDeadline = deadline
 			return
 		}
 		c.srv.LoopSleep(min(time.Until(deadline), joinedInputPoll))
 	}
 }
 
-func (c *Client) waitForJoinedSnapshot() {
-	deadline := c.joinedSnapshotDeadline
-	c.joinedSnapshotDeadline = time.Time{}
-	if !useFrameLimit || deadline.IsZero() || !mainloopContinue || !c.canAdvanceJoinedFrame() ||
-		c.Conn.HasQueuedGameFrame() {
+func (c *Client) waitForJoinedDraw() {
+	deadline := c.joinedDrawDeadline
+	c.joinedDrawDeadline = time.Time{}
+	if !useFrameLimit || !mainloopContinue {
 		return
 	}
-	if dt := time.Until(deadline); dt > 0 {
-		c.srv.WaitForGameFrame(dt)
-		c.joinedFrameStart = platform.Ticks()
-		c.joinedFrameDeadline = c.joinedFrameStart + joinedFrameInterval
+	if !deadline.IsZero() {
+		c.srv.WaitForDraw(time.Until(deadline))
 	}
+	c.joinedDrawStarted = platform.Ticks()
 }
 
 func (c *Client) mainloopFrameLimit() {
@@ -244,7 +236,8 @@ func (c *Client) mainloop_43E290(exitPath bool) {
 	mainloopContinue = true
 	continueMenuOrHost = true
 	c.joinedFrameDeadline = 0
-	c.joinedSnapshotDeadline = time.Time{}
+	c.joinedDrawStarted = 0
+	c.joinedDrawDeadline = time.Time{}
 	c.srv.mainloopInit()
 
 	// XXX
@@ -256,6 +249,8 @@ mainloop:
 
 		if c.mapsend.Downloading() {
 			c.joinedFrameDeadline = 0
+			c.joinedDrawStarted = 0
+			c.joinedDrawDeadline = time.Time{}
 			if done, err := noxClient.mapDownloadLoop(false); !done {
 				continue mainloop
 			} else if err != nil {

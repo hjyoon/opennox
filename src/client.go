@@ -66,8 +66,8 @@ type Client struct {
 	inSub4312C0            bool
 	ticks805996            uint64
 	joinedFrameDeadline    time.Duration
-	joinedFrameStart       time.Duration
-	joinedSnapshotDeadline time.Time
+	joinedDrawStarted      time.Duration
+	joinedDrawDeadline     time.Time
 	inDraw1                bool
 	dragndrapSpell         uint32
 	dragndropSpellType     int

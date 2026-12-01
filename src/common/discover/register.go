@@ -14,8 +14,9 @@ import (
 )
 
 const (
-	lobbyInterval     = lobby.DefaultTimeout / 3
-	defaultServerName = "OpenNox Server"
+	lobbyInterval      = lobby.DefaultTimeout / 3
+	defaultServerName  = "OpenNox Server"
+	xwisPublishTimeout = 10 * time.Second
 )
 
 var (
@@ -31,6 +32,13 @@ type GameInfo struct {
 // NewServer registers the server with initial game info.
 // It will automatically retry the registration until the server is closed.
 func NewServer(info GameInfo) *RegServer {
+	return NewServerWithXWISClient(info, nil)
+}
+
+// NewServerWithXWISClient publishes the game under the signed-in XWIS account.
+// The caller owns the connection and can use it again after Close. Passing nil
+// opens a separate connection for hosts without a signed-in account.
+func NewServerWithXWISClient(info GameInfo, account *xwis.Client) *RegServer {
 	ctx, stop := context.WithCancel(context.Background())
 	s := &RegServer{
 		stop:  stop,
@@ -59,7 +67,7 @@ func NewServer(info GameInfo) *RegServer {
 		return s.doLobby(ctx)
 	})
 	s.wg.Go(func() error {
-		return s.doXWIS(ctx)
+		return s.doXWIS(ctx, account)
 	})
 	return s
 }
@@ -133,61 +141,56 @@ func (s *RegServer) doLobby(ctx context.Context) error {
 	}
 }
 
-func (s *RegServer) doXWIS(ctx context.Context) error {
-	for {
-		err := s.xwisReopenAndLoop(ctx)
-		select {
-		case <-ctx.Done():
-			return nil
-		default:
-		}
-		if err != nil {
+func (s *RegServer) doXWIS(ctx context.Context, account *xwis.Client) error {
+	var disconnected <-chan struct{}
+	if account != nil {
+		disconnected = account.Done()
+	}
+	for ctx.Err() == nil {
+		if err := s.publishXWISGame(ctx, account); err != nil && ctx.Err() == nil {
 			xwisLog.Println(err)
 		}
 		select {
 		case <-ctx.Done():
 			return nil
+		case <-disconnected:
+			return nil
 		case <-time.After(3 * time.Second):
 		}
 	}
+	return nil
 }
 
-func (s *RegServer) xwisReopenAndLoop(ctx context.Context) error {
-	cli, err := xwis.NewClient(ctx, "", "")
+func (s *RegServer) publishXWISGame(ctx context.Context, cli *xwis.Client) error {
+	if cli == nil {
+		login, cancel := context.WithTimeout(ctx, xwisPublishTimeout)
+		var err error
+		cli, err = xwis.NewClient(login, "", "")
+		cancel()
+		if err != nil {
+			return err
+		}
+		defer cli.Close()
+	}
+	reg, cancel := context.WithTimeout(ctx, xwisPublishTimeout)
+	game, err := cli.RegisterGame(reg, s.info().XWIS)
+	cancel()
 	if err != nil {
 		return err
 	}
-	defer cli.Close()
-
-	for try := 0; ; try++ {
-		game, err := cli.RegisterGame(ctx, s.info().XWIS)
-		if err != nil {
-			xwisLog.Println("registration failed:", err)
-			select {
-			case <-ctx.Done():
-				return nil
-			case <-time.After(3 * time.Second):
-			}
-			continue
-		}
-		if try >= 5 {
-			return err
-		}
-		if err := s.xwisUpdateLoop(ctx, game); err != nil {
-			xwisLog.Println("update failed:", err)
-		}
-	}
-
-}
-
-func (s *RegServer) xwisUpdateLoop(ctx context.Context, game *xwis.Game) error {
+	defer game.Close()
 	for {
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
+		case <-cli.Done():
+			return xwis.ErrClientClosed
 		case <-s.xwis:
 		}
-		if err := game.Update(ctx, s.info().XWIS); err != nil {
+		update, cancel := context.WithTimeout(ctx, xwisPublishTimeout)
+		err := game.Update(update, s.info().XWIS)
+		cancel()
+		if err != nil {
 			return err
 		}
 	}

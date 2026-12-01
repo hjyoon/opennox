@@ -265,7 +265,8 @@ func (ch *Chat) receive(msg *irc.Message) {
 		ch.listedUsers = nil
 	case "JOIN":
 		room := ircChannel(msg.Params)
-		if room == "" {
+		// JOINGAME can echo a JOIN on this same account connection.
+		if room == "" || own && strings.EqualFold(room, ch.client.gameChannel()) {
 			return
 		}
 		if own && !strings.EqualFold(room, ch.channel) {

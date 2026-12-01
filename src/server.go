@@ -116,6 +116,7 @@ type Server struct {
 }
 
 func (s *Server) Close() {
+	s.maybeStopRegister()
 	for _, unbind := range s.configUnbind {
 		unbind()
 	}
@@ -775,6 +776,7 @@ func (s *Server) newSession() error {
 }
 
 func (s *Server) nox_xxx_servEndSession_4D3200() {
+	s.maybeStopRegister()
 	s.ai.Free()
 	sub_4DB100()
 	legacy.Sub_421B10()

@@ -606,59 +606,38 @@ func (c *Client) ListRooms(ctx context.Context) ([]Room, error) {
 	}
 }
 
+func (c *Client) gameChannel() string {
+	return "#" + c.login + "'s_game"
+}
+
 func (c *Client) writeNewChannelReq(ctx context.Context, info *GameInfo) (string, *readStream, error) {
 	if err := c.lockWhenAvailable(ctx); err != nil {
 		return "", nil, err
 	}
 	defer c.mu.Unlock()
-	channel := fmt.Sprintf("#%s's_game", c.login)
-	if err := c.w.WriteLinef("JOINGAME %s 1 %d 37 3 1 1 13893824", channel, info.MaxPlayers); err != nil {
-		return "", nil, err
-	}
-	if err := c.w.Flush(); err != nil {
+	channel := c.gameChannel()
+	command := fmt.Sprintf("JOINGAME %s 1 %d 37 3 1 1 13893824", channel, info.MaxPlayers)
+	if err := c.writeCommandsLocked(ctx, command); err != nil {
 		return "", nil, err
 	}
 	return channel, c.newStreamUnsafe(), nil
 }
 
-func (c *Client) writeStartGameReq(ctx context.Context, channel string, info *GameInfo) error {
+func (c *Client) writeGameTopic(ctx context.Context, channel string, info *GameInfo) error {
 	payload, err := encodeAndEncrypt(info)
 	if err != nil {
 		return err
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if err := c.w.WriteLinef("TOPIC %s %s", channel, string(payload)); err != nil {
-		return err
-	}
-	if false {
-		if err := c.w.WriteLinef("STARTG %s %s", channel, c.login); err != nil {
-			return err
-		}
-		if err := c.w.WriteLinef("TOPIC %s %s", channel, string(payload)); err != nil {
-			return err
-		}
-	}
-	if err := c.w.Flush(); err != nil {
-		return err
-	}
-	return nil
+	return c.writeCommands(ctx, "TOPIC "+channel+" "+string(payload))
 }
 
-func (c *Client) writeUpdateGameReq(ctx context.Context, channel string, info *GameInfo) error {
-	payload, err := encodeAndEncrypt(info)
-	if err != nil {
-		return err
+func waitForGameChannel(ctx context.Context, read *readStream, channel string) error {
+	for {
+		reply, err := read.WaitFor(ctx, "366")
+		if err != nil || strings.EqualFold(ircChannel(reply.Params), channel) {
+			return err
+		}
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if err := c.w.WriteLinef("TOPIC %s %s", channel, string(payload)); err != nil {
-		return err
-	}
-	if err := c.w.Flush(); err != nil {
-		return err
-	}
-	return nil
 }
 
 func (c *Client) writeHostGameReq(ctx context.Context, info *GameInfo) (string, error) {
@@ -666,21 +645,22 @@ func (c *Client) writeHostGameReq(ctx context.Context, info *GameInfo) (string, 
 	if err != nil {
 		return "", err
 	}
-	if _, err := read.WaitFor(ctx, "366"); err != nil {
-		return "", err
+	err = waitForGameChannel(ctx, read, channel)
+	read.Close()
+	if err == nil {
+		err = c.writeGameTopic(ctx, channel, info)
 	}
-	_ = read.Close()
-	if err := c.writeStartGameReq(ctx, channel, info); err != nil {
+	if err != nil {
+		_ = c.writeStopGameReq(channel)
 		return "", err
 	}
 	return channel, nil
 }
 
 func (c *Client) writeStopGameReq(channel string) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	_ = c.w.WriteLinef("PART %s", channel)
-	return c.w.Flush()
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	return c.writeCommands(ctx, "PART "+channel)
 }
 
 // HostGame registers a game and keeps it online until the context is cancelled.
@@ -709,7 +689,7 @@ type Game struct {
 // Update info for this game.
 func (g *Game) Update(ctx context.Context, info GameInfo) error {
 	info.setDefaults()
-	return g.c.writeUpdateGameReq(ctx, g.channel, &info)
+	return g.c.writeGameTopic(ctx, g.channel, &info)
 }
 
 // Close the game and remove it from XWIS.

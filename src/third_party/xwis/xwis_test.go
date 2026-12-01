@@ -7,6 +7,7 @@ import (
 	"log"
 	"net"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -212,6 +213,51 @@ func TestListRoomsCancelsStalledReply(t *testing.T) {
 	}
 	_, err = newReader(peer).ReadLine()
 	require.ErrorIs(t, err, io.EOF)
+}
+
+func TestCancelGameRegistrationKeepsConnection(t *testing.T) {
+	ctx, stop := context.WithTimeout(t.Context(), 5*time.Second)
+	defer stop()
+	register, cancelRegister := context.WithCancel(ctx)
+	defer cancelRegister()
+	conn, peer := net.Pipe()
+	defer peer.Close()
+	cli := &Client{login: "HostA", c: conn, r: newReader(conn), w: newWriter(conn), stop: make(chan struct{}), done: make(chan struct{})}
+	defer cli.Close()
+	deadline, _ := ctx.Deadline()
+	require.NoError(t, peer.SetDeadline(deadline))
+	go cli.readLoop()
+
+	registered := make(chan error, 1)
+	go func() {
+		_, err := cli.RegisterGame(register, GameInfo{Name: "Test Game", Map: "estate", MaxPlayers: 8})
+		registered <- err
+	}()
+	reader := newReader(peer)
+	cmd, err := reader.ReadLine()
+	require.NoError(t, err)
+	require.True(t, strings.HasPrefix(cmd, "JOINGAME #HostA's_game "))
+
+	// An outstanding NAMES reply from chat must not complete JOINGAME.
+	_, err = io.WriteString(peer, ":relay 366 HostA #Lob_37_0 :End of names\r\n")
+	require.NoError(t, err)
+	cancelRegister()
+	cmd, err = reader.ReadLine()
+	require.NoError(t, err)
+	require.Equal(t, "PART #HostA's_game", cmd)
+	require.ErrorIs(t, <-registered, context.Canceled)
+
+	listed := make(chan error, 1)
+	go func() {
+		_, err := cli.ListRooms(ctx)
+		listed <- err
+	}()
+	cmd, err = reader.ReadLine()
+	require.NoError(t, err)
+	require.Equal(t, "LIST -1 37", cmd)
+	_, err = io.WriteString(peer, ":relay 323 HostA :End of list\r\n")
+	require.NoError(t, err)
+	require.NoError(t, <-listed)
 }
 
 func TestParseLobbyServer(t *testing.T) {

@@ -1,10 +1,20 @@
 package discover
 
 import (
+	"bufio"
+	"context"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
 	"net/http/httptest"
+	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/opennox/lobby"
+	"github.com/opennox/xwis"
 )
 
 func TestLobbyRegistrationServerName(t *testing.T) {
@@ -49,5 +59,157 @@ func TestLobbyRegistrationServerName(t *testing.T) {
 				t.Fatalf("stored name = %q, want %q", got, tc.input)
 			}
 		})
+	}
+}
+
+func TestXWISRegistrationUsesSignedInHost(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	http := httptest.NewServer(lobby.NewServer(lobby.NewLobby()))
+	defer http.Close()
+	oldAddr := LobbyServer
+	LobbyServer = http.URL
+	defer func() { LobbyServer = oldAddr }()
+
+	relay, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var accept, sessions sync.WaitGroup
+	defer func() {
+		cancel()
+		relay.Close()
+		accept.Wait()
+		sessions.Wait()
+	}()
+	type advertisement struct{ login, room, topic string }
+	var mu sync.Mutex
+	var current advertisement
+	published := make(chan advertisement, 2)
+	parted := make(chan string, 1)
+	accept.Go(func() {
+		for {
+			conn, err := relay.Accept()
+			if err != nil {
+				return
+			}
+			sessions.Go(func() {
+				defer conn.Close()
+				deadline, _ := ctx.Deadline()
+				conn.SetDeadline(deadline)
+				var login string
+				sc := bufio.NewScanner(conn)
+				for sc.Scan() {
+					fields := strings.SplitN(sc.Text(), " ", 3)
+					switch fields[0] {
+					case "NICK":
+						login = fields[1]
+					case "USER":
+						fmt.Fprintf(conn, ":relay 376 %s :End of MOTD\r\n", login)
+					case "JOINGAME":
+						fmt.Fprintf(conn, ":%s!n@h JOIN :0,0 %s\r\n:relay 366 %s %s :End of names\r\n",
+							login, fields[1], login, fields[1])
+					case "TOPIC":
+						ad := advertisement{login, fields[1], fields[2]}
+						mu.Lock()
+						current = ad
+						mu.Unlock()
+						select {
+						case published <- ad:
+						case <-ctx.Done():
+							return
+						}
+					case "PART":
+						mu.Lock()
+						current = advertisement{}
+						mu.Unlock()
+						select {
+						case parted <- fields[1]:
+						case <-ctx.Done():
+							return
+						}
+					case "LIST":
+						mu.Lock()
+						ad := current
+						mu.Unlock()
+						if ad.room != "" {
+							fmt.Fprintf(conn, ":relay 326 %s %s 0 0 0 0 0 2130706433 :128:%s\r\n", login, ad.room, ad.topic)
+						}
+						fmt.Fprintf(conn, ":relay 323 %s :End of list\r\n", login)
+					case "QUIT":
+						return
+					}
+				}
+			})
+		}
+	})
+
+	signIn := func(login string) *xwis.Client {
+		t.Helper()
+		c, err := xwis.NewAccountClientWithAddress(ctx, relay.Addr().String(), login, "abcdefgh")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return c
+	}
+	host := signIn("HostA")
+	defer host.Close()
+	info := GameInfo{
+		Game: lobby.Game{
+			Name: "Local Match", Port: 18590, Map: "estate", Mode: lobby.ModeArena, Vers: "1.9.0",
+			Players: lobby.PlayersInfo{Max: 8},
+		},
+		XWIS: xwis.GameInfo{Name: "Local Match", Map: "estate", MaxPlayers: 8, Resolution: xwis.Res640x480},
+	}
+	reg := NewServerWithXWISClient(info, host)
+	defer reg.Close()
+	checkPublication := func() {
+		t.Helper()
+		select {
+		case ad := <-published:
+			if ad.login != "HostA" || ad.room != "#HostA's_game" {
+				t.Fatalf("published via %q in room %q", ad.login, ad.room)
+			}
+		case <-ctx.Done():
+			t.Fatal("host did not publish the game")
+		}
+	}
+	checkPublication()
+	info.XWIS.Players = 2
+	reg.Update(info)
+	checkPublication()
+	for _, login := range []string{"ViewerA", "ViewerB"} {
+		viewer := signIn(login)
+		out := make(chan Server, 1)
+		err := searchXWISRooms(ctx, slog.New(slog.NewTextHandler(io.Discard, nil)), out, viewer.ListRooms)
+		viewer.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case game := <-out:
+			if game.HostName != "HostA" || game.Name != info.Name || game.Players.Cur != 2 {
+				t.Fatalf("%s received wrong game information: %+v", login, game)
+			}
+		default:
+			t.Fatalf("%s did not see the hosted game", login)
+		}
+	}
+	if err := reg.Close(); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case room := <-parted:
+		if room != "#HostA's_game" {
+			t.Fatalf("left wrong room %q", room)
+		}
+	case <-ctx.Done():
+		t.Fatal("host did not leave the game room")
+	}
+	if rooms, err := host.ListRooms(ctx); err != nil || len(rooms) != 0 {
+		t.Fatalf("host account could not list rooms after unregistering: %v, %v", rooms, err)
+	}
+	if snap, _ := host.Chat().Snapshot(^uint64(0)); snap.Channel != "" {
+		t.Fatalf("game membership leaked into the chat channel %q", snap.Channel)
 	}
 }

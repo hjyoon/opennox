@@ -501,7 +501,11 @@ func (s *Server) maybeRegisterGameOnline() {
 	info := s.getGameInfo()
 	if s.srvReg.srv == nil {
 		s.srvReg.cur = info
-		s.srvReg.srv = discover.NewServer(info.GameInfo())
+		var account *xwis.Client
+		if lobby := winWestwoodLobby; !isDedicatedServer && lobby != nil {
+			account = lobby.client
+		}
+		s.srvReg.srv = discover.NewServerWithXWISClient(info.GameInfo(), account)
 		return
 	}
 	if s.srvReg.cur.Equal(&info) {

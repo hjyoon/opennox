@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net"
+	"time"
 )
 
 type lanDiscoveryWriter interface {
@@ -13,19 +14,20 @@ type lanDiscoveryWriter interface {
 // Keep the limited broadcast first. Some macOS interface-scoped routes reject
 // it even though a directed broadcast on the same active subnet succeeds.
 // Only retry that failed send, using the same socket, token and wire bytes.
-func sendLANDiscovery(ctx context.Context, log *slog.Logger, conn lanDiscoveryWriter, data []byte, port int, targets func(*slog.Logger) []net.IP) error {
+func sendLANDiscovery(ctx context.Context, log *slog.Logger, conn lanDiscoveryWriter, data []byte, port int, targets func(*slog.Logger) []net.IP) (time.Time, error) {
+	sent := time.Now()
 	_, originalErr := conn.WriteTo(data, &net.UDPAddr{IP: net.IPv4(255, 255, 255, 255), Port: port})
 	if originalErr == nil {
-		return nil
+		return sent, nil
 	}
 	if err := ctx.Err(); err != nil {
-		return err
+		return time.Time{}, err
 	}
-	sent := false
+	sent = time.Time{}
 	seen := make(map[string]bool)
 	for _, ip := range targets(log) {
 		if err := ctx.Err(); err != nil {
-			return err
+			return time.Time{}, err
 		}
 		v4 := ip.To4()
 		if v4 == nil || v4.Equal(net.IPv4bcast) || seen[v4.String()] {
@@ -33,17 +35,20 @@ func sendLANDiscovery(ctx context.Context, log *slog.Logger, conn lanDiscoveryWr
 		}
 		seen[v4.String()] = true
 		addr := &net.UDPAddr{IP: v4, Port: port}
+		start := time.Now()
 		if _, err := conn.WriteTo(data, addr); err != nil {
 			log.Warn("subnet discovery broadcast failed", "addr", addr, "err", err)
 			continue
 		}
 		log.Info("using subnet discovery broadcast", "addr", addr)
-		sent = true
+		if sent.IsZero() {
+			sent = start
+		}
 	}
-	if sent {
-		return nil
+	if !sent.IsZero() {
+		return sent, nil
 	}
-	return originalErr
+	return time.Time{}, originalErr
 }
 
 func lanBroadcastTargets(log *slog.Logger) []net.IP {

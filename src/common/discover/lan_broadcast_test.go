@@ -77,8 +77,8 @@ func TestLANDiscoveryLimitedBroadcastUnchanged(t *testing.T) {
 	before := append([]byte(nil), data...)
 	w := &lanTestWriter{write: func(p []byte, addr net.Addr) (int, error) { return len(p), nil }}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	err := sendLANDiscovery(context.Background(), log, w, data, 18590, func(*slog.Logger) []net.IP { t.Fatal("successful limited broadcast enumerated interfaces"); return nil })
-	if err != nil || len(w.calls) != 1 || w.calls[0].addr != "255.255.255.255:18590" || !bytes.Equal(w.calls[0].data, before) || !bytes.Equal(data, before) {
+	sent, err := sendLANDiscovery(context.Background(), log, w, data, 18590, func(*slog.Logger) []net.IP { t.Fatal("successful limited broadcast enumerated interfaces"); return nil })
+	if err != nil || sent.IsZero() || len(w.calls) != 1 || w.calls[0].addr != "255.255.255.255:18590" || !bytes.Equal(w.calls[0].data, before) || !bytes.Equal(data, before) {
 		t.Fatalf("ordinary send changed: err=%v calls=%+v", err, w.calls)
 	}
 }
@@ -108,8 +108,8 @@ func TestLANDiscoveryFailedBroadcastFallback(t *testing.T) {
 				return 0, original
 			}}
 			enumerations := 0
-			err := sendLANDiscovery(context.Background(), log, w, data, 18590, func(*slog.Logger) []net.IP { enumerations++; return c.targets })
-			if (c.success != "" && err != nil) || (c.success == "" && err != original) || enumerations != 1 {
+			sent, err := sendLANDiscovery(context.Background(), log, w, data, 18590, func(*slog.Logger) []net.IP { enumerations++; return c.targets })
+			if (c.success != "" && (err != nil || sent.IsZero())) || (c.success == "" && (err != original || !sent.IsZero())) || enumerations != 1 {
 				t.Fatalf("fallback err=%v enumerations=%d", err, enumerations)
 			}
 			var got []string
@@ -131,7 +131,7 @@ func TestLANDiscoveryCanceledFallbackDoesNotSend(t *testing.T) {
 	cancel()
 	original := errors.New("limited broadcast unavailable")
 	w := &lanTestWriter{write: func([]byte, net.Addr) (int, error) { return 0, original }}
-	err := sendLANDiscovery(ctx, slog.Default(), w, encodeGameDiscovery(1), 18590, func(*slog.Logger) []net.IP { t.Fatal("canceled fallback read interfaces"); return nil })
+	_, err := sendLANDiscovery(ctx, slog.Default(), w, encodeGameDiscovery(1), 18590, func(*slog.Logger) []net.IP { t.Fatal("canceled fallback read interfaces"); return nil })
 	if err != context.Canceled || len(w.calls) != 1 {
 		t.Fatalf("cancel err=%v calls=%d", err, len(w.calls))
 	}
@@ -159,7 +159,7 @@ func TestLANDiscoveryFallbackActualDatagram(t *testing.T) {
 	}}
 	// The declared OS-address service supplies loopback only for this socket
 	// integration fixture; production interface selection excludes loopback.
-	err = sendLANDiscovery(context.Background(), slog.New(slog.NewTextHandler(io.Discard, nil)), w, data, port, func(*slog.Logger) []net.IP { return []net.IP{net.IPv4(127, 0, 0, 1)} })
+	_, err = sendLANDiscovery(context.Background(), slog.New(slog.NewTextHandler(io.Discard, nil)), w, data, port, func(*slog.Logger) []net.IP { return []net.IP{net.IPv4(127, 0, 0, 1)} })
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -38,7 +38,6 @@ func PingAll(ctx context.Context, log *slog.Logger, pc *net.UDPConn, arr []Serve
 	)
 	out := make(chan *Server, len(arr))
 	byKey := make(map[serverKey]*Server, len(arr))
-	start := time.Now()
 	for i := range arr {
 		s := &arr[i]
 		byKey[s.key()] = s
@@ -58,7 +57,7 @@ loop:
 		case g := <-out:
 			remaining--
 			if s := byKey[serverKey{Addr: g.Address, Port: g.Port}]; s != nil {
-				s.Ping = time.Since(start)
+				s.Ping = g.Ping
 				s.Game = mergeInfo(s.Game, &g.Game)
 				s.ProtocolVersion = g.ProtocolVersion
 				s.FilterInfo = g.FilterInfo
@@ -102,6 +101,7 @@ type Pinger struct {
 type pingTarget struct {
 	games   chan<- *lobby.Game
 	servers chan<- *Server
+	sent    time.Time
 }
 
 func (p *Pinger) Close() error {
@@ -122,6 +122,7 @@ func (p *Pinger) read() {
 	for {
 		buf = buf[:cap(buf)]
 		n, addr, err := p.pc.ReadFromUDPAddrPort(buf)
+		received := time.Now()
 		if err != nil {
 			select {
 			case <-p.stop:
@@ -151,6 +152,7 @@ func (p *Pinger) read() {
 		if g == nil {
 			continue
 		}
+		g.Ping = received.Sub(target.sent)
 		select {
 		case <-p.stop:
 			return
@@ -176,10 +178,16 @@ func (p *Pinger) sendPing(target pingTarget, addr netip.AddrPort) error {
 		return err
 	}
 	token := p.rnd.Uint32()
+	data := encodeGameDiscovery(token)
+	target.sent = time.Now()
 	p.byToken[token] = target
 	p.mu.Unlock()
-	data := encodeGameDiscovery(token)
 	_, err := p.pc.WriteTo(data, net.UDPAddrFromAddrPort(addr))
+	if err != nil {
+		p.mu.Lock()
+		delete(p.byToken, token)
+		p.mu.Unlock()
+	}
 	return err
 }
 

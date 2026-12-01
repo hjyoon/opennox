@@ -211,12 +211,11 @@ func eachServerWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn, fnc 
 				for s := range out {
 					if !s.NoPing {
 						s.NoPing = true
-						start := time.Now()
 						g, err := pinger.pingServer(ctx, netip.AddrPortFrom(s.IP, uint16(s.Port)))
 						if err != nil {
 							log.Warn("ping error", "src", s.Source, "err", err)
 						} else {
-							s.Ping = time.Since(start)
+							s.Ping = g.Ping
 							s.Game = mergeInfo(s.Game, &g.Game)
 							s.ProtocolVersion = g.ProtocolVersion
 							s.FilterInfo = g.FilterInfo
@@ -289,8 +288,6 @@ func listServersWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn, eac
 		defer cancel()
 	}
 	var (
-		start = time.Now()
-
 		seenMu sync.RWMutex
 		seen   = make(map[serverKey]*Server)
 
@@ -317,7 +314,7 @@ func listServersWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn, eac
 					Game:            g.Game,
 					ProtocolVersion: g.ProtocolVersion,
 					FilterInfo:      g.FilterInfo,
-					Ping:            time.Since(start),
+					Ping:            g.Ping,
 					NoPing:          true,
 				}
 			} else {

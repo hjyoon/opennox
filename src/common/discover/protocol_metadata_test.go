@@ -219,6 +219,27 @@ func TestDiscoveryProtocolSurvivesAllPingMergePaths(t *testing.T) {
 	}
 }
 
+func TestListServersPingExcludesDirectoryWait(t *testing.T) {
+	const directoryWait = 300 * time.Millisecond
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	addr, local := discoveryProtocolResponder(t, 0x0001039a)
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+
+	servers, err := listServersWith(ctx, log, local, func(_ context.Context, _ *slog.Logger, emit ServerFunc) error {
+		time.Sleep(directoryWait)
+		return emit(discoveryLobbyRecord(addr))
+	})
+	if err != nil || len(servers) != 1 {
+		t.Fatalf("server list = %+v, err = %v", servers, err)
+	}
+	ping := servers[0].Ping
+	t.Logf("directory wait = %s, measured ping = %s", directoryWait, ping)
+	if ping <= 0 || ping >= directoryWait {
+		t.Fatalf("loopback ping = %s after waiting %s for the directory", ping, directoryWait)
+	}
+}
+
 func TestListServersKeepsRoomHostAcrossDuplicateSources(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	for _, first := range []string{"lobby", "xwis"} {

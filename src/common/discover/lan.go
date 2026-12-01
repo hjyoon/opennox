@@ -44,10 +44,10 @@ func init() {
 		defer l.Close()
 
 		token := rand.Uint32()
-		if err := sendLANDiscovery(ctx, log, l, encodeGameDiscovery(token), common.GamePort, lanBroadcastTargets); err != nil {
+		sent, err := sendLANDiscovery(ctx, log, l, encodeGameDiscovery(token), common.GamePort, lanBroadcastTargets)
+		if err != nil {
 			return err
 		}
-		start := time.Now()
 		errc := make(chan error, 1)
 		go func() {
 			defer close(errc)
@@ -55,6 +55,7 @@ func init() {
 			for {
 				buf = buf[:cap(buf)]
 				n, addr, err := l.ReadFromUDPAddrPort(buf)
+				received := time.Now()
 				if err != nil {
 					errc <- err
 					return
@@ -71,7 +72,7 @@ func init() {
 				if g := convGameInfo(addr, m, buf); g != nil {
 					g.Source = lanBackend
 					g.Priority = priorityLAN
-					g.Ping = time.Since(start)
+					g.Ping = received.Sub(sent)
 					g.NoPing = true // already pinged
 					select {
 					case <-ctx.Done():

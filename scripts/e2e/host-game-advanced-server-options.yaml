@@ -51,6 +51,9 @@ steps:
   - action: wait
     dt: 30
     name: settle after help
+  - action: assert-host-server-name
+    text: User Game
+    name: verify the stock default server name
   - action: click
     x: 700
     y: 380

@@ -10671,6 +10671,14 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.AssertPolygons(l.Name)
+		case "assert-host-server-name":
+			sc.add(dt, l.Name, func() {
+				text := gui.EntryFieldValue(noxClient.GUI.ChildByID(10101))
+				name := noxServer.getServerName()
+				if text != l.Text || name != l.Text {
+					e2eError(fmt.Errorf("host server name: entry=%q live=%q, want %q", text, name, l.Text))
+				}
+			})
 		case "arm-advanced-server-options":
 			if dt != 0 {
 				sc.Wait(dt, "")

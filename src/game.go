@@ -340,6 +340,10 @@ func nox_xxx_serverHost_43B4D0() {
 	gameLog.Println("host:", isHost)
 	if isHost {
 		// host
+		if strings.TrimSpace(noxServer.getServerName()) == "" {
+			// The stock default.cfg supplies User_Game for a new host.
+			legacy.Nox_xxx_gameSetServername_40A440("User Game")
+		}
 		legacy.Nox_client_xxx_switchChatMap_43B510()
 		legacy.Nox_client_guiXxx_43A9D0()
 		nox_client_guiXxxDestroy_4A24A0()

@@ -47,8 +47,6 @@ type Conn struct {
 
 	max       uint32
 	accepted  int
-	ticks22   time.Duration
-	ticks23   time.Duration
 	ticks24   time.Duration
 	seqRecv   int8
 	sendPoll  Handler
@@ -59,6 +57,9 @@ type Conn struct {
 	frame40   uint32
 	onJoin    JoinCheck
 	checkPass CheckPassFunc
+
+	pingSent    time.Duration
+	pingPending bool
 
 	reliable *reliableSender
 }
@@ -281,15 +282,13 @@ func (ns *Conn) processStreamOp6(ns2 *Conn, out []byte, packetCur []byte) int {
 	ns.callOnReceive(ns2, out[:1])
 
 	ns.g.timing[ns2.ind].field4 = v
-	var hdr *[2]byte
+	hdr := ns.data2hdr()
 	if ns.id == -1 {
-		out[0] = byte(ns2.id)
+		// The accepted connection stores the server stream ID and its
+		// acknowledgement in the same header used by game packets.
 		hdr = ns2.data2hdr()
-	} else {
-		out[0] = byte(ns.id)
-		hdr = ns.data2hdr()
 	}
-	out[1] = hdr[0]
+	copy(out[:2], hdr[:])
 	out[2] = byte(netmsg.MSG_CLIENT_PONG)
 	binary.LittleEndian.PutUint32(out[3:], v)
 	return 7
@@ -316,26 +315,22 @@ func (ns *Conn) processStreamOp7(ns2 *Conn, out []byte) int {
 }
 
 func (ns *Conn) processStreamOp8(ns2 *Conn, out []byte, packetCur []byte) int {
-	if ns2 == nil || binary.LittleEndian.Uint32(packetCur) != uint32(ns2.ticks22/time.Millisecond) {
+	if ns2 == nil || !ns2.pingPending || len(packetCur) < 4 ||
+		binary.LittleEndian.Uint32(packetCur) != uint32(ns2.pingSent/time.Millisecond) {
 		return 0
 	}
-	dt := ns.g.now - ns2.ticks23
+	received := ns.g.Now()
+	dt := received - ns2.pingSent
+	ns2.pingPending = false
 	ns2.ticks24 = dt
-	out[0] = byte(code36) // MSG_PING?
-	ms := int(dt / time.Millisecond)
-	binary.LittleEndian.PutUint32(out[1:], uint32(ms))
-	// TODO: these two were sending hook payload from either ns1 or ns2
-	if ns.id == -1 {
-		ns.callOnReceive(ns2, out[:5])
-	} else {
-		ns.callOnReceive(ns2, out[:5])
-	}
+	out[0] = byte(netmsg.MSG_PING)
+	binary.LittleEndian.PutUint32(out[1:], uint32(dt/time.Millisecond))
+	ns.callOnReceive(ns2, out[:5])
 
 	out[0] = ns.data2hdr()[0]
 	out[1] = ns2.data2hdr()[1]
 	out[2] = byte(code9)
-	ms = int(ns.g.now / time.Millisecond)
-	binary.LittleEndian.PutUint32(out[3:], uint32(ms))
+	binary.LittleEndian.PutUint32(out[3:], uint32(received/time.Millisecond))
 	return 7
 }
 
@@ -387,10 +382,14 @@ func (ns *Conn) SendCode6() int {
 	}
 	var buf [5]byte
 	buf[0] = byte(netmsg.MSG_CLIENT_PING)
-	ns.ticks22 = ns.g.now
-	ns.ticks23 = ns.ticks22
-	binary.LittleEndian.PutUint32(buf[1:], uint32(ns.ticks22/time.Millisecond))
-	_, _ = ns.SendUnreliable(buf[:5], true)
+	// The cached stream clock is refreshed on a different part of the game
+	// frame. Start the probe when the datagram is sent.
+	sent := ns.g.Now()
+	binary.LittleEndian.PutUint32(buf[1:], uint32(sent/time.Millisecond))
+	if n, err := ns.SendUnreliable(buf[:], true); err == nil && n == len(buf)+2 {
+		ns.pingSent = sent
+		ns.pingPending = true
+	}
 	return 0
 }
 

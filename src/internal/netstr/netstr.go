@@ -31,7 +31,6 @@ const (
 	code5              = netmsg.Op(0x05)
 	code7              = netmsg.Op(0x07)
 	code9              = netmsg.Op(0x09)
-	code36             = netmsg.Op(0x24)
 	code37             = netmsg.Op(0x25)
 	code38             = netmsg.Op(0x26)
 )

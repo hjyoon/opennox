@@ -3,9 +3,13 @@ package discover
 import (
 	"context"
 	"errors"
+	"io"
+	"log/slog"
+	"net/netip"
 	"testing"
 	"time"
 
+	"github.com/opennox/lobby"
 	"github.com/opennox/xwis"
 )
 
@@ -60,6 +64,47 @@ func TestXWISRoomHostName(t *testing.T) {
 	} {
 		if got := xwisRoomHostName(tc.channel); got != tc.want {
 			t.Errorf("host for channel %q = %q, want %q", tc.channel, got, tc.want)
+		}
+	}
+}
+
+func TestListWestwoodServersPreservesAdvertisedPorts(t *testing.T) {
+	ip := netip.MustParseAddr("127.0.0.1")
+	rooms := []xwis.Room{
+		{ID: "#Delve's_game", Game: &xwis.GameInfo{Addr: ip.String(), Port: 18600, Name: "DELVE lobby", MapType: xwis.MapTypeChat}},
+		{ID: "#Tide's_game", Game: &xwis.GameInfo{Addr: ip.String(), Port: 18601, Name: "Undead Tide", MapType: xwis.MapTypeChat}},
+		{ID: "#Deep's_game", Game: &xwis.GameInfo{Addr: ip.String(), Port: 18602, Name: "Deep Delve", Map: "dd_3a", MapType: xwis.MapTypeArena}},
+		{ID: "#Stock's_game", Game: &xwis.GameInfo{Addr: ip.String(), Name: "Stock Port", MapType: xwis.MapTypeArena}},
+	}
+	// The old HTTP mirror's default port collides with a real XWIS game.
+	mirror := Server{IP: ip, Source: lobbyBackend, Priority: priorityLobby, Game: *lobby.GameFromXWIS(rooms[2].Game)}
+	direct := Server{IP: ip, Source: lobbyBackend, Priority: priorityLobby, Game: lobby.Game{
+		Address: ip.String(), Port: 18603, Name: "HTTP only",
+	}}
+	original := backends
+	backends = map[string]SearchFunc{lobbyBackend: func(_ context.Context, _ *slog.Logger, out chan<- Server) error {
+		out <- mirror
+		out <- direct
+		return nil
+	}}
+	t.Cleanup(func() { backends = original })
+
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	got, err := ListWestwoodServers(ctx, log, func(context.Context) ([]xwis.Room, error) {
+		return rooms, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[int]string{18590: "Stock Port", 18600: "DELVE lobby", 18601: "Undead Tide", 18602: "Deep Delve", 18603: "HTTP only"}
+	if len(got) != len(want) {
+		t.Fatalf("got %d rooms, want %d: %+v", len(got), len(want), got)
+	}
+	for _, s := range got {
+		if want[s.Port] != s.Name {
+			t.Errorf("port %d: got room %q, want %q", s.Port, s.Name, want[s.Port])
 		}
 	}
 }

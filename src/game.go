@@ -474,6 +474,7 @@ func (v xwisInfoShort) GameInfo() discover.GameInfo {
 			},
 		},
 		XWIS: xwis.GameInfo{
+			Port:       uint16(v.Port),
 			Name:       v.Name,
 			Map:        v.Map,
 			Resolution: xwis.Res1024x768,

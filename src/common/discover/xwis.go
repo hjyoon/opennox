@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"math/rand"
 	"net/netip"
+	"slices"
 	"strings"
 	"time"
 
@@ -51,8 +52,43 @@ func ListWestwoodServers(ctx context.Context, log *slog.Logger, listRooms func(c
 				return listWestwoodRooms(ctx, listRooms)
 			})
 		}
-		_, err := eachServerWith(ctx, log, nil, emit, sources)
+		var results []Server
+		_, err := eachServerWith(ctx, log, nil, func(s Server) error {
+			results = append(results, s)
+			return nil
+		}, sources)
+		for _, s := range removeXWISLobbyPortAliases(results) {
+			if err := emit(s); err != nil {
+				return err
+			}
+		}
 		return err
+	})
+}
+
+func removeXWISLobbyPortAliases(servers []Server) []Server {
+	type room struct {
+		ip            netip.Addr
+		name, mapName string
+		mode          lobby.GameMode
+	}
+	roomOf := func(s Server) room {
+		return room{s.IP, s.Name, s.Map, s.Mode}
+	}
+	// Older HTTP lobbies mirror XWIS games with the default port and an
+	// empty version. Prefer the matching direct advertisement's port.
+	advertised := make(map[room]struct{})
+	for _, s := range servers {
+		if s.Source == xwisBackend && s.Port != lobby.DefaultGamePort {
+			advertised[roomOf(s)] = struct{}{}
+		}
+	}
+	return slices.DeleteFunc(servers, func(s Server) bool {
+		if s.Source != lobbyBackend || s.Port != lobby.DefaultGamePort || s.Vers != "" {
+			return false
+		}
+		_, match := advertised[roomOf(s)]
+		return match
 	})
 }
 
@@ -96,7 +132,11 @@ func searchXWISRooms(ctx context.Context, log *slog.Logger, out chan<- Server, l
 			log.Warn("cannot parse", "err", err)
 			continue
 		}
-		log.Info("result")
+		game := lobby.GameFromXWIS(r.Game)
+		if r.Game.Port != 0 {
+			game.Port = int(r.Game.Port)
+		}
+		log.Info("result", "port", game.Port)
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
@@ -106,7 +146,7 @@ func searchXWISRooms(ctx context.Context, log *slog.Logger, out chan<- Server, l
 			HostName:   xwisRoomHostName(r.ID),
 			Priority:   priorityXWIS,
 			NoPing:     true,
-			Game:       *lobby.GameFromXWIS(r.Game),
+			Game:       *game,
 			FilterInfo: xwisServerFilterInfo(r.Game),
 		}:
 		}

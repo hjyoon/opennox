@@ -10,6 +10,8 @@ import (
 	"github.com/opennox/opennox/v1/internal/version"
 )
 
+const lobbyBackend = "lobby"
+
 var (
 	// LobbyServer is an address of the Nox lobby server used for discovery.
 	LobbyServer = "http://nox.nwca.xyz:8088"
@@ -22,8 +24,7 @@ func newLobbyClient() *lobby.Client {
 }
 
 func init() {
-	const backend = "lobby"
-	RegisterBackend(backend, func(ctx context.Context, log *slog.Logger, out chan<- Server) error {
+	RegisterBackend(lobbyBackend, func(ctx context.Context, log *slog.Logger, out chan<- Server) error {
 		cli := newLobbyClient()
 		rooms, err := cli.ListGames(ctx)
 		if err != nil {
@@ -43,7 +44,7 @@ func init() {
 				return ctx.Err()
 			case out <- Server{
 				IP:       ip,
-				Source:   backend,
+				Source:   lobbyBackend,
 				Priority: priorityLobby,
 				Game:     g,
 			}:

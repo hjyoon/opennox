@@ -27,7 +27,7 @@ func TestGameInfoDecode(t *testing.T) {
 		MaxPlayers: 29,
 		MinPing:    -1,
 		MaxPing:    -1,
-		Unk2:       unk2Value,
+		Port:       defaultGamePort,
 		Map:        "headache",
 		Name:       "NoxCommunity EU",
 		Unk3:       unk3Data,
@@ -37,6 +37,17 @@ func TestGameInfoDecode(t *testing.T) {
 		TimeLimit:  0,
 		Unknown:    make([]byte, unkLength),
 	}, g)
+}
+
+func TestGameInfoNondefaultPortRoundTrip(t *testing.T) {
+	g := GameInfo{Port: 18601}
+	g.setDefaults()
+	data, err := g.MarshalBinary()
+	require.NoError(t, err)
+	require.Equal(t, []byte{0xa9, 0x48}, data[9:11])
+	var decoded GameInfo
+	require.NoError(t, decoded.UnmarshalBinary(data))
+	require.Equal(t, g.Port, decoded.Port)
 }
 
 func TestGameInfoUnmarshalTruncated(t *testing.T) {

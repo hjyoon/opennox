@@ -13,12 +13,12 @@ import (
 )
 
 const (
-	timeLimitRes = time.Second // TODO
-	unk1Value    = 0xff
-	unk2Value    = 0x489e
-	unkLength    = 9
-	defaultFlags = 8199
-	gameInfoSize = 69
+	timeLimitRes    = time.Second // TODO
+	unk1Value       = 0xff
+	defaultGamePort = 18590
+	unkLength       = 9
+	defaultFlags    = 8199
+	gameInfoSize    = 69
 )
 
 var unk3Data = [28]byte{
@@ -287,6 +287,7 @@ func (m *MapType) UnmarshalJSON(data []byte) error {
 
 type GameInfo struct {
 	Addr       string        `json:"addr"`
+	Port       uint16        `json:"port,omitempty"`
 	Name       string        `json:"name"`
 	Map        string        `json:"map"`
 	MapType    MapType       `json:"map_type"`
@@ -302,7 +303,6 @@ type GameInfo struct {
 	FragLimit  int           `json:"frag_limit,omitempty"`
 	TimeLimit  time.Duration `json:"time_limit,omitempty"`
 	Unk1       byte          `json:"-"`
-	Unk2       uint16        `json:"-"`
 	Unk3       [28]byte      `json:"-"`
 	Unknown    []byte        `json:"-"`
 }
@@ -314,8 +314,8 @@ func (g *GameInfo) setDefaults() {
 	if g.Unk1 == 0 {
 		g.Unk1 = unk1Value
 	}
-	if g.Unk2 == 0 {
-		g.Unk2 = unk2Value
+	if g.Port == 0 {
+		g.Port = defaultGamePort
 	}
 	if g.Unk3 == ([28]byte{}) {
 		copy(g.Unk3[:], unk3Data[:])
@@ -377,8 +377,8 @@ func (g *GameInfo) MarshalBinary() ([]byte, error) {
 	endiness.PutUint16(p, v16)
 	p = p[2:]
 
-	// byte 9-10: unknown
-	endiness.PutUint16(p, g.Unk2)
+	// byte 9-10: game UDP port
+	endiness.PutUint16(p, g.Port)
 	p = p[2:]
 
 	// byte 11-19: map name
@@ -458,8 +458,8 @@ func (g *GameInfo) UnmarshalBinary(data []byte) error {
 		g.MaxPing = -1
 	}
 
-	// byte 9-10: unknown
-	g.Unk2 = endiness.Uint16(data)
+	// byte 9-10: game UDP port
+	g.Port = endiness.Uint16(data)
 	data = data[2:]
 
 	// byte 11-19: map name

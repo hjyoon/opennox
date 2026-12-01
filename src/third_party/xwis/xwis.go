@@ -249,6 +249,7 @@ func (s *readStream) Close() error {
 type Client struct {
 	addr  string
 	login string
+	motd  []string // set during account login
 	mu    sync.Mutex
 	c     net.Conn
 	w     *writer

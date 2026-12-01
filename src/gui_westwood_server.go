@@ -158,5 +158,6 @@ func (st *westwoodLobbyScreen) replaceServer(cli *xwis.Client, rooms []xwis.Room
 	}
 	st.showRooms()
 	st.setChannelTitle()
+	st.addMessageOfTheDay()
 	st.joinDefaultRoom()
 }

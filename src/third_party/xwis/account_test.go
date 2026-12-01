@@ -32,11 +32,38 @@ func TestAccountPasswordToken(t *testing.T) {
 func TestAccountLoginHandshake(t *testing.T) {
 	for _, tc := range []struct {
 		name, reply string
+		wantMOTD    []string
 		wantError   bool
 	}{
-		{"success", ":wol 001 TestNox :welcome\r\n:wol 376 TestNox :End of MOTD\r\n", false},
-		{"incorrect password in MOTD", ":wol 372 TestNox :Login failed, incorrect password\r\n:wol 376 TestNox :End of MOTD\r\n", true},
-		{"nick already in use", ":wol 433 * TestNox :Nick in use\r\n", true},
+		{
+			name: "success with XWIS welcome text",
+			reply: ":wol 001 TestNox :welcome\r\n" +
+				":wol 375 TestNox :- Welcome to XWIS!\r\n" +
+				":wol 372 TestNox :- \r\n" +
+				":wol 372 TestNox :- 12 players are online\r\n" +
+				":wol 376 TestNox :End of MOTD\r\n",
+			wantMOTD: []string{"Welcome to XWIS!", "", "12 players are online"},
+		},
+		{
+			name: "no welcome text",
+			reply: ":wol 375 TestNox :Start of MOTD\r\n" +
+				":wol 376 TestNox :End of MOTD\r\n",
+		},
+		{
+			name:  "no message of the day available",
+			reply: ":wol 422 TestNox :MOTD missing\r\n",
+		},
+		{
+			name: "incorrect password in MOTD",
+			reply: ":wol 375 TestNox :- Welcome to XWIS!\r\n" +
+				":wol 372 TestNox :- Login failed, incorrect password\r\n",
+			wantError: true,
+		},
+		{
+			name:      "nick already in use",
+			reply:     ":wol 433 * TestNox :Nick in use\r\n",
+			wantError: true,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			client, peer := net.Pipe()
@@ -67,6 +94,7 @@ func TestAccountLoginHandshake(t *testing.T) {
 			} else {
 				require.NoError(t, err)
 			}
+			require.Equal(t, tc.wantMOTD, c.MessageOfTheDay())
 			request := <-seen
 			require.Contains(t, request, "NICK TestNox\n")
 			require.Contains(t, request, "apgar akMcGcIk 0\n")

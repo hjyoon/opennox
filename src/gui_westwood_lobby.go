@@ -134,6 +134,7 @@ func (st *westwoodLobbyScreen) show() bool {
 	st.revision = ^uint64(0)
 	st.lastLine = 0
 	st.setChannelTitle()
+	st.addMessageOfTheDay()
 	st.anim = nox_gui_makeAnimation(root, 0, 0, 0, -480, 0, 20, 0, -40)
 	st.anim.StateID = westwoodLobbyState
 	noxClient.GameAddStateCode(westwoodLobbyState)
@@ -195,6 +196,19 @@ func (st *westwoodLobbyScreen) setChannelTitle() {
 
 func (st *westwoodLobbyScreen) addChatLine(text string, color int) {
 	gui.AddScrollListBoxLineColor(st.root.ChildByID(1907), text, color)
+}
+
+func (st *westwoodLobbyScreen) addMessageOfTheDay() {
+	if st.client == nil {
+		return
+	}
+	// GAME.EXE 446D50 restores the server notice when the lobby opens.
+	for _, line := range st.client.MessageOfTheDay() {
+		if line == "" {
+			line = " "
+		}
+		st.addChatLine(line, westwoodNoticeColor)
+	}
 }
 
 func (st *westwoodLobbyScreen) formatMessage(line xwis.ChatMessage) (string, int) {

@@ -3,6 +3,7 @@ package xwis
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 )
 
@@ -64,7 +65,15 @@ func NewAccountClientWithAddress(ctx context.Context, addr, login, token string)
 	return newClient(ctx, addr, login, token, true)
 }
 
+// MessageOfTheDay returns the server notice received during account login.
+func (c *Client) MessageOfTheDay() []string {
+	return slices.Clone(c.motd)
+}
+
 func (c *Client) waitForLogin() error {
+	// WOLAPI.dll 2100AE80 collects the marked lines in an 8 KiB buffer.
+	remaining := 8 * 1024
+	var motd []string
 	for {
 		reply, err := c.r.ReadMessage()
 		if err != nil {
@@ -80,15 +89,27 @@ func (c *Client) waitForLogin() error {
 					return err
 				}
 			}
-		case "376", "422":
+		case "376":
+			c.motd = motd
+			return nil
+		case "422":
 			return nil
 		case "431", "432", "433", "436", "451", "464", "465", "ERROR":
 			return ErrLoginRejected
-		case "372", "NOTICE":
-			msg := strings.ToLower(strings.Join(reply.Params, " "))
-			for _, rejection := range []string{"login failed", "incorrect password", "invalid password", "wrong password", "banned", "not registered"} {
-				if strings.Contains(msg, rejection) {
-					return ErrLoginRejected
+		case "372", "375", "377", "NOTICE":
+			if reply.Command == "372" || reply.Command == "NOTICE" {
+				msg := strings.ToLower(strings.Join(reply.Params, " "))
+				for _, rejection := range []string{"login failed", "incorrect password", "invalid password", "wrong password", "banned", "not registered"} {
+					if strings.Contains(msg, rejection) {
+						return ErrLoginRejected
+					}
+				}
+			}
+			if reply.Command != "NOTICE" && len(reply.Params) >= 2 {
+				line, marked := strings.CutPrefix(reply.Params[len(reply.Params)-1], "- ")
+				if marked && len(line)+1 <= remaining {
+					motd = append(motd, strings.ToValidUTF8(line, "\uFFFD"))
+					remaining -= len(line) + 1
 				}
 			}
 		}

@@ -90,6 +90,15 @@ func ircChannel(params []string) string {
 		if validChatChannel(param) {
 			return param
 		}
+		// XWIS puts the JOIN flags and the channel in one trailing IRC
+		// parameter, for example JOIN :0,0 #Lob_37_0.
+		flags, id, ok := strings.Cut(param, " ")
+		if ok && strings.ContainsRune(flags, ',') {
+			id = strings.TrimSpace(id)
+			if validChatChannel(id) {
+				return id
+			}
+		}
 	}
 	return ""
 }
@@ -274,7 +283,11 @@ func (ch *Chat) receive(msg *irc.Message) {
 		}
 		ch.resetNames()
 		for _, user := range strings.Fields(msg.Params[len(msg.Params)-1]) {
-			nick, _, _ := strings.Cut(strings.TrimLeft(user, "~&@%+"), "!")
+			nick := strings.TrimLeft(user, "~&@%+")
+			// WOL names carry comma-separated fields after the nickname.
+			if end := strings.IndexAny(nick, ",!"); end >= 0 {
+				nick = nick[:end]
+			}
 			ch.addUser(nick)
 		}
 	case "389", "398", "421", "461":

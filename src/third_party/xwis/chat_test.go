@@ -29,10 +29,11 @@ func TestAccountChatAcrossRoomListAndChannelSwitch(t *testing.T) {
 	type exchange struct{ command, response string }
 	server := []exchange{
 		{"SETLOCALE 20", ""},
-		{"JOIN #Lob_37_0", ":Alice!chat@host JOIN 0 :#unrelated\r\n:TestNox!chat@host JOIN 0 :#Lob_37_0\r\n"},
-		{"NAMES #Lob_37_0", ":server 353 TestNox = #Lob_37_0 :@Alice TestNox\r\n:server 353 TestNox = #Lob_37_0 :+Bob\r\n:server 366 TestNox #Lob_37_0 :End of names\r\n"},
+		{"JOIN #Lob_37_0", ":Alice!chat@host JOIN 0 :#unrelated\r\n:TestNox!chat@host JOIN :0,0 #Lob_37_0\r\n"},
+		{"NAMES #Lob_37_0", ":server 353 u * #Lob_37_0  :@Alice,0,0 TestNox,0,0\r\n:server 353 u * #Lob_37_0  :+Bob!chat@host\r\n:server 366 u #Lob_37_0 :\r\n"},
 		{"LIST -1 37", "PING :alive\r\n"},
 		{"PONG :alive", ":Alice!chat@host PRIVMSG #Lob_37_0 :Hello\r\n:server 327 TestNox #Lob_37_0 3 0 388\r\n:server 323 TestNox :End of list\r\n"},
+		{"PRIVMSG #Lob_37_0 :Hello lobby", ""},
 		{"PRIVMSG Alice :\x01ACTION waves\x01", ":TestNox!chat@host PRIVMSG Alice :\x01ACTION waves\x01\r\n:Alice!chat@host PRIVMSG TestNox :Private reply\r\n"},
 		{"PART #Lob_37_0", ":TestNox!chat@host PART #Lob_37_0\r\n"},
 		{"JOIN #Lob_37_1", ":TestNox!chat@host JOIN :#Lob_37_1\r\n"},
@@ -73,15 +74,17 @@ func TestAccountChatAcrossRoomListAndChannelSwitch(t *testing.T) {
 	s, _ := chat.Snapshot(^uint64(0))
 	require.Equal(t, []ChatMessage{{Sequence: 1, From: "Alice", Text: "Hello"}}, s.Messages)
 	require.Error(t, chat.Send(ctx, "", "hello\r\nPART #Lob_37_0", false))
+	require.NoError(t, chat.Send(ctx, "", "Hello lobby", false))
 	require.NoError(t, chat.Send(ctx, "Alice", "waves", true))
 	require.Eventually(t, func() bool {
 		s, _ := chat.Snapshot(^uint64(0))
-		return len(s.Messages) == 3
+		return len(s.Messages) == 4
 	}, time.Second, time.Millisecond)
 	s, _ = chat.Snapshot(^uint64(0))
 	for i := range s.Messages {
 		s.Messages[i].Sequence = 0
 	}
+	require.Contains(t, s.Messages, ChatMessage{From: "TestNox", Text: "Hello lobby"})
 	require.Contains(t, s.Messages, ChatMessage{From: "TestNox", To: "Alice", Text: "waves", Action: true})
 	require.Contains(t, s.Messages, ChatMessage{From: "Alice", To: "TestNox", Text: "Private reply"})
 

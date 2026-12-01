@@ -58,7 +58,7 @@ func optionsAuditInputExitControl(mode int) (uint, string) {
 	case 0:
 		return 152, "Back"
 	case 1:
-		return 932, "Apply"
+		return 932, "Back"
 	default:
 		panic(fmt.Sprintf("invalid options input audit mode %d", mode))
 	}
@@ -557,6 +557,7 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 		})
 	}
 	for _, id := range []uint{933, 931} {
+		a.clickWindow(sc, "input select right pickup before reload", inputWin(972))
 		a.rebind(sc, &available, 912, keybind.KeyF10)
 		a.clickWindow(sc, fmt.Sprintf("input defaults/reset %d", id), inputWin(id))
 		sc.add(0, "", func() {
@@ -568,7 +569,30 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 			got := optionsAuditListText(root().ChildByID(912), 0)
 			a.check(data.Field_11_0 > 0 && got == originalPrimary,
 				fmt.Sprintf("input defaults/reset %d discards unapplied edit", id), fmt.Sprintf("count=%d primary=%q original=%q", data.Field_11_0, got, originalPrimary))
+			left := root().ChildByID(971).DrawData().Field0&4 != 0
+			right := root().ChildByID(972).DrawData().Field0&4 != 0
+			a.check(legacy.Nox_client_mousePriKey_430AF0() == 0 && left && !right,
+				fmt.Sprintf("input defaults/reset %d restores pickup selection", id), fmt.Sprintf("left=%t right=%t", left, right))
 			e2eLog.Printf("OPTIONS AUDIT NOTE: E2E uses deterministic hotkeys for both nox.cfg and default.cfg; original defaults and disk reset require a separate configuration round trip")
+		})
+	}
+	for _, wheel := range []int{-1, 1} {
+		sc.add(0, "audit input wheel scroll", func() {
+			if available {
+				optionsAuditMove(root().ChildByID(912).GlobalPos().Add(image.Pt(20, 25)))
+			}
+		})
+		sc.add(1, "", func() {
+			if available {
+				e2eQueueRawInput(&seat.MouseWheelEvent{Wheel: wheel})
+			}
+		})
+		sc.add(5, "", func() {
+			if available {
+				a.inputScroll(root(), "wheel")
+				first := optionsAuditListFirst(root().ChildByID(910))
+				a.check(first == bool2int(wheel < 0), "input wheel scrolls one row", fmt.Sprintf("wheel=%d row=%d", wheel, first))
+			}
 		})
 	}
 	for _, id := range []uint{922, 922, 922, 921, 921, 921} {
@@ -615,11 +639,13 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 		if !available {
 			return
 		}
-		apply := root().ChildByID(932)
+		button := root().ChildByID(932)
 		if a.mode == 0 {
-			a.check(apply != nil && !apply.GetFlags().Has(gui.StatusEnabled), "menu input Apply disabled as in stock", fmt.Sprintf("window=%p", apply))
+			a.check(button != nil && !button.GetFlags().Has(gui.StatusEnabled) && button.DrawData().Text() == "",
+				"menu input centre button disabled and blank", fmt.Sprintf("window=%p", button))
 		} else {
-			a.check(optionsAuditEnabled(apply), "in-game input Apply available", fmt.Sprintf("window=%p", apply))
+			want := noxClient.Strings().GetString("WindowDir:Back")
+			a.check(optionsAuditEnabled(button) && button.DrawData().Text() == want, "in-game input Back available", fmt.Sprintf("window=%p caption=%q", button, want))
 		}
 	})
 	a.clickWindow(sc, "input "+exitName, func() *gui.Window {
@@ -742,8 +768,19 @@ func (a *optionsAudit) rebind(sc *e2eScenario, available *bool, column uint, key
 	sc.Wait(15, "")
 	sc.add(0, "", func() {
 		if ready {
-			prompted = optionsAuditEnabled(noxClient.GUI.ChildByID(980))
+			prompt := noxClient.GUI.ChildByID(980)
+			prompted = optionsAuditEnabled(prompt)
 			a.check(prompted, "input rebind prompt opens", fmt.Sprintf("column=%d", column))
+			if prompted {
+				label := prompt.ChildByID(981)
+				want := noxClient.Strings().GetString("InputCfg.wnd:PressKey") + "\n'" + optionsAuditListText(root().ChildByID(911), 0) + "'"
+				if label == nil || label.WidgetData == nil {
+					a.check(false, "input rebind prompt text", "missing label")
+				} else {
+					got := alloc.GoString16((*gui.StaticTextData)(label.WidgetData).Text)
+					a.check(got == want, "input rebind prompt text", fmt.Sprintf("got=%q want=%q", got, want))
+				}
+			}
 		}
 	})
 	for _, pressed := range []bool{true, false} {

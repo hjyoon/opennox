@@ -128,6 +128,7 @@ func (p *inputBindingPanel) attachLists(actionsProc, listKey unsafe.Pointer) boo
 	(*gui.Window)(list.Field_7).SetID(921)
 	(*gui.Window)(list.Field_8).SetID(922)
 	(*gui.Window)(list.Field_9).SetID(920)
+	p.actions.SetFunc93(inputBindingTableInput)
 	p.actions.SetFunc94C(actionsProc)
 	for _, column := range p.listColumns() {
 		column.SetParent(p.actions)
@@ -142,6 +143,21 @@ func (p *inputBindingPanel) attachLists(actionsProc, listKey unsafe.Pointer) boo
 	return true
 }
 
+func inputBindingTableInput(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	var id uint
+	switch event.EventCode() {
+	case 19:
+		id = 921
+	case 20:
+		id = 922
+	default:
+		return gui.ScrollListBoxProc(win, event)
+	}
+	// Use the same scroll action as the arrows to keep all three columns aligned.
+	win.Func94(gui.AsWindowPointerEvent(0x4007, win.ChildByID(id).C(), 0))
+	return gui.RawEventResp(1)
+}
+
 func InputMouseButtonCount47DBC0() uint8 { return memmap.Uint8(0x5D4594, 1193128) }
 
 func (p *inputBindingPanel) setMouseButtons() {
@@ -150,12 +166,6 @@ func (p *inputBindingPanel) setMouseButtons() {
 		root.ChildByID(uint(id)).SetEnabled(true)
 	}
 	inputBindingResponse(root.ChildByID(uint(971+Nox_client_mousePriKey_430AF0())), 16392, 1, 0)
-}
-
-func (p *inputBindingPanel) bindPromptLabel() {
-	if label := p.prompt.ChildByID(981); label != nil {
-		inputBindingText(label, 16385, memmap.PtrOff(0x5D4594, p.promptOffset), 0)
-	}
 }
 
 func (p *inputBindingPanel) handleList(win *gui.Window, event int32, a, b uintptr) int32 {
@@ -205,6 +215,9 @@ func (p *inputBindingPanel) showCapture(index uintptr) {
 	n += alloc.StrCopy16P(body[n:], inputPromptPart(item))
 	n += copy(body[n:], []uint16{'\''})
 	text[n] = 0
+	if label := p.prompt.ChildByID(981); label != nil {
+		inputBindingText(label, 16385, unsafe.Pointer(&text[0]), 0)
+	}
 	p.prompt.ShowModal()
 	GetClient().Cli().GUI.Focus(p.prompt)
 	p.prompt.StackPush()
@@ -375,8 +388,10 @@ func Sub_4C3760() int {
 	prompt.SetFunc93C(inputBindingIDs.gameCapture)
 	prompt.Hide()
 	prompt.SetPos(image.Pt(int((width-int32(prompt.Size().X))/2), int(int32(prompt.Offs().Y))))
-	p.bindPromptLabel()
-	root.ChildByID(932).SetEnabled(true)
+	back := root.ChildByID(932)
+	// GAME.EXE 4C3A30 sets the in-game button caption from WindowDir:Back.
+	back.DrawData().SetTextUTF16(loadLocalizedString("WindowDir:Back", p.source))
+	back.SetEnabled(true)
 	root.Hide()
 	return 1
 }
@@ -411,7 +426,6 @@ func showShellInputBindings() int32 {
 	prompt.SetFunc94C(inputBindingIDs.shellRoot)
 	prompt.SetFunc93C(inputBindingIDs.shellCapture)
 	prompt.Hide()
-	p.bindPromptLabel()
 	return 1
 }
 

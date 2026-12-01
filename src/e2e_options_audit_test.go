@@ -62,7 +62,7 @@ func TestOptionsAuditInputExitControl(t *testing.T) {
 		mode int
 		id   uint
 		name string
-	}{{0, 152, "Back"}, {1, 932, "Apply"}} {
+	}{{0, 152, "Back"}, {1, 932, "Back"}} {
 		id, name := optionsAuditInputExitControl(tc.mode)
 		if id != tc.id || name != tc.name {
 			t.Errorf("mode=%d: exit=(%d, %q), want (%d, %q)", tc.mode, id, name, tc.id, tc.name)

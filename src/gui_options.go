@@ -113,15 +113,6 @@ func guiParseHook(name string, win *gui.Window) {
 	switch name {
 	case "options.wnd":
 		guiEnhanceOptions(win)
-	case "inputcfg.wnd":
-		guiEnhanceInputCfg(win)
-	}
-}
-
-func guiEnhanceInputCfg(root *gui.Window) {
-	// "Back" is confusing, we rename it to "Apply"
-	if w := root.ChildByID(932); w != nil {
-		w.DrawData().SetText("Apply")
 	}
 }
 
@@ -201,6 +192,11 @@ func sub_4AAA10() int {
 	return 1
 }
 
+func syncInputPickupButton(root *gui.Window) {
+	id := uint(971 + legacy.Nox_client_mousePriKey_430AF0())
+	root.ChildByID(id).Func94(gui.AsWindowEvent(0x4008, 0, 0))
+}
+
 func sub_4C3A90(a1, a2 int, a3 unsafe.Pointer, a4 int) int {
 	if a2 == 23 {
 		return 1
@@ -216,10 +212,12 @@ func sub_4C3A90(a1, a2 int, a3 unsafe.Pointer, a4 int) int {
 		c.ctrl.Reset()
 		nox_common_readcfgfile("nox.cfg", true)
 		sub_4C3B70()
+		syncInputPickupButton(win.Parent())
 	case 932:
 		legacy.Sub_4C35B0(0)
 	case 933:
 		sub_4C3CB0()
+		syncInputPickupButton(win.Parent())
 	case 971, 972, 973:
 		legacy.Sub_430AA0(int(win.ID() - 971))
 	}
@@ -241,10 +239,12 @@ func sub_4CBE70(a1, a2 int, a3 unsafe.Pointer, a4 int) int {
 		c.ctrl.Reset()
 		nox_common_readcfgfile("nox.cfg", true)
 		sub_4CBBF0()
+		syncInputPickupButton(win.Parent())
 	case 932:
 		legacy.Sub_4CBD30()
 	case 933:
 		sub_4CBF40()
+		syncInputPickupButton(win.Parent())
 	case 971, 972, 973:
 		legacy.Sub_430AA0(int(win.ID() - 971))
 	}

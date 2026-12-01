@@ -191,6 +191,30 @@ func TestEntryFieldMouseFocusEventsRespectMouseTrackStyle(t *testing.T) {
 	}
 }
 
+func TestEntryFieldKeepsMouseClick(t *testing.T) {
+	f := newEntryTextFixture(t, 0, EntryFieldData{Field_1040: 64})
+	f.g.Focus(nil)
+	down := &WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN}
+	for _, flags := range []StatusFlags{0, StatusEnabled | StatusNoFocus, StatusEnabled | StatusNoInput, StatusEnabled | StatusHidden} {
+		f.win.Flags = flags
+		if EventRespBool(f.win.Func93(down)) {
+			t.Errorf("entry with flags %v claimed a mouse press", flags)
+		}
+	}
+	f.win.Flags = StatusEnabled
+	if !EventRespBool(f.win.Func93(down)) {
+		t.Fatal("entry let its parent claim the mouse press")
+	}
+	f.win.Func93(&WindowMouseState{State: input.NOX_MOUSE_LEFT_UP})
+	if f.g.Focused() != f.win {
+		t.Fatal("entry did not gain keyboard focus on release")
+	}
+	f.poll(&seat.KeyboardEvent{Key: keybind.KeyA, Pressed: true})
+	if got := f.text(); got != "a" {
+		t.Fatalf("typed text = %q, want a", got)
+	}
+}
+
 func TestEntryFieldEnterAfterCommittedText(t *testing.T) {
 	for _, language := range []int{0, 6, 8} {
 		for _, key := range []keybind.Key{keybind.KeyEnter, keybind.KeyKpEnter} {

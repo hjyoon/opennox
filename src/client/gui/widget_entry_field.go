@@ -192,6 +192,13 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 	switch ev := ev.(type) {
 	case *WindowMouseState:
 		switch ev.State {
+		case input.NOX_MOUSE_LEFT_DOWN:
+			// Keep the release on the entry when its parent handles mouse events.
+			flags := win.GetFlags()
+			if flags.IsEnabled() && flags.HasNone(StatusNoFocus|StatusNoInput|StatusHidden) {
+				return RawEventResp(1)
+			}
+			return RawEventResp(0)
 		case input.NOX_MOUSE_LEFT_UP:
 			win.DrawData().Field0Set(0x2, true)
 			win.Focus()

@@ -327,22 +327,33 @@ func netCrypt(key byte, p []byte) {
 	}
 }
 
-func (g *Streams) recvRoot(dst *bytes.Buffer, pc net.PacketConn) (int, netip.AddrPort) {
-	const bufsize = 16384
-	var buf [bufsize]byte // TODO: get rid of this buffer
-	n, src, err := g.recvRaw(pc, buf[:])
-	if err == nil && g.Xor {
-		if ns := g.connByAddr(src); ns != nil && ns.xorKey != 0 {
-			netCrypt(ns.xorKey, buf[:n])
+func (g *Streams) decodeDatagram(dst *bytes.Buffer, packet udpDatagram) int {
+	if g.Xor {
+		if ns := g.connByAddr(packet.from); ns != nil && ns.xorKey != 0 {
+			netCrypt(ns.xorKey, packet.data)
 		}
 	}
 	if !g.IsHost() && g.PacketDrop > 0 {
 		if r := g.PacketDropRand(1, 99); r < g.PacketDrop {
-			return 0, src
+			return 0
 		}
 	}
-	dst.Write(buf[:n])
-	return n, src
+	dst.Write(packet.data)
+	return len(packet.data)
+}
+
+func isExtensionPacket(buf []byte) bool {
+	return len(buf) >= 2 && binary.LittleEndian.Uint16(buf[:2]) == 0xF13A
+}
+
+func (g *Streams) handleExtensionPacket(pc net.PacketConn, buf []byte, src netip.AddrPort) bool {
+	if !isExtensionPacket(buf) {
+		return false
+	}
+	if g.OnExtPacket != nil {
+		g.OnExtPacket(pc, buf, src)
+	}
+	return true
 }
 
 func (g *Streams) recvRaw(pc net.PacketConn, buf []byte) (int, netip.AddrPort, error) {
@@ -350,10 +361,7 @@ func (g *Streams) recvRaw(pc net.PacketConn, buf []byte) (int, netip.AddrPort, e
 	if err != nil {
 		return n, src, err
 	}
-	if n >= 2 && binary.LittleEndian.Uint16(buf[:2]) == 0xF13A { // extension packet code
-		if g.OnExtPacket != nil {
-			g.OnExtPacket(pc, buf[:n], src)
-		}
+	if g.handleExtensionPacket(pc, buf[:n], src) {
 		return 0, src, nil
 	}
 	return n, src, nil

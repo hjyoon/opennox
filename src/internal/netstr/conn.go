@@ -41,6 +41,7 @@ type Conn struct {
 	ind  int
 
 	recv bytes.Buffer
+	udp  *udpReceiver
 
 	sendBuf   []byte
 	sendWrite int
@@ -59,6 +60,7 @@ type Conn struct {
 	checkPass CheckPassFunc
 
 	pingSent    time.Duration
+	pingSentAt  time.Time
 	pingPending bool
 
 	reliable *reliableSender
@@ -161,6 +163,9 @@ func (ns *Conn) Close() error {
 	if ns.pc != nil {
 		if ns.g.Debug {
 			ns.g.Log.Printf("closing connection: %d", ns.id)
+		}
+		if ns.udp != nil {
+			close(ns.udp.stop)
 		}
 		_ = ns.pc.Close()
 	}
@@ -269,7 +274,7 @@ func (ns *Conn) processStreamOp0(out []byte, pid handle, p1 byte, from netip.Add
 	return 0
 }
 
-func (ns *Conn) processStreamOp6(ns2 *Conn, out []byte, packetCur []byte) int {
+func (ns *Conn) processStreamOp6(ns2 *Conn, out []byte, packetCur []byte, replied bool) int {
 	if ns2 == nil {
 		return 0
 	}
@@ -282,15 +287,22 @@ func (ns *Conn) processStreamOp6(ns2 *Conn, out []byte, packetCur []byte) int {
 	ns.callOnReceive(ns2, out[:1])
 
 	ns.g.timing[ns2.ind].field4 = v
+	if replied {
+		return 0
+	}
+	return ns.encodePingReply(ns2, out, v)
+}
+
+func (ns *Conn) encodePingReply(peer *Conn, out []byte, token uint32) int {
 	hdr := ns.data2hdr()
 	if ns.id == -1 {
 		// The accepted connection stores the server stream ID and its
 		// acknowledgement in the same header used by game packets.
-		hdr = ns2.data2hdr()
+		hdr = peer.data2hdr()
 	}
 	copy(out[:2], hdr[:])
 	out[2] = byte(netmsg.MSG_CLIENT_PONG)
-	binary.LittleEndian.PutUint32(out[3:], v)
+	binary.LittleEndian.PutUint32(out[3:], token)
 	return 7
 }
 
@@ -314,13 +326,21 @@ func (ns *Conn) processStreamOp7(ns2 *Conn, out []byte) int {
 	return 0
 }
 
-func (ns *Conn) processStreamOp8(ns2 *Conn, out []byte, packetCur []byte) int {
+func (ns *Conn) processStreamOp8(ns2 *Conn, out []byte, packetCur []byte, arrived time.Time) int {
 	if ns2 == nil || !ns2.pingPending || len(packetCur) < 4 ||
 		binary.LittleEndian.Uint32(packetCur) != uint32(ns2.pingSent/time.Millisecond) {
 		return 0
 	}
-	received := ns.g.Now()
-	dt := received - ns2.pingSent
+	var dt time.Duration
+	if arrived.IsZero() {
+		dt = ns.g.Now() - ns2.pingSent
+	} else {
+		dt = arrived.Sub(ns2.pingSentAt)
+	}
+	if dt < 0 {
+		return 0
+	}
+	received := ns2.pingSent + dt
 	ns2.pingPending = false
 	ns2.ticks24 = dt
 	out[0] = byte(netmsg.MSG_PING)
@@ -386,8 +406,10 @@ func (ns *Conn) SendCode6() int {
 	// frame. Start the probe when the datagram is sent.
 	sent := ns.g.Now()
 	binary.LittleEndian.PutUint32(buf[1:], uint32(sent/time.Millisecond))
+	sentAt := time.Now()
 	if n, err := ns.SendUnreliable(buf[:], true); err == nil && n == len(buf)+2 {
 		ns.pingSent = sent
+		ns.pingSentAt = sentAt
 		ns.pingPending = true
 	}
 	return 0
@@ -410,7 +432,7 @@ func (ns *Conn) readXxx(ns2 *Conn, a3 byte, buf []byte) bool {
 	return true
 }
 
-func (ns *Conn) processStreamOp(packet []byte, out []byte, from netip.AddrPort) int {
+func (ns *Conn) processStreamOp(packet []byte, out []byte, datagram udpDatagram) int {
 	if ns == nil {
 		return 0
 	}
@@ -420,6 +442,7 @@ func (ns *Conn) processStreamOp(packet []byte, out []byte, from netip.AddrPort) 
 	pid := ns.g.getForPacket(int(int8(packet[0])))
 	p1 := packet[1]
 	packetCur := packet[2:]
+	from := datagram.from
 
 	pidb := pid // TODO: some of the functions assume it's different from pid, check what's wrong
 	for len(packetCur) != 0 {
@@ -465,11 +488,11 @@ func (ns *Conn) processStreamOp(packet []byte, out []byte, from netip.AddrPort) 
 			binary.LittleEndian.PutUint32(out[3:], v)
 			return 7
 		case netmsg.MSG_CLIENT_PING:
-			return ns.processStreamOp6(pid.Get(), out, packetCur)
+			return ns.processStreamOp6(pid.Get(), out, packetCur, datagram.replied)
 		case code7:
 			return ns.processStreamOp7(pid.Get(), out)
 		case netmsg.MSG_CLIENT_PONG:
-			return ns.processStreamOp8(pid.Get(), out, packetCur)
+			return ns.processStreamOp8(pid.Get(), out, packetCur, datagram.arrived)
 		case code9:
 			return ns.g.processStreamOp9(pid, packetCur)
 		case netmsg.MSG_CLIENT_CLOSE:
@@ -580,32 +603,24 @@ func (ns *Conn) recvLoop(flags RecvFlags) int {
 		return -3
 	}
 
-	argp := 1
-	var err error
-	if flags.Has(RecvCanRead) {
-		argp, err = canReadConn(ns.g.Debug, ns.g.Log, ns.pc)
-		if err != nil || argp == 0 {
-			return -1
-		}
-	}
-
 	var tmp [256]byte
-
+	poll := flags.Has(RecvCanRead)
+	once := !poll || flags.Has(RecvJustOne)
 	inJoin := true
+	n := -1
 	for {
-		n, src := ns.g.recvRoot(&ns.recv, ns.pc)
-		if n == -1 {
+		datagram, ok, err := ns.readDatagram(poll)
+		if err != nil {
 			return -1
 		}
+		if !ok {
+			return n
+		}
+		src := datagram.from
+		n = ns.g.decodeDatagram(&ns.recv, datagram)
 		if n <= 2 { // empty payload
 			ns.recv.Reset()
-			if !flags.Has(RecvCanRead) || flags.Has(RecvJustOne) {
-				return n
-			}
-			argp, err = canReadConn(ns.g.Debug, ns.g.Log, ns.pc)
-			if err != nil {
-				return -1
-			} else if argp == 0 {
+			if once {
 				return n
 			}
 			continue
@@ -668,7 +683,7 @@ func (ns *Conn) recvLoop(flags RecvFlags) int {
 				}
 			} else if a0 == anyID {
 				if op == 0 {
-					n = ns.processStreamOp(ns.recv.Bytes(), tmp[:], src)
+					n = ns.processStreamOp(ns.recv.Bytes(), tmp[:], datagram)
 					if n > 0 {
 						n, _ = ns.writeTo(tmp[:n], src)
 					}
@@ -692,7 +707,7 @@ func (ns *Conn) recvLoop(flags RecvFlags) int {
 			}
 		}
 		if op < netmsg.MSG_CLIENT_ACCEPT {
-			n = ns.processStreamOp(ns.recv.Bytes(), tmp[:], src)
+			n = ns.processStreamOp(ns.recv.Bytes(), tmp[:], datagram)
 			if n > 0 {
 				n, _ = ns.writeTo(tmp[:n], src)
 			}
@@ -703,13 +718,7 @@ func (ns *Conn) recvLoop(flags RecvFlags) int {
 		}
 	continueX:
 		ns.recv.Reset()
-		if !flags.Has(RecvCanRead) || flags.Has(RecvJustOne) {
-			return n
-		}
-		argp, err = canReadConn(ns.g.Debug, ns.g.Log, ns.pc)
-		if err != nil {
-			return -1
-		} else if argp == 0 {
+		if once {
 			return n
 		}
 	}

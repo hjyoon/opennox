@@ -9,6 +9,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/common"
+	"github.com/opennox/libs/env"
 	noxlog "github.com/opennox/libs/log"
 	"github.com/opennox/libs/noxnet/netxfer"
 	"github.com/opennox/libs/platform"
@@ -180,6 +181,9 @@ type Server struct {
 }
 
 func (s *Server) Close() {
+	if s.NetStr != nil {
+		s.NetStr.Host().Close()
+	}
 	s.MonsterSpawnFree50D820()
 	s.tradeNative.free()
 	s.secondaryWeapons53AB90 = nil
@@ -293,12 +297,25 @@ func (s *Server) LoopSleep(dt time.Duration) {
 	}
 	tm := time.NewTimer(dt)
 	defer tm.Stop()
+	network := !env.IsE2EVirtualTime()
 	for {
+		// Keep the frame deadline even when the receive queue stays ready.
+		select {
+		case <-tm.C:
+			return
+		default:
+		}
+		var stream *netstr.Conn
+		if network && s.NetStr != nil && !noxflags.HasEngine(noxflags.EngineReplayRead) {
+			stream = s.NetStr.Host()
+		}
 		select {
 		case <-tm.C:
 			return
 		case fnc := <-s.loopHooks:
 			fnc()
+		case packet, ok := <-stream.DatagramsWhileWaiting():
+			stream.DeferDatagram(packet, ok)
 		}
 	}
 }

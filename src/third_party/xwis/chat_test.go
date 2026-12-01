@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+	"gopkg.in/irc.v3"
 )
 
 func TestAccountChatAcrossRoomListAndChannelSwitch(t *testing.T) {
@@ -72,6 +73,7 @@ func TestAccountChatAcrossRoomListAndChannelSwitch(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []Room{{ID: "#Lob_37_0", Name: "Brin", Users: 3}}, rooms)
 	s, _ := chat.Snapshot(^uint64(0))
+	require.Equal(t, map[string]int{"#lob_37_0": 3}, s.RoomUsers)
 	require.Equal(t, []ChatMessage{{Sequence: 1, From: "Alice", Text: "Hello"}}, s.Messages)
 	require.Error(t, chat.Send(ctx, "", "hello\r\nPART #Lob_37_0", false))
 	require.NoError(t, chat.Send(ctx, "", "Hello lobby", false))
@@ -96,6 +98,7 @@ func TestAccountChatAcrossRoomListAndChannelSwitch(t *testing.T) {
 	}, time.Second, time.Millisecond)
 	s, _ = chat.Snapshot(^uint64(0))
 	require.Equal(t, "#Lob_37_1", s.Channel)
+	require.Equal(t, map[string]int{"#lob_37_0": 2}, s.RoomUsers)
 	require.Equal(t, []string{"Carol", "TestNox"}, s.Users)
 	require.NoError(t, chat.Leave(ctx))
 	s, _ = chat.Snapshot(^uint64(0))
@@ -116,4 +119,43 @@ func TestAccountChatAcrossRoomListAndChannelSwitch(t *testing.T) {
 	case <-ctx.Done():
 		t.Fatal("server disconnect left the reader running")
 	}
+}
+
+func TestChatRoomUserCountsFollowListAndMembership(t *testing.T) {
+	ch := &Chat{client: &Client{login: "TestNox"}}
+	receive := func(lines ...string) {
+		for _, line := range lines {
+			ch.receive(irc.MustParseMessage(line))
+		}
+	}
+	check := func(brin, ix, dunMir int) {
+		t.Helper()
+		snap, _ := ch.Snapshot(^uint64(0))
+		require.Equal(t, map[string]int{"#lob_37_0": brin, "#lob_37_1": ix, "#lob_37_2": dunMir}, snap.RoomUsers)
+	}
+
+	receive(":server 321 u :", ":server 327 u #Lob_37_0 12 0 388",
+		":server 327 u #Lob_37_1 0 0 388", ":server 327 u #Lob_37_2 1 0 388")
+	snap, _ := ch.Snapshot(^uint64(0))
+	require.Empty(t, snap.RoomUsers)
+	receive(":server 323 u :")
+	check(12, 0, 1)
+
+	receive(":TestNox!u@h JOIN :0,0 #Lob_37_0",
+		":server 353 u * #Lob_37_0 :Alice,0,0 TestNox,0,0", ":server 366 u #Lob_37_0 :")
+	check(13, 0, 1)
+	receive(":Bob!u@h JOIN :0,0 #Lob_37_0", ":Bob!u@h JOIN :0,0 #Lob_37_0")
+	check(14, 0, 1)
+	receive(":Bob!u@h PART #Lob_37_0")
+	check(13, 0, 1)
+
+	receive(":server 321 u :", ":server 327 u #Lob_37_0 4 0 388", ":Carol!u@h JOIN :0,0 #Lob_37_0",
+		":server 327 u #Lob_37_1 0 0 388", ":server 327 u #Lob_37_2 10 0 388", ":server 323 u :")
+	check(5, 0, 10)
+	receive(":TestNox!u@h PART #Lob_37_0", ":TestNox!u@h JOIN :0,0 #LOB_37_1")
+	check(4, 1, 10)
+	receive(":Alice!u@h JOIN #Lob_37_1", ":Alice!u@h QUIT :Disconnected")
+	check(4, 1, 10)
+	receive(":owner!u@h KICK #Lob_37_1 TestNox :Removed")
+	check(4, 0, 10)
 }

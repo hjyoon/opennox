@@ -153,6 +153,7 @@ func (st *westwoodLobbyScreen) replaceServer(cli *xwis.Client, rooms []xwis.Room
 	st.channel, st.recipient, st.users = "", "", nil
 	st.revision, st.lastLine = ^uint64(0), 0
 	st.rooms = chatRooms(rooms)
+	st.roomUsers = nil
 	for _, id := range []uint{1907, 1909} {
 		st.root.ChildByID(id).Func94(gui.AsWindowEvent(0x400F, 0, 0))
 	}

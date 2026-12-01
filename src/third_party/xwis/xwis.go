@@ -475,6 +475,24 @@ type Room struct {
 // IsChat also excludes game entries whose metadata could not be decoded.
 func (r Room) IsChat() bool { return !r.gameListed && r.Game == nil && validChatChannel(r.ID) }
 
+func parseChatRoom(m *irc.Message) (Room, error) {
+	if len(m.Params) != 5 {
+		return Room{}, fmt.Errorf(pkg+": unexpected line: %q", m.String())
+	}
+	id := m.Params[1]
+	name := strings.TrimPrefix(id, "#")
+	if suffix, ok := strings.CutPrefix(name, "Lob_37_"); ok {
+		if ind, err := strconv.ParseUint(suffix, 10, 8); err == nil && int(ind) < len(lobbyNames) {
+			name = lobbyNames[ind]
+		}
+	}
+	users, err := strconv.ParseUint(m.Params[2], 10, 16)
+	if err != nil {
+		return Room{}, fmt.Errorf(pkg+": %w", err)
+	}
+	return Room{ID: id, Name: name, Users: int(users)}, nil
+}
+
 func (c *Client) newStreamUnsafe() *readStream {
 	c.read = &readStream{
 		c:    c,
@@ -577,26 +595,11 @@ func (c *Client) ListRooms(ctx context.Context) ([]Room, error) {
 			}
 			out = append(out, r)
 		case "327": // chat
-			if len(m.Params) != 5 {
-				return nil, fmt.Errorf(pkg+": unexpected line: %q", m.String())
-			}
-			id := m.Params[1]
-			name := strings.TrimPrefix(id, "#")
-			if strings.HasPrefix(name, "Lob_37_") {
-				ind, err := strconv.ParseUint(name[7:], 10, 8)
-				if err == nil && ind >= 0 && int(ind) < len(lobbyNames) {
-					name = lobbyNames[ind]
-				}
-			}
-			num, err := strconv.ParseUint(m.Params[2], 10, 16)
+			room, err := parseChatRoom(m)
 			if err != nil {
-				return nil, fmt.Errorf(pkg+": %w", err)
+				return nil, err
 			}
-			out = append(out, Room{
-				ID:    id,
-				Name:  name,
-				Users: int(num),
-			})
+			out = append(out, room)
 		case "323":
 			return out, nil
 		}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -18,14 +19,15 @@ import (
 )
 
 const (
-	westwoodLobbyState  = gui.StateID(1900)
-	westwoodLobbyFind   = 1902
-	westwoodLobbyOpts   = 1904
-	westwoodLobbyGames  = 1905
-	westwoodLobbyEntry  = 1910
-	westwoodLobbyServer = 1914
-	westwoodLobbyClans  = 1926
-	westwoodLobbyLadder = 1927
+	westwoodLobbyState    = gui.StateID(1900)
+	westwoodLobbyFind     = 1902
+	westwoodLobbyOpts     = 1904
+	westwoodLobbyGames    = 1905
+	westwoodLobbyEntry    = 1910
+	westwoodLobbyServer   = 1914
+	westwoodLobbyClans    = 1926
+	westwoodLobbyLadder   = 1927
+	westwoodLobbyTabWidth = 150
 )
 
 // GAME.EXE 4471A0, 447250, 447310, 447380 and 4484D0 use these list box palette indices.
@@ -49,6 +51,8 @@ type westwoodLobbyScreen struct {
 	profiles                   westwoodProfiles
 	profilePath                string
 	rooms                      []xwis.Room
+	roomUsers                  map[string]int
+	previousTabWidth           int
 
 	channel, lastChannel, recipient string
 	users                           []string
@@ -116,6 +120,11 @@ func (st *westwoodLobbyScreen) show() bool {
 		return false
 	}
 	st.root = root
+	if render := root.GUI().Render(); render != nil {
+		// GAME.EXE 447639 places the channel count at the 150-pixel tab stop.
+		st.previousTabWidth = render.TabWidth()
+		render.SetTabWidth(westwoodLobbyTabWidth)
+	}
 	root.SetFunc94(st.proc)
 	root.SetFunc93(sub4A18E0)
 	root.AddCleanup(func() {
@@ -148,7 +157,13 @@ func (st *westwoodLobbyScreen) showRooms() {
 	list := st.root.ChildByID(1908)
 	list.Func94(gui.AsWindowEvent(0x400F, 0, 0))
 	for i, room := range st.rooms {
-		gui.AddScrollListBoxLineColor(list, westwoodRoomName(room), westwoodNameColor)
+		count, ok := st.roomUsers[strings.ToLower(room.ID)]
+		if !ok {
+			count = room.Users
+		}
+		// GAME.EXE 41F330 formats this row with a tab before the count.
+		label := fmt.Sprintf("%s\t%d", westwoodRoomName(room), count)
+		gui.AddScrollListBoxLineColor(list, label, westwoodNameColor)
 		if strings.EqualFold(st.channel, room.ID) {
 			list.Func94(gui.AsWindowEvent(0x4013, uintptr(i), 0))
 		}
@@ -245,6 +260,8 @@ func (st *westwoodLobbyScreen) updateChat() {
 		return
 	}
 	st.revision = snap.Revision
+	countsChanged := !maps.Equal(st.roomUsers, snap.RoomUsers)
+	st.roomUsers = snap.RoomUsers
 	if !strings.EqualFold(st.channel, snap.Channel) {
 		if st.channel != "" {
 			st.addChatLine(westwoodChatText("WolChat.c:Left", st.channelName()), westwoodNoticeColor)
@@ -256,6 +273,8 @@ func (st *westwoodLobbyScreen) updateChat() {
 			st.lastChannel = snap.Channel
 			st.addChatLine(westwoodChatText("WolChat.c:Joined", st.channelName()), westwoodNoticeColor)
 		}
+	} else if countsChanged {
+		st.showRooms()
 	}
 	if !slices.Equal(st.users, snap.Users) {
 		st.users = snap.Users
@@ -556,6 +575,9 @@ func (st *westwoodLobbyScreen) chooseRecipient(index int) {
 func (st *westwoodLobbyScreen) releaseWindow() {
 	st.closeWait()
 	st.closeDialog()
+	if render := st.root.GUI().Render(); render != nil {
+		render.SetTabWidth(st.previousTabWidth)
+	}
 	st.anim.Free()
 	st.anim = nil
 	st.root = nil

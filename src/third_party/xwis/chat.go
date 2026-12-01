@@ -3,6 +3,7 @@ package xwis
 import (
 	"context"
 	"errors"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -24,13 +25,15 @@ type Chat struct {
 	client *Client
 	mu     sync.Mutex
 
-	revision uint64
-	sequence uint64
-	channel  string
-	users    map[string]string
-	messages []ChatMessage
-	newNames bool
-	queries  map[string]chan *irc.Message
+	revision    uint64
+	sequence    uint64
+	channel     string
+	users       map[string]string
+	roomUsers   map[string]int
+	listedUsers map[string]int // counts from the in-progress LIST reply
+	messages    []ChatMessage
+	newNames    bool
+	queries     map[string]chan *irc.Message
 }
 
 type ChatMessage struct {
@@ -43,10 +46,11 @@ type ChatMessage struct {
 }
 
 type ChatSnapshot struct {
-	Revision uint64
-	Channel  string
-	Users    []string
-	Messages []ChatMessage
+	Revision  uint64
+	Channel   string
+	Users     []string
+	RoomUsers map[string]int // keyed by lowercase channel ID
+	Messages  []ChatMessage
 }
 
 // Chat returns the channel controller for an account connection.
@@ -70,7 +74,10 @@ func (ch *Chat) Snapshot(after uint64) (ChatSnapshot, bool) {
 	slices.SortFunc(users, func(a, b string) int {
 		return strings.Compare(strings.ToLower(a), strings.ToLower(b))
 	})
-	return ChatSnapshot{Revision: ch.revision, Channel: ch.channel, Users: users, Messages: slices.Clone(ch.messages)}, true
+	return ChatSnapshot{
+		Revision: ch.revision, Channel: ch.channel, Users: users,
+		RoomUsers: maps.Clone(ch.roomUsers), Messages: slices.Clone(ch.messages),
+	}, true
 }
 
 func validChatChannel(id string) bool {
@@ -241,6 +248,21 @@ func (ch *Chat) receive(msg *irc.Message) {
 	}
 	own := strings.EqualFold(name, ch.client.login)
 	switch msg.Command {
+	case "321":
+		ch.listedUsers = nil
+	case "327":
+		if room, err := parseChatRoom(msg); err == nil && room.IsChat() {
+			if ch.listedUsers == nil {
+				ch.listedUsers = make(map[string]int)
+			}
+			ch.listedUsers[strings.ToLower(room.ID)] = room.Users
+		}
+	case "323":
+		if !maps.Equal(ch.roomUsers, ch.listedUsers) {
+			ch.roomUsers = ch.listedUsers
+			ch.revision++
+		}
+		ch.listedUsers = nil
 	case "JOIN":
 		room := ircChannel(msg.Params)
 		if room == "" {
@@ -249,28 +271,32 @@ func (ch *Chat) receive(msg *irc.Message) {
 		if own && !strings.EqualFold(room, ch.channel) {
 			ch.setChannel(room)
 		}
-		if strings.EqualFold(room, ch.channel) {
-			ch.addUser(name)
+		if strings.EqualFold(room, ch.channel) && ch.addUser(name) && !own {
+			ch.adjustRoomUsers(room, 1)
 		}
 	case "PART", "KICK":
 		room := ircChannel(msg.Params)
 		if room == "" || !strings.EqualFold(room, ch.channel) {
 			return
 		}
-		if msg.Command == "KICK" && len(msg.Params) >= 2 {
+		if msg.Command == "KICK" {
+			if len(msg.Params) < 2 {
+				return
+			}
 			name = msg.Params[1]
 			own = strings.EqualFold(name, ch.client.login)
 		}
 		if own {
 			ch.setChannel("")
-		} else {
+		} else if ValidLoginName(name) {
 			ch.removeUser(name)
+			ch.adjustRoomUsers(room, -1)
 		}
 	case "QUIT":
 		if own {
 			ch.setChannel("")
-		} else {
-			ch.removeUser(name)
+		} else if ch.removeUser(name) {
+			ch.adjustRoomUsers(ch.channel, -1)
 		}
 	case "NICK":
 		if _, ok := ch.users[strings.ToLower(name)]; ok && len(msg.Params) > 0 {
@@ -325,9 +351,26 @@ func (ch *Chat) receive(msg *irc.Message) {
 }
 
 func (ch *Chat) setChannel(channel string) {
+	ch.adjustRoomUsers(ch.channel, -1)
 	ch.channel, ch.users, ch.messages = channel, nil, nil
+	ch.adjustRoomUsers(channel, 1)
 	ch.newNames = false
 	ch.revision++
+}
+
+func (ch *Chat) adjustRoomUsers(channel string, delta int) {
+	key := strings.ToLower(channel)
+	if count, ok := ch.roomUsers[key]; ok {
+		updated := max(0, count+delta)
+		if updated != count {
+			ch.roomUsers[key] = updated
+			ch.revision++
+		}
+	}
+	// Membership events can arrive after a room was listed and before 323.
+	if count, ok := ch.listedUsers[key]; ok {
+		ch.listedUsers[key] = max(0, count+delta)
+	}
 }
 
 func (ch *Chat) resetNames() {
@@ -339,27 +382,31 @@ func (ch *Chat) resetNames() {
 	}
 }
 
-func (ch *Chat) addUser(name string) {
+func (ch *Chat) addUser(name string) bool {
 	if !ValidLoginName(name) {
-		return
+		return false
 	}
 	key := strings.ToLower(name)
-	if ch.users[key] == name || len(ch.users) >= 512 {
-		return
+	previous, exists := ch.users[key]
+	if previous == name || len(ch.users) >= 512 {
+		return false
 	}
 	if ch.users == nil {
 		ch.users = make(map[string]string)
 	}
 	ch.users[key] = name
 	ch.revision++
+	return !exists
 }
 
-func (ch *Chat) removeUser(name string) {
+func (ch *Chat) removeUser(name string) bool {
 	key := strings.ToLower(name)
 	if _, ok := ch.users[key]; ok {
 		delete(ch.users, key)
 		ch.revision++
+		return true
 	}
+	return false
 }
 
 func (ch *Chat) appendMessage(line ChatMessage) {

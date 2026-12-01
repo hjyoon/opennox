@@ -4,7 +4,39 @@ import (
 	"testing"
 
 	"github.com/opennox/xwis"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
+
+func TestWestwoodLobbyChannelCountRows(t *testing.T) {
+	g := gui.New(nil)
+	t.Cleanup(g.DestroyAll)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+	list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 400, 28, 200, 120,
+		&gui.WindowData{Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Count: 3})
+	list.SetID(1908)
+	st := &westwoodLobbyScreen{root: root}
+	for _, tc := range []struct {
+		room xwis.Room
+		live map[string]int
+		want string
+	}{
+		{xwis.Room{ID: "#brin", Name: "Brin", Users: 12}, nil, "Brin\t12"},
+		{xwis.Room{ID: "#Ix", Name: "Ix", Users: 2}, map[string]int{"#ix": 0}, "Ix\t0"},
+		{xwis.Room{ID: "#dun_mir", Name: "Dun Mir", Users: 1}, map[string]int{"#dun_mir": 2}, "Dun Mir\t2"},
+	} {
+		st.rooms, st.roomUsers, st.channel = []xwis.Room{tc.room}, tc.live, tc.room.ID
+		st.showRooms()
+		data := (*gui.ScrollListBoxData)(list.WidgetData)
+		if got := alloc.GoString16S(data.Items.Text[:]); got != tc.want {
+			t.Errorf("channel row = %q, want %q", got, tc.want)
+		}
+		if got := gui.EventRespInt(list.Func94(gui.AsWindowEvent(0x4014, 0, 0))); got != 0 {
+			t.Errorf("selected row = %d, want 0", got)
+		}
+	}
+}
 
 func TestWestwoodLobbyMessagePalette(t *testing.T) {
 	st := &westwoodLobbyScreen{profile: westwoodProfile{Name: "TestNox"}}

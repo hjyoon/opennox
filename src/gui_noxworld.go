@@ -510,6 +510,11 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 	if st.info.SetParent(nil) != 0 {
 		return nil
 	}
+	// GAME.EXE uses the 10046 draw callback to check the pointer once per frame.
+	win.ChildByID(10046).SetDraw(func(_ *gui.Window, _ *gui.WindowData) int {
+		st.dismissInfoOutside(noxClient.GetMousePos())
+		return 1
+	})
 	st.filter = legacy.NewWOLFilter(win)
 
 	// The native controller opens directly in the original list-mode view.
@@ -552,14 +557,41 @@ func (st *noxWorldNativeState) clearSelection() {
 	if st == nil {
 		return
 	}
-	st.selected = -1
+	st.hideInfo()
+	st.setRowSelection(-1)
 	if st.infoList != nil {
 		st.infoList.Func94(gui.AsWindowEvent(0x400F, 0, 0))
 	}
-	if st.info != nil {
-		st.info.Hide()
-	}
 	noxWorldClearSelectedServer()
+}
+
+func (st *noxWorldNativeState) setRowSelection(index int) {
+	st.selected = index
+	event := gui.AsWindowEvent(0x4013, uintptr(index), 0)
+	for _, col := range st.columns {
+		col.Func94(event)
+	}
+}
+
+func (st *noxWorldNativeState) hideInfo() {
+	st.info.Hide()
+	st.info.StackPop()
+}
+
+func (st *noxWorldNativeState) dismissInfoOutside(mouse image.Point) {
+	info := st.info
+	if info == nil || info.GetFlags().IsHidden() || legacy.Get_dword_5d4594_815044() != 0 {
+		return
+	}
+	// GAME.EXE 438C80 expands the hit area by 32 pixels on each side.
+	margin := image.Pt(32, 32)
+	origin := info.GlobalPos()
+	lo := origin.Sub(margin)
+	hi := origin.Add(info.Size()).Add(margin)
+	if mouse.X < lo.X || mouse.X > hi.X || mouse.Y < lo.Y || mouse.Y > hi.Y {
+		st.clearSelection()
+		st.root.Focus()
+	}
 }
 
 func (st *noxWorldNativeState) selectServer(ind int, pos image.Point) error {
@@ -574,7 +606,7 @@ func (st *noxWorldNativeState) selectServer(ind int, pos image.Point) error {
 		st.clearSelection()
 		return err
 	}
-	st.selected = ind
+	st.setRowSelection(ind)
 	if st.infoList != nil {
 		st.infoList.Func94(gui.AsWindowEvent(0x400F, 0, 0))
 		for _, line := range noxWorldServerInfoLines(row, st.online, noxWorldLocalizedString) {
@@ -588,6 +620,9 @@ func (st *noxWorldNativeState) selectServer(ind int, pos image.Point) error {
 		st.info.SetPos(noxWorldInfoPosition(pos))
 		if st.info.ShowModal() != 0 {
 			st.info.Show()
+		}
+		if st.info.GUI().StackHead() != st.info {
+			st.info.StackPush()
 		}
 	}
 	return nil
@@ -637,7 +672,7 @@ func (st *noxWorldNativeState) startSlideIn() {
 func (st *noxWorldNativeState) startSlideOut(done func()) {
 	// GAME.EXE 438370 starts the upward browser slide.
 	st.closeRefreshDialog()
-	st.info.Hide()
+	st.hideInfo()
 	st.anim.SetState(gui.AnimOut)
 	gui.SetAnimGlobalState(gui.AnimOut)
 	st.anim.SetDoneOut(done)
@@ -1088,10 +1123,6 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return gui.RawEventResp(1)
 	case *WindowEvent0x4010:
 		if noxWorldNative != nil && ev.Win != nil && ev.Win.ID() >= 10038 && ev.Win.ID() <= 10042 {
-			selection := gui.AsWindowEvent(0x4013, ev.Val, 0)
-			for _, col := range noxWorldNative.columns {
-				col.Func94(selection)
-			}
 			if err := noxWorldNative.selectServer(int(ev.Val), noxClient.GetMousePos()); err != nil {
 				noxWorldNative.setStatus(err.Error())
 			}

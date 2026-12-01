@@ -409,6 +409,82 @@ func TestNoxWorldHostCursorPrecedesPlayerSelection(t *testing.T) {
 	}
 }
 
+func TestNoxWorldServerInfoDismissesBeyondPointerMargin(t *testing.T) {
+	oldHost := clientGetServerHost()
+	oldJoining := legacy.Get_dword_5d4594_815044()
+	legacy.Set_dword_5d4594_815044(0)
+	t.Cleanup(func() {
+		noxWorldClearSelectedServer()
+		clientSetServerHost(oldHost)
+		legacy.Set_dword_5d4594_815044(oldJoining)
+	})
+
+	g := gui.New(nil)
+	t.Cleanup(g.DestroyAll)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		if _, ok := ev.(gui.WindowFocus); ok {
+			return gui.RawEventResp(1)
+		}
+		return nil
+	})
+	info := g.NewWindowRaw(nil, gui.StatusEnabled|gui.StatusHidden, 0, 0, 130, 120, nil)
+	st := &noxWorldNativeState{root: root, info: info, selected: -1, rows: []noxWorldServerRow{{
+		server: discover.Server{Game: lobby.Game{Name: "Local game", Address: "127.0.0.1", Port: 18590}},
+	}}}
+	for i := range st.columns {
+		st.columns[i] = gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 80, 60,
+			&gui.WindowData{Window: root, Style: gui.StyleScrollListBox},
+			&gui.ScrollListBoxData{Count: 4, Line_height: 10})
+		gui.AddScrollListBoxLine(st.columns[i], "Local game")
+	}
+	selection := func(want int) {
+		t.Helper()
+		for _, col := range st.columns {
+			if got := gui.EventRespInt(col.Func94(gui.AsWindowEvent(0x4014, 0, 0))); got != want {
+				t.Fatalf("list selection = %d, want %d", got, want)
+			}
+		}
+	}
+
+	for _, tc := range []struct {
+		edge    image.Point
+		outside image.Point
+	}{
+		{image.Pt(-32, 45), image.Pt(-33, 45)},
+		{image.Pt(162, 45), image.Pt(163, 45)},
+		{image.Pt(65, -32), image.Pt(65, -33)},
+		{image.Pt(65, 152), image.Pt(65, 153)},
+	} {
+		// Selecting the same row again must not stack a second copy of the popup.
+		for range 2 {
+			if err := st.selectServer(0, image.Pt(300, 120)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		origin := info.GlobalPos()
+		st.dismissInfoOutside(origin.Add(tc.edge))
+		if info.GetFlags().IsHidden() || g.StackHead() != info || st.selected != 0 || noxWorldSelected == nil {
+			t.Fatalf("popup closed on the inclusive boundary %v", tc.edge)
+		}
+		selection(0)
+
+		legacy.Set_dword_5d4594_815044(1)
+		st.dismissInfoOutside(origin.Add(tc.outside))
+		legacy.Set_dword_5d4594_815044(0)
+		if info.GetFlags().IsHidden() || noxWorldSelected == nil {
+			t.Fatal("pointer motion cleared the server during Join")
+		}
+		st.dismissInfoOutside(origin.Add(tc.outside))
+		if !info.GetFlags().IsHidden() || g.StackHead() != nil || g.Focused() != root {
+			t.Fatalf("pointer exit %v did not close the popup and restore the browser", tc.outside)
+		}
+		if st.selected != -1 || noxWorldSelected != nil || len(st.rows) != 1 {
+			t.Fatal("pointer exit must clear the selection and retain the server list")
+		}
+		selection(-1)
+	}
+}
+
 func TestNoxWorldServerInfoPopupMatchesLegacyPlacementAndCoreFields(t *testing.T) {
 	for _, tc := range []struct {
 		in, want image.Point

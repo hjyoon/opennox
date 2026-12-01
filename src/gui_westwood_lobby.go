@@ -512,7 +512,6 @@ func (st *westwoodLobbyScreen) releaseWindow() {
 	st.anim.Free()
 	st.anim = nil
 	st.root = nil
-	guiOptsBack.Show()
 }
 
 func closeWestwoodLobby() {

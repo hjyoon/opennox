@@ -106,9 +106,9 @@ func showWestwoodOnline() bool {
 	st.anim.StateID = westwoodOnlineState
 	winWestwoodOnline = st
 	noxClient.GameAddStateCode(westwoodOnlineState)
-	sub_4A1BE0(1)
-	sub_4A1A40(0)
-	guiSetBackButtonText("OptsBack.wnd:Back")
+	// Keep the shared shell buttons behind the Westwood Online screens,
+	// including the login and lobby slide animations.
+	guiOptsBack.Hide()
 	gui.FocusMainBg()
 	return true
 }

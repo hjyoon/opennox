@@ -391,6 +391,7 @@ func nox_game_showMainMenu4A1C00() bool {
 	if winMainMenuAnimBottom == nil {
 		return false
 	}
+	guiOptsBack.Show()
 	guiSetBackButtonText("OptsBack.wnd:Quit")
 	nox_xxx_unknown_libname_11_4D1650()
 	sub_578CD0()

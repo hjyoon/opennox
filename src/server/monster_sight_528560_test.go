@@ -1,6 +1,85 @@
 package server
 
-import "testing"
+import (
+	"testing"
+	"unsafe"
+
+	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/types"
+)
+
+func TestMonsterSightFacingConeMatchesGAMEEXE(t *testing.T) {
+	s := newDirectedVisionMap(t)
+	observer := directedVisionUnit(types.Ptf(800, 1000))
+	target := directedVisionUnit(types.Ptf(919.67694, 1207.2854))
+	// GAME.EXE 005286D0 acquires this target at exactly 0.5.
+	if dot := MonsterSightFacingDot(observer, target); dot != 0.5 {
+		t.Fatalf("acquisition boundary dot = %.17g, want 0.5", dot)
+	}
+	if s.CanSeeDir(observer, target) {
+		t.Fatal("strict facing test accepted the acquisition boundary")
+	}
+
+	observer.PosVec = types.Ptf(1000, 1000)
+	observer.Direction1 = 58
+	target.PosVec = types.Ptf(847.0098, 1121.42236)
+	// GAME.EXE 00533360 accepts this target after storing the denominator.
+	if !s.CanSeeDir(observer, target) {
+		t.Fatal("strict facing test missed a target inside the cone")
+	}
+}
+
+func TestMonsterSightSelectEnemyUsesStoredDistance(t *testing.T) {
+	s := new(Server)
+	monster := func(pos types.Pointf, team TeamID) *Object {
+		return &Object{
+			ObjClass:   object.ClassMonster,
+			TypeInd:    1,
+			PosVec:     pos,
+			TeamVal:    ObjectTeam{ID: team},
+			HealthData: &HealthData{Cur: 10, Max: 10},
+			UpdateData: unsafe.Pointer(new(MonsterUpdateData)),
+		}
+	}
+	unit := monster(types.Ptf(1000, 1000), 1)
+	first := monster(types.Ptf(879.2099, 803.9942), 2)
+	second := monster(types.Ptf(953.1476, 1225.4182), 2)
+	ud := unit.UpdateDataMonster()
+	ud.MonsterAppendSeenEnemy5287B0(first)
+	ud.MonsterAppendSeenEnemy5287B0(second)
+
+	// In the original 00528610, the second distance is above the
+	// binary32 value stored for the first distance.
+	if !s.IsEnemyTo(unit, first) || !s.IsEnemyTo(unit, second) {
+		t.Fatal("fixture targets must be hostile")
+	}
+	s.MonsterSelectEnemy528610(unit)
+	if ud.CurrentEnemy != first {
+		t.Fatalf("selected target = %p, want first %p", ud.CurrentEnemy, first)
+	}
+	// The replacement scan compares the second target against the same
+	// rounded-down score, so it can replace the later slot.
+	if got := ud.MonsterSeenEnemyReplacement5287B0(unit.PosVec, types.Ptf(1100, 1100)); got != 1 {
+		t.Fatalf("replacement index = %d, want 1", got)
+	}
+}
+
+func TestMonsterSightRetentionBoundaries(t *testing.T) {
+	unit := &Object{PosVec: types.Ptf(1000, 1000), PrevPos: types.Ptf(990, 970)}
+	target := &Object{PosVec: types.Ptf(1280, 1000)}
+	if !unit.MonsterSightKeepsPosition5281F0(target, 250) {
+		t.Fatal("lost sight at the inclusive retention and movement boundaries")
+	}
+	target.PosVec.X += 0.001
+	if unit.MonsterSightKeepsPosition5281F0(target, 250) {
+		t.Fatal("retained a target past the sight retention range")
+	}
+	target.PosVec.X = 1280
+	unit.PrevPos.Y -= 0.001
+	if unit.MonsterSightKeepsPosition5281F0(target, 250) {
+		t.Fatal("retained a target after the observer moved past the limit")
+	}
+}
 
 func TestMonsterSightNativeList528560(t *testing.T) {
 	a := &Object{NetCode: 10}

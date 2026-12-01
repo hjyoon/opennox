@@ -365,14 +365,24 @@ func (s *serverMap) EachObjInRect(rect types.Rectf, fnc func(it *Object) bool) {
 }
 
 func (s *serverMap) EachObjInCircle(pos types.Pointf, r float32, fnc func(it *Object) bool) {
-	rect := types.Rectf{
-		Min: pos.Sub(types.Ptf(r, r)),
-		Max: pos.Add(types.Ptf(r, r)),
+	s.EachObjInCirclePtr517F90(&pos, r, fnc)
+}
+
+// EachObjInCirclePtr517F90 caches the search bounds but reads the center
+// again for each candidate. GAME.EXE 00518000 uses a strict radius test.
+func (s *serverMap) EachObjInCirclePtr517F90(center *types.Pointf, r float32, fnc func(*Object) bool) {
+	if fnc == nil {
+		return
 	}
-	r2 := r * r
+	add, spill := pointOnLineAddChop53_57C8A0, pointOnLineSpill57C8A0
+	radius := float64(r)
+	rect := types.Rectf{
+		Min: types.Ptf(spill(add(float64(center.X), -radius)), spill(add(float64(center.Y), -radius))),
+		Max: types.Ptf(spill(add(radius, float64(center.X))), spill(add(radius, float64(center.Y)))),
+	}
+	r2 := float64(spill(pointOnLineMulChop53_57C8A0(radius, radius)))
 	s.EachObjInRect(rect, func(obj *Object) bool {
-		vec := obj.Pos().Sub(pos)
-		if vec.X*vec.X+vec.Y*vec.Y > r2 {
+		if pointDistanceSquared53(*center, obj.Pos()) >= r2 {
 			return true
 		}
 		return fnc(obj)

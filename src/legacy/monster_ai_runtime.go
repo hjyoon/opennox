@@ -33,55 +33,17 @@ func monsterLostSightNative528560(monster *server.Object, index int) bool {
 	return ok
 }
 
-func monsterSelectEnemyNative528610(monster *server.Object) {
-	if monster == nil || !monster.Class().Has(object.ClassMonster) {
-		return
-	}
-	ud := monster.UpdateDataMonster()
-	ud.CurrentEnemy = nil
-	bestDistance := float32(100000000.0)
-	for i := 0; i < ud.MonsterSeenEnemyCount528560(); i++ {
-		target := ud.SeenEnemies[i]
-		if target == ud.PreferredEnemy {
-			ud.CurrentEnemy = target
-			return
-		}
-		if target == nil || !GetServer().S().IsEnemyTo(monster, target) || !monsterSightKillable528190(target) {
-			continue
-		}
-		delta := target.Pos().Sub(monster.Pos())
-		distance := delta.X*delta.X + delta.Y*delta.Y
-		if distance < bestDistance {
-			bestDistance = distance
-			ud.CurrentEnemy = target
-		}
-	}
-}
-
 func monsterSeeEnemyNative5287B0(monster, target *server.Object) {
 	if monster == nil || target == nil || !monster.Class().Has(object.ClassMonster) {
 		return
 	}
 	ud := monster.UpdateDataMonster()
 	if ud.MonsterSeenEnemyCount528560() == len(ud.SeenEnemies) {
-		farthestIndex := -1
-		farthestDistance := float32(0)
-		for i, seen := range ud.SeenEnemies {
-			if seen == nil {
-				continue
-			}
-			delta := seen.Pos().Sub(monster.Pos())
-			distance := delta.X*delta.X + delta.Y*delta.Y
-			if distance > farthestDistance {
-				farthestDistance = distance
-				farthestIndex = i
-			}
-		}
-		delta := target.Pos().Sub(monster.Pos())
-		if farthestIndex < 0 || farthestDistance <= delta.X*delta.X+delta.Y*delta.Y {
+		index := ud.MonsterSeenEnemyReplacement5287B0(monster.PosVec, target.PosVec)
+		if index < 0 {
 			return
 		}
-		monsterLostSightNative528560(monster, farthestIndex)
+		monsterLostSightNative528560(monster, index)
 	}
 	if !ud.MonsterAppendSeenEnemy5287B0(target) {
 		return
@@ -110,19 +72,14 @@ func monsterUpdateSeenNative5286D0(candidate, monster *server.Object) {
 	}
 	ud := monster.UpdateDataMonster()
 	s := GetServer().S()
-	if !ud.StatusFlags.Has(object.MonsterStatus(0x400)) && !s.IsEnemyTo(monster, candidate) {
+	if !ud.StatusFlags.Has(object.MonStatusCanSeeFriends) && !s.IsEnemyTo(monster, candidate) {
 		return
 	}
 	if ud.MonsterHasSeenEnemy528950(candidate) {
 		return
 	}
-	if !ud.StatusFlags.Has(object.MonsterStatus(0x100)) {
-		delta := candidate.Pos().Sub(monster.Pos())
-		distance := float32(math.Sqrt(float64(delta.X*delta.X+delta.Y*delta.Y))) + 0.001
-		direction := monster.Direction1.Vec()
-		if delta.Y/distance*direction.Y+delta.X/distance*direction.X < 0.5 {
-			return
-		}
+	if !ud.StatusFlags.Has(object.MonStatusAlert) && !(server.MonsterSightFacingDot(monster, candidate) >= 0.5) {
+		return
 	}
 	if s.CanInteract(monster, candidate, 0) {
 		monsterSeeEnemyNative5287B0(monster, candidate)
@@ -156,13 +113,9 @@ func monsterUpdateSightNative5281F0(monster *server.Object) {
 		target := ud.SeenEnemies[i]
 		remove := target == nil
 		if target != nil {
-			delta := monster.Pos().Sub(target.Pos())
-			moved := monster.Pos().Sub(monster.PrevPos)
-			limit := sightRange + 30.0
 			remove = target.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
 				!s.CanSee(monster, target, 0) ||
-				delta.X*delta.X+delta.Y*delta.Y > limit*limit ||
-				moved.X*moved.X+moved.Y*moved.Y > 1000.0 ||
+				!monster.MonsterSightKeepsPosition5281F0(target, sightRange) ||
 				checkInteraction && !s.CanInteract(monster, target, 0)
 		}
 		if remove {
@@ -177,7 +130,7 @@ func monsterUpdateSightNative5281F0(monster *server.Object) {
 	}
 	if (ud.CurrentEnemy == nil || frame-ud.Field301 > 2*s.TickRate()) &&
 		(ud.Field302 <= frame || frame == memmap.Uint32(0x5D4594, 2487684)) {
-		s.Map.EachObjInCircle(monster.Pos(), sightRange, func(candidate *server.Object) bool {
+		s.Map.EachObjInCirclePtr517F90(&monster.PosVec, sightRange, func(candidate *server.Object) bool {
 			monsterUpdateSeenNative5286D0(candidate, monster)
 			return true
 		})
@@ -190,7 +143,7 @@ func monsterUpdateSightNative5281F0(monster *server.Object) {
 		if ud.CurrentEnemy != nil {
 			oldNetCode = ud.CurrentEnemy.NetCode
 		}
-		monsterSelectEnemyNative528610(monster)
+		s.MonsterSelectEnemy528610(monster)
 		if ud.CurrentEnemy != nil && oldNetCode != 0 && oldNetCode != ud.CurrentEnemy.NetCode {
 			ud.Field300 = oldNetCode
 		}
@@ -198,7 +151,7 @@ func monsterUpdateSightNative5281F0(monster *server.Object) {
 	if ud.Field301 != frame {
 		return
 	}
-	if ud.StatusFlags.Has(object.MonsterStatus(0x400)) || noxflags.HasGame(noxflags.GameOnline) || ud.CurrentEnemy != nil {
+	if ud.StatusFlags.Has(object.MonStatusCanSeeFriends) || noxflags.HasGame(noxflags.GameOnline) || ud.CurrentEnemy != nil {
 		ud.Field302 = frame + uint32(s.Rand.Logic.IntClamp(5, 10))
 		return
 	}
@@ -344,11 +297,12 @@ func forgetMonsterTarget(monster, target *server.Object) bool {
 }
 
 func Sub_528990(target *server.Object) {
-	for monster := GetServer().S().Objs.UpdatableList; monster != nil; monster = monster.UpdatableNext {
+	s := GetServer().S()
+	for monster := s.Objs.UpdatableList; monster != nil; monster = monster.UpdatableNext {
 		if !monster.Class().Has(object.ClassMonster) || monster.Flags().Has(object.FlagDestroyed) {
 			continue
 		}
 		forgetMonsterTarget(monster, target)
-		monsterSelectEnemyNative528610(monster)
+		s.MonsterSelectEnemy528610(monster)
 	}
 }

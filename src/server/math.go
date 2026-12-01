@@ -41,6 +41,13 @@ func DoorSize(dir byte) image.Point {
 	return doorWallTable[dir]
 }
 
+func pointDistanceSquared53(a, b types.Pointf) float64 {
+	add, mul := pointOnLineAddChop53_57C8A0, pointOnLineMulChop53_57C8A0
+	dx := add(float64(a.X), -float64(b.X))
+	dy := add(float64(a.Y), -float64(b.Y))
+	return add(mul(dy, dy), mul(dx, dx))
+}
+
 func PointOnTheLine(p1, p2 types.Pointf, a2 types.Pointf) (out types.Pointf, ok bool) {
 	line := types.Rectf{Min: p1, Max: p2}
 	ok = PointOnTheLineInto(&line, a2, &out)

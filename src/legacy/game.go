@@ -196,8 +196,8 @@ func nox_xxx_getUnitsInRect_517C10(rect *C.float4, fnc unsafe.Pointer, data unsa
 
 //export nox_xxx_unitsGetInCircle_517F90
 func nox_xxx_unitsGetInCircle_517F90(pos *C.float2, r C.float, fnc unsafe.Pointer, data unsafe.Pointer) {
-	p := *(*types.Pointf)(unsafe.Pointer(pos))
-	GetServer().S().Map.EachObjInCircle(p, float32(r), func(it *server.Object) bool {
+	p := (*types.Pointf)(unsafe.Pointer(pos))
+	GetServer().S().Map.EachObjInCirclePtr517F90(p, float32(r), func(it *server.Object) bool {
 		ccall.CallVoidPtr2(fnc, it.CObj(), data)
 		return true
 	})

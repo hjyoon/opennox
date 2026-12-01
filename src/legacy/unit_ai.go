@@ -101,7 +101,9 @@ func nox_xxx_aiLostSight_528560(monster *nox_object_t, index C.int) C.int {
 
 //export sub_528610
 func sub_528610(monster *nox_object_t) {
-	monsterSelectEnemyNative528610(asObjectS(monster))
+	if unit := asObjectS(monster); unit != nil && unit.Class().Has(object.ClassMonster) {
+		GetServer().S().MonsterSelectEnemy528610(unit)
+	}
 }
 
 //export nox_xxx_monsterUpdateSeenEnemies_5286D0

@@ -9,6 +9,7 @@ import (
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
+
 	"github.com/opennox/opennox/v1/client/input"
 	seatheadless "github.com/opennox/opennox/v1/client/seat/headless"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -148,14 +149,15 @@ func TestEntryFieldPropagatesOriginalUnhandledKeys(t *testing.T) {
 	}
 }
 
-func TestEntryFieldMouseFocusEventsRespectTabStop(t *testing.T) {
+func TestEntryFieldMouseFocusEventsRespectMouseTrackStyle(t *testing.T) {
 	f := newEntryTextFixture(t, 0, EntryFieldData{Field_1040: 64})
 	f.g.Focus(nil)
+	f.win.Flags |= StatusTabStop
 	owner := f.g.NewWindowRaw(nil, StatusEnabled, 0, 0, 640, 480, nil)
 	f.win.DrawData().Window = owner
 	var events []int
 	owner.SetFunc94(func(_ *Window, ev WindowEvent) WindowEventResp {
-		if code := ev.EventCode(); code == 0x4005 || code == 0x4006 {
+		if code := ev.EventCode(); code == 0x4000 || code == 0x4005 || code == 0x4006 {
 			events = append(events, code)
 			if code == 0x4005 && f.g.Focused() != nil {
 				t.Error("the owner must receive the activation event before the field gains focus")
@@ -169,18 +171,22 @@ func TestEntryFieldMouseFocusEventsRespectTabStop(t *testing.T) {
 			t.Errorf("mouse event %d was unhandled", code)
 		}
 	}
+	press := &WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED}
 	send(17)
+	f.win.Func93(press)
 	send(18)
 	if len(events) != 0 || f.g.Focused() != nil || f.win.DrawData().Field0&2 != 0 {
-		t.Fatalf("field without tab stop changed state, events = %v", events)
+		t.Fatalf("field without mouse tracking changed state, events = %v", events)
 	}
-	f.win.Flags |= StatusTabStop
+	f.win.Flags &^= StatusTabStop
+	f.win.DrawData().Style |= StyleMouseTrack
 	send(17)
 	if f.g.Focused() != f.win || f.win.DrawData().Field0&2 == 0 {
 		t.Fatal("the entry did not gain focus on activation")
 	}
+	f.win.Func93(press)
 	send(18)
-	if len(events) != 2 || events[0] != 0x4005 || events[1] != 0x4006 || f.win.DrawData().Field0&2 != 0 {
+	if len(events) != 3 || events[0] != 0x4005 || events[1] != 0x4000 || events[2] != 0x4006 || f.win.DrawData().Field0&2 != 0 {
 		t.Fatalf("entry did not clear activation, events = %v", events)
 	}
 }

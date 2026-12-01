@@ -1,47 +1,104 @@
 package opennox
 
 import (
-	"go/ast"
-	"go/parser"
-	"go/token"
+	"image"
+	"log/slog"
 	"testing"
+
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
 )
 
-// The native browser releases its windows before character selection. Unlike
-// the old retained C browser, it must explicitly retain the join frame owner.
-func TestNoxWorldJoinRetainsFrameOwnerBeforePlayerSelection(t *testing.T) {
-	file, err := parser.ParseFile(token.NewFileSet(), "gui_noxworld.go", nil, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var body *ast.BlockStmt
-	for _, decl := range file.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "beginNoxWorldJoin" {
-			body = fn.Body
-		}
-	}
-	if body == nil {
-		t.Fatal("native join entry missing")
-	}
-	var calls []string
-	ast.Inspect(body, func(node ast.Node) bool {
-		if call, ok := node.(*ast.CallExpr); ok {
-			if fn, ok := call.Fun.(*ast.Ident); ok {
-				calls = append(calls, fn.Name)
-			}
-		}
-		return true
+func TestNoxWorldJoinReturnsToRetainedBrowser(t *testing.T) {
+	oldClient, oldServer := noxClient, noxServer
+	oldRoot, oldBrowser, oldBG := winNoxWorld, noxWorldNative, gui.MainBg
+	oldState, oldSpeed := gui.AnimGlobalState(), gui.AnimSpeed
+	oldGate, oldDial := legacy.Get_dword_5d4594_815044(), legacy.Sub_43AF80()
+	oldQuest := memmap.Uint32(0x5D4594, 1556160)
+	oldQuestConnection := int(memmap.Int32(0x5D4594, 1556164))
+	t.Cleanup(func() {
+		noxClient, noxServer = oldClient, oldServer
+		winNoxWorld, noxWorldNative, gui.MainBg = oldRoot, oldBrowser, oldBG
+		gui.AnimSpeed = oldSpeed
+		gui.SetAnimGlobalState(oldState)
+		legacy.Set_dword_5d4594_815044(oldGate)
+		legacy.Sub_43AF90(oldDial)
+		*memmap.PtrUint32(0x5D4594, 1556160) = oldQuest
+		legacy.Sub_4D6F80(oldQuestConnection)
 	})
-	index := func(name string) int {
-		for i, call := range calls {
-			if call == name {
-				return i
-			}
-		}
-		return -1
+	s := server.New(slog.Default(), nil, strman.New())
+	t.Cleanup(s.Close)
+	g := gui.New(nil)
+	t.Cleanup(g.DestroyAll)
+	noxServer = &Server{Server: s}
+	noxClient = &Client{Client: &client.Client{Log: slog.Default(), Server: s, GUI: g}}
+	noxClient.GameAddStateCode(client.StateServerList)
+	gui.MainBg = g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+	gui.AnimSpeed = 1
+	loading := g.NewWindowRaw(gui.MainBg, gui.StatusEnabled, 280, 220, 80, 40, nil)
+	loading.SetID(99)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+	info := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 150, 155, nil)
+	st := &noxWorldNativeState{
+		root: root, info: info,
+		rows: []noxWorldServerRow{{name: "Remote Game"}}, generation: 1,
 	}
-	leave, arm, selectPlayer := index("leaveNoxWorldForPlayerSelection"), index("startNoxWorldJoin"), index("showNoxWorldPlayerSelection")
-	if leave < 0 || arm <= leave || selectPlayer <= arm {
-		t.Fatalf("join loses its frame owner after browser cleanup: calls=%v", calls)
+	winNoxWorld, noxWorldNative = root, st
+	st.startSlideIn()
+	for range 24 {
+		gui.AnimTick()
+	}
+
+	for _, action := range []string{"picker Back", "connection Cancel"} {
+		t.Run(action, func(t *testing.T) {
+			info.Show()
+			st.suspendForJoin()
+			startNoxWorldJoin()
+			noxClient.GameAddStateCode(client.StateClassSelect)
+			picker := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 460, nil)
+			pickerAnim := gui.NewAnim(picker, image.Point{}, image.Pt(0, -460), image.Pt(0, 20), image.Pt(0, -40))
+			pickerAnim.StateID = client.StateClassSelect
+			defer picker.Destroy()
+			defer pickerAnim.Free()
+
+			for frame := 1; frame <= 12; frame++ {
+				gui.AnimTick()
+				if got, want := root.Offs(), image.Pt(0, -40*frame); got != want {
+					t.Fatalf("join frame %d at %v, want %v", frame, got, want)
+				}
+			}
+			if !root.Flags.IsHidden() || !info.Flags.IsHidden() || gui.AnimGlobalState() != gui.AnimIn {
+				t.Fatal("browser must hide after its slide while the picker continues its entrance")
+			}
+			noxClient.GamePopState()
+			// The real picker frees its animation before returning to the browser.
+			pickerAnim.SetState(gui.AnimOutDone)
+			loading.Show()
+			if action == "connection Cancel" {
+				legacy.Sub_43AF90(3)
+				noxWorldJoinDialogCancel()
+			} else if noxGameShowGameSelNative() == 0 {
+				t.Fatal("picker did not reopen the server list")
+			}
+			if winNoxWorld != root || root.Flags.IsHidden() || legacy.Sub_43AF80() != 0 || legacy.Get_dword_5d4594_815044() != 0 {
+				t.Fatal("return must show the retained browser and reset the attempt")
+			}
+			if !loading.Flags.IsHidden() {
+				t.Fatal("return left the connection loading label visible")
+			}
+			for frame := 1; frame <= 24; frame++ {
+				gui.AnimTick()
+				if got, want := root.Offs(), image.Pt(0, -480+20*frame); got != want {
+					t.Fatalf("return frame %d at %v, want %v", frame, got, want)
+				}
+			}
+			if st.anim.State() != gui.AnimInDone || st.generation != 1 || len(st.rows) != 1 || st.rows[0].name != "Remote Game" {
+				t.Fatal("return did not preserve the prior server list")
+			}
+		})
 	}
 }

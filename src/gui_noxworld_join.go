@@ -11,9 +11,7 @@ import (
 
 func startNoxWorldJoin() {
 	// GAME.EXE 43A02B..43A06C sets 69B558 after opening the player
-	// picker. Its retained browser keeps 438770 installed throughout.
-	// The native browser releases that owner, so transfer the frame hook
-	// after cleanup rather than losing both the gate and the dispatcher.
+	// picker. Install the join dispatcher while the native list is hidden.
 	legacy.Set_dword_5d4594_815044(1)
 	legacy.Sub_43AF90(0)
 	noxServer.SetUpdateFunc2(noxWorldPollJoin)
@@ -51,8 +49,7 @@ func noxWorldJoinDialogOK() {
 }
 
 func noxWorldJoinDialogCancel() {
-	// Original 43A07B resets 43A920 and reopens 4379F0. The native
-	// browser is no longer retained, so close its dialog before rebuilding.
+	// GAME.EXE 43A07B closes the dialog and returns to the browser.
 	legacy.Set_dword_5d4594_815044(0)
 	legacy.Sub_43AF90(0)
 	sub_44A400()

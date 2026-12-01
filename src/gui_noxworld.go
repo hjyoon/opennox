@@ -471,8 +471,8 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 		sorting:    0,
 		results:    make(chan noxWorldDiscoveryResult, 4),
 		discover:   discover.ListServers,
-		onJoin:     beginNoxWorldJoin,
 	}
+	st.onJoin = st.beginNoxWorldJoin
 	st.onHost = func(quest bool) error { return st.beginHost(quest, true) }
 	for i, id := range [...]uint{10038, 10039, 10040, 10041, 10042} {
 		st.columns[i] = win.ChildByID(id)
@@ -635,13 +635,39 @@ func (st *noxWorldNativeState) startSlideIn() {
 }
 
 func (st *noxWorldNativeState) startSlideOut(done func()) {
-	// GAME.EXE 438370 slides the browser out before returning to the previous menu.
+	// GAME.EXE 438370 starts the upward browser slide.
 	st.closeRefreshDialog()
 	st.info.Hide()
 	st.anim.SetState(gui.AnimOut)
 	gui.SetAnimGlobalState(gui.AnimOut)
 	st.anim.SetDoneOut(done)
 	clientPlaySoundSpecial(sound.SoundShellSlideOut, 100)
+}
+
+func (st *noxWorldNativeState) suspendForJoin() {
+	// GAME.EXE 43B460 slides the browser out alongside the player picker,
+	// then hides it until the player returns or the connection succeeds.
+	st.startSlideOut(func() {
+		st.root.Hide()
+		if picker := gui.FindAnimForStateID(noxClient.GameGetStateCode()); picker != nil {
+			gui.SetAnimGlobalState(picker.State())
+		}
+	})
+}
+
+func (st *noxWorldNativeState) resumeAfterJoin() {
+	// GAME.EXE 43823C reuses the browser and its results.
+	st.anim.SetDoneOut(nil)
+	st.anim.SetState(gui.AnimIn)
+	gui.SetAnimGlobalState(gui.AnimIn)
+	noxWorldClearSelectedServer()
+	noxServer.nox_xxx_setQuest_4D6F60(0)
+	legacy.Sub_4D6F80(0)
+	noxServer.SetUpdateFunc2(noxWorldPoll)
+	sub4A24C0(true)
+	sub_4A1BE0(0)
+	gui.FocusMainBg()
+	clientPlaySoundSpecial(sound.SoundShellSlideIn, 100)
 }
 
 func (st *noxWorldNativeState) freeAnimation() {
@@ -844,7 +870,7 @@ func (st *noxWorldNativeState) beginHost(quest, drawCursor bool) error {
 	return nil
 }
 
-func beginNoxWorldJoin(srv discover.Server) error {
+func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 	if err := noxWorldSetSelectedServer(srv); err != nil {
 		return err
 	}
@@ -871,11 +897,11 @@ func beginNoxWorldJoin(srv discover.Server) error {
 		legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
 	}
 
-	leaveNoxWorldForPlayerSelection()
+	st.suspendForJoin()
 	startNoxWorldJoin()
 	if err := showNoxWorldPlayerSelection(srv.Mode == lobby.ModeQuest); err != nil {
-		legacy.Set_dword_5d4594_815044(0)
-		noxServer.SetUpdateFunc2(nil)
+		noxClient.GamePopState()
+		noxGameShowGameSelNative()
 		return err
 	}
 	return nil
@@ -885,10 +911,7 @@ func beginNoxWorldJoin(srv discover.Server) error {
 // The original controller stores most child windows in 32-bit integer globals,
 // which truncates their addresses on 64-bit hosts before the first frame.
 func noxGameShowGameSelNative() int {
-	// GAME.EXE 4379F0 clears both Quest mode words and, on request 2,
-	// backs out of the retained Nox World screen twice. The native owner
-	// has already closed that screen for character selection; return via
-	// its cleanup before recreating a server browser or starting discovery.
+	// GAME.EXE 4379F0 handles request 2 by exiting Solo Quest setup.
 	if memmap.Uint32(0x5D4594, 1556104) == 2 {
 		noxServer.nox_xxx_setQuest_4D6F60(0)
 		legacy.Sub_4D6F80(0)
@@ -896,12 +919,15 @@ func noxGameShowGameSelNative() int {
 		return 1
 	}
 
+	returningFromJoin := legacy.Get_dword_5d4594_815044() != 0
 	legacy.Set_dword_5d4594_815044(0)
 	legacy.Sub_43AF90(0)
 	if winNoxWorld != nil && !winNoxWorld.GetFlags().Has(gui.StatusDestroyed) {
 		winNoxWorld.ShowModal()
-		if noxWorldNative == nil || noxWorldNative.anim == nil {
+		if st := noxWorldNative; st == nil || st.anim == nil {
 			gui.SetAnimGlobalState(gui.AnimInDone)
+		} else if returningFromJoin || st.anim.State() == gui.AnimOutDone {
+			st.resumeAfterJoin()
 		}
 		return 1
 	}
@@ -924,6 +950,13 @@ func noxGameShowGameSelNative() int {
 		winNoxWorld = nil
 		return 0
 	}
+	st := noxWorldNative
+	win.AddCleanup(func() {
+		if noxWorldNative == st {
+			closeNoxWorldNativeState()
+			winNoxWorld = nil
+		}
+	})
 	noxWorldNative.online = noxServer.Announce
 	if !noxWorldNative.online {
 		noxWorldNative.discover = discover.ListLANServers

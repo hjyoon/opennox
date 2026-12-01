@@ -429,6 +429,16 @@ func (sc *e2eScenario) AssertEscapeMenu(active bool, name string) {
 			e2eError(fmt.Errorf("escape menu active: got %t, want %t", got, active))
 			return
 		}
+		if active && !noxflags.HasGame(noxflags.GameModeCoop) {
+			// The demo quit menu has no Vote button.
+			if vote := noxClient.GUI.ChildByID(9009); vote != nil {
+				want := strMan.GetStringInFile("Vote", "guiquit.c")
+				if got := vote.DrawData().Text(); vote.GetFlags().IsHidden() || got != want {
+					e2eError(fmt.Errorf("escape menu Vote button: hidden=%t text=%q, want visible with text %q", vote.GetFlags().IsHidden(), got, want))
+					return
+				}
+			}
+		}
 		e2eLog.Printf("ESCAPE MENU ACTIVE: %t", got)
 	})
 }

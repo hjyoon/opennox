@@ -2,7 +2,8 @@ package legacy
 
 import (
 	"image"
-	"unsafe"
+
+	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -34,20 +35,21 @@ func quitMenuCanAutoSave445830() bool {
 	return local != nil && local.ObjFlags&0x8000 == 0
 }
 
-func setEscapeMenuText(win *gui.Window, text *uint16) {
-	win.Func94(gui.AsWindowPointerEvent(16385, unsafe.Pointer(text), 0))
+func setEscapeMenuText(win *gui.Window, id strman.ID) {
+	text := GetServer().S().Strings().GetStringInFile(id, escapeMenuStringsFile)
+	win.Func94(&gui.StaticTextSetText{Str: text})
 }
 
 func showEscapeSolo(menu *gui.Window) {
-	setEscapeMenuText(menu.ChildByID(9003), loadLocalizedString("SoloSaveLabel", escapeMenuStringsFile))
+	setEscapeMenuText(menu.ChildByID(9003), "SoloSaveLabel")
 	for _, id := range [...]uint{9001, 9002} {
 		menu.ChildByID(id).Show()
 	}
 	for _, id := range [...]uint{9007, 9008, 9009} {
 		menu.ChildByID(id).Hide()
 	}
-	if team := menu.ChildByID(9009); team != nil {
-		p := team.Offs()
+	if vote := menu.ChildByID(9009); vote != nil {
+		p := vote.Offs()
 		menu.ChildByID(9004).SetPos(image.Pt(int(int32(p.X)), int(int32(p.Y))))
 	}
 	Sub_413A00(1)
@@ -55,30 +57,30 @@ func showEscapeSolo(menu *gui.Window) {
 }
 
 func showEscapeMultiplayer(menu *gui.Window) {
-	setEscapeMenuText(menu.ChildByID(9003), loadLocalizedString("MultiplayerSaveLabel", escapeMenuStringsFile))
+	setEscapeMenuText(menu.ChildByID(9003), "MultiplayerSaveLabel")
 	for _, id := range [...]uint{9001, 9002} {
 		menu.ChildByID(id).Hide()
 	}
-	vote := menu.ChildByID(9007)
-	vote.Show()
-	vote.SetEnabled(true)
+	observer := menu.ChildByID(9007)
+	observer.Show()
+	observer.SetEnabled(true)
 	menu.ChildByID(9008).Show()
 
-	if team := menu.ChildByID(9009); team != nil {
-		team.Show()
-		setEscapeMenuText(team, (*uint16)(memmap.PtrOff(0x5D4594, 825772)))
-		team.SetEnabled(!noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) && uint8(GetServer().S().Teams.Count()) != 0)
-		p := team.Offs()
+	if vote := menu.ChildByID(9009); vote != nil {
+		vote.Show()
+		setEscapeMenuText(vote, "Vote")
+		vote.SetEnabled(!noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) && uint8(GetServer().S().Teams.Count()) != 0)
+		p := vote.Offs()
 		menu.ChildByID(9004).SetPos(image.Pt(int(int32(p.X)), int(int32(p.Y)+45)))
 	}
 
 	menu.SetSize(image.Pt(220, 330))
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		vote.SetEnabled(false)
+		observer.SetEnabled(false)
 		menu.ChildByID(9003).SetEnabled(false)
 	}
 	if noxflags.HasEngine(noxflags.EngineNoRendering) {
-		vote.SetEnabled(false)
+		observer.SetEnabled(false)
 		menu.ChildByID(9005).SetEnabled(false)
 		menu.ChildByID(9003).SetEnabled(false)
 	}

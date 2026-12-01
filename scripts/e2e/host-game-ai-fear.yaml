@@ -1,6 +1,6 @@
 # Nonimmune stock AI must attack first, flee after an ordinary FEAR request,
-# then resume combat after natural enchant expiry and ordinary player movement
-# back into sight. No attack input, FLEE/action/path/timer or damage is injected.
+# then resume combat after natural enchant expiry and ordinary player movement.
+# A nearby player footstep can draw attention if the monster ends facing a wall.
 # Stock non-Coop IMMUNE_FEAR NPCs must reject the spell and keep fighting.
 map-profile: arena-fortress
 steps:

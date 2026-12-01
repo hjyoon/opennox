@@ -105,6 +105,7 @@ type e2eAIFearFixture struct {
 	castFrame, appliedFrame      uint32
 	keepFrame, lastLog           uint32
 	keepPressed                  bool
+	playedReturnFootstep         bool
 	playerRoute                  []types.Pointf
 	playerRouteIndex             int
 	expiredFrame, targetWire     uint32
@@ -464,11 +465,10 @@ func (f *e2eAIFearFixture) removed() bool {
 	return true
 }
 
-// Stock placement/hostile NPC equipment, an ordinary FEAR request, and real
-// non-attack movement input after expiry are supplied. No enemy, FLEE/FIGHT
-// action, path, timer, damage, packet or rendered result is injected; the
-// target must first attack autonomously and later reacquire the player. Stock
-// non-Coop immune NPCs must instead reject FEAR and continue real combat.
+// Stock placement, an ordinary FEAR request, and non-attack movement after
+// expiry exercise autonomous combat. A normal run sound can draw a target's
+// attention if it fled against a wall. The target must pick up the player and
+// deal fresh damage through its own actions. Immune NPCs keep fighting.
 func (sc *e2eScenario) CheckAIFear(mode, name string) {
 	kind, descending, ok := e2eAIFearMode(mode)
 	if !ok {

@@ -65,6 +65,20 @@ func TestE2EAIFearRouteBounds(t *testing.T) {
 	}
 }
 
+func TestE2EAIFearRouteLeavesCloseBlindSide(t *testing.T) {
+	from, to := types.Ptf(3815.5, 3641.39), types.Ptf(3823.83, 3672.67)
+	visible := func(player, monster types.Pointf) bool {
+		return e2eAIFearInFront(player, monster, 96)
+	}
+	clear := func(a, b types.Pointf) bool {
+		return e2eWarriorLaneMissesCircle(a, b, to, 19)
+	}
+	path, ok := e2eAIFearRoute(from, to, clear, visible)
+	if !ok || len(path) == 0 || !visible(path[len(path)-1], to) {
+		t.Fatal("route stopped behind the monster")
+	}
+}
+
 func TestE2EAIFearApproachInactive(t *testing.T) {
 	for _, mode := range []string{"before expiry", "already hit"} {
 		t.Run(mode, func(t *testing.T) {

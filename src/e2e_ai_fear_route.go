@@ -5,7 +5,10 @@ import (
 	"image"
 	"math"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -21,8 +24,8 @@ func e2eAIFearRoute(from, to types.Pointf, clear, visible func(types.Pointf, typ
 			return nil, false
 		}
 	}
-	if _, walk := e2eAIFearApproach(from, to); !walk {
-		return nil, visible(from, to)
+	if _, walk := e2eAIFearApproach(from, to); !walk && visible(from, to) {
+		return nil, true
 	}
 	origin := image.Point{}
 	queue := []image.Point{origin}
@@ -58,6 +61,14 @@ func e2eAIFearRoute(from, to types.Pointf, clear, visible func(types.Pointf, typ
 	return nil, false
 }
 
+func e2eAIFearInFront(player, monster types.Pointf, facing server.Dir16) bool {
+	delta := player.Sub(monster)
+	direction := facing.Vec()
+	dot := float64(delta.X)*float64(direction.X) + float64(delta.Y)*float64(direction.Y)
+	// Allow for the walker's stopping distance at the edge of the cone.
+	return dot > 0.65*delta.Len()
+}
+
 func (f *e2eAIFearFixture) approach() (types.Pointf, bool) {
 	if !f.expired || f.hit {
 		return types.Pointf{}, false
@@ -67,21 +78,43 @@ func (f *e2eAIFearFixture) approach() (types.Pointf, bool) {
 		f.playerRouteIndex++
 	}
 	if f.playerRouteIndex >= len(f.playerRoute) {
-		if _, walk := e2eAIFearApproach(host.PosVec, target.PosVec); !walk {
+		update := target.UpdateDataMonster()
+		tracking := update.CurrentEnemy == host && update.StatusFlags.Has(object.MonStatusAlert)
+		if host.PosVec.Sub(target.PosVec).Len() <= 48 && noxServer.S().CanInteract(target, host, 0) {
+			// A monster that fled into a wall can face into the wall when
+			// FIGHT ends. Give it a nearby audible footstep from the player.
+			if !tracking && !e2eAIFearInFront(host.PosVec, target.PosVec, target.Direction1) &&
+				!f.playedReturnFootstep && update.AIStackHead().Type() == ai.ACTION_IDLE {
+				f.playedReturnFootstep = true
+				noxServer.Audio.EventObj(sound.SoundRunOnDirt, host, 0, 0)
+				e2eLog.Printf("AI FEAR PLAYER FOOTSTEP: mode=%s frame=%d position=%v", f.mode, noxServer.Frame(), host.PosVec)
+			}
 			return types.Pointf{}, false
 		}
+
 		clear := func(from, to types.Pointf) bool {
 			side := types.Ptf(-(to.Y - from.Y), to.X-from.X).Normalize().Mul(host.Shape.Circle.R + 4)
 			return e2eWarriorLaneClear(host, from, to) &&
 				e2eWarriorLaneClear(host, from.Add(side), to.Add(side)) &&
 				e2eWarriorLaneClear(host, from.Sub(side), to.Sub(side))
 		}
-		visible := func(from, to types.Pointf) bool { return noxServer.MapTraceRay(from, to, server.MapTraceFlag1) }
+		lineOfSight := func(from, to types.Pointf) bool {
+			return noxServer.MapTraceRay9(to, from)
+		}
+		inSight := func(from, to types.Pointf) bool {
+			return (tracking || e2eAIFearInFront(from, to, target.Direction1)) && lineOfSight(from, to)
+		}
 		var ok bool
-		f.playerRoute, ok = e2eAIFearRoute(host.PosVec, target.PosVec, clear, visible)
+		f.playerRoute, ok = e2eAIFearRoute(host.PosVec, target.PosVec, clear, inSight)
+		if !ok {
+			f.playerRoute, ok = e2eAIFearRoute(host.PosVec, target.PosVec, clear, lineOfSight)
+		}
 		f.playerRouteIndex = 0
-		if !ok || len(f.playerRoute) == 0 {
-			e2eError(fmt.Errorf("no independent player walking route after stock fear: %s %v->%v", f.mode, host.PosVec, target.PosVec))
+		if !ok {
+			e2eError(fmt.Errorf("no visible player walking route after stock fear: %s %v->%v angle=%d", f.mode, host.PosVec, target.PosVec, target.Direction1))
+			return types.Pointf{}, false
+		}
+		if len(f.playerRoute) == 0 {
 			return types.Pointf{}, false
 		}
 		e2eLog.Printf("AI FEAR PLAYER WALK: mode=%s after-expiry=true waypoints=%d wall/prop-clear=true attack-input=none", f.mode, len(f.playerRoute))

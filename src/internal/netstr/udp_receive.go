@@ -17,10 +17,11 @@ const (
 )
 
 type udpDatagram struct {
-	data    []byte
-	from    netip.AddrPort
-	arrived time.Time
-	replied bool
+	data      []byte
+	from      netip.AddrPort
+	arrived   time.Time
+	replied   bool
+	gameFrame bool
 }
 
 // The reader owns socket reads. Only the game loop touches deferred packets
@@ -29,10 +30,13 @@ type udpReceiver struct {
 	ready chan udpDatagram
 	stop  chan struct{}
 
-	deferred [udpQueueCap]udpDatagram
-	head     int
-	count    int
-	ended    bool
+	deferred      [udpQueueCap]udpDatagram
+	head          int
+	count         int
+	queuedFrames  int
+	ended         bool
+	lastFrame     time.Time
+	regularFrames bool
 }
 
 func (r *udpReceiver) run(pc *net.UDPConn, log *log.Logger) {
@@ -93,8 +97,63 @@ func (ns *Conn) DeferDatagram(packet udpDatagram, ok bool) {
 		return
 	}
 	packet.replied = ns.replyToQueuedPing(packet)
+	packet.gameFrame = ns.isServerFrame(packet)
+	if packet.gameFrame {
+		r.queuedFrames++
+		r.observeGameFrame(packet.arrived)
+	}
 	r.deferred[(r.head+r.count)%len(r.deferred)] = packet
 	r.count++
+}
+
+// HasQueuedGameFrame reports whether a server snapshot is waiting for the
+// joined client's usual receive and draw pass.
+func (ns *Conn) HasQueuedGameFrame() bool {
+	return ns != nil && ns.udp != nil && ns.udp.queuedFrames != 0
+}
+
+// GameFrameArrival returns the latest receipt and whether successive
+// snapshots have been arriving at roughly the ordinary 30 Hz game rate.
+func (ns *Conn) GameFrameArrival() (time.Time, bool) {
+	if ns == nil || ns.udp == nil {
+		return time.Time{}, false
+	}
+	return ns.udp.lastFrame, ns.udp.regularFrames
+}
+
+func (r *udpReceiver) observeGameFrame(arrived time.Time) {
+	gap := arrived.Sub(r.lastFrame)
+	if gap < 16*time.Millisecond {
+		return // duplicates, or a burst of already delayed frames
+	}
+	r.regularFrames = gap >= 25*time.Millisecond && gap <= 42*time.Millisecond
+	r.lastFrame = arrived
+}
+
+func (ns *Conn) isServerFrame(packet udpDatagram) bool {
+	b := packet.data
+	if ns.id <= 0 || ns.ind != 0 || packet.from != ns.addr || len(b) < 6 || isExtensionPacket(b) {
+		return false
+	}
+	var key byte
+	if ns.g.Xor {
+		key = ns.xorKey
+	}
+	if b[0]^key != 0 {
+		return false
+	}
+	// The original send poll prefixes a world update with its server frame
+	// number. A timestamp alone is also used during joining or map transfer.
+	var update int
+	switch netmsg.Op(b[2] ^ key) {
+	case netmsg.MSG_TIMESTAMP:
+		update = 5
+	case netmsg.MSG_FULL_TIMESTAMP:
+		update = 7
+	default:
+		return false
+	}
+	return len(b) > update+6 && netmsg.Op(b[update]^key) == netmsg.MSG_UPDATE_STREAM
 }
 
 func (ns *Conn) replyToQueuedPing(packet udpDatagram) bool {
@@ -125,6 +184,9 @@ func (r *udpReceiver) read(poll bool) (udpDatagram, bool) {
 		r.deferred[r.head] = udpDatagram{}
 		r.head = (r.head + 1) % len(r.deferred)
 		r.count--
+		if packet.gameFrame {
+			r.queuedFrames--
+		}
 		return packet, true
 	}
 	var packet udpDatagram
@@ -146,6 +208,9 @@ func (ns *Conn) readDatagram(poll bool) (udpDatagram, bool, error) {
 	if ns.udp != nil {
 		packet, ok := ns.udp.read(poll)
 		if ok {
+			if !packet.gameFrame && ns.isServerFrame(packet) {
+				ns.udp.observeGameFrame(packet.arrived)
+			}
 			if ns.g.Debug {
 				ns.g.Log.Printf("recv %s -> %s [%d]\n%x", packet.from, ns.pc.LocalAddr(), len(packet.data), packet.data)
 			}

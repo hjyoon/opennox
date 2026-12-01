@@ -200,3 +200,21 @@ func TestMainloopFrameLimitJoinedClientKeepsItsDeadline(t *testing.T) {
 		t.Fatal("disconnecting must discard the joined game deadline")
 	}
 }
+
+func TestJoinedFrameWaitWindow(t *testing.T) {
+	frameAge := 10 * time.Millisecond
+	target := joinedFrameInterval - frameAge
+	minGap := target - joinedFrameAdvance
+	if from, until := joinedFrameWaitWindow(target, frameAge, 0, false); from != minGap || until != target {
+		t.Fatalf("ordinary input window = [%s, %s], want [%s, %s]", from, until, minGap, target)
+	}
+	if from, until := joinedFrameWaitWindow(target, frameAge, frameAge, true); from != minGap || until != target+joinedSnapshotGrace {
+		t.Fatalf("regular snapshot wait = [%s, %s], want [%s, %s]", from, until, minGap, target+joinedSnapshotGrace)
+	}
+	if _, until := joinedFrameWaitWindow(target, frameAge, 0, true); until != target+joinedFrameAdvance {
+		t.Fatalf("maximum snapshot wait = %s, want %s", until, target+joinedFrameAdvance)
+	}
+	if _, until := joinedFrameWaitWindow(target, frameAge, 2*joinedFrameInterval, true); until != target {
+		t.Fatalf("delayed snapshot shortened the fallback wait to %s, want %s", until, target)
+	}
+}

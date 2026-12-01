@@ -84,6 +84,13 @@ func nox_game_exit_xxx2() {
 
 const joinedFrameInterval = time.Second / 30
 
+const (
+	joinedFrameAdvance  = joinedFrameInterval / 4
+	joinedInputPoll     = 2 * time.Millisecond
+	joinedInputAdvance  = joinedFrameInterval / 2
+	joinedSnapshotGrace = 4 * time.Millisecond
+)
+
 func joinedClientPacingActive() bool {
 	const playing = noxflags.GameClient | noxflags.GameFlag29
 	return noxflags.GetGame()&(playing|noxflags.GameHost) == playing &&
@@ -97,6 +104,7 @@ func (c *Client) prepareFrameLimit() {
 		return
 	}
 	now := platform.Ticks()
+	c.joinedFrameStart = now
 	// Carry small timer overruns into the next frame. Rebase after a missed
 	// interval so a long stall does not cause a run of catch-up frames.
 	if c.joinedFrameDeadline == 0 || now >= c.joinedFrameDeadline+joinedFrameInterval {
@@ -105,12 +113,102 @@ func (c *Client) prepareFrameLimit() {
 	c.joinedFrameDeadline += joinedFrameInterval
 }
 
+func (c *Client) canAdvanceJoinedFrame() bool {
+	if c.Client == nil || c.Inp == nil || c.GUI == nil || c.Conn == nil ||
+		gameGetPlayState() != 3 || nox_client_gui_flag_815132 != 0 || c.mapsend.Downloading() ||
+		noxflags.HasGame(noxflags.GameFlag4|noxflags.GamePause) ||
+		noxflags.HasEngine(noxflags.EngineReplayRead|noxflags.EngineReplayWrite) || env.IsE2EVirtualTime() {
+		return false
+	}
+	modal := c.GUI.StackHead()
+	return c.GUI.Focused() == nil && c.GUI.Captured() == nil &&
+		(modal == nil || modal == c.guiFPS.win)
+}
+
+func joinedFrameWaitWindow(target, frameAge, snapshotAge time.Duration, regular bool) (earliest, deadline time.Duration) {
+	minGap := joinedFrameInterval - joinedFrameAdvance - frameAge
+	if !regular {
+		return max(target-joinedFrameAdvance, minGap), target
+	}
+	// Give the next snapshot time to arrive before drawing the old one
+	// again. Bound this wait so a stalled stream keeps drawing.
+	next := joinedFrameInterval + joinedSnapshotGrace - snapshotAge
+	return minGap, min(joinedFrameInterval+joinedFrameAdvance-frameAge, max(joinedFrameInterval-frameAge, next))
+}
+
+func (c *Client) waitForJoinedFrame() {
+	c.joinedSnapshotDeadline = time.Time{}
+	now := platform.Ticks()
+	target := c.joinedFrameDeadline - now
+	if !c.canAdvanceJoinedFrame() {
+		c.srv.LoopSleep(target)
+		return
+	}
+	wall := time.Now()
+	arrived, regular := c.Conn.GameFrameArrival()
+	snapshotAge := wall.Sub(arrived)
+	regular = regular && snapshotAge < 2*joinedFrameInterval
+	frameAge := now - c.joinedFrameStart
+	earliest, target := joinedFrameWaitWindow(target, frameAge, snapshotAge, regular)
+	snapshotReadyAt := wall.Add(earliest)
+	if regular {
+		earliest = joinedFrameInterval - joinedInputAdvance - frameAge
+		defer func() {
+			c.joinedFrameDeadline = platform.Ticks()
+		}()
+	}
+	if target <= 0 || earliest >= target {
+		c.srv.LoopSleep(target)
+		return
+	}
+	deadline := wall.Add(target)
+	c.srv.LoopSleep(earliest)
+	for {
+		dt := time.Until(deadline)
+		if dt <= 0 {
+			return
+		}
+		if !joinedClientPacingActive() || !c.canAdvanceJoinedFrame() {
+			c.srv.LoopSleep(dt)
+			return
+		}
+		// Wake the regular frame once. Its input sequence, wire encoding and
+		// game callbacks still run in their ordinary order on the main thread.
+		if c.Conn.HasQueuedGameFrame() && !time.Now().Before(snapshotReadyAt) {
+			return
+		}
+		if c.Inp.PollPendingControls() || !mainloopContinue {
+			if regular {
+				// Start sending input now. Give the pending server tick a
+				// chance to reach this same frame's receive and draw pass.
+				c.joinedSnapshotDeadline = deadline
+			}
+			return
+		}
+		c.srv.LoopSleep(min(time.Until(deadline), joinedInputPoll))
+	}
+}
+
+func (c *Client) waitForJoinedSnapshot() {
+	deadline := c.joinedSnapshotDeadline
+	c.joinedSnapshotDeadline = time.Time{}
+	if !useFrameLimit || deadline.IsZero() || !mainloopContinue || !c.canAdvanceJoinedFrame() ||
+		c.Conn.HasQueuedGameFrame() {
+		return
+	}
+	if dt := time.Until(deadline); dt > 0 {
+		c.srv.WaitForGameFrame(dt)
+		c.joinedFrameStart = platform.Ticks()
+		c.joinedFrameDeadline = c.joinedFrameStart + joinedFrameInterval
+	}
+}
+
 func (c *Client) mainloopFrameLimit() {
 	if !useFrameLimit {
 		return
 	}
 	if c.joinedFrameDeadline != 0 && joinedClientPacingActive() {
-		c.srv.LoopSleep(c.joinedFrameDeadline - platform.Ticks())
+		c.waitForJoinedFrame()
 		return
 	}
 	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameClient) && !noxflags.HasEngine(noxflags.EngineNoRendering) && noxflags.HasGame(noxflags.GameFlag29) {
@@ -146,6 +244,7 @@ func (c *Client) mainloop_43E290(exitPath bool) {
 	mainloopContinue = true
 	continueMenuOrHost = true
 	c.joinedFrameDeadline = 0
+	c.joinedSnapshotDeadline = time.Time{}
 	c.srv.mainloopInit()
 
 	// XXX

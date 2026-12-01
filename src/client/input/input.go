@@ -24,6 +24,7 @@ type Handler struct {
 	inputSeq           uint
 	nox_input_seq      uint
 	nox_input_seq_prev uint
+	pendingControl     bool
 	onQuit             []func()
 }
 
@@ -224,10 +225,14 @@ func (h *Handler) InputEvent(ev seat.InputEvent) {
 		h.m.MouseMove(ev)
 	case *seat.MouseButtonEvent:
 		h.m.MouseButton(ev)
+		h.pendingControl = true
 	case *seat.MouseWheelEvent:
 		h.m.MouseWheel(ev)
+		h.pendingControl = true
 	case *seat.KeyboardEvent:
+		queued := len(h.k.keyboardEventQueue)
 		h.k.Keyboard(ev)
+		h.pendingControl = h.pendingControl || len(h.k.keyboardEventQueue) > queued
 	case *seat.TextEditEvent:
 		h.k.TextEdit(ev)
 	case *seat.TextInputEvent:
@@ -255,6 +260,13 @@ func (h *Handler) Reset() {
 	h.m.noxResetMouseBuffer(h.nox_input_seq)
 }
 
+// PollPendingControls collects seat events without applying them or advancing
+// the input sequence. Button, key and wheel events can wake a gameplay frame.
+func (h *Handler) PollPendingControls() bool {
+	h.inp.InputTick()
+	return h.pendingControl
+}
+
 func (h *Handler) Tick() {
 	// poll events
 	h.inp.InputTick()
@@ -265,5 +277,6 @@ func (h *Handler) Tick() {
 	if h.k.nox_xxx_getKeyFromKeyboard_430710(h.nox_input_seq) {
 		h.nox_input_seq_prev = h.nox_input_seq
 	}
+	h.pendingControl = false
 	h.nox_input_seq++
 }

@@ -185,3 +185,78 @@ func TestUDPFrameWaitPreservesFIFOWhenBacklogFills(t *testing.T) {
 		t.Fatalf("queued payloads = %x, want %x", received, want)
 	}
 }
+
+func TestQueuedGameFrameTracksOnlyServerSnapshots(t *testing.T) {
+	local, remote, other := connectedPingSocket(t), connectedPingSocket(t), connectedPingSocket(t)
+	g := NewStreams(nil)
+	var received [][]byte
+	c := g.newStreamAt(0, 1, &Options{OnReceive: func(_ netlib.StreamID, data []byte) int {
+		received = append(received, slices.Clone(data))
+		return len(data)
+	}})
+	c.pc = local
+	c.addr = remote.LocalAddr().(*net.UDPAddr).AddrPort()
+	c.xorKey = 0x5b
+	c.seqRecv = 37
+	t.Cleanup(func() { _ = c.Close() })
+
+	short := []byte{0, 37, byte(netmsg.MSG_TIMESTAMP), 1, 0}
+	full := []byte{0, 37, byte(netmsg.MSG_FULL_TIMESTAMP), 2, 0, 1, 0}
+	withUpdate := func(header []byte) []byte {
+		return append(slices.Clone(header), byte(netmsg.MSG_UPDATE_STREAM), 1, 2, 0, 3, 0, 0, 0, 0, 0)
+	}
+	queue := func(sender *net.UDPConn, data []byte) {
+		t.Helper()
+		wire := slices.Clone(data)
+		netCrypt(c.xorKey, wire)
+		if _, err := sender.WriteToUDP(wire, local.LocalAddr().(*net.UDPAddr)); err != nil {
+			t.Fatal(err)
+		}
+		c.DeferDatagram(receiveDuringFrameWait(t, c), true)
+	}
+	queue(remote, short)
+	queue(remote, append(slices.Clone(full), byte(netmsg.MSG_UPDATE_STREAM)))
+	queue(other, withUpdate(short))
+	if c.HasQueuedGameFrame() {
+		t.Fatal("timestamp-only, truncated or foreign traffic marked a game frame")
+	}
+	shortFrame, fullFrame := withUpdate(short), withUpdate(full)
+	queue(remote, shortFrame)
+	queue(remote, fullFrame)
+	if !c.HasQueuedGameFrame() || len(received) != 0 {
+		t.Fatal("queued snapshots were not signaled or already dispatched")
+	}
+	for i := 0; i < 4; i++ {
+		c.recvLoop(RecvJustOne)
+	}
+	if !c.HasQueuedGameFrame() {
+		t.Fatal("the last snapshot is still queued")
+	}
+	c.recvLoop(RecvJustOne)
+	if c.HasQueuedGameFrame() || len(received) != 4 ||
+		!bytes.Equal(received[2], shortFrame[2:]) || !bytes.Equal(received[3], fullFrame[2:]) {
+		t.Fatalf("normal dispatch did not drain queued snapshots in order: %x", received)
+	}
+}
+
+func TestServerSnapshotCadenceIgnoresBurstsAndDetectsSlowHosts(t *testing.T) {
+	var r udpReceiver
+	now := time.Now()
+	r.observeGameFrame(now)
+	if r.regularFrames {
+		t.Fatal("one snapshot is insufficient to infer a cadence")
+	}
+	now = now.Add(33 * time.Millisecond)
+	r.observeGameFrame(now)
+	if !r.regularFrames {
+		t.Fatal("normal 30 Hz snapshots did not enable frame alignment")
+	}
+	r.observeGameFrame(now.Add(time.Millisecond))
+	if r.lastFrame != now || !r.regularFrames {
+		t.Fatal("a burst changed the cadence")
+	}
+	r.observeGameFrame(now.Add(67 * time.Millisecond))
+	if r.regularFrames {
+		t.Fatal("a slower server must keep ordinary client pacing")
+	}
+}

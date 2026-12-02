@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"encoding/binary"
 	"image"
 	"unsafe"
 
@@ -23,14 +24,17 @@ var (
 )
 
 type floorFrameCache struct {
-	cells  [4]int32
-	valid  bool
-	active bool
-	stamps []floorStampSpan
-	pixels []byte
+	cells          [4]int32
+	valid          bool
+	complete       bool
+	active         bool
+	previousRaster []byte
+	stamps         []floorStampSpan
+	pixels         []byte
 }
 
 type floorStampSpan struct{ start, end int }
+type floorPartRun struct{ first, end int }
 
 func Get_nox_xxx_tileDraw_4815E0() unsafe.Pointer             { return floorDrawIDs.texturedTile }
 func Get_nox_xxx_drawTexEdgesProbably_481900() unsafe.Pointer { return floorDrawIDs.texturedEdge }
@@ -62,11 +66,13 @@ func drawFloorEdges(pos *image.Point, edges *tileListNativeNode411350) {
 
 func drawFloorCellPart(pos *image.Point, tileIndex uint16, variation int32, edges *tileListNativeNode411350) {
 	if uint32(tileIndex) >= floorTileStorage.count {
+		floorCache.complete = false
 		return
 	}
 	tile := &floorTileStorage.definitions[tileIndex]
 	index := int(variation) + int(tile.Field46)
 	if tile.Data32 == nil || index < 0 {
+		floorCache.complete = false
 		return
 	}
 	handle := floorDrawImageAt(tile.Data32, index)
@@ -74,7 +80,9 @@ func drawFloorCellPart(pos *image.Point, tileIndex uint16, variation int32, edge
 	case nil:
 		return
 	case Get_nox_xxx_tileDraw_4815E0():
-		drawTexturedFloorTile(pos, handle)
+		if !drawTexturedFloorTile(pos, handle) {
+			floorCache.complete = false
+		}
 	case Get_sub_481770():
 		drawSolidFloorTile(pos, tileIndex)
 	default:
@@ -93,6 +101,19 @@ func drawFloorCell(cell *worldTileCell411160, x, y int32) {
 		pos := image.Pt(int(x+23), int(y))
 		drawFloorCellPart(&pos, uint16(cell.Value1), cell.Field2, cell.List5)
 	}
+}
+
+func drawFloorColumns(left, right, row int32) {
+	y := floorGridStep*row - 11
+	for x := left; x < right; x++ {
+		drawFloorCell(mapgenFloorCellState(x, row), floorGridStep*x-11, y)
+	}
+}
+
+func setFloorOrigin(left, top int32) {
+	legacyWords.dword_5d4594_3798828, legacyWords.dword_5d4594_3798832 = legacyUint32(left), legacyUint32(top)
+	legacyWords.dword_5d4594_3798820 = legacyUint32(floorGridStep*left - 11)
+	legacyWords.dword_5d4594_3798824 = legacyUint32(floorGridStep*top - 11)
 }
 
 func floorVisibleCells(vp *noxrender.Viewport, width, height, capacity int32) (left, top, right, bottom int32) {
@@ -145,19 +166,101 @@ func Nox_xxx_tileDrawImpl_4826A0(vp *noxrender.Viewport) {
 	if left < 0 || top < 0 || left >= right || top >= bottom {
 		return
 	}
-	legacyWords.dword_5d4594_3798828, legacyWords.dword_5d4594_3798832 = legacyUint32(left), legacyUint32(top)
-	legacyWords.dword_5d4594_3798820 = legacyUint32(floorGridStep*left - 11)
-	legacyWords.dword_5d4594_3798824 = legacyUint32(floorGridStep*top - 11)
+	setFloorOrigin(left, top)
+	floorCache.complete = true
 	for y := top; y < bottom; y++ {
-		for x := left; x < right; x++ {
-			drawFloorCell(mapgenFloorCellState(x, y), floorGridStep*x-11, floorGridStep*y-11)
-		}
+		drawFloorColumns(left, right, y)
 	}
-	return
 }
 
-// BeginFloorFrame fills the terrain cache when the covered cells or floor
-// resources change. The existing draw origin remains valid within those cells.
+// Copy the painted diamonds in the overlap to their new screen-relative
+// positions. Gaps keep their previous screen-relative pixels, as in a redraw.
+func retainFloorOverlap(buf []byte, stride int, cells, old [4]int32, stepX, stepY int32) {
+	floorCache.previousRaster = append(floorCache.previousRaster[:0], buf...)
+	previous := floorCache.previousRaster
+	left, top, right, bottom := cells[0], cells[1], cells[2], cells[3]
+	keepLeft, keepRight := max(left, old[0]), min(right, old[2])
+	keepTop, keepBottom := max(top, old[1]), min(bottom, old[3])
+	x := int(keepLeft-left) * floorGridStep * 2
+	dx, dy := int(stepX)*floorGridStep*2, int(stepY)*floorGridStep*stride
+	halfRows := floorGridStep / 2
+	tables := memmap.Slice(0x973CE0, 0)
+	var rowStarts [floorGridStep]int
+	for row := range rowStarts {
+		rowStarts[row] = int(binary.LittleEndian.Uint32(tables[floorTileRowTableBytes+4*row:])) * 2
+	}
+	var storage [worldTileCapacity]floorPartRun
+	for row := top; row < bottom; row++ {
+		previousRow := row - 1
+		if row == top {
+			previousRow = bottom - 1 // The lower diamond wraps to the first scanlines.
+		}
+		for half, rowB := range [2]int32{previousRow, row} {
+			runs := storage[:0]
+			first := -1
+			for col := keepLeft; col < keepRight; col++ {
+				a := row >= keepTop && row < keepBottom && mapgenFloorCellState(col, row).Flag&1 != 0
+				b := rowB >= keepTop && rowB < keepBottom && mapgenFloorCellState(col, rowB).Flag&2 != 0
+				// Each scanline alternates the two diamond parts, B then A.
+				for part, painted := range [2]bool{b, a} {
+					index := 2*int(col-keepLeft) + part
+					if painted && first < 0 {
+						first = index
+					} else if !painted && first >= 0 {
+						runs = append(runs, floorPartRun{first: first, end: index})
+						first = -1
+					}
+				}
+			}
+			if first >= 0 {
+				runs = append(runs, floorPartRun{first: first, end: 2 * int(keepRight-keepLeft)})
+			}
+			for line := range halfRows {
+				rowOffset := (int(row-top)*floorGridStep + half*halfRows + line) * stride
+				oldOffset := floorBufferIndex(rowOffset+dy, len(buf)) + dx
+				starts := [2]int{x + rowStarts[(1-half)*halfRows+line], x + halfRows*2 + rowStarts[half*halfRows+line]}
+				for _, run := range runs {
+					first := starts[run.first%2] + (run.first/2)*floorGridStep*2
+					end := starts[run.end%2] + (run.end/2)*floorGridStep*2
+					copy(buf[rowOffset+first:rowOffset+end], previous[oldOffset+first:oldOffset+end])
+				}
+			}
+		}
+	}
+}
+
+func scrollFloorFrame(cells [4]int32) bool {
+	old := floorCache.cells
+	left, top, right, bottom := cells[0], cells[1], cells[2], cells[3]
+	stepX, stepY := left-old[0], top-old[1]
+	if !floorCache.complete || stepX < -1 || stepX > 1 || stepY < -1 || stepY > 1 ||
+		right-old[2] != stepX || bottom-old[3] != stepY || left >= right || top >= bottom ||
+		(floorTileDraw != Get_nox_xxx_tileDraw_4815E0() && floorTileDraw != Get_sub_481770()) ||
+		(floorEdgeDraw != nil && floorEdgeDraw != Get_nox_xxx_drawNoEdges_4818F0() && floorEdgeDraw != Get_nox_xxx_drawTexEdgesProbably_481900()) {
+		return false
+	}
+	width, height := int32(clientDisplayStorageNative.tileWidth), int32(clientDisplayStorageNative.tileHeight)
+	stride := int(clientDisplayStorageNative.tileStride)
+	buf := floorTileBuffer()
+	if width != floorGridStep*(right-left+1) || height != floorGridStep*(bottom-top) ||
+		stride != int(width)*2 || len(buf) != stride*int(height) || memmap.Uint8(0x973F18, 7696) != 1 {
+		return false
+	}
+	retainFloorOverlap(buf, stride, cells, old, stepX, stepY)
+	setFloorOrigin(left, top)
+	Sub_481410()
+	for row := top; row < bottom; row++ {
+		if row < old[1] || row >= old[3] {
+			drawFloorColumns(left, right, row)
+			continue
+		}
+		drawFloorColumns(left, min(right, old[0]), row)
+		drawFloorColumns(max(left, old[2]), right, row)
+	}
+	return true
+}
+
+// BeginFloorFrame reuses the covered terrain and fills newly visible cells.
 func BeginFloorFrame(vp *noxrender.Viewport) {
 	if vp == nil || worldOwnerStorage.tile_coordinates == nil || floorTileBufferStart == nil {
 		Set_dword_5d4594_1193188(0)
@@ -165,14 +268,15 @@ func BeginFloorFrame(vp *noxrender.Viewport) {
 	}
 	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.tileColumns), int32(clientDisplayStorageNative.tileRows), worldTileCapacity411160())
 	cells := [4]int32{left, top, right, bottom}
-	if floorCache.valid && floorCache.cells == cells && Get_dword_5d4594_1193188() == 0 {
+	reuse := floorCache.valid && Get_dword_5d4594_1193188() == 0
+	if reuse && floorCache.cells == cells {
 		Sub_481410()
-	} else {
+	} else if !reuse || !scrollFloorFrame(cells) {
 		Nox_xxx_tileDrawImpl_4826A0(vp)
 		Set_dword_5d4594_1193188(0)
-		floorCache.cells = cells
-		floorCache.valid = left >= 0 && top >= 0 && left < right && top < bottom
 	}
+	floorCache.cells = cells
+	floorCache.valid = left >= 0 && top >= 0 && left < right && top < bottom
 	floorCache.active = floorCache.valid
 }
 

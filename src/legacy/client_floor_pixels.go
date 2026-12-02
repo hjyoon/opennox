@@ -102,11 +102,11 @@ func floorTileRow(tables []byte, base, row int, shift uint8) (offset int, pixels
 	return offset, pixels
 }
 
-func drawTexturedFloorTile(pos *image.Point, handle noxrender.ImageHandle) {
+func drawTexturedFloorTile(pos *image.Point, handle noxrender.ImageHandle) bool {
 	buffer := floorTileBuffer()
 	pixels := floorImagePixels(handle)
 	if len(buffer) == 0 || len(pixels) == 0 {
-		return
+		return false
 	}
 	shift := memmap.Uint8(0x973F18, 7696)
 	base := floorTileBase(int32(pos.X), int32(pos.Y), shift)
@@ -115,11 +115,12 @@ func drawTexturedFloorTile(pos *image.Point, handle noxrender.ImageHandle) {
 		offset, count := floorTileRow(tables, base, row, shift)
 		size := int(count) << shift
 		if size < 0 || size > len(pixels) {
-			return
+			return false
 		}
 		copyFloorSpan(buffer, offset, pixels[:size])
 		pixels = pixels[size:]
 	}
+	return true
 }
 
 func drawSolidFloorTile(pos *image.Point, tileIndex uint16) {

@@ -160,6 +160,10 @@ func joinedClientPacingActive() bool {
 		!noxflags.HasEngine(noxflags.EngineNoRendering) && nox_client_isConnected()
 }
 
+func (c *Client) usesJoinedFramePacing() bool {
+	return useFrameLimit && c.joinedFrameDeadline != 0 && joinedClientPacingActive()
+}
+
 func (c *Client) prepareFrameLimit() {
 	c.srv.SetRateLimit(30)
 	if localHostPacingActive() {
@@ -263,7 +267,7 @@ func (c *Client) mainloopFrameLimit() {
 	if !useFrameLimit {
 		return
 	}
-	if c.joinedFrameDeadline != 0 && joinedClientPacingActive() {
+	if c.usesJoinedFramePacing() {
 		c.waitForJoinedFrame()
 		return
 	}
@@ -322,7 +326,9 @@ mainloop:
 		if timing != nil {
 			timing.current = frameTimingStages{started: time.Now()}
 		}
-		c.srv.mainloopPre(c.usesLocalHostPacing())
+		// Paced play already services loop hooks and UDP between frames.
+		readyOnly := c.usesLocalHostPacing() || c.usesJoinedFramePacing() && c.canAdvanceJoinedFrame()
+		c.srv.mainloopPre(readyOnly)
 
 		if c.mapsend.Downloading() {
 			if timing != nil {

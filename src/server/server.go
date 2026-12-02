@@ -287,8 +287,31 @@ func (s *Server) QueueInLoop(ctx context.Context, fnc func()) {
 	}
 }
 
+const loopHookBudget = time.Millisecond
+
 func (s *Server) RunLoopHooks() {
-	s.LoopSleep(time.Millisecond)
+	s.LoopSleep(loopHookBudget)
+}
+
+// RunReadyLoopHooks handles pending work at the start of a paced frame. The
+// limiter already services hooks and UDP while waiting for that frame.
+func (s *Server) RunReadyLoopHooks() {
+	deadline := time.Now().Add(loopHookBudget)
+	network := !env.IsE2EVirtualTime()
+	for {
+		stream := s.loopStream(network)
+		select {
+		case fnc := <-s.loopHooks:
+			fnc()
+		case packet, ok := <-stream.DatagramsWhileWaiting():
+			stream.DeferDatagram(packet, ok)
+		default:
+			return
+		}
+		if !time.Now().Before(deadline) {
+			return
+		}
+	}
 }
 
 func (s *Server) LoopSleep(dt time.Duration) {
@@ -315,10 +338,7 @@ func (s *Server) loopSleep(dt time.Duration, hooks <-chan func()) {
 			return
 		default:
 		}
-		var stream *netstr.Conn
-		if network && s.NetStr != nil && !noxflags.HasEngine(noxflags.EngineReplayRead) {
-			stream = s.NetStr.Host()
-		}
+		stream := s.loopStream(network)
 		select {
 		case <-tm.C:
 			return
@@ -328,6 +348,13 @@ func (s *Server) loopSleep(dt time.Duration, hooks <-chan func()) {
 			stream.DeferDatagram(packet, ok)
 		}
 	}
+}
+
+func (s *Server) loopStream(network bool) *netstr.Conn {
+	if network && s.NetStr != nil && !noxflags.HasEngine(noxflags.EngineReplayRead) {
+		return s.NetStr.Host()
+	}
+	return nil
 }
 
 func (s *Server) SetRateLimit(fps int) {

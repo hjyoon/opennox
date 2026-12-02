@@ -322,7 +322,7 @@ mainloop:
 		if timing != nil {
 			timing.current = frameTimingStages{started: time.Now()}
 		}
-		c.srv.mainloopPre()
+		c.srv.mainloopPre(c.usesLocalHostPacing())
 
 		if c.mapsend.Downloading() {
 			if timing != nil {
@@ -427,12 +427,16 @@ func (s *Server) mainloopInit() {
 	*memmap.PtrUint32(0x5D4594, 816400) = s.SecToFrames(60)
 }
 
-func (s *Server) mainloopPre() {
+func (s *Server) mainloopPre(readyOnly bool) {
 	cntMainloop.Inc()
 	if mainloopHook != nil {
 		mainloopHook()
 	}
-	s.RunLoopHooks()
+	if readyOnly {
+		s.RunReadyLoopHooks()
+	} else {
+		s.RunLoopHooks()
+	}
 }
 
 func (s *Server) MainLoop() error {
@@ -467,7 +471,7 @@ func (s *Server) MainLoop() error {
 	// Console exit and the normal server shutdown path clear this flag too.
 	// The dedicated loop must honor it just like the client-host loop does.
 	for mainloopContinue && !mainloopStopError {
-		s.mainloopPre()
+		s.mainloopPre(false)
 
 		s.SetRateLimit(30)
 		if !s.Update() {

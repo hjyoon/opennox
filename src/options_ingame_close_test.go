@@ -19,6 +19,7 @@ import (
 	"golang.org/x/image/font/gofont/goregular"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/client/seat/headless"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
@@ -104,6 +105,8 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		}
 		noxflags.SetGame(noxflags.GameFlag29 | noxflags.GameClient)
 		gameSetPlayState(3)
+		light := noxrender.RGB{R: 83, G: 107, B: 139}
+		c.r.Data().SetLightColor(light)
 		root.Show()
 		writeSentinel()
 		control := root.ChildByID(guiIDMenuExt)
@@ -116,6 +119,9 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		}
 		if noxPixBuffer.img.Size() != initial || sc.ScreenSize() != initial || c.videoGetGameMode() != initial || root.GetFlags().IsHidden() {
 			t.Fatal("the new canvas and window must be active while Options is open")
+		}
+		if got := c.r.Data().GetLightColor(); got != light {
+			t.Fatalf("current scene lighting after resize = %+v, want %+v", got, light)
 		}
 		data, err := os.ReadFile("nox.cfg")
 		if err != nil {

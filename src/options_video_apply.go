@@ -41,6 +41,12 @@ func (c *Client) applyPendingGameVideoMode() error {
 	if mode == previousMode && mode == previousSize {
 		return nil
 	}
+	// The render reset restores the default light, while the map still
+	// caches the camera's current lighting zone.
+	lightColor := c.r.Data().GetLightColor()
+	defer func() {
+		c.r.Data().SetLightColor(lightColor)
+	}()
 	cut := nox_video_getCutSize()
 	mouse := c.Inp.GetMousePos()
 	options := c.GUI.ChildByID(300)

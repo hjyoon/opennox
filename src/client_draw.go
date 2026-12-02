@@ -355,23 +355,18 @@ func (c *Client) sub_4C5500(vp *noxrender.Viewport) {
 }
 
 func (c *Client) nox_client_queueWallsDraw(vp *noxrender.Viewport, xmin, ymin int) { // nox_xxx_drawAllMB_475810_draw_C
-	xmax := xmin + int(vp.Size.X)/common.GridStep + 2
-	ymax := ymin + int(vp.Size.Y)/common.GridStep + 4
-	for y := ymin; y <= ymax; y++ {
-		for x := xmin; x <= xmax; x++ {
-			wl := c.srv.Walls.GetWallAtGrid(image.Point{X: x, Y: y})
-			if wl == nil {
-				continue
-			}
-			if c.srv.Walls.DefByInd(int(wl.Tile1)).Flags32&4 == 0 {
-				if wl.Flags4.Has(wall.FlagFront) {
-					c.FrontWalls = append(c.FrontWalls, wl)
-				} else {
-					c.BackWalls = append(c.BackWalls, wl)
-				}
-			}
+	xend := xmin + vp.Size.X/common.GridStep + 3
+	yend := ymin + vp.Size.Y/common.GridStep + 5
+	c.srv.Walls.EachMapWallInGridRect(image.Rect(xmin, ymin, xend, yend), func(wl *server.Wall) {
+		if c.srv.Walls.DefByInd(int(wl.Tile1)).Flags32&4 != 0 {
+			return
 		}
-	}
+		if wl.Flags4.Has(wall.FlagFront) {
+			c.FrontWalls = append(c.FrontWalls, wl)
+		} else {
+			c.BackWalls = append(c.BackWalls, wl)
+		}
+	})
 }
 
 func (c *Client) nox_client_drawBackWalls(vp *noxrender.Viewport) {

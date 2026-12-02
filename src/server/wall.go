@@ -314,6 +314,32 @@ func (s *serverWalls) IndexByY(y int) *Wall {
 	return s.indexY[y]
 }
 
+// EachMapWallInGridRect visits the walls selected by GetWallAtGrid in row
+// order. The rectangle's maximum coordinates are exclusive.
+func (s *serverWalls) EachMapWallInGridRect(r image.Rectangle, fnc func(*Wall)) {
+	r = r.Intersect(image.Rect(0, 0, WallGridSize, WallGridSize))
+	for y := r.Min.Y; y < r.Max.Y; y++ {
+		it := s.indexY[y]
+		for it != nil && int(it.X5) < r.Min.X {
+			it = it.NextByY24
+		}
+		for it != nil && int(it.X5) < r.Max.X {
+			x := it.X5
+			var w *Wall
+			// Equal coordinates are appended to the row in creation order.
+			// GetWallAtGrid selects the newest wall that passes its flags.
+			for ; it != nil && it.X5 == x; it = it.NextByY24 {
+				if !it.Flags4.HasAny(wall.FlagDoor | wall.FlagBroken) {
+					w = it
+				}
+			}
+			if w != nil && (int(x)+y)&1 == 0 {
+				fnc(w)
+			}
+		}
+	}
+}
+
 func (s *serverWalls) EachWallXxx(fnc func(it *Wall) bool) {
 	var next *Wall
 	for it := s.head; it != nil; it = next {
@@ -529,21 +555,12 @@ func (s *serverWalls) deleteByPos(pos image.Point) (*Wall, bool) {
 	return wl, true
 }
 
-func (s *serverWalls) findByY(pos image.Point) (cur, prev *Wall) {
-	for it := s.indexY[pos.Y]; it != nil; it = it.NextByY24 {
-		if it.X5 == byte(pos.X) && it.Y6 == byte(pos.Y) {
-			return it, prev
+func (s *serverWalls) deleteByY(w *Wall) {
+	for link := &s.indexY[w.Y6]; *link != nil; link = &(*link).NextByY24 {
+		if *link == w {
+			*link = w.NextByY24
+			return
 		}
-		prev = it
-	}
-	return nil, prev
-}
-
-func (s *serverWalls) deleteByY(pos image.Point, wl *Wall) {
-	if _, prev := s.findByY(pos); prev != nil {
-		prev.NextByY24 = wl.NextByY24
-	} else {
-		s.indexY[pos.Y] = wl.NextByY24
 	}
 }
 
@@ -571,7 +588,7 @@ func (s *serverWalls) DeleteAtGrid(pos image.Point) {
 		return
 	}
 	s.delete(wl)
-	s.deleteByY(pos, wl)
+	s.deleteByY(wl)
 	wl.Next20 = s.freeList
 	s.freeList = wl
 }

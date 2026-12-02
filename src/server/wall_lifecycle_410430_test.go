@@ -4,8 +4,11 @@ import (
 	"fmt"
 	"image"
 	"math"
+	"slices"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -126,4 +129,54 @@ func TestWallLifecycle410430KeepsGlobalAndMinimapIndices(t *testing.T) {
 		})
 	}
 	permute(nil, []int{0, 1, 2, 3})
+}
+
+func TestMapWallRectMatchesGridLookup(t *testing.T) {
+	s := wallLifecycleFixture410430(t)
+	pos := image.Pt(2, 2)
+	older := s.CreateAtGrid(pos)
+	older.Flags4 = wall.FlagDoor
+	newer := s.CreateAtGrid(pos)
+	s.CreateAtGrid(image.Pt(3, 2)) // the legacy lookup skips odd cells
+	s.CreateAtGrid(image.Pt(4, 2))
+
+	check := func() {
+		t.Helper()
+		for _, bounds := range []image.Rectangle{
+			image.Rect(-2, -2, 7, 6),
+			image.Rect(2, 2, 4, 3),
+			image.Rect(4, 2, 6, 6),
+			image.Rect(256, 2, 262, 6),
+		} {
+			var want, got []*Wall
+			for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+				for x := bounds.Min.X; x < bounds.Max.X; x++ {
+					if w := s.GetWallAtGrid(image.Pt(x, y)); w != nil {
+						want = append(want, w)
+					}
+				}
+			}
+			s.EachMapWallInGridRect(bounds, func(w *Wall) {
+				got = append(got, w)
+			})
+			if !slices.Equal(got, want) {
+				t.Fatalf("row traversal of %v = %v, want %v", bounds, got, want)
+			}
+		}
+	}
+	check()
+	older.Flags4 = 0
+	check()
+	newer.Flags4 |= wall.FlagBroken
+	check()
+	s.DeleteAtGrid(pos)
+	check()
+	if got := s.CreateAtGrid(image.Pt(4, 4)); got != newer {
+		t.Fatalf("reused wall = %p, want %p", got, newer)
+	}
+	check()
+	s.Reset()
+	check()
+	s.CreateAtGrid(image.Pt(4, 4))
+	check()
 }

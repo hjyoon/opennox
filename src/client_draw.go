@@ -1008,6 +1008,11 @@ func (c *Client) sub_4C52E0(points []image.Point) {
 	}
 }
 
+func (c *Client) ClipWallSegment(from, to image.Point, left, right int) (int, int, bool) {
+	visible := c.Sub4C42A0(from, to, &left, &right) != 0
+	return left, right, visible
+}
+
 func (c *Client) Sub4C42A0(a1, a2 image.Point, a3 *int, a4 *int) int32 {
 	v4 := a1.Y
 	v5 := a2.Y

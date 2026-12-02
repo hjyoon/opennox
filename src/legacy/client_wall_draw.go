@@ -102,9 +102,8 @@ func clientWallClipEndpoints(offset uintptr, x, y int32) (image.Point, image.Poi
 }
 
 func clientWallClipSegment(from, to image.Point, left, right int32) (int32, int32, bool) {
-	l, r := int(left), int(right)
-	result := GetClient().Sub4C42A0(from, to, &l, &r)
-	return int32(l), int32(r), result != 0
+	l, r, visible := GetClient().ClipWallSegment(from, to, int(left), int(right))
+	return int32(l), int32(r), visible
 }
 
 func clientWallClipSpan(shape, spriteShape, x, y, screenWidth int32) (left, right, sprite int32, visible bool) {

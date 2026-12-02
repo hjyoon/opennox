@@ -48,9 +48,9 @@ func drawObjectWallVisible4C4770(vp *noxrender.Viewport, dr *client.Drawable, wo
 		from[1] += 2
 		to[1] += 2
 	}
-	clipped, cutoff := 0, int(clientDisplayStorageNative.width)
-	return client.Sub4C42A0(image.Pt(int(from[0]), int(from[1])), image.Pt(int(to[0]), int(to[1])),
-		&clipped, &cutoff) != 0
+	_, _, visible := client.ClipWallSegment(image.Pt(int(from[0]), int(from[1])), image.Pt(int(to[0]), int(to[1])),
+		0, int(clientDisplayStorageNative.width))
+	return visible
 }
 
 func drawObjectLight4C4770(dr *client.Drawable) *[9]byte {

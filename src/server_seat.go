@@ -52,6 +52,10 @@ func (c *Client) sub_43C060() bool {
 	return true
 }
 
+func (c *Client) ClipWallSegment(from, to image.Point, left, right int) (int, int, bool) {
+	panic("unreachable")
+}
+
 func (c *Client) Sub4C42A0(a1, a2 image.Point, a3 *int, a4 *int) int32 {
 	panic("unreachable")
 }

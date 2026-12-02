@@ -268,6 +268,7 @@ type worldTileCell411160 struct {
 }
 
 func tileAllocNative410F60() int32 {
+	floorCache.valid = false
 	cap := worldTileCapacity411160()
 	head := worldTileCalloc411160(uintptr(cap), unsafe.Sizeof(unsafe.Pointer(nil)))
 	*(*unsafe.Pointer)(worldTileHeadCell411160()) = head
@@ -284,6 +285,7 @@ func tileAllocNative410F60() int32 {
 	return 1
 }
 func tileFreeNative410FC0() {
+	floorCache.valid = false
 	for i := int32(0); i < worldTileCapacity411160(); i++ {
 		head := *(*unsafe.Pointer)(worldTileHeadCell411160())
 		row := *(*unsafe.Pointer)(unsafe.Add(head, uintptr(i)*unsafe.Sizeof(unsafe.Pointer(nil))))

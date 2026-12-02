@@ -858,12 +858,8 @@ func (c *Client) nox_xxx_tileDrawMB_481C20(vp *noxrender.Viewport) {
 		nox_client_texturedFloors_154956 = nox_client_texturedFloors2_154960
 		nox_xxx_tileSetDrawFn_481420()
 	}
-	// The original incremental redraw routines still encode tile records as
-	// 44-byte/32-bit-pointer blobs. Redrawing the visible cache through the
-	// native-layout implementation keeps the result portable on 32/64-bit
-	// AMD and ARM targets while those two optimizations are reconstructed.
-	legacy.Nox_xxx_tileDrawImpl_4826A0(vp)
-	legacy.Set_dword_5d4594_1193188(0)
+	legacy.BeginFloorFrame(vp)
+	defer legacy.EndFloorFrame()
 	if nox_client_texturedFloors_154956 {
 		c.nox_xxx_tileDrawMB_481C20_C_textured(vp, dp)
 	} else {

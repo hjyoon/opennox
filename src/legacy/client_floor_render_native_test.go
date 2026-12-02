@@ -20,6 +20,37 @@ func TestFloorSpansPreserveOffsetsAcrossBufferWrap(t *testing.T) {
 	}
 }
 
+func TestFloorFrameRestoresWrappedAndOverlappingObjectPixels(t *testing.T) {
+	previous, start, end := floorCache, floorTileBufferStart, floorTileBufferEnd
+	t.Cleanup(func() {
+		floorCache, floorTileBufferStart, floorTileBufferEnd = previous, start, end
+	})
+	want := []byte{1, 2, 3, 4, 5, 6, 7, 8}
+	buffer, free := alloc.MakeHigh(want, len(want))
+	t.Cleanup(free)
+	copy(buffer, want)
+	p := unsafe.Pointer(&buffer[0])
+	Set_nox_video_tileBuf_ptr_3798796(p)
+	Set_nox_video_tileBuf_end_3798844(unsafe.Add(p, len(buffer)))
+	floorCache.active, floorCache.valid = true, true
+
+	copyFloorStamp(buffer, 6, []byte{11, 12, 13, 14})
+	copyFloorStamp(buffer, 1, []byte{21, 22, 23})
+	if drawn := []byte{13, 21, 22, 23, 5, 6, 11, 12}; !bytes.Equal(buffer, drawn) {
+		t.Fatalf("object pixels = %v, want %v", buffer, drawn)
+	}
+	EndFloorFrame()
+	if !floorCache.valid || floorCache.active || len(floorCache.stamps) != 0 || len(floorCache.pixels) != 0 || !bytes.Equal(buffer, want) {
+		t.Fatalf("terrain after restoring the frame = %v, want %v", buffer, want)
+	}
+
+	Set_nox_video_tileBuf_ptr_3798796(nil)
+	Set_nox_video_tileBuf_end_3798844(nil)
+	if floorCache.valid || floorTileBuffer() != nil {
+		t.Fatal("releasing the floor buffer should invalidate the cache")
+	}
+}
+
 func TestFloorBufferUsesNativeRangeUntilRelease(t *testing.T) {
 	buffer, free := alloc.MakeHigh([]byte{1, 2, 3, 4}, 4)
 	defer free()

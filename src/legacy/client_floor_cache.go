@@ -19,7 +19,18 @@ var (
 	floorForeignEdgeDraw func(unsafe.Pointer, *image.Point, *tileListNativeNode411350)
 	floorTileDraw        = Get_nox_xxx_tileDraw_4815E0()
 	floorEdgeDraw        = Get_nox_xxx_drawTexEdgesProbably_481900()
+	floorCache           floorFrameCache
 )
+
+type floorFrameCache struct {
+	cells  [4]int32
+	valid  bool
+	active bool
+	stamps []floorStampSpan
+	pixels []byte
+}
+
+type floorStampSpan struct{ start, end int }
 
 func Get_nox_xxx_tileDraw_4815E0() unsafe.Pointer             { return floorDrawIDs.texturedTile }
 func Get_nox_xxx_drawTexEdgesProbably_481900() unsafe.Pointer { return floorDrawIDs.texturedEdge }
@@ -27,10 +38,12 @@ func Get_nox_xxx_drawNoEdges_4818F0() unsafe.Pointer          { return floorDraw
 func Get_sub_481770() unsafe.Pointer                          { return floorDrawIDs.solidTile }
 
 func Set_func_587000_154940(draw unsafe.Pointer) {
+	floorCache.valid = false
 	floorTileDraw = draw
 }
 
 func Set_func_587000_154944(draw unsafe.Pointer) {
+	floorCache.valid = false
 	floorEdgeDraw = draw
 }
 
@@ -119,6 +132,7 @@ func Nox_xxx_tileCheckRedrawMB_482570(vp *noxrender.Viewport) int {
 }
 
 func Nox_xxx_tileDrawImpl_4826A0(vp *noxrender.Viewport) {
+	floorCache.valid = false
 	if vp == nil || worldOwnerStorage.tile_coordinates == nil {
 		return
 	}
@@ -142,7 +156,44 @@ func Nox_xxx_tileDrawImpl_4826A0(vp *noxrender.Viewport) {
 	return
 }
 
+// BeginFloorFrame fills the terrain cache when the covered cells or floor
+// resources change. The existing draw origin remains valid within those cells.
+func BeginFloorFrame(vp *noxrender.Viewport) {
+	if vp == nil || worldOwnerStorage.tile_coordinates == nil || floorTileBufferStart == nil {
+		Set_dword_5d4594_1193188(0)
+		return
+	}
+	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.tileColumns), int32(clientDisplayStorageNative.tileRows), worldTileCapacity411160())
+	cells := [4]int32{left, top, right, bottom}
+	if floorCache.valid && floorCache.cells == cells && Get_dword_5d4594_1193188() == 0 {
+		Sub_481410()
+	} else {
+		Nox_xxx_tileDrawImpl_4826A0(vp)
+		Set_dword_5d4594_1193188(0)
+		floorCache.cells = cells
+		floorCache.valid = left >= 0 && top >= 0 && left < right && top < bottom
+	}
+	floorCache.active = floorCache.valid
+}
+
+// EndFloorFrame removes the object pixels temporarily drawn into the terrain
+// buffer. Reverse order restores the original pixels even where objects overlap.
+func EndFloorFrame() {
+	if len(floorCache.stamps) > 0 {
+		buf := floorTileBuffer()
+		for i := len(floorCache.stamps) - 1; i >= 0; i-- {
+			span := floorCache.stamps[i]
+			start := len(floorCache.pixels) - (span.end - span.start)
+			copy(buf[span.start:span.end], floorCache.pixels[start:])
+			floorCache.pixels = floorCache.pixels[:start]
+		}
+		floorCache.stamps = floorCache.stamps[:0]
+	}
+	floorCache.active = false
+}
+
 func Nox_xxx_tileDrawMB_481C20_A(vp *noxrender.Viewport, world int) {
+	floorCache.valid = false
 	if worldOwnerStorage.tile_coordinates == nil {
 		return
 	}
@@ -202,6 +253,7 @@ func Nox_xxx_tileDrawMB_481C20_A(vp *noxrender.Viewport, world int) {
 }
 
 func Nox_xxx_tileDrawMB_481C20_B(vp *noxrender.Viewport, world int) {
+	floorCache.valid = false
 	if worldOwnerStorage.tile_coordinates == nil {
 		return
 	}

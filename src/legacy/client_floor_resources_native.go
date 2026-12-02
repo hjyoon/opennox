@@ -89,6 +89,7 @@ func readFloorTileImages(f *binfile.MemFile, scratch []byte) int {
 		return 0
 	}
 	tiles.definitions[index].Data32 = unsafe.Pointer(images)
+	floorCache.valid = false
 	if debug {
 		fmt.Fprintf(os.Stderr, "[things-floor] images=%p\n[things-floor] done index=%d\n", images, index)
 	}
@@ -129,6 +130,7 @@ func readFloorEdgeImages(f *binfile.MemFile, scratch []byte) int {
 		return 0
 	}
 	clientDisplayStorageNative.edgeImages[index] = unsafe.Pointer(images)
+	floorCache.valid = false
 	*memmap.PtrUint32(0x85B3FC, 28676+60*uintptr(index)) = 0
 	return 1
 }
@@ -145,6 +147,7 @@ func Nox_xxx_tile_486060() {
 }
 
 func freeFloorTileImages() {
+	floorCache.valid = false
 	tiles := floorTileStorage
 	count := min(int(tiles.count), len(tiles.definitions))
 	for i := range count {
@@ -161,6 +164,7 @@ func Sub_485CF0() {
 }
 
 func freeFloorEdgeImages() {
+	floorCache.valid = false
 	count := min(int(int32(*thingEdgeCountCell411850())), len(clientDisplayStorageNative.edgeImages))
 	for i := range count {
 		images := thingEdgeImageCell411850(uint32(i))

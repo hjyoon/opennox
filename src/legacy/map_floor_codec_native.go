@@ -249,6 +249,9 @@ func mapRWFloorGrid(cf *cryptfile.CryptFile, region *[8]int32) error {
 		return fmt.Errorf("unsupported floor map version %d", version)
 	}
 	grid := liveFloorMapGrid()
+	if cf.ReadOnly() {
+		floorCache.valid = false
+	}
 	if version == floorMapDenseVersion {
 		return floorMapV3(cf, grid, region)
 	}

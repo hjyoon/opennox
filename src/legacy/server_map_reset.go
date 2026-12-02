@@ -49,6 +49,7 @@ func resetMapPolygonStorage() *mapAngleRemap {
 }
 
 func Nox_xxx_mapSwitchLevel_4D12E0_tileFree() {
+	floorCache.valid = false
 	count := int(worldTileCapacity411160())
 	rows := unsafe.Slice((**worldTileCell411160)(worldOwnerStorage.tile_coordinates), count)
 	for column := range count {

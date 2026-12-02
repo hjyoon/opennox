@@ -18,10 +18,14 @@ const (
 var floorTileBufferStart, floorTileBufferEnd unsafe.Pointer
 
 func Set_nox_video_tileBuf_ptr_3798796(start unsafe.Pointer) {
+	floorCache = floorFrameCache{}
 	floorTileBufferStart = start
 }
 
 func Set_nox_video_tileBuf_end_3798844(end unsafe.Pointer) {
+	if end != floorTileBufferEnd {
+		floorCache = floorFrameCache{}
+	}
 	floorTileBufferEnd = end
 }
 
@@ -49,6 +53,25 @@ func copyFloorSpan(buffer []byte, offset int, source []byte) {
 	for len(source) != 0 {
 		count := copy(buffer[index:], source)
 		source = source[count:]
+		index = 0
+	}
+}
+
+func copyFloorStamp(buffer []byte, offset int, source []byte) {
+	if !floorCache.active {
+		floorCache.valid = false
+		copyFloorSpan(buffer, offset, source)
+		return
+	}
+	index := floorBufferIndex(offset, len(buffer))
+	for len(source) > 0 {
+		width := min(len(source), len(buffer)-index)
+		end := index + width
+		dst := buffer[index:end]
+		floorCache.stamps = append(floorCache.stamps, floorStampSpan{start: index, end: end})
+		floorCache.pixels = append(floorCache.pixels, dst...)
+		copy(dst, source[:width])
+		source = source[width:]
 		index = 0
 	}
 }
@@ -254,7 +277,7 @@ func Sub_476AE0(_ *noxrender.Viewport, dr *client.Drawable) {
 				if size > len(runs) {
 					return
 				}
-				copyFloorSpan(buffer, dst, runs[:size])
+				copyFloorStamp(buffer, dst, runs[:size])
 				runs = runs[size:]
 				dst += size
 			}

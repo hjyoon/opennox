@@ -63,11 +63,16 @@ func applyMapgenFloorBrush(x, y int32, brush *mapgenFloorBrush, layer, merge int
 		if brush != nil {
 			edge, edgeVariation = int32(brush.edgeID), int32(brush.edgeVariation)
 		}
-		return applyMapgenSubtile(uint32(*baseTile), head, tile, variation, edge, edgeVariation, merge)
+		changed := applyMapgenSubtile(uint32(*baseTile), head, tile, variation, edge, edgeVariation, merge)
+		if changed != 0 {
+			floorCache.valid = false
+		}
+		return changed
 	}
 	if *baseTile == tile && *baseVariation == variation {
 		return 0
 	}
+	floorCache.valid = false
 	*baseTile, *baseVariation = tile, variation
 	if tile == 255 {
 		freeFloorSubtiles(head)

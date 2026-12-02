@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
-	"sort"
+	"slices"
 
 	"github.com/icza/bitio"
 )
@@ -37,7 +37,7 @@ var distTable = [][2]int{
 	{6, 0x40},
 }
 
-var initialInd = [][2]int{
+var initialInd = [16][2]int{
 	{0x02, 0x00},
 	{0x03, 0x04},
 	{0x03, 0x0C},
@@ -56,61 +56,49 @@ var initialInd = [][2]int{
 	{0x05, 0xF4},
 }
 
+var initialSymbols = func() [symbols]int {
+	var order [symbols]int
+	for i := range 16 {
+		order[i] = 0x100 + i
+	}
+	copy(order[16:], []int{0, 0x20, 0x30, 0xff})
+	pos := 20
+	for sym := 1; sym < symbols; sym++ {
+		if sym == 0x20 || sym == 0x30 || sym == 0xff || (sym >= 0x100 && sym <= 0x10f) {
+			continue
+		}
+		order[pos] = sym
+		pos++
+	}
+	return order
+}()
+
 type Reader struct {
 	br   *bitio.Reader
 	buf  bytes.Buffer
 	sym  [symbols]int
-	ind  [symbols][2]int
+	ind  [16][2]int
 	cnt  [symbols]int
-	win  [windowSize]int
+	win  [windowSize]byte
 	wpos uint
 	err  error
 }
 
 func NewReader(r io.Reader) *Reader {
-	rd := &Reader{
-		br: bitio.NewReader(r),
-	}
-	rd.buildInitial()
-	return rd
-}
-
-func (r *Reader) buildInitial() {
-	copy(r.ind[:], initialInd)
-	seen := map[int]struct{}{
-		0: {}, 0x20: {}, 0x30: {}, 0xff: {},
-	}
-	pos := 0
-	for ; pos < 16; pos++ {
-		r.sym[pos] = pos + 0x100
-		seen[r.sym[pos]] = struct{}{}
-	}
-	r.sym[pos] = 0
-	pos++
-	r.sym[pos] = 0x20
-	pos++
-	r.sym[pos] = 0x30
-	pos++
-	r.sym[pos] = 0xff
-	pos++
-	for i := 1; i <= 0x111; i++ {
-		if _, ok := seen[i]; !ok {
-			r.sym[pos] = i
-			pos++
-		}
+	return &Reader{
+		br:  bitio.NewReader(r),
+		sym: initialSymbols,
+		ind: initialInd,
 	}
 }
 
 func (r *Reader) rebuild() {
-	huff := make([]int, symbols)
-	for i := range huff {
-		huff[i] = i
+	for i := range r.sym {
+		r.sym[i] = i
 	}
-	sort.Slice(huff, func(i, j int) bool {
-		x1, x2 := huff[i], huff[j]
-		return ((r.cnt[x2]<<16)+x2)-((r.cnt[x1]<<16)+x1) < 0
+	slices.SortFunc(r.sym[:], func(x1, x2 int) int {
+		return ((r.cnt[x2] << 16) + x2) - ((r.cnt[x1] << 16) + x1)
 	})
-	copy(r.sym[:], huff)
 }
 
 func (r *Reader) readBits(n byte) (uint64, error) {
@@ -142,8 +130,9 @@ func (r *Reader) decodeMore() {
 		sym := r.sym[ind]
 		r.cnt[sym]++
 		if sym < 0x100 {
-			r.buf.WriteByte(byte(sym))
-			r.win[r.wpos%windowSize] = sym
+			value := byte(sym)
+			r.buf.WriteByte(value)
+			r.win[r.wpos%windowSize] = value
 			r.wpos++
 			continue
 		}
@@ -205,9 +194,9 @@ func (r *Reader) decodeMore() {
 		dist := (uint64(offs) << 9) + b
 		ind = uint64(r.wpos) - dist
 		for i := uint64(0); i < leng; i++ {
-			sym = r.win[(ind+i)%windowSize]
-			r.buf.WriteByte(byte(sym))
-			r.win[r.wpos%windowSize] = sym
+			value := r.win[(ind+i)%windowSize]
+			r.buf.WriteByte(value)
+			r.win[r.wpos%windowSize] = value
 			r.wpos++
 		}
 	}

@@ -292,9 +292,9 @@ func (f *File) readAll() error {
 	return nil
 }
 
-func (seg *Segment) open() (io.Reader, error) {
+func (seg *Segment) load() ([]byte, error) {
 	if seg.data != nil {
-		return bytes.NewReader(seg.data), nil
+		return seg.data, nil
 	}
 	f := seg.f
 	_, err := f.bag.Seek(int64(seg.BagOffset), io.SeekStart)
@@ -312,21 +312,20 @@ func (seg *Segment) open() (io.Reader, error) {
 		return nil, err
 	}
 	seg.data = data
-	return bytes.NewReader(data), nil
+	return data, nil
 }
 
 func (img *ImageRec) open() (io.Reader, error) {
-	r, err := img.s.open()
+	data, err := img.s.load()
 	if err != nil {
 		return nil, err
 	}
-	if img.Offset > 0 {
-		_, err := io.CopyN(io.Discard, r, int64(img.Offset))
-		if err != nil {
-			return nil, err
-		}
+	start := uint64(img.Offset)
+	if start > uint64(len(data)) {
+		return nil, io.EOF
 	}
-	return io.LimitReader(r, int64(img.Size)), nil
+	end := min(start+uint64(img.Size), uint64(len(data)))
+	return bytes.NewReader(data[start:end]), nil
 }
 
 func (img *ImageRec) Raw() ([]byte, error) {

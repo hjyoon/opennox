@@ -17,6 +17,7 @@ func Sub_4C3390() int {
 	display := clientDisplayStorageNative
 	root := GetClient().Cli().GUI.NewWindowRaw(nil, gui.StatusEnabled|gui.StatusImage,
 		int(display.width-50), int(display.height/2-100), 50, 50, nil)
+	root.AnchorToCanvas(gui.CanvasEnd, gui.CanvasCenter)
 	storeGUIWindowReference(&voteOverlayRoot, root)
 	windowFieldImage(root, unsafe.Pointer(icon), 1)
 	if root != nil {

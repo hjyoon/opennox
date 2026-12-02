@@ -16,10 +16,13 @@ import (
 	"github.com/opennox/libs/cfg"
 	"github.com/opennox/libs/env"
 	"github.com/spf13/viper"
+	"golang.org/x/image/font/gofont/goregular"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/seat/headless"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
 
 // Configuration/API fixture, not queued GUI input. A generated window layout
@@ -27,7 +30,7 @@ import (
 // No replacement constructor, option handler or video-mode hook is installed.
 // Every case runs in a fresh subprocess and writes only its temporary cwd.
 func TestOptionsInGameClose(t *testing.T) {
-	for _, phase := range []string{"ingame-save", "ingame-cancel", "ingame-hidden", "ingame-e2e"} {
+	for _, phase := range []string{"ingame-save", "ingame-cancel", "ingame-hidden", "ingame-e2e", "ingame-live-resolution"} {
 		t.Run(phase, func(t *testing.T) {
 			runOptionsConfigChild(t, t.TempDir(), phase, 0)
 		})
@@ -87,6 +90,45 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		if err := os.WriteFile("nox.cfg", []byte(sentinel), 0o600); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if phase == "ingame-live-resolution" {
+		handles.InitHigh()
+		t.Cleanup(handles.Release)
+		for _, name := range []string{"default", "large", "number", "small"} {
+			if err := os.WriteFile(name+".ttf", goregular.TTF, 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := c.gameResetVideoMode(false, true); err != nil {
+			t.Fatal(err)
+		}
+		noxflags.SetGame(noxflags.GameFlag29 | noxflags.GameClient)
+		gameSetPlayState(3)
+		root.Show()
+		writeSentinel()
+		control := root.ChildByID(guiIDMenuExt)
+		root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(control.C())})
+		if c.pendingGameVideoMode != initial || noxPixBuffer.img.Size() != openedSize {
+			t.Fatal("selection did not queue the resize for the frame boundary")
+		}
+		if err := c.applyPendingGameVideoMode(); err != nil {
+			t.Fatal(err)
+		}
+		if noxPixBuffer.img.Size() != initial || sc.ScreenSize() != initial || c.videoGetGameMode() != initial || root.GetFlags().IsHidden() {
+			t.Fatal("the new canvas and window must be active while Options is open")
+		}
+		data, err := os.ReadFile("nox.cfg")
+		if err != nil {
+			t.Fatal(err)
+		}
+		file, err := cfg.Parse(bytes.NewReader(data))
+		if err != nil || len(file.Sections) != 2 {
+			t.Fatalf("invalid live resolution configuration: %v", err)
+		}
+		if got, ok := file.Sections[0].Get("VideoMode"); !ok || got != "640 480 16" {
+			t.Fatalf("saved VideoMode = %q, want 640 480 16", got)
+		}
+		return
 	}
 	if phase == "ingame-save" {
 		// Do not change the selected radio: Close must keep the opened size,

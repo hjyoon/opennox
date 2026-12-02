@@ -104,6 +104,13 @@ func createClientBriefing() *gui.Window {
 	}
 	panel.SetParent(outer)
 	panel.SetPos(image.Pt(int(x), int(y)))
+	outer.OnCanvasResize(func(_, size image.Point) {
+		pos := size.Sub(image.Pt(640, 480)).Div(2)
+		*memmap.PtrInt32(0x5D4594, 831284) = int32(pos.X)
+		*memmap.PtrInt32(0x5D4594, 831288) = int32(pos.Y)
+		outer.SetSize(size)
+		panel.SetPos(pos)
+	})
 	setBriefingDraw(legacyWindowChildByID(panel, 1010))
 	loadBriefingResources()
 	return outer

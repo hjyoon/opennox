@@ -90,19 +90,34 @@ func nox_video_setMenuOptions(root *gui.Window) {
 		}
 		id := uint(guiIDMenuExt + i)
 		if res == mode {
-			root.ChildByID(id).Func94(gui.AsWindowEvent(0x4008, 1, 0))
+			root.ChildByID(id).Func94(gui.AsWindowEvent(0x4008, 0, 0))
+			storeOptionsResolution(mode)
 			return
 		}
 	}
 }
 
+func storeOptionsResolution(res image.Point) {
+	guiOptionsRes = res
+	if viper.GetInt(configVideoWidth) == res.X && viper.GetInt(configVideoHeight) == res.Y {
+		return
+	}
+	viper.Set(configVideoWidth, res.X)
+	viper.Set(configVideoHeight, res.Y)
+	writeConfigLater()
+}
+
 func nox_gui_menu_proc_ext(id int) int {
 	opts := getResolutionOptions()
 	if id >= guiIDMenuExt && id < guiIDMenuExt+len(opts) {
-		guiOptionsRes = opts[id-guiIDMenuExt]
-		viper.Set(configVideoWidth, guiOptionsRes.X)
-		viper.Set(configVideoHeight, guiOptionsRes.Y)
-		writeConfigLater()
+		res := opts[id-guiIDMenuExt]
+		if res != (image.Point{}) {
+			if noxClient.canApplyGameVideoMode() {
+				noxClient.pendingGameVideoMode = res
+			} else {
+				storeOptionsResolution(res)
+			}
+		}
 	}
 	clientPlaySoundSpecial(sound.SoundShellClick, 100)
 	return 1

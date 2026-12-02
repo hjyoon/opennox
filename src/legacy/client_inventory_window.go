@@ -67,6 +67,10 @@ func newInventoryWindow() *gui.Window {
 	}
 	setInventoryCallbacks(root, abi.root, nil, drawBlankInventoryWindow, nil)
 	hover := g.NewWindowRaw(root, 8, 0, 224, width, 40, nil)
+	root.OnCanvasResize(func(_, size image.Point) {
+		resizeClientOverlayViewport(1049732, size)
+		hover.SetSize(image.Pt(size.X, 40))
+	})
 	setInventoryCallbacks(hover, abi.hover,
 		func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(0) },
 		drawBlankInventoryWindow,
@@ -111,6 +115,7 @@ func newInventoryWindow() *gui.Window {
 	if hud == nil {
 		return nil
 	}
+	hud.AnchorToCanvas(gui.CanvasStart, gui.CanvasEnd)
 	setInventoryCallbacks(hud, abi.hud, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return gui.RawEventResp(inventoryFramePointerEvent(ev.EventCode()))
 	}, drawInventoryHUD, nil)

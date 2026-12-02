@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"image"
 	"strconv"
 	"unsafe"
 
@@ -94,6 +95,8 @@ func Nox_xxx_guiHealthManaInit_4714E0() int {
 	if root == nil {
 		return 0
 	}
+	root.AnchorToCanvas(gui.CanvasEnd, gui.CanvasEnd)
+	root.OnCanvasResize(func(_, size image.Point) { resizeClientOverlayViewport(1091908, size) })
 	root.DrawData().SetBackgroundImage(clientHealthManaImages[0])
 	newMeterBottle(root, 6, 2, "CurePoisonSlotTT")
 	assignMeterPotion(2, 1091384, 1091380, state.curePotion)

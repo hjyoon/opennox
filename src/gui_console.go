@@ -197,6 +197,17 @@ func (c *guiConsole) Init(sz image.Point) *gui.Window {
 	drawData.Style = gui.StyleEntryField
 	c.input = legacy.Nox_gui_newEntryField_488500(c.root, 16393, 0, int(memmap.Int32(0x5D4594, 833708))-20, int(memmap.Int32(0x5D4594, 833704)), 20, drawData, inpData)
 	c.input.SetFunc93(c.inputProc)
+	root, list, entry := c.root, c.scrollbox, c.input
+	root.OnCanvasResize(func(_, canvas image.Point) {
+		size := image.Pt(canvas.X-1, canvas.Y/2)
+		*memmap.PtrInt32(0x5D4594, 833704) = int32(size.X)
+		*memmap.PtrInt32(0x5D4594, 833708) = int32(size.Y)
+		root.SetSize(size)
+		list.SetSize(image.Pt(size.X, size.Y-20))
+		entry.SetPos(image.Pt(0, size.Y-20))
+		entry.SetSize(image.Pt(size.X, 20))
+		(*gui.EntryFieldData)(entry.WidgetData).Field_1042 = int16(size.X)
+	})
 	c.wantsPass = false
 	c.password = ""
 	return c.root

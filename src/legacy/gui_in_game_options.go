@@ -162,6 +162,8 @@ func Nox_game_initOptionsInGame_4ADAD0() int {
 	left := (int(clientDisplayStorageNative.width) - root.Size().X) / 2
 	root.SetPos(image.Pt(int(int32(left)), 0))
 	back.SetPos(image.Pt(int(int32(left)), 0))
+	root.AnchorToCanvas(gui.CanvasCenter, gui.CanvasStart)
+	back.AnchorToCanvas(gui.CanvasCenter, gui.CanvasStart)
 	root.ChildByID(371).Show()
 	root.Hide()
 	back.Hide()

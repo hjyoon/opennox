@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"image"
 	"unsafe"
 
 	"github.com/opennox/libs/common"
@@ -28,12 +29,16 @@ func nox_xxx_wndLoadQuitMenu_445790() int {
 	}, nil)
 	sz := win.Size()
 	win.DrawData().SetBackgroundColor(nox_color_black_2650656)
-	win.Off.X = int(nox_win_width-sz.X) / 2
-	win.EndPos.X = win.Off.X + sz.X
-	if nox_win_height > 768 {
-		win.Off.Y = (nox_win_height - sz.Y - nox_win_height/3) / 2
-		win.EndPos.Y = win.Off.Y + sz.Y
+	defaultY := win.Offs().Y
+	layout := func(_, canvas image.Point) {
+		y := defaultY
+		if canvas.Y > 768 {
+			y = (canvas.Y - sz.Y - canvas.Y/3) / 2
+		}
+		win.SetPos(image.Pt((canvas.X-sz.X)/2, y))
 	}
+	layout(image.Point{}, videoGetWindowSize())
+	win.OnCanvasResize(layout)
 	legacy.Sub_445C40()
 	dword_5d4594_825752 = 0
 	dword_5d4594_825768 = 0

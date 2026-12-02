@@ -47,6 +47,7 @@ func createClientGestureWindow() *gui.Window {
 	}
 	display := clientDisplayStorageNative
 	win := GetClient().Cli().GUI.NewWindowRaw(nil, gui.StatusBelow, int((display.width-100)/2), int((display.height-100)/2), 1, 1, nil)
+	win.AnchorToCanvas(gui.CanvasCenter, gui.CanvasCenter)
 	if win != nil {
 		win.SetFunc93(nil)
 		if clientGestureDrawC != nil {

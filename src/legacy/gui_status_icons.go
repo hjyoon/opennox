@@ -21,6 +21,7 @@ func clientStatusIcon(slot **gui.Window, name string, imageSlot uintptr, aboveCe
 	*memmap.PtrPtr(0x5D4594, imageSlot) = unsafe.Pointer(icon)
 	display := clientDisplayStorageNative
 	win := GetClient().Cli().GUI.NewWindowRaw(nil, 136, int(display.width-50), int(display.height/2-aboveCenter), 50, 50, nil)
+	win.AnchorToCanvas(gui.CanvasEnd, gui.CanvasCenter)
 	windowFieldImage(win, unsafe.Pointer(icon), 1)
 	*slot = win
 	if win != nil {

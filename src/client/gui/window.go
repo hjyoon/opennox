@@ -79,7 +79,8 @@ type windowExt struct {
 	Draw    WindowDrawFunc
 	Tooltip WindowTooltipFunc
 
-	initializer unsafe.Pointer
+	initializer  unsafe.Pointer
+	canvasResize []func(previous, current image.Point)
 
 	cleanups          []func()
 	cleanupRunning    bool

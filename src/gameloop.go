@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"image"
 	"image/color"
 	"os"
 	"path/filepath"
@@ -410,6 +411,7 @@ func (c *Client) mainloop_43E290(exitPath bool) {
 	c.joinedDrawStarted = 0
 	c.joinedDrawDeadline = time.Time{}
 	c.joinedPresentation = joinedPresentationPacing{}
+	c.pendingGameVideoMode = image.Point{}
 	timing := c.frameTiming
 	if timing != nil {
 		timing.reset()
@@ -469,6 +471,11 @@ mainloop:
 		}
 		c.prepareFrameLimit()
 		c.processInput()
+		if err := c.applyPendingGameVideoMode(); err != nil {
+			videoLog.Printf("cannot restore game resolution: %v", err)
+			mainloopStopError = true
+			goto MAINLOOP_EXIT
+		}
 		c.nox_game_cdMaybeSwitchState_413800()
 
 		if timing != nil {

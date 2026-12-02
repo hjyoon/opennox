@@ -39,6 +39,7 @@ func (c *guiFPS) initGuiFPS(r *noxrender.NoxRender, g *gui.GUI) int {
 		return c.guiDrawFPS(r, win, draw)
 	})
 	c.win.SetPos(image.Pt(121, videoGetWindowSize().Y-c.win.Size().Y-5))
+	c.win.AnchorToCanvas(gui.CanvasStart, gui.CanvasEnd)
 	c.font = r.Fonts.FontByName("numbers")
 	c.sub_4706C0(0)
 	return 1

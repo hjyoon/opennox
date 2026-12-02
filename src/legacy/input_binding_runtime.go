@@ -356,6 +356,7 @@ func Sub_4C4220() { gameInputBindings.destroy() }
 func Sub_4C3500() int {
 	root := Nox_new_window_from_file("yesno.wnd", nil)
 	root.SetPos(image.Pt(int((clientDisplayStorageNative.width-320)/2), int((clientDisplayStorageNative.height-240)/2)))
+	root.AnchorToCanvas(gui.CanvasCenter, gui.CanvasCenter)
 	root.Hide()
 	return bool2int(root != nil)
 }
@@ -378,6 +379,7 @@ func Sub_4C3760() int {
 	p.setMouseButtons()
 	width := clientDisplayStorageNative.width
 	root.SetPos(image.Pt(int((width-int32(root.Size().X))/2), 0))
+	root.AnchorToCanvas(gui.CanvasCenter, gui.CanvasStart)
 	prompt := root.ChildByID(980)
 	p.prompt = prompt
 	if prompt == nil {
@@ -388,6 +390,7 @@ func Sub_4C3760() int {
 	prompt.SetFunc93C(inputBindingIDs.gameCapture)
 	prompt.Hide()
 	prompt.SetPos(image.Pt(int((width-int32(prompt.Size().X))/2), int(int32(prompt.Offs().Y))))
+	prompt.AnchorToCanvas(gui.CanvasCenter, gui.CanvasStart)
 	back := root.ChildByID(932)
 	// GAME.EXE 4C3A30 sets the in-game button caption from WindowDir:Back.
 	back.DrawData().SetTextUTF16(loadLocalizedString("WindowDir:Back", p.source))

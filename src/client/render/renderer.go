@@ -143,13 +143,7 @@ func (r *Renderer) present(img *noximage.Image16, timing *PresentationTiming, be
 		// no dimensions and would otherwise produce a zero-height viewport.
 		sz = r.backbuf.Size()
 	}
-	view := r.setViewport(float32(sz.X) / float32(sz.Y))
-	if r.view != view {
-		r.view = view
-		for _, fnc := range r.onResize {
-			fnc(view)
-		}
-	}
+	view := r.UpdateViewport(sz)
 	if img != nil {
 		if img.Stride != sz.X {
 			// Subimages share their parent's stride. Copy visible rows, not
@@ -218,6 +212,18 @@ func (r *Renderer) SetFiltering(enable bool) {
 
 func (r *Renderer) GetFiltering() bool {
 	return r.filtering
+}
+
+// UpdateViewport fits the canvas in the current drawable and publishes its input mapping.
+func (r *Renderer) UpdateViewport(canvas image.Point) image.Rectangle {
+	view := r.setViewport(float32(canvas.X) / float32(canvas.Y))
+	if r.view != view {
+		r.view = view
+		for _, fnc := range r.onResize {
+			fnc(view)
+		}
+	}
+	return view
 }
 
 func (r *Renderer) setViewport(ratio float32) image.Rectangle {

@@ -146,6 +146,8 @@ func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 	*memmap.PtrInt32(0x5D4594, 1321000) = int32(y)
 	summonCageX, summonCageY = int32(x), int32(y)
 	root := newSummonWindow(nil, 8, x, y, 87, 115)
+	root.AnchorToCanvas(gui.CanvasEnd, gui.CanvasStart)
+	root.OnCanvasResize(func(_, size image.Point) { summonCageX = int32(size.X - 95) })
 	summonWindowOwner.root = root
 	root.AddCleanup(func() {
 		if summonWindowOwner.root == root {
@@ -177,6 +179,7 @@ func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 		}
 	}
 	button := newSummonWindow(nil, 168, x+27, y+12, 34, 34)
+	button.AnchorToCanvas(gui.CanvasEnd, gui.CanvasStart)
 	summonWindowOwner.button = button
 	button.AddCleanup(func() {
 		if summonWindowOwner.button == button {

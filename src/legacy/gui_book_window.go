@@ -62,6 +62,7 @@ func Nox_xxx_bookInit_45B9D0() int {
 
 	g := GetClient().Cli().GUI
 	root := g.NewWindowRaw(nil, 1196, 5, int(clientDisplayStorageNative.height)-323, 285, 168, nil)
+	root.AnchorToCanvas(gui.CanvasStart, gui.CanvasEnd)
 	windows.list = root
 	root.AddCleanup(func() {
 		if windows.list == root {

@@ -20,6 +20,7 @@ func Sub_4AB260() int {
 	width, height := clientDisplayStorageNative.width, clientDisplayStorageNative.height
 	g := GetClient().Cli().GUI
 	indicator := g.NewWindowRaw(nil, gui.StatusEnabled|gui.StatusImage, int(width-50), int(height/2+3), 50, 50, nil)
+	indicator.AnchorToCanvas(gui.CanvasEnd, gui.CanvasCenter)
 	disconnectIndicator = indicator
 	windowFieldImage(indicator, *memmap.PtrPtr(0x5D4594, 1309752), 1)
 	indicator.SetFunc93(nil)
@@ -40,6 +41,7 @@ func Sub_4AB260() int {
 	win.SetParent(nil)
 	end := win.EndPos
 	win.SetPos(image.Pt(int(int32(int64(width)/2-int64(end.X)/2)), int(int32(int64(height)/2-int64(end.Y)/2))))
+	win.AnchorToCanvas(gui.CanvasCenter, gui.CanvasCenter)
 	return 1
 }
 

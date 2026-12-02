@@ -182,6 +182,33 @@ func optionsAuditVideoValue(id uint) bool {
 	panic(fmt.Sprintf("unknown option %d", id))
 }
 
+func (a *optionsAudit) gameResolution(want image.Point, player *client.Drawable, clickedID uint) {
+	canvas := noxPixBuffer.img.Size()
+	view := noxClient.Viewport().Screen
+	root := a.root()
+	a.check(canvas == want && videoGetWindowSize() == want && noxClient.videoGetGameMode() == want &&
+		!view.Empty() && view.In(image.Rectangle{Max: want}) && noxClient.ClientPlayerUnit() == player && nox_client_isConnected(),
+		"resolution applied to the running game", fmt.Sprintf("canvas=%v view=%v want=%v connected=%t", canvas, view, want, nox_client_isConnected()))
+	a.check(optionsAuditEnabled(root) && root.GlobalPos().X == (want.X-root.Size().X)/2,
+		"options centered on the new canvas", fmt.Sprintf("origin=%v canvas=%v", root.GlobalPos(), want))
+	if !noxClient.Win.IsFullScreen() {
+		window := e2e.real.ScreenSize()
+		if logical, ok := e2e.real.(interface{ LogicalSize() image.Point }); ok {
+			window = logical.LogicalSize()
+		}
+		a.check(window == want, "window size matches the new canvas", fmt.Sprintf("window=%v canvas=%v", window, want))
+	}
+	mouse := noxClient.Inp.GetMousePos()
+	control := root.ChildByID(clickedID)
+	origin := control.GlobalPos()
+	bounds := image.Rectangle{Min: origin, Max: origin.Add(control.Size())}
+	a.check(mouse.In(bounds.Intersect(image.Rectangle{Max: want})), "mouse stays over the selected option",
+		fmt.Sprintf("mouse=%v control=%v canvas=%v", mouse, bounds, want))
+	meter, ok := legacy.Nox_client_guiHealthManaState(0)
+	a.check(ok && meter.RootX == want.X-91 && meter.RootY == want.Y-201,
+		"health HUD follows the new canvas corner", fmt.Sprintf("position=%d,%d canvas=%v", meter.RootX, meter.RootY, want))
+}
+
 func (a *optionsAudit) dragSlider(sc *e2eScenario, id uint, fraction float64, target func() *gui.Window) {
 	var available bool
 	sc.add(0, fmt.Sprintf("audit drag slider %d to %.2f", id, fraction), func() {
@@ -278,6 +305,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		panic(fmt.Sprintf("invalid options audit mode %d: use 0 (menu) or 1 (in-game)", mode))
 	}
 	a := &optionsAudit{mode: mode}
+	var gamePlayer *client.Drawable
 	if mode == 1 {
 		sc.Key(keybind.KeyEsc, "audit open pause menu")
 		sc.Wait(60, "")
@@ -286,6 +314,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 	}
 	sc.add(0, name, func() {
 		root := a.root()
+		gamePlayer = noxClient.ClientPlayerUnit()
 		a.check(root != nil && optionsAuditEnabled(root), "root available", fmt.Sprintf("window=%p state=%d", root, noxClient.GameGetStateCode()))
 		e2eLog.Printf("OPTIONS AUDIT NOTE: audio validation checks requested volume and mute flags, not audible playback; mock AIL timers and buffers are inactive")
 		for id := uint(351); id <= 353; id++ {
@@ -359,6 +388,12 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 			stored := image.Pt(viper.GetInt(configVideoWidth), viper.GetInt(configVideoHeight))
 			a.check(checked && guiOptionsRes == res && stored == res, fmt.Sprintf("resolution %d selected", id),
 				fmt.Sprintf("checked=%t pending=%v yaml=%v want=%v", checked, guiOptionsRes, stored, res))
+			if mode == 1 {
+				a.gameResolution(res, gamePlayer, id)
+			} else if !noxClient.Win.IsFullScreen() {
+				a.check(noxPixBuffer.img.Size() == videoGetMenuMode(), "menu canvas keeps its size",
+					fmt.Sprintf("canvas=%v selected=%v", noxPixBuffer.img.Size(), res))
+			}
 		})
 	}
 	var savedWindowMode string
@@ -385,6 +420,19 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 			// The close callback synchronizes the save checkpoint.
 			a.check(sectionValueOptionsAudit(section, "Fullscreen") == savedWindowMode, "open window mode preserves save checkpoint",
 				fmt.Sprintf("live=%d serialized=%q checkpoint=%q", nox_video_getFullScreen(), sectionValueOptionsAudit(section, "Fullscreen"), savedWindowMode))
+		})
+	}
+	if mode == 1 {
+		a.click(sc, 332)
+		a.click(sc, guiIDMenuExt)
+		sc.add(0, "audit live fullscreen resolution", func() {
+			a.check(noxClient.Win.IsFullScreen(), "fullscreen stays active during resolution change", "")
+			a.gameResolution(getResolutionOptions()[0], gamePlayer, guiIDMenuExt)
+		})
+		a.click(sc, 331)
+		sc.add(0, "audit live return to windowed mode", func() {
+			a.check(!noxClient.Win.IsFullScreen(), "return to windowed after fullscreen resolution", "")
+			a.gameResolution(getResolutionOptions()[0], gamePlayer, 331)
 		})
 	}
 	sc.Screen(fmt.Sprintf("options audit resolution selection mode %d", mode))

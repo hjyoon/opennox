@@ -68,6 +68,7 @@ func Sub_4C09D0() int {
 		*memmap.PtrUint32(0x5D4594, offset) = uint32(display.width)
 		*memmap.PtrUint32(0x5D4594, offset+4) = uint32(display.height)
 	}
+	root.OnCanvasResize(func(_, size image.Point) { resizeClientOverlayViewport(1320188, size) })
 	for i, name := range [...]string{
 		"TradeBase", "TradeLeftAcceptPushed", "TradeLeftAcceptLit", "TradeRightAcceptLit", "TradeCancelLit", "TradeGold",
 	} {

@@ -241,6 +241,7 @@ func loadCTFHUD455C30() bool {
 	if root == nil {
 		return false
 	}
+	root.AnchorToCanvas(gui.CanvasEnd, gui.CanvasEnd)
 	for id := int32(8811); id <= 8826; id++ {
 		child := legacyWindowChildByID(serverWindows.ctfHUD, id)
 		if child == nil {
@@ -263,6 +264,7 @@ func loadFlagBallHUD456070() bool {
 	if w == nil {
 		return false
 	}
+	w.AnchorToCanvas(gui.CanvasEnd, gui.CanvasEnd)
 	installObjectiveHUDDraw(w, objectiveHUDDraw.flagball, drawFlagBallHUD4560D0)
 	showFlagBallHUD455F10(false)
 	flagballTeamBorder = noxrender.ImageHandle(Nox_xxx_gLoadImg("FlagTeamBorder").C())

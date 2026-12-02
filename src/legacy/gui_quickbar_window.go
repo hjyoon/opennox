@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"fmt"
+	"image"
 	"unsafe"
 
 	playerlib "github.com/opennox/libs/player"
@@ -23,6 +24,12 @@ var quickbarWindowABI struct {
 
 func newQuickbarWindow(parent *gui.Window, flags gui.StatusFlags, x, y, w, h int32) *gui.Window {
 	return GetClient().Cli().GUI.NewWindowRaw(parent, flags, int(x), int(y), int(w), int(h), nil)
+}
+
+func newQuickbarRoot(flags gui.StatusFlags, x, y, w, h int32) *gui.Window {
+	win := newQuickbarWindow(nil, flags, x, y, w, h)
+	win.AnchorToCanvas(gui.CanvasCenter, gui.CanvasEnd)
+	return win
 }
 
 func setQuickbarWindowCallbacks(win *gui.Window, abi quickbarWindowCallbacks, event gui.WindowFunc, draw gui.WindowDrawFunc, tooltip gui.WindowTooltipFunc) {
@@ -100,7 +107,7 @@ func newQuickbarRowWindow(data unsafe.Pointer, x, y, count, spacing int32, abi q
 	if data == nil || set == nil || count < 0 || count > 5 {
 		return 0
 	}
-	root := newQuickbarWindow(nil, 1224, x-10, y-15, 199, 59)
+	root := newQuickbarRoot(1224, x-10, y-15, 199, 59)
 	set.root = root
 	if root == nil {
 		*set = quickbarWindowSet{}
@@ -165,7 +172,7 @@ func createQuickbarRight(x, y int32, player *server.Player, class playerlib.Clas
 	if warrior {
 		style = 1672
 	}
-	root := newQuickbarWindow(nil, style, x+260, y, 45, 66)
+	root := newQuickbarRoot(style, x+260, y, 45, 66)
 	storeGUIWindowReference(&quickbarControlStorage.right, root)
 	windowFieldOffset46AE40(root, -263, 0)
 	legacyWords.dword_5d4594_1049536 = legacyUint32(y)
@@ -232,7 +239,7 @@ func createQuickbarTrapTray(x, y, fontHeight int32) {
 }
 
 func createQuickbarLeft(x, y int32, warrior bool) {
-	root := newQuickbarWindow(nil, 1032, x-1, y+26, 61, 48)
+	root := newQuickbarRoot(1032, x-1, y+26, 61, 48)
 	storeGUIWindowReference(&quickbarControlStorage.left, root)
 	windowFieldOffset46AE40(root, 1, -26)
 	icon := "QuickBarSpellSetBase"
@@ -266,7 +273,7 @@ func createQuickbarLeft(x, y int32, warrior bool) {
 	drag := newQuickbarWindow(nil, 1032, 0, 0, 1, 1)
 	storeGUIWindowReference(&quickbarControlStorage.dragWindow, drag)
 	setQuickbarWindowCallbacks(drag, quickbarWindowABI.drag, quickbarDragEvent, drawQuickbarDrag, nil)
-	title := newQuickbarWindow(nil, 1152, x, y, 2, 2)
+	title := newQuickbarRoot(1152, x, y, 2, 2)
 	storeGUIWindowReference(&quickbarControlStorage.title, title)
 	title.DrawData().BgImageHnd = Nox_xxx_gLoadImg("QuickBarTitle").C()
 	label := newQuickbarWindow(title, 8, 115, 6, 101, 14)
@@ -291,7 +298,7 @@ func createQuickbarNuggets(warrior bool) bool {
 			if rowIndex == 4 {
 				index = int32(slot)
 			}
-			win := newQuickbarWindow(nil, 1160, x+offset, y, 30, 10)
+			win := newQuickbarRoot(1160, x+offset, y, 30, 10)
 			image := fmt.Sprintf("%s%d", prefix, index+1)
 			setQuickbarIcons(win, image, image+suffix)
 			windowFieldOffset46AE40(win, -70-offset, -23)
@@ -317,6 +324,14 @@ func createQuickbarNuggets(warrior bool) bool {
 	return true
 }
 
+func updateQuickbarBounds(x, y int32) {
+	legacyWords.dword_5d4594_1047548, legacyWords.dword_5d4594_1047552 = legacyUint32(x), legacyUint32(y)
+	*memmap.PtrUint32(0x587000, 133656) = uint32(x)
+	*memmap.PtrUint32(0x587000, 133660) = uint32(y - 17)
+	*memmap.PtrUint32(0x587000, 133664) = uint32(x + 320)
+	*memmap.PtrUint32(0x587000, 133668) = uint32(y + 74)
+}
+
 func createQuickbarWindows() bool {
 	*memmap.PtrUint32(0x5D4594, 1047916) = 0
 	*memmap.PtrUint8(0x5D4594, 1047920) = 0
@@ -327,15 +342,11 @@ func createQuickbarWindows() bool {
 	*memmap.PtrUint8(0x5D4594, 1049488) = 0
 	fontHeight := int32(GetClient().R2().FontHeight(nil))
 	x, y := (clientDisplayStorageNative.width-320)/2, clientDisplayStorageNative.height-74
-	legacyWords.dword_5d4594_1047548, legacyWords.dword_5d4594_1047552 = legacyUint32(x), legacyUint32(y)
+	updateQuickbarBounds(x, y)
 	quickbarControlStorage.font = GetClient().R2().GetFonts().FontPtrByName("small")
 	if unsafe.Sizeof(uintptr(0)) == 4 {
 		*memmap.PtrUint32(0x5D4594, 1049684) = uint32(uintptr(quickbarControlStorage.font))
 	}
-	*memmap.PtrUint32(0x587000, 133656) = uint32(x)
-	*memmap.PtrUint32(0x587000, 133660) = uint32(y - 17)
-	*memmap.PtrUint32(0x587000, 133664) = uint32(x + 320)
-	*memmap.PtrUint32(0x587000, 133668) = uint32(clientDisplayStorageNative.height)
 	player := Get_dword_8531A0_2576()
 	if player == nil {
 		return false
@@ -347,6 +358,12 @@ func createQuickbarWindows() bool {
 		drawC, draw = quickbarWindowABI.ability, drawQuickbarAbility
 	}
 	newQuickbarRowWindow(g2qMain(), x+69, y+32, 5, 0, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: drawC}, quickbarSlotEvent, draw)
+	quickbarRoot(g2qMain()).OnCanvasResize(func(previous, size image.Point) {
+		updateQuickbarBounds(int32((size.X-320)/2), int32(size.Y-74))
+		if !warrior {
+			legacyWords.dword_5d4594_1049536 += legacyUint32(size.Y - previous.Y)
+		}
+	})
 	for row := 3; row >= 0; row-- {
 		bar := g2qExpanded(row)
 		newQuickbarRowWindow(bar, x+69, y+32-int32(60*(4-row)), 5, 0,

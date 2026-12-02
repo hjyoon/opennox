@@ -187,6 +187,13 @@ func Sub_46A730() unsafe.Pointer {
 		}
 	})
 	root.SetPos(image.Pt(int(x), int(y)))
+	root.OnCanvasResize(func(previous, size image.Point) {
+		before := image.Pt(previous.X/2, 2*previous.Y/3)
+		pos := image.Pt(size.X/2, 2*size.Y/3)
+		*memmap.PtrInt32(0x5D4594, 1064876) = int32(pos.X)
+		*memmap.PtrInt32(0x5D4594, 1064880) = int32(pos.Y)
+		root.SetPos(root.Offs().Add(pos.Sub(before)))
+	})
 	entry := root.ChildByID(9201)
 	storeGUIWindowReference(&clientChatEntry, entry)
 	if entry == nil {

@@ -3,6 +3,7 @@ package legacy
 import (
 	"cmp"
 	"encoding/binary"
+	"image"
 	"slices"
 	"unsafe"
 
@@ -151,6 +152,12 @@ func Set_nox_win_width(v int) {
 
 func Set_nox_win_height(v int) {
 	clientDisplayStorageNative.height = int32(v)
+}
+
+func resizeClientOverlayViewport(offset uintptr, size image.Point) {
+	viewport := memmap.PtrT[[10]uint32](0x5D4594, offset)
+	viewport[2], viewport[3] = uint32(size.X), uint32(size.Y)
+	viewport[8], viewport[9] = uint32(size.X), uint32(size.Y)
 }
 
 func Set_dword_5d4594_3798812(v int) {

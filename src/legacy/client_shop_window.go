@@ -68,6 +68,8 @@ func Sub_478110() int {
 	}
 	resetShopStock()
 	root.SetPos(image.Pt(int(display.width), int(display.height)).Sub(root.Size()))
+	root.AnchorToCanvas(gui.CanvasEnd, gui.CanvasEnd)
+	root.OnCanvasResize(func(_, size image.Point) { initShopViewport(int32(size.X), int32(size.Y)) })
 	root.Hide()
 	root.SetEnabled(false)
 

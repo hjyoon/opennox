@@ -60,6 +60,7 @@ func showInGameOptions() int32 {
 	Sub_413A00(1)
 	inGameOptionsWindows.root.ShowModal()
 	inGameOptionsWindows.backdrop.ShowModal()
+	syncOptionsWindowMode(inGameOptionsWindows.root)
 	GetClient().GUIAdvVideoOptsLoad()
 	id := uint(311)
 	cut := int32(Nox_video_getCutSize_4766D0())
@@ -130,12 +131,8 @@ func Nox_game_initOptionsInGame_4ADAD0() int {
 		}
 	}
 	Nox_video_setMenuOptions(root)
-	id := uint(334)
-	if Nox_video_getFullScreen() != 0 {
-		id = 333
-	}
-	root.ChildByID(id).Func94(gui.AsWindowEvent(16392, 1, 0))
-	for id := uint(320); id <= 332; id++ {
+	syncOptionsWindowMode(root)
+	for id := uint(320); id <= 330; id++ {
 		if win := root.ChildByID(id); win != nil && win.DrawData().Field0&4 == 0 {
 			win.Flags &^= gui.StatusEnabled
 		}
@@ -210,6 +207,10 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 			Nox_draw_setCutSize_476700(85, 0)
 		case 314:
 			Nox_draw_setCutSize_476700(100, 0)
+		case 331, 334:
+			Nox_video_setFullScreen(0)
+		case 332, 333:
+			Nox_video_setFullScreen(1)
 		case 341:
 			closeInGameOptions(false)
 			Sub_445C40()

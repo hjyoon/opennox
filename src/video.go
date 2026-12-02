@@ -3,6 +3,7 @@ package opennox
 import (
 	"context"
 	"image"
+	"math"
 	"strconv"
 
 	"github.com/opennox/libs/client/seat"
@@ -172,12 +173,12 @@ func nox_video_getCutSize() int {
 }
 
 func getGammaSlider() int {
-	return int(100 * (getGamma() - gammaMin) / gammaMax)
+	return int(math.Round(float64(100 * (getGamma() - gammaMin) / (gammaMax - gammaMin))))
 }
 
 func setGammaSlider(v int) {
 	fv := float32(v) / 100
-	setGamma(gammaMin + gammaMax*fv)
+	setGamma(gammaMin + (gammaMax-gammaMin)*fv)
 }
 
 func setGammaSliderOpts(v int) {

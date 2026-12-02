@@ -440,7 +440,7 @@ func TestOptionsConfigChild(t *testing.T) {
 	if !c.GetStretch() || c.GetFiltering() || c.videoGetGameMode() != image.Pt(800, 600) || sc.ScreenSize() != image.Pt(640, 480) || viper.GetString("options_test_unrelated") != "preserved" || configDirty {
 		t.Fatal("fresh process did not restore YAML settings/size or modified unrelated data")
 	}
-	if getGamma() != gammaMin+gammaMax*0.73 || legacyGamma != 37 || nox_video_getCutSize() != 83 || c.GetSensitivity() != 1.75 || c.GetWindowMode() != windowMode {
+	if getGammaSlider() != 73 || getGamma() != gammaMin+(gammaMax-gammaMin)*0.73 || legacyGamma != 37 || nox_video_getCutSize() != 83 || c.GetSensitivity() != 1.75 || c.GetWindowMode() != windowMode {
 		t.Fatalf("legacy/YAML options did not load: gamma=%v legacy=%d cut=%d sensitivity=%v fullscreen=%d", getGamma(), legacyGamma, nox_video_getCutSize(), c.GetSensitivity(), c.GetWindowMode())
 	}
 	for i, want := range wantVolume {

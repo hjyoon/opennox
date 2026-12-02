@@ -163,7 +163,7 @@ func guiEnhanceOptions(root *gui.Window) {
 	}
 	// add gamma and sensitivity sliders instead
 	c.GUI.NewStaticText(root, 315, 112, 220, 140, 16, true, false, "Gamma")
-	NewHorizontalSlider(root, 316, 120, 236, 120, 16, 1, 100).
+	NewHorizontalSlider(root, 316, 120, 236, 120, 16, 0, 100).
 		Func94(gui.AsWindowEvent(0x400A, uintptr(getGammaSlider()), 0))
 	c.GUI.NewStaticText(root, 317, 112, 258, 140, 16, true, false, "Sensitivity")
 	NewHorizontalSlider(root, 318, 120, 274, 120, 16, 1, 100).

@@ -246,8 +246,9 @@ func (a *optionsAudit) slider(sc *e2eScenario, id uint, fraction float64) {
 			fmt.Sprintf("slider %d input", id), fmt.Sprintf("range=%d..%d value=%d want=%.2f", data.Min, data.Max, data.Field3, want))
 		switch id {
 		case 316:
-			want := min(gammaMax, gammaMin+gammaMax*float32(data.Field3)/100)
+			want := gammaMin + (gammaMax-gammaMin)*float32(data.Field3)/100
 			a.check(math.Abs(float64(getGamma()-want)) < 0.0001, "gamma applied", fmt.Sprintf("got=%g want=%g", getGamma(), want))
+			a.check(getGammaSlider() == int(data.Field3), "gamma restores slider position", fmt.Sprintf("actual=%d want=%d", getGammaSlider(), data.Field3))
 			a.check(math.Abs(viper.GetFloat64(configVideoGamma)-float64(getGamma())) < 0.0001,
 				"gamma persistence value", fmt.Sprintf("yaml=%g live=%g", viper.GetFloat64(configVideoGamma), getGamma()))
 		case 318:
@@ -360,38 +361,31 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 				fmt.Sprintf("checked=%t pending=%v yaml=%v want=%v", checked, guiOptionsRes, stored, res))
 		})
 	}
-	if mode == 0 {
-		var savedWindowMode string
-		sc.add(0, "audit window-mode save checkpoint", func() {
+	var savedWindowMode string
+	sc.add(0, "audit window-mode save checkpoint", func() {
+		var section cfg.Section
+		writeConfigLegacyMain(&section)
+		savedWindowMode = sectionValueOptionsAudit(section, "Fullscreen")
+	})
+	for _, id := range []uint{331, 332, 331} {
+		a.click(sc, id)
+		sc.add(0, "", func() {
+			want := int(id - 331)
+			win := a.root().ChildByID(id)
+			peer := a.root().ChildByID(331 + 332 - id)
+			selected := optionsAuditEnabled(win) && win.DrawData().Field0&4 != 0
+			exclusive := optionsAuditEnabled(peer) && peer.DrawData().Field0&4 == 0
+			a.check(nox_video_getFullScreen() == want && selected && exclusive, fmt.Sprintf("window mode %d", id),
+				fmt.Sprintf("got=%d want=%d selected=%t exclusive=%t", nox_video_getFullScreen(), want, selected, exclusive))
+			lastResolutionID := uint(guiIDMenuExt + len(getResolutionOptions()) - 1)
+			resolution := a.root().ChildByID(lastResolutionID)
+			a.check(resolution != nil && resolution.DrawData().Field0&4 != 0, "window mode preserves resolution selection", fmt.Sprintf("mode=%d resolution=%d", want, lastResolutionID))
 			var section cfg.Section
 			writeConfigLegacyMain(&section)
-			savedWindowMode = sectionValueOptionsAudit(section, "Fullscreen")
+			// The close callback synchronizes the save checkpoint.
+			a.check(sectionValueOptionsAudit(section, "Fullscreen") == savedWindowMode, "open window mode preserves save checkpoint",
+				fmt.Sprintf("live=%d serialized=%q checkpoint=%q", nox_video_getFullScreen(), sectionValueOptionsAudit(section, "Fullscreen"), savedWindowMode))
 		})
-		for _, id := range []uint{331, 332, 331} {
-			a.click(sc, id)
-			sc.add(0, "", func() {
-				want := int(id - 331)
-				a.check(nox_video_getFullScreen() == want, fmt.Sprintf("window mode %d", id), fmt.Sprintf("got=%d want=%d", nox_video_getFullScreen(), want))
-				lastResolutionID := uint(guiIDMenuExt + len(getResolutionOptions()) - 1)
-				resolution := a.root().ChildByID(lastResolutionID)
-				a.check(resolution != nil && resolution.DrawData().Field0&4 != 0, "window mode preserves resolution selection", fmt.Sprintf("mode=%d resolution=%d", want, lastResolutionID))
-				var section cfg.Section
-				writeConfigLegacyMain(&section)
-				// The native setter changes the renderer immediately. The legacy
-				// save checkpoint is synchronized by videoUpdateGameMode on
-				// options close, a path deliberately suppressed during E2E.
-				a.check(sectionValueOptionsAudit(section, "Fullscreen") == savedWindowMode, "open window mode preserves save checkpoint",
-					fmt.Sprintf("live=%d serialized=%q checkpoint=%q", nox_video_getFullScreen(), sectionValueOptionsAudit(section, "Fullscreen"), savedWindowMode))
-				e2eLog.Printf("OPTIONS AUDIT NOTE: mode=%d fullscreen live=%d saved=%q; options-close synchronization and disk restart are not exercised here", a.mode, nox_video_getFullScreen(), savedWindowMode)
-			})
-		}
-	} else {
-		for _, id := range []uint{331, 332} {
-			sc.add(0, "", func() {
-				win := a.root().ChildByID(id)
-				e2eLog.Printf("OPTIONS AUDIT NOTE: mode=%d window mode %d enabled=%t flags=%v", a.mode, id, optionsAuditEnabled(win), win.GetFlags())
-			})
-		}
 	}
 	sc.Screen(fmt.Sprintf("options audit resolution selection mode %d", mode))
 	for _, id := range []uint{316, 318, 351, 352, 353} {

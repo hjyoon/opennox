@@ -60,18 +60,28 @@ func OptionsReturnNull4AA6B0(_ *gui.Window) {}
 
 func OptionsInitVideo4AA6B0() { initShellOptionsVideo() }
 
+func syncOptionsWindowMode(root *gui.Window) {
+	id, alternate := uint(331), uint(334)
+	if Nox_video_getFullScreen() != 0 {
+		id, alternate = 332, 333
+	}
+	win := root.ChildByID(id)
+	if win == nil {
+		win = root.ChildByID(alternate)
+	}
+	// Display the current mode using the radio's silent selection event.
+	win.Func94(gui.AsWindowEvent(16392, 0, 0))
+}
+
 func initShellOptionsVideo() uintptr {
 	if optionsRoot == nil {
 		return 0
 	}
 	Nox_video_setMenuOptions(optionsRoot)
-	id := uint(331)
-	if int32(Nox_video_getFullScreen()) != 0 {
-		id = 332
-	}
-	optionsRoot.ChildByID(id).Func94(gui.AsWindowEvent(16392, 1, 0))
+	syncOptionsWindowMode(optionsRoot)
 	cut := int32(Nox_video_getCutSize_4766D0())
 	*memmap.PtrUint32(0x587000, 172884) = uint32(cut)
+	var id uint
 	switch {
 	case cut <= 69:
 		id = 311

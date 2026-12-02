@@ -3,6 +3,7 @@ package legacy
 import (
 	"bytes"
 	"math/bits"
+	"os"
 	"unsafe"
 
 	"github.com/opennox/libs/ifs"
@@ -22,8 +23,12 @@ type mapRuleNote struct {
 }
 
 func readMapRuleFile(path string, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) bool {
+	return readMapRuleFileWith(ifs.Open, path, settings, notes, mode)
+}
+
+func readMapRuleFileWith(open func(string) (*os.File, error), path string, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) bool {
 	legacyWords.dword_5d4594_2523764 = legacyUint32(noxflags.GameModeMask)
-	r, err := ifs.Open(path)
+	r, err := open(path)
 	if err != nil {
 		return false
 	}

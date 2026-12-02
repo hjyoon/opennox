@@ -5,6 +5,8 @@ import (
 	"strings"
 	"unsafe"
 
+	"github.com/opennox/libs/ifs"
+
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -12,12 +14,12 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func serverOptionMapRowColor(name string, mode uint16) uintptr {
+func serverOptionMapRowColor(lookup *ifs.PathLookup, name string, mode uint16) uintptr {
 	var standard server.Settings2
 	alloc.StrCopy(standard.Field0[:], name)
 	user := standard
-	readMapRuleDefaults(&standard, nil, nil, ruleSourceMap, mode)
-	readMapRuleDefaults(&user, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser, mode)
+	readMapRuleDefaultsWith(lookup.Open, &standard, nil, nil, ruleSourceMap, mode)
+	readMapRuleDefaultsWith(lookup.Open, &user, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser, mode)
 	if standard.Field24 != user.Field24 || standard.Field44 != user.Field44 || standard.Field48 != user.Field48 {
 		return 6
 	}
@@ -41,12 +43,13 @@ func updateServerOptionMapList(mode int32, current *byte, apply bool) {
 	matched := false
 	row := uintptr(0)
 	var title [100]uint16
+	var lookup ifs.PathLookup
 	for mapInfo := firstMapListItem(); mapInfo != nil; mapInfo = nextMapListItem(mapInfo) {
 		if mapInfo.Field_6 == 0 || mapListGameFlags4CFFC0(mapInfo)&mode == 0 {
 			continue
 		}
 		name := &mapInfo.Name[0]
-		color := serverOptionMapRowColor(alloc.GoString(name), uint16(mode))
+		color := serverOptionMapRowColor(&lookup, alloc.GoString(name), uint16(mode))
 		format := loadLocalizedString("RecPlayers", serverOptionsStringsFile)
 		formatServerOptionLabel(&title[0], format, formatValue{text: unsafe.Pointer(name)}, formatValue{number: int32(mapInfo.Field_8_0)}, formatValue{number: int32(mapInfo.Field_8_1)})
 		serverOptionText(list, 16397, unsafe.Pointer(&title[0]), color)
@@ -73,7 +76,7 @@ func updateServerOptionMapList(mode int32, current *byte, apply bool) {
 		name = readServerOptionMapName((*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(list, 16406, selected, 0))))
 	}
 	alloc.StrCopy(settings.Field0[:9], name)
-	readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, uint16(mode))
+	readMapRuleDefaultsWith(lookup.Open, settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, uint16(mode))
 	applyServerOptionLabels(settings)
 }
 

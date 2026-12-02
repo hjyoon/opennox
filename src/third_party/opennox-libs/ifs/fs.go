@@ -27,6 +27,16 @@ func Open(path string) (*os.File, error) {
 	return os.Open(Normalize(path))
 }
 
+// PathLookup reuses directory listings for a batch of case-insensitive opens.
+// A new lookup starts with the current directory contents.
+type PathLookup struct {
+	directories map[string]map[string]string
+}
+
+func (l *PathLookup) Open(path string) (*os.File, error) {
+	return os.Open(l.normalize(path))
+}
+
 func Create(path string) (*os.File, error) {
 	return os.Create(Normalize(path))
 }

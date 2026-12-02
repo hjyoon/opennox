@@ -74,13 +74,13 @@ func (c *Client) copyPixBuffer() {
 	copyVideoBackBuffer(c.Win.TryCopyBuffer)
 }
 
-func (c *Client) copyGameFrame(timing *render.PresentationTiming) {
-	if timing == nil {
+func (c *Client) copyGameFrame(timing *render.PresentationTiming, beforePresent func()) {
+	if timing == nil && beforePresent == nil {
 		c.copyPixBuffer()
 		return
 	}
 	copyVideoBackBuffer(func(img *noximage.Image16) bool {
-		return c.Win.TryCopyBufferTimed(img, timing)
+		return c.Win.TryCopyBufferScheduled(img, timing, beforePresent)
 	})
 }
 

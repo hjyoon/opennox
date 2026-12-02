@@ -298,8 +298,9 @@ func TestMainloopFrameLimitJoinedClientKeepsItsDeadline(t *testing.T) {
 	}
 
 	useFrameLimit = false
+	c.joinedPresentation.deadline = time.Now()
 	c.prepareFrameLimit()
-	if c.joinedFrameDeadline != 0 {
+	if c.joinedFrameDeadline != 0 || !c.joinedPresentation.deadline.IsZero() {
 		t.Fatal("disabling the limiter must discard the previous deadline")
 	}
 	useFrameLimit = true
@@ -340,5 +341,37 @@ func TestJoinedFramePacingBoundsCatchupAfterLateDraw(t *testing.T) {
 	c.waitForJoinedFrame()
 	if c.joinedFrameDeadline != want || time.Since(start) < want-clock.now {
 		t.Fatalf("catch-up deadline = %s after %s, want %s", c.joinedFrameDeadline, time.Since(start), want)
+	}
+}
+
+func TestJoinedPresentationKeepsAbsoluteSlots(t *testing.T) {
+	first := time.Unix(100, 0)
+	p := joinedPresentationPacing{deadline: first, lastPresent: first.Add(time.Millisecond)}
+	next := first.Add(gameFrameInterval)
+	if build := p.nextBuild(p.lastPresent, time.Time{}); !build.Equal(next.Add(-joinedPresentLead)) {
+		t.Fatalf("build = %v, deadline = %v, want preparation before %v", build, p.deadline, next)
+	}
+	if !p.deadline.Equal(next) {
+		t.Fatalf("ordinary wake-up jitter moved the presentation deadline to %v", p.deadline)
+	}
+	p.lastPresent = next
+	following := next.Add(gameFrameInterval)
+	build := p.nextBuild(next, following.Add(-joinedPresentLead+5*time.Millisecond))
+	if want := following.Add(joinedPresentPhaseStep); !p.deadline.Equal(want) || !build.Equal(want.Add(-joinedPresentLead)) {
+		t.Fatalf("snapshot phase moved build/deadline to %v/%v, want %v lead before %v", build, p.deadline, joinedPresentLead, want)
+	}
+}
+
+func TestJoinedPresentationRecoversAfterAMissedSlot(t *testing.T) {
+	first := time.Unix(100, 0)
+	finished := first.Add(20 * time.Millisecond)
+	p := joinedPresentationPacing{deadline: first, lastPresent: finished}
+	p.nextBuild(finished, time.Time{})
+	if want := finished.Add(gameFrameInterval - joinedFramePacingSlack); !p.deadline.Equal(want) {
+		t.Fatalf("next presentation after late frame = %v, want %v", p.deadline, want)
+	}
+	wake := p.deadline.Add(2 * gameFrameInterval)
+	if build := p.nextBuild(wake, time.Time{}); !build.Equal(wake) || !p.deadline.Equal(wake.Add(joinedPresentLead)) {
+		t.Fatalf("build/deadline after missed slots = %v/%v, want build starting at %v", build, p.deadline, wake)
 	}
 }

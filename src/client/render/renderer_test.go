@@ -18,6 +18,35 @@ func (s *windowedTestSeat) SetWindowResizable(v bool) {
 	s.resizable = v
 }
 
+func TestScheduledPresentationWaitsAfterPreparingTheCanvas(t *testing.T) {
+	sc := headless.New(image.Pt(8, 8))
+	defer sc.Close()
+	r, err := New(sc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	img := noximage.NewImage16(image.Rect(0, 0, 8, 8))
+	img.Pix[0] = 0x1234
+	calls := 0
+	var timing PresentationTiming
+	if !r.TryCopyBufferScheduled(img, &timing, func() {
+		calls++
+		prepared, _ := sc.Snapshot()
+		if prepared == nil || prepared.Pix[0] != img.Pix[0] {
+			t.Error("the frame was not ready before the presentation wait")
+		}
+		if sc.PresentCount() != 0 || r.Ticks() != 0 {
+			t.Error("the frame was already presented before the wait")
+		}
+	}) {
+		t.Fatal("the renderer refused the scheduled frame")
+	}
+	if calls != 1 || sc.PresentCount() != 1 || r.Ticks() != 1 || timing.Finished.IsZero() {
+		t.Fatal("the renderer did not submit the prepared frame exactly once")
+	}
+}
+
 func TestWindowedSizeFollowsGameTransitions(t *testing.T) {
 	menu, game, display := image.Pt(640, 480), image.Pt(1024, 768), image.Pt(1920, 1080)
 	for _, fullscreen := range []int{-1, -2} {

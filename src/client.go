@@ -71,6 +71,7 @@ type Client struct {
 	joinedFrameDeadline    time.Duration
 	joinedDrawStarted      time.Duration
 	joinedDrawDeadline     time.Time
+	joinedPresentation     joinedPresentationPacing
 	inDraw1                bool
 	dragndrapSpell         uint32
 	dragndropSpellType     int

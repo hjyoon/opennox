@@ -27,7 +27,7 @@ func New(sc seat.Screen) (*Renderer, error) {
 		return nil, err
 	}
 	sc.OnScreenResize(func(sz image.Point) {
-		r.present(nil, nil)
+		r.present(nil, nil, nil)
 	})
 	return r, nil
 }
@@ -104,13 +104,13 @@ func (r *Renderer) OnViewResize(fnc func(view image.Rectangle)) {
 
 // CopyBuffer copies given 16 bit image into the buffer and presents it.
 func (r *Renderer) CopyBuffer(img *noximage.Image16) {
-	r.present(img, nil)
+	r.present(img, nil, nil)
 }
 
 // TryCopyBuffer reports whether the live renderer accepted this presentation.
 // Closed renderers have retired their surface and cannot accept a frame.
 func (r *Renderer) TryCopyBuffer(img *noximage.Image16) bool {
-	return r.present(img, nil)
+	return r.present(img, nil, nil)
 }
 
 // PresentationTiming measures time spent in the rendering calls on the CPU.
@@ -120,10 +120,16 @@ type PresentationTiming struct {
 }
 
 func (r *Renderer) TryCopyBufferTimed(img *noximage.Image16, timing *PresentationTiming) bool {
-	return r.present(img, timing)
+	return r.present(img, timing, nil)
 }
 
-func (r *Renderer) present(img *noximage.Image16, timing *PresentationTiming) bool {
+// TryCopyBufferScheduled prepares the frame on the graphics thread and calls
+// beforePresent immediately before submitting it to the seat.
+func (r *Renderer) TryCopyBufferScheduled(img *noximage.Image16, timing *PresentationTiming, beforePresent func()) bool {
+	return r.present(img, timing, beforePresent)
+}
+
+func (r *Renderer) present(img *noximage.Image16, timing *PresentationTiming, beforePresent func()) bool {
 	var mark time.Time
 	if timing != nil {
 		*timing = PresentationTiming{}
@@ -182,6 +188,12 @@ func (r *Renderer) present(img *noximage.Image16, timing *PresentationTiming) bo
 		now := time.Now()
 		timing.Draw = now.Sub(mark)
 		mark = now
+	}
+	if beforePresent != nil {
+		beforePresent()
+		if timing != nil {
+			mark = time.Now()
+		}
 	}
 	r.sc.Present()
 	if timing != nil {

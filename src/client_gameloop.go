@@ -187,12 +187,34 @@ func (c *Client) presentGameFrame() {
 		c.frameTiming.reset()
 		timing = nil
 	}
+	joined := &c.joinedPresentation
+	if mainloopContinue && !joined.deadline.IsZero() && c.usesJoinedFramePacing() && c.canAdvanceJoinedFrame() {
+		before := c.Win.Ticks()
+		c.copyGameFrame(presentation, func() {
+			c.waitForPresentation(max(0, time.Until(joined.deadline)), timing)
+		})
+		if c.Win.Ticks() != before {
+			joined.lastPresent = time.Now()
+		}
+		return
+	}
+	*joined = joinedPresentationPacing{}
+
 	if !mainloopContinue || !c.usesLocalHostPacing() {
-		c.copyGameFrame(presentation)
+		c.copyGameFrame(presentation, nil)
 		return
 	}
 	p := &c.hostFramePacing
-	delay := p.presentDelay(platform.Ticks())
+	c.waitForPresentation(p.presentDelay(platform.Ticks()), timing)
+	before := c.Win.Ticks()
+	started := platform.Ticks()
+	c.copyGameFrame(presentation, nil)
+	if c.Win.Ticks() != before {
+		p.recordPresent(started, platform.Ticks())
+	}
+}
+
+func (c *Client) waitForPresentation(delay time.Duration, timing *frameTimingStages) {
 	var waitStarted time.Time
 	if timing != nil {
 		timing.requestedWait = delay
@@ -201,12 +223,6 @@ func (c *Client) presentGameFrame() {
 	c.srv.WaitForDraw(delay)
 	if timing != nil {
 		timing.presentWait = time.Since(waitStarted)
-	}
-	before := c.Win.Ticks()
-	started := platform.Ticks()
-	c.copyGameFrame(presentation)
-	if c.Win.Ticks() != before {
-		p.recordPresent(started, platform.Ticks())
 	}
 }
 

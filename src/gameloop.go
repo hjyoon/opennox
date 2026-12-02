@@ -91,6 +91,8 @@ const (
 	joinedSnapshotMargin   = 2 * time.Millisecond
 	joinedFramePhaseStep   = time.Millisecond
 	joinedFramePacingSlack = 3 * time.Millisecond
+	joinedPresentLead      = 7 * time.Millisecond
+	joinedPresentPhaseStep = 500 * time.Microsecond
 )
 
 func nextFrameDeadline(previous, now time.Duration) time.Duration {
@@ -139,6 +141,34 @@ func (p *localHostFramePacing) recordPresent(started, finished time.Duration) {
 	p.lastPresent = finished
 }
 
+type joinedPresentationPacing struct {
+	deadline    time.Time
+	lastPresent time.Time
+}
+
+func (p *joinedPresentationPacing) nextBuild(now, snapshotReady time.Time) time.Time {
+	next := p.deadline.Add(gameFrameInterval)
+	if !snapshotReady.IsZero() {
+		// Reserve time for drawing after the expected state has arrived.
+		// Follow slow clock drift without copying packet jitter to the screen.
+		offset := snapshotReady.Sub(next.Add(-joinedPresentLead))
+		step := joinedFramePhaseCorrection(offset)
+		next = next.Add(max(-joinedPresentPhaseStep, min(joinedPresentPhaseStep, step)))
+	}
+	if !p.lastPresent.IsZero() {
+		earliest := p.lastPresent.Add(gameFrameInterval - joinedFramePacingSlack)
+		if next.Before(earliest) {
+			next = earliest
+		}
+	}
+	if !next.After(now) {
+		// A wholly missed slot should start preparing immediately.
+		next = now.Add(joinedPresentLead)
+	}
+	p.deadline = next
+	return next.Add(-joinedPresentLead)
+}
+
 func localHostInGame() bool {
 	const playing = noxflags.GameHost | noxflags.GameClient | noxflags.GameFlag29
 	return noxflags.GetGame().HasAll(playing) && !noxflags.HasEngine(noxflags.EngineNoRendering)
@@ -179,6 +209,7 @@ func (c *Client) prepareFrameLimit() {
 		c.joinedFrameDeadline = 0
 		c.joinedDrawStarted = 0
 		c.joinedDrawDeadline = time.Time{}
+		c.joinedPresentation = joinedPresentationPacing{}
 		return
 	}
 	c.joinedFrameDeadline = nextFrameDeadline(c.joinedFrameDeadline, platform.Ticks())
@@ -214,16 +245,24 @@ func (c *Client) waitForJoinedFrame() {
 	target := c.joinedFrameDeadline - now
 	interactive := c.canAdvanceJoinedFrame()
 	wall := time.Now()
+	var snapshotReady time.Time
 	if interactive {
 		arrived, jitter, regular := c.Conn.GameFrameArrival()
 		if regular && wall.Sub(arrived) < 2*gameFrameInterval {
 			margin := max(joinedSnapshotGrace, jitter+joinedSnapshotMargin)
-			next := arrived.Sub(wall) + gameFrameInterval + margin
-			target += joinedFramePhaseCorrection(next - target)
+			snapshotReady = arrived.Add(gameFrameInterval + margin)
 		}
 	}
-	if c.joinedDrawStarted != 0 {
-		target = max(target, c.joinedDrawStarted+gameFrameInterval-joinedFramePacingSlack-now)
+	if interactive && !c.joinedPresentation.deadline.IsZero() {
+		target = c.joinedPresentation.nextBuild(wall, snapshotReady).Sub(wall)
+	} else {
+		c.joinedPresentation = joinedPresentationPacing{}
+		if !snapshotReady.IsZero() {
+			target += joinedFramePhaseCorrection(snapshotReady.Sub(wall) - target)
+		}
+		if c.joinedDrawStarted != 0 {
+			target = max(target, c.joinedDrawStarted+gameFrameInterval-joinedFramePacingSlack-now)
+		}
 	}
 	c.joinedFrameDeadline = now + target
 	if target <= 0 || !interactive {
@@ -261,6 +300,10 @@ func (c *Client) waitForJoinedDraw() {
 		c.srv.WaitForDraw(time.Until(deadline))
 	}
 	c.joinedDrawStarted = platform.Ticks()
+	p := &c.joinedPresentation
+	if p.deadline.IsZero() && c.usesJoinedFramePacing() && c.canAdvanceJoinedFrame() {
+		p.deadline = time.Now().Add(joinedPresentLead)
+	}
 }
 
 func (c *Client) mainloopFrameLimit() {
@@ -311,6 +354,7 @@ func (c *Client) mainloop_43E290(exitPath bool) {
 	c.joinedFrameDeadline = 0
 	c.joinedDrawStarted = 0
 	c.joinedDrawDeadline = time.Time{}
+	c.joinedPresentation = joinedPresentationPacing{}
 	timing := c.frameTiming
 	if timing != nil {
 		timing.reset()
@@ -338,6 +382,7 @@ mainloop:
 			c.joinedFrameDeadline = 0
 			c.joinedDrawStarted = 0
 			c.joinedDrawDeadline = time.Time{}
+			c.joinedPresentation = joinedPresentationPacing{}
 			if done, err := noxClient.mapDownloadLoop(false); !done {
 				continue mainloop
 			} else if err != nil {

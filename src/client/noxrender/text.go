@@ -263,12 +263,10 @@ func (r *NoxRender) DrawStringHL(font font.Face, str string, pos image.Point) in
 	return r.drawStringLine(font, str, pos)
 }
 
+var lineBreakRemover = strings.NewReplacer("\n", "", "\r", "")
+
 func (r *NoxRender) drawStringLine(font font.Face, str string, pos image.Point) int {
-	str = strings.NewReplacer(
-		"\n", "",
-		"\r", "",
-	).Replace(str)
-	return r.drawString(font, str, pos)
+	return r.drawString(font, lineBreakRemover.Replace(str), pos)
 }
 
 func (r *NoxRender) drawString(fnt font.Face, s string, pos image.Point) int {

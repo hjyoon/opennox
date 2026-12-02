@@ -29,6 +29,14 @@ func SplitColor16(v uint16) (c Color16) {
 	return
 }
 
+// ShadeRGB555 applies RGB light coefficients with 16 fractional bits.
+func ShadeRGB555(pixel uint16, red, green, blue uint32) uint16 {
+	r := (red * uint32(pixel>>10&31) >> 6) & 0x7c00
+	g := (green * uint32(pixel>>5&31) >> 11) & 0x03e0
+	b := (blue * uint32(pixel&31) >> 16) & 31
+	return uint16(r | g | b)
+}
+
 func SplitColor4444(v uint16) (c Color16, a uint16) {
 	cl := noxcolor.RGBA4444(v).ColorNRGBA()
 	c.R = uint16(cl.R)

@@ -56,7 +56,7 @@ func TestFloorRGB555ShadingMatchesLegacyChannels(t *testing.T) {
 			g := uint16(green*uint32(pixel>>2&0xf8)>>16) & 0xf8
 			b := uint16(blue*uint32(pixel&0x1f)>>13) & 0xf8
 			want := r<<7 | g<<2 | b>>3
-			if got := shadeRGB555(pixel, red, green, blue); got != want {
+			if got := noxrender.ShadeRGB555(pixel, red, green, blue); got != want {
 				t.Fatalf("lighting %x on pixel %04x produced %04x, want %04x", light, pixel, got, want)
 			}
 		}
@@ -128,7 +128,7 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 		}
 		for i, got := range out {
 			pixel := c.tiles.noxTileBuf[(i+offset)%len(c.tiles.noxTileBuf)]
-			want := shadeRGB555(pixel, uint32(light.R), uint32(light.G), uint32(light.B))
+			want := noxrender.ShadeRGB555(pixel, uint32(light.R), uint32(light.G), uint32(light.B))
 			if got != want {
 				t.Fatalf("pixel %d = %04x, want %04x", i, got, want)
 			}

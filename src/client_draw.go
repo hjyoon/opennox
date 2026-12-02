@@ -1372,11 +1372,11 @@ func (c *Client) noxTileDrawTextured(a1 image.Point, a2 int, a3, sz int, dst []u
 			in := buf[bi : bi+width]
 			if dr|dg|db == 0 {
 				for i, cl := range in {
-					out[i] = shadeRGB555(cl, red, green, blue)
+					out[i] = noxrender.ShadeRGB555(cl, red, green, blue)
 				}
 			} else {
 				for i, cl := range in {
-					out[i] = shadeRGB555(cl, red, green, blue)
+					out[i] = noxrender.ShadeRGB555(cl, red, green, blue)
 					red += dr
 					green += dg
 					blue += db

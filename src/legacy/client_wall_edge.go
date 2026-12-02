@@ -123,3 +123,14 @@ func drawWallEdge(sprite noxrender.ImageHandle, x, y int32, startLight, endLight
 	}
 	return result
 }
+
+// Sub_480860 shades a wall span and advances the caller's light coefficients.
+func Sub_480860(dst, src []uint16, width int, light, step []uint32) {
+	for i := 0; i < width; i++ {
+		dst[i] = noxrender.ShadeRGB555(src[i], light[0], light[1], light[2])
+
+		light[0] += step[0]
+		light[1] += step[1]
+		light[2] += step[2]
+	}
+}

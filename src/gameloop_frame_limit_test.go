@@ -375,3 +375,21 @@ func TestJoinedPresentationRecoversAfterAMissedSlot(t *testing.T) {
 		t.Fatalf("build/deadline after missed slots = %v/%v, want build starting at %v", build, p.deadline, wake)
 	}
 }
+
+func TestJoinedSnapshotWaitReservesPreparationTime(t *testing.T) {
+	now := time.Unix(100, 0)
+	p := joinedPresentationPacing{deadline: now.Add(joinedPresentLead)}
+	if got := p.snapshotDeadline(now); !got.Equal(now.Add(joinedSnapshotWait)) {
+		t.Fatalf("snapshot cutoff = %s from start, want %s", got.Sub(now), joinedSnapshotWait)
+	}
+	p.drawStarted = now.Add(-6 * time.Millisecond)
+	p.recordPreparation(now)
+	if got := p.snapshotDeadline(now); !got.Equal(now.Add(750 * time.Microsecond)) {
+		t.Fatalf("snapshot cutoff with a 6ms draw = %s from start, want 750µs", got.Sub(now))
+	}
+	p.drawStarted = now.Add(-joinedPresentLead)
+	p.recordPreparation(now)
+	if p.snapshotDeadline(now).After(now) {
+		t.Fatal("waiting for a snapshot would cut into the measured draw budget")
+	}
+}

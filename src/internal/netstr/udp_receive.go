@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net"
 	"net/netip"
+	"runtime"
 	"time"
 
 	"github.com/opennox/libs/log"
@@ -16,6 +17,8 @@ const (
 	udpQueueCap          = 128
 	gameFrameInterval    = time.Second / 30
 	gameFrameJitterDecay = 250 * time.Microsecond
+	minGameFrameGap      = 25 * time.Millisecond
+	maxGameFrameGap      = 42 * time.Millisecond
 )
 
 type udpDatagram struct {
@@ -105,6 +108,38 @@ func (ns *Conn) DeferDatagram(packet udpDatagram, ok bool) {
 	r.count++
 }
 
+// WaitForGameFrame queues an imminent snapshot for the next receive pass. It
+// only polls within the caller's drawing budget and leaves dispatch to RecvLoop.
+func (ns *Conn) WaitForGameFrame(deadline time.Time) {
+	if ns == nil || ns.udp == nil || !ns.udp.regularFrames {
+		return
+	}
+	r := ns.udp
+	now := time.Now()
+	if age := now.Sub(r.lastFrame); age < minGameFrameGap || age > maxGameFrameGap || !deadline.After(now) {
+		return
+	}
+	// A snapshot from the previous tick can still be in the queue. Its
+	// arrival time tells us when a newer one is due.
+	recent := now.Add(-minGameFrameGap)
+	yield := runtime.GOMAXPROCS(0) == 1
+	ready := ns.DatagramsWhileWaiting()
+	for ready != nil && time.Now().Before(deadline) {
+		select {
+		case packet, ok := <-ready:
+			ns.DeferDatagram(packet, ok)
+			if r.lastFrame.After(recent) {
+				return
+			}
+			ready = ns.DatagramsWhileWaiting()
+		default:
+			if yield {
+				runtime.Gosched()
+			}
+		}
+	}
+}
+
 // GameFrameArrival reports when the last snapshot arrived, the recent late
 // variation in packet spacing, and whether the game is sending around 30 Hz.
 func (ns *Conn) GameFrameArrival() (time.Time, time.Duration, bool) {
@@ -119,7 +154,7 @@ func (r *udpReceiver) observeGameFrame(arrived time.Time) {
 	if gap < 16*time.Millisecond {
 		return // duplicates, or a burst of already delayed frames
 	}
-	r.regularFrames = gap >= 25*time.Millisecond && gap <= 42*time.Millisecond
+	r.regularFrames = gap >= minGameFrameGap && gap <= maxGameFrameGap
 	// Keep the recent late variation across the short gaps that follow a
 	// delayed packet. Give up the extra margin gradually when it goes away.
 	r.frameJitter = max(0, r.frameJitter-gameFrameJitterDecay)

@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"net"
+	"net/netip"
 	"os"
 	"slices"
 	"testing"
@@ -239,6 +240,54 @@ func TestGameFrameTimingTracksOnlyServerSnapshots(t *testing.T) {
 	if got, jitter, regular := c.GameFrameArrival(); got != want || jitter != 0 || !regular || len(received) != 4 ||
 		!bytes.Equal(received[2], shortFrame[2:]) || !bytes.Equal(received[3], fullFrame[2:]) {
 		t.Fatalf("normal dispatch did not drain queued snapshots in order: %x", received)
+	}
+}
+
+func TestWaitForGameFrameDefersPacketsUntilReceive(t *testing.T) {
+	g := NewStreams(nil)
+	g.Xor = false
+	g.Debug = false
+	var received [][]byte
+	c := g.newStreamAt(0, 1, &Options{OnReceive: func(_ netlib.StreamID, data []byte) int {
+		received = append(received, slices.Clone(data))
+		return len(data)
+	}})
+	c.pc = connectedPingSocket(t)
+	c.addr = netip.MustParseAddrPort("127.0.0.1:18590")
+	c.seqRecv = 37
+	now := time.Now()
+	r := &udpReceiver{
+		ready:         make(chan udpDatagram, 3),
+		lastFrame:     now.Add(-gameFrameInterval),
+		regularFrames: true,
+	}
+	c.udp = r
+
+	timestamp := []byte{0, 37, byte(netmsg.MSG_TIMESTAMP), 1, 0}
+	snapshot := append(slices.Clone(timestamp), byte(netmsg.MSG_UPDATE_STREAM), 1, 2, 0, 3, 0, 0, 0, 0, 0)
+	previous := slices.Clone(snapshot)
+	previous[3] = 0
+	c.DeferDatagram(udpDatagram{data: previous, from: c.addr, arrived: r.lastFrame}, true)
+	r.ready <- udpDatagram{data: timestamp, from: c.addr, arrived: now}
+	r.ready <- udpDatagram{data: snapshot, from: c.addr, arrived: now}
+	r.ready <- udpDatagram{data: timestamp, from: c.addr, arrived: now}
+
+	c.WaitForGameFrame(now)
+	if r.count != 1 {
+		t.Fatal("an expired draw budget should leave packets for the receive pass")
+	}
+	c.WaitForGameFrame(now.Add(time.Second))
+	if r.count != 3 || !r.lastFrame.Equal(now) || len(received) != 0 {
+		t.Fatalf("snapshot wait deferred %d packets and dispatched %d", r.count, len(received))
+	}
+	c.WaitForGameFrame(now.Add(time.Second))
+	if r.count != 3 || len(r.ready) != 1 {
+		t.Fatal("an already queued recent snapshot should skip polling")
+	}
+	c.RecvLoop(false)
+	want := [][]byte{previous[2:], timestamp[2:], snapshot[2:], timestamp[2:]}
+	if r.count != 0 || !slices.EqualFunc(received, want, bytes.Equal) {
+		t.Fatalf("receive pass did not dispatch packets in arrival order: %x", received)
 	}
 }
 

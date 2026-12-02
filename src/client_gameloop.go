@@ -191,7 +191,7 @@ func (c *Client) presentGameFrame() {
 	if mainloopContinue && !joined.deadline.IsZero() && c.usesJoinedFramePacing() && c.canAdvanceJoinedFrame() {
 		before := c.Win.Ticks()
 		c.copyGameFrame(presentation, func() {
-			c.waitForPresentation(max(0, time.Until(joined.deadline)), timing)
+			c.waitForJoinedPresentation(joined, timing)
 		})
 		if c.Win.Ticks() != before {
 			joined.lastPresent = time.Now()
@@ -211,6 +211,21 @@ func (c *Client) presentGameFrame() {
 	c.copyGameFrame(presentation, nil)
 	if c.Win.Ticks() != before {
 		p.recordPresent(started, platform.Ticks())
+	}
+}
+
+func (c *Client) waitForJoinedPresentation(p *joinedPresentationPacing, timing *frameTimingStages) {
+	started := time.Now()
+	p.recordPreparation(started)
+	delay := p.deadline.Sub(started)
+	// Wake before the slot so short timer overshoots do not delay submission.
+	// Only the last fraction of a millisecond uses the monotonic clock.
+	c.srv.WaitForDraw(delay - joinedPresentSpin)
+	for time.Now().Before(p.deadline) {
+	}
+	if timing != nil {
+		timing.requestedWait = max(0, delay)
+		timing.presentWait = time.Since(started)
 	}
 }
 

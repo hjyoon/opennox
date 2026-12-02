@@ -93,6 +93,10 @@ const (
 	joinedFramePacingSlack = 3 * time.Millisecond
 	joinedPresentLead      = 7 * time.Millisecond
 	joinedPresentPhaseStep = 500 * time.Microsecond
+	joinedPresentSpin      = 500 * time.Microsecond
+	joinedSnapshotWait     = 1500 * time.Microsecond
+	joinedDrawReserve      = 250 * time.Microsecond
+	joinedDrawBudgetDecay  = 250 * time.Microsecond
 )
 
 func nextFrameDeadline(previous, now time.Duration) time.Duration {
@@ -144,6 +148,8 @@ func (p *localHostFramePacing) recordPresent(started, finished time.Duration) {
 type joinedPresentationPacing struct {
 	deadline    time.Time
 	lastPresent time.Time
+	drawStarted time.Time
+	drawBudget  time.Duration
 }
 
 func (p *joinedPresentationPacing) nextBuild(now, snapshotReady time.Time) time.Time {
@@ -167,6 +173,27 @@ func (p *joinedPresentationPacing) nextBuild(now, snapshotReady time.Time) time.
 	}
 	p.deadline = next
 	return next.Add(-joinedPresentLead)
+}
+
+func (p *joinedPresentationPacing) snapshotDeadline(now time.Time) time.Time {
+	// Leave room to apply the snapshot and prepare the frame before its slot.
+	reserve := max(joinedPresentLead-joinedSnapshotWait, p.drawBudget+joinedDrawReserve)
+	deadline := p.deadline.Add(-reserve)
+	if limit := now.Add(joinedSnapshotWait); limit.Before(deadline) {
+		deadline = limit
+	}
+	return deadline
+}
+
+func (p *joinedPresentationPacing) recordPreparation(now time.Time) {
+	if p.drawStarted.IsZero() {
+		return
+	}
+	// Account for expensive frames promptly and let the budget fall back
+	// gradually. A single stall should only suppress the wait briefly.
+	cost := min(now.Sub(p.drawStarted), joinedPresentLead+joinedSnapshotWait)
+	p.drawBudget = max(cost, p.drawBudget-joinedDrawBudgetDecay)
+	p.drawStarted = time.Time{}
 }
 
 func localHostInGame() bool {
@@ -301,9 +328,17 @@ func (c *Client) waitForJoinedDraw() {
 	}
 	c.joinedDrawStarted = platform.Ticks()
 	p := &c.joinedPresentation
-	if p.deadline.IsZero() && c.usesJoinedFramePacing() && c.canAdvanceJoinedFrame() {
-		p.deadline = time.Now().Add(joinedPresentLead)
+	if !c.usesJoinedFramePacing() || !c.canAdvanceJoinedFrame() {
+		return
 	}
+	started := time.Now()
+	if p.deadline.IsZero() {
+		p.deadline = started.Add(joinedPresentLead)
+	} else if deadline := p.snapshotDeadline(started); deadline.After(started) {
+		c.Conn.WaitForGameFrame(deadline)
+		started = time.Now()
+	}
+	p.drawStarted = started
 }
 
 func (c *Client) mainloopFrameLimit() {

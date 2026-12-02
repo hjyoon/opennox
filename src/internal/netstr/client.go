@@ -15,6 +15,15 @@ type Client struct {
 	*Conn
 }
 
+// StartQueuedWrites moves socket writes off the game loop once a joined client
+// is playing. The handshake uses synchronous writes.
+func (ns *Client) StartQueuedWrites() {
+	if ns == nil || ns.Conn == nil || ns.pc == nil || ns.id <= 0 || ns.udpSend != nil {
+		return
+	}
+	ns.udpSend = newUDPSender(ns.pc, ns.g.Log, ns.g.Debug)
+}
+
 func (g *Streams) NewClient(narg *Options) (*Client, error) {
 	g.reset()
 	if narg == nil {

@@ -22,27 +22,28 @@ func (ns *Conn) SendUnreliable(buf []byte, flush bool) (int, error) {
 	if len(buf) == 0 {
 		return -2, errors.New("empty buffer")
 	}
+	if flush {
+		return ns.sendUnreliableNow(buf, udpSendOptions{})
+	}
+	dst := ns.sendDestBuf()
+	if len(buf) > len(dst) {
+		return -7, io.ErrShortBuffer
+	}
+	copy(dst, buf)
+	ns.sendWrite += len(buf)
+	return len(buf), nil
+}
+
+func (ns *Conn) sendUnreliableNow(buf []byte, opts udpSendOptions) (int, error) {
 	n := len(buf)
 	dst := ns.sendDestBuf()
-	if !flush {
-		if n > len(dst) {
-			return -7, io.ErrShortBuffer
-		}
-		copy(dst[:n], buf)
-		ns.sendWrite += n
-		return n, nil
-	}
 	if n+2 > len(dst) {
 		return -7, io.ErrShortBuffer
 	}
 	copy(dst[:2], ns.data2hdr()[:2])
 	copy(dst[2:2+n], buf)
-	n2, err := ns.writeTo(dst[:n+2], ns.addr)
-	if n2 == -1 {
-		return -1, err
-	}
-	ns.addTransferStats(n + 2)
-	return n2, nil
+	opts.countBytes = true
+	return ns.writeDatagram(dst[:n+2], ns.addr, opts)
 }
 
 func (ns *Conn) sendDestBuf() []byte {
@@ -83,11 +84,10 @@ func (ns *Conn) sendFlush(poll bool) error {
 	if len(buf) <= 2 {
 		return nil // don't send the header only
 	}
-	_, err := ns.writeTo(buf, ns.addr)
+	_, err := ns.writeDatagram(buf, ns.addr, udpSendOptions{countBytes: true})
 	if err != nil {
 		return err
 	}
-	ns.addTransferStats(len(buf))
 	ns.sendWrite = 2 // keep the header
 	return nil
 }

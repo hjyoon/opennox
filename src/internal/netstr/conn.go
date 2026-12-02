@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"sync/atomic"
 	"time"
 
 	"github.com/opennox/libs/noxnet"
@@ -40,8 +41,9 @@ type Conn struct {
 	id   int
 	ind  int
 
-	recv bytes.Buffer
-	udp  *udpReceiver
+	recv    bytes.Buffer
+	udp     *udpReceiver
+	udpSend *udpSender
 
 	sendBuf   []byte
 	sendWrite int
@@ -59,9 +61,10 @@ type Conn struct {
 	onJoin    JoinCheck
 	checkPass CheckPassFunc
 
-	pingSent    time.Duration
-	pingSentAt  time.Time
-	pingPending bool
+	pingSent     time.Duration
+	pingSentAt   time.Time
+	pingQueuedAt *atomic.Pointer[time.Time]
+	pingPending  bool
 
 	reliable *reliableSender
 }
@@ -137,6 +140,9 @@ func (ns *Conn) TransferStats() uint32 {
 	}
 	val := ns.g.transfer[ns.ind]
 	ns.g.transfer[ns.ind] = 0
+	if ns.udpSend != nil {
+		val += ns.udpSend.written.Swap(0)
+	}
 	return val
 }
 
@@ -160,6 +166,11 @@ func (ns *Conn) Close() error {
 	if ns == nil {
 		return nil
 	}
+	sender := ns.udpSend
+	if sender != nil {
+		sender.cancel.Store(true)
+		close(sender.queue)
+	}
 	if ns.pc != nil {
 		if ns.g.Debug {
 			ns.g.Log.Printf("closing connection: %d", ns.id)
@@ -168,6 +179,10 @@ func (ns *Conn) Close() error {
 			close(ns.udp.stop)
 		}
 		_ = ns.pc.Close()
+	}
+	if sender != nil {
+		<-sender.done
+		ns.addTransferStats(int(sender.written.Load()))
 	}
 	ns.pc = nil
 	ns.reset()
@@ -199,6 +214,15 @@ func (ns *Conn) SendServerClose() {
 func (ns *Conn) SendClientClose() {
 	if ns == nil {
 		return
+	}
+	if sender := ns.udpSend; sender != nil {
+		// Send the close notice after the queued datagrams, even if the queue
+		// is full. Bound the wait on a stalled socket during teardown.
+		_ = ns.pc.SetWriteDeadline(time.Now().Add(udpCloseWriteMax))
+		close(sender.queue)
+		<-sender.done
+		ns.addTransferStats(int(sender.written.Load()))
+		ns.udpSend = nil
 	}
 	ns.FlushAndPoll()
 	var buf [1]byte
@@ -331,17 +355,29 @@ func (ns *Conn) processStreamOp8(ns2 *Conn, out []byte, packetCur []byte, arrive
 		binary.LittleEndian.Uint32(packetCur) != uint32(ns2.pingSent/time.Millisecond) {
 		return 0
 	}
+	sentAt := ns2.pingSentAt
+	if ns2.pingQueuedAt != nil {
+		sent := ns2.pingQueuedAt.Load()
+		if sent == nil {
+			return 0
+		}
+		sentAt = *sent
+		if arrived.IsZero() {
+			arrived = time.Now()
+		}
+	}
 	var dt time.Duration
 	if arrived.IsZero() {
 		dt = ns.g.Now() - ns2.pingSent
 	} else {
-		dt = arrived.Sub(ns2.pingSentAt)
+		dt = arrived.Sub(sentAt)
 	}
 	if dt < 0 {
 		return 0
 	}
 	received := ns2.pingSent + dt
 	ns2.pingPending = false
+	ns2.pingQueuedAt = nil
 	ns2.ticks24 = dt
 	out[0] = byte(netmsg.MSG_PING)
 	binary.LittleEndian.PutUint32(out[1:], uint32(dt/time.Millisecond))
@@ -406,10 +442,15 @@ func (ns *Conn) SendCode6() int {
 	// frame. Start the probe when the datagram is sent.
 	sent := ns.g.Now()
 	binary.LittleEndian.PutUint32(buf[1:], uint32(sent/time.Millisecond))
+	var opts udpSendOptions
+	if ns.udpSend != nil {
+		opts.pingSentAt = new(atomic.Pointer[time.Time])
+	}
 	sentAt := time.Now()
-	if n, err := ns.SendUnreliable(buf[:], true); err == nil && n == len(buf)+2 {
+	if n, err := ns.sendUnreliableNow(buf[:], opts); err == nil && n == len(buf)+2 {
 		ns.pingSent = sent
 		ns.pingSentAt = sentAt
+		ns.pingQueuedAt = opts.pingSentAt
 		ns.pingPending = true
 	}
 	return 0
@@ -734,10 +775,21 @@ func (ns *Conn) SendSelfRaw(buf []byte) int {
 }
 
 func (ns *Conn) writeToRaw(buf []byte, addr netip.AddrPort) (int, error) {
+	return ns.writeEncoded(buf, addr, udpSendOptions{})
+}
+
+func (ns *Conn) writeEncoded(buf []byte, addr netip.AddrPort, opts udpSendOptions) (int, error) {
 	if ns == nil || len(buf) == 0 {
 		return 0, nil
 	}
-	return writeTo(ns.g.Debug, ns.g.Log, ns.pc, buf, addr)
+	if sender := ns.udpSend; sender != nil {
+		return sender.enqueue(buf, addr, opts)
+	}
+	n, err := writeTo(ns.g.Debug, ns.g.Log, ns.pc, buf, addr)
+	if err == nil && opts.countBytes {
+		ns.addTransferStats(n)
+	}
+	return n, err
 }
 
 func (ns *Conn) write(buf []byte) (int, error) {
@@ -745,12 +797,16 @@ func (ns *Conn) write(buf []byte) (int, error) {
 }
 
 func (ns *Conn) writeTo(buf []byte, addr netip.AddrPort) (int, error) {
+	return ns.writeDatagram(buf, addr, udpSendOptions{})
+}
+
+func (ns *Conn) writeDatagram(buf []byte, addr netip.AddrPort, opts udpSendOptions) (int, error) {
 	if ns == nil || len(buf) == 0 {
 		return 0, nil
 	}
 	ns2 := ns.g.connByAddr(addr)
 	if ns2 == nil || ns2.xorKey == 0 {
-		return ns.writeToRaw(buf, addr)
+		return ns.writeEncoded(buf, addr, opts)
 	}
 	dst := ns.g.sendXorBuf[:len(buf)]
 	if ns.g.Xor {
@@ -758,7 +814,7 @@ func (ns *Conn) writeTo(buf []byte, addr netip.AddrPort) (int, error) {
 	} else {
 		copy(dst, buf)
 	}
-	return ns.writeToRaw(dst, ns2.addr)
+	return ns.writeEncoded(dst, ns2.addr, opts)
 }
 
 func netCryptDst(key byte, src, dst []byte) {

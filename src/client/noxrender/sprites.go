@@ -12,6 +12,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"unsafe"
@@ -198,12 +199,10 @@ func (b *RenderSprites) readVideobag(path string) error {
 	return nil
 }
 
-type bagImage struct {
-	*bag.ImageRec
-	Meta *pcx.ImageMeta
-}
-
 func (b *RenderSprites) ReadVideoBag() error {
+	if b.bag != nil {
+		return nil
+	}
 	return b.readVideobag("video.bag")
 }
 
@@ -214,11 +213,11 @@ type RenderSprites struct {
 	byLegacyHandle map[uint32]ImageHandle
 	byIndex        []*Image
 
-	once   sync.Once
-	err    error
-	bySect map[int]map[int]*bagImage
-	seen   map[*bagImage]struct{}
-	zip    *zip.ReadCloser
+	once    sync.Once
+	err     error
+	bagMeta map[*bag.ImageRec]pcx.ImageMeta
+	seen    map[*bag.ImageRec]struct{}
+	zip     *zip.ReadCloser
 }
 
 func (b *RenderSprites) init(log *slog.Logger) {
@@ -228,14 +227,24 @@ func (b *RenderSprites) init(log *slog.Logger) {
 }
 
 func (b *RenderSprites) Free() {
-	b.bag.Close()
-	b.bag = nil
 	for _, img := range b.byIndex {
 		img.Free()
+	}
+	if b.bag != nil {
+		_ = b.bag.Close()
+		b.bag = nil
+	}
+	if b.zip != nil {
+		_ = b.zip.Close()
+		b.zip = nil
 	}
 	b.byIndex = nil
 	b.byHandle = make(map[uintptr]*Image)
 	b.byLegacyHandle = make(map[uint32]ImageHandle)
+	b.bagMeta = nil
+	b.seen = nil
+	b.err = nil
+	b.once = sync.Once{}
 }
 
 func NewRawImage(typ int, data []byte) *Image {
@@ -324,34 +333,12 @@ func (b *RenderSprites) LoadExternalImage(typ byte, name string) *Image {
 	return nil
 }
 
-func (b *RenderSprites) loadAndIndexVideoBag() error {
-	f, err := bag.Open(datapath.Data("video.bag"))
-	if err != nil {
-		return fmt.Errorf("error reading video bag: %w", err)
-	}
-	// we don't close it because we will load fallback metadata from it
-	//defer f.Close()
-	sects, err := f.Segments()
-	if err != nil {
-		return fmt.Errorf("error reading video bag sections: %w", err)
-	}
-	b.seen = make(map[*bagImage]struct{})
-	b.bySect = make(map[int]map[int]*bagImage)
-	for _, s := range sects {
-		byOff := make(map[int]*bagImage)
-		b.bySect[s.Index] = byOff
-		for _, img := range s.Images {
-			bi := &bagImage{ImageRec: img}
-			byOff[int(img.Offset)] = bi
+func (b *RenderSprites) openSpriteOverrides() error {
+	if b.bag == nil {
+		if err := b.readVideobag(datapath.Data("video.bag")); err != nil {
+			return fmt.Errorf("error reading video bag: %w", err)
 		}
 	}
-	if err := b.openVideoZip(); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (b *RenderSprites) openVideoZip() error {
 	zf, err := zip.OpenReader(datapath.Data("video.bag.zip"))
 	if os.IsNotExist(err) {
 		return nil
@@ -360,6 +347,25 @@ func (b *RenderSprites) openVideoZip() error {
 	}
 	b.zip = zf
 	return nil
+}
+
+func (b *RenderSprites) bagImageByOffset(sect, offs int) (*bag.ImageRec, error) {
+	sections, err := b.bag.Segments()
+	if err != nil {
+		return nil, err
+	}
+	if sect >= 0 && sect < len(sections) && offs >= 0 {
+		images := sections[sect].Images
+		// Empty records can share an offset. Use the last record there,
+		// matching the insertion order of the previous offset map.
+		i := sort.Search(len(images), func(i int) bool {
+			return uint64(images[i].Offset) > uint64(offs)
+		}) - 1
+		if i >= 0 && uint64(images[i].Offset) == uint64(offs) {
+			return images[i], nil
+		}
+	}
+	return nil, fmt.Errorf("image not found: %d, %d", sect, offs)
 }
 
 func (b *RenderSprites) openImage(base string) (image.Image, error) {
@@ -433,23 +439,26 @@ func (b *RenderSprites) openImageZip(base string) (image.Image, error) {
 
 func (b *RenderSprites) ImageByBagSection(sect, offs int) (*pcx.Image, error) {
 	b.once.Do(func() {
-		if err := b.loadAndIndexVideoBag(); err != nil {
+		if err := b.openSpriteOverrides(); err != nil {
 			b.err = err
-			b.log.Error("cannot index bag file", "err", err)
+			b.log.Error("cannot open sprite overrides", "err", err)
 		}
 	})
 	if b.err != nil {
 		return nil, b.err
 	}
-	img, ok := b.bySect[sect][offs]
-	if !ok {
-		return nil, fmt.Errorf("image not found: %d, %d", sect, offs)
+	img, err := b.bagImageByOffset(sect, offs)
+	if err != nil {
+		return nil, err
 	}
 	debug := debugBagImages
-	if _, ok := b.seen[img]; !ok {
+	if debug {
+		if b.seen == nil {
+			b.seen = make(map[*bag.ImageRec]struct{})
+		}
+		_, seen := b.seen[img]
+		debug = !seen
 		b.seen[img] = struct{}{}
-	} else {
-		debug = false
 	}
 	ext := path.Ext(img.Name)
 	base := strings.TrimSuffix(img.Name, ext)
@@ -481,17 +490,20 @@ func (b *RenderSprites) ImageByBagSection(sect, offs int) (*pcx.Image, error) {
 	} else if meta != nil {
 		out.ImageMeta = *meta
 	} else {
-		if img.Meta == nil {
-			if meta, _, err := img.DecodeHeader(); err == nil {
-				img.Meta = meta
-			} else {
-				if debug {
-					log.Printf("error decoding header: %v", err)
-				}
-				img.Meta = &pcx.ImageMeta{}
+		fallback, cached := b.bagMeta[img]
+		if !cached {
+			meta, _, err := img.DecodeHeader()
+			if err == nil {
+				fallback = *meta
+			} else if debug {
+				log.Printf("error decoding header: %v", err)
 			}
+			if b.bagMeta == nil {
+				b.bagMeta = make(map[*bag.ImageRec]pcx.ImageMeta)
+			}
+			b.bagMeta[img] = fallback
 		}
-		out.ImageMeta = *img.Meta
+		out.ImageMeta = fallback
 	}
 	if debug {
 		log.Printf("image access: %q: type=%d, %dx%d, (%d, %d)",

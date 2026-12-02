@@ -537,12 +537,23 @@ func (r *NoxRender) pixOpOver4444Alpha(dst []uint16, src []byte, sz int) (_ []ui
 }
 
 func (r *NoxRender) pixOpSrcMultiply(dst []uint16, src []byte, sz int) (_ []uint16, _ []byte) {
+	if sz < 0 {
+		panic("negative size")
+	}
+	out, rest := dst[:sz], dst[sz:]
+	input, tail := src[:2*sz], src[2*sz:]
 	mul := r.p.ColorMultA()
-
-	return r.drawOpU16(dst, src, sz, func(_ uint16, c2 uint16) uint16 {
-		c := SplitColor16(c2)
-		return c.Mult(mul).Make16()
-	})
+	red, green, blue := uint32(mul.R), uint32(mul.G), uint32(mul.B)
+	for i := range out {
+		pixel := binary.LittleEndian.Uint16(input[2*i:])
+		// Apply the multiplier to the five-bit channels and keep their
+		// low five result bits, as in Color16.Mult followed by Make16.
+		r := (red * uint32(pixel>>10&31) << 2) & 0x7c00
+		g := (green * uint32(pixel>>5&31) >> 3) & 0x03e0
+		b := (blue * uint32(pixel&31) >> 8) & 31
+		out[i] = uint16(r | g | b)
+	}
+	return rest, tail
 }
 
 func (r *NoxRender) pixOpOverAlpha50(dst []uint16, src []byte, sz int) (_ []uint16, _ []byte) {

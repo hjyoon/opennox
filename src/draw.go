@@ -304,13 +304,18 @@ func (r *NoxRender) SetRectFullScreen() { // sub_437290
 	r.setClipRects(image.Pt(0, 0), sz)
 }
 
+func shadeRGB555(pixel uint16, red, green, blue uint32) uint16 {
+	// The coefficients have 16 fractional bits. Keep each channel's five
+	// output bits in their final RGB555 positions.
+	r := (red * uint32(pixel>>10&31) >> 6) & 0x7c00
+	g := (green * uint32(pixel>>5&31) >> 11) & 0x03e0
+	b := (blue * uint32(pixel&31) >> 16) & 31
+	return uint16(r | g | b)
+}
+
 func sub_480860(dst, src []uint16, w int, a4p, a5p []uint32) {
 	for i := 0; i < w; i++ {
-		c := noxrender.SplitColor16(src[i])
-		c.R = uint16((a4p[0] * uint32(c.R)) >> 16)
-		c.G = uint16((a4p[1] * uint32(c.G)) >> 16)
-		c.B = uint16((a4p[2] * uint32(c.B)) >> 16)
-		dst[i] = c.Make16()
+		dst[i] = shadeRGB555(src[i], a4p[0], a4p[1], a4p[2])
 
 		a4p[0] += a5p[0]
 		a4p[1] += a5p[1]

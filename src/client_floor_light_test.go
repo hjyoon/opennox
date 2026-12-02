@@ -56,7 +56,7 @@ func TestFloorRGB555ShadingMatchesLegacyChannels(t *testing.T) {
 			g := uint16(green*uint32(pixel>>2&0xf8)>>16) & 0xf8
 			b := uint16(blue*uint32(pixel&0x1f)>>13) & 0xf8
 			want := r<<7 | g<<2 | b>>3
-			if got := shadeFloorRGB555(pixel, red, green, blue); got != want {
+			if got := shadeRGB555(pixel, red, green, blue); got != want {
 				t.Fatalf("lighting %x on pixel %04x produced %04x, want %04x", light, pixel, got, want)
 			}
 		}
@@ -114,4 +114,24 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("uniform light across a buffer wrap", func(t *testing.T) {
+		const firstX, offset = 20, 6
+		legacy.Set_dword_5d4594_3798820(firstX - offset)
+		light := noxrender.RGB{R: 160 << 8, G: 208 << 8, B: 96 << 8}
+		for i := range 3 {
+			c.tiles.nox_arr_84EB20[i].Cl[row] = light
+		}
+		out := make([]uint16, 11)
+		if cell := c.noxTileDrawTextured(image.Pt(firstX, 0), 0, row, len(out), out); cell != 1 {
+			t.Fatalf("ended in cell %d, want 1", cell)
+		}
+		for i, got := range out {
+			pixel := c.tiles.noxTileBuf[(i+offset)%len(c.tiles.noxTileBuf)]
+			want := shadeRGB555(pixel, uint32(light.R), uint32(light.G), uint32(light.B))
+			if got != want {
+				t.Fatalf("pixel %d = %04x, want %04x", i, got, want)
+			}
+		}
+	})
 }

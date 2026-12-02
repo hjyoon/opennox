@@ -1271,6 +1271,7 @@ func (c *Client) nox_xxx_tileDrawMB_481C20_C_textured(vp *noxrender.Viewport, dp
 	v66.Y = (v67.Y - gpy) / common.GridStep
 	v78 := v67.Y - common.GridStep*v66.Y - gpy
 	pix := r.PixBuffer()
+	highRes := legacy.Get_nox_client_highResFloors_154952() != 0
 	for yy := sy; yy < ymax; yy++ {
 		src := c.tiles.nox_arr_957820[yy:]
 		if v78 == common.GridStep {
@@ -1279,7 +1280,7 @@ func (c *Client) nox_xxx_tileDrawMB_481C20_C_textured(vp *noxrender.Viewport, dp
 		}
 		cur := &src[0]
 		vv := c.tiles.nox_arr_956A00[yy]
-		if legacy.Get_nox_client_highResFloors_154952() != 0 || v67.Y&1 == 0 || yy == 0 {
+		if highRes || v67.Y&1 == 0 || yy == 0 {
 			// high-res or each second row on low-res
 			if vv > 0 {
 				it := cur.arr[:]
@@ -1319,15 +1320,6 @@ func (c *Client) nox_xxx_tileDrawMB_481C20_C_textured(vp *noxrender.Viewport, dp
 		v78++
 		v67.Y++
 	}
-}
-
-func shadeFloorRGB555(pixel uint16, red, green, blue uint32) uint16 {
-	// The coefficients have 16 fractional bits. Keep each channel's five
-	// output bits in their final RGB555 positions.
-	r := (red * uint32(pixel>>10&31) >> 6) & 0x7c00
-	g := (green * uint32(pixel>>5&31) >> 11) & 0x03e0
-	b := (blue * uint32(pixel&31) >> 16) & 31
-	return uint16(r | g | b)
 }
 
 func (c *Client) noxTileDrawTextured(a1 image.Point, a2 int, a3, sz int, dst []uint16) int {
@@ -1377,11 +1369,18 @@ func (c *Client) noxTileDrawTextured(a1 image.Point, a2 int, a3, sz int, dst []u
 		for span := dst[:csz]; len(span) > 0; {
 			width := min(len(span), len(buf)-bi)
 			out := span[:width]
-			for i, cl := range buf[bi : bi+width] {
-				out[i] = shadeFloorRGB555(cl, red, green, blue)
-				red += dr
-				green += dg
-				blue += db
+			in := buf[bi : bi+width]
+			if dr|dg|db == 0 {
+				for i, cl := range in {
+					out[i] = shadeRGB555(cl, red, green, blue)
+				}
+			} else {
+				for i, cl := range in {
+					out[i] = shadeRGB555(cl, red, green, blue)
+					red += dr
+					green += dg
+					blue += db
+				}
 			}
 			span = span[width:]
 			bi += width

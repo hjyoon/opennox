@@ -2,6 +2,7 @@ package noxrender
 
 import (
 	"bytes"
+	"encoding/binary"
 	"image"
 	"image/color"
 	"image/png"
@@ -10,6 +11,32 @@ import (
 
 	"github.com/opennox/libs/noximage"
 )
+
+func TestRGB555MultiplySpanMatchesChannelArithmetic(t *testing.T) {
+	const count = 1 << 16
+	src := make([]byte, 1+2*count+1)
+	dst := make([]uint16, count+1)
+	for i := range count {
+		binary.LittleEndian.PutUint16(src[1+2*i:], uint16(i))
+	}
+	for _, mul := range []Color16{
+		{}, {183, 201, 251}, {255, 255, 255}, {256, 511, 65535},
+	} {
+		r := NoxRender{p: &RenderData{}}
+		r.p.SetColorMultA(mul)
+		dst[count] = 0x8000
+		rest, tail := r.pixOpSrcMultiply(dst, src[1:], count)
+		if len(rest) != 1 || len(tail) != 1 || rest[0] != 0x8000 {
+			t.Fatal("multiplying a span should leave the remaining bytes and pixels available")
+		}
+		for i := range count {
+			want := SplitColor16(uint16(i)).Mult(mul).Make16()
+			if got := dst[i]; got != want {
+				t.Fatalf("multiplying %04x by %+v produced %04x, want %04x", i, mul, got, want)
+			}
+		}
+	}
+}
 
 // rasterGoldenImage preserves the 2022 golden's left-aligned RGB5551 color
 // model (31 -> 248). Presentation's 31 -> 255 conversion is not raster math.

@@ -35,6 +35,9 @@ type List struct {
 	messageList [3][common.MaxPlayers]*MsgList
 }
 
+// PacketBuffer holds one packed batch of queued packets.
+type PacketBuffer [bufSize]byte
+
 type buffer struct {
 	buf [bufSize]byte
 	cur int
@@ -159,10 +162,16 @@ func (s *List) AddToMsgListCli(ind ntype.PlayerInd, kind Kind, buf []byte) bool 
 }
 
 func (s *List) CopyPacketsA(ind ntype.PlayerInd, kind Kind) []byte {
+	return s.CopyPacketsAInto(ind, kind, new(PacketBuffer))
+}
+
+// CopyPacketsAInto copies and clears the packet list using the caller's buffer.
+// The result is valid until that buffer is reused.
+func (s *List) CopyPacketsAInto(ind ntype.PlayerInd, kind Kind, dst *PacketBuffer) []byte {
 	list := s.ByInd(ind, kind)
 	defer s.ResetByInd(ind, kind)
 
-	out := make([]byte, 0, bufSize)
+	out := dst[:0]
 	for {
 		buf := list.Get()
 		if len(buf) == 0 {

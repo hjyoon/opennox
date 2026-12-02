@@ -219,13 +219,13 @@ func netSendGauntlet() {
 }
 
 func (s *Server) nox_xxx_netSendBySock_40EE10(conn *netstr.Conn, ind ntype.PlayerInd, kind netlist.Kind) {
-	s.NetList.HandlePacketsA(ind, kind, func(data []byte) {
-		if len(data) == 0 {
-			return
-		}
-		conn.SendUnreliable(data, false)
-		conn.Flush()
-	})
+	var scratch netlist.PacketBuffer
+	data := s.NetList.CopyPacketsAInto(ind, kind, &scratch)
+	if len(data) == 0 {
+		return
+	}
+	conn.SendUnreliable(data, false)
+	conn.Flush()
 }
 
 func sub_4168E0() unsafe.Pointer {

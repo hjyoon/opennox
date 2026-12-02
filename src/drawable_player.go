@@ -106,6 +106,61 @@ func parsePlayerEquipAnimWithMemoryPolicy(ani *client.PlayerEquipAnimation, cnt 
 	return nil
 }
 
+func (c *Client) preloadLocalPlayerSprites(pl *server.Player) {
+	if pl == nil || pl.PlayerUnit == nil {
+		return
+	}
+	typ := c.Things.TypeByInd(int(pl.PlayerUnit.TypeInd))
+	if typ == nil || typ.DrawData == nil || typ.DrawFunc != legacy.Get_nox_thing_player_draw() {
+		return
+	}
+	data := (*client.PlayerDrawData)(typ.DrawData)
+	// Walking, running, and idle can all select new directions as soon as
+	// gameplay starts. The attack state depends on the equipment at load time.
+	states := []string{"WALK", "RUN", "IDLE"}
+	if attack := server.PlayerWeaponAnimation(pl.WeaponEquip); attack > 0 && attack < server.PlayerAnimCnt {
+		states = append(states, server.PlayerAnimNames[attack])
+	} else {
+		states = append(states, "PUNCH_LEFT", "PUNCH_RIGHT", "PUNCH_RIGHT_HOOK")
+	}
+	images := func(yield func(noxrender.ImageHandle) bool) {
+		for _, name := range states {
+			anim := &data.Anim[slices.Index(server.PlayerAnimNames[:], name)]
+			if anim.Base.Cnt40 == 0 || anim.Naked == nil {
+				continue
+			}
+			layers := make([]*client.PlayerEquipAnimation, 1, 1+server.PlayerArmorCnt+server.PlayerWeaponCnt)
+			layers[0] = anim.Naked
+			for i, layer := range anim.Armor {
+				if layer != nil && pl.ArmorEquip&(1<<i) != 0 {
+					layers = append(layers, layer)
+				}
+			}
+			for i, layer := range anim.Weapon {
+				if layer != nil && pl.WeaponEquip&(1<<i) != 0 {
+					layers = append(layers, layer)
+				}
+			}
+			for dir := range anim.Naked.Frames {
+				for _, layer := range layers {
+					if layer.Frames[dir] == nil {
+						continue
+					}
+					for _, img := range anim.FramesSlice(layer.Frames[dir]) {
+						if !yield(img) {
+							return
+						}
+					}
+				}
+			}
+		}
+	}
+	const maxPreloadBytes = 2 * 1024 * 1024
+	if err := c.r.Bag.PreloadSegments(images, maxPreloadBytes); err != nil {
+		c.Log.Debug("preloading local player sprites", "err", err)
+	}
+}
+
 func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 	pl := c.Server.Players.ByID(int(dr.NetCode32))
 	if pl == nil {

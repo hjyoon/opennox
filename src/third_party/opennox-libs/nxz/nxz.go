@@ -92,6 +92,19 @@ func NewReader(r io.Reader) *Reader {
 	}
 }
 
+// Reset starts a new stream while reusing the reader's decode buffers.
+func (r *Reader) Reset(src io.Reader) {
+	r.br = bitio.NewReader(src)
+	r.buf = r.buf[:0]
+	r.read = 0
+	r.sym = initialSymbols
+	r.ind = initialInd
+	clear(r.cnt[:])
+	clear(r.win[:])
+	r.wpos = 0
+	r.err = nil
+}
+
 func (r *Reader) rebuild() {
 	for i := range r.sym {
 		r.sym[i] = i

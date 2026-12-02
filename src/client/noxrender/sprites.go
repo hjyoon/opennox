@@ -8,6 +8,7 @@ import (
 	"image"
 	"image/jpeg"
 	"image/png"
+	"iter"
 	"log/slog"
 	"os"
 	"path"
@@ -253,6 +254,26 @@ func NewRawImage(typ int, data []byte) *Image {
 
 func (b *RenderSprites) AsImage(p ImageHandle) *Image {
 	return b.imageByHandleKey(uintptr(p))
+}
+
+// PreloadSegments prepares the archives for sprites used after a transition.
+// The normal draw path resolves image overrides and owns the pixel data.
+func (b *RenderSprites) PreloadSegments(images iter.Seq[ImageHandle], budget int) error {
+	for h := range images {
+		img := b.AsImage(h)
+		if img == nil || img.bag == nil || img.cdata != nil {
+			continue
+		}
+		size, err := img.bag.PreloadSegment(budget)
+		if err != nil {
+			return err
+		}
+		budget -= size
+		if budget == 0 {
+			break
+		}
+	}
+	return nil
 }
 
 // ImageByLegacyKey resolves the packed 32-bit handle stored by the PE32 renderer.

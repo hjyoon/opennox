@@ -64,7 +64,7 @@ func (s *Server) monsterNPCActionAnim533D00(update *MonsterUpdateData) MonsterAn
 	}
 	var scratch MonsterAnim
 	result := MonsterNPCAnimationNative533D00(&Object{ObjSubClass: object.SubClass(object.MonsterNPC), UpdateData: unsafe.Pointer(update)}, MonsterNPCAnimationNativeRuntime533D00{
-		WeaponAnimation: playerWeaponAnimationNative4FA280,
+		WeaponAnimation: PlayerWeaponAnimation,
 		Frames: func(index int32) (int32, int32) {
 			frames, duration := s.PlayerAnimFrames(int(index))
 			return int32(frames), int32(duration)

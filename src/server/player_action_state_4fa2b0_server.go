@@ -8,7 +8,8 @@ import (
 
 const playerWeaponUseFlagsOffset4FA2B0 = uintptr(96)
 
-func playerWeaponAnimationNative4FA280(equip uint32) int32 {
+// PlayerWeaponAnimation returns the attack animation for the equipped weapon.
+func PlayerWeaponAnimation(equip uint32) int32 {
 	return playerWeaponAnimation4FA280(equip, func(bit int) uint32 {
 		return memmap.Uint32(0x587000, uintptr(215824+4*bit))
 	})
@@ -62,5 +63,5 @@ func playerActionStateNative4FA2B0(
 //
 //go:noinline
 func (s *Server) PlayerActionState4FA2B0(unit *Object) int32 {
-	return playerActionStateNative4FA2B0(s, unit, playerWeaponAnimationNative4FA280)
+	return playerActionStateNative4FA2B0(s, unit, PlayerWeaponAnimation)
 }

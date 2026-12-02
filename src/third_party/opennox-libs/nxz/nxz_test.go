@@ -46,3 +46,19 @@ func TestReaderBackreference(t *testing.T) {
 		t.Fatalf("decoded %q, want ABABAB", got)
 	}
 }
+
+func TestReaderResetClearsBufferedOutputAndHistory(t *testing.T) {
+	r := NewReader(bytes.NewReader([]byte{0x6e, 0x6f, 0x00, 0x00, 0x80}))
+	var first [1]byte
+	if _, err := io.ReadFull(r, first[:]); err != nil || first[0] != 'A' {
+		t.Fatalf("first stream yielded %q with error %v", first, err)
+	}
+	// A match at the start of the next stream reads from the end of the
+	// ring. Simulate those positions being written by the previous stream.
+	r.win[windowSize-2], r.win[windowSize-1] = 'B', 'C'
+	r.Reset(bytes.NewReader([]byte{0x00, 0x00, 0x80}))
+	var got [4]byte
+	if _, err := io.ReadFull(r, got[:]); err != nil || got != [4]byte{} {
+		t.Fatalf("reset stream yielded %x with error %v, want four zero bytes", got, err)
+	}
+}

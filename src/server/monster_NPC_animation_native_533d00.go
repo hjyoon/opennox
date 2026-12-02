@@ -66,7 +66,7 @@ func monsterNPCAnimationNilTableOffset533D00(index int32) *MonsterAnim {
 // player frame table, sharing the original fixed scratch record with C.
 func (s *Server) MonsterNPCAnimationPointer533D00(unit *Object) *MonsterAnim {
 	return MonsterNPCAnimationNative533D00(unit, MonsterNPCAnimationNativeRuntime533D00{
-		WeaponAnimation: playerWeaponAnimationNative4FA280,
+		WeaponAnimation: PlayerWeaponAnimation,
 		Frames: func(index int32) (int32, int32) {
 			frames, duration := s.PlayerAnimFrames(int(index))
 			return int32(frames), int32(duration)

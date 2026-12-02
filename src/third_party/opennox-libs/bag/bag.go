@@ -9,6 +9,7 @@ import (
 	"io"
 	"path"
 	"strings"
+	"sync"
 
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/noximage/pcx"
@@ -17,9 +18,22 @@ import (
 
 var endiness = binary.LittleEndian
 
+type segmentDecoder struct {
+	input *bufio.Reader
+	nxz   nxz.Reader
+}
+
+var segmentDecoders = sync.Pool{
+	New: func() any {
+		// Most sprite groups fit in one file read. Larger groups use the
+		// same bounded buffer for successive reads.
+		return &segmentDecoder{input: bufio.NewReaderSize(nil, 32*1024)}
+	},
+}
+
 type File struct {
 	idx io.ReadSeeker
-	bag io.ReadSeeker
+	bag io.ReaderAt
 	br  *bufio.Reader
 	c   []io.Closer
 
@@ -296,19 +310,19 @@ func (seg *Segment) load() ([]byte, error) {
 	if seg.data != nil {
 		return seg.data, nil
 	}
-	f := seg.f
-	_, err := f.bag.Seek(int64(seg.BagOffset), io.SeekStart)
-	if err != nil {
-		return nil, err
-	}
-	var segr io.Reader = io.LimitReader(f.bag, int64(seg.SizeComp))
+	var segr io.Reader = io.NewSectionReader(seg.f.bag, int64(seg.BagOffset), int64(seg.SizeComp))
 	if seg.Size != seg.SizeComp {
-		// compressed
-		segr = nxz.NewReader(segr)
+		decoder := segmentDecoders.Get().(*segmentDecoder)
+		decoder.input.Reset(segr)
+		decoder.nxz.Reset(decoder.input)
+		defer func() {
+			decoder.input.Reset(nil)
+			segmentDecoders.Put(decoder)
+		}()
+		segr = &decoder.nxz
 	}
 	data := make([]byte, seg.Size)
-	_, err = io.ReadFull(segr, data)
-	if err != nil {
+	if _, err := io.ReadFull(segr, data); err != nil {
 		return nil, err
 	}
 	seg.data = data
@@ -336,6 +350,17 @@ func (img *ImageRec) Raw() ([]byte, error) {
 	buf := make([]byte, img.Size)
 	_, err = io.ReadFull(r, buf)
 	return buf, err
+}
+
+// PreloadSegment caches the image's segment if it fits within the byte budget.
+// It returns the number of newly cached bytes.
+func (img *ImageRec) PreloadSegment(budget int) (int, error) {
+	seg := img.s
+	if seg.data != nil || seg.Size > budget {
+		return 0, nil
+	}
+	data, err := seg.load()
+	return len(data), err
 }
 
 func (img *ImageRec) Decode() (*pcx.Image, error) {

@@ -51,7 +51,7 @@ func TestRendererRetirementReleasesStorageAndIgnoresResize(t *testing.T) {
 			}
 			closer.Close()
 			closer.Close()
-			if r.backbuf != nil || r.buf != nil || r.prev != nil || r.sc != nil || len(r.onResize) != 0 {
+			if r.backbuf != nil || r.buf != nil || r.sc != nil || len(r.onResize) != 0 {
 				t.Error("retired renderer retained surface/frame/seat/view callbacks")
 			}
 			for i, p := range sc.surfaces {

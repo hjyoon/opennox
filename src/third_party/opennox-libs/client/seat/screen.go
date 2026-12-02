@@ -50,7 +50,8 @@ type Screen interface {
 type Surface interface {
 	// Size of the surface.
 	Size() image.Point
-	// Update the surface with 16 bit data.
+	// Update the surface with 16 bit data. The caller may reuse the image
+	// when the update returns.
 	Update(data *noximage.Image16)
 	// Draw the surface in a given viewport rectangle.
 	Draw(vp image.Rectangle)

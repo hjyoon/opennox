@@ -125,7 +125,9 @@ func TestSurfaceUpdatePacked16RowsAndUnpackStateR289(t *testing.T) {
 				previousPack := integer(gl.PACK_ALIGNMENT)
 				defer gl.PixelStorei(gl.UNPACK_ALIGNMENT, previousUnpack)
 				gl.PixelStorei(gl.UNPACK_ALIGNMENT, incoming)
-				surface.Update(img) // The sole production uploader, exactly once.
+				surface.Update(noximage.NewImage16(img.Rect))
+				checkGL(label + " first upload")
+				surface.Update(img)
 				checkGL(label + " actual Surface.Update")
 				if got := integer(gl.UNPACK_ALIGNMENT); got != incoming {
 					t.Errorf("%s uploader changed shared UNPACK_ALIGNMENT to %d", label, got)

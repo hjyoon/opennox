@@ -53,7 +53,7 @@ func (s *Surface) Update(img *noximage.Image16) {
 			restoreAlignment = alignment
 		}
 	}
-	gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, int32(s.sz.X), int32(s.sz.Y), 0, gl.BGRA, gl.UNSIGNED_SHORT_1_5_5_5_REV, gl.Ptr(img.Pix))
+	gl.TexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, int32(s.sz.X), int32(s.sz.Y), gl.BGRA, gl.UNSIGNED_SHORT_1_5_5_5_REV, gl.Ptr(img.Pix))
 	if restoreAlignment != 0 {
 		gl.PixelStorei(gl.UNPACK_ALIGNMENT, restoreAlignment)
 	}

@@ -54,7 +54,7 @@ func TestCopyBufferPreservesVisibleRows(t *testing.T) {
 				backing = tc.src.Pix
 			}
 			before := slices.Clone(backing)
-			// Exercise first allocation, second buffer allocation, and reuse.
+			// Exercise the packed path and reuse across frames of the padded paths.
 			for frame := 1; frame <= 3; frame++ {
 				r.CopyBuffer(tc.src)
 				got, view := sc.Snapshot()

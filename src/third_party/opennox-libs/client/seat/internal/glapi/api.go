@@ -77,6 +77,7 @@ var (
 	ShaderSource                  func(shader uint32, count int32, xstring **uint8, length *int32)
 	TexImage2D                    func(target uint32, level int32, internalformat int32, width int32, height int32, border int32, format uint32, xtype uint32, pixels unsafe.Pointer)
 	TexParameteri                 func(target uint32, pname uint32, param int32)
+	TexSubImage2D                 func(target uint32, level int32, xoffset int32, yoffset int32, width int32, height int32, format uint32, xtype uint32, pixels unsafe.Pointer)
 	Uniform1f                     func(location int32, v0 float32)
 	Uniform1i                     func(location int32, v0 int32)
 	UseProgram                    func(program uint32)
@@ -130,6 +131,7 @@ func Init() error {
 		{"glShaderSource", &ShaderSource},
 		{"glTexImage2D", &TexImage2D},
 		{"glTexParameteri", &TexParameteri},
+		{"glTexSubImage2D", &TexSubImage2D},
 		{"glUniform1f", &Uniform1f},
 		{"glUniform1i", &Uniform1i},
 		{"glUseProgram", &UseProgram},

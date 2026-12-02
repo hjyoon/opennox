@@ -46,7 +46,6 @@ type Renderer struct {
 	rotated     bool
 	onResize    []func(view image.Rectangle)
 	buf         *noximage.Image16
-	prev        *noximage.Image16
 
 	pendingWindowSize image.Point
 	windowedResizable bool
@@ -84,7 +83,6 @@ func (r *Renderer) Close() {
 		r.backbuf = nil
 	}
 	r.buf = nil
-	r.prev = nil
 	r.onResize = nil
 	r.sc = nil
 }
@@ -132,17 +130,16 @@ func (r *Renderer) present(img *noximage.Image16) bool {
 		}
 	}
 	if img != nil {
-		if r.buf == nil || r.buf.Rect != img.Rect {
-			r.buf = noximage.NewImage16(img.Rect)
-		}
-		if img.Stride == sz.X {
-			copy(r.buf.Pix, img.Pix)
-		} else {
+		if img.Stride != sz.X {
 			// Subimages share their parent's stride. Copy visible rows, not
 			// parent padding or pixels outside the source rectangle.
+			if r.buf == nil || r.buf.Rect != img.Rect {
+				r.buf = noximage.NewImage16(img.Rect)
+			}
 			for y := img.Rect.Min.Y; y < img.Rect.Max.Y; y++ {
 				copy(r.buf.Row(y), img.Row(y))
 			}
+			img = r.buf
 		}
 		if bsz := r.backbuf.Size(); sz != bsz || r.filtering != r.backbufFilt {
 			Log.Printf("recreating surface: %dx%d -> %dx%d", bsz.X, bsz.Y, sz.X, sz.Y)
@@ -153,8 +150,7 @@ func (r *Renderer) present(img *noximage.Image16) bool {
 			r.backbuf = r.sc.NewSurface(sz, r.filtering)
 			r.backbufFilt = r.filtering
 		}
-		r.backbuf.Update(r.buf)
-		r.prev, r.buf = r.buf, r.prev
+		r.backbuf.Update(img)
 	}
 	r.sc.Clear()
 	r.backbuf.Draw(view)

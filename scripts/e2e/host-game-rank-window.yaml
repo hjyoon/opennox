@@ -59,7 +59,7 @@ steps:
     dt: 120
     name: settle after server options
   - action: arm-rank-window
-    name: open F9 player rank window with high native pointers
+    name: tap F9 once with both key transitions in the same poll
   - action: assert-rank-window-and-cleanup
     name: verify F9 player row and framebuffer rendering
   - action: quit

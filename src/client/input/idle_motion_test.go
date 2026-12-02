@@ -41,6 +41,41 @@ func TestPollPendingControlsKeepsInputForTheFrame(t *testing.T) {
 	}
 }
 
+func TestKeyboardPressSurvivesReleaseInTheSameTick(t *testing.T) {
+	st := seatheadless.New(image.Pt(640, 480))
+	t.Cleanup(func() { _ = st.Close() })
+	h := New(slog.Default(), st, false, 0)
+	const key = keybind.KeyF9
+	press := &seat.KeyboardEvent{Key: key, Pressed: true}
+	release := &seat.KeyboardEvent{Key: key}
+
+	st.QueueInput(press, release)
+	h.Tick()
+	if !h.KeyPressedThisTick(key) || h.IsPressed(key) {
+		t.Fatal("short tap should report a press without leaving the key held")
+	}
+	h.SetKeyFlag(key, true)
+	if h.KeyPressedThisTick(key) {
+		t.Fatal("an input consumed by the GUI should not reach a shortcut")
+	}
+
+	st.QueueInput(press)
+	h.Tick()
+	if !h.KeyPressedThisTick(key) || !h.IsPressed(key) {
+		t.Fatal("the next press did not reach the input tick")
+	}
+	st.QueueInput(press)
+	h.Tick()
+	if h.KeyPressedThisTick(key) || !h.IsPressed(key) {
+		t.Fatal("a repeated key-down should not act as a second press")
+	}
+	st.QueueInput(release)
+	h.Tick()
+	if h.KeyPressedThisTick(key) || h.IsPressed(key) {
+		t.Fatal("a release should clear held state without a new press")
+	}
+}
+
 func TestIdleSamePositionMotionUsesNormalHeadlessInput(t *testing.T) {
 	st := seatheadless.New(image.Pt(640, 480))
 	t.Cleanup(func() { _ = st.Close() })

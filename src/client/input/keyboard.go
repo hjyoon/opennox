@@ -36,6 +36,7 @@ func newKeyboardHandler(log *slog.Logger, s Sequencer, chk bool) *keyboardHandle
 		chk:                 chk,
 		keyboardEventQueue:  make(chan noxKeyEvent, keyboardEventBuf),
 		nox_input_map_byKey: make(map[keybind.Key]noxKeyState),
+		pressedKeys:         make(map[keybind.Key]struct{}),
 	}
 	h.nox_xxx_initKeyboard_yyy()
 	return h
@@ -50,6 +51,7 @@ type keyboardHandler struct {
 	keyboardEventQueue   chan noxKeyEvent
 	nox_input_map_byKey  map[keybind.Key]noxKeyState
 	nox_input_arr_787228 [256]noxKeyEventInt
+	pressedKeys          map[keybind.Key]struct{}
 	onFullScreen         []func()
 	onString             []func(str string)
 	onKeyPress           []func(key keybind.Key)
@@ -68,6 +70,7 @@ func (h *keyboardHandler) OnKeyPress(fnc func(key keybind.Key)) {
 }
 
 func (h *keyboardHandler) nox_xxx_initKeyboard_yyy() {
+	clear(h.pressedKeys)
 	for key := keybind.Key(0); key <= 0xff; key++ {
 		h.nox_input_map_byKey[key] = noxKeyState{
 			state:  1,
@@ -194,6 +197,7 @@ func (h *keyboardHandler) nox_xxx_getKeyFromKeyboardImpl_47FA80() (noxKeyEventIn
 }
 
 func (h *keyboardHandler) nox_xxx_getKeyFromKeyboard_430710(cseq uint) bool {
+	clear(h.pressedKeys)
 	for i := range h.nox_input_arr_787228 {
 		ev := &h.nox_input_arr_787228[i]
 		var ok bool
@@ -221,6 +225,9 @@ func (h *keyboardHandler) nox_xxx_getKeyFromKeyboard_430710(cseq uint) bool {
 		}
 		if h.chk {
 			ev.field2 = true
+		}
+		if ev.state == 2 && !ev.field2 && !h.IsPressed(ev.code) {
+			h.pressedKeys[ev.code] = struct{}{}
 		}
 		h.nox_input_map_byKey[ev.code] = noxKeyState{
 			state:  ev.state,

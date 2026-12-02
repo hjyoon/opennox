@@ -60,6 +60,7 @@ func clientRankLoadClassNames() *uint16 {
 }
 
 func newClientRankWindow() *gui.Window {
+	clientRankViewMode = 0
 	clientRankPendingMode = 6
 	clientRankLoadClassNames()
 	g := GetClient().Cli().GUI

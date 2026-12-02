@@ -5565,15 +5565,8 @@ func (sc *e2eScenario) ArmRankWindow(name string) {
 		e2e.rankFrame = noxServer.Frame()
 		e2e.rankHostNetCode = uint32(netCode)
 
-		sub_4703F0()
-		if mode := legacy.Get_dword_5d4594_1090120(); mode != 2 {
-			fail(fmt.Errorf("rank window opened in mode %d, want player mode 2", mode))
-			return
-		}
-		if root.GetFlags().IsHidden() {
-			fail(fmt.Errorf("rank root %p is hidden after opening", root))
-			return
-		}
+		// A short tap may arrive with both transitions in the same input poll.
+		e2eQueueRawInput(&seat.KeyboardEvent{Key: keybind.KeyF9, Pressed: true}, &seat.KeyboardEvent{Key: keybind.KeyF9})
 		e2eLog.Printf("RANK WINDOW ARMED: root=%p player=%d frame=%d rect=%v flags=%v",
 			root, e2e.rankHostNetCode, e2e.rankFrame, e2e.rankRect, root.GetFlags())
 	})

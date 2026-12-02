@@ -55,6 +55,10 @@ func (c *CtrlEventBinding) defKey() keybind.Key {
 	return c.keys[0]
 }
 
+func (c *CtrlEventBinding) singleKeyboardKey() bool {
+	return len(c.keys) == 1 && c.keys[0].IsKeyboard()
+}
+
 func (c *CtrlEventBinding) defEvent() keybind.Event {
 	if len(c.events) == 0 {
 		return 0
@@ -328,7 +332,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 			case keybind.EventInvertSpellTarget:
 				c.nox_ctrlevent_action_42E670(player.CCInvertSpellTarget, 0)
 			case keybind.EventToggleRank:
-				if noxflags.HasGame(noxflags.GameOnline) {
+				if noxflags.HasGame(noxflags.GameOnline) && !it.singleKeyboardKey() {
 					c.nox_ctrlevent_action_42E670(player.CCToggleRank, 0)
 				}
 			case keybind.EventToggleNetstat:
@@ -551,8 +555,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_B() {
 			legacy.Sub_460630()
 			ce.Active = false
 		case player.CCToggleRank:
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-			sub_4703F0()
+			clientToggleRank()
 			ce.Active = false
 		case player.CCToggleNetstat:
 			noxClient.guiFPS.sub_470A60()
@@ -598,6 +601,11 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_B() {
 			ce.Active = false
 		}
 	}
+}
+
+func clientToggleRank() {
+	clientPlaySoundSpecial(sound.SoundShellClick, 100)
+	sub_4703F0()
 }
 
 func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_C() {

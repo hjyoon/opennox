@@ -127,6 +127,13 @@ func (h *Handler) IsPressed(key keybind.Key) bool {
 	return h.k.IsPressed(key)
 }
 
+// KeyPressedThisTick reports a new, unhandled key press even if the key was
+// released before the input tick finished.
+func (h *Handler) KeyPressedThisTick(key keybind.Key) bool {
+	_, pressed := h.k.pressedKeys[key]
+	return pressed && !h.k.GetKeyFlag(key)
+}
+
 // IsReleased checks if keyboard key is released.
 func (h *Handler) IsReleased(key keybind.Key) bool {
 	return h.k.IsReleased(key)

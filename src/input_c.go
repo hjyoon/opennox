@@ -2,6 +2,7 @@ package opennox
 
 import (
 	"image"
+	"slices"
 	"sync"
 	"unsafe"
 
@@ -192,6 +193,7 @@ func nox_xxx_initInput_430190() error {
 }
 
 func (c *CtrlEventHandler) nox_xxx_input_42D220(inp *input.Handler) {
+	c.handleRankKey(inp)
 	first := c.nox_xxx_input_42D220_A(inp)
 	for it1 := first; it1 != nil; it1 = it1.field20 {
 		if !it1.flag22 {
@@ -225,6 +227,18 @@ func (c *CtrlEventHandler) nox_xxx_input_42D220(inp *input.Handler) {
 	}
 	c.nox_xxx_clientControl_42D6B0(inp.GetMousePos(), res)
 	c.writeToNetBuffer()
+}
+
+func (c *CtrlEventHandler) handleRankKey(inp *input.Handler) {
+	if !noxflags.HasGame(noxflags.GameOnline) || noxClient.GUI.Focused() != nil || legacy.Sub_46A4A0() != 0 {
+		return
+	}
+	for it := c.bindings; it != nil; it = it.next {
+		if it.singleKeyboardKey() && inp.KeyPressedThisTick(it.keys[0]) && slices.Contains(it.events, keybind.EventToggleRank) {
+			clientToggleRank()
+			return
+		}
+	}
 }
 
 func (c *CtrlEventHandler) nox_xxx_input_42D220_A(inp *input.Handler) *CtrlEventBinding {

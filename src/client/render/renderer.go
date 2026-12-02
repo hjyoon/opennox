@@ -48,7 +48,7 @@ type Renderer struct {
 	onResize    []func(view image.Rectangle)
 	buf         *noximage.Image16
 
-	pendingWindowSize image.Point
+	windowedSize      image.Point
 	windowedResizable bool
 }
 
@@ -284,26 +284,26 @@ func (r *Renderer) SetWindowedSize(sz image.Point, resizable bool) {
 	if r.closed {
 		return
 	}
-	r.pendingWindowSize = sz
+	r.windowedSize = sz
 	r.windowedResizable = resizable
-	r.applyWindowedSize()
+	r.applyWindowedSize(true)
 }
 
-func (r *Renderer) applyWindowedSize() {
+func (r *Renderer) applyWindowedSize(resize bool) {
 	if r.IsFullScreen() {
 		return
 	}
 	if sc, ok := r.sc.(seat.WindowResizeControl); ok {
 		sc.SetWindowResizable(r.windowedResizable)
 	}
-	if sz := r.pendingWindowSize; sz != (image.Point{}) {
-		r.pendingWindowSize = image.Point{}
-		r.sc.ResizeScreen(sz)
+	if resize && r.windowedSize != (image.Point{}) {
+		r.sc.ResizeScreen(r.windowedSize)
 	}
 }
 
 // SetWindowMode updates the window/fullscreen mode for the renderer's screen.
 func (r *Renderer) SetWindowMode(mode int) {
+	wasFullscreen := r.IsFullScreen()
 	switch mode {
 	case -1, 1:
 		// Normal fullscreen
@@ -316,7 +316,7 @@ func (r *Renderer) SetWindowMode(mode int) {
 		r.sc.SetScreenMode(seat.Windowed)
 	}
 	r.fullscreen = mode
-	r.applyWindowedSize()
+	r.applyWindowedSize(wasFullscreen)
 }
 
 // ToggleWindowMode switches window/fullscreen mode for the renderer's screen.

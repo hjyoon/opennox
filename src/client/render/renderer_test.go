@@ -70,6 +70,18 @@ func TestWindowedSizeFollowsGameTransitions(t *testing.T) {
 		check(display, false)
 		r.ToggleWindowMode()
 		check(game, true)
+
+		// The configured canvas size stays the target even after the
+		// window manager has resized the window since it was applied.
+		manual := image.Pt(900, 700)
+		sc.ResizeScreen(manual)
+		r.SetWindowMode(0)
+		check(manual, true)
+		r.SetWindowMode(fullscreen)
+		sc.ResizeScreen(display)
+		r.SetWindowMode(0)
+		check(game, true)
+
 		r.SetWindowedSize(menu, false)
 		check(menu, false)
 		r.Close()

@@ -209,11 +209,12 @@ func (s *Surface) Update(data *noximage.Image16) {
 		s.mu.Unlock()
 		return
 	}
-	frame := noximage.NewImage16(data.Rect)
-	for y := data.Rect.Min.Y; y < data.Rect.Max.Y; y++ {
-		copy(frame.Row(y), data.Row(y))
+	if s.frame == nil || s.frame.Rect != data.Rect {
+		s.frame = noximage.NewImage16(data.Rect)
 	}
-	s.frame = frame
+	for y := data.Rect.Min.Y; y < data.Rect.Max.Y; y++ {
+		copy(s.frame.Row(y), data.Row(y))
+	}
 	s.size = data.Size()
 	s.mu.Unlock()
 }

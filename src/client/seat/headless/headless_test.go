@@ -43,6 +43,15 @@ func TestSeatRendersAndCapturesWithoutWindow(t *testing.T) {
 	if again.Pix[0] != 0x1234 {
 		t.Fatal("snapshot aliases the in-memory surface")
 	}
+
+	frame.Pix[0] = 0x789a
+	if allocs := testing.AllocsPerRun(10, func() { r.CopyBuffer(frame) }); allocs != 0 {
+		t.Fatalf("allocations per same-size frame = %g, want 0", allocs)
+	}
+	latest, _ := st.Snapshot()
+	if latest.Pix[0] != 0x789a || again.Pix[0] != 0x1234 {
+		t.Fatal("previous snapshot changed or new frame was lost")
+	}
 }
 
 func TestSeatDeliversOnlySyntheticInput(t *testing.T) {

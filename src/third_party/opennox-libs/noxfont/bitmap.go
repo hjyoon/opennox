@@ -44,6 +44,14 @@ func (p *Bitmap) At(x, y int) color.Color {
 	return color.Transparent
 }
 
+// AlphaAt reads an opaque or transparent pixel from the glyph mask.
+func (p *Bitmap) AlphaAt(x, y int) color.Alpha {
+	if p.at(x, y) {
+		return color.Alpha{A: 0xff}
+	}
+	return color.Alpha{}
+}
+
 func (p *Bitmap) set(x, y int, a byte) {
 	i, j := p.BitOffsets(x, y)
 	if a >= 128 {

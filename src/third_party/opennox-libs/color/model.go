@@ -79,7 +79,10 @@ func nrgbaModel(c color.Color) color.NRGBA {
 	if c, ok := c.(color.NRGBA); ok {
 		return c
 	}
-	r, g, b, a := c.RGBA()
+	return nrgbaFromPremultiplied(c.RGBA())
+}
+
+func nrgbaFromPremultiplied(r, g, b, a uint32) color.NRGBA {
 	if a == 0xffff {
 		return color.NRGBA{uint8(r >> 8), uint8(g >> 8), uint8(b >> 8), 0xff}
 	}

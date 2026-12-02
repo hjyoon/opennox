@@ -51,6 +51,13 @@ func RGBA5551Color(r, g, b, a byte) RGBA5551 {
 	return RGBA5551((uint16(b&0xf8)>>3)|(uint16(g&0xf8)<<2)|(uint16(r&0xf8)<<7)) | TransparentRGBA5551
 }
 
+// RGBA5551FromRGBA64 converts a premultiplied color using the same channel
+// and transparency rules as ToRGBA5551Color.
+func RGBA5551FromRGBA64(c color.RGBA64) RGBA5551 {
+	cl := nrgbaFromPremultiplied(c.RGBA())
+	return RGBA5551Color(cl.R, cl.G, cl.B, cl.A)
+}
+
 // RGB5551Color converts RGB color to RGBA5551.
 func RGB5551Color(r, g, b byte) RGBA5551 {
 	return RGBA5551((uint16(b&0xf8) >> 3) | (uint16(g&0xf8) << 2) | (uint16(r&0xf8) << 7))

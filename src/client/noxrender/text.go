@@ -3,14 +3,17 @@ package noxrender
 import (
 	"fmt"
 	"image"
+	"image/color"
 	"os"
 	"path/filepath"
 	"strings"
 	"unsafe"
 
+	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/noxfont"
+	"github.com/opennox/libs/noximage"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/math/fixed"
@@ -163,6 +166,8 @@ func loadFont(path string, size int) (font.Face, error) {
 type noxRenderText struct {
 	face *renderFace
 	font.Drawer
+	src       image.Uniform
+	dst       textDrawTarget
 	tabWidth  int
 	lineStart int
 	advance   int
@@ -170,10 +175,26 @@ type noxRenderText struct {
 	smooth    bool
 }
 
+// Use the typed color path in image/draw for text on the packed framebuffer.
+type textDrawTarget struct {
+	noximage.Image16
+}
+
+func (p *textDrawTarget) RGBA64At(x, y int) color.RGBA64 {
+	r, g, b, a := p.RGBAAt(x, y).RGBA()
+	return color.RGBA64{R: uint16(r), G: uint16(g), B: uint16(b), A: uint16(a)}
+}
+
+func (p *textDrawTarget) SetRGBA64(x, y int, c color.RGBA64) {
+	p.SetRGBA5551(x, y, noxcolor.RGBA5551FromRGBA64(c))
+}
+
 func (r *NoxRender) initText() {
 	r.text.tabWidth = 64
 	r.text.face = &renderFace{r: r}
 	r.text.Face = r.text.face
+	r.text.Src = &r.text.src
+	r.text.Dst = &r.text.dst
 	r.text.useBold = true
 }
 
@@ -277,8 +298,8 @@ func (r *NoxRender) drawString(fnt font.Face, s string, pos image.Point) int {
 	// TODO: handle invalid chars by blinking the replacement char
 	dy := fnt.Metrics().CapHeight.Round()
 	r.text.face.f = fnt
-	r.text.Src = image.NewUniform(r.p.TextColor())
-	r.text.Dst = r.pix.SubImage(r.p.ClipRect())
+	r.text.src.C = r.p.TextColor()
+	r.text.dst.Image16 = *r.pix.SubImage(r.p.ClipRect())
 	r.text.Dot = fixed.P(pos.X, pos.Y+dy)
 	r.text.DrawString(s)
 	return r.text.Dot.X.Round()
@@ -472,8 +493,18 @@ func (r *NoxRender) GetStringSizeWrappedStyle(fnt font.Face, s string, maxW int)
 }
 
 type renderFace struct {
-	r *NoxRender
-	f font.Face
+	r    *NoxRender
+	f    font.Face
+	mask bitmapGlyphMask
+}
+
+type bitmapGlyphMask struct {
+	*noxfont.Bitmap
+}
+
+func (m *bitmapGlyphMask) RGBA64At(x, y int) color.RGBA64 {
+	a := uint16(m.AlphaAt(x, y).A) * 0x101
+	return color.RGBA64{R: a, G: a, B: a, A: a}
 }
 
 func (f *renderFace) Close() error {
@@ -482,6 +513,10 @@ func (f *renderFace) Close() error {
 
 func (f *renderFace) Glyph(dot fixed.Point26_6, r rune) (dr image.Rectangle, mask image.Image, maskp image.Point, advance fixed.Int26_6, ok bool) {
 	dr, mask, maskp, advance, ok = f.f.Glyph(dot, r)
+	if bitmap, isBitmap := mask.(*noxfont.Bitmap); isBitmap {
+		f.mask.Bitmap = bitmap
+		mask = &f.mask
+	}
 	if ok {
 		advance += fixed.I(f.r.text.advance)
 	}

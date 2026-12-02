@@ -116,8 +116,12 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		fRconPass   = flags.String("rcon-pass", "", "remote console password")
 		fLogs       = flags.String("logs", "", "directory for logs")
 	)
+	fFrameTiming := flags.Duration("frame-timing", 0, "log slow in-game frame intervals and timing summaries (e.g. 40ms, 0 disables)")
 	if err := flags.Parse(args[1:]); err != nil {
 		return err
+	}
+	if *fFrameTiming < 0 {
+		return errors.New("-frame-timing must be zero or a positive duration")
 	}
 	log := log.NewSlog(slog.Default())
 	if !env.IsE2E() {
@@ -234,6 +238,10 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		err = noxClient.initSeat(image.Point{X: noxDefaultWidth, Y: noxDefaultHeight})
 		if err != nil {
 			return err
+		}
+		if *fFrameTiming > 0 {
+			noxClient.frameTiming = newFrameTiming(log.Logger, *fFrameTiming)
+			defer noxClient.frameTiming.close()
 		}
 		graphicsOwner := noxClient
 		defer func() {

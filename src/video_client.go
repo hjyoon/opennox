@@ -8,9 +8,11 @@ import (
 	"image/color"
 
 	"github.com/opennox/libs/ifs"
+	"github.com/opennox/libs/noximage"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxmovie"
+	"github.com/opennox/opennox/v1/client/render"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
@@ -70,6 +72,16 @@ func (c *Client) clientDraw() bool {
 
 func (c *Client) copyPixBuffer() {
 	copyVideoBackBuffer(c.Win.TryCopyBuffer)
+}
+
+func (c *Client) copyGameFrame(timing *render.PresentationTiming) {
+	if timing == nil {
+		c.copyPixBuffer()
+		return
+	}
+	copyVideoBackBuffer(func(img *noximage.Image16) bool {
+		return c.Win.TryCopyBufferTimed(img, timing)
+	})
 }
 
 func (c *Client) resetRenderer(sz image.Point, init bool) error {

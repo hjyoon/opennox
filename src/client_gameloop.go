@@ -9,6 +9,7 @@ import (
 	"image"
 	"math"
 	"strings"
+	"time"
 
 	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/datapath"
@@ -17,6 +18,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/client/render"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
@@ -151,6 +153,11 @@ func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 }
 
 func (c *Client) mainloopDrawAndPresent() {
+	timing := c.currentFrameTiming()
+	var drawStarted time.Time
+	if timing != nil {
+		drawStarted = time.Now()
+	}
 	sub_437180()
 	if legacy.Get_nox_client_gui_flag_1556112() == 0 {
 		c.GUI.Draw() // Draw game windows
@@ -161,21 +168,43 @@ func (c *Client) mainloopDrawAndPresent() {
 	}
 	c.r.DrawFade(true)
 	c.maybeScreenshot()
+	if timing != nil {
+		timing.draw += time.Since(drawStarted)
+	}
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) || noxflags.HasEngine(noxflags.EngineFlag9) || nox_client_gui_flag_815132 != 0 {
 		c.presentGameFrame()
 	}
 }
 
 func (c *Client) presentGameFrame() {
+	timing := c.currentFrameTiming()
+	var presentation *render.PresentationTiming
+	if timing != nil && c.frameTimingActive() {
+		timing.work = time.Since(timing.started)
+		presentation = &timing.presentation
+		defer c.frameTiming.record(c.srv.Frame(), noxflags.HasGame(noxflags.GameHost))
+	} else if timing != nil {
+		c.frameTiming.reset()
+		timing = nil
+	}
 	if !mainloopContinue || !c.usesLocalHostPacing() {
-		c.copyPixBuffer()
+		c.copyGameFrame(presentation)
 		return
 	}
 	p := &c.hostFramePacing
-	c.srv.WaitForDraw(p.presentDelay(platform.Ticks()))
+	delay := p.presentDelay(platform.Ticks())
+	var waitStarted time.Time
+	if timing != nil {
+		timing.requestedWait = delay
+		waitStarted = time.Now()
+	}
+	c.srv.WaitForDraw(delay)
+	if timing != nil {
+		timing.presentWait = time.Since(waitStarted)
+	}
 	before := c.Win.Ticks()
 	started := platform.Ticks()
-	c.copyPixBuffer()
+	c.copyGameFrame(presentation)
 	if c.Win.Ticks() != before {
 		p.recordPresent(started, platform.Ticks())
 	}

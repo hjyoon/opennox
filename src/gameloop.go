@@ -307,6 +307,10 @@ func (c *Client) mainloop_43E290(exitPath bool) {
 	c.joinedFrameDeadline = 0
 	c.joinedDrawStarted = 0
 	c.joinedDrawDeadline = time.Time{}
+	timing := c.frameTiming
+	if timing != nil {
+		timing.reset()
+	}
 	c.srv.mainloopInit()
 
 	// XXX
@@ -314,9 +318,16 @@ func (c *Client) mainloop_43E290(exitPath bool) {
 
 mainloop:
 	for mainloopContinue && !mainloopStopError {
+		var serverStarted time.Time
+		if timing != nil {
+			timing.current = frameTimingStages{started: time.Now()}
+		}
 		c.srv.mainloopPre()
 
 		if c.mapsend.Downloading() {
+			if timing != nil {
+				timing.reset()
+			}
 			c.hostFramePacing = localHostFramePacing{}
 			c.joinedFrameDeadline = 0
 			c.joinedDrawStarted = 0
@@ -354,8 +365,18 @@ mainloop:
 		c.processInput()
 		c.nox_game_cdMaybeSwitchState_413800()
 
+		if timing != nil {
+			if c.frameTimingActive() {
+				serverStarted = time.Now()
+			} else {
+				timing.reset()
+			}
+		}
 		if !c.srv.Update() {
 			goto MAINLOOP_EXIT
+		}
+		if !serverStarted.IsZero() {
+			timing.current.serverUpdate = time.Since(serverStarted)
 		}
 		if !c.Update() {
 			goto MAINLOOP_EXIT
@@ -367,6 +388,9 @@ mainloop:
 			continue mainloop
 		}
 	MAINLOOP_EXIT:
+		if timing != nil {
+			timing.reset()
+		}
 		if !exitPath {
 			if !continueMenuOrHost || mainloopStopError {
 				cleanup()

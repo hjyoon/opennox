@@ -66,6 +66,7 @@ type Client struct {
 	netPrevMouse           image.Point
 	inSub4312C0            bool
 	ticks805996            uint64
+	frameTiming            *frameTiming
 	hostFramePacing        localHostFramePacing
 	joinedFrameDeadline    time.Duration
 	joinedDrawStarted      time.Duration
@@ -172,6 +173,11 @@ func (c *Client) ClientPlayerUnit() *client.Drawable {
 
 func (c *Client) Update() bool {
 	defer noxPerfmon.startProfileClient()()
+	timing := c.currentFrameTiming()
+	var mark time.Time
+	if timing != nil {
+		mark = time.Now()
+	}
 	if !isDedicatedServer {
 		c.inDraw1 = true
 		if c.DrawFunc != nil && !c.DrawFunc() {
@@ -182,14 +188,27 @@ func (c *Client) Update() bool {
 		}
 		c.inDraw1 = false
 	}
+	if timing != nil {
+		now := time.Now()
+		timing.draw = now.Sub(mark)
+		mark = now
+	}
 	if !c.srv.Update2() {
 		if debugMainloop {
 			gameLog.Println("server.Update2 exit")
 		}
 		return false
 	}
+	if timing != nil {
+		now := time.Now()
+		timing.clientUpdate = now.Sub(mark)
+		mark = now
+	}
 	legacy.Sub_4519C0()
 	c.sub4312C0()
+	if timing != nil {
+		timing.audio = time.Since(mark)
+	}
 	if !isDedicatedServer {
 		legacy.Sub_495430()
 	}

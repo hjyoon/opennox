@@ -4,6 +4,7 @@ import (
 	"errors"
 	"image"
 	"sync/atomic"
+	"time"
 
 	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/log"
@@ -26,7 +27,7 @@ func New(sc seat.Screen) (*Renderer, error) {
 		return nil, err
 	}
 	sc.OnScreenResize(func(sz image.Point) {
-		r.present(nil)
+		r.present(nil, nil)
 	})
 	return r, nil
 }
@@ -103,16 +104,30 @@ func (r *Renderer) OnViewResize(fnc func(view image.Rectangle)) {
 
 // CopyBuffer copies given 16 bit image into the buffer and presents it.
 func (r *Renderer) CopyBuffer(img *noximage.Image16) {
-	r.present(img)
+	r.present(img, nil)
 }
 
 // TryCopyBuffer reports whether the live renderer accepted this presentation.
 // Closed renderers have retired their surface and cannot accept a frame.
 func (r *Renderer) TryCopyBuffer(img *noximage.Image16) bool {
-	return r.present(img)
+	return r.present(img, nil)
 }
 
-func (r *Renderer) present(img *noximage.Image16) bool {
+// PresentationTiming measures time spent in the rendering calls on the CPU.
+type PresentationTiming struct {
+	Upload, Draw, Swap time.Duration
+	Finished           time.Time
+}
+
+func (r *Renderer) TryCopyBufferTimed(img *noximage.Image16, timing *PresentationTiming) bool {
+	return r.present(img, timing)
+}
+
+func (r *Renderer) present(img *noximage.Image16, timing *PresentationTiming) bool {
+	var mark time.Time
+	if timing != nil {
+		*timing = PresentationTiming{}
+	}
 	if r.closed {
 		return false
 	}
@@ -150,11 +165,29 @@ func (r *Renderer) present(img *noximage.Image16) bool {
 			r.backbuf = r.sc.NewSurface(sz, r.filtering)
 			r.backbufFilt = r.filtering
 		}
+		if timing != nil {
+			mark = time.Now()
+		}
 		r.backbuf.Update(img)
+		if timing != nil {
+			timing.Upload = time.Since(mark)
+		}
+	}
+	if timing != nil {
+		mark = time.Now()
 	}
 	r.sc.Clear()
 	r.backbuf.Draw(view)
+	if timing != nil {
+		now := time.Now()
+		timing.Draw = now.Sub(mark)
+		mark = now
+	}
 	r.sc.Present()
+	if timing != nil {
+		timing.Finished = time.Now()
+		timing.Swap = timing.Finished.Sub(mark)
+	}
 	atomic.AddUint32(&r.ticks, 1)
 	return true
 }

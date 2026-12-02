@@ -1269,8 +1269,11 @@ func (c *Client) nox_xxx_tileDrawMB_481C20_C_textured(vp *noxrender.Viewport, dp
 	var v67 image.Point
 	v67.Y = dp.Y + sy
 	c.sub4745F0(vp)
-	for i := range c.tiles.nox_arr_84EB20 {
-		c.tiles.nox_arr_84EB20[i].Y = -1
+	softLights := !noxflags.HasEngine(noxflags.EngineNoSoftLights)
+	if softLights {
+		for i := range c.tiles.nox_arr_84EB20 {
+			c.tiles.nox_arr_84EB20[i].Y = -1
+		}
 	}
 	var v66 image.Point
 	v66.Y = (v67.Y - gpy) / common.GridStep
@@ -1296,13 +1299,13 @@ func (c *Client) nox_xxx_tileDrawMB_481C20_C_textured(vp *noxrender.Viewport, dp
 
 					v67.X = v1 + dp.X
 					v66.X = (v1 + dp.X - gpx) / common.GridStep
-					for kk := gpx + common.GridStep*v66.X; kk < v2+dp.X+common.GridStep; kk += common.GridStep {
-						if c.tiles.nox_arr_84EB20[v66.X].Y != v66.Y {
-							c.noxTileUpdateLightXxx(v66)
+					if softLights {
+						for col, x := v66.X, gpx+common.GridStep*v66.X; x < v2+dp.X+common.GridStep; col, x = col+1, x+common.GridStep {
+							if c.tiles.nox_arr_84EB20[col].Y != v66.Y {
+								c.noxTileUpdateLightXxx(image.Pt(col, v66.Y))
+							}
 						}
-						v66.X++
 					}
-					v66.X = (v1 + dp.X - gpx) / common.GridStep
 					ind := pix.PixOffset(v1, yy)
 					v66.X = c.noxTileDrawTextured(v67, v66.X, v78, v2-v1, pix.Pix[ind:])
 				}

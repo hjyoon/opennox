@@ -63,6 +63,47 @@ func TestFloorRGB555ShadingMatchesLegacyChannels(t *testing.T) {
 	}
 }
 
+func TestFloorLightRampFollowsCurrentEndpoints(t *testing.T) {
+	var c Client
+	for i := range c.tiles.nox_light_8529A0 {
+		c.tiles.nox_light_8529A0[i] = (i - 255) * 11
+	}
+	const col, row = 6, 8
+	ambient := noxrender.RGB{R: 40 << 16, G: 80 << 16, B: 120 << 16}
+	c.tiles.resetLightGrid(ambient)
+	checkRamp := func(y int) {
+		t.Helper()
+		top, bottom := c.tiles.nox_arr2_853BC0[col][y], c.tiles.nox_arr2_853BC0[col][y+1]
+		c.noxTileUpdateLightXxx(image.Pt(col, y))
+		got := &c.tiles.nox_arr_84EB20[col]
+		if got.Y != y {
+			t.Fatalf("ramp is tagged with row %d, want %d", got.Y, y)
+		}
+		wantChannel := func(a, b, i int) int {
+			return (a >> 8) + i*(((b>>8)-(a>>8))>>8)*11
+		}
+		for i, sample := range got.Cl {
+			want := noxrender.RGB{
+				R: wantChannel(top.R, bottom.R, i),
+				G: wantChannel(top.G, bottom.G, i),
+				B: wantChannel(top.B, bottom.B, i),
+			}
+			if sample != want {
+				t.Fatalf("light in row %d at pixel %d = %v, want %v", y, i, sample, want)
+			}
+		}
+	}
+	checkRamp(row)
+	checkRamp(row + 1)
+	c.sub_4695E0(col, row+1, noxrender.RGB{R: 128, B: 48}, 0x10000, false)
+	checkRamp(row + 1)
+	checkRamp(row)
+	c.tiles.resetLightGrid(ambient)
+	checkRamp(row)
+	c.tiles.resetLightGrid(noxrender.RGB{R: 5 << 16, B: 90 << 16})
+	checkRamp(row)
+}
+
 func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 	engine := noxflags.GetEngine()
 	x, y := legacy.Get_dword_5d4594_3798820(), legacy.Get_dword_5d4594_3798824()

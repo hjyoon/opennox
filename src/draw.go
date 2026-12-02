@@ -40,8 +40,10 @@ type tileMapXxx struct {
 }
 
 type nox_arr_84EB20_t struct {
-	Y  int
-	Cl [common.GridStep]noxrender.RGB
+	Y           int
+	Cl          [common.GridStep]noxrender.RGB
+	top, bottom noxrender.RGB
+	valid       bool
 }
 
 type clientTileData struct {
@@ -385,11 +387,19 @@ func (c *Client) Sub469920(p image.Point) []uint32 {
 
 func (c *Client) noxTileUpdateLightXxx(p image.Point) {
 	c1 := c.tiles.nox_arr2_853BC0[p.X][p.Y+0]
+	c2 := c.tiles.nox_arr2_853BC0[p.X][p.Y+1]
+	ramp := &c.tiles.nox_arr_84EB20[p.X]
+	ramp.Y = p.Y
+	// The endpoints fully determine the ramp. Keep matching ramps when
+	// moving to another grid row or starting the next frame.
+	if ramp.valid && ramp.top == c1 && ramp.bottom == c2 {
+		return
+	}
+	ramp.top, ramp.bottom, ramp.valid = c1, c2, true
 	c1r := c1.R >> 8
 	c1g := c1.G >> 8
 	c1b := c1.B >> 8
 
-	c2 := c.tiles.nox_arr2_853BC0[p.X][p.Y+1]
 	c2r := c2.R >> 8
 	c2g := c2.G >> 8
 	c2b := c2.B >> 8
@@ -399,12 +409,11 @@ func (c *Client) noxTileUpdateLightXxx(p image.Point) {
 	dcb := c.tiles.nox_light_8529A0[255+(c2b-c1b)>>8]
 
 	for i := 0; i < lightGrid; i++ {
-		c.tiles.nox_arr_84EB20[p.X].Cl[i] = noxrender.RGB{R: c1r, G: c1g, B: c1b}
+		ramp.Cl[i] = noxrender.RGB{R: c1r, G: c1g, B: c1b}
 		c1r += dcr
 		c1g += dcg
 		c1b += dcb
 	}
-	c.tiles.nox_arr_84EB20[p.X].Y = p.Y
 }
 
 func nox_xxx_setupSomeVideo_47FEF0() {
@@ -461,6 +470,9 @@ func (c *Client) nox_xxx_initSight_485F80() {
 	c.tiles.nox_light_8529A0[256] = 0
 	for i := 0; i < 256; i++ {
 		c.tiles.nox_light_8529A0[255+i] = (i * 256) / 22
+	}
+	for i := range c.tiles.nox_arr_84EB20 {
+		c.tiles.nox_arr_84EB20[i].valid = false
 	}
 }
 

@@ -221,33 +221,21 @@ func (c *Client) sub_468F80(vp *noxrender.Viewport) {
 	legacy.Set_dword_5d4594_2650676(c.tiles.noxTilesGpx)
 	legacy.Set_dword_5d4594_2650680(c.tiles.noxTilesGpy)
 	if noxflags.HasEngine(noxflags.EngineNoSoftLights) {
-		for i := 0; i < lightGridW; i++ {
-			for j := 0; j < lightGridH; j++ {
-				c.tiles.nox_arr2_853BC0[i][j].R = 255 << 16
-				c.tiles.nox_arr2_853BC0[i][j].G = 255 << 16
-				c.tiles.nox_arr2_853BC0[i][j].B = 255 << 16
-			}
-		}
-	} else {
-		cl := c.r.Data().GetLightColor()
-		if legacy.Nox_xxx_get_57AF20() != 0 {
-			cl = noxrender.RGB{R: 50, G: 50, B: 50}
-		}
-		for i := 0; i < lightGridW; i++ {
-			for j := 0; j < lightGridH; j++ {
-				c.tiles.nox_arr2_853BC0[i][j].R = cl.R << 16
-				c.tiles.nox_arr2_853BC0[i][j].G = cl.G << 16
-				c.tiles.nox_arr2_853BC0[i][j].B = cl.B << 16
-			}
-		}
-		const add = 100
-		padd := image.Pt(add, add)
-		rect := image.Rectangle{
-			Min: vp.World.Min.Sub(padd),
-			Max: vp.World.Min.Add(vp.Size).Add(padd),
-		}
-		c.Objs.EachInRect(rect, c.nox_xxx_cliLight16_469140)
+		c.tiles.resetLightGrid(noxrender.RGB{R: 255 << 16, G: 255 << 16, B: 255 << 16})
+		return
 	}
+	cl := c.r.Data().GetLightColor()
+	if legacy.Nox_xxx_get_57AF20() != 0 {
+		cl = noxrender.RGB{R: 50, G: 50, B: 50}
+	}
+	c.tiles.resetLightGrid(noxrender.RGB{R: cl.R << 16, G: cl.G << 16, B: cl.B << 16})
+	const add = 100
+	padd := image.Pt(add, add)
+	rect := image.Rectangle{
+		Min: vp.World.Min.Sub(padd),
+		Max: vp.World.Min.Add(vp.Size).Add(padd),
+	}
+	c.Objs.EachInRect(rect, c.nox_xxx_cliLight16_469140)
 }
 
 func (c *Client) nox_xxx_drawAllMB_475810_draw(vp *noxrender.Viewport) {
@@ -870,6 +858,7 @@ func (c *Client) sub_4695E0(a1, a2 int, pcl noxrender.RGB, a4 int, flip bool) {
 		res.B = 0xFF0000
 	}
 	*ptr = res
+	c.tiles.dirtyLightCols[a1] = true
 }
 
 func (c *Client) nox_xxx_tileDrawMB_481C20(vp *noxrender.Viewport) {

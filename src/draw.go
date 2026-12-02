@@ -61,9 +61,31 @@ type clientTileData struct {
 	dword_5d4594_3798804 int
 
 	nox_arr2_853BC0  [lightGridW][lightGridH]noxrender.RGB
+	ambientLight     [lightGridH]noxrender.RGB
+	dirtyLightCols   [lightGridW]bool
 	nox_arr_84EB20   [lightGridW]nox_arr_84EB20_t
 	lightsOutBuf     []uint32
 	nox_light_8529A0 [512]int
+}
+
+func (t *clientTileData) resetLightGrid(ambient noxrender.RGB) {
+	if t.ambientLight[0] != ambient {
+		for i := range t.ambientLight {
+			t.ambientLight[i] = ambient
+		}
+		for i := range t.nox_arr2_853BC0 {
+			t.nox_arr2_853BC0[i] = t.ambientLight
+		}
+		clear(t.dirtyLightCols[:])
+		return
+	}
+	// Only columns reached by a dynamic light can differ from ambient.
+	for i, dirty := range t.dirtyLightCols {
+		if dirty {
+			t.nox_arr2_853BC0[i] = t.ambientLight
+			t.dirtyLightCols[i] = false
+		}
+	}
 }
 
 func sub_473970(a1 image.Point) image.Point {

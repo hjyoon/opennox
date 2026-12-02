@@ -10,6 +10,38 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 )
 
+func TestResetLightGridRestoresDrawnColumns(t *testing.T) {
+	var c Client
+	checkAmbient := func(ambient noxrender.RGB) {
+		t.Helper()
+		c.tiles.resetLightGrid(ambient)
+		for x, column := range &c.tiles.nox_arr2_853BC0 {
+			for y, color := range column {
+				if color != ambient {
+					t.Fatalf("light at (%d, %d) = %v, want %v", x, y, color, ambient)
+				}
+			}
+		}
+	}
+	for _, ambient := range []noxrender.RGB{
+		{},
+		{R: 42 << 16, G: 60 << 16, B: 75 << 16},
+		{R: 255 << 16, G: 255 << 16, B: 255 << 16},
+	} {
+		checkAmbient(ambient)
+		for _, pos := range []image.Point{{}, {X: 7, Y: 9}, {X: lightGridW - 1, Y: lightGridH - 1}} {
+			flip := ambient.R == 255<<16
+			c.sub_4695E0(pos.X, pos.Y, noxrender.RGB{R: 255}, 0x10000, flip)
+			if c.tiles.nox_arr2_853BC0[pos.X][pos.Y] == ambient {
+				t.Fatalf("fixture did not change light at %v", pos)
+			}
+		}
+		checkAmbient(ambient)
+	}
+	c.sub_4695E0(5, 5, noxrender.RGB{G: 255}, 0x10000, true)
+	checkAmbient(noxrender.RGB{})
+}
+
 func TestFloorRGB555ShadingMatchesLegacyChannels(t *testing.T) {
 	for _, light := range [][3]uint32{
 		{0, 0, 0},

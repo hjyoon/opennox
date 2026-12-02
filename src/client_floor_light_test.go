@@ -10,6 +10,27 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 )
 
+func TestFloorRGB555ShadingMatchesLegacyChannels(t *testing.T) {
+	for _, light := range [][3]uint32{
+		{0, 0, 0},
+		{0xff00, 0xff00, 0xff00},
+		{0x6b9f, 0x4ac4, 0x854b},
+		{0xffff0001, 0xffffffff, 0x7fffffff},
+	} {
+		red, green, blue := light[0], light[1], light[2]
+		for color := range 1 << 16 {
+			pixel := uint16(color)
+			r := uint16(red*uint32(pixel>>7&0xf8)>>16) & 0xf8
+			g := uint16(green*uint32(pixel>>2&0xf8)>>16) & 0xf8
+			b := uint16(blue*uint32(pixel&0x1f)>>13) & 0xf8
+			want := r<<7 | g<<2 | b>>3
+			if got := shadeFloorRGB555(pixel, red, green, blue); got != want {
+				t.Fatalf("lighting %x on pixel %04x produced %04x, want %04x", light, pixel, got, want)
+			}
+		}
+	}
+}
+
 func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 	engine := noxflags.GetEngine()
 	x, y := legacy.Get_dword_5d4594_3798820(), legacy.Get_dword_5d4594_3798824()

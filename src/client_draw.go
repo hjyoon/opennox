@@ -1332,6 +1332,15 @@ func (c *Client) nox_xxx_tileDrawMB_481C20_C_textured(vp *noxrender.Viewport, dp
 	}
 }
 
+func shadeFloorRGB555(pixel uint16, red, green, blue uint32) uint16 {
+	// The coefficients have 16 fractional bits. Keep each channel's five
+	// output bits in their final RGB555 positions.
+	r := (red * uint32(pixel>>10&31) >> 6) & 0x7c00
+	g := (green * uint32(pixel>>5&31) >> 11) & 0x03e0
+	b := (blue * uint32(pixel&31) >> 16) & 31
+	return uint16(r | g | b)
+}
+
 func (c *Client) noxTileDrawTextured(a1 image.Point, a2 int, a3, sz int, dst []uint16) int {
 	buf := c.tiles.noxTileBuf
 
@@ -1368,21 +1377,22 @@ func (c *Client) noxTileDrawTextured(a1 image.Point, a2 int, a3, sz int, dst []u
 	if csz > sz {
 		csz = sz
 	}
-	bi %= len(buf)
+	if uint(bi) >= uint(len(buf)) {
+		bi %= len(buf)
+	}
 	for {
+		red, green, blue := uint32(c1.R), uint32(c1.G), uint32(c1.B)
+		dr, dg, db := uint32(lr), uint32(lg), uint32(lb)
 		// Only split the lit span when the source reaches the end of the
 		// tile buffer. Carry the same light gradient through the wrap.
 		for span := dst[:csz]; len(span) > 0; {
 			width := min(len(span), len(buf)-bi)
 			out := span[:width]
 			for i, cl := range buf[bi : bi+width] {
-				r := uint16((uint32(c1.R)*uint32((cl>>7)&0xF8))>>16) & 0xF8
-				g := uint16((uint32(c1.G)*uint32((cl>>2)&0xF8))>>16) & 0xF8
-				b := uint16((uint32(c1.B)*uint32((cl>>0)&0x1F))>>13) & 0xF8
-				out[i] = (r << 7) | (g << 2) | (b >> 3)
-				c1.R += lr
-				c1.G += lg
-				c1.B += lb
+				out[i] = shadeFloorRGB555(cl, red, green, blue)
+				red += dr
+				green += dg
+				blue += db
 			}
 			span = span[width:]
 			bi += width

@@ -2,9 +2,35 @@ package nxz
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"testing"
 )
+
+func TestReaderCopiesOverlappingAndWrappedMatches(t *testing.T) {
+	const length = 521
+	for _, distance := range []int{0, 1, 3, 20, 256, 521, windowSize - 1} {
+		t.Run(fmt.Sprint(distance), func(t *testing.T) {
+			r := &Reader{wpos: windowSize - 3, buf: []byte{0xaa}}
+			for i := range r.win {
+				r.win[i] = byte(i*17 + i/251)
+			}
+			wantWindow := r.win
+			want := []byte{0xaa}
+			pos := r.wpos
+			for range length {
+				b := wantWindow[(pos-uint(distance))%windowSize]
+				want = append(want, b)
+				wantWindow[pos%windowSize] = b
+				pos++
+			}
+			r.copyMatch(length, distance)
+			if !bytes.Equal(r.buf, want) || r.win != wantWindow || r.wpos != pos {
+				t.Fatal("bulk match changed decoded bytes or history")
+			}
+		})
+	}
+}
 
 func TestReaderBackreference(t *testing.T) {
 	// Two literals followed by a four-byte match two bytes back.

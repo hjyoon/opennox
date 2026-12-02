@@ -1,7 +1,6 @@
 package nxz
 
 import (
-	"bytes"
 	"fmt"
 	"io"
 	"slices"
@@ -75,7 +74,8 @@ var initialSymbols = func() [symbols]int {
 
 type Reader struct {
 	br   *bitio.Reader
-	buf  bytes.Buffer
+	buf  []byte
+	read int
 	sym  [symbols]int
 	ind  [16][2]int
 	cnt  [symbols]int
@@ -109,7 +109,9 @@ func (r *Reader) readBits(n byte) (uint64, error) {
 }
 
 func (r *Reader) decodeMore() {
-	for r.buf.Len() < 256 {
+	r.buf = r.buf[:0]
+	r.read = 0
+	for len(r.buf) < 256 {
 		code, err := r.readBits(4)
 		if err != nil {
 			r.err = err
@@ -131,7 +133,7 @@ func (r *Reader) decodeMore() {
 		r.cnt[sym]++
 		if sym < 0x100 {
 			value := byte(sym)
-			r.buf.WriteByte(value)
+			r.buf = append(r.buf, value)
 			r.win[r.wpos%windowSize] = value
 			r.wpos++
 			continue
@@ -192,30 +194,46 @@ func (r *Reader) decodeMore() {
 			return
 		}
 		dist := (uint64(offs) << 9) + b
-		ind = uint64(r.wpos) - dist
-		for i := uint64(0); i < leng; i++ {
-			value := r.win[(ind+i)%windowSize]
-			r.buf.WriteByte(value)
-			r.win[r.wpos%windowSize] = value
-			r.wpos++
-		}
+		r.copyMatch(int(leng), int(dist))
 	}
+}
+
+func (r *Reader) copyMatch(length, distance int) {
+	if distance == 0 {
+		// The ring offset wraps to the oldest byte in the window.
+		distance = windowSize
+	}
+	start := len(r.buf)
+	r.buf = slices.Grow(r.buf, length)[:start+length]
+	match := r.buf[start:]
+
+	// Read one pattern from the history before writes can overwrite it.
+	seed := match[:min(length, distance)]
+	offset := (r.wpos - uint(distance)) % windowSize
+	n := copy(seed, r.win[offset:])
+	copy(seed[n:], r.win[:len(seed)-n])
+
+	// Overlapping matches repeat the pattern that was just decoded.
+	for n := len(seed); n < length; {
+		n += copy(match[n:], match[:n])
+	}
+	n = copy(r.win[r.wpos%windowSize:], match)
+	copy(r.win[:length-n], match[n:])
+	r.wpos += uint(length)
 }
 
 func (r *Reader) Read(p []byte) (int, error) {
 	total := 0
 	for len(p) > 0 {
-		n, err := r.buf.Read(p)
+		n := copy(p, r.buf[r.read:])
+		r.read += n
 		p = p[n:]
 		total += n
-		if err == io.EOF {
+		if len(p) > 0 {
 			if r.err != nil {
 				return total, r.err
 			}
 			r.decodeMore()
-			continue
-		} else if err != nil {
-			return total, err
 		}
 	}
 	return total, nil

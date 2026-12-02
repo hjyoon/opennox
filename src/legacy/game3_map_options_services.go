@@ -86,7 +86,6 @@ func sub_4AD820() C.int {
 
 func init() {
 	inGameOptionsProcC = C.nox_xxx_windowOptionsProc_4ADF30
-	inGameBackdropDrawC = C.sub_4ADEF0
 }
 
 //export sub_4AD9B0
@@ -99,8 +98,11 @@ func sub_4ADA40() C.int { return C.int(showInGameOptions()) }
 func nox_game_initOptionsInGame_4ADAD0() C.int { return C.int(Nox_game_initOptionsInGame_4ADAD0()) }
 
 //export sub_4ADEF0
-func sub_4ADEF0(win *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawInGameOptionsBackdrop(asWindow(win), asWindowData(draw)))
+func sub_4ADEF0(win *C.nox_window, _ *C.nox_window_data) C.int {
+	w := asWindow(win)
+	pos, size := w.GlobalPos(), w.Size()
+	GetClient().R2().DrawRectFilledAlpha(pos.X, pos.Y, size.X, size.Y)
+	return 1
 }
 
 //export nox_xxx_windowOptionsProc_4ADF30

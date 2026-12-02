@@ -41,6 +41,31 @@ func (a *optionsAudit) root() *gui.Window {
 	return noxClient.GUI.ChildByID(300)
 }
 
+func (a *optionsAudit) checkVideoLabelColors() {
+	root := a.root()
+	canvas := noxPixBuffer.img
+	for _, id := range []uint{320, guiIDMenuExt, 331, 332} {
+		win := root.ChildByID(id)
+		if win == nil || win.GetFlags().IsHidden() {
+			a.check(false, fmt.Sprintf("video label %d is visible", id), "")
+			continue
+		}
+		color := win.DrawData().TextColor().Color16()
+		pos := win.GlobalPos()
+		rect := (image.Rectangle{Min: pos, Max: pos.Add(win.Size())}).Intersect(canvas.Rect)
+		pixels := 0
+		for y := rect.Min.Y; y < rect.Max.Y; y++ {
+			for _, pixel := range canvas.Row(y)[rect.Min.X-canvas.Rect.Min.X : rect.Max.X-canvas.Rect.Min.X] {
+				if pixel == color {
+					pixels++
+				}
+			}
+		}
+		a.check(pixels > 0, fmt.Sprintf("video label %d renders in its text color", id),
+			fmt.Sprintf("color=%#04x pixels=%d", color, pixels))
+	}
+}
+
 func optionsAuditEnabled(win *gui.Window) bool {
 	for cur := win; cur != nil; cur = cur.Parent() {
 		if !cur.GetFlags().Has(gui.StatusEnabled) || cur.GetFlags().Has(gui.StatusHidden|gui.StatusDestroyed) {
@@ -316,6 +341,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		root := a.root()
 		gamePlayer = noxClient.ClientPlayerUnit()
 		a.check(root != nil && optionsAuditEnabled(root), "root available", fmt.Sprintf("window=%p state=%d", root, noxClient.GameGetStateCode()))
+		a.checkVideoLabelColors()
 		e2eLog.Printf("OPTIONS AUDIT NOTE: audio validation checks requested volume and mute flags, not audible playback; mock AIL timers and buffers are inactive")
 		for id := uint(351); id <= 353; id++ {
 			win := root.ChildByID(id)
@@ -433,6 +459,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		sc.add(0, "audit live return to windowed mode", func() {
 			a.check(!noxClient.Win.IsFullScreen(), "return to windowed after fullscreen resolution", "")
 			a.gameResolution(getResolutionOptions()[0], gamePlayer, 331)
+			a.checkVideoLabelColors()
 		})
 	}
 	sc.Screen(fmt.Sprintf("options audit resolution selection mode %d", mode))

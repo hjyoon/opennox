@@ -13,13 +13,12 @@ import (
 )
 
 var inGameOptionsWindows struct {
-	root, backdrop *gui.Window
-	audioChecks    [3]*gui.Window
+	root        *gui.Window
+	audioChecks [3]*gui.Window
 }
 
 var (
 	inGameOptionsProcC                          unsafe.Pointer
-	inGameBackdropDrawC                         unsafe.Pointer
 	gameInputBindingRoot, shellInputBindingRoot *gui.Window
 )
 
@@ -49,7 +48,6 @@ func closeInGameOptions(skip bool) bool {
 		WriteConfigLegacy("nox.cfg")
 	}
 	inGameOptionsWindows.root.Hide()
-	inGameOptionsWindows.backdrop.Hide()
 	if !skip {
 		Sub_445C40()
 	}
@@ -59,7 +57,6 @@ func closeInGameOptions(skip bool) bool {
 func showInGameOptions() int32 {
 	Sub_413A00(1)
 	inGameOptionsWindows.root.ShowModal()
-	inGameOptionsWindows.backdrop.ShowModal()
 	syncOptionsWindowMode(inGameOptionsWindows.root)
 	GetClient().GUIAdvVideoOptsLoad()
 	id := uint(311)
@@ -138,41 +135,13 @@ func Nox_game_initOptionsInGame_4ADAD0() int {
 		}
 	}
 
-	g := GetClient().Cli().GUI
-	back := g.NewWindowRaw(nil, gui.StatusAbove, 0, 0, 1, 1, nil)
-	storeGUIWindowReference(&inGameOptionsWindows.backdrop, back)
-	if back == nil {
-		return 0
-	}
-	x := memmap.Int32(0x587000, 174072)
-	for off := uintptr(174080); x != -1; off += 16 {
-		y := memmap.Int32(0x587000, off-4)
-		width, height := memmap.Int32(0x587000, off), memmap.Int32(0x587000, off+4)
-		win := g.NewWindowRaw(back, 0, int(x), int(y), int(width), int(height), nil)
-		if win == nil {
-			return 0
-		}
-		if inGameBackdropDrawC != nil {
-			win.SetDrawC(inGameBackdropDrawC)
-		} else {
-			win.SetDraw(drawInGameOptionsBackdrop)
-		}
-		x = memmap.Int32(0x587000, off+8)
-	}
+	// The resolution and window-mode controls are available during play.
+	// Draw them directly with the Options artwork.
 	left := (int(clientDisplayStorageNative.width) - root.Size().X) / 2
 	root.SetPos(image.Pt(int(int32(left)), 0))
-	back.SetPos(image.Pt(int(int32(left)), 0))
 	root.AnchorToCanvas(gui.CanvasCenter, gui.CanvasStart)
-	back.AnchorToCanvas(gui.CanvasCenter, gui.CanvasStart)
 	root.ChildByID(371).Show()
 	root.Hide()
-	back.Hide()
-	return 1
-}
-
-func drawInGameOptionsBackdrop(win *gui.Window, _ *gui.WindowData) int {
-	pos, size := win.GlobalPos(), win.Size()
-	GetClient().R2().DrawRectFilledAlpha(pos.X, pos.Y, size.X, size.Y)
 	return 1
 }
 

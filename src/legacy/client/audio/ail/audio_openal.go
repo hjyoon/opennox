@@ -116,6 +116,7 @@ type audioDriver struct {
 	streamHead   *audioStream
 	t            *time.Ticker
 	stats        PlaybackStats
+	decodePCM    []int16 // reused by sample and stream decoding under mu
 }
 
 type audioSampleBuf struct {
@@ -1029,12 +1030,13 @@ func (s *audioSample) playADPCM(data []byte) {
 		panic("abort")
 	}
 
-	var decoded []int16
+	decoded := s.d.decodePCM[:0]
 	if s.stereo {
 		decoded = decodeADPCMStereo(decoded, data)
 	} else {
 		decoded = decodeADPCMMono(decoded, data)
 	}
+	s.d.decodePCM = decoded
 
 	s.hwready--
 
@@ -1102,7 +1104,6 @@ func (s *audioStream) work() {
 	if !s.playing {
 		return
 	}
-	var buffer [16 * 1024 * 3]int16
 	channels := s.Channels()
 	// We need to queue 100ms of audio data.
 	sampleRate := s.dec.SampleRate()
@@ -1110,7 +1111,12 @@ func (s *audioStream) work() {
 
 	s.unqueueBuffers(true)
 
+	const scratchSamples = 16 * 1024 * 3
 	for s.hwready != 0 && !s.eof {
+		if cap(s.d.decodePCM) < scratchSamples {
+			s.d.decodePCM = make([]int16, scratchSamples)
+		}
+		buffer := s.d.decodePCM[:scratchSamples:scratchSamples]
 		offset := 0
 
 		for offset < minSamples {

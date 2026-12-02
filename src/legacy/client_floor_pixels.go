@@ -10,7 +10,10 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const floorTileRows = 46
+const (
+	floorTileRows          = 46
+	floorTileRowTableBytes = 48 * 4 // The legacy tables reserve 48 uint32 entries.
+)
 
 var floorTileBufferStart, floorTileBufferEnd unsafe.Pointer
 
@@ -31,6 +34,9 @@ func floorTileBuffer() []byte {
 }
 
 func floorBufferIndex(offset, size int) int {
+	if uint(offset) < uint(size) {
+		return offset
+	}
 	index := offset % size
 	if index < 0 {
 		index += size
@@ -66,10 +72,11 @@ func floorTileBase(x, y int32, shift uint8) int {
 	return int(clientDisplayStorageNative.tileStride)*int(dy) + int(dx<<shift)
 }
 
-func floorTileRow(base, row int, shift uint8) (offset, size int) {
-	offset = base + row*int(clientDisplayStorageNative.tileStride) + int(memmap.Uint32(0x973CE0, 192+4*uintptr(row)))<<shift
-	size = int(memmap.Uint32(0x973CE0, 384+4*uintptr(row))) << shift
-	return offset, size
+func floorTileRow(tables []byte, base, row int, shift uint8) (offset int, pixels uint32) {
+	read := binary.LittleEndian.Uint32
+	offset = base + row*int(clientDisplayStorageNative.tileStride) + int(read(tables[floorTileRowTableBytes+4*row:]))<<shift
+	pixels = read(tables[2*floorTileRowTableBytes+4*row:])
+	return offset, pixels
 }
 
 func drawTexturedFloorTile(pos *image.Point, handle noxrender.ImageHandle) {
@@ -80,8 +87,10 @@ func drawTexturedFloorTile(pos *image.Point, handle noxrender.ImageHandle) {
 	}
 	shift := memmap.Uint8(0x973F18, 7696)
 	base := floorTileBase(int32(pos.X), int32(pos.Y), shift)
+	tables := memmap.Slice(0x973CE0, 0)
 	for row := range floorTileRows {
-		offset, size := floorTileRow(base, row, shift)
+		offset, count := floorTileRow(tables, base, row, shift)
+		size := int(count) << shift
 		if size < 0 || size > len(pixels) {
 			return
 		}
@@ -102,9 +111,10 @@ func drawSolidFloorTile(pos *image.Point, tileIndex uint16) {
 	}
 	shift := memmap.Uint8(0x973F18, 7696)
 	base := floorTileBase(int32(pos.X), int32(pos.Y), shift)
+	tables := memmap.Slice(0x973CE0, 0)
 	for row := range floorTileRows {
-		offset, size := floorTileRow(base, row, shift)
-		fillFloorSpan(buffer, offset, tile.Color48, size)
+		offset, count := floorTileRow(tables, base, row, shift)
+		fillFloorSpan(buffer, offset, tile.Color48, int(count)<<shift)
 	}
 }
 
@@ -146,10 +156,12 @@ func drawTexturedFloorEdge(pos *image.Point, edge *tileListNativeNode411350) {
 	*memmap.PtrUint32(0x5D4594, 2523980+4*uintptr(edge.Edge)) = 1
 	shift := memmap.Uint8(0x973F18, 7696)
 	base := floorTileBase(int32(pos.X), int32(pos.Y), shift)
+	tables := memmap.Slice(0x973CE0, 0)
+	read := binary.LittleEndian.Uint32
 	for row := first; row <= last; row++ {
-		dst, _ := floorTileRow(base, row, shift)
-		src := int(memmap.Uint32(0x973CE0, 4*uintptr(row))) << shift
-		remaining := int(int32(memmap.Uint32(0x973CE0, 384+4*uintptr(row))))
+		dst, count := floorTileRow(tables, base, row, shift)
+		src := int(read(tables[4*row:])) << shift
+		remaining := int(int32(count))
 		for remaining > 0 {
 			if len(commands) < 2 {
 				return

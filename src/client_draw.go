@@ -1345,21 +1345,27 @@ func (c *Client) noxTileDrawTextured(a1 image.Point, a2 int, a3, sz int, dst []u
 	if csz > sz {
 		csz = sz
 	}
+	bi %= len(buf)
 	for {
-		bi = bi % len(buf)
-		_ = dst[csz:]
-		_ = buf[bi:]
-		for i := 0; i < csz; i++ {
-			cl := buf[bi%len(buf)]
-			r := uint16((uint32(c1.R)*uint32((cl>>7)&0xF8))>>16) & 0xF8
-			g := uint16((uint32(c1.G)*uint32((cl>>2)&0xF8))>>16) & 0xF8
-			b := uint16((uint32(c1.B)*uint32((cl>>0)&0x1F))>>13) & 0xF8
-			dst[i] = (r << 7) | (g << 2) | (b >> 3)
-
-			bi++
-			c1.R += lr
-			c1.G += lg
-			c1.B += lb
+		// Only split the lit span when the source reaches the end of the
+		// tile buffer. Carry the same light gradient through the wrap.
+		for span := dst[:csz]; len(span) > 0; {
+			width := min(len(span), len(buf)-bi)
+			out := span[:width]
+			for i, cl := range buf[bi : bi+width] {
+				r := uint16((uint32(c1.R)*uint32((cl>>7)&0xF8))>>16) & 0xF8
+				g := uint16((uint32(c1.G)*uint32((cl>>2)&0xF8))>>16) & 0xF8
+				b := uint16((uint32(c1.B)*uint32((cl>>0)&0x1F))>>13) & 0xF8
+				out[i] = (r << 7) | (g << 2) | (b >> 3)
+				c1.R += lr
+				c1.G += lg
+				c1.B += lb
+			}
+			span = span[width:]
+			bi += width
+			if bi == len(buf) {
+				bi = 0
+			}
 		}
 		dst = dst[csz:]
 		sz -= csz

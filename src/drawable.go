@@ -349,11 +349,7 @@ func (c *Client) Sub_45A670(a1 uint32) {
 }
 
 func (c *Client) sub_45AB40() {
-	for it := c.Objs.FirstList8(); it != nil; it = it.Field_106 {
-		if it.AudioLoop != 0 {
-			legacy.Sub_45A9B0(it, c.ClientPlayerUnit())
-		}
-	}
+	nativeAudioFX.updateDrawableLoops(c.Objs.FirstList8(), c.ClientPlayerUnit(), c.Viewport(), nox_win_width)
 }
 
 func (c *Client) sub_49BD70(vp *noxrender.Viewport) {

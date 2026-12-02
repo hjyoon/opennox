@@ -145,6 +145,38 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	source.PosVec = image.Pt(320, 200)
 	legacy.Sub_45A9B0(source, listener)
 	ail.Serve()
+
+	c.setClientPlayerUnit(listener)
+	defer c.setClientPlayerUnit(nil)
+	second := plasmaNativeAllocation531580[client.Drawable](t)
+	second.AudioLoop, second.ObjFlags = source.AudioLoop, source.ObjFlags
+	second.PosVec = image.Pt(360, 200)
+	c.Objs.List8Add(second)
+	c.sub_45AB40()
+	firstLoop := nativeAudioFX.ambient[source]
+	secondLoop := nativeAudioFX.ambient[second]
+	if firstLoop == nil || secondLoop == nil || firstLoop.event == nil || secondLoop.event == nil {
+		t.Fatal("the frame did not start both emitters")
+	}
+	firstEvent, secondEvent := firstLoop.event, secondLoop.event
+	if len(firstEvent.voices) != 1 || len(secondEvent.voices) != 1 || firstEvent.voices[0] == secondEvent.voices[0] {
+		t.Fatal("the frame did not keep a distinct playing voice for each emitter")
+	}
+	secondVoice := secondEvent.voices[0]
+	secondGain := secondEvent.volume
+	second.PosVec = image.Pt(500, 200)
+	c.sub_45AB40()
+	if nativeAudioFX.ambient[source].event != firstEvent || secondLoop.event != secondEvent ||
+		secondVoice.Status() != 4 || secondEvent.volume == 0 || secondEvent.volume >= secondGain {
+		t.Fatal("updating nearby emitters did not attenuate the moved emitter in place")
+	}
+	second.PosVec = image.Pt(5000, 5000)
+	c.sub_45AB40()
+	if nativeAudioFX.ambient[second] != nil || secondVoice.Status() == 4 ||
+		nativeAudioFX.ambient[source].event != firstEvent || firstEvent.voices[0].Status() != 4 {
+		t.Fatal("the frame did not stop only the out-of-range emitter")
+	}
+	c.sub_459F70(second)
 	c.sub_459F70(source)
 	for _, v := range nativeAudioFX.voices {
 		if v.Status() == 4 {
@@ -154,5 +186,5 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	if source.Field_124 != nil {
 		t.Fatal("native loop stored a channel pointer in the old PE32 handle")
 	}
-	t.Logf("native ambient C entry=%p listener=%p actual OpenAL playback=%+v; moving, natural repeat, distance stop and drawable unlink verified", source, listener, driver.PlaybackStats())
+	t.Logf("native ambient entry=%p listener=%p OpenAL playback=%+v; movement, natural repeat, independent emitters and unlink verified", source, listener, driver.PlaybackStats())
 }

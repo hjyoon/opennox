@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -150,15 +151,36 @@ func (s *nativeAudioEffectsState) stopAmbientEventLocked(loop *nativeAmbientLoop
 func (s *nativeAudioEffectsState) stopDrawableLoop(source *client.Drawable) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if loop := s.ambient[source]; loop != nil {
-		s.stopAmbientEventLocked(loop)
-		delete(s.ambient, source)
-	}
+	s.stopAmbientOwnerLocked(source)
 }
 
 func (s *nativeAudioEffectsState) updateDrawableLoop(source, listener *client.Drawable, screenX, worldX, width int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	pruned := false
+	s.updateDrawableLoopLocked(source, listener, screenX, worldX, width, &pruned)
+}
+
+func (s *nativeAudioEffectsState) updateDrawableLoops(first, listener *client.Drawable, vp *noxrender.Viewport, width int) {
+	if first == nil {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	pruned := false
+	for source := first; source != nil; source = source.Field_106 {
+		if source.AudioLoop == 0 {
+			continue
+		}
+		if listener == nil || vp == nil {
+			s.stopAmbientOwnerLocked(source)
+			continue
+		}
+		s.updateDrawableLoopLocked(source, listener, vp.Screen.Min.X, vp.World.Min.X, width, &pruned)
+	}
+}
+
+func (s *nativeAudioEffectsState) updateDrawableLoopLocked(source, listener *client.Drawable, screenX, worldX, width int, pruned *bool) {
 	id := sound.ID(source.AudioLoop)
 	if int(id) <= 0 || int(id) >= len(s.defs) {
 		s.stopAmbientOwnerLocked(source)
@@ -183,7 +205,11 @@ func (s *nativeAudioEffectsState) updateDrawableLoop(source, listener *client.Dr
 		s.ambient[source] = loop
 	}
 	loop.volume, loop.pan = int(volume), int(pan)
-	s.pruneAudioEventsLocked()
+	// Refresh playback once for the audible emitters in this update.
+	if !*pruned {
+		s.pruneAudioEventsLocked()
+		*pruned = true
+	}
 	s.serviceAmbientLoopLocked(loop, def)
 }
 

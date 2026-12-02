@@ -82,16 +82,77 @@ func nox_game_exit_xxx2() {
 	nox_game_exit_xxx_43DE60()
 }
 
-const joinedFrameInterval = time.Second / 30
+const gameFrameInterval = time.Second / 30
 
 const (
 	joinedInputPoll        = 2 * time.Millisecond
-	joinedInputAdvance     = joinedFrameInterval / 2
+	joinedInputAdvance     = gameFrameInterval / 2
 	joinedSnapshotGrace    = 4 * time.Millisecond
 	joinedSnapshotMargin   = 2 * time.Millisecond
 	joinedFramePhaseStep   = time.Millisecond
 	joinedFramePacingSlack = 3 * time.Millisecond
 )
+
+func nextFrameDeadline(previous, now time.Duration) time.Duration {
+	// Carry small timer overruns into the next frame. Rebase after a missed
+	// interval so a long stall does not cause a run of catch-up frames.
+	if previous == 0 || now >= previous+gameFrameInterval {
+		return now + gameFrameInterval
+	}
+	return previous + gameFrameInterval
+}
+
+type localHostFramePacing struct {
+	started        time.Duration
+	deadline       time.Duration
+	lastPresent    time.Duration
+	lastUploadCost time.Duration
+	uploadEstimate time.Duration
+}
+
+func (p *localHostFramePacing) start(now time.Duration) {
+	p.started = now
+	p.deadline = nextFrameDeadline(p.deadline, now)
+}
+
+func (p *localHostFramePacing) presentDelay(now time.Duration) time.Duration {
+	if p.lastPresent == 0 {
+		return 0
+	}
+	const minPresentInterval = gameFrameInterval - 5*time.Millisecond
+	delay := max(0, p.lastPresent+minPresentInterval-now-p.uploadEstimate)
+	if delay > 0 {
+		// Shift the tick schedule with the delayed draw. The next tick can
+		// then sample input at its usual point before presenting.
+		p.deadline = max(p.deadline, p.started+delay+gameFrameInterval)
+	}
+	return delay
+}
+
+func (p *localHostFramePacing) recordPresent(started, finished time.Duration) {
+	cost := finished - started
+	if p.lastPresent != 0 {
+		// One slow upload should not inflate the expected cost of the next one.
+		p.uploadEstimate = min(p.lastUploadCost, cost)
+	}
+	p.lastUploadCost = cost
+	p.lastPresent = finished
+}
+
+func localHostInGame() bool {
+	const playing = noxflags.GameHost | noxflags.GameClient | noxflags.GameFlag29
+	return noxflags.GetGame().HasAll(playing) && !noxflags.HasEngine(noxflags.EngineNoRendering)
+}
+
+func localHostPacingActive() bool {
+	return useFrameLimit && localHostInGame() && gameGetPlayState() == 3 && nox_client_isConnected() &&
+		nox_client_gui_flag_815132 == 0 && !noxflags.HasGame(noxflags.GamePause) &&
+		!noxflags.HasEngine(noxflags.EngineReplayRead|noxflags.EngineReplayWrite) && !env.IsE2EVirtualTime()
+}
+
+func (c *Client) usesLocalHostPacing() bool {
+	return c.hostFramePacing.deadline != 0 && localHostPacingActive()
+}
 
 func joinedClientPacingActive() bool {
 	const playing = noxflags.GameClient | noxflags.GameFlag29
@@ -101,19 +162,22 @@ func joinedClientPacingActive() bool {
 
 func (c *Client) prepareFrameLimit() {
 	c.srv.SetRateLimit(30)
+	if localHostPacingActive() {
+		c.hostFramePacing.start(platform.Ticks())
+	} else if c.hostFramePacing.deadline != 0 {
+		c.hostFramePacing = localHostFramePacing{}
+		if localHostInGame() {
+			// Start the legacy frame clock from the current tick when handing pacing back to it.
+			nox_ticks_reset_416D40()
+		}
+	}
 	if !useFrameLimit || !joinedClientPacingActive() {
 		c.joinedFrameDeadline = 0
 		c.joinedDrawStarted = 0
 		c.joinedDrawDeadline = time.Time{}
 		return
 	}
-	now := platform.Ticks()
-	// Carry small timer overruns into the next frame. Rebase after a missed
-	// interval so a long stall does not cause a run of catch-up frames.
-	if c.joinedFrameDeadline == 0 || now >= c.joinedFrameDeadline+joinedFrameInterval {
-		c.joinedFrameDeadline = now
-	}
-	c.joinedFrameDeadline += joinedFrameInterval
+	c.joinedFrameDeadline = nextFrameDeadline(c.joinedFrameDeadline, platform.Ticks())
 }
 
 func (c *Client) canAdvanceJoinedFrame() bool {
@@ -131,11 +195,11 @@ func (c *Client) canAdvanceJoinedFrame() bool {
 func joinedFramePhaseCorrection(offset time.Duration) time.Duration {
 	// Use the nearest slot in the server's cadence. Correct the phase a
 	// little at a time so a delayed packet cannot move a whole draw slot.
-	offset %= joinedFrameInterval
-	if offset > joinedFrameInterval/2 {
-		offset -= joinedFrameInterval
-	} else if offset < -joinedFrameInterval/2 {
-		offset += joinedFrameInterval
+	offset %= gameFrameInterval
+	if offset > gameFrameInterval/2 {
+		offset -= gameFrameInterval
+	} else if offset < -gameFrameInterval/2 {
+		offset += gameFrameInterval
 	}
 	return max(-joinedFramePhaseStep, min(joinedFramePhaseStep, offset))
 }
@@ -148,14 +212,14 @@ func (c *Client) waitForJoinedFrame() {
 	wall := time.Now()
 	if interactive {
 		arrived, jitter, regular := c.Conn.GameFrameArrival()
-		if regular && wall.Sub(arrived) < 2*joinedFrameInterval {
+		if regular && wall.Sub(arrived) < 2*gameFrameInterval {
 			margin := max(joinedSnapshotGrace, jitter+joinedSnapshotMargin)
-			next := arrived.Sub(wall) + joinedFrameInterval + margin
+			next := arrived.Sub(wall) + gameFrameInterval + margin
 			target += joinedFramePhaseCorrection(next - target)
 		}
 	}
 	if c.joinedDrawStarted != 0 {
-		target = max(target, c.joinedDrawStarted+joinedFrameInterval-joinedFramePacingSlack-now)
+		target = max(target, c.joinedDrawStarted+gameFrameInterval-joinedFramePacingSlack-now)
 	}
 	c.joinedFrameDeadline = now + target
 	if target <= 0 || !interactive {
@@ -203,7 +267,11 @@ func (c *Client) mainloopFrameLimit() {
 		c.waitForJoinedFrame()
 		return
 	}
-	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameClient) && !noxflags.HasEngine(noxflags.EngineNoRendering) && noxflags.HasGame(noxflags.GameFlag29) {
+	if c.usesLocalHostPacing() {
+		c.srv.LoopSleep(c.hostFramePacing.deadline - platform.Ticks())
+		return
+	}
+	if localHostInGame() {
 		// Award/book effects freeze the server frame, so its synchronization
 		// deadline cannot pace rendering while gameplay is paused.
 		if noxflags.HasGame(noxflags.GamePause) {
@@ -235,6 +303,7 @@ func (c *Client) mainloop_43E290(exitPath bool) {
 	mainloopStopError = false
 	mainloopContinue = true
 	continueMenuOrHost = true
+	c.hostFramePacing = localHostFramePacing{}
 	c.joinedFrameDeadline = 0
 	c.joinedDrawStarted = 0
 	c.joinedDrawDeadline = time.Time{}
@@ -248,6 +317,7 @@ mainloop:
 		c.srv.mainloopPre()
 
 		if c.mapsend.Downloading() {
+			c.hostFramePacing = localHostFramePacing{}
 			c.joinedFrameDeadline = 0
 			c.joinedDrawStarted = 0
 			c.joinedDrawDeadline = time.Time{}

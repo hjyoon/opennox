@@ -149,7 +149,7 @@ func TestMainloopFrameLimitOtherTopologiesKeepRateWait(t *testing.T) {
 	}
 }
 
-func TestMainloopFrameLimitUnpausedSimulationDeadline(t *testing.T) {
+func TestMainloopFrameLimitLegacySimulationDeadline(t *testing.T) {
 	c, _ := frameLimitTestClient(t)
 	nox_gameTicks_371764 = platformTicks()
 	nox_gameFrame_371772 = c.srv.Frame() - 1
@@ -157,6 +157,119 @@ func TestMainloopFrameLimitUnpausedSimulationDeadline(t *testing.T) {
 		t.Fatalf("original one-frame synchronization deadline changed: %s", dt)
 	}
 	frameLimitTestWait(t, c)
+}
+
+func TestMainloopFrameLimitPlayingLocalHost(t *testing.T) {
+	c, clock := frameLimitTestClient(t)
+	playState, guiFlag := nox_game_playState_811372, nox_client_gui_flag_815132
+	connected := memmap.PtrUint32(0x5D4594, 815764)
+	previousConnected := *connected
+	t.Cleanup(func() {
+		nox_game_playState_811372, nox_client_gui_flag_815132 = playState, guiFlag
+		*connected = previousConnected
+	})
+	nox_game_playState_811372, nox_client_gui_flag_815132 = 3, 0
+	*connected = 1
+	c.prepareFrameLimit()
+	if want := clock.now + gameFrameInterval; c.hostFramePacing.deadline != want {
+		t.Fatalf("local host deadline = %s, want %s", c.hostFramePacing.deadline, want)
+	}
+	frameLimitTestWait(t, c)
+
+	for _, excluded := range []noxflags.GameFlag{noxflags.GameHost, noxflags.GameClient, noxflags.GameFlag29} {
+		noxflags.UnsetGame(excluded)
+		if c.usesLocalHostPacing() {
+			t.Fatalf("local host pacing active without %v", excluded)
+		}
+		noxflags.SetGame(excluded)
+	}
+	for _, replay := range []noxflags.EngineFlag{noxflags.EngineReplayRead, noxflags.EngineReplayWrite} {
+		noxflags.SetEngine(replay)
+		if c.usesLocalHostPacing() {
+			t.Fatalf("local host pacing active with %v", replay)
+		}
+		noxflags.UnsetEngine(replay)
+	}
+	noxflags.SetGame(noxflags.GamePause)
+	c.prepareFrameLimit()
+	if c.hostFramePacing != (localHostFramePacing{}) {
+		t.Fatal("paused game retained its prior host presentation time and deadline")
+	}
+	frameLimitTestWait(t, c)
+	noxflags.UnsetGame(noxflags.GamePause)
+	clock.now += time.Second
+	c.prepareFrameLimit()
+	if want := clock.now + gameFrameInterval; c.hostFramePacing.deadline != want {
+		t.Fatalf("deadline after resuming = %s, want %s", c.hostFramePacing.deadline, want)
+	}
+	useFrameLimit = false
+	if c.usesLocalHostPacing() {
+		t.Fatal("local host pacing active with the limiter disabled")
+	}
+}
+
+func TestLocalHostFramePacingRecoversAfterSlowFrame(t *testing.T) {
+	const work = 5 * time.Millisecond
+	var p localHostFramePacing
+	p.start(time.Second)
+	p.lastPresent = time.Second + work
+
+	wake := p.deadline + time.Millisecond
+	p.start(wake)
+	if wait := p.presentDelay(wake + work); wait != 0 {
+		t.Fatalf("ordinary timer jitter waited an extra %s", wait)
+	}
+	if want := time.Second + 2*gameFrameInterval; p.deadline != want {
+		t.Fatalf("ordinary timer jitter shifted the deadline to %s, want %s", p.deadline, want)
+	}
+	// A one-off delay during the tick should not impose a second delay
+	// on the first completed frame. The next frame needs new spacing.
+	latePresent := wake + 65*time.Millisecond + work
+	if wait := p.presentDelay(latePresent); wait != 0 {
+		t.Fatalf("late frame waited an extra %s", wait)
+	}
+	p.lastPresent = latePresent
+	wake = latePresent + time.Millisecond
+	p.start(wake)
+	wait := p.presentDelay(wake + work)
+	if gap := wake + work + wait - p.lastPresent; gap < 28*time.Millisecond {
+		t.Fatalf("presentation gap after the stall was only %s", gap)
+	}
+	if want := wake + wait + gameFrameInterval; p.deadline != want {
+		t.Fatalf("recovery deadline = %s, want %s", p.deadline, want)
+	}
+
+	// If the next tick also takes longer than the budget, it can present
+	// as soon as it is ready.
+	p.lastPresent = wake + work + wait
+	wake = p.deadline
+	p.start(wake)
+	if wait := p.presentDelay(wake + 45*time.Millisecond); wait != 0 {
+		t.Fatalf("continued overload waited an extra %s", wait)
+	}
+}
+
+func TestLocalHostFramePacingAllowsTimeForUpload(t *testing.T) {
+	const upload = 12 * time.Millisecond
+	var p localHostFramePacing
+	start := time.Second
+	p.start(start)
+	p.recordPresent(start, start+upload)
+	start += gameFrameInterval
+	p.recordPresent(start, start+upload)
+
+	start += gameFrameInterval
+	p.start(start)
+	if wait := p.presentDelay(start); wait != 0 {
+		t.Fatalf("steady uploads would be throttled by %s", wait)
+	}
+	p.recordPresent(start, start+80*time.Millisecond)
+	start = p.lastPresent + 4*time.Millisecond
+	p.start(start)
+	wait := p.presentDelay(start)
+	if gap := start + wait + upload - p.lastPresent; gap < 28*time.Millisecond {
+		t.Fatalf("presentation gap after the upload stalled was only %s", gap)
+	}
 }
 
 func TestMainloopFrameLimitJoinedClientKeepsItsDeadline(t *testing.T) {
@@ -168,19 +281,19 @@ func TestMainloopFrameLimitJoinedClientKeepsItsDeadline(t *testing.T) {
 	*connected = 1
 
 	c.prepareFrameLimit()
-	first := clock.now + joinedFrameInterval
+	first := clock.now + gameFrameInterval
 	if c.joinedFrameDeadline != first {
 		t.Fatalf("first joined frame deadline = %s, want %s", c.joinedFrameDeadline, first)
 	}
 	clock.now = first + 2*time.Millisecond
 	c.prepareFrameLimit()
-	second := first + joinedFrameInterval
+	second := first + gameFrameInterval
 	if c.joinedFrameDeadline != second {
 		t.Fatalf("timer overrun shifted the deadline to %s, want %s", c.joinedFrameDeadline, second)
 	}
 	clock.now = second + time.Second
 	c.prepareFrameLimit()
-	if want := clock.now + joinedFrameInterval; c.joinedFrameDeadline != want {
+	if want := clock.now + gameFrameInterval; c.joinedFrameDeadline != want {
 		t.Fatalf("deadline after a stall = %s, want %s", c.joinedFrameDeadline, want)
 	}
 
@@ -191,7 +304,7 @@ func TestMainloopFrameLimitJoinedClientKeepsItsDeadline(t *testing.T) {
 	}
 	useFrameLimit = true
 	c.prepareFrameLimit()
-	if c.joinedFrameDeadline != clock.now+joinedFrameInterval {
+	if c.joinedFrameDeadline != clock.now+gameFrameInterval {
 		t.Fatal("re-enabling the limiter must start a new deadline")
 	}
 	*connected = 0
@@ -209,8 +322,8 @@ func TestJoinedFramePhaseCorrectionIsBounded(t *testing.T) {
 		{400 * time.Microsecond, 400 * time.Microsecond},
 		{13 * time.Millisecond, joinedFramePhaseStep},
 		{-13 * time.Millisecond, -joinedFramePhaseStep},
-		{joinedFrameInterval - 500*time.Microsecond, -500 * time.Microsecond},
-		{-joinedFrameInterval + 500*time.Microsecond, 500 * time.Microsecond},
+		{gameFrameInterval - 500*time.Microsecond, -500 * time.Microsecond},
+		{-gameFrameInterval + 500*time.Microsecond, 500 * time.Microsecond},
 	} {
 		if got := joinedFramePhaseCorrection(test.offset); got != test.correction {
 			t.Errorf("phase correction for %s = %s, want %s", test.offset, got, test.correction)
@@ -222,7 +335,7 @@ func TestJoinedFramePacingBoundsCatchupAfterLateDraw(t *testing.T) {
 	c, clock := frameLimitTestClient(t)
 	c.joinedFrameDeadline = clock.now + time.Millisecond
 	c.joinedDrawStarted = clock.now - 10*time.Millisecond
-	want := c.joinedDrawStarted + joinedFrameInterval - joinedFramePacingSlack
+	want := c.joinedDrawStarted + gameFrameInterval - joinedFramePacingSlack
 	start := time.Now()
 	c.waitForJoinedFrame()
 	if c.joinedFrameDeadline != want || time.Since(start) < want-clock.now {

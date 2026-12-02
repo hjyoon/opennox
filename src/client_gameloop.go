@@ -13,6 +13,7 @@ import (
 	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/maps"
+	"github.com/opennox/libs/platform"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -161,7 +162,22 @@ func (c *Client) mainloopDrawAndPresent() {
 	c.r.DrawFade(true)
 	c.maybeScreenshot()
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) || noxflags.HasEngine(noxflags.EngineFlag9) || nox_client_gui_flag_815132 != 0 {
+		c.presentGameFrame()
+	}
+}
+
+func (c *Client) presentGameFrame() {
+	if !mainloopContinue || !c.usesLocalHostPacing() {
 		c.copyPixBuffer()
+		return
+	}
+	p := &c.hostFramePacing
+	c.srv.WaitForDraw(p.presentDelay(platform.Ticks()))
+	before := c.Win.Ticks()
+	started := platform.Ticks()
+	c.copyPixBuffer()
+	if c.Win.Ticks() != before {
+		p.recordPresent(started, platform.Ticks())
 	}
 }
 

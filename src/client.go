@@ -65,6 +65,7 @@ type Client struct {
 	netPrevMouse           image.Point
 	inSub4312C0            bool
 	ticks805996            uint64
+	hostFramePacing        localHostFramePacing
 	joinedFrameDeadline    time.Duration
 	joinedDrawStarted      time.Duration
 	joinedDrawDeadline     time.Time

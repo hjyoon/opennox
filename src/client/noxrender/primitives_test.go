@@ -77,3 +77,51 @@ func TestDrawLines(t *testing.T) {
 	err = png.Encode(f, img)
 	require.NoError(t, err)
 }
+
+func TestOpaqueSpansClipToTheVisibleImage(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		color noxcolor.RGBA5551
+		draw  func(*NoxRender)
+		want  image.Rectangle
+	}{
+		{
+			name: "reversed black line with inclusive clip edge",
+			draw: func(r *NoxRender) { r.DrawLineHorizontal(20, 7, -5, noxcolor.RGBA5551(0)) },
+			want: image.Rect(6, 7, 10, 8),
+		},
+		{
+			name:  "colored rectangle with exclusive clip edge",
+			color: 0xfc02,
+			draw:  func(r *NoxRender) { r.DrawRectFilledOpaque(4, 3, 20, 20, noxcolor.RGBA5551(0xfc02)) },
+			want:  image.Rect(6, 5, 9, 7),
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			pix := noximage.NewImage16(image.Rect(4, 3, 12, 9))
+			const untouched = 0x0123
+			for i := range pix.Pix {
+				pix.Pix[i] = untouched
+			}
+			d := newRenderData(8, 6)
+			d.SetClip(true)
+			d.SetClipRect(image.Rect(5, 5, 9, 7))
+			d.SetClipRect2(image.Rect(5, 5, 9, 7))
+			r := NewRender(slog.Default(), nil)
+			r.SetData(d)
+			r.SetPixBuffer(pix.SubImage(image.Rect(6, 4, 10, 8)))
+			tc.draw(r)
+			for y := pix.Rect.Min.Y; y < pix.Rect.Max.Y; y++ {
+				for x := pix.Rect.Min.X; x < pix.Rect.Max.X; x++ {
+					want := noxcolor.RGBA5551(untouched)
+					if image.Pt(x, y).In(tc.want) {
+						want = tc.color
+					}
+					if got := pix.RGBA5551At(x, y); got != want {
+						t.Fatalf("pixel (%d,%d) = %04x, want %04x", x, y, uint16(got), uint16(want))
+					}
+				}
+			}
+		})
+	}
+}

@@ -452,10 +452,7 @@ func (r *NoxRender) CopyPixBuffer() *image.NRGBA {
 }
 
 func (r *NoxRender) ClearScreen(cl color.Color) {
-	u16 := noxcolor.ModelRGBA5551.Convert16(cl).Color16()
-	for i := range r.pix.Pix {
-		r.pix.Pix[i] = u16
-	}
+	fillPackedPixels(r.pix.Pix, noxcolor.ModelRGBA5551.Convert16(cl).Color16())
 }
 
 func (r *NoxRender) Set_dword_5d4594_3799484(v int) { // sub_47D370

@@ -7,6 +7,16 @@ import (
 	noxcolor "github.com/opennox/libs/color"
 )
 
+func fillPackedPixels(dst []uint16, color uint16) {
+	if color == 0 {
+		clear(dst)
+		return
+	}
+	for i := range dst {
+		dst[i] = color
+	}
+}
+
 func (r *NoxRender) DrawPixel(pos image.Point, cl color.Color) {
 	d := r.Data()
 	if d.Clip() && !pos.In(d.ClipRect2()) {
@@ -50,10 +60,16 @@ func (r *NoxRender) DrawLineHorizontal(x1, y, x2 int, cl color.Color) {
 			c := SplitColor16(pix.Pix[ind])
 			pix.Pix[ind] = bc.OverAlpha(alpha, c).Make16()
 		}
-	} else {
-		for x := xmin; x <= xmax; x++ {
-			pix.SetRGBA5551(x, y, cl16)
-		}
+		return
+	}
+	row := pix.Row(y)
+	if len(row) == 0 {
+		return
+	}
+	first := max(xmin, pix.Rect.Min.X) - pix.Rect.Min.X
+	last := min(xmax, pix.Rect.Max.X-1) - pix.Rect.Min.X
+	if first <= last {
+		fillPackedPixels(row[first:last+1], uint16(cl16))
 	}
 }
 
@@ -423,12 +439,15 @@ func (r *NoxRender) drawRectFilledOpaque(x, y, w, h int, cl color.Color) {
 	if h <= 0 || w <= 0 {
 		return
 	}
-	c := noxcolor.ToRGBA5551Color(cl)
+	c := uint16(noxcolor.ToRGBA5551Color(cl))
 	pix := r.PixBuffer()
-	for i := 0; i < h; i++ {
-		for j := 0; j < w; j++ {
-			pix.SetRGBA5551(x+j, y+i, c)
-		}
+	rect := image.Rectangle{Min: image.Pt(x, y), Max: image.Pt(x+w, y+h)}.Intersect(pix.Rect)
+	if rect.Empty() {
+		return
+	}
+	first, end := rect.Min.X-pix.Rect.Min.X, rect.Max.X-pix.Rect.Min.X
+	for yy := rect.Min.Y; yy < rect.Max.Y; yy++ {
+		fillPackedPixels(pix.Row(yy)[first:end], c)
 	}
 }
 

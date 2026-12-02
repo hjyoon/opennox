@@ -326,7 +326,7 @@ func TestJoinedFramePhaseCorrectionIsBounded(t *testing.T) {
 		{gameFrameInterval - 500*time.Microsecond, -500 * time.Microsecond},
 		{-gameFrameInterval + 500*time.Microsecond, 500 * time.Microsecond},
 	} {
-		if got := joinedFramePhaseCorrection(test.offset); got != test.correction {
+		if got := joinedFramePhaseCorrection(test.offset, gameFrameInterval); got != test.correction {
 			t.Errorf("phase correction for %s = %s, want %s", test.offset, got, test.correction)
 		}
 	}
@@ -348,7 +348,7 @@ func TestJoinedPresentationKeepsAbsoluteSlots(t *testing.T) {
 	first := time.Unix(100, 0)
 	p := joinedPresentationPacing{deadline: first, lastPresent: first.Add(time.Millisecond)}
 	next := first.Add(gameFrameInterval)
-	if build := p.nextBuild(p.lastPresent, time.Time{}); !build.Equal(next.Add(-joinedPresentLead)) {
+	if build := p.nextBuild(p.lastPresent, time.Time{}, gameFrameInterval, 0); !build.Equal(next.Add(-joinedPresentLead)) {
 		t.Fatalf("build = %v, deadline = %v, want preparation before %v", build, p.deadline, next)
 	}
 	if !p.deadline.Equal(next) {
@@ -356,9 +356,32 @@ func TestJoinedPresentationKeepsAbsoluteSlots(t *testing.T) {
 	}
 	p.lastPresent = next
 	following := next.Add(gameFrameInterval)
-	build := p.nextBuild(next, following.Add(-joinedPresentLead+5*time.Millisecond))
+	build := p.nextBuild(next, following.Add(-joinedPresentLead-joinedSnapshotMargin+5*time.Millisecond), gameFrameInterval, joinedSnapshotMargin)
 	if want := following.Add(joinedPresentPhaseStep); !p.deadline.Equal(want) || !build.Equal(want.Add(-joinedPresentLead)) {
 		t.Fatalf("snapshot phase moved build/deadline to %v/%v, want %v lead before %v", build, p.deadline, joinedPresentLead, want)
+	}
+	const hostInterval = 34 * time.Millisecond
+	p.lastPresent = p.deadline
+	next = p.lastPresent.Add(hostInterval)
+	build = p.nextBuild(p.lastPresent, next.Add(-joinedPresentLead-joinedSnapshotMargin), hostInterval, joinedSnapshotMargin)
+	if !p.deadline.Equal(next) || !build.Equal(next.Add(-joinedPresentLead)) {
+		t.Fatalf("presentation did not follow the estimated host interval of %s: deadline %v, want %v", hostInterval, p.deadline, next)
+	}
+}
+
+func TestJoinedPresentationAdjustsSnapshotMarginGradually(t *testing.T) {
+	slot := time.Unix(100, 0)
+	p := joinedPresentationPacing{deadline: slot, lastPresent: slot, snapshotMargin: joinedSnapshotMargin}
+	arrival := slot.Add(gameFrameInterval - joinedPresentLead - joinedSnapshotMargin)
+	p.nextBuild(slot, arrival, gameFrameInterval, joinedSnapshotMaxMargin)
+	if want := slot.Add(gameFrameInterval + joinedMarginIncrease); !p.deadline.Equal(want) {
+		t.Fatalf("deadline after a jitter spike = %v, want %v", p.deadline, want)
+	}
+	slot = p.deadline
+	p.lastPresent = slot
+	p.nextBuild(slot, arrival.Add(gameFrameInterval), gameFrameInterval, joinedSnapshotMargin)
+	if want := slot.Add(gameFrameInterval - joinedMarginDecrease); !p.deadline.Equal(want) {
+		t.Fatalf("deadline after jitter subsided = %v, want %v", p.deadline, want)
 	}
 }
 
@@ -366,12 +389,12 @@ func TestJoinedPresentationRecoversAfterAMissedSlot(t *testing.T) {
 	first := time.Unix(100, 0)
 	finished := first.Add(20 * time.Millisecond)
 	p := joinedPresentationPacing{deadline: first, lastPresent: finished}
-	p.nextBuild(finished, time.Time{})
+	p.nextBuild(finished, time.Time{}, gameFrameInterval, 0)
 	if want := finished.Add(gameFrameInterval - joinedFramePacingSlack); !p.deadline.Equal(want) {
 		t.Fatalf("next presentation after late frame = %v, want %v", p.deadline, want)
 	}
 	wake := p.deadline.Add(2 * gameFrameInterval)
-	if build := p.nextBuild(wake, time.Time{}); !build.Equal(wake) || !p.deadline.Equal(wake.Add(joinedPresentLead)) {
+	if build := p.nextBuild(wake, time.Time{}, gameFrameInterval, 0); !build.Equal(wake) || !p.deadline.Equal(wake.Add(joinedPresentLead)) {
 		t.Fatalf("build/deadline after missed slots = %v/%v, want build starting at %v", build, p.deadline, wake)
 	}
 }

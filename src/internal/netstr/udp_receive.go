@@ -5,7 +5,6 @@ import (
 	"errors"
 	"net"
 	"net/netip"
-	"runtime"
 	"time"
 
 	"github.com/opennox/libs/log"
@@ -13,12 +12,11 @@ import (
 )
 
 const (
-	udpReadSize          = 16384
-	udpQueueCap          = 128
-	gameFrameInterval    = time.Second / 30
-	gameFrameJitterDecay = 250 * time.Microsecond
-	minGameFrameGap      = 25 * time.Millisecond
-	maxGameFrameGap      = 42 * time.Millisecond
+	udpReadSize       = 16384
+	udpQueueCap       = 128
+	gameFrameInterval = time.Second / 30
+	minGameFrameGap   = 25 * time.Millisecond
+	maxGameFrameGap   = 42 * time.Millisecond
 )
 
 type udpDatagram struct {
@@ -34,13 +32,17 @@ type udpReceiver struct {
 	ready chan udpDatagram
 	stop  chan struct{}
 
-	deferred      [udpQueueCap]udpDatagram
-	head          int
-	count         int
-	ended         bool
-	lastFrame     time.Time
-	regularFrames bool
-	frameJitter   time.Duration
+	deferred       [udpQueueCap]udpDatagram
+	head           int
+	count          int
+	ended          bool
+	lastFrame      time.Time
+	frameTimestamp uint16
+	frameGap       time.Duration
+	regularFrames  bool
+	framePhase     time.Time
+	framePeriod    time.Duration
+	frameVariation time.Duration
 }
 
 func (r *udpReceiver) run(pc *net.UDPConn, log *log.Logger) {
@@ -101,80 +103,103 @@ func (ns *Conn) DeferDatagram(packet udpDatagram, ok bool) {
 		return
 	}
 	packet.replied = ns.replyToQueuedPing(packet)
-	if ns.isServerFrame(packet) {
-		r.observeGameFrame(packet.arrived)
+	if timestamp, ok := ns.serverFrameTimestamp(packet); ok {
+		r.observeGameFrame(packet.arrived, timestamp)
 	}
 	r.deferred[(r.head+r.count)%len(r.deferred)] = packet
 	r.count++
 }
 
 // WaitForGameFrame queues an imminent snapshot for the next receive pass. It
-// only polls within the caller's drawing budget and leaves dispatch to RecvLoop.
+// waits within the caller's drawing budget and leaves dispatch to RecvLoop.
 func (ns *Conn) WaitForGameFrame(deadline time.Time) {
 	if ns == nil || ns.udp == nil || !ns.udp.regularFrames {
 		return
 	}
 	r := ns.udp
 	now := time.Now()
-	if age := now.Sub(r.lastFrame); age < minGameFrameGap || age > maxGameFrameGap || !deadline.After(now) {
+	if age := now.Sub(r.lastFrame); age < minGameFrameGap || age >= 2*gameFrameInterval || !deadline.After(now) {
 		return
 	}
 	// A snapshot from the previous tick can still be in the queue. Its
 	// arrival time tells us when a newer one is due.
 	recent := now.Add(-minGameFrameGap)
-	yield := runtime.GOMAXPROCS(0) == 1
-	ready := ns.DatagramsWhileWaiting()
-	for ready != nil && time.Now().Before(deadline) {
+	timer := time.NewTimer(time.Until(deadline))
+	defer timer.Stop()
+	for ready := ns.DatagramsWhileWaiting(); ready != nil && time.Now().Before(deadline); ready = ns.DatagramsWhileWaiting() {
 		select {
+		case <-timer.C:
+			return
 		case packet, ok := <-ready:
 			ns.DeferDatagram(packet, ok)
 			if r.lastFrame.After(recent) {
 				return
 			}
-			ready = ns.DatagramsWhileWaiting()
-		default:
-			if yield {
-				runtime.Gosched()
-			}
 		}
 	}
 }
 
-// GameFrameArrival reports when the last snapshot arrived, the recent late
-// variation in packet spacing, and whether the game is sending around 30 Hz.
-func (ns *Conn) GameFrameArrival() (time.Time, time.Duration, bool) {
-	if ns == nil || ns.udp == nil {
-		return time.Time{}, 0, false
+// GameFrameEstimate reports the next expected arrival, the estimated period,
+// and the average absolute prediction error. Its zero value leaves a stalled
+// or slower host paced by the client's presentation clock.
+func (ns *Conn) GameFrameEstimate(now time.Time) (arrival time.Time, period, variation time.Duration) {
+	if ns == nil || ns.udp == nil || !ns.udp.regularFrames || now.Sub(ns.udp.lastFrame) >= 2*gameFrameInterval {
+		return time.Time{}, 0, 0
 	}
-	return ns.udp.lastFrame, ns.udp.frameJitter, ns.udp.regularFrames
+	r := ns.udp
+	return r.framePhase.Add(r.framePeriod), r.framePeriod, r.frameVariation
 }
 
-func (r *udpReceiver) observeGameFrame(arrived time.Time) {
+func (r *udpReceiver) observeGameFrame(arrived time.Time, timestamp uint16) {
 	gap := arrived.Sub(r.lastFrame)
-	if gap < 16*time.Millisecond {
-		return // duplicates, or a burst of already delayed frames
+	step := int16(timestamp - r.frameTimestamp)
+	restart := gap >= 3*gameFrameInterval || step > 3
+	if gap <= 0 || step <= 0 && !restart {
+		return // already observed, duplicate or out of order
 	}
-	r.regularFrames = gap >= minGameFrameGap && gap <= maxGameFrameGap
-	// Keep the recent late variation across the short gaps that follow a
-	// delayed packet. Give up the extra margin gradually when it goes away.
-	r.frameJitter = max(0, r.frameJitter-gameFrameJitterDecay)
-	if r.regularFrames {
-		r.frameJitter = max(r.frameJitter, gap-gameFrameInterval)
+	previousGap := r.frameGap
+	r.frameGap = 0
+	if !restart {
+		r.frameGap = gap / time.Duration(step)
 	}
+	// A late packet followed by an early one can still have a regular
+	// average cadence. Give the first unusually spaced packet one interval
+	// of grace to distinguish a burst from a sustained rate change.
+	regularPair := previousGap > 0 && nearGameFrameRate((previousGap+r.frameGap)/2)
+	grace := r.regularFrames && nearGameFrameRate(previousGap)
+	r.regularFrames = !restart && (nearGameFrameRate(r.frameGap) || regularPair || grace)
 	r.lastFrame = arrived
+	r.frameTimestamp = timestamp
+	if !r.regularFrames {
+		r.framePhase = arrived
+		r.framePeriod = gameFrameInterval
+		r.frameVariation -= r.frameVariation / 16
+		return
+	}
+	// Track the server's phase and rate over several snapshots so one early
+	// or late packet has little influence on the next presentation slot.
+	expected := r.framePhase.Add(r.framePeriod * time.Duration(step))
+	offset := arrived.Sub(expected)
+	r.framePhase = expected.Add(offset / 8)
+	r.framePeriod = max(minGameFrameGap, min(maxGameFrameGap, r.framePeriod+offset/64))
+	r.frameVariation += (offset.Abs() - r.frameVariation) / 16
 }
 
-func (ns *Conn) isServerFrame(packet udpDatagram) bool {
+func nearGameFrameRate(interval time.Duration) bool {
+	return interval >= minGameFrameGap && interval <= maxGameFrameGap
+}
+
+func (ns *Conn) serverFrameTimestamp(packet udpDatagram) (uint16, bool) {
 	b := packet.data
 	if ns.id <= 0 || ns.ind != 0 || packet.from != ns.addr || len(b) < 6 || isExtensionPacket(b) {
-		return false
+		return 0, false
 	}
 	var key byte
 	if ns.g.Xor {
 		key = ns.xorKey
 	}
 	if b[0]^key != 0 {
-		return false
+		return 0, false
 	}
 	// The original send poll prefixes a world update with its server frame
 	// number. A timestamp alone is also used during joining or map transfer.
@@ -185,9 +210,12 @@ func (ns *Conn) isServerFrame(packet udpDatagram) bool {
 	case netmsg.MSG_FULL_TIMESTAMP:
 		update = 7
 	default:
-		return false
+		return 0, false
 	}
-	return len(b) > update+6 && netmsg.Op(b[update]^key) == netmsg.MSG_UPDATE_STREAM
+	if len(b) <= update+6 || netmsg.Op(b[update]^key) != netmsg.MSG_UPDATE_STREAM {
+		return 0, false
+	}
+	return uint16(b[3]^key) | uint16(b[4]^key)<<8, true
 }
 
 func (ns *Conn) replyToQueuedPing(packet udpDatagram) bool {
@@ -239,8 +267,8 @@ func (ns *Conn) readDatagram(poll bool) (udpDatagram, bool, error) {
 	if ns.udp != nil {
 		packet, ok := ns.udp.read(poll)
 		if ok {
-			if ns.isServerFrame(packet) {
-				ns.udp.observeGameFrame(packet.arrived)
+			if timestamp, ok := ns.serverFrameTimestamp(packet); ok {
+				ns.udp.observeGameFrame(packet.arrived, timestamp)
 			}
 			if ns.g.Debug {
 				ns.g.Log.Printf("recv %s -> %s [%d]\n%x", packet.from, ns.pc.LocalAddr(), len(packet.data), packet.data)

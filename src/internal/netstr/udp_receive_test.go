@@ -223,7 +223,7 @@ func TestGameFrameTimingTracksOnlyServerSnapshots(t *testing.T) {
 	queue(remote, short)
 	queue(remote, append(slices.Clone(full), byte(netmsg.MSG_UPDATE_STREAM)))
 	queue(other, withUpdate(short))
-	if got, _, _ := c.GameFrameArrival(); !got.IsZero() {
+	if !c.udp.lastFrame.IsZero() {
 		t.Fatal("timestamp-only, truncated or foreign traffic marked a game frame")
 	}
 	shortFrame, fullFrame := withUpdate(short), withUpdate(full)
@@ -231,13 +231,14 @@ func TestGameFrameTimingTracksOnlyServerSnapshots(t *testing.T) {
 		t.Fatal("short timestamp snapshot was not observed")
 	}
 	want := queue(remote, fullFrame)
-	if got, jitter, regular := c.GameFrameArrival(); got != want || jitter != 0 || !regular || len(received) != 0 {
+	expected, period, variation := c.GameFrameEstimate(want)
+	if c.udp.lastFrame != want || expected.Sub(want) < 32*time.Millisecond || expected.Sub(want) > 34*time.Millisecond || len(received) != 0 {
 		t.Fatal("queued snapshots did not update cadence or were dispatched too soon")
 	}
 	for i := 0; i < 5; i++ {
 		c.recvLoop(RecvJustOne)
 	}
-	if got, jitter, regular := c.GameFrameArrival(); got != want || jitter != 0 || !regular || len(received) != 4 ||
+	if got, step, err := c.GameFrameEstimate(want); got != expected || step != period || err != variation || len(received) != 4 ||
 		!bytes.Equal(received[2], shortFrame[2:]) || !bytes.Equal(received[3], fullFrame[2:]) {
 		t.Fatalf("normal dispatch did not drain queued snapshots in order: %x", received)
 	}
@@ -257,10 +258,10 @@ func TestWaitForGameFrameDefersPacketsUntilReceive(t *testing.T) {
 	c.seqRecv = 37
 	now := time.Now()
 	r := &udpReceiver{
-		ready:         make(chan udpDatagram, 3),
-		lastFrame:     now.Add(-gameFrameInterval),
-		regularFrames: true,
+		ready: make(chan udpDatagram, 3),
 	}
+	r.observeGameFrame(now.Add(-2*gameFrameInterval), 65535)
+	r.observeGameFrame(now.Add(-gameFrameInterval), 0)
 	c.udp = r
 
 	timestamp := []byte{0, 37, byte(netmsg.MSG_TIMESTAMP), 1, 0}
@@ -291,48 +292,70 @@ func TestWaitForGameFrameDefersPacketsUntilReceive(t *testing.T) {
 	}
 }
 
-func TestServerSnapshotCadenceIgnoresBurstsAndDetectsSlowHosts(t *testing.T) {
+func TestServerSnapshotCadenceHandlesBurstsAndDetectsSlowHosts(t *testing.T) {
 	var r udpReceiver
+	c := &Conn{udp: &r}
 	now := time.Now()
-	r.observeGameFrame(now)
+	r.observeGameFrame(now, 65535)
 	if r.regularFrames {
 		t.Fatal("one snapshot is insufficient to infer a cadence")
 	}
 	now = now.Add(33 * time.Millisecond)
-	r.observeGameFrame(now)
+	r.observeGameFrame(now, 0)
 	if !r.regularFrames {
 		t.Fatal("normal 30 Hz snapshots did not enable frame alignment")
 	}
-	r.observeGameFrame(now.Add(time.Millisecond))
+	r.observeGameFrame(now.Add(time.Millisecond), 0)
+	r.observeGameFrame(now.Add(2*time.Millisecond), 65535)
 	if r.lastFrame != now || !r.regularFrames {
-		t.Fatal("a burst changed the cadence")
+		t.Fatal("duplicate or out-of-order packets changed the cadence")
 	}
-	r.observeGameFrame(now.Add(67 * time.Millisecond))
+	now = now.Add(54 * time.Millisecond)
+	r.observeGameFrame(now, 1)
+	now = now.Add(13 * time.Millisecond)
+	r.observeGameFrame(now, 2)
+	if r.lastFrame != now || !r.regularFrames || r.frameVariation == 0 {
+		t.Fatal("a late snapshot and its short successor should update jitter without losing cadence")
+	}
+	if expected, _, _ := c.GameFrameEstimate(now.Add(2 * gameFrameInterval)); !expected.IsZero() {
+		t.Fatal("an expired estimate should leave presentation to the client clock")
+	}
+	r.observeGameFrame(now.Add(67*time.Millisecond), 3)
+	r.observeGameFrame(now.Add(134*time.Millisecond), 4)
 	if r.regularFrames {
 		t.Fatal("a slower server must keep ordinary client pacing")
 	}
 }
 
-func TestServerSnapshotJitterRetainsLateGapUntilCadenceRecovers(t *testing.T) {
+func TestGameFrameEstimateFollowsCadenceWithoutFollowingPacketJitter(t *testing.T) {
 	var r udpReceiver
+	c := &Conn{udp: &r}
 	now := time.Now()
-	r.observeGameFrame(now)
-	late := 8 * time.Millisecond
-	now = now.Add(gameFrameInterval + late)
-	r.observeGameFrame(now)
-	if !r.regularFrames || r.frameJitter != late {
-		t.Fatalf("late snapshot estimated jitter %s, want %s on a 30 Hz stream", r.frameJitter, late)
+	const period = 33600 * time.Microsecond
+	for i := range 128 {
+		r.observeGameFrame(now, uint16(i))
+		now = now.Add(period)
 	}
-	now = now.Add(gameFrameInterval - late)
-	r.observeGameFrame(now)
-	if want := late - gameFrameJitterDecay; !r.regularFrames || r.frameJitter != want {
-		t.Fatalf("following snapshot lost the recent jitter, got %s, want %s", r.frameJitter, want)
+	expected, step, steady := c.GameFrameEstimate(now)
+	if diff := expected.Sub(now); diff.Abs() > 100*time.Microsecond {
+		t.Fatalf("estimate differs from the host cadence by %s", diff)
 	}
-	for range int(late / gameFrameJitterDecay) {
-		now = now.Add(gameFrameInterval)
-		r.observeGameFrame(now)
+	if diff := (step - period).Abs(); diff > 100*time.Microsecond {
+		t.Fatalf("estimated period %s differs from the host period %s", step, period)
 	}
-	if !r.regularFrames || r.frameJitter != 0 {
-		t.Fatalf("stable snapshots should clear the extra margin, got %s", r.frameJitter)
+
+	late := now.Add(6 * time.Millisecond)
+	r.observeGameFrame(late, 128)
+	after, _, variable := c.GameFrameEstimate(late)
+	if shift := after.Sub(expected.Add(period)); shift.Abs() > time.Millisecond || variable <= steady {
+		t.Fatalf("one late packet moved the estimate by %s, variation %s (steady %s)", shift, variable, steady)
+	}
+	for i := range 128 {
+		now = now.Add(period)
+		r.observeGameFrame(now, uint16(129+i))
+	}
+	after, _, recovered := c.GameFrameEstimate(now)
+	if diff := after.Sub(now.Add(period)); diff.Abs() > 100*time.Microsecond || recovered > 25*time.Microsecond {
+		t.Fatalf("stable packets did not recover the cadence, error %s and variation %s", diff, recovered)
 	}
 }

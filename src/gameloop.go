@@ -85,18 +85,21 @@ func nox_game_exit_xxx2() {
 const gameFrameInterval = time.Second / 30
 
 const (
-	joinedInputPoll        = 2 * time.Millisecond
-	joinedInputAdvance     = gameFrameInterval / 2
-	joinedSnapshotGrace    = 4 * time.Millisecond
-	joinedSnapshotMargin   = 2 * time.Millisecond
-	joinedFramePhaseStep   = time.Millisecond
-	joinedFramePacingSlack = 3 * time.Millisecond
-	joinedPresentLead      = 7 * time.Millisecond
-	joinedPresentPhaseStep = 500 * time.Microsecond
-	joinedPresentSpin      = 500 * time.Microsecond
-	joinedSnapshotWait     = 1500 * time.Microsecond
-	joinedDrawReserve      = 250 * time.Microsecond
-	joinedDrawBudgetDecay  = 250 * time.Microsecond
+	joinedInputPoll         = 2 * time.Millisecond
+	joinedInputAdvance      = gameFrameInterval / 2
+	joinedSnapshotMargin    = 3 * time.Millisecond
+	joinedSnapshotMaxMargin = 20 * time.Millisecond
+	joinedMarginIncrease    = 750 * time.Microsecond
+	joinedMarginDecrease    = 250 * time.Microsecond
+	joinedFramePhaseStep    = time.Millisecond
+	joinedFramePacingSlack  = 3 * time.Millisecond
+	joinedPresentLead       = 7 * time.Millisecond
+	joinedPresentRateRange  = time.Millisecond
+	joinedPresentPhaseStep  = 500 * time.Microsecond
+	joinedPresentSpin       = 500 * time.Microsecond
+	joinedSnapshotWait      = 1500 * time.Microsecond
+	joinedDrawReserve       = 250 * time.Microsecond
+	joinedDrawBudgetDecay   = 250 * time.Microsecond
 )
 
 func nextFrameDeadline(previous, now time.Duration) time.Duration {
@@ -146,19 +149,29 @@ func (p *localHostFramePacing) recordPresent(started, finished time.Duration) {
 }
 
 type joinedPresentationPacing struct {
-	deadline    time.Time
-	lastPresent time.Time
-	drawStarted time.Time
-	drawBudget  time.Duration
+	deadline       time.Time
+	lastPresent    time.Time
+	drawStarted    time.Time
+	drawBudget     time.Duration
+	snapshotMargin time.Duration
 }
 
-func (p *joinedPresentationPacing) nextBuild(now, snapshotReady time.Time) time.Time {
-	next := p.deadline.Add(gameFrameInterval)
-	if !snapshotReady.IsZero() {
+func (p *joinedPresentationPacing) nextBuild(now, arrival time.Time, interval, margin time.Duration) time.Time {
+	next := p.deadline.Add(interval)
+	if !arrival.IsZero() {
+		if p.snapshotMargin == 0 {
+			p.snapshotMargin = joinedSnapshotMargin
+		}
+		// Grow headroom across several slots and shed it slowly. Treat this
+		// change separately from phase alignment so a whole tick stays paired
+		// even if the target margin increases suddenly.
+		change := max(-joinedMarginDecrease, min(joinedMarginIncrease, margin-p.snapshotMargin))
+		p.snapshotMargin += change
+		next = next.Add(change)
 		// Reserve time for drawing after the expected state has arrived.
 		// Follow slow clock drift without copying packet jitter to the screen.
-		offset := snapshotReady.Sub(next.Add(-joinedPresentLead))
-		step := joinedFramePhaseCorrection(offset)
+		offset := arrival.Add(p.snapshotMargin).Sub(next.Add(-joinedPresentLead))
+		step := joinedFramePhaseCorrection(offset, interval)
 		next = next.Add(max(-joinedPresentPhaseStep, min(joinedPresentPhaseStep, step)))
 	}
 	if !p.lastPresent.IsZero() {
@@ -254,14 +267,14 @@ func (c *Client) canAdvanceJoinedFrame() bool {
 		(modal == nil || modal == c.guiFPS.win)
 }
 
-func joinedFramePhaseCorrection(offset time.Duration) time.Duration {
+func joinedFramePhaseCorrection(offset, interval time.Duration) time.Duration {
 	// Use the nearest slot in the server's cadence. Correct the phase a
 	// little at a time so a delayed packet cannot move a whole draw slot.
-	offset %= gameFrameInterval
-	if offset > gameFrameInterval/2 {
-		offset -= gameFrameInterval
-	} else if offset < -gameFrameInterval/2 {
-		offset += gameFrameInterval
+	offset %= interval
+	if offset > interval/2 {
+		offset -= interval
+	} else if offset < -interval/2 {
+		offset += interval
 	}
 	return max(-joinedFramePhaseStep, min(joinedFramePhaseStep, offset))
 }
@@ -272,20 +285,27 @@ func (c *Client) waitForJoinedFrame() {
 	target := c.joinedFrameDeadline - now
 	interactive := c.canAdvanceJoinedFrame()
 	wall := time.Now()
-	var snapshotReady time.Time
+	interval := gameFrameInterval
+	var arrival time.Time
+	var margin time.Duration
 	if interactive {
-		arrived, jitter, regular := c.Conn.GameFrameArrival()
-		if regular && wall.Sub(arrived) < 2*gameFrameInterval {
-			margin := max(joinedSnapshotGrace, jitter+joinedSnapshotMargin)
-			snapshotReady = arrived.Add(gameFrameInterval + margin)
+		var period, variation time.Duration
+		arrival, period, variation = c.Conn.GameFrameEstimate(wall)
+		if !arrival.IsZero() {
+			// Follow sustained rate differences near 30 Hz so the playout
+			// margin does not drain while every slot is correcting its phase.
+			interval += max(-joinedPresentRateRange, min(joinedPresentRateRange, period-interval))
+			// Allow more time for variable arrivals while keeping the added
+			// playout delay well below one server tick.
+			margin = min(joinedSnapshotMaxMargin, joinedSnapshotMargin+4*variation)
 		}
 	}
 	if interactive && !c.joinedPresentation.deadline.IsZero() {
-		target = c.joinedPresentation.nextBuild(wall, snapshotReady).Sub(wall)
+		target = c.joinedPresentation.nextBuild(wall, arrival, interval, margin).Sub(wall)
 	} else {
 		c.joinedPresentation = joinedPresentationPacing{}
-		if !snapshotReady.IsZero() {
-			target += joinedFramePhaseCorrection(snapshotReady.Sub(wall) - target)
+		if !arrival.IsZero() {
+			target += joinedFramePhaseCorrection(arrival.Add(joinedSnapshotMargin).Sub(wall)-target, interval)
 		}
 		if c.joinedDrawStarted != 0 {
 			target = max(target, c.joinedDrawStarted+gameFrameInterval-joinedFramePacingSlack-now)

@@ -61,6 +61,7 @@ type Client struct {
 	guiFPS                 guiFPS
 	screenshots            screenshots
 	tiles                  clientTileData
+	drawDepths             []int32
 	info                   clientDrawInfo
 	netPrevMouse           image.Point
 	inSub4312C0            bool

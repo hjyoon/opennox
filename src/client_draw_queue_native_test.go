@@ -3,6 +3,10 @@
 package opennox
 
 import (
+	"image"
+	"math/rand"
+	"slices"
+	"sort"
 	"testing"
 	"unsafe"
 
@@ -17,6 +21,52 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestWorldDrawQueueOrder(t *testing.T) {
+	if len(memmap.BlobByAddr(0x5D4594).Data) == 0 {
+		blobdata.InitData()
+	}
+	playerSlot := memmap.PtrPtr(0x852978, 8)
+	savedPlayer := *playerSlot
+	t.Cleanup(func() { *playerSlot = savedPlayer })
+	c := &Client{Client: &client.Client{}}
+	random := rand.New(rand.NewSource(476160))
+	for _, player := range []*client.Drawable{nil, {PosVec: image.Pt(120, 64)}} {
+		c.setClientPlayerUnit(player)
+		for _, count := range []int{0, 1, 12, 13, 200, 1024, 8} {
+			c.DrawableQueue = make([]*client.Drawable, count)
+			c.WallsYyy = make([]*server.Wall, count)
+			for i := range c.DrawableQueue {
+				dr := &client.Drawable{
+					PosVec:     image.Pt(random.Intn(256), random.Intn(16)),
+					ZVal:       uint16(int16(random.Intn(9) - 4)),
+					Field_74_4: byte(random.Intn(32)),
+				}
+				if i%3 == 0 {
+					dr.ObjClass = object.ClassDoor
+				}
+				c.DrawableQueue[i] = dr
+				c.WallsYyy[i] = &server.Wall{
+					Dir0: byte(random.Intn(13)),
+					X5:   byte(random.Intn(16)),
+					Y6:   byte(random.Intn(6)),
+				}
+			}
+			objects := slices.Clone(c.DrawableQueue)
+			walls := slices.Clone(c.WallsYyy)
+			sort.Slice(objects, func(i, j int) bool {
+				return drawableSortKey476160(objects[i], player)-drawableSortKey476160(objects[j], player) < 0
+			})
+			sort.Slice(walls, func(i, j int) bool {
+				return legacy.Sub_476080(walls[i].C()) < legacy.Sub_476080(walls[j].C())
+			})
+			c.sortWorldDrawQueues()
+			if !slices.Equal(c.DrawableQueue, objects) || !slices.Equal(c.WallsYyy, walls) {
+				t.Fatalf("draw order changed for %d entries, player=%v", count, player != nil)
+			}
+		}
+	}
+}
 
 func TestSpriteQueuePredicatesNative4756E0(t *testing.T) {
 	static := legacy.Get_nox_thing_static_draw()

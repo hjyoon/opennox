@@ -6,6 +6,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"slices"
 	"sort"
 
 	"github.com/opennox/libs/common"
@@ -480,22 +481,47 @@ func drawableSortKey476160(dr, player *client.Drawable) int32 {
 	return drawableSortKey4761B0(dr, player)
 }
 
-func (c *Client) sub_476160(a1, a2 *client.Drawable) bool {
-	player := c.ClientPlayerUnit()
-	v1 := drawableSortKey476160(a1, player)
-	v2 := drawableSortKey476160(a2, player)
-	return v1-v2 < 0
+type drawDepthOrder[T any] struct {
+	items  []T
+	depths []int32
+}
+
+func (s drawDepthOrder[T]) Len() int { return len(s.items) }
+
+func (s drawDepthOrder[T]) Less(i, j int) bool {
+	// The legacy drawable comparator subtracts using signed 32-bit arithmetic.
+	return s.depths[i]-s.depths[j] < 0
+}
+
+func (s drawDepthOrder[T]) Swap(i, j int) {
+	s.items[i], s.items[j] = s.items[j], s.items[i]
+	s.depths[i], s.depths[j] = s.depths[j], s.depths[i]
+}
+
+func (c *Client) sortWorldDrawQueues() {
+	objects, walls := c.DrawableQueue, c.WallsYyy
+	n := max(len(objects), len(walls))
+	if n < 2 {
+		return
+	}
+	c.drawDepths = slices.Grow(c.drawDepths[:0], n)[:n]
+	if len(objects) > 1 {
+		player := c.ClientPlayerUnit()
+		for i, obj := range objects {
+			c.drawDepths[i] = drawableSortKey476160(obj, player)
+		}
+		sort.Sort(drawDepthOrder[*client.Drawable]{items: objects, depths: c.drawDepths[:len(objects)]})
+	}
+	if len(walls) > 1 {
+		for i, wall := range walls {
+			c.drawDepths[i] = int32(legacy.Sub_476080(wall.C()))
+		}
+		sort.Sort(drawDepthOrder[*server.Wall]{items: walls, depths: c.drawDepths[:len(walls)]})
+	}
 }
 
 func (c *Client) nox_xxx_drawAllMB_475810_draw_E(vp *noxrender.Viewport) {
-	sort.Slice(c.DrawableQueue, func(i, j int) bool {
-		a, b := c.DrawableQueue[i], c.DrawableQueue[j]
-		return c.sub_476160(a, b)
-	})
-	sort.Slice(c.WallsYyy, func(i, j int) bool {
-		a, b := c.WallsYyy[i], c.WallsYyy[j]
-		return legacy.Sub_476080(a.C()) < legacy.Sub_476080(b.C())
-	})
+	c.sortWorldDrawQueues()
 	objects := c.DrawableQueue
 	walls := c.WallsYyy
 	sy := math.MaxInt32

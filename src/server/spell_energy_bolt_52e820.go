@@ -239,7 +239,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	if caster = record.Caster16; uint8(caster.ObjClass)&4 != 0 {
 		rt.SetPlayerState(caster, 10)
 		rt.ManaSub(record.Caster16, 1)
-		if UnitGetOldMana4EEC80(record.Caster16) == 0 {
+		if UnitCurrentMana_4EEC80(record.Caster16) == 0 {
 			return 1
 		}
 	}

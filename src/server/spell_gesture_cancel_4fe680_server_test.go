@@ -50,14 +50,14 @@ func TestSpellGestureCancelNative4FE680Layouts(t *testing.T) {
 		{"Object.TeamVal", unsafe.Offsetof(Object{}.TeamVal), wantObjectTeam},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantObjectPosition},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
-		{"PlayerUpdateData.Field47_0", unsafe.Offsetof(PlayerUpdateData{}.Field47_0), wantCasting},
+		{"PlayerUpdateData.BookCasting", unsafe.Offsetof(PlayerUpdateData{}.BookCasting), wantCasting},
 		{"PlayerUpdateData.SpellCastStart", unsafe.Offsetof(PlayerUpdateData{}.SpellCastStart), wantCastStart},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
 		{"MagicEntityClass size", unsafe.Sizeof(MagicEntityClass{}), wantEntitySize},
-		{"MagicEntityClass.Obj4", unsafe.Offsetof(MagicEntityClass{}.Obj4), wantEntityObject},
-		{"MagicEntityClass.Next52", unsafe.Offsetof(MagicEntityClass{}.Next52), wantEntityNext},
-		{"MagicEntityClass.Prev56", unsafe.Offsetof(MagicEntityClass{}.Prev56), wantEntityPrev},
+		{"MagicEntityClass.Caster", unsafe.Offsetof(MagicEntityClass{}.Caster), wantEntityObject},
+		{"MagicEntityClass.Next", unsafe.Offsetof(MagicEntityClass{}.Next), wantEntityNext},
+		{"MagicEntityClass.Prev", unsafe.Offsetof(MagicEntityClass{}.Prev), wantEntityPrev},
 		{"ObjectTeam size", unsafe.Sizeof(ObjectTeam{}), 8},
 		{"ObjectTeam.ID", unsafe.Offsetof(ObjectTeam{}.ID), 4},
 	} {
@@ -75,7 +75,7 @@ func TestSpellGestureCancelNative4FE680Layouts(t *testing.T) {
 func TestSpellGestureCancelNative4FE680PreservesPointersAndFields(t *testing.T) {
 	player := &Player{PlayerInd: 0xe1}
 	update := &PlayerUpdateData{
-		Field47_0:      0xfe,
+		BookCasting:    0xfe,
 		SpellCastStart: 0x89abcdef,
 		Player:         player,
 	}
@@ -89,7 +89,7 @@ func TestSpellGestureCancelNative4FE680PreservesPointersAndFields(t *testing.T) 
 		PosVec:     types.Ptf(3, 4),
 		UpdateData: unsafe.Pointer(update),
 	}
-	entity := &MagicEntityClass{Obj4: target}
+	entity := &MagicEntityClass{Caster: target}
 	head := entity
 
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -145,8 +145,8 @@ func TestSpellGestureCancelNative4FE680PreservesPointersAndFields(t *testing.T) 
 		},
 		loadAllocator: func() SpellGestureCancelAllocator4FE680 {
 			allocatorLoads++
-			if head != nil || update.SpellCastStart != 0 || update.Field47_0 != 0 {
-				t.Fatalf("allocator load observed head/update = %p/%#x/%#x", head, update.SpellCastStart, update.Field47_0)
+			if head != nil || update.SpellCastStart != 0 || update.BookCasting != 0 {
+				t.Fatalf("allocator load observed head/update = %p/%#x/%#x", head, update.SpellCastStart, update.BookCasting)
 			}
 			return func(value *MagicEntityClass) {
 				freed = value
@@ -170,11 +170,11 @@ func TestSpellGestureCancelNative4FE680PreservesPointersAndFields(t *testing.T) 
 	if stateObject != target || state != spellGestureCancelState4FE680 {
 		t.Fatalf("state = %p/%d", stateObject, state)
 	}
-	if update.SpellCastStart != 0 || update.Field47_0 != 0 || update.Player != player {
-		t.Fatalf("update = start %#x casting %#x player %p", update.SpellCastStart, update.Field47_0, update.Player)
+	if update.SpellCastStart != 0 || update.BookCasting != 0 || update.Player != player {
+		t.Fatalf("update = start %#x casting %#x player %p", update.SpellCastStart, update.BookCasting, update.Player)
 	}
-	if head != nil || allocatorLoads != 1 || freed != entity || entity.Obj4 != target {
-		t.Fatalf("queue = head %p allocator loads %d freed %p entity target %p", head, allocatorLoads, freed, entity.Obj4)
+	if head != nil || allocatorLoads != 1 || freed != entity || entity.Caster != target {
+		t.Fatalf("queue = head %p allocator loads %d freed %p entity target %p", head, allocatorLoads, freed, entity.Caster)
 	}
 }
 
@@ -187,7 +187,7 @@ func TestSpellGestureCancelNative4FE680ReloadsLiveObjectPointers(t *testing.T) {
 	effect := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	audioTarget := new(Object)
 	stateTarget := new(Object)
-	entity := &MagicEntityClass{Obj4: initial}
+	entity := &MagicEntityClass{Caster: initial}
 	head := entity
 
 	var mapTarget, audioObject, stateObject *Object
@@ -196,20 +196,20 @@ func TestSpellGestureCancelNative4FE680ReloadsLiveObjectPointers(t *testing.T) {
 			if first != &source.TeamVal || second != &initial.TeamVal {
 				t.Fatalf("team pointers = %p/%p", first, second)
 			}
-			entity.Obj4 = distance
+			entity.Caster = distance
 			return 0
 		},
 		mapCheck: func(_ *Object, target *Object) int32 {
 			mapTarget = target
-			entity.Obj4 = effect
+			entity.Caster = effect
 			return 1
 		},
 		informResult: func(uint8, uint8, int32) {
-			entity.Obj4 = audioTarget
+			entity.Caster = audioTarget
 		},
 		audioEvent: func(_ int32, target *Object, _ int32, _ uint32) {
 			audioObject = target
-			entity.Obj4 = stateTarget
+			entity.Caster = stateTarget
 		},
 		setPlayerState: func(target *Object, _ int32) {
 			stateObject = target

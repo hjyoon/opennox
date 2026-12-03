@@ -1,7 +1,7 @@
 package server
 
-func unitGetOldManaNative4EEC80(unit *Object) uint16 {
-	return unitGetOldMana4EEC80(unitGetOldManaHooks4EEC80[*Object, *PlayerUpdateData]{
+func unitCurrentManaNative_4EEC80(unit *Object) uint16 {
+	return unitCurrentMana_4EEC80(unitGetOldManaHooks4EEC80[*Object, *PlayerUpdateData]{
 		loadUnitArg: func() *Object {
 			return unit
 		},
@@ -17,9 +17,13 @@ func unitGetOldManaNative4EEC80(unit *Object) uint16 {
 	})
 }
 
-// UnitGetOldMana4EEC80 returns the exact AX-width value from GAME.EXE
-// 004EEC80 using native-width object and update-data pointers. The historical
-// symbol says "old" mana, but the original field is the live current-mana word.
+// UnitCurrentMana_4EEC80 reads the player's current mana, or the original
+// class-dependent value for other units, as a 16-bit word.
+func UnitCurrentMana_4EEC80(unit *Object) uint16 {
+	return unitCurrentManaNative_4EEC80(unit)
+}
+
+// Deprecated: Use UnitCurrentMana_4EEC80.
 func UnitGetOldMana4EEC80(unit *Object) uint16 {
-	return unitGetOldManaNative4EEC80(unit)
+	return UnitCurrentMana_4EEC80(unit)
 }

@@ -56,7 +56,7 @@ func spellGestureCancelNative4FE680(
 			return source
 		},
 		loadObject: func(entity *MagicEntityClass) *Object {
-			return entity.Obj4
+			return entity.Caster
 		},
 		loadClass: func(object *Object) uint32 {
 			return uint32(object.ObjClass)
@@ -80,7 +80,7 @@ func spellGestureCancelNative4FE680(
 			update.SpellCastStart = value
 		},
 		storeCasting: func(update *PlayerUpdateData, value uint8) {
-			update.Field47_0 = value
+			update.BookCasting = value
 		},
 		loadPlayer: func(update *PlayerUpdateData) *Player {
 			return update.Player
@@ -92,16 +92,16 @@ func spellGestureCancelNative4FE680(
 		audioEvent:     deps.audioEvent,
 		setPlayerState: deps.setPlayerState,
 		loadNext: func(entity *MagicEntityClass) *MagicEntityClass {
-			return entity.Next52
+			return entity.Next
 		},
 		loadPrev: func(entity *MagicEntityClass) *MagicEntityClass {
-			return entity.Prev56
+			return entity.Prev
 		},
 		storePrev: func(entity, prev *MagicEntityClass) {
-			entity.Prev56 = prev
+			entity.Prev = prev
 		},
 		storeNext: func(entity, next *MagicEntityClass) {
-			entity.Next52 = next
+			entity.Next = next
 		},
 		storeHead:     deps.storeHead,
 		loadAllocator: deps.loadAllocator,
@@ -159,6 +159,6 @@ var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.ObjClass)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.PosVec.X)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(PlayerUpdateData{}.SpellCastStart)]
-	_ = [1]struct{}{}[1-unsafe.Sizeof(PlayerUpdateData{}.Field47_0)]
+	_ = [1]struct{}{}[1-unsafe.Sizeof(PlayerUpdateData{}.BookCasting)]
 	_ = [1]struct{}{}[1-unsafe.Sizeof(Player{}.PlayerInd)]
 )

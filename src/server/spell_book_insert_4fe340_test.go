@@ -303,7 +303,7 @@ func (w *spellBookInsertTestWorld4FE340) hooks() spellBookInsertHooks4FE340[
 			w.entity(entity).targetMode = value
 			w.observe("store-target")
 		},
-		storeField36: func(entity uint64, value uint8) {
+		storePhonemeIndex: func(entity uint64, value uint8) {
 			w.entity(entity).field36 = value
 			w.observe("store-field36")
 		},

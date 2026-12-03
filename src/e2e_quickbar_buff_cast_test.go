@@ -146,11 +146,11 @@ func TestE2EQuickbarBuffObservesInsteadOfSupplyingResults(t *testing.T) {
 		"CursorObj": true, "CursorVec": true, "Obj3640": true, "SpellCastStart": true, "SpellPhonemeLeaf": true,
 		"ManaCur": true, "ManaPrev": true, "ManaMax": true, "ProtUnitManaCur": true,
 		"Buffs": true, "BuffsDur": true, "BuffsPower": true, "Cur": true, "NetCode": true,
-		"Spells8": true, "SpellInd28": true, "Field32": true, "Field36": true, "Frame40": true, "Field48": true,
+		"SpellIDs": true, "SpellIndex": true, "PhonemeNode": true, "PhonemeIndex": true, "NextGestureFrame": true, "TargetMode": true,
 	}
 	forbiddenCalls := map[string]bool{
 		"CastSpell": true, "CastSpellLvl": true, "CastSpellByUser4FDD20": true, "SpellAccept4FD400": true,
-		"PlayerSpell": true, "SpellBookInsert4FE340": true, "Nox_xxx_quickBarSetSpell": true,
+		"PlayerSpell": true, "SpellBookInsert4FE340": true, "queueBookSpells_4FE340": true, "Nox_xxx_quickBarSetSpell": true,
 		"BuffApply": true, "BuffOff": true, "ApplyEnchant": true, "SetMana": true,
 		"SpellManaCharge4FCF90": true, "Nox_xxx_playerManaSub_4EEBF0": true,
 		"AddToMsgListCli": true, "onPacketTrySpell51BAD0": true, "ChangeMousePos": true,
@@ -168,7 +168,7 @@ func TestE2EQuickbarBuffObservesInsteadOfSupplyingResults(t *testing.T) {
 				if field, ok := part.(*ast.SelectorExpr); ok && protected[field.Sel.Name] {
 					t.Errorf("fixture supplies live result %s", field.Sel.Name)
 				}
-				if id, ok := part.(*ast.Ident); ok && (id.Name == "magicEntityHead" || id.Name == "gameFrame") {
+				if id, ok := part.(*ast.Ident); ok && (id.Name == "spellGestureQueueHead_75391C" || id.Name == "gameFrame") {
 					t.Errorf("fixture supplies queue/frame %s", id.Name)
 				}
 				return true
@@ -198,7 +198,7 @@ func TestE2EQuickbarBuffObservesInsteadOfSupplyingResults(t *testing.T) {
 	if raw, err := os.ReadFile("e2e_quickbar_buff_cast.go"); err != nil {
 		t.Fatal(err)
 	} else {
-		for _, required := range []string{"noxServer.TickHook(f.observe)", "sc.CheckBookRewardDefault(id, false", "ClientQuickbarNugget(f.slot)", "Pressed: true", "Pressed: false", "magicEntityHead", "SpellPhonemeLeaf", "e2eClientHUDMeter(1)"} {
+		for _, required := range []string{"noxServer.TickHook(f.observe)", "sc.CheckBookRewardDefault(id, false", "ClientQuickbarNugget(f.slot)", "Pressed: true", "Pressed: false", "spellGestureQueueHead_75391C", "SpellPhonemeLeaf", "e2eClientHUDMeter(1)"} {
 			if !strings.Contains(string(raw), required) {
 				t.Error(fmt.Sprintf("missing real path observation %s", required))
 			}

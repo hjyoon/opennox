@@ -23,55 +23,55 @@ const (
 )
 
 var (
-	magicEntityHead  *server.MagicEntityClass
-	magicEntityAlloc alloc.ClassT[server.MagicEntityClass]
+	spellGestureQueueHead_75391C *server.MagicEntityClass
+	spellGesturePool_753918      alloc.ClassT[server.MagicEntityClass]
 )
 
 func magicEntityUnlink(it *server.MagicEntityClass) *server.MagicEntityClass {
-	next := it.Next52
+	next := it.Next
 	if next != nil {
-		next.Prev56 = it.Prev56
+		next.Prev = it.Prev
 	}
-	if it.Prev56 == nil {
-		magicEntityHead = next
+	if it.Prev == nil {
+		spellGestureQueueHead_75391C = next
 	} else {
-		it.Prev56.Next52 = next
+		it.Prev.Next = next
 	}
-	magicEntityAlloc.FreeObjectFirst(it)
+	spellGesturePool_753918.FreeObjectFirst(it)
 	return next
 }
 
 func magicEntityNextSpell(it *server.MagicEntityClass) int32 {
-	next := int(it.SpellInd28) + 1
-	if next >= len(it.Spells8) {
+	next := int(it.SpellIndex) + 1
+	if next >= len(it.SpellIDs) {
 		return 0
 	}
-	return it.Spells8[next]
+	return it.SpellIDs[next]
 }
 
-func magicEntityChargeMana(u *server.Object, sp spell.ID, costType int32) int32 {
-	return noxServer.SpellManaCharge4FCF90(u, int32(sp), costType, func(unit *server.Object, cost int32) {
+func magicEntityChargeMana(caster *server.Object, sp spell.ID, costType int32) int32 {
+	return noxServer.SpellManaCharge4FCF90(caster, int32(sp), costType, func(unit *server.Object, cost int32) {
 		legacy.Nox_xxx_playerManaSub_4EEBF0(unit, int(cost))
 	})
 }
 
-func nox_xxx_spellByBookInsert_4FE340(
-	u *server.Object,
+func queueBookSpells_4FE340(
+	caster *server.Object,
 	spells *int32,
 	count, delay, targetMode int32,
 ) int32 {
-	return noxServer.SpellBookInsert4FE340(u, spells, count, delay, targetMode)
+	return noxServer.SpellBookInsert4FE340(caster, spells, count, delay, targetMode)
 }
 
 // SpellBookInsert4FE340 supplies the root-owned callbacks and queue globals to
 // the native-width server restoration of GAME.EXE 004FE340.
 func (s *Server) SpellBookInsert4FE340(
-	u *server.Object,
+	caster *server.Object,
 	spells *int32,
 	count, delay, targetMode int32,
 ) int32 {
 	return s.Server.SpellBookInsert4FE340(
-		u,
+		caster,
 		spells,
 		count,
 		delay,
@@ -88,20 +88,20 @@ func (s *Server) SpellBookInsert4FE340(
 				_ = nox_xxx_playerSetState_4FA020(unit, state)
 			},
 			LoadAllocator: func() server.SpellBookInsertAllocator4FE340 {
-				allocator := magicEntityAlloc
+				allocator := spellGesturePool_753918
 				return allocator.NewObject
 			},
 			LoadHead: func() *server.MagicEntityClass {
-				return magicEntityHead
+				return spellGestureQueueHead_75391C
 			},
 			StoreHead: func(entity *server.MagicEntityClass) {
-				magicEntityHead = entity
+				spellGestureQueueHead_75391C = entity
 			},
 		},
 	)
 }
 
-func nox_xxx_spell_4FE680(source *server.Object, radius float32) {
+func cancelSpellGesturesInRange_4FE680(source *server.Object, radius float32) {
 	noxServer.SpellGestureCancel4FE680(source, radius)
 }
 
@@ -116,13 +116,13 @@ func (s *Server) SpellGestureCancel4FE680(source *server.Object, radius float32)
 				_ = nox_xxx_playerSetState_4FA020(object, state)
 			},
 			LoadHead: func() *server.MagicEntityClass {
-				return magicEntityHead
+				return spellGestureQueueHead_75391C
 			},
 			StoreHead: func(entity *server.MagicEntityClass) {
-				magicEntityHead = entity
+				spellGestureQueueHead_75391C = entity
 			},
 			LoadAllocator: func() server.SpellGestureCancelAllocator4FE680 {
-				allocator := magicEntityAlloc
+				allocator := spellGesturePool_753918
 				return allocator.FreeObjectFirst
 			},
 		},
@@ -130,5 +130,5 @@ func (s *Server) SpellGestureCancel4FE680(source *server.Object, radius float32)
 }
 
 func (s *Server) onPacketTrySpell51BAD0(data []byte, pl *server.Player, unit *server.Object) (int, bool) {
-	return s.Server.NetworkTrySpell51BAD0(data, pl, unit, nil, nox_xxx_spellByBookInsert_4FE340)
+	return s.Server.NetworkTrySpell51BAD0(data, pl, unit, nil, queueBookSpells_4FE340)
 }

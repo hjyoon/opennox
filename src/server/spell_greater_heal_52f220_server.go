@@ -58,7 +58,7 @@ func (s *Server) SpellGreaterHealUpdate52F2E0(record *DurSpell, runtime SpellGre
 		canInteract: func(caster, target *Object) bool {
 			return s.CanInteract(caster, target, 0)
 		},
-		oldMana:   UnitGetOldMana4EEC80,
+		oldMana:   UnitCurrentMana_4EEC80,
 		loadClass: func(caster *Object) uint8 { return uint8(caster.ObjClass) },
 		positionDelta: func(caster *Object, record *DurSpell) int32 {
 			return s.PositionDelta4FEA70(caster, &record.Pos)

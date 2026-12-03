@@ -13,7 +13,7 @@ func playerDieFixture54D2B0() (*Object, *PlayerUpdateData, *Player) {
 	player := &Player{Field3600: 44, ProtUnitManaCur: 0x12345678}
 	update := &PlayerUpdateData{
 		ManaCur:        17,
-		Field47_0:      9,
+		BookCasting:    9,
 		TrapSpells:     [5]uint32{1, 2, 3, 4, 5},
 		TrapSpellsCnt:  0xaabbcc05,
 		SpellCastStart: 99,
@@ -102,7 +102,7 @@ func TestPlayerDieNative54D2B0SoloCoopOrderAndState(t *testing.T) {
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events = %#v, want %#v", events, wantEvents)
 	}
-	if update.State != PlayerState3 || update.ManaCur != 0 || update.Field47_0 != 0 ||
+	if update.State != PlayerState3 || update.ManaCur != 0 || update.BookCasting != 0 ||
 		update.SpellCastStart != 0 || update.TrapSpells != [5]uint32{} ||
 		update.TrapSpellsCnt != 0xaabbcc00 || player.Field3600 != 0 {
 		t.Fatalf("cleared update/player = %#v, field3600=%d", *update, player.Field3600)

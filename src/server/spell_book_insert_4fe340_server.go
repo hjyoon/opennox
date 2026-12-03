@@ -112,7 +112,7 @@ func spellBookInsertNative4FE340(
 		setPlayerState: deps.setPlayerState,
 		loadFrame:      deps.loadFrame,
 		storeCasting: func(update *PlayerUpdateData, value uint8) {
-			update.Field47_0 = value
+			update.BookCasting = value
 		},
 		storeSpellCastStart: func(update *PlayerUpdateData, value uint32) {
 			update.SpellCastStart = value
@@ -128,39 +128,39 @@ func spellBookInsertNative4FE340(
 			return delay
 		},
 		storeEntityUnit: func(entity *MagicEntityClass, unit *Object) {
-			entity.Obj4 = unit
+			entity.Caster = unit
 		},
 		storeTargetMode: func(entity *MagicEntityClass, value uint32) {
-			entity.Field48 = value
+			entity.TargetMode = value
 		},
-		storeField36: func(entity *MagicEntityClass, value uint8) {
-			entity.Field36 = value
+		storePhonemeIndex: func(entity *MagicEntityClass, value uint8) {
+			entity.PhonemeIndex = value
 		},
 		storeEntityFrame: func(entity *MagicEntityClass, value uint32) {
-			entity.Frame40 = value
+			entity.NextGestureFrame = value
 		},
 		storeDelay: func(entity *MagicEntityClass, value uint32) {
-			entity.Field44 = value
+			entity.GestureDelay = value
 		},
 		loadDefinitions: deps.loadDefinitions,
 		storeDefinitions: func(entity *MagicEntityClass, value *PhonemeLeaf) {
-			entity.Field32 = value
+			entity.PhonemeNode = value
 		},
 		storeSpellIndex: func(entity *MagicEntityClass, value uint8) {
-			entity.SpellInd28 = value
+			entity.SpellIndex = value
 		},
 		storeGlyphMode: func(entity *MagicEntityClass, value uint8) {
-			entity.Field29 = value
+			entity.GlyphMode = value
 		},
 		storeEntitySpell: func(entity *MagicEntityClass, index, value int32) {
-			entity.Spells8[index] = value
+			entity.SpellIDs[index] = value
 		},
 		loadHead: deps.loadHead,
 		storeNext: func(entity, next *MagicEntityClass) {
-			entity.Next52 = next
+			entity.Next = next
 		},
 		storePrev: func(entity, prev *MagicEntityClass) {
-			entity.Prev56 = prev
+			entity.Prev = prev
 		},
 		storeHead: deps.storeHead,
 	})
@@ -171,7 +171,7 @@ func spellBookInsertServerDeps4FE340(
 	runtime SpellBookInsertRuntime4FE340,
 ) spellBookInsertNativeDeps4FE340 {
 	return spellBookInsertNativeDeps4FE340{
-		manaPreflight: s.SpellManaPreflight4FCEF0,
+		manaPreflight: s.HasEnoughManaForSpells_4FCEF0,
 		checkSummoned: runtime.CheckSummoned,
 		countSlaves:   runtime.CountSlaves,
 		balanceFloat: func(key string) float64 {
@@ -226,5 +226,5 @@ var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.SpellLvl[0])]
 	_ = [1]struct{}{}[int(spellBookInsertSpellCount4FE340)-len(Player{}.SpellLvl)]
 	_ = [1]struct{}{}[1-unsafe.Sizeof(Player{}.PlayerInd)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(MagicEntityClass{}.Spells8[0])]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(MagicEntityClass{}.SpellIDs[0])]
 )

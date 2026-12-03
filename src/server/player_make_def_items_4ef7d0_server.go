@@ -124,7 +124,7 @@ func playerMakeDefItemsNative4EF7D0(
 		setPlayerState: deps.setPlayerState,
 		clearBuffs:     deps.clearBuffs,
 		storeUpdateField47: func(update *PlayerUpdateData, value uint8) {
-			update.Field47_0 = value
+			update.BookCasting = value
 		},
 		storeSpellCastStart: func(update *PlayerUpdateData, value uint32) {
 			update.SpellCastStart = value

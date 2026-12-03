@@ -81,23 +81,23 @@ func TestSpellCastByBookNative4FCB80Layouts(t *testing.T) {
 		want uintptr
 	}{
 		{"MagicEntityClass size", unsafe.Sizeof(server.MagicEntityClass{}), wantMagicSize},
-		{"MagicEntityClass.Obj4", unsafe.Offsetof(server.MagicEntityClass{}.Obj4), wantMagicObject},
-		{"MagicEntityClass.Spells8", unsafe.Offsetof(server.MagicEntityClass{}.Spells8), wantMagicSpells},
-		{"MagicEntityClass.SpellInd28", unsafe.Offsetof(server.MagicEntityClass{}.SpellInd28), wantMagicIndex},
-		{"MagicEntityClass.Field29", unsafe.Offsetof(server.MagicEntityClass{}.Field29), wantMagicIndex + 1},
+		{"MagicEntityClass.Caster", unsafe.Offsetof(server.MagicEntityClass{}.Caster), wantMagicObject},
+		{"MagicEntityClass.SpellIDs", unsafe.Offsetof(server.MagicEntityClass{}.SpellIDs), wantMagicSpells},
+		{"MagicEntityClass.SpellIndex", unsafe.Offsetof(server.MagicEntityClass{}.SpellIndex), wantMagicIndex},
+		{"MagicEntityClass.GlyphMode", unsafe.Offsetof(server.MagicEntityClass{}.GlyphMode), wantMagicIndex + 1},
 		{"MagicEntityClass.Field30", unsafe.Offsetof(server.MagicEntityClass{}.Field30), wantMagicIndex + 2},
-		{"MagicEntityClass.Field32", unsafe.Offsetof(server.MagicEntityClass{}.Field32), wantMagicLeaf},
-		{"MagicEntityClass.Field36", unsafe.Offsetof(server.MagicEntityClass{}.Field36), wantMagicProgress},
-		{"MagicEntityClass.Frame40", unsafe.Offsetof(server.MagicEntityClass{}.Frame40), wantMagicFrame},
-		{"MagicEntityClass.Field44", unsafe.Offsetof(server.MagicEntityClass{}.Field44), wantMagicDelay},
-		{"MagicEntityClass.Field48", unsafe.Offsetof(server.MagicEntityClass{}.Field48), wantMagicTarget},
-		{"MagicEntityClass.Next52", unsafe.Offsetof(server.MagicEntityClass{}.Next52), wantMagicNext},
-		{"MagicEntityClass.Prev56", unsafe.Offsetof(server.MagicEntityClass{}.Prev56), wantMagicPrev},
+		{"MagicEntityClass.PhonemeNode", unsafe.Offsetof(server.MagicEntityClass{}.PhonemeNode), wantMagicLeaf},
+		{"MagicEntityClass.PhonemeIndex", unsafe.Offsetof(server.MagicEntityClass{}.PhonemeIndex), wantMagicProgress},
+		{"MagicEntityClass.NextGestureFrame", unsafe.Offsetof(server.MagicEntityClass{}.NextGestureFrame), wantMagicFrame},
+		{"MagicEntityClass.GestureDelay", unsafe.Offsetof(server.MagicEntityClass{}.GestureDelay), wantMagicDelay},
+		{"MagicEntityClass.TargetMode", unsafe.Offsetof(server.MagicEntityClass{}.TargetMode), wantMagicTarget},
+		{"MagicEntityClass.Next", unsafe.Offsetof(server.MagicEntityClass{}.Next), wantMagicNext},
+		{"MagicEntityClass.Prev", unsafe.Offsetof(server.MagicEntityClass{}.Prev), wantMagicPrev},
 		{"Object.ObjClass", unsafe.Offsetof(server.Object{}.ObjClass), wantObjectClass},
 		{"Object.ObjFlags", unsafe.Offsetof(server.Object{}.ObjFlags), wantObjectFlags},
 		{"Object.UpdateData", unsafe.Offsetof(server.Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData.SpellPhonemeLeaf", unsafe.Offsetof(server.PlayerUpdateData{}.SpellPhonemeLeaf), wantUpdateLeaf},
-		{"PlayerUpdateData.Field47_0", unsafe.Offsetof(server.PlayerUpdateData{}.Field47_0), wantUpdateProgress},
+		{"PlayerUpdateData.BookCasting", unsafe.Offsetof(server.PlayerUpdateData{}.BookCasting), wantUpdateProgress},
 		{"PlayerUpdateData.TrapSpells", unsafe.Offsetof(server.PlayerUpdateData{}.TrapSpells), wantUpdateTraps},
 		{"PlayerUpdateData.TrapSpellsCnt", unsafe.Offsetof(server.PlayerUpdateData{}.TrapSpellsCnt), wantUpdateTrapCount},
 		{"PlayerUpdateData.SpellCastStart", unsafe.Offsetof(server.PlayerUpdateData{}.SpellCastStart), wantUpdateCastStart},
@@ -121,12 +121,12 @@ func TestSpellCastByBookNative4FCB80Layouts(t *testing.T) {
 
 func TestSpellCastByBookNative4FCB80PreservesOnePastAliases(t *testing.T) {
 	node := &server.MagicEntityClass{
-		Spells8:    [5]int32{1, -2, math.MinInt32, math.MaxInt32, 0x12345678},
-		SpellInd28: 0xd4,
-		Field29:    0xc3,
+		SpellIDs:   [5]int32{1, -2, math.MinInt32, math.MaxInt32, 0x12345678},
+		SpellIndex: 0xd4,
+		GlyphMode:  0xc3,
 		Field30:    0xa1b2,
 	}
-	for i, want := range node.Spells8 {
+	for i, want := range node.SpellIDs {
 		if got := spellBookSpellNative4FCB80(node, i); got != want {
 			t.Fatalf("spell slot %d = %#x, want %#x", i, got, want)
 		}
@@ -214,12 +214,12 @@ func TestSpellCastByBookNative4FCB80BindsMismatchPointersAndFields(t *testing.T)
 	objectA := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	objectB := &server.Object{ObjClass: object.ClassPlayer}
 	node := &server.MagicEntityClass{
-		Obj4:       objectA,
-		Spells8:    [5]int32{0x109},
-		Field32:    leafA,
-		Field44:    math.MaxUint32,
-		SpellInd28: 0,
-		Field36:    0,
+		Caster:       objectA,
+		SpellIDs:     [5]int32{0x109},
+		PhonemeNode:  leafA,
+		GestureDelay: math.MaxUint32,
+		SpellIndex:   0,
+		PhonemeIndex: 0,
 	}
 	settings := new(server.Settings)
 	binary.LittleEndian.PutUint32(settings.BroadcastGestures62[:], 0x01020304)
@@ -249,7 +249,7 @@ func TestSpellCastByBookNative4FCB80BindsMismatchPointersAndFields(t *testing.T)
 		if got != objectA || phoneme != 5 {
 			t.Fatalf("broadcast = %p/%d, want %p/5", got, phoneme, objectA)
 		}
-		node.Obj4 = objectB
+		node.Caster = objectB
 	}
 	deps.advanceLeaf = func(got *server.PhonemeLeaf, phoneme spell.Phoneme) *server.PhonemeLeaf {
 		if got != leafA || phoneme != spell.Phoneme(5) {
@@ -262,14 +262,14 @@ func TestSpellCastByBookNative4FCB80BindsMismatchPointersAndFields(t *testing.T)
 	if frameCalls != 2 {
 		t.Fatalf("frame calls = %d, want 2", frameCalls)
 	}
-	if node.Field32 != leafB || update.SpellPhonemeLeaf != leafB {
-		t.Fatalf("leaf state = %p/%p, want %p", node.Field32, update.SpellPhonemeLeaf, leafB)
+	if node.PhonemeNode != leafB || update.SpellPhonemeLeaf != leafB {
+		t.Fatalf("leaf state = %p/%p, want %p", node.PhonemeNode, update.SpellPhonemeLeaf, leafB)
 	}
-	if node.Field36 != 1 || node.Frame40 != 100 {
-		t.Fatalf("progress/deadline = %d/%d, want 1/100", node.Field36, node.Frame40)
+	if node.PhonemeIndex != 1 || node.NextGestureFrame != 100 {
+		t.Fatalf("progress/deadline = %d/%d, want 1/100", node.PhonemeIndex, node.NextGestureFrame)
 	}
-	if node.Obj4 != objectB {
-		t.Fatalf("live object pointer = %p, want %p", node.Obj4, objectB)
+	if node.Caster != objectB {
+		t.Fatalf("live object pointer = %p, want %p", node.Caster, objectB)
 	}
 
 	assertSpellBookNativePointers4FCB80(t, map[string]unsafe.Pointer{
@@ -299,15 +299,15 @@ func TestSpellCastByBookNative4FCB80FinalPlayerAndUnlink(t *testing.T) {
 		Player:         player,
 		CursorObj:      target,
 		SpellCastStart: 0xaabbccdd,
-		Field47_0:      0xee,
+		BookCasting:    0xee,
 		TrapSpellsCnt:  0x55667788,
 	}
 	unit := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	node := &server.MagicEntityClass{
-		Obj4:    unit,
-		Spells8: [5]int32{int32(spell.SPELL_GLYPH)},
-		Field32: leaf,
-		Field36: 1,
+		Caster:       unit,
+		SpellIDs:     [5]int32{int32(spell.SPELL_GLYPH)},
+		PhonemeNode:  leaf,
+		PhonemeIndex: 1,
 	}
 	allocatorClass := new(alloc.Class)
 	allocator := alloc.ClassT[server.MagicEntityClass]{Class: allocatorClass}
@@ -330,7 +330,7 @@ func TestSpellCastByBookNative4FCB80FinalPlayerAndUnlink(t *testing.T) {
 			t.Fatalf("player spell state = unit %p target %p pos %d/%d", got, player.Obj3640, update.Field55, update.Field56)
 		}
 		update.SpellCastStart = 0x11223344
-		update.Field47_0 = 0x55
+		update.BookCasting = 0x55
 		update.TrapSpellsCnt = 0x99aabbcc
 	}
 
@@ -344,8 +344,8 @@ func TestSpellCastByBookNative4FCB80FinalPlayerAndUnlink(t *testing.T) {
 	if update.Field55 != 123 || update.Field56 != -456 {
 		t.Fatalf("stored cast position = %d/%d, want 123/-456", update.Field55, update.Field56)
 	}
-	if update.SpellCastStart != 0 || update.Field47_0 != 0 || update.TrapSpellsCnt != 0x99aabb00 {
-		t.Fatalf("cleared state = start %#x casting %#x trap count %#x", update.SpellCastStart, update.Field47_0, update.TrapSpellsCnt)
+	if update.SpellCastStart != 0 || update.BookCasting != 0 || update.TrapSpellsCnt != 0x99aabb00 {
+		t.Fatalf("cleared state = start %#x casting %#x trap count %#x", update.SpellCastStart, update.BookCasting, update.TrapSpellsCnt)
 	}
 
 	assertSpellBookNativePointers4FCB80(t, map[string]unsafe.Pointer{
@@ -365,7 +365,7 @@ func TestSpellCastByBookNative4FCB80FinalPlayerAndUnlink(t *testing.T) {
 func TestSpellCastByBookNative4FCB80NonPlayerUsesNilCastArgument(t *testing.T) {
 	leaf := &server.PhonemeLeaf{Ind: 9}
 	unit := new(server.Object)
-	node := &server.MagicEntityClass{Obj4: unit, Spells8: [5]int32{9}, Field32: leaf, Field36: 1}
+	node := &server.MagicEntityClass{Caster: unit, SpellIDs: [5]int32{9}, PhonemeNode: leaf, PhonemeIndex: 1}
 	head := node
 	deps := spellBookUnexpectedNativeDeps4FCB80(t)
 	deps.loadHead = func() *server.MagicEntityClass { return head }

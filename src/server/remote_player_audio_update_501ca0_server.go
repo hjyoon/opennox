@@ -93,7 +93,7 @@ func (s *Server) UpdateRemotePlayerAudio501CA0(unit *Object, runtime RemotePlaye
 		},
 		eventZone: runtime.EventZone,
 		loadPhonemeState: func(update unsafe.Pointer) uint8 {
-			return (*PlayerUpdateData)(update).Field47_0
+			return (*PlayerUpdateData)(update).BookCasting
 		},
 		loadEventSound: func(event *AudioEvent) int32 {
 			return int32(event.Sound)

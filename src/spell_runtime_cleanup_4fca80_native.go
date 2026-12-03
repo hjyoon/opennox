@@ -37,7 +37,7 @@ func nox_xxx_freeSpellRelated_4FCA80() int32 {
 	return spellRuntimeCleanupNative4FCA80(spellRuntimeCleanupNativeDeps4FCA80{
 		freeDurations: s.Spells.Free,
 		loadMagicClass: func() alloc.ClassT[server.MagicEntityClass] {
-			return magicEntityAlloc
+			return spellGesturePool_753918
 		},
 		freeMagicClass: func(value alloc.ClassT[server.MagicEntityClass]) {
 			value.Free()
@@ -46,7 +46,7 @@ func nox_xxx_freeSpellRelated_4FCA80() int32 {
 			return nox_xxx_imagCasterUnit_1569664
 		},
 		clearMagicEntityHead: func() {
-			magicEntityHead = nil
+			spellGestureQueueHead_75391C = nil
 		},
 		delayedDelete: s.DelayedDelete,
 		clearImaginaryCaster: func() {

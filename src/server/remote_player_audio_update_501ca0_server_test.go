@@ -52,7 +52,7 @@ func TestRemotePlayerAudioNativeLayout501CA0(t *testing.T) {
 		got  uintptr
 		want uintptr
 	}{
-		{"PlayerUpdateData.Field47_0", unsafe.Offsetof(PlayerUpdateData{}.Field47_0), wantPhonemeState},
+		{"PlayerUpdateData.BookCasting", unsafe.Offsetof(PlayerUpdateData{}.BookCasting), wantPhonemeState},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player.CameraFollowObj", unsafe.Offsetof(Player{}.CameraFollowObj), wantCameraTarget},
 		{"Player.Pos3632Vec", unsafe.Offsetof(Player{}.Pos3632Vec), wantPlayerPosition},
@@ -80,7 +80,7 @@ func TestRemotePlayerAudioNative501CA0PreservesPointers(t *testing.T) {
 		field3664:  1,
 		field3668:  0xe7,
 	}
-	update := &PlayerUpdateData{Field47_0: 1, Player: player}
+	update := &PlayerUpdateData{BookCasting: 1, Player: player}
 	unit := &Object{
 		ObjClass:   object.ClassPlayer,
 		NetCode:    0xf1234567,

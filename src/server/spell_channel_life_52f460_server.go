@@ -28,7 +28,7 @@ func (s *Server) SpellChannelLifeUpdate52F460(record *DurSpell, runtime SpellCha
 			return s.PositionDelta4FEA70(target, &record.Pos)
 		},
 		maxMana:      PlayerGetMaxMana4EECB0,
-		currentMana:  UnitGetOldMana4EEC80,
+		currentMana:  UnitCurrentMana_4EEC80,
 		getHP:        UnitGetHP4EE780,
 		loadFraction: func(record *DurSpell) float32 { return math.Float32frombits(uint32(record.Field72)) },
 		loadLevel:    func(record *DurSpell) uint32 { return record.Level },

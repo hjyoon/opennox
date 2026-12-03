@@ -24,7 +24,7 @@ func TestSpellBookInsertNative4FE340Layouts(t *testing.T) {
 	wantEntitySpellIndex := uintptr(28)
 	wantEntityGlyphMode := uintptr(29)
 	wantEntityDefinitions := uintptr(32)
-	wantEntityField36 := uintptr(36)
+	wantPhonemeIndex := uintptr(36)
 	wantEntityFrame := uintptr(40)
 	wantEntityDelay := uintptr(44)
 	wantEntityTargetMode := uintptr(48)
@@ -47,7 +47,7 @@ func TestSpellBookInsertNative4FE340Layouts(t *testing.T) {
 		wantEntitySpellIndex = 36
 		wantEntityGlyphMode = 37
 		wantEntityDefinitions = 40
-		wantEntityField36 = 48
+		wantPhonemeIndex = 48
 		wantEntityFrame = 52
 		wantEntityDelay = 56
 		wantEntityTargetMode = 60
@@ -63,7 +63,7 @@ func TestSpellBookInsertNative4FE340Layouts(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantObjectClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantObjectFlags},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
-		{"PlayerUpdateData.Field47_0", unsafe.Offsetof(PlayerUpdateData{}.Field47_0), wantCasting},
+		{"PlayerUpdateData.BookCasting", unsafe.Offsetof(PlayerUpdateData{}.BookCasting), wantCasting},
 		{"PlayerUpdateData.SpellCastStart", unsafe.Offsetof(PlayerUpdateData{}.SpellCastStart), wantCastStart},
 		{"PlayerUpdateData.CurTraps", unsafe.Offsetof(PlayerUpdateData{}.CurTraps), wantCurTraps},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
@@ -71,17 +71,17 @@ func TestSpellBookInsertNative4FE340Layouts(t *testing.T) {
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
 		{"Player.SpellLvl", unsafe.Offsetof(Player{}.SpellLvl), wantSpellLevels},
 		{"MagicEntityClass size", unsafe.Sizeof(MagicEntityClass{}), wantEntitySize},
-		{"MagicEntityClass.Obj4", unsafe.Offsetof(MagicEntityClass{}.Obj4), wantEntityObject},
-		{"MagicEntityClass.Spells8", unsafe.Offsetof(MagicEntityClass{}.Spells8), wantEntitySpells},
-		{"MagicEntityClass.SpellInd28", unsafe.Offsetof(MagicEntityClass{}.SpellInd28), wantEntitySpellIndex},
-		{"MagicEntityClass.Field29", unsafe.Offsetof(MagicEntityClass{}.Field29), wantEntityGlyphMode},
-		{"MagicEntityClass.Field32", unsafe.Offsetof(MagicEntityClass{}.Field32), wantEntityDefinitions},
-		{"MagicEntityClass.Field36", unsafe.Offsetof(MagicEntityClass{}.Field36), wantEntityField36},
-		{"MagicEntityClass.Frame40", unsafe.Offsetof(MagicEntityClass{}.Frame40), wantEntityFrame},
-		{"MagicEntityClass.Field44", unsafe.Offsetof(MagicEntityClass{}.Field44), wantEntityDelay},
-		{"MagicEntityClass.Field48", unsafe.Offsetof(MagicEntityClass{}.Field48), wantEntityTargetMode},
-		{"MagicEntityClass.Next52", unsafe.Offsetof(MagicEntityClass{}.Next52), wantEntityNext},
-		{"MagicEntityClass.Prev56", unsafe.Offsetof(MagicEntityClass{}.Prev56), wantEntityPrev},
+		{"MagicEntityClass.Caster", unsafe.Offsetof(MagicEntityClass{}.Caster), wantEntityObject},
+		{"MagicEntityClass.SpellIDs", unsafe.Offsetof(MagicEntityClass{}.SpellIDs), wantEntitySpells},
+		{"MagicEntityClass.SpellIndex", unsafe.Offsetof(MagicEntityClass{}.SpellIndex), wantEntitySpellIndex},
+		{"MagicEntityClass.GlyphMode", unsafe.Offsetof(MagicEntityClass{}.GlyphMode), wantEntityGlyphMode},
+		{"MagicEntityClass.PhonemeNode", unsafe.Offsetof(MagicEntityClass{}.PhonemeNode), wantEntityDefinitions},
+		{"MagicEntityClass.PhonemeIndex", unsafe.Offsetof(MagicEntityClass{}.PhonemeIndex), wantPhonemeIndex},
+		{"MagicEntityClass.NextGestureFrame", unsafe.Offsetof(MagicEntityClass{}.NextGestureFrame), wantEntityFrame},
+		{"MagicEntityClass.GestureDelay", unsafe.Offsetof(MagicEntityClass{}.GestureDelay), wantEntityDelay},
+		{"MagicEntityClass.TargetMode", unsafe.Offsetof(MagicEntityClass{}.TargetMode), wantEntityTargetMode},
+		{"MagicEntityClass.Next", unsafe.Offsetof(MagicEntityClass{}.Next), wantEntityNext},
+		{"MagicEntityClass.Prev", unsafe.Offsetof(MagicEntityClass{}.Prev), wantEntityPrev},
 		{"spell width", unsafe.Sizeof(int32(0)), 4},
 	} {
 		if check.got != check.want {
@@ -105,11 +105,11 @@ func TestSpellBookInsertNative4FE340PreservesPointersAndFields(t *testing.T) {
 	definitions := new(PhonemeLeaf)
 	oldHead := new(MagicEntityClass)
 	entity := &MagicEntityClass{
-		Spells8:    [5]int32{-1, -1, -1, -1, -1},
-		SpellInd28: 0xff,
-		Field29:    0xff,
-		Field36:    0xff,
-		Prev56:     oldHead,
+		SpellIDs:     [5]int32{-1, -1, -1, -1, -1},
+		SpellIndex:   0xff,
+		GlyphMode:    0xff,
+		PhonemeIndex: 0xff,
+		Prev:         oldHead,
 	}
 	currentHead := oldHead
 
@@ -194,8 +194,8 @@ func TestSpellBookInsertNative4FE340PreservesPointersAndFields(t *testing.T) {
 			return 0x10203040
 		},
 		loadAllocator: func() SpellBookInsertAllocator4FE340 {
-			if state != spellBookInsertState4FE340 || update.Field47_0 != 1 || update.SpellCastStart != 0x89abcdef {
-				t.Fatalf("allocator loaded before cast state mutation: state=%d casting=%d start=%#x", state, update.Field47_0, update.SpellCastStart)
+			if state != spellBookInsertState4FE340 || update.BookCasting != 1 || update.SpellCastStart != 0x89abcdef {
+				t.Fatalf("allocator loaded before cast state mutation: state=%d casting=%d start=%#x", state, update.BookCasting, update.SpellCastStart)
 			}
 			return func() *MagicEntityClass { return entity }
 		},
@@ -229,19 +229,19 @@ func TestSpellBookInsertNative4FE340PreservesPointersAndFields(t *testing.T) {
 	if state != spellBookInsertState4FE340 || frameLoads != 2 {
 		t.Fatalf("state/frame loads = (%d, %d), want (%d, 2)", state, frameLoads, spellBookInsertState4FE340)
 	}
-	if update.Field47_0 != 1 || update.SpellCastStart != 0x89abcdef || update.Player != player {
-		t.Fatalf("update mutated incorrectly: casting=%d start=%#x player=%p", update.Field47_0, update.SpellCastStart, update.Player)
+	if update.BookCasting != 1 || update.SpellCastStart != 0x89abcdef || update.Player != player {
+		t.Fatalf("update mutated incorrectly: casting=%d start=%#x player=%p", update.BookCasting, update.SpellCastStart, update.Player)
 	}
-	if entity.Obj4 != unit || entity.Field32 != definitions {
-		t.Fatalf("entity pointers = (%p, %p), want (%p, %p)", entity.Obj4, entity.Field32, unit, definitions)
+	if entity.Caster != unit || entity.PhonemeNode != definitions {
+		t.Fatalf("entity pointers = (%p, %p), want (%p, %p)", entity.Caster, entity.PhonemeNode, unit, definitions)
 	}
-	if entity.Spells8 != spells || entity.SpellInd28 != 0 || entity.Field29 != 1 || entity.Field36 != 0 {
-		t.Fatalf("entity gesture = (%v, %d, %d, %d), want (%v, 0, 1, 0)", entity.Spells8, entity.SpellInd28, entity.Field29, entity.Field36, spells)
+	if entity.SpellIDs != spells || entity.SpellIndex != 0 || entity.GlyphMode != 1 || entity.PhonemeIndex != 0 {
+		t.Fatalf("entity gesture = (%v, %d, %d, %d), want (%v, 0, 1, 0)", entity.SpellIDs, entity.SpellIndex, entity.GlyphMode, entity.PhonemeIndex, spells)
 	}
-	if entity.Frame40 != 0x10203040 || entity.Field44 != math.MaxUint32-1 || entity.Field48 != math.MaxUint32-2 {
-		t.Fatalf("entity scalars = (%#x, %#x, %#x)", entity.Frame40, entity.Field44, entity.Field48)
+	if entity.NextGestureFrame != 0x10203040 || entity.GestureDelay != math.MaxUint32-1 || entity.TargetMode != math.MaxUint32-2 {
+		t.Fatalf("entity scalars = (%#x, %#x, %#x)", entity.NextGestureFrame, entity.GestureDelay, entity.TargetMode)
 	}
-	if headLoads != 2 || entity.Next52 != oldHead || entity.Prev56 != nil || oldHead.Prev56 != entity || currentHead != entity {
-		t.Fatalf("queue mismatch: loads=%d next=%p prev=%p old.prev=%p head=%p", headLoads, entity.Next52, entity.Prev56, oldHead.Prev56, currentHead)
+	if headLoads != 2 || entity.Next != oldHead || entity.Prev != nil || oldHead.Prev != entity || currentHead != entity {
+		t.Fatalf("queue mismatch: loads=%d next=%p prev=%p old.prev=%p head=%p", headLoads, entity.Next, entity.Prev, oldHead.Prev, currentHead)
 	}
 }

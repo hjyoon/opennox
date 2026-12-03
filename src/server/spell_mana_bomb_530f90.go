@@ -89,13 +89,13 @@ func SpellManaBombUpdate5310C0(record *DurSpell, runtime SpellManaBombRuntime530
 	}
 	frame := runtime.Frame()
 	explode := record.Frame68-1 == frame
-	if caster != nil && uint8(caster.ObjClass)&4 != 0 && UnitGetOldMana4EEC80(caster) == 0 {
+	if caster != nil && uint8(caster.ObjClass)&4 != 0 && UnitCurrentMana_4EEC80(caster) == 0 {
 		explode = true
 	}
 	if charge := runtime.LoadCharge(record); charge != nil {
 		keepCharge := false
 		if record.Flag20 == 0 && caster != nil && uint8(caster.ObjClass)&4 != 0 {
-			keepCharge = UnitGetOldMana4EEC80(caster) >= 15
+			keepCharge = UnitCurrentMana_4EEC80(caster) >= 15
 		} else {
 			keepCharge = record.Frame68-frame >= 10
 		}

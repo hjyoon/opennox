@@ -118,7 +118,7 @@ func TestUnitGetOldMana4EEC80ClassGates(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			w := newUnitGetOldManaTestWorld4EEC80()
 			w.unit = test.unit
-			if got := unitGetOldMana4EEC80(w.hooks()); got != test.want {
+			if got := unitCurrentMana_4EEC80(w.hooks()); got != test.want {
 				t.Fatalf("result = %#04x, want %#04x", got, test.want)
 			}
 			if !reflect.DeepEqual(w.events, test.event) {
@@ -133,7 +133,7 @@ func TestUnitGetOldMana4EEC80PreservesEveryCurrentWord(t *testing.T) {
 		t.Run(fmt.Sprintf("%04x", current), func(t *testing.T) {
 			w := newUnitGetOldManaTestWorld4EEC80()
 			w.unit.update.current = current
-			if got := unitGetOldMana4EEC80(w.hooks()); got != current {
+			if got := unitCurrentMana_4EEC80(w.hooks()); got != current {
 				t.Fatalf("result = %#04x, want %#04x", got, current)
 			}
 		})
@@ -154,7 +154,7 @@ func TestUnitGetOldMana4EEC80CachesClassUpdateAndCurrent(t *testing.T) {
 		update.current = 0x9876
 	}
 
-	if got := unitGetOldMana4EEC80(w.hooks()); got != 0x4321 {
+	if got := unitCurrentMana_4EEC80(w.hooks()); got != 0x4321 {
 		t.Fatalf("result = %#04x, want cached 0x4321", got)
 	}
 	if w.unit.class != 0x02 || w.unit.update != replacement || original.current != 0x9876 {
@@ -172,7 +172,7 @@ func TestUnitGetOldMana4EEC80CachesClassForMonsterDecision(t *testing.T) {
 	w.afterClass = func(w *unitGetOldManaTestWorld4EEC80, _ uint32) {
 		w.unit.class = 0x04
 	}
-	if got := unitGetOldMana4EEC80(w.hooks()); got != 1000 {
+	if got := unitCurrentMana_4EEC80(w.hooks()); got != 1000 {
 		t.Fatalf("result = %d, want cached-class monster value 1000", got)
 	}
 	want := []string{"arg:unit", "class:unit=0x00000002"}
@@ -193,7 +193,7 @@ func TestUnitGetOldMana4EEC80HasNoUpdateNilGuard(t *testing.T) {
 			t.Fatalf("events = %q, want %q", w.events, want)
 		}
 	}()
-	unitGetOldMana4EEC80(w.hooks())
+	unitCurrentMana_4EEC80(w.hooks())
 }
 
 func TestUnitGetOldMana4EEC80AllFaultPrefixes(t *testing.T) {
@@ -210,7 +210,7 @@ func TestUnitGetOldMana4EEC80AllFaultPrefixes(t *testing.T) {
 					t.Fatalf("events = %q, want %q", w.events, prefix)
 				}
 			}()
-			unitGetOldMana4EEC80(w.hooks())
+			unitCurrentMana_4EEC80(w.hooks())
 		})
 	}
 }

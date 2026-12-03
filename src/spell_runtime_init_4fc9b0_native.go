@@ -69,7 +69,7 @@ func nox_xxx_allocSpellRelatedArrays_4FC9B0() int32 {
 			}
 		},
 		storeMagicClass: func(value alloc.ClassT[server.MagicEntityClass]) {
-			magicEntityAlloc = value
+			spellGesturePool_753918 = value
 		},
 		newObjectByTypeID: s.NewObjectByTypeID,
 		storeImaginaryCaster: func(value *server.Object) {

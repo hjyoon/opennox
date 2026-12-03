@@ -50,7 +50,7 @@ type e2eQuickbarBuffCast struct {
 func (f *e2eQuickbarBuffCast) prepare(key string) {
 	f.host = noxServer.Players.HostUnit()
 	if f.host == nil || f.host.HealthData == nil || f.host.UpdateData == nil || f.host.Buffs != 0 ||
-		f.host.ControllingPlayer() == nil || f.host.ControllingPlayer().SpellLvl[f.id] != 1 || magicEntityHead != nil {
+		f.host.ControllingPlayer() == nil || f.host.ControllingPlayer().SpellLvl[f.id] != 1 || spellGestureQueueHead_75391C != nil {
 		e2eError(fmt.Errorf("quickbar buff fixture needs an unenchanted live player with the real level-one award"))
 		return
 	}
@@ -123,7 +123,7 @@ func (f *e2eQuickbarBuffCast) begin(self bool) {
 		want[f.row*5+f.slot][1] ^= 1
 	}
 	if !ok || row != f.row || entries != want || f.host.UpdateDataPlayer().CursorObj != f.npc ||
-		f.host.UpdateDataPlayer().ManaCur < uint16(f.cost) || magicEntityHead != nil {
+		f.host.UpdateDataPlayer().ManaCur < uint16(f.cost) || spellGestureQueueHead_75391C != nil {
 		e2eError(fmt.Errorf("quickbar buff cast not ready: spell=%s self=%t row=%d cursor=%p want=%p mana=%d cost=%d entries=%v want=%v", f.id, self,
 			row, f.host.UpdateDataPlayer().CursorObj, f.npc, f.host.UpdateDataPlayer().ManaCur, f.cost, entries, want))
 		return
@@ -142,22 +142,22 @@ func (f *e2eQuickbarBuffCast) observe() {
 	if !f.active {
 		return
 	}
-	for node := magicEntityHead; node != nil; node = node.Next52 {
-		if node.Obj4 != f.host {
+	for node := spellGestureQueueHead_75391C; node != nil; node = node.Next {
+		if node.Caster != f.host {
 			continue
 		}
 		mode := uint32(0)
 		if f.self {
 			mode = 1
 		}
-		if node.Spells8 != ([5]int32{int32(f.id)}) || node.Field48 != mode || node.SpellInd28 != 0 || node.Field29 != 0 ||
-			unsafe.Sizeof(uintptr(0)) > 4 && (uintptr(unsafe.Pointer(node)) <= 0xffffffff || uintptr(unsafe.Pointer(node.Obj4)) <= 0xffffffff || uintptr(unsafe.Pointer(node.Field32)) <= 0xffffffff) {
+		if node.SpellIDs != ([5]int32{int32(f.id)}) || node.TargetMode != mode || node.SpellIndex != 0 || node.GlyphMode != 0 ||
+			unsafe.Sizeof(uintptr(0)) > 4 && (uintptr(unsafe.Pointer(node)) <= 0xffffffff || uintptr(unsafe.Pointer(node.Caster)) <= 0xffffffff || uintptr(unsafe.Pointer(node.PhonemeNode)) <= 0xffffffff) {
 			e2eError(fmt.Errorf("quickbar buff queue payload/native pointers mismatch: spell=%s mode=%d node=%+v", f.id, mode, *node))
 			return
 		}
 		f.queueSeen = true
-		f.maxProgress = max(f.maxProgress, node.Field36)
-		if node.Field36 != 0 && node.Field32 != noxServer.Spells.PhonemeTree() && f.host.UpdateDataPlayer().SpellPhonemeLeaf == node.Field32 {
+		f.maxProgress = max(f.maxProgress, node.PhonemeIndex)
+		if node.PhonemeIndex != 0 && node.PhonemeNode != noxServer.Spells.PhonemeTree() && f.host.UpdateDataPlayer().SpellPhonemeLeaf == node.PhonemeNode {
 			f.phonemeSeen = true
 		}
 	}
@@ -204,7 +204,7 @@ func (f *e2eQuickbarBuffCast) check() {
 	clientTarget := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(target)))
 	clientControl := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.control)))
 	hud, hudOK := e2eClientHUDMeter(1)
-	if !ok || row != f.row || entries != want || f.applied == 0 || f.debits != 1 || magicEntityHead != nil ||
+	if !ok || row != f.row || entries != want || f.applied == 0 || f.debits != 1 || spellGestureQueueHead_75391C != nil ||
 		clientTarget == nil || !clientTarget.HasEnchant(f.buff) || clientControl == nil || clientControl.HasEnchant(f.buff) ||
 		f.control.HasEnchant(f.buff) || f.host.HealthData.Cur != f.hostHP || f.npc.HealthData.Cur != f.npcHP || f.control.HealthData.Cur != f.controlHP ||
 		!hudOK || hud.Current != uint32(f.host.UpdateDataPlayer().ManaCur) || hud.Maximum != uint32(f.host.UpdateDataPlayer().ManaMax) ||
@@ -280,7 +280,7 @@ func (sc *e2eScenario) CheckQuickbarBuffCast(id spell.ID, awardVariant *int, cas
 			}
 			client := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(target)))
 			hud, hudOK := e2eClientHUDMeter(1)
-			return f.applied != 0 && magicEntityHead == nil && client != nil && client.HasEnchant(f.buff) && hudOK && hud.Current == uint32(f.host.UpdateDataPlayer().ManaCur)
+			return f.applied != 0 && spellGestureQueueHead_75391C == nil && client != nil && client.HasEnchant(f.buff) && hudOK && hud.Current == uint32(f.host.UpdateDataPlayer().ManaCur)
 		}, f.check)
 		sc.Screen(label + " actual quickbar effect")
 		if len(castVariants) != 0 {

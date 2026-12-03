@@ -65,7 +65,7 @@ func spellGestureCancelWithinRadius4FE680(
 // callback order, live object reloads, and intrusive-list unlink sequence.
 // In particular, team equality is recognized only for the canonical return
 // value one, the map check receives the target cached for distance reads, and
-// Next52/Prev56 are deliberately reloaded at every original instruction.
+// Next and Prev are reloaded at each original access.
 // No nil guards are added at dereference or callback boundaries.
 func spellGestureCancel4FE680[
 	Entity, Object, Team, Update, Player comparable,

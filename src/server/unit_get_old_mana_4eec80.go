@@ -7,14 +7,14 @@ type unitGetOldManaHooks4EEC80[O, U any] struct {
 	loadCurrent    func(U) uint16
 }
 
-// unitGetOldMana4EEC80 preserves GAME.EXE 004EEC80. The object argument is
+// unitCurrentMana_4EEC80 preserves GAME.EXE 004EEC80. The object argument is
 // loaded once and nil is the only entry guard. The full class dword is then
 // loaded once, while both decisions use only its low byte. Player takes
 // precedence over Monster when both bits are set. A Player unconditionally
 // loads update data and its current-mana word; there is no update-data nil
 // guard. A non-Player Monster returns exactly 1000 and every other class
 // returns zero. Only the 16-bit AX result is part of this function's ABI.
-func unitGetOldMana4EEC80[O comparable, U any](hooks unitGetOldManaHooks4EEC80[O, U]) uint16 {
+func unitCurrentMana_4EEC80[O comparable, U any](hooks unitGetOldManaHooks4EEC80[O, U]) uint16 {
 	unit := hooks.loadUnitArg()
 	var nilObject O
 	if unit == nilObject {

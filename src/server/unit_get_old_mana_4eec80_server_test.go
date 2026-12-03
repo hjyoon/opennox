@@ -39,23 +39,23 @@ func TestUnitGetOldMana4EEC80NativeLayouts(t *testing.T) {
 }
 
 func TestUnitGetOldMana4EEC80NativeClassGates(t *testing.T) {
-	if got := UnitGetOldMana4EEC80(nil); got != 0 {
+	if got := UnitCurrentMana_4EEC80(nil); got != 0 {
 		t.Fatalf("nil object result = %#04x, want zero", got)
 	}
-	if got := UnitGetOldMana4EEC80(&Object{ObjClass: object.ClassImmobile}); got != 0 {
+	if got := UnitCurrentMana_4EEC80(&Object{ObjClass: object.ClassImmobile}); got != 0 {
 		t.Fatalf("non-unit result = %#04x, want zero", got)
 	}
-	if got := UnitGetOldMana4EEC80(&Object{ObjClass: object.ClassMonster}); got != 1000 {
+	if got := UnitCurrentMana_4EEC80(&Object{ObjClass: object.ClassMonster}); got != 1000 {
 		t.Fatalf("Monster result = %d, want 1000", got)
 	}
 
 	update := &PlayerUpdateData{ManaCur: 0xabcd}
 	player := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
-	if got := UnitGetOldMana4EEC80(player); got != 0xabcd {
+	if got := UnitCurrentMana_4EEC80(player); got != 0xabcd {
 		t.Fatalf("Player result = %#04x, want 0xabcd", got)
 	}
 	player.ObjClass |= object.ClassMonster
-	if got := UnitGetOldMana4EEC80(player); got != 0xabcd {
+	if got := UnitCurrentMana_4EEC80(player); got != 0xabcd {
 		t.Fatalf("Player|Monster result = %#04x, want Player mana 0xabcd", got)
 	}
 }
@@ -66,5 +66,5 @@ func TestUnitGetOldMana4EEC80NativeHasNoUpdateNilGuard(t *testing.T) {
 			t.Fatal("nil Player UpdateData did not panic")
 		}
 	}()
-	UnitGetOldMana4EEC80(&Object{ObjClass: object.ClassPlayer})
+	UnitCurrentMana_4EEC80(&Object{ObjClass: object.ClassPlayer})
 }

@@ -84,7 +84,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 		{"PlayerUpdateData.Field21", unsafe.Offsetof(PlayerUpdateData{}.Field21), 84},
 		{"PlayerUpdateData.HarpoonTarg", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTarg), wantHarpoonTarget},
 		{"PlayerUpdateData.HarpoonBolt", unsafe.Offsetof(PlayerUpdateData{}.HarpoonBolt), wantHarpoonBolt},
-		{"PlayerUpdateData.Field47_0", unsafe.Offsetof(PlayerUpdateData{}.Field47_0), wantUpdateField47},
+		{"PlayerUpdateData.BookCasting", unsafe.Offsetof(PlayerUpdateData{}.BookCasting), wantUpdateField47},
 		{"PlayerUpdateData.TrapSpells", unsafe.Offsetof(PlayerUpdateData{}.TrapSpells), wantTrapSpells},
 		{"PlayerUpdateData.TrapSpellsCnt", unsafe.Offsetof(PlayerUpdateData{}.TrapSpellsCnt), wantTrapCount},
 		{"PlayerUpdateData.SpellCastStart", unsafe.Offsetof(PlayerUpdateData{}.SpellCastStart), wantSpellStart},
@@ -224,7 +224,7 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 		Field21:         1,
 		Field19_1:       2,
 		HealthSampleCur: 3,
-		Field47_0:       4,
+		BookCasting:     4,
 		SpellCastStart:  5,
 		TrapSpells:      [5]uint32{6, 7, 8, 9, 10},
 		TrapSpellsCnt:   0xaabbccdd,
@@ -260,7 +260,7 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 		t.Fatalf("events = %v, want %v", events, wantEvents)
 	}
 	if update.QuestExit != nil || update.QuestWarpGate != nil || update.Field21 != 0 || update.Field19_1 != 0 ||
-		update.HealthSampleCur != 0 || update.Field47_0 != 0 || update.SpellCastStart != 0 || update.TrapSpells != [5]uint32{} ||
+		update.HealthSampleCur != 0 || update.BookCasting != 0 || update.SpellCastStart != 0 || update.TrapSpells != [5]uint32{} ||
 		update.TrapSpellsCnt != 0xaabbcc00 || update.HarpoonBolt != nil || update.HarpoonTarg != nil || update.Field67 != 0 {
 		t.Fatalf("cached update was not reset exactly: %#v", update)
 	}

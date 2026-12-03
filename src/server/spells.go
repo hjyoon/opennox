@@ -116,21 +116,21 @@ func (p *PhonemeLeaf) Next(ph spell.Phoneme) *PhonemeLeaf { // nox_xxx_updateSpe
 // dwords while every process-local reference expands with the host pointer
 // width. The original PE32 record is 60 bytes; its native 64-bit form is 80.
 type MagicEntityClass struct {
-	Field0     uint32
-	Obj4       *Object
-	Spells8    [5]int32
-	SpellInd28 uint8
-	Field29    uint8
-	Field30    uint16
-	Field32    *PhonemeLeaf
-	Field36    uint8
-	Field37    uint8
-	Field38    uint16
-	Frame40    uint32
-	Field44    uint32
-	Field48    uint32
-	Next52     *MagicEntityClass
-	Prev56     *MagicEntityClass
+	Field0           uint32            // PE32 offset 0
+	Caster           *Object           // PE32 offset 4
+	SpellIDs         [5]int32          // PE32 offset 8
+	SpellIndex       uint8             // PE32 offset 28
+	GlyphMode        uint8             // PE32 offset 29
+	Field30          uint16            // PE32 offset 30
+	PhonemeNode      *PhonemeLeaf      // PE32 offset 32
+	PhonemeIndex     uint8             // PE32 offset 36
+	Field37          uint8             // PE32 offset 37
+	Field38          uint16            // PE32 offset 38
+	NextGestureFrame uint32            // PE32 offset 40
+	GestureDelay     uint32            // PE32 offset 44
+	TargetMode       uint32            // PE32 offset 48
+	Next             *MagicEntityClass // PE32 offset 52
+	Prev             *MagicEntityClass // PE32 offset 56
 }
 
 const magicEntityClassNativeSize = 60 + 5*(unsafe.Sizeof(uintptr(0))-4)
@@ -250,11 +250,11 @@ func (sp *serverSpells) PhonemeTree() *PhonemeLeaf {
 	return sp.tree
 }
 
-func (sp *serverSpells) ManaCost(id spell.ID, a2 int) int {
+func (sp *serverSpells) ManaCost(id spell.ID, costType int) int {
 	if !id.Valid() {
 		return 0
 	}
-	if a2 == 2 {
+	if costType == 2 {
 		switch id {
 		case spell.SPELL_LIGHTNING:
 			return int(sp.s.Balance.Float("EnergyBoltTrapCost"))

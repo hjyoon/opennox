@@ -31,7 +31,7 @@ var modifierResourceServices = modifierResourceRuntime{
 	audio: func(id sound.ID, unit *server.Object) {
 		GetServer().S().Audio.EventObj(id, unit, 0, 0)
 	},
-	getMana:   Nox_xxx_unitGetOldMana_4EEC80,
+	getMana:   UnitCurrentMana_4EEC80,
 	getHealth: server.UnitGetHP4EE780,
 	manaSub: func(unit *server.Object, amount int32) {
 		playerManaSubCall4EEBF0(unit, amount)

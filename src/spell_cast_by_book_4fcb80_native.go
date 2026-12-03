@@ -38,11 +38,11 @@ type spellCastByBookNativeDeps4FCB80 struct {
 // original offset 28; later slots would cross a widened pointer and therefore
 // deliberately fault instead of truncating it.
 func spellBookSpellNative4FCB80(node *server.MagicEntityClass, index int) int32 {
-	if index >= 0 && index < len(node.Spells8) {
-		return node.Spells8[index]
+	if index >= 0 && index < len(node.SpellIDs) {
+		return node.SpellIDs[index]
 	}
-	if index == len(node.Spells8) {
-		return int32(uint32(node.SpellInd28) | uint32(node.Field29)<<8 | uint32(node.Field30)<<16)
+	if index == len(node.SpellIDs) {
+		return int32(uint32(node.SpellIndex) | uint32(node.GlyphMode)<<8 | uint32(node.Field30)<<16)
 	}
 	panic("spell-book spell index crosses a native pointer")
 }
@@ -96,29 +96,29 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 	]{
 		loadHead: deps.loadHead,
 		loadObject: func(node *server.MagicEntityClass) *server.Object {
-			return node.Obj4
+			return node.Caster
 		},
 		loadObjectFlags: func(object *server.Object) uint32 {
 			return uint32(object.ObjFlags)
 		},
 		loadNext: func(node *server.MagicEntityClass) *server.MagicEntityClass {
-			return node.Next52
+			return node.Next
 		},
 		loadPrev: func(node *server.MagicEntityClass) *server.MagicEntityClass {
-			return node.Prev56
+			return node.Prev
 		},
 		storePrev: func(node, previous *server.MagicEntityClass) {
-			node.Prev56 = previous
+			node.Prev = previous
 		},
 		storeHead: deps.storeHead,
 		storeNext: func(node, next *server.MagicEntityClass) {
-			node.Next52 = next
+			node.Next = next
 		},
 		loadAllocator: deps.loadAllocator,
 		freeFirst:     deps.freeFirst,
 		loadFrame:     deps.loadFrame,
 		loadDeadline: func(node *server.MagicEntityClass) uint32 {
-			return node.Frame40
+			return node.NextGestureFrame
 		},
 		loadObjectClass: func(object *server.Object) uint32 {
 			return uint32(object.ObjClass)
@@ -127,10 +127,10 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 			return (*server.PlayerUpdateData)(object.UpdateData)
 		},
 		loadProgress: func(node *server.MagicEntityClass) uint8 {
-			return node.Field36
+			return node.PhonemeIndex
 		},
 		loadSpellIndex: func(node *server.MagicEntityClass) uint8 {
-			return node.SpellInd28
+			return node.SpellIndex
 		},
 		loadSpellLow: func(node *server.MagicEntityClass, index int) uint8 {
 			return uint8(spellBookSpellNative4FCB80(node, index))
@@ -146,7 +146,7 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 			deps.reportStart(ntype.PlayerInd(index), message, spellLow)
 		},
 		loadLeaf: func(node *server.MagicEntityClass) *server.PhonemeLeaf {
-			return node.Field32
+			return node.PhonemeNode
 		},
 		loadLeafSpell: func(leaf *server.PhonemeLeaf) int32 {
 			return leaf.Ind
@@ -169,26 +169,26 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 			return deps.advanceLeaf(leaf, spell.Phoneme(phoneme))
 		},
 		storeLeaf: func(node *server.MagicEntityClass, leaf *server.PhonemeLeaf) {
-			node.Field32 = leaf
+			node.PhonemeNode = leaf
 		},
 		storePlayerLeaf: func(update *server.PlayerUpdateData, leaf *server.PhonemeLeaf) {
 			update.SpellPhonemeLeaf = leaf
 		},
 		storeProgress: func(node *server.MagicEntityClass, progress uint8) {
-			node.Field36 = progress
+			node.PhonemeIndex = progress
 		},
 		loadGlyphMode: func(node *server.MagicEntityClass) uint8 {
-			return node.Field29
+			return node.GlyphMode
 		},
 		phonemeRoot: deps.phonemeRoot,
 		loadDelay: func(node *server.MagicEntityClass) uint32 {
-			return node.Field44
+			return node.GestureDelay
 		},
 		storeDeadline: func(node *server.MagicEntityClass, deadline uint32) {
-			node.Frame40 = deadline
+			node.NextGestureFrame = deadline
 		},
 		storeSpellIndex: func(node *server.MagicEntityClass, index uint8) {
-			node.SpellInd28 = index
+			node.SpellIndex = index
 		},
 		loadTrapCount: func(update *server.PlayerUpdateData) uint8 {
 			return uint8(update.TrapSpellsCnt)
@@ -208,7 +208,7 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 			update.TrapSpellsCnt = update.TrapSpellsCnt&^0xff | uint32(count)
 		},
 		loadTargetMode: func(node *server.MagicEntityClass) uint32 {
-			return node.Field48
+			return node.TargetMode
 		},
 		loadCursorX: func(player *server.Player) int32 {
 			return int32(player.CursorVec.X)
@@ -233,7 +233,7 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 			update.SpellCastStart = value
 		},
 		storeCasting: func(update *server.PlayerUpdateData, value uint8) {
-			update.Field47_0 = value
+			update.BookCasting = value
 		},
 		castByUser: func(id int32, object *server.Object, arg *server.SpellAcceptArg) {
 			deps.castByUser(spell.ID(id), -1, object, arg)
@@ -253,13 +253,13 @@ func nox_xxx_spellCastByBook_4FCB80() {
 	s := noxServer
 	spellCastByBookNative4FCB80(spellCastByBookNativeDeps4FCB80{
 		loadHead: func() *server.MagicEntityClass {
-			return magicEntityHead
+			return spellGestureQueueHead_75391C
 		},
 		storeHead: func(value *server.MagicEntityClass) {
-			magicEntityHead = value
+			spellGestureQueueHead_75391C = value
 		},
 		loadAllocator: func() alloc.ClassT[server.MagicEntityClass] {
-			return magicEntityAlloc
+			return spellGesturePool_753918
 		},
 		freeFirst: func(class alloc.ClassT[server.MagicEntityClass], node *server.MagicEntityClass) {
 			class.FreeObjectFirst(node)

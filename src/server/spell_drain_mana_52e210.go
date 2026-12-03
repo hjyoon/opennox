@@ -111,7 +111,7 @@ func spellDrainManaTargetHasMana52E7C0(target *Object) bool {
 	if class&2 != 0 {
 		return uint32((*MonsterUpdateData)(target.UpdateData).StatusFlags)&0x20 != 0
 	}
-	return class&4 != 0 && UnitGetOldMana4EEC80(target) != 0
+	return class&4 != 0 && UnitCurrentMana_4EEC80(target) != 0
 }
 
 func spellDrainManaClosest52E610(center types.Pointf, caster *Object, rt SpellDrainManaRuntime52E210) *Object {
@@ -183,7 +183,7 @@ func spellDrainManaTransfer52E450(caster, target *Object, amount int32, rt Spell
 	}
 	if uint8(caster.ObjClass)&4 != 0 {
 		data := (*PlayerUpdateData)(caster.UpdateData)
-		if UnitGetOldMana4EEC80(caster) >= data.ManaMax {
+		if UnitCurrentMana_4EEC80(caster) >= data.ManaMax {
 			return false
 		}
 	}
@@ -255,7 +255,7 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 		}
 		return 1
 	}
-	if uint8(caster.ObjClass)&4 != 0 && UnitGetOldMana4EEC80(caster) >= PlayerGetMaxMana4EECB0(caster) {
+	if uint8(caster.ObjClass)&4 != 0 && UnitCurrentMana_4EEC80(caster) >= PlayerGetMaxMana4EECB0(caster) {
 		return 1
 	}
 	caster = record.Caster16

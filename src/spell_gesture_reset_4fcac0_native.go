@@ -40,7 +40,7 @@ func spellGestureResetNative4FCAC0(
 			firstPlayerUnit:      deps.firstPlayerUnit,
 			loadPlayerUpdate:     deps.loadPlayerUpdate,
 			storeField47LowByte: func(update *server.PlayerUpdateData, value uint8) {
-				update.Field47_0 = value
+				update.BookCasting = value
 			},
 			storeSpellCastStart: func(update *server.PlayerUpdateData, value uint32) {
 				update.SpellCastStart = value
@@ -71,13 +71,13 @@ func nox_xxx_Fn_4FCAC0(a1, a2 int32) int32 {
 			s.Spells.Dur.SpellResetDurations4FE8A0(value)
 		},
 		loadMagicClass: func() alloc.ClassT[server.MagicEntityClass] {
-			return magicEntityAlloc
+			return spellGesturePool_753918
 		},
 		freeAllMagicObjects: func(value alloc.ClassT[server.MagicEntityClass]) {
 			value.FreeAllObjects()
 		},
 		clearMagicEntityHead: func() {
-			magicEntityHead = nil
+			spellGestureQueueHead_75391C = nil
 		},
 		firstPlayerUnit: s.Players.FirstUnit,
 		loadPlayerUpdate: func(unit *server.Object) *server.PlayerUpdateData {

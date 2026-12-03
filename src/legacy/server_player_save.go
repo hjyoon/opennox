@@ -85,7 +85,7 @@ func loadServerPlayerSave(path string, index int32) error {
 	hp := memmap.PtrUint32(0x5D4594, 527696)
 	mp := memmap.PtrUint32(0x5D4594, 527700)
 	*hp = uint32(uint16(Nox_xxx_unitGetHP_4EE780(unit)))
-	*mp = uint32(uint16(Nox_xxx_unitGetOldMana_4EEC80(unit)))
+	*mp = uint32(uint16(UnitCurrentMana_4EEC80(unit)))
 	playerResetCall4EFF10(unit)
 	players.SetXxx(unit, 1)
 

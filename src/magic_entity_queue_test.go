@@ -44,54 +44,54 @@ func TestDecodeTrySpellPacketRejectsIncompleteOrWrongOpcode(t *testing.T) {
 }
 
 func TestMagicEntityNextSpellBounds(t *testing.T) {
-	it := &server.MagicEntityClass{Spells8: [5]int32{10, 20, 30, 40, 50}}
+	it := &server.MagicEntityClass{SpellIDs: [5]int32{10, 20, 30, 40, 50}}
 	for i, want := range []int32{20, 30, 40, 50, 0} {
-		it.SpellInd28 = uint8(i)
+		it.SpellIndex = uint8(i)
 		if got := magicEntityNextSpell(it); got != want {
 			t.Fatalf("next spell at %d = %d, want %d", i, got, want)
 		}
 	}
-	it.SpellInd28 = 0xff
+	it.SpellIndex = 0xff
 	if got := magicEntityNextSpell(it); got != 0 {
 		t.Fatalf("next spell for invalid index = %d, want 0", got)
 	}
 }
 
 func TestMagicEntityUnlinkPreservesNativeLinks(t *testing.T) {
-	if magicEntityHead != nil || magicEntityAlloc.Class != nil {
+	if spellGestureQueueHead_75391C != nil || spellGesturePool_753918.Class != nil {
 		t.Fatal("magic-entity queue unexpectedly initialized before test")
 	}
-	magicEntityAlloc = alloc.NewClassTHigh("magicEntityClassTest", server.MagicEntityClass{}, 3)
+	spellGesturePool_753918 = alloc.NewClassTHigh("magicEntityClassTest", server.MagicEntityClass{}, 3)
 	t.Cleanup(func() {
-		magicEntityHead = nil
-		magicEntityAlloc.Free()
-		magicEntityAlloc = alloc.ClassT[server.MagicEntityClass]{}
+		spellGestureQueueHead_75391C = nil
+		spellGesturePool_753918.Free()
+		spellGesturePool_753918 = alloc.ClassT[server.MagicEntityClass]{}
 	})
 
-	first := magicEntityAlloc.NewObject()
-	middle := magicEntityAlloc.NewObject()
-	last := magicEntityAlloc.NewObject()
-	first.Next52 = middle
-	middle.Prev56 = first
-	middle.Next52 = last
-	last.Prev56 = middle
-	magicEntityHead = first
+	first := spellGesturePool_753918.NewObject()
+	middle := spellGesturePool_753918.NewObject()
+	last := spellGesturePool_753918.NewObject()
+	first.Next = middle
+	middle.Prev = first
+	middle.Next = last
+	last.Prev = middle
+	spellGestureQueueHead_75391C = first
 
 	if got := magicEntityUnlink(middle); got != last {
 		t.Fatalf("unlink middle returned %p, want %p", got, last)
 	}
-	if magicEntityHead != first || first.Next52 != last || last.Prev56 != first {
-		t.Fatalf("middle unlink links = head %p, first.next %p, last.prev %p", magicEntityHead, first.Next52, last.Prev56)
+	if spellGestureQueueHead_75391C != first || first.Next != last || last.Prev != first {
+		t.Fatalf("middle unlink links = head %p, first.next %p, last.prev %p", spellGestureQueueHead_75391C, first.Next, last.Prev)
 	}
 
 	if got := magicEntityUnlink(first); got != last {
 		t.Fatalf("unlink head returned %p, want %p", got, last)
 	}
-	if magicEntityHead != last || last.Prev56 != nil {
-		t.Fatalf("head unlink links = head %p, last.prev %p", magicEntityHead, last.Prev56)
+	if spellGestureQueueHead_75391C != last || last.Prev != nil {
+		t.Fatalf("head unlink links = head %p, last.prev %p", spellGestureQueueHead_75391C, last.Prev)
 	}
 
-	if got := magicEntityUnlink(last); got != nil || magicEntityHead != nil {
-		t.Fatalf("unlink tail = next %p, head %p; want nil, nil", got, magicEntityHead)
+	if got := magicEntityUnlink(last); got != nil || spellGestureQueueHead_75391C != nil {
+		t.Fatalf("unlink tail = next %p, head %p; want nil, nil", got, spellGestureQueueHead_75391C)
 	}
 }

@@ -155,7 +155,7 @@ func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competi
 
 	unit.ObjFlags |= object.FlagDead
 	runtime.SetPlayerState(unit, PlayerState3)
-	update.Field47_0 = 0
+	update.BookCasting = 0
 	update.SpellCastStart = 0
 	for i := 0; i < playerDieTrapSpellCount54D2B0; i++ {
 		update.TrapSpells[i] = 0

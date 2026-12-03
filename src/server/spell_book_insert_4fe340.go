@@ -62,7 +62,7 @@ type spellBookInsertHooks4FE340[
 	loadDelayArg        func() int32
 	storeEntityUnit     func(Entity, Unit)
 	storeTargetMode     func(Entity, uint32)
-	storeField36        func(Entity, uint8)
+	storePhonemeIndex   func(Entity, uint8)
 	storeEntityFrame    func(Entity, uint32)
 	storeDelay          func(Entity, uint32)
 	loadDefinitions     func() Definitions
@@ -202,7 +202,7 @@ func spellBookInsert4FE340[
 	delay := h.loadDelayArg()
 	h.storeEntityUnit(entity, unit)
 	h.storeTargetMode(entity, uint32(targetMode))
-	h.storeField36(entity, 0)
+	h.storePhonemeIndex(entity, 0)
 	frame = h.loadFrame()
 	h.storeEntityFrame(entity, frame)
 	h.storeDelay(entity, uint32(delay))

@@ -93,7 +93,7 @@ func nox_xxx_updatePlayer_4F8100(u *server.Object) {
 			ud.Stamina += uint8(100 / s.TickRate())
 		}
 	}
-	if ud.SpellCastStart != 0 && ud.Field47_0 == 0 && (s.Frame()-ud.SpellCastStart) > spellTimeout {
+	if ud.SpellCastStart != 0 && ud.BookCasting == 0 && (s.Frame()-ud.SpellCastStart) > spellTimeout {
 		s.PlayerSpell(u) // (manual?) spell casting
 		ud.SpellCastStart = 0
 	}

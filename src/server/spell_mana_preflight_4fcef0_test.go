@@ -79,7 +79,7 @@ func (w *spellManaPreflightTestWorld4FCEF0) hooks() spellManaPreflightHooks4FCEF
 			w.record(fmt.Sprintf("class:%016x=%02x", unit, value))
 			return value
 		},
-		loadOldMana: func(unit uint64) uint16 {
+		loadCurrentMana: func(unit uint64) uint16 {
 			value := w.mana
 			w.record(fmt.Sprintf("mana:%016x=%d", unit, value))
 			return value
@@ -154,7 +154,7 @@ func TestSpellManaPreflight4FCEF0EntryGatesAndNegativeCount(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			w := newSpellManaPreflightTestWorld4FCEF0()
 			test.mutate(w)
-			if got := spellManaPreflight4FCEF0(w.hooks()); got != test.want {
+			if got := hasEnoughManaForSpells_4FCEF0(w.hooks()); got != test.want {
 				t.Fatalf("result = %d, want canonical %d", got, test.want)
 			}
 			if !reflect.DeepEqual(w.events, test.events) {
@@ -172,7 +172,7 @@ func TestSpellManaPreflight4FCEF0CostDispatchAndBoundaries(t *testing.T) {
 	w.ordinaryCosts = map[int32]int32{74: 10, 115: 40}
 	w.summonCosts = map[int32]int32{75: 20, 114: 30}
 
-	if got := spellManaPreflight4FCEF0(w.hooks()); got != 1 {
+	if got := hasEnoughManaForSpells_4FCEF0(w.hooks()); got != 1 {
 		t.Fatalf("result = %d, want canonical 1", got)
 	}
 	want := []string{
@@ -196,7 +196,7 @@ func TestSpellManaPreflight4FCEF0StopsAtFirstInsufficientCost(t *testing.T) {
 	w.ordinaryCosts[74] = 11
 	w.summonCosts[75] = 1
 
-	if got := spellManaPreflight4FCEF0(w.hooks()); got != 0 {
+	if got := hasEnoughManaForSpells_4FCEF0(w.hooks()); got != 0 {
 		t.Fatalf("result = %d, want canonical 0", got)
 	}
 	wantTail := []string{"spell:0000000200005678[0]=74", "ordinary:74:2=11"}
@@ -214,7 +214,7 @@ func TestSpellManaPreflight4FCEF0UsesSignedWrappingRemainder(t *testing.T) {
 
 	// 1 - INT32_MIN wraps to -2147483647. The following zero cost is then
 	// signed-greater than the remaining value and must fail.
-	if got := spellManaPreflight4FCEF0(w.hooks()); got != 0 {
+	if got := hasEnoughManaForSpells_4FCEF0(w.hooks()); got != 0 {
 		t.Fatalf("result = %d, want canonical 0 after signed wrap", got)
 	}
 	wantTail := []string{
@@ -232,7 +232,7 @@ func TestSpellManaPreflight4FCEF0HasNoFiveSpellCapAndLoadsEntriesLive(t *testing
 	w.spells = map[int32]int32{0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6}
 	w.after["spell:0000000200005678[0]=1"] = func() { w.spells[5] = 115 }
 
-	if got := spellManaPreflight4FCEF0(w.hooks()); got != 1 {
+	if got := hasEnoughManaForSpells_4FCEF0(w.hooks()); got != 1 {
 		t.Fatalf("result = %d, want canonical 1", got)
 	}
 	wantTail := []string{"spell:0000000200005678[5]=115", "ordinary:115:2=0"}
@@ -260,7 +260,7 @@ func TestSpellManaPreflight4FCEF0AllFaultPrefixes(t *testing.T) {
 			var recovered any
 			func() {
 				defer func() { recovered = recover() }()
-				spellManaPreflight4FCEF0(w.hooks())
+				hasEnoughManaForSpells_4FCEF0(w.hooks())
 			}()
 			if recovered != allEvents[faultAt-1] {
 				t.Fatalf("recovered = %#v, want %q", recovered, allEvents[faultAt-1])
@@ -288,9 +288,9 @@ func TestSpellManaPreflightNative4FCEF0PreservesPointersAndWalksSixEntries(t *te
 	}
 
 	var gotIDs []int32
-	got := spellManaPreflightNative4FCEF0(unit, &sequence[0], int32(len(sequence)), spellManaPreflightNativeDeps4FCEF0{
+	got := hasEnoughManaForSpellsNative_4FCEF0(unit, &sequence[0], int32(len(sequence)), spellManaPreflightNativeDeps4FCEF0{
 		loadGodMode: func() int32 { return 0 },
-		loadOldMana: func(got *Object) uint16 {
+		loadCurrentMana: func(got *Object) uint16 {
 			if got != unit {
 				t.Fatalf("mana unit = %p, want %p", got, unit)
 			}
@@ -335,20 +335,20 @@ func TestSpellManaPreflight4FCEF0ProductionBinding(t *testing.T) {
 	s := new(Server)
 	unit := new(Object)
 	sequence := [1]int32{0}
-	if got := s.SpellManaPreflight4FCEF0(unit, &sequence[0], 1); got != 1 {
+	if got := s.HasEnoughManaForSpells_4FCEF0(unit, &sequence[0], 1); got != 1 {
 		t.Fatalf("ordinary zero-cost result = %d, want 1", got)
 	}
-	if got := s.SpellManaPreflight4FCEF0(unit, &sequence[0], math.MinInt32); got != 1 {
+	if got := s.HasEnoughManaForSpells_4FCEF0(unit, &sequence[0], math.MinInt32); got != 1 {
 		t.Fatalf("negative-count result = %d, want 1", got)
 	}
-	if got := s.SpellManaPreflight4FCEF0(unit, &sequence[0], 0); got != 0 {
+	if got := s.HasEnoughManaForSpells_4FCEF0(unit, &sequence[0], 0); got != 0 {
 		t.Fatalf("zero-count result = %d, want 0", got)
 	}
-	if got := s.SpellManaPreflight4FCEF0(unit, nil, 1); got != 0 {
+	if got := s.HasEnoughManaForSpells_4FCEF0(unit, nil, 1); got != 0 {
 		t.Fatalf("nil-sequence result = %d, want 0", got)
 	}
 	unit.ObjClass = object.ClassMonster
-	if got := s.SpellManaPreflight4FCEF0(unit, &sequence[0], 1); got != 1 {
+	if got := s.HasEnoughManaForSpells_4FCEF0(unit, &sequence[0], 1); got != 1 {
 		t.Fatalf("monster result = %d, want 1", got)
 	}
 }

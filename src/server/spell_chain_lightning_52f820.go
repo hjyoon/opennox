@@ -235,7 +235,7 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 		return 1
 	}
 	frame := rt.Frame()
-	if uint8(caster.ObjClass)&4 != 0 && UnitGetOldMana4EEC80(caster) == 0 {
+	if uint8(caster.ObjClass)&4 != 0 && UnitCurrentMana_4EEC80(caster) == 0 {
 		return 1
 	}
 	if frame-record.Frame60 > 2 && caster.HealthData != nil && frame-caster.Frame134 <= 1 {
@@ -305,7 +305,7 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 		} else {
 			rt.SetPlayerState(caster, 10)
 			rt.ManaSub(caster, 1)
-			if UnitGetOldMana4EEC80(caster) == 0 {
+			if UnitCurrentMana_4EEC80(caster) == 0 {
 				return 1
 			}
 		}

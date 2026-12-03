@@ -87,7 +87,7 @@ func TestPlayerDieNative54D2B0QuestRetainsEntryUpdateAndReloadsCommonPlayers(t *
 	mana := &Player{PlayerUnit: unit, ProtUnitManaCur: 0xabcdef12, Field3600: 8}
 	abs := &Player{PlayerUnit: unit, Field3600: 12}
 	final := &Player{PlayerUnit: unit, field4660: 21, field4692: 0x80}
-	live := &PlayerUpdateData{Player: final, ManaCur: 59, ExtraLives: 99, Field47_0: 3, SpellCastStart: 17}
+	live := &PlayerUpdateData{Player: final, ManaCur: 59, ExtraLives: 99, BookCasting: 3, SpellCastStart: 17}
 	var events []string
 	r := playerDieQuestRuntimeTest54D2B0(t, &events)
 	r.PrepareAnkhType = func() { entry.Player = female; unit.UpdateData = unsafe.Pointer(live) }
@@ -115,7 +115,7 @@ func TestPlayerDieNative54D2B0QuestRetainsEntryUpdateAndReloadsCommonPlayers(t *
 	if len(events) == 0 || events[0] != "audio:"+string(rune(playerDieFemaleSound54D2B0)) || first.Field3600 != 44 || mana.Field3600 != 8 || abs.Field3600 != 0 {
 		t.Fatalf("fresh common players = %v/%d/%d/%d", events, first.Field3600, mana.Field3600, abs.Field3600)
 	}
-	if entry.ExtraLives != 2 || entry.Trade70 != nil || live.ExtraLives != 99 || final.field4660 != 22 || final.field4692 != 0x82 || live.Field47_0 != 3 || live.SpellCastStart != 17 {
+	if entry.ExtraLives != 2 || entry.Trade70 != nil || live.ExtraLives != 99 || final.field4660 != 22 || final.field4692 != 0x82 || live.BookCasting != 3 || live.SpellCastStart != 17 {
 		t.Fatalf("entry/fresh-helper updates = %+v/%+v player=%+v", entry, live, final)
 	}
 }

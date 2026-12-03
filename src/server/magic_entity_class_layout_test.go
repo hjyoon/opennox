@@ -29,22 +29,22 @@ func TestMagicEntityClassNativeLayout(t *testing.T) {
 	}
 	got := layout{
 		size:         unsafe.Sizeof(MagicEntityClass{}),
-		object:       unsafe.Offsetof(MagicEntityClass{}.Obj4),
-		spells:       unsafe.Offsetof(MagicEntityClass{}.Spells8),
-		spellIndex:   unsafe.Offsetof(MagicEntityClass{}.SpellInd28),
-		trap:         unsafe.Offsetof(MagicEntityClass{}.Field29),
-		phonemeRoot:  unsafe.Offsetof(MagicEntityClass{}.Field32),
-		phonemeIndex: unsafe.Offsetof(MagicEntityClass{}.Field36),
-		frame:        unsafe.Offsetof(MagicEntityClass{}.Frame40),
-		delay:        unsafe.Offsetof(MagicEntityClass{}.Field44),
-		targetMode:   unsafe.Offsetof(MagicEntityClass{}.Field48),
-		next:         unsafe.Offsetof(MagicEntityClass{}.Next52),
-		prev:         unsafe.Offsetof(MagicEntityClass{}.Prev56),
+		object:       unsafe.Offsetof(MagicEntityClass{}.Caster),
+		spells:       unsafe.Offsetof(MagicEntityClass{}.SpellIDs),
+		spellIndex:   unsafe.Offsetof(MagicEntityClass{}.SpellIndex),
+		trap:         unsafe.Offsetof(MagicEntityClass{}.GlyphMode),
+		phonemeRoot:  unsafe.Offsetof(MagicEntityClass{}.PhonemeNode),
+		phonemeIndex: unsafe.Offsetof(MagicEntityClass{}.PhonemeIndex),
+		frame:        unsafe.Offsetof(MagicEntityClass{}.NextGestureFrame),
+		delay:        unsafe.Offsetof(MagicEntityClass{}.GestureDelay),
+		targetMode:   unsafe.Offsetof(MagicEntityClass{}.TargetMode),
+		next:         unsafe.Offsetof(MagicEntityClass{}.Next),
+		prev:         unsafe.Offsetof(MagicEntityClass{}.Prev),
 	}
 	if got != want {
 		t.Fatalf("MagicEntityClass layout = %+v, want %+v", got, want)
 	}
-	if got := unsafe.Sizeof(MagicEntityClass{}.Spells8[0]); got != 4 {
+	if got := unsafe.Sizeof(MagicEntityClass{}.SpellIDs[0]); got != 4 {
 		t.Fatalf("spell ID width = %d, want 4", got)
 	}
 }

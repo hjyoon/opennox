@@ -12,62 +12,62 @@ type spellManaPreflightHooks4FCEF0[Unit, Sequence comparable] struct {
 	loadCountArg    func() int32
 	loadGodMode     func() int32
 	loadClassLow    func(Unit) uint8
-	loadOldMana     func(Unit) uint16
+	loadCurrentMana func(Unit) uint16
 	loadSpell       func(Sequence, int32) int32
 	summonCost      func(int32, Unit) int32
 	spellManaCost   func(int32, int32) int32
 }
 
-// spellManaPreflight4FCEF0 preserves GAME.EXE 004FCEF0's gate, callback,
+// hasEnoughManaForSpells_4FCEF0 preserves GAME.EXE 004FCEF0's gate, callback,
 // and signed-arithmetic order without imposing PE32 pointer width on either
-// pointer-bearing argument. A zero count fails before any engine or object
-// observation, while a negative count deliberately reads current mana and
-// then succeeds without touching the sequence. Positive counts have no
-// built-in five-spell limit: callers own the readable sequence extent.
-func spellManaPreflight4FCEF0[Unit, Sequence comparable](
+// pointer-bearing argument. A zero spell count fails before any engine or object
+// observation. A negative count reads current mana and then succeeds before
+// looking at the spell IDs. For a positive count, the caller supplies the
+// readable extent of the spell sequence.
+func hasEnoughManaForSpells_4FCEF0[Unit, Sequence comparable](
 	hooks spellManaPreflightHooks4FCEF0[Unit, Sequence],
 ) int32 {
-	unit := hooks.loadUnitArg()
+	caster := hooks.loadUnitArg()
 	var nilUnit Unit
-	if unit == nilUnit {
+	if caster == nilUnit {
 		return 0
 	}
 
-	sequence := hooks.loadSequenceArg()
+	spellIDs := hooks.loadSequenceArg()
 	var nilSequence Sequence
-	if sequence == nilSequence {
+	if spellIDs == nilSequence {
 		return 0
 	}
 
-	count := hooks.loadCountArg()
-	if count == 0 {
+	spellCount := hooks.loadCountArg()
+	if spellCount == 0 {
 		return 0
 	}
 	if hooks.loadGodMode() != 0 {
 		return 1
 	}
-	if hooks.loadClassLow(unit)&spellManaPreflightMonsterClass4FCEF0 != 0 {
+	if hooks.loadClassLow(caster)&spellManaPreflightMonsterClass4FCEF0 != 0 {
 		return 1
 	}
 
-	remaining := int32(hooks.loadOldMana(unit))
-	if count < 0 {
+	remainingMana := int32(hooks.loadCurrentMana(caster))
+	if spellCount < 0 {
 		return 1
 	}
 
 	for index := int32(0); ; index++ {
-		spellID := hooks.loadSpell(sequence, index)
-		var cost int32
+		spellID := hooks.loadSpell(spellIDs, index)
+		var manaCost int32
 		if spellID >= spellManaPreflightSummonFirst4FCEF0 && spellID <= spellManaPreflightSummonLast4FCEF0 {
-			cost = hooks.summonCost(spellID, unit)
+			manaCost = hooks.summonCost(spellID, caster)
 		} else {
-			cost = hooks.spellManaCost(spellID, 2)
+			manaCost = hooks.spellManaCost(spellID, 2)
 		}
-		if cost > remaining {
+		if manaCost > remainingMana {
 			return 0
 		}
-		remaining = int32(uint32(remaining) - uint32(cost))
-		if index+1 >= count {
+		remainingMana = int32(uint32(remainingMana) - uint32(manaCost))
+		if index+1 >= spellCount {
 			return 1
 		}
 	}

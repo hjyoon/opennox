@@ -2,13 +2,16 @@ package legacy
 
 import "github.com/opennox/opennox/v1/server"
 
-func unitGetOldManaCall4EEC80(unit *server.Object) uint16 {
-	return server.UnitGetOldMana4EEC80(unit)
+func unitCurrentManaCall_4EEC80(unit *server.Object) uint16 {
+	return server.UnitCurrentMana_4EEC80(unit)
 }
 
-// Nox_xxx_unitGetOldMana_4EEC80 exposes the native Go path to Go-owned
-// callers without a CGo round trip. The historical name refers to the live
-// current-mana word in the original Player update data.
+// UnitCurrentMana_4EEC80 reads the original current-mana word through Go.
+func UnitCurrentMana_4EEC80(unit *server.Object) uint16 {
+	return unitCurrentManaCall_4EEC80(unit)
+}
+
+// Deprecated: Use UnitCurrentMana_4EEC80.
 func Nox_xxx_unitGetOldMana_4EEC80(unit *server.Object) uint16 {
-	return unitGetOldManaCall4EEC80(unit)
+	return UnitCurrentMana_4EEC80(unit)
 }

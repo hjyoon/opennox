@@ -90,7 +90,7 @@ type PlayerUpdateData struct {
 	CustomWaypointRead  uint8              // 45, 181
 	Field45_2           uint16             // 45, 182
 	SpellPhonemeLeaf    *PhonemeLeaf       // 46, 184
-	Field47_0           uint8              // 47, 188
+	BookCasting         uint8              // PE32 offset 188. Set during a queued book cast.
 	Field47_1           uint8              // 47, 189
 	Field47_2           uint16             // 47, 190
 	TrapSpells          [5]uint32          // 48, 192
@@ -163,7 +163,7 @@ func (obj *Object) PlayerSpellPhoneme(ph spell.Phoneme, aud sound.ID, resetTimer
 	}
 	ud.SpellPhonemeLeaf = ud.SpellPhonemeLeaf.Next(ph)
 	s.Audio.EventObj(aud, obj, 0, 0)
-	ud.Field47_0 = 0
+	ud.BookCasting = 0
 }
 
 func (obj *Object) PlayerActionPhoneme(cc player.CtrlCode, resetTimer bool) {

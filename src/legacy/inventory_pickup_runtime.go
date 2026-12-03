@@ -169,8 +169,8 @@ func selectPickedUpWeaponAndShield(code, typeID uint32) {
 		return
 	}
 	current := inventoryCurrentHandCodes()
-	shield := current[inventoryShieldHand]
-	if current[inventoryWeaponHand] == 0 || shield == 0 || !inventoryAlternateWeaponAllowed(typeID) {
+	equippedShield := current[inventoryShieldHand]
+	if current[inventoryWeaponHand] == 0 || equippedShield == 0 || !inventoryAlternateWeaponAllowed(typeID) {
 		return
 	}
 	cell, index := findInventoryCode(code)
@@ -180,7 +180,9 @@ func selectPickedUpWeaponAndShield(code, typeID uint32) {
 	if savedAlternateWeaponCell() != cell || index != 0 {
 		selectInventoryAlternateWeapon(cell, index)
 	}
-	selectInventoryAlternateShield(shield)
+	if inventoryAlternateHands.shield == 0 {
+		selectInventoryAlternateShield(equippedShield)
+	}
 }
 
 func setInventoryPickupPosition(column, row int32) {

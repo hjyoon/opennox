@@ -173,7 +173,6 @@ type Server struct {
 	updateFunc2 func() bool
 
 	CurrentMapXxx    func() string
-	CurrentMapYyy    func() string
 	NetSendPacketXxx func(recipient int, buf []byte, relatedObject *Object, removeIfDisconnected, sequenceEnabled int) int // Nox_xxx_netSendPacket_4E5030
 	ClientConn       func() *netstr.Client
 	ObjectByNetCode  func(code int) *Object

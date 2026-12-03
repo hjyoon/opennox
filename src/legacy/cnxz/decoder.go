@@ -73,31 +73,13 @@ func DecompressFile(src, dst string) (retErr error) {
 	if _, err = io.ReadFull(r, hdr[:]); err != nil {
 		return err
 	}
-	decodedSize := uint64(binary.LittleEndian.Uint32(hdr[:]))
-	if decodedSize > maxInt {
-		return fmt.Errorf("NXZ decoded size %d exceeds this architecture's int limit", decodedSize)
-	}
-
 	compressed := make([]byte, int(compressedSize))
 	if _, err = io.ReadFull(r, compressed); err != nil {
 		return err
 	}
-	decoded := make([]byte, int(decodedSize))
-	dec := newNXZDecoder(compressed)
-	written := 0
-	for written < len(decoded) {
-		sourceBefore := len(dec.src)
-		n, err := dec.decodeChunk(decoded[written:])
-		if err != nil {
-			return err
-		}
-		written += n
-		if n == 0 && len(dec.src) == sourceBefore {
-			return errors.New("NXZ decoder made no progress")
-		}
-	}
-	if written != len(decoded) {
-		return fmt.Errorf("NXZ decoded size mismatch: got %d, want %d", written, len(decoded))
+	decoded, err := decodeStream(compressed, binary.LittleEndian.Uint32(hdr[:]))
+	if err != nil {
+		return err
 	}
 
 	w, err := ifs.Create(dst)
@@ -111,6 +93,38 @@ func DecompressFile(src, dst string) (retErr error) {
 	}()
 	_, err = w.Write(decoded)
 	return err
+}
+
+// Decode decodes a complete NXZ file held in memory.
+func Decode(data []byte) ([]byte, error) {
+	if len(data) < 4 {
+		return nil, fmt.Errorf("NXZ input is too short: %d bytes", len(data))
+	}
+	return decodeStream(data[4:], binary.LittleEndian.Uint32(data[:4]))
+}
+
+func decodeStream(compressed []byte, decodedSize uint32) ([]byte, error) {
+	if uint64(decodedSize) > uint64(^uint(0)>>1) {
+		return nil, fmt.Errorf("NXZ decoded size %d exceeds this architecture's int limit", decodedSize)
+	}
+	decoded := make([]byte, int(decodedSize))
+	dec := newNXZDecoder(compressed)
+	written := 0
+	for written < len(decoded) {
+		sourceBefore := len(dec.src)
+		n, err := dec.decodeChunk(decoded[written:])
+		if err != nil {
+			return nil, err
+		}
+		written += n
+		if n == 0 && len(dec.src) == sourceBefore {
+			return nil, errors.New("NXZ decoder made no progress")
+		}
+	}
+	if written != len(decoded) {
+		return nil, fmt.Errorf("NXZ decoded size mismatch: got %d, want %d", written, len(decoded))
+	}
+	return decoded, nil
 }
 
 type nxzDecoder struct {

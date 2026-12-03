@@ -69,7 +69,6 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 	}
 	s.Server.ExtServer = unsafe.Pointer(s)
 	s.Server.CurrentMapXxx = s.nox_server_currentMapGetFilename_409B30
-	s.Server.CurrentMapYyy = legacy.Nox_xxx_mapGetMapName_409B40
 	s.NetSendPacketXxx = legacy.Nox_xxx_netSendPacket_4E5030
 	s.NetStr.OnDiscover = nox_xxx_servNetInitialPackets_552A80_discover
 	s.NetStr.OnExtPacket = MixRecvFromReplacer
@@ -906,6 +905,7 @@ func (s *Server) nox_server_loadMapFile_4CF5F0(mname string, noCrypt bool) error
 		}
 	}
 	alloc.StrCopy(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 1523080)), 1024), mname)
+	s.MapSend.SetMapFile(fname)
 	return nil
 }
 

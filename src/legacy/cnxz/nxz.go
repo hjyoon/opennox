@@ -1,6 +1,7 @@
 package cnxz
 
 import (
+	"bytes"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -136,13 +137,28 @@ func CompressFile(src, dst string) (retErr error) {
 			retErr = err
 		}
 	}()
+	return encodeStream(w, r, uint32(fi.Size()))
+}
 
+// Encode returns a complete NXZ file for the given bytes.
+func Encode(data []byte) ([]byte, error) {
+	if uint64(len(data)) > math.MaxUint32 {
+		return nil, fmt.Errorf("NXZ input size %d is outside the uint32 format limit", len(data))
+	}
+	var out bytes.Buffer
+	if err := encodeStream(&out, bytes.NewReader(data), uint32(len(data))); err != nil {
+		return nil, err
+	}
+	return out.Bytes(), nil
+}
+
+func encodeStream(dst io.Writer, src io.Reader, size uint32) error {
 	var hdr [4]byte
-	binary.LittleEndian.PutUint32(hdr[:], uint32(fi.Size()))
-	if _, err = w.Write(hdr[:]); err != nil {
+	binary.LittleEndian.PutUint32(hdr[:], size)
+	if _, err := dst.Write(hdr[:]); err != nil {
 		return err
 	}
-	return writeLiteralStream(w, r)
+	return writeLiteralStream(dst, src)
 }
 
 func writeLiteralStream(dst io.Writer, src io.Reader) error {

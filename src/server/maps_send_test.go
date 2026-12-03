@@ -1,0 +1,74 @@
+package server
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/opennox/opennox/v1/legacy/cnxz"
+)
+
+func TestMapSendDataMatchesLoadedMap(t *testing.T) {
+	mapData := []byte("the current map")
+	matching, err := cnxz.Encode(mapData)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stale, err := cnxz.Encode([]byte("an old map file"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name string
+		nxz  []byte
+	}{
+		{name: "matching archive", nxz: matching},
+		{name: "stale archive with the same decoded size", nxz: stale},
+		{name: "truncated archive", nxz: matching[:4]},
+		{name: "missing archive"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			mapPath := filepath.Join(dir, "arena.map")
+			nxzPath := filepath.Join(dir, "arena.nxz")
+			if err := os.WriteFile(mapPath, mapData, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if tc.nxz != nil {
+				if err := os.WriteFile(nxzPath, tc.nxz, 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			data, err := mapSendData(mapPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			decoded, err := cnxz.Decode(data)
+			if err != nil || !bytes.Equal(decoded, mapData) {
+				t.Fatalf("served map = %q, want %q, error = %v", decoded, mapData, err)
+			}
+			if tc.nxz != nil {
+				cached, err := os.ReadFile(nxzPath)
+				if err != nil || !bytes.Equal(cached, tc.nxz) {
+					t.Fatalf("source archive changed, error = %v", err)
+				}
+			}
+		})
+	}
+}
+
+func TestMapSendKeepsActiveTransferWhenMapChanges(t *testing.T) {
+	s := &serverMapSend{mapName: "previous.map", currentData: []byte("previous map data")}
+	s.StartSendShared(0)
+	s.SetMapFile("current.map")
+	s.mapName, s.currentData = "current.map", []byte("current map data")
+	s.StartSendShared(1)
+	first, second := s.players[0], s.players[1]
+	if !first.Active || first.MapName != "previous.map" || string(first.Data) != "previous map data" {
+		t.Fatalf("active transfer changed: %+v", first)
+	}
+	if !second.Active || second.MapName != "current.map" || string(second.Data) != "current map data" {
+		t.Fatalf("new transfer has wrong map: %+v", second)
+	}
+}

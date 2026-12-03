@@ -52,6 +52,10 @@ func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h int, 
 	thumbDraw.Window = win
 	thumbDraw.Style = StylePushButton | (draw.Style & StyleMouseTrack)
 	thumbDraw.SetText("")
+	if !status.Has(StatusImage) {
+		// The track's line color fills the thumb, and its background outlines it.
+		thumbDraw.BgColorVal, thumbDraw.EnColorVal = draw.EnColorVal, draw.BgColorVal
+	}
 	thumbStatus := ((status | StatusTabStop) &^ StatusHidden) | StatusEnabled | StatusDraggable
 	thumbW, thumbH := 10, h
 	if draw.Style.IsVertSlider() {
@@ -338,19 +342,24 @@ func sliderDraw(win *Window, draw *WindowData) int {
 		}
 		return 1
 	}
-	bg := draw.BackgroundColor()
+	bg, track := draw.BackgroundColor(), draw.EnabledColor()
+	vertical := sliderVertical(win)
 	if !win.Flags.IsEnabled() {
 		bg = draw.DisabledColor()
+	} else if draw.Field0&0x2 != 0 {
+		border := draw.HighlightColor()
+		if _, _, _, a := border.RGBA(); a != 0 {
+			r.DrawBorder(pos.X, pos.Y, w, h, border)
+		}
+		if vertical {
+			track = draw.SelectedColor()
+		}
 	}
 	if _, _, _, a := bg.RGBA(); a != 0 {
 		r.DrawRectFilledOpaque(pos.X+1, pos.Y+1, max(w-2, 0), max(h-2, 0), bg)
 	}
-	track := draw.EnabledColor()
-	if draw.Field0&0x2 != 0 {
-		track = draw.HighlightColor()
-	}
 	if _, _, _, a := track.RGBA(); a != 0 {
-		if sliderVertical(win) {
+		if vertical {
 			x := pos.X + w/2
 			r.DrawRectFilledOpaque(x-1, pos.Y+4, 3, max(h-8, 0), track)
 		} else {

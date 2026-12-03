@@ -1,0 +1,50 @@
+{{define "root"}}
+{{template "header" .}}
+
+<div class="server">
+    <h3>{{.Info.Name}}</h3>
+    <table summary="server details">
+        <tr><td>Current Map</td><td>{{.Info.Map}} ({{.Info.Mode}})</td></tr>
+        <tr><td>Player Count</td><td>{{.Info.PlayerInfo.Cur}} / {{.Info.PlayerInfo.Max}}</td></tr>
+    </table><br />
+</div>
+
+{{with .Info.PlayerInfo.List}}
+<div class="players">
+    <h3>Players:</h3>
+    <table summary="player list">
+        {{range .}}
+        <tr><td class="name">{{.Name}}</td><td class="player {{.Class}}">{{.Class}}</td></tr>
+        {{end}}
+    </table><br />
+</div>
+{{end}}
+
+{{if or .Opts.AllowMapChange .Opts.AllowCommands}}
+<div class="control">
+    <h3>Control</h3>
+    {{if .CanChangeMap}}
+    <form action="/map/" method="POST">
+        <label>Change Map</label>
+        <select name="data">
+            {{range .Maps}}
+            <option value="{{.Name}}" {{if eq $.Info.Map .Name}}selected{{end}}>{{.Name}}</option>
+            {{end}}
+        </select>
+        <input type="submit" value="Submit" />
+    </form><br />
+    {{else if .Opts.AllowMapChange}}
+    <b class="warning">Map change only allowed when the server is empty.</b><br />
+    {{end}}
+    {{if .Opts.AllowCommands}}
+    <form action="/cmd/" method="POST">
+        <label>Command</label>
+        <input type="text" name="data" />
+        <input type="submit" value="Submit" />
+    </form><br />
+    {{end}}
+</div>
+{{end}}
+
+{{template "footer" .}}
+{{end}}

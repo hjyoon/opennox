@@ -72,8 +72,7 @@ func playerDamageGreatSwordMissileBlock4E17B0(
 		if cached.state == nil || (r.playerPrefix == nil && (target.UpdateData == nil || target.UpdateDataPlayer().Player == nil)) {
 			return reject("GreatSword live player lacks cached player update")
 		}
-		state := *cached.state
-		if state != PlayerState13 && state != PlayerState18 && state != PlayerState19 && state != PlayerState20 {
+		if !playerDamageGreatSwordReady4E17B0(*cached.state, r.Melee) {
 			return false, false, false
 		}
 		if r.playerPrefix == nil && target.UpdateDataPlayer().Player.ObserveTarget() != nil {

@@ -19,9 +19,7 @@ func playerDamageArmedExplosionGreatSword4E17B0(
 		if cachedState == nil {
 			return reject("missing armed EXPLOSION GreatSword cached state")
 		}
-		switch *cachedState {
-		case PlayerState13, PlayerState18, PlayerState19, PlayerState20:
-		default:
+		if !playerDamageGreatSwordReady4E17B0(*cachedState, r.Melee) {
 			return false, false, false
 		}
 	} else {

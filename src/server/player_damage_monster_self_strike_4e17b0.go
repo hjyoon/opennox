@@ -25,7 +25,7 @@ func playerDamageMonsterSelfBladeBlock4E17B0(target, source, weapon *Object, cac
 	mask, sound := uint32(0), 0
 	state := *cached.state
 	if cached.weaponFlags&0x400 != 0 {
-		if state != PlayerState13 && state != PlayerState18 && state != PlayerState19 && state != PlayerState20 {
+		if !playerDamageGreatSwordReady4E17B0(state, r.Melee) {
 			return false, false, false
 		}
 		mask, sound = 0x400, 890

@@ -497,7 +497,10 @@ func TestPlayerDamageMeleeNative4E17B0BlockAdmission(t *testing.T) {
 		{"staff sword block 19", PlayerState19, 0x8000, 0, object.DamageBlade, true, false, false, false, 0},
 		{"staff sword block 20", PlayerState20, 0x8000, 0, object.DamageBlade, true, false, false, false, 0},
 		{"staff walking option off", PlayerState0, 0x8000, 0, object.DamageBlade, true, false, false, false, 0},
-		{"staff walking option on", PlayerState0, 0x8000, 0, object.DamageBlade, true, false, true, false, 894},
+		{"staff walking option on", PlayerState0, 0x8000, 0, object.DamageBlade, true, false, true, false, 0},
+		{"sword walking option off", PlayerState0, 0x400, 0, object.DamageBlade, true, false, false, false, 0},
+		{"sword walking option on", PlayerState0, 0x400, 0, object.DamageBlade, true, false, true, false, 890},
+		{"sword walking rear", PlayerState0, 0x400, 0, object.DamageBlade, false, false, true, false, 0},
 		{"sword attacking", PlayerState1, 0x400, 0, object.DamageBlade, true, false, false, false, 0},
 		{"sword crush", PlayerState13, 0x400, 0, object.DamageCrush, true, false, false, false, 0},
 		{"rear shield", PlayerState16, 0, 0x1000000, object.DamageBlade, false, false, false, false, 0},
@@ -519,7 +522,7 @@ func TestPlayerDamageMeleeNative4E17B0BlockAdmission(t *testing.T) {
 			r.BlockDirection = func(*Object, types.Pointf) bool { return tc.front }
 			r.BlockSourceExcluded = func(*Object) bool { return tc.excluded }
 			r.BerserkShieldBlock = func(*Object) bool { return tc.berserk }
-			r.Melee.StaffWalkingBlock = func() bool { return tc.walking }
+			r.Melee.GreatSwordWalkingBlock = func() bool { return tc.walking }
 			r.BlockDamagePercent = func() float64 { return 0.2 }
 			r.PlayerSetState = func(o *Object, state PlayerState) bool { o.UpdateDataPlayer().State = state; return true }
 			r.Melee.RandomInt = func(int, int) int { return 18 }

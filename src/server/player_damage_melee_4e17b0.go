@@ -12,12 +12,12 @@ import (
 // PlayerDamageMeleeRuntime4E17B0 supplies the extra services used by ordinary
 // melee defenses. This is a Go callback bundle, not a persisted PE32 layout.
 type PlayerDamageMeleeRuntime4E17B0 struct {
-	RandomInt             func(int, int) int
-	StaffWalkingBlock     func() bool
-	MonsterBlockAction    func(*Object)
-	MonsterPopBlockAction func(*Object)
-	CanDamageBlockWeapon  func(*Object) bool
-	DamageBlockWeapon     func(*Object, *Object, *Object, *Object, float32, object.DamageType) bool
+	RandomInt              func(int, int) int
+	GreatSwordWalkingBlock func() bool
+	MonsterBlockAction     func(*Object)
+	MonsterPopBlockAction  func(*Object)
+	CanDamageBlockWeapon   func(*Object) bool
+	DamageBlockWeapon      func(*Object, *Object, *Object, *Object, float32, object.DamageType) bool
 }
 
 // playerDamageMeleeShape4E17B0 identifies the ordinary armed/unarmed unit
@@ -65,6 +65,17 @@ type playerDamageMeleeBlock4E17B0 struct {
 	weapon bool
 }
 
+func playerDamageGreatSwordReady4E17B0(state PlayerState, melee PlayerDamageMeleeRuntime4E17B0) bool {
+	switch state {
+	case PlayerState13, PlayerState18, PlayerState19, PlayerState20:
+		return true
+	case PlayerState0:
+		return melee.GreatSwordWalkingBlock != nil && melee.GreatSwordWalkingBlock()
+	default:
+		return false
+	}
+}
+
 func playerDamageMeleeBlockPlan4E17B0(
 	target, source, weapon *Object,
 	typ object.DamageType,
@@ -88,12 +99,12 @@ func playerDamageMeleeBlockPlan4E17B0(
 	if r.BlockSourceExcluded(attack) || !r.BlockDirection(target, attack.PrevPos) {
 		return plan, ""
 	}
-	ready := state == PlayerState13 || state == PlayerState18 || state == PlayerState19 || state == PlayerState20
-	if !player {
-		ready = playerDamageMonsterBlockReady534340(target)
-	}
 	mask := uint32(2)
 	if !shield && weaponFlags&0x400 != 0 && typ == object.DamageBlade {
+		ready := player && playerDamageGreatSwordReady4E17B0(state, r.Melee)
+		if !player {
+			ready = playerDamageMonsterBlockReady534340(target)
+		}
 		if !ready {
 			return plan, ""
 		}
@@ -106,16 +117,9 @@ func playerDamageMeleeBlockPlan4E17B0(
 			shield = r.BerserkShieldBlock(target)
 		}
 		if !shield && weaponFlags&0x7ff8000 != 0 && typ == object.DamageBlade {
-			if player {
-				// 004E1D35..004E1D40 accepts idle or an existing staff
-				// block, not the GreatSword's three block animations.
-				ready = state == PlayerState13 || state == PlayerState21
-				if state == PlayerState0 {
-					if r.Melee.StaffWalkingBlock == nil {
-						return plan, "missing walking staff block service"
-					}
-					ready = r.Melee.StaffWalkingBlock()
-				}
+			ready := player && (state == PlayerState13 || state == PlayerState21)
+			if !player {
+				ready = playerDamageMonsterBlockReady534340(target)
 			}
 			if !ready {
 				return plan, ""

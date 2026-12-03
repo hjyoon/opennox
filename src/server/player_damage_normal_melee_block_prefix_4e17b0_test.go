@@ -95,6 +95,10 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 			cases = append(cases,
 				blockCase{"repeated", PlayerState21, true, false, false, true},
 				blockCase{"walking off", PlayerState0, true, false, false, false},
+				blockCase{"walking on", PlayerState0, true, false, true, false})
+		} else {
+			cases = append(cases,
+				blockCase{"walking off", PlayerState0, true, false, false, false},
 				blockCase{"walking on", PlayerState0, true, false, true, true})
 		}
 		for _, damage := range []int32{5, 0, -5} {
@@ -136,7 +140,7 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 						events = append(events, "berserk")
 						return tc.option
 					}
-					r.Melee.StaffWalkingBlock = func() bool { events = append(events, "walking"); return tc.option }
+					r.Melee.GreatSwordWalkingBlock = func() bool { events = append(events, "walking"); return tc.option }
 					r.Audio = func(id int, v *Object) {
 						want := 878
 						if defense == "GreatSword" {
@@ -218,7 +222,7 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 						if tc.front && defense == "shield" && tc.state == PlayerState1 {
 							want = append(want, "berserk")
 						}
-						if tc.front && defense == "staff" && tc.state == PlayerState0 {
+						if tc.front && defense == "GreatSword" && tc.state == PlayerState0 {
 							want = append(want, "walking")
 						}
 					}

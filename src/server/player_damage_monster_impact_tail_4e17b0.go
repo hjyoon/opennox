@@ -30,7 +30,7 @@ func playerDamageMonsterImpactBlock4E17B0(
 		((player && state == PlayerState16) || (!player && target.MonsterActionGet50A020() == ai.ACTION_BLOCK_ATTACK))
 	mask, sound := uint32(2), 878
 	if !shield && cached.weaponFlags&0x400 != 0 {
-		ready := player && (state == PlayerState13 || state == PlayerState18 || state == PlayerState19 || state == PlayerState20)
+		ready := player && playerDamageGreatSwordReady4E17B0(state, r.Melee)
 		if !player {
 			ready = playerDamageMonsterBlockReady534340(target)
 		}
@@ -47,12 +47,6 @@ func playerDamageMonsterImpactBlock4E17B0(
 		}
 		if !shield && cached.weaponFlags&0x7ff8000 != 0 {
 			ready := player && (state == PlayerState13 || state == PlayerState18 || state == PlayerState19 || state == PlayerState20)
-			if player && state == PlayerState0 {
-				if r.Melee.StaffWalkingBlock == nil {
-					return reject("missing self-weapon IMPACT walking staff service")
-				}
-				ready = r.Melee.StaffWalkingBlock()
-			}
 			if !player {
 				ready = playerDamageMonsterBlockReady534340(target)
 			}

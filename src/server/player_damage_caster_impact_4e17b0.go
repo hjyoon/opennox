@@ -199,8 +199,7 @@ func playerDamageCasterImpactBlock4E17B0(
 			}
 			ready := false
 			if player {
-				state := (*PlayerUpdateData)(cached).State
-				ready = state == PlayerState13 || state == PlayerState18 || state == PlayerState19 || state == PlayerState20
+				ready = playerDamageGreatSwordReady4E17B0((*PlayerUpdateData)(cached).State, r.Melee)
 			} else {
 				ready = playerDamageMonsterBlockReady534340(target)
 			}
@@ -225,9 +224,6 @@ func playerDamageCasterImpactBlock4E17B0(
 					// 004E1D35 accepts the staff's idle/repeated-block states,
 					// not GreatSword's randomized states 18/19/20.
 					ready = state == PlayerState13 || state == PlayerState21
-					if state == PlayerState0 && r.Melee.StaffWalkingBlock != nil {
-						ready = r.Melee.StaffWalkingBlock()
-					}
 				} else {
 					ready = playerDamageMonsterBlockReady534340(target)
 				}

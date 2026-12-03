@@ -6,19 +6,78 @@ import (
 	"fmt"
 	"image"
 	"log/slog"
+	"os"
+	"path"
 	"path/filepath"
 	"strings"
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/datapath"
+	"github.com/opennox/libs/ifs"
 	noxlog "github.com/opennox/libs/log"
 	"github.com/opennox/libs/maps"
+	"github.com/opennox/noxcrypt"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/legacy/cnxz"
 )
+
+func remoteMapFilename(name string) string {
+	name = path.Base(strings.ReplaceAll(name, "\\", "/"))
+	name = strings.TrimSuffix(strings.ToLower(name), maps.Ext)
+	switch name {
+	case "", ".", "..", "/":
+		return ""
+	}
+	return name + maps.Ext
+}
+
+func remoteMapPath(filename string) string {
+	return datapath.Maps(strings.TrimSuffix(filename, maps.Ext), filename)
+}
+
+func checkMapFileCRC(path string, expected uint32) error {
+	cf, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, crypt.MapKey)
+	if err != nil {
+		return err
+	}
+	defer cf.Close()
+	crc, err := mapReadCryptHeader(cf)
+	if err != nil {
+		return err
+	}
+	if expected != 0 && crc != expected {
+		return fmt.Errorf("map CRC mismatch: got %#08x, expected %#08x", crc, expected)
+	}
+	return nil
+}
+
+func restoreMapFromNXZ(mapPath string, expected uint32) error {
+	mapPath = ifs.Normalize(mapPath)
+	nxzPath := strings.TrimSuffix(mapPath, filepath.Ext(mapPath)) + ".nxz"
+	if _, err := ifs.Stat(nxzPath); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(mapPath), ".map-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := cnxz.DecompressFile(nxzPath, tmp.Name()); err != nil {
+		return fmt.Errorf("cannot decompress map %q: %w", nxzPath, err)
+	}
+	if err := checkMapFileCRC(tmp.Name(), expected); err != nil {
+		return fmt.Errorf("cannot use map %q: %w", nxzPath, err)
+	}
+	return ifs.Rename(tmp.Name(), mapPath)
+}
 
 type clientMapDownload struct {
 	log        *slog.Logger
@@ -71,40 +130,18 @@ func (c *clientMapDownload) cancelNative() {
 }
 
 func (c *clientMapDownload) startNative(name string, sz uint) error {
-	if name == "" {
+	filename := remoteMapFilename(name)
+	if filename == "" {
 		return errors.New("empty name")
 	} else if sz <= 0 {
 		return errors.New("invalid size")
 	}
-	if !strings.HasSuffix(name, maps.Ext) {
-		name += maps.Ext
-	}
-	c.ndl.Reset()
-	var (
-		fpath string
-		mdir  string
-	)
-	if strings.ContainsAny(name, "\\/") {
-		name = strings.ReplaceAll(name, "\\", string(filepath.Separator))
-		i := strings.IndexByte(name, '/')
-		j := strings.IndexByte(name, '.')
-		if i <= 0 || j <= 0 {
-			return fmt.Errorf("unexpected map name: %q", name)
-		}
-		mname := name[i+1 : j]
-		mdir = datapath.Maps(mname)
-		fpath = filepath.Join(mdir, mname+".nxz")
-		c.iface.setMapPath(name[i+1:])
-	} else {
-		c.iface.setMapPath(name)
-		mname := strings.TrimSuffix(name, filepath.Ext(name))
-		mdir = datapath.Maps(mname)
-		fpath = filepath.Join(mdir, mname+".nxz")
-	}
+	fpath := strings.TrimSuffix(remoteMapPath(filename), maps.Ext) + ".nxz"
 	c.log.Info("downloading map to", "path", fpath)
 	if err := c.ndl.Start(fpath, sz); err != nil {
 		return err
 	}
+	c.iface.setMapPath(filename)
 	return nil
 }
 

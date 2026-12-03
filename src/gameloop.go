@@ -1159,9 +1159,23 @@ func (c *Client) map_download_finish() int {
 		legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(1)
 		c.r.FadeClearScreen(true, color.Black)
 	}
-	fname := noxServer.nox_server_currentMapGetFilename_409B30()
-	if err := nox_xxx_mapCliReadAll_4AC2B0(fname); err != nil {
+	fname := remoteMapFilename(noxServer.nox_server_currentMapGetFilename_409B30())
+	path := remoteMapPath(fname)
+	crc := nox_xxx_mapCrcGetMB_409B00()
+	var err error
+	if fname == "" {
+		err = errors.New("empty remote map name")
+	} else if c.mapsend.native {
+		err = restoreMapFromNXZ(path, crc)
+	} else {
+		err = checkMapFileCRC(path, crc)
+	}
+	if err == nil {
+		err = nox_xxx_mapCliReadAll_4AC2B0(path)
+	}
+	if err != nil {
 		gameLog.Println("read downloaded map:", err)
+		noxflags.UnsetGame(noxflags.GameFlag21 | noxflags.GameFlag24)
 		c.Nox_xxx_spriteLoadError_4356E0()
 		return 0
 	}
@@ -1225,7 +1239,30 @@ func nox_xxx_gameChangeMap_43DEB0() error {
 		}
 		gameLog.Printf("nox_xxx_gameChangeMap_43DEB0: %q", mapName)
 		crc := nox_xxx_mapCrcGetMB_409B00()
-		v3 := legacy.Nox_xxx_mapValidateMB_4CF470(mapName, crc)
+		mapPath := mapName
+		remote := !gameIsNotMultiplayer && !noxflags.HasGame(noxflags.GameHost)
+		if remote {
+			filename := remoteMapFilename(mapName)
+			if filename == "" {
+				return errors.New("empty remote map name")
+			}
+			mapPath = remoteMapPath(filename)
+		}
+		v3 := legacy.Nox_xxx_mapValidateMB_4CF470(mapPath, crc)
+		if remote {
+			// A zero CRC leaves the version unspecified, so require a readable map header.
+			if crc == 0 && checkMapFileCRC(mapPath, crc) != nil {
+				v3 = 0
+			}
+			if v3&6 != 6 {
+				if err := restoreMapFromNXZ(mapPath, crc); err == nil {
+					v3 |= 6
+					gameLog.Printf("restored cached map: %q", mapName)
+				} else if !errors.Is(err, os.ErrNotExist) {
+					gameLog.Println("restore cached map:", err)
+				}
+			}
+		}
 		if v3&0x2 == 0 {
 			gameLog.Printf("nox_xxx_mapValidateMB_4CF470: invalid or missing map file: %q", mapName)
 		}
@@ -1235,7 +1272,7 @@ func nox_xxx_gameChangeMap_43DEB0() error {
 		gameLog.Println("nox_xxx_mapValidateMB_4CF470:", uint32(v3))
 		if v3&2 != 0 && v3&4 != 0 {
 			noxAudioServeT(500)
-			if err := nox_xxx_mapCliReadAll_4AC2B0(mapName); err != nil {
+			if err := nox_xxx_mapCliReadAll_4AC2B0(mapPath); err != nil {
 				err = fmt.Errorf("change map failed: %w", err)
 				gameLog.Println("client read map:", err)
 				c.Nox_xxx_spriteLoadError_4356E0()

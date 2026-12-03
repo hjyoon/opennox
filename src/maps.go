@@ -1,7 +1,6 @@
 package opennox
 
 import (
-	"encoding/binary"
 	"errors"
 	"fmt"
 	"image"
@@ -174,9 +173,7 @@ func mapReadCryptHeader(cf *cryptfile.CryptFile) (uint32, error) {
 	if magic != 0xFADEFACE {
 		return 0, fmt.Errorf("unexpected magic: 0x%X", magic)
 	}
-	var buf [4]byte
-	cf.ReadMaybeAlign(buf[:4])
-	return binary.LittleEndian.Uint32(buf[:4]), nil
+	return cf.ReadAlignedU32()
 }
 
 func nox_common_checkMapFile(name string) error {

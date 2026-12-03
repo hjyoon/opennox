@@ -90,7 +90,7 @@ func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 			c.mapsend.done = errc
 			c.mapsend.native = false
 
-			name := strings.TrimSuffix(strings.ToLower(clientGetServerMap()), maps.Ext)
+			name := strings.TrimSuffix(remoteMapFilename(clientGetServerMap()), maps.Ext)
 			c.mapsend.log.Info("download start", "proto", "http", "name", name)
 			go func() {
 				defer cli.Close()

@@ -451,13 +451,14 @@ func (s *Server) sendSettings(u *server.Object) {
 	}
 
 	settings := getSettings2ByInd(0)
+	timeLimit := legacy.Sub_40A180(noxflags.GameFlag(settings.Field52))
 	packet := server.GameSettingsPacket(s.Frame(), uint32(NOX_CLIENT_VERS_CODE), uint32(noxflags.GetGame()),
 		legacy.Nox_xxx_getServerSubFlags_409E60(), byte(s.getServerMaxPlayers()),
-		byte(legacy.Nox_xxx_servGamedataGet_40A020(settings.Field52)), byte(legacy.Sub_40A180(noxflags.GameFlag(settings.Field52))))
+		byte(legacy.Nox_xxx_servGamedataGet_40A020(settings.Field52)), byte(timeLimit))
 	s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, packet[:])
 
 	details := server.GameSettingsDetailsPacket(s.getServerName(), settings)
-	if legacy.Sub_40A220() != 0 && (s.GetFlag3592() || legacy.Sub_40A180(noxflags.GameFlag(settings.Field24.Vals[0]>>16)) != 0) {
+	if legacy.Sub_40A220() != 0 && (s.GetFlag3592() || timeLimit != 0) {
 		binary.LittleEndian.PutUint32(details[45:49], legacy.Sub_40A230())
 	}
 	s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, details[:])

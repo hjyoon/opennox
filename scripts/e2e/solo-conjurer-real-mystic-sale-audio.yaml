@@ -168,7 +168,8 @@
     {
       "action": "check-shop-audio",
       "mode": 0,
-      "name": "arm actual map merchant sound observer"
+      "text": "TreasurePickup",
+      "name": "arm original coin effect for the Field Guide purchase"
     },
     {
       "action": "click-shop-field-guide",
@@ -197,7 +198,7 @@
       "action": "check-shop-audio",
       "mode": 1,
       "count": 1,
-      "name": "original merchant purchase hardware playback"
+      "name": "verify the Field Guide purchase plays the original coin effect"
     },
     {
       "action": "wait",

@@ -14,40 +14,45 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func TestShopSellProductionOriginalSound510BE0(t *testing.T) {
-	for _, queued := range []bool{false, true} {
-		name := "during-audio"
-		if queued {
-			name = "queued-before-audio"
-		}
-		t.Run(name, func(t *testing.T) {
+func TestShopTransactionProductionOriginalSound(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		queued bool
+		play   func(*Server, *server.Object)
+	}{
+		{"sale-during-audio", false, func(s *Server, unit *server.Object) {
+			s.Audio.Reset()
+			s.shopSellRuntime5109C0().PlaySellSound(unit)
+		}},
+		{"sale-before-audio", true, func(s *Server, unit *server.Object) { s.shopSellRuntime5109C0().PlaySellSound(unit) }},
+		{"purchase-before-audio", true, func(s *Server, unit *server.Object) { s.shopBuyRuntime5100C0().PlayPickupSound(unit) }},
+		{"purchase-native-entry", false, func(s *Server, unit *server.Object) { s.Game4ShopBuyRuntime().PlayPickupSound(unit) }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
 			s, unit, _, _ := basicSenderProductionFixture5187E0(t)
 			*unit = server.Object{ObjClass: object.ClassPlayer, NetCode: 0xa5b61234, PosVec: types.Ptf(300, 320)}
 			// Both descriptors are enabled so choosing the wrong effect cannot
 			// hide behind an unavailable sound in this binding regression.
 			loadShopTestSounds(t, s, "TreasurePickup", "InventoryPickup")
-			if !queued {
-				s.Audio.Reset()
-			}
-			s.shopSellRuntime5109C0().PlaySellSound(unit)
+			tc.play(s, unit)
 			var events []server.AudioEvent
 			s.Audio.EachEvent(func(event *server.AudioEvent) { events = append(events, *event) })
-			if queued {
+			if tc.queued {
 				if len(events) != 0 {
-					t.Fatal("queued sale event arrived before the audio phase")
+					t.Fatal("queued event arrived before the audio phase")
 				}
 				s.Audio.Reset()
 				s.Audio.EachEvent(func(event *server.AudioEvent) { events = append(events, *event) })
 			}
 			if len(events) != 1 {
-				t.Fatalf("sale audio events = %d, want one", len(events))
+				t.Fatalf("transaction audio events = %d, want one", len(events))
 			}
-			// Both original 00510BE0 and 00510D10 pass literal sound 307,
-			// audience kind2 and the seller's complete net-code dword.
+			// GAME.EXE 005102C7, 00510CF5 and 00510DA7 use sound 307,
+			// audience kind 2 and the customer's complete netcode.
 			if event := events[0]; event.Sound != sound.ID(307) {
-				t.Fatalf("sale sound = %d (%s), want original TreasurePickup 307", event.Sound, event.Sound)
+				t.Fatalf("transaction sound = %d (%s), want original TreasurePickup 307", event.Sound, event.Sound)
 			} else if event.Obj != unit || event.Pos != unit.PosVec || event.Kind != 2 || event.Code != unit.NetCode {
-				t.Fatalf("sale audience = object %p position %v kind %d code %#x", event.Obj, event.Pos, event.Kind, event.Code)
+				t.Fatalf("transaction audience = object %p position %v kind %d code %#x", event.Obj, event.Pos, event.Kind, event.Code)
 			}
 		})
 	}

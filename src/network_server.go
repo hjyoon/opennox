@@ -600,7 +600,8 @@ func (s *Server) shopBuyRuntimeWithSound5100C0(play func(sound.ID, *server.Objec
 			_ = item.CallPickup(player, 1, 1)
 		},
 		PlayPickupSound: func(player *server.Object) {
-			s.Audio.EventObj(sound.SoundInventoryPickup, player, 2, player.NetCode)
+			// GAME.EXE 005102C7 uses the coin effect for direct purchases.
+			play(sound.SoundTreasurePickup, player, 2, player.NetCode)
 		},
 		PlayRejectSound: func(player *server.Object) uintptr {
 			return play(sound.SoundNoCanDo, player, 0, 0)

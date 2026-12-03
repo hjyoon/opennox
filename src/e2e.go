@@ -9735,7 +9735,7 @@ func (sc *e2eScenario) Load(path string) {
 			sc.CheckAmbientAudio(l.Mode, l.Name)
 		case "check-shop-audio":
 			sc.Wait(dt, "")
-			sc.CheckShopAudio(l.Mode, l.Count, l.Name)
+			sc.CheckShopAudio(l.Mode, l.Count, l.Text, l.Name)
 		case "open-peer-shop":
 			sc.Wait(dt, "")
 			sc.OpenPeerShop(l.Item, l.Name)

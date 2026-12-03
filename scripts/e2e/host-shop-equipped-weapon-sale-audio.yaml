@@ -168,7 +168,8 @@
     {
       "action": "check-shop-audio",
       "mode": 0,
-      "name": "arm stock trade audio hardware observer"
+      "text": "TreasurePickup",
+      "name": "arm original coin effect for a single potion purchase"
     },
     {
       "action": "click",
@@ -197,7 +198,7 @@
       "action": "check-shop-audio",
       "mode": 1,
       "count": 1,
-      "name": "verify actual purchase audio positive gain and full hardware drain"
+      "name": "verify the potion purchase plays the original coin effect"
     },
     {
       "action": "wait",

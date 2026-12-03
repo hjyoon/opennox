@@ -26,10 +26,10 @@ type e2eShopAudioRecord struct {
 }
 
 type e2eShopAudioProbeState struct {
-	records        []*e2eShopAudioRecord
-	failure        string
-	id             sound.ID
-	submissionOnly bool
+	records []*e2eShopAudioRecord
+	failure string
+	id      sound.ID
+	mode    int
 }
 
 var e2eShopAudioProbe *e2eShopAudioProbeState
@@ -49,9 +49,9 @@ func e2eObserveShopAudioPacket(op netmsg.Op, id sound.ID, volume, pan int, submi
 	nativeAudioFX.mu.Lock()
 	defer nativeAudioFX.mu.Unlock()
 	def := &nativeAudioFX.defs[id]
-	if probe.submissionOnly {
+	if id == sound.SoundTreasurePickup {
 		if nativeAudioFX.bank == nil || len(nativeAudioFX.voices) == 0 || len(def.sampleIDs) == 0 {
-			probe.failure = "sale audio requires the stock effect bank and native voices"
+			probe.failure = "trade coin audio requires the stock effect bank and native voices"
 			return
 		}
 		voice := nativeAudioFX.voices[(nativeAudioFX.next+len(nativeAudioFX.voices)-1)%len(nativeAudioFX.voices)]
@@ -65,17 +65,17 @@ func e2eObserveShopAudioPacket(op netmsg.Op, id sound.ID, volume, pan int, submi
 		}
 		ptr := voice.GetSource()
 		if !owned || ptr == nil {
-			probe.failure = "sale effect has no owned native OpenAL source"
+			probe.failure = "trade coin effect has no owned native OpenAL source"
 			return
 		}
 		source := openal.Source(*ptr)
 		gain, queued := source.Getf(openal.AlGain), int(source.BuffersQueued())
 		if !(gain > 0) {
-			probe.failure = fmt.Sprintf("sale source gain=%g queued=%d", gain, queued)
+			probe.failure = fmt.Sprintf("trade coin source gain=%g queued=%d", gain, queued)
 			return
 		}
 		probe.records = append(probe.records, &e2eShopAudioRecord{voice: voice, source: source, gain: gain, queued: queued, awaitingBuffers: true})
-		e2eLog.Printf("SHOP SALE AUDIO SUBMITTED: event=%d original-id=%d opcode=%s samples=%q voice=%#x source=%d gain=%g queued=%d wire-volume=%d pan=%d", len(probe.records), id, op, def.sampleIDs, voice, source, gain, queued, volume, pan)
+		e2eLog.Printf("SHOP COIN AUDIO SUBMITTED: event=%d original-id=%d opcode=%s samples=%q voice=%#x source=%d gain=%g queued=%d wire-volume=%d pan=%d", len(probe.records), id, op, def.sampleIDs, voice, source, gain, queued, volume, pan)
 		return
 	}
 	if nativeAudioFX.bank == nil || len(nativeAudioFX.voices) == 0 || len(def.sampleIDs) != 1 {
@@ -128,7 +128,7 @@ func e2eObserveShopAudioRecord(record *e2eShopAudioRecord) {
 	if record.awaitingBuffers {
 		if record.queued > 0 || record.processed > 0 {
 			record.completed = true
-			e2eLog.Printf("SHOP SALE AUDIO BUFFERS: voice=%#x source=%d queued=%d processed=%d gain=%g", record.voice, record.source, record.queued, record.processed, record.gain)
+			e2eLog.Printf("SHOP COIN AUDIO BUFFERS: voice=%#x source=%d queued=%d processed=%d gain=%g", record.voice, record.source, record.queued, record.processed, record.gain)
 		}
 		return
 	}
@@ -151,12 +151,12 @@ func e2eObserveShopAudioVoiceReuseLocked(state *nativeAudioEffectsState, voice a
 		}
 		e2eObserveShopAudioRecord(record)
 		if !record.completed {
-			probe.failure = fmt.Sprintf("shop click reused before complete drain: queued=%d processed=%d expected=%d", record.queued, record.processed, record.blocks)
+			probe.failure = fmt.Sprintf("shop sound source reused before verification: queued=%d processed=%d", record.queued, record.processed)
 		}
 	}
 }
 
-func (sc *e2eScenario) CheckShopAudio(mode, count int, name string) {
+func (sc *e2eScenario) CheckShopAudio(mode, count int, effect, name string) {
 	if mode == 0 || mode == 2 {
 		sc.add(0, name, func() {
 			if mode == 2 && e2eShopAudioProbe != nil {
@@ -176,17 +176,21 @@ func (sc *e2eScenario) CheckShopAudio(mode, count int, name string) {
 				e2eError(fmt.Errorf("shop audio audit requires one connected client and real OpenAL"))
 				return
 			}
-			e2eShopAudioProbe = &e2eShopAudioProbeState{id: sound.SoundInventoryPickup}
-			if mode == 2 {
-				e2eShopAudioProbe.id = sound.ID(307)
-				e2eShopAudioProbe.submissionOnly = true
-				e2eLog.Printf("SHOP SALE AUDIO ARMED: original-id=307 real stock effect and native source submission")
+			id := sound.SoundInventoryPickup
+			if mode == 2 || effect == sound.SoundTreasurePickup.String() {
+				id = sound.SoundTreasurePickup
+				e2eLog.Printf("SHOP COIN AUDIO ARMED: original-id=307 real stock effect and native source submission")
 				if noxServer != nil {
-					e2eLog.Printf("SHOP SALE AUDIO DESCRIPTORS: original307=%d previous791=%d", noxServer.Audio.Field12(307), noxServer.Audio.Field12(791))
+					e2eLog.Printf("SHOP AUDIO DESCRIPTORS: TreasurePickup=%d InventoryPickup=%d", noxServer.Audio.Field12(sound.SoundTreasurePickup), noxServer.Audio.Field12(sound.SoundInventoryPickup))
 				}
 			} else {
+				if effect != "" && effect != id.String() {
+					e2eError(fmt.Errorf("unknown shop audio effect %q", effect))
+					return
+				}
 				e2eLog.Printf("SHOP AUDIO ARMED: real stock InventoryPickup source gain and complete hardware drain")
 			}
+			e2eShopAudioProbe = &e2eShopAudioProbeState{id: id, mode: mode}
 		})
 		return
 	}
@@ -200,7 +204,7 @@ func (sc *e2eScenario) CheckShopAudio(mode, count int, name string) {
 			e2eError(fmt.Errorf("shop audio probe was not armed"))
 			return false
 		}
-		if probe.submissionOnly != (mode == 3) {
+		if mode != probe.mode+1 {
 			e2eError(fmt.Errorf("shop audio verification mode does not match its armed probe"))
 			return false
 		}
@@ -227,10 +231,13 @@ func (sc *e2eScenario) CheckShopAudio(mode, count int, name string) {
 		}
 		return true
 	}, func() {
-		if mode == 3 {
-			e2eLog.Printf("SHOP SALE AUDIO VERIFIED: events=%d original-id=307 all-client-submitted=true all-positive-gain=true all-native-buffers-queued=true", count)
+		if e2eShopAudioProbe.id == sound.SoundTreasurePickup {
+			e2eLog.Printf("SHOP COIN AUDIO VERIFIED: events=%d original-id=307 all-client-submitted=true all-positive-gain=true all-native-buffers-queued=true", count)
 		} else {
 			e2eLog.Printf("SHOP AUDIO VERIFIED: events=%d all-positive-gain=true all-four-buffers-hardware-consumed=true", count)
+		}
+		if mode == 1 {
+			e2eShopAudioProbe = nil
 		}
 	})
 }

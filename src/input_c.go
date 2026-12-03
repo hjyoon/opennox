@@ -401,18 +401,39 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip bool, mouseStates []i
 }
 
 func (c *Client) updateCursor_46B740() {
+	mouseStates := [4]int{
+		int(c.Inp.GetMouseState(seat.MouseButtonLeft)),
+		int(c.Inp.GetMouseState(seat.MouseButtonRight)),
+		int(c.Inp.GetMouseState(seat.MouseButtonMiddle)),
+		c.Inp.GetMouseWheel(),
+	}
+	leftDown := input.MouseStateCode(mouseStates[input.NOX_MOUSE_LEFT]) == input.NOX_MOUSE_LEFT_DOWN
+	captured := c.GUI.Captured()
+	c.dispatchCursorInput(&mouseStates)
+	c.Inp.SetMouseState(seat.MouseButtonLeft, input.MouseStateCode(mouseStates[input.NOX_MOUSE_LEFT]))
+	c.Inp.SetMouseState(seat.MouseButtonRight, input.MouseStateCode(mouseStates[input.NOX_MOUSE_RIGHT]))
+	c.Inp.SetMouseState(seat.MouseButtonMiddle, input.MouseStateCode(mouseStates[input.NOX_MOUSE_MIDDLE]))
+	c.Inp.SetMouseWheel(mouseStates[3])
+	c.GUI.FreeDestroyed()
+
+	// A GUI click activates on release. Preserve both edges within this frame
+	// once the GUI owns the press, and leave gameplay input for its normal tick.
+	if leftDown && mouseStates[input.NOX_MOUSE_LEFT] == 0 && c.GUI.Captured() == captured &&
+		(captured != nil || c.GUI.WinYYY != nil) && c.Inp.ApplyQueuedLeftRelease() {
+		release := [4]int{input.NOX_MOUSE_LEFT: int(c.Inp.GetMouseState(seat.MouseButtonLeft))}
+		c.dispatchCursorInput(&release)
+		c.Inp.SetMouseState(seat.MouseButtonLeft, input.MouseStateCode(release[input.NOX_MOUSE_LEFT]))
+		c.GUI.FreeDestroyed()
+	}
+}
+
+func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 	var tooltipWindow *gui.Window
 	var pointerWindow *gui.Window
 	var childUnderCursor *gui.Window
 	var tooltipCandidate *gui.Window
 	showWorldTooltip := false
 	endWindowDrag := 0
-
-	var mouseStates [4]int
-	mouseStates[input.NOX_MOUSE_LEFT] = int(c.Inp.GetMouseState(seat.MouseButtonLeft))
-	mouseStates[input.NOX_MOUSE_RIGHT] = int(c.Inp.GetMouseState(seat.MouseButtonRight))
-	mouseStates[input.NOX_MOUSE_MIDDLE] = int(c.Inp.GetMouseState(seat.MouseButtonMiddle))
-	mouseStates[3] = c.Inp.GetMouseWheel()
 
 	mousePos := c.Inp.GetMousePos()
 	legacy.SetCursorTooltip_4776B0("")
@@ -653,12 +674,7 @@ func (c *Client) updateCursor_46B740() {
 		c.GUI.ActiveXXX = pointerWindow
 	}
 	c.updateWorldCursor_46B740(showWorldTooltip, mouseStates[:])
-	c.Inp.SetMouseState(seat.MouseButtonLeft, input.MouseStateCode(mouseStates[input.NOX_MOUSE_LEFT]))
-	c.Inp.SetMouseState(seat.MouseButtonRight, input.MouseStateCode(mouseStates[input.NOX_MOUSE_RIGHT]))
-	c.Inp.SetMouseState(seat.MouseButtonMiddle, input.MouseStateCode(mouseStates[input.NOX_MOUSE_MIDDLE]))
-	c.Inp.SetMouseWheel(mouseStates[3])
 	if endWindowDrag == 1 {
 		c.GUI.WinYYY = nil
 	}
-	c.GUI.FreeDestroyed()
 }

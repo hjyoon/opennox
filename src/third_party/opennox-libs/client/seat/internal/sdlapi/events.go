@@ -155,6 +155,7 @@ func bytesCutNUL(data []byte) []byte {
 func StartTextInput()     { sdl.StartTextInput() }
 func StopTextInput()      { sdl.StopTextInput() }
 func GetModState() uint16 { return uint16(sdl.GetModState()) }
+func GetTicks() uint32    { return sdl.GetTicks() }
 
 func GetClipboardText() (string, error) {
 	p := sdl.GetClipboardText()

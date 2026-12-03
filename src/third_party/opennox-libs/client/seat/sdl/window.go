@@ -70,6 +70,7 @@ type Window struct {
 
 	pendingSize      image.Point
 	pendingResizable *bool
+	mouseTiming      bool
 }
 
 func (win *Window) Close() error {

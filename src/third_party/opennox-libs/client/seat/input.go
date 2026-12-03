@@ -2,6 +2,7 @@ package seat
 
 import (
 	"image"
+	"time"
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/types"
@@ -53,6 +54,8 @@ var _ InputEvent = &MouseButtonEvent{}
 type MouseButtonEvent struct {
 	Button  MouseButton
 	Pressed bool
+	// Timestamp is the seat's event time, when available for input diagnostics.
+	Timestamp time.Time
 }
 
 func (e *MouseButtonEvent) isInputEvent() {}

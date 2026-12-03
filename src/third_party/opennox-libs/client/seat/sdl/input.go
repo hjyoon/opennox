@@ -3,6 +3,7 @@ package sdl
 import (
 	"image"
 	"strings"
+	"time"
 
 	sdl "github.com/opennox/libs/client/seat/internal/sdlapi"
 
@@ -18,6 +19,11 @@ func (win *Window) ReplaceInputs(cfg seat.InputConfig) seat.InputConfig {
 
 func (win *Window) OnInput(fnc func(ev seat.InputEvent)) {
 	win.onInput = append(win.onInput, fnc)
+}
+
+// EnableMouseTiming attaches the SDL timestamp to mouse button events.
+func (win *Window) EnableMouseTiming() {
+	win.mouseTiming = true
 }
 
 func (win *Window) SetTextInput(enable bool) {
@@ -179,10 +185,18 @@ func (win *Window) processMouseButtonEvent(ev *sdl.MouseButtonEvent) {
 	if !win.rel {
 		win.inputEvent(&seat.MouseMoveEvent{Pos: image.Pt(int(ev.X), int(ev.Y))})
 	}
-	win.inputEvent(&seat.MouseButtonEvent{
+	buttonEvent := seat.MouseButtonEvent{
 		Button:  button,
 		Pressed: ev.State == sdl.PRESSED,
-	})
+	}
+	if win.mouseTiming && ev.Timestamp != 0 {
+		// SDL2 timestamps and GetTicks share the same wrapping millisecond clock.
+		now := time.Now()
+		if age := int32(sdl.GetTicks() - ev.Timestamp); age >= 0 {
+			buttonEvent.Timestamp = now.Add(-time.Duration(age) * time.Millisecond)
+		}
+	}
+	win.inputEvent(&buttonEvent)
 }
 
 func (win *Window) WarpMouse(pos image.Point) {

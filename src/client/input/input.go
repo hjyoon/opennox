@@ -39,6 +39,14 @@ func New(log *slog.Logger, inp seat.Input, chk bool, lang int) *Handler {
 	return h
 }
 
+// EnableMouseTiming records button events and their input queue delay.
+func (h *Handler) EnableMouseTiming() {
+	h.m.timing = true
+	if source, ok := h.inp.(interface{ EnableMouseTiming() }); ok {
+		source.EnableMouseTiming()
+	}
+}
+
 // NextEventSeq implements Sequencer.
 func (h *Handler) NextEventSeq() uint {
 	v := h.inputSeq
@@ -101,6 +109,12 @@ func (h *Handler) GetMouseState(btn seat.MouseButton) MouseStateCode {
 // SetMouseState sets current mouse button state.
 func (h *Handler) SetMouseState(btn seat.MouseButton, st MouseStateCode) {
 	h.m.SetMouseState(btn, st)
+}
+
+// ApplyQueuedLeftRelease completes a stationary tap after the GUI consumed
+// its press. Other mouse input keeps its normal ordering.
+func (h *Handler) ApplyQueuedLeftRelease() bool {
+	return h.m.applyQueuedMouseRelease(NOX_MOUSE_LEFT)
 }
 
 // MouseAction checks if specific mouse action can be triggered.

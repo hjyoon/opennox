@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"log/slog"
+	"time"
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
@@ -120,6 +121,12 @@ type noxMouseEvent struct {
 	Pos     image.Point
 	Wheel   int
 	Pressed bool
+	timing  *mouseEdgeTiming
+}
+
+type mouseEdgeTiming struct {
+	id     uint64
+	queued time.Time
 }
 
 func newMouseHandler(log *slog.Logger, chk bool) *mouseHandler {
@@ -154,6 +161,9 @@ type mouseHandler struct {
 	reading bool
 
 	queue []noxMouseEvent // written and consumed on the seat's input thread
+
+	timing bool
+	edgeID uint64
 
 	onMouseWheel []func(dv int)
 }
@@ -201,11 +211,29 @@ func (h *mouseHandler) MouseButton(ev *seat.MouseButtonEvent) {
 	default:
 		panic(ev.Button)
 	}
-	h.pushEvent(noxMouseEvent{
+	edge := noxMouseEvent{
 		Type:    typ,
 		Pos:     h.win.toDrawSpace(h.pos.Point()),
 		Pressed: ev.Pressed,
-	})
+	}
+	if h.timing {
+		h.edgeID++
+		now := time.Now()
+		edge.timing = &mouseEdgeTiming{id: h.edgeID, queued: now}
+		attrs := []any{"id", h.edgeID, "button", MouseButton(typ - noxMouseEventLeft), "pressed", ev.Pressed}
+		if !ev.Timestamp.IsZero() {
+			attrs = append(attrs, "sdl_to_queue", now.Sub(ev.Timestamp))
+		}
+		h.log.Debug("mouse edge queued", attrs...)
+	}
+	h.pushEvent(edge)
+}
+
+func (h *mouseHandler) logMouseEdgeRead(edge noxMouseEvent, seq uint) {
+	if edge.timing != nil {
+		h.log.Debug("mouse edge read", "id", edge.timing.id, "tick", seq,
+			"queue_wait", time.Since(edge.timing.queued))
+	}
 }
 
 func (h *mouseHandler) MouseWheel(ev *seat.MouseWheelEvent) {
@@ -236,7 +264,15 @@ func (h *mouseHandler) GetMouseState(btn seat.MouseButton) MouseStateCode {
 }
 
 func (h *mouseHandler) SetMouseState(btn seat.MouseButton, st MouseStateCode) {
-	h.cur.btn[toMouseBtn(btn)].state = st
+	cur := &h.cur.btn[toMouseBtn(btn)]
+	if h.timing && cur.state != 0 {
+		button, state := cur.state.Split()
+		if state != NOX_MOUSE_PRESSED {
+			h.log.Debug("mouse edge dispatched", "button", button, "state", state,
+				"tick", h.prevSeq, "consumed", st == 0)
+		}
+	}
+	cur.state = st
 }
 
 func (h *mouseHandler) SetWinSize(rect image.Rectangle) {
@@ -343,6 +379,9 @@ func (h *mouseHandler) clampMousePos(p image.Point) image.Point {
 }
 
 func (h *mouseHandler) noxResetMouseBuffer(cseq uint) {
+	if h.timing && h.hasPendingControls() {
+		h.log.Debug("pending mouse input reset", "tick", cseq, "events", len(h.queue))
+	}
 	h.queue = h.queue[:0]
 	h.buffer[0] = noxMouseStateInt{pos: h.cur.pos}
 	h.buffer[0].btn[0].seq = 1
@@ -405,6 +444,33 @@ func (h *mouseHandler) nox_client_mouseBtnStateApply(cseq uint, evt *noxMouseSta
 		cur.pressed = false
 		cur.seq = cseq
 	}
+}
+
+func (h *mouseHandler) applyQueuedMouseRelease(btn MouseButton) bool {
+	cur := &h.cur.btn[btn]
+	pos := h.cur.pos
+	if !cur.pressed || cur.seq != h.prevSeq || cur.state != 0 || h.prevBtn[btn] != pos {
+		return false
+	}
+	for i, event := range h.queue {
+		if h.clampMousePos(event.Pos) != pos {
+			return false
+		}
+		if event.Type == noxMouseEventMotion {
+			continue
+		}
+		if event.Type != noxMouseEventLeft+noxMouseEventType(btn) || event.Pressed {
+			return false
+		}
+		var state noxMouseStateInt
+		h.decodeMouseEvent(event, &state)
+		h.nox_client_mouseBtnStateApply(h.prevSeq, &state, pos, btn)
+		h.prev.btn[btn] = *cur
+		h.logMouseEdgeRead(event, h.prevSeq)
+		h.queue = h.queue[:copy(h.queue, h.queue[i+1:])]
+		return true
+	}
+	return false
 }
 
 func (h *mouseHandler) MouseAction(key keybind.Key, ev keybind.Event) bool {
@@ -559,8 +625,13 @@ func (h *mouseHandler) nox_client_readMouseBuffer_4306A0(cseq uint, a1 bool) boo
 			}
 		}
 	}
-	h.queue = append(batch[:0], h.queue...)
 	h.nox_client_processMouseEvents_4302A0(cseq, n, a1)
+	if h.timing {
+		for _, e := range batch {
+			h.logMouseEdgeRead(e, cseq)
+		}
+	}
+	h.queue = append(batch[:0], h.queue...)
 	h.reading = false
 	return n > 0
 }

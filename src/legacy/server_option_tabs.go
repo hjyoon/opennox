@@ -62,7 +62,9 @@ func selectServerOptionTab(tab int32) int {
 			clearServerAccessWindows(1)
 			serverOptionChildren.accessTab = nil
 		}
-		serverOptionChildren.generalTab = openServerGeneral(root)
+		if serverOptionChildren.generalTab == nil {
+			serverOptionChildren.generalTab = openServerGeneral(root)
+		}
 		return orderServerOptionTabs(10163)
 	default:
 		return int(tab - 2)

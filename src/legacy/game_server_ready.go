@@ -47,10 +47,17 @@ func gameServerReady4DD180(index int32) int {
 		sendGauntletReady4D9E70(int(index))
 	}
 	if index == server.HostPlayerIndex && noxflags.HasGame(noxflags.GameModeChat) {
-		if Get_nox_server_sanctuaryHelp_54276() == 1 {
-			showClientGameHelp()
-		} else {
-			openServerOptionsWindow()
+		if gameSetupWindows.connection == nil && gameSetupWindows.help == nil {
+			if Get_nox_server_connectionType_3596() == 0 && usesInternetServerControls() {
+				openGameConnectionType()
+			}
+			if gameSetupWindows.connection == nil {
+				if Get_nox_server_sanctuaryHelp_54276() == 1 {
+					showClientGameHelp()
+				} else if Sub_459DA0() == 0 {
+					openServerOptionsWindow()
+				}
+			}
 		}
 	}
 	return Nox_xxx_netStatsMultiplier_4D9C20(player.PlayerUnit)

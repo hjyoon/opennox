@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"image"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -12,7 +13,6 @@ import (
 const serverGeneralStrings = `C:\NoxPost\src\client\Gui\ServOpts\general.c`
 
 var serverGeneralWindow *gui.Window
-var serverGeneralProcC, serverGeneralDrawC unsafe.Pointer
 
 func serverConnectionLabelWide(offset uintptr) *uint16 {
 	key := (*byte)(*memmap.PtrPtr(0x587000, offset))
@@ -53,7 +53,7 @@ func refreshServerGeneral4AD840() int32 {
 	if sub409F40Native(0x2000) != 0 {
 		markServerGeneralChoice(root, 10306)
 	}
-	if serverNetworkMode != 1 {
+	if !usesInternetServerControls() {
 		return 0
 	}
 	conn := Get_nox_server_connectionType_3596()
@@ -91,8 +91,12 @@ func openServerGeneral(parent *gui.Window) *gui.Window {
 	if serverGeneralWindow != nil {
 		return nil
 	}
+	if language < 0 || language >= 9 {
+		language = 0
+	}
 	table := int32(173556)
-	if serverNetworkMode == 1 {
+	internet := usesInternetServerControls()
+	if internet {
 		table = 173596
 	}
 	resource := (*byte)(*memmap.PtrPtr(0x587000, uintptr(table+4*language)))
@@ -104,35 +108,25 @@ func openServerGeneral(parent *gui.Window) *gui.Window {
 	if root == nil {
 		return nil
 	}
-	if serverGeneralProcC != nil {
-		root.SetFunc94C(serverGeneralProcC)
-	}
 	root.AddCleanup(func() {
 		if serverGeneralWindow == root {
 			serverGeneralWindow = nil
 		}
 	})
 	root.SetParent(parent)
-	if serverGeneralDrawC != nil {
-		root.SetDrawC(serverGeneralDrawC)
-	} else {
-		root.SetDraw(drawServerGeneral)
-	}
+	root.SetDraw(drawServerGeneral)
 	if noxflags.HasGame(noxflags.GameModeCTF | noxflags.GameModeElimination) {
 		root.ChildByID(10306).SetEnabled(false)
 	}
 	refreshServerGeneral4AD840()
-	if serverNetworkMode == 1 {
+	if internet {
 		sizeServerGeneralConnectionList()
 		if owner := root.ChildByID(10310); owner != nil {
 			owner.DrawData().Window = root
-			if serverGeneralProcC != nil {
-				owner.SetFunc94C(serverGeneralProcC)
-			} else {
-				owner.SetFunc94(serverGeneralEvent)
-			}
+			owner.SetFunc94(serverGeneralEvent)
 		}
 		if list := root.ChildByID(10317); list != nil {
+			list.DrawData().Window = root
 			for offset := uintptr(173540); offset < 173556; offset += 4 {
 				if text := serverConnectionLabelWide(offset); text != nil {
 					serverOptionText(list, 16397, unsafe.Pointer(text), ^uintptr(0))
@@ -159,8 +153,7 @@ func sizeServerGeneralConnectionList() int32 {
 	}
 	render := GetClient().R2()
 	font := render.GetFonts().AsFont(list.DrawData().FontC())
-	list.SizeVal.Y = int(4*(int32(render.FontHeight(font))+1) + 2)
-	list.EndPos.Y = list.Off.Y + list.SizeVal.Y
+	height := 4*(int(render.FontHeight(font))+1) + 2
 	var widest int32
 	for offset := uintptr(173540); offset < 173556; offset += 4 {
 		if text := serverConnectionLabelWide(offset); text != nil {
@@ -168,13 +161,15 @@ func sizeServerGeneralConnectionList() int32 {
 			widest = max(widest, int32(size.X))
 		}
 	}
-	list.SizeVal.X = max(button.SizeVal.X, int(widest)+7)
-	list.Off.X = list.EndPos.X - list.SizeVal.X
+	right := list.End().X
+	width := max(button.Size().X, int(widest)+7)
+	list.SetSize(image.Pt(width, height))
+	list.SetPos(image.Pt(right-width, list.Offs().Y))
 	return int32(button.SizeVal.X)
 }
 
 func drawServerGeneral(_ *gui.Window, _ *gui.WindowData) int {
-	if serverNetworkMode == 1 && serverGeneralWindow != nil {
+	if serverGeneralWindow != nil && usesInternetServerControls() {
 		list := serverGeneralWindow.ChildByID(10317)
 		dismissServerOptionListOutside(list, GetClient().GetMousePos())
 	}
@@ -240,8 +235,7 @@ func handleServerGeneral(event int, pointer unsafe.Pointer, arg uintptr) int {
 		return 0
 	}
 	serverOptionEvent(kind, 16385, text, ^uintptr(0))
-	Set_nox_server_connectionType_3596(int(selected + 1))
-	headSettingsRateUpdate409470(sub40A710Native(selected + 1))
+	setServerConnectionType(int(selected + 1))
 	serverOptionEvent(rate, 16394, uintptr(4-headSettingsRate409470()), 0)
 	sender.SetHidden(true)
 	sender.Capture(false)

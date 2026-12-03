@@ -133,7 +133,6 @@ func init() {
 	registerWindowEvent(C.sub_4533D0, windowControlProc(sub_4533D0, 0x4000, 0x4007))
 	registerWindowEvent(C.sub_453C00, windowControlProc(sub_453C00, 0x4000, 0x4007))
 	registerWindowEvent(C.sub_4567C0, windowControlProc(sub_4567C0, 0x4007, 0x4010))
-	registerWindowEvent(C.sub_49CA60, windowControlProc(sub_49CA60, 0x4007))
 	registerWindowEvent(C.sub_4AABE0, windowControlProc(sub_4AABE0, 0x4007, 0x4009, 0x400c))
 	registerWindowEvent(C.sub_4BDDA0, windowControlProc(sub_4BDDA0))
 	registerWindowEvent(C.sub_4BFCD0, windowControlProc(sub_4BFCD0, 0x4007))

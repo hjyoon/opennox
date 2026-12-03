@@ -9,11 +9,6 @@ import "C"
 
 import "unsafe"
 
-func init() {
-	serverGeneralProcC = unsafe.Pointer(C.nox_xxx_windowServerOptionsGeneralProc_4AD5D0)
-	serverGeneralDrawC = unsafe.Pointer(C.sub_4AD570)
-}
-
 func serverGeneralWindowC() *nox_window { return (*nox_window)(serverGeneralWindow.C()) }
 
 func serverConnectionLabel(offset uintptr, _ int32) *wchar2_t {

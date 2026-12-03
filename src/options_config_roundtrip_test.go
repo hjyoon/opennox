@@ -163,6 +163,7 @@ func TestOptionsConfigChild(t *testing.T) {
 	seedWindowMode := variant % 3
 	windowMode := []int{-3, -1, -2}[seedWindowMode]
 	seed := fmt.Sprintf("Version = 65540\nGamma = 37\nVideoSize = 83\nInputSensitivity = 1.75\nFullscreen = %d\nStretched = %d\nFXVolume = 4096\nDialogVolume = 8192\nMusicVolume = 16384\n", seedWindowMode, variant&1)
+	seed += "ConnectionType = 2\nInternetUpdateRate = 4\n"
 	for _, key := range []string{"SoftShadowEdge", "TranslucentConsole", "RenderGlow", "FadeObjects", "DrawFrontWalls", "TranslucentFrontWalls", "HighResFrontWalls", "HighResFloors", "LockHighResFloors", "TexturedFloors", "RenderGUI"} {
 		seed += fmt.Sprintf("%s = %d\n", key, variant&1)
 	}
@@ -428,6 +429,8 @@ func TestOptionsConfigChild(t *testing.T) {
 	checkKey(file.Sections[0], "VideoMode", "800 600 16")
 	checkKey(file.Sections[0], "Fullscreen", strconv.Itoa(windowMode))
 	checkKey(file.Sections[0], "Stretched", strconv.Itoa(variant&1))
+	checkKey(file.Sections[0], "ConnectionType", "2")
+	checkKey(file.Sections[0], "InternetUpdateRate", "4")
 	checkKey(file.Sections[1], "MousePickup", "Right")
 	checkKey(file.Sections[1], "F10 + F11", "ToggleMap + MapZoomIn")
 	if phase == "save" {
@@ -437,6 +440,9 @@ func TestOptionsConfigChild(t *testing.T) {
 		t.Fatal(err)
 	}
 	read("nox.cfg", false)
+	if legacy.Get_nox_server_connectionType_3596() != 2 || nox_xxx_rateGet_40A6C0() != 4 {
+		t.Fatal("connection type and data send rate did not round trip")
+	}
 	// The real startup uses the YAML size/filtering/stretch after legacy read.
 	c.Win.SetStretched(viper.GetBool(configVideoStretch))
 	c.Win.SetFiltering(viper.GetBool(configVideoFiltering))

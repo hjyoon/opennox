@@ -293,7 +293,7 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
 			legacy.Nox_xxx_rateUpdate_40A6D0(v)
-			if nox_xxx_rateGet_40A6C0() <= 0 || nox_xxx_rateGet_40A6C0() > 3 {
+			if nox_xxx_rateGet_40A6C0() <= 0 || nox_xxx_rateGet_40A6C0() > 4 {
 				legacy.Nox_xxx_rateUpdate_40A6D0(1)
 			}
 		case "ConnectionType":
@@ -572,6 +572,7 @@ var configConnTypes = []struct {
 }{
 	{Name: "Modem", Val: 0x4},
 	{Name: "ISDN", Val: 0x3},
+	{Name: "Cable", Val: 0x2},
 	{Name: "Cable/T1", Val: 0x1},
 	{Name: "Undefined", Val: 0x0},
 }

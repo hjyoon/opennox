@@ -11549,6 +11549,7 @@ func e2eInputTick() {
 }
 
 const e2eInputConf = `
+ConnectionType = 1
 ---
 MousePickup = Left
 MOUSE_BUTTON_RIGHT = MoveForward

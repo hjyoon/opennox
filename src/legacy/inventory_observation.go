@@ -86,10 +86,8 @@ func inventoryStateEquippedZone465990(point ntype.Point32) int32 {
 		case slot == 0 && heads[0] == nil:
 			continue
 		case slot == 6:
-			for item := heads[8]; item != nil; item = item.NextPtr {
-				if item.Class().Has(object.ClassArmor) && object.ArmorClass(item.SubClass()).Has(object.ArmorShield) {
-					return 8
-				}
+			if inventoryEquippedShieldDrawable() != nil {
+				return 8
 			}
 			return 5
 		default:
@@ -170,6 +168,15 @@ func inventoryEquippedWeaponDrawable() *client.Drawable {
 		}
 	}
 	return equipped[7]
+}
+
+func inventoryEquippedShieldDrawable() *client.Drawable {
+	for item := inventoryStateNativeHeads()[8]; item != nil; item = item.NextPtr {
+		if item.Class().Has(object.ClassArmor) && item.SubClass().AsArmor().Has(object.ArmorShield) {
+			return item
+		}
+	}
+	return nil
 }
 
 func inventoryItemCell(row, column int, thingType uint32) *inventoryCell {

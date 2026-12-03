@@ -3,11 +3,13 @@ package legacy
 import (
 	"image"
 	"math"
+	"slices"
 	"strconv"
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
 	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/player"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
@@ -105,6 +107,7 @@ func drawInventoryTray(x, y int32) int32 {
 	if Sub_473670() != 0 {
 		drawInventoryImage(render, inventoryImageMapLit, x, y+100)
 	}
+	handCodes := inventoryWarriorHandCodes()
 	for row := range inventoryRows {
 		rowY := y - int32(legacyWords.dword_5d4594_1062512) + 50*int32(row)
 		if rowY <= y-50 {
@@ -117,14 +120,39 @@ func drawInventoryTray(x, y int32) int32 {
 		for column := range inventoryColumns {
 			cell := saveInventoryCell(row, column)
 			if cell.count != 0 && cell.drawable != nil {
-				drawInventoryTrayCell(render, cell, x+60+50*int32(column), rowY)
+				drawInventoryTrayCell(render, cell, x+60+50*int32(column), rowY, handCodes)
 			}
 		}
 	}
 	return y + 150
 }
 
-func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
+// Use the equipment reports that also drive the player doll. The net codes
+// distinguish the items in the warrior's hands from identical items in the tray.
+func inventoryWarriorHandCodes() [2]uint32 {
+	pl := Get_dword_8531A0_2576()
+	if pl == nil || pl.PlayerClass() != player.Warrior {
+		return [2]uint32{}
+	}
+	shield := inventoryEquippedShieldDrawable()
+	if shield == nil {
+		return [2]uint32{}
+	}
+	weapon := inventoryEquippedWeaponDrawable()
+	if weapon == nil || !weapon.Class().HasAny(equipmentWeaponClasses) || clientInventoryAmmo(weapon.TypeIDVal)&shieldConflictingWeaponMask != 0 {
+		return [2]uint32{}
+	}
+	return [2]uint32{weapon.NetCode32, shield.NetCode32}
+}
+
+func inventoryEquippedRing(codes []uint32, handCodes [2]uint32) int {
+	if handCodes[0] != 0 && handCodes[1] != 0 && (slices.Contains(codes, handCodes[0]) || slices.Contains(codes, handCodes[1])) {
+		return inventoryImageQuickItemRing
+	}
+	return inventoryImageEquipRing
+}
+
+func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32, handCodes [2]uint32) {
 	drawable := cell.drawable
 	data := render.Data()
 	data.SetAlphaEnabled(true)
@@ -143,7 +171,8 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 	data.SetAlpha(0x80)
 	switch {
 	case cell.field132 != 0:
-		drawInventoryImage(render, inventoryImageEquipRing, x, y)
+		ring := inventoryEquippedRing(cell.codes[:cell.count], handCodes)
+		drawInventoryImage(render, ring, x, y)
 	case cell.alternate != 0:
 		drawInventoryImage(render, inventoryImageQuickItemRing, x, y)
 	case cell.codes[0] == clientItemStorageNative.equippedItemCode:

@@ -105,12 +105,15 @@ func showConnection4AA270(services connectionServices4AA270) int {
 	root.SetFunc94(st.proc4AA4D0)
 	root.SetFunc93(services.sharedProc)
 	top.SetFunc94(st.proc4AA4D0)
+	// Both GAME.EXE 0043C5B0 calls play the entry sound after creating their panel.
 	st.top = gui.NewAnim(top, image.Pt(0, 0), image.Pt(0, -240), image.Pt(0, 20), image.Pt(0, -40))
+	services.playSound(sound.SoundShellSlideIn, 100)
 	st.top.StateID = connectionState4AA270
 	st.top.Func12Ptr = legacy.GetConnectionOutStart4AA450()
 	st.top.FncDoneOutPtr = legacy.GetConnectionOutDone4AA490()
 	bottom.SetFunc94(st.proc4AA4D0)
 	st.bottom = gui.NewAnim(bottom, image.Pt(0, 240), image.Pt(0, 480), image.Pt(0, -20), image.Pt(0, 40))
+	services.playSound(sound.SoundShellSlideIn, 100)
 	winConnection4AA270 = st
 	services.setBackLabel()
 	if root.ShowModal() < 0 {

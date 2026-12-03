@@ -180,6 +180,11 @@ func TestConnectionSelector4AA270Construction(t *testing.T) {
 	if showConnection4AA270(f.services) != 1 {
 		t.Fatal("entry failed")
 	}
+	// Both original animation constructor calls submit ShellSlideIn.
+	slideIn := []sound.ID{sound.SoundShellSlideIn, sound.SoundShellSlideIn}
+	if !reflect.DeepEqual(f.sounds, slideIn) {
+		t.Fatalf("opening sounds=%v, want %v", f.sounds, slideIn)
+	}
 	if want := []string{"close-dialog", "state:400", "options:1", "mode:2", "window", "back-label"}; !reflect.DeepEqual(f.events, want) {
 		t.Fatalf("service order=%v, want %v", f.events, want)
 	}
@@ -213,7 +218,7 @@ func TestConnectionSelector4AA270Construction(t *testing.T) {
 			t.Fatalf("bottom tick %d=%v, want %v", i, got, want)
 		}
 	}
-	if st.top.State() != gui.AnimInDone || st.bottom.State() != gui.AnimInDone || len(f.sounds) != 0 || f.next != 0 {
+	if st.top.State() != gui.AnimInDone || st.bottom.State() != gui.AnimInDone || !reflect.DeepEqual(f.sounds, slideIn) || f.next != 0 {
 		t.Fatal("slide-in changed sound/callback/state behavior")
 	}
 }
@@ -253,8 +258,10 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 				t.Fatal("entry failed")
 			}
 			st := winConnection4AA270
+			wantSounds := []sound.ID{sound.SoundShellSlideIn, sound.SoundShellSlideIn}
 			switch tc.want {
 			case "LAN", "WOL":
+				wantSounds = append(wantSounds, sound.SoundShellSlideOut, sound.SoundShellClick)
 				if st.top.State() != gui.AnimOut || st.bottom.State() != gui.AnimOut {
 					t.Fatal("automatic route did not start the transition during slide-in")
 				}
@@ -271,9 +278,6 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 				}
 				if connectionMode43AF50 != mode || legacy.Get_dword_5d4594_2650652() != 0 || noxflags.HasGame(noxflags.GameFlag25) {
 					t.Fatal("browser transport mode or flag cleanup differs")
-				}
-				if want := []sound.ID{sound.SoundShellSlideOut, sound.SoundShellClick}; !reflect.DeepEqual(f.sounds, want) {
-					t.Fatalf("sounds=%v, want %v", f.sounds, want)
 				}
 				if f.next != 0 {
 					t.Fatal("network entry ran before animation completion")
@@ -294,9 +298,12 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 					t.Fatal("request2 did not dispatch only shared Back")
 				}
 			case "wait":
-				if f.back != 0 || len(f.routes) != 0 || st.top.Func13Ptr != nil || st.top.State() != gui.AnimIn || len(f.sounds) != 0 {
+				if f.back != 0 || len(f.routes) != 0 || st.top.Func13Ptr != nil || st.top.State() != gui.AnimIn {
 					t.Fatal("ordinary selection was not left pending")
 				}
+			}
+			if !reflect.DeepEqual(f.sounds, wantSounds) {
+				t.Fatalf("sounds=%v, want %v", f.sounds, wantSounds)
 			}
 		})
 	}
@@ -418,6 +425,7 @@ func TestConnectionSelector4AA270HoverAndUnknownEvents(t *testing.T) {
 	if showConnection4AA270(f.services) != 1 {
 		t.Fatal("entry failed")
 	}
+	f.sounds = nil
 	if gui.EventRespInt(f.root.Func94(&WindowEvent0x4005{Win: f.root.ChildByID(421)})) != 1 || !reflect.DeepEqual(f.sounds, []sound.ID{sound.SoundShellSelect}) {
 		t.Fatal("hover feedback differs")
 	}

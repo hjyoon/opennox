@@ -73,25 +73,13 @@ type nativeAmbientLoop struct {
 	format      *nativeAudioBankEntry
 }
 
-func (s *nativeAudioEffectsState) ambientRandomLocked(max int) int {
-	if max <= 1 {
-		return 0
-	}
-	if noxServer != nil && noxServer.Rand.Other != nil {
-		return noxServer.Rand.Other.Int(0, max-1)
-	}
-	n := int(s.sequence % uint32(max))
-	s.sequence++
-	return n
-}
-
 func (s *nativeAudioEffectsState) ambientDelayLocked(def *nativeSoundDef) uint64 {
 	if def.behavior&8 == 0 {
 		return 0
 	}
 	delay := def.delayMin
 	if def.delayMax > delay {
-		delay += uint32(s.ambientRandomLocked(int(uint64(def.delayMax) - uint64(delay) + 1)))
+		delay += uint32(s.randomAudioIndexLocked(int(uint64(def.delayMax) - uint64(delay) + 1)))
 	}
 	if delay <= 33 {
 		return 0
@@ -109,7 +97,7 @@ func (s *nativeAudioEffectsState) nextAmbientSampleLocked(loop *nativeAmbientLoo
 		if def.behavior&4 == 0 && len(loop.remaining) > 1 {
 			pick := 0
 			if def.behavior&2 != 0 {
-				pick = s.ambientRandomLocked(len(loop.remaining))
+				pick = s.randomAudioIndexLocked(len(loop.remaining))
 			}
 			loop.remaining = []string{loop.remaining[pick]}
 		}
@@ -118,7 +106,7 @@ func (s *nativeAudioEffectsState) nextAmbientSampleLocked(loop *nativeAmbientLoo
 	for len(loop.remaining) != 0 {
 		pick := 0
 		if def.behavior&2 != 0 {
-			pick = s.ambientRandomLocked(len(loop.remaining))
+			pick = s.randomAudioIndexLocked(len(loop.remaining))
 		}
 		name := loop.remaining[pick]
 		loop.remaining = append(loop.remaining[:pick], loop.remaining[pick+1:]...)
@@ -296,7 +284,7 @@ func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLo
 		return
 	}
 	event := &nativeAudioEffectEvent{id: loop.id, bank: s.bank, volume: gain}
-	if !s.playSamplePannedLocked(loop.id, def, entry.name, loop.volume, loop.pan) {
+	if !s.playSamplePannedLocked(loop.id, def, entry.name, loop.volume, loop.pan, int(def.mode), s.playbackPitchLocked(def)) {
 		return
 	}
 	s.trackAudioEventVoiceLocked(event)

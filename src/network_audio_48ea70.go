@@ -10,7 +10,7 @@ import (
 
 type audioEventHooks48EA70 struct {
 	connected func() bool
-	play      func(sound.ID, int, int) bool
+	play      func(id sound.ID, volume, pan, priorityBonus int) bool
 }
 
 // The original A6/A7 packets are four bytes: opcode, signed pan, and a
@@ -32,15 +32,20 @@ func handleAudioEventNative48EA70(op netmsg.Op, data []byte, hooks audioEventHoo
 	packed := binary.LittleEndian.Uint16(data[2:size])
 	volume := int((packed >> 9) & 0x7e)
 	id := sound.ID(packed & 0x3ff)
-	hooks.play(id, volume, pan)
+	priorityBonus := 0
+	if op == netmsg.MSG_AUDIO_PLAYER_EVENT {
+		// GAME.EXE 00452E10 raises the listener's own events by two categories.
+		priorityBonus = 2
+	}
+	hooks.play(id, volume, pan, priorityBonus)
 	return size
 }
 
 func (c *Client) handleAudioEventPacketNative48EA70(op netmsg.Op, data []byte) int {
 	return handleAudioEventNative48EA70(op, data, audioEventHooks48EA70{
 		connected: nox_client_isConnected,
-		play: func(id sound.ID, volume, pan int) bool {
-			played := nativeAudioFX.playPanned(id, volume, pan)
+		play: func(id sound.ID, volume, pan, priorityBonus int) bool {
+			played := nativeAudioFX.playPanned(id, volume, pan, priorityBonus)
 			e2eObserveShopAudioPacket(op, id, volume, pan, played)
 			e2eObserveDoorAudioPacket(op, id, volume, played)
 			if audioEffectsDebug {

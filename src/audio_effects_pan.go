@@ -20,7 +20,7 @@ func nativeAudioSamplePan(pan int) int {
 	return (127 * (pan*8192/50 + 8192)) >> 14
 }
 
-func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativeSoundDef, sample string, requestedVolume, pan int) bool {
+func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativeSoundDef, sample string, requestedVolume, pan, priority, pitch int) bool {
 	entry := s.bank.entries[strings.ToLower(sample)]
 	if entry == nil || len(entry.data) == 0 {
 		if audioEffectsDebug {
@@ -35,7 +35,7 @@ func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativ
 		return false
 	}
 
-	voice := s.takeVoiceLocked()
+	voice := s.takeVoiceLocked(priority)
 	if voice == 0 {
 		return false
 	}
@@ -46,7 +46,8 @@ func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativ
 	}
 	voice.SetType(format, 0)
 	voice.SetADPCMBlockSize(entry.blockSize)
-	voice.SetPlaybackRate(int(entry.rate))
+	rate := int(max(1, uint64(entry.rate)*uint64(pitch)/100))
+	voice.SetPlaybackRate(rate)
 	voice.SetPan(nativeAudioSamplePan(pan))
 
 	// The original effect service updates the live FX group before mixing
@@ -69,7 +70,7 @@ func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativ
 	voice.SetUserData(eventVolume)
 	voice.LoadBuffer(uint32(ready), entry.data)
 	if audioEffectsDebug {
-		audioEffectsLog.Printf("playing %s via %s (%d bytes, %d Hz)", id, entry.name, len(entry.data), entry.rate)
+		audioEffectsLog.Printf("playing %s via %s (%d bytes, %d Hz)", id, entry.name, len(entry.data), rate)
 	}
 	return true
 }

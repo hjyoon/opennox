@@ -8,7 +8,7 @@ import (
 // UI and network sounds share the live FX gate, original per-event gain,
 // sample selection, and native voice pool. The signed wire pan is applied
 // before the first buffer is submitted, not after playback has started.
-func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan int) bool {
+func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan, priorityBonus int) bool {
 	ind := int(id)
 	if ind <= 0 || ind >= len(s.defs) {
 		return false
@@ -31,16 +31,12 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan i
 		return false
 	}
 
+	pitch := s.playbackPitchLocked(def)
 	samples := def.sampleIDs
 	if def.behavior&4 == 0 {
 		choice := 0
-		if def.behavior&2 != 0 && len(samples) > 1 {
-			if noxServer != nil && noxServer.Rand.Other != nil {
-				choice = noxServer.Rand.Other.Int(0, len(samples)-1)
-			} else {
-				choice = int(s.sequence % uint32(len(samples)))
-				s.sequence++
-			}
+		if def.behavior&2 != 0 {
+			choice = s.randomAudioIndexLocked(len(samples))
 		}
 		samples = samples[choice : choice+1]
 	}
@@ -53,9 +49,10 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan i
 		return false
 	}
 	event := &nativeAudioEffectEvent{id: id, bank: s.bank, volume: volume}
+	priority := int(def.mode) + priorityBonus
 	played := false
 	for _, sample := range samples {
-		if s.playSamplePannedLocked(id, def, sample, requestedVolume, pan) {
+		if s.playSamplePannedLocked(id, def, sample, requestedVolume, pan, priority, pitch) {
 			s.trackAudioEventVoiceLocked(event)
 			played = true
 		}
@@ -67,4 +64,23 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan i
 		s.events[index] = event
 	}
 	return played
+}
+
+func (s *nativeAudioEffectsState) playbackPitchLocked(def *nativeSoundDef) int {
+	// The original applies the AUD/AVNT pitch offset as a percentage of the
+	// sample's rate. Keep the rate positive for external audio definitions.
+	minimum := max(1, 100+int(def.pitchMin))
+	return minimum + s.randomAudioIndexLocked(100+int(def.pitchMax)-minimum+1)
+}
+
+func (s *nativeAudioEffectsState) randomAudioIndexLocked(count int) int {
+	if count <= 1 {
+		return 0
+	}
+	if noxServer != nil && noxServer.Rand.Other != nil {
+		return noxServer.Rand.Other.Int(0, count-1)
+	}
+	index := int(s.sequence % uint32(count))
+	s.sequence++
+	return index
 }

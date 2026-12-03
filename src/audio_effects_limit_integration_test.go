@@ -4,6 +4,7 @@ package opennox
 
 import (
 	"context"
+	"encoding/binary"
 	"os"
 	"os/exec"
 	"runtime"
@@ -12,6 +13,8 @@ import (
 	"time"
 
 	"github.com/opennox/libs/env"
+	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -107,11 +110,11 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 	t.Run("overweight-repeated-movement", func(t *testing.T) {
 		s := fixture(t, 1, 2, false)
 		before := queued()
-		if !s.playPanned(heavy, 100, -40) || s.voices[0].Status() != 4 {
+		if !s.playPanned(heavy, 100, -40, 0) || s.voices[0].Status() != 4 {
 			t.Fatal("first exertion did not reach a real active source")
 		}
 		for i := 0; i < 120; i++ {
-			if s.playPanned(heavy, 100, 40) {
+			if s.playPanned(heavy, 100, 40, 0) {
 				t.Fatalf("movement event %d restarted/overlapped the active exertion", i+1)
 			}
 		}
@@ -166,6 +169,68 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		}
 		if !s.play(heavy, 100) {
 			t.Fatal("stolen voice retained the previous sound ID")
+		}
+	})
+	t.Run("player-hurt-and-death-in-a-full-pool", func(t *testing.T) {
+		s := fixture(t, 0, 0, false)
+		nativeAudioFX.bank, nativeAudioFX.voices = s.bank, s.voices
+		t.Cleanup(func() {
+			// The fixture owns these handles.
+			nativeAudioFX.bank, nativeAudioFX.voices = nil, nil
+			nativeAudioFX.close()
+		})
+		const world, hurt, death = sound.SoundRunOnStone, sound.SoundHumanMaleHurtMedium, sound.SoundHumanMaleDie
+		def := defaultNativeSoundDef()
+		def.enabled, def.sampleIDs = true, []string{"long"}
+		nativeAudioFX.defs[hurt] = def
+		def.mode = 2
+		nativeAudioFX.defs[world], nativeAudioFX.defs[death] = def, def
+		connected := memmap.PtrUint32(0x5D4594, 815764)
+		*connected = 1
+		t.Cleanup(func() { *connected = 0 })
+		c := &Client{}
+		send := func(op netmsg.Op, id sound.ID, volume uint16) {
+			packet := [4]byte{byte(op), 0, 0, 0}
+			binary.LittleEndian.PutUint16(packet[2:], uint16(id)|volume/2<<10)
+			if size := c.handleAudioEventPacketNative48EA70(op, packet[:]); size != len(packet) {
+				t.Fatalf("%s %s consumed %d bytes, want %d", op, id, size, len(packet))
+			}
+		}
+		for _, volume := range []uint16{60, 40, 70, 80} {
+			send(netmsg.MSG_AUDIO_EVENT, world, volume)
+		}
+		send(netmsg.MSG_AUDIO_PLAYER_EVENT, hurt, 50)
+		if got := s.voices[1].UserData(); got != uint32(50*163) {
+			t.Fatalf("own hurt sound should replace the quietest world sound, gain=%v", got)
+		}
+		for _, volume := range []uint16{52, 54, 56} {
+			send(netmsg.MSG_AUDIO_PLAYER_EVENT, hurt, volume)
+		}
+		send(netmsg.MSG_AUDIO_EVENT, death, 100)
+		if got := s.voices[1].UserData(); got != uint32(50*163) {
+			t.Fatalf("another player's death interrupted own hurt sound, gain=%v", got)
+		}
+		send(netmsg.MSG_AUDIO_PLAYER_EVENT, death, 90)
+		send(netmsg.MSG_AUDIO_EVENT, world, 100)
+		if got := s.voices[1].UserData(); got != uint32(90*163) {
+			t.Fatalf("own death sound lost its voice, gain=%v", got)
+		}
+		for i, voice := range s.voices {
+			if i != 1 {
+				voice.Init()
+			}
+		}
+		before := driver.PlaybackStats()
+		if got := queued() - before.SampleBuffersQueued; got != 1 {
+			t.Fatalf("death sound submitted %d buffers, want one", got)
+		}
+		deadline := time.Now().Add(2 * time.Second)
+		for driver.PlaybackStats().SampleBuffersProcessed == before.SampleBuffersProcessed {
+			if time.Now().After(deadline) {
+				t.Fatal("OpenAL did not consume the death sound")
+			}
+			time.Sleep(10 * time.Millisecond)
+			ail.Serve()
 		}
 	})
 }

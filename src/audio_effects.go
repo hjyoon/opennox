@@ -143,8 +143,8 @@ type nativeSoundDef struct {
 	mode      int8
 	field14   uint8
 	field15   uint8
-	field19   int8
-	field20   int8
+	pitchMin  int8
+	pitchMax  int8
 	delayMin  uint32
 	delayMax  uint32
 	sampleIDs []string
@@ -159,14 +159,15 @@ func defaultNativeSoundDef() nativeSoundDef {
 }
 
 type nativeAudioEffectsState struct {
-	mu       sync.Mutex
-	bank     *nativeAudioBank
-	defs     [nativeSoundDefCount]nativeSoundDef
-	voices   []ail.Sample
-	events   []*nativeAudioEffectEvent
-	ambient  map[*client.Drawable]*nativeAmbientLoop
-	next     int
-	sequence uint32
+	mu              sync.Mutex
+	bank            *nativeAudioBank
+	defs            [nativeSoundDefCount]nativeSoundDef
+	voices          []ail.Sample
+	voicePriorities map[ail.Sample]int
+	events          []*nativeAudioEffectEvent
+	ambient         map[*client.Drawable]*nativeAmbientLoop
+	next            int
+	sequence        uint32
 }
 
 func (s *nativeAudioEffectsState) init(driver ail.Driver, base string) error {
@@ -202,6 +203,7 @@ func (s *nativeAudioEffectsState) close() {
 	s.mu.Lock()
 	voices := s.voices
 	s.voices = nil
+	s.voicePriorities = nil
 	s.bank = nil
 	s.events = nil
 	s.ambient = nil
@@ -297,16 +299,12 @@ func (s *nativeAudioEffectsState) parseAUDLocked(data []byte) (int, int, error) 
 		if def.field14, err = r.u8(); err != nil {
 			return r.off, i, fmt.Errorf("AUD record %q field14: %w", name, err)
 		}
-		v19, err := r.i8()
-		if err != nil {
-			return r.off, i, fmt.Errorf("AUD record %q field19: %w", name, err)
+		if def.pitchMin, err = r.i8(); err != nil {
+			return r.off, i, fmt.Errorf("AUD record %q minimum pitch: %w", name, err)
 		}
-		def.field19 = v19
-		v20, err := r.i8()
-		if err != nil {
-			return r.off, i, fmt.Errorf("AUD record %q field20: %w", name, err)
+		if def.pitchMax, err = r.i8(); err != nil {
+			return r.off, i, fmt.Errorf("AUD record %q maximum pitch: %w", name, err)
 		}
-		def.field20 = v20
 		mode, err := r.i8()
 		if err != nil {
 			return r.off, i, fmt.Errorf("AUD record %q mode: %w", name, err)
@@ -392,15 +390,12 @@ func (s *nativeAudioEffectsState) parseAVNTLocked(data []byte) (int, error) {
 			}
 			def.field15 = v
 		case 6:
-			v19, err := r.i8()
-			if err != nil {
+			if def.pitchMin, err = r.i8(); err != nil {
 				return r.off, err
 			}
-			v20, err := r.i8()
-			if err != nil {
+			if def.pitchMax, err = r.i8(); err != nil {
 				return r.off, err
 			}
-			def.field19, def.field20 = v19, v20
 		case 7:
 			def.sampleIDs = def.sampleIDs[:0]
 			for {
@@ -506,25 +501,40 @@ func (r *nativeAudioDefDecoder) string8() (string, error) {
 }
 
 func (s *nativeAudioEffectsState) play(id sound.ID, requestedVolume int) bool {
-	return s.playPanned(id, requestedVolume, 0)
+	return s.playPanned(id, requestedVolume, 0, 0)
 }
 
 func (s *nativeAudioEffectsState) playSampleLocked(id sound.ID, def *nativeSoundDef, sample string, requestedVolume int) bool {
-	return s.playSamplePannedLocked(id, def, sample, requestedVolume, 0)
+	return s.playSamplePannedLocked(id, def, sample, requestedVolume, 0, int(def.mode), s.playbackPitchLocked(def))
 }
 
-func (s *nativeAudioEffectsState) takeVoiceLocked() ail.Sample {
+func (s *nativeAudioEffectsState) takeVoiceLocked(priority int) ail.Sample {
+	// Use a free voice first. GAME.EXE 00452810 otherwise selects the quietest
+	// voice in the lowest priority category, up to the requested category.
+	selected := -1
+	lowestPriority, lowestGain := priority, ^uint32(0)
 	for i := 0; i < len(s.voices); i++ {
 		ind := (s.next + i) % len(s.voices)
-		if s.voices[ind].Status() != 4 {
-			s.next = (ind + 1) % len(s.voices)
-			e2eObserveShopAudioVoiceReuseLocked(s, s.voices[ind])
-			e2eObserveDoorAudioVoiceReuseLocked(s, s.voices[ind])
-			return s.voices[ind]
+		voice := s.voices[ind]
+		if voice.Status() != 4 {
+			selected = ind
+			break
+		}
+		category := s.voicePriorities[voice]
+		gain, _ := voice.UserData().(uint32)
+		if category <= lowestPriority && (selected < 0 || category < lowestPriority || gain < lowestGain) {
+			selected, lowestPriority, lowestGain = ind, category, gain
 		}
 	}
-	voice := s.voices[s.next]
-	s.next = (s.next + 1) % len(s.voices)
+	if selected < 0 {
+		return 0
+	}
+	voice := s.voices[selected]
+	s.next = (selected + 1) % len(s.voices)
+	if s.voicePriorities == nil {
+		s.voicePriorities = make(map[ail.Sample]int, len(s.voices))
+	}
+	s.voicePriorities[voice] = priority
 	e2eObserveShopAudioVoiceReuseLocked(s, voice)
 	e2eObserveDoorAudioVoiceReuseLocked(s, voice)
 	return voice

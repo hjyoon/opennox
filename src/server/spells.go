@@ -296,11 +296,15 @@ func (sp *serverSpells) Price(ind spell.ID) int {
 	if spl == nil {
 		return 0
 	}
-	price := float64(spl.Def.Price)
-	if noxflags.HasGame(noxflags.GameModeQuest) {
-		price *= sp.s.Balance.Float("QuestSpellWorthMultiplier")
+	if !noxflags.HasGame(noxflags.GameModeQuest) {
+		return spl.Def.Price
 	}
-	return int(price)
+	// GAME.EXE 00424C40 stores the scaled worth as binary32 before
+	// truncating it to the integer that the merchant price uses.
+	base := experienceSpill32TowardZero(float64(spl.Def.Price))
+	multiplier := float32(sp.s.Balance.Float("QuestSpellWorthMultiplier"))
+	scaled := experienceMul53TowardZero(float64(base), float64(multiplier))
+	return int(netFXTruncateSignedDWORD419A70(experienceSpill32TowardZero(scaled)))
 }
 
 type ImageLoaderFunc func(ref *things.ImageRef) unsafe.Pointer

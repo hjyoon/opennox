@@ -5,7 +5,12 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/balance"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
+	"github.com/opennox/libs/things"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
 func testShopItemCostRuntime50E3D0(quest bool) shopItemCostRuntime50E3D0 {
@@ -116,6 +121,37 @@ func TestShopItemCostNative50E3D0InformationBooks(t *testing.T) {
 	guide.UseData.Ptr = unsafe.Pointer(guideData)
 	if got, ok := shopItemCostNative50E3D0(nil, guide, shopPriceBuy50E3D0, 0, rt); !ok || got != 100 {
 		t.Fatalf("quest field guide = %d, %t, want 100, true", got, ok)
+	}
+}
+
+func TestShopQuestSpellBookPrices424C40(t *testing.T) {
+	oldFlags := noxflags.GetGame()
+	noxflags.ResetGame()
+	noxflags.SetGame(noxflags.GameModeQuest)
+	t.Cleanup(func() {
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+	})
+	s := &Server{}
+	s.Balance.file = &balance.File{Global: balance.Config{
+		"questspellworthmultiplier": balance.Float(0.7),
+		"questsellmultiplier":       balance.Float(0.3),
+	}}
+	const id = spell.SPELL_FIREBALL
+	s.Spells = serverSpells{s: s, byID: map[spell.ID]*SpellDef{
+		id: {Def: things.Spell{Price: 100}},
+	}}
+	reward := &SpellRewardUseData{Spell: uint8(id)}
+	book := &Object{ObjClass: object.ClassInfoBook, ObjSubClass: 1, UseData: UseDataPtr{Ptr: unsafe.Pointer(reward)}}
+	session := testShopItemCostSession50E3D0(2, 0.5)
+
+	// GAME.EXE 00424C40 reads 0.7 as a binary32 value and truncates the
+	// product to 69 before the merchant's own buy or sell adjustment.
+	if got := s.ShopItemCostByModeNative50E3D0(1, session, book); got != 138 {
+		t.Errorf("Quest spell book buy price = %d, want 138", got)
+	}
+	if got := s.ShopItemCostByModeNative50E3D0(0, session, book); got != 20 {
+		t.Errorf("Quest spell book sell price = %d, want 20", got)
 	}
 }
 

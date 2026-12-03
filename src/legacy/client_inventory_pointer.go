@@ -321,7 +321,7 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 	if legacyWords.dword_5d4594_1049856 != 0 {
 		switch {
 		case shield:
-			switchInventoryShieldOnly()
+			selectInventoryAlternateShield(dragged.NetCode32)
 		case weapon && inventoryAlternateHands.pending == nil:
 			if savedAlternateWeaponCell() != nil {
 				Nox_client_invAlterWeapon_4672C0()
@@ -343,11 +343,7 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 	}
 	if shield {
 		if placeInventoryDrawable(dragged, column, row) {
-			if held := inventoryEquippedShieldDrawable(); held != nil && held.NetCode32 == dragged.NetCode32 {
-				switchInventoryShieldOnly()
-			} else {
-				selectInventoryAlternateShield(dragged.NetCode32)
-			}
+			selectInventoryAlternateShield(dragged.NetCode32)
 		}
 		return true
 	}

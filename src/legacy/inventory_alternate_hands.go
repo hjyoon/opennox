@@ -70,9 +70,13 @@ func clearInventoryAlternateShield() {
 }
 
 func selectInventoryAlternateShield(code uint32) {
+	if inventoryAlternateHands.pending != nil || inventorySwitchingWeapon != nil {
+		return
+	}
 	if inventoryAlternateWeaponBlocksShield(inventoryAlternateWeaponDrawable()) {
 		setInventoryAlternate(nil)
 	}
+	// The same shield may be selected by both loadouts.
 	inventoryAlternateHands.shield = code
 	inventoryAlternateHands.shieldSelected = true
 	inventoryAlternateHands.emptyWeapon = false
@@ -104,16 +108,6 @@ func switchInventoryAlternateHands(current inventoryHandCodes, cell *inventoryCe
 		switchWeapon = true
 	}
 	return startInventoryHandSwap(current, target, [inventoryHandCount]bool{switchWeapon, true})
-}
-
-func switchInventoryShieldOnly() bool {
-	if inventoryAlternateHands.pending != nil || inventorySwitchingWeapon != nil {
-		return false
-	}
-	current := inventoryCurrentHandCodes()
-	target := current
-	target[inventoryShieldHand] = inventoryAlternateHands.shield
-	return startInventoryHandSwap(current, target, [inventoryHandCount]bool{false, true})
 }
 
 func startInventoryHandSwap(current, target inventoryHandCodes, selected [inventoryHandCount]bool) bool {

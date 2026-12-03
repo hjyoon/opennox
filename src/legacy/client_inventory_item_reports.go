@@ -41,8 +41,16 @@ func setInventoryItemCharges(code uint32, current, maximum int32) *client.Drawab
 
 func reportInventoryAlternate(code uint32, rejected byte) int32 {
 	previous := savedAlternateWeaponCell()
+	// The host can reject a temporarily unusable weapon as a secondary.
+	// Keep an automatic return selection for retrying the normal equip action.
+	if code == 0 && rejected == 1 && inventoryAlternateHands.returnWeapon != 0 &&
+		previous != nil && previous.count != 0 && previous.codes[0] == inventoryAlternateHands.returnWeapon {
+		clientItemStorageNative.secondaryPrevious = 0
+		return 0
+	}
 	if code != 0 {
 		if cell, _ := findInventoryCode(code); cell != nil {
+			inventoryAlternateHands.returnWeapon = 0
 			if previous != nil {
 				previous.alternate = 0
 			}

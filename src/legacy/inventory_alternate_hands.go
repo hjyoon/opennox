@@ -19,7 +19,7 @@ type inventoryHandCodes [inventoryHandCount]uint32
 type inventoryHandSwap struct {
 	previous, target inventoryHandCodes
 	selected         [inventoryHandCount]bool
-	hand             int
+	step             int
 	waiting          bool
 	deadline         time.Time
 }
@@ -30,6 +30,7 @@ var inventoryAlternateHands struct {
 	shield         uint32
 	shieldSelected bool // An empty shield hand can be the return side of a swap.
 	emptyWeapon    bool // The return side of a paired swap can also be unarmed.
+	returnWeapon   uint32
 	pending        *inventoryHandSwap
 }
 
@@ -65,6 +66,7 @@ func clearInventoryAlternateShield() {
 	inventoryAlternateHands.shield = 0
 	inventoryAlternateHands.shieldSelected = false
 	inventoryAlternateHands.emptyWeapon = false
+	inventoryAlternateHands.returnWeapon = 0
 }
 
 func selectInventoryAlternateShield(code uint32) {
@@ -125,11 +127,18 @@ func startInventoryHandSwap(current, target inventoryHandCodes, selected [invent
 }
 
 // next waits for each hand's report before asking the host to change the next
-// one. A rejected request has no equipment report on a stock host.
+// one. Equip a requested shield before clearing the weapon hand so a rejected
+// shield never disarms the player. Stock hosts remove conflicting weapons
+// themselves once the shield is accepted.
 func (s *inventoryHandSwap) next(current inventoryHandCodes, now time.Time) (netmsg.Op, uint32, bool) {
-	for s.hand < inventoryHandCount {
-		if !s.selected[s.hand] || current[s.hand] == s.target[s.hand] {
-			s.hand++
+	order := [inventoryHandCount]int{inventoryWeaponHand, inventoryShieldHand}
+	if s.selected[inventoryShieldHand] && s.target[inventoryWeaponHand] == 0 && s.target[inventoryShieldHand] != 0 {
+		order = [inventoryHandCount]int{inventoryShieldHand, inventoryWeaponHand}
+	}
+	for s.step < inventoryHandCount {
+		hand := order[s.step]
+		if !s.selected[hand] || current[hand] == s.target[hand] {
+			s.step++
 			s.waiting = false
 			continue
 		}
@@ -138,10 +147,10 @@ func (s *inventoryHandSwap) next(current inventoryHandCodes, now time.Time) (net
 		}
 		s.waiting = true
 		s.deadline = now.Add(3 * time.Second)
-		if target := s.target[s.hand]; target != 0 {
+		if target := s.target[hand]; target != 0 {
 			return netmsg.MSG_TRY_EQUIP, target, false
 		}
-		return netmsg.MSG_TRY_DEQUIP, current[s.hand], false
+		return netmsg.MSG_TRY_DEQUIP, current[hand], false
 	}
 	return 0, 0, true
 }
@@ -174,13 +183,19 @@ func UpdateInventoryAlternateHands() {
 	}
 
 	inventoryAlternateHands.pending = nil
+	lostReturnWeapon := false
 	if swap.changed(inventoryWeaponHand, current) {
 		var cell *inventoryCell
-		if code := swap.previous[inventoryWeaponHand]; code != 0 {
+		code := swap.previous[inventoryWeaponHand]
+		if code != 0 {
 			cell, _ = findInventoryCode(code)
 		}
 		setInventoryAlternate(cell)
-		inventoryAlternateHands.emptyWeapon = cell == nil
+		if cell != nil {
+			inventoryAlternateHands.returnWeapon = cell.codes[0]
+		}
+		inventoryAlternateHands.emptyWeapon = code == 0
+		lostReturnWeapon = code != 0 && cell == nil
 	}
 	if swap.changed(inventoryShieldHand, current) {
 		code := swap.previous[inventoryShieldHand]
@@ -188,6 +203,9 @@ func UpdateInventoryAlternateHands() {
 			code = 0
 		}
 		inventoryAlternateHands.shield = code
-		inventoryAlternateHands.shieldSelected = true
+		inventoryAlternateHands.shieldSelected = code != 0 || swap.previous[inventoryShieldHand] == 0
+	}
+	if lostReturnWeapon && inventoryAlternateHands.shield == 0 {
+		clearInventoryAlternateShield()
 	}
 }

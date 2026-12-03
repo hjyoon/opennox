@@ -64,6 +64,7 @@ func playerInventorySelectedCodes41AC30() (secondary, quiver uint32) {
 }
 
 func clearInventoryAlternateCell() {
+	inventoryAlternateHands.returnWeapon = 0
 	if previous := savedAlternateWeaponCell(); previous != nil {
 		previous.alternate = 0
 		storeForeignPointer(unsafe.Pointer(&clientItemStorageNative.secondarySelected), nil)

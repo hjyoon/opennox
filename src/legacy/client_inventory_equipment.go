@@ -135,7 +135,10 @@ func dequipClientInventoryCode(code uint32) int {
 }
 
 func dropClientInventoryCode(code uint32) {
-	if code != 0 && inventoryAlternateHands.shield == code {
+	// Losing the return weapon should not turn its empty off-hand slot into an
+	// instruction to stow the only equipped shield on the next switch.
+	lostReturnWeapon := inventoryAlternateHands.returnWeapon == code && inventoryAlternateHands.shield == 0
+	if code != 0 && (inventoryAlternateHands.shield == code || lostReturnWeapon) {
 		clearInventoryAlternateShield()
 	}
 	if cell, index := findInventoryCode(code); cell != nil {

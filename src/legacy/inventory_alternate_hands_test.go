@@ -47,3 +47,23 @@ func TestInventoryAlternateHandsCanReturnToEmptyShieldHand(t *testing.T) {
 		t.Fatal("the main weapon should stay in hand during a shield-only switch")
 	}
 }
+
+func TestInventoryAlternateHandsKeepsWeaponUntilShieldIsAccepted(t *testing.T) {
+	start := time.Unix(1, 0)
+	swap := inventoryHandSwap{
+		previous: inventoryHandCodes{17, 0}, target: inventoryHandCodes{0, 30},
+		selected: [inventoryHandCount]bool{true, true},
+	}
+	if op, code, done := swap.next(swap.previous, start); op != netmsg.MSG_TRY_EQUIP || code != 30 || done {
+		t.Fatalf("first request = %v %d done=%t, want equip shield 30 without dequipping the weapon", op, code, done)
+	}
+	if op, code, done := swap.next(swap.previous, start.Add(time.Second)); op != 0 || code != 0 || done {
+		t.Fatalf("request while waiting for shield = %v %d done=%t", op, code, done)
+	}
+	if op, code, done := swap.next(swap.previous, start.Add(4*time.Second)); op != 0 || code != 0 || !done {
+		t.Fatalf("rejected shield must leave the weapon in hand: %v %d done=%t", op, code, done)
+	}
+	if swap.changed(inventoryWeaponHand, swap.previous) || swap.changed(inventoryShieldHand, swap.previous) {
+		t.Fatal("a rejected shield should not change either hand or the alternate slot")
+	}
+}

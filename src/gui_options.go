@@ -9,6 +9,7 @@ import (
 
 	"github.com/spf13/viper"
 
+	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/noxfont"
 	"github.com/opennox/libs/strman"
 
@@ -18,7 +19,12 @@ import (
 )
 
 const (
-	guiIDMenuExt = 380
+	guiIDMenuExt         = 380
+	guiIDLanguageEnglish = 390
+	guiIDLanguageKorean  = 391
+	guiIDLanguageTitle   = 392
+	guiIDLanguageNotice  = 393
+	guiIDLanguagePanel   = 394
 
 	configVideoWidth  = "video.size.width"
 	configVideoHeight = "video.size.height"
@@ -108,14 +114,21 @@ func storeOptionsResolution(res image.Point) {
 }
 
 func nox_gui_menu_proc_ext(id int) int {
-	opts := getResolutionOptions()
-	if id >= guiIDMenuExt && id < guiIDMenuExt+len(opts) {
-		res := opts[id-guiIDMenuExt]
-		if res != (image.Point{}) {
-			if noxClient.canApplyGameVideoMode() {
-				noxClient.pendingGameVideoMode = res
-			} else {
-				storeOptionsResolution(res)
+	switch id {
+	case guiIDLanguageEnglish:
+		noxClient.language.selectForRestart(languageEnglish)
+	case guiIDLanguageKorean:
+		noxClient.language.selectForRestart(languageKorean)
+	default:
+		opts := getResolutionOptions()
+		if id >= guiIDMenuExt && id < guiIDMenuExt+len(opts) {
+			res := opts[id-guiIDMenuExt]
+			if res != (image.Point{}) {
+				if noxClient.canApplyGameVideoMode() {
+					noxClient.pendingGameVideoMode = res
+				} else {
+					storeOptionsResolution(res)
+				}
 			}
 		}
 	}
@@ -164,11 +177,11 @@ func guiEnhanceOptions(root *gui.Window) {
 
 	// replace 8bit/16bit switch with window/fullscreen
 	if w := root.ChildByID(331); w != nil { // 8bit
-		w.DrawData().SetText("\tWindowed")
+		w.DrawData().SetText("\t" + c.language.text("Windowed", "창 모드"))
 		w.Show() // keep enabled even in-game
 	}
 	if w := root.ChildByID(332); w != nil { // 16bit
-		w.DrawData().SetText("\tFullscreen")
+		w.DrawData().SetText("\t" + c.language.text("Fullscreen", "전체 화면"))
 		w.Show() // keep enabled even in-game
 	}
 
@@ -177,12 +190,60 @@ func guiEnhanceOptions(root *gui.Window) {
 		root.ChildByID(310 + i).Hide()
 	}
 	// add gamma and sensitivity sliders instead
-	c.GUI.NewStaticText(root, 315, 112, 220, 140, 16, true, false, "Gamma")
+	c.GUI.NewStaticText(root, 315, 112, 220, 140, 16, true, false, c.language.text("Gamma", "감마"))
 	NewHorizontalSlider(root, 316, 120, 236, 120, 16, 0, 100).
 		Func94(gui.AsWindowEvent(0x400A, uintptr(getGammaSlider()), 0))
-	c.GUI.NewStaticText(root, 317, 112, 258, 140, 16, true, false, "Sensitivity")
+	c.GUI.NewStaticText(root, 317, 112, 258, 140, 16, true, false, c.language.text("Sensitivity", "마우스 감도"))
 	NewHorizontalSlider(root, 318, 120, 274, 120, 16, 1, 100).
 		Func94(gui.AsWindowEvent(0x400A, uintptr((math.Log10(float64(noxClient.GetSensitivity()))+1.0)*50), 0))
+	c.addOptionsLanguage(root)
+}
+
+func (c *Client) addOptionsLanguage(root *gui.Window) {
+	if !c.language.canSelect {
+		return
+	}
+	const (
+		left   = 475
+		top    = 299
+		width  = 140
+		height = 62
+		group  = 4
+	)
+	font := c.r.Fonts.FontPtrByName(noxfont.DefaultName)
+	title := c.GUI.NewStaticText(root, guiIDLanguageTitle, left, top+4, width, 14, true, false, c.language.text("Language", "언어"))
+	title.DrawData().SetFont(font)
+	for i, opt := range []struct {
+		id       uint
+		language string
+		label    string
+	}{
+		{guiIDLanguageEnglish, languageEnglish, "English"},
+		{guiIDLanguageKorean, languageKorean, "한국어"},
+	} {
+		b := NewRadioButton(c.GUI, root, opt.id, left+4+i*width/2, top+22, width/2-4, 16, group, opt.label)
+		draw := b.DrawData()
+		draw.SetFont(font)
+		draw.Field0Set(4, opt.language == c.language.selected)
+		b.SetDraw(func(win *gui.Window, draw *gui.WindowData) int {
+			// The shell and in-game Options windows share the same selection.
+			draw.Field0Set(4, opt.language == c.language.selected)
+			return gui.RadioButtonDrawImageNative(win, draw)
+		})
+	}
+	notice := c.GUI.NewStaticText(root, guiIDLanguageNotice, left, top+42, width, 14, true, false,
+		c.language.text("Restart to apply", "재시작 후 적용"))
+	notice.DrawData().SetFont(font)
+	notice.SetDraw(func(win *gui.Window, draw *gui.WindowData) int {
+		if c.language.selected == c.language.active {
+			return 1
+		}
+		return gui.StaticTextDrawNoImage(win, draw)
+	})
+	// Children draw from newest to oldest, so add the backdrop last.
+	panel := c.GUI.NewStaticText(root, guiIDLanguagePanel, left, top, width, height, false, false, "")
+	panel.DrawData().SetDisabledColor(noxcolor.RGB5551Color(7, 5, 3))
+	panel.DrawData().SetEnabledColor(noxcolor.RGB5551Color(116, 93, 69))
 }
 
 func sub_4A1A40(a1 int) {

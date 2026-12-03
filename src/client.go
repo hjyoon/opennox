@@ -73,6 +73,7 @@ type Client struct {
 	joinedDrawDeadline     time.Time
 	joinedPresentation     joinedPresentationPacing
 	pendingGameVideoMode   image.Point
+	language               gameLanguage
 	inDraw1                bool
 	dragndrapSpell         uint32
 	dragndropSpellType     int

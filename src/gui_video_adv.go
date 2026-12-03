@@ -20,6 +20,7 @@ type videoOpt struct {
 	CFlag  *uint32
 	TextID strman.ID
 	Text   string
+	TextKO string
 	Get    func() bool
 	Toggle func()
 	Def    bool
@@ -37,8 +38,8 @@ func (c *guiAdvOptions) Init(cli *Client) {
 	c.cli = cli
 	c.noxVideoAdvOpts = make(map[uint]*videoOpt)
 	c.noxVideoAdvList = []*videoOpt{
-		{ID: 2051, Get: c.cli.GetFiltering, Toggle: c.cli.ToggleFiltering, Text: "Smooth image", TextID: "AdVidOpt.wnd:Filtering"},
-		{ID: 2050, Get: c.cli.GetStretch, Toggle: c.cli.ToggleStretch, Text: "Stretch image", TextID: "AdVidOpt.wnd:Stretched"},
+		{ID: 2051, Get: c.cli.GetFiltering, Toggle: c.cli.ToggleFiltering, Text: "Smooth image", TextKO: "이미지 부드럽게 표시", TextID: "AdVidOpt.wnd:Filtering"},
+		{ID: 2050, Get: c.cli.GetStretch, Toggle: c.cli.ToggleStretch, Text: "Stretch image", TextKO: "화면 늘리기", TextID: "AdVidOpt.wnd:Stretched"},
 		{ID: 2010, Bool: &legacyUnlockSurface, TextID: "AdVidOpt.wnd:ClipWalls", Def: true, Hidden: true},
 		{ID: 2012, Flag: noxflags.EngineSoftShadowEdge, TextID: "AdVidOpt.wnd:GouradShading"},
 		{ID: 2014, Bool: &guiCon.translucent, TextID: "AdVidOpt.wnd:TranslucentConsole"},
@@ -51,7 +52,7 @@ func (c *guiAdvOptions) Init(cli *Client) {
 		{ID: 2031, CFlag: legacy.Get_nox_client_highResFloors_154952_ptr(), TextID: "AdVidOpt.wnd:InterlacedFloors"},
 		{ID: 2032, Bool: &nox_client_lockHighResFloors_1193152, TextID: "AdVidOpt.wnd:LockHiResFloors"},
 		{ID: 2033, Bool: &nox_client_texturedFloors2_154960, TextID: "AdVidOpt.wnd:FlatShadedFloors"},
-		{ID: 2052, Flag: noxflags.EngineNoSoftLights, Text: "Disable Soft Light", TextID: "AdVidOpt.wnd:NoSoftLights"},
+		{ID: 2052, Flag: noxflags.EngineNoSoftLights, Text: "Disable Soft Light", TextKO: "부드러운 조명 끄기", TextID: "AdVidOpt.wnd:NoSoftLights"},
 		{ID: 2040, Bool: &nox_client_renderGUI_80828, TextID: "AdVidOpt.wnd:RenderGUI"},
 	}
 	for _, opt := range c.noxVideoAdvList {
@@ -180,7 +181,7 @@ func (c *guiAdvOptions) newAdvVideoOpts() *gui.Window {
 			continue
 		}
 		y := pad + crow*n
-		str := opt.Text
+		str := c.cli.language.text(opt.Text, opt.TextKO)
 		if opt.TextID != "" {
 			if e, ok := c.cli.Strings().GetInFile(opt.TextID, "psscript.c"); ok {
 				str = e.Value().Str

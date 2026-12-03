@@ -212,6 +212,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		writeConfigLater()
 	}
 	maybeWriteConfig()
+	languagePreference := viper.GetString(configGameLanguage)
 	if env.IsE2E() {
 		viper.Reset() // defaults only
 		serial.SetSerial(serial.Generate())
@@ -232,7 +233,8 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	isServer = *fAutoServer
 	isServerQuest = *fAutoQuest
 	serverExec = strings.Split(*fAutoExec, ";")
-	if err := noxServer.Strings().ReadFile("nox.str"); err != nil {
+	noxClient.language, err = loadGameLanguage(noxServer.Strings(), datapath.Data(), languagePreference, log.Logger)
+	if err != nil {
 		return fmt.Errorf("failed to load strings file: %w", err)
 	}
 	if !*fServer && !*fNoDraw {

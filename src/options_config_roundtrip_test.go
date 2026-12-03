@@ -129,6 +129,10 @@ func TestOptionsConfigChild(t *testing.T) {
 	c.Inp = input.New(c.Log, sc, false, 0)
 	keyBinding = keybind.New(s.Strings())
 	c.videoSetGameMode(image.Pt(640, 480))
+	if strings.HasPrefix(phase, "language-") {
+		testOptionsLanguageConfig(t, c, phase)
+		return
+	}
 	if strings.HasPrefix(phase, "video-apply") {
 		testOptionsVideoApply(t, c, sc, phase)
 		return

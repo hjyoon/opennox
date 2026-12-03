@@ -20,6 +20,10 @@ If something doesn't work, please [open an issue](https://github.com/opennox/ope
 
 For a list of new features see [this page](https://opennox.github.io/docs/opennox/features/index.html).
 
+### Game language
+
+With both `lang/en/nox.csf` and `lang/ko/nox.csf` in the Nox data directory, Options offers English and Korean. English is the default. Restart OpenNox after choosing a language.
+
 ## Download OpenNox
 
 <a href="https://github.com/opennox/opennox/releases"><img alt="OpenNox releases" src="https://img.shields.io/github/downloads/opennox/opennox/total?style=flat&label=releases"></a>

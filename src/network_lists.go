@@ -33,17 +33,12 @@ func nox_netlist_addToMsgListSrv(ind ntype.PlayerInd, buf []byte) bool {
 
 func (c *Client) nox_netlist_receiveCli_494E90() int {
 	const ind = server.HostPlayerIndex
-	res := 0
-
-	if buf1 := c.srv.NetList.CopyPacketsB(ind); len(buf1) != 0 {
-		res = c.nox_xxx_netOnPacketRecvCli48EA70(ind, buf1)
-	}
-
-	if buf2 := c.srv.NetList.CopyPacketsA(ind, netlist.Kind1); len(buf2) != 0 {
-		res = c.nox_xxx_netOnPacketRecvCli48EA70(ind, buf2)
-		if res != 0 {
-			legacy.Sub_48D660()
-		}
+	// GAME.EXE decodes both queues even when empty. A successful empty
+	// update lets the host keep drawing during the round-end pause.
+	c.nox_xxx_netOnPacketRecvCli48EA70(ind, c.srv.NetList.CopyPacketsB(ind))
+	res := c.nox_xxx_netOnPacketRecvCli48EA70(ind, c.srv.NetList.CopyPacketsA(ind, netlist.Kind1))
+	if res != 0 {
+		legacy.Sub_48D660()
 	}
 	return res
 }

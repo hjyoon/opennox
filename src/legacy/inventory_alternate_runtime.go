@@ -63,11 +63,11 @@ func Nox_client_invAlterWeapon_4672C0() {
 	cell := savedAlternateWeaponCell()
 	alternate := inventoryAlternateWeaponDrawable()
 	current := inventoryCurrentHandCodes()
-	// A two-handed alternate displaces the shield. An empty alternate stows
-	// both equipped items. Save the displaced shield in either case.
-	stowShield := current[inventoryShieldHand] != 0 &&
-		(inventoryWeaponBlocksShield(alternate) || alternate == nil && current[inventoryWeaponHand] != 0)
-	if inventoryAlternateHands.shieldSelected || inventoryAlternateHands.pending != nil || stowShield {
+	quiver := alternate != nil && clientInventoryAmmo(alternate.TypeIDVal) == 2
+	// Save both equipped items when switching from a weapon and shield.
+	swapShield := current[inventoryShieldHand] != 0 && !quiver &&
+		(current[inventoryWeaponHand] != 0 || inventoryWeaponBlocksShield(alternate))
+	if inventoryAlternateHands.shieldSelected || inventoryAlternateHands.pending != nil || swapShield {
 		if switchInventoryAlternateHands(current, cell) {
 			Nox_xxx_clientPlaySoundSpecial_452D80(895, 100)
 		}
@@ -78,8 +78,8 @@ func Nox_client_invAlterWeapon_4672C0() {
 		if cell.codes[0] == current[inventoryWeaponHand] {
 			return
 		}
-		weapons := &GetServer().S().Weapons
-		if weapons.Nox_xxx_ammoCheck_415880(int(int32(alternate.TypeIDVal))) == 2 {
+		if quiver {
+			weapons := &GetServer().S().Weapons
 			if equipped := inventoryStateFindType461600(uint32(weapons.Sub_415840(2))); equipped != nil {
 				inventoryDequipForAlternate(equipped)
 			}

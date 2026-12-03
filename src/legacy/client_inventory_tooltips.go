@@ -9,7 +9,7 @@ import (
 )
 
 func inventoryAskInfoWide(drawable *client.Drawable) *uint16 {
-	return clientAskInfoNative4BF050(drawable, clientAskInfoDepsFactory4BF050())
+	return clientItemTooltipWide_4BF050(drawable, clientItemTooltipDepsFactory_4BF050())
 }
 
 func inventoryToggleTooltip() int32 {

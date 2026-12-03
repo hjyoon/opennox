@@ -91,7 +91,7 @@ func drawInventoryIdentify(left, top int) uintptr {
 		}
 		return 0
 	}
-	name := Nox_xxx_clientAskInfoMb_4BF050(selected)
+	name := ClientItemTooltip_4BF050(selected)
 	if name == alloc.GoString16((*uint16)(memmap.PtrOff(0x5D4594, 1063652))) {
 		inventoryPreviousTooltipItem = nil
 	}
@@ -152,7 +152,7 @@ func clientInventoryDescribeDurability(d clientInventoryDescription, item *clien
 func clientInventoryDescribeArmor(d clientInventoryDescription, item *client.Drawable) {
 	def := GetServer().S().Modif.Nox_xxx_equipClothFindDefByTT413270(int(item.TypeIDVal))
 	scale := 1.0
-	modifier := (*server.ModifierEff)(inventoryDrawableItemData(item).Field_108)
+	modifier := (*server.ModifierEff)(inventoryDrawableItemData(item).EffectivenessModifier)
 	if modifier != nil && modifier.Defend76.Fnc == modifierDefendScalarIDs[0] {
 		scale = float64(modifier.Defend76.Valf)
 	}
@@ -206,7 +206,7 @@ func clientInventoryDescribeWeapon(d clientInventoryDescription, item *client.Dr
 	lightning := inventoryPreHitAmount(item, inventoryIdentifyAttackIDs[0])
 	fire := inventoryPreHitAmount(item, inventoryIdentifyAttackIDs[1])
 	scale := 1.0
-	modifier := (*server.ModifierEff)(inventoryDrawableItemData(item).Field_108)
+	modifier := (*server.ModifierEff)(inventoryDrawableItemData(item).EffectivenessModifier)
 	if modifier != nil && modifier.Attack40.Fnc == inventoryIdentifyAttackIDs[2] {
 		scale = float64(modifier.Attack40.Valf)
 	}
@@ -261,10 +261,10 @@ func clientInventoryDescribeEnchantments(d clientInventoryDescription, item *cli
 	}
 	data := inventoryDrawableItemData(item)
 	var first, second *uint16
-	if modifier := (*server.ModifierEff)(data.Field_110); modifier != nil {
+	if modifier := (*server.ModifierEff)(data.FirstEnchantment); modifier != nil {
 		first = modifier.IdentificationDescription16()
 	}
-	if modifier := (*server.ModifierEff)(data.Field_111); modifier != nil {
+	if modifier := (*server.ModifierEff)(data.SecondEnchantment); modifier != nil {
 		second = modifier.IdentificationDescription16()
 	}
 	if first != nil {
@@ -286,7 +286,7 @@ func inventoryPreHitAmount(drawable *client.Drawable, effect unsafe.Pointer) flo
 		return 0
 	}
 	item := inventoryDrawableItemData(drawable)
-	for _, ptr := range [2]unsafe.Pointer{item.Field_110, item.Field_111} {
+	for _, ptr := range [2]unsafe.Pointer{item.FirstEnchantment, item.SecondEnchantment} {
 		if modifier := (*server.ModifierEff)(ptr); modifier != nil && modifier.AttackPreHit52.Fnc == effect {
 			return modifier.AttackPreHit52.Valf
 		}
@@ -299,7 +299,7 @@ func inventoryIdentifyDurability(item *client.Drawable) (current, maximum float3
 	if uint32(item.ObjClass)&0x13001000 == 0 {
 		return current, maximum
 	}
-	modifier := (*server.ModifierEff)(inventoryDrawableItemData(item).Field_109)
+	modifier := (*server.ModifierEff)(inventoryDrawableItemData(item).MaterialModifier)
 	if modifier != nil && modifier.Defend76.Fnc == modifierDefendScalarIDs[1] {
 		multiplier := float64(modifier.Defend76.Valf)
 		current = float32(server.X87TruncateSignedDWORD419A70(float32(float64(current) * multiplier)))

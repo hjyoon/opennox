@@ -13,8 +13,8 @@ import (
 
 // The factory is a test seam for exercising the real C entry without replacing
 // its native pointer ABI. Dependencies are resolved only on the selected branch.
-var clientAskInfoDepsFactory4BF050 = func() clientAskInfoDeps4BF050 {
-	return clientAskInfoDeps4BF050{
+var clientItemTooltipDepsFactory_4BF050 = func() clientItemTooltipDeps_4BF050 {
+	return clientItemTooltipDeps_4BF050{
 		scratch:      (*uint16)(memmap.PtrOff(0x5D4594, 1317000)),
 		initial:      (*uint16)(memmap.PtrOff(0x5D4594, 1319048)),
 		space:        alloc.InternCString16(" "),
@@ -56,13 +56,19 @@ var clientAskInfoDepsFactory4BF050 = func() clientAskInfoDeps4BF050 {
 		abilityName: func(id uint32) *uint16 {
 			return alloc.InternCString16(Nox_xxx_abilityGetName_0_425260(int(int32(id))))
 		},
-		unitCode: func(dr *client.Drawable) uint16 {
-			return uint16(objectFieldDrawableCode578B00(dr))
+		unitCode: func(drawable *client.Drawable) uint16 {
+			return uint16(objectFieldDrawableCode578B00(drawable))
 		},
 		send: Nox_xxx_netClientSend2_4E53C0,
 	}
 }
 
-func Nox_xxx_clientAskInfoMb_4BF050(dr *client.Drawable) string {
-	return alloc.GoString16(clientAskInfoNative4BF050(dr, clientAskInfoDepsFactory4BF050()))
+// ClientItemTooltip_4BF050 formats the tooltip for a drawable item.
+func ClientItemTooltip_4BF050(drawable *client.Drawable) string {
+	return alloc.GoString16(clientItemTooltipWide_4BF050(drawable, clientItemTooltipDepsFactory_4BF050()))
+}
+
+// Deprecated: Use ClientItemTooltip_4BF050.
+func Nox_xxx_clientAskInfoMb_4BF050(drawable *client.Drawable) string {
+	return ClientItemTooltip_4BF050(drawable)
 }

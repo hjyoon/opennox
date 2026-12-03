@@ -94,24 +94,24 @@ func setDrawableModifiers48EA70(dr *client.Drawable, modifiers [4]*server.Modifi
 		return
 	}
 	if modifiers[0] != nil {
-		item.Field_108 = modifiers[0].C()
+		item.EffectivenessModifier = modifiers[0].C()
 	} else {
-		item.Field_108 = nil
+		item.EffectivenessModifier = nil
 	}
 	if modifiers[1] != nil {
-		item.Field_109 = modifiers[1].C()
+		item.MaterialModifier = modifiers[1].C()
 	} else {
-		item.Field_109 = nil
+		item.MaterialModifier = nil
 	}
 	if modifiers[2] != nil {
-		item.Field_110 = modifiers[2].C()
+		item.FirstEnchantment = modifiers[2].C()
 	} else {
-		item.Field_110 = nil
+		item.FirstEnchantment = nil
 	}
 	if modifiers[3] != nil {
-		item.Field_111 = modifiers[3].C()
+		item.SecondEnchantment = modifiers[3].C()
 	} else {
-		item.Field_111 = nil
+		item.SecondEnchantment = nil
 	}
 	item.Field_112_0 = -1
 	item.Field_112_2 = -1

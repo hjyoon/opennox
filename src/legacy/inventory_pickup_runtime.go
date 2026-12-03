@@ -100,8 +100,8 @@ func insertNewInventoryItem(code, typeID uint32, attrs *itemAmountAttributes, po
 			cell.codes[0], cell.count = code, 1
 			if drawable.ObjClass&0x13001000 != 0 {
 				item := inventoryDrawableItemData(drawable)
-				item.Field_108, item.Field_109 = attrs.modifiers[0], attrs.modifiers[1]
-				item.Field_110, item.Field_111 = attrs.modifiers[2], attrs.modifiers[3]
+				item.EffectivenessModifier, item.MaterialModifier = attrs.modifiers[0], attrs.modifiers[1]
+				item.FirstEnchantment, item.SecondEnchantment = attrs.modifiers[2], attrs.modifiers[3]
 				item.Field_112_0, item.Field_112_2 = int16(attrs.field), int16(attrs.field>>16)
 			}
 			if position != nil {

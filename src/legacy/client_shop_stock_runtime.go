@@ -194,7 +194,7 @@ func addShopStock(typeID, code, price uint32, durability uint16, modifiers *[4]b
 				}
 			}
 			item := inventoryDrawableItemData(dr)
-			item.Field_108, item.Field_109, item.Field_110, item.Field_111 = attrs[0], attrs[1], attrs[2], attrs[3]
+			item.EffectivenessModifier, item.MaterialModifier, item.FirstEnchantment, item.SecondEnchantment = attrs[0], attrs[1], attrs[2], attrs[3]
 		}
 		cell.drawable, cell.count = dr, 0
 	}

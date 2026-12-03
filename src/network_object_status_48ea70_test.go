@@ -180,8 +180,8 @@ func TestHandleObjectModifierNative48EA70PreservesPointers(t *testing.T) {
 		t.Fatalf("consumed bytes = %d, want %d", got, objectModifierPacketSize48EA70)
 	}
 	item := drawableItemModifiers48EA70(dr)
-	if item.Field_108 != mods[0].C() || item.Field_109 != nil || item.Field_110 != mods[2].C() || item.Field_111 != mods[3].C() {
-		t.Fatalf("modifier pointers = [%p %p %p %p]", item.Field_108, item.Field_109, item.Field_110, item.Field_111)
+	if item.EffectivenessModifier != mods[0].C() || item.MaterialModifier != nil || item.FirstEnchantment != mods[2].C() || item.SecondEnchantment != mods[3].C() {
+		t.Fatalf("modifier pointers = [%p %p %p %p]", item.EffectivenessModifier, item.MaterialModifier, item.FirstEnchantment, item.SecondEnchantment)
 	}
 	if item.Field_112_0 != -1 || item.Field_112_2 != -1 || dr.Field_113 != 0xaabbccdd {
 		t.Fatalf("modifier cache/adjacent field = %d/%d/%#x", item.Field_112_0, item.Field_112_2, dr.Field_113)

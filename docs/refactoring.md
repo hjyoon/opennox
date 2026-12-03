@@ -23,6 +23,19 @@ The name can be modified further once the action is understood.
 
 Also, make sure your IDE replaces *all* usages and not only ones under the current `#ifdef`s.
 
+### Go names
+
+Use a semantic Go name with the original hexadecimal address as its suffix, such as
+`clientItemTooltip_4BF050`. For data, keep the original address in the name or
+identify the memory region and offset together. Give structure fields descriptive
+names and record their original PE32 byte offsets in comments. Preserve field
+types, order, and widths on supported architectures during a rename.
+
+Use parameter and local names that describe their roles, such as `caster` and
+`remainingMana`. Check the reference binary and callers where a role is unclear.
+Keep existing `//export` and callback table entries bound to their original ABI
+symbols and addresses when their Go implementations are renamed.
+
 ## Changes of the variable types
 
 ### Changing the function argument type

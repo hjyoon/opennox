@@ -124,7 +124,7 @@ func cancelInventoryDrag() bool {
 		if legacyWords.dword_5d4594_1049856 == 0 && !placeInventoryDrawable(dragged, column, row) {
 			data := inventoryDrawableItemData(dragged)
 			attrs := itemAmountAttributes{
-				modifiers: [4]unsafe.Pointer{data.Field_108, data.Field_109, data.Field_110, data.Field_111},
+				modifiers: [4]unsafe.Pointer{data.EffectivenessModifier, data.MaterialModifier, data.FirstEnchantment, data.SecondEnchantment},
 				field:     uint32(uint16(data.Field_112_0)) | uint32(uint16(data.Field_112_2))<<16,
 			}
 			pickupInventoryItem(dragged.NetCode32, dragged.TypeIDVal, &attrs)

@@ -231,10 +231,10 @@ func TestGame3MapLightAndFullModifierPointers(t *testing.T) {
 		}
 		data := (*client.DrawableUnionItem)(unsafe.Pointer(&d.Union))
 		defer func() {
-			data.Field_108 = nil
-			data.Field_109 = nil
-			data.Field_110 = nil
-			data.Field_111 = nil
+			data.EffectivenessModifier = nil
+			data.MaterialModifier = nil
+			data.FirstEnchantment = nil
+			data.SecondEnchantment = nil
 			pins.Unpin()
 		}()
 		h, cursor := game3TestMapIO(t, raw, d, false)

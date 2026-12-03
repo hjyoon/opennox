@@ -161,7 +161,7 @@ func (c *Client) processInput() {
 	}
 	c.Inp.Tick()
 	c.nox_client_processInput_4308A0()
-	c.nox_xxx_cursorUpdate_46B740()
+	c.updateCursor_46B740()
 	c.GUI.ProcessKeys(c.Inp)
 }
 

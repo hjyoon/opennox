@@ -12,5 +12,5 @@ func nox_xxx_client_57B400(drawable *C.nox_drawable) C.int {
 
 //export sub_57B450
 func sub_57B450(drawable *C.nox_drawable) C.int {
-	return C.int(clientDrawableCanPickup57B450(asDrawable(drawable)))
+	return C.int(DrawablePickupAllowed_57B450(asDrawable(drawable)))
 }

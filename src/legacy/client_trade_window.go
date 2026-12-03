@@ -156,6 +156,6 @@ func tradeWindowTooltip(_ *gui.Window, _ *gui.WindowData, word uintptr) {
 	if slot != nil && slot.count != 0 && slot.drawable != nil {
 		item := slot.drawable
 		item.NetCode32 = slot.itemIDs[0]
-		setCursorTooltipWide(clientAskInfoNative4BF050(item, clientAskInfoDepsFactory4BF050()))
+		setCursorTooltipWide(clientItemTooltipWide_4BF050(item, clientItemTooltipDepsFactory_4BF050()))
 	}
 }

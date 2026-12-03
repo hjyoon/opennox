@@ -530,13 +530,15 @@ type DrawableUnionMonster struct {
 	Field_112_2 int16  // 112, 450
 }
 
+// DrawableUnionItem holds the item modifiers in their native slot order.
+// The listed offsets are relative to the original PE32 Drawable.
 type DrawableUnionItem struct {
-	Field_108   unsafe.Pointer // 108, 432, modifier 0
-	Field_109   unsafe.Pointer // 109, 436, modifier 1
-	Field_110   unsafe.Pointer // 110, 440, modifier 2
-	Field_111   unsafe.Pointer // 111, 444, modifier 3
-	Field_112_0 int16          // 112, 448
-	Field_112_2 int16          // 112, 450
+	EffectivenessModifier unsafe.Pointer // 108, 432
+	MaterialModifier      unsafe.Pointer // 109, 436
+	FirstEnchantment      unsafe.Pointer // 110, 440
+	SecondEnchantment     unsafe.Pointer // 111, 444
+	Field_112_0           int16          // 112, 448
+	Field_112_2           int16          // 112, 450
 }
 
 type DrawableUnionEffect struct {
@@ -898,10 +900,10 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	}
 	if s.Class().HasAny(object.ClassFlag | object.ClassArmor | object.ClassWeapon | object.ClassWand) {
 		d := s.UnionItem()
-		d.Field_108 = nil
-		d.Field_109 = nil
-		d.Field_110 = nil
-		d.Field_111 = nil
+		d.EffectivenessModifier = nil
+		d.MaterialModifier = nil
+		d.FirstEnchantment = nil
+		d.SecondEnchantment = nil
 		// TODO: or was it uint32?
 		d.Field_112_0 = -1
 		d.Field_112_2 = -1

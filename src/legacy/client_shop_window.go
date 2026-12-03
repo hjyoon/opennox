@@ -288,7 +288,7 @@ func shopTooltip(_ *gui.Window, _ *gui.WindowData, packed uintptr) {
 		if cell.count != 0 {
 			item := cell.drawable
 			item.NetCode32 = cell.netCodes[0]
-			setCursorTooltipWide(clientAskInfoNative4BF050(item, clientAskInfoDepsFactory4BF050()))
+			setCursorTooltipWide(clientItemTooltipWide_4BF050(item, clientItemTooltipDepsFactory_4BF050()))
 		}
 	}
 }

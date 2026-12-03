@@ -87,7 +87,7 @@ func flagDrawableColor(drawable *client.Drawable) int32 {
 	if drawable == nil || drawable.ObjClass&0x10000000 == 0 {
 		return 0
 	}
-	return flagMaterialColor((**byte)(drawable.UnionItem().Field_109))
+	return flagMaterialColor((**byte)(drawable.UnionItem().MaterialModifier))
 }
 
 func flagMaterialColor(material **byte) int32 {
@@ -117,7 +117,7 @@ func applyDrawableEquipmentMaterials(def *server.Modifier, drawable *client.Draw
 		return
 	}
 	item := drawable.UnionItem()
-	for i, pointer := range [...]unsafe.Pointer{item.Field_108, item.Field_109, item.Field_110, item.Field_111} {
+	for i, pointer := range [...]unsafe.Pointer{item.EffectivenessModifier, item.MaterialModifier, item.FirstEnchantment, item.SecondEnchantment} {
 		if pointer != nil {
 			color := (*server.ModifierEff)(pointer).Color24
 			slot := def.ColorIndexes()[i]

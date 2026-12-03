@@ -93,8 +93,8 @@ func addTradeOffer(pointer unsafe.Pointer) *tradeOfferSlot {
 				}
 			}
 			fields := inventoryDrawableItemData(slot.drawable)
-			fields.Field_108, fields.Field_109 = modifiers[0], modifiers[1]
-			fields.Field_110, fields.Field_111 = modifiers[2], modifiers[3]
+			fields.EffectivenessModifier, fields.MaterialModifier = modifiers[0], modifiers[1]
+			fields.FirstEnchantment, fields.SecondEnchantment = modifiers[2], modifiers[3]
 		}
 		slot.count, slot.total = 0, 0
 	}

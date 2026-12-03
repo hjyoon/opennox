@@ -18,7 +18,7 @@ import (
 
 type tooltipFixture4BF050 struct {
 	t     *testing.T
-	d     clientAskInfoDeps4BF050
+	d     clientItemTooltipDeps_4BF050
 	dr    *client.Drawable
 	buf   []uint16
 	trace []string
@@ -31,7 +31,7 @@ func newTooltipFixture4BF050(t *testing.T) *tooltipFixture4BF050 {
 	buf, freeBuf := alloc.MakeHigh([]uint16{}, 1025)
 	t.Cleanup(freeBuf)
 	buf[1024] = 0x55AA
-	f := &tooltipFixture4BF050{t: t, dr: dr, buf: buf, d: clientAskInfoDepsFactory4BF050()}
+	f := &tooltipFixture4BF050{t: t, dr: dr, buf: buf, d: clientItemTooltipDepsFactory_4BF050()}
 	space, freeSpace := alloc.MakeHigh([]uint16{' ', 0}, 2)
 	t.Cleanup(freeSpace)
 	f.d.space = &space[0]
@@ -108,7 +108,7 @@ func newTooltipFixture4BF050(t *testing.T) *tooltipFixture4BF050 {
 
 func (f *tooltipFixture4BF050) run() *uint16 {
 	f.t.Helper()
-	got := clientAskInfoNative4BF050(f.dr, f.d)
+	got := clientItemTooltipWide_4BF050(f.dr, f.d)
 	if f.buf[1024] != 0x55AA {
 		f.t.Fatal("tooltip scratch guard overwritten")
 	}
@@ -191,10 +191,10 @@ func TestClientAskInfo4BF050EquipmentLanguageOrderAndDescriptions(t *testing.T) 
 			f.d.weaponDef = func(uint32) *server.Modifier { return def }
 			f.d.language = func() int { return tc.lang }
 			item := f.dr.UnionItem()
-			item.Field_108 = f.modifier("A", "wrong-0", "identify-0").C()
-			item.Field_109 = f.modifier("B", "wrong-1", "identify-1").C()
-			item.Field_110 = f.modifier("C", "wrong-2", "identify-2").C()
-			item.Field_111 = f.modifier("wrong-3", "D", "identify-3").C()
+			item.EffectivenessModifier = f.modifier("A", "wrong-0", "identify-0").C()
+			item.MaterialModifier = f.modifier("B", "wrong-1", "identify-1").C()
+			item.FirstEnchantment = f.modifier("C", "wrong-2", "identify-2").C()
+			item.SecondEnchantment = f.modifier("wrong-3", "D", "identify-3").C()
 			before := *f.dr
 			if p := f.run(); p != f.d.scratch || alloc.GoString16(p) != tc.want || *f.dr != before {
 				t.Fatalf("tooltip = %q, want %q", alloc.GoString16(p), tc.want)
@@ -208,8 +208,8 @@ func TestClientAskInfo4BF050EquipmentLanguageOrderAndDescriptions(t *testing.T) 
 			f.d.armorDef = func(uint32) *server.Modifier { return &server.Modifier{Desc8: alloc.InternCString16("BASE")} }
 			f.d.language = func() int { return lang }
 			m := f.modifier("", "", "WRONG")
-			fields := []*unsafe.Pointer{&f.dr.UnionItem().Field_108, &f.dr.UnionItem().Field_109,
-				&f.dr.UnionItem().Field_110, &f.dr.UnionItem().Field_111}
+			fields := []*unsafe.Pointer{&f.dr.UnionItem().EffectivenessModifier, &f.dr.UnionItem().MaterialModifier,
+				&f.dr.UnionItem().FirstEnchantment, &f.dr.UnionItem().SecondEnchantment}
 			for i, p := range fields {
 				if mask&(1<<i) != 0 {
 					*p = m.C()
@@ -239,7 +239,7 @@ func TestClientAskInfo4BF050EquipmentLanguageOrderAndDescriptions(t *testing.T) 
 	m, free := alloc.NewHigh(server.ModifierEff{})
 	t.Cleanup(free)
 	u := f.dr.UnionItem()
-	u.Field_108, u.Field_109, u.Field_110, u.Field_111 = m.C(), m.C(), m.C(), m.C()
+	u.EffectivenessModifier, u.MaterialModifier, u.FirstEnchantment, u.SecondEnchantment = m.C(), m.C(), m.C(), m.C()
 	if got := alloc.GoString16(f.run()); got != "BASE" {
 		t.Fatalf("non-null modifiers with null descriptions = %q, want BASE", got)
 	}
@@ -276,7 +276,7 @@ func TestClientAskInfo4BF050EquipmentMasksLiveReadsAndMissingDefinition(t *testi
 			def := &server.Modifier{Desc8: alloc.InternCString16("BASE")}
 			f.d.weaponDef = func(uint32) *server.Modifier { return def }
 			f.d.armorDef = f.d.weaponDef
-			f.dr.UnionItem().Field_108 = f.modifier("POWER", "", "").C()
+			f.dr.UnionItem().EffectivenessModifier = f.modifier("POWER", "", "").C()
 			want := "POWER BASE"
 			if masked && class == object.ClassWeapon {
 				want = "BASE"
@@ -290,10 +290,10 @@ func TestClientAskInfo4BF050EquipmentMasksLiveReadsAndMissingDefinition(t *testi
 	f.dr.ObjClass, f.dr.ObjSubClass = object.ClassWeapon, object.SubClass(0x7800000)
 	def := &server.Modifier{Desc8: alloc.InternCString16("BASE")}
 	f.d.weaponDef = func(uint32) *server.Modifier { f.dr.ObjClass = 0; return def }
-	f.dr.UnionItem().Field_108 = f.modifier("LIVE", "", "").C()
+	f.dr.UnionItem().EffectivenessModifier = f.modifier("LIVE", "", "").C()
 	f.d.language = func() int {
 		def.Desc8 = alloc.InternCString16("REPLACEMENT")
-		(*client.DrawableUnionItem)(unsafe.Pointer(&f.dr.Union)).Field_108 = nil
+		(*client.DrawableUnionItem)(unsafe.Pointer(&f.dr.Union)).EffectivenessModifier = nil
 		return 8
 	}
 	if got := alloc.GoString16(f.run()); got != "LIVE BASE" {
@@ -409,9 +409,9 @@ func TestClientAskInfo4BF050CEntryHighPointersAndRawUTF16(t *testing.T) {
 	f := newTooltipFixture4BF050(t)
 	f.dr.TypeIDVal, f.dr.ObjClass = 649, object.ClassFood
 	f.d.prettyName = func(uint32) *uint16 { return alloc.InternCString16("사과") }
-	old := clientAskInfoDepsFactory4BF050
-	clientAskInfoDepsFactory4BF050 = func() clientAskInfoDeps4BF050 { return f.d }
-	t.Cleanup(func() { clientAskInfoDepsFactory4BF050 = old })
+	old := clientItemTooltipDepsFactory_4BF050
+	clientItemTooltipDepsFactory_4BF050 = func() clientItemTooltipDeps_4BF050 { return f.d }
+	t.Cleanup(func() { clientItemTooltipDepsFactory_4BF050 = old })
 	call := func() *uint16 { return cfixture.ClientAskInfoEntry4BF050(f.dr.C()) }
 	before := *f.dr
 	if got := alloc.GoString16(call()); got != "사과" || *f.dr != before {
@@ -435,9 +435,9 @@ func TestClientAskInfo4BF050CEntryHighPointersAndRawUTF16(t *testing.T) {
 func TestClientAskInfo4BF050CursorUTF16Boundary(t *testing.T) {
 	f := newTooltipFixture4BF050(t)
 	f.dr.ObjClass = object.ClassFood
-	old := clientAskInfoDepsFactory4BF050
-	clientAskInfoDepsFactory4BF050 = func() clientAskInfoDeps4BF050 { return f.d }
-	t.Cleanup(func() { clientAskInfoDepsFactory4BF050 = old })
+	old := clientItemTooltipDepsFactory_4BF050
+	clientItemTooltipDepsFactory_4BF050 = func() clientItemTooltipDeps_4BF050 { return f.d }
+	t.Cleanup(func() { clientItemTooltipDepsFactory_4BF050 = old })
 	buf := unsafe.Slice(memmap.PtrUint16(0x5D4594, 1096676), 257)
 	previous := append([]uint16(nil), buf...)
 	t.Cleanup(func() { copy(buf, previous) })
@@ -445,11 +445,11 @@ func TestClientAskInfo4BF050CursorUTF16Boundary(t *testing.T) {
 		strings.Repeat("가", 255), strings.Repeat("나", 256), strings.Repeat("다", 300)} {
 		f.d.prettyName = func(uint32) *uint16 { return alloc.InternCString16(value) }
 		buf[256] = 0x55AA
-		name := Nox_xxx_clientAskInfoMb_4BF050(f.dr)
+		name := ClientItemTooltip_4BF050(f.dr)
 		if name != value {
 			t.Fatalf("Go entry UTF-16 name = %q, want %q", name, value)
 		}
-		Nox_xxx_cursorSetTooltip_4776B0(name)
+		SetCursorTooltip_4776B0(name)
 		want := []rune(value)
 		if len(want) > 255 {
 			want = want[:255]
@@ -487,7 +487,7 @@ func TestCursorTooltip4776B0GoMatchesCEntry(t *testing.T) {
 			}
 			want := *buf
 			*buf = initial
-			Nox_xxx_cursorSetTooltip_4776B0(test.text)
+			SetCursorTooltip_4776B0(test.text)
 			if *buf != want || buf[256] != 0x55AA {
 				t.Fatalf("Go and C cursor writes differ or overwrote the guard")
 			}

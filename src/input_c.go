@@ -279,7 +279,7 @@ func loadRect(p unsafe.Pointer) image.Rectangle {
 	)
 }
 
-func (c *Client) nox_xxx_cursorUpdate_46B740_sprites(v63 bool, v66 []int) {
+func (c *Client) updateWorldCursor_46B740(showWorldTooltip bool, mouseStates []int) {
 	if gameGetPlayState() != 3 {
 		return
 	}
@@ -298,12 +298,12 @@ func (c *Client) nox_xxx_cursorUpdate_46B740_sprites(v63 bool, v66 []int) {
 	if legacy.Nox_xxx_clientIsObserver_4372E0() != 0 {
 		return
 	}
-	v42 := legacy.Sub_4675B0()
-	if v42 == 5 {
+	inventoryInteraction := legacy.Sub_4675B0()
+	if inventoryInteraction == 5 {
 		c.Nox_client_setCursorType(gui.CursorIdentify)
 		return
 	}
-	if v42 == 6 {
+	if inventoryInteraction == 6 {
 		c.Nox_client_setCursorType(gui.CursorRepair)
 		return
 	}
@@ -316,42 +316,42 @@ func (c *Client) nox_xxx_cursorUpdate_46B740_sprites(v63 bool, v66 []int) {
 		}
 		return
 	}
-	var v65 image.Point
+	var referencePos image.Point
 	if sprite.Class()&0x400006 == 0 || legacy.Nox_xxx_sprite_4C3220(sprite) != 0 || sprite.Class()&2 != 0 && sprite.SubClass()&8 != 0 || sprite.Class()&2 != 0 && sprite.Flags70()&0x10 != 0 {
-		v46 := legacy.Get_dword_5d4594_1062452()
-		for v47 := c.GUI.Last(); v47 != nil; v47 = v47.Prev() {
-			if v47.Flags.Has(gui.StatusHidden) {
+		inventoryWindow := legacy.Get_dword_5d4594_1062452()
+		for window := c.GUI.Last(); window != nil; window = window.Prev() {
+			if window.Flags.Has(gui.StatusHidden) {
 				continue
 			}
-			mpos := c.Inp.GetMousePos()
-			if v47.PointIn(mpos) {
-				if v47 == v46 {
-					v65 = mpos
-					rect50 := loadRect(memmap.PtrOff(0x587000, 136384))
-					if v65.In(rect50) {
-						v63 = true
+			mousePos := c.Inp.GetMousePos()
+			if window.PointIn(mousePos) {
+				if window == inventoryWindow {
+					referencePos = mousePos
+					firstInventoryRect := loadRect(memmap.PtrOff(0x587000, 136384))
+					if referencePos.In(firstInventoryRect) {
+						showWorldTooltip = true
 						break
 					}
-					rect52 := loadRect(memmap.PtrOff(0x587000, 136400))
-					if v65.In(rect52) {
-						v63 = true
+					secondInventoryRect := loadRect(memmap.PtrOff(0x587000, 136400))
+					if referencePos.In(secondInventoryRect) {
+						showWorldTooltip = true
 						break
 					}
 				}
-				if v47 != nil && nox_xxx_wnd_46C2A0(v47) != 1 {
+				if window != nil && nox_xxx_wnd_46C2A0(window) != 1 {
 					return
 				}
 				break
 			}
 		}
 
-		v65 = c.Viewport().World.Max
-		sp := sprite.Pos()
-		c1 := v65.X - sp.X
-		c2 := v65.Y - sp.Y
-		v54 := c1*c1 + c2*c2
+		referencePos = c.Viewport().World.Max
+		spritePos := sprite.Pos()
+		deltaX := referencePos.X - spritePos.X
+		deltaY := referencePos.Y - spritePos.Y
+		distanceSquared := deltaX*deltaX + deltaY*deltaY
 		if sprite.Class()&0x80000000 == 0 || c.dragndropGetItem() != nil {
-			if v54 < 125*125 {
+			if distanceSquared < 125*125 {
 				if p := getCurPlayer(); p != nil {
 					if p.Field3680&0x200 == 0 && legacy.Sub_478030() == 0 {
 						if sprite.Class()&2 != 0 && sprite.Flags70()&0x10 != 0 {
@@ -363,22 +363,22 @@ func (c *Client) nox_xxx_cursorUpdate_46B740_sprites(v63 bool, v66 []int) {
 				}
 			}
 		} else {
-			if v63 {
-				v55 := legacy.Nox_xxx_clientAskInfoMb_4BF050(sprite)
-				legacy.Nox_xxx_cursorSetTooltip_4776B0(v55)
+			if showWorldTooltip {
+				tooltip := legacy.ClientItemTooltip_4BF050(sprite)
+				legacy.SetCursorTooltip_4776B0(tooltip)
 			}
-			if v54 >= 75*75 {
+			if distanceSquared >= 75*75 {
 				c.Nox_client_setCursorType(gui.CursorPickupFar)
 			} else {
-				if noxflags.HasGame(noxflags.GameModeCoop|noxflags.GameModeQuest) || legacy.Sub_57B450(sprite) != 0 {
+				if noxflags.HasGame(noxflags.GameModeCoop|noxflags.GameModeQuest) || legacy.DrawablePickupAllowed_57B450(sprite) != 0 {
 					c.Nox_client_setCursorType(gui.CursorPickup)
 				} else {
 					c.Nox_client_setCursorType(gui.CursorCaution)
 				}
-				v56 := legacy.Nox_client_mousePriKey_430AF0()
-				if v66[v56] == legacy.Nox_xxx_cursor_430B00() {
+				primaryButton := legacy.Nox_client_mousePriKey_430AF0()
+				if mouseStates[primaryButton] == legacy.Nox_xxx_cursor_430B00() {
 					legacy.Nox_xxx_clientPickup_46C140(sprite)
-					v66[v56] = 0
+					mouseStates[primaryButton] = 0
 				}
 			}
 		}
@@ -389,33 +389,33 @@ func (c *Client) nox_xxx_cursorUpdate_46B740_sprites(v63 bool, v66 []int) {
 			*memmap.PtrUint32(0x5D4594, 1064944) = mimic
 		}
 		if sprite.Class()&0x400000 != 0 && sprite.SubClass()&0x80 != 0 && sprite.Flags70()&0xC == 0 || uint32(sprite.TypeIDVal) == mimic && sprite.AnimInd == 0 {
-			v65 = c.Viewport().World.Max
-			sp := sprite.Pos()
-			c1 := v65.X - sp.X
-			c2 := v65.Y - sp.Y
-			if c1*c1+c2*c2 < 75*75 && sprite.Flags()&0x1000000 != 0 && sprite.Flags70()&0xC == 0 {
+			referencePos = c.Viewport().World.Max
+			spritePos := sprite.Pos()
+			deltaX := referencePos.X - spritePos.X
+			deltaY := referencePos.Y - spritePos.Y
+			if deltaX*deltaX+deltaY*deltaY < 75*75 && sprite.Flags()&0x1000000 != 0 && sprite.Flags70()&0xC == 0 {
 				c.Nox_client_setCursorType(gui.CursorUse)
 			}
 		}
 	}
 }
 
-func (c *Client) nox_xxx_cursorUpdate_46B740() {
-	var v0 *gui.Window
-	var v1 *gui.Window
-	var v23 *gui.Window
-	var v61 *gui.Window
-	v63 := false
-	v64 := 0
+func (c *Client) updateCursor_46B740() {
+	var tooltipWindow *gui.Window
+	var pointerWindow *gui.Window
+	var childUnderCursor *gui.Window
+	var tooltipCandidate *gui.Window
+	showWorldTooltip := false
+	endWindowDrag := 0
 
-	var states [4]int
-	states[input.NOX_MOUSE_LEFT] = int(c.Inp.GetMouseState(seat.MouseButtonLeft))
-	states[input.NOX_MOUSE_RIGHT] = int(c.Inp.GetMouseState(seat.MouseButtonRight))
-	states[input.NOX_MOUSE_MIDDLE] = int(c.Inp.GetMouseState(seat.MouseButtonMiddle))
-	states[3] = c.Inp.GetMouseWheel()
+	var mouseStates [4]int
+	mouseStates[input.NOX_MOUSE_LEFT] = int(c.Inp.GetMouseState(seat.MouseButtonLeft))
+	mouseStates[input.NOX_MOUSE_RIGHT] = int(c.Inp.GetMouseState(seat.MouseButtonRight))
+	mouseStates[input.NOX_MOUSE_MIDDLE] = int(c.Inp.GetMouseState(seat.MouseButtonMiddle))
+	mouseStates[3] = c.Inp.GetMouseWheel()
 
-	mpos := c.Inp.GetMousePos()
-	legacy.Nox_xxx_cursorSetTooltip_4776B0("")
+	mousePos := c.Inp.GetMousePos()
+	legacy.SetCursorTooltip_4776B0("")
 	if nox_client_gui_flag_815132 != 0 || nox_xxx_guiCursor_477600() != 0 {
 		c.Nox_client_setCursorType(gui.CursorSelect)
 	} else {
@@ -424,240 +424,240 @@ func (c *Client) nox_xxx_cursorUpdate_46B740() {
 	if c.GUI.Captured() != nil {
 		c.Nox_client_setCursorType(gui.CursorSelect)
 		c.GUI.WinYYY = nil
-		child := c.GUI.Captured().ChildByPos(mpos)
-		v1 = child
-		for btn, v9 := range states {
-			if v9 == 0 {
+		child := c.GUI.Captured().ChildByPos(mousePos)
+		pointerWindow = child
+		for btn, state := range mouseStates {
+			if state == 0 {
 				if btn == int(input.NOX_MOUSE_LEFT) && c.Inp.IsMousePressed(seat.MouseButtonLeft) {
-					child.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mpos})
+					child.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mousePos})
 				}
 				continue
 			}
 			if child == nil {
-				if gui.EventRespBool(c.GUI.Captured().Func93(&gui.WindowMouseState{State: input.MouseStateCode(v9), Pos: mpos})) {
-					states[btn] = 0
+				if gui.EventRespBool(c.GUI.Captured().Func93(&gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos})) {
+					mouseStates[btn] = 0
 				}
 				continue
 			}
-			for v10 := child; v10 != nil; v10 = v10.Parent() {
-				if gui.EventRespBool(v10.Func93(&gui.WindowMouseState{State: input.MouseStateCode(v9), Pos: mpos})) {
-					states[btn] = 0
+			for window := child; window != nil; window = window.Parent() {
+				if gui.EventRespBool(window.Func93(&gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos})) {
+					mouseStates[btn] = 0
 					break
 				}
-				if v10 == c.GUI.Captured() {
+				if window == c.GUI.Captured() {
 					break
 				}
 			}
 		}
 	} else if c.GUI.WinYYY != nil {
 		c.Nox_client_setCursorType(gui.CursorSelect)
-		switch input.MouseStateCode(states[input.NOX_MOUSE_LEFT]) {
+		switch input.MouseStateCode(mouseStates[input.NOX_MOUSE_LEFT]) {
 		case 0, input.NOX_MOUSE_LEFT_PRESSED:
 			if c.GUI.WinYYY.Flags.Has(4) && legacy.Sub_45D9B0() == 0 {
-				dp := c.Inp.GetMouseRel()
-				off := c.GUI.WinYYY.Offs()
-				end := c.GUI.WinYYY.End()
-				if par := c.GUI.WinYYY.Parent(); par != nil {
-					psz := par.Size()
-					if off.X+dp.X >= 0 {
-						if dp.X+end.X > psz.X {
-							dp.X = psz.X - end.X
+				mouseDelta := c.Inp.GetMouseRel()
+				windowOffset := c.GUI.WinYYY.Offs()
+				windowEnd := c.GUI.WinYYY.End()
+				if parent := c.GUI.WinYYY.Parent(); parent != nil {
+					parentSize := parent.Size()
+					if windowOffset.X+mouseDelta.X >= 0 {
+						if mouseDelta.X+windowEnd.X > parentSize.X {
+							mouseDelta.X = parentSize.X - windowEnd.X
 						}
-						v1 = nil
+						pointerWindow = nil
 					} else {
-						dp.X = -off.X
+						mouseDelta.X = -windowOffset.X
 					}
-					if off.Y+dp.Y >= 0 {
-						if dp.Y+end.Y > psz.Y {
-							dp.Y = psz.Y - end.Y
+					if windowOffset.Y+mouseDelta.Y >= 0 {
+						if mouseDelta.Y+windowEnd.Y > parentSize.Y {
+							mouseDelta.Y = parentSize.Y - windowEnd.Y
 						}
 					} else {
-						dp.Y = -off.Y
+						mouseDelta.Y = -windowOffset.Y
 					}
 				}
-				off = off.Add(dp)
-				if off.X < 0 {
-					off.X = 0
+				windowOffset = windowOffset.Add(mouseDelta)
+				if windowOffset.X < 0 {
+					windowOffset.X = 0
 				}
-				if off.Y < 0 {
-					off.Y = 0
+				if windowOffset.Y < 0 {
+					windowOffset.Y = 0
 				}
-				c.GUI.WinYYY.SetOffs(off)
+				c.GUI.WinYYY.SetOffs(windowOffset)
 
-				vsz := videoGetWindowSize()
-				sz := c.GUI.WinYYY.Size()
-				end = off.Add(sz)
-				if end.X > vsz.X {
-					end.X = vsz.X
+				videoSize := videoGetWindowSize()
+				windowSize := c.GUI.WinYYY.Size()
+				windowEnd = windowOffset.Add(windowSize)
+				if windowEnd.X > videoSize.X {
+					windowEnd.X = videoSize.X
 				}
-				if end.Y > vsz.Y {
-					end.Y = vsz.Y
+				if windowEnd.Y > videoSize.Y {
+					windowEnd.Y = videoSize.Y
 				}
-				c.GUI.WinYYY.SetEnd(end)
-				c.GUI.WinYYY.SetOffs(end.Sub(sz))
+				c.GUI.WinYYY.SetEnd(windowEnd)
+				c.GUI.WinYYY.SetOffs(windowEnd.Sub(windowSize))
 			}
-			c.GUI.WinYYY.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mpos})
-			states[input.NOX_MOUSE_LEFT] = 0
+			c.GUI.WinYYY.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mousePos})
+			mouseStates[input.NOX_MOUSE_LEFT] = 0
 		case input.NOX_MOUSE_LEFT_DRAG_END:
 			c.GUI.WinYYY.Flags &= 0xFFFFFFFE
-			if c.GUI.WinYYY.ChildByPos(mpos) != nil {
-				c.GUI.WinYYY.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mpos})
+			if c.GUI.WinYYY.ChildByPos(mousePos) != nil {
+				c.GUI.WinYYY.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mousePos})
 			} else if c.GUI.WinYYY.Flags.Has(4) {
-				c.GUI.WinYYY.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mpos})
+				c.GUI.WinYYY.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mousePos})
 			}
-			v64 = 1
-			states[input.NOX_MOUSE_LEFT] = 0
+			endWindowDrag = 1
+			mouseStates[input.NOX_MOUSE_LEFT] = 0
 		case input.NOX_MOUSE_LEFT_UP:
 			c.GUI.WinYYY.Focus()
-			c.GUI.WinYYY.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: mpos})
-			v64 = 1
-			states[input.NOX_MOUSE_LEFT] = 0
+			c.GUI.WinYYY.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: mousePos})
+			endWindowDrag = 1
+			mouseStates[input.NOX_MOUSE_LEFT] = 0
 		default:
-			states[input.NOX_MOUSE_LEFT] = 0
+			mouseStates[input.NOX_MOUSE_LEFT] = 0
 		}
 	} else {
-		if wa := c.GUI.StackHead(); wa != nil {
-			v23 = wa.ChildByPos(mpos)
-			goto LABEL_98
+		if modalWindow := c.GUI.StackHead(); modalWindow != nil {
+			childUnderCursor = modalWindow.ChildByPos(mousePos)
+			goto resolvePointerWindow
 		}
-		for v24 := c.GUI.Last(); v24 != nil; v24 = v24.Prev() {
-			if !v24.Flags.Has(0x20) {
+		for upperWindow := c.GUI.Last(); upperWindow != nil; upperWindow = upperWindow.Prev() {
+			if !upperWindow.Flags.Has(0x20) {
 				continue
 			}
-			if v24.Flags.Has(0x10) {
+			if upperWindow.Flags.Has(0x10) {
 				continue
 			}
-			if v24.PointIn(mpos) {
-				v28 := legacy.Sub_46B630(v24, mpos.X, mpos.Y)
-				if v0 == nil && (v28.TooltipFuncPtr != nil || v28.DrawData().Tooltip() != "") {
-					v0 = v28
+			if upperWindow.PointIn(mousePos) {
+				tooltipTarget := legacy.Sub_46B630(upperWindow, mousePos.X, mousePos.Y)
+				if tooltipWindow == nil && (tooltipTarget.TooltipFuncPtr != nil || tooltipTarget.DrawData().Tooltip() != "") {
+					tooltipWindow = tooltipTarget
 				}
-				if v24.Flags.Has(8) {
-					v61 = v0
-					v1 = v24.ChildByPos(mpos)
-					if v1 == nil {
+				if upperWindow.Flags.Has(8) {
+					tooltipCandidate = tooltipWindow
+					pointerWindow = upperWindow.ChildByPos(mousePos)
+					if pointerWindow == nil {
 						break
 					}
-					goto LABEL_99
+					goto dispatchWindowMouse
 				}
 			}
 		}
-		for v29 := c.GUI.Last(); v29 != nil; v29 = v29.Prev() {
-			if v29.Flags.Has(0x70) {
+		for regularWindow := c.GUI.Last(); regularWindow != nil; regularWindow = regularWindow.Prev() {
+			if regularWindow.Flags.Has(0x70) {
 				continue
 			}
-			if v29.PointIn(mpos) {
-				v32 := legacy.Sub_46B630(v29, mpos.X, mpos.Y)
-				if v0 == nil && (v32.TooltipFuncPtr != nil || v32.DrawData().Tooltip() != "") {
-					v0 = v32
+			if regularWindow.PointIn(mousePos) {
+				tooltipTarget := legacy.Sub_46B630(regularWindow, mousePos.X, mousePos.Y)
+				if tooltipWindow == nil && (tooltipTarget.TooltipFuncPtr != nil || tooltipTarget.DrawData().Tooltip() != "") {
+					tooltipWindow = tooltipTarget
 				}
-				if v29.Flags.Has(8) {
-					v61 = v0
-					v1 = v29.ChildByPos(mpos)
-					if v1 == nil {
+				if regularWindow.Flags.Has(8) {
+					tooltipCandidate = tooltipWindow
+					pointerWindow = regularWindow.ChildByPos(mousePos)
+					if pointerWindow == nil {
 						break
 					}
-					goto LABEL_99
+					goto dispatchWindowMouse
 				}
 			}
 		}
-		for v1 = c.GUI.Last(); v1 != nil; v1 = v1.Prev() {
-			if !v1.Flags.Has(0x40) {
+		for pointerWindow = c.GUI.Last(); pointerWindow != nil; pointerWindow = pointerWindow.Prev() {
+			if !pointerWindow.Flags.Has(0x40) {
 				continue
 			}
-			if v1.Flags.Has(0x10) {
+			if pointerWindow.Flags.Has(0x10) {
 				continue
 			}
-			if v1.PointIn(mpos) {
-				v36 := legacy.Sub_46B630(v1, mpos.X, mpos.Y)
-				if v0 == nil && (v36.TooltipFuncPtr != nil || v36.DrawData().Tooltip() != "") {
-					v0 = v36
+			if pointerWindow.PointIn(mousePos) {
+				tooltipTarget := legacy.Sub_46B630(pointerWindow, mousePos.X, mousePos.Y)
+				if tooltipWindow == nil && (tooltipTarget.TooltipFuncPtr != nil || tooltipTarget.DrawData().Tooltip() != "") {
+					tooltipWindow = tooltipTarget
 				}
-				if v1.Flags.Has(8) {
+				if pointerWindow.Flags.Has(8) {
 					break
 				}
 			}
 		}
-		v61 = v0
-		v23 = v1.ChildByPos(mpos)
-	LABEL_98:
-		v1 = v23
-		if v23 == nil {
-			goto LABEL_113
+		tooltipCandidate = tooltipWindow
+		childUnderCursor = pointerWindow.ChildByPos(mousePos)
+	resolvePointerWindow:
+		pointerWindow = childUnderCursor
+		if childUnderCursor == nil {
+			goto resolveTooltip
 		}
-	LABEL_99:
-		v61 = v1
-		if v1.Flags.Has(0x200) {
-			v1 = nil
-		} else if v1 != nil {
+	dispatchWindowMouse:
+		tooltipCandidate = pointerWindow
+		if pointerWindow.Flags.Has(0x200) {
+			pointerWindow = nil
+		} else if pointerWindow != nil {
 			c.Nox_client_setCursorType(gui.CursorSelect)
-			for i, v39 := range states {
-				if v39 == 0 {
+			for i, state := range mouseStates {
+				if state == 0 {
 					continue
 				}
-				win40 := v1
+				eventWindow := pointerWindow
 				// TODO: looks similar to Window.Focus, but doesn't check flags and uses different global
-				if gui.EventRespBool(win40.Func93(&gui.WindowMouseState{State: input.MouseStateCode(v39), Pos: mpos})) {
-					if i == 0 && states[0] == 5 {
-						c.GUI.WinYYY = win40
+				if gui.EventRespBool(eventWindow.Func93(&gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos})) {
+					if i == 0 && mouseStates[0] == 5 {
+						c.GUI.WinYYY = eventWindow
 					}
-					states[i] = 0
+					mouseStates[i] = 0
 				} else {
 					for {
-						win40 = win40.Parent()
-						if win40 == nil {
+						eventWindow = eventWindow.Parent()
+						if eventWindow == nil {
 							break
 						}
-						if gui.EventRespBool(win40.Func93(&gui.WindowMouseState{State: input.MouseStateCode(v39), Pos: mpos})) {
-							if i == 0 && states[0] == 5 {
-								c.GUI.WinYYY = win40
+						if gui.EventRespBool(eventWindow.Func93(&gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos})) {
+							if i == 0 && mouseStates[0] == 5 {
+								c.GUI.WinYYY = eventWindow
 							}
-							states[i] = 0
+							mouseStates[i] = 0
 							break
 						}
 					}
 				}
 			}
-			v0 = v61
+			tooltipWindow = tooltipCandidate
 		}
-	LABEL_113:
-		if v0 == nil && nox_xxx_wnd_46C2A0(v1) != 0 {
-			v0 = v1
+	resolveTooltip:
+		if tooltipWindow == nil && nox_xxx_wnd_46C2A0(pointerWindow) != 0 {
+			tooltipWindow = pointerWindow
 		}
 		if c.Inp.GetDistSlow() {
-			if v0 != nil {
-				if v0.HasTooltip() {
-					sx := uint16(mpos.X)
-					sy := uint16(mpos.Y)
-					spos := uintptr(uint32(sx) | (uint32(sy) << 16))
-					v0.TooltipFunc(spos)
-				} else if str := v0.DrawData().Tooltip(); str != "" {
-					legacy.Nox_xxx_cursorSetTooltip_4776B0(str)
+			if tooltipWindow != nil {
+				if tooltipWindow.HasTooltip() {
+					sx := uint16(mousePos.X)
+					sy := uint16(mousePos.Y)
+					packedMousePos := uintptr(uint32(sx) | (uint32(sy) << 16))
+					tooltipWindow.TooltipFunc(packedMousePos)
+				} else if str := tooltipWindow.DrawData().Tooltip(); str != "" {
+					legacy.SetCursorTooltip_4776B0(str)
 				}
 			} else {
-				v63 = true
+				showWorldTooltip = true
 			}
 		}
 	}
-	if c.GUI.WinYYY == nil && v1 != c.GUI.ActiveXXX {
+	if c.GUI.WinYYY == nil && pointerWindow != c.GUI.ActiveXXX {
 		if c.GUI.Captured() != nil {
 			if c.GUI.Captured().IsChild(c.GUI.ActiveXXX) {
-				c.GUI.ActiveXXX.Func93(&gui.WindowMouseUnk{Event: 18, Pos: mpos})
+				c.GUI.ActiveXXX.Func93(&gui.WindowMouseUnk{Event: 18, Pos: mousePos})
 			}
 		} else if c.GUI.ActiveXXX != nil {
-			c.GUI.ActiveXXX.Func93(&gui.WindowMouseUnk{Event: 18, Pos: mpos})
+			c.GUI.ActiveXXX.Func93(&gui.WindowMouseUnk{Event: 18, Pos: mousePos})
 		}
-		if v1 != nil {
-			v1.Func93(&gui.WindowMouseUnk{Event: 17, Pos: mpos})
+		if pointerWindow != nil {
+			pointerWindow.Func93(&gui.WindowMouseUnk{Event: 17, Pos: mousePos})
 		}
-		c.GUI.ActiveXXX = v1
+		c.GUI.ActiveXXX = pointerWindow
 	}
-	c.nox_xxx_cursorUpdate_46B740_sprites(v63, states[:])
-	c.Inp.SetMouseState(seat.MouseButtonLeft, input.MouseStateCode(states[input.NOX_MOUSE_LEFT]))
-	c.Inp.SetMouseState(seat.MouseButtonRight, input.MouseStateCode(states[input.NOX_MOUSE_RIGHT]))
-	c.Inp.SetMouseState(seat.MouseButtonMiddle, input.MouseStateCode(states[input.NOX_MOUSE_MIDDLE]))
-	c.Inp.SetMouseWheel(states[3])
-	if v64 == 1 {
+	c.updateWorldCursor_46B740(showWorldTooltip, mouseStates[:])
+	c.Inp.SetMouseState(seat.MouseButtonLeft, input.MouseStateCode(mouseStates[input.NOX_MOUSE_LEFT]))
+	c.Inp.SetMouseState(seat.MouseButtonRight, input.MouseStateCode(mouseStates[input.NOX_MOUSE_RIGHT]))
+	c.Inp.SetMouseState(seat.MouseButtonMiddle, input.MouseStateCode(mouseStates[input.NOX_MOUSE_MIDDLE]))
+	c.Inp.SetMouseWheel(mouseStates[3])
+	if endWindowDrag == 1 {
 		c.GUI.WinYYY = nil
 	}
 	c.GUI.FreeDestroyed()

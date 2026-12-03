@@ -144,8 +144,14 @@ func TestDrawableItemUnionPreservesNativeModifierPointers(t *testing.T) {
 	if got, want := unsafe.Sizeof(item), unsafe.Sizeof(DrawableUnion{}); got != want {
 		t.Fatalf("item union size = %d, drawable union = %d", got, want)
 	}
-	if got, want := unsafe.Offsetof(item.Field_109), ptrSize; got != want {
-		t.Fatalf("item modifier 1 offset = %d, want %d", got, want)
+	modifierOffsets := [...]uintptr{
+		unsafe.Offsetof(item.EffectivenessModifier), unsafe.Offsetof(item.MaterialModifier),
+		unsafe.Offsetof(item.FirstEnchantment), unsafe.Offsetof(item.SecondEnchantment),
+	}
+	for slot, offset := range modifierOffsets {
+		if want := uintptr(slot) * ptrSize; offset != want {
+			t.Fatalf("item modifier %d offset = %d, want %d", slot, offset, want)
+		}
 	}
 	if got, want := unsafe.Offsetof(item.Field_112_0), 4*ptrSize; got != want {
 		t.Fatalf("item state offset = %d, want %d", got, want)

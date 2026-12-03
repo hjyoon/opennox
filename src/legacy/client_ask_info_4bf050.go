@@ -8,7 +8,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type clientAskInfoDeps4BF050 struct {
+type clientItemTooltipDeps_4BF050 struct {
 	scratch, initial, space, prefixFormat *uint16
 	copyText, appendText                  func(*uint16, *uint16)
 	formatText                            func(*uint16, *uint16, unsafe.Pointer)
@@ -22,113 +22,113 @@ type clientAskInfoDeps4BF050 struct {
 	send                                  func(int, []byte, *server.Object, int) int
 }
 
-// clientAskInfoNative4BF050 restores the complete GAME.EXE tooltip contract.
+// clientItemTooltipWide_4BF050 restores the complete GAME.EXE tooltip contract.
 // Drawable identity and modifier/string pointers are native-width; only the
 // four-byte book information request is serialized as fixed-width wire data.
-func clientAskInfoNative4BF050(dr *client.Drawable, d clientAskInfoDeps4BF050) *uint16 {
-	*d.scratch = 0
-	d.copyText(d.scratch, d.initial)
-	if dr == nil {
-		return d.scratch
+func clientItemTooltipWide_4BF050(drawable *client.Drawable, deps clientItemTooltipDeps_4BF050) *uint16 {
+	*deps.scratch = 0
+	deps.copyText(deps.scratch, deps.initial)
+	if drawable == nil {
+		return deps.scratch
 	}
-	class := uint32(dr.ObjClass)
-	appendText := func(p *uint16) { d.appendText(d.scratch, p) }
+	class := uint32(drawable.ObjClass)
+	appendText := func(p *uint16) { deps.appendText(deps.scratch, p) }
 	if class&0x13001000 == 0 {
 		if class&0x100 == 0 {
-			if p := d.prettyName(dr.TypeIDVal); p != nil {
+			if p := deps.prettyName(drawable.TypeIDVal); p != nil {
 				return p
 			}
-			return d.scratch
+			return deps.scratch
 		}
-		subclass := uint32(dr.ObjSubClass)
+		subclass := uint32(drawable.ObjSubClass)
 		var kind byte
 		var pending uint32
 		var title func(uint32) *uint16
 		switch {
 		case subclass&1 != 0:
-			kind, pending, title = 1, 137, d.spellTitle
+			kind, pending, title = 1, 137, deps.spellTitle
 		case subclass&2 != 0:
-			kind, pending, title = 2, 41, d.creatureName
+			kind, pending, title = 2, 41, deps.creatureName
 		case subclass&4 != 0:
-			kind, pending, title = 4, 6, d.abilityName
+			kind, pending, title = 4, 6, deps.abilityName
 		default:
-			if p := d.prettyName(dr.TypeIDVal); p != nil {
+			if p := deps.prettyName(drawable.TypeIDVal); p != nil {
 				return p
 			}
-			return d.scratch
+			return deps.scratch
 		}
-		id := dr.UnionEffect().Field_108
+		id := drawable.UnionEffect().Field_108
 		if id == 0 {
 			packet := [4]byte{0xE2, 0, 0, kind}
-			binary.LittleEndian.PutUint16(packet[1:3], d.unitCode(dr))
+			binary.LittleEndian.PutUint16(packet[1:3], deps.unitCode(drawable))
 			// Publish the pending sentinel before the network callback. The
 			// callback may synchronously replace it with the server's reply.
-			dr.UnionEffect().Field_108 = pending
-			d.send(31, packet[:], nil, 1)
-			return d.scratch
+			drawable.UnionEffect().Field_108 = pending
+			deps.send(31, packet[:], nil, 1)
+			return deps.scratch
 		}
 		if id == pending {
-			return d.scratch
+			return deps.scratch
 		}
-		lang := d.language()
+		lang := deps.language()
 		if kind == 2 {
 			if lang == 3 || lang == 5 {
-				appendText(d.loadString("LoreScroll", 313))
-				appendText(d.space)
-				appendText(title(dr.UnionEffect().Field_108))
+				appendText(deps.loadString("LoreScroll", 313))
+				appendText(deps.space)
+				appendText(title(drawable.UnionEffect().Field_108))
 			} else {
-				d.formatText(d.scratch, d.prefixFormat, unsafe.Pointer(title(id)))
-				appendText(d.loadString("LoreScroll", 320))
+				deps.formatText(deps.scratch, deps.prefixFormat, unsafe.Pointer(title(id)))
+				appendText(deps.loadString("LoreScroll", 320))
 			}
 		} else if lang == 6 {
 			appendText(title(id))
-			appendText(d.space)
+			appendText(deps.space)
 			line := 288
 			if kind == 4 {
 				line = 342
 			}
-			appendText(d.loadString("BookOf", line))
+			appendText(deps.loadString("BookOf", line))
 		} else {
 			line := 292
 			if kind == 4 {
 				line = 346
 			}
-			d.formatText(d.scratch, d.prefixFormat, unsafe.Pointer(d.loadString("BookOf", line)))
-			appendText(title(dr.UnionEffect().Field_108))
+			deps.formatText(deps.scratch, deps.prefixFormat, unsafe.Pointer(deps.loadString("BookOf", line)))
+			appendText(title(drawable.UnionEffect().Field_108))
 		}
-		return d.scratch
+		return deps.scratch
 	}
 	var def *server.Modifier
 	if class&0x11001000 != 0 {
-		def = d.weaponDef(dr.TypeIDVal)
+		def = deps.weaponDef(drawable.TypeIDVal)
 	} else {
-		def = d.armorDef(dr.TypeIDVal)
+		def = deps.armorDef(drawable.TypeIDVal)
 	}
 	if def == nil {
-		name := d.typeName(dr.TypeIDVal)
-		format := d.loadString("NoArmsInfo", 53)
-		d.formatText(d.scratch, format, unsafe.Pointer(name))
-		return d.scratch
+		name := deps.typeName(drawable.TypeIDVal)
+		format := deps.loadString("NoArmsInfo", 53)
+		deps.formatText(deps.scratch, format, unsafe.Pointer(name))
+		return deps.scratch
 	}
 	var mods [4]*uint16
-	weapon := uint32(dr.ObjClass)&0x1000000 != 0
+	weapon := uint32(drawable.ObjClass)&0x1000000 != 0
 	// The entry class was already selected above. The definition callback may
 	// change the live class; GAME.EXE does not add another class-validity guard.
-	item := (*client.DrawableUnionItem)(unsafe.Pointer(&dr.Union))
-	if !weapon || uint32(dr.ObjSubClass)&0x7800000 == 0 {
-		if m := (*server.ModifierEff)(item.Field_108); m != nil {
+	item := (*client.DrawableUnionItem)(unsafe.Pointer(&drawable.Union))
+	if !weapon || uint32(drawable.ObjSubClass)&0x7800000 == 0 {
+		if m := (*server.ModifierEff)(item.EffectivenessModifier); m != nil {
 			mods[0] = m.Description16()
 		}
-		if m := (*server.ModifierEff)(item.Field_109); m != nil {
+		if m := (*server.ModifierEff)(item.MaterialModifier); m != nil {
 			mods[1] = m.Description16()
 		}
 	}
 	base := def.Description16()
-	if !weapon || uint32(dr.ObjSubClass)&0x7800000 == 0 {
-		if m := (*server.ModifierEff)(item.Field_110); m != nil {
+	if !weapon || uint32(drawable.ObjSubClass)&0x7800000 == 0 {
+		if m := (*server.ModifierEff)(item.FirstEnchantment); m != nil {
 			mods[2] = m.Description16()
 		}
-		if m := (*server.ModifierEff)(item.Field_111); m != nil {
+		if m := (*server.ModifierEff)(item.SecondEnchantment); m != nil {
 			mods[3] = m.SecondaryDescription16()
 		}
 	}
@@ -137,16 +137,16 @@ func clientAskInfoNative4BF050(dr *client.Drawable, d clientAskInfoDeps4BF050) *
 	prefix := func(p *uint16) {
 		if p != nil {
 			appendText(p)
-			appendText(d.space)
+			appendText(deps.space)
 		}
 	}
 	suffix := func(p *uint16) {
 		if p != nil {
-			appendText(d.space)
+			appendText(deps.space)
 			appendText(p)
 		}
 	}
-	switch d.language() {
+	switch deps.language() {
 	case 2:
 		appendText(base)
 		suffix(mods[2])
@@ -178,5 +178,5 @@ func clientAskInfoNative4BF050(dr *client.Drawable, d clientAskInfoDeps4BF050) *
 		suffix(mods[2])
 		suffix(mods[3])
 	}
-	return d.scratch
+	return deps.scratch
 }

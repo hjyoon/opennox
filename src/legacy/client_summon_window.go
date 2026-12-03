@@ -109,7 +109,7 @@ func summonTooltipText(win *gui.Window, pos image.Point) *uint16 {
 	return nil
 }
 func summonGridTooltip(win *gui.Window, _ *gui.WindowData, packed uintptr) {
-	Nox_xxx_cursorSetTooltip_4776B0(alloc.GoString16(summonTooltipText(win, summonPointerPosition(packed))))
+	SetCursorTooltip_4776B0(alloc.GoString16(summonTooltipText(win, summonPointerPosition(packed))))
 }
 func summonButtonTooltip(_ *gui.Window, _ *gui.WindowData, _ uintptr) {
 	var key string
@@ -123,7 +123,7 @@ func summonButtonTooltip(_ *gui.Window, _ *gui.WindowData, _ uintptr) {
 	default:
 		return
 	}
-	Nox_xxx_cursorSetTooltip_4776B0(alloc.GoString16(summonText(key)))
+	SetCursorTooltip_4776B0(alloc.GoString16(summonText(key)))
 }
 
 func setSummonCommand(command int32) int32 {

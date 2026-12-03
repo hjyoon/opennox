@@ -104,8 +104,8 @@ func copyItemAmountAttributes(item *client.Drawable, attrs *itemAmountAttributes
 		return
 	}
 	fields := (*client.DrawableUnionItem)(unsafe.Pointer(&item.Union))
-	fields.Field_108, fields.Field_109 = attrs.modifiers[0], attrs.modifiers[1]
-	fields.Field_110, fields.Field_111 = attrs.modifiers[2], attrs.modifiers[3]
+	fields.EffectivenessModifier, fields.MaterialModifier = attrs.modifiers[0], attrs.modifiers[1]
+	fields.FirstEnchantment, fields.SecondEnchantment = attrs.modifiers[2], attrs.modifiers[3]
 	fields.Field_112_0 = int16(attrs.field)
 	fields.Field_112_2 = int16(attrs.field >> 16)
 }

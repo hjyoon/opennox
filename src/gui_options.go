@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"bytes"
 	"fmt"
 	"image"
 	"math"
@@ -8,11 +9,14 @@ import (
 	"unsafe"
 
 	"github.com/spf13/viper"
+	"golang.org/x/image/draw"
 
 	"github.com/opennox/libs/noxfont"
+	"github.com/opennox/libs/noximage/pcx"
 	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 )
@@ -237,6 +241,47 @@ func (c *Client) addOptionsLanguage(root *gui.Window) {
 	panel.SetID(guiIDLanguagePanel)
 	panel.DrawData().Style = gui.StyleUserWindow
 	panel.DrawData().SetBackgroundColor(nox_color_black_2650656)
+	if frame := optionsLanguageFrame(root.DrawData(), panel.Size()); frame != nil {
+		panel.Flags &^= gui.StatusBorder
+		panel.SetDraw(func(win *gui.Window, _ *gui.WindowData) int {
+			c.r.DrawImage16(frame, win.GlobalPos())
+			return 1
+		})
+	}
+}
+
+func optionsLanguageFrame(options *gui.WindowData, panelSize image.Point) noxrender.Image16 {
+	background := options.BackgroundImage()
+	if background == nil {
+		return nil
+	}
+	art, err := pcx.Decode(bytes.NewReader(background.Pixdata()), byte(background.Type()&0x3f))
+	if err != nil {
+		return nil
+	}
+	// Screen Resolution frame in the stock OptionsBG artwork.
+	source := image.Rect(106, 109, 257, 204).Sub(options.ImagePoint().Add(art.Point))
+	if !source.In(art.Bounds()) {
+		return nil
+	}
+	const edge, outset = 8, 3
+	size := panelSize.Add(image.Pt(2*outset, 2*outset))
+	frame := image.NewRGBA(image.Rectangle{Max: size})
+	srcX := [4]int{source.Min.X, source.Min.X + edge, source.Max.X - edge, source.Max.X}
+	srcY := [4]int{source.Min.Y, source.Min.Y + edge, source.Max.Y - edge, source.Max.Y}
+	dstX := [4]int{0, edge, size.X - edge, size.X}
+	dstY := [4]int{0, edge, size.Y - edge, size.Y}
+	for y := range 3 {
+		for x := range 3 {
+			src := image.Rect(srcX[x], srcY[y], srcX[x+1], srcY[y+1])
+			dst := image.Rect(dstX[x], dstY[y], dstX[x+1], dstY[y+1])
+			draw.NearestNeighbor.Scale(frame, dst, art.Image, src, draw.Src, nil)
+		}
+	}
+	return noxrender.NewRawImage16(3, pcx.Encode(&pcx.Image{
+		Image:     frame,
+		ImageMeta: pcx.ImageMeta{Type: 3, Point: image.Pt(-outset, -outset)},
+	}))
 }
 
 func sub_4A1A40(a1 int) {

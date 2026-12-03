@@ -323,7 +323,11 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 		case shield:
 			selectInventoryAlternateShield(dragged.NetCode32)
 		case weapon && inventoryAlternateHands.pending == nil:
-			if savedAlternateWeaponCell() != nil {
+			if dragged == inventoryEquippedWeaponDrawable() {
+				if cell, index := findInventoryCode(dragged.NetCode32); cell != nil {
+					selectInventoryAlternateWeapon(cell, index)
+				}
+			} else if savedAlternateWeaponCell() != nil {
 				Nox_client_invAlterWeapon_4672C0()
 			} else {
 				inventorySwitchingWeapon = dragged
@@ -348,11 +352,11 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 		return true
 	}
 	cell := saveInventoryCell(int(row), int(column))
-	if cell.field132 != 0 {
-		placeInventoryDrawable(dragged, column, row)
-		return true
-	}
-	if GetServer().S().Weapons.Nox_xxx_ammoCheck_415880(int(int32(dragged.TypeIDVal))) == 2 {
+	if clientInventoryAmmo(dragged.TypeIDVal) == 2 {
+		if cell.field132 != 0 {
+			placeInventoryDrawable(dragged, column, row)
+			return true
+		}
 		ammo4 := inventoryStateFindType461600(uint32(GetServer().S().Weapons.Sub_415840(4)))
 		ammo8 := inventoryStateFindType461600(uint32(GetServer().S().Weapons.Sub_415840(8)))
 		if ammo4 == nil && ammo8 == nil {
@@ -361,11 +365,7 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 		}
 	}
 	if placeInventoryDrawable(dragged, column, row) {
-		if inventoryAlternateHands.shield == 0 || inventoryAlternateWeaponBlocksShield(dragged) {
-			clearInventoryAlternateShield()
-		}
-		inventoryAlternateHands.emptyWeapon = false
-		setInventoryAlternate(cell)
+		selectInventoryAlternateWeapon(cell, uint32(cell.count)-1)
 	}
 	return true
 }

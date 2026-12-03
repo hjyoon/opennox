@@ -49,10 +49,15 @@ func reportInventoryAlternate(code uint32, rejected byte) int32 {
 		return 0
 	}
 	if code != 0 {
-		if cell, _ := findInventoryCode(code); cell != nil {
+		if cell, index := findInventoryCode(code); cell != nil {
 			inventoryAlternateHands.returnWeapon = 0
+			inventoryAlternateHands.emptyWeapon = false
 			if previous != nil {
 				previous.alternate = 0
+			}
+			cell.codes[0], cell.codes[index] = cell.codes[index], cell.codes[0]
+			if cell.drawable != nil {
+				cell.drawable.NetCode32 = code
 			}
 			storeForeignPointer(unsafe.Pointer(&clientItemStorageNative.secondarySelected), unsafe.Pointer(cell))
 			cell.alternate = 1

@@ -30,6 +30,10 @@ func clearInventoryAlternateMarkers() {
 }
 
 func setInventoryAlternate(cell *inventoryCell) int32 {
+	return setInventoryAlternateItem(cell, 0)
+}
+
+func setInventoryAlternateItem(cell *inventoryCell, index uint32) int32 {
 	inventoryAlternateHands.returnWeapon = 0
 	clientItemStorageNative.secondaryPrevious = 0
 	if previous := savedAlternateWeaponCell(); previous != nil {
@@ -43,6 +47,7 @@ func setInventoryAlternate(cell *inventoryCell) int32 {
 	if cell == nil {
 		return reportInventorySecondary(nil)
 	}
+	cell.codes[0], cell.codes[index] = cell.codes[index], cell.codes[0]
 	cell.drawable.NetCode32 = cell.codes[0]
 	cell.alternate = 1
 	return reportInventorySecondary(cell.drawable)

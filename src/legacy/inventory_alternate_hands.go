@@ -69,6 +69,17 @@ func clearInventoryAlternateShield() {
 	inventoryAlternateHands.returnWeapon = 0
 }
 
+func selectInventoryAlternateWeapon(cell *inventoryCell, index uint32) {
+	if inventoryAlternateHands.pending != nil || inventorySwitchingWeapon != nil {
+		return
+	}
+	if inventoryAlternateHands.shield == 0 || inventoryAlternateWeaponBlocksShield(cell.drawable) {
+		clearInventoryAlternateShield()
+	}
+	inventoryAlternateHands.emptyWeapon = false
+	setInventoryAlternateItem(cell, index)
+}
+
 func selectInventoryAlternateShield(code uint32) {
 	if inventoryAlternateHands.pending != nil || inventorySwitchingWeapon != nil {
 		return

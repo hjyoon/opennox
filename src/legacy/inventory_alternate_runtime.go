@@ -75,6 +75,9 @@ func Nox_client_invAlterWeapon_4672C0() {
 	}
 
 	if alternate != nil {
+		if cell.codes[0] == current[inventoryWeaponHand] {
+			return
+		}
 		weapons := &GetServer().S().Weapons
 		if weapons.Nox_xxx_ammoCheck_415880(int(int32(alternate.TypeIDVal))) == 2 {
 			if equipped := inventoryStateFindType461600(uint32(weapons.Sub_415840(2))); equipped != nil {

@@ -716,7 +716,8 @@ func (h Sample) SetPan(pan int) {
 		return
 	}
 	pos := [3]float32{float32(pan-63) / 64.0, 0, 0}
-	pos[2] = float32(math.Sqrt(float64(1 - pos[0]*pos[0])))
+	// OpenAL's default listener faces negative Z. Place Nox's stereo pan in front.
+	pos[2] = -float32(math.Sqrt(float64(1 - pos[0]*pos[0])))
 	s.source.Setfv(openal.AlPosition, pos[:])
 }
 

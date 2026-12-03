@@ -156,6 +156,8 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 		}
 	}
 	configSetVolume(0, VolumeFX)
+	// Begin the matrix with a free voice after the higher-priority A7 check.
+	voice.Init()
 	var frame uint32 = 0x12345678
 	var frame16 uint16 = 0x9876
 	count := 0
@@ -194,7 +196,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 				clampedPan := math.Max(-50, math.Min(50, float64(pan)))
 				samplePan := (127 * (int(math.Trunc(clampedPan*8192/50)) + 8192)) >> 14
 				wantX := float32(samplePan-63) / 64
-				wantZ := float32(math.Sqrt(float64(1 - wantX*wantX)))
+				wantZ := -float32(math.Sqrt(float64(1 - wantX*wantX)))
 				x, y, z := source.Get3f(openal.AlPosition)
 				if x != wantX || y != 0 || z != wantZ {
 					t.Fatalf("%s flags=%d signed pan=%d: actual OpenAL position=(%g,%g,%g), want=(%g,0,%g)", op, flags, pan, x, y, z, wantX, wantZ)
@@ -265,20 +267,25 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 			}
 		}
 	}
-	// A spatial event must not leave a subsequent UI sound panned to a side.
-	nativeAudioFX.defs[sound.SoundShellClick] = nativeAudioFX.defs[sound.SoundRunOnStone]
+	// A reused voice plays the local heartbeat in front at its stock gain.
+	heartbeat := nativeAudioFX.defs[sound.SoundRunOnStone]
+	heartbeat.volume = 163 * 70
+	nativeAudioFX.defs[sound.SoundHeartBeat] = heartbeat
 	*fx = timer.TimerGroup{}
 	fx.Timers[0].SetRaw(VolumeMax)
-	if !nativeAudioFX.play(sound.SoundShellClick, 100) {
-		t.Fatal("centered UI effect was rejected after spatial playback")
-	}
+	voice.Init()
+	voice.SetPan(17)
+	legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundHeartBeat, 35)
 	x, y, z := source.Get3f(openal.AlPosition)
-	if x != 0 || y != 0 || z != 1 {
-		t.Fatalf("UI effect retained network pan: (%g,%g,%g)", x, y, z)
+	if x != 0 || y != 0 || z != -1 {
+		t.Fatalf("heartbeat source position=(%g,%g,%g), want (0,0,-1)", x, y, z)
+	}
+	if got := source.Getf(openal.AlGain); got != float32(30)/127 {
+		t.Fatalf("heartbeat source gain=%g, want %g", got, float32(30)/127)
 	}
 	before = driver.PlaybackStats()
 	waitNativeNetworkAudioBuffer48EA70(t, driver, before.SampleBuffersQueued+1, before.SampleBuffersProcessed+1)
-	t.Logf("verified %d public A6/A7 mono/stereo submissions over all signed pan bytes, live/definition/wire gains, admission guards, timestamps, and centered UI reuse", count)
+	t.Logf("verified %d network submissions with signed pan and stock gain, plus centered heartbeat playback", count)
 }
 
 func waitNativeNetworkAudioBuffer48EA70(t *testing.T, driver ail.Driver, queued, processed uint64) {

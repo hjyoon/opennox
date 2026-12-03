@@ -196,6 +196,30 @@ func loadSilentPlaybackSample(t *testing.T, sample Sample, stereo bool, blocks i
 	sample.LoadBuffer(uint32(ready), make([]byte, 256*blocks))
 }
 
+func TestOpenALSamplePansInFront(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	voice := driver.AllocateSample()
+	if voice == 0 {
+		t.Fatal("cannot allocate a native playback sample")
+	}
+	t.Cleanup(voice.Release)
+	source := openal.Source(*voice.GetSource())
+	for _, sample := range []struct {
+		pan int
+		x   float32
+	}{
+		{31, -0.5},
+		{63, 0},
+		{95, 0.5},
+	} {
+		voice.SetPan(sample.pan)
+		x, y, z := source.Get3f(openal.AlPosition)
+		if x != sample.x || y != 0 || z >= 0 {
+			t.Errorf("pan %d: position=(%g,%g,%g), want x=%g on the front semicircle", sample.pan, x, y, z, sample.x)
+		}
+	}
+}
+
 func TestOpenALSamplePlaybackStats(t *testing.T) {
 	for _, stereo := range []bool{false, true} {
 		name := "mono"

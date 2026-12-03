@@ -10,7 +10,6 @@ import (
 	"net/http"
 	_ "net/http/pprof"
 	"os"
-	"path/filepath"
 	"runtime"
 	"strings"
 
@@ -183,12 +182,10 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	} else if path = os.Getenv("NOX_DATA"); path != "" {
 		datapath.SetData(path)
 	} else if path = viper.GetString(configNoxDataPath); path != "" {
-		datapath.SetData(path)
-		if filepath.IsAbs(path) && strings.HasPrefix(path, filepath.Dir(viper.ConfigFileUsed())) {
-			if rel, err := filepath.Rel(filepath.Dir(viper.ConfigFileUsed()), path); err == nil {
-				viper.Set(configNoxDataPath, rel)
-				writeConfigLater()
-			}
+		datapath.SetData(resolveGameDataPath(configPath, path))
+		if saved := gameDataPathForConfig(configPath, path); saved != path {
+			viper.Set(configNoxDataPath, saved)
+			writeConfigLater()
 		}
 	} else {
 		path = datapath.FindData()
@@ -203,12 +200,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 			return err
 		}
 		datapath.SetData(path)
-		if filepath.IsAbs(path) && strings.HasPrefix(path, filepath.Dir(viper.ConfigFileUsed())) {
-			if rel, err := filepath.Rel(filepath.Dir(viper.ConfigFileUsed()), path); err == nil {
-				path = rel
-			}
-		}
-		viper.Set(configNoxDataPath, path)
+		viper.Set(configNoxDataPath, gameDataPathForConfig(configPath, datapath.Data()))
 		writeConfigLater()
 	}
 	maybeWriteConfig()

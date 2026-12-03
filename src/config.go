@@ -7,6 +7,7 @@ import (
 
 	"github.com/spf13/viper"
 
+	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/env"
 	"github.com/opennox/libs/log"
 )
@@ -173,4 +174,25 @@ func readConfig(path string) error {
 		return nil
 	}
 	return err // error parsing config
+}
+
+func resolveGameDataPath(configFile, path string) string {
+	if filepath.IsAbs(path) {
+		return path
+	}
+	fromConfig := filepath.Join(filepath.Dir(configFile), path)
+	if !datapath.CheckData(fromConfig) {
+		// Older configurations could name a data directory relative to the launch directory.
+		if fromCWD, err := filepath.Abs(path); err == nil && fromCWD != fromConfig && datapath.CheckData(fromCWD) {
+			return fromCWD
+		}
+	}
+	return fromConfig
+}
+
+func gameDataPathForConfig(configFile, path string) string {
+	if rel, err := filepath.Rel(filepath.Dir(configFile), path); err == nil && filepath.IsLocal(rel) {
+		return rel
+	}
+	return path
 }

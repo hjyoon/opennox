@@ -162,12 +162,6 @@ func (win *Window) processKeyboardEvent(ev *sdl.KeyboardEvent) {
 }
 
 func (win *Window) processMouseButtonEvent(ev *sdl.MouseButtonEvent) {
-	pressed := ev.State == sdl.PRESSED
-	// TODO: handle focus, or move to other place
-	//if pressed {
-	//	h.iface.WindowEvent(WindowFocus)
-	//}
-
 	var button seat.MouseButton
 	switch ev.Button {
 	case sdl.BUTTON_LEFT:
@@ -179,9 +173,15 @@ func (win *Window) processMouseButtonEvent(ev *sdl.MouseButtonEvent) {
 	default:
 		return
 	}
+	// A click can be the first event at this location after reporting stale
+	// pointer motion or regaining window focus. Keep the virtual cursor in
+	// relative mode, where SDL's button coordinates are not the game cursor.
+	if !win.rel {
+		win.inputEvent(&seat.MouseMoveEvent{Pos: image.Pt(int(ev.X), int(ev.Y))})
+	}
 	win.inputEvent(&seat.MouseButtonEvent{
 		Button:  button,
-		Pressed: pressed,
+		Pressed: ev.State == sdl.PRESSED,
 	})
 }
 

@@ -102,6 +102,69 @@ func TestMouseButtonCountMatchesNativeInput(t *testing.T) {
 	}
 }
 
+func TestMouseTapPreservesBothEdgesAtTheClickPosition(t *testing.T) {
+	for _, button := range []seat.MouseButton{seat.MouseButtonLeft, seat.MouseButtonRight, seat.MouseButtonMiddle} {
+		t.Run(toMouseBtn(button).String(), func(t *testing.T) {
+			st := seatheadless.New(image.Pt(640, 480))
+			t.Cleanup(func() { _ = st.Close() })
+			h := New(slog.Default(), st, false, 0)
+			h.SetDrawWinSize(image.Pt(640, 480))
+			at := image.Pt(224, 455)
+			after := image.Pt(20, 30)
+			st.QueueInput(
+				&seat.MouseMoveEvent{Pos: at},
+				&seat.MouseButtonEvent{Button: button, Pressed: true},
+				&seat.MouseButtonEvent{Button: button},
+				&seat.MouseMoveEvent{Pos: after},
+			)
+			require.True(t, h.PollPendingControls())
+			h.Tick()
+			require.Equal(t, ToMouseState(toMouseBtn(button), NOX_MOUSE_DOWN), h.GetMouseState(button))
+			require.True(t, h.IsMousePressed(button))
+			require.Equal(t, at, h.GetMousePos())
+			require.True(t, h.PollPendingControls(), "the release should wake the next gameplay frame")
+			h.Tick()
+			require.Equal(t, ToMouseState(toMouseBtn(button), NOX_MOUSE_UP), h.GetMouseState(button))
+			require.False(t, h.IsMousePressed(button))
+			require.Equal(t, at, h.GetMousePos())
+			require.False(t, h.PollPendingControls(), "only motion remains")
+			h.Tick()
+			require.Zero(t, h.GetMouseState(button))
+			require.Equal(t, after, h.GetMousePos())
+		})
+	}
+}
+
+func TestMouseMotionBurstKeepsButtonsAndWarp(t *testing.T) {
+	st := seatheadless.New(image.Pt(640, 480))
+	t.Cleanup(func() { _ = st.Close() })
+	h := New(slog.Default(), st, false, 0)
+	h.SetDrawWinSize(image.Pt(640, 480))
+	// A button can arrive before the first motion event after opening a window.
+	st.QueueInput(&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
+	h.Tick()
+	require.Equal(t, NOX_MOUSE_LEFT_DOWN, h.GetMouseState(seat.MouseButtonLeft))
+	for i := 0; i < 600; i++ {
+		st.QueueInput(&seat.MouseMoveEvent{Relative: true, Rel: types.Pointf{X: 1}})
+	}
+	st.QueueInput(
+		&seat.MouseButtonEvent{Button: seat.MouseButtonLeft},
+		&seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true},
+		&seat.MouseMoveEvent{Pos: image.Pt(50, 50)},
+	)
+	h.Tick()
+	require.Equal(t, NOX_MOUSE_LEFT_DRAG_END, h.GetMouseState(seat.MouseButtonLeft))
+	require.Equal(t, NOX_MOUSE_RIGHT_DOWN, h.GetMouseState(seat.MouseButtonRight))
+	require.Equal(t, image.Pt(600, 0), h.GetMousePos())
+
+	// A game action can move the cursor during the same frame as the click.
+	warp := image.Pt(408, 239)
+	h.ChangeMousePos(warp, true)
+	h.Tick()
+	require.Equal(t, warp, h.GetMousePos())
+	require.Equal(t, NOX_MOUSE_RIGHT_PRESSED, h.GetMouseState(seat.MouseButtonRight))
+}
+
 func TestMouseStateCode(t *testing.T) {
 	states := []MouseStateCode{
 		NOX_MOUSE_LEFT_DOWN,

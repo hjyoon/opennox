@@ -38,6 +38,7 @@ func ankhCollideRuntime4EBF40() server.AnkhCollideRuntime4EBF40 {
 
 var chakramCollideCall4EAF00 = func(source, target *server.Object, collision unsafe.Pointer) {
 	srv := GetServer()
+	var catcher, caught *server.Object
 	srv.S().ChakramInMotionCollide4EAF00(
 		source,
 		target,
@@ -62,6 +63,7 @@ var chakramCollideCall4EAF00 = func(source, target *server.Object, collision uns
 			},
 			InventoryPut: func(owner, item *server.Object, mode uint32) {
 				Nox_xxx_inventoryPutImpl_4F3070(owner, item, int(mode))
+				catcher, caught = owner, item
 			},
 			EquipWeapon: func(owner, item *server.Object, first, second uint32) {
 				playerEquipWeapon53A420(owner, item, int32(first), second != 0)
@@ -77,6 +79,12 @@ var chakramCollideCall4EAF00 = func(source, target *server.Object, collision uns
 			},
 		},
 	)
+	if caught != nil {
+		// Send the secondary selection after the inventory and equip reports.
+		srv.S().SelectReturnedWeaponAsSecondary(catcher, caught,
+			Nox_xxx_playerClassCanUseItem_57B3D0, Nox_xxx_playerCheckStrength_4F3180,
+			func(index byte) bool { return sendSavedSecondaryWeapon(int32(index), caught, 0) != 0 })
+	}
 }
 
 var chestCollideCall4E9C40 = func(source, target *server.Object, collision unsafe.Pointer) {

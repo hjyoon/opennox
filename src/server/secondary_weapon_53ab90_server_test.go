@@ -106,3 +106,46 @@ func TestSecondaryWeaponReport53AB90NativeInvalidItemClearsBeforeStore(t *testin
 		t.Fatalf("clear/store = %t/%p, want true/%p", cleared, srv.SecondaryWeapon53AB90(owner), item)
 	}
 }
+
+func TestSelectReturnedWeaponAsSecondaryPreservesExistingWeapon(t *testing.T) {
+	srv := new(Server)
+	owner := &Object{ObjClass: object.ClassPlayer}
+	caught := &Object{InvHolder: owner}
+	other := &Object{InvHolder: owner, InvNextItem: caught}
+	owner.InvFirstItem = other
+	pl := &Player{PlayerInd: 6}
+	pl.Info().SetPlayerClass(player.Warrior)
+	owner.UpdateData = unsafe.Pointer(&PlayerUpdateData{Player: pl})
+
+	canUse := func(item *Object, class player.Class) bool {
+		return item == caught && class == player.Warrior
+	}
+	hasStrength := func(gotOwner, item *Object) bool {
+		return gotOwner == owner && item == caught
+	}
+	reported := 0
+	report := func(index byte) bool {
+		if index != pl.PlayerInd {
+			t.Fatalf("reported to player %d, want %d", index, pl.PlayerInd)
+		}
+		reported++
+		return true
+	}
+
+	srv.storeSecondaryWeapon(owner, owner.UpdateDataPlayer(), other)
+	srv.SelectReturnedWeaponAsSecondary(owner, caught, canUse, hasStrength, report)
+	if got := srv.SecondaryWeapon53AB90(owner); got != other || reported != 0 {
+		t.Fatalf("selected = %p, reports = %d, want existing weapon and no report", got, reported)
+	}
+
+	srv.storeSecondaryWeapon(owner, owner.UpdateDataPlayer(), nil)
+	srv.SelectReturnedWeaponAsSecondary(owner, caught, canUse, hasStrength, func(byte) bool { return false })
+	if got := srv.SecondaryWeapon53AB90(owner); got != nil {
+		t.Fatalf("selected = %p, want an empty slot after a failed report", got)
+	}
+
+	srv.SelectReturnedWeaponAsSecondary(owner, caught, canUse, hasStrength, report)
+	if got := srv.SecondaryWeapon53AB90(owner); got != caught || reported != 1 {
+		t.Fatalf("selected = %p, reports = %d, want returned weapon and one report", got, reported)
+	}
+}

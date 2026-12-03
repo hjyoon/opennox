@@ -22,7 +22,7 @@ For a list of new features see [this page](https://opennox.github.io/docs/openno
 
 ### Game language
 
-With both `lang/en/nox.csf` and `lang/ko/nox.csf` in the Nox data directory, Options offers English and Korean. English is the default. Restart OpenNox after choosing a language.
+With both `lang/en/nox.csf` and `lang/ko/nox.csf` in the Nox data directory, Options offers English and Korean. English is the default. The display language changes when you select it.
 
 ## Download OpenNox
 

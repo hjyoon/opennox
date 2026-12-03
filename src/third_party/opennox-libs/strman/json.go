@@ -11,8 +11,6 @@ type jsonFile struct {
 }
 
 func (sm *StringManager) ReadJSON(path string) error {
-	sm.lang = 0
-	sm.entries = nil
 	var file jsonFile
 	f, err := os.Open(path)
 	if err != nil {
@@ -22,10 +20,11 @@ func (sm *StringManager) ReadJSON(path string) error {
 	if err = json.NewDecoder(f).Decode(&file); err != nil {
 		return err
 	}
-	sm.lang = file.Lang
 	// TODO: pack values in memory?
-	sm.entries = file.Entries
-	return sm.indexEntries()
+	tab := &stringTable{lang: file.Lang, entries: file.Entries}
+	tab.indexEntries()
+	sm.table.Store(tab)
+	return nil
 }
 
 func (sm *StringManager) WriteJSON(path string, pretty bool) error {
@@ -38,10 +37,11 @@ func (sm *StringManager) WriteJSON(path string, pretty bool) error {
 	if pretty {
 		enc.SetIndent("", "\t")
 	}
-	if err = enc.Encode(jsonFile{
-		Lang:    sm.lang,
-		Entries: sm.entries,
-	}); err != nil {
+	var file jsonFile
+	if tab := sm.table.Load(); tab != nil {
+		file = jsonFile{Lang: tab.lang, Entries: tab.entries}
+	}
+	if err = enc.Encode(file); err != nil {
 		return err
 	}
 	return f.Close()

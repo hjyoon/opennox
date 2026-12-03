@@ -13,16 +13,17 @@ import (
 )
 
 func (sm *StringManager) ReadCSF(path string) error {
-	if err := sm.readCSF(path, nil); err != nil {
+	tab := new(stringTable)
+	if err := tab.readCSF(path, nil); err != nil {
 		return err
 	}
 	// This is an ugly workaround for Russian Nox fonts.
 	// That localization uses CP-1251 characters followed by zero bytes
 	// instead of UTF-16 as all other languages.
-	if sm.GetString("QuitMenu.wnd:Quit") == "Âûõîä" {
+	if quit, ok := tab.get("QuitMenu.wnd:Quit"); ok && len(quit.Vals) > 0 && quit.Value().Str == "Âûõîä" {
 		dec := charmap.Windows1251.NewDecoder()
 		var buf []byte
-		if err := sm.readCSF(path, func(data []uint16) string {
+		if err := tab.readCSF(path, func(data []uint16) string {
 			if cap(buf) < len(data) {
 				buf = make([]byte, 0, len(data))
 			} else {
@@ -37,10 +38,11 @@ func (sm *StringManager) ReadCSF(path string) error {
 			return err
 		}
 	}
+	sm.table.Store(tab)
 	return nil
 }
 
-func (sm *StringManager) readCSF(path string, conv func(data []uint16) string) error {
+func (tab *stringTable) readCSF(path string, conv func(data []uint16) string) error {
 	f, err := ifs.Open(path)
 	if err != nil {
 		return err
@@ -58,13 +60,13 @@ func (sm *StringManager) readCSF(path string, conv func(data []uint16) string) e
 	cntEnt := binary.LittleEndian.Uint32(buf[8:12])
 	cntVar := binary.LittleEndian.Uint32(buf[12:16])
 	if vers < 2 {
-		sm.lang = 0
+		tab.lang = 0
 		_, err = f.Seek(20, io.SeekStart)
 	} else {
-		sm.lang = int(binary.LittleEndian.Uint32(buf[20:24]))
+		tab.lang = int(binary.LittleEndian.Uint32(buf[20:24]))
 		_, err = f.Seek(24, io.SeekStart)
 	}
-	sm.entries = make([]Entry, 0, cntEnt)
+	tab.entries = make([]Entry, 0, cntEnt)
 	variants := make([]Variant, 0, cntVar)
 	for {
 		_, err := io.ReadFull(f, buf[:12])
@@ -84,9 +86,9 @@ func (sm *StringManager) readCSF(path string, conv func(data []uint16) string) e
 				return err
 			}
 		}
-		i := len(sm.entries)
-		sm.entries = append(sm.entries, Entry{ID: ID(name)})
-		ent := &sm.entries[i]
+		i := len(tab.entries)
+		tab.entries = append(tab.entries, Entry{ID: ID(name)})
+		ent := &tab.entries[i]
 		vi := len(variants)
 		for j := 0; j < varN; j++ {
 			if _, err := io.ReadFull(f, buf[:8]); err != nil {
@@ -131,5 +133,6 @@ func (sm *StringManager) readCSF(path string, conv func(data []uint16) string) e
 		}
 		ent.Vals = variants[vi : vi+varN : vi+varN]
 	}
-	return sm.indexEntries()
+	tab.indexEntries()
+	return nil
 }

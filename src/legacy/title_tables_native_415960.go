@@ -170,6 +170,10 @@ func titleLoadTable415960(t titleTable415960) uintptr {
 	if ready := titleReadWord415960(t, 0x5D4594, t.Ready); ready != 0 {
 		return uintptr(ready)
 	}
+	return titlePopulateTable415960(t)
+}
+
+func titlePopulateTable415960(t titleTable415960) uintptr {
 	if titleReadPointer415960(t, t.Base+4) == nil {
 		titleWriteReady415960(t)
 		return 0
@@ -186,6 +190,15 @@ func titleLoadTable415960(t titleTable415960) uintptr {
 			word := uintptr(unsafe.Pointer(owner))
 			runtime.KeepAlive(owner)
 			return word
+		}
+	}
+}
+
+// RefreshLocalizedEquipmentTitles updates tables already loaded by the game.
+func RefreshLocalizedEquipmentTitles() {
+	for _, t := range []titleTable415960{titleWeapon415960, titleArmor415960} {
+		if titleReadWord415960(t, 0x5D4594, t.Ready) != 0 {
+			titlePopulateTable415960(t)
 		}
 	}
 }

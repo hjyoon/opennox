@@ -7,10 +7,14 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/opennox/libs/strman"
 	"github.com/spf13/viper"
+
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func writeLanguageFixture(t *testing.T, path, label string) {
@@ -38,7 +42,7 @@ func TestGameLanguageFallsBackWithMissingOrInvalidTranslation(t *testing.T) {
 	writeLanguageFixture(t, filepath.Join(dir, "nox.csf.json"), "Existing translation")
 	sm := strman.New()
 	lang, err := loadGameLanguage(sm, dir, languageKorean, slog.Default())
-	if err != nil || lang.canSelect || sm.GetString("Menu:Options") != "Existing translation" {
+	if err != nil || lang.canSelect() || sm.GetString("Menu:Options") != "Existing translation" {
 		t.Fatalf("legacy data fallback = %+v, %q, %v", lang, sm.GetString("Menu:Options"), err)
 	}
 	writeLanguageFixture(t, filepath.Join(dir, "lang", "en", "nox.csf.json"), "Options")
@@ -50,7 +54,7 @@ func TestGameLanguageFallsBackWithMissingOrInvalidTranslation(t *testing.T) {
 		t.Fatal(err)
 	}
 	lang, err = loadGameLanguage(sm, dir, languageKorean, slog.Default())
-	if err != nil || lang.active != languageEnglish || lang.canSelect || sm.GetString("Menu:Options") != "Options" {
+	if err != nil || lang.active != languageEnglish || lang.canSelect() || sm.GetString("Menu:Options") != "Options" {
 		t.Fatalf("English data fallback = %+v, %q, %v", lang, sm.GetString("Menu:Options"), err)
 	}
 }
@@ -70,7 +74,7 @@ func testOptionsLanguageConfig(t *testing.T, c *Client, phase string) {
 		t.Fatal(err)
 	}
 	lang, err := loadGameLanguage(c.Strings(), ".", viper.GetString(configGameLanguage), c.Log)
-	if err != nil || !lang.canSelect {
+	if err != nil || !lang.canSelect() {
 		t.Fatalf("cannot load language choices: %+v, %v", lang, err)
 	}
 	c.language = lang
@@ -78,22 +82,53 @@ func testOptionsLanguageConfig(t *testing.T, c *Client, phase string) {
 	if phase == "language-revert" {
 		wantCode, wantText = languageKorean, "옵션"
 	}
-	if lang.active != wantCode || lang.selected != wantCode || c.Strings().GetString("Menu:Options") != wantText {
+	if lang.active != wantCode || c.Strings().GetString("Menu:Options") != wantText {
 		t.Fatalf("initial language = %+v, %q; want %s, %q", lang, c.Strings().GetString("Menu:Options"), wantCode, wantText)
 	}
+	root := newGUIParser(c.GUI, c.Strings(), strings.NewReader(`WINDOW
+300 0 0 640 423 USER;
+STATUS = ENABLED;
+CHILD
+WINDOW
+400 10 10 100 20 PUSHBUTTON;
+STATUS = ENABLED;
+TEXT = Menu:Options;
+TOOLTIP = Menu:Options;
+END
+WINDOW
+401 10 40 100 20 PUSHBUTTON;
+STATUS = ENABLED;
+TEXT = Menu:Options;
+END
+END
+END
+`)).ParseRoot(nil)
+	if root == nil {
+		t.Fatal("could not parse the Options fixture")
+	}
+	label, dynamic := root.ChildByID(400), root.ChildByID(401)
+	dynamic.DrawData().SetText("A player name")
+	obj := new(client.ObjectType)
+	c.Things.SetLocalizedName(obj, "Menu:Options")
 	switch phase {
 	case "language-save":
 		nox_gui_menu_proc_ext(guiIDLanguageKorean)
+		wantCode, wantText = languageKorean, "옵션"
 	case "language-revert":
 		nox_gui_menu_proc_ext(guiIDLanguageEnglish)
+		wantCode, wantText = languageEnglish, "Options"
 	case "language-load":
 		return
 	}
-	if c.language.selected == wantCode || !configDirty || viper.GetString(configGameLanguage) != c.language.selected {
-		t.Fatalf("new selection %q was not queued for saving", c.language.selected)
+	if !configDirty || viper.GetString(configGameLanguage) != wantCode {
+		t.Fatalf("new selection %q was not queued for saving", wantCode)
 	}
 	if c.language.active != wantCode || c.Strings().GetString("Menu:Options") != wantText {
-		t.Fatal("the current session should use the language loaded at startup")
+		t.Fatalf("game strings did not change to %s during the current session", wantCode)
+	}
+	if label.DrawData().Text() != wantText || label.DrawData().Tooltip() != wantText ||
+		dynamic.DrawData().Text() != "A player name" || alloc.GoString16(obj.PrettyName) != wantText {
+		t.Fatal("localized resource text was not refreshed correctly in place")
 	}
 	maybeWriteConfig()
 }

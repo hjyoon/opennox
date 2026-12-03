@@ -81,6 +81,7 @@ type windowExt struct {
 
 	initializer  unsafe.Pointer
 	canvasResize []func(previous, current image.Point)
+	localized    windowLocalizedText
 
 	cleanups          []func()
 	cleanupRunning    bool

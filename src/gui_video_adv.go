@@ -181,13 +181,15 @@ func (c *guiAdvOptions) newAdvVideoOpts() *gui.Window {
 			continue
 		}
 		y := pad + crow*n
-		str := c.cli.language.text(opt.Text, opt.TextKO)
-		if opt.TextID != "" {
-			if e, ok := c.cli.Strings().GetInFile(opt.TextID, "psscript.c"); ok {
-				str = e.Value().Str
+		check := NewCheckBox(c.cli.GUI, root, opt.ID, pad, y, width, cheight, "")
+		check.SetLocalizedText(func() string {
+			if opt.TextID != "" {
+				if e, ok := c.cli.Strings().GetInFile(opt.TextID, "psscript.c"); ok {
+					return e.Value().Str
+				}
 			}
-		}
-		NewCheckBox(c.cli.GUI, root, opt.ID, pad, y, width, cheight, str)
+			return c.cli.language.text(opt.Text, opt.TextKO)
+		})
 		n++
 	}
 	return root

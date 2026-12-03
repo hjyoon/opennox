@@ -26,6 +26,20 @@ var fieldGuides [server.FieldGuideCount]fieldGuideEntry
 
 const fieldGuideSource = "C:\\NoxPost\\src\\common\\Magic\\ComGuide.c"
 
+func (entry *fieldGuideEntry) setText(creature string, translate func(strman.ID, string) string) {
+	entry.name = alloc.InternCString16(translate(strman.ID("creature:"+creature), fieldGuideSource))
+	entry.description = alloc.InternCString16(translate(strman.ID("creature_desc:"+creature), fieldGuideSource))
+}
+
+func RefreshLocalizedFieldGuides(translate func(strman.ID, string) string) {
+	for id := 1; id < len(fieldGuides); id++ {
+		entry := &fieldGuides[id]
+		if entry.unitSize != 0 {
+			entry.setText(server.RewardFieldGuideName4F0D20(id), translate)
+		}
+	}
+}
+
 func loadFieldGuides(typeByID func(string) *client.ObjectType, translate func(strman.ID, string) string, loadImage func(string) *noxrender.Image) bool {
 	clear(fieldGuides[:])
 	for id := 1; id < len(fieldGuides); id++ {
@@ -35,11 +49,10 @@ func loadFieldGuides(typeByID func(string) *client.ObjectType, translate func(st
 			return false
 		}
 		entry := &fieldGuides[id]
-		entry.name = alloc.InternCString16(translate(strman.ID("creature:"+creature), fieldGuideSource))
+		entry.setText(creature, translate)
 		if typ.ID() != "Bomber" {
 			entry.thingType = uint32(typ.Index())
 		}
-		entry.description = alloc.InternCString16(translate(strman.ID("creature_desc:"+creature), fieldGuideSource))
 		entry.cageImage = (unsafe.Pointer)(loadImage("CreatureCage" + creature).C())
 		entry.bookImage = (unsafe.Pointer)(loadImage("Spellbook" + creature).C())
 		switch {

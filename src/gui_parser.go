@@ -206,6 +206,7 @@ func (p *guiParser) parseWindowRoot(fnc gui.WindowFunc) *gui.Window {
 
 	var win *gui.Window
 	var data gui.WidgetData
+	var text gui.TextSources
 	for {
 		field := p.nextWord()
 		// hooks for different custom fields
@@ -225,28 +226,39 @@ func (p *guiParser) parseWindowRoot(fnc gui.WindowFunc) *gui.Window {
 			continue
 		}
 		// check the builtin fields
-		if field == "DATA" {
+		switch field {
+		case "TEXT":
+			p.skipToken() // skip '='
+			key, _ := p.nextToken()
+			text.Caption = p.textSource(key)
+			draw.SetText(text.Caption())
+		case "TOOLTIP":
+			p.skipToken() // skip '='
+			key, _ := p.nextToken()
+			text.Tooltip = p.textSource(key)
+			draw.SetTooltip(p.sm, text.Tooltip())
+		case "DATA":
 			p.skipToken() // skip '='
 			sdata, _ := p.nextToken()
-			d, ok := p.parseDataField(typ, sdata)
+			d, ok := p.parseDataField(typ, sdata, &text)
 			if !ok {
 				return nil
 			}
 			data = d
-		} else if field == "END" || field == "" {
+		case "END", "":
 			if win != nil {
 				return win
 			}
-			return p.parseWindowOrWidget(typ, id, draw.Status, px, py, w, h, draw, data, fnc)
-		} else if field == "CHILD" {
-			win = p.parseWindowOrWidget(typ, id, draw.Status, px, py, w, h, draw, data, fnc)
+			return p.parseWindowOrWidget(typ, id, draw.Status, px, py, w, h, draw, data, text, fnc)
+		case "CHILD":
+			win = p.parseWindowOrWidget(typ, id, draw.Status, px, py, w, h, draw, data, text, fnc)
 			if win == nil {
 				return nil
 			}
 			if !p.parseWinFields(win) {
 				return nil
 			}
-		} else {
+		default:
 			// skip?
 			if _, err := p.nextToken(); err != nil {
 				return nil
@@ -288,7 +300,12 @@ func (p *guiParser) parseWinFields(win *gui.Window) bool {
 	return p.parentsPop() == win
 }
 
-func (p *guiParser) parseDataField(typ string, buf string) (gui.WidgetData, bool) {
+func (p *guiParser) textSource(key string) func() string {
+	sm := p.sm
+	return func() string { return sm.GetStringInFile(strman.ID(key), "psscript.c") }
+}
+
+func (p *guiParser) parseDataField(typ string, buf string, text *gui.TextSources) (gui.WidgetData, bool) {
 	var (
 		s string
 		v uint
@@ -373,8 +390,8 @@ func (p *guiParser) parseDataField(typ string, buf string) (gui.WidgetData, bool
 		v, buf = gui.ParseNextUintField(buf)
 		d.Glow = uint32(bool2int(v != 0))
 		s, buf = gui.ParseNextField(buf)
-		text := p.sm.GetStringInFile(strman.ID(s), "C:\\NoxPost\\src\\Client\\Gui\\GameWin\\psscript.c")
-		d.Text = alloc.InternCString16(text)
+		text.StaticText = p.textSource(s)
+		d.Text = alloc.InternCString16(text.StaticText())
 		return d, true
 	case "RADIOBUTTON":
 		if p.widgets.radioButton == nil {
@@ -395,13 +412,16 @@ func (p *guiParser) parseDataField(typ string, buf string) (gui.WidgetData, bool
 	return nil, true
 }
 
-func (p *guiParser) parseWindowOrWidget(typ string, id uint, status gui.StatusFlags, px, py, w, h int, drawData *gui.WindowData, data gui.WidgetData, fnc gui.WindowFunc) *gui.Window {
+func (p *guiParser) parseWindowOrWidget(typ string, id uint, status gui.StatusFlags, px, py, w, h int, drawData *gui.WindowData, data gui.WidgetData, text gui.TextSources, fnc gui.WindowFunc) *gui.Window {
 	parent := p.parentsTop()
 	if typ == "USER" {
-		return p.g.NewUserWindow(parent, id, status, px, py, w, h, drawData, fnc)
+		win := p.g.NewUserWindow(parent, id, status, px, py, w, h, drawData, fnc)
+		win.TrackTextSources(p.sm, text)
+		return win
 	}
 	win := guiNewWidget(p.g, typ, parent, status, px, py, w, h, drawData, data)
 	win.SetID(id)
+	win.TrackTextSources(p.sm, text)
 	if parent != nil {
 		parent.Func94(gui.WindowNewChild{ID: id})
 	}
@@ -455,22 +475,12 @@ var parseWindowFuncs = []struct {
 		return true
 	}},
 	{"TEXTCOLOR", makeColorParseFunc((*gui.WindowData).SetTextColor)},
-	{"TEXT", func(p *guiParser, draw *gui.WindowData, buf string) bool {
-		str := p.sm.GetStringInFile(strman.ID(buf), "psscript.c")
-		draw.SetText(str)
-		return true
-	}},
 	{"FONT", func(_ *guiParser, draw *gui.WindowData, buf string) bool {
 		fnt := noxClient.r.Fonts.FontPtrByName(buf)
 		if fnt == nil {
 			return false
 		}
 		draw.SetFont(fnt)
-		return true
-	}},
-	{"TOOLTIP", func(p *guiParser, draw *gui.WindowData, buf string) bool {
-		s := p.sm.GetStringInFile(strman.ID(buf), "psscript.c")
-		draw.SetTooltip(p.sm, s)
 		return true
 	}},
 }

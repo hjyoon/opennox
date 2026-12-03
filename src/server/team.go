@@ -99,6 +99,13 @@ func (s *serverTeams) teamsReloadTitles() {
 	}
 }
 
+// RefreshLocalizedText updates text cached by loaded game definitions.
+func (s *Server) RefreshLocalizedText() {
+	s.Teams.teamsReloadTitles()
+	s.Spells.RefreshLocalizedText()
+	s.Modif.RefreshLocalizedText()
+}
+
 func (s *serverTeams) OnCreateOrRemove(fnc func()) {
 	s.onCreateOrRemove = append(s.onCreateOrRemove, fnc)
 }

@@ -78,8 +78,8 @@ func nox_xxx_netAbilRepotState_4D8100(a1 *server.Object, a2 server.Ability, a3 b
 }
 
 type AbilityDef struct {
-	name     string           // 0, 0
-	desc     string           // 1, 4
+	nameID   strman.ID        // 0, 0
+	descID   strman.ID        // 1, 4
 	icon8    *noxrender.Image // 2, 8
 	icon12   *noxrender.Image // 3, 12
 	icon16   *noxrender.Image // 4, 16
@@ -240,12 +240,12 @@ func (a *serverAbilities) thingsRead(f *binfile.MemFile) error {
 	if err != nil {
 		return fmt.Errorf("cannot read ability name: %w", err)
 	}
-	def.name = a.s.Strings().GetStringInFile(strman.ID(sid), "ComAblty.c")
+	def.nameID = strman.ID(sid)
 	sid, err = f.ReadString16()
 	if err != nil {
 		return fmt.Errorf("cannot read ability name: %w", err)
 	}
-	def.desc = a.s.Strings().GetStringInFile(strman.ID(sid), "ComAblty.c")
+	def.descID = strman.ID(sid)
 	str, err := f.ReadString8()
 	if err != nil {
 		return fmt.Errorf("cannot read ability sound: %w", err)
@@ -297,13 +297,10 @@ func (a *serverAbilities) getDuration(abil server.Ability) int {
 }
 
 func (a *serverAbilities) getName(abil server.Ability) string {
-	if !abil.Valid() {
+	if !abil.Valid() || a.defs[abil].field24 == 0 {
 		return ""
 	}
-	if a.defs[abil].field24 == 0 {
-		return ""
-	}
-	return a.defs[abil].name
+	return a.s.Strings().GetStringInFile(a.defs[abil].nameID, "ComAblty.c")
 }
 
 func (a *serverAbilities) getDelay(abil server.Ability) int {
@@ -314,10 +311,10 @@ func (a *serverAbilities) getDelay(abil server.Ability) int {
 }
 
 func (a *serverAbilities) getDesc(abil server.Ability) string {
-	if !abil.Valid() {
+	if !abil.Valid() || a.defs[abil].descID == "" {
 		return ""
 	}
-	return a.defs[abil].desc
+	return a.s.Strings().GetStringInFile(a.defs[abil].descID, "ComAblty.c")
 }
 
 func (a *serverAbilities) getIcon(abil server.Ability, icon int) *noxrender.Image {

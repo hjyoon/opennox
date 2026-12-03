@@ -360,19 +360,17 @@ func (sp *serverSpells) createSpellFrom(def *things.Spell, loadImage ImageLoader
 	if ind <= 0 {
 		return fmt.Errorf("unsupported spell: %q", def.ID)
 	}
-	const strFile = "speltree.c"
 	spl := &SpellDef{
 		Def:       *def,
 		ID:        ind,
 		Effect:    ind,
 		Enabled:   true,
 		Valid:     true,
-		Title:     sp.s.Strings().GetStringInFile(def.Title, strFile),
-		Desc:      sp.s.Strings().GetStringInFile(def.Desc, strFile),
 		CastSound: sound.ByName(def.CastSound),
 		OnSound:   sound.ByName(def.OnSound),
 		OffSound:  sound.ByName(def.OffSound),
 	}
+	sp.localizeSpell(spl)
 	if def.Effect != "" {
 		if eff := spell.ParseID(def.Effect); eff > 0 {
 			spl.Effect = eff
@@ -400,6 +398,18 @@ func (sp *serverSpells) createSpellFrom(def *things.Spell, loadImage ImageLoader
 		spl.IconEnabled = loadImage(spl.Def.IconEnabled)
 	}
 	return nil
+}
+
+func (sp *serverSpells) localizeSpell(spl *SpellDef) {
+	sm := sp.s.Strings()
+	spl.Title = sm.GetStringInFile(spl.Def.Title, "speltree.c")
+	spl.Desc = sm.GetStringInFile(spl.Def.Desc, "speltree.c")
+}
+
+func (sp *serverSpells) RefreshLocalizedText() {
+	for _, spl := range sp.byID {
+		sp.localizeSpell(spl)
+	}
 }
 
 func (s *Server) Nox_xxx_spellFlySearchTarget(pos *types.Pointf, mslo Obj, sflags things.SpellFlags, dist float32, a5 int, self *Object) *Object {

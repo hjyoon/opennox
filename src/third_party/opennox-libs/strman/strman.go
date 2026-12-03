@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 
 	"github.com/opennox/libs/log"
 )
@@ -37,18 +38,37 @@ func New() *StringManager {
 }
 
 type StringManager struct {
+	table atomic.Pointer[stringTable]
+}
+
+type stringTable struct {
 	lang    int
 	entries []Entry
 	byID    map[ID]*Entry
 }
 
+// ReplaceWith shares the other manager's loaded table with existing readers.
+func (sm *StringManager) ReplaceWith(other *StringManager) {
+	sm.table.Store(other.table.Load())
+}
+
 func (sm *StringManager) Lang() int {
-	return sm.lang
+	if tab := sm.table.Load(); tab != nil {
+		return tab.lang
+	}
+	return 0
 }
 
 func (sm *StringManager) Get(id ID) (Entry, bool) {
+	return sm.table.Load().get(id)
+}
+
+func (tab *stringTable) get(id ID) (Entry, bool) {
+	if tab == nil {
+		return Entry{}, false
+	}
 	id = ID(strings.ToLower(string(id)))
-	ent := sm.byID[id]
+	ent := tab.byID[id]
 	if ent == nil {
 		return Entry{}, false
 	}
@@ -91,17 +111,16 @@ func (sm *StringManager) GetStringInFile(id ID, file string) string {
 	return s.Str
 }
 
-func (sm *StringManager) indexEntries() error {
-	sm.byID = make(map[ID]*Entry, len(sm.entries))
-	for i, e := range sm.entries {
+func (tab *stringTable) indexEntries() {
+	tab.byID = make(map[ID]*Entry, len(tab.entries))
+	for i, e := range tab.entries {
 		id := ID(strings.ToLower(string(e.ID)))
-		if e2, ok := sm.byID[id]; ok {
+		if e2, ok := tab.byID[id]; ok {
 			log.Printf("duplicate strings entry %q:\n%q\nvs\n%q", e.ID, e.Vals, e2.Vals)
 			continue
 		}
-		sm.byID[id] = &sm.entries[i]
+		tab.byID[id] = &tab.entries[i]
 	}
-	return nil
 }
 
 func (sm *StringManager) ReadFile(path string) error {

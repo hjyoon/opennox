@@ -142,6 +142,7 @@ type serverModifiers struct {
 	material7Cache4133D0       *ModifierEff
 	sm                         *strman.StringManager
 	types                      [3]*ModifierEff // EFFECTIVENESS, MATERIAL, ENCHANTMENT
+	descriptions               map[**uint16]*modifierDescription
 	cnt                        uint32
 	Dword_5d4594_251600        *Modifier
 	Dword_5d4594_251608        *Modifier
@@ -149,6 +150,11 @@ type serverModifiers struct {
 	ready                      bool
 	boltDamageArcherType4EF1E0 uint32
 	teamBaseTypeInd4E4990      uint32
+}
+
+type modifierDescription struct {
+	id       strman.ID
+	variants map[string]*uint16
 }
 
 // Material7CacheCell4133D0 is a typed native pointer cell owned by this server.
@@ -159,6 +165,38 @@ func (s *serverModifiers) Material7CacheCell4133D0() **ModifierEff {
 
 func (s *serverModifiers) init(sm *strman.StringManager) {
 	s.sm = sm
+}
+
+func (s *serverModifiers) setLocalizedDescription(dst **uint16, key string) {
+	if key == "" {
+		return
+	}
+	if s.descriptions == nil {
+		s.descriptions = make(map[**uint16]*modifierDescription)
+	}
+	id := strman.ID(key)
+	s.descriptions[dst] = &modifierDescription{id: id}
+	*dst, _ = alloc.CString16(s.sm.GetStringInFile(id, "Modifier.c"))
+}
+
+func (s *serverModifiers) RefreshLocalizedText() {
+	for dst, desc := range s.descriptions {
+		text := s.sm.GetStringInFile(desc.id, "Modifier.c")
+		current := alloc.GoString16(*dst)
+		if text == current {
+			continue
+		}
+		// Keep pointers returned to native callers valid until the modifier is freed.
+		if desc.variants == nil {
+			desc.variants = map[string]*uint16{current: *dst}
+		}
+		ptr := desc.variants[text]
+		if ptr == nil {
+			ptr, _ = alloc.CString16(text)
+			desc.variants[text] = ptr
+		}
+		*dst = ptr
+	}
 }
 
 func (s *serverModifiers) initColors() {
@@ -383,9 +421,7 @@ func (s *serverModifiers) nox_xxx_parseWeaponOrArmorDef412D40(head **Modifier, a
 		}
 		*head = p
 		p.Name0, _ = alloc.CString(w.Name)
-		if w.Desc != "" {
-			p.Desc8, _ = alloc.CString16(s.sm.GetStringInFile(strman.ID(w.Desc), "Modifier.c"))
-		}
+		s.setLocalizedDescription(&p.Desc8, w.Desc)
 		for i := range p.Colors12 {
 			p.Colors12[i] = types.RGB{R: 0xff, G: 0xff, B: 0xff}
 		}
@@ -448,17 +484,13 @@ func (s *serverModifiers) nox_xxx_parseModifDesc_412AE0(typ int, arr []modifiers
 		s.types[typ] = p
 
 		p.name0, _ = alloc.CString(v.Name)
-		if v.Desc != "" {
-			p.desc8, _ = alloc.CString16(s.sm.GetStringInFile(strman.ID(v.Desc), "Modifier.c"))
-		} else if v.PriDesc != "" {
-			p.desc8, _ = alloc.CString16(s.sm.GetStringInFile(strman.ID(v.PriDesc), "Modifier.c"))
+		primary := v.Desc
+		if primary == "" {
+			primary = v.PriDesc
 		}
-		if v.SecondDesc != "" {
-			p.secdesc12, _ = alloc.CString16(s.sm.GetStringInFile(strman.ID(v.SecondDesc), "Modifier.c"))
-		}
-		if v.IdentifyDesc != "" {
-			p.identdesc16, _ = alloc.CString16(s.sm.GetStringInFile(strman.ID(v.IdentifyDesc), "Modifier.c"))
-		}
+		s.setLocalizedDescription(&p.desc8, primary)
+		s.setLocalizedDescription(&p.secdesc12, v.SecondDesc)
+		s.setLocalizedDescription(&p.identdesc16, v.IdentifyDesc)
 		p.Price20 = int32(v.Price)
 		p.Color24 = types.RGB{R: byte(v.Color.R), G: byte(v.Color.G), B: byte(v.Color.B)}
 		for _, d := range []struct {
@@ -634,11 +666,23 @@ func nox_xxx_modifFreeOne_413140(head *ModifierEff) {
 			alloc.Free(it.secdesc12)
 			it.secdesc12 = nil
 		}
+		if it.identdesc16 != nil {
+			alloc.Free(it.identdesc16)
+			it.identdesc16 = nil
+		}
 		alloc.Free(it)
 	}
 }
 
 func (s *serverModifiers) Nox_xxx_freeWeaponArmorDefAndModifs_413060() {
+	for dst, desc := range s.descriptions {
+		for _, ptr := range desc.variants {
+			if ptr != *dst {
+				alloc.Free(ptr)
+			}
+		}
+	}
+	clear(s.descriptions)
 	s.material7Cache4133D0 = nil
 	sub_4130C0(s.Dword_5d4594_251600)
 	s.Dword_5d4594_251600 = nil

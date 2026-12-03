@@ -74,17 +74,19 @@ func nox_client_setMousePos_430B10(x, y int) {
 }
 
 var keybindTitles struct {
-	sync.Once
+	sync.Mutex
 	byTitle map[string]keybind.Key
 }
 
 func nox_xxx_keybind_nameByTitle_42E960(title string) keybind.Key {
-	keybindTitles.Do(func() {
+	keybindTitles.Lock()
+	defer keybindTitles.Unlock()
+	if keybindTitles.byTitle == nil {
 		keybindTitles.byTitle = make(map[string]keybind.Key)
 		for _, k := range keybind.ListKeys() {
 			keybindTitles.byTitle[k.Title(noxClient.Strings())] = k
 		}
-	})
+	}
 	return keybindTitles.byTitle[title]
 }
 

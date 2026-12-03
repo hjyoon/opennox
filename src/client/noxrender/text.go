@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -44,14 +45,30 @@ type RenderFonts struct {
 }
 
 func (r *RenderFonts) Load(lang int) error {
+	faces := make([]font.Face, len(noxFontFiles))
+	for i := range noxFontFiles {
+		f := &noxFontFiles[i]
+		fname := f.File
+		if (lang == 6 || lang == 8) && f.FileAlt != "" {
+			fname = f.FileAlt
+		}
+		face, err := loadFont(datapath.Data(fname), f.Size)
+		if err != nil {
+			for _, loaded := range faces[:i] {
+				loaded.Close()
+			}
+			return fmt.Errorf("cannot load font: %w", err)
+		}
+		faces[i] = face
+	}
+
 	previous := r.byPtr
 	ptrs := make(map[*fontFile]unsafe.Pointer, len(previous))
 	r.byName = make(map[string]*fontFile)
 	r.byPtr = make(map[unsafe.Pointer]*fontFile)
 	// Video reset frees the faces, but live GUI windows retain their opaque
 	// FontPtr fields. Rebind those handles to the new faces instead of making
-	// every existing window silently fall back to the default font. Retain
-	// all valid bindings even if a partial load must later be retried.
+	// every existing window silently fall back to the default font.
 	for ptr, f := range previous {
 		if handles.IsValid(uintptr(ptr)) {
 			r.byPtr[ptr] = f
@@ -61,18 +78,10 @@ func (r *RenderFonts) Load(lang int) error {
 	for i := range noxFontFiles {
 		f := &noxFontFiles[i]
 		r.byName[f.Name] = f
-		fname := f.File
-		switch lang {
-		case 6, 8:
-			if f.FileAlt != "" {
-				fname = f.FileAlt
-			}
+		if f.Font != nil {
+			f.Font.Close()
 		}
-		fnt, err := loadFont(datapath.Data(fname), f.Size)
-		if err != nil {
-			return fmt.Errorf("cannot load font: %w", err)
-		}
-		f.Font = fnt
+		f.Font = faces[i]
 		f.Ptr = ptrs[f]
 		if f.Ptr == nil {
 			f.Ptr = handles.NewPtr()
@@ -135,9 +144,13 @@ func loadFont(path string, size int) (font.Face, error) {
 		f, err = ifs.Open(path + ".otf")
 	}
 	if err == nil {
-		fnt, err := opentype.ParseReaderAt(f)
+		data, err := io.ReadAll(f)
+		_ = f.Close()
 		if err != nil {
-			_ = f.Close()
+			return nil, err
+		}
+		fnt, err := opentype.Parse(data)
+		if err != nil {
 			return nil, fmt.Errorf("%s: %w", filepath.Base(f.Name()), err)
 		}
 		face, err := opentype.NewFace(fnt, &opentype.FaceOptions{
@@ -145,10 +158,8 @@ func loadFont(path string, size int) (font.Face, error) {
 			Hinting: font.HintingNone,
 		})
 		if err != nil {
-			_ = f.Close()
 			return nil, err
 		}
-		// not closing the file, since it's still used by the font
 		return face, nil
 	}
 	f, err = ifs.Open(path + noxfont.Ext)

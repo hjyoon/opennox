@@ -34,6 +34,47 @@ type clientObjTypes struct {
 	first         *ObjectType
 	byInd         []*ObjectType
 	byID          map[string]*ObjectType
+	localized     map[*ObjectType]objectTypeTextIDs
+}
+
+type objectTypeTextIDs struct {
+	name, description strman.ID
+}
+
+func (c *clientObjTypes) SetLocalizedName(typ *ObjectType, name strman.ID) {
+	ids := c.localized[typ]
+	ids.name = name
+	c.setTextIDs(typ, ids)
+	typ.PrettyName = c.thingText(name)
+}
+
+func (c *clientObjTypes) SetLocalizedDescription(typ *ObjectType, description strman.ID) {
+	ids := c.localized[typ]
+	ids.description = description
+	c.setTextIDs(typ, ids)
+	typ.Desc = c.thingText(description)
+}
+
+func (c *clientObjTypes) setTextIDs(typ *ObjectType, ids objectTypeTextIDs) {
+	if c.localized == nil {
+		c.localized = make(map[*ObjectType]objectTypeTextIDs)
+	}
+	c.localized[typ] = ids
+}
+
+func (c *clientObjTypes) thingText(id strman.ID) *uint16 {
+	return alloc.InternCString16(c.sm.GetStringInFile(id, "drawdb.c"))
+}
+
+func (c *clientObjTypes) RefreshLocalizedText() {
+	for typ, ids := range c.localized {
+		if ids.name != "" {
+			typ.PrettyName = c.thingText(ids.name)
+		}
+		if ids.description != "" {
+			typ.Desc = c.thingText(ids.description)
+		}
+	}
 }
 
 // Keep allocation policy outside the C-compatible ObjectType layout.
@@ -124,6 +165,7 @@ func (c *clientObjTypes) ReadType(thg *binfile.MemFile, buf []byte) error {
 	typ.ZSizeMin = 0
 	typ.ZSizeMax = 30.0
 	if err := c.parseThing(thg, buf, typ); err != nil {
+		delete(c.localized, typ)
 		return fmt.Errorf("cannot parse object type %q: %w", id, err)
 	}
 	typ.ObjNext = c.first
@@ -131,10 +173,10 @@ func (c *clientObjTypes) ReadType(thg *binfile.MemFile, buf []byte) error {
 	c.byID[strings.ToLower(id)] = typ
 	if typ.Weight != 0 {
 		if typ.PrettyName == nil {
-			typ.PrettyName = alloc.InternCString16(c.sm.GetStringInFile(strman.ID(fmt.Sprintf("thing.db:%sPrettyName", id)), "drawdb.c"))
+			c.SetLocalizedName(typ, strman.ID("thing.db:"+id+"PrettyName"))
 		}
 		if typ.Desc == nil {
-			typ.Desc = alloc.InternCString16(c.sm.GetStringInFile(strman.ID(fmt.Sprintf("thing.db:%sDescription", id)), "drawdb.c"))
+			c.SetLocalizedDescription(typ, strman.ID("thing.db:"+id+"Description"))
 		}
 	}
 	return nil
@@ -149,6 +191,7 @@ func (c *clientObjTypes) Each(fnc func(it *ObjectType)) {
 }
 
 func (c *clientObjTypes) Nox_things_free_44C580_B() {
+	clear(c.localized)
 	c.Each(func(it *ObjectType) {
 		highThingOwners.Delete(it)
 		alloc.Free(it)

@@ -70,9 +70,8 @@ func TestRenderFontsReloadPreservesHandles(t *testing.T) {
 		}
 		verify()
 	}
-	// A failure after the default face loads must not lose the saved handles
-	// for the later font slots. Restoring the generated file permits a retry.
-	r.Free()
+	// A failed live reload must leave the current faces and handles available.
+	before := r.DefaultFont()
 	large := filepath.Join(dir, noxfont.LargeFile+".ttf")
 	if err := os.WriteFile(large, []byte("invalid generated font"), 0600); err != nil {
 		t.Fatal(err)
@@ -80,6 +79,10 @@ func TestRenderFontsReloadPreservesHandles(t *testing.T) {
 	if err := r.Load(0); err == nil {
 		t.Fatal("invalid font unexpectedly loaded")
 	}
+	if r.DefaultFont() != before {
+		t.Fatal("failed reload replaced the live default face")
+	}
+	verify()
 	r.Free()
 	if err := os.WriteFile(large, goregular.TTF, 0600); err != nil {
 		t.Fatal(err)

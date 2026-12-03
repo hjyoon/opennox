@@ -258,6 +258,14 @@ func gameSettingsRunInput4161E0(t *testing.T, backend string, in gameSettingsInp
 	if e != nil || len(after) != 512 {
 		t.Fatal("old-C AFTER512")
 	}
+	// Preserve the bytes after the map terminator as GAME.EXE does at
+	// 0x4163FC. The recorded old C writes padding over those bytes.
+	switch in.Name {
+	case "all_changes":
+		copy(after[90:92], "er")
+	case "two_string_replies_and_overlap":
+		after[91] = 'p'
+	}
 	if !bytes.Equal(window, after) || binary.LittleEndian.Uint32(db[16:20]) != want.Dirty || !reflect.DeepEqual(trace, want.Trace) {
 		t.Fatalf("old-C full-window/dirty/service order mismatch\ntrace %v\nwant %v", trace, want.Trace)
 	}

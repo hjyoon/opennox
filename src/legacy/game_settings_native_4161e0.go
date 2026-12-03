@@ -1,9 +1,11 @@
 package legacy
 
 import (
-	"github.com/opennox/opennox/v1/common/memmap"
 	"runtime"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 const gameSettingsRecordOffset4161E0 = uintptr(371380)
@@ -183,10 +185,13 @@ func sub4161E0Native() int32 {
 		gameSettingsMark4161E0()
 	}
 	var mapname [12]byte
-	gameSettingsStrncpy4161E0(unsafe.Pointer(&mapname[0]), gameSettingsAddress4161E0(371380), 12)
+	mapField := (*[12]byte)(gameSettingsAddress4161E0(gameSettingsRecordOffset4161E0))
+	gameSettingsStrncpy4161E0(unsafe.Pointer(&mapname[0]), unsafe.Pointer(mapField), len(mapname))
 	if !gameSettingsStrncmp4161E0(unsafe.Pointer(&mapname[0]), gameSettingsServiceString4161E0(gameSettingsMapName4161E0), 12) {
-		p := gameSettingsServiceString4161E0(gameSettingsMapName4161E0)
-		gameSettingsStrncpy4161E0(gameSettingsAddress4161E0(371380), p, 12)
+		p := (*byte)(gameSettingsServiceString4161E0(gameSettingsMapName4161E0))
+		// GAME.EXE stops writing at the map name's terminator. Padding the
+		// remaining bytes would clear the server name starting at offset 9.
+		alloc.StrCopyP(mapField[:], p)
 		gameSettingsMark4161E0()
 	}
 	same := true

@@ -9,6 +9,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 )
@@ -271,10 +272,10 @@ func handleInventoryAlternatePointer(event int, packed uintptr) int32 {
 	if inventoryOwner.mode == 6 {
 		return 1
 	}
-	switch event {
-	case 5, 8:
+	switch input.MouseStateCode(event) {
+	case input.NOX_MOUSE_LEFT_DOWN, input.NOX_MOUSE_LEFT_PRESSED:
 		return 1
-	case 6:
+	case input.NOX_MOUSE_LEFT_DRAG_END:
 		if dragged := clientInventoryDragged; dragged != nil {
 			inside := inventoryPanelContains(&ntype.Point32{X: int32(uint16(packed)), Y: int32(uint32(packed) >> 16)})
 			clearCapture := !inside || clientInventoryReleaseOnAlternate(dragged)
@@ -285,19 +286,43 @@ func handleInventoryAlternatePointer(event int, packed uintptr) int32 {
 		}
 		inventoryWindowOwner.panel.Capture(false)
 		return 1
-	case 7:
-		if savedAlternateWeaponCell() != nil {
+	case input.NOX_MOUSE_LEFT_UP:
+		if savedAlternateWeaponCell() != nil || inventoryAlternateHands.shieldSelected {
 			Nox_client_invAlterWeapon_4672C0()
 		}
+		return 1
+	case input.NOX_MOUSE_RIGHT_DOWN:
+		win := inventoryWindowOwner.weapon
+		if inventoryOwner.mode == 5 || win == nil {
+			return 0
+		}
+		if inventoryAlternateHands.pending != nil {
+			return 1
+		}
+		weapon := inventoryAlternateWeaponDrawable()
+		shield := InventoryAlternateShieldDrawable()
+		if weapon == nil || shield != nil && int(uint16(packed)) >= win.GlobalPos().X+win.Size().X/2 {
+			clearInventoryAlternateShield()
+		} else {
+			setInventoryAlternate(nil)
+			if shield == nil {
+				clearInventoryAlternateShield()
+			}
+		}
+		inventoryAlternateHands.emptyWeapon = false
 		return 1
 	}
 	return 0
 }
 
 func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
-	weapon := dragged.ObjClass&0x1001000 != 0
+	weapon := dragged.Class().HasAny(equipmentWeaponClasses)
+	shield := inventoryShieldDrawable(dragged)
 	if legacyWords.dword_5d4594_1049856 != 0 {
-		if weapon {
+		switch {
+		case shield:
+			switchInventoryShieldOnly()
+		case weapon && inventoryAlternateHands.pending == nil:
 			if savedAlternateWeaponCell() != nil {
 				Nox_client_invAlterWeapon_4672C0()
 			} else {
@@ -309,8 +334,21 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 	}
 	column := int32(legacyWords.dword_5d4594_1049796_inventory_click_column_index)
 	row := int32(legacyWords.dword_5d4594_1049800_inventory_click_row_index)
-	if !weapon || inventoryStateBounds464B40(column, row) == 0 {
+	if inventoryStateBounds464B40(column, row) == 0 {
+		return true
+	}
+	if (!weapon && !shield) || inventoryAlternateHands.pending != nil {
 		placeInventoryDrawable(dragged, column, row)
+		return true
+	}
+	if shield {
+		if placeInventoryDrawable(dragged, column, row) {
+			if held := inventoryEquippedShieldDrawable(); held != nil && held.NetCode32 == dragged.NetCode32 {
+				switchInventoryShieldOnly()
+			} else {
+				selectInventoryAlternateShield(dragged.NetCode32)
+			}
+		}
 		return true
 	}
 	cell := saveInventoryCell(int(row), int(column))
@@ -326,12 +364,13 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 			return false
 		}
 	}
-	if alternate := savedAlternateWeaponCell(); alternate != nil {
-		alternate.alternate = 0
+	if placeInventoryDrawable(dragged, column, row) {
+		if inventoryAlternateHands.shield == 0 || inventoryAlternateWeaponBlocksShield(dragged) {
+			clearInventoryAlternateShield()
+		}
+		inventoryAlternateHands.emptyWeapon = false
+		setInventoryAlternate(cell)
 	}
-	placeInventoryDrawable(dragged, column, row)
-	setInventoryAlternate(cell)
-	cell.alternate = 1
 	return true
 }
 

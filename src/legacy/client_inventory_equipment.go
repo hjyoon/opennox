@@ -135,6 +135,9 @@ func dequipClientInventoryCode(code uint32) int {
 }
 
 func dropClientInventoryCode(code uint32) {
+	if code != 0 && inventoryAlternateHands.shield == code {
+		clearInventoryAlternateShield()
+	}
 	if cell, index := findInventoryCode(code); cell != nil {
 		refresh := cell.drawable != nil && uint32(cell.drawable.ObjClass)&0x10 != 0
 		removeInventoryStackEntry(cell, uint32(index))
@@ -187,6 +190,9 @@ func equipClientInventoryCode(code uint32) {
 	}
 	equipped.NetCode32 = code
 	insertEquippedInventoryDrawable(equipped, slot)
+	if inventoryAlternateHands.pending == nil && inventoryAlternateHands.shield == code {
+		clearInventoryAlternateShield()
+	}
 	if cell != nil {
 		cell.field132 = 1
 		if cell.alternate != 0 {

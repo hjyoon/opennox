@@ -5,6 +5,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -22,9 +23,17 @@ func inventoryToggleTooltip() int32 {
 }
 
 func inventoryAlternateTooltip() int32 {
-	if cell := savedAlternateWeaponCell(); cell != nil {
-		setCursorTooltipWide(inventoryAskInfoWide(cell.drawable))
-	} else {
+	weapon, shield := inventoryAlternateWeaponDrawable(), InventoryAlternateShieldDrawable()
+	switch {
+	case weapon != nil && shield != nil:
+		weaponName := alloc.GoString16(inventoryAskInfoWide(weapon))
+		shieldName := alloc.GoString16(inventoryAskInfoWide(shield))
+		SetCursorTooltip_4776B0(weaponName + " / " + shieldName)
+	case weapon != nil:
+		setCursorTooltipWide(inventoryAskInfoWide(weapon))
+	case shield != nil:
+		setCursorTooltipWide(inventoryAskInfoWide(shield))
+	default:
 		setCursorTooltipWide(inventoryLocalizedString("ToolTipWeapon2Area"))
 	}
 	return 1

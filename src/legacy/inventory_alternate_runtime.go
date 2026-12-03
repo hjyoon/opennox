@@ -60,6 +60,12 @@ func Nox_client_invAlterWeapon_4672C0() {
 	if guiGeometryPointInRect4281F0(cursor, bounds) == 1 {
 		Nox_xxx_cursorSetDraggedItem_477690(nil)
 	}
+	if inventoryAlternateHands.shieldSelected || inventoryAlternateHands.pending != nil {
+		if switchInventoryAlternateHands() {
+			Nox_xxx_clientPlaySoundSpecial_452D80(895, 100)
+		}
+		return
+	}
 
 	cell := savedAlternateWeaponCell()
 	var alternate *client.Drawable

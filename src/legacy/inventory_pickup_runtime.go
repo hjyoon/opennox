@@ -107,7 +107,7 @@ func insertNewInventoryItem(code, typeID uint32, attrs *itemAmountAttributes, po
 			if position != nil {
 				position.X, position.Y = int32(column), int32(row)
 			}
-			if inventoryStateHasClass461930() != 0 && savedAlternateWeaponCell() == nil &&
+			if inventoryStateHasClass461930() != 0 && savedAlternateWeaponCell() == nil && !inventoryAlternateHands.shieldSelected &&
 				(drawable.ObjClass&0x1000 != 0 || drawable.ObjClass&0x1000000 != 0 && drawable.ObjSubClass&2 == 0) {
 				projectile := GetServer().S().Modif.Nox_xxx_getProjectileClassById413250(int(drawable.TypeIDVal))
 				player := Get_dword_8531A0_2576()

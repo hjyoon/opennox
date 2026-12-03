@@ -1,0 +1,193 @@
+package legacy
+
+import (
+	"time"
+
+	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/object"
+	"github.com/opennox/opennox/v1/client"
+)
+
+const (
+	inventoryWeaponHand = iota
+	inventoryShieldHand
+	inventoryHandCount
+)
+
+type inventoryHandCodes [inventoryHandCount]uint32
+
+type inventoryHandSwap struct {
+	previous, target inventoryHandCodes
+	selected         [inventoryHandCount]bool
+	hand             int
+	waiting          bool
+	deadline         time.Time
+}
+
+// The server still owns the original secondary weapon entry. The client keeps
+// the alternate shield and applies it with ordinary inventory equip requests.
+var inventoryAlternateHands struct {
+	shield         uint32
+	shieldSelected bool // An empty shield hand can be the return side of a swap.
+	emptyWeapon    bool // The return side of a paired swap can also be unarmed.
+	pending        *inventoryHandSwap
+}
+
+func inventoryAlternateWeaponDrawable() *client.Drawable {
+	if cell := savedAlternateWeaponCell(); cell != nil && cell.count != 0 {
+		return cell.drawable
+	}
+	return nil
+}
+
+func InventoryAlternateShieldDrawable() *client.Drawable {
+	if code := inventoryAlternateHands.shield; code != 0 {
+		return findClientInventoryDrawable(code)
+	}
+	return nil
+}
+
+func inventoryShieldDrawable(item *client.Drawable) bool {
+	return item != nil && item.Class().Has(object.ClassArmor) && item.SubClass().AsArmor().Has(object.ArmorShield)
+}
+
+func inventoryWeaponBlocksShield(weapon *client.Drawable) bool {
+	return weapon != nil && clientInventoryAmmo(weapon.TypeIDVal)&shieldConflictingWeaponMask != 0
+}
+
+func inventoryAlternateWeaponBlocksShield(weapon *client.Drawable) bool {
+	// A quiver in the legacy secondary entry reloads a bow. It cannot be
+	// combined with the shield entry as a weapon.
+	return weapon != nil && clientInventoryAmmo(weapon.TypeIDVal)&(shieldConflictingWeaponMask|2) != 0
+}
+
+func clearInventoryAlternateShield() {
+	inventoryAlternateHands.shield = 0
+	inventoryAlternateHands.shieldSelected = false
+	inventoryAlternateHands.emptyWeapon = false
+}
+
+func selectInventoryAlternateShield(code uint32) {
+	if inventoryAlternateWeaponBlocksShield(inventoryAlternateWeaponDrawable()) {
+		setInventoryAlternate(nil)
+	}
+	inventoryAlternateHands.shield = code
+	inventoryAlternateHands.shieldSelected = true
+	inventoryAlternateHands.emptyWeapon = false
+}
+
+func inventoryCurrentHandCodes() inventoryHandCodes {
+	var current inventoryHandCodes
+	if weapon := inventoryEquippedWeaponDrawable(); weapon != nil && weapon.Class().HasAny(equipmentWeaponClasses) {
+		current[inventoryWeaponHand] = weapon.NetCode32
+	}
+	if shield := inventoryEquippedShieldDrawable(); shield != nil {
+		current[inventoryShieldHand] = shield.NetCode32
+	}
+	return current
+}
+
+func switchInventoryAlternateHands() bool {
+	if inventoryAlternateHands.pending != nil || inventorySwitchingWeapon != nil {
+		return false
+	}
+	current := inventoryCurrentHandCodes()
+	target := current
+	target[inventoryShieldHand] = inventoryAlternateHands.shield
+	switchWeapon := inventoryAlternateHands.emptyWeapon
+	if cell := savedAlternateWeaponCell(); cell != nil && cell.count != 0 && cell.drawable != nil {
+		target[inventoryWeaponHand] = cell.codes[0]
+		switchWeapon = true
+	} else if switchWeapon || target[inventoryShieldHand] != 0 && inventoryWeaponBlocksShield(inventoryEquippedWeaponDrawable()) {
+		target[inventoryWeaponHand] = 0
+		switchWeapon = true
+	}
+	return startInventoryHandSwap(current, target, [inventoryHandCount]bool{switchWeapon, true})
+}
+
+func switchInventoryShieldOnly() bool {
+	if inventoryAlternateHands.pending != nil || inventorySwitchingWeapon != nil {
+		return false
+	}
+	current := inventoryCurrentHandCodes()
+	target := current
+	target[inventoryShieldHand] = inventoryAlternateHands.shield
+	return startInventoryHandSwap(current, target, [inventoryHandCount]bool{false, true})
+}
+
+func startInventoryHandSwap(current, target inventoryHandCodes, selected [inventoryHandCount]bool) bool {
+	if current == target {
+		return false
+	}
+	inventoryAlternateHands.pending = &inventoryHandSwap{previous: current, target: target, selected: selected}
+	UpdateInventoryAlternateHands()
+	return true
+}
+
+// next waits for each hand's report before asking the host to change the next
+// one. A rejected request has no equipment report on a stock host.
+func (s *inventoryHandSwap) next(current inventoryHandCodes, now time.Time) (netmsg.Op, uint32, bool) {
+	for s.hand < inventoryHandCount {
+		if !s.selected[s.hand] || current[s.hand] == s.target[s.hand] {
+			s.hand++
+			s.waiting = false
+			continue
+		}
+		if s.waiting {
+			return 0, 0, !now.Before(s.deadline)
+		}
+		s.waiting = true
+		s.deadline = now.Add(3 * time.Second)
+		if target := s.target[s.hand]; target != 0 {
+			return netmsg.MSG_TRY_EQUIP, target, false
+		}
+		return netmsg.MSG_TRY_DEQUIP, current[s.hand], false
+	}
+	return 0, 0, true
+}
+
+func (s *inventoryHandSwap) changed(hand int, current inventoryHandCodes) bool {
+	return s.selected[hand] && s.previous[hand] != s.target[hand] && current[hand] == s.target[hand]
+}
+
+func UpdateInventoryAlternateHands() {
+	swap := inventoryAlternateHands.pending
+	if swap == nil {
+		return
+	}
+	current := inventoryCurrentHandCodes()
+	op, code, done := swap.next(current, time.Now())
+	if code != 0 {
+		if item := findClientInventoryDrawable(code); item != nil {
+			original := item.NetCode32
+			item.NetCode32 = code
+			sent := sendInventoryItem(op, item) != 0
+			item.NetCode32 = original
+			if sent {
+				return
+			}
+		}
+		done = true
+	}
+	if !done {
+		return
+	}
+
+	inventoryAlternateHands.pending = nil
+	if swap.changed(inventoryWeaponHand, current) {
+		var cell *inventoryCell
+		if code := swap.previous[inventoryWeaponHand]; code != 0 {
+			cell, _ = findInventoryCode(code)
+		}
+		setInventoryAlternate(cell)
+		inventoryAlternateHands.emptyWeapon = cell == nil
+	}
+	if swap.changed(inventoryShieldHand, current) {
+		code := swap.previous[inventoryShieldHand]
+		if findClientInventoryDrawable(code) == nil {
+			code = 0
+		}
+		inventoryAlternateHands.shield = code
+		inventoryAlternateHands.shieldSelected = true
+	}
+}

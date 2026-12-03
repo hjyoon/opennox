@@ -51,6 +51,8 @@ func resetClientInventory() int32 {
 	closeInventoryIdentify()
 	inventoryOwner.mode = 0
 	setInventoryAlternate(nil)
+	clearInventoryAlternateShield()
+	inventoryAlternateHands.pending = nil
 	clientItemStorageNative.equippedItemCode = 0
 	clear(inventoryStateNativeHeads()[:])
 	inventorySwitchingWeapon = nil

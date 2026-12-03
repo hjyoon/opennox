@@ -839,6 +839,8 @@ func playerInventoryReadRuntime41AC30(cf *cryptfile.CryptFile, unit *server.Obje
 		tryEquip:  Nox_xxx_playerTryEquip_4F2F70,
 		clearClientSelection: func() {
 			clearInventoryAlternateCell()
+			clearInventoryAlternateShield()
+			inventoryAlternateHands.pending = nil
 			clientItemStorageNative.secondaryPrevious = 0
 			clientItemStorageNative.equippedItemCode = 0
 		},

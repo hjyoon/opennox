@@ -4,8 +4,6 @@ import (
 	"image"
 	"unsafe"
 
-	"github.com/opennox/libs/object"
-
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -172,7 +170,7 @@ func inventoryEquippedWeaponDrawable() *client.Drawable {
 
 func inventoryEquippedShieldDrawable() *client.Drawable {
 	for item := inventoryStateNativeHeads()[8]; item != nil; item = item.NextPtr {
-		if item.Class().Has(object.ClassArmor) && item.SubClass().AsArmor().Has(object.ArmorShield) {
+		if inventoryShieldDrawable(item) {
 			return item
 		}
 	}
@@ -281,8 +279,5 @@ func InventoryWeaponDrawable(alternate bool) *client.Drawable {
 	if !alternate {
 		return inventoryEquippedWeaponDrawable()
 	}
-	if cell := savedAlternateWeaponCell(); cell != nil {
-		return cell.drawable
-	}
-	return nil
+	return inventoryAlternateWeaponDrawable()
 }

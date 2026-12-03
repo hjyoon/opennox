@@ -215,7 +215,8 @@ func (win *Window) processMotionEvent(ev *sdl.MouseMotionEvent) {
 
 func (win *Window) processWheelEvent(ev *sdl.MouseWheelEvent) {
 	win.inputEvent(&seat.MouseWheelEvent{
-		Wheel: int(ev.Y),
+		Wheel:    int(ev.Y),
+		PreciseY: float64(ev.PreciseY),
 	})
 }
 

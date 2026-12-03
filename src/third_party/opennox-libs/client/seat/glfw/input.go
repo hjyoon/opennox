@@ -127,6 +127,7 @@ func (win *Window) processMotionEvent(_ *glfw.Window, x float64, y float64) {
 
 func (win *Window) processWheelEvent(_ *glfw.Window, xoff float64, yoff float64) {
 	win.inputEvent(&seat.MouseWheelEvent{
-		Wheel: int(yoff),
+		Wheel:    int(yoff),
+		PreciseY: yoff,
 	})
 }

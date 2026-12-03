@@ -11155,7 +11155,7 @@ func (sc *e2eScenario) Load(path string) {
 				})
 			case "wheel":
 				sc.RawInput(dt, &seat.MouseWheelEvent{
-					Wheel: ev.Wheel,
+					Wheel: ev.Wheel, PreciseY: ev.PreciseY,
 				})
 			case "key":
 				sc.RawInput(dt, &seat.KeyboardEvent{
@@ -11260,7 +11260,8 @@ type e2eStepRaw struct {
 	Pressed bool             `yaml:"pressed,omitempty"`
 	Key     keybind.Key      `yaml:"key,omitempty"`
 
-	Wheel int `yaml:"wheel,omitempty"`
+	Wheel    int     `yaml:"wheel,omitempty"`
+	PreciseY float64 `yaml:"precise_y,omitempty"`
 
 	Text string `yaml:"text,omitempty"`
 
@@ -11302,8 +11303,9 @@ func e2eSaveRecording() {
 				}
 			case *seat.MouseWheelEvent:
 				s.Event = &e2eStepRaw{
-					Type:  "wheel",
-					Wheel: ev.Wheel,
+					Type:     "wheel",
+					Wheel:    ev.Wheel,
+					PreciseY: ev.PreciseY,
 				}
 			case *seat.KeyboardEvent:
 				s.Event = &e2eStepRaw{

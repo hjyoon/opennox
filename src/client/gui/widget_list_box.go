@@ -56,6 +56,7 @@ func (d *ScrollListBoxData) CWidgetData() unsafe.Pointer {
 
 type scrollListBoxExt struct {
 	selection int
+	textOnly  bool
 }
 
 type ScrollListBoxAssets struct {
@@ -244,6 +245,38 @@ func AttachScrollListBoxControls(list, up, down, slider *Window) {
 	scrollListBoxReflow(list)
 }
 
+// SetScrollListBoxTextMode makes a list a read-only text viewport. Call it
+// after attaching any scroll controls supplied by the dialog.
+func SetScrollListBoxTextMode(list *Window) {
+	ext := scrollListBoxExts[list]
+	if ext == nil || ext.textOnly {
+		return
+	}
+	ext.textOnly = true
+	d := scrollListBoxData(list)
+	for _, ptr := range [...]unsafe.Pointer{d.Field_7, d.Field_8, d.Field_9} {
+		control := scrollListBoxWindow(ptr)
+		if control != nil && control.Parent() != list {
+			controlExt := control.ext()
+			if controlExt == nil {
+				continue
+			}
+			controlExt.wheelTarget = list
+			list.AddCleanup(func() {
+				if controlExt.wheelTarget == list {
+					controlExt.wheelTarget = nil
+				}
+			})
+		}
+	}
+	scrollListBoxReflow(list)
+}
+
+func scrollListBoxIsText(win *Window) bool {
+	ext := scrollListBoxExts[win]
+	return ext != nil && ext.textOnly
+}
+
 func AddScrollListBoxLine(win *Window, text string) {
 	scrollListBoxAddLine(win, text, -1)
 }
@@ -379,13 +412,16 @@ func scrollListBoxSetScroll(win *Window, off int) {
 	scrollListBoxSetScrollImpl(win, off, true)
 }
 
+func scrollListBoxMaxOffset(d *ScrollListBoxData) int {
+	return min(max(int(d.Field_10)-int(d.Field_13_0)+1, 0), int(^uint16(0)))
+}
+
 func scrollListBoxSetScrollImpl(win *Window, off int, updateSlider bool) {
 	d := scrollListBoxData(win)
 	if d == nil {
 		return
 	}
-	maxOff := max(int(d.Field_10)-int(d.Field_13_0)+1, 0)
-	scrollListBoxApplyScroll(d, min(max(off, 0), maxOff), updateSlider)
+	scrollListBoxApplyScroll(d, min(max(off, 0), scrollListBoxMaxOffset(d)), updateSlider)
 }
 
 func scrollListBoxApplyScroll(d *ScrollListBoxData, off int, updateSlider bool) {
@@ -424,6 +460,14 @@ func scrollListBoxScrollLines(win *Window, lines int) {
 	scrollListBoxApplyScroll(d, off, true)
 }
 
+// Move by a rendered line even when a single item wraps across the viewport.
+func scrollListBoxScrollText(win *Window, d *ScrollListBoxData, lines int) {
+	lineHeight := int(d.Line_height) + 1
+	limit := scrollListBoxMaxOffset(d)/lineHeight + 1
+	steps := min(max(lines, -limit), limit)
+	scrollListBoxSetScroll(win, int(d.Field_13_1)+steps*lineHeight)
+}
+
 func scrollListBoxReflow(win *Window) {
 	d := scrollListBoxData(win)
 	if d == nil {
@@ -448,8 +492,14 @@ func scrollListBoxAddLine(win *Window, str string, colorArg int) bool {
 	if d == nil || d.Count == 0 {
 		return false
 	}
+	textOnly := scrollListBoxIsText(win)
+	followEnd := textOnly && d.Field_1 != 0 && int(d.Field_13_1) >= scrollListBoxMaxOffset(d)
 	items := scrollListBoxItems(d)
 	ind := min(int(d.Field_11_1), int(d.Field_11_0))
+	if textOnly && d.Field_2 != 0 && d.Field_11_0 >= d.Count {
+		scrollListBoxDelete(win, 0)
+		ind = max(ind-1, 0)
+	}
 	if int(d.Field_11_0) >= int(d.Count) {
 		if d.Field_2 == 0 {
 			return false
@@ -484,6 +534,12 @@ func scrollListBoxAddLine(win *Window, str string, colorArg int) bool {
 	}
 	item.Field_130 = uint32(max(height, 1))
 	scrollListBoxReflow(win)
+	if textOnly {
+		if followEnd {
+			scrollListBoxSetScroll(win, scrollListBoxMaxOffset(d))
+		}
+		return true
+	}
 	if d.Field_1 != 0 {
 		for int(item.Field_0) >= int(d.Field_13_1)+int(d.Field_13_0) {
 			old := d.Field_13_1
@@ -502,6 +558,12 @@ func scrollListBoxDelete(win *Window, ind int) bool {
 		return false
 	}
 	items := scrollListBoxItems(d)
+	if scrollListBoxIsText(win) {
+		height := int(items[ind].Field_130) + 1
+		start := int(items[ind].Field_0) - height
+		removed := min(max(int(d.Field_13_1)-start, 0), height)
+		d.Field_13_1 -= uint16(removed)
+	}
 	copy(items[ind:], items[ind+1:int(d.Field_11_0)])
 	d.Field_11_0--
 	d.Field_11_1 = d.Field_11_0
@@ -692,12 +754,16 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 	if d == nil {
 		return RawEventResp(0)
 	}
+	textOnly := scrollListBoxIsText(win)
 	switch e := e.(type) {
 	case *WindowMouseState:
 		switch e.State {
 		case input.NOX_MOUSE_LEFT_DOWN:
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_DRAG_END, input.NOX_MOUSE_LEFT_UP:
+			if textOnly {
+				return RawEventResp(1)
+			}
 			ind := scrollListBoxIndexAt(win, e.Pos)
 			scrollListBoxToggleSelection(d, win, ind)
 			scrollListBoxNotify(win, 0x4010, uintptr(unsafe.Pointer(win)), uintptr(ind))
@@ -707,18 +773,24 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 				scrollListBoxNotify(win, 0x4000, uintptr(unsafe.Pointer(win)), 0)
 			}
 			return RawEventResp(1)
-		case input.NOX_MOUSE_WHEEL_UP:
-			if d.Field_4 == 0 {
-				scrollListBoxMoveSelection(win, -1)
-			} else if d.Field_7 != nil && d.Field_13_1 > 0 {
-				scrollListBoxScrollLines(win, -1)
+		case input.NOX_MOUSE_WHEEL_UP, input.NOX_MOUSE_WHEEL_DOWN:
+			delta := e.WheelDelta()
+			if textOnly {
+				scrollListBoxScrollText(win, d, -delta)
+				return RawEventResp(1)
 			}
-			return RawEventResp(1)
-		case input.NOX_MOUSE_WHEEL_DOWN:
-			if d.Field_4 == 0 {
-				scrollListBoxMoveSelection(win, 1)
-			} else if d.Field_8 != nil && int(d.Field_13_1)+int(d.Field_13_0) <= int(d.Field_10) {
-				scrollListBoxScrollLines(win, 1)
+			rows := int(d.Field_11_0)
+			step, steps := -1, delta
+			if delta < 0 {
+				step, steps = 1, -max(delta, -rows)
+			}
+			for range min(steps, rows) {
+				if d.Field_4 == 0 {
+					scrollListBoxMoveSelection(win, step)
+				} else if (step < 0 && d.Field_7 != nil && d.Field_13_1 > 0) ||
+					(step > 0 && d.Field_8 != nil && int(d.Field_13_1)+int(d.Field_13_0) <= int(d.Field_10)) {
+					scrollListBoxScrollLines(win, step)
+				}
 			}
 			return RawEventResp(1)
 		}
@@ -731,11 +803,16 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(1)
 		}
 		switch e.Key {
-		case keybind.KeyUp:
-			scrollListBoxMoveSelection(win, -1)
-			return RawEventResp(1)
-		case keybind.KeyDown:
-			scrollListBoxMoveSelection(win, 1)
+		case keybind.KeyUp, keybind.KeyDown:
+			step := -1
+			if e.Key == keybind.KeyDown {
+				step = 1
+			}
+			if textOnly {
+				scrollListBoxScrollText(win, d, step)
+			} else {
+				scrollListBoxMoveSelection(win, step)
+			}
 			return RawEventResp(1)
 		case keybind.KeyTab, keybind.KeyEnter, keybind.KeySpace:
 			return RawEventResp(1)

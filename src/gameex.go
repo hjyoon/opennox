@@ -299,11 +299,10 @@ func gameexDropTrap() {
 	}
 }
 
-func call_OnLibraryNotice_265(arg3 int) {
-	c := noxClient
+func (c *Client) gameexMouseWheel(delta int) {
 	// toggles weapons by mouse wheel
 	// autoshield is actually implemented in appendix of nox_xxx_playerDequipWeapon_53A140
-	a2a := bool2int(arg3 > 0) // scroll weapons back or forth
+	a2a := bool2int(delta > 0) // scroll weapons back or forth
 	if !c.GUI.GameexCheck() {
 		return
 	}

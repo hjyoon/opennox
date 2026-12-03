@@ -82,6 +82,7 @@ type windowExt struct {
 	initializer  unsafe.Pointer
 	canvasResize []func(previous, current image.Point)
 	localized    windowLocalizedText
+	wheelTarget  *Window
 
 	cleanups          []func()
 	cleanupRunning    bool
@@ -572,8 +573,15 @@ func (win *Window) Func93(e WindowEvent) WindowEventResp {
 	if win.isNilOrDead() {
 		return nil
 	}
-	if ext := win.ext(); ext != nil && ext.Func93 != nil {
-		return ext.Func93(win, e)
+	if ext := win.ext(); ext != nil {
+		if target := ext.wheelTarget; target != nil {
+			if mouse, ok := e.(*WindowMouseState); ok && mouse.WheelDelta() != 0 {
+				return target.Func93(e)
+			}
+		}
+		if ext.Func93 != nil {
+			return ext.Func93(win, e)
+		}
 	}
 	if win.field93 == nil || uintptr(win.field93) == deadWord {
 		return nil

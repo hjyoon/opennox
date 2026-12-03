@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"log/slog"
+	"math"
 	"time"
 
 	"github.com/opennox/libs/client/keybind"
@@ -165,11 +166,8 @@ type mouseHandler struct {
 	timing bool
 	edgeID uint64
 
-	onMouseWheel []func(dv int)
-}
-
-func (h *mouseHandler) OnMouseWheel(fnc func(dv int)) {
-	h.onMouseWheel = append(h.onMouseWheel, fnc)
+	wheelRemainder float64
+	wheelEvents    int
 }
 
 func (h *mouseHandler) MouseMove(ev *seat.MouseMoveEvent) {
@@ -237,10 +235,19 @@ func (h *mouseHandler) logMouseEdgeRead(edge noxMouseEvent, seq uint) {
 }
 
 func (h *mouseHandler) MouseWheel(ev *seat.MouseWheelEvent) {
+	steps := ev.Wheel
+	if ev.PreciseY != 0 {
+		var whole float64
+		whole, h.wheelRemainder = math.Modf(h.wheelRemainder + ev.PreciseY)
+		steps = int(whole)
+	}
+	if steps == 0 {
+		return
+	}
 	h.pushEvent(noxMouseEvent{
 		Type:  noxMouseEventWheel,
 		Pos:   h.win.toDrawSpace(h.pos.Point()),
-		Wheel: ev.Wheel,
+		Wheel: steps,
 	})
 }
 
@@ -335,11 +342,13 @@ func (h *mouseHandler) GetMouseRel() image.Point {
 }
 
 func (h *mouseHandler) GetMouseWheel() int {
-	return h.cur.wheel
-}
-
-func (h *mouseHandler) SetMouseWheel(v int) {
-	h.cur.wheel = v
+	if h.cur.wheel > 0 {
+		return int(NOX_MOUSE_WHEEL_UP)
+	}
+	if h.cur.wheel < 0 {
+		return int(NOX_MOUSE_WHEEL_DOWN)
+	}
+	return 0
 }
 
 func (h *mouseHandler) ChangeMousePos(p image.Point, isAbs bool) image.Point {
@@ -383,6 +392,8 @@ func (h *mouseHandler) noxResetMouseBuffer(cseq uint) {
 		h.log.Debug("pending mouse input reset", "tick", cseq, "events", len(h.queue))
 	}
 	h.queue = h.queue[:0]
+	h.wheelRemainder = 0
+	h.wheelEvents = 0
 	h.buffer[0] = noxMouseStateInt{pos: h.cur.pos}
 	h.buffer[0].btn[0].seq = 1
 	h.buffer[0].btn[1].seq = 1
@@ -559,15 +570,6 @@ func (h *mouseHandler) nox_client_processMouseEvents_4302A0(cseq uint, evNum int
 		}
 	}
 	if a2 { // TODO: this is weird
-		if h.cur.wheel <= 0 {
-			if h.cur.wheel >= 0 {
-				h.cur.wheel = 0
-			} else {
-				h.cur.wheel = int(NOX_MOUSE_WHEEL_DOWN)
-			}
-		} else {
-			h.cur.wheel = int(NOX_MOUSE_WHEEL_UP)
-		}
 		h.prev = h.cur
 	}
 }
@@ -579,12 +581,16 @@ func (h *mouseHandler) nox_client_readMouseBuffer_4306A0(cseq uint, a1 bool) boo
 	h.reading = true
 	// The GUI and gameplay consume one state per button and one cursor
 	// position per tick. Keep subsequent transitions and movement queued so
-	// a short tap delivers both edges at the correct position.
+	// taps and wheel input reach the window under the cursor at the time.
 	var changed [MouseButtonCount]bool
 	var hasButtonEdge bool
 	buttonPos := h.cur.pos
+	var wheel int
+	wheelPos := h.cur.pos
+	h.wheelEvents = 0
 	if h.prevSeq == cseq {
 		// An input reset can already have emitted releases for this tick.
+		wheel = h.cur.wheel
 		for i, btn := range h.cur.btn {
 			changed[i] = btn.state != 0 && btn.state != ToMouseState(MouseButton(i), NOX_MOUSE_PRESSED)
 			hasButtonEdge = hasButtonEdge || changed[i]
@@ -597,8 +603,15 @@ func (h *mouseHandler) nox_client_readMouseBuffer_4306A0(cseq uint, a1 bool) boo
 		}
 		if !h.chk {
 			p := h.clampMousePos(e.Pos)
-			if hasButtonEdge && p != buttonPos {
+			if (hasButtonEdge && p != buttonPos) || (wheel != 0 && p != wheelPos) {
 				break
+			}
+			if e.Type == noxMouseEventWheel {
+				if wheel != 0 && (wheel > 0) != (e.Wheel > 0) {
+					break
+				}
+				wheel, wheelPos = e.Wheel, p
+				h.wheelEvents++
 			}
 			if e.Type >= noxMouseEventLeft {
 				btn := e.Type - noxMouseEventLeft
@@ -615,16 +628,8 @@ func (h *mouseHandler) nox_client_readMouseBuffer_4306A0(cseq uint, a1 bool) boo
 		h.decodeMouseEvent(e, &h.buffer[n])
 		n++
 	}
-	// Remove the consumed events before callbacks can change pending input.
 	batch := h.queue[:n]
 	h.queue = h.queue[n:]
-	for _, e := range batch {
-		if e.Type == noxMouseEventWheel {
-			for _, fnc := range h.onMouseWheel {
-				fnc(e.Wheel)
-			}
-		}
-	}
 	h.nox_client_processMouseEvents_4302A0(cseq, n, a1)
 	if h.timing {
 		for _, e := range batch {

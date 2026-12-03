@@ -136,7 +136,8 @@ func (st *westwoodLobbyScreen) show() bool {
 	westwoodScrollbar(root, root.ChildByID(1907), 1918, 1919, 1917)
 	westwoodScrollbar(root, root.ChildByID(1908), 1921, 1922, 1920)
 	westwoodScrollbar(root, root.ChildByID(1909), 1924, 1925, 1923)
-	for _, id := range []uint{1907, 1908, 1909} {
+	gui.SetScrollListBoxTextMode(root.ChildByID(1907))
+	for _, id := range []uint{1908, 1909} {
 		root.ChildByID(id).SetFunc93(westwoodLobbyListInput)
 	}
 	root.ChildByID(westwoodLobbyFind).SetEnabled(st.chat != nil)

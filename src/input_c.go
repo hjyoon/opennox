@@ -420,7 +420,15 @@ func (c *Client) updateCursor_46B740() {
 	c.Inp.SetMouseState(seat.MouseButtonLeft, input.MouseStateCode(mouseStates[input.NOX_MOUSE_LEFT]))
 	c.Inp.SetMouseState(seat.MouseButtonRight, input.MouseStateCode(mouseStates[input.NOX_MOUSE_RIGHT]))
 	c.Inp.SetMouseState(seat.MouseButtonMiddle, input.MouseStateCode(mouseStates[input.NOX_MOUSE_MIDDLE]))
-	c.Inp.SetMouseWheel(mouseStates[3])
+	// The hovered window gets wheel input before the weapon switch shortcut.
+	if mouseStates[3] == 0 {
+		c.Inp.ConsumeMouseWheel()
+	} else {
+		delta := c.Inp.MouseWheelDelta()
+		for range c.Inp.MouseWheelEvents() {
+			c.gameexMouseWheel(delta)
+		}
+	}
 	c.GUI.FreeDestroyed()
 
 	// A GUI click activates on release. Preserve both edges within this frame
@@ -443,6 +451,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 	endWindowDrag := 0
 
 	mousePos := c.Inp.GetMousePos()
+	wheelDelta := c.Inp.MouseWheelDelta()
 	legacy.SetCursorTooltip_4776B0("")
 	if nox_client_gui_flag_815132 != 0 || nox_xxx_guiCursor_477600() != 0 {
 		c.Nox_client_setCursorType(gui.CursorSelect)
@@ -461,14 +470,15 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 				}
 				continue
 			}
+			event := &gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos, Wheel: wheelDelta}
 			if child == nil {
-				if gui.EventRespBool(c.GUI.Captured().Func93(&gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos})) {
+				if gui.EventRespBool(c.GUI.Captured().Func93(event)) {
 					mouseStates[btn] = 0
 				}
 				continue
 			}
 			for window := child; window != nil; window = window.Parent() {
-				if gui.EventRespBool(window.Func93(&gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos})) {
+				if gui.EventRespBool(window.Func93(event)) {
 					mouseStates[btn] = 0
 					break
 				}
@@ -624,8 +634,9 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 					continue
 				}
 				eventWindow := pointerWindow
+				event := &gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos, Wheel: wheelDelta}
 				// TODO: looks similar to Window.Focus, but doesn't check flags and uses different global
-				if gui.EventRespBool(eventWindow.Func93(&gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos})) {
+				if gui.EventRespBool(eventWindow.Func93(event)) {
 					if i == 0 && mouseStates[0] == 5 {
 						c.GUI.WinYYY = eventWindow
 					}
@@ -636,7 +647,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 						if eventWindow == nil {
 							break
 						}
-						if gui.EventRespBool(eventWindow.Func93(&gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos})) {
+						if gui.EventRespBool(eventWindow.Func93(event)) {
 							if i == 0 && mouseStates[0] == 5 {
 								c.GUI.WinYYY = eventWindow
 							}

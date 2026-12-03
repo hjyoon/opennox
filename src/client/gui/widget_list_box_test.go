@@ -398,6 +398,77 @@ func TestScrollListBoxMouseWheel(t *testing.T) {
 	g.FreeDestroyed()
 }
 
+func TestScrollListBoxTextWheelPreservesReadingPosition(t *testing.T) {
+	g := New(nil)
+	t.Cleanup(g.DestroyAll)
+	list := NewScrollListBoxRaw(g, nil, StatusEnabled, 0, 0, 160, 34,
+		&WindowData{Style: StyleScrollListBox}, &ScrollListBoxData{
+			Count: 6, Line_height: 10, Field_1: 1, Field_2: 1, Field_3: 1,
+		})
+	SetScrollListBoxTextMode(list)
+	d := scrollListBoxData(list)
+	for _, line := range []string{"one", "two", "three", "four", "five", "six"} {
+		AddScrollListBoxLine(list, line)
+	}
+	if got := d.Field_13_1; got != 33 {
+		t.Fatalf("initial offset = %d, want 33", got)
+	}
+	if !EventRespBool(list.Func93(&WindowMouseState{State: input.NOX_MOUSE_WHEEL_UP, Wheel: 2})) {
+		t.Fatal("text wheel event was ignored")
+	}
+	if offset, selected := d.Field_13_1, scrollListBoxSelection(list); offset != 11 || selected != -1 {
+		t.Fatalf("after two upward detents, offset = %d and selection = %d, want 11 and -1", offset, selected)
+	}
+	AddScrollListBoxLine(list, "seven")
+	if got := d.Field_13_1; got != 0 {
+		t.Fatalf("adding a line at capacity should keep row two in view, offset = %d", got)
+	}
+	if got := alloc.GoString16S(scrollListBoxItems(d)[5].Text[:]); got != "seven" || d.Field_11_0 != 6 {
+		t.Fatalf("newest line = %q, count = %d", got, d.Field_11_0)
+	}
+	list.Func93(&WindowMouseState{State: input.NOX_MOUSE_WHEEL_DOWN, Wheel: -10})
+	AddScrollListBoxLine(list, "eight")
+	if got := int(d.Field_13_1); got != scrollListBoxMaxOffset(d) {
+		t.Fatalf("new output should follow the bottom, offset = %d", got)
+	}
+}
+
+func TestScrollListBoxTextWheelReachesBottomOfSingleWrappedItem(t *testing.T) {
+	g := New(nil)
+	t.Cleanup(g.DestroyAll)
+	parent := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 200, 200, nil)
+	list := NewScrollListBoxRaw(g, parent, StatusEnabled, 0, 0, 160, 34,
+		&WindowData{Style: StyleScrollListBox}, &ScrollListBoxData{Count: 1, Line_height: 10})
+	slider := NewSliderRaw(g, parent, StatusEnabled, 160, 10, 10, 16,
+		&WindowData{Style: StyleVertSlider}, &SliderData{})
+	up := g.NewWindowRaw(parent, StatusEnabled, 160, 0, 10, 10, nil)
+	down := g.NewWindowRaw(parent, StatusEnabled, 160, 26, 10, 10, nil)
+	AttachScrollListBoxControls(list, up, down, slider)
+	SetScrollListBoxTextMode(list)
+	d := scrollListBoxData(list)
+	AddScrollListBoxLine(list, "wrapped text")
+	d.Items.Field_130 = 88 // Eight wrapped lines stored in a single list item.
+	scrollListBoxReflow(list)
+	if !EventRespBool(slider.Func93(AsWindowEvent(int(input.NOX_MOUSE_WHEEL_DOWN), 0, 0))) {
+		t.Fatal("wheel event over the sibling scrollbar was ignored")
+	}
+	if got := d.Field_13_1; got != 11 {
+		t.Fatalf("legacy wheel event scrolled %d pixels, want 11", got)
+	}
+	list.Func93(&WindowMouseState{State: input.NOX_MOUSE_WHEEL_DOWN, Wheel: -10})
+	if got := d.Field_13_1; got != 56 {
+		t.Fatalf("maximum offset = %d, want 56", got)
+	}
+	if got := sliderData(slider).Field3; got != 2 {
+		t.Fatalf("thumb at bottom = %d, want the two-pixel legacy allowance", got)
+	}
+	list.Destroy()
+	g.FreeDestroyed()
+	if EventRespBool(slider.Func93(AsWindowEvent(int(input.NOX_MOUSE_WHEEL_UP), 0, 0))) {
+		t.Fatal("the scrollbar still forwards wheel input to the destroyed list")
+	}
+}
+
 func TestEntryFieldNativeSetAndGet(t *testing.T) {
 	g := New(nil)
 	defer g.alloc.Free()

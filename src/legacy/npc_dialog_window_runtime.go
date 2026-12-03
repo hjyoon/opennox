@@ -69,6 +69,7 @@ func createNPCDialogWindow() bool {
 	gui.ButtonSetImage(slider, nil, nil, normal, lit, lit)
 	slider.DrawData().Window, up.DrawData().Window, down.DrawData().Window = list, list, list
 	data.Field_9, data.Field_7, data.Field_8 = slider.C(), up.C(), down.C()
+	gui.SetScrollListBoxTextMode(list)
 	done.SetDraw(drawNPCDialogDone)
 	root.SetEnabled(false)
 	root.Hide()

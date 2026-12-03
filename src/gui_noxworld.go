@@ -510,6 +510,8 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 	st.infoSlider.DrawData().Window = win
 	st.infoUp.DrawData().Window = win
 	st.infoDown.DrawData().Window = win
+	gui.SetScrollListBoxTextMode(st.infoList)
+	st.infoList.SetEnabled(true)
 	st.join.DrawData().Window = win
 	// GAME.EXE sub_439370 detaches this popup before making it modal. As a
 	// sibling of the Nox World root it wins hit-testing over the list below.

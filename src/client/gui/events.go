@@ -192,6 +192,18 @@ var _ WindowEvent = &WindowMouseState{}
 type WindowMouseState struct {
 	State input.MouseStateCode
 	Pos   image.Point
+	Wheel int // Signed detents, positive for up. Legacy events carry only State.
+}
+
+func (ev *WindowMouseState) WheelDelta() int {
+	switch ev.State {
+	case input.NOX_MOUSE_WHEEL_UP:
+		return max(ev.Wheel, 1)
+	case input.NOX_MOUSE_WHEEL_DOWN:
+		return min(ev.Wheel, -1)
+	default:
+		return 0
+	}
 }
 
 func (ev *WindowMouseState) EventCode() int { return int(ev.State) }

@@ -110,10 +110,6 @@ func (c *Client) initSeat(sz image.Point) error {
 	inp.OnQuit(mainloopStop)
 	inp.OnToggleFullScreen(c.Win.ToggleWindowMode)
 	inp.OnKeyPress(gameexOnKeyboardPress)
-	inp.OnMouseWheel(func(dv int) {
-		// mix event handler is triggered only for wheel events
-		call_OnLibraryNotice_265(dv)
-	})
 	inp.OnInputString(func(str string) {
 		for _, c := range utf16.Encode([]rune(str)) {
 			legacy.NoxInputOnChar(c)

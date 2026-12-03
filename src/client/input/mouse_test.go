@@ -102,6 +102,43 @@ func TestMouseButtonCountMatchesNativeInput(t *testing.T) {
 	}
 }
 
+func TestMouseWheelPreservesDetentsAndTarget(t *testing.T) {
+	st := seatheadless.New(image.Pt(640, 480))
+	t.Cleanup(func() { _ = st.Close() })
+	h := New(slog.Default(), st, false, 0)
+	h.SetDrawWinSize(image.Pt(640, 480))
+	at, after := image.Pt(80, 100), image.Pt(400, 350)
+	st.QueueInput(
+		&seat.MouseMoveEvent{Pos: at},
+		&seat.MouseWheelEvent{PreciseY: 0.25},
+		&seat.MouseWheelEvent{PreciseY: 0.5},
+	)
+	h.Tick()
+	require.Zero(t, h.GetMouseWheel())
+	st.QueueInput(
+		&seat.MouseWheelEvent{PreciseY: 0.25},
+		&seat.MouseWheelEvent{Wheel: 3},
+		&seat.MouseWheelEvent{Wheel: -2},
+		&seat.MouseMoveEvent{Pos: after},
+		&seat.MouseWheelEvent{Wheel: -1},
+	)
+	h.Tick()
+	require.Equal(t, at, h.GetMousePos())
+	require.Equal(t, int(NOX_MOUSE_WHEEL_UP), h.GetMouseWheel())
+	require.Equal(t, 4, h.MouseWheelDelta())
+	require.Equal(t, 2, h.MouseWheelEvents())
+	h.ConsumeMouseWheel()
+	require.Zero(t, h.GetMouseWheel())
+	h.Tick()
+	require.Equal(t, at, h.GetMousePos())
+	require.Equal(t, -2, h.MouseWheelDelta(), "a reversal must reach the same window")
+	h.Tick()
+	require.Equal(t, after, h.GetMousePos())
+	require.Equal(t, -1, h.MouseWheelDelta())
+	h.Tick()
+	require.Zero(t, h.MouseWheelDelta())
+}
+
 func TestMouseTapPreservesBothEdgesAtTheClickPosition(t *testing.T) {
 	for _, button := range []seat.MouseButton{seat.MouseButtonLeft, seat.MouseButtonRight, seat.MouseButtonMiddle} {
 		t.Run(toMouseBtn(button).String(), func(t *testing.T) {

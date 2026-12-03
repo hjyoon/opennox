@@ -177,6 +177,7 @@ func (c *guiConsole) Init(sz image.Point) *gui.Window {
 	scrollData.Field_3 = 1
 	scrollData.Field_4 = 0
 	c.scrollbox = legacy.Nox_gui_newScrollListBox_4A4310(c.root, 1152, 0, 0, int(memmap.Int32(0x5D4594, 833704)), int(memmap.Int32(0x5D4594, 833708))-20, drawData, scrollData)
+	gui.SetScrollListBoxTextMode(c.scrollbox)
 	drawData.SetDisabledColor(nox_color_gray2)
 	drawData.SetEnabledColor(nox_color_gray2)
 	drawData.SetHighlightColor(nox_color_gray2)

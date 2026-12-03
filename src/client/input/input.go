@@ -126,14 +126,24 @@ func (h *Handler) GetDistSlow() bool {
 	return h.m.GetDistSlow()
 }
 
-// GetMouseWheel returns current mouse wheel value.
+// GetMouseWheel returns the legacy mouse wheel direction code.
 func (h *Handler) GetMouseWheel() int {
 	return h.m.GetMouseWheel()
 }
 
-// SetMouseWheel sets current mouse wheel value.
-func (h *Handler) SetMouseWheel(v int) {
-	h.m.SetMouseWheel(v)
+// MouseWheelDelta returns the signed number of detents, positive for up.
+func (h *Handler) MouseWheelDelta() int {
+	return h.m.cur.wheel
+}
+
+// MouseWheelEvents counts the wheel events combined into this tick's delta.
+func (h *Handler) MouseWheelEvents() int {
+	return h.m.wheelEvents
+}
+
+func (h *Handler) ConsumeMouseWheel() {
+	h.m.cur.wheel = 0
+	h.m.wheelEvents = 0
 }
 
 // IsPressed checks if keyboard key is pressed.
@@ -204,11 +214,6 @@ func (h *Handler) OnQuit(fnc func()) {
 // OnToggleFullScreen registers a function that will be called when the user tries toggle fullscreen mode.
 func (h *Handler) OnToggleFullScreen(fnc func()) {
 	h.k.OnToggleFullScreen(fnc)
-}
-
-// OnMouseWheel registers a function that will be called when a mouse wheel is scrolled.
-func (h *Handler) OnMouseWheel(fnc func(dv int)) {
-	h.m.OnMouseWheel(fnc)
 }
 
 // OnKeyPress registers a function that will be called when a keyboard key is pressed.

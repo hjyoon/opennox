@@ -63,7 +63,8 @@ func (e *MouseButtonEvent) isInputEvent() {}
 var _ InputEvent = &MouseWheelEvent{}
 
 type MouseWheelEvent struct {
-	Wheel int
+	Wheel    int
+	PreciseY float64 // Vertical detents before rounding, when supplied by the seat.
 }
 
 func (e *MouseWheelEvent) isInputEvent() {}

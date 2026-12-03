@@ -60,6 +60,7 @@ func Nox_xxx_guiMotdLoad_4465C0() unsafe.Pointer {
 	down.DrawData().Window = list
 	up.DrawData().Window = list
 	widget.Field_9, widget.Field_7, widget.Field_8 = thumb.C(), down.C(), up.C()
+	gui.SetScrollListBoxTextMode(list)
 	return root.C()
 }
 

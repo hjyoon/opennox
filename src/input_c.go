@@ -22,6 +22,8 @@ var (
 	inputKeyTimeoutsNew = make(map[keybind.Event]uint32)
 )
 
+const legacyKeyTimeoutSlots = 24
+
 func sub_416120(key byte) bool {
 	return inputKeyTimeoutsOld[key] != noxServer.Frame()
 }
@@ -50,11 +52,14 @@ func nox_xxx_guiSpellTest_45D9C0() bool {
 }
 
 func inputKeyCheckTimeoutLegacy(key byte, dt uint32) bool {
-	return int(noxServer.Frame())-int(inputKeyTimeoutsOld[key]) > int(dt)
+	// GAME.EXE 004160F0 compares the wrapping DWORD difference as unsigned.
+	return key < legacyKeyTimeoutSlots && noxServer.Frame()-inputKeyTimeoutsOld[key] > dt
 }
 
 func inputSetKeyTimeoutLegacy(key byte) {
-	inputKeyTimeoutsOld[key] = noxServer.Frame()
+	if key < legacyKeyTimeoutSlots {
+		inputKeyTimeoutsOld[key] = noxServer.Frame()
+	}
 }
 
 func inputKeyCheckTimeout(ev keybind.Event, dt uint32) bool {

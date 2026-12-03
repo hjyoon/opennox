@@ -20,6 +20,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/legacy/timer"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const nativeFXLimitChild = "NOX_TEST_NATIVE_FX_LIMIT_CHILD"
@@ -232,5 +233,53 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 			time.Sleep(10 * time.Millisecond)
 			ail.Serve()
 		}
+	})
+	t.Run("low-health-heartbeat-after-frame-reset", func(t *testing.T) {
+		previousServer, previousTimeouts := noxServer, inputKeyTimeoutsOld
+		previousPlay := legacy.ClientPlaySoundSpecial
+		previousNetCode := legacy.ClientPlayerNetCode()
+		connected := memmap.PtrUint32(0x5D4594, 815764)
+		previousConnection := *connected
+		t.Cleanup(func() {
+			noxServer, inputKeyTimeoutsOld = previousServer, previousTimeouts
+			legacy.ClientPlaySoundSpecial = previousPlay
+			legacy.ClientSetPlayerNetCode(previousNetCode)
+			*connected = previousConnection
+		})
+		noxServer = &Server{Server: new(server.Server)}
+		noxServer.SetTickRate(30)
+		inputKeyTimeoutsOld = make(map[byte]uint32)
+		legacy.ClientSetPlayerNetCode(2)
+		*connected = 1
+		var beats []int
+		legacy.ClientPlaySoundSpecial = func(id sound.ID, volume int) {
+			if id != sound.SoundHeartBeat {
+				t.Fatalf("low health requested %s", id)
+			}
+			beats = append(beats, volume)
+		}
+		check := func(frame uint32, health byte, count, volume int) {
+			t.Helper()
+			noxServer.SetFrame(frame)
+			op := netmsg.MSG_REPORT_TOTAL_HEALTH
+			packet := [7]byte{byte(op), 2, 0, health, 0, 100, 0}
+			if got := legacy.Nox_xxx_netOnPacketRecvCli_48EA70_switch(0, op, packet[:]); got != len(packet) {
+				t.Fatalf("health packet consumed %d bytes, want %d", got, len(packet))
+			}
+			legacy.Sub_470DE0()
+			if len(beats) != count || count != 0 && beats[count-1] != volume {
+				t.Fatalf("frame %d, health %d: beats=%v, want %d with last volume %d", frame, health, beats, count, volume)
+			}
+		}
+		check(100, 40, 0, 0)
+		check(100, 36, 1, 39)
+		check(128, 36, 1, 39)
+		check(129, 36, 2, 39)
+		check(141, 4, 3, 92)
+		check(5, 4, 4, 92)
+		check(^uint32(0)-2, 4, 5, 92)
+		check(8, 4, 5, 92)
+		check(9, 4, 6, 92)
+		check(100, 0, 6, 92)
 	})
 }

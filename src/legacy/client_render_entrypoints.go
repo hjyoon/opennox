@@ -7,6 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/sound"
 )
 
 func Nox_xxx_drawShinySpot_4C4F40(vp *noxrender.Viewport, dr *client.Drawable) {
@@ -86,7 +87,7 @@ func playLowHealthHeartbeat() int32 {
 		return 0
 	}
 	volume := 66*(threshold-current)/threshold + 33
-	Nox_xxx_clientPlaySoundSpecial_452D80(896, int(volume))
+	Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundHeartBeat, int(volume))
 	InputSetKeyTimeoutLegacy(4)
 	return 4
 }

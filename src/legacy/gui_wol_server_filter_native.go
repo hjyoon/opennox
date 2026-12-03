@@ -37,7 +37,7 @@ func nox_xxx_windowMplayFilterProc_489E70(win *nox_window, event C.int, eventArg
 }
 
 //export sub_489FB0
-func sub_489FB0() C.int { return C.int(destroyWOLFilter()) }
+func sub_489FB0() C.int { return C.int(DestroyWOLFilter()) }
 
 //export sub_489FF0
 func sub_489FF0(index, mode C.int, setup C.nox_wol_filter_const_data) C.int {

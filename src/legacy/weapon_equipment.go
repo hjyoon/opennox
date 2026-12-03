@@ -6,10 +6,6 @@ import (
 )
 
 func playerDequipWeapon53A140(owner, item *server.Object, report, broadcast int32) int {
-	return playerDequipWeapon(owner, item, report, broadcast, false)
-}
-
-func playerDequipWeapon(owner, item *server.Object, report, broadcast int32, replacingWithTwoHanded bool) int {
 	if owner == nil || item == nil {
 		return 0
 	}
@@ -46,42 +42,11 @@ func playerDequipWeapon(owner, item *server.Object, report, broadcast int32, rep
 		update.EquippedWeapon = nil
 	}
 	Nox_xxx_itemApplyDisengageEffect_4F3030(item, owner)
-	if flags != 2 && !replacingWithTwoHanded && Get_gameex_flags()&2 != 0 {
-		restoreGameExShield(world, owner, update)
-	}
 	return 1
 }
 
 func isInventoryShield(item *server.Object) bool {
 	return item.Class().Has(object.ClassArmor) && equipmentArmorFlags(item)&0x3000000 != 0
-}
-
-func restoreGameExShield(world *server.Server, owner *server.Object, update *server.PlayerUpdateData) {
-	if owner.Flags().HasAny(object.FlagDead | object.FlagDestroyed) {
-		return
-	}
-	secondary := world.SecondaryWeapon53AB90(owner)
-	if secondary != nil && inventoryHasEquipment(owner, secondary) && equipmentWeaponFlags(secondary)&shieldConflictingWeaponMask != 0 {
-		return
-	}
-	remembered := owner.TakeAutoShield()
-	var shield *server.Object
-	for item := owner.InvFirstItem; item != nil; item = item.InvNextItem {
-		if !isInventoryShield(item) || item.Flags().Has(object.FlagDestroyed) {
-			continue
-		}
-		if item.Flags().Has(object.FlagEquipped) {
-			return
-		}
-		if (shield == nil || item == remembered) &&
-			Nox_xxx_playerClassCanUseItem_57B3D0(item, update.Player.PlayerClass()) &&
-			playerCheckStrengthCall4F3180(owner, item) != 0 {
-			shield = item
-		}
-	}
-	if shield != nil {
-		Nox_xxx_playerTryEquip_4F2F70(owner, shield)
-	}
 }
 
 func playerEquipWeapon53A420(owner, item *server.Object, report int32, playSound bool) int {
@@ -125,7 +90,7 @@ func playerEquipWeapon53A420(owner, item *server.Object, report int32, playSound
 		dequipEquippedQuiver53A0F0(owner, 1, 1)
 	}
 	twoHanded := flags&shieldConflictingWeaponMask != 0
-	if equipped := update.EquippedWeapon; equipped != nil && flags != 2 && playerDequipWeapon(owner, equipped, 1, 1, twoHanded) == 0 {
+	if equipped := update.EquippedWeapon; equipped != nil && flags != 2 && playerDequipWeapon53A140(owner, equipped, 1, 1) == 0 {
 		return 0
 	}
 	item.ObjFlags |= object.FlagEquipped
@@ -266,10 +231,7 @@ func dequipEquippedShields53A3D0(owner *server.Object) {
 	}
 	for item := owner.InvFirstItem; item != nil; item = item.InvNextItem {
 		if item.Flags().Has(object.FlagEquipped) && isInventoryShield(item) {
-			if playerArmorDequip53E430(owner, item, 1, 1) != 0 &&
-				owner.Class().Has(object.ClassPlayer) && Get_gameex_flags()&2 != 0 {
-				owner.RememberAutoShield(item)
-			}
+			playerArmorDequip53E430(owner, item, 1, 1)
 		}
 	}
 }

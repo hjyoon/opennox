@@ -1,6 +1,6 @@
 package legacy
 
-var gameExFlags uint32 = 0x1e
+var gameExFlags uint32 = 0x1c
 
 func Get_gameex_flags() uint32 {
 	return gameExFlags

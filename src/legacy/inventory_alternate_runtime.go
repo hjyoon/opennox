@@ -60,18 +60,20 @@ func Nox_client_invAlterWeapon_4672C0() {
 	if guiGeometryPointInRect4281F0(cursor, bounds) == 1 {
 		Nox_xxx_cursorSetDraggedItem_477690(nil)
 	}
-	if inventoryAlternateHands.shieldSelected || inventoryAlternateHands.pending != nil {
-		if switchInventoryAlternateHands() {
+	cell := savedAlternateWeaponCell()
+	alternate := inventoryAlternateWeaponDrawable()
+	current := inventoryCurrentHandCodes()
+	// A two-handed alternate displaces the shield. An empty alternate stows
+	// both equipped items. Save the displaced shield in either case.
+	stowShield := current[inventoryShieldHand] != 0 &&
+		(inventoryWeaponBlocksShield(alternate) || alternate == nil && current[inventoryWeaponHand] != 0)
+	if inventoryAlternateHands.shieldSelected || inventoryAlternateHands.pending != nil || stowShield {
+		if switchInventoryAlternateHands(current, cell) {
 			Nox_xxx_clientPlaySoundSpecial_452D80(895, 100)
 		}
 		return
 	}
 
-	cell := savedAlternateWeaponCell()
-	var alternate *client.Drawable
-	if cell != nil {
-		alternate = cell.drawable
-	}
 	if alternate != nil {
 		weapons := &GetServer().S().Weapons
 		if weapons.Nox_xxx_ammoCheck_415880(int(int32(alternate.TypeIDVal))) == 2 {

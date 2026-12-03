@@ -89,15 +89,14 @@ func inventoryCurrentHandCodes() inventoryHandCodes {
 	return current
 }
 
-func switchInventoryAlternateHands() bool {
+func switchInventoryAlternateHands(current inventoryHandCodes, cell *inventoryCell) bool {
 	if inventoryAlternateHands.pending != nil || inventorySwitchingWeapon != nil {
 		return false
 	}
-	current := inventoryCurrentHandCodes()
 	target := current
 	target[inventoryShieldHand] = inventoryAlternateHands.shield
-	switchWeapon := inventoryAlternateHands.emptyWeapon
-	if cell := savedAlternateWeaponCell(); cell != nil && cell.count != 0 && cell.drawable != nil {
+	switchWeapon := inventoryAlternateHands.emptyWeapon || !inventoryAlternateHands.shieldSelected
+	if cell != nil && cell.count != 0 && cell.drawable != nil {
 		target[inventoryWeaponHand] = cell.codes[0]
 		switchWeapon = true
 	} else if switchWeapon || target[inventoryShieldHand] != 0 && inventoryWeaponBlocksShield(inventoryEquippedWeaponDrawable()) {

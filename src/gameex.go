@@ -37,14 +37,12 @@ var gameex = struct {
 }
 
 func gameexDefaults() {
-	viper.SetDefault(configKeyGameExAutoShield, true)
 	viper.SetDefault(configKeyGameExGreatSwordBlock, false)
 	viper.SetDefault(configKeyGameExWarWeaponScroll, true)
 	viper.SetDefault(configKeyGameExBerserkShieldBlock, false)
 }
 
 const (
-	configKeyGameExAutoShield         = "extensions.warrior.auto_shield"
 	configKeyGameExGreatSwordBlock    = "extensions.warrior.greatsword_block"
 	configKeyGameExWarWeaponScroll    = "extensions.warrior.weapon_scroll"
 	configKeyGameExBerserkShieldBlock = "extensions.warrior.berserk_shield_block"
@@ -55,7 +53,6 @@ func gameexLoadConfig() {
 		Key  string
 		Flag int
 	}{
-		{Key: configKeyGameExAutoShield, Flag: 0x2},
 		{Key: configKeyGameExGreatSwordBlock, Flag: 0x4},
 		{Key: configKeyGameExWarWeaponScroll, Flag: 0x8},
 		{Key: configKeyGameExBerserkShieldBlock, Flag: 0x10},
@@ -100,15 +97,6 @@ func gameexReadConfig(path string) error {
 		key := strings.TrimSpace(sub[0])
 		val := strings.TrimSpace(sub[1])
 		switch key {
-		case "AUTO_SHIELD":
-			if !viper.IsSet(configKeyGameExAutoShield) {
-				v, err := strconv.ParseBool(val)
-				if err != nil {
-					return err
-				}
-				viper.Set(configKeyGameExAutoShield, v)
-				writeConfigLater()
-			}
 		case "GREAT_SWORD_BLOKING_WALK", "GREAT_SWORD_BLOCKING_WALK":
 			if !viper.IsSet(configKeyGameExGreatSwordBlock) {
 				v, err := strconv.ParseBool(val)
@@ -146,7 +134,7 @@ func gameexReadConfig(path string) error {
 			} else {
 				*legacy.Get_gameex_flags_ptr() &^= 0x20
 			}
-		case "PANEL1", "PANEL2", "PANEL3", "PANEL4", "PANEL5", "TRAPKEY":
+		case "PANEL1", "PANEL2", "PANEL3", "PANEL4", "PANEL5", "TRAPKEY", "AUTO_SHIELD":
 		default:
 			gameex.Log.Printf("unrecognized option: %q", key)
 		}
@@ -270,8 +258,7 @@ func MixRecvFromReplacer(pc net.PacketConn, buf1 []byte, from netip.AddrPort) {
 	}
 }
 
-var wndEntryNames = [5][35]uint16{
-	{119, 97, 114, 114, 105, 111, 114, 115, 32, 108, 105, 107, 101, 32, 115, 104, 105, 101, 108, 100, 115, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+var wndEntryNames = [...][35]uint16{
 	{119, 97, 108, 107, 105, 110, 103, 32, 119, 105, 116, 104, 32, 115, 119, 111, 114, 100, 32, 98, 108, 111, 99, 107, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 	{119, 101, 97, 112, 111, 110, 32, 114, 111, 108, 108, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 	{115, 104, 105, 101, 108, 100, 32, 38, 32, 98, 101, 114, 115, 101, 114, 107, 101, 114, 32, 98, 108, 111, 99, 107, 105, 110, 103, 0, 0, 0, 0, 0, 0, 0, 0},
@@ -301,7 +288,6 @@ func gameexDropTrap() {
 
 func (c *Client) gameexMouseWheel(delta int) {
 	// toggles weapons by mouse wheel
-	// autoshield is actually implemented in appendix of nox_xxx_playerDequipWeapon_53A140
 	a2a := bool2int(delta > 0) // scroll weapons back or forth
 	if !c.GUI.GameexCheck() {
 		return
@@ -373,9 +359,9 @@ func gameexOnKeyboardPress(kcode keybind.Key) {
 			}
 			modifyWndPntr.SetParent(nil)
 			a2b := modifyWndPntr.ChildByID(1981)
-			for i := 0; i < 5; i++ {
-				wstr := alloc.GoString16S(wndEntryNames[i][:])
-				id := uint(1520 + i)
+			for i, entry := range wndEntryNames {
+				wstr := alloc.GoString16S(entry[:])
+				id := uint(1521 + i)
 				a2b.Func94(&WindowEvent0x400d{Str: wstr, Val: -1})
 				if legacy.GetFlagValueFromFlagIndex(int(id)-1519)&legacy.Get_gameex_flags() != 0 {
 					v14 := modifyWndPntr.ChildByID(id)
@@ -406,12 +392,6 @@ func modifyWndInputHandler(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventRe
 			if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
 				legacy.Sub_4BDFD0()
 				legacy.Get_dword_5d4594_1316972().SetPos(image.Point{X: 200, Y: 100})
-			}
-		case 1520:
-			if (legacy.Get_gameex_flags()>>1)&1 != 0 {
-				*legacy.Get_gameex_flags_ptr() &= 0xFFFFFFFD
-			} else {
-				*legacy.Get_gameex_flags_ptr() |= 0x2
 			}
 		case 1521:
 			if (legacy.Get_gameex_flags()>>2)&1 != 0 {
@@ -457,19 +437,7 @@ WINDOW
 
   CHILD
 	WINDOW
-	  1520 8 22 15 10 CHECKBOX (Object allowed);
-      STATUS = ENABLED+IMAGE;
-	  STYLE = MOUSETRACK;
-	  SELECTEDIMAGE = UICheckBoxLit;
-	  HILITEIMAGE = NULL;
-	  BACKGROUNDIMAGE = UICheckBox;
-	  ENABLEDIMAGE = NULL;
-	  DISABLEDIMAGE = UICheckBoxDis;
-	  TOOLTIP = objlst.wnd:ToggleTT;
-	END
-
-	WINDOW
-	  1521 8 32 15 10 CHECKBOX (Object allowed);
+	  1521 8 22 15 10 CHECKBOX (Object allowed);
       STATUS = ENABLED+IMAGE;
 	  SELECTEDIMAGE = UICheckBoxLit;
 	  HILITEIMAGE = NULL;
@@ -481,7 +449,7 @@ WINDOW
 	END
 
 	WINDOW
-	  1522 8 42 15 10 CHECKBOX (Object allowed);
+	  1522 8 32 15 10 CHECKBOX (Object allowed);
       STATUS = ENABLED+IMAGE;
 	  SELECTEDIMAGE = UICheckBoxLit;
 	  HILITEIMAGE = NULL;
@@ -493,7 +461,7 @@ WINDOW
 	END
 
 	WINDOW
-	  1523 8 52 15 10 CHECKBOX (Object allowed);
+	  1523 8 42 15 10 CHECKBOX (Object allowed);
       STATUS = ENABLED+IMAGE;
 	  SELECTEDIMAGE = UICheckBoxLit;
 	  HILITEIMAGE = NULL;
@@ -505,7 +473,7 @@ WINDOW
 	END
 
 	WINDOW
-	  1524 8 62 15 10 CHECKBOX (Object allowed);
+	  1524 8 52 15 10 CHECKBOX (Object allowed);
       STATUS = ENABLED+IMAGE;
 	  SELECTEDIMAGE = UICheckBoxLit;
 	  HILITEIMAGE = NULL;

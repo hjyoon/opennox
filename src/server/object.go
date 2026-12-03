@@ -632,9 +632,6 @@ type ObjectExt struct {
 	// for each exact update record, including a record cached across callbacks.
 	npcWeaponByUpdate532130 map[*MonsterUpdateData]*Object
 
-	// GameEx keeps the shield displaced by a two-handed weapon with this player unit.
-	autoShield *Object
-
 	// mover pointers widen the three transient PE32 pointer slots in the
 	// fixed 36-byte MoverUpdate record. The data identity preserves the
 	// entry-time UpdateData cache used by MoverXfer.
@@ -794,20 +791,6 @@ func (obj *Object) SetExt() *ObjectExt {
 		return s.Objs.getExt(obj.objectHandle)
 	}
 	return s.Objs.newExt(obj)
-}
-
-func (obj *Object) RememberAutoShield(shield *Object) {
-	obj.SetExt().autoShield = shield
-}
-
-func (obj *Object) TakeAutoShield() *Object {
-	if obj.objectHandle == 0 {
-		return nil
-	}
-	ext := obj.Server().Objs.getExt(obj.objectHandle)
-	shield := ext.autoShield
-	ext.autoShield = nil
-	return shield
 }
 
 // GetExt returns an extended object data.

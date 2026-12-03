@@ -36,6 +36,7 @@ func loadInventoryImages() *ImageRef {
 func Sub_467980() { resetClientInventory() }
 
 func resetClientInventory() int32 {
+	clear(pendingAlternateWeaponPickups)
 	for row := range inventoryRows {
 		for column := range inventoryColumns {
 			cell := saveInventoryCell(row, column)

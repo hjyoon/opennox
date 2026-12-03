@@ -40,8 +40,11 @@ func clientInventoryReportPickup(op netmsg.Op, code uint32, data []byte) {
 	}
 	thing := binary.LittleEndian.Uint16(data[3:5])
 	if !pickupInventoryItem(code, uint32(thing), &attrs) {
+		delete(pendingAlternateWeaponPickups, code)
 		reportInventoryPickupFailure(uint16(code))
+		return
 	}
+	selectPickedUpWeaponAndShield(code, uint32(thing))
 }
 
 func clientInventoryReportBook(rawCode uint16, page byte) {

@@ -1,6 +1,8 @@
 package legacy
 
 import (
+	"time"
+
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
@@ -109,9 +111,7 @@ func insertNewInventoryItem(code, typeID uint32, attrs *itemAmountAttributes, po
 			}
 			if inventoryStateHasClass461930() != 0 && savedAlternateWeaponCell() == nil && !inventoryAlternateHands.shieldSelected &&
 				(drawable.ObjClass&0x1000 != 0 || drawable.ObjClass&0x1000000 != 0 && drawable.ObjSubClass&2 == 0) {
-				projectile := GetServer().S().Modif.Nox_xxx_getProjectileClassById413250(int(drawable.TypeIDVal))
-				player := Get_dword_8531A0_2576()
-				if projectile == nil || player != nil && projectile.Classes62&(byte(1)<<player.PlayerClass()) != 0 {
+				if inventoryAlternateWeaponAllowed(drawable.TypeIDVal) {
 					setInventoryAlternate(cell)
 					cell.alternate = 1
 				}
@@ -153,6 +153,34 @@ func pickupInventoryItem(code, typeID uint32, attrs *itemAmountAttributes) bool 
 		setInventoryPickupPosition(int32(column), int32(row))
 	}
 	return true
+}
+
+func inventoryAlternateWeaponAllowed(typeID uint32) bool {
+	projectile := GetServer().S().Modif.Nox_xxx_getProjectileClassById413250(int(typeID))
+	player := Get_dword_8531A0_2576()
+	return projectile == nil || player != nil && projectile.Classes62&(byte(1)<<player.PlayerClass()) != 0
+}
+
+func selectPickedUpWeaponAndShield(code, typeID uint32) {
+	pickup, ok := pendingAlternateWeaponPickups[code]
+	delete(pendingAlternateWeaponPickups, code)
+	if !ok || pickup.typeID != typeID || !time.Now().Before(pickup.expires) ||
+		inventoryAlternateHands.pending != nil || inventorySwitchingWeapon != nil {
+		return
+	}
+	current := inventoryCurrentHandCodes()
+	shield := current[inventoryShieldHand]
+	if current[inventoryWeaponHand] == 0 || shield == 0 || !inventoryAlternateWeaponAllowed(typeID) {
+		return
+	}
+	cell, index := findInventoryCode(code)
+	if cell == nil || cell.drawable == nil {
+		return
+	}
+	if savedAlternateWeaponCell() != cell || index != 0 {
+		selectInventoryAlternateWeapon(cell, index)
+	}
+	selectInventoryAlternateShield(shield)
 }
 
 func setInventoryPickupPosition(column, row int32) {

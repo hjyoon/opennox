@@ -1,7 +1,7 @@
 package noxflags
 
 var (
-	gameplay GameplayFlag
+	gameplayFlags_654D60 GameplayFlag
 )
 
 const (
@@ -13,17 +13,17 @@ const (
 type GameplayFlag uint
 
 func GetGamePlay() GameplayFlag {
-	return gameplay
+	return gameplayFlags_654D60
 }
 
-func HasGamePlay(v GameplayFlag) bool {
-	return gameplay&v != 0
+func HasGamePlay(flags GameplayFlag) bool {
+	return gameplayFlags_654D60&flags != 0
 }
 
-func SetGamePlay(v GameplayFlag) {
-	gameplay |= v
+func SetGamePlay(flags GameplayFlag) {
+	gameplayFlags_654D60 |= flags
 }
 
-func UnsetGamePlay(v GameplayFlag) {
-	gameplay &^= v
+func UnsetGamePlay(flags GameplayFlag) {
+	gameplayFlags_654D60 &^= flags
 }

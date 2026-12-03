@@ -11,11 +11,11 @@ import (
 const pkg = "noxflags"
 
 var (
-	game       GameFlag
-	gameChange []func(f GameFlag)
-	gameSet    []func(f GameFlag)
-	gameUnset  []func(f GameFlag)
-	gameByName = make(map[string]GameFlag)
+	gameFlags_5D53A4    GameFlag
+	gameFlagChangeHooks []func(f GameFlag)
+	gameFlagSetHooks    []func(f GameFlag)
+	gameFlagUnsetHooks  []func(f GameFlag)
+	gameByName          = make(map[string]GameFlag)
 )
 
 func init() {
@@ -65,6 +65,11 @@ const (
 	GameServerSettings = GameFlag(0x7FFF0)
 	GameModeMask       = GameModeKOTR | GameModeCTF | GameModeFlagBall |
 		GameModeChat | GameModeArena | GameModeCoopTeam | GameModeElimination | GameModeQuest // 0x17F0, 6128
+)
+
+const (
+	GameMapDownloadPending = GameFlag21
+	GameMapChangePending   = GameFlag24
 )
 
 var (
@@ -352,58 +357,58 @@ func (f GameFlag) HasAll(f2 GameFlag) bool {
 
 // GetGame returns all game flags.
 func GetGame() GameFlag {
-	return game
+	return gameFlags_5D53A4
 }
 
 // ResetGame resets all game flags.
 func ResetGame() {
-	game = 0
+	gameFlags_5D53A4 = 0
 }
 
 // HasGame check if one of the game flags is set.
 func HasGame(f GameFlag) bool {
-	return game.Has(f)
+	return gameFlags_5D53A4.Has(f)
 }
 
 // SetGame sets one or more game flags.
 func SetGame(f GameFlag) {
-	if game&f == f {
+	if gameFlags_5D53A4&f == f {
 		return // already set
 	}
-	game |= f
-	for _, fnc := range gameChange {
+	gameFlags_5D53A4 |= f
+	for _, fnc := range gameFlagChangeHooks {
 		fnc(f)
 	}
-	for _, fnc := range gameSet {
+	for _, fnc := range gameFlagSetHooks {
 		fnc(f)
 	}
 }
 
 // UnsetGame resets one or more game flags.
 func UnsetGame(f GameFlag) {
-	if game&f == 0 {
+	if gameFlags_5D53A4&f == 0 {
 		return // already unset
 	}
-	game &= ^f
-	for _, fnc := range gameChange {
+	gameFlags_5D53A4 &= ^f
+	for _, fnc := range gameFlagChangeHooks {
 		fnc(f)
 	}
-	for _, fnc := range gameUnset {
+	for _, fnc := range gameFlagUnsetHooks {
 		fnc(f)
 	}
 }
 
 // OnGameChange registers a hook that triggers when game flags change.
 func OnGameChange(fnc func(f GameFlag)) {
-	gameChange = append(gameChange, fnc)
+	gameFlagChangeHooks = append(gameFlagChangeHooks, fnc)
 }
 
 // OnGameSet registers a hook that triggers when a game flag is set.
 func OnGameSet(fnc func(f GameFlag)) {
-	gameSet = append(gameSet, fnc)
+	gameFlagSetHooks = append(gameFlagSetHooks, fnc)
 }
 
 // OnGameUnset registers a hook that triggers when a game flag is unset.
 func OnGameUnset(fnc func(f GameFlag)) {
-	gameUnset = append(gameUnset, fnc)
+	gameFlagUnsetHooks = append(gameFlagUnsetHooks, fnc)
 }

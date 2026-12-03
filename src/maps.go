@@ -65,13 +65,15 @@ var (
 	noxMapSectByName = make(map[string]*mapSection)
 )
 
-func nox_xxx_mapCrcGetMB_409B00() uint32 {
-	return memmap.Uint32(0x5D4594, 3604)
+const mapCRCOffset_5D53A8 = 0x5D53A8 - 0x5D4594
+
+func currentMapCRC_409B00() uint32 {
+	return memmap.Uint32(0x5D4594, mapCRCOffset_5D53A8)
 }
 
-func nox_xxx_mapSetCrcMB_409B10(crc uint32) {
-	if memmap.Uint32(0x5D4594, 3604) != crc {
-		*memmap.PtrUint32(0x5D4594, 3604) = crc
+func setCurrentMapCRC_409B10(crc uint32) {
+	if memmap.Uint32(0x5D4594, mapCRCOffset_5D53A8) != crc {
+		*memmap.PtrUint32(0x5D4594, mapCRCOffset_5D53A8) = crc
 	}
 }
 

@@ -90,7 +90,7 @@ func TestClientScorePacketsMatchWinnerReports(t *testing.T) {
 			noxflags.ResetGame()
 			noxflags.SetGame(tc.flags)
 			player.Info().SetIsFemale(tc.female)
-			Set_dword_5d4594_1200804(tc.previous)
+			SetMapChangeFrame_6F9838(tc.previous)
 			alloc.StrCopy16(textBuffer[:], oldText)
 			*styleSlot, *timeSlot = oldStyle, 12
 			calls := 0

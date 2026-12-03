@@ -879,7 +879,7 @@ func (s *Server) nox_server_loadMapFile_4CF5F0(mname string, noCrypt bool) error
 		cryptfile.Close()
 		return err
 	}
-	nox_xxx_mapSetCrcMB_409B10(crc)
+	setCurrentMapCRC_409B10(crc)
 	// Script VM init must be done before map sections are read.
 	// This is done because object section will need to bind to script function names.
 	// Doing VMs init after map load is too late in this case.

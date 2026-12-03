@@ -165,8 +165,14 @@ func Get_dword_5d4594_251560() unsafe.Pointer {
 	return worldOwnerStorage.secret_wall_head
 }
 
+// MapChangeFrame_6F9838 is the frame saved when the client accepts a map change.
+func MapChangeFrame_6F9838() int {
+	return int(legacyWords.mapChangeFrame_6F9838)
+}
+
+// Deprecated: Use MapChangeFrame_6F9838.
 func Get_dword_5d4594_1200804() int {
-	return int(legacyWords.dword_5d4594_1200804)
+	return MapChangeFrame_6F9838()
 }
 
 func Get_nox_gameDisableMapDraw_5d4594_2650672() int {
@@ -373,8 +379,13 @@ func Set_dword_5d4594_2650680(v int) {
 	legacyWords.dword_5d4594_2650680 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_1200804(v uint32) {
-	legacyWords.dword_5d4594_1200804 = legacyUint32(v)
+func SetMapChangeFrame_6F9838(frame uint32) {
+	legacyWords.mapChangeFrame_6F9838 = legacyUint32(frame)
+}
+
+// Deprecated: Use SetMapChangeFrame_6F9838.
+func Set_dword_5d4594_1200804(frame uint32) {
+	SetMapChangeFrame_6F9838(frame)
 }
 
 func Set_dword_5d4594_1200832(v int) {

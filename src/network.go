@@ -471,7 +471,7 @@ func (s *Server) sendSettings(u *server.Object) {
 	{
 		buf, err := netmsg.Append(nil, &noxnet.MsgUseMap{
 			MapName: binenc.String{Value: s.nox_server_currentMapGetFilename_409B30()},
-			CRC:     nox_xxx_mapCrcGetMB_409B00(),
+			CRC:     currentMapCRC_409B00(),
 			T:       noxnet.Timestamp(s.Frame()),
 		})
 		if err != nil {

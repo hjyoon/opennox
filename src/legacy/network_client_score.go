@@ -201,7 +201,7 @@ func clientMatchWinnerPacket(op netmsg.Op, data []byte) {
 		return
 	}
 	frame := binary.LittleEndian.Uint32(data[4:8])
-	last := uint32(legacyWords.dword_5d4594_1200804)
+	last := uint32(legacyWords.mapChangeFrame_6F9838)
 	signedFrame := op == netmsg.MSG_REPORT_FLAG_BALL_WINNER || op == netmsg.MSG_REPORT_DEATHMATCH_WINNER
 	if signedFrame && int32(frame) <= int32(last) || !signedFrame && frame <= last {
 		return

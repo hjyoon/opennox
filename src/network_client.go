@@ -163,30 +163,30 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		sub_446380()
 		return 1
 	case netmsg.MSG_USE_MAP:
-		var p noxnet.MsgUseMap
-		n, err := p.Decode(data[1:])
+		var useMap noxnet.MsgUseMap
+		read, err := useMap.Decode(data[1:])
 		if err != nil {
 			return -1
 		}
-		if mframe := uint32(p.T); mframe > uint32(legacy.Get_dword_5d4594_1200804()) {
-			noxSetUseMapFrame(int(mframe))
+		if mapFrame := uint32(useMap.T); mapFrame > uint32(legacy.MapChangeFrame_6F9838()) {
+			noxSetUseMapFrame(int(mapFrame))
 			c.nox_xxx_gameClearAll_467DF0(true)
-			c.srv.nox_xxx_gameSetMapPath_409D70(p.MapName.Value)
-			nox_xxx_mapSetCrcMB_409B10(p.CRC)
+			c.srv.nox_xxx_gameSetMapPath_409D70(useMap.MapName.Value)
+			setCurrentMapCRC_409B10(useMap.CRC)
 			if !noxflags.HasGame(noxflags.GameHost) {
 				noxflags.UnsetGame(noxflags.GameFlag4)
 				if legacy.Get_dword_5d4594_2650652() != 0 {
 					legacy.Sub_41D6C0()
 				}
 			}
-			noxflags.SetGame(noxflags.GameFlag24)
-			legacy.Set_dword_5d4594_1200804(c.srv.Frame())
+			noxflags.SetGame(noxflags.GameMapChangePending)
+			legacy.SetMapChangeFrame_6F9838(c.srv.Frame())
 			nox_xxx_gameSetCliConnected(false)
 			legacy.Sub_49C7A0()
 			legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
 			sub_44A400()
 		}
-		return 1 + n
+		return 1 + read
 	case netmsg.MSG_JOIN_DATA:
 		var p noxnet.MsgJoinData
 		n, err := p.Decode(data[1:])
@@ -206,7 +206,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		if !noxflags.HasGame(noxflags.GameHost) {
 			legacy.Sub_57B920(memmap.PtrOff(0x5D4594, 1198020))
 		}
-		legacy.Set_dword_5d4594_1200804(0)
+		legacy.SetMapChangeFrame_6F9838(0)
 		noxPerfmon.latePackets = 0
 		*memmap.PtrUint32(0x85B3FC, 120) = 0
 		noxPerfmon.ping = 0

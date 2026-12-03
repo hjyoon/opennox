@@ -35,7 +35,7 @@ func (c *Client) clientDraw() bool { return true }
 
 func (c *Client) drawAndPresent() {}
 
-func (c *Client) map_download_start() {}
+func (c *Client) startMapDownload() {}
 
 func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 	return true, nil

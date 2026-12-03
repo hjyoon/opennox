@@ -244,7 +244,7 @@ func (c *Client) dialogEvents(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEven
 	if ekey.Pressed {
 		clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
 		c.mapsend.abortAndClose(memmap.String(0x5D4594, 1522936))
-		noxflags.UnsetGame(noxflags.GameFlag21 | noxflags.GameFlag24)
+		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 	}
 	return gui.RawEventResp(1)
 }
@@ -258,7 +258,7 @@ func (c *Client) dialogProc(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventR
 			return nil
 		}
 		c.mapsend.abortAndClose(memmap.String(0x5D4594, 1522940))
-		noxflags.UnsetGame(noxflags.GameFlag21 | noxflags.GameFlag24)
+		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 		return gui.RawEventResp(1)
 	}
 	return nil

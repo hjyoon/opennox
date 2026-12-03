@@ -46,7 +46,7 @@ func (c *Client) drawAndPresent() {
 	}
 }
 
-func (c *Client) map_download_start() {
+func (c *Client) startMapDownload() {
 	c.nox_xxx_gameClearAll_467DF0(true)
 	c.ShowMapDownload()
 	c.mapsend.setDownloading(true)
@@ -58,7 +58,7 @@ func (c *Client) map_download_start() {
 
 func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 	if !c.mapsend.Downloading() {
-		if c.map_download_finish() == 0 {
+		if c.finishMapDownload() == 0 {
 			return true, errors.New("map download failed")
 		}
 		return true, nil
@@ -124,7 +124,7 @@ func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 			}
 			c.mapsend.setDownloadOK(true)
 			c.mapsend.setProgress(100)
-			if c.map_download_finish() == 0 {
+			if c.finishMapDownload() == 0 {
 				return true, errors.New("map download failed")
 			}
 			return true, nil
@@ -132,7 +132,7 @@ func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 		}
 	}
 	if !c.mapsend.Downloading() {
-		if c.map_download_finish() == 0 {
+		if c.finishMapDownload() == 0 {
 			return true, errors.New("map download failed")
 		}
 		return true, nil
@@ -143,7 +143,7 @@ func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 	c.copyPixBuffer()
 
 	if !c.mapsend.Downloading() {
-		if c.map_download_finish() == 0 {
+		if c.finishMapDownload() == 0 {
 			return true, errors.New("map download failed")
 		}
 		return true, nil

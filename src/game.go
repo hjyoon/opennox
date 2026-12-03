@@ -577,7 +577,7 @@ func initGameSession435CC0() error {
 	}
 	legacy.Sub_4958F0()
 	nox_xxx_gameSetCliConnected(false)
-	noxflags.SetGame(noxflags.GameFlag24)
+	noxflags.SetGame(noxflags.GameMapChangePending)
 	if noxflags.HasGame(noxflags.GameHost) {
 		if !isDedicatedServer {
 			legacy.Nox_xxx_netPlayerIncomingServ_4DDF60(server.HostPlayerIndex)
@@ -970,7 +970,7 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_C() bool {
 		nox_xxx_setContinueMenuOrHost_43DDD0(0)
 		return false
 	}
-	crc := nox_xxx_mapCrcGetMB_409B00()
+	crc := currentMapCRC_409B00()
 	s.nox_xxx_netUseMap_4DEE00(mname+".map", crc)
 	if false {
 		legacy.Sub_416690()

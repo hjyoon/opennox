@@ -9,8 +9,8 @@ import (
 )
 
 var (
-	engine       EngineFlag
-	engineByName = make(map[string]EngineFlag)
+	engineFlags_85B7A0 EngineFlag
+	engineByName       = make(map[string]EngineFlag)
 )
 
 func init() {
@@ -314,33 +314,33 @@ func (f EngineFlag) HasAll(f2 EngineFlag) bool {
 
 // GetEngine returns all engine flags.
 func GetEngine() EngineFlag {
-	return engine
+	return engineFlags_85B7A0
 }
 
 // ResetEngine resets all engine flags.
 func ResetEngine() {
-	engine = 0
+	engineFlags_85B7A0 = 0
 }
 
 // HasEngine check if one of the engine flags is set.
 func HasEngine(f EngineFlag) bool {
-	return engine.Has(f)
+	return engineFlags_85B7A0.Has(f)
 }
 
 // SetEngine sets one or more engine flags.
 func SetEngine(f EngineFlag) {
-	if engine&f == f {
+	if engineFlags_85B7A0&f == f {
 		return // already set
 	}
-	engine |= f
+	engineFlags_85B7A0 |= f
 }
 
 // UnsetEngine resets one or more engine flags.
 func UnsetEngine(f EngineFlag) {
-	if engine&f == 0 {
+	if engineFlags_85B7A0&f == 0 {
 		return // already unset
 	}
-	engine &= ^f
+	engineFlags_85B7A0 &= ^f
 }
 
 // ToggleEngine toggles one or more engine flags.

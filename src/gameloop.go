@@ -453,7 +453,7 @@ mainloop:
 				goto MAINLOOP_EXIT
 			}
 		} else {
-			if err := nox_xxx_gameChangeMap_43DEB0(); err != nil {
+			if err := changeClientMap_43DEB0(); err != nil {
 				if err != nil && err != ErrMapDownload {
 					gameLog.Println("change game map:", err)
 				}
@@ -636,7 +636,7 @@ func mainloopReset() error {
 	}
 	noxflags.UnsetGame(noxflags.GameFlag29)
 	noxflags.UnsetGame(noxflags.GameModeMask | noxflags.GameFlag15 | noxflags.GameFlag16)
-	noxflags.UnsetGame(noxflags.GameFlag24 | noxflags.GameFlag21)
+	noxflags.UnsetGame(noxflags.GameMapChangePending | noxflags.GameMapDownloadPending)
 	noxAudioServeT(300)
 	legacy.Sub_43D990()
 	nox_xxx_replayWriteFrame_4D39B0()
@@ -887,7 +887,7 @@ func CONNECT_RESULT_FAIL(err error) {
 			log.Printf("CONNECT_RESULT_FAIL exit (%s -> %s)\n", caller(1), caller(2))
 		}()
 	}
-	noxflags.UnsetGame(noxflags.GameFlag21)
+	noxflags.UnsetGame(noxflags.GameMapDownloadPending)
 	mainloopConnectResultOK = false
 	if noxflags.HasGame(noxflags.GameHost) {
 		noxServer.nox_xxx_servEndSession_4D3200()
@@ -958,7 +958,7 @@ func CONNECT_RESULT_OK() error {
 	if !noxflags.HasGame(noxflags.GameClient) {
 		noxClient.SetDrawFunc(nil)
 	} else {
-		if !noxflags.HasGame(noxflags.GameFlag21) {
+		if !noxflags.HasGame(noxflags.GameMapDownloadPending) {
 			if mode := noxClient.videoGetGameMode(); mode.X == 0 || mode.Y == 0 {
 				mode.X = noxDefaultWidth
 				mode.Y = noxDefaultHeight
@@ -993,7 +993,7 @@ func mainloopMaybeSwitchMapXXX() {
 	if legacy.Nox_server_gameDoSwitchMap_40A680() != 0 {
 		legacy.Nox_xxx_netGameSettings_4DEF00()
 		legacy.Nox_server_gameUnsetMapLoad_40A690()
-	} else if legacy.Sub_459D60() != 0 && !noxflags.HasGame(noxflags.GameFlag24|noxflags.GameFlag21) {
+	} else if legacy.Sub_459D60() != 0 && !noxflags.HasGame(noxflags.GameMapChangePending|noxflags.GameMapDownloadPending) {
 		if legacy.Sub_459DA0() != 0 {
 			legacy.Sub_4DF020()
 		}
@@ -1139,7 +1139,7 @@ func (s *Server) nox_xxx_gameSetMapPath_409D70(path string) {
 	legacy.Nox_xxx_gameSetMapPath_409D70(path)
 }
 
-func (c *Client) map_download_finish() int {
+func (c *Client) finishMapDownload() int {
 	c.mapsend.CloseDialog()
 	if c.mapsend.downloadOK {
 		if mode := c.videoGetGameMode(); mode.X == 0 || mode.Y == 0 {
@@ -1150,7 +1150,7 @@ func (c *Client) map_download_finish() int {
 	}
 
 	if !c.mapsend.downloadOK {
-		noxflags.UnsetGame(noxflags.GameFlag21 | noxflags.GameFlag24)
+		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 		return 0
 	}
 	legacy.Nox_xxx_gui_43E1A0(0)
@@ -1161,7 +1161,7 @@ func (c *Client) map_download_finish() int {
 	}
 	fname := remoteMapFilename(noxServer.nox_server_currentMapGetFilename_409B30())
 	path := remoteMapPath(fname)
-	crc := nox_xxx_mapCrcGetMB_409B00()
+	crc := currentMapCRC_409B00()
 	var err error
 	if fname == "" {
 		err = errors.New("empty remote map name")
@@ -1175,7 +1175,7 @@ func (c *Client) map_download_finish() int {
 	}
 	if err != nil {
 		gameLog.Println("read downloaded map:", err)
-		noxflags.UnsetGame(noxflags.GameFlag21 | noxflags.GameFlag24)
+		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 		c.Nox_xxx_spriteLoadError_4356E0()
 		return 0
 	}
@@ -1186,8 +1186,8 @@ func (c *Client) map_download_finish() int {
 	}
 	nox_xxx_gameSetCliConnected(true)
 
-	if noxflags.HasGame(noxflags.GameFlag21 | noxflags.GameFlag24) {
-		noxflags.UnsetGame(noxflags.GameFlag21 | noxflags.GameFlag24)
+	if noxflags.HasGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending) {
+		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 	}
 	return 1
 }
@@ -1226,9 +1226,9 @@ var (
 	ErrMapDownload = errors.New("map download started")
 )
 
-func nox_xxx_gameChangeMap_43DEB0() error {
+func changeClientMap_43DEB0() error {
 	c := noxClient
-	if noxflags.HasGame(noxflags.GameFlag24) {
+	if noxflags.HasGame(noxflags.GameMapChangePending) {
 		c.Nox_client_setCursorType(gui.CursorBusy)
 
 		mapName := ""
@@ -1238,7 +1238,7 @@ func nox_xxx_gameChangeMap_43DEB0() error {
 			mapName = c.srv.nox_server_currentMapGetFilename_409B30()
 		}
 		gameLog.Printf("nox_xxx_gameChangeMap_43DEB0: %q", mapName)
-		crc := nox_xxx_mapCrcGetMB_409B00()
+		expectedCRC := currentMapCRC_409B00()
 		mapPath := mapName
 		remote := !gameIsNotMultiplayer && !noxflags.HasGame(noxflags.GameHost)
 		if remote {
@@ -1248,29 +1248,29 @@ func nox_xxx_gameChangeMap_43DEB0() error {
 			}
 			mapPath = remoteMapPath(filename)
 		}
-		v3 := legacy.Nox_xxx_mapValidateMB_4CF470(mapPath, crc)
+		mapStatus := legacy.Nox_xxx_mapValidateMB_4CF470(mapPath, expectedCRC)
 		if remote {
 			// A zero CRC leaves the version unspecified, so require a readable map header.
-			if crc == 0 && checkMapFileCRC(mapPath, crc) != nil {
-				v3 = 0
+			if expectedCRC == 0 && checkMapFileCRC(mapPath, expectedCRC) != nil {
+				mapStatus = 0
 			}
-			if v3&6 != 6 {
-				if err := restoreMapFromNXZ(mapPath, crc); err == nil {
-					v3 |= 6
+			if mapStatus&6 != 6 {
+				if err := restoreMapFromNXZ(mapPath, expectedCRC); err == nil {
+					mapStatus |= 6
 					gameLog.Printf("restored cached map: %q", mapName)
 				} else if !errors.Is(err, os.ErrNotExist) {
 					gameLog.Println("restore cached map:", err)
 				}
 			}
 		}
-		if v3&0x2 == 0 {
+		if mapStatus&0x2 == 0 {
 			gameLog.Printf("nox_xxx_mapValidateMB_4CF470: invalid or missing map file: %q", mapName)
 		}
-		if v3&0x4 == 0 {
-			gameLog.Printf("nox_xxx_mapValidateMB_4CF470: CRC check failed: %q (expected: 0x%x)", mapName, crc)
+		if mapStatus&0x4 == 0 {
+			gameLog.Printf("nox_xxx_mapValidateMB_4CF470: CRC check failed: %q (expected: 0x%x)", mapName, expectedCRC)
 		}
-		gameLog.Println("nox_xxx_mapValidateMB_4CF470:", uint32(v3))
-		if v3&2 != 0 && v3&4 != 0 {
+		gameLog.Println("nox_xxx_mapValidateMB_4CF470:", uint32(mapStatus))
+		if mapStatus&2 != 0 && mapStatus&4 != 0 {
 			noxAudioServeT(500)
 			if err := nox_xxx_mapCliReadAll_4AC2B0(mapPath); err != nil {
 				err = fmt.Errorf("change map failed: %w", err)
@@ -1286,11 +1286,11 @@ func nox_xxx_gameChangeMap_43DEB0() error {
 			}
 			nox_xxx_gameSetCliConnected(true)
 			if memmap.Int32(0x973F18, 3800) < 0 {
-				v7 := c.Strings().GetStringInFile("cdecode.c:EnterChat", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
-				nox_xxx_printCentered_445490(v7)
-				v14 := c.ctrl.Sub_42E8E0_go(8, 1)
-				v8 := c.Strings().GetStringInFile("cdecode.c:KeyToChat", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
-				nox_xxx_printCentered_445490(fmt.Sprintf(v8, v14))
+				enteredChatMessage := c.Strings().GetStringInFile("cdecode.c:EnterChat", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
+				nox_xxx_printCentered_445490(enteredChatMessage)
+				chatKey := c.ctrl.Sub_42E8E0_go(8, 1)
+				chatKeyFormat := c.Strings().GetStringInFile("cdecode.c:KeyToChat", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
+				nox_xxx_printCentered_445490(fmt.Sprintf(chatKeyFormat, chatKey))
 			}
 			if !noxflags.HasEngine(noxflags.EngineNoRendering) {
 				c.Log.Info("fade due to map change")
@@ -1298,17 +1298,17 @@ func nox_xxx_gameChangeMap_43DEB0() error {
 				c.r.FadeClearScreen(true, color.Black)
 			}
 		} else if !noxflags.HasGame(noxflags.GameHost) {
-			if v3&1 == 0 || v3&4 != 0 {
-				noxflags.SetGame(noxflags.GameFlag21)
+			if mapStatus&1 == 0 || mapStatus&4 != 0 {
+				noxflags.SetGame(noxflags.GameMapDownloadPending)
 			} else {
-				noxflags.UnsetGame(noxflags.GameFlag21 | noxflags.GameFlag24)
+				noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 				sub_477530(true)
 				legacy.Nox_xxx_gui_43E1A0(1)
-				v12 := c.Strings().GetStringInFile("OverwriteReadOnly", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
-				v10 := c.Strings().GetStringInFile("Warning", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
-				NewDialogWindow(nil, v10, v12, 24, func() {
+				overwriteMessage := c.Strings().GetStringInFile("OverwriteReadOnly", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
+				warningTitle := c.Strings().GetStringInFile("Warning", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
+				NewDialogWindow(nil, warningTitle, overwriteMessage, 24, func() {
 					sub_477530(false)
-					noxflags.SetGame(noxflags.GameFlag21)
+					noxflags.SetGame(noxflags.GameMapDownloadPending)
 					sub_44A400()
 				}, func() {
 					sub_477530(false)
@@ -1327,12 +1327,12 @@ func nox_xxx_gameChangeMap_43DEB0() error {
 			}
 		}
 	}
-	if noxflags.HasGame(noxflags.GameFlag21) {
-		c.map_download_start()
+	if noxflags.HasGame(noxflags.GameMapDownloadPending) {
+		c.startMapDownload()
 		return ErrMapDownload
 	}
-	if noxflags.HasGame(noxflags.GameFlag21 | noxflags.GameFlag24) {
-		noxflags.UnsetGame(noxflags.GameFlag21 | noxflags.GameFlag24)
+	if noxflags.HasGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending) {
+		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 	}
 	return nil
 }

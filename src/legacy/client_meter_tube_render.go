@@ -111,7 +111,7 @@ func drawClientFloatingMeter(win *gui.Window, _ *gui.WindowData) int {
 	index := uintptr(win.WidgetData)
 	meter := &clientTubeMeters[index]
 	if Nox_xxx_clientIsObserver_4372E0() != 0 || Get_nox_gameDisableMapDraw_5d4594_2650672() != 0 ||
-		noxflags.HasGame(noxflags.GameFlag21|noxflags.GameFlag24) {
+		noxflags.HasGame(noxflags.GameMapDownloadPending|noxflags.GameMapChangePending) {
 		return 1
 	}
 	renderer := GetClient().R2()

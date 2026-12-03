@@ -16,7 +16,7 @@ import (
 
 func serverOptionMapRowColor(lookup *ifs.PathLookup, name string, mode uint16) uintptr {
 	var standard server.Settings2
-	alloc.StrCopy(standard.Field0[:], name)
+	standard.SetMapName(name)
 	user := standard
 	readMapRuleDefaultsWith(lookup.Open, &standard, nil, nil, ruleSourceMap, mode)
 	readMapRuleDefaultsWith(lookup.Open, &user, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser, mode)
@@ -75,7 +75,7 @@ func updateServerOptionMapList(mode int32, current *byte, apply bool) {
 	if int(selected) >= 0 {
 		name = readServerOptionMapName((*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(list, 16406, selected, 0))))
 	}
-	alloc.StrCopy(settings.Field0[:9], name)
+	settings.SetMapName(name)
 	readMapRuleDefaultsWith(lookup.Open, settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, uint16(mode))
 	applyServerOptionLabels(settings)
 }
@@ -98,8 +98,8 @@ func applyServerOptionLabels(settings *server.Settings2) int32 {
 	}
 	title := loadLocalizedString(labelKey, serverOptionsStringsFile)
 	copyLegacyWide(serverOptionChildren.lessonLimit.DrawData().TextUTF16(), title)
-	updateServerSettingsLabels(&settings.Field0[0])
-	setServerOptionName(&settings.Field0[9])
+	updateServerSettingsLabels(alloc.InternCString(settings.MapName()))
+	setServerOptionName(&settings.Field0[server.SettingsMapNameSize])
 	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(serverOptionsIndividualLadder|serverOptionsClanLadder) {
 		serverOptionChildren.mapPanel.SetEnabled(settings.Field57 == 0)
 		serverOptionChildren.pane10197.SetEnabled(settings.Field57 == 0)

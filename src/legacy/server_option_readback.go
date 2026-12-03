@@ -57,7 +57,7 @@ func game2ServerApply459AA0(output unsafe.Pointer) int32 {
 	defer free()
 	name := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionsNameEntry, 16413, 0, 0)))
 	copyLegacyCString(narrow, name)
-	nameBytes := unsafe.Slice((*byte)(unsafe.Add(output, 9)), 15)
+	nameBytes := unsafe.Slice((*byte)(unsafe.Add(output, server.SettingsMapNameSize)), 15)
 	count := copy(nameBytes, narrow[:alloc.StrLenS(narrow)])
 	clear(nameBytes[count:])
 	*(*uint16)(unsafe.Add(output, 52)) = readServerOptionMode()
@@ -83,8 +83,8 @@ func game2ServerApply459AA0(output unsafe.Pointer) int32 {
 	copyLegacyCString(narrow, text)
 	tokens := legacyByteTokens{next: &narrow[0]}
 	if token := tokens.take("\t"); token != nil {
-		length := alloc.StrLen(token) + 1
-		copy(unsafe.Slice((*byte)(output), length), unsafe.Slice(token, length))
+		mapName := (*[server.SettingsMapNameSize]byte)(output)
+		alloc.StrCopyP(mapName[:], token)
 	} else {
 		*(*byte)(output) = 0
 	}

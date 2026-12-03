@@ -36,7 +36,7 @@ func resetSelectedServerRules() int32 {
 	serverOptionEvent(serverOptionChildren.mapList, 16402, row, 0)
 	serverOptionText(serverOptionChildren.mapList, 16397, unsafe.Pointer(&text[0]), ^uintptr(0))
 	serverOptionEvent(serverOptionChildren.mapList, 16403, row, 0)
-	removeMapRuleFile(alloc.GoString(&settings.Field0[0]), "user.rul")
+	removeMapRuleFile(settings.MapName(), "user.rul")
 	readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceInternet, settings.Field52)
 	applyServerOptionLabels(settings)
 	Sub_459D50(1)
@@ -65,7 +65,7 @@ func changeServerOptionList(win *gui.Window, row uintptr) {
 		}
 		name := readServerOptionMapName(serverOptionListRow(win, row))
 		settings := (*server.Settings2)(sub4165B0Native())
-		alloc.StrCopy(settings.Field0[:9], name)
+		settings.SetMapName(name)
 		readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, settings.Field52)
 		applyServerOptionLabels(settings)
 		Sub_459D50(1)
@@ -125,8 +125,8 @@ func changeServerOptionField(eventArg, id uintptr) int32 {
 	switch id {
 	case 10101:
 		win.DrawData().TextColorVal = noxcolor.RGB5551Color(230, 165, 65).Color32()
-		alloc.StrCopy(settings.Field0[9:], name)
-		headSettingsSetName409470(unsafe.Pointer(&settings.Field0[9]))
+		alloc.StrCopy(settings.Field0[server.SettingsMapNameSize:], name)
+		headSettingsSetName409470(unsafe.Pointer(&settings.Field0[server.SettingsMapNameSize]))
 	case 10134:
 		value, _ := server.ParseCRTDecimal32(name)
 		settings.Field54 = uint16(max(value, 0))

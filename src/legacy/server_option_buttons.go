@@ -111,7 +111,7 @@ func refreshServerOptionsFromLive() int32 {
 	}
 	applyServerOptionLabels(settings)
 	refreshOpenAdvancedServerOptions(settings)
-	updateServerOptionMapList(int32(settings.Field52), &settings.Field0[0], false)
+	updateServerOptionMapList(int32(settings.Field52), alloc.InternCString(settings.MapName()), false)
 	applyServerOptionLimits(settings)
 	name := serverOptionModeTitle(noxflags.GameFlag(settings.Field52))
 	return int32(serverOptionText(serverOptionChild(serverWindows.options, 10119), 16385, unsafe.Pointer(name), 0))

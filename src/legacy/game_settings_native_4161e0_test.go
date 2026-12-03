@@ -258,13 +258,13 @@ func gameSettingsRunInput4161E0(t *testing.T, backend string, in gameSettingsInp
 	if e != nil || len(after) != 512 {
 		t.Fatal("old-C AFTER512")
 	}
-	// Preserve the bytes after the map terminator as GAME.EXE does at
-	// 0x4163FC. The recorded old C writes padding over those bytes.
+	// These fixture map names use all nine bytes. The old C wrote into the
+	// server name when copying the map name and its terminator or padding.
 	switch in.Name {
 	case "all_changes":
-		copy(after[90:92], "er")
+		copy(after[89:92], "ser")
 	case "two_string_replies_and_overlap":
-		after[91] = 'p'
+		copy(after[89:92], "cop")
 	}
 	if !bytes.Equal(window, after) || binary.LittleEndian.Uint32(db[16:20]) != want.Dirty || !reflect.DeepEqual(trace, want.Trace) {
 		t.Fatalf("old-C full-window/dirty/service order mismatch\ntrace %v\nwant %v", trace, want.Trace)

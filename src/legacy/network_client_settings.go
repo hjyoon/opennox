@@ -10,6 +10,8 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const clientSettingsRecordSize = 58
@@ -45,11 +47,7 @@ func clientGameSettingsPacket(data []byte) {
 	settings[56] = data[19]
 	if int8(data[9]) >= 0 {
 		copy(settings[52:54], data[9:11])
-		name := Nox_xxx_mapGetMapName_409B40()
-		end := copy(settings, name)
-		if end < len(settings) {
-			settings[end] = 0
-		}
+		alloc.StrCopy(settings[:server.SettingsMapNameSize], Nox_xxx_mapGetMapName_409B40())
 	}
 	if !noxflags.HasGame(noxflags.GameModeCTF) {
 		hideCTFHUD455C10()
@@ -82,8 +80,9 @@ func clientGameSettings2Packet(data []byte) {
 	if end := bytes.IndexByte(name, 0); end >= 0 {
 		name = name[:end]
 	}
-	clear(settings[9:24])
-	copy(settings[9:24], name)
+	serverName := settings[server.SettingsMapNameSize:24]
+	clear(serverName)
+	copy(serverName, name)
 
 	snapshot := unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 1200708)), clientSettingsRecordSize)
 	if !bytes.Equal(snapshot[24:52], data[17:45]) {

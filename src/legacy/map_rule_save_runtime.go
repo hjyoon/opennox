@@ -23,7 +23,7 @@ func saveMapRules(filename string, settings *server.Settings2, rules *intrusiveL
 	if status := int8(mode); status < 0 {
 		return status
 	}
-	mapName := alloc.GoStringS(settings.Field0[:8])
+	mapName := settings.MapName()
 	file, err := ifs.Create("maps\\" + mapName + "\\" + filename)
 	if err != nil {
 		return 0

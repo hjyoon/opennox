@@ -36,7 +36,7 @@ func readMapRuleDefaultsWith(open func(string) (*os.File, error), settings *serv
 
 	selection := noxflags.GameFlag(mode) & noxflags.GameModeMask
 	if sources&(ruleSourceMap|ruleSourceUser) != 0 {
-		mapName := alloc.GoStringS(settings.Field0[:8])
+		mapName := settings.MapName()
 		prefix := "maps\\" + mapName + "\\"
 		userLoaded := false
 		if sources&ruleSourceUser != 0 {

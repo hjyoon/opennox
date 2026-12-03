@@ -219,7 +219,7 @@ func handleRuleListEvent(event int, control, arg uintptr) int {
 		Sub_459D50(1)
 	case 10175:
 		name := encodeRuleListFilename(title, 191624)
-		removeMapRuleFile(alloc.GoString(&settings.Field0[0]), name)
+		removeMapRuleFile(settings.MapName(), name)
 		ownedServerWindowEvent(s.list, 16398, uintptr(index), 0)
 	}
 	return 1

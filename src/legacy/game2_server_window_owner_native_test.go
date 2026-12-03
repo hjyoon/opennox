@@ -115,6 +115,7 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 	serverOptionsChildren.lessonLimit = input([]uint16{'1', '2', 0})
 	serverOptionsChildren.timeLimit = input([]uint16{0})
 	mapText := wideWord([]uint16{'c', 'a', 's', 't', 'l', 'e', '\t', 'x', 0})
+	nineByteMapText := wideWord([]uint16{'a', 'u', 'd', 'i', 't', 'm', 'a', 'p', 's', '\t', 'x', 0})
 	noToken := wideWord([]uint16{'\t', '\t', 0})
 
 	var selection, textCalls, requested uintptr
@@ -147,6 +148,7 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 				{"missing", 0xffffffff, mapText, -1, ""},
 				{"minimum", 0x80000000, mapText, -2147483648, ""},
 				{"selected", 4, mapText, 0, "castle"},
+				{"nine-byte map", 4, nineByteMapText, 0, "auditmaps"},
 				{"empty token", 0, noToken, 0, ""},
 			} {
 				t.Run(tc.name, func(t *testing.T) {

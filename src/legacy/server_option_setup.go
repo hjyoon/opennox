@@ -48,7 +48,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 		if noxflags.HasGame(noxflags.GameModeChat) {
 			source := (*server.Settings2)(cliGamedataNative416590(1))
 			mode := source.Field52 & 0x17f0
-			updateServerOptionMapList(int32(mode), &source.Field0[0], true)
+			updateServerOptionMapList(int32(mode), alloc.InternCString(source.MapName()), true)
 			data = (*server.Settings2)(sub4165B0Native())
 			data.Field52 = mode | (data.Field52 & 0xe80f)
 			if sub40A740Native() != 0 {
@@ -65,11 +65,11 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 				enableServerOptionRange(pane, 10330, 10333, false)
 			}
 			data = input
-			updateServerOptionMapList(int32(data.Field52), &data.Field0[0], false)
+			updateServerOptionMapList(int32(data.Field52), alloc.InternCString(data.MapName()), false)
 		}
 		serverOptionIntText(serverOptionChildren.lessonLimit, int32(uint16(headSettingsGamedata409470(int16(data.Field52)))), 0)
 		serverOptionIntText(serverOptionChildren.timeLimit, int32(sub40A180Native(int16(data.Field52))), 0)
-		updateServerSettingsLabels(&data.Field0[0])
+		updateServerSettingsLabels(alloc.InternCString(data.MapName()))
 	} else {
 		serverOptionChild(root, 10161).SetEnabled(false)
 		serverOptionChildren.pane10153.SetEnabled(false)
@@ -78,7 +78,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 		enableServerOptionRange(serverOptionChildren.pane10197, 10134, 10135, false)
 		serverOptionChild(root, 10141).Hide()
 		data = input
-		updateServerOptionMapList(int32(data.Field52), &data.Field0[0], false)
+		updateServerOptionMapList(int32(data.Field52), alloc.InternCString(data.MapName()), false)
 		applyServerOptionLimits(data)
 	}
 	if noxflags.HasGamePlay(2) {

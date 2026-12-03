@@ -6,6 +6,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const gameSettingsRecordOffset4161E0 = uintptr(371380)
@@ -176,21 +177,20 @@ func sub4161E0Native() int32 {
 		gameSettingsPutByte4161E0(371436, byte(gameSettingsServiceWord4161E0(gameSettingsModeByte4161E0, int32(int16(gameSettingsWord4161E0(371432))))))
 		gameSettingsMark4161E0()
 	}
-	var server [16]byte
-	gameSettingsStrncpy4161E0(unsafe.Pointer(&server[0]), gameSettingsAddress4161E0(371389), 15)
-	server[15] = 0
-	if !gameSettingsStrncmp4161E0(unsafe.Pointer(&server[0]), gameSettingsServiceString4161E0(gameSettingsServerName4161E0), 15) {
+	var serverName [16]byte
+	gameSettingsStrncpy4161E0(unsafe.Pointer(&serverName[0]), gameSettingsAddress4161E0(371389), 15)
+	serverName[15] = 0
+	if !gameSettingsStrncmp4161E0(unsafe.Pointer(&serverName[0]), gameSettingsServiceString4161E0(gameSettingsServerName4161E0), 15) {
 		p := gameSettingsServiceString4161E0(gameSettingsServerName4161E0)
 		gameSettingsStrncpy4161E0(gameSettingsAddress4161E0(371389), p, 15)
 		gameSettingsMark4161E0()
 	}
-	var mapname [12]byte
-	mapField := (*[12]byte)(gameSettingsAddress4161E0(gameSettingsRecordOffset4161E0))
+	var mapname [server.SettingsMapNameSize]byte
+	mapField := (*[server.SettingsMapNameSize]byte)(gameSettingsAddress4161E0(gameSettingsRecordOffset4161E0))
 	gameSettingsStrncpy4161E0(unsafe.Pointer(&mapname[0]), unsafe.Pointer(mapField), len(mapname))
-	if !gameSettingsStrncmp4161E0(unsafe.Pointer(&mapname[0]), gameSettingsServiceString4161E0(gameSettingsMapName4161E0), 12) {
+	if !gameSettingsStrncmp4161E0(unsafe.Pointer(&mapname[0]), gameSettingsServiceString4161E0(gameSettingsMapName4161E0), len(mapname)) {
 		p := (*byte)(gameSettingsServiceString4161E0(gameSettingsMapName4161E0))
-		// GAME.EXE stops writing at the map name's terminator. Padding the
-		// remaining bytes would clear the server name starting at offset 9.
+		// OpenNox map names can fill all nine bytes before the server name.
 		alloc.StrCopyP(mapField[:], p)
 		gameSettingsMark4161E0()
 	}

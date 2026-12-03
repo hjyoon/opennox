@@ -1,13 +1,19 @@
 package server
 
-import "unsafe"
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
 
 type Settings3 struct {
 	Vals [5]uint32 // 0, 0
 }
 
+const SettingsMapNameSize = 9
+
 type Settings2 struct {
-	Field0  [24]byte  // 0, 0
+	Field0  [24]byte  // 0, 0. Map name followed by server name.
 	Field24 Settings3 // 6, 24
 	Field44 [4]byte   // 11, 44
 	Field48 uint32    // 12, 48
@@ -15,6 +21,14 @@ type Settings2 struct {
 	Field54 uint16    // 13, 54
 	Field56 uint8     // 14, 56
 	Field57 uint8     // 14, 57
+}
+
+func (s *Settings2) MapName() string {
+	return alloc.GoStringS(s.Field0[:SettingsMapNameSize])
+}
+
+func (s *Settings2) SetMapName(name string) {
+	alloc.StrCopy(s.Field0[:SettingsMapNameSize], name)
 }
 
 type ServerFlags byte

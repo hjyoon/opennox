@@ -97,6 +97,8 @@ func (c *Client) setGameLanguage(language string) {
 	keybindTitles.byTitle = nil
 	keybindTitles.Unlock()
 	c.GUI.RefreshLocalizedText()
+	legacy.RefreshLocalizedBriefing()
+	legacy.Nox_xxx_j_inventoryNameSignInit_467460()
 	viper.Set(configGameLanguage, language)
 	writeConfigLater()
 	c.Log.Info("changed game language", "language", language)

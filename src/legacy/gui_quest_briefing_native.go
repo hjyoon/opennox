@@ -10,7 +10,7 @@ import "unsafe"
 
 //export sub_44E410
 func sub_44E410() *C.wchar2_t {
-	return (*C.wchar2_t)(unsafe.Pointer(loadBriefingResources()))
+	return (*C.wchar2_t)(unsafe.Pointer(loadBriefingResources(true)))
 }
 
 //export sub_44E8E0

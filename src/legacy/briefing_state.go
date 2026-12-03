@@ -13,6 +13,7 @@ type briefingStateNative struct {
 	previewFont                                    unsafe.Pointer
 	dialogPath                                     *byte
 	mode, readyForDialogEnd, active, dialogEnabled uint32
+	textSlot                                       uintptr
 }
 
 var briefingStorage = func() *briefingStateNative {
@@ -40,6 +41,7 @@ func closeClientBriefingScreen(deleteDrawable func(*client.Drawable) int32) int3
 		state.outer, state.panel = nil, nil
 	}
 	state.active = 0
+	state.textSlot = 0
 	state.previewFont = nil
 	slots := questPreviewSlots44E110()
 	var result int32

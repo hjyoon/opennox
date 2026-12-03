@@ -42,12 +42,17 @@ func loadBriefingTextVariant(key string, offset uintptr) *uint16 {
 	return text
 }
 
-func loadChapterBriefing(name string, offset uintptr) {
-	*memmap.PtrPtr(0x5D4594, offset) = loadBriefingImage(name)
+func loadChapterBriefing(name string, offset uintptr, sound uint32, loadArt bool) {
+	if loadArt {
+		*memmap.PtrPtr(0x5D4594, offset) = loadBriefingImage(name)
+	}
 	loadBriefingTextVariant("Briefing:"+name, offset+4)
+	if loadArt {
+		*memmap.PtrUint32(0x5D4594, offset+12) = sound
+	}
 }
 
-func loadBriefingResources() *uint16 {
+func loadBriefingResources(loadArt bool) *uint16 {
 	for chapter := 1; chapter <= 11; chapter++ {
 		for class := range 3 {
 			className := alloc.GoString((*byte)(*memmap.PtrPtr(0x587000, 122944+4*uintptr(class))))
@@ -59,14 +64,35 @@ func loadBriefingResources() *uint16 {
 				sound = [...]uint32{4, 2, 3}[class]
 			}
 			offset := 831300 + 32*uintptr(11*class+chapter-1)
-			loadChapterBriefing(fmt.Sprintf("%sChapterBegin%d", className, chapter), offset)
-			*memmap.PtrUint32(0x5D4594, offset+12) = sound
-			loadChapterBriefing(fmt.Sprintf("%sChapterLoss%d", className, chapter), offset+16)
-			*memmap.PtrUint32(0x5D4594, offset+28) = sound
+			loadChapterBriefing(fmt.Sprintf("%sChapterBegin%d", className, chapter), offset, sound, loadArt)
+			loadChapterBriefing(fmt.Sprintf("%sChapterLoss%d", className, chapter), offset+16, sound, loadArt)
 		}
 	}
-	*memmap.PtrPtr(0x5D4594, 831264) = loadBriefingImage("CreditsImage")
+	if loadArt {
+		*memmap.PtrPtr(0x5D4594, 831264) = loadBriefingImage("CreditsImage")
+	}
 	return loadBriefingTextVariant("Nox:Credits", 831268)
+}
+
+// RefreshLocalizedBriefing updates the cached chapters and the open campaign page.
+func RefreshLocalizedBriefing() {
+	state := briefingStorage
+	if state.panel == nil {
+		return
+	}
+	loadBriefingResources(false)
+	if state.active == 0 || state.textSlot == 0 {
+		return
+	}
+	textWin := legacyWindowChildByID(state.panel, 1010)
+	if textWin == nil || textWin.WidgetData == nil {
+		return
+	}
+	setBriefingText(textWin, *memmap.PtrPtr(0x5D4594, state.textSlot))
+	if state.mode != 255 {
+		state.dialogPath = (*byte)(*memmap.PtrPtr(0x5D4594, state.textSlot+4))
+	}
+	layoutClientBriefingText(textWin, state.mode == 255)
 }
 
 func briefingPosition() *float32 {
@@ -112,7 +138,7 @@ func createClientBriefing() *gui.Window {
 		panel.SetPos(pos)
 	})
 	setBriefingDraw(legacyWindowChildByID(panel, 1010))
-	loadBriefingResources()
+	loadBriefingResources(true)
 	return outer
 }
 
@@ -225,10 +251,26 @@ func setBriefingText(win *gui.Window, text unsafe.Pointer) {
 	win.Func94(gui.AsWindowPointerEvent(0x4001, text, 0))
 }
 
+func layoutClientBriefingText(textWin *gui.Window, credits bool) {
+	text := (*gui.StaticTextData)(textWin.WidgetData).Text
+	renderer := GetClient().R2()
+	font := textWin.DrawData().Font()
+	textHeight := renderer.GetStringSizeWrapped(font, alloc.GoString16(text), 480).Y
+	textWin.SetSize(image.Pt(640, textHeight))
+	height := memmap.PtrInt32(0x5D4594, 831280)
+	if credits {
+		*height = -20 - int32(textHeight)
+	} else {
+		*height = (480 - int32(renderer.FontHeight(font)) - int32(textHeight)) / 2
+		*briefingPosition() = float32(*height)
+	}
+}
+
 func lockClientBriefing(screen, mode int32, flags byte) int32 {
 	player := Get_dword_8531A0_2576()
 	state := briefingStorage
 	state.active, state.readyForDialogEnd = 1, 1
+	state.textSlot = 0
 	*memmap.PtrUint32(0x5D4594, 832488) = 0
 	*memmap.PtrUint32(0x5D4594, 832472) = 0
 	legacyWords.dword_5d4594_831256 = 0
@@ -249,7 +291,8 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 	switch screen {
 	case 255:
 		windowFieldImage(panel, nil, 1)
-		setBriefingText(textWin, *memmap.PtrPtr(0x5D4594, 831268))
+		state.textSlot = 831268
+		setBriefingText(textWin, *memmap.PtrPtr(0x5D4594, state.textSlot))
 		textWin.Flags &^= 0x2000
 		state.dialogPath = nil
 		if path := Nox_xxx_GetEndgameDialog(); path != "" {
@@ -288,22 +331,14 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 			base = 831316
 		}
 		windowFieldImage(panel, *memmap.PtrPtr(0x5D4594, base+offset), 1)
-		setBriefingText(textWin, *memmap.PtrPtr(0x5D4594, base+4+offset))
-		state.dialogPath = (*byte)(*memmap.PtrPtr(0x5D4594, base+8+offset))
+		state.textSlot = base + 4 + offset
+		setBriefingText(textWin, *memmap.PtrPtr(0x5D4594, state.textSlot))
+		state.dialogPath = (*byte)(*memmap.PtrPtr(0x5D4594, state.textSlot+4))
 		sound = memmap.Uint32(0x5D4594, base+12+offset)
 	}
-	text := (*gui.StaticTextData)(textWin.WidgetData).Text
-	renderer := GetClient().R2()
-	font := textWin.DrawData().Font()
-	height := memmap.PtrInt32(0x5D4594, 831280)
-	*height = int32(renderer.GetStringSizeWrapped(font, alloc.GoString16(text), 480).Y)
-	textWin.SetSize(image.Pt(640, int(*height)))
+	layoutClientBriefingText(textWin, screen == 255)
 	if screen == 255 {
 		legacyAddressableWords.dword_5d4594_831276 = 1140457472
-		*height = -20 - *height
-	} else {
-		*height = (480 - int32(renderer.FontHeight(font)) - *height) / 2
-		*briefingPosition() = float32(*height)
 	}
 	sub_431290Native()
 	legacyWords.dword_5d4594_831224 = 0

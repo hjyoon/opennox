@@ -220,7 +220,7 @@ func clientInventoryUseFromCell(dragged *client.Drawable, column, row int32) {
 	case cell.alternate != 0:
 		setInventoryAlternate(nil)
 		cell.alternate = 0
-	case cell.field132 != 0:
+	case cell.equipped != 0:
 		sendInventoryItem(netmsg.MSG_TRY_DEQUIP, dragged)
 	default:
 		keyEquipInventoryItem(column, row)
@@ -288,7 +288,7 @@ func handleInventoryAlternatePointer(event int, packed uintptr) int32 {
 		return 1
 	case input.NOX_MOUSE_LEFT_UP:
 		if savedAlternateWeaponCell() != nil || inventoryAlternateHands.shieldSelected {
-			Nox_client_invAlterWeapon_4672C0()
+			SwapAlternateEquipment_4672C0()
 		}
 		return 1
 	case input.NOX_MOUSE_RIGHT_DOWN:
@@ -328,9 +328,9 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 					selectInventoryAlternateWeapon(cell, index)
 				}
 			} else if savedAlternateWeaponCell() != nil {
-				Nox_client_invAlterWeapon_4672C0()
+				SwapAlternateEquipment_4672C0()
 			} else {
-				inventorySwitchingWeapon = dragged
+				weaponAwaitingDequip_6D7BF0 = dragged
 				sendInventoryItem(netmsg.MSG_TRY_DEQUIP, dragged)
 			}
 		}
@@ -353,7 +353,7 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 	}
 	cell := saveInventoryCell(int(row), int(column))
 	if clientInventoryAmmo(dragged.TypeIDVal) == 2 {
-		if cell.field132 != 0 {
+		if cell.equipped != 0 {
 			placeInventoryDrawable(dragged, column, row)
 			return true
 		}

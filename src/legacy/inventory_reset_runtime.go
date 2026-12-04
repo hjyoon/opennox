@@ -44,7 +44,7 @@ func resetClientInventory() int32 {
 				GetClient().Nox_xxx_spriteDelete_45A4B0(cell.drawable)
 				cell.drawable = nil
 			}
-			cell.count, cell.field132, cell.alternate = 0, 0, 0
+			cell.count, cell.equipped, cell.alternate = 0, 0, 0
 		}
 	}
 	setInventoryDragged(nil)
@@ -56,8 +56,8 @@ func resetClientInventory() int32 {
 	inventoryAlternateHands.pending = nil
 	clientItemStorageNative.equippedItemCode = 0
 	clear(inventoryStateNativeHeads()[:])
-	inventorySwitchingWeapon = nil
-	legacyWords.dword_5d4594_1062496 = 0
+	weaponAwaitingDequip_6D7BF0 = nil
+	legacyWords.pendingReturnWeaponCode_6D7BF4 = 0
 	*memmap.PtrUint8(0x5D4594, 1062536) = 0
 	*memmap.PtrUint32(0x5D4594, 1062540) = 0
 	*memmap.PtrUint32(0x5D4594, 1062544) = 0

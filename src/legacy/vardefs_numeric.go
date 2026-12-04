@@ -23,7 +23,7 @@ var legacyWords = struct {
 	dword_5d4594_1049808                              legacyUint32
 	dword_5d4594_1049844                              legacyUint32
 	dword_5d4594_1049856                              legacyUint32
-	dword_5d4594_1062496                              legacyUint32
+	pendingReturnWeaponCode_6D7BF4                    legacyUint32
 	dword_5d4594_1062512                              legacyUint32
 	dword_5d4594_1062516                              legacyUint32
 	dword_5d4594_1062520                              legacyUint32

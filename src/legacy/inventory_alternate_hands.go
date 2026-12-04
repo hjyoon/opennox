@@ -70,7 +70,7 @@ func clearInventoryAlternateShield() {
 }
 
 func selectInventoryAlternateWeapon(cell *inventoryCell, index uint32) {
-	if inventoryAlternateHands.pending != nil || inventorySwitchingWeapon != nil {
+	if inventoryAlternateHands.pending != nil || weaponAwaitingDequip_6D7BF0 != nil {
 		return
 	}
 	if inventoryAlternateHands.shield == 0 || inventoryAlternateWeaponBlocksShield(cell.drawable) {
@@ -81,7 +81,7 @@ func selectInventoryAlternateWeapon(cell *inventoryCell, index uint32) {
 }
 
 func selectInventoryAlternateShield(code uint32) {
-	if inventoryAlternateHands.pending != nil || inventorySwitchingWeapon != nil {
+	if inventoryAlternateHands.pending != nil || weaponAwaitingDequip_6D7BF0 != nil {
 		return
 	}
 	if inventoryAlternateWeaponBlocksShield(inventoryAlternateWeaponDrawable()) {
@@ -105,7 +105,7 @@ func inventoryCurrentHandCodes() inventoryHandCodes {
 }
 
 func switchInventoryAlternateHands(current inventoryHandCodes, cell *inventoryCell) bool {
-	if inventoryAlternateHands.pending != nil || inventorySwitchingWeapon != nil {
+	if inventoryAlternateHands.pending != nil || weaponAwaitingDequip_6D7BF0 != nil {
 		return false
 	}
 	target := current

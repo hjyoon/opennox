@@ -7,5 +7,5 @@ import "C"
 
 //export nox_xxx_clientPickup_46C140
 func nox_xxx_clientPickup_46C140(drawable *C.nox_drawable) {
-	Nox_xxx_clientPickup_46C140(asDrawable(drawable))
+	RequestItemPickup_46C140(asDrawable(drawable))
 }

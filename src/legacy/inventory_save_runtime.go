@@ -17,7 +17,7 @@ const (
 type inventoryCell struct {
 	drawable  *client.Drawable
 	codes     [inventoryStackMax]uint32
-	field132  uint32
+	equipped  uint32 // PE32 offset 132.
 	alternate uint32
 	count     uint8
 	_         [3]byte

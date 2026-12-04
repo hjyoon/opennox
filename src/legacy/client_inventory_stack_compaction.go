@@ -21,7 +21,7 @@ func compactClientInventory() {
 		}
 		if j == len(ordered) {
 			for _, empty := range ordered[i:] {
-				empty.field132, empty.alternate = 0, 0
+				empty.equipped, empty.alternate = 0, 0
 			}
 			return
 		}
@@ -54,7 +54,7 @@ func compactClientInventory() {
 		if target.alternate != 0 {
 			storeForeignPointer(unsafe.Pointer(&clientItemStorageNative.secondarySelected), unsafe.Pointer(target))
 		}
-		source.count, source.drawable, source.field132 = 0, nil, 0
+		source.count, source.drawable, source.equipped = 0, nil, 0
 		i++
 	}
 }

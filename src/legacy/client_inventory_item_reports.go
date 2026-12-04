@@ -33,7 +33,7 @@ func setInventoryItemCharges(code uint32, current, maximum int32) *client.Drawab
 	item := cell.drawable
 	data := inventoryDrawableItemData(item)
 	data.Field_112_0, data.Field_112_2 = int16(current), int16(maximum)
-	if cell.field132 == 1 {
+	if cell.equipped == 1 {
 		setClientCharges(current, maximum)
 	}
 	return item

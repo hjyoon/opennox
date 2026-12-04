@@ -8,7 +8,8 @@ import (
 	"github.com/opennox/opennox/v1/common/ntype"
 )
 
-var inventorySwitchingWeapon *client.Drawable
+// GAME.EXE 00462508 pairs this drawable with the dequip report.
+var weaponAwaitingDequip_6D7BF0 *client.Drawable
 
 const clientAbilityTableOffset = 1047764
 
@@ -46,13 +47,13 @@ func inventoryEquippedWeapon(weapons uint32) *client.Drawable {
 	return nil
 }
 
-func Nox_client_invAlterWeapon_4672C0() {
-	local := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
-	if local == nil || memmap.Int32(0x5D4594, 1096672) != 0 || clientAbilityActive(1) {
+func SwapAlternateEquipment_4672C0() {
+	playerDrawable := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
+	if playerDrawable == nil || memmap.Int32(0x5D4594, 1096672) != 0 || clientAbilityActive(1) {
 		return
 	}
 	player := Get_dword_8531A0_2576()
-	if player == nil || local.AnimInd == 34 {
+	if player == nil || playerDrawable.AnimInd == 34 {
 		return
 	}
 	cursor := memmap.PtrT[ntype.Point32](0x5D4594, 1062572)
@@ -60,7 +61,7 @@ func Nox_client_invAlterWeapon_4672C0() {
 	if guiGeometryPointInRect4281F0(cursor, bounds) == 1 {
 		Nox_xxx_cursorSetDraggedItem_477690(nil)
 	}
-	cell := savedAlternateWeaponCell()
+	alternateCell := savedAlternateWeaponCell()
 	alternate := inventoryAlternateWeaponDrawable()
 	current := inventoryCurrentHandCodes()
 	quiver := alternate != nil && clientInventoryAmmo(alternate.TypeIDVal) == 2
@@ -68,14 +69,14 @@ func Nox_client_invAlterWeapon_4672C0() {
 	swapShield := current[inventoryShieldHand] != 0 && !quiver &&
 		(current[inventoryWeaponHand] != 0 || inventoryWeaponBlocksShield(alternate))
 	if inventoryAlternateHands.shieldSelected || inventoryAlternateHands.pending != nil || swapShield {
-		if switchInventoryAlternateHands(current, cell) {
+		if switchInventoryAlternateHands(current, alternateCell) {
 			Nox_xxx_clientPlaySoundSpecial_452D80(895, 100)
 		}
 		return
 	}
 
 	if alternate != nil {
-		if cell.codes[0] == current[inventoryWeaponHand] {
+		if alternateCell.codes[0] == current[inventoryWeaponHand] {
 			return
 		}
 		if quiver {
@@ -91,14 +92,14 @@ func Nox_client_invAlterWeapon_4672C0() {
 		return
 	}
 	if alternate != nil {
-		alternate.NetCode32 = cell.codes[0]
+		alternate.NetCode32 = alternateCell.codes[0]
 		sendInventoryItem(netmsg.MSG_TRY_EQUIP, alternate)
 		Nox_xxx_clientPlaySoundSpecial_452D80(895, 100)
 	}
 }
 
 func inventoryDequipForAlternate(equipped *client.Drawable) {
-	inventorySwitchingWeapon = equipped
+	weaponAwaitingDequip_6D7BF0 = equipped
 	sendInventoryItem(netmsg.MSG_TRY_DEQUIP, equipped)
 	Nox_xxx_clientPlaySoundSpecial_452D80(895, 100)
 }

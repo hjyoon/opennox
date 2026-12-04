@@ -48,7 +48,7 @@ func equippedWeaponMeterEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEv
 func handleEquippedWeaponMeter(event int) int32 {
 	switch event {
 	case 5:
-		Nox_client_invAlterWeapon_4672C0()
+		SwapAlternateEquipment_4672C0()
 		return 1
 	case 8, 12, 16:
 		return 0

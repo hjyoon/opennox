@@ -9,7 +9,7 @@ package legacy
 import "C"
 
 //export nox_client_invAlterWeapon_4672C0
-func nox_client_invAlterWeapon_4672C0() { Nox_client_invAlterWeapon_4672C0() }
+func nox_client_invAlterWeapon_4672C0() { SwapAlternateEquipment_4672C0() }
 
 //export sub_467980
 func sub_467980() C.int { return C.int(resetClientInventory()) }

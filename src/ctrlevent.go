@@ -517,7 +517,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_B() {
 			legacy.Nox_client_mapZoomOut_472500()
 			ce.Active = false
 		case player.CCNextWeapon:
-			legacy.Nox_client_invAlterWeapon_4672C0()
+			legacy.SwapAlternateEquipment_4672C0()
 			ce.Active = false
 		case player.CCQuickHealthPotion:
 			legacy.Nox_client_quickHealthPotion_472220()

@@ -63,7 +63,7 @@ func drawInventoryCurrentWeapon(win *gui.Window) int {
 		if item.DrawFuncPtr != nil {
 			item.CallDrawUnchecked(inventoryViewportNative())
 		}
-	} else if legacyWords.dword_5d4594_1062496 == 0 && inventorySwitchingWeapon == nil {
+	} else if legacyWords.pendingReturnWeaponCode_6D7BF4 == 0 && weaponAwaitingDequip_6D7BF0 == nil {
 		drawInventoryImage(GetClient().R2(), inventoryImageFist, x+21, y+50)
 	}
 	return 1
@@ -151,7 +151,7 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 	}
 	data.SetAlpha(0x80)
 	switch {
-	case cell.field132 != 0:
+	case cell.equipped != 0:
 		drawInventoryImage(render, inventoryImageEquipRing, x, y)
 	case cell.alternate != 0 || (inventoryAlternateHands.shield != 0 && slices.Contains(cell.codes[:cell.count], inventoryAlternateHands.shield)):
 		drawInventoryImage(render, inventoryImageQuickItemRing, x, y)

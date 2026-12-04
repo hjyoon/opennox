@@ -17,7 +17,7 @@ type alternateWeaponPickup struct {
 
 var pendingAlternateWeaponPickups = make(map[uint32]alternateWeaponPickup)
 
-func Nox_xxx_clientPickup_46C140(drawable *client.Drawable) {
+func RequestItemPickup_46C140(drawable *client.Drawable) {
 	gold := memmap.PtrT[[3]uint32](0x5D4594, 1064928)
 	if gold[0] == 0 {
 		things := &GetClient().Cli().Things

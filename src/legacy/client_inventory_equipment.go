@@ -112,8 +112,8 @@ func dequipClientInventoryCode(code uint32) int {
 	if source == nil {
 		return GetClient().Nox_xxx_spriteDelete_45A4B0(equipped)
 	}
-	source.field132 = 0
-	if inventorySwitchingWeapon != equipped {
+	source.equipped = 0
+	if weaponAwaitingDequip_6D7BF0 != equipped {
 		alternate := savedAlternateWeaponCell()
 		if clientInventoryAmmo(equipped.TypeIDVal)&0xc != 0 && alternate != nil &&
 			alternate.drawable != nil && clientInventoryAmmo(alternate.drawable.TypeIDVal) == 2 {
@@ -122,9 +122,9 @@ func dequipClientInventoryCode(code uint32) int {
 		}
 		return GetClient().Nox_xxx_spriteDelete_45A4B0(equipped)
 	}
-	inventorySwitchingWeapon = nil
+	weaponAwaitingDequip_6D7BF0 = nil
 	if alternate := savedAlternateWeaponCell(); alternate != nil && alternate.drawable != nil {
-		legacyWords.dword_5d4594_1062496 = legacyUint32(equipped.NetCode32)
+		legacyWords.pendingReturnWeaponCode_6D7BF4 = legacyUint32(equipped.NetCode32)
 		alternate.drawable.NetCode32 = alternate.codes[0]
 		sendInventoryItem(netmsg.MSG_TRY_EQUIP, alternate.drawable)
 	} else {
@@ -144,7 +144,7 @@ func dropClientInventoryCode(code uint32) {
 	if cell, index := findInventoryCode(code); cell != nil {
 		refresh := cell.drawable != nil && uint32(cell.drawable.ObjClass)&0x10 != 0
 		removeInventoryStackEntry(cell, uint32(index))
-		cell.field132 = 0
+		cell.equipped = 0
 		compactClientInventory()
 		if drawable := detachEquippedInventoryDrawable(code); drawable != nil {
 			GetClient().Nox_xxx_spriteDelete_45A4B0(drawable)
@@ -197,7 +197,7 @@ func equipClientInventoryCode(code uint32) {
 		clearInventoryAlternateShield()
 	}
 	if cell != nil {
-		cell.field132 = 1
+		cell.equipped = 1
 		if cell.alternate != 0 {
 			setInventoryAlternate(nil)
 			cell.alternate = 0
@@ -212,11 +212,11 @@ func equipClientInventoryCode(code uint32) {
 	if item := inventoryDrawableItemData(equipped); item.Field_112_0 >= 0 {
 		setClientCharges(int32(item.Field_112_0), int32(item.Field_112_2))
 	}
-	if code := legacyWords.dword_5d4594_1062496; code != 0 {
+	if code := legacyWords.pendingReturnWeaponCode_6D7BF4; code != 0 {
 		if alternate, _ := findInventoryCode(uint32(code)); alternate != nil {
 			alternate.alternate = 1
 			setInventoryAlternate(alternate)
-			legacyWords.dword_5d4594_1062496 = 0
+			legacyWords.pendingReturnWeaponCode_6D7BF4 = 0
 		}
 	}
 }

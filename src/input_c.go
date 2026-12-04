@@ -384,7 +384,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip bool, mouseStates []i
 				}
 				primaryButton := legacy.Nox_client_mousePriKey_430AF0()
 				if mouseStates[primaryButton] == legacy.Nox_xxx_cursor_430B00() {
-					legacy.Nox_xxx_clientPickup_46C140(sprite)
+					legacy.RequestItemPickup_46C140(sprite)
 					mouseStates[primaryButton] = 0
 				}
 			}

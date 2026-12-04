@@ -165,7 +165,7 @@ func selectPickedUpWeaponAndShield(code, typeID uint32) {
 	pickup, ok := pendingAlternateWeaponPickups[code]
 	delete(pendingAlternateWeaponPickups, code)
 	if !ok || pickup.typeID != typeID || !time.Now().Before(pickup.expires) ||
-		inventoryAlternateHands.pending != nil || inventorySwitchingWeapon != nil {
+		inventoryAlternateHands.pending != nil || weaponAwaitingDequip_6D7BF0 != nil {
 		return
 	}
 	current := inventoryCurrentHandCodes()

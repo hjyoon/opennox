@@ -253,7 +253,7 @@ func InventoryCellDrawable(column, row int) *client.Drawable {
 
 func InventoryCellEquipped(column, row int) bool {
 	cell := inventoryTrayCell(column, row)
-	return cell != nil && cell.field132 != 0
+	return cell != nil && cell.equipped != 0
 }
 
 func inventoryTrayCell(column, row int) *inventoryCell {

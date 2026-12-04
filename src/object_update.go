@@ -525,7 +525,7 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 			}
 		case player.CCAction:
 			if legacy.PlayerCanAttack_4F9C40(unit) != 0 {
-				if !noxflags.HasGame(noxflags.GameModeChat) && legacy.Nox_xxx_checkWinkFlags_4F7DF0(unit) == 0 {
+				if !noxflags.HasGame(noxflags.GameModeChat) && legacy.ReleaseHeldGameBall_4F7DF0(unit) == 0 {
 					s.PlayerInputAttack4F9C70(unit, server.PlayerInputAttackRuntime4F9C70{
 						SetState: nox_xxx_playerSetState_4FA020,
 						BuffOff: func(unit *server.Object, buff int32) int32 {

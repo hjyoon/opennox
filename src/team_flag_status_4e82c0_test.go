@@ -81,9 +81,9 @@ func TestTeamFlagStatus4E82C0UsesLowByteIndexStride(t *testing.T) {
 		teamID uint8
 		want   uintptr
 	}{
-		{teamID: 0, want: teamFlagStatusBaseOffset4E82C0},
-		{teamID: 1, want: teamFlagStatusBaseOffset4E82C0 + 6},
-		{teamID: math.MaxUint8, want: teamFlagStatusBaseOffset4E82C0 + 6*math.MaxUint8},
+		{teamID: 0, want: teamFlagStatusBaseOffset_753190},
+		{teamID: 1, want: teamFlagStatusBaseOffset_753190 + 6},
+		{teamID: math.MaxUint8, want: teamFlagStatusBaseOffset_753190 + 6*math.MaxUint8},
 	}
 	for _, tc := range tests {
 		if got := teamFlagStatusRecordOffset4E82C0(tc.teamID); got != tc.want {

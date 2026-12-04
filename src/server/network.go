@@ -536,15 +536,15 @@ func (s *Server) NetSendServerQuit() {
 	s.NetSendPacketXxx0(159, buf[:1], nil, 1)
 }
 
-func (s *Server) Nox_xxx_netSendBallStatus_4D95F0(recipient int32, state uint8, netCode uint16) int32 {
+func (s *Server) SendGameBallStatus_4D95F0(recipient int32, state uint8, carrierNetCode uint16) int32 {
 	var buf [4]byte
 	buf[0] = byte(netmsg.MSG_REPORT_BALL_STATUS)
 	buf[1] = state
-	binary.LittleEndian.PutUint16(buf[2:], netCode)
+	binary.LittleEndian.PutUint16(buf[2:], carrierNetCode)
 	return int32(s.NetSendPacketXxx1(int(recipient), buf[:4], nil, 1))
 }
 
-func (s *Server) Nox_xxx_netSendFlagStatus_4D95A0(
+func (s *Server) SendTeamFlagStatus_4D95A0(
 	recipient int32,
 	teamID, status, flagIndex uint8,
 	carrierNetCode uint16,

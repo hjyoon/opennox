@@ -12,17 +12,17 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type winkGameBallReleaseLegacyServer4F7DF0 struct {
+type releaseHeldGameBallLegacyServer4F7DF0 struct {
 	Server
 	srv   *server.Server
 	apply func(*server.Object, types.Pointf, float64)
 }
 
-func (s *winkGameBallReleaseLegacyServer4F7DF0) S() *server.Server {
+func (s *releaseHeldGameBallLegacyServer4F7DF0) S() *server.Server {
 	return s.srv
 }
 
-func (s *winkGameBallReleaseLegacyServer4F7DF0) ApplyForce(
+func (s *releaseHeldGameBallLegacyServer4F7DF0) ApplyForce(
 	obj *server.Object,
 	pos types.Pointf,
 	force float64,
@@ -30,7 +30,7 @@ func (s *winkGameBallReleaseLegacyServer4F7DF0) ApplyForce(
 	s.apply(obj, pos, force)
 }
 
-func TestWinkGameBallReleaseExport4F7DF0PreservesNativePointers(t *testing.T) {
+func TestReleaseHeldGameBallExport4F7DF0PreservesNativePointers(t *testing.T) {
 	s := &server.Server{}
 	marker := &server.Object{}
 	ball := &server.Object{
@@ -45,7 +45,7 @@ func TestWinkGameBallReleaseExport4F7DF0PreservesNativePointers(t *testing.T) {
 
 	forces := 0
 	statuses := 0
-	legacyServer := &winkGameBallReleaseLegacyServer4F7DF0{srv: s}
+	legacyServer := &releaseHeldGameBallLegacyServer4F7DF0{srv: s}
 	legacyServer.apply = func(gotBall *server.Object, pos types.Pointf, force float64) {
 		forces++
 		if gotBall != ball || pos != player.PosVec || force != 100 {
@@ -56,9 +56,9 @@ func TestWinkGameBallReleaseExport4F7DF0PreservesNativePointers(t *testing.T) {
 		}
 	}
 	oldGetServer := GetServer
-	oldBallStatus := Sub_4E8290
+	oldBallStatus := UpdateGameBallStatus_4E8290
 	GetServer = func() Server { return legacyServer }
-	Sub_4E8290 = func(state uint8, netCode uint16) int32 {
+	UpdateGameBallStatus_4E8290 = func(state uint8, netCode uint16) int32 {
 		statuses++
 		if state != 1 || netCode != 0 {
 			t.Fatalf("status = %d/%d", state, netCode)
@@ -67,7 +67,7 @@ func TestWinkGameBallReleaseExport4F7DF0PreservesNativePointers(t *testing.T) {
 	}
 	t.Cleanup(func() {
 		GetServer = oldGetServer
-		Sub_4E8290 = oldBallStatus
+		UpdateGameBallStatus_4E8290 = oldBallStatus
 	})
 
 	var pin runtime.Pinner
@@ -87,7 +87,7 @@ func TestWinkGameBallReleaseExport4F7DF0PreservesNativePointers(t *testing.T) {
 		}
 	}
 
-	if got := winkGameBallReleaseExportCall4F7DF0(player); got != 1 {
+	if got := releaseHeldGameBallExportCall4F7DF0(player); got != 1 {
 		t.Fatalf("export result = %d, want 1", got)
 	}
 	if forces != 1 || statuses != 1 {

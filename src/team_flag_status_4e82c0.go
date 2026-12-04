@@ -3,18 +3,18 @@ package opennox
 import "unsafe"
 
 const (
-	teamFlagStatusBaseOffset4E82C0 uintptr = 1567740
-	teamFlagStatusRecordSize4E82C0 uintptr = 6
+	teamFlagStatusBaseOffset_753190 uintptr = 1567740
+	teamFlagStatusRecordSize4E82C0  uintptr = 6
 )
 
 // teamFlagStatusRecord4E82C0 is one six-byte team record beginning at the
 // original address 0x00753190. GAME.EXE leaves byte +3 untouched.
 type teamFlagStatusRecord4E82C0 struct {
-	TeamID         uint8
-	FlagIndex      uint8
-	Status         uint8
-	Reserved       uint8
-	CarrierNetCode uint16
+	TeamID         uint8  // PE32 +0x00. Written at 004E82E1.
+	FlagIndex      uint8  // PE32 +0x01. Written at 004E82E7.
+	Status         uint8  // PE32 +0x02. Written at 004E82EE.
+	Reserved       uint8  // PE32 +0x03.
+	CarrierNetCode uint16 // PE32 +0x04. Written at 004E82F9.
 }
 
 var (
@@ -35,7 +35,7 @@ type teamFlagStatusHooks4E82C0 struct {
 }
 
 func teamFlagStatusRecordOffset4E82C0(teamID uint8) uintptr {
-	return teamFlagStatusBaseOffset4E82C0 + uintptr(teamID)*teamFlagStatusRecordSize4E82C0
+	return teamFlagStatusBaseOffset_753190 + uintptr(teamID)*teamFlagStatusRecordSize4E82C0
 }
 
 // teamFlagStatus4E82C0 preserves GAME.EXE 004E82C0. The inputs are already

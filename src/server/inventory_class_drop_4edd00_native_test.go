@@ -118,7 +118,7 @@ func TestRespawnInventoryClassNative4EDD00UsesNativePointersAndCachedSuccessor(t
 	}
 }
 
-func TestDropPlayerInventoryClassNative4EDD70UsesLivePlayerNextAndLocalPoint(t *testing.T) {
+func TestDropCarriedFlagsNative4EDD70UsesLivePlayerNextAndLocalPoint(t *testing.T) {
 	itemC := &Object{ObjClass: object.Class(0x10000001)}
 	itemB := &Object{ObjClass: object.ClassKey}
 	itemA := &Object{ObjClass: object.Class(0x10000000), InvNextItem: itemB}
@@ -129,7 +129,7 @@ func TestDropPlayerInventoryClassNative4EDD70UsesLivePlayerNextAndLocalPoint(t *
 	var events []string
 	var outputs []*types.Pointf
 	var dropPoints []*types.Pointf
-	deps := dropPlayerInventoryClassNativeDeps4EDD70{
+	deps := dropCarriedFlagsNativeDeps4EDD70{
 		firstPlayer: func() *Object {
 			events = append(events, "first")
 			return playerA
@@ -173,7 +173,7 @@ func TestDropPlayerInventoryClassNative4EDD70UsesLivePlayerNextAndLocalPoint(t *
 		},
 	}
 
-	dropPlayerInventoryClassNative4EDD70(deps)
+	dropCarriedFlagsNative4EDD70(deps)
 	if want := []string{"first", "random", "drop", "next-player", "random", "drop", "next-player"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}

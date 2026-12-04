@@ -38,18 +38,18 @@ func (s *Server) RespawnInventoryClass4EDD00(
 	)
 }
 
-// DropPlayerInventoryClassRuntime4EDD70 supplies the restored 004ED790
+// DropCarriedFlagsRuntime4EDD70 supplies the restored 004ED790
 // dispatcher. Player iteration, inventory fields, and random-point selection
 // are owned by Server.
-type DropPlayerInventoryClassRuntime4EDD70 struct {
+type DropCarriedFlagsRuntime4EDD70 struct {
 	Dispatch func(*Object, *Object, *types.Pointf) int32
 }
 
-func dropPlayerInventoryClassServerDeps4EDD70(
+func dropCarriedFlagsServerDeps4EDD70(
 	s *Server,
-	runtime DropPlayerInventoryClassRuntime4EDD70,
-) dropPlayerInventoryClassNativeDeps4EDD70 {
-	return dropPlayerInventoryClassNativeDeps4EDD70{
+	runtime DropCarriedFlagsRuntime4EDD70,
+) dropCarriedFlagsNativeDeps4EDD70 {
+	return dropCarriedFlagsNativeDeps4EDD70{
 		firstPlayer: s.Players.FirstUnit,
 		nextPlayer:  s.questNextPlayerUnit4DA7F0,
 		randomReachable: func(radius float32, center, output *types.Pointf) *types.Pointf {
@@ -59,12 +59,12 @@ func dropPlayerInventoryClassServerDeps4EDD70(
 	}
 }
 
-// DropPlayerInventoryClass4EDD70 drops every direct player inventory item
+// DropCarriedFlags4EDD70 drops every direct player inventory item
 // carrying class bit 0x10000000 at an exact radius-50 reachable point.
-func (s *Server) DropPlayerInventoryClass4EDD70(
-	runtime DropPlayerInventoryClassRuntime4EDD70,
+func (s *Server) DropCarriedFlags4EDD70(
+	runtime DropCarriedFlagsRuntime4EDD70,
 ) {
-	dropPlayerInventoryClassNative4EDD70(
-		dropPlayerInventoryClassServerDeps4EDD70(s, runtime),
+	dropCarriedFlagsNative4EDD70(
+		dropCarriedFlagsServerDeps4EDD70(s, runtime),
 	)
 }

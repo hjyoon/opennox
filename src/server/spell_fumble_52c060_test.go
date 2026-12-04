@@ -384,7 +384,7 @@ func TestFumbleCastServerNativeCacheOwnerAndEffectAudio52C060(t *testing.T) {
 	*cache = 0
 	s := creatureMonitoredTestServer500CC0(t)
 	s.Types.byID = map[string]*ObjectType{"gameball": {ind: 0x2468}}
-	s.Types.fast.ball, s.Types.fast.winkGameBall4F7DF0 = 11, 22
+	s.Types.fast.ball, s.Types.fast.gameBallReleaseType_7535FC = 11, 22
 	s.Spells.byID = map[spell.ID]*SpellDef{spell.SPELL_FUMBLE: {CastSound: sound.SoundFumbleCast, OnSound: sound.SoundFumbleEffect}}
 	objects := make([]*Object, 5)
 	for i := range objects {
@@ -412,7 +412,7 @@ func TestFumbleCastServerNativeCacheOwnerAndEffectAudio52C060(t *testing.T) {
 			}
 		},
 	})
-	if got != 1 || forces != 1 || *arg != before || *cache != 0x2468 || s.Types.fast.ball != 11 || s.Types.fast.winkGameBall4F7DF0 != 22 {
+	if got != 1 || forces != 1 || *arg != before || *cache != 0x2468 || s.Types.fast.ball != 11 || s.Types.fast.gameBallReleaseType_7535FC != 22 {
 		t.Fatalf("result/forces/arg/cache=%d/%d/%+v/%#x", got, forces, *arg, *cache)
 	}
 	if target.OwnedFirst != wrong || wrong.OwnedNext != secondBall || ball.OwnedNext != secondBall || ball.ObjOwner != nil || secondBall.ObjOwner != target || ball.DamageSource != marker || ball.ObjFlags != object.Flags(0xffffffff) {

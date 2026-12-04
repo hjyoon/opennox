@@ -963,7 +963,7 @@ func (s *Server) runCoopSaveOnTick_4D2580() {
 }
 
 func (s *Server) performPendingMapTransition_4D2877() bool {
-	legacy.Sub_4EDD70()
+	legacy.DropCarriedFlags_4EDD70()
 	s.clearPlayerMapReadyStatus_417160()
 	legacy.Sub_4573B0()
 	if noxflags.HasGamePlay(noxflags.GameplayFlag2) && !noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) &&

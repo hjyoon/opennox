@@ -4,9 +4,9 @@ import "testing"
 
 func TestGameBallStatusGetter4E8310ReturnsExactPointerWithoutMutation(t *testing.T) {
 	record := gameBallStatusRecord4E8290{
-		State:    0x81,
-		Reserved: 0x7b,
-		NetCode:  0xbcde,
+		State:          0x81,
+		Reserved:       0x7b,
+		CarrierNetCode: 0xbcde,
 	}
 	want := record
 	got := gameBallStatusGetter4E8310(&record)
@@ -28,8 +28,8 @@ func TestGameBallStatusGetter4E8310AliasesLiveRecord(t *testing.T) {
 	record := gameBallStatusRecord4E8290{Reserved: 0xa5}
 	got := gameBallStatusGetter4E8310(&record)
 	record.State = 0xfe
-	record.NetCode = 0xabcd
-	if got.State != 0xfe || got.NetCode != 0xabcd || got.Reserved != 0xa5 {
+	record.CarrierNetCode = 0xabcd
+	if got.State != 0xfe || got.CarrierNetCode != 0xabcd || got.Reserved != 0xa5 {
 		t.Fatalf("returned record = %#v, want live source values", *got)
 	}
 	got.State = 0x42

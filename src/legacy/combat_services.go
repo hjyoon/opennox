@@ -36,8 +36,8 @@ func Nox_xxx_updateFallLogic_51B870(obj *server.Object) {
 	server.UpdateObjectFall51B870(obj, objectFallRuntime51B870)
 }
 
-func Nox_xxx_checkWinkFlags_4F7DF0(a1 *server.Object) int {
-	return int(winkGameBallReleaseCall4F7DF0(a1))
+func ReleaseHeldGameBall_4F7DF0(carrier *server.Object) int {
+	return int(releaseHeldGameBallCall4F7DF0(carrier))
 }
 
 func playerScheduledSpellRuntime4FB0E0(s *server.Server) server.PlayerScheduledSpellRuntime4FB0E0 {
@@ -129,19 +129,18 @@ func Nox_xxx_plrReadVals_4EEDC0(obj *server.Object, a2 int) {
 	playerReadValuesCall4EEDC0(obj, int32(a2))
 }
 
-func dropPlayerInventoryClassCall4EDD70() int32 {
-	GetServer().S().DropPlayerInventoryClass4EDD70(
-		server.DropPlayerInventoryClassRuntime4EDD70{
+func dropCarriedFlagsCall4EDD70() int32 {
+	GetServer().S().DropCarriedFlags4EDD70(
+		server.DropCarriedFlagsRuntime4EDD70{
 			Dispatch: objectDropDispatchCall4ED790,
 		},
 	)
 	return 0
 }
 
-// Sub_4EDD70 preserves the existing Go call surface while bypassing the raw
-// ABI32 C implementation.
-func Sub_4EDD70() {
-	_ = dropPlayerInventoryClassCall4EDD70()
+// DropCarriedFlags_4EDD70 dispatches drops for carried CTF flags.
+func DropCarriedFlags_4EDD70() {
+	_ = dropCarriedFlagsCall4EDD70()
 }
 
 func ReportPlayerVitalsThrottled528030(s *server.Server, unit *server.Object) int16 {
@@ -162,13 +161,13 @@ func BoulderDeathIndex54E4B0() *uint32 {
 	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.boulderDebrisIndex_834ACC))
 }
 
-func winkGameBallReleaseCall4F7DF0(player *server.Object) int32 {
+func releaseHeldGameBallCall4F7DF0(player *server.Object) int32 {
 	srv := GetServer()
-	return srv.S().WinkGameBallRelease4F7DF0(
+	return srv.S().ReleaseHeldGameBall4F7DF0(
 		player,
-		server.WinkGameBallReleaseRuntime4F7DF0{
+		server.ReleaseHeldGameBallRuntime4F7DF0{
 			ApplyForce: srv.ApplyForce,
-			BallStatus: Sub_4E8290,
+			BallStatus: UpdateGameBallStatus_4E8290,
 		},
 	)
 }

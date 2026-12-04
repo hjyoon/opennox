@@ -11,7 +11,7 @@ import (
 	"github.com/opennox/libs/types"
 )
 
-func TestWinkGameBallReleaseNative4F7DF0Layout(t *testing.T) {
+func TestReleaseHeldGameBallNative4F7DF0Layout(t *testing.T) {
 	wantTypeInd := uintptr(4)
 	wantFlags := uintptr(16)
 	wantPos := uintptr(56)
@@ -45,7 +45,7 @@ func TestWinkGameBallReleaseNative4F7DF0Layout(t *testing.T) {
 	}
 }
 
-func TestWinkGameBallReleaseNative4F7DF0PreservesPointersAndFieldOrder(t *testing.T) {
+func TestReleaseHeldGameBallNative4F7DF0PreservesPointersAndFieldOrder(t *testing.T) {
 	marker := &Object{}
 	ball := &Object{
 		TypeInd:      0x2468,
@@ -76,7 +76,7 @@ func TestWinkGameBallReleaseNative4F7DF0PreservesPointersAndFieldOrder(t *testin
 
 	cache := uint32(0)
 	events := make([]string, 0, 7)
-	got := winkGameBallReleaseNative4F7DF0(player, winkGameBallReleaseNativeDeps4F7DF0{
+	got := releaseHeldGameBallNative4F7DF0(player, releaseHeldGameBallNativeDeps4F7DF0{
 		loadTypeCache: func() uint32 {
 			events = append(events, "cache")
 			return cache
@@ -135,7 +135,7 @@ func TestWinkGameBallReleaseNative4F7DF0PreservesPointersAndFieldOrder(t *testin
 	runtime.KeepAlive(player)
 }
 
-func TestWinkGameBallReleaseServer4F7DF0BindsServicesAndDedicatedCache(t *testing.T) {
+func TestReleaseHeldGameBallServer4F7DF0BindsServicesAndDedicatedCache(t *testing.T) {
 	s := &Server{}
 	s.Types.byID = map[string]*ObjectType{
 		"gameball": {ind: 0x2468},
@@ -151,7 +151,7 @@ func TestWinkGameBallReleaseServer4F7DF0BindsServicesAndDedicatedCache(t *testin
 	ball.ObjOwner = player
 	forces := 0
 	statuses := 0
-	got := s.WinkGameBallRelease4F7DF0(player, WinkGameBallReleaseRuntime4F7DF0{
+	got := s.ReleaseHeldGameBall4F7DF0(player, ReleaseHeldGameBallRuntime4F7DF0{
 		ApplyForce: func(gotBall *Object, pos types.Pointf, force float64) {
 			forces++
 			if gotBall != ball || pos != player.PosVec || force != 100 {
@@ -169,8 +169,8 @@ func TestWinkGameBallReleaseServer4F7DF0BindsServicesAndDedicatedCache(t *testin
 	if got != 1 || forces != 1 || statuses != 1 {
 		t.Fatalf("result/forces/statuses = %d/%d/%d", got, forces, statuses)
 	}
-	if s.Types.fast.winkGameBall4F7DF0 != 0x2468 {
-		t.Fatalf("wink cache = %#x, want 0x2468", s.Types.fast.winkGameBall4F7DF0)
+	if s.Types.fast.gameBallReleaseType_7535FC != 0x2468 {
+		t.Fatalf("wink cache = %#x, want 0x2468", s.Types.fast.gameBallReleaseType_7535FC)
 	}
 	if s.Types.fast.ball != 11 || s.Types.fast.flagCollideGameBall != 22 ||
 		s.Types.fast.flagPickupGameBall != 33 || s.Types.fast.flagPickupBallStart != 44 {

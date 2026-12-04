@@ -23,7 +23,7 @@ func gameBallUpdateRuntime53DF40(outer Server) server.GameBallUpdateRuntime53DF4
 		ChangeTeam: func(team *server.ObjectTeam, netCode uint32) {
 			Nox_xxx_netChangeTeamMb_419570(team, netCode)
 		},
-		BallStatus: Sub_4E8290,
+		BallStatus: UpdateGameBallStatus_4E8290,
 		Move: func(ball *server.Object, destination types.Pointf) {
 			Nox_xxx_unitMove_4E7010(ball, destination)
 		},

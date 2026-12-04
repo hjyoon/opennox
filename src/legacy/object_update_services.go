@@ -173,7 +173,7 @@ func flagUpdateCall53DDF0(flag *server.Object) int32 {
 		AudioEvent: func(id uint32, obj *server.Object) {
 			s.Audio.EventObj(sound.ID(id), obj, 0, 0)
 		},
-		FlagStatus: Sub_4E82C0,
+		FlagStatus: UpdateTeamFlagStatus_4E82C0,
 		Move:       Nox_xxx_unitMove_4E7010,
 		InformHome: func(flagIndex uint32) int32 {
 			flagPickupInformOne4DA180(s, 8, flagIndex)

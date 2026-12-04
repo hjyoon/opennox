@@ -21,8 +21,8 @@ func init() {
 	legacy.SetRandomMapNameFromDebugValue_57C490 = setRandomMapNameFromDebugValue_57C490
 	legacy.Nox_thing_debug_draw = nox_thing_debug_draw
 	legacy.Nox_thing_particle_draw = drawParticleDrawable_4AFE80
-	legacy.Sub_4E8290 = sub_4E8290
-	legacy.Sub_4E82C0 = sub_4E82C0
+	legacy.UpdateGameBallStatus_4E8290 = updateGameBallStatus_4E8290
+	legacy.UpdateTeamFlagStatus_4E82C0 = updateTeamFlagStatus_4E82C0
 	legacy.GameBallStatusPointer_4E8310 = func() unsafe.Pointer { return unsafe.Pointer(gameBallStatusPointer_4E8310()) }
 	legacy.TeamFlagStatusPointer_4E8320 = func(teamID uint8) unsafe.Pointer { return unsafe.Pointer(teamFlagStatusPointer_4E8320(teamID)) }
 	legacy.Nox_client_parseConfigHotkeysLine_42CF50 = nox_client_parseConfigHotkeysLine_42CF50

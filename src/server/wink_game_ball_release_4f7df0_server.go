@@ -7,15 +7,15 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
-// WinkGameBallReleaseRuntime4F7DF0 supplies services that remain owned by the
+// ReleaseHeldGameBallRuntime4F7DF0 supplies services that remain owned by the
 // root runtime. Object pointers stay native-width; only the original status
 // arguments and the fixed-width object fields are narrowed.
-type WinkGameBallReleaseRuntime4F7DF0 struct {
+type ReleaseHeldGameBallRuntime4F7DF0 struct {
 	ApplyForce func(*Object, types.Pointf, float64)
 	BallStatus func(uint8, uint16) int32
 }
 
-type winkGameBallReleaseNativeDeps4F7DF0 struct {
+type releaseHeldGameBallNativeDeps4F7DF0 struct {
 	loadTypeCache  func() uint32
 	lookupType     func(string) uint32
 	storeTypeCache func(uint32)
@@ -25,11 +25,11 @@ type winkGameBallReleaseNativeDeps4F7DF0 struct {
 	ballStatus     func(uint8, uint16) int32
 }
 
-func winkGameBallReleaseNative4F7DF0(
+func releaseHeldGameBallNative4F7DF0(
 	player *Object,
-	deps winkGameBallReleaseNativeDeps4F7DF0,
+	deps releaseHeldGameBallNativeDeps4F7DF0,
 ) int32 {
-	return winkGameBallRelease4F7DF0(player, winkGameBallReleaseHooks4F7DF0[*Object]{
+	return releaseHeldGameBall4F7DF0(player, releaseHeldGameBallHooks4F7DF0[*Object]{
 		loadTypeCache:  deps.loadTypeCache,
 		lookupType:     deps.lookupType,
 		storeTypeCache: deps.storeTypeCache,
@@ -49,7 +49,7 @@ func winkGameBallReleaseNative4F7DF0(
 			obj.ObjFlags = object.Flags(flags)
 		},
 		applyForce: deps.applyForce,
-		storeObj130: func(obj, value *Object) {
+		storeDamageSource: func(obj, value *Object) {
 			obj.DamageSource = value
 		},
 		clearOwner: deps.clearOwner,
@@ -58,19 +58,19 @@ func winkGameBallReleaseNative4F7DF0(
 	})
 }
 
-func winkGameBallReleaseServerDeps4F7DF0(
+func releaseHeldGameBallServerDeps4F7DF0(
 	s *Server,
-	runtime WinkGameBallReleaseRuntime4F7DF0,
-) winkGameBallReleaseNativeDeps4F7DF0 {
-	return winkGameBallReleaseNativeDeps4F7DF0{
+	runtime ReleaseHeldGameBallRuntime4F7DF0,
+) releaseHeldGameBallNativeDeps4F7DF0 {
+	return releaseHeldGameBallNativeDeps4F7DF0{
 		loadTypeCache: func() uint32 {
-			return s.Types.fast.winkGameBall4F7DF0
+			return s.Types.fast.gameBallReleaseType_7535FC
 		},
 		lookupType: func(name string) uint32 {
 			return uint32(s.Types.IndByID(name))
 		},
 		storeTypeCache: func(value uint32) {
-			s.Types.fast.winkGameBall4F7DF0 = value
+			s.Types.fast.gameBallReleaseType_7535FC = value
 		},
 		applyForce: func(player, ball *Object, force float32) {
 			runtime.ApplyForce(ball, player.PosVec, float64(force))
@@ -83,15 +83,15 @@ func winkGameBallReleaseServerDeps4F7DF0(
 	}
 }
 
-// WinkGameBallRelease4F7DF0 binds GAME.EXE 004F7DF0 to native-width Object
+// ReleaseHeldGameBall4F7DF0 binds GAME.EXE 004F7DF0 to native-width Object
 // fields and its private fixed-width type cache. It intentionally retains the
 // original nil-player fault behavior after cache initialization.
-func (s *Server) WinkGameBallRelease4F7DF0(
+func (s *Server) ReleaseHeldGameBall4F7DF0(
 	player *Object,
-	runtime WinkGameBallReleaseRuntime4F7DF0,
+	runtime ReleaseHeldGameBallRuntime4F7DF0,
 ) int32 {
-	return winkGameBallReleaseNative4F7DF0(
+	return releaseHeldGameBallNative4F7DF0(
 		player,
-		winkGameBallReleaseServerDeps4F7DF0(s, runtime),
+		releaseHeldGameBallServerDeps4F7DF0(s, runtime),
 	)
 }

@@ -53,20 +53,20 @@ func respawnInventoryClassNative4EDD00(
 	})
 }
 
-type dropPlayerInventoryClassNativeDeps4EDD70 struct {
+type dropCarriedFlagsNativeDeps4EDD70 struct {
 	firstPlayer     func() *Object
 	nextPlayer      func(*Object) *Object
 	randomReachable func(float32, *types.Pointf, *types.Pointf) *types.Pointf
 	drop            func(*Object, *Object, *types.Pointf) int32
 }
 
-// dropPlayerInventoryClassNative4EDD70 binds both loops to native-width
+// dropCarriedFlagsNative4EDD70 binds both loops to native-width
 // Object pointers and named inventory fields. No pointer is converted through
 // int, uintptr, or a fixed 32-bit slot.
-func dropPlayerInventoryClassNative4EDD70(
-	deps dropPlayerInventoryClassNativeDeps4EDD70,
+func dropCarriedFlagsNative4EDD70(
+	deps dropCarriedFlagsNativeDeps4EDD70,
 ) {
-	dropPlayerInventoryClass4EDD70(dropPlayerInventoryClassHooks4EDD70[
+	dropCarriedFlags4EDD70(dropCarriedFlagsHooks4EDD70[
 		*Object,
 		*Object,
 		types.Pointf,

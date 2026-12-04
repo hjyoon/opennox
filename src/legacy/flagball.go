@@ -6,13 +6,13 @@ package legacy
 import "C"
 
 //export sub_4E8290
-func sub_4E8290(state uint8, netCode uint16) int32 {
-	return Sub_4E8290(state, netCode)
+func sub_4E8290(state uint8, carrierNetCode uint16) int32 {
+	return UpdateGameBallStatus_4E8290(state, carrierNetCode)
 }
 
 //export sub_4E82C0
 func sub_4E82C0(teamID, status, flagIndex uint8, carrierNetCode uint16) int32 {
-	return Sub_4E82C0(teamID, status, flagIndex, carrierNetCode)
+	return UpdateTeamFlagStatus_4E82C0(teamID, status, flagIndex, carrierNetCode)
 }
 
 //export sub_4E8310

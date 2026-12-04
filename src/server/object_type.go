@@ -118,7 +118,7 @@ type serverObjTypes struct {
 		// GAME.EXE 004F7DF0 owns the next fixed-width GameBall type cache at
 		// 0x7535FC. Keep it separate from unitIsGameBall_4E7C30 and every
 		// collision-local GameBall cache below.
-		winkGameBall4F7DF0 uint32
+		gameBallReleaseType_7535FC uint32
 
 		// GAME.EXE 004FF380 owns two fixed-width type caches at 0x753960 and
 		// 0x753964. A zero Hecubah cache gates initialization of both values;

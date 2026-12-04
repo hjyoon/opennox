@@ -18,8 +18,8 @@ func defaultDropRuntime4ED290(outer Server) server.DefaultDropRuntime4ED290 {
 			outer.CreateObjectAt(obj, owner, point)
 		},
 		DelayedDelete: outer.DelayedDelete,
-		TeamFlagStatus: func(teamID, status, material uint8, carrier uint16) int32 {
-			return Sub_4E82C0(teamID, status, material, carrier)
+		TeamFlagStatus: func(teamID, status, flagIndex uint8, carrierNetCode uint16) int32 {
+			return UpdateTeamFlagStatus_4E82C0(teamID, status, flagIndex, carrierNetCode)
 		},
 		GameFlag: func(flag uint32) uint32 {
 			if noxflags.HasGame(noxflags.GameFlag(flag)) {
@@ -47,8 +47,8 @@ var defaultDropCall4ED290 = func(
 }
 
 var (
-	Sub_4E8290 func(state uint8, netCode uint16) int32
-	Sub_4E82C0 func(teamID, status, flagIndex uint8, carrierNetCode uint16) int32
+	UpdateGameBallStatus_4E8290 func(state uint8, carrierNetCode uint16) int32
+	UpdateTeamFlagStatus_4E82C0 func(teamID, status, flagIndex uint8, carrierNetCode uint16) int32
 )
 
 func flagPickupBuffPurgeRuntime4EA7A0(_ *server.Server) server.FlagPickupBuffPurgeRuntime4EA7A0 {

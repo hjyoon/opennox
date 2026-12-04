@@ -1,9 +1,11 @@
 package server
 
+import "github.com/opennox/libs/object"
+
 const (
-	respawnInventoryClassRadius4EDD00  = float32(60)
-	dropPlayerInventoryClassMask4EDD70 = uint32(0x10000000)
-	dropPlayerInventoryRadius4EDD70    = float32(50)
+	respawnInventoryClassRadius4EDD00 = float32(60)
+	carriedFlagClassMask4EDD70        = uint32(object.ClassFlag)
+	flagDropRadius4EDD70              = float32(50)
 )
 
 // respawnInventoryClassHooks4EDD00 exposes every observable read and callback
@@ -63,10 +65,10 @@ func respawnInventoryClass4EDD00[O, I comparable, P any](
 	}
 }
 
-// dropPlayerInventoryClassHooks4EDD70 exposes GAME.EXE 004EDD70 without
+// dropCarriedFlagsHooks4EDD70 exposes GAME.EXE 004EDD70 without
 // assuming the width or layout of Object. The first inventory pointer and the
 // next-player pointer remain live reads at their original loop boundaries.
-type dropPlayerInventoryClassHooks4EDD70[O, I comparable, P any] struct {
+type dropCarriedFlagsHooks4EDD70[O, I comparable, P any] struct {
 	firstPlayer       func() O
 	loadInventoryHead func(O) I
 	loadItemClass     func(I) uint32
@@ -77,13 +79,13 @@ type dropPlayerInventoryClassHooks4EDD70[O, I comparable, P any] struct {
 	nextPlayer        func(O) O
 }
 
-// dropPlayerInventoryClass4EDD70 preserves GAME.EXE 004EDD70. Item class is
+// dropCarriedFlags4EDD70 preserves GAME.EXE 004EDD70. Item class is
 // cached before its successor, and that successor is cached before the class
 // gate and callbacks. One stack-local point is reused across every player and
 // item. Random-helper and drop results are both discarded. The next player is
 // fetched only after the current player's complete inventory scan.
-func dropPlayerInventoryClass4EDD70[O, I comparable, P any](
-	hooks dropPlayerInventoryClassHooks4EDD70[O, I, P],
+func dropCarriedFlags4EDD70[O, I comparable, P any](
+	hooks dropCarriedFlagsHooks4EDD70[O, I, P],
 ) {
 	var zeroObject O
 	var zeroItem I
@@ -93,9 +95,9 @@ func dropPlayerInventoryClass4EDD70[O, I comparable, P any](
 		for item := hooks.loadInventoryHead(player); item != zeroItem; {
 			itemClass := hooks.loadItemClass(item)
 			next := hooks.loadInventoryNext(item)
-			if itemClass&dropPlayerInventoryClassMask4EDD70 != 0 {
+			if itemClass&carriedFlagClassMask4EDD70 != 0 {
 				_ = hooks.randomReachable(
-					dropPlayerInventoryRadius4EDD70,
+					flagDropRadius4EDD70,
 					hooks.playerPosition(player),
 					&point,
 				)

@@ -27,7 +27,7 @@ func TestServerNetSendFlagStatus4D95A0ExactPacketAndReturn(t *testing.T) {
 		}
 		return wantResult
 	}
-	if got := s.Nox_xxx_netSendFlagStatus_4D95A0(255, 0xfe, 0x81, 0xa7, 0xbcde); got != int32(wantResult) {
+	if got := s.SendTeamFlagStatus_4D95A0(255, 0xfe, 0x81, 0xa7, 0xbcde); got != int32(wantResult) {
 		t.Fatalf("result = %d, want %d", got, wantResult)
 	}
 	if called != 1 {

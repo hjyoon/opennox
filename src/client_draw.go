@@ -782,7 +782,10 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 				dx := offsetX - common.GridStep*x
 				dx2 := dx * dx
 				if distanceSquared := dx2 + dy2; distanceSquared <= radiusSquared {
-					attenuatedIntensity := divFixed16_4C1C70(cappedIntensity+radialLightBias_5A9BF8, 66*distanceSquared*int(memmap.Uint32(0x587000, radialLightDistanceScaleOffset_5A9BF4))/intensitySquared+0x10000)
+					// GAME.EXE 0046937E divides the scaled distance as an unsigned DWORD.
+					scaledDistance := 66 * uint32(distanceSquared) * memmap.Uint32(0x587000, radialLightDistanceScaleOffset_5A9BF4)
+					falloff := int(scaledDistance/uint32(intensitySquared)) + 0x10000
+					attenuatedIntensity := divFixed16_4C1C70(cappedIntensity+radialLightBias_5A9BF8, falloff)
 					if attenuatedIntensity > radialLightBias_5A9BF8 {
 						c.accumulateLightCell_4695E0(x, y, dr.LightColor, 8*(attenuatedIntensity-radialLightBias_5A9BF8), dr.SubtractLight != 0)
 					}
@@ -1438,7 +1441,7 @@ func (c *Client) rasterizeLightTriangle_4696B0(vertexA, vertexB, vertexC, lightO
 			otherEnd = vertexB
 		}
 	}
-	var closingEdge, otherSide, firstSide [2 * common.GridStep]int
+	var closingEdge, otherSide, firstSide [lightGridH + 2]int
 	rasterizeLightEdge_484DC0(topVertex, firstEnd, firstSide[:])
 	rasterizeLightEdge_484DC0(topVertex, otherEnd, otherSide[:])
 	c.shadeLightTriangleRows_4697C0(firstSide[:], otherSide[:], lightOrigin, intensity, lightColor)
@@ -1480,7 +1483,10 @@ func (c *Client) shadeLightTriangleRows_4697C0(firstEdge, secondEdge []int, ligh
 		if leftColumn < *rightColumn {
 			dySquared := dy * dy
 			for column := leftColumn; column < *rightColumn; column++ {
-				attenuatedIntensity := divFixed16_4C1C70(bias+cappedIntensity, 66*int(memmap.Uint32(0x587000, coneLightDistanceScaleOffset_5A9BE8))*(dySquared+dx*dx)/intensitySquared+0x10000)
+				// GAME.EXE 0046989C uses the same unsigned division for cone falloff.
+				scaledDistance := 66 * uint32(dySquared+dx*dx) * memmap.Uint32(0x587000, coneLightDistanceScaleOffset_5A9BE8)
+				falloff := int(scaledDistance/uint32(intensitySquared)) + 0x10000
+				attenuatedIntensity := divFixed16_4C1C70(bias+cappedIntensity, falloff)
 				bias = coneLightBias_5A9BEC
 				if attenuatedIntensity > coneLightBias_5A9BEC {
 					c.accumulateLightCell_4695E0(column, row, lightColor, 8*(attenuatedIntensity-coneLightBias_5A9BEC), false)
@@ -1506,9 +1512,10 @@ func rasterizeLightEdge_484DC0(start, end image.Point, scanlines []int) {
 		scanlines[0] = 0
 		scanlines[1] = rowLimit
 	}
-	if rowLimit > 44 {
-		scanlines[1] += 44 - rowLimit
-		rowLimit = 44
+	// The last row and column are needed to interpolate light at the grid edge.
+	if rowLimit > lightGridH-1 {
+		scanlines[1] += lightGridH - 1 - rowLimit
+		rowLimit = lightGridH - 1
 	}
 	firstRow := scanlines[0]
 	if firstRow >= rowLimit {
@@ -1517,13 +1524,7 @@ func rasterizeLightEdge_484DC0(start, end image.Point, scanlines []int) {
 	xFixed := start.X + 0x8000
 	crossings := scanlines[firstRow+2:]
 	for rowsLeft := rowLimit - firstRow; rowsLeft != 0; rowsLeft-- {
-		crossings[0] = xFixed >> 16
-		if xFixed>>16 < 0 {
-			crossings[0] = 0
-		}
-		if crossings[0] >= 56 {
-			crossings[0] = 55
-		}
+		crossings[0] = min(max(xFixed>>16, 0), lightGridW-2)
 		xFixed += xStep
 		crossings = crossings[1:]
 	}

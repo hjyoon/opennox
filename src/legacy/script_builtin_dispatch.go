@@ -20,16 +20,15 @@ func StoreLegacyScriptString_512E80(value string) int {
 	return int(storeScriptWideString(&stringBuffer[0]))
 }
 
-func CallScriptBuiltin(fi asm.Builtin) (int, bool) {
-	if fi < 0 || int(fi) >= len(noxScriptBuiltins) {
+func CallScriptBuiltin(opcode asm.Builtin) (int, bool) {
+	if opcode < 0 || int(opcode) >= len(noxScriptBuiltins) {
 		return 0, false
 	}
-	fnc := noxScriptBuiltins[fi]
-	if fnc == nil {
+	builtin := noxScriptBuiltins[opcode]
+	if builtin == nil {
 		return 0, false
 	}
-	res := fnc(GetServer().NoxScriptC())
-	return res, true
+	return builtin(GetServer().NoxScriptC()), true
 }
 
 var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
@@ -38,10 +37,10 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 }
 
 func storeScriptWideString(value *uint16) int32 {
-	count := uint32(worldWordStorage.scriptWideStringCount_75AE20)
-	result := count
-	if int32(count) < 1024 {
-		offset := uint32(scriptWideStringTableOffset_97A740) + 4*count
+	slotIndex := uint32(worldWordStorage.scriptWideStringCount_75AE20)
+	nextSlotIndex := slotIndex
+	if int32(slotIndex) < 1024 {
+		offset := uint32(scriptWideStringTableOffset_97A740) + 4*slotIndex
 		slot := memmap.PtrPtr(0x973F18, uintptr(offset))
 		if unsafe.Sizeof(uintptr(0)) == 4 {
 			// Packed C slots may contain uninitialized bytes. Store the native
@@ -51,8 +50,8 @@ func storeScriptWideString(value *uint16) int32 {
 			// On 64-bit builds this is an initialized Go pointer side slot.
 			*slot = unsafe.Pointer(value)
 		}
-		result = count + 1
-		worldWordStorage.scriptWideStringCount_75AE20 = uint32(result)
+		nextSlotIndex = slotIndex + 1
+		worldWordStorage.scriptWideStringCount_75AE20 = nextSlotIndex
 	}
-	return int32(result - 1)
+	return int32(nextSlotIndex - 1)
 }

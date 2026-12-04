@@ -7,19 +7,19 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func (s noxScriptNS) Unused5e(id string) int {
-	str := s.s.Strings().GetStringInFile(strman.ID(id), "CScrFunc.c")
-	return legacy.StoreLegacyScriptString_512E80(str)
+func (s noxScriptNS) Unused5e(stringID string) int {
+	localizedText := s.s.Strings().GetStringInFile(strman.ID(stringID), "CScrFunc.c")
+	return legacy.StoreLegacyScriptString_512E80(localizedText)
 }
 
-func (s noxScriptNS) Unused74(arg1 int, arg2 int) {}
+func (noxScriptNS) Unused74(int, int) {}
 
-func (s noxScriptNS) Unknownb8(id int) bool {
-	return server.ScriptUnknownB8516790(s.s.noxScript.ScriptToObject(id))
+func (s noxScriptNS) Unknownb8(objectID int) bool {
+	return server.ScriptObjectHasSubclassBit8_516790(s.s.noxScript.ScriptToObject(objectID))
 }
 
-func (s noxScriptNS) Unknownb9(id int) bool {
-	return server.ScriptUnknownB9516850(s.s.noxScript.ScriptToObject(id))
+func (s noxScriptNS) Unknownb9(objectID int) bool {
+	return server.ScriptObjectHasSubclassBit7_516850(s.s.noxScript.ScriptToObject(objectID))
 }
 
 func (s noxScriptNS) Unknownc4() {

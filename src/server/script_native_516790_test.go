@@ -21,14 +21,14 @@ func TestScriptUnknownB8516790AndB9516850ReadExactSubclassBits(t *testing.T) {
 	}
 	for _, tc := range tests {
 		obj := &Object{ObjSubClass: tc.subclass}
-		if got := ScriptUnknownB8516790(obj); got != tc.b8 {
+		if got := ScriptObjectHasSubclassBit8_516790(obj); got != tc.b8 {
 			t.Fatalf("b8(%#x) = %v, want %v", tc.subclass, got, tc.b8)
 		}
-		if got := ScriptUnknownB9516850(obj); got != tc.b9 {
+		if got := ScriptObjectHasSubclassBit7_516850(obj); got != tc.b9 {
 			t.Fatalf("b9(%#x) = %v, want %v", tc.subclass, got, tc.b9)
 		}
 	}
-	if ScriptUnknownB8516790(nil) || ScriptUnknownB9516850(nil) {
+	if ScriptObjectHasSubclassBit8_516790(nil) || ScriptObjectHasSubclassBit7_516850(nil) {
 		t.Fatal("nil object reported a subclass bit")
 	}
 }

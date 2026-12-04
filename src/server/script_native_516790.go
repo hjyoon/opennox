@@ -22,15 +22,15 @@ func (s *Server) ScriptMakeEnemy516760(unit *Object) {
 	s.ObjClearOwner(unit)
 }
 
-// ScriptUnknownB8516790 reports bit 8 of the object's subclass dword.
-// GAME.EXE 00516790 exposed this exact bit through NoxScript.
-func ScriptUnknownB8516790(obj *Object) bool {
+// ScriptObjectHasSubclassBit8_516790 implements opcode 0xB8.
+// GAME.EXE 005167A3 reads the subclass DWORD at PE32 object offset +0x0C.
+func ScriptObjectHasSubclassBit8_516790(obj *Object) bool {
 	return obj != nil && uint32(obj.ObjSubClass)&0x100 != 0
 }
 
-// ScriptUnknownB9516850 reports bit 7 of the object's subclass dword.
-// GAME.EXE 00516850 exposed this exact bit through NoxScript.
-func ScriptUnknownB9516850(obj *Object) bool {
+// ScriptObjectHasSubclassBit7_516850 implements opcode 0xB9.
+// GAME.EXE 00516863 reads the subclass DWORD at PE32 object offset +0x0C.
+func ScriptObjectHasSubclassBit7_516850(obj *Object) bool {
 	return obj != nil && uint32(obj.ObjSubClass)&0x80 != 0
 }
 

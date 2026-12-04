@@ -3,108 +3,109 @@ package noxscript
 import "github.com/opennox/noxscript/ns/asm"
 
 func init() {
-	Register(asm.BuiltinUnused1f, nsUnused1f)
-	Register(asm.BuiltinUnused20, nsUnused20)
-	Register(asm.BuiltinUnused50, nsUnused50)
-	Register(asm.BuiltinUnused58, nsUnused58)
-	Register(asm.BuiltinUnused59, nsUnused59)
-	Register(asm.BuiltinUnused5a, nsUnused5a)
-	Register(asm.BuiltinUnused5b, nsUnused5b)
-	Register(asm.BuiltinUnused5c, nsUnused5c)
-	Register(asm.BuiltinUnused5d, nsUnused5d)
-	Register(asm.BuiltinUnused5e, nsUnused5e)
-	Register(asm.BuiltinUnused74, nsUnused74)
-	Register(asm.BuiltinUnknownb8, nsUnknownb8)
-	Register(asm.BuiltinUnknownb9, nsUnknownb9)
-	Register(asm.BuiltinUnknownc4, nsUnknownc4)
+	// GAME.EXE lists these opcode entry points in the table at 0x5C308C.
+	Register(asm.BuiltinUnused1f, nsIgnoreObjectArgument_5129C0)
+	Register(asm.BuiltinUnused20, nsIgnoreObjectArgument_5129E0)
+	Register(asm.BuiltinUnused50, nsNoOp_513C60)
+	Register(asm.BuiltinUnused58, nsIgnoreTwoArguments_513F10)
+	Register(asm.BuiltinUnused59, nsIgnoreTwoArguments_513F20)
+	Register(asm.BuiltinUnused5a, nsIgnoreTwoArguments_513F30)
+	Register(asm.BuiltinUnused5b, nsIgnoreTwoArguments_513F40)
+	Register(asm.BuiltinUnused5c, nsIgnoreTwoArguments_513F50)
+	Register(asm.BuiltinUnused5d, nsIgnoreTwoArguments_513F60)
+	Register(asm.BuiltinUnused5e, nsLookupLocalizedString_513F70)
+	Register(asm.BuiltinUnused74, nsIgnoreTwoArguments_514BA0)
+	Register(asm.BuiltinUnknownb8, nsObjectHasSubclassBit8_516790)
+	Register(asm.BuiltinUnknownb9, nsObjectHasSubclassBit7_516850)
+	Register(asm.BuiltinUnknownc4, nsStopScreenFades_516C10)
 }
 
-func nsUnused1f(s VM) int {
-	a1 := int(s.PopI32())
-	s.NoxScript().Unused1f(a1)
+func nsIgnoreObjectArgument_5129C0(vm VM) int {
+	objectID := int(vm.PopI32())
+	vm.NoxScript().Unused1f(objectID)
 	return 0
 }
 
-func nsUnused20(s VM) int {
-	a1 := int(s.PopI32())
-	s.NoxScript().Unused20(a1)
+func nsIgnoreObjectArgument_5129E0(vm VM) int {
+	objectID := int(vm.PopI32())
+	vm.NoxScript().Unused20(objectID)
 	return 0
 }
 
-func nsUnused50(s VM) int {
-	s.NoxScript().Unused50()
+func nsNoOp_513C60(vm VM) int {
+	vm.NoxScript().Unused50()
 	return 0
 }
 
-func nsUnused58(s VM) int {
-	a2 := int(s.PopI32())
-	a1 := int(s.PopI32())
-	s.NoxScript().Unused58(a1, a2)
+func nsIgnoreTwoArguments_513F10(vm VM) int {
+	secondArg := int(vm.PopI32())
+	firstArg := int(vm.PopI32())
+	vm.NoxScript().Unused58(firstArg, secondArg)
 	return 0
 }
 
-func nsUnused59(s VM) int {
-	a2 := int(s.PopI32())
-	a1 := int(s.PopI32())
-	s.NoxScript().Unused59(a1, a2)
+func nsIgnoreTwoArguments_513F20(vm VM) int {
+	secondArg := int(vm.PopI32())
+	firstArg := int(vm.PopI32())
+	vm.NoxScript().Unused59(firstArg, secondArg)
 	return 0
 }
 
-func nsUnused5a(s VM) int {
-	a2 := int(s.PopI32())
-	a1 := int(s.PopI32())
-	s.NoxScript().Unused5a(a1, a2)
+func nsIgnoreTwoArguments_513F30(vm VM) int {
+	secondArg := int(vm.PopI32())
+	firstArg := int(vm.PopI32())
+	vm.NoxScript().Unused5a(firstArg, secondArg)
 	return 0
 }
 
-func nsUnused5b(s VM) int {
-	a2 := int(s.PopI32())
-	a1 := int(s.PopI32())
-	s.NoxScript().Unused5b(a1, a2)
+func nsIgnoreTwoArguments_513F40(vm VM) int {
+	secondArg := int(vm.PopI32())
+	firstArg := int(vm.PopI32())
+	vm.NoxScript().Unused5b(firstArg, secondArg)
 	return 0
 }
 
-func nsUnused5c(s VM) int {
-	a2 := int(s.PopI32())
-	a1 := int(s.PopI32())
-	s.NoxScript().Unused5c(a1, a2)
+func nsIgnoreTwoArguments_513F50(vm VM) int {
+	secondArg := int(vm.PopI32())
+	firstArg := int(vm.PopI32())
+	vm.NoxScript().Unused5c(firstArg, secondArg)
 	return 0
 }
 
-func nsUnused5d(s VM) int {
-	a2 := int(s.PopI32())
-	a1 := int(s.PopI32())
-	s.NoxScript().Unused5d(a1, a2)
+func nsIgnoreTwoArguments_513F60(vm VM) int {
+	secondArg := int(vm.PopI32())
+	firstArg := int(vm.PopI32())
+	vm.NoxScript().Unused5d(firstArg, secondArg)
 	return 0
 }
 
-func nsUnused5e(s VM) int {
-	a1 := s.PopString()
-	val := s.NoxScript().Unused5e(a1)
-	s.PushI32(int32(val))
+func nsLookupLocalizedString_513F70(vm VM) int {
+	stringID := vm.PopString()
+	wideStringIndex := vm.NoxScript().Unused5e(stringID)
+	vm.PushI32(int32(wideStringIndex))
 	return 0
 }
 
-func nsUnused74(s VM) int {
-	a2 := int(s.PopI32())
-	a1 := int(s.PopI32())
-	s.NoxScript().Unused74(a1, a2)
+func nsIgnoreTwoArguments_514BA0(vm VM) int {
+	secondArg := int(vm.PopI32())
+	firstArg := int(vm.PopI32())
+	vm.NoxScript().Unused74(firstArg, secondArg)
 	return 0
 }
 
-func nsUnknownb8(s VM) int {
-	id := int(s.PopI32())
-	s.PushBool(s.NoxScript().Unknownb8(id))
+func nsObjectHasSubclassBit8_516790(vm VM) int {
+	objectID := int(vm.PopI32())
+	vm.PushBool(vm.NoxScript().Unknownb8(objectID))
 	return 0
 }
 
-func nsUnknownb9(s VM) int {
-	id := int(s.PopI32())
-	s.PushBool(s.NoxScript().Unknownb9(id))
+func nsObjectHasSubclassBit7_516850(vm VM) int {
+	objectID := int(vm.PopI32())
+	vm.PushBool(vm.NoxScript().Unknownb9(objectID))
 	return 0
 }
 
-func nsUnknownc4(s VM) int {
-	s.NoxScript().Unknownc4()
+func nsStopScreenFades_516C10(vm VM) int {
+	vm.NoxScript().Unknownc4()
 	return 0
 }

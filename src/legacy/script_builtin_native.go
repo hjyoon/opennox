@@ -78,7 +78,7 @@ func nox_script_MakeEnemy_516760() C.int {
 func nox_script_builtin_516790(defaultValue unsafe.Pointer) C.int {
 	vm := GetServer().NoxScriptC()
 	if unit := scriptBuiltinPopObject(vm); unit != nil {
-		vm.PushBool(server.ScriptUnknownB8516790(unit))
+		vm.PushBool(server.ScriptObjectHasSubclassBit8_516790(unit))
 	} else {
 		vm.PushI32(int32(uintptr(defaultValue)))
 	}
@@ -109,7 +109,7 @@ func nox_script_BecomeEnemy_516810() C.int {
 func nox_script_builtin_516850(defaultValue unsafe.Pointer) C.int {
 	vm := GetServer().NoxScriptC()
 	if unit := scriptBuiltinPopObject(vm); unit != nil {
-		vm.PushBool(server.ScriptUnknownB9516850(unit))
+		vm.PushBool(server.ScriptObjectHasSubclassBit7_516850(unit))
 	} else {
 		vm.PushI32(int32(uintptr(defaultValue)))
 	}

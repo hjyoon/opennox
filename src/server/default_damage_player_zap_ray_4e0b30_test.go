@@ -23,7 +23,7 @@ func defaultDamagePlayerZapRayFixture4E0B30(t *testing.T, owner string) (target,
 	target.HealthData = &HealthData{Cur: 2000, Field2: 2000, Max: 2000}
 	ud := target.UpdateDataPlayer()
 	ud.Field75, ud.Field76 = 77, 88
-	ud.Field40_0, ud.Field40_1 = 0x1122, 0xabcd
+	ud.ElectricZapFrames, ud.Field40_1 = 0x1122, 0xabcd
 	ud.Field57, ud.Field21 = math.Float32bits(0.75), math.Float32bits(0.125)
 	ud.Player.ArmorEquip, ud.Player.WeaponEquip = 0x405, 0x400
 	return
@@ -87,9 +87,9 @@ func TestDefaultDamageWorld4E0B30PlayerZapRaySignedTail(t *testing.T) {
 						r.PlayerSetState = nil // Unused services are not required below 20 or in states 1/15.
 						wantState := state
 						if raw >= 20 && state != PlayerState1 && state != PlayerState15 {
-							wantState = PlayerState30
+							wantState = PlayerStateRecoil
 							r.PlayerSetState = func(victim *Object, st PlayerState) bool {
-								if victim != target || st != PlayerState30 || ud.State != state {
+								if victim != target || st != PlayerStateRecoil || ud.State != state {
 									t.Fatal("ray hurt identity/order")
 								}
 								events = append(events, "hurt")
@@ -119,7 +119,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRaySignedTail(t *testing.T) {
 							want = append(want, "hit-sound")
 						}
 						want = append(want, "sound", "ball")
-						if wantState == PlayerState30 {
+						if wantState == PlayerStateRecoil {
 							want = append(want, "hurt")
 						}
 						if owner == "NPC" {
@@ -259,7 +259,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayDefendVampirismShield(t *testing.T)
 						events = append(events, "ball")
 					}
 					r.PlayerSetState = func(victim *Object, st PlayerState) bool {
-						if victim != target || st != PlayerState30 {
+						if victim != target || st != PlayerStateRecoil {
 							t.Fatal("hurt input")
 						}
 						events = append(events, "hurt")
@@ -267,7 +267,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayDefendVampirismShield(t *testing.T)
 						return true
 					}
 					r.ShieldReduce = func(victim *Object, d *int32, typ object.DamageType, attacker *Object) {
-						if victim != target || *d != 31 || typ != object.DamageZapRay || attacker != ray || victim.UpdateDataPlayer().State != PlayerState30 || (owner == "NPC" && source.UpdateDataMonster().PendingHitFrame != 1490) {
+						if victim != target || *d != 31 || typ != object.DamageZapRay || attacker != ray || victim.UpdateDataPlayer().State != PlayerStateRecoil || (owner == "NPC" && source.UpdateDataMonster().PendingHitFrame != 1490) {
 							t.Fatal("Shield after hurt/first-hit order")
 						}
 						events = append(events, "shield")
@@ -302,7 +302,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayDefendVampirismShield(t *testing.T)
 						want = append(want, "HP")
 						wantCalls = 1
 					}
-					before.State = PlayerState30
+					before.State = PlayerStateRecoil
 					if result != (remaining != 0) || calls != wantCalls || frames != wantFrames || !slices.Equal(events, want) || *target.UpdateDataPlayer() != before || armor.HealthData.Cur != 99 || readies != 2 {
 						t.Fatalf("ray defense result=%t calls=%d frames=%d events=%v want=%v readiness=%d", result, calls, frames, events, want, readies)
 					}
@@ -318,7 +318,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayLiveHurt(t *testing.T) {
 			t.Run(fmt.Sprintf("%s/state-%d", hook, state), func(t *testing.T) {
 				target, source, ray := defaultDamagePlayerZapRayFixture4E0B30(t, "Player")
 				old := target.UpdateDataPlayer()
-				live := &PlayerUpdateData{Player: old.Player, State: state, Field75: 91, Field76: 92, Field40_0: 0x5678}
+				live := &PlayerUpdateData{Player: old.Player, State: state, Field75: 91, Field76: 92, ElectricZapFrames: 0x5678}
 				r := damageMeleeWorldRuntime4E0B30(t)
 				replace := func() { target.UpdateData = unsafe.Pointer(live) }
 				switch hook {
@@ -345,7 +345,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayLiveHurt(t *testing.T) {
 				r.PlayerSetState = nil
 				if state == PlayerState13 {
 					r.PlayerSetState = func(victim *Object, st PlayerState) bool {
-						if victim != target || st != PlayerState30 || victim.UpdateDataPlayer() != live {
+						if victim != target || st != PlayerStateRecoil || victim.UpdateDataPlayer() != live {
 							t.Fatal("hurt retained stale Player update")
 						}
 						hurt++
@@ -364,7 +364,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayLiveHurt(t *testing.T) {
 				if state == PlayerState13 {
 					wantHurt = 1
 				}
-				if calls != 1 || hurt != wantHurt || old.State != PlayerState13 || old.Field75 != 77 || old.Field76 != 88 || live.Field75 != 91 || live.Field76 != 92 || live.Field40_0 != 0x5678 {
+				if calls != 1 || hurt != wantHurt || old.State != PlayerState13 || old.Field75 != 77 || old.Field76 != 88 || live.Field75 != 91 || live.Field76 != 92 || live.ElectricZapFrames != 0x5678 {
 					t.Fatalf("live ray hurt=%d calls=%d old/live=%d/%d", hurt, calls, old.State, live.State)
 				}
 			})
@@ -547,7 +547,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayEarlyGatesAndBoundary(t *testing.T)
 				}
 				// Unchanged original DefaultDamage forwards raw500 for all four.
 				u := target.UpdateDataPlayer()
-				if why != "" || calls != 1 || amount != 500 || target.DamageSource != attributed || target.DamageOrigin != wantPos || target.DamageFrame != 1400 || target.DamageType != uint32(typ) || u.Field76 != 88 || u.Field75 != 77 || u.State != PlayerState30 {
+				if why != "" || calls != 1 || amount != 500 || target.DamageSource != attributed || target.DamageOrigin != wantPos || target.DamageFrame != 1400 || target.DamageType != uint32(typ) || u.Field76 != 88 || u.Field75 != 77 || u.State != PlayerStateRecoil {
 					t.Fatalf("supported non-item player control %s reason=%q", invalid, why)
 				}
 				return

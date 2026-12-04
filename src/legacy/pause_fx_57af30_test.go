@@ -84,7 +84,7 @@ func TestPauseFXStart57AF30LevelUpPreservesNativeObjectsAndOrder(t *testing.T) {
 	}
 	runtime.setPlayerState = func(got *server.Object, playerState server.PlayerState) bool {
 		events = append(events, "state")
-		if got != unit || playerState != server.PlayerState30 {
+		if got != unit || playerState != server.PlayerStateRecoil {
 			t.Fatalf("player state = %p/%d", got, playerState)
 		}
 		return true

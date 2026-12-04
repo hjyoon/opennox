@@ -29,7 +29,7 @@ func TestPlayerDamageWorldFistFlameCRecords4E17B0(t *testing.T) {
 	oldState := Nox_xxx_playerSetState_4FA020
 	stateCalls := 0
 	Nox_xxx_playerSetState_4FA020 = func(v *server.Object, state server.PlayerState) bool {
-		if state != server.PlayerState30 || !v.Class().Has(object.ClassPlayer) {
+		if state != server.PlayerStateRecoil || !v.Class().Has(object.ClassPlayer) {
 			t.Fatal("world damage hurt-state boundary")
 		}
 		stateCalls++
@@ -109,7 +109,7 @@ func TestPlayerDamageWorldFistFlameCRecords4E17B0(t *testing.T) {
 					wantStates := 0
 					if target == "player" {
 						wantStates = 3
-						if v.UpdateDataPlayer().State != server.PlayerState30 {
+						if v.UpdateDataPlayer().State != server.PlayerStateRecoil {
 							t.Fatal("hurt state missing")
 						}
 					}

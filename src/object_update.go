@@ -67,8 +67,8 @@ func nox_xxx_updatePlayer_4F8100(u *server.Object) {
 		u2 = pl.PlayerUnit
 	}
 	pl.SetViewCenter(u2.Pos())
-	if ud.Field40_0 != 0 {
-		ud.Field40_0--
+	if ud.ElectricZapFrames != 0 {
+		ud.ElectricZapFrames--
 	}
 	u.NeedSync()
 	if ud.Field20_1 != 0 {
@@ -437,12 +437,12 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
 		return a1, v68, true
-	case server.PlayerState30:
+	case server.PlayerStateRecoil:
 		v67, v69 := s.PlayerAnimFrames(52)
 		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
 		if int(ud.AnimationFrame) >= v67 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
-			ud.Field41 = 0
+			ud.RecoilStartFrame = 0
 		}
 		return a1, v68, true
 	case server.PlayerState32:

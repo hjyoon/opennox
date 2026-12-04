@@ -18,7 +18,7 @@ func TestDefaultDamageWorldExplosionNativeCallback4E0B30(t *testing.T) {
 	srv := npcReflectLegacyServer4E17B0(t)
 	oldState := Nox_xxx_playerSetState_4FA020
 	Nox_xxx_playerSetState_4FA020 = func(v *server.Object, state server.PlayerState) bool {
-		if !v.Class().Has(object.ClassPlayer) || state != server.PlayerState30 {
+		if !v.Class().Has(object.ClassPlayer) || state != server.PlayerStateRecoil {
 			t.Fatal("wrong barrel hurt-state dispatch")
 		}
 		v.UpdateDataPlayer().State = state

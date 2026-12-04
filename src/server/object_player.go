@@ -42,7 +42,7 @@ const (
 	PlayerState27        = PlayerState(27)
 	PlayerStatePoint     = PlayerState(28)
 	PlayerState29        = PlayerState(29)
-	PlayerState30        = PlayerState(30)
+	PlayerStateRecoil    = PlayerState(30)
 	PlayerState31        = PlayerState(31)
 	PlayerState32        = PlayerState(32)
 	PlayerState33        = PlayerState(33)
@@ -65,7 +65,7 @@ type PlayerUpdateData struct {
 	Field20_1             uint16       // 20, 82
 	Field21               uint32       // 21, 84
 	State                 PlayerState  // 22, 88
-	State2                PlayerState  // 22, 89
+	PreviousState         PlayerState  // PE32 offset 0x59. Saved during a state change at 004FA212.
 	Field22_2             uint8        // 22, 90
 	Stamina               uint8        // 22, 91; current player stamina
 	Field23               uint32       // 23, 92
@@ -82,9 +82,9 @@ type PlayerUpdateData struct {
 	HarpoonTargY          float32      // 37, 148
 	HarpoonFrame          uint32       // 38, 152
 	TeleportMarkerCharges uint32       // PE32 offset 156. One byte per marker, set at 0052CB83.
-	Field40_0             uint16       // 40, 160
+	ElectricZapFrames     uint16       // PE32 offset 0xA0. Set by electric damage at 004E0E6D and decremented at 004F8263.
 	Field40_1             uint16       // 40, 162
-	Field41               uint32       // 41, 164
+	RecoilStartFrame      uint32       // PE32 offset 0xA4. Set on entry to recoil at 004FA235 and read by MSG_PLAYER_OBJ at 00518DE1.
 	CustomWaypoints       [3]*Object   // 42..44, 168; PlayerWaypoint objects
 	CustomWaypointWrite   uint8        // 45, 180
 	CustomWaypointRead    uint8        // 45, 181

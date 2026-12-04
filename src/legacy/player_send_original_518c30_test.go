@@ -291,9 +291,9 @@ func (f *playerSendFixture518C30) change(name string, value any) {
 	case "anim_frame":
 		f.cu.AnimationFrame = byte(playerSendNumber518C30(value))
 	case "random_flag":
-		f.cu.Field40_0 = uint16(playerSendNumber518C30(value))
+		f.cu.ElectricZapFrames = uint16(playerSendNumber518C30(value))
 	case "expire":
-		f.cu.Field41 = playerSendNumber518C30(value)
+		f.cu.RecoilStartFrame = playerSendNumber518C30(value)
 	default:
 		f.t.Fatalf("unknown mutation %s", name)
 	}
@@ -365,8 +365,8 @@ func (f *playerSendFixture518C30) checkState() {
 		}
 		f.expect(unsafe.Pointer(&u.State), byte(playerSendNumber518C30(v["state"])))
 		f.expect(unsafe.Pointer(&u.AnimationFrame), byte(playerSendNumber518C30(v["anim_frame"])))
-		f.expect(unsafe.Pointer(&u.Field40_0), uint16(playerSendNumber518C30(v["random_flag"])))
-		f.expect(unsafe.Pointer(&u.Field41), playerSendNumber518C30(v["expire"]))
+		f.expect(unsafe.Pointer(&u.ElectricZapFrames), uint16(playerSendNumber518C30(v["random_flag"])))
+		f.expect(unsafe.Pointer(&u.RecoilStartFrame), playerSendNumber518C30(v["expire"]))
 	}
 	players := playerSendMap518C30(state["players"])
 	for i, name := range []string{"receiver_player", "unit_player", "other_receiver_player", "other_unit_player"} {

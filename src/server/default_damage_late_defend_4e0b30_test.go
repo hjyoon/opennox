@@ -310,7 +310,7 @@ func TestDefaultDamageWorld4E0B30LateDefendLiveGameBallGuard(t *testing.T) {
 				}
 			}
 			r.PlayerSetState = func(owner *Object, state PlayerState) bool {
-				if owner != target || state != PlayerState30 || test.reason != "" {
+				if owner != target || state != PlayerStateRecoil || test.reason != "" {
 					t.Fatal("hurt tail args")
 				}
 				events = append(events, "hurt")

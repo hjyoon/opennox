@@ -81,7 +81,7 @@ func TestPlayerDamageSourceLessMissileNativeDamage4E17B0(t *testing.T) {
 									u := target.UpdateDataPlayer()
 									u.Player.PlayerUnit = target
 									u.Player.PlayerInd = 8
-									u.Field40_0, u.Field40_1 = 0xab11, 0xefcd
+									u.ElectricZapFrames, u.Field40_1 = 0xab11, 0xefcd
 									u.Field57, u.Field21, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
 									carry, marker, kindField = &u.Field21, &u.Field76, &u.Field75
 								} else {
@@ -136,7 +136,7 @@ func TestPlayerDamageSourceLessMissileNativeDamage4E17B0(t *testing.T) {
 									if !blocked && (typ == object.DamageElectric || typ == object.DamageAirborneElectric) {
 										wantElectric = 2
 									}
-									if u.Field40_0 != wantElectric || u.Field40_1 != 0xefcd {
+									if u.ElectricZapFrames != wantElectric || u.Field40_1 != 0xefcd {
 										t.Fatal("original electric word or adjacent canary changed")
 									}
 								}

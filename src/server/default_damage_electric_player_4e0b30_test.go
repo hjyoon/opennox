@@ -15,7 +15,7 @@ func TestDefaultDamageWorld4E0B30MonsterElectricPlayer(t *testing.T) {
 			target, source, _ := playerDamageFixture4E17B0(t)
 			target.DamageSound = nil
 			update := target.UpdateDataPlayer()
-			update.Field40_0, update.Field40_1 = 0x1122, 0xabcd
+			update.ElectricZapFrames, update.Field40_1 = 0x1122, 0xabcd
 			update.Field76, update.Field75 = 2, math.Float32bits(float32(typ))
 			var events []string
 			r := DefaultDamageWorldRuntime4E0B30{
@@ -36,7 +36,7 @@ func TestDefaultDamageWorld4E0B30MonsterElectricPlayer(t *testing.T) {
 					events = append(events, "protection-sound")
 				},
 				BuffOff: func(got *Object, enchant EnchantID) {
-					if got != target || enchant != 0 || update.Field40_0 != 2 {
+					if got != target || enchant != 0 || update.ElectricZapFrames != 2 {
 						t.Fatal("invisibility/electric state order")
 					}
 					events = append(events, "buff-off")
@@ -72,8 +72,8 @@ func TestDefaultDamageWorld4E0B30MonsterElectricPlayer(t *testing.T) {
 			want := []string{"protection", "protection-sound", "buff-off", "hit-sound", "damage-sound", "damage"}
 			if !reflect.DeepEqual(events, want) || target.HealthData.Cur != 14 ||
 				target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 700 ||
-				update.Field40_0 != 2 || update.Field40_1 != 0xabcd || update.Field76 != 2 || update.Field75 != math.Float32bits(float32(typ)) {
-				t.Fatalf("events=%v HP=%d source=%p position=%+v electric=%#x/%#x marker=%#x/%d", events, target.HealthData.Cur, target.DamageSource, target.DamageOrigin, update.Field40_0, update.Field40_1, update.Field75, update.Field76)
+				update.ElectricZapFrames != 2 || update.Field40_1 != 0xabcd || update.Field76 != 2 || update.Field75 != math.Float32bits(float32(typ)) {
+				t.Fatalf("events=%v HP=%d source=%p position=%+v electric=%#x/%#x marker=%#x/%d", events, target.HealthData.Cur, target.DamageSource, target.DamageOrigin, update.ElectricZapFrames, update.Field40_1, update.Field75, update.Field76)
 			}
 		})
 	}
@@ -83,7 +83,7 @@ func TestDefaultDamageWorld4E0B30ElectricPlayerDefenseTail(t *testing.T) {
 	target, source, sound := playerDamageFixture4E17B0(t)
 	target.HealthData.Cur = 2000
 	oldUpdate := target.UpdateDataPlayer()
-	newUpdate := &PlayerUpdateData{Player: oldUpdate.Player, State: PlayerState13, Field40_0: 0x1111}
+	newUpdate := &PlayerUpdateData{Player: oldUpdate.Player, State: PlayerState13, ElectricZapFrames: 0x1111}
 	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, modifier, nil}})}
 	target.InvFirstItem = armor
@@ -97,7 +97,7 @@ func TestDefaultDamageWorld4E0B30ElectricPlayerDefenseTail(t *testing.T) {
 		BuffOff:            func(*Object, EnchantID) { events = append(events, "buff-off") },
 		CanApplyLateDefend: func(got *ModifierEff) bool { return got == modifier },
 		ApplyLateDefend: func(m *ModifierEff, item, victim, weapon, attacker *Object, damage int32, typ object.DamageType) int32 {
-			if m != modifier || item != armor || victim != target || weapon != nil || attacker != source || damage != 30 || typ != object.DamageAirborneElectric || oldUpdate.Field40_0 != 2 {
+			if m != modifier || item != armor || victim != target || weapon != nil || attacker != source || damage != 30 || typ != object.DamageAirborneElectric || oldUpdate.ElectricZapFrames != 2 {
 				t.Fatal("late defend order/arguments")
 			}
 			events = append(events, "late-defend")
@@ -120,7 +120,7 @@ func TestDefaultDamageWorld4E0B30ElectricPlayerDefenseTail(t *testing.T) {
 			events = append(events, "ball")
 		},
 		PlayerSetState: func(got *Object, state PlayerState) bool {
-			if got != target || state != PlayerState30 || got.UpdateDataPlayer() != newUpdate {
+			if got != target || state != PlayerStateRecoil || got.UpdateDataPlayer() != newUpdate {
 				t.Fatal("hurt state/live update reload")
 			}
 			events = append(events, "hurt")
@@ -128,7 +128,7 @@ func TestDefaultDamageWorld4E0B30ElectricPlayerDefenseTail(t *testing.T) {
 			return true
 		},
 		ShieldReduce: func(v *Object, damage *int32, typ object.DamageType, attacker *Object) {
-			if v != target || *damage != 32 || typ != object.DamageAirborneElectric || attacker != source || newUpdate.State != PlayerState30 || source.UpdateDataMonster().PendingHitFrame != 700 {
+			if v != target || *damage != 32 || typ != object.DamageAirborneElectric || attacker != source || newUpdate.State != PlayerStateRecoil || source.UpdateDataMonster().PendingHitFrame != 700 {
 				t.Fatal("Shield tail order/arguments")
 			}
 			events = append(events, "shield")
@@ -143,8 +143,8 @@ func TestDefaultDamageWorld4E0B30ElectricPlayerDefenseTail(t *testing.T) {
 		t.Fatal("absorbed electric hit returned true")
 	}
 	want := []string{"protection", "buff-off", "late-defend", "hit-sound", "player-sound", "ball", "hurt", "shield"}
-	if !reflect.DeepEqual(events, want) || target.HealthData.Cur != 2000 || newUpdate.Field40_0 != 0x1111 {
-		t.Fatalf("events=%v HP=%d new electric word=%#x", events, target.HealthData.Cur, newUpdate.Field40_0)
+	if !reflect.DeepEqual(events, want) || target.HealthData.Cur != 2000 || newUpdate.ElectricZapFrames != 0x1111 {
+		t.Fatalf("events=%v HP=%d new electric word=%#x", events, target.HealthData.Cur, newUpdate.ElectricZapFrames)
 	}
 }
 

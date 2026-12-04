@@ -46,7 +46,7 @@ func TestSourceLessPlayerAllTypesNativeCallback4E17B0(t *testing.T) {
 				ud := target.UpdateDataPlayer()
 				ud.Field57, ud.Field21 = math.Float32bits(.5), math.Float32bits(.25)
 				ud.Field76, ud.Field75 = 99, 77
-				ud.Field40_0, ud.Field40_1 = 0x1122, 0xabcd
+				ud.ElectricZapFrames, ud.Field40_1 = 0x1122, 0xabcd
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= math.MaxUint32 {
 					t.Fatal("source-less player must retain a native high address")
 				}
@@ -77,7 +77,7 @@ func TestSourceLessPlayerAllTypesNativeCallback4E17B0(t *testing.T) {
 				if !god && (typ == object.DamageElectric || typ == object.DamageAirborneElectric) {
 					wantElectric = 2
 				}
-				if ud.Field40_0 != wantElectric || ud.Field40_1 != 0xabcd {
+				if ud.ElectricZapFrames != wantElectric || ud.Field40_1 != 0xabcd {
 					t.Fatal("electric WORD state or its adjacent WORD changed")
 				}
 				runtime.KeepAlive(npc)

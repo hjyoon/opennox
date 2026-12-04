@@ -880,7 +880,7 @@ func DefaultDamageWorld4E0B30(
 		class := target.Class()
 		if class.Has(object.ClassPlayer) {
 			// 004E0E6D writes only the low word; the adjacent word is live.
-			target.UpdateDataPlayer().Field40_0 = 2
+			target.UpdateDataPlayer().ElectricZapFrames = 2
 		} else if class.Has(object.ClassMonster) && uint32(target.SubClass())&0x10 != 0 {
 			target.UpdateDataMonster().Field523_2 = 2
 		}
@@ -1021,7 +1021,7 @@ func DefaultDamageWorld4E0B30(
 				if runtime.PlayerSetState == nil {
 					return defaultDamageUnsupported4E0B30(runtime, "unsupported live player hurt-state service", target, source, weapon, damage, typ)
 				}
-				_ = runtime.PlayerSetState(target, PlayerState30)
+				_ = runtime.PlayerSetState(target, PlayerStateRecoil)
 			}
 		}
 	}

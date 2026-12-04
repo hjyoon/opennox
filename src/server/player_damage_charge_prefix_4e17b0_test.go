@@ -504,7 +504,7 @@ func TestPlayerDamageChargePrefixLiveHurt4E17B0(t *testing.T) {
 					}
 				}
 				r.PlayerSetState = func(obj *Object, state PlayerState) bool {
-					if mode != "cached-1/live-13" || obj != target || state != PlayerState30 || obj.UpdateData != unsafe.Pointer(live) || live.State != PlayerState13 || cached.State != PlayerState1 {
+					if mode != "cached-1/live-13" || obj != target || state != PlayerStateRecoil || obj.UpdateData != unsafe.Pointer(live) || live.State != PlayerState13 || cached.State != PlayerState1 {
 						t.Fatal("charge hurt used cached state/class instead of the post-tail live record")
 					}
 					events = append(events, "hurt")
@@ -522,7 +522,7 @@ func TestPlayerDamageChargePrefixLiveHurt4E17B0(t *testing.T) {
 				wantState := PlayerState13
 				switch mode {
 				case "cached-1/live-13":
-					want, wantState = []string{"game-ball", "hurt", "hp"}, PlayerState30
+					want, wantState = []string{"game-ball", "hurt", "hp"}, PlayerStateRecoil
 				case "cached-13/live-1":
 					wantState = PlayerState1
 				case "cached-13/live-15":

@@ -67,21 +67,21 @@ func PlayerObjectSendNative518C30(recipient, unit *Object, stream, health int32,
 	case 1, 10, 2, 15, 16, 17, 14, 20, 18, 19, 21, 22, 24, 25, 27, 28, 29, 26, 30, 32:
 		packet[10] = unitUpdate.AnimationFrame
 	}
-	if unitUpdate.Field40_0 != 0 && runtime.Random(0, 10) >= 8 {
+	if unitUpdate.ElectricZapFrames != 0 && runtime.Random(0, 10) >= 8 {
 		packet[11], packet[10] = 50, 0xff
 	}
 	if (unitUpdate.State == 3 || unitUpdate.State == 4) && unit.DamageType == 16 {
 		packet[11], packet[10] = 51, 0xff
 	}
-	if unitUpdate.State != 30 && unitUpdate.Field41 != 0 {
-		count, delay := runtime.Frames(52)
+	if unitUpdate.State != 30 && unitUpdate.RecoilStartFrame != 0 {
+		frameCount, frameDelay := runtime.Frames(52)
 		frame := runtime.Frame()
-		elapsed := frame - unitUpdate.Field41
-		position := elapsed / (uint32(delay) + 1)
-		if int32(position) >= count || elapsed >= 4 {
-			unitUpdate.Field41 = 0
+		elapsed := frame - unitUpdate.RecoilStartFrame
+		recoilFrame := elapsed / (uint32(frameDelay) + 1)
+		if int32(recoilFrame) >= frameCount || elapsed >= 4 {
+			unitUpdate.RecoilStartFrame = 0
 		} else {
-			packet[11], packet[10] = 52, byte(position)
+			packet[11], packet[10] = 52, byte(recoilFrame)
 		}
 	}
 	vector := runtime.Direction(int32(int16(unit.Direction1)))

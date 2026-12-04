@@ -86,7 +86,7 @@ func TestPlayerAnimationStateNative4FA2B0FixedMappings(t *testing.T) {
 		{server.PlayerStateShakeFist, 20},
 		{server.PlayerStateLaugh, 15},
 		{server.PlayerStatePoint, 16},
-		{server.PlayerState30, 52},
+		{server.PlayerStateRecoil, 52},
 		{server.PlayerState32, 54},
 	}
 	for _, tc := range tests {

@@ -21,7 +21,7 @@ func signedElectricFixture4E17B0(t *testing.T, playerSource, selfWeapon, observe
 	if observed {
 		cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
 		cached.Field21 = math.Float32bits(0.125)
-		live = &PlayerUpdateData{Player: &Player{}, State: PlayerState21, Field21: math.Float32bits(carry), Field76: 31, Field75: 33, Field40_0: 0x1122, Field40_1: 0xabcd}
+		live = &PlayerUpdateData{Player: &Player{}, State: PlayerState21, Field21: math.Float32bits(carry), Field76: 31, Field75: 33, ElectricZapFrames: 0x1122, Field40_1: 0xabcd}
 	}
 	r = playerDamageRuntime4E17B0(t, nil, damages)
 	r.ObserveClear = func(v *Object) {
@@ -141,10 +141,10 @@ func TestPlayerDamageSignedElectric4E17B0(t *testing.T) {
 						t.Fatalf("signed HP damage=%v want=%d", damages, tc.toHP)
 					}
 					if tc.god {
-						if target.DamageSource != nil || live.Field40_0 != 0x1122 || live.Field40_1 != 0xabcd {
+						if target.DamageSource != nil || live.ElectricZapFrames != 0x1122 || live.Field40_1 != 0xabcd {
 							t.Fatal("God entered attribution/protection tail")
 						}
-					} else if target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 700 || live.Field40_0 != 2 || live.Field40_1 != 0xabcd {
+					} else if target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 700 || live.ElectricZapFrames != 2 || live.Field40_1 != 0xabcd {
 						t.Fatal("signed electric lost attribution or adjacent protection WORD")
 					}
 					if !tc.god && !playerSource && source.UpdateDataMonster().PendingHitFrame != 700 {

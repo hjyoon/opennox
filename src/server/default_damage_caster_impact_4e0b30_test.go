@@ -112,7 +112,7 @@ func TestDefaultDamageCasterImpact4E0B30Tail(t *testing.T) {
 								events = append(events, "ball")
 							},
 							PlayerSetState: func(target *Object, state PlayerState) bool {
-								if target != v || state != PlayerState30 || victim != "player" || raw < 20 {
+								if target != v || state != PlayerStateRecoil || victim != "player" || raw < 20 {
 									t.Fatal("caster hurt-state tail")
 								}
 								events = append(events, "hurt")

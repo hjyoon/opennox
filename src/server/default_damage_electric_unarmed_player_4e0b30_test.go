@@ -37,7 +37,7 @@ func TestDefaultDamageWorld4E0B30UnarmedPlayerElectricDefense(t *testing.T) {
 							t.Fatal("nil-weapon electric must only clear invisibility")
 						}
 						if playerTarget {
-							if got.UpdateDataPlayer().Field40_0 != 2 || got.UpdateDataPlayer().Field40_1 != 0xabcd {
+							if got.UpdateDataPlayer().ElectricZapFrames != 2 || got.UpdateDataPlayer().Field40_1 != 0xabcd {
 								t.Fatal("electric low-word store")
 							}
 						} else if got.UpdateDataMonster().Field523_2 != 2 || got.UpdateDataMonster().Field547 != 0 {
@@ -67,7 +67,7 @@ func TestDefaultDamageWorld4E0B30UnarmedPlayerElectricDefense(t *testing.T) {
 						events = append(events, "ball")
 					},
 					PlayerSetState: func(victim *Object, state PlayerState) bool {
-						if !playerTarget || victim != target || state != PlayerState30 {
+						if !playerTarget || victim != target || state != PlayerStateRecoil {
 							t.Fatal("player hurt arguments")
 						}
 						events = append(events, "hurt")

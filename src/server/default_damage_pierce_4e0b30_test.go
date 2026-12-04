@@ -42,7 +42,7 @@ func TestDefaultDamageWorld4E0B30MonsterMissilePierce(t *testing.T) {
 				target.HealthData = &HealthData{Cur: 20, Max: 20}
 			} else {
 				target.UpdateDataPlayer().Field75, target.UpdateDataPlayer().Field76 = 529, 1
-				target.UpdateDataPlayer().Field40_0 = 0x1234
+				target.UpdateDataPlayer().ElectricZapFrames = 0x1234
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 {
 				for _, obj := range []*Object{target, source, arrow} {
@@ -92,7 +92,7 @@ func TestDefaultDamageWorld4E0B30MonsterMissilePierce(t *testing.T) {
 				if update.Field546 != 529 || update.Field547 != 1 || !update.StatusFlags.Has(object.MonStatusInjured) {
 					t.Fatal("distinct missile/injured marker")
 				}
-			} else if update := target.UpdateDataPlayer(); update.Field75 != 529 || update.Field76 != 1 || update.Field40_0 != 0x1234 {
+			} else if update := target.UpdateDataPlayer(); update.Field75 != 529 || update.Field76 != 1 || update.ElectricZapFrames != 0x1234 {
 				t.Fatal("default tail overwrote player marker or electric word")
 			}
 		})
@@ -177,7 +177,7 @@ func TestDefaultDamageWorld4E0B30PiercePlayerDefenseTail(t *testing.T) {
 		events = append(events, "ball")
 	}
 	r.PlayerSetState = func(v *Object, state PlayerState) bool {
-		if v != target || state != PlayerState30 || v.UpdateDataPlayer() != live {
+		if v != target || state != PlayerStateRecoil || v.UpdateDataPlayer() != live {
 			t.Fatal("hurt live update reload")
 		}
 		events = append(events, "hurt")
@@ -185,7 +185,7 @@ func TestDefaultDamageWorld4E0B30PiercePlayerDefenseTail(t *testing.T) {
 		return true
 	}
 	r.ShieldReduce = func(v *Object, d *int32, typ object.DamageType, w *Object) {
-		if v != target || *d != 31 || typ != object.DamageImpale || w != arrow || live.State != PlayerState30 || source.UpdateDataMonster().PendingHitFrame != 700 {
+		if v != target || *d != 31 || typ != object.DamageImpale || w != arrow || live.State != PlayerStateRecoil || source.UpdateDataMonster().PendingHitFrame != 700 {
 			t.Fatal("Shield order/arguments")
 		}
 		events = append(events, "shield")

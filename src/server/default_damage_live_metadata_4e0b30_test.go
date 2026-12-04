@@ -35,7 +35,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataElectric(t *testing.T) {
 				}
 			}()
 			target, source := damageMeleeUnitFixture4E17B0(t, tc.entry == object.ClassPlayer), damageMeleeUnitFixture4E17B0(t, true)
-			oldM, oldP := &MonsterUpdateData{Field523_2: 0x33}, &PlayerUpdateData{Field40_0: 0x3344}
+			oldM, oldP := &MonsterUpdateData{Field523_2: 0x33}, &PlayerUpdateData{ElectricZapFrames: 0x3344}
 			target.ObjClass = tc.entry
 			if tc.entry == object.ClassMonster {
 				target.UpdateData = unsafe.Pointer(oldM)
@@ -43,7 +43,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataElectric(t *testing.T) {
 				target.UpdateData = unsafe.Pointer(oldP)
 			}
 			liveM := &MonsterUpdateData{Field523_2: 0x55, Field523_3: 0xa5}
-			liveP := &PlayerUpdateData{Player: &Player{}, Field40_0: 0x5566, Field40_1: 0xabcd}
+			liveP := &PlayerUpdateData{Player: &Player{}, ElectricZapFrames: 0x5566, Field40_1: 0xabcd}
 			r := damageMeleeWorldRuntime4E0B30(t)
 			var events []string
 			r.ElectricProtection = func(*Object) float64 {
@@ -66,7 +66,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataElectric(t *testing.T) {
 				} else if tc.live.Has(object.ClassMonster) && tc.npc {
 					wantM = 2
 				}
-				if oldM.Field523_2 != 0x33 || oldP.Field40_0 != 0x3344 || liveM.Field523_2 != wantM || liveM.Field523_3 != 0xa5 || liveP.Field40_0 != wantP || liveP.Field40_1 != 0xabcd || target.DamageOrigin != source.PrevPos {
+				if oldM.Field523_2 != 0x33 || oldP.ElectricZapFrames != 0x3344 || liveM.Field523_2 != wantM || liveM.Field523_3 != 0xa5 || liveP.ElectricZapFrames != wantP || liveP.Field40_1 != 0xabcd || target.DamageOrigin != source.PrevPos {
 					t.Fatal("electric state used an entry class/address or overwrote adjacent bytes")
 				}
 				events = append(events, "buff")

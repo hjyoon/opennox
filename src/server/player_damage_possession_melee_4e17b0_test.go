@@ -70,7 +70,7 @@ func TestPlayerDamagePossessionMelee4E17B0(t *testing.T) {
 				} else if defense == "staff" {
 					cached.Player.WeaponEquip = 0x8000
 				}
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: attack}, State: PlayerState30, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: attack}, State: PlayerStateRecoil, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				var events []string
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				r.ObserveClear = func(v *Object) {

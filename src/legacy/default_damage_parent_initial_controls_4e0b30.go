@@ -111,7 +111,7 @@ func rawParentInitialGoOffsets4E0B30() [27]uintptr {
 		unsafe.Offsetof(server.Object{}.UseData),
 		unsafe.Offsetof(server.Object{}.UpdateData),
 		unsafe.Offsetof(server.PlayerUpdateData{}.State),
-		unsafe.Offsetof(server.PlayerUpdateData{}.Field40_0),
+		unsafe.Offsetof(server.PlayerUpdateData{}.ElectricZapFrames),
 		unsafe.Offsetof(server.MonsterUpdateData{}.StatusFlags),
 		unsafe.Offsetof(server.MonsterUpdateData{}.Field523_2),
 		unsafe.Offsetof(server.MonsterUpdateData{}.Field546),

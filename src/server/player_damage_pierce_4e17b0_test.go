@@ -43,7 +43,7 @@ func TestPlayerDamageNative4E17B0MissilePierceFractionalCarry(t *testing.T) {
 		target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 		update := target.UpdateDataPlayer()
 		update.Field57 = math.Float32bits(0.25)
-		update.Field40_0 = 0x1234
+		update.ElectricZapFrames = 0x1234
 		for i, carry := range []float32{0.25, 0.5, -0.25} {
 			if h, result := PlayerDamageNative4E17B0(target, source, arrow, 3, object.DamageImpale, r); !h || !result {
 				t.Fatalf("PIERCE %d = %t/%t", i, h, result)
@@ -52,7 +52,7 @@ func TestPlayerDamageNative4E17B0MissilePierceFractionalCarry(t *testing.T) {
 				t.Fatalf("PIERCE %d carry=%g marker=%#x/%d", i, math.Float32frombits(update.Field21), update.Field75, update.Field76)
 			}
 		}
-		if !reflect.DeepEqual(*damages, []int32{2, 2, 3}) || target.HealthData.Cur != 13 || update.Field40_0 != 0x1234 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 || target.DamageOrigin != source.PrevPos {
+		if !reflect.DeepEqual(*damages, []int32{2, 2, 3}) || target.HealthData.Cur != 13 || update.ElectricZapFrames != 0x1234 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 || target.DamageOrigin != source.PrevPos {
 			t.Fatalf("PIERCE damage=%v HP=%d source=%p", *damages, target.HealthData.Cur, target.DamageSource)
 		}
 	})

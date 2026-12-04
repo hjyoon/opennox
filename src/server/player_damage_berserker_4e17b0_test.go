@@ -23,8 +23,8 @@ func playerChargeFixture4E17B0(t *testing.T) (*Object, *Object, PlayerDamageRunt
 	runtime := playerDamageRuntime4E17B0(t, sound, damages)
 	runtime.GameplayFlag1 = func() bool { return true }
 	runtime.PlayerSetState = func(got *Object, state PlayerState) bool {
-		if got != target || state != PlayerState30 {
-			t.Fatalf("charge hurt state = %p/%d, want %p/%d", got, state, target, PlayerState30)
+		if got != target || state != PlayerStateRecoil {
+			t.Fatalf("charge hurt state = %p/%d, want %p/%d", got, state, target, PlayerStateRecoil)
 		}
 		got.UpdateDataPlayer().State = state
 		return true
@@ -328,7 +328,7 @@ func TestPlayerDamageNative4E17B0BerserkerCharge(t *testing.T) {
 	// GAME.EXE 004E1EE8 halves armor absorption, not the resulting damage.
 	// 004E1F42 writes the integer 2 into both player damage-marker DWORDs.
 	if !reflect.DeepEqual(*damages, []int32{original.Damage}) || target.HealthData.Cur != uint16(2000-original.Damage) ||
-		update.Field76 != 2 || update.Field75 != 2 || update.Field21 != original.Carry || update.State != PlayerState30 ||
+		update.Field76 != 2 || update.Field75 != 2 || update.Field21 != original.Carry || update.State != PlayerStateRecoil ||
 		target.DamageSource != source || target.DamageOrigin != source.PrevPos ||
 		target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 700 {
 		t.Fatalf("charge state = damage:%v hp:%d marker:%d/%d carry:%#x state:%d source:%p pos:%v type/frame:%d/%d",

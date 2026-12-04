@@ -45,7 +45,7 @@ func TestPlayerDamageUnarmedPlayerElectricNativeCallback4E17B0HP(t *testing.T) {
 			t.Run(fmt.Sprintf("player-target-%t/%s", toPlayer, typ), func(t *testing.T) {
 				sourcePlayer, targetPlayer := &server.Player{}, &server.Player{}
 				sourceUpdate := &server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
-				targetUpdate := &server.PlayerUpdateData{Player: targetPlayer, State: server.PlayerState13, Field40_0: 0x1122, Field40_1: 0xabcd}
+				targetUpdate := &server.PlayerUpdateData{Player: targetPlayer, State: server.PlayerState13, ElectricZapFrames: 0x1122, Field40_1: 0xabcd}
 				npcUpdate := &server.MonsterUpdateData{}
 				source := &server.Object{TypeInd: 71, ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(sourceUpdate), HealthData: &server.HealthData{Cur: 200, Max: 200}, Material: 0x4000}
 				target := &server.Object{TypeInd: 72, ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(npcUpdate), HealthData: &server.HealthData{Cur: 200, Max: 200}, Material: 0x4000}
@@ -70,7 +70,7 @@ func TestPlayerDamageUnarmedPlayerElectricNativeCallback4E17B0HP(t *testing.T) {
 					t.Fatalf("native electric: HP=200->%d attribution=%p/%d/%d synchronization=%#x", target.HealthData.Cur, target.DamageSource, target.DamageType, target.DamageFrame, target.PendingSyncMask)
 				}
 				if toPlayer {
-					if targetUpdate.Field40_0 != 2 || targetUpdate.Field40_1 != 0xabcd || targetUpdate.Field76 != 2 || targetUpdate.Field75 != uint32(typ) {
+					if targetUpdate.ElectricZapFrames != 2 || targetUpdate.Field40_1 != 0xabcd || targetUpdate.Field76 != 2 || targetUpdate.Field75 != uint32(typ) {
 						t.Fatal("native player electric state")
 					}
 				} else if npcUpdate.Field523_2 != 2 || npcUpdate.Field547 != 2 || npcUpdate.Field546 != uint32(typ) {

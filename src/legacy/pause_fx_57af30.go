@@ -93,7 +93,7 @@ func pauseFXStart57AF30(
 		)
 		runtime.sendLine(unit, message)
 	}
-	if unit != nil && runtime.setPlayerState(unit, server.PlayerState30) {
+	if unit != nil && runtime.setPlayerState(unit, server.PlayerStateRecoil) {
 		runtime.setAnimation(unit, 4)
 	}
 

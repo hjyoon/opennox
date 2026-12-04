@@ -1158,7 +1158,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 		legacy.Sub_4F7950(pu)
 		ud.CollisionWall = nil
 		asObjectS(pu).Freeze(false)
-		ud.Field40_0 = 0
+		ud.ElectricZapFrames = 0
 		if ud.TradeSession != nil {
 			if s.Server.IsTradeSessionNative(ud.TradeSession) {
 				s.tradeExitNative50F4C0(ud.TradeSession)

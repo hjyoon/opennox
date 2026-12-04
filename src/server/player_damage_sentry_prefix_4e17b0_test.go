@@ -103,7 +103,7 @@ func TestPlayerDamageSentryPrefixOrder4E17B0(t *testing.T) {
 							events = append(events, "ball")
 						}
 						r.PlayerSetState = func(obj *Object, state PlayerState) bool {
-							if obj != target || state != PlayerState30 {
+							if obj != target || state != PlayerStateRecoil {
 								t.Fatal("hurt arguments")
 							}
 							events = append(events, "hurt")
@@ -234,7 +234,7 @@ func TestPlayerDamageSentryPrefixLiveHurt4E17B0(t *testing.T) {
 					r.PlayerSetState = nil
 					if state == PlayerState13 {
 						r.PlayerSetState = func(obj *Object, got PlayerState) bool {
-							if obj != target || got != PlayerState30 || obj.UpdateDataPlayer() != live {
+							if obj != target || got != PlayerStateRecoil || obj.UpdateDataPlayer() != live {
 								t.Fatal("hurt used cached player update")
 							}
 							hurt++

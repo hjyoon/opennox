@@ -31,7 +31,7 @@ func TestDefaultDamageWorld4E0B30SimpleCrushMatrix(t *testing.T) {
 						t.Fatal("Fist attribution/position/type/frame did not reach the default tail")
 					}
 					if targetKind == "Player" {
-						if target.UpdateDataPlayer().State != PlayerState30 {
+						if target.UpdateDataPlayer().State != PlayerStateRecoil {
 							t.Fatal("Fist must retain the player hurt-animation tail")
 						}
 					} else if ud := target.UpdateDataMonster(); ud.Field547 != 1 || ud.Field546 != uint32(fist.TypeInd) || !ud.StatusFlags.Has(object.MonStatusInjured) {

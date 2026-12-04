@@ -94,7 +94,7 @@ func TestPlayerDamageSentryPrefixNative4E17B0(t *testing.T) {
 					wantStatus, wantUpdate = 0x20, legacy.Get_nox_xxx_updatePlayer_4F8100()
 				}
 				if raw >= 20 {
-					wantState = server.PlayerState30
+					wantState = server.PlayerStateRecoil
 				}
 				wantHP := uint16(2000 - raw)
 				if health.Cur != wantHP || health.Field2 != 2000 || health.Max != 2000 || ud.Field21 != math.Float32bits(0.125) || ud.Field76 != 1 || ud.Field75 != uint32(weapon.TypeInd) || ud.State != wantState || player.StatusFlags != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.DamageSource != weapon || target.DamageOrigin != weapon.PrevPos || target.DamageType != uint32(object.DamageZapRay) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayer != beforeSourcePlayer || *weapon != beforeWeapon {

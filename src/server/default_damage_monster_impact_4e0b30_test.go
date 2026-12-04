@@ -62,7 +62,7 @@ func TestDefaultDamageMonsterSelfImpact4E0B30(t *testing.T) {
 						events = append(events, "ball")
 					}
 					r.PlayerSetState = func(target *Object, state PlayerState) bool {
-						if target != v || state != PlayerState30 {
+						if target != v || state != PlayerStateRecoil {
 							t.Fatal("hurt-state tail")
 						}
 						events = append(events, "hurt")

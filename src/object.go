@@ -1412,7 +1412,7 @@ func nox_xxx_playerSetState_4FA020(unit *server.Object, nextState server.PlayerS
 	}
 	if !noxflags.HasGame(2048) {
 		if unit.Flags().Has(object.FlagAirborne) {
-			if nextState == server.PlayerState30 {
+			if nextState == server.PlayerStateRecoil {
 				return false
 			}
 		}
@@ -1438,8 +1438,8 @@ func nox_xxx_playerSetState_4FA020(unit *server.Object, nextState server.PlayerS
 		*(*uint8)(unsafe.Pointer(&update.Player.UnarmedAttackAnimationWord)) = 0
 		switch nextState {
 		case server.PlayerState3, server.PlayerState4:
-			update.Field40_0 = 0
-			update.Field41 = 0
+			update.ElectricZapFrames = 0
+			update.RecoilStartFrame = 0
 		case server.PlayerStateShakeFist:
 			if update.State != nextState {
 				s.Audio.EventObj(sound.SoundTauntShakeFist, unit, 0, 0)
@@ -1476,13 +1476,13 @@ checkAttackDeadline:
 	}
 applyState:
 	if update.State != nextState {
-		update.State2 = update.State
+		update.PreviousState = update.State
 		update.State = nextState
 		unit.StateFrame = s.Frame()
 		update.AnimationFrame = 0
 	}
-	if nextState == server.PlayerState30 {
-		update.Field41 = s.Frame()
+	if nextState == server.PlayerStateRecoil {
+		update.RecoilStartFrame = s.Frame()
 	}
 	return accepted
 }

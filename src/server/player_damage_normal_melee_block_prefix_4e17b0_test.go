@@ -31,7 +31,7 @@ func normalMeleeBlockFixture4E17B0(t *testing.T, playerSource bool, kind possess
 	t.Helper()
 	target, source, weapon, attack = normalMeleePrefixFixture4E17B0(t, playerSource, kind)
 	ud := target.UpdateDataPlayer()
-	ud.State = PlayerState30 // The prefix, not this entry state, supplies the stance.
+	ud.State = PlayerStateRecoil // The prefix, not this entry state, supplies the stance.
 	mask := uint32(2)
 	ud.Player.ArmorEquip = 0x1000000
 	if defense != "shield" {
@@ -84,7 +84,7 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 			{"front", normalMeleeBlockState4E17B0(defense), true, false, false, true},
 			{"rear", normalMeleeBlockState4E17B0(defense), false, false, false, false},
 			{"excluded", normalMeleeBlockState4E17B0(defense), true, true, false, false},
-			{"inactive", PlayerState30, true, false, false, false},
+			{"inactive", PlayerStateRecoil, true, false, false, false},
 		}
 		if defense == "shield" {
 			cases = append(cases,
@@ -291,7 +291,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, weapon, attack, item := normalMeleeBlockFixture4E17B0(t, playerSource, kind, defense)
 					cached, position := target.UpdateDataPlayer(), attack.PrevPos
-					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerState30, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerStateRecoil, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
 					liveItem := &Object{ObjSubClass: item.ObjSubClass, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{})}
 					replace := func() {
 						cached.Field57, cached.State = math.Float32bits(0.8), normalMeleeBlockState4E17B0(defense)

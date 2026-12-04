@@ -92,7 +92,7 @@ func TestDefaultDamageWorld4E0B30UnitMeleeMatrix(t *testing.T) {
 							target.DamageSource, target.DamageOrigin, target.DamageType, target.DamageFrame)
 					}
 					if toPlayer {
-						if target.UpdateDataPlayer().State != PlayerState30 {
+						if target.UpdateDataPlayer().State != PlayerStateRecoil {
 							t.Fatal("player hurt animation state was not set")
 						}
 					} else {
@@ -187,7 +187,7 @@ func TestDefaultDamageWorld4E0B30PlayerMeleeTailOrder(t *testing.T) {
 	r.PlayerDamageSound = func(*Object, *Object) { events = append(events, "player-sound") }
 	r.GameBallOnDamage = func(*Object, *Object, int32) { events = append(events, "ball") }
 	r.PlayerSetState = func(_ *Object, state PlayerState) bool {
-		if state != PlayerState30 {
+		if state != PlayerStateRecoil {
 			t.Fatal("incorrect hurt state")
 		}
 		events = append(events, "hurt")

@@ -1808,7 +1808,7 @@ func PlayerDamageNative4E17B0(
 				reason := "missing live player charge hurt-state service"
 				return playerDamageUnsupported4E17B0(runtime, reason, target, source, weapon, effective, typ)
 			}
-			runtime.PlayerSetState(target, PlayerState30)
+			runtime.PlayerSetState(target, PlayerStateRecoil)
 		}
 	}
 	if shielded {

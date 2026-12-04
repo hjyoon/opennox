@@ -124,7 +124,7 @@ func TestPlayerSendOrdinaryBindings518C30(t *testing.T) {
 							if got != 1 || !bytes.Equal(a, wantA) || !bytes.Equal(b, wantB) {
 								t.Fatalf("return=%d A=%x want%x B=%x want%x", got, a, wantA, b, wantB)
 							}
-							if rp.PeerUpdateFrames != wantFrames || update.Field41 != 0 || update.HealthSamples != [32]uint16{} {
+							if rp.PeerUpdateFrames != wantFrames || update.RecoilStartFrame != 0 || update.HealthSamples != [32]uint16{} {
 								t.Fatal("production peer stamp or unrelated state")
 							}
 							if tc.self {

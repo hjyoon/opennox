@@ -44,7 +44,7 @@ func TestDefaultDamageWorld4E0B30PlayerWeaponlessExplosionMatrix(t *testing.T) {
 				}
 				wantState := PlayerState13
 				if tc.want >= 20 {
-					wantState = PlayerState30
+					wantState = PlayerStateRecoil
 				}
 				if target.UpdateDataPlayer().State != wantState {
 					t.Fatal("incorrect player hurt state")
@@ -140,7 +140,7 @@ func TestDefaultDamageWorld4E0B30PlayerWeaponlessExplosionOrder(t *testing.T) {
 				events = append(events, "sound")
 			}
 			r.PlayerSetState = func(v *Object, state PlayerState) bool {
-				if v != target || state != PlayerState30 {
+				if v != target || state != PlayerStateRecoil {
 					t.Fatal("wrong hurt state")
 				}
 				events = append(events, "hurt")

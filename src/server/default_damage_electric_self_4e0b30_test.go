@@ -18,7 +18,7 @@ func defaultDamageElectricSelfFixture4E0B30(t *testing.T, playerTarget, playerSo
 	target.HealthData.Cur, target.HealthData.Max = 60, 60
 	if playerTarget {
 		update := target.UpdateDataPlayer()
-		update.Field40_0, update.Field40_1 = 0x1122, 0xabcd
+		update.ElectricZapFrames, update.Field40_1 = 0x1122, 0xabcd
 		update.Field76, update.Field75 = 2, 9
 	} else {
 		target.ObjClass, target.ObjSubClass = object.ClassMonster, 0x11012
@@ -57,7 +57,7 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricDefense(t *testing.T) {
 								t.Fatal("invisibility arguments")
 							}
 							if playerTarget {
-								if got.UpdateDataPlayer().Field40_0 != 2 || got.UpdateDataPlayer().Field40_1 != 0xabcd {
+								if got.UpdateDataPlayer().ElectricZapFrames != 2 || got.UpdateDataPlayer().Field40_1 != 0xabcd {
 									t.Fatal("electric low-word store")
 								}
 							} else if got.UpdateDataMonster().Field523_2 != 2 || got.UpdateDataMonster().Field547 != 0 {
@@ -292,7 +292,7 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricMissingService(t *testing.T) 
 		PlayerSetState: func(*Object, PlayerState) bool { return true },
 		Unsupported:    func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why },
 	}
-	if !DefaultDamageWorld4E0B30(target, source, source, 8, object.DamageElectric, r) || reason != "missing electric-protection service" || target.UpdateDataPlayer().Field40_0 != 0x1122 || target.HealthData.Cur != 60 || target.DamageSource != nil {
-		t.Fatalf("reason=%q electric=%d HP=%d", reason, target.UpdateDataPlayer().Field40_0, target.HealthData.Cur)
+	if !DefaultDamageWorld4E0B30(target, source, source, 8, object.DamageElectric, r) || reason != "missing electric-protection service" || target.UpdateDataPlayer().ElectricZapFrames != 0x1122 || target.HealthData.Cur != 60 || target.DamageSource != nil {
+		t.Fatalf("reason=%q electric=%d HP=%d", reason, target.UpdateDataPlayer().ElectricZapFrames, target.HealthData.Cur)
 	}
 }

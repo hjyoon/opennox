@@ -107,10 +107,10 @@ func (s *Server) playerObjectPacketNative518C30(unit *server.Object) [12]byte {
 		server.PlayerState19, server.PlayerState21, server.PlayerState22,
 		server.PlayerState24, server.PlayerStateShakeFist, server.PlayerState27,
 		server.PlayerStatePoint, server.PlayerState29, server.PlayerStateLaugh,
-		server.PlayerState30, server.PlayerState32:
+		server.PlayerStateRecoil, server.PlayerState32:
 		animFrame = update.AnimationFrame
 	}
-	if update.Field40_0 != 0 && s.Rand.Logic.IntClamp(0, 10) >= 8 {
+	if update.ElectricZapFrames != 0 && s.Rand.Logic.IntClamp(0, 10) >= 8 {
 		state = 50
 		animFrame = 0xff
 	}
@@ -118,15 +118,15 @@ func (s *Server) playerObjectPacketNative518C30(unit *server.Object) [12]byte {
 		state = 51
 		animFrame = 0xff
 	}
-	if update.State != server.PlayerState30 && update.Field41 != 0 {
-		first, count := s.PlayerAnimFrames(52)
-		elapsed := s.Frame() - update.Field41
-		frame := elapsed / uint32(count+1)
-		if int(frame) >= first || elapsed >= 4 {
-			update.Field41 = 0
+	if update.State != server.PlayerStateRecoil && update.RecoilStartFrame != 0 {
+		frameCount, frameDelay := s.PlayerAnimFrames(52)
+		elapsed := s.Frame() - update.RecoilStartFrame
+		recoilFrame := elapsed / uint32(frameDelay+1)
+		if int(recoilFrame) >= frameCount || elapsed >= 4 {
+			update.RecoilStartFrame = 0
 		} else {
 			state = 52
-			animFrame = byte(frame)
+			animFrame = byte(recoilFrame)
 		}
 	}
 

@@ -44,7 +44,7 @@ func TestDefaultDamagePlayerCloudPoison4E0B30SignedTail(t *testing.T) {
 							events = append(events, "sound")
 						},
 						PlayerSetState: func(got *Object, state PlayerState) bool {
-							if got != v || raw < 20 || state != PlayerState30 {
+							if got != v || raw < 20 || state != PlayerStateRecoil {
 								t.Fatal("hurt state")
 							}
 							got.UpdateDataPlayer().State = state
@@ -78,7 +78,7 @@ func TestDefaultDamagePlayerCloudPoison4E0B30SignedTail(t *testing.T) {
 					want = append(want, "sound")
 					if raw >= 20 {
 						want = append(want, "hurt")
-						updateBefore.State = PlayerState30
+						updateBefore.State = PlayerStateRecoil
 					}
 					if owner == "NPC" || owner == "proxy-NPC" {
 						want = append(want, "enemy")

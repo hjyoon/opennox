@@ -157,7 +157,7 @@ func spellProjectilePlayerActionNative4E9500(obj *Object) int32 {
 		return 15
 	case PlayerState27, PlayerStatePoint, PlayerState29:
 		return 16
-	case PlayerState30:
+	case PlayerStateRecoil:
 		return 52
 	case PlayerState32:
 		return 54

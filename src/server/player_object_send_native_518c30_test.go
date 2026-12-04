@@ -67,13 +67,13 @@ func TestPlayerSendPeerDestinationBeforeFrame518C30(t *testing.T) {
 
 func TestPlayerSendAnimationFrameBeforeExpiryReload518C30(t *testing.T) {
 	r, u, _, uu, runtime := playerSendOrderFixture518C30()
-	uu.Field41 = 80
+	uu.RecoilStartFrame = 80
 	reads := 0
 	runtime.Frame = func() uint32 {
 		reads++
 		if reads == 2 {
 			// Original518DFC reads the frame before518E02 reloads expiry.
-			uu.Field41 = 99
+			uu.RecoilStartFrame = 99
 		}
 		return 100
 	}
@@ -83,7 +83,7 @@ func TestPlayerSendAnimationFrameBeforeExpiryReload518C30(t *testing.T) {
 		}
 		return 1
 	}
-	if PlayerObjectSendNative518C30(r, u, 1, 0, runtime) != 1 || reads != 2 || uu.Field41 != 99 {
+	if PlayerObjectSendNative518C30(r, u, 1, 0, runtime) != 1 || reads != 2 || uu.RecoilStartFrame != 99 {
 		t.Fatal("animation frame/expiry reload ordering")
 	}
 }

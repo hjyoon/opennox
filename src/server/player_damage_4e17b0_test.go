@@ -509,8 +509,8 @@ func TestPlayerDamageNative4E17B0SentryGlobeZapRay(t *testing.T) {
 		events = append(events, "damage-sound")
 	}
 	runtime.PlayerSetState = func(got *Object, state PlayerState) bool {
-		if got != target || state != PlayerState30 {
-			t.Fatalf("PlayerSetState(%p,%d), want (%p,%d)", got, state, target, PlayerState30)
+		if got != target || state != PlayerStateRecoil {
+			t.Fatalf("PlayerSetState(%p,%d), want (%p,%d)", got, state, target, PlayerStateRecoil)
 		}
 		got.UpdateDataPlayer().State = state
 		events = append(events, "hurt-state")
@@ -536,7 +536,7 @@ func TestPlayerDamageNative4E17B0SentryGlobeZapRay(t *testing.T) {
 	}
 	update := target.UpdateDataPlayer()
 	if update.Field76 != 1 || update.Field75 != uint32(sentry.TypeInd) ||
-		update.State != PlayerState30 || target.DamageOrigin != sentry.PrevPos || target.DamageSource != sentry ||
+		update.State != PlayerStateRecoil || target.DamageOrigin != sentry.PrevPos || target.DamageSource != sentry ||
 		target.DamageType != uint32(object.DamageZapRay) || target.DamageFrame != 700 {
 		t.Fatalf("SentryGlobe metadata = marker:%#x/%#x state:%d pos:%v source:%p type:%d frame:%d",
 			update.Field75, update.Field76, update.State, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)

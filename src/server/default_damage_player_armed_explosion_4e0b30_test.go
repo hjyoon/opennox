@@ -62,7 +62,7 @@ func TestDefaultDamagePlayerArmedExplosion4E0B30RepeatedHP(t *testing.T) {
 // external services are replaced; the root, qualifiers and live effect loops
 // are production Go. The real C-owned HP entry is verified separately.
 func TestDefaultDamagePlayerArmedExplosion4E0B30OriginalTranscript(t *testing.T) {
-	states := []PlayerState{PlayerState13, PlayerState1, PlayerState15, PlayerState30}
+	states := []PlayerState{PlayerState13, PlayerState1, PlayerState15, PlayerStateRecoil}
 	damages := []int32{-9, 0, 1, 3, 20, 61}
 	protections := []float64{0, .25, float64(math.Float32frombits(0x3defaf0d)), 1}
 	var transcript bytes.Buffer
@@ -147,7 +147,7 @@ func TestDefaultDamagePlayerArmedExplosion4E0B30OriginalTranscript(t *testing.T)
 				}
 				events = append(events, 6)
 			} else {
-				if target != v || state != PlayerState30 {
+				if target != v || state != PlayerStateRecoil {
 					t.Fatal("late player hurt state")
 				}
 				events = append(events, 20)

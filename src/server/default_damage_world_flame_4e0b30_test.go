@@ -91,7 +91,7 @@ func TestDefaultDamageWorldFlame4E0B30SignedTail(t *testing.T) {
 								events = append(events, "sound")
 							},
 							PlayerSetState: func(got *Object, state PlayerState) bool {
-								if victim != "player" || got != v || state != PlayerState30 {
+								if victim != "player" || got != v || state != PlayerStateRecoil {
 									t.Fatal("hurt-state identity")
 								}
 								events = append(events, "hurt")

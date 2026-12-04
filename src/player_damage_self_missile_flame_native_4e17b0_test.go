@@ -86,7 +86,7 @@ func TestPlayerDamageSelfMissileFlameNative4E17B0(t *testing.T) {
 				}
 				wantState := server.PlayerState13
 				if !god && raw >= 20 {
-					wantState = server.PlayerState30
+					wantState = server.PlayerStateRecoil
 				}
 				if !v.CallDamage(w, w, raw, object.DamageFlame) || h.Cur != wantHP || u.Field76 != 2 || u.Field75 != 1 ||
 					u.Field21 != math.Float32bits(.4) || u.State != wantState || *w != before {

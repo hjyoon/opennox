@@ -183,7 +183,7 @@ func TestE2EToxicCloudObserverDoesNotSupplyResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	fields := map[string]bool{"Cur": true, "Buffs": true, "PoisonLevel": true, "Duration": true,
-		"Field120_1": true, "Field120_2": true, "Field120_3": true, "SpellAimAccuracy": true,
+		"AnimationFrame": true, "AnimationFrameTicks": true, "AnimationFinished": true, "SpellAimAccuracy": true,
 		"Damage": true, "ObjOwner": true, "UpdateData": true, "ObjFlags": true, "DamageSource": true, "Field131": true, "DamageType": true}
 	calls := map[string]bool{"CastToxicCloud52DB60": true, "CastToxicCloud_52DB60": true,
 		"MonsterActionCast5413B0": true, "ToxicCloudUpdate53D850": true, "CallDamage": true,

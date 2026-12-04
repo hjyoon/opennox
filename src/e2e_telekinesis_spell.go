@@ -155,8 +155,8 @@ func (f *e2eTelekinesisFixture) observeSound(id sound.ID, kind int, target *serv
 	if f.mode == "npc-animated" && id == noxServer.Spells.DefByInd(spell.SPELL_TELEKINESIS).GetCastSound() && target == f.caster {
 		ud, head := f.caster.UpdateDataMonster(), f.caster.UpdateDataMonster().AIStackHead()
 		if kind != 0 || f.natural || head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.host ||
-			head.ArgU32(0) != uint32(spell.SPELL_TELEKINESIS) || ud.MonsterDef == nil || ud.Field120_2 != 0 ||
-			uint32(ud.Field120_1) != ud.MonsterDef.MissileAttackFrame216 {
+			head.ArgU32(0) != uint32(spell.SPELL_TELEKINESIS) || ud.MonsterDef == nil || ud.AnimationFrameTicks != 0 ||
+			uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
 			e2eError(fmt.Errorf("Telekinesis NPC bypassed natural animation/cast frame"))
 			return
 		}
@@ -180,7 +180,7 @@ func (f *e2eTelekinesisFixture) observeSound(id sound.ID, kind int, target *serv
 				return
 			}
 			projectiles++
-			e2eLog.Printf("TELEKINESIS NPC RELEASE: animation=%d frame=%d projectile=%p update=%p caster=%p target=%p power=%d", ud.Field120_1, noxServer.Frame(), obj, obj.UpdateData, f.caster, data.Target, data.Level16)
+			e2eLog.Printf("TELEKINESIS NPC RELEASE: animation=%d frame=%d projectile=%p update=%p caster=%p target=%p power=%d", ud.AnimationFrame, noxServer.Frame(), obj, obj.UpdateData, f.caster, data.Target, data.Level16)
 		}
 		if projectiles != 1 {
 			e2eError(fmt.Errorf("Telekinesis NPC released %d real Magic projectiles", projectiles))

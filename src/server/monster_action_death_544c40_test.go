@@ -19,7 +19,7 @@ func TestMonsterActionDyingStart544C40ExactOrder(t *testing.T) {
 	update.ScriptDeath = ScriptCallback{Flags: 0xa5, Func: 17}
 	var sounds [16]uint32
 	sounds[15] = 715
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	var events []string
 	if !new(Server).MonsterActionDyingStart544C40(unit, MonsterActionDyingRuntime544C40{
 		AudioEvent: func(id uint32, got *Object) {
@@ -66,7 +66,7 @@ func TestMonsterActionDyingUpdate544D60PopsCompletedAnimation(t *testing.T) {
 	update.AIStackInd = 1
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_DEAD)}
 	update.AIStack[1] = AIStackItem{Action: uint32(ai.ACTION_DYING), Field5: 1}
-	update.Field120_3 = 1
+	update.AnimationFinished = 1
 	if !s.MonsterActionDyingUpdate544D60(unit) {
 		t.Fatal("native dying update was not handled")
 	}

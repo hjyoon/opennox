@@ -185,13 +185,13 @@ func (f *e2ePoisonFixture) observeNaturalCast() {
 	ud := f.npc.UpdateDataMonster()
 	head := ud.AIStackHead()
 	if f.naturalSeen || head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target ||
-		head.ArgU32(0) != uint32(spell.SPELL_POISON) || ud.Field120_2 != 0 ||
-		uint32(ud.Field120_1) != ud.MonsterDef.MissileAttackFrame216 {
+		head.ArgU32(0) != uint32(spell.SPELL_POISON) || ud.AnimationFrameTicks != 0 ||
+		uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
 		e2eError(fmt.Errorf("Poison did not use the real NPC animation/cast-frame gate"))
 		return
 	}
 	f.naturalSeen = true
-	e2eLog.Printf("POISON NPC CAST FRAME: animation=%d duration=%d target=%p elapsed=%d", ud.Field120_1, ud.Field120_2, head.ArgObj(2), noxServer.Frame()-f.frame)
+	e2eLog.Printf("POISON NPC CAST FRAME: animation=%d duration=%d target=%p elapsed=%d", ud.AnimationFrame, ud.AnimationFrameTicks, head.ArgObj(2), noxServer.Frame()-f.frame)
 }
 
 func (f *e2ePoisonFixture) observeEffect() {

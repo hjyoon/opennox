@@ -2,7 +2,7 @@ package server
 
 import "unsafe"
 
-// SetNPCWeaponForMeleeUpdate532130 publishes the logical Field516 pointer
+// SetNPCWeaponForMeleeUpdate532130 publishes the weapon reference associated with EquippedWeaponPE32
 // at the same point as the original equip/dequip store. Its PE32 word and
 // adjacent animation field keep their original layout on every target.
 func (obj *Object) SetNPCWeaponForMeleeUpdate532130(data *MonsterUpdateData, weapon *Object) {
@@ -10,9 +10,9 @@ func (obj *Object) SetNPCWeaponForMeleeUpdate532130(data *MonsterUpdateData, wea
 		return
 	}
 	if unsafe.Sizeof(uintptr(0)) == 4 {
-		data.Field516 = uint32(uintptr(unsafe.Pointer(weapon)))
+		data.EquippedWeaponPE32 = uint32(uintptr(unsafe.Pointer(weapon)))
 	} else {
-		data.Field516 = 0
+		data.EquippedWeaponPE32 = 0
 	}
 	if obj == nil || obj.serverHandle == 0 {
 		return
@@ -35,8 +35,8 @@ func (obj *Object) NPCWeaponForMeleeUpdate532130(data *MonsterUpdateData) *Objec
 	// pointer has been published. Preserve that compatibility path on 32-bit
 	// too; registered owners and every nonzero PE32 reference use the word.
 	if unsafe.Sizeof(uintptr(0)) == 4 &&
-		(data.Field516 != 0 || obj == nil || obj.serverHandle != 0) {
-		word := data.Field516
+		(data.EquippedWeaponPE32 != 0 || obj == nil || obj.serverHandle != 0) {
+		word := data.EquippedWeaponPE32
 		return *(**Object)(unsafe.Pointer(&word))
 	}
 	if obj == nil || obj.serverHandle == 0 {

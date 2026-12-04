@@ -1222,13 +1222,13 @@ func (t *ObjectType) parseXfer(d *things.ProcFunc) error {
 }
 
 type MonsterAnim struct {
-	sound   uint32  // 0, 0
-	data4   [4]byte // 1, 4
-	field8  byte    // 2, 8
-	frames  byte    // 2, 9
-	field10 byte    // 2, 10
-	field11 byte    // 2, 11
-	loop    uint32  // 3, 12
+	sound      uint32  // 0, 0
+	data4      [4]byte // 1, 4
+	field8     byte    // 2, 8
+	frames     byte    // 2, 9
+	frameDelay byte    // PE32 +0x0A. 0050A8BE reads the extra ticks per frame.
+	field11    byte    // 2, 11
+	loop       uint32  // 3, 12
 }
 
 func (t *ObjectType) parseDraw(d things.Draw) error {
@@ -1245,9 +1245,9 @@ func (t *ObjectType) parseDraw(d things.Draw) error {
 				return errors.New("unexpected animation index")
 			}
 			ani := MonsterAnim{
-				sound:   uint32(sound.ByName(st.Sound)),
-				frames:  st.FramesPerDir,
-				field10: st.Field10,
+				sound:      uint32(sound.ByName(st.Sound)),
+				frames:     st.FramesPerDir,
+				frameDelay: st.Field10,
 			}
 			switch st.Kind {
 			case things.AnimationLoop, things.AnimationLoopAndFade:

@@ -71,13 +71,13 @@ func npcTailObject243(t *testing.T, mode string, dormant byte, flag8000, namedVo
 	}
 	ud.CurrentPolygonID, ud.DefinitionLoadOptions = 0xdeadface, 0xaabb0003|uint32(dormant)<<8
 	if namedVoice {
-		ud.SoundSet122 = voice
+		ud.SoundSet = voice
 	}
 	if mode == "read" {
 		obj.ObjSubClass, obj.Experience, obj.PoisonLevel = 0x8200, 99, 9
 		health.Cur, health.Max = 99, 100
 		ud.CurrentPolygonID, ud.DefinitionLoadOptions = 0xc0ffee00, 0xaabb0003|uint32(dormant+2)<<8
-		ud.SoundSet122 = oldVoice
+		ud.SoundSet = oldVoice
 	}
 	return obj
 }
@@ -105,8 +105,8 @@ func checkNPCTailState243(t *testing.T, obj *server.Object, version int, mode st
 			wantVoice = oldVoice
 		}
 	}
-	if math.Float32bits(obj.Experience) != wantExperience || ud.SoundSet122 != wantVoice {
-		t.Errorf("experience bits/voice = %#x/%p, want %#x/%p", math.Float32bits(obj.Experience), ud.SoundSet122, wantExperience, wantVoice)
+	if math.Float32bits(obj.Experience) != wantExperience || ud.SoundSet != wantVoice {
+		t.Errorf("experience bits/voice = %#x/%p, want %#x/%p", math.Float32bits(obj.Experience), ud.SoundSet, wantExperience, wantVoice)
 	}
 	wantFlags := object.Flags(0x1000204)
 	if flag8000 {
@@ -124,9 +124,9 @@ func checkNPCTailState243(t *testing.T, obj *server.Object, version int, mode st
 		t.Errorf("NPC state = %#x/%#x/%#x/%#x/%d", ud.CurrentPolygonID, ud.DefinitionLoadOptions, obj.ObjSubClass, obj.ObjFlags, obj.PoisonLevel)
 	}
 	voiceName := "nil"
-	if ud.SoundSet122 == voice {
+	if ud.SoundSet == voice {
 		voiceName = "NPC"
-	} else if ud.SoundSet122 == oldVoice {
+	} else if ud.SoundSet == oldVoice {
 		voiceName = "old"
 	}
 	row, err := json.Marshal(map[string]any{

@@ -90,7 +90,7 @@ func TestMonsterInterestingProduction5466F0(t *testing.T) {
 	accepted := min(slots, len(actions))
 	if accepted > 0 {
 		wantUpdate.DetailedPathCount, wantUpdate.DetailedPathIndex, wantUpdate.WaypointCount, wantUpdate.WaypointIndex = 0, 0, 0, 0
-		wantUpdate.Field120_1, wantUpdate.Field120_2, wantUpdate.Field120_3 = 0, 0, 0
+		wantUpdate.AnimationFrame, wantUpdate.AnimationFrameTicks, wantUpdate.AnimationFinished = 0, 0, 0
 		wantUpdate.MoveProgressFrame, wantUpdate.Field137 = 100, 100
 	}
 	for _, action := range actions[:accepted] {

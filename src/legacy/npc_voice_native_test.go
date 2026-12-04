@@ -205,7 +205,7 @@ func TestNPCVoiceNativeLayoutCABI(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		want = [4]uintptr{912, 12, 872, 568}
 	}
-	got := [4]uintptr{size, class, update, unsafe.Offsetof(server.MonsterUpdateData{}.SoundSet122)}
+	got := [4]uintptr{size, class, update, unsafe.Offsetof(server.MonsterUpdateData{}.SoundSet)}
 	if got != want {
 		t.Fatal("independent native layout expectations disagree", got, want)
 	}
@@ -222,7 +222,7 @@ func TestNPCVoiceNativeOriginalCABI(t *testing.T) {
 				t.Run(fmt.Sprintf("%04d-%s", i, c.Kind), func(t *testing.T) {
 					v.reset(c.Class, c.UpdatePresent)
 					if c.Kind == "setter" {
-						v.ud.SoundSet122 = npcVoiceRole(c.OldRole, v)
+						v.ud.SoundSet = npcVoiceRole(c.OldRole, v)
 						before, after := npcVoiceUnhex(t, c.Before), npcVoiceUnhex(t, c.After)
 						if len(before) != 32 || len(after) != 32 || !bytes.Equal(before[:4], after[:4]) || !bytes.Equal(before[8:], after[8:]) {
 							t.Fatal("original setter modified outside its pointer slot")
@@ -230,7 +230,7 @@ func TestNPCVoiceNativeOriginalCABI(t *testing.T) {
 						wantUpdate := append([]byte(nil), v.update...)
 						newData := npcVoiceRole(c.NewRole, v)
 						if c.Result == 1 {
-							*(*unsafe.Pointer)(unsafe.Pointer(&wantUpdate[v.start+int(unsafe.Offsetof(v.ud.SoundSet122))])) = newData
+							*(*unsafe.Pointer)(unsafe.Pointer(&wantUpdate[v.start+int(unsafe.Offsetof(v.ud.SoundSet))])) = newData
 						}
 						wantObj, wantData := append([]byte(nil), v.object...), append([]byte(nil), v.data...)
 						var obj unsafe.Pointer
@@ -292,9 +292,9 @@ func TestNPCVoiceNativeOriginalWireService(t *testing.T) {
 				t.Run(fmt.Sprintf("%04d", i), func(t *testing.T) {
 					v.reset(c.Class, true)
 					ptrs := v.sets(t, c.NamesHex)
-					v.ud.SoundSet122 = npcVoiceIndex(c.VoiceIndex, ptrs)
+					v.ud.SoundSet = npcVoiceIndex(c.VoiceIndex, ptrs)
 					wantObj, wantData, wantUpdate := append([]byte(nil), v.object...), append([]byte(nil), v.data...), append([]byte(nil), v.update...)
-					*(*unsafe.Pointer)(unsafe.Pointer(&wantUpdate[v.start+int(unsafe.Offsetof(v.ud.SoundSet122))])) = npcVoiceIndex(c.AfterIndex, ptrs)
+					*(*unsafe.Pointer)(unsafe.Pointer(&wantUpdate[v.start+int(unsafe.Offsetof(v.ud.SoundSet))])) = npcVoiceIndex(c.AfterIndex, ptrs)
 					var obj *server.Object
 					if c.Present {
 						obj = v.obj
@@ -357,9 +357,9 @@ func TestNPCVoiceNativePublicCryptFileCABI(t *testing.T) {
 					t.Run(fmt.Sprintf("placement-%d/%04d/key=%d/xor=%t", placement, i, key, xor), func(t *testing.T) {
 						v.reset(c.Class, true)
 						ptrs := v.sets(t, c.NamesHex)
-						v.ud.SoundSet122 = npcVoiceIndex(c.VoiceIndex, ptrs)
+						v.ud.SoundSet = npcVoiceIndex(c.VoiceIndex, ptrs)
 						wantObj, wantData, wantUpdate := append([]byte(nil), v.object...), append([]byte(nil), v.data...), append([]byte(nil), v.update...)
-						*(*unsafe.Pointer)(unsafe.Pointer(&wantUpdate[v.start+int(unsafe.Offsetof(v.ud.SoundSet122))])) = npcVoiceIndex(c.AfterIndex, ptrs)
+						*(*unsafe.Pointer)(unsafe.Pointer(&wantUpdate[v.start+int(unsafe.Offsetof(v.ud.SoundSet))])) = npcVoiceIndex(c.AfterIndex, ptrs)
 						var obj unsafe.Pointer
 						if c.Present {
 							obj = unsafe.Pointer(v.obj)
@@ -453,7 +453,7 @@ func TestNPCVoiceNativeNameOwnership(t *testing.T) {
 	// The first definition is hidden from name lookup, but its live foreign
 	// data still owns its original name through the retained Go record list.
 	soundSetByName = map[string]*soundSetRecord{"Dup": soundSetHead}
-	v.ud.SoundSet122 = ptrs[1]
+	v.ud.SoundSet = ptrs[1]
 	runtime.GC()
 	var calls [][]byte
 	if got := npcVoiceWireNative52AD10(v.obj, false, func(buf []byte) uintptr {

@@ -115,9 +115,9 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 				}
 			}
 			update.WeaponEquipFlags, update.ArmorEquipFlags = 0x102, 0x89abcdef
-			update.Field516, update.Field517 = 0x2468ace0, 0x55667788
+			update.EquippedWeaponPE32, update.UnarmedAttackAnimationWord = 0x2468ace0, 0x55667788
 			update.SpellSummonZombieFlags, update.ArmorAbsorptionBits = 0xcafebabe, 0x3f400000
-			update.Field120_0, update.Field120_1, update.Field120_2, update.Field120_3 = 0x91, 0x82, 0x73, 0x64
+			update.AnimationFrameCount, update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished = 0x91, 0x82, 0x73, 0x64
 
 			var items [4]*server.Object
 			var attrs [4]*server.ModifierInitData
@@ -195,7 +195,7 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 					if !mutated && row.Phase == oracle.Roles[role] {
 						mutated = true
 						items[3].ObjSubClass = object.SubClass(row.Mutation)
-						update.Field516 = 0x13579bdf
+						update.EquippedWeaponPE32 = 0x13579bdf
 					}
 				}
 				return srv.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)
@@ -223,11 +223,11 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 				}
 			}
 			wantUpdate.WeaponEquipFlags = row.Equipment
-			wantUpdate.Field516, wantUpdate.Field517 = row.CompatibilityWord, row.Animation
+			wantUpdate.EquippedWeaponPE32, wantUpdate.UnarmedAttackAnimationWord = row.CompatibilityWord, row.Animation
 			if row.CompatibilityRole == "new" {
 				// Original PE32 stores the pointer here. On native 64-bit the
 				// existing inventory links/bits remain authoritative; never truncate.
-				wantUpdate.Field516 = 0
+				wantUpdate.EquippedWeaponPE32 = 0
 			} else if row.CompatibilityRole != "word" {
 				t.Fatal("unknown frozen compatibility role")
 			}
@@ -236,7 +236,7 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 			}
 			if *update != wantUpdate {
 				t.Errorf("update differs: equip=%#x word=%#x animation=%#x; original=%#x %#x %#x",
-					update.WeaponEquipFlags, update.Field516, update.Field517, wantUpdate.WeaponEquipFlags, wantUpdate.Field516, wantUpdate.Field517)
+					update.WeaponEquipFlags, update.EquippedWeaponPE32, update.UnarmedAttackAnimationWord, wantUpdate.WeaponEquipFlags, wantUpdate.EquippedWeaponPE32, wantUpdate.UnarmedAttackAnimationWord)
 			}
 			if len(row.Flags) != len(items) {
 				t.Fatal("frozen inventory coverage differs")

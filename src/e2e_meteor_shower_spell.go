@@ -176,13 +176,13 @@ func (f *e2eMeteorShowerFixture) observeSound(id sound.ID, kind int, owner *serv
 			ud := f.units.caster.UpdateDataMonster()
 			head := ud.AIStackHead()
 			if head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.units.target ||
-				head.ArgU32(0) != uint32(spell.SPELL_METEOR_SHOWER) || ud.Field120_2 != 0 ||
-				uint32(ud.Field120_1) != ud.MonsterDef.MissileAttackFrame216 {
+				head.ArgU32(0) != uint32(spell.SPELL_METEOR_SHOWER) || ud.AnimationFrameTicks != 0 ||
+				uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
 				e2eError(fmt.Errorf("MeteorShower NPC bypassed the natural animation/cast frame"))
 				return
 			}
 			f.natural = true
-			e2eLog.Printf("METEOR SHOWER NPC ANIMATION: frame=%d cast-frame=%d stack-target=%p power=%d", noxServer.Frame(), ud.Field120_1, head.ArgObj(2), f.units.actualLevel)
+			e2eLog.Printf("METEOR SHOWER NPC ANIMATION: frame=%d cast-frame=%d stack-target=%p power=%d", noxServer.Frame(), ud.AnimationFrame, head.ArgObj(2), f.units.actualLevel)
 		}
 	}
 	if id != sound.SoundMeteorHit {

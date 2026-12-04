@@ -36,8 +36,8 @@ func TestNPCWeaponEquip53A2C0KeepsNativePointersThroughPlayerEquip(t *testing.T)
 	t.Cleanup(func() { objectNPCWeaponEquipFlags = oldWeaponFlags })
 
 	update := &server.MonsterUpdateData{
-		Field516: 0xec213490,
-		Field517: 0x11223344,
+		EquippedWeaponPE32:         0xec213490,
+		UnarmedAttackAnimationWord: 0x11223344,
 	}
 	owner := &server.Object{
 		ObjClass:    object.ClassMonster,
@@ -78,11 +78,11 @@ func TestNPCWeaponEquip53A2C0KeepsNativePointersThroughPlayerEquip(t *testing.T)
 		t.Fatalf("NPC weapon appearance = %#x, want %#x",
 			update.WeaponEquipFlags, uint32(object.WeaponBow))
 	}
-	if update.Field516 != 0 {
-		t.Fatalf("NPC compatibility weapon word = %#x, want zero on 64-bit", update.Field516)
+	if update.EquippedWeaponPE32 != 0 {
+		t.Fatalf("NPC compatibility weapon word = %#x, want zero on 64-bit", update.EquippedWeaponPE32)
 	}
-	if update.Field517 != 0x11223300 {
-		t.Fatalf("NPC animation state = %#x, want %#x", update.Field517, uint32(0x11223300))
+	if update.UnarmedAttackAnimationWord != 0x11223300 {
+		t.Fatalf("NPC animation state = %#x, want %#x", update.UnarmedAttackAnimationWord, uint32(0x11223300))
 	}
 	if owner.PendingSyncMask != math.MaxUint32 {
 		t.Fatalf("NPC sync field = %#x, want MaxUint32", owner.PendingSyncMask)

@@ -248,12 +248,12 @@ func (f *e2eShockFixture) observeApplication() {
 		ud := f.npc.UpdateDataMonster()
 		head := ud.AIStackHead()
 		if head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target ||
-			head.ArgU32(0) != uint32(spell.SPELL_SHOCK) || ud.Field120_2 != 0 || uint32(ud.Field120_1) != ud.MonsterDef.MissileAttackFrame216 {
+			head.ArgU32(0) != uint32(spell.SPELL_SHOCK) || ud.AnimationFrameTicks != 0 || uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
 			e2eError(fmt.Errorf("Shock did not use the real NPC cast-frame gate"))
 			return
 		}
 		f.natural = true
-		e2eLog.Printf("SHOCK NPC CAST FRAME: animation=%d elapsed=%d", ud.Field120_1, noxServer.Frame()-f.frame)
+		e2eLog.Printf("SHOCK NPC CAST FRAME: animation=%d elapsed=%d", ud.AnimationFrame, noxServer.Frame()-f.frame)
 	}
 	f.applied, f.appliedFrame = true, noxServer.Frame()
 	e2eLog.Printf("SHOCK APPLIED: mode=%s level=%d power=%d timer=%d HP=%d unchanged", f.mode, f.level, f.power, f.target.EnchantDur(server.ENCHANT_SHOCK), f.health)

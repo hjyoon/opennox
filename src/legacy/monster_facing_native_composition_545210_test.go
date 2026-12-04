@@ -132,7 +132,7 @@ func TestMonsterFacingPublicCNativeComposition545210(t *testing.T) {
 		head.SetArgs(u(c, "angle"))
 	}
 	f.Update.DetailedPathCount, f.Update.DetailedPathIndex, f.Update.WaypointCount, f.Update.WaypointIndex = 7, 8, 9, 10
-	f.Update.Field120_1, f.Update.Field120_2, f.Update.Field120_3 = 1, 2, 3
+	f.Update.AnimationFrame, f.Update.AnimationFrameTicks, f.Update.AnimationFinished = 1, 2, 3
 	f.Update.MoveProgressFrame, f.Update.Field137 = 91, 92
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unit.CObj()) <= 0xffffffff || uintptr(target.CObj()) <= 0xffffffff || uintptr(unit.UpdateData) <= 0xffffffff) {
 		t.Fatal("native C-owned pointers above4GiB")
@@ -147,7 +147,7 @@ func TestMonsterFacingPublicCNativeComposition545210(t *testing.T) {
 	if wantPops == 1 {
 		expectedFrame.Update.AIStackInd = 0
 		expectedFrame.Update.DetailedPathCount, expectedFrame.Update.DetailedPathIndex, expectedFrame.Update.WaypointCount, expectedFrame.Update.WaypointIndex = 0, 0, 0, 0
-		expectedFrame.Update.Field120_1, expectedFrame.Update.Field120_2, expectedFrame.Update.Field120_3 = 0, 0, 0
+		expectedFrame.Update.AnimationFrame, expectedFrame.Update.AnimationFrameTicks, expectedFrame.Update.AnimationFinished = 0, 0, 0
 		expectedFrame.Update.MoveProgressFrame, expectedFrame.Update.Field137 = 150, 150
 	}
 	rawObject := func(p *server.Object) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }

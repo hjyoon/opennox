@@ -155,7 +155,7 @@ func (f *e2eAIFearFixture) prepare() {
 	}
 	def := noxServer.Spells.DefByInd(spell.SPELL_FEAR)
 	f.castSound, f.onSound, f.offSound = def.GetAudio(0), def.GetAudio(1), def.GetAudio(2)
-	if ptr := target.UpdateDataMonster().SoundSet122; ptr != nil {
+	if ptr := target.UpdateDataMonster().SoundSet; ptr != nil {
 		f.fleeSound = sound.ID(*(*uint32)(unsafe.Add(ptr, 48)))
 	}
 	noxServer.Audio.OnSound(f.observeSound)

@@ -34,7 +34,7 @@ func monsterMainFearFixture547210(t *testing.T) (*Server, *Object, *MonsterUpdat
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{1, 2, 3, 4}}
 	update.CurrentEnemy = &Object{PosVec: types.Ptf(-100, -200)}
 	update.DetailedPathCount, update.DetailedPathIndex, update.WaypointCount, update.WaypointIndex = 2, 67, 74, 91
-	update.Field120_0, update.Field120_1, update.Field120_2, update.Field120_3 = 7, 1, 2, 3
+	update.AnimationFrameCount, update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished = 7, 1, 2, 3
 	update.MoveProgressFrame, update.Field137 = 124, 137
 	return s, unit, update
 }
@@ -82,7 +82,7 @@ func TestMonsterMainFear547210Transition(t *testing.T) {
 			}
 			beforeUnit, base, enemy := *unit, update.AIStack[0], update.CurrentEnemy
 			sounds := [13]uint32{12: 0x87654321}
-			update.SoundSet122 = unsafe.Pointer(&sounds[0])
+			update.SoundSet = unsafe.Pointer(&sounds[0])
 			audioCalls := 0
 			runtime := MonsterMainRuntime547210{
 				AudioEvent: func(id uint32, got *Object) {
@@ -125,8 +125,8 @@ func TestMonsterMainFear547210Transition(t *testing.T) {
 			if *unit != beforeUnit || update.CurrentEnemy != enemy || audioCalls != 1 || !s.AI.StackChanged {
 				t.Fatal("fear changed motion/enemy state, lost audio, or bypassed ordinary stack services")
 			}
-			if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 || update.Field120_0 != 7 ||
-				update.Field120_1 != 0 || update.Field120_2 != 0 || update.Field120_3 != 0 || update.MoveProgressFrame != 200 || update.Field137 != 200 {
+			if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 || update.AnimationFrameCount != 7 ||
+				update.AnimationFrame != 0 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 0 || update.MoveProgressFrame != 200 || update.Field137 != 200 {
 				t.Fatal("fear did not use the real action-reset services")
 			}
 		})
@@ -160,7 +160,7 @@ func TestMonsterMainFear547210RawCoordinatesAndOptionalAudio(t *testing.T) {
 				unit.PosVec = types.Ptf(math.Float32frombits(bits[0]), math.Float32frombits(bits[1]))
 				sounds := [13]uint32{}
 				if mode != "nil sound" {
-					update.SoundSet122 = unsafe.Pointer(&sounds[0])
+					update.SoundSet = unsafe.Pointer(&sounds[0])
 				}
 				calls := 0
 				runtime := MonsterMainRuntime547210{AudioEvent: func(id uint32, got *Object) {
@@ -225,8 +225,8 @@ func TestMonsterMainFear547210RejectedAndPartialPushStillReturnsAndSounds(t *tes
 			}
 			before := *update
 			sounds := [13]uint32{12: 1200}
-			update.SoundSet122 = unsafe.Pointer(&sounds[0])
-			before.SoundSet122 = update.SoundSet122
+			update.SoundSet = unsafe.Pointer(&sounds[0])
+			before.SoundSet = update.SoundSet
 			calls := 0
 			if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{AudioEvent: func(id uint32, got *Object) {
 				calls++
@@ -277,8 +277,8 @@ func TestMonsterMainFear547210PrefixGates(t *testing.T) {
 			}
 			before := *update
 			sounds := [13]uint32{12: 1200}
-			update.SoundSet122 = unsafe.Pointer(&sounds[0])
-			before.SoundSet122 = update.SoundSet122
+			update.SoundSet = unsafe.Pointer(&sounds[0])
+			before.SoundSet = update.SoundSet
 			arg := unit
 			if mode == "nil" {
 				arg = nil
@@ -305,7 +305,7 @@ func TestMonsterMainFear547210CachesSoundPointerButReadsLiveEntryAndPostPushPosi
 	noxflags.SetGame(noxflags.GameModeCoop)
 	update.AIStack[0].Field5 = 1
 	originalSound, replacementSound := [13]uint32{12: 100}, [13]uint32{12: 200}
-	update.SoundSet122 = unsafe.Pointer(&originalSound[0])
+	update.SoundSet = unsafe.Pointer(&originalSound[0])
 	previous, exists := aiActions[ai.ACTION_WAIT]
 	t.Cleanup(func() {
 		if exists {
@@ -325,7 +325,7 @@ func TestMonsterMainFear547210CachesSoundPointerButReadsLiveEntryAndPostPushPosi
 	}}
 	cursorCalls, audioCalls := 0, 0
 	if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
-		GUICursorActive: func() bool { cursorCalls++; update.SoundSet122 = unsafe.Pointer(&replacementSound[0]); return true },
+		GUICursorActive: func() bool { cursorCalls++; update.SoundSet = unsafe.Pointer(&replacementSound[0]); return true },
 		AudioEvent: func(id uint32, got *Object) {
 			audioCalls++
 			if id != 300 || got != unit || cancelCalls != 1 || update.AIStackHead().Args != [4]uintptr{uintptr(math.Float32bits(-17.25)), 0x80000000, 0, 0} {
@@ -370,7 +370,7 @@ func TestMonsterMainFear547210InversionPreemptsFear(t *testing.T) {
 	unit.Buffs = 1 << ENCHANT_AFRAID
 	unit.SpeedBase = 1.95
 	sounds := [13]uint32{12: 1200}
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	calls := 0
 	if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{AudioEvent: func(uint32, *Object) { calls++ }}) ||
 		update.AIStackHead().Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || update.HasAction(ai.ACTION_FLEE) || calls != 0 {

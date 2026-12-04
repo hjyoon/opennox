@@ -52,7 +52,7 @@ func TestRawSkeletonPinnedGoHeap4E23C0(t *testing.T) {
 			update, alternate := new(server.MonsterUpdateData), new(server.MonsterUpdateData)
 			target.UpdateData = unsafe.Pointer(update)
 			target.Direction1 = 0xffff
-			update.Field120_0, update.Field120_1 = 100, 80
+			update.AnimationFrameCount, update.AnimationFrame = 100, 80
 			*(*uint32)(unsafe.Pointer(&source.PrevPos.X)) = 0x7fa12345
 			*(*uint32)(unsafe.Pointer(&source.PrevPos.Y)) = 0x80000000
 			var pin runtime.Pinner

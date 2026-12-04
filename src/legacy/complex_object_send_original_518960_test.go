@@ -317,9 +317,9 @@ func (f *senderFixture518960) mutate(field string, raw json.RawMessage) {
 		item := (*server.AIStackItem)(unsafe.Add(unsafe.Pointer(&entry.AIStack[0]), int(f.selector.Input.Head)*int(unsafe.Sizeof(entry.AIStack[0]))))
 		item.Action = number
 	case "entry_sprite_frame":
-		entry.Field120_1 = uint8(number)
+		entry.AnimationFrame = uint8(number)
 	case "other_sprite_frame":
-		other.Field120_1 = uint8(number)
+		other.AnimationFrame = uint8(number)
 	case "entry_NPC_random":
 		entry.ElectricHitTicks = uint8(number)
 	case "other_NPC_random":
@@ -378,9 +378,9 @@ func (f *senderFixture518960) prepare(row *senderRow518960, phaseB bool) {
 	}
 	for i, g := range f.b.updates {
 		d := &g.Value
-		d.Field120_1, d.ElectricHitTicks = n.Sprite, n.NPC
+		d.AnimationFrame, d.ElectricHitTicks = n.Sprite, n.NPC
 		if i == 1 {
-			d.Field120_1, d.ElectricHitTicks = n.OtherSprite, n.OtherNPC
+			d.AnimationFrame, d.ElectricHitTicks = n.OtherSprite, n.OtherNPC
 		}
 		d.HealthSamples[n.Player] = n.PreviousHP
 		item := (*server.AIStackItem)(unsafe.Add(unsafe.Pointer(&d.AIStack[0]), int(f.selector.Input.Head)*int(unsafe.Sizeof(d.AIStack[0]))))
@@ -466,9 +466,9 @@ func (f *senderFixture518960) patch(field string, raw json.RawMessage) {
 		item := (*server.AIStackItem)(unsafe.Add(unsafe.Pointer(&entry.AIStack[0]), int(f.selector.Input.Head)*int(unsafe.Sizeof(entry.AIStack[0]))))
 		animationPatchValue533790(f.t, f.before, f.b.regions, &item.Action, n)
 	case "entry_sprite_frame":
-		animationPatchValue533790(f.t, f.before, f.b.regions, &entry.Field120_1, uint8(n))
+		animationPatchValue533790(f.t, f.before, f.b.regions, &entry.AnimationFrame, uint8(n))
 	case "other_sprite_frame":
-		animationPatchValue533790(f.t, f.before, f.b.regions, &other.Field120_1, uint8(n))
+		animationPatchValue533790(f.t, f.before, f.b.regions, &other.AnimationFrame, uint8(n))
 	case "entry_NPC_random":
 		animationPatchValue533790(f.t, f.before, f.b.regions, &entry.ElectricHitTicks, uint8(n))
 	case "other_NPC_random":

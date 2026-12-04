@@ -45,15 +45,15 @@ func TestNPCWeaponMeleeCache53A2C0OrdinaryWritersAndOwnerLifetime(t *testing.T) 
 	owner.UpdateData = unsafe.Pointer(data0)
 	owner.InvFirstItem = weapon
 	*weapon = server.Object{TypeInd: 0x3401, ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(object.WeaponBow), InvHolder: owner, InitData: unsafe.Pointer(attrs)}
-	data0.Field517 = 0x11223344
-	data1.Field517 = 0x55667788
+	data0.UnarmedAttackAnimationWord = 0x11223344
+	data1.UnarmedAttackAnimationWord = 0x55667788
 	if got := playerEquipWeaponNativeCall53A420(owner, weapon); got != 1 {
 		t.Fatalf("ordinary public C equip=%d", got)
 	}
 	if got := owner.NPCWeaponForMeleeUpdate532130(data0); got != weapon {
 		t.Fatalf("ordinary equip published native pointer=%p want=%p", got, weapon)
 	}
-	if unsafe.Sizeof(uintptr(0)) == 8 && data0.Field516 != 0 {
+	if unsafe.Sizeof(uintptr(0)) == 8 && data0.EquippedWeaponPE32 != 0 {
 		t.Fatal("native pointer truncated into the PE32 compatibility word")
 	}
 	owner.UpdateData = unsafe.Pointer(data1)
@@ -81,10 +81,10 @@ func TestNPCWeaponMeleeCache53A2C0OrdinaryWritersAndOwnerLifetime(t *testing.T) 
 	if owner.NPCWeaponForMeleeUpdate532130(data1) != nil {
 		t.Fatal("known nil was replaced by reconstructed inventory")
 	}
-	if unsafe.Sizeof(uintptr(0)) == 8 && (data0.Field516 != 0 || data1.Field516 != 0) {
+	if unsafe.Sizeof(uintptr(0)) == 8 && (data0.EquippedWeaponPE32 != 0 || data1.EquippedWeaponPE32 != 0) {
 		t.Fatal("compatibility words widened or overlapped")
 	}
-	if data0.Field517 != 0x11223300 || data1.Field517 != 0x55667700 {
+	if data0.UnarmedAttackAnimationWord != 0x11223300 || data1.UnarmedAttackAnimationWord != 0x55667700 {
 		t.Fatal("adjacent animation word changed beyond the original low-byte store")
 	}
 	owner.InvFirstItem = nil
@@ -96,7 +96,7 @@ func TestNPCWeaponMeleeCache53A2C0OrdinaryWritersAndOwnerLifetime(t *testing.T) 
 	reused.ObjClass = object.ClassMonster
 	reused.ObjSubClass = object.SubClass(object.MonsterNPC)
 	reused.UpdateData = unsafe.Pointer(data0)
-	data0.Field516 = 0
+	data0.EquippedWeaponPE32 = 0
 	if reused.NPCWeaponForMeleeUpdate532130(data0) != nil {
 		t.Fatal("freed owner's cached pointer leaked into its reused address")
 	}

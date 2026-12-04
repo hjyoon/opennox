@@ -89,7 +89,7 @@ func TestMonsterReactiveProduction545DA0(t *testing.T) {
 		// The real Push service also performs the established action reset;
 		// these writes are outside the reactive roots' declared Push service.
 		wantUpdate.DetailedPathCount, wantUpdate.DetailedPathIndex, wantUpdate.WaypointCount, wantUpdate.WaypointIndex = 0, 0, 0, 0
-		wantUpdate.Field120_1, wantUpdate.Field120_2, wantUpdate.Field120_3 = 0, 0, 0
+		wantUpdate.AnimationFrame, wantUpdate.AnimationFrameTicks, wantUpdate.AnimationFinished = 0, 0, 0
 		wantUpdate.MoveProgressFrame, wantUpdate.Field137 = 100, 100
 	}
 	for _, action := range actions[:accepted] {

@@ -104,7 +104,7 @@ func TestAIEnemyDistanceDependency546A70NativeOriginalDistanceAndGroup(t *testin
 					if wantPopped {
 						want.AIStackInd = 0
 						want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
-						want.Field120_1, want.Field120_2, want.Field120_3 = 0, 0, 0
+						want.AnimationFrame, want.AnimationFrameTicks, want.AnimationFinished = 0, 0, 0
 						want.MoveProgressFrame, want.Field137 = 702, 702
 					}
 					if *update != want || s.AI.StackChanged != wantPopped {

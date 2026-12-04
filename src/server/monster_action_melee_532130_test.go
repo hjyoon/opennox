@@ -51,7 +51,7 @@ func TestMonsterActionMeleeStart532130AttackStateAndOrder(t *testing.T) {
 	update := unit.UpdateDataMonster()
 	var sounds [17]uint32
 	sounds[6] = 606
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	var events []string
 	handled := monsterActionMeleeStart532130(unit, monsterActionMeleeStartHooks532130{
 		frame: func() uint32 { return 100 },
@@ -213,7 +213,7 @@ func TestMonsterActionMeleeStart532130NPCEnemyStillAttacks(t *testing.T) {
 	enemy := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(20, 20)}
 	var sounds [17]uint32
 	sounds[6] = 606
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	buffs, audio := 0, 0
 	handled := monsterActionMeleeStart532130(unit, monsterActionMeleeStartHooks532130{
 		frame:         func() uint32 { return 40 },
@@ -250,12 +250,12 @@ func TestMonsterActionMeleeUpdate532440StrikeAndCompletion(t *testing.T) {
 	update := unit.UpdateDataMonster()
 	marker := unsafe.Pointer(unit)
 	update.MonsterDef.MeleeStrikeFunc236 = marker
-	update.Field120_1 = 2
-	update.Field120_2 = 0
-	update.Field120_3 = 1
+	update.AnimationFrame = 2
+	update.AnimationFrameTicks = 0
+	update.AnimationFinished = 1
 	var sounds [17]uint32
 	sounds[8] = 808
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	var events []string
 	handled := monsterActionMeleeUpdate532440(unit, monsterActionMeleeUpdateHooks532440{
 		canStrike: func(got unsafe.Pointer) bool {

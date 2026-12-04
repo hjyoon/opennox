@@ -179,7 +179,7 @@ func TestMonsterVoiceChecksum237(t *testing.T) {
 						delete(soundSetByName, tc.name)
 						free()
 					})
-					ud.SoundSet122 = p
+					ud.SoundSet = p
 					soundSetByName[tc.name] = &soundSetRecord{name: tc.name, data: p}
 				}
 				checkXferChecksum237(t, xor, xferStringChunks237(tc.name, tc.present), func(cf *cryptfile.CryptFile) error {

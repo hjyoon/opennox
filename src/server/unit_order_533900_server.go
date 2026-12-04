@@ -27,10 +27,10 @@ func (s *Server) playUnitOrderSound5339A0(unit *Object) {
 		return
 	}
 	update := (*MonsterUpdateData)(unit.UpdateData)
-	if update.SoundSet122 == nil {
+	if update.SoundSet == nil {
 		return
 	}
-	id := *(*uint32)(unsafe.Add(update.SoundSet122, 68))
+	id := *(*uint32)(unsafe.Add(update.SoundSet, 68))
 	s.Audio.EventObj(sound.ID(id), unit, 0, 0)
 }
 

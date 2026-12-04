@@ -15,7 +15,7 @@ func nox_xxx_monsterCreateFn_54C480(u *server.Object) {
 	s := noxServer
 	ud := u.UpdateDataMonster()
 	name := s.Types.ByInd(int(u.TypeInd)).ID()
-	ud.SoundSet122 = legacy.Nox_xxx_getDefaultSoundSet_424350(name)
+	ud.SoundSet = legacy.Nox_xxx_getDefaultSoundSet_424350(name)
 	def := legacy.Nox_xxx_monsterDefByTT_517560(int(u.TypeInd))
 	ud.MonsterDef = def
 	if def != nil {

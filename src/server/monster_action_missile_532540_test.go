@@ -45,7 +45,7 @@ func TestMonsterActionMissileStart532540AttackStateAndOracleOrder(t *testing.T) 
 	update.NextAttackFrame = 100
 	var sounds [17]uint32
 	sounds[10] = 1010
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	frames := []uint32{100, 101, 102}
 	frameIndex := 0
 	var events []string
@@ -161,12 +161,12 @@ func TestMonsterActionMissileUpdate532610CreatesPredictedProjectile(t *testing.T
 	target.VelVec = types.Ptf(2, -1)
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].SetArgs(types.Ptf(-1, -2), target)
-	update.Field120_1 = 2
-	update.Field120_2 = 0
-	update.Field120_3 = 1
+	update.AnimationFrame = 2
+	update.AnimationFrameTicks = 0
+	update.AnimationFinished = 1
 	var sounds [17]uint32
 	sounds[11] = 1111
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	projectile := &Object{SpeedCur: 12, Direction1: 17, Direction2: 18}
 	lead := monsterProjectileLead533080(unit, target, projectile.SpeedCur)
 	wantSpawn, wantVelocity, wantTraceTo := monsterMissileTrajectory532610(unit, projectile, lead)
@@ -218,10 +218,10 @@ func TestMonsterActionMissileUpdate532610BlockedTraceDeletesButStillSounds(t *te
 	unit.Shape.Circle.R = 3
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].SetArgs(types.Ptf(90, 70))
-	update.Field120_1 = 2
+	update.AnimationFrame = 2
 	var sounds [17]uint32
 	sounds[11] = 1111
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	projectile := &Object{SpeedCur: 8, VelVec: types.Ptf(7, 9)}
 	_, _, wantTraceTo := monsterMissileTrajectory532610(unit, projectile, types.Ptf(90, 70))
 	var events []string
@@ -258,11 +258,11 @@ func TestMonsterActionMissileUpdate532610BlockedTraceDeletesButStillSounds(t *te
 func TestMonsterActionMissileUpdate532610AllocationFailureStillSoundsAndCompletes(t *testing.T) {
 	unit := missileMonsterTestObject532540(t)
 	update := unit.UpdateDataMonster()
-	update.Field120_1 = 2
-	update.Field120_3 = 1
+	update.AnimationFrame = 2
+	update.AnimationFinished = 1
 	var sounds [17]uint32
 	sounds[11] = 1111
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	var events []string
 	handled := monsterActionMissileUpdate532610(unit, monsterActionMissileUpdateHooks532610{
 		newObject: func(string) *Object { events = append(events, "new"); return nil },

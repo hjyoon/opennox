@@ -113,7 +113,7 @@ func TestMonsterSearchEdibleNativeProduction544A00(t *testing.T) {
 	defer s.Map.RemoveObjectFromIndex(food)
 	unit.HealthData.Cur, unit.HealthData.Max = 10, 100
 	update.ResumeLevel, update.CurrentEnemy = 0.5, nil
-	update.SoundSet122 = unsafe.Pointer(owner)
+	update.SoundSet = unsafe.Pointer(owner)
 	update.AIStackInd = int8(index)
 	for i := range update.AIStack {
 		update.AIStack[i].Action = uint32(ai.ACTION_RETREAT)

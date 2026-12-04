@@ -30,7 +30,7 @@ func ComplexObjectSendNative518960(player int32, unit *Object, report int32, run
 	binary.LittleEndian.PutUint16(packet[7:], uint16(y))
 	packet[9] = uint8(runtime.Animation(unit))
 	subclass := uint8(unit.ObjSubClass)
-	packet[10] = update.Field120_1
+	packet[10] = update.AnimationFrame
 	if subclass&0x10 != 0 && update.ElectricHitTicks != 0 && runtime.Random(0, 10) >= 8 {
 		packet[9] = 14
 		frames, _ := runtime.Frames(50)

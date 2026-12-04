@@ -77,14 +77,14 @@ func TestZombieEntriesOriginalNativeC534A10(t *testing.T) {
 			udFrame := radialCFrameOriginal(t, unsafe.Sizeof(server.MonsterUpdateData{}))
 			ud := (*server.MonsterUpdateData)(unsafe.Pointer(&udFrame[32]))
 			*ud = server.MonsterUpdateData{}
-			ud.Field120_3 = i.Done
+			ud.AnimationFinished = i.Done
 			unit.UpdateData = unsafe.Pointer(ud)
 			cacheFrame := radialCFrameOriginal(t, 12)
 			cache := (*[3]uint32)(unsafe.Pointer(&cacheFrame[32]))
 			*cache = i.Cache
 			before, udBefore, cacheBefore := bytes.Clone(frame), bytes.Clone(udFrame), bytes.Clone(cacheFrame)
 			state := func() zombieEntryState534A10 {
-				return zombieEntryState534A10{*cache, unit.TypeInd, uint32(unit.ObjClass), uint32(unit.ObjFlags), ud.Field120_3}
+				return zombieEntryState534A10{*cache, unit.TypeInd, uint32(unit.ObjClass), uint32(unit.ObjFlags), ud.AnimationFinished}
 			}
 			events := []zombieEntryEvent534A10{}
 			mutated := false
@@ -102,7 +102,7 @@ func TestZombieEntriesOriginalNativeC534A10(t *testing.T) {
 				case "class":
 					unit.ObjClass = object.Class(0x400000)
 				case "done":
-					ud.Field120_3 = 0
+					ud.AnimationFinished = 0
 				case "plant-cache":
 					cache[0] = 0x10064
 				case "zombie-cache":
@@ -196,7 +196,7 @@ func TestZombieEntriesOriginalNativeC534A10(t *testing.T) {
 			binary.LittleEndian.PutUint16(before[start+unsafe.Offsetof(unit.TypeInd):], row.Type)
 			binary.LittleEndian.PutUint32(before[start+unsafe.Offsetof(unit.ObjClass):], row.Class)
 			binary.LittleEndian.PutUint32(before[start+unsafe.Offsetof(unit.ObjFlags):], row.Flags)
-			udBefore[32+unsafe.Offsetof(ud.Field120_3)] = row.Done
+			udBefore[32+unsafe.Offsetof(ud.AnimationFinished)] = row.Done
 			for n, v := range row.Cache {
 				binary.LittleEndian.PutUint32(cacheBefore[32+4*n:], v)
 			}

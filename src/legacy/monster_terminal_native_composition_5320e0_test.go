@@ -155,7 +155,7 @@ func TestMonsterTerminalPublicCNativeComposition5320E0(t *testing.T) {
 				for i := range f.Before {
 					f.Before[i], f.After[i] = byte(0x31+i), byte(0xdb-i)
 				}
-				f.Update.Field120_3, f.Update.AIStackInd = ready, index
+				f.Update.AnimationFinished, f.Update.AIStackInd = ready, index
 				for i := int8(0); i <= index; i++ {
 					f.Update.AIStack[i].Action = uint32(ai.ACTION_IDLE)
 				}

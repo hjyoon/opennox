@@ -58,7 +58,7 @@ func monsterMissileUpdateNative532610(unit *Object, hooks monsterActionMissileUp
 	index := int(update.AIStackInd)
 	head := (*AIStackItem)(unsafe.Add(unsafe.Pointer(&update.AIStack[0]), index*int(unsafe.Sizeof(AIStackItem{}))))
 	definition := update.MonsterDef
-	if uint32(update.Field120_1) == definition.MissileAttackFrame216 && update.Field120_2 == 0 {
+	if uint32(update.AnimationFrame) == definition.MissileAttackFrame216 && update.AnimationFrameTicks == 0 {
 		projectile := hooks.newObject(alloc.GoStringS(definition.MissileName148[:]))
 		if projectile != nil {
 			var targetPos types.Pointf
@@ -84,7 +84,7 @@ func monsterMissileUpdateNative532610(unit *Object, hooks monsterActionMissileUp
 			hooks.audio(*(*uint32)(unsafe.Add(set, 11*4)), unit)
 		}
 	}
-	result := update.Field120_3
+	result := update.AnimationFinished
 	if result != 0 {
 		result = byte(hooks.pop())
 	}

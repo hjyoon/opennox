@@ -33,7 +33,7 @@ func TestUnitHuntNative5157A0StackAndUnrelatedFlags(t *testing.T) {
 		unit.ObjFlags = flags
 		*update = MonsterUpdateData{
 			AIStackInd: 1, DetailedPathCount: 2, DetailedPathIndex: 67, WaypointCount: 74, WaypointIndex: 91,
-			Field120_0: 7, Field120_1: 1, Field120_2: 2, Field120_3: 3,
+			AnimationFrameCount: 7, AnimationFrame: 1, AnimationFrameTicks: 2, AnimationFinished: 3,
 			MoveProgressFrame: 124, Field137: 137,
 		}
 		update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{1, 2, 3, 4}}
@@ -45,7 +45,7 @@ func TestUnitHuntNative5157A0StackAndUnrelatedFlags(t *testing.T) {
 			t.Fatalf("flags=%#x stack=%+v index=%d changed=%t", flags, update.AIStack[0], update.AIStackInd, s.AI.StackChanged)
 		}
 		if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 ||
-			update.Field120_0 != 7 || update.Field120_1 != 0 || update.Field120_2 != 0 || update.Field120_3 != 0 ||
+			update.AnimationFrameCount != 7 || update.AnimationFrame != 0 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 0 ||
 			update.MoveProgressFrame != 901 || update.Field137 != 901 {
 			t.Fatal("Hunt did not preserve the real action-reset state")
 		}

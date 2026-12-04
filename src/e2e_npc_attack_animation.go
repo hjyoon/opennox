@@ -100,11 +100,11 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 			}
 			if attacking {
 				want := min(int(elapsed)/(duration+1), frameCount-1)
-				if int(update.Field120_1) != want {
-					e2eError(fmt.Errorf("NPC %s frame=%d want=%d elapsed=%d", item, update.Field120_1, want, elapsed))
+				if int(update.AnimationFrame) != want {
+					e2eError(fmt.Errorf("NPC %s frame=%d want=%d elapsed=%d", item, update.AnimationFrame, want, elapsed))
 					return
 				}
-				cycle.frames |= uint64(1) << update.Field120_1
+				cycle.frames |= uint64(1) << update.AnimationFrame
 			}
 			if hp := f.host.HealthData.Cur; hp < previousHP && f.host.DamageFrame != previousDamageFrame && object.DamageType(f.host.DamageType) != object.DamagePoison {
 				if !f.acceptsDamageSource(f.host.DamageSource) {
@@ -112,9 +112,9 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 					return
 				}
 				cycle.hits++
-				e2eLog.Printf("NPC ANIMATION ACTUAL HIT: item=%s cycle=%d HP=%d->%d observe-frame=%d hit-frame=%d start=%d server-anim=%d", item, len(cycles), previousHP, hp, frame, f.host.DamageFrame, cycle.start, update.Field120_1)
+				e2eLog.Printf("NPC ANIMATION ACTUAL HIT: item=%s cycle=%d HP=%d->%d observe-frame=%d hit-frame=%d start=%d server-anim=%d", item, len(cycles), previousHP, hp, frame, f.host.DamageFrame, cycle.start, update.AnimationFrame)
 				if f.host.DamageFrame-cycle.start != uint32((frameCount/2)*(duration+1)) || cycle.hits != 1 {
-					e2eError(fmt.Errorf("NPC %s hit elapsed=%d midpoint=%d observed-anim=%d hits=%d", item, f.host.DamageFrame-cycle.start, (frameCount/2)*(duration+1), update.Field120_1, cycle.hits))
+					e2eError(fmt.Errorf("NPC %s hit elapsed=%d midpoint=%d observed-anim=%d hits=%d", item, f.host.DamageFrame-cycle.start, (frameCount/2)*(duration+1), update.AnimationFrame, cycle.hits))
 					return
 				}
 			}
@@ -123,12 +123,12 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 				// The real action pop resets +481/+483 after the terminal
 				// frame was shown; do not require that completed frame to
 				// survive the original MonsterActionReset transition.
-				if elapsed != uint32(frameCount*(duration+1)) || attacking || update.Field120_1 != 0 || update.Field120_3 != 0 || cycle.frames != (uint64(1)<<frameCount)-1 || cycle.hits != 1 {
+				if elapsed != uint32(frameCount*(duration+1)) || attacking || update.AnimationFrame != 0 || update.AnimationFinished != 0 || cycle.frames != (uint64(1)<<frameCount)-1 || cycle.hits != 1 {
 					e2eError(fmt.Errorf("NPC %s incomplete cycle: elapsed=%d attacking=%t frames=%x hits=%d", item, elapsed, attacking, cycle.frames, cycle.hits))
 					return
 				}
 				cycle.completed = true
-				e2eLog.Printf("NPC ATTACK CYCLE COMPLETE: item=%s cycle=%d start=%d terminal-frame=%d reset-frame=%d frames=%x hits=%d HP=%d", item, len(cycles), cycle.start, frameCount-1, update.Field120_1, cycle.frames, cycle.hits, f.host.HealthData.Cur)
+				e2eLog.Printf("NPC ATTACK CYCLE COMPLETE: item=%s cycle=%d start=%d terminal-frame=%d reset-frame=%d frames=%x hits=%d HP=%d", item, len(cycles), cycle.start, frameCount-1, update.AnimationFrame, cycle.frames, cycle.hits, f.host.HealthData.Cur)
 			}
 		})
 		e2eLog.Printf("NPC ANIMATION PREPARED: item=%s animation=%d frame-count=%d duration=%d weapon=%p equipment=%x", item, animation, frameCount, duration, f.weapon, f.enemy.UpdateDataMonster().WeaponEquipFlags)
@@ -154,7 +154,7 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 		}
 		if noxServer.Frame()-f.lastLog >= 30 {
 			f.lastLog = noxServer.Frame()
-			e2eLog.Printf("NPC ANIMATION TICK: item=%s cycles=%d elapsed=%d stack=%v server=%d client=%p frames=%x/%x complete=%t client-final=%t", item, len(cycles), noxServer.Frame()-f.start, f.enemy.UpdateDataMonster().GetAIStack(), f.enemy.UpdateDataMonster().Field120_1, dr, cycle.frames, cycle.clientFrames, cycle.completed, cycle.clientFinal)
+			e2eLog.Printf("NPC ANIMATION TICK: item=%s cycles=%d elapsed=%d stack=%v server=%d client=%p frames=%x/%x complete=%t client-final=%t", item, len(cycles), noxServer.Frame()-f.start, f.enemy.UpdateDataMonster().GetAIStack(), f.enemy.UpdateDataMonster().AnimationFrame, dr, cycle.frames, cycle.clientFrames, cycle.completed, cycle.clientFinal)
 		}
 		if len(cycles) < 3 || !cycles[2].completed || !cycles[2].clientFinal {
 			return false

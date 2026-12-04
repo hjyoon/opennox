@@ -58,9 +58,9 @@ func monsterActionResetRecord50A110(ud *MonsterUpdateData, frame func() uint32) 
 	ud.DetailedPathIndex = 0
 	ud.WaypointCount = 0
 	ud.WaypointIndex = 0
-	ud.Field120_1 = 0
-	ud.Field120_2 = 0
-	ud.Field120_3 = 0
+	ud.AnimationFrame = 0
+	ud.AnimationFrameTicks = 0
+	ud.AnimationFinished = 0
 	ud.MoveProgressFrame = frame()
 	ud.Field137 = frame()
 }

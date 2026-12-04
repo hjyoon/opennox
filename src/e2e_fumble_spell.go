@@ -265,13 +265,13 @@ func (f *e2eFumbleFixture) observeNaturalCast() {
 	ud := f.npc.UpdateDataMonster()
 	head := ud.AIStackHead()
 	if f.naturalCastSeen || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target ||
-		head.ArgU32(0) != uint32(spell.SPELL_FUMBLE) || ud.Field120_2 != 0 ||
-		uint32(ud.Field120_1) != ud.MonsterDef.MissileAttackFrame216 {
+		head.ArgU32(0) != uint32(spell.SPELL_FUMBLE) || ud.AnimationFrameTicks != 0 ||
+		uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
 		e2eError(fmt.Errorf("Fumble did not use the real NPC action/cast-frame gate"))
 		return
 	}
 	f.naturalCastSeen = true
-	e2eLog.Printf("FUMBLE NPC CAST FRAME: animation=%d duration=%d target=%p elapsed=%d", ud.Field120_1, ud.Field120_2, head.ArgObj(2), noxServer.Frame()-f.frame)
+	e2eLog.Printf("FUMBLE NPC CAST FRAME: animation=%d duration=%d target=%p elapsed=%d", ud.AnimationFrame, ud.AnimationFrameTicks, head.ArgObj(2), noxServer.Frame()-f.frame)
 }
 
 func (f *e2eFumbleFixture) verifyEffect() {

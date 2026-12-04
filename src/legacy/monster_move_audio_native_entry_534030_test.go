@@ -62,21 +62,21 @@ func TestMonsterMoveAudioNextPublicCNative534030(t *testing.T) {
 		sounds[i][18] = uint32(sound.SoundHammerMissing)
 	}
 	unit.ObjSubClass = 0
-	update.MonsterDef, update.SoundSet122 = defs[slot], unsafe.Pointer(sounds[slot])
-	update.Field120_1, update.Field120_2 = 1, 0
+	update.MonsterDef, update.SoundSet = defs[slot], unsafe.Pointer(sounds[slot])
+	update.AnimationFrame, update.AnimationFrameTicks = 1, 0
 	want := 1
 	switch parts[0] {
 	case "frame-A":
 	case "frame-B":
-		update.Field120_1 = 2
+		update.AnimationFrame = 2
 	case "not-frame":
-		update.Field120_1 = 3
+		update.AnimationFrame = 3
 		want = 0
 	case "latched":
-		update.Field120_2 = 1
+		update.AnimationFrameTicks = 1
 		want = 0
 	case "nil-sound":
-		update.SoundSet122 = nil
+		update.SoundSet = nil
 		want = 0
 	default:
 		t.Fatal("MoveAudio branch")

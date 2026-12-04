@@ -20,7 +20,7 @@ func aiLocationDependencyStack546A70(unit *server.Object, typ ai.ActionType, sha
 	*update = server.MonsterUpdateData{
 		DetailedPathCount: 71, DetailedPathIndex: 72, WaypointCount: 73, WaypointIndex: 74,
 		HeardSoundID: 75, HeardSourceNetCode: 76, HeardSoundFrame: 77, HeardSoundScore: 78,
-		Field120_0: 81, Field120_1: 82, Field120_2: 83, Field120_3: 84,
+		AnimationFrameCount: 81, AnimationFrame: 82, AnimationFrameTicks: 83, AnimationFinished: 84,
 		MoveProgressFrame: 11, Field137: 12, Field136_1: 85, Field136_2: 86,
 	}
 	high := uintptr(0x12345678)
@@ -129,7 +129,7 @@ func TestAILocationDependency546A70NativeOriginalDistanceAndGroup(t *testing.T) 
 					if wantPopped {
 						want.AIStackInd = 0
 						want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
-						want.Field120_1, want.Field120_2, want.Field120_3 = 0, 0, 0
+						want.AnimationFrame, want.AnimationFrameTicks, want.AnimationFinished = 0, 0, 0
 						want.MoveProgressFrame, want.Field137 = 702, 702
 					}
 					if *update != want || s.AI.StackChanged != wantPopped {

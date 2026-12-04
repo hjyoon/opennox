@@ -36,7 +36,7 @@ func monsterConversationFixture547210(t *testing.T) (*Server, *Object, MonsterMa
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	sounds := &[2]uint32{0, 1234}
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	count := new(int)
 	runtime := MonsterMainRuntime547210{
 		GUICursorActive:    func() bool { return false },

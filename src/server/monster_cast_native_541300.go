@@ -42,10 +42,10 @@ func MonsterCastNative541300(id int32, unit *Object, arg *SpellAcceptArg, rt Mon
 func MonsterActionCastNative5413B0(unit *Object, mode int32, rt MonsterCastRuntime541300) byte {
 	update := (*MonsterUpdateData)(unit.UpdateData)
 	head := &update.AIStack[int(update.AIStackInd)]
-	if ready := update.Field120_2; ready != 0 {
+	if ready := update.AnimationFrameTicks; ready != 0 {
 		return ready
 	}
-	frame := update.Field120_1
+	frame := update.AnimationFrame
 	if uint32(frame) != update.MonsterDef.MissileAttackFrame216 {
 		if frame != 1 {
 			return frame

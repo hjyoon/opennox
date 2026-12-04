@@ -147,12 +147,12 @@ type MonsterUpdateData struct {
 	HeardSoundScore     uint32           // PE32 offset 0x198.
 	HealthSamples       [32]uint16       // PE32 +0x19C. Per-player health snapshots initialized by 004F027C.
 	AnimationTable      *[16]MonsterAnim // PE32 offset 476. Monster animation table read at 00533E43.
-	Field120_0          uint8            // 120, 480
-	Field120_1          uint8            // 120, 481
-	Field120_2          uint8            // 120, 482
-	Field120_3          uint8            // 120, 483
+	AnimationFrameCount uint8            // PE32 +0x1E0. 0050A8A1 copies the selected animation's frame count.
+	AnimationFrame      uint8            // PE32 +0x1E1. Runtime frame index advanced at 0050A8DB and sent at 00518A12.
+	AnimationFrameTicks uint8            // PE32 +0x1E2. Tick count within the current frame, advanced at 0050A8B8.
+	AnimationFinished   uint8            // PE32 +0x1E3. 0050A902 marks an empty or completed one-shot animation.
 	MonsterDef          *MonsterDef      // 121, 484
-	SoundSet122         unsafe.Pointer   // 122, 488
+	SoundSet            unsafe.Pointer   // PE32 +0x1E8. Monster sound set returned by 00424318.
 
 	ZombieReviveDelay        uint32 // PE32 offset 492. Delay before a downed zombie can rise, selected at 00544E23.
 	MoveProgressFrame        uint32 // PE32 offset 496. Movement checkpoint frame stored at 00547B51.
@@ -387,35 +387,35 @@ type MonsterUpdateData struct {
 	SpellMarkLocationFlags              uint32 // PE32 offset 0x7EC.
 	SpellTeleportToMarkerFlags          uint32 // PE32 offset 0x7F0.
 
-	UseDefaultSpells      uint32            // PE32 +0x7F4. Low byte 1 selects automatic spell setup at 00529CBC.
-	SpellPower            uint32            // PE32 +0x7F8. The monster's cast power, read at 004FE828.
-	BomberGlyphSpell1     uint32            // PE32 +0x7FC. 0050E0B2 starts copying these three spell IDs into the Bomber's Glyph.
-	BomberGlyphSpell2     uint32            // PE32 +0x800.
-	BomberGlyphSpell3     uint32            // PE32 +0x804.
-	WeaponEquipFlags      uint32            // 514, 2056
-	ArmorEquipFlags       uint32            // 515, 2060
-	Field516              uint32            // 516, 2064
-	Field517              uint32            // 517, 2068
-	ArmorAbsorptionBits   uint32            // PE32 +0x818. Binary32 damage absorption from equipped armor, read at 004E1898.
-	Color                 [6]Color3         // 519, 2076
-	ElectricHitTicks      uint8             // PE32 +0x82E. 004E0E88 sets two ticks for the shock animation selected at 00518A23.
-	Field523_3            uint8             // 523, 2095
-	DialogStartFunc       int32             // 524, 2096
-	DialogEndFunc         int32             // 525, 2100
-	DialogFlags           byte              // 526, 2104
-	DialogResult          byte              // 526, 2105
-	DialogPortraitBuf     [30]byte          // 526, 2106, TODO: size is a wild guess
-	Field534              uint32            // 534, 2136
-	PathTraversalNetCodes [8]uint32         // PE32 offset 0x85C.
-	PathTraversalCount    byte              // PE32 offset 0x87C.
-	Field543_1            byte              // 543, 2173
-	Field543_2            uint16            // 543, 2174
-	BombCollideTarget     *Object           // 544, 2176
-	BotPlayerUpdate       *PlayerUpdateData // PE32 +0x884. Set by 004FA74B and read by the bot morph at 004FAB05.
-	LastHitCode           uint32            // PE32 +0x888. Thing type index at 004E1B19 or damage type at 004E0FD3.
-	LastHitKind           uint32            // PE32 +0x88C. 0 is clear, 1 selects a thing type, and 2 selects a damage type. Read at 0050A53D.
-	SpawnGenerator        *Object           // PE32 +0x890. Owning MonsterGenerator, recorded at 0050E08D.
-	SpawnRegistryLink     *MonsterSpawnLink // PE32 +0x894. Active spawn list entry, recorded at 0050E087.
+	UseDefaultSpells           uint32            // PE32 +0x7F4. Low byte 1 selects automatic spell setup at 00529CBC.
+	SpellPower                 uint32            // PE32 +0x7F8. The monster's cast power, read at 004FE828.
+	BomberGlyphSpell1          uint32            // PE32 +0x7FC. 0050E0B2 starts copying these three spell IDs into the Bomber's Glyph.
+	BomberGlyphSpell2          uint32            // PE32 +0x800.
+	BomberGlyphSpell3          uint32            // PE32 +0x804.
+	WeaponEquipFlags           uint32            // 514, 2056
+	ArmorEquipFlags            uint32            // 515, 2060
+	EquippedWeaponPE32         uint32            // PE32 +0x810. Equipped weapon pointer read by 005389C7.
+	UnarmedAttackAnimationWord uint32            // PE32 +0x814. 00538A62 stores the chosen unarmed attack index in the low byte.
+	ArmorAbsorptionBits        uint32            // PE32 +0x818. Binary32 damage absorption from equipped armor, read at 004E1898.
+	Color                      [6]Color3         // 519, 2076
+	ElectricHitTicks           uint8             // PE32 +0x82E. 004E0E88 sets two ticks for the shock animation selected at 00518A23.
+	Field523_3                 uint8             // 523, 2095
+	DialogStartFunc            int32             // 524, 2096
+	DialogEndFunc              int32             // 525, 2100
+	DialogFlags                byte              // 526, 2104
+	DialogResult               byte              // 526, 2105
+	DialogPortraitBuf          [30]byte          // 526, 2106, TODO: size is a wild guess
+	Field534                   uint32            // 534, 2136
+	PathTraversalNetCodes      [8]uint32         // PE32 offset 0x85C.
+	PathTraversalCount         byte              // PE32 offset 0x87C.
+	Field543_1                 byte              // 543, 2173
+	Field543_2                 uint16            // 543, 2174
+	BombCollideTarget          *Object           // 544, 2176
+	BotPlayerUpdate            *PlayerUpdateData // PE32 +0x884. Set by 004FA74B and read by the bot morph at 004FAB05.
+	LastHitCode                uint32            // PE32 +0x888. Thing type index at 004E1B19 or damage type at 004E0FD3.
+	LastHitKind                uint32            // PE32 +0x88C. 0 is clear, 1 selects a thing type, and 2 selects a damage type. Read at 0050A53D.
+	SpawnGenerator             *Object           // PE32 +0x890. Owning MonsterGenerator, recorded at 0050E08D.
+	SpawnRegistryLink          *MonsterSpawnLink // PE32 +0x894. Active spawn list entry, recorded at 0050E087.
 }
 
 func (ud *MonsterUpdateData) GetAIStack() []AIStackItem {
@@ -550,8 +550,8 @@ func (obj *Object) SetNPCItemEquipFlags(item *Object, equipped bool, weaponFlags
 }
 
 // NPCEquippedWeapon538960 reconstructs the native-width equivalent of the
-// original MonsterUpdateData.Field516 weapon pointer used by player attack.
-// Field516 must remain a fixed-width PE32 compatibility field, so 64-bit NPC
+// original MonsterUpdateData.EquippedWeaponPE32 weapon pointer used by player attack.
+// EquippedWeaponPE32 must remain a fixed-width PE32 compatibility field, so 64-bit NPC
 // loads keep the inventory links and FlagEquipped bits as authoritative state.
 func (obj *Object) NPCEquippedWeapon538960() *Object {
 	if obj == nil || !obj.Class().Has(object.ClassMonster) || !obj.MonsterClass().Has(object.MonsterNPC) {

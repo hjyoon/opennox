@@ -129,7 +129,7 @@ func TestAnimationUpdateOrdinaryBindings50A850(t *testing.T) {
 					if i == 1 {
 						d = other
 					}
-					return (*[16]server.MonsterAnim)(unsafe.Add(unsafe.Pointer(&d.Field120_0), delta-9))
+					return (*[16]server.MonsterAnim)(unsafe.Add(unsafe.Pointer(&d.AnimationFrameCount), delta-9))
 				}
 			}
 		}
@@ -183,16 +183,16 @@ func TestAnimationUpdateOrdinaryBindings50A850(t *testing.T) {
 					if i == 1 {
 						status, hasEnemy, state = c.OtherStatus, c.OtherEnemy, c.OtherState
 					}
-					*d = server.MonsterUpdateData{AIStackInd: c.Head, StatusFlags: object.MonsterStatus(status), WeaponEquipFlags: c.Equip, Field517: uint32(c.Attack)}
+					*d = server.MonsterUpdateData{AIStackInd: c.Head, StatusFlags: object.MonsterStatus(status), WeaponEquipFlags: c.Equip, UnarmedAttackAnimationWord: uint32(c.Attack)}
 					if hasEnemy {
 						d.CurrentEnemy = enemy
 					}
-					raw := unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(&d.Field120_0), -9)), 20)
+					raw := unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(&d.AnimationFrameCount), -9)), 20)
 					for n := range raw {
 						raw[n] = 0xa5
 					}
 					d.AnimationTable = arrayPointer(c.Animation)
-					*(*[4]uint8)(unsafe.Pointer(&d.Field120_0)) = state
+					*(*[4]uint8)(unsafe.Pointer(&d.AnimationFrameCount)) = state
 					item := (*server.AIStackItem)(unsafe.Add(unsafe.Pointer(&d.AIStack[0]), int(c.Head)*int(unsafe.Sizeof(d.AIStack[0]))))
 					item.Action = c.Action
 				}
@@ -243,8 +243,8 @@ func TestAnimationUpdateOrdinaryBindings50A850(t *testing.T) {
 						calls++
 					}
 				}
-				*(*[4]uint8)(unsafe.Pointer(&beforeD.Field120_0)) = row.Output.EntryStateAfter
-				*(*[4]uint8)(unsafe.Pointer(&beforeO.Field120_0)) = row.Output.OtherStateAfter
+				*(*[4]uint8)(unsafe.Pointer(&beforeD.AnimationFrameCount)) = row.Output.EntryStateAfter
+				*(*[4]uint8)(unsafe.Pointer(&beforeO.AnimationFrameCount)) = row.Output.OtherStateAfter
 				if *unit != beforeU || *update != beforeD || *other != beforeO || *a != beforeA || *b != beforeB {
 					t.Error("ordinary native inputs differ beyond original sprite outputs")
 				}

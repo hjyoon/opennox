@@ -84,7 +84,7 @@ func TestMonsterTerminalOriginalNative5320E0(t *testing.T) {
 			}
 			unit := &p.Unit
 			unit.ObjClass, unit.UpdateData = object.ClassMonster, unsafe.Pointer(&p.Primary)
-			p.Primary.Field120_3, p.Alternate.Field120_3 = row.Input.Ready, 0x53
+			p.Primary.AnimationFinished, p.Alternate.AnimationFinished = row.Input.Ready, 0x53
 			if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(unit)) <= 0xffffffff || uintptr(unit.UpdateData) <= 0xffffffff || uintptr(unsafe.Pointer(&p.Alternate)) <= 0xffffffff) {
 				t.Fatal("original comparator requires C-owned links above4GiB")
 			}
@@ -96,7 +96,7 @@ func TestMonsterTerminalOriginalNative5320E0(t *testing.T) {
 				} else if unit.UpdateData != unsafe.Pointer(&p.Primary) {
 					t.Fatal("unknown native update identity")
 				}
-				return terminalOriginalState5320E0{index, p.Primary.Field120_3, p.Alternate.Field120_3}
+				return terminalOriginalState5320E0{index, p.Primary.AnimationFinished, p.Alternate.AnimationFinished}
 			}
 			events := make([]terminalOriginalEvent5320E0, 0)
 			pop := func() int {
@@ -104,10 +104,10 @@ func TestMonsterTerminalOriginalNative5320E0(t *testing.T) {
 				switch row.Input.Mutation {
 				case "none":
 				case "ready":
-					p.Primary.Field120_3 = row.Input.MutationReady
+					p.Primary.AnimationFinished = row.Input.MutationReady
 				case "replace-update":
 					unit.UpdateData = unsafe.Pointer(&p.Alternate)
-					p.Alternate.Field120_3 = row.Input.MutationReady
+					p.Alternate.AnimationFinished = row.Input.MutationReady
 				default:
 					t.Fatal("unknown original service mutation")
 				}
@@ -119,7 +119,7 @@ func TestMonsterTerminalOriginalNative5320E0(t *testing.T) {
 			if !reflect.DeepEqual(events, row.Result.Events) || state() != row.Result.State {
 				t.Fatalf("original terminal mismatch\nevents=%+v want=%+v\nstate=%+v want=%+v", events, row.Result.Events, state(), row.Result.State)
 			}
-			expected.Primary.Field120_3, expected.Alternate.Field120_3 = row.Result.State.Ready, row.Result.State.AlternateReady
+			expected.Primary.AnimationFinished, expected.Alternate.AnimationFinished = row.Result.State.Ready, row.Result.State.AlternateReady
 			if row.Result.State.Update == 1 {
 				expected.Unit.UpdateData = unsafe.Pointer(&p.Alternate)
 			}

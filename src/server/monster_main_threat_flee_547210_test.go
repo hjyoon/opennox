@@ -172,7 +172,7 @@ func TestMonsterMainThreatFlee547210ReadsAfterPushAndRetainsEntrySoundPointer(t 
 	s, unit, update, _ := newMonsterMainFleeTest547210(t)
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Field5: 1}
 	originalSound, replacementSound := [13]uint32{12: 100}, [13]uint32{12: 200}
-	update.SoundSet122 = unsafe.Pointer(&originalSound[0])
+	update.SoundSet = unsafe.Pointer(&originalSound[0])
 	oldAction, existed := aiActions[ai.ACTION_WAIT]
 	t.Cleanup(func() {
 		if existed {
@@ -187,7 +187,7 @@ func TestMonsterMainThreatFlee547210ReadsAfterPushAndRetainsEntrySoundPointer(t 
 		cancelCalls++
 		unit.Direction1 = 0x8000
 		update.FleeRange, update.CurrentEnemy = 95, enemy
-		update.SoundSet122 = unsafe.Pointer(&replacementSound[0])
+		update.SoundSet = unsafe.Pointer(&replacementSound[0])
 	}}
 	audioCalls := 0
 	if !s.monsterMainThreatFlee547210(unit, update, unsafe.Pointer(&originalSound[0]), MonsterMainRuntime547210{

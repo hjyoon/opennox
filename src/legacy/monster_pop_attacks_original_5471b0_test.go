@@ -351,9 +351,9 @@ func TestMonsterPopAttacksNativeCBefore5471B0(t *testing.T) {
 	w := newPopWorld5471B0(t, row)
 	w.Data[0].AIStackInd = 0
 	w.Data[0].AIStack[0].Action = 0
-	w.Data[0].SoundSet122 = unsafe.Pointer(&w.Data[1].NextAttackFrame)
+	w.Data[0].SoundSet = unsafe.Pointer(&w.Data[1].NextAttackFrame)
 	before := bytes.Clone(w.Heap)
-	if popOriginalControl5471B0(w.Unit) != uintptr(w.Data[0].SoundSet122) || popOriginalAction5471B0(w.Unit) != 0 || !bytes.Equal(before, w.Heap) {
+	if popOriginalControl5471B0(w.Unit) != uintptr(w.Data[0].SoundSet) || popOriginalAction5471B0(w.Unit) != 0 || !bytes.Equal(before, w.Heap) {
 		t.Fatal("actual typed getter/full record controls")
 	}
 	if popOriginalABI5471B0() != 32 {

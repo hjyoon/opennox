@@ -34,7 +34,7 @@ func TestMonsterMainFear547210ActualLegacyWrapper(t *testing.T) {
 			sounds, freeSounds := alloc.NewHigh([13]uint32{})
 			t.Cleanup(freeSounds)
 			*sounds = [13]uint32{12: 600}
-			update.SoundSet122 = unsafe.Pointer(sounds)
+			update.SoundSet = unsafe.Pointer(sounds)
 			switch mode {
 			case "idle":
 				update.AIStack[0].Action = uint32(ai.ACTION_IDLE)

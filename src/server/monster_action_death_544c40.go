@@ -36,7 +36,7 @@ func (s *Server) MonsterActionDyingStart544C40(unit *Object, runtime MonsterActi
 	if update.MonsterDef == nil {
 		return monsterActionDeathUnsupported544C40(runtime, "missing monster definition", unit)
 	}
-	if update.SoundSet122 != nil && runtime.AudioEvent == nil {
+	if update.SoundSet != nil && runtime.AudioEvent == nil {
 		return monsterActionDeathUnsupported544C40(runtime, "death sound", unit)
 	}
 	if runtime.ScriptCallback == nil {
@@ -47,8 +47,8 @@ func (s *Server) MonsterActionDyingStart544C40(unit *Object, runtime MonsterActi
 		return monsterActionDeathUnsupported544C40(runtime, "monster die function", unit)
 	}
 
-	if update.SoundSet122 != nil {
-		runtime.AudioEvent(*(*uint32)(unsafe.Add(update.SoundSet122, 15*4)), unit)
+	if update.SoundSet != nil {
+		runtime.AudioEvent(*(*uint32)(unsafe.Add(update.SoundSet, 15*4)), unit)
 	}
 	runtime.ScriptCallback(&update.ScriptDeath, nil, unit, NoxEventMonsterDead)
 	// The original reloads the definition through the cached entry update after

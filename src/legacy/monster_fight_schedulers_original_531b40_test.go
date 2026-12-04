@@ -263,9 +263,9 @@ func (f *schedFixture531B40) reset(row *schedRow531B40) {
 		d.DetailedPathIndex = repeated
 		d.WaypointCount = repeated
 		d.WaypointIndex = repeated
-		d.Field120_1 = byte(repeated)
-		d.Field120_2 = byte(repeated)
-		d.Field120_3 = byte(repeated)
+		d.AnimationFrame = byte(repeated)
+		d.AnimationFrameTicks = byte(repeated)
+		d.AnimationFinished = byte(repeated)
 		d.MoveProgressFrame = repeated
 		d.Field137 = repeated
 		for j := range d.AIStack {
@@ -405,9 +405,9 @@ func (f *schedFixture531B40) validate(t *testing.T, outcome schedOutcome531B40, 
 		d.DetailedPathIndex = state.Reset[1]
 		d.WaypointCount = state.Reset[2]
 		d.WaypointIndex = state.Reset[3]
-		d.Field120_1 = byte(state.Reset[4])
-		d.Field120_2 = byte(state.Reset[5])
-		d.Field120_3 = byte(state.Reset[6])
+		d.AnimationFrame = byte(state.Reset[4])
+		d.AnimationFrameTicks = byte(state.Reset[5])
+		d.AnimationFinished = byte(state.Reset[6])
 		d.MoveProgressFrame = state.Reset[7]
 		d.Field137 = state.Reset[8]
 		for j, slot := range state.Slots {

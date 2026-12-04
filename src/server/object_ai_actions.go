@@ -67,7 +67,7 @@ func (AIActionMorphIntoChest) Cancel(_ *Object) {}
 
 func (AIActionMorphIntoChest) Update(u *Object) {
 	ud := u.UpdateDataMonster()
-	if ud.Field120_3 != 0 {
+	if ud.AnimationFinished != 0 {
 		u.MonsterPopAction()
 		ud.StatusFlags |= object.MonStatusMorphed
 		u.Nox_xxx_monsterMarkUpdate_4E8020()
@@ -87,7 +87,7 @@ func (AIActionMorphBackToSelf) Cancel(_ *Object) {}
 func (AIActionMorphBackToSelf) Update(obj *Object) {
 	u := obj
 	ud := u.UpdateDataMonster()
-	if ud.Field120_3 != 0 {
+	if ud.AnimationFinished != 0 {
 		u.MonsterPopAction()
 		ud.StatusFlags &^= object.MonStatusMorphed
 		u.Nox_xxx_monsterMarkUpdate_4E8020()

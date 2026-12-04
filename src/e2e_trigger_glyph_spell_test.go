@@ -94,7 +94,7 @@ func TestE2ETriggerGlyphFixtureDoesNotSupplyResults(t *testing.T) {
 	protected := map[string]bool{
 		"ObjOwner": true, "ObjNext": true, "Field128": true, "Field129": true, "OwnedNext": true, "OwnedFirst": true, "InitData": true,
 		"Spells": true, "SpellsCnt": true, "SpellArg": true, "Update": true, "Damage": true,
-		"Buffs": true, "Cur": true, "HealthData": true, "ObjFlags": true, "Field120_1": true, "Field120_2": true,
+		"Buffs": true, "Cur": true, "HealthData": true, "ObjFlags": true, "AnimationFrame": true, "AnimationFrameTicks": true,
 		"NetCode": true, "ScriptIDVal": true, "Direction1": true, "Direction2": true, "PosVec": true,
 	}
 	checkWrite := func(lhs ast.Node) {

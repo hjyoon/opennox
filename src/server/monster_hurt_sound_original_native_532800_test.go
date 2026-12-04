@@ -88,7 +88,7 @@ func TestMonsterHurtSoundOriginalNative532800(t *testing.T) {
 			for i := 0; i < 2; i++ {
 				updates[i].NextHurtSoundFrame, updates[i].Field137 = c.Deadlines[i], 0x12345678
 				if ref := c.SoundSets[i]; ref >= 0 {
-					updates[i].SoundSet122 = unsafe.Pointer(sounds[ref])
+					updates[i].SoundSet = unsafe.Pointer(sounds[ref])
 				}
 				sounds[i][2] = c.SoundIDs[i]
 			}
@@ -105,7 +105,7 @@ func TestMonsterHurtSoundOriginalNative532800(t *testing.T) {
 					}
 					v.Deadlines[i], v.SoundSets[i], v.SoundIDs[i] = update.NextHurtSoundFrame, -1, sounds[i][2]
 					for j, set := range sounds {
-						if update.SoundSet122 == unsafe.Pointer(set) {
+						if update.SoundSet == unsafe.Pointer(set) {
 							v.SoundSets[i] = j
 						}
 					}
@@ -147,16 +147,16 @@ func TestMonsterHurtSoundOriginalNative532800(t *testing.T) {
 						owner = live
 					}
 					ref := 0
-					if updates[owner].SoundSet122 == unsafe.Pointer(sounds[0]) {
+					if updates[owner].SoundSet == unsafe.Pointer(sounds[0]) {
 						ref = 1
 					}
-					updates[owner].SoundSet122 = unsafe.Pointer(sounds[ref])
+					updates[owner].SoundSet = unsafe.Pointer(sounds[ref])
 				}
 				if mode == "clear-cached" {
-					updates[cached].SoundSet122 = nil
+					updates[cached].SoundSet = nil
 				}
 				if mode == "clear-live" {
-					updates[live].SoundSet122 = nil
+					updates[live].SoundSet = nil
 				}
 				if mode == "class-remove" {
 					unit.ObjClass &^= object.ClassMonster
@@ -205,9 +205,9 @@ func TestMonsterHurtSoundOriginalNative532800(t *testing.T) {
 			beforeUnit.ObjClass, beforeUnit.UpdateData = object.Class(want.Cls), unsafe.Pointer(updates[want.Update])
 			for i := 0; i < 2; i++ {
 				beforeUpdates[i].NextHurtSoundFrame = want.Deadlines[i]
-				beforeUpdates[i].SoundSet122 = nil
+				beforeUpdates[i].SoundSet = nil
 				if ref := want.SoundSets[i]; ref >= 0 {
-					beforeUpdates[i].SoundSet122 = unsafe.Pointer(sounds[ref])
+					beforeUpdates[i].SoundSet = unsafe.Pointer(sounds[ref])
 				}
 				beforeSounds[i][2] = want.SoundIDs[i]
 			}

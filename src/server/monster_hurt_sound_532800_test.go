@@ -17,7 +17,7 @@ func TestMonsterHurtSound532800SchedulesAndPlaysAtNativeWidth(t *testing.T) {
 	soundSet, freeSoundSet := alloc.MakeHigh([]uint32{}, 3)
 	defer freeSoundSet()
 	soundSet[2] = 731
-	update.SoundSet122 = unsafe.Pointer(&soundSet[0])
+	update.SoundSet = unsafe.Pointer(&soundSet[0])
 	var randomCalls, playCalls int
 	monsterHurtSound532800(unit, monsterHurtSoundHooks532800{
 		frame:    func() uint32 { return 100 },

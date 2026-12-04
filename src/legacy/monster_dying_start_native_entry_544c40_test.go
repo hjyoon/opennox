@@ -72,13 +72,13 @@ func dyingStartNativeFixture544C40(t *testing.T, entry, soundIndex, callback int
 	updates := [2]*server.MonsterUpdateData{update, &p.Alternate}
 	for n, ud := range updates {
 		ud.MonsterDef = &p.Definitions[2]
-		ud.SoundSet122 = unsafe.Pointer(&p.Sounds[1][0])
+		ud.SoundSet = unsafe.Pointer(&p.Sounds[1][0])
 		ud.ScriptDeath = server.ScriptCallback{Flags: 0x5a, Func: 19}
 		if n == entry {
 			ud.MonsterDef = &p.Definitions[0]
-			ud.SoundSet122 = nil
+			ud.SoundSet = nil
 			if soundIndex >= 0 {
-				ud.SoundSet122 = unsafe.Pointer(&p.Sounds[soundIndex][0])
+				ud.SoundSet = unsafe.Pointer(&p.Sounds[soundIndex][0])
 			}
 			ud.ScriptDeath = server.ScriptCallback{Flags: 0xa5, Func: 17}
 		}
@@ -161,12 +161,12 @@ func TestMonsterDyingStartNextPublicCNative544C40(t *testing.T) {
 		}
 	}
 	check()
-	t.Logf("DYING START ORDINARY COMPLETED: mode=%s unit=%p update=%p sound=%p script=1 callback=nil", os.Getenv(child), f.unit, f.updates[0], f.updates[0].SoundSet122)
+	t.Logf("DYING START ORDINARY COMPLETED: mode=%s unit=%p update=%p sound=%p script=1 callback=nil", os.Getenv(child), f.unit, f.updates[0], f.updates[0].SoundSet)
 	f.script.calls = 0
 	if os.Getenv(child) == "getter" {
 		got := ccall.CallUPtrPtr(monsterSoundSetPublicC424300(), f.unit.CObj())
-		if got != uintptr(f.updates[0].SoundSet122) || f.script.calls != 0 {
-			t.Fatalf("native sound pointer=%x want=%p script=%d", got, f.updates[0].SoundSet122, f.script.calls)
+		if got != uintptr(f.updates[0].SoundSet) || f.script.calls != 0 {
+			t.Fatalf("native sound pointer=%x want=%p script=%d", got, f.updates[0].SoundSet, f.script.calls)
 		}
 	} else {
 		if got := ccall.CallIntPtr(monsterDyingStartPublicC544C40(), f.unit.CObj()); got != 0 || f.script.calls != 1 {

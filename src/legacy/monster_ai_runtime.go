@@ -52,7 +52,7 @@ func monsterSeeEnemyNative5287B0(monster, target *server.Object) {
 	s := GetServer().S()
 	frame := s.Frame()
 	if frame > ud.NextEnemySightSoundFrame && s.IsEnemyTo(monster, target) && (!s.IsZombie(monster) || !monster.Flags().Has(object.FlagDead)) {
-		if soundSet := ud.SoundSet122; soundSet != nil {
+		if soundSet := ud.SoundSet; soundSet != nil {
 			id := *(*uint32)(unsafe.Add(soundSet, 68))
 			if id != 0 {
 				s.Audio.EventObj(sound.ID(int32(id)), monster, 0, 0)

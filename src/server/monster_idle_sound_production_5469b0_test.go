@@ -57,9 +57,9 @@ func TestMonsterIdleSoundProduction5469B0(t *testing.T) {
 							set[4] = 77
 							switch mode {
 							case "external":
-								update.SoundSet122 = unsafe.Pointer(&set[0])
+								update.SoundSet = unsafe.Pointer(&set[0])
 							case "timer-alias":
-								update.SoundSet122 = unsafe.Pointer(&update.NextAttackFrame)
+								update.SoundSet = unsafe.Pointer(&update.NextAttackFrame)
 							}
 							control := prand.New(seed)
 							wantUpdate, wantUnit := *update, *unit

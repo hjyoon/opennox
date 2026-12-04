@@ -62,7 +62,7 @@ func TestMonsterHurtSoundNextPublicCNative532800(t *testing.T) {
 		sounds[i], free = alloc.NewHigh([32]uint32{})
 		t.Cleanup(free)
 		sounds[i][2] = uint32(sound.SoundHammerMissing)
-		updates[i].SoundSet122 = unsafe.Pointer(sounds[i])
+		updates[i].SoundSet = unsafe.Pointer(sounds[i])
 		updates[i].NextHurtSoundFrame = 0xcafe1313
 	}
 	update := updates[slot]
@@ -74,7 +74,7 @@ func TestMonsterHurtSoundNextPublicCNative532800(t *testing.T) {
 	case "before-deadline":
 		deadline, wantSounds, due = 1401, 0, false
 	case "nil-sound":
-		update.SoundSet122, wantSounds = nil, 0
+		update.SoundSet, wantSounds = nil, 0
 	case "non-monster":
 		unit.ObjClass, wantSounds, due = object.ClassPlayer, 0, false
 	case "frame-wrap":
@@ -148,7 +148,7 @@ func TestMonsterHurtSoundNextPublicCNative532800(t *testing.T) {
 	s.Rand.Logic = prand.New(seed)
 	s.MonsterHurtSound532800(unit)
 	check()
-	t.Logf("HURT SOUND CONTROL COMPLETED: mode=%s unit=%p update=%p sound=%p deadline=%#x real-audio-events=%d", mode, unit, update, update.SoundSet122, update.NextHurtSoundFrame, count)
+	t.Logf("HURT SOUND CONTROL COMPLETED: mode=%s unit=%p update=%p sound=%p deadline=%#x real-audio-events=%d", mode, unit, update, update.SoundSet, update.NextHurtSoundFrame, count)
 	count = 0
 	update.NextHurtSoundFrame = deadline
 	s.Audio.Reset()

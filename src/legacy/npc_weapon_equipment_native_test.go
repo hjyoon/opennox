@@ -28,7 +28,7 @@ func TestNPCWeaponEquipmentPublicCABI(t *testing.T) {
 
 	for route := range 2 {
 		t.Run(fmt.Sprintf("route%d", route), func(t *testing.T) {
-			update := game4ConsumerValue(t, server.MonsterUpdateData{Field517: 0x85667788})
+			update := game4ConsumerValue(t, server.MonsterUpdateData{UnarmedAttackAnimationWord: 0x85667788})
 			owner := game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update)})
 			attrs := game4ConsumerValue(t, server.ModifierInitData{})
 			newItem := func(name string, class object.Class, subclass object.SubClass, flags object.Flags) *server.Object {
@@ -59,15 +59,15 @@ func TestNPCWeaponEquipmentPublicCABI(t *testing.T) {
 			if cgoABIPointerSize == 4 {
 				wantWeaponWord = uint32(uintptr(unsafe.Pointer(bow)))
 			}
-			if update.Field517 != 0x85667700 || update.Field516 != wantWeaponWord {
-				t.Fatalf("bow equip animation=%#x weapon word=%#x", update.Field517, update.Field516)
+			if update.UnarmedAttackAnimationWord != 0x85667700 || update.EquippedWeaponPE32 != wantWeaponWord {
+				t.Fatalf("bow equip animation=%#x weapon word=%#x", update.UnarmedAttackAnimationWord, update.EquippedWeaponPE32)
 			}
 			if wood.Flags().Has(object.FlagEquipped) || steel.Flags().Has(object.FlagEquipped) || !leather.Flags().Has(object.FlagEquipped) ||
 				!first.Flags().Has(object.FlagEquipped) || !second.Flags().Has(object.FlagEquipped) {
 				t.Fatal("bow equip must dequip shields and retain quivers and other armor")
 			}
 			if got := callNPCDequipWeaponNative53A030(route, owner, bow); got != 1 || bow.Flags().Has(object.FlagEquipped) ||
-				first.Flags().Has(object.FlagEquipped) || !second.Flags().Has(object.FlagEquipped) || update.Field516 != 0 {
+				first.Flags().Has(object.FlagEquipped) || !second.Flags().Has(object.FlagEquipped) || update.EquippedWeaponPE32 != 0 {
 				t.Fatalf("bow dequip did not clear the weapon and the first quiver, return=%d", got)
 			}
 

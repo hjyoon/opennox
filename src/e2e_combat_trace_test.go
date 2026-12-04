@@ -78,8 +78,8 @@ func TestE2ECombatTraceSnapshotPlayerNativeGraph(t *testing.T) {
 func TestE2ECombatTraceSnapshotMonsterNativeWords(t *testing.T) {
 	for _, name := range []string{"live-head", "empty-stack", "invalid-stack"} {
 		t.Run(name, func(t *testing.T) {
-			update := &server.MonsterUpdateData{AIStackInd: 2, Field120_0: 8, Field120_1: 5,
-				Field120_2: 1, Field120_3: 0, NextAttackFrame: 731, StatusFlags: 5, Stamina: 57,
+			update := &server.MonsterUpdateData{AIStackInd: 2, AnimationFrameCount: 8, AnimationFrame: 5,
+				AnimationFrameTicks: 1, AnimationFinished: 0, NextAttackFrame: 731, StatusFlags: 5, Stamina: 57,
 				WeaponEquipFlags: 0x100, SeenEnemyCount: 1, CurrentEnemy: new(server.Object), PreferredEnemy: new(server.Object)}
 			update.AIStack[0].Action, update.AIStack[1].Action, update.AIStack[2].Action = uint32(ai.ACTION_IDLE), uint32(ai.ACTION_FIGHT), uint32(ai.ACTION_MELEE_ATTACK)
 			// Retain malformed/high action words as evidence, never dereference.

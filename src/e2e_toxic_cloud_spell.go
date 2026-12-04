@@ -214,12 +214,12 @@ func (f *e2eToxicCloudFixture) observeSound(id sound.ID, kind int, cloud *server
 	f.observeCreation(cloud)
 	if f.mode == "npc-animated" {
 		ud, head := f.caster.UpdateDataMonster(), f.caster.UpdateDataMonster().AIStackHead()
-		if head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target || head.ArgU32(0) != uint32(spell.SPELL_TOXIC_CLOUD) || ud.Field120_2 != 0 || uint32(ud.Field120_1) != ud.MonsterDef.MissileAttackFrame216 {
+		if head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target || head.ArgU32(0) != uint32(spell.SPELL_TOXIC_CLOUD) || ud.AnimationFrameTicks != 0 || uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
 			e2eError(fmt.Errorf("Toxic Cloud NPC bypassed natural animation/cast-frame"))
 			return
 		}
 		f.natural = true
-		e2eLog.Printf("TOXIC CLOUD NPC ANIMATION: animation=%d elapsed=%d target=%p", ud.Field120_1, noxServer.Frame()-f.frame, head.ArgObj(2))
+		e2eLog.Printf("TOXIC CLOUD NPC ANIMATION: animation=%d elapsed=%d target=%p", ud.AnimationFrame, noxServer.Frame()-f.frame, head.ArgObj(2))
 	}
 }
 

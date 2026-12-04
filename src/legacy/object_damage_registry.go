@@ -108,7 +108,7 @@ func defaultDamageWorldRuntime4E0B30(s *server.Server) server.DefaultDamageWorld
 			if monster == nil || monster.UpdateData == nil || !monster.Class().Has(object.ClassMonster) {
 				return false
 			}
-			soundSet := monster.UpdateDataMonster().SoundSet122
+			soundSet := monster.UpdateDataMonster().SoundSet
 			if soundSet == nil {
 				return false
 			}

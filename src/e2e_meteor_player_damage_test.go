@@ -108,7 +108,7 @@ func TestE2EMeteorPlayerObserverDoesNotSupplyResults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fields := map[string]bool{"Cur": true, "Buffs": true, "Field120_1": true, "Field120_2": true, "Field120_3": true,
+	fields := map[string]bool{"Cur": true, "Buffs": true, "AnimationFrame": true, "AnimationFrameTicks": true, "AnimationFinished": true,
 		"SpellAimAccuracy": true, "Damage": true, "ObjOwner": true, "UpdateData": true, "ZVal": true, "Field27": true, "VerticalSpeed": true,
 		"Field29": true, "BounceScaleBits": true, "XStatusFlags": true, "ObjFlags": true, "DamageSource": true, "Field131": true, "DamageType": true,
 		"DamageCarryBits": true, "ArmorAbsorptionBits": true, "Field75": true, "Field76": true}

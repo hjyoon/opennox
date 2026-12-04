@@ -26,8 +26,8 @@ func monsterActionFightStart531E20(unit *Object, runtime MonsterActionFightStart
 	// The entry caches its update before the class-gated sound getter. The
 	// remaining script/status work has no monster-class guard in GAME.EXE.
 	update := (*MonsterUpdateData)(unit.UpdateData)
-	if runtime.AudioEvent != nil && unit.ObjClass.Has(object.ClassMonster) && update.SoundSet122 != nil {
-		runtime.AudioEvent(*(*uint32)(unsafe.Add(update.SoundSet122, 5*4)), unit)
+	if runtime.AudioEvent != nil && unit.ObjClass.Has(object.ClassMonster) && update.SoundSet != nil {
+		runtime.AudioEvent(*(*uint32)(unsafe.Add(update.SoundSet, 5*4)), unit)
 	}
 	if runtime.ScriptCallback != nil {
 		runtime.ScriptCallback(&update.ScriptChangeFocus, update.CurrentEnemy, unit, NoxEventMonsterFightStart)

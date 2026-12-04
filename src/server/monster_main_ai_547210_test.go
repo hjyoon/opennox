@@ -331,7 +331,7 @@ func TestMonsterMainNative547210RetreatTransition(t *testing.T) {
 	update.MoveAttemptFrame = 0
 	sounds := [14]uint32{}
 	sounds[13] = 773
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	update.ScriptRetreat = ScriptCallback{Flags: 0xa5, Func: 17}
 
 	var soundID uint32
@@ -404,7 +404,7 @@ func TestMonsterMainNative547210FleeTransition(t *testing.T) {
 	s, unit, update, enemy := newMonsterMainFleeTest547210(t)
 	sounds := [14]uint32{}
 	sounds[12] = 0x12345678
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	var soundID uint32
 	if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
 		RandomInt: func(min, max int) int {
@@ -593,7 +593,7 @@ func TestMonsterMainNative547210ConjurerModerateRetreat(t *testing.T) {
 	update.MonsterDef = &MonsterDef{}
 	sounds := [14]uint32{}
 	sounds[13] = 0x11223344
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	update.ScriptRetreat = ScriptCallback{Flags: 0xa5, Func: 17}
 
 	var soundID uint32
@@ -1630,7 +1630,7 @@ func TestMonsterMainNative547210ConversationTransition(t *testing.T) {
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD)}
 	update.Field137 = 1
 	sounds := [2]uint32{0x10203040, 0x50607080}
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	var foundWith *Object
 	var audioID uint32
 	var audioUnit *Object

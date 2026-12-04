@@ -87,7 +87,7 @@ func playerAttackAnimation538510(owner *Object) uint8 {
 		return 0
 	}
 	if owner.ObjClass.Has(object.ClassMonster) {
-		return uint8(owner.UpdateDataMonster().Field517)
+		return uint8(owner.UpdateDataMonster().UnarmedAttackAnimationWord)
 	}
 	return 0
 }

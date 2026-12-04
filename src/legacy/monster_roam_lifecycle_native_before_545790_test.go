@@ -43,7 +43,7 @@ func TestMonsterRoamWaypointLifecycleActualCBefore545790(t *testing.T) {
 		if update.AIStack[0].Args[0] != 0 {
 			t.Fatal("ordinary native cancel control")
 		}
-		update.SoundSet122 = unsafe.Pointer(owner)
+		update.SoundSet = unsafe.Pointer(owner)
 		records := []struct {
 			ptr  unsafe.Pointer
 			size uintptr

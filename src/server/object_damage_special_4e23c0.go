@@ -64,7 +64,7 @@ func SkeletonDamage4E23C0(
 			target.Class().Has(object.ClassMonster) {
 			update := target.UpdateDataMonster()
 			if update != nil && update.AIStackHead().Type() == ai.ACTION_BLOCK_ATTACK &&
-				update.Field120_1 > update.Field120_0>>1 {
+				update.AnimationFrame > update.AnimationFrameCount>>1 {
 				if runtime.Audio != nil {
 					runtime.Audio(skeletonDamageBlockSound4E23C0, target)
 				}

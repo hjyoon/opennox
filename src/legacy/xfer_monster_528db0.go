@@ -785,14 +785,14 @@ func monsterXferShopItem528DB0(cf *cryptfile.CryptFile, srv *server.Server, item
 func monsterXferVoice528DB0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData) error {
 	name := ""
 	if !cf.ReadOnly() {
-		name = soundSetName(ud.SoundSet122)
+		name = soundSetName(ud.SoundSet)
 	}
-	name, err := monsterRWOptionalString8(cf, name, ud.SoundSet122 != nil)
+	name, err := monsterRWOptionalString8(cf, name, ud.SoundSet != nil)
 	if err != nil {
 		return err
 	}
 	if cf.ReadOnly() {
-		ud.SoundSet122 = getDefaultSoundSet(name)
+		ud.SoundSet = getDefaultSoundSet(name)
 	}
 	return nil
 }

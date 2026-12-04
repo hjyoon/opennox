@@ -30,7 +30,7 @@ func TestMonsterActionFightStart531E20ExactOrderAndState(t *testing.T) {
 	update.ScriptChangeFocus = ScriptCallback{Flags: 0xa5, Func: 17}
 	var sounds [17]uint32
 	sounds[5] = 707
-	update.SoundSet122 = unsafe.Pointer(&sounds[0])
+	update.SoundSet = unsafe.Pointer(&sounds[0])
 	var events []string
 	monsterActionFightStart531E20(unit, MonsterActionFightStartRuntime531E20{
 		AudioEvent: func(id uint32, got *Object) {

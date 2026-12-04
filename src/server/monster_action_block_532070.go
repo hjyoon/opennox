@@ -97,7 +97,7 @@ func monsterActionBlockTerminal5320E0(unit *Object, pop func() int) bool {
 // but public C callers retain the original ABI. No pointer used for a read is
 // narrowed to the original PE32 width.
 func monsterActionTerminal5320E0(unit *Object, pop func() int) uint8 {
-	if unit.UpdateDataMonster().Field120_3 != 0 {
+	if unit.UpdateDataMonster().AnimationFinished != 0 {
 		return uint8(pop())
 	}
 	return uint8(uintptr(unit.CObj()))

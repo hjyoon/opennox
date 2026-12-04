@@ -86,7 +86,7 @@ func (sc *e2eScenario) CheckAISustainedAttack(mode, name string) {
 		previousHP, lastDamageFrame = hp, f.host.DamageFrame
 		if noxServer.Frame()-f.lastLog >= 30 {
 			f.lastLog = noxServer.Frame()
-			e2eLog.Printf("AI SUSTAINED TICK: mode=%s elapsed=%d hits=%d HP=%d enemy=%p stack=%v anim=%d/%d/%d cooldown=%d", mode, noxServer.Frame()-f.start, hits, hp, update.CurrentEnemy, update.GetAIStack(), update.Field120_1, update.Field120_2, update.Field120_3, update.NextAttackFrame)
+			e2eLog.Printf("AI SUSTAINED TICK: mode=%s elapsed=%d hits=%d HP=%d enemy=%p stack=%v anim=%d/%d/%d cooldown=%d", mode, noxServer.Frame()-f.start, hits, hp, update.CurrentEnemy, update.GetAIStack(), update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished, update.NextAttackFrame)
 		}
 		if hits < 3 {
 			return false

@@ -29,12 +29,12 @@ func TestObjectSetNPCItemEquipFlagsMatchesGAMEEXEContract(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			ud := &MonsterUpdateData{
-				BomberGlyphSpell2: 0x89ABCDEF,
-				BomberGlyphSpell3: 0x13579BDF,
-				WeaponEquipFlags:  0xAA55AA55,
-				ArmorEquipFlags:   0x55AA55AA,
-				Field516:          0x2468ACE0,
-				Field517:          0x10203040,
+				BomberGlyphSpell2:          0x89ABCDEF,
+				BomberGlyphSpell3:          0x13579BDF,
+				WeaponEquipFlags:           0xAA55AA55,
+				ArmorEquipFlags:            0x55AA55AA,
+				EquippedWeaponPE32:         0x2468ACE0,
+				UnarmedAttackAnimationWord: 0x10203040,
 			}
 			obj := &Object{
 				ObjClass:        tc.targetClass,
@@ -92,7 +92,7 @@ func TestObjectSetNPCItemEquipFlagsMatchesGAMEEXEContract(t *testing.T) {
 			if obj.PendingSyncMask != math.MaxUint32 || obj.RecipientSyncFlags != wantSlots {
 				t.Errorf("sync state differs: Field38=%#08x slots=%#v", obj.PendingSyncMask, obj.RecipientSyncFlags)
 			}
-			if ud.BomberGlyphSpell2 != 0x89ABCDEF || ud.BomberGlyphSpell3 != 0x13579BDF || ud.Field516 != 0x2468ACE0 || ud.Field517 != 0x10203040 || obj.UpdateData != unsafe.Pointer(ud) {
+			if ud.BomberGlyphSpell2 != 0x89ABCDEF || ud.BomberGlyphSpell3 != 0x13579BDF || ud.EquippedWeaponPE32 != 0x2468ACE0 || ud.UnarmedAttackAnimationWord != 0x10203040 || obj.UpdateData != unsafe.Pointer(ud) {
 				t.Fatal("NPC equipment update modified adjacent update data")
 			}
 			if item.ObjClass != tc.itemClass || item.TypeInd != 0x2468 || item.KnownPlayerMask != 0xCAFEBABE {

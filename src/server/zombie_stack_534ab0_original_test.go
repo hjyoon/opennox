@@ -88,7 +88,7 @@ func TestZombieStackOriginalNative534AB0(t *testing.T) {
 			*unit = Object{TypeInd: i.Type, ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), serverHandle: srv.handle, KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
 			dataFrame := frame(t, unsafe.Sizeof(MonsterUpdateData{}))
 			data := (*MonsterUpdateData)(unsafe.Pointer(&dataFrame[32]))
-			*data = MonsterUpdateData{AIStackInd: i.Index, Field120_3: i.Done}
+			*data = MonsterUpdateData{AIStackInd: i.Index, AnimationFinished: i.Done}
 			unit.UpdateData = unsafe.Pointer(data)
 			data.AIStack[0].Action = i.Base
 			if i.Index > 0 {
@@ -97,7 +97,7 @@ func TestZombieStackOriginalNative534AB0(t *testing.T) {
 			data.AIStack[i.Index].Action = 31
 			cache := i.Cache
 			state := func() zombieStackState534AB0 {
-				out := zombieStackState534AB0{Cache: cache, Type: unit.TypeInd, Class: uint32(unit.ObjClass), Flags: uint32(unit.ObjFlags), Done: data.Field120_3, Index: data.AIStackInd, ResetWords: [6]uint32{data.DetailedPathCount, data.DetailedPathIndex, data.WaypointCount, data.WaypointIndex, data.MoveProgressFrame, data.Field137}, ResetBytes: [3]byte{data.Field120_1, data.Field120_2, data.Field120_3}}
+				out := zombieStackState534AB0{Cache: cache, Type: unit.TypeInd, Class: uint32(unit.ObjClass), Flags: uint32(unit.ObjFlags), Done: data.AnimationFinished, Index: data.AIStackInd, ResetWords: [6]uint32{data.DetailedPathCount, data.DetailedPathIndex, data.WaypointCount, data.WaypointIndex, data.MoveProgressFrame, data.Field137}, ResetBytes: [3]byte{data.AnimationFrame, data.AnimationFrameTicks, data.AnimationFinished}}
 				if srv.AI.StackChanged {
 					out.Changed = 1
 				}
@@ -155,7 +155,7 @@ func TestZombieStackOriginalNative534AB0(t *testing.T) {
 				binary.LittleEndian.PutUint32(beforeData[32+offset:], value)
 			}
 			for n, value := range row.ResetBytes {
-				beforeData[32+unsafe.Offsetof(data.Field120_1)+uintptr(n)] = value
+				beforeData[32+unsafe.Offsetof(data.AnimationFrame)+uintptr(n)] = value
 			}
 			for n, values := range row.Stack {
 				at := uintptr(32) + unsafe.Offsetof(data.AIStack) + uintptr(n)*unsafe.Sizeof(AIStackItem{})

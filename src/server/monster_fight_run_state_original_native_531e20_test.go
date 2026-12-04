@@ -94,7 +94,7 @@ func TestMonsterFightRunStateOriginalNative531E20(t *testing.T) {
 				updates[i].StatusFlags = object.MonsterStatus(c.Flags[i])
 				updates[i].ScriptChangeFocus = ScriptCallback{Flags: c.Blocks[i][0], Func: int32(c.Blocks[i][1])}
 				if ref := c.SoundSets[i]; ref >= 0 {
-					updates[i].SoundSet122 = unsafe.Pointer(sounds[ref])
+					updates[i].SoundSet = unsafe.Pointer(sounds[ref])
 				}
 				if ref := c.Enemies[i]; ref >= 0 {
 					updates[i].CurrentEnemy = enemies[ref]
@@ -116,7 +116,7 @@ func TestMonsterFightRunStateOriginalNative531E20(t *testing.T) {
 					v.Blocks[i] = [2]uint32{update.ScriptChangeFocus.Flags, uint32(update.ScriptChangeFocus.Func)}
 					v.SoundIDs[i] = sounds[i][5]
 					for j := 0; j < 2; j++ {
-						if update.SoundSet122 == unsafe.Pointer(sounds[j]) {
+						if update.SoundSet == unsafe.Pointer(sounds[j]) {
 							v.SoundSets[i] = j
 						}
 						if update.CurrentEnemy == enemies[j] {
@@ -158,13 +158,13 @@ func TestMonsterFightRunStateOriginalNative531E20(t *testing.T) {
 						updates[cached].CurrentEnemy = enemies[1]
 					}
 				case "clear-sound":
-					updates[cached].SoundSet122 = nil
+					updates[cached].SoundSet = nil
 				case "swap-sound":
 					ref := 0
-					if updates[cached].SoundSet122 == unsafe.Pointer(sounds[0]) {
+					if updates[cached].SoundSet == unsafe.Pointer(sounds[0]) {
 						ref = 1
 					}
-					updates[cached].SoundSet122 = unsafe.Pointer(sounds[ref])
+					updates[cached].SoundSet = unsafe.Pointer(sounds[ref])
 				case "frame":
 					frame ^= 0x80000011
 				case "set-block":
@@ -239,9 +239,9 @@ func TestMonsterFightRunStateOriginalNative531E20(t *testing.T) {
 			for i := 0; i < 2; i++ {
 				beforeUpdates[i].StatusFlags = object.MonsterStatus(want.Flags[i])
 				beforeUpdates[i].ScriptChangeFocus = ScriptCallback{Flags: want.Blocks[i][0], Func: int32(want.Blocks[i][1])}
-				beforeUpdates[i].SoundSet122, beforeUpdates[i].CurrentEnemy = nil, nil
+				beforeUpdates[i].SoundSet, beforeUpdates[i].CurrentEnemy = nil, nil
 				if ref := want.SoundSets[i]; ref >= 0 {
-					beforeUpdates[i].SoundSet122 = unsafe.Pointer(sounds[ref])
+					beforeUpdates[i].SoundSet = unsafe.Pointer(sounds[ref])
 				}
 				if ref := want.Enemies[i]; ref >= 0 {
 					beforeUpdates[i].CurrentEnemy = enemies[ref]

@@ -103,13 +103,13 @@ func (f *e2ePullFixture) prepare() {
 			ud := f.npc.UpdateDataMonster()
 			head := ud.AIStackHead()
 			if head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target ||
-				head.ArgU32(0) != uint32(spell.SPELL_PULL) || ud.Field120_2 != 0 ||
-				uint32(ud.Field120_1) != ud.MonsterDef.MissileAttackFrame216 {
+				head.ArgU32(0) != uint32(spell.SPELL_PULL) || ud.AnimationFrameTicks != 0 ||
+				uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
 				e2eError(fmt.Errorf("Pull did not use the real NPC action/cast-frame gate"))
 				return
 			}
 			f.verifyForce()
-			e2eLog.Printf("PULL NPC CAST FRAME: animation=%d duration=%d target=%p elapsed=%d", ud.Field120_1, ud.Field120_2, head.ArgObj(2), noxServer.Frame()-f.frame)
+			e2eLog.Printf("PULL NPC CAST FRAME: animation=%d duration=%d target=%p elapsed=%d", ud.AnimationFrame, ud.AnimationFrameTicks, head.ArgObj(2), noxServer.Frame()-f.frame)
 		}
 	})
 	e2eLog.Printf("PULL PREPARED: direction=%s level=%d caster=%p target=%p update=%p mass=%g coefficient=%g", f.direction, f.level, f.caster, f.target, f.npc.UpdateData, f.target.Mass, noxServer.Balance.Float("PullPowerCoeff"))

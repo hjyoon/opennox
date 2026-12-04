@@ -156,7 +156,7 @@ func TestMonsterActionBlockTerminal5320E0(t *testing.T) {
 	for _, done := range []uint8{0, 1} {
 		t.Run(string(rune('0'+done)), func(t *testing.T) {
 			unit := blockMonsterTestObject532070(t)
-			unit.UpdateDataMonster().Field120_3 = done
+			unit.UpdateDataMonster().AnimationFinished = done
 			pops := 0
 			if !monsterActionBlockTerminal5320E0(unit, func() int { pops++; return 0 }) {
 				t.Fatal("terminal action was not handled")

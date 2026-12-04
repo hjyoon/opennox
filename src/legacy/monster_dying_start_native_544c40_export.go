@@ -35,7 +35,7 @@ func nox_xxx_monsterGetSoundSet_424300(unit *C.nox_object_t) unsafe.Pointer {
 	if u == nil || uint8(u.ObjClass)&uint8(object.ClassMonster) == 0 {
 		return nil
 	}
-	return (*server.MonsterUpdateData)(u.UpdateData).SoundSet122
+	return (*server.MonsterUpdateData)(u.UpdateData).SoundSet
 }
 
 func monsterDyingStartPublicC544C40() unsafe.Pointer { return C.nox_xxx_mobGenericDeath_544C40 }

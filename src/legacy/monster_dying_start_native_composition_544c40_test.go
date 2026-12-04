@@ -221,9 +221,9 @@ func TestMonsterDyingStartNativeComposition544C40(t *testing.T) {
 	for n, v := range want.Updates {
 		ud := expectedUpdates[n]
 		ud.MonsterDef = &f.extra.Definitions[v.Definition]
-		ud.SoundSet122 = nil
+		ud.SoundSet = nil
 		if v.Sound >= 0 {
-			ud.SoundSet122 = unsafe.Pointer(&f.extra.Sounds[v.Sound][0])
+			ud.SoundSet = unsafe.Pointer(&f.extra.Sounds[v.Sound][0])
 		}
 		ud.ScriptDeath = server.ScriptCallback{Flags: v.ScriptFlags, Func: v.ScriptFunc}
 	}

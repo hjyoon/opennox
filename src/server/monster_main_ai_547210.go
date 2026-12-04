@@ -74,7 +74,7 @@ func (s *Server) MonsterMainNativeRuntime547210(unit *Object, runtime MonsterMai
 	}
 	// The entry prefix retains this pointer across conversation, confusion and
 	// inversion callbacks; the fear sound entry itself is loaded later.
-	soundSet := update.SoundSet122
+	soundSet := update.SoundSet
 	if (runtime.GUICursorActive == nil || runtime.FindObjectAtCursor == nil) &&
 		!s.monsterMainConversationImpossible547210(unit, update) {
 		return false
@@ -208,8 +208,8 @@ func (s *Server) monsterMainConversation547210(unit *Object, update *MonsterUpda
 	unit.MonsterPushAction(ai.ACTION_WAIT_RELATIVE, 999999)
 	unit.MonsterPushAction(ai.ACTION_FACE_OBJECT, host)
 
-	if runtime.AudioEvent != nil && update.SoundSet122 != nil && hostUpdate.TradeSession == nil && hostUpdate.DialogWith == nil {
-		runtime.AudioEvent(*(*uint32)(unsafe.Add(update.SoundSet122, 4)), unit)
+	if runtime.AudioEvent != nil && update.SoundSet != nil && hostUpdate.TradeSession == nil && hostUpdate.DialogWith == nil {
+		runtime.AudioEvent(*(*uint32)(unsafe.Add(update.SoundSet, 4)), unit)
 	}
 	return true
 }
@@ -402,8 +402,8 @@ func (s *Server) monsterMainApplyRetreat547210(unit *Object, update *MonsterUpda
 		retreat = ai.ACTION_RETREAT_TO_MASTER
 	}
 	unit.MonsterPushAction(retreat)
-	if runtime.AudioEvent != nil && update.SoundSet122 != nil {
-		runtime.AudioEvent(*(*uint32)(unsafe.Add(update.SoundSet122, 13*4)), unit)
+	if runtime.AudioEvent != nil && update.SoundSet != nil {
+		runtime.AudioEvent(*(*uint32)(unsafe.Add(update.SoundSet, 13*4)), unit)
 	}
 	if runtime.ScriptCallback != nil {
 		runtime.ScriptCallback(&update.ScriptRetreat, nil, unit, NoxEventMonsterMoveXXX)

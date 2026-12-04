@@ -209,7 +209,7 @@ func (f *e2eAIInversionFixture) observeSound(id sound.ID, kind int, owner *serve
 		ud, head := f.defender.UpdateDataMonster(), f.defender.UpdateDataMonster().AIStackHead()
 		if kind != 0 || head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT ||
 			head.ArgU32(0) != uint32(spell.SPELL_INVERSION) || head.ArgObj(2) != f.defender ||
-			ud.Field120_2 != 0 || uint32(ud.Field120_1) != ud.MonsterDef.MissileAttackFrame216 {
+			ud.AnimationFrameTicks != 0 || uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
 			e2eError(fmt.Errorf("AI inversion did not use its natural self-cast action and animation frame"))
 			return
 		}
@@ -247,7 +247,7 @@ func (f *e2eAIInversionFixture) tick() {
 	if noxServer.Frame()-f.lastLog >= 30 {
 		f.lastLog = noxServer.Frame()
 		ud := f.defender.UpdateDataMonster()
-		e2eLog.Printf("AI INVERSION TICK: mode=%s elapsed=%d shots=%d casts=%d reflected=%d HP=%d/%d deadline=%d action=%v animation=%d/%d", f.mode, noxServer.Frame()-f.start, f.shots, f.casts, f.reflections, f.host.HealthData.Cur, f.defender.HealthData.Cur, ud.InversionReadyFrame, ud.AIStackHead().Type(), ud.Field120_1, ud.Field120_2)
+		e2eLog.Printf("AI INVERSION TICK: mode=%s elapsed=%d shots=%d casts=%d reflected=%d HP=%d/%d deadline=%d action=%v animation=%d/%d", f.mode, noxServer.Frame()-f.start, f.shots, f.casts, f.reflections, f.host.HealthData.Cur, f.defender.HealthData.Cur, ud.InversionReadyFrame, ud.AIStackHead().Type(), ud.AnimationFrame, ud.AnimationFrameTicks)
 	}
 }
 

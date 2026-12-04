@@ -51,7 +51,7 @@ func TestPointOccupancyNativeCBefore54EF00(t *testing.T) {
 	unit.PosVec, unit.NewPos = *point, *point
 	unit.Shape.Kind, unit.Shape.Circle.R, unit.Shape.Circle.R2 = server.ShapeKindCircle, 10, 100
 	update.AIStackInd, update.AIStack[0].Action = 0, 0
-	update.SoundSet122 = unsafe.Pointer(sound)
+	update.SoundSet = unsafe.Pointer(sound)
 	if mode == "parent" {
 		srv.Map.Init()
 		t.Cleanup(srv.Map.Free)
@@ -75,7 +75,7 @@ func TestPointOccupancyNativeCBefore54EF00(t *testing.T) {
 	}
 	before := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit))))
 	set, action := dodgeOriginalControls547C50(unit)
-	if set != uintptr(update.SoundSet122) || action != 0 || !unit.Sub547DB0(point) || !bytes.Equal(before, unsafe.Slice((*byte)(unsafe.Pointer(unit)), len(before))) {
+	if set != uintptr(update.SoundSet) || action != 0 || !unit.Sub547DB0(point) || !bytes.Equal(before, unsafe.Slice((*byte)(unsafe.Pointer(unit)), len(before))) {
 		t.Fatal("typed native getter, positive geometry and whole initial object controls")
 	}
 	if occupancyOriginalCandidateABI54EF60() != 32 || occupancyOriginalParentABI54EF00() != 32 {

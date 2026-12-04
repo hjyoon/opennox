@@ -39,7 +39,7 @@ func (unit *Object) MonsterIdleSoundNative5469B0(frame, tickRate func() uint32,
 	update.IdleSoundFrameOrAction = frame() + uint32(delay)
 	// Original 424300 reloads class and the object's current MUD after RNG.
 	if uint8(unit.ObjClass)&uint8(object.ClassMonster) != 0 {
-		if set := (*MonsterUpdateData)(unit.UpdateData).SoundSet122; set != nil {
+		if set := (*MonsterUpdateData)(unit.UpdateData).SoundSet; set != nil {
 			audio(*(*uint32)(unsafe.Add(set, 16)), unit, 0, 0)
 		}
 	}

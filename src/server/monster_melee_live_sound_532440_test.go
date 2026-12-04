@@ -54,15 +54,15 @@ func newMeleeSoundFixture532440(t *testing.T, cOwned bool, oldDone, newDone uint
 	}
 	f.unit.ObjClass = object.ClassMonster
 	f.unit.UpdateData = unsafe.Pointer(f.old)
-	f.old.Field120_0, f.old.Field120_1, f.old.Field120_3 = 8, 4, oldDone
-	f.fresh.Field120_0, f.fresh.Field120_1, f.fresh.Field120_3 = 8, 4, newDone
+	f.old.AnimationFrameCount, f.old.AnimationFrame, f.old.AnimationFinished = 8, 4, oldDone
+	f.fresh.AnimationFrameCount, f.fresh.AnimationFrame, f.fresh.AnimationFinished = 8, 4, newDone
 	f.old.MonsterDef = f.definition
 	f.definition.MeleeAttackFrame108 = 4
 	f.definition.MeleeStrikeFunc236 = unsafe.Pointer(f.definition)
 	f.oldSounds[8], f.oldSounds[9] = 1008, 1009
 	f.newSounds[8], f.newSounds[9] = 2008, 2009
-	f.old.SoundSet122 = unsafe.Pointer(f.oldSounds)
-	f.fresh.SoundSet122 = unsafe.Pointer(f.newSounds)
+	f.old.SoundSet = unsafe.Pointer(f.oldSounds)
+	f.fresh.SoundSet = unsafe.Pointer(f.newSounds)
 	return f
 }
 
@@ -73,9 +73,9 @@ func (f meleeSoundFixture532440) mutate(t *testing.T, mode string) {
 	case "swap_update":
 		f.unit.UpdateData = unsafe.Pointer(f.fresh)
 	case "swap_sound":
-		f.old.SoundSet122 = unsafe.Pointer(f.newSounds)
+		f.old.SoundSet = unsafe.Pointer(f.newSounds)
 	case "nil_sound":
-		f.old.SoundSet122 = nil
+		f.old.SoundSet = nil
 	case "class_player":
 		f.unit.ObjClass = object.ClassPlayer
 	case "class_none":
@@ -132,10 +132,10 @@ func TestMonsterMeleeLiveSound532440CallbackMatrix(t *testing.T) {
 												}
 												events = append(events, meleeSoundEvent532440{"audio", int(id)})
 												if audioMutation == "old_done_toggle" {
-													f.old.Field120_3 = 1 - f.old.Field120_3
+													f.old.AnimationFinished = 1 - f.old.AnimationFinished
 												}
 												if audioMutation == "new_done_toggle" {
-													f.fresh.Field120_3 = 1 - f.fresh.Field120_3
+													f.fresh.AnimationFinished = 1 - f.fresh.AnimationFinished
 												}
 											},
 											pop: func() int { events = append(events, meleeSoundEvent532440{"pop", 0}); return 0 },
@@ -174,9 +174,9 @@ func TestMonsterMeleeLiveSound532440CallbackMatrix(t *testing.T) {
 									case "swap_update":
 										wantUnit.UpdateData = unsafe.Pointer(f.fresh)
 									case "swap_sound":
-										wantOld.SoundSet122 = unsafe.Pointer(f.newSounds)
+										wantOld.SoundSet = unsafe.Pointer(f.newSounds)
 									case "nil_sound":
-										wantOld.SoundSet122 = nil
+										wantOld.SoundSet = nil
 									case "class_player":
 										wantUnit.ObjClass = object.ClassPlayer
 									case "class_none":
@@ -186,9 +186,9 @@ func TestMonsterMeleeLiveSound532440CallbackMatrix(t *testing.T) {
 									case "player_nil_update":
 										wantUnit.ObjClass, wantUnit.UpdateData = object.ClassPlayer, nil
 									}
-									wantOld.Field120_3 = postOldDone
+									wantOld.AnimationFinished = postOldDone
 									if hasAudio && audioMutation == "new_done_toggle" {
-										wantNew.Field120_3 = 1 - newDone
+										wantNew.AnimationFinished = 1 - newDone
 									}
 									if *f.unit != wantUnit || *f.old != wantOld || *f.fresh != wantNew || *f.definition != beforeDef {
 										t.Fatal("writes outside callback mutations: unit/update/definition changed")
@@ -237,10 +237,10 @@ func TestMonsterMeleeLiveSound532440PreservesAdmissionAndQuietGates(t *testing.T
 			t.Run(fmt.Sprintf("C-owned=%v/%s", cOwned, mode), func(t *testing.T) {
 				f := newMeleeSoundFixture532440(t, cOwned, 1, 0)
 				if mode == "wrong_frame" {
-					f.old.Field120_1 = 3
+					f.old.AnimationFrame = 3
 				}
 				if mode == "nonzero_subcounter" {
-					f.old.Field120_2 = 1
+					f.old.AnimationFrameTicks = 1
 				}
 				popped := false
 				handled := monsterActionMeleeUpdate532440(f.unit, monsterActionMeleeUpdateHooks532440{

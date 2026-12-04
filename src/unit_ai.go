@@ -701,7 +701,7 @@ func (AIActionCastOnObj) Update(obj *server.Object) {
 		return
 	}
 	legacy.Nox_xxx_mobActionCast_5413B0(u.SObj(), 0)
-	if ud.Field120_3 != 0 {
+	if ud.AnimationFinished != 0 {
 		u.MonsterPopAction()
 	}
 }
@@ -719,7 +719,7 @@ func (AIActionCastOnPos) Update(obj *server.Object) {
 	u := asObjectS(obj)
 	ud := u.UpdateDataMonster()
 	legacy.Nox_xxx_mobActionCast_5413B0(u.SObj(), 1)
-	if ud.Field120_3 != 0 {
+	if ud.AnimationFinished != 0 {
 		u.MonsterPopAction()
 	}
 }

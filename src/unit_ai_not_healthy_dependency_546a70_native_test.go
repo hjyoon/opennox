@@ -33,7 +33,7 @@ func aiNotHealthyDependencyCheck546A70(t *testing.T, s *Server, unit *server.Obj
 	if wantPopped {
 		want.AIStackInd = 0
 		want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
-		want.Field120_1, want.Field120_2, want.Field120_3 = 0, 0, 0
+		want.AnimationFrame, want.AnimationFrameTicks, want.AnimationFinished = 0, 0, 0
 		want.MoveProgressFrame, want.Field137 = 702, 702
 	}
 	// NaN != itself in a Go struct comparison. Check its raw DWORD first,

@@ -338,7 +338,7 @@ func (f *animationFixture50A850) lookup(name string) {
 				if err := json.Unmarshal(effect.Value, &state); err != nil {
 					f.t.Fatal(err)
 				}
-				*(*[4]uint8)(unsafe.Pointer(&f.updates[0].Value.Field120_0)) = state
+				*(*[4]uint8)(unsafe.Pointer(&f.updates[0].Value.AnimationFrameCount)) = state
 			case "entry_animation":
 				if err := json.Unmarshal(effect.Value, &text); err != nil {
 					f.t.Fatal(err)
@@ -405,7 +405,7 @@ func (f *animationFixture50A850) animationPointer(role string) *[16]server.Monst
 		for d := 0; d < 4; d++ {
 			if role == fmt.Sprintf("alias-%s-%d", name, d) {
 				delta = d
-				return (*[16]server.MonsterAnim)(unsafe.Add(unsafe.Pointer(&f.updates[i].Value.Field120_0), delta-9))
+				return (*[16]server.MonsterAnim)(unsafe.Add(unsafe.Pointer(&f.updates[i].Value.AnimationFrameCount), delta-9))
 			}
 		}
 	}
@@ -468,7 +468,7 @@ func (f *animationFixture50A850) prepare(row *animationRow50A850) {
 			f.updates[i].Value.AIStack[c.Head].Action = c.Action
 		}
 		f.updates[i].Value.WeaponEquipFlags = c.Equip
-		f.updates[i].Value.Field517 = uint32(c.Attack)
+		f.updates[i].Value.UnarmedAttackAnimationWord = uint32(c.Attack)
 		f.updates[i].Value.AnimationTable = f.animationPointer(c.Animation)
 		item := (*server.AIStackItem)(unsafe.Add(unsafe.Pointer(&f.updates[i].Value.AIStack[0]), int(c.Head)*int(unsafe.Sizeof(f.updates[i].Value.AIStack[0]))))
 		item.Action = c.Action
@@ -485,7 +485,7 @@ func (f *animationFixture50A850) prepare(row *animationRow50A850) {
 	for i := range f.updates {
 		// Original heap neighbors are A5. Alias inputs read the packed loop
 		// word overlapping sprite/neighbor bytes, so represent those bytes too.
-		raw := unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(&f.updates[i].Value.Field120_0), -9)), 20)
+		raw := unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(&f.updates[i].Value.AnimationFrameCount), -9)), 20)
 		for n := range raw {
 			raw[n] = 0xa5
 		}
@@ -494,7 +494,7 @@ func (f *animationFixture50A850) prepare(row *animationRow50A850) {
 		if i == 1 {
 			state = c.OtherState
 		}
-		*(*[4]uint8)(unsafe.Pointer(&f.updates[i].Value.Field120_0)) = state
+		*(*[4]uint8)(unsafe.Pointer(&f.updates[i].Value.AnimationFrameCount)) = state
 	}
 	if c.ArrayRecord != nil {
 		for _, a := range f.arrays {
@@ -569,8 +569,8 @@ func (f *animationFixture50A850) check(control bool) {
 				}
 			}
 		}
-		animationPatchValue50A850(f.t, f.before, f.regions, (*[4]uint8)(unsafe.Pointer(&f.updates[0].Value.Field120_0)), o.EntryStateAfter)
-		animationPatchValue50A850(f.t, f.before, f.regions, (*[4]uint8)(unsafe.Pointer(&f.updates[1].Value.Field120_0)), o.OtherStateAfter)
+		animationPatchValue50A850(f.t, f.before, f.regions, (*[4]uint8)(unsafe.Pointer(&f.updates[0].Value.AnimationFrameCount)), o.EntryStateAfter)
+		animationPatchValue50A850(f.t, f.before, f.regions, (*[4]uint8)(unsafe.Pointer(&f.updates[1].Value.AnimationFrameCount)), o.OtherStateAfter)
 		if !f.projection && !reflect.DeepEqual(f.helpers, o.Helpers) {
 			f.t.Errorf("actual weapon/frame helper entries=%v original=%v", f.helpers, o.Helpers)
 		}

@@ -27,33 +27,33 @@ func monsterAnimationIndex533790(update *MonsterUpdateData, mimic, plant, zombie
 }
 
 func monsterUpdateNonNPCAnim50A850(update *MonsterUpdateData, animInd int) {
-	if update.Field120_3 != 0 || update.AnimationTable == nil || animInd < 0 || animInd >= len(update.AnimationTable) {
+	if update.AnimationFinished != 0 || update.AnimationTable == nil || animInd < 0 || animInd >= len(update.AnimationTable) {
 		return
 	}
 	monsterUpdateAnim50A850(update, &update.AnimationTable[animInd])
 }
 
 func monsterUpdateAnim50A850(update *MonsterUpdateData, anim *MonsterAnim) {
-	update.Field120_0 = anim.frames
+	update.AnimationFrameCount = anim.frames
 	if anim.frames == 0 {
-		update.Field120_3 = 1
+		update.AnimationFinished = 1
 		return
 	}
-	update.Field120_2++
-	if int(update.Field120_2) < int(anim.field10)+1 {
+	update.AnimationFrameTicks++
+	if int(update.AnimationFrameTicks) < int(anim.frameDelay)+1 {
 		return
 	}
-	update.Field120_2 = 0
-	update.Field120_1++
-	if update.Field120_1 < anim.frames {
+	update.AnimationFrameTicks = 0
+	update.AnimationFrame++
+	if update.AnimationFrame < anim.frames {
 		return
 	}
 	if anim.loop != 0 {
-		update.Field120_1 = 0
+		update.AnimationFrame = 0
 		return
 	}
-	update.Field120_1 = anim.frames - 1
-	update.Field120_3 = 1
+	update.AnimationFrame = anim.frames - 1
+	update.AnimationFinished = 1
 }
 
 func (s *Server) monsterNPCActionAnim533D00(update *MonsterUpdateData) MonsterAnim {
@@ -86,10 +86,10 @@ func (s *Server) MonsterUpdateNPCAnim50A850(unit *Object) bool {
 		case ai.ACTION_MELEE_ATTACK, ai.ACTION_MISSILE_ATTACK:
 			// 0050A87E clears +483 even when a previous animation was
 			// complete. Weapon attack owns the +481 frame and finish.
-			update.Field120_3 = 0
+			update.AnimationFinished = 0
 			return true
 		}
-		if update.Field120_3 != 0 {
+		if update.AnimationFinished != 0 {
 			return true
 		}
 		anim := s.monsterNPCActionAnim533D00(update)

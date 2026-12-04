@@ -12,7 +12,7 @@ func setNPCVoiceSetNative424320(obj *server.Object, data unsafe.Pointer) int32 {
 	if obj == nil || uint8(obj.ObjClass)&uint8(object.ClassMonster) == 0 {
 		return 0
 	}
-	(*server.MonsterUpdateData)(obj.UpdateData).SoundSet122 = data
+	(*server.MonsterUpdateData)(obj.UpdateData).SoundSet = data
 	return 1
 }
 
@@ -26,7 +26,7 @@ func npcVoiceWireNative52AD10(obj *server.Object, readOnly bool, readWrite func(
 	}
 	var data unsafe.Pointer
 	if obj != nil && uint8(obj.ObjClass)&uint8(object.ClassMonster) != 0 {
-		data = (*server.MonsterUpdateData)(obj.UpdateData).SoundSet122
+		data = (*server.MonsterUpdateData)(obj.UpdateData).SoundSet
 	}
 	if data == nil {
 		return readWrite(length[:])

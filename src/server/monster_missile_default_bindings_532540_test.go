@@ -50,8 +50,8 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 				u.PosVec.X = -50
 			}
 			d.MonsterDef = definition
-			d.SoundSet122 = unsafe.Pointer(&sounds[0])
-			d.Field120_1 = 2
+			d.SoundSet = unsafe.Pointer(&sounds[0])
+			d.AnimationFrame = 2
 			d.AIStackInd = 0
 			d.AIStack[0].Action = uint32(ai.ACTION_MISSILE_ATTACK)
 			d.AIStack[0].SetArgs(types.Ptf(u.PosVec.X+30, 340))
@@ -89,7 +89,7 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 				},
 			})
 			if !handled || audio != 1 {
-				t.Fatalf("ordinary action completion/audio: handled=%v audio=%d class=%#x subclass=%#x UD=%p d=%p sound=%p", handled, audio, u.ObjClass, u.ObjSubClass, u.UpdateData, d, d.SoundSet122)
+				t.Fatalf("ordinary action completion/audio: handled=%v audio=%d class=%#x subclass=%#x UD=%p d=%p sound=%p", handled, audio, u.ObjClass, u.ObjSubClass, u.UpdateData, d, d.SoundSet)
 			}
 			if mode == "missing-type" {
 				if created != nil || deleted != nil || s.Objs.Alive != before {

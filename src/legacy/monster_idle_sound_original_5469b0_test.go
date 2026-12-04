@@ -152,7 +152,7 @@ func idleWorldNew5469B0(t *testing.T, row idleRow5469B0) *idleWorld5469B0 {
 		d.NearestEnemyDistanceBits = row.Input.Distance[i]
 		d.IdleSoundFrameOrAction = row.Input.Deadline[i]
 		d.CurrentEnemy = w.enemy(row.Input.Enemy[i])
-		d.SoundSet122 = w.set(row.Input.Sets[i])
+		d.SoundSet = w.set(row.Input.Sets[i])
 		d.AIStackInd = row.Input.Indices[i]
 		for j := range d.AIStack {
 			d.AIStack[j].Action = 0xa5000000 + uint32(j)
@@ -209,7 +209,7 @@ func idleWorldNew5469B0(t *testing.T, row idleRow5469B0) *idleWorld5469B0 {
 			case "timer0", "timer1":
 				w.Data[int(m.Kind[len(m.Kind)-1]-'0')].IdleSoundFrameOrAction = uint32(m.Value)
 			case "set0", "set1":
-				w.Data[int(m.Kind[len(m.Kind)-1]-'0')].SoundSet122 = w.set(int(m.Value))
+				w.Data[int(m.Kind[len(m.Kind)-1]-'0')].SoundSet = w.set(int(m.Value))
 			case "id0", "id1":
 				*(*uint32)(unsafe.Add(w.Sets[int(m.Kind[len(m.Kind)-1]-'0')], 16)) = uint32(m.Value)
 			case "frame":
@@ -262,7 +262,7 @@ func (w *idleWorld5469B0) state() idleState5469B0 {
 			s.Update = i
 		}
 		v := &s.Data[i]
-		v.Set = w.setRole(uintptr(d.SoundSet122))
+		v.Set = w.setRole(uintptr(d.SoundSet))
 		v.Enemy = -1
 		for j, e := range w.Enemies {
 			if d.CurrentEnemy == e {
@@ -378,7 +378,7 @@ func (w *idleWorld5469B0) check(t *testing.T, row idleRow5469B0) {
 						t.Fatal("original sound pointer role", value)
 					}
 				}
-				write(unsafe.Pointer(&d.SoundSet122), uintptr(w.set(i)), unsafe.Sizeof(uintptr(0)))
+				write(unsafe.Pointer(&d.SoundSet), uintptr(w.set(i)), unsafe.Sizeof(uintptr(0)))
 			default:
 				t.Fatal("data write", field)
 			}
@@ -441,7 +441,7 @@ func TestMonsterIdleSoundOriginal5469B0(t *testing.T) {
 func idleLayoutCheck5469B0(t *testing.T) {
 	t.Helper()
 	got := idleOriginalLayout5469B0()
-	want := [11]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.SoundSet122), unsafe.Offsetof(server.MonsterUpdateData{}.NextAttackFrame), unsafe.Offsetof(server.MonsterUpdateData{}.NearestEnemyDistanceBits), unsafe.Offsetof(server.MonsterUpdateData{}.IdleSoundFrameOrAction), unsafe.Offsetof(server.MonsterUpdateData{}.AIStackInd), unsafe.Offsetof(server.MonsterUpdateData{}.AIStack), unsafe.Offsetof(server.MonsterUpdateData{}.CurrentEnemy), unsafe.Offsetof(server.MonsterUpdateData{}.Aggression), unsafe.Sizeof(server.AIStackItem{})}
+	want := [11]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.SoundSet), unsafe.Offsetof(server.MonsterUpdateData{}.NextAttackFrame), unsafe.Offsetof(server.MonsterUpdateData{}.NearestEnemyDistanceBits), unsafe.Offsetof(server.MonsterUpdateData{}.IdleSoundFrameOrAction), unsafe.Offsetof(server.MonsterUpdateData{}.AIStackInd), unsafe.Offsetof(server.MonsterUpdateData{}.AIStack), unsafe.Offsetof(server.MonsterUpdateData{}.CurrentEnemy), unsafe.Offsetof(server.MonsterUpdateData{}.Aggression), unsafe.Sizeof(server.AIStackItem{})}
 	if got != want {
 		t.Fatal("independent C/Go native layouts", got, want)
 	}

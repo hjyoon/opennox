@@ -187,9 +187,9 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 		name string
 		p    *uint8
 	}{
-		{"field120.1", &ud.Field120_1},
-		{"field120.2", &ud.Field120_2},
-		{"field120.3", &ud.Field120_3},
+		{"field120.1", &ud.AnimationFrame},
+		{"field120.2", &ud.AnimationFrameTicks},
+		{"field120.3", &ud.AnimationFinished},
 	} {
 		if *it.p, err = monsterRWU8(cf, *it.p); err != nil {
 			return fmt.Errorf("%s: %w", it.name, err)

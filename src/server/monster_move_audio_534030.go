@@ -37,14 +37,14 @@ func (s *Server) monsterMoveAudio534030(unit *Object) {
 		cur, prev := tick/period%count, (tick-1)/period%count
 		play = cur != prev && (cur == def.MoveSndFrameA100 || cur == def.MoveSndFrameB104)
 	} else {
-		frame := uint32(update.Field120_1)
-		play = (frame == def.MoveSndFrameA100 || frame == def.MoveSndFrameB104) && update.Field120_2 == 0
+		frame := uint32(update.AnimationFrame)
+		play = (frame == def.MoveSndFrameA100 || frame == def.MoveSndFrameB104) && update.AnimationFrameTicks == 0
 	}
 	if !play || uint8(unit.ObjClass)&uint8(object.ClassMonster) == 0 {
 		return
 	}
 	// Match the original 00424300 lookup through the live native record.
-	sounds := (*MonsterUpdateData)(unit.UpdateData).SoundSet122
+	sounds := (*MonsterUpdateData)(unit.UpdateData).SoundSet
 	if sounds != nil {
 		id := sound.ID(*(*uint32)(unsafe.Add(sounds, 72)))
 		s.Audio.EventObj(id, unit, 0, 0)

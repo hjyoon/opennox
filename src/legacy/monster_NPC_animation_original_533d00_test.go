@@ -406,7 +406,7 @@ func (f *animationFixture533D00) prepare(row *animationRow533D00) {
 			f.updates[i].Value.AIStack[c.Head].Action = c.Action
 		}
 		f.updates[i].Value.WeaponEquipFlags = c.Equip
-		f.updates[i].Value.Field517 = uint32(c.Attack)
+		f.updates[i].Value.UnarmedAttackAnimationWord = uint32(c.Attack)
 		f.updates[i].Value.AnimationTable = f.animationPointer(c.Animation)
 		item := (*server.AIStackItem)(unsafe.Add(unsafe.Pointer(&f.updates[i].Value.AIStack[0]), int(c.Head)*int(unsafe.Sizeof(f.updates[i].Value.AIStack[0]))))
 		item.Action = c.Action

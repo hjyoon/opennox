@@ -12,7 +12,7 @@ func TestMonsterActionGetUp534A90PopsOnlyAfterAnimationCompletes(t *testing.T) {
 	for _, done := range []uint8{0, 1, 255} {
 		t.Run(fmt.Sprintf("terminal_%d", done), func(t *testing.T) {
 			unit := monsterActionTestObject50A910(t)
-			unit.UpdateDataMonster().Field120_3 = done
+			unit.UpdateDataMonster().AnimationFinished = done
 			pops := 0
 			if !monsterActionGetUp534A90(unit, func() int {
 				pops++

@@ -107,11 +107,11 @@ func TestMonsterMoveAudioOriginalNative534030(t *testing.T) {
 					if i == c.Update {
 						idx = c.SoundSet
 					}
-					updates[i].SoundSet122 = unsafe.Pointer(sounds[idx])
+					updates[i].SoundSet = unsafe.Pointer(sounds[idx])
 				}
-				updates[i].Field120_1, updates[i].Field120_2 = 255, 1
+				updates[i].AnimationFrame, updates[i].AnimationFrameTicks = 255, 1
 				if i == c.Update {
-					updates[i].Field120_1, updates[i].Field120_2 = c.Animation[0], c.Animation[1]
+					updates[i].AnimationFrame, updates[i].AnimationFrameTicks = c.Animation[0], c.Animation[1]
 				}
 				updates[i].Field137, updates[i].WaypointCount = 0x12345678, 74
 			}
@@ -142,11 +142,11 @@ func TestMonsterMoveAudioOriginalNative534030(t *testing.T) {
 						if u.MonsterDef == defs[j] {
 							v.Definitions[i] = j
 						}
-						if u.SoundSet122 == unsafe.Pointer(sounds[j]) {
+						if u.SoundSet == unsafe.Pointer(sounds[j]) {
 							v.SoundSets[i] = j
 						}
 					}
-					v.Animation[i] = [2]uint8{u.Field120_1, u.Field120_2}
+					v.Animation[i] = [2]uint8{u.AnimationFrame, u.AnimationFrameTicks}
 					v.Steps[i] = [2]uint32{defs[i].MoveSndFrameA100, defs[i].MoveSndFrameB104}
 					v.SoundIDs[i] = sounds[i][18]
 				}

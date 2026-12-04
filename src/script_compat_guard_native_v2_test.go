@@ -151,7 +151,7 @@ func TestLuaCompatGuardV2OriginalNativeOrder(t *testing.T) {
 								MonsterDef: f.definition, AIStackInd: 0, WeaponEquipFlags: class.weapon,
 								StatusFlags: object.MonsterStatus(0x80000085), Aggression: .875, Aggression2: 9.25, SightRange: 321.5,
 								DetailedPathCount: 17, DetailedPathIndex: 18, WaypointCount: 19, WaypointIndex: 20,
-								Field120_0: 0xa5, Field120_1: 21, Field120_2: 22, Field120_3: 23,
+								AnimationFrameCount: 0xa5, AnimationFrame: 21, AnimationFrameTicks: 22, AnimationFinished: 23,
 								MoveProgressFrame: 51, Field137: 93, RoamFlags: 0xdeadbeef,
 							}
 							f.update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_IDLE), Args: [4]uintptr{0x11223344, 0x55667788, 0x9abcdef0, 0x76543210}}
@@ -160,7 +160,7 @@ func TestLuaCompatGuardV2OriginalNativeOrder(t *testing.T) {
 								f.update.AIStack[0].Args[3] |= uintptr(wide)
 							}
 							if audible {
-								f.update.SoundSet122 = unsafe.Pointer(f.sounds)
+								f.update.SoundSet = unsafe.Pointer(f.sounds)
 							}
 							if class.class != object.ClassMonster {
 								f.unit.UpdateData = nil
@@ -178,7 +178,7 @@ func TestLuaCompatGuardV2OriginalNativeOrder(t *testing.T) {
 								for _, offset := range []uintptr{unsafe.Offsetof(f.update.DetailedPathCount), unsafe.Offsetof(f.update.DetailedPathIndex), unsafe.Offsetof(f.update.WaypointCount), unsafe.Offsetof(f.update.WaypointIndex)} {
 									word(offset, 0)
 								}
-								for _, offset := range []uintptr{unsafe.Offsetof(f.update.Field120_1), unsafe.Offsetof(f.update.Field120_2), unsafe.Offsetof(f.update.Field120_3)} {
+								for _, offset := range []uintptr{unsafe.Offsetof(f.update.AnimationFrame), unsafe.Offsetof(f.update.AnimationFrameTicks), unsafe.Offsetof(f.update.AnimationFinished)} {
 									want[offset] = 0
 								}
 								word(unsafe.Offsetof(f.update.MoveProgressFrame), 37)
@@ -262,7 +262,7 @@ func TestLuaCompatGuardV2NilAndUnitGroup(t *testing.T) {
 	t.Run("ordered-members", func(t *testing.T) {
 		f := luaCompatGuardNew(t)
 		f.unit.SpeedBase, f.unit.Direction1 = 1, server.Dir16(0xffff)
-		*f.update = server.MonsterUpdateData{MonsterDef: f.definition, SoundSet122: unsafe.Pointer(f.sounds), AIStackInd: 0, Aggression: .875, SightRange: 321.5}
+		*f.update = server.MonsterUpdateData{MonsterDef: f.definition, SoundSet: unsafe.Pointer(f.sounds), AIStackInd: 0, Aggression: .875, SightRange: 321.5}
 		unit := scrObject{asObjectS(f.unit)}
 		player := scrObject{asObjectS(f.owner)}
 		group := script.NewUnitGroup("guard", scrObject{}, unit, player, unit)

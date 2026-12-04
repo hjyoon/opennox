@@ -59,7 +59,7 @@ func monsterMeleeSoundSet424300(unit *Object) unsafe.Pointer {
 	if unit == nil || !unit.ObjClass.Has(object.ClassMonster) {
 		return nil
 	}
-	return (*MonsterUpdateData)(unit.UpdateData).SoundSet122
+	return (*MonsterUpdateData)(unit.UpdateData).SoundSet
 }
 
 func monsterMeleeStartNative532130(unit *Object, state MonsterMeleeBlockerState532390, hooks monsterActionMeleeStartHooks532130) uintptr {
@@ -169,7 +169,7 @@ func monsterMeleeUpdateNative532440(unit *Object, hooks monsterActionMeleeUpdate
 	if hooks.canStrike == nil || !hooks.canStrike(strike) || hooks.strike == nil {
 		return 0, false
 	}
-	if uint32(update.Field120_1) == definition.MeleeAttackFrame108 && update.Field120_2 == 0 {
+	if uint32(update.AnimationFrame) == definition.MeleeAttackFrame108 && update.AnimationFrameTicks == 0 {
 		hit := hooks.strike(unit, strike)
 		set := monsterMeleeSoundSet424300(unit)
 		if set != nil && hooks.audio != nil {
@@ -180,7 +180,7 @@ func monsterMeleeUpdateNative532440(unit *Object, hooks monsterActionMeleeUpdate
 			hooks.audio(*(*uint32)(unsafe.Add(set, index*4)), unit)
 		}
 	}
-	result := update.Field120_3
+	result := update.AnimationFinished
 	if result != 0 {
 		result = byte(hooks.pop())
 	}

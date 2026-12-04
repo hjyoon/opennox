@@ -327,16 +327,16 @@ func playerAttackNativeNPCData538960(unit *server.Object) int {
 	if update == nil {
 		return 0
 	}
-	// GAME.EXE 005389BB reads byte +481, not DWORD field index 481.
+	// GAME.EXE 005389BB reads the animation frame byte at PE32 +0x1E1.
 	// This same native byte is sent in complex NPC animation packets.
-	storedFrame := update.Field120_1
-	originalAnimation := uint8(update.Field517)
+	storedFrame := update.AnimationFrame
+	originalAnimation := uint8(update.UnarmedAttackAnimationWord)
 	storedAnimation := originalAnimation
 	result := npcMeleeUpdate538960(unit, unit.NPCEquippedWeapon538960(), update.WeaponEquipFlags,
 		storedFrame, storedAnimation, &storedFrame, &storedAnimation)
-	update.Field120_1 = storedFrame
+	update.AnimationFrame = storedFrame
 	if storedAnimation != originalAnimation {
-		update.Field517 = update.Field517&^0xff | uint32(storedAnimation)
+		update.UnarmedAttackAnimationWord = update.UnarmedAttackAnimationWord&^0xff | uint32(storedAnimation)
 	}
 	return result
 }

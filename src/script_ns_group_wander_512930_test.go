@@ -60,7 +60,7 @@ func scriptNSGroupWanderFixtureNew512930(t *testing.T, flag uint32, initial ai.A
 			AIStackInd: 0, RoamFlags: flag, MoveProgressFrame: 51, Field137: 93,
 			Aggression: .01, RetreatLevel: .98, ResumeLevel: 1,
 			DetailedPathCount: 17, DetailedPathIndex: 18, WaypointCount: 19, WaypointIndex: 20,
-			Field120_1: 21, Field120_2: 22, Field120_3: 23,
+			AnimationFrame: 21, AnimationFrameTicks: 22, AnimationFinished: 23,
 		}
 		update.AIStack[0] = server.AIStackItem{Action: uint32(initial), Args: [4]uintptr{101, 102, 103, 104}}
 		update.AIStack[1] = server.AIStackItem{Action: uint32(ai.ACTION_ROAM), Args: [4]uintptr{uintptr(unsafe.Pointer(waypoint)), 202, 0xabcdef00, 204}, Field5: 77}
@@ -218,7 +218,7 @@ func TestScriptNSObjectGroupWander512930MatchesClassicBuiltin(t *testing.T) {
 							expected.AIStack[1].Action, expected.AIStack[1].Field5, expected.AIStack[1].Args[0] = uint32(ai.ACTION_ROAM), 0, 0
 							expected.AIStack[1].Args[2] = expected.AIStack[1].Args[2]&^uintptr(0xff) | uintptr(uint8(flag))
 							expected.DetailedPathCount, expected.DetailedPathIndex, expected.WaypointCount, expected.WaypointIndex = 0, 0, 0, 0
-							expected.Field120_1, expected.Field120_2, expected.Field120_3 = 0, 0, 0
+							expected.AnimationFrame, expected.AnimationFrameTicks, expected.AnimationFinished = 0, 0, 0
 							expected.MoveProgressFrame, expected.Field137 = 0xffffffff, 0xffffffff
 						}
 						want[i] = scriptNSRoamFlagBytes515C80(unsafe.Pointer(&expected), unsafe.Sizeof(expected))

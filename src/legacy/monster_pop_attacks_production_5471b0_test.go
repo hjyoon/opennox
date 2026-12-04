@@ -34,7 +34,7 @@ func TestMonsterPopAttacksProduction5471B0(t *testing.T) {
 						s.SetFrame(100)
 						update.AIStackInd = int8(index)
 						update.DetailedPathCount, update.DetailedPathIndex, update.WaypointCount, update.WaypointIndex = 2, 67, 74, 91
-						update.Field120_1, update.Field120_2, update.Field120_3 = 1, 2, 3
+						update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished = 1, 2, 3
 						update.MoveProgressFrame, update.Field137 = 124, 137
 						if index == -1 {
 							update.IdleSoundFrameOrAction = action
@@ -56,7 +56,7 @@ func TestMonsterPopAttacksProduction5471B0(t *testing.T) {
 								wantUpdate.AIStack[0].Action = 0
 							}
 							wantUpdate.DetailedPathCount, wantUpdate.DetailedPathIndex, wantUpdate.WaypointCount, wantUpdate.WaypointIndex = 0, 0, 0, 0
-							wantUpdate.Field120_1, wantUpdate.Field120_2, wantUpdate.Field120_3 = 0, 0, 0
+							wantUpdate.AnimationFrame, wantUpdate.AnimationFrameTicks, wantUpdate.AnimationFinished = 0, 0, 0
 							wantUpdate.MoveProgressFrame, wantUpdate.Field137 = 100, 100
 						}
 						if monsterPopAttacksOverride5471B0 != nil {

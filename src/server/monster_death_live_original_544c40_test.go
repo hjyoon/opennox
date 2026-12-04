@@ -96,7 +96,7 @@ func TestMonsterDeathLiveOriginalNearestControl544C40(t *testing.T) {
 			var sounds [16]uint32
 			sounds[15] = 715
 			if row.Input.Sound {
-				entry.SoundSet122 = unsafe.Pointer(&sounds[0])
+				entry.SoundSet = unsafe.Pointer(&sounds[0])
 			}
 			if row.Input.Soul {
 				unit.DamageType = 14
@@ -277,7 +277,7 @@ func TestMonsterDeathLiveUnsupportedCallbacks544C40(t *testing.T) {
 					entry.MonsterDef.DieFunc228 = nil
 				}
 				var sound [16]uint32
-				entry.SoundSet122 = unsafe.Pointer(&sound[0])
+				entry.SoundSet = unsafe.Pointer(&sound[0])
 				r := MonsterActionDyingRuntime544C40{CanDieFunc: func(p unsafe.Pointer) bool { return p == accepted }, DieFunc: func(unsafe.Pointer, *Object) { t.Fatal("unported live callback called") }, Unsupported: report}
 				r.AudioEvent = func(uint32, *Object) {
 					events = append(events, "audio")

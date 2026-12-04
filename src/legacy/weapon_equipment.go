@@ -141,7 +141,7 @@ func npcWeaponDequipNative53A030(owner, item *server.Object) int {
 		return 0
 	}
 	update := owner.UpdateDataMonster()
-	update.Field517 &^= 0xff
+	update.UnarmedAttackAnimationWord &^= 0xff
 	item.ObjFlags &^= object.Flags(0x100)
 	if uint32(owner.ObjSubClass)&0x10 != 0 {
 		owner.SetNPCItemEquipFlags(item, false, objectNPCWeaponEquipFlags, objectNPCArmorEquipFlags)
@@ -158,7 +158,7 @@ func npcWeaponDequipNative53A030(owner, item *server.Object) int {
 }
 
 // npcWeaponEquipNative53A2C0 restores GAME.EXE 0053A2C0 while keeping every
-// inventory and update-data reference native-width. MonsterUpdateData.Field516
+// inventory and update-data reference native-width. MonsterUpdateData.EquippedWeaponPE32
 // remains an ABI32 compatibility word; the native weapon association follows
 // its exact cached update record and survives live-data changes.
 func npcWeaponEquipNative53A2C0(owner, item *server.Object) int {
@@ -180,7 +180,7 @@ func npcWeaponEquipNative53A2C0(owner, item *server.Object) int {
 	}
 
 	update := owner.UpdateDataMonster()
-	update.Field517 &^= 0xff
+	update.UnarmedAttackAnimationWord &^= 0xff
 	if uint32(item.ObjSubClass)&0xC == 0 {
 		dequipEquippedQuiver53A0F0(owner, 1, 1)
 	}

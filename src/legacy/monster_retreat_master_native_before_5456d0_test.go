@@ -48,7 +48,7 @@ func TestMonsterRetreatMasterNativeCBefore5456D0(t *testing.T) {
 	unit.Buffs = 0x20000000
 	update.ResumeLevel, update.FollowRange, update.StatusFlags = 0.5, 20, 0
 	update.AIStackInd, update.AIStack[0].Action = 0, uint32(ai.ACTION_RETREAT_TO_MASTER)
-	update.SoundSet122 = unsafe.Pointer(owner)
+	update.SoundSet = unsafe.Pointer(owner)
 	if !s.MonsterActionRetreatToMaster5456D0(unit) || update.AIStackInd != 2 || update.AIStack[1].Type() != ai.DEPENDENCY_OBJECT_FARTHER_THAN || update.AIStack[2].Type() != ai.ACTION_MOVE_TO {
 		t.Fatal("actual ordinary native AI/Push composition did not schedule original actions")
 	}

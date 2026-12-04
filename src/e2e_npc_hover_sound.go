@@ -34,7 +34,7 @@ func (sc *e2eScenario) CheckNPCHoverSound(id, name string) {
 			e2eError(fmt.Errorf("stock hover NPC %q is unavailable: %v", id, npc))
 			return
 		}
-		set := npc.UpdateDataMonster().SoundSet122
+		set := npc.UpdateDataMonster().SoundSet
 		if set == nil {
 			e2eError(fmt.Errorf("stock hover NPC %q has no sound set", id))
 			return

@@ -11,7 +11,7 @@ import (
 func TestMonsterActionCast5413B0ObjectRecoilPreservesNativeTarget(t *testing.T) {
 	update := &MonsterUpdateData{
 		AIStackInd:       0,
-		Field120_1:       3,
+		AnimationFrame:   3,
 		SpellAimAccuracy: 0.5,
 		MonsterDef:       &MonsterDef{MissileAttackFrame216: 3},
 	}
@@ -51,9 +51,9 @@ func TestMonsterActionCast5413B0ObjectRecoilPreservesNativeTarget(t *testing.T) 
 
 func TestMonsterActionCast5413B0LocationAndGates(t *testing.T) {
 	update := &MonsterUpdateData{
-		AIStackInd: 0,
-		Field120_1: 2,
-		MonsterDef: &MonsterDef{MissileAttackFrame216: 2},
+		AIStackInd:     0,
+		AnimationFrame: 2,
+		MonsterDef:     &MonsterDef{MissileAttackFrame216: 2},
 	}
 	update.AIStack[0].SetArgs(uint32(18), uint32(0), types.Ptf(20, 30))
 	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update)}
@@ -69,9 +69,9 @@ func TestMonsterActionCast5413B0LocationAndGates(t *testing.T) {
 	if calls != 1 {
 		t.Fatalf("casts = %d, want 1", calls)
 	}
-	update.Field120_2 = 1
+	update.AnimationFrameTicks = 1
 	s.MonsterActionCast5413B0(unit, 1, runtime)
-	update.Field120_2 = 0
+	update.AnimationFrameTicks = 0
 	unit.Buffs = 1 << ENCHANT_ANTI_MAGIC
 	s.MonsterActionCast5413B0(unit, 1, runtime)
 	if calls != 1 {
@@ -81,13 +81,13 @@ func TestMonsterActionCast5413B0LocationAndGates(t *testing.T) {
 
 func TestMonsterActionCast5413B0EarlyFrameSound(t *testing.T) {
 	update := &MonsterUpdateData{
-		AIStackInd: 0,
-		Field120_1: 1,
-		MonsterDef: &MonsterDef{MissileAttackFrame216: 4},
+		AIStackInd:     0,
+		AnimationFrame: 1,
+		MonsterDef:     &MonsterDef{MissileAttackFrame216: 4},
 	}
 	var soundSet [16]uint32
 	soundSet[14] = 913
-	update.SoundSet122 = unsafe.Pointer(&soundSet)
+	update.SoundSet = unsafe.Pointer(&soundSet)
 	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update)}
 	var got uint32
 	(&Server{}).MonsterActionCast5413B0(unit, 0, MonsterActionCastRuntime5413B0{

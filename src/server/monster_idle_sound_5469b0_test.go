@@ -23,7 +23,7 @@ func TestMonsterIdleSound5469B0SchedulesAndPlays(t *testing.T) {
 	soundSet, freeSoundSet := alloc.MakeHigh([]uint32{}, 5)
 	defer freeSoundSet()
 	soundSet[4] = 77
-	update.SoundSet122 = unsafe.Pointer(&soundSet[0])
+	update.SoundSet = unsafe.Pointer(&soundSet[0])
 	var randomCalls, playCalls int
 	monsterIdleSound5469B0(unit, monsterIdleSoundHooks5469B0{
 		frame:    func() uint32 { return 100 },

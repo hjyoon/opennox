@@ -87,7 +87,7 @@ func TestNPCRestoreEquipped52ADE0(t *testing.T) {
 	ud, freeUD := alloc.NewHigh(server.MonsterUpdateData{})
 	*ud = server.MonsterUpdateData{
 		WeaponEquipFlags: 0x80000000, ArmorEquipFlags: 0x80000000,
-		Field516: 0x12345678, Field517: 0x11223344,
+		EquippedWeaponPE32: 0x12345678, UnarmedAttackAnimationWord: 0x11223344,
 	}
 	attrs, freeAttrs := alloc.NewHigh(server.ModifierInitData{})
 	t.Cleanup(freeUD)
@@ -119,8 +119,8 @@ func TestNPCRestoreEquipped52ADE0(t *testing.T) {
 	if !weapon.ObjFlags.Has(object.FlagEquipped) || !armor.ObjFlags.Has(object.FlagEquipped) {
 		t.Fatal("restore changed inventory equipped flags")
 	}
-	if unsafe.Sizeof(uintptr(0)) == 8 && ud.Field516 != 0 || ud.Field517 != 0x11223300 {
-		t.Fatalf("weapon restoration did not run native equip: compatibility=%#x animation=%#x", ud.Field516, ud.Field517)
+	if unsafe.Sizeof(uintptr(0)) == 8 && ud.EquippedWeaponPE32 != 0 || ud.UnarmedAttackAnimationWord != 0x11223300 {
+		t.Fatalf("weapon restoration did not run native equip: compatibility=%#x animation=%#x", ud.EquippedWeaponPE32, ud.UnarmedAttackAnimationWord)
 	}
 }
 

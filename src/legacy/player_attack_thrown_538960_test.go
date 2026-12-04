@@ -502,8 +502,8 @@ func TestPlayerAttackThrown538960KeepsOriginalFaultsAndLiveClassStores(t *testin
 	}
 	monster := (*server.MonsterUpdateData)(unsafe.Pointer(f.update))
 	monster.SpellSummonZombieFlags = 0xdeadbe01
-	monster.Field120_1 = 1
-	if got := f.call(); got != 1 || f.update.AnimationFrame != 1 || monster.Field120_1 != 2 || monster.SpellSummonZombieFlags != 0xdeadbe01 {
-		t.Fatalf("live NPC frame store = %d/player-%d/NPC-%d/unrelated-%#x", got, f.update.AnimationFrame, monster.Field120_1, monster.SpellSummonZombieFlags)
+	monster.AnimationFrame = 1
+	if got := f.call(); got != 1 || f.update.AnimationFrame != 1 || monster.AnimationFrame != 2 || monster.SpellSummonZombieFlags != 0xdeadbe01 {
+		t.Fatalf("live NPC frame store = %d/player-%d/NPC-%d/unrelated-%#x", got, f.update.AnimationFrame, monster.AnimationFrame, monster.SpellSummonZombieFlags)
 	}
 }

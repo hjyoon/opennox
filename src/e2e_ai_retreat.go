@@ -181,8 +181,8 @@ func (f *e2eAIRetreatFixture) observeSound(id sound.ID, kind int, owner *server.
 	}
 	f.observeDamage()
 	f.observeQueue()
-	if !f.queued || kind != 0 || f.update.MonsterDef == nil || f.update.Field120_2 != 0 ||
-		uint32(f.update.Field120_1) != f.update.MonsterDef.MissileAttackFrame216 {
+	if !f.queued || kind != 0 || f.update.MonsterDef == nil || f.update.AnimationFrameTicks != 0 ||
+		uint32(f.update.AnimationFrame) != f.update.MonsterDef.MissileAttackFrame216 {
 		e2eError(fmt.Errorf("RETREAT Fire Protection did not use the real self-cast animation: %s", f.mode))
 		return
 	}

@@ -44,7 +44,7 @@ func (sc *e2eScenario) AuditNPCClothing(name string) {
 			} else if uint32(owner.SubClass())&0x10 != 0 {
 				npcs++
 				var greeting sound.ID
-				if ptr := owner.UpdateDataMonster().SoundSet122; ptr != nil {
+				if ptr := owner.UpdateDataMonster().SoundSet; ptr != nil {
 					greeting = sound.ID(*(*uint32)(unsafe.Add(ptr, 4)))
 				}
 				wire := noxServer.GetUnitNetCode(owner)

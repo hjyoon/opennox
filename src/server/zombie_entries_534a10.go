@@ -67,7 +67,7 @@ func (s *Server) TypePredicateRuntime534A10() TypePredicateRuntime534A10 {
 // dispatcher can ignore it, while the C ABI still observes its pointer/pop byte.
 func MonsterActionGetUpRaw534A90(unit *Object, pop func(*Object) uint32) byte {
 	result := byte(uintptr(unsafe.Pointer(unit)))
-	if (*MonsterUpdateData)(unit.UpdateData).Field120_3 != 0 {
+	if (*MonsterUpdateData)(unit.UpdateData).AnimationFinished != 0 {
 		result = byte(pop(unit))
 	}
 	return result

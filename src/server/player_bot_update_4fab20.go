@@ -29,7 +29,7 @@ func (unit *Object) PlayerBotUpdate4FAB20(rt PlayerBotRuntime4FAB20) uint32 {
 	state := unit.PlayerBotActionToState4FABC0()
 	info := player.Player
 	player.State = PlayerState(state)
-	player.AnimationFrame = monster.Field120_1
+	player.AnimationFrame = monster.AnimationFrame
 	info.ViewCenterPos.X = unit.PosVec.X
 	y := unit.PosVec.Y
 	info.ViewCenterPos.Y = y

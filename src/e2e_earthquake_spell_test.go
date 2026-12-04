@@ -129,7 +129,7 @@ func TestE2EEarthquakeFixtureDoesNotSupplyResults(t *testing.T) {
 	}
 	protected := map[string]bool{
 		"ObjOwner": true, "DamageSource": true, "Field131": true, "DamageType": true, "DamageFrame": true,
-		"Buffs": true, "Cur": true, "CameraShakeY": true, "Field120_1": true, "Field120_2": true,
+		"Buffs": true, "Cur": true, "CameraShakeY": true, "AnimationFrame": true, "AnimationFrameTicks": true,
 		"NetCode": true, "ScriptIDVal": true,
 	}
 	ast.Inspect(file, func(n ast.Node) bool {

@@ -52,18 +52,18 @@ func TestMonsterAnimationIndex533790(t *testing.T) {
 
 func TestMonsterUpdateNonNPCAnim50A850(t *testing.T) {
 	animations := new([16]MonsterAnim)
-	animations[8] = MonsterAnim{frames: 2, field10: 1}
+	animations[8] = MonsterAnim{frames: 2, frameDelay: 1}
 	update := &MonsterUpdateData{AnimationTable: animations}
 
 	monsterUpdateNonNPCAnim50A850(update, 8)
-	if update.Field120_0 != 2 || update.Field120_1 != 0 || update.Field120_2 != 1 || update.Field120_3 != 0 {
-		t.Fatalf("first tick = %d/%d/%d/%d, want 2/0/1/0", update.Field120_0, update.Field120_1, update.Field120_2, update.Field120_3)
+	if update.AnimationFrameCount != 2 || update.AnimationFrame != 0 || update.AnimationFrameTicks != 1 || update.AnimationFinished != 0 {
+		t.Fatalf("first tick = %d/%d/%d/%d, want 2/0/1/0", update.AnimationFrameCount, update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished)
 	}
 	monsterUpdateNonNPCAnim50A850(update, 8)
 	monsterUpdateNonNPCAnim50A850(update, 8)
 	monsterUpdateNonNPCAnim50A850(update, 8)
-	if update.Field120_1 != 1 || update.Field120_2 != 0 || update.Field120_3 != 1 {
-		t.Fatalf("terminal tick = frame:%d sub:%d done:%d, want 1/0/1", update.Field120_1, update.Field120_2, update.Field120_3)
+	if update.AnimationFrame != 1 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 1 {
+		t.Fatalf("terminal tick = frame:%d sub:%d done:%d, want 1/0/1", update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished)
 	}
 }
 
@@ -72,8 +72,8 @@ func TestMonsterUpdateNonNPCAnim50A850Loops(t *testing.T) {
 	animations[8] = MonsterAnim{frames: 1, loop: 1}
 	update := &MonsterUpdateData{AnimationTable: animations}
 	monsterUpdateNonNPCAnim50A850(update, 8)
-	if update.Field120_1 != 0 || update.Field120_2 != 0 || update.Field120_3 != 0 {
-		t.Fatalf("loop state = %d/%d/%d, want 0/0/0", update.Field120_1, update.Field120_2, update.Field120_3)
+	if update.AnimationFrame != 0 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 0 {
+		t.Fatalf("loop state = %d/%d/%d, want 0/0/0", update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished)
 	}
 }
 
@@ -81,8 +81,8 @@ func TestMonsterUpdateNonNPCAnim50A850ZeroFrames(t *testing.T) {
 	animations := new([16]MonsterAnim)
 	update := &MonsterUpdateData{AnimationTable: animations}
 	monsterUpdateNonNPCAnim50A850(update, 8)
-	if update.Field120_0 != 0 || update.Field120_3 != 1 {
-		t.Fatalf("zero-frame state = frames:%d done:%d, want 0/1", update.Field120_0, update.Field120_3)
+	if update.AnimationFrameCount != 0 || update.AnimationFinished != 1 {
+		t.Fatalf("zero-frame state = frames:%d done:%d, want 0/1", update.AnimationFrameCount, update.AnimationFinished)
 	}
 }
 
@@ -99,8 +99,8 @@ func TestMonsterUpdateNPCAnim50A850GuardCompletesEmptyAnimation(t *testing.T) {
 	if !s.MonsterUpdateNPCAnim50A850(unit) {
 		t.Fatal("NPC animation was not handled natively")
 	}
-	if update.Field120_0 != 0 || update.Field120_3 != 1 {
-		t.Fatalf("guard animation = frames:%d done:%d, want 0/1", update.Field120_0, update.Field120_3)
+	if update.AnimationFrameCount != 0 || update.AnimationFinished != 1 {
+		t.Fatalf("guard animation = frames:%d done:%d, want 0/1", update.AnimationFrameCount, update.AnimationFinished)
 	}
 }
 
@@ -121,8 +121,8 @@ func TestMonsterUpdateNPCAnim50A850UsesPlayerFrames(t *testing.T) {
 			t.Fatal("NPC animation was not handled natively")
 		}
 	}
-	if update.Field120_0 != 3 || update.Field120_1 != 2 || update.Field120_2 != 0 || update.Field120_3 != 1 {
-		t.Fatalf("spell animation = %d/%d/%d/%d, want 3/2/0/1", update.Field120_0, update.Field120_1, update.Field120_2, update.Field120_3)
+	if update.AnimationFrameCount != 3 || update.AnimationFrame != 2 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 1 {
+		t.Fatalf("spell animation = %d/%d/%d/%d, want 3/2/0/1", update.AnimationFrameCount, update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished)
 	}
 }
 
@@ -132,7 +132,7 @@ func TestMonsterUpdateNPCAnim50A850AttackDefersCompletionToWeapon(t *testing.T) 
 	for _, action := range []ai.ActionType{ai.ACTION_MELEE_ATTACK, ai.ACTION_MISSILE_ATTACK} {
 		for _, done := range []byte{0, 1, 255} {
 			s := &Server{}
-			update := &MonsterUpdateData{AIStackInd: 0, Field120_0: 7, Field120_1: 3, Field120_2: 2, Field120_3: done}
+			update := &MonsterUpdateData{AIStackInd: 0, AnimationFrameCount: 7, AnimationFrame: 3, AnimationFrameTicks: 2, AnimationFinished: done}
 			update.AIStack[0].Action = uint32(action)
 			unit := &Object{
 				ObjClass:    object.ClassMonster,
@@ -140,10 +140,10 @@ func TestMonsterUpdateNPCAnim50A850AttackDefersCompletionToWeapon(t *testing.T) 
 				UpdateData:  unsafe.Pointer(update),
 			}
 			want := *update
-			want.Field120_3 = 0
+			want.AnimationFinished = 0
 			for tick := 0; tick < 6; tick++ {
 				if !s.MonsterUpdateNPCAnim50A850(unit) || *update != want {
-					t.Fatalf("action=%v prior-done=%d tick=%d attack animation=%d/%d/%d/%d, want 7/3/2/0 with no other stores", action, done, tick, update.Field120_0, update.Field120_1, update.Field120_2, update.Field120_3)
+					t.Fatalf("action=%v prior-done=%d tick=%d attack animation=%d/%d/%d/%d, want 7/3/2/0 with no other stores", action, done, tick, update.AnimationFrameCount, update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished)
 				}
 			}
 		}
@@ -152,7 +152,7 @@ func TestMonsterUpdateNPCAnim50A850AttackDefersCompletionToWeapon(t *testing.T) 
 
 func TestMonsterUpdateNPCAnim50A850CompletedNonAttackRemainsStopped(t *testing.T) {
 	for _, action := range []ai.ActionType{ai.ACTION_GUARD, ai.ACTION_CAST_SPELL_ON_OBJECT, ai.ACTION_DYING} {
-		update := &MonsterUpdateData{AIStackInd: 0, Field120_0: 7, Field120_1: 3, Field120_2: 2, Field120_3: 1}
+		update := &MonsterUpdateData{AIStackInd: 0, AnimationFrameCount: 7, AnimationFrame: 3, AnimationFrameTicks: 2, AnimationFinished: 1}
 		update.AIStack[0].Action = uint32(action)
 		unit := &Object{ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(object.MonsterNPC), UpdateData: unsafe.Pointer(update)}
 		before := *update

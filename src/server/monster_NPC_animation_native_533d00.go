@@ -19,7 +19,7 @@ func MonsterNPCAnimationNative533D00(unit *Object, runtime MonsterNPCAnimationNa
 			if equip := update.WeaponEquipFlags &^ 3; equip != 0 {
 				index = runtime.WeaponAnimation(equip)
 			} else {
-				index = int32(uint8(update.Field517))
+				index = int32(uint8(update.UnarmedAttackAnimationWord))
 			}
 			frames, duration = runtime.Frames(index)
 		case 18, 19, 20:
@@ -38,7 +38,7 @@ func MonsterNPCAnimationNative533D00(unit *Object, runtime MonsterNPCAnimationNa
 			frames, duration = runtime.Frames(index)
 		}
 		result := runtime.Scratch()
-		*result = MonsterAnim{frames: byte(frames), field10: byte(duration)}
+		*result = MonsterAnim{frames: byte(frames), frameDelay: byte(duration)}
 		return result
 	}
 	if update.AnimationTable == nil {

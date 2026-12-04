@@ -55,7 +55,7 @@ func TestMonsterRetreatPredicatesNativeCBefore545520(t *testing.T) {
 	w.Unit.Buffs = 0x20000000
 	w.Data.AIStackInd = 0
 	w.Data.AIStack[0].Action = 0
-	w.Data.SoundSet122 = unsafe.Pointer(w.Pushes[0])
+	w.Data.SoundSet = unsafe.Pointer(w.Pushes[0])
 	for _, ptr := range []unsafe.Pointer{unsafe.Pointer(w.Unit), unsafe.Pointer(w.Unit.HealthData), unsafe.Pointer(w.Data)} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= math.MaxUint32 {
 			t.Fatal("native control must exceed4GiB")
@@ -63,7 +63,7 @@ func TestMonsterRetreatPredicatesNativeCBefore545520(t *testing.T) {
 	}
 	before := bytes.Clone(w.Heap)
 	set, action := dodgeOriginalControls547C50(w.Unit)
-	if set != uintptr(w.Data.SoundSet122) || action != 0 || unitBuffTestExportCall4FF350(w.Unit, 29) != 1 || !bytes.Equal(before, w.Heap) {
+	if set != uintptr(w.Data.SoundSet) || action != 0 || unitBuffTestExportCall4FF350(w.Unit, 29) != 1 || !bytes.Equal(before, w.Heap) {
 		t.Fatal("typed native sound/action/buff positive controls or whole allocation guard")
 	}
 	if cfixture.RetreatPredicatesOriginalABI545520(entry) != 32 {

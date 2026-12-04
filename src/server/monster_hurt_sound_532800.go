@@ -16,7 +16,7 @@ type monsterHurtSoundHooks532800 struct {
 }
 
 // monsterHurtSound532800 preserves GAME.EXE 00532800's hurt-sound cooldown
-// while accessing MonsterUpdateData and SoundSet122 at native pointer width.
+// while accessing MonsterUpdateData and SoundSet at native pointer width.
 func monsterHurtSound532800(unit *Object, hooks monsterHurtSoundHooks532800) {
 	if unit == nil || unit.UpdateData == nil || !unit.ObjClass.Has(object.ClassMonster) {
 		return
@@ -34,7 +34,7 @@ func monsterHurtSound532800(unit *Object, hooks monsterHurtSoundHooks532800) {
 	if uint8(unit.ObjClass)&uint8(object.ClassMonster) == 0 {
 		return
 	}
-	soundSet := (*MonsterUpdateData)(unit.UpdateData).SoundSet122
+	soundSet := (*MonsterUpdateData)(unit.UpdateData).SoundSet
 	if soundSet != nil {
 		id := sound.ID(*(*uint32)(unsafe.Add(soundSet, 2*4)))
 		hooks.play(id, unit)

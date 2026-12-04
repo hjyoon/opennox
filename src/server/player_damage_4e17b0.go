@@ -1760,8 +1760,8 @@ func PlayerDamageNative4E17B0(
 	} else {
 		monsterUpdate := source.UpdateDataMonster()
 		monsterHasHitSound := false
-		if monsterUpdate.SoundSet122 != nil {
-			monsterHasHitSound = *(*uint32)(unsafe.Add(monsterUpdate.SoundSet122, 8*4)) != 0
+		if monsterUpdate.SoundSet != nil {
+			monsterHasHitSound = *(*uint32)(unsafe.Add(monsterUpdate.SoundSet, 8*4)) != 0
 		}
 		if !monsterHasHitSound && runtime.PlayerDamageSound != nil {
 			runtime.PlayerDamageSound(target, weapon)

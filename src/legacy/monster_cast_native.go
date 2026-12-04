@@ -59,7 +59,7 @@ func Nox_xxx_monsterGetSoundSet_424300(a1 *server.Object) unsafe.Pointer {
 	if a1 == nil || !a1.Class().Has(object.ClassMonster) {
 		return nil
 	}
-	return a1.UpdateDataMonster().SoundSet122
+	return a1.UpdateDataMonster().SoundSet
 }
 
 func Nox_xxx_mobCalcDir_533CC0(unit *server.Object, position *types.Pointf) {

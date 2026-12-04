@@ -56,7 +56,7 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 	unit.Shape.Circle.R2 = 25
 	update := &server.MonsterUpdateData{
 		NPCStrength: 37, SpellSummonZombieFlags: 0x55667701,
-		WeaponEquipFlags: 0x4000, Field516: 0xf6b88ee0, Field517: 0x99aabbcc,
+		WeaponEquipFlags: 0x4000, EquippedWeaponPE32: 0xf6b88ee0, UnarmedAttackAnimationWord: 0x99aabbcc,
 	}
 	weapon := &server.Object{
 		TypeInd: 0x3212, ObjClass: object.ClassWeapon, ObjSubClass: 0x4000,
@@ -127,12 +127,12 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			update.NPCStrength, update.SpellSummonZombieFlags = tc.strength, 0x55667701
-			update.Field120_1 = 1
+			update.AnimationFrame = 1
 			if got := playerAttackNativeEntry538960(unit); got != 1 {
 				t.Fatalf("NPC hammer attack = %d, want active middle frame", got)
 			}
-			if update.Field120_1 != 2 || update.SpellSummonZombieFlags != 0x55667701 || update.Field517 != 0x99aabbcc {
-				t.Fatalf("NPC hammer state = %d/%#x/%#x", update.Field120_1, update.SpellSummonZombieFlags, update.Field517)
+			if update.AnimationFrame != 2 || update.SpellSummonZombieFlags != 0x55667701 || update.UnarmedAttackAnimationWord != 0x99aabbcc {
+				t.Fatalf("NPC hammer state = %d/%#x/%#x", update.AnimationFrame, update.SpellSummonZombieFlags, update.UnarmedAttackAnimationWord)
 			}
 			for i, player := range players {
 				var want []byte
@@ -217,7 +217,7 @@ func TestPlayerAttackExport538960WarHammerRoundsAllStrengthBytes(t *testing.T) {
 	player.ViewCenterPos = unit.PosVec
 	for strength := 0; strength <= math.MaxUint8; strength++ {
 		update.NPCStrength, update.SpellSummonZombieFlags = uint32(strength), 0x55667701
-		update.Field120_1 = 1
+		update.AnimationFrame = 1
 		if got := playerAttackNativeEntry538960(unit); got != 1 {
 			t.Fatalf("strength %d attack = %d, want active middle frame", strength, got)
 		}
@@ -230,8 +230,8 @@ func TestPlayerAttackExport538960WarHammerRoundsAllStrengthBytes(t *testing.T) {
 		if !bytes.Equal(got, want) {
 			t.Errorf("strength %d quake packet = % x, want % x", strength, got, want)
 		}
-		if update.Field120_1 != 2 || update.SpellSummonZombieFlags != 0x55667701 {
-			t.Fatalf("strength %d frame/unrelated = %d/%#x", strength, update.Field120_1, update.SpellSummonZombieFlags)
+		if update.AnimationFrame != 2 || update.SpellSummonZombieFlags != 0x55667701 {
+			t.Fatalf("strength %d frame/unrelated = %d/%#x", strength, update.AnimationFrame, update.SpellSummonZombieFlags)
 		}
 	}
 	if bridge.wallDamageCalls != 256 || bridge.wallDamageAttacker != weapon {

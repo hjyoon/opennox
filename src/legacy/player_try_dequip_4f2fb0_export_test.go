@@ -37,7 +37,7 @@ func TestPlayerTryDequip4F2FB0PublicCEntry(t *testing.T) {
 	t.Cleanup(freeInit)
 	owner.ObjClass = object.ClassMonster
 	item.ObjClass, item.ObjSubClass, item.ObjFlags = object.ClassWeapon, object.SubClass(0x100), object.FlagEquipped
-	update.Field517 = 0xcafe1234
+	update.UnarmedAttackAnimationWord = 0xcafe1234
 	owner.UpdateData = unsafe.Pointer(update)
 	owner.InvFirstItem, item.InvHolder = item, owner
 	item.InitData = unsafe.Pointer(initData)
@@ -49,9 +49,9 @@ func TestPlayerTryDequip4F2FB0PublicCEntry(t *testing.T) {
 	if got := playerTryDequipExportCall4F2FB0(owner, item); got != 1 {
 		t.Fatalf("C dequip returned %d, want 1", got)
 	}
-	if item.Flags().Has(object.FlagEquipped) || owner.InvFirstItem != item || update.Field517 != 0xcafe1200 {
+	if item.Flags().Has(object.FlagEquipped) || owner.InvFirstItem != item || update.UnarmedAttackAnimationWord != 0xcafe1200 {
 		t.Fatalf("native item state after C dequip: flags=%v item=%p update=%#x",
-			item.Flags(), owner.InvFirstItem, update.Field517)
+			item.Flags(), owner.InvFirstItem, update.UnarmedAttackAnimationWord)
 	}
 	if got := playerTryDequipExportCall4F2FB0(owner, item); got != 0 {
 		t.Fatalf("second C dequip returned %d, want 0", got)

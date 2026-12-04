@@ -140,7 +140,7 @@ func TestE2EAIRetreatDoesNotSupplyResults(t *testing.T) {
 	}
 	fields := map[string]bool{"Cur": true, "Max": true, "Buffs": true, "HealthData": true, "CurrentEnemy": true,
 		"PreferredEnemy": true, "AIStack": true, "AIStackInd": true, "Action": true, "Args": true, "RetreatSpellReadyFrame": true,
-		"Field124": true, "MoveProgressFrame": true, "Field137": true, "Field120_1": true, "Field120_2": true, "PosVec": true, "UpdateData": true,
+		"Field124": true, "MoveProgressFrame": true, "Field137": true, "AnimationFrame": true, "AnimationFrameTicks": true, "PosVec": true, "UpdateData": true,
 		"DamageSource": true, "DamageFrame": true, "Damage": true, "EnchantData": true}
 	calls := map[string]bool{"CallDamage": true, "ApplyEnchant": true, "BuffOn": true, "BuffOff": true,
 		"SetHealth": true, "SetMaxHealth": true, "MonsterPushAction": true, "MonsterPopAction": true,

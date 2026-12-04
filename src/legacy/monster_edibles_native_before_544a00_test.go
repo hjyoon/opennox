@@ -63,7 +63,7 @@ func TestMonsterSearchEdibleActualCBefore544A00(t *testing.T) {
 		if update.AIStack[3].ArgObj(2) != food || update.AIStack[4].ArgObj(0) != food || update.AIStack[5].ArgObj(2) != food {
 			t.Fatal("ordinary native food identity truncated")
 		}
-		update.SoundSet122 = unsafe.Pointer(owner)
+		update.SoundSet = unsafe.Pointer(owner)
 		records := []struct {
 			ptr  unsafe.Pointer
 			size uintptr

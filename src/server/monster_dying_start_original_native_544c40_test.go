@@ -125,13 +125,13 @@ func TestMonsterDyingStartOriginalNative544C40(t *testing.T) {
 			for n := range p.Updates {
 				ud := &p.Updates[n]
 				ud.MonsterDef = &p.Definitions[2]
-				ud.SoundSet122 = soundPointers[1]
+				ud.SoundSet = soundPointers[1]
 				ud.ScriptDeath = ScriptCallback{Flags: 0x5a, Func: 19}
 				if ud == entry {
 					ud.MonsterDef = &p.Definitions[0]
-					ud.SoundSet122 = nil
+					ud.SoundSet = nil
 					if row.Input.Sound >= 0 {
-						ud.SoundSet122 = soundPointers[row.Input.Sound]
+						ud.SoundSet = soundPointers[row.Input.Sound]
 					}
 					ud.ScriptDeath = ScriptCallback{Flags: 0xa5, Func: 17}
 				}
@@ -167,11 +167,11 @@ func TestMonsterDyingStartOriginalNative544C40(t *testing.T) {
 						}
 					}
 					for i, ptr := range soundPointers {
-						if ud.SoundSet122 == ptr {
+						if ud.SoundSet == ptr {
 							s = i
 						}
 					}
-					if d < 0 || (s < 0 && ud.SoundSet122 != nil) {
+					if d < 0 || (s < 0 && ud.SoundSet != nil) {
 						t.Fatal("unknown native definition/sound identity")
 					}
 					v.Updates[n] = dyingStartOriginalView544C40{Definition: d, Sound: s, ScriptFlags: ud.ScriptDeath.Flags, ScriptFunc: ud.ScriptDeath.Func}
@@ -221,10 +221,10 @@ func TestMonsterDyingStartOriginalNative544C40(t *testing.T) {
 					p.Definitions[2].DieFunc228 = functions[value]
 				}
 				if a == "entry-sound" || a == "all" {
-					entry.SoundSet122 = soundPointers[1]
+					entry.SoundSet = soundPointers[1]
 				}
 				if a == "alternate-sound" || a == "all" {
-					alternate.SoundSet122 = soundPointers[0]
+					alternate.SoundSet = soundPointers[0]
 				}
 				if a == "sound-id" || a == "all" {
 					p.Sounds[0][15] = 0xfedc0000 | uint32(value)
@@ -281,9 +281,9 @@ func TestMonsterDyingStartOriginalNative544C40(t *testing.T) {
 			for n, v := range want.Updates {
 				ud := &expected.Updates[n]
 				ud.MonsterDef = &p.Definitions[v.Definition]
-				ud.SoundSet122 = nil
+				ud.SoundSet = nil
 				if v.Sound >= 0 {
-					ud.SoundSet122 = soundPointers[v.Sound]
+					ud.SoundSet = soundPointers[v.Sound]
 				}
 				ud.ScriptDeath = ScriptCallback{Flags: v.ScriptFlags, Func: v.ScriptFunc}
 			}

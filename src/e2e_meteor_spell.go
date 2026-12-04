@@ -208,13 +208,13 @@ func (f *e2eMeteorFixture) observeSound(id sound.ID, kind int, owner *server.Obj
 		if f.level == 0 {
 			ud, head := f.caster.UpdateDataMonster(), f.caster.UpdateDataMonster().AIStackHead()
 			if head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target ||
-				head.ArgU32(0) != uint32(spell.SPELL_METEOR) || ud.Field120_2 != 0 ||
-				uint32(ud.Field120_1) != ud.MonsterDef.MissileAttackFrame216 {
+				head.ArgU32(0) != uint32(spell.SPELL_METEOR) || ud.AnimationFrameTicks != 0 ||
+				uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
 				e2eError(fmt.Errorf("Meteor NPC bypassed the natural animation/cast frame"))
 				return
 			}
 			f.natural = true
-			e2eLog.Printf("METEOR NPC ANIMATION: frame=%d cast-frame=%d stack-target=%p power=%d", noxServer.Frame(), ud.Field120_1, head.ArgObj(2), f.actualLevel)
+			e2eLog.Printf("METEOR NPC ANIMATION: frame=%d cast-frame=%d stack-target=%p power=%d", noxServer.Frame(), ud.AnimationFrame, head.ArgObj(2), f.actualLevel)
 		}
 	}
 	if id == sound.SoundMeteorHit && owner == f.meteor {

@@ -74,7 +74,7 @@ func TestMonsterMainHealthRetreat547210EntryOriginalAdmissions(t *testing.T) {
 				want = ai.ACTION_RETREAT_TO_MASTER
 			}
 			sounds := [14]uint32{13: 0x12345678}
-			update.SoundSet122 = unsafe.Pointer(&sounds[0])
+			update.SoundSet = unsafe.Pointer(&sounds[0])
 			order := []string{}
 			handled := s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
 				AudioEvent: func(id uint32, got *Object) {
@@ -112,12 +112,12 @@ func TestMonsterMainHealthRetreat547210CachedRecordLiveGatesAndSound(t *testing.
 	live.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 	oldSound := [14]uint32{13: 101}
 	newSound := [14]uint32{13: 202}
-	cached.SoundSet122 = unsafe.Pointer(&oldSound[0])
+	cached.SoundSet = unsafe.Pointer(&oldSound[0])
 	calls := 0
 	if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
 		GUICursorActive: func() bool {
 			unit.UpdateData = unsafe.Pointer(live)
-			cached.SoundSet122 = unsafe.Pointer(&newSound[0])
+			cached.SoundSet = unsafe.Pointer(&newSound[0])
 			oldSound[13] = 303
 			return true
 		},

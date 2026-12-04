@@ -277,9 +277,9 @@ func (f *meleeFixture532130) mutate(effect string, cached *server.MonsterUpdateD
 	case "class-player":
 		u.ObjClass = object.ClassPlayer
 	case "replace-sound":
-		cached.SoundSet122 = unsafe.Pointer(&f.sounds[1].Value[0])
+		cached.SoundSet = unsafe.Pointer(&f.sounds[1].Value[0])
 	case "null-sound":
-		cached.SoundSet122 = nil
+		cached.SoundSet = nil
 	case "clear-bot":
 		cached.StatusFlags &^= object.MonsterStatus(0x20000)
 	case "set-bot":
@@ -289,7 +289,7 @@ func (f *meleeFixture532130) mutate(effect string, cached *server.MonsterUpdateD
 	case "change-player-link":
 		f.player.Value.BotMonsterUpdate = &f.updates[1].Value
 	case "complete-cached":
-		cached.Field120_3 = 0x81
+		cached.AnimationFinished = 0x81
 	case "cap-cached-head":
 		cached.AIStackInd = 22
 	default:
@@ -473,7 +473,7 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 		*m = server.MonsterDef{}
 		d.MonsterDef = m
 		if c.number("sound") != 0 {
-			d.SoundSet122 = unsafe.Pointer(&f.sounds[i].Value[0])
+			d.SoundSet = unsafe.Pointer(&f.sounds[i].Value[0])
 		}
 		d.NextAttackFrame = c.number("deadline")
 		d.StatusFlags = object.MonsterStatus(c.number("status"))
@@ -493,11 +493,11 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 		d.WaypointIndex = repeated
 		d.MoveProgressFrame = repeated
 		d.Field137 = repeated
-		d.Field120_1 = byte(c.number("animation"))
-		d.Field120_2 = byte(c.number("strike_done"))
-		d.Field120_3 = byte(c.number("complete"))
+		d.AnimationFrame = byte(c.number("animation"))
+		d.AnimationFrameTicks = byte(c.number("strike_done"))
+		d.AnimationFinished = byte(c.number("complete"))
 		if i == 1 {
-			d.Field120_3 = byte(c.number("alt_complete"))
+			d.AnimationFinished = byte(c.number("alt_complete"))
 		}
 		d.AIStackInd = int8(c.number("head"))
 		for j := range d.AIStack {
@@ -647,7 +647,7 @@ func (f *meleeFixture532130) validate(t *testing.T, result uintptr, control bool
 			for j, p := range []*uint32{&d.DetailedPathCount, &d.DetailedPathIndex, &d.WaypointCount, &d.WaypointIndex} {
 				f.expect32(expected, unsafe.Pointer(p), state.Reset[j])
 			}
-			for j, p := range []*uint8{&d.Field120_1, &d.Field120_2, &d.Field120_3} {
+			for j, p := range []*uint8{&d.AnimationFrame, &d.AnimationFrameTicks, &d.AnimationFinished} {
 				f.expect8(expected, unsafe.Pointer(p), byte(state.Reset[4+j]))
 			}
 			f.expect32(expected, unsafe.Pointer(&d.MoveProgressFrame), state.Reset[7])
@@ -655,7 +655,7 @@ func (f *meleeFixture532130) validate(t *testing.T, result uintptr, control bool
 			f.expect32(expected, unsafe.Pointer(&d.NextAttackFrame), state.Deadline)
 			f.expect8(expected, unsafe.Pointer(&d.Stamina), state.Stamina)
 			f.expect32(expected, unsafe.Pointer(&d.StatusFlags), state.Status)
-			f.expectWord(expected, unsafe.Pointer(&d.SoundSet122), f.word(state.Sound))
+			f.expectWord(expected, unsafe.Pointer(&d.SoundSet), f.word(state.Sound))
 			for j, slot := range state.Slots {
 				if len(slot.Args) != 4 {
 					t.Fatal("original stack argument dimensions")

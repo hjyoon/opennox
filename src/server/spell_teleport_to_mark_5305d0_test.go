@@ -77,7 +77,7 @@ func TestSpellTeleportToMarkUpdate530650Visible(t *testing.T) {
 	player := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data), PosVec: types.Ptf(10, 20)}
 	record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_TO_MARK_3), Source: player,
 		Caster: player, Target: player, ExpirationFrame: 101,
-		Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
+		CastOrigin: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
 	wakeData := &TeleportWakeCollideData{}
 	wake := &Object{CollideData: unsafe.Pointer(wakeData)}
 	var events []string
@@ -147,7 +147,7 @@ func TestSpellTeleportToMarkUpdate530650Visible(t *testing.T) {
 	}
 	if got := SpellTeleportToMarkUpdate530650(record, rt); got != 1 || player.PosVec != marker.PosVec ||
 		data.TeleportMarkers[2] != nil || byte(data.TeleportMarkerCharges>>16) != 0 || marker.StateFrame != 100 ||
-		wakeData.Destination != marker.PosVec || wake.StateFrame != 130 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
+		wakeData.Destination != marker.PosVec || wake.StateFrame != 130 || math.Float32bits(record.CastOrigin.X) != 0x3fdccccc {
 		t.Fatalf("result = %d, pos = %v, charge = %#x, mark = %p", got, player.PosVec, data.TeleportMarkerCharges, data.TeleportMarkers[2])
 	}
 	want := []string{"new wake", "create wake", "on sound", "audio", "teleport", "fx teleport", "fx teleport", "on sound", "audio", "fx sparks", "delete", "attribution"}

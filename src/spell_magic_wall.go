@@ -301,7 +301,7 @@ func (sp *spellWall) Create(spl *server.DurSpell) int {
 	if caster == nil || caster.ObjFlags&0x8020 != 0 {
 		return 1
 	}
-	if !sp.s.MapTraceRay9(spl.Pos, spl.AimPos) {
+	if !sp.s.MapTraceRay9(spl.CastOrigin, spl.AimPos) {
 		if !caster.Class().Has(object.ClassPlayer) {
 			return 1
 		}
@@ -309,7 +309,7 @@ func (sp *spellWall) Create(spl *server.DurSpell) int {
 		sp.s.NetInformTextMsg(ud.Player.PlayerIndex(), 0, 2)
 		return 1
 	}
-	dpos := spl.AimPos.Sub(spl.Pos)
+	dpos := spl.AimPos.Sub(spl.CastOrigin)
 	aimAngle := legacy.Nox_xxx_math_509ED0(dpos)
 	aimDirection := legacy.Nox_xxx_math_509EA0(aimAngle)
 	x1 := int(spl.AimPos.X) / common.GridStep

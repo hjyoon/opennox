@@ -76,7 +76,7 @@ func TestForceOfNatureNextPublicEntriesNativeRecordProbe52EF30(t *testing.T) {
 	for i := range f.Before {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_FORCE_OF_NATURE), Level: 3, Source: source, GlyphAnchor: source, Pos: types.Ptf(100, 200), ExpirationFrame: 400, Field72: 0x12340055, Field76: 0x55aa, StateFlags: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_FORCE_OF_NATURE), Level: 3, Source: source, GlyphAnchor: source, CastOrigin: types.Ptf(100, 200), ExpirationFrame: 400, EffectData0: 0x12340055, EffectData1: 0x55aa, StateFlags: 0x77556601}
 	if mode == "create-missing-type" {
 		f.Record.Caster = source
 	}
@@ -89,10 +89,10 @@ func TestForceOfNatureNextPublicEntriesNativeRecordProbe52EF30(t *testing.T) {
 	case "create-missing-type":
 		callback := legacy.SpellForceOfNatureCreatePointer_52EF30()
 		want := s.spells.duration.callCreate4FEBA0(callback, &expected.Record)
-		if want != 0 || expected.Record.Field72 != 0x1234000d {
+		if want != 0 || expected.Record.EffectData0 != 0x1234000d {
 			t.Fatal("ordinary native create/direction control")
 		}
-		t.Logf("ordinary create record=%p missing type return0 direction=%#x", &f.Record, expected.Record.Field72)
+		t.Logf("ordinary create record=%p missing type return0 direction=%#x", &f.Record, expected.Record.EffectData0)
 		if got := ccall.CallIntPtr(callback, f.Record.C()); got != int(want) {
 			t.Fatalf("C=%d ordinary=%d", got, want)
 		}

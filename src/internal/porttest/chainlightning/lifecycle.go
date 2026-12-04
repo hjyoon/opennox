@@ -124,9 +124,9 @@ func Run(input Input, invoke func(string, *server.DurSpell, server.SpellChainLig
 	}
 	*record = server.DurSpell{ID: 0xabcd, Spell: 43, Level: 5,
 		Caster: obj(input.Caster), GlyphCastMode: input.Flag,
-		Pos:     types.Ptf(math.Float32frombits(input.Pos[0]), math.Float32frombits(input.Pos[1])),
-		Field36: 0x13579bdf, Field40: 0x2468ace0, StartFrame: 0x12345678,
-		Field76: uintptr(input.Carry), StateFlags: input.Flags,
+		CastOrigin:          types.Ptf(math.Float32frombits(input.Pos[0]), math.Float32frombits(input.Pos[1])),
+		PlasmaRayTargetPE32: 0x13579bdf, Reserved28: 0x2468ace0, StartFrame: 0x12345678,
+		EffectData1: uintptr(input.Carry), StateFlags: input.Flags,
 		PreviousRayHead: link(input.PreviousRayHead), CurrentRayHead: link(input.CurrentRayHead)}
 	for _, field := range []struct {
 		p unsafe.Pointer
@@ -134,8 +134,8 @@ func Run(input Input, invoke func(string, *server.DurSpell, server.SpellChainLig
 	}{
 		{unsafe.Pointer(&record.Caster), unsafe.Sizeof(record.Caster)},
 		{unsafe.Pointer(&record.GlyphCastMode), unsafe.Sizeof(record.GlyphCastMode)},
-		{unsafe.Pointer(&record.Pos), unsafe.Sizeof(record.Pos)},
-		{unsafe.Pointer(&record.Field76), unsafe.Sizeof(record.Field76)},
+		{unsafe.Pointer(&record.CastOrigin), unsafe.Sizeof(record.CastOrigin)},
+		{unsafe.Pointer(&record.EffectData1), unsafe.Sizeof(record.EffectData1)},
 		{unsafe.Pointer(&record.StateFlags), unsafe.Sizeof(record.StateFlags)},
 		{unsafe.Pointer(&record.PreviousRayHead), unsafe.Sizeof(record.PreviousRayHead)},
 		{unsafe.Pointer(&record.CurrentRayHead), unsafe.Sizeof(record.CurrentRayHead)},
@@ -168,8 +168,8 @@ func Run(input Input, invoke func(string, *server.DurSpell, server.SpellChainLig
 	state := func(final bool) map[string]any {
 		value := map[string]any{
 			"caster": objIndex(record.Caster), "flag": record.GlyphCastMode,
-			"pos":   [2]uint32{math.Float32bits(record.Pos.X), math.Float32bits(record.Pos.Y)},
-			"carry": uint32(record.Field76), "flags": record.StateFlags,
+			"pos":   [2]uint32{math.Float32bits(record.CastOrigin.X), math.Float32bits(record.CastOrigin.Y)},
+			"carry": uint32(record.EffectData1), "flags": record.StateFlags,
 			"sub104": rayIndex(record.PreviousRayHead), "sub108": rayIndex(record.CurrentRayHead),
 			"classes":    [2]uint32{uint32(objects[0].ObjClass), uint32(objects[1].ObjClass)},
 			"equipped":   [2]int{objIndex(players[0].EquippedWeapon), objIndex(players[1].EquippedWeapon)},
@@ -202,7 +202,7 @@ func Run(input Input, invoke func(string, *server.DurSpell, server.SpellChainLig
 		case "cancel-clear-flag":
 			wands[0].Flags &^= 4
 		case "cancel-pos":
-			record.Pos = types.Ptf(math.Float32frombits(0xc49a5000), math.Float32frombits(0x447a1000))
+			record.CastOrigin = types.Ptf(math.Float32frombits(0xc49a5000), math.Float32frombits(0x447a1000))
 		case "cancel-flags":
 			record.StateFlags = 0xa1b2c301
 		case "free-next-nil":
@@ -242,7 +242,7 @@ func Run(input Input, invoke func(string, *server.DurSpell, server.SpellChainLig
 		b.before = append([]byte(nil), unsafe.Slice((*byte)(b.base), b.size)...)
 	}
 	result := invoke(input.Kind, record, rt)
-	if record.Field72 != 0 || uint64(record.Field76) > math.MaxUint32 {
+	if record.EffectData0 != 0 || uint64(record.EffectData1) > math.MaxUint32 {
 		return nil, fmt.Errorf("native pointer/carry escaped PE32 scalar lanes")
 	}
 	if input.Kind == "destroy" && stored != nil {

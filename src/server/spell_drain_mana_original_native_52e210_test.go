@@ -222,7 +222,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						infos[i].Info().SetPlayerClass(playerlib.Class(in.PlayerClasses[i]))
 						infos[i].StatusFlags = in.PlayerFlags[i]
 					}
-					*r = DurSpell{Caster: obj(in.Caster), Source: obj(in.Source), GlyphCastMode: in.Glyph, Target: obj(in.Target), Field72: int32(in.Carry), Level: in.Level, ExpirationFrame: in.Expiry, Pos: plasmaOriginalPoint531580(in.Position)}
+					*r = DurSpell{Caster: obj(in.Caster), Source: obj(in.Source), GlyphCastMode: in.Glyph, Target: obj(in.Target), EffectData0: int32(in.Carry), Level: in.Level, ExpirationFrame: in.Expiry, CastOrigin: plasmaOriginalPoint531580(in.Position)}
 					ray, selected := obj(in.Ray), obj(in.Selected)
 					center, nearest := plasmaOriginalPoint531580(in.Center), math.Float32frombits(in.Nearest)
 					fps, frame, quest := in.FPS, in.Frame, in.Quest
@@ -256,7 +256,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 					storeScratch()
 					snapshot := func() drainOriginalState52E210 {
 						loadScratch()
-						s := drainOriginalState52E210{Caster: idx(r.Caster), Source: idx(r.Source), Glyph: r.GlyphCastMode, Target: idx(r.Target), Ray: idx(ray), Carry: uint32(r.Field72), Expiry: r.ExpirationFrame, Level: r.Level, Position: plasmaOriginalBits531580(r.Pos), Selected: idx(selected), Center: plasmaOriginalBits531580(center), Nearest: math.Float32bits(nearest), FPS: fps, Frame: frame, Quest: quest, Multipliers: multipliers}
+						s := drainOriginalState52E210{Caster: idx(r.Caster), Source: idx(r.Source), Glyph: r.GlyphCastMode, Target: idx(r.Target), Ray: idx(ray), Carry: uint32(r.EffectData0), Expiry: r.ExpirationFrame, Level: r.Level, Position: plasmaOriginalBits531580(r.CastOrigin), Selected: idx(selected), Center: plasmaOriginalBits531580(center), Nearest: math.Float32bits(nearest), FPS: fps, Frame: frame, Quest: quest, Multipliers: multipliers}
 						for i := range objs {
 							o := &objs[i]
 							s.Classes[i] = uint32(o.ObjClass)
@@ -312,7 +312,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						case "ray-nil":
 							ray = nil
 						case "carry":
-							r.Field72 = int32(math.Float32bits(-.75))
+							r.EffectData0 = int32(math.Float32bits(-.75))
 						case "level":
 							r.Level = 0xffffffff
 						case "glyph":
@@ -320,7 +320,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						case "expiry":
 							r.ExpirationFrame = 0x13579bdf
 						case "record-position":
-							r.Pos = types.Ptf(99.25, -88.5)
+							r.CastOrigin = types.Ptf(99.25, -88.5)
 						case "caster-position":
 							objs[0].PosVec = types.Ptf(103.25, 204.5)
 						case "target-position":

@@ -4,7 +4,7 @@ import "github.com/opennox/libs/types"
 
 // SpellForceOfNatureRuntime52EF30 contains the game-owned effects used by the
 // three Force of Nature duration callbacks. The charge is deliberately kept
-// outside Field76: that field was a PE32 object pointer in the original game.
+// in the native charge table. The original object pointer occupied EffectData1.
 type SpellForceOfNatureRuntime52EF30 struct {
 	NewObject      func(string) *Object
 	CreateAt       func(*Object, *Object, types.Pointf)
@@ -39,7 +39,7 @@ func SpellForceOfNatureCreate52EF30(record *DurSpell, runtime SpellForceOfNature
 			record.StateFlags |= 2
 		}
 	}
-	record.Field72 = int32(uint32(record.Field72)&0xffff0000 | uint32(source.Direction1))
+	record.EffectData0 = int32(uint32(record.EffectData0)&0xffff0000 | uint32(source.Direction1))
 	position := source.PosVec
 	if charge := runtime.NewObject("ForceOfNatureCharge"); charge != nil {
 		runtime.CreateAt(charge, nil, position)
@@ -90,8 +90,8 @@ func SpellForceOfNatureUpdate52EFD0(record *DurSpell, runtime SpellForceOfNature
 			var direction Dir16
 			var distance float64
 			if record.GlyphCastMode != 0 {
-				source = record.Pos
-				direction = Dir16(uint16(record.Field72))
+				source = record.CastOrigin
+				direction = Dir16(uint16(record.EffectData0))
 			} else {
 				caster := record.Caster
 				source = caster.PosVec

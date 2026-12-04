@@ -49,7 +49,7 @@ func monsterXferBuffs52AAB0(cf *cryptfile.CryptFile, obj *server.Object) error {
 					return fmt.Errorf("buff[%d] shield duration: %w", i, e)
 				}
 				if dur := obj.Server().Spells.Dur.SpellDurationFindActiveTarget4FF2D0(51, obj); dur != nil {
-					dur.Field72 = int32(extra)
+					dur.EffectData0 = int32(extra)
 				}
 			}
 		}
@@ -72,7 +72,7 @@ func monsterXferBuffs52AAB0(cf *cryptfile.CryptFile, obj *server.Object) error {
 		if enc == server.ENCHANT_SHIELD {
 			extra := uint32(100)
 			if dur := obj.Server().Spells.Dur.SpellDurationFindActiveTarget4FF2D0(51, obj); dur != nil {
-				extra = uint32(dur.Field72)
+				extra = uint32(dur.EffectData0)
 			}
 			if _, err = monsterRWU32(cf, extra); err != nil {
 				return err

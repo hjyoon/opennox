@@ -18,7 +18,7 @@ func TestSpellOvalShield531490NativeRecordLayout(t *testing.T) {
 		got  uintptr
 		want uintptr
 	}{
-		{"Pos", unsafe.Offsetof(DurSpell{}.Pos), wantPos},
+		{"Pos", unsafe.Offsetof(DurSpell{}.CastOrigin), wantPos},
 		{"Target48", unsafe.Offsetof(DurSpell{}.Target), wantTarget},
 		{"Frame68", unsafe.Offsetof(DurSpell{}.ExpirationFrame), wantFrame},
 	} {
@@ -33,7 +33,7 @@ func TestSpellOvalShield531490ServerBindingNativePointersAndPosition(t *testing.
 	s.SetTickRate(30)
 	s.SetFrame(0xfffffff0)
 	target := &Object{ObjClass: object.Class(4)}
-	record := &DurSpell{Target: target, Level: 2, Pos: types.Pointf{X: 3, Y: 4}}
+	record := &DurSpell{Target: target, Level: 2, CastOrigin: types.Pointf{X: 3, Y: 4}}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatal("expected a target pointer above 4 GiB")
 	}
@@ -60,7 +60,7 @@ func TestSpellOvalShield531490ServerBindingNativePointersAndPosition(t *testing.
 		t.Fatalf("create effects = %d calls, frame %d", applyCalls, record.ExpirationFrame)
 	}
 	target.ObjClass = object.Class(2)
-	target.PosVec = record.Pos
+	target.PosVec = record.CastOrigin
 	if got := s.SpellOvalShieldUpdate5314F0(record); got != 0 {
 		t.Fatalf("stationary monster update = %d, want 0", got)
 	}

@@ -126,7 +126,7 @@ func e2eReadPlayerTarget(frame uint32, player *server.Object, durations *server.
 		if sd.Caster == player && sd.Spell == uint32(spell.SPELL_CHARM) {
 			if out.OwnedCharmCount < len(out.OwnedCharms) {
 				out.OwnedCharms[out.OwnedCharmCount] = e2eCharmTargetObservation{
-					ID: sd.ID, Level: sd.Level, GlyphCastMode: sd.GlyphCastMode, Pos: sd.Pos, AimPos: sd.AimPos,
+					ID: sd.ID, Level: sd.Level, GlyphCastMode: sd.GlyphCastMode, Pos: sd.CastOrigin, AimPos: sd.AimPos,
 					StartFrame: sd.StartFrame, InitializationMarker: sd.InitializationMarker, ExpirationFrame: sd.ExpirationFrame, Target: e2eReadTargetObject(sd.Target),
 				}
 			} else {

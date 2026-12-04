@@ -246,7 +246,7 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 		return 1
 	}
 	if record.GlyphCastMode != 0 {
-		point := record.Pos
+		point := record.CastOrigin
 		if caster != nil {
 			point = caster.PosVec
 		}
@@ -259,16 +259,16 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 		return 1
 	}
 	caster = record.Caster
-	if uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.Pos) != 0 {
+	if uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.CastOrigin) != 0 {
 		return 1
 	}
 	caster = record.Caster
-	dx := drainManaSubtract52E210(float64(record.Pos.X), float64(caster.PosVec.X), rt)
+	dx := drainManaSubtract52E210(float64(record.CastOrigin.X), float64(caster.PosVec.X), rt)
 	if !(dx >= 0) {
 		dx = -dx
 	}
 	x := drainManaSpill52E210(dx, rt)
-	dy := drainManaSubtract52E210(float64(record.Pos.Y), float64(caster.PosVec.Y), rt)
+	dy := drainManaSubtract52E210(float64(record.CastOrigin.Y), float64(caster.PosVec.Y), rt)
 	if !(dy >= 0) {
 		dy = -dy
 	}
@@ -287,11 +287,11 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 		}
 		return 1
 	}
-	carry := math.Float32frombits(uint32(record.Field72))
+	carry := math.Float32frombits(uint32(record.EffectData0))
 	value := drainManaSpill52E210(drainManaAdd52E210(drainManaCoefficient52E210(record.Level-1, rt), float64(carry), rt), rt)
 	amount := drainManaConvert52E210(value, rt)
 	target, previous := record.Target, rt.LoadRayTarget(record)
-	record.Field72 = int32(math.Float32bits(drainManaSpill52E210(drainManaAdd52E210(float64(value), -float64(amount), rt), rt)))
+	record.EffectData0 = int32(math.Float32bits(drainManaSpill52E210(drainManaAdd52E210(float64(value), -float64(amount), rt), rt)))
 	if target != previous {
 		if previous != nil {
 			rt.StopRay(record, previous)

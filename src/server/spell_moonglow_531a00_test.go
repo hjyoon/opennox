@@ -28,7 +28,7 @@ func TestSpellMoonglowCreate531A00RejectsMissingOrDestroyedTarget(t *testing.T) 
 
 func TestSpellMoonglowCreate531A00NonPlayerAppliesLight(t *testing.T) {
 	target := &Object{ObjClass: object.ClassMonster}
-	record := &DurSpell{Target: target, Level: 0x102, Field72: 0x55aa}
+	record := &DurSpell{Target: target, Level: 0x102, EffectData0: 0x55aa}
 	calls := 0
 	runtime := SpellMoonglowRuntime531A00{
 		EnchantmentDuration: func() float64 { return 60.9 },
@@ -42,8 +42,8 @@ func TestSpellMoonglowCreate531A00NonPlayerAppliesLight(t *testing.T) {
 	if got := SpellMoonglowCreate531A00(record, runtime); got != 1 {
 		t.Fatalf("create = %d, want 1", got)
 	}
-	if calls != 1 || record.Field72 != 0x55aa {
-		t.Fatalf("light calls = %d, PE32 pointer field = %#x", calls, record.Field72)
+	if calls != 1 || record.EffectData0 != 0x55aa {
+		t.Fatalf("light calls = %d, PE32 pointer field = %#x", calls, record.EffectData0)
 	}
 }
 
@@ -61,7 +61,7 @@ func TestSpellMoonglowCreateAndDestroy531A00PlayerVisual(t *testing.T) {
 			update := &PlayerUpdateData{Player: player}
 			target := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 			visual := &Object{}
-			record := &DurSpell{Target: target, Level: 0x103, Field72: 0x55aa, Pos: types.Pointf{X: 1.725}}
+			record := &DurSpell{Target: target, Level: 0x103, EffectData0: 0x55aa, CastOrigin: types.Pointf{X: 1.725}}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 				t.Fatal("expected target pointer above 4 GiB")
 			}
@@ -112,12 +112,12 @@ func TestSpellMoonglowCreateAndDestroy531A00PlayerVisual(t *testing.T) {
 			if got := SpellMoonglowCreate531A00(record, runtime); got != 0 {
 				t.Fatalf("create = %d, want 0", got)
 			}
-			if stored != visual || record.Field72 != 0x55aa || record.Pos.X != 1.725 {
-				t.Fatalf("stored visual = %p, PE32 pointer field = %#x, position = %v", stored, record.Field72, record.Pos)
+			if stored != visual || record.EffectData0 != 0x55aa || record.CastOrigin.X != 1.725 {
+				t.Fatalf("stored visual = %p, PE32 pointer field = %#x, position = %v", stored, record.EffectData0, record.CastOrigin)
 			}
 			SpellMoonglowDestroy531AF0(record, runtime)
-			if stored != nil || record.Field72 != 0x55aa {
-				t.Fatalf("visual after destroy = %p, PE32 pointer field = %#x", stored, record.Field72)
+			if stored != nil || record.EffectData0 != 0x55aa {
+				t.Fatalf("visual after destroy = %p, PE32 pointer field = %#x", stored, record.EffectData0)
 			}
 			want := []string{"duration", "new", "store", "create", "apply", "delete", "store", "off"}
 			if !reflect.DeepEqual(events, want) {

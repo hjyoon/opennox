@@ -15,7 +15,7 @@ func TestForceOfNatureCreate52EF30KeepsNativeChargeAndLowDirectionWord(t *testin
 	caster := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update),
 		PosVec: types.Pointf{X: 123, Y: 456}, Direction1: 0x12a5}
 	charge := &Object{}
-	record := &DurSpell{Caster: caster, Field72: int32(0x5a5a00ff), Field76: uintptr(0x3fdccccc)}
+	record := &DurSpell{Caster: caster, EffectData0: int32(0x5a5a00ff), EffectData1: uintptr(0x3fdccccc)}
 	var stored *Object
 	var created bool
 	runtime := SpellForceOfNatureRuntime52EF30{
@@ -41,9 +41,9 @@ func TestForceOfNatureCreate52EF30KeepsNativeChargeAndLowDirectionWord(t *testin
 	if got := SpellForceOfNatureCreate52EF30(record, runtime); got != 0 {
 		t.Fatalf("create result = %d", got)
 	}
-	if stored != charge || !created || record.Field72 != int32(0x5a5a12a5) || record.StateFlags != 2 ||
-		record.Field76 != uintptr(0x3fdccccc) {
-		t.Fatalf("create state = %p/%v/%#x/%#x/%#x", stored, created, record.Field72, record.StateFlags, record.Field76)
+	if stored != charge || !created || record.EffectData0 != int32(0x5a5a12a5) || record.StateFlags != 2 ||
+		record.EffectData1 != uintptr(0x3fdccccc) {
+		t.Fatalf("create state = %p/%v/%#x/%#x/%#x", stored, created, record.EffectData0, record.StateFlags, record.EffectData1)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(charge)) <= uintptr(^uint32(0)) {
 		t.Fatal("expected charge pointer above 4 GiB")
@@ -52,21 +52,21 @@ func TestForceOfNatureCreate52EF30KeepsNativeChargeAndLowDirectionWord(t *testin
 
 func TestForceOfNatureCreate52EF30AnchoredModeAndMissingCharge(t *testing.T) {
 	anchor := &Object{PosVec: types.Pointf{X: 30, Y: 40}, Direction1: 0x01b4}
-	record := &DurSpell{GlyphCastMode: 1, GlyphAnchor: anchor, Field72: int32(0x42420000)}
+	record := &DurSpell{GlyphCastMode: 1, GlyphAnchor: anchor, EffectData0: int32(0x42420000)}
 	runtime := SpellForceOfNatureRuntime52EF30{
 		NewObject:   func(id string) *Object { return nil },
 		CreateAt:    func(*Object, *Object, types.Pointf) { t.Fatal("created missing charge") },
 		StoreCharge: func(*DurSpell, *Object) { t.Fatal("stored missing charge") },
 	}
-	if got := SpellForceOfNatureCreate52EF30(record, runtime); got != 0 || record.Field72 != int32(0x424201b4) {
-		t.Fatalf("result/direction = %d/%#x", got, record.Field72)
+	if got := SpellForceOfNatureCreate52EF30(record, runtime); got != 0 || record.EffectData0 != int32(0x424201b4) {
+		t.Fatalf("result/direction = %d/%#x", got, record.EffectData0)
 	}
 }
 
 func TestForceOfNatureUpdate52EFD0ChargeAndPlayerState(t *testing.T) {
 	caster := &Object{ObjClass: object.ClassPlayer}
 	charge := &Object{}
-	record := &DurSpell{Caster: caster, ExpirationFrame: 20, Field76: uintptr(0x3fdccccc)}
+	record := &DurSpell{Caster: caster, ExpirationFrame: 20, EffectData1: uintptr(0x3fdccccc)}
 	frame := uint32(12)
 	var stored = charge
 	var deleted, states int
@@ -95,8 +95,8 @@ func TestForceOfNatureUpdate52EFD0ChargeAndPlayerState(t *testing.T) {
 	if got := SpellForceOfNatureUpdate52EFD0(record, runtime); got != 0 || deleted != 1 || stored != nil || states != 2 {
 		t.Fatalf("charge expiry = %d/%d/%p/%d", got, deleted, stored, states)
 	}
-	if record.Field76 != uintptr(0x3fdccccc) {
-		t.Fatalf("PE32 slot changed: %#x", record.Field76)
+	if record.EffectData1 != uintptr(0x3fdccccc) {
+		t.Fatalf("PE32 slot changed: %#x", record.EffectData1)
 	}
 }
 
@@ -115,7 +115,7 @@ func TestForceOfNatureUpdate52EFD0LaunchNativeDeathBall(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			caster := &Object{PosVec: types.Pointf{X: 100, Y: 200}, Direction1: 64, Shape: tc.shape}
 			ball := &Object{SpeedCur: 3}
-			record := &DurSpell{Caster: caster, ExpirationFrame: 20, Field72: int32(0x3fdccccc)}
+			record := &DurSpell{Caster: caster, ExpirationFrame: 20, EffectData0: int32(0x3fdccccc)}
 			vector := caster.Direction1.Vec()
 			want := types.Pointf{X: caster.PosVec.X + vector.X*tc.distance, Y: caster.PosVec.Y + vector.Y*tc.distance}
 			events := 0
@@ -161,20 +161,20 @@ func TestForceOfNatureUpdate52EFD0LaunchNativeDeathBall(t *testing.T) {
 
 func TestForceOfNatureUpdate52EFD0AnchoredModeAndBuffCancel(t *testing.T) {
 	ball := &Object{VelVec: types.Pointf{X: 50, Y: 50}, SpeedCur: 9}
-	record := &DurSpell{GlyphCastMode: 1, ExpirationFrame: 10, Pos: types.Pointf{X: 300, Y: 400}, Field72: 0x1c}
+	record := &DurSpell{GlyphCastMode: 1, ExpirationFrame: 10, CastOrigin: types.Pointf{X: 300, Y: 400}, EffectData0: 0x1c}
 	var created bool
 	runtime := SpellForceOfNatureRuntime52EF30{
 		CurrentFrame: func() uint32 { return 9 },
 		NewObject:    func(id string) *Object { return ball },
 		TraceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
-			if from != record.Pos || to != record.Pos {
+			if from != record.CastOrigin || to != record.CastOrigin {
 				t.Fatalf("anchored trace = %v/%v", from, to)
 			}
 			return true
 		},
 		CreateAt: func(got, owner *Object, point types.Pointf) {
 			created = true
-			if got != ball || owner != nil || point != record.Pos {
+			if got != ball || owner != nil || point != record.CastOrigin {
 				t.Fatalf("create = %p/%p/%v", got, owner, point)
 			}
 		},
@@ -202,7 +202,7 @@ func TestForceOfNatureDestroy52F1D0ClearsChargeAndWandFlag(t *testing.T) {
 	update := &PlayerUpdateData{EquippedWeapon: wand}
 	caster := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	charge := &Object{}
-	record := &DurSpell{Caster: caster, Field76: uintptr(0x3fdccccc)}
+	record := &DurSpell{Caster: caster, EffectData1: uintptr(0x3fdccccc)}
 	var stored = charge
 	deleted := 0
 	runtime := SpellForceOfNatureRuntime52EF30{
@@ -216,7 +216,7 @@ func TestForceOfNatureDestroy52F1D0ClearsChargeAndWandFlag(t *testing.T) {
 		},
 	}
 	SpellForceOfNatureDestroy52F1D0(record, runtime)
-	if deleted != 1 || stored != nil || data.Flags != 1 || record.Field76 != uintptr(0x3fdccccc) {
-		t.Fatalf("destroy = %d/%p/%#x/%#x", deleted, stored, data.Flags, record.Field76)
+	if deleted != 1 || stored != nil || data.Flags != 1 || record.EffectData1 != uintptr(0x3fdccccc) {
+		t.Fatalf("destroy = %d/%p/%#x/%#x", deleted, stored, data.Flags, record.EffectData1)
 	}
 }

@@ -127,7 +127,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 			collisions[i].Spell = other
 		}
 	}
-	*record = DurSpell{ID: 0xabcd, Spell: 0x66, Level: in.Level, Caster: obj(in.Caster), GlyphAnchor: obj(in.Anchor), GlyphCastMode: in.Flag, Field72: int32(in.Budget), Pos: types.Ptf(11.5, -22.25), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
+	*record = DurSpell{ID: 0xabcd, Spell: 0x66, Level: in.Level, Caster: obj(in.Caster), GlyphAnchor: obj(in.Anchor), GlyphCastMode: in.Flag, EffectData0: int32(in.Budget), CastOrigin: types.Ptf(11.5, -22.25), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
 	head, current := in.Head, 3
 	lookups, attempts := 0, 0
 	coreState := func() map[string]any {
@@ -135,7 +135,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		for i := range positions {
 			positions[i] = [2]uint32{math.Float32bits(objects[i].PosVec.X), math.Float32bits(objects[i].PosVec.Y)}
 		}
-		return map[string]any{"level": record.Level, "caster": index(record.Caster), "anchor": index(record.GlyphAnchor), "flag": record.GlyphCastMode, "budget": uint32(record.Field72), "caches": *caches, "source_positions": positions, "lookups": lookups, "attempts": attempts}
+		return map[string]any{"level": record.Level, "caster": index(record.Caster), "anchor": index(record.GlyphAnchor), "flag": record.GlyphCastMode, "budget": uint32(record.EffectData0), "caches": *caches, "source_positions": positions, "lookups": lookups, "attempts": attempts}
 	}
 	state := func() map[string]any {
 		s := coreState()
@@ -147,7 +147,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		return s
 	}
 	if in.Kind == "create" {
-		rb.allow(unsafe.Pointer(&record.Field72), unsafe.Sizeof(record.Field72))
+		rb.allow(unsafe.Pointer(&record.EffectData0), unsafe.Sizeof(record.EffectData0))
 		for i := 3; i < 46; i++ {
 			o := objects[i]
 			ob[i].allow(unsafe.Pointer(&o.TypeInd), unsafe.Sizeof(o.TypeInd))
@@ -170,7 +170,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 	case "source-pos":
 		ob[0].allow(unsafe.Pointer(&objects[0].PosVec), unsafe.Sizeof(objects[0].PosVec))
 	case "budget":
-		rb.allow(unsafe.Pointer(&record.Field72), unsafe.Sizeof(record.Field72))
+		rb.allow(unsafe.Pointer(&record.EffectData0), unsafe.Sizeof(record.EffectData0))
 	case "level":
 		rb.allow(unsafe.Pointer(&record.Level), unsafe.Sizeof(record.Level))
 	case "next-nil", "next-skip":
@@ -210,7 +210,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		case "source-pos":
 			objects[0].PosVec = types.Ptf(777.25, -888.5)
 		case "budget":
-			record.Field72 = 0x13579bdf
+			record.EffectData0 = 0x13579bdf
 		case "level":
 			record.Level = 0xfffffffe
 		case "create-cache":

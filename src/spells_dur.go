@@ -748,18 +748,18 @@ func ovalShieldRuntime531490() server.SpellOvalShieldRuntime531490 {
 	}
 }
 
-func (sp *spellsDuration) New(spellID spell.ID, u1, u2, u3 *server.Object, sa *server.SpellAcceptArg, lvl int, create, update, destroy unsafe.Pointer, dt uint32) bool {
+func (sp *spellsDuration) New(spellID spell.ID, source, caster, castingObject *server.Object, arg *server.SpellAcceptArg, level int, create, update, destroy unsafe.Pointer, durationFrames uint32) bool {
 	return sp.SpellsDuration.SpellDurationCreate4FEBA0(
 		int32(spellID),
-		u1,
-		u2,
-		u3,
-		sa,
-		int32(lvl),
+		source,
+		caster,
+		castingObject,
+		arg,
+		int32(level),
 		create,
 		update,
 		destroy,
-		dt,
+		durationFrames,
 		server.SpellDurationCreateRuntime4FEBA0{
 			DestroySpell: sp.destroyDurSpell,
 			CallCreate:   sp.callCreate4FEBA0,
@@ -771,27 +771,27 @@ func (sp *spellsDuration) New(spellID spell.ID, u1, u2, u3 *server.Object, sa *s
 }
 
 // SpellDurationCreate4FEBA0 is the legacy C ABI bridge for GAME.EXE
-// 004FEBA0. Pointer arguments remain native-width, while duration is converted
+// 004FEBA0. Pointer arguments remain native-width, while the duration is converted
 // from its signed C dword by bit pattern before the original wrapping frame
 // addition is performed by the server model.
 func (s *Server) SpellDurationCreate4FEBA0(
 	spellID int32,
-	second, third, fourth *server.Object,
+	source, caster, castingObject *server.Object,
 	arg *server.SpellAcceptArg,
 	level int32,
 	create, update, destroy unsafe.Pointer,
-	duration int32,
+	durationFrames int32,
 ) int32 {
 	return spellAcceptBool4FD400(s.spells.duration.New(
 		spell.ID(spellID),
-		second,
-		third,
-		fourth,
+		source,
+		caster,
+		castingObject,
 		arg,
 		int(level),
 		create,
 		update,
 		destroy,
-		uint32(duration),
+		uint32(durationFrames),
 	))
 }

@@ -14,7 +14,7 @@ import (
 func TestSpellsDurationOvalShieldDispatchUsesNativeRecord(t *testing.T) {
 	sp := &spellsDuration{s: &Server{Server: &server.Server{}}}
 	record := &server.DurSpell{}
-	record.Pos.X = math.Float32frombits(0x3fdccccc) // The crash's exact misread pointer bits.
+	record.CastOrigin.X = math.Float32frombits(0x3fdccccc) // The crash's exact misread pointer bits.
 	if got := sp.callCreate4FEBA0(legacy.SpellOvalShieldCreatePointer_531490(), record); got != 1 {
 		t.Fatalf("nil target create = %d, want 1", got)
 	}

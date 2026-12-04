@@ -56,7 +56,7 @@ func TestOvalShieldNextPublicEntryNativeRecordProbe531490(t *testing.T) {
 	for i := range f.Before {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: 67, Level: 3, Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 200), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: 67, Level: 3, CastOrigin: types.Ptf(math.Float32frombits(0x3fdccccc), 200), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
 	if mode == "create-nonplayer" {
 		f.Record.Target = target
 	}

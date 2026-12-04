@@ -49,7 +49,7 @@ func TestUndeadKillerCollide4EBD40NativeLayout(t *testing.T) {
 		{"UndeadKillerCollideData size", unsafe.Sizeof(UndeadKillerCollideData{}), wantDataSize},
 		{"UndeadKillerCollideData.Spell", unsafe.Offsetof(UndeadKillerCollideData{}.Spell), 0},
 		{"DurSpell size", unsafe.Sizeof(DurSpell{}), wantDurSpellSize},
-		{"DurSpell.Field72", unsafe.Offsetof(DurSpell{}.Field72), wantSpellField72},
+		{"DurSpell.Field72", unsafe.Offsetof(DurSpell{}.EffectData0), wantSpellField72},
 		{"DurSpell.Flags88", unsafe.Offsetof(DurSpell{}.StateFlags), wantSpellFlags88},
 	}
 	for _, check := range checks {
@@ -75,7 +75,7 @@ func defaultUndeadKillerNativeDeps4EBD40() undeadKillerCollideNativeDeps4EBD40 {
 }
 
 func TestUndeadKillerCollideNative4EBD40BindsPartialBudgetFields(t *testing.T) {
-	spell := &DurSpell{Field72: 10, StateFlags: 0x12345678}
+	spell := &DurSpell{EffectData0: 10, StateFlags: 0x12345678}
 	data := &UndeadKillerCollideData{Spell: spell}
 	source := &Object{CollideData: unsafe.Pointer(data)}
 	parent := &Object{}
@@ -109,7 +109,7 @@ func TestUndeadKillerCollideNative4EBD40BindsPartialBudgetFields(t *testing.T) {
 			damage != 4 || damageType != object.DamageType(undeadKillerDamageType4EBD40) {
 			t.Fatalf("damage args = %p/%p/%p/%p/%d/%d", fn, gotTarget, gotParent, gotSource, damage, damageType)
 		}
-		spell.Field72 = 777
+		spell.EffectData0 = 777
 		return math.MinInt32
 	}
 	deps.delayedDelete = func(*Object) {
@@ -117,8 +117,8 @@ func TestUndeadKillerCollideNative4EBD40BindsPartialBudgetFields(t *testing.T) {
 	}
 
 	undeadKillerCollideNative4EBD40(source, target, collision, deps)
-	if spell.Field72 != 6 || spell.StateFlags != 0x12345678 {
-		t.Fatalf("spell fields = %d/%#x, want 6/%#x", spell.Field72, spell.StateFlags, uint32(0x12345678))
+	if spell.EffectData0 != 6 || spell.StateFlags != 0x12345678 {
+		t.Fatalf("spell fields = %d/%#x, want 6/%#x", spell.EffectData0, spell.StateFlags, uint32(0x12345678))
 	}
 	if target.HealthData.Cur != 4 || target.HealthData.Max != 99 || target.Damage != unsafe.Pointer(&newDamage) {
 		t.Fatalf("target fields changed unexpectedly: %#v", target)
@@ -132,7 +132,7 @@ func TestUndeadKillerCollideNative4EBD40BindsPartialBudgetFields(t *testing.T) {
 }
 
 func TestUndeadKillerCollideNative4EBD40ConsumedBudgetReloadsAfterDelete(t *testing.T) {
-	spell := &DurSpell{Field72: -3, StateFlags: 0xabcdef01}
+	spell := &DurSpell{EffectData0: -3, StateFlags: 0xabcdef01}
 	data := &UndeadKillerCollideData{Spell: spell}
 	source := &Object{CollideData: unsafe.Pointer(data)}
 	target := &Object{
@@ -152,7 +152,7 @@ func TestUndeadKillerCollideNative4EBD40ConsumedBudgetReloadsAfterDelete(t *test
 		if gotTarget != target || gotSource != source || damage != -3 || damageType != object.DamageType(6) {
 			t.Fatalf("damage args = %p/%p/%d/%d", gotTarget, gotSource, damage, damageType)
 		}
-		spell.Field72 = 20
+		spell.EffectData0 = 20
 		return 0
 	}
 	deps.delayedDelete = func(got *Object) {
@@ -160,12 +160,12 @@ func TestUndeadKillerCollideNative4EBD40ConsumedBudgetReloadsAfterDelete(t *test
 		if got != source {
 			t.Fatalf("deleted = %p, want %p", got, source)
 		}
-		spell.Field72 = math.MaxInt32
+		spell.EffectData0 = math.MaxInt32
 	}
 
 	undeadKillerCollideNative4EBD40(source, target, nil, deps)
-	if spell.Field72 != math.MinInt32+2 {
-		t.Fatalf("remaining = %d, want %d", spell.Field72, int32(math.MinInt32+2))
+	if spell.EffectData0 != math.MinInt32+2 {
+		t.Fatalf("remaining = %d, want %d", spell.EffectData0, int32(math.MinInt32+2))
 	}
 	if spell.StateFlags != 0xabcdef01 {
 		t.Fatalf("flags = %#x, want %#x", spell.StateFlags, uint32(0xabcdef01))
@@ -176,7 +176,7 @@ func TestUndeadKillerCollideNative4EBD40ConsumedBudgetReloadsAfterDelete(t *test
 }
 
 func TestUndeadKillerCollideNative4EBD40NilHealthUsesZeroHP(t *testing.T) {
-	spell := &DurSpell{Field72: 9}
+	spell := &DurSpell{EffectData0: 9}
 	source := &Object{CollideData: unsafe.Pointer(&UndeadKillerCollideData{Spell: spell})}
 	target := &Object{
 		ObjClass:    object.ClassMonster,
@@ -197,8 +197,8 @@ func TestUndeadKillerCollideNative4EBD40NilHealthUsesZeroHP(t *testing.T) {
 		return 0
 	}
 	undeadKillerCollideNative4EBD40(source, target, nil, deps)
-	if !called || spell.Field72 != 9 {
-		t.Fatalf("called/remaining = %v/%d, want true/9", called, spell.Field72)
+	if !called || spell.EffectData0 != 9 {
+		t.Fatalf("called/remaining = %v/%d, want true/9", called, spell.EffectData0)
 	}
 }
 

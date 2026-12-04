@@ -1437,7 +1437,7 @@ func playerEnchantmentReadRuntime41B9C0(cf *cryptfile.CryptFile, unit *server.Ob
 		gameFPS: gameFPS,
 		setShieldHealth: func(unit *server.Object, health uint32) {
 			if record := srv.Spells.Dur.SpellDurationFindActiveTarget4FF2D0(51, unit); record != nil {
-				record.Field72 = int32(health)
+				record.EffectData0 = int32(health)
 			}
 		},
 		stopBerserker: func() {
@@ -1474,7 +1474,7 @@ func playerEnchantName41B9C0(ind server.EnchantID) string {
 
 func playerShieldHealth41B9C0(unit *server.Object) uint32 {
 	if record := unit.Server().Spells.Dur.SpellDurationFindActiveTarget4FF2D0(51, unit); record != nil {
-		return uint32(record.Field72)
+		return uint32(record.EffectData0)
 	}
 	return 100
 }

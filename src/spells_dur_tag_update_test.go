@@ -13,7 +13,7 @@ import (
 func TestSpellsDurationTagUpdateUsesNativeRecord(t *testing.T) {
 	target := &server.Object{ObjFlags: object.Flags(0x20)}
 	record := &server.DurSpell{Target: target}
-	record.Pos.X = 1.725
+	record.CastOrigin.X = 1.725
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatal("expected a target pointer above 4 GiB")
 	}
@@ -29,7 +29,7 @@ func TestSpellsDurationTagUpdateUsesNativeRecord(t *testing.T) {
 func TestSpellsDurationTagCreateAndDestroyUseNativeRecord(t *testing.T) {
 	sp := &spellsDuration{s: &Server{Server: &server.Server{}}}
 	record := &server.DurSpell{}
-	record.Pos.X = 1.725
+	record.CastOrigin.X = 1.725
 	if got := sp.callCreate4FEBA0(legacy.SpellTagCreatePointer_530160(), record); got != 1 {
 		t.Fatalf("invalid tag create returned %d, want 1", got)
 	}

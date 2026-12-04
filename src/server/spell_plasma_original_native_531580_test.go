@@ -171,7 +171,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 				players[i].PlayerInd = in.PlayerIndices[i]
 				wands[i] = WandUseData{Flags: in.Wands[i][0], Charge: uint8(in.Wands[i][1]), MaxCharge: uint8(in.Wands[i][2]), Progress: in.Wands[i][3]}
 			}
-			r := &DurSpell{Caster: obj(in.Caster), Target: obj(in.Target), Field76: uintptr(in.Grace), ExpirationFrame: in.Expiry, StateFlags: in.Flags, Pos: plasmaOriginalPoint531580(in.Position)}
+			r := &DurSpell{Caster: obj(in.Caster), Target: obj(in.Target), EffectData1: uintptr(in.Grace), ExpirationFrame: in.Expiry, StateFlags: in.Flags, CastOrigin: plasmaOriginalPoint531580(in.Position)}
 			weapon, ray := obj(in.Weapon), obj(in.Ray)
 			fps, frame, caches := in.FPS, in.Frame, in.Caches
 			selected, nearest := obj(in.Selected), math.Float32frombits(in.Nearest)
@@ -200,7 +200,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 			storeScratch()
 			snapshot := func() plasmaOriginalState531580 {
 				loadScratch()
-				s := plasmaOriginalState531580{Caster: idx(r.Caster), Target: idx(r.Target), Weapon: idx(weapon), Ray: idx(ray), Grace: uint32(r.Field76), Expiry: r.ExpirationFrame, Flags: r.StateFlags, Position: plasmaOriginalBits531580(r.Pos), FPS: fps, Frame: frame, Caches: caches, Selected: idx(selected), Nearest: math.Float32bits(nearest)}
+				s := plasmaOriginalState531580{Caster: idx(r.Caster), Target: idx(r.Target), Weapon: idx(weapon), Ray: idx(ray), Grace: uint32(r.EffectData1), Expiry: r.ExpirationFrame, Flags: r.StateFlags, Position: plasmaOriginalBits531580(r.CastOrigin), FPS: fps, Frame: frame, Caches: caches, Selected: idx(selected), Nearest: math.Float32bits(nearest)}
 				for i := range objs {
 					o, d, w := &objs[i], &updates[i], &wands[i]
 					s.Types[i] = o.TypeInd
@@ -253,15 +253,15 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 				case "ray-nil":
 					ray = nil
 				case "grace":
-					r.Field76 = 2
+					r.EffectData1 = 2
 				case "grace-zero":
-					r.Field76 = 0
+					r.EffectData1 = 0
 				case "expiry":
 					r.ExpirationFrame = 0x13579bdf
 				case "record-flags":
 					r.StateFlags ^= 0x20
 				case "record-position":
-					r.Pos = types.Ptf(99.25, -88.5)
+					r.CastOrigin = types.Ptf(99.25, -88.5)
 				case "fps":
 					fps = 60
 				case "frame":

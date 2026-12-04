@@ -11,8 +11,8 @@ import (
 
 func TestSummonPayload500DA0PreservesPackedBytesOnNativeRecord(t *testing.T) {
 	record := &DurSpell{
-		Field76: ^uintptr(0),
-		Field84: 0xabcd0000,
+		EffectData1: ^uintptr(0),
+		EffectData3: 0xabcd0000,
 	}
 	payload := summonPayload500DA0{
 		typeID: 0xbeef,
@@ -45,19 +45,19 @@ func TestSummonPayload500DA0PreservesPackedBytesOnNativeRecord(t *testing.T) {
 	if got := summonPayloadComplete500DA0(record); got != payload.complete {
 		t.Fatalf("complete = %#x, want %#x", got, payload.complete)
 	}
-	if unsafe.Sizeof(uintptr(0)) == 8 && uint64(record.Field76)>>32 != 0 {
-		t.Fatalf("Field76 retained stale native high bits: %#x", record.Field76)
+	if unsafe.Sizeof(uintptr(0)) == 8 && uint64(record.EffectData1)>>32 != 0 {
+		t.Fatalf("Field76 retained stale native high bits: %#x", record.EffectData1)
 	}
-	if got := record.Field84 >> 16; got != 0xabcd {
+	if got := record.EffectData3 >> 16; got != 0xabcd {
 		t.Fatalf("Field84 high half = %#x, want preserved 0xabcd", got)
 	}
 
-	before := record.Field84
+	before := record.EffectData3
 	storeSummonPayloadComplete500DA0(record, 1)
 	if got := summonPayloadComplete500DA0(record); got != 1 {
 		t.Fatalf("stored complete = %d, want 1", got)
 	}
-	if got, want := record.Field84&^uint32(0xff00), before&^uint32(0xff00); got != want {
+	if got, want := record.EffectData3&^uint32(0xff00), before&^uint32(0xff00); got != want {
 		t.Fatalf("complete store changed adjacent bits: got %#x, want %#x", got, want)
 	}
 }

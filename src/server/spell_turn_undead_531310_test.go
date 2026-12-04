@@ -25,7 +25,7 @@ func TestSpellTurnUndeadCreate531310NativePointersAndProjectiles(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			var createType uint32
 			record := &DurSpell{Level: 2, Caster: tc.caster, GlyphCastMode: tc.flag, GlyphAnchor: anchor,
-				Pos: types.Pointf{X: math.Float32frombits(0x3fdccccc)}}
+				CastOrigin: types.Pointf{X: math.Float32frombits(0x3fdccccc)}}
 			var objects []*Object
 			var events []string
 			runtime := SpellTurnUndeadRuntime531310{
@@ -63,8 +63,8 @@ func TestSpellTurnUndeadCreate531310NativePointersAndProjectiles(t *testing.T) {
 			if got := SpellTurnUndeadCreate531310(record, runtime); got != 0 {
 				t.Fatalf("create = %d, want 0", got)
 			}
-			if record.Field72 != 2 || len(objects) != 43 || len(events) != 44 || events[43] != "fx" {
-				t.Fatalf("budget/objects/events = %d/%d/%v", record.Field72, len(objects), events)
+			if record.EffectData0 != 2 || len(objects) != 43 || len(events) != 44 || events[43] != "fx" {
+				t.Fatalf("budget/objects/events = %d/%d/%v", record.EffectData0, len(objects), events)
 			}
 			for i, obj := range objects {
 				dir := Dir16(i * 6)
@@ -110,8 +110,8 @@ func TestSpellTurnUndeadCreate531310MissingObjectsAndSource(t *testing.T) {
 			if got := SpellTurnUndeadCreate531310(record, runtime); got != tc.want {
 				t.Fatalf("create = %d, want %d", got, tc.want)
 			}
-			if len(indices) != 1 || indices[0] != tc.level-1 || record.Field72 != 9 {
-				t.Fatalf("budget/index = %d/%v", record.Field72, indices)
+			if len(indices) != 1 || indices[0] != tc.level-1 || record.EffectData0 != 9 {
+				t.Fatalf("budget/index = %d/%v", record.EffectData0, indices)
 			}
 			if tc.caster == nil && (newCount != 0 || fxCount != 0) {
 				t.Fatalf("missing source created %d objects and %d FX", newCount, fxCount)
@@ -124,8 +124,8 @@ func TestSpellTurnUndeadCreate531310MissingObjectsAndSource(t *testing.T) {
 }
 
 func TestSpellTurnUndeadUpdate531410NoOp(t *testing.T) {
-	record := &DurSpell{Field72: 15, StateFlags: 1}
-	if got := SpellTurnUndeadUpdate531410(record); got != 0 || record.Field72 != 15 || record.StateFlags != 1 {
+	record := &DurSpell{EffectData0: 15, StateFlags: 1}
+	if got := SpellTurnUndeadUpdate531410(record); got != 0 || record.EffectData0 != 15 || record.StateFlags != 1 {
 		t.Fatalf("update = %d, record = %+v", got, record)
 	}
 }

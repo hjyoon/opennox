@@ -29,7 +29,7 @@ func TestPlayerTargetObservationCopiesLiveRecordsWithoutMutation(t *testing.T) {
 	player := server.Object{ObjClass: object.ClassPlayer, ScriptIDVal: 1000000001,
 		PosVec: types.Ptf(902, 1065), HealthData: &hp, PoisonLevel: 3, UpdateData: unsafe.Pointer(&ud)}
 	sd := server.DurSpell{ID: 7, Spell: uint32(spell.SPELL_CHARM), Level: 2, Caster: &player,
-		Target: &monster, GlyphCastMode: 5, Pos: types.Ptf(930, 1150), AimPos: types.Ptf(928, 1148),
+		Target: &monster, GlyphCastMode: 5, CastOrigin: types.Ptf(930, 1150), AimPos: types.Ptf(928, 1148),
 		StartFrame: 100, InitializationMarker: 105, ExpirationFrame: 190}
 	playerBefore, udBefore, plBefore, hpBefore := player, ud, pl, hp
 	monsterBefore, monsterHPBefore, weaponBefore, sdBefore := monster, monsterHP, weapon, sd

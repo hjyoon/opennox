@@ -75,7 +75,7 @@ type greaterHealUpdateHooks52F2E0[Record, Object comparable] struct {
 }
 
 // spellGreaterHealUpdate52F2E0 follows GAME.EXE 0052F2E0's live caster and
-// target reads. The health fraction is a float32 bit pattern in Field72.
+// target reads. The health fraction is a float32 bit pattern in EffectData0.
 func spellGreaterHealUpdate52F2E0[Record, Object comparable](record Record, h greaterHealUpdateHooks52F2E0[Record, Object]) int32 {
 	var nilObject Object
 	target := h.loadTarget(record)

@@ -11,36 +11,42 @@ import (
 
 // DurSpell is the native counterpart of the 120-byte GAME.EXE duration record.
 // Pointer fields use native width. Offsets refer to the PE32 record.
+//
+// EffectData0 through EffectData3 form the spell-specific storage at PE32
+// offsets 0x48 through 0x57. Firewalk stores two points there, Summon packs
+// its effect payload across all four words, and ray spells store state such
+// as fractional damage or a facing countdown. The native effect tables
+// carry the full-width pointers formerly stored in this area.
 type DurSpell struct {
-	ID                   uint16         // 0, 0
-	_                    uint16         // 0, 2
-	Spell                uint32         // 1, 4
-	Level                uint32         // 2, 8
+	ID                   uint16         // PE32 offset 0x00. Sequence number assigned by the duration allocator.
+	_                    uint16         // PE32 offset 0x02. Alignment before Spell.
+	Spell                uint32         // PE32 offset 0x04. Spell ID.
+	Level                uint32         // PE32 offset 0x08. Spell power level.
 	Source               *Object        // PE32 offset 0x0C.
 	Caster               *Object        // PE32 offset 0x10.
 	GlyphCastMode        uint32         // PE32 offset 0x14.
 	GlyphAnchor          *Object        // PE32 offset 0x18.
-	Pos                  types.Pointf   // 7, 28
-	Field36              uint32         // 9, 36
-	Field40              uint32         // 10, 40
-	Field44              uint32         // 11, 44
+	CastOrigin           types.Pointf   // PE32 offset 0x1C. Caster or Glyph position sampled at creation.
+	PlasmaRayTargetPE32  uint32         // PE32 offset 0x24. Original active Plasma ray target at 00531775. Native targets live in the ray table.
+	Reserved28           uint32         // PE32 offset 0x28. Preserved word before the effect target.
+	Reserved2C           uint32         // PE32 offset 0x2C. Preserved word before the effect target.
 	Target               *Object        // PE32 offset 0x30.
 	AimPos               types.Pointf   // PE32 offset 0x34. Position passed in the spell acceptance argument.
 	StartFrame           uint32         // PE32 offset 0x3C. Frame sampled when the duration record starts.
 	InitializationMarker uint32         // PE32 offset 0x40. Initially a frame sample. Firewalk increments it after recording its first position.
 	ExpirationFrame      uint32         // PE32 offset 0x44. Expiry check is disabled when this equals StartFrame.
-	Field72              int32          // 18, 72
-	Field76              uintptr        // 19, 76
-	Field80              uint32         // 20, 80
-	Field84              uint32         // 21, 84
+	EffectData0          int32          // PE32 offset 0x48. Shared effect data, including Shield health at 0052F644 and the start of the packed Summon payload.
+	EffectData1          uintptr        // PE32 offset 0x4C. Shared effect data, including the Plasma facing countdown at 0053169E.
+	EffectData2          uint32         // PE32 offset 0x50. Shared effect data, including the Mana Bomb caster mass snapshot at 0053105D.
+	EffectData3          uint32         // PE32 offset 0x54. Shared effect data, including the Mana Bomb detonation marker at 00531222.
 	StateFlags           uint32         // PE32 offset 0x58. The low byte holds lifecycle and spell-specific flags.
-	Create               unsafe.Pointer // 23, 92
-	Update               unsafe.Pointer // 24, 96
-	Destroy              unsafe.Pointer // 25, 100
+	Create               unsafe.Pointer // PE32 offset 0x5C. Creation callback.
+	Update               unsafe.Pointer // PE32 offset 0x60. Per-frame callback.
+	Destroy              unsafe.Pointer // PE32 offset 0x64. Cleanup callback.
 	PreviousRayHead      *DurSpell      // PE32 offset 0x68.
 	CurrentRayHead       *DurSpell      // PE32 offset 0x6C.
-	Prev                 *DurSpell      // 28, 112
-	Next                 *DurSpell      // 29, 116
+	Prev                 *DurSpell      // PE32 offset 0x70. Previous record.
+	Next                 *DurSpell      // PE32 offset 0x74. Next record.
 }
 
 func (sp *DurSpell) C() unsafe.Pointer {

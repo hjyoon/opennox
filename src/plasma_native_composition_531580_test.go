@@ -164,7 +164,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 	previous.PosVec = types.Ptf(220, 200)
 	wand.ObjSubClass = 0x4000000
 	wand.UseData.Ptr = unsafe.Pointer(data)
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_PLASMA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Pos: source.PosVec, ExpirationFrame: 0x87654321, StateFlags: 0x77556601, Field76: 99}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_PLASMA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, CastOrigin: source.PosVec, ExpirationFrame: 0x87654321, StateFlags: 0x77556601, EffectData1: 99}
 	type sent struct {
 		packet                              []byte
 		recipient, remove, sequence, result int
@@ -193,7 +193,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 	if got := ccall.CallIntPtr(legacy.SpellPlasmaCreatePointer_531580(), r.C()); got != wantCreate {
 		t.Fatalf("actual C create=%d", got)
 	}
-	if r.Target != nil || r.Field76 != 0 || r.Field72 != 0 {
+	if r.Target != nil || r.EffectData1 != 0 || r.EffectData0 != 0 {
 		t.Fatal("create record initialization")
 	}
 	if mode == "player-no-weapon" || mode == "monster-moved" {
@@ -223,7 +223,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 		}
 	case "grace-expiry":
 		target.PosVec = types.Ptf(0, 200)
-		r.Field76 = 1
+		r.EffectData1 = 1
 		rt.StoreRayTarget(r, target)
 		if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(source.PosVec, int16(source.Direction1), target.PosVec)&2 == 0 {
 			t.Fatal("production facing grace prerequisite")
@@ -232,7 +232,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 		r.Target = nil
 		rt.StoreRayTarget(r, previous)
 	case "monster-moved":
-		r.Pos.X -= 10
+		r.CastOrigin.X -= 10
 	case "cancel-flag":
 		r.StateFlags |= 0x20
 	}

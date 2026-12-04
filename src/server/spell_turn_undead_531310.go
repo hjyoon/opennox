@@ -25,7 +25,7 @@ type SpellTurnUndeadRuntime531310 struct {
 //
 //go:noinline
 func SpellTurnUndeadCreate531310(record *DurSpell, runtime SpellTurnUndeadRuntime531310) int32 {
-	record.Field72 = playerReadValuesRound4EEDC0(shapeBoxSpill428270(runtime.KillPoints(record.Level - 1)))
+	record.EffectData0 = playerReadValuesRound4EEDC0(shapeBoxSpill428270(runtime.KillPoints(record.Level - 1)))
 	if *runtime.CreateType == 0 {
 		*runtime.CreateType = uint32(runtime.TypeInd("UndeadKiller"))
 	}

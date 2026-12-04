@@ -14,7 +14,7 @@ import (
 func TestSpellsDurationGreaterHealDispatchAvoidsPE32TargetOffset(t *testing.T) {
 	sp := &spellsDuration{s: &Server{Server: &server.Server{}}}
 	record := &server.DurSpell{}
-	record.Pos.X = math.Float32frombits(0x3fdccccc)
+	record.CastOrigin.X = math.Float32frombits(0x3fdccccc)
 	if got := sp.callCreate4FEBA0(legacy.SpellGreaterHealCreatePointer_52F220(), record); got != 1 {
 		t.Fatalf("nil caster create = %d", got)
 	}

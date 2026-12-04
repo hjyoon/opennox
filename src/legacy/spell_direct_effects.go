@@ -33,7 +33,7 @@ func shieldCreateNative52F5A0(sp *server.DurSpell, deps shieldNativeDeps52F5A0) 
 	duration := shieldRoundNative52F5A0(deps.balance("ShieldDuration", level-1))
 	deps.apply(target, 26, int16(duration), byte(sp.Level))
 	sp.ExpirationFrame = uint32(duration) + deps.frame()
-	sp.Field72 = shieldRoundNative52F5A0(deps.balance("ShieldHealth", level-1))
+	sp.EffectData0 = shieldRoundNative52F5A0(deps.balance("ShieldHealth", level-1))
 	return 0
 }
 

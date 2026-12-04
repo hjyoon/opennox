@@ -86,7 +86,7 @@ func TestGreaterHealPublicCCreateGlyphNative52F220(t *testing.T) {
 		f.Before[i] = byte(0x51 + i)
 		f.After[i] = byte(0xe7 - i)
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_GREATER_HEAL), Level: 3, GlyphCastMode: 1, Pos: types.Ptf(100, 200), AimPos: target.PosVec, ExpirationFrame: 0x87654321, Field76: 0x55aa, StateFlags: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_GREATER_HEAL), Level: 3, GlyphCastMode: 1, CastOrigin: types.Ptf(100, 200), AimPos: target.PosVec, ExpirationFrame: 0x87654321, EffectData1: 0x55aa, StateFlags: 0x77556601}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(f.Record.C()) <= 0xffffffff || uintptr(target.CObj()) <= 0xffffffff) {
 		t.Fatal("native C-owned glyph links must exceed4GiB")
 	}

@@ -9,7 +9,7 @@ import (
 
 // SpellManaBombRuntime530F90 owns effects outside the duration record. The
 // charge visual is kept in a native-pointer sidecar instead of the PE32 dword
-// at Field76, which also holds non-pointer data for other spells.
+// at EffectData1, which other spells use for counters or coordinates.
 type SpellManaBombRuntime530F90 struct {
 	LoadTypeID     func() uint32
 	StoreTypeID    func(uint32)
@@ -44,12 +44,12 @@ func SpellManaBombCreate530F90(record *DurSpell, runtime SpellManaBombRuntime530
 	if runtime.LoadTypeID != nil && runtime.LoadTypeID() == 0 {
 		runtime.StoreTypeID(runtime.NameID("ManaBombCharge"))
 	}
-	record.Field72 = playerReadValuesRound4EEDC0(runtime.BalanceLevel("ManaBombInitPower", record.Level-1))
-	record.Field76 = 0
+	record.EffectData0 = playerReadValuesRound4EEDC0(runtime.BalanceLevel("ManaBombInitPower", record.Level-1))
+	record.EffectData1 = 0
 	if runtime.StoreCharge != nil {
 		runtime.StoreCharge(record, nil)
 	}
-	record.Field84 = 0
+	record.EffectData3 = 0
 	caster := record.Caster
 	if caster != nil && uint8(caster.ObjClass)&4 == 0 || record.GlyphCastMode != 0 {
 		duration := playerReadValuesRound4EEDC0(runtime.Balance("ManaBombGlyphDuration"))
@@ -59,7 +59,7 @@ func SpellManaBombCreate530F90(record *DurSpell, runtime SpellManaBombRuntime530
 			duration := int16(10 * runtime.TickRate())
 			runtime.ApplyBuff(record.Caster, buff, duration, 5)
 		}
-		record.Field80 = math.Float32bits(record.Caster.Mass)
+		record.EffectData2 = math.Float32bits(record.Caster.Mass)
 		record.Caster.Mass = math.Float32frombits(1203982323)
 		record.Caster.VelVec = types.Pointf{}
 		record.Caster.ForceVec = types.Pointf{}
@@ -72,7 +72,7 @@ func SpellManaBombCreate530F90(record *DurSpell, runtime SpellManaBombRuntime530
 		charge = runtime.NewObject("ManaBombCharge")
 	}
 	if charge != nil {
-		runtime.CreateAt(charge, nil, record.Pos)
+		runtime.CreateAt(charge, nil, record.CastOrigin)
 		runtime.StoreCharge(record, charge)
 	}
 	return 0
@@ -104,9 +104,9 @@ func SpellManaBombUpdate5310C0(record *DurSpell, runtime SpellManaBombRuntime530
 			runtime.StoreCharge(record, nil)
 		}
 	}
-	power := record.Field72
+	power := record.EffectData0
 	if explode {
-		position := record.Pos
+		position := record.CastOrigin
 		if record.GlyphCastMode == 0 {
 			if record.Caster == nil {
 				return 1
@@ -124,10 +124,10 @@ func SpellManaBombUpdate5310C0(record *DurSpell, runtime SpellManaBombRuntime530
 		runtime.PointFX(netmsg.Op(129), position)
 		runtime.PointFX(netmsg.Op(154), position)
 		runtime.Audio(record.Caster)
-		record.Field84 = 1
+		record.EffectData3 = 1
 		return 1
 	}
-	record.Field72 = power + playerReadValuesRound4EEDC0(runtime.BalanceLevel("ManaBombDeltaPower", record.Level-1))
+	record.EffectData0 = power + playerReadValuesRound4EEDC0(runtime.BalanceLevel("ManaBombDeltaPower", record.Level-1))
 	if caster = record.Caster; record.GlyphCastMode == 0 && caster != nil && uint8(caster.ObjClass)&4 != 0 {
 		runtime.ManaSub(record.Caster, int32(record.Level))
 	}
@@ -147,9 +147,9 @@ func SpellManaBombDestroy531290(record *DurSpell, runtime SpellManaBombRuntime53
 		for _, buff := range [...]EnchantID{5, 14, 29} {
 			runtime.BuffOff(record.Caster, buff)
 		}
-		record.Caster.Mass = math.Float32frombits(record.Field80)
+		record.Caster.Mass = math.Float32frombits(record.EffectData2)
 	}
-	if record.Field84 == 0 {
-		runtime.PointFX(netmsg.Op(163), record.Pos)
+	if record.EffectData3 == 0 {
+		runtime.PointFX(netmsg.Op(163), record.CastOrigin)
 	}
 }

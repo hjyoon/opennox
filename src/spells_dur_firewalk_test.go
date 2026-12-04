@@ -13,7 +13,7 @@ import (
 func TestSpellsDurationFirewalkDispatchAvoidsPE32TargetOffset(t *testing.T) {
 	sp := &spellsDuration{s: &Server{Server: &server.Server{}}}
 	record := &server.DurSpell{}
-	record.Pos.X = math.Float32frombits(0x3fdccccc)
+	record.CastOrigin.X = math.Float32frombits(0x3fdccccc)
 	if got := sp.callUpdate4FEEF0(legacy.SpellFirewalkUpdatePointer_52ED40(), record); got != 1 {
 		t.Fatalf("nil target update = %d", got)
 	}

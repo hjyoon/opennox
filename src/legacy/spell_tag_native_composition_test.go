@@ -84,7 +84,7 @@ func TestSpellTagNativeCRealMinimapAndPacket530160(t *testing.T) {
 	caster := tagNativeCompositionAlloc530160(t, server.Object{TypeInd: 713, ObjClass: object.ClassPlayer})
 	ud := tagNativeCompositionAlloc530160(t, server.PlayerUpdateData{Player: info})
 	caster.UpdateData = unsafe.Pointer(ud)
-	record := tagNativeCompositionAlloc530160(t, server.DurSpell{ID: 0xabcd, Spell: 116, Level: 19, Caster: caster, Field36: 0x13579bdf, StateFlags: 0x77556601})
+	record := tagNativeCompositionAlloc530160(t, server.DurSpell{ID: 0xabcd, Spell: 116, Level: 19, Caster: caster, PlasmaRayTargetPE32: 0x13579bdf, StateFlags: 0x77556601})
 	type sent struct {
 		index            int
 		packet           []byte

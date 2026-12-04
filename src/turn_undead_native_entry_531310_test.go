@@ -68,7 +68,7 @@ func TestTurnUndeadNextPublicEntryNativeRecordProbe531310(t *testing.T) {
 	for i := range f.Before {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: 0x66, Level: 3, Source: source, Caster: source, GlyphAnchor: source, Target: source, Field72: 0x55aa, Pos: types.Ptf(100, 200), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: 0x66, Level: 3, Source: source, Caster: source, GlyphAnchor: source, Target: source, EffectData0: 0x55aa, CastOrigin: types.Ptf(100, 200), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
 	if !s.Objs.InitHigh(8) {
 		t.Fatal("native allocator initialization")
 	}
@@ -100,7 +100,7 @@ func TestTurnUndeadNextPublicEntryNativeRecordProbe531310(t *testing.T) {
 		if want != 0 {
 			t.Fatalf("ordinary native create=%d", want)
 		}
-		t.Logf("native TurnUndead create record=%p source=%p expected-return=%d expected-budget=%d", &f.Record, source, want, expected.Record.Field72)
+		t.Logf("native TurnUndead create record=%p source=%p expected-return=%d expected-budget=%d", &f.Record, source, want, expected.Record.EffectData0)
 		if got := ccall.CallIntPtr(callback, f.Record.C()); got != int(want) {
 			t.Fatalf("public C return=%d ordinary=%d", got, want)
 		}

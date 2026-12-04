@@ -7,7 +7,7 @@ import (
 )
 
 // SpellPlasmaRuntime531580 binds the original Plasma callbacks to game
-// services. Field72 and Field36 were PE32 pointers, not integer values: the
+// services. EffectData0 and PlasmaRayTargetPE32 held PE32 pointers. The
 // weapon and previous ray target therefore live in native-width sidecars.
 type SpellPlasmaRuntime531580 struct {
 	HecubahType, HecubahOrbType *uint32
@@ -45,11 +45,11 @@ type SpellPlasmaSelection531920 struct {
 // SpellPlasmaCreate531580 restores GAME.EXE 00531580 without reading native
 // objects through the old +8/+748 offsets or narrowing the equipped weapon.
 func SpellPlasmaCreate531580(record *DurSpell, rt SpellPlasmaRuntime531580) int32 {
-	record.Field72 = 0
+	record.EffectData0 = 0
 	rt.StoreWeapon(record, nil)
-	record.Field76 = 0
+	record.EffectData1 = 0
 	record.Target = nil
-	rt.PointFX(131, record.Pos)
+	rt.PointFX(131, record.CastOrigin)
 	// The point-effect callback precedes the caster and equipment reads.
 	caster := record.Caster
 	if caster == nil || uint8(caster.ObjClass)&4 == 0 {
@@ -125,7 +125,7 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 	}
 	caster := record.Caster
 	if caster == nil || uint8(record.StateFlags)&0x20 != 0 ||
-		uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.Pos) != 0 {
+		uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.CastOrigin) != 0 {
 		return 1
 	}
 	if target := record.Target; target != nil {
@@ -133,11 +133,11 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 			record.Target = nil
 		} else {
 			if rt.Facing(record.Caster, target)&2 != 0 {
-				if uint32(record.Field76) == 0 {
-					record.Field76 = uintptr(3 * rt.TickRate())
+				if uint32(record.EffectData1) == 0 {
+					record.EffectData1 = uintptr(3 * rt.TickRate())
 				}
 			} else {
-				record.Field76 = 0
+				record.EffectData1 = 0
 			}
 			// The original range is collision-surface distance, not centers.
 			if rt.Distance(record.Target, record.Caster) > 400 ||
@@ -164,11 +164,11 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 			plasmaClosest531920(record.Caster, rt)
 		}
 		record.Target = rt.Selection.Target
-		record.Field76 = 0
+		record.EffectData1 = 0
 	}
-	if grace := uint32(record.Field76); grace != 0 {
+	if grace := uint32(record.EffectData1); grace != 0 {
 		grace--
-		record.Field76 = uintptr(grace)
+		record.EffectData1 = uintptr(grace)
 		if grace == 0 {
 			record.Target = nil
 		}
@@ -202,7 +202,7 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 		rt.Audio(98, record.Caster)
 		rt.Audio(98, record.Target)
 	}
-	if uint32(record.Field76) == 0 {
+	if uint32(record.EffectData1) == 0 {
 		searchTime := plasmaBalanceRuntime531600("PlasmaSearchTime", rt)
 		record.ExpirationFrame = rt.Frame() + uint32(searchTime)
 	}

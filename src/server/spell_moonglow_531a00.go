@@ -3,7 +3,7 @@ package server
 import "github.com/opennox/libs/types"
 
 // SpellMoonglowRuntime531A00 supplies the effects owned by the outer runtime.
-// Visual objects are kept outside DurSpell.Field72: that PE32 dword cannot
+// Visual objects are kept outside DurSpell.EffectData0. That PE32 dword cannot
 // hold an object pointer on a 64-bit host.
 type SpellMoonglowRuntime531A00 struct {
 	EnchantmentDuration func() float64

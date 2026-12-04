@@ -188,7 +188,7 @@ func TestChannelLifePublicCNativeComposition52F460(t *testing.T) {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
 	r := &f.Record
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_CHANNEL_LIFE), Level: c.Level, Source: target, Caster: caster, GlyphCastMode: c.Mode, GlyphAnchor: caster, Target: target, Pos: types.Ptf(300, 300), AimPos: types.Ptf(310, 310), StartFrame: 140, InitializationMarker: 141, ExpirationFrame: 0x87654321, Field72: int32(c.Fraction), Field76: 0x55aa, StateFlags: 0x77556601}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_CHANNEL_LIFE), Level: c.Level, Source: target, Caster: caster, GlyphCastMode: c.Mode, GlyphAnchor: caster, Target: target, CastOrigin: types.Ptf(300, 300), AimPos: types.Ptf(310, 310), StartFrame: 140, InitializationMarker: 141, ExpirationFrame: 0x87654321, EffectData0: int32(c.Fraction), EffectData1: 0x55aa, StateFlags: 0x77556601}
 	if c.TargetNil {
 		r.Target = nil
 	}
@@ -196,7 +196,7 @@ func TestChannelLifePublicCNativeComposition52F460(t *testing.T) {
 		r.Caster = nil
 	}
 	if c.Moved {
-		r.Pos.X = 320
+		r.CastOrigin.X = 320
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(r.C()) <= 0xffffffff || uintptr(caster.CObj()) <= 0xffffffff || uintptr(target.CObj()) <= 0xffffffff || uintptr(unsafe.Pointer(tu)) <= 0xffffffff) {
 		t.Fatal("native C-owned ChannelLife links must exceed4GiB")
@@ -205,7 +205,7 @@ func TestChannelLifePublicCNativeComposition52F460(t *testing.T) {
 	expectedCasterHP, expectedTargetHP, expectedMana := ch.Cur, th.Cur, tu.ManaCur
 	for tick, step := range c.Steps {
 		expected := *f
-		expected.Record.Field72 = int32(step.Fraction)
+		expected.Record.EffectData0 = int32(step.Fraction)
 		oldMana := expectedMana
 		added := false
 		for _, event := range step.Services {
@@ -240,5 +240,5 @@ func TestChannelLifePublicCNativeComposition52F460(t *testing.T) {
 	if ch.Max != 50000 || th.Max != 50000 || caster.HealthData != ch || target.HealthData != th || caster.UpdateData != unsafe.Pointer(cu) || target.UpdateData != unsafe.Pointer(tu) || cu.Player != ci || tu.Player != ti {
 		t.Fatal("native actor/health/player links changed")
 	}
-	t.Logf("original case=%s public C record=%p caster=%p target=%p ticks=%d casterHP=%d targetHP=%d mana=%d fraction=%#x; production balance/mana/HP/protection and duration canaries verified", mode, r, caster, target, len(c.Steps), ch.Cur, th.Cur, tu.ManaCur, uint32(r.Field72))
+	t.Logf("original case=%s public C record=%p caster=%p target=%p ticks=%d casterHP=%d targetHP=%d mana=%d fraction=%#x; production balance/mana/HP/protection and duration canaries verified", mode, r, caster, target, len(c.Steps), ch.Cur, th.Cur, tu.ManaCur, uint32(r.EffectData0))
 }

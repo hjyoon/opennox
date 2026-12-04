@@ -28,43 +28,43 @@ type SummonRuntime500DA0 struct {
 func storeSummonPayload500DA0(record *DurSpell, payload summonPayload500DA0) {
 	x := math.Float32bits(payload.position.X)
 	y := math.Float32bits(payload.position.Y)
-	record.Field72 = int32(uint32(payload.typeID) | x<<16)
-	record.Field76 = uintptr(x>>16 | y<<16)
-	record.Field80 = y>>16 |
+	record.EffectData0 = int32(uint32(payload.typeID) | x<<16)
+	record.EffectData1 = uintptr(x>>16 | y<<16)
+	record.EffectData2 = y>>16 |
 		uint32(payload.direction)<<16 |
 		uint32(byte(payload.effectID))<<24
-	record.Field84 = record.Field84&0xffff0000 |
+	record.EffectData3 = record.EffectData3&0xffff0000 |
 		uint32(payload.effectID>>8) |
 		uint32(payload.complete)<<8
 }
 
 func summonPayloadTypeID500DA0(record *DurSpell) uint16 {
-	return uint16(record.Field72)
+	return uint16(record.EffectData0)
 }
 
 func summonPayloadPosition500DA0(record *DurSpell) types.Pointf {
-	word72 := uint32(record.Field72)
-	word76 := uint32(record.Field76)
+	typeAndX := uint32(record.EffectData0)
+	positionMiddle := uint32(record.EffectData1)
 	return types.Pointf{
-		X: math.Float32frombits(word72>>16 | word76<<16),
-		Y: math.Float32frombits(word76>>16 | record.Field80<<16),
+		X: math.Float32frombits(typeAndX>>16 | positionMiddle<<16),
+		Y: math.Float32frombits(positionMiddle>>16 | record.EffectData2<<16),
 	}
 }
 
 func summonPayloadDirection500DA0(record *DurSpell) byte {
-	return byte(record.Field80 >> 16)
+	return byte(record.EffectData2 >> 16)
 }
 
 func summonPayloadEffectID500DA0(record *DurSpell) uint16 {
-	return uint16(record.Field80>>24) | uint16(byte(record.Field84))<<8
+	return uint16(record.EffectData2>>24) | uint16(byte(record.EffectData3))<<8
 }
 
 func summonPayloadComplete500DA0(record *DurSpell) byte {
-	return byte(record.Field84 >> 8)
+	return byte(record.EffectData3 >> 8)
 }
 
 func storeSummonPayloadComplete500DA0(record *DurSpell, complete byte) {
-	record.Field84 = record.Field84&^0xff00 | uint32(complete)<<8
+	record.EffectData3 = record.EffectData3&^0xff00 | uint32(complete)<<8
 }
 
 func (s *Server) summonPlacement500F40(

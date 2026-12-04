@@ -23,7 +23,7 @@ type channelLifeHooks52F460[Record, Object comparable] struct {
 
 // spellChannelLifeUpdate52F460 follows GAME.EXE 0052F460's live read order.
 // Target and caster are reloaded after calls that can mutate the record. The
-// float accumulator is stored in Field72's bit pattern by the native adapter.
+// float accumulator is stored in the bit pattern of EffectData0 by the native adapter.
 func spellChannelLifeUpdate52F460[Record, Object comparable](
 	record Record, h channelLifeHooks52F460[Record, Object],
 ) int32 {

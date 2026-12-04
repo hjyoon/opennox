@@ -23,7 +23,7 @@ type SpellFirewalkRuntime52ED40 struct {
 }
 
 // SpellFirewalkUpdate52ED40 binds the duration callback to native Go fields.
-// Field72/76/80/84 retain the original four float32 bit patterns.
+// EffectData0 through EffectData3 retain the four original float32 bit patterns.
 //
 //go:noinline
 func (s *Server) SpellFirewalkUpdate52ED40(record *DurSpell, runtime SpellFirewalkRuntime52ED40) int32 {
@@ -39,23 +39,23 @@ func (s *Server) SpellFirewalkUpdate52ED40(record *DurSpell, runtime SpellFirewa
 		loadRadius:   func(target *Object) float32 { return target.Shape.Circle.R },
 		loadPrevious: func(record *DurSpell) types.Pointf {
 			return types.Pointf{
-				X: math.Float32frombits(uint32(record.Field72)),
-				Y: math.Float32frombits(uint32(record.Field76)),
+				X: math.Float32frombits(uint32(record.EffectData0)),
+				Y: math.Float32frombits(uint32(record.EffectData1)),
 			}
 		},
 		storePrevious: func(record *DurSpell, position types.Pointf) {
-			record.Field72 = int32(math.Float32bits(position.X))
-			record.Field76 = uintptr(math.Float32bits(position.Y))
+			record.EffectData0 = int32(math.Float32bits(position.X))
+			record.EffectData1 = uintptr(math.Float32bits(position.Y))
 		},
 		loadAnchor: func(record *DurSpell) types.Pointf {
 			return types.Pointf{
-				X: math.Float32frombits(record.Field80),
-				Y: math.Float32frombits(record.Field84),
+				X: math.Float32frombits(record.EffectData2),
+				Y: math.Float32frombits(record.EffectData3),
 			}
 		},
 		storeAnchor: func(record *DurSpell, position types.Pointf) {
-			record.Field80 = math.Float32bits(position.X)
-			record.Field84 = math.Float32bits(position.Y)
+			record.EffectData2 = math.Float32bits(position.X)
+			record.EffectData3 = math.Float32bits(position.Y)
 		},
 		loadLevel:       func(record *DurSpell) uint32 { return record.Level },
 		randomInt:       func(min, max int) int { return s.Rand.Logic.IntClamp(min, max) },

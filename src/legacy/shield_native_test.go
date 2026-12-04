@@ -41,8 +41,8 @@ func TestShieldCallbacksUseNativeDurationAndObjectLayouts(t *testing.T) {
 	if got := shieldCreateNative52F5A0(sp, deps); got != 0 {
 		t.Fatalf("create = %d, want 0", got)
 	}
-	if sp.ExpirationFrame != 112 || sp.Field72 != 42 {
-		t.Fatalf("duration state = frame %d, health %d", sp.ExpirationFrame, sp.Field72)
+	if sp.ExpirationFrame != 112 || sp.EffectData0 != 42 {
+		t.Fatalf("duration state = frame %d, health %d", sp.ExpirationFrame, sp.EffectData0)
 	}
 	if want := []string{"ShieldDuration", "apply", "frame", "ShieldHealth"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("create events = %v, want %v", events, want)

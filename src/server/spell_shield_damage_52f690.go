@@ -33,13 +33,13 @@ func SpellShieldDamage52F690(
 			continue
 		}
 		if record.Target == nil || record.Target.ObjFlags.HasAny(object.FlagDestroyed|object.FlagDead) ||
-			record.Field72-amount <= 0 {
+			record.EffectData0-amount <= 0 {
 			if runtime.Cancel != nil {
 				runtime.Cancel(record)
 			}
 			return
 		}
-		record.Field72 -= amount
+		record.EffectData0 -= amount
 		return
 	}
 	if runtime.BuffOff != nil {

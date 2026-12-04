@@ -174,12 +174,12 @@ func TestGreaterHealPublicCUpdateNativeComposition52F2E0(t *testing.T) {
 		f.After[i] = byte(0xe7 - i)
 	}
 	r := &f.Record
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_GREATER_HEAL), Level: c.Level, Source: target, Caster: caster, GlyphAnchor: caster, Target: target, Pos: types.Ptf(300, 300), AimPos: types.Ptf(310, 310), StartFrame: 140, InitializationMarker: 141, ExpirationFrame: 0x87654321, Field72: int32(c.Fraction), Field76: 0x55aa, StateFlags: 0x77556601}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_GREATER_HEAL), Level: c.Level, Source: target, Caster: caster, GlyphAnchor: caster, Target: target, CastOrigin: types.Ptf(300, 300), AimPos: types.Ptf(310, 310), StartFrame: 140, InitializationMarker: 141, ExpirationFrame: 0x87654321, EffectData0: int32(c.Fraction), EffectData1: 0x55aa, StateFlags: 0x77556601}
 	if c.TargetNil {
 		r.Target = nil
 	}
 	if c.Moved {
-		r.Pos.X = 320
+		r.CastOrigin.X = 320
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(r.C()) <= 0xffffffff || uintptr(caster.CObj()) <= 0xffffffff || uintptr(target.CObj()) <= 0xffffffff) {
 		t.Fatal("native C-owned update links must exceed4GiB")
@@ -191,7 +191,7 @@ func TestGreaterHealPublicCUpdateNativeComposition52F2E0(t *testing.T) {
 	expectedHP, expectedMana := th.Cur, update.ManaCur
 	for tick, step := range c.Steps {
 		expected := *f
-		expected.Record.Field72 = int32(step.Fraction)
+		expected.Record.EffectData0 = int32(step.Fraction)
 		oldMana := expectedMana
 		for _, event := range step.Services {
 			if event.Service == "adjust_HP" {
@@ -215,5 +215,5 @@ func TestGreaterHealPublicCUpdateNativeComposition52F2E0(t *testing.T) {
 	if th.Max != 50000 || caster.HealthData != ch || target.HealthData != th || caster.UpdateData != unsafe.Pointer(update) || update.Player != info {
 		t.Fatal("native actor/health/player links changed")
 	}
-	t.Logf("original case=%s public C record=%p caster=%p target=%p ticks=%d HP=%d mana=%d fraction=%#x; production visibility/HP/mana/protection and full duration canaries verified", mode, r, caster, target, len(c.Steps), th.Cur, update.ManaCur, uint32(r.Field72))
+	t.Logf("original case=%s public C record=%p caster=%p target=%p ticks=%d HP=%d mana=%d fraction=%#x; production visibility/HP/mana/protection and full duration canaries verified", mode, r, caster, target, len(c.Steps), th.Cur, update.ManaCur, uint32(r.EffectData0))
 }

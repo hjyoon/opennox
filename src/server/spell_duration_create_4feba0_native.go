@@ -37,11 +37,11 @@ type spellDurationCreateNativeDeps4FEBA0 struct {
 
 func spellDurationCreateNative4FEBA0(
 	spellID int32,
-	second, third, fourth *Object,
+	source, caster, castingObject *Object,
 	arg *SpellAcceptArg,
 	level int32,
 	create, update, destroy unsafe.Pointer,
-	duration uint32,
+	durationFrames uint32,
 	deps spellDurationCreateNativeDeps4FEBA0,
 ) int32 {
 	return SpellDurationCreate4FEBA0(SpellDurationCreateHooks4FEBA0[
@@ -53,11 +53,11 @@ func spellDurationCreateNative4FEBA0(
 		LoadGlyphCache:  deps.loadGlyphCache,
 		LookupGlyph:     deps.lookupGlyph,
 		StoreGlyphCache: deps.storeGlyphCache,
-		LoadFourthArg: func() *Object {
-			return fourth
+		LoadCastingObjectArg: func() *Object {
+			return castingObject
 		},
-		LoadThirdArg: func() *Object {
-			return third
+		LoadCasterArg: func() *Object {
+			return caster
 		},
 		LoadObjectFlags: func(object *Object) uint32 {
 			return uint32(object.ObjFlags)
@@ -75,8 +75,8 @@ func spellDurationCreateNative4FEBA0(
 		LoadLevelArg: func() int32 {
 			return level
 		},
-		LoadSecondArg: func() *Object {
-			return second
+		LoadSourceArg: func() *Object {
+			return source
 		},
 		StoreSpell: func(record *DurSpell, value uint32) {
 			record.Spell = value
@@ -105,8 +105,8 @@ func spellDurationCreateNative4FEBA0(
 		LoadPositionX: func(object *Object) float32 {
 			return object.PosVec.X
 		},
-		StorePositionX: func(record *DurSpell, value float32) {
-			record.Pos.X = value
+		StoreCastOriginX: func(record *DurSpell, value float32) {
+			record.CastOrigin.X = value
 		},
 		LoadPositionY: func(object *Object) float32 {
 			return object.PosVec.Y
@@ -114,11 +114,11 @@ func spellDurationCreateNative4FEBA0(
 		LoadAcceptArg: func() *SpellAcceptArg {
 			return arg
 		},
-		StoreField36: func(record *DurSpell, value uint32) {
-			record.Field36 = value
+		StorePlasmaRayTargetPE32: func(record *DurSpell, value uint32) {
+			record.PlasmaRayTargetPE32 = value
 		},
-		StorePositionY: func(record *DurSpell, value float32) {
-			record.Pos.Y = value
+		StoreCastOriginY: func(record *DurSpell, value float32) {
+			record.CastOrigin.Y = value
 		},
 		LoadTarget: func(arg *SpellAcceptArg) *Object {
 			return arg.Obj
@@ -157,8 +157,8 @@ func spellDurationCreateNative4FEBA0(
 			record.Destroy = value
 		},
 		LoadFrame: deps.loadFrame,
-		LoadDurationArg: func() uint32 {
-			return duration
+		LoadDurationFrames: func() uint32 {
+			return durationFrames
 		},
 		StoreStartFrame: func(record *DurSpell, value uint32) {
 			record.StartFrame = value
@@ -235,24 +235,24 @@ func spellDurationCreateServerDeps4FEBA0(
 //go:noinline
 func (sp *SpellsDuration) SpellDurationCreate4FEBA0(
 	spellID int32,
-	second, third, fourth *Object,
+	source, caster, castingObject *Object,
 	arg *SpellAcceptArg,
 	level int32,
 	create, update, destroy unsafe.Pointer,
-	duration uint32,
+	durationFrames uint32,
 	runtime SpellDurationCreateRuntime4FEBA0,
 ) int32 {
 	return spellDurationCreateNative4FEBA0(
 		spellID,
-		second,
-		third,
-		fourth,
+		source,
+		caster,
+		castingObject,
 		arg,
 		level,
 		create,
 		update,
 		destroy,
-		duration,
+		durationFrames,
 		spellDurationCreateServerDeps4FEBA0(sp, runtime),
 	)
 }

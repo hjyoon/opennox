@@ -19,7 +19,7 @@ func TestSpellFirewalkUpdate52ED40NativeWidthAndMovement(t *testing.T) {
 		t.Fatal("expected target above 4 GiB")
 	}
 	record := &DurSpell{Target: target, StartFrame: 100, InitializationMarker: 100, Level: 4}
-	record.Pos.X = math.Float32frombits(0x3fdccccc) // PE32's false target pointer.
+	record.CastOrigin.X = math.Float32frombits(0x3fdccccc) // PE32's false target pointer.
 	var flames []types.Pointf
 	runtime := SpellFirewalkRuntime52ED40{SpawnFlame: func(kind int, position types.Pointf) {
 		if kind < 0 || kind > 2 {
@@ -30,12 +30,12 @@ func TestSpellFirewalkUpdate52ED40NativeWidthAndMovement(t *testing.T) {
 	if got := s.SpellFirewalkUpdate52ED40(record, runtime); got != 0 {
 		t.Fatalf("first update = %d", got)
 	}
-	if record.InitializationMarker != 101 || math.Float32frombits(uint32(record.Field72)) != 30 ||
-		math.Float32frombits(uint32(record.Field76)) != 40 || record.Field80 != math.Float32bits(30) ||
-		record.Field84 != math.Float32bits(40) || len(flames) != 0 {
+	if record.InitializationMarker != 101 || math.Float32frombits(uint32(record.EffectData0)) != 30 ||
+		math.Float32frombits(uint32(record.EffectData1)) != 40 || record.EffectData2 != math.Float32bits(30) ||
+		record.EffectData3 != math.Float32bits(40) || len(flames) != 0 {
 		t.Fatalf("first tick state = frame %d, previous (%g,%g), anchor (%g,%g), flames %v",
-			record.InitializationMarker, math.Float32frombits(uint32(record.Field72)), math.Float32frombits(uint32(record.Field76)),
-			math.Float32frombits(record.Field80), math.Float32frombits(record.Field84), flames)
+			record.InitializationMarker, math.Float32frombits(uint32(record.EffectData0)), math.Float32frombits(uint32(record.EffectData1)),
+			math.Float32frombits(record.EffectData2), math.Float32frombits(record.EffectData3), flames)
 	}
 	target.PosVec = types.Ptf(70, 80)
 	if got := s.SpellFirewalkUpdate52ED40(record, runtime); got != 0 {
@@ -49,11 +49,11 @@ func TestSpellFirewalkUpdate52ED40NativeWidthAndMovement(t *testing.T) {
 		flames[2] != (types.Ptf(70, 80)) || flames[3] != (types.Ptf(50, 60)) {
 		t.Fatalf("flame positions = %v", flames)
 	}
-	if math.Float32frombits(uint32(record.Field72)) != 110 || math.Float32frombits(uint32(record.Field76)) != 120 ||
-		math.Float32frombits(record.Field80) != 70 || math.Float32frombits(record.Field84) != 80 {
+	if math.Float32frombits(uint32(record.EffectData0)) != 110 || math.Float32frombits(uint32(record.EffectData1)) != 120 ||
+		math.Float32frombits(record.EffectData2) != 70 || math.Float32frombits(record.EffectData3) != 80 {
 		t.Fatalf("final position state = previous (%g,%g), anchor (%g,%g)",
-			math.Float32frombits(uint32(record.Field72)), math.Float32frombits(uint32(record.Field76)),
-			math.Float32frombits(record.Field80), math.Float32frombits(record.Field84))
+			math.Float32frombits(uint32(record.EffectData0)), math.Float32frombits(uint32(record.EffectData1)),
+			math.Float32frombits(record.EffectData2), math.Float32frombits(record.EffectData3))
 	}
 }
 
@@ -77,11 +77,11 @@ func TestSpellFirewalkUpdate52ED40RadiusThreshold(t *testing.T) {
 	target := &Object{PosVec: types.Ptf(12, 16)}
 	target.Shape.Circle.R = 5
 	record := &DurSpell{Target: target, StartFrame: 1, InitializationMarker: 2,
-		Field72: int32(math.Float32bits(0)), Field76: uintptr(math.Float32bits(0))}
+		EffectData0: int32(math.Float32bits(0)), EffectData1: uintptr(math.Float32bits(0))}
 	if got := s.SpellFirewalkUpdate52ED40(record, SpellFirewalkRuntime52ED40{}); got != 0 {
 		t.Fatalf("at threshold update = %d", got)
 	}
-	if record.Field72 != 0 || record.Field76 != 0 {
+	if record.EffectData0 != 0 || record.EffectData1 != 0 {
 		t.Fatal("below-threshold update advanced the flame position")
 	}
 }

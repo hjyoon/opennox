@@ -90,8 +90,8 @@ func TestSpellDurationCreate4FEBA0NativeLayouts(t *testing.T) {
 		{"DurSpell.Caster16", unsafe.Offsetof(DurSpell{}.Caster), wantCaster},
 		{"DurSpell.Flag20", unsafe.Offsetof(DurSpell{}.GlyphCastMode), wantGlyphCastMode},
 		{"DurSpell.Obj24", unsafe.Offsetof(DurSpell{}.GlyphAnchor), wantGlyphAnchor},
-		{"DurSpell.Pos", unsafe.Offsetof(DurSpell{}.Pos), wantPos},
-		{"DurSpell.Field36", unsafe.Offsetof(DurSpell{}.Field36), wantField36},
+		{"DurSpell.Pos", unsafe.Offsetof(DurSpell{}.CastOrigin), wantPos},
+		{"DurSpell.Field36", unsafe.Offsetof(DurSpell{}.PlasmaRayTargetPE32), wantField36},
 		{"DurSpell.Target48", unsafe.Offsetof(DurSpell{}.Target), wantTarget},
 		{"DurSpell.Pos2", unsafe.Offsetof(DurSpell{}.AimPos), wantAimPos},
 		{"DurSpell.Frame60", unsafe.Offsetof(DurSpell{}.StartFrame), wantStartFrame},
@@ -240,8 +240,8 @@ func TestSpellDurationCreateNative4FEBA0PreservesPointersWidthsAndWrites(t *test
 	if record.Source != second || record.Caster != third || record.GlyphCastMode != 1 || record.GlyphAnchor != fourth {
 		t.Fatalf("record objects/mode = %p/%p/%d/%p", record.Source, record.Caster, record.GlyphCastMode, record.GlyphAnchor)
 	}
-	if record.Pos != fourth.PosVec || record.Field36 != 0 || record.Target != target || record.AimPos != arg.Pos {
-		t.Fatalf("record positions/target = %#v/%#x/%p/%#v", record.Pos, record.Field36, record.Target, record.AimPos)
+	if record.CastOrigin != fourth.PosVec || record.PlasmaRayTargetPE32 != 0 || record.Target != target || record.AimPos != arg.Pos {
+		t.Fatalf("record positions/target = %#v/%#x/%p/%#v", record.CastOrigin, record.PlasmaRayTargetPE32, record.Target, record.AimPos)
 	}
 	if record.Create != create || record.Update != update || record.Destroy != destroy {
 		t.Fatalf("record callbacks = %p/%p/%p, want %p/%p/%p",
@@ -374,8 +374,8 @@ func TestSpellDurationCreate4FEBA0ServerBinding(t *testing.T) {
 	if record.Spell != 31 || record.Level != math.MaxUint32-1 || record.Source != second || record.Caster != third {
 		t.Fatalf("record scalar/object fields = %#x/%#x/%p/%p", record.Spell, record.Level, record.Source, record.Caster)
 	}
-	if record.GlyphCastMode != 1 || record.GlyphAnchor != fourth || record.Pos != fourth.PosVec || record.Target != target || record.AimPos != arg.Pos {
-		t.Fatalf("record anchor/positions = %d/%p/%#v/%p/%#v", record.GlyphCastMode, record.GlyphAnchor, record.Pos, record.Target, record.AimPos)
+	if record.GlyphCastMode != 1 || record.GlyphAnchor != fourth || record.CastOrigin != fourth.PosVec || record.Target != target || record.AimPos != arg.Pos {
+		t.Fatalf("record anchor/positions = %d/%p/%#v/%p/%#v", record.GlyphCastMode, record.GlyphAnchor, record.CastOrigin, record.Target, record.AimPos)
 	}
 	if record.StartFrame != 1234 || record.InitializationMarker != 1234 || record.ExpirationFrame != 1243 || record.StateFlags != 0 {
 		t.Fatalf("record frames/flags = %d/%d/%d/%#x", record.StartFrame, record.InitializationMarker, record.ExpirationFrame, record.StateFlags)
@@ -435,8 +435,8 @@ func TestSpellDurationCreate4FEBA0ServerBindingAllowsNilCasterGlyph(t *testing.T
 	if got != 1 || srv.Spells.Dur.List == nil {
 		t.Fatalf("result/list = %d/%p, want 1/non-nil", got, srv.Spells.Dur.List)
 	}
-	if record := srv.Spells.Dur.List; record.Caster != nil || record.GlyphAnchor != fourth || record.Pos != fourth.PosVec {
-		t.Fatalf("nil-caster Glyph record = caster %p, anchor %p, pos %#v", record.Caster, record.GlyphAnchor, record.Pos)
+	if record := srv.Spells.Dur.List; record.Caster != nil || record.GlyphAnchor != fourth || record.CastOrigin != fourth.PosVec {
+		t.Fatalf("nil-caster Glyph record = caster %p, anchor %p, pos %#v", record.Caster, record.GlyphAnchor, record.CastOrigin)
 	}
 	if audioCalls != 1 || audioObject != nil {
 		t.Fatalf("audio calls/caster = %d/%p, want 1/nil", audioCalls, audioObject)

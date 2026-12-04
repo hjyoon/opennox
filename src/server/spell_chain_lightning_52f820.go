@@ -41,13 +41,13 @@ func (s *Server) EachChainLightningObject52F8A0(pos types.Pointf, radius float32
 }
 
 // SpellChainLightningCreate52F820 follows GAME.EXE 0052F820. The equipped
-// wand is stored in a sidecar: Field72 was only a PE32 pointer slot.
+// wand is tracked in the native table for the PE32 slot at EffectData0.
 func SpellChainLightningCreate52F820(record *DurSpell, rt SpellChainLightningRuntime52F820) int32 {
-	record.Field72 = 0
+	record.EffectData0 = 0
 	// Reset the native counterpart of the original wand slot as well. A
 	// reused duration must not retain a wand from its previous activation.
 	rt.StoreWeapon(record, nil)
-	record.Field76 = 0
+	record.EffectData1 = 0
 	caster := record.Caster
 	if caster != nil {
 		rt.CancelSpell(24, caster) // Lightning and Chain Lightning are exclusive.
@@ -64,7 +64,7 @@ func SpellChainLightningCreate52F820(record *DurSpell, rt SpellChainLightningRun
 			}
 		}
 	}
-	rt.PointFX(129, record.Pos)
+	rt.PointFX(129, record.CastOrigin)
 	return 0
 }
 
@@ -77,7 +77,7 @@ func chainLightningFreeList530100(head *DurSpell, rt SpellChainLightningRuntime5
 }
 
 // SpellChainLightningDestroy530100 frees both ray generations and releases
-// the wand mode. A pointer to the wand never passes through Field72.
+// the wand mode in the native table.
 func SpellChainLightningDestroy530100(record *DurSpell, rt SpellChainLightningRuntime52F820) uint8 {
 	chainLightningFreeList530100(record.CurrentRayHead, rt)
 	record.CurrentRayHead = nil
@@ -128,10 +128,10 @@ func chainLightningClosest52FF10(center types.Pointf, radius float32, source, ow
 
 func chainLightningTrapEffect530020(record *DurSpell, radius float32, rt SpellChainLightningRuntime52F820) {
 	owner := record.Caster
-	rt.ObjectsInCircle(record.Pos, radius, func(target *Object) bool {
+	rt.ObjectsInCircle(record.CastOrigin, radius, func(target *Object) bool {
 		if target == owner || uint32(target.ObjClass)&6 == 0 || uint32(target.ObjFlags)&0x8020 != 0 ||
 			uint8(target.ObjClass)&2 != 0 && uint32(target.ObjSubClass)&0x8000 != 0 ||
-			owner != nil && !rt.IsEnemy(owner, target) || !rt.TraceRay(record.Pos, target.PosVec, MapTraceFlags(9)) {
+			owner != nil && !rt.IsEnemy(owner, target) || !rt.TraceRay(record.CastOrigin, target.PosVec, MapTraceFlags(9)) {
 			return true
 		}
 		damage := spellDurationRoundNearestEven(rt.Balance("LightningGlyphDamage"))
@@ -157,7 +157,7 @@ func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLi
 		}
 	}
 	if targets[0] == nil {
-		targets[0] = chainLightningClosest52FF10(record.Pos, radius, caster, caster, nil, rt)
+		targets[0] = chainLightningClosest52FF10(record.CastOrigin, radius, caster, caster, nil, rt)
 	}
 	if targets[0] == nil {
 		return targets
@@ -189,9 +189,9 @@ func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLi
 
 func chainLightningSyncRays52F8A0(record *DurSpell, rt SpellChainLightningRuntime52F820) {
 	old := record.PreviousRayHead
-	damageFloat := rt.Balance("LightningDamage") + math.Float32frombits(uint32(record.Field76))
+	damageFloat := rt.Balance("LightningDamage") + math.Float32frombits(uint32(record.EffectData1))
 	damage := spellDurationRoundNearestEven(damageFloat)
-	record.Field76 = uintptr(math.Float32bits(damageFloat - float32(damage)))
+	record.EffectData1 = uintptr(math.Float32bits(damageFloat - float32(damage)))
 	for ray := record.CurrentRayHead; ray != nil; ray = ray.Next {
 		if old != nil {
 			if old.Target != ray.Target || old.Caster != ray.Caster {
@@ -241,7 +241,7 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 	if frame-record.StartFrame > 2 && caster.HealthData != nil && frame-caster.DamageFrame <= 1 {
 		return 1
 	}
-	if uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.Pos) != 0 {
+	if uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.CastOrigin) != 0 {
 		return 1
 	}
 	chainLightningFreeList530100(record.PreviousRayHead, rt)

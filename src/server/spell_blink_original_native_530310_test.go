@@ -132,7 +132,7 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 	*dest = types.Ptf(math.Float32frombits(input.Destination[0]), math.Float32frombits(input.Destination[1]))
 	cache, _ := tagOriginalAllocate530160[uint32](t, &blocks)
 	*cache = input.Cache
-	*record = DurSpell{ID: 0xabcd, Spell: 4, Level: input.Level, Source: obj(input.Source), Caster: obj(input.Caster), GlyphCastMode: input.Flag, Target: obj(input.Target), ExpirationFrame: input.Timer, Field36: 0x13579bdf, StateFlags: 0x77556601}
+	*record = DurSpell{ID: 0xabcd, Spell: 4, Level: input.Level, Source: obj(input.Source), Caster: obj(input.Caster), GlyphCastMode: input.Flag, Target: obj(input.Target), ExpirationFrame: input.Timer, PlasmaRayTargetPE32: 0x13579bdf, StateFlags: 0x77556601}
 	// Every allowed mutable field is also copied into every observed state;
 	// all other native bytes and all surrounding canaries remain immutable.
 	for _, field := range []struct {

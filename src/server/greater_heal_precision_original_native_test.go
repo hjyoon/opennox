@@ -151,10 +151,10 @@ func TestGreaterHealPrecisionOriginal52F2E0Native(t *testing.T) {
 						record.Target = nil
 					}
 					record.Level = c.Level
-					record.Field72 = int32(c.Fraction)
-					record.Pos = types.Ptf(300, 300)
+					record.EffectData0 = int32(c.Fraction)
+					record.CastOrigin = types.Ptf(300, 300)
 					if c.Moved {
-						record.Pos.X = 320
+						record.CastOrigin.X = 320
 					}
 					coeff := memmap.PtrUint32(0x587000, 260360+uintptr(4*c.Level))
 					oldCoeff := *coeff
@@ -182,16 +182,16 @@ func TestGreaterHealPrecisionOriginal52F2E0Native(t *testing.T) {
 								if p != target {
 									t.Fatal("native target pointer changed")
 								}
-								events = append(events, greaterHealOriginalEvent{Service: "adjust_HP", Fraction: uint32(record.Field72), Amount: amount})
+								events = append(events, greaterHealOriginalEvent{Service: "adjust_HP", Fraction: uint32(record.EffectData0), Amount: amount})
 							},
 							ManaSub: func(p *Object, amount int32) {
 								if p != caster || amount != 1 {
 									t.Fatal("native caster/mana argument changed")
 								}
-								events = append(events, greaterHealOriginalEvent{Service: "mana_sub", Fraction: uint32(record.Field72), Amount: amount})
+								events = append(events, greaterHealOriginalEvent{Service: "mana_sub", Fraction: uint32(record.EffectData0), Amount: amount})
 							},
 						})
-						got = append(got, greaterHealOriginalStep{Tick: tick, Result: result, Fraction: uint32(record.Field72), Events: events})
+						got = append(got, greaterHealOriginalStep{Tick: tick, Result: result, Fraction: uint32(record.EffectData0), Events: events})
 						filtered := []greaterHealOriginalEvent{}
 						for _, event := range e.Events {
 							if event.Service != "interact" {
@@ -200,7 +200,7 @@ func TestGreaterHealPrecisionOriginal52F2E0Native(t *testing.T) {
 						}
 						want = append(want, greaterHealOriginalStep{Tick: e.Tick, Result: e.Result, Fraction: e.Fraction, Events: filtered})
 					}
-					off := 64 + int(unsafe.Offsetof(DurSpell{}.Field72))
+					off := 64 + int(unsafe.Offsetof(DurSpell{}.EffectData0))
 					for i, frame := range frames {
 						for k := range frame {
 							if i == 0 && off <= k && k < off+4 {

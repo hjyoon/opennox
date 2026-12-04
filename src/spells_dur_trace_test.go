@@ -17,10 +17,10 @@ func TestWriteCDurationTracePreservesNativePointers(t *testing.T) {
 	callback := unsafe.Pointer(&marker)
 	target := new(server.Object)
 	record := &server.DurSpell{
-		Spell:  13,
-		Level:  2,
-		Target: target,
-		Pos:    types.Pointf{X: 1.725, Y: 2.5},
+		Spell:      13,
+		Level:      2,
+		Target:     target,
+		CastOrigin: types.Pointf{X: 1.725, Y: 2.5},
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatalf("target pointer = %p, want above 4 GiB", target)

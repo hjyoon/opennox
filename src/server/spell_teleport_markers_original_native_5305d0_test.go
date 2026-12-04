@@ -121,7 +121,7 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 		}
 	}
 	*record = DurSpell{ID: 0xabcd, Spell: input.Spell, Level: input.Level, Source: obj(input.Source), Caster: obj(input.Caster), Target: obj(input.Target),
-		GlyphCastMode: input.Flag, StateFlags: input.StateFlags, ExpirationFrame: input.Timer, Pos: types.Ptf(11.5, -22.25)}
+		GlyphCastMode: input.Flag, StateFlags: input.StateFlags, ExpirationFrame: input.Timer, CastOrigin: types.Ptf(11.5, -22.25)}
 	if strings.HasSuffix(input.Kind, "create") {
 		rb.allow(unsafe.Pointer(&record.ExpirationFrame), unsafe.Sizeof(record.ExpirationFrame))
 	}

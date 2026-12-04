@@ -13,8 +13,8 @@ func TestChannelLife52F460NativeBindingUsesWidePointersAndFloatBits(t *testing.T
 	targetData := &PlayerUpdateData{ManaCur: 4, ManaMax: 10}
 	target := &Object{ObjClass: object.Class(4), UpdateData: unsafe.Pointer(targetData)}
 	caster := &Object{ObjClass: object.Class(4), HealthData: &HealthData{Cur: 3}}
-	r := &DurSpell{Target: target, Caster: caster, Level: 2, Field72: int32(math.Float32bits(0.25))}
-	r.Pos.X = math.Float32frombits(0x3fdccccc) // Bad PE32 target pointer in the crash.
+	r := &DurSpell{Target: target, Caster: caster, Level: 2, EffectData0: int32(math.Float32bits(0.25))}
+	r.CastOrigin.X = math.Float32frombits(0x3fdccccc) // Bad PE32 target pointer in the crash.
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatal("expected target above 4 GiB")
 	}
@@ -42,7 +42,7 @@ func TestChannelLife52F460NativeBindingUsesWidePointersAndFloatBits(t *testing.T
 	if got := s.SpellChannelLifeUpdate52F460(r, runtime); got != 0 {
 		t.Fatalf("update = %d, want 0", got)
 	}
-	if addCalls != 1 || clearCalls != 1 || math.Float32frombits(uint32(r.Field72)) != 0.75 {
-		t.Fatalf("effects = %d/%d, fraction = %g", addCalls, clearCalls, math.Float32frombits(uint32(r.Field72)))
+	if addCalls != 1 || clearCalls != 1 || math.Float32frombits(uint32(r.EffectData0)) != 0.75 {
+		t.Fatalf("effects = %d/%d, fraction = %g", addCalls, clearCalls, math.Float32frombits(uint32(r.EffectData0)))
 	}
 }

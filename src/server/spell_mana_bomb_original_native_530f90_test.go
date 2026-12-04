@@ -120,8 +120,8 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 			}
 			r := &f.Record
 			*r = DurSpell{ID: 0xabcd, Level: u(c, "level"), Caster: objects[0], GlyphCastMode: u(c, "mode"),
-				Pos: pt(c["pos"]), ExpirationFrame: u(c, "expiry"), Field72: int32(u(c, "power")),
-				Field76: 0x3fdccccc, Field80: u(c, "saved_mass"), Field84: u(c, "exploded")}
+				CastOrigin: pt(c["pos"]), ExpirationFrame: u(c, "expiry"), EffectData0: int32(u(c, "power")),
+				EffectData1: 0x3fdccccc, EffectData2: u(c, "saved_mass"), EffectData3: u(c, "exploded")}
 			if c["caster_nil"].(bool) {
 				r.Caster = nil
 			}
@@ -138,8 +138,8 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 						"mass": math.Float32bits(o.Mass), "pos": pointBits(o.PosVec), "velocity": pointBits(o.VelVec),
 						"force": pointBits(o.ForceVec), "pos24": pointBits(o.ExternalAccel)}
 				}
-				return map[string]any{"level": r.Level, "caster": index(r.Caster), "mode": r.GlyphCastMode, "pos": pointBits(r.Pos),
-					"expiry": r.ExpirationFrame, "power": uint32(r.Field72), "charge": index(charge), "saved_mass": r.Field80, "exploded": r.Field84,
+				return map[string]any{"level": r.Level, "caster": index(r.Caster), "mode": r.GlyphCastMode, "pos": pointBits(r.CastOrigin),
+					"expiry": r.ExpirationFrame, "power": uint32(r.EffectData0), "charge": index(charge), "saved_mass": r.EffectData2, "exploded": r.EffectData3,
 					"cache": cache, "frame": frameNumber, "fps": fps, "walls": walls, "actors": actors, "charge_pos": pointBits(objects[3].PosVec)}
 			}
 			events := make([]map[string]any, 0)
@@ -164,11 +164,11 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 				case "mode-zero":
 					r.GlyphCastMode = 0
 				case "record-position":
-					r.Pos = types.Ptf(-73.25, 97.125)
+					r.CastOrigin = types.Ptf(-73.25, 97.125)
 				case "caster-position":
 					objects[0].PosVec = types.Ptf(8193.125, -4097.25)
 				case "power":
-					r.Field72 = 0x76543210
+					r.EffectData0 = 0x76543210
 				case "level":
 					r.Level = 2
 				case "fps":
@@ -178,7 +178,7 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 				case "expiry":
 					r.ExpirationFrame = frameNumber + 1
 				case "saved-mass":
-					r.Field80 = math.Float32bits(9.75)
+					r.EffectData2 = math.Float32bits(9.75)
 				case "cache":
 					cache = 137
 				case "walls":
@@ -260,16 +260,16 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 			if function == "create" {
 				wantOpaque = 0
 			}
-			if r.Field76 != wantOpaque {
+			if r.EffectData1 != wantOpaque {
 				t.Fatal("charge pointer escaped into opaque Field76")
 			}
 			allowed := make([]bool, len(before))
 			for _, field := range []struct{ off, n uintptr }{
 				{unsafe.Offsetof(r.Level), unsafe.Sizeof(r.Level)}, {unsafe.Offsetof(r.Caster), unsafe.Sizeof(r.Caster)},
-				{unsafe.Offsetof(r.GlyphCastMode), unsafe.Sizeof(r.GlyphCastMode)}, {unsafe.Offsetof(r.Pos), unsafe.Sizeof(r.Pos)},
-				{unsafe.Offsetof(r.ExpirationFrame), unsafe.Sizeof(r.ExpirationFrame)}, {unsafe.Offsetof(r.Field72), unsafe.Sizeof(r.Field72)},
-				{unsafe.Offsetof(r.Field76), unsafe.Sizeof(r.Field76)}, {unsafe.Offsetof(r.Field80), unsafe.Sizeof(r.Field80)},
-				{unsafe.Offsetof(r.Field84), unsafe.Sizeof(r.Field84)},
+				{unsafe.Offsetof(r.GlyphCastMode), unsafe.Sizeof(r.GlyphCastMode)}, {unsafe.Offsetof(r.CastOrigin), unsafe.Sizeof(r.CastOrigin)},
+				{unsafe.Offsetof(r.ExpirationFrame), unsafe.Sizeof(r.ExpirationFrame)}, {unsafe.Offsetof(r.EffectData0), unsafe.Sizeof(r.EffectData0)},
+				{unsafe.Offsetof(r.EffectData1), unsafe.Sizeof(r.EffectData1)}, {unsafe.Offsetof(r.EffectData2), unsafe.Sizeof(r.EffectData2)},
+				{unsafe.Offsetof(r.EffectData3), unsafe.Sizeof(r.EffectData3)},
 			} {
 				for i := field.off; i < field.off+field.n; i++ {
 					allowed[i] = true

@@ -126,7 +126,7 @@ func TestSpellTurnUndeadPublicCNativeComposition531310(t *testing.T) {
 	}
 	caster.Object = server.Object{ObjClass: object.ClassSimple, PosVec: types.Ptf(100, 200)}
 	anchor.Object = server.Object{ObjClass: object.ClassSimple, PosVec: types.Ptf(300, 400)}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TURN_UNDEAD), Level: 1, Source: &caster.Object, Caster: &caster.Object, GlyphAnchor: &anchor.Object, Field72: 0x55aa, Pos: types.Ptf(11.5, -22.25), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TURN_UNDEAD), Level: 1, Source: &caster.Object, Caster: &caster.Object, GlyphAnchor: &anchor.Object, EffectData0: 0x55aa, CastOrigin: types.Ptf(11.5, -22.25), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
 	point, owner := caster.Object.PosVec, &caster.Object
 	if family == "anchor" || family == "glyph" {
 		f.Record.GlyphCastMode = 1
@@ -142,7 +142,7 @@ func TestSpellTurnUndeadPublicCNativeComposition531310(t *testing.T) {
 	t.Cleanup(s.Objs.FreeObjects)
 	raw := func(p unsafe.Pointer, n uintptr) []byte { return unsafe.Slice((*byte)(p), n) }
 	expected := *f
-	expected.Record.Field72 = 3
+	expected.Record.EffectData0 = 3
 	casterBefore := append([]byte(nil), raw(unsafe.Pointer(caster), unsafe.Sizeof(*caster))...)
 	anchorBefore := append([]byte(nil), raw(unsafe.Pointer(anchor), unsafe.Sizeof(*anchor))...)
 	if unsafe.Sizeof(uintptr(0)) == 8 {

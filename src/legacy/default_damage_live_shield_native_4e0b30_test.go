@@ -48,7 +48,7 @@ func TestDefaultDamageLiveShieldNative4E0B30CRecords(t *testing.T) {
 			source.UpdateData, source.PrevPos = unsafe.Pointer(playerUpdate), types.Ptf(-3, 7)
 			weapon.TypeInd, weapon.ObjClass, weapon.ObjFlags, weapon.ObjSubClass = 777, object.ClassWand, 0, 0
 			weapon.InitData = unsafe.Pointer(initData)
-			*duration = server.DurSpell{Spell: uint32(spell.SPELL_SHIELD), Target: target, Level: 1, Field72: 42}
+			*duration = server.DurSpell{Spell: uint32(spell.SPELL_SHIELD), Target: target, Level: 1, EffectData0: 42}
 			oldHead := srv.Spells.Dur.List
 			srv.Spells.Dur.List = duration
 			t.Cleanup(func() { srv.Spells.Dur.List = oldHead }) // Before record free/Server.Close.
@@ -64,7 +64,7 @@ func TestDefaultDamageLiveShieldNative4E0B30CRecords(t *testing.T) {
 			buffOff, calls := r.BuffOff, 0
 			r.BuffOff = func(owner *server.Object, id server.EnchantID) {
 				if owner != target || id != server.ENCHANT_INVISIBLE || update.LastHitKind != 1 || update.LastHitCode != 777 ||
-					target.DamageOrigin != source.PrevPos || health.Cur != 20 || duration.Field72 != 42 {
+					target.DamageOrigin != source.PrevPos || health.Cur != 20 || duration.EffectData0 != 42 {
 					t.Fatal("Shield mutation ran outside the original pre-attribution hit prefix")
 				}
 				buffOff(owner, id)
@@ -79,12 +79,12 @@ func TestDefaultDamageLiveShieldNative4E0B30CRecords(t *testing.T) {
 			if initial {
 				wantHP, wantShieldHP = 12, 42
 			}
-			if !server.DefaultDamageWorld4E0B30(target, source, weapon, 8, object.DamageBlade, r) || calls != 1 || health.Cur != wantHP || duration.Field72 != wantShieldHP ||
+			if !server.DefaultDamageWorld4E0B30(target, source, weapon, 8, object.DamageBlade, r) || calls != 1 || health.Cur != wantHP || duration.EffectData0 != wantShieldHP ||
 				target.HasEnchant(server.ENCHANT_SHIELD) == initial || target.DamageSource != weapon || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageBlade) ||
 				target.PendingSyncMask != math.MaxUint32 || update.LastHitKind != 1 || update.LastHitCode != 777 || !update.StatusFlags.Has(object.MonStatusInjured) {
-				t.Fatalf("native live Shield: initial=%t live=%t HP=%d want=%d duration=%d want=%d mutations=%d", initial, target.HasEnchant(server.ENCHANT_SHIELD), health.Cur, wantHP, duration.Field72, wantShieldHP, calls)
+				t.Fatalf("native live Shield: initial=%t live=%t HP=%d want=%d duration=%d want=%d mutations=%d", initial, target.HasEnchant(server.ENCHANT_SHIELD), health.Cur, wantHP, duration.EffectData0, wantShieldHP, calls)
 			}
-			t.Logf("C-owned >4GiB production Shield: target=%p duration=%p initial=%t live=%t HP=20->%d Shield=42->%d", target, duration, initial, !initial, health.Cur, duration.Field72)
+			t.Logf("C-owned >4GiB production Shield: target=%p duration=%p initial=%t live=%t HP=20->%d Shield=42->%d", target, duration, initial, !initial, health.Cur, duration.EffectData0)
 		})
 	}
 }

@@ -124,7 +124,7 @@ func tagOriginalRunNative530160(t *testing.T, input tagOriginalInput530160) json
 		infos[i].PlayerInd = input.Indexes[i]
 		objects[i+2].TypeInd = input.Types[i]
 	}
-	*record = DurSpell{ID: 0xabcd, Spell: 116, Level: input.Level, Caster: obj(input.Caster), Target: obj(input.Target), ExpirationFrame: input.Timer, Field36: 0x12345678, Field40: 0x87654321, StateFlags: 0xa1b2c3d4}
+	*record = DurSpell{ID: 0xabcd, Spell: 116, Level: input.Level, Caster: obj(input.Caster), Target: obj(input.Target), ExpirationFrame: input.Timer, PlasmaRayTargetPE32: 0x12345678, Reserved28: 0x87654321, StateFlags: 0xa1b2c3d4}
 	switch input.Kind {
 	case "create":
 		rb.allow(unsafe.Pointer(&record.ExpirationFrame), unsafe.Sizeof(record.ExpirationFrame))

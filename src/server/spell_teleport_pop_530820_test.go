@@ -92,7 +92,7 @@ func TestSpellTeleportPopUpdate530880MarkerSelectionAndCharge(t *testing.T) {
 				target.Buffs = 1 << ENCHANT_INVISIBLE
 			}
 			record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_POP), Caster: caster,
-				Target: target, ExpirationFrame: 101, Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
+				Target: target, ExpirationFrame: 101, CastOrigin: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
 			wakeData := &TeleportWakeCollideData{}
 			wake := &Object{CollideData: unsafe.Pointer(wakeData)}
 			var events []string
@@ -171,7 +171,7 @@ func TestSpellTeleportPopUpdate530880MarkerSelectionAndCharge(t *testing.T) {
 			}
 			if got := SpellTeleportPopUpdate530880(record, rt); got != 1 || target.PosVec != marker.PosVec ||
 				wakeData.Destination != marker.PosVec || wake.StateFrame != 130 ||
-				byte(data.TeleportMarkerCharges>>16) != tc.charges-1 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
+				byte(data.TeleportMarkerCharges>>16) != tc.charges-1 || math.Float32bits(record.CastOrigin.X) != 0x3fdccccc {
 				t.Fatalf("result = %d, target = %v, charge = %#x", got, target.PosVec, data.TeleportMarkerCharges)
 			}
 			if tc.charges == 1 && data.TeleportMarkers[2] != nil || tc.charges > 1 && data.TeleportMarkers[2] != marker {

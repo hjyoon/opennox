@@ -127,7 +127,7 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 				f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 			}
 			r := &f.Record
-			*r = DurSpell{ID: 0xabcd, Level: 3, Caster: objects[0], GlyphAnchor: objects[1], GlyphCastMode: u(c, "mode"), Pos: pt(c["pos"]), ExpirationFrame: u(c, "expiry"), Field72: int32(u(c, "field72")), Field76: 0x3fdccccc, StateFlags: u(c, "flags88")}
+			*r = DurSpell{ID: 0xabcd, Level: 3, Caster: objects[0], GlyphAnchor: objects[1], GlyphCastMode: u(c, "mode"), CastOrigin: pt(c["pos"]), ExpirationFrame: u(c, "expiry"), EffectData0: int32(u(c, "field72")), EffectData1: 0x3fdccccc, StateFlags: u(c, "flags88")}
 			if c["caster_nil"].(bool) {
 				r.Caster = nil
 			}
@@ -138,8 +138,8 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 			frameNumber := u(c, "frame")
 			state := func() map[string]any {
 				return map[string]any{
-					"caster": index(r.Caster), "mode": r.GlyphCastMode, "anchor": index(r.GlyphAnchor), "pos": pointBits(r.Pos),
-					"field72": uint32(r.Field72), "charge": index(charge), "flags88": r.StateFlags, "frame": frameNumber, "expiry": r.ExpirationFrame,
+					"caster": index(r.Caster), "mode": r.GlyphCastMode, "anchor": index(r.GlyphAnchor), "pos": pointBits(r.CastOrigin),
+					"field72": uint32(r.EffectData0), "charge": index(charge), "flags88": r.StateFlags, "frame": frameNumber, "expiry": r.ExpirationFrame,
 					"caster_pos": pointBits(objects[0].PosVec), "caster_direction": uint16(objects[0].Direction1),
 					"wand_flags": uses[0].Flags, "alternate_wand_flags": uses[1].Flags,
 					"charge_pos": pointBits(objects[4].PosVec), "ball_pos": pointBits(objects[5].PosVec),
@@ -171,7 +171,7 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 				case "caster-direction":
 					objects[0].Direction1 = 192
 				case "record-position":
-					r.Pos = types.Ptf(-73.25, 97.125)
+					r.CastOrigin = types.Ptf(-73.25, 97.125)
 				case "frame-launch":
 					frameNumber = r.ExpirationFrame - 1
 				case "expiry-next":
@@ -232,7 +232,7 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 				w, _ := json.Marshal(row.Result)
 				t.Fatalf("native=%s\noriginal=%s", a, w)
 			}
-			if r.Field76 != 0x3fdccccc {
+			if r.EffectData1 != 0x3fdccccc {
 				t.Fatal("native pointer leaked into opaque PE32 field")
 			}
 			for i := range f.Before {

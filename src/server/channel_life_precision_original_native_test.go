@@ -115,11 +115,11 @@ func TestChannelLifePrecisionOriginal52F460Native(t *testing.T) {
 					update.ManaCur, update.ManaMax = c.Mana, c.MaximumMana
 					update.Player = nil
 					record.Level = c.Level
-					record.Field72 = int32(c.Fraction)
+					record.EffectData0 = int32(c.Fraction)
 					record.GlyphCastMode = c.Mode
 					record.Caster = caster
 					record.Target = target
-					record.Pos = types.Ptf(300, 300)
+					record.CastOrigin = types.Ptf(300, 300)
 					if c.CasterNil {
 						record.Caster = nil
 					}
@@ -127,7 +127,7 @@ func TestChannelLifePrecisionOriginal52F460Native(t *testing.T) {
 						record.Target = nil
 					}
 					if c.Moved {
-						record.Pos.X = 320
+						record.CastOrigin.X = 320
 					}
 					for i := range frames {
 						before[i] = append([]byte(nil), frames[i]...)
@@ -143,7 +143,7 @@ func TestChannelLifePrecisionOriginal52F460Native(t *testing.T) {
 								if p != target {
 									t.Fatal("native mana target changed")
 								}
-								events = append(events, channelLifeOriginalEvent{Service: "add_mana", Fraction: uint32(record.Field72), Amount16: amount})
+								events = append(events, channelLifeOriginalEvent{Service: "add_mana", Fraction: uint32(record.EffectData0), Amount16: amount})
 							},
 							ClearDamage: func(p *Object, amount int32) {
 								expected := caster
@@ -153,20 +153,20 @@ func TestChannelLifePrecisionOriginal52F460Native(t *testing.T) {
 								if p != expected {
 									t.Fatal("native damage target changed")
 								}
-								events = append(events, channelLifeOriginalEvent{Service: "clear_damage", Fraction: uint32(record.Field72), Raw32: amount, Amount: amount})
+								events = append(events, channelLifeOriginalEvent{Service: "clear_damage", Fraction: uint32(record.EffectData0), Raw32: amount, Amount: amount})
 							},
 							Coefficient: func(index uint32) float64 {
 								if index != c.Level-1 || index >= 5 {
 									t.Fatal("native coefficient index changed")
 								}
-								events = append(events, channelLifeOriginalEvent{Service: "lookup", Fraction: uint32(record.Field72), Present: !c.Missing})
+								events = append(events, channelLifeOriginalEvent{Service: "lookup", Fraction: uint32(record.EffectData0), Present: !c.Missing})
 								if c.Missing {
 									return 0
 								}
 								return float64(math.Float32frombits(c.Coefficient))
 							},
 						})
-						got = append(got, channelLifeOriginalStep{Tick: tick, Result: result, Fraction: uint32(record.Field72), Events: events})
+						got = append(got, channelLifeOriginalStep{Tick: tick, Result: result, Fraction: uint32(record.EffectData0), Events: events})
 						expected := make([]channelLifeOriginalEvent, 0, len(e.Events))
 						for _, event := range e.Events {
 							if event.Service == "add_mana" {
@@ -179,7 +179,7 @@ func TestChannelLifePrecisionOriginal52F460Native(t *testing.T) {
 						}
 						want = append(want, channelLifeOriginalStep{Tick: e.Tick, Result: e.Result, Fraction: e.Fraction, Events: expected})
 					}
-					offset := 64 + int(unsafe.Offsetof(DurSpell{}.Field72))
+					offset := 64 + int(unsafe.Offsetof(DurSpell{}.EffectData0))
 					for i, frame := range frames {
 						for k := range frame {
 							if i == 0 && offset <= k && k < offset+4 {

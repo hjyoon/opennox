@@ -57,7 +57,7 @@ func TestSpellDrainManaClosest52E610WeightedAndBlocked(t *testing.T) {
 func TestSpellDrainManaUpdate52E210RayAndTransfer(t *testing.T) {
 	caster, mana := drainManaTestPlayer52E210(types.Ptf(2, 3), 3, 10)
 	target, supply := drainManaTestObelisk52E210(types.Ptf(5, 3), 7)
-	record := &DurSpell{Caster: caster, Pos: caster.PosVec, Level: 2}
+	record := &DurSpell{Caster: caster, CastOrigin: caster.PosVec, Level: 2}
 	var previous *Object
 	var available = true
 	var events []string
@@ -114,9 +114,9 @@ func TestSpellDrainManaUpdate52E210RayAndTransfer(t *testing.T) {
 		StoreRayTarget: func(_ *DurSpell, obj *Object) { previous = obj },
 	}
 	if got := SpellDrainManaUpdate52E210(record, rt); got != 0 || previous != target ||
-		mana.ManaCur != 5 || supply.Mana != 5 || record.Field72 != int32(math.Float32bits(0.5)) ||
+		mana.ManaCur != 5 || supply.Mana != 5 || record.EffectData0 != int32(math.Float32bits(0.5)) ||
 		!reflect.DeepEqual(events, []string{"start", "add", "audio", "audio"}) {
-		t.Fatalf("update = %d, previous %p, mana %d, supply %d, fraction %#x, events %v", got, previous, mana.ManaCur, supply.Mana, uint32(record.Field72), events)
+		t.Fatalf("update = %d, previous %p, mana %d, supply %d, fraction %#x, events %v", got, previous, mana.ManaCur, supply.Mana, uint32(record.EffectData0), events)
 	}
 	available = false
 	events = nil
@@ -128,7 +128,7 @@ func TestSpellDrainManaUpdate52E210RayAndTransfer(t *testing.T) {
 
 func TestSpellDrainManaUpdate52E210GlyphDrainsPlayer(t *testing.T) {
 	target, mana := drainManaTestPlayer52E210(types.Ptf(2, 2), 20, 30)
-	record := &DurSpell{GlyphCastMode: 1, Pos: types.Ptf(0, 0)}
+	record := &DurSpell{GlyphCastMode: 1, CastOrigin: types.Ptf(0, 0)}
 	var amount int32
 	rt := SpellDrainManaRuntime52E210{
 		Balance:         func(string) float32 { return 10 },

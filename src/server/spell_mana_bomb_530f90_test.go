@@ -19,7 +19,7 @@ func TestSpellManaBombCreate530F90PlayerStateAndNativeCharge(t *testing.T) {
 		VelVec:   types.Ptf(1, 2), ForceVec: types.Ptf(3, 4), ExternalAccel: types.Ptf(5, 6),
 	}
 	charge := &Object{}
-	record := &DurSpell{Caster: caster, Level: 3, Pos: types.Ptf(100, 200), Field76: ^uintptr(0), Field84: 9}
+	record := &DurSpell{Caster: caster, Level: 3, CastOrigin: types.Ptf(100, 200), EffectData1: ^uintptr(0), EffectData3: 9}
 	var gotCharge *Object
 	var buffs []EnchantID
 	runtime := SpellManaBombRuntime530F90{
@@ -43,7 +43,7 @@ func TestSpellManaBombCreate530F90PlayerStateAndNativeCharge(t *testing.T) {
 			return charge
 		},
 		CreateAt: func(got, owner *Object, pos types.Pointf) {
-			if got != charge || owner != nil || pos != record.Pos {
+			if got != charge || owner != nil || pos != record.CastOrigin {
 				t.Fatalf("charge = %p/%p/%v", got, owner, pos)
 			}
 		},
@@ -58,7 +58,7 @@ func TestSpellManaBombCreate530F90PlayerStateAndNativeCharge(t *testing.T) {
 		t.Fatalf("create = %d", got)
 	}
 	if gotCharge != charge || !reflect.DeepEqual(buffs, []EnchantID{5, 14, 29}) ||
-		record.Field72 != 10 || record.Field76 != 0 || record.Field80 != math.Float32bits(17.5) || record.Field84 != 0 ||
+		record.EffectData0 != 10 || record.EffectData1 != 0 || record.EffectData2 != math.Float32bits(17.5) || record.EffectData3 != 0 ||
 		math.Float32bits(caster.Mass) != 1203982323 || caster.VelVec != (types.Pointf{}) ||
 		caster.ForceVec != (types.Pointf{}) || caster.ExternalAccel != (types.Pointf{}) {
 		t.Fatalf("create state = charge %p, buffs %v, record %+v, caster %+v", gotCharge, buffs, record, caster)
@@ -69,7 +69,7 @@ func TestSpellManaBombCreate530F90PlayerStateAndNativeCharge(t *testing.T) {
 }
 
 func TestSpellManaBombCreate530F90GlyphDeadline(t *testing.T) {
-	record := &DurSpell{GlyphCastMode: 1, Level: 1, Field76: ^uintptr(0), Field84: 7}
+	record := &DurSpell{GlyphCastMode: 1, Level: 1, EffectData1: ^uintptr(0), EffectData3: 7}
 	runtime := SpellManaBombRuntime530F90{
 		BalanceLevel: func(key string, level uint32) float32 { return 2.5 },
 		Balance: func(key string) float32 {
@@ -82,7 +82,7 @@ func TestSpellManaBombCreate530F90GlyphDeadline(t *testing.T) {
 		NewObject: func(string) *Object { return nil },
 	}
 	if got := SpellManaBombCreate530F90(record, runtime); got != 0 ||
-		record.Field72 != 2 || record.ExpirationFrame != 112 || record.Field76 != 0 || record.Field84 != 0 {
+		record.EffectData0 != 2 || record.ExpirationFrame != 112 || record.EffectData1 != 0 || record.EffectData3 != 0 {
 		t.Fatalf("glyph = %d/%+v", got, record)
 	}
 }
@@ -91,7 +91,7 @@ func TestSpellManaBombUpdate5310C0PlayerChargeAndExplosion(t *testing.T) {
 	update := &PlayerUpdateData{ManaCur: 20}
 	caster := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), PosVec: types.Ptf(21, 34)}
 	charge := &Object{}
-	record := &DurSpell{Caster: caster, Level: 2, ExpirationFrame: 100, Field72: 10, Pos: types.Ptf(99, 88)}
+	record := &DurSpell{Caster: caster, Level: 2, ExpirationFrame: 100, EffectData0: 10, CastOrigin: types.Ptf(99, 88)}
 	frame := uint32(10)
 	stored := charge
 	var events []string
@@ -167,18 +167,18 @@ func TestSpellManaBombUpdate5310C0PlayerChargeAndExplosion(t *testing.T) {
 			events = append(events, "audio")
 		},
 	}
-	if got := SpellManaBombUpdate5310C0(record, runtime); got != 0 || record.Field72 != 13 || stored != charge {
-		t.Fatalf("charging = %d/%d/%p", got, record.Field72, stored)
+	if got := SpellManaBombUpdate5310C0(record, runtime); got != 0 || record.EffectData0 != 13 || stored != charge {
+		t.Fatalf("charging = %d/%d/%p", got, record.EffectData0, stored)
 	}
 	update.ManaCur = 14
 	frame++
-	if got := SpellManaBombUpdate5310C0(record, runtime); got != 0 || record.Field72 != 16 || stored != nil {
-		t.Fatalf("charge removed = %d/%d/%p", got, record.Field72, stored)
+	if got := SpellManaBombUpdate5310C0(record, runtime); got != 0 || record.EffectData0 != 16 || stored != nil {
+		t.Fatalf("charge removed = %d/%d/%p", got, record.EffectData0, stored)
 	}
 	update.ManaCur = 0
 	frame++
-	if got := SpellManaBombUpdate5310C0(record, runtime); got != 1 || record.Field84 != 1 {
-		t.Fatalf("explosion = %d/%d", got, record.Field84)
+	if got := SpellManaBombUpdate5310C0(record, runtime); got != 1 || record.EffectData3 != 1 {
+		t.Fatalf("explosion = %d/%d", got, record.EffectData3)
 	}
 	want := []string{"mana", "delete", "store", "mana", "damage", "earthquake", "fx129", "fx154", "audio"}
 	if !reflect.DeepEqual(events, want) {
@@ -187,7 +187,7 @@ func TestSpellManaBombUpdate5310C0PlayerChargeAndExplosion(t *testing.T) {
 }
 
 func TestSpellManaBombUpdate5310C0GlyphAndOrphan(t *testing.T) {
-	record := &DurSpell{GlyphCastMode: 1, ExpirationFrame: 20, Pos: types.Ptf(40, 50), Field72: 7}
+	record := &DurSpell{GlyphCastMode: 1, ExpirationFrame: 20, CastOrigin: types.Ptf(40, 50), EffectData0: 7}
 	charge := &Object{}
 	stored := charge
 	frame := uint32(11)
@@ -200,7 +200,7 @@ func TestSpellManaBombUpdate5310C0GlyphAndOrphan(t *testing.T) {
 		BalanceLevel:  func(string, uint32) float32 { return 1 },
 		Balance:       func(string) float32 { return 1 },
 		DamageAround: func(pos types.Pointf, _, _ float32, damage int, caster *Object) {
-			if pos != record.Pos || damage != 8 || caster != nil {
+			if pos != record.CastOrigin || damage != 8 || caster != nil {
 				t.Fatalf("glyph damage = %v/%d/%p", pos, damage, caster)
 			}
 			damaged++
@@ -209,8 +209,8 @@ func TestSpellManaBombUpdate5310C0GlyphAndOrphan(t *testing.T) {
 		PointFX:    func(netmsg.Op, types.Pointf) {},
 		Audio:      func(*Object) {},
 	}
-	if got := SpellManaBombUpdate5310C0(record, runtime); got != 0 || deleted != 1 || stored != nil || record.Field72 != 8 {
-		t.Fatalf("glyph charge = %d/%d/%p/%d", got, deleted, stored, record.Field72)
+	if got := SpellManaBombUpdate5310C0(record, runtime); got != 0 || deleted != 1 || stored != nil || record.EffectData0 != 8 {
+		t.Fatalf("glyph charge = %d/%d/%p/%d", got, deleted, stored, record.EffectData0)
 	}
 	frame = 19
 	if got := SpellManaBombUpdate5310C0(record, runtime); got != 1 || damaged != 1 {
@@ -225,7 +225,7 @@ func TestSpellManaBombUpdate5310C0GlyphAndOrphan(t *testing.T) {
 func TestSpellManaBombDestroy531290RestoresPlayerAndCancels(t *testing.T) {
 	caster := &Object{ObjClass: object.ClassPlayer, Mass: 99}
 	charge := &Object{}
-	record := &DurSpell{Caster: caster, Pos: types.Ptf(1, 2), Field80: math.Float32bits(17.5)}
+	record := &DurSpell{Caster: caster, CastOrigin: types.Ptf(1, 2), EffectData2: math.Float32bits(17.5)}
 	stored := charge
 	var events []string
 	runtime := SpellManaBombRuntime530F90{
@@ -244,7 +244,7 @@ func TestSpellManaBombDestroy531290RestoresPlayerAndCancels(t *testing.T) {
 			events = append(events, strconv.Itoa(int(buff)))
 		},
 		PointFX: func(effect netmsg.Op, pos types.Pointf) {
-			if effect != 163 || pos != record.Pos {
+			if effect != 163 || pos != record.CastOrigin {
 				t.Fatalf("FX = %d/%v", effect, pos)
 			}
 			events = append(events, "cancel")
@@ -256,7 +256,7 @@ func TestSpellManaBombDestroy531290RestoresPlayerAndCancels(t *testing.T) {
 	}
 	events = nil
 	record.GlyphCastMode = 1
-	record.Field84 = 1
+	record.EffectData3 = 1
 	SpellManaBombDestroy531290(record, runtime)
 	if !reflect.DeepEqual(events, []string{"store"}) {
 		t.Fatalf("exploded glyph destroy = %v", events)

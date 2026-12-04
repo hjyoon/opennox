@@ -92,7 +92,7 @@ func TestPlayerDamageNPCTurnUndeadNativeCollisionHP4E17B0(t *testing.T) {
 				world.deleted = nil
 				var steps [3]uint16
 				for hit := range 3 {
-					spell.Field72 = 7 // Explicit input budget, never an HP/result rewrite.
+					spell.EffectData0 = 7 // Explicit input budget, never an HP/result rewrite.
 					ccall.CallVoidPtr3(collide, unsafe.Pointer(killer), unsafe.Pointer(v), nil)
 					want, budget, deletions := uint16(2000), int32(0), hit+1
 					if defense == "none" {
@@ -101,8 +101,8 @@ func TestPlayerDamageNPCTurnUndeadNativeCollisionHP4E17B0(t *testing.T) {
 					if defense == "non-undead" {
 						budget, deletions = 7, 0
 					}
-					if hp.Cur != want || hp.Max != 2000 || hp.Field2 != 2000 || spell.Field72 != budget || len(world.deleted) != deletions || *a != beforeA || *killer != beforeKiller || *pu != beforePU || u.DamageCarryBits != math.Float32bits(0.125) {
-						t.Fatalf("actual C collision hit=%d HP=%d/%d budget=%d/%d deletes=%d/%d", hit, hp.Cur, want, spell.Field72, budget, len(world.deleted), deletions)
+					if hp.Cur != want || hp.Max != 2000 || hp.Field2 != 2000 || spell.EffectData0 != budget || len(world.deleted) != deletions || *a != beforeA || *killer != beforeKiller || *pu != beforePU || u.DamageCarryBits != math.Float32bits(0.125) {
+						t.Fatalf("actual C collision hit=%d HP=%d/%d budget=%d/%d deletes=%d/%d", hit, hp.Cur, want, spell.EffectData0, budget, len(world.deleted), deletions)
 					}
 					for _, deleted := range world.deleted {
 						if deleted != killer {
@@ -122,7 +122,7 @@ func TestPlayerDamageNPCTurnUndeadNativeCollisionHP4E17B0(t *testing.T) {
 					}
 					steps[hit] = hp.Cur
 				}
-				t.Logf("C-owned >4 GiB C->UndeadKillerCollide->registered PlayerDamage->DefaultDamage->UnitSetHP owner=%s defense=%s damage_type=6 budget=7->%d HP=2000->%d->%d->%d; DelayedDelete is an observed world boundary", owner, defense, spell.Field72, steps[0], steps[1], steps[2])
+				t.Logf("C-owned >4 GiB C->UndeadKillerCollide->registered PlayerDamage->DefaultDamage->UnitSetHP owner=%s defense=%s damage_type=6 budget=7->%d HP=2000->%d->%d->%d; DelayedDelete is an observed world boundary", owner, defense, spell.EffectData0, steps[0], steps[1], steps[2])
 			})
 		}
 	}

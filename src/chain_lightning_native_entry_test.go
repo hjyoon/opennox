@@ -56,8 +56,8 @@ func TestChainLightningPublicEntryNativeRecord(t *testing.T) {
 	}
 	frame.Record = server.DurSpell{
 		ID: 0xabcd, Spell: 43, Level: 3, GlyphCastMode: 1,
-		Pos: types.Ptf(11.5, -22.25), Field36: 0x13579bdf,
-		ExpirationFrame: 0xf1234567, Field76: 0x3fe00000, StateFlags: 0x77556601,
+		CastOrigin: types.Ptf(11.5, -22.25), PlasmaRayTargetPE32: 0x13579bdf,
+		ExpirationFrame: 0xf1234567, EffectData1: 0x3fe00000, StateFlags: 0x77556601,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(frame.Record.C()) <= 0xffffffff {
 		t.Fatal("C-owned duration record must be above4GiB")
@@ -66,8 +66,8 @@ func TestChainLightningPublicEntryNativeRecord(t *testing.T) {
 	expected := *frame
 	switch mode {
 	case "create":
-		frame.Record.Field72, expected.Record.Field72 = 0x12345678, 0
-		expected.Record.Field76 = 0
+		frame.Record.EffectData0, expected.Record.EffectData0 = 0x12345678, 0
+		expected.Record.EffectData1 = 0
 		if got := ccall.CallIntPtr(legacy.SpellChainLightningCreatePointer_52F820(), frame.Record.C()); got != 0 {
 			t.Fatalf("create return = %d, want0", got)
 		}

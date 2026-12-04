@@ -46,7 +46,7 @@ type SpellGreaterHealRuntime52F2E0 struct {
 }
 
 // SpellGreaterHealUpdate52F2E0 binds GAME.EXE 0052F2E0 to native pointers
-// and uses the original float32 accumulator in Field72.
+// and uses the original float32 accumulator in EffectData0.
 //
 //go:noinline
 func (s *Server) SpellGreaterHealUpdate52F2E0(record *DurSpell, runtime SpellGreaterHealRuntime52F2E0) int32 {
@@ -61,14 +61,14 @@ func (s *Server) SpellGreaterHealUpdate52F2E0(record *DurSpell, runtime SpellGre
 		oldMana:   UnitCurrentMana_4EEC80,
 		loadClass: func(caster *Object) uint8 { return uint8(caster.ObjClass) },
 		positionDelta: func(caster *Object, record *DurSpell) int32 {
-			return s.PositionDelta4FEA70(caster, &record.Pos)
+			return s.PositionDelta4FEA70(caster, &record.CastOrigin)
 		},
 		wasDamaged: func(caster *Object) bool {
 			return caster.HealthData != nil && s.Frame()-caster.DamageFrame <= 1
 		},
 		maxHP:        UnitGetMaxHP4EE7A0,
 		getHP:        UnitGetHP4EE780,
-		loadFraction: func(record *DurSpell) float32 { return math.Float32frombits(uint32(record.Field72)) },
+		loadFraction: func(record *DurSpell) float32 { return math.Float32frombits(uint32(record.EffectData0)) },
 		loadLevel:    func(record *DurSpell) uint32 { return record.Level },
 		coefficient: func(level uint32) float32 {
 			return memmap.Float32(0x587000, 260360+uintptr(4*level))
@@ -89,7 +89,7 @@ func (s *Server) SpellGreaterHealUpdate52F2E0(record *DurSpell, runtime SpellGre
 			}
 		},
 		storeFraction: func(record *DurSpell, fraction float32) {
-			record.Field72 = int32(math.Float32bits(fraction))
+			record.EffectData0 = int32(math.Float32bits(fraction))
 		},
 		adjustHP: runtime.AdjustHP,
 		manaSub:  runtime.ManaSub,

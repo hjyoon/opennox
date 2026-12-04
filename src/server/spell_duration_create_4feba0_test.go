@@ -151,12 +151,12 @@ func (w *spellDurationCreateWorld4FEBA0) hooks() SpellDurationCreateHooks4FEBA0[
 			w.observe(fmt.Sprintf("glyph-store:%d", value))
 			w.glyphCache = value
 		},
-		LoadFourthArg: func() uint64 {
+		LoadCastingObjectArg: func() uint64 {
 			value := w.fourth
 			w.observe(fmt.Sprintf("fourth:%x", value))
 			return value
 		},
-		LoadThirdArg: func() uint64 {
+		LoadCasterArg: func() uint64 {
 			value := w.third
 			w.observe(fmt.Sprintf("third:%x", value))
 			return value
@@ -196,7 +196,7 @@ func (w *spellDurationCreateWorld4FEBA0) hooks() SpellDurationCreateHooks4FEBA0[
 			w.observe(fmt.Sprintf("level:%d", value))
 			return value
 		},
-		LoadSecondArg: func() uint64 {
+		LoadSourceArg: func() uint64 {
 			value := w.second
 			w.observe(fmt.Sprintf("second:%x", value))
 			return value
@@ -238,7 +238,7 @@ func (w *spellDurationCreateWorld4FEBA0) hooks() SpellDurationCreateHooks4FEBA0[
 			w.observe(fmt.Sprintf("position-x:%x:%g", object, value))
 			return value
 		},
-		StorePositionX: func(record uint64, value float32) {
+		StoreCastOriginX: func(record uint64, value float32) {
 			w.observe(fmt.Sprintf("store-position-x:%x:%g", record, value))
 			w.record(record).x = value
 		},
@@ -252,11 +252,11 @@ func (w *spellDurationCreateWorld4FEBA0) hooks() SpellDurationCreateHooks4FEBA0[
 			w.observe(fmt.Sprintf("accept-arg:%x", value))
 			return value
 		},
-		StoreField36: func(record uint64, value uint32) {
+		StorePlasmaRayTargetPE32: func(record uint64, value uint32) {
 			w.observe(fmt.Sprintf("store-field36:%x:%d", record, value))
 			w.record(record).field36 = value
 		},
-		StorePositionY: func(record uint64, value float32) {
+		StoreCastOriginY: func(record uint64, value float32) {
 			w.observe(fmt.Sprintf("store-position-y:%x:%g", record, value))
 			w.record(record).y = value
 		},
@@ -320,7 +320,7 @@ func (w *spellDurationCreateWorld4FEBA0) hooks() SpellDurationCreateHooks4FEBA0[
 			w.observe(fmt.Sprintf("frame:%d", value))
 			return value
 		},
-		LoadDurationArg: func() uint32 {
+		LoadDurationFrames: func() uint32 {
 			value := w.duration
 			w.observe(fmt.Sprintf("duration:%x", value))
 			return value

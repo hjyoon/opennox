@@ -159,13 +159,13 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 	const unrelated = server.ENCHANT_LIGHT
 	source.Object.Buffs = 1 << unrelated
 	source.Object.BuffsDur[unrelated], source.Object.BuffsPower[unrelated] = 19, 2
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_OVAL_SHIELD), Level: 3, Source: &source.Object, Caster: &source.Object, Target: &source.Object, Field72: 0x55aa, Pos: types.Ptf(math.Float32frombits(0x3fdccccc), -22.25), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_OVAL_SHIELD), Level: 3, Source: &source.Object, Caster: &source.Object, Target: &source.Object, EffectData0: 0x55aa, CastOrigin: types.Ptf(math.Float32frombits(0x3fdccccc), -22.25), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
 	wantDuration, wantPower, wantExpiry := uint16(1800), uint8(3), uint32(1942)
 	monster := mode == "monster-stationary-update" || mode == "monster-moved-update"
 	if monster {
 		source.Object.ObjClass = object.ClassMonster
 		source.Object.UpdateData = nil
-		f.Record.Pos = source.Object.PosVec
+		f.Record.CastOrigin = source.Object.PosVec
 	}
 	if mode == "player-word-byte-wrap" {
 		s.SetTickRate(0xffffffff)

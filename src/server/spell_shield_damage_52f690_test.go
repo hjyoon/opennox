@@ -13,22 +13,22 @@ func TestSpellShieldDamage52F690UsesNativeDurationPointers(t *testing.T) {
 	target := &Object{}
 	otherTarget := &Object{}
 	match := &DurSpell{
-		Spell:   uint32(spell.SPELL_SHIELD),
-		Target:  target,
-		Field72: 11,
+		Spell:       uint32(spell.SPELL_SHIELD),
+		Target:      target,
+		EffectData0: 11,
 	}
 	first := &DurSpell{
-		Spell:   uint32(spell.SPELL_SHIELD),
-		Target:  otherTarget,
-		Field72: 99,
-		Next:    match,
+		Spell:       uint32(spell.SPELL_SHIELD),
+		Target:      otherTarget,
+		EffectData0: 99,
+		Next:        match,
 	}
 	SpellShieldDamage52F690(first, target, 4, SpellShieldDamageRuntime52F690{
 		Cancel:  func(*DurSpell) { t.Fatal("live Shield duration was cancelled") },
 		BuffOff: func(*Object, EnchantID) { t.Fatal("live Shield enchant was removed") },
 	})
-	if first.Field72 != 99 || match.Field72 != 7 {
-		t.Fatalf("duration health = first:%d match:%d, want 99/7", first.Field72, match.Field72)
+	if first.EffectData0 != 99 || match.EffectData0 != 7 {
+		t.Fatalf("duration health = first:%d match:%d, want 99/7", first.EffectData0, match.EffectData0)
 	}
 }
 
@@ -36,17 +36,17 @@ func TestSpellShieldDamage52F690CancelsOrRemovesStaleEnchant(t *testing.T) {
 	t.Run("depleted duration", func(t *testing.T) {
 		target := &Object{}
 		record := &DurSpell{
-			Spell:   uint32(spell.SPELL_SHIELD),
-			Target:  target,
-			Field72: 5,
+			Spell:       uint32(spell.SPELL_SHIELD),
+			Target:      target,
+			EffectData0: 5,
 		}
 		var cancelled *DurSpell
 		SpellShieldDamage52F690(record, target, 5, SpellShieldDamageRuntime52F690{
 			Cancel:  func(got *DurSpell) { cancelled = got },
 			BuffOff: func(*Object, EnchantID) { t.Fatal("matched Shield enchant was removed directly") },
 		})
-		if cancelled != record || record.Field72 != 5 {
-			t.Fatalf("cancelled=%p health=%d, want %p/5", cancelled, record.Field72, record)
+		if cancelled != record || record.EffectData0 != 5 {
+			t.Fatalf("cancelled=%p health=%d, want %p/5", cancelled, record.EffectData0, record)
 		}
 	})
 

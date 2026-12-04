@@ -51,7 +51,7 @@ func SpellEnergyBoltCreate52E820(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	if caster := record.Caster; caster != nil {
 		rt.CancelSpell(43, caster)
 	}
-	rt.PointFX(130, record.Pos)
+	rt.PointFX(130, record.CastOrigin)
 	return 0
 }
 
@@ -156,7 +156,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	radius := energyBoltSpill52E850(energyBoltBalance52E850("LightningRange", rt), rt)
 	s := rt.Selection
 	if record.GlyphCastMode != 0 {
-		point := record.Pos
+		point := record.CastOrigin
 		s.Center, s.Target, s.Nearest, s.Mode = point, nil, energyBoltSpill52E850(float64(radius)*float64(radius), rt), 1
 		energyBoltEnumerate52EC60(record.Caster, point, radius, rt)
 		if s.Target != nil {
@@ -172,7 +172,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 		return 1
 	}
 	caster := record.Caster
-	if caster != nil && uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.Pos) != 0 {
+	if caster != nil && uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.CastOrigin) != 0 {
 		return 1
 	}
 	if rt.Frame()-record.StartFrame > 2 {
@@ -210,11 +210,11 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	}
 	// The original saves carry before the table callback, then spills the
 	// PC53 sum before both FISTP calls. Keep integer-indefinite deterministic.
-	carry := math.Float32frombits(uint32(record.Field72))
+	carry := math.Float32frombits(uint32(record.EffectData0))
 	value := energyBoltSpill52E850(energyBoltAdd52E850(energyBoltBalanceLevel52E850(record.Level-1, rt), float64(carry), rt), rt)
 	damage := energyBoltConvert52E850(value, rt)
 	target, previous := record.Target, rt.LoadRayTarget(record)
-	record.Field72 = int32(math.Float32bits(energyBoltSpill52E850(energyBoltAdd52E850(float64(value), -float64(damage), rt), rt)))
+	record.EffectData0 = int32(math.Float32bits(energyBoltSpill52E850(energyBoltAdd52E850(float64(value), -float64(damage), rt), rt)))
 	if target != previous {
 		if previous != nil {
 			rt.StopRay(record, previous)

@@ -191,24 +191,24 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
 	r := &f.Record
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_MANA_BOMB), Caster: caster, Source: caster, GlyphAnchor: caster, StateFlags: 0x77556601, Field76: 0x3fdccccc}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_MANA_BOMB), Caster: caster, Source: caster, GlyphAnchor: caster, StateFlags: 0x77556601, EffectData1: 0x3fdccccc}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(r.C()) <= math.MaxUint32 || uintptr(caster.CObj()) <= math.MaxUint32) {
 		t.Fatal("native C-owned links above4GiB")
 	}
 	raw := func(p *guarded) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	prepare := func(i int) {
 		c := fixture.Cases[i].Input
-		r.Level, r.GlyphCastMode, r.Pos, r.ExpirationFrame = u(c, "level"), u(c, "mode"), pt(c["pos"]), u(c, "expiry")
-		r.Field72, r.Field80, r.Field84 = int32(u(c, "power")), u(c, "saved_mass"), u(c, "exploded")
+		r.Level, r.GlyphCastMode, r.CastOrigin, r.ExpirationFrame = u(c, "level"), u(c, "mode"), pt(c["pos"]), u(c, "expiry")
+		r.EffectData0, r.EffectData2, r.EffectData3 = int32(u(c, "power")), u(c, "saved_mass"), u(c, "exploded")
 		s.SetFrame(u(c, "frame"))
 		update.ManaCur = uint16(u(c, "mana"))
 	}
 	expect := func(i int) guarded {
 		e := *f
 		st := fixture.Cases[i].Result["state"].(map[string]any)
-		e.Record.Field72, e.Record.ExpirationFrame, e.Record.Field80, e.Record.Field84 = int32(u(st, "power")), u(st, "expiry"), u(st, "saved_mass"), u(st, "exploded")
+		e.Record.EffectData0, e.Record.ExpirationFrame, e.Record.EffectData2, e.Record.EffectData3 = int32(u(st, "power")), u(st, "expiry"), u(st, "saved_mass"), u(st, "exploded")
 		if fixture.Cases[i].Input["function"] == "create" {
-			e.Record.Field76 = 0
+			e.Record.EffectData1 = 0
 		}
 		return e
 	}
@@ -247,7 +247,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 		target.Damage = radialdamage.RadialDamageCapturePointer4E25B0(false)
 		s.Map.AddObjectToIndex(target)
 		t.Cleanup(func() { s.Map.RemoveObjectFromIndex(target) })
-		if !s.MapTraceRay(r.Pos, target.PosVec, server.MapTraceFlag1) {
+		if !s.MapTraceRay(r.CastOrigin, target.PosVec, server.MapTraceFlag1) {
 			t.Fatal("real map ray precondition")
 		}
 	}
@@ -275,7 +275,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 		}
 		i := selectCase("update", frame, mana)
 		prepare(i)
-		r.Field76 = 0x3fdccccc
+		r.EffectData1 = 0x3fdccccc
 		expected = expect(i)
 		if got := ccall.CallIntPtr(legacy.SpellManaBombUpdatePointer_5310C0(), r.C()); got != int(u(fixture.Cases[i].Result, "return_value")) {
 			t.Fatalf("C update=%d", got)
@@ -314,7 +314,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 	}
 	i := selectCase("destroy", 100, 20)
 	prepare(i)
-	r.Field76 = 0x3fdccccc
+	r.EffectData1 = 0x3fdccccc
 	expected = expect(i)
 	ccall.CallVoidPtr(legacy.SpellManaBombDestroyPointer_531290(), r.C())
 	calls++

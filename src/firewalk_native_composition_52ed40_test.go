@@ -215,24 +215,24 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 		f.After[i] = byte(0xe7 - i)
 	}
 	r := &f.Record
-	*r = server.DurSpell{ID: 0xabcd, Spell: 28, Level: in.Level, Source: objects[0], Caster: objects[1], GlyphAnchor: objects[0], Pos: types.Ptf(100, 200), StartFrame: in.StartFrame, InitializationMarker: in.InitializationMarker, ExpirationFrame: 0x87654321, Field72: int32(in.Previous[0]), Field76: uintptr(in.Previous[1]), Field80: in.Anchor[0], Field84: in.Anchor[1], StateFlags: 0x77556601}
+	*r = server.DurSpell{ID: 0xabcd, Spell: 28, Level: in.Level, Source: objects[0], Caster: objects[1], GlyphAnchor: objects[0], CastOrigin: types.Ptf(100, 200), StartFrame: in.StartFrame, InitializationMarker: in.InitializationMarker, ExpirationFrame: 0x87654321, EffectData0: int32(in.Previous[0]), EffectData1: uintptr(in.Previous[1]), EffectData2: in.Anchor[0], EffectData3: in.Anchor[1], StateFlags: 0x77556601}
 	if in.Target >= 0 {
 		r.Target = objects[in.Target]
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		hi := uint64(0xa55a000000000000)
-		r.Field76 |= uintptr(hi)
+		r.EffectData1 |= uintptr(hi)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(r.C()) <= math.MaxUint32 {
 		t.Fatal("native C-owned duration below4GiB")
 	}
 	expected := *f
 	expected.Record.InitializationMarker = want.State.InitializationMarker
-	expected.Record.Field72 = int32(want.State.Previous[0])
+	expected.Record.EffectData0 = int32(want.State.Previous[0])
 	if wrotePosition {
-		expected.Record.Field76 = uintptr(want.State.Previous[1])
+		expected.Record.EffectData1 = uintptr(want.State.Previous[1])
 	}
-	expected.Record.Field80, expected.Record.Field84 = want.State.Anchor[0], want.State.Anchor[1]
+	expected.Record.EffectData2, expected.Record.EffectData3 = want.State.Anchor[0], want.State.Anchor[1]
 	if want.State.Target < 0 {
 		expected.Record.Target = nil
 	} else {
@@ -257,11 +257,11 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 		case "target-b":
 			r.Target = objects[1]
 		case "anchor":
-			r.Field80 = math.Float32bits(7.25)
-			r.Field84 = math.Float32bits(-8.5)
+			r.EffectData2 = math.Float32bits(7.25)
+			r.EffectData3 = math.Float32bits(-8.5)
 		case "previous":
-			r.Field72 = int32(math.Float32bits(3.25))
-			r.Field76 = uintptr(math.Float32bits(-4.5))
+			r.EffectData0 = int32(math.Float32bits(3.25))
+			r.EffectData1 = uintptr(math.Float32bits(-4.5))
 		default:
 			t.Fatal("native composition callback")
 		}

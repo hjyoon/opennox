@@ -28,7 +28,7 @@ func spellOvalShieldServerHooks531490(s *Server, runtime SpellOvalShieldRuntime5
 			return target.UnitBuffTest4FF350(buff)
 		},
 		positionDelta: func(target *Object, record *DurSpell) int32 {
-			return s.PositionDelta4FEA70(target, &record.Pos)
+			return s.PositionDelta4FEA70(target, &record.CastOrigin)
 		},
 		buffOff: runtime.BuffOff,
 	}

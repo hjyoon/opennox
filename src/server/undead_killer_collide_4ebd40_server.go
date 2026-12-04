@@ -57,7 +57,7 @@ func undeadKillerCollideNative4EBD40(
 				return data.Spell
 			},
 			loadRemaining: func(spell *DurSpell) int32 {
-				return spell.Field72
+				return spell.EffectData0
 			},
 			findParentPlayer: deps.findParentPlayer,
 			loadTargetDamage: func(obj *Object) unsafe.Pointer {
@@ -80,7 +80,7 @@ func undeadKillerCollideNative4EBD40(
 			},
 			delayedDelete: deps.delayedDelete,
 			storeRemaining: func(spell *DurSpell, remaining int32) {
-				spell.Field72 = remaining
+				spell.EffectData0 = remaining
 			},
 		},
 	)

@@ -101,12 +101,12 @@ func TestSpellChainLightningCreateDestroy52F820KeepsNativeWandPointer(t *testing
 	data := &WandUseData{Flags: 4, Charge: 3, MaxCharge: 4}
 	wand.UseData.Ptr = unsafe.Pointer(data)
 	caster.UpdateData = unsafe.Pointer(&PlayerUpdateData{EquippedWeapon: wand})
-	record := &DurSpell{Caster: caster, Spell: 43, Pos: types.Ptf(11, 22)}
+	record := &DurSpell{Caster: caster, Spell: 43, CastOrigin: types.Ptf(11, 22)}
 	if got := SpellChainLightningCreate52F820(record, w.runtime()); got != 0 {
 		t.Fatalf("create = %d", got)
 	}
-	if w.weapons[record] != wand || record.StateFlags&2 == 0 || record.Field72 != 0 {
-		t.Fatalf("wand sidecar/flags = %p/%#x/%#x", w.weapons[record], record.StateFlags, record.Field72)
+	if w.weapons[record] != wand || record.StateFlags&2 == 0 || record.EffectData0 != 0 {
+		t.Fatalf("wand sidecar/flags = %p/%#x/%#x", w.weapons[record], record.StateFlags, record.EffectData0)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(wand)) <= math.MaxUint32 {
 		t.Fatalf("test wand was not allocated above the PE32 address range: %p", wand)
@@ -127,12 +127,12 @@ func TestSpellChainLightningUpdate52F8A0BounceAndRayReuse(t *testing.T) {
 	w.object("first", object.ClassMonster, 100, 0)
 	w.object("second", object.ClassMonster, 130, 0)
 	w.object("third", object.ClassMonster, 160, 0)
-	record := &DurSpell{Caster: caster, Spell: 43, Level: 3, Pos: caster.PosVec, StartFrame: 1000}
+	record := &DurSpell{Caster: caster, Spell: 43, Level: 3, CastOrigin: caster.PosVec, StartFrame: 1000}
 	if got := SpellChainLightningUpdate52F8A0(record, w.runtime()); got != 0 {
 		t.Fatalf("first update = %d", got)
 	}
-	if record.ExpirationFrame != 1012 || math.Float32frombits(uint32(record.Field76)) != -0.5 {
-		t.Fatalf("frame/carry = %d/%g", record.ExpirationFrame, math.Float32frombits(uint32(record.Field76)))
+	if record.ExpirationFrame != 1012 || math.Float32frombits(uint32(record.EffectData1)) != -0.5 {
+		t.Fatalf("frame/carry = %d/%g", record.ExpirationFrame, math.Float32frombits(uint32(record.EffectData1)))
 	}
 	firstEvents := append([]string(nil), w.events...)
 	wantFirst := []string{
@@ -155,8 +155,8 @@ func TestSpellChainLightningUpdate52F8A0BounceAndRayReuse(t *testing.T) {
 			t.Fatalf("unchanged ray emitted network event: %v", w.events)
 		}
 	}
-	if math.Float32frombits(uint32(record.Field76)) != 0 {
-		t.Fatalf("second carry = %g", math.Float32frombits(uint32(record.Field76)))
+	if math.Float32frombits(uint32(record.EffectData1)) != 0 {
+		t.Fatalf("second carry = %g", math.Float32frombits(uint32(record.EffectData1)))
 	}
 	SpellChainLightningDestroy530100(record, w.runtime())
 	if record.PreviousRayHead != nil || record.CurrentRayHead != nil {
@@ -176,7 +176,7 @@ func TestSpellChainLightningUpdate52F8A0LimitsTargetsByRecordLevel(t *testing.T)
 				Caster:     caster,
 				Spell:      43,
 				Level:      level,
-				Pos:        caster.PosVec,
+				CastOrigin: caster.PosVec,
 				StartFrame: w.frame,
 			}
 			if got := SpellChainLightningUpdate52F8A0(record, w.runtime()); got != 0 {
@@ -205,7 +205,7 @@ func TestSpellChainLightningTrap52F8A0DamagesVisibleTargets(t *testing.T) {
 	w := newChainLightningTestWorld52F820()
 	w.object("target", object.ClassMonster, 20, 0)
 	w.object("outside", object.ClassMonster, 300, 0)
-	record := &DurSpell{Spell: 43, GlyphCastMode: 1, Pos: types.Ptf(0, 0)}
+	record := &DurSpell{Spell: 43, GlyphCastMode: 1, CastOrigin: types.Ptf(0, 0)}
 	if got := SpellChainLightningUpdate52F8A0(record, w.runtime()); got != 1 {
 		t.Fatalf("trap update = %d", got)
 	}

@@ -165,9 +165,9 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 	if mode == "full-dword" {
 		obelisk.Mana = 100000
 	}
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_DRAIN_MANA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Target: previous, Pos: source.PosVec, StartFrame: 150, ExpirationFrame: 0x87654321, Field72: int32(math.Float32bits(.25)), StateFlags: 0x77556601}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_DRAIN_MANA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Target: previous, CastOrigin: source.PosVec, StartFrame: 150, ExpirationFrame: 0x87654321, EffectData0: int32(math.Float32bits(.25)), StateFlags: 0x77556601}
 	if mode == "full-dword" || mode == "precision-balance" {
-		r.Field72 = 0
+		r.EffectData0 = 0
 	}
 	if mode == "recent-guard" {
 		*health = server.HealthData{Cur: 200, Max: 200}
@@ -175,7 +175,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 		source.DamageFrame = 150
 	}
 	if mode == "moved-monster" {
-		r.Pos.X -= 10
+		r.CastOrigin.X -= 10
 	}
 	if mode == "glyph-nil-player" {
 		r.Caster = nil
@@ -242,8 +242,8 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 			if i == 1 {
 				carry = .25
 			}
-			if update.ManaCur != wantMana || obelisk.Mana != wantSupply || r.Field72 != int32(math.Float32bits(carry)) {
-				t.Fatalf("C tick%d mana%d/%d supply%d/%d carry%#x", i, update.ManaCur, wantMana, obelisk.Mana, wantSupply, uint32(r.Field72))
+			if update.ManaCur != wantMana || obelisk.Mana != wantSupply || r.EffectData0 != int32(math.Float32bits(carry)) {
+				t.Fatalf("C tick%d mana%d/%d supply%d/%d carry%#x", i, update.ManaCur, wantMana, obelisk.Mana, wantSupply, uint32(r.EffectData0))
 			}
 		}
 		wantSync := uint32(math.MaxUint32)
@@ -288,21 +288,21 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 		}
 	case "glyph-nil-player":
 		wantTargetMana = 0
-		if got := call(); got != 1 || targetUpdate.ManaCur != 0 || r.Target != previous || s.spells.duration.drainManaSelection.Target != target || s.spells.duration.durationRayTargets[r] != nil || r.Field72 != int32(math.Float32bits(.25)) {
+		if got := call(); got != 1 || targetUpdate.ManaCur != 0 || r.Target != previous || s.spells.duration.drainManaSelection.Target != target || s.spells.duration.durationRayTargets[r] != nil || r.EffectData0 != int32(math.Float32bits(.25)) {
 			t.Fatal("native glyph player drain", got)
 		}
 	case "full-dword":
 		wantTypes = []byte{5}
 		wantSupply = 34464
-		if got := call(); got != 0 || obelisk.Mana != 34464 || update.ManaCur != 3 || update.ManaPrev != 3 || r.Field72 != 0 {
+		if got := call(); got != 0 || obelisk.Mana != 34464 || update.ManaCur != 3 || update.ManaPrev != 3 || r.EffectData0 != 0 {
 			t.Fatal("native DWORD coefficient/word-wrapped mana core", got)
 		}
 	case "precision-balance":
 		wantTypes = []byte{5}
 		wantMana = 4
 		wantSupply = 19
-		if got := call(); got != 0 || update.ManaCur != 4 || obelisk.Mana != 19 || uint32(r.Field72) != 0x3f7ffffe {
-			t.Fatalf("directed C coefficient ret%d mana%d supply%d carry%#x", got, update.ManaCur, obelisk.Mana, uint32(r.Field72))
+		if got := call(); got != 0 || update.ManaCur != 4 || obelisk.Mana != 19 || uint32(r.EffectData0) != 0x3f7ffffe {
+			t.Fatalf("directed C coefficient ret%d mana%d supply%d carry%#x", got, update.ManaCur, obelisk.Mana, uint32(r.EffectData0))
 		}
 	default:
 		t.Fatal("unknown fixture")

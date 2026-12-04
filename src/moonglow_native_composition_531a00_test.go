@@ -130,7 +130,7 @@ func TestSpellMoonglowPublicCNativeComposition531A00(t *testing.T) {
 		source.Object.ObjClass = object.ClassSimple | object.ClassClientPersist
 		source.Object.UpdateData = nil
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_MOONGLOW), Level: 0x103, Source: &source.Object, Caster: &source.Object, Target: &source.Object, Field72: 0x55aa, Pos: types.Ptf(11.5, -22.25), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_MOONGLOW), Level: 0x103, Source: &source.Object, Caster: &source.Object, Target: &source.Object, EffectData0: 0x55aa, CastOrigin: types.Ptf(11.5, -22.25), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
 	if mode == "nil-target-cleanup" {
 		f.Record.Target = nil
 	}

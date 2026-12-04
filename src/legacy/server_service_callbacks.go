@@ -70,7 +70,7 @@ var (
 	Nox_bomberDead_54A150                                 func(obj *server.Object) int
 	Nox_xxx_collideGlyph_4E9A00                           func(glyph, target *server.Object, collision unsafe.Pointer)
 	Nox_xxx_collideDeathBall_4E9E90                       func(ball, target *server.Object, collision *types.Pointf)
-	Nox_xxx_castCounterSpell_52BBB0                       func(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int
+	CastCounterspell_52BBB0                               func(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int
 	PickupFood_4F3350                                     func(*server.Object, *server.Object, int32, int32) int32
 	PickupUseItem_4F34D0                                  func(*server.Object, *server.Object, int32, int32) int32
 	PickupTrap_4F3510                                     func(*server.Object, *server.Object, int32, int32) int32

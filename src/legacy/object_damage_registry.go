@@ -271,7 +271,7 @@ func playerDamageRuntime4E17B0(s *server.Server) server.PlayerDamageRuntime4E17B
 		ProjectileReflect: server.SpellProjectileReflect4E0A70,
 		ClearOwner:        s.ObjClearOwner,
 		SetOwner:          s.ObjSetOwner,
-		ChangeOwner:       Nox_xxx_changeOwner_52BE40,
+		ChangeOwner:       ReflectSpellMissile_52BE40,
 		PointFX: func(id int, pos types.Pointf) {
 			s.SendPointFX_522FF0(netmsg.Op(id), pos)
 		},

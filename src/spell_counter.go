@@ -10,89 +10,91 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func nox_xxx_cspellRemoveSpell_52BC90(obj *server.Object) {
-	sobj := asObjectS(obj)
-	s := obj.Server()
-	if !obj.SubClass().AsMissile().Has(object.MissileMissileCounterSpell) {
+func dispelMissile_52BC90(missile *server.Object) {
+	obj := asObjectS(missile)
+	s := missile.Server()
+	if !missile.SubClass().AsMissile().Has(object.MissileMissileCounterSpell) {
 		return
 	}
-	if obj.Flags().Has(object.FlagDestroyed) {
+	if missile.Flags().Has(object.FlagDestroyed) {
 		return
 	}
-	s.SendPointFX_522FF0(netmsg.MSG_FX_COUNTERSPELL_EXPLOSION, obj.PosVec)
-	switch int(obj.TypeInd) {
+	s.SendPointFX_522FF0(netmsg.MSG_FX_COUNTERSPELL_EXPLOSION, missile.PosVec)
+	switch int(missile.TypeInd) {
 	case s.Types.MagicID():
-		sobj.Delete()
+		obj.Delete()
 	case s.Types.DeathBallID():
-		nox_xxx_deathBallCreateFragments_52BD30(obj)
-		sobj.Delete()
+		nox_xxx_deathBallCreateFragments_52BD30(missile)
+		obj.Delete()
 	default:
-		obj.CallCollide(0, 0)
-		if !obj.Flags().Has(object.FlagDestroyed) {
-			sobj.Delete()
+		missile.CallCollide(0, 0)
+		if !missile.Flags().Has(object.FlagDestroyed) {
+			obj.Delete()
 		}
 	}
 }
 
-func nox_xxx_castCounterSpell_52BBB0(cspl spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
+// GAME.EXE 0052BBD2 uses the fourth argument's PE32 position at +0x38.
+func castCounterspell_52BBB0(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int {
 	s := noxServer
-	r := s.Balance.Float("CounterspellRange")
-	def := s.Spells.DefByInd(cspl)
-	s.Map.EachMissileInCircle(a4.PosVec, float32(r), func(it *server.Object) bool {
-		nox_xxx_cspellRemoveSpell_52BC90(it)
+	radius := s.Balance.Float("CounterspellRange")
+	def := s.Spells.DefByInd(spellID)
+	s.Map.EachMissileInCircle(castingObject.PosVec, float32(radius), func(missile *server.Object) bool {
+		dispelMissile_52BC90(missile)
 		return true
 	})
-	for sp := s.Spells.Dur.List; sp != nil; sp = sp.Next {
-		spl := spell.ID(sp.Spell)
-		if s.Spells.HasFlags(spl, things.SpellCanCounter) && (sp.StateFlags&0x2 == 0 || spl == spell.SPELL_CHAIN_LIGHTNING) {
-			dx := float64(sp.CastOrigin.X - a4.PosVec.X)
-			dy := float64(sp.CastOrigin.Y - a4.PosVec.Y)
-			if dy*dy+dx*dx <= r*r {
-				s.Spells.Dur.CancelSpell(sp)
+	for active := s.Spells.Dur.List; active != nil; active = active.Next {
+		activeSpell := spell.ID(active.Spell)
+		if s.Spells.HasFlags(activeSpell, things.SpellCanCounter) && (active.StateFlags&0x2 == 0 || activeSpell == spell.SPELL_CHAIN_LIGHTNING) {
+			dx := float64(active.CastOrigin.X - castingObject.PosVec.X)
+			dy := float64(active.CastOrigin.Y - castingObject.PosVec.Y)
+			if dy*dy+dx*dx <= radius*radius {
+				s.Spells.Dur.CancelSpell(active)
 			}
 		}
 	}
-	s.Map.EachObjInCircle(a4.PosVec, float32(r), func(it *server.Object) bool {
-		found := false
-		if it != a4 && (it.ObjFlags&0x8020) == 0 {
+	s.Map.EachObjInCircle(castingObject.PosVec, float32(radius), func(target *server.Object) bool {
+		sentDispelEffect := false
+		if target != castingObject && target.ObjFlags&(object.FlagDestroyed|object.FlagDead) == 0 {
 			for enc := server.EnchantID(0); enc < 32; enc++ {
-				if !it.HasEnchant(enc) {
+				if !target.HasEnchant(enc) {
 					continue
 				}
-				if it.EnchantDur(enc) == 0 {
+				if target.EnchantDur(enc) == 0 {
 					continue
 				}
-				esp := enc.Spell()
-				if esp == 0 || !s.Spells.HasFlags(esp, things.SpellCanCounter) {
+				enchantSpell := enc.Spell()
+				if enchantSpell == 0 || !s.Spells.HasFlags(enchantSpell, things.SpellCanCounter) {
 					continue
 				}
-				if !found {
-					s.SendPointFX_522FF0(netmsg.MSG_FX_COUNTERSPELL_EXPLOSION, it.PosVec)
-					found = true
+				if !sentDispelEffect {
+					s.SendPointFX_522FF0(netmsg.MSG_FX_COUNTERSPELL_EXPLOSION, target.PosVec)
+					sentDispelEffect = true
 				}
-				asObjectS(it).DisableEnchant(enc)
+				asObjectS(target).DisableEnchant(enc)
 			}
 		}
 		return true
 	})
-	s.Audio.EventObj(def.GetCastSound(), a4, 0, 0)
+	s.Audio.EventObj(def.GetCastSound(), castingObject, 0, 0)
 	return 1
 }
 
-func nox_xxx_changeOwner_52BE40(mis, own *server.Object) {
-	if !mis.Class().Has(object.ClassMissile) || !mis.SubClass().AsMissile().Has(object.MissileMagic) {
+// GAME.EXE 0052BE7D assigns the previous owner as the new target.
+func reflectSpellMissile_52BE40(missile, reflector *server.Object) {
+	if !missile.Class().Has(object.ClassMissile) || !missile.SubClass().AsMissile().Has(object.MissileMagic) {
 		return
 	}
-	s := mis.Server()
-	ud := mis.UpdateDataMissile()
-	if spell.ID(ud.SpellID) == spell.SPELL_SWAP {
-		nox_xxx_cspellRemoveSpell_52BC90(mis)
-	} else if ud.Target == own {
-		ud.Target = ud.Owner
-		ud.Owner = own
-		mis.SetOwner(nil)
-		mis.SetOwner(own)
-		mis.LifetimeStartFrame = s.Frame()
-		s.Audio.EventObj(sound.SoundInversionCast, own, 0, 0)
+	s := missile.Server()
+	update := missile.UpdateDataMissile()
+	if spell.ID(update.SpellID) == spell.SPELL_SWAP {
+		dispelMissile_52BC90(missile)
+	} else if update.Target == reflector {
+		update.Target = update.Owner
+		update.Owner = reflector
+		missile.SetOwner(nil)
+		missile.SetOwner(reflector)
+		missile.LifetimeStartFrame = s.Frame()
+		s.Audio.EventObj(sound.SoundInversionCast, reflector, 0, 0)
 	}
 }

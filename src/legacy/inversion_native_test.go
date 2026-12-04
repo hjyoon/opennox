@@ -300,8 +300,8 @@ func TestInversionNativePublicPointers(t *testing.T) {
 	}
 }
 func TestInversionNativeDefaultBindings(t *testing.T) {
-	oldServer, oldCast, oldOwner := GetServer, inversionCastCall52BEB0, Nox_xxx_changeOwner_52BE40
-	t.Cleanup(func() { GetServer, inversionCastCall52BEB0, Nox_xxx_changeOwner_52BE40 = oldServer, oldCast, oldOwner })
+	oldServer, oldCast, oldOwner := GetServer, inversionCastCall52BEB0, ReflectSpellMissile_52BE40
+	t.Cleanup(func() { GetServer, inversionCastCall52BEB0, ReflectSpellMissile_52BE40 = oldServer, oldCast, oldOwner })
 	inversionCastCall52BEB0 = castInversionNative52BEB0
 	for route := 0; route < 3; route++ {
 		for _, placement := range []int{0, 64, 512} {
@@ -328,7 +328,7 @@ func TestInversionNativeDefaultBindings(t *testing.T) {
 					a.expected = bytes.Clone(a.raw)
 					calls := 0
 					GetServer = func() Server { return &monsterMainLegacyServer547210{srv: world} }
-					Nox_xxx_changeOwner_52BE40 = func(gotMissile, gotOwner *server.Object) {
+					ReflectSpellMissile_52BE40 = func(gotMissile, gotOwner *server.Object) {
 						calls++
 						if gotMissile != missile || gotOwner != owner {
 							t.Fatal("actual native map/owner binding differs")

@@ -292,7 +292,7 @@ func (s *Server) spellAcceptInstant4FD400(
 	case spell.SPELL_CONFUSE:
 		cast = legacy.Nox_xxx_castConfuse_52C1E0
 	case spell.SPELL_COUNTERSPELL:
-		cast = nox_xxx_castCounterSpell_52BBB0
+		cast = castCounterspell_52BBB0
 	case spell.SPELL_CURE_POISON:
 		cast = castCurePoison
 	case spell.SPELL_DEATH:

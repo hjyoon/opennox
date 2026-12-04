@@ -8,10 +8,10 @@ import (
 	"unsafe"
 )
 
-func Nox_call_objectType_parseUse_go(a1 unsafe.Pointer, a2 string, a3 unsafe.Pointer) int {
-	cstr := CString(a2)
-	defer StrFree(cstr)
-	return callObjectTypeParser(a1, cstr, a3)
+func Nox_call_objectType_parseUse_go(parse unsafe.Pointer, arguments string, useData unsafe.Pointer) int {
+	text := CString(arguments)
+	defer StrFree(text)
+	return callObjectTypeParser(parse, text, useData)
 }
 
 //export nox_xxx_useMushroom_53ECE0

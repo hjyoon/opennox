@@ -130,7 +130,7 @@ var boomCollideCall4E9770 = func(source, target *server.Object, collision unsafe
 			CheckDirection: func(first types.Pointf, direction int16, second types.Pointf) int32 {
 				return twoPointsAndDirection4E6E50(first, int32(direction), second)
 			},
-			ChangeOwner: Nox_xxx_changeOwner_52BE40,
+			ChangeOwner: ReflectSpellMissile_52BE40,
 			Scorch: func(pos types.Pointf, kind int32) {
 				Nox_xxx_sMakeScorch_537AF0(pos, int(kind))
 			},
@@ -409,7 +409,7 @@ var pixieCollideCall4EA080 = func(source, target *server.Object, collision unsaf
 			CheckDirection: func(first types.Pointf, direction int16, second types.Pointf) int32 {
 				return twoPointsAndDirection4E6E50(first, int32(direction), second)
 			},
-			ChangeOwner: Nox_xxx_changeOwner_52BE40,
+			ChangeOwner: ReflectSpellMissile_52BE40,
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
 				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 			},
@@ -583,7 +583,7 @@ var spellProjectileCollideCall4E9500 = func(projectile, other *server.Object, co
 			CheckDirection: func(first types.Pointf, direction int16, second types.Pointf) int32 {
 				return twoPointsAndDirection4E6E50(first, int32(direction), second)
 			},
-			ChangeOwner:    Nox_xxx_changeOwner_52BE40,
+			ChangeOwner:    ReflectSpellMissile_52BE40,
 			SetPlayerState: Nox_xxx_playerSetState_4FA020,
 			SpellAccept: func(
 				spellID spell.ID,

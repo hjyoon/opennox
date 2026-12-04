@@ -365,7 +365,7 @@ func playerAttackWarcryNative538960(unit *server.Object) {
 		playerAttackWarcryStun539B90(target, unit, buffApplyLegacy4FF380)
 		return true
 	})
-	Nox_xxx_castCounterSpell_52BBB0(spell.SPELL_COUNTERSPELL, unit, unit, unit, nil, 0)
+	CastCounterspell_52BBB0(spell.SPELL_COUNTERSPELL, unit, unit, unit, nil, 0)
 }
 
 func playerAttackBerserkNative538960(unit *server.Object) {

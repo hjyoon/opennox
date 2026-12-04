@@ -22,7 +22,7 @@ func (obj *Object) colliderMaxYBits4E7410() uint32 {
 	return math.Float32bits(obj.CollideP2.Y)
 }
 
-func (obj *Object) Sub_4E7410() int {
+func (obj *Object) ColliderBoundsAllowed_4E7410() int {
 	if objectColliderAllowed4E7410(obj) {
 		return 1
 	}

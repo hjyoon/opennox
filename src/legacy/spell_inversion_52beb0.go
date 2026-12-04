@@ -8,7 +8,7 @@ import (
 
 func castInversionNative52BEB0(id spell.ID, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int) int {
 	return int(GetServer().S().CastInversion52BEB0(int32(id), second, owner, caster, arg, int32(level), server.InversionCastRuntime52BEB0{
-		ChangeOwner: Nox_xxx_changeOwner_52BE40,
+		ChangeOwner: ReflectSpellMissile_52BE40,
 	}))
 }
 

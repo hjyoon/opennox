@@ -37,5 +37,5 @@ func sub_4E7410(obj *C.nox_object_t) C.int {
 	if obj == nil {
 		return 0
 	}
-	return C.int(asObjectS(obj).Sub_4E7410())
+	return C.int(asObjectS(obj).ColliderBoundsAllowed_4E7410())
 }

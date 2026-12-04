@@ -109,8 +109,8 @@ func nox_xxx_diePlayer_54D2B0_go(unitp *nox_object_t) {
 	playerDieCall54D2B0(asObjectS(unitp))
 }
 
-func Nox_call_objectType_parseDeath_go(a1 unsafe.Pointer, a2 string, a3 unsafe.Pointer) int {
-	cstr := CString(a2)
-	defer StrFree(cstr)
-	return callObjectTypeParser(a1, cstr, a3)
+func Nox_call_objectType_parseDeath_go(parse unsafe.Pointer, arguments string, deathData unsafe.Pointer) int {
+	text := CString(arguments)
+	defer StrFree(text)
+	return callObjectTypeParser(parse, text, deathData)
 }

@@ -45,11 +45,11 @@ func TestInversionCastGoEntryNativePositionAndOwner52BEB0(t *testing.T) {
 			}
 		}
 	}
-	oldServer, oldChangeOwner := GetServer, Nox_xxx_changeOwner_52BE40
-	t.Cleanup(func() { GetServer, Nox_xxx_changeOwner_52BE40 = oldServer, oldChangeOwner })
+	oldServer, oldChangeOwner := GetServer, ReflectSpellMissile_52BE40
+	t.Cleanup(func() { GetServer, ReflectSpellMissile_52BE40 = oldServer, oldChangeOwner })
 	GetServer = func() Server { return &monsterMainLegacyServer547210{srv: srv} }
 	changes := 0
-	Nox_xxx_changeOwner_52BE40 = func(gotMissile, gotOwner *server.Object) {
+	ReflectSpellMissile_52BE40 = func(gotMissile, gotOwner *server.Object) {
 		changes++
 		if gotMissile != missile || gotOwner != owner {
 			t.Fatalf("inversion callback=%p/%p want %p/%p", gotMissile, gotOwner, missile, owner)

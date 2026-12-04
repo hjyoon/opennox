@@ -73,18 +73,18 @@ func nox_xxx_collideDefault_4E87A0(object, other *nox_object_t, collision *C.flo
 //export nox_xxx_collideTelekinesis_4EADE0
 func nox_xxx_collideTelekinesis_4EADE0(object, other *nox_object_t, collision *C.float) {}
 
-func Nox_call_objectType_parseCollide_go(a1 unsafe.Pointer, a2 string, a3 unsafe.Pointer) int {
-	cstr := CString(a2)
-	defer StrFree(cstr)
-	return callObjectTypeParser(a1, cstr, a3)
+func Nox_call_objectType_parseCollide_go(parse unsafe.Pointer, arguments string, collideData unsafe.Pointer) int {
+	text := CString(arguments)
+	defer StrFree(text)
+	return callObjectTypeParser(parse, text, collideData)
 }
 
 //export nox_xxx_castCounterSpell_52BBB0
-func nox_xxx_castCounterSpell_52BBB0(a1 int32, a2, a3, a4 *nox_object_t) {
-	Nox_xxx_castCounterSpell_52BBB0(spell.ID(a1), asObjectS(a2), asObjectS(a3), asObjectS(a4), nil, 0)
+func nox_xxx_castCounterSpell_52BBB0(spellID int32, source, owner, castingObject *nox_object_t) {
+	CastCounterspell_52BBB0(spell.ID(spellID), asObjectS(source), asObjectS(owner), asObjectS(castingObject), nil, 0)
 }
 
 //export nox_xxx_changeOwner_52BE40
-func nox_xxx_changeOwner_52BE40(a1, a2 *nox_object_t) {
-	Nox_xxx_changeOwner_52BE40(asObjectS(a1), asObjectS(a2))
+func nox_xxx_changeOwner_52BE40(missile, reflector *nox_object_t) {
+	ReflectSpellMissile_52BE40(asObjectS(missile), asObjectS(reflector))
 }

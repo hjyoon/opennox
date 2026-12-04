@@ -186,8 +186,8 @@ func init() {
 	legacy.UpdateProjectileLifetime_53AC10 = updateProjectileLifetime_53AC10
 	legacy.Nox_xxx_updateDeathBall_53D080 = nox_xxx_updateDeathBall_53D080
 	legacy.Nox_xxx_collideDeathBall_4E9E90 = nox_xxx_collideDeathBall_4E9E90
-	legacy.Nox_xxx_castCounterSpell_52BBB0 = nox_xxx_castCounterSpell_52BBB0
-	legacy.Nox_xxx_changeOwner_52BE40 = nox_xxx_changeOwner_52BE40
+	legacy.CastCounterspell_52BBB0 = castCounterspell_52BBB0
+	legacy.ReflectSpellMissile_52BE40 = reflectSpellMissile_52BE40
 	legacy.HasModalDialog_44A4A0 = hasModalDialogLegacy_44A4A0
 	legacy.Nox_script_shouldReadMoreXxx = nox_script_shouldReadMoreXxx
 	legacy.Nox_script_shouldReadEvenMoreXxx = nox_script_shouldReadEvenMoreXxx

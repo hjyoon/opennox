@@ -875,12 +875,12 @@ func TestPlayerAttackExport538960RestoresWarcryWithNativePointers(t *testing.T) 
 		}
 	}
 
-	oldCounterSpell := Nox_xxx_castCounterSpell_52BBB0
-	t.Cleanup(func() { Nox_xxx_castCounterSpell_52BBB0 = oldCounterSpell })
+	oldCounterSpell := CastCounterspell_52BBB0
+	t.Cleanup(func() { CastCounterspell_52BBB0 = oldCounterSpell })
 	var calls int
 	var gotSpell spell.ID
 	var gotUnit [3]*server.Object
-	Nox_xxx_castCounterSpell_52BBB0 = func(
+	CastCounterspell_52BBB0 = func(
 		id spell.ID, a2, a3, a4 *server.Object, _ *server.SpellAcceptArg, _ int,
 	) int {
 		calls++

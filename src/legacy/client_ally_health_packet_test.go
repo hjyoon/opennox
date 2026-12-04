@@ -54,7 +54,7 @@ func TestClientAllyHealthPacketsActualDispatcher(t *testing.T) {
 		copy(rows, seed)
 		for slot := 0; slot < 32; slot++ {
 			code := uint16(0x4000+slot) | mark
-			if got := Sub_495060(int(code), 100+slot, 500+slot); got != 1 {
+			if got := RegisterAllyHealth_495060(int(code), 100+slot, 500+slot); got != 1 {
 				t.Fatalf("real monitor insertion slot%d: %d", slot, got)
 			}
 			if got := cfixture.ClientAllyHealthColor4950F0(uint32(code), byte(0xff-slot)); got != 1 {
@@ -119,7 +119,7 @@ func TestClientAllyHealthPacketsActualDispatcher(t *testing.T) {
 									free()
 									t.Fatalf("actual packet op%d slot%d high=%#x connected=%t debug=%t value=%#x offset%d changed table/padding/packet", op, slot, mark, connected, debug, value, offset)
 								}
-								cur, max, alt, ok := Sub_495180(int(code))
+								cur, max, alt, ok := ReadAllyHealth_495180(int(code))
 								if slot < 32 {
 									if !ok || cur != int(binary.LittleEndian.Uint16(want[slot*16+6:])) ||
 										max != int(binary.LittleEndian.Uint16(want[slot*16+8:])) || !alt {
@@ -141,7 +141,7 @@ func TestClientAllyHealthPacketsActualDispatcher(t *testing.T) {
 		copy(rows, seed)
 		for slot := 31; slot >= 0; slot-- {
 			code := uint16(0x4000+slot) | mark
-			if Sub_4950C0(int(code)) != 1 {
+			if UnregisterAllyHealth_4950C0(int(code)) != 1 {
 				t.Fatalf("real unmonitor slot%d", slot)
 			}
 			binary.LittleEndian.PutUint32(seed[slot*16+12:], 0)

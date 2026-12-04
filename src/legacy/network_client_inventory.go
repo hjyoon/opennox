@@ -101,8 +101,8 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 	word := func(offset int) uint16 { return binary.LittleEndian.Uint16(data[offset : offset+2]) }
 	switch op {
 	case netmsg.MSG_REPORT_HEALTH:
-		if Nox_xxx_unitSpriteCheckAlly_4951F0(int(rawCode)) {
-			setAllyHealthCurrent(uint32(rawCode), 2*uint16(data[3]))
+		if IsAllyHealthTracked_4951F0(int(rawCode)) {
+			setAllyCurrentHP_495150(uint32(rawCode), 2*uint16(data[3]))
 		}
 	case netmsg.MSG_REPORT_PLAYER_HEALTH:
 		guiBarStateNative(2, int32(int16(rawCode)), 0)
@@ -127,15 +127,15 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 	case netmsg.MSG_REPORT_CHARGES:
 		setInventoryItemCharges_467930(code, int32(data[3]), int32(data[4]))
 	case netmsg.MSG_REPORT_OBJECT_POISON:
-		if Nox_xxx_unitSpriteCheckAlly_4951F0(int(code)) {
-			setAllyHealthColor(code, data[3])
+		if IsAllyHealthTracked_4951F0(int(code)) {
+			setAllyPoisonFlag_4950F0(code, data[3])
 		}
 		GetServer().S().NPCs.Set328(int(code), int(data[3]))
 	case netmsg.MSG_REPORT_TOTAL_HEALTH:
 		if int(code) == ClientPlayerNetCode() {
 			guiBarStateNative(1, int32(word(3)), int32(word(5)))
-		} else if Nox_xxx_unitSpriteCheckAlly_4951F0(int(rawCode)) {
-			setAllyHealthMaximum(uint32(rawCode), word(3), word(5))
+		} else if IsAllyHealthTracked_4951F0(int(rawCode)) {
+			setAllyHealth_495120(uint32(rawCode), word(3), word(5))
 		}
 	case netmsg.MSG_REPORT_TOTAL_MANA:
 		if int(code) == ClientPlayerNetCode() {

@@ -199,7 +199,7 @@ func (f *e2eRestoreSpellFixture) complete() bool {
 		// GAME.EXE 004D8760 emits only negative damage numbers. Healing
 		// instead reaches the monitored ally through 004EE4C0 -> 004D8620:
 		// a current-HP byte, decoded by the real client as twice that byte.
-		current, maximum, _, ready := legacy.Sub_495180(int(drawable.NetCode32))
+		current, maximum, _, ready := legacy.ReadAllyHealth_495180(int(drawable.NetCode32))
 		want := e2eRestoreNPCClientHP(f.id, f.health, f.maxHP)
 		if !ready || current != int(want) || maximum != int(f.maxHP) {
 			return false

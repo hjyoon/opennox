@@ -617,7 +617,7 @@ func initGameSession435CC0() error {
 		c.srv.PlayerGoObserver(c.Server.Players.List()[0], false, true)
 	}
 	execGameStartupCommands(ctx)
-	legacy.Sub_4951C0()
+	legacy.ResetAllyHealthTracking_4951C0()
 	legacy.SetInventoryQuestLevel_465DE0(0)
 	return nil
 }

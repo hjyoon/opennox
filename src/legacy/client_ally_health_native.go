@@ -10,55 +10,55 @@ import "unsafe"
 
 //export sub_494FF0
 func sub_494FF0() *C.char {
-	return (*C.char)(unsafe.Pointer(clientAllyHealthFree()))
+	return (*C.char)(unsafe.Pointer(findFreeAllyHealthSlot_494FF0()))
 }
 
 //export sub_495020
-func sub_495020(code C.int) *C.char {
-	return (*C.char)(unsafe.Pointer(clientAllyHealthFind(uint32(code))))
+func sub_495020(netCode C.int) *C.char {
+	return (*C.char)(unsafe.Pointer(lookupAllyHealth_495020(uint32(netCode))))
 }
 
 //export sub_495060
-func sub_495060(code C.int, current, maximum C.short) C.int {
-	return C.int(registerAllyHealth(uint32(code), uint16(current), uint16(maximum)))
+func sub_495060(netCode C.int, currentHP, maxHP C.short) C.int {
+	return C.int(registerAllyHealth_495060(uint32(netCode), uint16(currentHP), uint16(maxHP)))
 }
 
 //export sub_4950C0
-func sub_4950C0(code C.int) C.int {
-	return C.int(unregisterAllyHealth(uint32(code)))
+func sub_4950C0(netCode C.int) C.int {
+	return C.int(unregisterAllyHealth_4950C0(uint32(netCode)))
 }
 
 //export sub_4950F0
-func sub_4950F0(code C.int, alternate C.char) C.int {
-	return C.int(setAllyHealthColor(uint32(code), byte(alternate)))
+func sub_4950F0(netCode C.int, poisonFlag C.char) C.int {
+	return C.int(setAllyPoisonFlag_4950F0(uint32(netCode), byte(poisonFlag)))
 }
 
 //export sub_495120
-func sub_495120(code C.int, current, maximum C.short) C.int {
-	return C.int(setAllyHealthMaximum(uint32(code), uint16(current), uint16(maximum)))
+func sub_495120(netCode C.int, currentHP, maxHP C.short) C.int {
+	return C.int(setAllyHealth_495120(uint32(netCode), uint16(currentHP), uint16(maxHP)))
 }
 
 //export sub_495150
-func sub_495150(code C.int, current C.short) C.int {
-	return C.int(setAllyHealthCurrent(uint32(code), uint16(current)))
+func sub_495150(netCode C.int, currentHP C.short) C.int {
+	return C.int(setAllyCurrentHP_495150(uint32(netCode), uint16(currentHP)))
 }
 
 //export sub_495180
-func sub_495180(code C.int, current, maximum *C.uint16_t, alternate *C.uint8_t) C.int {
-	record := clientAllyHealthFind(uint32(code))
+func sub_495180(netCode C.int, currentHP, maxHP *C.uint16_t, poisonFlag *C.uint8_t) C.int {
+	record := lookupAllyHealth_495020(uint32(netCode))
 	if record == nil {
 		return 0
 	}
-	*current, *maximum, *alternate = C.uint16_t(record.current), C.uint16_t(record.maximum), C.uint8_t(record.alternate)
+	*currentHP, *maxHP, *poisonFlag = C.uint16_t(record.currentHP), C.uint16_t(record.maxHP), C.uint8_t(record.poisonFlag)
 	return 1
 }
 
 //export sub_4951C0
-func sub_4951C0() *C.char { return (*C.char)(resetClientAllyHealth()) }
+func sub_4951C0() *C.char { return (*C.char)(resetAllyHealthTable_4951C0()) }
 
 //export nox_xxx_unitSpriteCheckAlly_4951F0
-func nox_xxx_unitSpriteCheckAlly_4951F0(code C.int) C.int {
-	return C.int(bool2int(Nox_xxx_unitSpriteCheckAlly_4951F0(int(code))))
+func nox_xxx_unitSpriteCheckAlly_4951F0(netCode C.int) C.int {
+	return C.int(bool2int(IsAllyHealthTracked_4951F0(int(netCode))))
 }
 
 //export sub_494F00

@@ -256,16 +256,16 @@ func drawSummonCell(record *summonRecord, windowX, windowY int32) {
 		renderer.DrawPointRad(image.Pt(int(cx), int(cy)), 9, renderer.Data().Color2())
 		renderer.DrawCircle(int(cx), int(cy), 9, noxcolor.RGBA5551(memmap.Int32(0x852978, 4)))
 	}
-	health := clientAllyHealthFind(record.net_code)
+	health := lookupAllyHealth_495020(record.net_code)
 	if health == nil {
 		return
 	}
 	var fill int32
-	if health.maximum != 0 {
-		fill = height * int32(health.current) / int32(health.maximum)
+	if health.maxHP != 0 {
+		fill = height * int32(health.currentHP) / int32(health.maxHP)
 	}
 	emptyColor, fillColor := clientRenderColors.violet, memmap.Uint32(0x85B3FC, 940)
-	if health.alternate != 0 {
+	if health.poisonFlag != 0 {
 		emptyColor, fillColor = memmap.Uint32(0x85B3FC, 984), uint32(worldWordStorage.clientHighlightColor_853BAC)
 	}
 	setMeterColor(emptyColor)

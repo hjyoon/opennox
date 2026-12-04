@@ -187,13 +187,13 @@ func (c *Client) drawMonsterUpdate(dr *client.Drawable) {
 }
 
 func (c *Client) DrawMonsterHP(vp *noxrender.Viewport, dr *client.Drawable) {
-	if legacy.Nox_xxx_unitSpriteCheckAlly_4951F0(int(dr.NetCode32)) {
-		curHP, maxHP, alt, _ := legacy.Sub_495180(int(dr.NetCode32))
-		c.drawMonsterHP(vp, dr, curHP, maxHP, alt)
+	if legacy.IsAllyHealthTracked_4951F0(int(dr.NetCode32)) {
+		currentHP, maxHP, poisoned, _ := legacy.ReadAllyHealth_495180(int(dr.NetCode32))
+		c.drawMonsterHealthBar_4BC080(vp, dr, currentHP, maxHP, poisoned)
 	}
 }
 
-func (c *Client) drawMonsterHP(vp *noxrender.Viewport, dr *client.Drawable, curHP int, maxHP int, alt bool) {
+func (c *Client) drawMonsterHealthBar_4BC080(vp *noxrender.Viewport, dr *client.Drawable, currentHP int, maxHP int, poisoned bool) {
 	if dr == nil {
 		return
 	}
@@ -201,21 +201,21 @@ func (c *Client) drawMonsterHP(vp *noxrender.Viewport, dr *client.Drawable, curH
 	pos = pos.Add(image.Point{X: int(2 * dr.Shape.Circle.R), Y: -int(dr.ZVal)})
 	pos = vp.ToScreenPos(pos)
 
-	zsz := int(dr.ZSizeMax - dr.ZSizeMin)
-	if zsz < 30 {
-		zsz = 30
+	zExtent := int(dr.ZSizeMax - dr.ZSizeMin)
+	if zExtent < 30 {
+		zExtent = 30
 	}
-	barSize := zsz
-	v12 := int(dr.ZSizeMin + dr.ZSizeMax)
-	pos.Y -= v12/2 + barSize/2
+	barHeight := zExtent
+	zBoundsSum := int(dr.ZSizeMin + dr.ZSizeMax)
+	pos.Y -= zBoundsSum/2 + barHeight/2
 	if int32(maxHP) == 0 {
 		return
 	}
 
-	c.r.DrawRectFilledOpaque(pos.X, pos.Y, 2, barSize, nox_color_black_2650656)
-	cl := nox_color_red
-	if alt {
-		cl = nox_color_green
+	c.r.DrawRectFilledOpaque(pos.X, pos.Y, 2, barHeight, nox_color_black_2650656)
+	barColor := nox_color_red
+	if poisoned {
+		barColor = nox_color_green
 	}
-	c.r.DrawRectFilledOpaque(pos.X, pos.Y+barSize-barSize*curHP/maxHP, 2, barSize*curHP/maxHP, cl)
+	c.r.DrawRectFilledOpaque(pos.X, pos.Y+barHeight-barHeight*currentHP/maxHP, 2, barHeight*currentHP/maxHP, barColor)
 }

@@ -210,10 +210,10 @@ func (c *Client) creatureTrackingHooksNative48EA70() creatureTrackingHooks48EA70
 			legacy.Nox_xxx_cliSummonOnDieOrBanish_4C3140(int(code), silent)
 		},
 		monitorAdd: func(code uint16) {
-			legacy.Sub_495060(int(code), 0, 0)
+			legacy.RegisterAllyHealth_495060(int(code), 0, 0)
 		},
 		monitorRemove: func(code uint16) {
-			legacy.Sub_4950C0(int(code))
+			legacy.UnregisterAllyHealth_4950C0(int(code))
 		},
 	}
 }

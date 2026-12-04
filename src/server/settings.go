@@ -72,16 +72,19 @@ const (
 
 // Settings retains the published PE32 server record at 0062F0D0 (GAME.EXE 00416640).
 type Settings struct {
-	Field0                   uint32       // 0, 0
-	Field4                   uint32       // 1, 4
-	Field8                   uint32       // 2, 8
-	Field12                  uint32       // 3, 12
-	Field16                  uint32       // 4, 16
-	Field20                  uint32       // 5, 20
-	Field24                  uint32       // 6, 24
-	Field28                  uint32       // 7, 28
-	Field32                  uint32       // 8, 32
-	Field36                  uint32       // 9, 36
+	// The published record shares the browser header's layout. 00416519 clears
+	// these slots, and the WOL rules advertisement at 004166F1 starts at +0x64.
+	ReservedBrowserNextLink      uint32 // PE32 +0x00.
+	ReservedBrowserPreviousLink  uint32 // PE32 +0x04.
+	ReservedBrowserSortKey       uint32 // PE32 +0x08.
+	ReservedBrowserIPv4TextWord0 uint32 // PE32 +0x0C.
+	ReservedBrowserIPv4TextWord1 uint32 // PE32 +0x10.
+	ReservedBrowserIPv4TextWord2 uint32 // PE32 +0x14.
+	ReservedBrowserIPv4TextWord3 uint32 // PE32 +0x18.
+	ReservedBrowserRowPointer    uint32 // PE32 +0x1C.
+	ReservedBrowserWOLRecord     uint32 // PE32 +0x20.
+	ReservedBrowserResultIndex   uint32 // PE32 +0x24.
+
 	WOLGameID                uint32       // PE32 +0x28. GAME.EXE 0041667E stores the WOL game ID reported as IDNO.
 	PackedMapPosition        uint32       // PE32 offset 44. Signed 16-bit X and Y in low and high halves.
 	ProtocolVersion          uint32       // PE32 +0x30. GAME.EXE 0043AB8D sets it for advertisement.
@@ -94,7 +97,7 @@ type Settings struct {
 	LatencyCompensationDelay [4]byte      // PE32 +0x46. User-provided delay read at 0042E64E.
 	AudioThreshold           [4]byte      // PE32 +0x4A. GAME.EXE 0043B695 reads it for audio.
 	JoinPassword             [9]uint16    // PE32 +0x4E. Zero-terminated UTF-16 password read at 0055354E.
-	Field96                  uint32       // 24, 96
+	ReservedBrowserPing      uint32       // PE32 +0x60. Browser ping slot cleared by 00416519.
 	AccessFlags              ServerFlags  // PE32 offset 100. Access and class restrictions checked at 0055379E.
 	ExperienceLimits         byte         // PE32 +0x65. GAME.EXE 00454CB7 writes the low minimum nibble, and 00454D3E writes the high maximum nibble.
 	DisplayModeAndFlags      ServerFlags2 // PE32 +0x66. Display mode in bits 0–6 and resolution limit in bit 7.

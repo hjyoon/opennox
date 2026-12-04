@@ -195,7 +195,7 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 	var colors [6]noxcolor.RGBA5551
 	for i, v := range [6]uint32{
 		// The layout of these fields is not sequential!
-		pl.Colors.Hair, pl.Colors.Goatee, pl.Colors.UnkColor, pl.Colors.Beard, pl.Colors.Mustache, pl.Colors.Skin,
+		pl.Colors.Hair, pl.Colors.Goatee, pl.Colors.ThirdMaterial, pl.Colors.Beard, pl.Colors.Mustache, pl.Colors.Skin,
 	} {
 		colors[i] = noxcolor.RGBA5551(v)
 	}

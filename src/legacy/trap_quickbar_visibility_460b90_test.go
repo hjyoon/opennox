@@ -69,7 +69,7 @@ func TestTrapQuickbarTogglePreservesWindowOrderAndSounds(t *testing.T) {
 	root := g2qTestObjects(t, 1)
 	replacement := g2qTestObjects(t, 1)
 	button := g2qTestObjects(t, 1)
-	cfixture.QuickbarFixtureOwner(1, g2qTrap(), root, root, root, root)
+	cfixture.QuickbarFixtureOwner(1, trapQuickbarData_6D4318(), root, root, root, root)
 	cfixture.QuickbarFixturePointer(5, replacement, true)
 	cfixture.QuickbarFixturePointer(2, button, true)
 	type step struct {

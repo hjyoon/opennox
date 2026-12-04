@@ -36,7 +36,7 @@ func nox_client_getPlayerDollState_4BF7E0(state *C.nox_player_doll_state_t) C.in
 	state.color_mustache = C.uint32_t(player.Colors.Mustache)
 	state.color_goatee = C.uint32_t(player.Colors.Goatee)
 	state.color_beard = C.uint32_t(player.Colors.Beard)
-	state.color_unknown = C.uint32_t(player.Colors.UnkColor)
+	state.color_unknown = C.uint32_t(player.Colors.ThirdMaterial)
 	state.variant = C.uint8_t(player.Info().FemaleFlag())
 	return 1
 }

@@ -280,21 +280,21 @@ func startServer() bool {
 		noxflags.UnsetGame(noxflags.GameNotQuest)
 	}
 	noxflags.UnsetGame(noxflags.GameModeCoop)
-	legacy.Sub_461440(0)
+	legacy.SetQuickbarRestorePending_461440(0)
 	setSoloQuestSelection_4D6F40(false)
 	setSoloQuestMenuRequest_4D6F90(0)
 	if !isServerQuest {
 		noxServer.setQuestModeSelection_4D6F60(0)
 	} else {
 		noxServer.setQuestModeSelection_4D6F60(1)
-		legacy.Nox_xxx_cliShowHideTubes_470AA0(1)
+		legacy.SetFloatingPlayerTubesVisible_470AA0(1)
 	}
 	legacy.SetQuestJoinSelection_4D6F80(0)
 	if minimapVisible_473670() == 0 {
 		toggleMinimap_473610()
 	}
 	if !isServerQuest {
-		legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
+		legacy.SetFloatingPlayerTubesVisible_470AA0(0)
 	}
 	legacy.Nox_xxx_cliSetMinimapZoom_472520(2300)
 	legacy.ResetInternetGameFlag_43AF50()
@@ -602,7 +602,7 @@ func initGameSession435CC0() error {
 		sendServerPlayerSave_41CC00(clientCurSave().Path())
 	} else if c.srv.questModeSelected_4D6F50() || questJoinSelected_4D6F70() {
 		if c.srv.questModeSelected_4D6F50() || questJoinSelected_4D6F70() {
-			legacy.Sub_460380()
+			legacy.ClearQuickbarAndAbilityLevels_460380()
 			legacy.Nox_xxx_cliPrepareGameplay1_460E60()
 			legacy.Nox_xxx_cliPrepareGameplay2_4721D0()
 		}

@@ -146,7 +146,7 @@ func uiStateWordPublic(i int) int64 {
 	case 5:
 		return int64(ClientJoinState_43AF80())
 	case 6:
-		return int64(Sub_4611A0())
+		return int64(QuickbarAbilityTargeting_4611A0())
 	case 7:
 		return int64(Nox_client_gold_4674A0())
 	case 8:

@@ -58,7 +58,7 @@ func Nox_xxx_guiSpellTargetClickCheckSend_45DBB0() {
 }
 
 func stepQuickbarRow(delta int32) int32 {
-	if state := memmap.Int32(0x5D4594, 1049476); state != 0 {
+	if state := memmap.Int32(0x5D4594, QuickbarExpandedOffset_6D4918); state != 0 {
 		return state
 	}
 	if state := int32(quickbarControlStorage.expanded); state != 0 {
@@ -82,10 +82,10 @@ func Nox_client_spellSetNext_4604F0() { stepQuickbarRow(1) }
 func Nox_client_spellSetPrev_460540() { stepQuickbarRow(-1) }
 
 func Nox_client_spellSetSelect_460590() {
-	if memmap.Uint32(0x5D4594, 1049476) != 0 || quickbarControlStorage.expanded != 0 {
+	if memmap.Uint32(0x5D4594, QuickbarExpandedOffset_6D4918) != 0 || quickbarControlStorage.expanded != 0 {
 		return
 	}
-	data := g2qMain()
+	data := mainQuickbarData_5A7968()
 	if data == nil {
 		return
 	}
@@ -100,15 +100,15 @@ func Nox_client_spellSetSelect_460590() {
 			row = 4
 		}
 	}
-	*g2qB(data, 200) = byte(row)
-	g2qMirror(data)
+	*quickbarByteAt(data, quickbarSelectedRowFieldOffset) = byte(row)
+	syncQuickbarSelectedRowPointer(data)
 	MarkLegacyInputSlotFrame_4160D0(7)
-	g2qSound(798, 100)
+	playQuickbarSound(798, 100)
 	updateQuickbarIcons(data)
 }
 
 func Sub_460630() {
-	if memmap.Uint32(0x5D4594, 1049476) == 0 {
+	if memmap.Uint32(0x5D4594, QuickbarExpandedOffset_6D4918) == 0 {
 		*memmap.PtrUint32(0x5D4594, 1049492) = uint32(GetClient().GetInputSeq())
 	}
 }
@@ -121,7 +121,7 @@ func Nox_client_buildTrap_45E040() {
 	var spells [4]uint32
 	count := 0
 	for i := range 3 {
-		if id := *g2qW(row, 8*uintptr(i)); id != 0 {
+		if id := *quickbarWordAt(row, 8*uintptr(i)); id != 0 {
 			spells[count] = id
 			count++
 		}

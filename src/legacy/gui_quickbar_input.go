@@ -14,21 +14,21 @@ import (
 func quickbarDropSpell(spell int32, flags byte, x, y int32, source unsafe.Pointer) int32 {
 	oldSpell := uint16(137)
 	oldFlags := byte(0)
-	trap := g2qTrap()
+	trap := trapQuickbarData_6D4318()
 	root := quickbarRoot(trap)
 	shown := root != nil && root.GetFlags().IsHidden()
 	if (shown || putQuickbarSpellInBox(trap, spell, x, y) == 0) && source != trap {
 		first := 4
-		if memmap.Uint32(0x5D4594, 1049476) != 0 {
+		if memmap.Uint32(0x5D4594, QuickbarExpandedOffset_6D4918) != 0 {
 			first = 0
 		}
 		for i := first; i < 5; i++ {
-			data := g2qExpanded(i)
+			data := expandedQuickbarRowData_6D4418(i)
 			slot := quickbarSlotAtPoint(data, x, y)
 			row := quickbarSelectedRow(data)
 			if slot >= 0 && row != nil {
 				oldSpell = *(*uint16)(unsafe.Add(row, uintptr(8*slot)))
-				oldFlags = *g2qB(row, uintptr(8*slot+4))
+				oldFlags = *quickbarByteAt(row, uintptr(8*slot+4))
 			}
 			if putQuickbarSpellInBox(data, spell, x, y) == 0 {
 				continue
@@ -36,9 +36,9 @@ func quickbarDropSpell(spell int32, flags byte, x, y int32, source unsafe.Pointe
 			if slot >= 0 && row != nil {
 				v := flags
 				if Nox_xxx_bookGetSpellDnDType_477670() == 1 {
-					v = byte(g2qFlags(uint32(spell), 0x600))
+					v = byte(quickbarSpellHasFlags(uint32(spell), 0x600))
 				}
-				*g2qB(row, uintptr(8*slot+4)) = v
+				*quickbarByteAt(row, uintptr(8*slot+4)) = v
 			}
 			updateQuickbarIcons(data)
 			break
@@ -59,16 +59,16 @@ func quickbarSlotAtPoint(data unsafe.Pointer, x, y int32) int32 {
 
 func setQuickbarSpellCursor(spell int32, flags byte) int32 {
 	if spell != 0 {
-		g2qSound(766, 100)
-		if flags&1 == 0 || g2qFlags(uint32(spell), 0x2000) != 0 {
-			*memmap.PtrUint32(0x5D4594, 1047556) = uint32(spell)
-			*memmap.PtrUint32(0x5D4594, 1047928) = 1
+		playQuickbarSound(766, 100)
+		if flags&1 == 0 || quickbarSpellHasFlags(uint32(spell), 0x2000) != 0 {
+			*memmap.PtrUint32(0x5D4594, quickbarTargetSpellOffset_6D4198) = uint32(spell)
+			*memmap.PtrUint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) = 1
 			return 0
 		}
 		queueQuickbarCast(spell, true)
 		return 1
 	}
-	*memmap.PtrUint32(0x5D4594, 1047928) = 0
+	*memmap.PtrUint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) = 0
 	return 0
 }
 
@@ -78,17 +78,18 @@ func setQuickbarAbilityCursor(ability int32) int32 {
 		quickbarControlStorage.ability = 0
 		return 0
 	}
-	word := memmap.Uint32(0x5D4594, 1047764+uintptr(24*ability)+4)
-	if word != 0 {
+	abilityOffset := clientAbilityTableOffset_6D4268 + uintptr(clientAbilityRecordSize*ability)
+	castImmediately := memmap.Uint32(0x5D4594, abilityOffset+clientAbilityCastImmediatelyFieldOffset)
+	if castImmediately != 0 {
 		quickbarControlStorage.targetingAbility = 0
 		quickbarControlStorage.ability = 0
 		sendQuickbarAbility(ability)
-		g2qSound(766, 100)
-		return int32(word)
+		playQuickbarSound(766, 100)
+		return int32(castImmediately)
 	}
 	quickbarControlStorage.targetingAbility = 1
-	quickbarControlStorage.ability = uint32(memmap.Uint32(0x5D4594, 1047764+uintptr(24*ability)))
-	g2qSound(766, 100)
+	quickbarControlStorage.ability = memmap.Uint32(0x5D4594, abilityOffset)
+	playQuickbarSound(766, 100)
 	return 0
 }
 
@@ -114,31 +115,31 @@ func handleQuickbarSlot(win *gui.Window, event int, pos uint32, player *server.P
 	if row == nil {
 		return 0
 	}
-	spell := g2qW(row, uintptr(8*slot))
+	spell := quickbarWordAt(row, uintptr(8*slot))
 	x, y := int32(uint16(pos)), int32(pos>>16)
 	switch event {
 	case 5:
-		if *spell == 0 || memmap.Uint32(0x5D4594, 1047928) != 0 || quickbarControlStorage.targetingAbility != 0 || g2qBlocked() != 0 || (player != nil && player.PlayerClass() != 0 && !g2qEnabled(*spell)) {
+		if *spell == 0 || memmap.Uint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) != 0 || quickbarControlStorage.targetingAbility != 0 || g2qBlocked() != 0 || (player != nil && player.PlayerClass() != 0 && !g2qEnabled(*spell)) {
 			return 1
 		}
 		g2qCaptureSet(win)
 		g2qDragSave(*spell, 2)
 		quickbarControlStorage.dragSourceData = data
 		quickbarControlStorage.dragSourceRow = row
-		g2qSound(793, 100)
+		playQuickbarSound(793, 100)
 		return 1
 	case 6, 7:
 		if g2qCapture() == nil {
 			return 1
 		}
 		target := quickbarSlotAtPoint(data, x, y)
-		if g2qBlocked() == 0 && memmap.Uint32(0x5D4594, 1047928) == 0 && quickbarControlStorage.targetingAbility == 0 {
+		if g2qBlocked() == 0 && memmap.Uint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) == 0 && quickbarControlStorage.targetingAbility == 0 {
 			if target == slot {
 				quickbarControlStorage.draggedSlot = win
-				if data != g2qTrap() {
+				if data != trapQuickbarData_6D4318() {
 					if player != nil && player.PlayerClass() != 0 {
 						if g2qEnabled(*spell) {
-							g2qCursor(*spell, *g2qB(row, uintptr(8*slot+4)))
+							g2qCursor(*spell, *quickbarByteAt(row, uintptr(8*slot+4)))
 							g2qStore(slot)
 						}
 					} else {
@@ -148,10 +149,10 @@ func handleQuickbarSlot(win *gui.Window, event int, pos uint32, player *server.P
 				}
 			} else if target >= 0 {
 				g2qEventSwap(data, slot, target)
-				g2qSound(794, 100)
+				playQuickbarSound(794, 100)
 				g2qEventUpdate(data)
 			} else {
-				dropped := g2qEventDrop(*spell, *g2qB(row, uintptr(8*slot+4)), x, y, data)
+				dropped := g2qEventDrop(*spell, *quickbarByteAt(row, uintptr(8*slot+4)), x, y, data)
 				replacement := dropped >> 16
 				if replacement == 137 {
 					if !g2qPointRect(x, y) && (quickbarControlStorage.dragSourceRow == nil || quickbarControlStorage.dragSourceRow == row) {
@@ -161,8 +162,8 @@ func handleQuickbarSlot(win *gui.Window, event int, pos uint32, player *server.P
 				}
 				if replacement != 137 {
 					*spell = replacement
-					*g2qB(row, uintptr(8*slot+4)) = byte(dropped)
-					if data != g2qTrap() {
+					*quickbarByteAt(row, uintptr(8*slot+4)) = byte(dropped)
+					if data != trapQuickbarData_6D4318() {
 						g2qEventUpdate(data)
 					}
 				}
@@ -170,13 +171,13 @@ func handleQuickbarSlot(win *gui.Window, event int, pos uint32, player *server.P
 		} else if quickbarControlStorage.targetingAbility != 0 && target < 0 {
 			g2qCancelAbility()
 			quickbarControlStorage.targetingAbility = 0
-		} else if memmap.Uint32(0x5D4594, 1047928) != 0 {
+		} else if memmap.Uint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) != 0 {
 			if target < 0 {
-				g2qTarget(memmap.Uint32(0x5D4594, 1047556))
+				g2qTarget(memmap.Uint32(0x5D4594, quickbarTargetSpellOffset_6D4198))
 			}
-			*memmap.PtrUint32(0x5D4594, 1047928) = 0
+			*memmap.PtrUint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) = 0
 		}
-		if memmap.Uint32(0x5D4594, 1047928) == 0 && quickbarControlStorage.targetingAbility == 0 {
+		if memmap.Uint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) == 0 && quickbarControlStorage.targetingAbility == 0 {
 			g2qCaptureClear(win)
 			quickbarControlStorage.draggedSlot = nil
 		}
@@ -199,10 +200,10 @@ func swapQuickbarSlots(data unsafe.Pointer, a, b int32) {
 	*(*[8]byte)(p) = *(*[8]byte)(q)
 	*(*[8]byte)(q) = tmp
 	if w := quickbarButton(data, a); w != nil {
-		g2qTooltip(w, *g2qW(p, 0))
+		setQuickbarSpellTooltip(w, *quickbarWordAt(p, 0))
 	}
 	if w := quickbarButton(data, b); w != nil {
-		g2qTooltip(w, *g2qW(q, 0))
+		setQuickbarSpellTooltip(w, *quickbarWordAt(q, 0))
 	}
 }
 
@@ -325,7 +326,7 @@ func putQuickbarSpellInBox(data unsafe.Pointer, spell, x, y int32) int32 {
 	if slot < 0 {
 		return 0
 	}
-	if data == g2qTrap() {
+	if data == trapQuickbarData_6D4318() {
 		if !GetServer().S().Spells.CanUseInTraps(spelllib.ID(spell)) {
 			quickbarTrapError("RestrictedTrapSpell")
 			return 0
@@ -335,7 +336,7 @@ func putQuickbarSpellInBox(data unsafe.Pointer, spell, x, y int32) int32 {
 			return 0
 		}
 		for i := range 3 {
-			if *g2qW(row, 8*uintptr(i)) == uint32(spell) {
+			if *quickbarWordAt(row, 8*uintptr(i)) == uint32(spell) {
 				quickbarTrapError("OneSpellPerTrap")
 				return 0
 			}
@@ -369,7 +370,7 @@ func queueQuickbarCast(id int32, immediate bool) int32 {
 	*memmap.PtrUint8(0x5D4594, 1047920) = 0
 	MarkLegacyInputSlotFrame_4160D0(5)
 	if !immediate {
-		*game2BookU(1047928) = 0
+		*game2BookU(quickbarSpellTargetingOffset_6D430C) = 0
 	}
 	*game2BookU(1047924) = uint32(bool2int(immediate))
 	return 1

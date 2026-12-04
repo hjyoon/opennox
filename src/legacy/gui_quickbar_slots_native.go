@@ -8,8 +8,6 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 //export sub_460D50
@@ -52,15 +50,15 @@ func sub_461360(id C.int) C.int {
 }
 
 //export sub_461400
-func sub_461400() C.int { return C.int(restoreQuickbarBackup()) }
+func sub_461400() C.int { return C.int(RestoreQuickbarBackup_461400()) }
 
 //export sub_461440
 func sub_461440(value C.int) C.int {
-	setQuickbarMapFlag(int32(value))
+	SetQuickbarRestorePending_461440(int(value))
 	return value
 }
 
 //export sub_461450
 func sub_461450() C.int {
-	return C.int(memmap.Int32(0x5D4594, 1049688))
+	return C.int(QuickbarRestorePending_461450())
 }

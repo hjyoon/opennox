@@ -238,8 +238,8 @@ func sub_45F390(a, b unsafe.Pointer, sa, sb C.int) {
 	tmp := *(*[8]byte)(q)
 	*(*[8]byte)(q) = *(*[8]byte)(p)
 	*(*[8]byte)(p) = tmp
-	if w := nox_quickbar_button(g2qMain(), sb); w != nil {
-		g2qTooltip(asWindow(w), *g2qW(q, 0))
+	if w := nox_quickbar_button(mainQuickbarData_5A7968(), sb); w != nil {
+		setQuickbarSpellTooltip(asWindow(w), *quickbarWordAt(q, 0))
 	}
 }
 
@@ -313,11 +313,11 @@ func nox_xxx_quickBarInitWindow_4601F0(data unsafe.Pointer, x, y, count, spacing
 }
 
 //export sub_4602F0
-func sub_4602F0() unsafe.Pointer { return clearQuickbarForSaveLoad() }
+func sub_4602F0() unsafe.Pointer { return ClearQuickbarSlots_4602F0() }
 
 //export sub_460380
 func sub_460380() unsafe.Pointer {
-	return resetQuickbarCooldowns()
+	return ClearQuickbarAndAbilityLevels_460380()
 }
 
 //export nox_client_trapSetNext_4603A0
@@ -336,7 +336,7 @@ func nox_client_trapSetSelect_4604B0(index C.int) C.int {
 }
 
 //export sub_4604E0
-func sub_4604E0() C.int { return C.int(memmap.Uint8(0x5D4594, 1048140)) }
+func sub_4604E0() C.int { return C.int(memmap.Uint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0)) }
 
 //export nox_client_spellSetNext_4604F0
 func nox_client_spellSetNext_4604F0() C.int {
@@ -359,7 +359,9 @@ func sub_460630() {
 }
 
 //export nox_xxx_guiSpell_460650
-func nox_xxx_guiSpell_460650() C.int { return C.int(memmap.Uint32(0x5D4594, 1047928)) }
+func nox_xxx_guiSpell_460650() C.int {
+	return C.int(memmap.Uint32(0x5D4594, quickbarSpellTargetingOffset_6D430C))
+}
 
 //export sub_460660
 func sub_460660() C.int {

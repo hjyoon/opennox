@@ -897,7 +897,7 @@ func (s *Server) loadMapFile_4CF5F0(mapName string, noCrypt bool) error {
 			legacy.PublishUpdatedWOLRules_416690()
 		}
 		noxflags.UnsetGame(noxflags.GameSuddenDeath)
-		legacy.ClearRankColorState_470680()
+		legacy.ClearRankObjectiveCarriers_470680()
 		legacy.LoadMapRules_4D0550(mapPath)
 		legacy.RefreshGameSettings_4161E0()
 		if !noxflags.HasGame(noxflags.GameModeChat) {

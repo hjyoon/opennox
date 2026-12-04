@@ -17,7 +17,7 @@ const ()
 
 //export nox_xxx_cliShowHideTubes_470AA0
 func nox_xxx_cliShowHideTubes_470AA0(visible C.int) {
-	setClientTubeVisibility(int32(visible))
+	SetFloatingPlayerTubesVisible_470AA0(int32(visible))
 }
 
 //export nox_xxx_guiHealthManaColorInit_470B00

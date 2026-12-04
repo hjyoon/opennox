@@ -7,7 +7,7 @@ import (
 )
 
 func TestClientRankObjectiveUpdatesPreserveNativeReturns(t *testing.T) {
-	carriers := memmap.PtrT[[3]uint16](0x5D4594, 1090128)
+	carriers := memmap.PtrT[[3]uint16](0x5D4594, rankFlagCarriersOffset_6DE7E4)
 	previous := *carriers
 	t.Cleanup(func() { *carriers = previous })
 	*carriers = [3]uint16{10, 11, 12}

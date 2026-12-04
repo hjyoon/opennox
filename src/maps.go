@@ -355,12 +355,12 @@ func loadClientMap_4AC2B0(path string) error {
 	}
 	legacy.InitLightningEffects_4BAB30()
 	legacy.InitEffectPalette_4B64C0()
-	legacy.Nox_xxx_bookSetColor_45AC40()
-	legacy.Nox_xxx_colorInit_4C4FD0()
+	legacy.InitBookTextColors_45AC40()
+	legacy.InitSentryPalette_4C4FD0()
 	guiCon.ReloadColors()
-	legacy.Sub_445FF0()
-	legacy.ClearRankColorState_470680()
-	legacy.Sub_461520()
+	legacy.RefreshQuitMenuColors_445FF0()
+	legacy.ClearRankObjectiveCarriers_470680()
+	legacy.RefreshPlayerSpriteColors_461520()
 	legacy.Nox_xxx_tile_486060()
 	localPlayer := noxServer.Players.ByID(int(legacy.ClientPlayerNetCode()))
 	localPlayer.ResetPolygonTracking_422140()
@@ -369,11 +369,11 @@ func loadClientMap_4AC2B0(path string) error {
 	}
 	setUseSoloSaveMap_4DB230(0)
 	if *memmap.PtrInt32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) < 0 {
-		if legacy.Sub_461450() == 1 {
-			legacy.Sub_461400()
-			legacy.Sub_461440(0)
+		if legacy.QuickbarRestorePending_461450() == 1 {
+			legacy.RestoreQuickbarBackup_461400()
+			legacy.SetQuickbarRestorePending_461440(0)
 		}
-		legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
+		legacy.SetFloatingPlayerTubesVisible_470AA0(0)
 	}
 	return nil
 }

@@ -280,7 +280,7 @@ func sub_445C20() { HideEscapeMenu_445C20() }
 
 //export sub_445FF0
 func sub_445FF0() *C.uint32_t {
-	return (*C.uint32_t)(refreshQuitMenuColors445FF0().C())
+	return (*C.uint32_t)(RefreshQuitMenuColors_445FF0().C())
 }
 
 //export nox_gui_xxx_check_446360

@@ -16,7 +16,7 @@ func (s *Server) initDedicatedHostQuest(quest bool) {
 		noxflags.SetGame(noxflags.GameNotQuest)
 	}
 	noxflags.UnsetGame(noxflags.GameModeCoop)
-	legacy.Sub_461440(0)
+	legacy.SetQuickbarRestorePending_461440(0)
 	setSoloQuestSelection_4D6F40(false)
 	setSoloQuestMenuRequest_4D6F90(0)
 	s.setQuestModeSelection_4D6F60(bool2int(quest))

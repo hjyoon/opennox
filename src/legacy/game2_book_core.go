@@ -90,7 +90,7 @@ func nox_xxx_guiSpellSortFn_45ABC0(a, b *C.nox_cgo_const_void) C.int {
 
 //export nox_xxx_bookSetColor_45AC40
 func nox_xxx_bookSetColor_45AC40() C.int {
-	return C.int(initBookPalette45AC40())
+	return C.int(InitBookTextColors_45AC40())
 }
 
 //export nox_client_toggleSpellbook_45AC70

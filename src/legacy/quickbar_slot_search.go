@@ -3,11 +3,11 @@ package legacy
 import "unsafe"
 
 func quickbarSpellRows() (*[5][5]quickbarSpellSlot, int) {
-	data := g2qMain()
+	data := mainQuickbarData_5A7968()
 	if data == nil {
 		return nil, 0
 	}
-	start := int(*(*uint8)(unsafe.Add(data, 200)))
+	start := int(*(*uint8)(unsafe.Add(data, quickbarSelectedRowFieldOffset)))
 	if start >= 5 {
 		return nil, 0
 	}
@@ -22,7 +22,7 @@ func findFirstQuickbarSlot() int32 {
 	for i := range rows {
 		row := (start + i) % len(rows)
 		for slot, spell := range rows[row] {
-			if spell.id == 0 {
+			if spell.actionID == 0 {
 				setQuickbarRow(int32(row))
 				return int32(slot)
 			}
@@ -37,7 +37,7 @@ func findEmptyCurrentQuickbarSlot() int32 {
 		return -1
 	}
 	for slot, spell := range rows[start] {
-		if spell.id == 0 {
+		if spell.actionID == 0 {
 			return int32(slot)
 		}
 	}
@@ -51,7 +51,7 @@ func quickbarHasSpell(id int32) int32 {
 	}
 	for i := range rows {
 		for _, spell := range rows[(start+i)%len(rows)] {
-			if spell.id == uint32(id) {
+			if spell.actionID == uint32(id) {
 				return 1
 			}
 		}
@@ -63,7 +63,7 @@ func writeQuickbarButtonPosition(slot int32, dst *[2]uint32) {
 	if dst == nil {
 		return
 	}
-	if win := quickbarButton(g2qMain(), slot); win != nil {
+	if win := quickbarButton(mainQuickbarData_5A7968(), slot); win != nil {
 		pos := win.GlobalPos()
 		dst[0], dst[1] = uint32(pos.X), uint32(pos.Y)
 	}
@@ -77,8 +77,8 @@ func removeQuickbarSpell(id int32) int32 {
 	for i := range rows {
 		row := &rows[(start+i)%len(rows)]
 		for slot := range row {
-			if row[slot].id == uint32(id) {
-				row[slot].id = 0
+			if row[slot].actionID == uint32(id) {
+				row[slot].actionID = 0
 			}
 		}
 	}

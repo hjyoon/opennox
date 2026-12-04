@@ -60,7 +60,8 @@ func sub_470650(action C.char, code C.short) C.char {
 
 //export sub_470680
 func sub_470680() C.int {
-	return C.int(clientRankClearObjectiveColors())
+	ClearRankObjectiveCarriers_470680()
+	return 0
 }
 
 //export sub_4706A0

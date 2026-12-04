@@ -413,7 +413,7 @@ func (sc *e2eScenario) AssertSpellSetRow(row int, name string) {
 
 func (sc *e2eScenario) AssertQuickbarExpanded(active bool, name string) {
 	sc.add(0, name, func() {
-		got := memmap.Int32(0x5D4594, 1049476) == 1
+		got := memmap.Int32(0x5D4594, legacy.QuickbarExpandedOffset_6D4918) == 1
 		if got != active {
 			e2eError(fmt.Errorf("expanded quickbar: got %t, want %t", got, active))
 			return

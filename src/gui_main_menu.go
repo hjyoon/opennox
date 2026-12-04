@@ -492,8 +492,8 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 				setSoloQuestMenuRequest_4D6F90(0)
 				noxServer.setQuestModeSelection_4D6F60(0)
 				legacy.SetQuestJoinSelection_4D6F80(0)
-				legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
-				legacy.Sub_461440(0)
+				legacy.SetFloatingPlayerTubesVisible_470AA0(0)
+				legacy.SetQuickbarRestorePending_461440(0)
 				startMainMenuSlideOut_4A1D40()
 				legacy.Nox_xxx_cliSetMinimapZoom_472520(1110)
 				if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
@@ -527,7 +527,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			noxflags.SetGame(noxflags.GameOnline)
 			noxflags.SetGame(noxflags.GameNotQuest)
 			noxflags.UnsetGame(noxflags.GameModeCoop)
-			legacy.Sub_461440(0)
+			legacy.SetQuickbarRestorePending_461440(0)
 			setSoloQuestSelection_4D6F40(false)
 			setSoloQuestMenuRequest_4D6F90(0)
 			noxServer.setQuestModeSelection_4D6F60(0)
@@ -535,7 +535,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			if minimapVisible_473670() == 0 {
 				toggleMinimap_473610()
 			}
-			legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
+			legacy.SetFloatingPlayerTubesVisible_470AA0(0)
 			legacy.Nox_xxx_cliSetMinimapZoom_472520(2300)
 			if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
 				nox_xxx_setContinueMenuOrHost_43DDD0(0)
@@ -579,7 +579,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			if minimapVisible_473670() == 0 {
 				toggleMinimap_473610()
 			}
-			legacy.Sub_461440(0)
+			legacy.SetQuickbarRestorePending_461440(0)
 			if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
 				nox_xxx_setContinueMenuOrHost_43DDD0(0)
 				menuShellActive_69B5B0 = 0

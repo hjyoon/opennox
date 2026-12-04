@@ -94,7 +94,7 @@ func clientRankSetFlagCarrier(action, team byte, code int16) byte {
 	if team != 1 && team != 2 {
 		return team
 	}
-	carrier := memmap.PtrUint16(0x5D4594, 1090128+2*uintptr(team-1))
+	carrier := memmap.PtrUint16(0x5D4594, rankFlagCarriersOffset_6DE7E4+2*uintptr(team-1))
 	switch action {
 	case 0, 2:
 		*carrier = 0
@@ -108,7 +108,7 @@ func clientRankSetFlagCarrier(action, team byte, code int16) byte {
 }
 
 func clientRankSetBallCarrier(action byte, code int16) byte {
-	carrier := memmap.PtrUint16(0x5D4594, 1090132)
+	carrier := memmap.PtrUint16(0x5D4594, rankBallCarrierOffset_6DE7E8)
 	switch action {
 	case 0, 1:
 		*carrier = 0
@@ -119,9 +119,14 @@ func clientRankSetBallCarrier(action byte, code int16) byte {
 	return action
 }
 
-func clientRankClearObjectiveColors() int32 {
-	clearRankColorState470680()
-	return 0
+const (
+	rankFlagCarriersOffset_6DE7E4 = 0x6DE7E4 - 0x5D4594 // Two PE32 uint16 flag carrier net codes.
+	rankBallCarrierOffset_6DE7E8  = 0x6DE7E8 - 0x5D4594 // The Flagball carrier net code.
+)
+
+func ClearRankObjectiveCarriers_470680() {
+	carriers := memmap.PtrT[[3]uint16](0x5D4594, rankFlagCarriersOffset_6DE7E4)
+	clear(carriers[:])
 }
 
 func clientRankHasMode() int32 {

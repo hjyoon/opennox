@@ -252,7 +252,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 				pl.WOLLadderRankWord = 0
 				legacy.RequestWOLPlayerLadder_41D670(pl.WOLLoginName())
 			}
-			legacy.Nox_xxx_playerInitColors_461460(pl)
+			pl.InitSpriteMaterialColors_461460()
 		}
 		legacy.Sub_457140(int(playerID), &pl.NameFinal[0])
 		legacy.AddServerAccessUser_455920(&pl.NameFinal[0])

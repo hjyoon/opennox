@@ -90,7 +90,7 @@ func loadClientSaveHeader(path string) error {
 	}
 	defer cryptfile.Close()
 	cf := cryptfile.Global()
-	clearQuickbarForSaveLoad()
+	ClearQuickbarSlots_4602F0()
 
 	for {
 		id, size, err := readSaveSectionHeader(cf)

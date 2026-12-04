@@ -1066,7 +1066,7 @@ func (p *Player) ResetPolygonTracking_422140() {
 	}
 }
 
-func (p *Player) InitColors() {
+func (p *Player) InitSpriteMaterialColors_461460() {
 	p.Colors.Set(&p.Info().Colors)
 }
 
@@ -1083,7 +1083,7 @@ func (p *Player) setMaterialColor(ind int, cl color.Color) {
 	case 1:
 		stored, material = &info.Goatee, &p.Colors.Goatee
 	case 2:
-		material = &p.Colors.UnkColor
+		material = &p.Colors.ThirdMaterial
 	case 3:
 		stored, material = &info.Beard, &p.Colors.Beard
 	case 4:
@@ -1101,12 +1101,12 @@ func (p *Player) setMaterialColor(ind int, cl color.Color) {
 }
 
 type PlayerUnitColors struct {
-	Skin     uint32 // 573, 2292
-	Hair     uint32 // 574, 2296
-	Mustache uint32 // 575, 2300
-	Goatee   uint32 // 576, 2304
-	Beard    uint32 // 577, 2308
-	UnkColor uint32 // 578, 2312
+	Skin          uint32 // 573, 2292
+	Hair          uint32 // 574, 2296
+	Mustache      uint32 // 575, 2300
+	Goatee        uint32 // 576, 2304
+	Beard         uint32 // 577, 2308
+	ThirdMaterial uint32 // PE32 +0x908. 0046150D initializes sprite material 2 to white.
 }
 
 func (p *PlayerUnitColors) Set(c *PlayerColors) {
@@ -1115,7 +1115,7 @@ func (p *PlayerUnitColors) Set(c *PlayerColors) {
 	p.Mustache = noxcolor.RGB5551Color(c.Mustache.R, c.Mustache.G, c.Mustache.B).Color32()
 	p.Goatee = noxcolor.RGB5551Color(c.Goatee.R, c.Goatee.G, c.Goatee.B).Color32()
 	p.Beard = noxcolor.RGB5551Color(c.Beard.R, c.Beard.G, c.Beard.B).Color32()
-	p.UnkColor = nox_color_white_2523948.Color32()
+	p.ThirdMaterial = nox_color_white_2523948.Color32()
 }
 
 var (

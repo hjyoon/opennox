@@ -402,7 +402,7 @@ func handleBookPageIcon(win *gui.Window, event int, pos uint32) int32 {
 		}
 		id := int32(state.pageDragID)
 		if !quickbarWindowContains(win, x, y) {
-			if Nox_xxx_guiSpell_460650() != 0 {
+			if QuickbarSpellTargeting_460650() != 0 {
 				queueQuickbarCast(id, false)
 			} else if quickbarControlStorage.targetingAbility != 0 {
 				cancelQuickbarAbilityTarget()
@@ -413,7 +413,7 @@ func handleBookPageIcon(win *gui.Window, event int, pos uint32) int32 {
 			return 1
 		}
 		if player.PlayerClass() != 0 {
-			if Nox_xxx_guiSpell_460650() != 0 {
+			if QuickbarSpellTargeting_460650() != 0 {
 				setQuickbarSpellCursor(0, 0)
 				finish(true)
 				return 1

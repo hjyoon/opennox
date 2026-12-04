@@ -33,7 +33,7 @@ func TestClientPlayerDollState4BF7E0UsesNativePlayerLayout(t *testing.T) {
 	player.Colors.Mustache = 0x33333333
 	player.Colors.Goatee = 0x44444444
 	player.Colors.Beard = 0x55555555
-	player.Colors.UnkColor = 0x66666666
+	player.Colors.ThirdMaterial = 0x66666666
 	player.Info().SetIsFemale(1)
 	SetLocalClientPlayer_853BB0(player)
 
@@ -45,7 +45,7 @@ func TestClientPlayerDollState4BF7E0UsesNativePlayerLayout(t *testing.T) {
 		colorMustache: player.Colors.Mustache,
 		colorGoatee:   player.Colors.Goatee,
 		colorBeard:    player.Colors.Beard,
-		colorUnknown:  player.Colors.UnkColor,
+		colorUnknown:  player.Colors.ThirdMaterial,
 		variant:       1,
 	}
 	if got, ok := clientPlayerDollStateNative4BF7E0(); !ok || got != want {

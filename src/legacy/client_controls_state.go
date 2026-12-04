@@ -2,7 +2,9 @@ package legacy
 
 func Sub_46A4A0() int { return int(int32(*clientChatActive)) }
 
-func Sub_4611A0() int { return int(int32(quickbarControlStorage.targetingAbility)) }
+func QuickbarAbilityTargeting_4611A0() int {
+	return int(int32(quickbarControlStorage.targetingAbility))
+}
 
 func Sub_470C40(value int) int { return int(guiBarStateNative(0, int32(value), 0)) }
 

@@ -116,7 +116,7 @@ func (c *Client) gameResetVideoMode(inMenu, force bool) error {
 			return err
 		}
 		c.nox_xxx_loadPal_4A96C0_video_read_palette()
-		legacy.Sub_461520()
+		legacy.RefreshPlayerSpriteColors_461520()
 	}
 	if c.Win != nil {
 		c.Win.SetWindowedSize(mode, !inMenu)

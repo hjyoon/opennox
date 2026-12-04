@@ -16,7 +16,7 @@ import (
 
 //export nox_xxx_colorInit_4C4FD0
 func nox_xxx_colorInit_4C4FD0() C.int {
-	return C.int(initSentryPalette4C4FD0())
+	return C.int(InitSentryPalette_4C4FD0())
 }
 
 //export nox_client_addSentryRay_4C5020

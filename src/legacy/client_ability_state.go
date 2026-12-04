@@ -23,22 +23,22 @@ func setClientAbilityAvailability(id, availability int32) unsafe.Pointer {
 	states := clientAbilityStates()
 	for i := range states {
 		state := &states[i]
-		if state.id == uint32(id) {
+		if state.abilityID == uint32(id) {
 			state.available = uint32(availability)
-			state.frame = frame
+			state.cooldownStartFrame = frame
 		}
 	}
-	return (unsafe.Pointer)(memmap.PtrOff(0x5D4594, clientAbilityTableOffset+6*24+20))
+	return (unsafe.Pointer)(memmap.PtrOff(0x5D4594, clientAbilityTableOffset_6D4268+6*clientAbilityRecordSize+clientAbilityCooldownStartFieldOffset))
 }
 
 func resetClientAbilityAvailability(index byte) unsafe.Pointer {
 	if index != 6 {
-		id := memmap.Uint32(0x5D4594, clientAbilityTableOffset+24*uintptr(index))
+		id := memmap.Uint32(0x5D4594, clientAbilityTableOffset_6D4268+clientAbilityRecordSize*uintptr(index))
 		return setClientAbilityAvailability(int32(id), 1)
 	}
 	var result unsafe.Pointer
 	for _, state := range clientAbilityStates() {
-		result = setClientAbilityAvailability(int32(state.id), 1)
+		result = setClientAbilityAvailability(int32(state.abilityID), 1)
 	}
 	return result
 }
@@ -48,16 +48,16 @@ func setClientAbilityActive(id, active int32) unsafe.Pointer {
 	states := clientAbilityStates()
 	for i := range states {
 		state := &states[i]
-		if state.id != uint32(id) {
+		if state.abilityID != uint32(id) {
 			continue
 		}
 		if active != 0 {
-			state.active |= mask
+			state.activeMask |= mask
 		} else {
-			state.active &^= mask
+			state.activeMask &^= mask
 		}
 	}
-	return (unsafe.Pointer)(memmap.PtrOff(0x5D4594, clientAbilityTableOffset+6*24+12))
+	return (unsafe.Pointer)(memmap.PtrOff(0x5D4594, clientAbilityTableOffset_6D4268+6*clientAbilityRecordSize+clientAbilityActiveMaskFieldOffset))
 }
 
 func clientAbilityReward(id, value int32, notify bool) {
@@ -67,7 +67,7 @@ func clientAbilityReward(id, value int32, notify bool) {
 	states := clientAbilityStates()
 	for i := range states {
 		state := &states[i]
-		if state.id != uint32(id) || state.reward == uint32(value) {
+		if state.abilityID != uint32(id) || state.learnedLevel == uint32(value) {
 			continue
 		}
 		if noxflags.HasGame(noxflags.GameClient) {
@@ -75,7 +75,7 @@ func clientAbilityReward(id, value int32, notify bool) {
 				p.SpellLvl[id] = uint32(value)
 			}
 		}
-		state.reward = uint32(value)
+		state.learnedLevel = uint32(value)
 		if value != 0 {
 			bit := int32(bool2int(notify))
 			notifyClientAbilityReward(id, uintptr(bit), bit)

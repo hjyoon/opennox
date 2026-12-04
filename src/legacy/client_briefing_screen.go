@@ -246,7 +246,7 @@ func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
 		!Dialogs.DialogAudioActive_44D930() && uint64(uint32(PlatformTicks()))-memmap.Uint64(0x5D4594, BriefingPlaybackStartedAtOffset_69F4D0) > uint64(int32(Nox_client_getBriefDuration())) &&
 		(memmap.Uint32(0x5D4594, BriefingReadyToFinishOffset_69F97C) == 1 || flags&5 == 0) {
 		if flags&2 != 0 && legacyAddressableWords.questStageEndSoundPending_69F974 != 0 {
-			g2qSound(582, 100)
+			playQuickbarSound(582, 100)
 		}
 		FinishBriefingPlayback_450580()
 		if briefingStorage.mode != 0 {

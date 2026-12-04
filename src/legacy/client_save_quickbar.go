@@ -39,7 +39,7 @@ func saveClientGUISection(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
 		if cf.ReadOnly() {
 			setQuickbarRow(int32(row))
 		}
-		trap, err := cf.ReadWriteU8(memmap.Uint8(0x5D4594, 1048140))
+		trap, err := cf.ReadWriteU8(memmap.Uint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0))
 		if err != nil {
 			return err
 		}
@@ -67,9 +67,9 @@ func saveClientGUISection(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
 func TransferSaveQuickbar_41C280(cf *cryptfile.CryptFile) error { return saveClientGUISection(cf, nil) }
 
 func saveQuickbarContent(cf *cryptfile.CryptFile) int32 {
-	if !cf.ReadOnly() && memmap.Int32(0x5D4594, 1049688) == 1 {
-		restoreQuickbarBackup()
-		*memmap.PtrInt32(0x5D4594, 1049688) = 0
+	if !cf.ReadOnly() && QuickbarRestorePending_461450() == 1 {
+		RestoreQuickbarBackup_461400()
+		SetQuickbarRestorePending_461440(0)
 	}
 	kind := [1]byte{}
 	if player := *(**server.Player)(unsafe.Pointer(&worldOwnerStorage.localClientPlayerWord_853BB0)); player != nil {
@@ -78,14 +78,14 @@ func saveQuickbarContent(cf *cryptfile.CryptFile) int32 {
 		kind[0] = memmap.Uint8(0x5D4594, 807172+66)
 	}
 	cf.ReadWrite(kind[:])
-	main := g2qMain()
+	main := mainQuickbarData_5A7968()
 	result := saveQuickbarRows(cf, main, 5, 5, kind[0])
 	if kind[0] == 0 || result == 0 {
 		return result
 	}
-	result = saveQuickbarRows(cf, g2qTrap(), 3, 3, kind[0])
-	if result != 0 && quickbarNugget(g2qMain(), 0) != nil {
-		updateQuickbarIcons(g2qMain())
+	result = saveQuickbarRows(cf, trapQuickbarData_6D4318(), 3, 3, kind[0])
+	if result != 0 && quickbarNugget(mainQuickbarData_5A7968(), 0) != nil {
+		updateQuickbarIcons(mainQuickbarData_5A7968())
 	}
 	return result
 }

@@ -275,7 +275,7 @@ func playerAttribReadRuntime41A590(cf *cryptfile.CryptFile, unit *server.Object,
 		},
 		initColors: func(netCode uint32) {
 			if player := GetServer().S().Players.ByID(int(netCode)); player != nil {
-				Nox_xxx_playerInitColors_461460(player)
+				player.InitSpriteMaterialColors_461460()
 			}
 		},
 		maxExtraLives: func() int32 {

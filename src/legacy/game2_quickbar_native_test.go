@@ -72,10 +72,10 @@ func TestGame2QuickbarBookInsert45DBE0UsesLiveRow(t *testing.T) {
 		t.Fatalf("quickbar address %#x does not exercise the native width", afterWord)
 	}
 	const spell, slot int32 = 52, 2
-	spellBefore := g2qW(baseBefore, 40+8*uintptr(slot))
-	spellAfter := g2qW(baseAfter, 120+8*uintptr(slot))
-	flagBefore := g2qB(baseBefore, 40+8*uintptr(slot)+4)
-	flagAfter := g2qB(baseAfter, 120+8*uintptr(slot)+4)
+	spellBefore := quickbarWordAt(baseBefore, 40+8*uintptr(slot))
+	spellAfter := quickbarWordAt(baseAfter, 120+8*uintptr(slot))
+	flagBefore := quickbarByteAt(baseBefore, 40+8*uintptr(slot)+4)
+	flagAfter := quickbarByteAt(baseAfter, 120+8*uintptr(slot)+4)
 	for _, tc := range []struct {
 		name  string
 		flags int32
@@ -193,7 +193,7 @@ func TestGame2QuickbarNativePackedRowsAndExpandedRoundtrip(t *testing.T) {
 	base := unsafe.Pointer(&storage[16])
 	cfixture.QuickbarFixturePointer(0, base, true)
 	cfixture.QuickbarFixturePointer(1, nil, true)
-	expanded := memmap.Slice(0x5D4594, 1048196)[:1280]
+	expanded := memmap.Slice(0x5D4594, expandedQuickbarDataOffset_6D4418)[:1280]
 	for i := range expanded {
 		expanded[i] = 0xa7
 	}
@@ -213,7 +213,7 @@ func TestGame2QuickbarNativePackedRowsAndExpandedRoundtrip(t *testing.T) {
 	}
 	game2QuickbarTestHooks.Hidden = func(unsafe.Pointer, int32) int32 { hidden++; return 0 }
 	cfixture.QuickbarFixtureCall(5, 0, nil)
-	if memmap.Uint32(0x5D4594, 1049476) != 1 || memmap.Uint32(0x5D4594, 1047912) != 2 || *(*byte)(unsafe.Add(base, 200)) != 4 {
+	if memmap.Uint32(0x5D4594, QuickbarExpandedOffset_6D4918) != 1 || memmap.Uint32(0x5D4594, quickbarSavedSelectedRowOffset_6D42FC) != 2 || *(*byte)(unsafe.Add(base, 200)) != 4 {
 		t.Fatal("expanded opening row state")
 	}
 	for row := 0; row < 5; row++ {
@@ -239,7 +239,7 @@ func TestGame2QuickbarNativePackedRowsAndExpandedRoundtrip(t *testing.T) {
 	if cfixture.QuickbarFixtureCall(4, 0, nil) != 1 {
 		t.Fatal("close result")
 	}
-	if memmap.Uint32(0x5D4594, 1049476) != 0 || *(*byte)(unsafe.Add(base, 200)) != 2 {
+	if memmap.Uint32(0x5D4594, QuickbarExpandedOffset_6D4918) != 0 || *(*byte)(unsafe.Add(base, 200)) != 2 {
 		t.Fatal("restored selected row")
 	}
 	for row := 0; row < 5; row++ {
@@ -273,7 +273,7 @@ func TestGame2QuickbarNativeSelectorsAndSwap(t *testing.T) {
 	base := unsafe.Pointer(&data[0])
 	cfixture.QuickbarFixturePointer(0, base, true)
 	for _, v := range []int{-1, 0, 1, 2, 3, 255} {
-		before := *memmap.PtrUint8(0x5D4594, 1048140)
+		before := *memmap.PtrUint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0)
 		want := int32(v)
 		if v >= 0 && v < 3 {
 			want = int32(v * 5)
@@ -282,12 +282,12 @@ func TestGame2QuickbarNativeSelectorsAndSwap(t *testing.T) {
 			t.Fatal("trap selector result")
 		}
 		if v < 0 || v >= 3 {
-			if *memmap.PtrUint8(0x5D4594, 1048140) != before {
+			if *memmap.PtrUint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0) != before {
 				t.Fatal("invalid trap mutation")
 			}
 		}
 	}
-	*memmap.PtrUint8(0x5D4594, 1048140) = 2
+	*memmap.PtrUint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0) = 2
 	cfixture.QuickbarFixtureCall(7, 0, nil)
 	if cfixture.QuickbarFixtureCall(9, 0, nil) != 0 {
 		t.Fatal("trap next wrap")
@@ -296,7 +296,7 @@ func TestGame2QuickbarNativeSelectorsAndSwap(t *testing.T) {
 	if cfixture.QuickbarFixtureCall(9, 0, nil) != 2 {
 		t.Fatal("trap prev wrap")
 	}
-	*memmap.PtrUint32(0x5D4594, 1049476) = 0
+	*memmap.PtrUint32(0x5D4594, QuickbarExpandedOffset_6D4918) = 0
 	cfixture.QuickbarFixtureWord(0, 0, true)
 	if cfixture.QuickbarFixtureCall(2, 3, nil) != 0 || cfixture.QuickbarFixtureCall(3, 0, nil) != 3 {
 		t.Fatal("main row selector")
@@ -363,7 +363,7 @@ func TestGame2QuickbarControlCleanup(t *testing.T) {
 	storeWindowReference(&quickbarControls.right, (*nox_window)(replacement.C()))
 	registerQuickbarDragCleanup(button)
 	cfixture.QuickbarFixturePointer(8, button.C(), true)
-	*memmap.PtrUint32(0x5D4594, 1047928) = 1
+	*memmap.PtrUint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) = 1
 	cfixture.QuickbarFixtureWord(2, 1, true)
 
 	root.Destroy()
@@ -372,7 +372,7 @@ func TestGame2QuickbarControlCleanup(t *testing.T) {
 		t.Fatal("destroyed root cleared the replacement")
 	}
 	if cfixture.QuickbarFixturePointer(6, nil, false) != nil || cfixture.QuickbarFixturePointer(8, nil, false) != nil ||
-		memmap.Uint32(0x5D4594, 1047928) != 0 || cfixture.QuickbarFixtureWord(2, 0, false) != 0 {
+		memmap.Uint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) != 0 || cfixture.QuickbarFixtureWord(2, 0, false) != 0 {
 		t.Fatal("destroyed child left a control reference or active drag")
 	}
 	g.DestroyAll()
@@ -420,7 +420,7 @@ func TestGame2Quickbar45EF50ActualGoFrozenOriginal245(t *testing.T) {
 			c := row.Case
 			main, free := alloc.MakeHigh([]byte{}, 256)
 			defer free()
-			trap := memmap.Slice(0x5D4594, 1047940)[:256]
+			trap := memmap.Slice(0x5D4594, trapQuickbarDataOffset_6D4318)[:256]
 			bars := [2][]byte{main, trap}
 			bases := [2]unsafe.Pointer{unsafe.Pointer(&main[0]), unsafe.Pointer(&trap[0])}
 			local := *memmap.PtrPtr(0x852978, 8)

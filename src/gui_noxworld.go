@@ -939,7 +939,7 @@ func (st *noxWorldNativeState) beginHost(quest, drawCursor bool) error {
 		noxflags.UnsetGame(noxflags.GameNotQuest)
 	}
 	noxServer.setQuestModeSelection_4D6F60(bool2int(plan.quest))
-	legacy.Nox_xxx_cliShowHideTubes_470AA0(bool2int(plan.showTubes))
+	legacy.SetFloatingPlayerTubesVisible_470AA0(int32(bool2int(plan.showTubes)))
 
 	if !drawCursor {
 		leaveNoxWorldForPlayerSelection()
@@ -971,12 +971,12 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 		noxflags.UnsetGame(noxflags.GameNotQuest)
 		noxServer.setQuestModeSelection_4D6F60(1)
 		legacy.SetQuestJoinSelection_4D6F80(1)
-		legacy.Nox_xxx_cliShowHideTubes_470AA0(1)
+		legacy.SetFloatingPlayerTubesVisible_470AA0(1)
 	} else {
 		noxflags.SetGame(noxflags.GameNotQuest)
 		noxServer.setQuestModeSelection_4D6F60(0)
 		legacy.SetQuestJoinSelection_4D6F80(0)
-		legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
+		legacy.SetFloatingPlayerTubesVisible_470AA0(0)
 	}
 
 	startNoxWorldJoin()

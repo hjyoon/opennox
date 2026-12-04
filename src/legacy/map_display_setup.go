@@ -9,7 +9,6 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/server"
 )
 
 // GAME.EXE 004B5CD0 writes the five effect gradients at these PE32 offsets.
@@ -133,7 +132,7 @@ func initEffectPalette4B64C0() int32 {
 	return initEffectGradient4B5CD0()
 }
 
-func initSentryPalette4C4FD0() uint32 {
+func InitSentryPalette_4C4FD0() uint32 {
 	*memmap.PtrUint32(0x5D4594, sentryRayBeamColorOffset_716FD4) = uint32(game3EffectColor(255, 200, 255))
 	*memmap.PtrUint32(0x5D4594, sentryRayEdgeColorOffset_7170D8) = uint32(game3EffectColor(255, 0, 255))
 	color := game3EffectColor(100, 40, 100)
@@ -141,22 +140,22 @@ func initSentryPalette4C4FD0() uint32 {
 	return color
 }
 
-func initBookPalette45AC40() uint32 {
-	*memmap.PtrUint32(0x5D4594, 1046880) = uint32(game3EffectColor(15, 15, 15))
-	value := game3EffectColor(115, 100, 100)
-	*memmap.PtrUint32(0x5D4594, 1046884) = value
-	return value
+const (
+	bookTextColorOffset_6D3EF4          = 0x6D3EF4 - 0x5D4594 // 0045AC51 stores the regular page text color.
+	bookDisabledEntryColorOffset_6D3EF8 = 0x6D3EF8 - 0x5D4594 // 0045BED5 reads it for a disabled book entry.
+)
+
+func InitBookTextColors_45AC40() uint32 {
+	*memmap.PtrUint32(0x5D4594, bookTextColorOffset_6D3EF4) = uint32(game3EffectColor(15, 15, 15))
+	disabledColor := game3EffectColor(115, 100, 100)
+	*memmap.PtrUint32(0x5D4594, bookDisabledEntryColorOffset_6D3EF8) = disabledColor
+	return disabledColor
 }
 
-func clearRankColorState470680() {
-	carriers := memmap.PtrT[[3]uint16](0x5D4594, 1090128)
-	clear(carriers[:])
-}
-
-func initPlayerColors461520() {
+func RefreshPlayerSpriteColors_461520() {
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {
-		player.InitColors()
+		player.InitSpriteMaterialColors_461460()
 	}
 }
 
@@ -178,18 +177,18 @@ func legacyWindowChildByID(win *gui.Window, id int32) *gui.Window {
 	return win.ChildByID(uint(int(id)))
 }
 
-func refreshQuitMenuColors445FF0() *gui.Window {
+func RefreshQuitMenuColors_445FF0() *gui.Window {
 	if w := escapeMenuWindow_69DF34; w != nil {
 		w.DrawData().BgColorVal = clientRenderColors.black
 	}
-	var result *gui.Window
-	for id := int32(9001); id <= 9006; id++ {
-		result = legacyWindowChildByID(escapeMenuWindow_69DF34, id)
-		if result != nil {
-			result.DrawData().TextColorVal = clientRenderColors.orange
+	var menuItem *gui.Window
+	for itemID := int32(9001); itemID <= 9006; itemID++ {
+		menuItem = legacyWindowChildByID(escapeMenuWindow_69DF34, itemID)
+		if menuItem != nil {
+			menuItem.DrawData().TextColorVal = clientRenderColors.orange
 		}
 	}
-	return result
+	return menuItem
 }
 
 func InitLightningEffects_4BAB30() {
@@ -201,52 +200,8 @@ func InitEffectPalette_4B64C0() {
 	initEffectPalette4B64C0()
 }
 
-func Nox_xxx_bookSetColor_45AC40() {
-	initBookPalette45AC40()
-}
-
-func Nox_xxx_colorInit_4C4FD0() {
-	initSentryPalette4C4FD0()
-}
-
-func Sub_445FF0() {
-	refreshQuitMenuColors445FF0()
-}
-
-func ClearRankColorState_470680() {
-	clearRankColorState470680()
-}
-
-func Sub_461520() {
-	initPlayerColors461520()
-}
-
-func Sub_461400() {
-	restoreQuickbarBackup()
-}
-
-func Sub_461450() int {
-	return int(memmap.Int32(0x5D4594, 1049688))
-}
-
-func Nox_xxx_cliShowHideTubes_470AA0(v int) {
-	setClientTubeVisibility(int32(v))
-}
-
 func Nox_xxx_tileNFromPoint_411160(p types.Pointf) int {
 	return int(tileFromPointNative411160(&p))
-}
-
-func Sub_461440(v int) {
-	setQuickbarMapFlag(int32(v))
-}
-
-func setQuickbarMapFlag(value int32) {
-	*memmap.PtrInt32(0x5D4594, 1049688) = value
-}
-
-func Nox_xxx_playerInitColors_461460(pl *server.Player) {
-	pl.InitColors()
 }
 
 type clientRenderPalette struct {
@@ -255,13 +210,17 @@ type clientRenderPalette struct {
 
 var clientRenderColors, _ = alloc.New(clientRenderPalette{})
 
+// GAME.EXE 0047195B sets this word after creating the floating mana tube.
+const floatingManaTubeCreatedOffset_6DF3CC = 0x6DF3CC - 0x5D4594
+
 type clientTubeStorage struct {
-	font                              unsafe.Pointer
-	barsVisible, iconPhase, iconTicks uint32
-	poisoned                          uint32
-	healthColor, healthShadow         uint32
-	bluePotion, curePotion            uint32
-	apple, meat                       uint32
+	font                      unsafe.Pointer
+	barsVisible               uint32 // GAME.EXE 00470AAC stores the floating-tube visibility at 006DFFD0.
+	iconPhase, iconTicks      uint32
+	poisoned                  uint32
+	healthColor, healthShadow uint32
+	bluePotion, curePotion    uint32
+	apple, meat               uint32
 }
 
 type clientTubeRecord struct {
@@ -273,9 +232,9 @@ type clientTubeRecord struct {
 var clientTubeState, _ = alloc.New(clientTubeStorage{})
 var clientTubeMeters, _ = alloc.New([7]clientTubeRecord{})
 
-func setClientTubeVisibility(visible int32) {
+func SetFloatingPlayerTubesVisible_470AA0(visible int32) {
 	clientTubeState.barsVisible = uint32(visible)
-	if memmap.Uint32(0x5D4594, 1093176) == 0 {
+	if memmap.Uint32(0x5D4594, floatingManaTubeCreatedOffset_6DF3CC) == 0 {
 		return
 	}
 	for _, index := range [...]int{2, 3} {

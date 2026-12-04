@@ -214,7 +214,7 @@ func nox_client_player_net_code() C.uint32_t {
 
 //export nox_xxx_playerInitColors_461460
 func nox_xxx_playerInitColors_461460(pl *nox_playerInfo) {
-	asPlayerS(pl).InitColors()
+	asPlayerS(pl).InitSpriteMaterialColors_461460()
 }
 
 //export nox_xxx_netGuiGameSettings_4DD9B0

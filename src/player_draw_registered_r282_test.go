@@ -235,7 +235,7 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 	pl := s.Players.ResetInd(0)
 	pl.NetCodeVal, pl.StatusFlags = 10, 0x10
 	pl.ArmorEquip, pl.WeaponEquip = 1, 4
-	pl.Colors = server.PlayerUnitColors{Skin: 0x7fff, Hair: 0x7fff, Mustache: 0x7fff, Goatee: 0x7fff, Beard: 0x7fff, UnkColor: 0x7fff}
+	pl.Colors = server.PlayerUnitColors{Skin: 0x7fff, Hair: 0x7fff, Mustache: 0x7fff, Goatee: 0x7fff, Beard: 0x7fff, ThirdMaterial: 0x7fff}
 	previousPlayer := legacy.LocalClientPlayer_853BB0()
 	legacy.SetLocalClientPlayer_853BB0(pl)
 	t.Cleanup(func() { legacy.SetLocalClientPlayer_853BB0(previousPlayer) })

@@ -303,7 +303,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	info.SetNameSuff("")
 	pl.SetName(pl.OrigName())
 	s.Players.CheckName(pl)
-	legacy.Nox_xxx_playerInitColors_461460(pl)
+	pl.InitSpriteMaterialColors_461460()
 	pl.PlayerUnit = punit
 	pl.TreasureCount = 0
 	pl.NetCodeVal = punit.NetCode

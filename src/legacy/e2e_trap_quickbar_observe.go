@@ -10,7 +10,7 @@ import (
 // ClientTrapQuickbarSnapshot only reads the packed numeric entries, including
 // reserved slots/flag bytes. Native window pointers stay in the sidecar.
 func ClientTrapQuickbarSnapshot() (entries [25][2]uint32, row int, open bool) {
-	data := unsafe.Slice((*byte)(g2qTrap()), 201)
+	data := unsafe.Slice((*byte)(trapQuickbarData_6D4318()), 201)
 	for i := range entries {
 		entries[i][0] = binary.LittleEndian.Uint32(data[8*i:])
 		entries[i][1] = binary.LittleEndian.Uint32(data[8*i+4:])
@@ -19,11 +19,11 @@ func ClientTrapQuickbarSnapshot() (entries [25][2]uint32, row int, open bool) {
 }
 
 func ClientTrapQuickbarRoot() *gui.Window {
-	return quickbarRoot(g2qTrap())
+	return quickbarRoot(trapQuickbarData_6D4318())
 }
 
 func ClientTrapQuickbarButton(slot int) *gui.Window {
-	return quickbarButton(g2qTrap(), int32(slot))
+	return quickbarButton(trapQuickbarData_6D4318(), int32(slot))
 }
 
 func ClientTrapQuickbarControl(control int) *gui.Window {
@@ -31,7 +31,7 @@ func ClientTrapQuickbarControl(control int) *gui.Window {
 	if control == 0 {
 		return quickbarControlStorage.trapConstruct
 	}
-	root := quickbarRoot(g2qTrap())
+	root := quickbarRoot(trapQuickbarData_6D4318())
 	if root == nil || (control != 3 && control != 4) {
 		return nil
 	}

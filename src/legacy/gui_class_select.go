@@ -51,7 +51,7 @@ func showCharacterClass() int32 {
 	classSelectNext = root.ChildByID(610)
 	*memmap.PtrUint32(0x5D4594, 1307740) = 0
 	SetBackButtonLabel_4A19F0("OptsBack.wnd:Back")
-	clearQuickbarForSaveLoad()
+	ClearQuickbarSlots_4602F0()
 	return 1
 }
 

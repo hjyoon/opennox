@@ -133,9 +133,9 @@ func newQuickbarRowWindow(data unsafe.Pointer, x, y, count, spacing int32, abi q
 	}
 	if unsafe.Sizeof(uintptr(0)) == 4 {
 		*(*unsafe.Pointer)(unsafe.Add(data, 208)) = root.C()
-		g2qMirror(data)
+		syncQuickbarSelectedRowPointer(data)
 	}
-	return int32(*g2qB(data, 200))
+	return int32(*quickbarByteAt(data, quickbarSelectedRowFieldOffset))
 }
 
 func Nox_xxx_cliPrepareGameplay1_460E60() int {
@@ -217,7 +217,7 @@ func createQuickbarRight(x, y int32, player *server.Player, class playerlib.Clas
 }
 
 func createQuickbarTrapTray(x, y, fontHeight int32) {
-	bar := g2qTrap()
+	bar := trapQuickbarData_6D4318()
 	newQuickbarRowWindow(bar, x+122, y-17, 3, 21, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: quickbarWindowABI.spell}, quickbarSlotEvent, drawQuickbarSpell)
 	root := quickbarRoot(bar)
 	root.DrawData().BgImageHnd = Nox_xxx_gLoadImg("QuickBarTrapTray").C()
@@ -286,7 +286,7 @@ func createQuickbarNuggets(warrior bool) bool {
 		prefix, suffix = "QuickBarWarriorNugget", ""
 	}
 	for rowIndex := range 5 {
-		bar := g2qExpanded(rowIndex)
+		bar := expandedQuickbarRowData_6D4418(rowIndex)
 		root := quickbarRoot(bar)
 		if root == nil {
 			return false
@@ -337,7 +337,7 @@ func createQuickbarWindows() bool {
 	*memmap.PtrUint8(0x5D4594, 1047920) = 0
 	ClearLegacyInputSlotFrame_416170(5)
 	*memmap.PtrUint32(0x5D4594, 1047924) = 0
-	*memmap.PtrUint32(0x5D4594, 1047928) = 0
+	*memmap.PtrUint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) = 0
 	*memmap.PtrUint32(0x5D4594, 1049480) = 0
 	*memmap.PtrUint8(0x5D4594, 1049488) = 0
 	fontHeight := int32(GetClient().R2().FontHeight(nil))
@@ -357,20 +357,20 @@ func createQuickbarWindows() bool {
 	if warrior {
 		drawC, draw = quickbarWindowABI.ability, drawQuickbarAbility
 	}
-	newQuickbarRowWindow(g2qMain(), x+69, y+32, 5, 0, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: drawC}, quickbarSlotEvent, draw)
-	quickbarRoot(g2qMain()).OnCanvasResize(func(previous, size image.Point) {
+	newQuickbarRowWindow(mainQuickbarData_5A7968(), x+69, y+32, 5, 0, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: drawC}, quickbarSlotEvent, draw)
+	quickbarRoot(mainQuickbarData_5A7968()).OnCanvasResize(func(previous, size image.Point) {
 		updateQuickbarBounds(int32((size.X-320)/2), int32(size.Y-74))
 		if !warrior {
 			legacyWords.trapQuickbarTargetY_6D4954 += legacyUint32(size.Y - previous.Y)
 		}
 	})
 	for row := 3; row >= 0; row-- {
-		bar := g2qExpanded(row)
+		bar := expandedQuickbarRowData_6D4418(row)
 		newQuickbarRowWindow(bar, x+69, y+32-int32(60*(4-row)), 5, 0,
 			quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: quickbarWindowABI.spell}, quickbarSlotEvent, drawQuickbarSpell)
 		quickbarRoot(bar).Hide()
-		*g2qB(bar, 200) = 0
-		g2qMirror(bar)
+		*quickbarByteAt(bar, quickbarSelectedRowFieldOffset) = 0
+		syncQuickbarSelectedRowPointer(bar)
 	}
 	createQuickbarRight(x, y, player, class)
 	if !warrior {

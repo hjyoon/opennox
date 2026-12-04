@@ -23,7 +23,7 @@ func drawInventoryPlayerDoll(left, top int32) int16 {
 	}
 	colors := player.Colors
 	render := GetClient().R2()
-	for i, color := range [...]uint32{colors.Hair, colors.Goatee, colors.UnkColor, colors.Beard, colors.Mustache, colors.Skin} {
+	for i, color := range [...]uint32{colors.Hair, colors.Goatee, colors.ThirdMaterial, colors.Beard, colors.Mustache, colors.Skin} {
 		render.Data().SetMaterial(i+1, noxcolor.RGBA5551(int32(color)))
 	}
 	base := uintptr(16)

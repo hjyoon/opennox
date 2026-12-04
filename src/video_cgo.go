@@ -611,7 +611,7 @@ func (c *Client) nox_video_cursorDrawImpl_477A30(pos image.Point) {
 	}
 	c.r.Data().SetTextColor(nox_color_yellow_2589772)
 	fh := c.r.FontHeight(nil)
-	if legacy.Nox_xxx_guiSpell_460650() != 0 || legacy.Sub_4611A0() != 0 {
+	if legacy.QuickbarSpellTargeting_460650() != 0 || legacy.QuickbarAbilityTargeting_4611A0() != 0 {
 		c.Nox_video_drawAnimatedImageOrCursorAt(noxCursors.Target, pos)
 		c.CursorPrev = gui.CursorTarget
 		*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = previousRecordPosition

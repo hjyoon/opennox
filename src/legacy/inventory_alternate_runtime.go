@@ -11,23 +11,33 @@ import (
 // GAME.EXE 00462508 pairs this drawable with the dequip report.
 var weaponAwaitingDequip_6D7BF0 *client.Drawable
 
-const clientAbilityTableOffset = 1047764
+const (
+	clientAbilityTableOffset_6D4268         = 0x6D4268 - 0x5D4594
+	clientAbilityRecordSize                 = 0x18 // PE32 record stride.
+	clientAbilityCastImmediatelyFieldOffset = 0x04
+	clientAbilityAvailableFieldOffset       = 0x08
+	clientAbilityActiveMaskFieldOffset      = 0x0C
+	clientAbilityCooldownStartFieldOffset   = 0x14
+)
 
 type clientAbilityState struct {
-	id, field4        uint32
-	available, active uint32
-	reward, frame     uint32
+	abilityID          uint32 // PE32 +0x00.
+	castImmediately    uint32 // PE32 +0x04. 0045DFE0 checks it before entering ability targeting.
+	available          uint32 // PE32 +0x08.
+	activeMask         uint32 // PE32 +0x0C. 0046118C reads the active ability bits.
+	learnedLevel       uint32 // PE32 +0x10. 00460385 clears the five learned levels.
+	cooldownStartFrame uint32 // PE32 +0x14.
 }
 
 func clientAbilityStates() []clientAbilityState {
-	return memmap.PtrT[[6]clientAbilityState](0x5D4594, clientAbilityTableOffset)[1:]
+	return memmap.PtrT[[6]clientAbilityState](0x5D4594, clientAbilityTableOffset_6D4268)[1:]
 }
 
 func clientAbilityActive(id uint32) bool {
 	mask := uint32(1) << (id & 31)
 	for _, state := range clientAbilityStates() {
-		if state.id == id {
-			return state.active&mask != 0
+		if state.abilityID == id {
+			return state.activeMask&mask != 0
 		}
 	}
 	return false

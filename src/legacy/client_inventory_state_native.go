@@ -59,7 +59,7 @@ func nox_inventory_cell_last_net_code_4657E0(cell *C.nox_const_inventory_cell) C
 
 //export sub_461520
 func sub_461520() *C.char {
-	initPlayerColors461520()
+	RefreshPlayerSpriteColors_461520()
 	return nil
 }
 

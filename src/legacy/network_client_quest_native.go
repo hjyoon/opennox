@@ -59,13 +59,13 @@ func clientQuestPacket(data []byte) int {
 	switch subtype {
 	case 0:
 		if noxflags.HasGame(noxflags.GameHost) {
-			Sub_460380()
+			ClearQuickbarAndAbilityLevels_460380()
 			Nox_xxx_cliPrepareGameplay1_460E60()
 			path := alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, 10984)))
 			SendServerPlayerSave_41CC00(path)
 			loadClientSaveHeader(path)
 		}
-		setClientTubeVisibility(1)
+		SetFloatingPlayerTubesVisible_470AA0(1)
 		resetClientQuestVoteChoice_48D4A0()
 		rebuildClientMeters()
 		clientRankSetModeClosed()

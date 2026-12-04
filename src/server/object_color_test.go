@@ -13,7 +13,7 @@ import (
 func TestPlayerObjectSetColor(t *testing.T) {
 	readMaterials := func(p *Player) [6]uint32 {
 		c := p.Colors
-		return [6]uint32{c.Hair, c.Goatee, c.UnkColor, c.Beard, c.Mustache, c.Skin}
+		return [6]uint32{c.Hair, c.Goatee, c.ThirdMaterial, c.Beard, c.Mustache, c.Skin}
 	}
 	const packetSize = 129
 	for _, tc := range []struct {
@@ -37,7 +37,7 @@ func TestPlayerObjectSetColor(t *testing.T) {
 				Mustache: types.RGB{G: 72}, Goatee: types.RGB{G: 80}, Beard: types.RGB{B: 88},
 				Pants: 2, Shirt1: 3, Shirt2: 4, Shoes1: 5, Shoes2: 6,
 			}
-			player.InitColors()
+			player.InitSpriteMaterialColors_461460()
 			update := &PlayerUpdateData{Player: player}
 			obj := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 
@@ -65,7 +65,7 @@ func TestPlayerObjectSetColor(t *testing.T) {
 				if err := reloaded.Info().UnmarshalBinary(packet[3 : 3+PlayerInfoWireSize]); err != nil {
 					t.Fatal(err)
 				}
-				reloaded.InitColors()
+				reloaded.InitSpriteMaterialColors_461460()
 				if got := readMaterials(&reloaded); got != wantColors {
 					t.Fatalf("reloaded materials = %08x, want %08x", got, wantColors)
 				}

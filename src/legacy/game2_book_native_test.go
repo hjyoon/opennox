@@ -161,8 +161,8 @@ func TestGame2BookRewardReadsLiveSequenceAfterCoopGate(t *testing.T) {
 }
 
 func TestGame2BookSelectedRowsNativePointers(t *testing.T) {
-	oldTrap := *memmap.PtrUint8(0x5D4594, 1048140)
-	defer func() { *memmap.PtrUint8(0x5D4594, 1048140) = oldTrap }()
+	oldTrap := *memmap.PtrUint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0)
+	defer func() { *memmap.PtrUint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0) = oldTrap }()
 	backing := make([]byte, 256)
 	for i := range backing {
 		backing[i] = 0xa7
@@ -196,7 +196,7 @@ func TestGame2BookSelectedRowsNativePointers(t *testing.T) {
 		if cfixture.Game2BookRow(false, base, 0, 0) != cfixture.Game2BookRow(true, base, 0, 0) {
 			t.Fatal("row ABI")
 		}
-		*memmap.PtrUint8(0x5D4594, 1048140) = row
+		*memmap.PtrUint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0) = row
 		if cfixture.Game2BookRow(false, nil, 0, 2) != cfixture.Game2BookRow(true, nil, 0, 2) {
 			t.Fatal("trap row")
 		}

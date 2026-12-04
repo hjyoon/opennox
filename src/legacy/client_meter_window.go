@@ -128,7 +128,7 @@ func Nox_xxx_guiHealthManaInit_4714E0() int {
 	if mana {
 		storeGUIWindowReference(&clientTubeMeters[3].win,
 			createMeterWindow(nil, 8, 0, 0, 0, 0, 1, clientMeterFloatingCallbacks, nil, drawClientFloatingMeter, ""))
-		*memmap.PtrUint32(0x5D4594, 1093176) = 1
+		*memmap.PtrUint32(0x5D4594, floatingManaTubeCreatedOffset_6DF3CC) = 1
 	} else {
 		clientTubeMeters[3].win = nil
 	}

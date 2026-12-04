@@ -84,14 +84,14 @@ func clientRankObjective(player *server.Player) int32 {
 	netCode := player.NetCodeVal
 	switch {
 	case noxflags.HasGame(noxflags.GameModeCTF):
-		if netCode == uint32(memmap.Uint16(0x5D4594, 1090128)) {
+		if netCode == uint32(memmap.Uint16(0x5D4594, rankFlagCarriersOffset_6DE7E4)) {
 			return 2
 		}
-		if netCode == uint32(memmap.Uint16(0x5D4594, 1090130)) {
+		if netCode == uint32(memmap.Uint16(0x5D4594, rankFlagCarriersOffset_6DE7E4+2)) {
 			return 3
 		}
 	case noxflags.HasGame(noxflags.GameModeFlagBall):
-		if netCode == uint32(memmap.Uint16(0x5D4594, 1090132)) {
+		if netCode == uint32(memmap.Uint16(0x5D4594, rankBallCarrierOffset_6DE7E8)) {
 			return 4
 		}
 	case noxflags.HasGame(noxflags.GameModeKOTR):

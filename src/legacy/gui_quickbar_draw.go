@@ -45,12 +45,12 @@ func drawQuickbarSetName(win *gui.Window, key string, set int, yOffset int) {
 }
 
 func drawQuickbarSpellSet(win *gui.Window, _ *gui.WindowData) int {
-	bar := g2qMain()
+	bar := mainQuickbarData_5A7968()
 	if win == nil || bar == nil {
 		return 0
 	}
-	if memmap.Uint32(0x5D4594, 1049476) == 0 {
-		set := int(*g2qB(bar, 200)) + 1
+	if memmap.Uint32(0x5D4594, QuickbarExpandedOffset_6D4918) == 0 {
+		set := int(*quickbarByteAt(bar, 200)) + 1
 		y := GetClient().R2().FontHeight(GetClient().R2().GetFonts().AsFont(quickbarControlStorage.font)) - GetClient().R2().FontHeight(nil) + 1
 		drawQuickbarSetName(win, "SpellSet", set, y)
 	}
@@ -61,7 +61,7 @@ func drawQuickbarTrapSet(win *gui.Window, _ *gui.WindowData) int {
 	if win == nil {
 		return 0
 	}
-	slot := int(memmap.Uint8(0x5D4594, 1048140)) + 1
+	slot := int(memmap.Uint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0)) + 1
 	drawQuickbarSetName(win, "TrapSet", slot, 0)
 	return 1
 }
@@ -104,7 +104,7 @@ func drawQuickbarAbility(win *gui.Window, draw *gui.WindowData) int {
 	if slot < 0 || row == nil {
 		return 0
 	}
-	ability := *g2qW(row, 8*uintptr(slot))
+	ability := *quickbarWordAt(row, 8*uintptr(slot))
 	if ability == 0 {
 		return 1
 	}
@@ -119,13 +119,14 @@ func drawQuickbarAbility(win *gui.Window, draw *gui.WindowData) int {
 	draw.SetTooltip(GetClient().Cli().Strings(), title)
 	quickbarButtonIcon(icon, x, y)
 
-	state := uintptr(1047764 + 24*ability)
-	if memmap.Uint32(0x5D4594, state+12) != 0 || memmap.Uint32(0x5D4594, state+8) == 0 ||
+	abilityOffset := uintptr(clientAbilityTableOffset_6D4268 + clientAbilityRecordSize*ability)
+	if memmap.Uint32(0x5D4594, abilityOffset+clientAbilityActiveMaskFieldOffset) != 0 ||
+		memmap.Uint32(0x5D4594, abilityOffset+clientAbilityAvailableFieldOffset) == 0 ||
 		Nox_xxx_playerAnimCheck_4372B0() != 0 {
 		cooldown := uint32(AbilityCooldownFrames_4252D0(int(int32(ability))))
 		step := cooldown / gameFPS()
 		if step != 0 && !highlight {
-			passed := (gameFrame() - memmap.Uint32(0x5D4594, state+20)) / step
+			passed := (gameFrame() - memmap.Uint32(0x5D4594, abilityOffset+clientAbilityCooldownStartFieldOffset)) / step
 			GetClient().R2().DrawRectFilledAlpha(int(x), int(y), 34, int(int32(34-passed)))
 		}
 	}
@@ -145,7 +146,7 @@ func drawQuickbarSpell(win *gui.Window, draw *gui.WindowData) int {
 	if slot < 0 {
 		return 0
 	}
-	spell := int32(*g2qW(row, 8*uintptr(slot)))
+	spell := int32(*quickbarWordAt(row, 8*uintptr(slot)))
 	if draw == nil {
 		draw = win.DrawData()
 	}
@@ -171,9 +172,9 @@ func drawQuickbarSpell(win *gui.Window, draw *gui.WindowData) int {
 
 	mana := guiBarStateNative(5, 0, 0)
 	cost := spellManaCost4249A0(spell, 1)
-	if bar == g2qTrap() {
+	if bar == trapQuickbarData_6D4318() {
 		for i := range slot {
-			if prior := int32(*g2qW(row, 8*uintptr(i))); prior != 0 {
+			if prior := int32(*quickbarWordAt(row, 8*uintptr(i))); prior != 0 {
 				mana -= spellManaCost4249A0(prior, 2)
 			}
 		}

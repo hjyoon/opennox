@@ -57,13 +57,13 @@ func handleQuickbarNugget(win *gui.Window, event uint32) int32 {
 	if ri >= 5 || slot >= 5 {
 		return 0
 	}
-	data := g2qExpanded(int(ri))
+	data := expandedQuickbarRowData_6D4418(int(ri))
 	row := quickbarSelectedRow(data)
 	if row == nil {
 		return 0
 	}
 	entry := unsafe.Add(row, uintptr(8*slot))
-	spell := *g2qW(entry, 0)
+	spell := *quickbarWordAt(entry, 0)
 	if spell == 0 {
 		return 0
 	}
@@ -73,12 +73,12 @@ func handleQuickbarNugget(win *gui.Window, event uint32) int32 {
 		}
 		return 0
 	}
-	if g2qFlags(spell, 0x200400) != 0 {
-		g2qSound(925, 100)
+	if quickbarSpellHasFlags(spell, 0x200400) != 0 {
+		playQuickbarSound(925, 100)
 	} else {
-		*g2qB(entry, 4) ^= 1
+		*quickbarByteAt(entry, 4) ^= 1
 		updateQuickbarIcon(int32(slot), data)
-		g2qSound(921, 100)
+		playQuickbarSound(921, 100)
 	}
 	return 1
 }
@@ -168,13 +168,13 @@ func handleQuickbarTrapActivate(win *gui.Window, event, pos uint32) int32 {
 		quickbarIconStyle(quickbarControlStorage.right, 0)
 		return 0
 	}
-	if memmap.Uint32(0x5D4594, 1047928) != 0 {
+	if memmap.Uint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) != 0 {
 		if !quickbarWindowContains(win, int32(uint16(pos)), int32(pos>>16)) {
 			Nox_client_buildTrap_45E040()
 		}
 		win.Capture(false)
 		quickbarControlStorage.draggedSlot = nil
-		*memmap.PtrUint32(0x5D4594, 1047928) = 0
+		*memmap.PtrUint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) = 0
 		return 1
 	}
 	quickbarIconStyle(quickbarControlStorage.right, 1)
@@ -185,7 +185,7 @@ func handleQuickbarTrapActivate(win *gui.Window, event, pos uint32) int32 {
 	if player.PlayerClass() == playerlib.Wizard && quickbarTrapNeedsTarget() {
 		win.Capture(true)
 		quickbarControlStorage.draggedSlot = win
-		*memmap.PtrUint32(0x5D4594, 1047928) = 1
+		*memmap.PtrUint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) = 1
 	} else {
 		Nox_client_buildTrap_45E040()
 	}
@@ -198,7 +198,7 @@ func quickbarTrapNeedsTarget() bool {
 		return false
 	}
 	for i := 0; i < 3; i++ {
-		spell := *g2qW(row, uintptr(i*8))
+		spell := *quickbarWordAt(row, uintptr(i*8))
 		if spell != 0 && uint32(GetServer().S().Spells.Flags(spelllib.ID(int32(spell))))&8 == 8 {
 			return true
 		}
@@ -214,7 +214,7 @@ func handleQuickbarFrame(event int) int32 {
 }
 
 func quickbarDragModeTick() {
-	data := g2qMain()
+	data := mainQuickbarData_5A7968()
 	if data == nil {
 		return
 	}
@@ -236,14 +236,14 @@ func quickbarDragModeTick() {
 		return
 	}
 	for i := 0; i < 5; i++ {
-		spell := *g2qW(row, uintptr(8*i))
-		if spell != 0 && g2qFlags(spell, 0x200400) == 0 {
-			*g2qB(row, uintptr(8*i+4)) ^= 1
+		spell := *quickbarWordAt(row, uintptr(8*i))
+		if spell != 0 && quickbarSpellHasFlags(spell, 0x200400) == 0 {
+			*quickbarByteAt(row, uintptr(8*i+4)) ^= 1
 			updateQuickbarIcon(int32(i), data)
 		}
 	}
 	updateQuickbarIcons(data)
-	g2qSound(921, 100)
+	playQuickbarSound(921, 100)
 }
 
 func handleQuickbarTrapConstruct(win *gui.Window, event uint32) int32 {
@@ -284,25 +284,25 @@ func drawQuickbarTrapActivate(_ *gui.Window, _ *gui.WindowData) int {
 }
 
 func quickbarTrapNext() {
-	p := memmap.PtrUint8(0x5D4594, 1048140)
+	p := memmap.PtrUint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0)
 	if *p == 2 {
 		*p = 0
 	} else {
 		*p++
 	}
-	g2qTrapMirror()
-	g2qSound(798, 100)
+	syncTrapQuickbarSelectedRowPointer()
+	playQuickbarSound(798, 100)
 }
 
 func quickbarTrapPrev() {
-	p := memmap.PtrUint8(0x5D4594, 1048140)
+	p := memmap.PtrUint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0)
 	if *p != 0 {
 		*p--
 	} else {
 		*p = 2
 	}
-	g2qTrapMirror()
-	g2qSound(798, 100)
+	syncTrapQuickbarSelectedRowPointer()
+	playQuickbarSound(798, 100)
 }
 
 func quickbarBookTooltip() int32 {
@@ -323,7 +323,7 @@ func quickbarNuggetTooltip(win *gui.Window) int32 {
 		return 0
 	}
 	key := "ToolTipCastAtOther"
-	if quickbarNuggetSelected(int32(slot), g2qExpanded(int(row))) != 0 {
+	if quickbarNuggetSelected(int32(slot), expandedQuickbarRowData_6D4418(int(row))) != 0 {
 		key = "ToolTipCastOnMe"
 	}
 	setCursorTooltipWide(quickbarLocalizedText(key))

@@ -69,19 +69,19 @@ func (page bookPageLayout) drawContents(player *server.Player) {
 		if slot == rows {
 			x, y = page.x+199, page.y+19
 		}
-		setBookTextColor(page.render, 1046880)
+		setBookTextColor(page.render, bookTextColorOffset_6D3EF4)
 		class := player.PlayerClass()
 		id := int32(game2BookID(uint32(index)))
 		var title string
 		switch {
 		case state.pageMode == 1:
 			if class == playerlib.Conjurer && !GetServer().S().Spells.DefByInd(spelllib.ID(id+74)).IsEnabled() {
-				setBookTextColor(page.render, 1046884)
+				setBookTextColor(page.render, bookDisabledEntryColorOffset_6D3EF8)
 			}
 			title = alloc.GoString16(fieldGuideNameWide(int(id)))
 		case class != playerlib.Warrior:
 			if !GetServer().S().Spells.DefByInd(spelllib.ID(id)).IsEnabled() {
-				setBookTextColor(page.render, 1046884)
+				setBookTextColor(page.render, bookDisabledEntryColorOffset_6D3EF8)
 			}
 			title = alloc.GoString16(spellTitleWide(int(id)))
 		default:
@@ -166,7 +166,7 @@ func drawBookList(win *gui.Window, _ *gui.WindowData) int {
 	page := bookPageLayout{int32(pos.X), int32(pos.Y), int32(render.FontHeight(nil)), render}
 	state, windows, details := clientBookStateStorage, bookWindowStorage, bookDetailStorage
 	state.lineHeight = uint32(page.fontHeight + 2)
-	setBookTextColor(render, 1046880)
+	setBookTextColor(render, bookTextColorOffset_6D3EF4)
 	page.drawImage(windows.background, page.x-24, page.y-76)
 	tab := windows.spellTabLit
 	if state.guideMode != 0 {

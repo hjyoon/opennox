@@ -15,7 +15,7 @@ func TestPlayerDamageWorldExplosionPlayer4E17B0Armor(t *testing.T) {
 				target, source := damageMeleeUnitFixture4E17B0(t, true), damageWorldExplosionSource4E17B0(t, variant)
 				armor := damageMeleeArmorFixture4E17B0(target, .5, .25)
 				ud := target.UpdateDataPlayer()
-				ud.Field76, ud.Field75 = 99, 77
+				ud.LastHitKind, ud.LastHitCode = 99, 77
 				protection, wantHP := float64(0), uint16(185)
 				if protected {
 					protection, wantHP = .5, 193
@@ -39,7 +39,7 @@ func TestPlayerDamageWorldExplosionPlayer4E17B0EarlyGates(t *testing.T) {
 		t.Run(gate, func(t *testing.T) {
 			target, source := damageMeleeUnitFixture4E17B0(t, true), damageWorldExplosionSource4E17B0(t, 0)
 			ud := target.UpdateDataPlayer()
-			ud.Field76, ud.Field75 = 99, 77
+			ud.LastHitKind, ud.LastHitCode = 99, 77
 			r := damageFlameRuntime4E17B0(t, 0)
 			sounds := 0
 			r.Audio = func(id int, v *Object) {
@@ -75,8 +75,8 @@ func TestPlayerDamageWorldExplosionPlayer4E17B0EarlyGates(t *testing.T) {
 			if gate == "invulnerable" {
 				wantSounds = 1
 			}
-			if !h || result != (gate == "invulnerable") || target.HealthData.Cur != 200 || ud.Field76 != 99 || ud.Field75 != 77 || sounds != wantSounds {
-				t.Fatalf("handled/result=%t/%t marker=%d/%d sounds=%d/%d", h, result, ud.Field76, ud.Field75, sounds, wantSounds)
+			if !h || result != (gate == "invulnerable") || target.HealthData.Cur != 200 || ud.LastHitKind != 99 || ud.LastHitCode != 77 || sounds != wantSounds {
+				t.Fatalf("handled/result=%t/%t marker=%d/%d sounds=%d/%d", h, result, ud.LastHitKind, ud.LastHitCode, sounds, wantSounds)
 			}
 		})
 	}
@@ -87,7 +87,7 @@ func TestPlayerDamageWorldExplosionPlayer4E17B0Shield(t *testing.T) {
 		t.Run(fmt.Sprintf("front-%t", front), func(t *testing.T) {
 			target, source := damageMeleeUnitFixture4E17B0(t, true), damageWorldExplosionSource4E17B0(t, 0)
 			ud := target.UpdateDataPlayer()
-			ud.State, ud.Player.ArmorEquip, ud.Field76, ud.Field75 = PlayerState16, 0x3000000, 99, 77
+			ud.State, ud.Player.ArmorEquip, ud.LastHitKind, ud.LastHitCode = PlayerState16, 0x3000000, 99, 77
 			target.Buffs = 1 << playerDamageReflectEnchant4E17B0
 			r := damageFlameRuntime4E17B0(t, 0)
 			r.BlockDirection = func(v *Object, pos types.Pointf) bool {
@@ -117,10 +117,10 @@ func TestPlayerDamageWorldExplosionPlayer4E17B0Shield(t *testing.T) {
 				t.Fatal("world-source shield prefix rejected")
 			}
 			if front {
-				if result || target.HealthData.Cur != 200 || sounds != 1 || wears != 1 || ud.Field76 != 0 || ud.Field75 != 77 {
+				if result || target.HealthData.Cur != 200 || sounds != 1 || wears != 1 || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
 					t.Fatal("frontal barrel shield did not preserve original block")
 				}
-			} else if !result || target.HealthData.Cur != 170 || sounds != 0 || wears != 0 || ud.Field76 != 2 || ud.Field75 != 7 {
+			} else if !result || target.HealthData.Cur != 170 || sounds != 0 || wears != 0 || ud.LastHitKind != 2 || ud.LastHitCode != 7 {
 				t.Fatal("rear barrel blast was incorrectly blocked")
 			}
 		})

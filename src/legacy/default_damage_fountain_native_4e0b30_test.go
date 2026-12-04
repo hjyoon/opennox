@@ -74,8 +74,8 @@ func TestDefaultDamageFountainNative4E0B30CRecords(t *testing.T) {
 				var ud *server.MonsterUpdateData
 				if v.Class().Has(object.ClassPlayer) {
 					u := v.UpdateDataPlayer()
-					u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 91
-					carry, marker, markerType = &u.DamageCarryBits, &u.Field76, &u.Field75
+					u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(.5), math.Float32bits(.25), 99, 91
+					carry, marker, markerType = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 				} else {
 					u, freeU := alloc.NewHigh(server.MonsterUpdateData{})
 					t.Cleanup(freeU)

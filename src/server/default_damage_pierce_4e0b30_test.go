@@ -41,7 +41,7 @@ func TestDefaultDamageWorld4E0B30MonsterMissilePierce(t *testing.T) {
 				target.ObjClass, target.ObjSubClass = object.ClassMonster, 0x10
 				target.HealthData = &HealthData{Cur: 20, Max: 20}
 			} else {
-				target.UpdateDataPlayer().Field75, target.UpdateDataPlayer().Field76 = 529, 1
+				target.UpdateDataPlayer().LastHitCode, target.UpdateDataPlayer().LastHitKind = 529, 1
 				target.UpdateDataPlayer().ElectricZapFrames = 0x1234
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -92,7 +92,7 @@ func TestDefaultDamageWorld4E0B30MonsterMissilePierce(t *testing.T) {
 				if update.LastHitCode != 529 || update.LastHitKind != 1 || !update.StatusFlags.Has(object.MonStatusInjured) {
 					t.Fatal("distinct missile/injured marker")
 				}
-			} else if update := target.UpdateDataPlayer(); update.Field75 != 529 || update.Field76 != 1 || update.ElectricZapFrames != 0x1234 {
+			} else if update := target.UpdateDataPlayer(); update.LastHitCode != 529 || update.LastHitKind != 1 || update.ElectricZapFrames != 0x1234 {
 				t.Fatal("default tail overwrote player marker or electric word")
 			}
 		})
@@ -264,7 +264,7 @@ func TestDefaultDamageWorld4E0B30PierceMissingServicesBeforeMutation(t *testing.
 		t.Run(tc.name, func(t *testing.T) {
 			v, a, w, r := defaultDamagePierceFixture4E0B30(t)
 			v.DamageOrigin, v.DamageSource, v.DamageFrame, v.DamageType = types.Ptf(98, 76), a, 42, 99
-			v.UpdateDataPlayer().Field75, v.UpdateDataPlayer().Field76 = 529, 1
+			v.UpdateDataPlayer().LastHitCode, v.UpdateDataPlayer().LastHitKind = 529, 1
 			tc.omit(v, &r)
 			before := *v
 			beforeUpdate := *v.UpdateDataPlayer()
@@ -300,7 +300,7 @@ func TestDefaultDamageWorld4E0B30PierceAdmissionBoundary(t *testing.T) {
 			reason := ""
 			r.Unsupported = func(s string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = s }
 			supported := tc.name == "non-unit source is a separate port" || tc.name == "different type" || tc.name == "mixed missile melee weapon"
-			beforeKind, beforeMarker := v.UpdateDataPlayer().Field75, v.UpdateDataPlayer().Field76
+			beforeKind, beforeMarker := v.UpdateDataPlayer().LastHitCode, v.UpdateDataPlayer().LastHitKind
 			calls := 0
 			r.DamageClear = func(target *Object, amount int32) {
 				if !supported || target != v || amount != 3 {
@@ -318,7 +318,7 @@ func TestDefaultDamageWorld4E0B30PierceAdmissionBoundary(t *testing.T) {
 				if a.Class().Has(object.ClassMonster) {
 					wantLatch = 700
 				}
-				if reason != "" || calls != 1 || v.HealthData.Cur != 17 || v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageFrame != 700 || v.DamageType != uint32(tc.typ) || u.Field75 != beforeKind || u.Field76 != beforeMarker || sourceUpdate.PendingHitFrame != wantLatch {
+				if reason != "" || calls != 1 || v.HealthData.Cur != 17 || v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageFrame != 700 || v.DamageType != uint32(tc.typ) || u.LastHitCode != beforeKind || u.LastHitKind != beforeMarker || sourceUpdate.PendingHitFrame != wantLatch {
 					t.Fatal("original mixed-missile positive control changed")
 				}
 				return

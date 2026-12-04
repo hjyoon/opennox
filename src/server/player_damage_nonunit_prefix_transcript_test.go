@@ -49,8 +49,8 @@ func nonunitDamagePrefixTranscript4E17B0(t *testing.T, shape uint32) []byte {
 		if player {
 			u := v.UpdateDataPlayer()
 			u.ArmorAbsorptionBits = math.Float32bits(armors[armor])
-			u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(carries[carry]), 77, 88
-			marker, kind, carryBits = &u.Field76, &u.Field75, &u.DamageCarryBits
+			u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(carries[carry]), 77, 88
+			marker, kind, carryBits = &u.LastHitKind, &u.LastHitCode, &u.DamageCarryBits
 		} else {
 			u := v.UpdateDataMonster()
 			u.ArmorAbsorptionBits = math.Float32bits(armors[armor])

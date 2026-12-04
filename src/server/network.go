@@ -883,9 +883,9 @@ func (s *Server) Sub_4D7E50(obj *Object) {
 		return
 	}
 	ud := obj.UpdateDataPlayer()
-	ud.Field62 = 0
-	ud.Field63 = 0
-	ud.Field64 = s.Frame()
+	ud.CampPreviousXBits = 0
+	ud.CampPreviousYBits = 0
+	ud.CampStationaryFrame = s.Frame()
 	if ud.IsCamping != 0 {
 		s.NetSendInterestingIDOff(obj)
 	}

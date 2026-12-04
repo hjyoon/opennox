@@ -59,7 +59,7 @@ func playerDamagePlayerWorldImpale4E17B0(
 	if update.Player.StatusFlags&1 != 0 {
 		return true, false
 	}
-	update.Field76 = 0
+	update.LastHitKind = 0
 	if update.Player.ObserveTarget() != nil {
 		if r.ObserveClear == nil {
 			return reject("missing world IMPALE observe service")
@@ -82,7 +82,7 @@ func playerDamagePlayerWorldImpale4E17B0(
 		if !target.Class().Has(object.ClassPlayer) {
 			return reject("unsupported live world IMPALE attribution record")
 		}
-		update.Field76, update.Field75 = 1, uint32(weapon.TypeInd)
+		update.LastHitKind, update.LastHitCode = 1, uint32(weapon.TypeInd)
 	}
 	front := false
 	if !excluded {
@@ -138,8 +138,8 @@ func playerDamageWorldImpaleTail4E17B0(
 	PlayerDamageCarry4E20F0(target, &effective, scaled)
 	playerDamageApplyArmor4E17B0(target, source, weapon, damage-effective, typ, r)
 	if target.Class().Has(object.ClassPlayer) {
-		if update.Field76 == 0 {
-			update.Field76, update.Field75 = 2, uint32(typ)
+		if update.LastHitKind == 0 {
+			update.LastHitKind, update.LastHitCode = 2, uint32(typ)
 		}
 	} else if target.Class().Has(object.ClassMonster) {
 		return reject("unsupported live world IMPALE cached marker layout")

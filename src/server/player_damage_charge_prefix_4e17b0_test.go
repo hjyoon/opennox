@@ -67,7 +67,7 @@ func TestPlayerDamageChargePrefixOrder4E17B0(t *testing.T) {
 						clear := r.ObserveClear
 						r.ObserveClear = func(obj *Object) { clear(obj); events = append(events, "observe"); source.PrevPos = wantPos }
 						r.BlockSourceExcluded = func(obj *Object) bool {
-							if obj != source || cached.Field76 != 0 || cached.Field75 != 77 {
+							if obj != source || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 								t.Fatal("self-weapon charge prefix must precede exclusion")
 							}
 							events = append(events, "excluded")
@@ -76,7 +76,7 @@ func TestPlayerDamageChargePrefixOrder4E17B0(t *testing.T) {
 							return facing == "excluded"
 						}
 						r.BlockDirection = func(obj *Object, pos types.Pointf) bool {
-							if obj != target || pos != wantPos || cached.Field76 != 0 || cached.Field75 != 77 {
+							if obj != target || pos != wantPos || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 								t.Fatal("charge facing lost position snapshot/self-weapon clear")
 							}
 							events = append(events, "direction")
@@ -116,8 +116,8 @@ func TestPlayerDamageChargePrefixOrder4E17B0(t *testing.T) {
 						} else {
 							want = append(want, "god", "quest", "buff", "hp")
 						}
-						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) || *shield.HealthData != (HealthData{Cur: 10, Max: 10}) {
-							t.Fatalf("charge order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits))
+						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) || *shield.HealthData != (HealthData{Cur: 10, Max: 10}) {
+							t.Fatalf("charge order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits))
 						}
 					})
 				}
@@ -133,7 +133,7 @@ func TestPlayerDamageChargePrefixLiveRecord4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, cached, r := chargePrefixFixture4E17B0(t, observe)
 					cached.Player.ArmorEquip = 0x1000000
-					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 					oldShield, shield := &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(new(ModifierInitData))}, &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(new(ModifierInitData))}
 					target.InvFirstItem = oldShield
 					mutate := func() {
@@ -188,7 +188,7 @@ func TestPlayerDamageChargePrefixLiveRecord4E17B0(t *testing.T) {
 							t.Fatalf("charge live guard=%t/%t reason=%q events=%v", h, result, reason, events)
 						}
 					}
-					if cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33 || live.Player.StatusFlags != 3 || live.Player.CameraFollowObj != source || target.HealthData.Cur != 200 {
+					if cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(0.125) || live.LastHitKind != 31 || live.LastHitCode != 33 || live.Player.StatusFlags != 3 || live.Player.CameraFollowObj != source || target.HealthData.Cur != 200 {
 						t.Fatal("charge cached marker/live carry or single ObserveClear lost")
 					}
 				})
@@ -221,9 +221,9 @@ func TestPlayerDamageChargePrefixLateTail4E17B0(t *testing.T) {
 							t.Fatalf("charge wear=%d, want cached half-armor remaining 2", amount)
 						}
 						worn, quest = true, true
-						cached.Field76, cached.Field75 = 9, 123
+						cached.LastHitKind, cached.LastHitCode = 9, 123
 						if clearMarker {
-							cached.Field76, cached.Field75 = 0, 77
+							cached.LastHitKind, cached.LastHitCode = 0, 77
 						}
 						if mode == "god-nonplayer" {
 							target.ObjClass = object.ClassSimple
@@ -271,8 +271,8 @@ func TestPlayerDamageChargePrefixLateTail4E17B0(t *testing.T) {
 					if mode == "god-player" {
 						wantCalls = 0
 					}
-					if !h || !result || calls != wantCalls || !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != original.Carry || target.HealthData.Cur != 200 || armor.HealthData.Cur != 10 {
-						t.Fatalf("charge late tail=%t/%t events=%v marker=%d/%d carry=%g", h, result, events, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits))
+					if !h || !result || calls != wantCalls || !reflect.DeepEqual(events, want) || cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != original.Carry || target.HealthData.Cur != 200 || armor.HealthData.Cur != 10 {
+						t.Fatalf("charge late tail=%t/%t events=%v marker=%d/%d carry=%g", h, result, events, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits))
 					}
 				})
 			}
@@ -323,7 +323,7 @@ func TestPlayerDamageChargePrefixBlockWithoutTail4E17B0(t *testing.T) {
 		r.GodMode = func() bool { t.Fatal("blocked charge read GodMode"); return false }
 		r.QuestMode = func() bool { t.Fatal("blocked charge read Quest"); return false }
 		h, result := PlayerDamageNative4E17B0(target, source, source, 21, object.DamageCrush, r)
-		if !h || result || !reflect.DeepEqual(events, []string{"block-admission", "block-audio", "block-percent", "block-wear"}) || cached.Field76 != 0 || cached.Field75 != 77 || cached.DamageCarryBits != math.Float32bits(0.125) || target.HealthData.Cur != 200 || shield.HealthData.Cur != 10 {
+		if !h || result || !reflect.DeepEqual(events, []string{"block-admission", "block-audio", "block-percent", "block-wear"}) || cached.LastHitKind != 0 || cached.LastHitCode != 77 || cached.DamageCarryBits != math.Float32bits(0.125) || target.HealthData.Cur != 200 || shield.HealthData.Cur != 10 {
 			t.Fatalf("charge block depended on unused HP/friendly-fire/armor/Quest tail: %t/%t %v", h, result, events)
 		}
 	})
@@ -413,7 +413,7 @@ func TestPlayerDamageChargePrefixShapeBoundary4E17B0(t *testing.T) {
 				before, beforeUpdate, beforePlayer, beforeSource, beforeSourceUpdate, beforeHP := *target, *cached, *cached.Player, *source, *sourceUpdate, *target.HealthData
 				h, result := PlayerDamageNative4E17B0(target, attacker, attacker, raw, object.DamageCrush, r)
 				if shape == "zero" || shape == "negative" {
-					if !h || !result || reason != "" || calls != 1 || cached.DamageCarryBits != original.Carry || cached.Field76 != 2 || cached.Field75 != uint32(object.DamageCrush) || *source != beforeSource || *sourceUpdate != beforeSourceUpdate || *target.HealthData != beforeHP || target.DamageSource != source {
+					if !h || !result || reason != "" || calls != 1 || cached.DamageCarryBits != original.Carry || cached.LastHitKind != 2 || cached.LastHitCode != uint32(object.DamageCrush) || *source != beforeSource || *sourceUpdate != beforeSourceUpdate || *target.HealthData != beforeHP || target.DamageSource != source {
 						t.Fatalf("signed original charge h/result=%t/%t reason=%q calls=%d", h, result, reason, calls)
 					}
 					return
@@ -440,7 +440,7 @@ func TestPlayerDamageChargePrefixReflectDoesNotBlockPlayer4E17B0(t *testing.T) {
 		clear := r.ObserveClear
 		r.ObserveClear = func(obj *Object) { clear(obj); events = append(events, "observe") }
 		r.BlockSourceExcluded = func(obj *Object) bool {
-			if obj != source || cached.Field76 != 0 {
+			if obj != source || cached.LastHitKind != 0 {
 				t.Fatal("charge prefix before Reflect non-missile path")
 			}
 			events = append(events, "excluded")
@@ -465,7 +465,7 @@ func TestPlayerDamageChargePrefixReflectDoesNotBlockPlayer4E17B0(t *testing.T) {
 		if observe {
 			want = append([]string{"observe"}, want...)
 		}
-		if !h || !result || !reflect.DeepEqual(events, want) || cached.Field76 != 2 || cached.Field75 != uint32(object.DamageCrush) || cached.DamageCarryBits != math.Float32bits(0.5) || target.HealthData.Cur != 200 {
+		if !h || !result || !reflect.DeepEqual(events, want) || cached.LastHitKind != 2 || cached.LastHitCode != uint32(object.DamageCrush) || cached.DamageCarryBits != math.Float32bits(0.5) || target.HealthData.Cur != 200 {
 			t.Fatalf("charge/Reflect=%t/%t events=%v", h, result, events)
 		}
 	})
@@ -485,7 +485,7 @@ func TestPlayerDamageChargePrefixLiveHurt4E17B0(t *testing.T) {
 					events = append(events, "unsupported")
 				}
 				r.GameBallOnDamage = func(attacker, obj *Object, amount int32) {
-					if attacker != source || obj != target || amount != original.Damage || cached.Field76 != 2 || cached.Field75 != uint32(object.DamageCrush) || cached.DamageCarryBits != original.Carry {
+					if attacker != source || obj != target || amount != original.Damage || cached.LastHitKind != 2 || cached.LastHitCode != uint32(object.DamageCrush) || cached.DamageCarryBits != original.Carry {
 						t.Fatal("charge live hurt must follow armor/carry/marker and the ordinary damage tail")
 					}
 					events = append(events, "game-ball")
@@ -535,7 +535,7 @@ func TestPlayerDamageChargePrefixLiveHurt4E17B0(t *testing.T) {
 				if mode == "nil-update" {
 					wantReason = "unsupported live player charge hurt record"
 				}
-				if h != wantHandled || result != wantHandled || reason != wantReason || !reflect.DeepEqual(events, want) || live.State != wantState || live.DamageCarryBits != 0 || live.Field76 != 0 || live.Field75 != 0 || target.HealthData.Cur != 200 || cached.DamageCarryBits != original.Carry || cached.Field76 != 2 || cached.Field75 != uint32(object.DamageCrush) {
+				if h != wantHandled || result != wantHandled || reason != wantReason || !reflect.DeepEqual(events, want) || live.State != wantState || live.DamageCarryBits != 0 || live.LastHitKind != 0 || live.LastHitCode != 0 || target.HealthData.Cur != 200 || cached.DamageCarryBits != original.Carry || cached.LastHitKind != 2 || cached.LastHitCode != uint32(object.DamageCrush) {
 					t.Fatalf("charge live hurt=%t/%t mode=%s events=%v reason=%q state=%d", h, result, mode, events, reason, live.State)
 				}
 			})
@@ -549,7 +549,7 @@ func TestPlayerDamageChargePrefixLateHurtService4E17B0(t *testing.T) {
 		r.PlayerSetState = nil
 		var events []string
 		r.QuestMode = func() bool {
-			if cached.Field76 != 2 || cached.DamageCarryBits != math.Float32bits(0.5) {
+			if cached.LastHitKind != 2 || cached.DamageCarryBits != math.Float32bits(0.5) {
 				t.Fatal("Quest reached charge before armor/carry/marker")
 			}
 			events = append(events, "quest")
@@ -572,7 +572,7 @@ func TestPlayerDamageChargePrefixLateHurtService4E17B0(t *testing.T) {
 			events = append(events, "unsupported")
 		}
 		h, result := PlayerDamageNative4E17B0(target, source, source, 5, object.DamageCrush, r)
-		if h || result || reason != "missing live player charge hurt-state service" || !reflect.DeepEqual(events, []string{"quest", "scale", "buff", "unsupported"}) || target.HealthData.Cur != 200 || cached.Field76 != 2 || cached.Field75 != uint32(object.DamageCrush) || cached.DamageCarryBits != math.Float32bits(0.5) || cached.State != PlayerState13 {
+		if h || result || reason != "missing live player charge hurt-state service" || !reflect.DeepEqual(events, []string{"quest", "scale", "buff", "unsupported"}) || target.HealthData.Cur != 200 || cached.LastHitKind != 2 || cached.LastHitCode != uint32(object.DamageCrush) || cached.DamageCarryBits != math.Float32bits(0.5) || cached.State != PlayerState13 {
 			t.Fatalf("charge late hurt service=%t/%t reason=%q events=%v", h, result, reason, events)
 		}
 	})

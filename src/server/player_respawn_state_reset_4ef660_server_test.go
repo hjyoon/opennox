@@ -12,7 +12,7 @@ func TestPlayerRespawnStateReset4EF660NativeLayout(t *testing.T) {
 	wantAttribution := uintptr(520)
 	wantPending := uintptr(116)
 	wantCurTraps := uintptr(244)
-	wantField66 := uintptr(264)
+	wantCrownPickupFrame := uintptr(264)
 	wantPlayer := uintptr(276)
 	wantSoulGate := uintptr(308)
 	wantPlayerSize := uintptr(4828)
@@ -26,7 +26,7 @@ func TestPlayerRespawnStateReset4EF660NativeLayout(t *testing.T) {
 		wantAttribution = 576
 		wantPending = 120
 		wantCurTraps = 304
-		wantField66 = 324
+		wantCrownPickupFrame = 324
 		wantPlayer = 336
 		wantSoulGate = 392
 		wantPlayerSize = 6160
@@ -47,7 +47,7 @@ func TestPlayerRespawnStateReset4EF660NativeLayout(t *testing.T) {
 		{"PlayerUpdateData.Field29", unsafe.Offsetof(PlayerUpdateData{}.TeleportMarkers), wantPending},
 		{"PlayerUpdateData.Field29 size", unsafe.Sizeof(PlayerUpdateData{}.TeleportMarkers), 4 * unsafe.Sizeof(uintptr(0))},
 		{"PlayerUpdateData.CurTraps", unsafe.Offsetof(PlayerUpdateData{}.CurTraps), wantCurTraps},
-		{"PlayerUpdateData.Field66", unsafe.Offsetof(PlayerUpdateData{}.Field66), wantField66},
+		{"PlayerUpdateData.CrownPickupFrame", unsafe.Offsetof(PlayerUpdateData{}.CrownPickupFrame), wantCrownPickupFrame},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"PlayerUpdateData.SoulGate", unsafe.Offsetof(PlayerUpdateData{}.SoulGate), wantSoulGate},
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
@@ -70,10 +70,10 @@ func TestPlayerRespawnStateReset4EF660NativeFieldsAndLowByte(t *testing.T) {
 		player.QuestAnkhs[index] = value
 	}
 	update := &PlayerUpdateData{
-		SoulGate: value,
-		Player:   player,
-		CurTraps: 0xa1b2c3dd,
-		Field66:  0xffffffff,
+		SoulGate:         value,
+		Player:           player,
+		CurTraps:         0xa1b2c3dd,
+		CrownPickupFrame: 0xffffffff,
 	}
 	for index := range update.TeleportMarkers {
 		update.TeleportMarkers[index] = value
@@ -90,8 +90,8 @@ func TestPlayerRespawnStateReset4EF660NativeFieldsAndLowByte(t *testing.T) {
 	if update.TeleportMarkers != [4]*Object{} || update.SoulGate != nil || player.QuestAnkhs != [5]*Object{} {
 		t.Fatalf("pointer reset = pending %v soul %p ankhs %v", update.TeleportMarkers, update.SoulGate, player.QuestAnkhs)
 	}
-	if update.CurTraps != 0xa1b2c323 || update.Field66 != 0 || unit.DamageSource != nil {
-		t.Fatalf("fixed fields = traps %#x field66 %#x attribution %p", update.CurTraps, update.Field66, unit.DamageSource)
+	if update.CurTraps != 0xa1b2c323 || update.CrownPickupFrame != 0 || unit.DamageSource != nil {
+		t.Fatalf("fixed fields = traps %#x field66 %#x attribution %p", update.CurTraps, update.CrownPickupFrame, unit.DamageSource)
 	}
 	if player.localPolygonID != 0xdeadface || player.currentPolygonID != 0xdeadface {
 		t.Fatalf("markers = %#x/%#x", player.localPolygonID, player.currentPolygonID)
@@ -101,8 +101,8 @@ func TestPlayerRespawnStateReset4EF660NativeFieldsAndLowByte(t *testing.T) {
 func TestPlayerRespawnStateReset4EF660NativeCallbacksKeepCachedUpdate(t *testing.T) {
 	entryPlayer := &Player{}
 	livePlayer := &Player{}
-	cached := &PlayerUpdateData{Player: entryPlayer, CurTraps: 0x11223344, Field66: 9}
-	replacement := &PlayerUpdateData{CurTraps: 0xffffffff, Field66: 7}
+	cached := &PlayerUpdateData{Player: entryPlayer, CurTraps: 0x11223344, CrownPickupFrame: 9}
+	replacement := &PlayerUpdateData{CurTraps: 0xffffffff, CrownPickupFrame: 7}
 	unit := &Object{UpdateData: unsafe.Pointer(cached), DamageSource: &Object{}}
 
 	got := playerRespawnStateResetNative4EF660(unit, playerRespawnStateResetNativeDeps4EF660{
@@ -127,10 +127,10 @@ func TestPlayerRespawnStateReset4EF660NativeCallbacksKeepCachedUpdate(t *testing
 	if entryPlayer.localPolygonID != 0 || entryPlayer.currentPolygonID != 0 {
 		t.Fatalf("entry player markers changed = %#x/%#x", entryPlayer.localPolygonID, entryPlayer.currentPolygonID)
 	}
-	if cached.CurTraps != 0x112233ff || cached.Field66 != 0 {
-		t.Fatalf("cached update = traps %#x field66 %#x", cached.CurTraps, cached.Field66)
+	if cached.CurTraps != 0x112233ff || cached.CrownPickupFrame != 0 {
+		t.Fatalf("cached update = traps %#x field66 %#x", cached.CurTraps, cached.CrownPickupFrame)
 	}
-	if replacement.CurTraps != 0xffffffff || replacement.Field66 != 7 {
-		t.Fatalf("replacement update changed = traps %#x field66 %#x", replacement.CurTraps, replacement.Field66)
+	if replacement.CurTraps != 0xffffffff || replacement.CrownPickupFrame != 7 {
+		t.Fatalf("replacement update changed = traps %#x field66 %#x", replacement.CurTraps, replacement.CrownPickupFrame)
 	}
 }

@@ -32,7 +32,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0SignedQuest(t *testing.T) {
 					r := PlayerDamageRuntime4E17B0{
 						Frame: func() uint32 { t.Fatal("non-invulnerable cloud read frame"); return 0 },
 						BlockSourceExcluded: func(got *Object) bool {
-							if got != w || ud.Field76 != 0 || ud.Field75 != 91 {
+							if got != w || ud.LastHitKind != 0 || ud.LastHitCode != 91 {
 								t.Fatal("cached clear/exclusion order")
 							}
 							w.TypeInd = 1222
@@ -56,7 +56,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0SignedQuest(t *testing.T) {
 									want = 1
 								}
 							}
-							if got != v || src != a || cloud != w || d != want || typ != object.DamagePoison || ud.Field76 != marker || ud.Field75 != kind {
+							if got != v || src != a || cloud != w || d != want || typ != object.DamagePoison || ud.LastHitKind != marker || ud.LastHitCode != kind {
 								t.Fatal("raw case-5 tail")
 							}
 							events = append(events, "default")
@@ -74,7 +74,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0SignedQuest(t *testing.T) {
 						want = append(want, "scale")
 					}
 					want = append(want, "default")
-					before.Field76, before.Field75 = marker, kind
+					before.LastHitKind, before.LastHitCode = marker, kind
 					if !h || !ok || !slices.Equal(events, want) || *ud != before || v.HealthData.Cur != 20 {
 						t.Fatalf("prefix=%t/%t events=%v want=%v", h, ok, events, want)
 					}
@@ -91,12 +91,12 @@ func TestPlayerDamagePlayerCloudPoison4E17B0CachedObserve(t *testing.T) {
 	old.Player.StatusFlags, old.Player.CameraFollowObj = 2, a
 	live, free := alloc.NewHigh(PlayerUpdateData{})
 	t.Cleanup(free)
-	*live = PlayerUpdateData{Player: old.Player, State: PlayerState16, Field76: 67, Field75: 68, DamageCarryBits: math.Float32bits(-0.5)}
+	*live = PlayerUpdateData{Player: old.Player, State: PlayerState16, LastHitKind: 67, LastHitCode: 68, DamageCarryBits: math.Float32bits(-0.5)}
 	before, pos := *live, w.PrevPos
 	var events []string
 	r := PlayerDamageRuntime4E17B0{
 		ObserveClear: func(got *Object) {
-			if got != v || old.Field76 != 0 || old.Field75 != 91 {
+			if got != v || old.LastHitKind != 0 || old.LastHitCode != 91 {
 				t.Fatal("observe preceded clear")
 			}
 			v.UpdateData = unsafe.Pointer(live)
@@ -109,7 +109,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0CachedObserve(t *testing.T) {
 			return false
 		},
 		BlockDirection: func(got *Object, p types.Pointf) bool {
-			if got != v || p != pos || old.Field76 != 1 || old.Field75 != 1222 {
+			if got != v || p != pos || old.LastHitKind != 1 || old.LastHitCode != 1222 {
 				t.Fatal("cached position/marker")
 			}
 			events = append(events, "direction")
@@ -122,7 +122,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0CachedObserve(t *testing.T) {
 		Unsupported: func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { t.Fatal(why) },
 	}
 	h, ok := PlayerDamageNative4E17B0(v, a, w, 9, object.DamagePoison, r)
-	if !h || ok || !slices.Equal(events, []string{"observe", "excluded", "direction", "default"}) || *live != before || old.Field76 != 1 || old.Field75 != 1222 {
+	if !h || ok || !slices.Equal(events, []string{"observe", "excluded", "direction", "default"}) || *live != before || old.LastHitKind != 1 || old.LastHitCode != 1222 {
 		t.Fatalf("cached observe %t/%t events=%v", h, ok, events)
 	}
 }
@@ -141,8 +141,8 @@ func TestPlayerDamagePlayerCloudPoison4E17B0RealDefault(t *testing.T) {
 			if a != nil && a != w {
 				marker, kind = 1, 1221
 			}
-			if !h || !ok || v.HealthData.Cur != 11 || v.DamageSource != w || v.DamageType != 5 || v.DamageFrame != 1400 || ud.Field76 != marker || ud.Field75 != kind || ud.DamageCarryBits != math.Float32bits(0.25) {
-				t.Fatalf("real cloud HP %t/%t HP=%d marker=%d/%d", h, ok, v.HealthData.Cur, ud.Field76, ud.Field75)
+			if !h || !ok || v.HealthData.Cur != 11 || v.DamageSource != w || v.DamageType != 5 || v.DamageFrame != 1400 || ud.LastHitKind != marker || ud.LastHitCode != kind || ud.DamageCarryBits != math.Float32bits(0.25) {
+				t.Fatalf("real cloud HP %t/%t HP=%d marker=%d/%d", h, ok, v.HealthData.Cur, ud.LastHitKind, ud.LastHitCode)
 			}
 		})
 	}
@@ -182,7 +182,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0Guards(t *testing.T) {
 					return true
 				},
 				GodMode: func() bool {
-					if gate != "god" || ud.Field76 != 2 || ud.Field75 != 5 {
+					if gate != "god" || ud.LastHitKind != 2 || ud.LastHitCode != 5 {
 						t.Fatal("GodMode marker order")
 					}
 					return true
@@ -196,10 +196,10 @@ func TestPlayerDamagePlayerCloudPoison4E17B0Guards(t *testing.T) {
 			}
 			h, ok := PlayerDamageNative4E17B0(v, a, w, 9, object.DamagePoison, r)
 			if gate == "god" {
-				before.Field76, before.Field75 = 2, 5
+				before.LastHitKind, before.LastHitCode = 2, 5
 			}
 			if !h || ok != (gate == "god" || gate == "invulnerable") || *ud != before || v.HealthData.Cur != 20 {
-				t.Fatalf("guard %t/%t marker=%d/%d", h, ok, ud.Field76, ud.Field75)
+				t.Fatalf("guard %t/%t marker=%d/%d", h, ok, ud.LastHitKind, ud.LastHitCode)
 			}
 		})
 	}
@@ -214,7 +214,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0CustomShield(t *testing.T) {
 	r := PlayerDamageRuntime4E17B0{
 		BlockSourceExcluded: func(*Object) bool { events = append(events, "excluded"); return false },
 		BlockDirection: func(*Object, types.Pointf) bool {
-			if ud.Field76 != 1 || ud.Field75 != 1221 {
+			if ud.LastHitKind != 1 || ud.LastHitCode != 1221 {
 				t.Fatal("direction marker")
 			}
 			events = append(events, "direction")

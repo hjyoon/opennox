@@ -70,8 +70,8 @@ func TestPlayerDamageChargePrefixNative4E17B0(t *testing.T) {
 					player.StatusFlags, player.CameraFollowObj = 0x22, source
 				}
 				*sourcePlayer = server.Player{PlayerInd: 9}
-				*sourceUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13, Field76: 51, Field75: 53}
-				*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.5), Field76: 88, Field75: 77}
+				*sourceUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13, LastHitKind: 51, LastHitCode: 53}
+				*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 88, LastHitCode: 77}
 				*health = server.HealthData{Cur: 200, Field2: 200, Max: 200}
 				target.ObjClass, target.ObjFlags, target.UpdateData, target.HealthData, target.Material, target.TypeInd = object.ClassPlayer, 0, unsafe.Pointer(ud), health, 0x4000, 71
 				source.ObjClass, source.ObjFlags, source.UpdateData, source.TypeInd, source.PrevPos, source.PosVec = object.ClassPlayer, 0, unsafe.Pointer(sourceUD), 777, types.Ptf(44, 7), types.Ptf(-20, 0)
@@ -90,8 +90,8 @@ func TestPlayerDamageChargePrefixNative4E17B0(t *testing.T) {
 				if observe {
 					wantStatus, wantUpdate = 0x20, legacy.Get_nox_xxx_updatePlayer_4F8100()
 				}
-				if health.Cur != wantHP || health.Field2 != 200 || health.Max != 200 || ud.DamageCarryBits != math.Float32bits(wantCarry) || ud.Field76 != 2 || ud.Field75 != uint32(object.DamageCrush) || ud.State != server.PlayerState13 || player.StatusFlags != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayer != beforeSourcePlayer {
-					t.Fatalf("native charge: HP=%d want=%d status=%x camera=%p update=%p marker=%d/%d carry=%g want=%g", health.Cur, wantHP, player.StatusFlags, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.DamageCarryBits), wantCarry)
+				if health.Cur != wantHP || health.Field2 != 200 || health.Max != 200 || ud.DamageCarryBits != math.Float32bits(wantCarry) || ud.LastHitKind != 2 || ud.LastHitCode != uint32(object.DamageCrush) || ud.State != server.PlayerState13 || player.StatusFlags != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayer != beforeSourcePlayer {
+					t.Fatalf("native charge: HP=%d want=%d status=%x camera=%p update=%p marker=%d/%d carry=%g want=%g", health.Cur, wantHP, player.StatusFlags, player.CameraFollowObj, target.Update, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits), wantCarry)
 				}
 				t.Logf("real C->charge: target=%p update=%p player=%p source/self-weapon=%p raw=%d HP=200->%d observe=%t carry=%g marker=2/2 status=%x", target, ud, player, source, raw, wantHP, observe, wantCarry, player.StatusFlags)
 			})

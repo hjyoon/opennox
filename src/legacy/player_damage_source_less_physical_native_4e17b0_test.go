@@ -28,7 +28,7 @@ func TestPlayerDamageSourceLessPhysicalNativeCallback4E17B0(t *testing.T) {
 			target.Damage = playerDamageMeleeCallbackNative4E17B0()
 			ud := target.UpdateDataPlayer()
 			ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(.5), math.Float32bits(.25)
-			ud.Field76, ud.Field75 = 99, 77
+			ud.LastHitKind, ud.LastHitCode = 99, 77
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= math.MaxUint32 {
 				t.Fatal("source-less player fixture must be above 4 GiB")
 			}
@@ -38,8 +38,8 @@ func TestPlayerDamageSourceLessPhysicalNativeCallback4E17B0(t *testing.T) {
 			}
 			if !objectDamageDispatchCallNative(target, nil, nil, 9, typ) || target.HealthData.Cur != wantHP ||
 				target.PendingSyncMask != math.MaxUint32 || target.DamageSource != nil || target.DamageOrigin != (types.Pointf{}) || target.DamageType != uint32(typ) || target.DamageFrame != 1400 ||
-				ud.Field76 != 2 || ud.Field75 != uint32(typ) || ud.DamageCarryBits != math.Float32bits(wantCarry) {
-				t.Fatalf("C->PlayerDamage->DefaultDamage->UnitSetHP type=%d HP=%d/%d marker=%d/%d carry=%x attribution=%p", typ, target.HealthData.Cur, wantHP, ud.Field76, ud.Field75, ud.DamageCarryBits, target.DamageSource)
+				ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || ud.DamageCarryBits != math.Float32bits(wantCarry) {
+				t.Fatalf("C->PlayerDamage->DefaultDamage->UnitSetHP type=%d HP=%d/%d marker=%d/%d carry=%x attribution=%p", typ, target.HealthData.Cur, wantHP, ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits, target.DamageSource)
 			}
 			runtime.KeepAlive(npc)
 			runtime.KeepAlive(target)

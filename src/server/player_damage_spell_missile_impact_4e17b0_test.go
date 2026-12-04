@@ -32,20 +32,20 @@ func TestPlayerDamageSpellMissileImpact4E17B0(t *testing.T) {
 					v, a, w := spellMissileImpactFixture4E17B0(t, owner)
 					ud := v.UpdateDataPlayer()
 					ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(tc.armor), math.Float32bits(tc.carry)
-					ud.Field76, ud.Field75 = 88, 77
+					ud.LastHitKind, ud.LastHitCode = 88, 77
 					r := damageMeleeRuntimeFixture4E17B0(t)
 					var events []string
 					r.Frame = func() uint32 { t.Fatal("unbuffed entry read frame"); return 0 }
 					r.CoopMode = func() bool { events = append(events, "Coop"); return false }
 					r.BlockSourceExcluded = func(attack *Object) bool {
-						if attack != w || ud.Field76 != 0 || ud.Field75 != 77 {
+						if attack != w || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
 							t.Fatal("exclusion preceded marker clear or changed identity")
 						}
 						events = append(events, "exclude")
 						return false
 					}
 					r.BlockDirection = func(target *Object, pos types.Pointf) bool {
-						if target != v || pos != w.PrevPos || ud.Field76 != map[bool]uint32{false: 1, true: 0}[a == w] {
+						if target != v || pos != w.PrevPos || ud.LastHitKind != map[bool]uint32{false: 1, true: 0}[a == w] {
 							t.Fatal("facing identity/position/marker")
 						}
 						events = append(events, "direction")
@@ -61,10 +61,10 @@ func TestPlayerDamageSpellMissileImpact4E17B0(t *testing.T) {
 							t.Fatalf("switch tail amount=%d want=%d carry=%g want=%g", amount, tc.effective, math.Float32frombits(ud.DamageCarryBits), tc.next)
 						}
 						if a == w {
-							if ud.Field76 != 2 || ud.Field75 != 11 {
+							if ud.LastHitKind != 2 || ud.LastHitCode != 11 {
 								t.Fatal("self-weapon damage-type marker")
 							}
-						} else if ud.Field76 != 1 || ud.Field75 != uint32(w.TypeInd) {
+						} else if ud.LastHitKind != 1 || ud.LastHitCode != uint32(w.TypeInd) {
 							t.Fatal("distinct missile marker")
 						}
 						events = append(events, "default")
@@ -87,7 +87,7 @@ func TestPlayerDamageSpellMissileImpactEarly4E17B0(t *testing.T) {
 			t.Run(owner+"/"+gate, func(t *testing.T) {
 				v, a, w := spellMissileImpactFixture4E17B0(t, owner)
 				ud := v.UpdateDataPlayer()
-				ud.Field76, ud.Field75 = 88, 77
+				ud.LastHitKind, ud.LastHitCode = 88, 77
 				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, w
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				switch gate {
@@ -142,7 +142,7 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 				cached := v.UpdateDataPlayer()
 				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, w
 				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(.25), math.Float32bits(.125)
-				cached.Field76, cached.Field75 = 88, 77
+				cached.LastHitKind, cached.LastHitCode = 88, 77
 				if defense == "shield" || defense == "excluded" {
 					cached.State, cached.Player.ArmorEquip = PlayerState16, 0x1000000
 				}
@@ -150,7 +150,7 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 					cached.Player.WeaponEquip = 0x400
 				}
 				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: a}, State: PlayerState13,
-					ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.5), Field76: 31, Field75: 33}
+					ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.5), LastHitKind: 31, LastHitCode: 33}
 				item := &Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped, HealthData: &HealthData{Cur: 30}}
 				if defense == "GreatSword" {
 					item.ObjClass, item.ObjSubClass = object.ClassWeapon, 0x400
@@ -162,7 +162,7 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 				var events []string
 				previousPosition := w.PrevPos
 				r.ObserveClear = func(target *Object) {
-					if target != v || cached.Field76 != 0 || cached.Field75 != 77 || len(events) != 0 {
+					if target != v || cached.LastHitKind != 0 || cached.LastHitCode != 77 || len(events) != 0 {
 						t.Fatal("ObserveClear/marker ordering")
 					}
 					events = append(events, "observe")
@@ -174,7 +174,7 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 					}
 				}
 				r.BlockSourceExcluded = func(attack *Object) bool {
-					if attack != w || cached.Field76 != 0 || cached.Field75 != 77 {
+					if attack != w || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 						t.Fatal("exclusion preceded prefix or attribution")
 					}
 					events = append(events, "exclude")
@@ -186,10 +186,10 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 						t.Fatal("direction identity/live update")
 					}
 					if len(events) == 1 && (defense == "Reflect" || defense == "rear-Reflect") {
-						if pos != w.PosVec || cached.Field76 != 0 {
+						if pos != w.PosVec || cached.LastHitKind != 0 {
 							t.Fatal("Reflect uses current position before exclusion")
 						}
-					} else if pos != previousPosition || cached.Field76 != map[bool]uint32{false: 1, true: 0}[a == w] {
+					} else if pos != previousPosition || cached.LastHitKind != map[bool]uint32{false: 1, true: 0}[a == w] {
 						t.Fatal("ordinary facing lost previous-position snapshot/cached marker")
 					}
 					events = append(events, "direction")
@@ -274,7 +274,7 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 					want = []string{"observe", "direction", "exclude", "direction", "default"}
 				}
 				damaged := defense == "none" || defense == "excluded" || defense == "rear-Reflect"
-				if !h || result != damaged || !slices.Equal(events, want) || live.Field76 != 31 || live.Field75 != 33 || cached.DamageCarryBits != math.Float32bits(.125) {
+				if !h || result != damaged || !slices.Equal(events, want) || live.LastHitKind != 31 || live.LastHitCode != 33 || cached.DamageCarryBits != math.Float32bits(.125) {
 					t.Fatalf("possession=%t/%t events=%v want=%v", h, result, events, want)
 				}
 				if damaged {
@@ -282,10 +282,10 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 						t.Fatal("live HP/carry")
 					}
 					if a == w {
-						if cached.Field76 != 2 || cached.Field75 != 11 {
+						if cached.LastHitKind != 2 || cached.LastHitCode != 11 {
 							t.Fatal("self marker")
 						}
-					} else if cached.Field76 != 1 || cached.Field75 != 530 {
+					} else if cached.LastHitKind != 1 || cached.LastHitCode != 530 {
 						t.Fatal("distinct marker")
 					}
 				} else if v.HealthData.Cur != 200 || live.DamageCarryBits != math.Float32bits(.5) {
@@ -303,7 +303,7 @@ func TestPlayerDamageSpellMissileImpactArmorQuest4E17B0(t *testing.T) {
 				v, a, w := spellMissileImpactFixture4E17B0(t, owner)
 				armor := damageMeleeArmorFixture4E17B0(v, .5, .25)
 				ud := v.UpdateDataPlayer()
-				ud.Field76, ud.Field75 = 88, 77
+				ud.LastHitKind, ud.LastHitCode = 88, 77
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				damageMeleeArmorRuntime4E17B0(&r, armor, .5)
 				var events []string
@@ -371,7 +371,7 @@ func TestPlayerDamageSpellMissileImpactUseBoundaries4E17B0(t *testing.T) {
 		t.Run(boundary, func(t *testing.T) {
 			v, a, w := spellMissileImpactFixture4E17B0(t, "self")
 			ud := v.UpdateDataPlayer()
-			ud.Field76, ud.Field75, ud.ArmorAbsorptionBits, ud.DamageCarryBits = 88, 77, math.Float32bits(.25), math.Float32bits(.25)
+			ud.LastHitKind, ud.LastHitCode, ud.ArmorAbsorptionBits, ud.DamageCarryBits = 88, 77, math.Float32bits(.25), math.Float32bits(.25)
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			var events []string
 			r.ObserveClear = func(*Object) { events = append(events, "observe") }
@@ -431,9 +431,9 @@ func TestPlayerDamageSpellMissileImpactUseBoundaries4E17B0(t *testing.T) {
 			reason := ""
 			r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 			h, result := PlayerDamageNative4E17B0(v, a, w, 8, object.DamageImpact, r)
-			if h || result || reason == "" || !slices.Equal(events, want) || ud.Field76 != marker || ud.Field75 != markerType ||
+			if h || result || reason == "" || !slices.Equal(events, want) || ud.LastHitKind != marker || ud.LastHitCode != markerType ||
 				ud.DamageCarryBits != math.Float32bits(carry) || v.HealthData.Cur != 200 {
-				t.Fatalf("use=%t/%t reason=%q events=%v want=%v marker=%d/%d", h, result, reason, events, want, ud.Field76, ud.Field75)
+				t.Fatalf("use=%t/%t reason=%q events=%v want=%v marker=%d/%d", h, result, reason, events, want, ud.LastHitKind, ud.LastHitCode)
 			}
 		})
 	}
@@ -455,11 +455,11 @@ func TestPlayerDamageSpellMissileImpactReflectLive4E17B0(t *testing.T) {
 			v, a, w := spellMissileImpactFixture4E17B0(t, "self")
 			v.Buffs |= 1 << 27
 			ud := v.UpdateDataPlayer()
-			ud.Field76, ud.Field75 = 88, 77
+			ud.LastHitKind, ud.LastHitCode = 88, 77
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			var events []string
 			r.BlockDirection = func(target *Object, pos types.Pointf) bool {
-				if target != v || pos != w.PosVec || ud.Field76 != 0 || ud.Field75 != 77 {
+				if target != v || pos != w.PosVec || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
 					t.Fatal("Reflect prefix")
 				}
 				events = append(events, "direction")
@@ -495,7 +495,7 @@ func TestPlayerDamageSpellMissileImpactReflectLive4E17B0(t *testing.T) {
 			r.BlockSourceExcluded = func(*Object) bool { t.Fatal("Reflect reached exclusion"); return false }
 			r.DefaultDamage = func(_, _, _ *Object, _ int32, _ object.DamageType) bool { t.Fatal("Reflect reached HP"); return false }
 			h, result := PlayerDamageNative4E17B0(v, a, w, 8, object.DamageImpact, r)
-			if !h || result || !slices.Equal(events, tc.want) || ud.Field76 != 0 || ud.Field75 != 77 || v.HealthData.Cur != 200 {
+			if !h || result || !slices.Equal(events, tc.want) || ud.LastHitKind != 0 || ud.LastHitCode != 77 || v.HealthData.Cur != 200 {
 				t.Fatalf("live Reflect=%t/%t events=%v want=%v", h, result, events, tc.want)
 			}
 		})

@@ -53,7 +53,7 @@ func TestDefaultDamageWorldExplosionNativeCallback4E0B30(t *testing.T) {
 				}
 				if kind == "player" {
 					ud := target.UpdateDataPlayer()
-					ud.Field76, ud.Field75, ud.DamageCarryBits, ud.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
+					ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits, ud.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 				}
 				for hit, want := range []uint16{170, 140, 110} {
 					if !objectDamageDispatchCallNative(target, source, nil, 30, object.DamageExplosion) || target.HealthData.Cur != want || target.PendingSyncMask != math.MaxUint32 ||
@@ -62,7 +62,7 @@ func TestDefaultDamageWorldExplosionNativeCallback4E0B30(t *testing.T) {
 					}
 					if kind == "player" {
 						ud := target.UpdateDataPlayer()
-						if ud.Field76 != 99 || ud.Field75 != 77 || ud.DamageCarryBits != math.Float32bits(.25) || ud.ArmorAbsorptionBits != math.Float32bits(.5) {
+						if ud.LastHitKind != 99 || ud.LastHitCode != 77 || ud.DamageCarryBits != math.Float32bits(.25) || ud.ArmorAbsorptionBits != math.Float32bits(.5) {
 							t.Fatal("DefaultDamage replayed PlayerDamage armor/carry prefix")
 						}
 					} else if ud := target.UpdateDataMonster(); ud.LastHitKind != 2 || ud.LastHitCode != 7 {

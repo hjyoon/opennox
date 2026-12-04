@@ -68,7 +68,7 @@ func playerDamageSourceLessPlayer4E17B0(
 	if r.DefaultDamage == nil {
 		return reject("missing source-less physical default damage")
 	}
-	cached.Field76 = 0
+	cached.LastHitKind = 0
 	if cached.Player.ObserveTarget() != nil {
 		if r.ObserveClear == nil {
 			return reject("missing source-less physical observe service")
@@ -76,7 +76,7 @@ func playerDamageSourceLessPlayer4E17B0(
 		r.ObserveClear(target)
 	}
 	record := playerDamageSourceLessRecord4E17B0{
-		absorption: absorption, marker: &cached.Field76, markerType: &cached.Field75,
+		absorption: absorption, marker: &cached.LastHitKind, markerType: &cached.LastHitCode,
 		carry: func() *uint32 {
 			if !target.Class().Has(object.ClassPlayer) || target.UpdateData == nil {
 				return nil

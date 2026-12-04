@@ -83,7 +83,7 @@ func TestPlayerDamageImpactPrefixOrder4E17B0(t *testing.T) {
 						clear := r.ObserveClear
 						r.ObserveClear = func(obj *Object) { clear(obj); events = append(events, "observe"); missile.PrevPos = wantPos }
 						r.BlockSourceExcluded = func(obj *Object) bool {
-							if obj != missile || cached.Field76 != 0 || cached.Field75 != 77 {
+							if obj != missile || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 								t.Fatal("prefix must precede distinct-missile exclusion")
 							}
 							events = append(events, "excluded")
@@ -92,7 +92,7 @@ func TestPlayerDamageImpactPrefixOrder4E17B0(t *testing.T) {
 							return facing == "excluded"
 						}
 						r.BlockDirection = func(obj *Object, pos types.Pointf) bool {
-							if obj != target || pos != wantPos || cached.Field76 != 1 || cached.Field75 != 888 {
+							if obj != target || pos != wantPos || cached.LastHitKind != 1 || cached.LastHitCode != 888 {
 								t.Fatal("facing lost position snapshot/live missile attribution")
 							}
 							events = append(events, "direction")
@@ -132,8 +132,8 @@ func TestPlayerDamageImpactPrefixOrder4E17B0(t *testing.T) {
 						} else {
 							want = append(want, "god", "quest", "buff", "hp")
 						}
-						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.Field76 != 1 || cached.Field75 != 888 || cached.DamageCarryBits != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
-							t.Fatalf("IMPACT order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits))
+						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != 1 || cached.LastHitCode != 888 || cached.DamageCarryBits != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
+							t.Fatalf("IMPACT order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits))
 						}
 					})
 				}
@@ -149,7 +149,7 @@ func TestPlayerDamageImpactPrefixLiveRecord4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, missile, cached, r := impactPrefixFixture4E17B0(t, observe)
 					cached.Player.ArmorEquip = 0x1000000
-					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 					oldShield, shield := &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(new(ModifierInitData))}, &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(new(ModifierInitData))}
 					target.InvFirstItem = oldShield
 					mutate := func() {
@@ -205,7 +205,7 @@ func TestPlayerDamageImpactPrefixLiveRecord4E17B0(t *testing.T) {
 							t.Fatalf("live guard=%t/%t reason=%q events=%v", h, result, reason, events)
 						}
 					}
-					if cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33 || live.Player.StatusFlags != 3 || live.Player.CameraFollowObj != source || target.HealthData.Cur != 200 {
+					if cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(0.125) || live.LastHitKind != 31 || live.LastHitCode != 33 || live.Player.StatusFlags != 3 || live.Player.CameraFollowObj != source || target.HealthData.Cur != 200 {
 						t.Fatal("cached marker/live carry or single ObserveClear lost")
 					}
 				})
@@ -238,14 +238,14 @@ func TestPlayerDamageImpactPrefixLateTail4E17B0(t *testing.T) {
 						return 0.5
 					}
 					r.DamageArmor = func(item, attacker, attack *Object, amount int32, typ object.DamageType) bool {
-						if item != armor || attacker != source || attack != missile || amount != 1 || typ != object.DamageImpact || cached.DamageCarryBits != math.Float32bits(0.25) || cached.Field76 != 1 || cached.Field75 != 801 {
+						if item != armor || attacker != source || attack != missile || amount != 1 || typ != object.DamageImpact || cached.DamageCarryBits != math.Float32bits(0.25) || cached.LastHitKind != 1 || cached.LastHitCode != 801 {
 							t.Fatal("wear lost entry armor/live carry/attribution order")
 						}
 						events = append(events, "armor")
 						worn, quest = true, true
-						cached.Field76, cached.Field75 = 9, 123
+						cached.LastHitKind, cached.LastHitCode = 9, 123
 						if clearMarker {
-							cached.Field76 = 0
+							cached.LastHitKind = 0
 						}
 						if mode == "god-nonplayer" {
 							target.ObjClass = object.ClassSimple
@@ -286,8 +286,8 @@ func TestPlayerDamageImpactPrefixLateTail4E17B0(t *testing.T) {
 							marker, markerType = 2, uint32(object.DamageImpact)
 						}
 					}
-					if !h || !result || !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(0.25) || target.HealthData.Cur != 200 || armor.HealthData.Cur != 10 {
-						t.Fatalf("late IMPACT=%t/%t events=%v want=%v marker=%d/%d", h, result, events, want, cached.Field76, cached.Field75)
+					if !h || !result || !reflect.DeepEqual(events, want) || cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(0.25) || target.HealthData.Cur != 200 || armor.HealthData.Cur != 10 {
+						t.Fatalf("late IMPACT=%t/%t events=%v want=%v marker=%d/%d", h, result, events, want, cached.LastHitKind, cached.LastHitCode)
 					}
 				})
 			}
@@ -346,7 +346,7 @@ func TestPlayerDamageImpactPrefixBlockUnusedTail4E17B0(t *testing.T) {
 						return true
 					}
 					r.ProjectileReflect = func(attack, owner *Object) {
-						if attack != missile || owner != target || cached.Field76 != 1 || cached.Field75 != 801 {
+						if attack != missile || owner != target || cached.LastHitKind != 1 || cached.LastHitCode != 801 {
 							t.Fatal("sword reflect before attributed prefix")
 						}
 						events = append(events, "reflect")
@@ -391,8 +391,8 @@ func TestPlayerDamageImpactPrefixBlockUnusedTail4E17B0(t *testing.T) {
 				if defense == "greatsword" {
 					want = []string{"admission", "reflect", "clear-owner", "set-owner", "audio", "random", "state", "percent", "admission", "wear"}
 				}
-				if !h || result || !reflect.DeepEqual(events, want) || cached.Field76 != 1 || cached.Field75 != 801 || cached.DamageCarryBits != math.Float32bits(0.125) || target.HealthData.Cur != 200 {
-					t.Fatalf("block=%t/%t events=%v want=%v marker=%d/%d", h, result, events, want, cached.Field76, cached.Field75)
+				if !h || result || !reflect.DeepEqual(events, want) || cached.LastHitKind != 1 || cached.LastHitCode != 801 || cached.DamageCarryBits != math.Float32bits(0.125) || target.HealthData.Cur != 200 {
+					t.Fatalf("block=%t/%t events=%v want=%v marker=%d/%d", h, result, events, want, cached.LastHitKind, cached.LastHitCode)
 				}
 			})
 		}
@@ -435,20 +435,20 @@ func TestPlayerDamageImpactPrefixReflect4E17B0(t *testing.T) {
 						t.Fatal("wrong facing target")
 					}
 					if pos == missile.PosVec {
-						if cached.Field76 != 0 || cached.Field75 != 77 {
+						if cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 							t.Fatal("Reflect facing ran before entry clear")
 						}
 						events = append(events, "reflect-facing")
 						return mode != "rear"
 					}
-					if pos != missile.PrevPos || cached.Field76 != 1 || cached.Field75 != 801 {
+					if pos != missile.PrevPos || cached.LastHitKind != 1 || cached.LastHitCode != 801 {
 						t.Fatal("ordinary facing lost distinct projectile attribution")
 					}
 					events = append(events, "ordinary-facing")
 					return false
 				}
 				r.BlockSourceExcluded = func(*Object) bool {
-					if cached.Field76 != 0 {
+					if cached.LastHitKind != 0 {
 						t.Fatal("exclusion after attribution")
 					}
 					events = append(events, "excluded")
@@ -521,8 +521,8 @@ func TestPlayerDamageImpactPrefixReflect4E17B0(t *testing.T) {
 						}
 					}
 				}
-				if !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(carry) || target.HealthData.Cur != 200 {
-					t.Fatalf("Reflect events=%v want=%v marker=%d/%d carry=%g", events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits))
+				if !reflect.DeepEqual(events, want) || cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(carry) || target.HealthData.Cur != 200 {
+					t.Fatalf("Reflect events=%v want=%v marker=%d/%d carry=%g", events, want, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits))
 				}
 			})
 		}

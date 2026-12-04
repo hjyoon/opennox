@@ -445,12 +445,12 @@ func (sc *e2eScenario) AssertCrownState(carried bool, name string) {
 		unit := player.PlayerUnit
 		update := (*server.CrownUpdateData)(crown.UpdateData)
 		if carried != unit.HasEnchant(server.ENCHANT_CROWN) || carried == player.MinimapTracks(crown) ||
-			(carried && (crown.ObjOwner != unit || crown.InvHolder != unit || unit.UpdateDataPlayer().Field66 == 0)) ||
+			(carried && (crown.ObjOwner != unit || crown.InvHolder != unit || unit.UpdateDataPlayer().CrownPickupFrame == 0)) ||
 			(!carried && (crown.ObjOwner != nil || crown.InvHolder != nil)) || update.PickupTarget != nil {
 			e2eError(fmt.Errorf("invalid crown state: carried=%t owner=%p holder=%p enchant=%t minimap=%t pending=%p", carried, crown.ObjOwner, crown.InvHolder, unit.HasEnchant(server.ENCHANT_CROWN), player.MinimapTracks(crown), update.PickupTarget))
 			return
 		}
-		e2eLog.Printf("CROWN STATE: crown=%p update=%p carried=%t owner=%p holder=%p enchant=%t minimap=%t pickup_frame=%d frame=%d", crown, update, carried, crown.ObjOwner, crown.InvHolder, unit.HasEnchant(server.ENCHANT_CROWN), player.MinimapTracks(crown), unit.UpdateDataPlayer().Field66, noxServer.Frame())
+		e2eLog.Printf("CROWN STATE: crown=%p update=%p carried=%t owner=%p holder=%p enchant=%t minimap=%t pickup_frame=%d frame=%d", crown, update, carried, crown.ObjOwner, crown.InvHolder, unit.HasEnchant(server.ENCHANT_CROWN), player.MinimapTracks(crown), unit.UpdateDataPlayer().CrownPickupFrame, noxServer.Frame())
 	})
 }
 

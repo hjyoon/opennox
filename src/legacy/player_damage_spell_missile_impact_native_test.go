@@ -22,7 +22,7 @@ func TestPlayerDamageSpellMissileImpactCRecords4E17B0(t *testing.T) {
 			v.Damage = playerDamageMeleeCallbackNative4E17B0()
 			ud := v.UpdateDataPlayer()
 			ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(.25), math.Float32bits(.25)
-			ud.Field76, ud.Field75 = 88, 77
+			ud.LastHitKind, ud.LastHitCode = 88, 77
 			beforeMissile := *w
 			for hit, hp := range []uint16{54, 48, 42} {
 				if !objectDamageDispatchCallNative(v, a, w, 8, object.DamageImpact) || v.HealthData.Cur != hp ||
@@ -31,10 +31,10 @@ func TestPlayerDamageSpellMissileImpactCRecords4E17B0(t *testing.T) {
 					t.Fatalf("C entry hit=%d HP=%d want=%d source=%p weapon=%p", hit, v.HealthData.Cur, hp, a, w)
 				}
 				if a == w {
-					if ud.Field76 != 2 || ud.Field75 != 11 {
+					if ud.LastHitKind != 2 || ud.LastHitCode != 11 {
 						t.Fatal("self missile marker")
 					}
-				} else if ud.Field76 != 1 || ud.Field75 != uint32(w.TypeInd) {
+				} else if ud.LastHitKind != 1 || ud.LastHitCode != uint32(w.TypeInd) {
 					t.Fatal("distinct missile marker")
 				}
 			}

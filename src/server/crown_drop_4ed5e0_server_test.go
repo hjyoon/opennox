@@ -53,7 +53,7 @@ func TestCrownDrop4ED5E0NativeLayout(t *testing.T) {
 		{"Object.TeamVal", unsafe.Offsetof(Object{}.TeamVal), wantTeam},
 		{"ObjectTeam.ID", unsafe.Offsetof(ObjectTeam{}.ID), 4},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
-		{"PlayerUpdateData.Field66", unsafe.Offsetof(PlayerUpdateData{}.Field66), wantPlayerFrame},
+		{"PlayerUpdateData.Field66", unsafe.Offsetof(PlayerUpdateData{}.CrownPickupFrame), wantPlayerFrame},
 		{"CrownUpdateData size", unsafe.Sizeof(CrownUpdateData{}), wantCrownUpdateSize},
 		{"CrownUpdateData.PickupTarget", unsafe.Offsetof(CrownUpdateData{}.PickupTarget), wantCrownPending},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
@@ -69,8 +69,8 @@ func TestCrownDropNative4ED5E0BindsNativeFieldsAndServices(t *testing.T) {
 	owner := &Object{NetCode: 0xf1234567, TeamVal: ObjectTeam{ID: 5}}
 	update := &CrownUpdateData{}
 	crown := &Object{TeamVal: ObjectTeam{ID: 7}, UpdateData: unsafe.Pointer(update)}
-	firstData := &PlayerUpdateData{Field66: 80}
-	secondData := &PlayerUpdateData{Field66: 90}
+	firstData := &PlayerUpdateData{CrownPickupFrame: 80}
+	secondData := &PlayerUpdateData{CrownPickupFrame: 90}
 	first := &Object{TeamVal: ObjectTeam{ID: 7}, UpdateData: unsafe.Pointer(firstData)}
 	second := &Object{TeamVal: ObjectTeam{ID: 7}, UpdateData: unsafe.Pointer(secondData)}
 	point := &types.Pointf{X: 3.5, Y: -8.25}
@@ -153,7 +153,7 @@ func TestCrownDropNative4ED5E0CachesOriginalCrownUpdate(t *testing.T) {
 	oldUpdate := &CrownUpdateData{}
 	newUpdate := &CrownUpdateData{}
 	crown := &Object{TeamVal: ObjectTeam{ID: 3}, UpdateData: unsafe.Pointer(oldUpdate)}
-	playerData := &PlayerUpdateData{Field66: 1}
+	playerData := &PlayerUpdateData{CrownPickupFrame: 1}
 	player := &Object{TeamVal: ObjectTeam{ID: 3}, UpdateData: unsafe.Pointer(playerData)}
 	point := &types.Pointf{}
 	deps := defaultCrownDropNativeDeps4ED5E0()

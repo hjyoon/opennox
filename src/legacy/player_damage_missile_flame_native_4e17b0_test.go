@@ -65,7 +65,7 @@ func TestPlayerDamagePlayerMissileFlameNativeCallback4E17B0(t *testing.T) {
 			}
 			if !objectDamageDispatchCallNative(target, source, weapon, 9, object.DamageFlame) || target.HealthData.Cur != 191 ||
 				target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 1 || target.DamageFrame != 1400 ||
-				target.UpdateDataPlayer().Field76 != map[bool]uint32{false: 1, true: 2}[splash] {
+				target.UpdateDataPlayer().LastHitKind != map[bool]uint32{false: 1, true: 2}[splash] {
 				t.Fatalf("C->PlayerDamage->DefaultDamage player FLAME HP=%d sync=%x source=%p", target.HealthData.Cur, target.PendingSyncMask, target.DamageSource)
 			}
 			t.Logf("C->PlayerDamage->DefaultDamage->UnitSetHP: NPC=%p target=%p missile=%p HP=200->191", npc, target, missile)

@@ -67,7 +67,7 @@ func TestPlayerDamageNative4E17B0PlayerMissileFlameReflect(t *testing.T) {
 			armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.4)
 			target.Buffs = 1 << playerDamageReflectEnchant4E17B0
 			ud := target.UpdateDataPlayer()
-			ud.Field76, ud.Field75 = 99, 77
+			ud.LastHitKind, ud.LastHitCode = 99, 77
 			r := damageFlameRuntime4E17B0(t, 0)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
 			r.BlockDirection = func(*Object, types.Pointf) bool { return true }
@@ -86,7 +86,7 @@ func TestPlayerDamageNative4E17B0PlayerMissileFlameReflect(t *testing.T) {
 				}
 			}
 			if h, result := PlayerDamageNative4E17B0(target, source, weapon, 9, object.DamageFlame, r); !h || result || reflected != 1 ||
-				target.HealthData.Cur != 200 || armor.HealthData.Cur != 25 || ud.Field76 != 0 || ud.Field75 != 77 || missile.ObjOwner != target {
+				target.HealthData.Cur != 200 || armor.HealthData.Cur != 25 || ud.LastHitKind != 0 || ud.LastHitCode != 77 || missile.ObjOwner != target {
 				t.Fatal("Reflect Shield did not suppress FLAME damage/wear")
 			}
 		})

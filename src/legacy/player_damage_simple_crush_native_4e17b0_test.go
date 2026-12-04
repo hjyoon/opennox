@@ -83,7 +83,7 @@ func TestPlayerDamageSimpleCrushNativeCallback4E17B0BidirectionalHP(t *testing.T
 						t.Fatalf("native %s HP=200->%d sync=%x attribution=%p position=%v", path, target.HealthData.Cur, target.PendingSyncMask, target.DamageSource, target.DamageOrigin)
 					}
 					if toPlayer {
-						if playerUpdate.Field76 != 1 || playerUpdate.Field75 != uint32(fist.TypeInd) {
+						if playerUpdate.LastHitKind != 1 || playerUpdate.LastHitCode != uint32(fist.TypeInd) {
 							t.Fatal("native player Fist marker was lost")
 						}
 					} else if npcUpdate.LastHitKind != 1 || npcUpdate.LastHitCode != uint32(fist.TypeInd) || !npcUpdate.StatusFlags.Has(object.MonStatusInjured) {

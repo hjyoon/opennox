@@ -239,7 +239,7 @@ func TestPlayerInterestingReset4D7E50BroadcastsAndResetsState(t *testing.T) {
 	target, update := &f.units[0], &f.updates[0]
 	target.TypeInd = 0x4567
 	target.NetCode = 0x3456
-	update.Field62, update.Field63, update.Field64, update.IsCamping = 1, 2, 3, 1
+	update.CampPreviousXBits, update.CampPreviousYBits, update.CampStationaryFrame, update.IsCamping = 1, 2, 3, 1
 	f.server.SetFrame(0x89abcdef)
 
 	type sendRecord struct {
@@ -254,8 +254,8 @@ func TestPlayerInterestingReset4D7E50BroadcastsAndResetsState(t *testing.T) {
 	}
 	f.server.Sub_4D7E50(target)
 
-	if update.Field62 != 0 || update.Field63 != 0 || update.Field64 != 0x89abcdef || update.IsCamping != 0 {
-		t.Fatalf("reset state = %d/%d/%#x/%d", update.Field62, update.Field63, update.Field64, update.IsCamping)
+	if update.CampPreviousXBits != 0 || update.CampPreviousYBits != 0 || update.CampStationaryFrame != 0x89abcdef || update.IsCamping != 0 {
+		t.Fatalf("reset state = %d/%d/%#x/%d", update.CampPreviousXBits, update.CampPreviousYBits, update.CampStationaryFrame, update.IsCamping)
 	}
 	if len(sends) != 2 {
 		t.Fatalf("send count = %d, want 2", len(sends))
@@ -278,14 +278,14 @@ func TestPlayersInterestingReset4D7EA0TraversesNativePlayerUnits(t *testing.T) {
 	f := newQuestPlayerStateFixture4D79C0(2)
 	f.server.SetFrame(77)
 	for index := range f.updates {
-		f.updates[index].Field62 = uint32(index + 1)
-		f.updates[index].Field63 = uint32(index + 2)
-		f.updates[index].Field64 = uint32(index + 3)
+		f.updates[index].CampPreviousXBits = uint32(index + 1)
+		f.updates[index].CampPreviousYBits = uint32(index + 2)
+		f.updates[index].CampStationaryFrame = uint32(index + 3)
 	}
 	f.server.Sub_4D7EA0()
 	for index, update := range f.updates {
-		if update.Field62 != 0 || update.Field63 != 0 || update.Field64 != 77 || update.IsCamping != 0 {
-			t.Fatalf("update %d = %d/%d/%d/%d", index, update.Field62, update.Field63, update.Field64, update.IsCamping)
+		if update.CampPreviousXBits != 0 || update.CampPreviousYBits != 0 || update.CampStationaryFrame != 77 || update.IsCamping != 0 {
+			t.Fatalf("update %d = %d/%d/%d/%d", index, update.CampPreviousXBits, update.CampPreviousYBits, update.CampStationaryFrame, update.IsCamping)
 		}
 	}
 	runtime.KeepAlive(f)

@@ -116,7 +116,7 @@ func playerDamageReflectShield4E17B0(
 
 	if target.Class().Has(object.ClassPlayer) && runtime.playerPrefix == nil {
 		update := target.UpdateDataPlayer()
-		update.Field76 = 0
+		update.LastHitKind = 0
 		if update.Player.ObserveTarget() != nil && runtime.ObserveClear != nil {
 			runtime.ObserveClear(target)
 		}
@@ -243,7 +243,7 @@ func playerDamageShieldBlock4E17B0(
 		return true, handled, result
 	}
 	if playerTarget && runtime.playerPrefix == nil {
-		update.Field76 = 0
+		update.LastHitKind = 0
 		if update.Player.ObserveTarget() != nil && runtime.ObserveClear != nil {
 			runtime.ObserveClear(target)
 		}
@@ -252,8 +252,8 @@ func playerDamageShieldBlock4E17B0(
 			source != nil && weapon != nil && source != weapon {
 			// 004E1A8F records the distinct missile before block audio/wear;
 			// Reflect Shield returns earlier with a cleared marker instead.
-			update.Field76 = 1
-			update.Field75 = uint32(weapon.TypeInd)
+			update.LastHitKind = 1
+			update.LastHitCode = uint32(weapon.TypeInd)
 		}
 	} else if !playerTarget {
 		ud := target.UpdateDataMonster()
@@ -986,7 +986,7 @@ func playerDamageElectricPlayer4E17B0(
 		if observe && runtime.ObserveClear == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing player electric ObserveClear service", target, source, weapon, damage, typ)
 		}
-		update.Field76 = 0
+		update.LastHitKind = 0
 		if observe {
 			runtime.ObserveClear(target)
 		}
@@ -1003,10 +1003,10 @@ func playerDamageElectricPlayer4E17B0(
 	var effective int32
 	PlayerDamageCarry4E20F0(target, &effective, scaled)
 	playerDamageApplyArmor4E17B0(target, source, weapon, damage, typ, runtime)
-	if target.Class().Has(object.ClassPlayer) && update.Field76 == 0 {
-		update.Field76 = 2
+	if target.Class().Has(object.ClassPlayer) && update.LastHitKind == 0 {
+		update.LastHitKind = 2
 		// 004E1E49 copies the incoming DWORD type, not float32(type).
-		update.Field75 = uint32(typ)
+		update.LastHitCode = uint32(typ)
 	}
 	if damage > 0 && effective == 0 {
 		effective = 1
@@ -1060,15 +1060,15 @@ func playerDamageMissilePierce4E17B0(
 		return playerDamageUnsupported4E17B0(runtime, "armor durability callback", target, source, weapon, damage, typ)
 	}
 	if runtime.playerPrefix == nil {
-		update.Field76 = 0
-		update.Field76 = 1
-		update.Field75 = uint32(weapon.TypeInd)
+		update.LastHitKind = 0
+		update.LastHitKind = 1
+		update.LastHitCode = uint32(weapon.TypeInd)
 	}
 	live.DamageCarryBits = math.Float32bits(accumulated - float32(effective))
 	playerDamageApplyArmor4E17B0(target, source, weapon, remaining, typ, runtime)
-	if update.Field76 == 0 {
-		update.Field76 = 2
-		update.Field75 = uint32(typ)
+	if update.LastHitKind == 0 {
+		update.LastHitKind = 2
+		update.LastHitCode = uint32(typ)
 	}
 	if damage > 0 && effective == 0 {
 		effective = 1
@@ -1217,7 +1217,7 @@ func PlayerDamageNative4E17B0(
 		// 004E18C4 clears the entry update base before ObserveClear and
 		// Reflect. A callback can replace the live update without moving
 		// this cached marker or the entry equipment mask.
-		update.Field76 = 0
+		update.LastHitKind = 0
 		if player.ObserveTarget() != nil {
 			if runtime.ObserveClear == nil {
 				return playerDamageUnsupported4E17B0(runtime, "missing player ZAP_RAY observe service", target, source, weapon, damage, typ)
@@ -1278,7 +1278,7 @@ func PlayerDamageNative4E17B0(
 		if source != weapon && target.Class().Has(object.ClassPlayer) {
 			// 004E1AA2 attributes the live weapon type after exclusions,
 			// while retaining the cached entry update address.
-			update.Field76, update.Field75 = 1, uint32(weapon.TypeInd)
+			update.LastHitKind, update.LastHitCode = 1, uint32(weapon.TypeInd)
 		}
 		if !excluded {
 			if runtime.BlockDirection == nil {
@@ -1343,8 +1343,8 @@ func PlayerDamageNative4E17B0(
 		// Type 16 skips GreatSword and armor/carry even when an observer
 		// callback introduced the missile class. Raw zero
 		// stays zero; the later Quest minimum applies only to positive input.
-		if update.Field76 == 0 {
-			update.Field76, update.Field75 = 2, uint32(typ)
+		if update.LastHitKind == 0 {
+			update.LastHitKind, update.LastHitCode = 2, uint32(typ)
 		}
 		if runtime.GodMode != nil && runtime.GodMode() && target.Class().Has(object.ClassPlayer) {
 			return true, true
@@ -1367,7 +1367,7 @@ func PlayerDamageNative4E17B0(
 	pierceArmorValue := math.Float32frombits(update.ArmorAbsorptionBits)
 	greatSword := playerDamageGreatSwordContext4E17B0{
 		weaponFlags: player.WeaponEquip, armorFlags: player.ArmorEquip,
-		state: &update.State, marker: &update.Field76, markerType: &update.Field75,
+		state: &update.State, marker: &update.LastHitKind, markerType: &update.LastHitCode,
 	}
 	pierceMissile := playerDamageMissilePierceShape4E17B0(source, weapon, typ)
 	flameMissile := playerDamageMissileFlameShape4E17B0(source, weapon, typ)
@@ -1426,7 +1426,7 @@ func PlayerDamageNative4E17B0(
 		// 004E18C4 clears the cached marker even without possession, before
 		// Reflect or exclusion/facing callbacks. ObserveClear is conditional;
 		// it can change live records while the marker base stays cached.
-		update.Field76 = 0
+		update.LastHitKind = 0
 		if observe {
 			runtime.ObserveClear(target)
 		}
@@ -1450,7 +1450,7 @@ func PlayerDamageNative4E17B0(
 		pos := attack.PrevPos
 		excluded := exclusion(attack)
 		if weapon != nil && source != weapon && target.Class().Has(object.ClassPlayer) {
-			update.Field76, update.Field75 = 1, uint32(weapon.TypeInd)
+			update.LastHitKind, update.LastHitCode = 1, uint32(weapon.TypeInd)
 		}
 		prefixFront = !excluded && runtime.BlockDirection(target, pos)
 		// Both specialized defenses consume the original pair's answer;
@@ -1646,12 +1646,12 @@ func PlayerDamageNative4E17B0(
 	}
 
 	if runtime.playerPrefix == nil {
-		update.Field76 = 0
+		update.LastHitKind = 0
 		if player.ObserveTarget() != nil && runtime.ObserveClear != nil {
 			runtime.ObserveClear(target)
 		}
 		if source != nil && weapon != nil && source != weapon {
-			update.Field76, update.Field75 = 1, uint32(weapon.TypeInd)
+			update.LastHitKind, update.LastHitCode = 1, uint32(weapon.TypeInd)
 		}
 	}
 	if armorReduced {
@@ -1664,10 +1664,10 @@ func PlayerDamageNative4E17B0(
 	if damageItems {
 		playerDamageApplyArmor4E17B0(target, source, weapon, remaining, typ, runtime)
 	}
-	if update.Field76 == 0 && (!nativePrefixHit || target.Class().Has(object.ClassPlayer)) {
+	if update.LastHitKind == 0 && (!nativePrefixHit || target.Class().Has(object.ClassPlayer)) {
 		// 004E1E49/004E1EAE/004E1F4D/004E1FE1 copy the raw DWORD,
 		// and preserve a hit marker left by an earlier armor callback.
-		update.Field76, update.Field75 = 2, uint32(typ)
+		update.LastHitKind, update.LastHitCode = 2, uint32(typ)
 	}
 
 	if runtime.GodMode != nil && runtime.GodMode() && (!nativePrefixHit || target.Class().Has(object.ClassPlayer)) {

@@ -77,7 +77,7 @@ func TestPlayerDamageWorldProjectile4E17B0CachedMarkerLiveCarry(t *testing.T) {
 			if player {
 				u := v.UpdateDataPlayer()
 				u.ArmorAbsorptionBits = math.Float32bits(0.5)
-				marker, kind = &u.Field76, &u.Field75
+				marker, kind = &u.LastHitKind, &u.LastHitCode
 			} else {
 				u := v.UpdateDataMonster()
 				u.ArmorAbsorptionBits = math.Float32bits(0.5)
@@ -92,7 +92,7 @@ func TestPlayerDamageWorldProjectile4E17B0CachedMarkerLiveCarry(t *testing.T) {
 					t.Fatal("prefix marker not cleared")
 				}
 				if player {
-					v.UpdateData = unsafe.Pointer(&PlayerUpdateData{Player: &Player{}, DamageCarryBits: math.Float32bits(0.75), Field76: 66})
+					v.UpdateData = unsafe.Pointer(&PlayerUpdateData{Player: &Player{}, DamageCarryBits: math.Float32bits(0.75), LastHitKind: 66})
 				} else {
 					v.UpdateData = unsafe.Pointer(&MonsterUpdateData{DamageCarryBits: math.Float32bits(0.75), LastHitKind: 66})
 				}

@@ -55,7 +55,7 @@ func playerDamageWorldProjectile4E17B0(
 		}
 		absorption = math.Float32frombits(ud.ArmorAbsorptionBits)
 		cached.weaponFlags, cached.armorFlags = ud.Player.WeaponEquip, ud.Player.ArmorEquip
-		cached.state, cached.marker, cached.markerType = &ud.State, &ud.Field76, &ud.Field75
+		cached.state, cached.marker, cached.markerType = &ud.State, &ud.LastHitKind, &ud.LastHitCode
 		r.playerPrefix = &playerDamagePrefix4E17B0{update: ud, armorFlags: cached.armorFlags, weaponFlags: cached.weaponFlags}
 		*cached.marker = 0
 		if ud.Player.ObserveTarget() != nil {

@@ -86,7 +86,7 @@ func TestPlayerDamageNative4E17B0UnarmedPlayerElectricReflect(t *testing.T) {
 				reflected, calls := false, 0
 				reflectFacing, prefixFacing := 0, 0
 				r.BlockDirection = func(got *Object, position types.Pointf) bool {
-					if got != target || target.UpdateDataPlayer().Field76 != 0 {
+					if got != target || target.UpdateDataPlayer().LastHitKind != 0 {
 						t.Fatal("nil-weapon facing preceded the electric marker reset")
 					}
 					if position == source.PrevPos {

@@ -59,7 +59,7 @@ func crownPickupNative4F3400(
 			},
 			loadFrame: deps.loadFrame,
 			storePickupFrame: func(update *PlayerUpdateData, frame uint32) {
-				update.Field66 = frame
+				update.CrownPickupFrame = frame
 			},
 			setOwner: deps.setOwner,
 			applyEnchant: func(obj *Object, enchant, duration, power uint32) {

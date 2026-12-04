@@ -15,7 +15,7 @@ import (
 func playerDamageCasterImpactMarker4E17B0(target *Object, cached unsafe.Pointer) (marker, kind *uint32) {
 	if target.Class().Has(object.ClassPlayer) {
 		update := (*PlayerUpdateData)(cached)
-		return &update.Field76, &update.Field75
+		return &update.LastHitKind, &update.LastHitCode
 	}
 	if target.Class().Has(object.ClassMonster) {
 		update := (*MonsterUpdateData)(cached)

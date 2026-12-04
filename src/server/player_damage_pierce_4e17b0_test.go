@@ -48,8 +48,8 @@ func TestPlayerDamageNative4E17B0MissilePierceFractionalCarry(t *testing.T) {
 			if h, result := PlayerDamageNative4E17B0(target, source, arrow, 3, object.DamageImpale, r); !h || !result {
 				t.Fatalf("PIERCE %d = %t/%t", i, h, result)
 			}
-			if math.Float32frombits(update.DamageCarryBits) != carry || update.Field75 != uint32(arrow.TypeInd) || update.Field76 != 1 {
-				t.Fatalf("PIERCE %d carry=%g marker=%#x/%d", i, math.Float32frombits(update.DamageCarryBits), update.Field75, update.Field76)
+			if math.Float32frombits(update.DamageCarryBits) != carry || update.LastHitCode != uint32(arrow.TypeInd) || update.LastHitKind != 1 {
+				t.Fatalf("PIERCE %d carry=%g marker=%#x/%d", i, math.Float32frombits(update.DamageCarryBits), update.LastHitCode, update.LastHitKind)
 			}
 		}
 		if !reflect.DeepEqual(*damages, []int32{2, 2, 3}) || target.HealthData.Cur != 13 || update.ElectricZapFrames != 0x1234 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 || target.DamageOrigin != source.PrevPos {
@@ -83,7 +83,7 @@ func TestPlayerDamageNative4E17B0PierceArmorBeforeGodMode(t *testing.T) {
 		r.ItemArmorValue = func(*Object) float32 { return 0.25 }
 		r.CanDamageArmor = func(item *Object) bool { return item == armor }
 		r.DamageArmor = func(item, a, w *Object, damage int32, typ object.DamageType) bool {
-			if item != armor || a != source || w != arrow || damage != 2 || typ != object.DamageImpale || update.Field75 != 529 || update.Field76 != 1 || update.DamageCarryBits != 0 {
+			if item != armor || a != source || w != arrow || damage != 2 || typ != object.DamageImpale || update.LastHitCode != 529 || update.LastHitKind != 1 || update.DamageCarryBits != 0 {
 				t.Fatal("absorbed PIERCE armor arguments/order")
 			}
 			events = append(events, "armor")
@@ -127,7 +127,7 @@ func TestPlayerDamageNative4E17B0PierceShieldPreservesMissileMarker(t *testing.T
 		r.PlayerSetState = func(*Object, PlayerState) bool { t.Fatal("intact shield changed state"); return false }
 		r.ProjectileReflect = func(_, _ *Object) { t.Fatal("subclass 0x10 GolemArrow reflected from ordinary shield") }
 		r.Audio = func(id int, v *Object) {
-			if id != 878 || v != target || update.Field75 != 529 || update.Field76 != 1 {
+			if id != 878 || v != target || update.LastHitCode != 529 || update.LastHitKind != 1 {
 				t.Fatal("shield marker/audio order")
 			}
 		}
@@ -188,12 +188,12 @@ func TestPlayerDamageNative4E17B0PierceReflectShield(t *testing.T) {
 						t.Fatal("wrong Reflect Shield target")
 					}
 					if directions == 1 {
-						if p != arrow.PosVec || target.UpdateDataPlayer().Field76 != 0 {
+						if p != arrow.PosVec || target.UpdateDataPlayer().LastHitKind != 0 {
 							t.Fatal("Reflect Shield uses current position after the entry reset")
 						}
 						return front
 					}
-					if front || directions != 2 || p != arrow.PrevPos || target.UpdateDataPlayer().Field76 != 1 {
+					if front || directions != 2 || p != arrow.PrevPos || target.UpdateDataPlayer().LastHitKind != 1 {
 						t.Fatal("rear Reflect must continue to the attributed previous-position facing once")
 					}
 					return false
@@ -233,7 +233,7 @@ func TestPlayerDamageNative4E17B0PierceReflectShield(t *testing.T) {
 					t.Fatalf("Reflect/common direction calls=%d want=%d", directions, wantDirections)
 				}
 				if front {
-					if !reflect.DeepEqual(events, []string{"reflect", "clear", "owner", "audio"}) || len(*damages) != 0 || target.HealthData.Cur != 20 || target.UpdateDataPlayer().Field76 != 0 || target.UpdateDataPlayer().DamageCarryBits != 0 {
+					if !reflect.DeepEqual(events, []string{"reflect", "clear", "owner", "audio"}) || len(*damages) != 0 || target.HealthData.Cur != 20 || target.UpdateDataPlayer().LastHitKind != 0 || target.UpdateDataPlayer().DamageCarryBits != 0 {
 						t.Fatalf("reflection events=%v damage=%v", events, *damages)
 					}
 				} else if len(events) != 0 || !reflect.DeepEqual(*damages, []int32{3}) || target.HealthData.Cur != 17 {
@@ -260,7 +260,7 @@ func TestPlayerDamageNative4E17B0PierceCachedArmorAndLiveTail(t *testing.T) {
 		r.CanDamageArmor = func(item *Object) bool { return item == armor }
 		live := &PlayerUpdateData{Player: old.Player, State: PlayerState13}
 		r.DamageArmor = func(item, a, w *Object, d int32, typ object.DamageType) bool {
-			if item != armor || a != source || w != arrow || d != 4 || typ != object.DamageImpale || old.Field76 != 1 || old.Field75 != 529 {
+			if item != armor || a != source || w != arrow || d != 4 || typ != object.DamageImpale || old.LastHitKind != 1 || old.LastHitCode != 529 {
 				t.Fatalf("cached/live armor damage=%d", d)
 			}
 			item.HealthData.Cur -= uint16(d)
@@ -270,8 +270,8 @@ func TestPlayerDamageNative4E17B0PierceCachedArmorAndLiveTail(t *testing.T) {
 		if h, result := PlayerDamageNative4E17B0(target, source, arrow, 32, object.DamageImpale, r); !h || !result {
 			t.Fatalf("cached/live PIERCE = %t/%t", h, result)
 		}
-		if !reflect.DeepEqual(*damages, []int32{24}) || target.HealthData.Cur != 0 || armor.HealthData.Cur != 46 || old.Field75 != 529 || old.Field76 != 1 || live.Field75 != 0 || live.Field76 != 0 {
-			t.Fatalf("damage=%v armor=%d old marker=%d/%d live marker=%d/%d", *damages, armor.HealthData.Cur, old.Field75, old.Field76, live.Field75, live.Field76)
+		if !reflect.DeepEqual(*damages, []int32{24}) || target.HealthData.Cur != 0 || armor.HealthData.Cur != 46 || old.LastHitCode != 529 || old.LastHitKind != 1 || live.LastHitCode != 0 || live.LastHitKind != 0 {
+			t.Fatalf("damage=%v armor=%d old marker=%d/%d live marker=%d/%d", *damages, armor.HealthData.Cur, old.LastHitCode, old.LastHitKind, live.LastHitCode, live.LastHitKind)
 		}
 	})
 }
@@ -307,7 +307,7 @@ func TestPlayerDamageNative4E17B0PierceAdmissionBeforeMutation(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 				tc.change(target, source, arrow, &r)
 				update := target.UpdateDataPlayer()
-				update.Field75, update.Field76 = 77, 88
+				update.LastHitCode, update.LastHitKind = 77, 88
 				before, beforeUpdate := *target, *update
 				var reason string
 				r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
@@ -352,7 +352,7 @@ func TestPlayerDamageNative4E17B0PierceSignedDamage(t *testing.T) {
 				r.CanDamageArmor = func(item *Object) bool { return item == armor }
 				var wears []int32
 				r.DamageArmor = func(item, a, w *Object, d int32, typ object.DamageType) bool {
-					if item != armor || a != source || w != arrow || typ != object.DamageImpale || d != tc.wantWear || update.Field76 != 1 || update.Field75 != 529 {
+					if item != armor || a != source || w != arrow || typ != object.DamageImpale || d != tc.wantWear || update.LastHitKind != 1 || update.LastHitCode != 529 {
 						t.Fatal("signed PIERCE armor arguments or marker order")
 					}
 					wears = append(wears, d)
@@ -368,7 +368,7 @@ func TestPlayerDamageNative4E17B0PierceSignedDamage(t *testing.T) {
 				_, wantItemCarryBits := itemDurabilityHistoricalExpected(t, float32(absorbed), 0.125)
 				if !reflect.DeepEqual(*damages, []int32{tc.wantDamage}) || target.HealthData.Cur != uint16(20-tc.wantDamage) ||
 					update.DamageCarryBits != math.Float32bits(tc.wantCarry) || itemUpdate.Field0 != wantItemCarryBits || armor.HealthData.Cur != uint16(10-tc.wantWear) || len(wears) != int(tc.wantWear) ||
-					update.Field76 != 1 || update.Field75 != 529 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 {
+					update.LastHitKind != 1 || update.LastHitCode != 529 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 {
 					t.Fatalf("damage=%v HP=%d carry=%g wears=%v armor=%d item carry=%g", *damages, target.HealthData.Cur, math.Float32frombits(update.DamageCarryBits), wears, armor.HealthData.Cur, math.Float32frombits(itemUpdate.Field0))
 				}
 			})
@@ -394,7 +394,7 @@ func TestPlayerDamageNative4E17B0PierceFriendlyAndCoop(t *testing.T) {
 			}
 			arrow.ObjOwner = source
 			update := target.UpdateDataPlayer()
-			update.ArmorAbsorptionBits, update.Field76, update.Field75 = math.Float32bits(0.25), 88, 77
+			update.ArmorAbsorptionBits, update.LastHitKind, update.LastHitCode = math.Float32bits(0.25), 88, 77
 			armorUD := &WeaponArmorUpdateData{}
 			armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, Damage: unsafe.Pointer(new(byte)), UpdateData: unsafe.Pointer(armorUD), InitData: unsafe.Pointer(&ModifierInitData{}), HealthData: &HealthData{Cur: 10, Max: 10}}
 			target.InvFirstItem = armor
@@ -402,7 +402,7 @@ func TestPlayerDamageNative4E17B0PierceFriendlyAndCoop(t *testing.T) {
 			r.CanDamageArmor = func(item *Object) bool { return item == armor }
 			wears := 0
 			r.DamageArmor = func(item, a, w *Object, d int32, typ object.DamageType) bool {
-				if item != armor || a != source || w != arrow || d != 2 || typ != object.DamageImpale || update.Field76 != 1 || update.Field75 != 529 {
+				if item != armor || a != source || w != arrow || d != 2 || typ != object.DamageImpale || update.LastHitKind != 1 || update.LastHitCode != 529 {
 					t.Fatal("friendly armor callback arguments")
 				}
 				wears++
@@ -434,8 +434,8 @@ func TestPlayerDamageNative4E17B0PierceFriendlyAndCoop(t *testing.T) {
 				if tc.wantHP {
 					wantHP = 14
 				}
-				if target.HealthData.Cur != wantHP || wears != 1 || armor.HealthData.Cur != 8 || update.Field76 != 1 || update.Field75 != 529 || len(*damages) != map[bool]int{false: 0, true: 1}[tc.wantHP] {
-					t.Fatalf("friendly HP=%d armor=%d wears=%d damage=%v marker=%d/%d", target.HealthData.Cur, armor.HealthData.Cur, wears, *damages, update.Field76, update.Field75)
+				if target.HealthData.Cur != wantHP || wears != 1 || armor.HealthData.Cur != 8 || update.LastHitKind != 1 || update.LastHitCode != 529 || len(*damages) != map[bool]int{false: 0, true: 1}[tc.wantHP] {
+					t.Fatalf("friendly HP=%d armor=%d wears=%d damage=%v marker=%d/%d", target.HealthData.Cur, armor.HealthData.Cur, wears, *damages, update.LastHitKind, update.LastHitCode)
 				}
 			}
 		})

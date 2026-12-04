@@ -45,7 +45,7 @@ func TestPlayerDamageSentryPrefixOrder4E17B0(t *testing.T) {
 						clear := r.ObserveClear
 						r.ObserveClear = func(obj *Object) { clear(obj); events = append(events, "observe"); weapon.PrevPos = wantPos }
 						r.BlockSourceExcluded = func(obj *Object) bool {
-							if obj != weapon || cached.Field76 != 0 || cached.Field75 != 77 {
+							if obj != weapon || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 								t.Fatal("distinct Sentry marker was not cleared before the six exclusions")
 							}
 							events = append(events, "excluded")
@@ -54,7 +54,7 @@ func TestPlayerDamageSentryPrefixOrder4E17B0(t *testing.T) {
 							return facing == "excluded"
 						}
 						r.BlockDirection = func(obj *Object, pos types.Pointf) bool {
-							if obj != target || pos != wantPos || cached.Field76 != 1 || cached.Field75 != 888 {
+							if obj != target || pos != wantPos || cached.LastHitKind != 1 || cached.LastHitCode != 888 {
 								t.Fatal("facing must use the position snapshot and post-exclusion Sentry type")
 							}
 							events = append(events, "direction")
@@ -140,8 +140,8 @@ func TestPlayerDamageSentryPrefixOrder4E17B0(t *testing.T) {
 							}
 							want = append(want, "hp")
 						}
-						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.Field76 != 1 || cached.Field75 != 888 || cached.DamageCarryBits != math.Float32bits(0.125) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
-							t.Fatalf("Sentry order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits))
+						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != 1 || cached.LastHitCode != 888 || cached.DamageCarryBits != math.Float32bits(0.125) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
+							t.Fatalf("Sentry order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits))
 						}
 					})
 				}
@@ -158,7 +158,7 @@ func TestPlayerDamageSentryPrefixReflect4E17B0(t *testing.T) {
 		clear := r.ObserveClear
 		r.ObserveClear = func(obj *Object) { clear(obj); events = append(events, "observe") }
 		r.BlockDirection = func(obj *Object, pos types.Pointf) bool {
-			if obj != target || pos != weapon.PosVec || cached.Field76 != 0 || cached.Field75 != 77 || cached.Player.ObserveTarget() != nil {
+			if obj != target || pos != weapon.PosVec || cached.LastHitKind != 0 || cached.LastHitCode != 77 || cached.Player.ObserveTarget() != nil {
 				t.Fatal("Reflect precedes cleared/returned player prefix")
 			}
 			events = append(events, "reflect-direction")
@@ -184,8 +184,8 @@ func TestPlayerDamageSentryPrefixReflect4E17B0(t *testing.T) {
 		if observe {
 			want = append([]string{"observe"}, want...)
 		}
-		if !h || result || !reflect.DeepEqual(events, want) || cached.Field76 != 0 || cached.Field75 != 77 {
-			t.Fatalf("Reflect=%t/%t events=%v marker=%d/%d", h, result, events, cached.Field76, cached.Field75)
+		if !h || result || !reflect.DeepEqual(events, want) || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
+			t.Fatalf("Reflect=%t/%t events=%v marker=%d/%d", h, result, events, cached.LastHitKind, cached.LastHitCode)
 		}
 	})
 }
@@ -198,7 +198,7 @@ func TestPlayerDamageSentryPrefixLiveHurt4E17B0(t *testing.T) {
 			for _, state := range []PlayerState{PlayerState1, PlayerState15, PlayerState13} {
 				t.Run(fmt.Sprintf("%s/state-%d", stage, state), func(t *testing.T) {
 					target, source, weapon, cached, r := sentryPrefixFixture4E17B0(t, observe)
-					live := &PlayerUpdateData{Player: &Player{}, State: state, DamageCarryBits: math.Float32bits(-0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{}, State: state, DamageCarryBits: math.Float32bits(-0.5), LastHitKind: 31, LastHitCode: 33}
 					mutate := func() {
 						cached.State = PlayerState13
 						if state == PlayerState13 {
@@ -253,8 +253,8 @@ func TestPlayerDamageSentryPrefixLiveHurt4E17B0(t *testing.T) {
 					if state == PlayerState13 {
 						wantHurt = 1
 					}
-					if !h || !result || hurt != wantHurt || hp != 1 || cached.Field76 != 1 || cached.Field75 != 71 || live.Field76 != 31 || live.Field75 != 33 || live.DamageCarryBits != math.Float32bits(-0.5) || cached.DamageCarryBits != math.Float32bits(0.125) {
-						t.Fatalf("live hurt=%t/%t hurt=%d want=%d hp=%d cached=%d/%d live=%d/%d", h, result, hurt, wantHurt, hp, cached.Field76, cached.Field75, live.Field76, live.Field75)
+					if !h || !result || hurt != wantHurt || hp != 1 || cached.LastHitKind != 1 || cached.LastHitCode != 71 || live.LastHitKind != 31 || live.LastHitCode != 33 || live.DamageCarryBits != math.Float32bits(-0.5) || cached.DamageCarryBits != math.Float32bits(0.125) {
+						t.Fatalf("live hurt=%t/%t hurt=%d want=%d hp=%d cached=%d/%d live=%d/%d", h, result, hurt, wantHurt, hp, cached.LastHitKind, cached.LastHitCode, live.LastHitKind, live.LastHitCode)
 					}
 				})
 			}
@@ -280,13 +280,13 @@ func TestPlayerDamageSentryPrefixLiveModes4E17B0(t *testing.T) {
 					return false
 				}
 				r.GodMode = func() bool {
-					if !changed || cached.Field76 != wantMarker {
+					if !changed || cached.LastHitKind != wantMarker {
 						t.Fatal("GodMode before the distinct marker")
 					}
 					return mode == "god" || mode == "non-player-god"
 				}
 				r.QuestMode = func() bool {
-					if !changed || cached.Field76 != wantMarker {
+					if !changed || cached.LastHitKind != wantMarker {
 						t.Fatal("Quest read before the executed prefix")
 					}
 					return mode == "quest"
@@ -302,8 +302,8 @@ func TestPlayerDamageSentryPrefixLiveModes4E17B0(t *testing.T) {
 				if mode == "non-player-god" {
 					// The bounded stock ray slice cannot interpret a callback's
 					// replacement non-player record as PlayerUpdateData.
-					if h || result || reason != "unsupported live player ZAP_RAY tail record" || hp != -1 || scaleCalls != 0 || cached.Field76 != 0 || cached.Field75 != 77 {
-						t.Fatalf("live boundary=%t/%t reason=%s HP=%d marker=%d/%d", h, result, reason, hp, cached.Field76, cached.Field75)
+					if h || result || reason != "unsupported live player ZAP_RAY tail record" || hp != -1 || scaleCalls != 0 || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
+						t.Fatalf("live boundary=%t/%t reason=%s HP=%d marker=%d/%d", h, result, reason, hp, cached.LastHitKind, cached.LastHitCode)
 					}
 					return
 				}
@@ -314,8 +314,8 @@ func TestPlayerDamageSentryPrefixLiveModes4E17B0(t *testing.T) {
 				if mode == "god" || mode == "friendly" {
 					wantHP = -1
 				}
-				if !h || !result || hp != wantHP || scaleCalls != wantScale || cached.Field76 != wantMarker || cached.Field75 != wantType || cached.DamageCarryBits != math.Float32bits(0.125) {
-					t.Fatalf("live modes=%t/%t HP=%d want=%d scale=%d marker=%d/%d", h, result, hp, wantHP, scaleCalls, cached.Field76, cached.Field75)
+				if !h || !result || hp != wantHP || scaleCalls != wantScale || cached.LastHitKind != wantMarker || cached.LastHitCode != wantType || cached.DamageCarryBits != math.Float32bits(0.125) {
+					t.Fatalf("live modes=%t/%t HP=%d want=%d scale=%d marker=%d/%d", h, result, hp, wantHP, scaleCalls, cached.LastHitKind, cached.LastHitCode)
 				}
 			})
 		}
@@ -349,14 +349,14 @@ func TestPlayerDamageSentryPrefixMissingServices4E17B0(t *testing.T) {
 				} else {
 					// Availability is checked at the executed service, not before
 					// the original marker/ObserveClear prefix.
-					beforeCached.Field76 = 0
+					beforeCached.LastHitKind = 0
 					wantReason := "missing player ZAP_RAY observe service"
 					if missing == "exclude" {
 						wantReason = "missing player ZAP_RAY exclusion service"
 					}
 					if missing == "direction" {
 						wantReason = "missing player ZAP_RAY block direction service"
-						beforeCached.Field76, beforeCached.Field75 = 1, 71
+						beforeCached.LastHitKind, beforeCached.LastHitCode = 1, 71
 					}
 					if observe && missing != "observe" {
 						beforePlayer.StatusFlags &^= 2
@@ -402,8 +402,8 @@ func TestPlayerDamageSentryPrefixLiveHurtFault4E17B0(t *testing.T) {
 				if fault == "missing-service" {
 					want = "unsupported live player hurt-state service"
 				}
-				if !h || !result || reason != want || hp != 0 || cached.Field76 != 1 || cached.Field75 != 71 || target.DamageSource != weapon || target.DamageType != uint32(object.DamageZapRay) || target.DamageFrame != 700 {
-					t.Fatalf("live fault=%t/%t reason=%s marker=%d/%d attribution=%p hp=%d", h, result, reason, cached.Field76, cached.Field75, target.DamageSource, hp)
+				if !h || !result || reason != want || hp != 0 || cached.LastHitKind != 1 || cached.LastHitCode != 71 || target.DamageSource != weapon || target.DamageType != uint32(object.DamageZapRay) || target.DamageFrame != 700 {
+					t.Fatalf("live fault=%t/%t reason=%s marker=%d/%d attribution=%p hp=%d", h, result, reason, cached.LastHitKind, cached.LastHitCode, target.DamageSource, hp)
 				}
 			}
 		})
@@ -420,8 +420,8 @@ func TestPlayerDamageSentryPrefixLiveClassBoundary4E17B0(t *testing.T) {
 				r.DamageClear = func(*Object, int32) { hp++ }
 				r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 				h, result := PlayerDamageNative4E17B0(target, source, weapon, 19, object.DamageZapRay, r)
-				if h || result || reason != "unsupported live player ZAP_RAY tail record" || hp != 0 || cached.Field76 != 1 || cached.Field75 != 71 || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Player.ObserveTarget() != nil || target.DamageSource != nil || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
-					t.Fatalf("live class=%v handled=%t/%t reason=%s hp=%d marker=%d/%d", class, h, result, reason, hp, cached.Field76, cached.Field75)
+				if h || result || reason != "unsupported live player ZAP_RAY tail record" || hp != 0 || cached.LastHitKind != 1 || cached.LastHitCode != 71 || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Player.ObserveTarget() != nil || target.DamageSource != nil || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
+					t.Fatalf("live class=%v handled=%t/%t reason=%s hp=%d marker=%d/%d", class, h, result, reason, hp, cached.LastHitKind, cached.LastHitCode)
 				}
 			})
 		}

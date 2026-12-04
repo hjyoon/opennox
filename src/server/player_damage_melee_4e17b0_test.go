@@ -68,7 +68,7 @@ func damageMeleeArmorRuntime4E17B0(r *PlayerDamageRuntime4E17B0, armor *Object, 
 func damageMeleeMarker4E17B0(target *Object) (uint32, uint32, float32) {
 	if target.Class().Has(object.ClassPlayer) {
 		ud := target.UpdateDataPlayer()
-		return ud.Field76, ud.Field75, math.Float32frombits(ud.DamageCarryBits)
+		return ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits)
 	}
 	ud := target.UpdateDataMonster()
 	return ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits)
@@ -407,7 +407,7 @@ func TestPlayerDamageMeleeNative4E17B0UnsupportedAdmission(t *testing.T) {
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
 			tc.setup(target, &r)
-			target.UpdateDataPlayer().Field76, target.UpdateDataPlayer().Field75 = 67, 68
+			target.UpdateDataPlayer().LastHitKind, target.UpdateDataPlayer().LastHitCode = 67, 68
 			targetBefore, updateBefore, armorBefore := *target, *target.UpdateDataPlayer(), *armor
 			var reason string
 			r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
@@ -416,7 +416,7 @@ func TestPlayerDamageMeleeNative4E17B0UnsupportedAdmission(t *testing.T) {
 				// 004E22A0's live inventory lookup follows the common
 				// 004E18C4/004E1AA2 marker and 004E1B40 facing stage.
 				// It rejects before wear/HP, not before that hit prefix.
-				updateBefore.Field76, updateBefore.Field75 = 1, 0
+				updateBefore.LastHitKind, updateBefore.LastHitCode = 1, 0
 				if reason != "missing equipped melee block item" {
 					t.Fatalf("missing live block item was rejected at the wrong stage: %q", reason)
 				}

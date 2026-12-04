@@ -90,8 +90,8 @@ func TestSelfMissileFlamePlayerPrefixMatchesGAMEEXE4E17B0(t *testing.T) {
 			shieldGate := row.Gate == "shield-front" || row.Gate == "shield-back"
 			if player {
 				u := v.UpdateDataPlayer()
-				u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 91, math.Float32bits(.25), math.Float32bits(.5)
-				marker, kind, carry, armor = &u.Field76, &u.Field75, &u.DamageCarryBits, &u.ArmorAbsorptionBits
+				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 91, math.Float32bits(.25), math.Float32bits(.5)
+				marker, kind, carry, armor = &u.LastHitKind, &u.LastHitCode, &u.DamageCarryBits, &u.ArmorAbsorptionBits
 				if shieldGate {
 					u.State, u.Player.ArmorEquip = PlayerState16, 0x1000000
 				}
@@ -223,7 +223,7 @@ func TestSelfMissileFlamePlayerPrefixMatchesGAMEEXE4E17B0(t *testing.T) {
 			got.SourceAndGuardsUnchanged = *v == beforeV && *w == beforeW && *v.HealthData == beforeH
 			if player {
 				after := *v.UpdateDataPlayer()
-				after.Field76, after.Field75 = beforeP.Field76, beforeP.Field75
+				after.LastHitKind, after.LastHitCode = beforeP.LastHitKind, beforeP.LastHitCode
 				got.SourceAndGuardsUnchanged = got.SourceAndGuardsUnchanged && reflect.DeepEqual(after, beforeP) && reflect.DeepEqual(*after.Player, beforeInfo)
 			} else {
 				after := *v.UpdateDataMonster()

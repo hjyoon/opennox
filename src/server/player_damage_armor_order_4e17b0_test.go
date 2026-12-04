@@ -68,7 +68,7 @@ func TestPlayerDamageNative4E17B0OrderedArmorCallers(t *testing.T) {
 			}
 			setUnit(0.5)
 			if tc.player {
-				target.UpdateDataPlayer().Field76, target.UpdateDataPlayer().Field75 = 99, 77
+				target.UpdateDataPlayer().LastHitKind, target.UpdateDataPlayer().LastHitCode = 99, 77
 				target.UpdateDataPlayer().DamageCarryBits = math.Float32bits(0.25)
 			} else {
 				target.UpdateDataMonster().LastHitKind, target.UpdateDataMonster().LastHitCode = 99, 77

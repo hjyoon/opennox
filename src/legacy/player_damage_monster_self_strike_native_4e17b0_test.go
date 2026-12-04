@@ -26,7 +26,7 @@ func TestPlayerDamageMonsterSelfStrikeNative4E17B0(t *testing.T) {
 		for _, absorption := range []float32{0, 0.25, 1} {
 			t.Run(fmt.Sprintf("type-%d/armor-%g", typ, absorption), func(t *testing.T) {
 				player := &server.Player{}
-				ud := &server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(absorption), DamageCarryBits: math.Float32bits(0.125), Field76: 99, Field75: 77}
+				ud := &server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(absorption), DamageCarryBits: math.Float32bits(0.125), LastHitKind: 99, LastHitCode: 77}
 				attackerUD := &server.MonsterUpdateData{}
 				v := &server.Object{TypeInd: 71, ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(ud), HealthData: &server.HealthData{Cur: 200, Field2: 200, Max: 200}, Material: 0x4000, Damage: playerDamageMeleeCallbackNative4E17B0()}
 				a := &server.Object{TypeInd: 713, ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(attackerUD), HealthData: &server.HealthData{Cur: 200, Max: 200}, Material: 0x4000, PrevPos: types.Ptf(-20, 7)}
@@ -43,8 +43,8 @@ func TestPlayerDamageMonsterSelfStrikeNative4E17B0(t *testing.T) {
 				if !srv.IsEnemyTo(v, a) {
 					t.Fatal("native self-strike fixture is not hostile")
 				}
-				if !objectDamageDispatchCallNative(v, a, a, 10, typ) || v.HealthData.Cur != uint16(200-effective) || v.PendingSyncMask != math.MaxUint32 || ud.DamageCarryBits != math.Float32bits(carry) || ud.Field76 != 2 || ud.Field75 != uint32(typ) || v.DamageSource != a || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || attackerUD.PendingHitFrame != 1400 {
-					t.Fatalf("native self-strike: HP=%d want=%d marker=%d/%d", v.HealthData.Cur, 200-effective, ud.Field76, ud.Field75)
+				if !objectDamageDispatchCallNative(v, a, a, 10, typ) || v.HealthData.Cur != uint16(200-effective) || v.PendingSyncMask != math.MaxUint32 || ud.DamageCarryBits != math.Float32bits(carry) || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || v.DamageSource != a || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || attackerUD.PendingHitFrame != 1400 {
+					t.Fatalf("native self-strike: HP=%d want=%d marker=%d/%d", v.HealthData.Cur, 200-effective, ud.LastHitKind, ud.LastHitCode)
 				}
 				if a.HealthData.Cur != 200 {
 					t.Fatal("strike damaged the attacker")

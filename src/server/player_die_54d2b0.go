@@ -120,19 +120,19 @@ func playerDieOnlinePacket54D2B0(unit *Object, update *PlayerUpdateData, primary
 			sourceID = source.TypeInd
 			sourceKind = 1
 		case source.Class().Has(object.ClassPlayer):
-			sourceID = uint16(update.Field75)
-			sourceKind = byte(update.Field76)
+			sourceID = uint16(update.LastHitCode)
+			sourceKind = byte(update.LastHitKind)
 		case source.ObjOwner != nil && source.ObjOwner.Class().Has(object.ClassPlayer):
-			sourceID = uint16(update.Field75)
-			sourceKind = byte(update.Field76)
+			sourceID = uint16(update.LastHitCode)
+			sourceKind = byte(update.LastHitKind)
 		case source.ObjOwner != nil && source.ObjOwner.Class().Has(object.ClassMonster):
 			sourceID = source.ObjOwner.TypeInd
 			sourceKind = 1
 		}
 	}
 	if sourceKind == 0 {
-		sourceID = uint16(update.Field75)
-		sourceKind = byte(update.Field76)
+		sourceID = uint16(update.LastHitCode)
+		sourceKind = byte(update.LastHitKind)
 	}
 	binary.LittleEndian.PutUint16(packet[8:], sourceID)
 	packet[10] = sourceKind

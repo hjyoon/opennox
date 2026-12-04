@@ -22,7 +22,7 @@ func TestPlayerDamageMonsterSelfStrikeArmor4E17B0(t *testing.T) {
 						v, a := monsterImpactTarget4E17B0(t, "player"), monsterImpactTarget4E17B0(t, "monster")
 						ud := v.UpdateDataPlayer()
 						ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(armor), math.Float32bits(0.125)
-						ud.Field76, ud.Field75 = 99, 77
+						ud.LastHitKind, ud.LastHitCode = 99, 77
 						scale := float32(1)
 						if mode == "quest" {
 							scale = .5
@@ -32,7 +32,7 @@ func TestPlayerDamageMonsterSelfStrikeArmor4E17B0(t *testing.T) {
 						r := damageMeleeRuntimeFixture4E17B0(t)
 						var events []string
 						r.BlockSourceExcluded = func(attack *Object) bool {
-							if attack != a || ud.Field76 != 0 || ud.Field75 != 77 {
+							if attack != a || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
 								t.Fatal("self-weapon prefix marker")
 							}
 							events = append(events, "exclude")
@@ -40,7 +40,7 @@ func TestPlayerDamageMonsterSelfStrikeArmor4E17B0(t *testing.T) {
 						}
 						r.BlockDirection = func(*Object, types.Pointf) bool { events = append(events, "facing"); return false }
 						r.GodMode = func() bool {
-							if ud.Field76 != 2 || ud.Field75 != uint32(typ) || ud.DamageCarryBits != original.Carry {
+							if ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || ud.DamageCarryBits != original.Carry {
 								t.Fatal("God before cached marker/live carry")
 							}
 							events = append(events, "god")
@@ -82,13 +82,13 @@ func TestPlayerDamageMonsterSelfStrikeCachedPrefix4E17B0(t *testing.T) {
 			v, a := monsterImpactTarget4E17B0(t, "player"), monsterImpactTarget4E17B0(t, "monster")
 			cached := v.UpdateDataPlayer()
 			armor := damageMeleeArmorFixture4E17B0(v, 0.25, 0.125)
-			live := &PlayerUpdateData{Player: &Player{}, DamageCarryBits: math.Float32bits(0.5), ArmorAbsorptionBits: math.Float32bits(1), Field76: 55}
-			cached.Field76, cached.Field75 = 99, 77
+			live := &PlayerUpdateData{Player: &Player{}, DamageCarryBits: math.Float32bits(0.5), ArmorAbsorptionBits: math.Float32bits(1), LastHitKind: 55}
+			cached.LastHitKind, cached.LastHitCode = 99, 77
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.25)
 			pos := a.PrevPos
 			r.BlockSourceExcluded = func(*Object) bool {
-				if cached.Field76 != 0 {
+				if cached.LastHitKind != 0 {
 					t.Fatal("entry marker not cleared")
 				}
 				v.UpdateData, a.PrevPos = unsafe.Pointer(live), types.Ptf(-100, 99)
@@ -103,7 +103,7 @@ func TestPlayerDamageMonsterSelfStrikeCachedPrefix4E17B0(t *testing.T) {
 			original := selfStrikeOriginal4E17B0(t, false, true, typ, 5, .25, .5, false, 1)
 			amount, carry := original.Damage, math.Float32frombits(original.Carry)
 			r.DefaultDamage = func(_, source, weapon *Object, damage int32, dt object.DamageType) bool {
-				if source != a || weapon != a || damage != amount || dt != typ || cached.Field76 != 2 || cached.Field75 != uint32(typ) || live.DamageCarryBits != math.Float32bits(carry) {
+				if source != a || weapon != a || damage != amount || dt != typ || cached.LastHitKind != 2 || cached.LastHitCode != uint32(typ) || live.DamageCarryBits != math.Float32bits(carry) {
 					t.Fatal("cached armor/marker vs live carry")
 				}
 				return true
@@ -112,7 +112,7 @@ func TestPlayerDamageMonsterSelfStrikeCachedPrefix4E17B0(t *testing.T) {
 				t.Fatal("cached self-strike rejected")
 			}
 			wantWear, wantItemCarryBits := itemDurabilityHistoricalExpected(t, float32(5-amount)*0.25, 0.4)
-			if live.Field76 != 55 || cached.DamageCarryBits != math.Float32bits(0.125) || armor.HealthData.Cur != uint16(25-wantWear) || armor.UpdateDataWeaponArmor().Field0 != wantItemCarryBits {
+			if live.LastHitKind != 55 || cached.DamageCarryBits != math.Float32bits(0.125) || armor.HealthData.Cur != uint16(25-wantWear) || armor.UpdateDataWeaponArmor().Field0 != wantItemCarryBits {
 				t.Fatal("wrong record mutated")
 			}
 		})
@@ -136,7 +136,7 @@ func TestPlayerDamageMonsterSelfStrikeDrainRaw4E17B0(t *testing.T) {
 				v, a := monsterImpactTarget4E17B0(t, "player"), monsterImpactTarget4E17B0(t, "monster")
 				ud := v.UpdateDataPlayer()
 				armor := damageMeleeArmorFixture4E17B0(v, 1, 0.125)
-				ud.Field76, ud.Field75 = 99, 77
+				ud.LastHitKind, ud.LastHitCode = 99, 77
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				r.BlockDirection = func(*Object, types.Pointf) bool { return false }
 				r.GodMode = func() bool { return mode == "god" }
@@ -158,7 +158,7 @@ func TestPlayerDamageMonsterSelfStrikeDrainRaw4E17B0(t *testing.T) {
 				if h, result := PlayerDamageNative4E17B0(v, a, a, raw, object.DamageDrain, r); !h || !result {
 					t.Fatal("DRAIN rejected")
 				}
-				if called != (mode != "god") || ud.DamageCarryBits != math.Float32bits(0.125) || armor.HealthData.Cur != 25 || ud.Field76 != 2 || ud.Field75 != 4 {
+				if called != (mode != "god") || ud.DamageCarryBits != math.Float32bits(0.125) || armor.HealthData.Cur != 25 || ud.LastHitKind != 2 || ud.LastHitCode != 4 {
 					t.Fatal("DRAIN changed armor/carry or skipped original marker/God ordering")
 				}
 			})

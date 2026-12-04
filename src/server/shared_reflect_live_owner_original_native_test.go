@@ -94,8 +94,8 @@ func sharedReflectOriginalR82(t *testing.T, partial bool) {
 			}
 			*source = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(su)}
 			*cloud = Object{TypeInd: 1174, ObjClass: object.ClassMissile, ObjSubClass: object.SubClass(want.Input.Subclass), PosVec: types.Ptf(19, 11), PrevPos: types.Ptf(17, 9), ObjOwner: source}
-			*entry = PlayerUpdateData{Player: info, State: PlayerState13, Field76: 99, Field75: 77}
-			*live = PlayerUpdateData{Player: info, Field76: 31, Field75: 33}
+			*entry = PlayerUpdateData{Player: info, State: PlayerState13, LastHitKind: 99, LastHitCode: 77}
+			*live = PlayerUpdateData{Player: info, LastHitKind: 31, LastHitCode: 33}
 			info.StatusFlags = 0
 			info.CameraFollowObj = nil
 			type frame struct {
@@ -131,8 +131,8 @@ func sharedReflectOriginalR82(t *testing.T, partial bool) {
 				}
 				t.Fatal("mutable field outside C frames")
 			}
-			permit(unsafe.Pointer(&entry.Field76), 4)
-			permit(unsafe.Pointer(&entry.Field75), 4)
+			permit(unsafe.Pointer(&entry.LastHitKind), 4)
+			permit(unsafe.Pointer(&entry.LastHitCode), 4)
 			permit(unsafe.Pointer(&npc.LastHitKind), 4)
 			permit(unsafe.Pointer(&npc.LastHitCode), 4)
 			t.Cleanup(func() {
@@ -279,13 +279,13 @@ func sharedReflectOriginalR82(t *testing.T, partial bool) {
 			}
 			got := want
 			got.Services = services
-			got.Marker = entry.Field76
-			got.MarkerType = entry.Field75
+			got.Marker = entry.LastHitKind
+			got.MarkerType = entry.LastHitCode
 			if !want.Input.Player {
 				got.Marker, got.MarkerType = npc.LastHitKind, npc.LastHitCode
 			}
-			got.LiveMarker = live.Field76
-			got.LiveMarkerType = live.Field75
+			got.LiveMarker = live.LastHitKind
+			got.LiveMarkerType = live.LastHitCode
 			got.CloudClass = uint32(cloud.ObjClass)
 			got.CloudSubclass = uint32(cloud.ObjSubClass)
 			got.CloudType = cloud.TypeInd

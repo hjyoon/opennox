@@ -28,8 +28,8 @@ func TestPlayerDamageNative4E17B0MonsterElectricPlayer(t *testing.T) {
 			r.QuestMode = func() bool { return true }
 			r.QuestDamageScale = func() float32 { return 0.5 }
 			r.DefaultDamage = func(v, a, weapon *Object, damage int32, gotType object.DamageType) bool {
-				if v != target || a != source || weapon != nil || damage != 2 || gotType != typ || update.Field76 != 2 || update.Field75 != uint32(typ) {
-					t.Fatalf("default entry: damage=%d marker=%#x/%d", damage, update.Field75, update.Field76)
+				if v != target || a != source || weapon != nil || damage != 2 || gotType != typ || update.LastHitKind != 2 || update.LastHitCode != uint32(typ) {
+					t.Fatalf("default entry: damage=%d marker=%#x/%d", damage, update.LastHitCode, update.LastHitKind)
 				}
 				return DefaultDamageWorld4E0B30(v, a, weapon, damage, gotType, DefaultDamageWorldRuntime4E0B30{
 					Frame: r.Frame, GameplayFlag1: func() bool { return true }, IsEnemy: r.IsEnemy,
@@ -86,7 +86,7 @@ func TestPlayerDamageNative4E17B0ElectricArmorBeforeGodMode(t *testing.T) {
 	r.ItemArmorValue = func(*Object) float32 { return 0.4 }
 	r.CanDamageArmor = func(got *Object) bool { return got == armor }
 	r.DamageArmor = func(item, attacker, weapon *Object, damage int32, typ object.DamageType) bool {
-		if item != armor || attacker != source || weapon != nil || damage != 8 || typ != object.DamageAirborneElectric || update.Field76 != 0 {
+		if item != armor || attacker != source || weapon != nil || damage != 8 || typ != object.DamageAirborneElectric || update.LastHitKind != 0 {
 			t.Fatal("electric distributes RAW damage to equipped armor")
 		}
 		events = append(events, "armor")
@@ -107,8 +107,8 @@ func TestPlayerDamageNative4E17B0ElectricArmorBeforeGodMode(t *testing.T) {
 	if h, result := PlayerDamageNative4E17B0(target, source, nil, 8, object.DamageAirborneElectric, r); !h || !result {
 		t.Fatalf("GodMode electric hit=%t/%t", h, result)
 	}
-	if !reflect.DeepEqual(events, []string{"electric-armor", "armor", "report", "god"}) || armor.HealthData.Cur != 92 || *carry != 0.25 || update.Field76 != 2 || update.Field75 != 17 || target.HealthData.Cur != 20 || len(damages) != 0 {
-		t.Fatalf("events=%v armor=%d carry=%g marker=%#x/%d", events, armor.HealthData.Cur, *carry, update.Field75, update.Field76)
+	if !reflect.DeepEqual(events, []string{"electric-armor", "armor", "report", "god"}) || armor.HealthData.Cur != 92 || *carry != 0.25 || update.LastHitKind != 2 || update.LastHitCode != 17 || target.HealthData.Cur != 20 || len(damages) != 0 {
+		t.Fatalf("events=%v armor=%d carry=%g marker=%#x/%d", events, armor.HealthData.Cur, *carry, update.LastHitCode, update.LastHitKind)
 	}
 }
 
@@ -159,7 +159,7 @@ func TestPlayerDamageNative4E17B0ElectricMinimumAndReflect(t *testing.T) {
 				t.Fatalf("audio=%t inline damage=%v", audio, damages)
 			}
 			if tc.wantAudio {
-				if len(forwarded) != 0 || update.DamageCarryBits != 0 || update.Field76 != 0 {
+				if len(forwarded) != 0 || update.DamageCarryBits != 0 || update.LastHitKind != 0 {
 					t.Fatal("reflected hit reached electric carry/default")
 				}
 			} else if !reflect.DeepEqual(forwarded, []int32{tc.wantDamage}) || math.Float32frombits(update.DamageCarryBits) != 0.25 {
@@ -174,7 +174,7 @@ func TestPlayerDamageNative4E17B0ElectricMissingServicesDoesNotMutate(t *testing
 		t.Run(missing, func(t *testing.T) {
 			target, source, sound := playerDamageFixture4E17B0(t)
 			update := target.UpdateDataPlayer()
-			update.DamageCarryBits, update.Field75, update.Field76 = math.Float32bits(0.25), 41, 7
+			update.DamageCarryBits, update.LastHitCode, update.LastHitKind = math.Float32bits(0.25), 41, 7
 			var damages []int32
 			r := playerDamageRuntime4E17B0(t, sound, &damages)
 			r.ElectricArmorScale = func(*Object) float32 { return 1 }
@@ -196,7 +196,7 @@ func TestPlayerDamageNative4E17B0ElectricMissingServicesDoesNotMutate(t *testing
 			if h, result := PlayerDamageNative4E17B0(target, source, nil, 2, object.DamageAirborneElectric, r); h || result || reason == "" {
 				t.Fatalf("unsupported electric=%t/%t reason=%q", h, result, reason)
 			}
-			if update.DamageCarryBits != math.Float32bits(0.25) || update.Field75 != 41 || update.Field76 != 7 || len(damages) != 0 || target.HealthData.Cur != 20 {
+			if update.DamageCarryBits != math.Float32bits(0.25) || update.LastHitCode != 41 || update.LastHitKind != 7 || len(damages) != 0 || target.HealthData.Cur != 20 {
 				t.Fatal("unsupported electric mutated player")
 			}
 		})

@@ -192,13 +192,13 @@ func TestPlayerDamageSourceLessPhysical4E17B0CachedArmorAndLiveCarry(t *testing.
 	armor := damageMeleeArmorFixture4E17B0(v, .5, .125)
 	cached := v.UpdateDataPlayer()
 	cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, v
-	cached.Field76, cached.Field75 = 99, 77
-	live := &PlayerUpdateData{Player: &Player{}, ArmorAbsorptionBits: math.Float32bits(.9), DamageCarryBits: math.Float32bits(.25), Field76: 71, Field75: 73}
+	cached.LastHitKind, cached.LastHitCode = 99, 77
+	live := &PlayerUpdateData{Player: &Player{}, ArmorAbsorptionBits: math.Float32bits(.9), DamageCarryBits: math.Float32bits(.25), LastHitKind: 71, LastHitCode: 73}
 	r := damageMeleeRuntimeFixture4E17B0(t)
 	damageMeleeArmorRuntime4E17B0(&r, armor, .5)
 	observations := 0
 	r.ObserveClear = func(target *Object) {
-		if target != v || cached.Field76 != 0 {
+		if target != v || cached.LastHitKind != 0 {
 			t.Fatal("cached marker was not cleared before ObserveClear")
 		}
 		observations++
@@ -215,8 +215,8 @@ func TestPlayerDamageSourceLessPhysical4E17B0CachedArmorAndLiveCarry(t *testing.
 	}
 	r.DefaultDamage = func(*Object, *Object, *Object, int32, object.DamageType) bool { return true }
 	if h, ok := PlayerDamageNative4E17B0(v, nil, nil, 9, object.DamageBlade, r); !h || !ok || observations != 1 ||
-		cached.Field76 != 2 || cached.Field75 != 0 || cached.DamageCarryBits != math.Float32bits(.125) ||
-		live.Field76 != 71 || live.Field75 != 73 || live.DamageCarryBits != math.Float32bits(.75) {
+		cached.LastHitKind != 2 || cached.LastHitCode != 0 || cached.DamageCarryBits != math.Float32bits(.125) ||
+		live.LastHitKind != 71 || live.LastHitCode != 73 || live.DamageCarryBits != math.Float32bits(.75) {
 		t.Fatal("source-less cached marker/live carry contract changed")
 	}
 }

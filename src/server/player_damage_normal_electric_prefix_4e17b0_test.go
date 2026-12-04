@@ -24,7 +24,7 @@ func normalElectricPrefixFixture4E17B0(t *testing.T, playerSource, selfWeapon bo
 	// A normal target does not require or invoke ObserveClear.
 	r.ObserveClear = nil
 	r.ElectricArmorScale = func(v *Object) float32 {
-		if v != target || cached.Field76 != 0 {
+		if v != target || cached.LastHitKind != 0 {
 			t.Fatal("electric scale preceded the cached marker reset")
 		}
 		*events = append(*events, "scale")
@@ -54,7 +54,7 @@ func TestPlayerDamageNormalElectricPrefix4E17B0(t *testing.T) {
 					blocked := defense == "Reflect front" && typ == object.DamageAirborneElectric
 					previous := source.PrevPos
 					exclusion := func(v *Object, hasWeapon bool) bool {
-						if v != source || hasWeapon != selfWeapon || blocked || cached.Field76 != 0 || cached.Field75 != 77 {
+						if v != source || hasWeapon != selfWeapon || blocked || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 							t.Fatal("normal electric exclusion skipped the clear marker or used the wrong 4/6 set")
 						}
 						events = append(events, "exclude")
@@ -65,7 +65,7 @@ func TestPlayerDamageNormalElectricPrefix4E17B0(t *testing.T) {
 					r.BlockSourceExcluded = func(v *Object) bool { return exclusion(v, true) }
 					r.BlockSourceOnlyExcluded = func(v *Object) bool { return exclusion(v, false) }
 					r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-						if v != target || cached.Field76 != 0 || cached.Field75 != 77 {
+						if v != target || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 							t.Fatal("normal electric direction preceded the cached marker reset")
 						}
 						if pos == source.PosVec {
@@ -94,7 +94,7 @@ func TestPlayerDamageNormalElectricPrefix4E17B0(t *testing.T) {
 						amount = -2
 					}
 					r.DefaultDamage = func(v, a, w *Object, d int32, gotType object.DamageType) bool {
-						if blocked || v != target || a != source || w != weapon || d != amount || gotType != typ || cached.Field76 != 2 || cached.Field75 != uint32(typ) {
+						if blocked || v != target || a != source || w != weapon || d != amount || gotType != typ || cached.LastHitKind != 2 || cached.LastHitCode != uint32(typ) {
 							t.Fatal("normal electric prefix changed the signed switch tail or attributed a self weapon")
 						}
 						events = append(events, "default")
@@ -120,8 +120,8 @@ func TestPlayerDamageNormalElectricPrefix4E17B0(t *testing.T) {
 							residual = 0.5
 						}
 					}
-					if !h || result == blocked || !slices.Equal(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(residual) || target.HealthData.Cur != hp {
-						t.Fatalf("normal prefix=%t/%t events=%v want=%v marker=%d/%d carry=%g HP=%d", h, result, events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits), target.HealthData.Cur)
+					if !h || result == blocked || !slices.Equal(events, want) || cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(residual) || target.HealthData.Cur != hp {
+						t.Fatalf("normal prefix=%t/%t events=%v want=%v marker=%d/%d carry=%g HP=%d", h, result, events, want, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits), target.HealthData.Cur)
 					}
 					if blocked && len(damages) != 0 || !blocked && !slices.Equal(damages, []int32{amount}) {
 						t.Fatalf("normal prefix HP tail=%v", damages)
@@ -140,7 +140,7 @@ func TestPlayerDamageNormalElectricPrefixLive4E17B0(t *testing.T) {
 					var events []string
 					var damages []int32
 					target, source, weapon, cached, r := normalElectricPrefixFixture4E17B0(t, playerSource, selfWeapon, &events, &damages)
-					live := &PlayerUpdateData{State: PlayerState16, DamageCarryBits: math.Float32bits(-0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{State: PlayerState16, DamageCarryBits: math.Float32bits(-0.5), LastHitKind: 31, LastHitCode: 33}
 					if marker != 99 {
 						// A replacement observer must not restart an already consumed prefix.
 						live.Player = &Player{StatusFlags: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x400}
@@ -148,10 +148,10 @@ func TestPlayerDamageNormalElectricPrefixLive4E17B0(t *testing.T) {
 					previous := source.PrevPos
 					swap := func() {
 						target.UpdateData = unsafe.Pointer(live)
-						cached.Field76, cached.Field75 = marker, 777
+						cached.LastHitKind, cached.LastHitCode = marker, 777
 					}
 					exclusion := func(v *Object) bool {
-						if v != source || cached.Field76 != 0 {
+						if v != source || cached.LastHitKind != 0 {
 							t.Fatal("normal live exclusion did not consume the entry reset")
 						}
 						events = append(events, "exclude")
@@ -174,7 +174,7 @@ func TestPlayerDamageNormalElectricPrefixLive4E17B0(t *testing.T) {
 					}
 					r.ObserveClear = func(*Object) { t.Fatal("normal prefix re-queried the replacement observer") }
 					r.ElectricArmorScale = func(v *Object) float32 {
-						if v != target || target.UpdateDataPlayer() != live || cached.Field76 != marker || cached.Field75 != 777 {
+						if v != target || target.UpdateDataPlayer() != live || cached.LastHitKind != marker || cached.LastHitCode != 777 {
 							t.Fatal("normal electric tail reset the marker or ignored the replacement record")
 						}
 						events = append(events, "scale")
@@ -185,14 +185,14 @@ func TestPlayerDamageNormalElectricPrefixLive4E17B0(t *testing.T) {
 						wantMarker, wantType = 2, uint32(typ)
 					}
 					r.DefaultDamage = func(v, a, w *Object, d int32, gotType object.DamageType) bool {
-						if v != target || a != source || w != weapon || d != 2 || gotType != typ || cached.Field76 != wantMarker || cached.Field75 != wantType {
+						if v != target || a != source || w != weapon || d != 2 || gotType != typ || cached.LastHitKind != wantMarker || cached.LastHitCode != wantType {
 							t.Fatal("normal live tail lost cached-marker/live-carry separation")
 						}
 						events = append(events, "default")
 						return true
 					}
 					h, result := PlayerDamageNative4E17B0(target, source, weapon, 5, typ, r)
-					if !h || !result || !slices.Equal(events, []string{"exclude", "direction", "scale", "default"}) || cached.DamageCarryBits != math.Float32bits(0.5) || live.DamageCarryBits != 0 || live.Field76 != 31 || live.Field75 != 33 || target.HealthData.Cur != 60 {
+					if !h || !result || !slices.Equal(events, []string{"exclude", "direction", "scale", "default"}) || cached.DamageCarryBits != math.Float32bits(0.5) || live.DamageCarryBits != 0 || live.LastHitKind != 31 || live.LastHitCode != 33 || target.HealthData.Cur != 60 {
 						t.Fatalf("normal live prefix=%t/%t events=%v cached/live carry=%g/%g", h, result, events, math.Float32frombits(cached.DamageCarryBits), math.Float32frombits(live.DamageCarryBits))
 					}
 				})
@@ -243,7 +243,7 @@ func TestPlayerDamageNormalElectricPrefixMissing4E17B0(t *testing.T) {
 				before, beforeCached, beforePlayer, beforeSource, beforeHealth := *target, *cached, *cached.Player, *source, *target.HealthData
 				h, result := PlayerDamageNative4E17B0(target, source, weapon, -5, typ, r)
 				if h || result || reason == "" || len(events) != 0 || len(damages) != 0 || *target != before || *cached != beforeCached || *cached.Player != beforePlayer || *source != beforeSource || *target.HealthData != beforeHealth {
-					t.Fatalf("missing normal prefix service=%t/%t reason=%q events=%v marker=%d", h, result, reason, events, cached.Field76)
+					t.Fatalf("missing normal prefix service=%t/%t reason=%q events=%v marker=%d", h, result, reason, events, cached.LastHitKind)
 				}
 			})
 		}
@@ -281,7 +281,7 @@ func TestPlayerDamageNormalElectricPrefixEarly4E17B0(t *testing.T) {
 				before, beforeCached, beforePlayer, beforeSource := *target, *cached, *cached.Player, *source
 				h, result := PlayerDamageNative4E17B0(target, source, weapon, -5, typ, r)
 				if !h || result != (gate == "invulnerable") || *target != before || *cached != beforeCached || *cached.Player != beforePlayer || *source != beforeSource {
-					t.Fatalf("normal electric early gate=%t/%t marker=%d", h, result, cached.Field76)
+					t.Fatalf("normal electric early gate=%t/%t marker=%d", h, result, cached.LastHitKind)
 				}
 			})
 		}
@@ -304,7 +304,7 @@ func TestPlayerDamageNormalElectricPrefixInvalid4E17B0(t *testing.T) {
 						}
 					}
 					exclusion := func(*Object) bool {
-						if cached.Field76 != 0 {
+						if cached.LastHitKind != 0 {
 							t.Fatal("normal invalidation preceded the entry reset")
 						}
 						events = append(events, "exclude")
@@ -329,8 +329,8 @@ func TestPlayerDamageNormalElectricPrefixInvalid4E17B0(t *testing.T) {
 					reason := ""
 					r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 					h, result := PlayerDamageNative4E17B0(target, source, weapon, -5, typ, r)
-					if h || result || reason != "unsupported live player electric record" || !slices.Equal(events, []string{"exclude", "direction"}) || cached.Field76 != 0 || cached.Field75 != 77 || cached.DamageCarryBits != math.Float32bits(0.5) || target.HealthData.Cur != 60 {
-						t.Fatalf("normal invalid record=%t/%t reason=%q events=%v marker=%d", h, result, reason, events, cached.Field76)
+					if h || result || reason != "unsupported live player electric record" || !slices.Equal(events, []string{"exclude", "direction"}) || cached.LastHitKind != 0 || cached.LastHitCode != 77 || cached.DamageCarryBits != math.Float32bits(0.5) || target.HealthData.Cur != 60 {
+						t.Fatalf("normal invalid record=%t/%t reason=%q events=%v marker=%d", h, result, reason, events, cached.LastHitKind)
 					}
 				})
 			}

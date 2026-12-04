@@ -147,8 +147,8 @@ func TestPlayerDieNative54D2B0HostedOnlineMonsterDeath(t *testing.T) {
 	unit, update, _ := playerDieFixture54D2B0()
 	unit.NetCode = 23
 	unit.DamageSource = &Object{ObjClass: object.ClassMonster, TypeInd: 1353}
-	update.Field75 = 0xaabb
-	update.Field76 = 9
+	update.LastHitCode = 0xaabb
+	update.LastHitKind = 9
 
 	var events []string
 	runtime := playerDieRuntime54D2B0(t, &events)
@@ -179,8 +179,8 @@ func TestPlayerDieNative54D2B0HostedOnlineMonsterDeath(t *testing.T) {
 	if code != 14 || packet != wantPacket {
 		t.Fatalf("death text = %d/%v, want 14/%v", code, packet, wantPacket)
 	}
-	if update.Field76 != 0 {
-		t.Fatalf("online damage marker was not cleared: %d", update.Field76)
+	if update.LastHitKind != 0 {
+		t.Fatalf("online damage marker was not cleared: %d", update.LastHitKind)
 	}
 }
 
@@ -189,8 +189,8 @@ func TestPlayerDieNative54D2B0OnlinePlayerAttribution(t *testing.T) {
 	unit.NetCode = 23
 	killer := &Object{ObjClass: object.ClassPlayer, NetCode: 101}
 	unit.DamageSource = &Object{ObjOwner: killer}
-	update.Field75 = 2
-	update.Field76 = 2
+	update.LastHitCode = 2
+	update.LastHitKind = 2
 	player.LastAggressorPending = 1
 	player.LastAggressorPlayerIndex = 7
 	player.SetLastAggressorFrame(950)

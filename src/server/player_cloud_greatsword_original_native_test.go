@@ -112,8 +112,8 @@ func playerCloudGreatSwordOriginalR78(t *testing.T, partial bool) {
 			*target = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(entry), InvFirstItem: item}
 			*source = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(sourceUpdate)}
 			*cloud = Object{TypeInd: 1174, ObjClass: object.Class(0x110000), PrevPos: types.Ptf(17, 9), ObjOwner: source}
-			*entry = PlayerUpdateData{ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.25), Field76: 99, Field75: 77, State: PlayerState(want.Input.State), Player: info}
-			*live = PlayerUpdateData{Field76: 31, Field75: 33, State: PlayerState0, Player: info}
+			*entry = PlayerUpdateData{ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.25), LastHitKind: 99, LastHitCode: 77, State: PlayerState(want.Input.State), Player: info}
+			*live = PlayerUpdateData{LastHitKind: 31, LastHitCode: 33, State: PlayerState0, Player: info}
 			info.WeaponEquip = 0x400
 			*hp1 = HealthData{Cur: 50, Max: 50}
 			*hp2 = *hp1
@@ -151,8 +151,8 @@ func playerCloudGreatSwordOriginalR78(t *testing.T, partial bool) {
 				}
 				t.Fatal("mutable output outside owned C frames")
 			}
-			permit(unsafe.Pointer(&entry.Field76), 4)
-			permit(unsafe.Pointer(&entry.Field75), 4)
+			permit(unsafe.Pointer(&entry.LastHitKind), 4)
+			permit(unsafe.Pointer(&entry.LastHitCode), 4)
 			var services []playerCloudGreatSwordServiceR78
 			add := func(s playerCloudGreatSwordServiceR78) { services = append(services, s) }
 			mode := want.Input.Mode
@@ -166,7 +166,7 @@ func playerCloudGreatSwordOriginalR78(t *testing.T, partial bool) {
 					return want.Input.Coop
 				},
 				BlockSourceExcluded: func(got *Object) bool {
-					if got != cloud || entry.Field76 != 0 || entry.Field75 != 77 {
+					if got != cloud || entry.LastHitKind != 0 || entry.LastHitCode != 77 {
 						t.Fatal("exclusion identity/prefix")
 					}
 					return mode == "excluded-type"
@@ -319,8 +319,8 @@ func playerCloudGreatSwordOriginalR78(t *testing.T, partial bool) {
 			}
 			got := want
 			got.Services = services
-			got.Marker = entry.Field76
-			got.MarkerType = entry.Field75
+			got.Marker = entry.LastHitKind
+			got.MarkerType = entry.LastHitCode
 			got.CloudClass = uint32(cloud.ObjClass)
 			got.CloudSubclass = uint32(cloud.ObjSubClass)
 			got.CloudOwner = "source"

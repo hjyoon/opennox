@@ -78,7 +78,7 @@ func TestPlayerDamageWorldFlame4E17B0SignedArmorQuest(t *testing.T) {
 						var marker, kind *uint32
 						if victim == "player" {
 							ud := v.UpdateDataPlayer()
-							marker, kind = &ud.Field76, &ud.Field75
+							marker, kind = &ud.LastHitKind, &ud.LastHitCode
 						} else {
 							ud := v.UpdateDataMonster()
 							marker, kind = &ud.LastHitKind, &ud.LastHitCode
@@ -294,9 +294,9 @@ func TestPlayerDamageWorldFlame4E17B0CachedPrefixLiveArmor(t *testing.T) {
 				cached := v.UpdateDataPlayer()
 				ud, free := alloc.NewHigh(PlayerUpdateData{})
 				t.Cleanup(free)
-				*ud = PlayerUpdateData{Player: cached.Player, State: PlayerState16, Field76: 79, ArmorAbsorptionBits: math.Float32bits(2)}
-				marker, kind, cachedArmor = &cached.Field76, &cached.Field75, &cached.Player.ArmorEquip
-				liveMarker, liveArmor, live = &ud.Field76, &ud.ArmorAbsorptionBits, unsafe.Pointer(ud)
+				*ud = PlayerUpdateData{Player: cached.Player, State: PlayerState16, LastHitKind: 79, ArmorAbsorptionBits: math.Float32bits(2)}
+				marker, kind, cachedArmor = &cached.LastHitKind, &cached.LastHitCode, &cached.Player.ArmorEquip
+				liveMarker, liveArmor, live = &ud.LastHitKind, &ud.ArmorAbsorptionBits, unsafe.Pointer(ud)
 			} else {
 				cached := v.UpdateDataMonster()
 				ud, free := alloc.NewHigh(MonsterUpdateData{})

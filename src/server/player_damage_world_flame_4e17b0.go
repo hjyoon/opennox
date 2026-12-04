@@ -68,7 +68,7 @@ func playerDamageWorldFlame4E17B0(
 		}
 		cached = playerDamageGreatSwordContext4E17B0{
 			weaponFlags: update.Player.WeaponEquip, armorFlags: update.Player.ArmorEquip,
-			state: &update.State, marker: &update.Field76, markerType: &update.Field75,
+			state: &update.State, marker: &update.LastHitKind, markerType: &update.LastHitCode,
 		}
 		if update.Player.StatusFlags&1 != 0 {
 			return true, false

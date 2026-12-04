@@ -286,11 +286,11 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellCachedAndLive(t *testing.T) {
 					old := target.UpdateDataPlayer()
 					old.Player.StatusFlags, old.Player.CameraFollowObj = 2, source
 					r.ObserveClear = func(*Object) {
-						if old.Field76 != 0 {
+						if old.LastHitKind != 0 {
 							t.Fatal("observer preceded marker clear")
 						}
 						events = append(events, "observe")
-						target.UpdateData = unsafe.Pointer(&PlayerUpdateData{Player: &Player{}, State: PlayerState13, Field76: 99})
+						target.UpdateData = unsafe.Pointer(&PlayerUpdateData{Player: &Player{}, State: PlayerState13, LastHitKind: 99})
 					}
 				}
 				pos := source.PrevPos

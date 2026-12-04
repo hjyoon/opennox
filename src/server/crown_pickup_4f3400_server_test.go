@@ -55,7 +55,7 @@ func TestCrownPickup4F3400NativeLayout(t *testing.T) {
 		{"Object.NetCode", unsafe.Offsetof(Object{}.NetCode), wantNetCode},
 		{"Object.TeamVal", unsafe.Offsetof(Object{}.TeamVal), wantTeam},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
-		{"PlayerUpdateData.Field66", unsafe.Offsetof(PlayerUpdateData{}.Field66), wantPlayerFrame},
+		{"PlayerUpdateData.Field66", unsafe.Offsetof(PlayerUpdateData{}.CrownPickupFrame), wantPlayerFrame},
 		{"CrownUpdateData size", unsafe.Sizeof(CrownUpdateData{}), wantCrownUpdateSize},
 		{"CrownUpdateData.Field0", unsafe.Offsetof(CrownUpdateData{}.Field0), 0},
 		{"CrownUpdateData.PickupTarget", unsafe.Offsetof(CrownUpdateData{}.PickupTarget), wantCrownPending},
@@ -92,8 +92,8 @@ func TestCrownPickupNative4F3400BindsFieldsAndEffects(t *testing.T) {
 		return 0x89abcdef
 	}
 	deps.setOwner = func(owner, item *Object) {
-		if owner != who || item != crown || playerUpdate.Field66 != 0x89abcdef {
-			t.Fatalf("owner args/frame = (%p,%p,%#x)", owner, item, playerUpdate.Field66)
+		if owner != who || item != crown || playerUpdate.CrownPickupFrame != 0x89abcdef {
+			t.Fatalf("owner args/frame = (%p,%p,%#x)", owner, item, playerUpdate.CrownPickupFrame)
 		}
 		events = append(events, "owner")
 	}

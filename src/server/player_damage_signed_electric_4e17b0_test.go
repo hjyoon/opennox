@@ -21,18 +21,18 @@ func signedElectricFixture4E17B0(t *testing.T, playerSource, selfWeapon, observe
 	if observed {
 		cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
 		cached.DamageCarryBits = math.Float32bits(0.125)
-		live = &PlayerUpdateData{Player: &Player{}, State: PlayerState21, DamageCarryBits: math.Float32bits(carry), Field76: 31, Field75: 33, ElectricZapFrames: 0x1122, Field40_1: 0xabcd}
+		live = &PlayerUpdateData{Player: &Player{}, State: PlayerState21, DamageCarryBits: math.Float32bits(carry), LastHitKind: 31, LastHitCode: 33, ElectricZapFrames: 0x1122, Field40_1: 0xabcd}
 	}
 	r = playerDamageRuntime4E17B0(t, nil, damages)
 	r.ObserveClear = func(v *Object) {
-		if !observed || v != target || cached.Field76 != 0 || cached.Field75 != 77 || len(*events) != 0 {
+		if !observed || v != target || cached.LastHitKind != 0 || cached.LastHitCode != 77 || len(*events) != 0 {
 			t.Fatal("signed electric ObserveClear preceded the cached marker reset")
 		}
 		*events = append(*events, "observe")
 		target.UpdateData = unsafe.Pointer(live)
 	}
 	exclusion := func(v *Object) bool {
-		if v != source || cached.Field76 != 0 {
+		if v != source || cached.LastHitKind != 0 {
 			t.Fatal("signed electric exclusion lost the original attack or marker")
 		}
 		*events = append(*events, "exclude")
@@ -40,14 +40,14 @@ func signedElectricFixture4E17B0(t *testing.T, playerSource, selfWeapon, observe
 	}
 	r.BlockSourceExcluded, r.BlockSourceOnlyExcluded = exclusion, exclusion
 	r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-		if v != target || pos != source.PrevPos || cached.Field76 != 0 {
+		if v != target || pos != source.PrevPos || cached.LastHitKind != 0 {
 			t.Fatal("signed electric direction lost the prefix snapshot")
 		}
 		*events = append(*events, "direction")
 		return false
 	}
 	r.ElectricArmorScale = func(v *Object) float32 {
-		if v != target || cached.Field76 != 0 || target.UpdateDataPlayer() != live {
+		if v != target || cached.LastHitKind != 0 || target.UpdateDataPlayer() != live {
 			t.Fatal("signed electric scale preceded the entry prefix")
 		}
 		*events = append(*events, "scale")
@@ -93,7 +93,7 @@ func TestPlayerDamageSignedElectric4E17B0(t *testing.T) {
 						target.Buffs |= 1 << defaultDamageShieldEnchant4E0B30
 					}
 					r.DefaultDamage = func(v, a, w *Object, d int32, gotType object.DamageType) bool {
-						if tc.god || v != target || a != source || w != weapon || d != tc.toDefault || gotType != typ || cached.Field76 != 2 || cached.Field75 != uint32(typ) {
+						if tc.god || v != target || a != source || w != weapon || d != tc.toDefault || gotType != typ || cached.LastHitKind != 2 || cached.LastHitCode != uint32(typ) {
 							t.Fatalf("signed electric default arguments/marker: damage=%d", d)
 						}
 						events = append(events, "default")
@@ -127,10 +127,10 @@ func TestPlayerDamageSignedElectric4E17B0(t *testing.T) {
 							want = append(want, "Shield")
 						}
 					}
-					if !h || result == tc.shield || !slices.Equal(events, want) || target.HealthData.Cur != tc.hp || live.DamageCarryBits != math.Float32bits(tc.residual) || cached.Field76 != 2 || cached.Field75 != uint32(typ) {
-						t.Fatalf("signed electric=%t/%t HP=%d carry=%g marker=%d/%d events=%v want=%v", h, result, target.HealthData.Cur, math.Float32frombits(live.DamageCarryBits), cached.Field76, cached.Field75, events, want)
+					if !h || result == tc.shield || !slices.Equal(events, want) || target.HealthData.Cur != tc.hp || live.DamageCarryBits != math.Float32bits(tc.residual) || cached.LastHitKind != 2 || cached.LastHitCode != uint32(typ) {
+						t.Fatalf("signed electric=%t/%t HP=%d carry=%g marker=%d/%d events=%v want=%v", h, result, target.HealthData.Cur, math.Float32frombits(live.DamageCarryBits), cached.LastHitKind, cached.LastHitCode, events, want)
 					}
-					if observed && (cached.DamageCarryBits != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33) {
+					if observed && (cached.DamageCarryBits != math.Float32bits(0.125) || live.LastHitKind != 31 || live.LastHitCode != 33) {
 						t.Fatal("signed electric overwrote the cached carry or replacement live marker")
 					}
 					if tc.god || tc.shield {
@@ -167,7 +167,7 @@ func TestPlayerDamageSignedElectricPossessionReflect4E17B0(t *testing.T) {
 					target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 					blocked := front && typ == object.DamageAirborneElectric
 					r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-						if v != target || cached.Field76 != 0 || target.UpdateDataPlayer() != live {
+						if v != target || cached.LastHitKind != 0 || target.UpdateDataPlayer() != live {
 							t.Fatal("signed Reflect ran before ObserveClear")
 						}
 						if pos == source.PosVec {
@@ -212,8 +212,8 @@ func TestPlayerDamageSignedElectricPossessionReflect4E17B0(t *testing.T) {
 							residual = 0
 						}
 					}
-					if !h || result == blocked || !slices.Equal(events, want) || cached.Field76 != marker || cached.Field75 != markerType || live.DamageCarryBits != math.Float32bits(residual) || cached.DamageCarryBits != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33 || target.HealthData.Cur != 60 {
-						t.Fatalf("signed Reflect=%t/%t events=%v marker=%d/%d carry=%g", h, result, events, cached.Field76, cached.Field75, math.Float32frombits(live.DamageCarryBits))
+					if !h || result == blocked || !slices.Equal(events, want) || cached.LastHitKind != marker || cached.LastHitCode != markerType || live.DamageCarryBits != math.Float32bits(residual) || cached.DamageCarryBits != math.Float32bits(0.125) || live.LastHitKind != 31 || live.LastHitCode != 33 || target.HealthData.Cur != 60 {
+						t.Fatalf("signed Reflect=%t/%t events=%v marker=%d/%d carry=%g", h, result, events, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(live.DamageCarryBits))
 					}
 				})
 			}
@@ -232,7 +232,7 @@ func TestPlayerDamageSignedElectricArmor4E17B0(t *testing.T) {
 					_, _, armor, carry, modifier := playerDamageElectricSelfArmorFixture4E17B0(t, true, playerSource)
 					target.InvFirstItem, live.ArmorAbsorptionBits = armor, math.Float32bits(0.4)
 					r.ItemArmorValue = func(v *Object) float32 {
-						if v != armor || cached.Field76 != 0 {
+						if v != armor || cached.LastHitKind != 0 {
 							t.Fatal("signed armor lookup order")
 						}
 						events = append(events, "armor lookup")
@@ -240,7 +240,7 @@ func TestPlayerDamageSignedElectricArmor4E17B0(t *testing.T) {
 					}
 					r.CanApplyArmorDefend = func(m *ModifierEff) bool { return m == modifier }
 					r.ApplyArmorDefend = func(m *ModifierEff, item, victim, w, a *Object, amount *float32) bool {
-						if m != modifier || item != armor || victim != target || w != weapon || a != source || *amount != float32(raw) || cached.Field76 != 0 {
+						if m != modifier || item != armor || victim != target || w != weapon || a != source || *amount != float32(raw) || cached.LastHitKind != 0 {
 							t.Fatal("armor skipped signed raw damage or substituted the weapon")
 						}
 						events = append(events, "armor defend")
@@ -249,7 +249,7 @@ func TestPlayerDamageSignedElectricArmor4E17B0(t *testing.T) {
 					}
 					r.CanDamageArmor = func(v *Object) bool { return v == armor }
 					r.DamageArmor = func(item, a, w *Object, d int32, gotType object.DamageType) bool {
-						if item != armor || a != source || w != weapon || d != 1 || gotType != typ || cached.Field76 != 0 || *carry != 0.75 {
+						if item != armor || a != source || w != weapon || d != 1 || gotType != typ || cached.LastHitKind != 0 || *carry != 0.75 {
 							t.Fatal("signed armor damage/carry order")
 						}
 						events = append(events, "armor damage")
@@ -277,8 +277,8 @@ func TestPlayerDamageSignedElectricArmor4E17B0(t *testing.T) {
 					if raw < 0 {
 						residual = 0
 					}
-					if !h || !result || !slices.Equal(events, want) || target.HealthData.Cur != 60 || armor.HealthData.Cur != 99 || *carry != 0.75 || live.DamageCarryBits != math.Float32bits(residual) || cached.Field76 != 2 || cached.Field75 != uint32(typ) {
-						t.Fatalf("signed armor=%t/%t events=%v carry=%g marker=%d/%d", h, result, events, *carry, cached.Field76, cached.Field75)
+					if !h || !result || !slices.Equal(events, want) || target.HealthData.Cur != 60 || armor.HealthData.Cur != 99 || *carry != 0.75 || live.DamageCarryBits != math.Float32bits(residual) || cached.LastHitKind != 2 || cached.LastHitCode != uint32(typ) {
+						t.Fatalf("signed armor=%t/%t events=%v carry=%g marker=%d/%d", h, result, events, *carry, cached.LastHitKind, cached.LastHitCode)
 					}
 				})
 			}

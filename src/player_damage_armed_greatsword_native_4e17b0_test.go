@@ -111,7 +111,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 					}
 					*info, *ainfo = server.Player{PlayerInd: 9, WeaponEquip: 0x400}, server.Player{PlayerInd: 10}
 					*pu = server.PlayerUpdateData{Player: info, State: server.PlayerState13,
-						ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.25), Field76: 99, Field75: 77}
+						ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.25), LastHitKind: 99, LastHitCode: 77}
 					*apu = server.PlayerUpdateData{Player: ainfo, State: server.PlayerState13}
 					*hp, *ihp = server.HealthData{Cur: 2000, Max: 2000, Field2: 2000}, server.HealthData{Cur: 20, Max: 20, Field2: 20}
 					v.ObjClass, v.ObjFlags, v.UpdateData, v.HealthData = object.Class(2621444), object.Flags(16777732), unsafe.Pointer(pu), hp
@@ -139,7 +139,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 					defer func() { legacy.Nox_xxx_playerObserveClear_4DDEF0 = oldObserve }()
 					observeCalls, audioCalls, activeHit := 0, 0, 0
 					legacy.Nox_xxx_playerObserveClear_4DDEF0 = func(got *server.Object) {
-						if got != v || pu.Field76 != 0 || w.Class().Has(object.ClassMissile) || w.SubClass() != 256 {
+						if got != v || pu.LastHitKind != 0 || w.Class().Has(object.ClassMissile) || w.SubClass() != 256 {
 							t.Fatal("observer must execute after marker clear and ordinary Sword admission")
 						}
 						observeCalls++
@@ -154,7 +154,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 							return
 						}
 						audioCalls++
-						if pu.Field76 != 1 || pu.Field75 != 1174 || hp.Cur != 2000 || ihp.Cur != uint16(20-2*(activeHit-1)) {
+						if pu.LastHitKind != 1 || pu.LastHitCode != 1174 || hp.Cur != 2000 || ihp.Cur != uint16(20-2*(activeHit-1)) {
 							t.Fatal("production audio must follow attribution and precede actual wear/HP")
 						}
 					})
@@ -185,7 +185,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 							w.ObjOwner != a || a.OwnedFirst != w || v.OwnedFirst != firstOwned || w.Direction1 != 128 || w.NewPos != (types.Pointf{}) {
 							t.Fatalf("ordinary type-7 control hit=%d result=%t HP=%d durability=%d state=%d", hit, result, hp.Cur, ihp.Cur, pu.State)
 						}
-						if pu.DamageCarryBits != math.Float32bits(.25) || pu.Field76 != 1 || pu.Field75 != 1174 || item.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
+						if pu.DamageCarryBits != math.Float32bits(.25) || pu.LastHitKind != 1 || pu.LastHitCode != 1174 || item.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
 							item.InvHolder != v || v.InvFirstItem != item || s.Objs.DeletedList != nil {
 							t.Fatal("nonlethal registered damage changed carry/inventory/deletion")
 						}

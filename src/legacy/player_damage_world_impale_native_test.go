@@ -64,8 +64,8 @@ func TestPlayerDamageSpikesCollisionCRecords4E17B0(t *testing.T) {
 					v.DamageFrame != 1400 || *w != before || data.Damage != hazard.damage || data.Reserved != [3]uint8{4, 5, 6} {
 					t.Fatalf("actual C collision: player=%p parent=%p hazard=%p HP=%d want=%d raw-byte=%d", v, a, w, v.HealthData.Cur, hazard.hp, hazard.damage)
 				}
-				if (a == w && (ud.Field76 != 2 || ud.Field75 != 3)) ||
-					(a != w && (ud.Field76 != 1 || ud.Field75 != uint32(w.TypeInd))) {
+				if (a == w && (ud.LastHitKind != 2 || ud.LastHitCode != 3)) ||
+					(a != w && (ud.LastHitKind != 1 || ud.LastHitCode != uint32(w.TypeInd))) {
 					t.Fatal("collision attribution marker")
 				}
 				if hazard.damage == 4 && ud.DamageCarryBits != math.Float32bits(.5) {

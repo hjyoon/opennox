@@ -37,8 +37,8 @@ func playerRespawnStateResetNative4EF660(
 		storeCurTrapsLowByte: func(update *PlayerUpdateData, value uint8) {
 			update.CurTraps = update.CurTraps&^uint32(0xff) | uint32(value)
 		},
-		storeField66: func(update *PlayerUpdateData, value uint32) {
-			update.Field66 = value
+		storeCrownPickupFrame: func(update *PlayerUpdateData, value uint32) {
+			update.CrownPickupFrame = value
 		},
 		storeAttribution: func(unit, value *Object) {
 			unit.DamageSource = value

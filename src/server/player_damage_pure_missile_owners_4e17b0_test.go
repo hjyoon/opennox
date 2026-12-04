@@ -73,7 +73,7 @@ func TestPlayerDamagePureMissileOwnersMatchesGAMEEXE4E17B0(t *testing.T) {
 				t.Fatal("wrong terminal owner")
 			}
 			if row.Player {
-				v.UpdateDataPlayer().Field76, v.UpdateDataPlayer().Field75 = 99, 77
+				v.UpdateDataPlayer().LastHitKind, v.UpdateDataPlayer().LastHitCode = 99, 77
 			} else {
 				v.UpdateDataMonster().LastHitKind, v.UpdateDataMonster().LastHitCode = 99, 77
 			}
@@ -163,7 +163,7 @@ func TestPlayerDamagePureMissileOwnersFrontReflectMatchesGAMEEXE4E17B0(t *testin
 			a.PosVec, a.PrevPos = types.Ptf(40, 50), types.Ptf(-33, -44)
 			if row.Player {
 				u := v.UpdateDataPlayer()
-				u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
+				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 			} else {
 				u := v.UpdateDataMonster()
 				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
@@ -313,7 +313,7 @@ func TestPlayerDamagePureMissileOwnersBlocksMatchesGAMEEXE4E17B0(t *testing.T) {
 			v.InvFirstItem = item
 			if row.Player {
 				u := v.UpdateDataPlayer()
-				u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
+				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 				u.Player.WeaponEquip, u.Player.ArmorEquip, u.State = weaponFlags, armorFlags, state
 			} else {
 				u := v.UpdateDataMonster()
@@ -572,7 +572,7 @@ func TestPlayerDamagePureMissileOwnersPlayerUnusedHurtMatchesGAMEEXE4E17B0(t *te
 				target := damageMeleeUnitFixture4E17B0(t, true)
 				u := target.UpdateDataPlayer()
 				u.Player.PlayerUnit = target
-				u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
+				u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(.5), math.Float32bits(.25), 99, 77
 				if nilHP {
 					target.HealthData = nil
 				}
@@ -619,8 +619,8 @@ func TestPlayerDamagePureMissileOwnersPlayerUnusedHurtMatchesGAMEEXE4E17B0(t *te
 				}
 				r.Unsupported = func(reason string, _, _, _ *Object, _ int32, _ object.DamageType) { t.Fatal(reason) }
 				h, ok := PlayerDamageNative4E17B0(target, source, weapon, 9, row.Type, r)
-				if !h || ok != (row.Return != 0) || calls != 1 || fmt.Sprint(forward) != fmt.Sprint(row.Forward) || u.Field76 != row.Marker || u.Field75 != row.Kind || u.DamageCarryBits != row.Carry || target.DamageSource != weapon || target.DamageFrame != 1400 || target.DamageOrigin != weapon.PrevPos {
-					t.Fatalf("original player no-hurt=%t/%t default=%d HP=%v/%v marker=%d/%d kind=%d/%d carry=%x/%x", h, ok, calls, forward, row.Forward, u.Field76, row.Marker, u.Field75, row.Kind, u.DamageCarryBits, row.Carry)
+				if !h || ok != (row.Return != 0) || calls != 1 || fmt.Sprint(forward) != fmt.Sprint(row.Forward) || u.LastHitKind != row.Marker || u.LastHitCode != row.Kind || u.DamageCarryBits != row.Carry || target.DamageSource != weapon || target.DamageFrame != 1400 || target.DamageOrigin != weapon.PrevPos {
+					t.Fatalf("original player no-hurt=%t/%t default=%d HP=%v/%v marker=%d/%d kind=%d/%d carry=%x/%x", h, ok, calls, forward, row.Forward, u.LastHitKind, row.Marker, u.LastHitCode, row.Kind, u.DamageCarryBits, row.Carry)
 				}
 				if nilHP && target.HealthData != nil {
 					t.Fatal("nil health record was replaced")

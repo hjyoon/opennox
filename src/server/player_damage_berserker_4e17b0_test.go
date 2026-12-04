@@ -181,7 +181,7 @@ func TestPlayerDamageNative4E17B0BerserkerChargeGates(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			target, source, runtime, damages := playerChargeFixture4E17B0(t)
 			update := target.UpdateDataPlayer()
-			update.Field76, update.Field75 = 99, 98
+			update.LastHitKind, update.LastHitCode = 99, 98
 			if tc.self {
 				source = target
 			}
@@ -208,8 +208,8 @@ func TestPlayerDamageNative4E17B0BerserkerChargeGates(t *testing.T) {
 			if handled, result := PlayerDamageNative4E17B0(target, source, source, 150, object.DamageCrush, runtime); !handled || result != tc.wantResult {
 				t.Fatalf("charge gate = %t/%t, want true/%t", handled, result, tc.wantResult)
 			}
-			if (len(*damages) != 0) != tc.wantDamage || (update.Field76 != 99) != tc.wantMutation {
-				t.Fatalf("gate damages:%v marker:%d, want damage:%t mutation:%t", *damages, update.Field76, tc.wantDamage, tc.wantMutation)
+			if (len(*damages) != 0) != tc.wantDamage || (update.LastHitKind != 99) != tc.wantMutation {
+				t.Fatalf("gate damages:%v marker:%d, want damage:%t mutation:%t", *damages, update.LastHitKind, tc.wantDamage, tc.wantMutation)
 			}
 			if !tc.wantMutation && (*target != before || *update != beforeUpdate) {
 				t.Fatal("early exit changed player state")
@@ -254,7 +254,7 @@ func TestPlayerDamageNative4E17B0BerserkerChargePreflight(t *testing.T) {
 				// The supported charge entry now owns 004E18C4's unconditional
 				// cached marker clear before admitting its unblocked HP services.
 				// All other fields, carry, HP and attacker data remain untouched.
-				beforeUpdate.Field76 = 0
+				beforeUpdate.LastHitKind = 0
 			}
 			if *target != before || *target.UpdateDataPlayer() != beforeUpdate || *source.UpdateDataPlayer() != beforeSource || len(*damages) != 0 {
 				t.Fatal("unsupported charge changed player state")
@@ -288,8 +288,8 @@ func TestPlayerDamageNative4E17B0BerserkerChargeShieldBlock(t *testing.T) {
 	if handled, result := PlayerDamageNative4E17B0(target, source, source, 150, object.DamageCrush, runtime); !handled || result {
 		t.Fatalf("shield-blocked charge = %t/%t", handled, result)
 	}
-	if len(*damages) != 0 || target.HealthData.Cur != 2000 || shield.HealthData.Cur != 62 || update.State != PlayerState16 || update.Field76 != 0 {
-		t.Fatalf("shield-blocked charge = damage:%v hp:%d shield:%d state:%d marker:%d", *damages, target.HealthData.Cur, shield.HealthData.Cur, update.State, update.Field76)
+	if len(*damages) != 0 || target.HealthData.Cur != 2000 || shield.HealthData.Cur != 62 || update.State != PlayerState16 || update.LastHitKind != 0 {
+		t.Fatalf("shield-blocked charge = damage:%v hp:%d shield:%d state:%d marker:%d", *damages, target.HealthData.Cur, shield.HealthData.Cur, update.State, update.LastHitKind)
 	}
 }
 
@@ -328,11 +328,11 @@ func TestPlayerDamageNative4E17B0BerserkerCharge(t *testing.T) {
 	// GAME.EXE 004E1EE8 halves armor absorption, not the resulting damage.
 	// 004E1F42 writes the integer 2 into both player damage-marker DWORDs.
 	if !reflect.DeepEqual(*damages, []int32{original.Damage}) || target.HealthData.Cur != uint16(2000-original.Damage) ||
-		update.Field76 != 2 || update.Field75 != 2 || update.DamageCarryBits != original.Carry || update.State != PlayerStateRecoil ||
+		update.LastHitKind != 2 || update.LastHitCode != 2 || update.DamageCarryBits != original.Carry || update.State != PlayerStateRecoil ||
 		target.DamageSource != source || target.DamageOrigin != source.PrevPos ||
 		target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 700 {
 		t.Fatalf("charge state = damage:%v hp:%d marker:%d/%d carry:%#x state:%d source:%p pos:%v type/frame:%d/%d",
-			*damages, target.HealthData.Cur, update.Field76, update.Field75, update.DamageCarryBits, update.State,
+			*damages, target.HealthData.Cur, update.LastHitKind, update.LastHitCode, update.DamageCarryBits, update.State,
 			target.DamageSource, target.DamageOrigin, target.DamageType, target.DamageFrame)
 	}
 	if want := []string{"buff-off", "sound", "hurt", "damage"}; !reflect.DeepEqual(events, want) {

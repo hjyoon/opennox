@@ -49,11 +49,11 @@ func observeSourceLessPhysicalOriginalNative(c sourceLessPhysicalOriginalInput) 
 		info, freeInfo := alloc.NewHigh(Player{})
 		defer freeInfo()
 		*info = Player{}
-		*u = PlayerUpdateData{Player: info, State: PlayerState13, ArmorAbsorptionBits: c.Armor, DamageCarryBits: c.Carry, Field76: 99, Field75: 77}
+		*u = PlayerUpdateData{Player: info, State: PlayerState13, ArmorAbsorptionBits: c.Armor, DamageCarryBits: c.Carry, LastHitKind: 99, LastHitCode: 77}
 		v.ObjClass, v.ObjSubClass, v.UpdateData = object.ClassPlayer, 0, unsafe.Pointer(u)
-		carry, marker, kind = &u.DamageCarryBits, &u.Field76, &u.Field75
+		carry, marker, kind = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 		update = sourceLessPhysicalOriginalFrame(unsafe.Pointer(u), unsafe.Sizeof(*u))
-		offsets = []uintptr{unsafe.Offsetof(u.DamageCarryBits), unsafe.Offsetof(u.Field76), unsafe.Offsetof(u.Field75)}
+		offsets = []uintptr{unsafe.Offsetof(u.DamageCarryBits), unsafe.Offsetof(u.LastHitKind), unsafe.Offsetof(u.LastHitCode)}
 	} else {
 		u, freeU := alloc.NewHigh(MonsterUpdateData{})
 		defer freeU()

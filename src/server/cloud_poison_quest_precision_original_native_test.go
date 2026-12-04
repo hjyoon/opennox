@@ -86,13 +86,13 @@ func cloudPoisonQuestOriginalR81(t *testing.T, partial bool) {
 			npcData := playerCloudGreatSwordAllocateR78[MonsterUpdateData](t)
 			sourceData := playerCloudGreatSwordAllocateR78[MonsterUpdateData](t)
 			info := playerCloudGreatSwordAllocateR78[Player](t)
-			*playerData = PlayerUpdateData{Player: info, DamageCarryBits: want.Input.CarryBits, ArmorAbsorptionBits: want.Input.AbsorptionBits, Field76: 99, Field75: 77}
+			*playerData = PlayerUpdateData{Player: info, DamageCarryBits: want.Input.CarryBits, ArmorAbsorptionBits: want.Input.AbsorptionBits, LastHitKind: 99, LastHitCode: 77}
 			*npcData = MonsterUpdateData{DamageCarryBits: want.Input.CarryBits, ArmorAbsorptionBits: want.Input.AbsorptionBits, LastHitKind: 99, LastHitCode: 77}
 			*target = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(npcData)}
 			marker, kind, carry := &npcData.LastHitKind, &npcData.LastHitCode, &npcData.DamageCarryBits
 			if want.Input.Player {
 				*target = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(playerData)}
-				marker, kind, carry = &playerData.Field76, &playerData.Field75, &playerData.DamageCarryBits
+				marker, kind, carry = &playerData.LastHitKind, &playerData.LastHitCode, &playerData.DamageCarryBits
 			}
 			*source = Object{TypeInd: 0x6701, ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(sourceData)}
 			*cloud = Object{TypeInd: 1174, ObjClass: object.Class(0x110000), PosVec: types.Ptf(100, 0), PrevPos: types.Ptf(100, 0)}

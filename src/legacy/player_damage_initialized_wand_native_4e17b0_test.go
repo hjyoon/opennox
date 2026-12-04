@@ -115,8 +115,8 @@ func TestPlayerDamageInitializedWandNativeDamage4E17B0(t *testing.T) {
 									u.Player.PlayerUnit = target
 									u.Player.PlayerInd = 8
 									u.ElectricZapFrames, u.Field40_1 = 0xab11, 0xefcd
-									u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
-									carry, marker, kindField = &u.DamageCarryBits, &u.Field76, &u.Field75
+									u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(.5), math.Float32bits(.25), 99, 77
+									carry, marker, kindField = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 								} else {
 									u := target.UpdateDataMonster()
 									u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(.5), math.Float32bits(.25), 99, 77

@@ -33,7 +33,7 @@ func TestDefaultDamagePlayerWeaponlessExplosionNativeCallback4E0B30(t *testing.T
 			npc.Buffs = 0
 			target.Damage = srv.Types.ByID("NativePlayerWeaponlessExplosionDefault").Damage
 			ud := target.UpdateDataPlayer()
-			ud.Field76, ud.Field75, ud.DamageCarryBits, ud.ArmorAbsorptionBits = 99, 77, math.Float32bits(0.25), math.Float32bits(0.5)
+			ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits, ud.ArmorAbsorptionBits = 99, 77, math.Float32bits(0.25), math.Float32bits(0.5)
 			var source *server.Object
 			if kind == "npc" {
 				source = npc
@@ -49,8 +49,8 @@ func TestDefaultDamagePlayerWeaponlessExplosionNativeCallback4E0B30(t *testing.T
 			for hit, wantHP := range []uint16{191, 182, 173} {
 				if !objectDamageDispatchCallNative(target, source, nil, 9, object.DamageExplosion) || target.HealthData.Cur != wantHP ||
 					target.PendingSyncMask != math.MaxUint32 || target.DamageSource != source || target.DamageOrigin != wantPos || target.DamageType != 7 || target.DamageFrame != 1400 ||
-					ud.Field76 != 99 || ud.Field75 != 77 || ud.DamageCarryBits != math.Float32bits(0.25) || ud.ArmorAbsorptionBits != math.Float32bits(0.5) {
-					t.Fatalf("C->DefaultDamage weapon-less EXPLOSION hit=%d HP=%d sync=%x source=%p marker=%d/%d carry=%#x", hit, target.HealthData.Cur, target.PendingSyncMask, target.DamageSource, ud.Field76, ud.Field75, ud.DamageCarryBits)
+					ud.LastHitKind != 99 || ud.LastHitCode != 77 || ud.DamageCarryBits != math.Float32bits(0.25) || ud.ArmorAbsorptionBits != math.Float32bits(0.5) {
+					t.Fatalf("C->DefaultDamage weapon-less EXPLOSION hit=%d HP=%d sync=%x source=%p marker=%d/%d carry=%#x", hit, target.HealthData.Cur, target.PendingSyncMask, target.DamageSource, ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits)
 				}
 			}
 			t.Logf("C->DefaultDamage->UnitSetHP: target=%p source=%p HP=200->191->182->173; prefix untouched", target, source)

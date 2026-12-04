@@ -168,7 +168,7 @@ func (f *e2eShockRetaliationFixture) observe() {
 	var marker, rawType uint32
 	if attacker.Class().Has(object.ClassPlayer) {
 		ud := attacker.UpdateDataPlayer()
-		marker, rawType = ud.Field76, ud.Field75
+		marker, rawType = ud.LastHitKind, ud.LastHitCode
 		if ud.State != server.PlayerState23 || ud.ElectricZapFrames != 2 {
 			e2eError(fmt.Errorf("Shock player hit reaction/electric state=%d/%d HP=%d marker=%d/%d", ud.State, ud.ElectricZapFrames, attacker.HealthData.Cur, marker, rawType))
 			return

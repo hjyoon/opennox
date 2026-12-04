@@ -106,10 +106,10 @@ func TestPlayerDamageNative4E17B0SourceLessLava(t *testing.T) {
 		t.Fatalf("events = %v, want %v", events, wantEvents)
 	}
 	update := target.UpdateDataPlayer()
-	if update.Field76 != 2 || update.Field75 != uint32(object.DamageLava) ||
+	if update.LastHitKind != 2 || update.LastHitCode != uint32(object.DamageLava) ||
 		target.DamageOrigin != (types.Pointf{}) || target.DamageSource != nil || target.DamageType != uint32(object.DamageLava) || target.DamageFrame != 700 {
 		t.Fatalf("LAVA metadata = marker:%#x/%#x pos:%v source:%p type:%d frame:%d",
-			update.Field75, update.Field76, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
+			update.LastHitCode, update.LastHitKind, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 }
 
@@ -161,11 +161,11 @@ func TestPlayerDamageNative4E17B0WorldFlameCollision(t *testing.T) {
 		t.Fatalf("events = %v, want %v", events, wantEvents)
 	}
 	update := target.UpdateDataPlayer()
-	if update.Field76 != 2 || update.Field75 != uint32(object.DamageFlame) ||
+	if update.LastHitKind != 2 || update.LastHitCode != uint32(object.DamageFlame) ||
 		target.DamageOrigin != (types.Pointf{}) || target.DamageSource != flame ||
 		target.DamageType != uint32(object.DamageFlame) || target.DamageFrame != 700 {
 		t.Fatalf("FLAME metadata = marker:%#x/%#x pos:%v source:%p type:%d frame:%d",
-			update.Field75, update.Field76, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
+			update.LastHitCode, update.LastHitKind, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 }
 
@@ -307,9 +307,9 @@ func TestPlayerDamageNative4E17B0RejectsUnsupportedArmorModifierBeforeMutation(t
 		t.Fatalf("unsupported armor modifier = handled:%t result:%t", handled, result)
 	}
 	if reason != "armor durability callback" || armor.HealthData.Cur != 10 ||
-		math.Float32bits(carry) != math.Float32bits(0.25) || len(damages) != 0 || target.UpdateDataPlayer().Field76 != 0 {
+		math.Float32bits(carry) != math.Float32bits(0.25) || len(damages) != 0 || target.UpdateDataPlayer().LastHitKind != 0 {
 		t.Fatalf("failed-closed armor state = reason:%q hp:%d carry:%v damages:%v marker:%d",
-			reason, armor.HealthData.Cur, carry, damages, target.UpdateDataPlayer().Field76)
+			reason, armor.HealthData.Cur, carry, damages, target.UpdateDataPlayer().LastHitKind)
 	}
 }
 
@@ -372,10 +372,10 @@ func TestPlayerDamageNative4E17B0SourceLessPoisonSkipsEquipment(t *testing.T) {
 		t.Fatalf("armor changed: hp:%d carry:%v", armor.HealthData.Cur, carry)
 	}
 	update := target.UpdateDataPlayer()
-	if update.Field76 != 2 || update.Field75 != uint32(object.DamagePoison) ||
+	if update.LastHitKind != 2 || update.LastHitCode != uint32(object.DamagePoison) ||
 		target.DamageOrigin != (types.Pointf{}) || target.DamageSource != nil || target.DamageType != uint32(object.DamagePoison) || target.DamageFrame != 700 {
 		t.Fatalf("POISON metadata = marker:%#x/%#x pos:%v source:%p type:%d frame:%d",
-			update.Field75, update.Field76, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
+			update.LastHitCode, update.LastHitKind, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 }
 
@@ -426,8 +426,8 @@ func TestPlayerDamageNative4E17B0SpiderBiteSequence(t *testing.T) {
 			target.HealthData.Cur, target.DamageSource, target.DamageType, target.DamageFrame, target.DamageOrigin)
 	}
 	update := target.UpdateDataPlayer()
-	if update.Field76 != 2 || update.Field75 != uint32(object.DamageBite) {
-		t.Fatalf("damage marker = %#x/%#x", update.Field75, update.Field76)
+	if update.LastHitKind != 2 || update.LastHitCode != uint32(object.DamageBite) {
+		t.Fatalf("damage marker = %#x/%#x", update.LastHitCode, update.LastHitKind)
 	}
 }
 
@@ -455,11 +455,11 @@ func TestPlayerDamageNative4E17B0MonsterMissileImpact(t *testing.T) {
 		t.Fatalf("missile damage = calls:%v health:%d, want [12]/8", damages, target.HealthData.Cur)
 	}
 	update := target.UpdateDataPlayer()
-	if update.Field76 != 1 || update.Field75 != uint32(missile.TypeInd) ||
+	if update.LastHitKind != 1 || update.LastHitCode != uint32(missile.TypeInd) ||
 		target.DamageOrigin != missile.PrevPos || target.DamageSource != missile ||
 		target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 700 {
 		t.Fatalf("IMPACT metadata = marker:%#x/%#x pos:%v source:%p type:%d frame:%d",
-			update.Field75, update.Field76, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
+			update.LastHitCode, update.LastHitKind, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 	if source.UpdateDataMonster().PendingHitFrame != 700 || soundCalls != 1 {
 		t.Fatalf("source combat state = frame:%d sound calls:%d", source.UpdateDataMonster().PendingHitFrame, soundCalls)
@@ -535,11 +535,11 @@ func TestPlayerDamageNative4E17B0SentryGlobeZapRay(t *testing.T) {
 		t.Fatalf("SentryGlobe damage = %v player:%d armor:%d", damages, target.HealthData.Cur, armor.HealthData.Cur)
 	}
 	update := target.UpdateDataPlayer()
-	if update.Field76 != 1 || update.Field75 != uint32(sentry.TypeInd) ||
+	if update.LastHitKind != 1 || update.LastHitCode != uint32(sentry.TypeInd) ||
 		update.State != PlayerStateRecoil || target.DamageOrigin != sentry.PrevPos || target.DamageSource != sentry ||
 		target.DamageType != uint32(object.DamageZapRay) || target.DamageFrame != 700 {
 		t.Fatalf("SentryGlobe metadata = marker:%#x/%#x state:%d pos:%v source:%p type:%d frame:%d",
-			update.Field75, update.Field76, update.State, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
+			update.LastHitCode, update.LastHitKind, update.State, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 }
 
@@ -573,11 +573,11 @@ func TestPlayerDamageNative4E17B0SentryGlobeSuppressesFriendlyZapRay(t *testing.
 		t.Fatalf("friendly SentryGlobe ZAP_RAY = handled:%t result:%t", handled, result)
 	}
 	update := target.UpdateDataPlayer()
-	if len(damages) != 0 || target.HealthData.Cur != 600 || update.Field76 != 1 ||
-		update.Field75 != uint32(sentry.TypeInd) ||
+	if len(damages) != 0 || target.HealthData.Cur != 600 || update.LastHitKind != 1 ||
+		update.LastHitCode != uint32(sentry.TypeInd) ||
 		target.DamageOrigin != (types.Pointf{X: 12, Y: 34}) || target.DamageSource != nil {
 		t.Fatalf("friendly SentryGlobe state = damage:%v health:%d marker:%#x/%#x pos:%v source:%p",
-			damages, target.HealthData.Cur, update.Field75, update.Field76, target.DamageOrigin, target.DamageSource)
+			damages, target.HealthData.Cur, update.LastHitCode, update.LastHitKind, target.DamageOrigin, target.DamageSource)
 	}
 }
 
@@ -613,7 +613,7 @@ func TestPlayerDamageNative4E17B0SentryGlobeGameBallFailsClosed(t *testing.T) {
 	}
 	// The common entry/defense prefix already ran. Fail before HP/drop
 	// side effects, without rolling back its distinct-weapon marker.
-	beforeUpdate.Field76, beforeUpdate.Field75 = 1, uint32(sentryType)
+	beforeUpdate.LastHitKind, beforeUpdate.LastHitCode = 1, uint32(sentryType)
 	if *target != beforeTarget || *target.UpdateDataPlayer() != beforeUpdate {
 		t.Fatal("unsupported GameBall drop changed state beyond its executed prefix")
 	}
@@ -624,7 +624,7 @@ func TestPlayerDamageNative4E17B0ReflectShieldMissile(t *testing.T) {
 	target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 	target.PosVec = types.Pointf{X: 10, Y: 20}
 	update := target.UpdateDataPlayer()
-	update.Field76 = 9
+	update.LastHitKind = 9
 	missile := &Object{
 		ObjClass:    object.ClassMissile,
 		ObjSubClass: object.SubClass(2),
@@ -681,8 +681,8 @@ func TestPlayerDamageNative4E17B0ReflectShieldMissile(t *testing.T) {
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("Reflect Shield events = %v, want %v", events, wantEvents)
 	}
-	if len(damages) != 0 || target.HealthData.Cur != 20 || update.Field76 != 0 {
-		t.Fatalf("Reflect Shield state = damage:%v health:%d marker:%d", damages, target.HealthData.Cur, update.Field76)
+	if len(damages) != 0 || target.HealthData.Cur != 20 || update.LastHitKind != 0 {
+		t.Fatalf("Reflect Shield state = damage:%v health:%d marker:%d", damages, target.HealthData.Cur, update.LastHitKind)
 	}
 }
 
@@ -692,7 +692,7 @@ func TestPlayerDamageNative4E17B0ReflectShieldZapRay(t *testing.T) {
 	target.PosVec = types.Pointf{X: 10, Y: 20}
 	source.PosVec = types.Pointf{X: 31, Y: 47}
 	update := target.UpdateDataPlayer()
-	update.Field76 = 8
+	update.LastHitKind = 8
 	var damages []int32
 	var events []string
 	runtime := playerDamageRuntime4E17B0(t, sound, &damages)
@@ -725,8 +725,8 @@ func TestPlayerDamageNative4E17B0ReflectShieldZapRay(t *testing.T) {
 	if !reflect.DeepEqual(events, []string{"direction", "point-fx", "audio"}) {
 		t.Fatalf("ZapRay events = %v", events)
 	}
-	if len(damages) != 0 || target.HealthData.Cur != 20 || update.Field76 != 0 {
-		t.Fatalf("ZapRay state = damage:%v health:%d marker:%d", damages, target.HealthData.Cur, update.Field76)
+	if len(damages) != 0 || target.HealthData.Cur != 20 || update.LastHitKind != 0 {
+		t.Fatalf("ZapRay state = damage:%v health:%d marker:%d", damages, target.HealthData.Cur, update.LastHitKind)
 	}
 }
 
@@ -734,7 +734,7 @@ func TestPlayerDamageNative4E17B0ReflectShieldPreflightPreservesEntryPrefix(t *t
 	target, source, sound := playerDamageFixture4E17B0(t)
 	target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 	update := target.UpdateDataPlayer()
-	update.Field76 = 6
+	update.LastHitKind = 6
 	missile := &Object{
 		ObjClass:    object.ClassMissile,
 		ObjSubClass: object.SubClass(2),
@@ -756,7 +756,7 @@ func TestPlayerDamageNative4E17B0ReflectShieldPreflightPreservesEntryPrefix(t *t
 		t.Fatalf("unsupported Reflect Shield = handled:%t result:%t reason:%q", handled, result, reason)
 	}
 	// 004E18C4 precedes Reflect effect admission; do not roll back the clear.
-	beforeUpdate.Field76 = 0
+	beforeUpdate.LastHitKind = 0
 	if *target != beforeTarget || *update != beforeUpdate || *missile != beforeMissile {
 		t.Fatal("unsupported Reflect Shield changed more than the entry marker")
 	}
@@ -766,7 +766,7 @@ func TestPlayerDamageNative4E17B0CoopSelfDamageSuppression(t *testing.T) {
 	target, source, sound := playerDamageFixture4E17B0(t)
 	source.ObjOwner = target
 	update := target.UpdateDataPlayer()
-	update.Field76 = 5
+	update.LastHitKind = 5
 	var damages []int32
 	runtime := playerDamageRuntime4E17B0(t, sound, &damages)
 	runtime.CoopMode = func() bool { return true }
@@ -774,8 +774,8 @@ func TestPlayerDamageNative4E17B0CoopSelfDamageSuppression(t *testing.T) {
 	if handled, result := PlayerDamageNative4E17B0(target, source, source, 3, object.DamageBite, runtime); !handled || result {
 		t.Fatalf("Coop self damage = handled:%t result:%t", handled, result)
 	}
-	if len(damages) != 0 || target.HealthData.Cur != 20 || update.Field76 != 5 {
-		t.Fatalf("Coop self damage state = damage:%v health:%d marker:%d", damages, target.HealthData.Cur, update.Field76)
+	if len(damages) != 0 || target.HealthData.Cur != 20 || update.LastHitKind != 5 {
+		t.Fatalf("Coop self damage state = damage:%v health:%d marker:%d", damages, target.HealthData.Cur, update.LastHitKind)
 	}
 }
 
@@ -884,7 +884,7 @@ func TestPlayerDamageNative4E17B0SpiderBiteShieldBlock(t *testing.T) {
 	target, source, sound := playerDamageFixture4E17B0(t)
 	update := target.UpdateDataPlayer()
 	update.State = PlayerState16
-	update.Field76 = 7
+	update.LastHitKind = 7
 	update.Player.ArmorEquip = 0x1000000
 	shield := &Object{
 		ObjClass:    object.ClassArmor,
@@ -946,9 +946,9 @@ func TestPlayerDamageNative4E17B0SpiderBiteShieldBlock(t *testing.T) {
 	if !reflect.DeepEqual(events, []string{"source", "direction", "preflight", "audio", "percent", "durability"}) {
 		t.Fatalf("block events = %v", events)
 	}
-	if len(damages) != 0 || target.HealthData.Cur != 20 || shield.HealthData.Cur != 8 || update.Field76 != 0 || update.State != PlayerState16 {
+	if len(damages) != 0 || target.HealthData.Cur != 20 || shield.HealthData.Cur != 8 || update.LastHitKind != 0 || update.State != PlayerState16 {
 		t.Fatalf("block state = damage:%v health:%d shield:%d marker:%d state:%d",
-			damages, target.HealthData.Cur, shield.HealthData.Cur, update.Field76, update.State)
+			damages, target.HealthData.Cur, shield.HealthData.Cur, update.LastHitKind, update.State)
 	}
 }
 
@@ -956,7 +956,7 @@ func TestPlayerDamageNative4E17B0MissileShieldBlockReflectsAndTransfersOwner(t *
 	target, source, sound := playerDamageFixture4E17B0(t)
 	update := target.UpdateDataPlayer()
 	update.State = PlayerState16
-	update.Field76 = 7
+	update.LastHitKind = 7
 	update.Player.ArmorEquip = 0x1000000
 	shield := &Object{
 		ObjClass:    object.ClassArmor,
@@ -1044,9 +1044,9 @@ func TestPlayerDamageNative4E17B0MissileShieldBlockReflectsAndTransfersOwner(t *
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("missile block events = %v, want %v", events, wantEvents)
 	}
-	if len(damages) != 0 || target.HealthData.Cur != 20 || shield.HealthData.Cur != 8 || update.Field76 != 1 || update.Field75 != uint32(missile.TypeInd) {
+	if len(damages) != 0 || target.HealthData.Cur != 20 || shield.HealthData.Cur != 8 || update.LastHitKind != 1 || update.LastHitCode != uint32(missile.TypeInd) {
 		t.Fatalf("missile block state = damage:%v health:%d shield:%d marker:%d",
-			damages, target.HealthData.Cur, shield.HealthData.Cur, update.Field76)
+			damages, target.HealthData.Cur, shield.HealthData.Cur, update.LastHitKind)
 	}
 }
 
@@ -1054,7 +1054,7 @@ func TestPlayerDamageNative4E17B0MissileShieldPreflightNeedsOwnerServices(t *tes
 	target, source, sound := playerDamageFixture4E17B0(t)
 	update := target.UpdateDataPlayer()
 	update.State = PlayerState16
-	update.Field76 = 9
+	update.LastHitKind = 9
 	update.Player.ArmorEquip = 0x1000000
 	missile := &Object{ObjClass: object.ClassMissile, TypeInd: 902, PrevPos: types.Pointf{X: 91, Y: 37}}
 	beforeTarget := *target
@@ -1070,7 +1070,7 @@ func TestPlayerDamageNative4E17B0MissileShieldPreflightNeedsOwnerServices(t *tes
 		t.Fatalf("unsupported missile shield = handled:%t result:%t reason:%q", handled, result, reason)
 	}
 	// Distinct missile attribution precedes shield owner-service admission.
-	beforeUpdate.Field76, beforeUpdate.Field75 = 1, uint32(missile.TypeInd)
+	beforeUpdate.LastHitKind, beforeUpdate.LastHitCode = 1, uint32(missile.TypeInd)
 	if *target != beforeTarget || *update != beforeUpdate || *missile != beforeMissile {
 		t.Fatal("unsupported missile shield changed more than its entry attribution")
 	}
@@ -1146,7 +1146,7 @@ func TestPlayerDamageNative4E17B0ShieldStanceNeedsFrontHit(t *testing.T) {
 			if !reflect.DeepEqual(damages, []int32{wantDamage}) {
 				t.Fatalf("unblocked bite damages = %v", damages)
 			}
-			if directions != 1 || update.State != test.state || update.Player.ArmorEquip != 0x1000000 || update.Player.WeaponEquip != test.weapon || update.Field76 != 2 || update.Field75 != uint32(object.DamageBite) {
+			if directions != 1 || update.State != test.state || update.Player.ArmorEquip != 0x1000000 || update.Player.WeaponEquip != test.weapon || update.LastHitKind != 2 || update.LastHitCode != uint32(object.DamageBite) {
 				t.Fatal("facing repeated, an inactive block changed stance/equipment, or the BITE marker was lost")
 			}
 		})
@@ -1182,14 +1182,14 @@ func TestPlayerDamageNative4E17B0ShieldAdmissionPreservesClearedPrefix(t *testin
 	target, source, sound := playerDamageFixture4E17B0(t)
 	update := target.UpdateDataPlayer()
 	update.State = PlayerState16
-	update.Field76 = 9
+	update.LastHitKind = 9
 	update.Player.ArmorEquip = 0x1000000
 	target.InvFirstItem = &Object{ObjSubClass: object.SubClass(2), ObjFlags: object.FlagEquipped}
 	beforeTarget := *target
 	beforeUpdate := *update
 	// 004E18C4 clears the cached marker before facing and 004E1BFD's
 	// shield-wear admission. Rejection must preserve every other field.
-	beforeUpdate.Field76 = 0
+	beforeUpdate.LastHitKind = 0
 	var reason string
 	runtime := playerDamageRuntime4E17B0(t, sound, new([]int32))
 	runtime.Unsupported = func(got string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = got }
@@ -1274,8 +1274,8 @@ func TestPlayerDamageNative4E17B0AppliesLateDefendInInventoryOrder(t *testing.T)
 			t.Fatalf("late defend args = modifier:%p item:%p target:%p weapon:%p source:%p damage:%d type:%d",
 				modifier, gotItem, gotTarget, gotWeapon, gotSource, damage, typ)
 		}
-		if target.UpdateDataPlayer().Field76 != 2 || target.DamageOrigin != source.PrevPos {
-			t.Fatalf("late defend order = marker:%d position:%+v", target.UpdateDataPlayer().Field76, target.DamageOrigin)
+		if target.UpdateDataPlayer().LastHitKind != 2 || target.DamageOrigin != source.PrevPos {
+			t.Fatalf("late defend order = marker:%d position:%+v", target.UpdateDataPlayer().LastHitKind, target.DamageOrigin)
 		}
 		switch modifier {
 		case first:

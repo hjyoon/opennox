@@ -177,7 +177,7 @@ func (f *e2eFistUnitFixture) observeUnitHit() bool {
 		var carry float32
 		if f.fromNPC {
 			ud := f.prop.UpdateDataPlayer()
-			marker, markerType, carry = ud.Field76, ud.Field75, math.Float32frombits(ud.DamageCarryBits)
+			marker, markerType, carry = ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits)
 		} else {
 			ud := f.prop.UpdateDataMonster()
 			marker, markerType, carry = ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits)

@@ -35,14 +35,14 @@ func TestPlayerCamperNative4D7CC0QuietSampling(t *testing.T) {
 			s.Players.Camper.FadeTime = math.MaxUint32
 			s.Players.Camper.RadiusSq = 900
 			unit.PosVec = tc.position
-			ud.Field62, ud.Field63 = math.Float32bits(tc.previous.X), math.Float32bits(tc.previous.Y)
-			ud.Field64, ud.IsCamping = 7, 1
+			ud.CampPreviousXBits, ud.CampPreviousYBits = math.Float32bits(tc.previous.X), math.Float32bits(tc.previous.Y)
+			ud.CampStationaryFrame, ud.IsCamping = 7, 1
 			assertQuestPlayerStatePointerAbove32Bits4D79C0(t, "camper unit", unsafe.Pointer(unit))
 			assertQuestPlayerStatePointerAbove32Bits4D79C0(t, "camper update", unsafe.Pointer(ud))
 			assertQuestPlayerStatePointerAbove32Bits4D79C0(t, "camper player", unsafe.Pointer(ud.Player))
 			s.Players.Camper.Update()
-			if ud.Field62 != math.Float32bits(tc.position.X) || ud.Field63 != math.Float32bits(tc.position.Y) || ud.Field64 != tc.wantStamp || ud.IsCamping != 1 || s.Players.Camper.LastCheck != 100 {
-				t.Fatalf("cache=%08x/%08x want=%08x/%08x stamp=%d/%d marker=%d last=%d", ud.Field62, ud.Field63, math.Float32bits(tc.position.X), math.Float32bits(tc.position.Y), ud.Field64, tc.wantStamp, ud.IsCamping, s.Players.Camper.LastCheck)
+			if ud.CampPreviousXBits != math.Float32bits(tc.position.X) || ud.CampPreviousYBits != math.Float32bits(tc.position.Y) || ud.CampStationaryFrame != tc.wantStamp || ud.IsCamping != 1 || s.Players.Camper.LastCheck != 100 {
+				t.Fatalf("cache=%08x/%08x want=%08x/%08x stamp=%d/%d marker=%d last=%d", ud.CampPreviousXBits, ud.CampPreviousYBits, math.Float32bits(tc.position.X), math.Float32bits(tc.position.Y), ud.CampStationaryFrame, tc.wantStamp, ud.IsCamping, s.Players.Camper.LastCheck)
 			}
 		})
 	}
@@ -66,9 +66,9 @@ func TestPlayerCamperNative4D7CC0MarkerPackets(t *testing.T) {
 			s.Players.Camper.StartTime = 10
 			s.Players.Camper.FadeTime = 5
 			for i := range f.updates {
-				f.updates[i].Field64 = 100
+				f.updates[i].CampStationaryFrame = 100
 				if !on {
-					f.updates[i].Field64 = 0
+					f.updates[i].CampStationaryFrame = 0
 					f.updates[i].IsCamping = 1
 				}
 			}

@@ -55,7 +55,7 @@ func TestPlayerDamageArmedExplosionNative4E17B0CProductionHP(t *testing.T) {
 							t.Cleanup(free)
 						}
 						*info, *ainfo = server.Player{PlayerInd: 9}, server.Player{PlayerInd: 10}
-						*pu = server.PlayerUpdateData{Player: info, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(.5), Field76: 99, Field75: 77}
+						*pu = server.PlayerUpdateData{Player: info, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(.5), LastHitKind: 99, LastHitCode: 77}
 						*mu = server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(.5), LastHitKind: 99, LastHitCode: 77}
 						*apu = server.PlayerUpdateData{Player: ainfo, State: server.PlayerState13}
 						*hp, *ahp = server.HealthData{Cur: 2000, Max: 2000, Field2: 2000}, server.HealthData{Cur: 100, Max: 100, Field2: 100}
@@ -105,7 +105,7 @@ func TestPlayerDamageArmedExplosionNative4E17B0CProductionHP(t *testing.T) {
 							result := objectDamageDispatchCallNative(v, a, w, 3, object.DamageExplosion)
 							marker, kind, carry := mu.LastHitKind, mu.LastHitCode, mu.DamageCarryBits
 							if playerTarget {
-								marker, kind, carry = pu.Field76, pu.Field75, pu.DamageCarryBits
+								marker, kind, carry = pu.LastHitKind, pu.LastHitCode, pu.DamageCarryBits
 							}
 							if gate == "ordinary" {
 								if !result || hp.Cur != []uint16{1999, 1997, 1996}[hit] || ahp.Cur != []uint16{98, 97, 95}[hit] ||

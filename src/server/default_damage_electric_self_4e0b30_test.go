@@ -19,7 +19,7 @@ func defaultDamageElectricSelfFixture4E0B30(t *testing.T, playerTarget, playerSo
 	if playerTarget {
 		update := target.UpdateDataPlayer()
 		update.ElectricZapFrames, update.Field40_1 = 0x1122, 0xabcd
-		update.Field76, update.Field75 = 2, 9
+		update.LastHitKind, update.LastHitCode = 2, 9
 	} else {
 		target.ObjClass, target.ObjSubClass = object.ClassMonster, 0x11012
 		target.UpdateData = unsafe.Pointer(&MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 99})

@@ -86,8 +86,8 @@ func cloudReflectOriginalR79(t *testing.T, partial bool) {
 			*target = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(entry), Buffs: 1 << 27}
 			*source = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(su)}
 			*cloud = Object{TypeInd: 1174, ObjClass: object.Class(0x110000), PosVec: types.Ptf(19, 11), PrevPos: types.Ptf(17, 9), ObjOwner: source}
-			*entry = PlayerUpdateData{Player: info, State: PlayerState13, Field76: 99, Field75: 77}
-			*live = PlayerUpdateData{Player: info, Field76: 31, Field75: 33}
+			*entry = PlayerUpdateData{Player: info, State: PlayerState13, LastHitKind: 99, LastHitCode: 77}
+			*live = PlayerUpdateData{Player: info, LastHitKind: 31, LastHitCode: 33}
 			info.StatusFlags = 2
 			info.CameraFollowObj = source
 			type frame struct {
@@ -122,8 +122,8 @@ func cloudReflectOriginalR79(t *testing.T, partial bool) {
 				}
 				t.Fatal("mutable field outside C frames")
 			}
-			permit(unsafe.Pointer(&entry.Field76), 4)
-			permit(unsafe.Pointer(&entry.Field75), 4)
+			permit(unsafe.Pointer(&entry.LastHitKind), 4)
+			permit(unsafe.Pointer(&entry.LastHitCode), 4)
 			t.Cleanup(func() {
 				for _, f := range frames {
 					after := unsafe.Slice((*byte)(f.p), len(f.before))
@@ -160,7 +160,7 @@ func cloudReflectOriginalR79(t *testing.T, partial bool) {
 					return want.Input.Coop
 				},
 				ObserveClear: func(got *Object) {
-					if got != target || entry.Field76 != 0 || entry.Field75 != 77 || info.ObserveTarget() != source {
+					if got != target || entry.LastHitKind != 0 || entry.LastHitCode != 77 || info.ObserveTarget() != source {
 						t.Fatal("observer prefix/cached marker")
 					}
 					add(cloudReflectServiceR79{Service: "observe-clear"})
@@ -186,7 +186,7 @@ func cloudReflectOriginalR79(t *testing.T, partial bool) {
 					}
 				},
 				BlockSourceExcluded: func(got *Object) bool {
-					if got != cloud || entry.Field76 != 0 || entry.Field75 != 77 {
+					if got != cloud || entry.LastHitKind != 0 || entry.LastHitCode != 77 {
 						t.Fatal("ordinary exclusion prefix")
 					}
 					return false
@@ -292,10 +292,10 @@ func cloudReflectOriginalR79(t *testing.T, partial bool) {
 			}
 			got := want
 			got.Services = services
-			got.Marker = entry.Field76
-			got.MarkerType = entry.Field75
-			got.LiveMarker = live.Field76
-			got.LiveMarkerType = live.Field75
+			got.Marker = entry.LastHitKind
+			got.MarkerType = entry.LastHitCode
+			got.LiveMarker = live.LastHitKind
+			got.LiveMarkerType = live.LastHitCode
 			got.CloudClass = uint32(cloud.ObjClass)
 			got.CloudSubclass = uint32(cloud.ObjSubClass)
 			got.CloudType = cloud.TypeInd

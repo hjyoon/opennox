@@ -294,7 +294,7 @@ func (f *e2eMagicMissileUnitFixture) observeDetonation(missile *server.Object, k
 	var marker, markerType uint32
 	if f.fromNPC {
 		ud := f.target.UpdateDataPlayer()
-		marker, markerType = ud.Field76, ud.Field75
+		marker, markerType = ud.LastHitKind, ud.LastHitCode
 	} else {
 		ud := f.target.UpdateDataMonster()
 		marker, markerType = ud.LastHitKind, ud.LastHitCode

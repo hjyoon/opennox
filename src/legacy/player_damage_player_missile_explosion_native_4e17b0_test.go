@@ -44,8 +44,8 @@ func TestPlayerDamagePlayerMissileExplosionNativeCallback4E17B0(t *testing.T) {
 			}
 			if !objectDamageDispatchCallNative(target, source, weapon, raw, object.DamageExplosion) || target.HealthData.Cur != wantHP ||
 				target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 ||
-				ud.Field76 != wantMarker || ud.Field75 != wantType || ud.DamageCarryBits != wantCarry {
-				t.Fatalf("C->PlayerDamage->DefaultDamage EXPLOSION HP=%d sync=%x source=%p marker=%d/%d carry=%#x", target.HealthData.Cur, target.PendingSyncMask, target.DamageSource, ud.Field76, ud.Field75, ud.DamageCarryBits)
+				ud.LastHitKind != wantMarker || ud.LastHitCode != wantType || ud.DamageCarryBits != wantCarry {
+				t.Fatalf("C->PlayerDamage->DefaultDamage EXPLOSION HP=%d sync=%x source=%p marker=%d/%d carry=%#x", target.HealthData.Cur, target.PendingSyncMask, target.DamageSource, ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits)
 			}
 			t.Logf("C->PlayerDamage->DefaultDamage->UnitSetHP: NPC=%p target=%p missile=%p HP=200->%d", npc, target, missile, wantHP)
 			runtime.KeepAlive(target)

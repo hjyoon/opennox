@@ -68,7 +68,7 @@ func TestPlayerDamageSelfMissileFlameNative4E17B0(t *testing.T) {
 					t.Cleanup(free)
 				}
 				*p = server.Player{PlayerInd: 7}
-				*u = server.PlayerUpdateData{Player: p, State: server.PlayerState13, Field76: 99, Field75: 77, DamageCarryBits: math.Float32bits(.4)}
+				*u = server.PlayerUpdateData{Player: p, State: server.PlayerState13, LastHitKind: 99, LastHitCode: 77, DamageCarryBits: math.Float32bits(.4)}
 				*h = server.HealthData{Cur: 400, Max: 400, Field2: 400}
 				v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags = 713, 2621444, 0, 16777732
 				v.UpdateData, v.HealthData, v.Material = unsafe.Pointer(u), h, 0x4000
@@ -88,9 +88,9 @@ func TestPlayerDamageSelfMissileFlameNative4E17B0(t *testing.T) {
 				if !god && raw >= 20 {
 					wantState = server.PlayerStateRecoil
 				}
-				if !v.CallDamage(w, w, raw, object.DamageFlame) || h.Cur != wantHP || u.Field76 != 2 || u.Field75 != 1 ||
+				if !v.CallDamage(w, w, raw, object.DamageFlame) || h.Cur != wantHP || u.LastHitKind != 2 || u.LastHitCode != 1 ||
 					u.DamageCarryBits != math.Float32bits(.4) || u.State != wantState || *w != before {
-					t.Fatalf("native self-FLAME: HP=%d/%d marker=%d/%d carry=%g state=%d", h.Cur, wantHP, u.Field76, u.Field75, math.Float32frombits(u.DamageCarryBits), u.State)
+					t.Fatalf("native self-FLAME: HP=%d/%d marker=%d/%d carry=%g state=%d", h.Cur, wantHP, u.LastHitKind, u.LastHitCode, math.Float32frombits(u.DamageCarryBits), u.State)
 				}
 				if !god && (v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageType != 1 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32) {
 					t.Fatal("native self-FLAME attribution/HP synchronization")

@@ -62,7 +62,7 @@ func TestDefaultDamageInitializedWeaponOriginalOrdering4E0B30(t *testing.T) {
 			}
 			if row.Player {
 				u := v.UpdateDataPlayer()
-				u.Field76, u.Field75 = 99, 77
+				u.LastHitKind, u.LastHitCode = 99, 77
 			} else {
 				u := v.UpdateDataMonster()
 				u.LastHitKind, u.LastHitCode = 99, 77
@@ -174,7 +174,7 @@ func TestDefaultDamageInitializedWeaponOriginalOrdering4E0B30(t *testing.T) {
 			status := object.MonsterStatus(0)
 			if row.Player {
 				u := v.UpdateDataPlayer()
-				marker, kind = u.Field76, u.Field75
+				marker, kind = u.LastHitKind, u.LastHitCode
 			} else {
 				u := v.UpdateDataMonster()
 				marker, kind, status = u.LastHitKind, u.LastHitCode, u.StatusFlags

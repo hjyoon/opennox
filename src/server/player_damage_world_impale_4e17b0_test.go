@@ -32,20 +32,20 @@ func TestPlayerDamageWorldImpale4E17B0(t *testing.T) {
 					v, a, w := worldImpaleFixture4E17B0(t, owner)
 					ud := v.UpdateDataPlayer()
 					ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(tc.armor), math.Float32bits(tc.carry)
-					ud.Field76, ud.Field75 = 88, 77
+					ud.LastHitKind, ud.LastHitCode = 88, 77
 					r := damageMeleeRuntimeFixture4E17B0(t)
 					var events []string
 					r.Frame = func() uint32 { t.Fatal("unbuffed entry read frame"); return 0 }
 					r.CoopMode = func() bool { events = append(events, "Coop"); return false }
 					r.BlockSourceExcluded = func(attack *Object) bool {
-						if attack != w || ud.Field76 != 0 || ud.Field75 != 77 {
+						if attack != w || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
 							t.Fatal("exclusion preceded marker clear or changed identity")
 						}
 						events = append(events, "exclude")
 						return false
 					}
 					r.BlockDirection = func(target *Object, pos types.Pointf) bool {
-						if target != v || pos != w.PrevPos || ud.Field76 != map[bool]uint32{false: 1, true: 0}[a == w] {
+						if target != v || pos != w.PrevPos || ud.LastHitKind != map[bool]uint32{false: 1, true: 0}[a == w] {
 							t.Fatal("facing identity/position/marker")
 						}
 						events = append(events, "direction")
@@ -61,10 +61,10 @@ func TestPlayerDamageWorldImpale4E17B0(t *testing.T) {
 							t.Fatalf("switch tail amount=%d want=%d carry=%g want=%g", amount, tc.effective, math.Float32frombits(ud.DamageCarryBits), tc.next)
 						}
 						if a == w {
-							if ud.Field76 != 2 || ud.Field75 != 3 {
+							if ud.LastHitKind != 2 || ud.LastHitCode != 3 {
 								t.Fatal("self-weapon damage-type marker")
 							}
-						} else if ud.Field76 != 1 || ud.Field75 != uint32(w.TypeInd) {
+						} else if ud.LastHitKind != 1 || ud.LastHitCode != uint32(w.TypeInd) {
 							t.Fatal("distinct missile marker")
 						}
 						events = append(events, "default")
@@ -87,7 +87,7 @@ func TestPlayerDamageWorldImpaleEarly4E17B0(t *testing.T) {
 			t.Run(owner+"/"+gate, func(t *testing.T) {
 				v, a, w := worldImpaleFixture4E17B0(t, owner)
 				ud := v.UpdateDataPlayer()
-				ud.Field76, ud.Field75 = 88, 77
+				ud.LastHitKind, ud.LastHitCode = 88, 77
 				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, w
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				switch gate {
@@ -141,7 +141,7 @@ func TestPlayerDamageWorldImpaleArmorQuest4E17B0(t *testing.T) {
 				v, a, w := worldImpaleFixture4E17B0(t, owner)
 				armor := damageMeleeArmorFixture4E17B0(v, .5, .25)
 				ud := v.UpdateDataPlayer()
-				ud.Field76, ud.Field75 = 88, 77
+				ud.LastHitKind, ud.LastHitCode = 88, 77
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				damageMeleeArmorRuntime4E17B0(&r, armor, .5)
 				var events []string
@@ -212,7 +212,7 @@ func TestPlayerDamageWorldImpalePossession4E17B0(t *testing.T) {
 				cached := v.UpdateDataPlayer()
 				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, w
 				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(.25), math.Float32bits(.125)
-				cached.Field76, cached.Field75 = 88, 77
+				cached.LastHitKind, cached.LastHitCode = 88, 77
 				if defense == "shield" || defense == "excluded" || defense == "rear-shield" {
 					cached.State, cached.Player.ArmorEquip = PlayerState16, 0x1000000
 				}
@@ -226,7 +226,7 @@ func TestPlayerDamageWorldImpalePossession4E17B0(t *testing.T) {
 					cached.Player.WeaponEquip = 0x8000
 				}
 				live := &PlayerUpdateData{Player: &Player{}, State: PlayerState13,
-					ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.5), Field76: 31, Field75: 33}
+					ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.5), LastHitKind: 31, LastHitCode: 33}
 				item := &Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped}
 				if defense == "shield" || defense == "berserk" {
 					v.InvFirstItem = item
@@ -235,7 +235,7 @@ func TestPlayerDamageWorldImpalePossession4E17B0(t *testing.T) {
 				var events []string
 				previous := w.PrevPos
 				r.ObserveClear = func(target *Object) {
-					if target != v || cached.Field76 != 0 || cached.Field75 != 77 || len(events) != 0 {
+					if target != v || cached.LastHitKind != 0 || cached.LastHitCode != 77 || len(events) != 0 {
 						t.Fatal("ObserveClear/marker order")
 					}
 					events = append(events, "observe")
@@ -247,7 +247,7 @@ func TestPlayerDamageWorldImpalePossession4E17B0(t *testing.T) {
 					}
 				}
 				r.BlockSourceExcluded = func(attack *Object) bool {
-					if attack != w || cached.Field76 != 0 || cached.Field75 != 77 {
+					if attack != w || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 						t.Fatal("exclusion before prefix/after marker")
 					}
 					events = append(events, "exclude")
@@ -256,7 +256,7 @@ func TestPlayerDamageWorldImpalePossession4E17B0(t *testing.T) {
 				}
 				r.BlockDirection = func(target *Object, pos types.Pointf) bool {
 					if target != v || pos != previous || v.UpdateDataPlayer() != live ||
-						cached.Field76 != map[bool]uint32{false: 1, true: 0}[a == w] {
+						cached.LastHitKind != map[bool]uint32{false: 1, true: 0}[a == w] {
 						t.Fatal("facing lost live update/previous snapshot/cached marker")
 					}
 					events = append(events, "direction")
@@ -307,16 +307,16 @@ func TestPlayerDamageWorldImpalePossession4E17B0(t *testing.T) {
 				if defense == "excluded" {
 					want = []string{"observe", "exclude", "default"}
 				}
-				if !h || result == blocked || !slices.Equal(events, want) || live.Field76 != 31 || live.Field75 != 33 ||
+				if !h || result == blocked || !slices.Equal(events, want) || live.LastHitKind != 31 || live.LastHitCode != 33 ||
 					cached.DamageCarryBits != math.Float32bits(.125) || v.HealthData.Cur != map[bool]uint16{false: 196, true: 200}[blocked] {
 					t.Fatalf("possession=%t/%t events=%v want=%v HP=%d", h, result, events, want, v.HealthData.Cur)
 				}
 				if live.DamageCarryBits != math.Float32bits(map[bool]float32{false: .25, true: .5}[blocked]) {
 					t.Fatal("live carry")
 				}
-				if a != w && (cached.Field76 != 1 || cached.Field75 != 530) ||
-					a == w && !blocked && (cached.Field76 != 2 || cached.Field75 != 3) ||
-					a == w && blocked && (cached.Field76 != 0 || cached.Field75 != 77) {
+				if a != w && (cached.LastHitKind != 1 || cached.LastHitCode != 530) ||
+					a == w && !blocked && (cached.LastHitKind != 2 || cached.LastHitCode != 3) ||
+					a == w && blocked && (cached.LastHitKind != 0 || cached.LastHitCode != 77) {
 					t.Fatal("cached attribution")
 				}
 			})
@@ -389,7 +389,7 @@ func TestPlayerDamageWorldImpaleUseBoundaries4E17B0(t *testing.T) {
 		t.Run(boundary, func(t *testing.T) {
 			v, a, w := worldImpaleFixture4E17B0(t, "self")
 			ud := v.UpdateDataPlayer()
-			ud.Field76, ud.Field75, ud.ArmorAbsorptionBits, ud.DamageCarryBits = 88, 77, math.Float32bits(.25), math.Float32bits(.25)
+			ud.LastHitKind, ud.LastHitCode, ud.ArmorAbsorptionBits, ud.DamageCarryBits = 88, 77, math.Float32bits(.25), math.Float32bits(.25)
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			var events []string
 			r.ObserveClear = func(*Object) { events = append(events, "observe") }
@@ -443,9 +443,9 @@ func TestPlayerDamageWorldImpaleUseBoundaries4E17B0(t *testing.T) {
 			reason := ""
 			r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 			h, result := PlayerDamageNative4E17B0(v, a, w, 8, object.DamageImpale, r)
-			if h || result || reason == "" || !slices.Equal(events, want) || ud.Field76 != marker || ud.Field75 != markerType ||
+			if h || result || reason == "" || !slices.Equal(events, want) || ud.LastHitKind != marker || ud.LastHitCode != markerType ||
 				ud.DamageCarryBits != math.Float32bits(.25) || v.HealthData.Cur != 200 {
-				t.Fatalf("boundary=%t/%t reason=%s events=%v want=%v marker=%d/%d", h, result, reason, events, want, ud.Field76, ud.Field75)
+				t.Fatalf("boundary=%t/%t reason=%s events=%v want=%v marker=%d/%d", h, result, reason, events, want, ud.LastHitKind, ud.LastHitCode)
 			}
 		})
 	}

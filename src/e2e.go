@@ -2553,8 +2553,8 @@ func (sc *e2eScenario) AssertPlayerLavaDamage(name string) {
 		tilePosBeforeRestore := legacy.Nox_xxx_tileNFromPoint_411160(posBeforeRestore)
 		tileNewBeforeRestore := legacy.Nox_xxx_tileNFromPoint_411160(newPosBeforeRestore)
 		update := player.UpdateDataPlayer()
-		markerBeforeRestore := update.Field75
-		markerStateBeforeRestore := update.Field76
+		markerBeforeRestore := update.LastHitCode
+		markerStateBeforeRestore := update.LastHitKind
 		damageTypeBeforeRestore := player.DamageType
 		playerStateBeforeRestore := uint32(0)
 		if update.Player != nil {
@@ -2578,10 +2578,10 @@ func (sc *e2eScenario) AssertPlayerLavaDamage(name string) {
 			e2eError(fmt.Errorf("LAVA fixture killed player: health=%d flags=%#x", after, uint32(player.Flags())))
 			return
 		}
-		if update.Field76 != 2 || update.Field75 != uint32(object.DamageLava) ||
+		if update.LastHitKind != 2 || update.LastHitCode != uint32(object.DamageLava) ||
 			player.DamageSource != nil || player.DamageType != uint32(object.DamageLava) || player.DamageOrigin != (types.Pointf{}) {
 			e2eError(fmt.Errorf("LAVA metadata = marker:%#x/%#x source:%p type:%d hit-pos:%v",
-				update.Field75, update.Field76, player.DamageSource, player.DamageType, player.DamageOrigin))
+				update.LastHitCode, update.LastHitKind, player.DamageSource, player.DamageType, player.DamageOrigin))
 			return
 		}
 		e2eLog.Printf("LAVA DAMAGE: player=%p health=%d->%d damage=%d frames=%d->%d type=%d restored=(%.3f,%.3f)",
@@ -2646,7 +2646,7 @@ func (sc *e2eScenario) AssertPlayerFlameDamage(name string) {
 		if after >= e2e.flameHealthBefore {
 			e2eError(fmt.Errorf("Flame did not reduce player health: before=%d after=%d frames=%d->%d flame=%p flags=%#x marker=%#x/%#x source=%p type=%d",
 				e2e.flameHealthBefore, after, e2e.flameFrameBefore, frame, flame, uint32(flame.Flags()),
-				update.Field75, update.Field76, player.DamageSource, player.DamageType))
+				update.LastHitCode, update.LastHitKind, player.DamageSource, player.DamageType))
 			return
 		}
 		if after == 0 || player.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
@@ -2655,7 +2655,7 @@ func (sc *e2eScenario) AssertPlayerFlameDamage(name string) {
 		}
 		if !e2ePlayerFlameMetadata(player, flame) {
 			e2eError(fmt.Errorf("Flame metadata = marker:%#x/%#x source:%p want:%p type:%d hit-pos:%v",
-				update.Field75, update.Field76, player.DamageSource, flame, player.DamageType, player.DamageOrigin))
+				update.LastHitCode, update.LastHitKind, player.DamageSource, flame, player.DamageType, player.DamageOrigin))
 			return
 		}
 		noxServer.DelayedDelete(flame)
@@ -3177,11 +3177,11 @@ func (sc *e2eScenario) AssertPlayerPoisonDamage(name string) {
 		after := player.HealthData.Cur
 		update := player.UpdateDataPlayer()
 		if after != e2e.poisonHealthBefore-1 || player.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
-			update.Field76 != 2 || update.Field75 != uint32(object.DamagePoison) ||
+			update.LastHitKind != 2 || update.LastHitCode != uint32(object.DamagePoison) ||
 			player.DamageSource != nil || player.DamageType != uint32(object.DamagePoison) || player.DamageOrigin != (types.Pointf{}) ||
 			player.PoisonLevel == 0 {
 			e2eError(fmt.Errorf("POISON tick state: health=%d->%d flags=%#x marker=%#x/%#x source=%p type=%d hit-pos=%v",
-				e2e.poisonHealthBefore, after, uint32(player.Flags()), update.Field75, update.Field76,
+				e2e.poisonHealthBefore, after, uint32(player.Flags()), update.LastHitCode, update.LastHitKind,
 				player.DamageSource, player.DamageType, player.DamageOrigin))
 			return
 		}
@@ -6765,7 +6765,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 				playerHealthCur, playerHealthMax = player.HealthData.Cur, player.HealthData.Max
 			}
 			e2eLog.Printf("PLAYER COMBAT STATE: object=%p flags=%#x state=%d field75=%#x field76=%#x status=%#x health=%d/%d armor_value=%g buffs=%#x weapon=%#x armor=%#x inventory=[%s]",
-				player, uint32(player.ObjFlags), playerUpdate.State, playerUpdate.Field75, playerUpdate.Field76,
+				player, uint32(player.ObjFlags), playerUpdate.State, playerUpdate.LastHitCode, playerUpdate.LastHitKind,
 				playerStatus, playerHealthCur, playerHealthMax, math.Float32frombits(playerUpdate.ArmorAbsorptionBits), player.Buffs,
 				weaponEquip, armorEquip, strings.Join(items, ","))
 		}

@@ -114,7 +114,7 @@ func TestE2EMagicMissileUnitDamageDoesNotSupplyResults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fields := map[string]bool{"Cur": true, "Buffs": true, "Target": true, "Field76": true, "Field75": true, "LastHitKind": true,
+	fields := map[string]bool{"Cur": true, "Buffs": true, "Target": true, "LastHitKind": true,
 		"LastHitCode": true, "DamageCarryBits": true, "DamageSource": true, "Field131": true, "DamageType": true, "DamageFrame": true,
 		"Damage": true, "Collide": true, "Power": true, "UpdateData": true}
 	calls := map[string]bool{"CallDamage": true, "DrawImageAt": true, "BoomCollide4E9770": true,

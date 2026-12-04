@@ -89,7 +89,7 @@ func (w *playerRespawnStateResetWorld4EF660) hooks() playerRespawnStateResetHook
 			w.event(fmt.Sprintf("traps:%#02x", value))
 			update.traps = update.traps&^uint32(0xff) | uint32(value)
 		},
-		storeField66: func(update *playerRespawnStateResetUpdate4EF660, value uint32) {
+		storeCrownPickupFrame: func(update *playerRespawnStateResetUpdate4EF660, value uint32) {
 			w.event("field66")
 			update.field66 = value
 		},

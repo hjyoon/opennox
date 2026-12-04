@@ -53,7 +53,7 @@ func observeWeaponlessPlayerExplosionOriginalNative(t *testing.T, c weaponlessPl
 	hp, f := alloc.NewHigh(HealthData{})
 	frees = append(frees, f)
 	*hp = HealthData{Cur: 200, Max: 200, Field2: 200}
-	*u = PlayerUpdateData{Player: info, ArmorAbsorptionBits: c.Armor, DamageCarryBits: c.Carry, Field76: 99, Field75: 77}
+	*u = PlayerUpdateData{Player: info, ArmorAbsorptionBits: c.Armor, DamageCarryBits: c.Carry, LastHitKind: 99, LastHitCode: 77}
 	*v = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(u), HealthData: hp}
 	source, f := alloc.NewHigh(Object{})
 	frees = append(frees, f)
@@ -127,14 +127,14 @@ func observeWeaponlessPlayerExplosionOriginalNative(t *testing.T, c weaponlessPl
 		r.CoopMode = nil // Existing partial runtime enters the dedicated tail.
 	}
 	handled, result := PlayerDamageNative4E17B0(v, source, nil, c.Raw, c.Type, r)
-	for _, off := range []uintptr{unsafe.Offsetof(u.DamageCarryBits), unsafe.Offsetof(u.Field76), unsafe.Offsetof(u.Field75)} {
+	for _, off := range []uintptr{unsafe.Offsetof(u.DamageCarryBits), unsafe.Offsetof(u.LastHitKind), unsafe.Offsetof(u.LastHitCode)} {
 		copy(before[1][off:off+4], frames[1][off:off+4])
 	}
 	preserved := true
 	for i, frame := range frames {
 		preserved = preserved && bytes.Equal(before[i], frame)
 	}
-	match := handled && result && len(unsupported) == 0 && reflect.DeepEqual(forward, c.ExpectedDamage) && u.DamageCarryBits == c.ExpectedCarry && u.Field76 == 2 && u.Field75 == uint32(c.Type) && exclusions == 1 && directions == 1 && preserved
+	match := handled && result && len(unsupported) == 0 && reflect.DeepEqual(forward, c.ExpectedDamage) && u.DamageCarryBits == c.ExpectedCarry && u.LastHitKind == 2 && u.LastHitCode == uint32(c.Type) && exclusions == 1 && directions == 1 && preserved
 	return map[string]any{"name": c.Name, "handled": handled, "result": result, "forward_bits32": forward, "carry_bits32": u.DamageCarryBits, "unsupported": unsupported, "exclusions": exclusions, "directions": directions, "all_native_nonoutput_frames_preserved": preserved, "matches_original": match}
 }
 

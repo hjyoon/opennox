@@ -53,7 +53,7 @@ func TestPlasmaDamageNativeCallback4E17B0UnitPairs(t *testing.T) {
 						t.Fatalf("hit=%d native Plasma HP=%d/%d source=%p type=%d", hit, target.HealthData.Cur, want, target.DamageSource, target.DamageType)
 					}
 					if to == "player" {
-						if ud := target.UpdateDataPlayer(); ud.Field76 != 2 || ud.Field75 != 14 {
+						if ud := target.UpdateDataPlayer(); ud.LastHitKind != 2 || ud.LastHitCode != 14 {
 							t.Fatal("native player raw Plasma marker")
 						}
 					} else if ud := target.UpdateDataMonster(); ud.LastHitKind != 2 || ud.LastHitCode != 14 || !ud.StatusFlags.Has(object.MonStatusOnFire) || !ud.StatusFlags.Has(object.MonStatusInjured) {

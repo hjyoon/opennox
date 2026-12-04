@@ -47,7 +47,7 @@ func TestPlayerDamageMonsterSelfRawFireMatchesGAMEEXE4E17B0(t *testing.T) {
 			armor := damageMeleeArmorFixture4E17B0(v, .5, .25)
 			attacker := damageMeleeUnitFixture4E17B0(t, false)
 			if row.Player {
-				v.UpdateDataPlayer().Field76, v.UpdateDataPlayer().Field75 = 99, 77
+				v.UpdateDataPlayer().LastHitKind, v.UpdateDataPlayer().LastHitCode = 99, 77
 			} else {
 				v.UpdateDataMonster().LastHitKind, v.UpdateDataMonster().LastHitCode = 99, 77
 			}
@@ -132,7 +132,7 @@ func TestPlayerDamageMonsterSelfRawFireFrontReflectMatchesGAMEEXE4E17B0(t *testi
 			a.PosVec, a.PrevPos = types.Ptf(20, 0), types.Ptf(-20, 7)
 			if row.Player {
 				u := v.UpdateDataPlayer()
-				u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
+				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 			} else {
 				u := v.UpdateDataMonster()
 				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)

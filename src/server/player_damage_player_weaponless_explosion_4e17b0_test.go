@@ -19,7 +19,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionArmor(t *testing.T) {
 				source := damageWeaponlessExplosionSource4E17B0(t, target, kind)
 				armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.4)
 				ud := target.UpdateDataPlayer()
-				ud.Field76, ud.Field75 = 99, 77
+				ud.LastHitKind, ud.LastHitCode = 99, 77
 				protection, wantHP := float64(0), uint16(196)
 				if protected {
 					protection, wantHP = 0.5, 198
@@ -35,10 +35,10 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionArmor(t *testing.T) {
 					pos = source.PrevPos
 				}
 				if target.HealthData.Cur != wantHP || armor.HealthData.Cur != wantArmor ||
-					ud.Field76 != 2 || ud.Field75 != 7 || math.Abs(float64(math.Float32frombits(ud.DamageCarryBits))-wantCarry) > 1e-6 ||
+					ud.LastHitKind != 2 || ud.LastHitCode != 7 || math.Abs(float64(math.Float32frombits(ud.DamageCarryBits))-wantCarry) > 1e-6 ||
 					target.DamageSource != source || target.DamageOrigin != pos || target.DamageType != 7 || target.DamageFrame != 1400 {
 					t.Fatalf("HP=%d/%d armor=%d marker=%d/%d carry=%g source=%p", target.HealthData.Cur, wantHP,
-						armor.HealthData.Cur, ud.Field76, ud.Field75, math.Float32frombits(ud.DamageCarryBits), target.DamageSource)
+						armor.HealthData.Cur, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits), target.DamageSource)
 				}
 			})
 		}
@@ -67,7 +67,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionRounding(t *testing.T)
 				target := damageMeleeUnitFixture4E17B0(t, true)
 				source := damageWeaponlessExplosionSource4E17B0(t, target, kind)
 				ud := target.UpdateDataPlayer()
-				ud.ArmorAbsorptionBits, ud.Field76, ud.Field75 = math.Float32bits(tc.armor), 99, 77
+				ud.ArmorAbsorptionBits, ud.LastHitKind, ud.LastHitCode = math.Float32bits(tc.armor), 99, 77
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				got := int32(math.MaxInt32)
 				r.DefaultDamage = func(v, s, w *Object, amount int32, typ object.DamageType) bool {
@@ -80,8 +80,8 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionRounding(t *testing.T)
 				if h, result := PlayerDamageNative4E17B0(target, source, nil, tc.raw, object.DamageExplosion, r); !h || result {
 					t.Fatalf("handled=%t result=%t", h, result)
 				}
-				if got != tc.effective || ud.Field76 != 2 || ud.Field75 != 7 || ud.DamageCarryBits != tc.carry {
-					t.Fatalf("damage=%d/%d marker=%d/%d carry=%#x/%#x", got, tc.effective, ud.Field76, ud.Field75, ud.DamageCarryBits, tc.carry)
+				if got != tc.effective || ud.LastHitKind != 2 || ud.LastHitCode != 7 || ud.DamageCarryBits != tc.carry {
+					t.Fatalf("damage=%d/%d marker=%d/%d carry=%#x/%#x", got, tc.effective, ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits, tc.carry)
 				}
 			})
 		}
@@ -93,7 +93,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionEarly(t *testing.T) {
 		t.Run(gate, func(t *testing.T) {
 			target := damageMeleeUnitFixture4E17B0(t, true)
 			ud := target.UpdateDataPlayer()
-			ud.Field76, ud.Field75 = 99, 77
+			ud.LastHitKind, ud.LastHitCode = 99, 77
 			source := damageMeleeUnitFixture4E17B0(t, false)
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			sounds, coops := 0, 0
@@ -138,9 +138,9 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionEarly(t *testing.T) {
 			if gate == "Coop-self" || gate == "player-status" {
 				wantCoops = 1
 			}
-			if !h || result != wantResult || ud.Field76 != 99 || ud.Field75 != 77 || target.HealthData.Cur != 200 ||
+			if !h || result != wantResult || ud.LastHitKind != 99 || ud.LastHitCode != 77 || target.HealthData.Cur != 200 ||
 				coops != wantCoops || sounds != map[bool]int{false: 0, true: 1}[gate == "invulnerable-sound"] {
-				t.Fatalf("handled/result=%t/%t marker=%d/%d Coop=%d/%d sounds=%d", h, result, ud.Field76, ud.Field75, coops, wantCoops, sounds)
+				t.Fatalf("handled/result=%t/%t marker=%d/%d Coop=%d/%d sounds=%d", h, result, ud.LastHitKind, ud.LastHitCode, coops, wantCoops, sounds)
 			}
 		})
 	}
@@ -152,15 +152,15 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionCachedLiveOrder(t *tes
 			target, source := damageMeleeUnitFixture4E17B0(t, true), damageMeleeUnitFixture4E17B0(t, false)
 			armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.4)
 			cached := target.UpdateDataPlayer()
-			cached.Field76, cached.Field75 = 99, 77
+			cached.LastHitKind, cached.LastHitCode = 99, 77
 			cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
-			live := &PlayerUpdateData{Player: &Player{}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.25), Field76: 33, Field75: 44}
+			live := &PlayerUpdateData{Player: &Player{}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.25), LastHitKind: 33, LastHitCode: 44}
 			pos := source.PrevPos
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.25)
 			var events []string
 			r.ObserveClear = func(v *Object) {
-				if v != target || cached.Field76 != 0 || cached.Field75 != 77 {
+				if v != target || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 					t.Fatal("ObserveClear preceded cached marker clear")
 				}
 				events = append(events, "observe")
@@ -168,7 +168,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionCachedLiveOrder(t *tes
 			}
 			r.BlockSourceExcluded = func(*Object) bool { t.Fatal("nil weapon used six-type exclusions"); return true }
 			r.BlockSourceOnlyExcluded = func(v *Object) bool {
-				if v != source || cached.Field76 != 0 {
+				if v != source || cached.LastHitKind != 0 {
 					t.Fatal("source-only explosion was marked as a weapon")
 				}
 				events = append(events, "exclude")
@@ -181,14 +181,14 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionCachedLiveOrder(t *tes
 				}
 				events = append(events, "facing")
 				if callbackMarker {
-					cached.Field76, cached.Field75 = 88, 89
+					cached.LastHitKind, cached.LastHitCode = 88, 89
 				}
 				return false
 			}
 			r.DamageArmor = func(item, s, w *Object, amount int32, typ object.DamageType) bool {
 				if item != armor || s != source || w != nil || amount != 5 || typ != object.DamageExplosion ||
 					cached.DamageCarryBits != math.Float32bits(0.4) || live.DamageCarryBits != math.Float32bits(0.75) ||
-					live.Field76 != 33 || live.Field75 != 44 {
+					live.LastHitKind != 33 || live.LastHitCode != 44 {
 					t.Fatal("armor used stale carry or duplicated marker/armor prefix")
 				}
 				events = append(events, "armor")
@@ -203,7 +203,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionCachedLiveOrder(t *tes
 					wantMark, wantType = 88, 89
 				}
 				if v != target || s != source || w != nil || amount != 2 || typ != object.DamageExplosion ||
-					cached.Field76 != wantMark || cached.Field75 != wantType || live.Field76 != 33 || live.Field75 != 44 {
+					cached.LastHitKind != wantMark || cached.LastHitCode != wantType || live.LastHitKind != 33 || live.LastHitCode != 44 {
 					t.Fatal("late Quest/default cached-marker identity lost")
 				}
 				events = append(events, "default")
@@ -224,19 +224,19 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionShield(t *testing.T) {
 				t.Run(fmt.Sprintf("%s/%s/broken-%t", stance, reflected, broken), func(t *testing.T) {
 					target, source := damageMeleeUnitFixture4E17B0(t, true), damageMeleeUnitFixture4E17B0(t, false)
 					cached := target.UpdateDataPlayer()
-					cached.Player.ArmorEquip, cached.Player.WeaponEquip, cached.Field76, cached.Field75 = 0x3000000, 0, 99, 77
+					cached.Player.ArmorEquip, cached.Player.WeaponEquip, cached.LastHitKind, cached.LastHitCode = 0x3000000, 0, 99, 77
 					cached.State = PlayerState16
 					if stance == "berserker" {
 						cached.State = PlayerState1
 					}
 					target.Buffs |= 1 << playerDamageReflectEnchant4E17B0 // A unit Explosion must not use Reflect's PosVec test.
 					shield := &Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped}
-					live := &PlayerUpdateData{Player: &Player{}, State: PlayerState13, Field76: 33, Field75: 44}
+					live := &PlayerUpdateData{Player: &Player{}, State: PlayerState13, LastHitKind: 33, LastHitCode: 44}
 					var events []string
 					r := damageMeleeRuntimeFixture4E17B0(t)
 					r.BlockSourceExcluded = func(*Object) bool { t.Fatal("nil weapon used six-type exclusions"); return false }
 					r.BlockSourceOnlyExcluded = func(v *Object) bool {
-						if v != source || cached.Field76 != 0 || cached.Field75 != 77 {
+						if v != source || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 							t.Fatal("exclusion preceded marker clear")
 						}
 						events = append(events, "exclude")
@@ -259,7 +259,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionShield(t *testing.T) {
 						return true
 					}
 					r.Audio = func(id int, v *Object) {
-						if id != 878 || v != target || cached.Field76 != 0 {
+						if id != 878 || v != target || cached.LastHitKind != 0 {
 							t.Fatal("shield audio/marker identity")
 						}
 						events = append(events, "audio")
@@ -333,8 +333,8 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionShield(t *testing.T) {
 					if broken {
 						want = append(want, "state")
 					}
-					if !h || result || target.HealthData.Cur != 200 || cached.Field76 != 0 || cached.Field75 != 77 ||
-						live.Field76 != 33 || live.Field75 != 44 || !slices.Equal(events, want) {
+					if !h || result || target.HealthData.Cur != 200 || cached.LastHitKind != 0 || cached.LastHitCode != 77 ||
+						live.LastHitKind != 33 || live.LastHitCode != 44 || !slices.Equal(events, want) {
 						t.Fatalf("handled=%t result=%t events=%v want=%v", h, result, events, want)
 					}
 				})
@@ -371,7 +371,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionBlockAlternatives(t *t
 			r.BerserkShieldBlock = func(*Object) bool { berserks++; return false }
 			r.Audio = func(int, *Object) { t.Fatal("unit case 7 entered unsupported great-sword/staff/shield alternative") }
 			r.DefaultDamage = func(v, s, w *Object, amount int32, typ object.DamageType) bool {
-				if v != target || s != source || w != nil || amount != 9 || typ != object.DamageExplosion || ud.Field76 != 2 || ud.Field75 != 7 {
+				if v != target || s != source || w != nil || amount != 9 || typ != object.DamageExplosion || ud.LastHitKind != 2 || ud.LastHitCode != 7 {
 					t.Fatal("unblocked alternative lost damage type marker")
 				}
 				return true
@@ -398,7 +398,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionLateMode(t *testing.T)
 			target := damageMeleeUnitFixture4E17B0(t, true)
 			armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0)
 			ud := target.UpdateDataPlayer()
-			ud.Field76, ud.Field75 = 99, 77
+			ud.LastHitKind, ud.LastHitCode = 99, 77
 			raw, effective, wear, carry := int32(1), int32(0), int32(1), float32(0.5)
 			wantDefault := int32(1)
 			if mode == "Quest-zero" {
@@ -411,7 +411,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionLateMode(t *testing.T)
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
 			r.ItemArmorValue = func(v *Object) float32 {
-				if v != armor || ud.Field76 != 0 || ud.Field75 != 77 || ud.DamageCarryBits != math.Float32bits(carry) {
+				if v != armor || ud.LastHitKind != 0 || ud.LastHitCode != 77 || ud.DamageCarryBits != math.Float32bits(carry) {
 					t.Fatal("armor lookup did not precede minimum/marker/mode checks")
 				}
 				events = append(events, "lookup")
@@ -419,14 +419,14 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionLateMode(t *testing.T)
 			}
 			r.DamageArmor = func(v, s, w *Object, amount int32, typ object.DamageType) bool {
 				if v != armor || s != nil || w != nil || amount != wear || typ != object.DamageExplosion ||
-					ud.Field76 != 0 || ud.Field75 != 77 || ud.DamageCarryBits != math.Float32bits(carry) || raw-effective != wear {
+					ud.LastHitKind != 0 || ud.LastHitCode != 77 || ud.DamageCarryBits != math.Float32bits(carry) || raw-effective != wear {
 					t.Fatal("armor wear did not precede minimum/marker/mode checks")
 				}
 				events = append(events, "wear")
 				return true
 			}
 			r.GodMode = func() bool {
-				if ud.Field76 != 2 || ud.Field75 != 7 {
+				if ud.LastHitKind != 2 || ud.LastHitCode != 7 {
 					t.Fatal("GodMode preceded marker fallback")
 				}
 				events = append(events, "God")
@@ -472,7 +472,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionLiveRecordGuard(t *tes
 			target, source := damageMeleeUnitFixture4E17B0(t, true), damageMeleeUnitFixture4E17B0(t, false)
 			armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.4)
 			cached := target.UpdateDataPlayer()
-			cached.Field76, cached.Field75 = 99, 77
+			cached.LastHitKind, cached.LastHitCode = 99, 77
 			cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
 			live := &MonsterUpdateData{LastHitKind: 33, LastHitCode: 44}
 			change := func() { target.ObjClass = object.ClassMonster; target.UpdateData = unsafe.Pointer(live) }
@@ -502,7 +502,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionLiveRecordGuard(t *tes
 				return true
 			}
 			h, result := PlayerDamageNative4E17B0(target, source, nil, 9, object.DamageExplosion, r)
-			if h || result || reason == "" || cached.Field76 != 0 || cached.Field75 != 77 || live.LastHitKind != 33 || live.LastHitCode != 44 || target.HealthData.Cur != 200 {
+			if h || result || reason == "" || cached.LastHitKind != 0 || cached.LastHitCode != 77 || live.LastHitKind != 33 || live.LastHitCode != 44 || target.HealthData.Cur != 200 {
 				t.Fatalf("live layout was silently reinterpreted: handled/result=%t/%t reason=%s", h, result, reason)
 			}
 		})
@@ -515,7 +515,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionMissingServices(t *tes
 			target, source := damageMeleeUnitFixture4E17B0(t, true), damageMeleeUnitFixture4E17B0(t, false)
 			armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.4)
 			ud := target.UpdateDataPlayer()
-			ud.Field76, ud.Field75 = 99, 77
+			ud.LastHitKind, ud.LastHitCode = 99, 77
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
 			switch missing {
@@ -546,7 +546,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionMissingServices(t *tes
 			if !late && (ud.DamageCarryBits != math.Float32bits(0.4) || armor.HealthData.Cur != 25) {
 				t.Fatal("failed admission modified carry/durability")
 			}
-			if late && (ud.Field76 != 2 || ud.Field75 != 7 || armor.HealthData.Cur != 20) {
+			if late && (ud.LastHitKind != 2 || ud.LastHitCode != 7 || armor.HealthData.Cur != 20) {
 				t.Fatal("late failure rolled back the original damage prefix")
 			}
 		})

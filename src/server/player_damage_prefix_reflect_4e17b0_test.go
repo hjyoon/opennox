@@ -15,10 +15,10 @@ func TestPlayerDamagePiercePrefixReflect4E17B0(t *testing.T) {
 			t.Run(map[bool]string{false: "rear", true: "front"}[front], func(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 				cached := target.UpdateDataPlayer()
-				cached.Field76, cached.Field75 = 37, 41
+				cached.LastHitKind, cached.LastHitCode = 37, 41
 				cached.Player.StatusFlags = 2
 				cached.Player.CameraFollowObj = source
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: arrow}, Field76: 51, Field75: 53}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: arrow}, LastHitKind: 51, LastHitCode: 53}
 				target.UpdateData = unsafe.Pointer(live)
 				target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 				beforeCached, beforeLive := *cached, *live
@@ -65,7 +65,7 @@ func TestPlayerDamagePiercePrefixReflect4E17B0(t *testing.T) {
 					want = append(want, "reflect", "clear", "owner", "audio")
 				}
 				if !reflect.DeepEqual(events, want) || *cached != beforeCached || *live != beforeLive || target.HealthData.Cur != 20 || len(*damages) != 0 {
-					t.Fatalf("events=%v want=%v cached/live marker=%d/%d", events, want, cached.Field76, live.Field76)
+					t.Fatalf("events=%v want=%v cached/live marker=%d/%d", events, want, cached.LastHitKind, live.LastHitKind)
 				}
 			})
 		}

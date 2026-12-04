@@ -48,7 +48,7 @@ func TestPlayerDamageWorldSelfMatchesGAMEEXE4E17B0(t *testing.T) {
 			t.Cleanup(free)
 			*attacker = Object{TypeInd: 71, ObjClass: row.SourceClass}
 			if row.Player {
-				v.UpdateDataPlayer().Field76, v.UpdateDataPlayer().Field75 = 99, 77
+				v.UpdateDataPlayer().LastHitKind, v.UpdateDataPlayer().LastHitCode = 99, 77
 			} else {
 				v.UpdateDataMonster().LastHitKind, v.UpdateDataMonster().LastHitCode = 99, 77
 			}

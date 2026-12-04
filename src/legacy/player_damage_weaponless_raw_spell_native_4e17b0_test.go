@@ -58,7 +58,7 @@ func TestPlayerDamageWeaponlessRawSpellNativeCallback4E17B0Pairs(t *testing.T) {
 						}
 						if to == "player" {
 							ud := target.UpdateDataPlayer()
-							if ud.Field76 != 2 || ud.Field75 != uint32(typ) {
+							if ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) {
 								t.Fatal("player raw marker missing")
 							}
 						} else {

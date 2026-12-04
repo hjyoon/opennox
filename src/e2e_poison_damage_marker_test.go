@@ -53,7 +53,7 @@ func TestE2EPlayerPoisonDamageUsesRawDWORD(t *testing.T) {
 				return true
 			}
 			field, ok := comparison.X.(*ast.SelectorExpr)
-			if ok && field.Sel.Name == "Field75" {
+			if ok && field.Sel.Name == "LastHitCode" {
 				checks++
 				e2ePoisonRequireRawDamageType(t, comparison.Y)
 			}

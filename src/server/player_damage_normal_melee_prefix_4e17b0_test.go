@@ -37,7 +37,7 @@ func TestPlayerDamageNormalMeleePrefix4E17B0(t *testing.T) {
 					r := damageMeleeRuntimeFixture4E17B0(t)
 					r.ObserveClear = func(*Object) { t.Fatal("normal player must not clear possession") }
 					exclude := func(v *Object) bool {
-						if v != attack || len(events) != 0 || ud.Field76 != 0 || ud.Field75 != 77 {
+						if v != attack || len(events) != 0 || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
 							t.Fatal("exclusion must follow only the cached marker reset")
 						}
 						events = append(events, "exclude")
@@ -51,11 +51,11 @@ func TestPlayerDamageNormalMeleePrefix4E17B0(t *testing.T) {
 						r.BlockSourceExcluded, r.BlockSourceOnlyExcluded = wrong, exclude
 					}
 					r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-						if v != target || pos != position || !slices.Equal(events, []string{"exclude"}) || ud.Field76 != 1 || ud.Field75 != uint32(attack.TypeInd) {
+						if v != target || pos != position || !slices.Equal(events, []string{"exclude"}) || ud.LastHitKind != 1 || ud.LastHitCode != uint32(attack.TypeInd) {
 							t.Fatal("facing lost the previous-position snapshot or attribution order")
 						}
 						events = append(events, "direction")
-						ud.Field76, ud.Field75 = 9, 321
+						ud.LastHitKind, ud.LastHitCode = 9, 321
 						// New cached equipment/armor cannot restart the prefix.
 						ud.ArmorAbsorptionBits, ud.State = math.Float32bits(0.9), PlayerState16
 						ud.Player.WeaponEquip, ud.Player.ArmorEquip = 0x400, 0x1000000
@@ -87,8 +87,8 @@ func TestPlayerDamageNormalMeleePrefix4E17B0(t *testing.T) {
 						marker, markerType = 9, 321
 					}
 					want = append(want, "default")
-					if !h || !result || !slices.Equal(events, want) || ud.DamageCarryBits != wantCarry || ud.Field76 != marker || ud.Field75 != markerType || target.HealthData.Cur != 200 {
-						t.Fatalf("prefix=%t/%t carry=%g marker=%d/%d events=%v want=%v", h, result, math.Float32frombits(ud.DamageCarryBits), ud.Field76, ud.Field75, events, want)
+					if !h || !result || !slices.Equal(events, want) || ud.DamageCarryBits != wantCarry || ud.LastHitKind != marker || ud.LastHitCode != markerType || target.HealthData.Cur != 200 {
+						t.Fatalf("prefix=%t/%t carry=%g marker=%d/%d events=%v want=%v", h, result, math.Float32frombits(ud.DamageCarryBits), ud.LastHitKind, ud.LastHitCode, events, want)
 					}
 				})
 			}
@@ -103,7 +103,7 @@ func TestPlayerDamageNormalMeleePrefixLive4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, weapon, attack := normalMeleePrefixFixture4E17B0(t, playerSource, kind)
 					cached := target.UpdateDataPlayer()
-					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 					changeRecord := func() {
 						switch change {
 						case "replacement":
@@ -148,13 +148,13 @@ func TestPlayerDamageNormalMeleePrefixLive4E17B0(t *testing.T) {
 					r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 					h, result := PlayerDamageNative4E17B0(target, source, weapon, 5, kind.typ, r)
 					if change == "replacement" {
-						if !h || !result || calls != 1 || reason != "" || live.DamageCarryBits != math.Float32bits(accumulated-float32(effective)) || live.Field76 != 31 || live.Field75 != 33 {
+						if !h || !result || calls != 1 || reason != "" || live.DamageCarryBits != math.Float32bits(accumulated-float32(effective)) || live.LastHitKind != 31 || live.LastHitCode != 33 {
 							t.Fatalf("live replacement=%t/%t calls=%d reason=%q carry=%g", h, result, calls, reason, math.Float32frombits(live.DamageCarryBits))
 						}
 					} else if h || result || calls != 0 || reason == "" || target.HealthData.Cur != 200 {
 						t.Fatalf("live guard=%t/%t calls=%d reason=%q", h, result, calls, reason)
 					}
-					if cached.DamageCarryBits != math.Float32bits(0.125) || cached.Field76 != 1 || cached.Field75 != uint32(attack.TypeInd) {
+					if cached.DamageCarryBits != math.Float32bits(0.125) || cached.LastHitKind != 1 || cached.LastHitCode != uint32(attack.TypeInd) {
 						t.Fatal("live carry/guard overwrote the cached prefix base")
 					}
 				})
@@ -193,7 +193,7 @@ func TestPlayerDamageNormalMeleePrefixTail4E17B0(t *testing.T) {
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
 				r.BlockSourceExcluded, r.BlockSourceOnlyExcluded = func(*Object) bool { return false }, func(*Object) bool { return false }
-				r.BlockDirection = func(*Object, types.Pointf) bool { ud.Field76, ud.Field75 = 9, 321; return false }
+				r.BlockDirection = func(*Object, types.Pointf) bool { ud.LastHitKind, ud.LastHitCode = 9, 321; return false }
 				absorption := float64(0.5)
 				if kind.typ == object.DamageCrush {
 					absorption *= 0.5
@@ -206,12 +206,12 @@ func TestPlayerDamageNormalMeleePrefixTail4E17B0(t *testing.T) {
 				liveQuest := false
 				r.CanApplyArmorDefend = func(m *ModifierEff) bool { return m == modifier }
 				r.ApplyArmorDefend = func(m *ModifierEff, item, v, w, a *Object, d *float32) bool {
-					if m != modifier || item != armor || v != target || w != weapon || a != source || *d != wear || ud.DamageCarryBits != carry || ud.Field76 != 9 || ud.Field75 != 321 {
+					if m != modifier || item != armor || v != target || w != weapon || a != source || *d != wear || ud.DamageCarryBits != carry || ud.LastHitKind != 9 || ud.LastHitCode != 321 {
 						t.Fatal("wear lost cached attribution/live carry or signed arguments")
 					}
 					events = append(events, "wear")
 					if tc.clearMarker {
-						ud.Field76, ud.Field75 = 0, 99
+						ud.LastHitKind, ud.LastHitCode = 0, 99
 					}
 					liveQuest = tc.quest
 					if tc.dropPlayer == "wear" {
@@ -260,8 +260,8 @@ func TestPlayerDamageNormalMeleePrefixTail4E17B0(t *testing.T) {
 				if tc.clearMarker {
 					marker, markerType = 2, uint32(kind.typ)
 				}
-				if !h || !result || !slices.Equal(events, want) || ud.DamageCarryBits != carry || ud.Field76 != marker || ud.Field75 != markerType {
-					t.Fatalf("tail=%t/%t marker=%d/%d events=%v want=%v", h, result, ud.Field76, ud.Field75, events, want)
+				if !h || !result || !slices.Equal(events, want) || ud.DamageCarryBits != carry || ud.LastHitKind != marker || ud.LastHitCode != markerType {
+					t.Fatalf("tail=%t/%t marker=%d/%d events=%v want=%v", h, result, ud.LastHitKind, ud.LastHitCode, events, want)
 				}
 			})
 		}

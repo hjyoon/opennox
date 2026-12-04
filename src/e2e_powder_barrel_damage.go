@@ -341,7 +341,7 @@ func (f *e2ePowderBarrelFixture) observeHit() {
 			var marker, typ, carry uint32
 			if v.name == "player" {
 				ud := v.unit.UpdateDataPlayer()
-				marker, typ, carry = ud.Field76, ud.Field75, ud.DamageCarryBits
+				marker, typ, carry = ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits
 			} else {
 				ud := v.unit.UpdateDataMonster()
 				marker, typ, carry = ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits

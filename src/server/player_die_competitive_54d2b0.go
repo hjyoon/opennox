@@ -131,7 +131,7 @@ func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competi
 		if packet[10] == 2 && binary.LittleEndian.Uint16(packet[8:]) == 2 {
 			runtime.ResetAbility(primary, 1)
 		}
-		update.Field76 = 0
+		update.LastHitKind = 0
 	}
 
 	sound := playerDieMaleSound54D2B0

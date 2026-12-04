@@ -45,7 +45,7 @@ func TestSourceLessPlayerAllTypesNativeCallback4E17B0(t *testing.T) {
 				target.DamageOrigin = types.Ptf(29, 31)
 				ud := target.UpdateDataPlayer()
 				ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(.5), math.Float32bits(.25)
-				ud.Field76, ud.Field75 = 99, 77
+				ud.LastHitKind, ud.LastHitCode = 99, 77
 				ud.ElectricZapFrames, ud.Field40_1 = 0x1122, 0xabcd
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= math.MaxUint32 {
 					t.Fatal("source-less player must retain a native high address")
@@ -64,8 +64,8 @@ func TestSourceLessPlayerAllTypesNativeCallback4E17B0(t *testing.T) {
 				if typ < object.DamageBlade || typ > object.DamageAirborneElectric || typ == object.DamageDeathMagic {
 					wantMarker, wantKind = 0, 77
 				}
-				if !objectDamageDispatchCallNative(target, nil, nil, 9, typ) || target.HealthData.Cur != wantHP || ud.DamageCarryBits != math.Float32bits(wantCarry) || ud.Field76 != wantMarker || ud.Field75 != wantKind {
-					t.Fatalf("C->PlayerDamage->DefaultDamage->UnitSetHP type=%d god=%t HP=%d/%d carry=%x marker=%d/%d", int32(typ), god, target.HealthData.Cur, wantHP, ud.DamageCarryBits, ud.Field76, ud.Field75)
+				if !objectDamageDispatchCallNative(target, nil, nil, 9, typ) || target.HealthData.Cur != wantHP || ud.DamageCarryBits != math.Float32bits(wantCarry) || ud.LastHitKind != wantMarker || ud.LastHitCode != wantKind {
+					t.Fatalf("C->PlayerDamage->DefaultDamage->UnitSetHP type=%d god=%t HP=%d/%d carry=%x marker=%d/%d", int32(typ), god, target.HealthData.Cur, wantHP, ud.DamageCarryBits, ud.LastHitKind, ud.LastHitCode)
 				}
 				if !god && (target.PendingSyncMask != math.MaxUint32 || target.DamageSource != nil || target.DamageOrigin != (types.Pointf{}) || target.DamageFrame != 1400 || target.DamageType != uint32(typ)) {
 					t.Fatal("source-less HP attribution/sync changed")

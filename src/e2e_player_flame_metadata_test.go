@@ -20,9 +20,9 @@ func TestE2EPlayerFlameMetadata(t *testing.T) {
 	}{
 		{"raw damage type", func(*server.Object, *server.PlayerUpdateData) {}, true},
 		{"float-encoded type rejected", func(_ *server.Object, u *server.PlayerUpdateData) {
-			u.Field75 = math.Float32bits(float32(object.DamageFlame))
+			u.LastHitCode = math.Float32bits(float32(object.DamageFlame))
 		}, false},
-		{"wrong marker state", func(_ *server.Object, u *server.PlayerUpdateData) { u.Field76 = 1 }, false},
+		{"wrong marker state", func(_ *server.Object, u *server.PlayerUpdateData) { u.LastHitKind = 1 }, false},
 		{"wrong attribution", func(p *server.Object, _ *server.PlayerUpdateData) { p.DamageSource = &server.Object{} }, false},
 		{"wrong damage type", func(p *server.Object, _ *server.PlayerUpdateData) { p.DamageType = uint32(object.DamageImpale) }, false},
 		{"wrong hit position", func(p *server.Object, _ *server.PlayerUpdateData) { p.DamageOrigin = types.Ptf(1, 2) }, false},
@@ -31,7 +31,7 @@ func TestE2EPlayerFlameMetadata(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			flame := &server.Object{ObjClass: object.ClassFire, PrevPos: types.Ptf(1533, 2348)}
-			update := &server.PlayerUpdateData{Field75: uint32(object.DamageFlame), Field76: 2}
+			update := &server.PlayerUpdateData{LastHitCode: uint32(object.DamageFlame), LastHitKind: 2}
 			player := &server.Object{
 				ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update),
 				DamageSource: flame, DamageType: uint32(object.DamageFlame), DamageOrigin: flame.PrevPos,

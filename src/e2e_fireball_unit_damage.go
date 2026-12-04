@@ -210,7 +210,7 @@ func (f *e2eFireballUnitFixture) observeHit() {
 	var marker, markerType, carry uint32
 	if f.fromNPC {
 		ud := f.target.UpdateDataPlayer()
-		marker, markerType, carry = ud.Field76, ud.Field75, ud.DamageCarryBits
+		marker, markerType, carry = ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits
 	} else {
 		ud := f.target.UpdateDataMonster()
 		marker, markerType, carry = ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits

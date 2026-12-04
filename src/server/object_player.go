@@ -105,11 +105,11 @@ type PlayerUpdateData struct {
 	Field59_2                   uint16       // 59, 238
 	MovementFlags               uint32       // 60, 240; movement modifier and direction bits
 	CurTraps                    uint32       // 61, 244
-	Field62                     uint32       // 62, 248
-	Field63                     uint32       // 63, 252
-	Field64                     uint32       // 64, 256
+	CampPreviousXBits           uint32       // PE32 offset 0xF8. Binary32 X coordinate sampled at 004D7D5F.
+	CampPreviousYBits           uint32       // PE32 offset 0xFC. Binary32 Y coordinate sampled at 004D7D68.
+	CampStationaryFrame         uint32       // PE32 offset 0x100. Frame of the latest position sample inside the camping radius, stored at 004D7D56.
 	IsCamping                   uint32       // 65, 260
-	Field66                     uint32       // 66, 264
+	CrownPickupFrame            uint32       // PE32 offset 0x108. Crown pickup at 004F344C starts the scoring interval read at 004ED64F.
 
 	LastTrackedObjectRefreshFrame uint32 // PE32 offset 0x10C. Set after an offscreen tracked object update at 0051980A.
 	DrawableResetFrame            uint32 // PE32 offset 0x110. Set at 004E7107 before MSG_FORGET_DRAWABLES.
@@ -120,8 +120,8 @@ type PlayerUpdateData struct {
 	CursorTarget          *Object            // PE32 offset 288. Target read by 004F9DC0.
 	BotMonsterUpdate      *MonsterUpdateData // PE32 offset 292. Monster update data allocated at 004FA700.
 	CollisionWall         *Wall              // 74, 296; last wall recorded by movement collision
-	Field75               uint32             // 75, 300
-	Field76               uint32             // 76, 304
+	LastHitCode           uint32             // PE32 offset 0x12C. Thing type index at 004E1AAC or damage type at 004E1E49.
+	LastHitKind           uint32             // PE32 offset 0x130. 0 is clear, 1 selects a thing type, and 2 selects a damage type. Read at 0054D40A.
 	SoulGate              *QuestSoulGate     // 77, 308
 	QuestExit             *Object            // 78, 312; Quest exit currently occupied by the player
 	QuestWarpGate         *Object            // 79, 316; Quest warp gate currently occupied by the player

@@ -69,7 +69,7 @@ func playerDieCompetitiveRecordNative54D2B0(t *testing.T, parameters []uint32) p
 			updates[i].TrapSpells[j] = uint32(1 + j + 10*i)
 		}
 		updates[i].TrapSpellsCnt, updates[i].SpellCastStart = uint32(0xaabbcc05)+uint32(i), uint32(99+i)
-		updates[i].Field75, updates[i].Field76 = 2, 0xaabbcc02
+		updates[i].LastHitCode, updates[i].LastHitKind = 2, 0xaabbcc02
 		updates[i].ExtraLives, updates[i].TradeSession = 0x80000001, trade
 	}
 	for i := range players {
@@ -251,7 +251,7 @@ func playerDieCompetitiveRecordNative54D2B0(t *testing.T, parameters []uint32) p
 		if update.TradeSession != nil {
 			tradeActive = 1
 		}
-		row = append(row, update.Field76, update.ExtraLives, tradeActive)
+		row = append(row, update.LastHitKind, update.ExtraLives, tradeActive)
 		result.Updates = append(result.Updates, row)
 	}
 	for i := range players {

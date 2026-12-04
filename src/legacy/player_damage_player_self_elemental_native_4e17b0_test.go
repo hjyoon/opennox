@@ -75,8 +75,8 @@ func TestPlayerDamagePlayerSelfElementalNativeDamage4E17B0(t *testing.T) {
 							u := target.UpdateDataPlayer()
 							u.Player.PlayerUnit = target
 							u.Player.PlayerInd = 8
-							u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
-							carry, marker, kindField = &u.DamageCarryBits, &u.Field76, &u.Field75
+							u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(.5), math.Float32bits(.25), 99, 77
+							carry, marker, kindField = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 						} else {
 							u := target.UpdateDataMonster()
 							u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(.5), math.Float32bits(.25), 99, 77
@@ -275,7 +275,7 @@ func TestPlayerDamagePlayerSelfElementalPlayerNilHealthNative4E17B0(t *testing.T
 				player.TeamVal.ID, target.TeamVal.ID = 1, 2
 				target.PendingSyncMask, target.DamageFrame, target.DamageSource, target.DamageOrigin = 0, 77, nil, types.Ptf(29, 31)
 				ud := target.UpdateDataPlayer()
-				ud.ArmorAbsorptionBits, ud.DamageCarryBits, ud.Field76, ud.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
+				ud.ArmorAbsorptionBits, ud.DamageCarryBits, ud.LastHitKind, ud.LastHitCode = math.Float32bits(.5), math.Float32bits(.25), 99, 77
 				var diagnostics bytes.Buffer
 				srv.Log = slog.New(slog.NewTextHandler(&diagnostics, nil))
 				var result bool
@@ -284,8 +284,8 @@ func TestPlayerDamagePlayerSelfElementalPlayerNilHealthNative4E17B0(t *testing.T
 				} else {
 					result = objectDamageDispatchCallNative(target, player, player, 9, row.Type)
 				}
-				if result != (row.Return != 0) || strings.Contains(diagnostics.String(), "not ported") || target.HealthData != nil || ud.DamageCarryBits != row.Carry || ud.Field76 != row.Marker || ud.Field75 != row.Kind {
-					t.Fatalf("nil-health result=%t carry=%x/%x marker=%d/%d kind=%d/%d log=%s", result, ud.DamageCarryBits, row.Carry, ud.Field76, row.Marker, ud.Field75, row.Kind, diagnostics.String())
+				if result != (row.Return != 0) || strings.Contains(diagnostics.String(), "not ported") || target.HealthData != nil || ud.DamageCarryBits != row.Carry || ud.LastHitKind != row.Marker || ud.LastHitCode != row.Kind {
+					t.Fatalf("nil-health result=%t carry=%x/%x marker=%d/%d kind=%d/%d log=%s", result, ud.DamageCarryBits, row.Carry, ud.LastHitKind, row.Marker, ud.LastHitCode, row.Kind, diagnostics.String())
 				}
 				if target.PendingSyncMask != 0 || target.DamageFrame != 1400 || target.DamageSource != player || target.DamageOrigin != player.PrevPos || target.DamageType != uint32(row.Type) {
 					t.Fatal("nil-health attribution/HP sync")

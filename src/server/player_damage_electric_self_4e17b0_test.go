@@ -17,7 +17,7 @@ func playerDamageElectricSelfArmorFixture4E17B0(t *testing.T, playerTarget, play
 	if playerTarget {
 		ud := target.UpdateDataPlayer()
 		ud.DamageCarryBits, ud.ArmorAbsorptionBits = math.Float32bits(0.25), math.Float32bits(0.4)
-		ud.Field76, ud.Field75 = 99, 77
+		ud.LastHitKind, ud.LastHitCode = 99, 77
 	} else {
 		ud := target.UpdateDataMonster()
 		ud.DamageCarryBits, ud.ArmorAbsorptionBits = math.Float32bits(0.25), math.Float32bits(0.4)
@@ -37,7 +37,7 @@ func playerDamageElectricSelfArmorFixture4E17B0(t *testing.T, playerTarget, play
 func playerDamageElectricSelfMetadata4E17B0(target *Object) (marker, typ, carry uint32) {
 	if target.Class().Has(object.ClassPlayer) {
 		ud := target.UpdateDataPlayer()
-		return ud.Field76, ud.Field75, ud.DamageCarryBits
+		return ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits
 	}
 	ud := target.UpdateDataMonster()
 	return ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits
@@ -212,7 +212,7 @@ func TestPlayerDamageNative4E17B0SelfWeaponElectricReflectPlayer(t *testing.T) {
 					reflected, calls := false, 0
 					reflectFacing, prefixFacing := 0, 0
 					r.BlockDirection = func(got *Object, position types.Pointf) bool {
-						if got != target || target.UpdateDataPlayer().Field76 != 0 {
+						if got != target || target.UpdateDataPlayer().LastHitKind != 0 {
 							t.Fatal("self-weapon facing preceded the electric marker reset")
 						}
 						if position == source.PrevPos {

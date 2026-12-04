@@ -15,9 +15,9 @@ func TestPlayerDamagePiercePrefixShield4E17B0(t *testing.T) {
 			t.Run(map[bool]string{false: "live shield cannot add cached equipment", true: "cached shield survives player replacement"}[cachedShield], func(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 				cached := target.UpdateDataPlayer()
-				cached.State, cached.Field76, cached.Field75 = PlayerState16, 1, uint32(arrow.TypeInd)
+				cached.State, cached.LastHitKind, cached.LastHitCode = PlayerState16, 1, uint32(arrow.TypeInd)
 				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: arrow}, Field76: 31, Field75: 33, State: PlayerState13}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: arrow}, LastHitKind: 31, LastHitCode: 33, State: PlayerState13}
 				prefix := &playerDamagePrefix4E17B0{update: cached}
 				if cachedShield {
 					prefix.armorFlags = 0x1000000
@@ -34,7 +34,7 @@ func TestPlayerDamagePiercePrefixShield4E17B0(t *testing.T) {
 				beforeCached, beforeLive := *cached, *live
 				var events []string
 				r.BlockSourceExcluded = func(w *Object) bool {
-					if w != arrow || cached.Field76 != 1 || cached.Field75 != 529 {
+					if w != arrow || cached.LastHitKind != 1 || cached.LastHitCode != 529 {
 						t.Fatal("exclusion preceded cached missile attribution")
 					}
 					events = append(events, "exclude")

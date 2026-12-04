@@ -14,9 +14,9 @@ func TestPlayerDamagePiercePrefixGreatSword4E17B0(t *testing.T) {
 			target, source, weapon, missile, _, cached, r, events := damageGreatSwordFixture4E17B0(t, true, false)
 			entry := target.UpdateDataPlayer()
 			entry.Player.StatusFlags, entry.Player.CameraFollowObj = 2, source
-			entry.Field76, entry.Field75 = 1, uint32(missile.TypeInd)
+			entry.LastHitKind, entry.LastHitCode = 1, uint32(missile.TypeInd)
 			beforeEntry := *entry
-			live := &PlayerUpdateData{State: PlayerState16, Field76: 31, Field75: 33}
+			live := &PlayerUpdateData{State: PlayerState16, LastHitKind: 31, LastHitCode: 33}
 			if livePlayer {
 				live.Player = &Player{StatusFlags: 2, CameraFollowObj: missile}
 			}
@@ -32,14 +32,14 @@ func TestPlayerDamagePiercePrefixGreatSword4E17B0(t *testing.T) {
 				return false
 			}
 			r.ProjectileReflect = func(w, v *Object) {
-				if w != missile || v != target || *entry != beforeEntry || live.Field76 != 31 || live.Field75 != 33 {
+				if w != missile || v != target || *entry != beforeEntry || live.LastHitKind != 31 || live.LastHitCode != 33 {
 					t.Fatal("GreatSword repeated marker stores or read live state")
 				}
 				*events = append(*events, "reflect")
 			}
 			applicable, handled, result := playerDamageGreatSwordMissileBlock4E17B0(target, source, weapon, cached, 9, object.DamageImpale, r)
 			want := []string{"reflect", "clear-owner", "set-owner", "audio", "rng", "state-19", "balance", "wear"}
-			if !applicable || !handled || result || !reflect.DeepEqual(*events, want) || *entry != beforeEntry || live.State != PlayerState19 || live.Field76 != 31 || live.Field75 != 33 || target.HealthData.Cur != 200 {
+			if !applicable || !handled || result || !reflect.DeepEqual(*events, want) || *entry != beforeEntry || live.State != PlayerState19 || live.LastHitKind != 31 || live.LastHitCode != 33 || target.HealthData.Cur != 200 {
 				t.Fatalf("GreatSword=%t/%t/%t events=%v cached/live state=%d/%d", applicable, handled, result, *events, entry.State, live.State)
 			}
 		})

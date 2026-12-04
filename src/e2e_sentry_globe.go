@@ -245,7 +245,7 @@ func (f *e2eSentryFixture) renderedHit() bool {
 	var marker, markerType, carry, armor uint32
 	if f.target == f.host {
 		ud := f.target.UpdateDataPlayer()
-		marker, markerType, carry, armor = ud.Field76, ud.Field75, ud.DamageCarryBits, ud.ArmorAbsorptionBits
+		marker, markerType, carry, armor = ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits, ud.ArmorAbsorptionBits
 	} else {
 		ud := f.target.UpdateDataMonster()
 		marker, markerType, carry, armor = ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits, ud.ArmorAbsorptionBits

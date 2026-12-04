@@ -66,7 +66,7 @@ func crownDropNative4ED5E0(
 			return deps.teamContains(&obj.TeamVal, TeamID(teamID))
 		},
 		loadPickupFrame: func(data *PlayerUpdateData) uint32 {
-			return data.Field66
+			return data.CrownPickupFrame
 		},
 		nextPlayer: deps.nextPlayer,
 		loadOwnerArg: func() *Object {

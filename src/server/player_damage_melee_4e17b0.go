@@ -248,7 +248,7 @@ func PlayerDamageMeleeNative4E17B0(
 		if ud.Player.StatusFlags&1 != 0 {
 			return true, false
 		}
-		carry, marker, markerType = &ud.DamageCarryBits, &ud.Field76, &ud.Field75
+		carry, marker, markerType = &ud.DamageCarryBits, &ud.LastHitKind, &ud.LastHitCode
 		armorValue = math.Float32frombits(ud.ArmorAbsorptionBits)
 		weaponFlags, armorFlags, state = ud.Player.WeaponEquip, ud.Player.ArmorEquip, ud.State
 		observe := ud.Player.ObserveTarget() != nil

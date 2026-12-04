@@ -62,7 +62,7 @@ func playerDamagePlayerSpellMissileImpact4E17B0(
 	if update.Player.StatusFlags&1 != 0 {
 		return true, false
 	}
-	update.Field76 = 0
+	update.LastHitKind = 0
 	if update.Player.ObserveTarget() != nil {
 		if r.ObserveClear == nil {
 			return reject("missing spell-missile IMPACT observe service")
@@ -111,7 +111,7 @@ func playerDamagePlayerSpellMissileImpact4E17B0(
 		if !target.Class().Has(object.ClassPlayer) {
 			return reject("unsupported live spell-missile IMPACT attribution record")
 		}
-		update.Field76, update.Field75 = 1, uint32(weapon.TypeInd)
+		update.LastHitKind, update.LastHitCode = 1, uint32(weapon.TypeInd)
 	}
 	front := false
 	if !excluded {
@@ -130,7 +130,7 @@ func playerDamagePlayerSpellMissileImpact4E17B0(
 		}
 		cached := playerDamageGreatSwordContext4E17B0{
 			weaponFlags: weaponFlags, armorFlags: armorFlags,
-			state: &update.State, marker: &update.Field76, markerType: &update.Field75,
+			state: &update.State, marker: &update.LastHitKind, markerType: &update.LastHitCode,
 		}
 		// The external facing/exclusion pair has already run exactly once.
 		r.BlockSourceExcluded = func(*Object) bool { return excluded }
@@ -220,8 +220,8 @@ func playerDamageSpellMissileImpactTail4E17B0(
 	live.DamageCarryBits = math.Float32bits(accumulated - float32(effective))
 	playerDamageApplyArmor4E17B0(target, source, weapon, damage-effective, typ, r)
 	if target.Class().Has(object.ClassPlayer) {
-		if update.Field76 == 0 {
-			update.Field76, update.Field75 = 2, uint32(typ)
+		if update.LastHitKind == 0 {
+			update.LastHitKind, update.LastHitCode = 2, uint32(typ)
 		}
 	} else if target.Class().Has(object.ClassMonster) {
 		return reject("unsupported live spell-missile IMPACT cached marker layout")

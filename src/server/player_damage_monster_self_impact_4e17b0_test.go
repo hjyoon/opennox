@@ -21,11 +21,11 @@ func TestPlayerDamageMonsterSelfImpactArmor4E17B0(t *testing.T) {
 					v, a := monsterImpactTarget4E17B0(t, "player"), monsterImpactTarget4E17B0(t, "monster")
 					ud := v.UpdateDataPlayer()
 					ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(absorption), math.Float32bits(0.125)
-					ud.Field76, ud.Field75 = 99, 77
+					ud.LastHitKind, ud.LastHitCode = 99, 77
 					r := damageMeleeRuntimeFixture4E17B0(t)
 					var events []string
 					r.BlockSourceExcluded = func(attack *Object) bool {
-						if attack != a || ud.Field76 != 0 || ud.Field75 != 77 {
+						if attack != a || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
 							t.Fatal("self-weapon entry marker")
 						}
 						events = append(events, "exclude")
@@ -39,7 +39,7 @@ func TestPlayerDamageMonsterSelfImpactArmor4E17B0(t *testing.T) {
 					original := physicalOriginal4E17B0(t, object.DamageImpact, true, raw, absorption, .125, mode == "quest", scale)
 					effective := original.Damage
 					r.GodMode = func() bool {
-						if ud.Field76 != 2 || ud.Field75 != 11 || ud.DamageCarryBits != original.Carry {
+						if ud.LastHitKind != 2 || ud.LastHitCode != 11 || ud.DamageCarryBits != original.Carry {
 							t.Fatal("God preceded carry/type marker")
 						}
 						events = append(events, "god")
@@ -81,7 +81,7 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 				v, a := monsterImpactTarget4E17B0(t, "player"), monsterImpactTarget4E17B0(t, "monster")
 				cached := v.UpdateDataPlayer()
 				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.125)
-				cached.Field76, cached.Field75 = 99, 77
+				cached.LastHitKind, cached.LastHitCode = 99, 77
 				if observe {
 					cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, a
 				}
@@ -91,7 +91,7 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 				damageMeleeArmorRuntime4E17B0(&r, armor, 0.25)
 				var events []string
 				r.ObserveClear = func(*Object) {
-					if !observe || cached.Field76 != 0 {
+					if !observe || cached.LastHitKind != 0 {
 						t.Fatal("observe before cleared marker")
 					}
 					cached.Player.CameraFollowObj = nil
@@ -99,11 +99,11 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 				}
 				pos := a.PrevPos
 				r.BlockSourceExcluded = func(*Object) bool {
-					if cached.Field76 != 0 || cached.Field75 != 77 {
+					if cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 						t.Fatal("self-weapon was attributed as distinct weapon")
 					}
 					if replace {
-						live = &PlayerUpdateData{Player: &Player{}, Field76: 55}
+						live = &PlayerUpdateData{Player: &Player{}, LastHitKind: 55}
 						v.UpdateData = unsafe.Pointer(live)
 					}
 					live.ArmorAbsorptionBits, live.DamageCarryBits = math.Float32bits(0.875), math.Float32bits(0.5)
@@ -112,7 +112,7 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 					return false
 				}
 				r.BlockDirection = func(_ *Object, attackPos types.Pointf) bool {
-					if attackPos != pos || cached.Field76 != 0 {
+					if attackPos != pos || cached.LastHitKind != 0 {
 						t.Fatal("lost directed prefix snapshot")
 					}
 					events = append(events, "facing")
@@ -120,14 +120,14 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 				}
 				r.ItemArmorValue = func(*Object) float32 { events = append(events, "armor-value"); return 0.875 }
 				r.DamageArmor = func(_, source, weapon *Object, amount int32, typ object.DamageType) bool {
-					if source != a || weapon != a || amount != 1 || typ != object.DamageImpact || cached.Field76 != 0 || live.DamageCarryBits != math.Float32bits(0.25) {
+					if source != a || weapon != a || amount != 1 || typ != object.DamageImpact || cached.LastHitKind != 0 || live.DamageCarryBits != math.Float32bits(0.25) {
 						t.Fatal("full-armor carry/wear ordering")
 					}
 					events = append(events, "wear")
 					return true
 				}
 				r.DefaultDamage = func(_, source, weapon *Object, amount int32, _ object.DamageType) bool {
-					if source != a || weapon != a || amount != 4 || cached.Field76 != 2 || cached.Field75 != 11 {
+					if source != a || weapon != a || amount != 4 || cached.LastHitKind != 2 || cached.LastHitCode != 11 {
 						t.Fatal("entry armor/type fallback changed")
 					}
 					events = append(events, "default")
@@ -140,7 +140,7 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 				if observe {
 					want = append([]string{"observe"}, want...)
 				}
-				if !slices.Equal(events, want) || (replace && (cached.DamageCarryBits != math.Float32bits(0.125) || live.Field76 != 55)) {
+				if !slices.Equal(events, want) || (replace && (cached.DamageCarryBits != math.Float32bits(0.125) || live.LastHitKind != 55)) {
 					t.Fatalf("events=%v carry cached=%g live=%g", events, math.Float32frombits(cached.DamageCarryBits), math.Float32frombits(live.DamageCarryBits))
 				}
 			})
@@ -155,7 +155,7 @@ func TestPlayerDamageMonsterSelfImpactDefense4E17B0(t *testing.T) {
 				t.Run(fmt.Sprintf("%s/front-%t/idle-%t", equipment, front, idle), func(t *testing.T) {
 					v, a := monsterImpactTarget4E17B0(t, "player"), monsterImpactTarget4E17B0(t, "monster")
 					ud := v.UpdateDataPlayer()
-					ud.Field76, ud.Field75 = 99, 77
+					ud.LastHitKind, ud.LastHitCode = 99, 77
 					mask, sound := uint32(2), 878
 					if idle {
 						ud.State = PlayerState13
@@ -177,7 +177,7 @@ func TestPlayerDamageMonsterSelfImpactDefense4E17B0(t *testing.T) {
 					blocked := front && (equipment == "shield" || idle)
 					var events []string
 					r.Audio = func(id int, _ *Object) {
-						if id != sound || ud.Field76 != 0 {
+						if id != sound || ud.LastHitKind != 0 {
 							t.Fatal("block audio/prefix")
 						}
 						events = append(events, "audio")
@@ -204,7 +204,7 @@ func TestPlayerDamageMonsterSelfImpactDefense4E17B0(t *testing.T) {
 					r.CanDamageBlockItem = func(*Object) bool { return true }
 					r.Melee.CanDamageBlockWeapon = r.CanDamageBlockItem
 					wear := func(selected, owner, attacker, attack *Object, amount float32, typ object.DamageType) bool {
-						if selected != item || owner != v || attacker != a || attack != a || amount != 10 || typ != object.DamageImpact || ud.Field76 != 0 {
+						if selected != item || owner != v || attacker != a || attack != a || amount != 10 || typ != object.DamageImpact || ud.LastHitKind != 0 {
 							t.Fatal("block durability identity/amount")
 						}
 						events = append(events, "wear")
@@ -215,7 +215,7 @@ func TestPlayerDamageMonsterSelfImpactDefense4E17B0(t *testing.T) {
 						r.DefaultDamage = nil
 					} else {
 						r.DefaultDamage = func(_, source, weapon *Object, amount int32, _ object.DamageType) bool {
-							if source != a || weapon != a || amount != 40 || ud.Field76 != 2 || ud.Field75 != 11 {
+							if source != a || weapon != a || amount != 40 || ud.LastHitKind != 2 || ud.LastHitCode != 11 {
 								t.Fatal("unblocked tail")
 							}
 							events = append(events, "default")
@@ -257,7 +257,7 @@ func TestPlayerDamageMonsterSelfImpactActualHP4E17B0(t *testing.T) {
 					t.Fatal("actual HP path rejected")
 				}
 				ud := v.UpdateDataPlayer()
-				if v.HealthData.Cur != 200-uint16(effective) || ud.Field76 != 2 || ud.Field75 != 11 || v.DamageSource != a || v.DamageFrame != 1400 || a.UpdateDataMonster().PendingHitFrame != 1400 || (effective >= 20 && ud.State != PlayerStateRecoil) {
+				if v.HealthData.Cur != 200-uint16(effective) || ud.LastHitKind != 2 || ud.LastHitCode != 11 || v.DamageSource != a || v.DamageFrame != 1400 || a.UpdateDataMonster().PendingHitFrame != 1400 || (effective >= 20 && ud.State != PlayerStateRecoil) {
 					t.Fatal("HP/attribution/hurt/source combat latch")
 				}
 			})

@@ -110,7 +110,7 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 					r := normalMeleeBlockRuntime4E17B0(t, item)
 					r.ObserveClear = func(*Object) { t.Fatal("normal block cleared possession") }
 					exclude := func(v *Object) bool {
-						if v != attack || len(events) != 0 || cached.Field76 != 0 || cached.Field75 != 77 {
+						if v != attack || len(events) != 0 || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 							t.Fatal("block exclusion preceded cached marker clear or ran twice")
 						}
 						events = append(events, "exclude")
@@ -124,11 +124,11 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 						r.BlockSourceExcluded, r.BlockSourceOnlyExcluded = wrong, exclude
 					}
 					r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-						if v != target || pos != position || !slices.Equal(events, []string{"exclude"}) || cached.Field76 != 1 || cached.Field75 != uint32(attack.TypeInd) {
+						if v != target || pos != position || !slices.Equal(events, []string{"exclude"}) || cached.LastHitKind != 1 || cached.LastHitCode != uint32(attack.TypeInd) {
 							t.Fatal("block facing lost snapshot/attribution ordering")
 						}
 						events = append(events, "direction")
-						cached.State, cached.Field76, cached.Field75 = tc.state, 9, 321
+						cached.State, cached.LastHitKind, cached.LastHitCode = tc.state, 9, 321
 						cached.ArmorAbsorptionBits = math.Float32bits(0.9)
 						cached.Player.WeaponEquip, cached.Player.ArmorEquip = 0, 0
 						return tc.front
@@ -149,7 +149,7 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 						if defense == "staff" {
 							want = 894
 						}
-						if !tc.blocked || v != target || id != want || cached.Field76 != 9 || cached.Field75 != 321 {
+						if !tc.blocked || v != target || id != want || cached.LastHitKind != 9 || cached.LastHitCode != 321 {
 							t.Fatal("block audio lost callback marker")
 						}
 						events = append(events, "audio")
@@ -175,7 +175,7 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 					}
 					r.BlockDamagePercent = func() float64 { events = append(events, "balance"); return 0.5 }
 					wear := func(v, owner, attacker, effective *Object, amount float32, typ object.DamageType) bool {
-						if v != item || owner != target || attacker != source || effective != attack || amount != float32(damage)*0.5 || typ != kind.typ || cached.Field76 != 9 || cached.Field75 != 321 {
+						if v != item || owner != target || attacker != source || effective != attack || amount != float32(damage)*0.5 || typ != kind.typ || cached.LastHitKind != 9 || cached.LastHitCode != 321 {
 							t.Fatal("signed block wear or first equipped item/marker arguments")
 						}
 						events = append(events, "wear")
@@ -240,8 +240,8 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 						want = append(want, "God", "Quest", "default")
 					}
 					h, result := PlayerDamageNative4E17B0(target, source, weapon, damage, kind.typ, r)
-					if !h || result == tc.blocked || !slices.Equal(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != carry || target.HealthData.Cur != 200 {
-						t.Fatalf("normal block=%t/%t marker=%d/%d carry=%g events=%v want=%v", h, result, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits), events, want)
+					if !h || result == tc.blocked || !slices.Equal(events, want) || cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != carry || target.HealthData.Cur != 200 {
+						t.Fatalf("normal block=%t/%t marker=%d/%d carry=%g events=%v want=%v", h, result, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits), events, want)
 					}
 				})
 			}
@@ -260,7 +260,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixNoTail4E17B0(t *testing.T) {
 				r.QuestMode = func() bool { t.Fatal("blocked hit must not query Quest without its scale"); return true }
 				r.GodMode = func() bool { t.Fatal("blocked hit reached God tail"); return true }
 				exclude := func(*Object) bool {
-					if ud.Field76 != 0 {
+					if ud.LastHitKind != 0 {
 						t.Fatal("block prefix did not clear marker")
 					}
 					return false
@@ -276,7 +276,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixNoTail4E17B0(t *testing.T) {
 					return true
 				}
 				r.Melee.DamageBlockWeapon = r.DamageBlockItem
-				if h, result := PlayerDamageNative4E17B0(target, source, weapon, damage, kind.typ, r); !h || result || wear != 1 || ud.Field76 != 1 || ud.Field75 != uint32(attack.TypeInd) || ud.DamageCarryBits != math.Float32bits(0.125) || target.HealthData.Cur != 200 {
+				if h, result := PlayerDamageNative4E17B0(target, source, weapon, damage, kind.typ, r); !h || result || wear != 1 || ud.LastHitKind != 1 || ud.LastHitCode != uint32(attack.TypeInd) || ud.DamageCarryBits != math.Float32bits(0.125) || target.HealthData.Cur != 200 {
 					t.Fatalf("block without HP/armor/Quest services=%t/%t wear=%d", h, result, wear)
 				}
 			})
@@ -291,7 +291,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, weapon, attack, item := normalMeleeBlockFixture4E17B0(t, playerSource, kind, defense)
 					cached, position := target.UpdateDataPlayer(), attack.PrevPos
-					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerStateRecoil, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerStateRecoil, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 					liveItem := &Object{ObjSubClass: item.ObjSubClass, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{})}
 					replace := func() {
 						cached.ArmorAbsorptionBits, cached.State = math.Float32bits(0.8), normalMeleeBlockState4E17B0(defense)
@@ -309,7 +309,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 					r := normalMeleeBlockRuntime4E17B0(t, liveItem)
 					r.ObserveClear = func(*Object) { t.Fatal("replacement observer restarted block prefix") }
 					exclude := func(v *Object) bool {
-						if v != attack || cached.Field76 != 0 {
+						if v != attack || cached.LastHitKind != 0 {
 							t.Fatal("live block exclusion ordering")
 						}
 						if stage == "exclusion" {
@@ -319,7 +319,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 					}
 					r.BlockSourceExcluded, r.BlockSourceOnlyExcluded = exclude, exclude
 					r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-						if v != target || pos != position || cached.Field76 != 1 || cached.Field75 != uint32(attack.TypeInd) {
+						if v != target || pos != position || cached.LastHitKind != 1 || cached.LastHitCode != uint32(attack.TypeInd) {
 							t.Fatal("live block facing ordering")
 						}
 						if stage == "direction" {
@@ -334,7 +334,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 						}
 					}
 					r.DamageBlockItem = func(v, owner, a, w *Object, amount float32, typ object.DamageType) bool {
-						if change != "replacement front" || v != liveItem || owner != target || a != source || w != attack || amount != 2.5 || typ != kind.typ || cached.Field76 != 1 || live.Field76 != 31 {
+						if change != "replacement front" || v != liveItem || owner != target || a != source || w != attack || amount != 2.5 || typ != kind.typ || cached.LastHitKind != 1 || live.LastHitKind != 31 {
 							t.Fatal("block used cached inventory or live marker base")
 						}
 						wear++
@@ -367,7 +367,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 					} else if h || result || wear != 0 || defaultCalls != 0 || reason == "" {
 						t.Fatalf("live guard=%t/%t wear=%d default=%d reason=%q", h, result, wear, defaultCalls, reason)
 					}
-					if cached.DamageCarryBits != math.Float32bits(0.125) || cached.Field76 != 1 || cached.Field75 != uint32(attack.TypeInd) || live.Field76 != 31 || live.Field75 != 33 || target.HealthData.Cur != 200 {
+					if cached.DamageCarryBits != math.Float32bits(0.125) || cached.LastHitKind != 1 || cached.LastHitCode != uint32(attack.TypeInd) || live.LastHitKind != 31 || live.LastHitCode != 33 || target.HealthData.Cur != 200 {
 						t.Fatal("live block/carry crossed cached marker base")
 					}
 				})
@@ -408,7 +408,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixTail4E17B0(t *testing.T) {
 				damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
 				var events []string
 				exclude := func(v *Object) bool {
-					if v != attack || ud.Field76 != 0 || ud.Field75 != 77 || len(events) != 0 {
+					if v != attack || ud.LastHitKind != 0 || ud.LastHitCode != 77 || len(events) != 0 {
 						t.Fatal("unblocked equipped prefix ordering")
 					}
 					events = append(events, "exclude")
@@ -416,11 +416,11 @@ func TestPlayerDamageNormalMeleeBlockPrefixTail4E17B0(t *testing.T) {
 				}
 				r.BlockSourceExcluded, r.BlockSourceOnlyExcluded = exclude, exclude
 				r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-					if v != target || pos != position || ud.Field76 != 1 || ud.Field75 != uint32(attack.TypeInd) {
+					if v != target || pos != position || ud.LastHitKind != 1 || ud.LastHitCode != uint32(attack.TypeInd) {
 						t.Fatal("unblocked equipped facing")
 					}
 					events = append(events, "direction")
-					ud.State, ud.Field76, ud.Field75 = normalMeleeBlockState4E17B0(defense), 9, 321
+					ud.State, ud.LastHitKind, ud.LastHitCode = normalMeleeBlockState4E17B0(defense), 9, 321
 					return false // Rear damage must enter the ordinary armor/tail.
 				}
 				r.Audio = func(int, *Object) { t.Fatal("rear melee reached block effects") }
@@ -435,12 +435,12 @@ func TestPlayerDamageNormalMeleeBlockPrefixTail4E17B0(t *testing.T) {
 				liveQuest := false
 				r.CanApplyArmorDefend = func(m *ModifierEff) bool { return m == modifier }
 				r.ApplyArmorDefend = func(m *ModifierEff, v, owner, w, a *Object, d *float32) bool {
-					if m != modifier || v != armor || owner != target || w != weapon || a != source || *d != wear || ud.DamageCarryBits != carry || ud.Field76 != 9 || ud.Field75 != 321 {
+					if m != modifier || v != armor || owner != target || w != weapon || a != source || *d != wear || ud.DamageCarryBits != carry || ud.LastHitKind != 9 || ud.LastHitCode != 321 {
 						t.Fatal("equipped tail lost callback marker/live carry or signed wear")
 					}
 					events = append(events, "wear")
 					if tc.clearMarker {
-						ud.Field76, ud.Field75 = 0, 99
+						ud.LastHitKind, ud.LastHitCode = 0, 99
 					}
 					liveQuest = tc.quest
 					if tc.dropPlayer == "wear" {
@@ -489,8 +489,8 @@ func TestPlayerDamageNormalMeleeBlockPrefixTail4E17B0(t *testing.T) {
 				if tc.clearMarker {
 					marker, markerType = 2, uint32(kind.typ)
 				}
-				if !h || !result || !slices.Equal(events, want) || ud.DamageCarryBits != carry || ud.Field76 != marker || ud.Field75 != markerType || target.HealthData.Cur != 200 || armor.HealthData.Cur != 25 {
-					t.Fatalf("equipped tail=%t/%t marker=%d/%d events=%v want=%v", h, result, ud.Field76, ud.Field75, events, want)
+				if !h || !result || !slices.Equal(events, want) || ud.DamageCarryBits != carry || ud.LastHitKind != marker || ud.LastHitCode != markerType || target.HealthData.Cur != 200 || armor.HealthData.Cur != 25 {
+					t.Fatalf("equipped tail=%t/%t marker=%d/%d events=%v want=%v", h, result, ud.LastHitKind, ud.LastHitCode, events, want)
 				}
 			})
 		}
@@ -509,7 +509,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixAdmission4E17B0(t *testing.T) {
 				r := normalMeleeBlockRuntime4E17B0(t, item)
 				excludedCalls, directionCalls, reason := 0, 0, ""
 				exclude := func(v *Object) bool {
-					if v != attack || ud.Field76 != 0 || ud.Field75 != 77 {
+					if v != attack || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
 						t.Fatal("missing live block service preceded prefix")
 					}
 					excludedCalls++
@@ -582,7 +582,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixAdmission4E17B0(t *testing.T) {
 					if excludedCalls != 1 || directionCalls != 1 {
 						t.Fatal("late service skipped or repeated prefix")
 					}
-					beforeUD.Field76, beforeUD.Field75, beforeUD.State = 1, uint32(attack.TypeInd), normalMeleeBlockState4E17B0(defense)
+					beforeUD.LastHitKind, beforeUD.LastHitCode, beforeUD.State = 1, uint32(attack.TypeInd), normalMeleeBlockState4E17B0(defense)
 				}
 				if h || result || reason == "" || *target != before || *ud != beforeUD || *ud.Player != beforePlayer || *item != beforeItem || target.HealthData.Cur != 200 || (beforeArmor != nil && *beforeArmor != armorCopy) {
 					t.Fatalf("phase admission=%t/%t reason=%q exclusions=%d directions=%d", h, result, reason, excludedCalls, directionCalls)

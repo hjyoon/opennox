@@ -22,7 +22,7 @@ func defaultDamagePlayerZapRayFixture4E0B30(t *testing.T, owner string) (target,
 	target = damageMeleeUnitFixture4E17B0(t, true)
 	target.HealthData = &HealthData{Cur: 2000, Field2: 2000, Max: 2000}
 	ud := target.UpdateDataPlayer()
-	ud.Field75, ud.Field76 = 77, 88
+	ud.LastHitCode, ud.LastHitKind = 77, 88
 	ud.ElectricZapFrames, ud.Field40_1 = 0x1122, 0xabcd
 	ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(0.75), math.Float32bits(0.125)
 	ud.Player.ArmorEquip, ud.Player.WeaponEquip = 0x405, 0x400
@@ -128,7 +128,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRaySignedTail(t *testing.T) {
 						want = append(want, "HP")
 						before.State = wantState
 						if !slices.Equal(events, want) || *ud != before || *ud.Player != beforePlayer || target.HealthData.Cur != 2000 || !target.HasEnchant(defaultDamageShockEnchant4E0B30) {
-							t.Fatalf("Player ray events=%v want=%v markers=%d/%d state=%d", events, want, ud.Field76, ud.Field75, ud.State)
+							t.Fatalf("Player ray events=%v want=%v markers=%d/%d state=%d", events, want, ud.LastHitKind, ud.LastHitCode, ud.State)
 						}
 					})
 				}
@@ -318,7 +318,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayLiveHurt(t *testing.T) {
 			t.Run(fmt.Sprintf("%s/state-%d", hook, state), func(t *testing.T) {
 				target, source, ray := defaultDamagePlayerZapRayFixture4E0B30(t, "Player")
 				old := target.UpdateDataPlayer()
-				live := &PlayerUpdateData{Player: old.Player, State: state, Field75: 91, Field76: 92, ElectricZapFrames: 0x5678}
+				live := &PlayerUpdateData{Player: old.Player, State: state, LastHitCode: 91, LastHitKind: 92, ElectricZapFrames: 0x5678}
 				r := damageMeleeWorldRuntime4E0B30(t)
 				replace := func() { target.UpdateData = unsafe.Pointer(live) }
 				switch hook {
@@ -364,7 +364,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayLiveHurt(t *testing.T) {
 				if state == PlayerState13 {
 					wantHurt = 1
 				}
-				if calls != 1 || hurt != wantHurt || old.State != PlayerState13 || old.Field75 != 77 || old.Field76 != 88 || live.Field75 != 91 || live.Field76 != 92 || live.ElectricZapFrames != 0x5678 {
+				if calls != 1 || hurt != wantHurt || old.State != PlayerState13 || old.LastHitCode != 77 || old.LastHitKind != 88 || live.LastHitCode != 91 || live.LastHitKind != 92 || live.ElectricZapFrames != 0x5678 {
 					t.Fatalf("live ray hurt=%d calls=%d old/live=%d/%d", hurt, calls, old.State, live.State)
 				}
 			})
@@ -453,7 +453,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayRequiredServices(t *testing.T) {
 				r.GameBallType = 777
 			}
 			DefaultDamageWorld4E0B30(target, source, ray, 31, object.DamageZapRay, r)
-			if !strings.Contains(why, "unsupported live "+liveService) || calls != 0 || target.DamageSource != ray || target.DamageFrame != 1400 || target.UpdateDataPlayer().Field76 != 88 {
+			if !strings.Contains(why, "unsupported live "+liveService) || calls != 0 || target.DamageSource != ray || target.DamageFrame != 1400 || target.UpdateDataPlayer().LastHitKind != 88 {
 				t.Fatalf("live service=%s reason=%q calls=%d", liveService, why, calls)
 			}
 		})
@@ -547,7 +547,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayEarlyGatesAndBoundary(t *testing.T)
 				}
 				// Unchanged original DefaultDamage forwards raw500 for all four.
 				u := target.UpdateDataPlayer()
-				if why != "" || calls != 1 || amount != 500 || target.DamageSource != attributed || target.DamageOrigin != wantPos || target.DamageFrame != 1400 || target.DamageType != uint32(typ) || u.Field76 != 88 || u.Field75 != 77 || u.State != PlayerStateRecoil {
+				if why != "" || calls != 1 || amount != 500 || target.DamageSource != attributed || target.DamageOrigin != wantPos || target.DamageFrame != 1400 || target.DamageType != uint32(typ) || u.LastHitKind != 88 || u.LastHitCode != 77 || u.State != PlayerStateRecoil {
 					t.Fatalf("supported non-item player control %s reason=%q", invalid, why)
 				}
 				return

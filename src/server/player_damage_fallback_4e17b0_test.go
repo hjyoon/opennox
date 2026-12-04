@@ -24,7 +24,7 @@ func TestPlayerDamageFallbackNativeMarkers4E17B0(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			target := damageMeleeUnitFixture4E17B0(t, true)
 			u := target.UpdateDataPlayer()
-			u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
+			u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(.5), math.Float32bits(.25), 99, 77
 			if tc.source == nil {
 				target.Buffs = 1 << playerDamageReflectEnchant4E17B0
 			}
@@ -47,8 +47,8 @@ func TestPlayerDamageFallbackNativeMarkers4E17B0(t *testing.T) {
 				armor++
 			}}
 			ok := PlayerDamageFallback4E17B0(target, tc.source, nil, tc.amount, tc.typ, r, wear)
-			if !ok || forwarded != 1 || armor != tc.wearCalls || u.Field76 != 2 || u.Field75 != uint32(tc.typ) {
-				t.Fatalf("result %t, default calls %d, wear calls %d, marker %d/%d", ok, forwarded, armor, u.Field76, u.Field75)
+			if !ok || forwarded != 1 || armor != tc.wearCalls || u.LastHitKind != 2 || u.LastHitCode != uint32(tc.typ) {
+				t.Fatalf("result %t, default calls %d, wear calls %d, marker %d/%d", ok, forwarded, armor, u.LastHitKind, u.LastHitCode)
 			}
 		})
 	}

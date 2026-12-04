@@ -14,7 +14,7 @@ func TestPlayerDamageNative4E17B0MissileFlameShieldMarker(t *testing.T) {
 		t.Run(fmt.Sprintf("splash-%t", splash), func(t *testing.T) {
 			target, source, weapon, missile := damageFlameFixture4E17B0(t, false, true, splash)
 			ud := target.UpdateDataPlayer()
-			ud.Field76, ud.Field75 = 99, 77
+			ud.LastHitKind, ud.LastHitCode = 99, 77
 			ud.State, ud.Player.ArmorEquip = PlayerState16, 0x1000000
 			shield := &Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped, HealthData: &HealthData{Cur: 10},
 				Damage: unsafe.Pointer(new(byte)), InitData: unsafe.Pointer(&ModifierInitData{}), UpdateData: unsafe.Pointer(damageArmorCarryFixture4E17B0(0))}
@@ -35,7 +35,7 @@ func TestPlayerDamageNative4E17B0MissileFlameShieldMarker(t *testing.T) {
 				wantMarker, wantKind = 0, 77
 			}
 			r.Audio = func(id int, got *Object) {
-				if id != 878 || got != target || ud.Field76 != wantMarker || ud.Field75 != wantKind {
+				if id != 878 || got != target || ud.LastHitKind != wantMarker || ud.LastHitCode != wantKind {
 					t.Fatal("shield attribution/audio order")
 				}
 			}
@@ -50,7 +50,7 @@ func TestPlayerDamageNative4E17B0MissileFlameShieldMarker(t *testing.T) {
 				return true
 			}
 			if h, result := PlayerDamageNative4E17B0(target, source, weapon, 9, object.DamageFlame, r); !h || result || target.HealthData.Cur != 200 ||
-				shield.HealthData.Cur != 6 || target.DamageSource != nil || ud.Field76 != wantMarker || ud.Field75 != wantKind {
+				shield.HealthData.Cur != 6 || target.DamageSource != nil || ud.LastHitKind != wantMarker || ud.LastHitCode != wantKind {
 				t.Fatal("shield block reached FLAME HP/armor pass")
 			}
 		})

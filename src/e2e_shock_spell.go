@@ -273,7 +273,7 @@ func (f *e2eShockFixture) observe() {
 	var marker, typ uint32
 	if f.mode == "glyph-to-player" {
 		ud := f.target.UpdateDataPlayer()
-		marker, typ = ud.Field76, ud.Field75
+		marker, typ = ud.LastHitKind, ud.LastHitCode
 	} else {
 		ud := f.target.UpdateDataMonster()
 		marker, typ = ud.LastHitKind, ud.LastHitCode

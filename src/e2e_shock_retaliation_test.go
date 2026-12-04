@@ -116,8 +116,8 @@ func TestE2EShockRetaliationDoesNotSupplyResults(t *testing.T) {
 	}
 	forbiddenFields := map[string]bool{
 		"Cur": true, "Max": true, "Buffs": true, "State": true, "ElectricZapFrames": true,
-		"Field76": true, "Field75": true, "DamageCarryBits": true,
-		"LastHitKind": true, "LastHitCode": true, "ElectricHitTicks": true,
+		"DamageCarryBits": true,
+		"LastHitKind":     true, "LastHitCode": true, "ElectricHitTicks": true,
 	}
 	forbiddenCalls := map[string]bool{
 		"CallDamage": true, "Damage": true, "BuffOn": true, "BuffOff": true,

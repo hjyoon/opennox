@@ -119,7 +119,7 @@ func TestPlayerDamageNative4E17B0GameBallNilSourceAdmission(t *testing.T) {
 			target, _, r, _ := playerChargeFixture4E17B0(t)
 			target.OwnedFirst = &Object{TypeInd: 77}
 			r.GameBallType = 77
-			target.UpdateDataPlayer().Field76 = 19
+			target.UpdateDataPlayer().LastHitKind = 19
 			called := false
 			reason := ""
 			r.GameBallOnDamage = func(a, v *Object, d int32) {
@@ -134,7 +134,7 @@ func TestPlayerDamageNative4E17B0GameBallNilSourceAdmission(t *testing.T) {
 				if !h || !result || !called || target.HealthData.Cur != 1996 {
 					t.Fatal("small poison incorrectly blocked")
 				}
-			} else if h || result || called || reason != "source-less GameBall drop" || target.HealthData.Cur != 2000 || target.UpdateDataPlayer().Field76 != 19 {
+			} else if h || result || called || reason != "source-less GameBall drop" || target.HealthData.Cur != 2000 || target.UpdateDataPlayer().LastHitKind != 19 {
 				t.Fatalf("nil-source preflight: %t/%t/%t %q", h, result, called, reason)
 			}
 		})

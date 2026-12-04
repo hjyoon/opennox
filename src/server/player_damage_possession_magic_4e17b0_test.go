@@ -33,14 +33,14 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 				cached := target.UpdateDataPlayer()
 				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
 				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.125)
-				cached.Field76, cached.Field75 = 88, 77
+				cached.LastHitKind, cached.LastHitCode = 88, 77
 				if defense == "ordinary shield" || defense == "excluded shield" {
 					cached.State, cached.Player.ArmorEquip = PlayerState16, 0x1000000
 				}
 				if defense == "GreatSword" {
 					cached.Player.WeaponEquip = 0x400
 				}
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: missile}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: missile}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 				previousPosition, missileType := missile.PrevPos, uint32(missile.TypeInd)
 				prefixMarker, prefixType := uint32(1), missileType
 				if splash {
@@ -50,7 +50,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 				var events []string
 				r := damageFlameRuntime4E17B0(t, 0)
 				r.ObserveClear = func(v *Object) {
-					if v != target || target.UpdateDataPlayer() != cached || cached.Field76 != 0 || cached.Field75 != 77 || len(events) != 0 {
+					if v != target || target.UpdateDataPlayer() != cached || cached.LastHitKind != 0 || cached.LastHitCode != 77 || len(events) != 0 {
 						t.Fatal("ObserveClear must follow only the cached marker reset")
 					}
 					events = append(events, "observe")
@@ -66,7 +66,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 					if defense == "rear Reflect Shield" {
 						before = append(before, "direction")
 					}
-					if w != missile || !slices.Equal(events, before) || cached.Field76 != 0 || cached.Field75 != 77 {
+					if w != missile || !slices.Equal(events, before) || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 						t.Fatal("exclusion must follow ObserveClear before attribution exactly once")
 					}
 					events = append(events, "exclude")
@@ -87,7 +87,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 						t.Fatal("facing preceded live update replacement")
 					}
 					if reflectShield && len(events) == 1 {
-						if pos != missile.PosVec || cached.Field76 != 0 {
+						if pos != missile.PosVec || cached.LastHitKind != 0 {
 							t.Fatal("Reflect must use current position before attribution")
 						}
 					} else {
@@ -95,7 +95,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 						if defense == "rear Reflect Shield" {
 							before = []string{"observe", "direction", "exclude"}
 						}
-						if !slices.Equal(events, before) || pos != previousPosition || cached.Field76 != prefixMarker || cached.Field75 != prefixType {
+						if !slices.Equal(events, before) || pos != previousPosition || cached.LastHitKind != prefixMarker || cached.LastHitCode != prefixType {
 							t.Fatal("ordinary facing lost its snapshot or ran twice")
 						}
 					}
@@ -152,7 +152,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 				r.CanDamageBlockItem = func(item *Object) bool { return item == blockItem }
 				r.Melee.CanDamageBlockWeapon = r.CanDamageBlockItem
 				wear := func(item, v, a, w *Object, amount float32, gotType object.DamageType) bool {
-					if item != blockItem || v != target || a != source || w != missile || amount != 2.5 || gotType != typ || cached.Field76 != prefixMarker || cached.Field75 != prefixType {
+					if item != blockItem || v != target || a != source || w != missile || amount != 2.5 || gotType != typ || cached.LastHitKind != prefixMarker || cached.LastHitCode != prefixType {
 						t.Fatal("block wear lost cached prefix or source")
 					}
 					events = append(events, "wear")
@@ -191,8 +191,8 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 				} else if defense == "Reflect Shield" {
 					prefixMarker, prefixType = 0, 77
 				}
-				if !h || result != wantDamage || !slices.Equal(events, want) || target.HealthData.Cur != wantHP || live.DamageCarryBits != math.Float32bits(wantCarry) || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Field76 != prefixMarker || cached.Field75 != prefixType || live.Field76 != 31 || live.Field75 != 33 {
-					t.Fatalf("magic possession=%t/%t HP=%d marker=%d/%d events=%v want=%v", h, result, target.HealthData.Cur, cached.Field76, cached.Field75, events, want)
+				if !h || result != wantDamage || !slices.Equal(events, want) || target.HealthData.Cur != wantHP || live.DamageCarryBits != math.Float32bits(wantCarry) || cached.DamageCarryBits != math.Float32bits(0.125) || cached.LastHitKind != prefixMarker || cached.LastHitCode != prefixType || live.LastHitKind != 31 || live.LastHitCode != 33 {
+					t.Fatalf("magic possession=%t/%t HP=%d marker=%d/%d events=%v want=%v", h, result, target.HealthData.Cur, cached.LastHitKind, cached.LastHitCode, events, want)
 				}
 			})
 		}
@@ -206,7 +206,7 @@ func TestPlayerDamagePossessionMagicAdmission4E17B0(t *testing.T) {
 				target, source, weapon, missile := damageFlameFixture4E17B0(t, playerSource, true, splash)
 				ud := target.UpdateDataPlayer()
 				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, missile
-				ud.Field76, ud.Field75 = 88, 77
+				ud.LastHitKind, ud.LastHitCode = 88, 77
 				r := damageFlameRuntime4E17B0(t, 0)
 				r.ObserveClear = func(*Object) { t.Fatal("missing service reached ObserveClear") }
 				r.BlockDirection = func(*Object, types.Pointf) bool { return false }
@@ -246,7 +246,7 @@ func TestPlayerDamagePossessionMagicEarlyGates4E17B0(t *testing.T) {
 				target, source, weapon, missile := damageFlameFixture4E17B0(t, playerSource, true, splash)
 				ud := target.UpdateDataPlayer()
 				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, missile
-				ud.Field76, ud.Field75 = 88, 77
+				ud.LastHitKind, ud.LastHitCode = 88, 77
 				r := damageFlameRuntime4E17B0(t, 0)
 				switch gate {
 				case "no update":

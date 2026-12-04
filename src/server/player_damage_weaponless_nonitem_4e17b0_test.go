@@ -60,7 +60,7 @@ func TestPlayerDamageWeaponlessNonItemMatchesGAMEEXE4E17B0(t *testing.T) {
 			attacker.TypeInd = 0
 			var weapon *Object
 			if row.Player {
-				v.UpdateDataPlayer().Field76, v.UpdateDataPlayer().Field75 = 99, 77
+				v.UpdateDataPlayer().LastHitKind, v.UpdateDataPlayer().LastHitCode = 99, 77
 			} else {
 				v.UpdateDataMonster().LastHitKind, v.UpdateDataMonster().LastHitCode = 99, 77
 			}
@@ -148,7 +148,7 @@ func TestPlayerDamageWeaponlessNonItemFrontReflectMatchesGAMEEXE4E17B0(t *testin
 			a.PosVec, a.PrevPos = types.Ptf(40, 50), types.Ptf(-33, -44)
 			if row.Player {
 				u := v.UpdateDataPlayer()
-				u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
+				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 			} else {
 				u := v.UpdateDataMonster()
 				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
@@ -277,7 +277,7 @@ func TestPlayerDamageWeaponlessNonItemBlocksMatchesGAMEEXE4E17B0(t *testing.T) {
 			v.InvFirstItem = item
 			if row.Player {
 				u := v.UpdateDataPlayer()
-				u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
+				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 				u.Player.WeaponEquip, u.Player.ArmorEquip, u.State = weaponFlags, armorFlags, state
 			} else {
 				u := v.UpdateDataMonster()

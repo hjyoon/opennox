@@ -27,8 +27,8 @@ func TestPlayerDamagePossessionPierceNativeCallback4E17B0(t *testing.T) {
 				var pin runtime.Pinner
 				defer pin.Unpin()
 				targetPlayer, newPlayer, sourcePlayer := &server.Player{PlayerInd: 7, StatusFlags: 2}, &server.Player{PlayerInd: 7, StatusFlags: 2}, &server.Player{PlayerInd: 8}
-				cached := &server.PlayerUpdateData{Player: targetPlayer, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.125), Field76: 88, Field75: 77}
-				live := &server.PlayerUpdateData{Player: newPlayer, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				cached := &server.PlayerUpdateData{Player: targetPlayer, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.125), LastHitKind: 88, LastHitCode: 77}
+				live := &server.PlayerUpdateData{Player: newPlayer, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 				sourceUD, sourcePlayerUD := &server.MonsterUpdateData{}, &server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
 				target := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(cached), HealthData: &server.HealthData{Cur: 60, Max: 60}, Material: 0x4000, Damage: playerDamageMeleeCallbackNative4E17B0()}
 				source := &server.Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(sourceUD), PrevPos: types.Ptf(44, 7)}
@@ -48,7 +48,7 @@ func TestPlayerDamagePossessionPierceNativeCallback4E17B0(t *testing.T) {
 				}
 				observed := 0
 				Nox_xxx_playerObserveClear_4DDEF0 = func(v *server.Object) {
-					if v != target || observed != 0 || target.UpdateDataPlayer() != cached || cached.Field76 != 0 || cached.Field75 != 77 {
+					if v != target || observed != 0 || target.UpdateDataPlayer() != cached || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 						t.Fatal("C entry possession-prefix order/repetition")
 					}
 					observed++
@@ -58,8 +58,8 @@ func TestPlayerDamagePossessionPierceNativeCallback4E17B0(t *testing.T) {
 				beforeSource, beforePlayerUD, beforePlayer, beforeArrow := *source, *sourcePlayerUD, *sourcePlayer, *arrow
 				// Real C dispatcher -> registered PlayerDamage -> DefaultDamage ->
 				// UnitSetHP. Only the external ObserveClear service is intercepted.
-				if !objectDamageDispatchCallNative(target, source, arrow, 5, object.DamageImpale) || observed != 1 || target.HealthData.Cur != 56 || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Field76 != 1 || cached.Field75 != 529 || live.DamageCarryBits != math.Float32bits(0.25) || live.Field76 != 31 || live.Field75 != 33 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != srv.Frame() || *source != beforeSource || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer || *arrow != beforeArrow {
-					t.Fatalf("C possession: observe=%d HP=%d cached/live marker=%d/%d carry=%g", observed, target.HealthData.Cur, cached.Field76, live.Field76, math.Float32frombits(live.DamageCarryBits))
+				if !objectDamageDispatchCallNative(target, source, arrow, 5, object.DamageImpale) || observed != 1 || target.HealthData.Cur != 56 || cached.DamageCarryBits != math.Float32bits(0.125) || cached.LastHitKind != 1 || cached.LastHitCode != 529 || live.DamageCarryBits != math.Float32bits(0.25) || live.LastHitKind != 31 || live.LastHitCode != 33 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != srv.Frame() || *source != beforeSource || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer || *arrow != beforeArrow {
+					t.Fatalf("C possession: observe=%d HP=%d cached/live marker=%d/%d carry=%g", observed, target.HealthData.Cur, cached.LastHitKind, live.LastHitKind, math.Float32frombits(live.DamageCarryBits))
 				}
 				t.Logf("C->possessed player PIERCE: target=%p cached=%p live=%p source=%p missile=%p HP=60->56", target, cached, live, source, arrow)
 				runtime.KeepAlive(target)

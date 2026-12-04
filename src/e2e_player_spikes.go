@@ -179,9 +179,9 @@ func (f *e2ePlayerSpikeFixture) damaged() bool {
 	update := f.host.UpdateDataPlayer()
 	if f.host.HealthData.Cur == 0 || f.host.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
 		f.host.DamageSource != f.hazard || f.host.DamageType != uint32(object.DamageImpale) || f.host.DamageFrame < f.frame ||
-		update.Field76 != 2 || update.Field75 != uint32(object.DamageImpale) ||
+		update.LastHitKind != 2 || update.LastHitCode != uint32(object.DamageImpale) ||
 		*(*server.DamageCollideData)(f.hazard.CollideData) != f.data || f.hazard.Flags().Has(object.FlagNoCollide) {
-		e2eError(fmt.Errorf("spike actual damage mismatch: type=%s HP=%d/%d source=%p/%p type=%d marker=%d/%d frame=%d/%d flags=%x", f.typeID, f.host.HealthData.Cur, f.health, f.host.DamageSource, f.hazard, f.host.DamageType, update.Field76, update.Field75, f.host.DamageFrame, f.frame, f.hazard.Flags()))
+		e2eError(fmt.Errorf("spike actual damage mismatch: type=%s HP=%d/%d source=%p/%p type=%d marker=%d/%d frame=%d/%d flags=%x", f.typeID, f.host.HealthData.Cur, f.health, f.host.DamageSource, f.hazard, f.host.DamageType, update.LastHitKind, update.LastHitCode, f.host.DamageFrame, f.frame, f.hazard.Flags()))
 		return true
 	}
 	f.stoppedHP = f.host.HealthData.Cur

@@ -70,7 +70,7 @@ func TestPlayerDamageUnarmedPlayerElectricNativeCallback4E17B0HP(t *testing.T) {
 					t.Fatalf("native electric: HP=200->%d attribution=%p/%d/%d synchronization=%#x", target.HealthData.Cur, target.DamageSource, target.DamageType, target.DamageFrame, target.PendingSyncMask)
 				}
 				if toPlayer {
-					if targetUpdate.ElectricZapFrames != 2 || targetUpdate.Field40_1 != 0xabcd || targetUpdate.Field76 != 2 || targetUpdate.Field75 != uint32(typ) {
+					if targetUpdate.ElectricZapFrames != 2 || targetUpdate.Field40_1 != 0xabcd || targetUpdate.LastHitKind != 2 || targetUpdate.LastHitCode != uint32(typ) {
 						t.Fatal("native player electric state")
 					}
 				} else if npcUpdate.ElectricHitTicks != 2 || npcUpdate.LastHitKind != 2 || npcUpdate.LastHitCode != uint32(typ) {

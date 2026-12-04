@@ -46,7 +46,7 @@ func TestDefaultDamagePlayerArmedExplosionNative4E0B30(t *testing.T) {
 						t.Cleanup(free)
 					}
 					*info, *ainfo = server.Player{PlayerInd: 9}, server.Player{PlayerInd: 10}
-					*u = server.PlayerUpdateData{Player: info, State: server.PlayerState13, Field76: 99, Field75: 77, DamageCarryBits: math.Float32bits(.125), ArmorAbsorptionBits: math.Float32bits(.5)}
+					*u = server.PlayerUpdateData{Player: info, State: server.PlayerState13, LastHitKind: 99, LastHitCode: 77, DamageCarryBits: math.Float32bits(.125), ArmorAbsorptionBits: math.Float32bits(.5)}
 					*apu = server.PlayerUpdateData{Player: ainfo, State: server.PlayerState13}
 					*hp = server.HealthData{Cur: 2000, Max: 2000, Field2: 2000}
 					v.TypeInd, v.ObjClass, v.ObjFlags, v.Material = 713, object.Class(2621444), object.Flags(16777732), 0x4000

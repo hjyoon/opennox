@@ -309,7 +309,7 @@ func (f *e2eSpellUnitMatrixFixture) prepareFireball() {
 func e2eSpellUnitMatrixMarker(u *server.Object) (uint32, uint32, uint32) {
 	if u.Class().Has(object.ClassPlayer) {
 		ud := u.UpdateDataPlayer()
-		return ud.Field76, ud.Field75, ud.DamageCarryBits
+		return ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits
 	}
 	ud := u.UpdateDataMonster()
 	return ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits

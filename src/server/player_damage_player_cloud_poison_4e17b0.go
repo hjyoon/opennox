@@ -40,7 +40,7 @@ func playerDamagePlayerCloudPoison4E17B0(target, source, cloud *Object, damage i
 		return true, false
 	}
 	armorFlags, weaponFlags := update.Player.ArmorEquip, update.Player.WeaponEquip
-	update.Field76 = 0
+	update.LastHitKind = 0
 	if update.Player.ObserveTarget() != nil {
 		if r.ObserveClear == nil {
 			return reject("missing player cloud POISON observe service")
@@ -96,7 +96,7 @@ func playerDamagePlayerCloudPoison4E17B0(target, source, cloud *Object, damage i
 			return reject("unsupported live player cloud POISON marker record")
 		}
 		if source != cloud {
-			update.Field76, update.Field75 = 1, uint32(cloud.TypeInd)
+			update.LastHitKind, update.LastHitCode = 1, uint32(cloud.TypeInd)
 		}
 		if !excluded {
 			if r.BlockDirection == nil {
@@ -131,8 +131,8 @@ func playerDamagePlayerCloudPoison4E17B0(target, source, cloud *Object, damage i
 	if !liveLayout() {
 		return reject("unsupported live player cloud POISON raw marker record")
 	}
-	if update.Field76 == 0 {
-		update.Field76, update.Field75 = 2, uint32(typ)
+	if update.LastHitKind == 0 {
+		update.LastHitKind, update.LastHitCode = 2, uint32(typ)
 	}
 	if r.GodMode != nil && r.GodMode() && target.Class().Has(object.ClassPlayer) {
 		return true, true

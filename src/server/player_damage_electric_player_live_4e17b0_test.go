@@ -35,12 +35,12 @@ func TestPlayerDamageElectricPlayerLiveCarry4E17B0(t *testing.T) {
 					weapon = nil
 				}
 				cached := target.UpdateDataPlayer()
-				cached.DamageCarryBits, cached.Field76, cached.Field75 = math.Float32bits(0.125), 99, 77
-				live := &PlayerUpdateData{Player: &Player{}, DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				cached.DamageCarryBits, cached.LastHitKind, cached.LastHitCode = math.Float32bits(0.125), 99, 77
+				live := &PlayerUpdateData{Player: &Player{}, DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 				var events []string
 				r := PlayerDamageRuntime4E17B0{Unsupported: func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { t.Fatal(why) }}
 				if prefix {
-					cached.Field76, cached.Field75 = 9, 321
+					cached.LastHitKind, cached.LastHitCode = 9, 321
 					r.playerPrefix = &playerDamagePrefix4E17B0{update: cached}
 					target.UpdateData = unsafe.Pointer(live)
 					// This is live observer data, not an unconsumed entry gate.
@@ -52,7 +52,7 @@ func TestPlayerDamageElectricPlayerLiveCarry4E17B0(t *testing.T) {
 					if prefix {
 						wantMarker = 9
 					}
-					if v != target || cached.Field76 != wantMarker {
+					if v != target || cached.LastHitKind != wantMarker {
 						t.Fatal("scale ran before the marker reset, or reset a consumed marker")
 					}
 					events = append(events, "electric scale")
@@ -74,8 +74,8 @@ func TestPlayerDamageElectricPlayerLiveCarry4E17B0(t *testing.T) {
 				if prefix {
 					marker, markerType = 9, 321
 				}
-				if !h || !result || !slices.Equal(events, []string{"electric scale", "God", "Quest", "default"}) || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Field76 != marker || cached.Field75 != markerType || live.DamageCarryBits != 0 || live.Field76 != 31 || live.Field75 != 33 {
-					t.Fatalf("electric carry=%t/%t events=%v cached=%d/%d/%g live=%d/%d/%g", h, result, events, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits), live.Field76, live.Field75, math.Float32frombits(live.DamageCarryBits))
+				if !h || !result || !slices.Equal(events, []string{"electric scale", "God", "Quest", "default"}) || cached.DamageCarryBits != math.Float32bits(0.125) || cached.LastHitKind != marker || cached.LastHitCode != markerType || live.DamageCarryBits != 0 || live.LastHitKind != 31 || live.LastHitCode != 33 {
+					t.Fatalf("electric carry=%t/%t events=%v cached=%d/%d/%g live=%d/%d/%g", h, result, events, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits), live.LastHitKind, live.LastHitCode, math.Float32frombits(live.DamageCarryBits))
 				}
 			})
 		}
@@ -103,15 +103,15 @@ func TestPlayerDamageElectricPlayerLiveTail4E17B0(t *testing.T) {
 					weapon = nil
 				}
 				cached := target.UpdateDataPlayer()
-				cached.Field76, cached.Field75, cached.DamageCarryBits = 9, 321, math.Float32bits(0.125)
-				live := &PlayerUpdateData{Player: &Player{}, ArmorAbsorptionBits: math.Float32bits(0.4), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				cached.LastHitKind, cached.LastHitCode, cached.DamageCarryBits = 9, 321, math.Float32bits(0.125)
+				live := &PlayerUpdateData{Player: &Player{}, ArmorAbsorptionBits: math.Float32bits(0.4), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 				target.UpdateData = unsafe.Pointer(live)
 				var events []string
 				quest := false
 				r := PlayerDamageRuntime4E17B0{playerPrefix: &playerDamagePrefix4E17B0{update: cached}, Unsupported: func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { t.Fatal(why) }}
 				r.ElectricArmorScale = func(*Object) float32 { events = append(events, "electric scale"); return 0.5 }
 				r.ItemArmorValue = func(item *Object) float32 {
-					if item != armor || live.DamageCarryBits != 0 || cached.Field76 != 9 {
+					if item != armor || live.DamageCarryBits != 0 || cached.LastHitKind != 9 {
 						t.Fatal("armor lookup lost live carry or cached marker")
 					}
 					events = append(events, "lookup")
@@ -119,13 +119,13 @@ func TestPlayerDamageElectricPlayerLiveTail4E17B0(t *testing.T) {
 				}
 				r.CanApplyArmorDefend = func(m *ModifierEff) bool { return m == modifier }
 				r.ApplyArmorDefend = func(m *ModifierEff, item, v, w, a *Object, d *float32) bool {
-					if m != modifier || item != armor || v != target || w != weapon || a != source || *d != 5 || cached.Field76 != 9 {
+					if m != modifier || item != armor || v != target || w != weapon || a != source || *d != 5 || cached.LastHitKind != 9 {
 						t.Fatal("electric wear did not receive raw damage/original weapon")
 					}
 					events = append(events, "defend")
 					quest = tc.quest
 					if tc.clear {
-						cached.Field76, cached.Field75 = 0, 99
+						cached.LastHitKind, cached.LastHitCode = 0, 99
 					}
 					return true
 				}
@@ -177,8 +177,8 @@ func TestPlayerDamageElectricPlayerLiveTail4E17B0(t *testing.T) {
 						marker, markerType = 0, 99
 					}
 				}
-				if !h || !result || !slices.Equal(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(0.125) || live.DamageCarryBits != 0 || live.Field76 != 31 || live.Field75 != 33 {
-					t.Fatalf("electric tail=%t/%t marker=%d/%d events=%v want=%v", h, result, cached.Field76, cached.Field75, events, want)
+				if !h || !result || !slices.Equal(events, want) || cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(0.125) || live.DamageCarryBits != 0 || live.LastHitKind != 31 || live.LastHitCode != 33 {
+					t.Fatalf("electric tail=%t/%t marker=%d/%d events=%v want=%v", h, result, cached.LastHitKind, cached.LastHitCode, events, want)
 				}
 			})
 		}
@@ -190,7 +190,7 @@ func TestPlayerDamageElectricPlayerInvalidLiveCarry4E17B0(t *testing.T) {
 		t.Run(change, func(t *testing.T) {
 			target, source := defaultDamageElectricSelfFixture4E0B30(t, true, false)
 			cached := target.UpdateDataPlayer()
-			cached.DamageCarryBits, cached.Field76, cached.Field75 = math.Float32bits(0.125), 99, 77
+			cached.DamageCarryBits, cached.LastHitKind, cached.LastHitCode = math.Float32bits(0.125), 99, 77
 			reason := ""
 			r := PlayerDamageRuntime4E17B0{
 				ElectricArmorScale: func(*Object) float32 {
@@ -207,7 +207,7 @@ func TestPlayerDamageElectricPlayerInvalidLiveCarry4E17B0(t *testing.T) {
 				},
 				Unsupported: func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why },
 			}
-			if h, result := playerDamageElectricPlayer4E17B0(target, source, nil, 5, object.DamageElectric, r); h || result || reason == "" || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Field76 != 0 || cached.Field75 != 77 || target.HealthData.Cur != 60 {
+			if h, result := playerDamageElectricPlayer4E17B0(target, source, nil, 5, object.DamageElectric, r); h || result || reason == "" || cached.DamageCarryBits != math.Float32bits(0.125) || cached.LastHitKind != 0 || cached.LastHitCode != 77 || target.HealthData.Cur != 60 {
 				t.Fatalf("live electric guard=%t/%t reason=%q carry=%g", h, result, reason, math.Float32frombits(cached.DamageCarryBits))
 			}
 		})

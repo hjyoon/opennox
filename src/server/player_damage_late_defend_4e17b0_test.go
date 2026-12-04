@@ -66,7 +66,7 @@ func TestPlayerDamageNative4E17B0LateDefendAfterEarlierCallbacks(t *testing.T) {
 			}
 			r.CanApplyLateDefend = func(*ModifierEff) bool { return true }
 			r.ApplyLateDefend = func(m *ModifierEff, item, owner, weapon, attacker *Object, d int32, typ object.DamageType) int32 {
-				if m != liveEffect || item != live || owner != target || weapon != source || attacker != source || d != 4 || typ != object.DamageBite || target.UpdateDataPlayer().Field76 != 2 || target.DamageOrigin != source.PrevPos {
+				if m != liveEffect || item != live || owner != target || weapon != source || attacker != source || d != 4 || typ != object.DamageBite || target.UpdateDataPlayer().LastHitKind != 2 || target.DamageOrigin != source.PrevPos {
 					t.Fatal("late Defend used a stale entry-time record or preceded the hit prefix")
 				}
 				events = append(events, "live defend")
@@ -233,8 +233,8 @@ func TestPlayerDamageNative4E17B0LateDefendNilInitFaultAtUse(t *testing.T) {
 			if godMode {
 				wantBuff = 0
 			}
-			if (caught != nil) == godMode || buffCalls != wantBuff || target.UpdateDataPlayer().Field76 != 2 || target.HealthData.Cur != 20 {
-				t.Fatalf("fault=%v GodMode=%t BuffOff=%d marker=%d HP=%d", caught, godMode, buffCalls, target.UpdateDataPlayer().Field76, target.HealthData.Cur)
+			if (caught != nil) == godMode || buffCalls != wantBuff || target.UpdateDataPlayer().LastHitKind != 2 || target.HealthData.Cur != 20 {
+				t.Fatalf("fault=%v GodMode=%t BuffOff=%d marker=%d HP=%d", caught, godMode, buffCalls, target.UpdateDataPlayer().LastHitKind, target.HealthData.Cur)
 			}
 		})
 	}
@@ -304,8 +304,8 @@ func TestPlayerDamageNative4E17B0LateDefendLiveGameBallGuard(t *testing.T) {
 			if wantHandled {
 				wantEvents = []string{"drop", "HP"}
 			}
-			if !slices.Equal(events, wantEvents) || target.HealthData.Cur != 20 || target.UpdateDataPlayer().Field76 != 2 {
-				t.Fatalf("live tail lost order/prefix: events=%v marker=%d HP=%d", events, target.UpdateDataPlayer().Field76, target.HealthData.Cur)
+			if !slices.Equal(events, wantEvents) || target.HealthData.Cur != 20 || target.UpdateDataPlayer().LastHitKind != 2 {
+				t.Fatalf("live tail lost order/prefix: events=%v marker=%d HP=%d", events, target.UpdateDataPlayer().LastHitKind, target.HealthData.Cur)
 			}
 		})
 	}

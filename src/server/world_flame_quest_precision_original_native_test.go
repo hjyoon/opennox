@@ -63,7 +63,7 @@ func observeWorldFlameQuestOriginalNative(t *testing.T, c worldFlameQuestOrigina
 	flame, f := alloc.NewHigh(Object{})
 	frees = append(frees, f)
 	*player = Player{}
-	*pu = PlayerUpdateData{Player: player, State: PlayerState13, ArmorAbsorptionBits: c.Absorption, DamageCarryBits: c.Carry, Field76: 99, Field75: 77}
+	*pu = PlayerUpdateData{Player: player, State: PlayerState13, ArmorAbsorptionBits: c.Absorption, DamageCarryBits: c.Carry, LastHitKind: 99, LastHitCode: 77}
 	*mu = MonsterUpdateData{ArmorAbsorptionBits: c.Absorption, DamageCarryBits: c.Carry, LastHitKind: 99, LastHitCode: 77}
 	*hp = HealthData{Cur: 20, Max: 20, Field2: 20}
 	*target = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(mu), HealthData: hp}
@@ -72,7 +72,7 @@ func observeWorldFlameQuestOriginalNative(t *testing.T, c worldFlameQuestOrigina
 		target.ObjClass = object.ClassPlayer
 		target.ObjSubClass = 0
 		target.UpdateData = unsafe.Pointer(pu)
-		marker, kind, carry = &pu.Field76, &pu.Field75, &pu.DamageCarryBits
+		marker, kind, carry = &pu.LastHitKind, &pu.LastHitCode, &pu.DamageCarryBits
 	}
 	*sourcePlayer = Player{}
 	*sourcePU = PlayerUpdateData{Player: sourcePlayer}
@@ -149,7 +149,7 @@ func observeWorldFlameQuestOriginalNative(t *testing.T, c worldFlameQuestOrigina
 	off, ko := unsafe.Offsetof(mu.LastHitKind), unsafe.Offsetof(mu.LastHitCode)
 	if c.Player {
 		index = 2
-		off, ko = unsafe.Offsetof(pu.Field76), unsafe.Offsetof(pu.Field75)
+		off, ko = unsafe.Offsetof(pu.LastHitKind), unsafe.Offsetof(pu.LastHitCode)
 	}
 	copy(before[index][off:off+4], frames[index][off:off+4])
 	copy(before[index][ko:ko+4], frames[index][ko:ko+4])

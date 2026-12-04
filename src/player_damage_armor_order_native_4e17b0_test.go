@@ -107,7 +107,7 @@ func TestPlayerDamageNative4E17B0RegisteredOrderedArmorDamage(t *testing.T) {
 					t.Cleanup(free)
 				}
 				*player = server.Player{PlayerInd: 7, ArmorEquip: 0x405, WeaponEquip: 0x100}
-				*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(tc.armor), DamageCarryBits: math.Float32bits(tc.hpCarry), Field76: 99, Field75: 77}
+				*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(tc.armor), DamageCarryBits: math.Float32bits(tc.hpCarry), LastHitKind: 99, LastHitCode: 77}
 				*monsterUD = server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(tc.armor), DamageCarryBits: math.Float32bits(tc.hpCarry), LastHitKind: 99, LastHitCode: 77}
 				*sourcePlayer = server.Player{PlayerInd: 8}
 				*sourcePlayerUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
@@ -161,7 +161,7 @@ func TestPlayerDamageNative4E17B0RegisteredOrderedArmorDamage(t *testing.T) {
 				}
 				marker, markerType, hpCarry := monsterUD.LastHitKind, monsterUD.LastHitCode, math.Float32frombits(monsterUD.DamageCarryBits)
 				if playerTarget {
-					marker, markerType, hpCarry = playerUD.Field76, playerUD.Field75, math.Float32frombits(playerUD.DamageCarryBits)
+					marker, markerType, hpCarry = playerUD.LastHitKind, playerUD.LastHitCode, math.Float32frombits(playerUD.DamageCarryBits)
 				}
 				carry := math.Float32frombits(itemUD.Field0)
 				carryOK := math.Abs(float64(carry-tc.wantItemCarry)) < 1e-6 || (math.IsNaN(float64(carry)) && math.IsNaN(float64(tc.wantItemCarry)))

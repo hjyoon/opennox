@@ -9,7 +9,7 @@ import (
 )
 
 func playerQuestSpawnTestPlayerUnit4E8210(gate *Object, field76 uint32, questExit *Object) (*Object, *PlayerUpdateData) {
-	update := &PlayerUpdateData{Field76: field76, SoulGate: gate, QuestExit: questExit}
+	update := &PlayerUpdateData{LastHitKind: field76, SoulGate: gate, QuestExit: questExit}
 	return &Object{UpdateData: unsafe.Pointer(update)}, update
 }
 
@@ -44,7 +44,7 @@ func TestPlayerQuestSpawnNative4E8210UsesNamedFields(t *testing.T) {
 	if !ok || math.Float32bits(got.X) != math.Float32bits(want.X) || math.Float32bits(got.Y) != math.Float32bits(want.Y) {
 		t.Fatalf("result = (%#v, %v), want (%#v, true)", got, ok, want)
 	}
-	if joiningUpdate.SoulGate != gate2 || joiningUpdate.Field76 != 0x11223344 || joiningUpdate.QuestExit != questExit {
+	if joiningUpdate.SoulGate != gate2 || joiningUpdate.LastHitKind != 0x11223344 || joiningUpdate.QuestExit != questExit {
 		t.Fatalf("joining update = %#v, want selected gate with adjacent fields preserved", joiningUpdate)
 	}
 	if data1.LastUsedFrame != 3 || data2.LastUsedFrame != 0x80000000 {

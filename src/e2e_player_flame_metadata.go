@@ -14,6 +14,6 @@ func e2ePlayerFlameMetadata(player, flame *server.Object) bool {
 		return false
 	}
 	update := player.UpdateDataPlayer()
-	return update.Field76 == 2 && update.Field75 == uint32(object.DamageFlame) &&
+	return update.LastHitKind == 2 && update.LastHitCode == uint32(object.DamageFlame) &&
 		player.DamageSource == flame && player.DamageType == uint32(object.DamageFlame) && player.DamageOrigin == flame.PrevPos
 }

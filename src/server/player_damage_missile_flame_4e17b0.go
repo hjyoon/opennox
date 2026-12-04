@@ -89,5 +89,5 @@ func playerDamagePlayerMissileFlame4E17B0(
 	if runtime.playerPrefix == nil && update.Player.ObserveTarget() != nil {
 		return playerDamageUnsupported4E17B0(runtime, "possessed player missile FLAME", target, source, weapon, damage, typ)
 	}
-	return playerDamageMissileFlameTail4E17B0(target, source, weapon, &update.Field76, &update.Field75, damage, typ, runtime)
+	return playerDamageMissileFlameTail4E17B0(target, source, weapon, &update.LastHitKind, &update.LastHitCode, damage, typ, runtime)
 }

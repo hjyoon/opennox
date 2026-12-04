@@ -73,8 +73,8 @@ func TrackStatsPlayer_425F10(player *server.Player) {
 	statsTrackPlayer425F10(player)
 }
 
-func Nox_xxx_playerForceSendLessons_416E50(value int) {
-	playerForceLessonsNative416E50(int32(value))
+func ResetPlayerScores_416E50(reportScores int) {
+	resetPlayerScoresNative416E50(int32(reportScores))
 }
 
 func sendGUISettings(code byte, settings unsafe.Pointer, player int32) int32 {

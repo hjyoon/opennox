@@ -197,7 +197,7 @@ func suddenDeathNativeConvert32Bits40A970(site uint32, bits uint32, cw uint16) u
 	return value
 }
 
-func sub40A970Native() {
+func resetSuddenDeathNative40A970() {
 	cw := uint16(0x0e3f)
 	if observer := suddenDeathNativeObserverCurrent40A970(); observer != nil && observer.ControlWord != 0 {
 		cw = observer.ControlWord

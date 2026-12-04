@@ -95,8 +95,8 @@ var (
 	Nox_xxx_playerCameraUnlock_4E6040                     func(cplayer *server.Object)
 	Nox_xxx_playerCameraFollow_4E6060                     func(cplayer, cunit *server.Object)
 	Nox_xxx_playerGetPossess_4DDF30                       func(cplayer *server.Object) *server.Object
-	Nox_xxx_playerGoObserver_4E6860                       func(player *server.Player, notify int, keepPlayer int) int
-	Nox_xxx_playerLeaveObserver_0_4E6AA0                  func(player *server.Player)
+	EnterObserverMode_4E6860                              func(player *server.Player, showJumpPrompt, forceEntry int) int
+	LeaveObserverMode_4E6AA0                              func(player *server.Player)
 	Nox_xxx_playerObserveMonster_4DDE80                   func(cplayer, cunit *server.Object)
 	MergeMapScriptFiles_541670                            func(previousPath, currentPath, destinationPath *byte) int
 	Nox_script_shouldReadMoreXxx                          func(fi asm.Builtin) bool

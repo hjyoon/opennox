@@ -297,7 +297,7 @@ func (s *Server) applyEliminationObserverRules_4D2FF0() {
 	}
 	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
 		if player.StatusFlags&1 != 0 {
-			legacy.Nox_xxx_netNeedTimestampStatus_4174F0(player, 256)
+			legacy.SetPlayerStatus_4174F0(player, 256)
 		}
 	}
 	s.eliminationObserverRulesApplied_74E734 = true
@@ -330,7 +330,7 @@ func (s *Server) SetGameModeTimeLimit_40A040(modeFlags int, minutes int) {
 		} else {
 			message := s.Strings().GetStringInFile("parsecmd.c:timeset", "settings.c")
 			nox_xxx_printCentered_445490(fmt.Sprintf(message, minutes))
-			if legacy.Nox_xxx_gamePlayIsAnyPlayers_40A8A0() == 0 {
+			if legacy.HasMatchOpponents_40A8A0() == 0 {
 				message := s.Strings().GetStringInFile("TimeLimitDeferred", "settings.c")
 				nox_xxx_printCentered_445490(message)
 			}

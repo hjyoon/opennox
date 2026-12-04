@@ -39,7 +39,7 @@ func gameServerReady4DD180(index int32) int {
 	if player.StatusFlags&1 != 0 && player.PlayerUnit != nil {
 		player.SetViewCenter(player.PlayerUnit.PosVec)
 		if noxflags.HasGame(noxflags.GameModeCoopTeam) {
-			Nox_xxx_playerLeaveObserver_0_4E6AA0(player)
+			LeaveObserverMode_4E6AA0(player)
 		}
 	}
 	outer.SendWallAndDoorState_4DF1E0(int(index))

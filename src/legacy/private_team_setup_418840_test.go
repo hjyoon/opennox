@@ -65,7 +65,7 @@ func TestPrivateTeamSetup418840CABI(t *testing.T) {
 			activeSettings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 			oldLimit, oldFlags := settings.PrivateTeamLimit, activeSettings.GameFlags
 			oldGame, oldEngine, oldGameplay := noxflags.GetGame(), noxflags.GetEngine(), noxflags.GetGamePlay()
-			oldServer, oldObserver, oldLocal := GetServer, Nox_xxx_playerGoObserver_4E6860, clientPlayerNetCode
+			oldServer, oldObserver, oldLocal := GetServer, EnterObserverMode_4E6860, clientPlayerNetCode
 			defer func() {
 				settings.PrivateTeamLimit, activeSettings.GameFlags = oldLimit, oldFlags
 				noxflags.ResetGame()
@@ -74,7 +74,7 @@ func TestPrivateTeamSetup418840CABI(t *testing.T) {
 				noxflags.SetEngine(oldEngine)
 				noxflags.UnsetGamePlay(noxflags.GetGamePlay())
 				noxflags.SetGamePlay(oldGameplay)
-				GetServer, Nox_xxx_playerGoObserver_4E6860, clientPlayerNetCode = oldServer, oldObserver, oldLocal
+				GetServer, EnterObserverMode_4E6860, clientPlayerNetCode = oldServer, oldObserver, oldLocal
 			}()
 			settings.PrivateTeamLimit, activeSettings.GameFlags = tc.limit, 0x1933
 			noxflags.ResetGame()
@@ -138,7 +138,7 @@ func TestPrivateTeamSetup418840CABI(t *testing.T) {
 				events = append(events, fmt.Sprintf("attach:%d", units[recipient].NetCode))
 				return 1
 			}
-			Nox_xxx_playerGoObserver_4E6860 = func(player *server.Player, a2, a3 int) int {
+			EnterObserverMode_4E6860 = func(player *server.Player, a2, a3 int) int {
 				if a2 != 0 || a3 != 0 || noxflags.HasGamePlay(noxflags.GameplayFlag4) {
 					t.Error("observer arguments or gameplay flag order")
 				}

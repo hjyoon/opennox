@@ -9,8 +9,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func (s *Server) playerGoObserver_4E6860(pl *server.Player, notify, keep int) int {
-	return playerGoObserver_4E6860(pl, notify, keep, playerGoObserverHooks_4E6860{
+func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt, forceEntry int) int {
+	return enterObserverMode_4E6860(player, showJumpPrompt, forceEntry, enterObserverModeHooks_4E6860{
 		abilityActive: func(unit *server.Object) int {
 			return bool2int(s.Abils.IsAnyActive(unit))
 		},
@@ -38,33 +38,33 @@ func (s *Server) playerGoObserver_4E6860(pl *server.Player, notify, keep int) in
 		dropFlag: func(owner, item *server.Object, pos *types.Pointf) {
 			asObjectS(owner).forceDropAt(item, *pos)
 		},
-		getPossess: nox_xxx_playerGetPossess_4DDF30,
-		clearObserve: func(unit *server.Object) {
+		possessedUnit: nox_xxx_playerGetPossess_4DDF30,
+		clearPossession: func(unit *server.Object) {
 			asObjectS(unit).observeClear()
 		},
-		needTimestamp: func(player *server.Player) {
-			legacy.Nox_xxx_netNeedTimestampStatus_4174F0(player, 1)
+		markObserverStatus: func(player *server.Player) {
+			legacy.SetPlayerStatus_4174F0(player, 1)
 		},
-		anyPlayers: legacy.Nox_xxx_gamePlayIsAnyPlayers_40A8A0,
-		resetState: func() {
+		hasMatchOpponents: legacy.HasMatchOpponents_40A8A0,
+		resetMatchTimer: func() {
 			legacy.SetMatchTimerState_40A1F0(0)
 		},
-		forceLessons: func() {
-			legacy.Nox_xxx_playerForceSendLessons_416E50(1)
+		resetPlayerScores: func() {
+			legacy.ResetPlayerScores_416E50(1)
 		},
 		resetTeams: func() {
 			s.TeamsResetYyy()
 		},
-		finishReset: legacy.Sub_40A970,
+		resetSuddenDeath: legacy.ResetSuddenDeath_40A970,
 		inform: func(ind ntype.PlayerInd, code byte, value uint32) {
 			s.NetInformTextMsg(ind, code, int(value))
 		},
 		applyInvisible: func(unit *server.Object) {
 			asObjectS(unit).ApplyEnchant(server.ENCHANT_INVISIBLE, 0, 5)
 		},
-		unlockCamera:  playerCameraUnlock_4E6040,
-		leaveObserver: s.PlayerLeaveMonsterObserver,
-		removeSpawned: legacy.Nox_xxx_playerRemoveSpawnedStuff_4E5AD0,
+		unlockCamera:         playerCameraUnlock_4E6040,
+		leaveMonsterObserver: s.PlayerLeaveMonsterObserver,
+		removeSpawned:        legacy.Nox_xxx_playerRemoveSpawnedStuff_4E5AD0,
 		setObserverUpdate: func(unit *server.Object) {
 			_ = updatePlayerObserver_4E62F0
 			unit.Update = legacy.Get_nox_xxx_updatePlayerObserver_4E62F0()

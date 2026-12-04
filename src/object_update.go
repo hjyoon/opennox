@@ -268,7 +268,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 				}
 			}
 		} else {
-			legacy.Nox_xxx_netNeedTimestampStatus_4174F0(playerData, 32)
+			legacy.SetPlayerStatus_4174F0(playerData, 32)
 			s.PlayerGoObserver(playerData, false, false)
 			playerData.CameraUnlock()
 			s.nox_xxx_playerLeaveObsByObserved_4E60A0(unit)
@@ -856,7 +856,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 			observer,
 			func() bool { return legacy.Sub_40A740() != 0 },
 			func() bool { return noxflags.HasGame(noxflags.GameFlag16) },
-			func() bool { return legacy.Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0 },
+			func() bool { return legacy.HasMatchOpponents_40A8A0() != 0 },
 			func(observer *server.Player) bool { return legacy.CheckMatchEntryEligibility_40AA70(observer) != 0 },
 		) {
 			s.PlayerLeaveMonsterObserver(observer)
@@ -869,7 +869,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 		}
 		if nox_xxx_playerGetPossess_4DDF30(unit.SObj()) == nil {
 			legacy.AssignPlayerTeam_4DF3C0(observer)
-			legacy.Nox_xxx_playerLeaveObserver_0_4E6AA0(observer)
+			legacy.LeaveObserverMode_4E6AA0(observer)
 			playerCameraUnlock_4E6040(unit.SObj())
 			if !noxflags.HasGame(noxflags.GameModeQuest) {
 				spawnPos := s.nox_xxx_mapFindPlayerStart_4F7AB0(observer.PlayerUnit)

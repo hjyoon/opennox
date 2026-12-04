@@ -58,7 +58,7 @@ type exitCollideHooks4E9090[O comparable, U, P any, M comparable, C any] struct 
 	storeQuestExit       func(U, O)
 	storeQuestWarpGate   func(U, O)
 	setPlayerState       func(O, int32)
-	goObserver           func(P, int32, int32)
+	enterObserverMode    func(P, int32, int32)
 	broadcastUnitMessage func(uint8, O)
 	allPlayersExited     func() int32
 	frame                func() uint32
@@ -171,7 +171,7 @@ func exitCollide4E9090[O comparable, U, P any, M comparable, C any](
 			hooks.storeQuestExit(update, exit)
 			hooks.storeQuestWarpGate(update, zeroObject)
 			hooks.setPlayerState(unit, exitCollidePlayerState4E9090)
-			hooks.goObserver(hooks.loadPlayer(update), 0, 0)
+			hooks.enterObserverMode(hooks.loadPlayer(update), 0, 0)
 			hooks.broadcastUnitMessage(exitCollideMessageExit4E9090, unit)
 			result = hooks.allPlayersExited()
 
@@ -180,7 +180,7 @@ func exitCollide4E9090[O comparable, U, P any, M comparable, C any](
 			hooks.storeQuestWarpGate(update, exit)
 			hooks.storeWarpFrame(hooks.frame())
 			hooks.setPlayerState(unit, exitCollidePlayerState4E9090)
-			hooks.goObserver(hooks.loadPlayer(update), 0, 0)
+			hooks.enterObserverMode(hooks.loadPlayer(update), 0, 0)
 			for other := hooks.firstPlayerUnit(); other != zeroObject; other = hooks.nextPlayerUnit(other) {
 				if other != unit {
 					hooks.sendUnitMessage(exitCollideMessageWarp4E9090, other, unit)

@@ -278,7 +278,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 			ResetUnitAbility_4FC0B0(obj, ability)
 		},
 		GameplayHasRivals: func() bool {
-			return Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0
+			return HasMatchOpponents_40A8A0() != 0
 		},
 		PrepareAnkhType: func() {
 			if playerDieAnkhType54D2B0 == 0 {
@@ -346,8 +346,8 @@ var glyphDieCall54DF30 = func(obj *server.Object) {
 	GlyphDeath_54DF30(obj)
 }
 
-func Nox_xxx_gamePlayIsAnyPlayers_40A8A0() int {
-	return int(gamePlayAnyNative40A8A0())
+func HasMatchOpponents_40A8A0() int {
+	return int(hasMatchOpponentsNative40A8A0())
 }
 func netInformTextBroadcast4DA180(code int32, data *byte) int32 {
 	var storage [6]byte

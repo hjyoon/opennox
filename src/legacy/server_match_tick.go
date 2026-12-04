@@ -25,7 +25,7 @@ func Nox_server_checkVictory_509A60() {
 			return uint16(GameModeScoreLimit_40A020(flags))
 		},
 		GameplayHasRivals: func() bool {
-			return Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0
+			return HasMatchOpponents_40A8A0() != 0
 		},
 		SendTeamWinner:   winnerRuntime.SendTeamWinner,
 		SendPlayerWinner: winnerRuntime.SendPlayerWinner,

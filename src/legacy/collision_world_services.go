@@ -171,8 +171,8 @@ var exitCollideCall4E9090 = func(exit, unit *server.Object, collision unsafe.Poi
 			SetPlayerState: func(obj *server.Object, state server.PlayerState) {
 				Nox_xxx_playerSetState_4FA020(obj, state)
 			},
-			GoObserver: func(player *server.Player, a2, a3 int32) {
-				Nox_xxx_playerGoObserver_4E6860(player, int(a2), int(a3))
+			EnterObserverMode: func(player *server.Player, showJumpPrompt, forceEntry int32) {
+				EnterObserverMode_4E6860(player, int(showJumpPrompt), int(forceEntry))
 			},
 			StoreWarpFrame: func(frame uint32) {
 				*legacyQuestStateWord(1556108) = frame

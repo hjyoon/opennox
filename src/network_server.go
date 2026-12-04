@@ -116,7 +116,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 	case netmsg.MSG_TRY_SPELL:
 		return s.onPacketTrySpell51BAD0(data, pl, u)
 	case netmsg.MSG_NEED_TIMESTAMP:
-		legacy.Nox_xxx_netNeedTimestampStatus_4174F0(pl, 64)
+		legacy.SetPlayerStatus_4174F0(pl, 64)
 		return 1, true
 	case netmsg.MSG_TRY_ABILITY:
 		if len(data) < 2 {

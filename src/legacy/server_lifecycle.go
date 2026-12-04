@@ -100,8 +100,8 @@ func PauseFXActive_57AF20() int {
 	return 0
 }
 
-func Nox_xxx_netNeedTimestampStatus_4174F0(pl *server.Player, v int) {
-	GetServer().S().NeedPlayerStatus4174F0(pl, uint32(v))
+func SetPlayerStatus_4174F0(player *server.Player, statusMask int) {
+	GetServer().S().NeedPlayerStatus4174F0(player, uint32(statusMask))
 }
 
 func MarkWorldObjectsForPlayerSync_4DE410(playerIndex ntype.PlayerInd) {

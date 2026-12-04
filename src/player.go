@@ -33,11 +33,11 @@ func nox_xxx_playerGetPossess_4DDF30(cplayer *server.Object) *server.Object {
 	return cplayer.ControllingPlayer().ObserveTarget()
 }
 
-func nox_xxx_playerGoObserver_4E6860(player *server.Player, notify int, keepPlayer int) int {
-	return noxServer.playerGoObserver_4E6860(player, notify, keepPlayer)
+func enterPlayerObserverMode_4E6860(player *server.Player, showJumpPrompt, forceEntry int) int {
+	return noxServer.enterObserverMode_4E6860(player, showJumpPrompt, forceEntry)
 }
 
-func nox_xxx_playerLeaveObserver_0_4E6AA0(pl *server.Player) {
+func leavePlayerObserverMode_4E6AA0(pl *server.Player) {
 	noxServer.playerLeaveObserver_4E6AA0(pl)
 }
 
@@ -108,8 +108,8 @@ func (s *Server) PlayerDisconnectByInd(ind ntype.PlayerInd, v int8) { // nox_xxx
 	}
 }
 
-func (s *Server) PlayerGoObserver(p *server.Player, notify, keepPlayer bool) bool { // nox_xxx_playerGoObserver_4E6860
-	return s.playerGoObserver_4E6860(p, bool2int(notify), bool2int(keepPlayer)) != 0
+func (s *Server) PlayerGoObserver(player *server.Player, showJumpPrompt, forceEntry bool) bool {
+	return s.enterObserverMode_4E6860(player, bool2int(showJumpPrompt), bool2int(forceEntry)) != 0
 }
 
 func (s *Server) PlayerLeaveMonsterObserver(p *Player) {
@@ -444,12 +444,12 @@ func nox_xxx_playerObserveMonster_4DDE80(cplayer, cunit *server.Object) {
 	targ := cunit
 
 	if pl.StatusFlags&0x1 != 0 {
-		legacy.Nox_xxx_playerLeaveObserver_0_4E6AA0(pl)
+		legacy.LeaveObserverMode_4E6AA0(pl)
 	}
 	if pl.StatusFlags&0x2 != 0 {
 		pu.observeClear()
 	}
-	legacy.Nox_xxx_netNeedTimestampStatus_4174F0(pl, 2)
+	legacy.SetPlayerStatus_4174F0(pl, 2)
 	pl.CameraFollow(targ)
 	_ = updatePlayerObserver_4E62F0
 	pu.Update = legacy.Get_nox_xxx_updatePlayerObserver_4E62F0()

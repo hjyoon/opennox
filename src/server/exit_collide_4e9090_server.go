@@ -36,7 +36,7 @@ type exitCollideNativeDeps4E9090 struct {
 	nextStageThreshold   func(uint32) uint32
 	sendQuestStage       func(uint8, uint32)
 	setPlayerState       func(*Object, PlayerState)
-	goObserver           func(*Player, int32, int32)
+	enterObserverMode    func(*Player, int32, int32)
 	storeWarpFrame       func(uint32)
 	storeNextMap         func(string)
 	setCurrentQuestStage func(uint32)
@@ -61,7 +61,7 @@ type ExitCollideRuntime4E9090 struct {
 	NextStageThreshold   func(uint32) uint32
 	SendQuestStage       func(uint8, uint32)
 	SetPlayerState       func(*Object, PlayerState)
-	GoObserver           func(*Player, int32, int32)
+	EnterObserverMode    func(player *Player, showJumpPrompt, forceEntry int32)
 	StoreWarpFrame       func(uint32)
 	StoreNextMap         func(string)
 	SetCurrentQuestStage func(uint32)
@@ -260,7 +260,7 @@ func exitCollideNative4E9090(
 		setPlayerState: func(obj *Object, state int32) {
 			deps.setPlayerState(obj, PlayerState(state))
 		},
-		goObserver:           deps.goObserver,
+		enterObserverMode:    deps.enterObserverMode,
 		broadcastUnitMessage: s.exitCollideBroadcastUnit4E9090,
 		allPlayersExited:     s.QuestAllPlayersExited4E9010,
 		frame:                s.Frame,
@@ -322,7 +322,7 @@ func (s *Server) ExitCollide4E9090(
 		nextStageThreshold:   runtime.NextStageThreshold,
 		sendQuestStage:       runtime.SendQuestStage,
 		setPlayerState:       runtime.SetPlayerState,
-		goObserver:           runtime.GoObserver,
+		enterObserverMode:    runtime.EnterObserverMode,
 		storeWarpFrame:       runtime.StoreWarpFrame,
 		storeNextMap:         runtime.StoreNextMap,
 		setCurrentQuestStage: runtime.SetCurrentQuestStage,

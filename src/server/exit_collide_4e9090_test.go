@@ -245,7 +245,7 @@ func (s *exitCollideTestState4E9090) hooks() exitCollideHooks4E9090[
 		setPlayerState: func(obj *exitCollideTestObject4E9090, state int32) {
 			s.event("state:%s:%d", obj.name, state)
 		},
-		goObserver: func(player *exitCollideTestPlayer4E9090, a2, a3 int32) {
+		enterObserverMode: func(player *exitCollideTestPlayer4E9090, a2, a3 int32) {
 			s.event("observer:%s:%d:%d", player.name, a2, a3)
 		},
 		broadcastUnitMessage: func(code uint8, obj *exitCollideTestObject4E9090) {

@@ -21,4 +21,4 @@ _Static_assert(_Generic(&nox_common_gameFlags_unset_40A540,sudden_death_unset_fl
 import "C"
 
 //export sub_40A970
-func sub_40A970() { sub40A970Native() }
+func sub_40A970() { resetSuddenDeathNative40A970() }

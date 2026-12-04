@@ -419,7 +419,7 @@ func requestClientTimestampResync_43CF70() {
 		legacy.Sub_4AB4D0(1)
 		clientTimestampResyncPending_69B7F0 = true
 		if pl := getCurPlayer(); pl != nil {
-			legacy.Nox_xxx_netNeedTimestampStatus_4174F0(pl, 64)
+			legacy.SetPlayerStatus_4174F0(pl, 64)
 			var buf [1]byte
 			buf[0] = byte(netmsg.MSG_NEED_TIMESTAMP)
 			nox_xxx_netClientSend2_4E53C0(server.HostPlayerIndex, buf[:1], nil, 1)

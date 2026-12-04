@@ -57,7 +57,7 @@ func nox_xxx_unused_418840() C.int {
 		}
 		player := (*server.PlayerUpdateData)(unit.UpdateData).Player
 		if !privateTeamSetupSkipLocal418840(player) && player.StatusFlags&1 == 0 {
-			Nox_xxx_playerGoObserver_4E6860(player, 0, 0)
+			EnterObserverMode_4E6860(player, 0, 0)
 		}
 	}
 	noxflags.SetGamePlay(noxflags.GameplayFlag4)

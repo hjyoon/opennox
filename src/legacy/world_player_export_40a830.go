@@ -24,7 +24,7 @@ func nox_xxx_countNonEliminatedPlayersInTeam_40A830(team *C.nox_team_t) C.int {
 }
 
 //export nox_xxx_gamePlayIsAnyPlayers_40A8A0
-func nox_xxx_gamePlayIsAnyPlayers_40A8A0() C.int { return C.int(gamePlayAnyNative40A8A0()) }
+func nox_xxx_gamePlayIsAnyPlayers_40A8A0() C.int { return C.int(hasMatchOpponentsNative40A8A0()) }
 
 //export nox_xxx_cliCanTalkMB_4100F0
 func nox_xxx_cliCanTalkMB_4100F0(text *C.short) C.int {
@@ -92,7 +92,7 @@ func nox_xxx_cliSetSettingsAcquired_4169D0(value C.int) C.int {
 
 //export nox_xxx_playerForceSendLessons_416E50
 func nox_xxx_playerForceSendLessons_416E50(send C.int) *C.char {
-	return (*C.char)(playerForceLessonsNative416E50(int32(send)))
+	return (*C.char)(resetPlayerScoresNative416E50(int32(send)))
 }
 
 //export nox_xxx_playerByName_4170D0

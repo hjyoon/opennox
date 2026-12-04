@@ -30,7 +30,7 @@ func questWarpGateRuntime4D71F0() server.QuestWarpGateRuntime4D71F0 {
 		WarpFrame: func() uint32 {
 			return memmap.Uint32(questStateBase4D71F0, questWarpFrameOffset4D7600)
 		},
-		LeaveObserver: Nox_xxx_playerLeaveObserver_0_4E6AA0,
+		LeaveObserver: LeaveObserverMode_4E6AA0,
 		CameraUnlock:  Nox_xxx_playerCameraUnlock_4E6040,
 		Move:          Nox_xxx_unitMove_4E7010,
 		Audio: func(id sound.ID, obj *server.Object, kind int, code uint32) {

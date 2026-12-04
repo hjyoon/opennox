@@ -44,12 +44,12 @@ func TestGameServerReadyNativeCEntry4DD180(t *testing.T) {
 
 	oldServer, oldFPS := GetServer, gameFPSHook
 	oldOff, oldApply := spellBuffOffExportImpl4FF5B0, buffApplyExportImpl4FF380
-	oldLeave, oldStats := Nox_xxx_playerLeaveObserver_0_4E6AA0, Nox_xxx_netStatsMultiplier_4D9C20
+	oldLeave, oldStats := LeaveObserverMode_4E6AA0, Nox_xxx_netStatsMultiplier_4D9C20
 	oldFlags := noxflags.GetGame()
 	t.Cleanup(func() {
 		GetServer, gameFPSHook = oldServer, oldFPS
 		spellBuffOffExportImpl4FF5B0, buffApplyExportImpl4FF380 = oldOff, oldApply
-		Nox_xxx_playerLeaveObserver_0_4E6AA0, Nox_xxx_netStatsMultiplier_4D9C20 = oldLeave, oldStats
+		LeaveObserverMode_4E6AA0, Nox_xxx_netStatsMultiplier_4D9C20 = oldLeave, oldStats
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
 	})
@@ -97,7 +97,7 @@ func TestGameServerReadyNativeCEntry4DD180(t *testing.T) {
 			t.Fatalf("protected %p with %d for %d at power %d", got, id, duration, power)
 		}
 	}
-	Nox_xxx_playerLeaveObserver_0_4E6AA0 = func(got *server.Player) {
+	LeaveObserverMode_4E6AA0 = func(got *server.Player) {
 		trace = append(trace, "leave observer")
 		if got != player || got.ViewCenterPos != live.PosVec {
 			t.Fatal("observer mode received the wrong player or position")

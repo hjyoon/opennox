@@ -77,11 +77,11 @@ func consolePlayerObserve(pl *server.Player, text string) {
 		return
 	}
 	forced := text == "\uf00d\uf0ad"
-	if int32(Nox_xxx_playerGoObserver_4E6860(pl, bool2int(forced), 0)) != 1 {
+	if int32(EnterObserverMode_4E6860(pl, bool2int(forced), 0)) != 1 {
 		return
 	}
 	label := consoleCommandString("set")
-	if gamePlayAnyNative40A8A0() != 0 {
+	if hasMatchOpponentsNative40A8A0() != 0 {
 		if !forced {
 			GetServer().S().NeedPlayerStatus4174F0(pl, 256)
 		}

@@ -474,7 +474,7 @@ func TestSuddenDeathNativeWorker40A970(t *testing.T) {
 	pop := pushSuddenDeathNativeObserver40A970(observer)
 	defer pop()
 	backend := uint64(1)
-	entry := reflect.ValueOf(sub40A970Native).Pointer()
+	entry := reflect.ValueOf(resetSuddenDeathNative40A970).Pointer()
 	if child.Backend == "C" {
 		backend = 2
 		entry = reflect.ValueOf(cfixture.SuddenDeathFixtureCall40A970).Pointer()
@@ -487,7 +487,7 @@ func TestSuddenDeathNativeWorker40A970(t *testing.T) {
 	if child.Backend == "C" {
 		cfixture.SuddenDeathFixtureCall40A970()
 	} else {
-		sub40A970Native()
+		resetSuddenDeathNative40A970()
 	}
 	must(trace.Sync())
 	must(rskWriteJSON4E23C0(filepath.Join(dir, "actual-return.json"), state()))

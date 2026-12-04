@@ -119,7 +119,7 @@ func (s *Server) nox_xxx_replayStopReadMB_4D3530() {
 	replay.readHeader = false
 	noxflags.UnsetEngine(noxflags.EngineReplayRead)
 	pl := s.Players.ByID(255)
-	legacy.Nox_xxx_playerLeaveObserver_0_4E6AA0(pl)
+	legacy.LeaveObserverMode_4E6AA0(pl)
 }
 
 func nox_xxx_replay_4D3860(pi *PlayerOpts) error {

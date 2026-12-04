@@ -64,8 +64,8 @@ func ResetMatchTimerFromModeLimit_40A250() {
 	resetMatchTimerFromModeLimitNative_40A250()
 }
 
-func Sub_40A970() {
-	sub40A970Native()
+func ResetSuddenDeath_40A970() {
+	resetSuddenDeathNative40A970()
 }
 func Nox_xxx_math_509ED0(pos types.Pointf) int {
 	return int(server.DirFromVec(pos))
@@ -103,7 +103,7 @@ func ResetPlayersForMapChange_4D22B0() {
 			playerMakeDefItemsCall4EF7D0(player.PlayerUnit, int32(bool2int(restoreStats)), int32(keepItems))
 		}
 		if uint32(player.StatusFlags)&0x20 != 0 {
-			Nox_xxx_playerLeaveObserver_0_4E6AA0(player)
+			LeaveObserverMode_4E6AA0(player)
 			Nox_xxx_playerCameraUnlock_4E6040(player.PlayerUnit)
 		}
 		unit = player.PlayerUnit

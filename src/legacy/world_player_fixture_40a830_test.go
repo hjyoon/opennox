@@ -97,7 +97,7 @@ func worldPlayerFixtureWord40A830(backend string, entry int, p unsafe.Pointer, a
 	case 0:
 		return uint32(countNonEliminatedNative40A830((*server.Team)(p)))
 	case 1:
-		return uint32(gamePlayAnyNative40A8A0())
+		return uint32(hasMatchOpponentsNative40A8A0())
 	case 2:
 		return uint32(cliCanTalkNative4100F0((*uint16)(p)))
 	case 3:
@@ -139,7 +139,7 @@ func worldPlayerFixturePointer40A830(backend string, entry int, p, q unsafe.Poin
 	case 5:
 		return cliGamedataNative416590(a)
 	case 6:
-		return playerForceLessonsNative416E50(a)
+		return resetPlayerScoresNative416E50(a)
 	case 7:
 		return unsafe.Pointer(playerByNameNative4170D0((*uint16)(p)))
 	case 8:

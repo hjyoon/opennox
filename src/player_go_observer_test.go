@@ -13,38 +13,38 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func noopPlayerGoObserverHooks4E6860() playerGoObserverHooks_4E6860 {
-	return playerGoObserverHooks_4E6860{
-		abilityActive:     func(*server.Object) int { return 0 },
-		isMonsterBot:      func(*server.Object) bool { return false },
-		gameFlag:          func(noxflags.GameFlag) bool { return false },
-		ensureCrownID:     func() {},
-		ensureGameBallID:  func() {},
-		crownID:           func() uint32 { return 0 },
-		gameBallID:        func() uint32 { return 0 },
-		dropCrown:         func(*server.Object, *server.Object, *types.Pointf) {},
-		clearOwner:        func(*server.Object) {},
-		gameBallDropped:   func() {},
-		dropFlag:          func(*server.Object, *server.Object, *types.Pointf) {},
-		getPossess:        func(*server.Object) *server.Object { return nil },
-		clearObserve:      func(*server.Object) {},
-		needTimestamp:     func(*server.Player) {},
-		anyPlayers:        func() int { return 1 },
-		resetState:        func() {},
-		forceLessons:      func() {},
-		resetTeams:        func() {},
-		finishReset:       func() {},
-		inform:            func(ntype.PlayerInd, byte, uint32) {},
-		applyInvisible:    func(*server.Object) {},
-		unlockCamera:      func(*server.Object) {},
-		leaveObserver:     func(*server.Player) {},
-		removeSpawned:     func(*server.Object) {},
-		setObserverUpdate: func(*server.Object) {},
-		resetCamping:      func(*server.Object) {},
+func noopPlayerGoObserverHooks4E6860() enterObserverModeHooks_4E6860 {
+	return enterObserverModeHooks_4E6860{
+		abilityActive:        func(*server.Object) int { return 0 },
+		isMonsterBot:         func(*server.Object) bool { return false },
+		gameFlag:             func(noxflags.GameFlag) bool { return false },
+		ensureCrownID:        func() {},
+		ensureGameBallID:     func() {},
+		crownID:              func() uint32 { return 0 },
+		gameBallID:           func() uint32 { return 0 },
+		dropCrown:            func(*server.Object, *server.Object, *types.Pointf) {},
+		clearOwner:           func(*server.Object) {},
+		gameBallDropped:      func() {},
+		dropFlag:             func(*server.Object, *server.Object, *types.Pointf) {},
+		possessedUnit:        func(*server.Object) *server.Object { return nil },
+		clearPossession:      func(*server.Object) {},
+		markObserverStatus:   func(*server.Player) {},
+		hasMatchOpponents:    func() int { return 1 },
+		resetMatchTimer:      func() {},
+		resetPlayerScores:    func() {},
+		resetTeams:           func() {},
+		resetSuddenDeath:     func() {},
+		inform:               func(ntype.PlayerInd, byte, uint32) {},
+		applyInvisible:       func(*server.Object) {},
+		unlockCamera:         func(*server.Object) {},
+		leaveMonsterObserver: func(*server.Player) {},
+		removeSpawned:        func(*server.Object) {},
+		setObserverUpdate:    func(*server.Object) {},
+		resetCamping:         func(*server.Object) {},
 	}
 }
 
-func failPlayerGoObserverHooks4E6860(t *testing.T) playerGoObserverHooks_4E6860 {
+func failPlayerGoObserverHooks4E6860(t *testing.T) enterObserverModeHooks_4E6860 {
 	t.Helper()
 	h := noopPlayerGoObserverHooks4E6860()
 	fail := func(name string) {
@@ -62,18 +62,18 @@ func failPlayerGoObserverHooks4E6860(t *testing.T) playerGoObserverHooks_4E6860 
 	h.clearOwner = func(*server.Object) { fail("clear-owner") }
 	h.gameBallDropped = func() { fail("game-ball-dropped") }
 	h.dropFlag = func(*server.Object, *server.Object, *types.Pointf) { fail("drop-flag") }
-	h.getPossess = func(*server.Object) *server.Object { fail("get-possess"); return nil }
-	h.clearObserve = func(*server.Object) { fail("clear-observe") }
-	h.needTimestamp = func(*server.Player) { fail("timestamp") }
-	h.anyPlayers = func() int { fail("any-players"); return 0 }
-	h.resetState = func() { fail("reset-state") }
-	h.forceLessons = func() { fail("force-lessons") }
+	h.possessedUnit = func(*server.Object) *server.Object { fail("get-possess"); return nil }
+	h.clearPossession = func(*server.Object) { fail("clear-observe") }
+	h.markObserverStatus = func(*server.Player) { fail("timestamp") }
+	h.hasMatchOpponents = func() int { fail("any-players"); return 0 }
+	h.resetMatchTimer = func() { fail("reset-state") }
+	h.resetPlayerScores = func() { fail("force-lessons") }
 	h.resetTeams = func() { fail("reset-teams") }
-	h.finishReset = func() { fail("finish-reset") }
+	h.resetSuddenDeath = func() { fail("finish-reset") }
 	h.inform = func(ntype.PlayerInd, byte, uint32) { fail("inform") }
 	h.applyInvisible = func(*server.Object) { fail("enchant") }
 	h.unlockCamera = func(*server.Object) { fail("unlock") }
-	h.leaveObserver = func(*server.Player) { fail("leave") }
+	h.leaveMonsterObserver = func(*server.Player) { fail("leave") }
 	h.removeSpawned = func(*server.Object) { fail("remove-spawned") }
 	h.setObserverUpdate = func(*server.Object) { fail("set-update") }
 	h.resetCamping = func(*server.Object) { fail("reset-camping") }
@@ -81,10 +81,10 @@ func failPlayerGoObserverHooks4E6860(t *testing.T) playerGoObserverHooks_4E6860 
 }
 
 func TestPlayerGoObserver4E6860Guards(t *testing.T) {
-	if got := playerGoObserver_4E6860(nil, 0, 0, failPlayerGoObserverHooks4E6860(t)); got != 1 {
+	if got := enterObserverMode_4E6860(nil, 0, 0, failPlayerGoObserverHooks4E6860(t)); got != 1 {
 		t.Fatalf("nil player result = %d, want 1", got)
 	}
-	if got := playerGoObserver_4E6860(&server.Player{}, 0, 0, failPlayerGoObserverHooks4E6860(t)); got != 1 {
+	if got := enterObserverMode_4E6860(&server.Player{}, 0, 0, failPlayerGoObserverHooks4E6860(t)); got != 1 {
 		t.Fatalf("nil unit result = %d, want 1", got)
 	}
 
@@ -97,7 +97,7 @@ func TestPlayerGoObserver4E6860Guards(t *testing.T) {
 		}
 		return 1
 	}
-	if got := playerGoObserver_4E6860(pl, 0, 0, h); got != 0 {
+	if got := enterObserverMode_4E6860(pl, 0, 0, h); got != 0 {
 		t.Fatalf("active ability result = %d, want 0", got)
 	}
 
@@ -108,7 +108,7 @@ func TestPlayerGoObserver4E6860Guards(t *testing.T) {
 		}
 		return true
 	}
-	if got := playerGoObserver_4E6860(pl, 0, 1, h); got != 0 {
+	if got := enterObserverMode_4E6860(pl, 0, 1, h); got != 0 {
 		t.Fatalf("monster-bot result = %d, want 0", got)
 	}
 }
@@ -222,7 +222,7 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 		}
 		pl.PlayerUnit = possessUnit
 	}
-	h.getPossess = func(got *server.Object) *server.Object {
+	h.possessedUnit = func(got *server.Object) *server.Object {
 		add("get-possess")
 		if got != possessUnit {
 			t.Fatalf("possess unit = %p, want %p", got, possessUnit)
@@ -230,23 +230,23 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 		pl.PlayerUnit = clearUnit
 		return &server.Object{}
 	}
-	h.clearObserve = func(got *server.Object) {
+	h.clearPossession = func(got *server.Object) {
 		add("clear-observe")
 		if got != clearUnit {
 			t.Fatalf("clear unit = %p, want %p", got, clearUnit)
 		}
 	}
-	h.needTimestamp = func(got *server.Player) {
+	h.markObserverStatus = func(got *server.Player) {
 		add("timestamp")
 		if got != pl {
 			t.Fatalf("timestamp player = %p, want %p", got, pl)
 		}
 	}
-	h.anyPlayers = func() int { add("any-players"); return 0 }
-	h.resetState = func() { add("reset-state") }
-	h.forceLessons = func() { add("force-lessons") }
+	h.hasMatchOpponents = func() int { add("any-players"); return 0 }
+	h.resetMatchTimer = func() { add("reset-state") }
+	h.resetPlayerScores = func() { add("force-lessons") }
 	h.resetTeams = func() { add("reset-teams") }
-	h.finishReset = func() { add("finish-reset") }
+	h.resetSuddenDeath = func() { add("finish-reset") }
 	h.inform = func(ind ntype.PlayerInd, code byte, value uint32) {
 		add("inform")
 		if ind != 0xe1 || code != 12 || value != 0x89abcdef {
@@ -268,7 +268,7 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 		}
 		pl.CameraFollowObj = nil
 	}
-	h.leaveObserver = func(got *server.Player) {
+	h.leaveMonsterObserver = func(got *server.Player) {
 		add("leave")
 		if got != pl {
 			t.Fatalf("leave player = %p, want %p", got, pl)
@@ -295,7 +295,7 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 	}
 
 	notify := uint32(0x89abcdef)
-	if got := playerGoObserver_4E6860(pl, int(notify), 0, h); got != 1 {
+	if got := enterObserverMode_4E6860(pl, int(notify), 0, h); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	want := []string{
@@ -334,11 +334,11 @@ func TestPlayerGoObserver4E6860CoopAndShortCircuits(t *testing.T) {
 		t.Fatal("keep did not skip ability check")
 		return 0
 	}
-	h.anyPlayers = func() int { return -1 }
-	h.resetState = func() { t.Fatal("players-present path reset state") }
-	h.leaveObserver = func(*server.Player) { t.Fatal("Coop path entered FlagBall leave") }
+	h.hasMatchOpponents = func() int { return -1 }
+	h.resetMatchTimer = func() { t.Fatal("players-present path reset state") }
+	h.leaveMonsterObserver = func(*server.Player) { t.Fatal("Coop path entered FlagBall leave") }
 
-	if got := playerGoObserver_4E6860(pl, 0, 7, h); got != 1 {
+	if got := enterObserverMode_4E6860(pl, 0, 7, h); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	wantFlags := []noxflags.GameFlag{

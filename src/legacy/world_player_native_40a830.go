@@ -80,7 +80,10 @@ func countNonEliminatedNative40A830(team *server.Team) int32 {
 	runtime.KeepAlive(team)
 	return count
 }
-func gamePlayAnyNative40A8A0() int32 {
+
+// hasMatchOpponentsNative40A8A0 tests whether at least two players or teams
+// qualify as participants under the active team rules.
+func hasMatchOpponentsNative40A8A0() int32 {
 	r := worldPlayerRuntimeCurrent40A830()
 	count := int32(0)
 	if !r.GameplayTeams() {
@@ -171,11 +174,11 @@ func settingsAcquiredNative4169D0(value int32) int32 {
 	*(*uint32)(memmap.PtrOff(0x5D4594, clientGameSettingsAcquiredOffset_62F18C)) = uint32(value)
 	return value
 }
-func playerForceLessonsNative416E50(send int32) unsafe.Pointer {
+func resetPlayerScoresNative416E50(reportScores int32) unsafe.Pointer {
 	r := worldPlayerRuntimeCurrent40A830()
 	for p := r.PlayerFirst(); p != nil; p = r.PlayerNext(p) {
 		p.Lessons, p.DeathCount = 0, 0
-		if send != 0 && p.PlayerUnit != nil {
+		if reportScores != 0 && p.PlayerUnit != nil {
 			r.Lesson(p.PlayerUnit)
 		}
 	}
@@ -210,7 +213,7 @@ func playerUnsetNative417530(player *server.Player, mask uint32) byte {
 		if mask&1 != 0 {
 			result = r.GameFlag(128)
 			if result == 0 {
-				result = uint32(gamePlayAnyNative40A8A0())
+				result = uint32(hasMatchOpponentsNative40A8A0())
 				if result != 0 {
 					result = uint32(r.TimerStatus())
 					if result == 0 {

@@ -189,7 +189,7 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 		if uint16(GameModeScoreLimit_40A020(0x400)) != item.limit {
 			t.Fatal("real C limit WORD reader")
 		}
-		if (Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0) == item.noRivals {
+		if (HasMatchOpponents_40A8A0() != 0) == item.noRivals {
 			t.Fatal("real C rivals reader")
 		}
 		packets, bridge.deaths, bridge.deleted = nil, nil, nil

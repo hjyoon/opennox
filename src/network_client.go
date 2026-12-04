@@ -396,7 +396,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 				flags := server.DialogFlags(data[134])
 				guiOpenNPCDialogID(title, snd, str, pic, flags)
 				if pl := getCurPlayer(); pl != nil {
-					legacy.Nox_xxx_netNeedTimestampStatus_4174F0(pl, 512)
+					legacy.SetPlayerStatus_4174F0(pl, 512)
 				}
 			}
 			return 135

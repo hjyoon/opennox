@@ -1172,7 +1172,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 		mapLoadErr = s.loadMapFile_4CF5F0(nextMapPath, false)
 		if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
 			enableMatchTimer := 0
-			if legacy.Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0 {
+			if legacy.HasMatchOpponents_40A8A0() != 0 {
 				modeFlags := noxflags.GetGame()
 				if legacy.GameModeTimeLimit_40A180(modeFlags) != 0 {
 					enableMatchTimer = 1
@@ -1365,7 +1365,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 		legacy.SetQuestObserverRecoveryFrame_4D7140(0)
 	}
 	nox_ticks_reset_416D40()
-	legacy.Sub_40A970()
+	legacy.ResetSuddenDeath_40A970()
 	s.eliminationObserverRulesApplied_74E734 = false
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		legacy.SetQuestExitCountdownStart_4D71E0(0)

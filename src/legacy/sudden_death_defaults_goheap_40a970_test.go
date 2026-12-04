@@ -64,7 +64,7 @@ func suddenDeathExtraCall40A970(t *testing.T, backend string) {
 	t.Helper()
 	switch backend {
 	case "Go":
-		sub40A970Native()
+		resetSuddenDeathNative40A970()
 	case "C":
 		cfixture.SuddenDeathFixtureCall40A970()
 	default:

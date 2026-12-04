@@ -29,7 +29,7 @@ func TestDefaultDrop4ED290NativeLayout(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), 748, 872},
 		{"equip update byte +2", unsafe.Offsetof(DefaultDropEquipUpdatePrefix4ED290{}.Field2), 2, 2},
 		{"Flag update frame +8", unsafe.Offsetof(FlagUpdateData4EA490{}.State), 8, 8},
-		{"Monster AI action", unsafe.Offsetof(MonsterUpdateData{}.AIAction340), 1360, 2100},
+		{"Monster AI action", unsafe.Offsetof(MonsterUpdateData{}.InitialAction), 1360, 2100},
 		{"Monster status", unsafe.Offsetof(MonsterUpdateData{}.StatusFlags), 1440, 2180},
 	}
 	for _, tc := range wants {
@@ -203,8 +203,8 @@ func TestDefaultDropNative4ED290MonsterUsesNativeUpdateFields(t *testing.T) {
 	if audio != 821 {
 		t.Fatalf("audio = %d, want 821", audio)
 	}
-	if update.AIAction340 != 15 || uint32(update.StatusFlags) != 0x4100 {
-		t.Fatalf("monster update = action %d, status %#x", update.AIAction340, update.StatusFlags)
+	if update.InitialAction != 15 || uint32(update.StatusFlags) != 0x4100 {
+		t.Fatalf("monster update = action %d, status %#x", update.InitialAction, update.StatusFlags)
 	}
 }
 

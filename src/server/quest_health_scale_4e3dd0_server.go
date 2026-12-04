@@ -43,10 +43,10 @@ func (s *Server) questHealthScaleNativeHooks4E3DD0(r QuestHealthScaleRuntime4E3D
 		setHP:           r.SetHP,
 		storeMaximum:    func(health *HealthData, value uint16) { health.Max = value },
 		storeHistory: func(update *MonsterUpdateData, index int, value uint16) {
-			update.HealthGraph103[index] = value
+			update.HealthSamples[index] = value
 		},
 		historyEndWord: func(update *MonsterUpdateData) uint16 {
-			return uint16(uintptr(unsafe.Pointer(&update.HealthGraph103[0])) + unsafe.Sizeof(update.HealthGraph103))
+			return uint16(uintptr(unsafe.Pointer(&update.HealthSamples[0])) + unsafe.Sizeof(update.HealthSamples))
 		},
 	}
 }

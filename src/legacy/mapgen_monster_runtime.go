@@ -97,7 +97,7 @@ func mapGenOrientObject527C60(unit *server.Object, direction int32,
 	if unit.Class().Has(object.ClassMonster) {
 		update := unit.UpdateDataMonster()
 		facing := angle(reduce(direction))
-		update.Direction94 = uint32(facing)
+		update.HomeDirection = uint32(facing)
 		unit.Direction1 = server.Dir16(facing)
 		return true
 	}

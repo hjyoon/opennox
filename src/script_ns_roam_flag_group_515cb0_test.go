@@ -146,11 +146,11 @@ func TestScriptNSObjectGroupRoamFlag515CB0MatchesClassicBuiltin(t *testing.T) {
 					want[i] = bytes.Clone(baseline[i])
 					for _, member := range spec.members {
 						if i == member {
-							want[i][unsafe.Offsetof(update.Field333)] = uint8(flag)
+							want[i][unsafe.Offsetof(update.RoamFlags)] = uint8(flag)
 						}
 					}
 					if !bytes.Equal(want[i], scriptNSRoamFlagBytes515C80(unsafe.Pointer(update), unsafe.Sizeof(*update))) {
-						t.Fatalf("modern group route changed wrong update bytes: unit=%d Field333=%08x", i, update.Field333)
+						t.Fatalf("modern group route changed wrong update bytes: unit=%d Field333=%08x", i, update.RoamFlags)
 					}
 				}
 				reset()
@@ -167,7 +167,7 @@ func TestScriptNSObjectGroupRoamFlag515CB0MatchesClassicBuiltin(t *testing.T) {
 				}
 				for i, update := range f.updates {
 					if !bytes.Equal(want[i], scriptNSRoamFlagBytes515C80(unsafe.Pointer(update), unsafe.Sizeof(*update))) {
-						t.Fatalf("classic group route differs: unit=%d Field333=%08x", i, update.Field333)
+						t.Fatalf("classic group route differs: unit=%d Field333=%08x", i, update.RoamFlags)
 					}
 				}
 				f.checkRecords(t)
@@ -189,8 +189,8 @@ func TestScriptNSObjectGroupRoamFlag515CB0NativeWideArgument(t *testing.T) {
 		if i == 0 || i == 2 {
 			want = 0xdeadbea5
 		}
-		if update.Field333 != want {
-			t.Fatalf("native-wide flag/group membership differs: unit=%d got=%08x want=%08x", i, update.Field333, want)
+		if update.RoamFlags != want {
+			t.Fatalf("native-wide flag/group membership differs: unit=%d got=%08x want=%08x", i, update.RoamFlags, want)
 		}
 	}
 	f.checkRecords(t)

@@ -50,7 +50,7 @@ func TestSummonUnitNativeLayout5016C0(t *testing.T) {
 		{"Object.NetCode", unsafe.Offsetof(Object{}.NetCode), wantNetCode},
 		{"Object.TeamVal.ID", unsafe.Offsetof(Object{}.TeamVal) + unsafe.Offsetof(ObjectTeam{}.ID), wantTeamID},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdateData},
-		{"MonsterUpdateData.AIAction340", unsafe.Offsetof(MonsterUpdateData{}.AIAction340), wantAIAction},
+		{"MonsterUpdateData.AIAction340", unsafe.Offsetof(MonsterUpdateData{}.InitialAction), wantAIAction},
 		{"MonsterUpdateData.StatusFlags", unsafe.Offsetof(MonsterUpdateData{}.StatusFlags), wantStatus},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayerUpdatePlayer},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
@@ -69,7 +69,7 @@ func TestSummonUnitNative5016C0PreservesCachedUpdatesAndReloadsPlayer(t *testing
 	position := &types.Pointf{X: 12.5, Y: -7.25}
 	staleUpdate := new(MonsterUpdateData)
 	entryUpdate := &MonsterUpdateData{StatusFlags: object.MonsterStatus(0x12345601)}
-	replacementUpdate := &MonsterUpdateData{AIAction340: 0xaaaaaaaa}
+	replacementUpdate := &MonsterUpdateData{InitialAction: 0xaaaaaaaa}
 	created := &Object{
 		ObjSubClass: object.SubClass(0x40000000),
 		NetCode:     0x89abcdef,
@@ -173,11 +173,11 @@ func TestSummonUnitNative5016C0PreservesCachedUpdatesAndReloadsPlayer(t *testing
 	if got := uint32(entryUpdate.StatusFlags); got != 0x12345681 {
 		t.Fatalf("entry status = %#x, want 0x12345681", got)
 	}
-	if entryUpdate.AIAction340 != summonUnitInvalidAction5016C0 {
-		t.Fatalf("entry action = %#x, want %#x", entryUpdate.AIAction340, summonUnitInvalidAction5016C0)
+	if entryUpdate.InitialAction != summonUnitInvalidAction5016C0 {
+		t.Fatalf("entry action = %#x, want %#x", entryUpdate.InitialAction, summonUnitInvalidAction5016C0)
 	}
-	if replacementUpdate.AIAction340 != 0xaaaaaaaa {
-		t.Fatalf("replacement update action = %#x", replacementUpdate.AIAction340)
+	if replacementUpdate.InitialAction != 0xaaaaaaaa {
+		t.Fatalf("replacement update action = %#x", replacementUpdate.InitialAction)
 	}
 	if got := uint32(created.ObjSubClass); got != 0x20000100 {
 		t.Fatalf("subclass = %#x, want callback-live migrate state", got)

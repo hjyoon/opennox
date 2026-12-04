@@ -69,14 +69,14 @@ func npcTailObject243(t *testing.T, mode string, dormant byte, flag8000, namedVo
 	if flag8000 {
 		obj.ObjFlags |= 0x8000
 	}
-	ud.Field0, ud.Field361 = 0xdeadface, 0xaabb0003|uint32(dormant)<<8
+	ud.CurrentPolygonID, ud.DefinitionLoadOptions = 0xdeadface, 0xaabb0003|uint32(dormant)<<8
 	if namedVoice {
 		ud.SoundSet122 = voice
 	}
 	if mode == "read" {
 		obj.ObjSubClass, obj.Experience, obj.PoisonLevel = 0x8200, 99, 9
 		health.Cur, health.Max = 99, 100
-		ud.Field0, ud.Field361 = 0xc0ffee00, 0xaabb0003|uint32(dormant+2)<<8
+		ud.CurrentPolygonID, ud.DefinitionLoadOptions = 0xc0ffee00, 0xaabb0003|uint32(dormant+2)<<8
 		ud.SoundSet122 = oldVoice
 	}
 	return obj
@@ -119,9 +119,9 @@ func checkNPCTailState243(t *testing.T, obj *server.Object, version int, mode st
 	if mode == "read" {
 		wantPoison = 9
 	}
-	if ud.Field0 != 0xdeadface || ud.Field361 != 0xaabb0003|uint32(dormant)<<8 ||
+	if ud.CurrentPolygonID != 0xdeadface || ud.DefinitionLoadOptions != 0xaabb0003|uint32(dormant)<<8 ||
 		obj.ObjSubClass != 0x8381 || obj.ObjFlags != wantFlags || obj.PoisonLevel != wantPoison {
-		t.Errorf("NPC state = %#x/%#x/%#x/%#x/%d", ud.Field0, ud.Field361, obj.ObjSubClass, obj.ObjFlags, obj.PoisonLevel)
+		t.Errorf("NPC state = %#x/%#x/%#x/%#x/%d", ud.CurrentPolygonID, ud.DefinitionLoadOptions, obj.ObjSubClass, obj.ObjFlags, obj.PoisonLevel)
 	}
 	voiceName := "nil"
 	if ud.SoundSet122 == voice {
@@ -132,7 +132,7 @@ func checkNPCTailState243(t *testing.T, obj *server.Object, version int, mode st
 	row, err := json.Marshal(map[string]any{
 		"test": t.Name(), "version": version, "mode": mode, "host": host, "dormant": dormant,
 		"flag8000": flag8000, "named_voice": namedVoice,
-		"health": [3]uint16{health.Cur, health.Field2, health.Max}, "field0": ud.Field0, "field361": ud.Field361,
+		"health": [3]uint16{health.Cur, health.Field2, health.Max}, "field0": ud.CurrentPolygonID, "field361": ud.DefinitionLoadOptions,
 		"experience_bits": math.Float32bits(obj.Experience), "subclass_after": uint32(obj.ObjSubClass),
 		"flags_after": uint32(obj.ObjFlags), "voice_after": voiceName, "poison": obj.PoisonLevel,
 	})

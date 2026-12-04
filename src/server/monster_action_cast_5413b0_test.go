@@ -10,10 +10,10 @@ import (
 
 func TestMonsterActionCast5413B0ObjectRecoilPreservesNativeTarget(t *testing.T) {
 	update := &MonsterUpdateData{
-		AIStackInd: 0,
-		Field120_1: 3,
-		Field330:   0.5,
-		MonsterDef: &MonsterDef{MissileAttackFrame216: 3},
+		AIStackInd:       0,
+		Field120_1:       3,
+		SpellAimAccuracy: 0.5,
+		MonsterDef:       &MonsterDef{MissileAttackFrame216: 3},
 	}
 	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), PosVec: types.Ptf(4, 5)}
 	target := &Object{PosVec: types.Ptf(50, 80), VelVec: types.Ptf(2, -3)}

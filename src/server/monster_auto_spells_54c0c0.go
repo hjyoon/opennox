@@ -17,12 +17,12 @@ const (
 )
 
 func setMonsterAutoSpellsInitialized54C0C0(update *MonsterUpdateData) {
-	update.Field509 = update.Field509&^0xff | 1
+	update.UseDefaultSpells = update.UseDefaultSpells&^0xff | 1
 }
 
 // monsterAutoSpells54C0C0 preserves the type-specific writes from
 // GAME.EXE 0054C0C0..0054C474 using the native MonsterUpdateData layout.
-// The original writes only the low byte of Field509 and returns a short whose
+// The original writes only the low byte of UseDefaultSpells and returns a short whose
 // incidental value differs between branches, so both details stay explicit.
 func monsterAutoSpells54C0C0(
 	typeInd uint16,
@@ -34,7 +34,7 @@ func monsterAutoSpells54C0C0(
 	ret := typeInd
 	switch kind {
 	case monsterAutoSpellsUrchinShaman54C0C0:
-		update.Field510 = 2
+		update.SpellPower = 2
 		update.SpellInversionFlags = 0x08000000
 		update.InversionCooldownMin = 0
 		update.InversionCooldownMax = fps >> 1
@@ -52,7 +52,7 @@ func monsterAutoSpells54C0C0(
 		update.RetreatSpellCooldownMax = 3 * fps
 		return ret
 	case monsterAutoSpellsWizard54C0C0:
-		update.Field510 = 3
+		update.SpellPower = 3
 		update.SpellCounterspellFlags = 0x08000000
 		update.SpellInversionFlags = 0x08000000
 		update.SpellInvisibilityFlags = 0x10000000
@@ -64,7 +64,7 @@ func monsterAutoSpells54C0C0(
 		update.SpellBlinkFlags = 0x80000000
 		ret = 0
 	case monsterAutoSpellsBeholder54C0C0:
-		update.Field510 = 3
+		update.SpellPower = 3
 		update.SpellLightningFlags = 0x40000000
 		if !quest {
 			update.SpellBlinkFlags = 0x80000000
@@ -73,7 +73,7 @@ func monsterAutoSpells54C0C0(
 			ret = 1
 		}
 	case monsterAutoSpellsLich54C0C0:
-		update.Field510 = 3
+		update.SpellPower = 3
 		update.SpellCounterspellFlags = 0x08000000
 		update.SpellInversionFlags = 0x08000000
 		update.SpellShockFlags = 0x10000000
@@ -85,7 +85,7 @@ func monsterAutoSpells54C0C0(
 		update.SpellLightningFlags = 0x40000000
 		ret = 0
 	case monsterAutoSpellsLichLord54C0C0:
-		update.Field510 = 3
+		update.SpellPower = 3
 		update.SpellCounterspellFlags = 0x08000000
 		update.SpellInversionFlags = 0x08000000
 		update.SpellShockFlags = 0x10000000
@@ -97,7 +97,7 @@ func monsterAutoSpells54C0C0(
 		update.RelatedSpellCooldownMax = 5 * fps
 		return ret
 	case monsterAutoSpellsDemon54C0C0:
-		update.Field510 = 3
+		update.SpellPower = 3
 		update.SpellCounterspellFlags = 0x08000000
 		update.SpellStunFlags = 0x20000000
 		update.SpellFireballFlags = 0x40000000
@@ -105,7 +105,7 @@ func monsterAutoSpells54C0C0(
 		update.SpellInvisibilityFlags = 0x80000000
 		ret = 0
 	case monsterAutoSpellsWizardGreen54C0C0:
-		update.Field510 = 3
+		update.SpellPower = 3
 		update.SpellInversionFlags = 0x08000000
 		update.SpellConfuseFlags = 0x20000000
 		update.SpellPixieSwarmFlags = 0x40000000
@@ -114,7 +114,7 @@ func monsterAutoSpells54C0C0(
 		update.SpellBlinkFlags = 0x80000000
 		ret = 0
 	case monsterAutoSpellsWillOWisp54C0C0:
-		update.Field510 = 3
+		update.SpellPower = 3
 		update.SpellChainLightningFlags = 0x40000000
 	}
 	setMonsterAutoSpellsInitialized54C0C0(update)

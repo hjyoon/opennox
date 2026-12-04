@@ -69,7 +69,7 @@ func playerSpellPowerNative4FE7B0(
 			return int32(player.SpellLvl[spellID])
 		},
 		loadMonsterPower: func(update unsafe.Pointer) int32 {
-			return int32((*MonsterUpdateData)(update).Field510)
+			return int32((*MonsterUpdateData)(update).SpellPower)
 		},
 	})
 }

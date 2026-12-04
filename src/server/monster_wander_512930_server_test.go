@@ -30,7 +30,7 @@ func monsterWanderNativeFixture512930(t *testing.T) (*Server, *Object, *MonsterU
 		Action: uint32(ai.ACTION_WAIT),
 		Args:   [4]uintptr{1, 2, 3, 4},
 	}
-	update.Field333 = 0xdeadbea5
+	update.RoamFlags = 0xdeadbea5
 	unit := &Object{
 		ObjClass:     object.ClassMonster,
 		UpdateData:   unsafe.Pointer(update),
@@ -68,8 +68,8 @@ func TestMonsterWanderNative512930BuildsExactActionStack(t *testing.T) {
 	if roam.Args != [4]uintptr{0, 0, 0xa5, 0} || roam.Field5 != 0 {
 		t.Fatalf("ROAM payload = %#v/%d, want [0 0 0xa5 0]/0", roam.Args, roam.Field5)
 	}
-	if update.Field333 != 0xdeadbea5 {
-		t.Fatalf("Field333 = %#08x, want unchanged 0xdeadbea5", update.Field333)
+	if update.RoamFlags != 0xdeadbea5 {
+		t.Fatalf("Field333 = %#08x, want unchanged 0xdeadbea5", update.RoamFlags)
 	}
 	if !s.AI.StackChanged {
 		t.Fatal("native action-stack callbacks did not mark the stack changed")
@@ -174,7 +174,7 @@ func TestMonsterWanderNativeLayout512930(t *testing.T) {
 		{"MonsterUpdateData size", unsafe.Sizeof(MonsterUpdateData{}), wantMonsterSize},
 		{"MonsterUpdateData.AIStackInd", unsafe.Offsetof(MonsterUpdateData{}.AIStackInd), wantAIStackInd},
 		{"MonsterUpdateData.AIStack", unsafe.Offsetof(MonsterUpdateData{}.AIStack), wantAIStack},
-		{"MonsterUpdateData.Field333", unsafe.Offsetof(MonsterUpdateData{}.Field333), wantField333},
+		{"MonsterUpdateData.Field333", unsafe.Offsetof(MonsterUpdateData{}.RoamFlags), wantField333},
 		{"AIStackItem size", unsafe.Sizeof(AIStackItem{}), wantActionSize},
 		{"AIStackItem.Args", unsafe.Offsetof(AIStackItem{}.Args), wantActionArgs},
 		{"AIStackItem.Args[2]", unsafe.Offsetof(AIStackItem{}.Args) + 2*unsafe.Sizeof(uintptr(0)), wantActionArgs + 2*unsafe.Sizeof(uintptr(0))},

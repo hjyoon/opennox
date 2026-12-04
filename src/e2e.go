@@ -866,7 +866,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 			id, _ := noxServer.S().NoxScriptVM.GetGlobal(index)
 			actor := noxServer.S().ObjectByScriptID4ECF10(int32(id))
 			if actor == nil || actor.UpdateData == nil || actor.HealthData == nil ||
-				actor.UpdateDataMonster().Field361&0xff00 == 0 || actor.HealthData.Max != 0 || actor.HealthData.Cur != 0 {
+				actor.UpdateDataMonster().DefinitionLoadOptions&0xff00 == 0 || actor.HealthData.Max != 0 || actor.HealthData.Cur != 0 {
 				e2eError(fmt.Errorf("Con02A setpiece actor %d was not loaded with its original dormant health: %v", index, actor))
 				return
 			}
@@ -1129,7 +1129,7 @@ func (sc *e2eScenario) RunCon02aCharmWolfSetpiece(name string) {
 			return
 		}
 		pepperWireCode = uint16(wireCode)
-		pepperDormant = pepper.UpdateDataMonster().Field361&0xff00 != 0
+		pepperDormant = pepper.UpdateDataMonster().DefinitionLoadOptions&0xff00 != 0
 		health, maximum := pepper.Health()
 		if pepperDormant && (health != 0 || maximum != 0) ||
 			!pepperDormant && (health <= 0 || maximum <= 0) ||

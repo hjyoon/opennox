@@ -132,15 +132,15 @@ func npcXferTail52ADE0(cf *cryptfile.CryptFile, obj *server.Object, version int)
 	ud := obj.UpdateDataMonster()
 	var err error
 
-	field361High := byte(ud.Field361 >> 8)
+	dormantByte := byte(ud.DefinitionLoadOptions >> 8)
 	if version >= 42 {
-		if field361High, err = monsterRWU8(cf, field361High); err != nil {
+		if dormantByte, err = monsterRWU8(cf, dormantByte); err != nil {
 			return fmt.Errorf("field361 high byte: %w", err)
 		}
-		ud.Field361 = ud.Field361&0xffff00ff | uint32(field361High)<<8
+		ud.DefinitionLoadOptions = ud.DefinitionLoadOptions&0xffff00ff | uint32(dormantByte)<<8
 	}
 	if version >= 44 {
-		if ud.Field0, err = monsterRWU32(cf, ud.Field0); err != nil {
+		if ud.CurrentPolygonID, err = monsterRWU32(cf, ud.CurrentPolygonID); err != nil {
 			return fmt.Errorf("field0: %w", err)
 		}
 	}
@@ -202,7 +202,7 @@ func npcXferTail52ADE0(cf *cryptfile.CryptFile, obj *server.Object, version int)
 	if poison != 0 {
 		setSomePoisonDataCall4EEA90(obj, int32(poison))
 	}
-	if field361High != 0 && noxflags.HasGame(noxflags.GameHost) {
+	if dormantByte != 0 && noxflags.HasGame(noxflags.GameHost) {
 		npcApplyDormantHealth52ADE0(obj.HealthData)
 	}
 	if uint32(obj.ObjFlags)&0x8000 != 0 {

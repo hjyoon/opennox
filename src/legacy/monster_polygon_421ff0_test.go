@@ -16,7 +16,7 @@ type monsterPolygonCallback421FF0 struct {
 }
 
 func monsterPolygonTestUnit421FF0(current uint32) *server.Object {
-	update := &server.MonsterUpdateData{Field0: current}
+	update := &server.MonsterUpdateData{CurrentPolygonID: current}
 	return &server.Object{
 		ObjClass:   object.ClassMonster,
 		UpdateData: unsafe.Pointer(update),
@@ -40,7 +40,7 @@ func TestMonsterPolygonEnterNative421FF0Initial(t *testing.T) {
 			callbacks = append(callbacks, monsterPolygonCallback421FF0{polygon: p, word: word, event: event})
 		},
 	})
-	if got := unit.UpdateDataMonster().Field0; got != 7 {
+	if got := unit.UpdateDataMonster().CurrentPolygonID; got != 7 {
 		t.Fatalf("polygon = %d, want 7", got)
 	}
 	if len(callbacks) != 0 {
@@ -69,7 +69,7 @@ func TestMonsterPolygonEnterNative421FF0Transition(t *testing.T) {
 			callbacks = append(callbacks, monsterPolygonCallback421FF0{polygon: p, word: word, event: event})
 		},
 	})
-	if got := unit.UpdateDataMonster().Field0; got != 3 {
+	if got := unit.UpdateDataMonster().CurrentPolygonID; got != 3 {
 		t.Fatalf("polygon = %d, want 3", got)
 	}
 	want := []monsterPolygonCallback421FF0{
@@ -100,7 +100,7 @@ func TestMonsterPolygonEnterNative421FF0Exit(t *testing.T) {
 			callbacks = append(callbacks, monsterPolygonCallback421FF0{polygon: p, word: word, event: event})
 		},
 	})
-	if got := unit.UpdateDataMonster().Field0; got != 0 {
+	if got := unit.UpdateDataMonster().CurrentPolygonID; got != 0 {
 		t.Fatalf("polygon = %d, want 0", got)
 	}
 	want := monsterPolygonCallback421FF0{polygon: old, word: 30, event: server.NoxEventPolygonEnterXXX}

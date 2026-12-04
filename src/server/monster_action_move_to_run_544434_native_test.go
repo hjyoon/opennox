@@ -91,7 +91,7 @@ func TestMonsterActionMoveToRun544434NativeOriginalBands(t *testing.T) {
 						if flags&4 != 0 {
 							status |= object.MonStatusNeverRun
 						}
-						*update = MonsterUpdateData{Field329: math.Float32frombits(tc.rangeWord), StatusFlags: status, AIStackInd: int8(conditions + 1), HeardSoundID: 91, HeardSoundFrame: 92, CurrentEnemy: owner}
+						*update = MonsterUpdateData{FollowRange: math.Float32frombits(tc.rangeWord), StatusFlags: status, AIStackInd: int8(conditions + 1), HeardSoundID: 91, HeardSoundFrame: 92, CurrentEnemy: owner}
 						update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_ESCORT), Args: [4]uintptr{uintptr(unsafe.Pointer(owner)), 0x12345678, 0x89abcdef, 0xff800001}, Field5: 0xfedcba98}
 						for i := 1; i <= conditions; i++ {
 							update.AIStack[i].Action = uint32(ai.DEPENDENCY_TIME)

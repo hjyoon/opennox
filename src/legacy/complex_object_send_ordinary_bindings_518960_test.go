@@ -175,7 +175,7 @@ func TestComplexObjectSendOrdinaryBindings518960(t *testing.T) {
 					}
 					item := (*server.AIStackItem)(unsafe.Add(unsafe.Pointer(&d.AIStack[0]), int(s.Head)*int(unsafe.Sizeof(d.AIStack[0]))))
 					item.Action = s.Action
-					d.HealthGraph103[n.Player] = n.PreviousHP
+					d.HealthSamples[n.Player] = n.PreviousHP
 					srv.SetFrame(n.Frame)
 					srv.Rand.Logic.Reset(int(n.RNG))
 					beforeU := animationSnapshot533790(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
@@ -224,7 +224,7 @@ func TestComplexObjectSendOrdinaryBindings518960(t *testing.T) {
 						if uint32(got) != mode.Row.Output.Return {
 							t.Errorf("sender return=%#x original=%#x", uint32(got), mode.Row.Output.Return)
 						}
-						binary.LittleEndian.PutUint16(beforeD[unsafe.Offsetof(update.Value)+unsafe.Offsetof(d.HealthGraph103)+uintptr(2*n.Player):], mode.Row.Output.Previous)
+						binary.LittleEndian.PutUint16(beforeD[unsafe.Offsetof(update.Value)+unsafe.Offsetof(d.HealthSamples)+uintptr(2*n.Player):], mode.Row.Output.Previous)
 					}
 					if uint32(srv.Rand.Logic.Index()) != mode.Row.Output.RNG {
 						t.Errorf("RNG=%d original=%d", srv.Rand.Logic.Index(), mode.Row.Output.RNG)

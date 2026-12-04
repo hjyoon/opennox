@@ -17,7 +17,7 @@ func TestScriptMoveNative5123C0BuildsMonsterStackWithNativeWaypoint(t *testing.T
 	update := new(MonsterUpdateData)
 	update.AIStackInd = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT)}
-	update.Field333 = 0xdeadbea5
+	update.RoamFlags = 0xdeadbea5
 	unit := &Object{
 		ObjClass:     object.ClassMonster,
 		UpdateData:   unsafe.Pointer(update),
@@ -72,8 +72,8 @@ func TestScriptMoveNative5123C0BuildsMonsterStackWithNativeWaypoint(t *testing.T
 	if move.Args != [4]uintptr{uintptr(math.Float32bits(1.5)), uintptr(math.Float32bits(-2.25)), 0, 0} {
 		t.Fatalf("FAR_MOVE_TO args = %#v", move.Args)
 	}
-	if update.Field333 != 0xdeadbea5 {
-		t.Fatalf("Field333 = %#08x, want unchanged 0xdeadbea5", update.Field333)
+	if update.RoamFlags != 0xdeadbea5 {
+		t.Fatalf("Field333 = %#08x, want unchanged 0xdeadbea5", update.RoamFlags)
 	}
 	if !s.AI.StackChanged {
 		t.Fatal("action-stack callbacks did not mark the stack changed")
@@ -244,7 +244,7 @@ func TestScriptMoveNativeLayout5123C0(t *testing.T) {
 		{"Waypoint.Index", unsafe.Offsetof(Waypoint{}.Index), 0},
 		{"Waypoint.PosVec", unsafe.Offsetof(Waypoint{}.PosVec), 8},
 		{"Waypoint.PointsCnt", unsafe.Offsetof(Waypoint{}.PointsCnt), wantWaypointPoints},
-		{"MonsterUpdateData.Field333", unsafe.Offsetof(MonsterUpdateData{}.Field333), map[bool]uintptr{false: 1332, true: 2072}[unsafe.Sizeof(uintptr(0)) == 8]},
+		{"MonsterUpdateData.Field333", unsafe.Offsetof(MonsterUpdateData{}.RoamFlags), map[bool]uintptr{false: 1332, true: 2072}[unsafe.Sizeof(uintptr(0)) == 8]},
 		{"MoverUpdateData.Field_0", unsafe.Offsetof(MoverUpdateData{}.Field_0), 0},
 		{"MoverUpdateData.Field_2", unsafe.Offsetof(MoverUpdateData{}.Field_2), 8},
 		{"MoverUpdateData.Field_8", unsafe.Offsetof(MoverUpdateData{}.Field_8), 32},

@@ -97,7 +97,7 @@ func TestE2EMeteorShowerObserverDoesNotSupplyResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	fields := map[string]bool{"Cur": true, "Buffs": true, "Field120_1": true, "Field120_2": true, "Field120_3": true,
-		"Field330": true, "Damage": true, "ObjOwner": true, "UpdateData": true, "ZVal": true, "Field27": true, "VerticalSpeed": true,
+		"SpellAimAccuracy": true, "Damage": true, "ObjOwner": true, "UpdateData": true, "ZVal": true, "Field27": true, "VerticalSpeed": true,
 		"Field29": true, "BounceScaleBits": true, "XStatusFlags": true, "ObjFlags": true, "DamageSource": true, "Field131": true, "DamageType": true,
 		"Field32": true, "Field34": true, "NetCode": true, "ScriptIDVal": true}
 	calls := map[string]bool{"CastMeteorShower52D8A0": true, "CastMeteorShower_52D8A0": true,

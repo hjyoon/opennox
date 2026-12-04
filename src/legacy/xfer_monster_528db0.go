@@ -291,10 +291,10 @@ func monsterXferDefinitionCommon528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 		return nil
 	}
 	var err error
-	if b, e := monsterRWU8(cf, byte(ud.Field333)); e != nil {
+	if b, e := monsterRWU8(cf, byte(ud.RoamFlags)); e != nil {
 		return fmt.Errorf("field333: %w", e)
 	} else {
-		ud.Field333 = ud.Field333&0xffffff00 | uint32(b)
+		ud.RoamFlags = ud.RoamFlags&0xffffff00 | uint32(b)
 	}
 	var status uint32
 	if version >= wideStatusVersion {
@@ -312,7 +312,7 @@ func monsterXferDefinitionCommon528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 		name string
 		p    *float32
 	}{
-		{"field338", &ud.Field338},
+		{"field338", &ud.InitialHealthScale},
 		{"retreat", &ud.RetreatLevel},
 		{"resume", &ud.ResumeLevel},
 		{"sight", &ud.SightRange},
@@ -343,7 +343,7 @@ func monsterXferDefinitionCommon528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 	}
 	ud.Aggression2 = ud.Aggression
 	if version < actionNameVersion {
-		if ud.AIAction340, err = monsterRWU32(cf, ud.AIAction340); err != nil {
+		if ud.InitialAction, err = monsterRWU32(cf, ud.InitialAction); err != nil {
 			return fmt.Errorf("legacy AI action: %w", err)
 		}
 	}
@@ -387,7 +387,7 @@ func monsterXferDefinitionCommon528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 		}
 	}
 	if version >= timingVersion {
-		if ud.Field329, err = monsterRWF32(cf, ud.Field329); err != nil {
+		if ud.FollowRange, err = monsterRWF32(cf, ud.FollowRange); err != nil {
 			return fmt.Errorf("field329: %w", err)
 		}
 	}
@@ -399,14 +399,14 @@ func monsterXferDefinitionCommon528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 	if version >= actionNameVersion {
 		actionName := ""
 		if !cf.ReadOnly() {
-			actionName = monsterSelectedActionNameNative5345B0(ud.AIAction340)
+			actionName = monsterSelectedActionNameNative5345B0(ud.InitialAction)
 		}
 		actionName, err = monsterRWString8(cf, actionName)
 		if err != nil {
 			return fmt.Errorf("AI action: %w", err)
 		}
 		if cf.ReadOnly() {
-			ud.AIAction340 = uint32(monsterActionByName528DB0(actionName, 39, ai.ACTION_INVALID))
+			ud.InitialAction = uint32(monsterActionByName528DB0(actionName, 39, ai.ACTION_INVALID))
 		}
 	}
 	return nil
@@ -486,20 +486,20 @@ func monsterXferDefinitionSpells528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 
 func monsterXferDefinitionTimings528DB0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, version int, npc bool) error {
 	var err error
-	if ud.Field510, err = monsterRWU32(cf, ud.Field510); err != nil {
+	if ud.SpellPower, err = monsterRWU32(cf, ud.SpellPower); err != nil {
 		return fmt.Errorf("field510: %w", err)
 	}
 	if npc {
-		field331, e := monsterRWU8(cf, byte(ud.Field331))
+		npcStrength, e := monsterRWU8(cf, byte(ud.NPCStrength))
 		if e != nil {
 			return fmt.Errorf("field331: %w", e)
 		}
-		ud.Field331 = ud.Field331&0xffffff00 | uint32(field331)
-		if ud.Field332, err = monsterRWF32(cf, ud.Field332); err != nil {
+		ud.NPCStrength = ud.NPCStrength&0xffffff00 | uint32(npcStrength)
+		if ud.NPCSpeedSetting, err = monsterRWF32(cf, ud.NPCSpeedSetting); err != nil {
 			return fmt.Errorf("field332: %w", err)
 		}
 	}
-	if ud.Field330, err = monsterRWF32(cf, ud.Field330); err != nil {
+	if ud.SpellAimAccuracy, err = monsterRWF32(cf, ud.SpellAimAccuracy); err != nil {
 		return fmt.Errorf("field330: %w", err)
 	}
 	if version < 42 {
@@ -508,7 +508,7 @@ func monsterXferDefinitionTimings528DB0(cf *cryptfile.CryptFile, ud *server.Mons
 			return fmt.Errorf("legacy monster availability: %w", e)
 		}
 		if enabled == 0 {
-			ud.Field361 = ud.Field361&0xffff00ff | 0x100
+			ud.DefinitionLoadOptions = ud.DefinitionLoadOptions&0xffff00ff | 0x100
 		}
 	}
 	spellIDs := []*uint32{&ud.BomberGlyphSpell1, &ud.BomberGlyphSpell2, &ud.BomberGlyphSpell3}
@@ -538,12 +538,12 @@ func monsterXferDefinitionTimings528DB0(cf *cryptfile.CryptFile, ud *server.Mons
 func monsterXferTail528DB0(cf *cryptfile.CryptFile, obj *server.Object, version int) error {
 	ud := obj.UpdateDataMonster()
 	var err error
-	field361High := byte(ud.Field361 >> 8)
+	dormantByte := byte(ud.DefinitionLoadOptions >> 8)
 	if version >= 42 {
-		if field361High, err = monsterRWU8(cf, field361High); err != nil {
+		if dormantByte, err = monsterRWU8(cf, dormantByte); err != nil {
 			return fmt.Errorf("field361 high byte: %w", err)
 		}
-		ud.Field361 = ud.Field361&0xffff00ff | uint32(field361High)<<8
+		ud.DefinitionLoadOptions = ud.DefinitionLoadOptions&0xffff00ff | uint32(dormantByte)<<8
 	}
 	if version >= 43 && obj.MonsterClass().Has(object.MonsterShopkeeper) {
 		if err := monsterXferShop528DB0(cf, obj, version); err != nil {
@@ -551,7 +551,7 @@ func monsterXferTail528DB0(cf *cryptfile.CryptFile, obj *server.Object, version 
 		}
 	}
 	if version >= 44 {
-		if ud.Field0, err = monsterRWU32(cf, ud.Field0); err != nil {
+		if ud.CurrentPolygonID, err = monsterRWU32(cf, ud.CurrentPolygonID); err != nil {
 			return fmt.Errorf("field0: %w", err)
 		}
 	}
@@ -575,10 +575,10 @@ func monsterXferTail528DB0(cf *cryptfile.CryptFile, obj *server.Object, version 
 			name string
 			p    *uint32
 		}{
-			{"field337", &ud.Field337},
-			{"field335", &ud.Field335},
-			{"field361", &ud.Field361},
-			{"field509", &ud.Field509},
+			{"field337", &ud.UseDefaultResumeLevel},
+			{"field335", &ud.UseDefaultRetreatLevel},
+			{"field361", &ud.DefinitionLoadOptions},
+			{"field509", &ud.UseDefaultSpells},
 		} {
 			b, e := monsterRWU8(cf, byte(*it.p))
 			if e != nil {
@@ -621,7 +621,7 @@ func monsterXferTail528DB0(cf *cryptfile.CryptFile, obj *server.Object, version 
 	if !cf.ReadOnly() {
 		return nil
 	}
-	if field361High != 0 && noxflags.HasGame(noxflags.GameHost) {
+	if dormantByte != 0 && noxflags.HasGame(noxflags.GameHost) {
 		// GAME.EXE 00529A3D and 00529A49 clear health offsets 4 and 0:
 		// Max and Cur, not the previous-health word at offset 2. Leaving
 		// Max nonzero makes invulnerable female NPCs retreat and eat food.

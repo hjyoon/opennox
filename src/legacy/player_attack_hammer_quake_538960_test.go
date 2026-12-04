@@ -55,7 +55,7 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 	unit.Shape.Circle.R = 5
 	unit.Shape.Circle.R2 = 25
 	update := &server.MonsterUpdateData{
-		Field331: 37, SpellSummonZombieFlags: 0x55667701,
+		NPCStrength: 37, SpellSummonZombieFlags: 0x55667701,
 		WeaponEquipFlags: 0x4000, Field516: 0xf6b88ee0, Field517: 0x99aabbcc,
 	}
 	weapon := &server.Object{
@@ -126,7 +126,7 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 		{"magnitude twenty", 200, [5]int{20, 14, 0, -1, -1}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			update.Field331, update.SpellSummonZombieFlags = tc.strength, 0x55667701
+			update.NPCStrength, update.SpellSummonZombieFlags = tc.strength, 0x55667701
 			update.Field120_1 = 1
 			if got := playerAttackNativeEntry538960(unit); got != 1 {
 				t.Fatalf("NPC hammer attack = %d, want active middle frame", got)
@@ -216,7 +216,7 @@ func TestPlayerAttackExport538960WarHammerRoundsAllStrengthBytes(t *testing.T) {
 	playerUpdate.Player, player.PlayerUnit = player, playerUnit
 	player.ViewCenterPos = unit.PosVec
 	for strength := 0; strength <= math.MaxUint8; strength++ {
-		update.Field331, update.SpellSummonZombieFlags = uint32(strength), 0x55667701
+		update.NPCStrength, update.SpellSummonZombieFlags = uint32(strength), 0x55667701
 		update.Field120_1 = 1
 		if got := playerAttackNativeEntry538960(unit); got != 1 {
 			t.Fatalf("strength %d attack = %d, want active middle frame", strength, got)

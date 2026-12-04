@@ -12,10 +12,10 @@ func ComplexObjectSendNative518960(player int32, unit *Object, report int32, run
 			update := (*MonsterUpdateData)(unit.UpdateData)
 			if frame-last > 2 {
 				current := health.Cur
-				previous := update.HealthGraph103[player]
+				previous := update.HealthSamples[player]
 				if current != previous {
 					runtime.ReportHealth(player, uint16(unit.NetCode), int16(current-previous))
-					update.HealthGraph103[player] = unit.HealthData.Cur
+					update.HealthSamples[player] = unit.HealthData.Cur
 				}
 			}
 		}

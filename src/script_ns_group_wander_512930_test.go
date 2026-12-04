@@ -57,7 +57,7 @@ func scriptNSGroupWanderFixtureNew512930(t *testing.T, flag uint32, initial ai.A
 		unit.Extent = 0xe1234500 + uint32(i)
 		unit.UpdateData = unsafe.Pointer(update)
 		*update = server.MonsterUpdateData{
-			AIStackInd: 0, Field333: flag, MoveProgressFrame: 51, Field137: 93,
+			AIStackInd: 0, RoamFlags: flag, MoveProgressFrame: 51, Field137: 93,
 			Aggression: .01, RetreatLevel: .98, ResumeLevel: 1,
 			DetailedPathCount: 17, DetailedPathIndex: 18, WaypointCount: 19, WaypointIndex: 20,
 			Field120_1: 21, Field120_2: 22, Field120_3: 23,

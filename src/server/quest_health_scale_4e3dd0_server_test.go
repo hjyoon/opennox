@@ -60,7 +60,7 @@ func TestQuestHealthScale4E3DD0NativeFieldsAndScalarCache(t *testing.T) {
 		HealthScale: func() float64 { return float64(factor) },
 		SetHP:       func(obj *Object, value uint16) int32 { writes++; obj.HealthData.Cur = value; return 0 },
 	}
-	wantReturn := uint16(uintptr(unsafe.Pointer(&update.HealthGraph103[0])) + unsafe.Sizeof(update.HealthGraph103))
+	wantReturn := uint16(uintptr(unsafe.Pointer(&update.HealthSamples[0])) + unsafe.Sizeof(update.HealthSamples))
 	if got := srv.QuestHealthScale4E3DD0(r); uint16(got) != wantReturn {
 		t.Fatalf("return=%04x want=%04x", uint16(got), wantReturn)
 	}
@@ -70,7 +70,7 @@ func TestQuestHealthScale4E3DD0NativeFieldsAndScalarCache(t *testing.T) {
 	if genHP.Cur != 2 || genHP.Max != 8 || monsterHP.Cur != 8 || monsterHP.Max != 8 || genHP.Field2 != 0x1234 || monsterHP.Field2 != 0xabcd {
 		t.Fatalf("native hp=%+v/%+v", genHP, monsterHP)
 	}
-	for i, value := range update.HealthGraph103 {
+	for i, value := range update.HealthSamples {
 		if value != 8 {
 			t.Fatalf("history[%d]=%d", i, value)
 		}

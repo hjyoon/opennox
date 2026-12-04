@@ -67,7 +67,7 @@ func TestGame5PublicCreateEntriesKeepNativeOwners(t *testing.T) {
 				pointerResult = true
 			case 5:
 				obj.ObjClass = object.ClassMonster
-				at := 32 + unsafe.Offsetof(server.MonsterUpdateData{}.Field509)
+				at := 32 + unsafe.Offsetof(server.MonsterUpdateData{}.UseDefaultSpells)
 				want[at] = 1
 			}
 			identity := game5ObjectIdentity(obj)

@@ -59,7 +59,7 @@ func TestScriptMoveNative5123C0ReusedObjectTargetFullWidth(t *testing.T) {
 					unitBefore, targetBefore, waypointBefore := *unit, *target, *waypoint
 					for cycle := 0; cycle < 64; cycle++ {
 						update.AIStackInd = 0
-						update.Field333 = 0xdeadbea5
+						update.RoamFlags = 0xdeadbea5
 						update.CurrentEnemy, update.PreferredEnemy = target, target
 						for i := range update.AIStack {
 							update.AIStack[i] = AIStackItem{
@@ -100,7 +100,7 @@ func TestScriptMoveNative5123C0ReusedObjectTargetFullWidth(t *testing.T) {
 						if got := s.MonsterActionRefresh50A910(unit); got != 0 || update.AIStack != want {
 							t.Fatalf("cycle %d: production refresh = %d or modified a targetless move", cycle, got)
 						}
-						if update.CurrentEnemy != target || update.PreferredEnemy != target || update.Field333 != 0xdeadbea5 || !s.AI.StackChanged {
+						if update.CurrentEnemy != target || update.PreferredEnemy != target || update.RoamFlags != 0xdeadbea5 || !s.AI.StackChanged {
 							t.Fatal("move/refresh damaged native enemy, roam flags, or stack-change state")
 						}
 						if *unit != unitBefore || *target != targetBefore || *waypoint != waypointBefore {

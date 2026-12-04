@@ -382,7 +382,7 @@ func (f *senderFixture518960) prepare(row *senderRow518960, phaseB bool) {
 		if i == 1 {
 			d.Field120_1, d.Field523_2 = n.OtherSprite, n.OtherNPC
 		}
-		d.HealthGraph103[n.Player] = n.PreviousHP
+		d.HealthSamples[n.Player] = n.PreviousHP
 		item := (*server.AIStackItem)(unsafe.Add(unsafe.Pointer(&d.AIStack[0]), int(f.selector.Input.Head)*int(unsafe.Sizeof(d.AIStack[0]))))
 		item.Action = f.selector.Input.Action
 	}
@@ -498,7 +498,7 @@ func (f *senderFixture518960) check(control bool) {
 			f.t.Error("declared mutation order or occurrence differs")
 		}
 		if !f.phaseB {
-			animationPatchValue533790(f.t, f.before, f.b.regions, &f.b.updates[0].Value.HealthGraph103[f.network.Player], o.Previous)
+			animationPatchValue533790(f.t, f.before, f.b.regions, &f.b.updates[0].Value.HealthSamples[f.network.Player], o.Previous)
 		}
 		expectedCaches := f.selector.Input.Caches
 		if f.phaseB {

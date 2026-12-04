@@ -146,7 +146,7 @@ func TestPlayerAttackExport538960RestoresNPCWandUseWithNativePointers(t *testing
 		NewPos:      types.Ptf(512, 768),
 	}
 	update := &server.MonsterUpdateData{
-		Field331:               37,
+		NPCStrength:            37,
 		SpellSummonZombieFlags: 0xaabbcc00,
 		WeaponEquipFlags:       uint32(object.WeaponStaffFireball),
 		Field516:               0xec213490,
@@ -251,7 +251,7 @@ func TestPlayerAttackExport538960RestoresNPCExhaustedWandDequipWithNativePointer
 		NewPos:      types.Ptf(640, 480),
 	}
 	update := &server.MonsterUpdateData{
-		Field331:               37,
+		NPCStrength:            37,
 		SpellSummonZombieFlags: 0x55667700,
 		WeaponEquipFlags:       uint32(object.WeaponStaffSulphorousFlare),
 		Field516:               0xec213490,
@@ -356,7 +356,7 @@ func TestPlayerAttackExport538960RestoresNPCStaffHitWithNativePointers(t *testin
 	unit.Shape.Circle.R = 5
 	unit.Shape.Circle.R2 = 25
 	update := &server.MonsterUpdateData{
-		Field331:               37,
+		NPCStrength:            37,
 		SpellSummonZombieFlags: 0x55667701,
 		Field120_1:             1,
 		WeaponEquipFlags:       uint32(object.WeaponStaff),

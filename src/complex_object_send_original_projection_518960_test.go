@@ -226,7 +226,7 @@ func TestComplexObjectPacketExistingGoProjection518960(t *testing.T) {
 			}
 			item := (*server.AIStackItem)(unsafe.Add(unsafe.Pointer(&update.AIStack[0]), int(c.Head)*int(unsafe.Sizeof(update.AIStack[0]))))
 			item.Action = c.Action
-			update.HealthGraph103[n.Player] = n.PreviousHP
+			update.HealthSamples[n.Player] = n.PreviousHP
 			srv.SetFrame(n.Frame)
 			srv.Rand.Logic.Reset(int(n.RNG))
 			snapshot := func(ptr unsafe.Pointer, n uintptr) []byte {

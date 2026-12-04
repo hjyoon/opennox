@@ -68,7 +68,7 @@ func monsterRetreatToMasterCore5456D0(unit *Object, push func(ai.ActionType) *AI
 	owner = unit.ObjOwner
 	dx := monsterMoveToRunAddChop53_544434(float64(unit.PosVec.X), -float64(owner.PosVec.X))
 	dy := monsterMoveToRunAddChop53_544434(float64(unit.PosVec.Y), -float64(owner.PosVec.Y))
-	radius := monsterMoveToRunAddChop53_544434(float64(update.Field329), 30)
+	radius := monsterMoveToRunAddChop53_544434(float64(update.FollowRange), 30)
 	ySquared := monsterMoveToRunSquareChop53_544434(dy)
 	xSquared := monsterMoveToRunSquareChop53_544434(dx)
 	distance := monsterMoveToRunAddChop53_544434(ySquared, xSquared)
@@ -77,7 +77,7 @@ func monsterRetreatToMasterCore5456D0(unit *Object, push func(ai.ActionType) *AI
 		if dependency := push(ai.DEPENDENCY_OBJECT_FARTHER_THAN); dependency != nil {
 			// Push may invoke Cancel. The range remains entry-cached, but
 			// the owner is live; 00545745..00545754 writes no Args[1].
-			dependency.Args[0] = uintptr(math.Float32bits(update.Field329))
+			dependency.Args[0] = uintptr(math.Float32bits(update.FollowRange))
 			dependency.Args[2] = uintptr(unit.ObjOwner.CObj())
 		}
 		if move := push(ai.ACTION_MOVE_TO); move != nil {

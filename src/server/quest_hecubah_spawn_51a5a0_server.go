@@ -20,7 +20,7 @@ func (s *Server) questHecubahSpawnNativeHooks51A5A0(position *types.Pointf, r Qu
 		case 388:
 			update.SpellDeathRayFlags = value
 		case 330:
-			update.Field330 = math.Float32frombits(value)
+			update.SpellAimAccuracy = math.Float32frombits(value)
 		default:
 			storeAI(update, field, value)
 		}

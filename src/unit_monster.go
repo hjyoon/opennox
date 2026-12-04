@@ -28,25 +28,25 @@ func nox_xxx_monsterCreateFn_54C480(u *server.Object) {
 		u.SpeedBase = float32(speed)
 		u.SpeedCur = float32(speed)
 		ud.RetreatLevel = def.RetreatRatio80
-		ud.Field335 = 1
+		ud.UseDefaultRetreatLevel = 1
 		ud.ResumeLevel = def.ResumeRatio84
-		ud.Field337 = 1
+		ud.UseDefaultResumeLevel = 1
 		ud.StatusFlags = def.StatusFlags92
-		ud.Field361 = 1
+		ud.DefinitionLoadOptions = 1
 		ud.FleeRange = def.FleeRange88
 	}
 	ud.AIStackInd = 0
 	ud.AIStack[0].Action = uint32(ai.ACTION_IDLE)
-	ud.AIAction340 = 0
+	ud.InitialAction = 0
 	ud.Aggression = 0.5
 	ud.Aggression2 = 0.5
-	ud.Field330 = 0.5
-	ud.Field332 = 0.5
+	ud.SpellAimAccuracy = 0.5
+	ud.NPCSpeedSetting = 0.5
 	ud.SightRange = 150.0
-	ud.Field329 = 30.0
-	ud.Field333 = math.MaxUint8
-	ud.Field331 = 30
-	ud.Field338 = 1.0
+	ud.FollowRange = 30.0
+	ud.RoamFlags = math.MaxUint8
+	ud.NPCStrength = 30
+	ud.InitialHealthScale = 1.0
 
 	ud.ScriptLookingForEnemy = server.ScriptCallback{Func: -1}
 	ud.ScriptEnemySighted = server.ScriptCallback{Func: -1}
@@ -60,7 +60,7 @@ func nox_xxx_monsterCreateFn_54C480(u *server.Object) {
 	ud.ScriptLostEnemy = server.ScriptCallback{Func: -1}
 
 	fps := s.TickRate()
-	ud.Field510 = 1
+	ud.SpellPower = 1
 	ud.InversionCooldownMin = 0
 	ud.InversionCooldownMax = uint16(fps / 2)
 	ud.SelfBuffCooldownMin = uint16(fps * 3)
@@ -73,7 +73,7 @@ func nox_xxx_monsterCreateFn_54C480(u *server.Object) {
 	ud.RetreatSpellCooldownMax = uint16(fps * 6)
 	ud.DialogStartFunc = -1
 	ud.DialogEndFunc = -1
-	ud.Field0 = 0xDEADFACE
+	ud.CurrentPolygonID = 0xDEADFACE
 	legacy.Nox_xxx_monsterAutoSpells_54C0C0(u)
 	if u.SubClass().AsMonster().Has(object.MonsterShopkeeper) {
 		idata := u.InitData

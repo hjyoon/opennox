@@ -67,7 +67,7 @@ func (s *Server) MonsterActionCast5413B0(unit *Object, mode int, runtime Monster
 }
 
 func (s *Server) monsterCastRandomRecoil541490(update *MonsterUpdateData, target *Object, runtime MonsterActionCastRuntime5413B0) types.Pointf {
-	variance := float32(1) - update.Field330
+	variance := float32(1) - update.SpellAimAccuracy
 	p := target.PosVec
 	recoil := s.monsterCastRandomFloat541490(runtime, variance, variance+1)
 	p.X = float32(float64(p.X) - recoil*float64(target.VelVec.X)*6)

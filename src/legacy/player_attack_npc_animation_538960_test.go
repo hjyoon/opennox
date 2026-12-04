@@ -41,7 +41,7 @@ func TestPlayerAttackNPC538960CompleteFrameCycle(t *testing.T) {
 				t.Cleanup(func() { GetServer, playerAnimFrames4F9F90 = oldServer, oldFrames })
 				unit := &server.Object{ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(object.MonsterNPC), PosVec: types.Ptf(321, 654)}
 				unit.Shape.Kind, unit.Shape.Circle.R = server.ShapeKindCircle, 5
-				update := &server.MonsterUpdateData{Field331: 37, WeaponEquipFlags: uint32(weaponKind.flag), SpellSummonZombieFlags: 0xdeadbeef, Field517: 0x99aabbcc}
+				update := &server.MonsterUpdateData{NPCStrength: 37, WeaponEquipFlags: uint32(weaponKind.flag), SpellSummonZombieFlags: 0xdeadbeef, Field517: 0x99aabbcc}
 				weapon := &server.Object{TypeInd: 0x1234, ObjClass: weaponKind.class, ObjSubClass: object.SubClass(weaponKind.flag), ObjFlags: object.FlagEquipped, InvHolder: unit}
 				modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd), RequiredStrength: 20, DamageCoefficientOrArmor: 1.5, Range: 40, MinimumDamage: 10}
 				unit.UpdateData, unit.InvFirstItem = unsafe.Pointer(update), weapon

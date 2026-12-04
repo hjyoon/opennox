@@ -12,7 +12,7 @@ import (
 func TestQuestNecroSpawn51A7A0NativePointersAndExactAIFields(t *testing.T) {
 	srv := new(Server)
 	definition := &MonsterDef{HealthQuest72: 25}
-	update := &MonsterUpdateData{MonsterDef: definition, SpellDeathRayFlags: 1234, Field330: 0.75}
+	update := &MonsterUpdateData{MonsterDef: definition, SpellDeathRayFlags: 1234, SpellAimAccuracy: 0.75}
 	health := &HealthData{Cur: 7, Max: 9, Field2: 0x1234}
 	unit := &Object{UpdateData: unsafe.Pointer(update), HealthData: health}
 	marker, reward := new(Object), new(Object)
@@ -73,10 +73,10 @@ func TestQuestNecroSpawn51A7A0NativePointersAndExactAIFields(t *testing.T) {
 	}
 	questNecroSpawn51A7A0(h)
 	if health.Cur != 37 || health.Max != 38 || health.Field2 != 0x1234 || update.MonsterDef != definition ||
-		update.AIAction340 != 4 || update.SpellInvisibilityFlags != 0x10000000 || update.SpellShieldFlags != 0x10000000 ||
-		math.Float32bits(update.Aggression) != 0x3f547ae1 || update.Field510 != 1 || update.SpellInversionFlags != 0x08000000 ||
-		update.SpellSlowFlags != 0x20000000 || update.SpellChainLightningFlags != 0x40000000 || update.SpellDeathRayFlags != 1234 || update.Field330 != 0.75 ||
-		(*MonsterUpdateData)(unit.UpdateData).AIAction340 != 0 || !reflect.DeepEqual(trace, []string{"create", "stage", "reward", "inventory", "free"}) {
+		update.InitialAction != 4 || update.SpellInvisibilityFlags != 0x10000000 || update.SpellShieldFlags != 0x10000000 ||
+		math.Float32bits(update.Aggression) != 0x3f547ae1 || update.SpellPower != 1 || update.SpellInversionFlags != 0x08000000 ||
+		update.SpellSlowFlags != 0x20000000 || update.SpellChainLightningFlags != 0x40000000 || update.SpellDeathRayFlags != 1234 || update.SpellAimAccuracy != 0.75 ||
+		(*MonsterUpdateData)(unit.UpdateData).InitialAction != 0 || !reflect.DeepEqual(trace, []string{"create", "stage", "reward", "inventory", "free"}) {
 		t.Fatalf("native fields health=%+v update=%+v trace=%v", health, update, trace)
 	}
 }
@@ -92,7 +92,7 @@ func TestQuestNecroSpawn51A7A0NativeLateNullPosition(t *testing.T) {
 	questNecroSpawn51A7A0(h) // Failed allocation must not dereference nil position.
 	h.newObject = func(string) *Object { return unit }
 	defer func() {
-		if recover() == nil || unit.HealthData.Cur != 25 || unit.HealthData.Max != 25 || (*MonsterUpdateData)(unit.UpdateData).AIAction340 != 4 {
+		if recover() == nil || unit.HealthData.Cur != 25 || unit.HealthData.Max != 25 || (*MonsterUpdateData)(unit.UpdateData).InitialAction != 4 {
 			t.Fatal("missing late position fault or incomplete preceding stores")
 		}
 	}()

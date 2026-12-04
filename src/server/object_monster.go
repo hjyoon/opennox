@@ -122,7 +122,7 @@ type Color3 struct {
 var _ = [1]struct{}{}[3-unsafe.Sizeof(Color3{})]
 
 type MonsterUpdateData struct {
-	Field0              uint32           // 0, 0
+	CurrentPolygonID    uint32           // PE32 +0x000. Map polygon selected by 00421FF0, with 0xDEADFACE before the first lookup.
 	Field1              uint32           // 1, 4
 	DetailedPathCount   uint32           // PE32 offset 0x08.
 	Path                [32]types.Pointf // 3, 12
@@ -137,15 +137,15 @@ type MonsterUpdateData struct {
 	WaypointIndex       uint32           // PE32 offset 0x16C.
 	WaypointTargetXBits uint32           // PE32 offset 0x170.
 	WaypointTargetYBits uint32           // PE32 offset 0x174.
-	Direction94         uint32           // 94, 376
-	Pos95               types.Pointf     // 95, 380
+	HomeDirection       uint32           // PE32 +0x178. The saved facing direction used by 00512A00.
+	HomePosition        types.Pointf     // PE32 +0x17C. The saved destination used by 00512A00.
 	HeardSoundID        uint32           // PE32 offset 0x184.
 	HeardSourceNetCode  uint32           // PE32 offset 0x188.
 	HeardSoundX         float32          // PE32 offset 0x18C.
 	HeardSoundY         float32          // PE32 offset 0x190.
 	HeardSoundFrame     uint32           // PE32 offset 0x194.
 	HeardSoundScore     uint32           // PE32 offset 0x198.
-	HealthGraph103      [32]uint16       // 103, 412
+	HealthSamples       [32]uint16       // PE32 +0x19C. Per-player health snapshots initialized by 004F027C.
 	AnimationTable      *[16]MonsterAnim // PE32 offset 476. Monster animation table read at 00533E43.
 	Field120_0          uint8            // 120, 480
 	Field120_1          uint8            // 120, 481
@@ -168,68 +168,68 @@ type MonsterUpdateData struct {
 	NextEnemySightSoundFrame uint32 // PE32 offset 536. Enemy sight sound deadline updated at 005288EC.
 	PathRetryFrame           uint32 // PE32 offset 540. Frame of path status 1, used to time retries at 005444C4.
 
-	AIStackInd            int8                 // 136, 544
-	Field136_1            uint8                // 136, 545
-	Field136_2            uint16               // 136, 546
-	Field137              uint32               // 137, 548
-	AIStack               [24]AIStackItem      // 138, 552
-	Stamina               uint8                // 282, 1128; current monster stamina
-	SeenEnemyCount        uint8                // PE32 offset 0x469.
-	Field282_2            uint16               // 282, 1130
-	SeenEnemies           [16]*Object          // 283, 1132; native pointers, PE32 size/layout is unchanged
-	CurrentEnemy          *Object              // 299, 1196
-	PreviousEnemyNetCode  uint32               // PE32 offset 0x4B0.
-	LastEnemyScanFrame    uint32               // PE32 offset 0x4B4.
-	NextEnemyScanFrame    uint32               // PE32 offset 0x4B8.
-	EnemyInteractionFrame uint32               // PE32 offset 0x4BC.
-	PreferredEnemy        *Object              // 304, 1216; native pointer, PE32 size/layout is unchanged
-	Field305              uint32               // 305, 1220
-	ScriptLookingForEnemy ScriptCallback       // 306, 1224
-	ScriptEnemySighted    ScriptCallback       // 308, 1232
-	ScriptChangeFocus     ScriptCallback       // 310, 1240
-	ScriptIsHit           ScriptCallback       // 312, 1248
-	ScriptRetreat         ScriptCallback       // 314, 1256
-	ScriptDeath           ScriptCallback       // 316, 1264
-	ScriptCollision       ScriptCallback       // 318, 1272
-	ScriptHearEnemy       ScriptCallback       // 320, 1280
-	ScriptEndOfWaypoint   ScriptCallback       // 322, 1288
-	ScriptLostEnemy       ScriptCallback       // 324, 1296
-	Aggression            float32              // 326, 1304
-	Aggression2           float32              // 327, 1308
-	SightRange            float32              // 328, 1312
-	Field329              float32              // 329, 1316
-	Field330              float32              // 330, 1320
-	Field331              uint32               // 331, 1324, TODO: strength stat?
-	Field332              float32              // 332, 1328, TODO: speed stat?
-	Field333              uint32               // 333, 1332, TODO: roam flags?
-	RetreatLevel          float32              // 334, 1336
-	Field335              uint32               // 335, 1340
-	ResumeLevel           float32              // 336, 1344
-	Field337              uint32               // 337, 1348
-	Field338              float32              // 338, 1352, TODO: something health-related
-	FleeRange             float32              // 339, 1356
-	AIAction340           uint32               // 340, 1360
-	Field341              uint32               // 341, 1364
-	Field342              uint32               // 342, 1368
-	Field343              uint32               // 343, 1372
-	Field344              uint32               // 344, 1376
-	Field345              uint32               // 345, 1380
-	Field346              uint32               // 346, 1384
-	Field347              uint32               // 347, 1388
-	Field348              uint32               // 348, 1392
-	Field349              uint32               // 349, 1396
-	Field350              uint32               // 350, 1400
-	Field351              uint32               // 351, 1404
-	Field352              uint32               // 352, 1408
-	Field353              uint32               // 353, 1412
-	Field354              uint32               // 354, 1416
-	Field355              uint32               // 355, 1420
-	Field356              uint32               // 356, 1424
-	Field357              uint32               // 357, 1428
-	Field358              uint32               // 358, 1432
-	Field359              uint32               // 359, 1436
-	StatusFlags           object.MonsterStatus // 360, 1440
-	Field361              uint32               // 361, 1444
+	AIStackInd             int8                 // 136, 544
+	Field136_1             uint8                // 136, 545
+	Field136_2             uint16               // 136, 546
+	Field137               uint32               // 137, 548
+	AIStack                [24]AIStackItem      // 138, 552
+	Stamina                uint8                // 282, 1128; current monster stamina
+	SeenEnemyCount         uint8                // PE32 offset 0x469.
+	Field282_2             uint16               // 282, 1130
+	SeenEnemies            [16]*Object          // 283, 1132; native pointers, PE32 size/layout is unchanged
+	CurrentEnemy           *Object              // 299, 1196
+	PreviousEnemyNetCode   uint32               // PE32 offset 0x4B0.
+	LastEnemyScanFrame     uint32               // PE32 offset 0x4B4.
+	NextEnemyScanFrame     uint32               // PE32 offset 0x4B8.
+	EnemyInteractionFrame  uint32               // PE32 offset 0x4BC.
+	PreferredEnemy         *Object              // 304, 1216; native pointer, PE32 size/layout is unchanged
+	Field305               uint32               // 305, 1220
+	ScriptLookingForEnemy  ScriptCallback       // 306, 1224
+	ScriptEnemySighted     ScriptCallback       // 308, 1232
+	ScriptChangeFocus      ScriptCallback       // 310, 1240
+	ScriptIsHit            ScriptCallback       // 312, 1248
+	ScriptRetreat          ScriptCallback       // 314, 1256
+	ScriptDeath            ScriptCallback       // 316, 1264
+	ScriptCollision        ScriptCallback       // 318, 1272
+	ScriptHearEnemy        ScriptCallback       // 320, 1280
+	ScriptEndOfWaypoint    ScriptCallback       // 322, 1288
+	ScriptLostEnemy        ScriptCallback       // 324, 1296
+	Aggression             float32              // 326, 1304
+	Aggression2            float32              // 327, 1308
+	SightRange             float32              // 328, 1312
+	FollowRange            float32              // PE32 +0x524. Distance used by the retreat and escort checks at 0054570D and 00546519.
+	SpellAimAccuracy       float32              // PE32 +0x528. 005414AA computes aim variance as 1 minus this value.
+	NPCStrength            uint32               // PE32 +0x52C. NPC strength is the low byte read by 004FA006.
+	NPCSpeedSetting        float32              // PE32 +0x530. 004F02A0 scales it into the NPC's base movement speed.
+	RoamFlags              uint32               // PE32 +0x534. The original SetRoamFlag 00515C80 writes the low byte.
+	RetreatLevel           float32              // 334, 1336
+	UseDefaultRetreatLevel uint32               // PE32 +0x53C. Low byte 1 selects the definition's retreat level at 00529C9A.
+	ResumeLevel            float32              // 336, 1344
+	UseDefaultResumeLevel  uint32               // PE32 +0x544. Low byte 1 selects the definition's resume level at 00529CAB.
+	InitialHealthScale     float32              // PE32 +0x548. Applied to full health during initialization at 004F025A.
+	FleeRange              float32              // 339, 1356
+	InitialAction          uint32               // PE32 +0x550. The requested startup action, read at 004F0154.
+	Field341               uint32               // 341, 1364
+	Field342               uint32               // 342, 1368
+	Field343               uint32               // 343, 1372
+	Field344               uint32               // 344, 1376
+	Field345               uint32               // 345, 1380
+	Field346               uint32               // 346, 1384
+	Field347               uint32               // 347, 1388
+	Field348               uint32               // 348, 1392
+	Field349               uint32               // 349, 1396
+	Field350               uint32               // 350, 1400
+	Field351               uint32               // 351, 1404
+	Field352               uint32               // 352, 1408
+	Field353               uint32               // 353, 1412
+	Field354               uint32               // 354, 1416
+	Field355               uint32               // 355, 1420
+	Field356               uint32               // 356, 1424
+	Field357               uint32               // 357, 1428
+	Field358               uint32               // 358, 1432
+	Field359               uint32               // 359, 1436
+	StatusFlags            object.MonsterStatus // 360, 1440
+	DefinitionLoadOptions  uint32               // PE32 +0x5A4. Byte 0 selects full definition status at 00529C1E. Byte 1 skips health initialization at 00529BEB for dormant records.
 
 	InversionCooldownMin      uint16 // PE32 offset 0x5A8.
 	InversionCooldownMax      uint16 // PE32 offset 0x5AA.
@@ -387,8 +387,8 @@ type MonsterUpdateData struct {
 	SpellMarkLocationFlags              uint32 // PE32 offset 0x7EC.
 	SpellTeleportToMarkerFlags          uint32 // PE32 offset 0x7F0.
 
-	Field509              uint32            // 509, 2036
-	Field510              uint32            // 510, 2040
+	UseDefaultSpells      uint32            // PE32 +0x7F4. Low byte 1 selects automatic spell setup at 00529CBC.
+	SpellPower            uint32            // PE32 +0x7F8. The monster's cast power, read at 004FE828.
 	BomberGlyphSpell1     uint32            // PE32 +0x7FC. 0050E0B2 starts copying these three spell IDs into the Bomber's Glyph.
 	BomberGlyphSpell2     uint32            // PE32 +0x800.
 	BomberGlyphSpell3     uint32            // PE32 +0x804.

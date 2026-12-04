@@ -198,7 +198,7 @@ func monsterActionEscort546430(unit *Object, hooks monsterActionEscortHooks54643
 	}
 	dx := float64(unit.PosVec.X) - float64(target.PosVec.X)
 	dy := float64(unit.PosVec.Y) - float64(target.PosVec.Y)
-	radius := float64(update.Field329) + 30.0
+	radius := float64(update.FollowRange) + 30.0
 	if radius*radius >= dx*dx+dy*dy {
 		if !hooks.canAttackAtWill() || hooks.interestingSound() == 0 {
 			if !hooks.hasAntiMagic() {
@@ -215,7 +215,7 @@ func monsterActionEscort546430(unit *Object, hooks monsterActionEscortHooks54643
 		hooks.push(ai.DEPENDENCY_NO_VISIBLE_ENEMY)
 	}
 	if farther := hooks.push(ai.DEPENDENCY_OBJECT_FARTHER_THAN); farther != nil {
-		farther.Args[0] = uintptr(math.Float32bits(update.Field329))
+		farther.Args[0] = uintptr(math.Float32bits(update.FollowRange))
 		monsterEscortSetTarget546430(farther, escort.ArgObj(2))
 	}
 	if move := hooks.push(ai.ACTION_MOVE_TO); move != nil {

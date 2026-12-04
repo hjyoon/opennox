@@ -35,7 +35,7 @@ func (s *Server) questNecroSpawnNativeHooks51A7A0(position *types.Pointf, r Ques
 		storeAI: func(update *MonsterUpdateData, field, value uint32) {
 			switch field {
 			case 340:
-				update.AIAction340 = value
+				update.InitialAction = value
 			case 411:
 				update.SpellInvisibilityFlags = value
 			case 423:
@@ -43,7 +43,7 @@ func (s *Server) questNecroSpawnNativeHooks51A7A0(position *types.Pointf, r Ques
 			case 326:
 				update.Aggression = math.Float32frombits(value)
 			case 510:
-				update.Field510 = value
+				update.SpellPower = value
 			case 410:
 				update.SpellInversionFlags = value
 			case 444:

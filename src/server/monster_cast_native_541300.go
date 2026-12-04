@@ -79,7 +79,7 @@ func MonsterActionCastNative5413B0(unit *Object, mode int32, rt MonsterCastRunti
 // live load across RNG. Output may alias the target's position or velocity.
 func MonsterCastRandomRecoilNative541490(unit, target *Object, out *types.Pointf, rt MonsterCastRuntime541300) {
 	update := (*MonsterUpdateData)(unit.UpdateData)
-	variance := experienceSpill32TowardZero(objectForceSub53_52DF80(1, objectForceMemory32_52DF80(update.Field330)))
+	variance := experienceSpill32TowardZero(objectForceSub53_52DF80(1, objectForceMemory32_52DF80(update.SpellAimAccuracy)))
 	maximum := experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(variance), 1))
 	out.X = target.PosVec.X
 	out.Y = target.PosVec.Y

@@ -36,7 +36,7 @@ func TestMonsterWanderNative512930ReusedWaypointFullWidth(t *testing.T) {
 			unitBefore, waypointBefore := *unit, *waypoint
 			for cycle := 0; cycle < 64; cycle++ {
 				update.AIStackInd = 0
-				update.Field333 = 0xdeadbea5
+				update.RoamFlags = 0xdeadbea5
 				for i := range update.AIStack {
 					update.AIStack[i] = AIStackItem{
 						Action: uint32(ai.ACTION_WAIT),
@@ -64,7 +64,7 @@ func TestMonsterWanderNative512930ReusedWaypointFullWidth(t *testing.T) {
 				if got := s.MonsterActionRefresh50A910(unit); got != 0 || update.AIStack != want {
 					t.Fatalf("cycle %d: production refresh = %d or modified the roam stack", cycle, got)
 				}
-				if update.Field333 != 0xdeadbea5 || !s.AI.StackChanged || *unit != unitBefore || *waypoint != waypointBefore {
+				if update.RoamFlags != 0xdeadbea5 || !s.AI.StackChanged || *unit != unitBefore || *waypoint != waypointBefore {
 					t.Fatal("wander/refresh modified native object, waypoint, roam flags, or stack-change state")
 				}
 			}

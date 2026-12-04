@@ -77,8 +77,8 @@ func TestMonsterXferTail528DB0DormantHealth(t *testing.T) {
 			if *health != (server.HealthData{Cur: tc.wantCur, Field2: 22, Max: tc.wantMax}) {
 				t.Fatalf("health = %v, want Cur=%d Field2=22 Max=%d", health, tc.wantCur, tc.wantMax)
 			}
-			if update.Field361 != uint32(tc.dormant)<<8|4 || update.Field0 != 0x12345678 {
-				t.Fatalf("definition fields = %#x/%#x", update.Field361, update.Field0)
+			if update.DefinitionLoadOptions != uint32(tc.dormant)<<8|4 || update.CurrentPolygonID != 0x12345678 {
+				t.Fatalf("definition fields = %#x/%#x", update.DefinitionLoadOptions, update.CurrentPolygonID)
 			}
 			if sentinel, err := cf.ReadU8(); err != nil || sentinel != 0x5a {
 				t.Fatalf("tail alignment sentinel = %#x, %v", sentinel, err)

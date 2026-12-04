@@ -30,7 +30,7 @@ func scriptNSRoamFlagFixture515C80(t *testing.T) (*server.Object, *server.Monste
 	t.Cleanup(freeUpdate)
 	t.Cleanup(freeUnit)
 	*unit = server.Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagEnabled, Extent: 0xf1234567, NetCode: 123, UpdateData: unsafe.Pointer(update)}
-	*update = server.MonsterUpdateData{Field333: 0xdeadbeef, MoveProgressFrame: 51, Field137: 93, AIStackInd: 0, Aggression: .01, RetreatLevel: .98, ResumeLevel: 1}
+	*update = server.MonsterUpdateData{RoamFlags: 0xdeadbeef, MoveProgressFrame: 51, Field137: 93, AIStackInd: 0, Aggression: .01, RetreatLevel: .98, ResumeLevel: 1}
 	update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{101, 102, 103, 104}}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 || uintptr(unsafe.Pointer(update)) <= math.MaxUint32) {
 		t.Fatalf("native script records are not above 4 GiB: unit=%p update=%p", unit, update)
@@ -51,12 +51,12 @@ func TestScriptNSObjectRoamFlag515C80LowByteAndState(t *testing.T) {
 				unitBefore := scriptNSRoamFlagBytes515C80(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 				want := scriptNSRoamFlagBytes515C80(unsafe.Pointer(update), unsafe.Sizeof(*update))
 				if class.Has(object.ClassMonster) {
-					want[unsafe.Offsetof(update.Field333)] = uint8(flag)
+					want[unsafe.Offsetof(update.RoamFlags)] = uint8(flag)
 				}
 				var api ns4.Obj = nsObj{Object: asObjectS(unit)}
 				api.SetRoamFlag(flag)
 				if !bytes.Equal(unitBefore, scriptNSRoamFlagBytes515C80(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) || !bytes.Equal(want, scriptNSRoamFlagBytes515C80(unsafe.Pointer(update), unsafe.Sizeof(*update))) {
-					t.Fatalf("public SetRoamFlag changed more than the monster low byte: class=%x flag=%d Field333=%08x", class, flag, update.Field333)
+					t.Fatalf("public SetRoamFlag changed more than the monster low byte: class=%x flag=%d Field333=%08x", class, flag, update.RoamFlags)
 				}
 				runtime.KeepAlive(api)
 			})
@@ -70,15 +70,15 @@ func TestScriptNSObjectRoamFlag515C80EmptyAndWideArguments(t *testing.T) {
 	unit.UpdateData = nil
 	unitBefore := scriptNSRoamFlagBytes515C80(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 	(nsObj{Object: asObjectS(unit)}).SetRoamFlag(0x180)
-	if !bytes.Equal(unitBefore, scriptNSRoamFlagBytes515C80(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) || update.Field333 != 0xdeadbeef {
+	if !bytes.Equal(unitBefore, scriptNSRoamFlagBytes515C80(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) || update.RoamFlags != 0xdeadbeef {
 		t.Fatal("missing-update target was changed")
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		unit.UpdateData = unsafe.Pointer(update)
 		wide := int64(1)<<40 | 0x1a5
 		(nsObj{Object: asObjectS(unit)}).SetRoamFlag(int(wide))
-		if update.Field333 != 0xdeadbea5 {
-			t.Fatalf("native int did not narrow to one byte: %x", update.Field333)
+		if update.RoamFlags != 0xdeadbea5 {
+			t.Fatalf("native int did not narrow to one byte: %x", update.RoamFlags)
 		}
 	}
 }
@@ -149,8 +149,8 @@ func TestScriptNSObjectRoamFlag515C80MatchesClassicBuiltin(t *testing.T) {
 			if err := s.Server.NoxScriptVM.CallByIndex(2, unit, nil); err != nil {
 				t.Fatal(err)
 			}
-			if !bytes.Equal(want, scriptNSRoamFlagBytes515C80(unsafe.Pointer(update), unsafe.Sizeof(*update))) || update.Field333 != 0xdeadbe00|uint32(uint8(flag)) {
-				t.Fatalf("modern/classic script routes differ: flag=%d Field333=%x", flag, update.Field333)
+			if !bytes.Equal(want, scriptNSRoamFlagBytes515C80(unsafe.Pointer(update), unsafe.Sizeof(*update))) || update.RoamFlags != 0xdeadbe00|uint32(uint8(flag)) {
+				t.Fatalf("modern/classic script routes differ: flag=%d Field333=%x", flag, update.RoamFlags)
 			}
 		})
 	}

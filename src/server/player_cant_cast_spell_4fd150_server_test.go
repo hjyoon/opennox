@@ -50,7 +50,7 @@ func TestPlayerCantCastSpellNative4FD150Layouts(t *testing.T) {
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"Player.SpellLvl", unsafe.Offsetof(Player{}.SpellLvl), wantSpellLevels},
 		{"Player.SpellLvl element", unsafe.Sizeof(Player{}.SpellLvl[0]), 4},
-		{"MonsterUpdateData.Field510", unsafe.Offsetof(MonsterUpdateData{}.Field510), wantMonsterPower},
+		{"MonsterUpdateData.Field510", unsafe.Offsetof(MonsterUpdateData{}.SpellPower), wantMonsterPower},
 	} {
 		if check.got != check.want {
 			t.Errorf("%s = %d, want %d", check.name, check.got, check.want)
@@ -111,7 +111,7 @@ func TestPlayerSpellPowerNative4FE7B0PreservesPointerState(t *testing.T) {
 		t.Fatalf("player power = %#x, want 0x76543210", got)
 	}
 
-	monsterUpdate := &MonsterUpdateData{Field510: 0x12345678}
+	monsterUpdate := &MonsterUpdateData{SpellPower: 0x12345678}
 	monsterObject := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(monsterUpdate)}
 	if got := playerSpellPowerNative4FE7B0(50, monsterObject, deps); got != 0x12345678 {
 		t.Fatalf("monster power = %#x, want 0x12345678", got)

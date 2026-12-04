@@ -120,7 +120,7 @@ func TestScriptNSSetShopkeeperTextNativeRecordsAndClassicBuiltin(t *testing.T) {
 						ScriptIDVal: 0x41234567, Extent: 0xf1234567, NetCode: 73,
 						InitData: unsafe.Pointer(init), UpdateData: unsafe.Pointer(update),
 					}
-					*update = server.MonsterUpdateData{AIStackInd: -1, Field333: 0x12345678, MoveProgressFrame: 0x87654321}
+					*update = server.MonsterUpdateData{AIStackInd: -1, RoamFlags: 0x12345678, MoveProgressFrame: 0x87654321}
 					for _, ptr := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(update), unsafe.Pointer(init)} {
 						if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= math.MaxUint32 {
 							t.Fatalf("text API fixture is not native-width: %p", ptr)

@@ -98,7 +98,7 @@ func TestPlayerAttackExport538960LaunchesNPCRoundChakramWithNativePointers(t *te
 	unit.Shape.Kind = server.ShapeKindCircle
 	unit.Shape.Circle.R = 6
 	update := &server.MonsterUpdateData{
-		Field331:               25,
+		NPCStrength:            25,
 		SpellSummonZombieFlags: 0xaabbcc01,
 		Field120_1:             1,
 		WeaponEquipFlags:       uint32(object.WeaponChakram),
@@ -242,7 +242,7 @@ func TestPlayerAttackExport538960LaunchesNPCBowAndCrossbowWithNativePointers(t *
 			unit.Shape.Kind = server.ShapeKindCircle
 			unit.Shape.Circle.R = 5
 			update := &server.MonsterUpdateData{
-				Field331:               20,
+				NPCStrength:            20,
 				SpellSummonZombieFlags: 0x33445500 | uint32(tc.previous),
 				Field120_1:             tc.previous,
 				WeaponEquipFlags:       uint32(tc.weaponFlag),
@@ -396,7 +396,7 @@ func TestPlayerAttackExport538960LaunchesNPCFanChakramAndEquipsNextWithNativePoi
 	unit.Shape.Kind = server.ShapeKindCircle
 	unit.Shape.Circle.R = 8
 	update := &server.MonsterUpdateData{
-		Field331:               30,
+		NPCStrength:            30,
 		SpellSummonZombieFlags: 0x77889901,
 		Field120_1:             1,
 		WeaponEquipFlags:       uint32(object.WeaponShuriken),

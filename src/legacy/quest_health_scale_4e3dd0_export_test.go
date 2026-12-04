@@ -89,7 +89,7 @@ func TestQuestHealthScale4E3DD0CEntryNativeWorldAndRetainedSetter(t *testing.T) 
 	r.HealthScale = func() float64 { return 2.5 }
 	// The actual native setter updates HP and marks the objects for sync.
 	questHealthScaleCall4E3DD0 = func() int16 { return srv.QuestHealthScale4E3DD0(r) }
-	wantReturn := uint16(uintptr(unsafe.Pointer(&update.HealthGraph103[0])) + unsafe.Sizeof(update.HealthGraph103))
+	wantReturn := uint16(uintptr(unsafe.Pointer(&update.HealthSamples[0])) + unsafe.Sizeof(update.HealthSamples))
 	if got := questHealthScaleCEntry4E3DD0(); uint16(got) != wantReturn {
 		t.Fatalf("short return=%04x want=%04x", uint16(got), wantReturn)
 	}
@@ -99,7 +99,7 @@ func TestQuestHealthScale4E3DD0CEntryNativeWorldAndRetainedSetter(t *testing.T) 
 	if gen.PendingSyncMask != math.MaxUint32 || monster.PendingSyncMask != math.MaxUint32 {
 		t.Fatal("health setter did not mark native objects for synchronization")
 	}
-	for i, value := range update.HealthGraph103 {
+	for i, value := range update.HealthSamples {
 		if value != 8 {
 			t.Fatalf("native history[%d]=%d", i, value)
 		}
@@ -132,7 +132,7 @@ func TestQuestHealthScale4E3DD0CEntryNativeWorldAndRetainedSetter(t *testing.T) 
 	if *production.Ready != 1 || genHP.Cur != 0 || genHP.Max != 0 || monsterHP.Cur != 1 || monsterHP.Max != 1 {
 		t.Fatalf("production ready=%d hp=%+v/%+v", *production.Ready, genHP, monsterHP)
 	}
-	for i, value := range update.HealthGraph103 {
+	for i, value := range update.HealthSamples {
 		if value != 1 {
 			t.Fatalf("production history[%d]=%d", i, value)
 		}

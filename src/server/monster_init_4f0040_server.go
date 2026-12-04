@@ -64,10 +64,10 @@ func monsterInitNative4F0040(s *Server, unit *Object, runtime MonsterInitRuntime
 			return unit.Shape.Circle.R
 		},
 		loadAIAction: func(update *MonsterUpdateData) uint32 {
-			return update.AIAction340
+			return update.InitialAction
 		},
 		storeAIAction: func(update *MonsterUpdateData, action uint32) {
-			update.AIAction340 = action
+			update.InitialAction = action
 		},
 		storeSightRange: func(update *MonsterUpdateData, value float32) {
 			update.SightRange = value
@@ -106,13 +106,13 @@ func monsterInitNative4F0040(s *Server, unit *Object, runtime MonsterInitRuntime
 			return int16(unit.Direction1)
 		},
 		storeDirection: func(update *MonsterUpdateData, value uint32) {
-			update.Direction94 = value
+			update.HomeDirection = value
 		},
 		storePositionX: func(update *MonsterUpdateData, value uint32) {
-			update.Pos95.X = math.Float32frombits(value)
+			update.HomePosition.X = math.Float32frombits(value)
 		},
 		storePositionY: func(update *MonsterUpdateData, value uint32) {
-			update.Pos95.Y = math.Float32frombits(value)
+			update.HomePosition.Y = math.Float32frombits(value)
 		},
 		loadHealth: func(unit *Object) *HealthData {
 			return unit.HealthData
@@ -124,23 +124,23 @@ func monsterInitNative4F0040(s *Server, unit *Object, runtime MonsterInitRuntime
 			return health.Cur
 		},
 		loadHealthScale: func(update *MonsterUpdateData) float32 {
-			return update.Field338
+			return update.InitialHealthScale
 		},
 		setHealth: runtime.SetHealth,
 		storeHealthPrev: func(health *HealthData, value uint16) {
 			health.Field2 = value
 		},
 		storeHealthGraph: func(update *MonsterUpdateData, index int, value uint16) {
-			update.HealthGraph103[index] = value
+			update.HealthSamples[index] = value
 		},
 		loadSubclassLow: func(unit *Object) uint8 {
 			return uint8(unit.ObjSubClass)
 		},
-		loadSpeedField332: func(update *MonsterUpdateData) float32 {
-			return update.Field332
+		loadNPCSpeedSetting: func(update *MonsterUpdateData) float32 {
+			return update.NPCSpeedSetting
 		},
-		loadSpeedField333: func(update *MonsterUpdateData) uint32 {
-			return update.Field333
+		loadRoamFlags: func(update *MonsterUpdateData) uint32 {
+			return update.RoamFlags
 		},
 		randomFloat: func(minimum, maximum float32, _ string, _ int) float64 {
 			return logicRandomFloat416030(s.Rand.Logic, minimum, maximum)
@@ -173,8 +173,8 @@ func objectMonsterStatus4F0040(value uint32) object.MonsterStatus {
 }
 
 var (
-	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.Direction94)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.AIAction340)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.HomeDirection)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.InitialAction)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.StatusFlags)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(AIStackItem{}.Action)]
 	_ = [1]struct{}{}[2-unsafe.Sizeof(HealthData{}.Cur)]

@@ -413,8 +413,8 @@ func TestUnitHealthSampleNative4D8760UsesRecipientCaches(t *testing.T) {
 	monsterUpdate := new(server.MonsterUpdateData)
 	monster := &server.Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(monsterUpdate)}
 	monsterSample := unitHealthSampleNative4D8760(monster, 7)
-	if monsterSample != &monsterUpdate.HealthGraph103[7] {
-		t.Fatalf("monster sample = %p, want %p", monsterSample, &monsterUpdate.HealthGraph103[7])
+	if monsterSample != &monsterUpdate.HealthSamples[7] {
+		t.Fatalf("monster sample = %p, want %p", monsterSample, &monsterUpdate.HealthSamples[7])
 	}
 
 	playerUpdate := new(server.PlayerUpdateData)
@@ -451,7 +451,7 @@ func TestReportUnitHealthDeltaNative4D8760SendsOriginalPacketMode(t *testing.T) 
 	}
 
 	update := new(server.MonsterUpdateData)
-	update.HealthGraph103[4] = 70
+	update.HealthSamples[4] = 70
 	obj := &server.Object{
 		ObjClass:    object.ClassMonster,
 		NetCode:     0x3456,
@@ -466,8 +466,8 @@ func TestReportUnitHealthDeltaNative4D8760SendsOriginalPacketMode(t *testing.T) 
 		t.Fatalf("health report = recipient:%d packet:% x related:%p remove:%d sequence:%d; want 4/% x/nil/1/0",
 			recipient, packet, related, remove, sequence, want)
 	}
-	if update.HealthGraph103[4] != 55 {
-		t.Fatalf("health cache = %d, want 55", update.HealthGraph103[4])
+	if update.HealthSamples[4] != 55 {
+		t.Fatalf("health cache = %d, want 55", update.HealthSamples[4])
 	}
 }
 

@@ -43,7 +43,7 @@ func monsterRetreatMasterNativeFixture5456D0(t *testing.T) (*Server, *Object, *M
 	t.Helper()
 	s, unit, update := monsterHealthRetreatNativeFixture547807(t)
 	*unit.HealthData = HealthData{Cur: 10, Max: 100}
-	*update = MonsterUpdateData{AIStackInd: 0, Field329: 20, ResumeLevel: 0.5}
+	*update = MonsterUpdateData{AIStackInd: 0, FollowRange: 20, ResumeLevel: 0.5}
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_RETREAT_TO_MASTER), Field5: 0}
 	owners := make([]*Object, 3)
 	for i := range owners {
@@ -61,7 +61,7 @@ func monsterRetreatMasterNativeFixture5456D0(t *testing.T) (*Server, *Object, *M
 
 func monsterRetreatMasterAssertNative5456D0(t *testing.T, s *Server, unit *Object, update *MonsterUpdateData, public bool) {
 	t.Helper()
-	wantMove := monsterRetreatMasterReference545727(unit.PosVec, unit.ObjOwner.PosVec, update.Field329)
+	wantMove := monsterRetreatMasterReference545727(unit.PosVec, unit.ObjOwner.PosVec, update.FollowRange)
 	unitBefore := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 	ownerBefore := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit.ObjOwner), unsafe.Sizeof(*unit.ObjOwner))
 	before := *update
@@ -96,14 +96,14 @@ func monsterRetreatMasterAssertNative5456D0(t *testing.T, s *Server, unit *Objec
 		want = []ai.ActionType{ai.DEPENDENCY_OBJECT_FARTHER_THAN, ai.ACTION_MOVE_TO}
 	}
 	if !reflect.DeepEqual(events, want) {
-		t.Errorf("original owner-distance branch: events=%v want=%v unit=%v owner=%v follow=%g", events, want, unit.PosVec, unit.ObjOwner.PosVec, update.Field329)
+		t.Errorf("original owner-distance branch: events=%v want=%v unit=%v owner=%v follow=%g", events, want, unit.PosVec, unit.ObjOwner.PosVec, update.FollowRange)
 	}
 	for _, item := range items {
 		if item.ArgObj(2) != unit.ObjOwner {
 			t.Errorf("native owner identity=%p want=%p", item.ArgObj(2), unit.ObjOwner)
 		}
 		if item.Type() == ai.DEPENDENCY_OBJECT_FARTHER_THAN {
-			if item.ArgU32(0) != math.Float32bits(update.Field329) || item.Args[1] != 0 {
+			if item.ArgU32(0) != math.Float32bits(update.FollowRange) || item.Args[1] != 0 {
 				t.Errorf("original dependency args=%#v", item.Args)
 			}
 		} else if item.ArgU32(0) != math.Float32bits(unit.ObjOwner.PosVec.X) || item.ArgU32(1) != math.Float32bits(unit.ObjOwner.PosVec.Y) {
@@ -182,7 +182,7 @@ func TestMonsterRetreatToMaster5456D0NativeOriginalDistance(t *testing.T) {
 		for _, public := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/public=%v", tc.name, public), func(t *testing.T) {
 				s, unit, update, owners := monsterRetreatMasterNativeFixture5456D0(t)
-				unit.PosVec, owners[0].PosVec, update.Field329 = tc.unit, tc.owner, tc.follow
+				unit.PosVec, owners[0].PosVec, update.FollowRange = tc.unit, tc.owner, tc.follow
 				monsterRetreatMasterAssertNative5456D0(t, s, unit, update, public)
 			})
 		}
@@ -197,11 +197,11 @@ func TestMonsterRetreatToMaster5456D0NativeIndependentFiniteMatrix(t *testing.T)
 		update.AIStack[0].Action = uint32(ai.ACTION_RETREAT_TO_MASTER)
 		unit.PosVec = types.Ptf(float32(rng.Intn(10000)-5000), float32(rng.Intn(10000)-5000))
 		owners[0].PosVec = types.Ptf(float32(rng.Intn(10000)-5000), float32(rng.Intn(10000)-5000))
-		update.Field329 = float32(rng.Intn(9000))
+		update.FollowRange = float32(rng.Intn(9000))
 		if i%4 == 0 {
-			unit.PosVec, owners[0].PosVec, update.Field329 = types.Ptf(50, float32(rng.Float64()*1e-6)), types.Pointf{}, 20
+			unit.PosVec, owners[0].PosVec, update.FollowRange = types.Ptf(50, float32(rng.Float64()*1e-6)), types.Pointf{}, 20
 		} else if i%4 == 1 {
-			unit.PosVec, owners[0].PosVec, update.Field329 = types.Ptf(50, 0), types.Ptf(float32(-rng.Float64()*1e-6), 0), 20
+			unit.PosVec, owners[0].PosVec, update.FollowRange = types.Ptf(50, 0), types.Ptf(float32(-rng.Float64()*1e-6), 0), 20
 		}
 		monsterRetreatMasterAssertNative5456D0(t, s, unit, update, i%2 == 0)
 	}
@@ -214,7 +214,7 @@ func TestMonsterRetreatToMaster5456D0NativePushReloads(t *testing.T) {
 			unit.PosVec = types.Pointf{}
 			live, free := alloc.NewHigh(MonsterUpdateData{})
 			t.Cleanup(free)
-			*live = MonsterUpdateData{Field329: 777, ResumeLevel: 0.5}
+			*live = MonsterUpdateData{FollowRange: 777, ResumeLevel: 0.5}
 			var items [2]*AIStackItem
 			for i := range items {
 				item, free := alloc.NewHigh(AIStackItem{})
@@ -231,7 +231,7 @@ func TestMonsterRetreatToMaster5456D0NativePushReloads(t *testing.T) {
 						t.Errorf("arguments were evaluated before push/cancel: action=%v count=%d", action, len(args))
 					}
 					if i == 0 {
-						cached.Field329 = math.Float32frombits(0x7fc12345)
+						cached.FollowRange = math.Float32frombits(0x7fc12345)
 						unit.UpdateData, unit.ObjOwner = unsafe.Pointer(live), owners[1]
 					} else {
 						owners[2].PosVec = types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc54321))
@@ -265,7 +265,7 @@ func TestMonsterRetreatToMaster5456D0NativePushReloads(t *testing.T) {
 					t.Errorf("original post-push cached/live stores: item%d=%#v want=%#v", i, *item, want)
 				}
 			}
-			if *live != (MonsterUpdateData{Field329: 777, ResumeLevel: 0.5}) || s.Rand.Logic.Index() != 1496 || s.Rand.Other.Index() != 3905 {
+			if *live != (MonsterUpdateData{FollowRange: 777, ResumeLevel: 0.5}) || s.Rand.Logic.Index() != 1496 || s.Rand.Other.Index() != 3905 {
 				t.Fatal("callback scheduling changed live update or game RNG")
 			}
 		})

@@ -39,7 +39,7 @@ func monsterActionMoveToForAction5443F0(unit *Object, action ai.ActionType, hook
 	}
 	target := head.ArgPos(0)
 	if monsterActionPrevious5443F0(update) == ai.ACTION_ESCORT {
-		switch monsterMoveToRunBand544434(unit.PosVec, target, update.Field329) {
+		switch monsterMoveToRunBand544434(unit.PosVec, target, update.FollowRange) {
 		case -1:
 			if !update.StatusFlags.Has(object.MonStatusAlwaysRun) {
 				update.StatusFlags &^= object.MonStatusRunning

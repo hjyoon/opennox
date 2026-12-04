@@ -392,7 +392,7 @@ func monsterGeneratorSpawn54F070(
 		state.beholderType = uint16(deps.typeByName("Beholder"))
 	}
 	if spawned.TypeInd == state.beholderType {
-		monster.Direction94 = 0
+		monster.HomeDirection = 0
 	}
 	if !deps.register(generator, spawned) {
 		deps.freeObject(spawned)

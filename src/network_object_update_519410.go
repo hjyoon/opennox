@@ -231,7 +231,7 @@ func unitHealthSampleNative4D8760(obj *server.Object, player int) *uint16 {
 	case obj.Class().Has(object.ClassMonsterGenerator):
 		return &obj.UpdateDataMonsterGen().HealthSamples[player]
 	case obj.Class().Has(object.ClassMonster):
-		return &obj.UpdateDataMonster().HealthGraph103[player]
+		return &obj.UpdateDataMonster().HealthSamples[player]
 	case obj.Class().Has(object.ClassPlayer):
 		return &obj.UpdateDataPlayer().HealthSamples[player]
 	default:

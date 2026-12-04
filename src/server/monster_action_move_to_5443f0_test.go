@@ -157,7 +157,7 @@ func TestMonsterActionMoveTo5443F0EscortRunBands(t *testing.T) {
 	update.AIStack[0].Action = uint32(ai.ACTION_ESCORT)
 	update.AIStack[1] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO)}
 	update.AIStack[1].SetArgs(types.Ptf(300, 200), uint32(0))
-	update.Field329 = 10
+	update.FollowRange = 10
 	var events []ai.ActionType
 	monsterActionMoveTo5443F0(unit, moveToHooks5443F0(t, &events))
 	if !update.StatusFlags.Has(object.MonStatusRunning) {

@@ -52,7 +52,7 @@ func TestMonsterRetreatMasterNativeProduction5456D0(t *testing.T) {
 	unit.ObjOwner = owner
 	unit.HealthData.Cur, unit.HealthData.Max = 10, 100
 	unit.Buffs = 0
-	update.ResumeLevel, update.Field329, update.StatusFlags = 0.5, 20, 0
+	update.ResumeLevel, update.FollowRange, update.StatusFlags = 0.5, 20, 0
 	for i := range update.AIStack {
 		update.AIStack[i] = server.AIStackItem{}
 		for arg := range update.AIStack[i].Args {
@@ -84,7 +84,7 @@ func TestMonsterRetreatMasterNativeProduction5456D0(t *testing.T) {
 	case "anti-magic":
 		unit.HealthData.Cur, update.StatusFlags, unit.Buffs = 75, 0x20, 0x20000000
 	case "nan-range":
-		update.Field329 = math.Float32frombits(0x7fc12345)
+		update.FollowRange = math.Float32frombits(0x7fc12345)
 	default:
 		t.Fatal("unknown production branch")
 	}

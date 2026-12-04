@@ -23,20 +23,20 @@ type monsterInitTestObject4F0040 struct {
 }
 
 type monsterInitTestUpdate4F0040 struct {
-	name        string
-	monsterDef  *monsterInitTestDef4F0040
-	aiAction    uint32
-	sightRange  float32
-	aggression  float32
-	status      uint32
-	direction   uint32
-	positionX   uint32
-	positionY   uint32
-	healthGraph [32]uint16
-	field332    float32
-	field333    uint32
-	healthScale float32
-	fleeRange   float32
+	name            string
+	monsterDef      *monsterInitTestDef4F0040
+	aiAction        uint32
+	sightRange      float32
+	aggression      float32
+	status          uint32
+	direction       uint32
+	positionX       uint32
+	positionY       uint32
+	healthGraph     [32]uint16
+	npcSpeedSetting float32
+	field333        uint32
+	healthScale     float32
+	fleeRange       float32
 }
 
 type monsterInitTestDef4F0040 struct {
@@ -257,11 +257,11 @@ func (w *monsterInitTestWorld4F0040) hooks() monsterInitHooks4F0040[
 			w.record(fmt.Sprintf("subclass:%s=%#02x", unit.name, unit.subclass))
 			return unit.subclass
 		},
-		loadSpeedField332: func(update *monsterInitTestUpdate4F0040) float32 {
-			w.record(fmt.Sprintf("field332:%s=%#08x", update.name, math.Float32bits(update.field332)))
-			return update.field332
+		loadNPCSpeedSetting: func(update *monsterInitTestUpdate4F0040) float32 {
+			w.record(fmt.Sprintf("field332:%s=%#08x", update.name, math.Float32bits(update.npcSpeedSetting)))
+			return update.npcSpeedSetting
 		},
-		loadSpeedField333: func(update *monsterInitTestUpdate4F0040) uint32 {
+		loadRoamFlags: func(update *monsterInitTestUpdate4F0040) uint32 {
 			w.record(fmt.Sprintf("field333:%s=%#08x", update.name, update.field333))
 			return update.field333
 		},
@@ -295,14 +295,14 @@ func newMonsterInitTestWorld4F0040() *monsterInitTestWorld4F0040 {
 	def := &monsterInitTestDef4F0040{name: "def", meleeRange: 12.5}
 	health := &monsterInitTestHealth4F0040{name: "h0", current: 100, previous: 1, maximum: 100}
 	update := &monsterInitTestUpdate4F0040{
-		name:        "update",
-		monsterDef:  def,
-		aiAction:    0xaaaaaaaa,
-		status:      monsterInitStatusHold4F0040 | monsterInitStatusAlwaysRun4F0040,
-		field332:    3,
-		field333:    0x1234567e,
-		healthScale: 1.5,
-		fleeRange:   -1,
+		name:            "update",
+		monsterDef:      def,
+		aiAction:        0xaaaaaaaa,
+		status:          monsterInitStatusHold4F0040 | monsterInitStatusAlwaysRun4F0040,
+		npcSpeedSetting: 3,
+		field333:        0x1234567e,
+		healthScale:     1.5,
+		fleeRange:       -1,
 	}
 	unit := &monsterInitTestObject4F0040{
 		name:      "unit",

@@ -73,9 +73,9 @@ func monsterTailObject242(t *testing.T, srv *server.Server, typ *server.ObjectTy
 	t.Cleanup(freeShop)
 	obj.ObjClass, obj.ObjSubClass, obj.ObjFlags = object.ClassMonster, object.SubClass(subclass), 0
 	obj.UpdateData, obj.HealthData, obj.InitData = unsafe.Pointer(ud), health, unsafe.Pointer(shop)
-	ud.Field0 = 0xdeadface
-	ud.Field337, ud.Field335 = 0x11223301, 0x44556602
-	ud.Field361, ud.Field509 = 0xaabb0003|uint32(dormant)<<8, 0x77889904
+	ud.CurrentPolygonID = 0xdeadface
+	ud.UseDefaultResumeLevel, ud.UseDefaultRetreatLevel = 0x11223301, 0x44556602
+	ud.DefinitionLoadOptions, ud.UseDefaultSpells = 0xaabb0003|uint32(dormant)<<8, 0x77889904
 	for i := range ud.Color {
 		ud.Color[i] = server.Color3{R: byte(10 + i), G: byte(20 + i), B: byte(30 + i)}
 	}
@@ -97,11 +97,11 @@ func checkMonsterTailState242(t *testing.T, obj *server.Object, version int, sub
 	if got := [3]uint16{health.Cur, health.Field2, health.Max}; got != wantHealth {
 		t.Errorf("health = %v, want %v", got, wantHealth)
 	}
-	if ud.Field0 != 0xdeadface || ud.Field337 != 0x11223301 || ud.Field335 != 0x44556602 ||
-		ud.Field361 != 0xaabb0003|uint32(dormant)<<8 || ud.Field509 != 0x77889904 ||
+	if ud.CurrentPolygonID != 0xdeadface || ud.UseDefaultResumeLevel != 0x11223301 || ud.UseDefaultRetreatLevel != 0x44556602 ||
+		ud.DefinitionLoadOptions != 0xaabb0003|uint32(dormant)<<8 || ud.UseDefaultSpells != 0x77889904 ||
 		obj.ObjSubClass != object.SubClass(subclass) {
 		t.Errorf("partial-word definition/subclass mutation: %#x/%#x/%#x/%#x/%#x/%#x",
-			ud.Field0, ud.Field337, ud.Field335, ud.Field361, ud.Field509, obj.ObjSubClass)
+			ud.CurrentPolygonID, ud.UseDefaultResumeLevel, ud.UseDefaultRetreatLevel, ud.DefinitionLoadOptions, ud.UseDefaultSpells, obj.ObjSubClass)
 	}
 	wantSell := float32(2.5)
 	if mode == "read" && (!subclass.Has(object.MonsterShopkeeper) || version < 61) {
@@ -125,8 +125,8 @@ func checkMonsterTailState242(t *testing.T, obj *server.Object, version int, sub
 	}
 	row, err := json.Marshal(map[string]any{
 		"test": t.Name(), "version": version, "subclass": uint32(subclass), "mode": mode, "host": host, "dormant": dormant,
-		"health": [3]uint16{health.Cur, health.Field2, health.Max}, "field0": ud.Field0,
-		"field337": ud.Field337, "field335": ud.Field335, "field361": ud.Field361, "field509": ud.Field509,
+		"health": [3]uint16{health.Cur, health.Field2, health.Max}, "field0": ud.CurrentPolygonID,
+		"field337": ud.UseDefaultResumeLevel, "field335": ud.UseDefaultRetreatLevel, "field361": ud.DefinitionLoadOptions, "field509": ud.UseDefaultSpells,
 		"shop_sell_bits": math.Float32bits(shop.SellMultiplier), "subclass_after": uint32(obj.ObjSubClass), "poison": obj.PoisonLevel,
 	})
 	if err != nil {

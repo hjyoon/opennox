@@ -20,8 +20,8 @@ func TestScriptMonsterGoHome512A00BuildsNativeActionStack(t *testing.T) {
 	update := unit.UpdateDataMonster()
 	update.AIStackInd = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT)}
-	update.Direction94 = 32
-	update.Pos95 = types.Pointf{
+	update.HomeDirection = 32
+	update.HomePosition = types.Pointf{
 		X: math.Float32frombits(0x7fa12345),
 		Y: math.Float32frombits(0x80000000),
 	}
@@ -38,7 +38,7 @@ func TestScriptMonsterGoHome512A00BuildsNativeActionStack(t *testing.T) {
 	if report.Type() != ai.ACTION_REPORT || report.Args != [4]uintptr{uintptr(ai.ACTION_MOVE_TO_HOME), 0, 0, 0} {
 		t.Fatalf("report = %#v, want ACTION_REPORT with MOVE_TO_HOME argument", report)
 	}
-	cos, sin := SinCosDir(byte(update.Direction94))
+	cos, sin := SinCosDir(byte(update.HomeDirection))
 	wantFaceX := math.Float32bits(float32(float64(cos)*10.0 + float64(unit.PosVec.X)))
 	wantFaceY := math.Float32bits(float32(float64(sin)*10.0 + float64(unit.PosVec.Y)))
 	if face.Type() != ai.ACTION_FACE_LOCATION || face.ArgU32(0) != wantFaceX || face.ArgU32(1) != wantFaceY ||

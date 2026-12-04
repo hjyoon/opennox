@@ -23,7 +23,7 @@ func TestMonsterActionNamesNativeDefinitionWire(t *testing.T) {
 		for _, xor := range []bool{false, true} {
 			t.Run(fmt.Sprintf("id-%08x/xor-%t", c.Value, xor), func(t *testing.T) {
 				ud := new(server.MonsterUpdateData)
-				ud.AIAction340 = c.Value
+				ud.InitialAction = c.Value
 				// Keep the existing independently audited R237 definition
 				// write boundaries. Only the final name varies, supplied by
 				// the unchanged original 005345B0 execution above.

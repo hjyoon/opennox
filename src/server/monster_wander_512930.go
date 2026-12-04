@@ -24,7 +24,7 @@ type monsterWanderHooks512930[O, U any, A comparable] struct {
 
 // monsterWander512930 replaces an eligible monster's action stack with a
 // REPORT marker followed by ROAM. The UpdateData handle is intentionally
-// loaded before any stack callback, while Field333 is read through that
+// loaded before any stack callback, while RoamFlags is read through that
 // cached handle only after the ROAM argument-zero store. The original has no
 // null-object or null-UpdateData guard, so this semantic core adds none.
 func monsterWander512930[O, U any, A comparable](unit O, hooks monsterWanderHooks512930[O, U, A]) {

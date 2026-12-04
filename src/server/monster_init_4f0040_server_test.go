@@ -92,19 +92,19 @@ func TestMonsterInit4F0040NativeLayout(t *testing.T) {
 		{"Object.HealthData", unsafe.Offsetof(Object{}.HealthData), wantObjectHealth},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"MonsterUpdateData size", unsafe.Sizeof(MonsterUpdateData{}), wantUpdateSize},
-		{"MonsterUpdateData.Direction94", unsafe.Offsetof(MonsterUpdateData{}.Direction94), wantUpdateDirection},
-		{"MonsterUpdateData.Pos95", unsafe.Offsetof(MonsterUpdateData{}.Pos95), wantUpdatePosition},
-		{"MonsterUpdateData.HealthGraph103", unsafe.Offsetof(MonsterUpdateData{}.HealthGraph103), wantUpdateHealthGraph},
+		{"MonsterUpdateData.Direction94", unsafe.Offsetof(MonsterUpdateData{}.HomeDirection), wantUpdateDirection},
+		{"MonsterUpdateData.Pos95", unsafe.Offsetof(MonsterUpdateData{}.HomePosition), wantUpdatePosition},
+		{"MonsterUpdateData.HealthGraph103", unsafe.Offsetof(MonsterUpdateData{}.HealthSamples), wantUpdateHealthGraph},
 		{"MonsterUpdateData.MonsterDef", unsafe.Offsetof(MonsterUpdateData{}.MonsterDef), wantUpdateDef},
 		{"MonsterUpdateData.AIStackInd", unsafe.Offsetof(MonsterUpdateData{}.AIStackInd), wantUpdateStackIndex},
 		{"MonsterUpdateData.AIStack", unsafe.Offsetof(MonsterUpdateData{}.AIStack), wantUpdateStack},
 		{"MonsterUpdateData.Aggression", unsafe.Offsetof(MonsterUpdateData{}.Aggression), wantUpdateAggression},
 		{"MonsterUpdateData.SightRange", unsafe.Offsetof(MonsterUpdateData{}.SightRange), wantUpdateSight},
-		{"MonsterUpdateData.Field332", unsafe.Offsetof(MonsterUpdateData{}.Field332), wantUpdateField332},
-		{"MonsterUpdateData.Field333", unsafe.Offsetof(MonsterUpdateData{}.Field333), wantUpdateField333},
-		{"MonsterUpdateData.Field338", unsafe.Offsetof(MonsterUpdateData{}.Field338), wantUpdateHealthScale},
+		{"MonsterUpdateData.Field332", unsafe.Offsetof(MonsterUpdateData{}.NPCSpeedSetting), wantUpdateField332},
+		{"MonsterUpdateData.Field333", unsafe.Offsetof(MonsterUpdateData{}.RoamFlags), wantUpdateField333},
+		{"MonsterUpdateData.Field338", unsafe.Offsetof(MonsterUpdateData{}.InitialHealthScale), wantUpdateHealthScale},
 		{"MonsterUpdateData.FleeRange", unsafe.Offsetof(MonsterUpdateData{}.FleeRange), wantUpdateFlee},
-		{"MonsterUpdateData.AIAction340", unsafe.Offsetof(MonsterUpdateData{}.AIAction340), wantUpdateAction},
+		{"MonsterUpdateData.AIAction340", unsafe.Offsetof(MonsterUpdateData{}.InitialAction), wantUpdateAction},
 		{"MonsterUpdateData.StatusFlags", unsafe.Offsetof(MonsterUpdateData{}.StatusFlags), wantUpdateStatus},
 		{"AIStackItem size", unsafe.Sizeof(AIStackItem{}), wantActionSize},
 		{"AIStackItem.Action", unsafe.Offsetof(AIStackItem{}.Action), 0},
@@ -150,10 +150,10 @@ func TestMonsterInit4F0040NativePlantState(t *testing.T) {
 		{R: 10, G: 11, B: 12}, {R: 13, G: 14, B: 15}, {R: 16, G: 17, B: 18},
 	}
 	update := &MonsterUpdateData{
-		MonsterDef: &MonsterDef{MeleeAttackRange112: 12.5},
-		AIStackInd: 0,
-		Field332:   3,
-		Field338:   1.5,
+		MonsterDef:         &MonsterDef{MeleeAttackRange112: 12.5},
+		AIStackInd:         0,
+		NPCSpeedSetting:    3,
+		InitialHealthScale: 1.5,
 		StatusFlags: object.MonStatusCanCastSpells |
 			object.MonStatusHoldYourGround |
 			object.MonStatusAlwaysRun,
@@ -191,24 +191,24 @@ func TestMonsterInit4F0040NativePlantState(t *testing.T) {
 	if healthCalls != 1 || health.Cur != 150 || health.Field2 != 150 {
 		t.Fatalf("health calls/state = %d/%+v", healthCalls, health)
 	}
-	for index, value := range update.HealthGraph103 {
+	for index, value := range update.HealthSamples {
 		if value != 150 {
 			t.Fatalf("health graph %d = %d", index, value)
 		}
 	}
-	if update.AIAction340 != uint32(ai.ACTION_INVALID) || update.AIStackInd != 0 {
-		t.Fatalf("AI action/index = %d/%d", update.AIAction340, update.AIStackInd)
+	if update.InitialAction != uint32(ai.ACTION_INVALID) || update.AIStackInd != 0 {
+		t.Fatalf("AI action/index = %d/%d", update.InitialAction, update.AIStackInd)
 	}
 	item := &update.AIStack[0]
 	if item.Action != uint32(ai.ACTION_GUARD) || uint32(item.Args[0]) != 0x7fc12345 ||
 		uint32(item.Args[1]) != 0x80000000 || uint32(item.Args[2]) != 0xffff8001 {
 		t.Fatalf("guard item = action %d args %#x/%#x/%#x", item.Action, item.Args[0], item.Args[1], item.Args[2])
 	}
-	if math.Float32bits(update.SightRange) != 0x41ce0000 || update.Direction94 != 0xffff8001 ||
-		math.Float32bits(update.Pos95.X) != 0x7fc12345 || math.Float32bits(update.Pos95.Y) != 0x80000000 {
+	if math.Float32bits(update.SightRange) != 0x41ce0000 || update.HomeDirection != 0xffff8001 ||
+		math.Float32bits(update.HomePosition.X) != 0x7fc12345 || math.Float32bits(update.HomePosition.Y) != 0x80000000 {
 		t.Fatalf("sight/direction/position = %#08x/%#08x/%#08x/%#08x",
-			math.Float32bits(update.SightRange), update.Direction94,
-			math.Float32bits(update.Pos95.X), math.Float32bits(update.Pos95.Y))
+			math.Float32bits(update.SightRange), update.HomeDirection,
+			math.Float32bits(update.HomePosition.X), math.Float32bits(update.HomePosition.Y))
 	}
 	if math.Float32bits(unit.SpeedBase) != 0x404ccccd || math.Float32bits(update.FleeRange) != 0 {
 		t.Fatalf("speed/flee = %#08x/%#08x", math.Float32bits(unit.SpeedBase), math.Float32bits(update.FleeRange))
@@ -248,7 +248,7 @@ func TestMonsterInit4F0040NativeUsesSeparatePlantAndExactFishCaches(t *testing.T
 
 func TestMonsterInit4F0040NativeUsesExactLogicRandomSpeed(t *testing.T) {
 	s := newMonsterInitNativeServer4F0040(t)
-	update := &MonsterUpdateData{AIAction340: uint32(ai.ACTION_INVALID)}
+	update := &MonsterUpdateData{InitialAction: uint32(ai.ACTION_INVALID)}
 	health := &HealthData{Cur: 9, Max: 10}
 	unit := &Object{
 		TypeInd:      99,

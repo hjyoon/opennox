@@ -31,50 +31,50 @@ const (
 )
 
 type monsterInitHooks4F0040[O, U, H, D any, A comparable] struct {
-	loadUnitArg       func() O
-	loadUpdateData    func(O) U
-	loadPlantTypeID   func() uint32
-	loadObjectFlags   func(O) uint32
-	loadTypeIndex     func(O) uint16
-	isRat             func(O) bool
-	isFish            func(O) bool
-	isFrog            func(O) bool
-	clearActionStack  func(O)
-	loadMonsterDef    func(U) D
-	loadMeleeRange    func(D) float32
-	loadCircleRadius  func(O) float32
-	loadAIAction      func(U) uint32
-	storeAIAction     func(U, uint32)
-	storeSightRange   func(U, float32)
-	storeAggression   func(U, float32)
-	loadStatus        func(U) uint32
-	storeStatus       func(U, uint32)
-	pushAction        func(O, uint32) A
-	storeActionArg    func(A, int, uint32)
-	storeActionArgLow func(A, int, uint8)
-	canAttackAtWill   func(O) bool
-	loadPositionXBits func(O) uint32
-	loadPositionYBits func(O) uint32
-	loadFrame         func() uint32
-	loadDirection     func(O) int16
-	storeDirection    func(U, uint32)
-	storePositionX    func(U, uint32)
-	storePositionY    func(U, uint32)
-	loadHealth        func(O) H
-	loadHealthMaximum func(H) uint16
-	loadHealthCurrent func(H) uint16
-	loadHealthScale   func(U) float32
-	setHealth         func(O, uint16)
-	storeHealthPrev   func(H, uint16)
-	storeHealthGraph  func(U, int, uint16)
-	loadSubclassLow   func(O) uint8
-	loadSpeedField332 func(U) float32
-	loadSpeedField333 func(U) uint32
-	randomFloat       func(float32, float32, string, int) float64
-	loadSpeedBase     func(O) float32
-	storeSpeedBase    func(O, float32)
-	canCast           func(O) bool
-	storeFleeRange    func(U, float32)
+	loadUnitArg         func() O
+	loadUpdateData      func(O) U
+	loadPlantTypeID     func() uint32
+	loadObjectFlags     func(O) uint32
+	loadTypeIndex       func(O) uint16
+	isRat               func(O) bool
+	isFish              func(O) bool
+	isFrog              func(O) bool
+	clearActionStack    func(O)
+	loadMonsterDef      func(U) D
+	loadMeleeRange      func(D) float32
+	loadCircleRadius    func(O) float32
+	loadAIAction        func(U) uint32
+	storeAIAction       func(U, uint32)
+	storeSightRange     func(U, float32)
+	storeAggression     func(U, float32)
+	loadStatus          func(U) uint32
+	storeStatus         func(U, uint32)
+	pushAction          func(O, uint32) A
+	storeActionArg      func(A, int, uint32)
+	storeActionArgLow   func(A, int, uint8)
+	canAttackAtWill     func(O) bool
+	loadPositionXBits   func(O) uint32
+	loadPositionYBits   func(O) uint32
+	loadFrame           func() uint32
+	loadDirection       func(O) int16
+	storeDirection      func(U, uint32)
+	storePositionX      func(U, uint32)
+	storePositionY      func(U, uint32)
+	loadHealth          func(O) H
+	loadHealthMaximum   func(H) uint16
+	loadHealthCurrent   func(H) uint16
+	loadHealthScale     func(U) float32
+	setHealth           func(O, uint16)
+	storeHealthPrev     func(H, uint16)
+	storeHealthGraph    func(U, int, uint16)
+	loadSubclassLow     func(O) uint8
+	loadNPCSpeedSetting func(U) float32
+	loadRoamFlags       func(U) uint32
+	randomFloat         func(float32, float32, string, int) float64
+	loadSpeedBase       func(O) float32
+	storeSpeedBase      func(O, float32)
+	canCast             func(O) bool
+	storeFleeRange      func(U, float32)
 }
 
 // Keep GAME.EXE's x87 53-bit arithmetic boundaries explicit. All operands
@@ -107,9 +107,9 @@ func monsterInitScaledHealth4F0040(maximum uint16, scale float32) uint16 {
 	return uint16(int64(math.Trunc(value)))
 }
 
-func monsterInitNPCSpeed4F0040(field332 float32) float32 {
+func monsterInitNPCSpeed4F0040(npcSpeedSetting float32) float32 {
 	value := monsterInitMul64_4F0040(
-		float64(field332),
+		float64(npcSpeedSetting),
 		float64(math.Float32frombits(monsterInitSpeedHalfBits4F0040)),
 	)
 	value = monsterInitAdd64_4F0040(
@@ -201,7 +201,7 @@ func monsterInit4F0040[O, U, H, D any, A comparable](
 			item := h.pushAction(unit, monsterInitActionRoam4F0040)
 			if item != zeroActionItem {
 				h.storeActionArg(item, 0, 0)
-				h.storeActionArgLow(item, 2, uint8(h.loadSpeedField333(update)))
+				h.storeActionArgLow(item, 2, uint8(h.loadRoamFlags(update)))
 			}
 		}
 	case monsterInitActionGuard4F0040:
@@ -242,8 +242,8 @@ func monsterInit4F0040[O, U, H, D any, A comparable](
 	}
 
 	if h.loadSubclassLow(unit)&monsterInitNPCSubclassMask4F0040 != 0 {
-		field332 := h.loadSpeedField332(update)
-		h.storeSpeedBase(unit, monsterInitNPCSpeed4F0040(field332))
+		npcSpeedSetting := h.loadNPCSpeedSetting(update)
+		h.storeSpeedBase(unit, monsterInitNPCSpeed4F0040(npcSpeedSetting))
 	} else {
 		random := h.randomFloat(
 			math.Float32frombits(monsterInitSpeedMinBits4F0040),

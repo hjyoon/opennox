@@ -147,7 +147,7 @@ func newRetreatMasterWorld5456D0(t *testing.T, input retreatMasterInput5456D0) *
 		w.Objects[i].PosVec = types.Ptf(math.Float32frombits(point[0]), math.Float32frombits(point[1]))
 	}
 	for i, update := range w.Updates {
-		update.Field329, update.ResumeLevel = math.Float32frombits(input.Ranges[i]), math.Float32frombits(input.Resume[i])
+		update.FollowRange, update.ResumeLevel = math.Float32frombits(input.Ranges[i]), math.Float32frombits(input.Resume[i])
 		update.StatusFlags = object.MonsterStatus(input.Status[i])
 	}
 	for i, item := range w.Items {
@@ -222,7 +222,7 @@ func (w *retreatMasterWorld5456D0) snapshot() retreatMasterState5456D0 {
 		out.Positions[i] = [2]uint32{math.Float32bits(obj.PosVec.X), math.Float32bits(obj.PosVec.Y)}
 	}
 	for i, update := range w.Updates {
-		out.Ranges[i], out.Resume[i], out.Status[i] = math.Float32bits(update.Field329), math.Float32bits(update.ResumeLevel), uint32(update.StatusFlags)
+		out.Ranges[i], out.Resume[i], out.Status[i] = math.Float32bits(update.FollowRange), math.Float32bits(update.ResumeLevel), uint32(update.StatusFlags)
 	}
 	for i, item := range w.Items {
 		out.Items[i][0], out.Items[i][5] = item.Action, item.Field5
@@ -259,7 +259,7 @@ func (w *retreatMasterWorld5456D0) mutate(m retreatMasterMutation5456D0) {
 	}
 	for i, update := range w.Updates {
 		if m.Ranges != nil {
-			update.Field329 = math.Float32frombits(m.Ranges[i])
+			update.FollowRange = math.Float32frombits(m.Ranges[i])
 		}
 		if m.Resume != nil {
 			update.ResumeLevel = math.Float32frombits(m.Resume[i])

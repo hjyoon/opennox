@@ -151,7 +151,7 @@ func (sc *e2eScenario) AssertQuestMinion(typeID string, minimum int, name string
 			// RewardActivate may legitimately return nil. Log inventory rather
 			// than inventing a guaranteed drop count; unit tests check attempts.
 			e2eLog.Printf("QUEST MINION ALIVE: type=%s object=%p update=%p definition=%p health=%d/%d power=%d aggression=%.6f skill=%.6f inventory=%d pos=%v",
-				typeID, obj, obj.UpdateData, update.MonsterDef, obj.HealthData.Cur, obj.HealthData.Max, update.Field510, update.Aggression, update.Field330, len(inventory), obj.PosVec)
+				typeID, obj, obj.UpdateData, update.MonsterDef, obj.HealthData.Cur, obj.HealthData.Max, update.SpellPower, update.Aggression, update.SpellAimAccuracy, len(inventory), obj.PosVec)
 		}
 		if count < minimum {
 			e2eError(fmt.Errorf("Quest minion is missing: type=%s count=%d minimum=%d", typeID, count, minimum))

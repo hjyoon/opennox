@@ -19,7 +19,7 @@ func TestMonsterRetreatMasterNativeLayout5456D0(t *testing.T) {
 	// Keep the existing independent EXT-layout guard as well as every field.
 	TestMonsterDodgeablesNativeLayout547C50(t)
 	prefix := unsafe.Offsetof(unit.ScriptPickup) + unsafe.Sizeof(unit.ScriptPickup)
-	want := [11]uintptr{unsafe.Offsetof(unit.ObjOwner), unsafe.Offsetof(unit.UpdateData), unsafe.Offsetof(unit.PosVec), unsafe.Offsetof(unit.HealthData), prefix, unsafe.Offsetof(update.Field329), unsafe.Offsetof(update.ResumeLevel), unsafe.Offsetof(update.StatusFlags), unsafe.Sizeof(item), unsafe.Offsetof(item.Args), unsafe.Offsetof(item.Field5)}
+	want := [11]uintptr{unsafe.Offsetof(unit.ObjOwner), unsafe.Offsetof(unit.UpdateData), unsafe.Offsetof(unit.PosVec), unsafe.Offsetof(unit.HealthData), prefix, unsafe.Offsetof(update.FollowRange), unsafe.Offsetof(update.ResumeLevel), unsafe.Offsetof(update.StatusFlags), unsafe.Sizeof(item), unsafe.Offsetof(item.Args), unsafe.Offsetof(item.Field5)}
 	if got := retreatMasterOriginalLayout5456D0(); got != want {
 		t.Fatal("independent native C/Go object/MUD/action layout", got, want)
 	}
@@ -46,7 +46,7 @@ func TestMonsterRetreatMasterNativeCBefore5456D0(t *testing.T) {
 	unit.ObjOwner = owner
 	unit.HealthData.Cur, unit.HealthData.Max = 10, 100
 	unit.Buffs = 0x20000000
-	update.ResumeLevel, update.Field329, update.StatusFlags = 0.5, 20, 0
+	update.ResumeLevel, update.FollowRange, update.StatusFlags = 0.5, 20, 0
 	update.AIStackInd, update.AIStack[0].Action = 0, uint32(ai.ACTION_RETREAT_TO_MASTER)
 	update.SoundSet122 = unsafe.Pointer(owner)
 	if !s.MonsterActionRetreatToMaster5456D0(unit) || update.AIStackInd != 2 || update.AIStack[1].Type() != ai.DEPENDENCY_OBJECT_FARTHER_THAN || update.AIStack[2].Type() != ai.ACTION_MOVE_TO {

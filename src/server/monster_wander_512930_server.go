@@ -39,7 +39,7 @@ func monsterWanderNative512930(unit *Object) {
 		},
 		storeArgU32: monsterWanderStoreArgU32512930,
 		loadRoamFlagsLow: func(update *MonsterUpdateData) uint8 {
-			return uint8(update.Field333)
+			return uint8(update.RoamFlags)
 		},
 		storeArgLow: monsterWanderStoreArgLow512930,
 	})
@@ -55,7 +55,7 @@ func (*Server) ScriptMonsterRoam512930(unit *Object) {
 var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.ObjClass)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.ObjFlags)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.Field333)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.RoamFlags)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(AIStackItem{}.Action)]
 	_ = [1]struct{}{}[unsafe.Sizeof(uintptr(0))-unsafe.Sizeof(AIStackItem{}.Args[0])]
 )

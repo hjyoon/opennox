@@ -104,8 +104,8 @@ func TestMonsterPolygonFrozenOriginalC421FF0(t *testing.T) {
 func compareMonsterPolygon421FF0(t *testing.T, in monsterPolygonInput421FF0, want monsterPolygonOutcome421FF0) {
 	t.Helper()
 	f32 := math.Float32frombits
-	update := game4ConsumerValue(t, server.MonsterUpdateData{Field0: in.Current})
-	alternate := game4ConsumerValue(t, server.MonsterUpdateData{Field0: 0x137fff0})
+	update := game4ConsumerValue(t, server.MonsterUpdateData{CurrentPolygonID: in.Current})
+	alternate := game4ConsumerValue(t, server.MonsterUpdateData{CurrentPolygonID: 0x137fff0})
 	unit := game4ConsumerValue(t, server.Object{
 		ObjClass: object.Class(in.Clazz), UpdateData: unsafe.Pointer(update),
 		PosVec: types.Ptf(f32(in.Position[0]), f32(in.Position[1])), PrevPos: types.Ptf(f32(in.Previous[0]), f32(in.Previous[1])),
@@ -137,7 +137,7 @@ func compareMonsterPolygon421FF0(t *testing.T, in monsterPolygonInput421FF0, wan
 			event(kind, point[0], point[1], previous)
 			switch in.Mutation {
 			case "lookup-current":
-				update.Field0 = 4
+				update.CurrentPolygonID = 4
 			case "lookup-update":
 				unit.UpdateData = unsafe.Pointer(alternate)
 			}
@@ -153,7 +153,7 @@ func compareMonsterPolygon421FF0(t *testing.T, in monsterPolygonInput421FF0, wan
 				if word != 30 {
 					t.Fatalf("leave callback word = %d", word)
 				}
-				event("transition-leave", recordID[p], p.Field_0[word+1], update.Field0)
+				event("transition-leave", recordID[p], p.Field_0[word+1], update.CurrentPolygonID)
 				switch in.Mutation {
 				case "leave-disable-enter":
 					records[in.Destination].Field_0[29] = ^uint32(0)
@@ -164,7 +164,7 @@ func compareMonsterPolygon421FF0(t *testing.T, in monsterPolygonInput421FF0, wan
 				if word != 28 {
 					t.Fatalf("enter callback word = %d", word)
 				}
-				event("transition-enter", recordID[p], p.Field_0[word+1], update.Field0)
+				event("transition-enter", recordID[p], p.Field_0[word+1], update.CurrentPolygonID)
 				if in.Mutation == "enter-replace-id" {
 					records[in.Destination].Field_0[20] = 37
 				}
@@ -172,7 +172,7 @@ func compareMonsterPolygon421FF0(t *testing.T, in monsterPolygonInput421FF0, wan
 				if word != 30 {
 					t.Fatalf("exit callback word = %d", word)
 				}
-				event("exit", recordID[p], p.Field_0[word+1], update.Field0)
+				event("exit", recordID[p], p.Field_0[word+1], update.CurrentPolygonID)
 				if in.Mutation == "exit-replace-update" {
 					unit.UpdateData = unsafe.Pointer(alternate)
 				}
@@ -190,9 +190,9 @@ func compareMonsterPolygon421FF0(t *testing.T, in monsterPolygonInput421FF0, wan
 		t.Fatal(err)
 	}
 	ids := [3]uint32{records[2].Field_0[20], records[3].Field_0[20], records[4].Field_0[20]}
-	if update.Field0 != want.Current || alternate.Field0 != want.Alternate || ids != want.PolygonIDs ||
+	if update.CurrentPolygonID != want.Current || alternate.CurrentPolygonID != want.Alternate || ids != want.PolygonIDs ||
 		(unit.UpdateData == unsafe.Pointer(update)) != want.CachedUnitUpdate || !bytes.Equal(gotEvents, want.Events) {
 		t.Fatalf("current/alternate/ids = %d/%d/%v, want %d/%d/%v\ntrace: %s\nstock: %s",
-			update.Field0, alternate.Field0, ids, want.Current, want.Alternate, want.PolygonIDs, gotEvents, want.Events)
+			update.CurrentPolygonID, alternate.CurrentPolygonID, ids, want.Current, want.Alternate, want.PolygonIDs, gotEvents, want.Events)
 	}
 }

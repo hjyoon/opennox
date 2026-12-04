@@ -152,7 +152,7 @@ func defaultDropNative4ED290(
 			return uint32((*MonsterUpdateData)(update).StatusFlags)
 		},
 		storeMonsterAction: func(update unsafe.Pointer, action uint32) {
-			(*MonsterUpdateData)(update).AIAction340 = action
+			(*MonsterUpdateData)(update).InitialAction = action
 		},
 		storeMonsterStatus: func(update unsafe.Pointer, status uint32) {
 			(*MonsterUpdateData)(update).StatusFlags = object.MonsterStatus(status)

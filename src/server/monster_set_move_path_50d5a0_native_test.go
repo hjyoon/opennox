@@ -37,7 +37,7 @@ func monsterSetMovePathRefArrival50D5A0(from, to types.Pointf) bool {
 
 func monsterSetMovePathAssertRefresh50D5A0(t *testing.T, unit *Object, update *MonsterUpdateData, waypoint *Waypoint, last, target types.Pointf, direct bool, frame, previous uint32) {
 	t.Helper()
-	*update = MonsterUpdateData{Field0: 0x12345678, Field1: 0x89abcdef,
+	*update = MonsterUpdateData{CurrentPolygonID: 0x12345678, Field1: 0x89abcdef,
 		DetailedPathIndex: 7, DetailedPathFrame: previous, DetailedPathStatus: 0x12340000, MoveAttemptFrame: 0x76543210}
 	unit.PosVec = types.Ptf(1000, 1000)
 	threshold := int64(2500)

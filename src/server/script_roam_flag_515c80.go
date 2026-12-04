@@ -12,5 +12,5 @@ func (obj *Object) SetRoamFlag515C80(flag uint8) {
 	if update == nil {
 		return
 	}
-	update.Field333 = update.Field333&^uint32(0xff) | uint32(flag)
+	update.RoamFlags = update.RoamFlags&^uint32(0xff) | uint32(flag)
 }

@@ -157,10 +157,10 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 	if err := monsterRWActionWordPair529CE0(cf, &ud.WaypointTargetXBits, &ud.WaypointTargetYBits); err != nil {
 		return fmt.Errorf("field92 and field93: %w", err)
 	}
-	if ud.Direction94, err = monsterRWU32(cf, ud.Direction94); err != nil {
+	if ud.HomeDirection, err = monsterRWU32(cf, ud.HomeDirection); err != nil {
 		return fmt.Errorf("direction94: %w", err)
 	}
-	if err := monsterRWActionFloatPair529CE0(cf, &ud.Pos95.X, &ud.Pos95.Y); err != nil {
+	if err := monsterRWActionFloatPair529CE0(cf, &ud.HomePosition.X, &ud.HomePosition.Y); err != nil {
 		return fmt.Errorf("pos95: %w", err)
 	}
 	soundName := ""

@@ -1308,7 +1308,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 					np.DamageSource = nil
 					ud.MonsterClearSeenEnemies528560()
 					ud.PreferredEnemy = nil
-					ud.Field0 = 0xDEADFACE
+					ud.CurrentPolygonID = 0xDEADFACE
 					p := m.Pos()
 					np.MonsterPushAction(ai.ACTION_ESCORT, p.X, p.Y, m)
 					if np.Class().Has(object.ClassMonster) && np.SubClass().AsMonster().HasAny(object.MonsterNPC|object.MonsterFemaleNPC) {

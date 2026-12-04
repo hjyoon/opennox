@@ -23,7 +23,7 @@ func MonsterPolygonTransition421FF0(unit *server.Object, r MonsterPolygonRuntime
 		return
 	}
 	update := unit.UpdateDataMonster()
-	current := update.Field0
+	current := update.CurrentPolygonID
 	pos, previous := unit.PosVec, unit.PrevPos
 	if current != monsterPolygonUninitialized421FF0 &&
 		polygonCoordinateEqual421FF0(pos.X, previous.X) && polygonCoordinateEqual421FF0(pos.Y, previous.Y) {
@@ -31,7 +31,7 @@ func MonsterPolygonTransition421FF0(unit *server.Object, r MonsterPolygonRuntime
 	}
 	point := [2]int32{server.X87TruncateSignedDWORD419A70(pos.X), server.X87TruncateSignedDWORD419A70(pos.Y)}
 	next := r.Find(point, current)
-	current = update.Field0
+	current = update.CurrentPolygonID
 	if next != nil {
 		if current == next.Field_0[20] {
 			return
@@ -46,7 +46,7 @@ func MonsterPolygonTransition421FF0(unit *server.Object, r MonsterPolygonRuntime
 				r.Callback(next, 28, unit, server.NoxEventPolygonEnterYYY)
 			}
 		}
-		update.Field0 = next.Field_0[20]
+		update.CurrentPolygonID = next.Field_0[20]
 		return
 	}
 	if current == 0 || current == monsterPolygonUninitialized421FF0 {
@@ -55,5 +55,5 @@ func MonsterPolygonTransition421FF0(unit *server.Object, r MonsterPolygonRuntime
 	if old := r.ByID(current); old != nil && old.Field_0[21] != 0 && old.Field_0[31] != ^uint32(0) {
 		r.Callback(old, 30, unit, server.NoxEventPolygonEnterXXX)
 	}
-	update.Field0 = 0
+	update.CurrentPolygonID = 0
 }

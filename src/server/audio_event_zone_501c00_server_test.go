@@ -32,7 +32,7 @@ func TestAudioEventZoneNativeLayout501C00(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantObjectClass},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayerUpdatePlayer},
-		{"MonsterUpdateData.Field0", unsafe.Offsetof(MonsterUpdateData{}.Field0), 0},
+		{"MonsterUpdateData.Field0", unsafe.Offsetof(MonsterUpdateData{}.CurrentPolygonID), 0},
 		{"Player.field3668", unsafe.Offsetof(Player{}.field3668), wantPlayerZone},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
 		{"Pointf.X", unsafe.Offsetof(types.Pointf{}.X), 0},
@@ -86,7 +86,7 @@ func TestAudioEventZoneNative501C00PreservesPointersAndUnsignedZone(t *testing.T
 }
 
 func TestAudioEventZoneNative501C00MonsterAndFallback(t *testing.T) {
-	monsterUpdate := &MonsterUpdateData{Field0: 0xfedcba98}
+	monsterUpdate := &MonsterUpdateData{CurrentPolygonID: 0xfedcba98}
 	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(monsterUpdate)}
 	monsterPolygon := new(uintptr)
 	fallbackPolygon := new(uintptr)
@@ -117,7 +117,7 @@ func TestAudioEventZoneNative501C00MonsterAndFallback(t *testing.T) {
 		},
 	}
 	got := audioEventZoneNative501C00(&position, unit, runtimeHooks)
-	if got != 0xc3 || byID != monsterUpdate.Field0 || point != [2]int32{12, -8} || previous != 0 {
+	if got != 0xc3 || byID != monsterUpdate.CurrentPolygonID || point != [2]int32{12, -8} || previous != 0 {
 		t.Fatalf("result/byID/point/previous = %#x/%#x/%v/%#x", got, byID, point, previous)
 	}
 	wantZones := []unsafe.Pointer{unsafe.Pointer(monsterPolygon), unsafe.Pointer(fallbackPolygon)}
@@ -127,14 +127,14 @@ func TestAudioEventZoneNative501C00MonsterAndFallback(t *testing.T) {
 }
 
 func TestAudioEventZoneNative501C00MissingMonsterPolygonSkipsZone(t *testing.T) {
-	update := &MonsterUpdateData{Field0: 0xdeadface}
+	update := &MonsterUpdateData{CurrentPolygonID: 0xdeadface}
 	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update)}
 	position := types.Ptf(1, 2)
 	zoneCalls := 0
 	got := audioEventZoneNative501C00(&position, unit, AudioEventZoneRuntime501C00{
 		PolygonByID: func(id uint32) unsafe.Pointer {
-			if id != update.Field0 {
-				t.Fatalf("id = %#x, want %#x", id, update.Field0)
+			if id != update.CurrentPolygonID {
+				t.Fatalf("id = %#x, want %#x", id, update.CurrentPolygonID)
 			}
 			return nil
 		},

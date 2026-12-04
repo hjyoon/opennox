@@ -80,7 +80,7 @@ func summonUnitNative5016C0(
 		},
 		orderUnit: deps.runtime.OrderUnit,
 		storeAIAction: func(update *MonsterUpdateData, action uint32) {
-			update.AIAction340 = action
+			update.InitialAction = action
 		},
 		loadSubclass: func(obj *Object) uint32 {
 			return uint32(obj.ObjSubClass)
@@ -139,7 +139,7 @@ var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.NetCode)]
 	_ = [1]struct{}{}[2-unsafe.Sizeof(Object{}.Direction1)]
 	_ = [1]struct{}{}[2-unsafe.Sizeof(Object{}.Direction2)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.AIAction340)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.InitialAction)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.StatusFlags)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.SummonOrderAll)]
 	_ = [1]struct{}{}[1-unsafe.Sizeof(Player{}.PlayerInd)]

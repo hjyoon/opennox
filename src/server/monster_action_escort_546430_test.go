@@ -46,7 +46,7 @@ func monsterEscortTestUnit546430(t *testing.T, target *Object) *Object {
 	update := unit.UpdateDataMonster()
 	update.AIStackInd = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_ESCORT)
-	update.Field329 = 10
+	update.FollowRange = 10
 	monsterEscortSetTarget546430(&update.AIStack[0], target)
 	return unit
 }
@@ -278,7 +278,7 @@ func TestMonsterActionEscort546430FarPushOrderAndLiveReloads(t *testing.T) {
 		items[action] = item
 		switch action {
 		case ai.DEPENDENCY_OBJECT_FARTHER_THAN:
-			update.Field329 = 22
+			update.FollowRange = 22
 			monsterEscortSetTarget546430(escort, targetForDependency)
 		case ai.ACTION_MOVE_TO:
 			monsterEscortSetTarget546430(escort, targetForMove)

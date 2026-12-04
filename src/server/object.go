@@ -1366,7 +1366,7 @@ func (obj *Object) Strength() int {
 		sub := obj.SubClass().AsMonster()
 		switch {
 		case sub.Has(object.MonsterNPC):
-			return int(uint8(ud.Field331))
+			return int(uint8(ud.NPCStrength))
 		default:
 			return 30
 		}
@@ -1389,7 +1389,7 @@ func (obj *Object) SetStrength(v int) {
 		switch {
 		case sub.Has(object.MonsterNPC):
 			// TODO: do we need to update any cheksums?
-			ud.Field331 = uint32(uint8(v))
+			ud.NPCStrength = uint32(uint8(v))
 		}
 	}
 }

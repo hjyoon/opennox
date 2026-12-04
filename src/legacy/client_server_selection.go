@@ -16,52 +16,52 @@ import (
 )
 
 var _ = [1]struct{}{}[100-unsafe.Offsetof(Nox_gui_server_ent_t{}.StatusVal)]
-var _ = [1]struct{}{}[168-unsafe.Offsetof(Nox_gui_server_ent_t{}.Field_42)]
+var _ = [1]struct{}{}[168-unsafe.Offsetof(Nox_gui_server_ent_t{}.NewGame)]
 var _ = [1]struct{}{}[172-unsafe.Sizeof(Nox_gui_server_ent_t{})] // Includes Go alignment padding.
 
 // Nox_gui_server_ent_t carries the packed 169-byte PE32 record copied by
 // GAME.EXE 004A0030. The field comments retain its original byte offsets.
 type Nox_gui_server_ent_t struct {
-	LegacyNextLink     uint32   // 0, 0
-	LegacyPreviousLink uint32   // 1, 4
-	SortKey            int32    // 2, 8
-	AddrBuf            [16]byte // 3, 12
-	LegacyRowPointer   int32    // 7, 28 (original 32-bit window pointer)
-	Field_8            uint32   // 8, 32
-	ResultIndex        uint32   // 9, 36 (discovery result index before sorting)
-	Field_10           uint32   // 10, 40
-	MapX               int16    // 11, 44
-	MapY               int16    // 11, 46
-	VersionVal         uint32   // 12, 48
-	Field_13           uint32   // 13, 52
-	Field_14           uint32   // 14, 56
-	Field_15           uint32   // 15, 60
-	Field_16           uint32   // 16, 64
-	Field_17           uint32   // 17, 68
-	Field_18           uint32   // 18, 72
-	Field_19           uint32   // 19, 76
-	Field_20           uint32   // 20, 80
-	Field_21           uint32   // 21, 84
-	Field_22           uint32   // 22, 88
-	Field_23           uint32   // 23, 92
-	PingVal            int32    // 24, 96
-	StatusVal          byte     // 25, 100
-	Field_25_1         byte     // 25, 101
-	ResolutionAndFlags byte     // 25, 102 (display mode in bits 0–6, max resolution limit in bit 7)
-	PlayersVal         byte     // 25, 103
-	MaxPlayersVal      byte     // 26, 104
-	RestrictedPingMin  [2]byte  // 26, 105 (little-endian)
-	RestrictedPingMax  [2]byte  // 26, 107 (little-endian)
-	PortVal            [2]byte  // 27, 109
-	MapNameBuf         [9]byte  // 27, 111
-	ServerNameBuf      [15]byte // 30, 120
-	AllowedSpellMask   [20]byte // 33, 135
-	AllowedWeaponMask  [4]byte  // 38, 155
-	AllowedArmorMask   [4]byte  // 39, 159
-	FlagsVal           [2]byte  // 40, 163
-	QuestLevelVal      [2]byte  // 41, 165
-	Field_41_3         byte     // 41, 167
-	Field_42           byte     // 42, 168
+	LegacyNextLink           uint32   // 0, 0
+	LegacyPreviousLink       uint32   // 1, 4
+	SortKey                  int32    // 2, 8
+	AddrBuf                  [16]byte // 3, 12
+	LegacyRowPointer         int32    // 7, 28 (original 32-bit window pointer)
+	WOLGameRecordPointerPE32 uint32   // PE32 +0x20. GAME.EXE 0043AE01 stores the record used for name lookup at 004A0509.
+	ResultIndex              uint32   // 9, 36 (discovery result index before sorting)
+	Field_10                 uint32   // 10, 40
+	MapX                     int16    // 11, 44
+	MapY                     int16    // 11, 46
+	VersionVal               uint32   // 12, 48
+	Field_13                 uint32   // 13, 52
+	Field_14                 uint32   // 14, 56
+	Field_15                 uint32   // 15, 60
+	Field_16                 uint32   // 16, 64
+	Field_17                 uint32   // 17, 68
+	Field_18                 uint32   // 18, 72
+	Field_19                 uint32   // 19, 76
+	Field_20                 uint32   // 20, 80
+	Field_21                 uint32   // 21, 84
+	Field_22                 uint32   // 22, 88
+	Field_23                 uint32   // 23, 92
+	PingVal                  int32    // 24, 96
+	StatusVal                byte     // 25, 100
+	ExperienceLimits         byte     // PE32 +0x65. GAME.EXE 00437699 packs the two discovery experience limits.
+	ResolutionAndFlags       byte     // 25, 102 (display mode in bits 0–6, max resolution limit in bit 7)
+	PlayersVal               byte     // 25, 103
+	MaxPlayersVal            byte     // 26, 104
+	RestrictedPingMin        [2]byte  // 26, 105 (little-endian)
+	RestrictedPingMax        [2]byte  // 26, 107 (little-endian)
+	PortVal                  [2]byte  // 27, 109
+	MapNameBuf               [9]byte  // 27, 111
+	ServerNameBuf            [15]byte // 30, 120
+	AllowedSpellMask         [20]byte // 33, 135
+	AllowedWeaponMask        [4]byte  // 38, 155
+	AllowedArmorMask         [4]byte  // 39, 159
+	FlagsVal                 [2]byte  // 40, 163
+	QuestLevelVal            [2]byte  // 41, 165
+	TimeLimitMinutes         byte     // PE32 +0xA7. GAME.EXE 0043AACC copies the final two map rule bytes into the WOL advertisement.
+	NewGame                  byte     // PE32 +0xA8. GAME.EXE 0043AACC copies the New Game selection after the time limit.
 }
 
 // NearWOLPoint checks a server's map position without narrowing its native

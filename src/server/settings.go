@@ -70,6 +70,7 @@ const (
 	ServerLimitMaxRes = ServerFlags2(0x80)
 )
 
+// Settings retains the published PE32 server record at 0062F0D0 (GAME.EXE 00416640).
 type Settings struct {
 	Field0                   uint32       // 0, 0
 	Field4                   uint32       // 1, 4
@@ -81,7 +82,7 @@ type Settings struct {
 	Field28                  uint32       // 7, 28
 	Field32                  uint32       // 8, 32
 	Field36                  uint32       // 9, 36
-	Field40                  uint32       // 10, 40
+	WOLGameID                uint32       // PE32 +0x28. GAME.EXE 0041667E stores the WOL game ID reported as IDNO.
 	PackedMapPosition        uint32       // PE32 offset 44. Signed 16-bit X and Y in low and high halves.
 	Version48                uint32       // 12, 48
 	PrivateTeamLimit         byte         // PE32 offset 52. Team creation limit at 0041887F.
@@ -95,7 +96,7 @@ type Settings struct {
 	ServerPass78             [9]uint16    // 19, 78
 	Field96                  uint32       // 24, 96
 	AccessFlags              ServerFlags  // PE32 offset 100. Access and class restrictions checked at 0055379E.
-	Field101                 byte         // 25, 101
+	ExperienceLimits         byte         // PE32 +0x65. GAME.EXE 00454CB7 writes the low minimum nibble, and 00454D3E writes the high maximum nibble.
 	Flags102                 ServerFlags2 // 25, 102
 	CurPlayers103            byte         // 25, 103
 	MaxPlayers104            byte         // 26, 104

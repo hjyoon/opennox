@@ -134,7 +134,7 @@ func pressServerAccessControl(id uint) {
 		if id == 10127 {
 			check, edit, mask = s.maxExperienceCheckbox_6D39D0, s.maxExperienceEntry_6D39E0, 0xf0
 		}
-		value := (*byte)(unsafe.Add(serverAccessFlagsAddress_416630(), 1))
+		value := &(*server.Settings)(serverSettingsAddress_416640()).ExperienceLimits
 		if check.DrawData().Field0&4 != 0 {
 			edit.SetEnabled(false)
 			*value |= mask

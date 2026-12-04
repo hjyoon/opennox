@@ -151,7 +151,7 @@ func editServerAccessSetting(entry *gui.Window, id uint) {
 			value = 14
 			serverOptionIntText(entry, value, ^uintptr(0))
 		}
-		limit := (*byte)(unsafe.Add(controls, 1))
+		limit := &(*server.Settings)(settings).ExperienceLimits
 		if id == 10126 {
 			*limit = byte(value) | (*limit & 0xf0)
 		} else {

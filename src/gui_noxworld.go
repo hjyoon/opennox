@@ -1238,7 +1238,7 @@ type LobbyServerInfo struct {
 	MapX               int16
 	MapY               int16
 	Version            uint32
-	Field_25_1         byte
+	ExperienceLimits   byte
 	ResolutionAndFlags byte
 	RestrictedPingMin  uint16
 	RestrictedPingMax  uint16
@@ -1273,7 +1273,7 @@ func onLobbyServerPacket(log *slog.Logger, addr string, port int, name string, p
 			Name:       name,
 			Players:    int(packet[3]),
 			MaxPlayers: int(packet[4]),
-			Field_25_1: packet[5] | (packet[6] << 4),
+			ExperienceLimits: packet[5] | (packet[6] << 4),
 			AllowedWeaponMask: binary.LittleEndian.Uint32(packet[7:]) & 0xffffff,
 			Map:        string(packet[10 : 10+mi]),
 			ResolutionAndFlags: packet[19],
@@ -1404,7 +1404,7 @@ func clientOnLobbyServer(log *slog.Logger, info *LobbyServerInfo) int {
 		srv.PingVal = int32(info.Ping / time.Millisecond)
 	}
 	srv.StatusVal = info.Status
-	srv.Field_25_1 = info.Field_25_1
+	srv.ExperienceLimits = info.ExperienceLimits
 	srv.ResolutionAndFlags = info.ResolutionAndFlags
 	if info.Players.Cur < 0 || info.Players.Cur > 0xff {
 		srv.PlayersVal = 255
@@ -1424,7 +1424,7 @@ func clientOnLobbyServer(log *slog.Logger, info *LobbyServerInfo) int {
 	*(*uint32)(unsafe.Pointer(&srv.AllowedArmorMask)) = info.AllowedArmorMask
 	srv.SetFlags(noxflags.GameFlag(info.Flags))
 	srv.SetQuestLevel(info.Level)
-	srv.Field_42 = 0
+	srv.NewGame = 0
 	if legacy.LobbySelectedRegion_59C574() == -1 || legacy.LobbyMapRegionAt_437860(int(srv.MapX), int(srv.MapY)) == legacy.LobbySelectedRegion_59C574() {
 		if legacy.Nox_xxx_checkSomeFlagsOnJoin_4899C0(srv) != 0 {
 			srv.SetAddr(info.Address)

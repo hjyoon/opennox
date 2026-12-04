@@ -58,8 +58,8 @@ func newServerDiscoveryInfo554040(settings *server.Settings, game *server.Settin
 		Token:      token,
 		ServerName: name,
 	}
-	msg.Unk2[0] = settings.Field101 & 15
-	msg.Unk2[1] = settings.Field101 >> 4
+	msg.Unk2[0] = settings.ExperienceLimits & 15
+	msg.Unk2[1] = settings.ExperienceLimits >> 4
 	// The map name starts where the fourth weapon byte would land.
 	copy(msg.Unk2[2:], game.AllowedWeaponMask[:3])
 	msg.Unk19[0] = byte(settings.AccessFlags & server.ServerClosed)

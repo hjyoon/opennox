@@ -41,9 +41,9 @@ func TestWindowFieldNativeLayout(t *testing.T) {
 	pointer := unsafe.Sizeof(uintptr(0))
 	want := [20]uintptr{
 		pointer, unsafe.Sizeof(win), unsafe.Sizeof(*draw), uintptr(unsafe.Pointer(draw)) - uintptr(unsafe.Pointer(&win)),
-		unsafe.Offsetof(draw.Field0), unsafe.Offsetof(draw.BgImageHnd), unsafe.Offsetof(draw.HlImageHnd), unsafe.Offsetof(draw.SelImageHnd),
+		unsafe.Offsetof(draw.StateFlags), unsafe.Offsetof(draw.BgImageHnd), unsafe.Offsetof(draw.HlImageHnd), unsafe.Offsetof(draw.SelImageHnd),
 		unsafe.Offsetof(draw.ImgPtVal) + unsafe.Offsetof(draw.ImgPtVal.X), unsafe.Offsetof(draw.ImgPtVal) + unsafe.Offsetof(draw.ImgPtVal.Y), unsafe.Offsetof(draw.FontPtr),
-		unsafe.Sizeof(draw.Field0), unsafe.Sizeof(draw.BgImageHnd), unsafe.Sizeof(draw.HlImageHnd), unsafe.Sizeof(draw.SelImageHnd),
+		unsafe.Sizeof(draw.StateFlags), unsafe.Sizeof(draw.BgImageHnd), unsafe.Sizeof(draw.HlImageHnd), unsafe.Sizeof(draw.SelImageHnd),
 		unsafe.Sizeof(draw.ImgPtVal.X), unsafe.Sizeof(draw.ImgPtVal.Y), unsafe.Sizeof(draw.FontPtr), 4, pointer,
 	}
 	if got := windowFieldNativeLayoutC(); got != want {
@@ -93,7 +93,7 @@ func TestWindowFieldNativeOriginal(t *testing.T) {
 					}
 					input := [7]uint32{c.Input.InitialX, c.Input.InitialY, c.Input.Field0, c.Input.InitialBg, c.Input.InitialHl, c.Input.InitialSel, c.Input.Font}
 					windowFieldNativeSeedC(unsafe.Pointer(&raw[0]), placement, &input)
-					if draw.Field0 != c.Input.Field0 || draw.ImgPtVal.X != int(int32(c.Input.InitialX)) || draw.ImgPtVal.Y != int(int32(c.Input.InitialY)) || unsafe.Pointer(draw.BgImageHnd) != images[c.Input.InitialBg] || unsafe.Pointer(draw.HlImageHnd) != images[c.Input.InitialHl] || unsafe.Pointer(draw.SelImageHnd) != images[c.Input.InitialSel] || draw.FontPtr != fonts[c.Input.Font] {
+					if draw.StateFlags != c.Input.Field0 || draw.ImgPtVal.X != int(int32(c.Input.InitialX)) || draw.ImgPtVal.Y != int(int32(c.Input.InitialY)) || unsafe.Pointer(draw.BgImageHnd) != images[c.Input.InitialBg] || unsafe.Pointer(draw.HlImageHnd) != images[c.Input.InitialHl] || unsafe.Pointer(draw.SelImageHnd) != images[c.Input.InitialSel] || draw.FontPtr != fonts[c.Input.Font] {
 						t.Fatal("actual native C seed differs from named Go fields")
 					}
 					copy(expected, raw)
@@ -121,7 +121,7 @@ func TestWindowFieldNativeOriginal(t *testing.T) {
 					} else if word != c.Return || pointer != nil {
 						t.Fatalf("original scalar return: got %#x/%p want %#x", word, pointer, c.Return)
 					}
-					if draw.Field0 != c.Final["field0"] || draw.ImgPtVal.X != int(int32(c.Final["x"])) || draw.ImgPtVal.Y != int(int32(c.Final["y"])) || unsafe.Pointer(draw.BgImageHnd) != project(c.Final["bg"], false) || unsafe.Pointer(draw.HlImageHnd) != project(c.Final["hl"], false) || unsafe.Pointer(draw.SelImageHnd) != project(c.Final["sel"], false) || draw.FontPtr != project(c.Final["font"], true) {
+					if draw.StateFlags != c.Final["field0"] || draw.ImgPtVal.X != int(int32(c.Final["x"])) || draw.ImgPtVal.Y != int(int32(c.Final["y"])) || unsafe.Pointer(draw.BgImageHnd) != project(c.Final["bg"], false) || unsafe.Pointer(draw.HlImageHnd) != project(c.Final["hl"], false) || unsafe.Pointer(draw.SelImageHnd) != project(c.Final["sel"], false) || draw.FontPtr != project(c.Final["font"], true) {
 						t.Fatal("original seven final field words/identities differ")
 					}
 					for _, write := range c.Writes {

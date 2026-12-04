@@ -27,25 +27,25 @@ func TestRadioButtonNativeSelection(t *testing.T) {
 	a := newRadio(7)
 	b := newRadio(7)
 	c := newRadio(8)
-	c.DrawData().Field0 |= 0x4
+	c.DrawData().StateFlags |= 0x4
 
 	handleRadioButtonInput_4A84E0(a, &WindowMouseEnterLeave{Event: 17, Pos: image.Pt(5, 5)})
-	if a.DrawData().Field0&0x2 == 0 {
+	if a.DrawData().StateFlags&0x2 == 0 {
 		t.Fatal("mouse enter did not set the highlight state")
 	}
 	handleRadioButtonInput_4A84E0(a, &WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: image.Pt(5, 5)})
-	if a.DrawData().Field0&0x4 == 0 {
+	if a.DrawData().StateFlags&0x4 == 0 {
 		t.Fatal("first radio button was not selected")
 	}
-	if c.DrawData().Field0&0x4 == 0 {
+	if c.DrawData().StateFlags&0x4 == 0 {
 		t.Fatal("selecting a radio button changed another group")
 	}
 
 	handleRadioButtonInput_4A84E0(b, &WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: image.Pt(5, 5)})
-	if b.DrawData().Field0&0x4 == 0 {
+	if b.DrawData().StateFlags&0x4 == 0 {
 		t.Fatal("second radio button was not selected")
 	}
-	if a.DrawData().Field0&0x4 != 0 {
+	if a.DrawData().StateFlags&0x4 != 0 {
 		t.Fatal("first radio button in the same group remained selected")
 	}
 	if len(events) == 0 || events[len(events)-1] != 0x4007 {
@@ -69,7 +69,7 @@ func TestRadioButtonProgrammaticSelection(t *testing.T) {
 	win.CopyDrawData(&draw)
 
 	RadioButtonProcPre(win, AsWindowEvent(0x4008, 1, 0))
-	if win.DrawData().Field0&0x4 == 0 {
+	if win.DrawData().StateFlags&0x4 == 0 {
 		t.Fatal("0x4008 did not select the radio button")
 	}
 	if clicks != 1 {

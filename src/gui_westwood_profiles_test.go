@@ -56,7 +56,7 @@ func TestWestwoodLoginUsesSavedTokenOnlyForItsName(t *testing.T) {
 	}
 	profile := westwoodProfile{Name: "TestNox", Token: "akMcGcIk"}
 	st.selectLogin(profile)
-	if gui.EntryFieldValue(st.password) != westwoodSavedMask || st.save.DrawData().Field0&4 == 0 {
+	if gui.EntryFieldValue(st.password) != westwoodSavedMask || st.save.DrawData().StateFlags&4 == 0 {
 		t.Fatal("selecting the saved login must fill the masked entry and checkbox")
 	}
 	if got, ok := st.loginProfile(); !ok || got != profile {

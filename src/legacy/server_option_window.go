@@ -108,7 +108,7 @@ func openServerOptionsWindow_457500() int {
 	slider, lit := Nox_xxx_gLoadImg("UISlider").C(), Nox_xxx_gLoadImg("UISliderLit").C()
 	configureServerListScrollbar(children.mapPanel, children.mapList, 10182, 10180, 10181, slider, lit)
 
-	root.ChildByID(10160).DrawData().Field0 |= 4
+	root.ChildByID(10160).DrawData().StateFlags |= 4
 	settings := (*server.Settings2)(selectGameSettingsRecord_4165D0(0))
 	if noxflags.HasGame(noxflags.GameHost) {
 		refreshGameSettings_4161E0()
@@ -150,7 +150,7 @@ func installServerOptionTooltip(win *gui.Window, callback unsafe.Pointer, active
 	}
 	win.SetTooltip(func(_ *gui.Window, draw *gui.WindowData, _ uintptr) {
 		key := inactive
-		if draw.Field0&4 != 0 {
+		if draw.StateFlags&4 != 0 {
 			key = active
 		}
 		setCursorTooltipWide(loadLocalizedString(key, serverOptionsStringsFile))

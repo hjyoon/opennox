@@ -228,7 +228,7 @@ func drawItemAmount(win *gui.Window) int32 {
 		image int
 	}{{3603, itemAmountImageDown}, {3602, itemAmountImageUp}, {3604, yes}, {3605, no}}
 	for _, part := range overlays {
-		if root.ChildByID(part.id).DrawData().Field0&4 != 0 {
+		if root.ChildByID(part.id).DrawData().StateFlags&4 != 0 {
 			drawImage(part.image)
 		}
 	}

@@ -23,9 +23,9 @@ func (st *westwoodLobbyScreen) showOptions() {
 	}
 	filter, find, page := dialog.ChildByID(filterID), dialog.ChildByID(findID), dialog.ChildByID(pageID)
 	options := st.profiles.Chat
-	filter.DrawData().Field0Set(4, options.Filter)
-	find.DrawData().Field0Set(4, !options.HideFromFind)
-	page.DrawData().Field0Set(4, !options.IgnorePages)
+	filter.DrawData().SetStateFlags(4, options.Filter)
+	find.DrawData().SetStateFlags(4, !options.HideFromFind)
+	page.DrawData().SetStateFlags(4, !options.IgnorePages)
 	country := st.profiles.Country
 	closeLocale := func() {
 		closeWestwoodModal(st.locale)
@@ -44,9 +44,9 @@ func (st *westwoodLobbyScreen) showOptions() {
 			switch ev.Control.ID() {
 			case okID:
 				newOptions := westwoodChatOptions{
-					Filter:       filter.DrawData().Field0&4 != 0,
-					HideFromFind: find.DrawData().Field0&4 == 0,
-					IgnorePages:  page.DrawData().Field0&4 == 0,
+					Filter:       filter.DrawData().StateFlags&4 != 0,
+					HideFromFind: find.DrawData().StateFlags&4 == 0,
+					IgnorePages:  page.DrawData().StateFlags&4 == 0,
 				}
 				st.applyOptions(country, newOptions)
 			case cancelID:

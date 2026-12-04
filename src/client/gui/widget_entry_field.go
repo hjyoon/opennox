@@ -161,7 +161,7 @@ func EntryFieldProcPre(win *Window, ev WindowEvent) WindowEventResp {
 		}
 		return RawEventResp(0)
 	case WindowFocus:
-		win.DrawData().Field0Set(0x2, bool(ev))
+		win.DrawData().SetStateFlags(0x2, bool(ev))
 		if win.GUI().inp != nil {
 			win.GUI().inp.SetTextInput(bool(ev))
 		}
@@ -201,7 +201,7 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 			}
 			return RawEventResp(0)
 		case input.NOX_MOUSE_LEFT_UP:
-			win.DrawData().Field0Set(0x2, true)
+			win.DrawData().SetStateFlags(0x2, true)
 			win.Focus()
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
@@ -214,14 +214,14 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 		switch ev.Event {
 		case EventMouseEnter:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
-				win.DrawData().Field0Set(0x2, true)
+				win.DrawData().SetStateFlags(0x2, true)
 				entryFieldNotify(win, EventControlMouseEnter, uintptr(unsafe.Pointer(win)), 0)
 				win.Focus()
 			}
 			return RawEventResp(1)
 		case EventMouseLeave:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
-				win.DrawData().Field0Set(0x2, false)
+				win.DrawData().SetStateFlags(0x2, false)
 				entryFieldNotify(win, EventControlMouseLeave, uintptr(unsafe.Pointer(win)), 0)
 			}
 			return RawEventResp(1)
@@ -346,7 +346,7 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 		bg, border := draw.BackgroundColor(), draw.EnabledColor()
 		if !flags.IsEnabled() {
 			bg = draw.DisabledColor()
-		} else if draw.Field0&0x2 != 0 {
+		} else if draw.StateFlags&0x2 != 0 {
 			border = draw.HighlightColor()
 		}
 		if _, _, _, a := bg.RGBA(); a != 0 && width > 2 && sz.Y > 2 {

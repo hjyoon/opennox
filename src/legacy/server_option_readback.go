@@ -72,7 +72,7 @@ func game2ServerApply459AA0(output unsafe.Pointer) int32 {
 	if *text != 0 {
 		*(*byte)(unsafe.Add(output, 56)) = byte(readServerOptionDecimal(text))
 	}
-	*(*byte)(unsafe.Add(output, 57)) = byte(serverOptionChild(serverWindows.options, 10122).DrawData().Field0>>2) & 1
+	*(*byte)(unsafe.Add(output, 57)) = byte(serverOptionChild(serverWindows.options, 10122).DrawData().StateFlags>>2) & 1
 	list := serverOptionChildren.mapList
 	result := int32(serverOptionEvent(list, 16404, 0, 0))
 	if result < 0 {

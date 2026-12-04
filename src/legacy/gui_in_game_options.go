@@ -124,13 +124,13 @@ func Nox_game_initOptionsInGame_4ADAD0() int {
 		inGameOptionsWindows.audioChecks[i] = check
 		enabled := slider.enabled() == 1
 		if check != nil {
-			check.DrawData().Field0Set(4, enabled)
+			check.DrawData().SetStateFlags(4, enabled)
 		}
 	}
 	Nox_video_setMenuOptions(root)
 	syncOptionsWindowMode(root)
 	for id := uint(320); id <= 330; id++ {
-		if win := root.ChildByID(id); win != nil && win.DrawData().Field0&4 == 0 {
+		if win := root.ChildByID(id); win != nil && win.DrawData().StateFlags&4 == 0 {
 			win.Flags &^= gui.StatusEnabled
 		}
 	}

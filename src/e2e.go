@@ -5425,7 +5425,7 @@ func (sc *e2eScenario) AssertAdvancedServerOptionsAndCleanup(name string) {
 		}
 
 		checked := func(id uint) bool {
-			return root.ChildByID(id).DrawData().Field0&4 != 0
+			return root.ChildByID(id).DrawData().StateFlags&4 != 0
 		}
 		if !checked(2102) || checked(2103) {
 			e2eError(fmt.Errorf("advanced server checkbox state is wrong: 2102=%t 2103=%t", checked(2102), checked(2103)))

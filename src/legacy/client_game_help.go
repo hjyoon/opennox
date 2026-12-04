@@ -107,7 +107,7 @@ func closeClientGameHelp() int32 {
 		return 0
 	}
 	checkbox := win.ChildByID(4104)
-	Set_nox_server_sanctuaryHelp_54276(int(^checkbox.DrawData().Field0 >> 2 & 1))
+	Set_nox_server_sanctuaryHelp_54276(int(^checkbox.DrawData().StateFlags >> 2 & 1))
 	win.StackPop()
 	win.Capture(false)
 	destroyClientWindow(win)

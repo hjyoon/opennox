@@ -24,7 +24,7 @@ func serverConnectionLabelWide(offset uintptr) *uint16 {
 
 func markServerGeneralChoice(root *gui.Window, id uint) {
 	if control := root.ChildByID(id); control != nil {
-		control.DrawData().Field0 |= 4
+		control.DrawData().StateFlags |= 4
 	}
 }
 
@@ -35,7 +35,7 @@ func refreshServerGeneral4AD840() int32 {
 	}
 	if Nox_server_doPlayersAutoRespawn_40A5F0() != 0 {
 		if control := root.ChildByID(10301); control != nil {
-			control.DrawData().Field0 |= 4
+			control.DrawData().StateFlags |= 4
 			if noxflags.HasGame(noxflags.GameModeElimination) {
 				control.SetEnabled(false)
 			}

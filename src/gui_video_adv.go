@@ -90,7 +90,7 @@ func (c *guiAdvOptions) nox_client_advVideoOptsLoad() {
 			} else if opt.CFlag != nil {
 				v = *opt.CFlag != 0
 			}
-			w.DrawData().Field0Set(0x4, v)
+			w.DrawData().SetStateFlags(0x4, v)
 		}
 	}
 }
@@ -107,7 +107,7 @@ func (c *guiAdvOptions) nox_client_advVideoOptsProc_4CB5D0(win *gui.Window, ev g
 		case 2010:
 			// always enabled
 			legacyUnlockSurface = true
-			win.DrawData().Field0Set(0x4, true)
+			win.DrawData().SetStateFlags(0x4, true)
 			return nil
 		case 2033:
 			v := nox_client_texturedFloors2_154960

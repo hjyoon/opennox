@@ -176,7 +176,7 @@ func (p *guiParser) parseWindowRoot(fnc gui.WindowFunc) *gui.Window {
 	draw, drawFree := gui.NewWindowData()
 	defer drawFree()
 
-	draw.Field0 = 0
+	draw.StateFlags = 0
 	draw.SetDefaults(p.defaults.StyleDefaults)
 	font := p.defaults.font
 	if font == nil {

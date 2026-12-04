@@ -26,7 +26,9 @@ func NewWindowData() (*WindowData, func()) {
 }
 
 type WindowData struct {
-	Field0       uint32                // 0, 0 (36)
+	// PE32 +0x00 (Window +0x24). 0046AE10 updates highlight (0x2).
+	// 004A7F50 uses 0x4 for pressed buttons and 004A93C0 uses it for radio selection.
+	StateFlags   uint32
 	group        int32                 // 1, 4 (40)
 	Style        StyleFlags            // 2, 8 (44)
 	Status       StatusFlags           // 3, 12 (48)
@@ -52,11 +54,11 @@ func (d *WindowData) C() unsafe.Pointer {
 	return unsafe.Pointer(d)
 }
 
-func (d *WindowData) Field0Set(flag uint32, v bool) {
-	if v {
-		d.Field0 |= flag
+func (d *WindowData) SetStateFlags(mask uint32, set bool) {
+	if set {
+		d.StateFlags |= mask
 	} else {
-		d.Field0 &^= flag
+		d.StateFlags &^= mask
 	}
 }
 

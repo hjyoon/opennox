@@ -352,7 +352,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 			data := (*gui.SliderData)(win.WidgetData)
 			vol, _, enabled := optionsAuditVolume(VolumeControl(id - 351))
 			check := root.ChildByID(id + 10)
-			checked := check != nil && check.DrawData().Field0&4 != 0
+			checked := check != nil && check.DrawData().StateFlags&4 != 0
 			a.check(data.Min == 0 && data.Max == VolumeMax && int(data.Value) == vol && checked == enabled,
 				fmt.Sprintf("volume %d initialized", id), fmt.Sprintf("range=%d..%d value=%d timer=%d checked=%t enabled=%t", data.Min, data.Max, data.Value, vol, checked, enabled))
 		}
@@ -363,14 +363,14 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		sc.add(0, "", func() {
 			before = optionsAuditVideoValue(id)
 			win := a.root().ChildByID(id)
-			a.check(optionsAuditEnabled(win) && (win.DrawData().Field0&4 != 0) == before,
+			a.check(optionsAuditEnabled(win) && (win.DrawData().StateFlags&4 != 0) == before,
 				fmt.Sprintf("video %d initial", id), fmt.Sprintf("state=%t window=%p", before, win))
 		})
 		a.click(sc, id)
 		sc.add(0, "", func() {
 			live := optionsAuditVideoValue(id)
 			win := a.root().ChildByID(id)
-			checked := win != nil && win.DrawData().Field0&4 != 0
+			checked := win != nil && win.DrawData().StateFlags&4 != 0
 			a.check(live != before && checked == live, fmt.Sprintf("video %d toggled", id), fmt.Sprintf("before=%t live=%t checked=%t", before, live, checked))
 			if id == 2033 {
 				a.check(nox_client_texturedFloors_154956 == live, "floor renderer linked", fmt.Sprintf("draw=%t option=%t", nox_client_texturedFloors_154956, live))
@@ -410,7 +410,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		a.click(sc, id)
 		sc.add(0, "", func() {
 			win := a.root().ChildByID(id)
-			checked := win != nil && win.DrawData().Field0&4 != 0
+			checked := win != nil && win.DrawData().StateFlags&4 != 0
 			stored := image.Pt(viper.GetInt(configVideoWidth), viper.GetInt(configVideoHeight))
 			a.check(checked && guiOptionsRes == res && stored == res, fmt.Sprintf("resolution %d selected", id),
 				fmt.Sprintf("checked=%t pending=%v yaml=%v want=%v", checked, guiOptionsRes, stored, res))
@@ -434,13 +434,13 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 			want := int(id - 331)
 			win := a.root().ChildByID(id)
 			peer := a.root().ChildByID(331 + 332 - id)
-			selected := optionsAuditEnabled(win) && win.DrawData().Field0&4 != 0
-			exclusive := optionsAuditEnabled(peer) && peer.DrawData().Field0&4 == 0
+			selected := optionsAuditEnabled(win) && win.DrawData().StateFlags&4 != 0
+			exclusive := optionsAuditEnabled(peer) && peer.DrawData().StateFlags&4 == 0
 			a.check(nox_video_getFullScreen() == want && selected && exclusive, fmt.Sprintf("window mode %d", id),
 				fmt.Sprintf("got=%d want=%d selected=%t exclusive=%t", nox_video_getFullScreen(), want, selected, exclusive))
 			lastResolutionID := uint(guiIDMenuExt + len(getResolutionOptions()) - 1)
 			resolution := a.root().ChildByID(lastResolutionID)
-			a.check(resolution != nil && resolution.DrawData().Field0&4 != 0, "window mode preserves resolution selection", fmt.Sprintf("mode=%d resolution=%d", want, lastResolutionID))
+			a.check(resolution != nil && resolution.DrawData().StateFlags&4 != 0, "window mode preserves resolution selection", fmt.Sprintf("mode=%d resolution=%d", want, lastResolutionID))
 			var section cfg.Section
 			writeConfigLegacyMain(&section)
 			// The close callback synchronizes the save checkpoint.
@@ -476,7 +476,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		sc.add(0, "", func() {
 			_, _, enabled := optionsAuditVolume(ind)
 			win := a.root().ChildByID(id)
-			checked := win != nil && win.DrawData().Field0&4 != 0
+			checked := win != nil && win.DrawData().StateFlags&4 != 0
 			a.check(enabled != before && enabled == checked, fmt.Sprintf("mute %d toggled", id), fmt.Sprintf("before=%t enabled=%t checked=%t", before, enabled, checked))
 		})
 		a.click(sc, id)
@@ -614,11 +614,11 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 			var section cfg.Section
 			writeConfigHotkeys(&section)
 			win := root().ChildByID(id)
-			checked := win != nil && win.DrawData().Field0&4 != 0
+			checked := win != nil && win.DrawData().StateFlags&4 != 0
 			exclusive := true
 			for _, other := range []uint{971, 972, 973} {
 				peer := root().ChildByID(other)
-				exclusive = exclusive && peer != nil && (peer.DrawData().Field0&4 != 0) == (other == id)
+				exclusive = exclusive && peer != nil && (peer.DrawData().StateFlags&4 != 0) == (other == id)
 			}
 			serialized := sectionValueOptionsAudit(section, "MousePickup")
 			a.check(int(legacy.PickupMouseButton_430AF0()) == want && checked && exclusive && serialized == noxMouseSelectOpt[want],
@@ -638,8 +638,8 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 			got := optionsAuditListText(root().ChildByID(912), 0)
 			a.check(data.ItemCount > 0 && got == originalPrimary,
 				fmt.Sprintf("input defaults/reset %d discards unapplied edit", id), fmt.Sprintf("count=%d primary=%q original=%q", data.ItemCount, got, originalPrimary))
-			left := root().ChildByID(971).DrawData().Field0&4 != 0
-			right := root().ChildByID(972).DrawData().Field0&4 != 0
+			left := root().ChildByID(971).DrawData().StateFlags&4 != 0
+			right := root().ChildByID(972).DrawData().StateFlags&4 != 0
 			a.check(legacy.PickupMouseButton_430AF0() == 0 && left && !right,
 				fmt.Sprintf("input defaults/reset %d restores pickup selection", id), fmt.Sprintf("left=%t right=%t", left, right))
 			e2eLog.Printf("OPTIONS AUDIT NOTE: E2E uses deterministic hotkeys for both nox.cfg and default.cfg; original defaults and disk reset require a separate configuration round trip")

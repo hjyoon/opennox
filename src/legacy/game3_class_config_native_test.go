@@ -161,15 +161,15 @@ func TestGame3PaletteNativePointerAndMixedReturn(t *testing.T) {
 			if index < 32 {
 				copy(rgb[:], palette[group*96+3*index:])
 			}
-			flags, draw := left.Flags, right.DrawData().Field0
+			flags, draw := left.Flags, right.DrawData().StateFlags
 			*packed = ^uintptr(0)
 			want := cfixture.Game3ColorMatch(true, root, w, group, rgb)
-			wantFlags, wantDraw, wantPacked := left.Flags, right.DrawData().Field0, *packed
+			wantFlags, wantDraw, wantPacked := left.Flags, right.DrawData().StateFlags, *packed
 			left.Flags = flags
-			right.DrawData().Field0 = draw
+			right.DrawData().StateFlags = draw
 			*packed = ^uintptr(0)
 			got := cfixture.Game3ColorMatch(false, root, w, group, rgb)
-			if got != want || left.Flags != wantFlags || right.DrawData().Field0 != wantDraw {
+			if got != want || left.Flags != wantFlags || right.DrawData().StateFlags != wantDraw {
 				t.Fatalf("palette pointer/status return differs group%d index%d", group, index)
 			}
 			if *packed != wantPacked {
@@ -221,11 +221,11 @@ func TestGame3RadioNativeCEntryAndGC(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(a.C()) <= 0xffffffff {
 		t.Fatal("C entry must use full-width native windows")
 	}
-	if cfixture.Game3Radio(a, 6, 0, 0, false) != 1 || sender != uintptr(a.C()) || a.DrawData().Field0&4 == 0 {
+	if cfixture.Game3Radio(a, 6, 0, 0, false) != 1 || sender != uintptr(a.C()) || a.DrawData().StateFlags&4 == 0 {
 		t.Fatal("C→Go radio click/parent pointer")
 	}
 	cfixture.Game3Radio(b, 16392, 1, 0, true)
-	if b.DrawData().Field0&4 == 0 || a.DrawData().Field0&4 != 0 {
+	if b.DrawData().StateFlags&4 == 0 || a.DrawData().StateFlags&4 != 0 {
 		t.Fatal("programmatic native sibling traversal")
 	}
 	old := shellOptionsRoot_7141AC

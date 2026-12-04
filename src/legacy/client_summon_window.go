@@ -325,12 +325,12 @@ func handleSummonButton(event int, packed uintptr) int {
 		summonSelected = nil
 		p := summonPointerPosition(packed)
 		createSummonList(p)
-		summonWindowOwner.button.DrawData().Field0 |= 2
+		summonWindowOwner.button.DrawData().StateFlags |= 2
 		return 1
 	case 17:
-		summonWindowOwner.button.DrawData().Field0 |= 2
+		summonWindowOwner.button.DrawData().StateFlags |= 2
 	case 18:
-		summonWindowOwner.button.DrawData().Field0 &^= 2
+		summonWindowOwner.button.DrawData().StateFlags &^= 2
 	}
 	return 0
 }

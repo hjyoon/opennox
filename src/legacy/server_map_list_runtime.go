@@ -106,9 +106,9 @@ func applyServerOptionLabels(settings *server.Settings2) int32 {
 	}
 	toggle := serverOptionChild(serverWindows.options, 10122)
 	if settings.NewGame != 0 {
-		toggle.DrawData().Field0 |= 4
+		toggle.DrawData().StateFlags |= 4
 	} else {
-		toggle.DrawData().Field0 &^= 4
+		toggle.DrawData().StateFlags &^= 4
 	}
 	*memmap.PtrT[server.Settings3](0x5D4594, serverSpellFilterMaskOffset_6D3984) = settings.AllowedSpellMask
 	*memmap.PtrT[[4]byte](0x5D4594, serverWeaponFilterMaskOffset_6D3960) = settings.AllowedWeaponMask

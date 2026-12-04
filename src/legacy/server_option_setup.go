@@ -54,7 +54,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 			if sub40A740Native() != 0 {
 				pane.SetEnabled(false)
 			} else if noxflags.HasGamePlay(4) {
-				serverOptionChild(pane, 10330).DrawData().Field0 |= 4
+				serverOptionChild(pane, 10330).DrawData().StateFlags |= 4
 			} else {
 				enableServerOptionRange(pane, 10331, 10333, false)
 			}
@@ -82,10 +82,10 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 		applyServerOptionLimits(data)
 	}
 	if noxflags.HasGamePlay(2) {
-		serverOptionChild(pane, 10331).DrawData().Field0 |= 4
+		serverOptionChild(pane, 10331).DrawData().StateFlags |= 4
 	}
 	if noxflags.HasGamePlay(1) {
-		serverOptionChild(pane, 10333).DrawData().Field0 |= 4
+		serverOptionChild(pane, 10333).DrawData().StateFlags |= 4
 	}
 	title := serverOptionModeTitle(noxflags.GameFlag(data.GameFlags))
 	serverOptionText(serverOptionChild(root, 10119), 16385, unsafe.Pointer(title), 0)

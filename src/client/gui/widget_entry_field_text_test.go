@@ -175,18 +175,18 @@ func TestEntryFieldMouseFocusEventsRespectMouseTrackStyle(t *testing.T) {
 	send(17)
 	f.win.Func93(press)
 	send(18)
-	if len(events) != 0 || f.g.Focused() != nil || f.win.DrawData().Field0&2 != 0 {
+	if len(events) != 0 || f.g.Focused() != nil || f.win.DrawData().StateFlags&2 != 0 {
 		t.Fatalf("field without mouse tracking changed state, events = %v", events)
 	}
 	f.win.Flags &^= StatusTabStop
 	f.win.DrawData().Style |= StyleMouseTrack
 	send(17)
-	if f.g.Focused() != f.win || f.win.DrawData().Field0&2 == 0 {
+	if f.g.Focused() != f.win || f.win.DrawData().StateFlags&2 == 0 {
 		t.Fatal("the entry did not gain focus on activation")
 	}
 	f.win.Func93(press)
 	send(18)
-	if len(events) != 3 || events[0] != 0x4005 || events[1] != 0x4000 || events[2] != 0x4006 || f.win.DrawData().Field0&2 != 0 {
+	if len(events) != 3 || events[0] != 0x4005 || events[1] != 0x4000 || events[2] != 0x4006 || f.win.DrawData().StateFlags&2 != 0 {
 		t.Fatalf("entry did not clear activation, events = %v", events)
 	}
 }

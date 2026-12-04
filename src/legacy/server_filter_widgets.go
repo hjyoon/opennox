@@ -109,11 +109,11 @@ func refreshServerObjectFilter453750() int32 {
 		} else {
 			box.SetHidden(false)
 			if serverEquipmentFilterBitEnabled_453080(int8(index)) != 0 {
-				box.DrawData().Field0 |= 4
+				box.DrawData().StateFlags |= 4
 			} else {
-				box.DrawData().Field0 &^= 4
+				box.DrawData().StateFlags &^= 4
 			}
-			result = int32(box.DrawData().Field0)
+			result = int32(box.DrawData().StateFlags)
 		}
 		index++
 	}
@@ -142,11 +142,11 @@ func refreshServerSpellFilter454120() int32 {
 			box.SetHidden(true)
 		}
 		if spell != 0 && serverSpellFilterHas(memmap.PtrOff(0x5D4594, serverSpellFilterMaskOffset_6D3984), spell) {
-			box.DrawData().Field0 |= 4
+			box.DrawData().StateFlags |= 4
 		} else {
-			box.DrawData().Field0 &^= 4
+			box.DrawData().StateFlags &^= 4
 		}
-		result = int32(box.DrawData().Field0)
+		result = int32(box.DrawData().StateFlags)
 		index++
 	}
 	return result

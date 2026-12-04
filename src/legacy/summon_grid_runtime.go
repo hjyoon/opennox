@@ -50,7 +50,7 @@ func hideSummonPopup() int32 {
 	summonWindowOwner.popup, summonSelected = nil, nil
 	Nox_xxx_clientPlaySoundSpecial_452D80(920, 100)
 	if button := summonWindowOwner.button; button != nil {
-		button.DrawData().Field0 &^= 2
+		button.DrawData().StateFlags &^= 2
 	}
 	return 1
 }

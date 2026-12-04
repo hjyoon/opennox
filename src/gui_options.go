@@ -229,10 +229,10 @@ func (c *Client) addOptionsLanguage(root *gui.Window) {
 		b := NewRadioButton(c.GUI, root, opt.id, left+4+i*width/2, top+22, width/2-4, 16, group, opt.label)
 		draw := b.DrawData()
 		draw.SetFont(font)
-		draw.Field0Set(4, opt.language == c.language.active)
+		draw.SetStateFlags(4, opt.language == c.language.active)
 		b.SetDraw(func(win *gui.Window, draw *gui.WindowData) int {
 			// The shell and in-game Options windows share the same selection.
-			draw.Field0Set(4, opt.language == c.language.active)
+			draw.SetStateFlags(4, opt.language == c.language.active)
 			return gui.RadioButtonDrawImageNative(win, draw)
 		})
 	}

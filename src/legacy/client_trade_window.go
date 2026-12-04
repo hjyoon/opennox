@@ -127,14 +127,14 @@ func drawClientTradeWindow(_ *gui.Window, _ *gui.WindowData) int {
 	accept := tradeChildWindow(3708)
 	if tradeLocalAccepted != 0 {
 		drawImage(1320172, x, y)
-	} else if accept.DrawData().Field0&4 != 0 {
+	} else if accept.DrawData().StateFlags&4 != 0 {
 		drawImage(1320168, x, y)
 	}
 	if tradeRemoteAccepted != 0 {
 		drawImage(1320176, x, y)
 	}
 	cancel := tradeChildWindow(3710)
-	if memmap.Uint32(0x5D4594, 1320960) != 0 || cancel.DrawData().Field0&4 != 0 {
+	if memmap.Uint32(0x5D4594, 1320960) != 0 || cancel.DrawData().StateFlags&4 != 0 {
 		drawImage(1320180, x, y)
 	}
 	local := tradeChildWindow(3704).GlobalPos()

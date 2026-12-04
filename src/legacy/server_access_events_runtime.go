@@ -106,7 +106,7 @@ func pressServerAccessControl(id uint) {
 		}
 	case 10103:
 		controls := (*byte)(serverAccessFlagsAddress_416630())
-		s.passwordEntry_6D39C8.SetEnabled(s.privateCheckbox_6D39A8.DrawData().Field0&4 == 0)
+		s.passwordEntry_6D39C8.SetEnabled(s.privateCheckbox_6D39A8.DrawData().StateFlags&4 == 0)
 		*controls ^= 0x20
 	case 10112:
 		text := unsafe.Pointer(accessInputText(s.accessNameEntry_6D39B8))
@@ -117,7 +117,7 @@ func pressServerAccessControl(id uint) {
 		}
 		ownedServerWindowText(s.accessNameEntry_6D39B8, gui.EventEntrySetText, memmap.PtrOff(0x5D4594, 1045600), 0)
 	case 10113:
-		if s.closedCheckbox_6D39A4.DrawData().Field0&4 != 0 {
+		if s.closedCheckbox_6D39A4.DrawData().StateFlags&4 != 0 {
 			selected := int32(ownedServerWindowEvent(s.allowedUsers_6D39B0, 16404, 0, 0))
 			ownedServerWindowEvent(s.allowedUsers_6D39B0, 16398, uintptr(selected), 0)
 			removeAllowedUserAt_416860(selected)
@@ -135,7 +135,7 @@ func pressServerAccessControl(id uint) {
 			check, edit, mask = s.maxExperienceCheckbox_6D39D0, s.maxExperienceEntry_6D39E0, 0xf0
 		}
 		value := &(*server.Settings)(serverSettingsAddress_416640()).ExperienceLimits
-		if check.DrawData().Field0&4 != 0 {
+		if check.DrawData().StateFlags&4 != 0 {
 			edit.SetEnabled(false)
 			*value |= mask
 			return
@@ -150,7 +150,7 @@ func pressServerAccessControl(id uint) {
 			check, edit, offset = s.maxPingCheckbox_6D39D8, s.maxPingEntry_6D39E8, 7
 		}
 		value := unsafe.Slice((*byte)(unsafe.Add(serverAccessFlagsAddress_416630(), offset)), 2)
-		if check.DrawData().Field0&4 != 0 {
+		if check.DrawData().StateFlags&4 != 0 {
 			edit.SetEnabled(false)
 			binary.LittleEndian.PutUint16(value, 0xffff)
 			return

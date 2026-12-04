@@ -131,7 +131,7 @@ func (st *westwoodOnlineScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Wind
 			st.login()
 		case westwoodSaveLogin:
 			// The checkbox toggles its bit after notifying its owner.
-			if st.save.DrawData().Field0&4 != 0 && st.selected.Name != "" {
+			if st.save.DrawData().StateFlags&4 != 0 && st.selected.Name != "" {
 				st.profiles.remember(st.selected, false)
 				st.saveProfiles()
 				st.refreshLogins()
@@ -188,7 +188,7 @@ func (st *westwoodOnlineScreen) selectLogin(profile westwoodProfile) {
 	st.useSavedPassword = true
 	gui.SetEntryFieldValue(st.name, profile.Name)
 	gui.SetEntryFieldValue(st.password, westwoodSavedMask)
-	st.save.DrawData().Field0Set(4, true)
+	st.save.DrawData().SetStateFlags(4, true)
 }
 
 func (st *westwoodOnlineScreen) saveProfiles() {
@@ -212,7 +212,7 @@ func (st *westwoodOnlineScreen) login() {
 		st.message(st.root, "Wol.c:InvalidPass")
 		return
 	}
-	save := st.save.DrawData().Field0&4 != 0
+	save := st.save.DrawData().StateFlags&4 != 0
 	st.withCountry(func() {
 		st.startLogin(st.root, profile, func(result westwoodLoginResult) {
 			st.profiles.remember(profile, save)

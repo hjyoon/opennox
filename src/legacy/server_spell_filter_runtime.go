@@ -150,7 +150,7 @@ func setAllServerSpellFilters(names *gui.Window, enabled bool) {
 }
 
 func serverSpellFilterNotice(root, control *gui.Window, key string) {
-	control.DrawData().Field0 ^= 4
+	control.DrawData().StateFlags ^= 4
 	message := alloc.GoString16(loadLocalizedString(key, serverSpellFilterStrings))
 	caption := alloc.GoString16(loadLocalizedString("Notice", serverSpellFilterStrings))
 	OpenModalDialog_449A10(root, caption, message, gui.DialogFlags(33), nil, nil)
@@ -182,7 +182,7 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 		serverSpellFilterNotice(root, control, "plyrspel.c:Illegal")
 		return
 	}
-	setMapRuleSpellBit(memmap.PtrOff(0x5D4594, serverSpellFilterMaskOffset_6D3984), id, control.DrawData().Field0&4 == 0)
+	setMapRuleSpellBit(memmap.PtrOff(0x5D4594, serverSpellFilterMaskOffset_6D3984), id, control.DrawData().StateFlags&4 == 0)
 	SetServerOptionsDirty_459D50(1)
 }
 

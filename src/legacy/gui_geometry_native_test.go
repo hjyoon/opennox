@@ -56,7 +56,7 @@ func TestGuiGeometryNativeLayout(t *testing.T) {
 	var vp noxrender.Viewport
 	var point ntype.Point32
 	word := unsafe.Sizeof(uintptr(0))
-	want := [25]uintptr{word, unsafe.Sizeof(win), uintptr(unsafe.Pointer(&win.DrawData().Field0)) - uintptr(unsafe.Pointer(&win)), unsafe.Offsetof(win.Flags), unsafe.Sizeof(vp)}
+	want := [25]uintptr{word, unsafe.Sizeof(win), uintptr(unsafe.Pointer(&win.DrawData().StateFlags)) - uintptr(unsafe.Pointer(&win)), unsafe.Offsetof(win.Flags), unsafe.Sizeof(vp)}
 	for j := 0; j < 13; j++ {
 		want[5+j] = uintptr(j) * word
 	}
@@ -65,7 +65,7 @@ func TestGuiGeometryNativeLayout(t *testing.T) {
 	want[20] = unsafe.Sizeof([4]int32{})
 	want[21] = unsafe.Sizeof([2]float32{})
 	want[22] = unsafe.Sizeof([4]float32{})
-	want[23] = unsafe.Sizeof(win.DrawData().Field0)
+	want[23] = unsafe.Sizeof(win.DrawData().StateFlags)
 	want[24] = unsafe.Sizeof(uint32(0))
 	if got := cfixture.GUIGeometryLayout(); got != want {
 		t.Fatal("native Window/viewport and fixed32 geometry layouts", got, want)
@@ -153,7 +153,7 @@ func guiGeometryNativeRun(t *testing.T, facade bool) {
 							t.Fatal("C-seeded native viewport projection", j)
 						}
 					}
-					if win.DrawData().Field0 != c.Input.Flags {
+					if win.DrawData().StateFlags != c.Input.Flags {
 						t.Fatal("C-seeded native Window Field0")
 					}
 					copy(expected, raw)
@@ -189,7 +189,7 @@ func guiGeometryNativeRun(t *testing.T, facade bool) {
 							if !c.Input.Present || j != 0 || write[0] != 0x21005024 {
 								t.Fatal("write outside original Window Field0")
 							}
-							at = placement + 0x5000 + int(uintptr(unsafe.Pointer(&win.DrawData().Field0))-uintptr(unsafe.Pointer(win)))
+							at = placement + 0x5000 + int(uintptr(unsafe.Pointer(&win.DrawData().StateFlags))-uintptr(unsafe.Pointer(win)))
 						} else if i == 3 || i == 4 {
 							if j > 1 || write[0] != 0x21000000+uint32(out+4*j) {
 								t.Fatal("original ordered fixed32 output write")
@@ -210,7 +210,7 @@ func guiGeometryNativeRun(t *testing.T, facade bool) {
 					if len(c.Writes) != wantWrites {
 						t.Fatal("exact original write count")
 					}
-					if win.DrawData().Field0 != c.Final.Flags || *(*[2]uint32)(unsafe.Pointer(&raw[placement+point])) != c.Final.Point || *(*[4]uint32)(unsafe.Pointer(&raw[placement+bounds])) != c.Final.Bounds || *(*[2]uint32)(unsafe.Pointer(&raw[placement+out])) != c.Final.Out {
+					if win.DrawData().StateFlags != c.Final.Flags || *(*[2]uint32)(unsafe.Pointer(&raw[placement+point])) != c.Final.Point || *(*[4]uint32)(unsafe.Pointer(&raw[placement+bounds])) != c.Final.Bounds || *(*[2]uint32)(unsafe.Pointer(&raw[placement+out])) != c.Final.Out {
 						t.Fatal("original final Window/geometry words")
 					}
 					for j, v := range c.Final.Viewport {

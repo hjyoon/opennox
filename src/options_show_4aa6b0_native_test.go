@@ -40,7 +40,7 @@ func TestOptionsShow4AA6B0CEntryNativeWidgetsAndAnimation(t *testing.T) {
 		sliders[index].SetID(uint(351 + index))
 		checks[index] = g.NewWindowRaw(root, gui.StatusEnabled, 0, 30*index, 20, 20, nil)
 		checks[index].SetID(uint(361 + index))
-		checks[index].DrawData().Field0 = 0xa5a50104
+		checks[index].DrawData().StateFlags = 0xa5a50104
 		current, free := alloc.NewHigh(timer.Timer{})
 		t.Cleanup(free)
 		current.Current, currents[index] = values[index], current
@@ -109,8 +109,8 @@ func TestOptionsShow4AA6B0CEntryNativeWidgetsAndAnimation(t *testing.T) {
 		if index == 1 {
 			want &^= 4
 		}
-		if checks[index].DrawData().Field0 != want {
-			t.Fatalf("checkbox %d flags=%08x", index, checks[index].DrawData().Field0)
+		if checks[index].DrawData().StateFlags != want {
+			t.Fatalf("checkbox %d flags=%08x", index, checks[index].DrawData().StateFlags)
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 {
 			for _, ptr := range []unsafe.Pointer{root.C(), slider.C(), slider.WidgetData, slider.LastChild().C(), checks[index].C(), unsafe.Pointer(anim), unsafe.Pointer(currents[index])} {

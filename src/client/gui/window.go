@@ -729,7 +729,7 @@ func drawDefault(win *Window, draw *WindowData) int {
 	ipt := win.DrawData().ImagePoint()
 	gpos = gpos.Add(ipt)
 	// TODO: was DrawImageAt
-	if win.DrawData().Field0&2 != 0 {
+	if win.DrawData().StateFlags&2 != 0 {
 		if img := draw.HighlightImage(); img != nil {
 			g.r.DrawImage16(img, gpos)
 		}

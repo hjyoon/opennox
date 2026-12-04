@@ -37,7 +37,7 @@ func sizeServerAccessClassList() int32 {
 func setServerAccessLatency(control, checkbox *gui.Window, value uint16) {
 	if value != 0xffff {
 		control.SetEnabled(true)
-		checkbox.DrawData().Field0 |= 4
+		checkbox.DrawData().StateFlags |= 4
 		serverOptionIntText(control, int32(value), 0)
 	}
 }
@@ -50,11 +50,11 @@ func initializeServerAccessSettings() {
 	setServerAccessLatency(s.minPingEntry_6D39E4, s.minPingCheckbox_6D39D4, binary.LittleEndian.Uint16(settings[105:107]))
 	setServerAccessLatency(s.maxPingEntry_6D39E8, s.maxPingCheckbox_6D39D8, binary.LittleEndian.Uint16(settings[107:109]))
 	if int8(settings[102]) < 0 {
-		serverOptionChild(s.root, 10124).DrawData().Field0 |= 4
+		serverOptionChild(s.root, 10124).DrawData().StateFlags |= 4
 	}
 	if settings[100]&0x20 != 0 {
 		s.passwordEntry_6D39C8.SetEnabled(true)
-		s.privateCheckbox_6D39A8.DrawData().Field0 |= 4
+		s.privateCheckbox_6D39A8.DrawData().StateFlags |= 4
 	}
 	ownedServerWindowText(s.passwordEntry_6D39C8, gui.EventEntrySetText, unsafe.Pointer(&settings[78]), 0)
 	if SoloQuestSelectionWord_4D6F30() != 0 {
@@ -62,12 +62,12 @@ func initializeServerAccessSettings() {
 	} else {
 		s.closedCheckbox_6D39A4.SetEnabled(true)
 		if settings[100]&0x10 != 0 {
-			s.closedCheckbox_6D39A4.DrawData().Field0 = 4
+			s.closedCheckbox_6D39A4.DrawData().StateFlags = 4
 		} else {
 			serverOptionChild(s.root, 10206).SetEnabled(false)
 		}
 	}
-	serverOptionChild(s.root, 10207).DrawData().Field0 |= 4
+	serverOptionChild(s.root, 10207).DrawData().StateFlags |= 4
 	s.selectedAccessList_6D39F0 = s.bannedUsers_6D39AC
 	for _, label := range serverAccessClassLabels {
 		text := loadLocalizedString(label, serverAccessStrings)

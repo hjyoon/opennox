@@ -52,5 +52,5 @@ func (st *westwoodOnlineScreen) showLoginProgress() *gui.Window {
 func showWestwoodProgressStage(win *gui.Window) {
 	win.Show()
 	win.Flags |= gui.StatusEnabled
-	win.DrawData().Field0Set(4, true)
+	win.DrawData().SetStateFlags(4, true)
 }

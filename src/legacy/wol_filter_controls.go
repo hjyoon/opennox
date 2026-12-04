@@ -28,7 +28,7 @@ func setWOLQuestFiltersEnabled(parent *gui.Window, enabled bool) {
 }
 
 func wolFilterSelected(win *gui.Window) uint32 {
-	return win.DrawData().Field0 >> 2 & 1
+	return win.DrawData().StateFlags >> 2 & 1
 }
 
 func HideWOLFilter() int32 {
@@ -83,7 +83,7 @@ func NewWOLFilter(parent *gui.Window) *gui.Window {
 		options.SetFunc94(wolFilterEvent)
 	}
 	if filter.checkLatency != 0 {
-		child(10028).DrawData().Field0 |= 4
+		child(10028).DrawData().StateFlags |= 4
 	}
 	text, free := alloc.CString16(strconv.FormatInt(int64(int32(filter.maxLatency)), 10))
 	child(10031).Func94(gui.AsWindowPointerEvent(gui.EventEntrySetText, unsafe.Pointer(text), ^uintptr(0)))
@@ -97,7 +97,7 @@ func NewWOLFilter(parent *gui.Window) *gui.Window {
 		{filter.questLevel, 10015},
 	} {
 		if field.value != 0 {
-			child(field.id).DrawData().Field0 |= 4
+			child(field.id).DrawData().StateFlags |= 4
 		}
 	}
 	radio := int32(10016)
@@ -105,7 +105,7 @@ func NewWOLFilter(parent *gui.Window) *gui.Window {
 		radio = 10017
 	}
 	selected := child(radio)
-	selected.DrawData().Field0 |= 4
+	selected.DrawData().StateFlags |= 4
 	for _, field := range []struct {
 		value uint32
 		id    int32
@@ -115,7 +115,7 @@ func NewWOLFilter(parent *gui.Window) *gui.Window {
 	} {
 		if field.value != 0 {
 			selected = child(field.id)
-			selected.DrawData().Field0 |= 4
+			selected.DrawData().StateFlags |= 4
 		}
 	}
 	switch *wolServerFilterMode(0) {
@@ -129,7 +129,7 @@ func NewWOLFilter(parent *gui.Window) *gui.Window {
 		selected = child(10026)
 		showWOLFilterOptions()
 	}
-	selected.DrawData().Field0 |= 4
+	selected.DrawData().StateFlags |= 4
 	return win
 }
 

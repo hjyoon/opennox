@@ -534,10 +534,10 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 	st.info.Hide()
 	st.list.Show()
 	if button := win.ChildByID(10004); button != nil {
-		button.DrawData().Field0 |= 0x4
+		button.DrawData().StateFlags |= 0x4
 	}
 	if button := win.ChildByID(10005); button != nil {
-		button.DrawData().Field0 &^= 0x4
+		button.DrawData().StateFlags &^= 0x4
 	}
 	if button := win.ChildByID(10002); button != nil {
 		button.SetEnabled(noxWorldRegularHostEnabled(noxflags.GetGame()))

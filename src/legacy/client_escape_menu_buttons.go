@@ -85,7 +85,7 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 		}
 	}
 	if control != nil {
-		control.DrawData().Field0 &^= 2
+		control.DrawData().StateFlags &^= 2
 	}
 	return 0
 }

@@ -365,10 +365,10 @@ func gameexOnKeyboardPress(kcode keybind.Key) {
 				a2b.Func94(&WindowListAddText{Text: wstr, ColorIndex: -1})
 				if legacy.GetFlagValueFromFlagIndex(int(id)-1519)&legacy.Get_gameex_flags() != 0 {
 					v14 := modifyWndPntr.ChildByID(id)
-					v14.DrawData().Field0 |= 0x4
+					v14.DrawData().StateFlags |= 0x4
 				} else {
 					v15 := modifyWndPntr.ChildByID(id)
-					v15.DrawData().Field0 &= 0xFFFFFFFB
+					v15.DrawData().StateFlags &= 0xFFFFFFFB
 				}
 			}
 		}

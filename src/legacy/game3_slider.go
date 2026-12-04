@@ -192,9 +192,9 @@ func game3SliderPre(w *gui.Window, vertical bool, e int, a, b uintptr) int32 {
 		return 0
 	case 23:
 		if a != 0 {
-			w.DrawData().Field0 |= 2
+			w.DrawData().StateFlags |= 2
 		} else {
-			w.DrawData().Field0 &^= 2
+			w.DrawData().StateFlags &^= 2
 		}
 		sliderWidgetEvent(w.Parent(), 16387, a, uintptr(w.ID()))
 		return 1
@@ -301,7 +301,7 @@ func game3SliderDraw(w *gui.Window, d *gui.WindowData, vertical, usesImage bool)
 	}
 	line, bg := uint32(d.EnColorVal), uint32(d.BgColorVal)
 	if uint32(w.Flags)&8 != 0 {
-		if uint32(d.Field0)&2 != 0 {
+		if uint32(d.StateFlags)&2 != 0 {
 			if vertical {
 				line = uint32(d.SelColorVal)
 			}

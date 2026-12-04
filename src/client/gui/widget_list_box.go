@@ -606,7 +606,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		win.WidgetData = nil
 		return RawEventResp(0)
 	case WindowFocus:
-		win.DrawData().Field0Set(0x2, bool(e))
+		win.DrawData().SetStateFlags(0x2, bool(e))
 		scrollListBoxNotify(win, EventControlFocusChanged, a1, uintptr(win.ID()))
 		return RawEventResp(1)
 	case *StaticTextSetText:
@@ -882,7 +882,7 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 		}
 	}
 	border := draw.EnabledColor()
-	if draw.Field0&0x2 != 0 {
+	if draw.StateFlags&0x2 != 0 {
 		border = draw.HighlightColor()
 	}
 	if _, _, _, a := border.RGBA(); a != 0 {

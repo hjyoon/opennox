@@ -225,8 +225,8 @@ func (c *guiConsole) Hide() bool {
 	c.root.Flags &= 0xFFFFFFF7
 	c.input.Flags &= 0xFFFFFFF7
 	c.scrollbox.Flags &= 0xFFFFFFF7
-	c.input.DrawData().Field0 &= 0xFFFFFFFB
-	c.input.DrawData().Field0 &= 0xFFFFFFFD
+	c.input.DrawData().StateFlags &= 0xFFFFFFFB
+	c.input.DrawData().StateFlags &= 0xFFFFFFFD
 	noxClient.GUI.ViewportMarginsDirty_973F78 = 1
 	return true
 }

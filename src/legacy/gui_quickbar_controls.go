@@ -44,7 +44,7 @@ func handleQuickbarBookButton(event uint32) int32 {
 
 func quickbarNuggetSelected(slot int32, data unsafe.Pointer) int32 {
 	if w := quickbarNugget(data, slot); w != nil {
-		return int32((w.DrawData().Field0 >> 1) & 1)
+		return int32((w.DrawData().StateFlags >> 1) & 1)
 	}
 	return 0
 }

@@ -183,7 +183,7 @@ func toggleServerObjectFilter(list, control *gui.Window, row int) {
 	if flag == 0 {
 		return
 	}
-	enabled := control.DrawData().Field0&4 == 0
+	enabled := control.DrawData().StateFlags&4 == 0
 	if armor {
 		mask := memmap.PtrUint32(0x5D4594, serverArmorFilterMaskOffset_6D3964)
 		if enabled {

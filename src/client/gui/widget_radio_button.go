@@ -29,7 +29,7 @@ func RadioButtonProcPre(win *Window, e WindowEvent) WindowEventResp {
 		return RawEventResp(0)
 	case WindowFocus:
 		if !e {
-			win.DrawData().Field0 &^= 0x2
+			win.DrawData().StateFlags &^= 0x2
 		}
 		focusWord, _ := e.EventArgsC()
 		radioButtonNotify(win, EventControlFocusChanged, focusWord, uintptr(win.ID()))
@@ -40,7 +40,7 @@ func RadioButtonProcPre(win *Window, e WindowEvent) WindowEventResp {
 		}
 		notifyParent, _ := e.EventArgsC()
 		parent := win.Parent()
-		if win.DrawData().Field0&0x4 == 0 {
+		if win.DrawData().StateFlags&0x4 == 0 {
 			if notifyParent == 1 {
 				radioButtonNotify(win, EventControlActivated, uintptr(unsafe.Pointer(win)), 0)
 			}
@@ -78,14 +78,14 @@ func radioButtonSelectParent(win, parent *Window, toggle bool) {
 		group := win.DrawData().Group()
 		for it := parent.LastChild(); it != nil; it = it.Prev() {
 			if it != win && it.DrawData().Group() == group {
-				it.DrawData().Field0 &^= 0x4
+				it.DrawData().StateFlags &^= 0x4
 			}
 		}
 	}
 	if toggle {
-		win.DrawData().Field0 ^= 0x4
+		win.DrawData().StateFlags ^= 0x4
 	} else {
-		win.DrawData().Field0 |= 0x4
+		win.DrawData().StateFlags |= 0x4
 	}
 }
 
@@ -96,7 +96,7 @@ func handleRadioButtonInput_4A84E0(win *Window, e WindowEvent) WindowEventResp {
 		case keybind.KeyTab, keybind.KeyRight, keybind.KeyDown, keybind.KeyUp, keybind.KeyLeft:
 			return RawEventResp(1)
 		case keybind.KeyEnter, keybind.KeySpace:
-			if e.Pressed && win.DrawData().Field0&0x4 == 0 {
+			if e.Pressed && win.DrawData().StateFlags&0x4 == 0 {
 				parent := win.Parent()
 				radioButtonNotify(win, EventControlActivated, uintptr(unsafe.Pointer(win)), 0)
 				radioButtonSelectParent(win, parent, true)
@@ -111,8 +111,8 @@ func handleRadioButtonInput_4A84E0(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_DRAG_END, input.NOX_MOUSE_LEFT_UP:
 			parent := win.Parent()
-			if win.DrawData().Field0&0x4 != 0 {
-				if win.DrawData().Field0&0x2 != 0 {
+			if win.DrawData().StateFlags&0x4 != 0 {
+				if win.DrawData().StateFlags&0x2 != 0 {
 					return RawEventResp(1)
 				}
 				return RawEventResp(0)
@@ -132,7 +132,7 @@ func handleRadioButtonInput_4A84E0(win *Window, e WindowEvent) WindowEventResp {
 		switch e.EventCode() {
 		case EventMouseEnter:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
-				win.DrawData().Field0 |= 0x2
+				win.DrawData().StateFlags |= 0x2
 				packedMousePosition, _ := e.EventArgsC()
 				radioButtonNotify(win, EventControlMouseEnter, uintptr(unsafe.Pointer(win)), packedMousePosition)
 				win.Focus()
@@ -140,7 +140,7 @@ func handleRadioButtonInput_4A84E0(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(1)
 		case EventMouseLeave:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
-				win.DrawData().Field0 &^= 0x2
+				win.DrawData().StateFlags &^= 0x2
 				packedMousePosition, _ := e.EventArgsC()
 				radioButtonNotify(win, EventControlMouseLeave, uintptr(unsafe.Pointer(win)), packedMousePosition)
 			}
@@ -186,7 +186,7 @@ func drawRadioButtonWithoutImage_4A8820(win *Window, draw *WindowData) int {
 	borderCl := draw.EnabledColor()
 	backCl := draw.BackgroundColor()
 	if win.Flags.IsEnabled() {
-		if draw.Field0&0x2 != 0 {
+		if draw.StateFlags&0x2 != 0 {
 			borderCl = draw.HighlightColor()
 		}
 	} else {
@@ -200,7 +200,7 @@ func drawRadioButtonWithoutImage_4A8820(win *Window, draw *WindowData) int {
 	if borderCl.Color32() != noxcolor.Transparent32RGBA5551 {
 		r.DrawBorder(box.X, box.Y, 10, 10, borderCl)
 	}
-	if draw.Field0&0x4 != 0 {
+	if draw.StateFlags&0x4 != 0 {
 		if selectedCl := draw.SelectedColor(); selectedCl.Color32() != noxcolor.Transparent32RGBA5551 {
 			r.DrawRectFilledOpaque(box.X+1, box.Y+1, 8, 8, selectedCl)
 		}
@@ -214,7 +214,7 @@ func drawRadioButtonWithImage_4A8A20(win *Window, draw *WindowData) int {
 	fg := r.Bag.AsImage(draw.EnImageHnd)
 	bg := r.Bag.AsImage(draw.BgImageHnd)
 	if win.Flags.IsEnabled() {
-		if draw.Field0&0x2 != 0 {
+		if draw.StateFlags&0x2 != 0 {
 			fg = r.Bag.AsImage(draw.HlImageHnd)
 		}
 	} else {
@@ -224,7 +224,7 @@ func drawRadioButtonWithImage_4A8A20(win *Window, draw *WindowData) int {
 	if bg != nil {
 		r.DrawImage16(bg, pos)
 	}
-	if draw.Field0&0x4 != 0 {
+	if draw.StateFlags&0x4 != 0 {
 		if selected := r.Bag.AsImage(draw.SelImageHnd); selected != nil {
 			r.DrawImage16(selected, pos)
 		}

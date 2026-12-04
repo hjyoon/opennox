@@ -53,7 +53,7 @@ func checkboxProc1(win *Window, e WindowEvent) WindowEventResp {
 	switch e := e.(type) {
 	case WindowFocus:
 		if !e {
-			win.DrawData().Field0 &^= 0x2
+			win.DrawData().StateFlags &^= 0x2
 		}
 		// TODO
 		p3, _ := e.EventArgsC()
@@ -84,7 +84,7 @@ func checkboxProc2(win *Window, e WindowEvent) WindowEventResp {
 		case keybind.KeyEnter, keybind.KeySpace:
 			if e.Pressed {
 				win.DrawData().Window.Func94(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), 0))
-				win.DrawData().Field0 ^= 4
+				win.DrawData().StateFlags ^= 4
 			}
 			return RawEventResp(1)
 		default:
@@ -95,12 +95,12 @@ func checkboxProc2(win *Window, e WindowEvent) WindowEventResp {
 		case input.NOX_MOUSE_LEFT_DOWN:
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_DRAG_END, input.NOX_MOUSE_LEFT_UP:
-			if (win.DrawData().Field0 & 2) == 0 {
+			if (win.DrawData().StateFlags & 2) == 0 {
 				return RawEventResp(0)
 			}
 			a3, _ := e.EventArgsC()
 			win.DrawData().Window.Func94(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), a3))
-			win.DrawData().Field0 ^= 4
+			win.DrawData().StateFlags ^= 4
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
 			a3, _ := e.EventArgsC()
@@ -113,7 +113,7 @@ func checkboxProc2(win *Window, e WindowEvent) WindowEventResp {
 		switch e.EventCode() {
 		case EventMouseEnter:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
-				win.DrawData().Field0 |= 0x2
+				win.DrawData().StateFlags |= 0x2
 				a3, _ := e.EventArgsC()
 				win.DrawData().Window.Func94(AsWindowEvent(EventControlMouseEnter, uintptr(unsafe.Pointer(win)), a3))
 				win.Focus()
@@ -121,7 +121,7 @@ func checkboxProc2(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(1)
 		case EventMouseLeave:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
-				win.DrawData().Field0 &^= 0x2
+				win.DrawData().StateFlags &^= 0x2
 				a3, _ := e.EventArgsC()
 				win.DrawData().Window.Func94(AsWindowEvent(EventControlMouseLeave, uintptr(unsafe.Pointer(win)), a3))
 			}
@@ -140,7 +140,7 @@ func checkboxDrawNoImg(win *Window, draw *WindowData) int {
 	pos := win.GlobalPos()
 	x, y := pos.X, pos.Y
 	if int32(*(*uint8)(unsafe.Add(unsafe.Pointer(win), 4)))&8 != 0 {
-		if draw.Field0&2 != 0 {
+		if draw.StateFlags&2 != 0 {
 			borderCl = draw.HighlightColor()
 		}
 	} else {
@@ -154,7 +154,7 @@ func checkboxDrawNoImg(win *Window, draw *WindowData) int {
 	if borderCl.Color32() != noxcolor.Transparent32RGBA5551 {
 		r.DrawBorder(x1, y1, 10, 10, borderCl)
 	}
-	if draw.Field0&4 != 0 {
+	if draw.StateFlags&4 != 0 {
 		if selCl := draw.SelectedColor(); selCl.Color32() != noxcolor.Transparent32RGBA5551 {
 			r.DrawRectFilledOpaque(x1+1, y1+1, 8, 8, selCl)
 			if borderCl.Color32() != noxcolor.Transparent32RGBA5551 {
@@ -190,7 +190,7 @@ func checkboxDrawImg(win *Window, draw *WindowData) int {
 	x := pos.X
 	y := pos.Y + win.SizeVal.Y/2
 	if win.Flags&8 != 0 {
-		if draw.Field0&2 != 0 {
+		if draw.StateFlags&2 != 0 {
 			v11 = r.Bag.AsImage(draw.HlImageHnd)
 		}
 	} else {
@@ -201,7 +201,7 @@ func checkboxDrawImg(win *Window, draw *WindowData) int {
 	if a2 != nil {
 		r.DrawImage16(a2, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))
 	}
-	if draw.Field0&0x4 != 0 {
+	if draw.StateFlags&0x4 != 0 {
 		v7 := r.Bag.AsImage(draw.SelImageHnd)
 		if v7 != nil {
 			r.DrawImage16(v7, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))

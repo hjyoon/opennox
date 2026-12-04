@@ -59,8 +59,8 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 			}
 		},
 		checkbox:    legacy.OptionsCheckbox4AA6B0,
-		flags:       func(win *gui.Window) uint32 { return win.DrawData().Field0 },
-		storeFlags:  func(win *gui.Window, flags uint32) { win.DrawData().Field0 = flags },
+		flags:       func(win *gui.Window) uint32 { return win.DrawData().StateFlags },
+		storeFlags:  func(win *gui.Window, flags uint32) { win.DrawData().StateFlags = flags },
 		returnNull:  legacy.OptionsReturnNull4AA6B0,
 		backText:    func(name string) { setBackButtonLabel_4A19F0(strman.ID(name)) },
 		backEnabled: func(enabled int32) { setOptionsButtonEnabled_4A1A40(int(enabled)) },

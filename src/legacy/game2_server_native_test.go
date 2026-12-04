@@ -75,7 +75,7 @@ func TestGame2ServerNativeFilterCallbacks(t *testing.T) {
 	for id := 1520; id <= 1533; id++ {
 		w := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 20, 10, nil)
 		w.SetID(uint(id))
-		w.DrawData().Field0Set(4, true)
+		w.DrawData().SetStateFlags(4, true)
 	}
 	data := (*gui.ScrollListBoxData)(list.WidgetData)
 	data.ItemCount = 0

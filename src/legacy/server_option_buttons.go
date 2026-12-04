@@ -40,7 +40,7 @@ func pressServerOptionButton(button *gui.Window) {
 		modes.ShowModal()
 		fillServerOptionModeList()
 	case 10122:
-		enable := button.DrawData().Field0&4 != 0
+		enable := button.DrawData().StateFlags&4 != 0
 		if !noxflags.HasGame(serverOptionsIndividualLadder | serverOptionsClanLadder) {
 			serverOptionChildren.mapPanel.SetEnabled(enable)
 			serverOptionChildren.matchSettingsPanel_6D3D7C.SetEnabled(enable)

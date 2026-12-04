@@ -71,9 +71,9 @@ func setOptionRadio(win *gui.Window, selected bool) {
 		return
 	}
 	if selected {
-		win.DrawData().Field0 |= 4
+		win.DrawData().StateFlags |= 4
 	} else {
-		win.DrawData().Field0 &^= 4
+		win.DrawData().StateFlags &^= 4
 	}
 }
 

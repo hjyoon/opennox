@@ -232,7 +232,7 @@ func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
 		win.WidgetData = nil
 		return RawEventResp(0)
 	case WindowFocus:
-		win.DrawData().Field0Set(0x2, bool(e))
+		win.DrawData().SetStateFlags(0x2, bool(e))
 		sliderNotify(win, EventControlFocusChanged, a1, uintptr(win.ID()))
 		return RawEventResp(1)
 	}
@@ -280,12 +280,12 @@ func sliderProc(win *Window, e WindowEvent) WindowEventResp {
 	case *WindowMouseEnterLeave:
 		switch e.Event {
 		case EventMouseEnter:
-			win.DrawData().Field0 |= 0x2
+			win.DrawData().StateFlags |= 0x2
 			sliderNotify(win, EventControlMouseEnter, uintptr(unsafe.Pointer(win)), 0)
 			win.Focus()
 			return RawEventResp(1)
 		case EventMouseLeave:
-			win.DrawData().Field0 &^= 0x2
+			win.DrawData().StateFlags &^= 0x2
 			sliderNotify(win, EventControlMouseLeave, uintptr(unsafe.Pointer(win)), 0)
 			return RawEventResp(1)
 		}
@@ -347,7 +347,7 @@ func sliderDraw(win *Window, draw *WindowData) int {
 	vertical := sliderVertical(win)
 	if !win.Flags.IsEnabled() {
 		bg = draw.DisabledColor()
-	} else if draw.Field0&0x2 != 0 {
+	} else if draw.StateFlags&0x2 != 0 {
 		border := draw.HighlightColor()
 		if _, _, _, a := border.RGBA(); a != 0 {
 			r.DrawBorder(pos.X, pos.Y, w, h, border)

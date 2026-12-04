@@ -153,7 +153,7 @@ func (st *westwoodOnlineScreen) showRegistration() {
 						closeWestwoodAccount(result.client)
 						st.closeAccountDialog()
 						st.selectLogin(profile)
-						st.save.DrawData().Field0Set(4, false)
+						st.save.DrawData().SetStateFlags(4, false)
 					})
 				}
 			default:

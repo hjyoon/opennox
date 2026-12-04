@@ -13,7 +13,7 @@ func TestRadioButtonReentrantKeyPreservesOriginalToggle(t *testing.T) {
 	var clicked *Window
 	parent := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 100, 100, func(_ *Window, e WindowEvent) WindowEventResp {
 		if e.EventCode() == 0x4007 {
-			clicked.DrawData().Field0 |= 4
+			clicked.DrawData().StateFlags |= 4
 		}
 		return RawEventResp(1)
 	})
@@ -22,7 +22,7 @@ func TestRadioButtonReentrantKeyPreservesOriginalToggle(t *testing.T) {
 	clicked.CopyDrawData(&d)
 	// Original 4A84E0 tests the old bit, notifies, then XORs the live bit. An
 	// owner that selects during notification must therefore end deselected.
-	if EventRespInt(RadioButtonProcNative(clicked, WindowKeyPress{Key: keybind.KeyEnter, Pressed: true})) != 1 || clicked.DrawData().Field0&4 != 0 {
+	if EventRespInt(RadioButtonProcNative(clicked, WindowKeyPress{Key: keybind.KeyEnter, Pressed: true})) != 1 || clicked.DrawData().StateFlags&4 != 0 {
 		t.Fatal("reentrant key notification lost the original live XOR")
 	}
 }
@@ -50,14 +50,14 @@ func TestRadioButtonReentrantNotifyKeepsOriginalParent(t *testing.T) {
 			oldSibling := makeRadio(oldParent)
 			newSibling := makeRadio(newParent)
 			clicked = makeRadio(oldParent)
-			oldSibling.DrawData().Field0 |= 4
-			newSibling.DrawData().Field0 |= 4
+			oldSibling.DrawData().StateFlags |= 4
+			newSibling.DrawData().StateFlags |= 4
 			if pre {
 				RadioButtonProcPre(clicked, AsWindowEvent(0x4008, 1, 0))
 			} else {
 				RadioButtonProcNative(clicked, &WindowMouseState{State: input.NOX_MOUSE_LEFT_UP})
 			}
-			if clicked.Parent() != newParent || oldSibling.DrawData().Field0&4 != 0 || newSibling.DrawData().Field0&4 == 0 || clicked.DrawData().Field0&4 == 0 {
+			if clicked.Parent() != newParent || oldSibling.DrawData().StateFlags&4 != 0 || newSibling.DrawData().StateFlags&4 == 0 || clicked.DrawData().StateFlags&4 == 0 {
 				t.Fatal("notification reparent changed the original cached sibling traversal")
 			}
 		})

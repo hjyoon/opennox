@@ -185,7 +185,7 @@ func matchColorSelection(win *gui.Window, group int32, rgb *[3]byte) uintptr {
 		colorSelectRoot.ChildByID(win.ID() - 10).SetEnabled(true)
 		w := colorSelectRoot.ChildByID(win.ID() + 10)
 		if w != nil {
-			w.DrawData().Field0 |= 6
+			w.DrawData().StateFlags |= 6
 		}
 		result = uintptr(w.C())
 	}

@@ -70,7 +70,7 @@ func drawMainMenuBackground_4A22A0(win *gui.Window, draw *gui.WindowData) int {
 	} else {
 		pos = pos.Add(draw.ImagePoint())
 		img := draw.BackgroundImage()
-		if draw.Field0&2 != 0 {
+		if draw.StateFlags&2 != 0 {
 			img = draw.HighlightImage()
 		}
 		if img != nil {
@@ -561,7 +561,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			return gui.RawEventResp(1)
 		case 122:
 			showCreditsNative()
-			ev.Control.DrawData().Field0 &= 0xFFFFFFFD
+			ev.Control.DrawData().StateFlags &= 0xFFFFFFFD
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 131: // Solo Quest
 			noxServer.Announce = false

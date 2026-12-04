@@ -170,14 +170,14 @@ func StaticTextDrawNoImage(win *Window, draw *WindowData) int { // nox_xxx_wndSt
 	borderColor := draw.EnabledColor()
 	var bgColor color.Color
 	if win.GetFlags().Has(StatusEnabled) {
-		if draw.Field0&0x2 != 0 {
+		if draw.StateFlags&0x2 != 0 {
 			borderColor = draw.HighlightColor()
 		}
 		bgColor = draw.BackgroundColor()
 	} else {
 		bgColor = draw.DisabledColor()
 	}
-	if draw.Field0&0x4 != 0 {
+	if draw.StateFlags&0x4 != 0 {
 		highlight = draw.SelectedColor()
 	}
 	if _, _, _, alpha := bgColor.RGBA(); alpha != 0 {

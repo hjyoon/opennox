@@ -11,9 +11,9 @@ func guiGeometryStyle46AE10(win *gui.Window, enabled int32) *gui.Window {
 		return nil
 	}
 	if enabled != 0 {
-		win.DrawData().Field0 |= 2
+		win.DrawData().StateFlags |= 2
 	} else {
-		win.DrawData().Field0 &^= 2
+		win.DrawData().StateFlags &^= 2
 	}
 	return win
 }

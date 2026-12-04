@@ -351,7 +351,7 @@ func nox_xxx_mapCliReadAll_4AC2B0(path string) error {
 	if err := nox_xxx_mapCliReadAllA(fpath); err != nil {
 		return err
 	}
-	legacy.Nox_xxx_prepareLightningEffects_4BAB30()
+	legacy.InitLightningEffects_4BAB30()
 	legacy.Sub_4B64C0()
 	legacy.Nox_xxx_bookSetColor_45AC40()
 	legacy.Nox_xxx_colorInit_4C4FD0()

@@ -12,30 +12,30 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func prepareLightningEffects4BAB30() int32 {
+func initLightningEffects_4BAB30() int32 {
 	for _, color := range [...]struct {
 		offset  uintptr
 		r, g, b int
 	}{
-		{1316464, 255, 255, 255},
-		{1316488, 128, 128, 255},
-		{1316424, 128, 128, 255},
-		{1316428, 64, 64, 255},
-		{1316516, 200, 200, 255},
-		{1316512, 128, 128, 255},
-		{1316496, 255, 255, 255},
-		{1316468, 255, 255, 0},
-		{1316460, 30, 160, 30},
-		{1316444, 60, 140, 60},
-		{1316504, 40, 225, 40},
-		{1316480, 150, 220, 150},
+		{normalLightningCoreColorOffset_715C04, 255, 255, 255},
+		{normalLightningHaloColorOffset_715C1C, 128, 128, 255},
+		{normalLightningFirstSideColorOffset_715BDC, 128, 128, 255},
+		{normalLightningSecondSideColorOffset_715BE0, 64, 64, 255},
+		{lightningPaleBluePaletteColorOffset_715C38, 200, 200, 255},
+		{lightningMediumBluePaletteColorOffset_715C34, 128, 128, 255},
+		{energyBoltCoreColorOffset_715C24, 255, 255, 255},
+		{energyBoltHaloColorOffset_715C08, 255, 255, 0},
+		{greenBoltFirstSideColorOffset_715C00, 30, 160, 30},
+		{greenBoltSecondSideColorOffset_715BF0, 60, 140, 60},
+		{greenBoltCoreColorOffset_715C2C, 40, 225, 40},
+		{greenBoltHaloColorOffset_715C14, 150, 220, 150},
 	} {
 		*memmap.PtrUint32(0x5D4594, color.offset) = game3EffectColor(color.r, color.g, color.b)
 	}
 	var id int32
 	for i, name := range [...]string{"BlueSpark", "YellowSpark", "GreenSpark"} {
 		id = int32(GetClient().Cli().Things.IndByID(name))
-		*memmap.PtrUint32(0x5D4594, 1316520+4*uintptr(i)) = uint32(id)
+		*memmap.PtrUint32(0x5D4594, lightningBlueSparkTypeOffset_715C3C+4*uintptr(i)) = uint32(id)
 	}
 	return id
 }
@@ -165,8 +165,8 @@ func refreshQuitMenuColors445FF0() *gui.Window {
 	return result
 }
 
-func Nox_xxx_prepareLightningEffects_4BAB30() {
-	prepareLightningEffects4BAB30()
+func InitLightningEffects_4BAB30() {
+	initLightningEffects_4BAB30()
 }
 
 func Sub_4B64C0() {

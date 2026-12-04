@@ -7,12 +7,12 @@ import (
 )
 
 func TestPlasmaCurveUsesOriginalForwardDifferenceTable(t *testing.T) {
-	basis := memmap.PtrT[[4][4]int32](0x581450, 9872)
+	basis := memmap.PtrT[[4][4]int32](0x581450, plasmaHermiteBasisOffset_583AE0)
 	oldBasis := *basis
 	t.Cleanup(func() { *basis = oldBasis })
 	*basis = [4][4]int32{{2, -2, 1, 1}, {-3, 3, -2, -1}, {0, 0, 1, 0}, {1, 0, 0, 0}}
 
-	steps := memmap.PtrT[[4][4]float32](0x587000, 180460)
+	steps := memmap.PtrT[[4][4]float32](0x587000, plasmaForwardDifferenceMatrixOffset_5B30EC)
 	oldSteps := *steps
 	t.Cleanup(func() { *steps = oldSteps })
 	*steps = [4][4]float32{{0, 0, 0, 1}}
@@ -37,7 +37,7 @@ func TestPlasmaCurveUsesOriginalForwardDifferenceTable(t *testing.T) {
 	}
 	previous := a
 	count := 0
-	plasmaSplineSamples(a, b, c, d, 4, 0, func(from, to *plasmaCurvePoint) {
+	samplePlasmaSpline_4BEDE0(a, b, c, d, 4, 0, func(from, to *plasmaCurvePoint) {
 		if count >= len(want) || *from != previous || *to != want[count] {
 			t.Fatalf("spline segment %d = %+v -> %+v", count, *from, *to)
 		}

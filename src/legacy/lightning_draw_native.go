@@ -10,12 +10,12 @@ import "unsafe"
 
 //export nox_xxx_drawLightningStep_4BB070
 func nox_xxx_drawLightningStep_4BB070(start, end C.uint32_t) C.int {
-	return C.int(drawLightningStep(uint32(start), uint32(end)))
+	return C.int(drawLightningStep_4BB070(uint32(start), uint32(end)))
 }
 
 //export nox_xxx_lightningProc2_4BAE60
 func nox_xxx_lightningProc2_4BAE60(from, to *C.int2, mode C.int, bounds *C.short, layers, sideLayers, core C.int) C.int {
-	return C.int(drawLightningLayers((*rayPoint)(unsafe.Pointer(from)), (*rayPoint)(unsafe.Pointer(to)), int32(mode), (*int16)(unsafe.Pointer(bounds)), int32(layers), int32(sideLayers), int32(core)))
+	return C.int(drawLightningLayers_4BAE60((*rayPoint)(unsafe.Pointer(from)), (*rayPoint)(unsafe.Pointer(to)), int32(mode), (*int16)(unsafe.Pointer(bounds)), int32(layers), int32(sideLayers), int32(core)))
 }
 
 //export nox_thing_lightning_draw

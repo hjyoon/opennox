@@ -5,8 +5,8 @@ var legacyWords = struct {
 	dword_587000_129656                               legacyUint32
 	dword_587000_136184                               legacyUint32
 	dword_587000_171388                               legacyUint32
-	dword_587000_180476                               legacyUint32
-	dword_587000_180480                               legacyUint32
+	plasmaCubicStepBits_5B30FC                        legacyUint32
+	plasmaSquaredStepBits_5B3100                      legacyUint32
 	dword_587000_183456                               legacyUint32
 	dword_587000_183460                               legacyUint32
 	dword_587000_237036                               legacyUint32
@@ -53,17 +53,17 @@ var legacyWords = struct {
 	dword_5d4594_1313536                              legacyUint32
 	dword_5d4594_1313540                              legacyUint32
 	dword_5d4594_1313564                              legacyUint32
-	dword_5d4594_1313880                              legacyUint32
-	dword_5d4594_1316408                              legacyUint32
-	dword_5d4594_1316412                              legacyUint32
-	dword_5d4594_1316436                              legacyUint32
-	dword_5d4594_1316448                              legacyUint32
-	dword_5d4594_1316452                              legacyUint32
-	dword_5d4594_1316456                              legacyUint32
-	dword_5d4594_1316472                              legacyUint32
-	dword_5d4594_1316476                              legacyUint32
-	dword_5d4594_1316484                              legacyUint32
-	dword_5d4594_1316492                              legacyUint32
+	plasmaDirectionYScratchBits_7151EC                legacyUint32
+	plasmaSegmentCount_715BCC                         legacyUint32
+	plasmaSegmentWriteIndex_715BD0                    legacyUint32
+	lightningCoreColor_715BE8                         legacyUint32
+	lightningSubdivisionLimit_715BF4                  legacyUint32
+	lightningSecondSideColor_715BF8                   legacyUint32
+	lightningFirstSideColor_715BFC                    legacyUint32
+	lightningLineColor_715C0C                         legacyUint32
+	lightningMidpointJitter_715C10                    legacyUint32
+	lightningCoreHaloColor_715C18                     legacyUint32
+	lightningSubdivisionDepth_715C20                  legacyUint32
 	dword_5d4594_1321208                              legacyUint32
 	dword_5d4594_1321520                              legacyUint32
 	dword_5d4594_1548524                              legacyUint32
@@ -135,7 +135,7 @@ var legacyWords = struct {
 	nox_server_sanctuaryHelp_54276        legacyUint32
 	nox_server_sendMotd_108752            legacyUint32
 	nox_wol_server_result_cnt_815088      legacyUint32
-	nox_xxx_lightningSteps_587000_178216  legacyUint32
+	lightningMaxSubdivisions_5B2828       legacyUint32
 	nox_xxx_normalWndBits_587000_172880   legacyUint32
 	nox_xxx_polygonNextAngle_587000_60356 legacyUint32
 	nox_xxx_screenWidth_587000_184452     legacyUint32
@@ -154,7 +154,7 @@ var legacyWords = struct {
 	dword_587000_87412:                    -1,
 	nox_server_sanctuaryHelp_54276:        0x1,
 	nox_server_sendMotd_108752:            0x1,
-	nox_xxx_lightningSteps_587000_178216:  0x8,
+	lightningMaxSubdivisions_5B2828:       0x8,
 	nox_xxx_normalWndBits_587000_172880:   0x8,
 	nox_xxx_polygonNextAngle_587000_60356: 0x1,
 	nox_xxx_screenWidth_587000_184452:     0x32,

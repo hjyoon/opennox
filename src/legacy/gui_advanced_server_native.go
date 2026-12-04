@@ -81,10 +81,10 @@ func sub_4BE610() C.int {
 
 //export sub_4BE800
 func sub_4BE800(value C.int) C.int {
-	return C.int(setPlasmaColor(int32(value)))
+	return C.int(setPlasmaLineColor_4BE800(int32(value)))
 }
 
 //export sub_4BE810
 func sub_4BE810(a, b, c C.int, d C.char) C.char {
-	return C.char(setPlasmaHalo(int32(a), int32(b), int32(c), byte(d)))
+	return C.char(setPlasmaHalo_4BE810(int32(a), int32(b), int32(c), byte(d)))
 }

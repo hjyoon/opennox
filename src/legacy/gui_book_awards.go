@@ -220,7 +220,7 @@ func startBookQuickbarReward(kind, id int32) {
 	*game2BookU(1046676) = uint32(kind)
 	Nox_client_setRenderGUI(1)
 	*game2BookU(1046680) = 0
-	plasmaSplineSamples(*memmap.PtrT[rayPoint](0x5D4594, 1046844), *memmap.PtrT[rayPoint](0x5D4594, 1046668), first, second, 19, 0,
+	samplePlasmaSpline_4BEDE0(*memmap.PtrT[rayPoint](0x5D4594, 1046844), *memmap.PtrT[rayPoint](0x5D4594, 1046668), first, second, 19, 0,
 		func(from, to *rayPoint) { storeBookRewardPathSegment(from, to) })
 	*game2BookU(1046628) = 0
 	state.rewardVelocity[0] = float32(*memmap.PtrFloat32(0x5D4594, 1046692) - *memmap.PtrFloat32(0x5D4594, 1046684))

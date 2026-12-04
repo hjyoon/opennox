@@ -10,6 +10,39 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
+// Offsets in the original 0x5D4594 region.
+const (
+	lightningCoreWidthOffset_715BD8              = 1316420
+	normalLightningFirstSideColorOffset_715BDC   = 1316424
+	normalLightningSecondSideColorOffset_715BE0  = 1316428
+	lightningFirstClipBoundOffset_715BE4         = 1316432
+	lightningLastClipBoundOffset_715BE6          = 1316434
+	lightningSegmentHaloColorOffset_715BEC       = 1316440
+	greenBoltSecondSideColorOffset_715BF0        = 1316444
+	greenBoltFirstSideColorOffset_715C00         = 1316460
+	normalLightningCoreColorOffset_715C04        = 1316464
+	energyBoltHaloColorOffset_715C08             = 1316468
+	greenBoltHaloColorOffset_715C14              = 1316480
+	normalLightningHaloColorOffset_715C1C        = 1316488
+	energyBoltCoreColorOffset_715C24             = 1316496
+	lightningClipAxisDirectionOffset_715C28      = 1316500
+	greenBoltCoreColorOffset_715C2C              = 1316504
+	lightningDrawCoreLayerOffset_715C30          = 1316508
+	lightningMediumBluePaletteColorOffset_715C34 = 1316512
+	lightningPaleBluePaletteColorOffset_715C38   = 1316516
+	lightningBlueSparkTypeOffset_715C3C          = 1316520
+	lightningYellowSparkTypeOffset_715C40        = 1316524
+	lightningGreenSparkTypeOffset_715C44         = 1316528
+	lightningLayerModeOffset_715C48              = 1316532
+)
+
+// Offsets in the original 0x587000 region.
+const (
+	lightningFarJitterOffset_5B281C              = 178204
+	lightningNearJitterOffset_5B2820             = 178208
+	lightningSubdivisionJitterDecayOffset_5B2824 = 178212
+)
+
 func lightningPackPoint(p rayPoint) uint32 {
 	return uint32(uint16(p.x)) | uint32(uint16(p.y))<<16
 }
@@ -25,18 +58,18 @@ func lightningSpan(from, to rayPoint) (dx, dy int32) {
 }
 
 func drawLightningSegment(from, to rayPoint) {
-	color := int32(legacyWords.dword_5d4594_1316472)
-	thick := memmap.Uint32(0x5D4594, 1316508) != 0
-	halo, intensity, extent := color, int32(3), int32(32)
+	color := int32(legacyWords.lightningLineColor_715C0C)
+	thick := memmap.Uint32(0x5D4594, lightningDrawCoreLayerOffset_715C30) != 0
+	haloColor, haloRadius, haloBrightness := color, int32(3), int32(32)
 	if thick {
-		halo = memmap.Int32(0x5D4594, 1316440)
-		intensity = 12
-		extent = int32(memmap.Uint8(0x5D4594, 1316420)) + 48
+		haloColor = memmap.Int32(0x5D4594, lightningSegmentHaloColorOffset_715BEC)
+		haloRadius = 12
+		haloBrightness = int32(memmap.Uint8(0x5D4594, lightningCoreWidthOffset_715BD8)) + 48
 	}
-	setRayHalo(halo)
-	setRayIntensity(intensity)
+	setRayHaloColor(haloColor)
+	setRayParticleRadius(haloRadius)
 	addDrawLinePoints(from, to)
-	drawRayHalo(extent)
+	drawRayHalo(haloBrightness)
 	setRayColor(color)
 	addDrawLinePoints(from, to)
 	drawRayLine()
@@ -46,7 +79,7 @@ func drawLightningSegment(from, to rayPoint) {
 
 	dx, dy := lightningSpan(from, to)
 	for _, side := range [...]int32{1, -1} {
-		for i := int32(1); i < int32(memmap.Uint8(0x5D4594, 1316420)>>1); i++ {
+		for i := int32(1); i < int32(memmap.Uint8(0x5D4594, lightningCoreWidthOffset_715BD8)>>1); i++ {
 			GetClient().R2().ClearPoints()
 			shift := rayPoint{x: 0, y: side * i}
 			if dx <= dy {
@@ -61,31 +94,31 @@ func drawLightningSegment(from, to rayPoint) {
 	}
 }
 
-func drawLightningStep(start, end uint32) int32 {
-	legacyWords.dword_5d4594_1316492++
-	depth := int32(legacyWords.dword_5d4594_1316492)
-	from, to := lightningUnpackPoint(start), lightningUnpackPoint(end)
-	if legacyWords.dword_5d4594_1316492 == legacyWords.dword_5d4594_1316448 {
+func drawLightningStep_4BB070(packedStart, packedEnd uint32) int32 {
+	legacyWords.lightningSubdivisionDepth_715C20++
+	depth := int32(legacyWords.lightningSubdivisionDepth_715C20)
+	from, to := lightningUnpackPoint(packedStart), lightningUnpackPoint(packedEnd)
+	if legacyWords.lightningSubdivisionDepth_715C20 == legacyWords.lightningSubdivisionLimit_715BF4 {
 		drawLightningSegment(from, to)
 	} else {
-		num, den := int32(1), int32(1)
-		decay := int32(memmap.Uint32(0x587000, 178212) + 9)
+		jitterNumerator, jitterDenominator := int32(1), int32(1)
+		decay := int32(memmap.Uint32(0x587000, lightningSubdivisionJitterDecayOffset_5B2824) + 9)
 		for i := int32(1); i < depth; i++ {
-			num *= 10
-			den *= decay
+			jitterNumerator *= 10
+			jitterDenominator *= decay
 		}
-		jitter := int32(legacyWords.dword_5d4594_1316476)
-		dx := num * commonRandomIntMinMax(-jitter, jitter) / den
-		dy := num * commonRandomIntMinMax(-jitter, jitter) / den
-		mid := lightningPackPoint(rayPoint{
+		jitter := int32(legacyWords.lightningMidpointJitter_715C10)
+		dx := jitterNumerator * commonRandomIntMinMax(-jitter, jitter) / jitterDenominator
+		dy := jitterNumerator * commonRandomIntMinMax(-jitter, jitter) / jitterDenominator
+		packedMidpoint := lightningPackPoint(rayPoint{
 			x: int32(dx) + ((from.x + to.x) >> 1),
 			y: int32(dy) + ((from.y + to.y) >> 1),
 		})
-		drawLightningStep(start, mid)
-		drawLightningStep(mid, end)
+		drawLightningStep_4BB070(packedStart, packedMidpoint)
+		drawLightningStep_4BB070(packedMidpoint, packedEnd)
 	}
-	legacyWords.dword_5d4594_1316492--
-	return int32(legacyWords.dword_5d4594_1316492)
+	legacyWords.lightningSubdivisionDepth_715C20--
+	return int32(legacyWords.lightningSubdivisionDepth_715C20)
 }
 
 func lightningConfigureDistance(dx, dy int32) {
@@ -93,60 +126,60 @@ func lightningConfigureDistance(dx, dy int32) {
 	if squared := dx*dx + dy*dy; squared > 0 {
 		distance = int32(math.Sqrt(float64(squared)))
 	}
-	steps := legacyWords.nox_xxx_lightningSteps_587000_178216
-	far := memmap.Uint32(0x587000, 178204)
+	subdivisionLimit := legacyWords.lightningMaxSubdivisions_5B2828
+	farJitter := memmap.Uint32(0x587000, lightningFarJitterOffset_5B281C)
 	if distance >= 512 {
-		legacyWords.dword_5d4594_1316476 = legacyUint32(far)
-		legacyWords.dword_5d4594_1316448 = steps
+		legacyWords.lightningMidpointJitter_715C10 = legacyUint32(farJitter)
+		legacyWords.lightningSubdivisionLimit_715BF4 = subdivisionLimit
 		return
 	}
-	near := memmap.Uint32(0x587000, 178208)
-	legacyWords.dword_5d4594_1316476 = legacyUint32(near + uint32(distance)*(far-near)/512)
+	nearJitter := memmap.Uint32(0x587000, lightningNearJitterOffset_5B2820)
+	legacyWords.lightningMidpointJitter_715C10 = legacyUint32(nearJitter + uint32(distance)*(farJitter-nearJitter)/512)
 	switch {
 	case distance < 64:
-		steps = legacyUint32(max(1, int32(steps)-3))
+		subdivisionLimit = legacyUint32(max(1, int32(subdivisionLimit)-3))
 	case distance < 128:
-		steps = legacyUint32(max(1, int32(steps)-2))
+		subdivisionLimit = legacyUint32(max(1, int32(subdivisionLimit)-2))
 	case distance < 256:
-		steps = legacyUint32(max(1, int32(steps)-1))
+		subdivisionLimit = legacyUint32(max(1, int32(subdivisionLimit)-1))
 	}
-	legacyWords.dword_5d4594_1316448 = steps
+	legacyWords.lightningSubdivisionLimit_715BF4 = subdivisionLimit
 }
 
-func drawLightningLayers(from, to *rayPoint, mode int32, bounds *int16, _ int32, sideLayers, core int32) int32 {
+func drawLightningLayers_4BAE60(from, to *rayPoint, layerMode int32, clipBounds *int16, _ int32, sideLayers, drawCore int32) int32 {
 	dx, dy := lightningSpan(*from, *to)
 	lightningConfigureDistance(dx, dy)
-	*memmap.PtrUint32(0x5D4594, 1316532) = uint32(mode)
-	if mode == 1 || mode == 3 {
-		limit := unsafe.Slice(bounds, 3)
-		*memmap.PtrUint16(0x5D4594, 1316432) = uint16(limit[0])
-		*memmap.PtrUint16(0x5D4594, 1316434) = uint16(limit[2])
-		var axis int
+	*memmap.PtrUint32(0x5D4594, lightningLayerModeOffset_715C48) = uint32(layerMode)
+	if layerMode == 1 || layerMode == 3 {
+		bounds := unsafe.Slice(clipBounds, 3)
+		*memmap.PtrUint16(0x5D4594, lightningFirstClipBoundOffset_715BE4) = uint16(bounds[0])
+		*memmap.PtrUint16(0x5D4594, lightningLastClipBoundOffset_715BE6) = uint16(bounds[2])
+		var axisDirection int
 		if dx <= dy {
-			axis = 2 + bool2int(from.y >= to.y)
+			axisDirection = 2 + bool2int(from.y >= to.y)
 		} else {
-			axis = bool2int(from.x >= to.x)
+			axisDirection = bool2int(from.x >= to.x)
 		}
-		*memmap.PtrUint32(0x5D4594, 1316500) = uint32(axis)
+		*memmap.PtrUint32(0x5D4594, lightningClipAxisDirectionOffset_715C28) = uint32(axisDirection)
 	}
 
 	start, end := lightningPackPoint(*from), lightningPackPoint(*to)
 	if sideLayers != 0 {
-		*memmap.PtrUint32(0x5D4594, 1316508) = 0
-		for _, color := range [...]legacyUint32{legacyWords.dword_5d4594_1316456, legacyWords.dword_5d4594_1316452} {
-			legacyWords.dword_5d4594_1316492 = 1
-			legacyWords.dword_5d4594_1316472 = color
-			drawLightningStep(start, end)
+		*memmap.PtrUint32(0x5D4594, lightningDrawCoreLayerOffset_715C30) = 0
+		for _, color := range [...]legacyUint32{legacyWords.lightningFirstSideColor_715BFC, legacyWords.lightningSecondSideColor_715BF8} {
+			legacyWords.lightningSubdivisionDepth_715C20 = 1
+			legacyWords.lightningLineColor_715C0C = color
+			drawLightningStep_4BB070(start, end)
 		}
 	}
-	if core != 0 {
-		legacyWords.dword_5d4594_1316492 = 1
-		legacyWords.dword_5d4594_1316472 = legacyWords.dword_5d4594_1316436
-		*memmap.PtrUint32(0x5D4594, 1316440) = uint32(legacyWords.dword_5d4594_1316484)
-		*memmap.PtrUint32(0x5D4594, 1316508) = 1
-		return drawLightningStep(start, end)
+	if drawCore != 0 {
+		legacyWords.lightningSubdivisionDepth_715C20 = 1
+		legacyWords.lightningLineColor_715C0C = legacyWords.lightningCoreColor_715BE8
+		*memmap.PtrUint32(0x5D4594, lightningSegmentHaloColorOffset_715BEC) = uint32(legacyWords.lightningCoreHaloColor_715C18)
+		*memmap.PtrUint32(0x5D4594, lightningDrawCoreLayerOffset_715C30) = 1
+		return drawLightningStep_4BB070(start, end)
 	}
-	return core
+	return drawCore
 }
 
 type lightningKind uint8
@@ -178,25 +211,25 @@ func drawLightningRay(vp *noxrender.Viewport, dr *client.Drawable, kind lightnin
 	width, sideLayers := byte(1), int32(1)
 	switch kind {
 	case lightningNormal:
-		legacyWords.dword_5d4594_1316452 = legacyUint32(memmap.Uint32(0x5D4594, 1316428))
-		legacyWords.dword_5d4594_1316436 = legacyUint32(memmap.Uint32(0x5D4594, 1316464))
-		legacyWords.dword_5d4594_1316456 = legacyUint32(memmap.Uint32(0x5D4594, 1316424))
-		legacyWords.dword_5d4594_1316484 = legacyUint32(memmap.Uint32(0x5D4594, 1316488))
-		particleOffset = 1316520
+		legacyWords.lightningSecondSideColor_715BF8 = legacyUint32(memmap.Uint32(0x5D4594, normalLightningSecondSideColorOffset_715BE0))
+		legacyWords.lightningCoreColor_715BE8 = legacyUint32(memmap.Uint32(0x5D4594, normalLightningCoreColorOffset_715C04))
+		legacyWords.lightningFirstSideColor_715BFC = legacyUint32(memmap.Uint32(0x5D4594, normalLightningFirstSideColorOffset_715BDC))
+		legacyWords.lightningCoreHaloColor_715C18 = legacyUint32(memmap.Uint32(0x5D4594, normalLightningHaloColorOffset_715C1C))
+		particleOffset = lightningBlueSparkTypeOffset_715C3C
 	case lightningEnergy:
 		width, sideLayers = byte(2*(int(int8(ray[1]))+127)), 0
-		legacyWords.dword_5d4594_1316436 = legacyUint32(memmap.Uint32(0x5D4594, 1316496))
-		legacyWords.dword_5d4594_1316484 = legacyUint32(memmap.Uint32(0x5D4594, 1316468))
-		particleOffset = 1316524
+		legacyWords.lightningCoreColor_715BE8 = legacyUint32(memmap.Uint32(0x5D4594, energyBoltCoreColorOffset_715C24))
+		legacyWords.lightningCoreHaloColor_715C18 = legacyUint32(memmap.Uint32(0x5D4594, energyBoltHaloColorOffset_715C08))
+		particleOffset = lightningYellowSparkTypeOffset_715C40
 	case lightningGreen:
-		legacyWords.dword_5d4594_1316452 = legacyUint32(memmap.Uint32(0x5D4594, 1316444))
-		legacyWords.dword_5d4594_1316436 = legacyUint32(memmap.Uint32(0x5D4594, 1316504))
-		legacyWords.dword_5d4594_1316456 = legacyUint32(memmap.Uint32(0x5D4594, 1316460))
-		legacyWords.dword_5d4594_1316484 = legacyUint32(memmap.Uint32(0x5D4594, 1316480))
-		particleOffset = 1316528
+		legacyWords.lightningSecondSideColor_715BF8 = legacyUint32(memmap.Uint32(0x5D4594, greenBoltSecondSideColorOffset_715BF0))
+		legacyWords.lightningCoreColor_715BE8 = legacyUint32(memmap.Uint32(0x5D4594, greenBoltCoreColorOffset_715C2C))
+		legacyWords.lightningFirstSideColor_715BFC = legacyUint32(memmap.Uint32(0x5D4594, greenBoltFirstSideColorOffset_715C00))
+		legacyWords.lightningCoreHaloColor_715C18 = legacyUint32(memmap.Uint32(0x5D4594, greenBoltHaloColorOffset_715C14))
+		particleOffset = lightningGreenSparkTypeOffset_715C44
 	}
-	*memmap.PtrUint8(0x5D4594, 1316420) = width
-	drawLightningLayers(&p1, &p2, 2, nil, sideLayers, sideLayers, 1)
+	*memmap.PtrUint8(0x5D4594, lightningCoreWidthOffset_715BD8) = width
+	drawLightningLayers_4BAE60(&p1, &p2, 2, nil, sideLayers, sideLayers, 1)
 	if checkPauseNative413A50() == 0 {
 		spawnLightningSparks_4999D0(memmap.Int32(0x5D4594, particleOffset), &from, &to)
 	}

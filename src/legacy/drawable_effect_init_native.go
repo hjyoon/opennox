@@ -11,7 +11,7 @@ import (
 
 //export nox_xxx_prepareLightningEffects_4BAB30
 func nox_xxx_prepareLightningEffects_4BAB30() C.int {
-	return C.int(prepareLightningEffects4BAB30())
+	return C.int(initLightningEffects_4BAB30())
 }
 
 //export sub_4BC720

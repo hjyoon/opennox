@@ -5,37 +5,54 @@ import (
 	"math"
 )
 
+// Offsets in the original 0x587000 region.
+const (
+	plasmaForwardDifferenceMatrixOffset_5B30EC   = 180460
+	plasmaCubicStepOffset_5B30FC                 = 180476
+	plasmaSquaredStepOffset_5B3100               = 180480
+	plasmaParameterStepOffset_5B3104             = 180484
+	plasmaSecondDifferenceCubicOffset_5B310C     = 180492
+	plasmaSecondDifferenceQuadraticOffset_5B3110 = 180496
+	plasmaThirdDifferenceCubicOffset_5B311C      = 180508
+	effectDirectionVectorsOffset_5B6658          = 194136
+)
+
+// Offsets in the original 0x581450 region.
+const (
+	plasmaHermiteBasisOffset_583AE0 = 9872
+)
+
 type plasmaCurvePoint = rayPoint
 
-func plasmaCurveCoefficients(a, b, c, d plasmaCurvePoint) (x, y [4]int32) {
-	matrix := memmap.PtrT[[4][4]int32](0x581450, 9872)
+func plasmaCurveCoefficients(start, end, startTangent, endTangent plasmaCurvePoint) (xCoefficients, yCoefficients [4]int32) {
+	matrix := memmap.PtrT[[4][4]int32](0x581450, plasmaHermiteBasisOffset_583AE0)
 	for i, row := range matrix {
-		x[i] = row[0]*a.x + row[1]*b.x + row[2]*c.x + row[3]*d.x
-		y[i] = row[0]*a.y + row[1]*b.y + row[2]*c.y + row[3]*d.y
+		xCoefficients[i] = row[0]*start.x + row[1]*end.x + row[2]*startTangent.x + row[3]*endTangent.x
+		yCoefficients[i] = row[0]*start.y + row[1]*end.y + row[2]*startTangent.y + row[3]*endTangent.y
 	}
-	return x, y
+	return xCoefficients, yCoefficients
 }
 
-func plasmaCurveForwardDeltas(steps int32, x, y [4]int32) (dx, dy [4]float32) {
+func plasmaCurveForwardDeltas(steps int32, xCoefficients, yCoefficients [4]int32) (xDifferences, yDifferences [4]float32) {
 	step := 1.0 / float64(steps)
-	square, cube := float32(step*step), float32(step*step*step)
-	sixCube := float32(6 * float64(cube))
-	*memmap.PtrFloat32(0x587000, 180484) = float32(step)
+	squaredStep, cubedStep := float32(step*step), float32(step*step*step)
+	sixCubedStep := float32(6 * float64(cubedStep))
+	*memmap.PtrFloat32(0x587000, plasmaParameterStepOffset_5B3104) = float32(step)
 	// These two coefficients are also entries in the original PE32 matrix.
-	legacyWords.dword_587000_180480 = legacyUint32(math.Float32bits(square))
-	*memmap.PtrFloat32(0x587000, 180480) = square
-	legacyWords.dword_587000_180476 = legacyUint32(math.Float32bits(cube))
-	*memmap.PtrFloat32(0x587000, 180476) = cube
-	*memmap.PtrFloat32(0x587000, 180496) = square + square
-	*memmap.PtrFloat32(0x587000, 180492) = sixCube
-	*memmap.PtrFloat32(0x587000, 180508) = sixCube
+	legacyWords.plasmaSquaredStepBits_5B3100 = legacyUint32(math.Float32bits(squaredStep))
+	*memmap.PtrFloat32(0x587000, plasmaSquaredStepOffset_5B3100) = squaredStep
+	legacyWords.plasmaCubicStepBits_5B30FC = legacyUint32(math.Float32bits(cubedStep))
+	*memmap.PtrFloat32(0x587000, plasmaCubicStepOffset_5B30FC) = cubedStep
+	*memmap.PtrFloat32(0x587000, plasmaSecondDifferenceQuadraticOffset_5B3110) = squaredStep + squaredStep
+	*memmap.PtrFloat32(0x587000, plasmaSecondDifferenceCubicOffset_5B310C) = sixCubedStep
+	*memmap.PtrFloat32(0x587000, plasmaThirdDifferenceCubicOffset_5B311C) = sixCubedStep
 
-	matrix := memmap.PtrT[[4][4]float32](0x587000, 180460)
+	matrix := memmap.PtrT[[4][4]float32](0x587000, plasmaForwardDifferenceMatrixOffset_5B30EC)
 	for i, row := range matrix {
-		dx[i] = float32(float64(x[0])*float64(row[0]) + float64(x[1])*float64(row[1]) + float64(x[2])*float64(row[2]) + float64(x[3])*float64(row[3]))
-		dy[i] = float32(float64(float32(y[0]))*float64(row[0]) + float64(float32(y[1]))*float64(row[1]) + float64(y[2])*float64(row[2]) + float64(y[3])*float64(row[3]))
+		xDifferences[i] = float32(float64(xCoefficients[0])*float64(row[0]) + float64(xCoefficients[1])*float64(row[1]) + float64(xCoefficients[2])*float64(row[2]) + float64(xCoefficients[3])*float64(row[3]))
+		yDifferences[i] = float32(float64(float32(yCoefficients[0]))*float64(row[0]) + float64(float32(yCoefficients[1]))*float64(row[1]) + float64(yCoefficients[2])*float64(row[2]) + float64(yCoefficients[3])*float64(row[3]))
 	}
-	return dx, dy
+	return xDifferences, yDifferences
 }
 
 func plasmaCurveFloatToInt(value float32) int32 {
@@ -45,20 +62,20 @@ func plasmaCurveFloatToInt(value float32) int32 {
 	return int32(value)
 }
 
-func drawPlasmaCurve(a, b, c, d *rayPoint, steps, thick int32) {
-	x, y := plasmaCurveCoefficients(*a, *b, *c, *d)
-	dx, dy := plasmaCurveForwardDeltas(steps, x, y)
-	from := *a
+func drawPlasmaCurve_4BEAD0(start, end, startTangent, endTangent *rayPoint, steps, wideLine int32) {
+	xCoefficients, yCoefficients := plasmaCurveCoefficients(*start, *end, *startTangent, *endTangent)
+	xDifferences, yDifferences := plasmaCurveForwardDeltas(steps, xCoefficients, yCoefficients)
+	from := *start
 	for i := int32(0); i < steps; i++ {
 		for j := 0; j < 3; j++ {
-			dx[j] += dx[j+1]
-			dy[j] += dy[j+1]
+			xDifferences[j] += xDifferences[j+1]
+			yDifferences[j] += yDifferences[j+1]
 		}
-		to := rayPoint{x: plasmaCurveFloatToInt(dx[0]), y: plasmaCurveFloatToInt(dy[0])}
+		to := rayPoint{x: plasmaCurveFloatToInt(xDifferences[0]), y: plasmaCurveFloatToInt(yDifferences[0])}
 		addDrawLinePoints(from, to)
-		setRayColor(memmap.Int32(0x5D4594, 1316980))
+		setRayColor(memmap.Int32(0x5D4594, plasmaLineColorOffset_715E08))
 		drawRayLine()
-		if thick != 0 {
+		if wideLine != 0 {
 			// 004BED3D compares the same absolute difference twice.
 			for _, side := range [...]int32{-1, 1} {
 				addDrawLinePoints(rayPoint{x: to.x + side, y: to.y},
@@ -66,97 +83,97 @@ func drawPlasmaCurve(a, b, c, d *rayPoint, steps, thick int32) {
 				drawRayLine()
 			}
 		}
-		if memmap.Uint32(0x5D4594, 1316988) != 0 {
+		if memmap.Uint32(0x5D4594, plasmaHaloEnabledOffset_715E10) != 0 {
 			addDrawLinePoints(from, to)
-			setRayHalo(memmap.Int32(0x5D4594, 1316984))
-			setRayIntensity(memmap.Int32(0x5D4594, 1316992))
-			drawRayHalo(int32(memmap.Uint8(0x5D4594, 1316996)))
+			setRayHaloColor(memmap.Int32(0x5D4594, plasmaHaloColorOffset_715E0C))
+			setRayParticleRadius(memmap.Int32(0x5D4594, plasmaHaloRadiusOffset_715E14))
+			drawRayHalo(int32(memmap.Uint8(0x5D4594, plasmaHaloBrightnessOffset_715E18)))
 		}
 		from = to
 	}
 }
 
-func plasmaSplineSamples(a, b, c, d plasmaCurvePoint, steps int32, phase float32, emit func(*plasmaCurvePoint, *plasmaCurvePoint)) {
-	xc, yc := plasmaCurveCoefficients(a, b, c, d)
+func samplePlasmaSpline_4BEDE0(start, end, startTangent, endTangent plasmaCurvePoint, steps int32, phase float32, emit func(*plasmaCurvePoint, *plasmaCurvePoint)) {
+	xCoefficients, yCoefficients := plasmaCurveCoefficients(start, end, startTangent, endTangent)
 	var x, y [4]float32
 	for i := range x {
-		x[i], y[i] = float32(xc[i]), float32(yc[i])
+		x[i], y[i] = float32(xCoefficients[i]), float32(yCoefficients[i])
 	}
 	step := 1.0 / float64(steps)
 	offset := step * float64(phase)
 	increment := float32(step + offset)
 	lanePhase := float32(offset)
-	var t float32
-	from := a
+	var parameter float32
+	from := start
 	for i := int32(0); i < steps; i++ {
-		value := min(1.0, float64(increment)+float64(t))
-		f := float32(value)
-		f2 := float64(f) * float64(f)
-		sq, cube := float32(f2), float32(f2*float64(f))
-		coordinate := func(coef [4]float32) int32 {
-			result := float64(coef[1])*float64(sq) + float64(coef[0])*float64(cube) +
-				float64(coef[2])*float64(f) + float64(coef[3])
+		sampleParameter := min(1.0, float64(increment)+float64(parameter))
+		sample := float32(sampleParameter)
+		sampleSquared := float64(sample) * float64(sample)
+		square, cube := float32(sampleSquared), float32(sampleSquared*float64(sample))
+		coordinate := func(coefficients [4]float32) int32 {
+			result := float64(coefficients[1])*float64(square) + float64(coefficients[0])*float64(cube) +
+				float64(coefficients[2])*float64(sample) + float64(coefficients[3])
 			return plasmaCurveFloatToInt(float32(result))
 		}
 		to := rayPoint{x: coordinate(x), y: coordinate(y)}
-		t = f - lanePhase
+		parameter = sample - lanePhase
 		emit(&from, &to)
 		from = to
 	}
 }
 
-func preparePlasmaPaths(direction, x1, y1, x2, y2 int32) {
-	dx, dy := x2-x1, y2-y1
+func preparePlasmaPaths_4BA670(directionIndex, startX, startY, endX, endY int32) {
+	dx, dy := endX-startX, endY-startY
 	distance := int32(approximateDistance32(dx, dy))
-	count := distance/40 + 1
+	segmentCount := distance/40 + 1
 	if distance/40+2 >= 30 {
-		count = 28
+		segmentCount = 28
 	}
-	legacyWords.dword_5d4594_1316408 = legacyUint32(count)
+	legacyWords.plasmaSegmentCount_715BCC = legacyUint32(segmentCount)
 
-	sinCos := memmap.PtrT[[2]float32](0x587000, uintptr(194136+8*direction))
+	sinCos := memmap.PtrT[[2]float32](0x587000, uintptr(effectDirectionVectorsOffset_5B6658+8*directionIndex))
 	unitX, unitY := float64(sinCos[0]), float64(sinCos[1])
-	dy32 := float32(dy)
-	legacyWords.dword_5d4594_1313880 = legacyUint32(math.Float32bits(dy32))
-	*memmap.PtrFloat32(0x5D4594, 1313880) = dy32
-	magnitude := float32(math.Sqrt(float64(dy)*float64(dy32)+float64(dx)*float64(dx)) + 0.0099999998)
+	verticalDelta := float32(dy)
+	legacyWords.plasmaDirectionYScratchBits_7151EC = legacyUint32(math.Float32bits(verticalDelta))
+	*memmap.PtrFloat32(0x5D4594, plasmaDirectionYScratchOffset_7151EC) = verticalDelta
+	magnitude := float32(math.Sqrt(float64(dy)*float64(verticalDelta)+float64(dx)*float64(dx)) + 0.0099999998)
 	dirX := float32(float64(dx) / float64(magnitude))
-	dirY := float64(dy32) / float64(magnitude)
-	*memmap.PtrFloat32(0x5D4594, 1313876) = dirX
-	legacyWords.dword_5d4594_1313880 = legacyUint32(math.Float32bits(float32(dirY)))
-	*memmap.PtrFloat32(0x5D4594, 1313880) = float32(dirY)
+	dirY := float64(verticalDelta) / float64(magnitude)
+	*memmap.PtrFloat32(0x5D4594, plasmaDirectionXOffset_7151E8) = dirX
+	legacyWords.plasmaDirectionYScratchBits_7151EC = legacyUint32(math.Float32bits(float32(dirY)))
+	*memmap.PtrFloat32(0x5D4594, plasmaDirectionYScratchOffset_7151EC) = float32(dirY)
 	dot := dirY*unitY + float64(dirX)*unitX
 	if dot < 0 {
 		dot *= 0.2
 	}
 	length := (1 - dot) * float64(distance) * 2.3
 	tangentX, tangentY := float32(unitX*length), float32(unitY*length)
-	*memmap.PtrFloat32(0x5D4594, 1313868) = tangentX
-	*memmap.PtrFloat32(0x5D4594, 1313872) = tangentY
+	*memmap.PtrFloat32(0x5D4594, plasmaStartTangentXOffset_7151E0) = tangentX
+	*memmap.PtrFloat32(0x5D4594, plasmaStartTangentYOffset_7151E4) = tangentY
 
-	a, b := rayPoint{x: x1, y: y1}, rayPoint{x: x2, y: y2}
-	c := rayPoint{x: plasmaCurveFloatToInt(tangentX), y: plasmaCurveFloatToInt(tangentY)}
-	d := rayPoint{x: dx, y: dy}
+	start, end := rayPoint{x: startX, y: startY}, rayPoint{x: endX, y: endY}
+	startTangent := rayPoint{x: plasmaCurveFloatToInt(tangentX), y: plasmaCurveFloatToInt(tangentY)}
+	endTangent := rayPoint{x: dx, y: dy}
 	paths := plasmaPaths()
 	for lane := range paths {
-		progress := memmap.PtrFloat32(0x5D4594, 1313856+4*uintptr(lane))
-		delta := 0.25
+		progress := memmap.PtrFloat32(0x5D4594, plasmaLanePhaseOffset_7151D4+4*uintptr(lane))
+		phaseStep := 0.25
 		if lane == 0 {
-			delta = 0.2
+			phaseStep = 0.2
 		}
-		*progress = float32(float64(*progress) + delta)
-		segments := int32(legacyWords.dword_5d4594_1316408)
+		*progress = float32(float64(*progress) + phaseStep)
+		segments := int32(legacyWords.plasmaSegmentCount_715BCC)
 		if *progress >= 1 {
 			points := &paths[lane]
 			for i := int(segments) + 1; i > 0; i-- {
 				points[i].motion = points[i-1].motion
 			}
 			*progress = 0
-			points[0].motion.ticks = 0
+			points[0].motion.ticksUntilReset = 0
 		}
-		legacyWords.dword_5d4594_1316412 = 0
-		plasmaSplineSamples(a, b, c, d, segments, *progress, func(from, to *plasmaCurvePoint) {
-			plasmaRememberSegment(from, to, lane)
+		legacyWords.plasmaSegmentWriteIndex_715BD0 = 0
+		samplePlasmaSpline_4BEDE0(start, end, startTangent, endTangent, segments, *progress, func(from, to *plasmaCurvePoint) {
+			storePlasmaSegment_4BA8B0(from, to, lane)
 		})
 	}
 }

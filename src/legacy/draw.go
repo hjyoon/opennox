@@ -38,12 +38,12 @@ var (
 
 type nox_draw_viewport_t = C.nox_draw_viewport_t
 
-func asViewportP(p unsafe.Pointer) *noxrender.Viewport {
-	return (*noxrender.Viewport)(p)
+func asViewportP(address unsafe.Pointer) *noxrender.Viewport {
+	return (*noxrender.Viewport)(address)
 }
 
-func asViewport(p *nox_draw_viewport_t) *noxrender.Viewport {
-	return asViewportP(unsafe.Pointer(p))
+func asViewport(viewport *nox_draw_viewport_t) *noxrender.Viewport {
+	return asViewportP(unsafe.Pointer(viewport))
 }
 
 //export get_nox_client_texturedFloors_154956
@@ -51,20 +51,22 @@ func get_nox_client_texturedFloors_154956() C.bool {
 	return C.bool(Get_nox_client_texturedFloors_154956())
 }
 
+// GAME.EXE 004C42A0 takes two PE32 points followed by the in/out X bounds.
+//
 //export sub_4C42A0
-func sub_4C42A0(a1 *C.int2, a2 *C.int2, a3_cgo *int32, a4_cgo *int32) int32 {
-	left, finishLeft := cgoABIIntPtr(a3_cgo)
+func sub_4C42A0(start *C.int2, end *C.int2, leftX32 *int32, rightX32 *int32) int32 {
+	leftX, finishLeft := cgoABIIntPtr(leftX32)
 	defer finishLeft()
-	right, finishRight := cgoABIIntPtr(a4_cgo)
+	rightX, finishRight := cgoABIIntPtr(rightX32)
 	defer finishRight()
-	return GetClient().ClipWallSegmentToSight_4C42A0(AsPoint(unsafe.Pointer(a1)), AsPoint(unsafe.Pointer(a2)), left, right)
+	return GetClient().ClipWallSegmentToSight_4C42A0(AsPoint(unsafe.Pointer(start)), AsPoint(unsafe.Pointer(end)), leftX, rightX)
 }
 
 //export sub_4C5630
-func sub_4C5630(a1_cgo int32, a2_cgo int32, a3_cgo int32) int32 {
-	left := int(a1_cgo)
-	right := int(a2_cgo)
-	row := int(a3_cgo)
+func sub_4C5630(left32 int32, right32 int32, row32 int32) int32 {
+	left := int(left32)
+	right := int(right32)
+	row := int(row32)
 	return int32(GetClient().SightScanlineIntersects_4C5630(left, right, row))
 }
 
@@ -74,16 +76,16 @@ func nox_draw_getViewport_437250() *nox_draw_viewport_t {
 }
 
 //export nox_xxx_getSomeCoods_435670
-func nox_xxx_getSomeCoods_435670(a1 *C.int2) {
-	p := GetClient().Viewport().World.Max
-	a1.field_0 = C.int(p.X)
-	a1.field_4 = C.int(p.Y)
+func nox_xxx_getSomeCoods_435670(centerOut *C.int2) {
+	center := GetClient().Viewport().World.Max
+	centerOut.field_0 = C.int(center.X)
+	centerOut.field_4 = C.int(center.Y)
 }
 
 //export nox_xxx_cliUpdateCameraPos_435600
-func nox_xxx_cliUpdateCameraPos_435600(x_cgo, y_cgo int32) {
-	centerX := int(x_cgo)
-	centerY := int(y_cgo)
+func nox_xxx_cliUpdateCameraPos_435600(centerX32, centerY32 int32) {
+	centerX := int(centerX32)
+	centerY := int(centerY32)
 	UpdateCameraCenter_435600(centerX, centerY)
 }
 
@@ -93,94 +95,96 @@ func sub_437260() {
 }
 
 //export nox_draw_splitColor_435280
-func nox_draw_splitColor_435280(cl C.short, pr, pg, pb *C.uchar) {
-	c := noxrender.SplitColor(noxcolor.RGBA5551(cl))
-	*pr = C.uchar(c.R)
-	*pg = C.uchar(c.G)
-	*pb = C.uchar(c.B)
+func nox_draw_splitColor_435280(packed C.short, redOut, greenOut, blueOut *C.uchar) {
+	rgb := noxrender.SplitColor(noxcolor.RGBA5551(packed))
+	*redOut = C.uchar(rgb.R)
+	*greenOut = C.uchar(rgb.G)
+	*blueOut = C.uchar(rgb.B)
 }
 
 //export nox_draw_setMaterial_4340A0
-func nox_draw_setMaterial_4340A0(ind, r, g, b int32) int32 {
-	return setMaterialRGB4340A0(GetClient().R2().Data(), ind, r, g, b)
+func nox_draw_setMaterial_4340A0(materialIndex, red, green, blue int32) int32 {
+	return setMaterialRGB4340A0(GetClient().R2().Data(), materialIndex, red, green, blue)
 }
 
 //export nox_draw_setMaterial_4341D0
-func nox_draw_setMaterial_4341D0(ind_cgo, cl_cgo int32) {
-	ind := int(ind_cgo)
-	cl := int(cl_cgo)
-	GetClient().R2().Data().SetMaterial(ind, noxcolor.RGBA5551(cl))
+func nox_draw_setMaterial_4341D0(materialIndex32, packedColor32 int32) {
+	materialIndex := int(materialIndex32)
+	packedColor := int(packedColor32)
+	GetClient().R2().Data().SetMaterial(materialIndex, noxcolor.RGBA5551(packedColor))
 }
 
 //export sub_434080
-func sub_434080(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	GetClient().R2().Data().SetParticleRadius_434080(a1)
+func sub_434080(radius32 int32) {
+	radius := int(radius32)
+	GetClient().R2().Data().SetParticleRadius_434080(radius)
 }
 
 //export nox_xxx_drawSetTextColor_434390
-func nox_xxx_drawSetTextColor_434390(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	GetClient().R2().Data().SetTextColor(noxcolor.RGBA5551(a1))
+func nox_xxx_drawSetTextColor_434390(packedColor32 int32) {
+	packedColor := int(packedColor32)
+	GetClient().R2().Data().SetTextColor(noxcolor.RGBA5551(packedColor))
 }
 
 //export nox_xxx_drawSetColor_4343E0
-func nox_xxx_drawSetColor_4343E0(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	GetClient().R2().Data().SetColor(noxcolor.RGBA5551(a1))
+func nox_xxx_drawSetColor_4343E0(packedColor32 int32) {
+	packedColor := int(packedColor32)
+	GetClient().R2().Data().SetColor(noxcolor.RGBA5551(packedColor))
 }
 
 //export nox_client_drawSetColor_434460
-func nox_client_drawSetColor_434460(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	GetClient().R2().Data().SetColor2(noxcolor.RGBA5551(a1))
+func nox_client_drawSetColor_434460(packedColor32 int32) {
+	packedColor := int(packedColor32)
+	GetClient().R2().Data().SetColor2(noxcolor.RGBA5551(packedColor))
 }
 
 //export nox_client_drawEnableAlpha_434560
-func nox_client_drawEnableAlpha_434560(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	GetClient().R2().Data().SetAlphaEnabled(a1 != 0)
+func nox_client_drawEnableAlpha_434560(enableFlag32 int32) {
+	enableFlag := int(enableFlag32)
+	GetClient().R2().Data().SetAlphaEnabled(enableFlag != 0)
 }
 
 //export sub_4345F0
-func sub_4345F0(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	GetClient().R2().Data().SetColorMultiplication_4345F0(a1)
+func sub_4345F0(mode32 int32) {
+	mode := int(mode32)
+	GetClient().R2().Data().SetColorMultiplication_4345F0(mode)
 }
 
 //export nox_xxx_draw_434600
-func nox_xxx_draw_434600(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	GetClient().R2().Data().SetColorization_434600(a1)
+func nox_xxx_draw_434600(mode32 int32) {
+	mode := int(mode32)
+	GetClient().R2().Data().SetColorization_434600(mode)
 }
 
 //export sub_434990
-func sub_434990(r_cgo, g_cgo, b_cgo int32) {
-	r := int(r_cgo)
-	g := int(g_cgo)
-	b := int(b_cgo)
+func sub_434990(red32, green32, blue32 int32) {
+	red := int(red32)
+	green := int(green32)
+	blue := int(blue32)
 	GetClient().R2().Data().SetLightColor(noxrender.RGB{
-		R: r,
-		G: g,
-		B: b,
+		R: red,
+		G: green,
+		B: blue,
 	})
 }
 
 //export sub_4349C0
-func sub_4349C0(color *C.uint) {
-	setRenderLightColor4349C0((*[3]uint32)(unsafe.Pointer(color)))
+func sub_4349C0(rgb *C.uint) {
+	setRenderLightColor4349C0((*[3]uint32)(unsafe.Pointer(rgb)))
 }
 
 //export sub_47D370
-func sub_47D370(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	GetClient().R2().SetSpriteBottomCrop_47D370(a1)
+func sub_47D370(cropRows32 int32) {
+	cropRows := int(cropRows32)
+	GetClient().R2().SetSpriteBottomCrop_47D370(cropRows)
 }
 
+// GAME.EXE 0047D400 keeps the initial row's parity at 00973F68.
+//
 //export sub_47D400
-func sub_47D400(a1_cgo int32, a2 C.char) {
-	a1 := int(a1_cgo)
-	GetClient().R2().SetInterlacing(a1 != 0, int(a2))
+func sub_47D400(enableFlag32 int32, initialRow C.char) {
+	enableFlag := int(enableFlag32)
+	GetClient().R2().SetInterlacing(enableFlag != 0, int(initialRow))
 }
 
 //export sub_49F7C0_def
@@ -189,14 +193,14 @@ func sub_49F7C0_def() {
 }
 
 //export nox_client_drawSetAlpha_434580
-func nox_client_drawSetAlpha_434580(a C.uchar) {
-	GetClient().R2().Data().SetAlpha(byte(a))
+func nox_client_drawSetAlpha_434580(alpha C.uchar) {
+	GetClient().R2().Data().SetAlpha(byte(alpha))
 }
 
 //export nox_draw_enableTextSmoothing_43F670
-func nox_draw_enableTextSmoothing_43F670(v_cgo int32) {
-	v := int(v_cgo)
-	GetClient().R2().SetTextSmooting(v != 0)
+func nox_draw_enableTextSmoothing_43F670(enableFlag32 int32) {
+	enableFlag := int(enableFlag32)
+	GetClient().R2().SetTextSmooting(enableFlag != 0)
 }
 
 //export nox_client_drawResetPoints_49F5A0
@@ -205,17 +209,17 @@ func nox_client_drawResetPoints_49F5A0() {
 }
 
 //export nox_client_drawAddPoint_49F500
-func nox_client_drawAddPoint_49F500(x_cgo, y_cgo int32) {
-	x := int(x_cgo)
-	y := int(y_cgo)
-	GetClient().R2().AddPoint(image.Pt(x, y))
+func nox_client_drawAddPoint_49F500(screenX32, screenY32 int32) {
+	screenX := int(screenX32)
+	screenY := int(screenY32)
+	GetClient().R2().AddPoint(image.Pt(screenX, screenY))
 }
 
 //export nox_xxx_rasterPointRel_49F570
-func nox_xxx_rasterPointRel_49F570(x_cgo, y_cgo int32) {
-	x := int(x_cgo)
-	y := int(y_cgo)
-	GetClient().R2().AddPointRel(image.Pt(x, y))
+func nox_xxx_rasterPointRel_49F570(deltaX32, deltaY32 int32) {
+	deltaX := int(deltaX32)
+	deltaY := int(deltaY32)
+	GetClient().R2().AddPointRel(image.Pt(deltaX, deltaY))
 }
 
 //export nox_client_drawLineFromPoints_49E4B0
@@ -225,42 +229,44 @@ func nox_client_drawLineFromPoints_49E4B0() int32 {
 }
 
 //export sub_49E4F0
-func sub_49E4F0(a1_cgo int32) int32 {
-	a1 := int(a1_cgo)
-	return int32(bool2int(GetClient().R2().DrawGlowLine_49ED80(a1)))
+func sub_49E4F0(brightness32 int32) int32 {
+	brightness := int(brightness32)
+	return int32(bool2int(GetClient().R2().DrawGlowLine_49ED80(brightness)))
 }
 
+// GAME.EXE 00480860 shades a span of 16-bit pixels with 16.16 RGB values and increments.
+//
 //export sub_480860
-func sub_480860(a1, a2 *C.ushort, w_cgo int32, a4, a5 *C.int) {
-	pixelCount := int(w_cgo)
-	destination := unsafe.Slice((*uint16)(unsafe.Pointer(a1)), pixelCount)
-	source := unsafe.Slice((*uint16)(unsafe.Pointer(a2)), pixelCount)
-	light := unsafe.Slice((*uint32)(unsafe.Pointer(a4)), 3)
-	lightStep := unsafe.Slice((*uint32)(unsafe.Pointer(a5)), 3)
+func sub_480860(dstPixels, srcPixels *C.ushort, pixelCount32 int32, rgbLight, rgbLightStep *C.int) {
+	pixelCount := int(pixelCount32)
+	destination := unsafe.Slice((*uint16)(unsafe.Pointer(dstPixels)), pixelCount)
+	source := unsafe.Slice((*uint16)(unsafe.Pointer(srcPixels)), pixelCount)
+	light := unsafe.Slice((*uint32)(unsafe.Pointer(rgbLight)), 3)
+	lightStep := unsafe.Slice((*uint32)(unsafe.Pointer(rgbLightStep)), 3)
 	ShadeWallSpan_480860(destination, source, pixelCount, light, lightStep)
 }
 
 //export nox_draw_setColorMultAndIntensityRGB_433CD0
-func nox_draw_setColorMultAndIntensityRGB_433CD0(r, g, b C.uchar) int32 {
-	return int32(int(GetClient().R2().SetColorMultAndIntensityRGB(byte(r), byte(g), byte(b))))
+func nox_draw_setColorMultAndIntensityRGB_433CD0(red, green, blue C.uchar) int32 {
+	return int32(int(GetClient().R2().SetColorMultAndIntensityRGB(byte(red), byte(green), byte(blue))))
 }
 
 //export nox_draw_set54RGB32_434040
-func nox_draw_set54RGB32_434040(cl_cgo int32) {
-	cl := int(cl_cgo)
-	c := noxrender.SplitColor(noxcolor.RGBA5551(cl))
+func nox_draw_set54RGB32_434040(packedColor32 int32) {
+	packedColor := int(packedColor32)
+	rgb := noxrender.SplitColor(noxcolor.RGBA5551(packedColor))
 	GetClient().R2().Data().SetParticleColor_433F10(noxrender.RGB{
-		R: int(c.R),
-		G: int(c.G),
-		B: int(c.B),
+		R: int(rgb.R),
+		G: int(rgb.G),
+		B: int(rgb.B),
 	})
 }
 
 //export nox_draw_setColorMultAndIntensity_433E40
-func nox_draw_setColorMultAndIntensity_433E40(cl_cgo int32) int32 {
-	cl := int(cl_cgo)
-	c := noxrender.SplitColor(noxcolor.RGBA5551(cl))
-	return int32(int(GetClient().R2().SetColorMultAndIntensityRGB(byte(c.R), byte(c.G), byte(c.B))))
+func nox_draw_setColorMultAndIntensity_433E40(packedColor32 int32) int32 {
+	packedColor := int(packedColor32)
+	rgb := noxrender.SplitColor(noxcolor.RGBA5551(packedColor))
+	return int32(int(GetClient().R2().SetColorMultAndIntensityRGB(byte(rgb.R), byte(rgb.G), byte(rgb.B))))
 }
 
 //export sub_437290
@@ -269,224 +275,226 @@ func sub_437290() {
 }
 
 //export nox_client_drawRectFilledOpaque_49CE30
-func nox_client_drawRectFilledOpaque_49CE30(a1_cgo, a2_cgo, a3_cgo, a4_cgo int32) {
-	a1 := int(a1_cgo)
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	a4 := int(a4_cgo)
+func nox_client_drawRectFilledOpaque_49CE30(left32, top32, width32, height32 int32) {
+	left := int(left32)
+	top := int(top32)
+	width := int(width32)
+	height := int(height32)
 	r := GetClient().R2()
-	r.DrawRectFilledOpaque(a1, a2, a3, a4, r.Data().Color2())
+	r.DrawRectFilledOpaque(left, top, width, height, r.Data().Color2())
 }
 
 //export nox_client_drawRectFilledAlpha_49CF10
-func nox_client_drawRectFilledAlpha_49CF10(a1_cgo, a2_cgo, a3_cgo, a4_cgo int32) {
-	a1 := int(a1_cgo)
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	a4 := int(a4_cgo)
-	GetClient().R2().DrawRectFilledAlpha(a1, a2, a3, a4)
+func nox_client_drawRectFilledAlpha_49CF10(left32, top32, width32, height32 int32) {
+	left := int(left32)
+	top := int(top32)
+	width := int(width32)
+	height := int(height32)
+	GetClient().R2().DrawRectFilledAlpha(left, top, width, height)
 }
 
 //export nox_client_drawBorderLines_49CC70
-func nox_client_drawBorderLines_49CC70(a1_cgo, a2_cgo, a3_cgo, a4_cgo int32) {
-	a1 := int(a1_cgo)
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	a4 := int(a4_cgo)
+func nox_client_drawBorderLines_49CC70(left32, top32, width32, height32 int32) {
+	left := int(left32)
+	top := int(top32)
+	width := int(width32)
+	height := int(height32)
 	r := GetClient().R2()
-	r.DrawBorder(a1, a2, a3, a4, r.Data().Color2())
+	r.DrawBorder(left, top, width, height, r.Data().Color2())
 }
 
 //export nox_client_drawPixel_49EFA0
-func nox_client_drawPixel_49EFA0(a1_cgo, a2_cgo int32) {
-	a1 := int(a1_cgo)
-	a2 := int(a2_cgo)
+func nox_client_drawPixel_49EFA0(screenX32, screenY32 int32) {
+	screenX := int(screenX32)
+	screenY := int(screenY32)
 	r := GetClient().R2()
-	r.DrawPixel(image.Pt(a1, a2), r.Data().Color2())
+	r.DrawPixel(image.Pt(screenX, screenY), r.Data().Color2())
 }
 
 //export nox_client_drawPoint_4B0BC0
-func nox_client_drawPoint_4B0BC0(a1_cgo, a2_cgo, a3_cgo int32) {
-	a1 := int(a1_cgo)
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
+func nox_client_drawPoint_4B0BC0(centerX32, centerY32, radius32 int32) {
+	centerX := int(centerX32)
+	centerY := int(centerY32)
+	radius := int(radius32)
 	r := GetClient().R2()
-	r.DrawPointRad(image.Pt(a1, a2), a3, r.Data().Color2())
+	r.DrawPointRad(image.Pt(centerX, centerY), radius, r.Data().Color2())
 }
 
 //export nox_xxx_drawPointMB_499B70
-func nox_xxx_drawPointMB_499B70(a1_cgo, a2_cgo, a3_cgo int32) {
-	a1 := int(a1_cgo)
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
+func nox_xxx_drawPointMB_499B70(screenX32, screenY32, diameter32 int32) {
+	screenX := int(screenX32)
+	screenY := int(screenY32)
+	diameter := int(diameter32)
 	r := GetClient().R2()
-	r.DrawPoint(image.Pt(a1, a2), a3, r.Data().Color2())
+	r.DrawPoint(image.Pt(screenX, screenY), diameter, r.Data().Color2())
 }
 
 //export nox_xxx_guiFontHeightMB_43F320
-func nox_xxx_guiFontHeightMB_43F320(fnt unsafe.Pointer) int32 {
+func nox_xxx_guiFontHeightMB_43F320(fontHandle unsafe.Pointer) int32 {
 	r := GetClient().R2()
-	return int32(r.FontHeight(r.GetFonts().AsFont(fnt)))
+	return int32(r.FontHeight(r.GetFonts().AsFont(fontHandle)))
 }
 
 //export nox_draw_setTabWidth_43FE20
-func nox_draw_setTabWidth_43FE20(v_cgo int32) int32 {
-	v := int(v_cgo)
-	old := GetClient().R2().TabWidth()
-	GetClient().R2().SetTabWidth(v)
-	return int32(old)
+func nox_draw_setTabWidth_43FE20(width32 int32) int32 {
+	width := int(width32)
+	previousWidth := GetClient().R2().TabWidth()
+	GetClient().R2().SetTabWidth(width)
+	return int32(previousWidth)
 }
 
 //export nox_xxx_drawGetStringSize_43F840
-func nox_xxx_drawGetStringSize_43F840(font unsafe.Pointer, sp *C.nox_draw_const_wchar2, outW, outH *C.int, maxW_cgo int32) int32 {
-	maxW := int(maxW_cgo)
+func nox_xxx_drawGetStringSize_43F840(fontHandle unsafe.Pointer, text *C.nox_draw_const_wchar2, widthOut, heightOut *C.int, wrapWidth32 int32) int32 {
+	wrapWidth := int(wrapWidth32)
 	r := GetClient().R2()
-	sz := r.GetStringSizeWrapped(r.GetFonts().AsFont(font), GoWString(sp), maxW)
-	if outW != nil {
-		*outW = C.int(sz.X)
+	size := r.GetStringSizeWrapped(r.GetFonts().AsFont(fontHandle), GoWString(text), wrapWidth)
+	if widthOut != nil {
+		*widthOut = C.int(size.X)
 	}
-	if outH != nil {
-		*outH = C.int(sz.Y)
+	if heightOut != nil {
+		*heightOut = C.int(size.Y)
 	}
-	return int32(bool2int(sz != (image.Point{})))
+	return int32(bool2int(size != (image.Point{})))
 }
 
 //export nox_xxx_bookGetStringSize_43FA80
-func nox_xxx_bookGetStringSize_43FA80(font unsafe.Pointer, sp *wchar2_t, outW, outH *C.int, maxW_cgo int32) int32 {
-	maxW := int(maxW_cgo)
+func nox_xxx_bookGetStringSize_43FA80(fontHandle unsafe.Pointer, text *wchar2_t, widthOut, heightOut *C.int, wrapWidth32 int32) int32 {
+	wrapWidth := int(wrapWidth32)
 	r := GetClient().R2()
-	sz := r.GetStringSizeWrappedStyle(r.GetFonts().AsFont(font), GoWString(sp), maxW)
-	if outW != nil {
-		*outW = C.int(sz.X)
+	size := r.GetStringSizeWrappedStyle(r.GetFonts().AsFont(fontHandle), GoWString(text), wrapWidth)
+	if widthOut != nil {
+		*widthOut = C.int(size.X)
 	}
-	if outH != nil {
-		*outH = C.int(sz.Y)
+	if heightOut != nil {
+		*heightOut = C.int(size.Y)
 	}
-	return int32(bool2int(sz != (image.Point{})))
+	return int32(bool2int(size != (image.Point{})))
 }
 
 //export nox_xxx_drawString_43F6E0
-func nox_xxx_drawString_43F6E0(font unsafe.Pointer, sp *wchar2_t, x_cgo, y_cgo int32) int32 {
-	x := int(x_cgo)
-	y := int(y_cgo)
+func nox_xxx_drawString_43F6E0(fontHandle unsafe.Pointer, text *wchar2_t, left32, top32 int32) int32 {
+	left := int(left32)
+	top := int(top32)
 	r := GetClient().R2()
-	return int32(r.DrawString(r.GetFonts().AsFont(font), GoWString(sp), image.Point{X: x, Y: y}))
+	return int32(r.DrawString(r.GetFonts().AsFont(fontHandle), GoWString(text), image.Point{X: left, Y: top}))
 }
 
 //export nox_draw_drawStringHL_43F730
-func nox_draw_drawStringHL_43F730(font unsafe.Pointer, sp *wchar2_t, x_cgo, y_cgo int32) int32 {
-	x := int(x_cgo)
-	y := int(y_cgo)
+func nox_draw_drawStringHL_43F730(fontHandle unsafe.Pointer, text *wchar2_t, left32, top32 int32) int32 {
+	left := int(left32)
+	top := int(top32)
 	r := GetClient().R2()
-	return int32(r.DrawStringHL(r.GetFonts().AsFont(font), GoWString(sp), image.Point{X: x, Y: y}))
+	return int32(r.DrawStringHL(r.GetFonts().AsFont(fontHandle), GoWString(text), image.Point{X: left, Y: top}))
 }
 
 //export nox_xxx_drawStringWrap_43FAF0
-func nox_xxx_drawStringWrap_43FAF0(font unsafe.Pointer, sp *wchar2_t, x_cgo, y_cgo, maxW_cgo, maxH_cgo int32) int32 {
-	x := int(x_cgo)
-	y := int(y_cgo)
-	maxW := int(maxW_cgo)
-	maxH := int(maxH_cgo)
+func nox_xxx_drawStringWrap_43FAF0(fontHandle unsafe.Pointer, text *wchar2_t, left32, top32, width32, height32 int32) int32 {
+	left := int(left32)
+	top := int(top32)
+	width := int(width32)
+	height := int(height32)
 	r := GetClient().R2()
-	return int32(r.DrawStringWrapped(r.GetFonts().AsFont(font), GoWString(sp), image.Rect(x, y, x+maxW, y+maxH)))
+	return int32(r.DrawStringWrapped(r.GetFonts().AsFont(fontHandle), GoWString(text), image.Rect(left, top, left+width, top+height)))
 }
 
 //export nox_xxx_drawStringWrapHL_43FD00
-func nox_xxx_drawStringWrapHL_43FD00(font unsafe.Pointer, sp *wchar2_t, x_cgo, y_cgo, maxW_cgo, maxH_cgo int32) int32 {
-	x := int(x_cgo)
-	y := int(y_cgo)
-	maxW := int(maxW_cgo)
-	maxH := int(maxH_cgo)
+func nox_xxx_drawStringWrapHL_43FD00(fontHandle unsafe.Pointer, text *wchar2_t, left32, top32, width32, height32 int32) int32 {
+	left := int(left32)
+	top := int(top32)
+	width := int(width32)
+	height := int(height32)
 	r := GetClient().R2()
-	return int32(r.DrawStringWrappedHL(r.GetFonts().AsFont(font), GoWString(sp), image.Rect(x, y, x+maxW, y+maxH)))
+	return int32(r.DrawStringWrappedHL(r.GetFonts().AsFont(fontHandle), GoWString(text), image.Rect(left, top, left+width, top+height)))
 }
 
 //export nox_xxx_bookDrawString_43FA80_43FD80
-func nox_xxx_bookDrawString_43FA80_43FD80(font unsafe.Pointer, s *wchar2_t, x_cgo, y_cgo, maxW_cgo, maxH_cgo int32) int32 {
-	x := int(x_cgo)
-	y := int(y_cgo)
-	maxW := int(maxW_cgo)
-	maxH := int(maxH_cgo)
+func nox_xxx_bookDrawString_43FA80_43FD80(fontHandle unsafe.Pointer, text *wchar2_t, left32, top32, width32, height32 int32) int32 {
+	left := int(left32)
+	top := int(top32)
+	width := int(width32)
+	height := int(height32)
 	r := GetClient().R2()
-	return int32(r.DrawStringWrappedStyle(r.GetFonts().AsFont(font), GoWString(s), image.Rect(x, y, x+maxW, y+maxH)))
+	return int32(r.DrawStringWrappedStyle(r.GetFonts().AsFont(fontHandle), GoWString(text), image.Rect(left, top, left+width, top+height)))
 }
 
 //export nox_xxx_drawStringStyle_43F7B0
-func nox_xxx_drawStringStyle_43F7B0(font unsafe.Pointer, sp *wchar2_t, x_cgo, y_cgo int32) int32 {
-	x := int(x_cgo)
-	y := int(y_cgo)
+func nox_xxx_drawStringStyle_43F7B0(fontHandle unsafe.Pointer, text *wchar2_t, left32, top32 int32) int32 {
+	left := int(left32)
+	top := int(top32)
 	r := GetClient().R2()
-	return int32(r.DrawStringStyle(r.GetFonts().AsFont(font), GoWString(sp), image.Point{X: x, Y: y}))
+	return int32(r.DrawStringStyle(r.GetFonts().AsFont(fontHandle), GoWString(text), image.Point{X: left, Y: top}))
 }
 
 //export nox_video_drawAnimatedImageOrCursorAt_4BE6D0
-func nox_video_drawAnimatedImageOrCursorAt_4BE6D0(a1 uintptr, a2_cgo, a3_cgo int32) {
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	GetClient().Nox_video_drawAnimatedImageOrCursorAt(AsImageRefP(unsafe.Pointer(a1)), image.Point{X: a2, Y: a3})
+func nox_video_drawAnimatedImageOrCursorAt_4BE6D0(imageRef uintptr, screenX32, screenY32 int32) {
+	screenX := int(screenX32)
+	screenY := int(screenY32)
+	GetClient().Nox_video_drawAnimatedImageOrCursorAt(AsImageRefP(unsafe.Pointer(imageRef)), image.Point{X: screenX, Y: screenY})
 }
 
 //export sub_484C60
-func sub_484C60(a1 C.float) int32 {
-	return int32(client.LightRadius(float32(a1)))
+func sub_484C60(lightIntensity C.float) int32 {
+	return int32(client.LightRadius(float32(lightIntensity)))
 }
 
 //export sub_469920
-func sub_469920(p *C.nox_point) *C.char {
-	dst := GetClient().SampleWorldLight_469920(AsPoint(unsafe.Pointer(p)))
-	return (*C.char)(unsafe.Pointer(&dst[0]))
+func sub_469920(worldPosition *C.nox_point) *C.char {
+	sampledLight := GetClient().SampleWorldLight_469920(AsPoint(unsafe.Pointer(worldPosition)))
+	return (*C.char)(unsafe.Pointer(&sampledLight[0]))
 }
 
 //export nox_video_drawCircleColored_4C3270
-func nox_video_drawCircleColored_4C3270(a1_cgo, a2_cgo, a3_cgo, a4_cgo int32) {
-	a1 := int(a1_cgo)
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	a4 := int(a4_cgo)
-	GetClient().R2().DrawCircle(a1, a2, a3, noxcolor.RGBA5551(a4))
+func nox_video_drawCircleColored_4C3270(centerX32, centerY32, radius32, packedColor32 int32) {
+	centerX := int(centerX32)
+	centerY := int(centerY32)
+	radius := int(radius32)
+	packedColor := int(packedColor32)
+	GetClient().R2().DrawCircle(centerX, centerY, radius, noxcolor.RGBA5551(packedColor))
 }
 
 //export nox_video_drawCircle_4B0B90
-func nox_video_drawCircle_4B0B90(a1_cgo, a2_cgo, a3_cgo int32) {
-	a1 := int(a1_cgo)
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	GetClient().R2().DrawCircle(a1, a2, a3, GetClient().R2().Data().Color2())
+func nox_video_drawCircle_4B0B90(centerX32, centerY32, radius32 int32) {
+	centerX := int(centerX32)
+	centerY := int(centerY32)
+	radius := int(radius32)
+	GetClient().R2().DrawCircle(centerX, centerY, radius, GetClient().R2().Data().Color2())
 }
 
 //export nox_client_drawImageAt_47D2C0
-func nox_client_drawImageAt_47D2C0(img *nox_video_bag_image_t, x_cgo, y_cgo int32) {
-	x := int(x_cgo)
-	y := int(y_cgo)
-	GetClient().R2().DrawImageAt(asImage(img), image.Point{X: x, Y: y})
+func nox_client_drawImageAt_47D2C0(img *nox_video_bag_image_t, screenX32, screenY32 int32) {
+	screenX := int(screenX32)
+	screenY := int(screenY32)
+	GetClient().R2().DrawImageAt(asImage(img), image.Point{X: screenX, Y: screenY})
 }
 
+// GAME.EXE 0047D5C0 adds the signed sprite offsets to the caller's X and Y.
+//
 //export nox_draw_imageMeta_47D5C0
-func nox_draw_imageMeta_47D5C0(img *nox_video_bag_image_t, px, py, pw, ph *C.uint) int32 {
+func nox_draw_imageMeta_47D5C0(img *nox_video_bag_image_t, xInOut, yInOut, widthOut, heightOut *C.uint) int32 {
 	if img == nil {
 		return int32(0)
 	}
-	if pw != nil {
-		*pw = 0
+	if widthOut != nil {
+		*widthOut = 0
 	}
-	if ph != nil {
-		*ph = 0
+	if heightOut != nil {
+		*heightOut = 0
 	}
-	off, sz, ok := asImage(img).Meta()
+	offset, size, ok := asImage(img).Meta()
 	if !ok {
 		return int32(0)
 	}
-	if px != nil {
-		*px += C.uint(off.X)
+	if xInOut != nil {
+		*xInOut += C.uint(offset.X)
 	}
-	if py != nil {
-		*py += C.uint(off.Y)
+	if yInOut != nil {
+		*yInOut += C.uint(offset.Y)
 	}
-	if pw != nil {
-		*pw = C.uint(sz.X)
+	if widthOut != nil {
+		*widthOut = C.uint(size.X)
 	}
-	if ph != nil {
-		*ph = C.uint(sz.Y)
+	if heightOut != nil {
+		*heightOut = C.uint(size.Y)
 	}
 	return int32(1)
 }
@@ -501,20 +509,22 @@ func nox_video_getImagePixdata_42FB30(img *nox_video_bag_image_t) unsafe.Pointer
 }
 
 //export sub_4AE6F0
-func sub_4AE6F0(cx_cgo, cy_cgo, rad_cgo, ang_cgo, ccl_cgo int32) {
-	cx := int(cx_cgo)
-	cy := int(cy_cgo)
-	rad := int(rad_cgo)
-	ang := int(ang_cgo)
-	ccl := int(ccl_cgo)
-	GetClient().R2().DrawCircleSegment(cx, cy, rad, ang, noxcolor.RGBA5551(ccl))
+func sub_4AE6F0(centerX32, centerY32, radius32, angle32, packedColor32 int32) {
+	centerX := int(centerX32)
+	centerY := int(centerY32)
+	radius := int(radius32)
+	angle := int(angle32)
+	packedColor := int(packedColor32)
+	GetClient().R2().DrawCircleSegment(centerX, centerY, radius, angle, noxcolor.RGBA5551(packedColor))
 }
 
+// GAME.EXE 00473970 adds the viewport offset at 006E0080 and 006E0084.
+//
 //export sub_473970
-func sub_473970(a1, a2p *C.int2) {
-	a2 := ViewportScreenToWorld_473970(image.Pt(int(a1.field_0), int(a1.field_4)))
-	a2p.field_0 = C.int(a2.X)
-	a2p.field_4 = C.int(a2.Y)
+func sub_473970(screenPoint, worldOut *C.int2) {
+	worldPoint := ViewportScreenToWorld_473970(image.Pt(int(screenPoint.field_0), int(screenPoint.field_4)))
+	worldOut.field_0 = C.int(worldPoint.X)
+	worldOut.field_4 = C.int(worldPoint.Y)
 }
 
 //export nox_client_isConnected_43C700
@@ -533,33 +543,33 @@ func nox_video_inFadeTransition_44E0D0() int32 {
 }
 
 //export nox_video_fadeInScreen_44DAB0
-func nox_video_fadeInScreen_44DAB0(a1, a2 C.int, fnc unsafe.Pointer) {
-	GetClient().R2().FadeInScreen(int(a1), a2 != 0, func() {
-		ccall.CallVoidVoid(fnc)
+func nox_video_fadeInScreen_44DAB0(durationFrames, menuLayer C.int, completionCallback unsafe.Pointer) {
+	GetClient().R2().FadeInScreen(int(durationFrames), menuLayer != 0, func() {
+		ccall.CallVoidVoid(completionCallback)
 	})
 }
 
 //export nox_video_fadeOutScreen_44DB30
-func nox_video_fadeOutScreen_44DB30(a1, a2 C.int, fnc unsafe.Pointer) {
-	GetClient().R2().FadeOutScreen(int(a1), a2 != 0, func() {
-		ccall.CallVoidVoid(fnc)
+func nox_video_fadeOutScreen_44DB30(durationFrames, menuLayer C.int, completionCallback unsafe.Pointer) {
+	GetClient().R2().FadeOutScreen(int(durationFrames), menuLayer != 0, func() {
+		ccall.CallVoidVoid(completionCallback)
 	})
 }
 
 //export sub_4B6720
-func sub_4B6720(a1 *C.int2, a2, a3 C.int, a4 C.char) {
-	GetClient().R2().DrawGlow_4B6720(AsPoint(unsafe.Pointer(a1)), noxcolor.RGBA5551(a2), int(a3), int(a4))
+func sub_4B6720(screenPoint *C.int2, packedColor, radius C.int, brightnessStep C.char) {
+	GetClient().R2().DrawGlow_4B6720(AsPoint(unsafe.Pointer(screenPoint)), noxcolor.RGBA5551(packedColor), int(radius), int(brightnessStep))
 }
 
-func toRect(cr *C.nox_rect) image.Rectangle {
-	return image.Rect(int(cr.min_x), int(cr.min_y), int(cr.max_x), int(cr.max_y))
+func toRect(nativeRect *C.nox_rect) image.Rectangle {
+	return image.Rect(int(nativeRect.min_x), int(nativeRect.min_y), int(nativeRect.max_x), int(nativeRect.max_y))
 }
 
-func setRect(cr *C.nox_rect, r image.Rectangle) {
-	cr.min_x = C.intptr_t(r.Min.X)
-	cr.min_y = C.intptr_t(r.Min.Y)
-	cr.max_x = C.intptr_t(r.Max.X)
-	cr.max_y = C.intptr_t(r.Max.Y)
+func setRect(nativeRect *C.nox_rect, bounds image.Rectangle) {
+	nativeRect.min_x = C.intptr_t(bounds.Min.X)
+	nativeRect.min_y = C.intptr_t(bounds.Min.Y)
+	nativeRect.max_x = C.intptr_t(bounds.Max.X)
+	nativeRect.max_y = C.intptr_t(bounds.Max.Y)
 }
 
 func Get_nullsub_8() unsafe.Pointer {

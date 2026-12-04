@@ -18,10 +18,10 @@ type MonsterReactiveRuntime545DA0 struct {
 
 func (unit *Object) MonsterRecentSound545DA0(runtime MonsterReactiveRuntime545DA0) bool {
 	update := (*MonsterUpdateData)(unit.UpdateData)
-	if update.Field97 == 0 {
+	if update.HeardSoundID == 0 {
 		return false
 	}
-	if runtime.Frame()-update.Field101 >= 3*runtime.TickRate() {
+	if runtime.Frame()-update.HeardSoundFrame >= 3*runtime.TickRate() {
 		return false
 	}
 	runtime.Push(unit, ai.DEPENDENCY_NO_INTERESTING_SOUND)
@@ -33,10 +33,10 @@ func (unit *Object) MonsterRecentSound545DA0(runtime MonsterReactiveRuntime545DA
 	}
 	if item := runtime.Push(unit, ai.ACTION_FACE_LOCATION); item != nil {
 		// Keep the entry update pointer, but load coordinates after Push.
-		item.Args[0] = uintptr(math.Float32bits(update.Field99X))
-		item.Args[1] = uintptr(math.Float32bits(update.Field99Y))
+		item.Args[0] = uintptr(math.Float32bits(update.HeardSoundX))
+		item.Args[1] = uintptr(math.Float32bits(update.HeardSoundY))
 	}
-	update.Field97 = 0
+	update.HeardSoundID = 0
 	return true
 }
 

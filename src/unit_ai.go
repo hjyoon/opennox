@@ -72,8 +72,8 @@ func (a *aiData) nox_xxx_mobActionDependency(u *server.Object) {
 				ok = h.Cur != 0 || h.Max == 0
 			}
 			if !ok {
-				ud.Field97 = 0
-				ud.Field101 = a.s.Frame() + a.s.SecToFrames(1)
+				ud.HeardSoundID = 0
+				ud.HeardSoundFrame = a.s.Frame() + a.s.SecToFrames(1)
 			}
 		case ai.DEPENDENCY_UNDER_ATTACK:
 			if u.MonsterIsInjured() {
@@ -138,7 +138,7 @@ func (a *aiData) nox_xxx_mobActionDependency(u *server.Object) {
 			}
 			ok = a.s.MonsterSearchEdible544A00(u, float32(r)) == nil
 		case ai.DEPENDENCY_NO_INTERESTING_SOUND:
-			if ud.Field97 != 0 && a.s.Frame()-ud.Field101 < a.s.SecToFrames(3) {
+			if ud.HeardSoundID != 0 && a.s.Frame()-ud.HeardSoundFrame < a.s.SecToFrames(3) {
 				ok = false
 			}
 		case ai.DEPENDENCY_NO_NEW_ENEMY:
@@ -266,51 +266,51 @@ func (a *aiData) NewSound(snd sound.ID, obj *server.Object, pos types.Pointf) {
 	a.listenHead = p
 }
 
-func (a *aiData) aiListenToSounds(u *server.Object) {
+func (a *aiData) listenToSounds_50CDD0(listener *server.Object) {
 	// Not sure about this check. If unit is invulnerable, don't listen for anything?
 	// Is present in vanilla though, so this might be some kind of weird fix for strange behaviour
-	if legacy.Nox_xxx_checkIsKillable_528190(u) == 0 {
+	if legacy.Nox_xxx_checkIsKillable_528190(listener) == 0 {
 		return
 	}
 
 	// Do not listen to anything if you are a fish, frog or rat
-	if a.s.IsFish(u) || a.s.IsFrog(u) || a.s.IsRat(u) {
+	if a.s.IsFish(listener) || a.s.IsFrog(listener) || a.s.IsRat(listener) {
 		return
 	}
 
 	var (
-		prev     *MonsterListen
-		next     *MonsterListen
-		maxHeard *MonsterListen
-		maxDist  int
+		previous     *MonsterListen
+		next         *MonsterListen
+		loudestSound *MonsterListen
+		loudestScore int
 	)
-	ud := u.UpdateDataMonster()
-	for it := a.listenHead; it != nil; it = next {
-		next = it.next
-		if a.s.Frame() < it.frame || a.s.Frame()-it.frame > 2 {
-			if prev != nil {
-				prev.next = next
+	ud := listener.UpdateDataMonster()
+	for event := a.listenHead; event != nil; event = next {
+		next = event.next
+		if a.s.Frame() < event.frame || a.s.Frame()-event.frame > 2 {
+			if previous != nil {
+				previous.next = next
 			} else {
-				a.listenHead = it.next
+				a.listenHead = event.next
 			}
-			a.allocListen.FreeObjectFirst(it)
+			a.allocListen.FreeObjectFirst(event)
 		} else {
-			if it.obj != nil && it.obj.Flags().Has(object.FlagDestroyed) {
-				it.obj = nil
+			if event.obj != nil && event.obj.Flags().Has(object.FlagDestroyed) {
+				event.obj = nil
 			}
-			if ud.Field101 <= it.frame && a.shouldUnitListen(u, it) {
-				dist := a.traceSound(u, it)
+			if ud.HeardSoundFrame <= event.frame && a.monsterCanHearSound_50CF10(listener, event) {
+				score := a.scoreMonsterSound_50D000(listener, event)
 				// Retain the loudest positive score, as in 0050CEB6.
-				if dist > 0 && dist > maxDist {
-					maxDist = dist
-					maxHeard = it
+				if score > 0 && score > loudestScore {
+					loudestScore = score
+					loudestSound = event
 				}
 			}
-			prev = it
+			previous = event
 		}
 	}
-	if maxHeard != nil && monsterListenShouldEmitNative50CDD0(maxHeard.frame, ud.Field101, maxDist, ud.Field102) {
-		a.nox_xxx_unitEmitHearEvent_50D110(u, maxHeard, maxDist)
+	if loudestSound != nil && monsterListenShouldEmitNative50CDD0(loudestSound.frame, ud.HeardSoundFrame, loudestScore, ud.HeardSoundScore) {
+		a.emitHeardSound_50D110(listener, loudestSound, loudestScore)
 	}
 }
 
@@ -321,19 +321,19 @@ func monsterListenShouldEmitNative50CDD0(eventFrame, previousFrame uint32, score
 	return eventFrame > previousFrame || int32(score) > int32(previousScore)
 }
 
-func (a *aiData) traceSound(u *server.Object, p *MonsterListen) int {
-	flags := a.s.Audio.Flags(p.snd)
-	perc := a.soundFadePerc(p.snd, p.pos, u.Pos())
-	if !a.checkSoundThreshold(flags, perc) {
+func (a *aiData) scoreMonsterSound_50D000(listener *server.Object, event *MonsterListen) int {
+	flags := a.s.Audio.Flags(event.snd)
+	score := a.soundFadePerc(event.snd, event.pos, listener.Pos())
+	if !a.checkSoundThreshold(flags, score) {
 		return -1
 	}
-	if !a.s.MapTraceRayAt(u.Pos(), p.pos, nil, nil, 5) {
-		perc = soundOccludedPercentNative50D000(perc)
+	if !a.s.MapTraceRayAt(listener.Pos(), event.pos, nil, nil, 5) {
+		score = soundOccludedPercentNative50D000(score)
 	}
-	if !a.checkSoundThreshold(flags, perc) {
+	if !a.checkSoundThreshold(flags, score) {
 		return -1
 	}
-	return perc
+	return score
 }
 
 func nox_xxx_gameSetAudioFadeoutMb_501AC0(v int) {
@@ -430,19 +430,19 @@ func soundPassesThresholdNative50D0C0(flags, perc int) bool {
 	return perc >= threshold
 }
 
-func (a *aiData) shouldUnitListen(u *server.Object, lis *MonsterListen) bool {
-	ud := u.UpdateDataMonster()
-	punit := lis.obj.FindOwnerChainPlayer()
-	flags := a.s.Audio.Flags(lis.snd)
-	if ud.Field101 > a.s.Frame() {
+func (a *aiData) monsterCanHearSound_50CF10(listener *server.Object, event *MonsterListen) bool {
+	ud := listener.UpdateDataMonster()
+	sourcePlayer := event.obj.FindOwnerChainPlayer()
+	flags := a.s.Audio.Flags(event.snd)
+	if ud.HeardSoundFrame > a.s.Frame() {
 		return false
 	}
-	if punit == nil {
+	if sourcePlayer == nil {
 		if flags == 0 {
 			return false
 		}
 	} else {
-		if a.s.IsEnemyTo(u, punit) {
+		if a.s.IsEnemyTo(listener, sourcePlayer) {
 			if flags == 0 {
 				return false
 			}
@@ -450,32 +450,32 @@ func (a *aiData) shouldUnitListen(u *server.Object, lis *MonsterListen) bool {
 			return false
 		}
 	}
-	if v12 := a.s.audioEventZoneNative501C00(lis.pos, lis.obj); v12 != 0 {
+	if soundZone := a.s.audioEventZoneNative501C00(event.pos, event.obj); soundZone != 0 {
 		// 0050CFA6 calls nox_float2int (00419A70) for each coordinate.
 		// polygonAtPointNative4217B0 preserves its ties-to-even conversion.
-		resp := polygonAtPointNative4217B0(u.Pos(), 0)
-		if resp != nil && byte(v12) != polygonAudioZoneNative501C00(resp) {
+		listenerPolygon := polygonAtPointNative4217B0(listener.Pos(), 0)
+		if listenerPolygon != nil && byte(soundZone) != polygonAudioZoneNative501C00(listenerPolygon) {
 			return false
 		}
 	}
 	return true
 }
 
-func (a *aiData) nox_xxx_unitEmitHearEvent_50D110(u *server.Object, lis *MonsterListen, dist int) {
-	ud := u.UpdateDataMonster()
-	ud.Field97 = uint32(lis.snd)
-	ud.Field101 = a.s.Frame()
-	ud.Field102 = uint32(dist)
-	if lis.obj != nil {
-		ud.Field98 = lis.obj.NetCode
+func (a *aiData) emitHeardSound_50D110(listener *server.Object, event *MonsterListen, score int) {
+	ud := listener.UpdateDataMonster()
+	ud.HeardSoundID = uint32(event.snd)
+	ud.HeardSoundFrame = a.s.Frame()
+	ud.HeardSoundScore = uint32(score)
+	if event.obj != nil {
+		ud.HeardSourceNetCode = event.obj.NetCode
 	} else {
-		ud.Field98 = 0
+		ud.HeardSourceNetCode = 0
 	}
-	ud.Field99X = lis.pos.X
-	ud.Field99Y = lis.pos.Y
-	a.lastHeard = lis.pos
-	obj5 := lis.obj.FindOwnerChainPlayer()
-	a.s.noxScript.ScriptCallback(&ud.ScriptHearEnemy, obj5, u, server.NoxEventMonsterHearEnemy)
+	ud.HeardSoundX = event.pos.X
+	ud.HeardSoundY = event.pos.Y
+	a.lastHeard = event.pos
+	sourcePlayer := event.obj.FindOwnerChainPlayer()
+	a.s.noxScript.ScriptCallback(&ud.ScriptHearEnemy, sourcePlayer, listener, server.NoxEventMonsterHearEnemy)
 }
 
 func (a *aiData) lastHeardEvent() types.Pointf {
@@ -558,7 +558,7 @@ func nox_xxx_unitUpdateMonster_50A5C0(u *server.Object) {
 		ud.Field548 = nil
 	}
 	legacy.Nox_xxx_mobAction_50A910(u)
-	s.ai.aiListenToSounds(u)
+	s.ai.listenToSounds_50CDD0(u)
 	if !u.Flags().Has(object.FlagEnabled) {
 		return
 	}

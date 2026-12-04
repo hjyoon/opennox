@@ -123,7 +123,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 	defer freeWaypoints()
 	update.MonsterDef = definition
 	update.WaypointCount = wp
-	update.Field282_1 = seen
+	update.SeenEnemyCount = seen
 	update.WaypointIndex = 0x12345678
 	update.Field523_2, update.Field523_3 = 0x34, 0xd5
 	update.Stamina, update.Field282_2 = 0xa5, 0xa5a5

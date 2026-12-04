@@ -152,10 +152,10 @@ func interestingWorldNew5466F0(t *testing.T, row interestingRow5466F0) *interest
 	w.Unit.UpdateData = unsafe.Pointer(w.data(row.Input.Update))
 	w.Unit.PosVec = interestingPoint5466F0(row.Input.Position)
 	for i, d := range w.Data {
-		d.Field97 = row.Input.Marker[i]
-		d.Field101 = row.Input.Stamp[i]
-		d.Field99X = math.Float32frombits(row.Input.XY[i][0])
-		d.Field99Y = math.Float32frombits(row.Input.XY[i][1])
+		d.HeardSoundID = row.Input.Marker[i]
+		d.HeardSoundFrame = row.Input.Stamp[i]
+		d.HeardSoundX = math.Float32frombits(row.Input.XY[i][0])
+		d.HeardSoundY = math.Float32frombits(row.Input.XY[i][1])
 	}
 	for _, item := range w.Items {
 		item.Action = 0xa5a5a5a5
@@ -207,7 +207,7 @@ func interestingWorldNew5466F0(t *testing.T, row interestingRow5466F0) *interest
 	}
 	pointRole := func(point *types.Pointf) int {
 		for i, d := range w.Data {
-			if unsafe.Pointer(point) == unsafe.Pointer(&d.Field99X) {
+			if unsafe.Pointer(point) == unsafe.Pointer(&d.HeardSoundX) {
 				return i
 			}
 		}
@@ -264,15 +264,15 @@ func (w *interestingWorld5466F0) mutate(t *testing.T, row interestingRow5466F0, 
 		case "sound0", "sound1":
 			d := w.Data[int(m.Kind[len(m.Kind)-1]-'0')]
 			if m.Value != 0 {
-				d.Field97 = 0
-				d.Field99X = math.Float32frombits(0x7f812345)
-				d.Field99Y = math.Float32frombits(0xff800000)
-				d.Field101 = 0xfffffffe
+				d.HeardSoundID = 0
+				d.HeardSoundX = math.Float32frombits(0x7f812345)
+				d.HeardSoundY = math.Float32frombits(0xff800000)
+				d.HeardSoundFrame = 0xfffffffe
 			} else {
-				d.Field97 = 0x87654321
-				d.Field99X = math.Float32frombits(0x80000000)
-				d.Field99Y = math.Float32frombits(0x3f800001)
-				d.Field101 = 17
+				d.HeardSoundID = 0x87654321
+				d.HeardSoundX = math.Float32frombits(0x80000000)
+				d.HeardSoundY = math.Float32frombits(0x3f800001)
+				d.HeardSoundFrame = 17
 			}
 		case "position":
 			if m.Value != 0 {
@@ -309,9 +309,9 @@ func (w *interestingWorld5466F0) state() interestingState5466F0 {
 		if w.Unit.UpdateData == unsafe.Pointer(d) {
 			s.Update = i
 		}
-		s.Data[i].Marker = d.Field97
-		s.Data[i].Stamp = d.Field101
-		s.Data[i].XY = [2]uint32{math.Float32bits(d.Field99X), math.Float32bits(d.Field99Y)}
+		s.Data[i].Marker = d.HeardSoundID
+		s.Data[i].Stamp = d.HeardSoundFrame
+		s.Data[i].XY = [2]uint32{math.Float32bits(d.HeardSoundX), math.Float32bits(d.HeardSoundY)}
 	}
 	for i, item := range w.Items {
 		s.Items[i][0] = item.Action
@@ -379,13 +379,13 @@ func (w *interestingWorld5466F0) check(t *testing.T, row interestingRow5466F0) {
 			var p unsafe.Pointer
 			switch field {
 			case "marker":
-				p = unsafe.Pointer(&d.Field97)
+				p = unsafe.Pointer(&d.HeardSoundID)
 			case "stamp":
-				p = unsafe.Pointer(&d.Field101)
+				p = unsafe.Pointer(&d.HeardSoundFrame)
 			case "x":
-				p = unsafe.Pointer(&d.Field99X)
+				p = unsafe.Pointer(&d.HeardSoundX)
 			case "y":
-				p = unsafe.Pointer(&d.Field99Y)
+				p = unsafe.Pointer(&d.HeardSoundY)
 			default:
 				t.Fatal("data write", field)
 			}
@@ -443,7 +443,7 @@ func TestMonsterInterestingOriginal5466F0(t *testing.T) {
 func interestingLayoutCheck5466F0(t *testing.T) {
 	t.Helper()
 	got := monsterInterestingOriginalLayout5466F0()
-	want := [10]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.ObjSubClass), unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.Field97), unsafe.Offsetof(server.MonsterUpdateData{}.Field99X), unsafe.Offsetof(server.MonsterUpdateData{}.Field101), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Field5)}
+	want := [10]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.ObjSubClass), unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundID), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundX), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundFrame), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Field5)}
 	if got != want {
 		t.Fatal("independent C/Go native layouts", got, want)
 	}
@@ -464,7 +464,7 @@ func TestMonsterInterestingNativeCBefore5466F0(t *testing.T) {
 				if !bytes.Equal(w.Raw, w.Before) {
 					t.Fatal("initial full records/canaries")
 				}
-				fmt.Printf("INTERESTING_C_BEFORE_VALID_NATIVE_CONTROLS unit=%p MUD=%p pos=%p\n", w.Unit, w.Data[0], &w.Data[0].Field99X)
+				fmt.Printf("INTERESTING_C_BEFORE_VALID_NATIVE_CONTROLS unit=%p MUD=%p pos=%p\n", w.Unit, w.Data[0], &w.Data[0].HeardSoundX)
 				w.call(row)
 				t.Fatal("old C entry unexpectedly returned")
 			}

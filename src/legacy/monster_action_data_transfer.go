@@ -165,23 +165,23 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 	}
 	soundName := ""
 	if !cf.ReadOnly() {
-		soundName = sound.ID(ud.Field97).String()
+		soundName = sound.ID(ud.HeardSoundID).String()
 	}
 	soundName, err = monsterRWString8(cf, soundName)
 	if err != nil {
 		return fmt.Errorf("sound: %w", err)
 	}
 	if cf.ReadOnly() {
-		ud.Field97 = uint32(sound.ByName(soundName))
+		ud.HeardSoundID = uint32(sound.ByName(soundName))
 	}
-	if err := monsterRWActionFloatPair529CE0(cf, &ud.Field99X, &ud.Field99Y); err != nil {
+	if err := monsterRWActionFloatPair529CE0(cf, &ud.HeardSoundX, &ud.HeardSoundY); err != nil {
 		return fmt.Errorf("field99: %w", err)
 	}
-	if ud.Field101, err = monsterRWU32(cf, ud.Field101); err != nil {
+	if ud.HeardSoundFrame, err = monsterRWU32(cf, ud.HeardSoundFrame); err != nil {
 		return fmt.Errorf("field101: %w", err)
 	}
 	if cf.ReadOnly() {
-		ud.Field101 = monsterShiftFrame528DB0(ud.Field101, delta)
+		ud.HeardSoundFrame = monsterShiftFrame528DB0(ud.HeardSoundFrame, delta)
 	}
 	for _, it := range []struct {
 		name string
@@ -236,13 +236,13 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 		}
 	}
 
-	if ud.Field282_1, err = monsterRWU8(cf, ud.Field282_1); err != nil {
+	if ud.SeenEnemyCount, err = monsterRWU8(cf, ud.SeenEnemyCount); err != nil {
 		return fmt.Errorf("seen-enemy count: %w", err)
 	}
-	if int(ud.Field282_1) > len(ud.SeenEnemies) {
-		return fmt.Errorf("seen-enemy count %d exceeds %d", ud.Field282_1, len(ud.SeenEnemies))
+	if int(ud.SeenEnemyCount) > len(ud.SeenEnemies) {
+		return fmt.Errorf("seen-enemy count %d exceeds %d", ud.SeenEnemyCount, len(ud.SeenEnemies))
 	}
-	for i := 0; i < int(ud.Field282_1); i++ {
+	for i := 0; i < int(ud.SeenEnemyCount); i++ {
 		id := int32(0)
 		if !cf.ReadOnly() && ud.SeenEnemies[i] != nil {
 			id = ud.SeenEnemies[i].ScriptIDVal
@@ -267,11 +267,11 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 		refs.Current = current
 		ud.CurrentEnemy = nil
 	}
-	if ud.Field301, err = monsterRWU32(cf, ud.Field301); err != nil {
+	if ud.LastEnemyScanFrame, err = monsterRWU32(cf, ud.LastEnemyScanFrame); err != nil {
 		return fmt.Errorf("field301: %w", err)
 	}
 	if clampDeadlines {
-		ud.Field301 = monsterShiftFrame528DB0(ud.Field301, delta)
+		ud.LastEnemyScanFrame = monsterShiftFrame528DB0(ud.LastEnemyScanFrame, delta)
 	}
 	if ud.DialogStartFunc, err = monsterRWI32(cf, ud.DialogStartFunc); err != nil {
 		return fmt.Errorf("dialog start: %w", err)
@@ -445,18 +445,18 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 			return fmt.Errorf("%s: %w", it.name, err)
 		}
 	}
-	field98ID := int32(0)
+	heardSourceScriptID := int32(0)
 	if !cf.ReadOnly() {
-		if target := monsterObjectByNetCode528DB0(obj.Server(), ud.Field98); target != nil {
-			field98ID = target.ScriptIDVal
+		if target := monsterObjectByNetCode528DB0(obj.Server(), ud.HeardSourceNetCode); target != nil {
+			heardSourceScriptID = target.ScriptIDVal
 		}
 	}
-	if field98ID, err = monsterRWI32(cf, field98ID); err != nil {
+	if heardSourceScriptID, err = monsterRWI32(cf, heardSourceScriptID); err != nil {
 		return fmt.Errorf("field98 reference: %w", err)
 	}
 	if cf.ReadOnly() {
-		refs.Field98 = field98ID
-		ud.Field98 = 0
+		refs.HeardSourceScriptID = heardSourceScriptID
+		ud.HeardSourceNetCode = 0
 	}
 	if ud.Field123, err = monsterRWU32(cf, ud.Field123); err != nil {
 		return fmt.Errorf("field123: %w", err)
@@ -485,28 +485,28 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 	if ud.Stamina, err = monsterRWU8(cf, ud.Stamina); err != nil {
 		return fmt.Errorf("field282.0: %w", err)
 	}
-	field300ID := int32(0)
+	previousEnemyScriptID := int32(0)
 	if !cf.ReadOnly() {
-		if target := monsterObjectByNetCode528DB0(obj.Server(), ud.Field300); target != nil {
-			field300ID = target.ScriptIDVal
+		if target := monsterObjectByNetCode528DB0(obj.Server(), ud.PreviousEnemyNetCode); target != nil {
+			previousEnemyScriptID = target.ScriptIDVal
 		}
 	}
-	if field300ID, err = monsterRWI32(cf, field300ID); err != nil {
+	if previousEnemyScriptID, err = monsterRWI32(cf, previousEnemyScriptID); err != nil {
 		return fmt.Errorf("field300 reference: %w", err)
 	}
 	if cf.ReadOnly() {
-		refs.Field300 = field300ID
-		ud.Field300 = 0
+		refs.PreviousEnemyScriptID = previousEnemyScriptID
+		ud.PreviousEnemyNetCode = 0
 	}
-	if ud.Field302, err = monsterRWU32(cf, ud.Field302); err != nil {
+	if ud.NextEnemyScanFrame, err = monsterRWU32(cf, ud.NextEnemyScanFrame); err != nil {
 		return fmt.Errorf("field302: %w", err)
 	}
-	if ud.Field303, err = monsterRWU32(cf, ud.Field303); err != nil {
+	if ud.EnemyInteractionFrame, err = monsterRWU32(cf, ud.EnemyInteractionFrame); err != nil {
 		return fmt.Errorf("field303: %w", err)
 	}
 	if clampDeadlines {
-		ud.Field302 = monsterShiftFrame528DB0(ud.Field302, delta)
-		ud.Field303 = monsterShiftFrame528DB0(ud.Field303, delta)
+		ud.NextEnemyScanFrame = monsterShiftFrame528DB0(ud.NextEnemyScanFrame, delta)
+		ud.EnemyInteractionFrame = monsterShiftFrame528DB0(ud.EnemyInteractionFrame, delta)
 	}
 	preferred := int32(0)
 	if !cf.ReadOnly() && ud.PreferredEnemy != nil {

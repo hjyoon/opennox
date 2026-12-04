@@ -26,25 +26,25 @@ func applyMonsterXferRefs528DB0(obj *server.Object, refs *server.MonsterActionRe
 	}
 	ud := obj.UpdateDataMonster()
 	srv := obj.Server()
-	for i := 0; i < int(ud.Field282_1); i++ {
+	for i := 0; i < int(ud.SeenEnemyCount); i++ {
 		ud.SeenEnemies[i] = srv.ObjectByScriptID4ECF10(refs.Seen[i])
 		if ud.SeenEnemies[i] == nil {
-			ud.Field282_1 = 0
+			ud.SeenEnemyCount = 0
 		}
 	}
 	ud.CurrentEnemy = srv.ObjectByScriptID4ECF10(refs.Current)
 	if int32(obj.ObjFlags) >= 0 {
 		resolveMonsterActionRefs52BAF0(obj, refs)
 	}
-	if target := srv.ObjectByScriptID4ECF10(refs.Field98); target != nil {
-		ud.Field98 = target.NetCode
+	if target := srv.ObjectByScriptID4ECF10(refs.HeardSourceScriptID); target != nil {
+		ud.HeardSourceNetCode = target.NetCode
 	} else {
-		ud.Field98 = 0
+		ud.HeardSourceNetCode = 0
 	}
-	if target := srv.ObjectByScriptID4ECF10(refs.Field300); target != nil {
-		ud.Field300 = target.NetCode
+	if target := srv.ObjectByScriptID4ECF10(refs.PreviousEnemyScriptID); target != nil {
+		ud.PreviousEnemyNetCode = target.NetCode
 	} else {
-		ud.Field300 = 0
+		ud.PreviousEnemyNetCode = 0
 	}
 	ud.PreferredEnemy = srv.ObjectByScriptID4ECF10(refs.Preferred)
 	for i := 0; i < int(ud.PathTraversalCount); i++ {

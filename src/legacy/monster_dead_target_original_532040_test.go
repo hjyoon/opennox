@@ -115,8 +115,8 @@ func TestDeadTargetOriginalActualC532040(t *testing.T) {
 	for _, row := range ref.Rows {
 		t.Run(row.Name, func(t *testing.T) {
 			candidate.Value = server.Object{ObjClass: object.Class(row.Input.Class), ObjFlags: object.Flags(row.Input.Flags), NetCode: row.Input.NetCode, UpdateData: unsafe.Pointer(&other.Value)}
-			context.Value = server.MonsterUpdateData{Field300: row.Input.ContextCode}
-			other.Value = server.MonsterUpdateData{Field300: row.Input.OtherCode}
+			context.Value = server.MonsterUpdateData{PreviousEnemyNetCode: row.Input.ContextCode}
+			other.Value = server.MonsterUpdateData{PreviousEnemyNetCode: row.Input.OtherCode}
 			for i := range candidate.Before {
 				candidate.Before[i], candidate.After[i] = 0xa5, 0x5a
 				context.Before[i], context.After[i] = 0x91, 0x19

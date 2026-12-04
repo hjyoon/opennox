@@ -1303,7 +1303,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 					ud := np.UpdateDataMonster()
 					v61 := s.RandomReachablePointAround(50.0, m.Pos())
 					asObjectS(np).SetPos(v61)
-					ud.Field97 = 0
+					ud.HeardSoundID = 0
 					np.ClearActionStack()
 					np.Obj130 = nil
 					ud.MonsterClearSeenEnemies528560()

@@ -84,7 +84,7 @@ func TestMonsterActionDead544D80OrdinaryMonsterLifecycle(t *testing.T) {
 	update.Waypoints[0] = &Waypoint{}
 	update.Waypoints[1] = &Waypoint{}
 	update.WaypointIndex = 9
-	update.Field282_1 = 2
+	update.SeenEnemyCount = 2
 	update.SeenEnemies[0] = &Object{}
 	update.SeenEnemies[1] = &Object{}
 	update.CurrentEnemy = &Object{}
@@ -126,7 +126,7 @@ func TestMonsterActionDead544D80OrdinaryMonsterLifecycle(t *testing.T) {
 		t.Fatalf("events = %v, want [dead remove]", events)
 	}
 	if unit.Update != nil || update.Field523_2 != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 ||
-		update.Field282_1 != 0 || update.CurrentEnemy != nil {
+		update.SeenEnemyCount != 0 || update.CurrentEnemy != nil {
 		t.Fatalf("dead cleanup scalar state = update:%p %#v", unit.Update, update)
 	}
 	for i, waypoint := range update.Waypoints {

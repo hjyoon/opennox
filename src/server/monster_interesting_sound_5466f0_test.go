@@ -33,10 +33,10 @@ func interestingSoundTestHooks5466F0(calls *[]monsterInterestingSoundCall5466F0)
 func interestingSoundTestObject5466F0(t *testing.T) *Object {
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
-	update.Field97 = 1
-	update.Field101 = 90
-	update.Field99X = 12.5
-	update.Field99Y = -4.25
+	update.HeardSoundID = 1
+	update.HeardSoundFrame = 90
+	update.HeardSoundX = 12.5
+	update.HeardSoundY = -4.25
 	unit.PosVec = types.Pointf{X: 1, Y: 2}
 	return unit
 }
@@ -68,7 +68,7 @@ func TestMonsterInterestingSound5466F0DirectPath(t *testing.T) {
 	if got := calls[3].args[0].(types.Pointf); got != (types.Pointf{X: 12.5, Y: -4.25}) {
 		t.Errorf("face position = %v", got)
 	}
-	if unit.UpdateDataMonster().Field97 != 0 {
+	if unit.UpdateDataMonster().HeardSoundID != 0 {
 		t.Fatal("interesting sound flag was not consumed")
 	}
 }
@@ -104,7 +104,7 @@ func TestMonsterInterestingSound5466F0BlockedPath(t *testing.T) {
 func TestMonsterInterestingSound5466F0Gates(t *testing.T) {
 	t.Run("none", func(t *testing.T) {
 		unit := interestingSoundTestObject5466F0(t)
-		unit.UpdateDataMonster().Field97 = 0
+		unit.UpdateDataMonster().HeardSoundID = 0
 		var calls []monsterInterestingSoundCall5466F0
 		if got := monsterInterestingSound5466F0(unit, interestingSoundTestHooks5466F0(&calls)); got != 0 || len(calls) != 0 {
 			t.Fatalf("result/calls = %d/%d, want 0/0", got, len(calls))
@@ -112,7 +112,7 @@ func TestMonsterInterestingSound5466F0Gates(t *testing.T) {
 	})
 	t.Run("expired", func(t *testing.T) {
 		unit := interestingSoundTestObject5466F0(t)
-		unit.UpdateDataMonster().Field101 = 10
+		unit.UpdateDataMonster().HeardSoundFrame = 10
 		var calls []monsterInterestingSoundCall5466F0
 		if got := monsterInterestingSound5466F0(unit, interestingSoundTestHooks5466F0(&calls)); got != 0 || len(calls) != 0 {
 			t.Fatalf("result/calls = %d/%d, want 0/0", got, len(calls))
@@ -123,8 +123,8 @@ func TestMonsterInterestingSound5466F0Gates(t *testing.T) {
 		var calls []monsterInterestingSoundCall5466F0
 		hooks := interestingSoundTestHooks5466F0(&calls)
 		hooks.tileAt = func(types.Pointf) int { return 6 }
-		if got := monsterInterestingSound5466F0(unit, hooks); got != 1 || len(calls) != 0 || unit.UpdateDataMonster().Field97 != 0 {
-			t.Fatalf("result/calls/flag = %d/%d/%d, want 1/0/0", got, len(calls), unit.UpdateDataMonster().Field97)
+		if got := monsterInterestingSound5466F0(unit, hooks); got != 1 || len(calls) != 0 || unit.UpdateDataMonster().HeardSoundID != 0 {
+			t.Fatalf("result/calls/flag = %d/%d/%d, want 1/0/0", got, len(calls), unit.UpdateDataMonster().HeardSoundID)
 		}
 	})
 }

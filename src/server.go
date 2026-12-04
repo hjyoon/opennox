@@ -1194,8 +1194,8 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 			ud.ScriptHearEnemy.Func = -1
 			ud.ScriptEndOfWaypoint.Func = -1
 			ud.ScriptLostEnemy.Func = -1
-			ud.Field98 = 0
-			ud.Field101 = 0
+			ud.HeardSourceNetCode = 0
+			ud.HeardSoundFrame = 0
 		}
 	}
 	s.ai.Reset()

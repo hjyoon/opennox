@@ -139,12 +139,12 @@ type MonsterUpdateData struct {
 	WaypointTargetYBits   uint32               // PE32 offset 0x174.
 	Direction94           uint32               // 94, 376
 	Pos95                 types.Pointf         // 95, 380
-	Field97               uint32               // 97, 388, TODO: hear sound ind
-	Field98               uint32               // 98, 392, TODO: some frame/timestamp
-	Field99X              float32              // 99, 396
-	Field99Y              float32              // 100, 400
-	Field101              uint32               // 101, 404, TODO: hear frame/timestamp
-	Field102              uint32               // 102, 408, TODO: hear distance
+	HeardSoundID          uint32               // PE32 offset 0x184.
+	HeardSourceNetCode    uint32               // PE32 offset 0x188.
+	HeardSoundX           float32              // PE32 offset 0x18C.
+	HeardSoundY           float32              // PE32 offset 0x190.
+	HeardSoundFrame       uint32               // PE32 offset 0x194.
+	HeardSoundScore       uint32               // PE32 offset 0x198.
 	HealthGraph103        [32]uint16           // 103, 412
 	Field119              *[16]MonsterAnim     // 119, 476
 	Field120_0            uint8                // 120, 480
@@ -172,14 +172,14 @@ type MonsterUpdateData struct {
 	Field137              uint32               // 137, 548
 	AIStack               [24]AIStackItem      // 138, 552
 	Stamina               uint8                // 282, 1128; current monster stamina
-	Field282_1            uint8                // 282, 1129, number of entries in SeenEnemies
+	SeenEnemyCount        uint8                // PE32 offset 0x469.
 	Field282_2            uint16               // 282, 1130
 	SeenEnemies           [16]*Object          // 283, 1132; native pointers, PE32 size/layout is unchanged
 	CurrentEnemy          *Object              // 299, 1196
-	Field300              uint32               // 300, 1200
-	Field301              uint32               // 301, 1204
-	Field302              uint32               // 302, 1208
-	Field303              uint32               // 303, 1212
+	PreviousEnemyNetCode  uint32               // PE32 offset 0x4B0.
+	LastEnemyScanFrame    uint32               // PE32 offset 0x4B4.
+	NextEnemyScanFrame    uint32               // PE32 offset 0x4B8.
+	EnemyInteractionFrame uint32               // PE32 offset 0x4BC.
 	PreferredEnemy        *Object              // 304, 1216; native pointer, PE32 size/layout is unchanged
 	Field305              uint32               // 305, 1220
 	ScriptLookingForEnemy ScriptCallback       // 306, 1224

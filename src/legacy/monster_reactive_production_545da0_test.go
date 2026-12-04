@@ -65,8 +65,8 @@ func TestMonsterReactiveProduction545DA0(t *testing.T) {
 	unit.Pos132.X = math.Float32frombits(0x7f812345)
 	unit.Pos132.Y = math.Float32frombits(0x80000000)
 	update.StatusFlags = object.MonStatusInjured
-	update.Field97, update.Field101 = 7, 99
-	update.Field99X, update.Field99Y = 12.5, -6.25
+	update.HeardSoundID, update.HeardSoundFrame = 7, 99
+	update.HeardSoundX, update.HeardSoundY = 12.5, -6.25
 	for i := range update.AIStack {
 		update.AIStack[i] = server.AIStackItem{Action: uint32(ai.ACTION_GUARD)}
 		for j := range update.AIStack[i].Args {
@@ -80,7 +80,7 @@ func TestMonsterReactiveProduction545DA0(t *testing.T) {
 	actions := []ai.ActionType{ai.ACTION_FACE_LOCATION}
 	if parts[0] == "Sound" {
 		actions = []ai.ActionType{ai.DEPENDENCY_NO_INTERESTING_SOUND, ai.DEPENDENCY_NO_VISIBLE_ENEMY, ai.ACTION_WAIT, ai.ACTION_FACE_LOCATION}
-		wantUpdate.Field97 = 0
+		wantUpdate.HeardSoundID = 0
 	} else if parts[0] != "Look" {
 		t.Fatal("production root")
 	}

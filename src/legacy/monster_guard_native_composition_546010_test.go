@@ -109,7 +109,7 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 		wantActions = []ai.ActionType{ai.ACTION_FACE_ANGLE}
 	case "seen-player":
 		enemy.ObjClass, enemy.PosVec = object.ClassPlayer, types.Ptf(260, 300)
-		update.Field282_1 = 2
+		update.SeenEnemyCount = 2
 		update.SeenEnemies[0], update.SeenEnemies[1] = first, enemy
 		wantActions = []ai.ActionType{ai.ACTION_FACE_OBJECT}
 	case "previous-location":
@@ -119,8 +119,8 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 		wantActions = []ai.ActionType{ai.ACTION_FACE_LOCATION}
 	case "recent-sound":
 		s.SetFrame(0xfffffffd)
-		update.Field97, update.Field101 = 7, 0xfffffffc
-		update.Field99X, update.Field99Y = 12.5, -8.25
+		update.HeardSoundID, update.HeardSoundFrame = 7, 0xfffffffc
+		update.HeardSoundX, update.HeardSoundY = 12.5, -8.25
 		wantActions = []ai.ActionType{ai.DEPENDENCY_NO_INTERESTING_SOUND, ai.DEPENDENCY_NO_VISIBLE_ENEMY, ai.ACTION_WAIT, ai.ACTION_FACE_LOCATION}
 	default:
 		t.Fatal("Guard composition branch")
@@ -169,7 +169,7 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 			case ai.ACTION_FACE_LOCATION:
 				position := beforeUnit.PrevPos
 				if parts[0] == "recent-sound" {
-					position = types.Ptf(beforeUpdate.Field99X, beforeUpdate.Field99Y)
+					position = types.Ptf(beforeUpdate.HeardSoundX, beforeUpdate.HeardSoundY)
 				}
 				want[0], want[1] = uintptr(math.Float32bits(position.X)), uintptr(math.Float32bits(position.Y))
 			}
@@ -177,7 +177,7 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 				t.Fatalf("original Guard payload action%s got%#v want%#v", action, item.Args, want)
 			}
 		}
-		if parts[0] == "recent-sound" && update.Field97 != 0 {
+		if parts[0] == "recent-sound" && update.HeardSoundID != 0 {
 			t.Fatal("original recent-sound marker was not consumed")
 		}
 		if got := s.Rand.Logic.IntClamp(0, math.MaxInt32); got != expectedNext {

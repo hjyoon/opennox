@@ -172,7 +172,7 @@ func TestAINoNewEnemyDependency546D1BCachedUpdateAndLivePositions(t *testing.T) 
 	_, unit, old, _ := aiAliveDependencyNative546A70(t)
 	enemy, freeEnemy := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeEnemy)
-	other, freeOther := alloc.NewHigh(server.MonsterUpdateData{CurrentEnemy: old, Field97: 91, Field101: 92})
+	other, freeOther := alloc.NewHigh(server.MonsterUpdateData{CurrentEnemy: old, HeardSoundID: 91, HeardSoundFrame: 92})
 	t.Cleanup(freeOther)
 	for _, pointer := range []unsafe.Pointer{unsafe.Pointer(enemy), unsafe.Pointer(other)} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {

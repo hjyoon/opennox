@@ -162,17 +162,17 @@ func TestMonsterActionFight531EC0TimeoutAndLostTarget(t *testing.T) {
 
 	unit = fightMonsterTestObject531E20(t)
 	update := unit.UpdateDataMonster()
-	update.Field300 = 77
-	update.Field98 = 77
-	update.Field97 = 9
+	update.PreviousEnemyNetCode = 77
+	update.HeardSourceNetCode = 77
+	update.HeardSoundID = 9
 	events = nil
 	pushed = nil
 	hooks := fightHooks531EC0(120, &events, &pushed)
 	hooks.findDeadTarget = func(pos types.Pointf, netCode uint32) bool {
 		return pos == (types.Ptf(300, 400)) && netCode == 77
 	}
-	if !monsterActionFight531EC0(unit, hooks) || len(events) != 1 || events[0] != ai.ACTION_INVALID || update.Field97 != 0 {
-		t.Fatalf("lost-target state = %v/%d", events, update.Field97)
+	if !monsterActionFight531EC0(unit, hooks) || len(events) != 1 || events[0] != ai.ACTION_INVALID || update.HeardSoundID != 0 {
+		t.Fatalf("lost-target state = %v/%d", events, update.HeardSoundID)
 	}
 }
 

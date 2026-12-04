@@ -12,12 +12,12 @@ import (
 func resolveLegacyMonsterRefs528DB0(obj *server.Object) {
 	ud := obj.UpdateDataMonster()
 	refs := new(server.MonsterActionRefs)
-	for i := 0; i < int(ud.Field282_1) && i < len(refs.Seen); i++ {
+	for i := 0; i < int(ud.SeenEnemyCount) && i < len(refs.Seen); i++ {
 		refs.Seen[i] = int32(uintptr(unsafe.Pointer(ud.SeenEnemies[i])))
 	}
 	refs.Current = int32(uintptr(unsafe.Pointer(ud.CurrentEnemy)))
-	refs.Field98 = int32(ud.Field98)
-	refs.Field300 = int32(ud.Field300)
+	refs.HeardSourceScriptID = int32(ud.HeardSourceNetCode)
+	refs.PreviousEnemyScriptID = int32(ud.PreviousEnemyNetCode)
 	refs.Preferred = int32(uintptr(unsafe.Pointer(ud.PreferredEnemy)))
 	for i := 0; i < int(ud.PathTraversalCount) && i < len(refs.TraversalScriptIDs); i++ {
 		refs.TraversalScriptIDs[i] = int32(ud.PathTraversalNetCodes[i])

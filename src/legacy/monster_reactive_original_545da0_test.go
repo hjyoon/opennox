@@ -150,10 +150,10 @@ func reactiveWorldNew545DA0(t *testing.T, row reactiveRow545DA0) *reactiveWorld5
 	w.Unit.Pos132.X = math.Float32frombits(row.Input.Position[0])
 	w.Unit.Pos132.Y = math.Float32frombits(row.Input.Position[1])
 	for i, d := range w.Data {
-		d.Field97 = row.Input.Markers[i]
-		d.Field99X = math.Float32frombits(row.Input.XY[i][0])
-		d.Field99Y = math.Float32frombits(row.Input.XY[i][1])
-		d.Field101 = row.Input.Stamps[i]
+		d.HeardSoundID = row.Input.Markers[i]
+		d.HeardSoundX = math.Float32frombits(row.Input.XY[i][0])
+		d.HeardSoundY = math.Float32frombits(row.Input.XY[i][1])
+		d.HeardSoundFrame = row.Input.Stamps[i]
 		d.StatusFlags = object.MonsterStatus(row.Input.Status[i])
 	}
 	for _, s := range w.Items {
@@ -206,15 +206,15 @@ func reactiveWorldNew545DA0(t *testing.T, row reactiveRow545DA0) *reactiveWorld5
 				case "sound0", "sound1":
 					d := w.Data[int(m.Kind[len(m.Kind)-1]-'0')]
 					if m.Value != 0 {
-						d.Field97 = 0
-						d.Field99X = math.Float32frombits(0x7f812345)
-						d.Field99Y = math.Float32frombits(0xff800000)
-						d.Field101 = 0xfffffffe
+						d.HeardSoundID = 0
+						d.HeardSoundX = math.Float32frombits(0x7f812345)
+						d.HeardSoundY = math.Float32frombits(0xff800000)
+						d.HeardSoundFrame = 0xfffffffe
 					} else {
-						d.Field97 = 0x87654321
-						d.Field99X = math.Float32frombits(0x80000000)
-						d.Field99Y = math.Float32frombits(0x3f800001)
-						d.Field101 = 17
+						d.HeardSoundID = 0x87654321
+						d.HeardSoundX = math.Float32frombits(0x80000000)
+						d.HeardSoundY = math.Float32frombits(0x3f800001)
+						d.HeardSoundFrame = 17
 					}
 				case "position":
 					if m.Value != 0 {
@@ -267,10 +267,10 @@ func (w *reactiveWorld545DA0) state() reactiveState545DA0 {
 		if w.Unit.UpdateData == unsafe.Pointer(d) {
 			s.Update = i
 		}
-		s.Data[i].Marker = d.Field97
-		s.Data[i].Stamp = d.Field101
+		s.Data[i].Marker = d.HeardSoundID
+		s.Data[i].Stamp = d.HeardSoundFrame
 		s.Data[i].Status = uint32(d.StatusFlags)
-		s.Data[i].XY = [2]uint32{math.Float32bits(d.Field99X), math.Float32bits(d.Field99Y)}
+		s.Data[i].XY = [2]uint32{math.Float32bits(d.HeardSoundX), math.Float32bits(d.HeardSoundY)}
 	}
 	for i, item := range w.Items {
 		s.Items[i][0] = item.Action
@@ -351,13 +351,13 @@ func (w *reactiveWorld545DA0) check(t *testing.T, row reactiveRow545DA0) {
 			var p unsafe.Pointer
 			switch field {
 			case "marker":
-				p = unsafe.Pointer(&d.Field97)
+				p = unsafe.Pointer(&d.HeardSoundID)
 			case "stamp":
-				p = unsafe.Pointer(&d.Field101)
+				p = unsafe.Pointer(&d.HeardSoundFrame)
 			case "x":
-				p = unsafe.Pointer(&d.Field99X)
+				p = unsafe.Pointer(&d.HeardSoundX)
 			case "y":
-				p = unsafe.Pointer(&d.Field99Y)
+				p = unsafe.Pointer(&d.HeardSoundY)
 			case "status":
 				p = unsafe.Pointer(&d.StatusFlags)
 			default:
@@ -421,7 +421,7 @@ func TestMonsterReactiveOriginal545DA0(t *testing.T) {
 }
 func TestMonsterReactiveNativeLayout545DA0(t *testing.T) {
 	got := monsterReactiveOriginalLayout545DA0()
-	want := [8]uintptr{unsafe.Offsetof(server.MonsterUpdateData{}.Field97), unsafe.Offsetof(server.MonsterUpdateData{}.Field99X), unsafe.Offsetof(server.MonsterUpdateData{}.Field101), unsafe.Offsetof(server.Object{}.Pos132), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Field5)}
+	want := [8]uintptr{unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundID), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundX), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundFrame), unsafe.Offsetof(server.Object{}.Pos132), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Field5)}
 	if got != want {
 		t.Fatal("independent C/Go native layouts", got, want)
 	}

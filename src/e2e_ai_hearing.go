@@ -110,7 +110,7 @@ func (f *e2eAIHearingFixture) prepare() {
 	d.SightRange = 0
 	f.unit.SetDir(server.DirFromVec(from.Sub(to)))
 	f.unitHP = f.unit.HealthData.Cur
-	if d.CurrentEnemy != nil || d.PreferredEnemy != nil || d.Field97 != 0 || d.Field101 != 0 || legacy.Nox_xxx_checkIsKillable_528190(f.unit) == 0 {
+	if d.CurrentEnemy != nil || d.PreferredEnemy != nil || d.HeardSoundID != 0 || d.HeardSoundFrame != 0 || legacy.Nox_xxx_checkIsKillable_528190(f.unit) == 0 {
 		e2eError(fmt.Errorf("stock hearing body not initially clean/killable: %s/%s", f.kind, f.mode))
 		return
 	}
@@ -203,12 +203,12 @@ func (f *e2eAIHearingFixture) tick() {
 	if !f.scheduled {
 		f.visual = f.visual || d.CurrentEnemy != nil || d.PreferredEnemy != nil
 	}
-	if !f.emitted || d.Field101 < f.emittedFrame || d.Field101-f.emittedFrame > 2 || d.Field98 != f.host.NetCode || d.Field99X != f.sourcePosition.X || d.Field99Y != f.sourcePosition.Y {
+	if !f.emitted || d.HeardSoundFrame < f.emittedFrame || d.HeardSoundFrame-f.emittedFrame > 2 || d.HeardSourceNetCode != f.host.NetCode || d.HeardSoundX != f.sourcePosition.X || d.HeardSoundY != f.sourcePosition.Y {
 		return
 	}
 	if !f.heard {
 		f.heard = true
-		e2eLog.Printf("AI HEARING DETECTED: body=%s mode=%s sound=%d native-heard=%d source-netcode=%#x score=%d position=%v frame=%d stack=%v", f.kind, f.mode, f.sound, d.Field97, d.Field98, d.Field102, f.sourcePosition, d.Field101, d.GetAIStack())
+		e2eLog.Printf("AI HEARING DETECTED: body=%s mode=%s sound=%d native-heard=%d source-netcode=%#x score=%d position=%v frame=%d stack=%v", f.kind, f.mode, f.sound, d.HeardSoundID, d.HeardSourceNetCode, d.HeardSoundScore, f.sourcePosition, d.HeardSoundFrame, d.GetAIStack())
 	}
 	for _, action := range d.GetAIStack() {
 		if (action.Type() == ai.ACTION_FACE_LOCATION || action.Type() == ai.ACTION_MOVE_TO) && action.ArgPos(0) == f.sourcePosition {

@@ -51,7 +51,7 @@ func aiAliveDependencyStack546A70(unit, target *server.Object, shape string) *se
 	update := unit.UpdateDataMonster()
 	*update = server.MonsterUpdateData{
 		DetailedPathCount: 71, DetailedPathIndex: 72, WaypointCount: 73, WaypointIndex: 74,
-		Field97: 75, Field98: 76, Field101: 77, Field102: 78,
+		HeardSoundID: 75, HeardSourceNetCode: 76, HeardSoundFrame: 77, HeardSoundScore: 78,
 		Field120_0: 81, Field120_1: 82, Field120_2: 83, Field120_3: 84,
 		Field124: 11, Field137: 12, Field136_1: 85, Field136_2: 86,
 	}
@@ -112,7 +112,7 @@ func aiAliveDependencyCheck546A70(t *testing.T, s *Server, unit, target *server.
 	if !wantFault && !validTarget {
 		// 00546BE9 clears the cached update's heard sound before recording
 		// frame + FPS, even if another member makes the OR group pass.
-		want.Field97, want.Field101 = 0, deadline
+		want.HeardSoundID, want.HeardSoundFrame = 0, deadline
 		wantPopped = shape == "and" || shape == "or-false"
 		if wantPopped {
 			want.AIStackInd = 0
@@ -122,7 +122,7 @@ func aiAliveDependencyCheck546A70(t *testing.T, s *Server, unit, target *server.
 		}
 	}
 	if *update != want || s.AI.StackChanged != wantPopped {
-		t.Fatalf("original ALIVE condition/pop prefix differs: index=%d/%d heard=%d/%d deadline=%d/%d reset=%d,%d/%d,%d changed=%t/%t", update.AIStackInd, want.AIStackInd, update.Field97, want.Field97, update.Field101, want.Field101, update.Field124, update.Field137, want.Field124, want.Field137, s.AI.StackChanged, wantPopped)
+		t.Fatalf("original ALIVE condition/pop prefix differs: index=%d/%d heard=%d/%d deadline=%d/%d reset=%d,%d/%d,%d changed=%t/%t", update.AIStackInd, want.AIStackInd, update.HeardSoundID, want.HeardSoundID, update.HeardSoundFrame, want.HeardSoundFrame, update.Field124, update.Field137, want.Field124, want.Field137, s.AI.StackChanged, wantPopped)
 	}
 }
 

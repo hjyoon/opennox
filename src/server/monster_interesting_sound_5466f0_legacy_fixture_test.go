@@ -25,10 +25,10 @@ func monsterInterestingSound5466F0(unit *Object, hooks monsterInterestingSoundHo
 	}
 	update := unit.UpdateDataMonster()
 	frame := hooks.frame()
-	if update.Field97 == 0 || frame-update.Field101 >= 3*hooks.tickRate() {
+	if update.HeardSoundID == 0 || frame-update.HeardSoundFrame >= 3*hooks.tickRate() {
 		return 0
 	}
-	pos := types.Pointf{X: update.Field99X, Y: update.Field99Y}
+	pos := types.Pointf{X: update.HeardSoundX, Y: update.HeardSoundY}
 	if unit.ObjSubClass.AsMonster().Has(object.MonsterImmuneFire) || hooks.tileAt(pos) != 6 {
 		if hooks.pathReachable(unit, &pos) {
 			if hooks.trace(unit.PosVec, pos) {
@@ -45,6 +45,6 @@ func monsterInterestingSound5466F0(unit *Object, hooks monsterInterestingSoundHo
 			}
 		}
 	}
-	update.Field97 = 0
+	update.HeardSoundID = 0
 	return 1
 }

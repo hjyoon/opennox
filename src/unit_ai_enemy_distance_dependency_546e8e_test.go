@@ -57,7 +57,7 @@ func TestAIEnemyDistanceDependency546E8EIndependentComparisonModel(t *testing.T)
 				for _, radius := range []float32{boundary, math.Nextafter32(boundary, float32(math.Inf(-1))), math.Nextafter32(boundary, float32(math.Inf(1)))} {
 					comparison := reference.Cmp(aiLocationReferenceChop53_546B63(float64(radius)))
 					for _, closer := range []bool{false, true} {
-						update := server.MonsterUpdateData{CurrentEnemy: &target, Field97: 71, Field101: 72}
+						update := server.MonsterUpdateData{CurrentEnemy: &target, HeardSoundID: 71, HeardSoundFrame: 72}
 						high := uintptr(0x12345678)
 						high <<= 32
 						slot := server.AIStackItem{Action: 66, Args: [4]uintptr{high | uintptr(math.Float32bits(radius)), high | 7, uintptr(unsafe.Pointer(&unit)), high | 9}, Field5: 17}
@@ -155,7 +155,7 @@ func TestAIEnemyDistanceDependency546E8ECachedUpdateAndLiveEnemy(t *testing.T) {
 	_, unit, target, _ := aiAliveDependencyNative546A70(t)
 	unit.PosVec, target.PosVec = types.Pointf{}, types.Pointf{X: 3}
 	cached := unit.UpdateDataMonster()
-	other, freeOther := alloc.NewHigh(server.MonsterUpdateData{CurrentEnemy: unit, Field97: 91, Field101: 92})
+	other, freeOther := alloc.NewHigh(server.MonsterUpdateData{CurrentEnemy: unit, HeardSoundID: 91, HeardSoundFrame: 92})
 	t.Cleanup(freeOther)
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(other)) <= math.MaxUint32 {
 		t.Fatal("replacement native update below 4 GiB")

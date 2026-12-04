@@ -95,7 +95,7 @@ func TestAINotHealthyDependency546EC4MissingInputFaultPrefix(t *testing.T) {
 	s, unit, _, health := aiAliveDependencyNative546A70(t)
 	unit.HealthData = health
 	update := unit.UpdateDataMonster()
-	update.ResumeLevel, update.Field97, update.Field101 = math.Float32frombits(0x3e99999a), 71, 72
+	update.ResumeLevel, update.HeardSoundID, update.HeardSoundFrame = math.Float32frombits(0x3e99999a), 71, 72
 	for _, tc := range []struct {
 		name                                string
 		noUnit, noHealth, noUpdate, maxZero bool
@@ -146,7 +146,7 @@ func TestAINotHealthyDependency546EC4CachedUpdateAndLiveHealth(t *testing.T) {
 	_, unit, _, health := aiAliveDependencyNative546A70(t)
 	cached := unit.UpdateDataMonster()
 	cached.ResumeLevel = math.Float32frombits(0x3e99999a)
-	other, freeOther := alloc.NewHigh(server.MonsterUpdateData{ResumeLevel: 0, Field97: 91, Field101: 92})
+	other, freeOther := alloc.NewHigh(server.MonsterUpdateData{ResumeLevel: 0, HeardSoundID: 91, HeardSoundFrame: 92})
 	t.Cleanup(freeOther)
 	replacement, freeReplacement := alloc.NewHigh(server.HealthData{Cur: 45, Max: 150, Field2: 0xabcd, Field16: 0x12345678})
 	t.Cleanup(freeReplacement)

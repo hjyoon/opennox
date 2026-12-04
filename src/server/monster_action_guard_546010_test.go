@@ -98,10 +98,10 @@ func TestMonsterActionGuard546010War01AShopkeeper(t *testing.T) {
 func TestMonsterActionGuard546010RecentSoundOrder(t *testing.T) {
 	unit := guardTestObject546010(t)
 	update := unit.UpdateDataMonster()
-	update.Field97 = 7
-	update.Field101 = 20
-	update.Field99X = 12.5
-	update.Field99Y = -8.25
+	update.HeardSoundID = 7
+	update.HeardSoundFrame = 20
+	update.HeardSoundX = 12.5
+	update.HeardSoundY = -8.25
 	var records []guardActionRecord546010
 	hooks, recordArgs := guardTestHooks546010(21, &records)
 	monsterActionGuard546010(unit, hooks)
@@ -116,8 +116,8 @@ func TestMonsterActionGuard546010RecentSoundOrder(t *testing.T) {
 	if fmt.Sprint(records) != fmt.Sprint(want) {
 		t.Fatalf("pushes = %+v, want %+v", records, want)
 	}
-	if update.Field97 != 0 {
-		t.Fatalf("sound marker = %d, want 0", update.Field97)
+	if update.HeardSoundID != 0 {
+		t.Fatalf("sound marker = %d, want 0", update.HeardSoundID)
 	}
 }
 

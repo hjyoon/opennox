@@ -61,8 +61,8 @@ func TestMonsterInterestingProduction5466F0(t *testing.T) {
 	s.Rand.Logic = prand.New(seed)
 	s.AI.StackChanged = false
 	unit.PosVec = types.Ptf(300, 300)
-	update.Field97, update.Field101 = 7, 99
-	update.Field99X, update.Field99Y = 312.5, 293.75
+	update.HeardSoundID, update.HeardSoundFrame = 7, 99
+	update.HeardSoundX, update.HeardSoundY = 312.5, 293.75
 	if parts[1] == "blocked" {
 		unit.PosVec = types.Ptf(-46, -46)
 	}
@@ -86,7 +86,7 @@ func TestMonsterInterestingProduction5466F0(t *testing.T) {
 	default:
 		t.Fatal("production branch")
 	}
-	wantUpdate.Field97 = 0
+	wantUpdate.HeardSoundID = 0
 	accepted := min(slots, len(actions))
 	if accepted > 0 {
 		wantUpdate.DetailedPathCount, wantUpdate.DetailedPathIndex, wantUpdate.WaypointCount, wantUpdate.WaypointIndex = 0, 0, 0, 0
@@ -110,7 +110,7 @@ func TestMonsterInterestingProduction5466F0(t *testing.T) {
 	}
 	tileCalls, pathCalls := 0, 0
 	tile := func(point *types.Pointf) int {
-		if unsafe.Pointer(point) != unsafe.Pointer(&update.Field99X) {
+		if unsafe.Pointer(point) != unsafe.Pointer(&update.HeardSoundX) {
 			t.Fatal("live terrain coordinate pointer")
 		}
 		tileCalls++
@@ -120,7 +120,7 @@ func TestMonsterInterestingProduction5466F0(t *testing.T) {
 		return 0
 	}
 	path := func(obj *server.Object, point *types.Pointf) bool {
-		if obj != unit || unsafe.Pointer(point) != unsafe.Pointer(&update.Field99X) {
+		if obj != unit || unsafe.Pointer(point) != unsafe.Pointer(&update.HeardSoundX) {
 			t.Fatal("native path identities")
 		}
 		pathCalls++
@@ -137,7 +137,7 @@ func TestMonsterInterestingProduction5466F0(t *testing.T) {
 		// Public ordinary wrapper uses a by-value tile API; path still receives
 		// the exact live MUD pointer, and trace remains the real native service.
 		result = s.MonsterInterestingSound5466F0(unit, func(point types.Pointf) int {
-			if point != (types.Pointf{X: update.Field99X, Y: update.Field99Y}) {
+			if point != (types.Pointf{X: update.HeardSoundX, Y: update.HeardSoundY}) {
 				t.Fatal("ordinary tile coordinates")
 			}
 			tileCalls++

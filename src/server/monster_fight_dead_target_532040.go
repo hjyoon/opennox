@@ -11,5 +11,5 @@ func monsterFightDeadTargetMatch532040(candidate *Object, candidateCode, targetC
 // after a match. Neither class admission nor Object.UpdateData belongs here.
 func MonsterFightDeadTarget532040(candidate *Object, context *MonsterUpdateData) bool {
 	candidateCode := candidate.NetCode
-	return monsterFightDeadTargetMatch532040(candidate, candidateCode, context.Field300)
+	return monsterFightDeadTargetMatch532040(candidate, candidateCode, context.PreviousEnemyNetCode)
 }

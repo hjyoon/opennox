@@ -104,9 +104,9 @@ func monsterUpdateSightNative5281F0(monster *server.Object) {
 	}
 
 	frame := s.Frame()
-	checkInteraction := frame-ud.Field303 > 2*s.TickRate()
+	checkInteraction := frame-ud.EnemyInteractionFrame > 2*s.TickRate()
 	if checkInteraction {
-		ud.Field303 = frame
+		ud.EnemyInteractionFrame = frame
 	}
 	changed := false
 	for i := 0; i < ud.MonsterSeenEnemyCount528560(); {
@@ -128,14 +128,14 @@ func monsterUpdateSightNative5281F0(monster *server.Object) {
 	if ud.CurrentEnemy != nil && ud.CurrentEnemy.HasEnchant(server.ENCHANT_CHARMING) {
 		changed = true
 	}
-	if (ud.CurrentEnemy == nil || frame-ud.Field301 > 2*s.TickRate()) &&
-		(ud.Field302 <= frame || frame == memmap.Uint32(0x5D4594, 2487684)) {
+	if (ud.CurrentEnemy == nil || frame-ud.LastEnemyScanFrame > 2*s.TickRate()) &&
+		(ud.NextEnemyScanFrame <= frame || frame == memmap.Uint32(0x5D4594, 2487684)) {
 		s.Map.EachObjInCirclePtr517F90(&monster.PosVec, sightRange, func(candidate *server.Object) bool {
 			monsterUpdateSeenNative5286D0(candidate, monster)
 			return true
 		})
-		ud.Field301 = frame
-		ud.Field303 = frame
+		ud.LastEnemyScanFrame = frame
+		ud.EnemyInteractionFrame = frame
 		changed = true
 	}
 	if changed {
@@ -145,14 +145,14 @@ func monsterUpdateSightNative5281F0(monster *server.Object) {
 		}
 		s.MonsterSelectEnemy528610(monster)
 		if ud.CurrentEnemy != nil && oldNetCode != 0 && oldNetCode != ud.CurrentEnemy.NetCode {
-			ud.Field300 = oldNetCode
+			ud.PreviousEnemyNetCode = oldNetCode
 		}
 	}
-	if ud.Field301 != frame {
+	if ud.LastEnemyScanFrame != frame {
 		return
 	}
 	if ud.StatusFlags.Has(object.MonStatusCanSeeFriends) || noxflags.HasGame(noxflags.GameOnline) || ud.CurrentEnemy != nil {
-		ud.Field302 = frame + uint32(s.Rand.Logic.IntClamp(5, 10))
+		ud.NextEnemyScanFrame = frame + uint32(s.Rand.Logic.IntClamp(5, 10))
 		return
 	}
 	delayBase := 5 * s.TickRate()
@@ -160,11 +160,11 @@ func monsterUpdateSightNative5281F0(monster *server.Object) {
 	ud.Field131 = math.Float32bits(float32(distance))
 	switch {
 	case distance < 0:
-		ud.Field302 = frame + delayBase
+		ud.NextEnemyScanFrame = frame + delayBase
 	case distance > float64(sightRange):
-		ud.Field302 = frame + uint32((distance-float64(sightRange))*float64(delayBase)/(1000.0-float64(sightRange))) + 10
+		ud.NextEnemyScanFrame = frame + uint32((distance-float64(sightRange))*float64(delayBase)/(1000.0-float64(sightRange))) + 10
 	default:
-		ud.Field302 = frame + uint32(s.Rand.Logic.IntClamp(5, 10))
+		ud.NextEnemyScanFrame = frame + uint32(s.Rand.Logic.IntClamp(5, 10))
 	}
 }
 

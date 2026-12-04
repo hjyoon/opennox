@@ -244,11 +244,11 @@ func monsterActionFightResult531EC0(unit *Object, hooks monsterActionFightHooks5
 	if monsterFightHoldPosition534710(unit) {
 		return byte(hooks.pop()), true
 	}
-	if hooks.findDeadTarget != nil && hooks.findDeadTarget(head.ArgPos(0), update.Field300) {
+	if hooks.findDeadTarget != nil && hooks.findDeadTarget(head.ArgPos(0), update.PreviousEnemyNetCode) {
 		hooks.pop()
-		mark := update.Field300
-		if update.Field98 == mark {
-			update.Field97 = 0
+		mark := update.PreviousEnemyNetCode
+		if update.HeardSourceNetCode == mark {
+			update.HeardSoundID = 0
 		}
 		return byte(mark), true
 	}

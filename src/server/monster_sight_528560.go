@@ -79,7 +79,7 @@ func (ud *MonsterUpdateData) MonsterSeenEnemyCount528560() int {
 	if ud == nil {
 		return 0
 	}
-	n := int(ud.Field282_1)
+	n := int(ud.SeenEnemyCount)
 	if n > len(ud.SeenEnemies) {
 		return len(ud.SeenEnemies)
 	}
@@ -117,12 +117,12 @@ func (ud *MonsterUpdateData) MonsterRemoveSeenEnemyAt528560(index int) (*Object,
 	if ud.CurrentEnemy == removed {
 		ud.CurrentEnemy = nil
 		if removed != nil {
-			ud.Field300 = removed.NetCode
+			ud.PreviousEnemyNetCode = removed.NetCode
 		}
 	}
 	copy(ud.SeenEnemies[index:n-1], ud.SeenEnemies[index+1:n])
 	ud.SeenEnemies[n-1] = nil
-	ud.Field282_1 = uint8(n - 1)
+	ud.SeenEnemyCount = uint8(n - 1)
 	return removed, true
 }
 
@@ -135,7 +135,7 @@ func (ud *MonsterUpdateData) MonsterAppendSeenEnemy5287B0(target *Object) bool {
 		return false
 	}
 	ud.SeenEnemies[n] = target
-	ud.Field282_1 = uint8(n + 1)
+	ud.SeenEnemyCount = uint8(n + 1)
 	return true
 }
 
@@ -146,6 +146,6 @@ func (ud *MonsterUpdateData) MonsterClearSeenEnemies528560() {
 	for i := range ud.SeenEnemies {
 		ud.SeenEnemies[i] = nil
 	}
-	ud.Field282_1 = 0
+	ud.SeenEnemyCount = 0
 	ud.CurrentEnemy = nil
 }

@@ -504,7 +504,7 @@ func (c *CtrlEventHandler) dispatchLocalControls_42DE76() {
 			requestClientQuit_4460C0()
 			event.Active = false
 		case player.CCQuitMenu:
-			if sub_450560() {
+			if legacy.BriefingActive_450560() != 0 {
 				showCampaignSaveWindow_46D580()
 			} else {
 				legacy.Sub_42EB90(1)

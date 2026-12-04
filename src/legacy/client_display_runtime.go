@@ -130,18 +130,6 @@ func QuickbarInitialized_460D40() bool {
 	return quickbarControlStorage.left != nil
 }
 
-func Get_dword_5d4594_831260() int {
-	return int(briefingStorage.active)
-}
-
-func Get_dword_5d4594_831220() int {
-	return int(briefingStorage.mode)
-}
-
-func Set_dword_5d4594_831260(v int) {
-	briefingStorage.active = uint32(v)
-}
-
 func Nox_xxx_playerGet_470A90() int {
 	return int(clientTubeState.barsVisible)
 }

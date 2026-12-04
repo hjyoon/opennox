@@ -7650,12 +7650,12 @@ func (sc *e2eScenario) AssertMonsterWorldDamage(name string) {
 
 func (sc *e2eScenario) WaitDeathScreen(name string) {
 	sc.addWhen(0, name, 2400, func() bool {
-		return e2e.deadPlayer != nil && legacy.Get_dword_5d4594_831260() != 0 &&
-			legacy.Get_dword_5d4594_831220() == 0 &&
+		return e2e.deadPlayer != nil && legacy.BriefingActive_450560() != 0 &&
+			legacy.BriefingMode_450570() == 0 &&
 			legacy.WorldDrawSuppressed_85B7C4() != 0
 	}, func() {
 		e2eLog.Printf("PLAYER DEATH SCREEN: briefing=%d chapter=%d map_draw_disabled=%d",
-			legacy.Get_dword_5d4594_831260(), legacy.Get_dword_5d4594_831220(),
+			legacy.BriefingActive_450560(), legacy.BriefingMode_450570(),
 			legacy.WorldDrawSuppressed_85B7C4())
 	})
 }
@@ -8470,9 +8470,9 @@ func (sc *e2eScenario) ClickItemAmountAccept(offset image.Point, name string) {
 func (sc *e2eScenario) ClickChapterBriefing(name string) {
 	var briefing *gui.Window
 	sc.addWhen(0, name, 1200, func() bool {
-		briefing = legacy.Get_dword_5d4594_831236()
+		briefing = legacy.BriefingWindow_69F498()
 		return briefing != nil && !briefing.GetFlags().IsHidden() &&
-			noxClient.GUI.Captured() == briefing && sub_450560() &&
+			noxClient.GUI.Captured() == briefing && legacy.BriefingActive_450560() != 0 &&
 			memmap.Uint32(0x5D4594, 831248) != 0
 	}, func() {
 		// Map entry sends MSG_CHAPTER_END even after a forced map switch.
@@ -8486,7 +8486,7 @@ func (sc *e2eScenario) ClickChapterBriefing(name string) {
 	sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
 	sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: false})
 	sc.addWhen(0, name+" wait for release", 1200, func() bool {
-		return briefing != nil && noxClient.GUI.Captured() != briefing && !sub_450560()
+		return briefing != nil && noxClient.GUI.Captured() != briefing && legacy.BriefingActive_450560() == 0
 	}, func() {
 		e2eLog.Printf("CHAPTER BRIEFING CLOSED: map=%q frame=%d", legacy.Nox_xxx_mapGetMapName_409B40(), noxServer.Frame())
 	})

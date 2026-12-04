@@ -313,8 +313,9 @@ func (s *Server) cmdStartSoloQuest() {
 	noxServer.setQuestStartDelay_4D6FB0(30)
 }
 
-func sub_4DCE60(a1 int) {
-	*memmap.PtrUint32(0x5D4594, 1563100) = uint32(a1)
+func setSoloQuestSavedStage_4DCE60(stage int) {
+	const soloQuestSavedStageOffset_751F70 = 0x751F70 - 0x5D4594
+	*memmap.PtrUint32(0x5D4594, soloQuestSavedStageOffset_751F70) = uint32(stage)
 }
 
 func (s *Server) setQuestMapName(name string) {

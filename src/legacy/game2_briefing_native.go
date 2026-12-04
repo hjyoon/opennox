@@ -122,7 +122,7 @@ func nox_xxx_playGMCAPsmth_44E3E0() C.int {
 
 //export sub_44E560
 func sub_44E560() *C.nox_window {
-	return (*C.nox_window)(Sub_44E560())
+	return (*C.nox_window)(CreateBriefingWindow_44E560())
 }
 
 //export nox_client_wndQuestBriefProc_44E630
@@ -145,7 +145,7 @@ func sub_44E6F0(win *C.nox_window, draw *C.nox_window_data) C.int {
 
 //export sub_44E8B0
 func sub_44E8B0() C.double {
-	if briefingStorage.mode == 255 {
+	if briefingStorage.mode == BriefingModeCredits {
 		return 1
 	}
 	return 0

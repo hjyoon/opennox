@@ -33,6 +33,9 @@ import (
 // GAME.EXE 0046CE40 lists an autosave and thirteen numbered slots.
 const maxSaveSlots = 14
 
+// GAME.EXE 004A5815 stores the slot selected for deletion.
+const characterDeleteSlotOffset_713A10 = 0x713A10 - 0x5D4594
+
 var (
 	saveLog                                    = log.New("save")
 	characterSelectionSaves_713A18             []server.SaveGameInfo
@@ -105,7 +108,7 @@ func finishCharacterSelectionSlideOut_4A50D0() int {
 		return 1
 	}
 	if false {
-		sub_43B670()
+		continueOnlineCharacterSelection_43B670()
 		return 1
 	}
 	return 1
@@ -152,7 +155,7 @@ func resetScreenParticles_431510() {
 	loadScreenParticlePalette_4313E0()
 }
 
-func sub_43B670() {
+func continueOnlineCharacterSelection_43B670() {
 	sst := getServerSettings()
 	if legacy.LobbyHostSelectionActive_69B55C() != 0 {
 		dismissActiveDialog_44A400()
@@ -454,8 +457,8 @@ func deleteSelectedSave_4A5C70() {
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		deleteSaveDir(saveNamePendingDeletion_7139FC, true)
 	} else {
-		ind := memmap.Uint32(0x5D4594, 1307772)
-		path := alloc.GoStringS(characterSelectionSaves_713A18[ind].PathBuf[:])
+		slotIndex := memmap.Uint32(0x5D4594, characterDeleteSlotOffset_713A10)
+		path := characterSelectionSaves_713A18[slotIndex].Path()
 		ifs.Remove(path)
 	}
 	characterSelectionList_7139F4.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
@@ -627,14 +630,6 @@ func questJoinSelected_4D6F70() bool {
 	return memmap.Uint32(0x5D4594, legacy.QuestJoinSelectionOffset_750458) != 0
 }
 
-func sub_450560() bool {
-	return legacy.Get_dword_5d4594_831260() != 0
-}
-
-func sub_450570() bool {
-	return legacy.Get_dword_5d4594_831220() != 0
-}
-
 func showCampaignSaveWindow_46D580() {
 	c := noxClient
 	if noxflags.HasGame(noxflags.GameModeQuest) {
@@ -647,7 +642,7 @@ func showCampaignSaveWindow_46D580() {
 	legacy.Nox_xxx_wnd_46ABB0(saveWindow, 1)
 	saveWindow.Capture(true)
 	saveButton := saveWindow.ChildByID(501)
-	if sub_450560() && !sub_450570() {
+	if legacy.BriefingActive_450560() != 0 && legacy.BriefingMode_450570() == 0 {
 		legacy.Nox_xxx_wnd_46ABB0(saveButton, 0)
 	} else {
 		switch c.ClientPlayerUnit().AnimationState {
@@ -661,7 +656,7 @@ func showCampaignSaveWindow_46D580() {
 		prompt      *gui.Window
 		promptLabel string
 	)
-	if sub_450560() {
+	if legacy.BriefingActive_450560() != 0 {
 		quitLabel := strMan.GetStringInFile("SaveGUIQuit", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
 		sub_46AEE0(campaignSaveCloseButton_6DCB94, quitLabel)
 		prompt = saveWindow.ChildByID(509)
@@ -676,10 +671,10 @@ func showCampaignSaveWindow_46D580() {
 	setCoopPaused_413A00(1)
 }
 
-func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.WindowEventResp {
-	switch e := e.(type) {
+func handleCharacterSelection_4A5710(window *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	switch event := event.(type) {
 	case gui.WindowDestroy:
-		if e.Targ.ID() == 500 {
+		if event.Targ.ID() == 500 {
 			characterSelectionSaves_713A18 = nil
 		}
 		return nil
@@ -687,13 +682,13 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
 	case *WindowListSelection:
-		ev2 := gui.AsWindowEvent(0x4013, e.RowIndex, 0)
-		characterSelectionList_7139F4.DispatchWindowMessage(ev2)
-		characterSelectionDetailColumn_713A14.DispatchWindowMessage(ev2)
-		characterSelectionDescriptionColumn_713A0C.DispatchWindowMessage(ev2)
+		selection := gui.AsWindowEvent(0x4013, event.RowIndex, 0)
+		characterSelectionList_7139F4.DispatchWindowMessage(selection)
+		characterSelectionDetailColumn_713A14.DispatchWindowMessage(selection)
+		characterSelectionDescriptionColumn_713A0C.DispatchWindowMessage(selection)
 		return nil
 	case *WindowControlActivated:
-		switch e.Control.ID() {
+		switch event.Control.ID() {
 		case 501:
 			noxServer.Objs.SetFirstObjectScriptID(1000000000)
 			startCharacterSelectionSlideOut_4A50A0()
@@ -703,18 +698,18 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 			if !selected {
 				break
 			}
-			sv := &characterSelectionSaves_713A18[slotIndex]
-			spath := alloc.GoStringS(sv.PathBuf[:])
-			if spath == "" {
+			save := &characterSelectionSaves_713A18[slotIndex]
+			savePath := save.Path()
+			if savePath == "" {
 				saveLog.Printf("save path is empty for slot %d", slotIndex)
 				clientPlaySoundSpecial(sound.SoundNoCanDo, 100)
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 				return gui.RawEventResp(1)
 			}
-			saveName := datapath.SaveNameFromPath(spath)
-			saveLog.Printf("loading slot %d: %q (%q, %q)", slotIndex, saveName, spath, alloc.GoStringS(sv.MapNameBuf[:]))
+			saveName := datapath.SaveNameFromPath(savePath)
+			saveLog.Printf("loading slot %d: %q (%q, %q)", slotIndex, saveName, savePath, alloc.GoStringS(save.MapNameBuf[:]))
 			var loadedSave server.SaveGameInfo
-			if (!noxflags.HasGame(noxflags.GameModeCoop) || copySaveDir(saveName, common.SaveTmp) == nil) && legacy.ReadPlayerSavePreview_41A000(alloc.GoStringS(sv.PathBuf[:]), &loadedSave) != 0 {
+			if (!noxflags.HasGame(noxflags.GameModeCoop) || copySaveDir(saveName, common.SaveTmp) == nil) && legacy.ReadPlayerSavePreview_41A000(save.Path(), &loadedSave) != 0 {
 
 				currentSave := clientCurSave()
 				*currentSave = loadedSave
@@ -730,21 +725,21 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 				if noxflags.HasGame(noxflags.GameModeCoop) {
 					setRestoreSoloMapPending_4DB220(1)
 					setUseSoloSaveMap_4DB230(1)
-					mname := alloc.GoStringS(sv.MapNameBuf[:])
-					fbase := fmt.Sprintf("%s.map", mname)
-					mapPath, err := nox_client_checkSaveMapExistsTmp(fbase)
+					mapName := alloc.GoStringS(save.MapNameBuf[:])
+					mapFileName := fmt.Sprintf("%s.map", mapName)
+					mapPath, err := nox_client_checkSaveMapExistsTmp(mapFileName)
 					if err != nil {
-						mapPath = datapath.Maps(mname, fbase)
+						mapPath = datapath.Maps(mapName, mapFileName)
 					}
 					setSoloSaveMapPath_4DB270(mapPath)
-					noxServer.nox_xxx_gameSetMapPath_409D70(fbase)
+					noxServer.nox_xxx_gameSetMapPath_409D70(mapFileName)
 					legacy.SetCoopLoadPending_4DCC70(1)
-					firstScriptObjectID, _ := readFirstSaveScriptObjectID_41D090(alloc.GoStringS(sv.PathBuf[:]))
+					firstScriptObjectID, _ := readFirstSaveScriptObjectID_41D090(save.Path())
 					noxServer.Objs.SetFirstObjectScriptID(server.ObjectScriptID(firstScriptObjectID))
 				} else if soloQuestSelected_4D6F30() {
-					sub_4DCE60(int(sv.Stage))
-					noxServer.setQuestMapName(alloc.GoStringS(sv.MapNameBuf[:]))
-					firstScriptObjectID, _ := readFirstSaveScriptObjectID_41D090(alloc.GoStringS(sv.PathBuf[:]))
+					setSoloQuestSavedStage_4DCE60(int(save.Stage))
+					noxServer.setQuestMapName(alloc.GoStringS(save.MapNameBuf[:]))
+					firstScriptObjectID, _ := readFirstSaveScriptObjectID_41D090(save.Path())
 					noxServer.Objs.SetFirstObjectScriptID(server.ObjectScriptID(firstScriptObjectID))
 				}
 				setMainMenuLoadingTextHidden_4A24C0(false)
@@ -756,16 +751,15 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 			if !selected {
 				break
 			}
-			sv := &characterSelectionSaves_713A18[slotIndex]
-			spath := alloc.GoStringS(sv.PathBuf[:])
+			save := &characterSelectionSaves_713A18[slotIndex]
+			savePath := save.Path()
 			var (
 				confirmDeletion            func()
 				dialogFlags                gui.DialogFlags
 				dialogTitle, dialogMessage string
 			)
-			*memmap.PtrInt32(0x5D4594, 1307772) = int32(slotIndex)
-			npath := datapath.SaveNameFromPath(spath)
-			saveNamePendingDeletion_7139FC = npath
+			*memmap.PtrInt32(0x5D4594, characterDeleteSlotOffset_713A10) = int32(slotIndex)
+			saveNamePendingDeletion_7139FC = datapath.SaveNameFromPath(savePath)
 			if noxflags.HasGame(noxflags.GameModeCoop) && saveNamePendingDeletion_7139FC == common.SaveAuto {
 				clientPlaySoundSpecial(sound.SoundNoCanDo, 100)
 				confirmDeletion = nil
@@ -773,7 +767,7 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 				dialogMessage = strMan.GetStringInFile("GUISave.c:AutoSaveDeleteNotAllowed", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 				dialogTitle = strMan.GetStringInFile("GUISave.c:AutoSaveDeleteTitle", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 			} else {
-				if spath == "" {
+				if savePath == "" {
 					clientPlaySoundSpecial(sound.SoundNoCanDo, 100)
 					clientPlaySoundSpecial(sound.SoundShellClick, 100)
 					return gui.RawEventResp(1)
@@ -790,10 +784,10 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 			}
 			NewDialogWindow(nil, dialogTitle, dialogMessage, dialogFlags, confirmDeletion, nil)
 		case 504, 505:
-			ev2 := &WindowControlHeld{Control: e.Control}
-			characterSelectionList_7139F4.DispatchWindowMessage(ev2)
-			characterSelectionDetailColumn_713A14.DispatchWindowMessage(ev2)
-			characterSelectionDescriptionColumn_713A0C.DispatchWindowMessage(ev2)
+			held := &WindowControlHeld{Control: event.Control}
+			characterSelectionList_7139F4.DispatchWindowMessage(held)
+			characterSelectionDetailColumn_713A14.DispatchWindowMessage(held)
+			characterSelectionDescriptionColumn_713A0C.DispatchWindowMessage(held)
 		}
 		clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		return gui.RawEventResp(1)
@@ -962,9 +956,9 @@ func handleCampaignSaveWindow_46C920(window *gui.Window, ev gui.WindowEvent) gui
 			clientPlaySoundSpecial(sound.SoundNoCanDo, 100)
 			return nil
 		case 503:
-			if sub_450560() {
+			if legacy.BriefingActive_450560() != 0 {
 				finishBriefingPlayback_450580()
-				sub_43DDA0()
+				legacy.MusicModule.EndMusicOverride_43DDA0()
 				nox_game_exit_xxx2()
 				clearQuitStartFrame_446060()
 				hideCampaignSaveWindow_46D6F0()
@@ -991,23 +985,19 @@ func loadSelectedCampaignSave_46CBD0() {
 		errorTitle := strMan.GetStringInFile("SaveErrorTitle", "GUISave.c")
 		NewDialogWindow(nil, errorTitle, errorTitle, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 	}
-	if sub_450560() {
-		sub_4505B0()
+	if legacy.BriefingActive_450560() != 0 {
+		finishBriefingWithFade_4505B0()
 	}
 	dismissActiveDialog_44A400()
 	hideCampaignSaveWindow_46D6F0()
 }
 
-func sub_4505B0() {
+func finishBriefingWithFade_4505B0() {
 	finishBriefingPlayback_450580()
 	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	fadeDuration := int(nox_client_getIntroScreenDuration_44E3B0())
 	noxClient.r.FadeInScreen(fadeDuration, true, finishBriefingFadeIn_44E320)
 	legacy.SetWorldDrawSuppressed_85B7C4(1)
-}
-
-func sub_43DDA0() {
-	legacy.MusicModule.EndMusicOverride_43DDA0()
 }
 
 func finishBriefingPlayback_450580() {

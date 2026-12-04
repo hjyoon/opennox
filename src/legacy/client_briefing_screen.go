@@ -31,7 +31,7 @@ const (
 	questBriefingImageOffset_69F960     = 832460 // GAME.EXE 00450AE5 stores the stage briefing image.
 	questBriefingTextOffset_69F964      = 832464 // GAME.EXE 00450AF4 stores the stage briefing text.
 	questBriefingStageOffset_69F968     = 832468 // GAME.EXE 00450B04 stores the stage number for the briefing.
-	questBriefingPageFlagsOffset_69F96C = 832472 // GAME.EXE 0044E73B reads the Quest page flags for drawing.
+	QuestBriefingPageFlagsOffset_69F96C = 832472 // GAME.EXE 0044E73B reads the Quest page flags for drawing.
 )
 
 type game2BriefingHooks struct {
@@ -108,17 +108,17 @@ func RefreshLocalizedBriefing() {
 		return
 	}
 	setBriefingText(textWin, *memmap.PtrPtr(0x5D4594, state.textSlot))
-	if state.mode != 255 {
+	if state.mode != BriefingModeCredits {
 		state.dialogPath = (*byte)(*memmap.PtrPtr(0x5D4594, state.textSlot+4))
 	}
-	layoutClientBriefingText(textWin, state.mode == 255)
+	layoutClientBriefingText(textWin, state.mode == BriefingModeCredits)
 }
 
 func briefingScrollY_69F4C0() *float32 {
 	return (*float32)(unsafe.Pointer(&legacyAddressableWords.briefingScrollYBits_69F4C0))
 }
 
-func Sub_44E560() unsafe.Pointer {
+func CreateBriefingWindow_44E560() unsafe.Pointer {
 	return createClientBriefing().C()
 }
 
@@ -211,7 +211,7 @@ func handleBriefingInput(event int) int {
 	FinishBriefingPlayback_450580()
 	outer := briefingStorage.outer
 	switch briefingStorage.mode {
-	case 255:
+	case BriefingModeCredits:
 		fadeInAfterBriefing()
 	case 0:
 		outer.Capture(false)
@@ -225,12 +225,12 @@ func handleBriefingInput(event int) int {
 
 func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
 	scrollY := briefingScrollY_69F4C0()
-	if briefingStorage.mode == 255 {
+	if briefingStorage.mode == BriefingModeCredits {
 		*scrollY = float32(float64(*scrollY) - 1)
 	}
 	win.SetPos(image.Pt(0, int(server.X87TruncateSignedDWORD419A70(*scrollY))))
 	applyCurrentRenderClip_49F6F0(memmap.Int32(0x5D4594, briefingPanelXOffset_69F4C8), memmap.Int32(0x5D4594, briefingPanelYOffset_69F4CC), 640, 480)
-	flags := memmap.Uint8(0x5D4594, questBriefingPageFlagsOffset_69F96C)
+	flags := memmap.Uint8(0x5D4594, QuestBriefingPageFlagsOffset_69F96C)
 	switch {
 	case flags&1 != 0:
 		drawQuestBriefingScore(draw)
@@ -291,7 +291,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 	state.active, state.readyForDialogEnd = 1, 1
 	state.textSlot = 0
 	*memmap.PtrUint32(0x5D4594, BriefingReadyToFinishOffset_69F97C) = 0
-	*memmap.PtrUint32(0x5D4594, questBriefingPageFlagsOffset_69F96C) = 0
+	*memmap.PtrUint32(0x5D4594, QuestBriefingPageFlagsOffset_69F96C) = 0
 	legacyWords.briefingSaveWindowOpened_69F4AC = 0
 	*memmap.PtrUint8(0x5D4594, CampaignSaveStageOffset_69F4A8) = byte(screen + 1)
 	class := mode
@@ -318,20 +318,20 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 			state.dialogPath = alloc.InternCString(path)
 		}
 		sound = 24
-		state.mode = 255
+		state.mode = BriefingModeCredits
 	case 254:
 		headSettingsPath409470()
 		windowFieldImage(panel, loadBriefingImage("GauntletStartMines"), 1)
 		setBriefingText(textWin, memmap.PtrOff(0x5D4594, 832540))
 		switch {
 		case flags&1 != 0:
-			*memmap.PtrUint32(0x5D4594, questBriefingPageFlagsOffset_69F96C) = 1
+			*memmap.PtrUint32(0x5D4594, QuestBriefingPageFlagsOffset_69F96C) = 1
 			windowFieldImage(panel, loadBriefingImage("MenuSystemBG"), 1)
 		case flags&4 != 0:
-			*memmap.PtrUint32(0x5D4594, questBriefingPageFlagsOffset_69F96C) = 4
+			*memmap.PtrUint32(0x5D4594, QuestBriefingPageFlagsOffset_69F96C) = 4
 			windowFieldImage(panel, loadBriefingImage("GauntletInstructionBackground"), 1)
 		default:
-			*memmap.PtrUint32(0x5D4594, questBriefingPageFlagsOffset_69F96C) = 2
+			*memmap.PtrUint32(0x5D4594, QuestBriefingPageFlagsOffset_69F96C) = 2
 			windowFieldImage(panel, *memmap.PtrPtr(0x5D4594, questBriefingImageOffset_69F960), 1)
 			if text := *memmap.PtrPtr(0x5D4594, questBriefingTextOffset_69F964); text != nil {
 				setBriefingText(textWin, text)

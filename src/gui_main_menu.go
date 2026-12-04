@@ -203,26 +203,26 @@ func startMainMenuSlideOut_4A1D40() int {
 
 func finishBriefingFadeIn_44E320() {
 	c := noxClient
-	legacy.Get_dword_5d4594_831236().Capture(false)
+	legacy.BriefingWindow_69F498().Capture(false)
 	c.GUI.Focus(nil)
-	legacy.Get_dword_5d4594_831236().Hide()
+	legacy.BriefingWindow_69F498().Hide()
 	finishBriefingPlayback_450580()
-	sub_43DDA0()
+	legacy.MusicModule.EndMusicOverride_43DDA0()
 	legacy.SetWorldDrawSuppressed_85B7C4(0)
-	if legacy.Get_dword_5d4594_831220() == 255 {
+	if legacy.BriefingMode_450570() == legacy.BriefingModeCredits {
 		if menuShellActive_69B5B0 == 1 {
-			legacy.Sub_4505E0()
+			legacy.CloseBriefingWindow_4505E0()
 			showMainMenuWindows_4A2500()
 			clearEndingCampaignIndex_578E00()
 		}
-	} else if memmap.Uint8(0x5D4594, 832472)&0x5 != 0 {
+	} else if memmap.Uint8(0x5D4594, legacy.QuestBriefingPageFlagsOffset_69F96C)&0x5 != 0 {
 		legacy.Nox_client_lockScreenBriefing_450160(254, 1, 2)
 		return
 	}
 	fadeDuration := int(nox_client_getIntroScreenDuration_44E3B0())
 	c.r.FadeOutScreen(fadeDuration, true, func() {
 		finishBriefingPlayback_450580()
-		legacy.Set_dword_5d4594_831260(0)
+		legacy.SetBriefingActive_69F4B0(0)
 		setCoopPaused_413A00(0)
 	})
 }
@@ -323,7 +323,7 @@ func closeCreditsNative() {
 	winCreditsNative.Destroy()
 	winCreditsNative = nil
 	creditsStartTicks = 0
-	sub_43DDA0()
+	legacy.MusicModule.EndMusicOverride_43DDA0()
 	showMainMenuWindows_4A2500()
 	gui.SetAnimGlobalState(gui.AnimInDone)
 }
@@ -421,7 +421,7 @@ func handleLegacyMenuEscape_4A18E0(window *gui.Window, event, first, second int)
 }
 
 func handleMenuEscape_4A18E0(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	if sub_450560() {
+	if legacy.BriefingActive_450560() != 0 {
 		return gui.RawEventResp(1)
 	}
 	switch ev := ev.(type) {

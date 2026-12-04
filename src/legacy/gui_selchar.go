@@ -32,13 +32,12 @@ var _ = [1]struct{}{}[unsafe.Sizeof(C.nox_screenParticle{})-unsafe.Sizeof(Screen
 type nox_screenParticle = C.nox_screenParticle
 
 //export sub_4A1BE0
-func sub_4A1BE0(a1_cgo int32) int32 {
-	a1 := int(a1_cgo)
-	return int32(SetOptionsBackEnabled_4A1BE0(a1))
+func sub_4A1BE0(enabled int32) int32 {
+	return int32(SetOptionsBackEnabled_4A1BE0(int(enabled)))
 }
 
 //export sub_41E300
-func sub_41E300(a1_cgo int32) int32 { a1 := int(a1_cgo); return int32(ChangeWOLState_41E300(a1)) }
+func sub_41E300(state int32) int32 { return int32(ChangeWOLState_41E300(int(state))) }
 
 //export sub_4A50A0
 func sub_4A50A0() int32 { return int32(StartCharacterSelectionSlideOut_4A50A0()) }
@@ -53,7 +52,7 @@ func nox_client_resetScreenParticles_431510() { ResetScreenParticles_431510() }
 func sub_46D6F0() int32 { return int32(HideCampaignSaveWindow_46D6F0()) }
 
 //export sub_413A00
-func sub_413A00(a1_cgo int32) { a1 := int(a1_cgo); SetCoopPaused_413A00(a1) }
+func sub_413A00(paused int32) { SetCoopPaused_413A00(int(paused)) }
 
 //export sub_44A400
 func sub_44A400() { DismissActiveDialog_44A400() }
@@ -68,10 +67,8 @@ func nox_savegame_sub_46D580() { ShowCampaignSaveWindow_46D580() }
 func sub_450580() { FinishBriefingPlayback_450580() }
 
 //export sub_4DB170
-func sub_4DB170(a1_cgo int32, a2 unsafe.Pointer, a3_cgo int32) {
-	a1 := int(a1_cgo)
-	a3 := int(a3_cgo)
-	SetCoopSaveRequest_4DB170(a1 != 0, a2, a3)
+func sub_4DB170(requested int32, exit unsafe.Pointer, delayFrames int32) {
+	SetCoopSaveRequest_4DB170(requested != 0, exit, int(delayFrames))
 }
 
 func MenuEscapeCallback_4A18E0() unsafe.Pointer {

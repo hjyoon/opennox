@@ -58,7 +58,7 @@ type SaveGameInfo struct {
 	Timestamp   SystemTime     // 12168 (+1188)
 	Player      SavePlayerInfo // 12184 (+1204)
 	PlayerLevel byte           // 12256 (+1276, PE32 +0x4FC, GAME.EXE 0x41C6B9).
-	Stage       byte           // 12257 (+1277)
+	Stage       byte           // 12257 (+1277, PE32 +0x4FD, GAME.EXE 0x4A5B45).
 }
 
 func (s *SaveGameInfo) Path() string {

@@ -1116,7 +1116,7 @@ func resetQuestAndCoopSaveState_4DB0A0() {
 	coopSaveRequestFrame_751F64 = 0
 	coopSaveDelayFrames_751F68 = 0
 	legacy.SetMapRestoreMigrationCleanup_751F6C(0)
-	*memmap.PtrUint32(0x5D4594, 1563100) = 0
+	setSoloQuestSavedStage_4DCE60(0)
 	noxServer.quest.mapName = ""
 	coopExitMigrationPending_751F4C = false
 	questHostSavePending_751F40 = false

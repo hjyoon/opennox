@@ -12,7 +12,7 @@ import (
 
 func TestSaveCharacterSelectionRejectsUnavailableSlot(t *testing.T) {
 	oldList, oldSlots, oldName := characterSelectionDetailColumn_713A14, characterSelectionSaves_713A18, saveNamePendingDeletion_7139FC
-	deleteIndex := memmap.PtrInt32(0x5D4594, 1307772)
+	deleteIndex := memmap.PtrInt32(0x5D4594, characterDeleteSlotOffset_713A10)
 	oldDeleteIndex := *deleteIndex
 	t.Cleanup(func() {
 		characterSelectionDetailColumn_713A14, characterSelectionSaves_713A18, saveNamePendingDeletion_7139FC = oldList, oldSlots, oldName

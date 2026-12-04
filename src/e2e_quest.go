@@ -51,7 +51,7 @@ func e2eReadQuestPlayer() (e2eQuestPlayerState, error) {
 		mapName: legacy.Nox_xxx_mapGetMapName_409B40(), stage: noxServer.nox_game_getQuestStage_4E3CC0(),
 		quest: noxflags.HasGame(noxflags.GameModeQuest), connected: nox_client_isConnected(),
 		loading:    legacy.MapTransitionPending_74E680() != 0,
-		briefing:   sub_450560() || noxClient.GUI.Captured() != nil,
+		briefing:   legacy.BriefingActive_450560() != 0 || noxClient.GUI.Captured() != nil,
 		serverCode: host.NetCode, clientCode: uint32(legacy.ClientPlayerNetCode()), drawCode: drawable.NetCode32,
 		phase: player.JoinPhase, status: player.StatusFlags, flags: host.Flags(),
 		health: host.HealthData.Cur, maxHealth: host.HealthData.Max, position: host.PosVec,

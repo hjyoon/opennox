@@ -195,7 +195,7 @@ func playCampaignEndingMovie_578CD0() {
 }
 
 func showEndingBriefing_578C60() {
-	if legacy.Sub_44E560() != nil {
+	if legacy.CreateBriefingWindow_44E560() != nil {
 		legacy.Nox_client_lockScreenBriefing_450160(255, 1, 0)
 		hideMainMenuWindows_4A2530()
 	}
@@ -1078,7 +1078,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.Sub_46A730() == nil {
 		return errors.New("sub_46A730 failed")
 	}
-	if legacy.Sub_44E560() == nil {
+	if legacy.CreateBriefingWindow_44E560() == nil {
 		return errors.New("sub_44E560 failed")
 	}
 	if legacy.Sub_4C3500() == 0 {
@@ -1407,7 +1407,7 @@ func updateTimedCoopPause_4139C0() {
 	if legacy.TimedPauseDeadline_611CF4() != 0 {
 		if int(noxClient.GetInputSeq()) >= int(legacy.TimedPauseDeadline_611CF4()) {
 			legacy.SetTimedPauseDeadline_611CF4(0)
-			if !sub_450560() {
+			if legacy.BriefingActive_450560() == 0 {
 				setCoopPaused_413A00(0)
 			}
 		}
@@ -1453,7 +1453,7 @@ func destroyGameplayWindows_473840() {
 	legacy.DestroyFlagBallHUD_456240()
 	legacy.DestroyCTFHUD_455EE0()
 	destroyQuickbarIfInitialized_460E90()
-	legacy.Sub_4505E0()
+	legacy.CloseBriefingWindow_4505E0()
 	legacy.Sub_46A860()
 	legacy.Sub_49C7A0()
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(1)

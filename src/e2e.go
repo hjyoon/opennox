@@ -2774,9 +2774,9 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 			return
 		}
 		if food.SubClass().AsFood().Has(object.FoodMushroom) {
-			monster.Poison540 = 4
+			monster.PoisonLevel = 4
 		} else {
-			monster.Poison540 = 0
+			monster.PoisonLevel = 0
 		}
 		// Hosted-game food is NoCollide, so it cannot be picked up by incidental
 		// contact. Put it within the 75-unit AI search radius, then prove that the
@@ -2835,11 +2835,11 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		e2e.foodItemTypeID = foodTypeID
 		e2e.foodItemIsMushroom = food.SubClass().AsFood().Has(object.FoodMushroom)
 		e2e.foodHealthBefore = monster.HealthData.Cur
-		e2e.foodPoisonBefore = monster.Poison540
+		e2e.foodPoisonBefore = monster.PoisonLevel
 		e2e.foodFrameBefore = noxServer.Frame()
 		e2eLog.Printf("MONSTER FOOD ARMED: monster=%p type=%s netcode=%d pos=(%.3f,%.3f) radius=%.3f health=%d/%d poison=%d carry=%d frame=%d ai=%d/%d status=%#x aggression=%g enemy=%p food=%p type=%s pos=(%.3f,%.3f) radius=%.3f flags=%#x subclass=%#x material=%#x pickup=%p use=%p nearest=%p",
 			monster, monsterTypeID, monster.NetCode, pos.X, pos.Y, monster.Shape.Circle.R, monster.HealthData.Cur,
-			monster.HealthData.Max, monster.Poison540, monster.CarryCapacity, e2e.foodFrameBefore, update.AIStackInd,
+			monster.HealthData.Max, monster.PoisonLevel, monster.CarryCapacity, e2e.foodFrameBefore, update.AIStackInd,
 			update.AIStackHead().Type(), uint32(update.StatusFlags), update.Aggression, update.CurrentEnemy,
 			food, foodTypeID, foodPos.X, foodPos.Y,
 			food.Shape.Circle.R, uint32(food.Flags()), uint32(food.SubClass()), food.Material, food.Pickup.Ptr, food.Use.Ptr, nearest)
@@ -2861,7 +2861,7 @@ func (sc *e2eScenario) AssertMonsterFoodConsumed(name string) {
 			}
 		}
 		after := monster.HealthData.Cur
-		poisonAfter := monster.Poison540
+		poisonAfter := monster.PoisonLevel
 		effectApplied := after > e2e.foodHealthBefore
 		if e2e.foodItemIsMushroom {
 			effectApplied = e2e.foodPoisonBefore != 0 && poisonAfter == 0
@@ -3072,8 +3072,8 @@ func (sc *e2eScenario) ArmPlayerPoison(name string) {
 			!player.HasEnchant(server.ENCHANT_INVULNERABLE)
 	}, func() {
 		player := noxServer.Players.HostUnit()
-		if player.Damage == nil || player.Poison540 != 0 {
-			e2eError(fmt.Errorf("player poison fixture is unavailable: damage=%p poison=%d", player.Damage, player.Poison540))
+		if player.Damage == nil || player.PoisonLevel != 0 {
+			e2eError(fmt.Errorf("player poison fixture is unavailable: damage=%p poison=%d", player.Damage, player.PoisonLevel))
 			return
 		}
 		e2e.poisonPlayer = player
@@ -3088,7 +3088,7 @@ func (sc *e2eScenario) ArmPlayerPoison(name string) {
 		// grace period, then deals one point every 64 frames.
 		noxServer.S().SetPoison4EEA90(player, 2)
 		e2eLog.Printf("PLAYER POISON ARMED: player=%p health=%d mana=%d frame=%d poison=%d damage=%p",
-			player, e2e.poisonHealthBefore, e2e.poisonManaBefore, e2e.poisonFrameBefore, player.Poison540, player.Damage)
+			player, e2e.poisonHealthBefore, e2e.poisonManaBefore, e2e.poisonFrameBefore, player.PoisonLevel, player.Damage)
 	})
 }
 
@@ -3179,14 +3179,14 @@ func (sc *e2eScenario) AssertPlayerPoisonDamage(name string) {
 		if after != e2e.poisonHealthBefore-1 || player.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
 			update.Field76 != 2 || update.Field75 != uint32(object.DamagePoison) ||
 			player.DamageSource != nil || player.DamageType != uint32(object.DamagePoison) || player.DamageOrigin != (types.Pointf{}) ||
-			player.Poison540 == 0 {
+			player.PoisonLevel == 0 {
 			e2eError(fmt.Errorf("POISON tick state: health=%d->%d flags=%#x marker=%#x/%#x source=%p type=%d hit-pos=%v",
 				e2e.poisonHealthBefore, after, uint32(player.Flags()), update.Field75, update.Field76,
 				player.DamageSource, player.DamageType, player.DamageOrigin))
 			return
 		}
 		e2eLog.Printf("PLAYER POISON DAMAGE: player=%p health=%d->%d frames=%d->%d type=%d poison=%d",
-			player, e2e.poisonHealthBefore, after, e2e.poisonFrameBefore, noxServer.Frame(), player.DamageType, player.Poison540)
+			player, e2e.poisonHealthBefore, after, e2e.poisonFrameBefore, noxServer.Frame(), player.DamageType, player.PoisonLevel)
 	})
 }
 
@@ -3194,10 +3194,10 @@ func (sc *e2eScenario) CurePlayerPoison(method, name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		player := e2e.poisonPlayer
 		health, ready := e2eClientHUDMeter(0)
-		return player != nil && player.Poison540 != 0 && ready && health.Poisoned
+		return player != nil && player.PoisonLevel != 0 && ready && health.Poisoned
 	}, func() {
 		player := e2e.poisonPlayer
-		before := player.Poison540
+		before := player.PoisonLevel
 		var item *server.Object
 		switch method {
 		case "antidote":
@@ -3230,8 +3230,8 @@ func (sc *e2eScenario) CurePlayerPoison(method, name string) {
 			}
 		}
 		status := player.UpdateDataPlayer().Player.StatusFlags
-		if player.Poison540 != 0 || status&0x400 != 0 {
-			e2eError(fmt.Errorf("POISON CURE %s left poison active: poison=%d status=%#x", method, player.Poison540, status))
+		if player.PoisonLevel != 0 || status&0x400 != 0 {
+			e2eError(fmt.Errorf("POISON CURE %s left poison active: poison=%d status=%#x", method, player.PoisonLevel, status))
 			return
 		}
 		confused := player.HasEnchant(server.ENCHANT_CONFUSED)
@@ -3246,7 +3246,7 @@ func (sc *e2eScenario) CurePlayerPoison(method, name string) {
 		e2e.poisonCureMethod = method
 		e2e.poisonClearFrame = noxServer.Frame()
 		e2eLog.Printf("PLAYER POISON CURED: method=%s player=%p poison=%d->%d status=%#x item=%p consumed=%t confused=%t frame=%d",
-			method, player, before, player.Poison540, status, item,
+			method, player, before, player.PoisonLevel, status, item,
 			item != nil && item.Flags().Has(object.FlagDestroyed), confused, e2e.poisonClearFrame)
 	})
 }

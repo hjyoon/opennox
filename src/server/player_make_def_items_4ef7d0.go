@@ -38,7 +38,7 @@ type playerMakeDefItemsHooks4EF7D0[O, U, P, I, H, M comparable] struct {
 	resetCamping        func(O)
 	storeQuestExit      func(U, O)
 	storeQuestWarpGate  func(U, O)
-	storeUnitField541   func(O, uint8)
+	storeSlowStacks     func(O, uint8)
 	storeUpdateField21  func(U, uint32)
 	storeUpdateField19  func(U, uint16)
 	storeHealthCursor   func(U, uint16)
@@ -115,7 +115,7 @@ func playerMakeDefItems4EF7D0[O, U, P, I, H, M comparable](
 	var zeroObject O
 	h.storeQuestExit(update, zeroObject)
 	h.storeQuestWarpGate(update, zeroObject)
-	h.storeUnitField541(unit, 0)
+	h.storeSlowStacks(unit, 0)
 	h.storeUpdateField21(update, 0)
 	h.storeUpdateField19(update, 0)
 	h.storeHealthCursor(update, 0)

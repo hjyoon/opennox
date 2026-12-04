@@ -29,7 +29,7 @@ func TestPoisonCastGoEntryPreservesTarget52C720(t *testing.T) {
 	defer freeTarget()
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 	defer freeArg()
-	*target = server.Object{ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(0x200), Poison540: 7}
+	*target = server.Object{ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(0x200), PoisonLevel: 7}
 	*arg = server.SpellAcceptArg{Obj: target, Pos: types.Ptf(-1000, 2000)}
 	before := *arg
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -42,8 +42,8 @@ func TestPoisonCastGoEntryPreservesTarget52C720(t *testing.T) {
 	previous := GetServer
 	t.Cleanup(func() { GetServer = previous })
 	GetServer = func() Server { return &poisonCastLegacyServer52C720{srv: new(server.Server)} }
-	if got := CastPoison_52C720(spell.SPELL_POISON, nil, nil, nil, arg, 3); got != 1 || *arg != before || target.Poison540 != 7 {
-		t.Fatalf("Poison result/arg/state=%d/%+v/%d", got, *arg, target.Poison540)
+	if got := CastPoison_52C720(spell.SPELL_POISON, nil, nil, nil, arg, 3); got != 1 || *arg != before || target.PoisonLevel != 7 {
+		t.Fatalf("Poison result/arg/state=%d/%+v/%d", got, *arg, target.PoisonLevel)
 	}
 }
 
@@ -63,8 +63,8 @@ func TestPoisonCastGoEntryUsesNativePoisonState52C720(t *testing.T) {
 	t.Cleanup(func() { GetServer = previous })
 	GetServer = func() Server { return &poisonCastLegacyServer52C720{srv: s} }
 	if got := CastPoison_52C720(spell.SPELL_POISON, nil, nil, nil, arg, 3); got != 1 ||
-		target.Poison540 != 3 || target.Field542 != 1000 || health.Field16 != 91 || s.Rand.Logic.Index() != 1 {
-		t.Fatalf("Poison result/state/timer/frame/RNG=%d/%d/%d/%d/%d", got, target.Poison540, target.Field542, health.Field16, s.Rand.Logic.Index())
+		target.PoisonLevel != 3 || target.StatusTimer != 1000 || health.Field16 != 91 || s.Rand.Logic.Index() != 1 {
+		t.Fatalf("Poison result/state/timer/frame/RNG=%d/%d/%d/%d/%d", got, target.PoisonLevel, target.StatusTimer, health.Field16, s.Rand.Logic.Index())
 	}
 }
 
@@ -87,14 +87,14 @@ func TestPoisonCastGoEntryRecordsPlayerAttributionAfterRejection52C720(t *testin
 	targetPlayer.StatusFlags = 1 // the original observer gate rejects activation
 	sourceUpdate.Player, targetUpdate.Player = sourcePlayer, targetPlayer
 	*source = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(sourceUpdate)}
-	*target = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(targetUpdate), Poison540: 7}
+	*target = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(targetUpdate), PoisonLevel: 7}
 	arg.Obj = target
 	previousServer, previousFrame := GetServer, gameFrameHook
 	t.Cleanup(func() { GetServer, gameFrameHook = previousServer, previousFrame })
 	GetServer = func() Server { return &poisonCastLegacyServer52C720{srv: new(server.Server)} }
 	gameFrameHook = func() uint32 { return 0xfedcba98 }
-	if got := CastPoison_52C720(spell.SPELL_POISON, nil, source, nil, arg, -3); got != 1 || target.Poison540 != 7 {
-		t.Fatalf("Poison rejection result/state=%d/%d", got, target.Poison540)
+	if got := CastPoison_52C720(spell.SPELL_POISON, nil, source, nil, arg, -3); got != 1 || target.PoisonLevel != 7 {
+		t.Fatalf("Poison rejection result/state=%d/%d", got, target.PoisonLevel)
 	}
 	pending, index, frame := targetPlayer.LastAggressorState()
 	if pending != 1 || index != 0xfe || frame != 0xfedcba98 {

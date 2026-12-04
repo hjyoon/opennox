@@ -192,7 +192,7 @@ func npcXferTail52ADE0(cf *cryptfile.CryptFile, obj *server.Object, version int)
 	}
 	var poison byte
 	if version >= 62 {
-		if poison, err = monsterRWU8(cf, obj.Poison540); err != nil {
+		if poison, err = monsterRWU8(cf, obj.PoisonLevel); err != nil {
 			return fmt.Errorf("poison: %w", err)
 		}
 	}

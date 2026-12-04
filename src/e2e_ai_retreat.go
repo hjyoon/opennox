@@ -261,7 +261,7 @@ func (sc *e2eScenario) CheckAIRetreat(mode, name string) {
 	f := &e2eAIRetreatFixture{mode: mode, combat: e2eAIFirstAttackFixture{mode: mode, kind: kind, descending: descending}}
 	sc.addWhen(0, name+" prepare untouched hostile AI", 1200, func() bool {
 		unit := noxServer.Players.HostUnit()
-		return nox_client_isConnected() && unit != nil && noxClient.ClientPlayerUnit() != nil && unit.Buffs == 0 && unit.Poison540 == 0
+		return nox_client_isConnected() && unit != nil && noxClient.ClientPlayerUnit() != nil && unit.Buffs == 0 && unit.PoisonLevel == 0
 	}, f.combat.prepare)
 	sc.addWhen(1, name+" natural first attack then configure retreat ability", 600, f.combat.observe, f.configure)
 	sc.addWhen(1, name+" natural incoming hit and RETREAT self-buff", 600, f.observe, f.cleanup)

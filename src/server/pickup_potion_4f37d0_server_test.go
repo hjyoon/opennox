@@ -70,7 +70,7 @@ func TestPickupPotion4F37D0NativeLayouts(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.ObjSubClass", unsafe.Offsetof(Object{}.ObjSubClass), wantSubClass},
 		{"Object.NetCode", unsafe.Offsetof(Object{}.NetCode), wantNetCode},
-		{"Object.Poison540", unsafe.Offsetof(Object{}.Poison540), wantPoison},
+		{"Object.PoisonLevel", unsafe.Offsetof(Object{}.PoisonLevel), wantPoison},
 		{"Object.HealthData", unsafe.Offsetof(Object{}.HealthData), wantHealth},
 		{"Object.UseData", unsafe.Offsetof(Object{}.UseData), wantUseData},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
@@ -128,10 +128,10 @@ func TestPickupPotionNative4F37D0UsesNativePointersFieldsAndClassScaling(t *test
 	update := &PlayerUpdateData{ManaCur: 3, ManaMax: 100, Player: player}
 	health := &HealthData{Cur: 4, Max: 100}
 	owner := &Object{
-		ObjClass:   object.ClassPlayer,
-		Poison540:  1,
-		HealthData: health,
-		UpdateData: unsafe.Pointer(update),
+		ObjClass:    object.ClassPlayer,
+		PoisonLevel: 1,
+		HealthData:  health,
+		UpdateData:  unsafe.Pointer(update),
 	}
 	use := &PotionUseData{Value: 5}
 	potion := &Object{ObjSubClass: object.SubClass(0x70)}

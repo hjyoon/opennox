@@ -183,29 +183,29 @@ func (s *Server) updateUnitsCCC() {
 		obj.ForceVec = types.Pointf{}
 
 		obj.Direction1 = obj.Direction2
-		if obj.Field541 > 4 {
-			obj.Field541 = 4
+		if obj.SlowStacks > 4 {
+			obj.SlowStacks = 4
 		}
-		obj.SpeedCur = (obj.SpeedBonus + obj.SpeedBase) * (1 - 0.2*float32(obj.Field541))
+		obj.SpeedCur = (obj.SpeedBonus + obj.SpeedBase) * (1 - 0.2*float32(obj.SlowStacks))
 		if obj.HasEnchant(server.ENCHANT_SLOWED) {
 			obj.SpeedCur *= 0.5
 		}
-		if obj.Field541 != 0 || obj.Poison540 != 0 {
-			if obj.Field542 > 0 {
-				obj.Field542--
-				if obj.Field542 == 0 {
-					if obj.Field541 != 0 {
-						obj.Field541--
+		if obj.SlowStacks != 0 || obj.PoisonLevel != 0 {
+			if obj.StatusTimer > 0 {
+				obj.StatusTimer--
+				if obj.StatusTimer == 0 {
+					if obj.SlowStacks != 0 {
+						obj.SlowStacks--
 					}
-					if obj.Poison540 != 0 && !obj.Flags().Has(object.FlagDead) {
+					if obj.PoisonLevel != 0 && !obj.Flags().Has(object.FlagDead) {
 						legacy.UpdatePoison_4EE8F0(obj, 1)
 					}
-					obj.Field542 = 1000
+					obj.StatusTimer = 1000
 				}
 			}
 		}
 		legacy.UpdateUnitBuffs_4FF620(obj)
-		if v31 := obj.Poison540; v31 != 0 {
+		if v31 := obj.PoisonLevel; v31 != 0 {
 			if h := obj.HealthData; h != nil && h.Max > 0 && h.Cur > 0 {
 				dmg := 1
 				if noxflags.HasGame(noxflags.GameModeQuest) {

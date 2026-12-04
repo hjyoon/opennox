@@ -131,7 +131,7 @@ func (f *e2eTrollCloudFixture) prepare() {
 	}
 	for _, victim := range f.victims {
 		if victim.unit.HealthData == nil || victim.unit.Damage == nil ||
-			victim.unit.Poison540 != 0 || victim.unit.SubClass().Has(0x200) ||
+			victim.unit.PoisonLevel != 0 || victim.unit.SubClass().Has(0x200) ||
 			!noxServer.S().IsEnemyTo(f.source, victim.unit) {
 			e2eError(fmt.Errorf("Troll cloud has no susceptible enemy: %s", victim.name))
 			return
@@ -245,7 +245,7 @@ func (f *e2eTrollCloudFixture) tick() {
 		f.expired = true
 		e2eLog.Printf("TROLL CLOUD EXPIRED: cloud=%p last-duration=%d age=%d configured=%d", f.cloud, f.previous, frame-f.created, f.expected)
 	}
-	if !e2eObjectInWorld(f.immune) || f.immune.Poison540 != 0 || f.immune.HealthData.Cur != f.immuneHP {
+	if !e2eObjectInWorld(f.immune) || f.immune.PoisonLevel != 0 || f.immune.HealthData.Cur != f.immuneHP {
 		e2eError(fmt.Errorf("SmallToxicCloud damaged the naturally poison-immune Troll"))
 		return
 	}
@@ -316,12 +316,12 @@ func (f *e2eTrollCloudFixture) observeVictim(victim *e2eTrollCloudVictim) {
 		e2eError(fmt.Errorf("Troll cloud target disappeared: %s", victim.name))
 		return
 	}
-	if victim.applied == 0 && unit.Poison540 != 0 {
+	if victim.applied == 0 && unit.PoisonLevel != 0 {
 		victim.applied = unit.HealthData.Field16
 		var ok bool
 		victim.firstTick, ok = e2ePoisonFirstTick(victim.applied, 1)
-		if !ok || unit.Poison540 != 1 || unit.HealthData.Cur != victim.hp {
-			e2eError(fmt.Errorf("SmallToxicCloud must apply dose 1 without instant HP damage: %s HP=%d/%d poison=%d", victim.name, unit.HealthData.Cur, victim.hp, unit.Poison540))
+		if !ok || unit.PoisonLevel != 1 || unit.HealthData.Cur != victim.hp {
+			e2eError(fmt.Errorf("SmallToxicCloud must apply dose 1 without instant HP damage: %s HP=%d/%d poison=%d", victim.name, unit.HealthData.Cur, victim.hp, unit.PoisonLevel))
 			return
 		}
 		e2eLog.Printf("TROLL CLOUD APPLIED: target=%s native=%p HP=%d unchanged dose=1 applied=%d first-DOT=%d", victim.name, unit, victim.hp, victim.applied, victim.firstTick)
@@ -349,7 +349,7 @@ func (f *e2eTrollCloudFixture) observeVictim(victim *e2eTrollCloudVictim) {
 			return
 		}
 		victim.client = true
-		e2eLog.Printf("TROLL CLOUD CLIENT DAMAGE: target=%s drawable=%p HP=%d->%d poison=%d", victim.name, dr, victim.hp, unit.HealthData.Cur, unit.Poison540)
+		e2eLog.Printf("TROLL CLOUD CLIENT DAMAGE: target=%s drawable=%p HP=%d->%d poison=%d", victim.name, dr, victim.hp, unit.HealthData.Cur, unit.PoisonLevel)
 	}
 }
 
@@ -365,7 +365,7 @@ func (f *e2eTrollCloudFixture) finish() {
 			return
 		}
 		noxServer.Server.RemovePoison4EE9D0(victim.unit)
-		if victim.unit.Poison540 != 0 || victim.unit.HealthData.Field16 != 0 {
+		if victim.unit.PoisonLevel != 0 || victim.unit.HealthData.Field16 != 0 {
 			e2eError(fmt.Errorf("Troll cloud cleanup did not use the ordinary cure service"))
 			return
 		}

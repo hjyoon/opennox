@@ -94,8 +94,8 @@ func playerMakeDefItemsNative4EF7D0(
 		storeQuestWarpGate: func(update *PlayerUpdateData, value *Object) {
 			update.QuestWarpGate = value
 		},
-		storeUnitField541: func(unit *Object, value uint8) {
-			unit.Field541 = value
+		storeSlowStacks: func(unit *Object, value uint8) {
+			unit.SlowStacks = value
 		},
 		storeUpdateField21: func(update *PlayerUpdateData, value uint32) {
 			update.Field21 = value

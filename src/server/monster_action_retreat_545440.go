@@ -46,7 +46,7 @@ func monsterSearchEdibleCandidate544A40(candidate, unit *Object, state *MonsterE
 		return
 	}
 	food := candidate.ObjSubClass.AsFood()
-	if food.Has(object.FoodJug) || food.Has(object.FoodMushroom) && unit.Poison540 == 0 {
+	if food.Has(object.FoodJug) || food.Has(object.FoodMushroom) && unit.PoisonLevel == 0 {
 		return
 	}
 	food = candidate.ObjSubClass.AsFood()

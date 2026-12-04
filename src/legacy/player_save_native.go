@@ -316,13 +316,13 @@ func playerStatusWriteNative41AA30(cf *cryptfile.CryptFile, unit *server.Object,
 			return err
 		}
 	}
-	if err := cf.WriteU8(unit.Poison540); err != nil {
+	if err := cf.WriteU8(unit.PoisonLevel); err != nil {
 		return err
 	}
-	if err := cf.WriteU8(unit.Field541); err != nil {
+	if err := cf.WriteU8(unit.SlowStacks); err != nil {
 		return err
 	}
-	if err := cf.WriteU16(unit.Field542); err != nil {
+	if err := cf.WriteU16(unit.StatusTimer); err != nil {
 		return err
 	}
 	if err := cf.WriteU32(math.Float32bits(unit.Experience)); err != nil {
@@ -407,11 +407,11 @@ func playerStatusReadNative41AA30(cf *cryptfile.CryptFile, unit *server.Object, 
 		return err
 	}
 	h.setPoison(unit, poison)
-	if err := playerAttribReadExact41A590(cf, unsafe.Slice(&unit.Field541, 1)); err != nil {
+	if err := playerAttribReadExact41A590(cf, unsafe.Slice(&unit.SlowStacks, 1)); err != nil {
 		return err
 	}
-	field542 := unsafe.Slice((*byte)(unsafe.Pointer(&unit.Field542)), 2)
-	if err := playerAttribReadExact41A590(cf, field542); err != nil {
+	statusTimerBytes := unsafe.Slice((*byte)(unsafe.Pointer(&unit.StatusTimer)), 2)
+	if err := playerAttribReadExact41A590(cf, statusTimerBytes); err != nil {
 		return err
 	}
 	experience := unsafe.Slice((*byte)(unsafe.Pointer(&unit.Experience)), 4)

@@ -1,17 +1,17 @@
 package server
 
 type manaDrainCollideHooks4E9490[O, U, D comparable] struct {
-	classLow         func(O) uint8
-	loadUpdateData   func(O) U
-	loadManaCurrent  func(U) uint16
-	loadCollideData  func(O) D
-	loadAmount       func(D) uint8
-	subtractMana     func(O, uint8)
-	loadSharedTimer  func(O) int16
-	loadFrame        func() uint32
-	loadFPS          func() uint32
-	audio            func(O)
-	storeSharedTimer func(O, uint16)
+	classLow                 func(O) uint8
+	loadUpdateData           func(O) U
+	loadManaCurrent          func(U) uint16
+	loadCollideData          func(O) D
+	loadAmount               func(D) uint8
+	subtractMana             func(O, uint8)
+	loadLastDrainSoundFrame  func(O) int16
+	loadFrame                func() uint32
+	loadFPS                  func() uint32
+	audio                    func(O)
+	storeLastDrainSoundFrame func(O, uint16)
 }
 
 // manaDrainCollide4E9490 preserves GAME.EXE 004E9490. The target gates run
@@ -41,12 +41,12 @@ func manaDrainCollide4E9490[O, U, D comparable, C any](
 	data := hooks.loadCollideData(source)
 	amount := hooks.loadAmount(data)
 	hooks.subtractMana(target, amount)
-	last := hooks.loadSharedTimer(source)
+	lastSoundFrame := hooks.loadLastDrainSoundFrame(source)
 	frame := hooks.loadFrame()
 	fps := hooks.loadFPS()
-	if frame-uint32(int32(last)) <= fps>>1 {
+	if frame-uint32(int32(lastSoundFrame)) <= fps>>1 {
 		return
 	}
 	hooks.audio(source)
-	hooks.storeSharedTimer(source, uint16(hooks.loadFrame()))
+	hooks.storeLastDrainSoundFrame(source, uint16(hooks.loadFrame()))
 }

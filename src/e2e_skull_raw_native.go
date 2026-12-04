@@ -44,7 +44,7 @@ func init() {
 				return true
 			}
 			host = noxServer.Players.HostUnit()
-			if host.HealthData == nil || host.HealthData.Cur == 0 || host.Poison540 != 0 || noxServer.TickRate() != 30 || noxServer.Balance.Float("ArrowTrapDamage") != 25 {
+			if host.HealthData == nil || host.HealthData.Cur == 0 || host.PoisonLevel != 0 || noxServer.TickRate() != 30 || noxServer.Balance.Float("ArrowTrapDamage") != 25 {
 				fail("living clean host and original damage25/FPS30 required")
 				return true
 			}
@@ -204,7 +204,7 @@ func init() {
 				}
 			})
 		case "finish":
-			if !active || !returned || !visible || len(projectileSeen) != 2 || !controlVisible || len(entries) != 5 || sounds != 2 || controls != 1 || host.HealthData.Cur != hp || host.Poison540 != 0 {
+			if !active || !returned || !visible || len(projectileSeen) != 2 || !controlVisible || len(entries) != 5 || sounds != 2 || controls != 1 || host.HealthData.Cur != hp || host.PoisonLevel != 0 {
 				fail(fmt.Sprintf("incomplete entries=%d visible=%v sounds=%d controls=%d", len(entries), visible, sounds, controls))
 				return true
 			}

@@ -740,7 +740,7 @@ func TestMonsterMainNative547210InjuredMonsterConsumesNeededFood(t *testing.T) {
 			unit := passiveMonsterTestObject547210(t)
 			unit.NetCode = 16
 			unit.HealthData = &HealthData{Cur: 50, Field2: 100, Max: 100}
-			unit.Poison540 = tc.poison
+			unit.PoisonLevel = tc.poison
 			update := unit.UpdateDataMonster()
 			update.AIStackInd = 0
 			update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_IDLE)}

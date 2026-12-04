@@ -73,7 +73,7 @@ func inventoryPutNative4F3070(
 			return owner.CarryCapacity
 		},
 		storePlayerOverweight: func(player *Player, value uint32) {
-			player.Field3656 = value
+			player.InventoryOverweight = value
 		},
 		audioEvent: deps.audioEvent,
 	})

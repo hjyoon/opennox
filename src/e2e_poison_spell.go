@@ -63,7 +63,7 @@ type e2ePoisonFixture struct {
 func (f *e2ePoisonFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
 	if f.host == nil || f.host.HealthData == nil || f.host.HealthData.Cur <= 1 ||
-		f.host.Poison540 != 0 || f.host.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoUpdate) {
+		f.host.PoisonLevel != 0 || f.host.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoUpdate) {
 		e2eError(fmt.Errorf("Poison requires a live, unpoisoned host"))
 		return
 	}
@@ -142,7 +142,7 @@ func (f *e2ePoisonFixture) prepare() {
 }
 
 func (f *e2ePoisonFixture) beginCast() {
-	if !e2eObjectInWorld(f.target) || !e2eObjectInWorld(f.caster) || f.target.Poison540 != 0 ||
+	if !e2eObjectInWorld(f.target) || !e2eObjectInWorld(f.caster) || f.target.PoisonLevel != 0 ||
 		f.target.HasEnchant(server.ENCHANT_INVULNERABLE) || !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, 0) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target))) == nil {
 		e2eError(fmt.Errorf("Poison target placement/protection/client publication did not settle"))
@@ -200,21 +200,21 @@ func (f *e2ePoisonFixture) observeEffect() {
 	f.firstTick, ok = e2ePoisonFirstTick(f.applied, f.power)
 	// Events queued outside the audio loop may be replayed on the next frame;
 	// the real timer can already have received that frame's single decrement.
-	if f.effectSeen || !ok || f.target.Poison540 != f.power || f.target.HealthData.Cur != f.health ||
+	if f.effectSeen || !ok || f.target.PoisonLevel != f.power || f.target.HealthData.Cur != f.health ||
 		f.applied-f.frame > 150 || noxServer.Frame()-f.applied > 1 ||
-		f.target.Field542 < 999 || f.target.Field542 > 1000 {
-		e2eError(fmt.Errorf("Poison application mismatch: power=%d/%d HP=%d/%d applied=%d frame=%d timer=%d", f.target.Poison540, f.power, f.target.HealthData.Cur, f.health, f.applied, noxServer.Frame(), f.target.Field542))
+		f.target.StatusTimer < 999 || f.target.StatusTimer > 1000 {
+		e2eError(fmt.Errorf("Poison application mismatch: power=%d/%d HP=%d/%d applied=%d frame=%d timer=%d", f.target.PoisonLevel, f.power, f.target.HealthData.Cur, f.health, f.applied, noxServer.Frame(), f.target.StatusTimer))
 		return
 	}
 	f.effectSeen = true
-	e2eLog.Printf("POISON APPLIED: direction=%s dose=%d HP=%d unchanged applied=%d first-DOT=%d timer=%d", f.direction, f.power, f.health, f.applied, f.firstTick, f.target.Field542)
+	e2eLog.Printf("POISON APPLIED: direction=%s dose=%d HP=%d unchanged applied=%d first-DOT=%d timer=%d", f.direction, f.power, f.health, f.applied, f.firstTick, f.target.StatusTimer)
 }
 
 func (f *e2ePoisonFixture) observeDOT() {
 	if !f.active || !f.effectSeen || f.hitSeen {
 		return
 	}
-	if !e2eObjectInWorld(f.target) || f.target.HealthData.Cur == 0 || f.target.Poison540 != f.power {
+	if !e2eObjectInWorld(f.target) || f.target.HealthData.Cur == 0 || f.target.PoisonLevel != f.power {
 		e2eError(fmt.Errorf("Poison target disappeared or lost its live state"))
 		return
 	}
@@ -248,7 +248,7 @@ func (f *e2ePoisonFixture) complete() bool {
 		f.fromNPC && (!f.naturalSeen || f.npc.MonsterActionIsScheduled(ai.ACTION_CAST_SPELL_ON_OBJECT)) {
 		return false
 	}
-	if !e2eObjectInWorld(f.target) || f.target.HealthData.Cur != f.health-1 || f.target.Poison540 != f.power {
+	if !e2eObjectInWorld(f.target) || f.target.HealthData.Cur != f.health-1 || f.target.PoisonLevel != f.power {
 		e2eError(fmt.Errorf("Poison target changed after its verified first DOT"))
 		return true
 	}
@@ -299,7 +299,7 @@ func (sc *e2eScenario) CheckPoisonSpell(level int, direction, name string) {
 	sc.addWhen(1, name+" actual DOT and client replay", 300, f.complete, func() {
 		f.active = false
 		noxServer.Server.RemovePoison4EE9D0(f.target)
-		if f.target.Poison540 != 0 || f.target.HealthData.Field16 != 0 {
+		if f.target.PoisonLevel != 0 || f.target.HealthData.Field16 != 0 {
 			e2eError(fmt.Errorf("Poison cleanup did not use the normal cure service"))
 			return
 		}

@@ -47,7 +47,7 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 	sc.addWhen(0, name+" prepare ordinary NPC weapon", 1200, func() bool {
 		idleInput.observe(noxServer.Frame(), noxClient.Inp.GetMousePos(), e2eQueueInput)
 		host := noxServer.Players.HostUnit()
-		return nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil && host != nil && host.Buffs == 0 && host.Poison540 == 0
+		return nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil && host != nil && host.Buffs == 0 && host.PoisonLevel == 0
 	}, func() {
 		f.prepare()
 		if item != "LongSword" {

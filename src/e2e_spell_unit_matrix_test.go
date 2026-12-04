@@ -243,7 +243,7 @@ func TestE2ESpellUnitMatrixObservesRealResults(t *testing.T) {
 						continue
 					}
 					switch selector.Sel.Name {
-					case "Target", "Buffs", "Poison540", "Field542", "Field547", "Field546", "Field75", "Field76", "DamageSource", "Field131", "DamageType", "DamageFrame", "Damage", "Collide", "Cur":
+					case "Target", "Buffs", "PoisonLevel", "StatusTimer", "Field547", "Field546", "Field75", "Field76", "DamageSource", "Field131", "DamageType", "DamageFrame", "Damage", "Collide", "Cur":
 						t.Errorf("matrix writes a live result/callback: %s.%s", fn.Name.Name, selector.Sel.Name)
 					}
 				}

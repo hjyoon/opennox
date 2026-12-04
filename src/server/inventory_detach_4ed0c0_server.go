@@ -104,7 +104,7 @@ func detachInventoryNative4ED0C0(
 			return owner.CarryCapacity
 		},
 		storePlayerOverweight: func(player *Player, value uint32) {
-			player.Field3656 = value
+			player.InventoryOverweight = value
 		},
 	})
 }

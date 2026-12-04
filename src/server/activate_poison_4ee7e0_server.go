@@ -39,7 +39,7 @@ func activatePoisonNative4EE7E0(
 			return unit
 		},
 		loadCurrent: func(unit *Object) uint8 {
-			return unit.Poison540
+			return unit.PoisonLevel
 		},
 		loadFlagsLow: func(unit *Object) uint8 {
 			return uint8(unit.ObjFlags)

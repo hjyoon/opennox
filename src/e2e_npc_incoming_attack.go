@@ -47,7 +47,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 	sc.addWhen(0, name+" prepare player-owned NPC and untouched enemy", 1200, func() bool {
 		idleInput.observe(noxServer.Frame(), noxClient.Inp.GetMousePos(), e2eQueueInput)
 		u := noxServer.Players.HostUnit()
-		return nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil && u != nil && u.Buffs == 0 && u.Poison540 == 0
+		return nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil && u != nil && u.Buffs == 0 && u.PoisonLevel == 0
 	}, func() {
 		host = noxServer.Players.HostUnit()
 		original, hostHP, hostMax = host.PosVec, host.HealthData.Cur, host.HealthData.Max

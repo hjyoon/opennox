@@ -31,7 +31,7 @@ func TestInventoryPut4F3070NativeLayout(t *testing.T) {
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), 276},
 		{"Player.size", unsafe.Sizeof(Player{}), 4828},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), 2064},
-		{"Player.Field3656", unsafe.Offsetof(Player{}.Field3656), 3656},
+		{"Player.InventoryOverweight", unsafe.Offsetof(Player{}.InventoryOverweight), 3656},
 		{"Player.Prot4632", unsafe.Offsetof(Player{}.Prot4632), 4632},
 	}
 	checks64 := []struct {
@@ -54,7 +54,7 @@ func TestInventoryPut4F3070NativeLayout(t *testing.T) {
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), 336},
 		{"Player.size", unsafe.Sizeof(Player{}), 6160},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), 2068},
-		{"Player.Field3656", unsafe.Offsetof(Player{}.Field3656), 4952},
+		{"Player.InventoryOverweight", unsafe.Offsetof(Player{}.InventoryOverweight), 4952},
 		{"Player.Prot4632", unsafe.Offsetof(Player{}.Prot4632), 5936},
 	}
 	checks := checks64
@@ -141,8 +141,8 @@ func TestInventoryPutNative4F3070PreservesPointersAndLiveState(t *testing.T) {
 	if item.InvHolder != owner || item.ObjOwner != owner {
 		t.Fatalf("holder/owner = %p/%p, want %p", item.InvHolder, item.ObjOwner, owner)
 	}
-	if initialPlayer.Field3656 != 1 || replacementPlayer.Field3656 != 0 {
-		t.Fatalf("cached/replacement overweight = %d/%d, want 1/0", initialPlayer.Field3656, replacementPlayer.Field3656)
+	if initialPlayer.InventoryOverweight != 1 || replacementPlayer.InventoryOverweight != 0 {
+		t.Fatalf("cached/replacement overweight = %d/%d, want 1/0", initialPlayer.InventoryOverweight, replacementPlayer.InventoryOverweight)
 	}
 	runtime.KeepAlive(update)
 }

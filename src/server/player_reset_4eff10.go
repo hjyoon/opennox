@@ -28,7 +28,7 @@ type playerResetHooks4EFF10[O, U, P comparable] struct {
 	storeTrapCountLow     func(U, uint8)
 	setHealthMaximum      func(O)
 	loadObjectFlags       func(O) uint32
-	storeObjectField541   func(O, uint8)
+	storeSlowStacks       func(O, uint8)
 	storeObjectFlags      func(O, uint32)
 	setPlayerState        func(O, PlayerState)
 	clearBuffs            func(O)
@@ -84,7 +84,7 @@ func playerReset4EFF10[O, U, P comparable](
 	h.setHealthMaximum(unit)
 
 	flags := h.loadObjectFlags(unit)
-	h.storeObjectField541(unit, 0)
+	h.storeSlowStacks(unit, 0)
 	h.storeObjectFlags(unit, flags&playerResetObjectFlagMask4EFF10)
 	h.setPlayerState(unit, playerResetState4EFF10)
 	h.clearBuffs(unit)

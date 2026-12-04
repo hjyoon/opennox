@@ -86,8 +86,8 @@ func TestPlayerReadValues4EEDC0NativeLayout(t *testing.T) {
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
 		{"Player.StatsReportPending", unsafe.Offsetof(Player{}.StatsReportPending), wantInfo - 1},
 		{"Player.info", unsafe.Offsetof(Player{}.info), wantInfo},
-		{"Player.field3652", unsafe.Offsetof(Player{}.field3652), wantCapacityWord},
-		{"Player.Field3656", unsafe.Offsetof(Player{}.Field3656), wantOverweight},
+		{"Player.carryCapacity", unsafe.Offsetof(Player{}.carryCapacity), wantCapacityWord},
+		{"Player.InventoryOverweight", unsafe.Offsetof(Player{}.InventoryOverweight), wantOverweight},
 		{"Player.Level", unsafe.Offsetof(Player{}.Level), wantLevel},
 		{"Player.ProtUnitHPMax", unsafe.Offsetof(Player{}.ProtUnitHPMax), wantHPToken},
 		{"Player.ProtUnitManaMax", unsafe.Offsetof(Player{}.ProtUnitManaMax), wantManaToken},
@@ -116,7 +116,7 @@ func TestPlayerReadValuesNative4EEDC0BindsNativeState(t *testing.T) {
 
 	player := &Player{
 		Level:               5,
-		field3652:           0xabcd0000,
+		carryCapacity:       0xabcd0000,
 		ProtPlayerField2239: 0x11111111,
 		ProtPlayerField2235: 0x22222222,
 		ProtUnitManaMax:     0x33333333,
@@ -182,8 +182,8 @@ func TestPlayerReadValuesNative4EEDC0BindsNativeState(t *testing.T) {
 	if math.Float32bits(unit.SpeedBase) != math.Float32bits(playerReadValuesScaleSpeedExtended4EEDC0(440)) || math.Float32bits(unit.Mass) != uint32(0x41bfffff) {
 		t.Fatalf("speed base/mass bits = %#x/%#x", math.Float32bits(unit.SpeedBase), math.Float32bits(unit.Mass))
 	}
-	if player.field3652 != 0xabcd0985 || unit.CarryCapacity != 2437 || player.Field3656 != 0 {
-		t.Fatalf("capacity backing/carry/overweight = %#x/%d/%d", player.field3652, unit.CarryCapacity, player.Field3656)
+	if player.carryCapacity != 0xabcd0985 || unit.CarryCapacity != 2437 || player.InventoryOverweight != 0 {
+		t.Fatalf("capacity backing/carry/overweight = %#x/%d/%d", player.carryCapacity, unit.CarryCapacity, player.InventoryOverweight)
 	}
 	if got := *playerReadValuesInitializedPtr4EEDC0(player); got != 1 {
 		t.Fatalf("initialized byte = %d, want 1", got)

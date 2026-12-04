@@ -80,7 +80,7 @@ type e2eSpellUnitMatrixRay struct {
 
 func (f *e2eSpellUnitMatrixFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
-	if f.host == nil || f.host.HealthData == nil || f.host.ControllingPlayer() == nil || f.host.Buffs != 0 || f.host.Poison540 != 0 {
+	if f.host == nil || f.host.HealthData == nil || f.host.ControllingPlayer() == nil || f.host.Buffs != 0 || f.host.PoisonLevel != 0 {
 		e2eError(fmt.Errorf("spell matrix requires a live unenchanted host"))
 		return
 	}
@@ -113,7 +113,7 @@ func (f *e2eSpellUnitMatrixFixture) prepare() {
 		return
 	}
 	for _, u := range []*server.Object{f.caster, f.target} {
-		if !e2eObjectInWorld(u) || u.HealthData == nil || u.UpdateData == nil || u.Buffs != 0 || u.Poison540 != 0 || u.Damage == nil || u.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoUpdate|object.FlagNoCollide) {
+		if !e2eObjectInWorld(u) || u.HealthData == nil || u.UpdateData == nil || u.Buffs != 0 || u.PoisonLevel != 0 || u.Damage == nil || u.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoUpdate|object.FlagNoCollide) {
 			e2eError(fmt.Errorf("spell matrix stock unit is not ready: %s/%s unit=%p", f.from, f.to, u))
 			return
 		}
@@ -271,10 +271,10 @@ func (f *e2eSpellUnitMatrixFixture) observeControls() {
 	if !active {
 		return
 	}
-	if f.caster.HealthData.Cur != f.casterHP || f.caster.Buffs != 0 || f.caster.Poison540 != 0 ||
-		f.host != f.target && (f.host.HealthData.Cur != f.spectatorHP || f.host.Buffs != 0 || f.host.Poison540 != 0) {
+	if f.caster.HealthData.Cur != f.casterHP || f.caster.Buffs != 0 || f.caster.PoisonLevel != 0 ||
+		f.host != f.target && (f.host.HealthData.Cur != f.spectatorHP || f.host.Buffs != 0 || f.host.PoisonLevel != 0) {
 		e2eError(fmt.Errorf("spell matrix affected its caster/spectator: %s/%s->%s caster HP=%d/%d buffs=%x poison=%d; host HP=%d/%d buffs=%x poison=%d caster damage=%d source=%p frame=%d pos=%v targetPos=%v", f.kind, f.from, f.to,
-			f.caster.HealthData.Cur, f.casterHP, f.caster.Buffs, f.caster.Poison540, f.host.HealthData.Cur, f.spectatorHP, f.host.Buffs, f.host.Poison540,
+			f.caster.HealthData.Cur, f.casterHP, f.caster.Buffs, f.caster.PoisonLevel, f.host.HealthData.Cur, f.spectatorHP, f.host.Buffs, f.host.PoisonLevel,
 			f.caster.DamageType, f.caster.DamageSource, f.caster.DamageFrame, f.caster.PosVec, f.target.PosVec))
 	}
 }
@@ -438,10 +438,10 @@ func (f *e2eSpellUnitMatrixFixture) completeDeathRay() bool {
 	}
 	marker, kind, carry := e2eSpellUnitMatrixMarker(f.target)
 	wantHP := e2eSpellUnitMatrixRayHealth(p.health, f.target.HealthData.Max, uint16(p.damage), p.frame, noxServer.Frame(), noxServer.TickRate(), f.target.Class().Has(object.ClassMonster))
-	if f.target.HealthData.Cur != wantHP || f.target.Buffs != 0 || f.target.Poison540 != 0 ||
+	if f.target.HealthData.Cur != wantHP || f.target.Buffs != 0 || f.target.PoisonLevel != 0 ||
 		f.target.DamageSource != f.caster || f.target.DamageType != uint32(object.DamageZapRay) || f.target.DamageFrame != p.frame ||
 		marker != 2 || kind != uint32(object.DamageZapRay) || carry != p.carry {
-		e2eError(fmt.Errorf("spell matrix Death Ray target changed after its verified hit: HP=%d/%d buffs=%x poison=%d type=%d source=%p/%p damage-frame=%d/%d current-frame=%d", f.target.HealthData.Cur, wantHP, f.target.Buffs, f.target.Poison540, f.target.DamageType, f.target.DamageSource, f.caster, f.target.DamageFrame, p.frame, noxServer.Frame()))
+		e2eError(fmt.Errorf("spell matrix Death Ray target changed after its verified hit: HP=%d/%d buffs=%x poison=%d type=%d source=%p/%p damage-frame=%d/%d current-frame=%d", f.target.HealthData.Cur, wantHP, f.target.Buffs, f.target.PoisonLevel, f.target.DamageType, f.target.DamageSource, f.caster, f.target.DamageFrame, p.frame, noxServer.Frame()))
 		return true
 	}
 	if !p.clientHit {
@@ -606,7 +606,7 @@ func (f *e2eSpellUnitMatrixFixture) observePoisonHit() {
 	p := f.poison
 	if p.active && !p.effectSeen && (noxServer.Frame()-p.frame == 120 || noxServer.Frame()-p.frame == 240) {
 		live := p.magic != nil && e2eFistInWorld(p.magic, p.magicWire, p.magicScript)
-		e2eLog.Printf("SPELL MATRIX POISON WAIT: elapsed=%d magic-live=%t dose=%d/%d timer=%d HP=%d effect-audio=%d", noxServer.Frame()-p.frame, live, p.target.Poison540, p.power, p.target.Field542, p.target.HealthData.Cur, p.effectAudio)
+		e2eLog.Printf("SPELL MATRIX POISON WAIT: elapsed=%d magic-live=%t dose=%d/%d timer=%d HP=%d effect-audio=%d", noxServer.Frame()-p.frame, live, p.target.PoisonLevel, p.power, p.target.StatusTimer, p.target.HealthData.Cur, p.effectAudio)
 		if live {
 			e2eLog.Printf("SPELL MATRIX POISON PROJECTILE WAIT: pos=%v velocity=%v target=%p flags=%x target-pos=%v target-flags=%x", p.magic.PosVec, p.magic.VelVec, p.magic.UpdateDataSpellProjectile().Target, uint32(p.magic.Flags()), p.target.PosVec, uint32(p.target.Flags()))
 		}
@@ -615,7 +615,7 @@ func (f *e2eSpellUnitMatrixFixture) observePoisonHit() {
 		return
 	}
 	marker, kind, _ := e2eSpellUnitMatrixMarker(p.target)
-	if p.target.HealthData.Cur != p.health-1 || p.target.Poison540 != p.power || p.target.DamageFrame != p.firstTick || p.target.HealthData.Field16 != p.applied ||
+	if p.target.HealthData.Cur != p.health-1 || p.target.PoisonLevel != p.power || p.target.DamageFrame != p.firstTick || p.target.HealthData.Field16 != p.applied ||
 		p.target.DamageSource != nil || p.target.DamageType != uint32(object.DamagePoison) || p.target.DamageOrigin != (types.Pointf{}) || marker != 2 || kind != uint32(object.DamagePoison) {
 		e2eError(fmt.Errorf("spell matrix Poison DOT mismatch: %s->%s HP=%d->%d frame=%d/%d marker=%d/%d", f.from, f.to, p.health, p.target.HealthData.Cur, p.target.DamageFrame, p.firstTick, marker, kind))
 		return
@@ -807,7 +807,7 @@ func (f *e2eSpellUnitMatrixFixture) completePoison() bool {
 	if !p.hitSeen || p.castAudio != 1 || p.effectAudio != 1 || p.magic == nil || e2eFistInWorld(p.magic, p.magicWire, p.magicScript) || noxClient.Objs.ByNetCode(uint16(p.magicWire)) != nil {
 		return false
 	}
-	if f.target.HealthData.Cur != p.health-1 || f.target.Poison540 != p.power {
+	if f.target.HealthData.Cur != p.health-1 || f.target.PoisonLevel != p.power {
 		e2eError(fmt.Errorf("spell matrix Poison lost its verified first DOT"))
 		return true
 	}
@@ -869,7 +869,7 @@ func (f *e2eSpellUnitMatrixFixture) cleanup() {
 		f.poison.active = false
 		// Ordinary cure is cleanup only, after real application/DOT/client HP.
 		noxServer.Server.RemovePoison4EE9D0(f.target)
-		if f.target.Poison540 != 0 || f.target.HealthData.Field16 != 0 {
+		if f.target.PoisonLevel != 0 || f.target.HealthData.Field16 != 0 {
 			e2eError(fmt.Errorf("spell matrix ordinary poison cure failed"))
 			return
 		}
@@ -902,7 +902,7 @@ func (sc *e2eScenario) CheckSpellUnitMatrix(kind, name string) {
 		label := name + " " + f.from + "->" + f.to
 		sc.addWhen(0, label+" prepare", 1200, func() bool {
 			u := noxServer.Players.HostUnit()
-			return u != nil && u.Buffs == 0 && u.Poison540 == 0 && nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil
+			return u != nil && u.Buffs == 0 && u.PoisonLevel == 0 && nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil
 		}, f.prepare)
 		sc.Wait(12, label+" publish original units")
 		sc.add(0, label+" normal script cast", f.beginCast)

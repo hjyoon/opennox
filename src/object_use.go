@@ -110,7 +110,7 @@ func nox_xxx_useMushroom_53ECE0(obj, item *server.Object) bool {
 	s := noxServer
 	return useMushroom53ECE0(obj, item, mushroomUseHooks53ECE0[*server.Object, *server.Object]{
 		loadPoison: func(owner *server.Object) uint8 {
-			return owner.Poison540
+			return owner.PoisonLevel
 		},
 		removePoison: func(owner *server.Object) {
 			legacy.Nox_xxx_removePoison_4EE9D0(owner)
@@ -209,7 +209,7 @@ func nox_xxx_usePotion_53EF70(obj, potion *server.Object) bool {
 		obj.Class().Has(object.ClassPlayer),
 		curePoisonPotionHooks53EF70[*server.Object]{
 			loadPoison: func(owner *server.Object) uint8 {
-				return owner.Poison540
+				return owner.PoisonLevel
 			},
 			removePoison: func(owner *server.Object) {
 				legacy.Nox_xxx_removePoison_4EE9D0(owner)

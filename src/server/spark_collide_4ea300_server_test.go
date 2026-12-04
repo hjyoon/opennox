@@ -40,8 +40,8 @@ func TestSparkCollide4EA300NativeLayout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantSize},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
-		{"Object.Field541", unsafe.Offsetof(Object{}.Field541), wantSlowCount},
-		{"Object.Field542", unsafe.Offsetof(Object{}.Field542), wantSlowTimer},
+		{"Object.SlowStacks", unsafe.Offsetof(Object{}.SlowStacks), wantSlowCount},
+		{"Object.StatusTimer", unsafe.Offsetof(Object{}.StatusTimer), wantSlowTimer},
 		{"Object.CollideData", unsafe.Offsetof(Object{}.CollideData), wantCollideData},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdateData},
 		{"SparkUpdateData size", unsafe.Sizeof(SparkUpdateData{}), 16},
@@ -57,7 +57,7 @@ func TestSparkCollide4EA300NativeLayout(t *testing.T) {
 func TestSparkCollideNative4EA300WebbingUsesLiveFieldsAfterCallbacks(t *testing.T) {
 	update := &SparkUpdateData{Kind: sparkCollideWebbingKind4EA300}
 	source := &Object{UpdateData: unsafe.Pointer(update)}
-	target := &Object{Field541: 1}
+	target := &Object{SlowStacks: 1}
 	events := make([]string, 0, 3)
 	deps := defaultSparkCollideNativeDeps4EA300()
 	deps.audio = func(id uint32, obj *Object) {
@@ -65,14 +65,14 @@ func TestSparkCollideNative4EA300WebbingUsesLiveFieldsAfterCallbacks(t *testing.
 		if id != 351 || obj != source {
 			t.Fatalf("audio = %d/%p", id, obj)
 		}
-		target.Field541 = 0x7f
+		target.SlowStacks = 0x7f
 	}
 	deps.delayedDelete = func(obj *Object) {
 		events = append(events, "delete")
 		if obj != source {
 			t.Fatalf("deleted = %p", obj)
 		}
-		target.Field541 = 0xff
+		target.SlowStacks = 0xff
 		target.ObjClass = object.ClassPlayer
 	}
 	deps.priorityMessage = func(obj *Object, message string) {
@@ -85,8 +85,8 @@ func TestSparkCollideNative4EA300WebbingUsesLiveFieldsAfterCallbacks(t *testing.
 	if !reflect.DeepEqual(events, []string{"audio", "delete", "message"}) {
 		t.Fatalf("events = %v", events)
 	}
-	if target.Field541 != 0 || target.Field542 != 1000 {
-		t.Fatalf("slow state = %d/%d", target.Field541, target.Field542)
+	if target.SlowStacks != 0 || target.StatusTimer != 1000 {
+		t.Fatalf("slow state = %d/%d", target.SlowStacks, target.StatusTimer)
 	}
 }
 

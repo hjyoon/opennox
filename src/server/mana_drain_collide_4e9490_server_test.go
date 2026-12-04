@@ -9,7 +9,7 @@ import (
 
 func TestManaDrainCollideNative4E9490(t *testing.T) {
 	data := &ManaDrainCollideData{Amount: 10, Reserved: [7]uint8{1, 2, 3, 4, 5, 6, 7}}
-	source := &Object{CollideData: unsafe.Pointer(data), Field542: 100}
+	source := &Object{CollideData: unsafe.Pointer(data), StatusTimer: 100}
 	player := &Player{ProtUnitManaCur: 0xfedcba98}
 	update := &PlayerUpdateData{ManaCur: 100, ManaPrev: 7, Player: player}
 	target := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
@@ -37,8 +37,8 @@ func TestManaDrainCollideNative4E9490(t *testing.T) {
 	if gotToken != player.ProtUnitManaCur || gotDelta != -10 {
 		t.Fatalf("protect = (%#x,%d)", gotToken, gotDelta)
 	}
-	if gotAudio != source || source.Field542 != 0x2345 {
-		t.Fatalf("audio/source frame = %p/%#x", gotAudio, source.Field542)
+	if gotAudio != source || source.StatusTimer != 0x2345 {
+		t.Fatalf("audio/source frame = %p/%#x", gotAudio, source.StatusTimer)
 	}
 	if data.Reserved != [7]uint8{1, 2, 3, 4, 5, 6, 7} {
 		t.Fatalf("reserved bytes changed: %v", data.Reserved)
@@ -80,8 +80,8 @@ func TestManaDrainCollideNative4E9490GodModeStillRunsThrottle(t *testing.T) {
 		},
 		audio: func(*Object) { audio++ },
 	})
-	if update.ManaCur != 15 || update.ManaPrev != 3 || audio != 1 || source.Field542 != 2 {
-		t.Fatalf("god-mode result: mana=%d/%d audio=%d frame=%d", update.ManaCur, update.ManaPrev, audio, source.Field542)
+	if update.ManaCur != 15 || update.ManaPrev != 3 || audio != 1 || source.StatusTimer != 2 {
+		t.Fatalf("god-mode result: mana=%d/%d audio=%d frame=%d", update.ManaCur, update.ManaPrev, audio, source.StatusTimer)
 	}
 }
 
@@ -103,7 +103,7 @@ func TestManaDrainCollide4E9490Layouts(t *testing.T) {
 		{"ManaDrainCollideData.Amount", unsafe.Offsetof(ManaDrainCollideData{}.Amount), 0},
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
-		{"Object.Field542", unsafe.Offsetof(Object{}.Field542), wantTimer},
+		{"Object.StatusTimer", unsafe.Offsetof(Object{}.StatusTimer), wantTimer},
 		{"Object.CollideData", unsafe.Offsetof(Object{}.CollideData), wantCollideData},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},

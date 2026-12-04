@@ -53,16 +53,16 @@ func sparkCollideNative4EA300(
 		audio:         deps.audio,
 		delayedDelete: deps.delayedDelete,
 		loadSlowCount: func(obj *Object) uint8 {
-			return obj.Field541
+			return obj.SlowStacks
 		},
 		loadClassLow: func(obj *Object) uint8 {
 			return uint8(obj.ObjClass)
 		},
 		storeSlowCount: func(obj *Object, count uint8) {
-			obj.Field541 = count
+			obj.SlowStacks = count
 		},
 		storeSlowTimer: func(obj *Object, timer uint16) {
-			obj.Field542 = timer
+			obj.StatusTimer = timer
 		},
 		priorityMessage: deps.priorityMessage,
 	})

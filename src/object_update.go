@@ -118,7 +118,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 		if legacy.PlayerCanMove_4F9BC0(u) == 0 {
 			return a1, v68, true
 		}
-		if pl.Field3656 != 0 {
+		if pl.InventoryOverweight != 0 {
 			if pl.Info().IsFemale() {
 				s.Audio.EventObj(sound.SoundHumanFemaleExertionHeavy, u, 0, 0)
 			} else {
@@ -547,7 +547,7 @@ func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
 				break
 			}
 			s.Spells.Dur.SpellDurationCancelSelected4FEE90(u)
-			if pl.Field3656 != 0 {
+			if pl.InventoryOverweight != 0 {
 				if pl.Info().IsFemale() {
 					s.Audio.EventObj(sound.SoundHumanFemaleExertionHeavy, u, 0, 0)
 				} else {

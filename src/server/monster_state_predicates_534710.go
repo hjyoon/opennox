@@ -33,5 +33,5 @@ func UnitInjured5347C0(unit *Object) bool {
 
 func UnitPoisoned5347F0(unit *Object) bool {
 	// The old public name says isNotPoisoned; GAME.EXE tests nonzero.
-	return unit != nil && unit.Poison540 != 0
+	return unit != nil && unit.PoisonLevel != 0
 }

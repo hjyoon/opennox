@@ -81,7 +81,7 @@ type e2eAIRetreatFoodFixture struct {
 
 func (f *e2eAIRetreatFoodFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
-	if f.host == nil || f.host.HealthData == nil || f.host.Buffs != 0 || f.host.Poison540 != 0 ||
+	if f.host == nil || f.host.HealthData == nil || f.host.Buffs != 0 || f.host.PoisonLevel != 0 ||
 		noxflags.HasGame(noxflags.GameModeCoop|noxflags.GameModeQuest) {
 		e2eError(fmt.Errorf("RETREAT food needs an unenchanted regular-game host"))
 		return
@@ -255,7 +255,7 @@ func (sc *e2eScenario) CheckAIRetreatFood(mode, name string) {
 	f := &e2eAIRetreatFoodFixture{mode: mode, kind: kind, item: item, descending: descending}
 	sc.addWhen(0, name+" prepare distant food and ordinary script injury", 1200, func() bool {
 		unit := noxServer.Players.HostUnit()
-		return nox_client_isConnected() && unit != nil && noxClient.ClientPlayerUnit() != nil && unit.Buffs == 0 && unit.Poison540 == 0
+		return nox_client_isConnected() && unit != nil && noxClient.ClientPlayerUnit() != nil && unit.Buffs == 0 && unit.PoisonLevel == 0
 	}, f.prepare)
 	sc.addWhen(1, name+" verify tracked food arrival and natural regeneration", 600, f.observe, f.cleanup)
 	sc.Wait(12, name+" finalize ordinary unit deletion")

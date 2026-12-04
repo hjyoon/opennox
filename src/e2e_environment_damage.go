@@ -30,7 +30,7 @@ type e2eEnvironmentFixture struct {
 
 func (f *e2eEnvironmentFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
-	if f.host == nil || f.host.HealthData == nil || f.host.UpdateData == nil || f.host.Buffs != 0 || f.host.Poison540 != 0 {
+	if f.host == nil || f.host.HealthData == nil || f.host.UpdateData == nil || f.host.Buffs != 0 || f.host.PoisonLevel != 0 {
 		e2eError(fmt.Errorf("environment fixture requires a live unenchanted host"))
 		return
 	}
@@ -314,7 +314,7 @@ func (sc *e2eScenario) CheckEnvironmentDamage(kind, name string) {
 		label := name + " " + victim
 		sc.addWhen(0, label+" prepare original hazard/victim", 1200, func() bool {
 			u := noxServer.Players.HostUnit()
-			return nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil && u != nil && u.Buffs == 0 && u.Poison540 == 0
+			return nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil && u != nil && u.Buffs == 0 && u.PoisonLevel == 0
 		}, f.prepare)
 		sc.Wait(6, label+" safe baseline/publication")
 		sc.add(0, label+" ordinary contact", f.startContact)

@@ -105,7 +105,7 @@ func reportInventoryDequip4D8590(recipient int32, item *server.Object) int32 {
 func reportNPCEquipment4D93A0(recipient int32, unit *server.Object) uintptr {
 	payload := [21]byte{byte(netmsg.MSG_REPORT_NPC)}
 	code := uint16(unit.NetCode)
-	if unit.Poison540 != 0 {
+	if unit.PoisonLevel != 0 {
 		code |= 0x8000
 	}
 	binary.LittleEndian.PutUint16(payload[1:], code)

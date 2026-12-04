@@ -126,10 +126,10 @@ func playerReadValuesNative4EEDC0(
 		},
 		floatToInt64Trunc: playerReadValuesTruncInt64_4EEDC0,
 		storeCapacityWord: func(player *Player, value uint16) {
-			player.field3652 = player.field3652&0xffff0000 | uint32(value)
+			player.carryCapacity = player.carryCapacity&0xffff0000 | uint32(value)
 		},
 		loadCapacityWord: func(player *Player) uint16 {
-			return uint16(player.field3652)
+			return uint16(player.carryCapacity)
 		},
 		storeCarry: func(obj *Object, value uint16) {
 			obj.CarryCapacity = value
@@ -161,7 +161,7 @@ func playerReadValuesNative4EEDC0(
 			return obj.CarryCapacity
 		},
 		storeOverweight: func(player *Player, value uint32) {
-			player.Field3656 = value
+			player.InventoryOverweight = value
 		},
 		loadNameToken: func(player *Player) uint32 {
 			return player.ProtPlayerOrigName

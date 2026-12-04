@@ -16,7 +16,7 @@ func defaultActivatePoisonNativeDeps4EE7E0() activatePoisonNativeDeps4EE7E0 {
 		randomInt:        func(int32, int32, string, int32) int32 { return 100 },
 		priorityMessage:  func(*Object, string, uint8) {},
 		setPoison: func(unit *Object, value int32) {
-			unit.Poison540 = uint8(value)
+			unit.PoisonLevel = uint8(value)
 		},
 		audio: func(uint32, *Object, int32, uint32) {},
 		frame: func() uint32 { return 0 },
@@ -57,7 +57,7 @@ func TestActivatePoison4EE7E0NativeLayouts(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.ObjSubClass", unsafe.Offsetof(Object{}.ObjSubClass), wantSubClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
-		{"Object.Poison540", unsafe.Offsetof(Object{}.Poison540), wantPoison},
+		{"Object.PoisonLevel", unsafe.Offsetof(Object{}.PoisonLevel), wantPoison},
 		{"Object.HealthData", unsafe.Offsetof(Object{}.HealthData), wantHealth},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
@@ -67,7 +67,7 @@ func TestActivatePoison4EE7E0NativeLayouts(t *testing.T) {
 		{"HealthData size", unsafe.Sizeof(HealthData{}), 20},
 		{"HealthData.Field16", unsafe.Offsetof(HealthData{}.Field16), 16},
 		{"poison argument width", unsafe.Sizeof(int32(0)), 4},
-		{"poison storage width", unsafe.Sizeof(Object{}.Poison540), 1},
+		{"poison storage width", unsafe.Sizeof(Object{}.PoisonLevel), 1},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -106,7 +106,7 @@ func TestActivatePoisonNative4EE7E0BindsEffectsAndLiveHealth(t *testing.T) {
 		if got != unit || value != 2 {
 			t.Fatalf("set poison = (%p,%d), want (%p,2)", got, value, unit)
 		}
-		got.Poison540 = uint8(value)
+		got.PoisonLevel = uint8(value)
 	}
 	deps.audio = func(id uint32, got *Object, kind int32, code uint32) {
 		events = append(events, "audio")
@@ -125,8 +125,8 @@ func TestActivatePoisonNative4EE7E0BindsEffectsAndLiveHealth(t *testing.T) {
 	if !reflect.DeepEqual(events, []string{"protection", "random", "set", "audio", "frame"}) {
 		t.Fatalf("events = %q", events)
 	}
-	if unit.Poison540 != 2 || health.Field16 != 77 {
-		t.Fatalf("poison/frame = %d/%d, want 2/77", unit.Poison540, health.Field16)
+	if unit.PoisonLevel != 2 || health.Field16 != 77 {
+		t.Fatalf("poison/frame = %d/%d, want 2/77", unit.PoisonLevel, health.Field16)
 	}
 }
 
@@ -173,9 +173,9 @@ func TestActivatePoison4EE7E0ServerBindsLogicRNG(t *testing.T) {
 	modifier := &ModifierEff{Engage112: marker, EngageFloat120: 0.5}
 	init := &ModifierInitData{Modifiers: [4]*ModifierEff{modifier}}
 	unit := &Object{
-		ObjClass:  object.Class(poisonProtectionClassMask4E0040),
-		Poison540: 9,
-		InitData:  unsafe.Pointer(init),
+		ObjClass:    object.Class(poisonProtectionClassMask4E0040),
+		PoisonLevel: 9,
+		InitData:    unsafe.Pointer(init),
 	}
 	got := s.ActivatePoison4EE7E0(unit, 0, 9, ActivatePoisonRuntime4EE7E0{
 		PoisonProtectEngage: marker,
@@ -198,7 +198,7 @@ func TestActivatePoison4EE7E0ServerUsesRestoredSetter(t *testing.T) {
 	if got := s.ActivatePoison4EE7E0(unit, 2, 3, runtime); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if unit.Poison540 != 2 || unit.Field542 != 1000 || health.Field16 != 91 {
-		t.Fatalf("poison/timer/frame = %d/%d/%d, want 2/1000/91", unit.Poison540, unit.Field542, health.Field16)
+	if unit.PoisonLevel != 2 || unit.StatusTimer != 1000 || health.Field16 != 91 {
+		t.Fatalf("poison/timer/frame = %d/%d/%d, want 2/1000/91", unit.PoisonLevel, unit.StatusTimer, health.Field16)
 	}
 }

@@ -79,7 +79,7 @@ func TestMonsterSearchEdibleNativeProduction544A00(t *testing.T) {
 		flags = noxflags.GameModeQuest
 	case 2:
 		food.ObjSubClass = object.SubClass(0x80)
-		unit.Poison540 = 255
+		unit.PoisonLevel = 255
 	case 3:
 		food.ObjSubClass = object.SubClass(0x80)
 		found = false

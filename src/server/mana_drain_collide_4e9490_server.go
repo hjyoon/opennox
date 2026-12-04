@@ -65,14 +65,14 @@ func manaDrainCollideNative4E9490(
 		subtractMana: func(unit *Object, amount uint8) {
 			manaDrainManaSubNative4EEBF0(unit, amount, deps)
 		},
-		loadSharedTimer: func(obj *Object) int16 {
-			return int16(obj.Field542)
+		loadLastDrainSoundFrame: func(obj *Object) int16 {
+			return int16(obj.StatusTimer)
 		},
 		loadFrame: deps.loadFrame,
 		loadFPS:   deps.loadFPS,
 		audio:     deps.audio,
-		storeSharedTimer: func(obj *Object, frame uint16) {
-			obj.Field542 = frame
+		storeLastDrainSoundFrame: func(obj *Object, frame uint16) {
+			obj.StatusTimer = frame
 		},
 	})
 }

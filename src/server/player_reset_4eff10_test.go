@@ -143,7 +143,7 @@ func (w *playerResetWorld4EFF10) hooks() playerResetHooks4EFF10[
 			w.record(fmt.Sprintf("flags:%s=%#08x", unit.name, value))
 			return value
 		},
-		storeObjectField541: func(unit *playerResetObject4EFF10, value uint8) {
+		storeSlowStacks: func(unit *playerResetObject4EFF10, value uint8) {
 			w.record(fmt.Sprintf("field541:%s=%d", unit.name, value))
 			unit.field541 = value
 		},

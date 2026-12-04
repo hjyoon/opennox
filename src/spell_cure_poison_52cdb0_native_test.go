@@ -43,7 +43,7 @@ func TestCurePoisonGameAndLegacyNativeState52CDB0(t *testing.T) {
 			for _, flags := range []object.Flags{object.FlagActive, object.FlagDestroyed} {
 				t.Run(fmt.Sprintf("%s/power-%d/flags-%x", route, power, uint32(flags)), func(t *testing.T) {
 					*health = server.HealthData{Cur: 77, Max: 80, Field16: 91}
-					*target = server.Object{HealthData: health, Poison540: 3, Field542: 1234, ObjFlags: flags}
+					*target = server.Object{HealthData: health, PoisonLevel: 3, StatusTimer: 1234, ObjFlags: flags}
 					*arg = server.SpellAcceptArg{Obj: target, Pos: types.Ptf(-1000, 2000)}
 					wantArg := *arg
 					selector := castCurePoison
@@ -55,7 +55,7 @@ func TestCurePoisonGameAndLegacyNativeState52CDB0(t *testing.T) {
 						wantPoison, wantFrame = uint8(3)-uint8(power), 91
 					}
 					if got := selector(spell.SPELL_CURE_POISON, target, other, other, arg, int(power)); got != 1 ||
-						target.Poison540 != wantPoison || target.Field542 != 1234 || target.ObjFlags != flags ||
+						target.PoisonLevel != wantPoison || target.StatusTimer != 1234 || target.ObjFlags != flags ||
 						health.Cur != 77 || health.Max != 80 || health.Field16 != wantFrame || *arg != wantArg {
 						t.Fatalf("route=%s result=%d target=%+v health=%+v arg=%+v", route, got, target, health, arg)
 					}

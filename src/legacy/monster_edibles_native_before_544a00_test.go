@@ -21,7 +21,7 @@ func TestMonsterSearchEdibleNativeLayout544A00(t *testing.T) {
 	TestMonsterDodgeablesNativeLayout547C50(t)
 	unit, update, item := server.Object{}, server.MonsterUpdateData{}, server.AIStackItem{}
 	prefix := unsafe.Offsetof(unit.ScriptPickup) + unsafe.Sizeof(unit.ScriptPickup)
-	want := [11]uintptr{unsafe.Offsetof(unit.ObjClass), unsafe.Offsetof(unit.ObjSubClass), unsafe.Offsetof(unit.PosVec), unsafe.Offsetof(unit.Poison540), unsafe.Offsetof(unit.UpdateData), prefix, unsafe.Offsetof(update.AIStackInd), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(item), unsafe.Offsetof(item.Args), unsafe.Offsetof(item.Field5)}
+	want := [11]uintptr{unsafe.Offsetof(unit.ObjClass), unsafe.Offsetof(unit.ObjSubClass), unsafe.Offsetof(unit.PosVec), unsafe.Offsetof(unit.PoisonLevel), unsafe.Offsetof(unit.UpdateData), prefix, unsafe.Offsetof(update.AIStackInd), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(item), unsafe.Offsetof(item.Args), unsafe.Offsetof(item.Field5)}
 	if got := edibleOriginalLayout544A00(); got != want {
 		t.Fatal("independent native object/MUD/stack layouts", got, want)
 	}

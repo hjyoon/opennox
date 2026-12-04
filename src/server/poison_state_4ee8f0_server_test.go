@@ -52,15 +52,15 @@ func TestPoisonState4EE8F0NativeLayouts(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.ObjSubClass", unsafe.Offsetof(Object{}.ObjSubClass), wantSubClass},
-		{"Object.Poison540", unsafe.Offsetof(Object{}.Poison540), wantPoison},
-		{"Object.Field542", unsafe.Offsetof(Object{}.Field542), wantTimer},
+		{"Object.PoisonLevel", unsafe.Offsetof(Object{}.PoisonLevel), wantPoison},
+		{"Object.StatusTimer", unsafe.Offsetof(Object{}.StatusTimer), wantTimer},
 		{"Object.HealthData", unsafe.Offsetof(Object{}.HealthData), wantHealth},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"HealthData.Field16", unsafe.Offsetof(HealthData{}.Field16), 16},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayerInUpdate},
 		{"Player.PlayerUnit", unsafe.Offsetof(Player{}.PlayerUnit), 2056},
-		{"poison timer width", unsafe.Sizeof(Object{}.Field542), 2},
+		{"poison timer width", unsafe.Sizeof(Object{}.StatusTimer), 2},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -74,10 +74,10 @@ func TestUpdatePoisonNative4EE8F0BindsPlayerEffects(t *testing.T) {
 	player := new(Player)
 	update := &PlayerUpdateData{Player: player}
 	unit := &Object{
-		ObjClass:   object.ClassPlayer,
-		Poison540:  3,
-		HealthData: health,
-		UpdateData: unsafe.Pointer(update),
+		ObjClass:    object.ClassPlayer,
+		PoisonLevel: 3,
+		HealthData:  health,
+		UpdateData:  unsafe.Pointer(update),
 	}
 	var events []string
 	deps := defaultPoisonStateNativeDeps4EE8F0()
@@ -97,21 +97,21 @@ func TestUpdatePoisonNative4EE8F0BindsPlayerEffects(t *testing.T) {
 	if !reflect.DeepEqual(events, []string{"unset", "message"}) {
 		t.Fatalf("events = %q, want [unset message]", events)
 	}
-	if unit.Poison540 != 0 || health.Field16 != 0 {
-		t.Fatalf("poison/frame = %d/%d, want 0/0", unit.Poison540, health.Field16)
+	if unit.PoisonLevel != 0 || health.Field16 != 0 {
+		t.Fatalf("poison/frame = %d/%d, want 0/0", unit.PoisonLevel, health.Field16)
 	}
 }
 
 func TestUpdatePoisonNative4EE8F0SignedBytePathDefersServices(t *testing.T) {
-	unit := &Object{Poison540: 5}
+	unit := &Object{PoisonLevel: 5}
 	deps := defaultPoisonStateNativeDeps4EE8F0()
 	deps.gameFlag = func(uint32) int32 {
 		t.Fatal("byte subtraction reached clear services")
 		return 0
 	}
 	updatePoisonNative4EE8F0(unit, -1, deps)
-	if unit.Poison540 != 6 {
-		t.Fatalf("poison = %d, want 6", unit.Poison540)
+	if unit.PoisonLevel != 6 {
+		t.Fatalf("poison = %d, want 6", unit.PoisonLevel)
 	}
 }
 
@@ -120,7 +120,7 @@ func TestRemovePoisonNative4EE9D0BindsOwnerReport(t *testing.T) {
 	unit := &Object{
 		ObjClass:    object.ClassMonster,
 		ObjSubClass: object.SubClass(poisonClearOwnedMonsterLow4EE8F0),
-		Poison540:   1,
+		PoisonLevel: 1,
 		ObjOwner:    owner,
 	}
 	reports := 0
@@ -132,8 +132,8 @@ func TestRemovePoisonNative4EE9D0BindsOwnerReport(t *testing.T) {
 		}
 	}
 	removePoisonNative4EE9D0(unit, deps)
-	if reports != 1 || unit.Poison540 != 0 {
-		t.Fatalf("reports/poison = %d/%d, want 1/0", reports, unit.Poison540)
+	if reports != 1 || unit.PoisonLevel != 0 {
+		t.Fatalf("reports/poison = %d/%d, want 1/0", reports, unit.PoisonLevel)
 	}
 }
 
@@ -161,8 +161,8 @@ func TestSetPoisonNative4EEA90BindsWholeValueAndPlayerStatus(t *testing.T) {
 	if !reflect.DeepEqual(events, []string{"frame", "need"}) {
 		t.Fatalf("events = %q, want [frame need]", events)
 	}
-	if unit.Poison540 != 0 || unit.Field542 != 1000 || health.Field16 != 55 {
-		t.Fatalf("poison/timer/frame = %d/%d/%d, want 0/1000/55", unit.Poison540, unit.Field542, health.Field16)
+	if unit.PoisonLevel != 0 || unit.StatusTimer != 1000 || health.Field16 != 55 {
+		t.Fatalf("poison/timer/frame = %d/%d/%d, want 0/1000/55", unit.PoisonLevel, unit.StatusTimer, health.Field16)
 	}
 }
 
@@ -192,26 +192,26 @@ func TestSetPoisonNative4EEA90BindsQuestPlayerUnit(t *testing.T) {
 		}
 	}
 	setPoisonNative4EEA90(unit, 1, deps)
-	if unit.Poison540 != 1 || unit.Field542 != 1000 {
-		t.Fatalf("poison/timer = %d/%d, want 1/1000", unit.Poison540, unit.Field542)
+	if unit.PoisonLevel != 1 || unit.StatusTimer != 1000 {
+		t.Fatalf("poison/timer = %d/%d, want 1/1000", unit.PoisonLevel, unit.StatusTimer)
 	}
 }
 
 func TestPoisonState4EE8F0ServerMethodsUseNativeFields(t *testing.T) {
 	s := new(Server)
 	s.SetFrame(88)
-	unit := &Object{Poison540: 4, HealthData: new(HealthData)}
+	unit := &Object{PoisonLevel: 4, HealthData: new(HealthData)}
 	s.UpdatePoison4EE8F0(unit, 1)
-	if unit.Poison540 != 3 {
-		t.Fatalf("updated poison = %d, want 3", unit.Poison540)
+	if unit.PoisonLevel != 3 {
+		t.Fatalf("updated poison = %d, want 3", unit.PoisonLevel)
 	}
 	s.RemovePoison4EE9D0(unit)
-	if unit.Poison540 != 0 {
-		t.Fatalf("removed poison = %d, want 0", unit.Poison540)
+	if unit.PoisonLevel != 0 {
+		t.Fatalf("removed poison = %d, want 0", unit.PoisonLevel)
 	}
 	s.SetPoison4EEA90(unit, 2)
-	if unit.Poison540 != 2 || unit.Field542 != 1000 || unit.HealthData.Field16 != 88 {
-		t.Fatalf("set poison/timer/frame = %d/%d/%d, want 2/1000/88", unit.Poison540, unit.Field542, unit.HealthData.Field16)
+	if unit.PoisonLevel != 2 || unit.StatusTimer != 1000 || unit.HealthData.Field16 != 88 {
+		t.Fatalf("set poison/timer/frame = %d/%d/%d, want 2/1000/88", unit.PoisonLevel, unit.StatusTimer, unit.HealthData.Field16)
 	}
 }
 

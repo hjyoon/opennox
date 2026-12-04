@@ -90,7 +90,7 @@ func TestActivatePoisonPrecisionOriginal4EE7E0Native(t *testing.T) {
 			update := playerCloudGreatSwordAllocateR78[PlayerUpdateData](t)
 			info := playerCloudGreatSwordAllocateR78[Player](t)
 			token := playerCloudGreatSwordAllocateR78[byte](t)
-			*unit = Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), HealthData: health, Poison540: want.Input.Poison}
+			*unit = Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), HealthData: health, PoisonLevel: want.Input.Poison}
 			if want.Input.Player {
 				unit.ObjClass = object.ClassPlayer
 			}

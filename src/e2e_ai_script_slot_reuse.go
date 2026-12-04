@@ -155,7 +155,7 @@ func (sc *e2eScenario) CheckAIScriptSlotReuse(mode, name string) {
 	f := &e2eAIScriptSlotReuseFixture{mode: mode, kind: kind, linked: linked}
 	sc.addWhen(0, name+" prepare native reused target and dispatch Move", 1200, func() bool {
 		host := noxServer.Players.HostUnit()
-		return nox_client_isConnected() && host != nil && host.HealthData != nil && noxClient.ClientPlayerUnit() != nil && host.Buffs == 0 && host.Poison540 == 0
+		return nox_client_isConnected() && host != nil && host.HealthData != nil && noxClient.ClientPlayerUnit() != nil && host.Buffs == 0 && host.PoisonLevel == 0
 	}, f.prepare)
 	sc.addWhen(1, name+" ordinary Move updates then dispatch Wander", 600, f.observeMove, f.dispatchWander)
 	sc.Screen("native_script_slot_reuse_" + kind + fmt.Sprintf("_linked_%t", linked))

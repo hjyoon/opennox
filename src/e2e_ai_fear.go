@@ -478,7 +478,7 @@ func (sc *e2eScenario) CheckAIFear(mode, name string) {
 	f := &e2eAIFearFixture{mode: mode, combat: e2eAIFirstAttackFixture{mode: mode + "/clear", kind: kind, descending: descending}}
 	sc.addWhen(0, name+" prepare stock hostile", 1200, func() bool {
 		host := noxServer.Players.HostUnit()
-		return nox_client_isConnected() && host != nil && noxClient.ClientPlayerUnit() != nil && host.Buffs == 0 && host.Poison540 == 0
+		return nox_client_isConnected() && host != nil && noxClient.ClientPlayerUnit() != nil && host.Buffs == 0 && host.PoisonLevel == 0
 	}, f.prepare)
 	sc.addWhen(1, name+" autonomous first attack then ordinary fear", 600, f.combat.observe, f.cast)
 	sc.addWhen(1, name+" stock fear response and client state", 600, f.response, f.captureResponse)

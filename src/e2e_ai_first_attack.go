@@ -92,7 +92,7 @@ type e2eAIFirstAttackFixture struct {
 
 func (f *e2eAIFirstAttackFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
-	if f.host == nil || f.host.HealthData == nil || f.host.Buffs != 0 || f.host.Poison540 != 0 || f.host.ControllingPlayer() == nil {
+	if f.host == nil || f.host.HealthData == nil || f.host.Buffs != 0 || f.host.PoisonLevel != 0 || f.host.ControllingPlayer() == nil {
 		e2eError(fmt.Errorf("AI fixture requires unenchanted live host"))
 		return
 	}
@@ -237,7 +237,7 @@ func (f *e2eAIFirstAttackFixture) cleanup() {
 	// A stock Spider can poison on its actual first hit. Cure only after the
 	// damage/client assertions, so its later DOT cannot count as the next AI's hit.
 	noxServer.Server.RemovePoison4EE9D0(f.host)
-	if f.host.Poison540 != 0 || f.host.HealthData.Field16 != 0 {
+	if f.host.PoisonLevel != 0 || f.host.HealthData.Field16 != 0 {
 		e2eError(fmt.Errorf("AI first-attack ordinary poison cleanup failed: %s", f.mode))
 		return
 	}
@@ -256,7 +256,7 @@ func (sc *e2eScenario) CheckAIFirstAttack(mode, name string) {
 	f := &e2eAIFirstAttackFixture{mode: mode, kind: kind, descending: descending, obstacle: obstacle}
 	sc.addWhen(0, name+" prepare untouched hostile AI", 1200, func() bool {
 		unit := noxServer.Players.HostUnit()
-		return nox_client_isConnected() && unit != nil && noxClient.ClientPlayerUnit() != nil && unit.Buffs == 0 && unit.Poison540 == 0
+		return nox_client_isConnected() && unit != nil && noxClient.ClientPlayerUnit() != nil && unit.Buffs == 0 && unit.PoisonLevel == 0
 	}, f.prepare)
 	sc.addWhen(1, name+" acquire and attack without being hit", 600, f.observe, f.cleanup)
 	sc.Wait(12, name+" ordinary deletion cleanup")

@@ -610,7 +610,7 @@ func monsterXferTail528DB0(cf *cryptfile.CryptFile, obj *server.Object, version 
 		}
 	}
 	if version >= 64 {
-		poison, err := monsterRWU8(cf, obj.Poison540)
+		poison, err := monsterRWU8(cf, obj.PoisonLevel)
 		if err != nil {
 			return fmt.Errorf("poison: %w", err)
 		}

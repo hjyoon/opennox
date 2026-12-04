@@ -119,7 +119,7 @@ func (f *e2eTrollCloudDOTFixture) tick() {
 		f.expired = true
 		e2eLog.Printf("TROLL CLOUD EXPIRED: cloud=%p last-duration=%d age=%d configured=%d", f.cloud, f.previous, frame-f.created, f.expected)
 	}
-	if !e2eObjectInWorld(f.immune) || f.immune.Poison540 != 0 || f.immune.HealthData.Cur != f.immuneHP {
+	if !e2eObjectInWorld(f.immune) || f.immune.PoisonLevel != 0 || f.immune.HealthData.Cur != f.immuneHP {
 		e2eError(fmt.Errorf("SmallToxicCloud damaged the naturally poison-immune Troll"))
 		return
 	}

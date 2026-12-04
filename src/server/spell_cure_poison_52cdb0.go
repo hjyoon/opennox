@@ -69,7 +69,7 @@ func (s *Server) CastCurePoison52CDB0(id int32, second, _, _ *Object, arg *Spell
 	}
 	return curePoisonCast52CDB0(id, power, second, curePoisonCastHooks52CDB0[*Object]{
 		target:     func() *Object { return arg.Obj },
-		poison:     func(unit *Object) uint8 { return unit.Poison540 },
+		poison:     func(unit *Object) uint8 { return unit.PoisonLevel },
 		update:     s.UpdatePoison4EE8F0,
 		remove:     s.RemovePoison4EE9D0,
 		message:    message,

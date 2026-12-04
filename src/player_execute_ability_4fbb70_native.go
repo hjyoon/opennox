@@ -77,7 +77,7 @@ func playerExecuteAbilityNative4FBB70(
 			return player.SpellLvl[ability]
 		},
 		loadBerserkBlock: func(player *server.Player) uint32 {
-			return player.Field3656
+			return player.InventoryOverweight
 		},
 		loadPlayerIndex: func(player *server.Player) uint8 {
 			return player.PlayerInd

@@ -130,7 +130,7 @@ func pickupPotionNative4F37D0(
 			},
 			addMana: deps.addMana,
 			loadOwnerPoison: func(owner *Object) uint8 {
-				return owner.Poison540
+				return owner.PoisonLevel
 			},
 			removePoison:  deps.removePoison,
 			spellAudio:    deps.spellAudio,

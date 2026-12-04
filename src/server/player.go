@@ -712,8 +712,8 @@ type Player struct {
 	SpellTarget            *Object        // PE32 offset 3640.
 	Journal                *PlayerJournal // 911, 3644, pointer to journal
 	SummonOrderAll         uint32         // 912, 3648
-	field3652              uint32
-	Field3656              uint32
+	carryCapacity          uint32         // PE32 offset 3652. Low word holds the capacity stored at 004EF029.
+	InventoryOverweight    uint32         // PE32 offset 3656. Inventory weight flag stored at 004ED26A and 004ED279.
 	field3660              uint32
 	field3664              uint32
 	field3668              uint32
@@ -900,12 +900,12 @@ func (p *Player) StatsCapacity() uint16 {
 	if p == nil {
 		return 0
 	}
-	return uint16(p.field3652)
+	return uint16(p.carryCapacity)
 }
 
 func (p *Player) SetStatsCapacity(value uint16) {
 	if p != nil {
-		p.field3652 = p.field3652&0xffff0000 | uint32(value)
+		p.carryCapacity = p.carryCapacity&0xffff0000 | uint32(value)
 	}
 }
 

@@ -31,7 +31,7 @@ func TestInventoryDetach4ED0C0NativeLayout(t *testing.T) {
 			{"Player.size", unsafe.Sizeof(Player{}), 4828},
 			{"Player.WeaponEquip", unsafe.Offsetof(Player{}.WeaponEquip), 4},
 			{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), 2064},
-			{"Player.Field3656", unsafe.Offsetof(Player{}.Field3656), 3656},
+			{"Player.InventoryOverweight", unsafe.Offsetof(Player{}.InventoryOverweight), 3656},
 			{"Player.Prot4632", unsafe.Offsetof(Player{}.Prot4632), 4632},
 		} {
 			if tc.got != tc.want {
@@ -61,7 +61,7 @@ func TestInventoryDetach4ED0C0NativeLayout(t *testing.T) {
 		{"Player.size", unsafe.Sizeof(Player{}), 6160},
 		{"Player.WeaponEquip", unsafe.Offsetof(Player{}.WeaponEquip), 4},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), 2068},
-		{"Player.Field3656", unsafe.Offsetof(Player{}.Field3656), 4952},
+		{"Player.InventoryOverweight", unsafe.Offsetof(Player{}.InventoryOverweight), 4952},
 		{"Player.Prot4632", unsafe.Offsetof(Player{}.Prot4632), 5936},
 	} {
 		if tc.got != tc.want {
@@ -151,7 +151,7 @@ func TestInventoryDetachNative4ED0C0UsesNativePointersAndLivePostClearState(t *t
 	if item.InvHolder != nil || item.InvNextItem != next || item.InvPrevItem != previous {
 		t.Fatalf("detached item fields = holder %p next %p previous %p", item.InvHolder, item.InvNextItem, item.InvPrevItem)
 	}
-	if postPlayer.Field3656 != 1 {
-		t.Fatalf("post-clear overweight = %d, want 1", postPlayer.Field3656)
+	if postPlayer.InventoryOverweight != 1 {
+		t.Fatalf("post-clear overweight = %d, want 1", postPlayer.InventoryOverweight)
 	}
 }

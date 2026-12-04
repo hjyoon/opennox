@@ -61,8 +61,8 @@ func playerResetNative4EFF10(unit *Object, runtime PlayerResetRuntime4EFF10) int
 		},
 		setHealthMaximum: runtime.SetHealthMaximum,
 		loadObjectFlags:  func(unit *Object) uint32 { return uint32(unit.ObjFlags) },
-		storeObjectField541: func(unit *Object, value uint8) {
-			unit.Field541 = value
+		storeSlowStacks: func(unit *Object, value uint8) {
+			unit.SlowStacks = value
 		},
 		storeObjectFlags: func(unit *Object, value uint32) {
 			unit.ObjFlags = object.Flags(value)

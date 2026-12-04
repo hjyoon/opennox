@@ -67,7 +67,7 @@ func (f *e2eToxicCloudFixture) ownedClouds() []*server.Object {
 func (f *e2eToxicCloudFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
 	if f.host == nil || f.host.ControllingPlayer() == nil || f.host.HealthData == nil || f.host.HealthData.Cur == 0 ||
-		f.host.Buffs != 0 || f.host.Poison540 != 0 || f.host.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoUpdate) {
+		f.host.Buffs != 0 || f.host.PoisonLevel != 0 || f.host.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoUpdate) {
 		e2eError(fmt.Errorf("Toxic Cloud requires a live unenchanted host"))
 		return
 	}
@@ -131,7 +131,7 @@ func (f *e2eToxicCloudFixture) prepare() {
 		e2eError(fmt.Errorf("Toxic Cloud fixture has no enemy target"))
 		return
 	}
-	if len(f.ownedClouds()) != 0 || f.target.Poison540 != 0 {
+	if len(f.ownedClouds()) != 0 || f.target.PoisonLevel != 0 {
 		e2eError(fmt.Errorf("Toxic Cloud baseline already has cloud/poison"))
 		return
 	}
@@ -253,7 +253,7 @@ func (f *e2eToxicCloudFixture) observeTick() {
 			return
 		}
 		f.hit = true
-		e2eLog.Printf("TOXIC CLOUD HIT: mode=%s level=%d cloud-attribution=%p HP=%d->%d poison=%d elapsed=%d", f.mode, f.level, f.target.DamageSource, f.health, f.target.HealthData.Cur, f.target.Poison540, noxServer.Frame()-f.frame)
+		e2eLog.Printf("TOXIC CLOUD HIT: mode=%s level=%d cloud-attribution=%p HP=%d->%d poison=%d elapsed=%d", f.mode, f.level, f.target.DamageSource, f.health, f.target.HealthData.Cur, f.target.PoisonLevel, noxServer.Frame()-f.frame)
 	}
 }
 

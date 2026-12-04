@@ -46,7 +46,7 @@ func init() {
 				return true
 			}
 			host = noxServer.Players.HostUnit()
-			if host.HealthData == nil || host.HealthData.Cur == 0 || host.Poison540 != 0 || noxServer.TickRate() != 30 || noxServer.Balance.Float("ToxicCloudLifetime") != 15 {
+			if host.HealthData == nil || host.HealthData.Cur == 0 || host.PoisonLevel != 0 || noxServer.TickRate() != 30 || noxServer.Balance.Float("ToxicCloudLifetime") != 15 {
 				e2eError(fmt.Errorf("simple/Polyp C diagnostic requires living unpoisoned host and original lifetime15/FPS30"))
 				return true
 			}
@@ -156,7 +156,7 @@ func init() {
 				}
 			})
 		case "finish":
-			if !active || !visible || sounds != 3 || controlSounds != 1 || !queuedControl || len(pending) != 0 || host == nil || host.HealthData.Cur != hp || host.Poison540 != 0 {
+			if !active || !visible || sounds != 3 || controlSounds != 1 || !queuedControl || len(pending) != 0 || host == nil || host.HealthData.Cur != hp || host.PoisonLevel != 0 {
 				e2eError(fmt.Errorf("simple/Polyp C diagnostic incomplete visible=%v sounds=%d controls=%d pending=%d", visible, sounds, controlSounds, len(pending)))
 				return true
 			}

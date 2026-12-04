@@ -163,7 +163,7 @@ func (s *Server) netSendReportNPCNative4D93A0(ind ntype.PlayerInd, obj *server.O
 	var packet [21]byte
 	packet[0] = byte(netmsg.MSG_REPORT_NPC)
 	code := uint16(s.GetUnitNetCode(obj))
-	if obj.Poison540 != 0 {
+	if obj.PoisonLevel != 0 {
 		code |= 0x8000
 	}
 	binary.LittleEndian.PutUint16(packet[1:], code)

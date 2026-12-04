@@ -44,7 +44,7 @@ func (f *e2eTriggerGlyphFixture) ownedGlyphs() []*server.Object {
 func (f *e2eTriggerGlyphFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
 	if f.host == nil || f.host.ControllingPlayer() == nil || f.host.HealthData == nil || f.host.HealthData.Cur == 0 ||
-		f.host.Buffs != 0 || f.host.Poison540 != 0 || f.host.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoUpdate) {
+		f.host.Buffs != 0 || f.host.PoisonLevel != 0 || f.host.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoUpdate) {
 		e2eError(fmt.Errorf("TriggerGlyph requires a live unenchanted Wizard host"))
 		return
 	}

@@ -324,7 +324,7 @@ func TestPoisonNativeDefaultBindings(t *testing.T) {
 					case "immune-monster":
 						target.ObjClass = object.ClassMonster
 						target.ObjSubClass = object.SubClass(0x200)
-						target.Poison540 = 7
+						target.PoisonLevel = 7
 					case "state-increase":
 						health = (*server.HealthData)(unsafe.Pointer(&a.raw[0x9000+placement]))
 						a.zero(unsafe.Pointer(health), unsafe.Sizeof(*health))
@@ -346,14 +346,14 @@ func TestPoisonNativeDefaultBindings(t *testing.T) {
 						sourceUpdate.Player = sourcePlayer
 						targetUpdate.Player = targetPlayer
 						owner.ObjClass, owner.UpdateData = object.ClassPlayer, unsafe.Pointer(sourceUpdate)
-						target.ObjClass, target.UpdateData, target.Poison540 = object.ClassPlayer, unsafe.Pointer(targetUpdate), 7
+						target.ObjClass, target.UpdateData, target.PoisonLevel = object.ClassPlayer, unsafe.Pointer(targetUpdate), 7
 						gameFrameHook = func() uint32 { return 0xfedcba98 }
 						level = -3
 					}
 					a.expected = bytes.Clone(a.raw)
 					if kind == "state-increase" {
-						a.expect(unsafe.Pointer(&target.Poison540), unsafe.Sizeof(target.Poison540), 3)
-						a.expect(unsafe.Pointer(&target.Field542), unsafe.Sizeof(target.Field542), 1000)
+						a.expect(unsafe.Pointer(&target.PoisonLevel), unsafe.Sizeof(target.PoisonLevel), 3)
+						a.expect(unsafe.Pointer(&target.StatusTimer), unsafe.Sizeof(target.StatusTimer), 1000)
 						a.expect(unsafe.Pointer(&health.Field16), unsafe.Sizeof(health.Field16), 91)
 					} else if targetPlayer != nil {
 						expected := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(targetPlayer)), int(unsafe.Sizeof(*targetPlayer))))

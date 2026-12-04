@@ -731,9 +731,9 @@ type Object struct {
 	DamageType         uint32         // PE32 offset 524. Raw damage type written at 004E0F94.
 	DamageOrigin       types.Pointf   // PE32 offset 528. Previous source or weapon position, written at 004E0EAD through 004E0ECA.
 	DamageFrame        uint32         // PE32 offset 536. Server frame of the hit, written at 004E0FA2.
-	Poison540          byte           // 135, 540
-	Field541           byte           // 135, 541
-	Field542           uint16         // 135, 542
+	PoisonLevel        byte           // PE32 offset 540. Poison dose updated at 004EEAD0.
+	SlowStacks         byte           // PE32 offset 541. Slow stacks added at 004EA35A and consumed at 0051B516.
+	StatusTimer        uint16         // PE32 offset 542. Poison and slow countdown. ManaDrain stores the low word of its last sound frame at 004E94F7.
 	SpeedCur           float32        // 136, 544
 	SpeedBase          float32        // 137, 548
 	SpeedBonus         float32        // 138, 552

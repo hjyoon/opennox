@@ -54,7 +54,7 @@ type e2eRestoreSpellFixture struct {
 func (f *e2eRestoreSpellFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
 	if f.host == nil || f.host.ControllingPlayer() == nil || f.host.UpdateData == nil ||
-		f.host.HealthData == nil || f.host.HealthData.Cur <= 7 || f.host.Buffs != 0 || f.host.Poison540 != 0 ||
+		f.host.HealthData == nil || f.host.HealthData.Cur <= 7 || f.host.Buffs != 0 || f.host.PoisonLevel != 0 ||
 		f.host.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoUpdate) {
 		e2eError(fmt.Errorf("restore fixture requires a live unenchanted host"))
 		return
@@ -236,7 +236,7 @@ func (sc *e2eScenario) CheckRestoreSpell(level int, mode, name string) {
 		// The normal host spawn protection must expire naturally before
 		// injury, just as in the other unenchanted-host spell observers.
 		return host != nil && host.ControllingPlayer() != nil && host.UpdateData != nil &&
-			host.HealthData != nil && host.HealthData.Cur > 7 && host.Buffs == 0 && host.Poison540 == 0 &&
+			host.HealthData != nil && host.HealthData.Cur > 7 && host.Buffs == 0 && host.PoisonLevel == 0 &&
 			!host.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoUpdate) &&
 			noxClient.ClientPlayerUnit() != nil && nox_client_isConnected()
 	}, f.prepare)

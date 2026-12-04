@@ -50,7 +50,7 @@ func TestPlayerReadValuesWizard3Original(t *testing.T) {
 		t.Run(fmt.Sprintf("level%d", row.Level), func(t *testing.T) {
 			players := &serverPlayers{}
 			players.Stats.Base, players.Stats.Wizard, players.Stats.Warrior = stats(fixture.Inputs.Base), stats(fixture.Inputs.Maximum), stats(fixture.Inputs.Warrior)
-			pl := &Player{Level: row.Level, field3652: 0xa5a5a5a5, ProtPlayerField2239: 0x11111111, ProtPlayerField2235: 0x22222222, ProtUnitManaMax: 0x33333333, ProtUnitHPMax: 0x44444444, ProtPlayerOrigName: 0x55555555}
+			pl := &Player{Level: row.Level, carryCapacity: 0xa5a5a5a5, ProtPlayerField2239: 0x11111111, ProtPlayerField2235: 0x22222222, ProtUnitManaMax: 0x33333333, ProtUnitHPMax: 0x44444444, ProtPlayerOrigName: 0x55555555}
 			pl.Info().SetPlayerClass(playerlib.Wizard)
 			pl.Info().SetName("")
 			ud := &PlayerUpdateData{Player: pl, ManaCur: 99, ManaMax: 99}
@@ -75,13 +75,13 @@ func TestPlayerReadValuesWizard3Original(t *testing.T) {
 			got := map[string]uint32{
 				"health": uint32(hp.Cur), "maximum_health": uint32(hp.Max), "mana": uint32(ud.ManaCur), "maximum_mana": uint32(ud.ManaMax),
 				"strength": pl.Info().Field2239(), "speed": pl.Info().Field2235(), "speed_base_bits32": math.Float32bits(unit.SpeedBase), "mass_bits32": math.Float32bits(unit.Mass),
-				"capacity": uint32(uint16(pl.field3652)), "carry": uint32(unit.CarryCapacity), "overweight": pl.Field3656,
+				"capacity": uint32(uint16(pl.carryCapacity)), "carry": uint32(unit.CarryCapacity), "overweight": pl.InventoryOverweight,
 				"initialized": uint32(*playerReadValuesInitializedPtr4EEDC0(pl)), "return_bits32": uint32(result),
 			}
 			if !reflect.DeepEqual(got, row.Result) {
 				t.Fatalf("native state differs from unchanged original: got %v want %v", got, row.Result)
 			}
-			if !reflect.DeepEqual(protected, row.Protection) || !reflect.DeepEqual(tokens, []uint32{0x11111111, 0x22222222, 0x33333333, 0x44444444}) || pl.field3652>>16 != 0xa5a5 || ud.Player != pl || unit.HealthData != hp {
+			if !reflect.DeepEqual(protected, row.Protection) || !reflect.DeepEqual(tokens, []uint32{0x11111111, 0x22222222, 0x33333333, 0x44444444}) || pl.carryCapacity>>16 != 0xa5a5 || ud.Player != pl || unit.HealthData != hp {
 				t.Fatal("protection order, nonoutput capacity bits or native links changed")
 			}
 		})

@@ -126,7 +126,7 @@ func TestPlayerStatPrecisionOriginal4EEDC0Native(t *testing.T) {
 					update.ManaCur = 0x2345
 					update.ManaMax = 0x6789
 					outputs := func() playerStatOutputsOriginal {
-						return playerStatOutputsOriginal{"health_current": uint64(health.Cur), "health_maximum": uint64(health.Max), "mana_current": uint64(update.ManaCur), "mana_maximum": uint64(update.ManaMax), "strength": uint64(player.Info().Field2239()), "speed_stat": uint64(player.Info().Field2235()), "speed_base_bits32": uint64(math.Float32bits(unit.SpeedBase)), "mass_bits32": uint64(math.Float32bits(unit.Mass)), "capacity": uint64(uint16(player.field3652)), "carry": uint64(unit.CarryCapacity), "overweight": uint64(player.Field3656), "initialized": uint64(player.StatsReportPending)}
+						return playerStatOutputsOriginal{"health_current": uint64(health.Cur), "health_maximum": uint64(health.Max), "mana_current": uint64(update.ManaCur), "mana_maximum": uint64(update.ManaMax), "strength": uint64(player.Info().Field2239()), "speed_stat": uint64(player.Info().Field2235()), "speed_base_bits32": uint64(math.Float32bits(unit.SpeedBase)), "mass_bits32": uint64(math.Float32bits(unit.Mass)), "capacity": uint64(uint16(player.carryCapacity)), "carry": uint64(unit.CarryCapacity), "overweight": uint64(player.InventoryOverweight), "initialized": uint64(player.StatsReportPending)}
 					}
 					addAllowed := func(frame int, offset uintptr, n int) {
 						for i := 0; i < n; i++ {
@@ -141,8 +141,8 @@ func TestPlayerStatPrecisionOriginal4EEDC0Native(t *testing.T) {
 					addAllowed(2, unsafe.Offsetof(HealthData{}.Cur), 2)
 					addAllowed(2, unsafe.Offsetof(HealthData{}.Max), 2)
 					addAllowed(3, unsafe.Offsetof(Player{}.info)+50, 8)
-					addAllowed(3, unsafe.Offsetof(Player{}.field3652), 2)
-					addAllowed(3, unsafe.Offsetof(Player{}.Field3656), 4)
+					addAllowed(3, unsafe.Offsetof(Player{}.carryCapacity), 2)
+					addAllowed(3, unsafe.Offsetof(Player{}.InventoryOverweight), 4)
 					addAllowed(3, unsafe.Offsetof(Player{}.StatsReportPending), 1)
 					for i := range frames {
 						before[i] = append([]byte(nil), frames[i]...)

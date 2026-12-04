@@ -10,7 +10,7 @@ func TestPlayerReset4EFF10NativeLayout(t *testing.T) {
 	wantObjectSize := uintptr(780)
 	wantObjectFlags := uintptr(16)
 	wantObject130 := uintptr(520)
-	wantObjectField541 := uintptr(541)
+	wantSlowStacks := uintptr(541)
 	wantObjectUpdate := uintptr(748)
 	wantUpdateSize := uintptr(556)
 	wantTrapSpells := uintptr(192)
@@ -26,7 +26,7 @@ func TestPlayerReset4EFF10NativeLayout(t *testing.T) {
 		wantObjectSize = 928
 		wantObjectFlags = 20
 		wantObject130 = 576
-		wantObjectField541 = 601
+		wantSlowStacks = 601
 		wantObjectUpdate = 872
 		wantUpdateSize = 656
 		wantTrapSpells = 244
@@ -48,7 +48,7 @@ func TestPlayerReset4EFF10NativeLayout(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantObjectFlags},
 		{"Object.DamageSource", unsafe.Offsetof(Object{}.DamageSource), wantObject130},
-		{"Object.Field541", unsafe.Offsetof(Object{}.Field541), wantObjectField541},
+		{"Object.SlowStacks", unsafe.Offsetof(Object{}.SlowStacks), wantSlowStacks},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
 		{"PlayerUpdateData.ManaCur", unsafe.Offsetof(PlayerUpdateData{}.ManaCur), 4},
@@ -90,7 +90,7 @@ func TestPlayerReset4EFF10NativeStateAndLivePlayers(t *testing.T) {
 	unit := &Object{
 		ObjFlags:     0xffffffff,
 		DamageSource: &Object{},
-		Field541:     0xff,
+		SlowStacks:   0xff,
 		UpdateData:   unsafe.Pointer(update),
 	}
 
@@ -146,8 +146,8 @@ func TestPlayerReset4EFF10NativeStateAndLivePlayers(t *testing.T) {
 			record("health-max")
 		},
 		SetPlayerState: func(got *Object, state PlayerState) {
-			if got != unit || state != PlayerState13 || unit.Field541 != 0 || uint32(unit.ObjFlags) != playerResetObjectFlagMask4EFF10 {
-				t.Fatalf("state callback = %p/%d/%d/%#x", got, state, unit.Field541, unit.ObjFlags)
+			if got != unit || state != PlayerState13 || unit.SlowStacks != 0 || uint32(unit.ObjFlags) != playerResetObjectFlagMask4EFF10 {
+				t.Fatalf("state callback = %p/%d/%d/%#x", got, state, unit.SlowStacks, unit.ObjFlags)
 			}
 			record("state")
 		},

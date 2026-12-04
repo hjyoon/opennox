@@ -62,7 +62,7 @@ func (s *manaDrainTestState4E9490) hooks() manaDrainCollideHooks4E9490[
 				panic("wrong amount")
 			}
 		},
-		loadSharedTimer: func(obj *manaDrainTestObject4E9490) int16 {
+		loadLastDrainSoundFrame: func(obj *manaDrainTestObject4E9490) int16 {
 			s.events = append(s.events, "timer")
 			return obj.timer
 		},
@@ -79,7 +79,7 @@ func (s *manaDrainTestState4E9490) hooks() manaDrainCollideHooks4E9490[
 		audio: func(*manaDrainTestObject4E9490) {
 			s.events = append(s.events, "audio")
 		},
-		storeSharedTimer: func(obj *manaDrainTestObject4E9490, frame uint16) {
+		storeLastDrainSoundFrame: func(obj *manaDrainTestObject4E9490, frame uint16) {
 			s.events = append(s.events, "store")
 			obj.timer = int16(frame)
 		},

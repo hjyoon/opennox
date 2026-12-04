@@ -167,7 +167,7 @@ type e2ePowderBarrelFixture struct {
 func (f *e2ePowderBarrelFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
 	if f.host == nil || f.host.HealthData == nil || f.host.HealthData.Cur == 0 || f.host.UpdateData == nil ||
-		f.host.Buffs != 0 || f.host.Poison540 != 0 || noxflags.HasGame(noxflags.GameModeQuest) {
+		f.host.Buffs != 0 || f.host.PoisonLevel != 0 || noxflags.HasGame(noxflags.GameModeQuest) {
 		e2eError(fmt.Errorf("powder barrel requires an unenchanted, live regular-game host"))
 		return
 	}
@@ -441,7 +441,7 @@ func (sc *e2eScenario) CheckPowderBarrelDamage(kind, name string) {
 	f := &e2ePowderBarrelFixture{kind: kind, breakingType: breaking}
 	sc.addWhen(0, name+" prepare real barrel and three unit classes", 1200, func() bool {
 		host := noxServer.Players.HostUnit()
-		return nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil && host != nil && host.Buffs == 0 && host.Poison540 == 0
+		return nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil && host != nil && host.Buffs == 0 && host.PoisonLevel == 0
 	}, f.prepare)
 	sc.Wait(12, name+" publish units")
 	sc.add(0, name+" ignite barrel through ordinary script damage", f.ignite)

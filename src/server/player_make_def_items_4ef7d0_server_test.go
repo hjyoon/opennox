@@ -14,7 +14,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 	wantInventoryNext := uintptr(496)
 	wantInventoryFirst := uintptr(504)
 	wantObject130 := uintptr(520)
-	wantObjectField541 := uintptr(541)
+	wantSlowStacks := uintptr(541)
 	wantHealthData := uintptr(556)
 	wantObjectUpdate := uintptr(748)
 	wantUpdateSize := uintptr(556)
@@ -41,7 +41,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 		wantInventoryNext = 528
 		wantInventoryFirst = 544
 		wantObject130 = 576
-		wantObjectField541 = 601
+		wantSlowStacks = 601
 		wantHealthData = 616
 		wantObjectUpdate = 872
 		wantUpdateSize = 656
@@ -74,7 +74,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), wantInventoryNext},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), wantInventoryFirst},
 		{"Object.DamageSource", unsafe.Offsetof(Object{}.DamageSource), wantObject130},
-		{"Object.Field541", unsafe.Offsetof(Object{}.Field541), wantObjectField541},
+		{"Object.SlowStacks", unsafe.Offsetof(Object{}.SlowStacks), wantSlowStacks},
 		{"Object.HealthData", unsafe.Offsetof(Object{}.HealthData), wantHealthData},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
@@ -235,7 +235,7 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 	otherUpdate := &PlayerUpdateData{Field21: 0xfeedbeef}
 	unit := &Object{
 		ObjFlags:     0xffffffff,
-		Field541:     0xff,
+		SlowStacks:   0xff,
 		HealthData:   health,
 		DamageSource: &Object{},
 		UpdateData:   unsafe.Pointer(update),
@@ -269,8 +269,8 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 			t.Fatalf("sample %d = %#x, want %#x", i, sample, health.Cur)
 		}
 	}
-	if unit.Field541 != 0 || unit.DamageSource != nil || uint32(unit.ObjFlags) != playerMakeDefItemsObjectFlagMask4EF7D0 {
-		t.Fatalf("unit reset = field541 %d obj130 %p flags %#x", unit.Field541, unit.DamageSource, unit.ObjFlags)
+	if unit.SlowStacks != 0 || unit.DamageSource != nil || uint32(unit.ObjFlags) != playerMakeDefItemsObjectFlagMask4EF7D0 {
+		t.Fatalf("unit reset = field541 %d obj130 %p flags %#x", unit.SlowStacks, unit.DamageSource, unit.ObjFlags)
 	}
 	if player.Field4700 != 1 || otherUpdate.Field21 != 0xfeedbeef {
 		t.Fatalf("cached/live state = done %d other field %#x", player.Field4700, otherUpdate.Field21)
@@ -395,13 +395,13 @@ func TestPlayerMakeDefItemsNative4EF7D0NilHealthFaultBoundary(t *testing.T) {
 		HealthSampleCooldown: 2,
 		HealthSampleCur:      3,
 	}
-	unit := &Object{Field541: 4, UpdateData: unsafe.Pointer(update)}
+	unit := &Object{SlowStacks: 4, UpdateData: unsafe.Pointer(update)}
 	var events []string
 	defer func() {
 		if recover() == nil {
 			t.Fatal("nil HealthData did not fault at the first current-health load")
 		}
-		if update.QuestExit != nil || update.QuestWarpGate != nil || unit.Field541 != 0 ||
+		if update.QuestExit != nil || update.QuestWarpGate != nil || unit.SlowStacks != 0 ||
 			update.Field21 != 0 || update.HealthSampleCooldown != 0 || update.HealthSampleCur != 0 {
 			t.Fatalf("stores preceding HealthData fault were lost: %#v", update)
 		}

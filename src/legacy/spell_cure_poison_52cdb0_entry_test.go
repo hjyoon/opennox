@@ -54,7 +54,7 @@ func TestCurePoisonNativeEntry52CDB0(t *testing.T) {
 	GetServer = func() Server { return &curePoisonLegacyServer52CDB0{srv: new(server.Server)} }
 	for _, power := range []int32{math.MinInt32, -3, -1, 0, 1, 2, 3, 255, math.MaxInt32} {
 		*health = server.HealthData{Field16: 91}
-		*target = server.Object{HealthData: health, Poison540: 3, Field542: 1234}
+		*target = server.Object{HealthData: health, PoisonLevel: 3, StatusTimer: 1234}
 		*arg = server.SpellAcceptArg{Obj: target, Pos: types.Ptf(-1000, 2000)}
 		wantArg := *arg
 		wantPoison, wantFrame := uint8(0), uint32(0)
@@ -62,8 +62,8 @@ func TestCurePoisonNativeEntry52CDB0(t *testing.T) {
 			wantPoison, wantFrame = uint8(3)-uint8(power), 91
 		}
 		if got := Nox_xxx_castCurePoison_52CDB0(spell.SPELL_CURE_POISON, nil, nil, nil, arg, int(power)); got != 1 ||
-			*arg != wantArg || target.Poison540 != wantPoison || health.Field16 != wantFrame || target.Field542 != 1234 {
-			t.Fatalf("native power=%d result=%d poison=%d frame=%d timer=%d arg=%+v", power, got, target.Poison540, health.Field16, target.Field542, *arg)
+			*arg != wantArg || target.PoisonLevel != wantPoison || health.Field16 != wantFrame || target.StatusTimer != 1234 {
+			t.Fatalf("native power=%d result=%d poison=%d frame=%d timer=%d arg=%+v", power, got, target.PoisonLevel, health.Field16, target.StatusTimer, *arg)
 		}
 	}
 	arg.Obj = nil

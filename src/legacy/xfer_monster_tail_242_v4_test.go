@@ -81,7 +81,7 @@ func monsterTailObject242(t *testing.T, srv *server.Server, typ *server.ObjectTy
 	}
 	copy(shop.ShopText[:], "market")
 	if mode == "read" {
-		health.Cur, shop.SellMultiplier, obj.Poison540 = 99, 99, 9
+		health.Cur, shop.SellMultiplier, obj.PoisonLevel = 99, 99, 9
 	}
 	return obj
 }
@@ -115,8 +115,8 @@ func checkMonsterTailState242(t *testing.T, obj *server.Object, version int, sub
 	if mode == "read" {
 		wantPoison = 9
 	}
-	if obj.Poison540 != wantPoison {
-		t.Errorf("poison = %d, want %d", obj.Poison540, wantPoison)
+	if obj.PoisonLevel != wantPoison {
+		t.Errorf("poison = %d, want %d", obj.PoisonLevel, wantPoison)
 	}
 	for i, color := range ud.Color {
 		if color != (server.Color3{R: byte(10 + i), G: byte(20 + i), B: byte(30 + i)}) {
@@ -127,7 +127,7 @@ func checkMonsterTailState242(t *testing.T, obj *server.Object, version int, sub
 		"test": t.Name(), "version": version, "subclass": uint32(subclass), "mode": mode, "host": host, "dormant": dormant,
 		"health": [3]uint16{health.Cur, health.Field2, health.Max}, "field0": ud.Field0,
 		"field337": ud.Field337, "field335": ud.Field335, "field361": ud.Field361, "field509": ud.Field509,
-		"shop_sell_bits": math.Float32bits(shop.SellMultiplier), "subclass_after": uint32(obj.ObjSubClass), "poison": obj.Poison540,
+		"shop_sell_bits": math.Float32bits(shop.SellMultiplier), "subclass_after": uint32(obj.ObjSubClass), "poison": obj.PoisonLevel,
 	})
 	if err != nil {
 		t.Fatal(err)

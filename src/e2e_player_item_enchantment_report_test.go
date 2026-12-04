@@ -137,7 +137,7 @@ func TestE2EPlayerItemEnchantmentReportDoesNotSupplyResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	forbiddenFields := map[string]bool{
-		"EquipmentEnchantFlags": true, "EquipmentEnchantCache": true, "Poison540": true, "Buffs": true, "ObjFlags": true,
+		"EquipmentEnchantFlags": true, "EquipmentEnchantCache": true, "PoisonLevel": true, "Buffs": true, "ObjFlags": true,
 		"InvHolder": true, "UpdateData": true, "Player": true, "EquippedWeapon": true,
 	}
 	forbiddenCalls := map[string]bool{

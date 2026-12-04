@@ -42,8 +42,8 @@ func playerItemEnchantmentReportFixture4D99A7(t *testing.T) (*Server, *server.Ob
 func TestPlayerReportItemEnchantmentNative4D99A7AllBytePairs(t *testing.T) {
 	s, unit, _, player := playerItemEnchantmentReportFixture4D99A7(t)
 	player.PlayerInd = 31
-	unit.Poison540 = 0xa7 // Independent +540 field must not supply the +440 report.
-	unit.Field542 = 1000
+	unit.PoisonLevel = 0xa7 // Independent +540 field must not supply the +440 report.
+	unit.StatusTimer = 1000
 	var packet []byte
 	sends := 0
 	s.Server.NetSendPacketXxx = func(index int, buf []byte, related *server.Object, remove, sequence int) int {
@@ -65,9 +65,9 @@ func TestPlayerReportItemEnchantmentNative4D99A7AllBytePairs(t *testing.T) {
 				wantSends, want = 1, []byte{91, byte(current)}
 			}
 			if sends != wantSends || !reflect.DeepEqual(packet, want) || player.EquipmentEnchantCache != byte(current) ||
-				unit.EquipmentEnchantFlags != 0x8abcde00|uint32(current) || unit.Poison540 != 0xa7 || unit.Field542 != 1000 {
+				unit.EquipmentEnchantFlags != 0x8abcde00|uint32(current) || unit.PoisonLevel != 0xa7 || unit.StatusTimer != 1000 {
 				t.Fatalf("previous=%d current=%d sends=%d want=%d packet=%x want=%x cache=%d poison=%d timer=%d",
-					previous, current, sends, wantSends, packet, want, player.EquipmentEnchantCache, unit.Poison540, unit.Field542)
+					previous, current, sends, wantSends, packet, want, player.EquipmentEnchantCache, unit.PoisonLevel, unit.StatusTimer)
 			}
 			packet, sends = nil, 0
 			s.playerReportSelfNative4D9900(unit)
@@ -106,15 +106,15 @@ func TestPlayerReportItemEnchantmentNative4D99A7ReportsOnlyTheLowItemEnchantment
 		packets = append(packets, append([]byte(nil), packet...))
 		return 0
 	}
-	unit.Poison540, unit.EquipmentEnchantFlags = 2, 0x12345600
+	unit.PoisonLevel, unit.EquipmentEnchantFlags = 2, 0x12345600
 	s.playerReportSelfNative4D9900(unit)
 	if len(packets) != 0 || player.EquipmentEnchantCache != 0 {
 		t.Fatalf("poison or high mask bits reported as item enchantment: packets=%x cache=%d", packets, player.EquipmentEnchantCache)
 	}
 	unit.EquipmentEnchantFlags = 0xffffffff
 	s.playerReportSelfNative4D9900(unit)
-	if !reflect.DeepEqual(packets, [][]byte{{91, 255}}) || player.EquipmentEnchantCache != 255 || unit.EquipmentEnchantFlags != 0xffffffff || unit.Poison540 != 2 {
-		t.Fatalf("low byte report changed source: packets=%x cache=%d mask=%08x poison=%d", packets, player.EquipmentEnchantCache, unit.EquipmentEnchantFlags, unit.Poison540)
+	if !reflect.DeepEqual(packets, [][]byte{{91, 255}}) || player.EquipmentEnchantCache != 255 || unit.EquipmentEnchantFlags != 0xffffffff || unit.PoisonLevel != 2 {
+		t.Fatalf("low byte report changed source: packets=%x cache=%d mask=%08x poison=%d", packets, player.EquipmentEnchantCache, unit.EquipmentEnchantFlags, unit.PoisonLevel)
 	}
 	packets = nil
 	unit.EquipmentEnchantFlags = 0xaabbccff

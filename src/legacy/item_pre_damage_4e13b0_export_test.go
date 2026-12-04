@@ -109,8 +109,8 @@ func TestItemPreDamageCEntry4E13B0(t *testing.T) {
 	// must not suppress this original callback when the address is nil.
 	*effect = server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: fns.poison, Val: 4}}
 	initData.Modifiers = [4]*server.ModifierEff{3: effect}
-	if got := cfixture.ItemPreDamageC4E13B0(target, source, weapon, nil); got != 0 || target.Poison540 != 1 {
-		t.Fatalf("nil-context stock Poison counter=%d poison=%d, want 0/1", got, target.Poison540)
+	if got := cfixture.ItemPreDamageC4E13B0(target, source, weapon, nil); got != 0 || target.PoisonLevel != 1 {
+		t.Fatalf("nil-context stock Poison counter=%d poison=%d, want 0/1", got, target.PoisonLevel)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		var logs bytes.Buffer

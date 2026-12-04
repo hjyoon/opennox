@@ -159,7 +159,7 @@ func TestMonsterActionRetreat545440RoamStack(t *testing.T) {
 func TestMonsterSearchEdible544A00FiltersAndChoosesNearest(t *testing.T) {
 	unit := retreatMonsterTestObject545440(t)
 	unit.ObjSubClass = object.SubClass(object.MonsterNPC)
-	unit.Poison540 = 0
+	unit.PoisonLevel = 0
 	blocked := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodSimple), PosVec: types.Ptf(101, 200)}
 	jug := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodJug), PosVec: types.Ptf(102, 200)}
 	mushroom := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodMushroom), PosVec: types.Ptf(103, 200)}
@@ -189,7 +189,7 @@ func TestMonsterSearchEdible544A00FiltersAndChoosesNearest(t *testing.T) {
 	if got := monsterSearchEdible544A00(unit, 640, hooks); got != appleNear {
 		t.Fatalf("offline nearest edible = %p, want apple %p", got, appleNear)
 	}
-	unit.Poison540 = 1
+	unit.PoisonLevel = 1
 	if got := monsterSearchEdible544A00(unit, 640, hooks); got != mushroom {
 		t.Fatalf("poisoned nearest edible = %p, want mushroom %p", got, mushroom)
 	}

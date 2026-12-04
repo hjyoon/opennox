@@ -47,7 +47,7 @@ func (sc *e2eScenario) CheckAISustainedAttack(mode, name string) {
 		// 2700-input-tick idle-observer threshold halfway through the run.
 		idleInput.observe(noxServer.Frame(), noxClient.Inp.GetMousePos(), e2eQueueInput)
 		unit := noxServer.Players.HostUnit()
-		return nox_client_isConnected() && unit != nil && noxClient.ClientPlayerUnit() != nil && unit.Buffs == 0 && unit.Poison540 == 0
+		return nox_client_isConnected() && unit != nil && noxClient.ClientPlayerUnit() != nil && unit.Buffs == 0 && unit.PoisonLevel == 0
 	}, func() {
 		f.prepare()
 		previousHP, lastDamageFrame = f.host.HealthData.Cur, f.host.DamageFrame

@@ -30,10 +30,10 @@ func poisonClearNativeHooks4EE8F0(
 			return amount
 		},
 		loadPoison: func(unit *Object) uint8 {
-			return unit.Poison540
+			return unit.PoisonLevel
 		},
 		storePoison: func(unit *Object, value uint8) {
-			unit.Poison540 = value
+			unit.PoisonLevel = value
 		},
 		loadHealth: func(unit *Object) *HealthData {
 			return unit.HealthData
@@ -81,7 +81,7 @@ func setPoisonNative4EEA90(unit *Object, value int32, deps poisonStateNativeDeps
 			return unit
 		},
 		loadCurrent: func(unit *Object) uint8 {
-			return unit.Poison540
+			return unit.PoisonLevel
 		},
 		loadValueArg: func() int32 {
 			return value
@@ -97,7 +97,7 @@ func setPoisonNative4EEA90(unit *Object, value int32, deps poisonStateNativeDeps
 			return uint32(unit.ObjClass)
 		},
 		storePoison: func(unit *Object, value uint8) {
-			unit.Poison540 = value
+			unit.PoisonLevel = value
 		},
 		loadUpdateData: func(unit *Object) *PlayerUpdateData {
 			return (*PlayerUpdateData)(unit.UpdateData)
@@ -120,7 +120,7 @@ func setPoisonNative4EEA90(unit *Object, value int32, deps poisonStateNativeDeps
 		},
 		reportPoison: deps.reportPoison,
 		storePoisonTimer: func(unit *Object, timer uint16) {
-			unit.Field542 = timer
+			unit.StatusTimer = timer
 		},
 	})
 }

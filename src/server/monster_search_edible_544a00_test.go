@@ -95,7 +95,7 @@ func TestMonsterSearchEdible544A00FoodByteFilters(t *testing.T) {
 				t.Run(fmt.Sprintf("poisoned=%t/online=%t/NPC=%t", poisoned, online, npc), func(t *testing.T) {
 					unit := &Object{}
 					if poisoned {
-						unit.Poison540 = 255
+						unit.PoisonLevel = 255
 					}
 					if npc {
 						unit.ObjSubClass = 0x10

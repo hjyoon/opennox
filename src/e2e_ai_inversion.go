@@ -87,7 +87,7 @@ type e2eAIInversionFixture struct {
 
 func (f *e2eAIInversionFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
-	if f.host == nil || f.host.HealthData == nil || f.host.HealthData.Cur == 0 || f.host.Buffs != 0 || f.host.Poison540 != 0 || f.host.ControllingPlayer() == nil {
+	if f.host == nil || f.host.HealthData == nil || f.host.HealthData.Cur == 0 || f.host.Buffs != 0 || f.host.PoisonLevel != 0 || f.host.ControllingPlayer() == nil {
 		e2eError(fmt.Errorf("AI inversion needs a live unenchanted host"))
 		return
 	}
@@ -300,7 +300,7 @@ func (sc *e2eScenario) CheckAIInversion(mode, name string) {
 	f := &e2eAIInversionFixture{mode: mode, kind: kind, descending: descending}
 	sc.addWhen(0, name+" prepare stock inversion caster", 1200, func() bool {
 		unit := noxServer.Players.HostUnit()
-		return nox_client_isConnected() && unit != nil && noxClient.ClientPlayerUnit() != nil && unit.Buffs == 0 && unit.Poison540 == 0
+		return nox_client_isConnected() && unit != nil && noxClient.ClientPlayerUnit() != nil && unit.Buffs == 0 && unit.PoisonLevel == 0
 	}, f.prepare)
 	sc.add(5, name+" ordinary incoming magic attack", f.begin)
 	sc.addWhen(1, name+" autonomous inversion and return hit", 1200, f.complete, func() {})

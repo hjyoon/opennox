@@ -98,7 +98,7 @@ func TestPoisonCastNativePointersAndLiveArgument52C720(t *testing.T) {
 	defer freeReplacement()
 	arg, freeArg := alloc.NewHigh(SpellAcceptArg{})
 	defer freeArg()
-	*entry = Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagDestroyed, Poison540: 7}
+	*entry = Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagDestroyed, PoisonLevel: 7}
 	*arg = SpellAcceptArg{Obj: entry, Pos: types.Ptf(-1000, 2000)}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, pointer := range []unsafe.Pointer{unsafe.Pointer(owner), unsafe.Pointer(entry), unsafe.Pointer(replacement), unsafe.Pointer(arg)} {
@@ -125,8 +125,8 @@ func TestPoisonCastNativePointersAndLiveArgument52C720(t *testing.T) {
 			}
 		},
 	})
-	if got != 1 || !reflect.DeepEqual(events, []string{"activate", "attribution"}) || arg.Obj != replacement || arg.Pos != types.Ptf(-1000, 2000) || entry.Poison540 != 7 {
-		t.Fatalf("result/events/arg/poison=%d/%v/%+v/%d", got, events, *arg, entry.Poison540)
+	if got != 1 || !reflect.DeepEqual(events, []string{"activate", "attribution"}) || arg.Obj != replacement || arg.Pos != types.Ptf(-1000, 2000) || entry.PoisonLevel != 7 {
+		t.Fatalf("result/events/arg/poison=%d/%v/%+v/%d", got, events, *arg, entry.PoisonLevel)
 	}
 }
 
@@ -171,7 +171,7 @@ func TestPoisonCastServerUsesExistingStateAndAudio52C720(t *testing.T) {
 		},
 		RecordPlayerAttribution: func(owner, got *Object) {
 			records++
-			if owner != nil || got != target || target.Poison540 != 3 || target.Field542 != 1000 || health.Field16 != 91 || len(s.Audio.delayedObj) != 1 {
+			if owner != nil || got != target || target.PoisonLevel != 3 || target.StatusTimer != 1000 || health.Field16 != 91 || len(s.Audio.delayedObj) != 1 {
 				t.Fatal("attribution did not follow the real native poison services")
 			}
 		},

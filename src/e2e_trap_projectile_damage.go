@@ -142,7 +142,7 @@ func (f *e2eTrapProjectileFixture) place(unit *server.Object, pos types.Pointf) 
 
 func (f *e2eTrapProjectileFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
-	if f.host == nil || f.host.HealthData == nil || f.host.UpdateData == nil || f.host.Buffs != 0 || f.host.Poison540 != 0 ||
+	if f.host == nil || f.host.HealthData == nil || f.host.UpdateData == nil || f.host.Buffs != 0 || f.host.PoisonLevel != 0 ||
 		f.host.UpdateDataPlayer().Player.ArmorEquip&0x3000000 != 0 || f.host.Flags().HasAny(object.FlagDead|object.FlagNoUpdate) {
 		e2eError(fmt.Errorf("trap fixture requires a live unshielded, unenchanted host"))
 		return
@@ -249,7 +249,7 @@ func (f *e2eTrapProjectileFixture) prepare() {
 		e2eError(fmt.Errorf("stock SkullInit direction/projectile drifted: %s dir=%d", f.kind, f.source.Direction1))
 		return
 	}
-	if f.unit.HealthData == nil || f.unit.UpdateData == nil || f.unit.Buffs != 0 || f.unit.Poison540 != 0 ||
+	if f.unit.HealthData == nil || f.unit.UpdateData == nil || f.unit.Buffs != 0 || f.unit.PoisonLevel != 0 ||
 		f.unit.Flags().HasAny(object.FlagDead|object.FlagNoUpdate|object.FlagNoCollide) ||
 		f.victim == "NPC" && (f.unit.Damage != f.host.Damage || !f.unit.SubClass().AsMonster().Has(object.MonsterNPC)) ||
 		f.victim == "monster" && f.unit.Damage == f.host.Damage {
@@ -401,7 +401,7 @@ func (f *e2eTrapProjectileFixture) observe() {
 	if !f.hit {
 		f.observeLaunch()
 	}
-	if f.unit != f.host && (f.host.HealthData.Cur != f.hostHP || f.host.Poison540 != 0) {
+	if f.unit != f.host && (f.host.HealthData.Cur != f.hostHP || f.host.PoisonLevel != 0) {
 		e2eError(fmt.Errorf("trap damaged the off-lane spectator"))
 		return
 	}
@@ -414,8 +414,8 @@ func (f *e2eTrapProjectileFixture) observe() {
 		if f.kind == "Polyp" {
 			wantMarker, wantType = 2, uint32(object.DamagePoison)
 			f.damage = int32(f.health - f.unit.HealthData.Cur)
-			if f.damage < 3 || f.damage > 10 || f.unit.Poison540 != 1 {
-				e2eError(fmt.Errorf("Polyp cloud did not apply stock 3..10 damage + dose one: loss=%d dose=%d source=%p expected-cloud=%p frame=%d", f.damage, f.unit.Poison540, f.unit.DamageSource, f.projectile, f.unit.DamageFrame))
+			if f.damage < 3 || f.damage > 10 || f.unit.PoisonLevel != 1 {
+				e2eError(fmt.Errorf("Polyp cloud did not apply stock 3..10 damage + dose one: loss=%d dose=%d source=%p expected-cloud=%p frame=%d", f.damage, f.unit.PoisonLevel, f.unit.DamageSource, f.projectile, f.unit.DamageFrame))
 				return
 			}
 			f.poisonApplied = f.unit.HealthData.Field16
@@ -440,7 +440,7 @@ func (f *e2eTrapProjectileFixture) observe() {
 	}
 	if f.kind == "Polyp" && f.hit && !f.dot {
 		want, dot, ok := e2eTrapProjectilePoisonHP(f.poisonApplied, noxServer.Frame(), noxServer.TickRate(), f.unit.HealthData.Max, f.health-uint16(f.damage), f.victim == "player")
-		if !ok || f.unit.HealthData.Cur != want || f.unit.Poison540 != 1 || f.unit.HealthData.Field16 != f.poisonApplied {
+		if !ok || f.unit.HealthData.Cur != want || f.unit.PoisonLevel != 1 || f.unit.HealthData.Field16 != f.poisonApplied {
 			e2eError(fmt.Errorf("Polyp natural regen/DOT HP mismatch: target=%s HP=%d/%d frame=%d applied=%d first=%d", f.victim, f.unit.HealthData.Cur, want, noxServer.Frame(), f.poisonApplied, f.poisonFirst))
 			return
 		}
@@ -527,7 +527,7 @@ func (sc *e2eScenario) CheckTrapProjectileDamage(kind, name string) {
 		label := name + " " + victim
 		sc.addWhen(0, label+" prepare original source/victim", 1200, func() bool {
 			u := noxServer.Players.HostUnit()
-			return nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil && u != nil && u.Buffs == 0 && u.Poison540 == 0
+			return nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil && u != nil && u.Buffs == 0 && u.PoisonLevel == 0
 		}, f.prepare)
 		sc.Wait(6, label+" safe baseline/publication")
 		sc.addWhen(0, label+" real client victim publication", 1200, func() bool {

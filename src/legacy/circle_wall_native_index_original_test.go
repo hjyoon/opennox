@@ -78,7 +78,14 @@ func TestCircleCollisionNativeWallIndexOriginal(t *testing.T) {
 	for index := byte(0); index < 11; index++ {
 		d := defs[int(index)*24:][:24]
 		f := func(off int) float32 { return math.Float32frombits(binary.LittleEndian.Uint32(d[off:])) }
-		want := server.CircleWallDefinition54FFC0{First: d[0], Second: d[12], FirstLo: f(4), FirstHi: f(8), SecondLo: f(16), SecondHi: f(20)}
+		want := server.CircleWallDefinition54FFC0{
+			PositiveSlopePresent:   d[0],
+			NegativeSlopePresent:   d[12],
+			PositiveSlopeMinOffset: f(4),
+			PositiveSlopeMaxOffset: f(8),
+			NegativeSlopeMinOffset: f(16),
+			NegativeSlopeMaxOffset: f(20),
+		}
 		if got := circleWallDefinitionNative54FFC0(index); got != want {
 			t.Fatalf("wall definition %d differs: %+v original=%+v", index, got, want)
 		}

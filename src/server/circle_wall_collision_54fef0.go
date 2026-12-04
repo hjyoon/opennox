@@ -7,9 +7,14 @@ import (
 	"github.com/opennox/libs/types"
 )
 
+// CircleWallDefinition54FFC0 holds the decoded fields of a 24-byte PE32 wall definition.
 type CircleWallDefinition54FFC0 struct {
-	First, Second                        byte
-	FirstLo, FirstHi, SecondLo, SecondHi float32
+	PositiveSlopePresent   byte    // PE32 +0x00. Read at 00550068.
+	NegativeSlopePresent   byte    // PE32 +0x0C. Read at 00550169.
+	PositiveSlopeMinOffset float32 // PE32 +0x04. Lower X offset from the tile origin.
+	PositiveSlopeMaxOffset float32 // PE32 +0x08. Upper X offset from the tile origin.
+	NegativeSlopeMinOffset float32 // PE32 +0x10. Lower X offset from the tile origin.
+	NegativeSlopeMaxOffset float32 // PE32 +0x14. Upper X offset from the tile origin.
 }
 
 type CircleWallRuntime54FEF0 struct {
@@ -23,127 +28,132 @@ type CircleWallRuntime54FEF0 struct {
 	OpenSecret   func(image.Point, *Object)
 }
 
-func CircleWallNearest550280(second bool, origin types.Pointf, lo, hi float32, allowLo, allowHi int32, point types.Pointf, result *types.Pointf) bool {
+// CircleWallNearest550280 projects onto the positive diagonal at 00550280 or the negative diagonal at 005502F0.
+func CircleWallNearest550280(negativeSlope bool, tileOrigin types.Pointf, minOffset, maxOffset float32, clampMin, clampMax int32, circleCenter types.Pointf, outNearest *types.Pointf) bool {
 	add, sub, mul := objectForceAdd53_52DF80, objectForceSub53_52DF80, objectForceMul53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
-	k := float64(math.Float32frombits(0x3f350481))
-	x := sub(float64(point.X), memory(origin.X))
-	y := sub(float64(point.Y), memory(origin.Y))
-	value := mul(mul(add(x, y), k), k)
-	if second {
-		x = sub(memory(point.X), add(float64(origin.X), 23))
-		value = sub(23, mul(sub(mul(y, k), mul(x, k)), k))
+	projectionScale := float64(math.Float32frombits(0x3f350481))
+	centerOffsetX := sub(float64(circleCenter.X), memory(tileOrigin.X))
+	centerOffsetY := sub(float64(circleCenter.Y), memory(tileOrigin.Y))
+	projectedOffsetX := mul(mul(add(centerOffsetX, centerOffsetY), projectionScale), projectionScale)
+	if negativeSlope {
+		centerOffsetX = sub(memory(circleCenter.X), add(float64(tileOrigin.X), 23))
+		projectedOffsetX = sub(23, mul(sub(mul(centerOffsetY, projectionScale), mul(centerOffsetX, projectionScale)), projectionScale))
 	}
-	if !(value >= float64(lo)) {
-		if allowLo == 0 {
+	if !(projectedOffsetX >= float64(minOffset)) {
+		if clampMin == 0 {
 			return false
 		}
-		value = float64(lo)
+		projectedOffsetX = float64(minOffset)
 	}
-	if value > float64(hi) {
-		if allowHi == 0 {
+	if projectedOffsetX > float64(maxOffset) {
+		if clampMax == 0 {
 			return false
 		}
-		value = float64(hi)
+		projectedOffsetX = float64(maxOffset)
 	}
-	result.X = spill(add(value, memory(origin.X)))
-	if second {
-		result.Y = spill(add(sub(23, value), memory(origin.Y)))
+	outNearest.X = spill(add(projectedOffsetX, memory(tileOrigin.X)))
+	if negativeSlope {
+		outNearest.Y = spill(add(sub(23, projectedOffsetX), memory(tileOrigin.Y)))
 	} else {
-		result.Y = spill(add(value, memory(origin.Y)))
+		outNearest.Y = spill(add(projectedOffsetX, memory(tileOrigin.Y)))
 	}
 	return true
 }
 
-func CircleWallResponse550380(obj *Object, point types.Pointf, r CircleWallRuntime54FEF0) bool {
+func CircleWallResponse550380(circle *Object, contact types.Pointf, runtime CircleWallRuntime54FEF0) bool {
 	add, sub, mul, div := objectForceAdd53_52DF80, objectForceSub53_52DF80, objectForceMul53_52DF80, objectForceDiv53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
-	dx := sub(float64(obj.NewPos.X), memory(point.X))
-	dyWide := sub(float64(obj.NewPos.Y), memory(point.Y))
-	dy := spill(dyWide)
-	distanceWide := collisionSqrt53_5488B0(add(mul(dyWide, memory(dy)), mul(dx, dx)))
+	centerDeltaX := sub(float64(circle.NewPos.X), memory(contact.X))
+	centerDeltaYWide := sub(float64(circle.NewPos.Y), memory(contact.Y))
+	centerDeltaY := spill(centerDeltaYWide)
+	distanceWide := collisionSqrt53_5488B0(add(mul(centerDeltaYWide, memory(centerDeltaY)), mul(centerDeltaX, centerDeltaX)))
 	distance := spill(distanceWide)
 	if distanceWide == 0 || math.IsNaN(distanceWide) {
 		distance = math.Float32frombits(0x3c23d70a)
 	}
-	if distance >= obj.Shape.Circle.R {
+	if distance >= circle.Shape.Circle.R {
 		return false
 	}
-	nx := spill(div(dx, memory(distance)))
-	nyWide := div(float64(dy), memory(distance))
-	ny := spill(nyWide)
-	normal := types.Ptf(nx, ny)
-	velocityWide := add(-mul(nyWide, memory(obj.VelVec.Y)), -mul(float64(nx), memory(obj.VelVec.X)))
-	velocity := spill(velocityWide)
-	if velocityWide > 0 && !r.IsGameBall(obj) {
-		obj.VelVec.X = spill(add(mul(float64(velocity), memory(nx)), memory(obj.VelVec.X)))
-		obj.VelVec.Y = spill(add(mul(float64(velocity), memory(ny)), memory(obj.VelVec.Y)))
+	normalX := spill(div(centerDeltaX, memory(distance)))
+	normalYWide := div(float64(centerDeltaY), memory(distance))
+	normalY := spill(normalYWide)
+	normal := types.Ptf(normalX, normalY)
+	approachSpeedWide := add(-mul(normalYWide, memory(circle.VelVec.Y)), -mul(float64(normalX), memory(circle.VelVec.X)))
+	approachSpeed := spill(approachSpeedWide)
+	if approachSpeedWide > 0 && !runtime.IsGameBall(circle) {
+		circle.VelVec.X = spill(add(mul(float64(approachSpeed), memory(normalX)), memory(circle.VelVec.X)))
+		circle.VelVec.Y = spill(add(mul(float64(approachSpeed), memory(normalY)), memory(circle.VelVec.Y)))
 	}
-	force := mul(sub(float64(obj.Shape.Circle.R), memory(distance)), memory(r.Spring()))
-	obj.ApplyExternalForce_548600(types.Ptf(spill(mul(force, memory(nx))), spill(mul(force, memory(ny)))))
-	r.AddCollision(obj, normal)
+	normalForce := mul(sub(float64(circle.Shape.Circle.R), memory(distance)), memory(runtime.Spring()))
+	circle.ApplyExternalForce_548600(types.Ptf(spill(mul(normalForce, memory(normalX))), spill(mul(normalForce, memory(normalY)))))
+	runtime.AddCollision(circle, normal)
 	return true
 }
 
-func CircleWallAt54FFC0(grid image.Point, obj *Object, r CircleWallRuntime54FEF0) bool {
-	flags := byte(64)
-	if obj.ObjFlags&0x4000 != 0 && obj.Shape.Kind == ShapeKindCircle && !(obj.Shape.Circle.R > 9) {
-		flags = 0
+func CircleWallAt54FFC0(grid image.Point, circle *Object, runtime CircleWallRuntime54FEF0) bool {
+	wallQueryFlags := byte(64)
+	if circle.ObjFlags&0x4000 != 0 && circle.Shape.Kind == ShapeKindCircle && !(circle.Shape.Circle.R > 9) {
+		wallQueryFlags = 0
 	}
-	typ := byte(r.WallType(grid, flags))
-	if typ == 255 {
+	wallDirection := byte(runtime.WallType(grid, wallQueryFlags))
+	if wallDirection == 255 {
 		return false
 	}
-	origin := types.Ptf(experienceSpill32TowardZero(float64(int32(uint32(grid.X)*23))), experienceSpill32TowardZero(float64(int32(uint32(grid.Y)*23))))
-	first, second := int32(0), int32(0)
+	tileOrigin := types.Ptf(experienceSpill32TowardZero(float64(int32(uint32(grid.X)*23))), experienceSpill32TowardZero(float64(int32(uint32(grid.Y)*23))))
+	clampMin, clampMax := int32(0), int32(0)
 	collided := false
-	neighbor := func(x, y int32) image.Point { return image.Pt(int(int32(grid.X)+x), int(int32(grid.Y)+y)) }
+	neighbor := func(deltaX, deltaY int32) image.Point {
+		return image.Pt(int(int32(grid.X)+deltaX), int(int32(grid.Y)+deltaY))
+	}
 	rememberWall := func() {
-		if obj.ObjClass&4 != 0 && obj.UpdateData != nil {
-			update := obj.UpdateDataPlayer()
-			update.CollisionWall = r.WallObject(grid)
+		if circle.ObjClass&4 != 0 && circle.UpdateData != nil {
+			update := circle.UpdateDataPlayer()
+			update.CollisionWall = runtime.WallObject(grid)
 		}
 	}
-	if r.Definition(typ).First != 0 {
-		if r.EdgeMask(typ)&2 != 0 && r.WallType(neighbor(-1, -1), flags) == -1 {
-			first = 1
+	if runtime.Definition(wallDirection).PositiveSlopePresent != 0 {
+		if runtime.EdgeMask(wallDirection)&2 != 0 && runtime.WallType(neighbor(-1, -1), wallQueryFlags) == -1 {
+			clampMin = 1
 		}
-		if r.EdgeMask(typ)&4 != 0 && r.WallType(neighbor(1, 1), flags) == -1 {
-			second = 1
+		if runtime.EdgeMask(wallDirection)&4 != 0 && runtime.WallType(neighbor(1, 1), wallQueryFlags) == -1 {
+			clampMax = 1
 		}
-		if typ == 7 || typ == 10 {
-			second = 1
-		} else if typ == 8 || typ == 9 {
-			first = 1
+		if wallDirection == 7 || wallDirection == 10 {
+			clampMax = 1
+		} else if wallDirection == 8 || wallDirection == 9 {
+			clampMin = 1
 		}
-		d := r.Definition(typ)
-		var point types.Pointf
-		if CircleWallNearest550280(false, origin, d.FirstLo, d.FirstHi, first, second, obj.NewPos, &point) {
+		definition := runtime.Definition(wallDirection)
+		var nearestPoint types.Pointf
+		if CircleWallNearest550280(false, tileOrigin, definition.PositiveSlopeMinOffset,
+			definition.PositiveSlopeMaxOffset, clampMin, clampMax, circle.NewPos, &nearestPoint) {
 			rememberWall()
-			if CircleWallResponse550380(obj, point, r) {
+			if CircleWallResponse550380(circle, nearestPoint, runtime) {
 				collided = true
 			}
 		}
 	}
-	// The second face reloads its live definition after the first response;
-	// the endpoint allowances intentionally carry over from that face.
-	if r.Definition(typ).Second != 0 {
-		if r.EdgeMask(typ)&8 != 0 && r.WallType(neighbor(-1, 1), flags) == -1 {
-			first = 1
+	// The negative diagonal reloads its definition after the positive diagonal response.
+	// The endpoint clamp flags carry over to the negative diagonal.
+	if runtime.Definition(wallDirection).NegativeSlopePresent != 0 {
+		if runtime.EdgeMask(wallDirection)&8 != 0 && runtime.WallType(neighbor(-1, 1), wallQueryFlags) == -1 {
+			clampMin = 1
 		}
-		if r.EdgeMask(typ)&1 != 0 && r.WallType(neighbor(1, -1), flags) == -1 {
-			second = 1
+		if runtime.EdgeMask(wallDirection)&1 != 0 && runtime.WallType(neighbor(1, -1), wallQueryFlags) == -1 {
+			clampMax = 1
 		}
-		if typ == 7 || typ == 8 {
-			first = 1
-		} else if typ == 9 || typ == 10 {
-			second = 1
+		if wallDirection == 7 || wallDirection == 8 {
+			clampMin = 1
+		} else if wallDirection == 9 || wallDirection == 10 {
+			clampMax = 1
 		}
-		d := r.Definition(typ)
-		var point types.Pointf
-		if CircleWallNearest550280(true, origin, d.SecondLo, d.SecondHi, first, second, obj.NewPos, &point) {
+		definition := runtime.Definition(wallDirection)
+		var nearestPoint types.Pointf
+		if CircleWallNearest550280(true, tileOrigin, definition.NegativeSlopeMinOffset,
+			definition.NegativeSlopeMaxOffset, clampMin, clampMax, circle.NewPos, &nearestPoint) {
 			rememberWall()
-			if CircleWallResponse550380(obj, point, r) {
+			if CircleWallResponse550380(circle, nearestPoint, runtime) {
 				collided = true
 			}
 		}
@@ -151,17 +161,17 @@ func CircleWallAt54FFC0(grid image.Point, obj *Object, r CircleWallRuntime54FEF0
 	return collided
 }
 
-func CircleWallCollision54FEF0(obj *Object, r CircleWallRuntime54FEF0) {
-	if obj.ObjClass&0x400000 != 0 {
+func CircleWallCollision54FEF0(circle *Object, runtime CircleWallRuntime54FEF0) {
+	if circle.ObjClass&0x400000 != 0 {
 		return
 	}
-	minX, minY := boxWallGrid5504B0(obj.CollideP1.X), boxWallGrid5504B0(obj.CollideP1.Y)
-	maxX, maxY := boxWallGrid5504B0(obj.CollideP2.X), boxWallGrid5504B0(obj.CollideP2.Y)
+	minX, minY := boxWallGrid5504B0(circle.CollideP1.X), boxWallGrid5504B0(circle.CollideP1.Y)
+	maxX, maxY := boxWallGrid5504B0(circle.CollideP2.X), boxWallGrid5504B0(circle.CollideP2.Y)
 	for y := int64(minY); y <= int64(maxY); y++ {
 		for x := int64(minX); x <= int64(maxX); x++ {
 			grid := image.Pt(int(x), int(y))
-			if CircleWallAt54FFC0(grid, obj, r) {
-				r.OpenSecret(grid, obj)
+			if CircleWallAt54FFC0(grid, circle, runtime) {
+				runtime.OpenSecret(grid, circle)
 			}
 		}
 	}

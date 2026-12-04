@@ -48,8 +48,8 @@ func collideElevatorShaft(shaft, candidate *server.Object) {
 	GetServer().S().ElevatorShaftCollision551C40(shaft, candidate, elevatorCollisionTypeNative551BF0)
 }
 
-func collideCircleWithBox(circle, box *server.Object, move int32) {
-	server.CircleBoxCollision54AD50(circle, box, move, circleCollisionRuntimeNative550D00())
+func collideCircleWithBox(circle, box *server.Object, moveBox int32) {
+	server.CircleBoxCollision54AD50(circle, box, moveBox, circleCollisionRuntimeNative550D00())
 }
 
 func collideCircles(first, second *server.Object) {
@@ -84,17 +84,44 @@ func circleCollisionRuntimeNative550D00() server.CircleCollisionRuntime550D00 {
 
 // The eleven wall definitions read by GAME.EXE at 0x550068.
 var circleWallDefinitions54FFC0 = [...]server.CircleWallDefinition54FFC0{
-	{Second: 1, SecondHi: 23},
-	{First: 1, FirstHi: 23},
-	{First: 1, FirstHi: 23, Second: 1, SecondHi: 23},
-	{First: 1, FirstHi: 11.5, Second: 1, SecondHi: 23},
-	{First: 1, FirstHi: 23, Second: 1, SecondLo: 11.5, SecondHi: 23},
-	{First: 1, FirstLo: 11.5, FirstHi: 23, Second: 1, SecondHi: 23},
-	{First: 1, FirstHi: 23, Second: 1, SecondHi: 11.5},
-	{First: 1, FirstHi: 11.5, Second: 1, SecondLo: 11.5, SecondHi: 23},
-	{First: 1, FirstLo: 11.5, FirstHi: 23, Second: 1, SecondLo: 11.5, SecondHi: 23},
-	{First: 1, FirstLo: 11.5, FirstHi: 23, Second: 1, SecondHi: 11.5},
-	{First: 1, FirstHi: 11.5, Second: 1, SecondHi: 11.5},
+	{NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 23},
+	{PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 23},
+	{
+		PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 23,
+		NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 23,
+	},
+	{
+		PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 11.5,
+		NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 23,
+	},
+	{
+		PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 23,
+		NegativeSlopePresent: 1, NegativeSlopeMinOffset: 11.5, NegativeSlopeMaxOffset: 23,
+	},
+	{
+		PositiveSlopePresent: 1, PositiveSlopeMinOffset: 11.5, PositiveSlopeMaxOffset: 23,
+		NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 23,
+	},
+	{
+		PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 23,
+		NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 11.5,
+	},
+	{
+		PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 11.5,
+		NegativeSlopePresent: 1, NegativeSlopeMinOffset: 11.5, NegativeSlopeMaxOffset: 23,
+	},
+	{
+		PositiveSlopePresent: 1, PositiveSlopeMinOffset: 11.5, PositiveSlopeMaxOffset: 23,
+		NegativeSlopePresent: 1, NegativeSlopeMinOffset: 11.5, NegativeSlopeMaxOffset: 23,
+	},
+	{
+		PositiveSlopePresent: 1, PositiveSlopeMinOffset: 11.5, PositiveSlopeMaxOffset: 23,
+		NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 11.5,
+	},
+	{
+		PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 11.5,
+		NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 11.5,
+	},
 }
 
 func circleWallDefinitionNative54FFC0(index byte) server.CircleWallDefinition54FFC0 {

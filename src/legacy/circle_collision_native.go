@@ -20,40 +20,47 @@ func sub_54A990_go(center *C.float2, radius C.float, box *nox_object_t, normal *
 }
 
 //export sub_54AD50_go
-func sub_54AD50_go(circle, box *nox_object_t, move C.int) {
-	collideCircleWithBox(asObjectS(circle), asObjectS(box), int32(move))
+func sub_54AD50_go(circle, box *nox_object_t, moveBox C.int) {
+	collideCircleWithBox(asObjectS(circle), asObjectS(box), int32(moveBox))
 }
 
 //export nox_xxx_collisionCheckCircleCircle_550D00_go
-func nox_xxx_collisionCheckCircleCircle_550D00_go(first, second *nox_object_t) {
-	collideCircles(asObjectS(first), asObjectS(second))
+func nox_xxx_collisionCheckCircleCircle_550D00_go(moving, candidate *nox_object_t) {
+	collideCircles(asObjectS(moving), asObjectS(candidate))
 }
 
 //export sub_54FEF0_go
-func sub_54FEF0_go(obj *nox_object_t) {
-	collideCircleWithWall(asObjectS(obj))
+func sub_54FEF0_go(circle *nox_object_t) {
+	collideCircleWithWall(asObjectS(circle))
 }
 
 //export sub_54FFC0_go
-func sub_54FFC0_go(grid *C.int2, obj *nox_object_t) C.int {
-	return C.int(bool2int(server.CircleWallAt54FFC0(image.Pt(int(grid.field_0), int(grid.field_4)), asObjectS(obj), circleWallRuntimeNative54FEF0())))
+func sub_54FFC0_go(grid *C.int2, circle *nox_object_t) C.int {
+	return C.int(bool2int(server.CircleWallAt54FFC0(image.Pt(int(grid.field_0), int(grid.field_4)), asObjectS(circle), circleWallRuntimeNative54FEF0())))
 }
 
 //export sub_550380_go
-func sub_550380_go(_ C.int, obj *nox_object_t, point *C.float2) C.int {
-	return C.int(bool2int(server.CircleWallResponse550380(asObjectS(obj), *(*types.Pointf)(unsafe.Pointer(point)), circleWallRuntimeNative54FEF0())))
+func sub_550380_go(_ C.int, circle *nox_object_t, contact *C.float2) C.int {
+	return C.int(bool2int(server.CircleWallResponse550380(asObjectS(circle), *(*types.Pointf)(unsafe.Pointer(contact)), circleWallRuntimeNative54FEF0())))
 }
 
-func circleWallNearestNative550280(second bool, origin *C.float2, lo, hi C.float, allowLo, allowHi C.int, point, result *C.float2) C.int {
-	return C.int(bool2int(server.CircleWallNearest550280(second, *(*types.Pointf)(unsafe.Pointer(origin)), float32(lo), float32(hi), int32(allowLo), int32(allowHi), *(*types.Pointf)(unsafe.Pointer(point)), (*types.Pointf)(unsafe.Pointer(result)))))
+func circleWallNearestNative550280(negativeSlope bool, tileOrigin *C.float2, minOffset, maxOffset C.float, clampMin, clampMax C.int, circleCenter, outNearest *C.float2) C.int {
+	return C.int(bool2int(server.CircleWallNearest550280(
+		negativeSlope,
+		*(*types.Pointf)(unsafe.Pointer(tileOrigin)),
+		float32(minOffset), float32(maxOffset),
+		int32(clampMin), int32(clampMax),
+		*(*types.Pointf)(unsafe.Pointer(circleCenter)),
+		(*types.Pointf)(unsafe.Pointer(outNearest)),
+	)))
 }
 
 //export sub_550280_go
-func sub_550280_go(origin *C.float2, lo, hi C.float, allowLo, allowHi C.int, point, result *C.float2) C.int {
-	return circleWallNearestNative550280(false, origin, lo, hi, allowLo, allowHi, point, result)
+func sub_550280_go(tileOrigin *C.float2, minOffset, maxOffset C.float, clampMin, clampMax C.int, circleCenter, outNearest *C.float2) C.int {
+	return circleWallNearestNative550280(false, tileOrigin, minOffset, maxOffset, clampMin, clampMax, circleCenter, outNearest)
 }
 
 //export sub_5502F0_go
-func sub_5502F0_go(origin *C.float2, lo, hi C.float, allowLo, allowHi C.int, point, result *C.float2) C.int {
-	return circleWallNearestNative550280(true, origin, lo, hi, allowLo, allowHi, point, result)
+func sub_5502F0_go(tileOrigin *C.float2, minOffset, maxOffset C.float, clampMin, clampMax C.int, circleCenter, outNearest *C.float2) C.int {
+	return circleWallNearestNative550280(true, tileOrigin, minOffset, maxOffset, clampMin, clampMax, circleCenter, outNearest)
 }

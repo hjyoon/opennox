@@ -1,11 +1,94 @@
 package legacy
 
 import (
+	"bytes"
 	"testing"
 	"time"
 
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/opennox/v1/client"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/internal/netlist"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
+
+type alternatePickupTestClient struct {
+	Client
+	item *client.Drawable
+}
+
+func (c alternatePickupTestClient) NewDrawableForThing_45A240(index int) *client.Drawable {
+	if index == int(c.item.TypeIDVal) {
+		return c.item
+	}
+	return nil
+}
+
+type alternatePickupTestServer struct {
+	Server
+	core *server.Server
+}
+
+func (s alternatePickupTestServer) S() *server.Server { return s.core }
+
+func TestInventoryPickupFillsEmptyAlternateHandsAfterSwap(t *testing.T) {
+	hammer, freeHammer := alloc.New(client.Drawable{})
+	t.Cleanup(freeHammer)
+	*hammer = client.Drawable{
+		TypeIDVal: 302, ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(object.WeaponHammer),
+	}
+	weapon, freeWeapon := alloc.New(client.Drawable{})
+	t.Cleanup(freeWeapon)
+	*weapon = client.Drawable{NetCode32: 12, ObjClass: object.ClassWeapon}
+	shield, freeShield := alloc.New(client.Drawable{})
+	t.Cleanup(freeShield)
+	*shield = client.Drawable{NetCode32: 13, ObjClass: object.ClassArmor, ObjSubClass: object.SubClass(object.ArmorShield)}
+	srv := server.New(nil, nil, strman.New())
+	t.Cleanup(srv.Close)
+	srv.NetList.Init()
+	t.Cleanup(srv.NetList.Free)
+
+	oldGrid, oldEquipment, oldHands := *inventoryGrid, inventoryOwner.equipped, inventoryAlternateHands
+	oldSelected, oldPrevious := clientItemStorageNative.secondarySelected, clientItemStorageNative.secondaryPrevious
+	oldDequip, oldClient, oldServer, oldFlags := weaponAwaitingDequip_6D7BF0, GetClient, GetServer, noxflags.GetGame()
+	t.Cleanup(func() {
+		*inventoryGrid, inventoryOwner.equipped, inventoryAlternateHands = oldGrid, oldEquipment, oldHands
+		clientItemStorageNative.secondarySelected, clientItemStorageNative.secondaryPrevious = oldSelected, oldPrevious
+		weaponAwaitingDequip_6D7BF0, GetClient, GetServer = oldDequip, oldClient, oldServer
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+	})
+	clear(inventoryGrid[:])
+	inventoryOwner.equipped = [9]*client.Drawable{7: weapon, 8: shield}
+	clientItemStorageNative.secondarySelected = 0
+	weaponAwaitingDequip_6D7BF0, inventoryAlternateHands.pending = nil, nil
+	clearInventoryAlternateShield()
+	inventoryAlternateHands.shieldSelected = true
+	inventoryAlternateHands.emptyWeapon = true
+	GetClient = func() Client { return alternatePickupTestClient{item: hammer} }
+	GetServer = func() Server { return alternatePickupTestServer{core: srv} }
+	noxflags.SetGame(noxflags.GameHost)
+
+	const hammerCode = 499
+	if !insertNewInventoryItem(hammerCode, hammer.TypeIDVal, &itemAmountAttributes{}, nil) {
+		t.Fatal("failed to insert picked-up hammer")
+	}
+	if cell := savedAlternateWeaponCell(); cell == nil || cell.drawable != hammer || cell.codes[0] != hammerCode || cell.alternate == 0 {
+		t.Fatal("picked-up hammer was not selected as the alternate weapon")
+	}
+	if inventoryAlternateHands.shieldSelected || inventoryAlternateHands.emptyWeapon {
+		t.Fatal("selected alternate retained empty-hand state")
+	}
+	if inventoryOwner.equipped[7] != weapon || inventoryOwner.equipped[8] != shield {
+		t.Fatal("picking up the alternate weapon changed the equipped weapon or shield")
+	}
+	if got := srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0); !bytes.Equal(got, []byte{byte(netmsg.MSG_REPORT_SECONDARY_WEAPON), 0xf3, 0x01}) {
+		t.Fatalf("secondary weapon packet = %x, want code %d", got, hammerCode)
+	}
+}
 
 func TestInventoryAlternateHandsWaitsForWeaponBeforeChangingShield(t *testing.T) {
 	start := time.Unix(1, 0)

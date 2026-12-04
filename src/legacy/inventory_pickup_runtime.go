@@ -109,12 +109,11 @@ func insertNewInventoryItem(code, typeID uint32, attrs *itemAmountAttributes, po
 			if position != nil {
 				position.X, position.Y = int32(column), int32(row)
 			}
-			if inventoryStateHasClass461930() != 0 && savedAlternateWeaponCell() == nil && !inventoryAlternateHands.shieldSelected &&
-				(drawable.ObjClass&0x1000 != 0 || drawable.ObjClass&0x1000000 != 0 && drawable.ObjSubClass&2 == 0) {
-				if inventoryAlternateWeaponAllowed(drawable.TypeIDVal) {
-					setInventoryAlternate(cell)
-					cell.alternate = 1
-				}
+			// A swap can remember an empty shield hand in an empty alternate slot.
+			if inventoryStateHasClass461930() != 0 && savedAlternateWeaponCell() == nil && inventoryAlternateHands.shield == 0 &&
+				(drawable.ObjClass&0x1000 != 0 || drawable.ObjClass&0x1000000 != 0 && drawable.ObjSubClass&2 == 0) &&
+				inventoryAlternateWeaponAllowed(drawable.TypeIDVal) {
+				selectInventoryAlternateWeapon(cell, 0)
 			}
 			return true
 		}

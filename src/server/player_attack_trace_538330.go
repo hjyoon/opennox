@@ -10,15 +10,15 @@ import (
 // PlayerAttackData538330 matches the native C attack record. Modifiers can
 // update this same record before damage, wall checks and weapon wear.
 type PlayerAttackData538330 struct {
-	Damage        float32
-	DamageType    uint8
-	_             [3]byte
-	Radius        float32
-	Owner         *Object
-	Position      types.Pointf
-	AllowDisabled uint32
-	Weapon        *Object
-	DirectionMask uint8
+	Damage              float32
+	DamageType          uint8
+	_                   [3]byte
+	Radius              float32
+	Owner               *Object
+	Position            types.Pointf
+	AllowOverlapTargets uint32 // PE32 +0x18, tested against object flag 0x8 at 0053856F.
+	Weapon              *Object
+	DirectionMask       uint8
 }
 
 type PlayerAttackTraceState538330 struct {
@@ -55,7 +55,7 @@ func (state *PlayerAttackTraceState538330) Hit(candidate *Object, attack *Player
 		return
 	}
 	flags := candidate.ObjFlags
-	if flags&0x8040 != 0 || attack.AllowDisabled == 0 && flags&8 != 0 {
+	if flags&(object.FlagDead|object.FlagNoCollide) != 0 || attack.AllowOverlapTargets == 0 && flags&object.FlagAllowOverlap != 0 {
 		return
 	}
 	if candidate.Material != 0x4000 {

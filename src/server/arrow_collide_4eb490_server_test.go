@@ -27,7 +27,7 @@ func TestArrowCollide4EB490NativeLayouts(t *testing.T) {
 		{"attack owner", unsafe.Offsetof(ArrowAttackData{}.Owner), 12, 16},
 		{"attack X", unsafe.Offsetof(ArrowAttackData{}.PosX), 16, 24},
 		{"attack Y", unsafe.Offsetof(ArrowAttackData{}.PosY), 20, 28},
-		{"attack field 24", unsafe.Offsetof(ArrowAttackData{}.Field24), 24, 32},
+		{"attack allow overlap", unsafe.Offsetof(ArrowAttackData{}.AllowOverlapTargets), 24, 32},
 		{"attack source", unsafe.Offsetof(ArrowAttackData{}.Source), 28, 40},
 	}
 	for _, tc := range cases {

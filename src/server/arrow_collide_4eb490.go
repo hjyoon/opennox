@@ -13,14 +13,14 @@ const (
 // record passed to the item and player attack-effect chains by GAME.EXE.
 // Object references deliberately use the caller's native representation.
 type arrowAttack4EB490[O any] struct {
-	Damage     float32
-	DamageType uint8
-	Radius     float32
-	Owner      O
-	PosX       float32
-	PosY       float32
-	Field24    uint32
-	Source     O
+	Damage              float32
+	DamageType          uint8
+	Radius              float32
+	Owner               O
+	PosX                float32
+	PosY                float32
+	AllowOverlapTargets uint32 // PE32 +0x18, cleared at 004EB5AC.
+	Source              O
 }
 
 type arrowCollideHooks4EB490[O, D, M, H any] struct {
@@ -127,14 +127,14 @@ func arrowCollide4EB490[O, D, M, H comparable](
 	radius := hooks.loadRadius(source)
 	dataOwner := hooks.loadDataOwner(data)
 	attack := arrowAttack4EB490[O]{
-		Damage:     damage,
-		DamageType: arrowDamageType4EB490,
-		Radius:     radius,
-		Owner:      dataOwner,
-		PosX:       posX,
-		PosY:       posY,
-		Field24:    0,
-		Source:     source,
+		Damage:              damage,
+		DamageType:          arrowDamageType4EB490,
+		Radius:              radius,
+		Owner:               dataOwner,
+		PosX:                posX,
+		PosY:                posY,
+		AllowOverlapTargets: 0,
+		Source:              source,
 	}
 	hooks.applyAttackEffect(source, dataOwner, &attack)
 	if hooks.loadOwner(source) != target {

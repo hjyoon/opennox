@@ -32,7 +32,7 @@ func TestChakramCollide4EAF00NativeLayouts(t *testing.T) {
 		{"attack owner", unsafe.Offsetof(ChakramAttackData{}.Owner), 12, 16},
 		{"attack X", unsafe.Offsetof(ChakramAttackData{}.PosX), 16, 24},
 		{"attack Y", unsafe.Offsetof(ChakramAttackData{}.PosY), 20, 28},
-		{"attack field24", unsafe.Offsetof(ChakramAttackData{}.Field24), 24, 32},
+		{"attack allow overlap", unsafe.Offsetof(ChakramAttackData{}.AllowOverlapTargets), 24, 32},
 		{"attack source", unsafe.Offsetof(ChakramAttackData{}.Source), 28, 40},
 	}
 	for _, tc := range cases {

@@ -108,7 +108,7 @@ func checkPlayerAttackTrace538330(t *testing.T, input attackTraceStockInput53833
 	state := PlayerAttackTraceState538330{Distance: f32(0x41e80000), Damaged: 0xa1b2c3d4, Closest: objects[2]}
 	record := &PlayerAttackData538330{Damage: f32(input.Damage), DamageType: input.DamageType, Radius: f32(input.Radius),
 		Position: types.Ptf(f32(input.Center[0]), f32(input.Center[1])), Weapon: weapons[input.Weapon],
-		AllowDisabled: input.AllowDisabled, DirectionMask: input.DirectionMask}
+		AllowOverlapTargets: input.AllowDisabled, DirectionMask: input.DirectionMask}
 	if input.Owner != 0 {
 		record.Owner = objects[3]
 	}

@@ -157,11 +157,11 @@ func (a *playerMeleeAttack538960) punch(animation uint8) int {
 	return a.finish(current, frames)
 }
 
-func (a *playerMeleeAttack538960) hit(damageType uint8, allowDisabled uint32, miss sound.ID) {
+func (a *playerMeleeAttack538960) hit(damageType uint8, allowOverlapTargets uint32, miss sound.ID) {
 	damage := GetServer().S().CalcBoltDamage4EF1E0(a.strength, a.modifier)
 	if !traceMeleeAttack538960(server.PlayerAttackData538330{
 		Damage: float32(damage), DamageType: damageType, Radius: a.unit.Shape.Circle.R + a.modifier.Range,
-		Owner: a.unit, Position: a.unit.PosVec, AllowDisabled: allowDisabled, Weapon: a.weapon, DirectionMask: 1,
+		Owner: a.unit, Position: a.unit.PosVec, AllowOverlapTargets: allowOverlapTargets, Weapon: a.weapon, DirectionMask: 1,
 	}) {
 		a.sound(miss)
 	}
@@ -175,7 +175,7 @@ func (a *playerMeleeAttack538960) hammer() {
 	traceMeleeAttack538960(server.PlayerAttackData538330{
 		Damage: float32(damage), DamageType: 2, Radius: a.modifier.Range,
 		Owner: a.unit, Position: types.Ptf(a.unit.PosVec.X+float32(cosine*35), a.unit.PosVec.Y+float32(sine*35)),
-		AllowDisabled: 1, Weapon: a.weapon, DirectionMask: 1,
+		AllowOverlapTargets: 1, Weapon: a.weapon, DirectionMask: 1,
 	})
 	magnitude := math.RoundToEven(float64(float32(a.strength) * 0.1))
 	GetServer().S().EarthquakeFromNative4D9110(&a.unit.PosVec, int32(magnitude))

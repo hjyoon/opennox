@@ -13,6 +13,6 @@ var (
 	_ = [1]struct{}{}[16-unsafe.Offsetof(ChakramAttackData{}.Owner)]
 	_ = [1]struct{}{}[24-unsafe.Offsetof(ChakramAttackData{}.PosX)]
 	_ = [1]struct{}{}[28-unsafe.Offsetof(ChakramAttackData{}.PosY)]
-	_ = [1]struct{}{}[32-unsafe.Offsetof(ChakramAttackData{}.Field24)]
+	_ = [1]struct{}{}[32-unsafe.Offsetof(ChakramAttackData{}.AllowOverlapTargets)]
 	_ = [1]struct{}{}[40-unsafe.Offsetof(ChakramAttackData{}.Source)]
 )

@@ -21,14 +21,14 @@ const (
 // record passed to the item and player attack-effect chains by GAME.EXE.
 // Object references deliberately use the caller's native representation.
 type chakramAttack4EAF00[O any] struct {
-	Damage     float32
-	DamageType uint8
-	Radius     float32
-	Owner      O
-	PosX       float32
-	PosY       float32
-	Field24    uint32
-	Source     O
+	Damage              float32
+	DamageType          uint8
+	Radius              float32
+	Owner               O
+	PosX                float32
+	PosY                float32
+	AllowOverlapTargets uint32 // PE32 +0x18, cleared at 004EB121.
+	Source              O
 }
 
 type chakramCollideHooks4EAF00[O comparable, U, P, V, C, M any] struct {
@@ -166,14 +166,14 @@ func chakramCollide4EAF00[O comparable, U, P, V, C, M comparable](
 	posX := hooks.loadPosX(source)
 	posY := hooks.loadPosY(source)
 	attack := chakramAttack4EAF00[O]{
-		Damage:     hooks.calcBoltDamage(strength, projectileClass),
-		DamageType: uint8(chakramDamageType4EAF00),
-		Radius:     hooks.loadRadius(source) + chakramAttackRadiusAdd4EAF00,
-		Owner:      owner,
-		PosX:       posX,
-		PosY:       posY,
-		Field24:    0,
-		Source:     source,
+		Damage:              hooks.calcBoltDamage(strength, projectileClass),
+		DamageType:          uint8(chakramDamageType4EAF00),
+		Radius:              hooks.loadRadius(source) + chakramAttackRadiusAdd4EAF00,
+		Owner:               owner,
+		PosX:                posX,
+		PosY:                posY,
+		AllowOverlapTargets: 0,
+		Source:              source,
 	}
 	hooks.applyAttackEffect(source, owner, &attack)
 	hooks.preAttackEffects(target, owner, source, &attack)

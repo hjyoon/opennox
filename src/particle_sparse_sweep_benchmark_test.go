@@ -24,7 +24,7 @@ func BenchmarkParticleSparseSweep4AFD40(b *testing.B) {
 					owner.Init(nil)
 					b.Cleanup(owner.Free)
 					for i := 0; i < count; i++ {
-						owner.nox_xxx_particleFxNew_4AF990(image.Pt(71, 101), 1, math.MaxInt32, color.White)
+						owner.newParticleEffect_4AF990(image.Pt(71, 101), 1, math.MaxInt32, color.White)
 						particleSparseGap4AFD40(gap)
 					}
 					b.ReportAllocs()

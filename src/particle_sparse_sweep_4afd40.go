@@ -47,7 +47,7 @@ func particleCallbacksMayMutate4AFD40(p *particleFx, drawPC, updatePC uintptr) b
 	if p.flags&8 != 0 || p.drawFunc == nil {
 		return false
 	}
-	if reflect.ValueOf(p.drawFunc).Pointer() != drawPC || p.image != nil || p.rendPart != nil || p.drawable12 != nil && p.drawableVp != nil {
+	if reflect.ValueOf(p.drawFunc).Pointer() != drawPC || p.image != nil || p.rendPart != nil || p.spriteDrawable != nil && p.spriteViewport != nil {
 		return true
 	}
 	if p.pointSize == 0 {
@@ -66,8 +66,8 @@ func particleCallbacksMayMutate4AFD40(p *particleFx, drawPC, updatePC uintptr) b
 }
 
 func (pfx *partFXes) drawSparseParticles4AFD40(after unsafe.Pointer) {
-	drawPC := reflect.ValueOf(partfxDraw).Pointer()
-	updatePC := reflect.ValueOf(partfxUpdateDef).Pointer()
+	drawPC := reflect.ValueOf(drawDefaultParticle_4AFEB0).Pointer()
+	updatePC := reflect.ValueOf(updateDefaultParticle_4B0020).Pointer()
 	for handle, p := range pfx.byHandle {
 		if uintptr(handle) > uintptr(after) && particleCallbacksMayMutate4AFD40(p, drawPC, updatePC) {
 			// Preserve the live native cursor for arbitrary callbacks. Do

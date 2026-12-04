@@ -667,7 +667,7 @@ type Drawable struct {
 	WasVisible                   uint32         // PE32 offset 0x1E4.
 	HiddenByServer               uint32         // PE32 offset 0x1E8.
 	AudioLoop                    uint32         // 123, 492
-	Field_124                    unsafe.Pointer // 124, 496
+	ParticleEffectHandle         unsafe.Pointer // Go particle backlink in the PE32 layout at +0x1F0. 004AFE50 stored the original backlink at +0x1B0.
 	Field_125                    uint32         // 125, 500
 	Field_126                    uint32         // 126, 504
 	EffectDirectionWord          uint32         // PE32 +0x1FC. 0048F175, 004995EE and 004998C8 write the direction in the low WORD.

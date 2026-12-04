@@ -23,18 +23,18 @@ func particleSweepOwner4AFD40(t *testing.T) *partFXes {
 // Labels are fixture inputs, not allocator addresses or map iteration order.
 // Callbacks observe the real Draw contract; they do not choose its traversal.
 func particleSweepTrace4AFD40(pfx *partFXes, label int, trace *[]string, callback func(string, int)) *particleFx {
-	p := pfx.nox_xxx_particleFxNew_4AF990(image.Pt(71, 101), 1, 64, color.White)
-	p.field_68 = label
+	p := pfx.newParticleEffect_4AF990(image.Pt(71, 101), 1, 64, color.White)
+	p.horizontalOffset = label
 	p.drawFunc = func(p *particleFx) {
-		*trace = append(*trace, fmt.Sprintf("D%d", p.field_68))
+		*trace = append(*trace, fmt.Sprintf("D%d", p.horizontalOffset))
 		if callback != nil {
-			callback("D", p.field_68)
+			callback("D", p.horizontalOffset)
 		}
 	}
 	p.updateFunc = func(p *particleFx) bool {
-		*trace = append(*trace, fmt.Sprintf("U%d", p.field_68))
+		*trace = append(*trace, fmt.Sprintf("U%d", p.horizontalOffset))
 		if callback != nil {
-			callback("U", p.field_68)
+			callback("U", p.horizontalOffset)
 		}
 		return true
 	}
@@ -192,7 +192,7 @@ func TestParticleSweepOriginal4AFD40HiddenAndNil(t *testing.T) {
 				want = append(want, "U0")
 			}
 			pfx.Draw()
-			if !slices.Equal(trace, want) || pfx.byHandle[p.chnd] != p {
+			if !slices.Equal(trace, want) || pfx.byHandle[p.handle] != p {
 				t.Fatalf("original hidden/nil dispatch: got=%v want=%v", trace, want)
 			}
 		})
@@ -206,9 +206,9 @@ func TestParticleSweepOriginal4AFD40TypesAfterParticles(t *testing.T) {
 			var trace []string
 			p := particleSweepTrace4AFD40(pfx, 0, &trace, nil)
 			emitted := 0
-			if pfx.registerParticleFx(func(it *particlefxType) bool {
-				if it.field1 != 1 {
-					t.Fatalf("original callback observes field1=1, not decremented: %d", it.field1)
+			if pfx.registerParticleEmitter_4AFCF0(func(it *particleEmitter) bool {
+				if it.spawnCountdown != 1 {
+					t.Fatalf("original callback observes field1=1, not decremented: %d", it.spawnCountdown)
 				}
 				trace = append(trace, "T")
 				emitted++

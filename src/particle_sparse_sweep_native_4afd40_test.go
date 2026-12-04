@@ -22,14 +22,14 @@ func TestParticleSparseSweepOriginal4AFD40Default(t *testing.T) {
 			owner := particleSweepOwner4AFD40(t)
 			particles := make([]*particleFx, count)
 			for i := range particles {
-				particles[i] = owner.nox_xxx_particleFxNew_4AF990(image.Pt(71, 101), 1, 64, color.White)
+				particles[i] = owner.newParticleEffect_4AF990(image.Pt(71, 101), 1, 64, color.White)
 				particleSparseGap4AFD40(1024)
 			}
 			for frame := 0; frame < 16; frame++ {
 				owner.Draw()
 				for i, p := range particles {
-					if p.cnt40 != frame+1 || p.ticksLeft != 63-frame || owner.byHandle[p.chnd] != p {
-						t.Fatalf("original default update/lifetime, frame=%d slot=%d ticks=%d left=%d", frame, i, p.cnt40, p.ticksLeft)
+					if p.ageTicks != frame+1 || p.ticksLeft != 63-frame || owner.byHandle[p.handle] != p {
+						t.Fatalf("original default update/lifetime, frame=%d slot=%d ticks=%d left=%d", frame, i, p.ageTicks, p.ticksLeft)
 					}
 				}
 			}

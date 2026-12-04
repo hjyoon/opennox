@@ -29,7 +29,7 @@ func (pfx *partFXes) particleSlots4B01B0() func() *particleFx {
 				p = new(particleFx)
 				slots[i] = p
 			}
-			if p.chnd == nil || active[p.chnd] != p {
+			if p.handle == nil || active[p.handle] != p {
 				return p
 			}
 		}

@@ -183,7 +183,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 			t.Fatal("drawable unlink retained an ambient voice")
 		}
 	}
-	if source.Field_124 != nil {
+	if source.ParticleEffectHandle != nil {
 		t.Fatal("native loop stored a channel pointer in the old PE32 handle")
 	}
 	t.Logf("native ambient entry=%p listener=%p OpenAL playback=%+v; movement, natural repeat, independent emitters and unlink verified", source, listener, driver.PlaybackStats())

@@ -16,7 +16,7 @@ func TestParticleSparseSweepOriginal4AFD40HeadlessOverlap(t *testing.T) {
 		t.Run(fmt.Sprintf("rotation-%d", rotation), func(t *testing.T) {
 			owner, pix, win, seat := newParticleRegistrationHeadless4B01B0(t)
 			for i := 0; i < 7; i++ {
-				p := owner.nox_xxx_particleFxNew_4AF990(image.Pt(71, 101), 1, 32, noxcolor.RGBA5551(palette[(i+rotation)%7]))
+				p := owner.newParticleEffect_4AF990(image.Pt(71, 101), 1, 32, noxcolor.RGBA5551(palette[(i+rotation)%7]))
 				p.pointSize = 2
 				particleSparseGap4AFD40(4096)
 			}
@@ -48,18 +48,18 @@ func (c particleSparseCallbackColor4AFD40) RGBA() (r, g, b, a uint32) {
 func TestParticleSparseSweepOriginal4AFD40HeadlessColorCallback(t *testing.T) {
 	owner, pix, win, seat := newParticleRegistrationHeadless4B01B0(t)
 	created := false
-	p := owner.nox_xxx_particleFxNew_4AF990(image.Pt(71, 101), 1, 32, particleSparseCallbackColor4AFD40{call: func() {
+	p := owner.newParticleEffect_4AF990(image.Pt(71, 101), 1, 32, particleSparseCallbackColor4AFD40{call: func() {
 		if !created {
 			created = true
 			particleSparseGap4AFD40(16384)
-			child := owner.nox_xxx_particleFxNew_4AF990(image.Pt(71, 101), 1, 32, noxcolor.RGBA5551(0x001f))
+			child := owner.newParticleEffect_4AF990(image.Pt(71, 101), 1, 32, noxcolor.RGBA5551(0x001f))
 			child.pointSize = 2
 		}
 	}})
 	p.pointSize = 2
 	particleSparseGap4AFD40(4096)
 	// Ensure traversal is already sparse before the custom color is invoked.
-	other := owner.nox_xxx_particleFxNew_4AF990(image.Pt(71, 101), 1, 32, noxcolor.RGBA5551(0x03e0))
+	other := owner.newParticleEffect_4AF990(image.Pt(71, 101), 1, 32, noxcolor.RGBA5551(0x03e0))
 	other.pointSize = 2
 	want := make([]uint16, len(pix.Pix))
 	for y := 89; y < 91; y++ {

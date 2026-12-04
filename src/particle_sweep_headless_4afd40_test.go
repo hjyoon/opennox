@@ -27,7 +27,7 @@ func TestParticleSweepOriginal4AFD40HeadlessOverlap(t *testing.T) {
 						if mode == "expiry" {
 							duration = 2*i + 1
 						}
-						slots[i] = owner.nox_xxx_particleFxNew_4AF990(image.Pt(71, 101), 1, duration, noxcolor.RGBA5551(colors[i]))
+						slots[i] = owner.newParticleEffect_4AF990(image.Pt(71, 101), 1, duration, noxcolor.RGBA5551(colors[i]))
 						slots[i].pointSize = 2
 						assertParticleRegistration4B01B0(t, owner, slots[i])
 					}
@@ -47,7 +47,7 @@ func TestParticleSweepOriginal4AFD40HeadlessOverlap(t *testing.T) {
 							}
 							for _, i := range lowSlots {
 								colors[i] = palette[(6-i+rotation)%len(palette)]
-								p := owner.nox_xxx_particleFxNew_4AF990(image.Pt(71, 101), 1, 64, noxcolor.RGBA5551(colors[i]))
+								p := owner.newParticleEffect_4AF990(image.Pt(71, 101), 1, 64, noxcolor.RGBA5551(colors[i]))
 								if p != slots[i] {
 									t.Fatalf("visible replacement did not reuse original low slot %d", i)
 								}

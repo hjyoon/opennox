@@ -83,10 +83,10 @@ func TestParticleRegistrationOriginal4B01B0HeadlessDefaultLifecycle(t *testing.T
 		for _, hidden := range []bool{false, true} {
 			t.Run(fmt.Sprintf("duration-%d/hidden-%t", duration, hidden), func(t *testing.T) {
 				owner, pix, win, sc := newParticleRegistrationHeadless4B01B0(t)
-				p := owner.nox_xxx_particleFxNew_4AF990(image.Pt(71, 101), 1, duration, color.White)
+				p := owner.newParticleEffect_4AF990(image.Pt(71, 101), 1, duration, color.White)
 				assertParticleRegistration4B01B0(t, owner, p)
-				handle := p.chnd
-				p.pointSize, p.xrel16, p.yrel16 = 2, 0x8000, -0x4000
+				handle := p.handle
+				p.pointSize, p.velocityX16, p.velocityY16 = 2, 0x8000, -0x4000
 				if hidden {
 					p.flags = 8
 				}
@@ -101,10 +101,10 @@ func TestParticleRegistrationOriginal4B01B0HeadlessDefaultLifecycle(t *testing.T
 					owner.Draw()
 					presentParticleRegistration4B01B0(t, pix, win, sc, want, tick)
 					if tick < duration {
-						if owner.asParticlefx(handle) != p || p.ticksLeft != duration-tick-1 || p.cnt40 != tick+1 || p.x16 != (71<<16)+(tick+1)*0x8000 || p.y16 != (101<<16)-(tick+1)*0x4000 {
+						if owner.particleForHandle(handle) != p || p.ticksLeft != duration-tick-1 || p.ageTicks != tick+1 || p.x16 != (71<<16)+(tick+1)*0x8000 || p.y16 != (101<<16)-(tick+1)*0x4000 {
 							t.Fatal("real default update differs from pre-expiry original state")
 						}
-					} else if owner.asParticlefx(handle) != nil || len(owner.byHandle) != 0 || p.cnt40 != duration+1 || p.ticksLeft != -1 || p.x16 != (71<<16)+duration*0x8000 || p.y16 != (101<<16)-duration*0x4000 {
+					} else if owner.particleForHandle(handle) != nil || len(owner.byHandle) != 0 || p.ageTicks != duration+1 || p.ticksLeft != -1 || p.x16 != (71<<16)+duration*0x8000 || p.y16 != (101<<16)-duration*0x4000 {
 						t.Fatal("expiry did not remove the real slot at the original boundary")
 					}
 				}
@@ -176,7 +176,7 @@ func TestParticleRegistrationOriginal4B01B0HeadlessRealType1(t *testing.T) {
 						v := initial[i]
 						refs[i] = particleType1Reference4B01B0{horizontal: v[0], delay: v[1], vertical: v[2], x: 135 << 16, y: 131 << 16, left: 128}
 						for _, p := range owner.byHandle {
-							if p.field_68 == int(v[0]) && p.remains44 == int(v[1]) && p.yrel16 == int(v[2]) {
+							if p.horizontalOffset == int(v[0]) && p.delayTicks == int(v[1]) && p.velocityY16 == int(v[2]) {
 								particles[i] = p
 							}
 						}
@@ -204,7 +204,7 @@ func TestParticleRegistrationOriginal4B01B0HeadlessRealType1(t *testing.T) {
 						}
 						for i, p := range particles {
 							r := refs[i]
-							if p.cnt40 != int(r.ticks) || p.ticksLeft != int(r.left) || p.remains44 != int(r.delay) || p.x16 != int(r.x) || p.y16 != int(r.y) || p.field_68 != int(r.horizontal) || p.field_72 != int(r.accel) || p.field_76 != int(r.phase) || (owner.asParticlefx(p.chnd) == p) != (r.left >= 0) {
+							if p.ageTicks != int(r.ticks) || p.ticksLeft != int(r.left) || p.delayTicks != int(r.delay) || p.x16 != int(r.x) || p.y16 != int(r.y) || p.horizontalOffset != int(r.horizontal) || p.horizontalVelocity != int(r.accel) || p.horizontalScale != int(r.phase) || (owner.particleForHandle(p.handle) == p) != (r.left >= 0) {
 								t.Fatalf("actual type-1 DWORD motion/lifetime/free differs: tick=%d particle=%d", tick, i)
 							}
 						}

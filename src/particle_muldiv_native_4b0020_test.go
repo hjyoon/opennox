@@ -196,16 +196,16 @@ func (r *particleMulDivState4B0020) step() {
 }
 
 func setParticleMulDivInput4B0020(p *particleFx, r particleMulDivState4B0020) {
-	p.xrel16, p.yrel16, p.zrel16 = int(r.vx), int(r.vy), int(r.vz)
-	p.xrel16md, p.yrel16md, p.zrel16md = int(r.ax), int(r.ay), int(r.az)
-	p.zrel16off, p.remains44 = int(r.gravity), int(r.delay)
-	p.setMulDiv(int(r.bounce), r.bouncing)
+	p.velocityX16, p.velocityY16, p.velocityZ16 = int(r.vx), int(r.vy), int(r.vz)
+	p.velocityScaleX, p.velocityScaleY, p.velocityScaleZ = int(r.ax), int(r.ay), int(r.az)
+	p.verticalAcceleration16, p.delayTicks = int(r.gravity), int(r.delay)
+	p.setParticleBounce_4AFC60(int(r.bounce), r.bouncing)
 }
 
 func assertParticleMulDivState4B0020(t *testing.T, owner *partFXes, p *particleFx, r particleMulDivState4B0020, tick int) {
 	t.Helper()
-	if p.x16 != int(r.x) || p.y16 != int(r.y) || p.z16 != int(r.z) || p.xrel16 != int(r.vx) || p.yrel16 != int(r.vy) || p.zrel16 != int(r.vz) || p.ticksLeft != int(r.left) || p.remains44 != int(r.delay) || p.cnt40 != int(r.ticks) || (owner.asParticlefx(p.chnd) == p) == r.dead {
-		t.Fatalf("real default update/bounce/damping/free differs at tick %d: p=(%d,%d,%d,%d,%d,%d,%d,%d,%d) original=%+v", tick, p.x16, p.y16, p.z16, p.xrel16, p.yrel16, p.zrel16, p.ticksLeft, p.remains44, p.cnt40, r)
+	if p.x16 != int(r.x) || p.y16 != int(r.y) || p.z16 != int(r.z) || p.velocityX16 != int(r.vx) || p.velocityY16 != int(r.vy) || p.velocityZ16 != int(r.vz) || p.ticksLeft != int(r.left) || p.delayTicks != int(r.delay) || p.ageTicks != int(r.ticks) || (owner.particleForHandle(p.handle) == p) == r.dead {
+		t.Fatalf("real default update/bounce/damping/free differs at tick %d: p=(%d,%d,%d,%d,%d,%d,%d,%d,%d) original=%+v", tick, p.x16, p.y16, p.z16, p.velocityX16, p.velocityY16, p.velocityZ16, p.ticksLeft, p.delayTicks, p.ageTicks, r)
 	}
 }
 
@@ -223,7 +223,7 @@ func TestParticleMulDivOriginal4B0020RealDefaultUpdates(t *testing.T) {
 				owner.Init(nil)
 				defer owner.Free()
 				r := particleMulDivInput4B0020(mask, bounce)
-				p := owner.nox_xxx_particleFxNew_4AF990(image.Pt(135, 131), 1, 4, color.White)
+				p := owner.newParticleEffect_4AF990(image.Pt(135, 131), 1, 4, color.White)
 				assertParticleRegistration4B01B0(t, &owner, p)
 				setParticleMulDivInput4B0020(p, r)
 				p.flags |= 8 // actual hidden-input path; no draw/update result hook
@@ -233,7 +233,7 @@ func TestParticleMulDivOriginal4B0020RealDefaultUpdates(t *testing.T) {
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= 0xffffffff {
 					t.Fatal("source drawable not native C-owned high-address memory")
 				}
-				p.setDrawable8(dr)
+				p.setFollowDrawable_4AFB10(dr)
 				// Point8 equals current position so attachment does not add motion.
 				dr.PreviousPositionX, dr.PreviousPositionY = 135, 131
 				before := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(dr)), int(unsafe.Sizeof(*dr))))

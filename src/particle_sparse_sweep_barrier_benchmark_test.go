@@ -24,9 +24,9 @@ func BenchmarkParticleSparseBarrier4AFD40(b *testing.B) {
 			owner.Init(nil)
 			b.Cleanup(owner.Free)
 			for i := 0; i < 1025; i++ {
-				p := owner.nox_xxx_particleFxNew_4AF990(image.Pt(71, 101), 1, math.MaxInt32, color.White)
-				p.updateFunc = func(p *particleFx) bool { return partfxUpdateDef(p) }
-				if reflect.ValueOf(p.updateFunc).Pointer() == reflect.ValueOf(partfxUpdateDef).Pointer() {
+				p := owner.newParticleEffect_4AF990(image.Pt(71, 101), 1, math.MaxInt32, color.White)
+				p.updateFunc = func(p *particleFx) bool { return updateDefaultParticle_4B0020(p) }
+				if reflect.ValueOf(p.updateFunc).Pointer() == reflect.ValueOf(updateDefaultParticle_4B0020).Pointer() {
 					b.Fatal("callback fixture did not use an unknown function entry")
 				}
 				particleSparseGap4AFD40(gap)

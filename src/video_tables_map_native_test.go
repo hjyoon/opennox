@@ -136,7 +136,7 @@ func TestVideoTrigActualInitializerAndParticlePoints4AEE30(t *testing.T) {
 				xword = original[clamped+64]
 			}
 			want := image.Pt((radius*int(xword))>>16, (radius*int(original[clamped]))>>16)
-			if got := sub_4AEDA0(index, radius); got != want {
+			if got := particleOffsetAtAngle_4AEDA0(index, radius); got != want {
 				t.Fatalf("actual particle trig point index=%d radius=%d: got=%v original=%v", index, radius, got, want)
 			}
 			points++

@@ -72,13 +72,13 @@ func TestParticleRNG32Original48C5E0BoundaryStreams(t *testing.T) {
 			t.Run(fmt.Sprintf("seed-%08x/low-%d/high-%d", seed, bounds.low, bounds.high), func(t *testing.T) {
 				pfx := partFXes{}
 				pfx.rand.u16, pfx.rand.u32 = 0xbeef, seed
-				pfx.types[7].field1, pfx.types[7].field4 = 71, 79
-				before := pfx.types
+				pfx.emitters[7].spawnCountdown, pfx.emitters[7].spawnLimit = 71, 79
+				before := pfx.emitters
 				word := seed
 				if !particleRNG32Recover48C5E0(t, func() {
 					for i := 0; i < 8; i++ {
 						want, next := particleRNG32Range48C5E0(word, bounds.low, bounds.high)
-						got := pfx.randI32(bounds.low, bounds.high)
+						got := pfx.particleRandInt_48C5E0(bounds.low, bounds.high)
 						if got != want || pfx.rand.u32 != next {
 							t.Fatalf("step %d result=%d state=%08x, original result=%d state=%08x", i, got, pfx.rand.u32, want, next)
 						}
@@ -87,7 +87,7 @@ func TestParticleRNG32Original48C5E0BoundaryStreams(t *testing.T) {
 				}) {
 					return
 				}
-				if pfx.rand.u16 != 0xbeef || !reflect.DeepEqual(pfx.types, before) || pfx.r != nil || pfx.byHandle != nil {
+				if pfx.rand.u16 != 0xbeef || !reflect.DeepEqual(pfx.emitters, before) || pfx.r != nil || pfx.byHandle != nil {
 					t.Fatal("RNG32 changed the 16-bit stream, particle table, renderer, or native-handle map")
 				}
 			})
@@ -101,7 +101,7 @@ func TestParticleRNG32Original48C5E0AllBasisAndLowWords(t *testing.T) {
 	if !particleRNG32Recover48C5E0(t, func() {
 		for i := 0; i < 32; i++ {
 			pfx.rand.u32 = uint32(1) << i
-			got := pfx.randI32(0, 0)
+			got := pfx.particleRandInt_48C5E0(0, 0)
 			if got != 0 || pfx.rand.u32 != particleRNG32Basis48C5E0[i] {
 				t.Fatalf("bit %d: result=%d state=%08x, original column=%08x", i, got, pfx.rand.u32, particleRNG32Basis48C5E0[i])
 			}
@@ -109,7 +109,7 @@ func TestParticleRNG32Original48C5E0AllBasisAndLowWords(t *testing.T) {
 		for seed := uint32(0); seed <= 0xffff; seed++ {
 			pfx.rand.u32 = seed
 			want, next := particleRNG32Range48C5E0(seed, -256, 256)
-			if got := pfx.randI32(-256, 256); got != want || pfx.rand.u32 != next {
+			if got := pfx.particleRandInt_48C5E0(-256, 256); got != want || pfx.rand.u32 != next {
 				t.Fatalf("low word %04x: result=%d state=%08x, want %d/%08x", seed, got, pfx.rand.u32, want, next)
 			}
 		}
@@ -130,7 +130,7 @@ func TestParticleRNG32Original48C5E0InitialLiteralStream(t *testing.T) {
 	want := []uint32{0x982811ac, 0x79b2ee28, 0xb5f2dd97, 0x02f9b741, 0x2e135d6d, 0xbef586c0, 0x73a478a2, 0x62e63cb5}
 	particleRNG32Recover48C5E0(t, func() {
 		for i, word := range want {
-			if got := pfx.randI32(math.MinInt32, math.MinInt32); got != math.MinInt32 || pfx.rand.u32 != word {
+			if got := pfx.particleRandInt_48C5E0(math.MinInt32, math.MinInt32); got != math.MinInt32 || pfx.rand.u32 != word {
 				t.Fatalf("initial stream step %d: result=%d state=%08x, original state=%08x", i, got, pfx.rand.u32, word)
 			}
 		}
@@ -174,24 +174,24 @@ func TestParticleRNG32Original48C5E0PointFactoryLifecycle(t *testing.T) {
 			}
 			duration, next := particleRNG32Range48C5E0(word, 1, 17)
 			word = next
-			p := pfx.nox_xxx_particleFxNew_4AF990(position, 1, pfx.randI32(1, 17), color.White)
+			p := pfx.newParticleEffect_4AF990(position, 1, pfx.particleRandInt_48C5E0(1, 17), color.White)
 			if p == nil || p.pos != wantPos || p.ticksLeft != duration || pfx.rand.u32 != word {
 				t.Fatal("real particle factory/RNG32 state differs")
 			}
 			handle := p.C()
-			if handle == nil || pfx.asParticlefx(handle) != p || (unsafe.Sizeof(uintptr(0)) == 8 && uintptr(handle) <= math.MaxUint32) {
+			if handle == nil || pfx.particleForHandle(handle) != p || (unsafe.Sizeof(uintptr(0)) == 8 && uintptr(handle) <= math.MaxUint32) {
 				t.Fatal("real particle handle lost native width or ownership")
 			}
 			p.drawFunc = nil // No renderer assets are part of this fixture.
-			p.xrel16, p.yrel16, p.zrel16 = 0x4000, -0x2000, 0
+			p.velocityX16, p.velocityY16, p.velocityZ16 = 0x4000, -0x2000, 0
 			for tick := 1; tick <= duration; tick++ {
 				pfx.Draw()
-				if pfx.asParticlefx(handle) != p || p.ticksLeft != duration-tick || p.cnt40 != tick || p.x16 != (wantPos.X<<16)+tick*0x4000 || p.y16 != (wantPos.Y<<16)-tick*0x2000 || p.z16 != 0x10000 {
+				if pfx.particleForHandle(handle) != p || p.ticksLeft != duration-tick || p.ageTicks != tick || p.x16 != (wantPos.X<<16)+tick*0x4000 || p.y16 != (wantPos.Y<<16)-tick*0x2000 || p.z16 != 0x10000 {
 					t.Fatal("actual particle update position/lifetime differs")
 				}
 			}
 			pfx.Draw()
-			if pfx.asParticlefx(handle) != nil || len(pfx.byHandle) != 0 {
+			if pfx.particleForHandle(handle) != nil || len(pfx.byHandle) != 0 {
 				t.Fatal("expired real particle was not released")
 			}
 		}

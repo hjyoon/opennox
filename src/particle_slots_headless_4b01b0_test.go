@@ -24,7 +24,7 @@ func TestParticleSlotsOriginal4B01B0HeadlessReuse(t *testing.T) {
 			owner, pix, win, sc := newParticleRegistrationHeadless4B01B0(t)
 			var slots [3]*particleFx
 			for i := range slots {
-				slots[i] = owner.nox_xxx_particleFxNew_4AF990(image.Pt(71+i*20, 101), 1, 4, color.White)
+				slots[i] = owner.newParticleEffect_4AF990(image.Pt(71+i*20, 101), 1, 4, color.White)
 				assertParticleRegistration4B01B0(t, owner, slots[i])
 				slots[i].pointSize = 2
 			}
@@ -38,7 +38,7 @@ func TestParticleSlotsOriginal4B01B0HeadlessReuse(t *testing.T) {
 				slots[index].free()
 			}
 			for i, index := range tc.want {
-				p := owner.nox_xxx_particleFxNew_4AF990(image.Pt(71+index*20, 101), 1, 3, color.White)
+				p := owner.newParticleEffect_4AF990(image.Pt(71+index*20, 101), 1, 3, color.White)
 				assertParticleRegistration4B01B0(t, owner, p)
 				if p != slots[index] {
 					t.Fatalf("actual visible factory allocation %d did not choose original low slot %d", i, index)

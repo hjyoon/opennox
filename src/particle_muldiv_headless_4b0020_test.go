@@ -23,7 +23,7 @@ func TestParticleMulDivOriginal4B0020HeadlessDampingBounce(t *testing.T) {
 				}()
 				owner, pix, win, sc := newParticleRegistrationHeadless4B01B0(t)
 				r := particleMulDivInput4B0020(mask, bounce)
-				p := owner.nox_xxx_particleFxNew_4AF990(image.Pt(135, 131), 1, 4, color.White)
+				p := owner.newParticleEffect_4AF990(image.Pt(135, 131), 1, 4, color.White)
 				assertParticleRegistration4B01B0(t, owner, p)
 				setParticleMulDivInput4B0020(p, r)
 				p.pointSize = 2

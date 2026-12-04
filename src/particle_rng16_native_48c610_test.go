@@ -46,18 +46,18 @@ func TestParticleRNG16Original48C610BoundaryStreams(t *testing.T) {
 		t.Run(fmt.Sprintf("seed-%04x", seed), func(t *testing.T) {
 			pfx := partFXes{}
 			pfx.rand.u16, pfx.rand.u32 = seed, 0x89abcdef
-			pfx.types[5].field1, pfx.types[5].field4 = 57, 59
-			before := pfx.types
+			pfx.emitters[5].spawnCountdown, pfx.emitters[5].spawnLimit = 57, 59
+			before := pfx.emitters
 			particleRNG16Recover48C610(t, func() {
 				word := seed
 				for i := 0; i < 64; i++ {
 					word = particleRNG16Word48C610(word)
-					if got := pfx.randU16(); got != word || pfx.rand.u16 != word {
+					if got := pfx.particleRandU16_48C610(); got != word || pfx.rand.u16 != word {
 						t.Fatalf("step %d: returned=%04x state=%04x, original WORD=%04x", i, got, pfx.rand.u16, word)
 					}
 				}
 			})
-			if pfx.rand.u32 != 0x89abcdef || !reflect.DeepEqual(before, pfx.types) || pfx.r != nil || pfx.byHandle != nil {
+			if pfx.rand.u32 != 0x89abcdef || !reflect.DeepEqual(before, pfx.emitters) || pfx.r != nil || pfx.byHandle != nil {
 				t.Fatal("RNG16 changed RNG32, particle table, renderer, or handle map")
 			}
 		})
@@ -71,7 +71,7 @@ func TestParticleRNG16Original48C610ExhaustiveWords(t *testing.T) {
 		for seed := uint32(0); seed <= 0xffff; seed++ {
 			pfx.rand.u16 = uint16(seed)
 			want := particleRNG16Word48C610(uint16(seed))
-			if got := pfx.randU16(); got != want || pfx.rand.u16 != want {
+			if got := pfx.particleRandU16_48C610(); got != want || pfx.rand.u16 != want {
 				t.Fatalf("input %04x: returned=%04x state=%04x, original WORD=%04x", seed, got, pfx.rand.u16, want)
 			}
 		}
@@ -90,7 +90,7 @@ func TestParticleRNG16Original48C610InitialLiteralStream(t *testing.T) {
 	want := []uint16{0xaf66, 0x8ab6, 0xca4d, 0x0c8e, 0x71e2, 0x1d2b, 0xce25, 0x2376, 0x7e21, 0x7376, 0x0e37, 0x63e1, 0xbb36, 0x14c6, 0x9b7a, 0x7679}
 	particleRNG16Recover48C610(t, func() {
 		for i, word := range want {
-			if got := pfx.randU16(); got != word || pfx.rand.u16 != word {
+			if got := pfx.particleRandU16_48C610(); got != word || pfx.rand.u16 != word {
 				t.Fatalf("initial stream %d: returned=%04x state=%04x, original WORD=%04x", i, got, pfx.rand.u16, word)
 			}
 		}
@@ -110,14 +110,14 @@ func TestParticleRNG16Original48C610InterleavedStreams(t *testing.T) {
 				for i := 0; i < 128; i++ {
 					call16 := func() {
 						word = particleRNG16Word48C610(word)
-						if got := pfx.randU16(); got != word || pfx.rand.u16 != word || pfx.rand.u32 != dword {
+						if got := pfx.particleRandU16_48C610(); got != word || pfx.rand.u16 != word || pfx.rand.u32 != dword {
 							t.Fatal("WORD call changed the original/interleaved streams")
 						}
 					}
 					call32 := func() {
 						want, next := particleRNG32Range48C5E0(dword, -256, 256)
 						dword = next
-						if got := pfx.randI32(-256, 256); got != want || pfx.rand.u32 != dword || pfx.rand.u16 != word {
+						if got := pfx.particleRandInt_48C5E0(-256, 256); got != want || pfx.rand.u32 != dword || pfx.rand.u16 != word {
 							t.Fatal("DWORD call changed the original/interleaved streams")
 						}
 					}

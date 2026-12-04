@@ -44,15 +44,15 @@ const (
 )
 
 var (
-	nox_win_width                int = noxDefaultWidth
-	nox_win_height               int = noxDefaultHeight
-	smallWindowMode_699178       bool
-	nox_enable_threads           = true
-	noxPixBuffer                 videoPixelBuffers
-	videoCopyMode                videoBackBufferCopyMode
-	dword_5d4594_1311936         bool
-	func_5d4594_1311924          func()
-	softwareCursorVisible_6F7C5C bool
+	nox_win_width                  int = noxDefaultWidth
+	nox_win_height                 int = noxDefaultHeight
+	smallWindowMode_699178         bool
+	nox_enable_threads             = true
+	noxPixBuffer                   videoPixelBuffers
+	videoCopyMode                  videoBackBufferCopyMode
+	moviePlaybackActive_714A54     bool
+	movieCompletionCallback_714A48 func()
+	softwareCursorVisible_6F7C5C   bool
 
 	nox_win_width_game  = noxDefaultWidth
 	nox_win_height_game = noxDefaultHeight
@@ -264,7 +264,7 @@ func drawInitAll(sz image.Point, flags int) error {
 		return err
 	}
 	c := noxClient
-	sub_4B02D0()
+	resetMoviePlayback_4B02D0()
 	c.r.partfx.Init(c.r)
 	initCircleSectorRenderer_4AE520()
 	if err := c.loadGameFonts(); err != nil {
@@ -274,24 +274,27 @@ func drawInitAll(sz image.Point, flags int) error {
 	return nil
 }
 
-func sub_4B02D0() {
-	dword_5d4594_1311936 = false
-	func_5d4594_1311924 = nil
-	movieFilesStackCur = 0
-	*memmap.PtrUint32(0x5D4594, 1311932) = 0
+// GAME.EXE 004B0610 reads this word to decide whether only Escape can stop a movie.
+const movieEscapeOnlyOffset_714A50 = 0x714A50 - 0x5D4594
+
+func resetMoviePlayback_4B02D0() {
+	moviePlaybackActive_714A54 = false
+	movieCompletionCallback_714A48 = nil
+	queuedMovieCount_714A4C = 0
+	*memmap.PtrUint32(0x5D4594, movieEscapeOnlyOffset_714A50) = 0
 }
 
-func sub4B0640(fnc func()) {
-	func_5d4594_1311924 = fnc
+func setMovieCompletionCallback_4B0640(onComplete func()) {
+	movieCompletionCallback_714A48 = onComplete
 }
 
-func sub_4B05D0() {
-	if dword_5d4594_1311936 {
-		dword_5d4594_1311936 = false
-		movieFilesStackCur = 0
-		if func_5d4594_1311924 != nil {
+func finishMoviePlayback_4B05D0() {
+	if moviePlaybackActive_714A54 {
+		moviePlaybackActive_714A54 = false
+		queuedMovieCount_714A4C = 0
+		if movieCompletionCallback_714A48 != nil {
 			nox_client_clearScreen_440900()
-			func_5d4594_1311924()
+			movieCompletionCallback_714A48()
 		}
 	}
 }

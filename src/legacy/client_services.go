@@ -23,7 +23,7 @@ type Client interface {
 	GetCtrlEvent() CtrlEventHandler
 	SetDrawFunc(fnc func() bool)
 	Nox_client_setCursorType(c gui.Cursor)
-	DrawGeneral(v bool) error
+	DrawGeneral(escapeOnly bool) error
 	ClipWallSegment(from, to image.Point, left, right int) (int, int, bool)
 	ClipWallSegmentToSight_4C42A0(start, end image.Point, left *int, right *int) int32
 	SightScanlineIntersects_4C5630(left int, right int, row int) int

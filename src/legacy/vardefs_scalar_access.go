@@ -333,12 +333,12 @@ func SetTimedPauseDeadline_611CF4(v int) {
 	legacyAddressableWords.timedPauseDeadline_611CF4 = uint32(v)
 }
 
-func Set_dword_5d4594_816340(v int) {
-	clientAudioStorage.musicInitialized_69BA68 = uint32(v)
+func SetMusicInitialized_69BA68(initialized int) {
+	clientAudioStorage.musicInitialized_69BA68 = uint32(initialized)
 }
 
-func Set_dword_5d4594_816348(v int) {
-	clientAudioStorage.musicPlaybackPhase_69BA70 = uint32(v)
+func SetMusicPlaybackPhase_69BA70(phase int) {
+	clientAudioStorage.musicPlaybackPhase_69BA70 = uint32(phase)
 }
 
 func Set_nox_client_translucentFrontWalls_805844(v int) {

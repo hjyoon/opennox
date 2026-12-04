@@ -64,8 +64,8 @@ type Client struct {
 	drawDepths                    []int32
 	info                          clientDrawInfo
 	netPrevMouse                  image.Point
-	inSub4312C0                   bool
-	ticks805996                   uint64
+	audioUpdateInProgress_6991F8  bool
+	lastAudioUpdateTicks_699200   uint64
 	frameTiming                   *frameTiming
 	hostFramePacing               localHostFramePacing
 	joinedFrameDeadline           time.Duration
@@ -209,7 +209,7 @@ func (c *Client) Update() bool {
 		mark = now
 	}
 	legacy.Sub_4519C0()
-	c.sub4312C0()
+	c.updateClientAudio_4312C0()
 	if timing != nil {
 		timing.audio = time.Since(mark)
 	}
@@ -223,20 +223,21 @@ func (c *Client) Update() bool {
 	return true
 }
 
-func (c *Client) sub4312C0() {
+// updateClientAudio_4312C0 services dialog and music at the cadence selected by GAME.EXE.
+func (c *Client) updateClientAudio_4312C0() {
 	ail.Serve()
-	if c.inSub4312C0 {
+	if c.audioUpdateInProgress_6991F8 {
 		return
 	}
-	c.inSub4312C0 = true
+	c.audioUpdateInProgress_6991F8 = true
 	defer func() {
-		c.inSub4312C0 = false
+		c.audioUpdateInProgress_6991F8 = false
 	}()
 	ticks := platformTicks()
 
-	if ticks-c.ticks805996 > 33 {
+	if ticks-c.lastAudioUpdateTicks_699200 > 33 {
 		legacy.Dialogs.UpdateDialogAudio_44D3A0()
 		legacy.MusicModule.UpdatePlayback_43D440()
-		c.ticks805996 = ticks
+		c.lastAudioUpdateTicks_699200 = ticks
 	}
 }

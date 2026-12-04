@@ -18,32 +18,31 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 )
 
-func (c *Client) DrawGeneral(a1 bool) error {
-	dword_5d4594_1311936 = true
-	*memmap.PtrUint32(0x5D4594, 1311932) = uint32(bool2int(a1))
-	// FIXME
-	v1 := false
+// DrawGeneral implements the movie playback entry at GAME.EXE 004B0340.
+func (c *Client) DrawGeneral(escapeOnly bool) error {
+	moviePlaybackActive_714A54 = true
+	*memmap.PtrUint32(0x5D4594, movieEscapeOnlyOffset_714A50) = uint32(bool2int(escapeOnly))
 	videoLog.Println("DrawGeneralStart")
-	if noxflags.HasEngine(noxflags.EngineNoRendering) || v1 /*|| nox_video_renderTargetFlags&0x10 != 0*/ {
+	if noxflags.HasEngine(noxflags.EngineNoRendering) {
 		videoLog.Println("DrawGeneralSkip")
-		sub_4B05D0()
+		finishMoviePlayback_4B05D0()
 		return nil
 	}
 	legacy.StopPlaybackAudioVoices_431290()
 	legacy.MusicModule.PushMusicPause_43DBD0()
 	legacy.Dialogs.ClearDialogRequest_44D8F0()
 	for legacy.MusicModule.MusicStreamActive_43DC40() || legacy.Dialogs.DialogAudioActive_44D930() {
-		c.sub4312C0()
+		c.updateClientAudio_4312C0()
 	}
 	wasCursorVisible := setSoftwareCursorVisible_48B3E0(false)
 	//inpHandler.UnacquireMouse()
 
-	c.playMovieFile(movieFilesStack[0])
+	c.playMovieFile(queuedMoviePaths_714A58[0])
 
 	legacy.MusicModule.PopMusicPause_43DBE0()
 	//inpHandler.AcquireMouse()
 	setSoftwareCursorVisible_48B3E0(wasCursorVisible)
-	sub_4B05D0()
+	finishMoviePlayback_4B05D0()
 	return nil
 }
 
@@ -55,15 +54,15 @@ func (c *Client) playMovieFile(name string) {
 		return
 	}
 	defer f.Close()
-	plr, err := noxmovie.NewPlayerWithHandle(f, noxClient.Seat, digitalAudioDriver_69BAC4)
+	player, err := noxmovie.NewPlayerWithHandle(f, noxClient.Seat, digitalAudioDriver_69BAC4)
 	if err != nil {
 		videoLog.Printf("cannot start movie %q: %v", name, err)
 		return
 	}
-	defer plr.Close()
-	plr.SetAudioGain(configGetVolumeGain(VolumeMusic))
-	plr.Start()
-	plr.Play()
+	defer player.Close()
+	player.SetAudioGain(configGetVolumeGain(VolumeMusic))
+	player.Start()
+	player.Play()
 }
 
 func (c *Client) clientDraw() bool {

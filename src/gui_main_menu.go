@@ -546,14 +546,14 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			legacy.ResetInternetGameFlag_43AF50()
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 121:
-			path, ok := nox_game_setMovieFile_4CB230("intro.vqa")
+			path, ok := findMovieFile_4CB230("intro.vqa")
 			if !ok {
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 				break
 			}
 			startMainMenuSlideOut_4A1D40()
-			pushMovieFile(path)
-			sub4B0640(func() {
+			queueMovieFile_4B0300(path)
+			setMovieCompletionCallback_4B0640(func() {
 				noxClient.GameStateSwitch()
 			})
 			mainMenuTopAnimation_713840.AfterSlideOutCallback = legacy.DrawGeneralCallback_4A2200()

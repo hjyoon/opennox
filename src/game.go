@@ -45,8 +45,8 @@ var (
 	useXWIS                      = true
 	gameLog                      = log.New("game")
 	nox_game_playState_811372    int
-	movieFilesStackCur           int
-	movieFilesStack              [2]string
+	queuedMovieCount_714A4C      int
+	queuedMoviePaths_714A58      [2]string
 	endingCampaignIndex_5D304C   = -1 // GAME.EXE 0x578C98 selects the ending's campaign.
 	campaignProgressFlags_83AB90 byte // GAME.EXE 0x578C9E reads the completion and intro bits.
 	useSoloSaveMap_751F48        bool // GAME.EXE 0x4DB234 selects the saved solo map path.
@@ -121,7 +121,7 @@ func gameSetPlayState(st int) {
 	nox_game_playState_811372 = st
 }
 
-func nox_game_setMovieFile_4CB230(name string) (string, bool) {
+func findMovieFile_4CB230(name string) (string, bool) {
 	filename := filepath.Join("movies", name)
 	_, err := ifs.Stat(filename)
 	if err != nil {
@@ -132,10 +132,10 @@ func nox_game_setMovieFile_4CB230(name string) (string, bool) {
 	return filename, true
 }
 
-func pushMovieFile(path string) {
-	if movieFilesStackCur < 2 {
-		movieFilesStack[movieFilesStackCur] = path
-		movieFilesStackCur++
+func queueMovieFile_4B0300(path string) {
+	if queuedMovieCount_714A4C < 2 {
+		queuedMoviePaths_714A58[queuedMovieCount_714A4C] = path
+		queuedMovieCount_714A4C++
 	}
 }
 
@@ -182,9 +182,9 @@ func playCampaignEndingMovie_578CD0() {
 			"warrior", "wizard", "conjurer",
 		}
 		name := names[endingCampaignIndex_5D304C] + ".vqa"
-		if path, ok := nox_game_setMovieFile_4CB230(name); ok {
-			pushMovieFile(path)
-			sub4B0640(showEndingBriefing_578C60)
+		if path, ok := findMovieFile_4CB230(name); ok {
+			queueMovieFile_4B0300(path)
+			setMovieCompletionCallback_4B0640(showEndingBriefing_578C60)
 			if err := noxClient.DrawGeneral(true); err != nil {
 				videoLog.Println(err)
 			}
@@ -211,13 +211,13 @@ func nox_game_rollLogoAndStart_4AB1F0() bool {
 		nox_game_rollIntroAndStart_4AB170()
 		return true
 	}
-	path, ok := nox_game_setMovieFile_4CB230("wwlogo.vqa")
+	path, ok := findMovieFile_4CB230("wwlogo.vqa")
 	if !ok {
 		nox_game_rollIntroAndStart_4AB170()
 		return true
 	}
-	pushMovieFile(path)
-	sub4B0640(nox_game_rollIntroAndStart_4AB170)
+	queueMovieFile_4B0300(path)
+	setMovieCompletionCallback_4B0640(nox_game_rollIntroAndStart_4AB170)
 	if err := noxClient.DrawGeneral(false); err != nil {
 		videoLog.Println(err)
 	}
@@ -229,13 +229,13 @@ func nox_game_rollIntroAndStart_4AB170() {
 		nox_game_rollNoxLogoAndStart_4AB0F0()
 		return
 	}
-	path, ok := nox_game_setMovieFile_4CB230("intro.vqa")
+	path, ok := findMovieFile_4CB230("intro.vqa")
 	if !ok {
 		nox_game_rollNoxLogoAndStart_4AB0F0()
 		return
 	}
-	pushMovieFile(path)
-	sub4B0640(nox_game_rollNoxLogoAndStart_4AB0F0)
+	queueMovieFile_4B0300(path)
+	setMovieCompletionCallback_4B0640(nox_game_rollNoxLogoAndStart_4AB0F0)
 	if err := noxClient.DrawGeneral(true); err != nil {
 		videoLog.Println(err)
 	}
@@ -247,13 +247,13 @@ func nox_game_rollNoxLogoAndStart_4AB0F0() {
 		nox_game_showLegal_4CC4E0()
 		return
 	}
-	path, ok := nox_game_setMovieFile_4CB230("noxlogo.vqa")
+	path, ok := findMovieFile_4CB230("noxlogo.vqa")
 	if !ok {
 		nox_game_showLegal_4CC4E0()
 		return
 	}
-	pushMovieFile(path)
-	sub4B0640(nox_game_showLegal_4CC4E0)
+	queueMovieFile_4B0300(path)
+	setMovieCompletionCallback_4B0640(nox_game_showLegal_4CC4E0)
 	if err := noxClient.DrawGeneral(false); err != nil {
 		videoLog.Println(err)
 	}

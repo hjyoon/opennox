@@ -19,7 +19,7 @@ func errorMessage(format string, args ...any) {
 	log.Printf(format, args...)
 }
 
-func (c *Client) DrawGeneral(a1 bool) error {
+func (c *Client) DrawGeneral(bool) error {
 	return nil
 }
 

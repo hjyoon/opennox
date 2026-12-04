@@ -567,7 +567,7 @@ func sub_4312B0() {
 func sub_43D970() {
 	if legacy.MusicInitialized_69BA68() != 0 {
 		sub_43DCC0()
-		legacy.Set_dword_5d4594_816340(0)
+		legacy.SetMusicInitialized_69BA68(0)
 	}
 }
 
@@ -583,14 +583,14 @@ func sub_43DCC0() {
 		// The virtual clock stops at the final quit event. Close the stream
 		// so teardown can finish with a fade still pending.
 		legacy.MusicModule.CloseMusicStream_43D650()
-		legacy.Set_dword_5d4594_816348(0)
+		legacy.SetMusicPlaybackPhase_69BA70(0)
 		return
 	}
 	for legacy.MusicPlaybackPhase_69BA70() != 0 {
 		if legacy.MusicPlaybackPhase_69BA70() == 3 {
 			legacy.MusicModule.CloseMusicStream_43D650()
-			legacy.Set_dword_5d4594_816348(0)
+			legacy.SetMusicPlaybackPhase_69BA70(0)
 		}
-		noxClient.sub4312C0()
+		noxClient.updateClientAudio_4312C0()
 	}
 }

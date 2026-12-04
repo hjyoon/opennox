@@ -12,27 +12,33 @@ import (
 
 func TestDrawGeneralNoRenderingSkipsMovie(t *testing.T) {
 	flags := noxflags.GetEngine()
-	drawing := dword_5d4594_1311936
-	stackCur := movieFilesStackCur
-	hook := func_5d4594_1311924
-	arg := *memmap.PtrUint32(0x5D4594, 1311932)
+	drawing := moviePlaybackActive_714A54
+	stackCur := queuedMovieCount_714A4C
+	hook := movieCompletionCallback_714A48
+	escapeOnlyWord := memmap.PtrUint32(0x5D4594, movieEscapeOnlyOffset_714A50)
+	previousEscapeOnly := *escapeOnlyWord
 	t.Cleanup(func() {
 		noxflags.ResetEngine()
 		noxflags.SetEngine(flags)
-		dword_5d4594_1311936 = drawing
-		movieFilesStackCur = stackCur
-		func_5d4594_1311924 = hook
-		*memmap.PtrUint32(0x5D4594, 1311932) = arg
+		moviePlaybackActive_714A54 = drawing
+		queuedMovieCount_714A4C = stackCur
+		movieCompletionCallback_714A48 = hook
+		*escapeOnlyWord = previousEscapeOnly
 	})
 
 	noxflags.SetEngine(noxflags.EngineNoRendering)
-	movieFilesStackCur = 1
-	func_5d4594_1311924 = nil
-	if err := (&Client{}).DrawGeneral(false); err != nil {
-		t.Fatal(err)
-	}
-	if dword_5d4594_1311936 || movieFilesStackCur != 0 {
-		t.Fatal("movie state was not cleared in no-rendering mode")
+	movieCompletionCallback_714A48 = nil
+	for _, escapeOnly := range []bool{false, true} {
+		queuedMovieCount_714A4C = 1
+		if err := (&Client{}).DrawGeneral(escapeOnly); err != nil {
+			t.Fatal(err)
+		}
+		if moviePlaybackActive_714A54 || queuedMovieCount_714A4C != 0 {
+			t.Fatal("movie state was not cleared in no-rendering mode")
+		}
+		if *escapeOnlyWord != uint32(bool2int(escapeOnly)) {
+			t.Fatalf("Escape-only state = %d for input %t", *escapeOnlyWord, escapeOnly)
+		}
 	}
 }
 

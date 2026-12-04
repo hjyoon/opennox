@@ -11,8 +11,8 @@ import (
 
 func TestClipWallSegment(t *testing.T) {
 	c := new(Client)
-	c.tiles.nox_arr_956A00[4] = 2
-	c.tiles.nox_arr_957820[4].arr = [32]int{10, 20}
+	c.tiles.sightScanlineCrossingCounts_956A00[4] = 2
+	c.tiles.sightScanlineCrossings_957820[4].crossings = [32]int{10, 20}
 	var cli legacy.Client = c
 	for _, tc := range []struct {
 		from, to    image.Point

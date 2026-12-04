@@ -53,19 +53,19 @@ func get_nox_client_texturedFloors_154956() C.bool {
 
 //export sub_4C42A0
 func sub_4C42A0(a1 *C.int2, a2 *C.int2, a3_cgo *int32, a4_cgo *int32) int32 {
-	a3, a3_cgo_finish := cgoABIIntPtr(a3_cgo)
-	defer a3_cgo_finish()
-	a4, a4_cgo_finish := cgoABIIntPtr(a4_cgo)
-	defer a4_cgo_finish()
-	return GetClient().Sub4C42A0(AsPoint(unsafe.Pointer(a1)), AsPoint(unsafe.Pointer(a2)), a3, a4)
+	left, finishLeft := cgoABIIntPtr(a3_cgo)
+	defer finishLeft()
+	right, finishRight := cgoABIIntPtr(a4_cgo)
+	defer finishRight()
+	return GetClient().ClipWallSegmentToSight_4C42A0(AsPoint(unsafe.Pointer(a1)), AsPoint(unsafe.Pointer(a2)), left, right)
 }
 
 //export sub_4C5630
 func sub_4C5630(a1_cgo int32, a2_cgo int32, a3_cgo int32) int32 {
-	a1 := int(a1_cgo)
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	return int32(GetClient().Sub4C5630(a1, a2, a3))
+	left := int(a1_cgo)
+	right := int(a2_cgo)
+	row := int(a3_cgo)
+	return int32(GetClient().SightScanlineIntersects_4C5630(left, right, row))
 }
 
 //export nox_draw_getViewport_437250

@@ -56,11 +56,11 @@ func (c *Client) ClipWallSegment(from, to image.Point, left, right int) (int, in
 	panic("unreachable")
 }
 
-func (c *Client) Sub4C42A0(a1, a2 image.Point, a3 *int, a4 *int) int32 {
+func (c *Client) ClipWallSegmentToSight_4C42A0(start, end image.Point, left *int, right *int) int32 {
 	panic("unreachable")
 }
 
-func (c *Client) Sub4C5630(a1 int, a2 int, a3 int) int {
+func (c *Client) SightScanlineIntersects_4C5630(left int, right int, row int) int {
 	panic("unreachable")
 }
 

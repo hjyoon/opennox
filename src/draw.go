@@ -35,8 +35,8 @@ var (
 	partViewportOff                      image.Point
 )
 
-type tileMapXxx struct {
-	arr [32]int
+type sightScanline struct {
+	crossings [32]int
 }
 
 type nox_arr_84EB20_t struct {
@@ -47,20 +47,20 @@ type nox_arr_84EB20_t struct {
 }
 
 type clientTileData struct {
-	noxTilesGpx    int
-	noxTilesGpy    int
-	noxTileBuf     []uint16
-	noxTileBufFree func()
-	nox_arr_956A00 [noxMaxHeight + 150]int
-	nox_arr_957820 [noxMaxHeight + 150]tileMapXxx
+	noxTilesGpx                        int
+	noxTilesGpy                        int
+	noxTileBuf                         []uint16
+	noxTileBufFree                     func()
+	sightScanlineCrossingCounts_956A00 [noxMaxHeight + 150]int
+	sightScanlineCrossings_957820      [noxMaxHeight + 150]sightScanline
 
-	dword_5d4594_3679320 int
-	dword_5d4594_3798156 int
-	dword_5d4594_3798812 int
-	dword_5d4594_3798800 int
-	dword_5d4594_3798816 int
-	dword_5d4594_3798808 int
-	dword_5d4594_3798804 int
+	sightFirstScanline_9569EC int
+	sightLastScanline_973A20  int
+	dword_5d4594_3798812      int
+	dword_5d4594_3798800      int
+	dword_5d4594_3798816      int
+	dword_5d4594_3798808      int
+	dword_5d4594_3798804      int
 
 	nox_arr2_853BC0  [lightGridW][lightGridH]noxrender.RGB
 	ambientLight     [lightGridH]noxrender.RGB

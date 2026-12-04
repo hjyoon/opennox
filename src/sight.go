@@ -21,5 +21,5 @@ func (c *Client) drawSightMask_496150() {
 	if len(arr) == 0 {
 		return
 	}
-	c.sub_4C52E0(arr)
+	c.buildSightScanlines_4C52E0(arr)
 }

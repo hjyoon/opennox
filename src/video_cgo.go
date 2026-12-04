@@ -342,7 +342,7 @@ func recreateRenderTarget(sz image.Point) error {
 	sub_48B3E0(v2)
 	c.r.ClearScreen(c.r.Data().BgColor())
 	nox_xxx_setupSomeVideo_47FEF0()
-	legacy.Sub_49F6D0(1)
+	legacy.SwapRenderClipFlag_49F6D0(1)
 	c.r.SetRectFullScreen()
 	*memmap.PtrUint32(0x973F18, 6060) = uint32(2 * sz.X * sz.Y)
 	*memmap.PtrUint32(0x973F18, 7696) = 1

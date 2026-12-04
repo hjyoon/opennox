@@ -8,7 +8,7 @@ package legacy
 import "C"
 
 //export sub_49F6D0
-func sub_49F6D0(flag C.int) C.int { return C.int(Sub_49F6D0(int(flag))) }
+func sub_49F6D0(flag C.int) C.int { return C.int(SwapRenderClipFlag_49F6D0(int(flag))) }
 
 //export sub_49F780
 func sub_49F780(left, right C.int) C.int {

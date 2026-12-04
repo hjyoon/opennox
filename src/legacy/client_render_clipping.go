@@ -60,7 +60,7 @@ func Nox_xxx_wndDraw_49F7F0() { saveRenderClip49F7F0() }
 
 func Sub_49F860() { restoreRenderClip49F860() }
 
-func Sub_49F6D0(flag int) int {
+func SwapRenderClipFlag_49F6D0(flag int) int {
 	data := currentDrawData
 	previous := data.ClipFlag()
 	data.SetClipFlag(int32(flag))

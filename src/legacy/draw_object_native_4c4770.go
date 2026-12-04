@@ -34,17 +34,17 @@ func drawObjectWallVisible4C4770(vp *noxrender.Viewport, dr *client.Drawable, wo
 	}
 	x, y := (from[0]+to[0])>>1, (from[1]+to[1])>>1
 	if direction != 0 && direction < 24 && (direction < 8 || direction > 16) {
-		if client.Sub4C5630(int(x-5), int(x-5), int(y)) != 0 {
+		if client.SightScanlineIntersects_4C5630(int(x-5), int(x-5), int(y)) != 0 {
 			from[0] -= 2
 			to[0] -= 2
-		} else if client.Sub4C5630(int(x+5), int(x+5), int(y)) != 0 {
+		} else if client.SightScanlineIntersects_4C5630(int(x+5), int(x+5), int(y)) != 0 {
 			from[0] += 2
 			to[0] += 2
 		}
-	} else if client.Sub4C5630(int(x), int(x), int(y-5)) != 0 {
+	} else if client.SightScanlineIntersects_4C5630(int(x), int(x), int(y-5)) != 0 {
 		from[1] -= 2
 		to[1] -= 2
-	} else if client.Sub4C5630(int(x), int(x), int(y+5)) != 0 {
+	} else if client.SightScanlineIntersects_4C5630(int(x), int(x), int(y+5)) != 0 {
 		from[1] += 2
 		to[1] += 2
 	}

@@ -16,32 +16,50 @@ func (p *seedCapturePlatform) RandSeed(seed int64) {
 }
 
 func TestFixedSeedWrappersMatchGAMEEXEContract(t *testing.T) {
+	legacyCRTRand.Lock()
+	oldState := legacyCRTRand.state
+	legacyCRTRand.Unlock()
 	old := platform.Get()
 	probe := &seedCapturePlatform{Platform: old}
 	platform.Set(probe)
-	t.Cleanup(func() { platform.Set(old) })
+	t.Cleanup(func() {
+		legacyCRTRand.Lock()
+		legacyCRTRand.state = oldState
+		legacyCRTRand.Unlock()
+		platform.Set(old)
+	})
 
-	Sub_4E4DC0()
-	Sub_4E4DD0()
-	Sub_4E5AC0()
-	Sub_4EED30()
-	Sub_4EF560()
-	Sub_4EF570()
-	Sub_4F0630()
-	Sub_4F3E20()
-	Sub_4FB940()
-	Sub_4FB950()
-	Sub_4FC560()
-	Sub_4FC950()
-	Sub_4FE840()
-
-	want := []int64{0x1429, 0x490, 0x13D11, 0x22D6, 0x22D7, 0x7DA, 0x7DB, 0x4E2A, 0x143D, 0x22EA, 0x22EB, 0x1446, 0x1447}
-	if len(probe.seeds) != len(want) {
-		t.Fatalf("seed calls: got %#v, want %#v", probe.seeds, want)
-	}
-	for i := range want {
-		if probe.seeds[i] != want[i] {
-			t.Errorf("seed call %d: got %#x, want %#x", i, probe.seeds[i], want[i])
+	// Seed words are the immediates at each entry. The first two draws
+	// follow the multiply, shift and mask at GAME.EXE 0040200D.
+	for _, tc := range []struct {
+		seed func()
+		word int64
+		want [2]int32
+	}{
+		{SeedLegacyRandom_4E4DC0, 0x1429, [2]int32{16892, 4020}},
+		{SeedLegacyRandom_4E4DD0, 0x490, [2]int32{3852, 11714}},
+		{SeedLegacyRandom_4E5AC0, 0x13d11, [2]int32{2958, 29885}},
+		{SeedLegacyRandom_4EED30, 0x22d6, [2]int32{29161, 15607}},
+		{SeedLegacyRandom_4EF560, 0x22d7, [2]int32{29164, 26356}},
+		{SeedLegacyRandom_4EF570, 0x7da, [2]int32{6602, 17904}},
+		{SeedLegacyRandom_4F0630, 0x7db, [2]int32{6605, 28652}},
+		{SeedLegacyRandom_4F3E20, 0x4e2a, [2]int32{32614, 26947}},
+		{seedLegacyRandom_4F78D0, 0x4e34, [2]int32{32647, 3359}},
+		{SeedLegacyRandom_4FB940, 0x143d, [2]int32{16957, 22381}},
+		{SeedLegacyRandom_4FB950, 0x22ea, [2]int32{29226, 1199}},
+		{SeedLegacyRandom_4FC560, 0x22eb, [2]int32{29229, 11948}},
+		{SeedLegacyRandom_4FC950, 0x1446, [2]int32{16986, 20812}},
+		{SeedLegacyRandom_4FE840, 0x1447, [2]int32{16990, 31561}},
+	} {
+		probe.seeds = probe.seeds[:0]
+		tc.seed()
+		if len(probe.seeds) != 1 || probe.seeds[0] != tc.word {
+			t.Errorf("seed %#x forwarded %v, want one seed of %#x", tc.word, probe.seeds, tc.word)
+		}
+		for i, want := range tc.want {
+			if got := legacyCRTNextRand(); got != want {
+				t.Errorf("seed %#x draw %d: got %d, want %d", tc.word, i, got, want)
+			}
 		}
 	}
 }

@@ -39,13 +39,13 @@ func sub_4E40C0(value C.float) { setQuestHealthScale(float32(value)) }
 func sub_4E40F0() C.double { return C.double(questParameterFloat(questHealthScale)) }
 
 //export sub_4E4DC0
-func sub_4E4DC0() { nox_platform_srand(0x1429) }
+func sub_4E4DC0() { SeedLegacyRandom_4E4DC0() }
 
 //export sub_4E4DD0
-func sub_4E4DD0() { nox_platform_srand(0x490) }
+func sub_4E4DD0() { SeedLegacyRandom_4E4DD0() }
 
 //export nox_xxx_noop_4E5AB0
 func nox_xxx_noop_4E5AB0(_ C.nox_important_payload_t) {}
 
 //export sub_4E5AC0
-func sub_4E5AC0() { nox_platform_srand(0x13d11) }
+func sub_4E5AC0() { SeedLegacyRandom_4E5AC0() }

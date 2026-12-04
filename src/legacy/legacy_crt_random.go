@@ -1,8 +1,9 @@
 package legacy
 
 import (
-	"github.com/opennox/libs/platform"
 	"sync"
+
+	"github.com/opennox/libs/platform"
 )
 
 // GAME.EXE 0040200D consumes a uint32 CRT state and returns only bits 16..30.
@@ -34,6 +35,22 @@ func legacyCRTSeedRand(seed uint32) {
 func seedMapgenRandom(seed uint32) {
 	legacyCRTSeedRand(seed)
 }
+
+// These GAME.EXE entry points pass fixed seed words to srand at 00402000.
+func SeedLegacyRandom_4E4DC0() { legacyCRTSeedRand(0x1429) }
+func SeedLegacyRandom_4E4DD0() { legacyCRTSeedRand(0x490) }
+func SeedLegacyRandom_4E5AC0() { legacyCRTSeedRand(0x13d11) }
+func SeedLegacyRandom_4EED30() { legacyCRTSeedRand(0x22d6) }
+func SeedLegacyRandom_4EF560() { legacyCRTSeedRand(0x22d7) }
+func SeedLegacyRandom_4EF570() { legacyCRTSeedRand(0x7da) }
+func SeedLegacyRandom_4F0630() { legacyCRTSeedRand(0x7db) }
+func SeedLegacyRandom_4F3E20() { legacyCRTSeedRand(0x4e2a) }
+func seedLegacyRandom_4F78D0() { legacyCRTSeedRand(0x4e34) }
+func SeedLegacyRandom_4FB940() { legacyCRTSeedRand(0x143d) }
+func SeedLegacyRandom_4FB950() { legacyCRTSeedRand(0x22ea) }
+func SeedLegacyRandom_4FC560() { legacyCRTSeedRand(0x22eb) }
+func SeedLegacyRandom_4FC950() { legacyCRTSeedRand(0x1446) }
+func SeedLegacyRandom_4FE840() { legacyCRTSeedRand(0x1447) }
 
 func mapgenRandomRange(low, high int32) int32 {
 	span := int32(high - low + 1)

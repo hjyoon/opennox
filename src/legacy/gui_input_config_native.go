@@ -41,7 +41,7 @@ func sub_4C3620() C.int { return C.int(gameInputBindings.apply()) }
 func sub_4CBD30() C.int { return C.int(shellInputBindings.apply()) }
 
 //export sub_4C3760
-func sub_4C3760() C.int { return C.int(Sub_4C3760()) }
+func sub_4C3760() C.int { return C.int(InitGameInputBindings_4C3760()) }
 
 //export sub_4C3CD0
 func sub_4C3CD0(win *nox_window, event C.int, a, b C.uintptr_t) C.int {
@@ -65,7 +65,7 @@ func sub_4C3FC0(key C.uint) C.int { return C.int(gameInputBindings.setKey(uint32
 func sub_4C4100(key C.uint) C.int { return C.int(gameInputBindings.setButton(uint32(key))) }
 
 //export sub_4C4220
-func sub_4C4220() C.int { Sub_4C4220(); return 0 }
+func sub_4C4220() C.int { DestroyGameInputBindings_4C4220(); return 0 }
 
 //export sub_4C4260
 func sub_4C4260() { openInGameInputBindings() }

@@ -50,7 +50,7 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 
 	if Get_nox_server_sendMotd_108752() != 0 && noxflags.HasGame(noxflags.GameOnline) &&
 		!noxflags.HasGame(noxflags.GameModeQuest) {
-		Nox_xxx_playerSendMOTD_4DD140(ntype.PlayerInd(index))
+		SendMOTDToPlayer_4DD140(ntype.PlayerInd(index))
 	}
 	for peer := world.Players.First(); peer != nil; peer = world.Players.Next(peer) {
 		if peer.PlayerUnit == nil || peer == player {

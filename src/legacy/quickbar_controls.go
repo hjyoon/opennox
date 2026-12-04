@@ -185,7 +185,7 @@ func destroyQuickbarWindows() {
 	}
 }
 
-func Sub_460D50() {
+func DestroyGameplayQuickbar_460D50() {
 	controls := quickbarControlStorage
 	slots := [...]**gui.Window{
 		&controls.trapConstruct, &controls.right, &controls.trapActivate,

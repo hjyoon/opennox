@@ -7,6 +7,10 @@ var (
 	Sub_4D6F30                                func() int
 )
 
+// SoloQuestMenuRequestOffset_75041C is read by GAME.EXE 004D6FA0.
+// The connection and server browser use requests 1 (start) and 2 (cancel).
+const SoloQuestMenuRequestOffset_75041C = 1556104
+
 func legacyQuestStateWord(offset uintptr) *uint32 {
 	return memmap.PtrUint32(0x5D4594, offset)
 }

@@ -351,7 +351,7 @@ func sub4C35B0(cancel bool) int32 {
 
 func CloseGameInputBindings_4C35B0(cancel int) { sub4C35B0(int32(cancel) != 0) }
 
-func Sub_4C4220() { gameInputBindings.destroy() }
+func DestroyGameInputBindings_4C4220() { gameInputBindings.destroy() }
 
 func Sub_4C3500() int {
 	root := Nox_new_window_from_file("yesno.wnd", nil)
@@ -370,7 +370,7 @@ func newInputBindingRoot(panel *inputBindingPanel, proc unsafe.Pointer) *gui.Win
 	return root
 }
 
-func Sub_4C3760() int {
+func InitGameInputBindings_4C3760() int {
 	p := &gameInputBindings
 	root := newInputBindingRoot(p, inputBindingIDs.gameRoot)
 	if root == nil || !p.attachLists(inputBindingIDs.gameList, inputBindingIDs.gameListKey) {

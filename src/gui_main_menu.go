@@ -152,7 +152,7 @@ func handleOptionsBackEvent_4A1AA0(window *gui.Window, ev gui.WindowEvent) gui.W
 							return gui.RawEventResp(1)
 						}
 						if sub4D6F30() {
-							sub_4D6F90(2)
+							setSoloQuestMenuRequest_4D6F90(2)
 						}
 						if noxClient.GameGetStateCode() == client.StateOptions {
 							closeOptionsNative()
@@ -366,7 +366,7 @@ func showMainMenuLegacy_4A1C00() int {
 func showMainMenu_4A1C00() bool {
 	closeWestwoodLobby()
 	sub4D6F40(false)
-	sub_4D6F90(0)
+	setSoloQuestMenuRequest_4D6F90(0)
 	noxClient.GameAddStateCode(client.StateMainMenu)
 	menuWin := newWindowFromFile(noxClient.GUI, "MainMenu.wnd", handleMainMenuEvent_4A1DC0)
 	if menuWin == nil {
@@ -434,7 +434,7 @@ func handleMenuEscape_4A18E0(window *gui.Window, ev gui.WindowEvent) gui.WindowE
 		}
 		if gui.AnimGlobalState() != gui.AnimInDone {
 			if sub4D6F30() {
-				sub_4D6F90(2)
+				setSoloQuestMenuRequest_4D6F90(2)
 			}
 			return gui.RawEventResp(1)
 		}
@@ -456,7 +456,7 @@ func handleMenuEscape_4A18E0(window *gui.Window, ev gui.WindowEvent) gui.WindowE
 				noxClient.returnToPreviousMenu_43C1E0()
 			}
 			if sub4D6F30() {
-				sub_4D6F90(2)
+				setSoloQuestMenuRequest_4D6F90(2)
 			}
 			return gui.RawEventResp(1)
 		}
@@ -489,7 +489,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 				noxServer.ai.nox_xxx_gameSetAudioFadeoutMb(0)
 				noxflags.UnsetEngine(noxflags.EngineAdmin | noxflags.EngineGodMode)
 				sub4D6F40(false)
-				sub_4D6F90(0)
+				setSoloQuestMenuRequest_4D6F90(0)
 				noxServer.nox_xxx_setQuest_4D6F60(0)
 				legacy.Sub_4D6F80(0)
 				legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
@@ -529,7 +529,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			noxflags.UnsetGame(noxflags.GameModeCoop)
 			legacy.Sub_461440(0)
 			sub4D6F40(false)
-			sub_4D6F90(0)
+			setSoloQuestMenuRequest_4D6F90(0)
 			noxServer.nox_xxx_setQuest_4D6F60(0)
 			legacy.Sub_4D6F80(0)
 			if minimapVisible_473670() == 0 {
@@ -572,7 +572,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			noxflags.SetGame(noxflags.GameNotQuest)
 			noxflags.UnsetGame(noxflags.GameModeCoop)
 			sub4D6F40(true)
-			sub_4D6F90(1)
+			setSoloQuestMenuRequest_4D6F90(1)
 			noxServer.nox_game_setQuestStage_4E3CD0(0)
 			legacy.Sub_4D7440(0)
 			legacy.Nox_xxx_cliSetMinimapZoom_472520(2300)

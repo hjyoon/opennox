@@ -14,7 +14,7 @@ import (
 
 //export sub_460D50
 func sub_460D50() C.int {
-	Sub_460D50()
+	DestroyGameplayQuickbar_460D50()
 	return 0
 }
 

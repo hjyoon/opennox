@@ -282,7 +282,7 @@ func startServer() bool {
 	noxflags.UnsetGame(noxflags.GameModeCoop)
 	legacy.Sub_461440(0)
 	sub4D6F40(false)
-	sub_4D6F90(0)
+	setSoloQuestMenuRequest_4D6F90(0)
 	if !isServerQuest {
 		noxServer.nox_xxx_setQuest_4D6F60(0)
 	} else {
@@ -327,8 +327,8 @@ func (s *Server) nox_xxx_setQuest_4D6F60(v int) {
 	*memmap.PtrUint32(0x5D4594, 1556160) = uint32(v)
 }
 
-func sub_4D6F90(a1 uint32) {
-	*memmap.PtrUint32(0x5D4594, 1556104) = a1
+func setSoloQuestMenuRequest_4D6F90(request uint32) {
+	*memmap.PtrUint32(0x5D4594, legacy.SoloQuestMenuRequestOffset_75041C) = request
 }
 
 type srvReg struct {
@@ -638,21 +638,24 @@ func sendServerPlayerSave_41CC00(savePath string) {
 	})
 }
 
-func sub_4464D0(a1 int32) []byte {
-	sz := int(memmap.Uint32(0x5D4594, 826040+4*uintptr(a1)))
-	return unsafe.Slice(legacy.Get_dword_5d4594_826036(), sz)
+// GAME.EXE 004DD146 requests the server's MOTD from slot 1.
+const serverMOTDSlot = 1
+
+func motdPayload_4464D0(slot int32) []byte {
+	byteCount := int(memmap.Uint32(0x5D4594, legacy.MOTDByteCountsOffset_69E04C+4*uintptr(slot)))
+	return unsafe.Slice(legacy.MOTDBufferPointer_69E048(), byteCount)
 }
 
-func nox_xxx_playerSendMOTD_4DD140(ind ntype.PlayerInd) {
-	buf := sub_4464D0(1)
-	if len(buf) == 0 {
+func sendMOTDToPlayer_4DD140(playerIndex ntype.PlayerInd) {
+	payload := motdPayload_4464D0(serverMOTDSlot)
+	if len(payload) == 0 {
 		return
 	}
 	const act = server.NetXferMOTD
-	noxServer.NetXferSend(ind, netxfer.Data{
+	noxServer.NetXferSend(playerIndex, netxfer.Data{
 		Action: act,
 		Type:   server.NetXferMOTDType,
-		Data:   buf,
+		Data:   payload,
 	}, func() {
 		netXferSendDone(act)
 	}, func(_ netxfer.Error) {
@@ -1037,7 +1040,7 @@ func nox_game_guiInit_473680() error {
 		// This window is not present in Nox Demo and this must not prevent the game from booting
 		gameLog.Printf("failed to initialize GuiKick.wnd")
 	}
-	if legacy.Sub_4C3760() == 0 {
+	if legacy.InitGameInputBindings_4C3760() == 0 {
 		return errors.New("sub_4C3760 failed")
 	}
 	if initCampaignSaveWindow_46C730() == 0 {
@@ -1432,13 +1435,13 @@ func (s *Server) Nox_xxx_mapDamageUnitsAround(pos types.Pointf, r1, r2 float32, 
 	s.MapDamageUnitsAroundNative4E25B0(&pos, r1, r2, int32(dmg), dtyp, who, server.ToObject(a7))
 }
 
-func sub_473840() {
+func destroyGameplayWindows_473840() {
 	guiCon.Enable(false)
 	legacy.Nox_gui_itemAmount_free_4C03E0()
 	destroyCampaignSaveWindow_46CCB0()
 	legacy.Sub_4AE3B0()
 	legacy.DestroyVoteWindow_48D450()
-	legacy.Sub_4C4220()
+	legacy.DestroyGameInputBindings_4C4220()
 	legacy.Nox_xxx_closeP2PTradeWnd_4C12A0()
 	legacy.Sub_4BFD10()
 	legacy.Sub_49B490()
@@ -1449,7 +1452,7 @@ func sub_473840() {
 	legacy.Sub_445770()
 	legacy.DestroyFlagBallHUD_456240()
 	legacy.DestroyCTFHUD_455EE0()
-	sub_460E90()
+	destroyQuickbarIfInitialized_460E90()
 	legacy.Sub_4505E0()
 	legacy.Sub_46A860()
 	legacy.Sub_49C7A0()
@@ -1459,9 +1462,9 @@ func sub_473840() {
 	nox_client_renderGUI_80828 = nox_xxx_xxxRenderGUI_587000_80832
 }
 
-func sub_460E90() {
-	if legacy.Sub_460D40() {
-		legacy.Sub_460D50()
+func destroyQuickbarIfInitialized_460E90() {
+	if legacy.QuickbarInitialized_460D40() {
+		legacy.DestroyGameplayQuickbar_460D50()
 	}
 }
 

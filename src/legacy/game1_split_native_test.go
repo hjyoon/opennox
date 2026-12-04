@@ -224,25 +224,25 @@ func TestGame1SplitBackdropAndTransferNativeCABI(t *testing.T) {
 func TestGame1SplitMOTDNativeCABI(t *testing.T) {
 	t.Run("signed release", func(t *testing.T) {
 		slots := memmap.PtrT[[3]uint32](0x5D4594, 826040)
-		oldSlots, oldOwner := *slots, motdBuffer
-		motdBuffer = nil
+		oldSlots, oldOwner := *slots, motdBuffer_69E048
+		motdBuffer_69E048 = nil
 		defer func() {
-			if motdBuffer != nil {
+			if motdBuffer_69E048 != nil {
 				g1sMotdRelease(0)
 			}
-			*slots, motdBuffer = oldSlots, oldOwner
+			*slots, motdBuffer_69E048 = oldSlots, oldOwner
 		}()
 
 		*slots = [3]uint32{8, 9, 10}
 		if got := g1sMotdRelease(1); got != 0 || *slots != [3]uint32{8, 0, 10} {
 			t.Fatalf("empty release returned %d with slots %v", got, *slots)
 		}
-		motdBuffer = g1sMotdBuffer()
-		if motdBuffer == nil {
+		motdBuffer_69E048 = g1sMotdBuffer()
+		if motdBuffer_69E048 == nil {
 			t.Fatal("allocate MOTD buffer")
 		}
-		if got := g1sMotdRelease(-1); got != -1 || motdBuffer != nil || *slots != [3]uint32{8, 0, 10} {
-			t.Fatalf("signed release returned %d with owner %p and slots %v", got, motdBuffer, *slots)
+		if got := g1sMotdRelease(-1); got != -1 || motdBuffer_69E048 != nil || *slots != [3]uint32{8, 0, 10} {
+			t.Fatalf("signed release returned %d with owner %p and slots %v", got, motdBuffer_69E048, *slots)
 		}
 	})
 

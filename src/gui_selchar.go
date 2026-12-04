@@ -268,7 +268,7 @@ func showCharacterSelection_4A4DB0() bool {
 	c := noxClient
 	c.Nox_client_setCursorType(gui.CursorSelect)
 	if sub4D6F30() {
-		sub_4D6F90(1)
+		setSoloQuestMenuRequest_4D6F90(1)
 	}
 	c.GameAddStateCode(client.StateCharSelect)
 	setOptionsBackEnabled_4A1BE0(1)

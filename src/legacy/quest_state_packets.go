@@ -38,7 +38,7 @@ func sub_4D6F80(value C.int) C.int {
 
 //export sub_4D6FA0
 func sub_4D6FA0() C.int {
-	return C.int(int32(*legacyQuestStateWord(1556104)))
+	return C.int(int32(*legacyQuestStateWord(SoloQuestMenuRequestOffset_75041C)))
 }
 
 //export sub_4D71E0

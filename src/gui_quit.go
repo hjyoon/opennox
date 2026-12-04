@@ -73,7 +73,7 @@ func startShutdown_446190() {
 		}
 		legacy.Sub_4D70B0()
 		sub4D6F40(false)
-		sub_4D6F90(0)
+		setSoloQuestMenuRequest_4D6F90(0)
 	}
 	if quitStartFrame_69DF3C == 0 {
 		serverQuitPendingAcks_69DF2C = 0
@@ -107,7 +107,7 @@ checkWOLLobbyShutdown:
 		if legacy.WOLState_41E2F0() == 9 {
 			legacy.ClearWOLGameRecords_41F4B0()
 			legacy.ClearWOLChannelEntries_41EC30()
-			legacy.Sub_446490(0)
+			legacy.FreeMOTD_446490(0)
 			legacy.Nox_xxx____setargv_4_44B000()
 		}
 	}

@@ -47,7 +47,7 @@ func TestSoloQuestCancellationEntryPath(t *testing.T) {
 		run  func(*testing.T)
 	}{
 		{"original request word and value", func(t *testing.T) {
-			if got := compact(first.Cond); got != "memmap.Uint32(0x5D4594,1556104)==2" {
+			if got := compact(first.Cond); got != "memmap.Uint32(0x5D4594,legacy.SoloQuestMenuRequestOffset_75041C)==2" {
 				t.Errorf("entry first condition=%s, want original Quest cancellation request 2", got)
 			}
 		}},
@@ -80,7 +80,7 @@ func TestSoloQuestCancellationEntryPath(t *testing.T) {
 			found := false
 			ast.Inspect(entry.Body, func(node ast.Node) bool {
 				branch, ok := node.(*ast.IfStmt)
-				if ok && compact(branch.Cond) == "memmap.Uint32(0x5D4594,1556104)==1" {
+				if ok && compact(branch.Cond) == "memmap.Uint32(0x5D4594,legacy.SoloQuestMenuRequestOffset_75041C)==1" {
 					found = strings.Contains(compact(branch.Body), "noxWorldNative.beginHost(true,false)")
 				}
 				return true

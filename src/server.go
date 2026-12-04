@@ -711,7 +711,7 @@ func (s *Server) newSession() error {
 	if err := s.nox_read_things_alternative_4E2B60(); err != nil {
 		return err
 	}
-	legacy.Nox_motd_4463E0(1)
+	legacy.LoadMOTD_4463E0(serverMOTDSlot)
 	s.TeamsReset()
 	legacy.InitPrivatePlayerRecords_4259C0()
 	s.Players.Camper.Reset()
@@ -783,7 +783,7 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	s.nox_xxx_replayStopSave_4D33B0()
 	s.nox_xxx_replayStopReadMB_4D3530()
 	s.Players.ResetAll()
-	legacy.Sub_446490(1)
+	legacy.FreeMOTD_446490(serverMOTDSlot)
 	legacy.FreePrivatePlayerRecords_4259F0()
 	s.nox_xxx_mapSwitchLevel_4D12E0(false)
 	s.nox_xxx_mapLoad_40A380()

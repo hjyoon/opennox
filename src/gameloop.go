@@ -1209,7 +1209,7 @@ func sub_435EB0() {
 	legacy.Sub_4959D0()
 	c.FreeDrawableLists()
 	c.Sight.Free()
-	sub_473840()
+	destroyGameplayWindows_473840()
 	c.Nox_things_free_44C580()
 	c.Objs.Free()
 	legacy.Sub_49AEA0()

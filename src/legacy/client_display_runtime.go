@@ -126,7 +126,7 @@ func Set_nox_color_yellow_2589772(v uint32) {
 	clientRenderColors.yellow = v
 }
 
-func Sub_460D40() bool {
+func QuickbarInitialized_460D40() bool {
 	return quickbarControlStorage.left != nil
 }
 

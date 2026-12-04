@@ -337,7 +337,7 @@ func init() {
 	legacy.Nox_xxx_dieGlyph_54DF30 = nox_xxx_dieGlyph_54DF30
 	legacy.Nox_xxx_collideGlyph_4E9A00 = nox_xxx_collideGlyph_4E9A00
 	legacy.SendServerPlayerSave_41CC00 = sendServerPlayerSave_41CC00
-	legacy.Nox_xxx_playerSendMOTD_4DD140 = nox_xxx_playerSendMOTD_4DD140
+	legacy.SendMOTDToPlayer_4DD140 = sendMOTDToPlayer_4DD140
 	legacy.SelectMapgenWallDefinition_526CA0 = selectMapgenWallDefinition_526CA0
 	legacy.Nox_xxx_playerSetState_4FA020 = nox_xxx_playerSetState_4FA020
 	legacy.ApplySavedWallDirections_5004D0 = func() {

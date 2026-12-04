@@ -103,7 +103,7 @@ func handleDisconnectWindow(event int32, sender *gui.Window) int32 {
 		if internetGameFlag_85B7B0 != 0 && WOLState_41E2F0() == 9 {
 			ClearWOLGameRecords_41F4B0()
 			ClearWOLChannelEntries_41EC30()
-			Sub_446490(0)
+			FreeMOTD_446490(0)
 			Nox_xxx____setargv_4_44B000()
 		} else {
 			notifyWOLTimeout()

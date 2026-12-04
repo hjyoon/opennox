@@ -140,7 +140,7 @@ func newQuickbarRowWindow(data unsafe.Pointer, x, y, count, spacing int32, abi q
 
 func Nox_xxx_cliPrepareGameplay1_460E60() int {
 	if quickbarControlStorage.left != nil {
-		Sub_460D50()
+		DestroyGameplayQuickbar_460D50()
 	}
 	if !createQuickbarWindows() {
 		return 0

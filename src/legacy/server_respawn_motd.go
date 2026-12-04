@@ -22,21 +22,28 @@ func SetWOLReconnectExpired_41E4B0(value int) {
 	*memmap.PtrInt32(0x5D4594, wolReconnectExpiredOffset_655520) = int32(value)
 }
 
-func Nox_motd_4463E0(index int) { readServerMOTD(int32(index)) }
+func LoadMOTD_4463E0(slot int) { readServerMOTD(int32(slot)) }
 
-func Sub_446490(index int) { freeServerMOTD(int32(index)) }
+func FreeMOTD_446490(slot int) { freeServerMOTD(int32(slot)) }
 
-var motdBuffer unsafe.Pointer
+const (
+	// GAME.EXE 004464D8 reads the byte count from this table.
+	MOTDByteCountsOffset_69E04C = 826040
+	// GAME.EXE 004464E1 returns the buffer owned by this original pointer slot.
+	motdBufferOffset_69E048 = 826036
+)
 
-func motdLengthSlotOffset(index int32) uintptr {
+var motdBuffer_69E048 unsafe.Pointer
+
+func motdLengthSlotOffset(slot int32) uintptr {
 	// The indexed address wraps at 32 bits in GAME.EXE.
-	return uintptr(uint32(826040) + 4*uint32(index))
+	return uintptr(uint32(MOTDByteCountsOffset_69E04C) + 4*uint32(slot))
 }
 
-func readServerMOTD(index int32) int32 {
-	motdBuffer = nil
-	size := memmap.PtrUint32(0x5D4594, motdLengthSlotOffset(index))
-	*size = 0
+func readServerMOTD(slot int32) int32 {
+	motdBuffer_69E048 = nil
+	byteCount := memmap.PtrUint32(0x5D4594, motdLengthSlotOffset(slot))
+	*byteCount = 0
 	raw, err := ifs.Open("motd.txt")
 	if err != nil {
 		return 0
@@ -53,34 +60,34 @@ func readServerMOTD(index int32) int32 {
 	if length < 0 || uint64(length) >= uint64(^uint32(0)) {
 		return 0
 	}
-	*size = uint32(length)
-	p := alloc.CallocC(uintptr(*size)+1, 1)
+	*byteCount = uint32(length)
+	p := alloc.CallocC(uintptr(*byteCount)+1, 1)
 	if p == nil {
 		return 0
 	}
-	motdBuffer = p
-	if *size != 0 {
-		_, _ = file.Read(unsafe.Slice((*byte)(p), int(int32(*size))))
+	motdBuffer_69E048 = p
+	if *byteCount != 0 {
+		_, _ = file.Read(unsafe.Slice((*byte)(p), int(int32(*byteCount))))
 	}
-	*(*byte)(unsafe.Add(p, uintptr(*size))) = 0
-	*size++
+	*(*byte)(unsafe.Add(p, uintptr(*byteCount))) = 0
+	*byteCount++
 	return 0
 }
 
-func freeServerMOTD(index int32) int32 {
+func freeServerMOTD(slot int32) int32 {
 	var result int32
-	if p := motdBuffer; p != nil {
+	if p := motdBuffer_69E048; p != nil {
 		alloc.FreeWithCRT(p)
-		result = index
+		result = slot
 	}
-	motdBuffer = nil
+	motdBuffer_69E048 = nil
 	// Offset 826036 aliases the owner in the PE32 layout.
-	if offset := motdLengthSlotOffset(index); offset != 826036 {
+	if offset := motdLengthSlotOffset(slot); offset != motdBufferOffset_69E048 {
 		*memmap.PtrUint32(0x5D4594, offset) = 0
 	}
 	return result
 }
 
-func Get_dword_5d4594_826036() *byte {
-	return (*byte)(motdBuffer)
+func MOTDBufferPointer_69E048() *byte {
+	return (*byte)(motdBuffer_69E048)
 }

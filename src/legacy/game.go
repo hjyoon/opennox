@@ -264,7 +264,7 @@ func sub_41CC00(savePath *C.char) {
 //export nox_xxx_playerSendMOTD_4DD140
 func nox_xxx_playerSendMOTD_4DD140(playerIndex32 int32) {
 	playerIndex := int(playerIndex32)
-	Nox_xxx_playerSendMOTD_4DD140(ntype.PlayerInd(playerIndex))
+	SendMOTDToPlayer_4DD140(ntype.PlayerInd(playerIndex))
 }
 
 //export nox_xxx_unitCanInteractWith_5370E0

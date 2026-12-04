@@ -988,7 +988,7 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 // which truncates their addresses on 64-bit hosts before the first frame.
 func showServerBrowser_4379F0() int {
 	// GAME.EXE 4379F0 handles request 2 by exiting Solo Quest setup.
-	if memmap.Uint32(0x5D4594, 1556104) == 2 {
+	if memmap.Uint32(0x5D4594, legacy.SoloQuestMenuRequestOffset_75041C) == 2 {
 		noxServer.nox_xxx_setQuest_4D6F60(0)
 		legacy.Sub_4D6F80(0)
 		closeNoxWorldToPreviousMenu()
@@ -1059,7 +1059,7 @@ func showServerBrowser_4379F0() int {
 	// GAME.EXE 4379F0 handles request 1 by entering create mode, setting
 	// Quest mode, and clicking map region (408, 239). The native host path
 	// performs those same steps and chooses the Quest character picker.
-	if memmap.Uint32(0x5D4594, 1556104) == 1 {
+	if memmap.Uint32(0x5D4594, legacy.SoloQuestMenuRequestOffset_75041C) == 1 {
 		gui.SetAnimGlobalState(gui.AnimInDone)
 		if err := noxWorldNative.beginHost(true, false); err != nil {
 			noxClient.Log.Error("cannot enter Solo Quest character selection", "err", err)
@@ -1220,7 +1220,7 @@ func closeNoxWorldToPreviousMenu() {
 		noxClient.GamePopState()
 	}
 	if noxClient.GameGetStateCode() == connectionState4AA270 {
-		if memmap.Uint32(0x5D4594, 1556104) != 2 && noxClient.GameStateSwitch() {
+		if memmap.Uint32(0x5D4594, legacy.SoloQuestMenuRequestOffset_75041C) != 2 && noxClient.GameStateSwitch() {
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			return
 		}

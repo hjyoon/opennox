@@ -23,7 +23,7 @@ func TestGeneratorCreditActualC4D61B0(t *testing.T) {
 			if name == "wrap" {
 				counter = 0xffffffff
 			}
-			*playerDieQuestTestWord54D2B0(t, player, "field4668") = counter
+			*playerDieQuestTestWord54D2B0(t, player, "questGeneratorsDestroyed") = counter
 			if name == "destroyed" {
 				unit.ObjFlags |= object.FlagDestroyed
 			} else if name == "nonplayer-class" {

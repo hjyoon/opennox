@@ -280,7 +280,7 @@ func TestMonsterGeneratorDieNative54E630PreservesEffectsAndQuestCredit(t *testin
 		Obj130:     attribution,
 		UpdateData: unsafe.Pointer(update),
 	}
-	player := &Player{field4668: 9, field4692: 0x20}
+	player := &Player{questGeneratorsDestroyed: 9, questStatsChanged: 0x20}
 	playerUpdate := &PlayerUpdateData{Player: player}
 	playerUnit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(playerUpdate)}
 	destroyed := new(Object)
@@ -365,13 +365,13 @@ func TestMonsterGeneratorDieNative54E630PreservesEffectsAndQuestCredit(t *testin
 	if !slices.Equal(fx, wantFX) {
 		t.Fatalf("FX packet = %v, want %v", fx, wantFX)
 	}
-	if player.field4668 != 10 || player.field4692 != 0x28 {
-		t.Fatalf("quest credit = %d/%#x, want 10/0x28", player.field4668, player.field4692)
+	if player.questGeneratorsDestroyed != 10 || player.questStatsChanged != 0x28 {
+		t.Fatalf("quest credit = %d/%#x, want 10/0x28", player.questGeneratorsDestroyed, player.questStatsChanged)
 	}
 }
 
 func TestRecordMonsterGeneratorDestroyed4D61B0RejectsDestroyedPlayer(t *testing.T) {
-	player := &Player{field4668: 4, field4692: 1}
+	player := &Player{questGeneratorsDestroyed: 4, questStatsChanged: 1}
 	update := &PlayerUpdateData{Player: player}
 	unit := &Object{
 		ObjClass:   object.ClassPlayer,
@@ -379,8 +379,8 @@ func TestRecordMonsterGeneratorDestroyed4D61B0RejectsDestroyedPlayer(t *testing.
 		UpdateData: unsafe.Pointer(update),
 	}
 	recordMonsterGeneratorDestroyed4D61B0(unit)
-	if player.field4668 != 4 || player.field4692 != 1 {
-		t.Fatalf("destroyed player credit changed to %d/%#x", player.field4668, player.field4692)
+	if player.questGeneratorsDestroyed != 4 || player.questStatsChanged != 1 {
+		t.Fatalf("destroyed player credit changed to %d/%#x", player.questGeneratorsDestroyed, player.questStatsChanged)
 	}
 }
 

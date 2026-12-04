@@ -52,7 +52,7 @@ func (s *Server) matchLimitStateNative5096F0(
 		loadQuestState: func(player *Player) uint32 {
 			return player.QuestParticipation
 		},
-		recordQuestProgress: s.exitCollideRecordProgress4D60E0,
+		recordQuestProgress: s.recordQuestStageCompletion4D60E0,
 		matchStateActive:    runtime.MatchStateActive,
 		resolveTeamMode:     runtime.ResolveTeamMode,
 		resolveHighScore:    runtime.ResolveHighScore,

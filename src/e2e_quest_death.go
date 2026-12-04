@@ -51,8 +51,8 @@ func e2eReadQuestDeathState(unit *server.Object) (e2eQuestDeathState, error) {
 		name  string
 		value *uint32
 	}{
-		{"field4660", &state.deaths}, {"field4688", &state.stage}, {"field4668", &state.generators},
-		{"field4664", &state.monsters}, {"field4672", &state.secrets},
+		{"questAnkhsUsed", &state.deaths}, {"questScoreStage", &state.stage}, {"questGeneratorsDestroyed", &state.generators},
+		{"questMonsterKills", &state.monsters}, {"questSecretsFound", &state.secrets},
 	} {
 		value, err := e2eQuestDeathPlayerDWORD(player, member.name)
 		if err != nil {

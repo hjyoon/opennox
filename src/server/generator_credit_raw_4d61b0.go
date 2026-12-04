@@ -35,10 +35,10 @@ func generatorCreditPlayer4D61B0(update *PlayerUpdateData) *Player {
 
 //go:noinline
 func generatorCreditIncrement4D61B0(player *Player) {
-	player.field4668++
+	player.questGeneratorsDestroyed++
 }
 
 //go:noinline
 func generatorCreditSetFlags4D61B0(player *Player) {
-	player.field4692 |= 8
+	player.questStatsChanged |= 8
 }

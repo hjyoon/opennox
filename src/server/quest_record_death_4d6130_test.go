@@ -101,12 +101,12 @@ func TestQuestRecordDeath4D6130NilAndDestroyedReturnInput(t *testing.T) {
 
 func TestQuestRecordDeath4D6130NativePointersAndUntouchedFields(t *testing.T) {
 	for _, deaths := range []uint32{0, 1, 0x80000000, math.MaxUint32} {
-		p := &Player{field4656: 0x11223344, field4660: deaths, field4664: 0x55667788, field4692: 0x80000021, QuestStage: 0xaabbccdd}
+		p := &Player{field4656: 0x11223344, questAnkhsUsed: deaths, questMonsterKills: 0x55667788, questStatsChanged: 0x80000021, QuestStage: 0xaabbccdd}
 		update := &PlayerUpdateData{Player: p, ExtraLives: 17, QuestEliminationFrame: 0x76543210}
 		u := &Object{ObjFlags: object.FlagDead | object.FlagActive, UpdateData: unsafe.Pointer(update)}
 		beforeUnit, beforeUpdate, wantPlayer := *u, *update, *p
-		wantPlayer.field4660++
-		wantPlayer.field4692 |= 2
+		wantPlayer.questAnkhsUsed++
+		wantPlayer.questStatsChanged |= 2
 		if got := QuestRecordDeath4D6130(u); got != unsafe.Pointer(p) {
 			t.Fatalf("result = %p, want native Player %p", got, p)
 		}
@@ -147,10 +147,10 @@ func TestQuestRecordDeath4D6130NativeLayout(t *testing.T) {
 	for _, check := range []struct{ got, want uintptr }{
 		{unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
-		{unsafe.Offsetof(Player{}.field4660), wantDeaths},
-		{unsafe.Offsetof(Player{}.field4692), wantMask},
-		{unsafe.Sizeof(Player{}.field4660), 4},
-		{unsafe.Sizeof(Player{}.field4692), 4},
+		{unsafe.Offsetof(Player{}.questAnkhsUsed), wantDeaths},
+		{unsafe.Offsetof(Player{}.questStatsChanged), wantMask},
+		{unsafe.Sizeof(Player{}.questAnkhsUsed), 4},
+		{unsafe.Sizeof(Player{}.questStatsChanged), 4},
 	} {
 		if check.got != check.want {
 			t.Errorf("native layout = %d, want %d", check.got, check.want)

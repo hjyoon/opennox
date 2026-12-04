@@ -16,27 +16,27 @@ func TestExitCollideNativeHelpers4E9090PreserveFixedWidthState(t *testing.T) {
 		t.Fatalf("CurTraps = %08x, want a1b2c3fe", update.CurTraps)
 	}
 
-	player := &Player{QuestParticipation: 1, field4652: ^uint32(0), field4692: 0x10}
+	player := &Player{QuestParticipation: 1, questStagesCleared: ^uint32(0), questStatsChanged: 0x10}
 	unit := &Object{UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: player})}
 	server := &Server{}
-	server.exitCollideRecordProgress4D60E0(unit)
-	if player.field4652 != 0 || player.field4692 != 0x11 {
-		t.Fatalf("progress = (%08x,%08x), want (00000000,00000011)", player.field4652, player.field4692)
+	server.recordQuestStageCompletion4D60E0(unit)
+	if player.questStagesCleared != 0 || player.questStatsChanged != 0x11 {
+		t.Fatalf("progress = (%08x,%08x), want (00000000,00000011)", player.questStagesCleared, player.questStatsChanged)
 	}
 
 	player.QuestParticipation = 2
-	player.field4652 = 9
-	player.field4692 = 0x20
-	server.exitCollideRecordProgress4D60E0(unit)
-	if player.field4652 != 9 || player.field4692 != 0x20 {
-		t.Fatalf("non-exact Quest state changed progress to (%d,%08x)", player.field4652, player.field4692)
+	player.questStagesCleared = 9
+	player.questStatsChanged = 0x20
+	server.recordQuestStageCompletion4D60E0(unit)
+	if player.questStagesCleared != 9 || player.questStatsChanged != 0x20 {
+		t.Fatalf("non-exact Quest state changed progress to (%d,%08x)", player.questStagesCleared, player.questStatsChanged)
 	}
 
 	unit.ObjFlags = 0x20
 	player.QuestParticipation = 1
-	server.exitCollideRecordProgress4D60E0(unit)
-	if player.field4652 != 9 || player.field4692 != 0x20 {
-		t.Fatalf("flagged unit changed progress to (%d,%08x)", player.field4652, player.field4692)
+	server.recordQuestStageCompletion4D60E0(unit)
+	if player.questStagesCleared != 9 || player.questStatsChanged != 0x20 {
+		t.Fatalf("flagged unit changed progress to (%d,%08x)", player.questStagesCleared, player.questStatsChanged)
 	}
 }
 
@@ -50,15 +50,15 @@ func TestExitCollideUnitPacket4E9090MatchesInform18(t *testing.T) {
 
 func TestExitCollideResetQuestPlayer4D6000UsesNativePlayer(t *testing.T) {
 	first := &Player{
-		field4652: 1, field4656: 2, field4660: 3, field4664: 4, field4668: 5,
-		field4672: 6, field4676: 7, field4680: 8, field4684: 9, field4688: 10,
-		field4692: 11,
+		questStagesCleared: 1, field4656: 2, questAnkhsUsed: 3, questMonsterKills: 4, questGeneratorsDestroyed: 5,
+		questSecretsFound: 6, questStageSecrets: 7, questScoreboardSecrets: 8, questBonusPoints: 9, questScoreStage: 10,
+		questStatsChanged: 11,
 	}
-	second := &Player{field4688: 12, field4692: 13}
+	second := &Player{questScoreStage: 12, questStatsChanged: 13}
 	update := &PlayerUpdateData{Player: first}
 	unit := &Object{UpdateData: unsafe.Pointer(update)}
 	calls := 0
-	(&Server{}).exitCollideResetQuestPlayer4D6000(unit, func() uint32 {
+	(&Server{}).resetQuestPlayerStats4D6000(unit, func() uint32 {
 		calls++
 		update.Player = second
 		return 0x80000005
@@ -66,15 +66,15 @@ func TestExitCollideResetQuestPlayer4D6000UsesNativePlayer(t *testing.T) {
 	if calls != 1 {
 		t.Fatalf("current stage calls = %d, want 1", calls)
 	}
-	if first.field4652 != 0 || first.field4656 != 0 || first.field4660 != 0 ||
-		first.field4664 != 0 || first.field4668 != 0 || first.field4672 != 0 ||
-		first.field4676 != 0 || first.field4680 != 0 || first.field4684 != 0 ||
-		first.field4688 != 10 || first.field4692 != 11 {
+	if first.questStagesCleared != 0 || first.field4656 != 0 || first.questAnkhsUsed != 0 ||
+		first.questMonsterKills != 0 || first.questGeneratorsDestroyed != 0 || first.questSecretsFound != 0 ||
+		first.questStageSecrets != 0 || first.questScoreboardSecrets != 0 || first.questBonusPoints != 0 ||
+		first.questScoreStage != 10 || first.questStatsChanged != 11 {
 		t.Fatalf("pre-callback player fields = %#v", first)
 	}
-	if second.field4688 != 0x80000005 || second.field4692 != 63 {
+	if second.questScoreStage != 0x80000005 || second.questStatsChanged != 63 {
 		t.Fatalf("reloaded player tail = (%08x,%08x), want (80000005,0000003f)",
-			second.field4688, second.field4692)
+			second.questScoreStage, second.questStatsChanged)
 	}
 }
 

@@ -32,7 +32,7 @@ func pointerChainStat4D60E0(owner *server.Object) unsafe.Pointer {
 		return unsafe.Pointer(owner)
 	}
 	player := (*server.PlayerUpdateData)(owner.UpdateData).Player
-	player.RecordGuardedStat4D60E0()
+	player.RecordQuestStageCompletion4D60E0()
 	return unsafe.Pointer(player)
 }
 

@@ -264,7 +264,7 @@ func questPlayerStateRuntime4D79C0() server.QuestPlayerStateRuntime4D79C0 {
 			) = value
 		},
 		Notify: s.QuestNotifyPlayer4D9D20,
-		Reset:  Sub_4D6000,
+		Reset:  ResetQuestPlayerStats_4D6000,
 	}
 }
 

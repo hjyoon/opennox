@@ -23,11 +23,11 @@ import (
 
 func TestSpecialDeathRawNativeLayout54E460(t *testing.T) {
 	o, p, d, g := server.Object{}, server.Player{}, server.PlayerUpdateData{}, server.MonsterGenUpdateData{}
-	counter, ok := reflect.TypeOf(p).FieldByName("field4668")
+	counter, ok := reflect.TypeOf(p).FieldByName("questGeneratorsDestroyed")
 	if !ok || counter.Type.Kind() != reflect.Uint32 {
 		t.Fatal("native player counter DWORD")
 	}
-	flags, ok := reflect.TypeOf(p).FieldByName("field4692")
+	flags, ok := reflect.TypeOf(p).FieldByName("questStatsChanged")
 	if !ok || flags.Type.Kind() != reflect.Uint32 {
 		t.Fatal("native player flags DWORD")
 	}
@@ -134,8 +134,8 @@ func specialDeathActualFixture54E460(t *testing.T) (out [4]*server.Object) {
 	t.Cleanup(free)
 	d := (*server.PlayerUpdateData)(parent.UpdateData)
 	d.Player, d.TeleportMarkers, d.ExtraLives, d.QuestEliminationFrame = p, [4]*server.Object{out[0], units[4], units[5], units[6]}, 0x12345678, 0xabcdef01
-	*playerDieQuestTestWord54D2B0(t, p, "field4668") = 0xaabbccdd
-	*playerDieQuestTestWord54D2B0(t, p, "field4692") = 0x80000000
+	*playerDieQuestTestWord54D2B0(t, p, "questGeneratorsDestroyed") = 0xaabbccdd
+	*playerDieQuestTestWord54D2B0(t, p, "questStatsChanged") = 0x80000000
 	g := (*server.MonsterGenUpdateData)(out[2].UpdateData)
 	g.Field0[0], g.Field56, g.FuncInd60, g.Field64, g.FuncInd68 = out[0], 0x11223344, 0xffffffff, 0x55667788, 0xfffffffe
 	for _, u := range out[:3] {
@@ -162,7 +162,7 @@ func specialDeathActualFixture54E460(t *testing.T) (out [4]*server.Object) {
 		}
 	}
 	pp, pw := specialDeathOriginalPlayer54E460(parent)
-	wantPP := [10]uintptr{uintptr(parent.UpdateData), uintptr(unsafe.Pointer(p)), uintptr(unsafe.Pointer(d.TeleportMarkers[0])), uintptr(unsafe.Pointer(d.TeleportMarkers[1])), uintptr(unsafe.Pointer(d.TeleportMarkers[2])), uintptr(unsafe.Pointer(d.TeleportMarkers[3])), uintptr(unsafe.Pointer(playerDieQuestTestWord54D2B0(t, p, "field4668"))), uintptr(unsafe.Pointer(playerDieQuestTestWord54D2B0(t, p, "field4692"))), uintptr(unsafe.Pointer(&d.ExtraLives)), uintptr(unsafe.Pointer(&d.QuestEliminationFrame))}
+	wantPP := [10]uintptr{uintptr(parent.UpdateData), uintptr(unsafe.Pointer(p)), uintptr(unsafe.Pointer(d.TeleportMarkers[0])), uintptr(unsafe.Pointer(d.TeleportMarkers[1])), uintptr(unsafe.Pointer(d.TeleportMarkers[2])), uintptr(unsafe.Pointer(d.TeleportMarkers[3])), uintptr(unsafe.Pointer(playerDieQuestTestWord54D2B0(t, p, "questGeneratorsDestroyed"))), uintptr(unsafe.Pointer(playerDieQuestTestWord54D2B0(t, p, "questStatsChanged"))), uintptr(unsafe.Pointer(&d.ExtraLives)), uintptr(unsafe.Pointer(&d.QuestEliminationFrame))}
 	if pp != wantPP || pw != [4]uint32{0xaabbccdd, 0x80000000, 0x12345678, 0xabcdef01} {
 		t.Fatal("complete actual native C player/update control", pp, pw)
 	}

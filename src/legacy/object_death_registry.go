@@ -318,7 +318,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 				s.NetSendPacketXxx0(int(index), packet[:], nil, 1)
 			},
 			RecordDeath: server.QuestRecordDeath4D6130,
-			ResetPlayer: Sub_4D6000,
+			ResetPlayer: ResetQuestPlayerStats_4D6000,
 			Penalty: func(unit *server.Object) {
 				questPenalty54CBD0(unit)
 			},

@@ -100,54 +100,54 @@ func (s *Server) exitCollideBroadcastUnit4E9090(code uint8, subject *Object) {
 	}
 }
 
-func (s *Server) exitCollideRecordProgress4D60E0(unit *Object) {
+func (s *Server) recordQuestStageCompletion4D60E0(unit *Object) {
 	if uint8(unit.ObjFlags)&0x20 != 0 {
 		return
 	}
 	update := (*PlayerUpdateData)(unit.UpdateData)
 	player := update.Player
 	if player.QuestParticipation == 1 {
-		player.field4652++
+		player.questStagesCleared++
 		player = update.Player
-		player.field4692 |= 1
+		player.questStatsChanged |= 1
 	}
 }
 
-func (s *Server) exitCollideResetQuestPlayer4D6000(unit *Object, currentQuestStage func() uint32) {
+func (s *Server) resetQuestPlayerStats4D6000(unit *Object, currentQuestStage func() uint32) {
 	if unit == nil {
 		return
 	}
 	update := (*PlayerUpdateData)(unit.UpdateData)
-	update.Player.field4652 = 0
+	update.Player.questStagesCleared = 0
 	update.Player.field4656 = 0
-	update.Player.field4660 = 0
-	update.Player.field4664 = 0
-	update.Player.field4668 = 0
-	update.Player.field4672 = 0
-	update.Player.field4676 = 0
-	update.Player.field4680 = 0
-	update.Player.field4684 = 0
+	update.Player.questAnkhsUsed = 0
+	update.Player.questMonsterKills = 0
+	update.Player.questGeneratorsDestroyed = 0
+	update.Player.questSecretsFound = 0
+	update.Player.questStageSecrets = 0
+	update.Player.questScoreboardSecrets = 0
+	update.Player.questBonusPoints = 0
 	stage := currentQuestStage()
-	update.Player.field4688 = stage
-	update.Player.field4692 = 63
+	update.Player.questScoreStage = stage
+	update.Player.questStatsChanged = 63
 }
 
-// ResetQuestPlayer4D6000 exposes the native-width implementation to the
+// ResetQuestPlayerStats4D6000 exposes the native-width implementation to the
 // retained legacy ABI used by player-save loading and Quest transitions.
-func (s *Server) ResetQuestPlayer4D6000(unit *Object, currentQuestStage func() uint32) {
-	s.exitCollideResetQuestPlayer4D6000(unit, currentQuestStage)
+func (s *Server) ResetQuestPlayerStats4D6000(unit *Object, currentQuestStage func() uint32) {
+	s.resetQuestPlayerStats4D6000(unit, currentQuestStage)
 }
 
-func (s *Server) exitCollideResetQuestPlayers4D60B0(currentQuestStage func() uint32) {
+func (s *Server) resetAllQuestStats4D60B0(currentQuestStage func() uint32) {
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
-		s.exitCollideResetQuestPlayer4D6000(unit, currentQuestStage)
+		s.resetQuestPlayerStats4D6000(unit, currentQuestStage)
 	}
 }
 
-// ResetQuestPlayers4D60B0 exposes the native-width all-player reset used at
+// ResetAllQuestStats4D60B0 exposes the native-width all-player reset used at
 // the end of a Quest transition.
-func (s *Server) ResetQuestPlayers4D60B0(currentQuestStage func() uint32) {
-	s.exitCollideResetQuestPlayers4D60B0(currentQuestStage)
+func (s *Server) ResetAllQuestStats4D60B0(currentQuestStage func() uint32) {
+	s.resetAllQuestStats4D60B0(currentQuestStage)
 }
 
 func exitCollideNative4E9090(
@@ -239,7 +239,7 @@ func exitCollideNative4E9090(
 		},
 		currentQuestStage: deps.currentQuestStage,
 		recordExitProgress: func(obj *Object) {
-			s.exitCollideRecordProgress4D60E0(obj)
+			s.recordQuestStageCompletion4D60E0(obj)
 		},
 		loadQuestStage: func(player *Player) uint32 {
 			return player.QuestStage
@@ -294,7 +294,7 @@ func exitCollideNative4E9090(
 		setCurrentQuestStage: deps.setCurrentQuestStage,
 		setQuestWarping:      deps.setQuestWarping,
 		resetQuestPlayers: func() {
-			s.exitCollideResetQuestPlayers4D60B0(deps.currentQuestStage)
+			s.resetAllQuestStats4D60B0(deps.currentQuestStage)
 		},
 		mapLoad: func(ptr unsafe.Pointer) {
 			deps.mapLoad(exitCollideMapString4E9090(ptr))

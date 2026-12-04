@@ -62,7 +62,7 @@ func TestPointerChainNativeLayout(t *testing.T) {
 	objectPrefix := unsafe.Offsetof(obj.ScriptPickup) + unsafe.Sizeof(obj.ScriptPickup)
 	updatePrefix := unsafe.Offsetof(update.QuestWarpGate) + unsafe.Sizeof(update.QuestWarpGate)
 	pointer := unsafe.Sizeof(uintptr(0))
-	want := [38]uintptr{pointer, objectPrefix, unsafe.Offsetof(obj.ObjClass), 4, unsafe.Offsetof(obj.ObjFlags), 4, unsafe.Offsetof(obj.UpdateData), pointer, updatePrefix, unsafe.Offsetof(update.Player), pointer, unsafe.Offsetof(update.TradeSession), pointer, unsafe.Sizeof(player), unsafe.Offsetof(player.Lessons), 4, pointerChainNativePlayerField("field4652"), 4, pointerChainNativePlayerField("field4664"), 4, pointerChainNativePlayerField("field4692"), 4, unsafe.Offsetof(player.QuestParticipation), 4, unsafe.Sizeof(session), unsafe.Offsetof(session.Active), 4, unsafe.Offsetof(session.ShopItems), pointer, unsafe.Sizeof(node), unsafe.Offsetof(node.Item), pointer, unsafe.Offsetof(node.Next), pointer, unsafe.Offsetof(obj.NetCode), 4, 4, pointer}
+	want := [38]uintptr{pointer, objectPrefix, unsafe.Offsetof(obj.ObjClass), 4, unsafe.Offsetof(obj.ObjFlags), 4, unsafe.Offsetof(obj.UpdateData), pointer, updatePrefix, unsafe.Offsetof(update.Player), pointer, unsafe.Offsetof(update.TradeSession), pointer, unsafe.Sizeof(player), unsafe.Offsetof(player.Lessons), 4, pointerChainNativePlayerField("questStagesCleared"), 4, pointerChainNativePlayerField("questMonsterKills"), 4, pointerChainNativePlayerField("questStatsChanged"), 4, unsafe.Offsetof(player.QuestParticipation), 4, unsafe.Sizeof(session), unsafe.Offsetof(session.Active), 4, unsafe.Offsetof(session.ShopItems), pointer, unsafe.Sizeof(node), unsafe.Offsetof(node.Item), pointer, unsafe.Offsetof(node.Next), pointer, unsafe.Offsetof(obj.NetCode), 4, 4, pointer}
 	if got := pointerChainNativeLayoutC(); got != want {
 		t.Fatal("native pointer chain layouts", got, want)
 	}
@@ -137,11 +137,11 @@ func (a *pointerChainNativeArena) expectWord(t *testing.T, address, value uint32
 	case 0x21003000 + 2136:
 		field = unsafe.Pointer(&a.player.Lessons)
 	case 0x21003000 + 4652:
-		field = unsafe.Add(unsafe.Pointer(a.player), pointerChainNativePlayerField("field4652"))
+		field = unsafe.Add(unsafe.Pointer(a.player), pointerChainNativePlayerField("questStagesCleared"))
 	case 0x21003000 + 4664:
-		field = unsafe.Add(unsafe.Pointer(a.player), pointerChainNativePlayerField("field4664"))
+		field = unsafe.Add(unsafe.Pointer(a.player), pointerChainNativePlayerField("questMonsterKills"))
 	case 0x21003000 + 4692:
-		field = unsafe.Add(unsafe.Pointer(a.player), pointerChainNativePlayerField("field4692"))
+		field = unsafe.Add(unsafe.Pointer(a.player), pointerChainNativePlayerField("questStatsChanged"))
 	default:
 		t.Fatalf("unexpected original write %#x", address)
 	}

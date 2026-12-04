@@ -233,7 +233,7 @@ func (s *Server) setupQuestGame() {
 	}
 
 	for _, u := range s.Players.ListUnits() {
-		legacy.Sub_4D6000(u)
+		legacy.ResetQuestPlayerStats_4D6000(u)
 		pl := u.ControllingPlayer()
 		if noxflags.HasGame(noxflags.GameHost) && noxflags.HasEngine(noxflags.EngineNoRendering) {
 			if pl.Index() == server.HostPlayerIndex {

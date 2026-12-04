@@ -16,16 +16,16 @@ func QuestRecordDeath4D6130(unit *Object) unsafe.Pointer {
 			return update.Player
 		},
 		loadDeaths: func(player *Player) uint32 {
-			return player.field4660
+			return player.questAnkhsUsed
 		},
 		storeDeaths: func(player *Player, value uint32) {
-			player.field4660 = value
+			player.questAnkhsUsed = value
 		},
 		loadMask: func(player *Player) uint32 {
-			return player.field4692
+			return player.questStatsChanged
 		},
 		storeMask: func(player *Player, value uint32) {
-			player.field4692 = value
+			player.questStatsChanged = value
 		},
 	})
 	if result.isPlayer {

@@ -46,10 +46,10 @@ func (s *Server) QuestPlayerScore4D6540(ind ntype.PlayerInd, exponent float64) u
 	var result uint32
 	if s.questPlayerCount4E3CE0() == 1 {
 		result = QuestScore4D66E0(
-			target.field4668,
-			target.field4672,
-			target.field4664,
-			target.field4688,
+			target.questGeneratorsDestroyed,
+			target.questSecretsFound,
+			target.questMonsterKills,
+			target.questScoreStage,
 			exponent,
 		)
 	} else {
@@ -61,13 +61,13 @@ func (s *Server) QuestPlayerScore4D6540(ind ntype.PlayerInd, exponent float64) u
 		)
 		for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
 			player := (*PlayerUpdateData)(unit.UpdateData).Player
-			base := QuestScore4D66E0(player.field4668, player.field4672, 0, player.field4688, exponent)
+			base := QuestScore4D66E0(player.questGeneratorsDestroyed, player.questSecretsFound, 0, player.questScoreStage, exponent)
 			if base > maxBase {
 				maxBase = base
 			}
-			totalGenerators += player.field4668
-			totalSecrets += player.field4672
-			stage = player.field4688
+			totalGenerators += player.questGeneratorsDestroyed
+			totalSecrets += player.questSecretsFound
+			stage = player.questScoreStage
 		}
 		teamScore := QuestScore4D66E0(totalGenerators, totalSecrets, 0, stage, exponent)
 		scale := float32(1)
@@ -75,10 +75,10 @@ func (s *Server) QuestPlayerScore4D6540(ind ntype.PlayerInd, exponent float64) u
 			scale = float32(float64(teamScore) / float64(maxBase))
 		}
 		playerScore := QuestScore4D66E0(
-			target.field4668,
-			target.field4672,
-			target.field4664,
-			target.field4688,
+			target.questGeneratorsDestroyed,
+			target.questSecretsFound,
+			target.questMonsterKills,
+			target.questScoreStage,
 			exponent,
 		)
 		result = uint32(questStatsFloatToInt4D66E0(float32(float64(playerScore) * float64(scale))))
@@ -106,26 +106,26 @@ func (s *Server) SendQuestStats4D6770(recipient ntype.PlayerInd, questCounter ui
 		}
 		off := 6 + entries*14
 		binary.LittleEndian.PutUint16(packet[off:off+2], uint16(unit.NetCode))
-		binary.LittleEndian.PutUint16(packet[off+2:off+4], uint16(player.field4668))
-		binary.LittleEndian.PutUint16(packet[off+4:off+6], uint16(player.field4672))
-		binary.LittleEndian.PutUint16(packet[off+6:off+8], uint16(player.field4680))
-		binary.LittleEndian.PutUint16(packet[off+8:off+10], uint16(player.field4664))
+		binary.LittleEndian.PutUint16(packet[off+2:off+4], uint16(player.questGeneratorsDestroyed))
+		binary.LittleEndian.PutUint16(packet[off+4:off+6], uint16(player.questSecretsFound))
+		binary.LittleEndian.PutUint16(packet[off+6:off+8], uint16(player.questScoreboardSecrets))
+		binary.LittleEndian.PutUint16(packet[off+8:off+10], uint16(player.questMonsterKills))
 		binary.LittleEndian.PutUint32(packet[off+10:off+14], s.QuestPlayerScore4D6540(ntype.PlayerInd(player.PlayerInd), exponent))
 		entries++
 		if recipientPlayer != nil {
-			binary.LittleEndian.PutUint16(packet[4:6], uint16(recipientPlayer.field4688))
+			binary.LittleEndian.PutUint16(packet[4:6], uint16(recipientPlayer.questScoreStage))
 		}
 	}
 	return s.NetSendPacketXxx1(int(recipient), packet[:], nil, 1)
 }
 
 func (p *Player) StoreQuestStageSecrets() {
-	count := p.field4676
-	p.field4676 = 0
-	p.field4680 = count
+	count := p.questStageSecrets
+	p.questStageSecrets = 0
+	p.questScoreboardSecrets = count
 }
 
 // QuestStatsReportColumns returns the live fields in the stock report order.
 func (p *Player) QuestStatsReportColumns() [7]uint32 {
-	return [7]uint32{p.field4688, p.field4688, p.field4664, p.field4660, p.field4668, p.field4672, p.field4684}
+	return [7]uint32{p.questScoreStage, p.questScoreStage, p.questMonsterKills, p.questAnkhsUsed, p.questGeneratorsDestroyed, p.questSecretsFound, p.questBonusPoints}
 }

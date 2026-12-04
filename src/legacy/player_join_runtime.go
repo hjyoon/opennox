@@ -38,7 +38,7 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 		}
 		Sub_4D9CF0(int(index))
 		if player.PlayerUnit != nil {
-			Sub_4D6000(player.PlayerUnit)
+			ResetQuestPlayerStats_4D6000(player.PlayerUnit)
 		}
 	}
 	Sub_57B920(unsafe.Pointer(&player.NetData16[0]))

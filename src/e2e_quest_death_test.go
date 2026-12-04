@@ -16,7 +16,7 @@ import (
 
 func TestE2EQuestDeathReadOnlyNativeDWORD(t *testing.T) {
 	player := &server.Player{GoldVal: 0xaabbccdd}
-	for _, name := range []string{"field4660", "field4664", "field4668", "field4672", "field4688"} {
+	for _, name := range []string{"questAnkhsUsed", "questMonsterKills", "questGeneratorsDestroyed", "questSecretsFound", "questScoreStage"} {
 		field, ok := reflect.TypeOf(*player).FieldByName(name)
 		if !ok || field.Type.Kind() != reflect.Uint32 {
 			t.Fatalf("missing native DWORD %q", name)
@@ -34,7 +34,7 @@ func TestE2EQuestDeathReadOnlyNativeDWORD(t *testing.T) {
 			t.Fatalf("invalid DWORD %q accepted", name)
 		}
 	}
-	if _, err := e2eQuestDeathPlayerDWORD(nil, "field4660"); err == nil {
+	if _, err := e2eQuestDeathPlayerDWORD(nil, "questAnkhsUsed"); err == nil {
 		t.Fatal("nil Player accepted")
 	}
 }

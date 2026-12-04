@@ -22,7 +22,7 @@ func playerDieQuestRuntimeTest54D2B0(t *testing.T, events *[]string) PlayerDieRu
 		},
 		ResetPlayer: func(unit *Object) {
 			*events = append(*events, "reset")
-			new(Server).ResetQuestPlayer4D6000(unit, func() uint32 { return 19 })
+			new(Server).ResetQuestPlayerStats4D6000(unit, func() uint32 { return 19 })
 		},
 		Penalty: func(*Object) { *events = append(*events, "penalty") },
 		BalanceFloat: func(key string) float32 {
@@ -40,21 +40,21 @@ func TestPlayerDieNative54D2B0QuestLivesAndZeroLifeSequence(t *testing.T) {
 	for _, lives := range []uint32{0, 1, 2, 3, 0x80000000, math.MaxUint32} {
 		unit, update, p := playerDieFixture54D2B0()
 		unit.NetCode, update.ExtraLives, p.PlayerInd = 0x1234, lives, 31
-		p.field4660, p.field4692 = math.MaxUint32, 0x80000021
-		p.field4668, p.field4672, p.field4664, p.field4688 = 0xaabb1234, 0xccdd5678, 0xeeff9abc, 0x1122def0
+		p.questAnkhsUsed, p.questStatsChanged = math.MaxUint32, 0x80000021
+		p.questGeneratorsDestroyed, p.questSecretsFound, p.questMonsterKills, p.questScoreStage = 0xaabb1234, 0xccdd5678, 0xeeff9abc, 0x1122def0
 		update.RespawnMarkers[31] = 0x77
 		var events []string
 		r := playerDieQuestRuntimeTest54D2B0(t, &events)
 		r.Quest.SendStats = func(index uint8, packet [14]byte) {
 			events = append(events, "stats")
 			want := [14]byte{0xf0, 2, 0x34, 0x12, 0x78, 0x56, 0xbc, 0x9a, 0xf0, 0xde}
-			if index != 31 || packet != want || p.field4660 != math.MaxUint32 || update.QuestEliminationFrame != 1000 {
+			if index != 31 || packet != want || p.questAnkhsUsed != math.MaxUint32 || update.QuestEliminationFrame != 1000 {
 				t.Fatalf("pre-reset stats = %d/%x", index, packet)
 			}
 		}
 		r.Quest.Penalty = func(got *Object) {
 			events = append(events, "penalty")
-			if got != unit || p.field4660 != 0 || p.field4664 != 0 || p.field4668 != 0 || p.field4672 != 0 || p.field4688 != 19 || p.field4692 != 63 || update.ExtraLives != 0 {
+			if got != unit || p.questAnkhsUsed != 0 || p.questMonsterKills != 0 || p.questGeneratorsDestroyed != 0 || p.questSecretsFound != 0 || p.questScoreStage != 19 || p.questStatsChanged != 63 || update.ExtraLives != 0 {
 				t.Fatal("penalty did not follow native statistics reset")
 			}
 		}
@@ -64,8 +64,8 @@ func TestPlayerDieNative54D2B0QuestLivesAndZeroLifeSequence(t *testing.T) {
 		want := []string{"ankh", "audio:" + string(rune(playerDieMaleSound54D2B0)), "state", "shadow", "notify", "mana", "buff", "abilities", "spells", "buff"}
 		if lives != 0 {
 			want = append(want, "record")
-			if update.ExtraLives != lives-1 || p.field4660 != 0 || p.field4692 != 0x80000023 || update.QuestEliminationFrame != 0 || update.RespawnMarkers[31] != 0x77 {
-				t.Fatalf("positive-life state = %d/%d/%#x", update.ExtraLives, p.field4660, p.field4692)
+			if update.ExtraLives != lives-1 || p.questAnkhsUsed != 0 || p.questStatsChanged != 0x80000023 || update.QuestEliminationFrame != 0 || update.RespawnMarkers[31] != 0x77 {
+				t.Fatalf("positive-life state = %d/%d/%#x", update.ExtraLives, p.questAnkhsUsed, p.questStatsChanged)
 			}
 		} else {
 			want = append(want, "stats", "reset", "penalty", "balance")
@@ -86,7 +86,7 @@ func TestPlayerDieNative54D2B0QuestRetainsEntryUpdateAndReloadsCommonPlayers(t *
 	female.Info().SetIsFemale(1)
 	mana := &Player{PlayerUnit: unit, ProtUnitManaCur: 0xabcdef12, Field3600: 8}
 	abs := &Player{PlayerUnit: unit, Field3600: 12}
-	final := &Player{PlayerUnit: unit, field4660: 21, field4692: 0x80}
+	final := &Player{PlayerUnit: unit, questAnkhsUsed: 21, questStatsChanged: 0x80}
 	live := &PlayerUpdateData{Player: final, ManaCur: 59, ExtraLives: 99, BookCasting: 3, SpellCastStart: 17}
 	var events []string
 	r := playerDieQuestRuntimeTest54D2B0(t, &events)
@@ -115,14 +115,14 @@ func TestPlayerDieNative54D2B0QuestRetainsEntryUpdateAndReloadsCommonPlayers(t *
 	if len(events) == 0 || events[0] != "audio:"+string(rune(playerDieFemaleSound54D2B0)) || first.Field3600 != 44 || mana.Field3600 != 8 || abs.Field3600 != 0 {
 		t.Fatalf("fresh common players = %v/%d/%d/%d", events, first.Field3600, mana.Field3600, abs.Field3600)
 	}
-	if entry.ExtraLives != 2 || entry.TradeSession != nil || live.ExtraLives != 99 || final.field4660 != 22 || final.field4692 != 0x82 || live.BookCasting != 3 || live.SpellCastStart != 17 {
+	if entry.ExtraLives != 2 || entry.TradeSession != nil || live.ExtraLives != 99 || final.questAnkhsUsed != 22 || final.questStatsChanged != 0x82 || live.BookCasting != 3 || live.SpellCastStart != 17 {
 		t.Fatalf("entry/fresh-helper updates = %+v/%+v player=%+v", entry, live, final)
 	}
 }
 
 func TestPlayerDieQuestNative54D2B0NativeZeroLifeLinksAndReturn(t *testing.T) {
 	unit, entry, original := playerDieFixture54D2B0()
-	packetPlayer := &Player{PlayerUnit: unit, PlayerInd: 7, field4668: 0xaabb1234, field4672: 0xccdd5678, field4664: 0xeeff9abc, field4688: 0x1122def0}
+	packetPlayer := &Player{PlayerUnit: unit, PlayerInd: 7, questGeneratorsDestroyed: 0xaabb1234, questSecretsFound: 0xccdd5678, questMonsterKills: 0xeeff9abc, questScoreStage: 0x1122def0}
 	final := &Player{PlayerUnit: unit, PlayerInd: 31}
 	live := &PlayerUpdateData{Player: final, ExtraLives: 77, ManaCur: 55}
 	for _, pointer := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(entry), unsafe.Pointer(original), unsafe.Pointer(packetPlayer), unsafe.Pointer(final), unsafe.Pointer(live)} {
@@ -139,16 +139,16 @@ func TestPlayerDieQuestNative54D2B0NativeZeroLifeLinksAndReturn(t *testing.T) {
 		}
 		unit.UpdateData = unsafe.Pointer(live)
 	}
-	r.Quest.ResetPlayer = func(got *Object) { new(Server).ResetQuestPlayer4D6000(got, func() uint32 { return 23 }) }
+	r.Quest.ResetPlayer = func(got *Object) { new(Server).ResetQuestPlayerStats4D6000(got, func() uint32 { return 23 }) }
 	r.Quest.Penalty = func(got *Object) {
-		if got != unit || final.field4688 != 23 || final.field4692 != 63 {
+		if got != unit || final.questScoreStage != 23 || final.questStatsChanged != 63 {
 			t.Fatal("reset followed current unit")
 		}
 		entry.Player = final
 	}
 	r.Quest.BalanceFloat = func(string) float32 { return 257.5 }
 	got := playerDieQuestNative54D2B0(unit, entry, r)
-	if got.kind != playerDieQuestPlayerReturn54D2B0 || got.player != final || entry.ExtraLives != 258 || entry.RespawnMarkers[31] != 2 || live.ExtraLives != 77 || live.ManaCur != 55 || packetPlayer.field4688 != 0x1122def0 {
+	if got.kind != playerDieQuestPlayerReturn54D2B0 || got.player != final || entry.ExtraLives != 258 || entry.RespawnMarkers[31] != 2 || live.ExtraLives != 77 || live.ManaCur != 55 || packetPlayer.questScoreStage != 0x1122def0 {
 		t.Fatalf("native result/cached stores = %+v/%+v/%+v", got, entry, live)
 	}
 }

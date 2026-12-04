@@ -237,7 +237,7 @@ func TestSpecialDeathActualCProduction54E460(t *testing.T) {
 	credit := uint32(0)
 	if mode == "generator-quest-credit" {
 		credit = 1
-		for name, value := range map[string]uint32{"field4668": 1, "field4692": 8} {
+		for name, value := range map[string]uint32{"questGeneratorsDestroyed": 1, "questStatsChanged": 8} {
 			field, ok := reflect.TypeOf(*player).FieldByName(name)
 			if !ok {
 				t.Fatal("independent actual player field declaration", name)

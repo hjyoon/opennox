@@ -174,7 +174,7 @@ func TestMonsterDieNative50A3D0QuestPreservesLiveOrderAndRewards(t *testing.T) {
 		serverHandle: s.handle,
 	}
 	awardPlayer.PlayerUnit = awardKiller
-	questPlayer := &Player{Active: 1, PlayerInd: 11, field4664: 4, field4692: 1}
+	questPlayer := &Player{Active: 1, PlayerInd: 11, questMonsterKills: 4, questStatsChanged: 1}
 	questKiller := &Object{
 		ObjClass:     object.ClassPlayer,
 		UpdateData:   unsafe.Pointer(&PlayerUpdateData{Player: questPlayer}),
@@ -279,8 +279,8 @@ func TestMonsterDieNative50A3D0QuestPreservesLiveOrderAndRewards(t *testing.T) {
 	if unit.Buffs != 0 || unit.BuffsDur[0] != 0 || unit.BuffsPower[0] != 0 {
 		t.Fatalf("buff state = %#x/%d/%d", unit.Buffs, unit.BuffsDur[0], unit.BuffsPower[0])
 	}
-	if questPlayer.field4664 != 5 || questPlayer.field4692 != 5 {
-		t.Fatalf("Quest credit = %d/%#x, want 5/0x5", questPlayer.field4664, questPlayer.field4692)
+	if questPlayer.questMonsterKills != 5 || questPlayer.questStatsChanged != 5 {
+		t.Fatalf("Quest credit = %d/%#x, want 5/0x5", questPlayer.questMonsterKills, questPlayer.questStatsChanged)
 	}
 }
 
@@ -322,19 +322,19 @@ func TestMonsterDieNative50A3D0SummonedDecaySkipsQuestRecheck(t *testing.T) {
 }
 
 func TestRecordMonsterKilled4D6170DestroyedGuard(t *testing.T) {
-	player := &Player{field4664: 2, field4692: 1}
+	player := &Player{questMonsterKills: 2, questStatsChanged: 1}
 	unit := &Object{
 		ObjClass:   object.ClassPlayer,
 		ObjFlags:   object.FlagDestroyed,
 		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: player}),
 	}
 	unit.RecordMonsterKilled4D6170()
-	if player.field4664 != 2 || player.field4692 != 1 {
-		t.Fatalf("destroyed credit = %d/%#x", player.field4664, player.field4692)
+	if player.questMonsterKills != 2 || player.questStatsChanged != 1 {
+		t.Fatalf("destroyed credit = %d/%#x", player.questMonsterKills, player.questStatsChanged)
 	}
 	unit.ObjFlags &^= object.FlagDestroyed
 	unit.RecordMonsterKilled4D6170()
-	if player.field4664 != 3 || player.field4692 != 5 {
-		t.Fatalf("live credit = %d/%#x, want 3/0x5", player.field4664, player.field4692)
+	if player.questMonsterKills != 3 || player.questStatsChanged != 5 {
+		t.Fatalf("live credit = %d/%#x, want 3/0x5", player.questMonsterKills, player.questStatsChanged)
 	}
 }

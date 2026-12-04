@@ -27,7 +27,7 @@ func sub_4D6F30() int32 { return int32(Sub_4D6F30()) }
 //export sub_4D6000
 func sub_4D6000(a1 *nox_object_t) C.int {
 	obj := asObjectS(a1)
-	Sub_4D6000(obj)
+	ResetQuestPlayerStats_4D6000(obj)
 	return C.int(bool2int(obj != nil))
 }
 

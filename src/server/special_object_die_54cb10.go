@@ -153,8 +153,8 @@ func (p *Player) RecordMonsterGeneratorDestroyed() {
 	if p == nil {
 		return
 	}
-	p.field4668++
-	p.field4692 |= 8
+	p.questGeneratorsDestroyed++
+	p.questStatsChanged |= 8
 }
 
 func recordMonsterGeneratorDestroyed4D61B0(playerUnit *Object) {
@@ -201,5 +201,5 @@ func MonsterGeneratorDieNative54E630(source *Object, runtime MonsterGeneratorDea
 func (obj *Object) ObserveSpecialDeathPlayer54E460() [4]uint32 {
 	update := obj.UpdateDataPlayer()
 	player := update.Player
-	return [4]uint32{player.field4668, player.field4692, uint32(update.ExtraLives), uint32(update.QuestEliminationFrame)}
+	return [4]uint32{player.questGeneratorsDestroyed, player.questStatsChanged, uint32(update.ExtraLives), uint32(update.QuestEliminationFrame)}
 }

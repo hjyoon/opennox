@@ -16,7 +16,7 @@ func questStatsExponent4D66E0() float64 {
 }
 
 func resetQuestPlayers4D60B0() int {
-	GetServer().S().ResetQuestPlayers4D60B0(func() uint32 {
+	GetServer().S().ResetAllQuestStats4D60B0(func() uint32 {
 		return uint32(Nox_game_getQuestStage_4E3CC0())
 	})
 	return 0
@@ -41,11 +41,11 @@ func Sub_4F1F20() {
 func Sub_4D9D20(a1 int, a2 *server.Object) {
 	GetServer().S().QuestNotifyPlayer4D9D20(a1, a2)
 }
-func Sub_4D6770(a1 ntype.PlayerInd) {
-	sendQuestStats4D6770(a1)
+func SendQuestScoreboard_4D6770(recipient ntype.PlayerInd) {
+	sendQuestStats4D6770(recipient)
 }
 
-func Sub_4D60B0() {
+func ResetAllQuestStats_4D60B0() {
 	resetQuestPlayers4D60B0()
 }
 func recordQuestMapUse(name *byte) {

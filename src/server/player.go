@@ -747,26 +747,28 @@ type Player struct {
 	Prot4640            uint32       // 1160, 4640
 	ProtPlayerLevel     uint32       // 1161, 4644
 	Field4648           int32        // 1162, 4648
-	field4652           uint32       // 1163, 4652
-	field4656           uint32       // 1164, 4656
-	field4660           uint32       // 1165, 4660
-	field4664           uint32       // 1166, 4664
-	field4668           uint32       // 1167, 4668
-	field4672           uint32       // 1168, 4672
-	field4676           uint32       // 1169, 4676
-	field4680           uint32       // 1170, 4680
-	field4684           uint32       // 1171, 4684
-	field4688           uint32       // 1172, 4688
-	field4692           uint32       // 1173, 4692
-	QuestStage          uint32       // 1174, 4696; highest Quest stage reached for warp eligibility
-	Field4700           uint32       // 1175, 4700
-	NameFinal           [28]uint16   // 4704, server-approved player name // TODO: size is a wild guess
-	SaveNameBuf         [32]byte     // 1190, 4760; fixed GAME.EXE map-name save buffer
-	QuestParticipation  uint32       // PE32 offset 4792. Cleared at 004D6CE4 and assigned at 004D6D4D.
-	QuestAnkhs          [5]*Object   // 1199, 4796; active Quest Ankh sources
-	QuestClientRank     uint32       // first tail word, low byte is a rank value
-	QuestClientDetails  uint32       // second tail word, Quest details packet
-	QuestClientKeys     uint32       // third tail word, low bytes are silver and gold key state
+
+	questStagesCleared       uint32 // PE32 offset 4652. Incremented at 004D6110 on a stage exit or the timed exit.
+	field4656                uint32 // PE32 offset 4656. Cleared by 004D6000 and read as a word at 004D62CD for the full Quest report.
+	questAnkhsUsed           uint32 // PE32 offset 4660. Incremented at 004D6156 when death consumes a life. Report tag ANKS.
+	questMonsterKills        uint32 // PE32 offset 4664. Incremented at 004D6196. Report tag MKLS.
+	questGeneratorsDestroyed uint32 // PE32 offset 4668. Incremented at 004D61D6. Report tag GNDS.
+	questSecretsFound        uint32 // PE32 offset 4672. Incremented at 004D6216. Report tag SECS.
+	questStageSecrets        uint32 // PE32 offset 4676. Second secret counter incremented at 004D6229.
+	questScoreboardSecrets   uint32 // PE32 offset 4680. Per-stage secret count read by the scoreboard at 004D6818.
+	questBonusPoints         uint32 // PE32 offset 4684. Adjusted by 004D6240. Report tag BPTS.
+	questScoreStage          uint32 // PE32 offset 4688. Captured by 004D608C. Used by the score formula at 004D6540.
+	questStatsChanged        uint32 // PE32 offset 4692. Per-statistic bits set at 004D611C through 004D6279.
+
+	QuestStage         uint32     // 1174, 4696; highest Quest stage reached for warp eligibility
+	Field4700          uint32     // 1175, 4700
+	NameFinal          [28]uint16 // 4704, server-approved player name // TODO: size is a wild guess
+	SaveNameBuf        [32]byte   // 1190, 4760; fixed GAME.EXE map-name save buffer
+	QuestParticipation uint32     // PE32 offset 4792. Cleared at 004D6CE4 and assigned at 004D6D4D.
+	QuestAnkhs         [5]*Object // 1199, 4796; active Quest Ankh sources
+	QuestClientRank    uint32     // first tail word, low byte is a rank value
+	QuestClientDetails uint32     // second tail word, Quest details packet
+	QuestClientKeys    uint32     // third tail word, low bytes are silver and gold key state
 }
 
 func (p *Player) ArmorData() (uint32, *EquipArmorData) {
@@ -914,9 +916,9 @@ func (p *Player) RecordSecretFound() {
 	if p == nil {
 		return
 	}
-	p.field4672++
-	p.field4676++
-	p.field4692 |= 0x10
+	p.questSecretsFound++
+	p.questStageSecrets++
+	p.questStatsChanged |= 0x10
 }
 
 // RecordMonsterKilled applies the Player bookkeeping stores performed by
@@ -925,8 +927,8 @@ func (p *Player) RecordMonsterKilled() {
 	if p == nil {
 		return
 	}
-	p.field4664++
-	p.field4692 |= 4
+	p.questMonsterKills++
+	p.questStatsChanged |= 4
 }
 
 // RecordMonsterKilled4D6170 preserves sub_4D6170's object guard before

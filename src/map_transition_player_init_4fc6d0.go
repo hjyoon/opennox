@@ -43,7 +43,7 @@ func (s *Server) mapTransitionPlayerInit4FC6D0() {
 		MarkQuestReady: func(value int32) {
 			legacy.Sub_4D7440(int(value))
 		},
-		FinishQuestTransition: legacy.Sub_4D60B0,
+		FinishQuestTransition: legacy.ResetAllQuestStats_4D60B0,
 		FadeBegin: func(out, menu int32) {
 			s.Nox_xxx_netMsgFadeBegin_4D9800(out != 0, menu != 0)
 		},
@@ -71,7 +71,7 @@ func (s *Server) mapTransitionPlayerInit4FC6D0() {
 			return int32(bool2int(sub41CFA0(path, ntype.PlayerInd(index))))
 		},
 		FinishPlayerData: func(index uint8) {
-			legacy.Sub_4D6770(ntype.PlayerInd(index))
+			legacy.SendQuestScoreboard_4D6770(ntype.PlayerInd(index))
 		},
 		ApplyEnchant: func(unit *server.Object, enchant server.EnchantID, duration, power int32) {
 			asObjectS(unit).ApplyEnchant(enchant, int(duration), int(power))

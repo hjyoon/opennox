@@ -84,8 +84,8 @@ const questWarpOnOffset4D7520 = uintptr(1556120)
 func questWarpEnabled4D75E0() int32 {
 	return memmap.Int32(questStateBase4D71F0, questWarpOnOffset4D7520)
 }
-func Sub_4D6000(a1 *server.Object) {
-	GetServer().S().ResetQuestPlayer4D6000(a1, func() uint32 {
+func ResetQuestPlayerStats_4D6000(unit *server.Object) {
+	GetServer().S().ResetQuestPlayerStats4D6000(unit, func() uint32 {
 		return uint32(Nox_game_getQuestStage_4E3CC0())
 	})
 }

@@ -804,7 +804,7 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	legacy.Sub_416950()
 	s.Objs.FreeObjects()
 	s.FreeObjectTypes()
-	nox_xxx_free_42BF80()
+	freeMapObjectTypeTOC_42BF80()
 	if !noxflags.HasGame(noxflags.GameModeCoop) {
 		s.Nox_server_netCloseHandler_4DEC60()
 	}

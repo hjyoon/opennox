@@ -59,9 +59,9 @@ func (s *Server) saveClientObjects51DED0(cf *cryptfile.CryptFile) error {
 	return saveClientObjectsNative51DED0(saveClientObjectsHooks51DED0{
 		first: noxClient.Objs.FirstList1,
 		serverVisible: func(typeInd int) bool {
-			return sub_4E3AD0(typeInd) != 0
+			return objectTypeNeedsServerInstance_4E3AD0(typeInd) != 0
 		},
-		saveable: sub_4E3B80,
+		saveable: objectTypeHasIcon_4E3B80,
 		typeName: func(typeInd int) string {
 			typ := noxClient.Things.TypeByInd(typeInd)
 			if typ == nil {
@@ -71,7 +71,7 @@ func (s *Server) saveClientObjects51DED0(cf *cryptfile.CryptFile) error {
 		},
 		newObject: s.NewObjectByTypeID,
 		saveObject: func(obj *server.Object) int {
-			return nox_xxx_xfer_saveObj51DF90(cf, obj)
+			return saveMapObjectAndInventory_51DF90(cf, obj)
 		},
 		freeObject: func(obj *server.Object) {
 			s.Objs.FreeObject(obj)

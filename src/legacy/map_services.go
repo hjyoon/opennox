@@ -4,4 +4,4 @@ import "github.com/opennox/libs/log"
 
 var mapLog = log.New("map")
 
-var Nox_xxx_objectTOCgetTT func(a1 uint16) int
+var MapObjectTypeIndexForCode_42C2B0 func(typeCode uint16) int

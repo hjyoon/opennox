@@ -40,7 +40,7 @@ func game3MapLoadError() {
 	GetClient().Cli().Nox_xxx_spriteLoadError_4356E0()
 }
 func game3MapFloatInt(v float32) int32 { return server.X87TruncateSignedDWORD419A70(v) }
-func game3MapTOC(v uint16) uint16      { return uint16(Nox_xxx_objectTOCgetTT(v)) }
+func game3MapTOC(v uint16) uint16      { return uint16(MapObjectTypeIndexForCode_42C2B0(v)) }
 
 func game3MapThingClass(thing *client.ObjectType, kind int) bool {
 	if thing == nil {

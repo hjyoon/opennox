@@ -384,7 +384,7 @@ func nox_server_mapRWObjectData_504CF0_Read(cf *cryptfile.CryptFile, a2 unsafe.P
 	}
 	for {
 		_, _ = cf.ReadAlignedU32()
-		typInd := nox_xxx_objectTOCgetTT(typeCode)
+		typInd := mapObjectTypeIndexForCode_42C2B0(typeCode)
 		typ := s.Types.ByInd(typInd)
 		if typ == nil {
 			cf.Close()
@@ -426,7 +426,7 @@ func nox_server_mapRWObjectData_504CF0_Write(cf *cryptfile.CryptFile, a2 unsafe.
 	for it := s.Objs.First(); it != nil; it = it.Next() {
 		pos := it.Pos()
 		if a2 == nil || sub_4280E0(image.Point{X: int(pos.X), Y: int(pos.Y)}, a2) {
-			if sub_4E3B80(int(it.TypeInd)) && nox_xxx_xfer_saveObj51DF90(cf, it) == 0 {
+			if objectTypeHasIcon_4E3B80(int(it.TypeInd)) && saveMapObjectAndInventory_51DF90(cf, it) == 0 {
 				return fmt.Errorf("cannot write object %s", it.String())
 			}
 		}
@@ -442,8 +442,8 @@ func nox_server_mapRWObjectData_504CF0_Write(cf *cryptfile.CryptFile, a2 unsafe.
 			pos := obj.Pos()
 			v6 := obj.FirstItem()
 			v6.PosVec = pos
-			nox_xxx_xfer_saveObj51DF90(cf, v6)
-		} else if sub_4E3B80(int(obj.TypeInd)) && nox_xxx_xfer_saveObj51DF90(cf, obj) == 0 {
+			saveMapObjectAndInventory_51DF90(cf, v6)
+		} else if objectTypeHasIcon_4E3B80(int(obj.TypeInd)) && saveMapObjectAndInventory_51DF90(cf, obj) == 0 {
 			return fmt.Errorf("cannot write upd object %s", obj.String())
 		}
 	}

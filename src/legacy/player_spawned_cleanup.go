@@ -26,7 +26,7 @@ func defaultPlayerRemoveSpawnedStuffHooks() playerRemoveSpawnedStuffHooks {
 		pointFx: func(unit *server.Object) {
 			s.S().SendPointFX_522FF0(netmsg.MSG_FX_BLUE_SPARKS, unit.Pos())
 		},
-		typeAllowed:   Sub_4E3B80,
+		typeAllowed:   ObjectTypeHasIcon_4E3B80,
 		delayedDelete: s.DelayedDelete,
 	}
 }

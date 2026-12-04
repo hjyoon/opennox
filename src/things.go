@@ -21,12 +21,12 @@ import (
 )
 
 var (
-	thingsLog                 = log.New("things")
-	noxLoadedThings           *binfile.MemFile
-	nox_images_arr1_787156    []*legacy.ImageRef
-	objectTypeCode16ByInd     []uint16
-	objectTypeCode16ByInd_len int
-	dumpSpells                = os.Getenv("NOX_DUMP_SPELLS") == "true"
+	thingsLog                     = log.New("things")
+	noxLoadedThings               *binfile.MemFile
+	nox_images_arr1_787156        []*legacy.ImageRef
+	mapObjectTypeCodes_6896C0     []uint16 // GAME.EXE stores the table length at 006896C4.
+	mapObjectTypeCodeCount_6896C8 int
+	dumpSpells                    = os.Getenv("NOX_DUMP_SPELLS") == "true"
 )
 
 func getThingName(i int) string {
@@ -261,26 +261,26 @@ func (s *Server) nox_read_things_alternative_4E2B60() error {
 	}
 	s.ReloadItems()
 	s.RewardDefinitionsInit4F0640()
-	sub_42BF10()
+	allocateMapObjectTypeTOC_42BF10()
 	return nil
 }
 
-func sub_42BF10() {
-	c := noxClient
-	if objectTypeCode16ByInd != nil {
+func allocateMapObjectTypeTOC_42BF10() {
+	client := noxClient
+	if mapObjectTypeCodes_6896C0 != nil {
 		return
 	}
-	var sz int
+	var typeCount int
 	if noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
-		sz = c.srv.Types.Count()
+		typeCount = client.srv.Types.Count()
 	} else {
 		if !noxflags.HasGame(noxflags.GameClient) {
 			return
 		}
-		sz = c.Things.TypesCnt()
+		typeCount = client.Things.TypesCnt()
 	}
-	objectTypeCode16ByInd = make([]uint16, sz)
-	objectTypeCode16ByInd_len = 0
+	mapObjectTypeCodes_6896C0 = make([]uint16, typeCount)
+	mapObjectTypeCodeCount_6896C8 = 0
 }
 
 func nox_xxx_parseThingBinClient_44C840_read_things() error {
@@ -333,111 +333,113 @@ func nox_xxx_parseThingBinClient_44C840_read_things() error {
 		}
 	}
 	c.Server.ReloadItems()
-	sub_42BF10()
+	allocateMapObjectTypeTOC_42BF10()
 	return nil
 }
 
-func sub_42BFB0() {
-	objectTypeCode16ByInd = make([]uint16, len(objectTypeCode16ByInd))
-	objectTypeCode16ByInd_len = 0
+func resetMapObjectTypeTOC_42BFB0() {
+	mapObjectTypeCodes_6896C0 = make([]uint16, len(mapObjectTypeCodes_6896C0))
+	mapObjectTypeCodeCount_6896C8 = 0
 }
 
-func nox_xxx_free_42BF80() {
-	objectTypeCode16ByInd = nil
+func freeMapObjectTypeTOC_42BF80() {
+	mapObjectTypeCodes_6896C0 = nil
 }
 
-func nox_xxx_objectTOCgetTT(a1 uint16) int {
-	for i, v := range objectTypeCode16ByInd {
-		if v == a1 {
-			return i
+func mapObjectTypeIndexForCode_42C2B0(typeCode uint16) int {
+	for typeIndex, code := range mapObjectTypeCodes_6896C0 {
+		if code == typeCode {
+			return typeIndex
 		}
 	}
 	return 0
 }
 
-func sub_42C310(a1 int, a2 uint16) {
-	if objectTypeCode16ByInd == nil {
+func setMapObjectTypeCode_42C310(typeIndex int, typeCode uint16) {
+	if mapObjectTypeCodes_6896C0 == nil {
 		return
 	}
-	objectTypeCode16ByInd[a1] = a2
+	mapObjectTypeCodes_6896C0[typeIndex] = typeCode
 }
 
-func sub_42C2E0(a1 int) uint16 {
-	if objectTypeCode16ByInd == nil {
+func mapObjectTypeCode_42C2E0(typeIndex int) uint16 {
+	if mapObjectTypeCodes_6896C0 == nil {
 		return 0
 	}
-	return objectTypeCode16ByInd[a1]
+	return mapObjectTypeCodes_6896C0[typeIndex]
 }
 
-func sub_42C300() uint16 {
-	return uint16(objectTypeCode16ByInd_len)
+func mapObjectTypeCodeCount_42C300() uint16 {
+	return uint16(mapObjectTypeCodeCount_6896C8)
 }
 
-func sub_42BFE0() {
+func buildMapObjectTypeTOC_42BFE0() {
 	s := noxServer
 	if !noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
 		return
 	}
-	sub_42BFB0()
-	last := uint16(1)
-	checkInd := func(ind uint16) {
-		if val := objectTypeCode16ByInd[ind]; val == 0 {
-			objectTypeCode16ByInd[ind] = last
-			objectTypeCode16ByInd_len++
-			last++
+	resetMapObjectTypeTOC_42BFB0()
+	nextCode := uint16(1)
+	registerType := func(typeIndex uint16) {
+		if existingCode := mapObjectTypeCodes_6896C0[typeIndex]; existingCode == 0 {
+			mapObjectTypeCodes_6896C0[typeIndex] = nextCode
+			mapObjectTypeCodeCount_6896C8++
+			nextCode++
 		}
 	}
-	for it := s.Objs.List; it != nil; it = it.Next() {
-		checkInd(it.TypeInd)
-		for it2 := it.FirstItem(); it2 != nil; it2 = it2.NextItem() {
-			checkInd(it2.TypeInd)
+	for obj := s.Objs.List; obj != nil; obj = obj.Next() {
+		registerType(obj.TypeInd)
+		for item := obj.FirstItem(); item != nil; item = item.NextItem() {
+			registerType(item.TypeInd)
 		}
-		if it.Class().Has(object.ClassMonsterGenerator) {
-			checkTypesMonsterGen(it, checkInd)
-		}
-	}
-	for it := s.Objs.Pending; it != nil; it = it.Next() {
-		checkInd(it.TypeInd)
-		if it.Class().Has(object.ClassMonsterGenerator) {
-			checkTypesMonsterGen(it, checkInd)
+		if obj.Class().Has(object.ClassMonsterGenerator) {
+			registerGeneratorTemplateTypes_42C210(obj, registerType)
 		}
 	}
-	for it := s.Objs.MissileList; it != nil; it = it.Next() {
-		checkInd(it.TypeInd)
+	for obj := s.Objs.Pending; obj != nil; obj = obj.Next() {
+		registerType(obj.TypeInd)
+		if obj.Class().Has(object.ClassMonsterGenerator) {
+			registerGeneratorTemplateTypes_42C210(obj, registerType)
+		}
+	}
+	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
+		registerType(missile.TypeInd)
 	}
 	if !noxflags.HasGame(noxflags.GameFlag22) && noxflags.HasGame(noxflags.GameHost) &&
 		noxflags.HasGame(noxflags.GameClient) && !noxflags.HasGame(noxflags.GameFlag23) {
-		for it := noxClient.Objs.FirstList1(); it != nil; it = it.Next() {
-			ind := int(it.TypeIDVal)
-			if sub_4E3AD0(ind) == 0 && sub_4E3B80(ind) {
-				checkInd(uint16(ind))
+		for drawable := noxClient.Objs.FirstList1(); drawable != nil; drawable = drawable.Next() {
+			typeIndex := int(drawable.TypeIDVal)
+			if objectTypeNeedsServerInstance_4E3AD0(typeIndex) == 0 && objectTypeHasIcon_4E3B80(typeIndex) {
+				registerType(uint16(typeIndex))
 			}
 		}
 	}
 }
 
-func checkTypesMonsterGen(obj *server.Object, checkInd func(uint162 uint16)) {
-	ud := obj.UpdateDataMonsterGen()
+func registerGeneratorTemplateTypes_42C210(generator *server.Object, registerType func(typeIndex uint16)) {
+	update := generator.UpdateDataMonsterGen()
 	for i := 0; i < 3; i++ {
 		for j := 0; j < 4; j++ {
-			obj4 := ud.Field0[4*i+j]
-			if obj4 != nil {
-				checkInd(obj4.TypeInd)
-				for it2 := obj4.FirstItem(); it2 != nil; it2 = it2.NextItem() {
-					checkInd(it2.TypeInd)
+			template := update.Field0[4*i+j]
+			if template != nil {
+				registerType(template.TypeInd)
+				for item := template.FirstItem(); item != nil; item = item.NextItem() {
+					registerType(item.TypeInd)
 				}
 			}
 		}
 	}
 }
 
-func sub_4E3AD0(ind int) int {
-	if memmap.Uint32(0x5D4594, 1563904) == 0 {
-		*memmap.PtrUint32(0x5D4594, 1563904) = uint32(noxServer.Types.PixieID())
+const mapObjectPixieTypeOffset_752294 = 1563904
+
+func objectTypeNeedsServerInstance_4E3AD0(typeIndex int) int {
+	if memmap.Uint32(0x5D4594, mapObjectPixieTypeOffset_752294) == 0 {
+		*memmap.PtrUint32(0x5D4594, mapObjectPixieTypeOffset_752294) = uint32(noxServer.Types.PixieID())
 	}
-	typ := noxServer.Types.ByInd(ind)
-	if cl := typ.Class(); !cl.Has(object.ClassMissile) && cl.Has(object.ClassImmobile) && !cl.Has(object.ClassVisibleEnable) {
-		if f := typ.Flags(); f.Has(object.FlagNoCollide) && !f.Has(object.FlagShadow) {
+	definition := noxServer.Types.ByInd(typeIndex)
+	if class := definition.Class(); !class.Has(object.ClassMissile) && class.Has(object.ClassImmobile) && !class.Has(object.ClassVisibleEnable) {
+		if flags := definition.Flags(); flags.Has(object.FlagNoCollide) && !flags.Has(object.FlagShadow) {
 			return 0
 		}
 	}

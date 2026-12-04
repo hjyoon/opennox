@@ -164,7 +164,7 @@ func mapLoadPlaceObjectNative4F3F50(
 			return int32(bool2int(noxflags.HasGame(noxflags.GameFlag22)))
 		},
 		placeAllowed: func(typeInd uint16) int32 {
-			return int32(Sub_4E3AD0(int(typeInd)))
+			return int32(ObjectTypeNeedsServerInstance_4E3AD0(int(typeInd)))
 		},
 		storeFirstItem: func(object, first *server.Object) {
 			object.InvFirstItem = first

@@ -29,7 +29,7 @@ func monsterGeneratorXferRuntimeDeps4F7130(
 			return scriptHandlerXferNative4F5580(handler, context, scriptDeps)
 		},
 		saveObject: func(object *server.Object) int32 {
-			return int32(Nox_xxx_xfer_saveObj51DF90(cf, object))
+			return int32(SaveMapObjectAndInventory_51DF90(cf, object))
 		},
 		newObjectByTypeName: func(name []byte) *server.Object {
 			return s.NewObjectByTypeID(cStringBytes528DB0(name))
@@ -186,4 +186,4 @@ func Nox_xxx_XFerMonsterGenNative4F7130(
 	return monsterGeneratorXferNative4F7130(cf, object, monsterGeneratorXferRuntimeDeps4F7130(cf))
 }
 
-var Nox_xxx_xfer_saveObj51DF90 func(cf *cryptfile.CryptFile, a1p *server.Object) int
+var SaveMapObjectAndInventory_51DF90 func(cf *cryptfile.CryptFile, obj *server.Object) int

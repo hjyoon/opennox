@@ -90,7 +90,10 @@ func nox_xxx_getUnitName_4E39D0(cobj *nox_object_t) *C.char {
 }
 
 //export sub_4E3B80
-func sub_4E3B80(ind_cgo int32) int32 { ind := int(ind_cgo); return int32(bool2int(Sub_4E3B80(ind))) }
+func sub_4E3B80(ind_cgo int32) int32 {
+	ind := int(ind_cgo)
+	return int32(bool2int(ObjectTypeHasIcon_4E3B80(ind)))
+}
 
 //export nox_xxx_getUnitNameByThingType_4E3A80
 func nox_xxx_getUnitNameByThingType_4E3A80(ind_cgo int32) *C.char {

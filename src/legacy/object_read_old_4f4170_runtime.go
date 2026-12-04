@@ -162,7 +162,7 @@ func objectReadOldNative4F4170(
 				return object.TypeInd
 			},
 			ownedTypeAllowed: func(typeInd uint16) int32 {
-				if Sub_4E3B80(int(typeInd)) {
+				if ObjectTypeHasIcon_4E3B80(int(typeInd)) {
 					return 1
 				}
 				return 0

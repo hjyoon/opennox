@@ -16,58 +16,58 @@ func readMapObjectTOC(cf *cryptfile.CryptFile) error {
 	if count == 0 {
 		return nil
 	}
-	var typeIndex func(string) int
+	var findTypeIndex func(string) int
 	if noxflags.HasGame(noxflags.GameClient) && !noxflags.HasGame(noxflags.GameHost) {
-		typeIndex = GetClient().Cli().Things.IndByID
+		findTypeIndex = GetClient().Cli().Things.IndByID
 	} else {
-		typeIndex = GetServer().S().Types.IndByID
+		findTypeIndex = GetServer().S().Types.IndByID
 	}
 	var name [255]byte
 	for range count {
-		code, err := cf.ReadU16()
+		typeCode, err := cf.ReadU16()
 		if err != nil {
 			return err
 		}
-		size, err := cf.ReadU8()
+		nameLength, err := cf.ReadU8()
 		if err != nil {
 			return err
 		}
-		if err := mapSectionTransfer(cf, name[:size]); err != nil {
+		if err := mapSectionTransfer(cf, name[:nameLength]); err != nil {
 			return err
 		}
-		ind := uint16(typeIndex(alloc.GoStringS(name[:size])))
-		Sub_42C310(int(ind), code)
+		typeIndex := uint16(findTypeIndex(alloc.GoStringS(name[:nameLength])))
+		SetMapObjectTypeCode_42C310(int(typeIndex), typeCode)
 	}
 	return nil
 }
 
 func writeMapObjectTOC(cf *cryptfile.CryptFile) error {
-	Sub_42BFE0()
-	if err := cf.WriteU16(Sub_42C300()); err != nil {
+	BuildMapObjectTypeTOC_42BFE0()
+	if err := cf.WriteU16(MapObjectTypeCodeCount_42C300()); err != nil {
 		return err
 	}
 	types := &GetServer().S().Types
-	for ind := range types.Count() {
-		code := Sub_42C2E0(ind)
-		if code == 0 {
+	for typeIndex := range types.Count() {
+		typeCode := MapObjectTypeCode_42C2E0(typeIndex)
+		if typeCode == 0 {
 			continue
 		}
-		if err := cf.WriteU16(code); err != nil {
+		if err := cf.WriteU16(typeCode); err != nil {
 			return err
 		}
-		name := []byte(types.ByInd(ind).ID())
-		size := byte(len(name))
-		if err := cf.WriteU8(size); err != nil {
+		name := []byte(types.ByInd(typeIndex).ID())
+		nameLength := byte(len(name))
+		if err := cf.WriteU8(nameLength); err != nil {
 			return err
 		}
-		if err := mapSectionTransfer(cf, name[:size]); err != nil {
+		if err := mapSectionTransfer(cf, name[:nameLength]); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func mapRWObjectTOC(cf *cryptfile.CryptFile) error {
+func readWriteMapObjectTypeTOC_428B30(cf *cryptfile.CryptFile) error {
 	if cf == nil {
 		cf = cryptfile.Global()
 		if cf == nil {
@@ -81,7 +81,7 @@ func mapRWObjectTOC(cf *cryptfile.CryptFile) error {
 	if int16(version) > 1 {
 		return fmt.Errorf("unsupported object table of contents version %d", version)
 	}
-	Sub_42BFB0()
+	ResetMapObjectTypeTOC_42BFB0()
 	if cf.ReadOnly() {
 		return readMapObjectTOC(cf)
 	}

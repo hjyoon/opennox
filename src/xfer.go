@@ -14,23 +14,23 @@ import (
 
 type XferFunc func(obj *server.Object, a2 unsafe.Pointer) error
 
-func nox_xxx_xfer_saveObj51DF90(cf *cryptfile.CryptFile, a1p *server.Object) int {
-	if a1p.Flags().Has(object.FlagDestroyed) {
+func saveMapObjectAndInventory_51DF90(cf *cryptfile.CryptFile, obj *server.Object) int {
+	if obj.Flags().Has(object.FlagDestroyed) {
 		return 1
 	}
-	a1 := uint16(sub_42C2E0(int(a1p.TypeInd)))
-	if a1 == 0 {
+	typeCode := uint16(mapObjectTypeCode_42C2E0(int(obj.TypeInd)))
+	if typeCode == 0 {
 		return 0
 	}
-	cf.WriteU16(a1)
+	cf.WriteU16(typeCode)
 	cf.SectionStart()
-	if err := a1p.CallXfer(nil); err != nil {
+	if err := obj.CallXfer(nil); err != nil {
 		mapLog.Println("nox_xxx_xfer_saveObj51DF90:", err)
 		return 0
 	}
 	cf.SectionEnd()
-	for it := a1p.FirstItem(); it != nil; it = it.NextItem() {
-		nox_xxx_xfer_saveObj51DF90(cf, it)
+	for item := obj.FirstItem(); item != nil; item = item.NextItem() {
+		saveMapObjectAndInventory_51DF90(cf, item)
 	}
 	return 1
 }

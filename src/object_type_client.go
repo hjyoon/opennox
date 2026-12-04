@@ -30,7 +30,7 @@ func (c *Client) Nox_things_free_44C580() {
 	})
 	c.Things.Nox_things_free_44C580_B()
 	if !noxflags.HasGame(noxflags.GameHost) {
-		nox_xxx_free_42BF80()
+		freeMapObjectTypeTOC_42BF80()
 	}
 }
 

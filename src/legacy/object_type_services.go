@@ -1,3 +1,3 @@
 package legacy
 
-var Sub_4E3B80 func(ind int) bool
+var ObjectTypeHasIcon_4E3B80 func(typeIndex int) bool

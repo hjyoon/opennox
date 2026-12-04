@@ -70,7 +70,7 @@ var objectXferIDs = objectXferIdentities{
 
 //export nox_xxx_xfer_saveObj_51DF90
 func nox_xxx_xfer_saveObj_51DF90(a1 *nox_object_t) int32 {
-	return int32(Nox_xxx_xfer_saveObj51DF90(cryptfile.Global(), asObjectS(a1)))
+	return int32(SaveMapObjectAndInventory_51DF90(cryptfile.Global(), asObjectS(a1)))
 }
 
 //export nox_xxx_XFer_ReadShopItem_52A840

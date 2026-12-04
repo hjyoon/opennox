@@ -8,13 +8,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func sub_4E3B80(ind int) bool {
-	return noxServer.Types.ByInd(ind).Icon != -1
+func objectTypeHasIcon_4E3B80(typeIndex int) bool {
+	return noxServer.Types.ByInd(typeIndex).Icon != -1
 }
 
 func (s *Server) FreeObjectTypes() {
 	s.Server.FreeObjectTypes()
-	nox_xxx_free_42BF80()
+	freeMapObjectTypeTOC_42BF80()
 }
 
 var _ = [1]struct{}{}[20-unsafe.Sizeof(server.HealthData{})]

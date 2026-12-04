@@ -76,7 +76,7 @@ func Nox_server_mapRWAmbientData_429200(cf *cryptfile.CryptFile, _ unsafe.Pointe
 }
 
 func Nox_server_mapRWObjectTOC_428B30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
-	return mapRWObjectTOC(cf)
+	return readWriteMapObjectTypeTOC_428B30(cf)
 }
 
 func Sub_428170(region, bounds unsafe.Pointer) {

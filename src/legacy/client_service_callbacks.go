@@ -91,12 +91,12 @@ var (
 	Sub_4C3B70                               func()
 	Sub_4CBBF0                               func()
 	Nox_input_reset_430140                   func(a1 int)
-	Sub_42BFB0                               func()
-	Sub_42C310                               func(a1 int, a2 uint16)
-	Sub_42C2E0                               func(a1 int) uint16
-	Sub_42C300                               func() uint16
-	Sub_42BFE0                               func()
-	Sub_4E3AD0                               func(ind int) int
+	ResetMapObjectTypeTOC_42BFB0             func()
+	SetMapObjectTypeCode_42C310              func(typeIndex int, typeCode uint16)
+	MapObjectTypeCode_42C2E0                 func(typeIndex int) uint16
+	MapObjectTypeCodeCount_42C300            func() uint16
+	BuildMapObjectTypeTOC_42BFE0             func()
+	ObjectTypeNeedsServerInstance_4E3AD0     func(typeIndex int) int
 	Nox_video_getCutSize_4766D0              func() int
 	Nox_video_setCutSize_4766A0              func(v int)
 	Nox_video_setGammaSlider                 func(v int)

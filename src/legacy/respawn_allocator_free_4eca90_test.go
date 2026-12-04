@@ -52,7 +52,7 @@ func TestSub4ECA90NativeStorageAndFree(t *testing.T) {
 	defer respawnAllocatorStore4ECA60(oldAllocator)
 
 	respawnAllocatorStore4ECA60(nil)
-	Sub_4ECA90()
+	FreeItemRespawnAllocator_4ECA90()
 	if got := respawnAllocatorLoad4ECA60(); got != nil {
 		t.Fatalf("nil allocator global after free = %p, want nil", got)
 	}
@@ -60,7 +60,7 @@ func TestSub4ECA90NativeStorageAndFree(t *testing.T) {
 	class := alloc.NewClassHigh("RespawnFree4ECA90Test", 16, 2)
 	allocator := class.UPtr()
 	respawnAllocatorStore4ECA60(allocator)
-	Sub_4ECA90()
+	FreeItemRespawnAllocator_4ECA90()
 
 	if got := respawnAllocatorLoad4ECA60(); got != allocator {
 		t.Fatalf("allocator global after free = %p, want unchanged %p", got, allocator)

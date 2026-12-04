@@ -58,7 +58,7 @@ var spriteUpdateRuntimeNative518AE0 = func() server.SpriteUpdateNativeRuntime518
 			return uint32(GetServer().S().GetUnitNetCode(unit))
 		},
 		ReadType: func(index int) uint32 {
-			return *memmap.PtrUint32(0x5d4594, uintptr(2386972+4*index))
+			return *memmap.PtrUint32(0x5d4594, uintptr(mapHazardTypeIndicesOffset_81B1B0+4*index))
 		},
 		ElevatorLink: (*server.Object).ElevatorLinkFor,
 		Important: func(player int32, packet [4]byte, _ int32, reliable int32) int32 {

@@ -8,12 +8,12 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func respawnAddLoadAllow4EC5E0() uint32 {
-	return itemRespawnAllow
+func loadItemRespawnRegistration_4EC5E0() uint32 {
+	return itemRespawnRegistrationEnabled_5B9190
 }
 
-func respawnAddStoreAllow4EC5E0(value uint32) {
-	itemRespawnAllow = value
+func storeItemRespawnRegistration_4EC5E0(value uint32) {
+	itemRespawnRegistrationEnabled_5B9190 = value
 }
 
 func respawnAddLoadHead4EC5E0() *respawnRecord4EC5E0 {
@@ -30,8 +30,8 @@ func Nox_xxx_respawnAdd_4EC5E0(obj *server.Object) {
 	server.RespawnAdd4EC5E0(obj, server.RespawnAddHooks4EC5E0[
 		*server.Object, *respawnRecord4EC5E0, unsafe.Pointer, unsafe.Pointer,
 	]{
-		LoadAllow:     respawnAddLoadAllow4EC5E0,
-		LoadAllocator: respawnAllocatorLoad4ECA60,
+		LoadRegistrationEnabled: loadItemRespawnRegistration_4EC5E0,
+		LoadAllocator:           respawnAllocatorLoad4ECA60,
 		AllocZero: func(allocator unsafe.Pointer) *respawnRecord4EC5E0 {
 			return (*respawnRecord4EC5E0)(alloc.AsClass(allocator).NewObject())
 		},
@@ -79,11 +79,11 @@ func Nox_xxx_respawnAdd_4EC5E0(obj *server.Object) {
 		LoadUseByte: func(data unsafe.Pointer, index uint32) uint8 {
 			return *(*uint8)(unsafe.Add(data, uintptr(index)))
 		},
-		StoreCharge1: func(rec *respawnRecord4EC5E0, value uint8) {
-			rec.Charge1 = value
+		StoreRemainingAmmoCharges: func(rec *respawnRecord4EC5E0, value uint8) {
+			rec.RemainingAmmoCharges = value
 		},
-		StoreCharge0: func(rec *respawnRecord4EC5E0, value uint8) {
-			rec.Charge0 = value
+		StoreAmmoCapacityOrReloadCount: func(rec *respawnRecord4EC5E0, value uint8) {
+			rec.AmmoCapacityOrReloadCount = value
 		},
 		LoadHead: respawnAddLoadHead4EC5E0,
 		StoreNext: func(rec *respawnRecord4EC5E0, next *respawnRecord4EC5E0) {

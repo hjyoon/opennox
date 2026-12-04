@@ -103,7 +103,7 @@ func finishSessionStats() int32 {
 	if noxflags.HasGame(noxflags.GameOnline) {
 		srv := GetServer().S()
 		for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
-			updateStatsPlayerByte(player, 1, 600145)
+			updateStatsPlayerByte(player, 1, statsDisconnectReasonOffset_666DE5)
 		}
 		*memmap.PtrUint32(0x5D4594, 599504) = uint32(time.Now().Unix()) - statsStartStamp
 	}

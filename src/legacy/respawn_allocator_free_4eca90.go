@@ -19,9 +19,8 @@ func respawnAllocatorFreeNative4ECA90(runtime respawnAllocatorFreeRuntime4ECA90)
 	})
 }
 
-// Sub_4ECA90 frees the native-width respawn allocation class without clearing
-// the legacy pointer global, matching the original session-shutdown boundary.
-func Sub_4ECA90() {
+// FreeItemRespawnAllocator_4ECA90 releases the allocator during server shutdown.
+func FreeItemRespawnAllocator_4ECA90() {
 	respawnAllocatorFreeNative4ECA90(respawnAllocatorFreeRuntime4ECA90{
 		LoadAllocator: respawnAllocatorLoad4ECA60,
 		FreeClass: func(allocator unsafe.Pointer) {

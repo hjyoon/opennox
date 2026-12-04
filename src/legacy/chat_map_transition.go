@@ -19,7 +19,7 @@ func Nox_client_xxx_switchChatMap_43B510() {
 	if strings.Contains(name, ".") {
 		return
 	}
-	sub409B50Native(unsafe.Pointer(alloc.InternCString(name)))
+	copyPendingMapStem_409B50(unsafe.Pointer(alloc.InternCString(name)))
 	extension := memmap.PtrT[[4]byte](0x587000, 90856)
 	if !noxflags.HasEngine(noxflags.EngineReplayRead) {
 		path, _, _ := strings.Cut(name+string(extension[:]), "\x00")

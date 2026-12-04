@@ -48,7 +48,7 @@ func TestRespawnScheduler4EC720PrologueOrder(t *testing.T) {
 				events = append(events, "load-head")
 				return 0
 			},
-			StoreAllow: func(v uint32) {
+			StoreRegistrationEnabled: func(v uint32) {
 				events = append(events, fmt.Sprintf("store-allow:%d", v))
 			},
 		})
@@ -351,14 +351,14 @@ func TestRespawnRestoreMovedObject4EC720DistanceGate(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			called := false
 			respawnRestoreMovedObject4EC720(1, RespawnSchedulerHooks4EC720[int, int, int, int]{
-				LoadFPS:     func() uint32 { return 1 },
-				LoadObject:  func(int) int { return 2 },
-				LoadField32: func(int) uint32 { return 0 },
-				LoadFrame:   func() uint32 { return 6 },
-				LoadRecordX: func(int) float32 { return tc.x },
-				LoadObjectX: func(int) float32 { return 0 },
-				LoadRecordY: func(int) float32 { return tc.y },
-				LoadObjectY: func(int) float32 { return 0 },
+				LoadFPS:                func() uint32 { return 1 },
+				LoadObject:             func(int) int { return 2 },
+				LoadLifetimeStartFrame: func(int) uint32 { return 0 },
+				LoadFrame:              func() uint32 { return 6 },
+				LoadRecordX:            func(int) float32 { return tc.x },
+				LoadObjectX:            func(int) float32 { return 0 },
+				LoadRecordY:            func(int) float32 { return tc.y },
+				LoadObjectY:            func(int) float32 { return 0 },
 				PointFXAtObject: func(uint32, int) {
 					called = true
 				},
@@ -390,7 +390,7 @@ func TestRespawnRestoreMovedObject4EC720LiveObjectOrder(t *testing.T) {
 			events = append(events, fmt.Sprintf("load-object:%d", object))
 			return object
 		},
-		LoadField32: func(obj int) uint32 {
+		LoadLifetimeStartFrame: func(obj int) uint32 {
 			events = append(events, fmt.Sprintf("load-field32:%d", obj))
 			return 10
 		},
@@ -435,7 +435,7 @@ func TestRespawnRestoreMovedObject4EC720LiveObjectOrder(t *testing.T) {
 			object = 50
 			return 0x82
 		},
-		LoadCharge1: func(int) uint8 {
+		LoadRemainingAmmoCharges: func(int) uint8 {
 			events = append(events, "load-charge1")
 			return 11
 		},
@@ -446,7 +446,7 @@ func TestRespawnRestoreMovedObject4EC720LiveObjectOrder(t *testing.T) {
 		StoreUseByte: func(use int, index uint32, value uint8) {
 			events = append(events, fmt.Sprintf("store-use:%d:%d:%d", use, index, value))
 		},
-		LoadCharge0: func(int) uint8 {
+		LoadAmmoCapacityOrReloadCount: func(int) uint8 {
 			events = append(events, "load-charge0")
 			return 10
 		},
@@ -495,12 +495,12 @@ func TestRespawnScheduler4EC720DuePathOrderAndLiveNext(t *testing.T) {
 	object := 4
 	var events []string
 	hooks := RespawnSchedulerHooks4EC720[int, int, int, int]{
-		LoadCrown:      func() uint32 { events = append(events, "load-crown"); return 1 },
-		GameFlagsCheck: func(uint32) uint32 { events = append(events, "game-flags"); return 0 },
-		LoadHead:       func() int { events = append(events, "load-head"); return 1 },
-		StoreAllow:     func(uint32) { events = append(events, "store-allow") },
-		LoadPending:    func(int) uint32 { events = append(events, "load-pending"); return 1 },
-		LoadFrame:      func() uint32 { events = append(events, "load-frame"); return 0 },
+		LoadCrown:                func() uint32 { events = append(events, "load-crown"); return 1 },
+		GameFlagsCheck:           func(uint32) uint32 { events = append(events, "game-flags"); return 0 },
+		LoadHead:                 func() int { events = append(events, "load-head"); return 1 },
+		StoreRegistrationEnabled: func(uint32) { events = append(events, "store-allow") },
+		LoadPending:              func(int) uint32 { events = append(events, "load-pending"); return 1 },
+		LoadFrame:                func() uint32 { events = append(events, "load-frame"); return 0 },
 		LoadRespawnAt: func(rec int) uint32 {
 			events = append(events, "load-at")
 			if rec == 2 {
@@ -558,8 +558,8 @@ func TestRespawnScheduler4EC720DuePathOrderAndLiveNext(t *testing.T) {
 			events = append(events, fmt.Sprintf("load-use:%d", obj))
 			return 90
 		},
-		LoadCharge1: func(int) uint8 { events = append(events, "load-charge1"); return 12 },
-		LoadCharge0: func(int) uint8 { events = append(events, "load-charge0"); return 11 },
+		LoadRemainingAmmoCharges:      func(int) uint8 { events = append(events, "load-charge1"); return 12 },
+		LoadAmmoCapacityOrReloadCount: func(int) uint8 { events = append(events, "load-charge0"); return 11 },
 		StoreUseByte: func(use int, index uint32, value uint8) {
 			events = append(events, fmt.Sprintf("store-use:%d:%d:%d", use, index, value))
 		},
@@ -611,11 +611,11 @@ func TestRespawnScheduler4EC720UnsignedDueGateAndNilCreation(t *testing.T) {
 	t.Run("unsigned-frame-before-deadline", func(t *testing.T) {
 		var events []string
 		RespawnScheduler4EC720(RespawnSchedulerHooks4EC720[int, int, int, int]{
-			LoadCrown:      func() uint32 { return 1 },
-			GameFlagsCheck: func(uint32) uint32 { return 0 },
-			LoadHead:       func() int { return 1 },
-			StoreAllow:     func(uint32) {},
-			LoadPending:    func(int) uint32 { return 1 },
+			LoadCrown:                func() uint32 { return 1 },
+			GameFlagsCheck:           func(uint32) uint32 { return 0 },
+			LoadHead:                 func() int { return 1 },
+			StoreRegistrationEnabled: func(uint32) {},
+			LoadPending:              func(int) uint32 { return 1 },
 			LoadFrame: func() uint32 {
 				events = append(events, "load-frame")
 				return 0
@@ -638,22 +638,22 @@ func TestRespawnScheduler4EC720UnsignedDueGateAndNilCreation(t *testing.T) {
 	t.Run("nil-new-object-still-replaces-and-cleans-old", func(t *testing.T) {
 		var events []string
 		RespawnScheduler4EC720(RespawnSchedulerHooks4EC720[int, int, int, int]{
-			LoadCrown:          func() uint32 { return 1 },
-			GameFlagsCheck:     func(uint32) uint32 { return 0 },
-			LoadHead:           func() int { return 1 },
-			StoreAllow:         func(uint32) {},
-			LoadPending:        func(int) uint32 { return 1 },
-			LoadFrame:          func() uint32 { return 4 },
-			LoadRespawnAt:      func(int) uint32 { return 4 },
-			LoadRecordTypeInd:  func(int) uint32 { return 7 },
-			UnitDefAllowed:     func(uint32) bool { return true },
-			NewObjectByTypeInd: func(uint32) int { events = append(events, "new:nil"); return 0 },
-			LoadObject:         func(int) int { events = append(events, "load-old"); return 2 },
-			LoadClass:          func(int) uint32 { events = append(events, "load-old-class"); return 2 },
-			DelayedDelete:      func(int) { events = append(events, "delete-old") },
-			StorePending:       func(int, uint32) { events = append(events, "clear-pending") },
-			StoreObject:        func(rec, obj int) { events = append(events, fmt.Sprintf("store-object:%d", obj)) },
-			LoadNext:           func(int) int { events = append(events, "load-next"); return 0 },
+			LoadCrown:                func() uint32 { return 1 },
+			GameFlagsCheck:           func(uint32) uint32 { return 0 },
+			LoadHead:                 func() int { return 1 },
+			StoreRegistrationEnabled: func(uint32) {},
+			LoadPending:              func(int) uint32 { return 1 },
+			LoadFrame:                func() uint32 { return 4 },
+			LoadRespawnAt:            func(int) uint32 { return 4 },
+			LoadRecordTypeInd:        func(int) uint32 { return 7 },
+			UnitDefAllowed:           func(uint32) bool { return true },
+			NewObjectByTypeInd:       func(uint32) int { events = append(events, "new:nil"); return 0 },
+			LoadObject:               func(int) int { events = append(events, "load-old"); return 2 },
+			LoadClass:                func(int) uint32 { events = append(events, "load-old-class"); return 2 },
+			DelayedDelete:            func(int) { events = append(events, "delete-old") },
+			StorePending:             func(int, uint32) { events = append(events, "clear-pending") },
+			StoreObject:              func(rec, obj int) { events = append(events, fmt.Sprintf("store-object:%d", obj)) },
+			LoadNext:                 func(int) int { events = append(events, "load-next"); return 0 },
 		})
 		want := []string{"new:nil", "load-old", "load-old-class", "delete-old", "clear-pending", "store-object:0", "load-next"}
 		if !reflect.DeepEqual(events, want) {

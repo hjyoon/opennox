@@ -92,13 +92,13 @@ func clearDisconnectedPeerState4DE7C0(world *server.Server, index int) {
 func resumeQuestAfterDisconnect4DE7C0(world *server.Server) {
 	switch {
 	case world.QuestAllPlayersExited4E9010() == 1:
-		GetServer().SwitchMap(GoStringP(memmap.PtrOff(0x5D4594, 1567844)))
+		GetServer().SwitchMap(GoStringP(memmap.PtrOff(0x5D4594, questTransitionMapFilenameOffset_7531F8)))
 	case questMaybeWarp4E8F60(world) != 0:
 		ResetAllQuestStats_4D60B0()
 		SetQuestRestoreQueued_4D76E0(1)
 		stage := questStageNative4E3CC0()
 		setQuestStageNative4E3CD0(Nox_server_questNextStageThreshold_4D74F0(stage) - 1)
-		GetServer().SwitchMap(GoStringP(memmap.PtrOff(0x5D4594, 1567844)))
+		GetServer().SwitchMap(GoStringP(memmap.PtrOff(0x5D4594, questTransitionMapFilenameOffset_7531F8)))
 	default:
 		for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
 			if unit.UpdateDataPlayer().QuestExit != nil {

@@ -8,7 +8,7 @@ import "C"
 import "github.com/opennox/opennox/v1/common/memmap"
 
 //export sub_518770
-func sub_518770() C.int { return C.int(Sub_518770()) }
+func sub_518770() C.int { return C.int(LoadMapHazardTypes_518770()) }
 
 //export nox_xxx_getQuestStage_51A930
 func nox_xxx_getQuestStage_51A930() C.int {

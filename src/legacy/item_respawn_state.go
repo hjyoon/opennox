@@ -8,12 +8,13 @@ import (
 )
 
 var itemRespawnStorage, _ = alloc.New(struct {
-	head      *respawnRecord4EC5E0
-	allocator unsafe.Pointer
+	head      *respawnRecord4EC5E0 // PE32 007532AC. Updated at 004EC68D.
+	allocator unsafe.Pointer       // PE32 007532A8. Allocator handle stored at 004ECA7B.
 }{})
 
-var itemRespawnAllow uint32 = 1
+// GAME.EXE 004EC5E0 reads the registration gate before allocating a record.
+var itemRespawnRegistrationEnabled_5B9190 uint32 = 1
 
-func Nox_xxx_unitSetDecayTime_511660(obj *server.Object, a2 int) {
-	GetServer().S().DecaySetTime511660(obj, uint32(a2))
+func Nox_xxx_unitSetDecayTime_511660(obj *server.Object, delayFrames int) {
+	GetServer().S().DecaySetTime511660(obj, uint32(delayFrames))
 }

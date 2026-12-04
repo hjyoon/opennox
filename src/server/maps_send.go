@@ -82,7 +82,10 @@ func (s *serverMapSend) Reset() {
 	}
 }
 
-func (s *serverMapSend) Sub_51A100() {
+// ClearMapTransferCache_51A100 aborts active sends, then clears the cached map.
+// GAME.EXE 0051A100 reads the active count at 0081B83C and releases the
+// compressed map buffer at 0081B834 before clearing its size at 0081B838.
+func (s *serverMapSend) ClearMapTransferCache_51A100() {
 	if s.activeCnt != 0 {
 		s.AbortAll(0)
 	}

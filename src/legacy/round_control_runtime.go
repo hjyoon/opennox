@@ -12,7 +12,8 @@ import (
 )
 
 const (
-	serverOptionsDirtyOffset_6D3DA4 = 1046544 // GAME.EXE 0x459D54 stores the pending options update flag.
+	serverOptionsDirtyOffset_6D3DA4    = 1046544 // GAME.EXE 0x459D54 stores the pending options update flag.
+	statsDisconnectReasonOffset_666DE5 = 600145  // GAME.EXE 00425EC8 writes the reason byte in each 32-byte stats record.
 )
 
 const (
@@ -65,8 +66,8 @@ func ClearQuestDisconnectAfterSave_4D79A0(player ntype.PlayerInd) {
 	clearQuestDisconnectAfterSave_4D79A0(uint8(player))
 }
 
-func Sub_425E90(player *server.Player, value int8) {
-	updateStatsPlayerByte(player, byte(value), 600145)
+func RecordPlayerStatsDisconnect_425E90(player *server.Player, reason int8) {
+	updateStatsPlayerByte(player, byte(reason), statsDisconnectReasonOffset_666DE5)
 }
 
 func TrackStatsPlayer_425F10(player *server.Player) {

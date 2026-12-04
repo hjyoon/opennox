@@ -92,12 +92,12 @@ func TestPlayerTrackingNativeWidth425F10(t *testing.T) {
 		t.Fatalf("tracking player status = %d, want 1", got)
 	}
 
-	Sub_425E90(pl, 0)
+	RecordPlayerStatsDisconnect_425E90(pl, 0)
 	Sub_425ED0(pl, 0)
 	if record[21] != 0 || record[28] != 0 {
 		t.Fatalf("cleared tracking flags = active:%d status:%d, want 0/0", record[21], record[28])
 	}
-	Sub_425E90(pl, 1)
+	RecordPlayerStatsDisconnect_425E90(pl, 1)
 	Sub_425ED0(pl, 1)
 	if record[21] != 1 || record[28] != 1 {
 		t.Fatalf("restored tracking flags = active:%d status:%d, want 1/1", record[21], record[28])

@@ -167,13 +167,13 @@ func TestSub409B80NativeConsumers(t *testing.T) {
 				t.Fatal("actual setter firstNUL/prefix/suffix bytes")
 			}
 			first, second := cfixture.Sub409B80FixtureC(), cfixture.Sub409B80FixtureC()
-			if first != physical || second != first || sub409B80Native() != physical {
+			if first != physical || second != first || pendingMapStemPointer_409B80() != physical {
 				t.Fatal("actual C/native/live buffer alias")
 			}
 			if uint32(uintptr(physical)) != cfixture.Sub409B80FixtureBadU32() || uintptr(cfixture.Sub409B80FixtureBadU32()) == uintptr(physical) {
 				t.Fatal("non-dereferenced uint32 loss control")
 			}
-			oldCopy := Sub_409B80()
+			oldCopy := PendingMapStem_409B80()
 			if oldCopy != string(payload[:nul]) {
 				t.Fatal("Go firstNUL/case/rawUTF8 copy")
 			}
@@ -183,7 +183,7 @@ func TestSub409B80NativeConsumers(t *testing.T) {
 				t.Fatal("actual compiled C caller char* and NUL copy")
 			}
 			replacement := []byte("next\x00")
-			if cfixture.Sub409B80FixtureSet(replacement) != uint32(len(replacement)) || cfixture.Sub409B80FixtureC() != first || GoStringP(first) != "next" || Sub_409B80() != "next" || oldCopy != string(payload[:nul]) {
+			if cfixture.Sub409B80FixtureSet(replacement) != uint32(len(replacement)) || cfixture.Sub409B80FixtureC() != first || GoStringP(first) != "next" || PendingMapStem_409B80() != "next" || oldCopy != string(payload[:nul]) {
 				t.Fatal("later writer visible through old C alias; old Go copy immutable")
 			}
 			copy(want[8:], replacement)

@@ -225,7 +225,7 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 	if legacy.WOLReconnectScheduled_655510() == 1 && s.Frame() == uint32(legacy.WOLReconnectAttemptFrame_655518()) {
 		legacy.AttemptWOLReconnect_41E390()
 	}
-	legacy.Sub_5096F0()
+	legacy.CheckMatchTimeLimit_5096F0()
 	if noxflags.HasGame(noxflags.GameFlag4) {
 		return
 	}
@@ -351,7 +351,7 @@ func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
 	s.NetXfer.Update(s.FrameTS())
 	if !noxflags.HasGame(noxflags.GamePause) {
 		s.updateUnits()
-		legacy.Sub_4EC720()
+		legacy.UpdateItemRespawns_4EC720()
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			s.S().MonsterSpawnTick50D890(server.MonsterSpawnDeleteRuntime50E210{
 				DelayedDelete: s.DelayedDelete,
@@ -715,7 +715,7 @@ func (s *Server) newSession() error {
 	s.TeamsReset()
 	legacy.InitPrivatePlayerRecords_4259C0()
 	s.Players.Camper.Reset()
-	if legacy.Sub_518770() == 0 {
+	if legacy.LoadMapHazardTypes_518770() == 0 {
 		return errors.New("sub_518770 failed")
 	}
 	noxflags.HasGame(noxflags.GameFlag22)
@@ -797,7 +797,7 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	s.AI.Paths.Free()
 	s.Map.Free()
 	s.Audio.Free()
-	legacy.Sub_4ECA90()
+	legacy.FreeItemRespawnAllocator_4ECA90()
 	legacy.FreeVotePool_506720()
 	s.S().MonsterSpawnFree50D820()
 	s.S().TradeFree50E300()
@@ -1217,7 +1217,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState bool) {
 	s.MapGroups.Reset()
 	legacy.ResetSentryGlobeList_510E50()
 	legacy.ResetScavengerTreasureGoal_4D1610()
-	legacy.Sub_4EC5B0()
+	legacy.ResetItemRespawnRegistry_4EC5B0()
 	s.S().TradeReset50E360()
 	s.S().MonsterSpawnReset50D7E0()
 	legacy.PurgeImportantObjectPackets_4E4F80()

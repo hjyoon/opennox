@@ -83,7 +83,7 @@ func nox_xxx_free_503F40() {
 
 //export sub_51A100
 func sub_51A100() {
-	GetServer().S().MapSend.Sub_51A100()
+	GetServer().S().MapSend.ClearMapTransferCache_51A100()
 }
 
 func Get_nox_client_mapSpecialRWObjectData_4AC610() unsafe.Pointer {

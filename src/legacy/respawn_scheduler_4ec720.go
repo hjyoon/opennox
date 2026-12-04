@@ -72,12 +72,12 @@ func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 	server.RespawnScheduler4EC720(server.RespawnSchedulerHooks4EC720[
 		*server.Object, *respawnRecord4EC5E0, unsafe.Pointer, *server.HealthData,
 	]{
-		LoadCrown:        respawnSchedulerLoadCrown4EC720,
-		LookupTypeByName: runtime.LookupTypeByName,
-		StoreCrown:       respawnSchedulerStoreCrown4EC720,
-		GameFlagsCheck:   runtime.GameFlagsCheck,
-		LoadHead:         respawnAddLoadHead4EC5E0,
-		StoreAllow:       respawnAddStoreAllow4EC5E0,
+		LoadCrown:                respawnSchedulerLoadCrown4EC720,
+		LookupTypeByName:         runtime.LookupTypeByName,
+		StoreCrown:               respawnSchedulerStoreCrown4EC720,
+		GameFlagsCheck:           runtime.GameFlagsCheck,
+		LoadHead:                 respawnAddLoadHead4EC5E0,
+		StoreRegistrationEnabled: storeItemRespawnRegistration_4EC5E0,
 		LoadPending: func(rec *respawnRecord4EC5E0) uint32 {
 			return rec.Pending
 		},
@@ -111,11 +111,11 @@ func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 		LoadDirection: func(rec *respawnRecord4EC5E0) uint16 {
 			return rec.Direction
 		},
-		LoadCharge1: func(rec *respawnRecord4EC5E0) uint8 {
-			return rec.Charge1
+		LoadRemainingAmmoCharges: func(rec *respawnRecord4EC5E0) uint8 {
+			return rec.RemainingAmmoCharges
 		},
-		LoadCharge0: func(rec *respawnRecord4EC5E0) uint8 {
-			return rec.Charge0
+		LoadAmmoCapacityOrReloadCount: func(rec *respawnRecord4EC5E0) uint8 {
+			return rec.AmmoCapacityOrReloadCount
 		},
 		LoadObjectTypeInd: func(obj *server.Object) uint16 {
 			return obj.TypeInd
@@ -129,7 +129,7 @@ func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 		LoadInvHolder: func(obj *server.Object) *server.Object {
 			return obj.InvHolder
 		},
-		LoadField32: func(obj *server.Object) uint32 {
+		LoadLifetimeStartFrame: func(obj *server.Object) uint32 {
 			return obj.LifetimeStartFrame
 		},
 		LoadObjectX: func(obj *server.Object) float32 {
@@ -192,9 +192,8 @@ func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 	})
 }
 
-// Sub_4EC720 restores GAME.EXE 004EC720 using the native-width respawn list
-// and pointer-width-independent server services.
-func Sub_4EC720() {
+// UpdateItemRespawns_4EC720 processes moved or destroyed items in the respawn list.
+func UpdateItemRespawns_4EC720() {
 	outer := GetServer()
 	srv := outer.S()
 	respawnSchedulerNative4EC720(respawnSchedulerRuntime4EC720{

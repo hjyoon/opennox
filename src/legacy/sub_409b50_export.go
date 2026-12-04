@@ -10,5 +10,5 @@ import "unsafe"
 
 //export sub_409B50
 func sub_409B50(source *C.nox_config_source_char) C.uint {
-	return C.uint(sub409B50Native(unsafe.Pointer(source)))
+	return C.uint(copyPendingMapStem_409B50(unsafe.Pointer(source)))
 }

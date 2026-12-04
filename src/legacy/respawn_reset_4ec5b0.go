@@ -7,9 +7,9 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// Sub_4EC5B0 resets the legacy respawn registry through the portable ordered
-// contract while keeping both pointer-valued globals at the native C width.
-func Sub_4EC5B0() {
+// ResetItemRespawnRegistry_4EC5B0 clears the list, recycles all records and
+// enables registration for the next map.
+func ResetItemRespawnRegistry_4EC5B0() {
 	server.RespawnReset4EC5B0(server.RespawnResetHooks4EC5B0[unsafe.Pointer]{
 		LoadAllocator: respawnAllocatorLoad4ECA60,
 		ClearHead: func() {
@@ -19,7 +19,7 @@ func Sub_4EC5B0() {
 			alloc.AsClass(allocator).FreeAllObjects()
 		},
 		Enable: func() {
-			respawnAddStoreAllow4EC5E0(1)
+			storeItemRespawnRegistration_4EC5E0(1)
 		},
 	})
 }

@@ -98,13 +98,13 @@ func withRespawnSchedulerNative4EC720(t *testing.T, fn func()) {
 	handles.InitHigh()
 	t.Cleanup(handles.Release)
 
-	oldAllow := respawnAddLoadAllow4EC5E0()
+	oldAllow := loadItemRespawnRegistration_4EC5E0()
 	oldHead := respawnAddLoadHead4EC5E0()
 	oldCrown := respawnSchedulerLoadCrown4EC720()
 	defer func() {
 		respawnSchedulerStoreCrown4EC720(oldCrown)
 		respawnAddStoreHead4EC5E0(oldHead)
-		respawnAddStoreAllow4EC5E0(oldAllow)
+		storeItemRespawnRegistration_4EC5E0(oldAllow)
 	}()
 	fn()
 }
@@ -128,13 +128,13 @@ func TestRespawnSchedulerNative4EC720DueRecord(t *testing.T) {
 		rec.RespawnAt = 10
 		rec.Pending = 1
 		rec.Attrs.Field16 = 0x12345678
-		rec.Charge1 = 0x56
-		rec.Charge0 = 0x34
+		rec.RemainingAmmoCharges = 0x56
+		rec.AmmoCapacityOrReloadCount = 0x34
 		oldObj.ObjClass = object.ClassMonster
 		newObj.ObjClass = object.ClassWeapon | object.ClassWand
 		newObj.UseData.Ptr = unsafe.Pointer(useData)
 		respawnAddStoreHead4EC5E0(rec)
-		respawnAddStoreAllow4EC5E0(99)
+		storeItemRespawnRegistration_4EC5E0(99)
 		respawnSchedulerStoreCrown4EC720(0)
 
 		var events []string
@@ -208,7 +208,7 @@ func TestRespawnSchedulerNative4EC720DueRecord(t *testing.T) {
 		if got := respawnSchedulerLoadCrown4EC720(); got != 5 {
 			t.Fatalf("Crown cache = %d, want 5", got)
 		}
-		if got := respawnAddLoadAllow4EC5E0(); got != 0 {
+		if got := loadItemRespawnRegistration_4EC5E0(); got != 0 {
 			t.Fatalf("allow = %d, want 0", got)
 		}
 		if rec.Pending != 0 || rec.Object != newObj {
@@ -217,8 +217,8 @@ func TestRespawnSchedulerNative4EC720DueRecord(t *testing.T) {
 		if newObj.Direction1 != server.Dir16(rec.Direction) || newObj.Direction2 != server.Dir16(rec.Direction) {
 			t.Fatalf("new directions = (%#x, %#x), want %#x", newObj.Direction1, newObj.Direction2, rec.Direction)
 		}
-		if useData[1] != rec.Charge1 || useData[0] != rec.Charge0 {
-			t.Fatalf("new charges = (%#x, %#x), want (%#x, %#x)", useData[1], useData[0], rec.Charge1, rec.Charge0)
+		if useData[1] != rec.RemainingAmmoCharges || useData[0] != rec.AmmoCapacityOrReloadCount {
+			t.Fatalf("new charges = (%#x, %#x), want (%#x, %#x)", useData[1], useData[0], rec.RemainingAmmoCharges, rec.AmmoCapacityOrReloadCount)
 		}
 	})
 }
@@ -247,7 +247,7 @@ func TestRespawnSchedulerNative4EC720RestoresMovedWand(t *testing.T) {
 		data.MaxCharge = 12
 		health.Max = 77
 		respawnAddStoreHead4EC5E0(rec)
-		respawnAddStoreAllow4EC5E0(1)
+		storeItemRespawnRegistration_4EC5E0(1)
 		respawnSchedulerStoreCrown4EC720(8)
 
 		var events []string

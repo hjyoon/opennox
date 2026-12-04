@@ -483,7 +483,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, disconnectReason in
 		}
 	}
 	if false && !noxflags.HasGame(noxflags.GameModeChat) {
-		legacy.Sub_425E90(pl, disconnectReason)
+		legacy.RecordPlayerStatsDisconnect_425E90(pl, disconnectReason)
 	}
 	for it := s.Players.First(); it != nil; it = s.Players.Next(it) {
 		u := it.PlayerUnit

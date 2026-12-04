@@ -14,7 +14,7 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 	handles.InitHigh()
 	t.Cleanup(handles.Release)
 
-	oldAllow := respawnAddLoadAllow4EC5E0()
+	oldAllow := loadItemRespawnRegistration_4EC5E0()
 	oldAllocator := respawnAllocatorLoad4ECA60()
 	oldHead := respawnAddLoadHead4EC5E0()
 	oldWeaponFlags := objectNPCWeaponEquipFlags
@@ -23,7 +23,7 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 	defer func() {
 		respawnAddStoreHead4EC5E0(oldHead)
 		respawnAllocatorStore4ECA60(oldAllocator)
-		respawnAddStoreAllow4EC5E0(oldAllow)
+		storeItemRespawnRegistration_4EC5E0(oldAllow)
 		objectNPCWeaponEquipFlags = oldWeaponFlags
 		class.Free()
 	}()
@@ -51,7 +51,7 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 
 	previous := (*respawnRecord4EC5E0)(class.NewObject())
 	previous.TypeInd = 0x12345678
-	respawnAddStoreAllow4EC5E0(1)
+	storeItemRespawnRegistration_4EC5E0(1)
 	respawnAllocatorStore4ECA60(class.UPtr())
 	respawnAddStoreHead4EC5E0(previous)
 
@@ -91,8 +91,8 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 	if rec.Attrs.Modifiers != attrs.Modifiers || rec.Attrs.Field16 != attrs.Field16 {
 		t.Fatalf("attrs = %#v/%#x, want %#v/%#x", rec.Attrs.Modifiers, rec.Attrs.Field16, attrs.Modifiers, attrs.Field16)
 	}
-	if rec.Charge1 != useData[1] || rec.Charge0 != useData[0] {
-		t.Fatalf("charges = (%#x, %#x), want (%#x, %#x)", rec.Charge1, rec.Charge0, useData[1], useData[0])
+	if rec.RemainingAmmoCharges != useData[1] || rec.AmmoCapacityOrReloadCount != useData[0] {
+		t.Fatalf("charges = (%#x, %#x), want (%#x, %#x)", rec.RemainingAmmoCharges, rec.AmmoCapacityOrReloadCount, useData[1], useData[0])
 	}
 	if rec.Prev != nil || rec.Next != previous || previous.Prev != rec {
 		t.Fatalf("links = prev:%p next:%p previous.prev:%p", rec.Prev, rec.Next, previous.Prev)

@@ -244,7 +244,7 @@ func TestSub409B50NativeOrderAndAlias(t *testing.T) {
 				}
 				var count uint32
 				if backend == "Go" {
-					count = sub409B50Native(unsafe.Pointer(&source[0]))
+					count = copyPendingMapStem_409B50(unsafe.Pointer(&source[0]))
 				} else {
 					count = cfixture.Sub409B80FixtureSet(source)
 				}
@@ -258,7 +258,7 @@ func TestSub409B50NativeOrderAndAlias(t *testing.T) {
 				}
 				// Destructive forward overlap can erase NUL. Compare fixed raw
 				// bytes above, then restore a fresh normal string before GoString.
-				if cfixture.Sub409B80FixtureSet([]byte("next\x00")) != 5 || Sub_409B80() != "next" || cfixture.Sub409B80FixtureC() != physical {
+				if cfixture.Sub409B80FixtureSet([]byte("next\x00")) != 5 || PendingMapStem_409B80() != "next" || cfixture.Sub409B80FixtureC() != physical {
 					t.Fatal("fresh setter/getter regression after raw snapshot")
 				}
 				if exact {

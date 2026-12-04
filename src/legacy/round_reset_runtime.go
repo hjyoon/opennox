@@ -24,7 +24,7 @@ func resetRoundPlayers() int32 {
 		player.DeathCount = 0
 		player.Lessons = 0
 	}
-	world.MapSend.Sub_51A100()
+	world.MapSend.ClearMapTransferCache_51A100()
 	noxflags.UnsetGame(noxflags.GameFlag18)
 	sendGameSettings()
 	headSettingsDirty409470(0)
@@ -56,8 +56,8 @@ func Nox_xxx_netGameSettings_4DEF00() {
 	sendGameSettings()
 }
 
-func Sub_409B80() string {
-	return alloc.GoString((*byte)(sub409B80Native()))
+func PendingMapStem_409B80() string {
+	return alloc.GoString((*byte)(pendingMapStemPointer_409B80()))
 }
 
 func ResetMatchTimerFromModeLimit_40A250() {

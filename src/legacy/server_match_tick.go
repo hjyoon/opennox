@@ -12,7 +12,12 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Sub_5096F0() { matchLimitStateCall5096F0() }
+const (
+	questTransitionMapFilenameOffset_7531F8 = 1567844 // GAME.EXE 004E8E50 returns this buffer.
+	mapHazardTypeIndicesOffset_81B1B0       = 2386972 // GAME.EXE 0051877D stores the first of four type indices.
+)
+
+func CheckMatchTimeLimit_5096F0() { matchLimitStateCall5096F0() }
 
 func Nox_xxx_countNonEliminatedPlayersInTeam_40A830(team *server.Team) int {
 	return int(countNonEliminatedNative40A830(team))
@@ -48,7 +53,7 @@ var matchLimitStateCall5096F0 = func() int32 {
 			return int32(MatchTimerExpired_40A1A0())
 		},
 		SwitchToNextMap: func() {
-			outer.SwitchMap(alloc.GoString((*byte)(memmap.PtrOff(0x5D4594, 1567844))))
+			outer.SwitchMap(alloc.GoString((*byte)(memmap.PtrOff(0x5D4594, questTransitionMapFilenameOffset_7531F8))))
 		},
 		PrintAutoExit: func() {
 			srv.NetPrintLineToAll("chklimit.c:AutoExitToNextMap")
@@ -205,11 +210,11 @@ var mapHazardTypeByName518770 = func(name string) int32 {
 	return int32(GetServer().S().Types.IndByID(name))
 }
 
-func Sub_518770() int {
+func LoadMapHazardTypes_518770() int {
 	names := [...]string{"TeleportPentagram", "PressurePlate", "Spike", "PeriodicSpike"}
 	for i, name := range names {
 		id := mapHazardTypeByName518770(name)
-		*memmap.PtrUint32(0x5D4594, 2386972+4*uintptr(i)) = uint32(id)
+		*memmap.PtrUint32(0x5D4594, mapHazardTypeIndicesOffset_81B1B0+4*uintptr(i)) = uint32(id)
 		if id == 0 {
 			return 0
 		}

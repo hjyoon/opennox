@@ -14,7 +14,7 @@ func TestRespawnAdd4EC5E0GateAndAllocationFailure(t *testing.T) {
 	t.Run("disabled", func(t *testing.T) {
 		var events []string
 		got := RespawnAdd4EC5E0(obj, RespawnAddHooks4EC5E0[*respawnAddObject4EC5E0, int, string, string]{
-			LoadAllow: func() uint32 {
+			LoadRegistrationEnabled: func() uint32 {
 				events = append(events, "load-allow")
 				return 0
 			},
@@ -31,7 +31,7 @@ func TestRespawnAdd4EC5E0GateAndAllocationFailure(t *testing.T) {
 		allocator := "original"
 		var events []string
 		got := RespawnAdd4EC5E0(obj, RespawnAddHooks4EC5E0[*respawnAddObject4EC5E0, int, string, string]{
-			LoadAllow: func() uint32 {
+			LoadRegistrationEnabled: func() uint32 {
 				events = append(events, "load-allow")
 				return 0x80000000
 			},
@@ -66,7 +66,7 @@ func TestRespawnAdd4EC5E0OrderAndLiveReloads(t *testing.T) {
 	var events []string
 
 	got := RespawnAdd4EC5E0(obj, RespawnAddHooks4EC5E0[*respawnAddObject4EC5E0, int, string, string]{
-		LoadAllow: func() uint32 {
+		LoadRegistrationEnabled: func() uint32 {
 			events = append(events, "load-allow")
 			return 7
 		},
@@ -154,13 +154,13 @@ func TestRespawnAdd4EC5E0OrderAndLiveReloads(t *testing.T) {
 			}
 			return map[uint32]uint8{0: 0x10, 1: 0x11}[index]
 		},
-		StoreCharge1: func(gotRec int, value uint8) {
+		StoreRemainingAmmoCharges: func(gotRec int, value uint8) {
 			events = append(events, "store-charge-1")
 			if gotRec != rec || value != 0x11 {
 				t.Fatalf("charge 1 = (%d, %#x)", gotRec, value)
 			}
 		},
-		StoreCharge0: func(gotRec int, value uint8) {
+		StoreAmmoCapacityOrReloadCount: func(gotRec int, value uint8) {
 			events = append(events, "store-charge-0")
 			if gotRec != rec || value != 0x10 {
 				t.Fatalf("charge 0 = (%d, %#x)", gotRec, value)
@@ -229,19 +229,19 @@ func TestRespawnAdd4EC5E0IndependentHeadLoads(t *testing.T) {
 			headLoads := 0
 			prevLinked := false
 			got := RespawnAdd4EC5E0(1, RespawnAddHooks4EC5E0[int, int, int, int]{
-				LoadAllow:          func() uint32 { return 1 },
-				LoadAllocator:      func() int { return 1 },
-				AllocZero:          func(int) int { return 1 },
-				LoadTypeInd:        func(int) uint16 { return 0 },
-				StoreObject:        func(int, int) {},
-				StoreTypeInd:       func(int, uint32) {},
-				LoadPositionXBits:  func(int) uint32 { return 0 },
-				StorePositionXBits: func(int, uint32) {},
-				LoadPositionYBits:  func(int) uint32 { return 0 },
-				StorePositionYBits: func(int, uint32) {},
-				LoadDirection:      func(int) uint16 { return 0 },
-				StoreDirection:     func(int, uint16) {},
-				LoadClass:          func(int) uint32 { return 0 },
+				LoadRegistrationEnabled: func() uint32 { return 1 },
+				LoadAllocator:           func() int { return 1 },
+				AllocZero:               func(int) int { return 1 },
+				LoadTypeInd:             func(int) uint16 { return 0 },
+				StoreObject:             func(int, int) {},
+				StoreTypeInd:            func(int, uint32) {},
+				LoadPositionXBits:       func(int) uint32 { return 0 },
+				StorePositionXBits:      func(int, uint32) {},
+				LoadPositionYBits:       func(int) uint32 { return 0 },
+				StorePositionYBits:      func(int, uint32) {},
+				LoadDirection:           func(int) uint16 { return 0 },
+				StoreDirection:          func(int, uint16) {},
+				LoadClass:               func(int) uint32 { return 0 },
 				StorePrev: func(target, value int) {
 					if target != 1 || value != 0 {
 						prevLinked = true
@@ -282,19 +282,19 @@ func TestRespawnAdd4EC5E0FaultSkipsFinalHeadStore(t *testing.T) {
 	func() {
 		defer func() { recovered = recover() }()
 		RespawnAdd4EC5E0(1, RespawnAddHooks4EC5E0[int, int, int, int]{
-			LoadAllow:          func() uint32 { return 1 },
-			LoadAllocator:      func() int { return 1 },
-			AllocZero:          func(int) int { return 1 },
-			LoadTypeInd:        func(int) uint16 { return 0 },
-			StoreObject:        func(int, int) {},
-			StoreTypeInd:       func(int, uint32) {},
-			LoadPositionXBits:  func(int) uint32 { return 0 },
-			StorePositionXBits: func(int, uint32) {},
-			LoadPositionYBits:  func(int) uint32 { return 0 },
-			StorePositionYBits: func(int, uint32) {},
-			LoadDirection:      func(int) uint16 { return 0 },
-			StoreDirection:     func(int, uint16) {},
-			LoadClass:          func(int) uint32 { return 0 },
+			LoadRegistrationEnabled: func() uint32 { return 1 },
+			LoadAllocator:           func() int { return 1 },
+			AllocZero:               func(int) int { return 1 },
+			LoadTypeInd:             func(int) uint16 { return 0 },
+			StoreObject:             func(int, int) {},
+			StoreTypeInd:            func(int, uint32) {},
+			LoadPositionXBits:       func(int) uint32 { return 0 },
+			StorePositionXBits:      func(int, uint32) {},
+			LoadPositionYBits:       func(int) uint32 { return 0 },
+			StorePositionYBits:      func(int, uint32) {},
+			LoadDirection:           func(int) uint16 { return 0 },
+			StoreDirection:          func(int, uint16) {},
+			LoadClass:               func(int) uint32 { return 0 },
 			StorePrev: func(target, value int) {
 				events = append(events, "store-prev")
 				if target == 2 {

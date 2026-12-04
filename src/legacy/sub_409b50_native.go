@@ -5,10 +5,10 @@ import (
 	"unsafe"
 )
 
-// Original00409B50 assumes the cdecl DF=0 contract. It scans with ECX initially
+// GAME.EXE 00409B50 assumes the cdecl DF=0 contract. It scans with ECX initially
 // FFFFFFFF, then copies forward in DWORD units and finally BYTE units. These
 // ordered loads/stores deliberately retain destructive overlap semantics.
-func sub409B50Native(source unsafe.Pointer) uint32 {
+func copyPendingMapStem_409B50(source unsafe.Pointer) uint32 {
 	remaining := ^uint32(0)
 	var offset uintptr
 	for remaining != 0 {
@@ -23,7 +23,7 @@ func sub409B50Native(source unsafe.Pointer) uint32 {
 	// Resolve the shared destination only after the entire source scan. The
 	// getter returns the live C-owned alias, without allocating or inferring
 	// a string capacity. No nil guard or safety truncation is introduced.
-	destination := sub409B80Native()
+	destination := pendingMapStemPointer_409B80()
 	for i := uint32(0); i < count>>2; i++ {
 		off := uintptr(i) * 4
 		value := *(*uint32)(unsafe.Add(source, off))

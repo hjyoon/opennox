@@ -859,7 +859,7 @@ func (s *Server) waitForNextRound_4D26EE(wolListingUpdatePending bool) {
 	}
 	liveSettings := getSettings2ByInd(0)
 	if liveSettings.NewGame != 0 {
-		requestedMapPath := legacy.Sub_409B80() + ".map"
+		requestedMapPath := legacy.PendingMapStem_409B80() + ".map"
 		s.nox_xxx_gameSetMapPath_409D70(requestedMapPath)
 		liveSettings.NewGame = 0
 	} else if legacy.MapCycleEnabled_4D0D70() != 0 {

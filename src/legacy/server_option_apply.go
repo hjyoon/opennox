@@ -46,7 +46,7 @@ func finishServerOptionApply_459150() int8 {
 	result := int8(draft.NewGame)
 	current := draft.MapName()
 	if result != 0 {
-		current = Sub_409B80()
+		current = PendingMapStem_409B80()
 	}
 	if current == "" {
 		return result

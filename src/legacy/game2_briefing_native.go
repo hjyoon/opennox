@@ -68,8 +68,8 @@ var briefingState = (*C.nox_briefing_state_t)(unsafe.Pointer(briefingStorage))
 var (
 	_ [C.sizeof_nox_briefing_state_t - unsafe.Sizeof(briefingStateNative{})]struct{}
 	_ [unsafe.Sizeof(briefingStateNative{}) - C.sizeof_nox_briefing_state_t]struct{}
-	_ [unsafe.Offsetof(C.nox_briefing_state_t{}.dialog_enabled) - unsafe.Offsetof(briefingStateNative{}.dialogEnabled)]struct{}
-	_ [unsafe.Offsetof(briefingStateNative{}.dialogEnabled) - unsafe.Offsetof(C.nox_briefing_state_t{}.dialog_enabled)]struct{}
+	_ [unsafe.Offsetof(C.nox_briefing_state_t{}.dialog_enabled) - unsafe.Offsetof(briefingStateNative{}.dialogEnabled_5A4FE0)]struct{}
+	_ [unsafe.Offsetof(briefingStateNative{}.dialogEnabled_5A4FE0) - unsafe.Offsetof(C.nox_briefing_state_t{}.dialog_enabled)]struct{}
 )
 
 //export nox_briefing_storage
@@ -104,13 +104,13 @@ func sub_44D090(id C.int) C.int {
 }
 
 //export sub_44D960
-func sub_44D960() { Sub_44D960() }
+func sub_44D960() { DisableDialogAudio_44D960() }
 
 //export sub_44D970
-func sub_44D970() C.int { return C.int(enableDialogVolume()) }
+func sub_44D970() C.int { return C.int(enableDialogAudio_44D970()) }
 
 //export sub_44D990
-func sub_44D990() C.int { return C.int(Sub_44D990()) }
+func sub_44D990() C.int { return C.int(DialogAudioEnabled_44D990()) }
 
 //export sub_44E110
 func sub_44E110() *C.uint32_t { return nox_client_questPreview_native_44E110() }

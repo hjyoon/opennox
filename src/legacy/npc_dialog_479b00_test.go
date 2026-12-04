@@ -85,7 +85,7 @@ func TestNPCDialogNative479B00RepeatAbove4GiB(t *testing.T) {
 	if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C()), Arg2: ^uintptr(0)})); got != 0 {
 		t.Fatalf("Repeat return=%d", got)
 	}
-	if got := Dialogs.FileToRead(); got != "War01A.scr:Opening-voice-file" {
+	if got := Dialogs.RequestedFile(); got != "War01A.scr:Opening-voice-file" {
 		t.Fatalf("Repeat requested %q, want full native filename", got)
 	}
 	if got := *memmap.PtrUint8(0x5D4594, 1123516); got != 0xA5 || root.GetFlags().IsHidden() {
@@ -94,7 +94,7 @@ func TestNPCDialogNative479B00RepeatAbove4GiB(t *testing.T) {
 	if got := list.CopyPacketsA(31, netlist.Kind0); len(got) != 0 {
 		t.Fatalf("Repeat sent a choice packet: %x", got)
 	}
-	t.Logf("native callback=%p root=%p button=%p filename=%p request=%q", NPCDialogProc479B00(), root, button, filename, Dialogs.FileToRead())
+	t.Logf("native callback=%p root=%p button=%p filename=%p request=%q", NPCDialogProc479B00(), root, button, filename, Dialogs.RequestedFile())
 }
 
 func TestNPCDialogNative479B00ButtonsPauseAndHidden(t *testing.T) {
@@ -137,8 +137,8 @@ func TestNPCDialogNative479B00ButtonsPauseAndHidden(t *testing.T) {
 						}
 					}
 					gotPacket := list.CopyPacketsA(31, netlist.Kind0)
-					if choice := *memmap.PtrUint8(0x5D4594, 1123516); choice != wantChoice || calls != wantSound || Dialogs.FileToRead() != wantFile || !bytes.Equal(gotPacket, wantPacket) || root.GetFlags().IsHidden() != hidden {
-						t.Fatalf("choice=%d sound=%d file=%q packet=%x hidden=%t; want %d/%d/%q/%x/%t", choice, calls, Dialogs.FileToRead(), gotPacket, root.GetFlags().IsHidden(), wantChoice, wantSound, wantFile, wantPacket, hidden)
+					if choice := *memmap.PtrUint8(0x5D4594, 1123516); choice != wantChoice || calls != wantSound || Dialogs.RequestedFile() != wantFile || !bytes.Equal(gotPacket, wantPacket) || root.GetFlags().IsHidden() != hidden {
+						t.Fatalf("choice=%d sound=%d file=%q packet=%x hidden=%t; want %d/%d/%q/%x/%t", choice, calls, Dialogs.RequestedFile(), gotPacket, root.GetFlags().IsHidden(), wantChoice, wantSound, wantFile, wantPacket, hidden)
 					}
 				})
 			}
@@ -176,8 +176,8 @@ func TestNPCDialogNative479B00ReadsLiveFileAfterSound(t *testing.T) {
 			case 3909:
 				wantChoice, wantPacket = 2, []byte{0xD0, 0x02, 2}
 			}
-			if got := list.CopyPacketsA(31, netlist.Kind0); !bytes.Equal(got, wantPacket) || Dialogs.FileToRead() != wantFile || *memmap.PtrUint8(0x5D4594, 1123516) != wantChoice {
-				t.Fatalf("cached ID=%d packet=%x file=%q choice=%d", id, got, Dialogs.FileToRead(), *memmap.PtrUint8(0x5D4594, 1123516))
+			if got := list.CopyPacketsA(31, netlist.Kind0); !bytes.Equal(got, wantPacket) || Dialogs.RequestedFile() != wantFile || *memmap.PtrUint8(0x5D4594, 1123516) != wantChoice {
+				t.Fatalf("cached ID=%d packet=%x file=%q choice=%d", id, got, Dialogs.RequestedFile(), *memmap.PtrUint8(0x5D4594, 1123516))
 			}
 		})
 	}
@@ -208,7 +208,7 @@ func TestNPCDialogNative479B00EmptyAndDisabledRepeat(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			root, button, enabled, list := npcDialogTestState479B00(t)
 			button.SetID(3907)
-			Dialogs.PlayFile("previous-request", 33)
+			Dialogs.QueueDialogFile_44D900("previous-request", 33)
 			if mode != "nil" {
 				name := ""
 				if mode == "disabled" {
@@ -218,8 +218,8 @@ func TestNPCDialogNative479B00EmptyAndDisabledRepeat(t *testing.T) {
 				defer free()
 				*memmap.PtrPtr(0x5D4594, 1115312) = unsafe.Pointer(file)
 			}
-			if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C())})); got != 0 || Dialogs.FileToRead() != "previous-request" || len(list.CopyPacketsA(31, netlist.Kind0)) != 0 {
-				t.Fatalf("return=%d file=%q", got, Dialogs.FileToRead())
+			if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C())})); got != 0 || Dialogs.RequestedFile() != "previous-request" || len(list.CopyPacketsA(31, netlist.Kind0)) != 0 {
+				t.Fatalf("return=%d file=%q", got, Dialogs.RequestedFile())
 			}
 		})
 	}

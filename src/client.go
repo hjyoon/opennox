@@ -235,7 +235,7 @@ func (c *Client) sub4312C0() {
 	ticks := platformTicks()
 
 	if ticks-c.ticks805996 > 33 {
-		legacy.Dialogs.Sub_44D3A0()
+		legacy.Dialogs.UpdateDialogAudio_44D3A0()
 		legacy.MusicModule.UpdatePlayback_43D440()
 		c.ticks805996 = ticks
 	}

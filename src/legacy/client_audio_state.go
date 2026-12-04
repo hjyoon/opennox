@@ -16,9 +16,9 @@ type clientAudioState struct {
 	musicInitialized_69BA68        uint32
 	musicStackDepth_69BA84         uint32
 	musicScopeDepth_69BA88         uint32
-	dialog_state                   uint32
-	dialog_flag                    uint32
-	dialog_initialized             uint32
+	dialogPlaybackPhase_69F324     uint32
+	dialogMusicPauseHeld_69F400    uint32
+	dialogInitialized_69F3F8       uint32
 	soundset_reference_head        uint32
 }
 

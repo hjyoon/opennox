@@ -42,7 +42,7 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 			case 0:
 				return (*timer.Timer)(legacy.Get_dword_587000_127004()).Current
 			case 1:
-				return (*timer.Timer)(legacy.Get_dword_587000_122852()).Current
+				return (*timer.Timer)(legacy.DialogVolumeTimers_5A4FE4()).Current
 			default:
 				return (*timer.Timer)(legacy.MusicVolumeTimers_59DBEC()).Current
 			}
@@ -53,7 +53,7 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 			case 0:
 				return int32(legacy.Sub_453070())
 			case 1:
-				return int32(legacy.Sub_44D990())
+				return int32(legacy.DialogAudioEnabled_44D990())
 			default:
 				return int32(legacy.MusicEnabled_43DC30())
 			}

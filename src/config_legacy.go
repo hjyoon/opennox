@@ -696,8 +696,8 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	sect.Set("FXVolume", strconv.Itoa(v))
 
 	v = 0
-	if legacy.Sub_44D990() == 1 {
-		v = int(*(*uint32)(unsafe.Add(unsafe.Pointer(legacy.Get_dword_587000_122852()), 4)) >> 16)
+	if legacy.DialogAudioEnabled_44D990() == 1 {
+		v = int(*(*uint32)(unsafe.Add(unsafe.Pointer(legacy.DialogVolumeTimers_5A4FE4()), 4)) >> 16)
 	}
 	sect.Set("DialogVolume", strconv.Itoa(v))
 

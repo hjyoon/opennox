@@ -12,15 +12,15 @@ import (
 )
 
 var (
-	Dialogs            *dialog.Dialog
-	dialogFallbackMode uint32 = 1
+	Dialogs                         *dialog.Dialog
+	dialogUsingCDInstallPath_5A4FE8 uint32 = 1
 )
 
 func initDialog() {
 	Dialogs = dialog.NewDialog(
 		"dialog",
-		&briefingStorage.dialogEnabled,
-		&clientAudioStorage.dialog_state, &clientAudioStorage.dialog_flag, &dialogFallbackMode, &clientAudioStorage.dialog_initialized, &dialogAudioDriver,
+		&briefingStorage.dialogEnabled_5A4FE0,
+		&clientAudioStorage.dialogPlaybackPhase_69F324, &clientAudioStorage.dialogMusicPauseHeld_69F400, &dialogUsingCDInstallPath_5A4FE8, &clientAudioStorage.dialogInitialized_69F3F8, &dialogAudioDriver_69F408,
 		memmap.PtrUint32(0x5D4594, 830860),
 		func() *strman.StringManager {
 			return GetServer().S().Strings()
@@ -28,23 +28,23 @@ func initDialog() {
 		memmap.PtrT[timer.TimerGroup](0x5D4594, 830876),
 		memmap.PtrT[timer.TimerGroup](0x5D4594, 830980),
 		(*timer.TimerGroup)(audioPointers.masterVolumeTimers_59ACE8),
-		(*timer.TimerGroup)(audioPointers.dialogTimer),
+		(*timer.TimerGroup)(audioPointers.dialogVolumeTimers_5A4FE4),
 		LegacyCDInstallPath_413890,
 
 		func() ail.Driver {
 			drv := DigitalAudioDriver_43F130()
-			setDialogAudioDriver(drv)
+			setDialogAudioDriver_69F408(drv)
 			return drv
 		},
 		func() { MusicModule.PushMusicPause_43DBD0() },
 		func() { MusicModule.PopMusicPause_43DBE0() },
 		func() bool { return MusicModule.MusicStreamActive_43DC40() },
-		Set_dword_5d4594_831080,
+		SetDialogInitWord_69F3FC,
 		func() uint32 { return uint32(MusicUsingCDInstallPath_59DBE8()) },
 	)
 }
 
-func Set_dword_5d4594_831080(v uint32) {
+func SetDialogInitWord_69F3FC(v uint32) {
 	*memmap.PtrUint32(0x5D4594, 831080) = v
 }
 
@@ -86,7 +86,7 @@ func QueueMusicStop_43D990() {
 }
 
 func dialogBlocksCDFallback() bool {
-	return Dialogs.IsFallbackMode() != 0 && Dialogs.Sub_44D930()
+	return Dialogs.IsFallbackMode() != 0 && Dialogs.DialogAudioActive_44D930()
 }
 
 func QueueMusicTrack_43D9B0(trackIndex, volume uint32) {

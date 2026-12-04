@@ -1004,7 +1004,7 @@ func sub_43DDA0() {
 }
 
 func sub_450580() {
-	legacy.Dialogs.Sub_44D8F0()
+	legacy.Dialogs.ClearDialogRequest_44D8F0()
 	*memmap.PtrUint32(0x5D4594, 832488) = 1
 	legacy.Set_dword_5d4594_831224(0)
 	*memmap.PtrUint32(0x5D4594, 831292) = 0

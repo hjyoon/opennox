@@ -8,7 +8,7 @@ func InitBlobData() {
 		Ptr_dword_587000_155144:                   &audioPointers.audioGlobal,
 		Ptr_dword_587000_127004:                   &clientAudioStorage.effects_timer,
 		Ptr_dword_587000_93164:                    &clientAudioStorage.musicVolumeTimers_59DBEC,
-		Ptr_dword_587000_122852:                   &audioPointers.dialogTimer,
+		Ptr_dword_587000_122852:                   &audioPointers.dialogVolumeTimers_5A4FE4,
 		Ptr_dword_587000_81128:                    &audioPointers.masterVolumeTimers_59ACE8,
 
 		Ptr_sub_4DFB50:                            modifierEngagements[0].engage,

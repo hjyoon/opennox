@@ -504,7 +504,7 @@ func videoUpdateGameMode(mode image.Point) {
 }
 
 func sub_4AA9C0() int {
-	legacy.Dialogs.Sub_44D8F0()
+	legacy.Dialogs.ClearDialogRequest_44D8F0()
 	if !env.IsE2E() {
 		videoUpdateGameMode(guiOptionsRes)
 	}
@@ -543,7 +543,7 @@ func sub_4311B0() {
 	sub_43DCC0()
 	sub_4312B0()
 	sub_43D970()
-	legacy.Dialogs.Sub_44D8C0()
+	legacy.Dialogs.ShutdownDialogAudio_44D8C0()
 	legacy.Sub_451970()
 	if dword_5d4594_805980 != nil {
 		dword_5d4594_805980.Free()
@@ -560,7 +560,7 @@ func sub_4311B0() {
 
 func sub_4312B0() {
 	legacy.StopPlaybackAudioVoices_431290()
-	legacy.Dialogs.Sub_44D8F0()
+	legacy.Dialogs.ClearDialogRequest_44D8F0()
 	legacy.QueueMusicStop_43D990()
 }
 

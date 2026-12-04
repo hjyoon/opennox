@@ -75,7 +75,7 @@ func resetShopStock() {
 
 func Sub_478F80() {
 	resetShopStock()
-	Dialogs.Sub_44D8F0()
+	Dialogs.ClearDialogRequest_44D8F0()
 	destroyClientWindow(shopWindow)
 	shopWindow, shopSlider = nil, nil
 	clientUIWords.shop_active, clientUIWords.shop_mode = 0, 1
@@ -164,7 +164,7 @@ func Sub_479280() {
 	inventoryStateReset467680()
 	clientUIWords.shop_active, clientUIWords.shop_mode = 0, 0
 	resetShopStock()
-	Dialogs.Sub_44D8F0()
+	Dialogs.ClearDialogRequest_44D8F0()
 	shopWindow.Hide()
 	shopWindow.SetEnabled(false)
 	Sub_467C10()

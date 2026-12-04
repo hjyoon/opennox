@@ -49,37 +49,37 @@ func TestDialogServerKeepsAudioDisabled(t *testing.T) {
 	checkInactive := func(t *testing.T, wantInitialized bool) {
 		t.Helper()
 		if d.IsInitialized() != wantInitialized || enabled != 0 || driver != 0 || d.State() != 0 ||
-			d.FileToRead() != "" || d.CurrentPlayingFile() != "" || d.GetStream() != 0 || d.Sub_44D930() {
+			d.RequestedFile() != "" || d.CurrentPlayingFile() != "" || d.GetStream() != 0 || d.DialogAudioActive_44D930() {
 			t.Fatalf("server dialog queued audio (initialized=%t, want %t): %#v", d.IsInitialized(), wantInitialized, d)
 		}
 	}
 	t.Run("before-initialization", func(t *testing.T) { checkInactive(t, false) })
 	t.Run("initialize", func(t *testing.T) {
-		if result := d.Nox_xxx_WorkerHurt_44D810(); result != 1 {
+		if result := d.InitDialogAudio_44D810(); result != 1 {
 			t.Fatalf("initialization = %d, want 1", result)
 		}
 		checkInactive(t, true)
 	})
 	t.Run("initialize-again", func(t *testing.T) {
-		if result := d.Nox_xxx_WorkerHurt_44D810(); result != 1 {
+		if result := d.InitDialogAudio_44D810(); result != 1 {
 			t.Fatalf("reinitialization = %d, want 1", result)
 		}
 		checkInactive(t, true)
 	})
 	t.Run("play-request", func(t *testing.T) {
-		if result := d.PlayFile("empty", 100); result != 1 {
+		if result := d.QueueDialogFile_44D900("empty", 100); result != 1 {
 			t.Fatalf("play request = %d, want 1", result)
 		}
 		checkInactive(t, true)
 	})
 	t.Run("updates", func(t *testing.T) {
 		for i := 0; i < 3; i++ {
-			d.Sub_44D3A0()
+			d.UpdateDialogAudio_44D3A0()
 			checkInactive(t, true)
 		}
 	})
 	t.Run("shutdown", func(t *testing.T) {
-		d.Sub_44D8C0()
+		d.ShutdownDialogAudio_44D8C0()
 		checkInactive(t, false)
 	})
 	if driverCalls != 1 || len(resetWrites) != 1 || resetWrites[0] != 0 {

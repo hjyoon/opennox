@@ -7,7 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var dialogAudioDriverWord, _ = alloc.New(uint32(0))
+var dialogAudioDriverMirror_69F408, _ = alloc.New(uint32(0))
 
 var (
 	// The original executable stored Miles driver handles in 32-bit globals.
@@ -16,7 +16,7 @@ var (
 	// values in Go and expose a fixed-width availability word to legacy callers.
 	musicAudioDriver           ail.Driver
 	musicAudioDriverLegacyWord uint32
-	dialogAudioDriver          ail.Driver
+	dialogAudioDriver_69F408   ail.Driver
 )
 
 func audioDriverLegacyMirror(drv ail.Driver) uint32 {
@@ -36,17 +36,17 @@ func setMusicAudioDriver(drv ail.Driver) {
 	musicAudioDriverLegacyWord = audioDriverLegacyMirror(drv)
 }
 
-func setDialogAudioDriver(drv ail.Driver) {
-	dialogAudioDriver = drv
-	*dialogAudioDriverWord = audioDriverLegacyMirror(drv)
+func setDialogAudioDriver_69F408(drv ail.Driver) {
+	dialogAudioDriver_69F408 = drv
+	*dialogAudioDriverMirror_69F408 = audioDriverLegacyMirror(drv)
 }
 
 func musicAudioDriverLegacyMirror() uint32 {
 	return musicAudioDriverLegacyWord
 }
 
-func dialogAudioDriverLegacyMirror() uint32 {
-	return uint32(*dialogAudioDriverWord)
+func dialogAudioDriverLegacyMirror_69F408() uint32 {
+	return uint32(*dialogAudioDriverMirror_69F408)
 }
 
 func MusicDriver_69BA8C() ail.Driver {

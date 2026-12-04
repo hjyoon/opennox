@@ -13,289 +13,289 @@ import (
 
 func NewDialog(
 	dir string,
-	isEnabled *uint32, state *uint32, someFlag *uint32, isFallbackMode *uint32, isInitialized *uint32, audioDriver *ail.Driver,
-	dword830860 *uint32,
+	enabled_5A4FE0 *uint32, playbackPhase_69F324 *uint32, musicPauseHeld_69F400 *uint32, usingCDInstallPath_5A4FE8 *uint32, initialized_69F3F8 *uint32, audioDriver_69F408 *ail.Driver,
+	playingVolume_69F320 *uint32,
 	getStrings func() *strman.StringManager,
-	timers1 *timer.TimerGroup, timers2 *timer.TimerGroup,
-	timers3 *timer.TimerGroup, timers4 *timer.TimerGroup,
-	fallbackDir func() string,
+	fadeTimers_69F330 *timer.TimerGroup, volumeTimers_69F398 *timer.TimerGroup,
+	masterVolumeTimers_59ACE8 *timer.TimerGroup, volumeControlTimers_5A4FE4 *timer.TimerGroup,
+	cdInstallDir func() string,
 
-	getDigitalAudioDriver func() ail.Driver, // get audio device
+	getDigitalAudioDriver func() ail.Driver, // Shared Miles digital audio driver.
 	pushMusicPause func(),
 	popMusicPause func(),
 	musicStreamActive func() bool,
 
-	set_dword_5d4594_831080 func(uint32),
+	setInitWord_69F3FC func(uint32),
 	musicUsingCDInstallPath func() uint32,
 ) *Dialog {
 	return &Dialog{
-		dir:            dir,
-		isEnabled:      isEnabled,
-		state:          state,
-		someFlag:       someFlag,
-		isFallbackMode: isFallbackMode,
-		isInitialized:  isInitialized,
-		audioDriver:    audioDriver,
-		getStrings:     getStrings,
-		timers1:        timers1,
-		timers2:        timers2,
-		timers3:        timers3,
-		timers4:        timers4,
-		fallbackDir:    fallbackDir,
-		dword830860:    dword830860,
+		dir:                        dir,
+		enabled_5A4FE0:             enabled_5A4FE0,
+		playbackPhase_69F324:       playbackPhase_69F324,
+		musicPauseHeld_69F400:      musicPauseHeld_69F400,
+		usingCDInstallPath_5A4FE8:  usingCDInstallPath_5A4FE8,
+		initialized_69F3F8:         initialized_69F3F8,
+		audioDriver_69F408:         audioDriver_69F408,
+		getStrings:                 getStrings,
+		fadeTimers_69F330:          fadeTimers_69F330,
+		volumeTimers_69F398:        volumeTimers_69F398,
+		masterVolumeTimers_59ACE8:  masterVolumeTimers_59ACE8,
+		volumeControlTimers_5A4FE4: volumeControlTimers_5A4FE4,
+		cdInstallDir:               cdInstallDir,
+		playingVolume_69F320:       playingVolume_69F320,
 
-		newDriver:         getDigitalAudioDriver,
-		pushMusicPause:    pushMusicPause,
-		popMusicPause:     popMusicPause,
-		musicStreamActive: musicStreamActive,
+		getDigitalAudioDriver: getDigitalAudioDriver,
+		pushMusicPause:        pushMusicPause,
+		popMusicPause:         popMusicPause,
+		musicStreamActive:     musicStreamActive,
 
-		set_dword_5d4594_831080: set_dword_5d4594_831080,
+		setInitWord_69F3FC:      setInitWord_69F3FC,
 		musicUsingCDInstallPath: musicUsingCDInstallPath,
 	}
 }
 
 type Dialog struct {
-	dir                string
-	isEnabled          *uint32           // dword_587000_122848 - Whether dialog component is enabled.
-	volume             uint32            // dword_5d4594_830868 - stores volume level of dialog at 0-100 range
-	fileToRead         string            // dword_5d4594_830872
-	currentPlayingFile string            // dword_5d4594_830972
-	currentStream      ail.Stream        // dword_5d4594_831088 - Stores a dialog stream currently playing
-	state              *uint32           // dword_5d4594_830864 - Internal state of dialog component
-	someFlag           *uint32           // dword_5d4594_831084 - Internal state being toggled when loading failed?
-	isFallbackMode     *uint32           // dword_587000_122856 - Initially true, becomes false after first dialog read success
-	isInitialized      *uint32           // dword_5d4594_831076
-	audioDriver        *ail.Driver       // dword_5d4594_831092
-	timers1            *timer.TimerGroup // 5d4594_830876
-	timers2            *timer.TimerGroup // 5d4594_830980
-	timers3            *timer.TimerGroup // 587000_81128
-	timers4            *timer.TimerGroup // 587000_122852
-	getStrings         func() *strman.StringManager
-	fallbackDir        func() string // fallback audio file name provider
-	dword830860        *uint32
+	dir                        string
+	enabled_5A4FE0             *uint32
+	requestedVolume_69F328     uint32
+	requestedFile_69F32C       string
+	playingFile_69F390         string
+	stream_69F404              ail.Stream
+	playbackPhase_69F324       *uint32
+	musicPauseHeld_69F400      *uint32
+	usingCDInstallPath_5A4FE8  *uint32
+	initialized_69F3F8         *uint32
+	audioDriver_69F408         *ail.Driver
+	fadeTimers_69F330          *timer.TimerGroup
+	volumeTimers_69F398        *timer.TimerGroup
+	masterVolumeTimers_59ACE8  *timer.TimerGroup
+	volumeControlTimers_5A4FE4 *timer.TimerGroup
+	getStrings                 func() *strman.StringManager
+	cdInstallDir               func() string // Original CD install directory provider.
+	playingVolume_69F320       *uint32
 
-	newDriver         func() ail.Driver // get audio device
-	pushMusicPause    func()
-	popMusicPause     func()
-	musicStreamActive func() bool
+	getDigitalAudioDriver func() ail.Driver // Shared Miles digital audio driver.
+	pushMusicPause        func()
+	popMusicPause         func()
+	musicStreamActive     func() bool
 
-	set_dword_5d4594_831080 func(uint32)
+	setInitWord_69F3FC      func(uint32) // The original initializes this word to zero at 0044D87D.
 	musicUsingCDInstallPath func() uint32
 }
 
 func (d *Dialog) GoString() string {
 	return fmt.Sprintf("Dialog{dir: %v, isEnabled: %v, volume: %v, fileToRead: %v, currentPlayingFile: %v, currentStream: %v, state: %v, someFlag: %v, isFallbackMode: %v, isInitialized: %v, audioDriver: %v}",
-		d.dir, *d.isEnabled, d.volume, d.fileToRead, d.currentPlayingFile, d.currentStream, *d.state, *d.someFlag, *d.isFallbackMode, *d.isInitialized, *d.audioDriver)
+		d.dir, *d.enabled_5A4FE0, d.requestedVolume_69F328, d.requestedFile_69F32C, d.playingFile_69F390, d.stream_69F404, *d.playbackPhase_69F324, *d.musicPauseHeld_69F400, *d.usingCDInstallPath_5A4FE8, *d.initialized_69F3F8, *d.audioDriver_69F408)
 }
 
 func (d *Dialog) IsInitialized() bool {
-	return *d.isInitialized != 0
+	return *d.initialized_69F3F8 != 0
 }
 
 func (d *Dialog) State() int {
-	return int(*d.state)
+	return int(*d.playbackPhase_69F324)
 }
 
-func (d *Dialog) FileToRead() string {
-	return d.fileToRead
+func (d *Dialog) RequestedFile() string {
+	return d.requestedFile_69F32C
 }
 
 func (d *Dialog) CurrentPlayingFile() string {
-	return d.currentPlayingFile
+	return d.playingFile_69F390
 }
 
 func (d *Dialog) GetStream() ail.Stream {
-	return d.currentStream
+	return d.stream_69F404
 }
 
-func (d *Dialog) SetStream(v ail.Stream) {
-	d.currentStream = v
+func (d *Dialog) SetStream(stream ail.Stream) {
+	d.stream_69F404 = stream
 }
 
 func (d *Dialog) getDriver() ail.Driver {
-	return *d.audioDriver
+	return *d.audioDriver_69F408
 }
 
 func (d *Dialog) IsFallbackMode() int {
-	return int(*d.isFallbackMode)
+	return int(*d.usingCDInstallPath_5A4FE8)
 }
 
-func (d *Dialog) Sub_44D930() bool {
-	if *d.isEnabled == 0 {
+func (d *Dialog) DialogAudioActive_44D930() bool {
+	if *d.enabled_5A4FE0 == 0 {
 		return false
 	}
-	if d.fileToRead != "" || d.GetStream() != 0 {
+	if d.requestedFile_69F32C != "" || d.GetStream() != 0 {
 		return true
 	}
 	return false
 }
 
-func (d *Dialog) Nox_xxx_WorkerHurt_44D810() int32 {
-	if *d.isInitialized != 0 {
+func (d *Dialog) InitDialogAudio_44D810() int32 {
+	if *d.initialized_69F3F8 != 0 {
 		return 1
 	}
-	*d.audioDriver = d.newDriver()
-	if *d.audioDriver != 0 {
-		*d.isEnabled = 1
+	*d.audioDriver_69F408 = d.getDigitalAudioDriver()
+	if *d.audioDriver_69F408 != 0 {
+		*d.enabled_5A4FE0 = 1
 	} else {
-		*d.isEnabled = 0
+		*d.enabled_5A4FE0 = 0
 	}
-	d.timers1.Init()
-	d.timers1.Timers[0].SetParams(uint32(0x1F4), uint32(0x4000))
-	*d.state = 0
-	d.currentPlayingFile = ""
-	d.fileToRead = ""
-	d.set_dword_5d4594_831080(0)
-	*d.someFlag = 0
-	*d.isInitialized = 1
+	d.fadeTimers_69F330.Init()
+	d.fadeTimers_69F330.Timers[0].SetParams(uint32(0x1F4), uint32(0x4000))
+	*d.playbackPhase_69F324 = 0
+	d.playingFile_69F390 = ""
+	d.requestedFile_69F32C = ""
+	d.setInitWord_69F3FC(0)
+	*d.musicPauseHeld_69F400 = 0
+	*d.initialized_69F3F8 = 1
 
 	v, ok := d.getStrings().GetVariantInFile("Con03B.scr:WorkerHurt", "C:\\NoxPost\\src\\client\\Audio\\AudDiag.c")
 	if ok && v.Str2 != "" {
-		d.PlayFile(v.Str2, 0)
+		d.QueueDialogFile_44D900(v.Str2, 0)
 	}
 	return 1
 }
 
-func (d *Dialog) Sub_44D8F0() {
-	d.fileToRead = ""
-	d.currentPlayingFile = ""
+func (d *Dialog) ClearDialogRequest_44D8F0() {
+	d.requestedFile_69F32C = ""
+	d.playingFile_69F390 = ""
 }
 
-func (d *Dialog) Sub_44D5C0(s ail.Stream, a2 int) {
-	if s != 0 {
-		v2 := (d.timers3.Timers[0].Current >> 16) *
-			((d.timers1.Timers[0].Current >> 16) *
-				((d.timers2.Timers[0].Current >> 16) *
-					uint32(a2) /
+func (d *Dialog) ApplyDialogVolume_44D5C0(stream ail.Stream, dialogVolume int) {
+	if stream != 0 {
+		outputVolume := (d.masterVolumeTimers_59ACE8.Timers[0].Current >> 16) *
+			((d.fadeTimers_69F330.Timers[0].Current >> 16) *
+				((d.volumeTimers_69F398.Timers[0].Current >> 16) *
+					uint32(dialogVolume) /
 					0x4000) /
 				0x4000) /
 			0x4000
-		d.timers1.Timers[0].Flags &= 0xFFFFFFFD
-		d.timers4.Timers[0].Flags &= 0xFFFFFFFD
-		s.SetVolume(int(127 * v2 / 100))
+		d.fadeTimers_69F330.Timers[0].Flags &= 0xFFFFFFFD
+		d.volumeControlTimers_5A4FE4.Timers[0].Flags &= 0xFFFFFFFD
+		stream.SetVolume(int(127 * outputVolume / 100))
 	}
 }
 
-func (d *Dialog) Sub_44D3A0() {
-	if *d.isInitialized == 0 {
+func (d *Dialog) UpdateDialogAudio_44D3A0() {
+	if *d.initialized_69F3F8 == 0 {
 		return
 	}
-	audioStream2 := d.GetStream()
-	switch *d.state {
+	previousStream := d.GetStream()
+	switch *d.playbackPhase_69F324 {
 	case 0:
-		if d.fileToRead != "" && *d.isEnabled != 0 {
-			if !d.playFile(d.fileToRead) {
-				d.fileToRead = ""
-			} else if *d.isFallbackMode == 0 || d.musicUsingCDInstallPath() == 0 || *d.someFlag != 0 {
-				*d.state = 2
+		if d.requestedFile_69F32C != "" && *d.enabled_5A4FE0 != 0 {
+			if !d.openDialogStream_44D660(d.requestedFile_69F32C) {
+				d.requestedFile_69F32C = ""
+			} else if *d.usingCDInstallPath_5A4FE8 == 0 || d.musicUsingCDInstallPath() == 0 || *d.musicPauseHeld_69F400 != 0 {
+				*d.playbackPhase_69F324 = 2
 			} else {
-				*d.someFlag = 1
+				*d.musicPauseHeld_69F400 = 1
 				d.pushMusicPause()
-				*d.state = 1
+				*d.playbackPhase_69F324 = 1
 			}
-		} else if *d.someFlag != 0 {
+		} else if *d.musicPauseHeld_69F400 != 0 {
 			d.popMusicPause()
-			*d.someFlag = 0
+			*d.musicPauseHeld_69F400 = 0
 		}
 	case 1:
 		if d.musicStreamActive() == false {
-			*d.state = 2
+			*d.playbackPhase_69F324 = 2
 		}
 	case 2:
-		d.timers1.Timers[0].SetRaw(0x4000)
-		if d.sub_44D7E0(int(d.volume)) == 0 {
-			*d.state = 0
-			d.fileToRead = ""
+		d.fadeTimers_69F330.Timers[0].SetRaw(0x4000)
+		if d.startDialogStream_44D7E0(int(d.requestedVolume_69F328)) == 0 {
+			*d.playbackPhase_69F324 = 0
+			d.requestedFile_69F32C = ""
 		} else {
-			*d.state = 3
-			d.currentPlayingFile = d.fileToRead
-			*d.dword830860 = d.volume
+			*d.playbackPhase_69F324 = 3
+			d.playingFile_69F390 = d.requestedFile_69F32C
+			*d.playingVolume_69F320 = d.requestedVolume_69F328
 		}
 	case 3:
-		if *d.isEnabled == 0 || d.currentPlayingFile == "" || d.fileToRead != d.currentPlayingFile || d.GetStream() == 0 || d.GetStream().Status() == 2 {
-			*d.state = 4
-			d.timers1.Timers[0].SetInterp(uint32(0))
+		if *d.enabled_5A4FE0 == 0 || d.playingFile_69F390 == "" || d.requestedFile_69F32C != d.playingFile_69F390 || d.GetStream() == 0 || d.GetStream().Status() == 2 {
+			*d.playbackPhase_69F324 = 4
+			d.fadeTimers_69F330.Timers[0].SetInterp(uint32(0))
 		}
 	case 4:
-		if audioStream2 == 0 || audioStream2.Status() == 2 || (d.timers1.Timers[0].Current&0xFFFF0000) == 0 {
-			d.sub_44D640()
-			*d.state = 0
-			if *d.someFlag != 0 {
+		if previousStream == 0 || previousStream.Status() == 2 || (d.fadeTimers_69F330.Timers[0].Current&0xFFFF0000) == 0 {
+			d.closeDialogStream_44D640()
+			*d.playbackPhase_69F324 = 0
+			if *d.musicPauseHeld_69F400 != 0 {
 				d.popMusicPause()
-				*d.someFlag = 0
+				*d.musicPauseHeld_69F400 = 0
 			}
-			if d.currentPlayingFile == d.fileToRead {
-				d.fileToRead = ""
+			if d.playingFile_69F390 == d.requestedFile_69F32C {
+				d.requestedFile_69F32C = ""
 			}
 		}
 	}
-	d.timers2.Update()
-	d.timers1.Update()
-	if audioStream2 != 0 && (d.timers3.Timers[0].Flags&2 != 0 || d.timers1.Timers[0].Flags&2 != 0 || d.timers2.Timers[0].Flags&2 != 0) {
-		d.Sub_44D5C0(audioStream2, int(*d.dword830860))
+	d.volumeTimers_69F398.Update()
+	d.fadeTimers_69F330.Update()
+	if previousStream != 0 && (d.masterVolumeTimers_59ACE8.Timers[0].Flags&2 != 0 || d.fadeTimers_69F330.Timers[0].Flags&2 != 0 || d.volumeTimers_69F398.Timers[0].Flags&2 != 0) {
+		d.ApplyDialogVolume_44D5C0(previousStream, int(*d.playingVolume_69F320))
 	}
 }
 
-func (d *Dialog) Sub_44D8C0() {
-	if *d.isInitialized != 0 {
-		d.Sub_44D8F0()
-		d.sub_44D640()
-		d.Sub_44D3A0()
-		*d.isInitialized = 0
+func (d *Dialog) ShutdownDialogAudio_44D8C0() {
+	if *d.initialized_69F3F8 != 0 {
+		d.ClearDialogRequest_44D8F0()
+		d.closeDialogStream_44D640()
+		d.UpdateDialogAudio_44D3A0()
+		*d.initialized_69F3F8 = 0
 	}
 }
 
-func (d *Dialog) sub_44D640() {
-	if s := d.GetStream(); s != 0 {
-		s.Close()
+func (d *Dialog) closeDialogStream_44D640() {
+	if stream := d.GetStream(); stream != 0 {
+		stream.Close()
 		d.SetStream(0)
 	}
 }
 
-func (d *Dialog) playFile(name string) bool {
-	d.sub_44D640()
-	*d.isFallbackMode = 0
-	path := filepath.Join(d.dir, name)
+func (d *Dialog) openDialogStream_44D660(file string) bool {
+	d.closeDialogStream_44D640()
+	*d.usingCDInstallPath_5A4FE8 = 0
+	path := filepath.Join(d.dir, file)
 	if !strings.Contains(path, ".") {
 		path += ".wav"
 	}
-	s := d.getDriver().OpenStream(path)
-	d.SetStream(s)
-	if s != 0 {
+	stream := d.getDriver().OpenStream(path)
+	d.SetStream(stream)
+	if stream != 0 {
 		return true
 	}
-	if d.fallbackDir == nil {
+	if d.cdInstallDir == nil {
 		return true
 	}
-	fdir := d.fallbackDir()
-	if fdir == "" {
+	cdInstallPath := d.cdInstallDir()
+	if cdInstallPath == "" {
 		return true
 	}
-	*d.isFallbackMode = 1
-	path2 := filepath.Join(fdir, path)
-	s = d.getDriver().OpenStream(path2)
-	d.SetStream(s)
-	return s != 0
+	*d.usingCDInstallPath_5A4FE8 = 1
+	cdPath := filepath.Join(cdInstallPath, path)
+	stream = d.getDriver().OpenStream(cdPath)
+	d.SetStream(stream)
+	return stream != 0
 }
 
-func (d *Dialog) PlayFile(file string, vol int) int {
-	if *d.isEnabled == 0 || file == "" {
+func (d *Dialog) QueueDialogFile_44D900(file string, volume int) int {
+	if *d.enabled_5A4FE0 == 0 || file == "" {
 		return 1
 	}
-	if vol > 100 {
-		vol = 100
+	if volume > 100 {
+		volume = 100
 	}
-	d.fileToRead = file
-	d.volume = uint32(vol)
+	d.requestedFile_69F32C = file
+	d.requestedVolume_69F328 = uint32(volume)
 	return 1
 }
 
-func (d *Dialog) sub_44D7E0(a1 int) int {
-	s := d.GetStream()
-	if s == 0 {
+func (d *Dialog) startDialogStream_44D7E0(volume int) int {
+	stream := d.GetStream()
+	if stream == 0 {
 		return 0
 	}
-	d.Sub_44D5C0(s, a1)
-	s.Start()
+	d.ApplyDialogVolume_44D5C0(stream, volume)
+	stream.Start()
 	return 1
 }

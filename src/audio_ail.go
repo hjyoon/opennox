@@ -267,9 +267,9 @@ func nox_audio_initall(a3 int) int {
 	}
 	(*timer.TimerGroup)(memmap.PtrOff(0x5D4594, 805884)).Init()
 	(*timer.TimerGroup)(legacy.MusicVolumeTimers_59DBEC()).Init()
-	(*timer.TimerGroup)(legacy.Get_dword_587000_122852()).Init()
+	(*timer.TimerGroup)(legacy.DialogVolumeTimers_5A4FE4()).Init()
 	(*timer.TimerGroup)(legacy.Get_dword_587000_127004()).Init()
-	legacy.Dialogs.Nox_xxx_WorkerHurt_44D810()
+	legacy.Dialogs.InitDialogAudio_44D810()
 	legacy.MusicModule.InitPlayback_43D8E0()
 	v1 := configGetVolume(VolumeMusic)
 	if v1 == 0 {
@@ -278,9 +278,9 @@ func nox_audio_initall(a3 int) int {
 	(*timer.Timer)(legacy.MusicVolumeTimers_59DBEC()).SetRaw(uint32(v1))
 	v2 := configGetVolume(VolumeDialog)
 	if v2 == 0 {
-		legacy.Sub_44D960()
+		legacy.DisableDialogAudio_44D960()
 	}
-	(*timer.Timer)(legacy.Get_dword_587000_122852()).SetRaw(uint32(v2))
+	(*timer.Timer)(legacy.DialogVolumeTimers_5A4FE4()).SetRaw(uint32(v2))
 	v3 := configGetVolume(VolumeFX)
 	if v3 == 0 {
 		legacy.Sub_453050()

@@ -88,7 +88,7 @@ func npcDialogWindowProc(_ *gui.Window, event gui.WindowEvent) gui.WindowEventRe
 
 func drawNPCDialogDone(win *gui.Window, draw *gui.WindowData) int {
 	frame := byte(GetClient().GetInputSeq())
-	if !Dialogs.Sub_44D930() && frame&0x7f < 30 && frame&8 != 0 {
+	if !Dialogs.DialogAudioActive_44D930() && frame&0x7f < 30 && frame&8 != 0 {
 		origin, size := win.GlobalPos(), win.Size()
 		drawGlowRect(int32(origin.X), int32(origin.Y), int32(size.X), int32(size.Y)-2, memmap.Int32(0x5D4594, 1107052), 4)
 	}
@@ -118,7 +118,7 @@ func npcDialogRuntime479B00() gui.NPCDialogRuntime479B00 {
 			// Use the same native pointer slot as guiOpenNPCDialogRaw. The
 			// packed PE32 DWORD is neither this slot nor a host-width pointer.
 			file := (*byte)(*memmap.PtrPtr(0x5D4594, 1115312))
-			Dialogs.PlayFile(alloc.GoString(file), 100)
+			Dialogs.QueueDialogFile_44D900(alloc.GoString(file), 100)
 		},
 		Answer: npcDialogSendResponse,
 	}

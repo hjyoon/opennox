@@ -134,7 +134,7 @@ func sub_43DBA0() { popScriptMusicScope_43DBA0() }
 func sub_43DC00() { DisableMusic_43DC00() }
 
 //export sub_43DC10
-func sub_43DC10() C.int { return C.int(enableMusicVolume()) }
+func sub_43DC10() C.int { return C.int(enableMusicAudio_43DC10()) }
 
 //export sub_43DC30
 func sub_43DC30() C.int { return C.int(MusicEnabled_43DC30()) }

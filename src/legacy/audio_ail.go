@@ -35,7 +35,7 @@ import (
 //
 //export nox_dialog_audio_driver_word
 func nox_dialog_audio_driver_word() *C.uint32_t {
-	return (*C.uint32_t)(unsafe.Pointer(dialogAudioDriverWord))
+	return (*C.uint32_t)(unsafe.Pointer(dialogAudioDriverMirror_69F408))
 }
 
 //export sub_43E8E0
@@ -140,17 +140,17 @@ func sub_43D6A0() {
 
 //export sub_44D640
 func sub_44D640() {
-	Sub_44D640()
+	CloseDialogStream_44D640()
 }
 
 //export sub_44D7E0
 func sub_44D7E0(a1 C.int) C.int {
-	return C.int(Sub_44D7E0(int(a1)))
+	return C.int(StartDialogStream_44D7E0(int(a1)))
 }
 
 //export sub_44D660
 func sub_44D660(a1 *C.char) C.int {
-	return C.int(bool2int(Sub_44D660(GoString(a1))))
+	return C.int(bool2int(OpenDialogStream_44D660(GoString(a1))))
 }
 
 //export sub_43F060
@@ -224,11 +224,11 @@ func sub_4862E0(a1 unsafe.Pointer, a2 int32) C.int {
 }
 
 //export sub_44D8F0
-func sub_44D8F0() { Dialogs.Sub_44D8F0() }
+func sub_44D8F0() { Dialogs.ClearDialogRequest_44D8F0() }
 
 //export sub_44D5C0
 func sub_44D5C0(a1 C.int, a2 C.int) {
-	Dialogs.Sub_44D5C0(ail.Stream(a1), int(a2))
+	Dialogs.ApplyDialogVolume_44D5C0(ail.Stream(a1), int(a2))
 }
 
 func init() {

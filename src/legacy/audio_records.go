@@ -17,9 +17,9 @@ var (
 	DigitalAudioDriver_43F130 func() ail.Driver
 	Sub_43ED00                func(a1p unsafe.Pointer) int
 	Sub_43D6A0                func()
-	Sub_44D640                func()
-	Sub_44D7E0                func(a1 int) int
-	Sub_44D660                func(a1 string) bool
+	CloseDialogStream_44D640  func()
+	StartDialogStream_44D7E0  func(a1 int) int
+	OpenDialogStream_44D660   func(a1 string) bool
 	Sub_43F060                func(a1p unsafe.Pointer) int
 	Sub_43EC30                func(a1 unsafe.Pointer) int
 	Sub_43ECB0                func(a1 unsafe.Pointer) int
@@ -159,13 +159,13 @@ func Sub_486640(a1 unsafe.Pointer, a2 int) int {
 
 var audioPointers, _ = alloc.New(struct {
 	audioGlobal               unsafe.Pointer
-	dialogTimer               unsafe.Pointer
+	dialogVolumeTimers_5A4FE4 unsafe.Pointer
 	masterVolumeTimers_59ACE8 unsafe.Pointer
 	playbackContext_6991F4    unsafe.Pointer
 }{})
 
-func Get_dword_587000_122852() unsafe.Pointer {
-	return audioPointers.dialogTimer
+func DialogVolumeTimers_5A4FE4() unsafe.Pointer {
+	return audioPointers.dialogVolumeTimers_5A4FE4
 }
 
 func Get_dword_587000_155144() unsafe.Pointer {

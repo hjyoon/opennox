@@ -9,10 +9,10 @@ import (
 
 func TestAudioDriverSlotsPreserveNativeWidth(t *testing.T) {
 	oldMusic := musicAudioDriver
-	oldDialog := dialogAudioDriver
+	oldDialog := dialogAudioDriver_69F408
 	t.Cleanup(func() {
 		setMusicAudioDriver(oldMusic)
-		setDialogAudioDriver(oldDialog)
+		setDialogAudioDriver_69F408(oldDialog)
 	})
 
 	// Keep the source value nonconstant so this test also compiles on 32-bit
@@ -21,12 +21,12 @@ func TestAudioDriverSlotsPreserveNativeWidth(t *testing.T) {
 	raw := uint64(0x6c94902d800006)
 	drv := ail.Driver(uintptr(raw))
 	setMusicAudioDriver(drv)
-	setDialogAudioDriver(drv)
+	setDialogAudioDriver_69F408(drv)
 
 	if got := MusicDriver_69BA8C(); got != drv {
 		t.Fatalf("music driver = %#x, want %#x", got, drv)
 	}
-	if got := dialogAudioDriver; got != drv {
+	if got := dialogAudioDriver_69F408; got != drv {
 		t.Fatalf("dialog driver = %#x, want %#x", got, drv)
 	}
 
@@ -37,16 +37,16 @@ func TestAudioDriverSlotsPreserveNativeWidth(t *testing.T) {
 	if got := musicAudioDriverLegacyMirror(); got != wantMirror {
 		t.Fatalf("music C mirror = %#x, want %#x", got, wantMirror)
 	}
-	if got := dialogAudioDriverLegacyMirror(); got != wantMirror {
+	if got := dialogAudioDriverLegacyMirror_69F408(); got != wantMirror {
 		t.Fatalf("dialog C mirror = %#x, want %#x", got, wantMirror)
 	}
 
 	setMusicAudioDriver(0)
-	setDialogAudioDriver(0)
+	setDialogAudioDriver_69F408(0)
 	if got := musicAudioDriverLegacyMirror(); got != 0 {
 		t.Fatalf("disabled music C mirror = %#x, want 0", got)
 	}
-	if got := dialogAudioDriverLegacyMirror(); got != 0 {
+	if got := dialogAudioDriverLegacyMirror_69F408(); got != 0 {
 		t.Fatalf("disabled dialog C mirror = %#x, want 0", got)
 	}
 }

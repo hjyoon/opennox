@@ -172,7 +172,7 @@ func startBriefingDialog() int32 {
 	result := int32(legacyWords.dword_5d4594_831224)
 	*memmap.PtrUint32(0x5D4594, 831248) = 1
 	if result != 0 {
-		result = int32(Dialogs.PlayFile(alloc.GoString(briefingStorage.dialogPath), 100))
+		result = int32(Dialogs.QueueDialogFile_44D900(alloc.GoString(briefingStorage.dialogPath), 100))
 		briefingStorage.readyForDialogEnd = 1
 	}
 	return result
@@ -224,7 +224,7 @@ func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
 	}
 	applyCurrentDrawClip(0, 0, int32(Nox_getBackbufWidth()), int32(Nox_getBackbufHeight()))
 	if int64(*pos) <= int64(memmap.Int32(0x5D4594, 831280)) && briefingStorage.readyForDialogEnd == 1 &&
-		!Dialogs.Sub_44D930() && uint64(uint32(PlatformTicks()))-memmap.Uint64(0x5D4594, 831292) > uint64(int32(Nox_client_getBriefDuration())) &&
+		!Dialogs.DialogAudioActive_44D930() && uint64(uint32(PlatformTicks()))-memmap.Uint64(0x5D4594, 831292) > uint64(int32(Nox_client_getBriefDuration())) &&
 		(memmap.Uint32(0x5D4594, 832488) == 1 || flags&5 == 0) {
 		if flags&2 != 0 && legacyAddressableWords.dword_5d4594_832480 != 0 {
 			g2qSound(582, 100)

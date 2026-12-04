@@ -31,8 +31,8 @@ func (c *Client) DrawGeneral(a1 bool) error {
 	}
 	legacy.StopPlaybackAudioVoices_431290()
 	legacy.MusicModule.PushMusicPause_43DBD0()
-	legacy.Dialogs.Sub_44D8F0()
-	for legacy.MusicModule.MusicStreamActive_43DC40() || legacy.Dialogs.Sub_44D930() {
+	legacy.Dialogs.ClearDialogRequest_44D8F0()
+	for legacy.MusicModule.MusicStreamActive_43DC40() || legacy.Dialogs.DialogAudioActive_44D930() {
 		c.sub4312C0()
 	}
 	v12 := sub_48B3E0(false)

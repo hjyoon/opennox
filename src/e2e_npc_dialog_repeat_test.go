@@ -114,7 +114,7 @@ func TestE2ENPCDialogRepeatObserverDoesNotSupplyResults(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			forbidden := map[string]bool{"PlayFile": true, "SetStream": true, "Start": true, "Close": true, "Sub_44D8F0": true, "Sub_44D3A0": true, "SetRaw": true, "SetInterp": true, "SetText": true, "SetHidden": true, "Func94": true, "NPCDialogProc479B00": true, "AddToMsgListCli": true, "ResetByInd": true}
+			forbidden := map[string]bool{"PlayFile": true, "SetStream": true, "Start": true, "Close": true, "ClearDialogRequest_44D8F0": true, "UpdateDialogAudio_44D3A0": true, "SetRaw": true, "SetInterp": true, "SetText": true, "SetHidden": true, "Func94": true, "NPCDialogProc479B00": true, "AddToMsgListCli": true, "ResetByInd": true}
 			ast.Inspect(file, func(n ast.Node) bool {
 				switch n := n.(type) {
 				case *ast.AssignStmt:

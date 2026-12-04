@@ -92,15 +92,15 @@ func TestOptionsDialogCycle4AA650NativePointerSlots(t *testing.T) {
 	wantDialogs := []string{"dialog-zero", "dialog-one", "dialog-two"}
 	counter := memmap.PtrUint32(0x5D4594, 1309744)
 	*counter = 2
-	Dialogs.PlayFile("already-busy", 100)
+	Dialogs.QueueDialogFile_44D900("already-busy", 100)
 	optionsDialogCycleNative4AA650()
 	if *counter != 2 {
 		t.Fatalf("busy dialog changed counter to %d, want 2", *counter)
 	}
-	if got := Dialogs.FileToRead(); got != "already-busy" {
+	if got := Dialogs.RequestedFile(); got != "already-busy" {
 		t.Fatalf("busy dialog file = %q, want unchanged", got)
 	}
-	Dialogs.Sub_44D8F0()
+	Dialogs.ClearDialogRequest_44D8F0()
 
 	*counter = 0
 	for i, wantKey := range wantKeys {
@@ -119,10 +119,10 @@ func TestOptionsDialogCycle4AA650NativePointerSlots(t *testing.T) {
 		if want := uint32((i + 1) % len(wantKeys)); *counter != want {
 			t.Fatalf("dialog counter after call %d = %d, want %d", i, *counter, want)
 		}
-		if got := Dialogs.FileToRead(); got != wantDialogs[i] {
+		if got := Dialogs.RequestedFile(); got != wantDialogs[i] {
 			t.Fatalf("dialog file after call %d = %q, want %q", i, got, wantDialogs[i])
 		}
-		Dialogs.Sub_44D8F0()
+		Dialogs.ClearDialogRequest_44D8F0()
 	}
 
 	*counter = 0
@@ -139,10 +139,10 @@ func TestOptionsDialogCycle4AA650NativePointerSlots(t *testing.T) {
 	if got := int32(*counter); got != -1 {
 		t.Fatalf("counter after callback mutation = %d, want signed -4 %% 3 remainder -1", got)
 	}
-	if got := Dialogs.FileToRead(); got != wantDialogs[0] {
+	if got := Dialogs.RequestedFile(); got != wantDialogs[0] {
 		t.Fatalf("dialog after callback counter mutation = %q, want %q", got, wantDialogs[0])
 	}
-	Dialogs.Sub_44D8F0()
+	Dialogs.ClearDialogRequest_44D8F0()
 
 	if got := memmap.Slice(tableBase, tableOff)[:len(wantPacked)]; unsafe.Sizeof(uintptr(0)) > 4 && !bytes.Equal(got, wantPacked) {
 		t.Fatalf("native dialog lookups changed packed PE32 table: got %x, want %x", got, wantPacked)

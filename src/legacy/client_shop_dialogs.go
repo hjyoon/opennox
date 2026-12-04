@@ -143,7 +143,7 @@ func openClientShop(name *uint16, intro string, typeID int32) int32 {
 	}
 	loadShopPortrait(typeID)
 	if file := shopDialogText.file; file != nil {
-		Dialogs.PlayFile(alloc.GoString(file), 100)
+		Dialogs.QueueDialogFile_44D900(alloc.GoString(file), 100)
 	}
 	clientItemStorageNative.shopScroll = 0
 	return int32(ownedServerWindowEvent(shopSlider, 16394, uintptr(shopScrollLimit), 0))

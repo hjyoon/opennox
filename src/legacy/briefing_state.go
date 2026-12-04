@@ -9,22 +9,22 @@ import (
 )
 
 type briefingStateNative struct {
-	outer, panel                                   *gui.Window
-	previewFont                                    unsafe.Pointer
-	dialogPath                                     *byte
-	mode, readyForDialogEnd, active, dialogEnabled uint32
-	textSlot                                       uintptr
+	outer, panel                                          *gui.Window
+	previewFont                                           unsafe.Pointer
+	dialogPath                                            *byte
+	mode, readyForDialogEnd, active, dialogEnabled_5A4FE0 uint32
+	textSlot                                              uintptr
 }
 
 var briefingStorage = func() *briefingStateNative {
 	state, _ := alloc.New(briefingStateNative{})
-	state.dialogEnabled = 1
+	state.dialogEnabled_5A4FE0 = 1
 	return state
 }()
 
-func Sub_44D960() { briefingStorage.dialogEnabled = 0 }
+func DisableDialogAudio_44D960() { briefingStorage.dialogEnabled_5A4FE0 = 0 }
 
-func Sub_44D990() int { return int(briefingStorage.dialogEnabled) }
+func DialogAudioEnabled_44D990() int { return int(briefingStorage.dialogEnabled_5A4FE0) }
 
 func Get_dword_5d4594_831236() *gui.Window { return briefingStorage.outer }
 

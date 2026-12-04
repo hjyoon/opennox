@@ -55,7 +55,7 @@ func (f *e2eNPCDialogRepeatFixture479B00) snapshot() error {
 	}
 	f.filePtr = *memmap.PtrPtr(0x5D4594, 1115312)
 	f.file = alloc.GoString((*byte)(f.filePtr))
-	if f.file == "" || legacy.Dialogs.State() != 3 || legacy.Dialogs.CurrentPlayingFile() != f.file || legacy.Dialogs.FileToRead() != f.file || legacy.Dialogs.GetStream() == 0 {
+	if f.file == "" || legacy.Dialogs.State() != 3 || legacy.Dialogs.CurrentPlayingFile() != f.file || legacy.Dialogs.RequestedFile() != f.file || legacy.Dialogs.GetStream() == 0 {
 		return fmt.Errorf("stock opening voice is not playing the dialog filename %q", f.file)
 	}
 	if unsafe.Sizeof(uintptr(0)) > 4 && (uintptr(f.filePtr) <= math.MaxUint32 || uintptr(f.root.C()) <= math.MaxUint32 || uintptr(button.C()) <= math.MaxUint32) {
@@ -93,7 +93,7 @@ func (f *e2eNPCDialogRepeatFixture479B00) surface() error {
 }
 
 func (f *e2eNPCDialogRepeatFixture479B00) ended() bool {
-	return legacy.Dialogs.State() == 0 && legacy.Dialogs.GetStream() == 0 && legacy.Dialogs.FileToRead() == ""
+	return legacy.Dialogs.State() == 0 && legacy.Dialogs.GetStream() == 0 && legacy.Dialogs.RequestedFile() == ""
 }
 
 func (f *e2eNPCDialogRepeatFixture479B00) finish(replay int) {
@@ -132,7 +132,7 @@ func (f *e2eNPCDialogRepeatFixture479B00) mouse() {
 
 func (f *e2eNPCDialogRepeatFixture479B00) playing() bool {
 	stats, err := e2eNPCDialogAudioStats479B00()
-	return err == nil && stats.opened == f.before.opened+1 && stats.queued > f.before.queued && legacy.Dialogs.State() == 3 && legacy.Dialogs.GetStream() != 0 && legacy.Dialogs.GetStream().Status() == 4 && legacy.Dialogs.FileToRead() == f.file && legacy.Dialogs.CurrentPlayingFile() == f.file
+	return err == nil && stats.opened == f.before.opened+1 && stats.queued > f.before.queued && legacy.Dialogs.State() == 3 && legacy.Dialogs.GetStream() != 0 && legacy.Dialogs.GetStream().Status() == 4 && legacy.Dialogs.RequestedFile() == f.file && legacy.Dialogs.CurrentPlayingFile() == f.file
 }
 
 func (f *e2eNPCDialogRepeatFixture479B00) samePlaying(replay int, busy bool) {
@@ -164,7 +164,7 @@ func (sc *e2eScenario) CheckNPCDialogRepeat(count int, name string) {
 	})
 	sc.addWhen(0, name+" stock opening voice", 6000, func() bool {
 		root := legacy.Get_dword_5d4594_1123524()
-		return root != nil && !root.GetFlags().IsHidden() && legacy.Dialogs != nil && legacy.Dialogs.State() == 3 && legacy.Dialogs.GetStream() != 0 && legacy.Dialogs.FileToRead() != ""
+		return root != nil && !root.GetFlags().IsHidden() && legacy.Dialogs != nil && legacy.Dialogs.State() == 3 && legacy.Dialogs.GetStream() != 0 && legacy.Dialogs.RequestedFile() != ""
 	}, func() {
 		if err := f.snapshot(); err != nil {
 			e2eError(err)

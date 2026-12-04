@@ -7,55 +7,56 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func nox_xxx_gLoadImg(name string) *noxrender.Image {
+func loadNamedImage_42F970(name string) *noxrender.Image {
 	if name == "" {
 		return nil
 	}
-	for _, p := range nox_images_arr1_787156 {
-		if name == p.Name() {
-			ind := p.Field24int()
-			if ind == -1 {
-				if p.Field_25_0 == -1 {
+	for _, ref := range imageResources_694868 {
+		if name == ref.Name() {
+			imageIndex := ref.ImageIndex()
+			if imageIndex == -1 {
+				if ref.ExternalImageType == -1 {
 					return nil
 				}
-				name2 := p.Name2()
-				return noxClient.r.Bag.LoadExternalImage(byte(p.Field_25_0), name2)
+				return noxClient.r.Bag.LoadExternalImage(byte(ref.ExternalImageType), ref.ExternalName())
 			}
-			return noxClient.r.Bag.ImageByIndex(ind)
+			return noxClient.r.Bag.ImageByIndex(imageIndex)
 		}
 	}
 	return nil
 }
 
-func nox_xxx_gLoadAnim(name string) *legacy.ImageRef {
+func findImageResource_42FA20(name string) *legacy.ImageRef {
 	if name == "" {
 		return nil
 	}
-	for _, p := range nox_images_arr1_787156 {
-		if name == p.Name() {
-			return p
+	for _, ref := range imageResources_694868 {
+		if name == ref.Name() {
+			return ref
 		}
 	}
 	return nil
 }
 
-func nox_video_bagFree_42F4D0() {
-	for _, p := range nox_images_arr1_787156 {
-		if p.Kind() == 2 {
-			anim := p.Field24ptr()
-			alloc.Free(anim.ImagesPtr)
+func freeVideoBag_42F4D0() {
+	for _, ref := range imageResources_694868 {
+		if ref.Kind() == legacy.ImageRefAnimated {
+			anim := ref.Animation()
+			alloc.Free(anim.FrameImages)
 			alloc.FreePtr(anim.C())
 		}
-		alloc.FreePtr(p.C())
+		alloc.FreePtr(ref.C())
 	}
-	nox_images_arr1_787156 = nil
-	sub_47D150()
+	imageResources_694868 = nil
+	freeAuxImageDecodeBuffer_47D150()
 	noxClient.r.Bag.Free()
 }
 
-func sub_47D150() {
-	if p := memmap.PtrPtr(0x5D4594, 1189588); *p != nil {
-		alloc.FreePtr(*p)
-		*p = nil
+func freeAuxImageDecodeBuffer_47D150() {
+	// GAME.EXE 0047A9E2 decodes an auxdir PCX image into the buffer at 006F6C68.
+	const auxImageDecodeBufferOffset_6F6C68 = 1189588
+	if bufferSlot := memmap.PtrPtr(0x5D4594, auxImageDecodeBufferOffset_6F6C68); *bufferSlot != nil {
+		alloc.FreePtr(*bufferSlot)
+		*bufferSlot = nil
 	}
 }

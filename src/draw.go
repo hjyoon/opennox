@@ -330,7 +330,7 @@ func NewNoxRender(cr *noxrender.NoxRender) *NoxRender {
 }
 
 func (c *Client) Nox_video_drawAnimatedImageOrCursorAt(ref *legacy.ImageRef, pos image.Point) {
-	if fr := c.getCursorAnimFrame(ref, 0); fr != nil {
+	if fr := c.currentImageAnimationFrame_4BE640(ref, 0); fr != nil {
 		if c.drawingCursor_973C5C {
 			c.r.drawSoftwareCursor_48B3F0(fr, pos)
 		} else {

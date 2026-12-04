@@ -516,7 +516,7 @@ func makeImageParseFunc(field func(*gui.WindowData, *noxrender.Image)) guiWindow
 		s, _ := gui.ParseNextField(buf)
 		var val *noxrender.Image
 		if s != "NULL" {
-			val = nox_xxx_gLoadImg(s)
+			val = loadNamedImage_42F970(s)
 		}
 		field(draw, val)
 		return true

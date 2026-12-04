@@ -203,7 +203,7 @@ func (f *e2eMutualStatusFixture) beginCast() {
 	f.frame, f.keepFrame, f.active = noxServer.Frame(), noxServer.Frame(), true
 	if f.buff == server.ENCHANT_CONFUSED || f.buff == server.ENCHANT_HELD {
 		ref := legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, 1096456))
-		if ref == nil || ref.Kind() != 2 || len(ref.Field24ptr().Images()) < 2 {
+		if ref == nil || ref.Kind() != legacy.ImageRefAnimated || len(ref.Animation().Images()) < 2 {
 			e2eError(fmt.Errorf("status birdies native animation cache missing"))
 			return
 		}
@@ -360,7 +360,7 @@ func e2eMutualStatusBirdiesPixels(ref *legacy.ImageRef, dr *client.Drawable) (be
 		pos = pos.Add(image.Pt(int(memmap.Int32(0x587000, 149432+off)), int(memmap.Int32(0x587000, 149436+off))))
 	}
 	rect := image.Rect(pos.X, pos.Y, pos.X+128, pos.Y+128).Intersect(live.Rect)
-	for i, handle := range ref.Field24ptr().Images() {
+	for i, handle := range ref.Animation().Images() {
 		black, white := noximage.NewImage16(live.Rect), noximage.NewImage16(live.Rect)
 		for j := range white.Pix {
 			white.Pix[j] = 0xffff

@@ -730,7 +730,7 @@ func (f *e2eSpellUnitMatrixFixture) beginCast() {
 		p.frame, p.active = noxServer.Frame(), true
 		if p.buff == server.ENCHANT_CONFUSED || p.buff == server.ENCHANT_HELD {
 			ref := legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, 1096456))
-			if ref == nil || ref.Kind() != 2 || len(ref.Field24ptr().Images()) < 2 {
+			if ref == nil || ref.Kind() != legacy.ImageRefAnimated || len(ref.Animation().Images()) < 2 {
 				e2eError(fmt.Errorf("spell matrix status animation cache missing"))
 				return
 			}

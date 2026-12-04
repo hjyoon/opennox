@@ -23,8 +23,8 @@ import (
 var (
 	thingsLog                     = log.New("things")
 	noxLoadedThings               *binfile.MemFile
-	nox_images_arr1_787156        []*legacy.ImageRef
-	mapObjectTypeCodes_6896C0     []uint16 // GAME.EXE stores the table length at 006896C4.
+	imageResources_694868         []*legacy.ImageRef // GAME.EXE stores the image table pointer at 00694868.
+	mapObjectTypeCodes_6896C0     []uint16           // GAME.EXE stores the table length at 006896C4.
 	mapObjectTypeCodeCount_6896C8 int
 	dumpSpells                    = os.Getenv("NOX_DUMP_SPELLS") == "true"
 )
@@ -128,7 +128,7 @@ func loadAllBinFileSections(thg *binfile.MemFile, buf []byte) error {
 				return err
 			}
 		case 0x494D4147: // IMAG
-			if err := nox_thing_read_IMAG_415700(thg); err != nil {
+			if err := readImageResourceSection_415700(thg); err != nil {
 				return err
 			}
 			return nil
@@ -137,69 +137,69 @@ func loadAllBinFileSections(thg *binfile.MemFile, buf []byte) error {
 	return nil
 }
 
-func nox_thing_read_IMAG_415700(f *binfile.MemFile) error {
-	cnt := int(f.ReadU32())
-	nox_images_arr1_787156 = make([]*legacy.ImageRef, 0, cnt)
-	for i := 0; i < cnt; i++ {
-		if err := nox_thing_read_IMAG_one_42F660(f); err != nil {
-			return fmt.Errorf("cannot read image %d: %w", i, err)
+func readImageResourceSection_415700(file *binfile.MemFile) error {
+	count := int(file.ReadU32())
+	imageResources_694868 = make([]*legacy.ImageRef, 0, count)
+	for index := 0; index < count; index++ {
+		if err := readImageResource_42F660(file); err != nil {
+			return fmt.Errorf("cannot read image %d: %w", index, err)
 		}
 	}
 	return nil
 }
 
-func nox_thing_read_IMAG_one_42F660(f *binfile.MemFile) error {
+func readImageResource_42F660(file *binfile.MemFile) error {
 	ref, _ := alloc.New(legacy.ImageRef{})
-	nox_images_arr1_787156 = append(nox_images_arr1_787156, ref)
+	imageResources_694868 = append(imageResources_694868, ref)
 
-	name, _ := f.ReadString8()
+	name, _ := file.ReadString8()
 	ref.SetName(name)
 
-	kind := f.ReadI8()
+	kind := file.ReadI8()
 	ref.RefKind = int8(kind)
 
 	switch kind {
-	case 1:
-		ind := f.ReadI32()
-		if ind == -1 {
-			typ := f.ReadU8()
-			name2, _ := f.ReadString8()
-			if noxClient.r.Bag.LoadExternalImage(typ, name2) != nil {
-				ref.SetName2(name2)
-				ref.Field_25_0 = int8(typ)
+	case legacy.ImageRefStatic:
+		imageIndex := file.ReadI32()
+		if imageIndex == -1 {
+			externalType := file.ReadU8()
+			externalName, _ := file.ReadString8()
+			if noxClient.r.Bag.LoadExternalImage(externalType, externalName) != nil {
+				ref.SetExternalName(externalName)
+				ref.ExternalImageType = int8(externalType)
 			} else {
-				ref.Field_25_0 = -1
+				ref.ExternalImageType = -1
 			}
 		}
-		ref.Field_24 = unsafe.Pointer(uintptr(ind))
+		ref.IndexOrAnimation = unsafe.Pointer(uintptr(imageIndex))
 		return nil
-	case 2:
-		sz := f.ReadU8()
-		arr, _ := alloc.Make([]noxrender.ImageHandle{}, sz)
+	case legacy.ImageRefAnimated:
+		frameCount := file.ReadU8()
+		frames, _ := alloc.Make([]noxrender.ImageHandle{}, frameCount)
 		anim, _ := alloc.New(legacy.ImageRefAnim{})
 		anim.OnEnd = nil
-		anim.ImagesPtr = &arr[0]
-		anim.ImagesSz = uint8(sz)
-		anim.Field_2_1 = uint8(f.ReadU8())
+		anim.FrameImages = &frames[0]
+		anim.FrameCount = uint8(frameCount)
+		anim.FrameDelay = uint8(file.ReadU8())
 
-		switch ityp, _ := f.ReadString8(); ityp {
+		switch playback, _ := file.ReadString8(); playback {
 		case "Loop":
-			anim.AnimType = 2
+			anim.PlaybackMode = legacy.ImageAnimationLoop
 		case "OneShot":
-			anim.AnimType = 0
+			anim.PlaybackMode = legacy.ImageAnimationOneShot
 		default:
-			return fmt.Errorf("unexpected anim type: %q", ityp)
+			return fmt.Errorf("unexpected anim type: %q", playback)
 		}
-		for i := 0; i < len(arr); i++ {
-			if ind := int(f.ReadI32()); ind == -1 {
-				typ := f.ReadI8()
-				name2, _ := f.ReadString8()
-				arr[i] = noxClient.r.Bag.LoadExternalImage(byte(typ), name2).C()
+		for frameIndex := 0; frameIndex < len(frames); frameIndex++ {
+			if imageIndex := int(file.ReadI32()); imageIndex == -1 {
+				externalType := file.ReadI8()
+				externalName, _ := file.ReadString8()
+				frames[frameIndex] = noxClient.r.Bag.LoadExternalImage(byte(externalType), externalName).C()
 			} else {
-				arr[i] = noxClient.r.Bag.ImageByIndex(ind).C()
+				frames[frameIndex] = noxClient.r.Bag.ImageByIndex(imageIndex).C()
 			}
 		}
-		ref.Field_24 = unsafe.Pointer(anim.C())
+		ref.IndexOrAnimation = unsafe.Pointer(anim.C())
 		return nil
 	default:
 		return fmt.Errorf("unsupported image kind: %d", int(kind))

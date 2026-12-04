@@ -76,20 +76,20 @@ func (sc *e2eScenario) checkPlayerStatusAnimation(kind, name, screenPrefix strin
 			name string
 			off  uintptr
 		}{{"ConfusedBirdies", 1096456}, {"SphericalShieldAnim", 1096460}} {
-			want := nox_xxx_gLoadAnim(asset.name)
+			want := findImageResource_42FA20(asset.name)
 			got := legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, asset.off))
 			if want == nil || got != want {
 				e2eError(fmt.Errorf("status animation startup cache missing/truncated: asset=%s cache=%p loaded=%p packed=%#x", asset.name, got, want, memmap.Uint32(0x5D4594, asset.off)))
 				return
 			}
-			if want.Kind() != 2 || len(want.Field24ptr().Images()) < 2 || want.Field24ptr().AnimType != 2 {
+			if want.Kind() != legacy.ImageRefAnimated || len(want.Animation().Images()) < 2 || want.Animation().PlaybackMode != legacy.ImageAnimationLoop {
 				e2eError(fmt.Errorf("status animation asset is not a multi-frame loop: %s", asset.name))
 				return
 			}
 			if kind != "slow" && (kind == "shield") == (asset.name == "SphericalShieldAnim") {
 				f.ref = got
 			}
-			e2eLog.Printf("STATUS ANIMATION CACHE: asset=%s ref=%p native-high=%t frames=%d delay=%d", asset.name, got, uintptr(unsafe.Pointer(got)) > 0xffffffff, len(got.Field24ptr().Images()), got.Field24ptr().Field_2_1)
+			e2eLog.Printf("STATUS ANIMATION CACHE: asset=%s ref=%p native-high=%t frames=%d delay=%d", asset.name, got, uintptr(unsafe.Pointer(got)) > 0xffffffff, len(got.Animation().Images()), got.Animation().FrameDelay)
 		}
 		pix := noxClient.r.PixBuffer()
 		f.baseline = noximage.NewImage16(pix.Rect)
@@ -198,7 +198,7 @@ func (f *e2ePlayerStatusAnimation) matchLivePixels(dr *client.Drawable) (best, m
 		}
 	}
 	rect := image.Rect(pos.X, pos.Y, pos.X+128, pos.Y+128).Intersect(live.Rect)
-	for i, handle := range f.ref.Field24ptr().Images() {
+	for i, handle := range f.ref.Animation().Images() {
 		pix := noximage.NewImage16(live.Rect)
 		copy(pix.Pix, f.baseline.Pix)
 		r.SetPixBuffer(pix)

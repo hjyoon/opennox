@@ -1008,7 +1008,7 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 }
 
 func nox_game_guiInit_473680() error {
-	*memmap.PtrPtr(0x5D4594, 1096420) = unsafe.Pointer(nox_xxx_gLoadImg("CursorBitmap").C())
+	*memmap.PtrPtr(0x5D4594, 1096420) = unsafe.Pointer(loadNamedImage_42F970("CursorBitmap").C())
 	if legacy.LoadCTFHUD_455C30() == 0 {
 		return errors.New("sub_455C30 failed")
 	}

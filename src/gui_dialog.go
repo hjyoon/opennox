@@ -346,7 +346,7 @@ func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string
 	root := legacy.NPCDialogWindow_6E6A58()
 	legacy.HideEscapeMenu_445C20()
 	root.SetPos(videoGetWindowSize().Sub(root.Size()))
-	portrait := nox_xxx_gLoadImg(portraitName)
+	portrait := loadNamedImage_42F970(portraitName)
 	root.ChildByID(3905).DrawData().SetBackgroundImage(portrait)
 	root.ChildByID(3910).DispatchWindowMessage(&gui.StaticTextSetText{Str: title})
 	yesButton := root.ChildByID(gui.NPCDialogYesButtonID)

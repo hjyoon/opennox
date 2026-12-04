@@ -18,7 +18,7 @@ func westwoodScrollbar(root, list *gui.Window, upID, downID, sliderID uint) {
 	}
 	thumb := slider.LastChild()
 	_ = thumb.SetSize(image.Pt(16, 10))
-	normal, highlight := nox_xxx_gLoadImg("UISlider"), nox_xxx_gLoadImg("UISliderLit")
+	normal, highlight := loadNamedImage_42F970("UISlider"), loadNamedImage_42F970("UISliderLit")
 	gui.SetChildButtonImages_4B5700(slider, nil, nil, normal.C(), highlight.C(), highlight.C())
 	gui.AttachScrollListBoxControls(list, up, down, slider)
 }

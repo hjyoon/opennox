@@ -499,11 +499,11 @@ func (r *Refactorer) visitGoCall(n *ast.CallExpr, fnc *ast.Ident) {
 			r.fileChanged = true
 			r.visitCall(n)
 		}
-	case "nox_xxx_gLoadImg_42F970":
-		n.Fun = ident("nox_xxx_gLoadImg")
+	case "nox_xxx_gLoadImg_42F970", "nox_xxx_gLoadImg":
+		n.Fun = ident("loadNamedImage_42F970")
 		r.fileChanged = true
 		fallthrough
-	case "nox_xxx_gLoadImg":
+	case "loadNamedImage_42F970":
 		if len(n.Args) == 1 {
 			n.Args[0] = stringExpr(n.Args[0], &r.fileChanged)
 		}

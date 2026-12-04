@@ -25,8 +25,8 @@ func drawShinySpot_4C4F40(vp *noxrender.Viewport, dr *client.Drawable) int16 {
 		ref = Nox_xxx_gLoadAnim("ShinySpot")
 		*animationCache = ref.C()
 	}
-	anim := ref.Field24ptr()
-	count := uint32(anim.ImagesSz)
+	anim := ref.Animation()
+	count := uint32(anim.FrameCount)
 	period := 8 * count
 	animationTick := gameFrame() + dr.RawNetCode()
 	frame := (animationTick % period) >> 1

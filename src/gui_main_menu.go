@@ -53,7 +53,7 @@ func newMainMenuEyes() []mainMenuEye {
 
 func loadMainMenuEyes() {
 	for i := range mainMenuEyes {
-		mainMenuEyes[i].image = nox_xxx_gLoadImg(mainMenuEyes[i].spec.Name)
+		mainMenuEyes[i].image = loadNamedImage_42F970(mainMenuEyes[i].spec.Name)
 	}
 }
 

@@ -11,8 +11,8 @@ import (
 )
 
 func startBookPageAnimation(ref *ImageRef) {
-	if ref != nil && ref.Field_24 != nil {
-		(*ImageRefAnim)(ref.Field_24).Field_3 = uint32(GetClient().GetInputSeq())
+	if ref != nil && ref.IndexOrAnimation != nil {
+		(*ImageRefAnim)(ref.IndexOrAnimation).StartInputTick = uint32(GetClient().GetInputSeq())
 	}
 }
 

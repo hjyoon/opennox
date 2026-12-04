@@ -7,13 +7,13 @@ func setBookPageMode(mode uint32) uint32 {
 }
 
 func setBookPageAnimation(ref *ImageRef, guide bool) {
-	if ref != nil && ref.Field_24 != nil {
-		ref.Field24ptr().OnEnd = bookAnimationCallbackIDs[bool2int(guide)]
+	if ref != nil && ref.IndexOrAnimation != nil {
+		ref.Animation().OnEnd = bookAnimationCallbackIDs[bool2int(guide)]
 	}
 }
 
 func CallImageRefAnimationEnd(ref *ImageRef) {
-	callback := ref.Field24ptr().OnEnd
+	callback := ref.Animation().OnEnd
 	switch callback {
 	case nil:
 	case bookAnimationCallbackIDs[0]:

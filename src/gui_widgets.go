@@ -36,7 +36,7 @@ func guiNewWidget(g *gui.GUI, typ string, parent *gui.Window, status gui.StatusF
 		tdata, _ := data.(*gui.ScrollListBoxData)
 		draw.Style |= gui.StyleScrollListBox
 		return gui.NewScrollListBoxRaw(g, parent, status, px, py, w, h, draw, tdata, gui.ScrollListBoxAssets{
-			LoadImage: nox_xxx_gLoadImg,
+			LoadImage: loadNamedImage_42F970,
 			UpText:    noxClient.Strings().GetStringInFile("WindowDir:Up", "listbox.c"),
 			DownText:  noxClient.Strings().GetStringInFile("WindowDir:Down", "listbox.c"),
 		})
@@ -83,7 +83,7 @@ func NewHorizontalSlider(par *gui.Window, id uint, px, py, w, h int, min, max in
 }
 
 func NewCheckBox(g *gui.GUI, par *gui.Window, id uint, px, py, w, h int, text string) *gui.Window {
-	return gui.NewCheckBoxImg(g, par, id, px, py, w, h, text, nox_xxx_gLoadImg("UICheckBox"), nox_xxx_gLoadImg("UICheckBoxLit"), nox_xxx_gLoadImg("UICheckBox"))
+	return gui.NewCheckBoxImg(g, par, id, px, py, w, h, text, loadNamedImage_42F970("UICheckBox"), loadNamedImage_42F970("UICheckBoxLit"), loadNamedImage_42F970("UICheckBox"))
 }
 
 func NewRadioButton(g *gui.GUI, par *gui.Window, id uint, px, py, w, h int, group int, text string) *gui.Window {
@@ -96,9 +96,9 @@ func NewRadioButton(g *gui.GUI, par *gui.Window, id uint, px, py, w, h int, grou
 	draw.Style = gui.StyleRadioButton | gui.StyleMouseTrack
 	draw.SetTextColor(noxcolor.RGB5551Color(240, 180, 42))
 	draw.SetText(text)
-	draw.SetBackgroundImage(nox_xxx_gLoadImg("UIRadio"))
-	draw.SetSelectedImage(nox_xxx_gLoadImg("UIRadioLit"))
-	draw.SetDisabledImage(nox_xxx_gLoadImg("UIRadio"))
+	draw.SetBackgroundImage(loadNamedImage_42F970("UIRadio"))
+	draw.SetSelectedImage(loadNamedImage_42F970("UIRadioLit"))
+	draw.SetDisabledImage(loadNamedImage_42F970("UIRadio"))
 	draw.SetEnabledImage(nil)
 	draw.SetHighlightImage(nil)
 	draw.SetGroup(group)

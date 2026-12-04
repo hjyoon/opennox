@@ -17,14 +17,14 @@ func init() {
 
 func (c *Client) guiLoadBorderImages() {
 	c.GUI.SetBorders(gui.Borders{
-		CornerUL:        nox_xxx_gLoadImg("BorderCornerUL"),
-		CornerUR:        nox_xxx_gLoadImg("BorderCornerUR"),
-		CornerLL:        nox_xxx_gLoadImg("BorderCornerLL"),
-		CornerLR:        nox_xxx_gLoadImg("BorderCornerLR"),
-		Horizontal:      nox_xxx_gLoadImg("BorderHorizontal"),
-		HorizontalShort: nox_xxx_gLoadImg("BorderHorizontalShort"),
-		Vertical:        nox_xxx_gLoadImg("BorderVertical"),
-		VerticalShort:   nox_xxx_gLoadImg("BorderVerticalShort"),
+		CornerUL:        loadNamedImage_42F970("BorderCornerUL"),
+		CornerUR:        loadNamedImage_42F970("BorderCornerUR"),
+		CornerLL:        loadNamedImage_42F970("BorderCornerLL"),
+		CornerLR:        loadNamedImage_42F970("BorderCornerLR"),
+		Horizontal:      loadNamedImage_42F970("BorderHorizontal"),
+		HorizontalShort: loadNamedImage_42F970("BorderHorizontalShort"),
+		Vertical:        loadNamedImage_42F970("BorderVertical"),
+		VerticalShort:   loadNamedImage_42F970("BorderVerticalShort"),
 	})
 }
 

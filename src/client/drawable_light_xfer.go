@@ -27,8 +27,8 @@ func (s *Drawable) LightXferData() [DrawableLightXferSize]byte {
 
 	putU32(0, s.LightFlags)
 	putU32(4, math.Float32bits(s.LightIntensity))
-	putU32(8, s.LightIntensityRad)
-	putU32(12, s.LightIntensityU16)
+	putU32(8, s.LightRadius)
+	putU32(12, s.LightIntensityFixed16)
 	putU32(16, uint32(int32(s.LightColor.R)))
 	putU32(20, uint32(int32(s.LightColor.G)))
 	putU32(24, uint32(int32(s.LightColor.B)))
@@ -69,8 +69,8 @@ func (s *Drawable) ApplyLightXferData(in *[DrawableLightXferSize]byte) {
 
 	s.LightFlags = u32(0)
 	s.LightIntensity = math.Float32frombits(u32(4))
-	s.LightIntensityRad = u32(8)
-	s.LightIntensityU16 = u32(12)
+	s.LightRadius = u32(8)
+	s.LightIntensityFixed16 = u32(12)
 	s.LightColor.R = int(int32(u32(16)))
 	s.LightColor.G = int(int32(u32(20)))
 	s.LightColor.B = int(int32(u32(24)))

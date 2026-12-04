@@ -692,16 +692,21 @@ func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 }
 
 const (
-	radialLightBias_5A9BF8 = 0x40000
-	coneLightBias_5A9BEC   = 0x40000
+	coneLightMaxIntensityOffset_5A9BE4    = 142308
+	coneLightDistanceScaleOffset_5A9BE8   = 142312
+	coneLightBias_5A9BEC                  = 0x40000
+	radialLightMaxIntensityOffset_5A9BF0  = 142320
+	radialLightDistanceScaleOffset_5A9BF4 = 142324
+	radialLightBias_5A9BF8                = 0x40000
+	lightSineTableOffset_85E3E0           = 12260
 )
 
-func (c *Client) drawableUpdateLight(dr *client.Drawable) bool {
+func (c *Client) updateDrawableLight_45A840(dr *client.Drawable) bool {
 	if dr.HasEnchant(server.ENCHANT_INVULNERABLE) {
 		dr.SetLightColor(128, 128, 255)
 		dr.SetLightIntensity(300.0)
 		return true
-	} else if dr.HasEnchant(server.ENCHANT_LIGHT) || dr == c.ClientPlayerUnit() && sub_467430()&8 != 0 {
+	} else if dr.HasEnchant(server.ENCHANT_LIGHT) || dr == c.ClientPlayerUnit() && legacy.ClientItemEnchantments_467430()&legacy.ClientItemLightEnchantment != 0 {
 		dr.SetLightColor(255, 255, 255)
 		dr.SetLightIntensity(200.0)
 		return true
@@ -723,91 +728,91 @@ func (c *Client) drawableUpdateLight(dr *client.Drawable) bool {
 }
 
 func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
-	if !(c.drawableUpdateLight(dr) || dr.Class()&0x80000 != 0 && dr.Flags()&0x1000000 != 0 && dr.LightIntensityRad > 0 && dr.Flags()&0x4 != 0) {
+	if !(c.updateDrawableLight_45A840(dr) || dr.Class()&0x80000 != 0 && dr.Flags()&0x1000000 != 0 && dr.LightRadius > 0 && dr.Flags()&0x4 != 0) {
 		return
 	}
 	if !(legacy.PauseFXActive_57AF20() == 0 || dr == c.ClientPlayerUnit() || dr.DrawFuncPtr == legacy.Get_nox_thing_glow_orb_draw()) {
 		return
 	}
-	intens := int(dr.LightIntensityU16)
-	rad := int(dr.LightIntensityRad)
+	intensity := int(dr.LightIntensityFixed16)
+	radius := int(dr.LightRadius)
 	if dr.Flags()&0x20000000 != 0 {
-		intens += c.srv.Rand.Other.Int(0, int(dr.LightIntensityU16)>>18) << 16
-		rad = client.LightRadius(float32(intens) / 0x10000)
+		intensity += c.srv.Rand.Other.Int(0, int(dr.LightIntensityFixed16)>>18) << 16
+		radius = client.LightRadius(float32(intensity) / 0x10000)
 	}
-	if intens <= int(lightMinIntensity*0x10000) {
+	if intensity <= int(lightMinIntensity*0x10000) {
 		return
 	}
-	intens2 := intens
-	if max := int(memmap.Int32(0x587000, 142320)); intens2 > max {
-		intens2 = max
+	cappedIntensity := intensity
+	if max := int(memmap.Int32(0x587000, radialLightMaxIntensityOffset_5A9BF0)); cappedIntensity > max {
+		cappedIntensity = max
 	}
 	pos := dr.Pos()
-	xx := pos.X - c.tiles.lightGridOriginX_85B7C8
-	yy := pos.Y - c.tiles.lightGridOriginY_85B7CC
-	gridOffset := image.Pt(xx, yy)
+	offsetX := pos.X - c.tiles.lightGridOriginX_85B7C8
+	offsetY := pos.Y - c.tiles.lightGridOriginY_85B7CC
+	gridOffset := image.Pt(offsetX, offsetY)
 	if dr.LightDirectionMode == 0xFFFF {
-		dlimit := rad * rad
+		radiusSquared := radius * radius
 
-		xmin := (xx - rad) / common.GridStep
+		xmin := (offsetX - radius) / common.GridStep
 		if xmin < 0 {
 			xmin = 0
 		}
 
-		xmax := (xx + rad) / common.GridStep
+		xmax := (offsetX + radius) / common.GridStep
 		if xmax > lightGridW-1 {
 			xmax = lightGridW - 1
 		}
 
-		ymin := (yy - rad) / common.GridStep
+		ymin := (offsetY - radius) / common.GridStep
 		if ymin < 0 {
 			ymin = 0
 		}
 
-		ymax := (yy + rad) / common.GridStep
+		ymax := (offsetY + radius) / common.GridStep
 		if ymax > lightGridH-1 {
 			ymax = lightGridH - 1
 		}
 
-		intensitySquared := (intens >> 16) * (intens >> 16)
+		intensitySquared := (intensity >> 16) * (intensity >> 16)
 		for y := ymin; y <= ymax; y++ {
-			dy := yy - common.GridStep*y
+			dy := offsetY - common.GridStep*y
 			dy2 := dy * dy
 			for x := xmin; x <= xmax; x++ {
-				dx := xx - common.GridStep*x
+				dx := offsetX - common.GridStep*x
 				dx2 := dx * dx
-				if dist := dx2 + dy2; dist <= dlimit {
-					intens3 := divFixed16_4C1C70(intens2+radialLightBias_5A9BF8, 66*dist*int(memmap.Uint32(0x587000, 142324))/intensitySquared+0x10000)
-					if intens3 > radialLightBias_5A9BF8 {
-						c.accumulateLightCell_4695E0(x, y, dr.LightColor, 8*(intens3-radialLightBias_5A9BF8), dr.SubtractLight != 0)
+				if distanceSquared := dx2 + dy2; distanceSquared <= radiusSquared {
+					attenuatedIntensity := divFixed16_4C1C70(cappedIntensity+radialLightBias_5A9BF8, 66*distanceSquared*int(memmap.Uint32(0x587000, radialLightDistanceScaleOffset_5A9BF4))/intensitySquared+0x10000)
+					if attenuatedIntensity > radialLightBias_5A9BF8 {
+						c.accumulateLightCell_4695E0(x, y, dr.LightColor, 8*(attenuatedIntensity-radialLightBias_5A9BF8), dr.SubtractLight != 0)
 					}
-					xx = gridOffset.X
-					yy = gridOffset.Y
+					offsetX = gridOffset.X
+					offsetY = gridOffset.Y
 				}
 			}
 		}
 	} else {
 		coneOrigin := image.Pt(
-			(xx<<16)/common.GridStep,
-			(yy<<16)/common.GridStep,
+			(offsetX<<16)/common.GridStep,
+			(offsetY<<16)/common.GridStep,
 		)
-		radiusFixed := (rad << 16) / common.GridStep
-		axisDX := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr(uint16(dr.LightDir+0x4000)>>4))))
-		axisDY := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr(uint16(dr.LightDir)>>4))))
+		radiusFixed := (radius << 16) / common.GridStep
+		axisDX := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr(uint16(dr.LightDir+0x4000)>>4))))
+		axisDY := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr(uint16(dr.LightDir)>>4))))
 
-		edgeAngle := uint16(dr.LightDir) + uint16(dr.LightPenumbra)
+		firstEdgeAngle := uint16(dr.LightDir) + uint16(dr.LightPenumbra)
 		axisEnd := coneOrigin.Add(image.Pt(axisDX, axisDY))
-		firstEdgeDX := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr((edgeAngle+0x4000)>>4))))
-		firstEdgeDY := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr(edgeAngle>>4))))
+		firstEdgeDX := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr((firstEdgeAngle+0x4000)>>4))))
+		firstEdgeDY := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr(firstEdgeAngle>>4))))
 
-		edgeAngle = uint16(dr.LightDir) + uint16(dr.LightPenumbra)
+		secondEdgeAngle := uint16(dr.LightDir) + uint16(dr.LightPenumbra)
 		firstEdgeEnd := coneOrigin.Add(image.Pt(firstEdgeDX, firstEdgeDY))
-		secondEdgeDX := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr((edgeAngle+0x4000)>>4))))
-		secondEdgeDY := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr(edgeAngle>>4))))
+		secondEdgeDX := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr((secondEdgeAngle+0x4000)>>4))))
+		secondEdgeDY := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr(secondEdgeAngle>>4))))
 
 		secondEdgeEnd := coneOrigin.Add(image.Pt(secondEdgeDX, secondEdgeDY))
-		c.rasterizeLightTriangle_4696B0(coneOrigin, firstEdgeEnd, axisEnd, gridOffset, intens, dr.LightColor)
-		c.rasterizeLightTriangle_4696B0(coneOrigin, axisEnd, secondEdgeEnd, gridOffset, intens, dr.LightColor)
+		c.rasterizeLightTriangle_4696B0(coneOrigin, firstEdgeEnd, axisEnd, gridOffset, intensity, dr.LightColor)
+		c.rasterizeLightTriangle_4696B0(coneOrigin, axisEnd, secondEdgeEnd, gridOffset, intensity, dr.LightColor)
 	}
 }
 
@@ -1459,7 +1464,7 @@ func (c *Client) shadeLightTriangleRows_4697C0(firstEdge, secondEdge []int, ligh
 		return
 	}
 	cappedIntensity := intensity
-	if max := int(memmap.Int32(0x587000, 142308)); cappedIntensity > max {
+	if max := int(memmap.Int32(0x587000, coneLightMaxIntensityOffset_5A9BE4)); cappedIntensity > max {
 		cappedIntensity = max
 	}
 	if firstRow >= rowLimit {
@@ -1475,7 +1480,7 @@ func (c *Client) shadeLightTriangleRows_4697C0(firstEdge, secondEdge []int, ligh
 		if leftColumn < *rightColumn {
 			dySquared := dy * dy
 			for column := leftColumn; column < *rightColumn; column++ {
-				attenuatedIntensity := divFixed16_4C1C70(bias+cappedIntensity, 66*int(memmap.Uint32(0x587000, 142312))*(dySquared+dx*dx)/intensitySquared+0x10000)
+				attenuatedIntensity := divFixed16_4C1C70(bias+cappedIntensity, 66*int(memmap.Uint32(0x587000, coneLightDistanceScaleOffset_5A9BE8))*(dySquared+dx*dx)/intensitySquared+0x10000)
 				bias = coneLightBias_5A9BEC
 				if attenuatedIntensity > coneLightBias_5A9BEC {
 					c.accumulateLightCell_4695E0(column, row, lightColor, 8*(attenuatedIntensity-coneLightBias_5A9BEC), false)

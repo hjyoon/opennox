@@ -105,10 +105,10 @@ func TestDrawableLightNativeABIOriginal(t *testing.T) {
 		binary.LittleEndian.PutUint32(block[12:], 0x10203040)
 		returned, packed := drawableLightIntensityCABI(dr, block, math.Float32frombits(tc.input))
 		if returned != tc.radius || math.Float32bits(dr.LightIntensity) != tc.stored ||
-			dr.LightIntensityU16 != tc.fixed || dr.LightIntensityRad != uint32(tc.radius) ||
+			dr.LightIntensityFixed16 != tc.fixed || dr.LightRadius != uint32(tc.radius) ||
 			dr.LightFlags != 0x4321 || dr.LightDir != 0xbabe || dr.LightPenumbra != 97 {
 			t.Fatalf("drawable intensity %#08x: returned %d, stored %#08x, fixed %#08x, radius %d",
-				tc.input, returned, math.Float32bits(dr.LightIntensity), dr.LightIntensityU16, dr.LightIntensityRad)
+				tc.input, returned, math.Float32bits(dr.LightIntensity), dr.LightIntensityFixed16, dr.LightRadius)
 		}
 		if packed != tc.radius || binary.LittleEndian.Uint32(block[:4]) != 0x4f020301 ||
 			binary.LittleEndian.Uint32(block[4:8]) != tc.stored || binary.LittleEndian.Uint32(block[8:12]) != uint32(tc.radius) ||

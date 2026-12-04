@@ -119,10 +119,10 @@ func TestMagicOrb416090ActualCallbackWholeTable(t *testing.T) {
 						before.LightColor = noxrender.RGB{R: 255, G: 180, B: 50}
 					}
 					before.LightIntensity = wantIntensity
-					before.LightIntensityU16 = uint32(wantIntensity*65536 + 0.5)
+					before.LightIntensityFixed16 = uint32(wantIntensity*65536 + 0.5)
 					// The unchanged light-radius implementation has its own tests;
 					// this comparison checks only that the actual callback applies it.
-					before.LightIntensityRad = uint32(client.LightRadius(wantIntensity))
+					before.LightRadius = uint32(client.LightRadius(wantIntensity))
 					if !reflect.DeepEqual(*dr, before) {
 						t.Fatalf("start=%d: callback changed unrelated drawable fields", index)
 					}

@@ -58,8 +58,8 @@ func TestHandleObeliskChargeNative48EA70PreservesHighAddressDrawable(t *testing.
 	if !dr.ObjFlags.Has(object.FlagActive) {
 		t.Fatal("obelisk drawable was not activated")
 	}
-	if dr.LightIntensity != 63 || dr.LightIntensityRad == 0 || dr.LightIntensityU16 == 0 {
-		t.Fatalf("obelisk light = intensity %v, radius %d, fixed %d", dr.LightIntensity, dr.LightIntensityRad, dr.LightIntensityU16)
+	if dr.LightIntensity != 63 || dr.LightRadius == 0 || dr.LightIntensityFixed16 == 0 {
+		t.Fatalf("obelisk light = intensity %v, radius %d, fixed %d", dr.LightIntensity, dr.LightRadius, dr.LightIntensityFixed16)
 	}
 	if dr.AnimationFrame != 7 {
 		t.Fatalf("obelisk frame = %d, want corrected frame 7", dr.AnimationFrame)

@@ -351,39 +351,39 @@ func (c *Client) SampleWorldLight_469920(p image.Point) []uint32 {
 	x := int(int32(p.X) - int32(c.tiles.lightGridOriginX_85B7C8))
 	y := int(int32(p.Y) - int32(c.tiles.lightGridOriginY_85B7CC))
 
-	xd := x / lightGrid
-	yd := y / lightGrid
-	if xd < 0 || yd < 0 || xd+1 >= lightGridW || yd+1 >= lightGridH {
+	column := x / lightGrid
+	row := y / lightGrid
+	if column < 0 || row < 0 || column+1 >= lightGridW || row+1 >= lightGridH {
 		return c.tiles.lightsOutBuf
 	}
 
-	xr := x % lightGrid
-	yr := y % lightGrid
+	offsetX := x % lightGrid
+	offsetY := y % lightGrid
 
-	c00 := c.tiles.lightGrid_853BC0[xd+0][yd+0]
-	c10 := c.tiles.lightGrid_853BC0[xd+1][yd+0]
-	c01 := c.tiles.lightGrid_853BC0[xd+0][yd+1]
-	c11 := c.tiles.lightGrid_853BC0[xd+1][yd+1]
+	topLeft := c.tiles.lightGrid_853BC0[column][row]
+	topRight := c.tiles.lightGrid_853BC0[column+1][row]
+	bottomLeft := c.tiles.lightGrid_853BC0[column][row+1]
+	bottomRight := c.tiles.lightGrid_853BC0[column+1][row+1]
 
-	var cr1 noxrender.RGB
-	cr1.R = c00.R + xr*(c10.R-c00.R)/lightGrid
-	cr1.G = c00.G + xr*(c10.G-c00.G)/lightGrid
-	cr1.B = c00.B + xr*(c10.B-c00.B)/lightGrid
+	var top noxrender.RGB
+	top.R = topLeft.R + offsetX*(topRight.R-topLeft.R)/lightGrid
+	top.G = topLeft.G + offsetX*(topRight.G-topLeft.G)/lightGrid
+	top.B = topLeft.B + offsetX*(topRight.B-topLeft.B)/lightGrid
 
-	var cr2 noxrender.RGB
-	cr2.R = c01.R + xr*(c11.R-c01.R)/lightGrid
-	cr2.G = c01.G + xr*(c11.G-c01.G)/lightGrid
-	cr2.B = c01.B + xr*(c11.B-c01.B)/lightGrid
+	var bottom noxrender.RGB
+	bottom.R = bottomLeft.R + offsetX*(bottomRight.R-bottomLeft.R)/lightGrid
+	bottom.G = bottomLeft.G + offsetX*(bottomRight.G-bottomLeft.G)/lightGrid
+	bottom.B = bottomLeft.B + offsetX*(bottomRight.B-bottomLeft.B)/lightGrid
 
-	var res noxrender.RGB
-	res.R = cr1.R + yr*(cr2.R-cr1.R)/lightGrid
-	res.G = cr1.G + yr*(cr2.G-cr1.G)/lightGrid
-	res.B = cr1.B + yr*(cr2.B-cr1.B)/lightGrid
+	var result noxrender.RGB
+	result.R = top.R + offsetY*(bottom.R-top.R)/lightGrid
+	result.G = top.G + offsetY*(bottom.G-top.G)/lightGrid
+	result.B = top.B + offsetY*(bottom.B-top.B)/lightGrid
 
 	dst := c.tiles.lightsOutBuf[3:]
-	dst[0] = uint32(res.R >> 16)
-	dst[1] = uint32(res.G >> 16)
-	dst[2] = uint32(res.B >> 16)
+	dst[0] = uint32(result.R >> 16)
+	dst[1] = uint32(result.G >> 16)
+	dst[2] = uint32(result.B >> 16)
 	return dst
 }
 

@@ -682,8 +682,8 @@ type Drawable struct {
 	SightEdgeVisible             uint32            // PE32 offset 0x084.
 	LightFlags                   uint32            // 34, 136, 0
 	LightIntensity               float32           // 35, 140, 1
-	LightIntensityRad            uint32            // 36, 144, 2
-	LightIntensityU16            uint32            // 37, 148, 3
+	LightRadius                  uint32            // PE32 +0x90. 00484CE0 stores the radius in world pixels.
+	LightIntensityFixed16        uint32            // PE32 +0x94. 00484D70 stores the intensity in 16.16 format.
 	LightColor                   noxrender.RGB     // 38-40, 152-160, 4-6
 	LightDir                     uint16            // 41, 164
 	LightPenumbra                uint16            // 41, 166
@@ -1028,7 +1028,7 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	s.Weight = typ.Weight
 	s.DrawFuncPtr = typ.DrawFunc
 	s.DrawData = typ.DrawData
-	s.AnimationFrame = typ.Field_60
+	s.AnimationFrame = typ.InitialAnimationFrame
 	s.ClientUpdateFuncPtr = typ.ClientUpdate
 	s.AudioLoop = typ.AudioLoop
 	s.LightFlags = uint32(typ.LightFlags)

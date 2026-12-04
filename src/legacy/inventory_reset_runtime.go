@@ -58,7 +58,7 @@ func resetClientInventory() int32 {
 	clear(inventoryStateNativeHeads()[:])
 	weaponAwaitingDequip_6D7BF0 = nil
 	legacyWords.pendingReturnWeaponCode_6D7BF4 = 0
-	*memmap.PtrUint8(0x5D4594, 1062536) = 0
+	*memmap.PtrUint8(0x5D4594, inventoryItemEnchantmentsOffset_6D7C1C) = 0
 	*memmap.PtrUint32(0x5D4594, 1062540) = 0
 	*memmap.PtrUint32(0x5D4594, InventoryExperienceOffset_6D7C24) = 0
 	*memmap.PtrUint32(0x5D4594, 1062548) = 0

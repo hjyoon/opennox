@@ -75,13 +75,13 @@ func decodeObjectEnchantVisualState48EA70(data []byte) (objectEnchantVisualState
 	}, true
 }
 
-func applyObjectEnchantVisualState48EA70(dr *client.Drawable, buffs uint32, local *client.Drawable, itemLightOverride byte, defaultLight float32) bool {
+func applyObjectEnchantVisualState48EA70(dr *client.Drawable, buffs uint32, local *client.Drawable, itemEnchantments byte, defaultLight float32) bool {
 	hadLight := dr.HasEnchant(server.ENCHANT_LIGHT)
 	dr.Buffs = buffs
 	if dr == local {
 		*memmap.PtrUint32(0x5D4594, 1062540) = buffs
 	}
-	if hadLight && !dr.HasEnchant(server.ENCHANT_LIGHT) && (dr != local || itemLightOverride&8 == 0) {
+	if hadLight && !dr.HasEnchant(server.ENCHANT_LIGHT) && (dr != local || itemEnchantments&legacy.ClientItemLightEnchantment == 0) {
 		dr.SetLightIntensity(defaultLight)
 		return true
 	}
@@ -139,6 +139,6 @@ func (c *Client) handleObjectEnchantPacketNative48EA70(data []byte) int {
 	if typ := c.Things.TypeByInd(int(dr.TypeIDVal)); typ != nil {
 		defaultLight = typ.LightIntensity
 	}
-	applyObjectEnchantVisualState48EA70(dr, state.Buffs, c.ClientPlayerUnit(), sub_467430(), defaultLight)
+	applyObjectEnchantVisualState48EA70(dr, state.Buffs, c.ClientPlayerUnit(), legacy.ClientItemEnchantments_467430(), defaultLight)
 	return 7
 }

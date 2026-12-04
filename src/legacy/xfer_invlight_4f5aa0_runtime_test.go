@@ -62,8 +62,8 @@ func TestInvLightXferNativeWrite4F5AA0UsesNativeDrawableAndExactWire(t *testing.
 	drawable := &client.Drawable{
 		LightFlags:            0xa1b2c3d4,
 		LightIntensity:        17.25,
-		LightIntensityRad:     0x11223344,
-		LightIntensityU16:     0x55667788,
+		LightRadius:           0x11223344,
+		LightIntensityFixed16: 0x55667788,
 		LightDir:              0x99aa,
 		LightPenumbra:         0xbbcc,
 		LightDirectionMode:    0xddeeff01,

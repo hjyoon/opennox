@@ -47,7 +47,7 @@ func (f *e2ePlayerItemEnchantmentReportFixture) read() (e2ePlayerItemEnchantment
 	}
 	return e2ePlayerItemEnchantmentReportOutcome{
 		current: f.unit.EquipmentEnchantFlags, cached: f.unit.ControllingPlayer().EquipmentEnchantCache,
-		client:   memmap.Uint8(0x5D4594, 1062536), // The real opcode 91 client receiver, never an injected packet.
+		client:   legacy.ClientItemEnchantments_467430(), // Reads the state written by the opcode 91 client receiver.
 		equipped: f.item.Flags().Has(object.FlagEquipped), held: f.item.InvHolder == f.unit,
 		weapon: f.unit.UpdateDataPlayer().EquippedWeapon == f.item,
 	}, nil

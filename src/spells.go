@@ -330,7 +330,7 @@ func (s *Server) spellAcceptInstant4FD400(
 	case spell.SPELL_LESSER_HEAL:
 		cast = castLesserHeal52DD50
 	case spell.SPELL_LIGHT:
-		cast = castLight
+		cast = castLight_52C6D0
 	case spell.SPELL_LOCK:
 		cast = legacy.CastLock_52CE90
 	case spell.SPELL_MARK:

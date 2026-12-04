@@ -79,7 +79,7 @@ func clientInventoryDrawStatusIcons(render Render2, x, y int32) {
 	}
 	for i := range 6 {
 		mask := byte(1) << i
-		if memmap.Uint8(0x5D4594, 1062536)&mask != 0 {
+		if ClientItemEnchantments_467430()&mask != 0 {
 			draw(noxrender.ImageHandle(itemEnchantmentIconCall413420(mask)), x, y)
 			x += 35
 		}

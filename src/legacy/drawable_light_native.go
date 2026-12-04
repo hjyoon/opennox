@@ -47,7 +47,7 @@ func nox_drawable_change_light_intensity_native(dr *nox_drawable, intensity C.fl
 		return 0
 	}
 	drawable.SetLightIntensity(float32(intensity))
-	return C.int(drawable.LightIntensityRad)
+	return C.int(drawable.LightRadius)
 }
 
 //export sub_484CE0

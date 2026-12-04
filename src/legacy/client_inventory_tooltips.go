@@ -101,7 +101,7 @@ func inventoryStatusTooltip(packed uint32) int32 {
 	}
 	for effect := range 6 {
 		mask := byte(1) << effect
-		if memmap.Uint8(0x5D4594, 1062536)&mask == 0 {
+		if ClientItemEnchantments_467430()&mask == 0 {
 			continue
 		}
 		if icon == 0 {

@@ -38,13 +38,13 @@ func sub_467410(value C.int) C.int {
 
 //export sub_467420
 func sub_467420(value C.char) C.char {
-	*memmap.PtrUint8(0x5D4594, 1062536) = byte(value)
+	*memmap.PtrUint8(0x5D4594, inventoryItemEnchantmentsOffset_6D7C1C) = byte(value)
 	return value
 }
 
 //export sub_467430
 func sub_467430() C.uchar {
-	return C.uchar(memmap.Uint8(0x5D4594, 1062536))
+	return C.uchar(ClientItemEnchantments_467430())
 }
 
 //export sub_467440

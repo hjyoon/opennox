@@ -185,7 +185,7 @@ func parseConditionalAnimateDraw(thing *client.ObjectType, file *binfile.MemFile
 	}
 	thing.DrawData = unsafe.Pointer(data)
 	thing.DrawFunc = clientDrawParserIDs.conditional
-	thing.Field_60 = 0
+	thing.InitialAnimationFrame = 0
 	return true
 }
 
@@ -201,7 +201,7 @@ func parseSlaveDraw(thing *client.ObjectType, file *binfile.MemFile, attrs *byte
 	thing.DrawFunc = clientDrawParserIDs.slave
 	data := loadStaticRandomDrawData(attrs, file, high)
 	thing.DrawData = unsafe.Pointer(data)
-	thing.Field_60 = 0
+	thing.InitialAnimationFrame = 0
 	return data != nil
 }
 

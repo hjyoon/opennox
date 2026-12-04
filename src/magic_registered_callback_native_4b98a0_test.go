@@ -133,7 +133,7 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 		dr.ZVal, dr.ZVal2 = 8, 3
 		dr.Deadline = frame + 30
 		dr.LightFlags, dr.LightColor = 0x80, noxrender.RGB{R: 11, G: 22, B: 33}
-		dr.LightIntensity, dr.LightIntensityRad, dr.LightIntensityU16 = 7, 123, 456
+		dr.LightIntensity, dr.LightRadius, dr.LightIntensityFixed16 = 7, 123, 456
 		dr.UnionTrail().AnchorX, dr.UnionTrail().AnchorY = 120, 250
 		switch kind {
 		case "orb":
@@ -182,8 +182,8 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 			{int(unsafe.Offsetof(dr.LightFlags)), int(unsafe.Sizeof(dr.LightFlags))},
 			{int(unsafe.Offsetof(dr.LightColor)), int(unsafe.Sizeof(dr.LightColor))},
 			{int(unsafe.Offsetof(dr.LightIntensity)), int(unsafe.Sizeof(dr.LightIntensity))},
-			{int(unsafe.Offsetof(dr.LightIntensityRad)), int(unsafe.Sizeof(dr.LightIntensityRad))},
-			{int(unsafe.Offsetof(dr.LightIntensityU16)), int(unsafe.Sizeof(dr.LightIntensityU16))},
+			{int(unsafe.Offsetof(dr.LightRadius)), int(unsafe.Sizeof(dr.LightRadius))},
+			{int(unsafe.Offsetof(dr.LightIntensityFixed16)), int(unsafe.Sizeof(dr.LightIntensityFixed16))},
 		}
 		for i, v := range before {
 			allowed := false

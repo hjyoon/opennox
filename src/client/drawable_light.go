@@ -41,20 +41,21 @@ func drawableLightAngle(degrees int32) int64 {
 	return (int64(degrees)*0xb60b61 + (1 << 15)) / (1 << 16)
 }
 
-func (s *Drawable) SetLightIntensity(v float32) {
+// SetLightIntensity stores the three drawable light values written by GAME.EXE 00484D70.
+func (s *Drawable) SetLightIntensity(intensity float32) {
 	if s == nil {
 		return
 	}
-	if v > 63 {
-		v = 63
+	if intensity > 63 {
+		intensity = 63
 	}
-	s.LightIntensity = v
-	s.LightIntensityU16 = drawableFixedLightIntensity(v)
-	s.LightIntensityRad = uint32(LightRadius(v))
+	s.LightIntensity = intensity
+	s.LightIntensityFixed16 = encodeDrawableLightIntensity_484D70(intensity)
+	s.LightRadius = uint32(LightRadius(intensity))
 }
 
-func drawableFixedLightIntensity(v float32) uint32 {
-	fixed := float64(v) * 65536
+func encodeDrawableLightIntensity_484D70(intensity float32) uint32 {
+	fixed := float64(intensity) * 65536
 	biased := float64(fixed + 0.5)
 	// The multiplication is exact. For large negative values, chop the
 	// addition toward zero before converting to a signed QWORD.
@@ -67,17 +68,18 @@ func drawableFixedLightIntensity(v float32) uint32 {
 	return uint32(int64(biased))
 }
 
-func LightRadius(intens float32) int {
+// LightRadius computes the world-pixel radius at GAME.EXE 00484C60.
+func LightRadius(intensity float32) int {
 	const (
 		minIntensity = 1.0
 		bias         = 4.0
 		divisor      = 961.0
 		scale        = float64(float32(0.001))
 	)
-	if !(intens > minIntensity) {
+	if !(intensity > minIntensity) {
 		return 0
 	}
-	value := float64(intens)
+	value := float64(intensity)
 	falloff := (bias+min(value, 31))/(bias+minIntensity) + 1
 	radius := math.Sqrt(falloff * (value * value / (divisor * scale)))
 	if !(radius < 0x1p63) {

@@ -10,10 +10,10 @@ import (
 
 func TestDrawableLightXferDataPE32Layout(t *testing.T) {
 	dr := &Drawable{
-		LightFlags:        0x01020304,
-		LightIntensity:    1.25,
-		LightIntensityRad: 0x11121314,
-		LightIntensityU16: 0x21222324,
+		LightFlags:            0x01020304,
+		LightIntensity:        1.25,
+		LightRadius:           0x11121314,
+		LightIntensityFixed16: 0x21222324,
 		LightColor: noxrender.RGB{
 			R: 0x31323334,
 			G: -2,
@@ -45,8 +45,8 @@ func TestDrawableLightXferDataPE32Layout(t *testing.T) {
 	checks32 := map[int]uint32{
 		0:   dr.LightFlags,
 		4:   math.Float32bits(dr.LightIntensity),
-		8:   dr.LightIntensityRad,
-		12:  dr.LightIntensityU16,
+		8:   dr.LightRadius,
+		12:  dr.LightIntensityFixed16,
 		16:  uint32(int32(dr.LightColor.R)),
 		20:  uint32(int32(dr.LightColor.G)),
 		24:  uint32(int32(dr.LightColor.B)),
@@ -91,10 +91,10 @@ func TestDrawableLightXferDataPE32Layout(t *testing.T) {
 
 func TestDrawableApplyLightXferDataPE32RoundTrip(t *testing.T) {
 	want := &Drawable{
-		LightFlags:        0x01020304,
-		LightIntensity:    17.25,
-		LightIntensityRad: 0x11121314,
-		LightIntensityU16: 0x21222324,
+		LightFlags:            0x01020304,
+		LightIntensity:        17.25,
+		LightRadius:           0x11121314,
+		LightIntensityFixed16: 0x21222324,
 		LightColor: noxrender.RGB{
 			R: -17,
 			G: 257,

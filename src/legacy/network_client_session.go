@@ -9,6 +9,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func clientSessionPacketSize(op netmsg.Op) int {
@@ -33,14 +34,14 @@ func clientSessionPacketSize(op netmsg.Op) int {
 }
 
 func clientItemEnchantPacket(value byte) {
-	enchantment := memmap.PtrUint8(0x5D4594, 1062536)
-	hadLight := *enchantment&8 != 0
+	enchantment := memmap.PtrUint8(0x5D4594, inventoryItemEnchantmentsOffset_6D7C1C)
+	hadLight := *enchantment&ClientItemLightEnchantment != 0
 	*enchantment = value
-	if !hadLight || *enchantment&8 != 0 {
+	if !hadLight || *enchantment&ClientItemLightEnchantment != 0 {
 		return
 	}
 	player := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
-	if player != nil && !player.HasEnchant(15) {
+	if player != nil && !player.HasEnchant(server.ENCHANT_LIGHT) {
 		thing := GetClient().Cli().Things.TypeByInd(int(int32(player.TypeIDVal)))
 		if thing != nil {
 			player.SetLightIntensity(thing.LightIntensity)

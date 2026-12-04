@@ -55,9 +55,9 @@ func TestHandleObjectLightIntensityNative48EA70PreservesHighAddressDrawable(t *t
 		objectLightHooksFor48EA70(t, dr, 0x1234)); got != len(packet) {
 		t.Fatalf("consumed bytes = %d, want %d", got, len(packet))
 	}
-	if dr.LightIntensity != 63 || dr.LightIntensityRad == 0 || dr.LightIntensityU16 != 63*0x10000 {
+	if dr.LightIntensity != 63 || dr.LightRadius == 0 || dr.LightIntensityFixed16 != 63*0x10000 {
 		t.Fatalf("light intensity state = %v, radius %d, fixed %d",
-			dr.LightIntensity, dr.LightIntensityRad, dr.LightIntensityU16)
+			dr.LightIntensity, dr.LightRadius, dr.LightIntensityFixed16)
 	}
 }
 

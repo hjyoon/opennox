@@ -4891,7 +4891,7 @@ func (sc *e2eScenario) ArmColorLight(name string) {
 			dr.LightIntensity != 2 || dr.LightDirectionMode != 0xFFFF ||
 			binary.LittleEndian.Uint16(dr.ColorLightData()[82:84]) != 45 {
 			e2eError(fmt.Errorf("COLOR LIGHT PE32 block state: rgb=%+v intensity=%v radius=%d field42=%#x delay=%d",
-				dr.LightColor, dr.LightIntensity, dr.LightIntensityRad, dr.LightDirectionMode,
+				dr.LightColor, dr.LightIntensity, dr.LightRadius, dr.LightDirectionMode,
 				binary.LittleEndian.Uint16(dr.ColorLightData()[82:84])))
 			return
 		}
@@ -4913,7 +4913,7 @@ func (sc *e2eScenario) ArmColorLight(name string) {
 					math.IsNaN(float64(cur.LightIntensity)) {
 					e2eError(fmt.Errorf("COLOR LIGHT map-loaded state is corrupt: drawable=%p update=%p rgb=%+v intensity=%v radius=%d field42=%#x",
 						cur, cur.ClientUpdateFuncPtr, cur.LightColor, cur.LightIntensity,
-						cur.LightIntensityRad, cur.LightDirectionMode))
+						cur.LightRadius, cur.LightDirectionMode))
 					return
 				}
 				mapMaxChannel = max(mapMaxChannel, cur.LightColor.R, cur.LightColor.G, cur.LightColor.B)
@@ -4927,7 +4927,7 @@ func (sc *e2eScenario) ArmColorLight(name string) {
 		cleanup = false
 		e2eLog.Printf("COLOR LIGHT ARMED: drawable=%p type=%d existing-map-lights=%d map-max-channel=%d map-max-intensity=%v world=%v screen=%v rgb=%+v intensity=%v radius=%d frame=%d",
 			dr, typeInd, existing, mapMaxChannel, mapMaxIntensity, pos, e2e.colorLightScreenPos, dr.LightColor,
-			dr.LightIntensity, dr.LightIntensityRad, e2e.colorLightFrameBefore)
+			dr.LightIntensity, dr.LightRadius, e2e.colorLightFrameBefore)
 	})
 }
 
@@ -4936,7 +4936,7 @@ func (sc *e2eScenario) AssertColorLightRenderedAndCleanup(name string) {
 		dr := e2e.colorLightDrawable
 		return dr != nil && noxServer.Frame() >= e2e.colorLightFrameBefore+4 &&
 			dr.LightColor.R == 255 && dr.LightColor.G == 0 && dr.LightColor.B == 0 &&
-			dr.LightIntensity >= 48 && dr.LightIntensity <= 63 && dr.LightIntensityRad > 0
+			dr.LightIntensity >= 48 && dr.LightIntensity <= 63 && dr.LightRadius > 0
 	}, func() {
 		dr := e2e.colorLightDrawable
 		baseline := e2e.colorLightBaseline
@@ -4980,7 +4980,7 @@ func (sc *e2eScenario) AssertColorLightRenderedAndCleanup(name string) {
 		}
 		if gridCells == 0 || maxRedDelta == 0 {
 			e2eError(fmt.Errorf("COLOR LIGHT produced no red-only soft-light grid contribution: cells=%d max-delta=%d rgb=%+v intensity=%v radius=%d",
-				gridCells, maxRedDelta, dr.LightColor, dr.LightIntensity, dr.LightIntensityRad))
+				gridCells, maxRedDelta, dr.LightColor, dr.LightIntensity, dr.LightRadius))
 			return
 		}
 
@@ -5011,7 +5011,7 @@ func (sc *e2eScenario) AssertColorLightRenderedAndCleanup(name string) {
 		}
 		e2eLog.Printf("COLOR LIGHT RENDERED: drawable=%p frames=%d->%d rgb=%+v intensity=%v radius=%d grid-cells=%d grid-max-red=%d pixels=%d pixel-max-red=%d roi=%v",
 			dr, e2e.colorLightFrameBefore, noxServer.Frame(), dr.LightColor,
-			dr.LightIntensity, dr.LightIntensityRad, gridCells, maxRedDelta,
+			dr.LightIntensity, dr.LightRadius, gridCells, maxRedDelta,
 			redPixels, maxPixelDelta, roi)
 	})
 }

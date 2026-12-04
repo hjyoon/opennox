@@ -15,8 +15,14 @@ import (
 )
 
 const (
-	InventoryExperienceOffset_6D7C24 = 1062544 // GAME.EXE 0x467444 stores the inventory experience total.
+	inventoryItemEnchantmentsOffset_6D7C1C = 1062536 // GAME.EXE 00467430 reads the equipped-item enchantment byte.
+	InventoryExperienceOffset_6D7C24       = 1062544 // GAME.EXE 00467444 stores the inventory experience total.
+	ClientItemLightEnchantment             = 0x08    // GAME.EXE 0045A8A4 checks this bit for the local player's light.
 )
+
+func ClientItemEnchantments_467430() byte {
+	return memmap.Uint8(0x5D4594, inventoryItemEnchantmentsOffset_6D7C1C)
+}
 
 func inventoryLocalizedString(id string) *uint16 {
 	return loadLocalizedString(id, `C:\NoxPost\src\Client\Gui\guiinv.c`)

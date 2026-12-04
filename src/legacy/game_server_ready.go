@@ -54,8 +54,8 @@ func gameServerReady4DD180(index int32) int {
 			if gameSetupWindows.connection == nil {
 				if Get_nox_server_sanctuaryHelp_54276() == 1 {
 					showClientGameHelp()
-				} else if Sub_459DA0() == 0 {
-					openServerOptionsWindow()
+				} else if ServerOptionsOpen_459DA0() == 0 {
+					openServerOptionsWindow_457500()
 				}
 			}
 		}

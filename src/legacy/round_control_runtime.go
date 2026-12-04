@@ -12,6 +12,10 @@ import (
 )
 
 const (
+	serverOptionsDirtyOffset_6D3DA4 = 1046544 // GAME.EXE 0x459D54 stores the pending options update flag.
+)
+
+const (
 	QuestDisconnectAfterSaveOffset_7504E0 = 1556300 // GAME.EXE 0x4D796B sets the disconnect-after-save player bit.
 	questSaveTransferStatusOffset_6552FC  = 527720  // GAME.EXE 0x41D1A4 stores the client-side transfer status.
 )
@@ -36,13 +40,15 @@ func Sub_409FB0_settings(mode, limit uint16) {
 	setGameModeScoreLimit_409FB0(int16(mode), limit)
 }
 
-func Sub_459D50(value int) {
-	*memmap.PtrUint32(0x5D4594, 1046544) = uint32(value)
+func SetServerOptionsDirty_459D50(value int) {
+	*memmap.PtrUint32(0x5D4594, serverOptionsDirtyOffset_6D3DA4) = uint32(value)
 }
 
-func Sub_459D60() int { return int(memmap.Int32(0x5D4594, 1046544)) }
+func ServerOptionsDirty_459D60() int {
+	return int(memmap.Int32(0x5D4594, serverOptionsDirtyOffset_6D3DA4))
+}
 
-func Sub_459DA0() int { return bool2int(serverWindows.options != nil) }
+func ServerOptionsOpen_459DA0() int { return bool2int(serverWindows.options != nil) }
 
 func Nox_xxx_cliSetSettingsAcquired_4169D0(value int) {
 	settingsAcquiredNative4169D0(int32(value))

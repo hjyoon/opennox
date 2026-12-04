@@ -14,6 +14,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	clientPreviousGameSettingsOffset_6F97D8 = 1200708 // GAME.EXE 0x48F528 copies the settings record to the comparison snapshot.
+)
+
 const clientSettingsRecordSize = 58
 const clientDecodeStringsFile = `C:\NoxPost\src\Client\Network\cdecode.c`
 
@@ -22,7 +26,7 @@ func clientSettingsRecord(index byte) []byte {
 }
 
 func clientGameSettingsPacket(data []byte) {
-	legacyWords.dword_5d4594_1200768 = 0
+	legacyWords.clientGameSettingsChanged_6F9814 = 0
 	frame := binary.LittleEndian.Uint32(data[1:5])
 	if uint32(headSettingsGet3512409470()) >= frame {
 		return
@@ -41,7 +45,7 @@ func clientGameSettingsPacket(data []byte) {
 
 	settings := clientSettingsRecord(0)
 	if int(int8(settings[56])) != int(data[19]) || binary.LittleEndian.Uint16(settings[54:56]) != uint16(data[18]) {
-		legacyWords.dword_5d4594_1200768 = 1
+		legacyWords.clientGameSettingsChanged_6F9814 = 1
 	}
 	binary.LittleEndian.PutUint16(settings[54:56], uint16(data[18]))
 	settings[56] = data[19]
@@ -84,9 +88,9 @@ func clientGameSettings2Packet(data []byte) {
 	clear(serverName)
 	copy(serverName, name)
 
-	snapshot := unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 1200708)), clientSettingsRecordSize)
+	snapshot := unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, clientPreviousGameSettingsOffset_6F97D8)), clientSettingsRecordSize)
 	if !bytes.Equal(snapshot[24:52], data[17:45]) {
-		legacyWords.dword_5d4594_1200768 = 1
+		legacyWords.clientGameSettingsChanged_6F9814 = 1
 	}
 	copy(settings[24:44], data[17:37])
 	applyServerSpellMask(unsafe.Pointer(&settings[24]))
@@ -98,7 +102,7 @@ func clientGameSettings2Packet(data []byte) {
 		setMatchTimerStateNative_40A1F0(0)
 	}
 	copy(snapshot, settings)
-	if Nox_client_isConnected() && legacyWords.dword_5d4594_1200768 != 0 {
+	if Nox_client_isConnected() && legacyWords.clientGameSettingsChanged_6F9814 != 0 {
 		printCenteredText445490(loadLocalizedString("OptionsChanged", clientDecodeStringsFile))
 		Nox_xxx_clientPlaySoundSpecial_452D80(310, 100)
 	}
@@ -112,18 +116,18 @@ func clientGUISettingsPacket(data []byte) {
 	if (oldFlags^data[54])&(1<<5) != 0 {
 		refreshClientOptionRoster()
 	}
-	if sub4169C0Native() == 0 {
-		if Sub_459DA0() == 0 {
+	if clientGameSettingsAcquired_4169C0() == 0 {
+		if ServerOptionsOpen_459DA0() == 0 {
 			if index == 1 {
 				copyGameSettingsRecord_4165F0(1, 0)
 			}
 			if noxflags.HasGame(noxflags.GameModeChat) {
-				if legacyWords.dword_5d4594_1200832 != 0 {
+				if legacyWords.clientNameChangeNoticePending_6F9854 != 0 {
 					player := LocalClientPlayer_853BB0()
 					var text [128]uint16
 					formatWideStringArgs(text[:], loadLocalizedString("NameChange", clientDecodeStringsFile), &player.NameFinal[0], nil)
 					printCenteredText445490(&text[0])
-					legacyWords.dword_5d4594_1200832 = 0
+					legacyWords.clientNameChangeNoticePending_6F9854 = 0
 				}
 				if Get_nox_server_sanctuaryHelp_54276() != 0 {
 					showClientGameHelp()
@@ -132,7 +136,7 @@ func clientGUISettingsPacket(data []byte) {
 		}
 		Nox_xxx_cliSetSettingsAcquired_4169D0(1)
 	}
-	refreshServerOptionsFromLive()
+	refreshServerOptionsFromLive_459C30()
 }
 
 func clientSettingsPacket(op netmsg.Op, data []byte) (int, bool) {

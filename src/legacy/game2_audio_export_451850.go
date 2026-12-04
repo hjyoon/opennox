@@ -300,7 +300,7 @@ func nox_xxx____setargv_9_453060() { setAudioEffectsEnabled(1) }
 func sub_453070() C.int { return C.int(EffectsAudioEnabled_453070()) }
 
 //export sub_453080
-func sub_453080(bit C.char) C.int { return C.int(game2AudioMask453080(int8(bit))) }
+func sub_453080(bit C.char) C.int { return C.int(serverEquipmentFilterBitEnabled_453080(int8(bit))) }
 
 //export sub_451CF0
 func sub_451CF0(p unsafe.Pointer) unsafe.Pointer {

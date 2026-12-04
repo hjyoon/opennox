@@ -9,6 +9,23 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	activeGameSettingsIndexOffset_62F17C      = 371688 // GAME.EXE 0x4165D4 stores the selected settings index.
+	clientGameSettingsAcquiredOffset_62F18C   = 371704 // GAME.EXE 0x4169D4 stores the received settings flag.
+	activeGameSettingsServerNameOffset_62F051 = 371389 // GAME.EXE 0x416330 addresses the active record's server name.
+	activeGameSettingsSpellMaskOffset_62F060  = 371404 // GAME.EXE 0x416438 compares the five spell allowance words.
+	activeGameSettingsWeaponMaskOffset_62F074 = 371424 // GAME.EXE 0x4164A4 reads the copied weapon allowance bytes.
+	activeGameSettingsArmorMaskOffset_62F078  = 371428 // GAME.EXE 0x416480 compares the armor allowance word.
+	activeGameSettingsModeFlagsOffset_62F07C  = 371432 // GAME.EXE 0x41628E reads the enabled game modes.
+	activeGameSettingsScoreLimitOffset_62F07E = 371434 // GAME.EXE 0x4162C1 reads the configured score limit.
+	activeGameSettingsTimeLimitOffset_62F080  = 371436 // GAME.EXE 0x4162FB reads the configured time limit.
+	publishedServerSettingsOffset_62F0D0      = 371516 // GAME.EXE 0x416640 returns the server settings record.
+	publishedServerAccessFlagsOffset_62F134   = 371616 // GAME.EXE 0x416630 returns the access settings bytes.
+	publishedServerResolutionOffset_62F136    = 371618 // GAME.EXE 0x41625C reads the advertised resolution and limit bit.
+	publishedServerPlayerCountOffset_62F137   = 371619 // GAME.EXE 0x416230 stores the advertised player count.
+	publishedServerPlayerLimitOffset_62F138   = 371620 // GAME.EXE 0x41624C stores the advertised player limit.
+)
+
 const gameSettingsRecordOffset4161E0 = uintptr(371380)
 const gameSettingsRecordBytes4161E0 = uintptr(58)
 const (
@@ -149,40 +166,40 @@ func refreshGameSettings_4161E0() int32 {
 		count--
 		limit--
 	}
-	if int32(gameSettingsByte4161E0(371619)) != count {
-		gameSettingsPutByte4161E0(371619, byte(count))
+	if int32(gameSettingsByte4161E0(publishedServerPlayerCountOffset_62F137)) != count {
+		gameSettingsPutByte4161E0(publishedServerPlayerCountOffset_62F137, byte(count))
 		gameSettingsMark4161E0()
 	}
-	if int32(gameSettingsByte4161E0(371620)) != limit {
-		gameSettingsPutByte4161E0(371620, byte(limit))
+	if int32(gameSettingsByte4161E0(publishedServerPlayerLimitOffset_62F138)) != limit {
+		gameSettingsPutByte4161E0(publishedServerPlayerLimitOffset_62F138, byte(limit))
 		gameSettingsMark4161E0()
 	}
-	if int32(gameSettingsByte4161E0(371618)&0xEF) != int32(gameSettingsServiceWord4161E0(gameSettingsVideo4161E0, 0)) {
+	if int32(gameSettingsByte4161E0(publishedServerResolutionOffset_62F136)&0xEF) != int32(gameSettingsServiceWord4161E0(gameSettingsVideo4161E0, 0)) {
 		video := byte(gameSettingsServiceWord4161E0(gameSettingsVideo4161E0, 0))
 		gameSettingsMark4161E0()
-		gameSettingsPutByte4161E0(371618, gameSettingsByte4161E0(371618)&0x80|video)
+		gameSettingsPutByte4161E0(publishedServerResolutionOffset_62F136, gameSettingsByte4161E0(publishedServerResolutionOffset_62F136)&0x80|video)
 	}
 	flags := uint16(gameSettingsServiceWord4161E0(gameSettingsFlags4161E0, 0))
-	cached := int16(gameSettingsWord4161E0(371432))
-	if (gameSettingsWord4161E0(371432)^flags)&0xFFF0 != 0 {
-		gameSettingsPutWord4161E0(371432, uint16(gameSettingsServiceWord4161E0(gameSettingsFlags4161E0, 0)))
-		cached = int16(gameSettingsWord4161E0(371432))
+	cached := int16(gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C))
+	if (gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C)^flags)&0xFFF0 != 0 {
+		gameSettingsPutWord4161E0(activeGameSettingsModeFlagsOffset_62F07C, uint16(gameSettingsServiceWord4161E0(gameSettingsFlags4161E0, 0)))
+		cached = int16(gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C))
 		gameSettingsMark4161E0()
 	}
-	if int32(gameSettingsWord4161E0(371434)) != int32(int16(gameSettingsServiceWord4161E0(gameSettingsGameData4161E0, int32(cached)))) {
-		gameSettingsPutWord4161E0(371434, uint16(gameSettingsServiceWord4161E0(gameSettingsGameData4161E0, int32(int16(gameSettingsWord4161E0(371432))))))
+	if int32(gameSettingsWord4161E0(activeGameSettingsScoreLimitOffset_62F07E)) != int32(int16(gameSettingsServiceWord4161E0(gameSettingsGameData4161E0, int32(cached)))) {
+		gameSettingsPutWord4161E0(activeGameSettingsScoreLimitOffset_62F07E, uint16(gameSettingsServiceWord4161E0(gameSettingsGameData4161E0, int32(int16(gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C))))))
 		gameSettingsMark4161E0()
 	}
-	if gameSettingsByte4161E0(371436) != byte(gameSettingsServiceWord4161E0(gameSettingsModeByte4161E0, int32(int16(gameSettingsWord4161E0(371432))))) {
-		gameSettingsPutByte4161E0(371436, byte(gameSettingsServiceWord4161E0(gameSettingsModeByte4161E0, int32(int16(gameSettingsWord4161E0(371432))))))
+	if gameSettingsByte4161E0(activeGameSettingsTimeLimitOffset_62F080) != byte(gameSettingsServiceWord4161E0(gameSettingsModeByte4161E0, int32(int16(gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C))))) {
+		gameSettingsPutByte4161E0(activeGameSettingsTimeLimitOffset_62F080, byte(gameSettingsServiceWord4161E0(gameSettingsModeByte4161E0, int32(int16(gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C))))))
 		gameSettingsMark4161E0()
 	}
 	var serverName [16]byte
-	gameSettingsStrncpy4161E0(unsafe.Pointer(&serverName[0]), gameSettingsAddress4161E0(371389), 15)
+	gameSettingsStrncpy4161E0(unsafe.Pointer(&serverName[0]), gameSettingsAddress4161E0(activeGameSettingsServerNameOffset_62F051), 15)
 	serverName[15] = 0
 	if !gameSettingsStrncmp4161E0(unsafe.Pointer(&serverName[0]), gameSettingsServiceString4161E0(gameSettingsServerName4161E0), 15) {
 		p := gameSettingsServiceString4161E0(gameSettingsServerName4161E0)
-		gameSettingsStrncpy4161E0(gameSettingsAddress4161E0(371389), p, 15)
+		gameSettingsStrncpy4161E0(gameSettingsAddress4161E0(activeGameSettingsServerNameOffset_62F051), p, 15)
 		gameSettingsMark4161E0()
 	}
 	var mapname [server.SettingsMapNameSize]byte
@@ -196,25 +213,25 @@ func refreshGameSettings_4161E0() int32 {
 	}
 	same := true
 	for i := 0; i < 5; i++ {
-		if gameSettingsDWORD4161E0(371404+4*uintptr(i)) != spell[i] {
+		if gameSettingsDWORD4161E0(activeGameSettingsSpellMaskOffset_62F060+4*uintptr(i)) != spell[i] {
 			same = false
 			break
 		}
 	}
 	if !same {
 		gameSettingsMark4161E0()
-		gameSettingsCopy4161E0(gameSettingsAddress4161E0(371404), unsafe.Pointer(&spell[0]), 20)
+		gameSettingsCopy4161E0(gameSettingsAddress4161E0(activeGameSettingsSpellMaskOffset_62F060), unsafe.Pointer(&spell[0]), 20)
 	}
 	if gameSettingsServiceWord4161E0(gameSettingsCheckFlag4161E0, 1) == 0 {
 		return gameSettingsDirty4161E0()
 	}
-	if gameSettingsDWORD4161E0(371428) != equipment {
-		gameSettingsPutDWORD4161E0(371428, equipment)
+	if gameSettingsDWORD4161E0(activeGameSettingsArmorMaskOffset_62F078) != equipment {
+		gameSettingsPutDWORD4161E0(activeGameSettingsArmorMaskOffset_62F078, equipment)
 		gameSettingsMark4161E0()
 	}
 	same = true
 	for i := 0; i < 4; i++ {
-		if int32(gameSettingsByte4161E0(371424+uintptr(i))) != gameSettingsChar4161E0(item[i]) {
+		if int32(gameSettingsByte4161E0(activeGameSettingsWeaponMaskOffset_62F074+uintptr(i))) != gameSettingsChar4161E0(item[i]) {
 			same = false
 			break
 		}
@@ -222,39 +239,47 @@ func refreshGameSettings_4161E0() int32 {
 	if same {
 		return gameSettingsDirty4161E0()
 	}
-	gameSettingsCopy4161E0(gameSettingsAddress4161E0(371424), unsafe.Pointer(&item[0]), 4)
+	gameSettingsCopy4161E0(gameSettingsAddress4161E0(activeGameSettingsWeaponMaskOffset_62F074), unsafe.Pointer(&item[0]), 4)
 	gameSettingsMark4161E0()
 	return 1
 }
-func clearGameSettingsDirty_4164F0()        { *(*uint32)(gameSettingsDirtyCell4161E0()) = 0 }
-func activeGameSettingsIndex_416580() int32 { return int32(gameSettingsDWORD4161E0(371688)) }
+func clearGameSettingsDirty_4164F0() { *(*uint32)(gameSettingsDirtyCell4161E0()) = 0 }
+func activeGameSettingsIndex_416580() int32 {
+	return int32(gameSettingsDWORD4161E0(activeGameSettingsIndexOffset_62F17C))
+}
 
 // Unsigned index math wraps in uint32. Signed overflow has no C-defined
 // equivalence claim; deterministic int32 offsets never narrow native pointers.
 func activeGameSettingsRecord_4165B0() unsafe.Pointer {
-	return gameSettingsAddress4161E0(uintptr(uint32(371380) + 58*gameSettingsDWORD4161E0(371688)))
+	return gameSettingsAddress4161E0(uintptr(uint32(371380) + 58*gameSettingsDWORD4161E0(activeGameSettingsIndexOffset_62F17C)))
 }
 func gameSettingsSignedRecord4161E0(index int32) unsafe.Pointer {
 	off := int32(uint32(371380) + 58*uint32(index))
 	return gameSettingsAddress4161E0(uintptr(int64(off)))
 }
 func selectGameSettingsRecord_4165D0(index int32) unsafe.Pointer {
-	gameSettingsPutDWORD4161E0(371688, uint32(index))
+	gameSettingsPutDWORD4161E0(activeGameSettingsIndexOffset_62F17C, uint32(index))
 	return gameSettingsSignedRecord4161E0(index)
 }
 func copyGameSettingsRecord_4165F0(from, to int32) int32 {
 	gameSettingsCopy4161E0(gameSettingsSignedRecord4161E0(to), gameSettingsSignedRecord4161E0(from), 58)
 	return to
 }
-func serverAccessFlagsAddress_416630() unsafe.Pointer { return gameSettingsAddress4161E0(371616) }
-func serverSettingsAddress_416640() unsafe.Pointer    { return gameSettingsAddress4161E0(371516) }
+func serverAccessFlagsAddress_416630() unsafe.Pointer {
+	return gameSettingsAddress4161E0(publishedServerAccessFlagsOffset_62F134)
+}
+func serverSettingsAddress_416640() unsafe.Pointer {
+	return gameSettingsAddress4161E0(publishedServerSettingsOffset_62F0D0)
+}
 func wolGameListingUpdatePending_416650() int32 {
 	return int32(gameSettingsDWORD4161E0(wolGameListingUpdatePendingOffset_62F188))
 }
 
 // Current C's if(0) remains a no-op policy, not original broadcast credit.
-func sub416690Native()       {}
-func sub4169C0Native() int32 { return int32(gameSettingsDWORD4161E0(371704)) }
+func sub416690Native() {}
+func clientGameSettingsAcquired_4169C0() int32 {
+	return int32(gameSettingsDWORD4161E0(clientGameSettingsAcquiredOffset_62F18C))
+}
 func clearServerClosed_4169F0() unsafe.Pointer {
 	p := serverSettingsAddress_416640()
 	q := (*byte)(unsafe.Add(p, 100))

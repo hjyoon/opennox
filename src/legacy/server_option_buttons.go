@@ -43,9 +43,9 @@ func pressServerOptionButton(button *gui.Window) {
 		enable := button.DrawData().Field0&4 != 0
 		if !noxflags.HasGame(serverOptionsIndividualLadder | serverOptionsClanLadder) {
 			serverOptionChildren.mapPanel.SetEnabled(enable)
-			serverOptionChildren.pane10197.SetEnabled(enable)
+			serverOptionChildren.matchSettingsPanel_6D3D7C.SetEnabled(enable)
 		}
-		Sub_459D50(1)
+		SetServerOptionsDirty_459D50(1)
 	case 10141:
 		resetSelectedServerRules()
 	case 10145:
@@ -58,19 +58,19 @@ func pressServerOptionButton(button *gui.Window) {
 			}
 			settings.GameFlags &= 0x3fff
 		}
-		closeServerOptionsWindow(false)
+		closeServerOptionsWindow_4597E0(false)
 	case 10149:
-		closeServerOptionsWindow(false)
+		closeServerOptionsWindow_4597E0(false)
 	case 10152:
 		openAdvancedServerOptions((*server.Settings2)(cliGamedataNative416590(1)))
 	case 10159, 10160:
 		switchServerOptionPanel(button, id == 10159)
 	case 10161, 10162:
-		selectServerOptionTab(int32(id - 10160))
+		selectServerOptionTab_4593B0(int32(id - 10160))
 	case 10163:
-		selectServerOptionTab(0)
+		selectServerOptionTab_4593B0(0)
 	case 10330:
-		panel := serverOptionChildren.pane10199
+		panel := serverOptionChildren.teamSettingsPanel_6D3D80
 		if noxflags.HasGamePlay(noxflags.GameplayFlag4) {
 			Nox_xxx_toggleAllTeamFlags_418690(0)
 			GetServer().TeamsRemoveActive(true)
@@ -103,7 +103,7 @@ func pressServerOptionButton(button *gui.Window) {
 	}
 }
 
-func refreshServerOptionsFromLive() int32 {
+func refreshServerOptionsFromLive_459C30() int32 {
 	settings := (*server.Settings2)(cliGamedataNative416590(1))
 	applyServerFilterSettings(settings)
 	if serverWindows.options == nil {

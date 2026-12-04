@@ -11,7 +11,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func serverOptionsNameInputC() *nox_window { return (*nox_window)(serverOptionsNameEntry.C()) }
+func serverOptionsNameInputC() *nox_window { return (*nox_window)(serverOptionsNameEntry_6D3D84.C()) }
 
 func g2ServerAt(p *C.char, off uintptr) unsafe.Pointer { return unsafe.Add(unsafe.Pointer(p), off) }
 func g2ServerMode(p *C.char) uint16                    { return *(*uint16)(g2ServerAt(p, 52)) }
@@ -47,10 +47,10 @@ func nox_xxx_guiServerOptionsProc_458590(unused1 *C.nox_window, event C.int, a, 
 }
 
 //export sub_459150
-func sub_459150() C.char { return C.char(finishServerOptionApply()) }
+func sub_459150() C.char { return C.char(finishServerOptionApply_459150()) }
 
 //export sub_4593B0
-func sub_4593B0(tab C.int) C.int { return C.int(selectServerOptionTab(int32(tab))) }
+func sub_4593B0(tab C.int) C.int { return C.int(selectServerOptionTab_4593B0(int32(tab))) }
 
 //export sub_459560
 func sub_459560(id C.int) C.int { return C.int(orderServerOptionTabs(int32(id))) }
@@ -60,11 +60,11 @@ func sub_459700() C.int { return C.int(resetSelectedServerRules()) }
 
 //export nox_xxx_guiServerOptionsHide_4597E0
 func nox_xxx_guiServerOptionsHide_4597E0(save C.int) *C.int {
-	return (*C.int)(unsafe.Pointer(closeServerOptionsWindow(save != 0)))
+	return (*C.int)(unsafe.Pointer(closeServerOptionsWindow_4597E0(save != 0)))
 }
 
 //export sub_459870
-func sub_459870() *C.char { return (*C.char)(unsafe.Pointer(serverOptionsRules)) }
+func sub_459870() *C.char { return (*C.char)(unsafe.Pointer(serverOptionsRules_6D3B58)) }
 
 //export sub_459A40
 func sub_459A40(name *C.char) C.int {
@@ -77,13 +77,13 @@ func sub_459AA0(output unsafe.Pointer) C.int {
 }
 
 //export sub_459C30
-func sub_459C30() C.int { return C.int(refreshServerOptionsFromLive()) }
+func sub_459C30() C.int { return C.int(refreshServerOptionsFromLive_459C30()) }
 
 //export sub_459D50
-func sub_459D50(v C.int) C.int { Sub_459D50(int(v)); return v }
+func sub_459D50(v C.int) C.int { SetServerOptionsDirty_459D50(int(v)); return v }
 
 //export sub_459D60
-func sub_459D60() C.int { return C.int(Sub_459D60()) }
+func sub_459D60() C.int { return C.int(ServerOptionsDirty_459D60()) }
 
 //export sub_459D80
 func sub_459D80(hidden C.int) C.int {
@@ -91,4 +91,4 @@ func sub_459D80(hidden C.int) C.int {
 }
 
 //export sub_459DA0
-func sub_459DA0() C.int { return C.int(Sub_459DA0()) }
+func sub_459DA0() C.int { return C.int(ServerOptionsOpen_459DA0()) }

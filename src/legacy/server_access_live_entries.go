@@ -35,23 +35,23 @@ func ownedServerWindowText(win *gui.Window, event int, text unsafe.Pointer, colo
 	return serverOptionText(win, event, text, color)
 }
 
-func Sub_455920(name *uint16) { addServerAccessPlayer(name) }
+func AddServerAccessUser_455920(name *uint16) { addServerAccessPlayer(name) }
 
 func addServerAccessPlayer(name *uint16) int32 {
 	win := serverAccessWindows
-	if win.root == nil || win.wnd_10200 == nil {
+	if win.root == nil || win.connectedUsers_6D39B4 == nil {
 		return 0
 	}
-	return int32(ownedServerWindowText(win.wnd_10200, 16397, unsafe.Pointer(name), 3))
+	return int32(ownedServerWindowText(win.connectedUsers_6D39B4, 16397, unsafe.Pointer(name), 3))
 }
 
-func Sub_455950(name *uint16) {
+func RemoveServerAccessUser_455950(name *uint16) {
 	win := serverAccessWindows
 	if win.root == nil {
 		return
 	}
 	if index := findServerAccessPlayer(name); index >= 0 {
-		ownedServerWindowEvent(win.wnd_10200, 16398, uintptr(index), 0)
+		ownedServerWindowEvent(win.connectedUsers_6D39B4, 16398, uintptr(index), 0)
 		if !serverAccessHasRemoteSelection() {
 			enableServerOptionRange(win.root, 10191, 10192, false)
 		}
@@ -59,7 +59,7 @@ func Sub_455950(name *uint16) {
 }
 
 func findServerAccessPlayer(name *uint16) int32 {
-	list := serverAccessWindows.wnd_10200
+	list := serverAccessWindows.connectedUsers_6D39B4
 	if list == nil {
 		return -1
 	}
@@ -77,7 +77,7 @@ func findServerAccessPlayer(name *uint16) int32 {
 }
 
 func serverAccessHasRemoteSelection() bool {
-	list := serverAccessWindows.wnd_10200
+	list := serverAccessWindows.connectedUsers_6D39B4
 	selection := (*int32)(alloc.PointerFromNativeWord(ownedServerWindowEvent(list, 16404, 0, 0)))
 	for ptr := selection; ptr != nil && *ptr >= 0; ptr = (*int32)(unsafe.Add(unsafe.Pointer(ptr), 4)) {
 		name := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(list, 16406, uintptr(*ptr), 0)))

@@ -64,8 +64,8 @@ func showClientGameHelp() {
 	}
 	ownedServerWindowText(child, 16385, unsafe.Pointer(&help[0]), 0)
 	if host {
-		if Sub_459DA0() == 0 {
-			openServerOptionsWindow()
+		if ServerOptionsOpen_459DA0() == 0 {
+			openServerOptionsWindow_457500()
 		}
 		setServerOptionsHidden(true)
 	}

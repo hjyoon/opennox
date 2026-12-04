@@ -168,7 +168,7 @@ func cliGamedataNative416590(index int32) unsafe.Pointer {
 	return memmap.PtrOff(0x5D4594, uintptr(int64(off)))
 }
 func settingsAcquiredNative4169D0(value int32) int32 {
-	*(*uint32)(memmap.PtrOff(0x5D4594, 371704)) = uint32(value)
+	*(*uint32)(memmap.PtrOff(0x5D4594, clientGameSettingsAcquiredOffset_62F18C)) = uint32(value)
 	return value
 }
 func playerForceLessonsNative416E50(send int32) unsafe.Pointer {

@@ -1004,8 +1004,8 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 	if noxflags.HasGame(noxflags.GameModeElimination) && (memmap.Int32(0x973F18, 3800) < 0 || (stt.GameFlags&0x400 == 0)) {
 		legacy.Nox_xxx_ruleSetNoRespawn_40A5E0(0)
 	}
-	legacy.Sub_455C10()
-	legacy.Sub_456050()
+	legacy.HideCTFHUD_455C10()
+	legacy.HideFlagBallHUD_456050()
 	if noxflags.HasGame(noxflags.GameModeQuest) && memmap.Int32(0x973F18, 3800) < 0 {
 		s.sub_4D6B10(true)
 		s.TeamsRemoveActive(true)

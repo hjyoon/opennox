@@ -14,8 +14,8 @@ import (
 
 func TestGame2ServerNativeRulesHead(t *testing.T) {
 	head := cfixture.Game2RulesHead()
-	if head != unsafe.Pointer(serverOptionsRules) {
-		t.Fatalf("rules head = %p, want %p", head, serverOptionsRules)
+	if head != unsafe.Pointer(serverOptionsRules_6D3B58) {
+		t.Fatalf("rules head = %p, want %p", head, serverOptionsRules_6D3B58)
 	}
 	runtime.GC()
 	if got := cfixture.Game2RulesHead(); got != head {
@@ -85,9 +85,9 @@ func TestGame2ServerNativeOptionsWindowGetter(t *testing.T) {
 func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 	g := newWidgetCallbackGUI(t)
 	defer g.DestroyAll()
-	oldRoot, oldName, oldChildren := serverSharedWindows.options, serverOptionsNameEntry, *serverOptionsChildren
+	oldRoot, oldName, oldChildren := serverSharedWindows.options, serverOptionsNameEntry_6D3D84, *serverOptionsChildren
 	defer func() {
-		serverSharedWindows.options, serverOptionsNameEntry, *serverOptionsChildren = oldRoot, oldName, oldChildren
+		serverSharedWindows.options, serverOptionsNameEntry_6D3D84, *serverOptionsChildren = oldRoot, oldName, oldChildren
 	}()
 
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 10, 10, nil)
@@ -111,7 +111,7 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 		})
 		return (*nox_window)(win.C())
 	}
-	serverOptionsNameEntry = asWindow(input([]uint16{'H', 'o', 's', 't', 0}))
+	serverOptionsNameEntry_6D3D84 = asWindow(input([]uint16{'H', 'o', 's', 't', 0}))
 	serverOptionsChildren.lessonLimit = input([]uint16{'1', '2', 0})
 	serverOptionsChildren.timeLimit = input([]uint16{0})
 	mapText := wideWord([]uint16{'c', 'a', 's', 't', 'l', 'e', '\t', 'x', 0})

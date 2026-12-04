@@ -8,7 +8,7 @@ import "C"
 import "unsafe"
 
 func questNoticeNamePending48EA70() int {
-	return int(legacyWords.dword_5d4594_1200832)
+	return int(legacyWords.clientNameChangeNoticePending_6F9854)
 }
 
 func questNoticeGuideFixture48EA70(title string) func() {

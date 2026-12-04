@@ -15,7 +15,7 @@ const serverAccessStrings = `C:\NoxPost\src\client\Gui\ServOpts\access.c`
 var serverAccessClassLabels = [...]string{"WARRIOR", "WIZARD", "CONJURER"}
 
 func sizeServerAccessClassList() int32 {
-	list := serverAccessWindows.wnd_10123
+	list := serverAccessWindows.restrictedClasses_6D39C4
 	if list == nil {
 		return 0
 	}
@@ -47,38 +47,38 @@ func initializeServerAccessSettings() {
 	settings := unsafe.Slice((*byte)(serverSettingsAddress_416640()), 109)
 	password := serverOptionChild(s.root, 10136)
 	ownedServerWindowText(password, 16414, headSettingsPass409470(), 0)
-	setServerAccessLatency(s.wnd_10130, s.wnd_10129, binary.LittleEndian.Uint16(settings[105:107]))
-	setServerAccessLatency(s.wnd_10132, s.wnd_10131, binary.LittleEndian.Uint16(settings[107:109]))
+	setServerAccessLatency(s.minPingEntry_6D39E4, s.minPingCheckbox_6D39D4, binary.LittleEndian.Uint16(settings[105:107]))
+	setServerAccessLatency(s.maxPingEntry_6D39E8, s.maxPingCheckbox_6D39D8, binary.LittleEndian.Uint16(settings[107:109]))
 	if int8(settings[102]) < 0 {
 		serverOptionChild(s.root, 10124).DrawData().Field0 |= 4
 	}
 	if settings[100]&0x20 != 0 {
-		s.wnd_10104.SetEnabled(true)
-		s.wnd_10103.DrawData().Field0 |= 4
+		s.passwordEntry_6D39C8.SetEnabled(true)
+		s.privateCheckbox_6D39A8.DrawData().Field0 |= 4
 	}
-	ownedServerWindowText(s.wnd_10104, 16414, unsafe.Pointer(&settings[78]), 0)
+	ownedServerWindowText(s.passwordEntry_6D39C8, 16414, unsafe.Pointer(&settings[78]), 0)
 	if Sub_4D6F30() != 0 {
-		s.wnd_10102.SetEnabled(false)
+		s.closedCheckbox_6D39A4.SetEnabled(false)
 	} else {
-		s.wnd_10102.SetEnabled(true)
+		s.closedCheckbox_6D39A4.SetEnabled(true)
 		if settings[100]&0x10 != 0 {
-			s.wnd_10102.DrawData().Field0 = 4
+			s.closedCheckbox_6D39A4.DrawData().Field0 = 4
 		} else {
 			serverOptionChild(s.root, 10206).SetEnabled(false)
 		}
 	}
 	serverOptionChild(s.root, 10207).DrawData().Field0 |= 4
-	s.active_list = s.wnd_10105
+	s.selectedAccessList_6D39F0 = s.bannedUsers_6D39AC
 	for _, label := range serverAccessClassLabels {
 		text := loadLocalizedString(label, serverAccessStrings)
-		ownedServerWindowText(s.wnd_10123, 16397, unsafe.Pointer(text), ^uintptr(0))
+		ownedServerWindowText(s.restrictedClasses_6D39C4, 16397, unsafe.Pointer(text), ^uintptr(0))
 	}
 	if settings[100]&0x10 != 0 {
-		s.wnd_10109.SetHidden(false)
-		s.wnd_10105.SetHidden(true)
+		s.allowedUsers_6D39B0.SetHidden(false)
+		s.bannedUsers_6D39AC.SetHidden(true)
 	}
 	if mask := settings[100]; mask != 0 {
-		if data := (*gui.ScrollListBoxData)(s.wnd_10123.WidgetData); data != nil && data.SelectedIndices != nil {
+		if data := (*gui.ScrollListBoxData)(s.restrictedClasses_6D39C4.WidgetData); data != nil && data.SelectedIndices != nil {
 			selected := unsafe.Slice(data.SelectedIndices, 4)
 			n := 0
 			for i := range serverAccessClassLabels {
@@ -90,7 +90,7 @@ func initializeServerAccessSettings() {
 			}
 		}
 	}
-	serverOptionIntText(s.wnd_10133, int32(settings[104]), 0)
+	serverOptionIntText(s.maxPlayersEntry_6D39EC, int32(settings[104]), 0)
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {
 		if player.Index() != server.HostPlayerIndex || !noxflags.HasEngine(noxflags.EngineNoRendering) {
@@ -109,25 +109,25 @@ func refreshServerAccessUI455800() {
 	if s.root == nil {
 		return
 	}
-	serverOptionIntText(s.wnd_10133, int32(headSettingsGetLimit409470()), 0)
+	serverOptionIntText(s.maxPlayersEntry_6D39EC, int32(headSettingsGetLimit409470()), 0)
 	if !noxflags.HasGame(noxflags.GameHost) {
 		return
 	}
-	ownedServerWindowEvent(s.wnd_10105, 16399, 0, 0)
-	ownedServerWindowEvent(s.wnd_10109, 16399, 0, 0)
+	ownedServerWindowEvent(s.bannedUsers_6D39AC, 16399, 0, 0)
+	ownedServerWindowEvent(s.allowedUsers_6D39B0, 16399, 0, 0)
 	for p := sub4168E0Native(); p != nil; p = sub4168F0Native(p) {
 		entry := (*accessAllowed416720)(p)
-		ownedServerWindowText(s.wnd_10109, 16397, unsafe.Pointer(&entry.Name[0]), ^uintptr(0))
+		ownedServerWindowText(s.allowedUsers_6D39B0, 16397, unsafe.Pointer(&entry.Name[0]), ^uintptr(0))
 	}
 	for p := sub416900Native(); p != nil; p = sub416910Native(p) {
 		entry := (*accessBanned416720)(p)
 		if entry.Serial[0] != 0 {
-			ownedServerWindowText(s.wnd_10105, 16397, unsafe.Pointer(&entry.Name[0]), ^uintptr(0))
+			ownedServerWindowText(s.bannedUsers_6D39AC, 16397, unsafe.Pointer(&entry.Name[0]), ^uintptr(0))
 		} else {
 			buf, free := alloc.Make([]uint16{}, 26)
 			buf[0] = '*'
 			copyLegacyCString(buf[1:], &entry.Name[0])
-			ownedServerWindowText(s.wnd_10105, 16397, unsafe.Pointer(&buf[0]), ^uintptr(0))
+			ownedServerWindowText(s.bannedUsers_6D39AC, 16397, unsafe.Pointer(&buf[0]), ^uintptr(0))
 			free()
 		}
 	}

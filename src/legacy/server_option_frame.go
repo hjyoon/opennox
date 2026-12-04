@@ -37,7 +37,7 @@ func serverOptionWindowKey(event int, key, state uintptr) int {
 		}
 		if state == 2 {
 			Nox_xxx_clientPlaySoundSpecial_452D80(231, 100)
-			closeServerOptionsWindow(false)
+			closeServerOptionsWindow_4597E0(false)
 		}
 	}
 	return 1

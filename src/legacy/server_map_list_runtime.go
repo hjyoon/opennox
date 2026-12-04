@@ -102,7 +102,7 @@ func applyServerOptionLabels(settings *server.Settings2) int32 {
 	setServerOptionName(&settings.MapAndServerName[server.SettingsMapNameSize])
 	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(serverOptionsIndividualLadder|serverOptionsClanLadder) {
 		serverOptionChildren.mapPanel.SetEnabled(settings.NewGame == 0)
-		serverOptionChildren.pane10197.SetEnabled(settings.NewGame == 0)
+		serverOptionChildren.matchSettingsPanel_6D3D7C.SetEnabled(settings.NewGame == 0)
 	}
 	toggle := serverOptionChild(serverWindows.options, 10122)
 	if settings.NewGame != 0 {
@@ -110,10 +110,10 @@ func applyServerOptionLabels(settings *server.Settings2) int32 {
 	} else {
 		toggle.DrawData().Field0 &^= 4
 	}
-	*memmap.PtrT[server.Settings3](0x5D4594, 1045488) = settings.AllowedSpellMask
-	*memmap.PtrT[[4]byte](0x5D4594, 1045452) = settings.AllowedWeaponMask
+	*memmap.PtrT[server.Settings3](0x5D4594, serverSpellFilterMaskOffset_6D3984) = settings.AllowedSpellMask
+	*memmap.PtrT[[4]byte](0x5D4594, serverWeaponFilterMaskOffset_6D3960) = settings.AllowedWeaponMask
 	mask := settings.AllowedArmorMask
-	*memmap.PtrUint32(0x5D4594, 1045456) = mask
+	*memmap.PtrUint32(0x5D4594, serverArmorFilterMaskOffset_6D3964) = mask
 	return int32(mask)
 }
 
@@ -130,5 +130,5 @@ func setServerOptionName(name *byte) uintptr {
 	wide, free := alloc.Make([]uint16{}, 100)
 	defer free()
 	copyLegacyCString(wide[:16], name)
-	return serverOptionText(serverOptionsNameEntry, 16414, unsafe.Pointer(&wide[0]), 0)
+	return serverOptionText(serverOptionsNameEntry_6D3D84, 16414, unsafe.Pointer(&wide[0]), 0)
 }

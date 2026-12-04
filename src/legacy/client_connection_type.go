@@ -43,8 +43,8 @@ func openGameConnectionType() {
 	display := clientDisplayStorageNative
 	size := win.Size()
 	win.SetPos(image.Pt(int(display.width)/2-size.X/2, int(display.height)/2-size.Y/2))
-	if Sub_459DA0() == 0 {
-		openServerOptionsWindow()
+	if ServerOptionsOpen_459DA0() == 0 {
+		openServerOptionsWindow_457500()
 	}
 	setServerOptionsHidden(true)
 	for i := range gameConnectionTypes {

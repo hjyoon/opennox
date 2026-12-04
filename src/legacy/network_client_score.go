@@ -228,7 +228,7 @@ func clientMatchWinnerPacket(op netmsg.Op, data []byte) {
 		style = clientMatchTeamText(op, text[:], team, code, reason)
 	}
 	setClientResultText(&text[0], style)
-	closeServerOptionsWindow(false)
+	closeServerOptionsWindow_4597E0(false)
 }
 
 func clientScorePacket(op netmsg.Op, data []byte) int {

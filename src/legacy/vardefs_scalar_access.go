@@ -388,8 +388,8 @@ func Set_dword_5d4594_1200804(frame uint32) {
 	SetMapChangeFrame_6F9838(frame)
 }
 
-func Set_dword_5d4594_1200832(v int) {
-	legacyWords.dword_5d4594_1200832 = legacyUint32(v)
+func SetClientNameChangeNoticePending_6F9854(v int) {
+	legacyWords.clientNameChangeNoticePending_6F9854 = legacyUint32(v)
 }
 
 func Set_dword_5d4594_1569672(v int) {

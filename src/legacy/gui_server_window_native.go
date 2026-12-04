@@ -17,17 +17,17 @@ func init() {
 }
 
 type serverOptionsChildWindows struct {
-	mapList     *nox_window
-	mapPanel    *nox_window
-	pane10197   *nox_window
-	pane10199   *nox_window
-	lessonLimit *nox_window
-	timeLimit   *nox_window
-	pane10150   *nox_window
-	accessTab   *nox_window
-	playersTab  *nox_window
-	pane10153   *nox_window
-	generalTab  *nox_window
+	mapList                        *nox_window
+	mapPanel                       *nox_window
+	matchSettingsPanel_6D3D7C      *nox_window
+	teamSettingsPanel_6D3D80       *nox_window
+	lessonLimit                    *nox_window
+	timeLimit                      *nox_window
+	gamePanel_6D3D90               *nox_window
+	accessTab                      *nox_window
+	playersTab                     *nox_window
+	generalGameOptionsPanel_6D3D9C *nox_window
+	generalTab                     *nox_window
 }
 
 var serverOptionsChildren = (*serverOptionsChildWindows)(unsafe.Pointer(&serverOptionChildren))
@@ -47,4 +47,4 @@ var (
 func nox_game2_server_windows_storage() *C.nox_game2_server_windows_t { return serverSharedWindows }
 
 //export nox_xxx_guiServerOptsLoad_457500
-func nox_xxx_guiServerOptsLoad_457500() C.int { return C.int(openServerOptionsWindow()) }
+func nox_xxx_guiServerOptsLoad_457500() C.int { return C.int(openServerOptionsWindow_457500()) }

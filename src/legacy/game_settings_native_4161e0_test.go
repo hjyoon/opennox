@@ -162,7 +162,7 @@ func gameSettingsCall4161E0(backend string, in gameSettingsInput4161E0) (uint32,
 		sub416690Native()
 		return 0, nil
 	case 0x4169c0:
-		return uint32(sub4169C0Native()), nil
+		return uint32(clientGameSettingsAcquired_4169C0()), nil
 	case 0x4169f0:
 		return 0, clearServerClosed_4169F0()
 	}

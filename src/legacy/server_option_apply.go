@@ -18,7 +18,7 @@ func loadSelectedMapRules(filename string) bool {
 	return loadMapRules4D0550(path, readMapRuleFile4D0670)
 }
 
-func finishServerOptionApply() int8 {
+func finishServerOptionApply_459150() int8 {
 	draft := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 	if draft.GameFlags&uint16(noxflags.GameModeCTF|noxflags.GameModeFlagBall) != 0 {
 		for i := uint8(GetServer().S().Teams.Count()); i < 2; i++ {
@@ -76,13 +76,13 @@ func finishServerOptionApply() int8 {
 		GetServer().S().Spells.EnableAll()
 		GetServer().S().Sub4537F0()
 		current := (*server.Settings2)(cliGamedataNative416590(1))
-		saveMapRules("user.rul", current, serverOptionsRules)
+		saveMapRules("user.rul", current, serverOptionsRules_6D3B58)
 		loadSelectedMapRules(alloc.GoString((*byte)(headSettingsPath409470())))
 		mode := uint16(noxflags.GetGame())
 		readMapRuleDefaults((*server.Settings2)(cliGamedataNative416590(0)), alloc.InternCString("user.rul"),
-			serverOptionsRules, ruleSourceMap|ruleSourceUser, mode)
+			serverOptionsRules_6D3B58, ruleSourceMap|ruleSourceUser, mode)
 	}
-	closeServerOptionsWindow(false)
+	closeServerOptionsWindow_4597E0(false)
 	return 0
 }
 
@@ -100,7 +100,7 @@ func applyServerOptionsFromWindow() {
 				message := loadLocalizedString("NeedTeams", serverOptionsStringsFile)
 				title := memmapWideText(1046560)
 				OpenModalDialog_449A10(root, title, alloc.GoString16(message), gui.DialogFlags(56),
-					func() { finishServerOptionApply() }, nil)
+					func() { finishServerOptionApply_459150() }, nil)
 				SetModalDialogFont_44A360(1)
 				return
 			}
@@ -116,7 +116,7 @@ func applyServerOptionsFromWindow() {
 			return
 		}
 	}
-	finishServerOptionApply()
+	finishServerOptionApply_459150()
 }
 
 func memmapWideText(offset uintptr) string {

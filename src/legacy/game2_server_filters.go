@@ -22,16 +22,22 @@ func sub_4533D0(unused1 *C.nox_window, event C.int, control *C.nox_window, unuse
 }
 
 //export sub_4535E0
-func sub_4535E0(p *C.int) *C.int { *g2ServerWord(1045452) = uint32(*p); return p }
+func sub_4535E0(p *C.int) *C.int {
+	*g2ServerWord(serverWeaponFilterMaskOffset_6D3960) = uint32(*p)
+	return p
+}
 
 //export sub_4535F0
-func sub_4535F0(v C.int) C.int { *g2ServerWord(1045456) = uint32(v); return v }
+func sub_4535F0(v C.int) C.int {
+	*g2ServerWord(serverArmorFilterMaskOffset_6D3964) = uint32(v)
+	return v
+}
 
 //export sub_453600
-func sub_453600() *C.char { return (*C.char)(g2ServerMem(1045452)) }
+func sub_453600() *C.char { return (*C.char)(g2ServerMem(serverWeaponFilterMaskOffset_6D3960)) }
 
 //export sub_453610
-func sub_453610() C.int { return C.int(*g2ServerWord(1045456)) }
+func sub_453610() C.int { return C.int(*g2ServerWord(serverArmorFilterMaskOffset_6D3964)) }
 
 //export sub_453620
 func sub_453620(p *C.uint8_t, mask C.char, set C.int) *C.uint8_t {
@@ -55,12 +61,12 @@ func sub_453640(p *C.uint32_t, mask, set C.int) *C.uint32_t {
 
 //export sub_453660
 func sub_453660(v C.int) C.int {
-	return C.int(bool2int(serverEquipmentMaskHas453660(int32(v))))
+	return C.int(bool2int(serverWeaponMaskHas_453660(int32(v))))
 }
 
 //export sub_453690
 func sub_453690(v C.int) C.int {
-	return C.int(bool2int(serverArmorMaskHas453690(uint32(v))))
+	return C.int(bool2int(serverArmorMaskHas_453690(uint32(v))))
 }
 
 //export sub_4536B0
@@ -79,11 +85,11 @@ func sub_453B80(w *C.nox_window, d *C.nox_window_data) C.int {
 
 //export sub_453F70
 func sub_453F70(p *C.nox_cgo_const_void) {
-	copy(unsafe.Slice((*byte)(g2ServerMem(1045488)), 20), unsafe.Slice((*byte)(unsafe.Pointer(p)), 20))
+	copy(unsafe.Slice((*byte)(g2ServerMem(serverSpellFilterMaskOffset_6D3984)), 20), unsafe.Slice((*byte)(unsafe.Pointer(p)), 20))
 }
 
 //export sub_453F90
-func sub_453F90() *C.char { return (*C.char)(g2ServerMem(1045488)) }
+func sub_453F90() *C.char { return (*C.char)(g2ServerMem(serverSpellFilterMaskOffset_6D3984)) }
 
 //export sub_453FA0
 func sub_453FA0(p unsafe.Pointer, index, set C.int) C.int {

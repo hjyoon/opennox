@@ -7,7 +7,7 @@ import (
 )
 
 func gameSettingsActualDirtyCell4161E0() unsafe.Pointer {
-	return unsafe.Pointer(&legacyAddressableWords.dword_5d4594_371692)
+	return unsafe.Pointer(&legacyAddressableWords.gameSettingsDirty_62F180)
 }
 
 func gameSettingsDefaultWord4161E0(service int, arg int32) uint32 {

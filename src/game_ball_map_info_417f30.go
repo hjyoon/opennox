@@ -45,6 +45,6 @@ func (s *Server) MapInfoSetFlagball417F30() int {
 	if !s.MapInfoSetFlags417EC0() {
 		return 0
 	}
-	legacy.Sub_455F60()
+	legacy.StartFlagBallHUD_455F60()
 	return s.GameBallReset417F50(nil)
 }

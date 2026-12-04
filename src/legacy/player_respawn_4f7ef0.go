@@ -10,7 +10,7 @@ import (
 
 const (
 	playerRespawnSettingsBase4F7EF0        = uintptr(0x5d4594)
-	playerRespawnSettingsOffset4F7EF0      = uintptr(371516)
+	playerRespawnSettingsOffset4F7EF0      = uintptr(publishedServerSettingsOffset_62F0D0)
 	playerRespawnCorpseInitOffset53FBC0    = uintptr(2488736)
 	playerRespawnCorpseTypesOffset53FBC0   = 2488740
 	playerRespawnCorpsePointsBase53FBC0    = uintptr(0x587000)

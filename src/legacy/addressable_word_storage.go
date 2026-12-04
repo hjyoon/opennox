@@ -33,7 +33,7 @@ type legacyAddressableWordState struct {
 	startupMusicPaused_611CDC               uint32
 	timedPauseDeadline_611CF4               uint32
 	importantRecipientMask_85B404           uint32
-	dword_5d4594_371692                     uint32
+	gameSettingsDirty_62F180                uint32 // GAME.EXE 0x416236 marks a changed settings record for publication.
 	dword_5d4594_3804684                    uint32
 	mapgenSelectedObjectTypeIndex_97CB90    uint32 // GAME.EXE 0x527957 stores the selected type for generation.
 	mapgenNextObjectExtent_97CB94           uint32 // GAME.EXE 0x503DA4 stores the next object extent.

@@ -8,7 +8,27 @@ import (
 )
 
 type serverAccessWindowState struct {
-	root, wnd_10102, wnd_10103, wnd_10104, wnd_10105, wnd_10109, wnd_10111, wnd_10112, wnd_10113, wnd_10123, wnd_10125, wnd_10126, wnd_10127, wnd_10128, wnd_10129, wnd_10130, wnd_10131, wnd_10132, wnd_10133, wnd_10200, active_list *gui.Window
+	root                         *gui.Window // GAME.EXE 0x454210 stores the Access tab root at 006D39A0.
+	closedCheckbox_6D39A4        *gui.Window // access.wnd control 10102
+	privateCheckbox_6D39A8       *gui.Window // access.wnd control 10103
+	passwordEntry_6D39C8         *gui.Window // access.wnd control 10104
+	bannedUsers_6D39AC           *gui.Window // access.wnd control 10105
+	allowedUsers_6D39B0          *gui.Window // access.wnd control 10109
+	accessNameEntry_6D39B8       *gui.Window // access.wnd control 10111
+	addUserButton_6D39BC         *gui.Window // access.wnd control 10112
+	removeUserButton_6D39C0      *gui.Window // access.wnd control 10113
+	restrictedClasses_6D39C4     *gui.Window // access.wnd control 10123
+	minExperienceCheckbox_6D39CC *gui.Window // access.wnd control 10125
+	minExperienceEntry_6D39DC    *gui.Window // access.wnd control 10126
+	maxExperienceCheckbox_6D39D0 *gui.Window // access.wnd control 10127
+	maxExperienceEntry_6D39E0    *gui.Window // access.wnd control 10128
+	minPingCheckbox_6D39D4       *gui.Window // access.wnd control 10129
+	minPingEntry_6D39E4          *gui.Window // access.wnd control 10130
+	maxPingCheckbox_6D39D8       *gui.Window // access.wnd control 10131
+	maxPingEntry_6D39E8          *gui.Window // access.wnd control 10132
+	maxPlayersEntry_6D39EC       *gui.Window // access.wnd control 10133
+	connectedUsers_6D39B4        *gui.Window // access.wnd control 10200
+	selectedAccessList_6D39F0    *gui.Window // GAME.EXE 0x45490F selects the displayed access list.
 }
 
 var serverAccessWindows, _ = alloc.New(serverAccessWindowState{})
@@ -20,12 +40,21 @@ type serverRosterState struct {
 var serverRoster, _ = alloc.New(serverRosterState{})
 
 type serverOptionWindowChildren struct {
-	mapList, mapPanel, pane10197, pane10199, lessonLimit, timeLimit,
-	pane10150, accessTab, playersTab, pane10153, generalTab *gui.Window
+	mapList                        *gui.Window // GAME.EXE 006D3D74, control 10114.
+	mapPanel                       *gui.Window // GAME.EXE 006D3D78, control 10183.
+	matchSettingsPanel_6D3D7C      *gui.Window // Control 10197.
+	teamSettingsPanel_6D3D80       *gui.Window // Control 10199.
+	lessonLimit                    *gui.Window // GAME.EXE 006D3D88, control 10134.
+	timeLimit                      *gui.Window // GAME.EXE 006D3D8C, control 10135.
+	gamePanel_6D3D90               *gui.Window // Control 10150.
+	accessTab                      *gui.Window // GAME.EXE 006D3D94, allocated at 004594CC.
+	playersTab                     *gui.Window // GAME.EXE 006D3D98, allocated at 0045946C.
+	generalGameOptionsPanel_6D3D9C *gui.Window // Control 10153.
+	generalTab                     *gui.Window // GAME.EXE 006D3DA0, allocated at 0045954C.
 }
 
 var serverOptionChildren serverOptionWindowChildren
-var serverOptionsNameEntry *gui.Window
+var serverOptionsNameEntry_6D3D84 *gui.Window
 
 func clearServerAccessWindows(destroy int32) int32 {
 	root := serverAccessWindows.root
@@ -56,18 +85,18 @@ func clearServerRosterWindows(destroy bool) {
 	serverWindows.players, serverWindows.removeTeam, serverWindows.renameTeam = nil, nil, nil
 }
 
-func Nox_xxx_guiServerOptionsHide_4597E0(save int) { closeServerOptionsWindow(int32(save) != 0) }
+func Nox_xxx_guiServerOptionsHide_4597E0(save int) { closeServerOptionsWindow_4597E0(int32(save) != 0) }
 
 func Nox_xxx_guiServerOptionsTryHide_4574D0() int {
 	if serverWindows.options == nil {
 		return 0
 	}
-	closeServerOptionsWindow(false)
+	closeServerOptionsWindow_4597E0(false)
 	serverWindows.options = nil
 	return 1
 }
 
-func closeServerOptionsWindow(save bool) *intrusiveListNode425760 {
+func closeServerOptionsWindow_4597E0(save bool) *intrusiveListNode425760 {
 	if root := serverWindows.options; root != nil {
 		g := GetClient().Cli().GUI
 		if root.IsChild(g.Focused()) {
@@ -82,11 +111,11 @@ func closeServerOptionsWindow(save bool) *intrusiveListNode425760 {
 		serverOptionChildren.accessTab = nil
 		closeServerGeneralWindow()
 		serverOptionChildren = serverOptionWindowChildren{}
-		serverOptionsNameEntry = nil
+		serverOptionsNameEntry_6D3D84 = nil
 	}
 	if save {
-		result := clearMapRuleNotes(serverOptionsRules)
-		legacyWords.dword_587000_129656 = 1
+		result := clearMapRuleNotes(serverOptionsRules_6D3B58)
+		legacyWords.serverOptionRulesNeedInit_5A6A78 = 1
 		return result
 	}
 	return nil

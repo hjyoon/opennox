@@ -12,12 +12,16 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	serverOptionsResourceNamesOffset_5A6AE0 = 129760 // GAME.EXE 0x45757F looks up the window file by language.
+)
+
 var serverOptionProcC, serverOptionKeyC, serverOptionDrawC unsafe.Pointer
 var serverOptionsAutoAssignTipC, serverOptionsTeamDamageTipC unsafe.Pointer
 
-func Nox_xxx_guiServerOptsLoad_457500() { openServerOptionsWindow() }
+func Nox_xxx_guiServerOptsLoad_457500() { openServerOptionsWindow_457500() }
 
-func openServerOptionsWindow() int {
+func openServerOptionsWindow_457500() int {
 	if EscapeMenuVisible_446360() != 0 {
 		return 1
 	}
@@ -27,9 +31,9 @@ func openServerOptionsWindow() int {
 		return 1
 	}
 	if noxflags.HasGame(noxflags.GameHost) {
-		Sub_459D50(1)
-		if legacyWords.dword_587000_129656 != 0 {
-			intrusiveListClear425760(serverOptionsRules)
+		SetServerOptionsDirty_459D50(1)
+		if legacyWords.serverOptionRulesNeedInit_5A6A78 != 0 {
+			intrusiveListClear425760(serverOptionsRules_6D3B58)
 		}
 	}
 	render := GetClient().R2()
@@ -40,7 +44,7 @@ func openServerOptionsWindow() int {
 	if language < 0 || language >= 9 {
 		language = 0
 	}
-	resource := alloc.GoString((*byte)(*memmap.PtrPtr(0x587000, 129760+4*uintptr(language))))
+	resource := alloc.GoString((*byte)(*memmap.PtrPtr(0x587000, serverOptionsResourceNamesOffset_5A6AE0+4*uintptr(language))))
 	initializer := serverOptionEventCallback
 	if serverOptionProcC != nil {
 		initializer = gui.WrapFuncC(serverOptionProcC)
@@ -68,21 +72,21 @@ func openServerOptionsWindow() int {
 	} else {
 		root.SetDraw(drawServerOptionsFrame)
 	}
-	serverOptionsNameEntry = root.ChildByID(10101)
+	serverOptionsNameEntry_6D3D84 = root.ChildByID(10101)
 	children := &serverOptionChildren
 	children.mapList = root.ChildByID(10114)
 	children.mapPanel = root.ChildByID(10183)
-	children.pane10197 = root.ChildByID(10197)
-	children.pane10199 = root.ChildByID(10199)
-	children.pane10150 = root.ChildByID(10150)
+	children.matchSettingsPanel_6D3D7C = root.ChildByID(10197)
+	children.teamSettingsPanel_6D3D80 = root.ChildByID(10199)
+	children.gamePanel_6D3D90 = root.ChildByID(10150)
 	children.lessonLimit = root.ChildByID(10134)
 	children.timeLimit = root.ChildByID(10135)
-	children.pane10153 = root.ChildByID(10153)
+	children.generalGameOptionsPanel_6D3D9C = root.ChildByID(10153)
 	installServerOptionTooltip(root.ChildByID(10331), serverOptionsAutoAssignTipC, "AutoAssignOnTT", "AutoAssignOffTT")
 	installServerOptionTooltip(root.ChildByID(10333), serverOptionsTeamDamageTipC, "TeamDamageOnTT", "TeamDamageOffTT")
 
-	panels := [...]*gui.Window{children.pane10150, children.playersTab, children.pane10153,
-		children.mapPanel, children.pane10197, children.pane10199}
+	panels := [...]*gui.Window{children.gamePanel_6D3D90, children.playersTab, children.generalGameOptionsPanel_6D3D9C,
+		children.mapPanel, children.matchSettingsPanel_6D3D7C, children.teamSettingsPanel_6D3D80}
 	for _, panel := range panels {
 		if panel != nil {
 			panel.DrawData().Window = root
@@ -98,7 +102,7 @@ func openServerOptionsWindow() int {
 			panel.SetFunc94(serverOptionEventCallback)
 		}
 	}
-	*memmap.PtrPtr(0x5D4594, 1046352) = unsafe.Pointer(Nox_xxx_gLoadImg("UITabs1").C())
+	*memmap.PtrPtr(0x5D4594, serverOptionsTabImage1Offset_6D3CE4) = unsafe.Pointer(Nox_xxx_gLoadImg("UITabs1").C())
 	serverOptionsTabImage2 = Nox_xxx_gLoadImg("UITabs2").C()
 	serverOptionsTabImage3 = Nox_xxx_gLoadImg("UITabs3").C()
 	slider, lit := Nox_xxx_gLoadImg("UISlider").C(), Nox_xxx_gLoadImg("UISliderLit").C()
@@ -122,17 +126,17 @@ func openServerOptionsWindow() int {
 		tip := alloc.GoString16(loadLocalizedString("servopts.wnd:TeamTT", serverOptionsStringsFile))
 		team.DrawData().SetTooltip(GetClient().Cli().Strings(), tip)
 		root.ChildByID(10149).SetHidden(false)
-		children.pane10199.SetHidden(true)
+		children.teamSettingsPanel_6D3D80.SetHidden(true)
 		hideServerOptionRange(root, 10145, 10146, true)
 	}
-	if legacyWords.dword_587000_129656 != 0 {
+	if legacyWords.serverOptionRulesNeedInit_5A6A78 != 0 {
 		if Sub_4D6F30() != 0 || *legacyQuestStateWord(1556160) != 0 {
 			ExecConsoleCmd(context.Background(), "execrul OTQuest.rul")
 		} else if noxflags.HasEngine(noxflags.EngineNoRendering) {
 			ExecConsoleCmd(context.Background(), "execrul server.rul")
 		}
 	}
-	legacyWords.dword_587000_129656 = 0
+	legacyWords.serverOptionRulesNeedInit_5A6A78 = 0
 	return 1
 }
 

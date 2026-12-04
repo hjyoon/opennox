@@ -991,10 +991,10 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_C() bool {
 
 func nox_game_guiInit_473680() error {
 	*memmap.PtrPtr(0x5D4594, 1096420) = unsafe.Pointer(nox_xxx_gLoadImg("CursorBitmap").C())
-	if legacy.Sub_455C30() == 0 {
+	if legacy.LoadCTFHUD_455C30() == 0 {
 		return errors.New("sub_455C30 failed")
 	}
-	if legacy.Sub_456070() == 0 {
+	if legacy.LoadFlagBallHUD_456070() == 0 {
 		return errors.New("sub_456070 failed")
 	}
 	if noxClient.guiFPS.initGuiFPS(noxClient.Render(), noxClient.GUI) == 0 {
@@ -1142,9 +1142,9 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 				stt2, freeStt := alloc.New(server.Settings2{})
 				defer freeStt()
 				stt2.MapAndServerName = stt.MapAndServerName
-				v8 := legacy.Sub_459870()
+				v8 := legacy.ServerOptionsRuleList_459870()
 				legacy.Sub_57A1E0(stt2, "user.rul", v8, 3, noxflags.GameFlag(stt.GameFlags))
-				v9 := legacy.Sub_459870()
+				v9 := legacy.ServerOptionsRuleList_459870()
 				legacy.Sub_57AAA0("user.rul", stt, v9)
 			}
 			s.Spells.EnableAll()
@@ -1163,7 +1163,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 			legacy.SetMatchTimerState_40A1F0(v13)
 			legacy.ResetMatchTimerFromModeLimit_40A250()
 			v60 := noxflags.GetGame()
-			v58 := legacy.Sub_459870()
+			v58 := legacy.ServerOptionsRuleList_459870()
 			stt0 := getSettings2ByInd(0)
 			legacy.Sub_57A1E0(stt0, "user.rul", v58, 3, v60)
 			sub_4D2230()
@@ -1432,8 +1432,8 @@ func sub_473840() {
 	legacy.Sub_4AB470()
 	legacy.DestroyVoteIndicator_4C34A0()
 	legacy.Sub_445770()
-	legacy.Sub_456240()
-	legacy.Sub_455EE0()
+	legacy.DestroyFlagBallHUD_456240()
+	legacy.DestroyCTFHUD_455EE0()
 	sub_460E90()
 	legacy.Sub_4505E0()
 	legacy.Sub_46A860()

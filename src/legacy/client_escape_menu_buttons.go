@@ -75,7 +75,7 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 		ToggleEscapeMenu_445C40()
 	case 9008:
 		ToggleEscapeMenu_445C40()
-		openServerOptionsWindow()
+		openServerOptionsWindow_457500()
 	case 9009:
 		ToggleEscapeMenu_445C40()
 		if noxflags.HasGame(noxflags.GameModeQuest) {

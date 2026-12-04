@@ -32,7 +32,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 	name, free := alloc.Make([]uint16{}, 100)
 	defer free()
 	copyLegacyCString(name, (*byte)(headSettingsName409470()))
-	serverOptionText(serverOptionsNameEntry, 16414, unsafe.Pointer(&name[0]), 0)
+	serverOptionText(serverOptionsNameEntry_6D3D84, 16414, unsafe.Pointer(&name[0]), 0)
 	updateServerTeamCountLabel()
 	root := serverWindows.options
 	id := uint(10119)
@@ -42,7 +42,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 	serverOptionChild(root, id).Hide()
 
 	var data *server.Settings2
-	pane := serverOptionChildren.pane10199
+	pane := serverOptionChildren.teamSettingsPanel_6D3D80
 	if noxflags.HasGame(noxflags.GameHost) {
 		pane.SetEnabled(true)
 		if noxflags.HasGame(noxflags.GameModeChat) {
@@ -72,10 +72,10 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 		updateServerSettingsLabels(alloc.InternCString(data.MapName()))
 	} else {
 		serverOptionChild(root, 10161).SetEnabled(false)
-		serverOptionChildren.pane10153.SetEnabled(false)
-		serverOptionChildren.pane10153.Flags |= 8
-		serverOptionChildren.pane10197.SetEnabled(true)
-		enableServerOptionRange(serverOptionChildren.pane10197, 10134, 10135, false)
+		serverOptionChildren.generalGameOptionsPanel_6D3D9C.SetEnabled(false)
+		serverOptionChildren.generalGameOptionsPanel_6D3D9C.Flags |= 8
+		serverOptionChildren.matchSettingsPanel_6D3D7C.SetEnabled(true)
+		enableServerOptionRange(serverOptionChildren.matchSettingsPanel_6D3D7C, 10134, 10135, false)
 		serverOptionChild(root, 10141).Hide()
 		data = input
 		updateServerOptionMapList(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
@@ -96,8 +96,8 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 func showServerOptionQuestControls(value int32) int32 {
 	enabled := value != 1
 	controls := serverOptionChildren
-	serverOptionChild(controls.pane10197, 10152).SetEnabled(enabled)
-	serverOptionChild(controls.pane10197, 10141).SetEnabled(enabled)
+	serverOptionChild(controls.matchSettingsPanel_6D3D7C, 10152).SetEnabled(enabled)
+	serverOptionChild(controls.matchSettingsPanel_6D3D7C, 10141).SetEnabled(enabled)
 	controls.lessonLimit.SetEnabled(enabled)
 	controls.timeLimit.SetEnabled(enabled)
 	root := serverWindows.options

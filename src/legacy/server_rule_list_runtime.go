@@ -216,7 +216,7 @@ func handleRuleListEvent(event int, control, arg uintptr) int {
 		applyServerFilterSettings(settings)
 		applyServerOptionLabels(settings)
 		ownedServerWindowEvent(s.list, 16403, ^uintptr(0), 0)
-		Sub_459D50(1)
+		SetServerOptionsDirty_459D50(1)
 	case 10175:
 		name := encodeRuleListFilename(title, 191624)
 		removeMapRuleFile(settings.MapName(), name)
@@ -278,7 +278,7 @@ func editServerRuleListTitle(control uintptr, id uint) int {
 }
 
 func applyServerFilterSettings(settings *server.Settings2) {
-	*memmap.PtrT[server.Settings3](0x5D4594, 1045488) = settings.AllowedSpellMask
-	*memmap.PtrT[[4]byte](0x5D4594, 1045452) = settings.AllowedWeaponMask
-	*memmap.PtrUint32(0x5D4594, 1045456) = settings.AllowedArmorMask
+	*memmap.PtrT[server.Settings3](0x5D4594, serverSpellFilterMaskOffset_6D3984) = settings.AllowedSpellMask
+	*memmap.PtrT[[4]byte](0x5D4594, serverWeaponFilterMaskOffset_6D3960) = settings.AllowedWeaponMask
+	*memmap.PtrUint32(0x5D4594, serverArmorFilterMaskOffset_6D3964) = settings.AllowedArmorMask
 }

@@ -106,9 +106,9 @@ func handleAdvancedServerOptionsEvent(event int, control *gui.Window) int {
 	switch {
 	case id == 10148:
 		if settings := (*server.Settings2)(activeGameSettingsRecord_4165B0()); settings != nil {
-			settings.AllowedSpellMask = *memmap.PtrT[server.Settings3](0x5D4594, 1045488)
-			settings.AllowedWeaponMask = *memmap.PtrT[[4]byte](0x5D4594, 1045452)
-			settings.AllowedArmorMask = memmap.Uint32(0x5D4594, 1045456)
+			settings.AllowedSpellMask = *memmap.PtrT[server.Settings3](0x5D4594, serverSpellFilterMaskOffset_6D3984)
+			settings.AllowedWeaponMask = *memmap.PtrT[[4]byte](0x5D4594, serverWeaponFilterMaskOffset_6D3960)
+			settings.AllowedArmorMask = memmap.Uint32(0x5D4594, serverArmorFilterMaskOffset_6D3964)
 		}
 		closeAdvancedServerOptions()
 	case id >= 10164 && id <= 10167:

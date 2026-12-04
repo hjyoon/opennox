@@ -11,8 +11,8 @@ import (
 var serverAccessState = (*C.nox_gui_server_access_state)(unsafe.Pointer(serverAccessWindows))
 
 var (
-	_ [unsafe.Sizeof(serverAccessWindowState{})]byte               = [C.sizeof_nox_gui_server_access_state]byte{}
-	_ [unsafe.Offsetof(serverAccessWindowState{}.active_list)]byte = [unsafe.Offsetof(C.nox_gui_server_access_state{}.active_list)]byte{}
+	_ [unsafe.Sizeof(serverAccessWindowState{})]byte                             = [C.sizeof_nox_gui_server_access_state]byte{}
+	_ [unsafe.Offsetof(serverAccessWindowState{}.selectedAccessList_6D39F0)]byte = [unsafe.Offsetof(C.nox_gui_server_access_state{}.selectedAccessList_6D39F0)]byte{}
 )
 
 //export nox_gui_server_access_storage
@@ -25,7 +25,7 @@ func init() {
 
 //export nox_xxx_guiServerAccessLoad_4541D0
 func nox_xxx_guiServerAccessLoad_4541D0(parent *C.nox_window) *C.nox_window {
-	return (*C.nox_window)(openServerAccess(asWindow(parent)).C())
+	return (*C.nox_window)(openServerAccess_4541D0(asWindow(parent)).C())
 }
 
 //export sub_454A90
@@ -59,7 +59,7 @@ func sub_455920(name *C.wchar2_t) C.int {
 }
 
 //export sub_455950
-func sub_455950(name *C.wchar2_t) { Sub_455950((*uint16)(unsafe.Pointer(name))) }
+func sub_455950(name *C.wchar2_t) { RemoveServerAccessUser_455950((*uint16)(unsafe.Pointer(name))) }
 
 //export sub_4559B0
 func sub_4559B0(name *C.wchar2_t) C.int {

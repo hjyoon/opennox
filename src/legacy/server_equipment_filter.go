@@ -55,11 +55,11 @@ func openServerObjectFilters(parent *gui.Window, classMask int32) *gui.Window {
 	domain, mask, count := titleWeapon415960, uint32(0), 0
 	switch classMask {
 	case 0x1000000:
-		legacyWords.dword_5d4594_1045460 = 0
+		legacyWords.serverEquipmentFilterArmorSelected_6D3968 = 0
 		copyLegacyWide(&title[0], loadLocalizedString("Weapons", serverObjectFilterStrings))
 		mask, count = 4, 25
 	case 0x2000000:
-		legacyWords.dword_5d4594_1045460 = 1
+		legacyWords.serverEquipmentFilterArmorSelected_6D3968 = 1
 		copyLegacyWide(&title[0], loadLocalizedString("servopts.wnd:Armor", serverObjectFilterStrings))
 		domain, mask, count = titleArmor415960, 1, 26
 	}
@@ -74,7 +74,7 @@ func openServerObjectFilters(parent *gui.Window, classMask int32) *gui.Window {
 	ownedServerWindowText(list, 16385, unsafe.Pointer(&title[0]), 0)
 	ownedServerWindowText(list, 16408, root.ChildByID(1513).C(), 0)
 	ownedServerWindowText(list, 16409, root.ChildByID(1514).C(), 0)
-	*memmap.PtrUint32(0x5D4594, 1045472+4*uintptr(legacyWords.dword_5d4594_1045460)) = rows
+	*memmap.PtrUint32(0x5D4594, serverEquipmentFilterRowCountsOffset_6D3974+4*uintptr(legacyWords.serverEquipmentFilterArmorSelected_6D3968)) = rows
 	refreshServerObjectFilter453750()
 	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) {
 		enableServerOptionRange(root, 1515, 1533, false)
@@ -146,16 +146,16 @@ func handleServerObjectFilter(event int, control *gui.Window) {
 		refreshServerObjectFilter453750()
 		return
 	case 1515, 1516:
-		offset := uintptr(1045452)
-		if legacyWords.dword_5d4594_1045460 != 0 {
-			offset = 1045456
+		offset := uintptr(serverWeaponFilterMaskOffset_6D3960)
+		if legacyWords.serverEquipmentFilterArmorSelected_6D3968 != 0 {
+			offset = serverArmorFilterMaskOffset_6D3964
 		}
 		*memmap.PtrUint32(0x5D4594, offset) = 0
 		if id == 1515 {
 			*memmap.PtrUint32(0x5D4594, offset) = 0xffffffff
 		}
 		refreshServerObjectFilter453750()
-		Sub_459D50(1)
+		SetServerOptionsDirty_459D50(1)
 	default:
 		if id >= 1520 && id <= 1533 {
 			toggleServerObjectFilter(list, control, int(id-1520))
@@ -174,7 +174,7 @@ func toggleServerObjectFilter(list, control *gui.Window, row int) {
 	if *text == 0 {
 		return
 	}
-	armor := legacyWords.dword_5d4594_1045460 != 0
+	armor := legacyWords.serverEquipmentFilterArmorSelected_6D3968 != 0
 	domain := titleWeapon415960
 	if armor {
 		domain = titleArmor415960
@@ -185,14 +185,14 @@ func toggleServerObjectFilter(list, control *gui.Window, row int) {
 	}
 	enabled := control.DrawData().Field0&4 == 0
 	if armor {
-		mask := memmap.PtrUint32(0x5D4594, 1045456)
+		mask := memmap.PtrUint32(0x5D4594, serverArmorFilterMaskOffset_6D3964)
 		if enabled {
 			*mask |= uint32(flag)
 		} else {
 			*mask &^= uint32(flag)
 		}
 	} else {
-		offset := uintptr(1045452)
+		offset := uintptr(serverWeaponFilterMaskOffset_6D3960)
 		for flag > 255 {
 			flag >>= 8
 			offset++
@@ -204,5 +204,5 @@ func toggleServerObjectFilter(list, control *gui.Window, row int) {
 			*mask &^= byte(flag)
 		}
 	}
-	Sub_459D50(1)
+	SetServerOptionsDirty_459D50(1)
 }

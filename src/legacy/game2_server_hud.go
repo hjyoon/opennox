@@ -56,7 +56,7 @@ func sub_456050() C.int {
 
 //export sub_456070
 func sub_456070() C.int {
-	return C.int(Sub_456070())
+	return C.int(LoadFlagBallHUD_456070())
 }
 
 //export sub_4560D0
@@ -71,7 +71,7 @@ func sub_456240() C.int {
 
 //export sub_455C30
 func sub_455C30() C.int {
-	return C.int(Sub_455C30())
+	return C.int(LoadCTFHUD_455C30())
 }
 
 //export sub_455D80

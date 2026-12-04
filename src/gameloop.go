@@ -993,11 +993,11 @@ func mainloopMaybeSwitchMapXXX() {
 	if legacy.Nox_server_gameDoSwitchMap_40A680() != 0 {
 		legacy.Nox_xxx_netGameSettings_4DEF00()
 		legacy.Nox_server_gameUnsetMapLoad_40A690()
-	} else if legacy.Sub_459D60() != 0 && !noxflags.HasGame(noxflags.GameMapChangePending|noxflags.GameMapDownloadPending) {
-		if legacy.Sub_459DA0() != 0 {
+	} else if legacy.ServerOptionsDirty_459D60() != 0 && !noxflags.HasGame(noxflags.GameMapChangePending|noxflags.GameMapDownloadPending) {
+		if legacy.ServerOptionsOpen_459DA0() != 0 {
 			legacy.Sub_4DF020()
 		}
-		legacy.Sub_459D50(0)
+		legacy.SetServerOptionsDirty_459D50(0)
 	}
 	if noxServer.Frame() >= memmap.Uint32(0x5D4594, 816400) {
 		legacy.RefreshGameSettings_4161E0()
@@ -1037,8 +1037,8 @@ func nox_xxx_cliSetupSession_437190() {
 	c := noxClient
 	legacy.Sub_473960()
 	noxServer.Players.ResetAll()
-	legacy.Sub_455EE0()
-	legacy.Sub_456240()
+	legacy.DestroyCTFHUD_455EE0()
+	legacy.DestroyFlagBallHUD_456240()
 	legacy.Sub_48D800()
 	legacy.Sub_49A8C0()
 	sub_470550()

@@ -25,16 +25,16 @@ func accessInputText(win *gui.Window) *uint16 {
 func drawServerAccessTab(win *gui.Window, draw *gui.WindowData) int {
 	s := serverAccessWindows
 	drawServerTabBackground(win, draw, false)
-	if s.wnd_10111.Flags.Has(gui.StatusEnabled) {
-		p := accessInputText(s.wnd_10111)
+	if s.accessNameEntry_6D39B8.Flags.Has(gui.StatusEnabled) {
+		p := accessInputText(s.accessNameEntry_6D39B8)
 		hasName := p != nil && *p != 0
-		if hasName != s.wnd_10112.Flags.Has(gui.StatusEnabled) {
-			s.wnd_10112.SetEnabled(hasName)
+		if hasName != s.addUserButton_6D39BC.Flags.Has(gui.StatusEnabled) {
+			s.addUserButton_6D39BC.SetEnabled(hasName)
 		}
 	}
-	selected := int32(ownedServerWindowEvent(s.active_list, 16404, 0, 0))
-	if enabled := selected >= 0; enabled != s.wnd_10113.Flags.Has(gui.StatusEnabled) {
-		s.wnd_10113.SetEnabled(enabled)
+	selected := int32(ownedServerWindowEvent(s.selectedAccessList_6D39F0, 16404, 0, 0))
+	if enabled := selected >= 0; enabled != s.removeUserButton_6D39C0.Flags.Has(gui.StatusEnabled) {
+		s.removeUserButton_6D39C0.SetEnabled(enabled)
 	}
 	return 1
 }
@@ -77,14 +77,14 @@ func hideServerOptionRange(root *gui.Window, first, last uint, hidden bool) {
 }
 
 func showServerAccessList(s *serverAccessWindowState, allowed bool, setActive bool) {
-	s.wnd_10109.SetHidden(!allowed)
+	s.allowedUsers_6D39B0.SetHidden(!allowed)
 	hideServerOptionRange(s.root, 10188, 10190, !allowed)
-	s.wnd_10105.SetHidden(allowed)
+	s.bannedUsers_6D39AC.SetHidden(allowed)
 	hideServerOptionRange(s.root, 10185, 10187, allowed)
 	if setActive {
-		s.active_list = s.wnd_10105
+		s.selectedAccessList_6D39F0 = s.bannedUsers_6D39AC
 		if allowed {
-			s.active_list = s.wnd_10109
+			s.selectedAccessList_6D39F0 = s.allowedUsers_6D39B0
 		}
 	}
 }
@@ -106,33 +106,33 @@ func pressServerAccessControl(id uint) {
 		}
 	case 10103:
 		controls := (*byte)(serverAccessFlagsAddress_416630())
-		s.wnd_10104.SetEnabled(s.wnd_10103.DrawData().Field0&4 == 0)
+		s.passwordEntry_6D39C8.SetEnabled(s.privateCheckbox_6D39A8.DrawData().Field0&4 == 0)
 		*controls ^= 0x20
 	case 10112:
-		text := unsafe.Pointer(accessInputText(s.wnd_10111))
-		if s.wnd_10105 == nil || s.wnd_10105.GetFlags().IsHidden() {
+		text := unsafe.Pointer(accessInputText(s.accessNameEntry_6D39B8))
+		if s.bannedUsers_6D39AC == nil || s.bannedUsers_6D39AC.GetFlags().IsHidden() {
 			sub4168A0Native(text)
 		} else {
 			sub416770Native(0, text, nil)
 		}
-		ownedServerWindowText(s.wnd_10111, 16414, memmap.PtrOff(0x5D4594, 1045600), 0)
+		ownedServerWindowText(s.accessNameEntry_6D39B8, 16414, memmap.PtrOff(0x5D4594, 1045600), 0)
 	case 10113:
-		if s.wnd_10102.DrawData().Field0&4 != 0 {
-			selected := int32(ownedServerWindowEvent(s.wnd_10109, 16404, 0, 0))
-			ownedServerWindowEvent(s.wnd_10109, 16398, uintptr(selected), 0)
+		if s.closedCheckbox_6D39A4.DrawData().Field0&4 != 0 {
+			selected := int32(ownedServerWindowEvent(s.allowedUsers_6D39B0, 16404, 0, 0))
+			ownedServerWindowEvent(s.allowedUsers_6D39B0, 16398, uintptr(selected), 0)
 			sub416860Native(selected)
 		} else {
-			selected := int32(ownedServerWindowEvent(s.wnd_10105, 16404, 0, 0))
-			ownedServerWindowEvent(s.wnd_10105, 16398, uintptr(selected), 0)
+			selected := int32(ownedServerWindowEvent(s.bannedUsers_6D39AC, 16404, 0, 0))
+			ownedServerWindowEvent(s.bannedUsers_6D39AC, 16398, uintptr(selected), 0)
 			sub416820Native(selected)
 		}
 	case 10124:
 		control := (*byte)(unsafe.Add(serverAccessFlagsAddress_416630(), 2))
 		*control ^= 0x80
 	case 10125, 10127:
-		check, edit, mask := s.wnd_10125, s.wnd_10126, byte(0x0f)
+		check, edit, mask := s.minExperienceCheckbox_6D39CC, s.minExperienceEntry_6D39DC, byte(0x0f)
 		if id == 10127 {
-			check, edit, mask = s.wnd_10127, s.wnd_10128, 0xf0
+			check, edit, mask = s.maxExperienceCheckbox_6D39D0, s.maxExperienceEntry_6D39E0, 0xf0
 		}
 		value := (*byte)(unsafe.Add(serverAccessFlagsAddress_416630(), 1))
 		if check.DrawData().Field0&4 != 0 {
@@ -145,9 +145,9 @@ func pressServerAccessControl(id uint) {
 			*value = byte(uint32(*value&^mask) | uint32(readServerOptionDecimal(text)))
 		}
 	case 10129, 10131:
-		check, edit, offset := s.wnd_10129, s.wnd_10130, uintptr(5)
+		check, edit, offset := s.minPingCheckbox_6D39D4, s.minPingEntry_6D39E4, uintptr(5)
 		if id == 10131 {
-			check, edit, offset = s.wnd_10131, s.wnd_10132, 7
+			check, edit, offset = s.maxPingCheckbox_6D39D8, s.maxPingEntry_6D39E8, 7
 		}
 		value := unsafe.Slice((*byte)(unsafe.Add(serverAccessFlagsAddress_416630(), offset)), 2)
 		if check.DrawData().Field0&4 != 0 {
@@ -160,7 +160,7 @@ func pressServerAccessControl(id uint) {
 			binary.LittleEndian.PutUint16(value, uint16(readServerOptionDecimal(text)))
 		}
 	case 10191, 10192:
-		disconnectServerAccessSelection(s.wnd_10200, id == 10192)
+		disconnectServerAccessSelection(s.connectedUsers_6D39B4, id == 10192)
 	case 10206, 10207:
 		showServerAccessList(s, id == 10206, true)
 	}

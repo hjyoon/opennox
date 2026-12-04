@@ -210,7 +210,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		noxPerfmon.latePackets = 0
 		*memmap.PtrUint32(0x85B3FC, 120) = 0
 		noxPerfmon.ping = 0
-		legacy.Set_dword_5d4594_1200832(0)
+		legacy.SetClientNameChangeNoticePending_6F9854(0)
 		legacy.Nox_xxx_cliSetSettingsAcquired_4169D0(0)
 		return 1 + n
 	case netmsg.MSG_DESTROY_OBJECT:
@@ -255,13 +255,13 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			legacy.Nox_xxx_playerInitColors_461460(pl)
 		}
 		legacy.Sub_457140(int(playerID), &pl.NameFinal[0])
-		legacy.Sub_455920(&pl.NameFinal[0])
+		legacy.AddServerAccessUser_455920(&pl.NameFinal[0])
 		if gameGetPlayState() == 3 {
 			format := c.Strings().GetStringInFile("PlayerJoined", "cdecode.c")
 			nox_xxx_printCentered_445490(fmt.Sprintf(format, pl.Name()))
 		}
 		if uint32(playerID) == uint32(legacy.ClientPlayerNetCode()) && alloc.GoString16((*uint16)(memmap.PtrOff(0x85B3FC, 12204))) != pl.Name() {
-			legacy.Set_dword_5d4594_1200832(1)
+			legacy.SetClientNameChangeNoticePending_6F9854(1)
 		}
 		return 129
 	case netmsg.MSG_PLAYER_QUIT:
@@ -277,7 +277,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		var msg string
 		if pl != nil {
 			legacy.Sub_456DF0(int(playerID))
-			legacy.Sub_455950(&pl.NameFinal[0])
+			legacy.RemoveServerAccessUser_455950(&pl.NameFinal[0])
 			format := c.Strings().GetStringInFile("PlayerLeft", "cdecode.c")
 			msg = fmt.Sprintf(format, pl.Name())
 

@@ -8,6 +8,14 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+const (
+	serverWeaponFilterMaskOffset_6D3960          = 1045452 // GAME.EXE 0x4535E6 writes the enabled weapon bits.
+	serverArmorFilterMaskOffset_6D3964           = 1045456 // GAME.EXE 0x4535F4 writes the enabled armor bits.
+	serverWeaponFilterByteIndexBaseOffset_6D395F = 1045451 // GAME.EXE 0x45367A uses this base for its one-based byte index.
+	serverEquipmentFilterRowCountsOffset_6D3974  = 1045472 // GAME.EXE 0x453281 stores the populated row count by equipment kind.
+	serverSpellFilterMaskOffset_6D3984           = 1045488 // GAME.EXE 0x453F7B addresses the five-word spell allowance mask.
+)
+
 type serverWindowState struct {
 	objectFilter *gui.Window
 	objectList   *gui.Window
@@ -17,9 +25,9 @@ type serverWindowState struct {
 	players      *gui.Window
 	removeTeam   *gui.Window
 	renameTeam   *gui.Window
-	options      *gui.Window
-	ctfHUD       *gui.Window
-	flagballHUD  *gui.Window
+	options      *gui.Window // GAME.EXE 006D3D70, assigned at 00457596.
+	ctfHUD       *gui.Window // GAME.EXE 006D39F8, read at 00455A11.
+	flagballHUD  *gui.Window // GAME.EXE 006D3A18, read at 00455F21.
 }
 
 var serverWindows, _ = alloc.New(serverWindowState{})
@@ -48,19 +56,19 @@ func g2ServerFirstVisible(d *gui.ScrollListBoxData) int {
 	}
 	return 0
 }
-func game2AudioMask453080(bit int8) int32 {
+func serverEquipmentFilterBitEnabled_453080(bit int8) int32 {
 	mask := uint32(1) << (uint8(bit) & 31)
-	if legacyWords.dword_5d4594_1045460 != 0 {
-		return int32(bool2int(serverArmorMaskHas453690(mask)))
+	if legacyWords.serverEquipmentFilterArmorSelected_6D3968 != 0 {
+		return int32(bool2int(serverArmorMaskHas_453690(mask)))
 	}
-	return int32(bool2int(serverEquipmentMaskHas453660(int32(mask))))
+	return int32(bool2int(serverWeaponMaskHas_453660(int32(mask))))
 }
 
-func serverArmorMaskHas453690(mask uint32) bool {
-	return mask&memmap.Uint32(0x5D4594, 1045456) != 0
+func serverArmorMaskHas_453690(mask uint32) bool {
+	return mask&memmap.Uint32(0x5D4594, serverArmorFilterMaskOffset_6D3964) != 0
 }
 
-func serverEquipmentMaskHas453660(v int32) bool {
+func serverWeaponMaskHas_453660(v int32) bool {
 	index := uintptr(0)
 	word := v
 	if word > 0 {
@@ -75,7 +83,7 @@ func serverEquipmentMaskHas453660(v int32) bool {
 			}
 		}
 	}
-	return byte(word)&memmap.Uint8(0x5D4594, 1045451+index) != 0
+	return byte(word)&memmap.Uint8(0x5D4594, serverWeaponFilterByteIndexBaseOffset_6D395F+index) != 0
 }
 
 func refreshServerObjectFilter453750() int32 {
@@ -84,7 +92,7 @@ func refreshServerObjectFilter453750() int32 {
 		return 0
 	}
 	index := g2ServerFirstVisible((*gui.ScrollListBoxData)(w.WidgetData))
-	count := int32(memmap.Uint32(0x5D4594, 1045472+4*uintptr(legacyWords.dword_5d4594_1045460)))
+	count := int32(memmap.Uint32(0x5D4594, serverEquipmentFilterRowCountsOffset_6D3974+4*uintptr(legacyWords.serverEquipmentFilterArmorSelected_6D3968)))
 	var result int32
 	for id := 1520; id <= 1533; id++ {
 		box := root.ChildByID(uint(id))
@@ -100,7 +108,7 @@ func refreshServerObjectFilter453750() int32 {
 			result = 0
 		} else {
 			box.SetHidden(false)
-			if game2AudioMask453080(int8(index)) != 0 {
+			if serverEquipmentFilterBitEnabled_453080(int8(index)) != 0 {
 				box.DrawData().Field0 |= 4
 			} else {
 				box.DrawData().Field0 &^= 4
@@ -133,7 +141,7 @@ func refreshServerSpellFilter454120() int32 {
 		} else {
 			box.SetHidden(true)
 		}
-		if spell != 0 && serverSpellFilterHas(memmap.PtrOff(0x5D4594, 1045488), spell) {
+		if spell != 0 && serverSpellFilterHas(memmap.PtrOff(0x5D4594, serverSpellFilterMaskOffset_6D3984), spell) {
 			box.DrawData().Field0 |= 4
 		} else {
 			box.DrawData().Field0 &^= 4

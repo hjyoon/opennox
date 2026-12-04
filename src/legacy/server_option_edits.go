@@ -39,7 +39,7 @@ func resetSelectedServerRules() int32 {
 	removeMapRuleFile(settings.MapName(), "user.rul")
 	readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceInternet, settings.GameFlags)
 	applyServerOptionLabels(settings)
-	Sub_459D50(1)
+	SetServerOptionsDirty_459D50(1)
 	return 1
 }
 
@@ -68,7 +68,7 @@ func changeServerOptionList(win *gui.Window, row uintptr) {
 		settings.SetMapName(name)
 		readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, settings.GameFlags)
 		applyServerOptionLabels(settings)
-		Sub_459D50(1)
+		SetServerOptionsDirty_459D50(1)
 	case 10120:
 		settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 		modeButton := serverOptionChild(serverWindows.options, 10119)
@@ -90,7 +90,7 @@ func changeServerOptionList(win *gui.Window, row uintptr) {
 		settings.ScoreLimit = uint16(gameModeScoreLimit_40A020(int16(settings.GameFlags)))
 		settings.TimeLimitMinutes = gameModeTimeLimit_40A180(int16(settings.GameFlags))
 		applyServerOptionLimits(settings)
-		Sub_459D50(1)
+		SetServerOptionsDirty_459D50(1)
 		if noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeQuest) {
 			GetServer().S().Spells.EnableAll()
 			GetServer().S().Sub4537F0()
@@ -130,7 +130,7 @@ func changeServerOptionField(eventArg, id uintptr) int32 {
 	case 10134:
 		value, _ := server.ParseCRTDecimal32(name)
 		settings.ScoreLimit = uint16(max(value, 0))
-		Sub_459D50(1)
+		SetServerOptionsDirty_459D50(1)
 	case 10135:
 		value, _ := server.ParseCRTDecimal32(name)
 		value = max(value, 0)
@@ -139,7 +139,7 @@ func changeServerOptionField(eventArg, id uintptr) int32 {
 			serverOptionIntText(win, 255, ^uintptr(0))
 		}
 		settings.TimeLimitMinutes = uint8(value)
-		Sub_459D50(1)
+		SetServerOptionsDirty_459D50(1)
 	}
 	return 1
 }

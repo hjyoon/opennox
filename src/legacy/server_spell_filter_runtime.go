@@ -60,7 +60,7 @@ func openServerSpellFilter(parent *gui.Window) *gui.Window {
 	ownedServerWindowText(classes, 16408, up.C(), 0)
 	ownedServerWindowText(names, 16409, down.C(), 0)
 	ownedServerWindowText(classes, 16409, down.C(), 0)
-	gameSettingsSpellMask454040(memmap.PtrUint32(0x5D4594, 1045488))
+	gameSettingsSpellMask454040(memmap.PtrUint32(0x5D4594, serverSpellFilterMaskOffset_6D3984))
 	refreshServerSpellFilter454120()
 	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) {
 		enableServerOptionRange(root, 1115, 1133, false)
@@ -126,7 +126,7 @@ func serverSpellUnavailableInFlagBall(settings *server.Settings2, id int32) bool
 func setAllServerSpellFilters(names *gui.Window, enabled bool) {
 	data := (*gui.ScrollListBoxData)(names.WidgetData)
 	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
-	mask := memmap.PtrT[server.Settings3](0x5D4594, 1045488)
+	mask := memmap.PtrT[server.Settings3](0x5D4594, serverSpellFilterMaskOffset_6D3984)
 	if items := g2ServerItems(data); items != nil {
 		for i := range int(data.ItemCount) {
 			if items[i].Text[0] == 0 {
@@ -146,7 +146,7 @@ func setAllServerSpellFilters(names *gui.Window, enabled bool) {
 		}
 	}
 	refreshServerSpellFilter454120()
-	Sub_459D50(1)
+	SetServerOptionsDirty_459D50(1)
 }
 
 func serverSpellFilterNotice(root, control *gui.Window, key string) {
@@ -162,12 +162,12 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 	index := g2ServerFirstVisible(data) + row
 	items := g2ServerItems(data)
 	if data == nil || items == nil || index < 0 || index >= int(data.ItemCount) || items[index].Text[0] == 0 {
-		Sub_459D50(1)
+		SetServerOptionsDirty_459D50(1)
 		return
 	}
 	id := int32(GetServer().S().Spells.ByTitle(alloc.GoString16(&items[index].Text[0])))
 	if id == 0 {
-		Sub_459D50(1)
+		SetServerOptionsDirty_459D50(1)
 		return
 	}
 	if internetGameFlag_85B7B0 != 0 {
@@ -182,8 +182,8 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 		serverSpellFilterNotice(root, control, "plyrspel.c:Illegal")
 		return
 	}
-	setMapRuleSpellBit(memmap.PtrOff(0x5D4594, 1045488), id, control.DrawData().Field0&4 == 0)
-	Sub_459D50(1)
+	setMapRuleSpellBit(memmap.PtrOff(0x5D4594, serverSpellFilterMaskOffset_6D3984), id, control.DrawData().Field0&4 == 0)
+	SetServerOptionsDirty_459D50(1)
 }
 
 func serverSpellFilterEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {

@@ -151,12 +151,15 @@ func TestClientQuestNotices48EA70ActualPacketDispatcher(t *testing.T) {
 					*memmap.PtrUint32(0x5d4594, 371704) = 1
 				}
 				oldPending, oldHelp := questNoticeNamePending48EA70(), Get_nox_server_sanctuaryHelp_54276()
-				Set_dword_5d4594_1200832(0)
+				SetClientNameChangeNoticePending_6F9854(0)
 				if tc.pending {
-					Set_dword_5d4594_1200832(1)
+					SetClientNameChangeNoticePending_6F9854(1)
 				}
 				Set_nox_server_sanctuaryHelp_54276(0)
-				t.Cleanup(func() { Set_dword_5d4594_1200832(oldPending); Set_nox_server_sanctuaryHelp_54276(oldHelp) })
+				t.Cleanup(func() {
+					SetClientNameChangeNoticePending_6F9854(oldPending)
+					Set_nox_server_sanctuaryHelp_54276(oldHelp)
+				})
 				op, size := netmsg.MSG_GAUNTLET, 5
 				if tc.settings {
 					op, size = netmsg.MSG_UPDATE_GUI_GAME_SETTINGS, 60

@@ -104,7 +104,7 @@ func TestPlayerDoScheduledSpell4FB0E0Empty(t *testing.T) {
 	var events []string
 	hooks := playerScheduledSpellTestHooks4FB0E0(t, update, &events)
 
-	if got := playerDoScheduledSpell4FB0E0(unit, nil, hooks); got != 0 {
+	if got := castOldestPreparedSpell4FB0E0(unit, nil, hooks); got != 0 {
 		t.Fatalf("FIFO result = %d, want 0", got)
 	}
 	if want := []string{"update:unit", "count:0"}; !reflect.DeepEqual(events, want) {
@@ -112,7 +112,7 @@ func TestPlayerDoScheduledSpell4FB0E0Empty(t *testing.T) {
 	}
 
 	events = nil
-	if got := playerDoScheduledSpellQueue4FB1D0(unit, nil, hooks); got != 0 {
+	if got := castNewestPreparedSpell4FB1D0(unit, nil, hooks); got != 0 {
 		t.Fatalf("LIFO result = %d, want 0", got)
 	}
 	if want := []string{"update:unit", "count:0"}; !reflect.DeepEqual(events, want) {
@@ -141,7 +141,7 @@ func TestPlayerDoScheduledSpell4FB0E0ReloadsAndShiftsFIFO(t *testing.T) {
 		update.count = update.count&^0xff | 4
 	}
 
-	if got := playerDoScheduledSpell4FB0E0(unit, target, hooks); got != 1 {
+	if got := castOldestPreparedSpell4FB0E0(unit, target, hooks); got != 1 {
 		t.Fatalf("FIFO result = %d, want 1", got)
 	}
 	if got, want := update.spells, ([5]uint32{22, 33, 44, 0, 55}); got != want {
@@ -184,7 +184,7 @@ func TestPlayerDoScheduledSpell4FB0E0RejectedStillConsumes(t *testing.T) {
 		t.Fatal("rejected spell was cast")
 	}
 
-	if got := playerDoScheduledSpell4FB0E0(unit, target, hooks); got != 1 {
+	if got := castOldestPreparedSpell4FB0E0(unit, target, hooks); got != 1 {
 		t.Fatalf("FIFO result = %d, want 1", got)
 	}
 	if got, want := update.spells, ([5]uint32{0, 72, 73, 74, 75}); got != want {
@@ -228,7 +228,7 @@ func TestPlayerDoScheduledSpellQueue4FB1D0ReloadsNewestWithoutClearing(t *testin
 		t.Fatal("LIFO path cleared a spell slot")
 	}
 
-	if got := playerDoScheduledSpellQueue4FB1D0(unit, target, hooks); got != 1 {
+	if got := castNewestPreparedSpell4FB1D0(unit, target, hooks); got != 1 {
 		t.Fatalf("LIFO result = %d, want 1", got)
 	}
 	if got, want := update.spells, ([5]uint32{10, 77, 30, 40, 50}); got != want {
@@ -271,7 +271,7 @@ func TestPlayerDoScheduledSpellQueue4FB1D0RejectedUsesLiveCount(t *testing.T) {
 		t.Fatal("rejected LIFO path cleared a spell slot")
 	}
 
-	if got := playerDoScheduledSpellQueue4FB1D0(unit, nil, hooks); got != 1 {
+	if got := castNewestPreparedSpell4FB1D0(unit, nil, hooks); got != 1 {
 		t.Fatalf("LIFO result = %d, want 1", got)
 	}
 	if got := update.count; got != 0x10203002 {

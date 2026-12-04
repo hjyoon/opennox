@@ -127,11 +127,11 @@ func (w *playerResetWorld4EFF10) hooks() playerResetHooks4EFF10[
 			w.protectedToken = token
 			w.protectedMana = value
 		},
-		storeTrapSpell: func(update *playerResetUpdate4EFF10, index int, value uint32) {
+		storePreparedSpell: func(update *playerResetUpdate4EFF10, index int, value uint32) {
 			w.record(fmt.Sprintf("trap:%s:%d=%d", update.name, index, value))
 			update.trapSpells[index] = value
 		},
-		storeTrapCountLow: func(update *playerResetUpdate4EFF10, value uint8) {
+		storePreparedSpellCountLow: func(update *playerResetUpdate4EFF10, value uint8) {
 			w.record(fmt.Sprintf("trap-count-low:%s=%d", update.name, value))
 			update.trapCount = update.trapCount&^0xff | uint32(value)
 		},

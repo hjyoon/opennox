@@ -300,8 +300,8 @@ func spellGrantToPlayerLegacy4FB550(
 	return GetServer().SpellGrantToPlayer4FB550(unit, spellID, notify, shop, override)
 }
 
-func Nox_xxx_spellGrantToPlayer_4FB550(a1 *server.Object, a2 spell.ID, a3 int, a4 int, a5 int) int {
-	return int(spellGrantToPlayerLegacy4FB550(a1, int32(a2), int32(a3), int32(a4), int32(a5)))
+func GrantPlayerSpell_4FB550(unit *server.Object, spellID spell.ID, notify, shopAward, levelOverride int) int {
+	return int(spellGrantToPlayerLegacy4FB550(unit, int32(spellID), int32(notify), int32(shopAward), int32(levelOverride)))
 }
 
 func wallReflectCollideRuntime4E9D80(srv Server) server.WallReflectCollideRuntime4E9D80 {

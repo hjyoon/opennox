@@ -103,8 +103,8 @@ func TestPlayerCamperOriginal4D7CC0(t *testing.T) {
 				infos[i].StatusFlags = c.Role
 				infos[i].WeaponEquip = c.Equip
 				infos2[i].WeaponEquip = 1
-				entries[i] = PlayerUpdateData{Player: &infos[i], CampPreviousXBits: c.Previous[0], CampPreviousYBits: c.Previous[1], CampStationaryFrame: c.Stamp, IsCamping: c.Marker, CurTraps: 0xabab0000 + uint32(i), CrownPickupFrame: 0xcdcd0000 + uint32(i)}
-				alternates[i] = PlayerUpdateData{Player: &infos2[i], CampPreviousXBits: 0x3f000000, CampPreviousYBits: 0xbf000000, CampStationaryFrame: 0xabcd1234, IsCamping: 0x77, CurTraps: 0xabab0000 + uint32(i), CrownPickupFrame: 0xcdcd0000 + uint32(i)}
+				entries[i] = PlayerUpdateData{Player: &infos[i], CampPreviousXBits: c.Previous[0], CampPreviousYBits: c.Previous[1], CampStationaryFrame: c.Stamp, IsCamping: c.Marker, ActiveGlyphCount: 0xabab0000 + uint32(i), CrownPickupFrame: 0xcdcd0000 + uint32(i)}
+				alternates[i] = PlayerUpdateData{Player: &infos2[i], CampPreviousXBits: 0x3f000000, CampPreviousYBits: 0xbf000000, CampStationaryFrame: 0xabcd1234, IsCamping: 0x77, ActiveGlyphCount: 0xabab0000 + uint32(i), CrownPickupFrame: 0xcdcd0000 + uint32(i)}
 				indices[&units[i]] = i
 				for name, ptr := range map[string]unsafe.Pointer{"unit": unsafe.Pointer(&units[i]), "entry": unsafe.Pointer(&entries[i]), "alternate": unsafe.Pointer(&alternates[i]), "info": unsafe.Pointer(&infos[i]), "alternate info": unsafe.Pointer(&infos2[i])} {
 					assertQuestPlayerStatePointerAbove32Bits4D79C0(t, name, ptr)
@@ -119,7 +119,7 @@ func TestPlayerCamperOriginal4D7CC0(t *testing.T) {
 						info = "entry"
 					}
 				}
-				return playerCamperUpdateView4D7CC0{Previous: [2]uint32{ud.CampPreviousXBits, ud.CampPreviousYBits}, Stamp: ud.CampStationaryFrame, Marker: ud.IsCamping, Info: info, Canaries: [2]uint32{ud.CurTraps, ud.CrownPickupFrame}}
+				return playerCamperUpdateView4D7CC0{Previous: [2]uint32{ud.CampPreviousXBits, ud.CampPreviousYBits}, Stamp: ud.CampStationaryFrame, Marker: ud.IsCamping, Info: info, Canaries: [2]uint32{ud.ActiveGlyphCount, ud.CrownPickupFrame}}
 			}
 			state := func() playerCamperStateView4D7CC0 {
 				out := playerCamperStateView4D7CC0{Frame: frame, Last: camper.LastCheck, Start: camper.StartTime, Fade: camper.FadeTime, Units: make([]playerCamperUnitView4D7CC0, count)}

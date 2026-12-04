@@ -20,7 +20,7 @@ var (
 	_ = [1]struct{}{}[12-unsafe.Sizeof(PlayerUpdateData{}.CustomWaypoints)]
 	_ = [1]struct{}{}[180-unsafe.Offsetof(PlayerUpdateData{}.CustomWaypointWrite)]
 	_ = [1]struct{}{}[181-unsafe.Offsetof(PlayerUpdateData{}.CustomWaypointRead)]
-	_ = [1]struct{}{}[244-unsafe.Offsetof(PlayerUpdateData{}.CurTraps)]
+	_ = [1]struct{}{}[244-unsafe.Offsetof(PlayerUpdateData{}.ActiveGlyphCount)]
 	_ = [1]struct{}{}[272-unsafe.Offsetof(PlayerUpdateData{}.DrawableResetFrame)]
 	_ = [1]struct{}{}[276-unsafe.Offsetof(PlayerUpdateData{}.Player)]
 	_ = [1]struct{}{}[284-unsafe.Offsetof(PlayerUpdateData{}.DialogWith)]

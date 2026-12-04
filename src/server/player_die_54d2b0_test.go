@@ -12,12 +12,12 @@ import (
 func playerDieFixture54D2B0() (*Object, *PlayerUpdateData, *Player) {
 	player := &Player{LastAggressorPending: 44, ProtUnitManaCur: 0x12345678}
 	update := &PlayerUpdateData{
-		ManaCur:        17,
-		BookCasting:    9,
-		TrapSpells:     [5]uint32{1, 2, 3, 4, 5},
-		TrapSpellsCnt:  0xaabbcc05,
-		SpellCastStart: 99,
-		Player:         player,
+		ManaCur:             17,
+		BookCastInProgress:  9,
+		PreparedSpellIDs:    [5]uint32{1, 2, 3, 4, 5},
+		PreparedSpellCount:  0xaabbcc05,
+		SpellCastStartFrame: 99,
+		Player:              player,
 	}
 	unit := &Object{
 		ObjClass:   object.ClassPlayer,
@@ -102,9 +102,9 @@ func TestPlayerDieNative54D2B0SoloCoopOrderAndState(t *testing.T) {
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events = %#v, want %#v", events, wantEvents)
 	}
-	if update.State != PlayerState3 || update.ManaCur != 0 || update.BookCasting != 0 ||
-		update.SpellCastStart != 0 || update.TrapSpells != [5]uint32{} ||
-		update.TrapSpellsCnt != 0xaabbcc00 || player.LastAggressorPending != 0 {
+	if update.State != PlayerState3 || update.ManaCur != 0 || update.BookCastInProgress != 0 ||
+		update.SpellCastStartFrame != 0 || update.PreparedSpellIDs != [5]uint32{} ||
+		update.PreparedSpellCount != 0xaabbcc00 || player.LastAggressorPending != 0 {
 		t.Fatalf("cleared update/player = %#v, field3600=%d", *update, player.LastAggressorPending)
 	}
 	wantFlags := object.FlagDead | object.FlagShort

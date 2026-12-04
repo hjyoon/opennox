@@ -80,7 +80,7 @@ func TestE2EAwardFramePacingNeverInjectsPauseClockOrAwardResults(t *testing.T) {
 		}
 		return true
 	})
-	for _, name := range []string{"Nox_xxx_plyrGiveExp_4EF3A0_exp_level", "Nox_xxx_spellGrantToPlayer_4FB550", "SetHalberd", "Now", "Since", "Ticks", "ClientQuickbarSnapshot", "PauseFXActive_57AF20", "HasGame", "Frame", "setEnableFrameLimit", "Screen", "Key"} {
+	for _, name := range []string{"Nox_xxx_plyrGiveExp_4EF3A0_exp_level", "GrantPlayerSpell_4FB550", "SetHalberd", "Now", "Since", "Ticks", "ClientQuickbarSnapshot", "PauseFXActive_57AF20", "HasGame", "Frame", "setEnableFrameLimit", "Screen", "Key"} {
 		if calls[name] == 0 {
 			t.Errorf("missing real award/pacing observer: %s", name)
 		}

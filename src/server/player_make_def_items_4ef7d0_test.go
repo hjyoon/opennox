@@ -211,15 +211,15 @@ func (w *playerMakeDefItemsWorld4EF7D0) hooks() playerMakeDefItemsHooks4EF7D0[
 			w.record(fmt.Sprintf("update-47:%s=%d", update, value))
 			w.updateField47 = value
 		},
-		storeSpellCastStart: func(update playerMakeDefItemsUpdate4EF7D0, value uint32) {
+		storeSpellCastStartFrame: func(update playerMakeDefItemsUpdate4EF7D0, value uint32) {
 			w.record(fmt.Sprintf("spell-start:%s=%d", update, value))
 			w.spellStart = value
 		},
-		storeTrapSpell: func(update playerMakeDefItemsUpdate4EF7D0, index int, value uint32) {
+		storePreparedSpell: func(update playerMakeDefItemsUpdate4EF7D0, index int, value uint32) {
 			w.record(fmt.Sprintf("trap:%s:%d=%d", update, index, value))
 			w.trapSpells[index] = value
 		},
-		storeTrapCountLow: func(update playerMakeDefItemsUpdate4EF7D0, value uint8) {
+		storePreparedSpellCountLow: func(update playerMakeDefItemsUpdate4EF7D0, value uint8) {
 			w.record(fmt.Sprintf("trap-count-low:%s=%d", update, value))
 			w.trapCount = w.trapCount&^0xff | uint32(value)
 		},

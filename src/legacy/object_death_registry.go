@@ -343,7 +343,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 }
 
 var glyphDieCall54DF30 = func(obj *server.Object) {
-	Nox_xxx_dieGlyph_54DF30(obj)
+	GlyphDeath_54DF30(obj)
 }
 
 func Nox_xxx_gamePlayIsAnyPlayers_40A8A0() int {

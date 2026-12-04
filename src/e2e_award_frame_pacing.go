@@ -98,7 +98,7 @@ func (sc *e2eScenario) CheckAwardFramePacing(name string) {
 					e2eError(fmt.Errorf("stock Haste is not an unlearned spell"))
 					return
 				}
-				if got := legacy.Nox_xxx_spellGrantToPlayer_4FB550(unit, spell.SPELL_HASTE, 1, 1, 1); got != 1 {
+				if got := legacy.GrantPlayerSpell_4FB550(unit, spell.SPELL_HASTE, 1, 1, 1); got != 1 {
 					e2eError(fmt.Errorf("real Haste book award failed: result=%d", got))
 					return
 				}

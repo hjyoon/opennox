@@ -76,11 +76,11 @@ func spellGestureCancelNative4FE680(
 		loadUpdate: func(object *Object) *PlayerUpdateData {
 			return (*PlayerUpdateData)(object.UpdateData)
 		},
-		storeSpellCastStart: func(update *PlayerUpdateData, value uint32) {
-			update.SpellCastStart = value
+		storeSpellCastStartFrame: func(update *PlayerUpdateData, value uint32) {
+			update.SpellCastStartFrame = value
 		},
 		storeCasting: func(update *PlayerUpdateData, value uint8) {
-			update.BookCasting = value
+			update.BookCastInProgress = value
 		},
 		loadPlayer: func(update *PlayerUpdateData) *Player {
 			return update.Player
@@ -158,7 +158,7 @@ func (s *Server) SpellGestureCancel4FE680(
 var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.ObjClass)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.PosVec.X)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(PlayerUpdateData{}.SpellCastStart)]
-	_ = [1]struct{}{}[1-unsafe.Sizeof(PlayerUpdateData{}.BookCasting)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(PlayerUpdateData{}.SpellCastStartFrame)]
+	_ = [1]struct{}{}[1-unsafe.Sizeof(PlayerUpdateData{}.BookCastInProgress)]
 	_ = [1]struct{}{}[1-unsafe.Sizeof(Player{}.PlayerInd)]
 )

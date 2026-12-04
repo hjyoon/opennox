@@ -82,7 +82,7 @@ func (sc *e2eScenario) CreateTransitionSpellPets(name string) {
 				return
 			}
 		}
-		if legacy.Nox_xxx_spellGrantToPlayer_4FB550(host, spell.SPELL_CHARM, 0, 0, 1) != 1 {
+		if legacy.GrantPlayerSpell_4FB550(host, spell.SPELL_CHARM, 0, 0, 1) != 1 {
 			e2eError(fmt.Errorf("pet transition: Charm award failed"))
 		}
 	})

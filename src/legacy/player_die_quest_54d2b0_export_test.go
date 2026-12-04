@@ -34,8 +34,8 @@ func TestPlayerDieQuest54D2B0RealCEntryNativeLivesStatsAndPenalty(t *testing.T) 
 			t.Cleanup(freeHealth)
 			questPenaltyLegacyHighPointers54CBD0(t, unsafe.Pointer(health))
 			unit.ObjClass, unit.ObjFlags, unit.HealthData = object.ClassPlayer, object.FlagDead|object.FlagEnabled, health
-			unit.NetCode, update.ManaCur, update.ExtraLives, update.TrapSpellsCnt = 0x1234, 17, lives, 0xaabbcc05
-			update.TrapSpells = [5]uint32{1, 2, 3, 4, 5}
+			unit.NetCode, update.ManaCur, update.ExtraLives, update.PreparedSpellCount = 0x1234, 17, lives, 0xaabbcc05
+			update.PreparedSpellIDs = [5]uint32{1, 2, 3, 4, 5}
 			p.PlayerUnit, p.PlayerInd, p.GoldVal = unit, 31, 101
 			p.Info().SetPlayerClass(player.Class(255))
 			*playerDieQuestTestWord54D2B0(t, p, "questAnkhsUsed") = 19
@@ -91,7 +91,7 @@ func TestPlayerDieQuest54D2B0RealCEntryNativeLivesStatsAndPenalty(t *testing.T) 
 				return -77 // Both original notification/statistics returns are ignored.
 			}
 			playerDieExportCall54D2B0(unit)
-			if states != 1 || abilities != 1 || update.State != server.PlayerState3 || update.ManaCur != 0 || update.TrapSpells != [5]uint32{} || update.TrapSpellsCnt != 0xaabbcc00 {
+			if states != 1 || abilities != 1 || update.State != server.PlayerState3 || update.ManaCur != 0 || update.PreparedSpellIDs != [5]uint32{} || update.PreparedSpellCount != 0xaabbcc00 {
 				t.Fatal("common native death did not finish")
 			}
 			if lives != 0 {

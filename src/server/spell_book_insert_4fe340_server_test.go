@@ -63,9 +63,9 @@ func TestSpellBookInsertNative4FE340Layouts(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantObjectClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantObjectFlags},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
-		{"PlayerUpdateData.BookCasting", unsafe.Offsetof(PlayerUpdateData{}.BookCasting), wantCasting},
-		{"PlayerUpdateData.SpellCastStart", unsafe.Offsetof(PlayerUpdateData{}.SpellCastStart), wantCastStart},
-		{"PlayerUpdateData.CurTraps", unsafe.Offsetof(PlayerUpdateData{}.CurTraps), wantCurTraps},
+		{"PlayerUpdateData.BookCastInProgress", unsafe.Offsetof(PlayerUpdateData{}.BookCastInProgress), wantCasting},
+		{"PlayerUpdateData.SpellCastStartFrame", unsafe.Offsetof(PlayerUpdateData{}.SpellCastStartFrame), wantCastStart},
+		{"PlayerUpdateData.ActiveGlyphCount", unsafe.Offsetof(PlayerUpdateData{}.ActiveGlyphCount), wantCurTraps},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"PlayerUpdateData.Trade70", unsafe.Offsetof(PlayerUpdateData{}.TradeSession), wantUpdateTrade},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
@@ -95,8 +95,8 @@ func TestSpellBookInsertNative4FE340PreservesPointersAndFields(t *testing.T) {
 	player := &Player{PlayerInd: 0xe1}
 	player.SpellLvl[spellBookInsertGlyph4FE340] = 1
 	update := &PlayerUpdateData{
-		Player:   player,
-		CurTraps: 0xffffff01,
+		Player:           player,
+		ActiveGlyphCount: 0xffffff01,
 	}
 	unit := &Object{
 		ObjClass:   0x80000004,
@@ -194,8 +194,8 @@ func TestSpellBookInsertNative4FE340PreservesPointersAndFields(t *testing.T) {
 			return 0x10203040
 		},
 		loadAllocator: func() SpellBookInsertAllocator4FE340 {
-			if state != spellBookInsertState4FE340 || update.BookCasting != 1 || update.SpellCastStart != 0x89abcdef {
-				t.Fatalf("allocator loaded before cast state mutation: state=%d casting=%d start=%#x", state, update.BookCasting, update.SpellCastStart)
+			if state != spellBookInsertState4FE340 || update.BookCastInProgress != 1 || update.SpellCastStartFrame != 0x89abcdef {
+				t.Fatalf("allocator loaded before cast state mutation: state=%d casting=%d start=%#x", state, update.BookCastInProgress, update.SpellCastStartFrame)
 			}
 			return func() *MagicEntityClass { return entity }
 		},
@@ -229,8 +229,8 @@ func TestSpellBookInsertNative4FE340PreservesPointersAndFields(t *testing.T) {
 	if state != spellBookInsertState4FE340 || frameLoads != 2 {
 		t.Fatalf("state/frame loads = (%d, %d), want (%d, 2)", state, frameLoads, spellBookInsertState4FE340)
 	}
-	if update.BookCasting != 1 || update.SpellCastStart != 0x89abcdef || update.Player != player {
-		t.Fatalf("update mutated incorrectly: casting=%d start=%#x player=%p", update.BookCasting, update.SpellCastStart, update.Player)
+	if update.BookCastInProgress != 1 || update.SpellCastStartFrame != 0x89abcdef || update.Player != player {
+		t.Fatalf("update mutated incorrectly: casting=%d start=%#x player=%p", update.BookCastInProgress, update.SpellCastStartFrame, update.Player)
 	}
 	if entity.Caster != unit || entity.PhonemeNode != definitions {
 		t.Fatalf("entity pointers = (%p, %p), want (%p, %p)", entity.Caster, entity.PhonemeNode, unit, definitions)

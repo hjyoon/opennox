@@ -334,8 +334,8 @@ func init() {
 	legacy.DetonateGlyphOnUpdate_538280 = detonateGlyphOnUpdate_538280
 	legacy.ExpireSpellProjectile_4E71F0 = expireSpellProjectile_4E71F0
 	legacy.Nox_bomberDead_54A150 = nox_bomberDead_54A150
-	legacy.Nox_xxx_dieGlyph_54DF30 = nox_xxx_dieGlyph_54DF30
-	legacy.Nox_xxx_collideGlyph_4E9A00 = nox_xxx_collideGlyph_4E9A00
+	legacy.GlyphDeath_54DF30 = glyphDeath_54DF30
+	legacy.CollideGlyph_4E9A00 = collideGlyph_4E9A00
 	legacy.SendServerPlayerSave_41CC00 = sendServerPlayerSave_41CC00
 	legacy.SendMOTDToPlayer_4DD140 = sendMOTDToPlayer_4DD140
 	legacy.SelectMapgenWallDefinition_526CA0 = selectMapgenWallDefinition_526CA0

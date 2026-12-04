@@ -62,7 +62,7 @@ func TestSpellGrantExport4FB550PreservesNativePointerAndScalars(t *testing.T) {
 
 	fake.result = 0x1234567
 	wantArgs = [4]int32{10, -2, 3, -4}
-	if got := Nox_xxx_spellGrantToPlayer_4FB550(unit, spell.ID(wantArgs[0]), int(wantArgs[1]), int(wantArgs[2]), int(wantArgs[3])); got != int(fake.result) {
+	if got := GrantPlayerSpell_4FB550(unit, spell.ID(wantArgs[0]), int(wantArgs[1]), int(wantArgs[2]), int(wantArgs[3])); got != int(fake.result) {
 		t.Fatalf("Go wrapper result = %d, want %d", got, fake.result)
 	}
 	if fake.unit != unit || fake.args != wantArgs {

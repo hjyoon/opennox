@@ -26,65 +26,65 @@ type playerMakeDefItemsResult4EF7D0[O, P comparable] struct {
 }
 
 type playerMakeDefItemsHooks4EF7D0[O, U, P, I, H, M comparable] struct {
-	loadUnitArg              func() O
-	loadUpdateData           func(O) U
-	loadPlayer               func(U) P
-	loadPlayerInfo           func(P) I
-	loadRestoreStatsArg      func() int32
-	removePoison             func(O)
-	setHealthMaximum         func(O)
-	refreshMana              func(O)
-	cancelAbilities          func(O)
-	resetCamping             func(O)
-	storeQuestExit           func(U, O)
-	storeQuestWarpGate       func(U, O)
-	storeSlowStacks          func(O, uint8)
-	storeDamageCarryBits     func(U, uint32)
-	storeUpdateField19       func(U, uint16)
-	storeHealthCursor        func(U, uint16)
-	loadHealthData           func(O) H
-	loadHealthCurrent        func(H) uint16
-	storeHealthSample        func(U, int, uint16)
-	loadObjectFlags          func(O) uint32
-	storeObjectFlags         func(O, uint32)
-	setPlayerState           func(O, PlayerState)
-	clearBuffs               func(O)
-	storeUpdateField47       func(U, uint8)
-	storeSpellCastStart      func(U, uint32)
-	storeTrapSpell           func(U, int, uint32)
-	storeTrapCountLow        func(U, uint8)
-	storeHarpoonBolt         func(U, O)
-	storeHarpoonTarget       func(U, O)
-	storeTrackedRefreshFrame func(U, uint32)
-	resetPlayerRuntime       func(O)
-	storeObject130           func(O, O)
-	gameFlag                 func(uint32) bool
-	loadPlayerIndex          func(P) uint8
-	markPlayerObjects        func(uint8)
-	loadPlayerDone           func(P) uint32
-	reportTotalHealth        func(uint8, O)
-	reportTotalMana          func(uint8, O)
-	loadKeepItemsArg         func() int32
-	sendRespawn              func(O, uint8) uint8
-	loadFirstItem            func(O) O
-	loadNextItem             func(O) O
-	itemMustDelete           func(O) bool
-	loadItemFlags            func(O) uint32
-	loadItemClass            func(O) uint32
-	loadArmorEquipFlags      func(O) uint32
-	delayedDelete            func(O)
-	modifierID               func(string) uint32
-	modifierDesc             func(uint32) M
-	modifierBase             func(M) uint32
-	loadPlayerClass          func(P) uint8
-	loadArmorEquip           func(P) uint32
-	loadArmorEquipLow        func(P) uint8
-	loadInfoByte             func(I, uint8) uint8
-	respawnItem              func(O, string, *[4]M, int32, int32) O
-	loadMode2048Type         func(uint8) string
-	questDefaultsReady       func() int32
-	loadMode4096Type         func(uint8) string
-	storePlayerDone          func(P, uint32)
+	loadUnitArg                func() O
+	loadUpdateData             func(O) U
+	loadPlayer                 func(U) P
+	loadPlayerInfo             func(P) I
+	loadRestoreStatsArg        func() int32
+	removePoison               func(O)
+	setHealthMaximum           func(O)
+	refreshMana                func(O)
+	cancelAbilities            func(O)
+	resetCamping               func(O)
+	storeQuestExit             func(U, O)
+	storeQuestWarpGate         func(U, O)
+	storeSlowStacks            func(O, uint8)
+	storeDamageCarryBits       func(U, uint32)
+	storeUpdateField19         func(U, uint16)
+	storeHealthCursor          func(U, uint16)
+	loadHealthData             func(O) H
+	loadHealthCurrent          func(H) uint16
+	storeHealthSample          func(U, int, uint16)
+	loadObjectFlags            func(O) uint32
+	storeObjectFlags           func(O, uint32)
+	setPlayerState             func(O, PlayerState)
+	clearBuffs                 func(O)
+	storeUpdateField47         func(U, uint8)
+	storeSpellCastStartFrame   func(U, uint32)
+	storePreparedSpell         func(U, int, uint32)
+	storePreparedSpellCountLow func(U, uint8)
+	storeHarpoonBolt           func(U, O)
+	storeHarpoonTarget         func(U, O)
+	storeTrackedRefreshFrame   func(U, uint32)
+	resetPlayerRuntime         func(O)
+	storeObject130             func(O, O)
+	gameFlag                   func(uint32) bool
+	loadPlayerIndex            func(P) uint8
+	markPlayerObjects          func(uint8)
+	loadPlayerDone             func(P) uint32
+	reportTotalHealth          func(uint8, O)
+	reportTotalMana            func(uint8, O)
+	loadKeepItemsArg           func() int32
+	sendRespawn                func(O, uint8) uint8
+	loadFirstItem              func(O) O
+	loadNextItem               func(O) O
+	itemMustDelete             func(O) bool
+	loadItemFlags              func(O) uint32
+	loadItemClass              func(O) uint32
+	loadArmorEquipFlags        func(O) uint32
+	delayedDelete              func(O)
+	modifierID                 func(string) uint32
+	modifierDesc               func(uint32) M
+	modifierBase               func(M) uint32
+	loadPlayerClass            func(P) uint8
+	loadArmorEquip             func(P) uint32
+	loadArmorEquipLow          func(P) uint8
+	loadInfoByte               func(I, uint8) uint8
+	respawnItem                func(O, string, *[4]M, int32, int32) O
+	loadMode2048Type           func(uint8) string
+	questDefaultsReady         func() int32
+	loadMode4096Type           func(uint8) string
+	storePlayerDone            func(P, uint32)
 }
 
 // playerMakeDefItems4EF7D0 preserves GAME.EXE 004EF7D0's observable load,
@@ -94,7 +94,7 @@ type playerMakeDefItemsHooks4EF7D0[O, U, P, I, H, M comparable] struct {
 // HealthData is likewise reloaded for every one of the 32 history samples.
 //
 // The inventory successor is cached before any predicate or deletion callback.
-// TrapSpellsCnt is cleared through its low byte only. The result describes the
+// PreparedSpellCount is cleared through its low byte only. The result describes the
 // value left in AL without narrowing a native pointer before the ABI boundary.
 func playerMakeDefItems4EF7D0[O, U, P, I, H, M comparable](
 	h playerMakeDefItemsHooks4EF7D0[O, U, P, I, H, M],
@@ -129,11 +129,11 @@ func playerMakeDefItems4EF7D0[O, U, P, I, H, M comparable](
 	h.setPlayerState(unit, PlayerState13)
 	h.clearBuffs(unit)
 	h.storeUpdateField47(update, 0)
-	h.storeSpellCastStart(update, 0)
+	h.storeSpellCastStartFrame(update, 0)
 	for i := 0; i < 5; i++ {
-		h.storeTrapSpell(update, i, 0)
+		h.storePreparedSpell(update, i, 0)
 	}
-	h.storeTrapCountLow(update, 0)
+	h.storePreparedSpellCountLow(update, 0)
 	h.storeHarpoonBolt(update, zeroObject)
 	h.storeHarpoonTarget(update, zeroObject)
 	h.storeTrackedRefreshFrame(update, 0)

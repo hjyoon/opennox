@@ -43,16 +43,16 @@ func TestSpellGestureReset4FCAC0OrderPointersAndLiveIteration(t *testing.T) {
 			events = append(events, fmt.Sprintf("load-update:%#x", unit))
 			return updates[unit]
 		},
-		storeBookCasting: func(update uint64, value uint8) {
+		storeBookCastInProgress: func(update uint64, value uint8) {
 			events = append(events, fmt.Sprintf("field47:%#x:%d", update, value))
 		},
-		storeSpellCastStart: func(update uint64, value uint32) {
+		storeSpellCastStartFrame: func(update uint64, value uint32) {
 			events = append(events, fmt.Sprintf("cast-start:%#x:%d", update, value))
 		},
-		storeTrapSpell: func(update uint64, index int, value uint32) {
+		storePreparedSpell: func(update uint64, index int, value uint32) {
 			events = append(events, fmt.Sprintf("trap:%#x:%d:%d", update, index, value))
 		},
-		storeTrapSpellCountLowByte: func(update uint64, value uint8) {
+		storePreparedSpellCountLow: func(update uint64, value uint8) {
 			events = append(events, fmt.Sprintf("trap-count:%#x:%d", update, value))
 			if update == update1 {
 				next[unit1] = unit2
@@ -219,25 +219,25 @@ func TestSpellGestureReset4FCAC0FaultPrefixes(t *testing.T) {
 						observe("load-update")
 						return 0x300000003
 					},
-					storeBookCasting: func(update uint64, value uint8) {
+					storeBookCastInProgress: func(update uint64, value uint8) {
 						if update != 0x300000003 || value != 0 {
 							t.Fatalf("field47 args = (%#x, %d)", update, value)
 						}
 						observe("field47")
 					},
-					storeSpellCastStart: func(update uint64, value uint32) {
+					storeSpellCastStartFrame: func(update uint64, value uint32) {
 						if update != 0x300000003 || value != 0 {
 							t.Fatalf("cast-start args = (%#x, %d)", update, value)
 						}
 						observe("cast-start")
 					},
-					storeTrapSpell: func(update uint64, index int, value uint32) {
+					storePreparedSpell: func(update uint64, index int, value uint32) {
 						if update != 0x300000003 || value != 0 {
 							t.Fatalf("trap args = (%#x, %d, %d)", update, index, value)
 						}
 						observe(fmt.Sprintf("trap-%d", index))
 					},
-					storeTrapSpellCountLowByte: func(update uint64, value uint8) {
+					storePreparedSpellCountLow: func(update uint64, value uint8) {
 						if update != 0x300000003 || value != 0 {
 							t.Fatalf("trap-count args = (%#x, %d)", update, value)
 						}

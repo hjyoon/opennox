@@ -12,7 +12,7 @@ type playerScheduledSpellArg4FB0E0[O comparable] struct {
 }
 
 // playerScheduledSpellHooks4FB0E0 exposes each observable load, store, and
-// call in GAME.EXE 004FB0E0 and 004FB1D0. In particular, TrapSpellsCnt is a
+// call in GAME.EXE 004FB0E0 and 004FB1D0. In particular, PreparedSpellCount is a
 // byte access even though the native field is represented by a uint32.
 type playerScheduledSpellHooks4FB0E0[O, U, P comparable] struct {
 	loadUpdateData func(O) U
@@ -30,13 +30,13 @@ type playerScheduledSpellHooks4FB0E0[O, U, P comparable] struct {
 	storeCountLow  func(U, uint8)
 }
 
-// playerDoScheduledSpell4FB0E0 preserves GAME.EXE 004FB0E0. It consumes the
+// castOldestPreparedSpell4FB0E0 preserves GAME.EXE 004FB0E0. It consumes the
 // oldest queued spell even when casting is rejected, shifts the remaining
 // queue left, clears the final used slot, and changes only the low byte of the
 // count. Loads repeated by the original machine code remain live here: the
 // spell is reloaded after the rejection check and the count is reloaded while
 // shifting and before its final decrement.
-func playerDoScheduledSpell4FB0E0[O, U, P comparable](
+func castOldestPreparedSpell4FB0E0[O, U, P comparable](
 	unit O,
 	target O,
 	h playerScheduledSpellHooks4FB0E0[O, U, P],
@@ -79,11 +79,11 @@ func playerDoScheduledSpell4FB0E0[O, U, P comparable](
 	return 1
 }
 
-// playerDoScheduledSpellQueue4FB1D0 preserves GAME.EXE 004FB1D0. It consumes
+// castNewestPreparedSpell4FB1D0 preserves GAME.EXE 004FB1D0. It consumes
 // the newest queued spell without clearing its slot. On the successful path,
 // both the count and selected spell are deliberately reloaded after the cast
 // check; callbacks in the original executable can mutate either value.
-func playerDoScheduledSpellQueue4FB1D0[O, U, P comparable](
+func castNewestPreparedSpell4FB1D0[O, U, P comparable](
 	unit O,
 	target O,
 	h playerScheduledSpellHooks4FB0E0[O, U, P],

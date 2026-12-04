@@ -54,8 +54,8 @@ func TestPlayerReset4EFF10NativeLayout(t *testing.T) {
 		{"PlayerUpdateData.ManaCur", unsafe.Offsetof(PlayerUpdateData{}.ManaCur), 4},
 		{"PlayerUpdateData.ManaPrev", unsafe.Offsetof(PlayerUpdateData{}.ManaPrev), 6},
 		{"PlayerUpdateData.ManaMax", unsafe.Offsetof(PlayerUpdateData{}.ManaMax), 8},
-		{"PlayerUpdateData.TrapSpells", unsafe.Offsetof(PlayerUpdateData{}.TrapSpells), wantTrapSpells},
-		{"PlayerUpdateData.TrapSpellsCnt", unsafe.Offsetof(PlayerUpdateData{}.TrapSpellsCnt), wantTrapCount},
+		{"PlayerUpdateData.PreparedSpellIDs", unsafe.Offsetof(PlayerUpdateData{}.PreparedSpellIDs), wantTrapSpells},
+		{"PlayerUpdateData.PreparedSpellCount", unsafe.Offsetof(PlayerUpdateData{}.PreparedSpellCount), wantTrapCount},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
@@ -80,12 +80,12 @@ func TestPlayerReset4EFF10NativeStateAndLivePlayers(t *testing.T) {
 		}
 	}
 	update := &PlayerUpdateData{
-		ManaCur:       1,
-		ManaPrev:      2,
-		ManaMax:       0xabcd,
-		TrapSpells:    [5]uint32{1, 2, 3, 4, 5},
-		TrapSpellsCnt: 0xa1b2c3dd,
-		Player:        players[0],
+		ManaCur:            1,
+		ManaPrev:           2,
+		ManaMax:            0xabcd,
+		PreparedSpellIDs:   [5]uint32{1, 2, 3, 4, 5},
+		PreparedSpellCount: 0xa1b2c3dd,
+		Player:             players[0],
 	}
 	unit := &Object{
 		ObjFlags:     0xffffffff,
@@ -140,8 +140,8 @@ func TestPlayerReset4EFF10NativeStateAndLivePlayers(t *testing.T) {
 			update.Player = players[6]
 		},
 		SetHealthMaximum: func(got *Object) {
-			if got != unit || update.TrapSpells != [5]uint32{} || update.TrapSpellsCnt != 0xa1b2c300 {
-				t.Fatalf("health max state = %p/%v/%#x", got, update.TrapSpells, update.TrapSpellsCnt)
+			if got != unit || update.PreparedSpellIDs != [5]uint32{} || update.PreparedSpellCount != 0xa1b2c300 {
+				t.Fatalf("health max state = %p/%v/%#x", got, update.PreparedSpellIDs, update.PreparedSpellCount)
 			}
 			record("health-max")
 		},

@@ -32,10 +32,10 @@ func playerScheduledSpellNativeHooks4FB0E0(
 			return (*PlayerUpdateData)(unit.UpdateData)
 		},
 		loadCountLow: func(update *PlayerUpdateData) uint8 {
-			return uint8(update.TrapSpellsCnt)
+			return uint8(update.PreparedSpellCount)
 		},
 		loadSpell: func(update *PlayerUpdateData, index int) uint32 {
-			return update.TrapSpells[index]
+			return update.PreparedSpellIDs[index]
 		},
 		checkSpell: deps.checkSpell,
 		loadPosX: func(update *PlayerUpdateData) int32 {
@@ -64,26 +64,26 @@ func playerScheduledSpellNativeHooks4FB0E0(
 			deps.castSpell(spell.ID(int32(id)), unit, &nativeArg)
 		},
 		storeSpell: func(update *PlayerUpdateData, index int, value uint32) {
-			update.TrapSpells[index] = value
+			update.PreparedSpellIDs[index] = value
 		},
 		storeCountLow: func(update *PlayerUpdateData, value uint8) {
-			update.TrapSpellsCnt = update.TrapSpellsCnt&^0xff | uint32(value)
+			update.PreparedSpellCount = update.PreparedSpellCount&^0xff | uint32(value)
 		},
 	}
 }
 
-func playerDoScheduledSpellNative4FB0E0(
+func castOldestPreparedSpellNative4FB0E0(
 	unit, target *Object,
 	deps playerScheduledSpellNativeDeps4FB0E0,
 ) int32 {
-	return playerDoScheduledSpell4FB0E0(unit, target, playerScheduledSpellNativeHooks4FB0E0(deps))
+	return castOldestPreparedSpell4FB0E0(unit, target, playerScheduledSpellNativeHooks4FB0E0(deps))
 }
 
-func playerDoScheduledSpellQueueNative4FB1D0(
+func castNewestPreparedSpellNative4FB1D0(
 	unit, target *Object,
 	deps playerScheduledSpellNativeDeps4FB0E0,
 ) int32 {
-	return playerDoScheduledSpellQueue4FB1D0(unit, target, playerScheduledSpellNativeHooks4FB0E0(deps))
+	return castNewestPreparedSpell4FB1D0(unit, target, playerScheduledSpellNativeHooks4FB0E0(deps))
 }
 
 func (s *Server) playerScheduledSpellDeps4FB0E0(
@@ -99,23 +99,23 @@ func (s *Server) playerScheduledSpellDeps4FB0E0(
 	}
 }
 
-// PlayerDoScheduledSpell4FB0E0 casts and consumes the oldest queued spell.
+// CastOldestPreparedSpell4FB0E0 casts and consumes the oldest queued spell.
 //
 //go:noinline
-func (s *Server) PlayerDoScheduledSpell4FB0E0(
+func (s *Server) CastOldestPreparedSpell4FB0E0(
 	unit, target *Object,
 	runtime PlayerScheduledSpellRuntime4FB0E0,
 ) int32 {
-	return playerDoScheduledSpellNative4FB0E0(unit, target, s.playerScheduledSpellDeps4FB0E0(runtime))
+	return castOldestPreparedSpellNative4FB0E0(unit, target, s.playerScheduledSpellDeps4FB0E0(runtime))
 }
 
-// PlayerDoScheduledSpellQueue4FB1D0 casts and consumes the newest queued
+// CastNewestPreparedSpell4FB1D0 casts and consumes the newest queued
 // spell while leaving the consumed slot intact, matching GAME.EXE.
 //
 //go:noinline
-func (s *Server) PlayerDoScheduledSpellQueue4FB1D0(
+func (s *Server) CastNewestPreparedSpell4FB1D0(
 	unit, target *Object,
 	runtime PlayerScheduledSpellRuntime4FB0E0,
 ) int32 {
-	return playerDoScheduledSpellQueueNative4FB1D0(unit, target, s.playerScheduledSpellDeps4FB0E0(runtime))
+	return castNewestPreparedSpellNative4FB1D0(unit, target, s.playerScheduledSpellDeps4FB0E0(runtime))
 }

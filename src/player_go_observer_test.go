@@ -114,8 +114,8 @@ func TestPlayerGoObserver4E6860Guards(t *testing.T) {
 }
 
 func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
-	oldUD := &server.PlayerUpdateData{CurTraps: 0xaabbcc07}
-	newUD := &server.PlayerUpdateData{CurTraps: 9}
+	oldUD := &server.PlayerUpdateData{ActiveGlyphCount: 0xaabbcc07}
+	newUD := &server.PlayerUpdateData{ActiveGlyphCount: 9}
 	unit := &server.Object{
 		ObjClass:   object.ClassPlayer,
 		ObjFlags:   object.FlagActive,
@@ -279,12 +279,12 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 		if got != unit {
 			t.Fatalf("remove-spawned unit = %p, want %p", got, unit)
 		}
-		oldUD.CurTraps = 0xaabbcc2a
+		oldUD.ActiveGlyphCount = 0xaabbcc2a
 	}
 	h.setObserverUpdate = func(got *server.Object) {
 		add("set-update")
-		if got != unit || oldUD.CurTraps != 0xaabbcc00 || newUD.CurTraps != 9 {
-			t.Fatalf("cached update data was not cleared: old=%d new=%d", oldUD.CurTraps, newUD.CurTraps)
+		if got != unit || oldUD.ActiveGlyphCount != 0xaabbcc00 || newUD.ActiveGlyphCount != 9 {
+			t.Fatalf("cached update data was not cleared: old=%d new=%d", oldUD.ActiveGlyphCount, newUD.ActiveGlyphCount)
 		}
 	}
 	h.resetCamping = func(got *server.Object) {
@@ -313,7 +313,7 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 }
 
 func TestPlayerGoObserver4E6860CoopAndShortCircuits(t *testing.T) {
-	ud := &server.PlayerUpdateData{CurTraps: 0x11223301}
+	ud := &server.PlayerUpdateData{ActiveGlyphCount: 0x11223301}
 	unit := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(ud)}
 	pl := &server.Player{PlayerUnit: unit, CameraFollowObj: &server.Object{}}
 	h := noopPlayerGoObserverHooks4E6860()
@@ -348,7 +348,7 @@ func TestPlayerGoObserver4E6860CoopAndShortCircuits(t *testing.T) {
 	if fmt.Sprint(flags) != fmt.Sprint(wantFlags) {
 		t.Fatalf("flags = %v, want %v", flags, wantFlags)
 	}
-	if pl.ObserverFreeCamera != 1 || pl.CameraFollowObj != nil || ud.CurTraps != 0x11223300 {
-		t.Fatalf("Coop final state = field3672:%d camera:%p traps:%d", pl.ObserverFreeCamera, pl.CameraFollowObj, ud.CurTraps)
+	if pl.ObserverFreeCamera != 1 || pl.CameraFollowObj != nil || ud.ActiveGlyphCount != 0x11223300 {
+		t.Fatalf("Coop final state = field3672:%d camera:%p traps:%d", pl.ObserverFreeCamera, pl.CameraFollowObj, ud.ActiveGlyphCount)
 	}
 }

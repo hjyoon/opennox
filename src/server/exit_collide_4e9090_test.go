@@ -409,7 +409,7 @@ func TestExitCollide4E9090WarriorGlyphCleanupUsesLiveNextThenCoopSave(t *testing
 		"save-coop:1:exit:0",
 	})
 	if unit.update.traps != 1 {
-		t.Fatalf("CurTraps byte = %d, want 1", unit.update.traps)
+		t.Fatalf("ActiveGlyphCount byte = %d, want 1", unit.update.traps)
 	}
 }
 

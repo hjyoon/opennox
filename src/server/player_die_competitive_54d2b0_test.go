@@ -64,11 +64,11 @@ func playerDieCompetitiveRecordNative54D2B0(t *testing.T, parameters []uint32) p
 		if i != 0 {
 			updates[i].Player = &players[2]
 		}
-		updates[i].ManaCur, updates[i].BookCasting = uint16(17+i), uint8(9+i)
-		for j := range updates[i].TrapSpells {
-			updates[i].TrapSpells[j] = uint32(1 + j + 10*i)
+		updates[i].ManaCur, updates[i].BookCastInProgress = uint16(17+i), uint8(9+i)
+		for j := range updates[i].PreparedSpellIDs {
+			updates[i].PreparedSpellIDs[j] = uint32(1 + j + 10*i)
 		}
-		updates[i].TrapSpellsCnt, updates[i].SpellCastStart = uint32(0xaabbcc05)+uint32(i), uint32(99+i)
+		updates[i].PreparedSpellCount, updates[i].SpellCastStartFrame = uint32(0xaabbcc05)+uint32(i), uint32(99+i)
 		updates[i].LastHitCode, updates[i].LastHitKind = 2, 0xaabbcc02
 		updates[i].ExtraLives, updates[i].TradeSession = 0x80000001, trade
 	}
@@ -245,8 +245,8 @@ func playerDieCompetitiveRecordNative54D2B0(t *testing.T, parameters []uint32) p
 	}
 	for i := range updates {
 		update := &updates[i]
-		row := []uint32{idPlayer(update.Player), uint32(update.ManaCur), uint32(update.State), uint32(update.BookCasting), update.SpellCastStart, update.TrapSpellsCnt}
-		row = append(row, update.TrapSpells[:]...)
+		row := []uint32{idPlayer(update.Player), uint32(update.ManaCur), uint32(update.State), uint32(update.BookCastInProgress), update.SpellCastStartFrame, update.PreparedSpellCount}
+		row = append(row, update.PreparedSpellIDs[:]...)
 		tradeActive := uint32(0)
 		if update.TradeSession != nil {
 			tradeActive = 1

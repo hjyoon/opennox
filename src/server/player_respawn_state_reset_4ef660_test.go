@@ -184,7 +184,7 @@ func TestPlayerRespawnStateReset4EF660CoopPreservesWholeTrapWord(t *testing.T) {
 
 	playerRespawnStateReset4EF660(unit, world.hooks())
 	if update.traps != 0xa1b2c3dd {
-		t.Fatalf("CurTraps = %#x, want unchanged", update.traps)
+		t.Fatalf("ActiveGlyphCount = %#x, want unchanged", update.traps)
 	}
 	for _, event := range world.events {
 		if event == "glyphs:unit" || strings.HasPrefix(event, "traps:") {

@@ -122,8 +122,8 @@ func TestE2ETriggerGlyphFixtureDoesNotSupplyResults(t *testing.T) {
 				name = fn.Name
 			}
 			switch name {
-			case "triggerTrap", "castGlyph", "castDetonateGlyphs", "CastTriggerGlyph_52CCD0", "CastTriggerGlyph52CCD0",
-				"Nox_xxx_dieGlyph_54DF30", "nox_xxx_dieGlyph_54DF30", "CallDamage", "AdjustHP", "BuffApply",
+			case "triggerGlyph_537C10", "castGlyph_537FA0", "castDetonateGlyphs_537E60", "CastTriggerGlyph_52CCD0", "CastTriggerGlyph52CCD0",
+				"GlyphDeath_54DF30", "glyphDeath_54DF30", "CallDamage", "AdjustHP", "BuffApply",
 				"SetMaxHealth", "SetHealth", "ObjSetOwner", "NetSendPacket", "SendPointFX_522FF0":
 				t.Errorf("Glyph fixture bypasses real cast/effect/removal/network: %s", name)
 			}

@@ -60,13 +60,13 @@ type spellCastByBookHooks4FCB80[
 	storeDeadline   func(Node, uint32)
 	storeSpellIndex func(Node, uint8)
 
-	loadTrapCount  func(Update) uint8
-	loadTrapSpell  func(Update, int) int32
-	informResult   func(uint8, uint8, int32)
-	chargeMana     func(Object, int32, int32) int32
-	audioEvent     func(int32, Object, int32, uint32)
-	storeTrapSpell func(Update, int, int32)
-	storeTrapCount func(Update, uint8)
+	loadPreparedSpellCountLow  func(Update) uint8
+	loadPreparedSpell          func(Update, int) int32
+	informResult               func(uint8, uint8, int32)
+	chargeMana                 func(Object, int32, int32) int32
+	audioEvent                 func(int32, Object, int32, uint32)
+	storePreparedSpell         func(Update, int, int32)
+	storePreparedSpellCountLow func(Update, uint8)
 
 	loadTargetMode    func(Node) uint32
 	loadCursorX       func(Player) int32
@@ -198,16 +198,16 @@ func spellCastByBook4FCB80[
 			object = h.loadObject(node)
 			if h.loadObjectClass(object)&spellBookPlayerClass4FCB80 != 0 {
 				duplicate := false
-				count := h.loadTrapCount(update)
+				count := h.loadPreparedSpellCountLow(update)
 				if count != 0 {
 					for i := 0; ; i++ {
-						if h.loadTrapSpell(update, i) == currentSpell {
+						if h.loadPreparedSpell(update, i) == currentSpell {
 							player := h.loadPlayer(update)
 							playerIndex := h.loadPlayerIndex(player)
 							h.informResult(playerIndex, 0, spellBookDuplicate4FCB80)
 							duplicate = true
 						}
-						count = h.loadTrapCount(update)
+						count = h.loadPreparedSpellCountLow(update)
 						if i+1 >= int(count) {
 							break
 						}
@@ -222,10 +222,10 @@ func spellCastByBook4FCB80[
 						object = h.loadObject(node)
 						h.audioEvent(spellBookManaEmptySound4FCB80, object, 0, 0)
 					} else {
-						count = h.loadTrapCount(update)
-						h.storeTrapSpell(update, int(count), currentSpell)
-						count = h.loadTrapCount(update)
-						h.storeTrapCount(update, count+1)
+						count = h.loadPreparedSpellCountLow(update)
+						h.storePreparedSpell(update, int(count), currentSpell)
+						count = h.loadPreparedSpellCountLow(update)
+						h.storePreparedSpellCountLow(update, count+1)
 					}
 				}
 			}
@@ -253,7 +253,7 @@ func spellCastByBook4FCB80[
 			h.playerSpell(object)
 			h.storeCastStart(update, 0)
 			h.storeCasting(update, 0)
-			h.storeTrapCount(update, 0)
+			h.storePreparedSpellCountLow(update, 0)
 		} else {
 			var nilArg SpellArg
 			h.castByUser(currentSpell, object, nilArg)

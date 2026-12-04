@@ -39,11 +39,11 @@ func TestPlayerScheduledSpellExports4FB0E0PreserveNativePointers(t *testing.T) {
 
 	player := &server.Player{PlayerInd: 3}
 	update := &server.PlayerUpdateData{
-		TrapSpells:    [5]uint32{1, 2, 3, 4, 5},
-		TrapSpellsCnt: 0xabcdef01,
-		SpellTargetX:  -123,
-		SpellTargetY:  456,
-		Player:        player,
+		PreparedSpellIDs:   [5]uint32{1, 2, 3, 4, 5},
+		PreparedSpellCount: 0xabcdef01,
+		SpellTargetX:       -123,
+		SpellTargetY:       456,
+		Player:             player,
 	}
 	unit := &server.Object{UpdateData: unsafe.Pointer(update)}
 	target := &server.Object{}
@@ -76,25 +76,25 @@ func TestPlayerScheduledSpellExports4FB0E0PreserveNativePointers(t *testing.T) {
 	if castID != int32(spell.ID(1)) || castUnit != unit || castTarget != target {
 		t.Fatalf("FIFO cast = %d/%p/%p, want 1/%p/%p", castID, castUnit, castTarget, unit, target)
 	}
-	if got, want := update.TrapSpells, ([5]uint32{0, 2, 3, 4, 5}); got != want {
+	if got, want := update.PreparedSpellIDs, ([5]uint32{0, 2, 3, 4, 5}); got != want {
 		t.Fatalf("FIFO spells = %v, want %v", got, want)
 	}
-	if got := update.TrapSpellsCnt; got != 0xabcdef00 {
+	if got := update.PreparedSpellCount; got != 0xabcdef00 {
 		t.Fatalf("FIFO count = %#x, want 0xabcdef00", got)
 	}
 
-	update.TrapSpells = [5]uint32{6, 7, 8, 9, 10}
-	update.TrapSpellsCnt = 0x10203002
+	update.PreparedSpellIDs = [5]uint32{6, 7, 8, 9, 10}
+	update.PreparedSpellCount = 0x10203002
 	if got := playerScheduledSpellQueueExportCall4FB1D0(unit, target); got != 1 {
 		t.Fatalf("LIFO export result = %d, want 1", got)
 	}
 	if castID != 7 || castUnit != unit || castTarget != target {
 		t.Fatalf("LIFO cast = %d/%p/%p, want 7/%p/%p", castID, castUnit, castTarget, unit, target)
 	}
-	if got, want := update.TrapSpells, ([5]uint32{6, 7, 8, 9, 10}); got != want {
+	if got, want := update.PreparedSpellIDs, ([5]uint32{6, 7, 8, 9, 10}); got != want {
 		t.Fatalf("LIFO spells = %v, want %v", got, want)
 	}
-	if got := update.TrapSpellsCnt; got != 0x10203001 {
+	if got := update.PreparedSpellCount; got != 0x10203001 {
 		t.Fatalf("LIFO count = %#x, want 0x10203001", got)
 	}
 

@@ -129,7 +129,7 @@ func (sc *e2eScenario) CheckBookRewardDefault(id spell.ID, toggle bool, messageV
 			}
 		}
 		unit := noxServer.Players.HostUnit()
-		if got := legacy.Nox_xxx_spellGrantToPlayer_4FB550(unit, id, 1, 1, 1); got != 1 {
+		if got := legacy.GrantPlayerSpell_4FB550(unit, id, 1, 1, 1); got != 1 {
 			if restoreNotice != nil {
 				restoreNotice()
 				restoreNotice = nil
@@ -201,7 +201,7 @@ func (sc *e2eScenario) CheckBookRewardDefault(id spell.ID, toggle bool, messageV
 	var manual [25][2]uint32
 	sc.add(0, name+" repeat real award after manual choice", func() {
 		manual, _, _ = legacy.ClientQuickbarSnapshot()
-		if got := legacy.Nox_xxx_spellGrantToPlayer_4FB550(noxServer.Players.HostUnit(), id, 1, 1, 0); got != 1 {
+		if got := legacy.GrantPlayerSpell_4FB550(noxServer.Players.HostUnit(), id, 1, 1, 0); got != 1 {
 			e2eError(fmt.Errorf("repeat server book award failed: spell=%d result=%d", id, got))
 		}
 	})

@@ -77,11 +77,11 @@ func exitCollideMapString4E9090(ptr unsafe.Pointer) string {
 }
 
 func exitCollideCurTrapsByte4E9090(update *PlayerUpdateData) uint8 {
-	return uint8(update.CurTraps)
+	return uint8(update.ActiveGlyphCount)
 }
 
 func exitCollideStoreCurTrapsByte4E9090(update *PlayerUpdateData, value uint8) {
-	update.CurTraps = update.CurTraps&^uint32(0xff) | uint32(value)
+	update.ActiveGlyphCount = update.ActiveGlyphCount&^uint32(0xff) | uint32(value)
 }
 
 func exitCollideUnitPacket4E9090(code uint8, netCode uint32) [6]byte {

@@ -7180,7 +7180,7 @@ func (sc *e2eScenario) PrepareUrchinPixieSwarm(name string) {
 		// MSG_REPORT_SPELL_AWARD as well. Updating only the server-side level
 		// leaves the client believing that Pixie Swarm is unknown, so it rejects
 		// the quickbar cast before an input packet ever reaches the server.
-		if got := legacy.Nox_xxx_spellGrantToPlayer_4FB550(player, spell.SPELL_PIXIE_SWARM, 0, 0, 1); got != 1 {
+		if got := legacy.GrantPlayerSpell_4FB550(player, spell.SPELL_PIXIE_SWARM, 0, 0, 1); got != 1 {
 			e2eError(fmt.Errorf("cannot grant Pixie Swarm to E2E player: result=%d", got))
 			return
 		}

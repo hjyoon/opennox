@@ -155,12 +155,12 @@ func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competi
 
 	unit.ObjFlags |= object.FlagDead
 	runtime.SetPlayerState(unit, PlayerState3)
-	update.BookCasting = 0
-	update.SpellCastStart = 0
+	update.BookCastInProgress = 0
+	update.SpellCastStartFrame = 0
 	for i := 0; i < playerDieTrapSpellCount54D2B0; i++ {
-		update.TrapSpells[i] = 0
+		update.PreparedSpellIDs[i] = 0
 	}
-	update.TrapSpellsCnt &^= 0xff
+	update.PreparedSpellCount &^= 0xff
 	rivals := runtime.GameplayHasRivals()
 	if competitive != nil {
 		if rivals {

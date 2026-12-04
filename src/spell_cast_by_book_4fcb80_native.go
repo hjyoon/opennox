@@ -47,29 +47,29 @@ func spellBookSpellNative4FCB80(node *server.MagicEntityClass, index int) int32 
 	panic("spell-book spell index crosses a native pointer")
 }
 
-// spellBookTrapSpellNative4FCB80 preserves the original one-past-array alias:
-// trap slot five is the TrapSpellsCnt dword. A larger index would walk into
-// unrelated update fields and is allowed to fault rather than being capped.
-func spellBookTrapSpellNative4FCB80(update *server.PlayerUpdateData, index int) int32 {
-	if index >= 0 && index < len(update.TrapSpells) {
-		return int32(update.TrapSpells[index])
+// spellBookPreparedSpellNative4FCB80 preserves the original one-past-array alias:
+// prepared-spell slot five aliases the PreparedSpellCount word at PE32 +0xD4.
+// Larger indices fault to preserve the boundary with other update fields.
+func spellBookPreparedSpellNative4FCB80(update *server.PlayerUpdateData, index int) int32 {
+	if index >= 0 && index < len(update.PreparedSpellIDs) {
+		return int32(update.PreparedSpellIDs[index])
 	}
-	if index == len(update.TrapSpells) {
-		return int32(update.TrapSpellsCnt)
+	if index == len(update.PreparedSpellIDs) {
+		return int32(update.PreparedSpellCount)
 	}
-	panic("spell-book trap index exceeds the preserved count alias")
+	panic("prepared spell index exceeds the count alias")
 }
 
-func spellBookStoreTrapSpellNative4FCB80(update *server.PlayerUpdateData, index int, value int32) {
-	if index >= 0 && index < len(update.TrapSpells) {
-		update.TrapSpells[index] = uint32(value)
+func spellBookStorePreparedSpellNative4FCB80(update *server.PlayerUpdateData, index int, value int32) {
+	if index >= 0 && index < len(update.PreparedSpellIDs) {
+		update.PreparedSpellIDs[index] = uint32(value)
 		return
 	}
-	if index == len(update.TrapSpells) {
-		update.TrapSpellsCnt = uint32(value)
+	if index == len(update.PreparedSpellIDs) {
+		update.PreparedSpellCount = uint32(value)
 		return
 	}
-	panic("spell-book trap index exceeds the preserved count alias")
+	panic("prepared spell index exceeds the count alias")
 }
 
 func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spellCastByBookHooks4FCB80[
@@ -190,10 +190,10 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 		storeSpellIndex: func(node *server.MagicEntityClass, index uint8) {
 			node.SpellIndex = index
 		},
-		loadTrapCount: func(update *server.PlayerUpdateData) uint8 {
-			return uint8(update.TrapSpellsCnt)
+		loadPreparedSpellCountLow: func(update *server.PlayerUpdateData) uint8 {
+			return uint8(update.PreparedSpellCount)
 		},
-		loadTrapSpell: spellBookTrapSpellNative4FCB80,
+		loadPreparedSpell: spellBookPreparedSpellNative4FCB80,
 		informResult: func(index, code uint8, result int32) {
 			deps.informResult(ntype.PlayerInd(index), code, result)
 		},
@@ -203,9 +203,9 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 		audioEvent: func(id int32, object *server.Object, kind int32, code uint32) {
 			deps.audioEvent(sound.ID(id), object, kind, code)
 		},
-		storeTrapSpell: spellBookStoreTrapSpellNative4FCB80,
-		storeTrapCount: func(update *server.PlayerUpdateData, count uint8) {
-			update.TrapSpellsCnt = update.TrapSpellsCnt&^0xff | uint32(count)
+		storePreparedSpell: spellBookStorePreparedSpellNative4FCB80,
+		storePreparedSpellCountLow: func(update *server.PlayerUpdateData, count uint8) {
+			update.PreparedSpellCount = update.PreparedSpellCount&^0xff | uint32(count)
 		},
 		loadTargetMode: func(node *server.MagicEntityClass) uint32 {
 			return node.TargetMode
@@ -230,10 +230,10 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 		},
 		playerSpell: deps.playerSpell,
 		storeCastStart: func(update *server.PlayerUpdateData, value uint32) {
-			update.SpellCastStart = value
+			update.SpellCastStartFrame = value
 		},
 		storeCasting: func(update *server.PlayerUpdateData, value uint8) {
-			update.BookCasting = value
+			update.BookCastInProgress = value
 		},
 		castByUser: func(id int32, object *server.Object, arg *server.SpellAcceptArg) {
 			deps.castByUser(spell.ID(id), -1, object, arg)

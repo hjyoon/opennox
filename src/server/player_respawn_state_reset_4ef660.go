@@ -24,7 +24,7 @@ type playerRespawnStateResetHooks4EF660[O, U, P any] struct {
 //
 // The cooperative flag is read only after those ten Player operations. A zero
 // result counts Glyphs in the unit's live inventory and stores only the low
-// result byte into CurTraps; a nonzero result preserves the whole CurTraps
+// result byte into ActiveGlyphCount; a nonzero result preserves the whole ActiveGlyphCount
 // word. CrownPickupFrame and the unit attribution pointer are then cleared on every
 // path. Finally, Player is reloaded once more from the cached UpdateData and
 // forwarded to the marker reset helper, whose exact return is propagated.

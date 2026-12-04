@@ -28,52 +28,52 @@ type spellBookInsertHooks4FE340[
 	Unit, Sequence, Update, Player, Trade, Entity, Definitions comparable,
 	Allocator any,
 ] struct {
-	loadUnitArg        func() Unit
-	loadUnitFlags      func(Unit) uint32
-	loadSequenceArg    func() Sequence
-	loadSpell          func(Sequence, int32) int32
-	loadUnitClassLow   func(Unit) uint8
-	loadUpdate         func(Unit) Update
-	loadTrade          func(Update) Trade
-	loadPlayer         func(Update) Player
-	loadKnownSpell     func(Player, int32) uint32
-	loadSpellCastStart func(Update) uint32
-	loadCountArg       func() int32
+	loadUnitArg             func() Unit
+	loadUnitFlags           func(Unit) uint32
+	loadSequenceArg         func() Sequence
+	loadSpell               func(Sequence, int32) int32
+	loadUnitClassLow        func(Unit) uint8
+	loadUpdate              func(Unit) Update
+	loadTrade               func(Update) Trade
+	loadPlayer              func(Update) Player
+	loadKnownSpell          func(Player, int32) uint32
+	loadSpellCastStartFrame func(Update) uint32
+	loadCountArg            func() int32
 
-	manaPreflight   func(Unit, Sequence, int32) int32
-	loadPlayerClass func(Player) uint8
-	checkSummoned   func(Unit, int32) int32
-	countSlaves     func(Unit, uint32, uint32) int32
-	balanceFloat    func(string) float64
-	loadCurTrapsLow func(Update) uint8
-	spellPrecheck   func(Unit, int32) int32
-	spellCastGate   func(Unit, int32, int32) int32
-	loadPlayerIndex func(Player) uint8
-	informResult    func(uint8, uint8, int32)
-	audioEvent      func(int32, Unit, int32, uint32)
+	manaPreflight           func(Unit, Sequence, int32) int32
+	loadPlayerClass         func(Player) uint8
+	checkSummoned           func(Unit, int32) int32
+	countSlaves             func(Unit, uint32, uint32) int32
+	balanceFloat            func(string) float64
+	loadActiveGlyphCountLow func(Update) uint8
+	spellPrecheck           func(Unit, int32) int32
+	spellCastGate           func(Unit, int32, int32) int32
+	loadPlayerIndex         func(Player) uint8
+	informResult            func(uint8, uint8, int32)
+	audioEvent              func(int32, Unit, int32, uint32)
 
-	setPlayerState      func(Unit, int32)
-	loadFrame           func() uint32
-	storeCasting        func(Update, uint8)
-	storeSpellCastStart func(Update, uint32)
-	loadAllocator       func() Allocator
-	allocate            func(Allocator) Entity
-	loadTargetModeArg   func() int32
-	loadDelayArg        func() int32
-	storeEntityUnit     func(Entity, Unit)
-	storeTargetMode     func(Entity, uint32)
-	storePhonemeIndex   func(Entity, uint8)
-	storeEntityFrame    func(Entity, uint32)
-	storeDelay          func(Entity, uint32)
-	loadDefinitions     func() Definitions
-	storeDefinitions    func(Entity, Definitions)
-	storeSpellIndex     func(Entity, uint8)
-	storeGlyphMode      func(Entity, uint8)
-	storeEntitySpell    func(Entity, int32, int32)
-	loadHead            func() Entity
-	storeNext           func(Entity, Entity)
-	storePrev           func(Entity, Entity)
-	storeHead           func(Entity)
+	setPlayerState           func(Unit, int32)
+	loadFrame                func() uint32
+	storeCasting             func(Update, uint8)
+	storeSpellCastStartFrame func(Update, uint32)
+	loadAllocator            func() Allocator
+	allocate                 func(Allocator) Entity
+	loadTargetModeArg        func() int32
+	loadDelayArg             func() int32
+	storeEntityUnit          func(Entity, Unit)
+	storeTargetMode          func(Entity, uint32)
+	storePhonemeIndex        func(Entity, uint8)
+	storeEntityFrame         func(Entity, uint32)
+	storeDelay               func(Entity, uint32)
+	loadDefinitions          func() Definitions
+	storeDefinitions         func(Entity, Definitions)
+	storeSpellIndex          func(Entity, uint8)
+	storeGlyphMode           func(Entity, uint8)
+	storeEntitySpell         func(Entity, int32, int32)
+	loadHead                 func() Entity
+	storeNext                func(Entity, Entity)
+	storePrev                func(Entity, Entity)
+	storeHead                func(Entity)
 }
 
 // spellBookInsert4FE340 preserves GAME.EXE 004FE340's signed comparisons,
@@ -116,7 +116,7 @@ func spellBookInsert4FE340[
 			return 0
 		}
 	}
-	if h.loadSpellCastStart(update) != 0 {
+	if h.loadSpellCastStartFrame(update) != 0 {
 		return 0
 	}
 
@@ -155,7 +155,7 @@ func spellBookInsert4FE340[
 			}
 		} else {
 			limit := x87TruncSignedQwordLow566DCC(h.balanceFloat(spellBookInsertMaxTrapKey4FE340))
-			current := int32(h.loadCurTrapsLow(update))
+			current := int32(h.loadActiveGlyphCountLow(update))
 			if current >= limit {
 				return fail(spellBookInsertTooManyGlyphs4FE340, spellBookInsertFizzleSound4FE340)
 			}
@@ -190,7 +190,7 @@ func spellBookInsert4FE340[
 	h.setPlayerState(unit, spellBookInsertState4FE340)
 	frame := h.loadFrame()
 	h.storeCasting(update, 1)
-	h.storeSpellCastStart(update, frame)
+	h.storeSpellCastStartFrame(update, frame)
 	allocator := h.loadAllocator()
 	entity := h.allocate(allocator)
 	var nilEntity Entity

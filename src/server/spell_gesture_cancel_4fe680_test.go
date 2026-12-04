@@ -188,7 +188,7 @@ func (w *spellGestureCancelTestWorld4FE680) hooks() spellGestureCancelHooks4FE68
 			w.observe(fmt.Sprintf("update:%x", object))
 			return value
 		},
-		storeSpellCastStart: func(update uint64, value uint32) {
+		storeSpellCastStartFrame: func(update uint64, value uint32) {
 			w.update(update).castStart = value
 			w.observe(fmt.Sprintf("store-cast:%x:%x", update, value))
 		},

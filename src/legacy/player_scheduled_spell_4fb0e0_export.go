@@ -17,7 +17,7 @@ func playerScheduledSpellQueueExportCall4FB1D0(unit, target *server.Object) int3
 
 //export nox_xxx_playerDoSchedSpell_4FB0E0
 func nox_xxx_playerDoSchedSpell_4FB0E0(unit, target *C.nox_object_t) C.int {
-	return C.int(playerDoScheduledSpellLegacy4FB0E0(
+	return C.int(castOldestPreparedSpellLegacy4FB0E0(
 		asObjectS((*nox_object_t)(unit)),
 		asObjectS((*nox_object_t)(target)),
 	))
@@ -25,7 +25,7 @@ func nox_xxx_playerDoSchedSpell_4FB0E0(unit, target *C.nox_object_t) C.int {
 
 //export nox_xxx_playerDoSchedSpellQueue_4FB1D0
 func nox_xxx_playerDoSchedSpellQueue_4FB1D0(unit, target *C.nox_object_t) C.int {
-	return C.int(playerDoScheduledSpellQueueLegacy4FB1D0(
+	return C.int(castNewestPreparedSpellLegacy4FB1D0(
 		asObjectS((*nox_object_t)(unit)),
 		asObjectS((*nox_object_t)(target)),
 	))

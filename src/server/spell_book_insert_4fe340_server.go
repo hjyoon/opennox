@@ -86,8 +86,8 @@ func spellBookInsertNative4FE340(
 		loadKnownSpell: func(player *Player, spellID int32) uint32 {
 			return player.SpellLvl[spellID]
 		},
-		loadSpellCastStart: func(update *PlayerUpdateData) uint32 {
-			return update.SpellCastStart
+		loadSpellCastStartFrame: func(update *PlayerUpdateData) uint32 {
+			return update.SpellCastStartFrame
 		},
 		loadCountArg: func() int32 {
 			return count
@@ -99,8 +99,8 @@ func spellBookInsertNative4FE340(
 		checkSummoned: deps.checkSummoned,
 		countSlaves:   deps.countSlaves,
 		balanceFloat:  deps.balanceFloat,
-		loadCurTrapsLow: func(update *PlayerUpdateData) uint8 {
-			return uint8(update.CurTraps)
+		loadActiveGlyphCountLow: func(update *PlayerUpdateData) uint8 {
+			return uint8(update.ActiveGlyphCount)
 		},
 		spellPrecheck: deps.spellPrecheck,
 		spellCastGate: deps.spellCastGate,
@@ -112,10 +112,10 @@ func spellBookInsertNative4FE340(
 		setPlayerState: deps.setPlayerState,
 		loadFrame:      deps.loadFrame,
 		storeCasting: func(update *PlayerUpdateData, value uint8) {
-			update.BookCasting = value
+			update.BookCastInProgress = value
 		},
-		storeSpellCastStart: func(update *PlayerUpdateData, value uint32) {
-			update.SpellCastStart = value
+		storeSpellCastStartFrame: func(update *PlayerUpdateData, value uint32) {
+			update.SpellCastStartFrame = value
 		},
 		loadAllocator: deps.loadAllocator,
 		allocate: func(allocator SpellBookInsertAllocator4FE340) *MagicEntityClass {

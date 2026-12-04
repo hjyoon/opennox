@@ -40,8 +40,8 @@ func TestPlayerScheduledSpellNative4FB0E0Layouts(t *testing.T) {
 		want uintptr
 	}{
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
-		{"PlayerUpdateData.TrapSpells", unsafe.Offsetof(PlayerUpdateData{}.TrapSpells), wantTrapSpells},
-		{"PlayerUpdateData.TrapSpellsCnt", unsafe.Offsetof(PlayerUpdateData{}.TrapSpellsCnt), wantTrapCount},
+		{"PlayerUpdateData.PreparedSpellIDs", unsafe.Offsetof(PlayerUpdateData{}.PreparedSpellIDs), wantTrapSpells},
+		{"PlayerUpdateData.PreparedSpellCount", unsafe.Offsetof(PlayerUpdateData{}.PreparedSpellCount), wantTrapCount},
 		{"PlayerUpdateData.SpellTargetX", unsafe.Offsetof(PlayerUpdateData{}.SpellTargetX), wantPosX},
 		{"PlayerUpdateData.SpellTargetY", unsafe.Offsetof(PlayerUpdateData{}.SpellTargetY), wantPosY},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
@@ -59,11 +59,11 @@ func TestPlayerScheduledSpellNative4FB0E0Layouts(t *testing.T) {
 func TestPlayerDoScheduledSpellNative4FB0E0PreservesPointersAndCoordinates(t *testing.T) {
 	player := &Player{PlayerInd: 7}
 	update := &PlayerUpdateData{
-		TrapSpells:    [5]uint32{11, 22, 33, 44, 55},
-		TrapSpellsCnt: 0xaabbcc03,
-		SpellTargetX:  -2147483648,
-		SpellTargetY:  16777217,
-		Player:        player,
+		PreparedSpellIDs:   [5]uint32{11, 22, 33, 44, 55},
+		PreparedSpellCount: 0xaabbcc03,
+		SpellTargetX:       -2147483648,
+		SpellTargetY:       16777217,
+		Player:             player,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		wideX := int64(1)<<32 | 123
@@ -84,7 +84,7 @@ func TestPlayerDoScheduledSpellNative4FB0E0PreservesPointersAndCoordinates(t *te
 			if id != 11 || bypass != 0 {
 				t.Fatalf("check = %d/%d, want 11/0", id, bypass)
 			}
-			update.TrapSpells[0] = 99
+			update.PreparedSpellIDs[0] = 99
 			return 0
 		},
 		informText: func(index ntype.PlayerInd, code byte, value int) {
@@ -97,11 +97,11 @@ func TestPlayerDoScheduledSpellNative4FB0E0PreservesPointersAndCoordinates(t *te
 			castID = id
 			castUnit = gotUnit
 			castArg = arg
-			update.TrapSpellsCnt = update.TrapSpellsCnt&^0xff | 2
+			update.PreparedSpellCount = update.PreparedSpellCount&^0xff | 2
 		},
 	}
 
-	if got := playerDoScheduledSpellNative4FB0E0(unit, target, deps); got != 1 {
+	if got := castOldestPreparedSpellNative4FB0E0(unit, target, deps); got != 1 {
 		t.Fatalf("native result = %d, want 1", got)
 	}
 	if checkedUnit != unit || castUnit != unit || castID != 99 {
@@ -116,10 +116,10 @@ func TestPlayerDoScheduledSpellNative4FB0E0PreservesPointersAndCoordinates(t *te
 	if got, want := castArg.Pos.Y, float32(int32(update.SpellTargetY)); got != want {
 		t.Fatalf("native Y = %g, want %g", got, want)
 	}
-	if got, want := update.TrapSpells, ([5]uint32{22, 0, 33, 44, 55}); got != want {
+	if got, want := update.PreparedSpellIDs, ([5]uint32{22, 0, 33, 44, 55}); got != want {
 		t.Fatalf("native spells = %v, want %v", got, want)
 	}
-	if got := update.TrapSpellsCnt; got != 0xaabbcc01 {
+	if got := update.PreparedSpellCount; got != 0xaabbcc01 {
 		t.Fatalf("native count = %#x, want 0xaabbcc01", got)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -143,9 +143,9 @@ func TestPlayerDoScheduledSpellNative4FB0E0PreservesPointersAndCoordinates(t *te
 func TestPlayerDoScheduledSpellQueueNative4FB1D0MapsRejection(t *testing.T) {
 	player := &Player{PlayerInd: 0xfe}
 	update := &PlayerUpdateData{
-		TrapSpells:    [5]uint32{71, 72, 73, 74, 75},
-		TrapSpellsCnt: 0x12345602,
-		Player:        player,
+		PreparedSpellIDs:   [5]uint32{71, 72, 73, 74, 75},
+		PreparedSpellCount: 0x12345602,
+		Player:             player,
 	}
 	unit := &Object{UpdateData: unsafe.Pointer(update)}
 	target := &Object{}
@@ -176,16 +176,16 @@ func TestPlayerDoScheduledSpellQueueNative4FB1D0MapsRejection(t *testing.T) {
 		},
 	}
 
-	if got := playerDoScheduledSpellQueueNative4FB1D0(unit, target, deps); got != 1 {
+	if got := castNewestPreparedSpellNative4FB1D0(unit, target, deps); got != 1 {
 		t.Fatalf("native LIFO result = %d, want 1", got)
 	}
 	if !informed || !sounded {
 		t.Fatalf("rejection callbacks = inform:%v audio:%v", informed, sounded)
 	}
-	if got, want := update.TrapSpells, ([5]uint32{71, 72, 73, 74, 75}); got != want {
+	if got, want := update.PreparedSpellIDs, ([5]uint32{71, 72, 73, 74, 75}); got != want {
 		t.Fatalf("native LIFO spells = %v, want %v", got, want)
 	}
-	if got := update.TrapSpellsCnt; got != 0x12345601 {
+	if got := update.PreparedSpellCount; got != 0x12345601 {
 		t.Fatalf("native LIFO count = %#x, want 0x12345601", got)
 	}
 }

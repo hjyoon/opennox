@@ -50,8 +50,8 @@ func TestSpellGestureCancelNative4FE680Layouts(t *testing.T) {
 		{"Object.TeamVal", unsafe.Offsetof(Object{}.TeamVal), wantObjectTeam},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantObjectPosition},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
-		{"PlayerUpdateData.BookCasting", unsafe.Offsetof(PlayerUpdateData{}.BookCasting), wantCasting},
-		{"PlayerUpdateData.SpellCastStart", unsafe.Offsetof(PlayerUpdateData{}.SpellCastStart), wantCastStart},
+		{"PlayerUpdateData.BookCastInProgress", unsafe.Offsetof(PlayerUpdateData{}.BookCastInProgress), wantCasting},
+		{"PlayerUpdateData.SpellCastStartFrame", unsafe.Offsetof(PlayerUpdateData{}.SpellCastStartFrame), wantCastStart},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
 		{"MagicEntityClass size", unsafe.Sizeof(MagicEntityClass{}), wantEntitySize},
@@ -75,9 +75,9 @@ func TestSpellGestureCancelNative4FE680Layouts(t *testing.T) {
 func TestSpellGestureCancelNative4FE680PreservesPointersAndFields(t *testing.T) {
 	player := &Player{PlayerInd: 0xe1}
 	update := &PlayerUpdateData{
-		BookCasting:    0xfe,
-		SpellCastStart: 0x89abcdef,
-		Player:         player,
+		BookCastInProgress:  0xfe,
+		SpellCastStartFrame: 0x89abcdef,
+		Player:              player,
 	}
 	source := &Object{
 		TeamVal: ObjectTeam{ID: 3},
@@ -145,8 +145,8 @@ func TestSpellGestureCancelNative4FE680PreservesPointersAndFields(t *testing.T) 
 		},
 		loadAllocator: func() SpellGestureCancelAllocator4FE680 {
 			allocatorLoads++
-			if head != nil || update.SpellCastStart != 0 || update.BookCasting != 0 {
-				t.Fatalf("allocator load observed head/update = %p/%#x/%#x", head, update.SpellCastStart, update.BookCasting)
+			if head != nil || update.SpellCastStartFrame != 0 || update.BookCastInProgress != 0 {
+				t.Fatalf("allocator load observed head/update = %p/%#x/%#x", head, update.SpellCastStartFrame, update.BookCastInProgress)
 			}
 			return func(value *MagicEntityClass) {
 				freed = value
@@ -170,8 +170,8 @@ func TestSpellGestureCancelNative4FE680PreservesPointersAndFields(t *testing.T) 
 	if stateObject != target || state != spellGestureCancelState4FE680 {
 		t.Fatalf("state = %p/%d", stateObject, state)
 	}
-	if update.SpellCastStart != 0 || update.BookCasting != 0 || update.Player != player {
-		t.Fatalf("update = start %#x casting %#x player %p", update.SpellCastStart, update.BookCasting, update.Player)
+	if update.SpellCastStartFrame != 0 || update.BookCastInProgress != 0 || update.Player != player {
+		t.Fatalf("update = start %#x casting %#x player %p", update.SpellCastStartFrame, update.BookCastInProgress, update.Player)
 	}
 	if head != nil || allocatorLoads != 1 || freed != entity || entity.Caster != target {
 		t.Fatalf("queue = head %p allocator loads %d freed %p entity target %p", head, allocatorLoads, freed, entity.Caster)

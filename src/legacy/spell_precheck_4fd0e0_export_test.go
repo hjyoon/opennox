@@ -40,7 +40,7 @@ func TestSpellPrecheckExport4FD0E0PreservesNativePointerAndScalarWidths(t *testi
 	if got := spellPrecheckExportCall4FD0E0(unit, spellID); got != 10 {
 		t.Fatalf("CGo export result = %d, want 10", got)
 	}
-	if got := Sub_4FD0E0(unit, spell.ID(spellID)); got != 10 {
+	if got := SpellCasterPrecheck_4FD0E0(unit, spell.ID(spellID)); got != 10 {
 		t.Fatalf("direct legacy result = %d, want 10", got)
 	}
 	runtime.KeepAlive(unit)

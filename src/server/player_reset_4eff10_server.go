@@ -53,11 +53,11 @@ func playerResetNative4EFF10(unit *Object, runtime PlayerResetRuntime4EFF10) int
 		storeManaPrevious:     func(update *PlayerUpdateData, value uint16) { update.ManaPrev = value },
 		loadManaToken:         func(player *Player) uint32 { return player.ProtUnitManaCur },
 		protectMana:           runtime.ProtectMana,
-		storeTrapSpell: func(update *PlayerUpdateData, index int, value uint32) {
-			update.TrapSpells[index] = value
+		storePreparedSpell: func(update *PlayerUpdateData, index int, value uint32) {
+			update.PreparedSpellIDs[index] = value
 		},
-		storeTrapCountLow: func(update *PlayerUpdateData, value uint8) {
-			update.TrapSpellsCnt = update.TrapSpellsCnt&^uint32(0xff) | uint32(value)
+		storePreparedSpellCountLow: func(update *PlayerUpdateData, value uint8) {
+			update.PreparedSpellCount = update.PreparedSpellCount&^uint32(0xff) | uint32(value)
 		},
 		setHealthMaximum: runtime.SetHealthMaximum,
 		loadObjectFlags:  func(unit *Object) uint32 { return uint32(unit.ObjFlags) },
@@ -95,8 +95,8 @@ func (s *Server) PlayerReset4EFF10(unit *Object, runtime PlayerResetRuntime4EFF1
 }
 
 var (
-	_ = [1]struct{}{}[4-unsafe.Sizeof(PlayerUpdateData{}.TrapSpells[0])]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(PlayerUpdateData{}.TrapSpellsCnt)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(PlayerUpdateData{}.PreparedSpellIDs[0])]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(PlayerUpdateData{}.PreparedSpellCount)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.ProtUnitManaCur)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.localPolygonID)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.currentPolygonID)]

@@ -65,7 +65,7 @@ func nox_xxx_spellAwardAll2_4EFC80(p *server.Player) {
 			legacy.Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(token, int(index), int(level))
 		},
 		GrantSpell: func(unit *server.Object, spellID, notify, shop, override int32) {
-			_ = legacy.Nox_xxx_spellGrantToPlayer_4FB550(
+			_ = legacy.GrantPlayerSpell_4FB550(
 				unit,
 				spell.ID(spellID),
 				int(notify),
@@ -182,10 +182,10 @@ func serverSetAllSpells(p *Player, enable bool, max int) {
 		// grant default spells for Quest when disabling the cheat
 		switch p.PlayerClass() {
 		case player.Wizard:
-			legacy.Nox_xxx_spellGrantToPlayer_4FB550(u, spell.SPELL_FIREBALL, 1, 1, 1)
+			legacy.GrantPlayerSpell_4FB550(u, spell.SPELL_FIREBALL, 1, 1, 1)
 		case player.Conjurer:
-			legacy.Nox_xxx_spellGrantToPlayer_4FB550(u, spell.SPELL_CHARM, 1, 1, 1)
-			legacy.Nox_xxx_spellGrantToPlayer_4FB550(u, spell.SPELL_LESSER_HEAL, 1, 1, 1)
+			legacy.GrantPlayerSpell_4FB550(u, spell.SPELL_CHARM, 1, 1, 1)
+			legacy.GrantPlayerSpell_4FB550(u, spell.SPELL_LESSER_HEAL, 1, 1, 1)
 		}
 	}
 	legacy.Nox_xxx_playerApplyProtectionCRC_56FD50(p.ProtSpellLevels, unsafe.Pointer(&p.SpellLvl[0]), len(p.SpellLvl))
@@ -302,7 +302,7 @@ func (s *Server) spellAcceptInstant4FD400(
 	case spell.SPELL_DETECT_MAGIC:
 		cast = castDetectMagic
 	case spell.SPELL_DETONATE_GLYPHS:
-		cast = castDetonateGlyphs
+		cast = castDetonateGlyphs_537E60
 	case spell.SPELL_EARTHQUAKE:
 		cast = legacy.CastEarthquake_52DE40
 	case spell.SPELL_FEAR:
@@ -316,7 +316,7 @@ func (s *Server) spellAcceptInstant4FD400(
 	case spell.SPELL_FUMBLE:
 		cast = legacy.CastFumble_52C060
 	case spell.SPELL_GLYPH:
-		cast = castGlyph
+		cast = castGlyph_537FA0
 	case spell.SPELL_HASTE:
 		cast = castHaste
 	case spell.SPELL_INFRAVISION:

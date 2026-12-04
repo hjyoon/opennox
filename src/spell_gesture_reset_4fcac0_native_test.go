@@ -22,10 +22,10 @@ func TestSpellGestureResetNative4FCAC0Layout(t *testing.T) {
 		got  uintptr
 		want uintptr
 	}{
-		{"PlayerUpdateData.BookCasting", unsafe.Offsetof(server.PlayerUpdateData{}.BookCasting), 188 + shift},
-		{"PlayerUpdateData.TrapSpells", unsafe.Offsetof(server.PlayerUpdateData{}.TrapSpells), 192 + shift},
-		{"PlayerUpdateData.TrapSpellsCnt", unsafe.Offsetof(server.PlayerUpdateData{}.TrapSpellsCnt), 212 + shift},
-		{"PlayerUpdateData.SpellCastStart", unsafe.Offsetof(server.PlayerUpdateData{}.SpellCastStart), 216 + shift},
+		{"PlayerUpdateData.BookCastInProgress", unsafe.Offsetof(server.PlayerUpdateData{}.BookCastInProgress), 188 + shift},
+		{"PlayerUpdateData.PreparedSpellIDs", unsafe.Offsetof(server.PlayerUpdateData{}.PreparedSpellIDs), 192 + shift},
+		{"PlayerUpdateData.PreparedSpellCount", unsafe.Offsetof(server.PlayerUpdateData{}.PreparedSpellCount), 212 + shift},
+		{"PlayerUpdateData.SpellCastStartFrame", unsafe.Offsetof(server.PlayerUpdateData{}.SpellCastStartFrame), 216 + shift},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -40,16 +40,16 @@ func TestSpellGestureResetNative4FCAC0BindsPointersFieldsAndCallbacks(t *testing
 	unit1 := new(server.Object)
 	unit2 := new(server.Object)
 	update1 := &server.PlayerUpdateData{
-		BookCasting:    0xa1,
-		TrapSpells:     [5]uint32{1, 2, 3, 4, 5},
-		TrapSpellsCnt:  0xa1b2c3d4,
-		SpellCastStart: 0x11223344,
+		BookCastInProgress:  0xa1,
+		PreparedSpellIDs:    [5]uint32{1, 2, 3, 4, 5},
+		PreparedSpellCount:  0xa1b2c3d4,
+		SpellCastStartFrame: 0x11223344,
 	}
 	update2 := &server.PlayerUpdateData{
-		BookCasting:    0xb2,
-		TrapSpells:     [5]uint32{6, 7, 8, 9, 10},
-		TrapSpellsCnt:  0x55667788,
-		SpellCastStart: 0xaabbccdd,
+		BookCastInProgress:  0xb2,
+		PreparedSpellIDs:    [5]uint32{6, 7, 8, 9, 10},
+		PreparedSpellCount:  0x55667788,
+		SpellCastStartFrame: 0xaabbccdd,
 	}
 	caster := new(server.Object)
 	updates := map[*server.Object]*server.PlayerUpdateData{unit1: update1, unit2: update2}
@@ -58,8 +58,8 @@ func TestSpellGestureResetNative4FCAC0BindsPointersFieldsAndCallbacks(t *testing
 
 	assertReset := func(name string, update *server.PlayerUpdateData, wantCount uint32) {
 		t.Helper()
-		if update.BookCasting != 0 || update.SpellCastStart != 0 || update.TrapSpells != [5]uint32{} || update.TrapSpellsCnt != wantCount {
-			t.Fatalf("%s state = field47 %#x, start %#x, traps %#v, count %#x", name, update.BookCasting, update.SpellCastStart, update.TrapSpells, update.TrapSpellsCnt)
+		if update.BookCastInProgress != 0 || update.SpellCastStartFrame != 0 || update.PreparedSpellIDs != [5]uint32{} || update.PreparedSpellCount != wantCount {
+			t.Fatalf("%s state = field47 %#x, start %#x, traps %#v, count %#x", name, update.BookCastInProgress, update.SpellCastStartFrame, update.PreparedSpellIDs, update.PreparedSpellCount)
 		}
 	}
 

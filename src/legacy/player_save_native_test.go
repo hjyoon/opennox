@@ -409,7 +409,7 @@ func TestPlayerInventoryReadNative41AC30RestoresNativeObjectLinks(t *testing.T) 
 	})
 
 	player := &server.Player{PlayerInd: 5, GoldVal: 9, ProtPlayerGold: 0xaabbccdd}
-	update := &server.PlayerUpdateData{Player: player, CurTraps: 0x11223300}
+	update := &server.PlayerUpdateData{Player: player, ActiveGlyphCount: 0x11223300}
 	oldItem := &server.Object{ScriptIDVal: 0x7777}
 	unit := &server.Object{UpdateData: unsafe.Pointer(update), InvFirstItem: oldItem}
 	oldItem.InvHolder = unit
@@ -488,8 +488,8 @@ func TestPlayerInventoryReadNative41AC30RestoresNativeObjectLinks(t *testing.T) 
 	if unit.InvFirstItem != created || created.InvHolder != unit {
 		t.Fatalf("native inventory links = first %p holder %p, want %p/%p", unit.InvFirstItem, created.InvHolder, created, unit)
 	}
-	if player.GoldVal != 77 || update.CurTraps != 0x11223307 || !created.Flags().Has(object.FlagEquipped) {
-		t.Fatalf("loaded inventory state = gold %d traps %#x flags %#x", player.GoldVal, update.CurTraps, created.ObjFlags)
+	if player.GoldVal != 77 || update.ActiveGlyphCount != 0x11223307 || !created.Flags().Has(object.FlagEquipped) {
+		t.Fatalf("loaded inventory state = gold %d traps %#x flags %#x", player.GoldVal, update.ActiveGlyphCount, created.ObjFlags)
 	}
 	wantEvents := []string{
 		"sync", "gold:aabbccdd:-9", "gold:aabbccdd:77", "delete:7777", "new:Sword", "xfer",

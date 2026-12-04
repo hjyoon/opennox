@@ -602,7 +602,7 @@ func playerInventoryWriteNative41AC30(cf *cryptfile.CryptFile, unit *server.Obje
 			return err
 		}
 	}
-	if err := cf.WriteU8(byte(ud.CurTraps)); err != nil {
+	if err := cf.WriteU8(byte(ud.ActiveGlyphCount)); err != nil {
 		return err
 	}
 	if quest && GetServer().S().QuestInventoryLimits4F2C30(unit) == 0 {
@@ -796,7 +796,7 @@ func playerInventoryReadNative41AC30(cf *cryptfile.CryptFile, unit *server.Objec
 		if quest {
 			traps = 0
 		}
-		entryUpdate.CurTraps = entryUpdate.CurTraps&^uint32(0xff) | uint32(traps)
+		entryUpdate.ActiveGlyphCount = entryUpdate.ActiveGlyphCount&^uint32(0xff) | uint32(traps)
 	}
 
 	if h.questMode() && !h.questLimits(unit) {
@@ -1265,7 +1265,7 @@ func playerSpellbookReadRuntime41B660(cf *cryptfile.CryptFile, unit *server.Obje
 		abilityByName:     playerAbilityByName41B660,
 		questSpellAllowed: playerQuestSpellAllowedNative4F2E70,
 		grantSpell: func(unit *server.Object, spellID int, level int32) {
-			_ = Nox_xxx_spellGrantToPlayer_4FB550(unit, spell.ID(spellID), 0, 0, int(level))
+			_ = GrantPlayerSpell_4FB550(unit, spell.ID(spellID), 0, 0, int(level))
 		},
 		awardAbility: func(unit *server.Object, ability int) {
 			_ = GetServer().AbilityRewardServ4FB9C0(unit, int32(ability), 0)

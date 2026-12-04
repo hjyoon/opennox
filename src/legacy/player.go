@@ -232,12 +232,12 @@ func nox_xxx_netNewPlayerMakePacket_4DDA90(buf *C.uchar, player *nox_playerInfo)
 	p.EncodeNewPlayerPacket(unsafe.Slice((*byte)(unsafe.Pointer(buf)), size))
 }
 
-func Sub_4FD0E0(obj *server.Object, sp spell.ID) int {
-	return int(GetServer().S().SpellPrecheck4FD0E0(obj, sp))
+func SpellCasterPrecheck_4FD0E0(caster *server.Object, spellID spell.ID) int {
+	return int(GetServer().S().SpellPrecheck4FD0E0(caster, spellID))
 }
 
-func Nox_xxx_checkPlrCantCastSpell_4FD150(obj *server.Object, sp spell.ID, a3 int) int {
-	return int(GetServer().S().CheckPlayerCantCastSpell4FD150(obj, sp, a3))
+func SpellCastRejection_4FD150(caster *server.Object, spellID spell.ID, bypassModeRules int) int {
+	return int(GetServer().S().CheckPlayerCantCastSpell4FD150(caster, spellID, bypassModeRules))
 }
 
 func Sub_425ED0(pl *server.Player, a2 int8) {

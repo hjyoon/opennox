@@ -161,7 +161,7 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 		noxflags.SetGame(noxflags.GameHost | item.mode) // Deliberately not GameOnline.
 		for i := range players {
 			*units[i] = server.Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagEnabled, NetCode: 0x80009200 + uint32(i), UpdateData: unsafe.Pointer(updates[i]), HealthData: health[i]}
-			*updates[i] = server.PlayerUpdateData{Player: players[i], ManaCur: 17, TrapSpellsCnt: 0xaabbcc05, TrapSpells: [5]uint32{1, 2, 3, 4, 5}}
+			*updates[i] = server.PlayerUpdateData{Player: players[i], ManaCur: 17, PreparedSpellCount: 0xaabbcc05, PreparedSpellIDs: [5]uint32{1, 2, 3, 4, 5}}
 			*players[i] = server.Player{Active: 1, PlayerUnit: units[i], PlayerInd: byte(i), NetCodeVal: units[i].NetCode}
 			players[i].Info().SetPlayerClass(player.Warrior)
 			if item.noRivals && i != 0 {
@@ -219,7 +219,7 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 			}
 		}
 		update := updates[0]
-		if units[0].ObjFlags != object.FlagEnabled|object.FlagDead|object.FlagShort || update.State != server.PlayerState3 || update.ManaCur != 0 || update.TrapSpells != [5]uint32{} || update.TrapSpellsCnt != 0xaabbcc00 || players[0].LastAggressorPending != 0 || update.TradeSession != nil {
+		if units[0].ObjFlags != object.FlagEnabled|object.FlagDead|object.FlagShort || update.State != server.PlayerState3 || update.ManaCur != 0 || update.PreparedSpellIDs != [5]uint32{} || update.PreparedSpellCount != 0xaabbcc00 || players[0].LastAggressorPending != 0 || update.TradeSession != nil {
 			t.Fatal("common death tail did not finish")
 		}
 		totalPackets += len(packets)

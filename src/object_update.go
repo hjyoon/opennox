@@ -93,9 +93,9 @@ func updatePlayer_4F8100(unit *server.Object) {
 			update.Stamina += uint8(100 / s.TickRate())
 		}
 	}
-	if update.SpellCastStart != 0 && update.BookCasting == 0 && (s.Frame()-update.SpellCastStart) > spellTimeout {
+	if update.SpellCastStartFrame != 0 && update.BookCastInProgress == 0 && (s.Frame()-update.SpellCastStartFrame) > spellTimeout {
 		s.PlayerSpell(unit) // (manual?) spell casting
-		update.SpellCastStart = 0
+		update.SpellCastStartFrame = 0
 	}
 	s.nox_xxx_playerInventory_4F8420(unit)
 	if runMovement, movedThisTick, processControls := s.updatePlayerActionState_4F8100(unit); processControls {
@@ -573,36 +573,36 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 		case player.CCSpellPatternEnd:
 			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 			if !noxflags.HasGame(noxflags.GameModeChat) {
-				if update.SpellCastStart != 0 {
+				if update.SpellCastStartFrame != 0 {
 					s.PlayerSpell(unit)
-					update.SpellCastStart = 0
+					update.SpellCastStartFrame = 0
 				} else {
 					spellTarget := s.getObjectFromNetCode(int(event.Uint32()))
-					legacy.Nox_xxx_playerDoSchedSpell_4FB0E0(unit, spellTarget)
+					legacy.CastOldestPreparedSpell_4FB0E0(unit, spellTarget)
 				}
 			}
 		case player.CCCastQueuedSpell:
 			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 			if !noxflags.HasGame(noxflags.GameModeChat) {
-				if update.SpellCastStart != 0 {
+				if update.SpellCastStartFrame != 0 {
 					s.PlayerSpell(unit)
-					update.SpellCastStart = 0
+					update.SpellCastStartFrame = 0
 				}
 				update.SpellTargetX = playerData.CursorVec.X
 				update.SpellTargetY = playerData.CursorVec.Y
 				spellTarget := s.getObjectFromNetCode(int(event.Uint32()))
-				legacy.Nox_xxx_playerDoSchedSpell_4FB0E0(unit, spellTarget)
+				legacy.CastOldestPreparedSpell_4FB0E0(unit, spellTarget)
 			}
 		case player.CCCastMostRecentSpell:
 			if !noxflags.HasGame(noxflags.GameModeChat) {
-				if update.SpellCastStart != 0 {
+				if update.SpellCastStartFrame != 0 {
 					s.PlayerSpell(unit)
-					update.SpellCastStart = 0
+					update.SpellCastStartFrame = 0
 				}
 				update.SpellTargetX = playerData.CursorVec.X
 				update.SpellTargetY = playerData.CursorVec.Y
 				spellTarget := s.getObjectFromNetCode(int(event.Uint32()))
-				legacy.Nox_xxx_playerDoSchedSpellQueue_4FB1D0(unit, spellTarget)
+				legacy.CastNewestPreparedSpell_4FB1D0(unit, spellTarget)
 			}
 		}
 	}

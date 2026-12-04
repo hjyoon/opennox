@@ -35,7 +35,7 @@ func playerRespawnStateResetNative4EF660(
 		gameFlag:    deps.gameFlag,
 		countGlyphs: deps.countGlyphs,
 		storeCurTrapsLowByte: func(update *PlayerUpdateData, value uint8) {
-			update.CurTraps = update.CurTraps&^uint32(0xff) | uint32(value)
+			update.ActiveGlyphCount = update.ActiveGlyphCount&^uint32(0xff) | uint32(value)
 		},
 		storeCrownPickupFrame: func(update *PlayerUpdateData, value uint32) {
 			update.CrownPickupFrame = value

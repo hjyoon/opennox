@@ -60,13 +60,13 @@ var awardSpellCollideCall4EAD20 = func(source, target *server.Object, collision 
 		target,
 		(*types.Pointf)(collision),
 		server.AwardSpellCollideRuntime4EAD20{
-			GrantSpell: func(obj *server.Object, spellID uint32, mode, fourth, fifth int32) int32 {
-				return int32(Nox_xxx_spellGrantToPlayer_4FB550(
-					obj,
+			GrantSpell: func(unit *server.Object, spellID uint32, notify, shopAward, levelOverride int32) int32 {
+				return int32(GrantPlayerSpell_4FB550(
+					unit,
 					spell.ID(spellID),
-					int(mode),
-					int(fourth),
-					int(fifth),
+					int(notify),
+					int(shopAward),
+					int(levelOverride),
 				))
 			},
 		},
@@ -307,7 +307,7 @@ var flagCollideCall4EA400 = func(source, target *server.Object, collision unsafe
 }
 
 var glyphCollideCall4E9A00 = func(source, target *server.Object, collision unsafe.Pointer) {
-	Nox_xxx_collideGlyph_4E9A00(source, target, collision)
+	CollideGlyph_4E9A00(source, target, collision)
 }
 
 var homeBaseCollideCall4EBB80 = func(homeBase, other *server.Object, collision unsafe.Pointer) uint32 {

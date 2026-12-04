@@ -124,16 +124,16 @@ func playerMakeDefItemsNative4EF7D0(
 		setPlayerState: deps.setPlayerState,
 		clearBuffs:     deps.clearBuffs,
 		storeUpdateField47: func(update *PlayerUpdateData, value uint8) {
-			update.BookCasting = value
+			update.BookCastInProgress = value
 		},
-		storeSpellCastStart: func(update *PlayerUpdateData, value uint32) {
-			update.SpellCastStart = value
+		storeSpellCastStartFrame: func(update *PlayerUpdateData, value uint32) {
+			update.SpellCastStartFrame = value
 		},
-		storeTrapSpell: func(update *PlayerUpdateData, index int, value uint32) {
-			update.TrapSpells[index] = value
+		storePreparedSpell: func(update *PlayerUpdateData, index int, value uint32) {
+			update.PreparedSpellIDs[index] = value
 		},
-		storeTrapCountLow: func(update *PlayerUpdateData, value uint8) {
-			update.TrapSpellsCnt = update.TrapSpellsCnt&^0xff | uint32(value)
+		storePreparedSpellCountLow: func(update *PlayerUpdateData, value uint8) {
+			update.PreparedSpellCount = update.PreparedSpellCount&^0xff | uint32(value)
 		},
 		storeHarpoonBolt: func(update *PlayerUpdateData, value *Object) {
 			update.HarpoonBolt = value

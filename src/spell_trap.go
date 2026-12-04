@@ -16,70 +16,70 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func castGlyph(sp spell.ID, a2, caster, targ *server.Object, sa *server.SpellAcceptArg, lvl int) int {
+func castGlyph_537FA0(spellID spell.ID, _, owner, castingObject *server.Object, castArg *server.SpellAcceptArg, _ int) int {
 	s := noxServer
-	if !caster.Class().Has(object.ClassPlayer) {
+	if !owner.Class().Has(object.ClassPlayer) {
 		return 1
 	}
-	ud := caster.UpdateDataPlayer()
-	pl := ud.Player
-	if int(ud.CurTraps) >= int(s.Balance.Float("MaxTrapCount")) {
-		s.NetInformTextMsg(pl.PlayerIndex(), 0, 5)
+	update := owner.UpdateDataPlayer()
+	playerInfo := update.Player
+	if int(update.ActiveGlyphCount) >= int(s.Balance.Float("MaxTrapCount")) {
+		s.NetInformTextMsg(playerInfo.PlayerIndex(), 0, 5)
 		return 0
 	}
-	if ud.TrapSpellsCnt == 0 {
-		s.NetInformTextMsg(pl.PlayerIndex(), 0, 7)
+	if update.PreparedSpellCount == 0 {
+		s.NetInformTextMsg(playerInfo.PlayerIndex(), 0, 7)
 		return 0
 	}
-	trap := s.NewObjectByTypeID("Glyph")
-	if trap == nil {
+	glyph := s.NewObjectByTypeID("Glyph")
+	if glyph == nil {
 		return 0
 	}
-	if pl.PlayerClass() != player.Conjurer {
-		s.CreateObjectAt(trap, caster, targ.Pos())
-		snd := s.Spells.DefByInd(sp).GetCastSound()
-		s.Audio.EventObj(snd, targ, 0, 0)
+	if playerInfo.PlayerClass() != player.Conjurer {
+		s.CreateObjectAt(glyph, owner, castingObject.Pos())
+		snd := s.Spells.DefByInd(spellID).GetCastSound()
+		s.Audio.EventObj(snd, castingObject, 0, 0)
 	} else {
-		if countBombers(caster) >= int(s.Balance.Float("MaxBomberCount")) {
-			s.NetInformTextMsg(pl.PlayerIndex(), 0, 5)
-			s.DelayedDelete(trap)
+		if countBombers(owner) >= int(s.Balance.Float("MaxBomberCount")) {
+			s.NetInformTextMsg(playerInfo.PlayerIndex(), 0, 5)
+			s.DelayedDelete(glyph)
 			return 0
 		}
-		if !nox_xxx_checkSummonedCreaturesLimit_500D70(caster, 5) {
-			s.DelayedDelete(trap)
+		if !nox_xxx_checkSummonedCreaturesLimit_500D70(owner, 5) {
+			s.DelayedDelete(glyph)
 			return 0
 		}
-		pos := s.RandomReachablePointAround(50.0, targ.Pos())
+		pos := s.RandomReachablePointAround(50.0, castingObject.Pos())
 		var bomb *server.Object
-		if caster != nil {
-			bomb = nox_xxx_unitDoSummonAt_5016C0(int32(s.Types.BomberID()), &pos, caster, uint8(caster.Direction1))
+		if owner != nil {
+			bomb = nox_xxx_unitDoSummonAt_5016C0(int32(s.Types.BomberID()), &pos, owner, uint8(owner.Direction1))
 		} else {
 			bomb = nox_xxx_unitDoSummonAt_5016C0(int32(s.Types.BomberID()), &pos, nil, 0)
 		}
 		if bomb != nil {
-			legacy.PutInventoryItem_4F3070(bomb, trap, 1)
+			legacy.PutInventoryItem_4F3070(bomb, glyph, 1)
 		}
-		s.Audio.EventObj(sound.SoundBomberSummon, targ, 0, 0)
+		s.Audio.EventObj(sound.SoundBomberSummon, castingObject, 0, 0)
 	}
-	idata := trap.InitDataGlyph()
-	*idata = server.GlyphInitData{
+	glyphData := glyph.InitDataGlyph()
+	*glyphData = server.GlyphInitData{
 		SpellsCnt: 0,
 		SpellArg: server.SpellAcceptArg{
-			Pos: sa.Pos,
+			Pos: castArg.Pos,
 		},
 	}
-	for i := 0; i < int(ud.TrapSpellsCnt); i++ {
-		tsp := spell.ID(ud.TrapSpells[i])
-		if spl := s.Spells.DefByInd(tsp); spl != nil && spl.Enabled {
-			idata.Spells[idata.SpellsCnt] = uint32(tsp)
-			idata.SpellsCnt++
+	for i := 0; i < int(update.PreparedSpellCount); i++ {
+		preparedSpell := spell.ID(update.PreparedSpellIDs[i])
+		if spl := s.Spells.DefByInd(preparedSpell); spl != nil && spl.Enabled {
+			glyphData.Spells[glyphData.SpellsCnt] = uint32(preparedSpell)
+			glyphData.SpellsCnt++
 		}
 	}
-	ud.TrapSpellsCnt = 0
-	trap.Direction1 = targ.Direction1
-	trap.Direction2 = targ.Direction1
-	if pl.PlayerClass() == player.Wizard {
-		ud.CurTraps++
+	update.PreparedSpellCount = 0
+	glyph.Direction1 = castingObject.Direction1
+	glyph.Direction2 = castingObject.Direction1
+	if playerInfo.PlayerClass() == player.Wizard {
+		update.ActiveGlyphCount++
 	}
 	return 1
 }
@@ -133,35 +133,35 @@ func countBombers(u *server.Object) int {
 }
 
 func detonateGlyphOnUpdate_538280(glyph *server.Object) {
-	triggerTrap(glyph, nil)
+	triggerGlyph_537C10(glyph, nil)
 }
 
-func nox_xxx_dieGlyph_54DF30(obj *server.Object) {
-	triggerTrap(obj, nil)
+func glyphDeath_54DF30(glyph *server.Object) {
+	triggerGlyph_537C10(glyph, nil)
 }
 
-func nox_xxx_collideGlyph_4E9A00(a1, a2 *server.Object, collision unsafe.Pointer) {
-	noxServer.GlyphCollide4E9A00(a1, a2, collision, server.GlyphCollideRuntime4E9A00{
-		Trigger: triggerTrap,
+func collideGlyph_4E9A00(glyph, collider *server.Object, collision unsafe.Pointer) {
+	noxServer.GlyphCollide4E9A00(glyph, collider, collision, server.GlyphCollideRuntime4E9A00{
+		Trigger: triggerGlyph_537C10,
 	})
 }
 
-func castDetonateGlyphs(sp spell.ID, a2, a3, caster *server.Object, sa *server.SpellAcceptArg, lvl int) int {
+func castDetonateGlyphs_537E60(spellID spell.ID, _, owner, castingObject *server.Object, _ *server.SpellAcceptArg, _ int) int {
 	s := noxServer
-	pos := caster.Pos()
+	pos := castingObject.Pos()
 	const dist = 300
 	rect := types.RectFromPointsf(pos.Sub(types.Ptf(dist, dist)), pos.Add(types.Ptf(dist, dist)))
-	snd := s.Spells.DefByInd(sp).GetCastSound()
-	s.Audio.EventObj(snd, a3, 0, 0)
+	snd := s.Spells.DefByInd(spellID).GetCastSound()
+	s.Audio.EventObj(snd, owner, 0, 0)
 	for {
 		var found *server.Object
 		s.Map.EachObjInRect(rect, func(it *server.Object) bool {
 			if int(it.TypeInd) != s.Types.GlyphID() || it.Flags().Has(object.FlagDestroyed) {
 				return true
 			}
-			owner := caster.FindOwnerChainPlayer()
-			if it.HasOwner(owner) || it.ObjOwner == nil && !owner.Class().Has(object.ClassPlayer) {
-				if s.MapTraceRayAt(caster.Pos(), it.Pos(), nil, nil, 5) {
+			glyphOwner := castingObject.FindOwnerChainPlayer()
+			if it.HasOwner(glyphOwner) || it.ObjOwner == nil && !glyphOwner.Class().Has(object.ClassPlayer) {
+				if s.MapTraceRayAt(castingObject.Pos(), it.Pos(), nil, nil, 5) {
 					found = it
 					return false
 				}
@@ -171,24 +171,24 @@ func castDetonateGlyphs(sp spell.ID, a2, a3, caster *server.Object, sa *server.S
 		if found == nil {
 			break
 		}
-		triggerTrap(found, nil)
+		triggerGlyph_537C10(found, nil)
 	}
 	return 1
 }
 
-func triggerTrap(trap, explicitTarget *server.Object) {
+func triggerGlyph_537C10(glyph, explicitTarget *server.Object) {
 	s := noxServer
-	glyphData := trap.InitDataGlyph()
-	if trap.Flags().Has(object.FlagDestroyed) {
+	glyphData := glyph.InitDataGlyph()
+	if glyph.Flags().Has(object.FlagDestroyed) {
 		return
 	}
-	owner := trap.FindOwnerChainPlayer()
-	s.DelayedDelete(trap)
+	owner := glyph.FindOwnerChainPlayer()
+	s.DelayedDelete(glyph)
 	if owner != nil && owner.Class().Has(object.ClassPlayer) {
 		ud := owner.UpdateDataPlayer()
 		if ud.Player.PlayerClass() == player.Wizard {
-			if ud.CurTraps != 0 {
-				ud.CurTraps--
+			if ud.ActiveGlyphCount != 0 {
+				ud.ActiveGlyphCount--
 			}
 		}
 	}
@@ -197,7 +197,7 @@ func triggerTrap(trap, explicitTarget *server.Object) {
 		glyphData.SpellArg.Obj = explicitTarget
 	} else {
 		searchRadius := float32(s.Balance.Float("GlyphRange"))
-		glyphData.SpellArg.Obj = findNearestSpellTarget_4E6EA0(trap, searchRadius, &trapSearchArg{
+		glyphData.SpellArg.Obj = findNearestSpellTarget_4E6EA0(glyph, searchRadius, &trapSearchArg{
 			DirectionMask:      15,
 			RequireInteraction: 1,
 			EnemiesOnly:        0,
@@ -215,21 +215,21 @@ func triggerTrap(trap, explicitTarget *server.Object) {
 		if (!s.Spells.HasFlags(spellID, things.SpellFlagUnk1) || explicitTarget != nil) && s.SpellPrecheck4FD0E0(owner, spellID) == 0 {
 			if owner.Class().Has(object.ClassPlayer) {
 				level := int(s.Server.SpellPower4FE7B0(spellID, owner))
-				s.Nox_xxx_spellAccept4FD400(spellID, owner, owner, trap, castArg, level)
+				s.Nox_xxx_spellAccept4FD400(spellID, owner, owner, glyph, castArg, level)
 			} else {
-				s.Nox_xxx_spellAccept4FD400(spellID, owner, owner, trap, castArg, 2)
+				s.Nox_xxx_spellAccept4FD400(spellID, owner, owner, glyph, castArg, 2)
 			}
 		}
 	}
-	pos := trap.Pos()
+	pos := glyph.Pos()
 	s.SendPointFX_522FF0(netmsg.MSG_FX_BLUE_SPARKS, pos)
 	s.Audio.EventPos(sound.SoundGlyphDetonate, pos, 0, 0)
 	const dist = 100
 	rect := types.RectFromPointsf(pos.Sub(types.Ptf(dist, dist)), pos.Add(types.Ptf(dist, dist)))
 	s.Map.EachObjInRect(rect, func(it *server.Object) bool {
-		if it != trap && !it.Flags().Has(object.FlagDestroyed) {
+		if it != glyph && !it.Flags().Has(object.FlagDestroyed) {
 			if int(it.TypeInd) == s.Types.GlyphID() {
-				if s.MapTraceRayAt(trap.Pos(), it.Pos(), nil, nil, 5) {
+				if s.MapTraceRayAt(glyph.Pos(), it.Pos(), nil, nil, 5) {
 					it.Update = legacy.GlyphDetonateUpdatePointer_538280()
 					s.Objs.AddToUpdatable(it)
 				}
@@ -286,7 +286,7 @@ func nox_bomberDead_54A150(u *server.Object) int {
 		it.NewPos = u.NewPos
 		it.Direction1 = u.Direction1
 		it.Direction2 = u.Direction1
-		triggerTrap(it, ud.BombCollideTarget)
+		triggerGlyph_537C10(it, ud.BombCollideTarget)
 	} else {
 		s.Nox_xxx_mapDamageUnitsAround(u.Pos(), 50.0, 30.0, 10, object.DamageExplosion, u, nil, doDamageWalls)
 		legacy.Nox_xxx_mapPushUnitsAround_52E040(u.Pos(), 50.0, 30.0, 30.0, u, 0, 0)

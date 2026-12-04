@@ -97,10 +97,10 @@ func TestSpellCastByBookNative4FCB80Layouts(t *testing.T) {
 		{"Object.ObjFlags", unsafe.Offsetof(server.Object{}.ObjFlags), wantObjectFlags},
 		{"Object.UpdateData", unsafe.Offsetof(server.Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData.SpellPhonemeLeaf", unsafe.Offsetof(server.PlayerUpdateData{}.SpellPhonemeLeaf), wantUpdateLeaf},
-		{"PlayerUpdateData.BookCasting", unsafe.Offsetof(server.PlayerUpdateData{}.BookCasting), wantUpdateProgress},
-		{"PlayerUpdateData.TrapSpells", unsafe.Offsetof(server.PlayerUpdateData{}.TrapSpells), wantUpdateTraps},
-		{"PlayerUpdateData.TrapSpellsCnt", unsafe.Offsetof(server.PlayerUpdateData{}.TrapSpellsCnt), wantUpdateTrapCount},
-		{"PlayerUpdateData.SpellCastStart", unsafe.Offsetof(server.PlayerUpdateData{}.SpellCastStart), wantUpdateCastStart},
+		{"PlayerUpdateData.BookCastInProgress", unsafe.Offsetof(server.PlayerUpdateData{}.BookCastInProgress), wantUpdateProgress},
+		{"PlayerUpdateData.PreparedSpellIDs", unsafe.Offsetof(server.PlayerUpdateData{}.PreparedSpellIDs), wantUpdateTraps},
+		{"PlayerUpdateData.PreparedSpellCount", unsafe.Offsetof(server.PlayerUpdateData{}.PreparedSpellCount), wantUpdateTrapCount},
+		{"PlayerUpdateData.SpellCastStartFrame", unsafe.Offsetof(server.PlayerUpdateData{}.SpellCastStartFrame), wantUpdateCastStart},
 		{"PlayerUpdateData.SpellTargetX", unsafe.Offsetof(server.PlayerUpdateData{}.SpellTargetX), wantUpdateCastX},
 		{"PlayerUpdateData.SpellTargetY", unsafe.Offsetof(server.PlayerUpdateData{}.SpellTargetY), wantUpdateCastY},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(server.PlayerUpdateData{}.Player), wantUpdatePlayer},
@@ -136,29 +136,29 @@ func TestSpellCastByBookNative4FCB80PreservesOnePastAliases(t *testing.T) {
 	}
 
 	update := &server.PlayerUpdateData{
-		TrapSpells:    [5]uint32{1, 2, 3, 4, 0xfedcba98},
-		TrapSpellsCnt: 0xaabbcc05,
+		PreparedSpellIDs:   [5]uint32{1, 2, 3, 4, 0xfedcba98},
+		PreparedSpellCount: 0xaabbcc05,
 	}
-	if got := uint32(spellBookTrapSpellNative4FCB80(update, 4)); got != 0xfedcba98 {
+	if got := uint32(spellBookPreparedSpellNative4FCB80(update, 4)); got != 0xfedcba98 {
 		t.Fatalf("trap slot four = %#x", got)
 	}
-	if got := uint32(spellBookTrapSpellNative4FCB80(update, 5)); got != 0xaabbcc05 {
+	if got := uint32(spellBookPreparedSpellNative4FCB80(update, 5)); got != 0xaabbcc05 {
 		t.Fatalf("trap count alias = %#x", got)
 	}
-	spellBookStoreTrapSpellNative4FCB80(update, 5, int32(0x11223344))
-	if update.TrapSpellsCnt != 0x11223344 {
-		t.Fatalf("trap count after aliased store = %#x", update.TrapSpellsCnt)
+	spellBookStorePreparedSpellNative4FCB80(update, 5, int32(0x11223344))
+	if update.PreparedSpellCount != 0x11223344 {
+		t.Fatalf("trap count after aliased store = %#x", update.PreparedSpellCount)
 	}
 	hooks := spellCastByBookNativeHooks4FCB80(spellCastByBookNativeDeps4FCB80{})
-	hooks.storeTrapCount(update, 0x45)
-	if update.TrapSpellsCnt != 0x11223345 {
-		t.Fatalf("trap count after low-byte increment = %#x", update.TrapSpellsCnt)
+	hooks.storePreparedSpellCountLow(update, 0x45)
+	if update.PreparedSpellCount != 0x11223345 {
+		t.Fatalf("trap count after low-byte increment = %#x", update.PreparedSpellCount)
 	}
 
 	for _, call := range []func(){
 		func() { spellBookSpellNative4FCB80(node, 6) },
-		func() { spellBookTrapSpellNative4FCB80(update, 6) },
-		func() { spellBookStoreTrapSpellNative4FCB80(update, 6, 1) },
+		func() { spellBookPreparedSpellNative4FCB80(update, 6) },
+		func() { spellBookStorePreparedSpellNative4FCB80(update, 6, 1) },
 	} {
 		func() {
 			defer func() {
@@ -296,11 +296,11 @@ func TestSpellCastByBookNative4FCB80FinalPlayerAndUnlink(t *testing.T) {
 		player.CursorVec = image.Pt(int(largeX), int(largeY))
 	}
 	update := &server.PlayerUpdateData{
-		Player:         player,
-		CursorTarget:   target,
-		SpellCastStart: 0xaabbccdd,
-		BookCasting:    0xee,
-		TrapSpellsCnt:  0x55667788,
+		Player:              player,
+		CursorTarget:        target,
+		SpellCastStartFrame: 0xaabbccdd,
+		BookCastInProgress:  0xee,
+		PreparedSpellCount:  0x55667788,
 	}
 	unit := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	node := &server.MagicEntityClass{
@@ -329,9 +329,9 @@ func TestSpellCastByBookNative4FCB80FinalPlayerAndUnlink(t *testing.T) {
 		if got != unit || player.SpellTarget != target || update.SpellTargetX != 123 || update.SpellTargetY != -456 {
 			t.Fatalf("player spell state = unit %p target %p pos %d/%d", got, player.SpellTarget, update.SpellTargetX, update.SpellTargetY)
 		}
-		update.SpellCastStart = 0x11223344
-		update.BookCasting = 0x55
-		update.TrapSpellsCnt = 0x99aabbcc
+		update.SpellCastStartFrame = 0x11223344
+		update.BookCastInProgress = 0x55
+		update.PreparedSpellCount = 0x99aabbcc
 	}
 
 	spellCastByBookNative4FCB80(deps)
@@ -344,8 +344,8 @@ func TestSpellCastByBookNative4FCB80FinalPlayerAndUnlink(t *testing.T) {
 	if update.SpellTargetX != 123 || update.SpellTargetY != -456 {
 		t.Fatalf("stored cast position = %d/%d, want 123/-456", update.SpellTargetX, update.SpellTargetY)
 	}
-	if update.SpellCastStart != 0 || update.BookCasting != 0 || update.TrapSpellsCnt != 0x99aabb00 {
-		t.Fatalf("cleared state = start %#x casting %#x trap count %#x", update.SpellCastStart, update.BookCasting, update.TrapSpellsCnt)
+	if update.SpellCastStartFrame != 0 || update.BookCastInProgress != 0 || update.PreparedSpellCount != 0x99aabb00 {
+		t.Fatalf("cleared state = start %#x casting %#x trap count %#x", update.SpellCastStartFrame, update.BookCastInProgress, update.PreparedSpellCount)
 	}
 
 	assertSpellBookNativePointers4FCB80(t, map[string]unsafe.Pointer{

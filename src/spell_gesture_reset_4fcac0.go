@@ -7,10 +7,10 @@ type spellGestureResetHooks4FCAC0[Allocator, Unit comparable, Update any, Object
 	clearMagicEntityHead       func()
 	firstPlayerUnit            func() Unit
 	loadPlayerUpdate           func(Unit) Update
-	storeBookCasting           func(Update, uint8)
-	storeSpellCastStart        func(Update, uint32)
-	storeTrapSpell             func(Update, int, uint32)
-	storeTrapSpellCountLowByte func(Update, uint8)
+	storeBookCastInProgress    func(Update, uint8)
+	storeSpellCastStartFrame   func(Update, uint32)
+	storePreparedSpell         func(Update, int, uint32)
+	storePreparedSpellCountLow func(Update, uint8)
 	nextPlayerUnit             func(Unit) Unit
 	newObjectByTypeID          func(string) Object
 	storeImaginaryCaster       func(Object)
@@ -33,12 +33,12 @@ func spellGestureReset4FCAC0[Allocator, Unit comparable, Update any, Object comp
 	var nilUnit Unit
 	for unit := hooks.firstPlayerUnit(); unit != nilUnit; unit = hooks.nextPlayerUnit(unit) {
 		update := hooks.loadPlayerUpdate(unit)
-		hooks.storeBookCasting(update, 0)
-		hooks.storeSpellCastStart(update, 0)
+		hooks.storeBookCastInProgress(update, 0)
+		hooks.storeSpellCastStartFrame(update, 0)
 		for i := 0; i < 5; i++ {
-			hooks.storeTrapSpell(update, i, 0)
+			hooks.storePreparedSpell(update, i, 0)
 		}
-		hooks.storeTrapSpellCountLowByte(update, 0)
+		hooks.storePreparedSpellCountLow(update, 0)
 	}
 
 	if createImaginaryCaster == 0 {

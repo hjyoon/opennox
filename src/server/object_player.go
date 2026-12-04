@@ -90,12 +90,12 @@ type PlayerUpdateData struct {
 	CustomWaypointRead          uint8        // 45, 181
 	CustomWaypointPadding       uint16       // PE32 +0xB6. Alignment before SpellPhonemeLeaf.
 	SpellPhonemeLeaf            *PhonemeLeaf // 46, 184
-	BookCasting                 uint8        // PE32 offset 188. Set during a queued book cast.
-	BookCastingPaddingByte      uint8        // PE32 +0xBD. First byte of the alignment gap before TrapSpells.
-	BookCastingPaddingWord      uint16       // PE32 +0xBE. Last two bytes of the alignment gap before TrapSpells.
-	TrapSpells                  [5]uint32    // 48, 192
-	TrapSpellsCnt               uint32       // 53, 212
-	SpellCastStart              uint32       // 54, 216
+	BookCastInProgress          uint8        // PE32 +0xBC. Book casting flag set at 004FE55B.
+	BookCastPaddingByte         uint8        // PE32 +0xBD. First byte of the alignment gap before PreparedSpellIDs.
+	BookCastPaddingWord         uint16       // PE32 +0xBE. Last two bytes of the alignment gap before PreparedSpellIDs.
+	PreparedSpellIDs            [5]uint32    // PE32 +0xC0. Five spell IDs read by 004FB0E0, 004FB1D0 and 005381B2.
+	PreparedSpellCount          uint32       // PE32 +0xD4. The original prepared-spell count uses the low byte.
+	SpellCastStartFrame         uint32       // PE32 +0xD8. Cast start frame stored at 004FE562.
 	SpellTargetX                int          // PE32 offset 220.
 	SpellTargetY                int          // PE32 offset 224.
 	ArmorAbsorptionBits         uint32       // PE32 offset 0xE4. Binary32 damage absorption from equipped armor, read at 004E185F.
@@ -104,7 +104,7 @@ type PlayerUpdateData struct {
 	AnimationPaddingByte        uint8        // PE32 +0xED. First byte of the alignment gap before MovementFlags.
 	AnimationPaddingWord        uint16       // PE32 +0xEE. Last two bytes of the alignment gap before MovementFlags.
 	MovementFlags               uint32       // 60, 240; movement modifier and direction bits
-	CurTraps                    uint32       // 61, 244
+	ActiveGlyphCount            uint32       // PE32 +0xF4. The wizard's placed-glyph count is incremented at 00538239.
 	CampPreviousXBits           uint32       // PE32 offset 0xF8. Binary32 X coordinate sampled at 004D7D5F.
 	CampPreviousYBits           uint32       // PE32 offset 0xFC. Binary32 Y coordinate sampled at 004D7D68.
 	CampStationaryFrame         uint32       // PE32 offset 0x100. Frame of the latest position sample inside the camping radius, stored at 004D7D56.
@@ -157,15 +157,15 @@ func (obj *Object) changeScore(val int) { // nox_xxx_playerSubLessons_4D8EC0(-v)
 func (obj *Object) PlayerSpellPhoneme(ph spell.Phoneme, aud sound.ID, resetTimer bool) {
 	s := obj.Server()
 	ud := obj.UpdateDataPlayer()
-	if ud.SpellCastStart == 0 {
+	if ud.SpellCastStartFrame == 0 {
 		ud.SpellPhonemeLeaf = s.Spells.PhonemeTree()
-		ud.SpellCastStart = s.Frame()
+		ud.SpellCastStartFrame = s.Frame()
 	} else if resetTimer {
-		ud.SpellCastStart = s.Frame()
+		ud.SpellCastStartFrame = s.Frame()
 	}
 	ud.SpellPhonemeLeaf = ud.SpellPhonemeLeaf.Next(ph)
 	s.Audio.EventObj(aud, obj, 0, 0)
-	ud.BookCasting = 0
+	ud.BookCastInProgress = 0
 }
 
 func (obj *Object) PlayerActionPhoneme(cc player.CtrlCode, resetTimer bool) {

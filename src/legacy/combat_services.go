@@ -54,22 +54,22 @@ func playerScheduledSpellRuntime4FB0E0(s *server.Server) server.PlayerScheduledS
 	}
 }
 
-func playerDoScheduledSpellLegacy4FB0E0(unit, target *server.Object) int32 {
+func castOldestPreparedSpellLegacy4FB0E0(unit, target *server.Object) int32 {
 	s := GetServer().S()
-	return s.PlayerDoScheduledSpell4FB0E0(unit, target, playerScheduledSpellRuntime4FB0E0(s))
+	return s.CastOldestPreparedSpell4FB0E0(unit, target, playerScheduledSpellRuntime4FB0E0(s))
 }
 
-func playerDoScheduledSpellQueueLegacy4FB1D0(unit, target *server.Object) int32 {
+func castNewestPreparedSpellLegacy4FB1D0(unit, target *server.Object) int32 {
 	s := GetServer().S()
-	return s.PlayerDoScheduledSpellQueue4FB1D0(unit, target, playerScheduledSpellRuntime4FB0E0(s))
+	return s.CastNewestPreparedSpell4FB1D0(unit, target, playerScheduledSpellRuntime4FB0E0(s))
 }
 
-func Nox_xxx_playerDoSchedSpell_4FB0E0(a1 *server.Object, a2 *server.Object) {
-	playerDoScheduledSpellLegacy4FB0E0(a1, a2)
+func CastOldestPreparedSpell_4FB0E0(unit, target *server.Object) {
+	castOldestPreparedSpellLegacy4FB0E0(unit, target)
 }
 
-func Nox_xxx_playerDoSchedSpellQueue_4FB1D0(a1 *server.Object, a2 *server.Object) {
-	playerDoScheduledSpellQueueLegacy4FB1D0(a1, a2)
+func CastNewestPreparedSpell_4FB1D0(unit, target *server.Object) {
+	castNewestPreparedSpellLegacy4FB1D0(unit, target)
 }
 
 func RemoveQuestPlayerState_4D79C0(unit *server.Object) {

@@ -190,7 +190,7 @@ func (w *spellBookInsertTestWorld4FE340) hooks() spellBookInsertHooks4FE340[
 			w.observe(fmt.Sprintf("known:%d", spellID))
 			return value
 		},
-		loadSpellCastStart: func(uint64) uint32 {
+		loadSpellCastStartFrame: func(uint64) uint32 {
 			value := w.castStart
 			w.observe("cast-start")
 			return value
@@ -225,7 +225,7 @@ func (w *spellBookInsertTestWorld4FE340) hooks() spellBookInsertHooks4FE340[
 			w.observe("balance:" + key)
 			return value
 		},
-		loadCurTrapsLow: func(uint64) uint8 {
+		loadActiveGlyphCountLow: func(uint64) uint8 {
 			value := w.curTraps
 			w.observe("traps")
 			return value
@@ -271,7 +271,7 @@ func (w *spellBookInsertTestWorld4FE340) hooks() spellBookInsertHooks4FE340[
 			w.casting = value
 			w.observe(fmt.Sprintf("store-casting:%d", value))
 		},
-		storeSpellCastStart: func(_ uint64, value uint32) {
+		storeSpellCastStartFrame: func(_ uint64, value uint32) {
 			w.castStart = value
 			w.observe(fmt.Sprintf("store-start:%d", value))
 		},

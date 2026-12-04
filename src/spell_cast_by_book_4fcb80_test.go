@@ -324,11 +324,11 @@ func (s *spellBookHarness4FCB80) hooks() spellCastByBookHooks4FCB80[
 			s.observe("store-index")
 			s.nodes[node].index = index
 		},
-		loadTrapCount: func(update uint64) uint8 {
+		loadPreparedSpellCountLow: func(update uint64) uint8 {
 			s.observe("load-trap-count")
 			return s.updates[update].trapCount
 		},
-		loadTrapSpell: func(update uint64, index int) int32 {
+		loadPreparedSpell: func(update uint64, index int) int32 {
 			s.observe(fmt.Sprintf("load-trap-%d", index))
 			return s.updates[update].traps[index]
 		},
@@ -357,7 +357,7 @@ func (s *spellBookHarness4FCB80) hooks() spellCastByBookHooks4FCB80[
 			}
 			s.audioObjs = append(s.audioObjs, object)
 		},
-		storeTrapSpell: func(update uint64, index int, spell int32) {
+		storePreparedSpell: func(update uint64, index int, spell int32) {
 			s.observe(fmt.Sprintf("store-trap-%d", index))
 			s.updates[update].traps[index] = spell
 			if index == 5 {
@@ -367,7 +367,7 @@ func (s *spellBookHarness4FCB80) hooks() spellCastByBookHooks4FCB80[
 				s.onStoreTrap(s, index, spell)
 			}
 		},
-		storeTrapCount: func(update uint64, count uint8) {
+		storePreparedSpellCountLow: func(update uint64, count uint8) {
 			s.observe("store-trap-count")
 			s.updates[update].trapCount = count
 		},

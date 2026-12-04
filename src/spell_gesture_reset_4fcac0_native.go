@@ -39,17 +39,17 @@ func spellGestureResetNative4FCAC0(
 			clearMagicEntityHead: deps.clearMagicEntityHead,
 			firstPlayerUnit:      deps.firstPlayerUnit,
 			loadPlayerUpdate:     deps.loadPlayerUpdate,
-			storeBookCasting: func(update *server.PlayerUpdateData, value uint8) {
-				update.BookCasting = value
+			storeBookCastInProgress: func(update *server.PlayerUpdateData, value uint8) {
+				update.BookCastInProgress = value
 			},
-			storeSpellCastStart: func(update *server.PlayerUpdateData, value uint32) {
-				update.SpellCastStart = value
+			storeSpellCastStartFrame: func(update *server.PlayerUpdateData, value uint32) {
+				update.SpellCastStartFrame = value
 			},
-			storeTrapSpell: func(update *server.PlayerUpdateData, index int, value uint32) {
-				update.TrapSpells[index] = value
+			storePreparedSpell: func(update *server.PlayerUpdateData, index int, value uint32) {
+				update.PreparedSpellIDs[index] = value
 			},
-			storeTrapSpellCountLowByte: func(update *server.PlayerUpdateData, value uint8) {
-				update.TrapSpellsCnt = update.TrapSpellsCnt&^0xff | uint32(value)
+			storePreparedSpellCountLow: func(update *server.PlayerUpdateData, value uint8) {
+				update.PreparedSpellCount = update.PreparedSpellCount&^0xff | uint32(value)
 			},
 			nextPlayerUnit:       deps.nextPlayerUnit,
 			newObjectByTypeID:    deps.newObjectByTypeID,

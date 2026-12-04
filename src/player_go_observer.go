@@ -56,7 +56,7 @@ func playerGoObserver_4E6860(
 		return 1
 	}
 	// GAME.EXE reads +748 before either early-return callback and uses this
-	// exact pointer to clear CurTraps near the end of the function.
+	// exact pointer to clear ActiveGlyphCount near the end of the function.
 	ud := (*server.PlayerUpdateData)(unit.UpdateData)
 	if keep == 0 && h.abilityActive(unit) == 1 {
 		return 0
@@ -114,8 +114,8 @@ func playerGoObserver_4E6860(
 		h.leaveObserver(pl)
 	}
 	h.removeSpawned(unit)
-	// 004E6A78 is a byte store even though CurTraps occupies a uint32 slot.
-	*(*uint8)(unsafe.Pointer(&ud.CurTraps)) = 0
+	// 004E6A78 is a byte store even though ActiveGlyphCount occupies a uint32 slot.
+	*(*uint8)(unsafe.Pointer(&ud.ActiveGlyphCount)) = 0
 	h.setObserverUpdate(unit)
 	h.resetCamping(unit)
 	return 1

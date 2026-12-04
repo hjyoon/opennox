@@ -84,10 +84,10 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 		{"PlayerUpdateData.DamageCarryBits", unsafe.Offsetof(PlayerUpdateData{}.DamageCarryBits), 84},
 		{"PlayerUpdateData.HarpoonTarg", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTarg), wantHarpoonTarget},
 		{"PlayerUpdateData.HarpoonBolt", unsafe.Offsetof(PlayerUpdateData{}.HarpoonBolt), wantHarpoonBolt},
-		{"PlayerUpdateData.BookCasting", unsafe.Offsetof(PlayerUpdateData{}.BookCasting), wantUpdateField47},
-		{"PlayerUpdateData.TrapSpells", unsafe.Offsetof(PlayerUpdateData{}.TrapSpells), wantTrapSpells},
-		{"PlayerUpdateData.TrapSpellsCnt", unsafe.Offsetof(PlayerUpdateData{}.TrapSpellsCnt), wantTrapCount},
-		{"PlayerUpdateData.SpellCastStart", unsafe.Offsetof(PlayerUpdateData{}.SpellCastStart), wantSpellStart},
+		{"PlayerUpdateData.BookCastInProgress", unsafe.Offsetof(PlayerUpdateData{}.BookCastInProgress), wantUpdateField47},
+		{"PlayerUpdateData.PreparedSpellIDs", unsafe.Offsetof(PlayerUpdateData{}.PreparedSpellIDs), wantTrapSpells},
+		{"PlayerUpdateData.PreparedSpellCount", unsafe.Offsetof(PlayerUpdateData{}.PreparedSpellCount), wantTrapCount},
+		{"PlayerUpdateData.SpellCastStartFrame", unsafe.Offsetof(PlayerUpdateData{}.SpellCastStartFrame), wantSpellStart},
 		{"PlayerUpdateData.LastTrackedObjectRefreshFrame", unsafe.Offsetof(PlayerUpdateData{}.LastTrackedObjectRefreshFrame), wantTrackedObjectRefreshOffset},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"PlayerUpdateData.QuestExit", unsafe.Offsetof(PlayerUpdateData{}.QuestExit), wantQuestExit},
@@ -224,10 +224,10 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 		DamageCarryBits:               1,
 		HealthSampleCooldown:          2,
 		HealthSampleCur:               3,
-		BookCasting:                   4,
-		SpellCastStart:                5,
-		TrapSpells:                    [5]uint32{6, 7, 8, 9, 10},
-		TrapSpellsCnt:                 0xaabbccdd,
+		BookCastInProgress:            4,
+		SpellCastStartFrame:           5,
+		PreparedSpellIDs:              [5]uint32{6, 7, 8, 9, 10},
+		PreparedSpellCount:            0xaabbccdd,
 		HarpoonBolt:                   &Object{},
 		HarpoonTarg:                   &Object{},
 		LastTrackedObjectRefreshFrame: 11,
@@ -260,8 +260,8 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 		t.Fatalf("events = %v, want %v", events, wantEvents)
 	}
 	if update.QuestExit != nil || update.QuestWarpGate != nil || update.DamageCarryBits != 0 || update.HealthSampleCooldown != 0 ||
-		update.HealthSampleCur != 0 || update.BookCasting != 0 || update.SpellCastStart != 0 || update.TrapSpells != [5]uint32{} ||
-		update.TrapSpellsCnt != 0xaabbcc00 || update.HarpoonBolt != nil || update.HarpoonTarg != nil || update.LastTrackedObjectRefreshFrame != 0 {
+		update.HealthSampleCur != 0 || update.BookCastInProgress != 0 || update.SpellCastStartFrame != 0 || update.PreparedSpellIDs != [5]uint32{} ||
+		update.PreparedSpellCount != 0xaabbcc00 || update.HarpoonBolt != nil || update.HarpoonTarg != nil || update.LastTrackedObjectRefreshFrame != 0 {
 		t.Fatalf("cached update was not reset exactly: %#v", update)
 	}
 	for i, sample := range update.HealthSamples {

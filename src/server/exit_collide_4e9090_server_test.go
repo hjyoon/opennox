@@ -7,13 +7,13 @@ import (
 )
 
 func TestExitCollideNativeHelpers4E9090PreserveFixedWidthState(t *testing.T) {
-	update := &PlayerUpdateData{CurTraps: 0xa1b2c300}
+	update := &PlayerUpdateData{ActiveGlyphCount: 0xa1b2c300}
 	if got := exitCollideCurTrapsByte4E9090(update); got != 0 {
-		t.Fatalf("CurTraps low byte = %02x, want 00", got)
+		t.Fatalf("ActiveGlyphCount low byte = %02x, want 00", got)
 	}
 	exitCollideStoreCurTrapsByte4E9090(update, 0xfe)
-	if update.CurTraps != 0xa1b2c3fe {
-		t.Fatalf("CurTraps = %08x, want a1b2c3fe", update.CurTraps)
+	if update.ActiveGlyphCount != 0xa1b2c3fe {
+		t.Fatalf("ActiveGlyphCount = %08x, want a1b2c3fe", update.ActiveGlyphCount)
 	}
 
 	player := &Player{QuestParticipation: 1, questStagesCleared: ^uint32(0), questStatsChanged: 0x10}
@@ -120,7 +120,7 @@ func TestExitCollideNativeLayout4E9090(t *testing.T) {
 		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantOwnedNext},
 		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantOwnedFirst},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
-		{"PlayerUpdateData.CurTraps", unsafe.Offsetof(PlayerUpdateData{}.CurTraps), wantCurTraps},
+		{"PlayerUpdateData.ActiveGlyphCount", unsafe.Offsetof(PlayerUpdateData{}.ActiveGlyphCount), wantCurTraps},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"PlayerUpdateData.QuestExit", unsafe.Offsetof(PlayerUpdateData{}.QuestExit), wantQuestExit},
 		{"PlayerUpdateData.QuestWarpGate", unsafe.Offsetof(PlayerUpdateData{}.QuestWarpGate), wantQuestWarp},

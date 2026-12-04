@@ -27,14 +27,14 @@ type spellGestureCancelHooks4FE680[
 	loadRadiusArg func() float32
 	mapCheck      func(Object, Object) int32
 
-	loadUpdate          func(Object) Update
-	storeSpellCastStart func(Update, uint32)
-	storeCasting        func(Update, uint8)
-	loadPlayer          func(Update) Player
-	loadPlayerIndex     func(Player) uint8
-	informResult        func(uint8, uint8, int32)
-	audioEvent          func(int32, Object, int32, uint32)
-	setPlayerState      func(Object, int32)
+	loadUpdate               func(Object) Update
+	storeSpellCastStartFrame func(Update, uint32)
+	storeCasting             func(Update, uint8)
+	loadPlayer               func(Update) Player
+	loadPlayerIndex          func(Player) uint8
+	informResult             func(uint8, uint8, int32)
+	audioEvent               func(int32, Object, int32, uint32)
+	setPlayerState           func(Object, int32)
 
 	loadNext      func(Entity) Entity
 	loadPrev      func(Entity) Entity
@@ -112,7 +112,7 @@ func spellGestureCancel4FE680[
 		target = h.loadObject(entity)
 		if uint8(h.loadClass(target))&spellGestureCancelPlayerClass4FE680 != 0 {
 			update := h.loadUpdate(target)
-			h.storeSpellCastStart(update, 0)
+			h.storeSpellCastStartFrame(update, 0)
 			h.storeCasting(update, 0)
 			player := h.loadPlayer(update)
 			playerIndex := h.loadPlayerIndex(player)

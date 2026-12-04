@@ -12,19 +12,64 @@ const (
 	invLightXferStaticMask4F5AA0     = uint32(0x20400000)
 )
 
-type invLightXferPart4F5AA0 struct {
+// Offsets in the saved light block, which starts at PE32 Drawable +0x88.
+const (
+	lightMapIntensityOffset          = 4   // +0x8C
+	lightMapRadiusOffset             = 8   // +0x90
+	lightMapFixedIntensityOffset     = 12  // +0x94
+	lightMapDirectionOffset          = 28  // +0xA4
+	lightMapSubtractLightOffset      = 36  // +0xAC
+	lightMapAnimationFlagsOffset     = 40  // +0xB0
+	lightMapColorKeyframesOffset     = 42  // +0xB2
+	lightMapIntensityKeyframesOffset = 90  // +0xE2
+	lightMapPenumbraKeyframesOffset  = 106 // +0xF2
+	lightMapColorDelayOffset         = 122 // +0x102
+	lightMapIntensityDelayOffset     = 124 // +0x104
+	lightMapPenumbraDelayOffset      = 126 // +0x106
+	lightMapTargetCodeOffset         = 128 // +0x108
+	lightMapRotationStartOffset      = 132 // +0x10C, derived when loading a drawable
+	lightMapRotationSpeedOffset      = 134 // +0x10E
+	lightMapRotationEndOffset        = 136 // +0x110
+	lightMapLegacyByteOffset         = 138 // +0x112, initialized to 0x80 before version 2
+	lightMapKeyframeSlots            = 16
+)
+
+type drawableLightMapField struct {
 	offset int
 	size   int
 }
 
-var invLightXferParts4F5AA0 = [...]invLightXferPart4F5AA0{
-	{0, 4}, {4, 4}, {8, 4}, {12, 4}, {16, 12}, {28, 2}, {30, 2}, {32, 4},
-	{40, 2}, {42, 48}, {90, 16}, {106, 16}, {122, 2}, {124, 2}, {126, 2},
-	{128, 4}, {134, 2}, {136, 2}, {138, 1},
+// GAME.EXE 004F5AA0 and 004AC980 transfer these fields in this order.
+var drawableLightBaseMapFields = [...]drawableLightMapField{
+	{0, 4}, // Light flags.
+	{lightMapIntensityOffset, 4},
+	{lightMapRadiusOffset, 4},
+	{lightMapFixedIntensityOffset, 4},
+	{16, 12}, // Signed RGB channels.
+	{lightMapDirectionOffset, 2},
+	{30, 2}, // Penumbra.
+	{32, 4}, // Radial or directional mode.
 }
 
-var invLightXferLegacyParts4F5AA0 = [...]invLightXferPart4F5AA0{
-	{0, 4}, {4, 4}, {8, 4}, {12, 4}, {16, 12}, {28, 2}, {30, 2}, {32, 4},
+var drawableLightAnimationMapFields = [...]drawableLightMapField{
+	{lightMapAnimationFlagsOffset, 2},
+	{lightMapColorKeyframesOffset, 3 * lightMapKeyframeSlots},
+	{lightMapIntensityKeyframesOffset, lightMapKeyframeSlots},
+	{lightMapPenumbraKeyframesOffset, lightMapKeyframeSlots},
+	{lightMapColorDelayOffset, 2},
+	{lightMapIntensityDelayOffset, 2},
+	{lightMapPenumbraDelayOffset, 2},
+	{lightMapTargetCodeOffset, 4},
+	{lightMapRotationSpeedOffset, 2},
+	{lightMapRotationEndOffset, 2},
+	{lightMapLegacyByteOffset, 1},
+}
+
+func resetLegacyDrawableLightAnimation(light *[invLightXferPayloadSize4F5AA0]byte) {
+	clear(light[lightMapAnimationFlagsOffset:lightMapColorKeyframesOffset])
+	clear(light[lightMapColorDelayOffset:lightMapRotationStartOffset])
+	clear(light[lightMapRotationSpeedOffset:lightMapRotationEndOffset])
+	light[lightMapLegacyByteOffset] = 0x80
 }
 
 // invLightXferDeps4F5AA0 exposes every observable object, drawable, mode,
@@ -36,24 +81,24 @@ type invLightXferDeps4F5AA0[O any, D comparable] struct {
 	rwVersion      func(uint16) uint16
 	mapReadWrite   func(O, int32) int32
 
-	readMode          func() int32
-	gameFlags         func(uint32) int32
-	firstDrawable     func() D
-	nextDrawable      func(D) D
-	loadDrawableCode  func(D) uint32
-	loadExtent        func(O) uint32
-	loadClass         func(O) uint32
-	loadNetCode       func(O) uint32
-	staticDrawable    func(uint32) D
-	dynamicDrawable   func(uint32) D
-	copyDrawableLight func(D, *[invLightXferPayloadSize4F5AA0]byte)
-	rwLight           func(*[invLightXferPayloadSize4F5AA0]byte, int, int)
-	rwLegacyField43   func(uint8) uint8
-	legacyTooBright   func(*[invLightXferPayloadSize4F5AA0]byte) bool
-	clampLegacyLight  func(*[invLightXferPayloadSize4F5AA0]byte)
-	copyObjectLight   func(O, *[invLightXferPayloadSize4F5AA0]byte)
-	transferInventory func(uint16, O, int32) int32
-	storeStateFrame   func(O, uint32)
+	readMode              func() int32
+	gameFlags             func(uint32) int32
+	firstDrawable         func() D
+	nextDrawable          func(D) D
+	loadDrawableCode      func(D) uint32
+	loadExtent            func(O) uint32
+	loadClass             func(O) uint32
+	loadNetCode           func(O) uint32
+	staticDrawable        func(uint32) D
+	dynamicDrawable       func(uint32) D
+	copyDrawableLight     func(D, *[invLightXferPayloadSize4F5AA0]byte)
+	rwLight               func(*[invLightXferPayloadSize4F5AA0]byte, int, int)
+	rwLegacySubtractLight func(uint8) uint8 // Version 41 stores Drawable +0xAC as one byte.
+	legacyTooBright       func(*[invLightXferPayloadSize4F5AA0]byte) bool
+	clampLegacyLight      func(*[invLightXferPayloadSize4F5AA0]byte)
+	copyObjectLight       func(O, *[invLightXferPayloadSize4F5AA0]byte)
+	transferInventory     func(uint16, O, int32) int32
+	storeStateFrame       func(O, uint32)
 }
 
 // invLightXfer4F5AA0 preserves the entry StateFrame cache, signed version gates,
@@ -92,45 +137,39 @@ func invLightXfer4F5AA0[O any, D comparable](
 		}
 	}
 
-	apply := false
+	for _, field := range drawableLightBaseMapFields {
+		deps.rwLight(&light, field.offset, field.size)
+	}
+	applyLightToObject := false
 	if version >= 2 {
-		for _, part := range invLightXferParts4F5AA0 {
-			deps.rwLight(&light, part.offset, part.size)
+		for _, field := range drawableLightAnimationMapFields {
+			deps.rwLight(&light, field.offset, field.size)
 		}
 		if version > 40 {
 			if version >= 42 {
-				deps.rwLight(&light, 36, 4)
+				deps.rwLight(&light, lightMapSubtractLightOffset, 4)
 			} else {
-				value := deps.rwLegacyField43(0)
-				binary.LittleEndian.PutUint32(light[36:40], uint32(value))
+				subtractLight := deps.rwLegacySubtractLight(0)
+				binary.LittleEndian.PutUint32(light[lightMapSubtractLightOffset:], uint32(subtractLight))
 			}
-			apply = deps.readMode() == 1
+			applyLightToObject = deps.readMode() == 1
 		} else if deps.readMode() == 1 {
-			binary.LittleEndian.PutUint32(light[36:40], 0)
-			apply = true
+			binary.LittleEndian.PutUint32(light[lightMapSubtractLightOffset:], 0)
+			applyLightToObject = true
 		}
 	} else {
-		for _, part := range invLightXferLegacyParts4F5AA0 {
-			deps.rwLight(&light, part.offset, part.size)
-		}
 		mode := deps.readMode()
-		clear(light[40:42])
-		clear(light[122:124])
-		clear(light[124:126])
-		clear(light[126:128])
-		clear(light[128:132])
-		clear(light[134:136])
-		light[138] = 0x80
+		resetLegacyDrawableLightAnimation(&light)
 		if mode == 1 {
-			apply = true
+			applyLightToObject = true
 			if deps.legacyTooBright(&light) {
 				deps.clampLegacyLight(&light)
-				apply = deps.readMode() == 1
+				applyLightToObject = deps.readMode() == 1
 			}
 		}
 	}
 
-	if apply && deps.gameFlags(invLightXferGameMask4F5AA0) != 0 {
+	if applyLightToObject && deps.gameFlags(invLightXferGameMask4F5AA0) != 0 {
 		deps.copyObjectLight(object, &light)
 	}
 
@@ -145,8 +184,8 @@ func invLightXfer4F5AA0[O any, D comparable](
 }
 
 func invLightLegacyTooBright4F5AA0(light *[invLightXferPayloadSize4F5AA0]byte) bool {
-	intensity := math.Float32frombits(binary.LittleEndian.Uint32(light[4:8]))
-	fixedIntensity := int32(binary.LittleEndian.Uint32(light[12:16]))
+	intensity := math.Float32frombits(binary.LittleEndian.Uint32(light[lightMapIntensityOffset:]))
+	fixedIntensity := int32(binary.LittleEndian.Uint32(light[lightMapFixedIntensityOffset:]))
 	return intensity > 63 || float64(fixedIntensity)*(1.0/65536.0) > 63
 }
 
@@ -154,6 +193,6 @@ func invLightClampLegacy4F5AA0(
 	light *[invLightXferPayloadSize4F5AA0]byte,
 	radius func(float32) uint32,
 ) {
-	binary.LittleEndian.PutUint32(light[4:8], math.Float32bits(63))
-	binary.LittleEndian.PutUint32(light[8:12], radius(63))
+	binary.LittleEndian.PutUint32(light[lightMapIntensityOffset:], math.Float32bits(63))
+	binary.LittleEndian.PutUint32(light[lightMapRadiusOffset:], radius(63))
 }

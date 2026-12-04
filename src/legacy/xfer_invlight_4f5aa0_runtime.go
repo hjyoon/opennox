@@ -9,6 +9,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// GAME.EXE 004F5C8C adds +0x980 to the extended map record before copying
+// the 140-byte drawable light block.
+const extendedMapDrawableLightOffset_4F5AA0 = 0x980
+
 type invLightXferNativeDeps4F5AA0 struct {
 	gameFlags         func(uint32) int32
 	firstDrawable     func() *client.Drawable
@@ -91,7 +95,7 @@ func invLightXferNative4F5AA0(
 			rwLight: func(light *[invLightXferPayloadSize4F5AA0]byte, offset, size int) {
 				_, _ = cf.ReadWrite(light[offset : offset+size])
 			},
-			rwLegacyField43: func(value uint8) uint8 {
+			rwLegacySubtractLight: func(value uint8) uint8 {
 				return objectReadOldRWU8Native4F4170(cf, value)
 			},
 			legacyTooBright: invLightLegacyTooBright4F5AA0,
@@ -102,7 +106,7 @@ func invLightXferNative4F5AA0(
 			},
 			copyObjectLight: func(object *server.Object, light *[invLightXferPayloadSize4F5AA0]byte) {
 				copy(
-					unsafe.Slice((*byte)(unsafe.Add(object.ExtendedMapData, 2432)), len(light)),
+					unsafe.Slice((*byte)(unsafe.Add(object.ExtendedMapData, extendedMapDrawableLightOffset_4F5AA0)), len(light)),
 					light[:],
 				)
 			},

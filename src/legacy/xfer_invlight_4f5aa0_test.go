@@ -10,10 +10,10 @@ import (
 )
 
 type invLightXferTestObject4F5AA0 struct {
-	field34 uint32
-	class   uint32
-	extent  uint32
-	netCode uint32
+	stateFrame uint32
+	class      uint32
+	extent     uint32
+	netCode    uint32
 }
 
 type invLightXferTestDrawable4F5AA0 struct {
@@ -24,27 +24,27 @@ type invLightXferTestDrawable4F5AA0 struct {
 }
 
 type invLightXferTestWorld4F5AA0 struct {
-	t               *testing.T
-	events          []string
-	version         uint16
-	mapResult       int32
-	modes           []int32
-	flags           []int32
-	first           *invLightXferTestDrawable4F5AA0
-	static          *invLightXferTestDrawable4F5AA0
-	dynamic         *invLightXferTestDrawable4F5AA0
-	readWire        bool
-	wire            []byte
-	wireAt          int
-	written         []byte
-	legacyField43   uint8
-	forceTooBright  *bool
-	clamps          int
-	applied         *[invLightXferPayloadSize4F5AA0]byte
-	inventoryCalls  int
-	inventoryVer    uint16
-	inventoryCount  int32
-	inventoryResult int32
+	t                   *testing.T
+	events              []string
+	version             uint16
+	mapResult           int32
+	modes               []int32
+	flags               []int32
+	first               *invLightXferTestDrawable4F5AA0
+	static              *invLightXferTestDrawable4F5AA0
+	dynamic             *invLightXferTestDrawable4F5AA0
+	readWire            bool
+	wire                []byte
+	wireAt              int
+	written             []byte
+	legacySubtractLight uint8
+	forceTooBright      *bool
+	clamps              int
+	applied             *[invLightXferPayloadSize4F5AA0]byte
+	inventoryCalls      int
+	inventoryVer        uint16
+	inventoryCount      int32
+	inventoryResult     int32
 }
 
 func newInvLightXferTestWorld4F5AA0(t *testing.T) *invLightXferTestWorld4F5AA0 {
@@ -79,8 +79,8 @@ func (w *invLightXferTestWorld4F5AA0) deps() invLightXferDeps4F5AA0[
 		*invLightXferTestDrawable4F5AA0,
 	]{
 		loadStateFrame: func(object *invLightXferTestObject4F5AA0) uint32 {
-			w.event("field34:%#x", object.field34)
-			return object.field34
+			w.event("stateFrame:%#x", object.stateFrame)
+			return object.stateFrame
 		},
 		rwVersion: func(value uint16) uint16 {
 			w.event("version:%d", value)
@@ -148,9 +148,9 @@ func (w *invLightXferTestWorld4F5AA0) deps() invLightXferDeps4F5AA0[
 			}
 			w.written = append(w.written, light[offset:offset+size]...)
 		},
-		rwLegacyField43: func(value uint8) uint8 {
-			w.event("rw-legacy-43:%#x", value)
-			return w.legacyField43
+		rwLegacySubtractLight: func(value uint8) uint8 {
+			w.event("rw-legacy-subtract-light:%#x", value)
+			return w.legacySubtractLight
 		},
 		legacyTooBright: func(light *[invLightXferPayloadSize4F5AA0]byte) bool {
 			value := invLightLegacyTooBright4F5AA0(light)
@@ -178,8 +178,8 @@ func (w *invLightXferTestWorld4F5AA0) deps() invLightXferDeps4F5AA0[
 			return w.inventoryResult
 		},
 		storeStateFrame: func(object *invLightXferTestObject4F5AA0, value uint32) {
-			w.event("store-field34:%#x", value)
-			object.field34 = value
+			w.event("store-stateFrame:%#x", value)
+			object.stateFrame = value
 		},
 	}
 }
@@ -188,13 +188,10 @@ func invLightXferExpectedWire4F5AA0(
 	light [invLightXferPayloadSize4F5AA0]byte,
 	version int16,
 ) []byte {
-	var out []byte
-	parts := invLightXferParts4F5AA0[:]
-	if version < 2 {
-		parts = invLightXferLegacyParts4F5AA0[:]
-	}
-	for _, part := range parts {
-		out = append(out, light[part.offset:part.offset+part.size]...)
+	out := append([]byte(nil), light[:36]...)
+	if version >= 2 {
+		out = append(out, light[40:132]...)
+		out = append(out, light[134:139]...)
 	}
 	if version >= 42 {
 		out = append(out, light[36:40]...)
@@ -220,13 +217,13 @@ func TestInvLightXfer4F5AA0Version60WriteUsesExactStaticWire(t *testing.T) {
 		t.Fatalf("wire = %x, want %x", w.written, want)
 	}
 	wantPrefix := []string{
-		"field34:0x0", "version:60", "map:60", "mode:0", "flags:0x600000:0",
+		"stateFrame:0x0", "version:60", "map:60", "mode:0", "flags:0x600000:0",
 		"class:0x20400000", "extent:0x11223344", "static:0x11223344", "copy-drawable:static",
 	}
 	if !reflect.DeepEqual(w.events[:len(wantPrefix)], wantPrefix) {
 		t.Fatalf("event prefix = %v, want %v", w.events[:len(wantPrefix)], wantPrefix)
 	}
-	if got := w.events[len(w.events)-3:]; !reflect.DeepEqual(got, []string{"mode:0", "field34:0x0", "store-field34:0x0"}) {
+	if got := w.events[len(w.events)-3:]; !reflect.DeepEqual(got, []string{"mode:0", "stateFrame:0x0", "store-stateFrame:0x0"}) {
 		t.Fatalf("event suffix = %v", got)
 	}
 }
@@ -264,17 +261,17 @@ func TestInvLightXfer4F5AA0PreviewListReloadsExtent(t *testing.T) {
 
 func TestInvLightXfer4F5AA0VersionBranches(t *testing.T) {
 	tests := []struct {
-		name          string
-		version       uint16
-		wireSize      int
-		legacyField43 uint8
-		wantField43   uint32
-		wantLastEvent string
+		name                string
+		version             uint16
+		wireSize            int
+		legacySubtractLight uint8
+		wantSubtractLight   uint32
+		wantLastEvent       string
 	}{
-		{name: "version 42", version: 42, wireSize: 137, wantField43: 0x88878685, wantLastEvent: "rw:36:4"},
-		{name: "version 41", version: 41, wireSize: 133, legacyField43: 0x7e, wantField43: 0x7e, wantLastEvent: "rw-legacy-43:0x0"},
-		{name: "version 40", version: 40, wireSize: 133, wantField43: 0, wantLastEvent: "rw:138:1"},
-		{name: "version 2", version: 2, wireSize: 133, wantField43: 0, wantLastEvent: "rw:138:1"},
+		{name: "version 42", version: 42, wireSize: 137, wantSubtractLight: 0x88878685, wantLastEvent: "rw:36:4"},
+		{name: "version 41", version: 41, wireSize: 133, legacySubtractLight: 0x7e, wantSubtractLight: 0x7e, wantLastEvent: "rw-legacy-subtract-light:0x0"},
+		{name: "version 40", version: 40, wireSize: 133, wantSubtractLight: 0, wantLastEvent: "rw:138:1"},
+		{name: "version 2", version: 2, wireSize: 133, wantSubtractLight: 0, wantLastEvent: "rw:138:1"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -288,7 +285,7 @@ func TestInvLightXfer4F5AA0VersionBranches(t *testing.T) {
 			for i := range w.wire {
 				w.wire[i] = byte(i)
 			}
-			w.legacyField43 = test.legacyField43
+			w.legacySubtractLight = test.legacySubtractLight
 
 			if got := invLightXfer4F5AA0(object, w.deps()); got != 1 {
 				t.Fatalf("result = %d, want 1", got)
@@ -296,8 +293,8 @@ func TestInvLightXfer4F5AA0VersionBranches(t *testing.T) {
 			if w.applied == nil {
 				t.Fatal("read payload was not applied")
 			}
-			if got := binary.LittleEndian.Uint32(w.applied[36:40]); got != test.wantField43 {
-				t.Fatalf("field 43 = %#x, want %#x", got, test.wantField43)
+			if got := binary.LittleEndian.Uint32(w.applied[36:40]); got != test.wantSubtractLight {
+				t.Fatalf("subtract light = %#x, want %#x", got, test.wantSubtractLight)
 			}
 			if w.wireAt != len(w.wire) {
 				t.Fatalf("wire consumed = %d, want %d", w.wireAt, len(w.wire))
@@ -371,7 +368,7 @@ func TestInvLightXfer4F5AA0LegacyDefaultsAndClampReload(t *testing.T) {
 		if w.clamps != 1 || w.applied != nil || len(w.flags) != 0 {
 			t.Fatalf("clamps/applied/flags = %d/%v/%v, want 1/nil/empty", w.clamps, w.applied, w.flags)
 		}
-		want := []string{"too-bright:true", "clamp", "mode:0", "field34:0x0", "store-field34:0x0"}
+		want := []string{"too-bright:true", "clamp", "mode:0", "stateFrame:0x0", "store-stateFrame:0x0"}
 		if got := w.events[len(w.events)-len(want):]; !reflect.DeepEqual(got, want) {
 			t.Fatalf("event suffix = %v, want %v", got, want)
 		}
@@ -423,30 +420,30 @@ func TestInvLightLegacyThresholdAndClamp4F5AA0(t *testing.T) {
 	}
 }
 
-func TestInvLightXfer4F5AA0FailurePrefixesAndField34Restore(t *testing.T) {
+func TestInvLightXfer4F5AA0FailurePrefixesAndStateFrameRestore(t *testing.T) {
 	t.Run("newer version does not restore", func(t *testing.T) {
-		object := &invLightXferTestObject4F5AA0{field34: 0x11}
+		object := &invLightXferTestObject4F5AA0{stateFrame: 0x11}
 		w := newInvLightXferTestWorld4F5AA0(t)
 		deps := w.deps()
 		deps.rwVersion = func(uint16) uint16 {
-			object.field34 = 0x22
+			object.stateFrame = 0x22
 			return 61
 		}
-		if got := invLightXfer4F5AA0(object, deps); got != 0 || object.field34 != 0x22 {
-			t.Fatalf("result/Field34 = %d/%#x, want 0/0x22", got, object.field34)
+		if got := invLightXfer4F5AA0(object, deps); got != 0 || object.stateFrame != 0x22 {
+			t.Fatalf("result/StateFrame = %d/%#x, want 0/0x22", got, object.stateFrame)
 		}
 	})
 
 	t.Run("common transfer failure does not restore", func(t *testing.T) {
-		object := &invLightXferTestObject4F5AA0{field34: 0x11}
+		object := &invLightXferTestObject4F5AA0{stateFrame: 0x11}
 		w := newInvLightXferTestWorld4F5AA0(t)
 		deps := w.deps()
 		deps.mapReadWrite = func(*invLightXferTestObject4F5AA0, int32) int32 {
-			object.field34 = 0x33
+			object.stateFrame = 0x33
 			return 0
 		}
-		if got := invLightXfer4F5AA0(object, deps); got != 0 || object.field34 != 0x33 {
-			t.Fatalf("result/Field34 = %d/%#x, want 0/0x33", got, object.field34)
+		if got := invLightXfer4F5AA0(object, deps); got != 0 || object.stateFrame != 0x33 {
+			t.Fatalf("result/StateFrame = %d/%#x, want 0/0x33", got, object.stateFrame)
 		}
 	})
 
@@ -456,20 +453,20 @@ func TestInvLightXfer4F5AA0FailurePrefixesAndField34Restore(t *testing.T) {
 			name = "success"
 		}
 		t.Run(name, func(t *testing.T) {
-			object := &invLightXferTestObject4F5AA0{field34: 0x11}
+			object := &invLightXferTestObject4F5AA0{stateFrame: 0x11}
 			w := newInvLightXferTestWorld4F5AA0(t)
 			w.modes = []int32{1, 1, 1}
 			w.flags = []int32{0}
 			w.inventoryResult = inventoryResult
 			deps := w.deps()
 			deps.mapReadWrite = func(*invLightXferTestObject4F5AA0, int32) int32 {
-				object.field34 = 0x80000002
+				object.stateFrame = 0x80000002
 				return 1
 			}
 			baseInventory := deps.transferInventory
 			deps.transferInventory = func(version uint16, objectArg *invLightXferTestObject4F5AA0, count int32) int32 {
 				result := baseInventory(version, objectArg, count)
-				object.field34 = 0x44
+				object.stateFrame = 0x44
 				return result
 			}
 
@@ -478,11 +475,11 @@ func TestInvLightXfer4F5AA0FailurePrefixesAndField34Restore(t *testing.T) {
 				t.Fatalf("inventory = version %#x, count %d, calls %d", w.inventoryVer, w.inventoryCount, w.inventoryCalls)
 			}
 			if inventoryResult == 0 {
-				if got != 0 || object.field34 != 0x44 {
-					t.Fatalf("failure result/Field34 = %d/%#x, want 0/0x44", got, object.field34)
+				if got != 0 || object.stateFrame != 0x44 {
+					t.Fatalf("failure result/StateFrame = %d/%#x, want 0/0x44", got, object.stateFrame)
 				}
-			} else if got != 1 || object.field34 != 0x11 {
-				t.Fatalf("success result/Field34 = %d/%#x, want 1/0x11", got, object.field34)
+			} else if got != 1 || object.stateFrame != 0x11 {
+				t.Fatalf("success result/StateFrame = %d/%#x, want 1/0x11", got, object.stateFrame)
 			}
 		})
 	}
@@ -490,15 +487,15 @@ func TestInvLightXfer4F5AA0FailurePrefixesAndField34Restore(t *testing.T) {
 
 func TestInvLightXfer4F5AA0ExactModeAndMissingDrawableContracts(t *testing.T) {
 	t.Run("nonzero initial mode skips drawable but exact one later applies", func(t *testing.T) {
-		object := &invLightXferTestObject4F5AA0{field34: 3}
+		object := &invLightXferTestObject4F5AA0{stateFrame: 3}
 		w := newInvLightXferTestWorld4F5AA0(t)
 		w.modes = []int32{2, 1, 2}
 		w.flags = []int32{1}
 		if got := invLightXfer4F5AA0(object, w.deps()); got != 1 {
 			t.Fatalf("result = %d, want 1", got)
 		}
-		if w.applied == nil || w.inventoryCalls != 0 || object.field34 != 3 {
-			t.Fatalf("applied/inventory/Field34 = %v/%d/%d", w.applied != nil, w.inventoryCalls, object.field34)
+		if w.applied == nil || w.inventoryCalls != 0 || object.stateFrame != 3 {
+			t.Fatalf("applied/inventory/StateFrame = %v/%d/%d", w.applied != nil, w.inventoryCalls, object.stateFrame)
 		}
 		for _, event := range w.events {
 			if event == "first" || len(event) >= 7 && event[:7] == "static:" || len(event) >= 8 && event[:8] == "dynamic:" {

@@ -275,7 +275,7 @@ func game3LoadObject(id int32, kind int, h game3MapServices) int32 {
 			h.attachWall(d, int32(x/23), int32(y/23))
 		}
 	case 1:
-		game3ColorLight(d, version, s)
+		transferDrawableColorLight_4AC980(d, version, s)
 	case 2: // four modifier addresses use the native pointer-bearing union
 		d.LastNetworkUpdateFrame = 0
 		d.SetActive()
@@ -314,57 +314,60 @@ func game3LoadObject(id int32, kind int, h game3MapServices) int32 {
 	return int32(count)
 }
 
-func game3ColorLight(d *client.Drawable, version int16, s game3MapStream) {
-	light := d.LightXferData()
-	process := false
-	for _, span := range [][2]int{{0, 4}, {4, 4}, {8, 4}, {12, 4}, {16, 12}, {28, 2}, {30, 2}, {32, 4}} {
-		s.bytes(light[span[0] : span[0]+span[1]])
+// transferDrawableColorLight_4AC980 implements the light fields following the
+// common sprite record. GAME.EXE 004ACD58 rebuilds the counts at PE32 +0x1B0.
+func transferDrawableColorLight_4AC980(drawable *client.Drawable, version int16, stream game3MapStream) {
+	light := drawable.LightXferData()
+	rebuildAnimationState := false
+	for _, field := range drawableLightBaseMapFields {
+		stream.bytes(light[field.offset : field.offset+field.size])
 	}
 	if version >= 2 {
-		for _, span := range [][2]int{{40, 2}, {42, 48}, {90, 16}, {106, 16}, {122, 2}, {124, 2}, {126, 2}, {128, 4}, {134, 2}, {136, 2}, {138, 1}} {
-			s.bytes(light[span[0] : span[0]+span[1]])
+		for _, field := range drawableLightAnimationMapFields {
+			stream.bytes(light[field.offset : field.offset+field.size])
 		}
 		if version > 40 {
 			if version >= 42 {
-				s.bytes(light[36:40])
+				stream.bytes(light[lightMapSubtractLightOffset:lightMapAnimationFlagsOffset])
 			} else {
-				binary.LittleEndian.PutUint32(light[36:], uint32(s.u8()))
+				binary.LittleEndian.PutUint32(light[lightMapSubtractLightOffset:], uint32(stream.u8()))
 			}
 		}
-		process = s.h.readOnly()
+		rebuildAnimationState = stream.h.readOnly()
 	} else {
-		for _, span := range [][2]int{{40, 2}, {122, 2}, {124, 2}, {126, 2}, {128, 4}, {134, 2}} {
-			clear(light[span[0] : span[0]+span[1]])
-		}
-		light[138] = 128
-		if s.h.readOnly() {
-			if math.Float32frombits(binary.LittleEndian.Uint32(light[4:])) <= 63 && float64(int32(binary.LittleEndian.Uint32(light[12:])))*(*memmap.PtrFloat64(0x581450, 9752)) <= (*memmap.PtrFloat64(0x581450, 9744)) {
-				process = true
+		resetLegacyDrawableLightAnimation(&light)
+		if stream.h.readOnly() {
+			intensity := math.Float32frombits(binary.LittleEndian.Uint32(light[lightMapIntensityOffset:]))
+			fixedIntensity := int32(binary.LittleEndian.Uint32(light[lightMapFixedIntensityOffset:]))
+			if intensity <= 63 && float64(fixedIntensity)*(*memmap.PtrFloat64(0x581450, 9752)) <= (*memmap.PtrFloat64(0x581450, 9744)) {
+				rebuildAnimationState = true
 			} else {
 				invLightClampLegacy4F5AA0(&light, func(v float32) uint32 { return uint32(client.LightRadius(v)) })
-				process = s.h.readOnly()
+				rebuildAnimationState = stream.h.readOnly()
 			}
 		}
 	}
-	if process {
-		data := (*[3]byte)(unsafe.Pointer(&d.Union))
-		clear(data[:])
-		for i := 0; i < 16; i++ {
-			if light[42+3*i] != 0 || light[43+3*i] != 0 || light[44+3*i] != 0 {
-				data[0]++
+	if rebuildAnimationState {
+		counts := drawable.ColorLightKeyframeCountsWord()
+		keyframeCounts := *counts & 0xff000000
+		for i := range lightMapKeyframeSlots {
+			colorOffset := lightMapColorKeyframesOffset + 3*i
+			if light[colorOffset]|light[colorOffset+1]|light[colorOffset+2] != 0 {
+				keyframeCounts++
 			}
-			if light[90+i] != 0 {
-				data[1]++
+			if light[lightMapIntensityKeyframesOffset+i] != 0 {
+				keyframeCounts += 1 << 8
 			}
-			if light[106+i] != 0 {
-				data[2]++
+			if light[lightMapPenumbraKeyframesOffset+i] != 0 {
+				keyframeCounts += 1 << 16
 			}
 		}
-		a := float64(binary.LittleEndian.Uint16(light[28:]))
-		n := int64(a * (*memmap.PtrFloat64(0x581450, 9752)) * (*memmap.PtrFloat64(0x581450, 9736)))
-		binary.LittleEndian.PutUint16(light[132:], uint16(n))
+		*counts = keyframeCounts
+		directionUnits := float64(binary.LittleEndian.Uint16(light[lightMapDirectionOffset:]))
+		rotationStartDegrees := int64(directionUnits * (*memmap.PtrFloat64(0x581450, 9752)) * (*memmap.PtrFloat64(0x581450, 9736)))
+		binary.LittleEndian.PutUint16(light[lightMapRotationStartOffset:], uint16(rotationStartDegrees))
 	}
-	d.ApplyLightXferData(&light)
+	drawable.ApplyLightXferData(&light)
 }
 
 func game3ClientLoadSome(id uint16, h game3MapServices) int32 {

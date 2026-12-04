@@ -688,7 +688,7 @@ type Drawable struct {
 	LightDir                     uint16            // 41, 164
 	LightPenumbra                uint16            // 41, 166
 	LightDirectionMode           uint32            // PE32 +0x0A8. 00469252 checks DrawableLightRadialMode. Zero allows cone animation.
-	SubtractLight                uint32            // PE32 offset 0x0AC.
+	SubtractLight                uint32            // PE32 +0x0AC. 004693AD passes this word to the radial light accumulator.
 	ColorLightHeader             uint32            // PE32 +0x0B0. Flags WORD followed by the first red and green bytes.
 	colorLightColors             [5]uint32
 	colorLightColorsAndIntensity [10]uint32

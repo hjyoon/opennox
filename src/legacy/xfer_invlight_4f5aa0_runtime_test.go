@@ -33,7 +33,7 @@ func TestInvLightXferNativeLayout4F5AA0(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
+		{name: "Object.StateFrame", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.ExtendedMapData", got: unsafe.Offsetof(server.Object{}.ExtendedMapData), pe32: 756, wide: 888},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -190,12 +190,12 @@ func TestInvLightXferNativeWrite4F5AA0UsesNativeDrawableAndExactWire(t *testing.
 		t.Errorf("game flag calls = %d, want 1", gameFlagCalls)
 	}
 	if object.StateFrame != objectFrame {
-		t.Errorf("Field34 = %#x, want %#x", object.StateFrame, objectFrame)
+		t.Errorf("StateFrame = %#x, want %#x", object.StateFrame, objectFrame)
 	}
 	runtime.KeepAlive(drawable)
 }
 
-func TestInvLightXferNativeRead4F5AA0AppliesToWideField189AndRestoresCount(t *testing.T) {
+func TestInvLightXferNativeRead4F5AA0AppliesToExtendedMapDataAndRestoresStateFrame(t *testing.T) {
 	const (
 		extent         = uint32(0x55667788)
 		scriptID       = int32(0x10203040)
@@ -212,14 +212,10 @@ func TestInvLightXferNativeRead4F5AA0AppliesToWideField189AndRestoresCount(t *te
 	)
 
 	var wantLight [invLightXferPayloadSize4F5AA0]byte
-	for _, part := range invLightXferParts4F5AA0 {
-		for index := part.offset; index < part.offset+part.size; index++ {
-			wantLight[index] = byte(index*3 + 1)
-		}
-	}
-	for index := 36; index < 40; index++ {
+	for index := 0; index < 139; index++ {
 		wantLight[index] = byte(index*3 + 1)
 	}
+	clear(wantLight[132:134])
 
 	var payload bytes.Buffer
 	writeU16 := func(value uint16) { _ = binary.Write(&payload, binary.LittleEndian, value) }
@@ -335,7 +331,7 @@ func TestInvLightXferNativeRead4F5AA0AppliesToWideField189AndRestoresCount(t *te
 		t.Fatalf("inventory calls = %+v", inventoryCalls)
 	}
 	if object.StateFrame != originalCount {
-		t.Errorf("Field34 = %#x, want original %#x", object.StateFrame, originalCount)
+		t.Errorf("StateFrame = %#x, want original %#x", object.StateFrame, originalCount)
 	}
 	if object.ExtendedMapData != unsafe.Pointer(&scriptData[0]) {
 		t.Errorf("ExtendedMapData changed = %p, want %p", object.ExtendedMapData, &scriptData[0])

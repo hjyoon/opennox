@@ -95,11 +95,11 @@ type Server interface {
 	UseAbilityReward53FAE0(owner, item *server.Object) int32
 	AwardBeastGuide4FAE80(unit *server.Object, guide, notify int32) int32
 	UseFieldGuide53F930(owner, item *server.Object) int32
-	Nox_xxx_generateRetreatPath_50CA00(path []types.Pointf, u *server.Object, a4 *types.Pointf) int
-	Nox_xxx_creatureSetDetailedPath_50D220(obj *server.Object, a2 *types.Pointf)
+	BuildRetreatPath_50CA00(path []types.Pointf, creature *server.Object, avoidPoint *types.Pointf) int
+	SetDetailedCreaturePath_50D220(creature *server.Object, destination *types.Pointf)
 	MonsterPolygonEnterNative421FF0(obj *server.Object)
-	Sub_50CB20(a1 *server.Object, a2 *types.Pointf) *server.Waypoint
-	Sub_50B810(obj *server.Object, pos *types.Pointf) bool
+	FindReachableWaypoint_50CB20(creature *server.Object, origin *types.Pointf) *server.Waypoint
+	PathPositionWalkable_50B810(obj *server.Object, pos *types.Pointf) bool
 	ShopCancelSessionNative510DC0(session *server.TradeSession) bool
 	ClearQuestShopSessionNative510E20(playerIndex int) bool
 	Nox_xxx_mapDamageToWalls_534FC0(rect image.Rectangle, pos types.Pointf, rad float32, dmg int, dtyp object.DamageType, who *server.Object) bool

@@ -38,7 +38,7 @@ func TestAIPathCellSamples50AFA0MatchExecutableBits(t *testing.T) {
 		{0x41380000, 0x41a59999},
 		{0x41a59999, 0x41a59999},
 	}
-	for i, sample := range aiPathCellSamples50AFA0 {
+	for i, sample := range pathCellSampleOffsets_5C0278 {
 		got := [2]uint32{math.Float32bits(sample.X), math.Float32bits(sample.Y)}
 		if got != want[i] {
 			t.Errorf("sample %d bits = %#x/%#x, want %#x/%#x",
@@ -100,7 +100,7 @@ func TestAIPathRebuild50AFA0SpecialPriorityAndWaypointRounding(t *testing.T) {
 		{11, 12, AIIndexWaypoint},
 	}
 	for _, test := range tests {
-		if got := paths.MapIndex(test.x, test.y).Flags8; got != test.want {
+		if got := paths.MapIndex(test.x, test.y).Flags; got != test.want {
 			t.Errorf("cell (%d,%d) flags = %#x, want %#x", test.x, test.y, got, test.want)
 		}
 	}
@@ -126,48 +126,48 @@ func TestAIPathRebuild50AFA0ReadsNativeObjectFlags(t *testing.T) {
 
 	paths.Sub50AFA0()
 
-	if got := paths.MapIndex(20, 20).Flags8; got != 0 {
+	if got := paths.MapIndex(20, 20).Flags; got != 0 {
 		t.Fatalf("no-collide object flags = %#x, want 0", got)
 	}
-	if got := paths.MapIndex(22, 22).Flags8; got != AIIndexOccupied {
+	if got := paths.MapIndex(22, 22).Flags; got != AIIndexOccupied {
 		t.Fatalf("short object flags = %#x, want %#x", got, AIIndexOccupied)
 	}
 }
 
 func TestAIPathIndexObject50B2C0NativeFlagsAndClasses(t *testing.T) {
-	paths := &serverAIPaths{mapIndexGen: 77}
+	paths := &serverAIPaths{obstacleGeneration_81AE88: 77}
 
 	obstacle := aiPathCircleObject50AFA0(object.ClassObstacle, 0, 30, 30)
 	paths.IndexObject(obstacle)
 	cell := paths.MapIndex(30, 30)
-	if cell.IndexGen4 != 77 || cell.Flags8 != AIIndexObject|AIIndexObjectTall {
+	if cell.ObstacleGeneration != 77 || cell.Flags != AIIndexObject|AIIndexObjectTall {
 		t.Fatalf("obstacle generation/flags = %d/%#x, want 77/%#x",
-			cell.IndexGen4, cell.Flags8, AIIndexObject|AIIndexObjectTall)
+			cell.ObstacleGeneration, cell.Flags, AIIndexObject|AIIndexObjectTall)
 	}
 
 	short := aiPathCircleObject50AFA0(object.ClassObstacle, object.FlagShort, 32, 32)
 	short.ObjSubClass = 0
 	paths.IndexObject(short)
-	if got := paths.MapIndex(32, 32).Flags8; got != AIIndexObject {
+	if got := paths.MapIndex(32, 32).Flags; got != AIIndexObject {
 		t.Fatalf("short obstacle flags = %#x, want %#x", got, AIIndexObject)
 	}
 
 	skipped := aiPathCircleObject50AFA0(object.ClassObstacle, object.FlagNoCollide, 34, 34)
 	skipped.ObjSubClass = 0
 	paths.IndexObject(skipped)
-	if got := paths.MapIndex(34, 34).Flags8; got != 0 {
+	if got := paths.MapIndex(34, 34).Flags; got != 0 {
 		t.Fatalf("no-collide obstacle flags = %#x, want 0", got)
 	}
 
 	fire := aiPathCircleObject50AFA0(object.ClassFire, object.FlagBelow, 36, 36)
 	paths.IndexObject(fire)
-	if got := paths.MapIndex(36, 36).Flags8; got != AIIndexFire {
+	if got := paths.MapIndex(36, 36).Flags; got != AIIndexFire {
 		t.Fatalf("fire flags = %#x, want %#x", got, AIIndexFire)
 	}
 }
 
 func TestAIPathIndexObject50B2C0RestoresNativeDangerousGeometry(t *testing.T) {
-	paths := &serverAIPaths{mapIndexGen: 91}
+	paths := &serverAIPaths{obstacleGeneration_81AE88: 91}
 	obj := aiPathCircleObject50AFA0(object.ClassObstacle|object.ClassDangerous, 0, 40, 40)
 	obj.Shape.Circle.R = 2.25
 	obj.Shape.Circle.R2 = 2.25 * 2.25
@@ -189,9 +189,9 @@ func TestAIPathIndexObject50B2C0RestoresNativeDangerousGeometry(t *testing.T) {
 		t.Fatalf("restored collider = %v..%v, want %v..%v",
 			obj.CollideP1, obj.CollideP2, wantP1, wantP2)
 	}
-	if got := paths.MapIndex(40, 40); got.IndexGen4 != 91 || got.Flags8&AIIndexObject == 0 {
+	if got := paths.MapIndex(40, 40); got.ObstacleGeneration != 91 || got.Flags&AIIndexObject == 0 {
 		t.Fatalf("dangerous cell generation/flags = %d/%#x, want generation 91 and object bit",
-			got.IndexGen4, got.Flags8)
+			got.ObstacleGeneration, got.Flags)
 	}
 }
 

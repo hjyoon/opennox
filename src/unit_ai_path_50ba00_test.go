@@ -66,8 +66,8 @@ func TestAIPathSearch50BA00UsesNativeEightNeighborTable(t *testing.T) {
 		{X: -1, Y: 1},
 		{X: 1, Y: -1},
 	}
-	if aiPathNeighborOffsets50BA00 != want {
-		t.Fatalf("AI path neighbor offsets = %v, want %v", aiPathNeighborOffsets50BA00, want)
+	if pathNeighborOffsets_5C02E8 != want {
+		t.Fatalf("AI path neighbor offsets = %v, want %v", pathNeighborOffsets_5C02E8, want)
 	}
 }
 
@@ -99,8 +99,8 @@ func TestAIWaypointSearch50CB20UsesNativeFourNeighborTable(t *testing.T) {
 		{X: -1, Y: 0},
 		{X: 0, Y: 1},
 	}
-	if aiWaypointNeighborOffsets50CB20 != want {
-		t.Fatalf("AI waypoint neighbor offsets = %v, want %v", aiWaypointNeighborOffsets50CB20, want)
+	if waypointNeighborOffsets_5C0328 != want {
+		t.Fatalf("AI waypoint neighbor offsets = %v, want %v", waypointNeighborOffsets_5C0328, want)
 	}
 
 	origin := ntype.Point32{X: 0, Y: 0}
@@ -110,7 +110,7 @@ func TestAIWaypointSearch50CB20UsesNativeFourNeighborTable(t *testing.T) {
 		{X: -1, Y: 0},
 		{X: 0, Y: 1},
 	}
-	for i, off := range aiWaypointNeighborOffsets50CB20 {
+	for i, off := range waypointNeighborOffsets_5C0328 {
 		got := ntype.Point32{X: origin.X + off.X, Y: origin.Y + off.Y}
 		if got != wantNeighbors[i] {
 			t.Fatalf("AI waypoint neighbor %d = %v, want %v", i, got, wantNeighbors[i])
@@ -125,8 +125,8 @@ func TestAIPathTileProbe50C830UsesNativeFourPointTable(t *testing.T) {
 		{X: 0, Y: 11.5},
 		{X: 11.5, Y: 23},
 	}
-	if aiPathTileProbes50C830 != wantOffsets {
-		t.Fatalf("AI tile probe offsets = %v, want %v", aiPathTileProbes50C830, wantOffsets)
+	if pathTerrainProbeOffsets_5C02C8 != wantOffsets {
+		t.Fatalf("AI tile probe offsets = %v, want %v", pathTerrainProbeOffsets_5C02C8, wantOffsets)
 	}
 	wantBits := [...][2]uint32{
 		{0x41380000, 0x00000000},
@@ -134,7 +134,7 @@ func TestAIPathTileProbe50C830UsesNativeFourPointTable(t *testing.T) {
 		{0x00000000, 0x41380000},
 		{0x41380000, 0x41b80000},
 	}
-	for i, p := range aiPathTileProbes50C830 {
+	for i, p := range pathTerrainProbeOffsets_5C02C8 {
 		if got := [2]uint32{math.Float32bits(p.X), math.Float32bits(p.Y)}; got != wantBits[i] {
 			t.Fatalf("AI tile probe offset %d bits = %#x, want %#x", i, got, wantBits[i])
 		}

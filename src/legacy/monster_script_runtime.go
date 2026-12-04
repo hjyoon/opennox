@@ -85,7 +85,7 @@ func Nox_xxx_monsterPolygonEnter_421FF0(a1 *server.Object) {
 
 func Sub_5466F0(a1 *server.Object) int {
 	s := GetServer()
-	return s.S().MonsterInterestingSound5466F0(a1, Nox_xxx_tileNFromPoint_411160, s.Sub_50B810)
+	return s.S().MonsterInterestingSound5466F0(a1, Nox_xxx_tileNFromPoint_411160, s.PathPositionWalkable_50B810)
 }
 
 func Nox_xxx_mobHealSomeone_5411A0(a1 *server.Object) {

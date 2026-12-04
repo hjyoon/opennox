@@ -116,10 +116,10 @@ func TestAIPathDestination50AC20AllObjectClasses(t *testing.T) {
 				serverHandle: s.handle,
 			}
 			test.link(source, target)
-			paths.MapIndex(x, y).Flags8 = test.flag
+			paths.MapIndex(x, y).Flags = test.flag
 
 			out := [2]uint16{0xaaaa, 0xbbbb}
-			if got := paths.Sub_50AC20(&AIVisitNode{X0: x, Y2: y}, &out); got != 1 {
+			if got := paths.TraversalTargetCell_50AC20(&AIVisitNode{CellX: x, CellY: y}, &out); got != 1 {
 				t.Fatalf("result = %d, want 1", got)
 			}
 			if want := [2]uint16{1, 3}; out != want {
@@ -128,7 +128,7 @@ func TestAIPathDestination50AC20AllObjectClasses(t *testing.T) {
 
 			source.ObjFlags &^= object.FlagEnabled
 			out = [2]uint16{0xaaaa, 0xbbbb}
-			if got := paths.Sub_50AC20(&AIVisitNode{X0: x, Y2: y}, &out); got != 0 {
+			if got := paths.TraversalTargetCell_50AC20(&AIVisitNode{CellX: x, CellY: y}, &out); got != 0 {
 				t.Fatalf("disabled result = %d, want 0", got)
 			}
 			if want := [2]uint16{0xaaaa, 0xbbbb}; out != want {
@@ -145,10 +145,10 @@ func TestAIPathHoleDestination50AC20UsesSignedDivisionAndFlagPriority(t *testing
 	transporter := addAIPathSelectionObject50AC20(s, object.ClassTransporter, pos)
 	transporter.UpdateData = unsafe.Pointer(&TransporterUpdateData{})
 	transporter.SetTransporterTarget(&Object{PosVec: types.Ptf(230, 460), serverHandle: s.handle})
-	paths.MapIndex(x, y).Flags8 = AIIndexHole | AIIndexTransporter
+	paths.MapIndex(x, y).Flags = AIIndexHole | AIIndexTransporter
 
 	out := [2]uint16{0xaaaa, 0xbbbb}
-	if got := paths.Sub_50AC20(&AIVisitNode{X0: x, Y2: y}, &out); got != 0 {
+	if got := paths.TraversalTargetCell_50AC20(&AIVisitNode{CellX: x, CellY: y}, &out); got != 0 {
 		t.Fatalf("missing-priority-hole result = %d, want 0", got)
 	}
 	if want := [2]uint16{0xaaaa, 0xbbbb}; out != want {
@@ -160,7 +160,7 @@ func TestAIPathHoleDestination50AC20UsesSignedDivisionAndFlagPriority(t *testing
 		DestinationX: -68,
 		DestinationY: 68,
 	})
-	if got := paths.Sub_50AC20(&AIVisitNode{X0: x, Y2: y}, &out); got != 1 {
+	if got := paths.TraversalTargetCell_50AC20(&AIVisitNode{CellX: x, CellY: y}, &out); got != 1 {
 		t.Fatalf("hole result = %d, want 1", got)
 	}
 	if want := [2]uint16{uint16(0xfffe), 2}; out != want {
@@ -197,9 +197,9 @@ func TestAIPathFlagPriority50AC20(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			paths.MapIndex(x, y).Flags8 = test.flags
+			paths.MapIndex(x, y).Flags = test.flags
 			out := [2]uint16{0xaaaa, 0xbbbb}
-			if got := paths.Sub_50AC20(&AIVisitNode{X0: x, Y2: y}, &out); got != 1 {
+			if got := paths.TraversalTargetCell_50AC20(&AIVisitNode{CellX: x, CellY: y}, &out); got != 1 {
 				t.Fatalf("result = %d, want 1", got)
 			}
 			if out != test.want {
@@ -216,13 +216,13 @@ func TestAIPathObjectPosition50AEA0KeepsCallbackSelectionAndOutputs(t *testing.T
 	first.NetCode = 0x11112222
 	second := addAIPathSelectionObject50AC20(s, object.ClassHole, types.Ptf(x*23+1, y*23+1))
 	second.NetCode = 0x33334444
-	paths.MapIndex(x, y).Flags8 = AIIndexHole
+	paths.MapIndex(x, y).Flags = AIIndexHole
 
 	var (
 		outPos  types.Pointf
 		netCode uint32
 	)
-	if !paths.sub50AEA0(&AIVisitNode{X0: x, Y2: y}, &outPos, &netCode) {
+	if !paths.traversalObjectAtNode_50AEA0(&AIVisitNode{CellX: x, CellY: y}, &outPos, &netCode) {
 		t.Fatal("enabled matching object was rejected")
 	}
 	// Map insertion prepends, while 0050AE80 overwrites the retained object for
@@ -235,7 +235,7 @@ func TestAIPathObjectPosition50AEA0KeepsCallbackSelectionAndOutputs(t *testing.T
 	first.ObjFlags &^= object.FlagEnabled
 	outPos = types.Ptf(-1, -1)
 	netCode = math.MaxUint32
-	if paths.sub50AEA0(&AIVisitNode{X0: x, Y2: y}, &outPos, &netCode) {
+	if paths.traversalObjectAtNode_50AEA0(&AIVisitNode{CellX: x, CellY: y}, &outPos, &netCode) {
 		t.Fatal("disabled final matching object was accepted")
 	}
 	if outPos != types.Ptf(-1, -1) || netCode != math.MaxUint32 {

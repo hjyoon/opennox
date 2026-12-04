@@ -84,10 +84,10 @@ func TestAIPathExplicitHighStorageIsolation(t *testing.T) {
 	}
 	requireExplicitHighServerPointer(t, unsafe.Pointer(b))
 	requireExplicitHighServerPointer(t, unsafe.Pointer(unsafe.SliceData(high.points)))
-	a.X0, b.X0 = 11, 23
+	a.CellX, b.CellX = 11, 23
 	high.allocVisit.FreeObjectFirst(b)
 	reused := high.NewVisitNode()
-	if reused != b || reused.X0 != 0 || a.X0 != 11 {
+	if reused != b || reused.CellX != 0 || a.CellX != 11 {
 		t.Fatal("path record reuse failed or modified another owner")
 	}
 	high.points[1023].X, ordinary.points[1023].X = 31, 47

@@ -26,10 +26,10 @@ func TestAIPathMapIndexFlags50AB50(t *testing.T) {
 		}
 	}
 
-	paths.MapIndex(0, 0).Flags8 = 0xa55a
-	paths.MapIndex(aiMapIndexSize-1, aiMapIndexSize-1).Flags8 = 0x5aa5
-	paths.MapIndex(3, 7).Flags8 = 0x1234
-	paths.MapIndex(7, 3).Flags8 = 0x4321
+	paths.MapIndex(0, 0).Flags = 0xa55a
+	paths.MapIndex(aiMapIndexSize-1, aiMapIndexSize-1).Flags = 0x5aa5
+	paths.MapIndex(3, 7).Flags = 0x1234
+	paths.MapIndex(7, 3).Flags = 0x4321
 	for _, tc := range []struct {
 		x    int
 		y    int
@@ -69,16 +69,16 @@ func TestAIPathStorageNativeLayouts50AB90(t *testing.T) {
 		want uintptr
 	}{
 		{name: "AIMapIndexNode size", got: unsafe.Sizeof(AIMapIndexNode{}), want: 12},
-		{name: "AIMapIndexNode.Index0", got: unsafe.Offsetof(AIMapIndexNode{}.Index0), want: 0},
-		{name: "AIMapIndexNode.IndexGen4", got: unsafe.Offsetof(AIMapIndexNode{}.IndexGen4), want: 4},
-		{name: "AIMapIndexNode.Flags8", got: unsafe.Offsetof(AIMapIndexNode{}.Flags8), want: 8},
+		{name: "AIMapIndexNode.VisitedGeneration", got: unsafe.Offsetof(AIMapIndexNode{}.VisitedGeneration), want: 0},
+		{name: "AIMapIndexNode.ObstacleGeneration", got: unsafe.Offsetof(AIMapIndexNode{}.ObstacleGeneration), want: 4},
+		{name: "AIMapIndexNode.Flags", got: unsafe.Offsetof(AIMapIndexNode{}.Flags), want: 8},
 		{name: "AIMapIndexNode.Field10", got: unsafe.Offsetof(AIMapIndexNode{}.Field10), want: 10},
 		{name: "AIVisitNode size", got: unsafe.Sizeof(AIVisitNode{}), want: wantVisitSize},
-		{name: "AIVisitNode.X0", got: unsafe.Offsetof(AIVisitNode{}.X0), want: 0},
-		{name: "AIVisitNode.Y2", got: unsafe.Offsetof(AIVisitNode{}.Y2), want: 2},
-		{name: "AIVisitNode.Field4", got: unsafe.Offsetof(AIVisitNode{}.Field4), want: wantField4},
-		{name: "AIVisitNode.Field8", got: unsafe.Offsetof(AIVisitNode{}.Field8), want: wantField8},
-		{name: "AIVisitNode.Flags12", got: unsafe.Offsetof(AIVisitNode{}.Flags12), want: wantFlags12},
+		{name: "AIVisitNode.CellX", got: unsafe.Offsetof(AIVisitNode{}.CellX), want: 0},
+		{name: "AIVisitNode.CellY", got: unsafe.Offsetof(AIVisitNode{}.CellY), want: 2},
+		{name: "AIVisitNode.Parent", got: unsafe.Offsetof(AIVisitNode{}.Parent), want: wantField4},
+		{name: "AIVisitNode.Next", got: unsafe.Offsetof(AIVisitNode{}.Next), want: wantField8},
+		{name: "AIVisitNode.TraversalFlags", got: unsafe.Offsetof(AIVisitNode{}.TraversalFlags), want: wantFlags12},
 		{name: "AIVisitNode.Field13", got: unsafe.Offsetof(AIVisitNode{}.Field13), want: wantField13},
 		{name: "AIVisitNode.Field14", got: unsafe.Offsetof(AIVisitNode{}.Field14), want: wantField14},
 		{name: "Pointf size", got: unsafe.Sizeof(types.Pointf{}), want: 8},
@@ -122,10 +122,10 @@ func TestAIPathStorageLifecycle50AB90And50ABF0(t *testing.T) {
 	if first == nil || second == nil || first == second {
 		t.Fatalf("visit nodes = %p/%p, want two distinct records", first, second)
 	}
-	first.Field4 = second
-	second.Field8 = first
-	if first.Field4 != second || second.Field8 != first {
-		t.Fatalf("native visit links did not round trip: %p/%p", first.Field4, second.Field8)
+	first.Parent = second
+	second.Next = first
+	if first.Parent != second || second.Next != first {
+		t.Fatalf("native visit links did not round trip: %p/%p", first.Parent, second.Next)
 	}
 	paths.points[1023] = types.Pointf{X: 12.5, Y: -7.25}
 	if got := paths.points[1023]; got != (types.Pointf{X: 12.5, Y: -7.25}) {

@@ -154,19 +154,19 @@ func (a monsterAIAction) Update(u *server.Object) {
 		return
 	case ai.ACTION_MOVE_TO:
 		s := GetServer()
-		s.S().MonsterActionMoveTo5443F0(u, s.Sub_50CB20, s.Nox_xxx_creatureSetDetailedPath_50D220)
+		s.S().MonsterActionMoveTo5443F0(u, s.FindReachableWaypoint_50CB20, s.SetDetailedCreaturePath_50D220)
 		return
 	case ai.ACTION_FAR_MOVE_TO:
 		s := GetServer()
-		s.S().MonsterActionFarMoveTo5445C0(u, s.Sub_50CB20, s.Nox_xxx_creatureSetDetailedPath_50D220)
+		s.S().MonsterActionFarMoveTo5445C0(u, s.FindReachableWaypoint_50CB20, s.SetDetailedCreaturePath_50D220)
 		return
 	case ai.ACTION_MOVE_TO_HOME:
 		s := GetServer()
-		s.S().MonsterActionMoveToHome544950(u, s.Sub_50CB20, s.Nox_xxx_creatureSetDetailedPath_50D220)
+		s.S().MonsterActionMoveToHome544950(u, s.FindReachableWaypoint_50CB20, s.SetDetailedCreaturePath_50D220)
 		return
 	case ai.ACTION_FLEE:
 		s := GetServer()
-		s.S().MonsterActionFlee544760(u, s.Nox_xxx_generateRetreatPath_50CA00)
+		s.S().MonsterActionFlee544760(u, s.BuildRetreatPath_50CA00)
 		return
 	case ai.ACTION_FACE_LOCATION:
 		GetServer().S().MonsterActionFaceLocation545210(u)
@@ -209,7 +209,7 @@ func (a monsterAIAction) Update(u *server.Object) {
 	}
 	if a.typ == ai.ACTION_ROAM {
 		s := GetServer()
-		s.S().MonsterActionRoam5457E0(u, Sub_5466F0, s.Sub_50CB20, s.Nox_xxx_creatureSetDetailedPath_50D220)
+		s.S().MonsterActionRoam5457E0(u, Sub_5466F0, s.FindReachableWaypoint_50CB20, s.SetDetailedCreaturePath_50D220)
 		return
 	}
 	if a.update != nil {

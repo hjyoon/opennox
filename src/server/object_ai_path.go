@@ -19,13 +19,13 @@ const aiPathDangerousMargin50B2C0 = float32(11.5)
 var aiPathReconstructionInset50C320 = math.Float32frombits(0x40133333)
 
 type AIVisitNode struct {
-	X0      uint16       // 0, 0
-	Y2      uint16       // 0, 0
-	Field4  *AIVisitNode // 1, 4
-	Field8  *AIVisitNode // 2, 8
-	Flags12 byte         // 3, 12
-	Field13 byte         // 3, 13
-	Field14 uint16       // 3, 14
+	CellX          uint16       // PE32 offset 0x00.
+	CellY          uint16       // PE32 offset 0x02.
+	Parent         *AIVisitNode // PE32 offset 0x04.
+	Next           *AIVisitNode // PE32 offset 0x08.
+	TraversalFlags byte         // PE32 offset 0x0C.
+	Field13        byte         // PE32 offset 0x0D.
+	Field14        uint16       // PE32 offset 0x0E.
 }
 
 type AIMapIndexFlags uint16
@@ -43,10 +43,10 @@ const (
 	AIIndexFire          = AIMapIndexFlags(0x400)
 )
 
-// aiPathCellSamples50AFA0 is the literal 3x3 probe table at GAME.EXE
+// pathCellSampleOffsets_5C0278 is the literal 3x3 probe table at GAME.EXE
 // 005C0278. The high sample is intentionally one ULP below the Go float32
 // conversion of decimal 20.7, so preserve the executable's raw value.
-var aiPathCellSamples50AFA0 = [...]types.Pointf{
+var pathCellSampleOffsets_5C0278 = [...]types.Pointf{
 	{X: math.Float32frombits(0x40133333), Y: math.Float32frombits(0x40133333)},
 	{X: math.Float32frombits(0x41380000), Y: math.Float32frombits(0x40133333)},
 	{X: math.Float32frombits(0x41a59999), Y: math.Float32frombits(0x40133333)},
@@ -59,17 +59,17 @@ var aiPathCellSamples50AFA0 = [...]types.Pointf{
 }
 
 type AIMapIndexNode struct {
-	Index0    uint32
-	IndexGen4 uint32
-	Flags8    AIMapIndexFlags
-	Field10   uint16
+	VisitedGeneration  uint32          // PE32 offset 0x00.
+	ObstacleGeneration uint32          // PE32 offset 0x04.
+	Flags              AIMapIndexFlags // PE32 offset 0x08.
+	Field10            uint16          // PE32 offset 0x0A.
 }
 
 type serverAIPaths struct {
-	s            *Server
-	mapIndex     [aiMapIndexSize][aiMapIndexSize]AIMapIndexNode
-	MapIndexLast uint32
-	mapIndexGen  uint32
+	s                         *Server
+	mapIndex                  [aiMapIndexSize][aiMapIndexSize]AIMapIndexNode
+	VisitGeneration_81AE84    uint32
+	obstacleGeneration_81AE88 uint32
 
 	allocVisit alloc.ClassT[AIVisitNode]
 	points     []types.Pointf
@@ -92,8 +92,8 @@ func (s *serverAIPaths) NewVisitNode() *AIVisitNode {
 }
 
 func (s *serverAIPaths) ResetIndex() {
-	s.MapIndexLast = 0
-	s.mapIndexGen = 0
+	s.VisitGeneration_81AE84 = 0
+	s.obstacleGeneration_81AE88 = 0
 	s.mapIndex = [aiMapIndexSize][aiMapIndexSize]AIMapIndexNode{}
 }
 
@@ -116,18 +116,18 @@ func (s *serverAIPaths) MapIndexFlags(x, y int) AIMapIndexFlags {
 	if p == nil {
 		return 0
 	}
-	return p.Flags8
+	return p.Flags
 }
 
-// CheckIndexFlags implements GAME.EXE 0050B950. Ground objects use the low
+// CellHasStaticObstacle_50B950 implements GAME.EXE 0050B950. Ground objects use the low
 // occupancy bit, while airborne objects use the adjacent tall-occupancy bit;
 // the later hole bit is unrelated to either height.
-func (s *serverAIPaths) CheckIndexFlags(obj *Object, x, y int) bool {
+func (s *serverAIPaths) CellHasStaticObstacle_50B950(obj *Object, x, y int) bool {
 	p := s.MapIndex(x, y)
 	if obj.Flags().Has(object.FlagAirborne) {
-		return p.Flags8&AIIndexOccupiedTall != 0
+		return p.Flags&AIIndexOccupiedTall != 0
 	}
-	return p.Flags8&AIIndexOccupied != 0
+	return p.Flags&AIIndexOccupied != 0
 }
 
 func (s *serverAIPaths) ResetPoints() {
@@ -229,30 +229,30 @@ func (s *serverAIPaths) Free() {
 	s.allocVisit = alloc.ClassT[AIVisitNode]{}
 }
 
-// sub50B8E0 implements the current-generation dynamic object and fire check
+// cellHasDynamicObstacle_50B8E0 implements the current-generation dynamic object and fire check
 // from GAME.EXE 0050B8E0.
-func (s *serverAIPaths) sub50B8E0(obj *Object, x, y int) uint32 {
+func (s *serverAIPaths) cellHasDynamicObstacle_50B8E0(obj *Object, x, y int) uint32 {
 	p := s.MapIndex(x, y)
-	if p.IndexGen4 != s.mapIndexGen {
+	if p.ObstacleGeneration != s.obstacleGeneration_81AE88 {
 		return 0
 	}
 	if obj.Flags().Has(object.FlagAirborne) {
-		return uint32((p.Flags8 & AIIndexObjectTall) >> 9)
+		return uint32((p.Flags & AIIndexObjectTall) >> 9)
 	}
-	if p.Flags8&AIIndexObject != 0 {
+	if p.Flags&AIIndexObject != 0 {
 		return 1
 	}
-	if (obj.ObjSubClass>>10)&1 != 0 || p.Flags8&AIIndexFire == 0 {
+	if (obj.ObjSubClass>>10)&1 != 0 || p.Flags&AIIndexFire == 0 {
 		return 0
 	}
 	return 1
 }
 
-func (s *serverAIPaths) Nox_xxx_pathfind_preCheckWalls2_50B8A0(obj *Object, x, y int) bool {
-	if s.CheckIndexFlags(obj, x, y) {
+func (s *serverAIPaths) PathCellIsPassable_50B8A0(obj *Object, x, y int) bool {
+	if s.CellHasStaticObstacle_50B950(obj, x, y) {
 		return false
 	}
-	return s.sub50B8E0(obj, x, y) == 0
+	return s.cellHasDynamicObstacle_50B8E0(obj, x, y) == 0
 }
 
 func (s *serverAIPaths) MaybeIndexObjects() {
@@ -268,7 +268,7 @@ func (s *serverAIPaths) IndexObjects() {
 		return
 	}
 	s.lastFrame = frame
-	s.mapIndexGen++
+	s.obstacleGeneration_81AE88++
 	for it := s.s.Objs.List; it != nil; it = it.Next() {
 		s.IndexObject(it)
 	}
@@ -320,7 +320,7 @@ func (s *serverAIPaths) IndexObject(obj *Object) {
 	for y := minY; y <= maxY; y++ {
 		for x := minX; x <= maxX; x++ {
 			cell := s.MapIndex(int(x), int(y))
-			for _, sample := range aiPathCellSamples50AFA0 {
+			for _, sample := range pathCellSampleOffsets_5C0278 {
 				point := types.Pointf{
 					X: float32(x)*23 + sample.X,
 					Y: float32(y)*23 + sample.Y,
@@ -328,16 +328,16 @@ func (s *serverAIPaths) IndexObject(obj *Object) {
 				if !obj.Sub547DB0(&point) {
 					continue
 				}
-				cell.IndexGen4 = s.mapIndexGen
+				cell.ObstacleGeneration = s.obstacleGeneration_81AE88
 				class = obj.Class()
 				flags = obj.Flags()
 				if class.Has(object.ClassObstacle) || flags.Has(object.FlagNoUpdate) {
-					cell.Flags8 |= AIIndexObject
+					cell.Flags |= AIIndexObject
 					if !flags.Has(object.FlagShort) {
-						cell.Flags8 |= AIIndexObjectTall
+						cell.Flags |= AIIndexObjectTall
 					}
 				} else if class.Has(object.ClassFire) {
-					cell.Flags8 |= AIIndexFire
+					cell.Flags |= AIIndexFire
 				}
 				break
 			}
@@ -367,21 +367,21 @@ func aiPathExpandDangerousShape50B2C0(shape *Shape) {
 	}
 }
 
-func (s *serverAIPaths) sub50AEA0(node *AIVisitNode, outPos *types.Pointf, outNetCode *uint32) bool {
-	x := int32(node.X0)
-	y := int32(node.Y2)
+func (s *serverAIPaths) traversalObjectAtNode_50AEA0(node *AIVisitNode, outPos *types.Pointf, outNetCode *uint32) bool {
+	x := int32(node.CellX)
+	y := int32(node.CellY)
 	p := s.MapIndex(int(x), int(y))
-	if (p.Flags8 & 0x3C) == 0 {
+	if (p.Flags & 0x3C) == 0 {
 		return false
 	}
 	var filter object.Class
-	if p.Flags8&AIIndexHole != 0 {
+	if p.Flags&AIIndexHole != 0 {
 		filter = object.ClassHole
-	} else if p.Flags8&AIIndexTransporter != 0 {
+	} else if p.Flags&AIIndexTransporter != 0 {
 		filter = object.ClassTransporter
-	} else if p.Flags8&AIIndexElevator != 0 {
+	} else if p.Flags&AIIndexElevator != 0 {
 		filter = object.ClassElevator
-	} else if p.Flags8&AIIndexElevatorShaft != 0 {
+	} else if p.Flags&AIIndexElevatorShaft != 0 {
 		filter = object.ClassElevatorShaft
 	}
 	var pos types.Pointf
@@ -396,7 +396,7 @@ func (s *serverAIPaths) sub50AEA0(node *AIVisitNode, outPos *types.Pointf, outNe
 	return true
 }
 
-func (s *serverAIPaths) Sub_50C320(obj *Object, node *AIVisitNode, start *types.Pointf) {
+func (s *serverAIPaths) ReconstructPath_50C320(obj *Object, node *AIVisitNode, start *types.Pointf) {
 	ud := obj.UpdateDataMonster()
 	s.ResetPoints()
 	if node == nil {
@@ -409,7 +409,7 @@ func (s *serverAIPaths) Sub_50C320(obj *Object, node *AIVisitNode, start *types.
 			netCode uint32
 			out     types.Pointf
 		)
-		if node.Flags12&0x2 != 0 && s.sub50AEA0(node, &out, &netCode) {
+		if node.TraversalFlags&0x2 != 0 && s.traversalObjectAtNode_50AEA0(node, &out, &netCode) {
 			s.appendPoint(out)
 			if int(ud.Field543_0) < len(ud.Field535) {
 				ud.Field535[ud.Field543_0] = netCode
@@ -417,21 +417,21 @@ func (s *serverAIPaths) Sub_50C320(obj *Object, node *AIVisitNode, start *types.
 			}
 		} else {
 			s.appendPoint(types.Pointf{
-				X: float32(float64(node.X0)*23.0 + 11.5),
-				Y: float32(float64(node.Y2)*23.0 + 11.5),
+				X: float32(float64(node.CellX)*23.0 + 11.5),
+				Y: float32(float64(node.CellY)*23.0 + 11.5),
 			})
 		}
 	}
 	prev := node
-	for it := node.Field4; it != nil; it, prev = it.Field4, it {
-		dx := int32(it.X0) - int32(prev.X0)
-		dy := int32(it.Y2) - int32(prev.Y2)
-		if it.Flags12&0x2 != 0 {
+	for it := node.Parent; it != nil; it, prev = it.Parent, it {
+		dx := int32(it.CellX) - int32(prev.CellX)
+		dy := int32(it.CellY) - int32(prev.CellY)
+		if it.TraversalFlags&0x2 != 0 {
 			var (
 				netCode uint32
 				out     types.Pointf
 			)
-			if s.sub50AEA0(it, &out, &netCode) {
+			if s.traversalObjectAtNode_50AEA0(it, &out, &netCode) {
 				s.appendPoint(out)
 				if int32(ud.Field543_0) < 8 {
 					if dx*dx+dy*dy > 4761 {
@@ -439,10 +439,10 @@ func (s *serverAIPaths) Sub_50C320(obj *Object, node *AIVisitNode, start *types.
 						ud.Field543_0++
 					} else {
 						var ppa, ppb types.Pointf
-						ppa.X = float32(int32(it.X0)*23 + 11)
-						ppa.Y = float32(int32(it.Y2)*23 + 11)
-						ppb.X = float32(int32(prev.X0)*23 + 11)
-						ppb.Y = float32(int32(prev.Y2)*23 + 11)
+						ppa.X = float32(int32(it.CellX)*23 + 11)
+						ppa.Y = float32(int32(it.CellY)*23 + 11)
+						ppb.X = float32(int32(prev.CellX)*23 + 11)
+						ppb.Y = float32(int32(prev.CellY)*23 + 11)
 						if !s.s.MapTraceRayAt(ppa, ppb, nil, nil, 1) {
 							ud.Field535[ud.Field543_0] = netCode
 							ud.Field543_0++
@@ -455,30 +455,30 @@ func (s *serverAIPaths) Sub_50C320(obj *Object, node *AIVisitNode, start *types.
 		if dx < 0 {
 			if dy > 0 {
 				s.appendPoint(types.Pointf{
-					X: float32(float64(it.X0)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
-					Y: float32(float64(it.Y2)*23.0 + float64(aiPathReconstructionInset50C320)),
+					X: float32(float64(it.CellX)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
+					Y: float32(float64(it.CellY)*23.0 + float64(aiPathReconstructionInset50C320)),
 				})
 			} else if dy < 0 {
 				s.appendPoint(types.Pointf{
-					X: float32(float64(it.X0)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
-					Y: float32(float64(it.Y2)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
+					X: float32(float64(it.CellX)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
+					Y: float32(float64(it.CellY)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
 				})
 			} else {
 				s.appendPoint(types.Pointf{
-					X: float32(float64(it.X0)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
-					Y: float32(float64(it.Y2)*23.0 + 11.5),
+					X: float32(float64(it.CellX)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
+					Y: float32(float64(it.CellY)*23.0 + 11.5),
 				})
 			}
 		} else if dx == 0 {
 			if dy > 0 {
 				s.appendPoint(types.Pointf{
-					X: float32(float64(it.X0)*23.0 + 11.5),
-					Y: float32(float64(it.Y2)*23.0 + float64(aiPathReconstructionInset50C320)),
+					X: float32(float64(it.CellX)*23.0 + 11.5),
+					Y: float32(float64(it.CellY)*23.0 + float64(aiPathReconstructionInset50C320)),
 				})
 			} else if dy < 0 {
 				s.appendPoint(types.Pointf{
-					X: float32(float64(it.X0)*23.0 + 11.5),
-					Y: float32(float64(it.Y2)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
+					X: float32(float64(it.CellX)*23.0 + 11.5),
+					Y: float32(float64(it.CellY)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
 				})
 			} else if s.pointsCnt < len(s.points) {
 				// GAME.EXE increments the point index even when a special link
@@ -489,18 +489,18 @@ func (s *serverAIPaths) Sub_50C320(obj *Object, node *AIVisitNode, start *types.
 		} else {
 			if dy < 0 {
 				s.appendPoint(types.Pointf{
-					X: float32(float64(it.X0)*23.0 + float64(aiPathReconstructionInset50C320)),
-					Y: float32(float64(it.Y2)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
+					X: float32(float64(it.CellX)*23.0 + float64(aiPathReconstructionInset50C320)),
+					Y: float32(float64(it.CellY)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
 				})
 			} else if dy == 0 {
 				s.appendPoint(types.Pointf{
-					X: float32(float64(it.X0)*23.0 + float64(aiPathReconstructionInset50C320)),
-					Y: float32(float64(it.Y2)*23.0 + 11.5),
+					X: float32(float64(it.CellX)*23.0 + float64(aiPathReconstructionInset50C320)),
+					Y: float32(float64(it.CellY)*23.0 + 11.5),
 				})
 			} else {
 				s.appendPoint(types.Pointf{
-					X: float32(float64(it.X0)*23.0 + float64(aiPathReconstructionInset50C320)),
-					Y: float32(float64(it.Y2)*23.0 + float64(aiPathReconstructionInset50C320)),
+					X: float32(float64(it.CellX)*23.0 + float64(aiPathReconstructionInset50C320)),
+					Y: float32(float64(it.CellY)*23.0 + float64(aiPathReconstructionInset50C320)),
 				})
 			}
 		}
@@ -554,19 +554,19 @@ func (s *serverAIPaths) Sub50AFA0() {
 		switch {
 		case class.Has(object.ClassHole):
 			if cell := s.MapIndex(int(x), int(y)); cell != nil {
-				cell.Flags8 |= AIIndexHole
+				cell.Flags |= AIIndexHole
 			}
 		case class.Has(object.ClassTransporter):
 			if cell := s.MapIndex(int(x), int(y)); cell != nil {
-				cell.Flags8 |= AIIndexTransporter
+				cell.Flags |= AIIndexTransporter
 			}
 		case class.Has(object.ClassElevator):
 			if cell := s.MapIndex(int(x), int(y)); cell != nil {
-				cell.Flags8 |= AIIndexElevator
+				cell.Flags |= AIIndexElevator
 			}
 		case class.Has(object.ClassElevatorShaft):
 			if cell := s.MapIndex(int(x), int(y)); cell != nil {
-				cell.Flags8 |= AIIndexElevatorShaft
+				cell.Flags |= AIIndexElevatorShaft
 			}
 		case class.Has(object.ClassImmobile):
 			flags := it.Flags()
@@ -577,7 +577,7 @@ func (s *serverAIPaths) Sub50AFA0() {
 			for cy := minY; cy <= maxY; cy++ {
 				for cx := minX; cx <= maxX; cx++ {
 					cell := s.MapIndex(int(cx), int(cy))
-					for _, sample := range aiPathCellSamples50AFA0 {
+					for _, sample := range pathCellSampleOffsets_5C0278 {
 						point := types.Pointf{
 							X: float32(cx)*23 + sample.X,
 							Y: float32(cy)*23 + sample.Y,
@@ -585,9 +585,9 @@ func (s *serverAIPaths) Sub50AFA0() {
 						if !it.Sub547DB0(&point) {
 							continue
 						}
-						cell.Flags8 |= AIIndexOccupied
+						cell.Flags |= AIIndexOccupied
 						if !flags.Has(object.FlagShort) {
-							cell.Flags8 |= AIIndexOccupiedTall
+							cell.Flags |= AIIndexOccupiedTall
 						}
 						break
 					}
@@ -600,7 +600,7 @@ func (s *serverAIPaths) Sub50AFA0() {
 			x := aiPathGridCell50AFA0(wp.PosVec.X)
 			y := aiPathGridCell50AFA0(wp.PosVec.Y)
 			if cell := s.MapIndex(int(x), int(y)); cell != nil {
-				cell.Flags8 |= AIIndexWaypoint
+				cell.Flags |= AIIndexWaypoint
 			}
 		}
 	}
@@ -647,17 +647,17 @@ func aiPathTargetCell50AC20(value float32) uint16 {
 	return uint16(aiPathGridCell50AFA0(value))
 }
 
-func (s *serverAIPaths) Sub_50AC20(node *AIVisitNode, out *[2]uint16) int32 {
-	x := int32(node.X0)
-	y := int32(node.Y2)
+func (s *serverAIPaths) TraversalTargetCell_50AC20(node *AIVisitNode, out *[2]uint16) int32 {
+	x := int32(node.CellX)
+	y := int32(node.CellY)
 	p := s.MapIndex(int(x), int(y))
-	if (p.Flags8 & 0x3C) == 0 {
+	if (p.Flags & 0x3C) == 0 {
 		return 0
 	}
 	var pos types.Pointf
 	pos.X = float32(float64(x) * 23.0)
 	pos.Y = float32(float64(y) * 23.0)
-	if p.Flags8&AIIndexHole != 0 {
+	if p.Flags&AIIndexHole != 0 {
 		obj := s.s.Map.Sub517B70byClass(pos, object.ClassHole)
 		if obj == nil {
 			return 0
@@ -672,7 +672,7 @@ func (s *serverAIPaths) Sub_50AC20(node *AIVisitNode, out *[2]uint16) int32 {
 			return 1
 		}
 		return 0
-	} else if p.Flags8&AIIndexTransporter != 0 {
+	} else if p.Flags&AIIndexTransporter != 0 {
 		obj := s.s.Map.Sub517B70byClass(pos, object.ClassTransporter)
 		if obj == nil {
 			return 0
@@ -684,7 +684,7 @@ func (s *serverAIPaths) Sub_50AC20(node *AIVisitNode, out *[2]uint16) int32 {
 			return 1
 		}
 		return 0
-	} else if p.Flags8&AIIndexElevator != 0 {
+	} else if p.Flags&AIIndexElevator != 0 {
 		obj := s.s.Map.Sub517B70byClass(pos, object.ClassElevator)
 		if obj == nil {
 			return 0
@@ -696,7 +696,7 @@ func (s *serverAIPaths) Sub_50AC20(node *AIVisitNode, out *[2]uint16) int32 {
 			return 1
 		}
 		return 0
-	} else if p.Flags8&AIIndexElevatorShaft != 0 {
+	} else if p.Flags&AIIndexElevatorShaft != 0 {
 		obj := s.s.Map.Sub517B70byClass(pos, object.ClassElevatorShaft)
 		if obj == nil {
 			return 0

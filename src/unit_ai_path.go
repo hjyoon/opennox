@@ -16,315 +16,315 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func (s *Server) nox_xxx_pathFind_50BA00(far bool, obj *server.Object, a3 *types.Pointf, a4 *types.Pointf, fnc func(obj *server.Object, x, y int) bool, a6 int32) {
+func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *server.Object, origin *types.Pointf, targetPosition *types.Pointf, acceptCell func(creature *server.Object, x, y int) bool, maxDepth int32) {
 	var (
-		v30 *server.Object
-		v33 *server.AIVisitNode
-		v36 int32
-		v37 int32
-		v38 bool
-		v39 int32
-		v40 int32
-		v41 int32
-		v42 int32
-		v64 int32
-		v65 int32
-		v67 *server.AIVisitNode
-		v68 [2]uint16
-		v77 *server.AIVisitNode
+		movingObject         *server.Object
+		lastAccepted         *server.AIVisitNode
+		southWall            int32
+		otherDiagonalWall    int32
+		diagonalWallMatches  bool
+		westWall             int32
+		southWallForWestStep int32
+		eastWall             int32
+		northWall            int32
+		foundPassableCell    int32
+		foundAcceptedCell    int32
+		bestNode             *server.AIVisitNode
+		traversalDestination [2]uint16
+		nextFrontier         *server.AIVisitNode
 	)
-	v67 = nil
-	v64 = 0
-	v65 = 0
-	var cur int32
-	if far {
-		cur = 0
+	bestNode = nil
+	foundPassableCell = 0
+	foundAcceptedCell = 0
+	var bestDistanceSquared int32
+	if searchAwayFromTarget {
+		bestDistanceSquared = 0
 	} else {
-		cur = 999999
+		bestDistanceSquared = 999999
 	}
 	s.AI.Paths.PathStatus = 0
-	s.AI.Paths.MapIndexLast++
+	s.AI.Paths.VisitGeneration_81AE84++
 	s.AI.Paths.MaybeIndexObjects()
-	a2a := s.aiPathGridCell50BA00(a3)
-	s.nox_xxx_pathfind_preCheckWalls_50C8D0(obj, &a2a)
-	v63 := bool2int(!s.AI.Paths.Nox_xxx_pathfind_preCheckWalls2_50B8A0(obj, int(a2a.X), int(a2a.Y)))
-	v61 := false
-	if fnc != nil && !fnc(obj, int(a2a.X), int(a2a.Y)) {
-		v61 = true
+	startCell := s.aiPathGridCell50BA00(origin)
+	s.adjustPathStartFromWall_50C8D0(creature, &startCell)
+	startCellBlocked := bool2int(!s.AI.Paths.PathCellIsPassable_50B8A0(creature, int(startCell.X), int(startCell.Y)))
+	startCellRejected := false
+	if acceptCell != nil && !acceptCell(creature, int(startCell.X), int(startCell.Y)) {
+		startCellRejected = true
 	}
-	target := s.aiPathGridCell50BA00(a4)
-	x00 := target.X
-	y00 := target.Y
+	targetCell := s.aiPathGridCell50BA00(targetPosition)
+	targetX := targetCell.X
+	targetY := targetCell.Y
 	if !s.AI.Paths.Valid() {
 		s.AI.Paths.ResetPoints()
 		s.AI.Paths.PathStatus = 2
 		return
 	}
 	s.AI.Paths.ResetVisitNodes()
-	vn := s.AI.Paths.NewVisitNode()
-	vn.X0 = uint16(int16(a2a.X))
-	vn.Y2 = uint16(int16(a2a.Y))
-	x0 := vn.X0
-	y0 := vn.Y2
-	vn.Field4 = nil
-	vn.Field8 = nil
-	vn2 := vn
+	startNode := s.AI.Paths.NewVisitNode()
+	startNode.CellX = uint16(int16(startCell.X))
+	startNode.CellY = uint16(int16(startCell.Y))
+	startX := startNode.CellX
+	startY := startNode.CellY
+	startNode.Parent = nil
+	startNode.Next = nil
+	frontier := startNode
 
-	s.AI.Paths.MapIndex(int(x0), int(y0)).Index0 = s.AI.Paths.MapIndexLast
-	for v66 := int32(0); ; {
-		vn3 := vn2
-		vn2 = nil
-		v77 = nil
-		if vn3 == nil {
-			goto LABEL_40
+	s.AI.Paths.MapIndex(int(startX), int(startY)).VisitedGeneration = s.AI.Paths.VisitGeneration_81AE84
+	for depth := int32(0); ; {
+		currentNode := frontier
+		frontier = nil
+		nextFrontier = nil
+		if currentNode == nil {
+			goto trimFrontier
 		}
 		for {
-			x1 := int32(vn3.X0)
-			y1 := int32(vn3.Y2)
-			dd := (x1-x00)*(x1-x00) + (y1-y00)*(y1-y00)
-			if far {
-				if dd > cur {
-					v67 = vn3
-					cur = dd
+			currentX := int32(currentNode.CellX)
+			currentY := int32(currentNode.CellY)
+			distanceSquared := (currentX-targetX)*(currentX-targetX) + (currentY-targetY)*(currentY-targetY)
+			if searchAwayFromTarget {
+				if distanceSquared > bestDistanceSquared {
+					bestNode = currentNode
+					bestDistanceSquared = distanceSquared
 				}
 			} else {
-				if dd < cur {
-					v67 = vn3
-					cur = dd
+				if distanceSquared < bestDistanceSquared {
+					bestNode = currentNode
+					bestDistanceSquared = distanceSquared
 				}
-				if v63 == 0 && !v61 && x1 == x00 && y1 == y00 {
+				if startCellBlocked == 0 && !startCellRejected && currentX == targetX && currentY == targetY {
 					s.AI.Paths.PathStatus = 0
-					s.AI.Paths.Sub_50C320(obj, vn3, a4)
+					s.AI.Paths.ReconstructPath_50C320(creature, currentNode, targetPosition)
 					return
 				}
 			}
-			ioff := s.Rand.Logic.IntClamp(0, 7)
+			neighborRotation := s.Rand.Logic.IntClamp(0, 7)
 			for i := 0; i < 8; i++ {
-				ii := (i + ioff) % 8
-				pp := aiPathNeighborOffsets50BA00[ii]
-				x2 := pp.X + int32(vn3.X0)
-				y2 := pp.Y + int32(vn3.Y2)
-				ip := s.AI.Paths.MapIndex(int(x2), int(y2))
-				if ip == nil || ip.Index0 == s.AI.Paths.MapIndexLast {
+				directionIndex := (i + neighborRotation) % 8
+				neighborOffset := pathNeighborOffsets_5C02E8[directionIndex]
+				neighborX := neighborOffset.X + int32(currentNode.CellX)
+				neighborY := neighborOffset.Y + int32(currentNode.CellY)
+				neighborCell := s.AI.Paths.MapIndex(int(neighborX), int(neighborY))
+				if neighborCell == nil || neighborCell.VisitedGeneration == s.AI.Paths.VisitGeneration_81AE84 {
 					continue
 				}
-				ip.Index0 = s.AI.Paths.MapIndexLast
-				if x2 == x00 && y2 == y00 {
-					var v76a, v76b types.Pointf
-					v76a.X = float32(int32(vn3.X0)*23 + 11)
-					v76a.Y = float32(int32(vn3.Y2)*23 + 11)
-					v76b.X = a4.X
-					v76b.Y = a4.Y
-					if s.MapTraceObstacles(obj, v76a, v76b) {
-						if obj.ObjFlags&0x4000 != 0 {
-							if s.MapTraceRayAt(v76a, v76b, nil, nil, 5) {
-								v30 = obj
-								goto LABEL_32
+				neighborCell.VisitedGeneration = s.AI.Paths.VisitGeneration_81AE84
+				if neighborX == targetX && neighborY == targetY {
+					var currentCellCenter, exactTarget types.Pointf
+					currentCellCenter.X = float32(int32(currentNode.CellX)*23 + 11)
+					currentCellCenter.Y = float32(int32(currentNode.CellY)*23 + 11)
+					exactTarget.X = targetPosition.X
+					exactTarget.Y = targetPosition.Y
+					if s.MapTraceObstacles(creature, currentCellCenter, exactTarget) {
+						if creature.ObjFlags&0x4000 != 0 {
+							if s.MapTraceRayAt(currentCellCenter, exactTarget, nil, nil, 5) {
+								movingObject = creature
+								goto enqueueNeighbor
 							}
 						} else {
-							if s.MapTraceRayAt(v76a, v76b, nil, nil, 1) {
-								v30 = obj
-								goto LABEL_32
+							if s.MapTraceRayAt(currentCellCenter, exactTarget, nil, nil, 1) {
+								movingObject = creature
+								goto enqueueNeighbor
 							}
 						}
 					}
 				}
-				if ii < 4 {
-					v30 = obj
+				if directionIndex < 4 {
+					movingObject = creature
 				} else {
-					v60 := aiPathDoorDirectionMask50BA00(obj)
-					s.Doors.SetKeyHolder(obj)
-					switch ii {
+					doorMask := aiPathDoorDirectionMask50BA00(creature)
+					s.Doors.SetKeyHolder(creature)
+					switch directionIndex {
 					case 4:
-						v36 = int32(uint8(s.Sub_57B500(image.Pt(int(vn3.X0), int(vn3.Y2)+1), v60)))
-						if v36 != 1 && v36 != 6 && v36 != 10 && v36 != 9 && v36 != math.MaxUint8 {
+						southWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)+1), doorMask)))
+						if southWall != 1 && southWall != 6 && southWall != 10 && southWall != 9 && southWall != math.MaxUint8 {
 							continue
 						}
-						v37 = int32(uint8(s.Sub_57B500(image.Pt(int(vn3.X0)+1, int(vn3.Y2)), v60)))
-						if v37 == 1 || v37 == 4 || v37 == 7 {
+						otherDiagonalWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX)+1, int(currentNode.CellY)), doorMask)))
+						if otherDiagonalWall == 1 || otherDiagonalWall == 4 || otherDiagonalWall == 7 {
 							// nop
 						} else {
-							v38 = v37 == 8
-							if !v38 && v37 != math.MaxUint8 {
+							diagonalWallMatches = otherDiagonalWall == 8
+							if !diagonalWallMatches && otherDiagonalWall != math.MaxUint8 {
 								continue
 							}
 						}
 					case 5:
-						v39 = int32(uint8(s.Sub_57B500(image.Pt(int(vn3.X0)-1, int(vn3.Y2)), v60)))
-						if v39 != 1 && v39 != 6 && v39 != 10 && v39 != 9 && v39 != math.MaxUint8 {
+						westWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX)-1, int(currentNode.CellY)), doorMask)))
+						if westWall != 1 && westWall != 6 && westWall != 10 && westWall != 9 && westWall != math.MaxUint8 {
 							continue
 						}
-						v37 = int32(uint8(s.Sub_57B500(image.Pt(int(vn3.X0), int(vn3.Y2)-1), v60)))
-						if v37 == 1 || v37 == 4 || v37 == 7 {
+						otherDiagonalWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)-1), doorMask)))
+						if otherDiagonalWall == 1 || otherDiagonalWall == 4 || otherDiagonalWall == 7 {
 							// nop
 						} else {
-							v38 = v37 == 8
-							if !v38 && v37 != math.MaxUint8 {
+							diagonalWallMatches = otherDiagonalWall == 8
+							if !diagonalWallMatches && otherDiagonalWall != math.MaxUint8 {
 								continue
 							}
 						}
 					case 6:
-						v40 = int32(uint8(s.Sub_57B500(image.Pt(int(vn3.X0), int(vn3.Y2)+1), v60)))
-						if v40 != 0 && v40 != 5 && v40 != 9 && v40 != 8 && v40 != math.MaxUint8 {
+						southWallForWestStep = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)+1), doorMask)))
+						if southWallForWestStep != 0 && southWallForWestStep != 5 && southWallForWestStep != 9 && southWallForWestStep != 8 && southWallForWestStep != math.MaxUint8 {
 							continue
 						}
-						v37 = int32(uint8(s.Sub_57B500(image.Pt(int(vn3.X0)-1, int(vn3.Y2)), v60)))
-						if v37 == 0 || v37 == 3 || v37 == 10 {
+						otherDiagonalWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX)-1, int(currentNode.CellY)), doorMask)))
+						if otherDiagonalWall == 0 || otherDiagonalWall == 3 || otherDiagonalWall == 10 {
 							// nop
 						} else {
-							v38 = v37 == 7
-							if !v38 && v37 != math.MaxUint8 {
+							diagonalWallMatches = otherDiagonalWall == 7
+							if !diagonalWallMatches && otherDiagonalWall != math.MaxUint8 {
 								continue
 							}
 						}
 					case 7:
-						v41 = int32(uint8(s.Sub_57B500(image.Pt(int(vn3.X0)+1, int(vn3.Y2)), v60)))
-						if v41 != 0 && v41 != 5 && v41 != 9 && v41 != 8 && v41 != math.MaxUint8 {
+						eastWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX)+1, int(currentNode.CellY)), doorMask)))
+						if eastWall != 0 && eastWall != 5 && eastWall != 9 && eastWall != 8 && eastWall != math.MaxUint8 {
 							continue
 						}
-						v42 = int32(uint8(s.Sub_57B500(image.Pt(int(vn3.X0), int(vn3.Y2)-1), v60)))
-						if v42 != 0 && v42 != 3 && v42 != 10 && v42 != 7 && v42 != math.MaxUint8 {
+						northWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)-1), doorMask)))
+						if northWall != 0 && northWall != 3 && northWall != 10 && northWall != 7 && northWall != math.MaxUint8 {
 							continue
 						}
 					}
-					v30 = obj
-					if s.AI.Paths.CheckIndexFlags(obj, int(vn3.X0), int(pp.Y)+int(vn3.Y2)) || s.AI.Paths.CheckIndexFlags(obj, int(pp.X)+int(vn3.X0), int(vn3.Y2)) {
+					movingObject = creature
+					if s.AI.Paths.CellHasStaticObstacle_50B950(creature, int(currentNode.CellX), int(neighborOffset.Y)+int(currentNode.CellY)) || s.AI.Paths.CellHasStaticObstacle_50B950(creature, int(neighborOffset.X)+int(currentNode.CellX), int(currentNode.CellY)) {
 						continue
 					}
 				}
-				if s.sub_50B870(v30, int(x2), int(y2)) {
+				if s.pathWallBlocksCell_50B870(movingObject, int(neighborX), int(neighborY)) {
 					continue
 				}
-				// The two original callers push target equality as an extra cdecl
+				// The two original callers push targetCell equality as an extra cdecl
 				// argument, but GAME.EXE 0050C830 never reads it.
-				if sub_50C830(v30, x2, y2) == 0 {
+				if pathCellTerrainAllowed_50C830(movingObject, neighborX, neighborY) == 0 {
 					continue
 				}
-				if v63 != 0 {
-					v43 := s.AI.Paths.Nox_xxx_pathfind_preCheckWalls2_50B8A0(v30, int(x2), int(y2))
-					if v43 {
-						v64 = 1
-					} else if !s.AI.Paths.CheckIndexFlags(v30, int(vn3.X0), int(vn3.Y2)) && s.AI.Paths.CheckIndexFlags(v30, int(x2), int(y2)) { // TODO: why condition is asymmetric?
+				if startCellBlocked != 0 {
+					passable := s.AI.Paths.PathCellIsPassable_50B8A0(movingObject, int(neighborX), int(neighborY))
+					if passable {
+						foundPassableCell = 1
+					} else if !s.AI.Paths.CellHasStaticObstacle_50B950(movingObject, int(currentNode.CellX), int(currentNode.CellY)) && s.AI.Paths.CellHasStaticObstacle_50B950(movingObject, int(neighborX), int(neighborY)) { // TODO: why condition is asymmetric?
 						continue
 					}
 				} else {
-					v43 := s.AI.Paths.Nox_xxx_pathfind_preCheckWalls2_50B8A0(v30, int(x2), int(y2))
-					if !v43 {
+					passable := s.AI.Paths.PathCellIsPassable_50B8A0(movingObject, int(neighborX), int(neighborY))
+					if !passable {
 						continue
 					}
-					if fnc != nil {
-						v44 := fnc(v30, int(x2), int(y2))
-						if v61 {
-							if v44 {
-								v65 = 1
+					if acceptCell != nil {
+						accepted := acceptCell(movingObject, int(neighborX), int(neighborY))
+						if startCellRejected {
+							if accepted {
+								foundAcceptedCell = 1
 							}
-						} else if !v44 {
+						} else if !accepted {
 							continue
 						}
 					}
 				}
-			LABEL_32:
-				v31 := s.AI.Paths.NewVisitNode()
-				if v31 == nil {
+			enqueueNeighbor:
+				neighbor := s.AI.Paths.NewVisitNode()
+				if neighbor == nil {
 					if noxflags.HasEngine(noxflags.EngineShowAI) {
-						ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search storage\n", s.Frame(), v30, v30.NetCode)
+						ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search storage\n", s.Frame(), movingObject, movingObject.NetCode)
 					}
 					s.AI.Paths.PathStatus = 1
-					s.AI.Paths.Sub_50C320(v30, v67, nil)
+					s.AI.Paths.ReconstructPath_50C320(movingObject, bestNode, nil)
 					return
 				}
-				v31.X0 = uint16(int16(x2))
-				v31.Y2 = uint16(int16(y2))
-				v31.Field4 = vn3
-				v31.Field8 = v77
-				v77 = v31
+				neighbor.CellX = uint16(int16(neighborX))
+				neighbor.CellY = uint16(int16(neighborY))
+				neighbor.Parent = currentNode
+				neighbor.Next = nextFrontier
+				nextFrontier = neighbor
 			}
-			if s.AI.Paths.Sub_50AC20(vn3, &v68) != 0 {
-				vn3.Flags12 |= 2
-				v32 := s.AI.Paths.NewVisitNode()
-				if v32 == nil {
+			if s.AI.Paths.TraversalTargetCell_50AC20(currentNode, &traversalDestination) != 0 {
+				currentNode.TraversalFlags |= 2
+				linkedNode := s.AI.Paths.NewVisitNode()
+				if linkedNode == nil {
 					if noxflags.HasEngine(noxflags.EngineShowAI) {
-						ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search storage\n", s.Frame(), obj, obj.NetCode)
+						ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search storage\n", s.Frame(), creature, creature.NetCode)
 					}
 					s.AI.Paths.PathStatus = 1
-					s.AI.Paths.Sub_50C320(obj, v67, nil)
+					s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
 					return
 				}
-				v32.X0 = v68[0]
-				v32.Y2 = v68[1]
-				v32.Field4 = vn3
-				v32.Field8 = v77
-				v77 = v32
+				linkedNode.CellX = traversalDestination[0]
+				linkedNode.CellY = traversalDestination[1]
+				linkedNode.Parent = currentNode
+				linkedNode.Next = nextFrontier
+				nextFrontier = linkedNode
 			}
-			vn3 = vn3.Field8
-			if vn3 == nil {
+			currentNode = currentNode.Next
+			if currentNode == nil {
 				break
 			}
 		}
-		vn2 = v77
-	LABEL_40:
-		v33 = nil
-		if v64 != 0 {
-			v34 := vn2
-			if vn2 != nil {
+		frontier = nextFrontier
+	trimFrontier:
+		lastAccepted = nil
+		if foundPassableCell != 0 {
+			candidate := frontier
+			if frontier != nil {
 				for {
-					v35 := v34.Field8
-					if s.AI.Paths.Nox_xxx_pathfind_preCheckWalls2_50B8A0(obj, int(v34.X0), int(v34.Y2)) {
-						v33 = v34
-					} else if v33 != nil {
-						v33.Field8 = v34.Field8
+					nextCandidate := candidate.Next
+					if s.AI.Paths.PathCellIsPassable_50B8A0(creature, int(candidate.CellX), int(candidate.CellY)) {
+						lastAccepted = candidate
+					} else if lastAccepted != nil {
+						lastAccepted.Next = candidate.Next
 					} else {
-						vn2 = v34.Field8
+						frontier = candidate.Next
 					}
-					v34 = v35
-					if v35 == nil {
+					candidate = nextCandidate
+					if nextCandidate == nil {
 						break
 					}
 				}
-				v33 = nil
+				lastAccepted = nil
 			}
-			v63 = 0
-			v64 = 0
+			startCellBlocked = 0
+			foundPassableCell = 0
 		}
-		if v65 != 0 {
-			v45 := vn2
-			if vn2 != nil {
+		if foundAcceptedCell != 0 {
+			candidate := frontier
+			if frontier != nil {
 				for {
-					v46 := v45.Field8
-					if fnc(obj, int(v45.X0), int(v45.Y2)) {
-						v33 = v45
-					} else if v33 != nil {
-						v33.Field8 = v45.Field8
+					nextCandidate := candidate.Next
+					if acceptCell(creature, int(candidate.CellX), int(candidate.CellY)) {
+						lastAccepted = candidate
+					} else if lastAccepted != nil {
+						lastAccepted.Next = candidate.Next
 					} else {
-						vn2 = v45.Field8
+						frontier = candidate.Next
 					}
-					v45 = v46
-					if v46 == nil {
+					candidate = nextCandidate
+					if nextCandidate == nil {
 						break
 					}
 				}
 			}
-			v61 = false
-			v65 = 0
+			startCellRejected = false
+			foundAcceptedCell = 0
 		}
-		if vn2 == nil {
+		if frontier == nil {
 			break
 		}
-		if a6 != 0 && v66 >= a6 {
+		if maxDepth != 0 && depth >= maxDepth {
 			if noxflags.HasEngine(noxflags.EngineShowAI) {
-				ai.Log.Printf("%d: %s(#%d), buildPath: Reached search depth limit\n", s.Frame(), obj, obj.NetCode)
+				ai.Log.Printf("%d: %s(#%d), buildPath: Reached search depth limit\n", s.Frame(), creature, creature.NetCode)
 			}
 			s.AI.Paths.PathStatus = 2
-			s.AI.Paths.Sub_50C320(obj, v67, nil)
+			s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
 			return
 		}
-		v66++
+		depth++
 	}
 	if noxflags.HasEngine(noxflags.EngineShowAI) {
-		ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search space\n", s.Frame(), obj, obj.NetCode)
+		ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search space\n", s.Frame(), creature, creature.NetCode)
 	}
 	s.AI.Paths.PathStatus = 2
-	s.AI.Paths.Sub_50C320(obj, v67, nil)
+	s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
 }
 
 // aiPathGridCell50BA00 preserves the two FLD/FMUL/FSTP/00419A70 sequences at
@@ -343,10 +343,10 @@ func aiPathDoorDirectionMask50BA00(obj *server.Object) byte {
 	return byte((^(uint32(obj.ObjFlags) >> 8) & 0xD8) | 0x98)
 }
 
-// aiPathNeighborOffsets50BA00 is the eight signed dword pairs stored at
+// pathNeighborOffsets_5C02E8 is the eight signed dword pairs stored at
 // GAME.EXE 005C02E8. A typed table preserves the original cardinal-first
 // order without treating a PE32 data address as native process memory.
-var aiPathNeighborOffsets50BA00 = [...]ntype.Point32{
+var pathNeighborOffsets_5C02E8 = [...]ntype.Point32{
 	{X: 1, Y: 0},
 	{X: 0, Y: -1},
 	{X: -1, Y: 0},
@@ -366,73 +366,73 @@ func (s *Server) aiPathGridCell50CB20(pos *types.Pointf) ntype.Point32 {
 	return ntype.Point32{X: int32(x), Y: int32(y)}
 }
 
-// aiWaypointNeighborOffsets50CB20 is the four signed dword pairs stored at
+// waypointNeighborOffsets_5C0328 is the four signed dword pairs stored at
 // GAME.EXE 005C0328. Keeping them typed avoids walking a PE32 data address on
 // native 64-bit hosts while preserving the original right/up/left/down order.
-var aiWaypointNeighborOffsets50CB20 = [...]ntype.Point32{
+var waypointNeighborOffsets_5C0328 = [...]ntype.Point32{
 	{X: 1, Y: 0},
 	{X: 0, Y: -1},
 	{X: -1, Y: 0},
 	{X: 0, Y: 1},
 }
 
-func (s *Server) Sub_50CB20(a1 *server.Object, a2 *types.Pointf) *server.Waypoint {
-	s.AI.Paths.MapIndexLast++
-	a2a := s.aiPathGridCell50CB20(a2)
-	s.nox_xxx_pathfind_preCheckWalls_50C8D0(a1, &a2a)
+func (s *Server) FindReachableWaypoint_50CB20(creature *server.Object, origin *types.Pointf) *server.Waypoint {
+	s.AI.Paths.VisitGeneration_81AE84++
+	startCell := s.aiPathGridCell50CB20(origin)
+	s.adjustPathStartFromWall_50C8D0(creature, &startCell)
 	s.AI.Paths.ResetVisitNodes()
-	v4 := s.AI.Paths.NewVisitNode()
-	v4.X0 = uint16(int16(a2a.X))
-	v4.Y2 = uint16(int16(a2a.Y))
-	v4.Field4 = nil
-	v4.Field8 = nil
-	s.AI.Paths.MapIndex(int(v4.X0), int(v4.Y2)).Index0 = s.AI.Paths.MapIndexLast
+	frontier := s.AI.Paths.NewVisitNode()
+	frontier.CellX = uint16(int16(startCell.X))
+	frontier.CellY = uint16(int16(startCell.Y))
+	frontier.Parent = nil
+	frontier.Next = nil
+	s.AI.Paths.MapIndex(int(frontier.CellX), int(frontier.CellY)).VisitedGeneration = s.AI.Paths.VisitGeneration_81AE84
 	for {
-		var v19 *server.AIVisitNode
-		if v4 == nil {
+		var nextFrontier *server.AIVisitNode
+		if frontier == nil {
 			break
 		}
-		for v6 := v4; v6 != nil; v6 = v6.Field8 {
-			v7 := int32(v6.X0)
-			v8 := int32(v6.Y2)
-			if int32(s.AI.Paths.MapIndex(int(v7), int(v8)).Flags8)&0x40 != 0 && !s.sub_50B870(a1, int(v7), int(v8)) {
-				var v18 types.Pointf
-				v18.X = float32(float64(v7*23 + 11))
-				v18.Y = float32(float64(v8*23 + 11))
-				return s.Sub_518460(v18, 0x80, true)
+		for currentNode := frontier; currentNode != nil; currentNode = currentNode.Next {
+			currentX := int32(currentNode.CellX)
+			currentY := int32(currentNode.CellY)
+			if int32(s.AI.Paths.MapIndex(int(currentX), int(currentY)).Flags)&0x40 != 0 && !s.pathWallBlocksCell_50B870(creature, int(currentX), int(currentY)) {
+				var cellCenter types.Pointf
+				cellCenter.X = float32(float64(currentX*23 + 11))
+				cellCenter.Y = float32(float64(currentY*23 + 11))
+				return s.Sub_518460(cellCenter, 0x80, true)
 			}
-			for _, off := range aiWaypointNeighborOffsets50CB20 {
-				x2 := int32(v6.X0) + off.X
-				y2 := int32(v6.Y2) + off.Y
-				if p := s.AI.Paths.MapIndex(int(x2), int(y2)); p != nil && p.Index0 != s.AI.Paths.MapIndexLast {
-					p.Index0 = s.AI.Paths.MapIndexLast
-					if !s.sub_50B870(a1, int(x2), int(y2)) {
-						if sub_50C830(a1, x2, y2) != 0 {
-							v12 := s.AI.Paths.NewVisitNode()
-							if v12 != nil {
-								v12.X0 = uint16(int16(x2))
-								v12.Y2 = uint16(int16(y2))
-								v12.Field4 = v6
-								v12.Field8 = v19
-								v19 = v12
+			for _, off := range waypointNeighborOffsets_5C0328 {
+				neighborX := int32(currentNode.CellX) + off.X
+				neighborY := int32(currentNode.CellY) + off.Y
+				if p := s.AI.Paths.MapIndex(int(neighborX), int(neighborY)); p != nil && p.VisitedGeneration != s.AI.Paths.VisitGeneration_81AE84 {
+					p.VisitedGeneration = s.AI.Paths.VisitGeneration_81AE84
+					if !s.pathWallBlocksCell_50B870(creature, int(neighborX), int(neighborY)) {
+						if pathCellTerrainAllowed_50C830(creature, neighborX, neighborY) != 0 {
+							neighbor := s.AI.Paths.NewVisitNode()
+							if neighbor != nil {
+								neighbor.CellX = uint16(int16(neighborX))
+								neighbor.CellY = uint16(int16(neighborY))
+								neighbor.Parent = currentNode
+								neighbor.Next = nextFrontier
+								nextFrontier = neighbor
 							}
 						}
 					}
 				}
 			}
 		}
-		v4 = v19
-		if v19 == nil {
+		frontier = nextFrontier
+		if nextFrontier == nil {
 			break
 		}
 	}
 	return nil
 }
 
-func (s *Server) sub_50B870(a1 *server.Object, x, y int) bool {
-	return s.sub_57B630(a1, x, y) != -1
+func (s *Server) pathWallBlocksCell_50B870(creature *server.Object, x, y int) bool {
+	return s.pathBlockingWallDirection_57B630(creature, x, y) != -1
 }
-func (s *Server) sub_57B630(obj *server.Object, x, y int) int8 {
+func (s *Server) pathBlockingWallDirection_57B630(creature *server.Object, x, y int) int8 {
 	if x < 0 || x >= 256 || y < 0 || y >= 256 {
 		return -1
 	}
@@ -444,53 +444,53 @@ func (s *Server) sub_57B630(obj *server.Object, x, y int) int8 {
 		door := asObject(wl.Data).SObj()
 		if door != nil {
 			ud := door.UpdateData
-			v7 := *(*uint32)(unsafe.Add(ud, 12))
-			if v7 == *(*uint32)(unsafe.Add(ud, 4)) {
-				v8x := memmap.Int32(0x587000, uintptr(v7)*8+196184)
-				v8y := memmap.Int32(0x587000, uintptr(v7)*8+196188)
-				if v8x > 0 {
-					if v8y > 0 {
+			currentDirection := *(*uint32)(unsafe.Add(ud, 12))
+			if currentDirection == *(*uint32)(unsafe.Add(ud, 4)) {
+				doorDeltaX := memmap.Int32(0x587000, uintptr(currentDirection)*8+196184)
+				doorDeltaY := memmap.Int32(0x587000, uintptr(currentDirection)*8+196188)
+				if doorDeltaX > 0 {
+					if doorDeltaY > 0 {
 						if door.ObjOwner != nil {
 							if s.Rand.Logic.IntClamp(0, 100) >= 50 {
 								return 1
 							}
 						} else {
-							if int32(*(*uint8)(unsafe.Add(ud, 1))) != 0 && s.DoorCheckKey(obj, door) == nil {
+							if int32(*(*uint8)(unsafe.Add(ud, 1))) != 0 && s.DoorCheckKey(creature, door) == nil {
 								return 1
 							}
 						}
 						return -1
-					} else if v8y < 0 {
+					} else if doorDeltaY < 0 {
 						if door.ObjOwner != nil {
 							if s.Rand.Logic.IntClamp(0, 100) >= 50 {
 								return 0
 							}
 						} else {
-							if int32(*(*uint8)(unsafe.Add(ud, 1))) != 0 && s.DoorCheckKey(obj, door) == nil {
+							if int32(*(*uint8)(unsafe.Add(ud, 1))) != 0 && s.DoorCheckKey(creature, door) == nil {
 								return 0
 							}
 						}
 						return -1
 					}
-				} else if v8x < 0 {
-					if v8y < 0 {
+				} else if doorDeltaX < 0 {
+					if doorDeltaY < 0 {
 						if door.ObjOwner != nil {
 							if s.Rand.Logic.IntClamp(0, 100) >= 50 {
 								return 1
 							}
 						} else {
-							if int32(*(*uint8)(unsafe.Add(ud, 1))) != 0 && s.DoorCheckKey(obj, door) == nil {
+							if int32(*(*uint8)(unsafe.Add(ud, 1))) != 0 && s.DoorCheckKey(creature, door) == nil {
 								return 1
 							}
 						}
 						return -1
-					} else if v8y > 0 {
+					} else if doorDeltaY > 0 {
 						if door.ObjOwner != nil {
 							if s.Rand.Logic.IntClamp(0, 100) >= 50 {
 								return 0
 							}
 						} else {
-							if int32(*(*uint8)(unsafe.Add(ud, 1))) != 0 && s.DoorCheckKey(obj, door) == nil {
+							if int32(*(*uint8)(unsafe.Add(ud, 1))) != 0 && s.DoorCheckKey(creature, door) == nil {
 								return 0
 							}
 						}
@@ -499,7 +499,7 @@ func (s *Server) sub_57B630(obj *server.Object, x, y int) int8 {
 				}
 			}
 		}
-	} else if (obj.ObjFlags&0x4000) == 0 || !wl.Flags4.Has(wall.FlagWindow) {
+	} else if (creature.ObjFlags&0x4000) == 0 || !wl.Flags4.Has(wall.FlagWindow) {
 		if !wl.Flags4.Has(wall.FlagSecret) {
 			return int8(wl.Dir0)
 		}
@@ -510,8 +510,8 @@ func (s *Server) sub_57B630(obj *server.Object, x, y int) int8 {
 	}
 	return -1
 }
-func (s *Server) nox_xxx_pathfind_preCheckWalls_50C8D0(obj *server.Object, gpos *ntype.Point32) {
-	if s.sub_50B870(obj, int(gpos.X), int(gpos.Y)) {
+func (s *Server) adjustPathStartFromWall_50C8D0(obj *server.Object, gpos *ntype.Point32) {
+	if s.pathWallBlocksCell_50B870(obj, int(gpos.X), int(gpos.Y)) {
 		aiPathPreCheckWallStep50C8D0(obj, gpos)
 	}
 }
@@ -545,14 +545,14 @@ func aiPathPreCheckWallStep50C8D0(obj *server.Object, gpos *ntype.Point32) {
 	}
 }
 
-func sub_50C830(a1 *server.Object, x, y int32) int32 {
-	if a1.ObjFlags&0x4000 != 0 || sub_534020(a1) != 0 {
+func pathCellTerrainAllowed_50C830(creature *server.Object, x, y int32) int32 {
+	if creature.ObjFlags&0x4000 != 0 || sub_534020(creature) != 0 {
 		return 1
 	}
 	return aiPathTileProbe50C830(x, y, legacy.Nox_xxx_tileNFromPoint_411160)
 }
 
-var aiPathTileProbes50C830 = [...]types.Pointf{
+var pathTerrainProbeOffsets_5C02C8 = [...]types.Pointf{
 	{X: 11.5, Y: 0},
 	{X: 23, Y: 11.5},
 	{X: 0, Y: 11.5},
@@ -565,7 +565,7 @@ var aiPathTileProbes50C830 = [...]types.Pointf{
 func aiPathTileProbe50C830(x, y int32, tileAt func(types.Pointf) int) int32 {
 	sx := float32(x * 23)
 	sy := float32(y * 23)
-	for _, off := range aiPathTileProbes50C830 {
+	for _, off := range pathTerrainProbeOffsets_5C02C8 {
 		p := types.Pointf{X: sx + off.X, Y: sy + off.Y}
 		if tileAt(p) == 6 {
 			return 0
@@ -574,24 +574,24 @@ func aiPathTileProbe50C830(x, y int32, tileAt func(types.Pointf) int) int32 {
 	return 1
 }
 
-func (s *Server) nox_xxx_genPathToPoint_50B9A0(path []types.Pointf, u *server.Object, a4 *types.Pointf) int {
-	u.UpdateDataMonster().Field543_0 = 0
-	s.nox_xxx_pathFind_50BA00(false, u, &u.PosVec, a4, nil, 0)
+func (s *Server) buildPathToPoint_50B9A0(path []types.Pointf, creature *server.Object, destination *types.Pointf) int {
+	creature.UpdateDataMonster().Field543_0 = 0
+	s.searchCreaturePath_50BA00(false, creature, &creature.PosVec, destination, nil, 0)
 	return s.AI.Paths.MaybeAppendWorkPath(path)
 }
 
-func (s *Server) Nox_xxx_generateRetreatPath_50CA00(path []types.Pointf, u *server.Object, a4 *types.Pointf) int {
-	u.UpdateDataMonster().Field543_0 = 0
-	s.nox_xxx_pathFind_50BA00(true, u, &u.PosVec, a4, s.AI.Paths.HasNoEnemiesAround, 6)
+func (s *Server) BuildRetreatPath_50CA00(path []types.Pointf, creature *server.Object, avoidPoint *types.Pointf) int {
+	creature.UpdateDataMonster().Field543_0 = 0
+	s.searchCreaturePath_50BA00(true, creature, &creature.PosVec, avoidPoint, s.AI.Paths.HasNoEnemiesAround, 6)
 	return s.AI.Paths.MaybeAppendWorkPath(path)
 }
 
-func (s *Server) Nox_xxx_creatureSetDetailedPath_50D220(obj *server.Object, a2 *types.Pointf) {
-	ud := obj.UpdateDataMonster()
+func (s *Server) SetDetailedCreaturePath_50D220(creature *server.Object, destination *types.Pointf) {
+	ud := creature.UpdateDataMonster()
 	ud.Field67 = 0
 	if (s.Frame() - ud.Field70) >= 10 {
-		ud.Field68 = *a2
-		ud.Field2 = uint32(s.nox_xxx_genPathToPoint_50B9A0(ud.Path[:], obj, a2))
+		ud.Field68 = *destination
+		ud.Field2 = uint32(s.buildPathToPoint_50B9A0(ud.Path[:], creature, destination))
 		*(*uint8)(unsafe.Add(unsafe.Pointer(ud), 284)) = uint8(int8(s.AI.Paths.PathFindStatus()))
 		ud.Field70 = s.Frame()
 	} else {
@@ -600,10 +600,10 @@ func (s *Server) Nox_xxx_creatureSetDetailedPath_50D220(obj *server.Object, a2 *
 	}
 }
 
-func (s *Server) Sub_50B810(obj *server.Object, pos *types.Pointf) bool {
+func (s *Server) PathPositionWalkable_50B810(obj *server.Object, pos *types.Pointf) bool {
 	x, y := s.AI.Paths.GridCell50B810(pos)
-	if s.sub_50B870(obj, x, y) {
+	if s.pathWallBlocksCell_50B870(obj, x, y) {
 		return false
 	}
-	return s.AI.Paths.Nox_xxx_pathfind_preCheckWalls2_50B8A0(obj, x, y)
+	return s.AI.Paths.PathCellIsPassable_50B8A0(obj, x, y)
 }

@@ -21,7 +21,7 @@ func monsterInterestingSoundRuntime5466F0() monsterInterestingSoundOriginalRunti
 			return Nox_xxx_tileNFromPoint_411160(*point)
 		},
 		Path: func(unit *server.Object, point *types.Pointf) bool {
-			return GetServer().Sub_50B810(unit, point)
+			return GetServer().PathPositionWalkable_50B810(unit, point)
 		},
 		Trace: func(from, to types.Pointf) bool {
 			return GetServer().S().MapTraceRayAt(from, to, nil, nil, 9)

@@ -29,14 +29,14 @@ func TestAIPathIndexObjectBoundaryOverlap(t *testing.T) {
 	}
 	for _, edge := range edges {
 		t.Run(edge.name, func(t *testing.T) {
-			paths := &serverAIPaths{mapIndexGen: 73}
+			paths := &serverAIPaths{obstacleGeneration_81AE88: 73}
 			obj := aiPathBoundsCircleTest(object.ClassObstacle, 0, edge.x, edge.y, 35)
 			paths.IndexObject(obj)
 			cell := paths.MapIndex(int(edge.x), int(edge.y))
-			if cell.IndexGen4 != 73 || cell.Flags8 != AIIndexObject|AIIndexObjectTall {
-				t.Fatalf("in-bounds overlap lost: generation=%d flags=%#x", cell.IndexGen4, cell.Flags8)
+			if cell.ObstacleGeneration != 73 || cell.Flags != AIIndexObject|AIIndexObjectTall {
+				t.Fatalf("in-bounds overlap lost: generation=%d flags=%#x", cell.ObstacleGeneration, cell.Flags)
 			}
-			if got := paths.MapIndex(128, 128).Flags8; got != 0 {
+			if got := paths.MapIndex(128, 128).Flags; got != 0 {
 				t.Fatalf("unrelated cell changed: %#x", got)
 			}
 		})
@@ -57,12 +57,12 @@ func TestAIPathIndexObjectTransitionClassBounds(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			paths := &serverAIPaths{mapIndexGen: 91}
+			paths := &serverAIPaths{obstacleGeneration_81AE88: 91}
 			obj := aiPathBoundsCircleTest(test.class, test.flags, aiMapIndexSize-1, 25, 35)
 			paths.IndexObject(obj)
 			cell := paths.MapIndex(aiMapIndexSize-1, 25)
-			if cell.IndexGen4 != 91 || cell.Flags8 != test.want {
-				t.Fatalf("class/flags admission changed: generation=%d flags=%#x want=%#x", cell.IndexGen4, cell.Flags8, test.want)
+			if cell.ObstacleGeneration != 91 || cell.Flags != test.want {
+				t.Fatalf("class/flags admission changed: generation=%d flags=%#x want=%#x", cell.ObstacleGeneration, cell.Flags, test.want)
 			}
 		})
 	}
@@ -76,7 +76,7 @@ func TestAIPathDangerousBoundsRestore(t *testing.T) {
 		{"expanded-edge", aiMapIndexSize - 1, 25}, {"empty-intersection", aiMapIndexSize + 4, 25},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			paths := &serverAIPaths{mapIndexGen: 37}
+			paths := &serverAIPaths{obstacleGeneration_81AE88: 37}
 			obj := aiPathBoundsCircleTest(object.ClassObstacle|object.ClassDangerous, object.FlagMarked, test.x, test.y, 2.25)
 			obj.ZSize1, obj.ZSize2 = math.Float32frombits(0x41234567), math.Float32frombits(0x42345678)
 			obj.ObjNext = new(Object)
@@ -89,7 +89,7 @@ func TestAIPathDangerousBoundsRestore(t *testing.T) {
 				t.Fatal("dangerous geometry or full native object link was not restored")
 			}
 			if test.x < aiMapIndexSize {
-				if got := paths.MapIndex(int(test.x), int(test.y)); got.IndexGen4 != 37 || got.Flags8&AIIndexObject == 0 {
+				if got := paths.MapIndex(int(test.x), int(test.y)); got.ObstacleGeneration != 37 || got.Flags&AIIndexObject == 0 {
 					t.Fatal("expanded in-bounds overlap disappeared")
 				}
 			} else {
@@ -118,13 +118,13 @@ func TestAIPathRebuildTransitionBoundaryObjects(t *testing.T) {
 	srv.Objs.List = outside
 	runtime.GC()
 	paths.Sub50AFA0()
-	if paths.MapIndex(0, 25).Flags8 != AIIndexOccupied|AIIndexOccupiedTall {
+	if paths.MapIndex(0, 25).Flags != AIIndexOccupied|AIIndexOccupiedTall {
 		t.Fatal("immobile in-bounds overlap was dropped")
 	}
-	if paths.MapIndex(aiMapIndexSize-1, 25).Flags8 != AIIndexOccupied|AIIndexOccupiedTall|AIIndexObject|AIIndexObjectTall {
+	if paths.MapIndex(aiMapIndexSize-1, 25).Flags != AIIndexOccupied|AIIndexOccupiedTall|AIIndexObject|AIIndexObjectTall {
 		t.Fatal("combined dynamic/static obstacle overlap was dropped")
 	}
-	if paths.MapIndex(40, 40).Flags8 != AIIndexObject|AIIndexObjectTall || outside.ObjNext != immobile || immobile.ObjNext != combined || combined.ObjNext != inside {
+	if paths.MapIndex(40, 40).Flags != AIIndexObject|AIIndexObjectTall || outside.ObjNext != immobile || immobile.ObjNext != combined || combined.ObjNext != inside {
 		t.Fatal("rebuild did not continue through the full native object list")
 	}
 	// A second map rebuild must clear old border cells and index the new
@@ -132,7 +132,7 @@ func TestAIPathRebuildTransitionBoundaryObjects(t *testing.T) {
 	immobile.PosVec, immobile.NewPos = types.Ptf(70*23+11.5, 70*23+11.5), types.Ptf(70*23+11.5, 70*23+11.5)
 	immobile.Nox_xxx_objectUnkUpdateCoords_4E7290()
 	paths.Sub50AFA0()
-	if paths.MapIndex(0, 25).Flags8 != 0 || paths.MapIndex(70, 70).Flags8 != AIIndexOccupied|AIIndexOccupiedTall {
+	if paths.MapIndex(0, 25).Flags != 0 || paths.MapIndex(70, 70).Flags != AIIndexOccupied|AIIndexOccupiedTall {
 		t.Fatal("map rebuild retained stale border occupancy or lost moved occupancy")
 	}
 	runtime.KeepAlive(outside)
@@ -156,10 +156,10 @@ func TestAIPathRebuildOutsideSpecialMarkers(t *testing.T) {
 			invalid.ObjNext = valid
 			srv.Objs.List = invalid
 			paths.Sub50AFA0()
-			if got := paths.MapIndex(1, 2).Flags8; got != test.want {
+			if got := paths.MapIndex(1, 2).Flags; got != test.want {
 				t.Fatalf("valid marker/priority changed after invalid marker: got=%#x want=%#x", got, test.want)
 			}
-			if got := paths.MapIndex(0, 1).Flags8; got != 0 {
+			if got := paths.MapIndex(0, 1).Flags; got != 0 {
 				t.Fatalf("invalid marker was clamped onto border: %#x", got)
 			}
 		})
@@ -177,7 +177,7 @@ func TestAIPathRebuildOutsideWaypoints(t *testing.T) {
 	negative.WpNext, far.WpNext, invalid.WpNext, valid.WpNext = far, invalid, valid, unflagged
 	srv.WPs.List = negative
 	paths.Sub50AFA0()
-	if paths.MapIndex(1, 2).Flags8 != AIIndexWaypoint || paths.MapIndex(0, 1).Flags8 != 0 || paths.MapIndex(3, 4).Flags8 != 0 {
+	if paths.MapIndex(1, 2).Flags != AIIndexWaypoint || paths.MapIndex(0, 1).Flags != 0 || paths.MapIndex(3, 4).Flags != 0 {
 		t.Fatal("waypoint bounds, visitation or flag filtering changed")
 	}
 }

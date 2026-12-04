@@ -236,9 +236,9 @@ func TestAIPathElevatorLinksStayNativeWidth(t *testing.T) {
 			s.Map.AddObjectToIndex(unit)
 
 			paths := serverAIPaths{s: s}
-			paths.MapIndex(x, y).Flags8 = tc.flag
+			paths.MapIndex(x, y).Flags = tc.flag
 			var out [2]uint16
-			if got := paths.Sub_50AC20(&AIVisitNode{X0: x, Y2: y}, &out); got != 1 {
+			if got := paths.TraversalTargetCell_50AC20(&AIVisitNode{CellX: x, CellY: y}, &out); got != 1 {
 				t.Fatalf("path link result = %d, want 1", got)
 			}
 			if want := [2]uint16{10, 20}; out != want {

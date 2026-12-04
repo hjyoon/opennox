@@ -346,7 +346,7 @@ func TestNoxWorldSelectedServerPreservesLegacyRecordOn64Bit(t *testing.T) {
 	if noxWorldSelected == nil {
 		t.Fatal("selected record is nil")
 	}
-	if got, want := legacy.Get_dword_5d4594_814624(), unsafe.Pointer(noxWorldSelected); got != want {
+	if got, want := legacy.GetSelectedLobbyServer_69B3B4(), unsafe.Pointer(noxWorldSelected); got != want {
 		t.Fatalf("legacy record pointer = %p, want %p", got, want)
 	}
 	if got, want := legacy.Nox_client_getServerAddr_43B300(), netip.MustParseAddr("192.0.2.44"); got != want {

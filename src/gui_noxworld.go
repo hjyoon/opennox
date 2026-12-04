@@ -215,7 +215,7 @@ func noxWorldServerProtocolVersion(srv discover.Server) NoxVersion {
 }
 
 func noxWorldClearSelectedServer() {
-	legacy.Set_dword_5d4594_814624(nil)
+	legacy.SetSelectedLobbyServer_69B3B4(nil)
 	legacy.Set_dword_5d4594_815056(0)
 	*memmap.PtrUint32(0x5D4594, 814604) = 0
 	if noxWorldSelectedFree != nil {
@@ -258,7 +258,7 @@ func noxWorldSetSelectedServer(srv discover.Server) error {
 
 	noxWorldSelected = rec
 	noxWorldSelectedFree = freeRec
-	legacy.Set_dword_5d4594_814624(unsafe.Pointer(rec))
+	legacy.SetSelectedLobbyServer_69B3B4(unsafe.Pointer(rec))
 	legacy.Set_dword_5d4594_815056(1)
 	*memmap.PtrUint32(0x5D4594, 814604) = uint32(endpoint.Port())
 	clientSetServerHost(endpoint.Addr().String())
@@ -996,7 +996,7 @@ func noxGameShowGameSelNative() int {
 	}
 
 	legacy.Set_dword_5d4594_815044(0)
-	legacy.Sub_43AF90(0)
+	legacy.SetClientJoinState_43AF90(0)
 	if winNoxWorld != nil && !winNoxWorld.GetFlags().Has(gui.StatusDestroyed) {
 		winNoxWorld.ShowModal()
 		if st := noxWorldNative; st == nil || st.anim == nil {
@@ -1190,7 +1190,7 @@ func closeNoxWorldToPreviousMenu() {
 	}
 	closeNoxWorldNativeState()
 	legacy.Set_dword_5d4594_815044(0)
-	legacy.Sub_43AF90(0)
+	legacy.SetClientJoinState_43AF90(0)
 	if winNoxWorld != nil {
 		winNoxWorld.Destroy()
 		winNoxWorld = nil
@@ -1232,19 +1232,19 @@ func closeNoxWorldToPreviousMenu() {
 
 type LobbyServerInfo struct {
 	discover.Server
-	Status     byte
-	Flags      uint16 // TODO: should be the same as GameFlags
-	Level      uint16
-	Field_11_0 int16
-	Field_11_2 int16
-	Version    uint32
-	Field_25_1 byte
-	Field_25_2 byte
-	Field_26_1 uint16
-	Field_26_3 uint16
-	Field_33_3 [20]byte
-	Field_38_3 uint32
-	Field_39_3 uint32
+	Status             byte
+	Flags              uint16 // TODO: should be the same as GameFlags
+	Level              uint16
+	MapX               int16
+	MapY               int16
+	Version            uint32
+	Field_25_1         byte
+	ResolutionAndFlags byte
+	RestrictedPingMin  uint16
+	RestrictedPingMax  uint16
+	AllowedSpellMask   [20]byte
+	AllowedWeaponMask  uint32
+	AllowedArmorMask   uint32
 }
 
 func (s *LobbyServerInfo) String() string {
@@ -1274,21 +1274,21 @@ func onLobbyServerPacket(log *slog.Logger, addr string, port int, name string, p
 			Players:    int(packet[3]),
 			MaxPlayers: int(packet[4]),
 			Field_25_1: packet[5] | (packet[6] << 4),
-			Field_38_3: binary.LittleEndian.Uint32(packet[7:]) & 0xffffff,
+			AllowedWeaponMask: binary.LittleEndian.Uint32(packet[7:]) & 0xffffff,
 			Map:        string(packet[10 : 10+mi]),
-			Field_25_2: packet[19],
+			ResolutionAndFlags: packet[19],
 			Status:     packet[20] | packet[21],
 			Field_12:   binary.LittleEndian.Uint32(packet[24:]),
 			GetFlags:      binary.LittleEndian.Uint16(packet[28:]),
-			Field_39_3: binary.LittleEndian.Uint32(packet[32:]),
-			Field_26_1: binary.LittleEndian.Uint16(packet[36:]),
-			Field_26_3: binary.LittleEndian.Uint16(packet[38:]),
-			Field_11_0: int16(binary.LittleEndian.Uint16(packet[40:])),
-			Field_11_2: int16(binary.LittleEndian.Uint16(packet[42:])),
+			AllowedArmorMask: binary.LittleEndian.Uint32(packet[32:]),
+			RestrictedPingMin: binary.LittleEndian.Uint16(packet[36:]),
+			RestrictedPingMax: binary.LittleEndian.Uint16(packet[38:]),
+			MapX: int16(binary.LittleEndian.Uint16(packet[40:])),
+			MapY: int16(binary.LittleEndian.Uint16(packet[42:])),
 			Ping:       time.Duration(platformTicks()-ticks) * time.Millisecond,
 			Level:      binary.LittleEndian.Uint16(packet[68:]),
 		}
-		copy(info.Field_33_3[:], packet[48:48+20])
+		copy(info.AllowedSpellMask[:], packet[48:48+20])
 		return onLobbyServer(info)
 	*/
 }
@@ -1303,7 +1303,7 @@ func nox_client_refreshServerList_4378B0() {
 	dword_5d4594_815060 = 0
 	legacy.Sub_4379C0()
 	legacy.Get_dword_5d4594_815004().Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	legacy.Sub_49FFA0(1)
+	legacy.ClearLobbyServerList_49FFA0(1)
 	legacy.Set_nox_wol_server_result_cnt_815088(0)
 
 	ctx := context.Background()
@@ -1311,7 +1311,7 @@ func nox_client_refreshServerList_4378B0() {
 	noxServer.NetStr.Responded = false
 	go discoverAndPingServers(ctx, noxClient.Log)
 	legacy.Set_dword_5d4594_815104(0)
-	legacy.Set_qword_5d4594_815068(
+	legacy.SetLobbyRefreshDeadline_69B570(
 		// next auto-refresh
 		*memmap.PtrUint64(0x5D4594, 815076) + noxWorldRefreshInterval)
 }
@@ -1351,7 +1351,7 @@ func sub_438770_waitList() {
 	}
 	sub_44A400()
 	legacy.Sub_4379C0()
-	legacy.Sub_4A0360()
+	legacy.RefreshLobbyMapRows_4A0360()
 	dword_5d4594_815060 = 1
 }
 
@@ -1389,14 +1389,14 @@ func clientOnLobbyServer(log *slog.Logger, info *LobbyServerInfo) int {
 		log.Warn("ignoring server: invalid address", "addr", info.Address)
 		return 0
 	}
-	if !legacy.Sub_4A0410(info.Address, info.Port) {
+	if !legacy.IsNewLobbyServerEndpoint_4A0410(info.Address, info.Port) {
 		log.Warn("ignoring server: duplicate?", "addr", info.Address)
 		return 0
 	}
 	srv, freeSrv := alloc.New(legacy.Nox_gui_server_ent_t{})
 	defer freeSrv()
-	srv.Field_11_0 = info.Field_11_0
-	srv.Field_11_2 = info.Field_11_2
+	srv.MapX = info.MapX
+	srv.MapY = info.MapY
 	srv.SetVersion(info.Version)
 	if info.Ping <= 0 {
 		srv.PingVal = 9999 // UI interprets it as N/A
@@ -1405,7 +1405,7 @@ func clientOnLobbyServer(log *slog.Logger, info *LobbyServerInfo) int {
 	}
 	srv.StatusVal = info.Status
 	srv.Field_25_1 = info.Field_25_1
-	srv.Field_25_2 = info.Field_25_2
+	srv.ResolutionAndFlags = info.ResolutionAndFlags
 	if info.Players.Cur < 0 || info.Players.Cur > 0xff {
 		srv.PlayersVal = 255
 	} else {
@@ -1416,20 +1416,20 @@ func clientOnLobbyServer(log *slog.Logger, info *LobbyServerInfo) int {
 	} else {
 		srv.MaxPlayersVal = byte(info.Players.Max)
 	}
-	*(*uint16)(unsafe.Pointer(&srv.Field_26_1)) = info.Field_26_1
-	*(*uint16)(unsafe.Pointer(&srv.Field_26_3)) = info.Field_26_3
+	*(*uint16)(unsafe.Pointer(&srv.RestrictedPingMin)) = info.RestrictedPingMin
+	*(*uint16)(unsafe.Pointer(&srv.RestrictedPingMax)) = info.RestrictedPingMax
 	srv.SetMapName(info.Map)
-	copy(srv.Field_33_3[:], info.Field_33_3[:])
-	*(*uint32)(unsafe.Pointer(&srv.Field_38_3)) = info.Field_38_3
-	*(*uint32)(unsafe.Pointer(&srv.Field_39_3)) = info.Field_39_3
+	copy(srv.AllowedSpellMask[:], info.AllowedSpellMask[:])
+	*(*uint32)(unsafe.Pointer(&srv.AllowedWeaponMask)) = info.AllowedWeaponMask
+	*(*uint32)(unsafe.Pointer(&srv.AllowedArmorMask)) = info.AllowedArmorMask
 	srv.SetFlags(noxflags.GameFlag(info.Flags))
 	srv.SetQuestLevel(info.Level)
 	srv.Field_42 = 0
-	if legacy.Get_dword_587000_87412() == -1 || legacy.Sub_437860(int(srv.Field_11_0), int(srv.Field_11_2)) == legacy.Get_dword_587000_87412() {
+	if legacy.Get_dword_587000_87412() == -1 || legacy.Sub_437860(int(srv.MapX), int(srv.MapY)) == legacy.Get_dword_587000_87412() {
 		if legacy.Nox_xxx_checkSomeFlagsOnJoin_4899C0(srv) != 0 {
 			srv.SetAddr(info.Address)
-			srv.Field_9 = uint32(legacy.Get_nox_wol_server_result_cnt_815088())
-			srv.Field_7 = 0
+			srv.ResultIndex = uint32(legacy.Get_nox_wol_server_result_cnt_815088())
+			srv.LegacyRowPointer = 0
 			srv.SetPort(uint16(info.Port))
 			srv.SetServerName(info.Name)
 			srv.SetFlags(noxflags.GameFlag(info.Flags))
@@ -1459,12 +1459,12 @@ func waitForLobbyResults(conn net.PacketConn, flag netstr.RecvFlags) (int, error
 		},
 		OnPassRequired: func() {
 			if legacy.Sub_43B6D0() != 0 {
-				legacy.Sub_43AF90(5)
+				legacy.SetClientJoinState_43AF90(5)
 			}
 		},
 		OnPing: func(addr netip.AddrPort, buf []byte) {
 			if legacy.Sub_43B6D0() != 0 {
-				legacy.Sub_43AF90(4)
+				legacy.SetClientJoinState_43AF90(4)
 				buf[2] = byte(netmsg.MSG_SERVER_PONG)
 				sendToServer(addr, buf[:8])
 			}
@@ -1480,19 +1480,19 @@ func waitForLobbyResults(conn net.PacketConn, flag netstr.RecvFlags) (int, error
 			//       For some reason the player record gets stuck in the server's player list, so this check fails.
 			gameLog.Printf("connect error: %d (%s, ignored)", errcode, errcode.Name())
 			// from code20
-			if legacy.Sub_43B6D0() != 0 && legacy.Sub_43AF80() == 3 {
-				legacy.Sub_43AF90(7)
+			if legacy.Sub_43B6D0() != 0 && legacy.ClientJoinState_43AF80() == 3 {
+				legacy.SetClientJoinState_43AF90(7)
 			}
 			return true
 		},
 		OnJoinOK: func() {
-			if legacy.Sub_43B6D0() != 0 && legacy.Sub_43AF80() == 3 {
-				legacy.Sub_43AF90(7)
+			if legacy.Sub_43B6D0() != 0 && legacy.ClientJoinState_43AF80() == 3 {
+				legacy.SetClientJoinState_43AF90(7)
 			}
 		},
 		OnJoinFail: func() {
 			if legacy.Sub_43B6D0() != 0 {
-				legacy.Sub_43AF90(8)
+				legacy.SetClientJoinState_43AF90(8)
 			}
 		},
 	})
@@ -1516,7 +1516,7 @@ func sub_420100() int { return int(memmap.Uint32(0x587000, 60072) >> 8) }
 func nox_client_setConnError_43AFA0(err noxnet.ConnectError) {
 	gameLog.Printf("connect error: %d (%s)", err, err.Name())
 	legacy.Set_nox_client_connError_814552(int(err))
-	legacy.Sub_43AF90(2)
+	legacy.SetClientJoinState_43AF90(2)
 }
 
 func sub_4373A0() {

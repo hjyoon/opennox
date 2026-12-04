@@ -73,11 +73,11 @@ func sub_438480() C.int {
 		sub_46B120(column, list)
 		nox_xxx_wndSetWindowProc_46B300(column, C.sub_438EF0)
 	}
-	nox_xxx_wndSetID_46B080((*nox_window)(infoData.Field_7), 10035)
-	nox_xxx_wndSetID_46B080((*nox_window)(infoData.Field_8), 10036)
-	nox_xxx_wndSetID_46B080((*nox_window)(infoData.Field_9), 10032)
+	nox_xxx_wndSetID_46B080((*nox_window)(infoData.ScrollUpButton), 10035)
+	nox_xxx_wndSetID_46B080((*nox_window)(infoData.ScrollDownButton), 10036)
+	nox_xxx_wndSetID_46B080((*nox_window)(infoData.ScrollSlider), 10032)
 	var result C.int
-	for i, control := range [...]unsafe.Pointer{gameData.Field_7, gameData.Field_8, gameData.Field_9} {
+	for i, control := range [...]unsafe.Pointer{gameData.ScrollUpButton, gameData.ScrollDownButton, gameData.ScrollSlider} {
 		for _, column := range columns {
 			result = C.int(nox_window_call_field_94_fnc(column, int32(16408+i), uintptr(control), 0, nil, 0))
 		}

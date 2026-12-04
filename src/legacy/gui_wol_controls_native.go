@@ -69,9 +69,9 @@ func sub_438EF0(win *nox_window, event C.int, arg, arg2 C.uintptr_t) C.int {
 	if data == nil {
 		return 0
 	}
-	control := uintptr(data.Field_7)
+	control := uintptr(data.ScrollUpButton)
 	if event == 20 {
-		control = uintptr(data.Field_8)
+		control = uintptr(data.ScrollDownButton)
 	}
 	nox_window_call_field_94_fnc(wolWindows.gameList, 16391, control, 0, nil, 0)
 	wolGameColumnsSend(16391, control, 0)
@@ -102,7 +102,7 @@ func sub_439050(win *nox_window, event C.uint, arg, arg2 C.uintptr_t) C.int {
 			if uintptr(arg2) < uintptr(Get_nox_wol_server_result_cnt_815088()) {
 				pos := nox_client_getMousePos_4309F0()
 				record := sub_4A04C0(C.int(arg2))
-				Set_dword_5d4594_814624(unsafe.Pointer(record))
+				SetSelectedLobbyServer_69B3B4(unsafe.Pointer(record))
 				C.nox_client_gui_serverInfoBlockCheckExp_439370((*C.int2)(unsafe.Pointer(&pos)), record)
 			}
 		}

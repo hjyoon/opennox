@@ -82,7 +82,7 @@ func nox_wol_servers_sortBtnHandler_4A0290(id C.int) {
 
 //export sub_4A0360
 func sub_4A0360() *C.nox_list_item_t {
-	Sub_4A0360()
+	RefreshLobbyMapRows_4A0360()
 	return nil
 }
 
@@ -103,13 +103,13 @@ func sub_4A0390() *C.nox_list_item_t {
 
 //export sub_4A0410
 func sub_4A0410(address *C.nox_cgo_const_char, port C.short) C.int {
-	return C.int(bool2int(Sub_4A0410(GoStringP(unsafe.Pointer(address)), int(port))))
+	return C.int(bool2int(IsNewLobbyServerEndpoint_4A0410(GoStringP(unsafe.Pointer(address)), int(port))))
 }
 
 //export sub_4A0490
 func sub_4A0490(id C.int) *C.nox_gui_server_ent_t {
 	for item := nox_common_list_getFirstSafe_425890(wolServerHead()); item != nil; item = nox_common_list_getNextSafe_4258A0(item) {
-		if record := wolServerRecord(item); record.Field_9 == uint32(id) {
+		if record := wolServerRecord(item); record.ResultIndex == uint32(id) {
 			return record.C()
 		}
 	}

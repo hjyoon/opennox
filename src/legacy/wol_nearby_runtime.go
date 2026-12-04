@@ -11,7 +11,7 @@ import (
 )
 
 func isNearbyWOLServer(point *uint32, record *Nox_gui_server_ent_t) bool {
-	return point != nil && game3NearbyDistance(point, record.Field_11_0, record.Field_11_2, memmap.Float64(0x581450, 9720))
+	return point != nil && game3NearbyDistance(point, record.MapX, record.MapY, memmap.Float64(0x581450, 9720))
 }
 
 func countNearbyWOLServers(point *uint32, head *intrusiveListNode425760) int32 {

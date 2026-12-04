@@ -16,11 +16,11 @@ func wolServerMatchesRules(record *Nox_gui_server_ent_t) bool {
 	copy(rules.MapAndServerName[:], record.MapNameBuf[:])
 	readMapRuleDefaults(&rules, nil, nil, ruleSourceMap|ruleSourceInternet, uint16(record.Flags()))
 	for i, value := range rules.Field24.Vals {
-		if value != binary.LittleEndian.Uint32(record.Field_33_3[i*4:]) {
+		if value != binary.LittleEndian.Uint32(record.AllowedSpellMask[i*4:]) {
 			return false
 		}
 	}
-	return rules.Field44 == record.Field_38_3 && rules.Field48 == binary.LittleEndian.Uint32(record.Field_39_3[:])
+	return rules.Field44 == record.AllowedWeaponMask && rules.Field48 == binary.LittleEndian.Uint32(record.AllowedArmorMask[:])
 }
 
 func Nox_xxx_checkSomeFlagsOnJoin_4899C0(record *Nox_gui_server_ent_t) int {
@@ -43,7 +43,7 @@ func WOLServerPassesFilter(record *Nox_gui_server_ent_t, rulesKnown bool) bool {
 			filter.excludePrivate != 0 && status.Has(server.ServerPrivate) {
 			return false
 		}
-		if stage := record.Field_25_2; int8(stage) < 0 && filter.questLevel > uint32(stage&0x7f) {
+		if stage := record.ResolutionAndFlags; int8(stage) < 0 && filter.questLevel > uint32(stage&0x7f) {
 			return false
 		}
 		if filter.matchRules != 0 && (!rulesKnown || !wolServerMatchesRules(record)) {

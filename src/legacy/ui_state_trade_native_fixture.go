@@ -144,7 +144,7 @@ func uiStateWordPublic(i int) int64 {
 	case 4:
 		return int64(Sub_43AF40())
 	case 5:
-		return int64(Sub_43AF80())
+		return int64(ClientJoinState_43AF80())
 	case 6:
 		return int64(Sub_4611A0())
 	case 7:

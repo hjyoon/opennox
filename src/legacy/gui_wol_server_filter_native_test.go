@@ -30,7 +30,7 @@ func TestWOLServerFilterUnsignedPingAndQuestByte(t *testing.T) {
 		{"unflagged quest byte", 100, 0, 19, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			entry := Nox_gui_server_ent_t{PingVal: tc.ping, StatusVal: byte(tc.status), Field_25_2: tc.stage}
+			entry := Nox_gui_server_ent_t{PingVal: tc.ping, StatusVal: byte(tc.status), ResolutionAndFlags: tc.stage}
 			if got := Nox_xxx_checkSomeFlagsOnJoin_4899C0(&entry); got != tc.want {
 				t.Fatalf("filter returned %d, want %d", got, tc.want)
 			}
@@ -62,7 +62,7 @@ func TestWOLServerFilterDefaultAndUnknownRules(t *testing.T) {
 		t.Fatal("a server with unavailable UDP rules cannot qualify as unmodified")
 	}
 	entry.SetMapName("map/sub")
-	for _, mask := range [][]byte{entry.Field_33_3[:], entry.Field_38_3[:], entry.Field_39_3[:]} {
+	for _, mask := range [][]byte{entry.AllowedSpellMask[:], entry.AllowedWeaponMask[:], entry.AllowedArmorMask[:]} {
 		for i := range mask {
 			mask[i] = 0xff
 		}

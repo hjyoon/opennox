@@ -15,7 +15,7 @@ import (
 )
 
 func wolShowSelectedServer(point C.nox_point, server *C.nox_gui_server_ent_t) {
-	Set_dword_5d4594_814624(unsafe.Pointer(server))
+	SetSelectedLobbyServer_69B3B4(unsafe.Pointer(server))
 	position := C.int2{field_0: point.x, field_4: point.y}
 	nox_client_gui_serverInfoBlockCheckExp_439370(&position, server)
 }
@@ -103,7 +103,7 @@ func wolConfirmLegacyDialog() {
 		nox_game_showGameSel_4379F0()
 	default:
 		if legacyWords.dword_5d4594_815104 != 0 {
-			Set_qword_5d4594_815068(uint64(nox_platform_get_ticks() + 1000))
+			SetLobbyRefreshDeadline_69B570(uint64(nox_platform_get_ticks() + 1000))
 		}
 	}
 }

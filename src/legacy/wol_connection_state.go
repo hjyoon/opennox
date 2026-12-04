@@ -16,7 +16,7 @@ func wolWindowVisible(win *gui.Window) bool {
 }
 
 func Sub_438770() bool {
-	switch Sub_43AF80() {
+	switch ClientJoinState_43AF80() {
 	case 0:
 		listVisible := wolWindowVisible(wolWindowStorage.mapPanel) ||
 			wolWindowVisible(wolWindowStorage.regionPanel) ||
@@ -31,14 +31,14 @@ func Sub_438770() bool {
 		}
 	case 2:
 		showWOLConnectionError()
-		Sub_43AF90(1)
+		SetClientJoinState_43AF90(1)
 	case 3:
 		if uint64(uint32(PlatformTicks())) >= wolConnectDeadline {
 			Set_nox_client_connError_814552(8)
-			Sub_43AF90(2)
+			SetClientJoinState_43AF90(2)
 		}
 	case 4:
-		Sub_43AF90(3)
+		SetClientJoinState_43AF90(3)
 		Sub_449E30(wolConnectionText("TestCon"))
 		Set_qword_5d4594_814956(uint64(uint32(PlatformTicks()) + 20000))
 	case 5:
@@ -46,17 +46,17 @@ func Sub_438770() bool {
 		Sub_449E30(wolConnectionText("PasswordRequired"))
 		Sub_449EA0(7)
 		Sub_44A360(0)
-		Sub_43AF90(6)
+		SetClientJoinState_43AF90(6)
 		Sub_4A24C0(1)
 	case 7:
 		Sub_44A360(1)
 		Sub_449E30(wolConnectionText("Connected"))
 		Sub_449EA0(0)
 		GetClient().SetDrawFunc(func() bool { return Nox_xxx_cliDrawConnectedLoop_43B360() != 0 })
-		Sub_43AF90(1)
+		SetClientJoinState_43AF90(1)
 	case 8:
 		ticks := uint64(uint32(PlatformTicks()))
-		Sub_43AF90(9)
+		SetClientJoinState_43AF90(9)
 		*memmap.PtrUint64(0x5D4594, 814972) = ticks + 1000
 	case 9:
 		if uint64(uint32(PlatformTicks())) > memmap.Uint64(0x5D4594, 814972) {

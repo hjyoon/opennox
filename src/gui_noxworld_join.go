@@ -13,12 +13,12 @@ func startNoxWorldJoin() {
 	// GAME.EXE 43A02B..43A06C sets 69B558 after opening the player
 	// picker. Install the join dispatcher while the native list is hidden.
 	legacy.Set_dword_5d4594_815044(1)
-	legacy.Sub_43AF90(0)
+	legacy.SetClientJoinState_43AF90(0)
 	noxServer.SetUpdateFunc2(noxWorldPollJoin)
 }
 
 func noxWorldPollJoin() bool {
-	if legacy.Sub_43AF80() == 0 {
+	if legacy.ClientJoinState_43AF80() == 0 {
 		// Player selection has not sent the request yet. Do not enter the
 		// old dispatcher's discovery branch with its unused window globals.
 		return true
@@ -29,7 +29,7 @@ func noxWorldPollJoin() bool {
 }
 
 func noxWorldJoinDialogOK() {
-	switch legacy.Sub_43AF80() {
+	switch legacy.ClientJoinState_43AF80() {
 	case 6:
 		text := alloc.GoString16((*uint16)(gui.EventRespPtr(sub449E60(4))))
 		buf, free := alloc.Make([]byte{}, 22)
@@ -40,7 +40,7 @@ func noxWorldJoinDialogOK() {
 		*(*uint16)(unsafe.Pointer(&buf[20])) = 0
 		addr := netip.AddrPortFrom(legacy.Nox_client_getServerAddr_43B300(), uint16(legacy.ClientGetServerPort()))
 		_, _ = sendServerPassword(addr, buf)
-		legacy.Sub_43AF90(3)
+		legacy.SetClientJoinState_43AF90(3)
 		legacy.Set_qword_5d4594_814956(platformTicks() + 20000)
 		sub449EA0(0)
 	case 1:
@@ -51,7 +51,7 @@ func noxWorldJoinDialogOK() {
 func noxWorldJoinDialogCancel() {
 	// GAME.EXE 43A07B closes the dialog and returns to the browser.
 	legacy.Set_dword_5d4594_815044(0)
-	legacy.Sub_43AF90(0)
+	legacy.SetClientJoinState_43AF90(0)
 	sub_44A400()
 	noxGameShowGameSelNative()
 }

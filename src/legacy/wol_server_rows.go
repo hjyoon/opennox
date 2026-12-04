@@ -100,17 +100,17 @@ func wolCreateMapRow(record *Nox_gui_server_ent_t) *gui.Window {
 	draw := gui.WindowData{Style: 257, Window: wolWindowStorage.root}
 	region := Get_dword_587000_87412()
 	if region == -1 {
-		region = Sub_437860(int(record.Field_11_0), int(record.Field_11_2))
+		region = Sub_437860(int(record.MapX), int(record.MapY))
 		offset := uintptr(87528 + 8*region)
-		record.Field_11_0 = (record.Field_11_0 - memmap.Int16(0x587000, offset)) >> 1
-		record.Field_11_2 = (record.Field_11_2 - memmap.Int16(0x587000, offset+2)) >> 1
+		record.MapX = (record.MapX - memmap.Int16(0x587000, offset)) >> 1
+		record.MapY = (record.MapY - memmap.Int16(0x587000, offset+2)) >> 1
 		parent := legacyWindowChildByID(wolWindowStorage.regionPanel, int32(region+10054))
-		return NewButtonOrCheckbox(parent, 1185, int(record.Field_11_0)-5, int(record.Field_11_2)-5, 10, 10, &draw)
+		return NewButtonOrCheckbox(parent, 1185, int(record.MapX)-5, int(record.MapY)-5, 10, 10, &draw)
 	}
 	offset := uintptr(87528 + 8*region)
-	record.Field_11_0 -= memmap.Int16(0x587000, offset)
-	record.Field_11_2 -= memmap.Int16(0x587000, offset+2)
-	return NewButtonOrCheckbox(wolWindowStorage.mapPanel, 1192, int(record.Field_11_0)-10, int(record.Field_11_2)-10, 20, 20, &draw)
+	record.MapX -= memmap.Int16(0x587000, offset)
+	record.MapY -= memmap.Int16(0x587000, offset+2)
+	return NewButtonOrCheckbox(wolWindowStorage.mapPanel, 1192, int(record.MapX)-10, int(record.MapY)-10, 20, 20, &draw)
 }
 
 func wolNodeFromRecord(record *Nox_gui_server_ent_t) *wolServerListNode {
@@ -171,10 +171,10 @@ func addWOLServerRow(record *Nox_gui_server_ent_t) {
 	} else {
 		row.SetFunc94(wolMapRowEvent)
 	}
-	row.SetID(uint(int32(record.Field_9) + 10070))
+	row.SetID(uint(int32(record.ResultIndex) + 10070))
 }
 
-func Sub_4A0360() {
+func RefreshLobbyMapRows_4A0360() {
 	for item := intrusiveListFirstSafe425890(&wolServerList); item != nil; item = intrusiveListNextSafe4258A0(item) {
 		addWOLServerRow(&(*wolServerListNode)(unsafe.Pointer(item)).record)
 	}

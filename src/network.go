@@ -122,7 +122,7 @@ func nox_client_joinGame() error {
 	copy(buf[88:98], alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, 10344))))
 	buf[98] = byte(bool2int(!nox_xxx_checkHasSoloMaps()))
 
-	legacy.Sub_43AF90(3)
+	legacy.SetClientJoinState_43AF90(3)
 	legacy.Set_qword_5d4594_814956(platformTicks() + 20000)
 
 	addr := legacy.Nox_client_getServerAddr_43B300()

@@ -198,6 +198,6 @@ func Nox_xxx_netOnPacketRecvServ_51BAD0_net_sdecode_switch(_ ntype.PlayerInd, da
 
 //export sub_43AF90
 func sub_43AF90(state C.int) C.int {
-	Sub_43AF90(int(state))
+	SetClientJoinState_43AF90(int(state))
 	return state
 }

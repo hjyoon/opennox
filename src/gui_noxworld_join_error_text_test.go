@@ -53,8 +53,8 @@ func TestNativeNoxWorldJoinErrorText438BD0(t *testing.T) {
 		events = nil
 		startNoxWorldJoin()
 		legacy.Set_nox_client_connError_814552(code)
-		legacy.Sub_43AF90(2)
-		if !s.Update2() || legacy.Sub_43AF80() != 1 || legacy.Sub_43B6D0() != 0 {
+		legacy.SetClientJoinState_43AF90(2)
+		if !s.Update2() || legacy.ClientJoinState_43AF80() != 1 || legacy.Sub_43B6D0() != 0 {
 			t.Fatal("error dispatch did not return to idle and clear the join gate")
 		}
 		want := []string{}

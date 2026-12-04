@@ -15,7 +15,7 @@ func TestWOLServerProximityKeepsNativePointer(t *testing.T) {
 	*radius = 20
 	defer func() { *radius = oldRadius }()
 
-	server := &Nox_gui_server_ent_t{Field_11_0: 216, Field_11_2: 27}
+	server := &Nox_gui_server_ent_t{MapX: 216, MapY: 27}
 	if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(server)) <= 0xffffffff {
 		t.Skip("test requires a server record above the 32-bit address range")
 	}

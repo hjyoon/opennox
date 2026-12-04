@@ -1340,20 +1340,20 @@ func changeClientMap_43DEB0() error {
 func nox_xxx_cliDrawConnectedLoop_43B360() int {
 	noxflags.SetGame(noxflags.GameFlag3)
 	noxflags.UnsetGame(noxflags.GameHost)
-	v0 := alloc.GoString((*byte)(unsafe.Add(legacy.Get_dword_5d4594_814624(), 12)))
-	if v0 == "" {
+	serverHost := alloc.GoString((*byte)(unsafe.Add(legacy.GetSelectedLobbyServer_69B3B4(), 12)))
+	if serverHost == "" {
 		clientSetServerHost("localhost")
 	} else {
-		v1 := legacy.ClientGetServerPort()
-		v5 := fmt.Sprintf("%s:%d", v0, v1)
-		legacy.Nox_xxx_copyServerIPAndPort_431790(v5)
-		clientSetServerHost(v0)
+		serverPort := legacy.ClientGetServerPort()
+		serverEndpoint := fmt.Sprintf("%s:%d", serverHost, serverPort)
+		legacy.Nox_xxx_copyServerIPAndPort_431790(serverEndpoint)
+		clientSetServerHost(serverHost)
 	}
 	writeConfigLegacy("nox.cfg")
-	v2 := *(*int8)(unsafe.Add(legacy.Get_dword_5d4594_814624(), 102))
-	if v2 >= 0 {
+	resolutionAndFlags := *(*int8)(unsafe.Add(legacy.GetSelectedLobbyServer_69B3B4(), 102))
+	if resolutionAndFlags >= 0 {
 		videoSetMaxSize(noxVideoMax)
-	} else if res, ok := videoModeByID(byte(v2) & 0x7F); ok {
+	} else if res, ok := videoModeByID(byte(resolutionAndFlags) & 0x7F); ok {
 		videoSetMaxSize(res)
 	} else {
 		videoSetMaxSize(noxVideoMax)

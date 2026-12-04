@@ -105,7 +105,7 @@ func populateWOLServerDetails(record *Nox_gui_server_ent_t) {
 	if record == nil {
 		return
 	}
-	resolution := int32(record.Field_25_2 & 0x7f)
+	resolution := int32(record.ResolutionAndFlags & 0x7f)
 	buffer, release := alloc.New([512]uint16{})
 	defer release()
 	wolWindowStorage.serverDetails.Func94(gui.AsWindowEvent(16399, 0, 0))
@@ -152,7 +152,7 @@ func populateWOLServerDetails(record *Nox_gui_server_ent_t) {
 	wolInfoSeparator(89860)
 	wolInfoAppend(wolDetailsString("Resolution"), 14)
 	wolInfoAppend(alloc.InternCString16(Get_video_mode_string(int(resolution))), -1)
-	AppendWOLServerRuleDetails(wolWindowStorage.serverDetails, record.Field_33_3, record.Field_38_3, record.Field_39_3, func(key string) string {
+	AppendWOLServerRuleDetails(wolWindowStorage.serverDetails, record.AllowedSpellMask, record.AllowedWeaponMask, record.AllowedArmorMask, func(key string) string {
 		return alloc.GoString16(wolDetailsString(key))
 	})
 }

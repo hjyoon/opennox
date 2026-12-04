@@ -17,49 +17,51 @@ import (
 
 var _ = [1]struct{}{}[100-unsafe.Offsetof(Nox_gui_server_ent_t{}.StatusVal)]
 var _ = [1]struct{}{}[168-unsafe.Offsetof(Nox_gui_server_ent_t{}.Field_42)]
-var _ = [1]struct{}{}[172-unsafe.Sizeof(Nox_gui_server_ent_t{})] // FIXME: should be 169
+var _ = [1]struct{}{}[172-unsafe.Sizeof(Nox_gui_server_ent_t{})] // Includes Go alignment padding.
 
+// Nox_gui_server_ent_t carries the packed 169-byte PE32 record copied by
+// GAME.EXE 004A0030. The field comments retain its original byte offsets.
 type Nox_gui_server_ent_t struct {
-	Field_0       uint32   // 0, 0
-	Field_1       uint32   // 1, 4
-	Sort_key      int32    // 2, 8
-	AddrBuf       [16]byte // 3, 12
-	Field_7       int32    // 7, 28; reserved PE32 payload slot (runtime row is stored in a native C wrapper)
-	Field_8       uint32   // 8, 32
-	Field_9       uint32   // 9, 36, TODO: server index?
-	Field_10      uint32   // 10, 40
-	Field_11_0    int16    // 11, 44
-	Field_11_2    int16    // 11, 46
-	VersionVal    uint32   // 12, 48
-	Field_13      uint32   // 13, 52
-	Field_14      uint32   // 14, 56
-	Field_15      uint32   // 15, 60
-	Field_16      uint32   // 16, 64
-	Field_17      uint32   // 17, 68
-	Field_18      uint32   // 18, 72
-	Field_19      uint32   // 19, 76
-	Field_20      uint32   // 20, 80
-	Field_21      uint32   // 21, 84
-	Field_22      uint32   // 22, 88
-	Field_23      uint32   // 23, 92
-	PingVal       int32    // 24, 96
-	StatusVal     byte     // 25, 100
-	Field_25_1    byte     // 25, 101
-	Field_25_2    byte     // 25, 102
-	PlayersVal    byte     // 25, 103
-	MaxPlayersVal byte     // 26, 104
-	Field_26_1    [2]byte  // 26, 105
-	Field_26_3    [2]byte  // 26, 107
-	PortVal       [2]byte  // 27, 109
-	MapNameBuf    [9]byte  // 27, 111
-	ServerNameBuf [15]byte // 30, 120
-	Field_33_3    [20]byte // 33, 135
-	Field_38_3    [4]byte  // 38, 155
-	Field_39_3    [4]byte  // 39, 159
-	FlagsVal      [2]byte  // 40, 163
-	QuestLevelVal [2]byte  // 41, 165
-	Field_41_3    byte     // 41, 167
-	Field_42      byte     // 42, 168
+	LegacyNextLink     uint32   // 0, 0
+	LegacyPreviousLink uint32   // 1, 4
+	SortKey            int32    // 2, 8
+	AddrBuf            [16]byte // 3, 12
+	LegacyRowPointer   int32    // 7, 28 (original 32-bit window pointer)
+	Field_8            uint32   // 8, 32
+	ResultIndex        uint32   // 9, 36 (discovery result index before sorting)
+	Field_10           uint32   // 10, 40
+	MapX               int16    // 11, 44
+	MapY               int16    // 11, 46
+	VersionVal         uint32   // 12, 48
+	Field_13           uint32   // 13, 52
+	Field_14           uint32   // 14, 56
+	Field_15           uint32   // 15, 60
+	Field_16           uint32   // 16, 64
+	Field_17           uint32   // 17, 68
+	Field_18           uint32   // 18, 72
+	Field_19           uint32   // 19, 76
+	Field_20           uint32   // 20, 80
+	Field_21           uint32   // 21, 84
+	Field_22           uint32   // 22, 88
+	Field_23           uint32   // 23, 92
+	PingVal            int32    // 24, 96
+	StatusVal          byte     // 25, 100
+	Field_25_1         byte     // 25, 101
+	ResolutionAndFlags byte     // 25, 102 (display mode in bits 0–6, max resolution limit in bit 7)
+	PlayersVal         byte     // 25, 103
+	MaxPlayersVal      byte     // 26, 104
+	RestrictedPingMin  [2]byte  // 26, 105 (little-endian)
+	RestrictedPingMax  [2]byte  // 26, 107 (little-endian)
+	PortVal            [2]byte  // 27, 109
+	MapNameBuf         [9]byte  // 27, 111
+	ServerNameBuf      [15]byte // 30, 120
+	AllowedSpellMask   [20]byte // 33, 135
+	AllowedWeaponMask  [4]byte  // 38, 155
+	AllowedArmorMask   [4]byte  // 39, 159
+	FlagsVal           [2]byte  // 40, 163
+	QuestLevelVal      [2]byte  // 41, 165
+	Field_41_3         byte     // 41, 167
+	Field_42           byte     // 42, 168
 }
 
 // NearWOLPoint checks a server's map position without narrowing its native
@@ -69,7 +71,7 @@ func (s *Nox_gui_server_ent_t) NearWOLPoint(p image.Point) bool {
 		return false
 	}
 	point := [2]uint32{uint32(p.X), uint32(p.Y)}
-	return game3NearbyDistance(&point[0], s.Field_11_0, s.Field_11_2, memmap.Float64(0x581450, 9720))
+	return game3NearbyDistance(&point[0], s.MapX, s.MapY, memmap.Float64(0x581450, 9720))
 }
 
 func (s *Nox_gui_server_ent_t) Players() int {
@@ -189,13 +191,14 @@ var (
 	wolConnectionError   uint32
 )
 
-func Get_dword_5d4594_814624() unsafe.Pointer  { return *wolSelectedServer }
-func Set_dword_5d4594_814624(v unsafe.Pointer) { *wolSelectedServer = v }
-func Set_qword_5d4594_815068(v uint64)         { wolRefreshDeadline = v }
-func Set_nox_client_connError_814552(v int)    { wolConnectionError = uint32(v) }
+func GetSelectedLobbyServer_69B3B4() unsafe.Pointer       { return *wolSelectedServer }
+func SetSelectedLobbyServer_69B3B4(record unsafe.Pointer) { *wolSelectedServer = record }
+func SetLobbyRefreshDeadline_69B570(deadline uint64)      { wolRefreshDeadline = deadline }
+func Set_nox_client_connError_814552(v int)               { wolConnectionError = uint32(v) }
 
-func Sub_43AF80() int  { return int(int32(clientUIWords.network_state)) }
-func Sub_43AF90(v int) { clientUIWords.network_state = uint32(v) }
+// The original join state word lives at 0x69B368.
+func ClientJoinState_43AF80() int         { return int(int32(clientUIWords.network_state)) }
+func SetClientJoinState_43AF90(state int) { clientUIWords.network_state = uint32(state) }
 
 func Nox_xxx_getHostInfoPtr_431770() *server.PlayerInfo {
 	return (*server.PlayerInfo)(memmap.PtrOff(0x5D4594, 807172))
@@ -212,7 +215,7 @@ func selectedLegacyServer() *Nox_gui_server_ent_t {
 	if legacyWords.dword_5d4594_815056 == 0 {
 		return nil
 	}
-	return (*Nox_gui_server_ent_t)(Get_dword_5d4594_814624())
+	return (*Nox_gui_server_ent_t)(GetSelectedLobbyServer_69B3B4())
 }
 
 func ClientGetServerPort() int {

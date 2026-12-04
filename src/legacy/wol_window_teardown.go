@@ -10,7 +10,7 @@ func resetWOLWindowConnection() {
 	if Sub_43BE30() == 0 || memmap.Uint32(0x5D4594, 815084) == 0 {
 		Sub_44A400()
 	}
-	Sub_43AF90(0)
+	SetClientJoinState_43AF90(0)
 	Set_dword_5d4594_815044(0)
 }
 

@@ -31,7 +31,7 @@ func ensureWOLServerList() {
 	}
 }
 
-func Sub_49FFA0(destroy int) { clearWOLServers(int32(destroy) != 0) }
+func ClearLobbyServerList_49FFA0(destroy int) { clearWOLServers(int32(destroy) != 0) }
 
 func clearWOLServers(destroy bool) {
 	head := &wolServerList
@@ -57,17 +57,17 @@ func clearWOLServers(destroy bool) {
 func assignWOLSortKey(record *Nox_gui_server_ent_t, mode uint32) {
 	switch mode {
 	case 2:
-		record.Sort_key = int32(record.PlayersVal)
+		record.SortKey = int32(record.PlayersVal)
 	case 3:
-		record.Sort_key = 32 - int32(record.PlayersVal)
+		record.SortKey = 32 - int32(record.PlayersVal)
 	case 6:
-		record.Sort_key = record.PingVal
+		record.SortKey = record.PingVal
 	case 7:
-		record.Sort_key = 1000 - record.PingVal
+		record.SortKey = 1000 - record.PingVal
 	case 8:
-		record.Sort_key = int32(record.StatusVal & 0x30)
+		record.SortKey = int32(record.StatusVal & 0x30)
 	case 9:
-		record.Sort_key = 48 - int32(record.StatusVal&0x30)
+		record.SortKey = 48 - int32(record.StatusVal&0x30)
 	}
 }
 
@@ -88,7 +88,7 @@ func wolServerSortsBefore(a, b *Nox_gui_server_ent_t, mode uint32) bool {
 		}
 		return cmp >= 0
 	case 2, 3, 6, 7, 8, 9:
-		return a.Sort_key <= b.Sort_key
+		return a.SortKey <= b.SortKey
 	}
 	return false
 }
@@ -127,7 +127,7 @@ func addWOLServer(record *Nox_gui_server_ent_t) int32 {
 	return insertWOLServerNode(&node.link)
 }
 
-func Sub_4A0410(address string, port int) bool {
+func IsNewLobbyServerEndpoint_4A0410(address string, port int) bool {
 	if end := strings.IndexByte(address, 0); end >= 0 {
 		address = address[:end]
 	}

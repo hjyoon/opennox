@@ -50,12 +50,12 @@ func noxWorldServerPassesFilter(srv discover.Server) bool {
 		}
 	} else {
 		record.StatusVal = info.Status
-		record.Field_25_2 = info.Resolution
+		record.ResolutionAndFlags = info.Resolution
 		record.SetFlags(noxflags.GameFlag(info.Flags))
 		record.SetMapName(info.MapName)
-		record.Field_33_3 = info.Spells
-		record.Field_38_3 = info.Weapons
-		record.Field_39_3 = info.Armor
+		record.AllowedSpellMask = info.Spells
+		record.AllowedWeaponMask = info.Weapons
+		record.AllowedArmorMask = info.Armor
 	}
 	return legacy.WOLServerPassesFilter(&record, info != nil)
 }

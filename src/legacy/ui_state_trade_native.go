@@ -44,7 +44,7 @@ func sub_43AF30() C.int { return C.int(clientUIWords.wol_game_data_ready) }
 func sub_43AF40() C.int { return C.int(Sub_43AF40()) }
 
 //export sub_43AF80
-func sub_43AF80() C.int { return C.int(Sub_43AF80()) }
+func sub_43AF80() C.int { return C.int(ClientJoinState_43AF80()) }
 
 //export sub_4611A0
 func sub_4611A0() C.int { return C.int(quickbarControls.targeting_ability) }

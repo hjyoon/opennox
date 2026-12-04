@@ -137,7 +137,7 @@ func wolBindListControls(parent, list *nox_window, sliderID, upID, downID int32)
 	nox_xxx_wnd_46B280(slider, list)
 	nox_xxx_wnd_46B280(up, list)
 	nox_xxx_wnd_46B280(down, list)
-	data.Field_9, data.Field_7, data.Field_8 = unsafe.Pointer(slider), unsafe.Pointer(up), unsafe.Pointer(down)
+	data.ScrollSlider, data.ScrollUpButton, data.ScrollDownButton = unsafe.Pointer(slider), unsafe.Pointer(up), unsafe.Pointer(down)
 	return slider.field_100
 }
 
@@ -197,7 +197,7 @@ func nox_game_showGameSel_4379F0() C.int {
 	Set_dword_5d4594_815044(0)
 	clientUIWords.wol_game_data_ready = 0
 	sub_43AF90(0)
-	Set_qword_5d4594_815068(uint64(nox_platform_get_ticks() + 1000))
+	SetLobbyRefreshDeadline_69B570(uint64(nox_platform_get_ticks() + 1000))
 	if Get_dword_587000_87408() == 1 {
 		sub_4383A0()
 	}

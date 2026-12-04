@@ -72,7 +72,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 	var now uint64 = 5000
 	legacy.PlatformTicks = func() uint64 { return now }
 	startNoxWorldJoin()
-	if legacy.Sub_43B6D0() != 1 || legacy.Sub_43AF80() != 0 {
+	if legacy.Sub_43B6D0() != 1 || legacy.ClientJoinState_43AF80() != 0 {
 		t.Fatal("native join did not arm the original packet gate/state")
 	}
 	if !s.Update2() || len(events) != 0 || noxClient.DrawFunc != nil {
@@ -110,31 +110,31 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 			t.Fatalf("actual lobby datagram: n=%d err=%v", n, err)
 		}
 	}
-	legacy.Sub_43AF90(3)
+	legacy.SetClientJoinState_43AF90(3)
 	legacy.Set_qword_5d4594_814956(25000)
 	switch mode {
 	case "pending":
-		if !s.Update2() || legacy.Sub_43AF80() != 3 || len(events) != 0 {
+		if !s.Update2() || legacy.ClientJoinState_43AF80() != 3 || len(events) != 0 {
 			t.Fatal("pending request advanced")
 		}
 	case "accepted":
 		receive(netmsg.MSG_SERVER_JOIN_OK)
-		if legacy.Sub_43AF80() != 7 {
+		if legacy.ClientJoinState_43AF80() != 7 {
 			t.Fatal("join approval was ignored")
 		}
-		if !s.Update2() || legacy.Sub_43AF80() != 1 || noxClient.DrawFunc == nil {
+		if !s.Update2() || legacy.ClientJoinState_43AF80() != 1 || noxClient.DrawFunc == nil {
 			t.Fatal("accepted request did not install connected draw")
 		}
 		if want := []string{"font:1", "text", "buttons:0"}; !reflect.DeepEqual(events, want) {
 			t.Fatalf("accepted service order=%v want=%v", events, want)
 		}
 		receive(netmsg.MSG_SERVER_JOIN_OK)
-		if !s.Update2() || legacy.Sub_43AF80() != 1 || len(events) != 3 {
+		if !s.Update2() || legacy.ClientJoinState_43AF80() != 1 || len(events) != 3 {
 			t.Fatal("duplicate approval repeated connection")
 		}
 	case "password":
 		receive(netmsg.MSG_PASSWORD_REQUIRED)
-		if !s.Update2() || legacy.Sub_43AF80() != 6 {
+		if !s.Update2() || legacy.ClientJoinState_43AF80() != 6 {
 			t.Fatal("password request did not enter state 6")
 		}
 		if want := []string{"title", "text", "buttons:7", "font:0"}; !reflect.DeepEqual(events, want) {
@@ -160,29 +160,29 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		if err != nil || n != 22 || from.Port != conn.LocalAddr().(*net.UDPAddr).Port || wire[2] != byte(netmsg.MSG_SERVER_PASSWORD) {
 			t.Fatalf("password datagram n=%d from=%v err=%v", n, from, err)
 		}
-		if got := alloc.GoString16B(wire[4:22]); got != "abcdefgh" || binary.LittleEndian.Uint16(wire[20:22]) != 0 || legacy.Sub_43AF80() != 3 {
-			t.Fatalf("original eight-unit password/state lost: %q state=%d", got, legacy.Sub_43AF80())
+		if got := alloc.GoString16B(wire[4:22]); got != "abcdefgh" || binary.LittleEndian.Uint16(wire[20:22]) != 0 || legacy.ClientJoinState_43AF80() != 3 {
+			t.Fatalf("original eight-unit password/state lost: %q state=%d", got, legacy.ClientJoinState_43AF80())
 		}
 	case "error":
 		receive(netmsg.MSG_SERVER_ERROR, byte(noxnet.ErrWrongVer))
-		if legacy.Sub_43AF80() != 2 {
+		if legacy.ClientJoinState_43AF80() != 2 {
 			t.Fatal("server error ignored")
 		}
-		if !s.Update2() || legacy.Sub_43AF80() != 1 || legacy.Sub_43B6D0() != 0 {
+		if !s.Update2() || legacy.ClientJoinState_43AF80() != 1 || legacy.Sub_43B6D0() != 0 {
 			t.Fatal("error did not clear join gate")
 		}
 	case "timeout":
 		now = 24999
-		if !s.Update2() || legacy.Sub_43AF80() != 3 {
+		if !s.Update2() || legacy.ClientJoinState_43AF80() != 3 {
 			t.Fatal("deadline expired early")
 		}
 		now = 25000
-		if !s.Update2() || legacy.Sub_43AF80() != 2 {
+		if !s.Update2() || legacy.ClientJoinState_43AF80() != 2 {
 			t.Fatal("original inclusive timeout boundary lost")
 		}
 	case "retry":
 		receive(netmsg.MSG_SERVER_JOIN_FAIL)
-		if !s.Update2() || legacy.Sub_43AF80() != 9 {
+		if !s.Update2() || legacy.ClientJoinState_43AF80() != 9 {
 			t.Fatal("join failure did not schedule retry")
 		}
 		attempts := 0
@@ -198,13 +198,13 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 	case "inactive":
 		legacy.Set_dword_5d4594_815044(0)
 		receive(netmsg.MSG_SERVER_JOIN_OK)
-		if legacy.Sub_43AF80() != 3 || noxClient.DrawFunc != nil {
+		if legacy.ClientJoinState_43AF80() != 3 || noxClient.DrawFunc != nil {
 			t.Fatal("inactive join accepted late approval")
 		}
 	case "foreign":
 		noxWorldSelected.SetAddr("192.0.2.44")
 		receive(netmsg.MSG_SERVER_JOIN_OK)
-		if legacy.Sub_43AF80() != 3 {
+		if legacy.ClientJoinState_43AF80() != 3 {
 			t.Fatal("foreign address changed join state")
 		}
 	case "nonblocking":
@@ -212,11 +212,11 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 			t.Fatal(err)
 		}
 		deadline := time.Now().Add(time.Second)
-		for legacy.Sub_43AF80() == 3 && time.Now().Before(deadline) {
+		for legacy.ClientJoinState_43AF80() == 3 && time.Now().Before(deadline) {
 			clientWaitForLobbyResults()
 			runtime.Gosched()
 		}
-		if legacy.Sub_43AF80() != 7 {
+		if legacy.ClientJoinState_43AF80() != 7 {
 			t.Fatal("production nonblocking frame did not consume actual UDP approval")
 		}
 	default:

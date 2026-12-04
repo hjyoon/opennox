@@ -96,19 +96,19 @@ func (s *SpellDef) GetAudio(snd int) sound.ID { // nox_xxx_spellGetAud44_424800
 }
 
 type PhonemeLeaf struct {
-	Ind int32
-	Pho [spell.PhonMax]*PhonemeLeaf
+	SpellID  int32                       // PE32 +0x00. Compared at GAME.EXE 0049BC73.
+	Children [spell.PhonMax]*PhonemeLeaf // PE32 +0x04. Indexed by phoneme at GAME.EXE 00424845.
 }
 
 func (p *PhonemeLeaf) C() unsafe.Pointer {
 	return unsafe.Pointer(p)
 }
 
-func (p *PhonemeLeaf) Next(ph spell.Phoneme) *PhonemeLeaf { // nox_xxx_updateSpellRelated_424830
-	if p == nil || !ph.Valid() {
+func (p *PhonemeLeaf) Next(phoneme spell.Phoneme) *PhonemeLeaf { // nox_xxx_updateSpellRelated_424830
+	if p == nil || !phoneme.Valid() {
 		return nil
 	}
-	return p.Pho[ph]
+	return p.Children[phoneme]
 }
 
 // MagicEntityClass is the native-width representation of the spell-gesture
@@ -139,11 +139,11 @@ var _ = [1]struct{}{}[magicEntityClassNativeSize-unsafe.Sizeof(MagicEntityClass{
 var _ = [1]struct{}{}[unsafe.Sizeof(MagicEntityClass{})-magicEntityClassNativeSize]
 
 type serverSpells struct {
-	s        *Server
-	byID     map[spell.ID]*SpellDef
-	tree     *PhonemeLeaf
-	Dur      SpellsDuration
-	AllowAll bool // a cheat to allow all spells
+	s                  *Server
+	byID               map[spell.ID]*SpellDef
+	phonemeRoot_597248 *PhonemeLeaf // GAME.EXE 00424820 returns the root pointer.
+	Dur                SpellsDuration
+	AllowAll           bool // a cheat to allow all spells
 }
 
 func (sp *serverSpells) init(s *Server) {
@@ -244,10 +244,10 @@ func (sp *serverSpells) NextValid(ind spell.ID) spell.ID {
 }
 
 func (sp *serverSpells) PhonemeTree() *PhonemeLeaf {
-	if sp.tree == nil {
-		sp.tree, _ = alloc.New(PhonemeLeaf{})
+	if sp.phonemeRoot_597248 == nil {
+		sp.phonemeRoot_597248, _ = alloc.New(PhonemeLeaf{})
 	}
-	return sp.tree
+	return sp.phonemeRoot_597248
 }
 
 func (sp *serverSpells) ManaCost(id spell.ID, costType int) int {
@@ -268,16 +268,17 @@ func (sp *serverSpells) ManaCost(id spell.ID, costType int) int {
 	return spl.Def.ManaCost
 }
 
-func (sp *serverSpells) Phoneme(ind spell.ID, ind2 int) spell.Phoneme {
-	spl := sp.DefByInd(ind)
+// Phoneme selects an entry from the spell sequence read by GAME.EXE 00424A20.
+func (sp *serverSpells) Phoneme(spellID spell.ID, phonemeIndex int) spell.Phoneme {
+	spl := sp.DefByInd(spellID)
 	if spl == nil {
 		return 0
 	}
-	list := spl.Def.Phonemes
-	if ind2 < 0 || ind2 >= len(list) {
+	sequence := spl.Def.Phonemes
+	if phonemeIndex < 0 || phonemeIndex >= len(sequence) {
 		return 0
 	}
-	return list[ind2]
+	return sequence[phonemeIndex]
 }
 
 func (sp *serverSpells) CanUseInTraps(ind spell.ID) bool {
@@ -385,16 +386,16 @@ func (sp *serverSpells) createSpellFrom(def *things.Spell, loadImage ImageLoader
 	}
 	sp.byID[ind] = spl
 	if len(spl.Def.Phonemes) != 0 {
-		leaf := sp.PhonemeTree()
-		for _, ph := range spl.Def.Phonemes {
-			next := leaf.Pho[ph]
-			if next == nil {
-				next, _ = alloc.New(PhonemeLeaf{})
-				leaf.Pho[ph] = next
+		node := sp.PhonemeTree()
+		for _, phoneme := range spl.Def.Phonemes {
+			child := node.Children[phoneme]
+			if child == nil {
+				child, _ = alloc.New(PhonemeLeaf{})
+				node.Children[phoneme] = child
 			}
-			leaf = next
+			node = child
 		}
-		leaf.Ind = int32(ind)
+		node.SpellID = int32(ind)
 		spl.Def.Phonemes = append(spl.Def.Phonemes, spell.PhonEnd)
 	}
 	if loadImage != nil {

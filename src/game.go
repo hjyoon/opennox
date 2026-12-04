@@ -1024,7 +1024,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.Nox_xxx_bookInit_45B9D0() == 0 {
 		return errors.New("nox_xxx_bookInit_45B9D0 failed")
 	}
-	if legacy.Sub_476E20() == nil {
+	if legacy.CreateClientSpellGestureWindow_476E20() == nil {
 		return errors.New("sub_476E20 failed")
 	}
 	if legacy.Sub_4BFAD0() == 0 {

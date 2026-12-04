@@ -329,14 +329,14 @@ func TestGame4RewardCEntryPacketsBoundsAndGuideReload(t *testing.T) {
 
 func TestGame4PhonemeCEntryAllSignedInputsAndSelection(t *testing.T) {
 	p := game4Owned(t, server.Player{})
-	old := game4PhonemeServices
-	t.Cleanup(func() { game4PhonemeServices = old })
+	old := phonemeSoundServices_4FE1C0
+	t.Cleanup(func() { phonemeSoundServices_4FE1C0 = old })
 	male := map[int8]int32{0: 193, 1: 186, 2: 187, 3: 192, 5: 188, 6: 191, 7: 190, 8: 189}
 	for _, isServer := range []bool{false, true} {
 		for _, mode := range []int{0, 1, 2, 3} {
 			calls := 0
-			game4PhonemeServices = func() game4PhonemeRuntime {
-				return game4PhonemeRuntime{server: isServer, class: func(code uint32, s bool) object.Class {
+			phonemeSoundServices_4FE1C0 = func() phonemeSoundRuntime_4FE1C0 {
+				return phonemeSoundRuntime_4FE1C0{isHost: isServer, classByCode: func(code uint32, s bool) object.Class {
 					if code != 0xfedcba98 || s != isServer {
 						t.Fatal("netcode/mode width")
 					}
@@ -344,7 +344,7 @@ func TestGame4PhonemeCEntryAllSignedInputsAndSelection(t *testing.T) {
 						return object.ClassMonster
 					}
 					return object.ClassPlayer
-				}, player: func(code uint32) *server.Player {
+				}, playerByCode: func(code uint32) *server.Player {
 					calls++
 					runtime.GC()
 					if mode == 3 {

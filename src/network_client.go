@@ -297,7 +297,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		if len(data) < 2 {
 			return -1
 		}
-		legacy.Sub_49BB80(data[1])
+		legacy.StartClientSpellGesture_49BB80(data[1])
 		return 2
 	case netmsg.MSG_REPORT_INVENTORY_LOADED:
 		legacy.Sub_467CA0()

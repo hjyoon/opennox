@@ -45,7 +45,7 @@ func (s *Server) PlayerPhonemeBroadcast4FC960(source *server.Object, phoneme int
 			firstUnit: s.Players.FirstUnit,
 			nextUnit:  s.Players.NextUnit,
 			spellGetPhoneme: func(netCode uint32, phoneme int8) int32 {
-				return legacy.Nox_xxx_spellGetPhoneme_4FE1C0(netCode, phoneme)
+				return legacy.ResolvePhonemeSound_4FE1C0(netCode, phoneme)
 			},
 			audioEvent: func(id int32, source *server.Object, kind int32, listener uint32) {
 				s.Audio.EventObj(sound.ID(id), source, int(kind), listener)

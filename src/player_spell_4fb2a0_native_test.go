@@ -78,11 +78,11 @@ func TestPlayerSpellNative4FB2A0PreservesPointersAndLiveReloads(t *testing.T) {
 	target3 := nativePlayerSpellTestValue(t, server.Object{})
 	root := nativePlayerSpellTestValue(t, server.PhonemeLeaf{})
 	leaves := []*server.PhonemeLeaf{
-		nativePlayerSpellTestValue(t, server.PhonemeLeaf{Ind: 10}),
-		nativePlayerSpellTestValue(t, server.PhonemeLeaf{Ind: 11}),
-		nativePlayerSpellTestValue(t, server.PhonemeLeaf{Ind: 12}),
-		nativePlayerSpellTestValue(t, server.PhonemeLeaf{Ind: 13}),
-		nativePlayerSpellTestValue(t, server.PhonemeLeaf{Ind: 14}),
+		nativePlayerSpellTestValue(t, server.PhonemeLeaf{SpellID: 10}),
+		nativePlayerSpellTestValue(t, server.PhonemeLeaf{SpellID: 11}),
+		nativePlayerSpellTestValue(t, server.PhonemeLeaf{SpellID: 12}),
+		nativePlayerSpellTestValue(t, server.PhonemeLeaf{SpellID: 13}),
+		nativePlayerSpellTestValue(t, server.PhonemeLeaf{SpellID: 14}),
 	}
 	players := []*server.Player{
 		nativePlayerSpellTestValue(t, server.Player{PlayerInd: 1}),

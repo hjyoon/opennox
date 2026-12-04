@@ -55,7 +55,7 @@ func playerSpellNativeHooks4FB2A0(deps playerSpellNativeDeps4FB2A0) playerSpellH
 			return leaf == deps.phonemeRoot
 		},
 		loadSpellID: func(leaf *server.PhonemeLeaf) int32 {
-			return leaf.Ind
+			return leaf.SpellID
 		},
 		hasGameFlag: deps.hasGameFlag,
 		loadCursorObj: func(update *server.PlayerUpdateData) *server.Object {
@@ -84,7 +84,7 @@ func playerSpellNativeHooks4FB2A0(deps playerSpellNativeDeps4FB2A0) playerSpellH
 			deps.informText(ntype.PlayerInd(index), byte(code), int(value))
 		},
 		informSpell: func(index, code uint8, leaf *server.PhonemeLeaf) {
-			deps.informText(ntype.PlayerInd(index), byte(code), int(leaf.Ind))
+			deps.informText(ntype.PlayerInd(index), byte(code), int(leaf.SpellID))
 		},
 		audioEvent: func(id int32, unit *server.Object, kind, code int32) {
 			deps.audioEvent(sound.ID(id), unit, int(kind), uint32(code))

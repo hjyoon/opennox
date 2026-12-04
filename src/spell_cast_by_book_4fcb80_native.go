@@ -149,7 +149,7 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 			return node.PhonemeNode
 		},
 		loadLeafSpell: func(leaf *server.PhonemeLeaf) int32 {
-			return leaf.Ind
+			return leaf.SpellID
 		},
 		loadSettings: deps.loadSettings,
 		loadPhonemeSequence: func(id int32) []spell.Phoneme {

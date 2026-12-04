@@ -13,38 +13,48 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var clientGestureDrawC unsafe.Pointer
+var clientSpellGestureDrawC_476E90 unsafe.Pointer
 
-// PhonemeFlashFramesOffset_6E0128 locates the eight frames written by GAME.EXE 00476E00.
-const PhonemeFlashFramesOffset_6E0128 = 1096596
-
-var (
-	clientGestureImages   [8]*noxrender.Image
-	clientGestureProgress *server.PhonemeLeaf
+const (
+	// PhonemeFlashFramesOffset_6E0128 locates the eight frames written by GAME.EXE 00476E00.
+	PhonemeFlashFramesOffset_6E0128 = 1096596
+	phonemeIconOffsets_5ABEA8       = 151208  // Eight screen offset pairs read by 00476E90.
+	phonemeIconIndices_5AEEF8       = 163576  // Maps phonemes to flash slots at 0049BC26.
+	gestureSpellIDOffset_712964     = 1303504 // Spell byte stored by 0049BB8A and cleared by 0049BBB0.
+	gesturePhonemeIndex_71296C      = 1303512 // Sequence index byte incremented at 0049BC5C.
+	gestureNextFrameOffset_712970   = 1303516 // DWORD holding the first eligible frame for the next phoneme.
 )
 
-func clientGestureFrame(index int) *uint32 {
-	return memmap.PtrUint32(0x5D4594, PhonemeFlashFramesOffset_6E0128+4*uintptr(index))
+var (
+	clientGestureImages_6E0108 [8]*noxrender.Image
+	clientGestureNode_712968   *server.PhonemeLeaf
+)
+
+func clientPhonemeFlashFrame(iconIndex int) *uint32 {
+	return memmap.PtrUint32(0x5D4594, PhonemeFlashFramesOffset_6E0128+4*uintptr(iconIndex))
 }
 
-func setClientGestureFrame(gesture int32) int32 {
-	if gesture >= 0 && int(gesture) < len(clientGestureImages) {
-		*clientGestureFrame(int(gesture)) = gameFrame()
+func setClientPhonemeFlashFrame_476E00(iconIndex int32) int32 {
+	if iconIndex >= 0 && int(iconIndex) < len(clientGestureImages_6E0108) {
+		*clientPhonemeFlashFrame(int(iconIndex)) = gameFrame()
 	}
-	return gesture
+	return iconIndex
 }
 
-func Sub_476E20() unsafe.Pointer { return createClientGestureWindow().C() }
+// CreateClientSpellGestureWindow_476E20 loads the eight gesture icons and registers their draw callback.
+func CreateClientSpellGestureWindow_476E20() unsafe.Pointer {
+	return createClientSpellGestureWindow().C()
+}
 
-func createClientGestureWindow() *gui.Window {
-	names := [...]string{
+func createClientSpellGestureWindow() *gui.Window {
+	iconNames := [...]string{
 		"SpellGestureNW", "SpellGestureN", "SpellGestureNE", "SpellGestureW",
 		"SpellGestureE", "SpellGestureSW", "SpellGestureS", "SpellGestureSE",
 	}
-	for i, name := range names {
-		img := Nox_xxx_gLoadImg(name)
-		clientGestureImages[i] = img
-		if img == nil {
+	for iconIndex, name := range iconNames {
+		icon := Nox_xxx_gLoadImg(name)
+		clientGestureImages_6E0108[iconIndex] = icon
+		if icon == nil {
 			return nil
 		}
 	}
@@ -53,73 +63,76 @@ func createClientGestureWindow() *gui.Window {
 	win.AnchorToCanvas(gui.CanvasCenter, gui.CanvasCenter)
 	if win != nil {
 		win.SetInputProc(nil)
-		if clientGestureDrawC != nil {
-			win.SetDrawC(clientGestureDrawC)
+		if clientSpellGestureDrawC_476E90 != nil {
+			win.SetDrawC(clientSpellGestureDrawC_476E90)
 		} else {
-			win.SetDraw(drawClientGestureWindow)
+			win.SetDraw(drawClientSpellGestureWindow_476E90)
 		}
 		win.SetTooltipFunc(nil)
 	}
 	return win
 }
 
-func drawClientGestureWindow(_ *gui.Window, _ *gui.WindowData) int {
-	offsets := memmap.PtrT[[8][2]int32](0x587000, 151208)
+func drawClientSpellGestureWindow_476E90(_ *gui.Window, _ *gui.WindowData) int {
+	iconOffsets := memmap.PtrT[[8][2]int32](0x587000, phonemeIconOffsets_5ABEA8)
 	origin := image.Pt(int(clientDisplayStorageNative.width)/2-16, int(clientDisplayStorageNative.height)/2-41)
-	for i, img := range clientGestureImages {
-		start := clientGestureFrame(i)
-		if *start == 0 {
+	for iconIndex, icon := range clientGestureImages_6E0108 {
+		flashStart := clientPhonemeFlashFrame(iconIndex)
+		if *flashStart == 0 {
 			continue
 		}
-		offset := offsets[i]
-		at := origin.Add(image.Pt(int(offset[0]), int(offset[1])))
-		GetClient().R2().DrawImageAt(img, at)
-		if gameFrame()-*start > 3 {
-			*start = 0
+		offset := iconOffsets[iconIndex]
+		position := origin.Add(image.Pt(int(offset[0]), int(offset[1])))
+		GetClient().R2().DrawImageAt(icon, position)
+		if gameFrame()-*flashStart > 3 {
+			*flashStart = 0
 		}
 	}
 	return 1
 }
 
-func Sub_49BB80(id byte) { startClientSpellGesture(id) }
+// StartClientSpellGesture_49BB80 starts the spell's phoneme sequence at the current frame.
+func StartClientSpellGesture_49BB80(spellID byte) { startClientSpellGesture_49BB80(spellID) }
 
-func startClientSpellGesture(id byte) *server.PhonemeLeaf {
-	*memmap.PtrUint8(0x5D4594, 1303504), *memmap.PtrUint8(0x5D4594, 1303512) = id, 0
-	*memmap.PtrUint32(0x5D4594, 1303516) = gameFrame()
-	clientGestureProgress = GetServer().S().Spells.PhonemeTree()
-	return clientGestureProgress
+func startClientSpellGesture_49BB80(spellID byte) *server.PhonemeLeaf {
+	*memmap.PtrUint8(0x5D4594, gestureSpellIDOffset_712964), *memmap.PtrUint8(0x5D4594, gesturePhonemeIndex_71296C) = spellID, 0
+	*memmap.PtrUint32(0x5D4594, gestureNextFrameOffset_712970) = gameFrame()
+	clientGestureNode_712968 = GetServer().S().Spells.PhonemeTree()
+	return clientGestureNode_712968
 }
 
-func Sub_49BBB0() {
-	*memmap.PtrUint8(0x5D4594, 1303504) = 0
+// ClearClientSpellGesture_49BBB0 clears the active spell byte.
+func ClearClientSpellGesture_49BBB0() {
+	*memmap.PtrUint8(0x5D4594, gestureSpellIDOffset_712964) = 0
 }
 
-func Sub_49BBC0() {
-	id := spell.ID(*memmap.PtrUint8(0x5D4594, 1303504))
-	if id == 0 {
+// AdvanceClientSpellGesture_49BBC0 plays and displays the next due phoneme.
+func AdvanceClientSpellGesture_49BBC0() {
+	spellID := spell.ID(*memmap.PtrUint8(0x5D4594, gestureSpellIDOffset_712964))
+	if spellID == 0 {
 		return
 	}
-	if clientGestureProgress == nil {
-		Sub_49BBB0()
+	if clientGestureNode_712968 == nil {
+		ClearClientSpellGesture_49BBB0()
 		return
 	}
-	index := memmap.PtrUint8(0x5D4594, 1303512)
-	phoneme := GetServer().S().Spells.Phoneme(id, int(*index))
+	phonemeIndex := memmap.PtrUint8(0x5D4594, gesturePhonemeIndex_71296C)
+	phoneme := GetServer().S().Spells.Phoneme(spellID, int(*phonemeIndex))
 	if !phoneme.Valid() {
-		Sub_49BBB0()
+		ClearClientSpellGesture_49BBB0()
 		return
 	}
-	nextFrame := memmap.PtrUint32(0x5D4594, 1303516)
-	if gameFrame() >= *nextFrame {
-		soundID := Nox_xxx_spellGetPhoneme_4FE1C0(uint32(ClientPlayerNetCode()), int8(phoneme))
+	nextPhonemeFrame := memmap.PtrUint32(0x5D4594, gestureNextFrameOffset_712970)
+	if gameFrame() >= *nextPhonemeFrame {
+		soundID := ResolvePhonemeSound_4FE1C0(uint32(ClientPlayerNetCode()), int8(phoneme))
 		Nox_xxx_clientPlaySoundSpecial_452D80(sound.ID(soundID), 100)
-		gesture := memmap.Uint32(0x587000, 163576+4*uintptr(phoneme))
-		setClientGestureFrame(int32(gesture))
-		*nextFrame = gameFrame() + 3
-		clientGestureProgress = clientGestureProgress.Next(phoneme)
-		*index = *index + 1
+		iconIndex := memmap.Uint32(0x587000, phonemeIconIndices_5AEEF8+4*uintptr(phoneme))
+		setClientPhonemeFlashFrame_476E00(int32(iconIndex))
+		*nextPhonemeFrame = gameFrame() + 3
+		clientGestureNode_712968 = clientGestureNode_712968.Next(phoneme)
+		*phonemeIndex = *phonemeIndex + 1
 	}
-	if clientGestureProgress == nil || clientGestureProgress.Ind == int32(id) {
-		Sub_49BBB0()
+	if clientGestureNode_712968 == nil || clientGestureNode_712968.SpellID == int32(spellID) {
+		ClearClientSpellGesture_49BBB0()
 	}
 }

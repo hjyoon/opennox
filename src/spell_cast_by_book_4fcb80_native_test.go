@@ -108,8 +108,8 @@ func TestSpellCastByBookNative4FCB80Layouts(t *testing.T) {
 		{"Player.PlayerInd", unsafe.Offsetof(server.Player{}.PlayerInd), wantPlayerIndex},
 		{"Player.CursorVec", unsafe.Offsetof(server.Player{}.CursorVec), wantPlayerCursor},
 		{"Player.SpellTarget", unsafe.Offsetof(server.Player{}.SpellTarget), wantPlayerTarget},
-		{"PhonemeLeaf.Ind", unsafe.Offsetof(server.PhonemeLeaf{}.Ind), 0},
-		{"PhonemeLeaf.Pho", unsafe.Offsetof(server.PhonemeLeaf{}.Pho), wantLeafChildren},
+		{"PhonemeLeaf.SpellID", unsafe.Offsetof(server.PhonemeLeaf{}.SpellID), 0},
+		{"PhonemeLeaf.Children", unsafe.Offsetof(server.PhonemeLeaf{}.Children), wantLeafChildren},
 		{"Settings.BroadcastGestures", unsafe.Offsetof(server.Settings{}.BroadcastGestures), 62},
 	}
 	for _, check := range checks {
@@ -207,8 +207,8 @@ func spellBookUnexpectedNativeDeps4FCB80(t *testing.T) spellCastByBookNativeDeps
 }
 
 func TestSpellCastByBookNative4FCB80BindsMismatchPointersAndFields(t *testing.T) {
-	leafA := &server.PhonemeLeaf{Ind: 3}
-	leafB := &server.PhonemeLeaf{Ind: 9}
+	leafA := &server.PhonemeLeaf{SpellID: 3}
+	leafB := &server.PhonemeLeaf{SpellID: 9}
 	player := &server.Player{PlayerInd: 0xe7}
 	update := &server.PlayerUpdateData{Player: player}
 	objectA := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
@@ -288,7 +288,7 @@ func TestSpellCastByBookNative4FCB80BindsMismatchPointersAndFields(t *testing.T)
 }
 
 func TestSpellCastByBookNative4FCB80FinalPlayerAndUnlink(t *testing.T) {
-	leaf := &server.PhonemeLeaf{Ind: int32(spell.SPELL_GLYPH)}
+	leaf := &server.PhonemeLeaf{SpellID: int32(spell.SPELL_GLYPH)}
 	target := new(server.Object)
 	player := &server.Player{PlayerInd: 19, CursorVec: image.Pt(123, -456)}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -363,7 +363,7 @@ func TestSpellCastByBookNative4FCB80FinalPlayerAndUnlink(t *testing.T) {
 }
 
 func TestSpellCastByBookNative4FCB80NonPlayerUsesNilCastArgument(t *testing.T) {
-	leaf := &server.PhonemeLeaf{Ind: 9}
+	leaf := &server.PhonemeLeaf{SpellID: 9}
 	unit := new(server.Object)
 	node := &server.MagicEntityClass{Caster: unit, SpellIDs: [5]int32{9}, PhonemeNode: leaf, PhonemeIndex: 1}
 	head := node

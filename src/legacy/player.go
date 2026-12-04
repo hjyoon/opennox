@@ -108,9 +108,9 @@ func nox_xxx_playerSpell_4FB2A0_magic_plyrspel(up *nox_object_t) {
 }
 
 //export nox_xxx_updateSpellRelated_424830
-func nox_xxx_updateSpellRelated_424830(p unsafe.Pointer, ph_cgo int32) unsafe.Pointer {
-	ph := int(ph_cgo)
-	return ((*server.PhonemeLeaf)(p)).Next(spell.Phoneme(ph)).C()
+func nox_xxx_updateSpellRelated_424830(nodePtr unsafe.Pointer, phonemeIndex int32) unsafe.Pointer {
+	phoneme := int(phonemeIndex)
+	return ((*server.PhonemeLeaf)(nodePtr)).Next(spell.Phoneme(phoneme)).C()
 }
 
 //export nox_common_playerInfoGetFirst_416EA0

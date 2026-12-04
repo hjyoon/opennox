@@ -116,40 +116,40 @@ func testRegisteredEffectChild4B7540(t *testing.T, name string) {
 		dr.PosVec = image.Pt(164, 264)
 		dr.ZVal = 8
 		effect := dr.UnionEffect()
-		effect.Field_108, effect.Field_109 = 0x03e0, 0x001f
+		effect.WordAt1B0, effect.WordAt1B4 = 0x03e0, 0x001f
 		if strings.HasPrefix(name, "bubble-") {
 			dr.DrawFuncPtr = legacy.Get_nox_thing_bubble_draw()
-			effect.Field_110 = 4 | 1<<8 | 1<<16 | 7<<24
-			effect.Field_111 = 3 | 1<<8 | uint32(byte(0xfe))<<16
+			effect.WordAt1B8 = 4 | 1<<8 | 1<<16 | 7<<24
+			effect.WordAt1BC = 3 | 1<<8 | uint32(byte(0xfe))<<16
 			switch name {
 			case "bubble-shrink":
-				effect.Field_110 = 1 | 2<<8 | 1<<16 | 6<<24
+				effect.WordAt1B8 = 1 | 2<<8 | 1<<16 | 6<<24
 			case "bubble-deadline":
 				dr.Deadline = 1
 			case "bubble-remove-before-draw":
-				effect.Field_110 = 3<<8 | 4<<16 | 4<<24
+				effect.WordAt1B8 = 3<<8 | 4<<16 | 4<<24
 			case "bubble-remove-after-draw":
-				effect.Field_110 = 1 | 3<<8 | 1<<16 | 4<<24
+				effect.WordAt1B8 = 1 | 3<<8 | 1<<16 | 4<<24
 			case "bubble-negative-altitude":
 				dr.ZVal = 1
 			}
 		} else {
 			dr.DrawFuncPtr = legacy.Get_nox_thing_vortex_draw()
-			effect.Field_110, effect.Field_111 = 164, 264
-			effect.Field_112 = 0 | 2<<8 | 10<<16 | 1<<24
+			effect.WordAt1B8, effect.WordAt1BC = 164, 264
+			effect.WordAt1C0 = 0 | 2<<8 | 10<<16 | 1<<24
 			switch name {
 			case "vortex-back":
-				effect.Field_112 |= 192
+				effect.WordAt1C0 |= 192
 			case "vortex-wrap":
-				effect.Field_112 = 1 | uint32(byte(0xfe))<<8 | 10<<16 | 1<<24
+				effect.WordAt1C0 = 1 | uint32(byte(0xfe))<<8 | 10<<16 | 1<<24
 			case "vortex-expiry":
 				dr.ZVal = 399
 				// Keep the lifted point inside the actual viewport.
-				effect.Field_111 = 664
+				effect.WordAt1BC = 664
 			case "vortex-outside":
-				effect.Field_110 = 300
+				effect.WordAt1B8 = 300
 			case "vortex-boundary":
-				effect.Field_110 = 90
+				effect.WordAt1B8 = 90
 			}
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(dr.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {

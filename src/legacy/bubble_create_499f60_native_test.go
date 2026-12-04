@@ -80,8 +80,8 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 			dr.ZVal, dr.ZVal2 = 17, 0xCAFE
 			dr.LightColor = noxrender.RGB{R: 0x1AB, G: -2, B: 0x345}
 			dr.NextDrawable, dr.NextUpdatingDrawable = sentinel, sentinel
-			dr.UnionEffect().Field_111 = 0xA5000000
-			dr.UnionEffect().Field_112 = 0x11223344
+			dr.UnionEffect().WordAt1BC = 0xA5000000
+			dr.UnionEffect().WordAt1C0 = 0x11223344
 			c.dr = dr
 			c.cli.Objs.DrawableHead_6D3DC0 = dr
 			sentinel.NetCode32 = 0x1234
@@ -105,11 +105,11 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 				t.Fatalf("native light color changed: %+v", dr.LightColor)
 			}
 			want := client.DrawableUnionEffect{
-				Field_108: noxcolor.RGB5551Color(0xAB, 0xFE, 0x45).Color32(),
-				Field_109: noxcolor.RGB5551Color(tc.rgb[0], tc.rgb[1], tc.rgb[2]).Color32(),
-				Field_110: 0x808001FE,
-				Field_111: 0xA5FBFFAB,
-				Field_112: 0x11223344,
+				WordAt1B0: noxcolor.RGB5551Color(0xAB, 0xFE, 0x45).Color32(),
+				WordAt1B4: noxcolor.RGB5551Color(tc.rgb[0], tc.rgb[1], tc.rgb[2]).Color32(),
+				WordAt1B8: 0x808001FE,
+				WordAt1BC: 0xA5FBFFAB,
+				WordAt1C0: 0x11223344,
 			}
 			if got := *dr.UnionEffect(); got != want {
 				t.Fatalf("effect payload = %+v; want %+v", got, want)
@@ -160,7 +160,7 @@ func TestBubbleCreate499F60ColorUsesFirstMatchingCache(t *testing.T) {
 	c.dr = dr
 	*memmap.PtrUint32(0x5D4594, 1217528) = 100 // Red and green share a live type ID.
 	SpawnBubbleParticle_499F60(100, image.Point{}, 1, 3, 4, 1, 0, 0, 2)
-	if got, want := dr.UnionEffect().Field_109, noxcolor.RGB5551Color(255, 128, 128).Color32(); got != want {
+	if got, want := dr.UnionEffect().WordAt1B4, noxcolor.RGB5551Color(255, 128, 128).Color32(); got != want {
 		t.Fatalf("center color = %#x; want first (red) match %#x", got, want)
 	}
 }

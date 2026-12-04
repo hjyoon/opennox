@@ -542,12 +542,13 @@ type DrawableUnionItem struct {
 	MaxCharges            int16          // PE32 drawable +0x1C2. Stored with the current count by 00467930.
 }
 
+// DrawableUnionEffect exposes the five PE32 words shared by drawable effect payloads.
 type DrawableUnionEffect struct {
-	Field_108 uint32 // 108, 432
-	Field_109 uint32 // 109, 436
-	Field_110 uint32 // 110, 440
-	Field_111 uint32 // 111, 444
-	Field_112 uint32 // 112, 448
+	WordAt1B0 uint32 // PE32 Drawable +0x1B0.
+	WordAt1B4 uint32 // PE32 Drawable +0x1B4.
+	WordAt1B8 uint32 // PE32 Drawable +0x1B8.
+	WordAt1BC uint32 // PE32 Drawable +0x1BC.
+	WordAt1C0 uint32 // PE32 Drawable +0x1C0.
 }
 
 // DrawableUnionSpark holds the shared spark trajectory and lifetime state.
@@ -831,25 +832,25 @@ func (s *Drawable) UnionPlateColors() *DrawableUnionPlateColors {
 // ColorLightKeyframeCountsWord exposes PE32 +0x1B0. GAME.EXE 004CE396
 // through 004CE3AA read the counts for color, intensity, and penumbra.
 func (s *Drawable) ColorLightKeyframeCountsWord() *uint32 {
-	return &s.UnionEffect().Field_108
+	return &s.UnionEffect().WordAt1B0
 }
 
 // GeneratorTransitionFramesWord exposes PE32 +0x1B0. GAME.EXE 004BC739
 // initializes the animation countdown that 004BC85A advances.
 func (s *Drawable) GeneratorTransitionFramesWord() *uint32 {
-	return &s.UnionEffect().Field_108
+	return &s.UnionEffect().WordAt1B0
 }
 
 // ShieldTargetNetCodeWord exposes PE32 +0x1B0. GAME.EXE 004B8026 reads
 // the target code to resolve the shield's drawable.
 func (s *Drawable) ShieldTargetNetCodeWord() *uint32 {
-	return &s.UnionEffect().Field_108
+	return &s.UnionEffect().WordAt1B0
 }
 
 // BookEntryIDWord exposes PE32 +0x1B0. GAME.EXE 004BF502 reads the book entry
 // and 004BF524 stores the request sentinel before asking for it.
 func (s *Drawable) BookEntryIDWord() *uint32 {
-	return &s.UnionEffect().Field_108
+	return &s.UnionEffect().WordAt1B0
 }
 
 // SetBookEntryIDFromPacket writes the low byte of the ID for MSG_INFO_BOOK_DATA.

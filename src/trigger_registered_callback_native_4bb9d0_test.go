@@ -78,9 +78,9 @@ func applyTriggerOriginalRow4BB9D0(dr *client.Drawable, row triggerOriginalRow4B
 	for i, ptr := range fields {
 		*ptr = math.Float32frombits(row.ShapeBits[i])
 	}
-	dr.UnionEffect().Field_108 = 0x89abcdef
-	dr.UnionEffect().Field_109 = 0xbeef0123
-	dr.UnionEffect().Field_110 = 0x12345678
+	dr.UnionEffect().WordAt1B0 = 0x89abcdef
+	dr.UnionEffect().WordAt1B4 = 0xbeef0123
+	dr.UnionEffect().WordAt1B8 = 0x12345678
 }
 
 // Original ADD/LEA instructions produce signed dword endpoints. Translate the

@@ -167,14 +167,14 @@ func testRegisteredGlowOrbChild4B6B80(t *testing.T, name string) {
 			t.Fatal("actual native records must be above 4 GiB")
 		}
 		effect := dr.UnionEffect()
-		effect.Field_108 = uint32(204) | uint32(310)<<16
-		effect.Field_110 = 8 << 24
-		effect.Field_111 = 6 | 2<<8 | 2<<16 | 0xa5<<24
+		effect.WordAt1B0 = uint32(204) | uint32(310)<<16
+		effect.WordAt1B8 = 8 << 24
+		effect.WordAt1BC = 6 | 2<<8 | 2<<16 | 0xa5<<24
 		if style == "fade-last" {
-			effect.Field_111 = 1 | 1<<8 | 1<<16 | 0xa5<<24
+			effect.WordAt1BC = 1 | 1<<8 | 1<<16 | 0xa5<<24
 		}
 		if style == "arrival" {
-			effect.Field_108 = uint32(pos.X+3) | uint32(pos.Y+4)<<16
+			effect.WordAt1B0 = uint32(pos.X+3) | uint32(pos.Y+4)<<16
 		}
 		var result int
 		if direct {

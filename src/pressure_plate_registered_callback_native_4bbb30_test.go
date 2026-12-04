@@ -89,7 +89,7 @@ func applyPressurePlateOriginalRow4BBB30(dr *client.Drawable, row pressurePlateO
 	// PE32 visibility reads exactly six bytes. These next two bytes must
 	// neither activate a zero-RGB plate nor be modified by the draw.
 	dr.UnionPlateColors().SecondaryGreenBlue = uint32(rgb[4]) | uint32(rgb[5])<<8 | 0xbeef0000
-	dr.UnionEffect().Field_110 = 0x12345678
+	dr.UnionEffect().WordAt1B8 = 0x12345678
 }
 
 // Original ADD/LEA instructions produce signed dword endpoints. Translate the

@@ -111,7 +111,7 @@ func TestManaBombOriginal499520(t *testing.T) {
 			makeDr := func() *client.Drawable {
 				d := &client.Drawable{ZVal: uint16(pattern), VelZ: int8(in.Fill), AngleOrIdleState: in.Fill, EffectDirectionWord: pattern, PreviousPositionX: pattern, PreviousPositionY: pattern, AnimationStartFrame: in.Frame}
 				e := d.UnionEffect()
-				e.Field_108, e.Field_109, e.Field_110, e.Field_111, e.Field_112 = pattern, pattern, pattern, pattern, pattern
+				e.WordAt1B0, e.WordAt1B4, e.WordAt1B8, e.WordAt1BC, e.WordAt1C0 = pattern, pattern, pattern, pattern, pattern
 				if in.Fill != 0 {
 					d.ClientUpdateFuncPtr = unsafe.Pointer(marker)
 				}
@@ -132,7 +132,7 @@ func TestManaBombOriginal499520(t *testing.T) {
 					t.Fatal("unexpected update pointer")
 				}
 				e := d.UnionEffect()
-				return manaBombOriginalState499520{Pos: [2]int{d.PosVec.X, d.PosVec.Y}, Effect: [5]uint32{e.Field_108, e.Field_109, e.Field_110, e.Field_111, e.Field_112}, Z: int16(d.ZVal), VelZ: d.VelZ, Aux: d.AngleOrIdleState, Field127: d.EffectDirectionWord, Update: update, Field8: d.PreviousPositionX, Field9: d.PreviousPositionY}
+				return manaBombOriginalState499520{Pos: [2]int{d.PosVec.X, d.PosVec.Y}, Effect: [5]uint32{e.WordAt1B0, e.WordAt1B4, e.WordAt1B8, e.WordAt1BC, e.WordAt1C0}, Z: int16(d.ZVal), VelZ: d.VelZ, Aux: d.AngleOrIdleState, Field127: d.EffectDirectionWord, Update: update, Field8: d.PreviousPositionX, Field9: d.PreviousPositionY}
 			}
 			source := makeDr()
 			source.PosVec = image.Pt(100, 200)

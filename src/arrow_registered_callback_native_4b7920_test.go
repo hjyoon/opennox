@@ -311,8 +311,8 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		}
 		dr.EffectReferenceX, dr.EffectReferenceY = uint32(int32(previous.X)), uint32(int32(previous.Y))
 		dr.AnimationFrame = 1
-		dr.UnionEffect().Field_108, dr.UnionEffect().Field_109 = uint32(int32(previous.X)), uint32(int32(previous.Y))
-		dr.UnionEffect().Field_111 = 0xabcddcba
+		dr.UnionEffect().WordAt1B0, dr.UnionEffect().WordAt1B4 = uint32(int32(previous.X)), uint32(int32(previous.Y))
+		dr.UnionEffect().WordAt1BC = 0xabcddcba
 		if isTail {
 			lifetime := 20
 			switch style {

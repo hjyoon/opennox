@@ -200,7 +200,7 @@ func testRegisteredWaypointChild4B9790(t *testing.T, name string) {
 			t.Fatal("actual C-owned drawable/viewport must be above 4 GiB")
 		}
 		dr.ZVal, dr.VelZ = 17, -3
-		dr.UnionEffect().Field_108, dr.UnionEffect().Field_109 = 0x12345678, 0x90abcdef
+		dr.UnionEffect().WordAt1B0, dr.UnionEffect().WordAt1B4 = 0x12345678, 0x90abcdef
 		c.Objs.ScheduleDrawableExpiry_49B950(dr, 30)
 		beforeDR := registeredEffectBytes4B7540(dr)
 		beforeGraph := registeredRainGraph4B7310(t, c)

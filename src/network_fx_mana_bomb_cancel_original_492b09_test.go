@@ -114,7 +114,7 @@ func TestManaBombCancelOriginal492B09(t *testing.T) {
 					}
 					d := &client.Drawable{PosVec: pos, ZVal: uint16(pattern), VelZ: int8(in.Fill), AngleOrIdleState: in.Fill, EffectDirectionWord: pattern}
 					e := d.UnionEffect()
-					e.Field_108, e.Field_109, e.Field_110, e.Field_111, e.Field_112 = pattern, pattern, pattern, pattern, pattern
+					e.WordAt1B0, e.WordAt1B4, e.WordAt1B8, e.WordAt1BC, e.WordAt1C0 = pattern, pattern, pattern, pattern, pattern
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(d)) <= math.MaxUint32 {
 						t.Fatal("native pointer must exceed4GiB")
 					}
@@ -123,7 +123,7 @@ func TestManaBombCancelOriginal492B09(t *testing.T) {
 				},
 				activate: func(d *client.Drawable) {
 					e := d.UnionEffect()
-					states = append(states, activation{ids[d], [2]int{d.PosVec.X, d.PosVec.Y}, [5]uint32{e.Field_108, e.Field_109, e.Field_110, e.Field_111, e.Field_112}, int16(d.ZVal), d.VelZ, d.AngleOrIdleState})
+					states = append(states, activation{ids[d], [2]int{d.PosVec.X, d.PosVec.Y}, [5]uint32{e.WordAt1B0, e.WordAt1B4, e.WordAt1B8, e.WordAt1BC, e.WordAt1C0}, int16(d.ZVal), d.VelZ, d.AngleOrIdleState})
 					trace = append(trace, map[string]any{"service": "activate", "id": ids[d]})
 					before, scrubbed := initial[d], *d
 					scrubbed.ZVal, scrubbed.VelZ, scrubbed.AngleOrIdleState = before.ZVal, before.VelZ, before.AngleOrIdleState

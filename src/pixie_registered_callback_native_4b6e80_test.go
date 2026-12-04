@@ -213,7 +213,7 @@ func testRegisteredPixieChild4B6E80(t *testing.T, name string) {
 			// Original PixieDraw does not own the update-time deadline removal.
 			dr.Deadline = frame - 1
 		}
-		dr.UnionEffect().Field_108, dr.UnionEffect().Field_111 = 0xaabbccdd, 0xabcddcba
+		dr.UnionEffect().WordAt1B0, dr.UnionEffect().WordAt1BC = 0xaabbccdd, 0xabcddcba
 		beforeDR := registeredEffectBytes4B7540(dr)
 		var result int
 		if direct {

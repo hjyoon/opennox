@@ -309,7 +309,7 @@ func TestClientAskInfo4BF050BookRequestPendingAndReply(t *testing.T) {
 	}{{1, 1, 137}, {2, 2, 41}, {4, 4, 6}, {7, 1, 137}, {6, 2, 41}} {
 		f := newTooltipFixture4BF050(t)
 		f.dr.ObjClass, f.dr.ObjSubClass = object.ClassInfoBook, object.SubClass(tc.subclass)
-		f.dr.UnionEffect().Field_109 = 0x11223344
+		f.dr.UnionEffect().WordAt1B4 = 0x11223344
 		calls := 0
 		f.d.send = func(recipient int, p []byte, related *server.Object, disconnect int) int {
 			calls++
@@ -320,7 +320,7 @@ func TestClientAskInfo4BF050BookRequestPendingAndReply(t *testing.T) {
 			return -1 // The pending sentinel is retained even if send fails.
 		}
 		if p := f.run(); p != f.d.scratch || alloc.GoString16(p) != "" || calls != 1 ||
-			!reflect.DeepEqual(f.trace, []string{"copy", "wire"}) || f.dr.UnionEffect().Field_109 != 0x11223344 {
+			!reflect.DeepEqual(f.trace, []string{"copy", "wire"}) || f.dr.UnionEffect().WordAt1B4 != 0x11223344 {
 			t.Fatalf("book kind=%d result=%q calls=%d trace=%v", tc.kind, alloc.GoString16(p), calls, f.trace)
 		}
 		f.trace = nil

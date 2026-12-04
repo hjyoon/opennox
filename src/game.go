@@ -1018,7 +1018,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.Nox_game_initOptionsInGame_4ADAD0() == 0 {
 		return errors.New("nox_game_initOptionsInGame_4ADAD0 failed")
 	}
-	if legacy.Sub_48D000_initGuiKick() == 0 {
+	if legacy.InitVoteWindow_48D000() == 0 {
 		// This window is not present in Nox Demo and this must not prevent the game from booting
 		gameLog.Printf("failed to initialize GuiKick.wnd")
 	}
@@ -1087,7 +1087,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.Nox_xxx_guiChatIconLoad_445650() == 0 {
 		return errors.New("nox_xxx_guiChatIconLoad_445650 failed")
 	}
-	if legacy.Sub_4C3390() == 0 {
+	if legacy.InitVoteIndicator_4C3390() == 0 {
 		return errors.New("sub_4C3390 failed")
 	}
 	if legacy.Sub_48C980() == 0 {
@@ -1422,7 +1422,7 @@ func sub_473840() {
 	legacy.Nox_gui_itemAmount_free_4C03E0()
 	destroyCampaignSaveWindow_46CCB0()
 	legacy.Sub_4AE3B0()
-	legacy.Sub_48D450()
+	legacy.DestroyVoteWindow_48D450()
 	legacy.Sub_4C4220()
 	legacy.Nox_xxx_closeP2PTradeWnd_4C12A0()
 	legacy.Sub_4BFD10()
@@ -1430,7 +1430,7 @@ func sub_473840() {
 	legacy.Sub_478F80()
 	legacy.Sub_479D10()
 	legacy.Sub_4AB470()
-	legacy.Sub_4C34A0()
+	legacy.DestroyVoteIndicator_4C34A0()
 	legacy.Sub_445770()
 	legacy.Sub_456240()
 	legacy.Sub_455EE0()

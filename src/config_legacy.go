@@ -500,13 +500,13 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			legacy.Set_nox_server_resetQuestMinVotes_229988(v)
+			legacy.SetQuestResetVoteMinimum_5BF264(v)
 		case "KickQuestPlayerMinVotes":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			legacy.Set_nox_server_kickQuestPlayerMinVotes_229992(v)
+			legacy.SetQuestKickVoteMinimum_5BF268(v)
 		case "Fullscreen":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
@@ -747,8 +747,8 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	sect.Set("CamperAlarm", strconv.Itoa(bool2int((legacy.Nox_xxx_getServerSubFlags_409E60()>>13)&0x1 != 0)))
 	sect.Set("ItemRespawn", strconv.Itoa(bool2int(sub_409F40(2))))
 	sect.Set("MinKickVotes", strconv.Itoa(int(memmap.Uint32(0x587000, 229980))))
-	sect.Set("ResetQuestMinVotes", strconv.Itoa(int(legacy.Get_nox_server_resetQuestMinVotes_229988())))
-	sect.Set("KickQuestPlayerMinVotes", strconv.Itoa(int(legacy.Get_nox_server_kickQuestPlayerMinVotes_229992())))
+	sect.Set("ResetQuestMinVotes", strconv.Itoa(int(legacy.QuestResetVoteMinimum_5BF264())))
+	sect.Set("KickQuestPlayerMinVotes", strconv.Itoa(int(legacy.QuestKickVoteMinimum_5BF268())))
 
 	v16, arr := sub_48A020(0)
 	sect.Set("LANFilters", fmt.Sprintf("%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",

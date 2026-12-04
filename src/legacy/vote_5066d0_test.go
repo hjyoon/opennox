@@ -17,8 +17,8 @@ func TestVote5066D0PreservesNativeAllocatorRecordsLinksAndPlayerPointers(t *test
 	handles.InitHigh()
 	// The production shutdown path is intentionally idempotent so this test is
 	// independent of whether a prior test initialized the global vote class.
-	Sub_506720()
-	if got := Nox_xxx_allocVoteArray_5066D0(); got != 1 {
+	FreeVotePool_506720()
+	if got := InitVotePool_5066D0(); got != 1 {
 		t.Fatalf("alloc vote array = %d, want 1", got)
 	}
 
@@ -32,7 +32,7 @@ func TestVote5066D0PreservesNativeAllocatorRecordsLinksAndPlayerPointers(t *test
 	minimumVotes := memmap.PtrUint32(0x587000, 229980)
 	oldMinimumVotes := *minimumVotes
 	t.Cleanup(func() {
-		Sub_506720()
+		FreeVotePool_506720()
 		gameFrameHook = oldFrameHook
 		*minimumVotes = oldMinimumVotes
 		freePlayer()
@@ -99,7 +99,7 @@ func TestVote5066D0PreservesNativeAllocatorRecordsLinksAndPlayerPointers(t *test
 	const remainingMask = uint32(1 << 7)
 	voteSetVoters5066D0(created, initialMask, 2)
 	voteSetVoters5066D0(sentinel, initialMask, 2)
-	Sub_506740(unit)
+	RemovePlayerVotes_506740(unit)
 	for name, vote := range map[string]unsafe.Pointer{"created": created, "sentinel": sentinel} {
 		if got := voteVoters5066D0(vote); got != remainingMask {
 			t.Fatalf("%s voters = %#x, want %#x", name, got, remainingMask)
@@ -127,39 +127,39 @@ func TestVote5066D0PreservesNativeAllocatorRecordsLinksAndPlayerPointers(t *test
 		}
 	}
 
-	Sub_506740(unit2)
-	if voteHead5066D0() != nil || Sub_5071C0() {
+	RemovePlayerVotes_506740(unit2)
+	if voteHead5066D0() != nil || HasActiveVote_5071C0() {
 		t.Fatalf("removing the final voter left vote state head=%p active=%v",
-			voteHead5066D0(), Sub_5071C0())
+			voteHead5066D0(), HasActiveVote_5071C0())
 	}
 	emptyVote := voteRecordAlloc5066D0()
 	if emptyVote == nil || voteRecordAdd506AD0(emptyVote) != emptyVote {
 		t.Fatalf("empty fixture allocation/add = %p/%p", emptyVote, voteHead5066D0())
 	}
-	Sub_506740(unit)
-	if voteHead5066D0() != nil || Sub_5071C0() {
+	RemovePlayerVotes_506740(unit)
+	if voteHead5066D0() != nil || HasActiveVote_5071C0() {
 		t.Fatalf("disconnect cleanup retained an already-empty vote: head=%p active=%v",
-			voteHead5066D0(), Sub_5071C0())
+			voteHead5066D0(), HasActiveVote_5071C0())
 	}
 	resetVote := voteRecordAlloc5066D0()
 	if resetVote == nil || voteRecordAdd506AD0(resetVote) != resetVote {
 		t.Fatalf("reset fixture allocation/add = %p/%p", resetVote, voteHead5066D0())
 	}
 	allocator := voteAllocator5066D0()
-	Sub_506700()
-	if voteHead5066D0() != nil || voteAllocator5066D0() != allocator || Sub_5071C0() {
+	ResetVotes_506700()
+	if voteHead5066D0() != nil || voteAllocator5066D0() != allocator || HasActiveVote_5071C0() {
 		t.Fatalf("reset left vote state head=%p allocator=%p active=%v, want nil/%p/false",
-			voteHead5066D0(), voteAllocator5066D0(), Sub_5071C0(), allocator)
+			voteHead5066D0(), voteAllocator5066D0(), HasActiveVote_5071C0(), allocator)
 	}
 	reused := voteRecordAlloc5066D0()
-	if reused == nil || voteRecordAdd506AD0(reused) != reused || !Sub_5071C0() {
+	if reused == nil || voteRecordAdd506AD0(reused) != reused || !HasActiveVote_5071C0() {
 		t.Fatalf("allocator was not reusable after reset: vote=%p head=%p active=%v",
-			reused, voteHead5066D0(), Sub_5071C0())
+			reused, voteHead5066D0(), HasActiveVote_5071C0())
 	}
 
-	Sub_506720()
-	if voteHead5066D0() != nil || voteAllocator5066D0() != nil || Sub_5071C0() {
+	FreeVotePool_506720()
+	if voteHead5066D0() != nil || voteAllocator5066D0() != nil || HasActiveVote_5071C0() {
 		t.Fatalf("shutdown left vote state head=%p allocator=%p active=%v",
-			voteHead5066D0(), voteAllocator5066D0(), Sub_5071C0())
+			voteHead5066D0(), voteAllocator5066D0(), HasActiveVote_5071C0())
 	}
 }

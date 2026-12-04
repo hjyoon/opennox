@@ -12,8 +12,8 @@ import (
 var (
 	_ [unsafe.Sizeof(C.nox_vote_5066D0{})]byte          = [unsafe.Sizeof(gameVote{})]byte{}
 	_ [unsafe.Sizeof(C.nox_vote_state_t{})]byte         = [unsafe.Sizeof(gameVoteState{})]byte{}
-	_ [unsafe.Offsetof(C.nox_vote_5066D0{}.team)]byte   = [unsafe.Offsetof(gameVote{}.team)]byte{}
-	_ [unsafe.Offsetof(C.nox_vote_5066D0{}.target)]byte = [unsafe.Offsetof(gameVote{}.target)]byte{}
+	_ [unsafe.Offsetof(C.nox_vote_5066D0{}.team)]byte   = [unsafe.Offsetof(gameVote{}.eligibleTeam)]byte{}
+	_ [unsafe.Offsetof(C.nox_vote_5066D0{}.target)]byte = [unsafe.Offsetof(gameVote{}.targetUnit)]byte{}
 	_ [unsafe.Offsetof(C.nox_vote_5066D0{}.next)]byte   = [unsafe.Offsetof(gameVote{}.next)]byte{}
 )
 
@@ -24,12 +24,12 @@ func nativeGameVote(vote *gameVote) *C.nox_vote_5066D0 {
 
 //export nox_xxx_allocVoteArray_5066D0
 func nox_xxx_allocVoteArray_5066D0() C.int {
-	return C.int(Nox_xxx_allocVoteArray_5066D0())
+	return C.int(InitVotePool_5066D0())
 }
 
 //export sub_506700
 func sub_506700() {
-	Sub_506700()
+	ResetVotes_506700()
 }
 
 //export sub_506720
@@ -114,7 +114,7 @@ func sub_506E50(unit *C.nox_object_t, name *C.wchar2_t) {
 
 //export nox_xxx_voteUptate_506F30
 func nox_xxx_voteUptate_506F30() {
-	Nox_xxx_voteUptate_506F30()
+	UpdateVotes_506F30()
 }
 
 //export sub_506F80
@@ -153,10 +153,10 @@ func nox_vote_state_storage() *C.nox_vote_state_t {
 }
 
 //export nox_vote_head_5066D0
-func nox_vote_head_5066D0() *C.nox_vote_5066D0 { return nativeGameVote(game4VoteHead) }
+func nox_vote_head_5066D0() *C.nox_vote_5066D0 { return nativeGameVote(activeVoteHead_75AE3C) }
 
 //export nox_vote_allocator_5066D0
-func nox_vote_allocator_5066D0() unsafe.Pointer { return voteStorage.allocator }
+func nox_vote_allocator_5066D0() unsafe.Pointer { return voteStorage.recordPool_75AE38 }
 
 //export nox_vote_record_size_5066D0
 func nox_vote_record_size_5066D0() C.size_t { return C.sizeof_nox_vote_5066D0 }
@@ -182,7 +182,7 @@ func nox_vote_team_5066D0(vote *C.nox_vote_5066D0) *C.nox_object_team_t {
 	if vote == nil {
 		return nil
 	}
-	return (*C.nox_object_team_t)(unsafe.Pointer(asGameVote(vote).team))
+	return (*C.nox_object_team_t)(unsafe.Pointer(asGameVote(vote).eligibleTeam))
 }
 
 //export nox_vote_frame_5066D0

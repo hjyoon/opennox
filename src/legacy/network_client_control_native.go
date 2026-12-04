@@ -35,7 +35,7 @@ func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, b
 					return 3, true
 				}
 			case 7:
-				clearClientVoteOverlay()
+				resetClientQuestVoteChoice_48D4A0()
 				return 2, true
 			}
 		}

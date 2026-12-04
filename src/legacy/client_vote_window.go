@@ -17,7 +17,7 @@ var voteWindowProcC unsafe.Pointer
 
 func voteWindowEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	sender, _ := event.EventArgsC()
-	return gui.RawEventResp(handleClientVoteWindowEvent(event.EventCode(), AsWindowP(alloc.PointerFromNativeWord(sender))))
+	return gui.RawEventResp(handleClientVoteWindowEvent_48D0A0(event.EventCode(), AsWindowP(alloc.PointerFromNativeWord(sender))))
 }
 
 func voteCompareNames(first, second *uint16) int32 {
@@ -46,7 +46,7 @@ func setClientVoteTitle(root *gui.Window, key string, line int32) {
 type voteNames [32][28]uint16
 
 var voteWindow struct {
-	root, players, topics *gui.Window
+	root, playerList, topicList *gui.Window // Original globals 006F8A94, 006F8A98, and 006F8A9C.
 }
 
 func voteNameIn(name *uint16, names [][28]uint16) bool {
@@ -62,7 +62,7 @@ func voteNameCount(count legacyUint32) int {
 	return min(len(voteNames{}), max(0, int(int32(count))))
 }
 
-func closeClientVoteWindow() int32 {
+func closeClientVoteWindow_48CAD0() int32 {
 	window := voteWindow.root
 	if window == nil || window.GetFlags().IsHidden() {
 		return 0
@@ -72,7 +72,7 @@ func closeClientVoteWindow() int32 {
 	return 1
 }
 
-func Sub_48D000_initGuiKick() int {
+func InitVoteWindow_48D000() int {
 	initialize := voteWindowEvent
 	if voteWindowProcC != nil {
 		initialize = gui.WrapFuncC(voteWindowProcC)
@@ -85,66 +85,67 @@ func Sub_48D000_initGuiKick() int {
 	if voteWindowProcC != nil {
 		root.SetFunc94C(voteWindowProcC)
 	}
-	storeGUIWindowReference(&voteWindow.players, root.ChildByID(4320))
-	storeGUIWindowReference(&voteWindow.topics, root.ChildByID(4321))
+	storeGUIWindowReference(&voteWindow.playerList, root.ChildByID(4320))
+	storeGUIWindowReference(&voteWindow.topicList, root.ChildByID(4321))
 	root.SetPos(image.Pt(int((clientDisplayStorageNative.width-int32(root.Size().X))/2), int(int32(root.Offs().Y))))
 	root.Hide()
-	legacyWords.dword_5d4594_1197324, legacyWords.dword_5d4594_1197328 = 0, 0
-	clearClientVoteOverlay()
+	legacyWords.selectedVotePlayerCount_6F8AA0, legacyWords.previousVotePlayerCount_6F8AA4 = 0, 0
+	resetClientQuestVoteChoice_48D4A0()
 	return 1
 }
 
-func handleClientVoteWindowEvent(event int, control *gui.Window) int {
+func handleClientVoteWindowEvent_48D0A0(event int, control *gui.Window) int {
 	if event != 16391 {
 		return 0
 	}
 	switch control.ID() {
 	case 4311:
-		switch legacyWords.dword_5d4594_1197308 {
+		switch legacyWords.voteWindowMode_6F8A90 {
 		case 0, 1, 3:
-			collectClientVoteSelection()
-			closeClientVoteWindow()
+			submitPlayerVoteSelection_48D120()
+			closeClientVoteWindow_48CAD0()
 		case 2:
-			submitClientResetVote()
-			closeClientVoteWindow()
+			submitClientResetVote_48D340()
+			closeClientVoteWindow_48CAD0()
 		case 4:
-			submitClientVoteTopic()
+			submitClientVoteTopic_48D410()
 		}
 	case 4312:
-		closeClientVoteWindow()
+		closeClientVoteWindow_48CAD0()
 	}
 	Nox_xxx_clientPlaySoundSpecial_452D80(921, 100)
 	return 1
 }
 
+// voteCurrentNames returns the selected names at 006F7C8C.
 func voteCurrentNames() *voteNames {
 	return memmap.PtrT[voteNames](0x5D4594, 1193720)
 }
 
-func collectClientVoteSelection() int32 {
+func submitPlayerVoteSelection_48D120() int32 {
 	live := voteCurrentNames()
-	previous := memmap.PtrT[voteNames](0x5D4594, 1195512)
-	legacyWords.dword_5d4594_1197328 = legacyWords.dword_5d4594_1197324
+	previous := memmap.PtrT[voteNames](0x5D4594, 1195512) // Previous selection at 006F838C.
+	legacyWords.previousVotePlayerCount_6F8AA4 = legacyWords.selectedVotePlayerCount_6F8AA0
 	*previous = *live
-	legacyWords.dword_5d4594_1197324 = 0
-	win := voteWindow.players
+	legacyWords.selectedVotePlayerCount_6F8AA0 = 0
+	win := voteWindow.playerList
 	selected := ownedServerWindowEvent(win, 16404, 0, 0)
 	if data := voteWindowListData(win); selected != 0 && data != nil && data.MultiSelect != 0 {
 		indices := unsafe.Slice((*uint32)(alloc.PointerFromNativeWord(selected)), int(data.Capacity))
 		for _, index := range indices {
-			if index == ^uint32(0) || legacyWords.dword_5d4594_1197324 == legacyUint32(len(live)) {
+			if index == ^uint32(0) || legacyWords.selectedVotePlayerCount_6F8AA0 == legacyUint32(len(live)) {
 				break
 			}
 			if name := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(win, 16406, uintptr(index), 0))); name != nil {
-				entry := &live[legacyWords.dword_5d4594_1197324]
+				entry := &live[legacyWords.selectedVotePlayerCount_6F8AA0]
 				alloc.StrCopyZero16P(entry[:], name)
-				legacyWords.dword_5d4594_1197324++
+				legacyWords.selectedVotePlayerCount_6F8AA0++
 			}
 		}
 	}
 
-	before := previous[:voteNameCount(legacyWords.dword_5d4594_1197328)]
-	after := live[:voteNameCount(legacyWords.dword_5d4594_1197324)]
+	before := previous[:voteNameCount(legacyWords.previousVotePlayerCount_6F8AA4)]
+	after := live[:voteNameCount(legacyWords.selectedVotePlayerCount_6F8AA0)]
 	for i := range before {
 		name := &before[i][0]
 		if !voteNameIn(name, after) {
@@ -157,18 +158,18 @@ func collectClientVoteSelection() int32 {
 			sendPlayerVote(name, 0)
 		}
 	}
-	return int32(legacyWords.dword_5d4594_1197324)
+	return int32(legacyWords.selectedVotePlayerCount_6F8AA0)
 }
 
-func sendPlayerVote(name *uint16, command uint8) int32 {
+func sendPlayerVote(targetName *uint16, command uint8) int32 {
 	players := &GetServer().S().Players
-	for p := players.First(); p != nil; p = players.Next(p) {
-		final := &p.NameFinal[0]
-		if voteCompareNames(final, name) != 0 {
+	for player := players.First(); player != nil; player = players.Next(player) {
+		displayName := &player.NameFinal[0]
+		if voteCompareNames(displayName, targetName) != 0 {
 			continue
 		}
 		message := [26]uint16{uint16(netmsg.MSG_VOTE) | uint16(command)<<8}
-		alloc.StrCopy16P(message[1:], name)
+		alloc.StrCopy16P(message[1:], targetName)
 		return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(31, netlist.Kind0,
 			unsafe.Slice((*byte)(unsafe.Pointer(&message[0])), int(unsafe.Sizeof(message))))))
 	}
@@ -180,41 +181,41 @@ func sendQuestResetVote(command uint8) int32 {
 	return int32(Nox_xxx_netClientSend2_4E53C0(31, message[:], nil, 1))
 }
 
-func submitClientResetVote() int32 {
-	vote := ownedServerWindowEvent(voteWindow.topics, 16404, 0, 0) == 0
-	next := legacyUint32(bool2int(vote))
-	prior := legacyWords.dword_5d4594_1197336
-	legacyWords.dword_5d4594_1197332 = next
-	result := int32(next)
-	if vote && prior == 0 {
+func submitClientResetVote_48D340() int32 {
+	selected := ownedServerWindowEvent(voteWindow.topicList, 16404, 0, 0) == 0
+	selection := legacyUint32(bool2int(selected))
+	previousSelection := legacyWords.previousQuestResetVote_6F8AAC
+	legacyWords.questResetVoteSelected_6F8AA8 = selection
+	result := int32(selection)
+	if selected && previousSelection == 0 {
 		result = sendQuestResetVote(4)
-	} else if !vote && prior == 1 {
+	} else if !selected && previousSelection == 1 {
 		result = sendQuestResetVote(5)
 	}
-	legacyWords.dword_5d4594_1197336 = legacyWords.dword_5d4594_1197332
+	legacyWords.previousQuestResetVote_6F8AAC = legacyWords.questResetVoteSelected_6F8AA8
 	return result
 }
 
-func submitClientVoteTopic() uintptr {
-	selection := ownedServerWindowEvent(voteWindow.topics, 16404, 0, 0)
+func submitClientVoteTopic_48D410() uintptr {
+	selection := ownedServerWindowEvent(voteWindow.topicList, 16404, 0, 0)
 	switch selection {
 	case 0:
-		return openClientVoteWindow(2)
+		return openClientVoteWindow_48CB10(2)
 	case 1:
-		return openClientVoteWindow(3)
+		return openClientVoteWindow_48CB10(3)
 	default:
 		return selection
 	}
 }
 
-func Sub_48D450() {
+func DestroyVoteWindow_48D450() {
 	root := voteWindow.root
 	root.StackPop()
 	root.Capture(false)
 	destroyClientWindow(root)
-	voteWindow.root, voteWindow.players, voteWindow.topics = nil, nil, nil
-	legacyWords.dword_5d4594_1197324, legacyWords.dword_5d4594_1197328 = 0, 0
-	clearClientVoteOverlay()
+	voteWindow.root, voteWindow.playerList, voteWindow.topicList = nil, nil, nil
+	legacyWords.selectedVotePlayerCount_6F8AA0, legacyWords.previousVotePlayerCount_6F8AA4 = 0, 0
+	resetClientQuestVoteChoice_48D4A0()
 }
 
 const voteWindowSource = `C:\NoxPost\src\client\Gui\GUIVote.c`
@@ -242,7 +243,7 @@ func addVotePlayers(win *gui.Window) {
 	}
 	currentPlayer := Get_dword_8531A0_2576()
 	players := &GetServer().S().Players
-	names := voteCurrentNames()[:voteNameCount(legacyWords.dword_5d4594_1197324)]
+	names := voteCurrentNames()[:voteNameCount(legacyWords.selectedVotePlayerCount_6F8AA0)]
 	index := uintptr(0)
 	for p := players.First(); p != nil; p = players.Next(p) {
 		if p == currentPlayer {
@@ -263,12 +264,12 @@ func addVotePlayers(win *gui.Window) {
 	}
 }
 
-func openClientVoteWindow(mode int32) uintptr {
+func openClientVoteWindow_48CB10(mode int32) uintptr {
 	root := voteWindow.root
-	players, topics := voteWindow.players, voteWindow.topics
+	players, topics := voteWindow.playerList, voteWindow.topicList
 	ownedServerWindowEvent(players, 16399, 0, 0)
 	ownedServerWindowEvent(topics, 16399, 0, 0)
-	legacyWords.dword_5d4594_1197308 = legacyUint32(mode)
+	legacyWords.voteWindowMode_6F8A90 = legacyUint32(mode)
 	switch mode {
 	case 4:
 		if p := Get_dword_8531A0_2576(); p != nil && p.QuestParticipation == 0 {
@@ -288,7 +289,7 @@ func openClientVoteWindow(mode int32) uintptr {
 		setClientVoteTitle(root, "Vote:ResetQuest", 491)
 		ownedServerWindowText(topics, 16397, unsafe.Pointer(voteText("WindowDir:Yes", 495)), 4)
 		ownedServerWindowText(topics, 16397, unsafe.Pointer(voteText("WindowDir:No", 498)), 4)
-		ownedServerWindowEvent(topics, 16403, uintptr(bool2int(legacyWords.dword_5d4594_1197332 != 1)), 0)
+		ownedServerWindowEvent(topics, 16403, uintptr(bool2int(legacyWords.questResetVoteSelected_6F8AA8 != 1)), 0)
 	case 0, 1, 3:
 		players.Show()
 		topics.Hide()

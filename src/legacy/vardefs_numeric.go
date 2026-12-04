@@ -32,11 +32,11 @@ var legacyWords = struct {
 	dword_5d4594_1098620                              legacyUint32
 	dword_5d4594_1193156                              legacyUint32
 	dword_5d4594_1193188                              legacyUint32
-	dword_5d4594_1197308                              legacyUint32
-	dword_5d4594_1197324                              legacyUint32
-	dword_5d4594_1197328                              legacyUint32
-	dword_5d4594_1197332                              legacyUint32
-	dword_5d4594_1197336                              legacyUint32
+	voteWindowMode_6F8A90                             legacyUint32 // Selected topic or player list mode, stored at 0048CB58.
+	selectedVotePlayerCount_6F8AA0                    legacyUint32 // Current selected name count, cleared at 0048D14F.
+	previousVotePlayerCount_6F8AA4                    legacyUint32 // Previous name count copied at 0048D13A.
+	questResetVoteSelected_6F8AA8                     legacyUint32 // Current reset vote choice, stored by 0048D340.
+	previousQuestResetVote_6F8AAC                     legacyUint32 // Last reset vote choice used to send transitions at 0048D35B.
 	dword_5d4594_1200768                              legacyUint32
 	dword_5d4594_1200776                              legacyUint32
 	dword_5d4594_1200796                              legacyUint32

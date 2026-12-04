@@ -79,9 +79,9 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 	case 9009:
 		Sub_445C40()
 		if noxflags.HasGame(noxflags.GameModeQuest) {
-			openClientVoteWindow(4)
+			openClientVoteWindow_48CB10(4)
 		} else {
-			openClientVoteWindow(0)
+			openClientVoteWindow_48CB10(0)
 		}
 	}
 	if control != nil {

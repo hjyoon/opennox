@@ -701,7 +701,7 @@ func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
 	nox_xxx_gameSetCliConnected(false)
 	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
 	legacy.Sub_473930()
-	legacy.Sub_48D4B0(0)
+	legacy.SetVoteIndicatorMode_48D4B0(0)
 	return true
 }
 

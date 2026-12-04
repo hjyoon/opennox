@@ -66,7 +66,7 @@ func clientQuestPacket(data []byte) int {
 			loadClientSaveHeader(path)
 		}
 		setClientTubeVisibility(1)
-		clearClientVoteOverlay()
+		resetClientQuestVoteChoice_48D4A0()
 		rebuildClientMeters()
 		clientRankSetModeClosed()
 	case 1:

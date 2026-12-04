@@ -10,11 +10,11 @@ import "unsafe"
 func init() { voteOverlayDrawC = unsafe.Pointer(C.sub_4C3410) }
 
 //export sub_4C3390
-func sub_4C3390() C.int { return C.int(Sub_4C3390()) }
+func sub_4C3390() C.int { return C.int(InitVoteIndicator_4C3390()) }
 
 //export sub_4C3410
 func sub_4C3410(win *nox_window, draw unsafe.Pointer) C.int {
-	return C.int(drawClientVoteOverlay(asWindow(win), nil))
+	return C.int(drawVoteIndicator_4C3410(asWindow(win), nil))
 }
 
 //export sub_4C3460

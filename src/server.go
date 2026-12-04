@@ -362,7 +362,7 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_B(ticks uint64) bool {
 		s.abilities.Update()
 		s.noxScript.ActRun()
 		s.ScriptTick()
-		legacy.Nox_xxx_voteUptate_506F30()
+		legacy.UpdateVotes_506F30()
 		s.deletedObjectsUpdate()
 	}
 	if err := s.updateRemotePlayers(); err != nil {
@@ -742,7 +742,7 @@ func (s *Server) newSession() error {
 	if !s.S().MonsterSpawnInit50D780() {
 		return errors.New("nox_xxx_allocMonsterRelatedArrays_50D780 failed")
 	}
-	if legacy.Nox_xxx_allocVoteArray_5066D0() == 0 {
+	if legacy.InitVotePool_5066D0() == 0 {
 		return errors.New("nox_xxx_allocVoteArray_5066D0 failed")
 	}
 	if legacy.Nox_xxx_monsterList_517520() == 0 {
@@ -798,7 +798,7 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	s.Map.Free()
 	s.Audio.Free()
 	legacy.Sub_4ECA90()
-	legacy.Sub_506720()
+	legacy.FreeVotePool_506720()
 	s.S().MonsterSpawnFree50D820()
 	s.S().TradeFree50E300()
 	legacy.Sub_416950()

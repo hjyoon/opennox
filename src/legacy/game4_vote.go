@@ -12,26 +12,27 @@ import (
 )
 
 type gameVote struct {
-	kind            uint32
-	count           byte
-	_               [3]byte
-	voters          uint32
-	threshold       byte
-	_               [3]byte
-	team            *server.ObjectTeam
-	teamMode, frame uint32
-	target          *server.Object
-	_               [3]uint32
-	next, previous  *gameVote
+	voteType                     uint32 // PE32 offset 0. Vote type stored by 00506A20.
+	voterCount                   byte   // PE32 offset 4. Count incremented at 00506B7B.
+	_                            [3]byte
+	voterMask                    uint32 // PE32 offset 8. Bit per player index stored at 00506B78.
+	voteThreshold                byte   // PE32 offset 12. Threshold selected at 00506A80 through 00506A90.
+	_                            [3]byte
+	eligibleTeam                 *server.ObjectTeam // PE32 offset 16. Team used for eligibility in 0050702E.
+	restrictToTeam, createdFrame uint32             // PE32 offsets 20 and 24. Team restriction and creation frame.
+	targetUnit                   *server.Object     // PE32 offset 28. Unit targeted by the kick vote.
+	_                            [3]uint32
+	next, previous               *gameVote // PE32 offsets 44 and 48. Vote list links set at 00506AE1 and 00506AEE.
 }
 
 type gameVoteState struct {
-	allocator                             unsafe.Pointer
-	diagnostic, minimumKick, minimumReset uint32
+	recordPool_75AE38                                               unsafe.Pointer // Original allocator pointer stored at 005066E1.
+	diagnostic, minQuestKickVotes_5BF268, minQuestResetVotes_5BF264 uint32         // The quest settings are read at 00506B80 and 00506B00.
 }
 
-var game4VoteHead *gameVote
-var voteStorage, _ = alloc.New(gameVoteState{minimumKick: 5, minimumReset: 6})
+// activeVoteHead_75AE3C is the original list head written at 00506AF1.
+var activeVoteHead_75AE3C *gameVote
+var voteStorage, _ = alloc.New(gameVoteState{minQuestKickVotes_5BF268: 5, minQuestResetVotes_5BF264: 6})
 
 var game4VotePacketObserver func(int32, []byte) int32
 
@@ -51,12 +52,12 @@ func newGame4SupportClass(name string, size uintptr, count int) unsafe.Pointer {
 	return alloc.NewClass(name, size, count).UPtr()
 }
 
-func Sub_506720() { freeVotePool506720() }
+func FreeVotePool_506720() { freeVotePool506720() }
 
-func Get_nox_server_resetQuestMinVotes_229988() int       { return int(voteStorage.minimumReset) }
-func Get_nox_server_kickQuestPlayerMinVotes_229992() int  { return int(voteStorage.minimumKick) }
-func Set_nox_server_resetQuestMinVotes_229988(v int)      { voteStorage.minimumReset = uint32(v) }
-func Set_nox_server_kickQuestPlayerMinVotes_229992(v int) { voteStorage.minimumKick = uint32(v) }
+func QuestResetVoteMinimum_5BF264() int     { return int(voteStorage.minQuestResetVotes_5BF264) }
+func QuestKickVoteMinimum_5BF268() int      { return int(voteStorage.minQuestKickVotes_5BF268) }
+func SetQuestResetVoteMinimum_5BF264(v int) { voteStorage.minQuestResetVotes_5BF264 = uint32(v) }
+func SetQuestKickVoteMinimum_5BF268(v int)  { voteStorage.minQuestKickVotes_5BF268 = uint32(v) }
 
 func game4VotePlayer(unit *server.Object) *server.Player {
 	if unit == nil || unit.ObjClass&4 == 0 || unit.UpdateData == nil {
@@ -91,76 +92,76 @@ func game4VoteFindPlayer(name *uint16) *server.Player {
 	}
 	return nil
 }
-func game4VoteFind(kind uint32, target *server.Object) *gameVote {
-	for vote := game4VoteHead; vote != nil; vote = vote.next {
-		if uint32(vote.kind) == kind && (target == nil || vote.target == target) {
+func game4VoteFind(voteType uint32, targetUnit *server.Object) *gameVote {
+	for vote := activeVoteHead_75AE3C; vote != nil; vote = vote.next {
+		if uint32(vote.voteType) == voteType && (targetUnit == nil || vote.targetUnit == targetUnit) {
 			return vote
 		}
 	}
 	return nil
 }
 func game4VoteAddVoter(vote *gameVote, mask uint32) byte {
-	result := uint32(vote.voters)
+	result := uint32(vote.voterMask)
 	if result&mask == 0 {
-		vote.voters |= uint32(mask)
-		vote.count++
-		result = uint32(vote.count)
+		vote.voterMask |= uint32(mask)
+		vote.voterCount++
+		result = uint32(vote.voterCount)
 	}
 	return byte(result)
 }
 func game4VoteRemoveVoter(vote *gameVote, mask uint32) {
-	if vote == nil || uint32(vote.voters)&mask == 0 {
+	if vote == nil || uint32(vote.voterMask)&mask == 0 {
 		return
 	}
-	vote.voters &^= uint32(mask)
-	vote.count--
-	if vote.count == 0 {
+	vote.voterMask &^= uint32(mask)
+	vote.voterCount--
+	if vote.voterCount == 0 {
 		removeVote5067B0(vote)
 	}
 }
 
-func Nox_xxx_allocVoteArray_5066D0() int32 {
+func InitVotePool_5066D0() int32 {
 	allocator := newGame4SupportClass("VoteClass", unsafe.Sizeof(gameVote{}), 64)
-	voteStorage.allocator = allocator
+	voteStorage.recordPool_75AE38 = allocator
 	if allocator == nil {
 		return 0
 	}
-	game4VoteHead = nil
+	activeVoteHead_75AE3C = nil
 	voteStorage.diagnostic = 0
 	return 1
 }
 
-func Sub_506700() {
-	if voteStorage.allocator != nil {
-		alloc.AsClass(voteStorage.allocator).FreeAllObjects()
+func ResetVotes_506700() {
+	if voteStorage.recordPool_75AE38 != nil {
+		alloc.AsClass(voteStorage.recordPool_75AE38).FreeAllObjects()
 	}
-	game4VoteHead = nil
+	activeVoteHead_75AE3C = nil
 	voteStorage.diagnostic = 0
 }
 
 func freeVotePool506720() int32 {
-	if voteStorage.allocator != nil {
-		alloc.AsClass(voteStorage.allocator).Free()
+	if voteStorage.recordPool_75AE38 != nil {
+		alloc.AsClass(voteStorage.recordPool_75AE38).Free()
 	}
-	voteStorage.allocator = nil
-	game4VoteHead = nil
+	voteStorage.recordPool_75AE38 = nil
+	activeVoteHead_75AE3C = nil
 	voteStorage.diagnostic = 0
 	return 0
 }
 
-func removePlayerVotes506740(unit *server.Object) int32 {
-	p := game4VotePlayer(unit)
-	if p == nil || p.PlayerInd >= 32 {
+func removePlayerVotes506740(voterUnit *server.Object) int32 {
+	player := game4VotePlayer(voterUnit)
+	if player == nil || player.PlayerInd >= 32 {
 		return 0
 	}
-	mask := uint32(1) << uint32(p.PlayerInd)
-	for vote := game4VoteHead; vote != nil; {
+	mask := uint32(1) << uint32(player.PlayerInd)
+	for vote := activeVoteHead_75AE3C; vote != nil; {
 		next := vote.next
-		if uint32(vote.voters)&mask != 0 {
-			vote.voters &^= uint32(mask)
-			vote.count--
+		if uint32(vote.voterMask)&mask != 0 {
+			vote.voterMask &^= uint32(mask)
+			vote.voterCount--
 		}
-		if vote.count == 0 {
+		if vote.voterCount == 0 {
 			removeVote5067B0(vote)
 		}
 		vote = next
@@ -172,18 +173,18 @@ func removeVote5067B0(vote *gameVote) {
 	if vote == nil {
 		return
 	}
-	if vote.kind == 2 {
+	if vote.voteType == 2 {
 		for index := uint32(0); index < 32; index++ {
-			if uint32(vote.voters)&(uint32(1)<<index) != 0 {
+			if uint32(vote.voterMask)&(uint32(1)<<index) != 0 {
 				sendVoteCleared506840(int32(index))
 			}
 		}
 	}
 	unlinkVote506810(vote)
-	if voteStorage.allocator != nil {
-		alloc.AsClass(voteStorage.allocator).FreeObjectFirst(unsafe.Pointer(vote))
+	if voteStorage.recordPool_75AE38 != nil {
+		alloc.AsClass(voteStorage.recordPool_75AE38).FreeObjectFirst(unsafe.Pointer(vote))
 	}
-	if game4VoteHead == nil {
+	if activeVoteHead_75AE3C == nil {
 		sendVoteActive507190(255, 0)
 	}
 }
@@ -200,94 +201,94 @@ func unlinkVote506810(vote *gameVote) *gameVote {
 		result = vote.next
 		vote.previous.next = vote.next
 	} else {
-		game4VoteHead = vote.next
+		activeVoteHead_75AE3C = vote.next
 	}
 	return result
 }
 
-func sendVoteCleared506840(index int32) int32 {
-	return int32(game4VoteSend(int32(index), []byte{0xee, 7}))
+func sendVoteCleared506840(recipient int32) int32 {
+	return int32(game4VoteSend(int32(recipient), []byte{0xee, 7}))
 }
 
-func submitVote506870(kind int32, unit *server.Object, name *uint16) byte {
-	if unit == nil || unit.ObjClass&4 == 0 {
+func submitVote506870(voteType int32, voterUnit *server.Object, targetName *uint16) byte {
+	if voterUnit == nil || voterUnit.ObjClass&4 == 0 {
 		return 0
 	}
-	switch kind {
+	switch voteType {
 	case 0, 1:
-		return submitArenaKickVote5068E0(kind, unit, name)
+		return submitArenaKickVote5068E0(voteType, voterUnit, targetName)
 	case 2:
-		if submitQuestResetVote506B00(kind, unit) != nil {
+		if submitQuestResetVote506B00(voteType, voterUnit) != nil {
 			return 1
 		}
 	case 3:
-		if submitQuestKickVote506B80(kind, unit, name) != nil {
+		if submitQuestKickVote506B80(voteType, voterUnit, targetName) != nil {
 			return 1
 		}
 	}
 	return 0
 }
 
-func submitArenaKickVote5068E0(kind int32, unit *server.Object, name *uint16) byte {
+func submitArenaKickVote5068E0(voteType int32, voterUnit *server.Object, targetName *uint16) byte {
 	minimum := *memmap.PtrUint32(0x587000, 229980)
-	if minimum == 0 || minimum > 32 || name == nil {
+	if minimum == 0 || minimum > 32 || targetName == nil {
 		return byte(minimum)
 	}
-	voter := game4VotePlayer(unit)
+	voter := game4VotePlayer(voterUnit)
 	if voter == nil || voter.PlayerInd >= 32 {
 		return 0
 	}
-	targetPlayer := game4VoteFindPlayer(name)
-	if targetPlayer == nil || targetPlayer.PlayerInd == 31 || targetPlayer.PlayerUnit == nil || targetPlayer.PlayerUnit == unit {
+	targetPlayer := game4VoteFindPlayer(targetName)
+	if targetPlayer == nil || targetPlayer.PlayerInd == 31 || targetPlayer.PlayerUnit == nil || targetPlayer.PlayerUnit == voterUnit {
 		return 0
 	}
 	target := targetPlayer.PlayerUnit
 	teamMode := noxflags.HasGamePlay(noxflags.GameplayFlag4)
-	if teamMode && !game4VoteTeam(unit).SameAs(game4VoteTeam(target)) {
+	if teamMode && !game4VoteTeam(voterUnit).SameAs(game4VoteTeam(target)) {
 		return 0
 	}
-	vote := game4VoteFind(uint32(kind), target)
+	vote := game4VoteFind(uint32(voteType), target)
 	if vote == nil {
-		vote = createVote506A20(kind, unit)
+		vote = createVote506A20(voteType, voterUnit)
 		if vote == nil {
 			return 0
 		}
-		vote.target = target
+		vote.targetUnit = target
 		if teamMode {
-			vote.teamMode = 1
+			vote.restrictToTeam = 1
 		} else {
-			vote.teamMode = 0
+			vote.restrictToTeam = 0
 		}
 	}
 	return game4VoteAddVoter(vote, uint32(1)<<uint32(voter.PlayerInd))
 }
 
 func allocateVoteRecord5066D0() *gameVote {
-	if voteStorage.allocator == nil {
+	if voteStorage.recordPool_75AE38 == nil {
 		return nil
 	}
-	return (*gameVote)(alloc.AsClass(voteStorage.allocator).NewObject())
+	return (*gameVote)(alloc.AsClass(voteStorage.recordPool_75AE38).NewObject())
 }
 
-func createVote506A20(kind int32, unit *server.Object) *gameVote {
-	if unit == nil || unit.ObjClass&4 == 0 {
+func createVote506A20(voteType int32, voterUnit *server.Object) *gameVote {
+	if voterUnit == nil || voterUnit.ObjClass&4 == 0 {
 		return nil
 	}
-	wasEmpty := game4VoteHead == nil
+	wasEmpty := activeVoteHead_75AE3C == nil
 	vote := allocateVoteRecord5066D0()
 	if vote == nil {
 		return nil
 	}
-	vote.kind = uint32(kind)
-	vote.frame = gameFrame()
-	vote.team = game4VoteTeam(unit)
-	switch kind {
+	vote.voteType = uint32(voteType)
+	vote.createdFrame = gameFrame()
+	vote.eligibleTeam = game4VoteTeam(voterUnit)
+	switch voteType {
 	case 0, 1:
-		vote.threshold = byte(*memmap.PtrUint8(0x587000, 229980))
+		vote.voteThreshold = byte(*memmap.PtrUint8(0x587000, 229980))
 	case 2, 3:
-		vote.threshold = 6
+		vote.voteThreshold = 6
 	default:
-		vote.threshold = byte(*memmap.PtrUint8(0x587000, 229984))
+		vote.voteThreshold = byte(*memmap.PtrUint8(0x587000, 229984))
 	}
 	linkVote506AD0(vote)
 	if wasEmpty {
@@ -300,119 +301,119 @@ func linkVote506AD0(vote *gameVote) *gameVote {
 	if vote == nil {
 		return nil
 	}
-	vote.previous, vote.next = nil, game4VoteHead
-	if game4VoteHead != nil {
-		game4VoteHead.previous = vote
+	vote.previous, vote.next = nil, activeVoteHead_75AE3C
+	if activeVoteHead_75AE3C != nil {
+		activeVoteHead_75AE3C.previous = vote
 	}
-	game4VoteHead = vote
+	activeVoteHead_75AE3C = vote
 	return vote
 }
 
-func submitQuestResetVote506B00(kind int32, unit *server.Object) *gameVote {
-	if voteStorage.minimumReset == 0 {
+func submitQuestResetVote506B00(voteType int32, voterUnit *server.Object) *gameVote {
+	if voteStorage.minQuestResetVotes_5BF264 == 0 {
 		return nil
 	}
-	voter := game4VotePlayer(unit)
+	voter := game4VotePlayer(voterUnit)
 	if voter == nil || voter.PlayerInd >= 32 || voter.QuestParticipation == 0 {
 		return nil
 	}
-	vote := game4VoteFind(uint32(kind), nil)
+	vote := game4VoteFind(uint32(voteType), nil)
 	if vote == nil {
-		vote = createVote506A20(kind, unit)
+		vote = createVote506A20(voteType, voterUnit)
 		if vote == nil {
 			return nil
 		}
-		vote.teamMode = 0
+		vote.restrictToTeam = 0
 	}
 	game4VoteAddVoter(vote, uint32(1)<<uint32(voter.PlayerInd))
 	return vote
 }
 
-func submitQuestKickVote506B80(kind int32, unit *server.Object, name *uint16) *gameVote {
-	if voteStorage.minimumKick == 0 || name == nil {
+func submitQuestKickVote506B80(voteType int32, voterUnit *server.Object, targetName *uint16) *gameVote {
+	if voteStorage.minQuestKickVotes_5BF268 == 0 || targetName == nil {
 		return nil
 	}
-	voter := game4VotePlayer(unit)
+	voter := game4VotePlayer(voterUnit)
 	if voter == nil || voter.PlayerInd >= 32 || voter.QuestParticipation == 0 {
 		return nil
 	}
-	targetPlayer := game4VoteFindPlayer(name)
-	if targetPlayer == nil || targetPlayer.PlayerInd == 31 || targetPlayer.QuestParticipation == 0 || targetPlayer.PlayerUnit == nil || targetPlayer.PlayerUnit == unit {
+	targetPlayer := game4VoteFindPlayer(targetName)
+	if targetPlayer == nil || targetPlayer.PlayerInd == 31 || targetPlayer.QuestParticipation == 0 || targetPlayer.PlayerUnit == nil || targetPlayer.PlayerUnit == voterUnit {
 		return nil
 	}
 	target := targetPlayer.PlayerUnit
-	vote := game4VoteFind(uint32(kind), target)
+	vote := game4VoteFind(uint32(voteType), target)
 	if vote == nil {
-		vote = createVote506A20(kind, unit)
+		vote = createVote506A20(voteType, voterUnit)
 		if vote == nil {
 			return nil
 		}
-		vote.target = target
+		vote.targetUnit = target
 	}
 	game4VoteAddVoter(vote, uint32(1)<<uint32(voter.PlayerInd))
 	return vote
 }
 
-func withdrawVote506C90(kind int32, unit *server.Object, name *uint16) {
-	if unit == nil || unit.ObjClass&4 == 0 {
+func withdrawVote506C90(voteType int32, voterUnit *server.Object, targetName *uint16) {
+	if voterUnit == nil || voterUnit.ObjClass&4 == 0 {
 		return
 	}
-	switch kind {
+	switch voteType {
 	case 0, 1:
-		withdrawArenaKickVote506D00(unit, name)
+		withdrawArenaKickVote506D00(voterUnit, targetName)
 	case 2:
-		withdrawQuestResetVote506DE0(unit)
+		withdrawQuestResetVote506DE0(voterUnit)
 	case 3:
-		withdrawQuestKickVote506E50(unit, name)
+		withdrawQuestKickVote506E50(voterUnit, targetName)
 	}
 }
 
-func withdrawArenaKickVote506D00(unit *server.Object, name *uint16) {
-	voter, target := game4VotePlayer(unit), game4VoteFindPlayer(name)
+func withdrawArenaKickVote506D00(voterUnit *server.Object, targetName *uint16) {
+	voter, target := game4VotePlayer(voterUnit), game4VoteFindPlayer(targetName)
 	if voter == nil || voter.PlayerInd >= 32 || target == nil || target.PlayerInd == 31 || target.PlayerUnit == nil {
 		return
 	}
 	mask := uint32(1) << uint32(voter.PlayerInd)
-	for vote := game4VoteHead; vote != nil; vote = vote.next {
-		if vote.kind == 0 && vote.target == target.PlayerUnit && uint32(vote.voters)&mask != 0 {
+	for vote := activeVoteHead_75AE3C; vote != nil; vote = vote.next {
+		if vote.voteType == 0 && vote.targetUnit == target.PlayerUnit && uint32(vote.voterMask)&mask != 0 {
 			game4VoteRemoveVoter(vote, mask)
 			return
 		}
 	}
 }
 
-func withdrawQuestResetVote506DE0(unit *server.Object) {
-	voter := game4VotePlayer(unit)
+func withdrawQuestResetVote506DE0(voterUnit *server.Object) {
+	voter := game4VotePlayer(voterUnit)
 	if voter == nil || voter.PlayerInd >= 32 {
 		return
 	}
 	mask := uint32(1) << uint32(voter.PlayerInd)
-	for vote := game4VoteHead; vote != nil; vote = vote.next {
-		if vote.kind == 2 {
+	for vote := activeVoteHead_75AE3C; vote != nil; vote = vote.next {
+		if vote.voteType == 2 {
 			game4VoteRemoveVoter(vote, mask)
 			return
 		}
 	}
 }
 
-func withdrawQuestKickVote506E50(unit *server.Object, name *uint16) {
-	voter, target := game4VotePlayer(unit), game4VoteFindPlayer(name)
+func withdrawQuestKickVote506E50(voterUnit *server.Object, targetName *uint16) {
+	voter, target := game4VotePlayer(voterUnit), game4VoteFindPlayer(targetName)
 	if voter == nil || voter.PlayerInd >= 32 || target == nil || target.PlayerInd == 31 || target.PlayerUnit == nil {
 		return
 	}
 	mask := uint32(1) << uint32(voter.PlayerInd)
-	for vote := game4VoteHead; vote != nil; vote = vote.next {
-		if vote.kind == 3 && vote.target == target.PlayerUnit && uint32(vote.voters)&mask != 0 {
+	for vote := activeVoteHead_75AE3C; vote != nil; vote = vote.next {
+		if vote.voteType == 3 && vote.targetUnit == target.PlayerUnit && uint32(vote.voterMask)&mask != 0 {
 			game4VoteRemoveVoter(vote, mask)
 			return
 		}
 	}
 }
 
-func Nox_xxx_voteUptate_506F30() {
-	for vote := game4VoteHead; vote != nil; {
+func UpdateVotes_506F30() {
+	for vote := activeVoteHead_75AE3C; vote != nil; {
 		next := vote.next
-		switch vote.kind {
+		switch vote.voteType {
 		case 0, 1:
 			updateArenaKickVote506F80(vote)
 		case 2:
@@ -425,15 +426,15 @@ func Nox_xxx_voteUptate_506F30() {
 }
 
 func updateArenaKickVote506F80(vote *gameVote) {
-	if vote == nil || vote.target == nil || vote.target.ObjFlags&0x20 != 0 {
+	if vote == nil || vote.targetUnit == nil || vote.targetUnit.ObjFlags&0x20 != 0 {
 		removeVote5067B0(vote)
 		return
 	}
-	vote.team = game4VoteTeam(vote.target)
+	vote.eligibleTeam = game4VoteTeam(vote.targetUnit)
 	if arenaKickVotePassed507000(vote) != 1 {
 		return
 	}
-	if target := game4VotePlayer(vote.target); target != nil {
+	if target := game4VotePlayer(vote.targetUnit); target != nil {
 		Nox_xxx_playerCallDisconnect_4DEAB0(ntype.PlayerInd(target.PlayerInd), 4)
 		sub416770Native(15, unsafe.Pointer(&target.NameFinal[0]), unsafe.Pointer(&target.SerialBuf[0]))
 	}
@@ -444,16 +445,16 @@ func arenaKickVotePassed507000(vote *gameVote) int32 {
 	if vote == nil {
 		return 0
 	}
-	if vote.count >= vote.threshold {
+	if vote.voterCount >= vote.voteThreshold {
 		return 1
 	}
 	var players uint32
 	for p := GetServer().S().Players.FirstUnit(); p != nil; p = GetServer().S().NextPlayerUnit4DA7F0(p) {
-		if vote.teamMode != 1 || vote.team.SameAs(game4VoteTeam(p)) {
+		if vote.restrictToTeam != 1 || vote.eligibleTeam.SameAs(game4VoteTeam(p)) {
 			players++
 		}
 	}
-	if uint32(vote.count) >= players-1 && vote.count >= 2 {
+	if uint32(vote.voterCount) >= players-1 && vote.voterCount >= 2 {
 		return 1
 	}
 	return 0
@@ -473,7 +474,7 @@ func game4VoteQuestPlayerCount() uint32 {
 }
 
 func updateQuestResetVote507090(vote *gameVote) {
-	if vote == nil || uint32(vote.count) < game4VoteQuestPlayerCount() {
+	if vote == nil || uint32(vote.voterCount) < game4VoteQuestPlayerCount() {
 		return
 	}
 	for unit := GetServer().S().Players.FirstUnit(); unit != nil; unit = GetServer().S().NextPlayerUnit4DA7F0(unit) {
@@ -488,26 +489,26 @@ func updateQuestResetVote507090(vote *gameVote) {
 }
 
 func updateQuestKickVote507100(vote *gameVote) {
-	if vote == nil || vote.target == nil || vote.target.ObjFlags&0x20 != 0 {
+	if vote == nil || vote.targetUnit == nil || vote.targetUnit.ObjFlags&0x20 != 0 {
 		removeVote5067B0(vote)
 		return
 	}
-	target := game4VotePlayer(vote.target)
+	target := game4VotePlayer(vote.targetUnit)
 	if target == nil || target.QuestParticipation == 0 {
 		removeVote5067B0(vote)
 		return
 	}
-	if vote.count < vote.threshold {
+	if vote.voterCount < vote.voteThreshold {
 		count := game4VoteQuestPlayerCount()
 		if count <= 1 {
 			removeVote5067B0(vote)
 			return
 		}
-		if !(uint32(vote.count) >= count-1 && vote.count >= 2) {
+		if !(uint32(vote.voterCount) >= count-1 && vote.voterCount >= 2) {
 			return
 		}
 	}
-	Sub_4DCFB0(vote.target)
+	Sub_4DCFB0(vote.targetUnit)
 	sub416770Native(15, unsafe.Pointer(&target.NameFinal[0]), unsafe.Pointer(&target.SerialBuf[0]))
 	removeVote5067B0(vote)
 }
@@ -517,24 +518,24 @@ func sendVoteActive507190(recipient int32, active byte) int32 {
 }
 
 func hasActiveVote5071C0() int32 {
-	if game4VoteHead != nil {
+	if activeVoteHead_75AE3C != nil {
 		return 1
 	}
 	return 0
 }
 
-// VoteStart506870 starts or joins a vote. The optional name is NUL-terminated.
-func VoteStart506870(kind int, player *server.Object, name []uint16) bool {
-	return submitVote506870(int32(kind), player, voteNamePointer(name)) != 0
+// VoteStart506870 starts or joins a vote. The optional target name is NUL-terminated.
+func VoteStart506870(voteType int, voterUnit *server.Object, targetName []uint16) bool {
+	return submitVote506870(int32(voteType), voterUnit, voteNamePointer(targetName)) != 0
 }
 
-func VoteCancel506C90(kind int, player *server.Object, name []uint16) {
-	withdrawVote506C90(int32(kind), player, voteNamePointer(name))
+func VoteCancel506C90(voteType int, voterUnit *server.Object, targetName []uint16) {
+	withdrawVote506C90(int32(voteType), voterUnit, voteNamePointer(targetName))
 }
 
-func Sub_506740(player *server.Object) { removePlayerVotes506740(player) }
+func RemovePlayerVotes_506740(player *server.Object) { removePlayerVotes506740(player) }
 
-func Sub_5071C0() bool { return hasActiveVote5071C0() != 0 }
+func HasActiveVote_5071C0() bool { return hasActiveVote5071C0() != 0 }
 
 func voteNamePointer(name []uint16) *uint16 {
 	if len(name) == 0 {

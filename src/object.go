@@ -67,7 +67,7 @@ func (s *Server) DelayedDelete(obj *server.Object) {
 				DelayedDelete: s.DelayedDelete,
 			})
 		},
-		deletePlayer: legacy.Sub_506740,
+		deletePlayer: legacy.RemovePlayerVotes_506740,
 		deletedList: func() *server.Object {
 			return s.Objs.DeletedList
 		},

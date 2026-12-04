@@ -24,18 +24,18 @@ func nox_xxx_showObserverWindow_48CA70(hidden C.int) C.int {
 func nox_xxx_cliToggleObsWindow_4357A0() C.int { return C.int(toggleObserverStatusIcon()) }
 
 //export sub_48CAD0
-func sub_48CAD0() C.int { return C.int(closeClientVoteWindow()) }
+func sub_48CAD0() C.int { return C.int(closeClientVoteWindow_48CAD0()) }
 
 //export sub_48D000_initGuiKick
-func sub_48D000_initGuiKick() C.int { return C.int(Sub_48D000_initGuiKick()) }
+func sub_48D000_initGuiKick() C.int { return C.int(InitVoteWindow_48D000()) }
 
 //export nox_xxx_guiKick_48D0A0
 func nox_xxx_guiKick_48D0A0(win *nox_window, event C.int, control *nox_window, eventArg C.uintptr_t) C.int {
-	return C.int(handleClientVoteWindowEvent(int(event), asWindow(control)))
+	return C.int(handleClientVoteWindowEvent_48D0A0(int(event), asWindow(control)))
 }
 
 //export sub_48D120
-func sub_48D120() C.int { return C.int(collectClientVoteSelection()) }
+func sub_48D120() C.int { return C.int(submitPlayerVoteSelection_48D120()) }
 
 //export nox_xxx_voteSend_48D260
 func nox_xxx_voteSend_48D260(name *wchar2_t) C.int {
@@ -54,19 +54,19 @@ func sub_48D3B0() C.int { return C.int(sendQuestResetVote(4)) }
 func nox_xxx_clientVote_48D3E0() C.int { return C.int(sendQuestResetVote(5)) }
 
 //export sub_48D340
-func sub_48D340() C.int { return C.int(submitClientResetVote()) }
+func sub_48D340() C.int { return C.int(submitClientResetVote_48D340()) }
 
 //export sub_48D410
-func sub_48D410() C.uintptr_t { return C.uintptr_t(submitClientVoteTopic()) }
+func sub_48D410() C.uintptr_t { return C.uintptr_t(submitClientVoteTopic_48D410()) }
 
 //export sub_48D450
-func sub_48D450() C.int { Sub_48D450(); return 0 }
+func sub_48D450() C.int { DestroyVoteWindow_48D450(); return 0 }
 
 //export sub_48D4A0
-func sub_48D4A0() C.int { clearClientVoteOverlay(); return 0 }
+func sub_48D4A0() C.int { resetClientQuestVoteChoice_48D4A0(); return 0 }
 
 //export sub_48D4B0
 func sub_48D4B0(mode C.int) C.int { return C.int(setClientVoteOverlayMode(int32(mode))) }
 
 //export sub_48CB10
-func sub_48CB10(mode C.int) C.uintptr_t { return C.uintptr_t(openClientVoteWindow(int32(mode))) }
+func sub_48CB10(mode C.int) C.uintptr_t { return C.uintptr_t(openClientVoteWindow_48CB10(int32(mode))) }

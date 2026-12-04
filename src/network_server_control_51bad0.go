@@ -50,14 +50,14 @@ func dispatchNetworkControlNative51BAD0(
 		return networkPlayerSetWaypointPacketSize51BAD0, true, true
 
 	case netmsg.MSG_VOTE:
-		kind, cancel, name, size := server.DecodeVotePacket51BAD0(data, runtime.questMode)
+		voteType, withdraw, targetName, size := server.DecodeVotePacket51BAD0(data, runtime.questMode)
 		if size == 0 {
 			return 0, true, false
 		}
-		if cancel {
-			runtime.voteCancel(kind, unit, name)
+		if withdraw {
+			runtime.voteCancel(voteType, unit, targetName)
 		} else {
-			runtime.voteStart(kind, unit, name)
+			runtime.voteStart(voteType, unit, targetName)
 		}
 		return size, true, true
 

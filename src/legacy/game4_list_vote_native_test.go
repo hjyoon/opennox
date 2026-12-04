@@ -218,8 +218,8 @@ var game4SupportFixture = cfixture.Game4SupportServices{
 	SetWallHead:      func(p unsafe.Pointer) { game4SetWallHead(game4FixturePointer(p, game4WallHead())) },
 	MapObjectHead:    func() unsafe.Pointer { return unsafe.Pointer(game4MapObjectHead()) },
 	SetMapObjectHead: func(p unsafe.Pointer) { game4SetMapObjectHead(game4FixturePointer(p, game4MapObjectHead())) },
-	VoteHead:         func() unsafe.Pointer { return unsafe.Pointer(game4VoteHead) },
-	SetVoteHead:      func(p unsafe.Pointer) { game4VoteHead = game4FixturePointer(p, game4VoteHead) },
+	VoteHead:         func() unsafe.Pointer { return unsafe.Pointer(activeVoteHead_75AE3C) },
+	SetVoteHead:      func(p unsafe.Pointer) { activeVoteHead_75AE3C = game4FixturePointer(p, activeVoteHead_75AE3C) },
 	ObserveFree: func(next func(unsafe.Pointer)) func() {
 		previous := game4SupportFreeObserver
 		game4SupportFreeObserver = next
@@ -231,7 +231,7 @@ var game4SupportFixture = cfixture.Game4SupportServices{
 		return func() { game4VotePacketObserver = previous }
 	},
 	AddVoter: func(p unsafe.Pointer, mask uint32) int8 {
-		return int8(game4VoteAddVoter(game4FixturePointer(p, game4VoteHead), mask))
+		return int8(game4VoteAddVoter(game4FixturePointer(p, activeVoteHead_75AE3C), mask))
 	},
 }
 

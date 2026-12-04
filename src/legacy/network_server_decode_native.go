@@ -98,12 +98,12 @@ func networkServerDecode51BAD0(data []byte, player *server.Player, unit *server.
 			return int(networkInfoBookCall51BAD0((*[server.NetworkInfoBookPacketSize51BAD0]byte)(data), unit, update))
 		}
 	case netmsg.MSG_VOTE:
-		kind, cancel, name, n := server.DecodeVotePacket51BAD0(data, noxflags.HasGame(noxflags.GameModeQuest))
+		voteType, withdraw, targetName, n := server.DecodeVotePacket51BAD0(data, noxflags.HasGame(noxflags.GameModeQuest))
 		if n > 0 {
-			if cancel {
-				VoteCancel506C90(kind, unit, name)
+			if withdraw {
+				VoteCancel506C90(voteType, unit, targetName)
 			} else {
-				VoteStart506870(kind, unit, name)
+				VoteStart506870(voteType, unit, targetName)
 			}
 			return n
 		}

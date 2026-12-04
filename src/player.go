@@ -475,7 +475,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
 	pl := s.Players.ByInd(pli)
 	if pl != nil {
 		if pl.PlayerUnit != nil {
-			legacy.Sub_506740(pl.PlayerUnit)
+			legacy.RemovePlayerVotes_506740(pl.PlayerUnit)
 		}
 		if pl.QuestParticipation != 0 && pl.PlayerUnit != nil && noxflags.HasGame(noxflags.GameModeQuest) {
 			s.Audio.EventObj(sound.SoundQuestPlayerExitGame, pl.PlayerUnit, 0, 0)

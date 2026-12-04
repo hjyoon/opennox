@@ -105,10 +105,10 @@ func noxLoadMap(name string, opts mapLoadOptions) error {
 			return fmt.Errorf("Cannot access map %q", fname)
 		}
 	}
-	legacy.Nox_xxx_mapLoadOrSaveMB_4DCC70(1)
+	legacy.SetCoopLoadPending_4DCC70(1)
 	if noxflags.HasGame(noxflags.GameModeCoop) && !noxflags.HasGame(noxflags.GameOnline) {
 		// Restore companions beside the player as on a normal campaign exit.
-		sub_4DCBF0(1)
+		setCoopExitMigrationPending_4DCBF0(1)
 	}
 	noxServer.SwitchMap(fname)
 	legacy.Sub_41D650()

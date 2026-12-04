@@ -99,7 +99,7 @@ func Sub_4D22B0() {
 			!noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			player.Field4700 = 0
 			keepItems := (uint32(questDefaultItemsReady4CFE00()) >> 1) & 1
-			restoreStats := !Nox_xxx_gameIsSwitchToSolo_4DB240()
+			restoreStats := !RestoreSoloMapPending_4DB240()
 			playerMakeDefItemsCall4EF7D0(player.PlayerUnit, int32(bool2int(restoreStats)), int32(keepItems))
 		}
 		if uint32(player.StatusFlags)&0x20 != 0 {

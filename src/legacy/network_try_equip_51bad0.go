@@ -21,7 +21,7 @@ func networkTryEquipCall51BAD0(
 			TestHighBit: func(code uint16) {
 				_ = code & 0x8000
 			},
-			GameBlocked: Nox_xxx_gameGet_4DB1B0,
+			GameBlocked: CoopSaveRequested_4DB1B0,
 			TryEquip: func(owner, item *server.Object) {
 				Nox_xxx_playerTryEquip_4F2F70(owner, item)
 			},

@@ -42,7 +42,7 @@ func Nox_xxx_consoleEsc_49B7A0() {
 	if HideCampaignSaveWindow_46D6F0() != 0 || closed {
 		return
 	}
-	if Nox_xxx_game_4DCCB0() != 0 {
+	if CanStartCoopSaveLoad_4DCCB0() != 0 {
 		Sub_445C40()
 	} else {
 		Nox_xxx_clientPlaySoundSpecial_452D80(231, 100)

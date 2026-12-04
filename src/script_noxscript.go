@@ -61,7 +61,7 @@ func (s *noxScript) PopObject() *server.Object {
 }
 
 func (s *noxScript) nox_xxx_scriptRunFirst_507290() {
-	s.RunFirst(nox_xxx_gameIsSwitchToSolo_4DB240())
+	s.RunFirst(restoreSoloMap_4DB240())
 }
 
 func (s *noxScript) ScriptToObject(val int) *server.Object {

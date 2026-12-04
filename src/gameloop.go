@@ -1232,15 +1232,15 @@ func changeClientMap_43DEB0() error {
 		c.Nox_client_setCursorType(gui.CursorBusy)
 
 		mapName := ""
-		if gameIsNotMultiplayer {
-			mapName = nox_xxx_mapFilenameGetSolo_4DB260()
+		if useSoloSaveMap_751F48 {
+			mapName = getSoloSaveMapPath_4DB260()
 		} else {
 			mapName = c.srv.nox_server_currentMapGetFilename_409B30()
 		}
 		gameLog.Printf("nox_xxx_gameChangeMap_43DEB0: %q", mapName)
 		expectedCRC := currentMapCRC_409B00()
 		mapPath := mapName
-		remote := !gameIsNotMultiplayer && !noxflags.HasGame(noxflags.GameHost)
+		remote := !useSoloSaveMap_751F48 && !noxflags.HasGame(noxflags.GameHost)
 		if remote {
 			filename := remoteMapFilename(mapName)
 			if filename == "" {

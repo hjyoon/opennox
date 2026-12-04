@@ -40,10 +40,10 @@ func armorXferRuntimeDeps4F6860() armorXferNativeDeps4F6860 {
 			Nox_xxx_unitSetHP_4E4560(object, value)
 		},
 		switchToSolo: func() int32 {
-			return int32(bool2int(Nox_xxx_gameIsSwitchToSolo_4DB240()))
+			return int32(bool2int(RestoreSoloMapPending_4DB240()))
 		},
 		notMultiplayer: func() int32 {
-			return int32(bool2int(Nox_xxx_gameIsNotMultiplayer_4DB250()))
+			return int32(bool2int(UseSoloSaveMap_4DB250()))
 		},
 		anyTrackedPlayers: func() int32 {
 			return int32(bool2int(srv.Players.AnyXxx()))

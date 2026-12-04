@@ -84,7 +84,7 @@ func e2ePetSaveRecord(pet *server.Object) e2eSavedPet {
 
 func (sc *e2eScenario) CaptureCampaignPetSave(name string) {
 	sc.add(0, name, func() {
-		if !noxflags.HasGame(noxflags.GameModeCoop) || nox_xxx_gameGet_4DB1B0() || len(e2eTransitionPets.pets) != 3 {
+		if !noxflags.HasGame(noxflags.GameModeCoop) || coopSaveRequested_4DB1B0() || len(e2eTransitionPets.pets) != 3 {
 			e2eError(fmt.Errorf("campaign pet snapshot: completed autosave and three live fixture pets are required"))
 			return
 		}

@@ -286,7 +286,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 			}
 		},
 		CancelPendingSave: func() {
-			Sub_4DB170(false, nil, 0)
+			SetCoopSaveRequest_4DB170(false, nil, 0)
 		},
 		Audio: func(id int, obj *server.Object) {
 			s.Audio.EventObj(sound.ID(id), obj, 0, 0)

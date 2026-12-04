@@ -21,10 +21,10 @@ func TestMapLoadFlagNativeCEntries(t *testing.T) {
 		if got := cfixture.SetMapLoadFlagC(value); got != value {
 			t.Fatalf("setter returned %d, want %d", got, value)
 		}
-		if got := Nox_xxx_mapLoadRequired_4DCC80(); got != int(value) || *flag != uint32(value) {
+		if got := CoopLoadPending_4DCC80(); got != int(value) || *flag != uint32(value) {
 			t.Fatalf("Go read %d and stored word %#x, want %d", got, *flag, value)
 		}
-		Nox_xxx_mapLoadOrSaveMB_4DCC70(int(value))
+		SetCoopLoadPending_4DCC70(int(value))
 		if got := cfixture.MapLoadFlagC(); got != value {
 			t.Fatalf("C read %d, want %d", got, value)
 		}
@@ -40,7 +40,7 @@ func TestSaveGateNativeCEntry4DCCB0(t *testing.T) {
 	host.PlayerUnit = unit
 
 	oldServer, oldFrame := GetServer, gameFrameHook
-	oldBusy, oldCheck := Sub_4DCC90, Sub_4DCC10
+	oldBusy, oldCheck := CoopSaveBusy_4DCC90, CanSaveOrUseCoopExit_4DCC10
 	oldFlags := noxflags.GetGame()
 	cursor := memmap.PtrUint32(0x5D4594, InGameHUDHiddenOffset_6E0174)
 	stamp := memmap.PtrUint32(0x5D4594, 1563068)
@@ -48,7 +48,7 @@ func TestSaveGateNativeCEntry4DCCB0(t *testing.T) {
 	oldCursor, oldStamp, oldPause := *cursor, *stamp, *pause
 	t.Cleanup(func() {
 		GetServer, gameFrameHook = oldServer, oldFrame
-		Sub_4DCC90, Sub_4DCC10 = oldBusy, oldCheck
+		CoopSaveBusy_4DCC90, CanSaveOrUseCoopExit_4DCC10 = oldBusy, oldCheck
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
 		*cursor, *stamp, *pause = oldCursor, oldStamp, oldPause
@@ -96,9 +96,9 @@ func TestSaveGateNativeCEntry4DCCB0(t *testing.T) {
 				t.Fatalf("cursor word read as %d, want %d", got, int32(tc.cursor))
 			}
 			gameFrameHook = func() uint32 { return tc.frame }
-			Sub_4DCC90 = func() int { return tc.busy }
+			CoopSaveBusy_4DCC90 = func() int { return tc.busy }
 			var checks int32
-			Sub_4DCC10 = func(got *server.Object) int {
+			CanSaveOrUseCoopExit_4DCC10 = func(got *server.Object) int {
 				if got != unit {
 					t.Fatalf("checked unit %p, want %p", got, unit)
 				}

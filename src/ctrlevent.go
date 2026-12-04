@@ -576,7 +576,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_B() {
 			ce.Active = false
 		case player.CCAutoSave:
 			if noxflags.HasGame(noxflags.GameModeCoop) {
-				if legacy.Nox_xxx_game_4DCCB0() != 0 {
+				if legacy.CanStartCoopSaveLoad_4DCCB0() != 0 {
 					clientPlaySoundSpecial(sound.SoundShellClick, 100)
 					SaveCoop(common.SaveAuto)
 				} else {
@@ -586,7 +586,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_B() {
 			ce.Active = false
 		case player.CCAutoLoad:
 			if noxflags.HasGame(noxflags.GameModeCoop) {
-				if legacy.Nox_xxx_game_4DCCB0() != 0 {
+				if legacy.CanStartCoopSaveLoad_4DCCB0() != 0 {
 					clientPlaySoundSpecial(sound.SoundShellClick, 100)
 					setCoopPaused_413A00(1)
 					v41 := strMan.GetStringInFile("GUIQuit.c:ReallyLoadMessage", "Ctrlevnt.c")

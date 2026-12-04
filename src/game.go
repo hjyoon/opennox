@@ -48,8 +48,8 @@ var (
 	movieFilesStack              [2]string
 	endingCampaignIndex_5D304C   = -1 // GAME.EXE 0x578C98 selects the ending's campaign.
 	campaignProgressFlags_83AB90 byte // GAME.EXE 0x578C9E reads the completion and intro bits.
-	gameIsNotMultiplayer         bool
-	gameIsSwitchToSolo           bool
+	useSoloSaveMap_751F48        bool // GAME.EXE 0x4DB234 selects the saved solo map path.
+	restoreSoloMap_751F44        bool // GAME.EXE 0x4DB224 sets the solo restoration flag.
 	defaultChatMap               string
 )
 
@@ -736,8 +736,8 @@ func (s *Server) nox_server_currentMapGetFilename_409B30() string {
 	return memmap.String(0x5D4594, 2598188)
 }
 
-func nox_xxx_mapFilenameGetSolo_4DB260() string {
-	return dword_5d4594_1559960
+func getSoloSaveMapPath_4DB260() string {
+	return soloSaveMapPath_75132C
 }
 
 func nox_client_getChatMap_49FF40() string {
@@ -883,65 +883,65 @@ func sub_4165D0(ind int) *server.Settings2 {
 	return getSettings2ByInd(ind)
 }
 
-func nox_xxx_gameSetNoMPFlag_4DB230(a1 int) {
-	gameIsNotMultiplayer = a1 != 0
+func setUseSoloSaveMap_4DB230(enabled int) {
+	useSoloSaveMap_751F48 = enabled != 0
 }
 
-func nox_xxx_gameIsNotMultiplayer_4DB250() bool {
-	return gameIsNotMultiplayer
+func useSoloSaveMap_4DB250() bool {
+	return useSoloSaveMap_751F48
 }
 
-func nox_xxx_gameSetSwitchSolo_4DB220(a1 int) {
-	gameIsSwitchToSolo = a1 != 0
+func setRestoreSoloMapPending_4DB220(pending int) {
+	restoreSoloMap_751F44 = pending != 0
 }
 
-func nox_xxx_gameIsSwitchToSolo_4DB240() bool {
-	return gameIsSwitchToSolo
+func restoreSoloMap_4DB240() bool {
+	return restoreSoloMap_751F44
 }
 
-func (s *Server) nox_xxx_gameTick_4D2580_server_D() {
-	pl := s.Players.ByInd(server.HostPlayerIndex)
-	if pl == nil {
+func (s *Server) runCoopSaveOnTick_4D2580() {
+	host := s.Players.ByInd(server.HostPlayerIndex)
+	if host == nil {
 		return
 	}
-	u := pl.PlayerUnit
-	if u == nil || sub_4DCC10(u) != 1 {
+	unit := host.PlayerUnit
+	if unit == nil || canSaveOrUseCoopExit_4DCC10(unit) != 1 {
 		return
 	}
-	savedone := false
-	dead := u.Flags().Has(object.FlagDead)
+	saved := false
+	dead := unit.Flags().Has(object.FlagDead)
 	if !dead {
 		s.scriptOnEvent(script.EventMapShutdown)
 		noxflags.SetGame(noxflags.GameFlag28)
-		savedone = saveCoopGame(saveName1557900)
+		saved = saveCoopGame(coopSaveSlotName_750B20)
 		noxflags.UnsetGame(noxflags.GameFlag28)
-		if !savedone && noxflags.HasGame(noxflags.GameClient) {
-			v35 := strMan.GetStringInFile("GUISave.c:SaveErrorTitle", "C:\\NoxPost\\src\\Server\\System\\server.c")
-			NewDialogWindow(nil, v35, v35, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
+		if !saved && noxflags.HasGame(noxflags.GameClient) {
+			errorTitle := strMan.GetStringInFile("GUISave.c:SaveErrorTitle", "C:\\NoxPost\\src\\Server\\System\\server.c")
+			NewDialogWindow(nil, errorTitle, errorTitle, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 		}
 	}
-	v28 := sub_4DB1C0()
-	exitData := exitCollideData4DB600(v28)
-	if dead || !savedone {
-		if exitData != nil && !savedone {
-			asObjectS(u).SetPos(types.Pointf{X: exitData.DestinationX, Y: exitData.DestinationY})
+	exit := coopSaveExit_4DB1C0()
+	exitData := exitCollideData4DB600(exit)
+	if dead || !saved {
+		if exitData != nil && !saved {
+			asObjectS(unit).SetPos(types.Pointf{X: exitData.DestinationX, Y: exitData.DestinationY})
 		}
 	} else if exitData != nil {
-		v30 := string(exitData.MapName[:])
-		if i := strings.IndexByte(v30, 0); i >= 0 {
-			v30 = v30[:i]
+		nextMap := string(exitData.MapName[:])
+		if i := strings.IndexByte(nextMap, 0); i >= 0 {
+			nextMap = nextMap[:i]
 		}
-		v31, err := nox_client_checkSaveMapExistsTmp(v30)
-		if err == nil && v31 != "" {
-			nox_xxx_gameSetSwitchSolo_4DB220(1)
-			nox_xxx_gameSetNoMPFlag_4DB230(1)
-			nox_xxx_gameSetSoloSavePath_4DB270(v31)
+		savedMapPath, err := nox_client_checkSaveMapExistsTmp(nextMap)
+		if err == nil && savedMapPath != "" {
+			setRestoreSoloMapPending_4DB220(1)
+			setUseSoloSaveMap_4DB230(1)
+			setSoloSaveMapPath_4DB270(savedMapPath)
 		} else {
 			gameLog.Println("check tmp map exists:", err)
 		}
-		s.SwitchMap(v30)
+		s.SwitchMap(nextMap)
 	}
-	sub_4DB170(false, v28, 0)
+	setCoopSaveRequest_4DB170(false, exit, 0)
 }
 
 func (s *Server) nox_xxx_gameTick_4D2580_server_C() bool {
@@ -1132,8 +1132,8 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 		s.Sub4537F0()
 	}
 	var merr error
-	if nox_xxx_gameIsSwitchToSolo_4DB240() {
-		v5 := nox_xxx_mapFilenameGetSolo_4DB260()
+	if restoreSoloMap_4DB240() {
+		v5 := getSoloSaveMapPath_4DB260()
 		merr = s.nox_server_loadMapFile_4CF5F0(v5, false)
 	} else {
 		stt := getCurrentSettings2()
@@ -1274,13 +1274,13 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 	legacy.Set_dword_5d4594_1548524(0)
 	v41 := s.getServerMap()
 	legacy.Sub_500510(v41)
-	if !nox_xxx_gameIsSwitchToSolo_4DB240() {
+	if !restoreSoloMap_4DB240() {
 		s.SetMapInitState4FC570(1)
 	}
 	noxflags.SetGame(noxflags.GameFlag28)
 	serviceAudioDuringBlockingWork_43F140(500)
-	v42 := nox_xxx_gameIsSwitchToSolo_4DB240()
-	legacy.Sub_4DBA30(v42)
+	restoringSoloMap := restoreSoloMap_4DB240()
+	legacy.RestoreSavedMapObjects_4DBA30(restoringSoloMap)
 	serviceDigitalAudio_43F1A0()
 	noxflags.UnsetGame(noxflags.GameFlag28)
 	s.SetMapEntryState4FC580(1)
@@ -1296,7 +1296,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 		}
 	}
 	s.mapSwitchWPName = ""
-	if sub_4DCC00() {
+	if coopExitMigrationPending_4DCC00() {
 		for _, m := range s.Players.ListUnits() {
 			for _, np := range m.OwnedObjects() {
 				if legacy.IsUnit_4E5B50(np) != 0 {
@@ -1319,7 +1319,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 				}
 			}
 		}
-		sub_4DCBF0(0)
+		setCoopExitMigrationPending_4DCBF0(0)
 	}
 	_ = object.FlagMarked
 	for _, obj := range s.Objs.AllNonMissiles() {
@@ -1334,10 +1334,10 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		s.nox_server_questMapNextLevel()
 	}
-	if noxflags.HasGame(noxflags.GameModeCoop) && legacy.Nox_xxx_mapLoadRequired_4DCC80() == 0 {
+	if noxflags.HasGame(noxflags.GameModeCoop) && legacy.CoopLoadPending_4DCC80() == 0 {
 		SaveCoopX(common.SaveAuto, 30)
 	}
-	legacy.Nox_xxx_mapLoadOrSaveMB_4DCC70(0)
+	legacy.SetCoopLoadPending_4DCC70(0)
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		setTimedCoopPause_413980(30)
 	}
@@ -1372,8 +1372,8 @@ func sub_4D2230() {
 	}
 }
 
-func sub_4DCC00() bool {
-	return dword_5d4594_1563064
+func coopExitMigrationPending_4DCC00() bool {
+	return coopExitMigrationPending_751F4C
 }
 
 func setTimedCoopPause_413980(durationInputTicks int) {

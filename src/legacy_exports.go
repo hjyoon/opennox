@@ -152,9 +152,9 @@ func init() {
 	legacy.Nox_xxx_serverHost_43B4D0 = nox_xxx_serverHost_43B4D0
 	legacy.Nox_xxx_netServerCmd_440950 = nox_xxx_netServerCmd_440950
 	legacy.ExecConsoleCmd = execConsoleCmd
-	legacy.Nox_xxx_gameIsNotMultiplayer_4DB250 = nox_xxx_gameIsNotMultiplayer_4DB250
-	legacy.Nox_xxx_gameSetSwitchSolo_4DB220 = nox_xxx_gameSetSwitchSolo_4DB220
-	legacy.Nox_xxx_gameIsSwitchToSolo_4DB240 = nox_xxx_gameIsSwitchToSolo_4DB240
+	legacy.UseSoloSaveMap_4DB250 = useSoloSaveMap_4DB250
+	legacy.SetRestoreSoloMapPending_4DB220 = setRestoreSoloMapPending_4DB220
+	legacy.RestoreSoloMapPending_4DB240 = restoreSoloMap_4DB240
 	legacy.Nox_xxx_gameSetWallsDamage_4E25A0 = nox_xxx_gameSetWallsDamage_4E25A0
 	legacy.GetDoDamageWalls = func() bool {
 		return doDamageWalls
@@ -232,13 +232,13 @@ func init() {
 	legacy.ObjectTypeHasIcon_4E3B80 = objectTypeHasIcon_4E3B80
 	legacy.Nox_savegame_rm = deleteSaveDir
 	legacy.Nox_client_countPlayerFiles04_4DC7D0 = nox_client_countPlayerFiles04_4DC7D0
-	legacy.Nox_xxx_gameGet_4DB1B0 = nox_xxx_gameGet_4DB1B0
+	legacy.CoopSaveRequested_4DB1B0 = coopSaveRequested_4DB1B0
 	legacy.TryPickupItem_51BAD0 = tryPickupItem_51BAD0
-	legacy.Sub_4DCC90 = sub_4DCC90
-	legacy.Sub_4DB1C0 = sub_4DB1C0
-	legacy.Sub_4DCBF0 = sub_4DCBF0
+	legacy.CoopSaveBusy_4DCC90 = coopSaveBusy_4DCC90
+	legacy.CoopSaveExit_4DB1C0 = coopSaveExit_4DB1C0
+	legacy.SetCoopExitMigrationPending_4DCBF0 = setCoopExitMigrationPending_4DCBF0
 	legacy.Nox_xxx_serverIsClosing_446180 = nox_xxx_serverIsClosing_446180
-	legacy.Sub_4DCC10 = sub_4DCC10
+	legacy.CanSaveOrUseCoopExit_4DCC10 = canSaveOrUseCoopExit_4DCC10
 	legacy.Sub_4DCFB0 = sub_4DCFB0
 	legacy.Sub_4DD0B0 = sub_4DD0B0
 	legacy.MarkLegacyInputSlotFrame_4160D0 = markLegacyInputSlotFrame_4160D0
@@ -307,8 +307,8 @@ func init() {
 	legacy.ShowCharacterSelection_4A4DB0 = showCharacterSelectionLegacy_4A4DB0
 	legacy.ShowCampaignSaveWindow_46D580 = showCampaignSaveWindow_46D580
 	legacy.Sub_450580 = sub_450580
-	legacy.Sub_4DB170 = sub_4DB170
-	legacy.Nox_setSaveFileName_4DB130 = setSaveFileName
+	legacy.SetCoopSaveRequest_4DB170 = setCoopSaveRequest_4DB170
+	legacy.SetCoopSaveSlotName_4DB130 = setCoopSaveSlotName_4DB130
 	legacy.Nox_xxx_harpoonBreakForPlr_537520 = nox_xxx_harpoonBreakForPlr_537520
 	legacy.Nox_xxx_collideHarpoon_4EB6A0 = nox_xxx_collideHarpoon_4EB6A0
 	legacy.Nox_xxx_updateHarpoon_54F380 = nox_xxx_updateHarpoon_54F380

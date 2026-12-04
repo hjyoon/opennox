@@ -28,7 +28,7 @@ func (sc *e2eScenario) PrepareWar03bWolfPurchase(name string) {
 			e2eError(fmt.Errorf("purchased wolves require a live War03b campaign player"))
 			return
 		}
-		e2eLog.Printf("WOLF PURCHASE PLAYER: object=%p flags=%#x state=%d dialog=%p save-eligible=%d frame=%d", host, uint32(host.Flags()), host.UpdateDataPlayer().State, host.UpdateDataPlayer().DialogWith, sub_4DCC10(host), noxServer.Frame())
+		e2eLog.Printf("WOLF PURCHASE PLAYER: object=%p flags=%#x state=%d dialog=%p save-eligible=%d frame=%d", host, uint32(host.Flags()), host.UpdateDataPlayer().State, host.UpdateDataPlayer().DialogWith, canSaveOrUseCoopExit_4DCC10(host), noxServer.Frame())
 		for i, id := range []string{"Wolf1", "Wolf2"} {
 			wolf := noxServer.noxScriptP().Object(id)
 			if wolf == nil {

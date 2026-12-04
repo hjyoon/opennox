@@ -423,7 +423,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 				u.UpdateDataPlayer(),
 				packet,
 				server.NetworkTradeStartRuntime51BAD0{
-					GameBlocked: nox_xxx_gameGet_4DB1B0,
+					GameBlocked: coopSaveRequested_4DB1B0,
 					StartShop: func(player, merchant *server.Object) {
 						s.tradeStartNative50EF10(player, merchant)
 					},
@@ -499,7 +499,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			if len(data) < 4 {
 				return 0, false
 			}
-			if nox_xxx_gameGet_4DB1B0() {
+			if coopSaveRequested_4DB1B0() {
 				return 4, true
 			}
 			if pl.StatusFlags&0x3 != 0 {

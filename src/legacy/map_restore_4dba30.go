@@ -8,6 +8,11 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	saveLocationTypeIndexOffset_751F8C = 1563128 // GAME.EXE 0x4DBA79 caches the SaveGameLocation type.
+	glyphTypeIndexOffset_751F90        = 1563132 // GAME.EXE 0x4DBA86 caches the Glyph type.
+)
+
 type mapRestoreObjectsHooks4DBA30 struct {
 	playerUnit     func() *server.Object
 	moveToMarker   func(playerUnit, marker *server.Object)
@@ -109,9 +114,9 @@ func mapRestoreOwned4DBA30(playerInd byte, first *server.Object, h mapRestoreOwn
 	}
 }
 
-// Sub_4DBA30 restores GAME.EXE 004DBA30 without placing Player, Object,
-// MonsterUpdateData, or owned-list links in PE32 integer locals.
-func Sub_4DBA30(switchToSolo bool) {
+// RestoreSavedMapObjects_4DBA30 relinks saved solo map objects and refreshes
+// owned-creature reports for the host.
+func RestoreSavedMapObjects_4DBA30(switchToSolo bool) {
 	outer := GetServer()
 	srv := outer.S()
 	pl := srv.Players.ByInd(ntype.PlayerInd(server.HostPlayerIndex))
@@ -119,8 +124,8 @@ func Sub_4DBA30(switchToSolo bool) {
 		return
 	}
 	playerUnit := pl.PlayerUnit
-	saveLocationType := memmap.PtrUint32(0x5D4594, 1563128)
-	glyphType := memmap.PtrUint32(0x5D4594, 1563132)
+	saveLocationType := memmap.PtrUint32(0x5D4594, saveLocationTypeIndexOffset_751F8C)
+	glyphType := memmap.PtrUint32(0x5D4594, glyphTypeIndexOffset_751F90)
 	if *saveLocationType == 0 {
 		*saveLocationType = uint32(srv.Types.IndByID("SaveGameLocation"))
 		*glyphType = uint32(srv.Types.IndByID("Glyph"))
@@ -143,7 +148,7 @@ func Sub_4DBA30(switchToSolo bool) {
 		})
 		outer.NoxScriptC().ActResolveObjs()
 		resolvePendingOwnsRuntime516FC0()
-		if Get_dword_5d4594_1563096() != 0 {
+		if MapRestoreMigrationCleanup_751F6C() != 0 {
 			mapRestoreCleanup4DBA30(srv.Objs.First(), srv.Objs.MissileList, *glyphType, mapRestoreCleanupHooks4DBA30{
 				isOfflineMigratingMonster: objectIsUnit_4E5B50,
 				isCoopPlayerPixie:         objectIsCoopPlayerPixieRuntime_4E5B80,
@@ -162,22 +167,22 @@ func Sub_4DBA30(switchToSolo bool) {
 			srv.Players.MarkMinimapObject_417190(ntype.PlayerInd(playerInd), obj, 1)
 		},
 	})
-	Nox_xxx_gameSetSwitchSolo_4DB220(0)
-	Set_dword_5d4594_1563096(0)
+	SetRestoreSoloMapPending_4DB220(0)
+	SetMapRestoreMigrationCleanup_751F6C(0)
 	Nox_ticks_reset_416D40()
 }
 
 var (
-	Nox_xxx_gameIsNotMultiplayer_4DB250 func() bool
-	Nox_xxx_gameSetSwitchSolo_4DB220    func(a1 int)
-	Nox_xxx_gameIsSwitchToSolo_4DB240   func() bool
+	UseSoloSaveMap_4DB250           func() bool
+	SetRestoreSoloMapPending_4DB220 func(pending int)
+	RestoreSoloMapPending_4DB240    func() bool
 )
 
-var mapRestoreCleanupWord uint32
+var mapRestoreMigrationCleanup_751F6C uint32 // GAME.EXE 0x4DBC1C gates the migration cleanup.
 
-func Set_dword_5d4594_1563096(v int) {
-	mapRestoreCleanupWord = uint32(v)
+func SetMapRestoreMigrationCleanup_751F6C(v int) {
+	mapRestoreMigrationCleanup_751F6C = uint32(v)
 }
-func Get_dword_5d4594_1563096() int {
-	return int(mapRestoreCleanupWord)
+func MapRestoreMigrationCleanup_751F6C() int {
+	return int(mapRestoreMigrationCleanup_751F6C)
 }

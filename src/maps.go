@@ -365,7 +365,7 @@ func nox_xxx_mapCliReadAll_4AC2B0(path string) error {
 	if noxflags.HasGame(noxflags.GameHost) {
 		noxClient.preloadLocalPlayerSprites(v2)
 	}
-	nox_xxx_gameSetNoMPFlag_4DB230(0)
+	setUseSoloSaveMap_4DB230(0)
 	if *memmap.PtrInt32(0x973F18, 3800) < 0 {
 		if legacy.Sub_461450() == 1 {
 			legacy.Sub_461400()

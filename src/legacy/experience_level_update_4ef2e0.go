@@ -5,13 +5,13 @@ import "github.com/opennox/opennox/v1/server"
 func experienceLevelUpdateRuntime4EF2E0() server.ExperienceLevelUpdateRuntime4EF2E0 {
 	return server.ExperienceLevelUpdateRuntime4EF2E0{
 		GameGet: func() int32 {
-			if Nox_xxx_gameGet_4DB1B0() {
+			if CoopSaveRequested_4DB1B0() {
 				return 1
 			}
 			return 0
 		},
 		GameSubActive: func() bool {
-			return Sub_4DB1C0() != nil
+			return CoopSaveExit_4DB1C0() != nil
 		},
 		ProtectLevel: func(token uint32, level uint8) {
 			addPlayerProtectedStat(token, uint32(level))

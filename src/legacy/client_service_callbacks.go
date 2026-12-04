@@ -78,7 +78,7 @@ var (
 	ShowCharacterSelection_4A4DB0            func() int
 	ShowCampaignSaveWindow_46D580            func()
 	Sub_450580                               func()
-	Sub_4DB170                               func(a1 bool, a2 unsafe.Pointer, a3 int)
+	SetCoopSaveRequest_4DB170                func(requested bool, exit unsafe.Pointer, delayFrames int)
 	Sub_4C26F0                               func(a1 *gui.Window) int
 	NewButtonOrCheckbox                      func(parent *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData) *gui.Window
 	MarkLegacyInputSlotFrame_4160D0          func(slot byte)

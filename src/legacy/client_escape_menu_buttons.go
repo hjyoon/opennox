@@ -37,8 +37,8 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 		if quitMenuCanAutoSave445830() {
 			Sub_445C40()
 			if noxflags.HasGame(noxflags.GameModeCoop) {
-				Nox_setSaveFileName_4DB130("AUTOSAVE")
-				Sub_4DB170(true, nil, 0)
+				SetCoopSaveSlotName_4DB130("AUTOSAVE")
+				SetCoopSaveRequest_4DB170(true, nil, 0)
 			}
 		} else {
 			legacyWindowChildByID(root, int32(id)).SetEnabled(false)

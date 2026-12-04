@@ -496,7 +496,7 @@ func (sc *e2eScenario) AssertNativeExitSaveLocation(name string) {
 				before[obj] = struct{}{}
 			}
 		}
-		if !nox_xxx_saveMakePlayerLocation_4DB600(unsafe.Pointer(exit)) {
+		if !createSavePlayerLocation_4DB600(unsafe.Pointer(exit)) {
 			e2eError(fmt.Errorf("exit save location: creation failed for exit %p", exit))
 			return
 		}
@@ -526,9 +526,9 @@ func (sc *e2eScenario) AssertNativeExitCoopSave(name string) {
 			e2eError(fmt.Errorf("exit coop save: map %q has no loaded exit with a destination", noxServer.getServerMap()))
 			return
 		}
-		previousExit := dword_5d4594_1563084
-		dword_5d4594_1563084 = unsafe.Pointer(exit)
-		defer func() { dword_5d4594_1563084 = previousExit }()
+		previousExit := coopSaveExit_751F60
+		coopSaveExit_751F60 = unsafe.Pointer(exit)
+		defer func() { coopSaveExit_751F60 = previousExit }()
 		wasSaveFlag := noxflags.HasGame(noxflags.GameFlag28)
 		noxflags.SetGame(noxflags.GameFlag28)
 		defer func() {
@@ -716,7 +716,7 @@ func (sc *e2eScenario) WaitClientConnected(name string) {
 
 func (sc *e2eScenario) WaitForcedCoopAutosave(name string) {
 	sc.add(0, name+" resume", func() {
-		if !nox_xxx_gameGet_4DB1B0() {
+		if !coopSaveRequested_4DB1B0() {
 			return
 		}
 		// A forced E2E map switch does not generate client input while the
@@ -727,7 +727,7 @@ func (sc *e2eScenario) WaitForcedCoopAutosave(name string) {
 		e2eLog.Printf("FORCED MAP AUTOSAVE: resumed frame=%d", noxServer.Frame())
 	})
 	sc.addWhen(0, name, 1200, func() bool {
-		return !nox_xxx_gameGet_4DB1B0()
+		return !coopSaveRequested_4DB1B0()
 	}, func() {
 		e2eLog.Printf("FORCED MAP AUTOSAVE: completed frame=%d", noxServer.Frame())
 	})
@@ -8913,9 +8913,9 @@ func (sc *e2eScenario) OpenMapShopkeeper(id, name string) {
 			e2eError(fmt.Errorf("map shopkeeper %q wire code resolved to %p, want %p", id, resolved, e2e.shopMerchant))
 			return
 		}
-		if dialogState, inventoryState := legacy.Sub_47A260(), legacy.Sub_478030(); dialogState != 0 || inventoryState != 0 || nox_xxx_gameGet_4DB1B0() || serverUpdate.DialogWith != nil || serverUpdate.TradeSession != nil {
+		if dialogState, inventoryState := legacy.Sub_47A260(), legacy.Sub_478030(); dialogState != 0 || inventoryState != 0 || coopSaveRequested_4DB1B0() || serverUpdate.DialogWith != nil || serverUpdate.TradeSession != nil {
 			e2eError(fmt.Errorf("map shopkeeper %q request gates are active: cursor=%d client dialog=%d inventory=%d blocked=%t server dialog=%p trade=%p",
-				id, noxClient.Nox_client_getCursorType(), dialogState, inventoryState, nox_xxx_gameGet_4DB1B0(), serverUpdate.DialogWith, serverUpdate.TradeSession))
+				id, noxClient.Nox_client_getCursorType(), dialogState, inventoryState, coopSaveRequested_4DB1B0(), serverUpdate.DialogWith, serverUpdate.TradeSession))
 			return
 		}
 		e2eLog.Printf("MAP SHOPKEEPER CLICK: id=%q target=%p wire=%#x cursor=%d class=%v subclass=%v flags70=%#x",

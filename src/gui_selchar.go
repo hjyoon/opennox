@@ -372,7 +372,7 @@ func populateCharacterSelectionSaves_4A5150() {
 		}
 		s := filepath.Join(saveDirectory, f.Name())
 		sv := &characterSelectionSaves_713A18[matchingSaveCount]
-		if legacy.Sub_41A000(s, sv) == 0 {
+		if legacy.ReadPlayerSavePreview_41A000(s, sv) == 0 {
 			saveLog.Printf("%q: failed", f.Name())
 		}
 		if saveMatchesSelectedMode_4A5690(sv) == 1 {
@@ -479,12 +479,12 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 	descriptionColumn.Func94(gui.AsWindowEvent(0x400F, 0, 0))
 	slotPath := filepath.Join(saveDirectory, common.SaveAuto, common.PlayerFile)
 	var savedSlotCount int32 = 0
-	if legacy.Sub_41A000(slotPath, &slots[0]) != 0 {
+	if legacy.ReadPlayerSavePreview_41A000(slotPath, &slots[0]) != 0 {
 		savedSlotCount++
 	}
 	for i := int32(1); i < maxSaveSlots; i++ {
 		slotPath = filepath.Join(saveDirectory, fmt.Sprintf(common.SaveFormat, i), common.PlayerFile)
-		if legacy.Sub_41A000(slotPath, &slots[i]) != 0 {
+		if legacy.ReadPlayerSavePreview_41A000(slotPath, &slots[i]) != 0 {
 			savedSlotCount++
 		}
 	}
@@ -714,7 +714,7 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 			saveName := datapath.SaveNameFromPath(spath)
 			saveLog.Printf("loading slot %d: %q (%q, %q)", slotIndex, saveName, spath, alloc.GoStringS(sv.MapNameBuf[:]))
 			var loadedSave server.SaveGameInfo
-			if (!noxflags.HasGame(noxflags.GameModeCoop) || copySaveDir(saveName, common.SaveTmp) == nil) && legacy.Sub_41A000(alloc.GoStringS(sv.PathBuf[:]), &loadedSave) != 0 {
+			if (!noxflags.HasGame(noxflags.GameModeCoop) || copySaveDir(saveName, common.SaveTmp) == nil) && legacy.ReadPlayerSavePreview_41A000(alloc.GoStringS(sv.PathBuf[:]), &loadedSave) != 0 {
 
 				currentSave := clientCurSave()
 				*currentSave = loadedSave
@@ -728,17 +728,17 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 					noxServer.nox_xxx_gameSetMapPath_409D70("con01a.map")
 				}
 				if noxflags.HasGame(noxflags.GameModeCoop) {
-					nox_xxx_gameSetSwitchSolo_4DB220(1)
-					nox_xxx_gameSetNoMPFlag_4DB230(1)
+					setRestoreSoloMapPending_4DB220(1)
+					setUseSoloSaveMap_4DB230(1)
 					mname := alloc.GoStringS(sv.MapNameBuf[:])
 					fbase := fmt.Sprintf("%s.map", mname)
 					mapPath, err := nox_client_checkSaveMapExistsTmp(fbase)
 					if err != nil {
 						mapPath = datapath.Maps(mname, fbase)
 					}
-					nox_xxx_gameSetSoloSavePath_4DB270(mapPath)
+					setSoloSaveMapPath_4DB270(mapPath)
 					noxServer.nox_xxx_gameSetMapPath_409D70(fbase)
-					legacy.Nox_xxx_mapLoadOrSaveMB_4DCC70(1)
+					legacy.SetCoopLoadPending_4DCC70(1)
 					firstScriptObjectID, _ := readFirstSaveScriptObjectID_41D090(alloc.GoStringS(sv.PathBuf[:]))
 					noxServer.Objs.SetFirstObjectScriptID(server.ObjectScriptID(firstScriptObjectID))
 				} else if sub4D6F30() {
@@ -1018,19 +1018,19 @@ func sub_450580() {
 	*memmap.PtrUint32(0x5D4594, 831296) = 0
 }
 
-func sub_4DB170(a1 bool, a2 unsafe.Pointer, a3 int) {
-	dword_5d4594_1563092 = uint32(a3)
-	dword_5d4594_1563088 = noxServer.Frame()
-	dword_5d4594_1563084 = a2
-	dword_5d4594_1563080 = a1
-	legacy.Set_dword_5d4594_1563096(bool2int(a2 != nil))
-	if !a1 {
-		sub_4DCBD0(0)
+func setCoopSaveRequest_4DB170(requested bool, exit unsafe.Pointer, delayFrames int) {
+	coopSaveDelayFrames_751F68 = uint32(delayFrames)
+	coopSaveRequestFrame_751F64 = noxServer.Frame()
+	coopSaveExit_751F60 = exit
+	coopSaveRequested_751F5C = requested
+	legacy.SetMapRestoreMigrationCleanup_751F6C(bool2int(exit != nil))
+	if !requested {
+		setCoopSaveHeaderBit8_4DCBD0(0)
 	}
 }
 
-func sub_4DCBD0(a1 int) {
-	*memmap.PtrUint32(0x5D4594, 1563076) = uint32(a1)
+func setCoopSaveHeaderBit8_4DCBD0(value int) {
+	*memmap.PtrUint32(0x5D4594, coopSaveHeaderBit8Offset_751F58) = uint32(value)
 }
 
 func destroyCampaignSaveWindow_46CCB0() {

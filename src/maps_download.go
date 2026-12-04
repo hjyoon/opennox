@@ -21,8 +21,8 @@ func init() {
 }
 
 func clientGetServerMap() string {
-	if gameIsNotMultiplayer {
-		return nox_xxx_mapFilenameGetSolo_4DB260()
+	if useSoloSaveMap_751F48 {
+		return getSoloSaveMapPath_4DB260()
 	}
 	return noxServer.nox_server_currentMapGetFilename_409B30()
 }

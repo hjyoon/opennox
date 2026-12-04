@@ -1779,7 +1779,7 @@ func playerGameReadRuntime41C080(cf *cryptfile.CryptFile, unit *server.Object) e
 			return TransferMagicWallSave_5000B0(unit) != 0
 		},
 		setStage: func(stage byte) {
-			*memmap.PtrUint8(0x5D4594, 831252) = stage
+			*memmap.PtrUint8(0x5D4594, CampaignSaveStageOffset_69F4A8) = stage
 		},
 	})
 }
@@ -1821,10 +1821,10 @@ func playerGameWriteNative41C080(cf *cryptfile.CryptFile, unit *server.Object, i
 	if TransferMagicWallSave_5000B0(unit) == 0 {
 		return fmt.Errorf("wall transfer failed")
 	}
-	stage := memmap.Uint8(0x5D4594, 831252)
+	stage := memmap.Uint8(0x5D4594, CampaignSaveStageOffset_69F4A8)
 	if err := cf.WriteU8(stage); err != nil {
 		return err
 	}
-	*memmap.PtrUint8(0x5D4594, 831252) = stage
+	*memmap.PtrUint8(0x5D4594, CampaignSaveStageOffset_69F4A8) = stage
 	return nil
 }

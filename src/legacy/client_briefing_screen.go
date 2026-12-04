@@ -274,7 +274,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 	*memmap.PtrUint32(0x5D4594, 832488) = 0
 	*memmap.PtrUint32(0x5D4594, 832472) = 0
 	legacyWords.dword_5d4594_831256 = 0
-	*memmap.PtrUint8(0x5D4594, 831252) = byte(screen + 1)
+	*memmap.PtrUint8(0x5D4594, CampaignSaveStageOffset_69F4A8) = byte(screen + 1)
 	class := mode
 	if player != nil {
 		class = int32(player.PlayerClass())

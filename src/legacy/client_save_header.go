@@ -149,8 +149,8 @@ func writeClientSaveHeader(input unsafe.Pointer, all bool) error {
 	return cf.WriteU32(0)
 }
 
-func Sub_41A000(a1 string, a2 *server.SaveGameInfo) int {
-	return bool2int(readPlayerSavePreview(a1, unsafe.Pointer(a2)) == nil)
+func ReadPlayerSavePreview_41A000(path string, info *server.SaveGameInfo) int {
+	return bool2int(readPlayerSavePreview(path, unsafe.Pointer(info)) == nil)
 }
 
 func Nox_xxx_plrLoad_41A480(a1 string) int {

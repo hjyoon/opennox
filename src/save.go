@@ -29,30 +29,34 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	coopSaveHeaderBit8Offset_751F58 = 1563076 // GAME.EXE 0x4DB47A reads the word that supplies save header bit 8.
+)
+
 var (
-	dword_5d4594_1563044           = false
-	dword_5d4594_1563064           = false
-	dword_5d4594_1563048           = false
-	dword_5d4594_825756            = false
-	nox_xxx_serverIsClosing_825764 = false
-	dword_5d4594_1563080           = false
-	dword_5d4594_1563084           unsafe.Pointer
-	dword_5d4594_825752            = 0
-	dword_5d4594_1563092           uint32
-	dword_5d4594_825768            uint32
-	dword_5d4594_1563088           uint32
-	dword_5d4594_1559960           string
-	saveName1557900                string
+	dword_5d4594_1563044            = false
+	coopExitMigrationPending_751F4C = false // GAME.EXE 0x4DCBF4 stores the cooperative exit migration flag.
+	dword_5d4594_1563048            = false
+	dword_5d4594_825756             = false
+	nox_xxx_serverIsClosing_825764  = false
+	coopSaveRequested_751F5C        = false        // GAME.EXE 0x4DB19B records the request.
+	coopSaveExit_751F60             unsafe.Pointer // GAME.EXE 0x4DB18E stores the exit object.
+	dword_5d4594_825752             = 0
+	coopSaveDelayFrames_751F68      uint32 // GAME.EXE 0x4DB179 stores the frame delay.
+	dword_5d4594_825768             uint32
+	coopSaveRequestFrame_751F64     uint32 // GAME.EXE 0x4DB185 stores the request frame.
+	soloSaveMapPath_75132C          string // GAME.EXE 0x4DB285 copies the solo map path here.
+	coopSaveSlotName_750B20         string // GAME.EXE 0x4DB145 copies the save slot name here.
 )
 
 func clientLoadCoopGame(name string) bool {
-	legacy.Nox_xxx_mapLoadOrSaveMB_4DCC70(1)
+	legacy.SetCoopLoadPending_4DCC70(1)
 	noxflags.SetGame(noxflags.GameFlag28)
 	serviceAudioDuringBlockingWork_43F140(500)
 	res := loadCoopGame(name)
 	serviceDigitalAudio_43F1A0()
 	noxflags.UnsetGame(noxflags.GameFlag28)
-	*memmap.PtrUint32(0x5D4594, 1563068) = noxServer.Frame()
+	*memmap.PtrUint32(0x5D4594, legacy.LastCoopLoadFrameOffset_751F50) = noxServer.Frame()
 	return res
 }
 
@@ -133,18 +137,18 @@ func nox_client_countPlayerFiles(flag byte) (int, error) {
 			continue
 		}
 		fname := filepath.Join(dir, fi.Name())
-		if sub_41A000_check0(fname)&flag != 0 {
+		if readPlayerSaveFlagByte_41A000(fname)&flag != 0 {
 			cnt++
 		}
 	}
 	return cnt, nil
 }
 
-func sub_41A000_check0(path string) byte {
+func readPlayerSaveFlagByte_41A000(path string) byte {
 	path = ifs.Denormalize(path)
 	save, freeSave := alloc.Make([]byte{}, 1280)
 	defer freeSave()
-	legacy.Sub_41A000(path, (*server.SaveGameInfo)(unsafe.Pointer(&save[0])))
+	legacy.ReadPlayerSavePreview_41A000(path, (*server.SaveGameInfo)(unsafe.Pointer(&save[0])))
 	return save[0]
 }
 
@@ -191,35 +195,35 @@ func clientSavePlayerChar(path string, data []byte) int {
 	return 1
 }
 
-func sub_4DB100() {
-	dword_5d4594_1563080 = false
-	dword_5d4594_1563084 = nil
-	legacy.Set_dword_5d4594_1563096(0)
-	dword_5d4594_1563064 = false
-	dword_5d4594_1563092 = 0
-	dword_5d4594_1563088 = 0
-	*memmap.PtrUint32(0x5D4594, 1563072) = 0
-	*memmap.PtrUint32(0x5D4594, 1563068) = 0
+func resetCoopSaveState_4DB100() {
+	coopSaveRequested_751F5C = false
+	coopSaveExit_751F60 = nil
+	legacy.SetMapRestoreMigrationCleanup_751F6C(0)
+	coopExitMigrationPending_751F4C = false
+	coopSaveDelayFrames_751F68 = 0
+	coopSaveRequestFrame_751F64 = 0
+	*memmap.PtrUint32(0x5D4594, legacy.CoopLoadPendingOffset_751F54) = 0
+	*memmap.PtrUint32(0x5D4594, legacy.LastCoopLoadFrameOffset_751F50) = 0
 }
 
-func nox_xxx_gameGet_4DB1B0() bool {
-	return dword_5d4594_1563080
+func coopSaveRequested_4DB1B0() bool {
+	return coopSaveRequested_751F5C
 }
 
-func sub_4DCC90() int {
-	v := 1
-	if !dword_5d4594_1563080 {
-		v = bool2int(dword_5d4594_1563092 != 0)
+func coopSaveBusy_4DCC90() int {
+	busy := 1
+	if !coopSaveRequested_751F5C {
+		busy = bool2int(coopSaveDelayFrames_751F68 != 0)
 	}
-	return v
+	return busy
 }
 
-func sub_4DB1C0() unsafe.Pointer {
-	return dword_5d4594_1563084
+func coopSaveExit_4DB1C0() unsafe.Pointer {
+	return coopSaveExit_751F60
 }
 
-func sub_4DCBF0(a1 int) {
-	dword_5d4594_1563064 = a1 != 0
+func setCoopExitMigrationPending_4DCBF0(pending int) {
+	coopExitMigrationPending_751F4C = pending != 0
 }
 
 func sub_446060() {
@@ -319,24 +323,24 @@ func sub_419EE0(a1 ntype.PlayerInd) bool {
 	return (*memmap.PtrUint32(0x5D4594, 527716) & (1 << a1)) != 0
 }
 
-func sub_4DCC10(u *server.Object) int {
-	v := true
-	if dword_5d4594_1563092 != 0 && dword_5d4594_1563092+dword_5d4594_1563088 > u.Server().Frame() {
-		v = false
+func canSaveOrUseCoopExit_4DCC10(unit *server.Object) int {
+	allowed := true
+	if coopSaveDelayFrames_751F68 != 0 && coopSaveDelayFrames_751F68+coopSaveRequestFrame_751F64 > unit.Server().Frame() {
+		allowed = false
 	}
-	if (*server.PlayerUpdateData)(u.UpdateData).DialogWith != nil {
-		v = false
+	if (*server.PlayerUpdateData)(unit.UpdateData).DialogWith != nil {
+		allowed = false
 	}
-	if u.Flags().Has(object.FlagNoUpdate) {
-		v = false
+	if unit.Flags().Has(object.FlagNoUpdate) {
+		allowed = false
 	}
-	if u.Flags().Has(object.FlagDead) {
-		v = false
+	if unit.Flags().Has(object.FlagDead) {
+		allowed = false
 	}
 	if legacy.Sub_45D9B0() == 1 {
 		return 0
 	}
-	return bool2int(v)
+	return bool2int(allowed)
 }
 
 func sub_4DCE00() {
@@ -448,24 +452,24 @@ func nox_xxx_SavePlayerDataFromClient_41CD70(path string, data []byte) bool {
 	return true
 }
 
-func (s *Server) sub_4DB9C0() {
+func (s *Server) deleteMapUnitsAndCoopPixies_4DB9C0() {
 	var next *server.Object
-	for it := s.Objs.First(); it != nil; it = next {
-		next = it.Next()
-		if legacy.IsUnit_4E5B50(it) != 0 {
-			asObjectS(it).Delete()
+	for unit := s.Objs.First(); unit != nil; unit = next {
+		next = unit.Next()
+		if legacy.IsUnit_4E5B50(unit) != 0 {
+			asObjectS(unit).Delete()
 		}
 	}
 	next = nil
-	for it := s.Objs.MissileList; it != nil; it = next {
-		next = it.Next()
-		if legacy.IsCoopPlayerPixie_4E5B80(it) != 0 {
-			asObjectS(it).Delete()
+	for missile := s.Objs.MissileList; missile != nil; missile = next {
+		next = missile.Next()
+		if legacy.IsCoopPlayerPixie_4E5B80(missile) != 0 {
+			asObjectS(missile).Delete()
 		}
 	}
 }
 
-func sub_4738D0() int {
+func closeBookForCoopLoad_4738D0() int {
 	legacy.Nox_xxx_bookHideMB_45ACA0(1)
 	return 1
 }
@@ -474,11 +478,11 @@ func loadCoopGame(name string) bool {
 	if name == "" {
 		return false
 	}
-	if noxflags.HasGame(noxflags.GameClient) && sub_4738D0() == 0 {
+	if noxflags.HasGame(noxflags.GameClient) && closeBookForCoopLoad_4738D0() == 0 {
 		return false
 	}
 	s := noxServer
-	s.sub_4DB9C0()
+	s.deleteMapUnitsAndCoopPixies_4DB9C0()
 	if name != common.SaveTmp && copySaveDir(name, common.SaveTmp) != nil {
 		return false
 	}
@@ -488,22 +492,22 @@ func loadCoopGame(name string) bool {
 		legacy.PrintToPlayers(str)
 		return false
 	}
-	v5, _ := readFirstSaveScriptObjectID_41D090(path)
-	s.Objs.SetFirstObjectScriptID(server.ObjectScriptID(v5))
+	firstScriptID, _ := readFirstSaveScriptObjectID_41D090(path)
+	s.Objs.SetFirstObjectScriptID(server.ObjectScriptID(firstScriptID))
 	s.Objs.ResetObjectScriptIDs()
-	nox_xxx_gameSetSwitchSolo_4DB220(1)
-	nox_xxx_gameSetNoMPFlag_4DB230(1)
+	setRestoreSoloMapPending_4DB220(1)
+	setUseSoloSaveMap_4DB230(1)
 	if legacy.Nox_xxx_cliPlrInfoLoadFromFile_41A2E0(path, server.HostPlayerIndex) == 0 {
 		return false
 	}
 	legacy.Nox_xxx_cliPrepareGameplay1_460E60()
 	legacy.Nox_xxx_cliPrepareGameplay2_4721D0()
-	pl := s.Players.ByInd(server.HostPlayerIndex)
-	pl.Name()
-	mname := pl.SaveName()
-	s.nox_xxx_gameSetMapPath_409D70(mname + ".map")
-	dword_5d4594_1559960 = datapath.Save(common.SaveTmp, mname, mname+".map")
-	s.SwitchMap(mname + ".map")
+	host := s.Players.ByInd(server.HostPlayerIndex)
+	host.Name()
+	mapName := host.SaveName()
+	s.nox_xxx_gameSetMapPath_409D70(mapName + ".map")
+	soloSaveMapPath_75132C = datapath.Save(common.SaveTmp, mapName, mapName+".map")
+	s.SwitchMap(mapName + ".map")
 	nox_xxx_cliPlayMapIntro_44E0B0(0)
 	if legacy.Nox_xxx_plrLoad_41A480(path) == 0 {
 		return false
@@ -516,8 +520,8 @@ func loadCoopGame(name string) bool {
 	return true
 }
 
-func nox_xxx_gameSetSoloSavePath_4DB270(a1 string) {
-	dword_5d4594_1559960 = a1
+func setSoloSaveMapPath_4DB270(path string) {
+	soloSaveMapPath_75132C = path
 }
 
 func sub_4DCD40() {
@@ -785,21 +789,21 @@ func nox_xxx_player_4D7980(a1 int) bool {
 	return (*memmap.PtrUint32(0x5D4594, 1556300) & (1 << a1)) != 0
 }
 
-func sub_450750() byte {
-	return memmap.Uint8(0x5D4594, 831252)
+func campaignStageForSave_450750() byte {
+	return memmap.Uint8(0x5D4594, legacy.CampaignSaveStageOffset_69F4A8)
 }
 
-func setSaveFileName(s string) {
-	saveName1557900 = s
+func setCoopSaveSlotName_4DB130(name string) {
+	coopSaveSlotName_750B20 = name
 }
 
 func SaveCoop(name string) {
 	SaveCoopX(name, 0)
 }
 
-func SaveCoopX(name string, a3 int) {
-	setSaveFileName(name)
-	sub_4DB170(true, nil, a3)
+func SaveCoopX(name string, delayFrames int) {
+	setCoopSaveSlotName_4DB130(name)
+	setCoopSaveRequest_4DB170(true, nil, delayFrames)
 }
 
 func saveCoopGame(name string) bool {
@@ -836,7 +840,7 @@ func saveCoopGame(name string) bool {
 		saveLog.Printf("cannot create save dir: %v", err)
 		return false
 	}
-	if !nox_xxx_saveMakePlayerLocation_4DB600(dword_5d4594_1563084) {
+	if !createSavePlayerLocation_4DB600(coopSaveExit_751F60) {
 		return false
 	}
 	mname = s.getServerMap()
@@ -848,10 +852,10 @@ func saveCoopGame(name string) bool {
 	ppath := datapath.Save(common.SaveTmp, common.PlayerFile)
 	save := clientCurSave()
 	save.Flags &^= 0x8
-	if memmap.Uint32(0x5D4594, 1563076) != 0 {
+	if memmap.Uint32(0x5D4594, coopSaveHeaderBit8Offset_751F58) != 0 {
 		save.Flags |= 8
 	}
-	save.Stage = sub_450750()
+	save.Stage = campaignStageForSave_450750()
 	if !savePlayerData(ppath, pl.PlayerIndex()) {
 		return false
 	}
@@ -863,45 +867,45 @@ func saveCoopGame(name string) bool {
 			return false
 		}
 	}
-	dword_5d4594_1563092 = 0
-	dword_5d4594_1563088 = 0
+	coopSaveDelayFrames_751F68 = 0
+	coopSaveRequestFrame_751F64 = 0
 	return true
 }
 
-func nox_xxx_saveMakePlayerLocation_4DB600(a1 unsafe.Pointer) bool {
+func createSavePlayerLocation_4DB600(exit unsafe.Pointer) bool {
 	s := noxServer
-	pl := s.Players.ByInd(server.HostPlayerIndex)
-	if pl == nil {
+	host := s.Players.ByInd(server.HostPlayerIndex)
+	if host == nil {
 		return false
 	}
-	u := pl.PlayerUnit
-	if u == nil {
+	unit := host.PlayerUnit
+	if unit == nil {
 		return false
 	}
-	data := exitCollideData4DB600(a1)
-	if a1 != nil && data == nil {
-		saveLog.Printf("exit object %p has no collide data", a1)
+	exitData := exitCollideData4DB600(exit)
+	if exit != nil && exitData == nil {
+		saveLog.Printf("exit object %p has no collide data", exit)
 		return false
 	}
-	obj := s.NewObjectByTypeID("SaveGameLocation")
-	if obj == nil {
+	marker := s.NewObjectByTypeID("SaveGameLocation")
+	if marker == nil {
 		return false
 	}
-	pos := u.Pos()
-	if data != nil {
+	pos := unit.Pos()
+	if exitData != nil {
 		pos = types.Pointf{
-			X: data.DestinationX,
-			Y: data.DestinationY,
+			X: exitData.DestinationX,
+			Y: exitData.DestinationY,
 		}
 	}
-	s.CreateObjectAt(obj, nil, pos)
+	s.CreateObjectAt(marker, nil, pos)
 	s.ObjectsAddPending()
-	obj.ScriptIDVal = u.ScriptIDVal
+	marker.ScriptIDVal = unit.ScriptIDVal
 	var next *server.Object
-	for it := u.FirstOwned(); it != nil; it = next {
-		next = it.NextOwned()
-		if it.Flags().Has(object.FlagActive) {
-			it.SetOwner(obj)
+	for owned := unit.FirstOwned(); owned != nil; owned = next {
+		next = owned.NextOwned()
+		if owned.Flags().Has(object.FlagActive) {
+			owned.SetOwner(marker)
 		}
 	}
 	return true

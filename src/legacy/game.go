@@ -103,18 +103,18 @@ func nox_server_parseCmdText_443C80(cstr *wchar2_t, _ int32) int32 {
 
 //export nox_xxx_gameIsNotMultiplayer_4DB250
 func nox_xxx_gameIsNotMultiplayer_4DB250() int32 {
-	return int32(bool2int(Nox_xxx_gameIsNotMultiplayer_4DB250()))
+	return int32(bool2int(UseSoloSaveMap_4DB250()))
 }
 
 //export nox_xxx_gameSetSwitchSolo_4DB220
 func nox_xxx_gameSetSwitchSolo_4DB220(a1_cgo int32) {
 	a1 := int(a1_cgo)
-	Nox_xxx_gameSetSwitchSolo_4DB220(a1)
+	SetRestoreSoloMapPending_4DB220(a1)
 }
 
 //export nox_xxx_gameIsSwitchToSolo_4DB240
 func nox_xxx_gameIsSwitchToSolo_4DB240() int32 {
-	return int32(bool2int(Nox_xxx_gameIsSwitchToSolo_4DB240()))
+	return int32(bool2int(RestoreSoloMapPending_4DB240()))
 }
 
 //export nox_xxx_mapTraceRay_535250

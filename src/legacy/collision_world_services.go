@@ -141,17 +141,17 @@ var exitCollideCall4E9090 = func(exit, unit *server.Object, collision unsafe.Poi
 		server.ExitCollideRuntime4E9090{
 			WarpEnabled: questWarpEnabled4D75E0,
 			SaveBusy: func() int32 {
-				return int32(Sub_4DCC90())
+				return int32(CoopSaveBusy_4DCC90())
 			},
 			ExitAllowed: func(obj *server.Object) int32 {
-				return int32(Sub_4DCC10(obj))
+				return int32(CanSaveOrUseCoopExit_4DCC10(obj))
 			},
 			SetMapLoadRequired: func(value int32) {
-				Sub_4DCBF0(int(value))
+				SetCoopExitMigrationPending_4DCBF0(int(value))
 			},
-			SetSaveFileName: Nox_setSaveFileName_4DB130,
+			SetSaveFileName: SetCoopSaveSlotName_4DB130,
 			SaveCoop: func(enabled int32, obj *server.Object, value int32) {
-				Sub_4DB170(enabled != 0, unsafe.Pointer(obj), int(value))
+				SetCoopSaveRequest_4DB170(enabled != 0, unsafe.Pointer(obj), int(value))
 			},
 			QuestMapFile: func() unsafe.Pointer {
 				return questMapFileCall4D0F60()

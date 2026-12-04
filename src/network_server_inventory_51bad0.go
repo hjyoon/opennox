@@ -50,7 +50,7 @@ func (s *Server) onPacketInventoryNative51BAD0(
 		n = int(s.Server.NetworkTryGet51BAD0(unit, update, packet, server.NetworkTryGetRuntime51BAD0{
 			NetDebug:    networkPacketNetDebug51BAD0,
 			TestHighBit: networkPacketTestHighBit51BAD0,
-			GameBlocked: nox_xxx_gameGet_4DB1B0,
+			GameBlocked: coopSaveRequested_4DB1B0,
 			Pickup:      legacy.TryPickupItem_51BAD0,
 			CarryingTooMuch: func(unit *server.Object) {
 				s.Server.NetPriMsgToPlayer(unit, "pickup.c:CarryingTooMuch", 0)
@@ -64,7 +64,7 @@ func (s *Server) onPacketInventoryNative51BAD0(
 		n = int(s.Server.NetworkTryUse51BAD0(unit, update, packet, server.NetworkTryUseRuntime51BAD0{
 			NetDebug:    networkPacketNetDebug51BAD0,
 			TestHighBit: networkPacketTestHighBit51BAD0,
-			GameBlocked: nox_xxx_gameGet_4DB1B0,
+			GameBlocked: coopSaveRequested_4DB1B0,
 		}))
 	case netmsg.MSG_TRY_EQUIP:
 		if len(data) < server.NetworkTryEquipPacketSize51BAD0 {
@@ -74,7 +74,7 @@ func (s *Server) onPacketInventoryNative51BAD0(
 		n = int(s.Server.NetworkTryEquip51BAD0(unit, update, packet, server.NetworkTryEquipRuntime51BAD0{
 			NetDebug:    networkPacketNetDebug51BAD0,
 			TestHighBit: networkPacketTestHighBit51BAD0,
-			GameBlocked: nox_xxx_gameGet_4DB1B0,
+			GameBlocked: coopSaveRequested_4DB1B0,
 			TryEquip: func(owner, item *server.Object) {
 				legacy.Nox_xxx_playerTryEquip_4F2F70(owner, item)
 			},

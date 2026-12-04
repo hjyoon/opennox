@@ -389,8 +389,8 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_E() {
 	if noxflags.HasEngine(noxflags.EngineReplayWrite | noxflags.EngineReplayRead) {
 		legacy.Sub_4E76C0()
 	}
-	if nox_xxx_gameGet_4DB1B0() {
-		s.nox_xxx_gameTick_4D2580_server_D()
+	if coopSaveRequested_4DB1B0() {
+		s.runCoopSaveOnTick_4D2580()
 	}
 	updateTimedCoopPause_4139C0()
 	if nox_xxx_serverIsClosing446180() {
@@ -777,7 +777,7 @@ func (s *Server) newSession() error {
 func (s *Server) nox_xxx_servEndSession_4D3200() {
 	s.maybeStopRegister()
 	s.ai.Free()
-	sub_4DB100()
+	resetCoopSaveState_4DB100()
 	legacy.Sub_421B10()
 	legacy.FreePendingOwnership_516F10()
 	s.nox_xxx_replayStopSave_4D33B0()
@@ -1111,14 +1111,14 @@ func sub_4DB0A0() {
 	questPlayerFile = ""
 	dword_5d4594_1563044 = false
 	dword_5d4594_1563048 = false
-	dword_5d4594_1563080 = false
-	dword_5d4594_1563084 = nil
-	dword_5d4594_1563088 = 0
-	dword_5d4594_1563092 = 0
-	legacy.Set_dword_5d4594_1563096(0)
+	coopSaveRequested_751F5C = false
+	coopSaveExit_751F60 = nil
+	coopSaveRequestFrame_751F64 = 0
+	coopSaveDelayFrames_751F68 = 0
+	legacy.SetMapRestoreMigrationCleanup_751F6C(0)
 	*memmap.PtrUint32(0x5D4594, 1563100) = 0
 	noxServer.quest.mapName = ""
-	dword_5d4594_1563064 = false
+	coopExitMigrationPending_751F4C = false
 	questPlayerSet = false
 }
 

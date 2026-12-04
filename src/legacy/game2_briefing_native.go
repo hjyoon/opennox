@@ -167,10 +167,13 @@ func sub_4505E0() C.int {
 }
 
 //export sub_450750
-func sub_450750() C.uchar { return C.uchar(memmap.Uint8(0x5D4594, 831252)) }
+func sub_450750() C.uchar { return C.uchar(memmap.Uint8(0x5D4594, CampaignSaveStageOffset_69F4A8)) }
 
 //export sub_450760
-func sub_450760(value C.char) C.char { *memmap.PtrUint8(0x5D4594, 831252) = byte(value); return value }
+func sub_450760(value C.char) C.char {
+	*memmap.PtrUint8(0x5D4594, CampaignSaveStageOffset_69F4A8) = byte(value)
+	return value
+}
 
 //export sub_450960
 func sub_450960(a, b *C.nox_cgo_const_void) C.int {

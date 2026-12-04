@@ -53,7 +53,7 @@ func e2eManualSaveSnapshotNow(slot int) (e2eManualSaveSnapshot, error) {
 	}
 	pl := ud.Player
 	snap := e2eManualSaveSnapshot{
-		Version: 1, Slot: slot, Stage: int(sub_450750()), Class: int(pl.PlayerClass()), Strength: unit.Strength(),
+		Version: 1, Slot: slot, Stage: int(campaignStageForSave_450750()), Class: int(pl.PlayerClass()), Strength: unit.Strength(),
 		Map: e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()), Name: pl.Name(), Position: unit.PosVec,
 		Health: unit.HealthData.Cur, MaxHealth: unit.HealthData.Max, Mana: ud.ManaCur, MaxMana: ud.ManaMax,
 		Gold: pl.GoldVal, Experience: math.Float32bits(unit.Experience), Level: pl.Level,
@@ -243,7 +243,7 @@ func (sc *e2eScenario) e2eWaitManualSave(f *e2eManualSaveFixture, overwrite bool
 				f.slot, gui.EventRespInt(campaignSaveDateColumn_6DCB84.Func94(gui.AsWindowEvent(0x4014, 0, 0)))))
 			return false
 		}
-		if nox_xxx_gameGet_4DB1B0() {
+		if coopSaveRequested_4DB1B0() {
 			return false
 		}
 		path := datapath.Save(saveName, common.PlayerFile)
@@ -251,7 +251,7 @@ func (sc *e2eScenario) e2eWaitManualSave(f *e2eManualSaveFixture, overwrite bool
 			return false
 		}
 		var meta server.SaveGameInfo
-		if legacy.Sub_41A000(path, &meta) == 0 {
+		if legacy.ReadPlayerSavePreview_41A000(path, &meta) == 0 {
 			return false
 		}
 		if datapath.SaveNameFromPath(meta.Path()) != saveName || meta.Player.Name() != f.want.Name ||
@@ -296,7 +296,7 @@ func (sc *e2eScenario) e2eWaitManualRestored(want func() e2eManualSaveSnapshot, 
 		if waited >= 3600 && err != nil {
 			e2eError(fmt.Errorf("manual save restore did not match: %w", err))
 		}
-		if err != nil || !nox_client_isConnected() || nox_xxx_gameGet_4DB1B0() {
+		if err != nil || !nox_client_isConnected() || coopSaveRequested_4DB1B0() {
 			return false
 		}
 		unit, _ := e2eHostPlayerUnit()

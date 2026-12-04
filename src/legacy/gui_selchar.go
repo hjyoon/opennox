@@ -71,7 +71,7 @@ func sub_450580() { Sub_450580() }
 func sub_4DB170(a1_cgo int32, a2 unsafe.Pointer, a3_cgo int32) {
 	a1 := int(a1_cgo)
 	a3 := int(a3_cgo)
-	Sub_4DB170(a1 != 0, a2, a3)
+	SetCoopSaveRequest_4DB170(a1 != 0, a2, a3)
 }
 
 func MenuEscapeCallback_4A18E0() unsafe.Pointer {

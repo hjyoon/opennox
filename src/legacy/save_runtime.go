@@ -7,24 +7,30 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	CoopLoadPendingOffset_751F54   = 1563072 // GAME.EXE 0x4DCC74 stores the load flag.
+	LastCoopLoadFrameOffset_751F50 = 1563068 // GAME.EXE 0x4DCD00 checks the frame delta.
+	CampaignSaveStageOffset_69F4A8 = 831252  // GAME.EXE 0x450750 reads the campaign stage byte.
+)
+
 var (
 	Nox_savegame_rm                      func(name string, rmDir bool) error
 	Nox_client_countPlayerFiles04_4DC7D0 func() int
-	Nox_xxx_gameGet_4DB1B0               func() bool
-	Sub_4DCC90                           func() int
-	Sub_4DB1C0                           func() unsafe.Pointer
-	Sub_4DCBF0                           func(a1 int)
+	CoopSaveRequested_4DB1B0             func() bool
+	CoopSaveBusy_4DCC90                  func() int
+	CoopSaveExit_4DB1C0                  func() unsafe.Pointer
+	SetCoopExitMigrationPending_4DCBF0   func(pending int)
 	Nox_xxx_serverIsClosing_446180       func() int
-	Sub_4DCC10                           func(a1p *server.Object) int
+	CanSaveOrUseCoopExit_4DCC10          func(unit *server.Object) int
 	Sub_4DCFB0                           func(a1p *server.Object)
 	Sub_4DD0B0                           func(a1p *server.Object)
-	Nox_setSaveFileName_4DB130           func(s string)
+	SetCoopSaveSlotName_4DB130           func(name string)
 )
 
-func Nox_xxx_mapLoadOrSaveMB_4DCC70(value int) {
-	*memmap.PtrUint32(0x5D4594, 1563072) = uint32(value)
+func SetCoopLoadPending_4DCC70(value int) {
+	*memmap.PtrUint32(0x5D4594, CoopLoadPendingOffset_751F54) = uint32(value)
 }
 
-func Nox_xxx_mapLoadRequired_4DCC80() int {
-	return int(int32(*memmap.PtrUint32(0x5D4594, 1563072)))
+func CoopLoadPending_4DCC80() int {
+	return int(int32(*memmap.PtrUint32(0x5D4594, CoopLoadPendingOffset_751F54)))
 }

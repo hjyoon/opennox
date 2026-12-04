@@ -275,8 +275,8 @@ func (sc *e2eScenario) enterPetTransitionExit(mapID, name string, contact bool, 
 				e2eTransitionPets.from, e2eTransitionPets.to, exit, host, pos, noxServer.Frame())
 		} else {
 			server.CallObjectCollide(exit.Collide, exit, host, nil)
-			if !sub_4DCC00() || !nox_xxx_gameGet_4DB1B0() {
-				e2eError(fmt.Errorf("pet transition: ExitCollide did not queue cooperative migration/save: migrate=%t save=%t", sub_4DCC00(), nox_xxx_gameGet_4DB1B0()))
+			if !coopExitMigrationPending_4DCC00() || !coopSaveRequested_4DB1B0() {
+				e2eError(fmt.Errorf("pet transition: ExitCollide did not queue cooperative migration/save: migrate=%t save=%t", coopExitMigrationPending_4DCC00(), coopSaveRequested_4DB1B0()))
 				return
 			}
 		}

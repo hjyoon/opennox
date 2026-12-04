@@ -241,7 +241,7 @@ func startBookQuickbarReward(kind, id int32) {
 		pauseFXStartCall57AF30(nil, kind)
 	}
 	state.rewardStartFrame = uint32(GetClient().GetInputSeq())
-	if !noxflags.HasGame(noxflags.GameFlag(2048)) || Nox_gui_xxx_check_446360() == 1 || Nox_xxx_gameGet_4DB1B0() {
+	if !noxflags.HasGame(noxflags.GameFlag(2048)) || Nox_gui_xxx_check_446360() == 1 || CoopSaveRequested_4DB1B0() {
 		Sub_45D870()
 	}
 }

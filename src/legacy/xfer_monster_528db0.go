@@ -177,7 +177,7 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 				return err
 			}
 		}
-		if noxflags.HasGame(noxflags.GameFlag22) || !Nox_xxx_gameIsSwitchToSolo_4DB240() {
+		if noxflags.HasGame(noxflags.GameFlag22) || !RestoreSoloMapPending_4DB240() {
 			monsterOnSpawnNative529BC0(obj, obj.Server)
 		}
 		monsterEnsureGlyph528DB0(obj)

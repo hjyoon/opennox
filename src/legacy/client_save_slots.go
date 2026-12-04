@@ -53,7 +53,7 @@ func Nox_client_countPlayerFiles02_4DC630() int {
 	for {
 		if entry.FileAttributes&0x10 == 0 {
 			name := alloc.GoStringS(entry.cFileName[:])
-			Sub_41A000(root+"\\Save\\"+name, &info)
+			ReadPlayerSavePreview_41A000(root+"\\Save\\"+name, &info)
 			if info.Flags&2 != 0 {
 				count++
 			}
@@ -63,7 +63,7 @@ func Nox_client_countPlayerFiles02_4DC630() int {
 		}
 	}
 }
-func Nox_xxx_game_4DCCB0() int {
+func CanStartCoopSaveLoad_4DCCB0() int {
 	if !noxflags.HasGame(noxflags.GameModeCoop) {
 		return 1
 	}
@@ -72,12 +72,12 @@ func Nox_xxx_game_4DCCB0() int {
 		return 0
 	}
 	unit := host.PlayerUnit
-	if Sub_4DCC90() != 0 || isTimedCoopPauseActive_4139B0() != 0 ||
-		gameFrameHook()-*memmap.PtrUint32(0x5D4594, 1563068) < 30 ||
+	if CoopSaveBusy_4DCC90() != 0 || isTimedCoopPauseActive_4139B0() != 0 ||
+		gameFrameHook()-*memmap.PtrUint32(0x5D4594, LastCoopLoadFrameOffset_751F50) < 30 ||
 		memmap.Uint32(0x5D4594, InGameHUDHiddenOffset_6E0174) != 0 || unit.ObjFlags.Has(object.FlagAirborne) {
 		return 0
 	}
-	return bool2int(int32(Sub_4DCC10(unit)) != 0)
+	return bool2int(int32(CanSaveOrUseCoopExit_4DCC10(unit)) != 0)
 }
 func Nox_xxx_destroyEveryChatMB_528D60() {
 	GetServer().S().DestroyEveryChat528D60()

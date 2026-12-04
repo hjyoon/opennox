@@ -25,7 +25,7 @@ import (
 
 //export nox_setSaveFileName_4DB130
 func nox_setSaveFileName_4DB130(s *C.char) {
-	Nox_setSaveFileName_4DB130(GoString(s))
+	SetCoopSaveSlotName_4DB130(GoString(s))
 }
 
 //export nox_savegame_rm_4DBE10
@@ -52,36 +52,36 @@ func nox_client_countPlayerFiles02_4DC630() C.int {
 }
 
 //export nox_xxx_gameGet_4DB1B0
-func nox_xxx_gameGet_4DB1B0() int32 { return int32(bool2int(Nox_xxx_gameGet_4DB1B0())) }
+func nox_xxx_gameGet_4DB1B0() int32 { return int32(bool2int(CoopSaveRequested_4DB1B0())) }
 
 //export sub_4DCC90
-func sub_4DCC90() int32 { return int32(Sub_4DCC90()) }
+func sub_4DCC90() int32 { return int32(CoopSaveBusy_4DCC90()) }
 
 //export sub_4DB1C0
-func sub_4DB1C0() unsafe.Pointer { return Sub_4DB1C0() }
+func sub_4DB1C0() unsafe.Pointer { return CoopSaveExit_4DB1C0() }
 
 //export sub_4DCBF0
-func sub_4DCBF0(a1_cgo int32) { a1 := int(a1_cgo); Sub_4DCBF0(a1) }
+func sub_4DCBF0(a1_cgo int32) { a1 := int(a1_cgo); SetCoopExitMigrationPending_4DCBF0(a1) }
 
 //export nox_xxx_serverIsClosing_446180
 func nox_xxx_serverIsClosing_446180() int32 { return int32(Nox_xxx_serverIsClosing_446180()) }
 
 //export sub_4DCC10
-func sub_4DCC10(a1p *nox_object_t) int32 { return int32(Sub_4DCC10(asObjectS(a1p))) }
+func sub_4DCC10(a1p *nox_object_t) int32 { return int32(CanSaveOrUseCoopExit_4DCC10(asObjectS(a1p))) }
 
 //export nox_xxx_mapLoadOrSaveMB_4DCC70
 func nox_xxx_mapLoadOrSaveMB_4DCC70(value C.int) C.int {
-	Nox_xxx_mapLoadOrSaveMB_4DCC70(int(value))
+	SetCoopLoadPending_4DCC70(int(value))
 	return value
 }
 
 //export nox_xxx_mapLoadRequired_4DCC80
 func nox_xxx_mapLoadRequired_4DCC80() C.int {
-	return C.int(Nox_xxx_mapLoadRequired_4DCC80())
+	return C.int(CoopLoadPending_4DCC80())
 }
 
 //export nox_xxx_game_4DCCB0
-func nox_xxx_game_4DCCB0() C.int { return C.int(Nox_xxx_game_4DCCB0()) }
+func nox_xxx_game_4DCCB0() C.int { return C.int(CanStartCoopSaveLoad_4DCCB0()) }
 
 //export sub_4DCFB0
 func sub_4DCFB0(a1p *nox_object_t) { Sub_4DCFB0(asObjectS(a1p)) }

@@ -20,7 +20,7 @@ import (
 
 var (
 	nox_enable_audio         = 1
-	dword_5d4594_805980      *audioStructXxx
+	legacySoundBank_6991F0   *audioBank // GAME.EXE 004310E5 stores the bank at 006991F0.
 	audioRuntimeReady_6F7B0C uint32
 )
 
@@ -330,149 +330,153 @@ func serviceAudioRuntime_486EF0() {
 	}
 }
 
-const audioStructXxxNativeSize = 288 + 8*(unsafe.Sizeof(uintptr(0))-4)
+const audioBankNativeSize = 288 + 8*(unsafe.Sizeof(uintptr(0))-4)
 
-var _ = [1]struct{}{}[audioStructXxxNativeSize-unsafe.Sizeof(audioStructXxx{})]
+var _ = [1]struct{}{}[audioBankNativeSize-unsafe.Sizeof(audioBank{})]
 
-type audioStructXxx struct {
-	arr0       *audioStructYyy
-	size4      uint
-	path2_8    [260]byte
-	bagfile268 *legacy.FILE // 67, 268
-	field272   *legacy.FILE // 68, 272
-	field276   uint32       // 69, 276
-	field280   *legacy.FILE // selected native bag/override handle (PE32 +280)
-	field284   uint32       // 71, 284
+// GAME.EXE 004866F0 allocates a 0x120-byte bank on PE32.
+type audioBank struct {
+	indexEntries      *audioBankIndexEntry // PE32 +0x00, sorted case-insensitively by name.
+	entryCount        uint                 // PE32 +0x04.
+	overrideDirectory [260]byte            // PE32 +0x08.
+	bagFile           *legacy.FILE         // PE32 +0x10C, packed sample data.
+	overrideFile      *legacy.FILE         // PE32 +0x110, optional loose WAV.
+	useWaveOverrides  uint32               // PE32 +0x114, set after the directory check.
+	selectedFile      *legacy.FILE         // PE32 +0x118, current bag or WAV handle.
+	remainingBytes    uint32               // PE32 +0x11C, unread payload bytes in the selected entry.
 }
 
-func (p *audioStructXxx) C() unsafe.Pointer {
-	return unsafe.Pointer(p)
+func (bank *audioBank) C() unsafe.Pointer {
+	return unsafe.Pointer(bank)
 }
 
-func (p *audioStructXxx) Free() {
-	if p == nil {
+// Free closes the bank and releases its index as at GAME.EXE 004869C0.
+func (bank *audioBank) Free() {
+	if bank == nil {
 		return
 	}
-	if p.bagfile268 != nil {
-		legacy.Nox_fs_close(p.bagfile268)
-		p.bagfile268 = nil
+	if bank.bagFile != nil {
+		legacy.Nox_fs_close(bank.bagFile)
+		bank.bagFile = nil
 	}
-	if p.field272 != nil {
-		legacy.Nox_fs_close(p.field272)
-		p.field272 = nil
+	if bank.overrideFile != nil {
+		legacy.Nox_fs_close(bank.overrideFile)
+		bank.overrideFile = nil
 	}
-	if p.arr0 != nil {
-		alloc.Free(p.arr0)
-		p.arr0 = nil
+	if bank.indexEntries != nil {
+		alloc.Free(bank.indexEntries)
+		bank.indexEntries = nil
 	}
-	alloc.Free(p)
+	alloc.Free(bank)
 }
 
-var _ = [1]struct{}{}[36-unsafe.Sizeof(audioStructYyy{})]
+var _ = [1]struct{}{}[36-unsafe.Sizeof(audioBankIndexEntry{})]
 
-type audioStructYyy struct {
-	field0  [32]byte
-	field32 uint32
+type audioBankIndexEntry struct {
+	// The 16-byte name at +0x00 precedes the bag offset (+0x10), payload
+	// size (+0x14), sample rate (+0x18), and format flags (+0x1C).
+	recordBytes    [32]byte
+	adpcmBlockSize uint32 // +0x20 in the 36-byte index entry.
 }
 
-func (p *audioStructYyy) C() unsafe.Pointer {
-	return unsafe.Pointer(p)
+func (entry *audioBankIndexEntry) C() unsafe.Pointer {
+	return unsafe.Pointer(entry)
 }
 
-func sub_4866F0(path1 string, path2 string) *audioStructXxx {
-	idxPath := path1
-	if i := strings.LastIndexByte(idxPath, '.'); i >= 0 {
-		idxPath = idxPath[:i]
+func openAudioBank_4866F0(bankPath string, overridePath string) *audioBank {
+	indexPath := bankPath
+	if i := strings.LastIndexByte(indexPath, '.'); i >= 0 {
+		indexPath = indexPath[:i]
 	}
-	idxPath += ".idx"
-	fi, err := ifs.Open(idxPath)
+	indexPath += ".idx"
+	indexReader, err := ifs.Open(indexPath)
 	if err != nil {
 		return nil
 	}
-	bf1 := binfile.NewFile(fi)
-	cf1 := legacy.NewFileHandle(bf1)
-	defer legacy.Nox_fs_close(cf1)
+	indexFile := binfile.NewFile(indexReader)
+	indexHandle := legacy.NewFileHandle(indexFile)
+	defer legacy.Nox_fs_close(indexHandle)
 
-	bagPath := path1
+	bagPath := bankPath
 	if i := strings.LastIndexByte(bagPath, '.'); i >= 0 {
 		bagPath = bagPath[:i]
 	}
 	bagPath += ".bag"
-	fb, err := ifs.Open(bagPath)
+	bagReader, err := ifs.Open(bagPath)
 	if err != nil {
 		return nil
 	}
 
-	p, _ := alloc.New(audioStructXxx{})
-	p.bagfile268 = legacy.NewFileHandle(binfile.NewFile(fb))
-	if p.bagfile268 == nil {
-		p.Free()
+	bank, _ := alloc.New(audioBank{})
+	bank.bagFile = legacy.NewFileHandle(binfile.NewFile(bagReader))
+	if bank.bagFile == nil {
+		bank.Free()
 		return nil
 	}
-	var hdr [12]byte
-	if _, err := bf1.Read(hdr[:12]); err != nil {
-		p.Free()
+	var indexHeader [12]byte
+	if _, err := indexFile.Read(indexHeader[:12]); err != nil {
+		bank.Free()
 		return nil
 	}
-	_ = binary.LittleEndian.Uint32(hdr[0:])
-	vers := binary.LittleEndian.Uint32(hdr[4:])
-	p.size4 = uint(binary.LittleEndian.Uint32(hdr[8:]))
-	var arr []audioStructYyy
-	if p.size4 > 0 {
-		arr, _ = alloc.Make([]audioStructYyy{}, p.size4)
-		p.arr0 = &arr[0]
-		var buf [36]byte
-		if vers != 1 {
-			for i := uint(0); i < p.size4; i++ {
-				if _, err := bf1.Read(buf[:36]); err != nil {
-					p.Free()
+	_ = binary.LittleEndian.Uint32(indexHeader[0:])
+	indexVersion := binary.LittleEndian.Uint32(indexHeader[4:])
+	bank.entryCount = uint(binary.LittleEndian.Uint32(indexHeader[8:]))
+	var entries []audioBankIndexEntry
+	if bank.entryCount > 0 {
+		entries, _ = alloc.Make([]audioBankIndexEntry{}, bank.entryCount)
+		bank.indexEntries = &entries[0]
+		var encodedEntry [36]byte
+		if indexVersion != 1 {
+			for i := uint(0); i < bank.entryCount; i++ {
+				if _, err := indexFile.Read(encodedEntry[:36]); err != nil {
+					bank.Free()
 					return nil
 				}
-				copy(arr[i].field0[:], buf[:32])
-				arr[i].field32 = binary.LittleEndian.Uint32(buf[32:])
+				copy(entries[i].recordBytes[:], encodedEntry[:32])
+				entries[i].adpcmBlockSize = binary.LittleEndian.Uint32(encodedEntry[32:])
 			}
 		} else {
-			for i := uint(0); i < p.size4; i++ {
-				if _, err := bf1.Read(buf[:32]); err != nil {
-					p.Free()
+			for i := uint(0); i < bank.entryCount; i++ {
+				if _, err := indexFile.Read(encodedEntry[:32]); err != nil {
+					bank.Free()
 					return nil
 				}
-				copy(arr[i].field0[:], buf[:32])
-				arr[i].field32 = 0
+				copy(entries[i].recordBytes[:], encodedEntry[:32])
+				entries[i].adpcmBlockSize = 0
 			}
 		}
 	}
-	sort.Slice(arr, func(i, j int) bool {
-		s1, s2 := alloc.GoStringS(arr[i].field0[:]), alloc.GoStringS(arr[j].field0[:])
-		s1, s2 = strings.ToLower(s1), strings.ToLower(s2)
-		return s1 < s2
+	sort.Slice(entries, func(i, j int) bool {
+		leftName, rightName := alloc.GoStringS(entries[i].recordBytes[:]), alloc.GoStringS(entries[j].recordBytes[:])
+		leftName, rightName = strings.ToLower(leftName), strings.ToLower(rightName)
+		return leftName < rightName
 	})
-	p.field276 = 0
-	if path2 != "" {
-		alloc.StrCopyZero(p.path2_8[:], path2)
-		if i := alloc.StrLenS(p.path2_8[:]); p.path2_8[i] == '\\' {
-			p.path2_8[i] = 0
+	bank.useWaveOverrides = 0
+	if overridePath != "" {
+		alloc.StrCopyZero(bank.overrideDirectory[:], overridePath)
+		if i := alloc.StrLenS(bank.overrideDirectory[:]); bank.overrideDirectory[i] == '\\' {
+			bank.overrideDirectory[i] = 0
 		}
-		var find legacy.WIN32_FIND_DATAA
+		var directoryEntry legacy.WIN32_FIND_DATAA
 
-		if h := legacy.FindFirstFileA(&p.path2_8[0], &find); int(h) != -1 {
-			if find.FileAttributes&0x10 != 0 {
-				p.field276 = 1
+		if findHandle := legacy.FindFirstFileA(&bank.overrideDirectory[0], &directoryEntry); int(findHandle) != -1 {
+			if directoryEntry.FileAttributes&0x10 != 0 {
+				bank.useWaveOverrides = 1
 			} else {
-				for legacy.FindNextFileA(h, &find) != 0 {
-					if find.FileAttributes&0x10 != 0 {
-						p.field276 = 1
+				for legacy.FindNextFileA(findHandle, &directoryEntry) != 0 {
+					if directoryEntry.FileAttributes&0x10 != 0 {
+						bank.useWaveOverrides = 1
 						break
 					}
 				}
 			}
-			legacy.FindClose(h)
+			legacy.FindClose(findHandle)
 		}
 		// TODO: strlen()-1 ?
-		if i := alloc.StrLenS(p.path2_8[:]); p.path2_8[i] != '\\' {
-			p.path2_8[i] = '\\'
-			p.path2_8[i+1] = 0
+		if i := alloc.StrLenS(bank.overrideDirectory[:]); bank.overrideDirectory[i] != '\\' {
+			bank.overrideDirectory[i] = '\\'
+			bank.overrideDirectory[i+1] = 0
 		}
 	}
-	return p
+	return bank
 }

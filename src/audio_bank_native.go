@@ -13,81 +13,83 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func audioBankRecordNative(p unsafe.Pointer, index int32) unsafe.Pointer {
-	b := (*audioStructXxx)(p)
-	if b == nil || index < 0 || uint(index) >= b.size4 {
+func audioBankIndexEntry_4866D0(bankPtr unsafe.Pointer, index int32) unsafe.Pointer {
+	bank := (*audioBank)(bankPtr)
+	if bank == nil || index < 0 || uint(index) >= bank.entryCount {
 		return nil
 	}
-	return unsafe.Add(unsafe.Pointer(b.arr0), uintptr(index)*unsafe.Sizeof(audioStructYyy{}))
+	return unsafe.Add(unsafe.Pointer(bank.indexEntries), uintptr(index)*unsafe.Sizeof(audioBankIndexEntry{}))
 }
 
-func audioBankLookupNative(p unsafe.Pointer, name string) uint32 {
-	b := (*audioStructXxx)(p)
-	rows := unsafe.Slice(b.arr0, b.size4)
+func lookupAudioBankEntry_486A10(bankPtr unsafe.Pointer, name string) uint32 {
+	bank := (*audioBank)(bankPtr)
+	entries := unsafe.Slice(bank.indexEntries, bank.entryCount)
 	key := strings.ToLower(name)
-	i := sort.Search(len(rows), func(i int) bool {
-		return strings.ToLower(alloc.GoStringS(rows[i].field0[:])) >= key
+	i := sort.Search(len(entries), func(i int) bool {
+		return strings.ToLower(alloc.GoStringS(entries[i].recordBytes[:])) >= key
 	})
-	if i < len(rows) && strings.EqualFold(alloc.GoStringS(rows[i].field0[:]), name) {
+	if i < len(entries) && strings.EqualFold(alloc.GoStringS(entries[i].recordBytes[:]), name) {
 		return uint32(i)
 	}
 	return 0xffffffff
 }
 
-func audioBankCloseReadNative(p unsafe.Pointer) unsafe.Pointer {
-	b := (*audioStructXxx)(p)
-	b.field280 = nil
-	if b.field272 != nil {
-		legacy.Nox_fs_close(b.field272)
-		b.field272 = nil
+func closeAudioBankRead_486E00(bankPtr unsafe.Pointer) unsafe.Pointer {
+	bank := (*audioBank)(bankPtr)
+	bank.selectedFile = nil
+	if bank.overrideFile != nil {
+		legacy.Nox_fs_close(bank.overrideFile)
+		bank.overrideFile = nil
 	}
 	return nil
 }
 
-func audioBankRemainingNative(p unsafe.Pointer) uint32 { return (*audioStructXxx)(p).field284 }
+func audioBankRemainingNative(bankPtr unsafe.Pointer) uint32 {
+	return (*audioBank)(bankPtr).remainingBytes
+}
 
-func audioBankReadNative(p unsafe.Pointer, data *byte, size int32) int32 {
-	b := (*audioStructXxx)(p)
-	if b.field280 == nil {
+func readAudioBankEntry_486DB0(bankPtr unsafe.Pointer, data *byte, size int32) int32 {
+	bank := (*audioBank)(bankPtr)
+	if bank.selectedFile == nil {
 		return 0
 	}
-	if size > int32(b.field284) {
-		size = int32(b.field284)
+	if size > int32(bank.remainingBytes) {
+		size = int32(bank.remainingBytes)
 	}
 	if size <= 0 {
 		return 0
 	}
-	n, _ := legacy.AudioBankFileNative(b.field280).Read(unsafe.Slice(data, int(size)))
-	b.field284 -= uint32(n)
-	return int32(n)
+	bytesRead, _ := legacy.AudioBankFileNative(bank.selectedFile).Read(unsafe.Slice(data, int(size)))
+	bank.remainingBytes -= uint32(bytesRead)
+	return int32(bytesRead)
 }
 
-func audioBankSelectNative(p unsafe.Pointer, index int32) int32 {
-	b := (*audioStructXxx)(p)
-	record := (*[9]uint32)(audioBankRecordNative(p, index))
+func selectAudioBankEntry_486B60(bankPtr unsafe.Pointer, index int32) int32 {
+	bank := (*audioBank)(bankPtr)
+	record := (*[9]uint32)(audioBankIndexEntry_4866D0(bankPtr, index))
 	if record == nil {
 		return 0
 	}
-	audioBankCloseReadNative(p)
-	b.field280, b.field284 = b.bagfile268, record[5]
+	closeAudioBankRead_486E00(bankPtr)
+	bank.selectedFile, bank.remainingBytes = bank.bagFile, record[5]
 	result := int32(1)
-	if _, err := legacy.AudioBankFileNative(b.bagfile268).Seek(int64(record[4]), io.SeekStart); err != nil || record[5] == 0 {
+	if _, err := legacy.AudioBankFileNative(bank.bagFile).Seek(int64(record[4]), io.SeekStart); err != nil || record[5] == 0 {
 		result = 0
 	}
-	if b.field276 == 0 {
+	if bank.useWaveOverrides == 0 {
 		return result
 	}
 	name := alloc.GoString((*byte)(unsafe.Pointer(record)))
-	f, err := ifs.Open(alloc.GoStringS(b.path2_8[:]) + name + ".wav")
+	f, err := ifs.Open(alloc.GoStringS(bank.overrideDirectory[:]) + name + ".wav")
 	if err != nil {
 		return result
 	}
 	wav := binfile.NewFile(f)
-	b.field272 = legacy.NewFileHandle(wav)
+	bank.overrideFile = legacy.NewFileHandle(wav)
 	var header [12]byte
 	if _, err := io.ReadFull(wav, header[:]); err != nil || string(header[:4]) != "RIFF" || string(header[8:]) != "WAVE" {
-		legacy.Nox_fs_close(b.field272)
-		b.field272 = nil
+		legacy.Nox_fs_close(bank.overrideFile)
+		bank.overrideFile = nil
 		return result
 	}
 	var chunk [8]byte
@@ -125,8 +127,8 @@ func audioBankSelectNative(p unsafe.Pointer, index int32) int32 {
 	if !foundFormat || channels == 0 {
 		// The old C path read an uninitialized fmt record here. Preserve the
 		// selected bag stream for malformed override files instead.
-		legacy.Nox_fs_close(b.field272)
-		b.field272 = nil
+		legacy.Nox_fs_close(bank.overrideFile)
+		bank.overrideFile = nil
 		return result
 	}
 	record[7] = 2
@@ -137,6 +139,6 @@ func audioBankSelectNative(p unsafe.Pointer, index int32) int32 {
 		record[7] |= 1
 	}
 	record[6] = binary.LittleEndian.Uint32(format[4:])
-	b.field284, b.field280 = length, b.field272
+	bank.remainingBytes, bank.selectedFile = length, bank.overrideFile
 	return 1
 }

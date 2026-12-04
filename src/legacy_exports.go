@@ -171,11 +171,11 @@ func init() {
 	legacy.ApplyAudioVoiceMix_43F060 = applyAudioVoiceMix_43F060
 	legacy.AllocateAudioVoiceSample_43EC30 = allocateAudioVoiceSample_43EC30
 	legacy.FreeAudioVoiceSample_43ECB0 = freeAudioVoiceSample_43ECB0
-	legacy.AudioBankRecordNative = audioBankRecordNative
-	legacy.AudioBankLookupNative = audioBankLookupNative
-	legacy.AudioBankSelectNative = audioBankSelectNative
-	legacy.AudioBankReadNative = audioBankReadNative
-	legacy.AudioBankCloseReadNative = audioBankCloseReadNative
+	legacy.AudioBankRecordNative = audioBankIndexEntry_4866D0
+	legacy.AudioBankLookupNative = lookupAudioBankEntry_486A10
+	legacy.AudioBankSelectNative = selectAudioBankEntry_486B60
+	legacy.AudioBankReadNative = readAudioBankEntry_486DB0
+	legacy.AudioBankCloseReadNative = closeAudioBankRead_486E00
 	legacy.AudioBankRemainingNative = audioBankRemainingNative
 	legacy.Nox_xxx_updateSprings_5113A0 = nox_xxx_updateSprings_5113A0
 	legacy.Nox_xxx_unitIsUnitTT_4E7C80 = nox_xxx_unitIsUnitTT_4E7C80

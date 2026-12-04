@@ -27,28 +27,28 @@ func TestAudioBankNativePublicCFileAndIndex(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	banks, freeBank := alloc.MakeHigh([]audioStructXxx{}, 1)
+	banks, freeBank := alloc.MakeHigh([]audioBank{}, 1)
 	defer freeBank()
-	rows, freeRows := alloc.MakeHigh([]audioStructYyy{}, 2)
+	entries, freeRows := alloc.MakeHigh([]audioBankIndexEntry{}, 2)
 	defer freeRows()
-	b := &banks[0]
-	b.arr0, b.size4 = &rows[0], 2
-	b.bagfile268 = legacy.NewFileHandle(binfile.NewFile(f))
+	bank := &banks[0]
+	bank.indexEntries, bank.entryCount = &entries[0], 2
+	bank.bagFile = legacy.NewFileHandle(binfile.NewFile(f))
 	defer func() {
-		if b.field272 != nil {
-			legacy.Nox_fs_close(b.field272)
+		if bank.overrideFile != nil {
+			legacy.Nox_fs_close(bank.overrideFile)
 		}
-		legacy.Nox_fs_close(b.bagfile268)
+		legacy.Nox_fs_close(bank.bagFile)
 	}()
 	for i, name := range []string{"Alpha", "Zulu"} {
-		copy(rows[i].field0[:], name)
-		record := (*[9]uint32)(unsafe.Pointer(&rows[i]))
+		copy(entries[i].recordBytes[:], name)
+		record := (*[9]uint32)(unsafe.Pointer(&entries[i]))
 		record[4], record[5], record[6], record[7], record[8] = uint32(i*6), 6, uint32(22050-i*11025), uint32(i*5), uint32(i*2)
 	}
-	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(b)) <= math.MaxUint32 {
+	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(bank)) <= math.MaxUint32 {
 		t.Fatal("native bank must be foreign above 4 GiB")
 	}
-	if legacy.AudioNativeBankPointer(0, unsafe.Pointer(b), 1) != unsafe.Pointer(&rows[1]) || legacy.AudioNativeBankPointer(0, unsafe.Pointer(b), -1) != nil || legacy.AudioNativeBankPointer(0, unsafe.Pointer(b), 2) != nil {
+	if legacy.AudioNativeBankPointer(0, unsafe.Pointer(bank), 1) != unsafe.Pointer(&entries[1]) || legacy.AudioNativeBankPointer(0, unsafe.Pointer(bank), -1) != nil || legacy.AudioNativeBankPointer(0, unsafe.Pointer(bank), 2) != nil {
 		t.Fatal("native index pointer/limit")
 	}
 	name, freeName := alloc.MakeHigh([]byte{}, 32)
@@ -59,7 +59,7 @@ func TestAudioBankNativePublicCFileAndIndex(t *testing.T) {
 	}{{"alpha", 0}, {"ALPHA", 0}, {"Zulu", 1}, {"missing", -1}} {
 		clear(name)
 		copy(name, tc.name)
-		if got := legacy.AudioNativeBankScalar(1, unsafe.Pointer(b), unsafe.Pointer(&name[0]), 0); got != tc.want {
+		if got := legacy.AudioNativeBankScalar(1, unsafe.Pointer(bank), unsafe.Pointer(&name[0]), 0); got != tc.want {
 			t.Fatalf("lookup %q: %d", tc.name, got)
 		}
 	}
@@ -68,22 +68,22 @@ func TestAudioBankNativePublicCFileAndIndex(t *testing.T) {
 	for i := range format {
 		format[i] = 0xa7a7a7a7
 	}
-	if got := legacy.AudioNativeBankScalar(2, unsafe.Pointer(b), unsafe.Pointer(&format[0]), 1); got != 2 || *(*[7]uint32)(unsafe.Pointer(&format[0])) != [7]uint32{4, 0, 11025, 2, 2, 0xa7a7a7a7, 2} {
+	if got := legacy.AudioNativeBankScalar(2, unsafe.Pointer(bank), unsafe.Pointer(&format[0]), 1); got != 2 || *(*[7]uint32)(unsafe.Pointer(&format[0])) != [7]uint32{4, 0, 11025, 2, 2, 0xa7a7a7a7, 2} {
 		t.Fatal("native index format/unchanged word5")
 	}
 	data, freeData := alloc.MakeHigh([]byte{}, 64)
 	defer freeData()
 	read := func(n int32) int32 {
-		return legacy.AudioNativeBankScalar(4, unsafe.Pointer(b), unsafe.Pointer(&data[16]), n)
+		return legacy.AudioNativeBankScalar(4, unsafe.Pointer(bank), unsafe.Pointer(&data[16]), n)
 	}
 	for _, id := range []int32{0, 1} {
-		if legacy.AudioNativeBankScalar(3, unsafe.Pointer(b), nil, id) != 1 || b.field280 != b.bagfile268 || b.field284 != 6 {
+		if legacy.AudioNativeBankScalar(3, unsafe.Pointer(bank), nil, id) != 1 || bank.selectedFile != bank.bagFile || bank.remainingBytes != 6 {
 			t.Fatal("selected native bag handle/length")
 		}
 		for i := range data {
 			data[i] = 0xa7
 		}
-		if read(-1) != 0 || read(0) != 0 || read(100) != 6 || b.field284 != 0 || read(1) != 0 {
+		if read(-1) != 0 || read(0) != 0 || read(100) != 6 || bank.remainingBytes != 0 || read(1) != 0 {
 			t.Fatal("bounded signed read/EOF")
 		}
 		want := []byte("abcdef")
@@ -93,14 +93,14 @@ func TestAudioBankNativePublicCFileAndIndex(t *testing.T) {
 		if !bytes.Equal(data[16:22], want) || !bytes.Equal(data[:16], bytes.Repeat([]byte{0xa7}, 16)) || !bytes.Equal(data[22:], bytes.Repeat([]byte{0xa7}, 42)) {
 			t.Fatal("read payload/canary")
 		}
-		if legacy.AudioNativeBankPointer(1, unsafe.Pointer(b), 0) != nil || b.field280 != nil || b.field272 != nil {
+		if legacy.AudioNativeBankPointer(1, unsafe.Pointer(bank), 0) != nil || bank.selectedFile != nil || bank.overrideFile != nil {
 			t.Fatal("read close native handles")
 		}
 	}
 	// A missing override retains the selected bag stream.
-	b.field276 = 1
-	copy(b.path2_8[:], filepath.ToSlash(dir)+"/")
-	if legacy.AudioNativeBankScalar(3, unsafe.Pointer(b), nil, 0) != 1 || b.field280 != b.bagfile268 || read(6) != 6 || string(data[16:22]) != "abcdef" {
+	bank.useWaveOverrides = 1
+	copy(bank.overrideDirectory[:], filepath.ToSlash(dir)+"/")
+	if legacy.AudioNativeBankScalar(3, unsafe.Pointer(bank), nil, 0) != 1 || bank.selectedFile != bank.bagFile || read(6) != 6 || string(data[16:22]) != "abcdef" {
 		t.Fatal("missing override fallback")
 	}
 	writeWAV := func(channels, align uint16, rate uint32, payload []byte) {
@@ -135,27 +135,27 @@ func TestAudioBankNativePublicCFileAndIndex(t *testing.T) {
 		payload         []byte
 	}{{1, 1, 8000, 2, []byte{1, 2, 3, 4}}, {2, 4, 44100, 7, []byte{0, 1, 2, 3, 4, 5, 6, 7}}} {
 		writeWAV(tc.channels, tc.align, tc.rate, tc.payload)
-		if legacy.AudioNativeBankScalar(3, unsafe.Pointer(b), nil, 0) != 1 || b.field272 == nil || b.field280 != b.field272 || b.field284 != uint32(len(tc.payload)) {
+		if legacy.AudioNativeBankScalar(3, unsafe.Pointer(bank), nil, 0) != 1 || bank.overrideFile == nil || bank.selectedFile != bank.overrideFile || bank.remainingBytes != uint32(len(tc.payload)) {
 			t.Fatal("selected native WAV override")
 		}
-		record := (*[9]uint32)(unsafe.Pointer(&rows[0]))
+		record := (*[9]uint32)(unsafe.Pointer(&entries[0]))
 		if record[6] != tc.rate || record[7] != tc.flags || read(100) != int32(len(tc.payload)) || !bytes.Equal(data[16:16+len(tc.payload)], tc.payload) {
 			t.Fatal("WAV metadata/payload")
 		}
-		legacy.AudioNativeBankPointer(1, unsafe.Pointer(b), 0)
-		if b.field272 != nil || b.field280 != nil {
+		legacy.AudioNativeBankPointer(1, unsafe.Pointer(bank), 0)
+		if bank.overrideFile != nil || bank.selectedFile != nil {
 			t.Fatal("override close")
 		}
 	}
 	if err := os.WriteFile(filepath.Join(dir, "Alpha.wav"), []byte("invalid RIFF"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if legacy.AudioNativeBankScalar(3, unsafe.Pointer(b), nil, 0) != 1 || b.field272 != nil || b.field280 != b.bagfile268 || read(6) != 6 || string(data[16:22]) != "abcdef" {
+	if legacy.AudioNativeBankScalar(3, unsafe.Pointer(bank), nil, 0) != 1 || bank.overrideFile != nil || bank.selectedFile != bank.bagFile || read(6) != 6 || string(data[16:22]) != "abcdef" {
 		t.Fatal("malformed RIFF fallback")
 	}
-	b.field284 = 0xffffffff
-	if read(5) != 0 || b.field284 != 0xffffffff {
+	bank.remainingBytes = 0xffffffff
+	if read(5) != 0 || bank.remainingBytes != 0xffffffff {
 		t.Fatal("signed remaining-length semantics")
 	}
-	legacy.AudioNativeBankPointer(1, unsafe.Pointer(b), 0)
+	legacy.AudioNativeBankPointer(1, unsafe.Pointer(bank), 0)
 }

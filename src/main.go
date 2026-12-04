@@ -545,9 +545,9 @@ func sub_4311B0() {
 	sub_43D970()
 	legacy.Dialogs.ShutdownDialogAudio_44D8C0()
 	legacy.Sub_451970()
-	if dword_5d4594_805980 != nil {
-		dword_5d4594_805980.Free()
-		dword_5d4594_805980 = nil
+	if legacySoundBank_6991F0 != nil {
+		legacySoundBank_6991F0.Free()
+		legacySoundBank_6991F0 = nil
 	}
 	shutdownNativeAudio()
 	legacy.ReleasePlaybackAudioContext_431270()

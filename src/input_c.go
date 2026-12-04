@@ -314,6 +314,16 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip bool, mouseStates []i
 		c.Nox_client_setCursorType(gui.CursorRepair)
 		return
 	}
+	// A press and its pointer movement can arrive in the same input batch.
+	// Resolve the target at the press position before picking up an item or
+	// choosing the meaning of Action. The cached hover is from the last frame.
+	for _, code := range mouseStates[:input.MouseButtonCount] {
+		_, state := input.MouseStateCode(code).Split()
+		if state == input.NOX_MOUSE_DOWN && c.ClientPlayerUnit() != nil {
+			legacy.Nox_xxx_clientEnumHover_476FA0()
+			break
+		}
+	}
 	sprite := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90()
 	if sprite == nil {
 		if legacy.Sub_479590() == 2 {

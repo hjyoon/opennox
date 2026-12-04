@@ -8197,16 +8197,13 @@ func (sc *e2eScenario) PickupGroundItem(name string) {
 			return
 		}
 		e2eLog.Printf("GROUND ITEM MOUSE: item=%s object=%p drawable=%p wire=%#x world=%v screen=%v", e2e.groundItemTypeID, item, drawable, wireCode, drawable.Pos(), pos)
-		e2eQueueInput(&seat.MouseMoveEvent{Pos: pos, Relative: false})
+		// Queue a single tap before the next frame can update the hover.
+		e2eQueueInput(
+			&seat.MouseMoveEvent{Pos: pos},
+			&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true},
+			&seat.MouseButtonEvent{Button: seat.MouseButtonLeft},
+		)
 	})
-	sc.addWhen(1, name+" cursor", 600, func() bool {
-		cursor := noxClient.Nox_client_getCursorType()
-		return cursor == gui.CursorPickup || cursor == gui.CursorCaution
-	}, func() {
-		e2eLog.Printf("GROUND ITEM CURSOR: item=%s cursor=%d", e2e.groundItemTypeID, noxClient.Nox_client_getCursorType())
-		e2eQueueInput(&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
-	})
-	sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: false})
 }
 
 func (sc *e2eScenario) AssertGroundItemPicked(name string) {

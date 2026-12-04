@@ -420,7 +420,7 @@ func registerGeneratorTemplateTypes_42C210(generator *server.Object, registerTyp
 	update := generator.UpdateDataMonsterGen()
 	for i := 0; i < 3; i++ {
 		for j := 0; j < 4; j++ {
-			template := update.Field0[4*i+j]
+			template := update.SpawnTemplates[4*i+j]
 			if template != nil {
 				registerType(template.TypeInd)
 				for item := template.FirstItem(); item != nil; item = item.NextItem() {

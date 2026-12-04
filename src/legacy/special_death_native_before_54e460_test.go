@@ -41,10 +41,10 @@ func TestSpecialDeathRawNativeLayout54E460(t *testing.T) {
 		unsafe.Offsetof(o.VerticalSpeed), unsafe.Offsetof(o.BounceScaleBits),
 		unsafe.Offsetof(o.ObjOwner), unsafe.Offsetof(o.DamageSource), unsafe.Offsetof(o.UpdateData),
 		unsafe.Sizeof(d), unsafe.Offsetof(d.TeleportMarkers), unsafe.Offsetof(d.Player),
-		unsafe.Sizeof(g), unsafe.Offsetof(g.Field56), unsafe.Offsetof(g.FuncInd60),
+		unsafe.Sizeof(g), unsafe.Offsetof(g.ScriptDeathFlags), unsafe.Offsetof(g.ScriptDeathFunc),
 		unsafe.Sizeof(p), counter.Offset, flags.Offset, unsafe.Offsetof(d.ExtraLives), unsafe.Offsetof(d.QuestEliminationFrame),
-		unsafe.Offsetof(g.Field48), unsafe.Offsetof(g.FuncInd52), unsafe.Offsetof(g.Field64), unsafe.Offsetof(g.FuncInd68),
-		unsafe.Offsetof(g.ScriptCollision), unsafe.Sizeof(g.Field0), unsafe.Sizeof(d.TeleportMarkers), unsafe.Sizeof(uintptr(0)),
+		unsafe.Offsetof(g.ScriptDamageFlags), unsafe.Offsetof(g.ScriptDamageFunc), unsafe.Offsetof(g.ScriptSpawnFlags), unsafe.Offsetof(g.ScriptSpawnFunc),
+		unsafe.Offsetof(g.ScriptCollision), unsafe.Sizeof(g.SpawnTemplates), unsafe.Sizeof(d.TeleportMarkers), unsafe.Sizeof(uintptr(0)),
 	}
 	if got := specialDeathOriginalLayout54E460(); got != want {
 		t.Fatal("independent complete C/Go object/player/update layouts", got, want)
@@ -137,7 +137,7 @@ func specialDeathActualFixture54E460(t *testing.T) (out [4]*server.Object) {
 	*playerDieQuestTestWord54D2B0(t, p, "questGeneratorsDestroyed") = 0xaabbccdd
 	*playerDieQuestTestWord54D2B0(t, p, "questStatsChanged") = 0x80000000
 	g := (*server.MonsterGenUpdateData)(out[2].UpdateData)
-	g.Field0[0], g.Field56, g.FuncInd60, g.Field64, g.FuncInd68 = out[0], 0x11223344, 0xffffffff, 0x55667788, 0xfffffffe
+	g.SpawnTemplates[0], g.ScriptDeathFlags, g.ScriptDeathFunc, g.ScriptSpawnFlags, g.ScriptSpawnFunc = out[0], 0x11223344, 0xffffffff, 0x55667788, 0xfffffffe
 	for _, u := range out[:3] {
 		u.ObjOwner, u.DamageSource = parent, parent
 	}
@@ -167,7 +167,7 @@ func specialDeathActualFixture54E460(t *testing.T) (out [4]*server.Object) {
 		t.Fatal("complete actual native C player/update control", pp, pw)
 	}
 	gp, gw := specialDeathOriginalGenerator54E460(out[2])
-	if gp != [4]uintptr{uintptr(out[2].UpdateData), uintptr(unsafe.Pointer(&g.Field56)), uintptr(unsafe.Pointer(&g.FuncInd60)), uintptr(unsafe.Pointer(out[0]))} || gw != [4]uint32{0x11223344, 0xffffffff, 0x55667788, 0xfffffffe} {
+	if gp != [4]uintptr{uintptr(out[2].UpdateData), uintptr(unsafe.Pointer(&g.ScriptDeathFlags)), uintptr(unsafe.Pointer(&g.ScriptDeathFunc)), uintptr(unsafe.Pointer(out[0]))} || gw != [4]uint32{0x11223344, 0xffffffff, 0x55667788, 0xfffffffe} {
 		t.Fatal("complete actual native C generator/update control", gp, gw)
 	}
 	for _, u := range out {

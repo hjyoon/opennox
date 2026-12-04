@@ -210,7 +210,7 @@ func (sc *e2eScenario) AssertQuestGenerators(stage int, name string) {
 				return
 			}
 			update := obj.UpdateDataMonsterGen()
-			template := update.Field0[4*group]
+			template := update.SpawnTemplates[4*group]
 			selector := update.QuestSpawnRate[group]
 			if template == nil || selector > 3 {
 				e2eError(fmt.Errorf("stock Quest generator has no selected template/rate: object=%p update=%p group=%d template=%p selector=%d", obj, update, group, template, selector))

@@ -29,7 +29,7 @@ func TestQuestTheme51A1F0CEntryNativeObjectsAndThreeGroups(t *testing.T) {
 			t.Cleanup(freeEmpty)
 			*unit = server.Object{ObjClass: object.ClassMonsterGenerator, TypeInd: 9, ObjNext: removed, UpdateData: unsafe.Pointer(update)}
 			*removed = server.Object{ObjClass: object.ClassMonsterGenerator, TypeInd: 10, UpdateData: unsafe.Pointer(empty)}
-			update.Field0[4*group] = creature
+			update.SpawnTemplates[4*group] = creature
 			update.QuestSpawnRate = [3]uint8{3, 3, 3}
 			srv.Objs.SetObjects(unit)
 			t.Cleanup(func() { srv.Objs.SetObjects(nil) })
@@ -63,7 +63,7 @@ func TestQuestTheme51A1F0CEntryNativeObjectsAndThreeGroups(t *testing.T) {
 			defer func() { questThemeCall51A1F0 = old }()
 			Sub_51A1F0(int(group))
 			if unit.TypeInd != 0x2345 || unit.ObjNext != removed || unit.UpdateData != unsafe.Pointer(update) ||
-				update.Field0[4*group] != creature || !reflect.DeepEqual(deleted, []*server.Object{removed}) || !reflect.DeepEqual(minions, []int32{0}) {
+				update.SpawnTemplates[4*group] != creature || !reflect.DeepEqual(deleted, []*server.Object{removed}) || !reflect.DeepEqual(minions, []int32{0}) {
 				t.Fatalf("native C entry type=%x deleted=%p minions=%v", unit.TypeInd, deleted, minions)
 			}
 		})

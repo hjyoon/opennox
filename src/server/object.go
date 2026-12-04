@@ -312,7 +312,7 @@ func (s *serverObjects) FreeObject(obj *Object) int {
 		ud := obj.UpdateDataMonsterGen()
 		for i := 0; i < 3; i++ {
 			for j := 0; j < 4; j++ {
-				it := ud.Field0[i*4+j]
+				it := ud.SpawnTemplates[i*4+j]
 				if it != nil {
 					s.FreeObject(it)
 				}

@@ -80,7 +80,7 @@ func (f *e2eQuestGolemPierceFixture) prepare() {
 			!obj.Flags().Has(object.FlagEnabled) || obj.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
 			continue
 		}
-		templates := obj.UpdateDataMonsterGen().Field0[4*group : 4*group+4]
+		templates := obj.UpdateDataMonsterGen().SpawnTemplates[4*group : 4*group+4]
 		if !slices.ContainsFunc(templates, func(template *server.Object) bool {
 			return template != nil && template.ObjectTypeC().ID() == "FlyingGolem"
 		}) {

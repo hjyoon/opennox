@@ -290,7 +290,7 @@ func (w *monsterGeneratorXferTestWorld4F7130) deps() monsterGeneratorXferDeps4F7
 			w.useData(fmt.Sprintf("rw-quest:%d", index), data)
 			data.quest[index]++
 		},
-		rwField92: func(data *monsterGeneratorXferTestData4F7130) {
+		rwSpawnTriggerFlags: func(data *monsterGeneratorXferTestData4F7130) {
 			w.useData("rw-field92", data)
 			data.field92++
 		},
@@ -345,10 +345,10 @@ func TestMonsterGeneratorXfer4F7130WriteOrderAndEntryCaches(t *testing.T) {
 		}
 	}
 	wantScripts := []monsterGeneratorXferTestScriptCall4F7130{
-		{data: entry, slot: monsterGeneratorScript48_4F7130, scriptData: 17, offset: 1920},
-		{data: entry, slot: monsterGeneratorScript56_4F7130, scriptData: 17, offset: 2048},
+		{data: entry, slot: monsterGeneratorDamageScript_4F7130, scriptData: 17, offset: 1920},
+		{data: entry, slot: monsterGeneratorDeathScript_4F7130, scriptData: 17, offset: 2048},
 		{data: entry, slot: monsterGeneratorScript72_4F7130, scriptData: 17, offset: 2176},
-		{data: entry, slot: monsterGeneratorScript64_4F7130, scriptData: 17, offset: 2304},
+		{data: entry, slot: monsterGeneratorSpawnScript_4F7130, scriptData: 17, offset: 2304},
 	}
 	if !reflect.DeepEqual(w.scriptCalls, wantScripts) {
 		t.Fatalf("script calls = %+v, want %+v", w.scriptCalls, wantScripts)

@@ -52,7 +52,7 @@ func (s *Server) questThemeNativeHooks51A1F0(r QuestThemeRuntime51A1F0) questThe
 			// Three groups each occupy four native template-pointer slots.
 			// All original callers select 0..2; Go faults on an invalid index
 			// instead of reading adjacent native memory.
-			return update.Field0[4*group]
+			return update.SpawnTemplates[4*group]
 		},
 		loadSelector: func(update *MonsterGenUpdateData, group int32) uint8 {
 			return update.QuestSpawnRate[group]

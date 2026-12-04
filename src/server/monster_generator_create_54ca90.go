@@ -8,9 +8,9 @@ import "math"
 // widened leading Object pointer array on 64-bit hosts.
 func MonsterGeneratorCreateNative54CA90(obj *Object) {
 	update := (*MonsterGenUpdateData)(obj.UpdateData)
-	update.Field92 = 2
-	update.FuncInd52 = math.MaxUint32
-	update.FuncInd60 = math.MaxUint32
+	update.SpawnTriggerFlags = monsterGeneratorTriggerSight
+	update.ScriptDamageFunc = math.MaxUint32
+	update.ScriptDeathFunc = math.MaxUint32
 	update.ScriptCollision.Func = -1
-	update.FuncInd68 = math.MaxUint32
+	update.ScriptSpawnFunc = math.MaxUint32
 }

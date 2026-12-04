@@ -40,12 +40,12 @@ func newScriptCallbackFixture509120(class object.Class) *scriptCallbackFixture50
 	f.monster.ScriptEndOfWaypoint = ScriptCallback{Flags: 0x30000009, Func: -309}
 	f.monster.ScriptLostEnemy = ScriptCallback{Flags: 0x3000000a, Func: -310}
 	f.hole.Script = ScriptCallback{Flags: 0x40000001, Func: -401}
-	f.generator.Field48 = 0x51000001
-	f.generator.FuncInd52 = 0x52000002
-	f.generator.Field56 = 0x53000003
-	f.generator.FuncInd60 = 0x54000004
-	f.generator.Field64 = 0x55000005
-	f.generator.FuncInd68 = 0x56000006
+	f.generator.ScriptDamageFlags = 0x51000001
+	f.generator.ScriptDamageFunc = 0x52000002
+	f.generator.ScriptDeathFlags = 0x53000003
+	f.generator.ScriptDeathFunc = 0x54000004
+	f.generator.ScriptSpawnFlags = 0x55000005
+	f.generator.ScriptSpawnFunc = 0x56000006
 	f.generator.ScriptCollision = ScriptCallback{Flags: 0x57000007, Func: -507}
 
 	switch {
@@ -87,12 +87,12 @@ func (f *scriptCallbackFixture509120) state509120() map[string]scriptCallbackSta
 	add("monster-lost", &f.monster.ScriptLostEnemy)
 	add("hole", &f.hole.Script)
 	add("generator-collision", &f.generator.ScriptCollision)
-	state["generator-52"] = scriptCallbackState509120{function: f.generator.FuncInd52}
-	state["generator-60"] = scriptCallbackState509120{function: f.generator.FuncInd60}
-	state["generator-68"] = scriptCallbackState509120{function: f.generator.FuncInd68}
-	state["generator-adjacent-48"] = scriptCallbackState509120{function: f.generator.Field48}
-	state["generator-adjacent-56"] = scriptCallbackState509120{function: f.generator.Field56}
-	state["generator-adjacent-64"] = scriptCallbackState509120{function: f.generator.Field64}
+	state["generator-52"] = scriptCallbackState509120{function: f.generator.ScriptDamageFunc}
+	state["generator-60"] = scriptCallbackState509120{function: f.generator.ScriptDeathFunc}
+	state["generator-68"] = scriptCallbackState509120{function: f.generator.ScriptSpawnFunc}
+	state["generator-adjacent-48"] = scriptCallbackState509120{function: f.generator.ScriptDamageFlags}
+	state["generator-adjacent-56"] = scriptCallbackState509120{function: f.generator.ScriptDeathFlags}
+	state["generator-adjacent-64"] = scriptCallbackState509120{function: f.generator.ScriptSpawnFlags}
 	return state
 }
 
@@ -333,14 +333,14 @@ func TestScriptCallbackSet509120CachesCallbackDataBeforeIndexLookup(t *testing.T
 	t.Run("generator", func(t *testing.T) {
 		f := newScriptCallbackFixture509120(object.ClassMonsterGenerator)
 		var replacement MonsterGenUpdateData
-		replacement.FuncInd52 = ^uint32(0)
+		replacement.ScriptDamageFunc = ^uint32(0)
 		scriptCallbackSet509120(&f.object, 15, "Generate", false, func(string) int32 {
 			f.object.UpdateData = unsafe.Pointer(&replacement)
 			return 74
 		})
-		if f.generator.FuncInd52 != 74 || replacement.FuncInd52 != ^uint32(0) {
+		if f.generator.ScriptDamageFunc != 74 || replacement.ScriptDamageFunc != ^uint32(0) {
 			t.Fatalf("callbacks = original %d / replacement %d, want 74 / %d",
-				f.generator.FuncInd52, replacement.FuncInd52, ^uint32(0))
+				f.generator.ScriptDamageFunc, replacement.ScriptDamageFunc, ^uint32(0))
 		}
 	})
 }

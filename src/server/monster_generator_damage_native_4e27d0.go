@@ -80,7 +80,7 @@ func MonsterGeneratorDamageNative4E27D0(unit, source, weapon *Object, damage, ty
 	if rt.GetHP(unit) < oldHP {
 		// The original three-argument script service is bound to the existing
 		// native event API, which explicitly supplies GeneratorDamage (23).
-		rt.Script((*ScriptCallback)(unsafe.Pointer(&update.Field48)), source, unit, NoxEventGeneratorDamage)
+		rt.Script((*ScriptCallback)(unsafe.Pointer(&update.ScriptDamageFlags)), source, unit, NoxEventGeneratorDamage)
 	}
 	if uint32(unit.ObjFlags)&0x8020 != 0 {
 		return result

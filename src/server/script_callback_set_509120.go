@@ -153,7 +153,7 @@ func scriptCallbackTargetForEvent509120(obj *Object, event int) (scriptCallbackT
 				nameOffset: 15 * scriptCallbackNameStride509120,
 				bindFunction: func() func(int32) {
 					data := obj.UpdateDataMonsterGen()
-					return func(function int32) { data.FuncInd52 = uint32(function) }
+					return func(function int32) { data.ScriptDamageFunc = uint32(function) }
 				},
 			}, true
 		case 16:
@@ -161,7 +161,7 @@ func scriptCallbackTargetForEvent509120(obj *Object, event int) (scriptCallbackT
 				nameOffset: 16 * scriptCallbackNameStride509120,
 				bindFunction: func() func(int32) {
 					data := obj.UpdateDataMonsterGen()
-					return func(function int32) { data.FuncInd60 = uint32(function) }
+					return func(function int32) { data.ScriptDeathFunc = uint32(function) }
 				},
 			}, true
 		case 17:
@@ -169,7 +169,7 @@ func scriptCallbackTargetForEvent509120(obj *Object, event int) (scriptCallbackT
 				nameOffset: 18 * scriptCallbackNameStride509120,
 				bindFunction: func() func(int32) {
 					data := obj.UpdateDataMonsterGen()
-					return func(function int32) { data.FuncInd68 = uint32(function) }
+					return func(function int32) { data.ScriptSpawnFunc = uint32(function) }
 				},
 			}, true
 		case 18:

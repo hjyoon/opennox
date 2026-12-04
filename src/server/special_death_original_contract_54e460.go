@@ -12,11 +12,11 @@ func (p SpecialDeathCallback54E460) NativeCallback() *ScriptCallback {
 	if p.Data == nil {
 		return nil
 	}
-	return (*ScriptCallback)(unsafe.Add(p.Data, unsafe.Offsetof(MonsterGenUpdateData{}.Field56)))
+	return (*ScriptCallback)(unsafe.Add(p.Data, unsafe.Offsetof(MonsterGenUpdateData{}.ScriptDeathFlags)))
 }
 
 func (p SpecialDeathCallback54E460) Address() uintptr {
-	return uintptr(p.Data) + unsafe.Offsetof(MonsterGenUpdateData{}.Field56)
+	return uintptr(p.Data) + unsafe.Offsetof(MonsterGenUpdateData{}.ScriptDeathFlags)
 }
 
 // SpecialDeathRuntime54E460 declares only the original external services for

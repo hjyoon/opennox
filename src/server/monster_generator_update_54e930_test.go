@@ -28,12 +28,12 @@ func TestMonsterGeneratorUpdateNative54E930PreservesPointersAndLifecycle(t *test
 	}
 
 	generatorUpdate := &MonsterGenUpdateData{
-		MaxActive: 1,
-		Field92:   1,
-		Field64:   0x11223344,
-		FuncInd68: ^uint32(4),
+		MaxActive:         1,
+		SpawnTriggerFlags: 1,
+		ScriptSpawnFlags:  0x11223344,
+		ScriptSpawnFunc:   ^uint32(4),
 	}
-	generatorUpdate.Field0[0] = template
+	generatorUpdate.SpawnTemplates[0] = template
 	generator := &Object{
 		ObjClass:   object.ClassMonsterGenerator,
 		ObjFlags:   object.FlagEnabled,
@@ -125,8 +125,8 @@ func TestMonsterGeneratorUpdateNative54E930PreservesPointersAndLifecycle(t *test
 	state := new(monsterGeneratorState54E930)
 	monsterGeneratorUpdateNative54E930(generator, state, deps)
 
-	if needSyncCount != 1 || generatorUpdate.Frame88 != 8 {
-		t.Fatalf("NeedSync/frame = %d/%d, want 1/8", needSyncCount, generatorUpdate.Frame88)
+	if needSyncCount != 1 || generatorUpdate.LastSpawnAttemptFrame != 8 {
+		t.Fatalf("NeedSync/frame = %d/%d, want 1/8", needSyncCount, generatorUpdate.LastSpawnAttemptFrame)
 	}
 	if spawnedUpdate.MonsterDef != definition || spawnedUpdate.Waypoints[0] != waypoint ||
 		spawnedUpdate.CurrentEnemy != enemy {
@@ -144,8 +144,8 @@ func TestMonsterGeneratorUpdateNative54E930PreservesPointersAndLifecycle(t *test
 	if created != spawned || createdOwner != nil || createdAt == generator.PosVec {
 		t.Fatalf("create = %p/%p/%v, want spawned/nil/non-generator position", created, createdOwner, createdAt)
 	}
-	wantCallback := (*ScriptCallback)(unsafe.Pointer(&generatorUpdate.Field64))
-	if callback != wantCallback || callback.Flags != generatorUpdate.Field64 || callback.Func != -5 ||
+	wantCallback := (*ScriptCallback)(unsafe.Pointer(&generatorUpdate.ScriptSpawnFlags))
+	if callback != wantCallback || callback.Flags != generatorUpdate.ScriptSpawnFlags || callback.Func != -5 ||
 		caller != spawned || trigger != generator || event != NoxEventGeneratorSpawn {
 		t.Fatalf("callback = %p %#v caller=%p trigger=%p event=%d", callback, callback, caller, trigger, event)
 	}

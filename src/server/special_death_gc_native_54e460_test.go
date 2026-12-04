@@ -33,14 +33,14 @@ func TestSpecialDeathCachedCallbackGC54E460(t *testing.T) {
 			rt.Mode = func(value int32) uint32 { grow(); events = append(events, "mode"); return 0 }
 			rt.Script = func(callback SpecialDeathCallback54E460, caller, trigger *Object, event uint32) uint32 {
 				grow()
-				if callback.Data != data || caller != nil || trigger != unit || event != 3 || callback.Address() != uintptr(data)+unsafe.Offsetof(MonsterGenUpdateData{}.Field56) {
+				if callback.Data != data || caller != nil || trigger != unit || event != 3 || callback.Address() != uintptr(data)+unsafe.Offsetof(MonsterGenUpdateData{}.ScriptDeathFlags) {
 					t.Fatal("original entry-cached callback across replacement/GC")
 				}
 				if nilData {
 					if callback.NativeCallback() != nil {
 						t.Fatal("nil base must use scalar foreign address")
 					}
-				} else if unsafe.Pointer(callback.NativeCallback()) != unsafe.Add(data, unsafe.Offsetof(MonsterGenUpdateData{}.Field56)) {
+				} else if unsafe.Pointer(callback.NativeCallback()) != unsafe.Add(data, unsafe.Offsetof(MonsterGenUpdateData{}.ScriptDeathFlags)) {
 					t.Fatal("typed callback offset")
 				}
 				events = append(events, "script")

@@ -20,6 +20,11 @@ const (
 	monsterGeneratorRingStep54EF90     = float64(1.8849558)
 )
 
+const (
+	monsterGeneratorTriggerProximity = 1 // GAME.EXE 0054EC09.
+	monsterGeneratorTriggerSight     = 2 // GAME.EXE 0054EC2D.
+)
+
 type monsterGeneratorState54E930 struct {
 	hardcoreStage        int32
 	hardcoreRateIncrease uint32
@@ -213,13 +218,13 @@ func monsterGeneratorPick54EBA0(
 			continue
 		}
 		distance := generator.PosVec.Sub(unit.PosVec).Len()
-		if update.Field92&1 != 0 {
+		if update.SpawnTriggerFlags&monsterGeneratorTriggerProximity != 0 {
 			if distance <= monsterGeneratorNearRadius54EBA0 {
 				return monsterGeneratorSetCreaturePos54ED50(generator, template, nil, destination, update, deps)
 			}
 			continue
 		}
-		if update.Field92&2 == 0 {
+		if update.SpawnTriggerFlags&monsterGeneratorTriggerSight == 0 {
 			return false
 		}
 		viewportRadius := math.Sqrt(float64(player.ViewportHalfHeight)*float64(player.ViewportHalfHeight) +
@@ -252,7 +257,7 @@ func monsterGeneratorSetCreaturePos54ED50(
 	if template.Flags().Has(object.FlagAirborne) {
 		traceFlags = MapTraceFlags(5)
 	}
-	if update.Field92&2 != 0 && target != nil {
+	if update.SpawnTriggerFlags&monsterGeneratorTriggerSight != 0 && target != nil {
 		delta := target.PosVec.Sub(generator.PosVec)
 		if delta.X == 0 {
 			delta.X++
@@ -395,7 +400,7 @@ func monsterGeneratorSpawn54F070(
 	}
 	deps.createAt(spawned, nil, destination)
 	update := generator.UpdateDataMonsterGen()
-	callback := (*ScriptCallback)(unsafe.Pointer(&update.Field64))
+	callback := (*ScriptCallback)(unsafe.Pointer(&update.ScriptSpawnFlags))
 	deps.scriptCallback(callback, spawned, generator, NoxEventGeneratorSpawn)
 
 	delta := destination.Sub(generator.PosVec).Normalize()
@@ -428,27 +433,27 @@ func monsterGeneratorUpdateNative54E930(
 	deps.needSync(generator)
 	frame := deps.frame()
 	delay := monsterGeneratorSpawnDelay54E930(generator, update, group, questStage, state, deps)
-	if frame-update.Frame88 <= delay || update.ActiveCount >= update.MaxActive || byte(frame)&8 == 0 {
+	if frame-update.LastSpawnAttemptFrame <= delay || update.ActiveCount >= update.MaxActive || byte(frame)&8 == 0 {
 		return
 	}
 	base := group * 4
 	count := 0
 	for i := 0; i < 4; i++ {
-		if update.Field0[base+i] != nil {
+		if update.SpawnTemplates[base+i] != nil {
 			count++
 		}
 	}
 	if count == 0 {
 		return
 	}
-	template := update.Field0[base+deps.randomInt(0, count-1)]
+	template := update.SpawnTemplates[base+deps.randomInt(0, count-1)]
 	if template == nil {
 		return
 	}
 	var destination types.Pointf
 	if monsterGeneratorPick54EBA0(generator, template, update, &destination, deps) {
 		monsterGeneratorSpawn54F070(generator, template, destination, state, deps)
-		update.Frame88 = deps.frame()
+		update.LastSpawnAttemptFrame = deps.frame()
 	}
 }
 

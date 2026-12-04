@@ -68,7 +68,7 @@ func monsterGeneratorDamageNative4E27D0(
 				return runtime.Default(target, source, weapon, damage, typ)
 			},
 			scriptDamage: func(update *MonsterGenUpdateData, source, target *Object, event ScriptEventType) {
-				block := (*ScriptCallback)(unsafe.Pointer(&update.Field48))
+				block := (*ScriptCallback)(unsafe.Pointer(&update.ScriptDamageFlags))
 				runtime.Script(block, source, target, event)
 			},
 			loadHealth: func(object *Object) *HealthData {

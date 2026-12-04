@@ -129,7 +129,7 @@ func TestSpecialDeathActualCProduction54E460(t *testing.T) {
 	}
 	if entry == 2 {
 		g := (*server.MonsterGenUpdateData)(unit.UpdateData)
-		g.Field56, g.FuncInd60 = math.MaxUint32, 0
+		g.ScriptDeathFlags, g.ScriptDeathFunc = math.MaxUint32, 0
 		if mode != "generator-quest-no-owner" {
 			unit.DamageSource = parent
 		}

@@ -177,7 +177,7 @@ func MonsterGeneratorDieNative54E630(source *Object, runtime MonsterGeneratorDea
 	runtime.SetQuestTimer(runtime.Frame())
 	runtime.SetQuestMode(0)
 	runtime.ScriptCallback(
-		(*ScriptCallback)(unsafe.Pointer(&update.Field56)),
+		(*ScriptCallback)(unsafe.Pointer(&update.ScriptDeathFlags)),
 		source.DamageSource,
 		source,
 		NoxEventGeneratorDead,

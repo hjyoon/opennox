@@ -23,9 +23,9 @@ func TestQuestTheme51A1F0NativeGroupLayoutAndBinary32Balance(t *testing.T) {
 			selected, replacementCreature, neighbor := new(Object), new(Object), new(Object)
 			update := &MonsterGenUpdateData{
 				SpawnRate: [3]uint8{11, 22, 33}, QuestSpawnRate: [3]uint8{0, 0, 0},
-				ActiveCount: 44, MaxActive: 170, Frame88: 0x12345678,
+				ActiveCount: 44, MaxActive: 170, LastSpawnAttemptFrame: 0x12345678,
 			}
-			update.Field0[4*group], update.Field0[4*group+1] = selected, neighbor
+			update.SpawnTemplates[4*group], update.SpawnTemplates[4*group+1] = selected, neighbor
 			otherUpdate := &MonsterGenUpdateData{MaxActive: 171}
 			unit := &Object{ObjClass: object.ClassMonsterGenerator, TypeInd: 9, UpdateData: unsafe.Pointer(update)}
 			srv.Objs.SetObjects(unit)
@@ -45,7 +45,7 @@ func TestQuestTheme51A1F0NativeGroupLayoutAndBinary32Balance(t *testing.T) {
 						return 1
 					}
 					unit.UpdateData = unsafe.Pointer(otherUpdate)
-					update.Field0[4*group] = replacementCreature
+					update.SpawnTemplates[4*group] = replacementCreature
 					return 10
 				},
 				HecubahType: func() uint32 { return 101 }, NecroType: func() uint32 { return 102 },
@@ -61,8 +61,8 @@ func TestQuestTheme51A1F0NativeGroupLayoutAndBinary32Balance(t *testing.T) {
 			// FLD-dword rounds 255.999999 to 256, then truncation keeps low
 			// byte zero. Native update/creature pointers survive callback changes.
 			if update.MaxActive != 0 || otherUpdate.MaxActive != 171 || unit.TypeInd != 0xABCD || calls != 2 || mapped != 1 ||
-				!reflect.DeepEqual(minions, []int32{0}) || update.Field0[4*group+1] != neighbor ||
-				update.SpawnRate != [3]uint8{11, 22, 33} || update.ActiveCount != 44 || update.Frame88 != 0x12345678 {
+				!reflect.DeepEqual(minions, []int32{0}) || update.SpawnTemplates[4*group+1] != neighbor ||
+				update.SpawnRate != [3]uint8{11, 22, 33} || update.ActiveCount != 44 || update.LastSpawnAttemptFrame != 0x12345678 {
 				t.Fatalf("native theme changed wrong fields: update=%+v other=%+v type=%x calls=%d/%d minions=%v", update, otherUpdate, unit.TypeInd, calls, mapped, minions)
 			}
 		})

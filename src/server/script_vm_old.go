@@ -1254,17 +1254,17 @@ func (s *NoxScriptVM) Nox_script_objCallbackName_508CB0(obj *Object, event int) 
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
 				return alloc.GoString((*byte)(unsafe.Add(sd, 1920))), true
 			}
-			return funcs[ud.FuncInd52].Name(), true
+			return funcs[ud.ScriptDamageFunc].Name(), true
 		case 16:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
 				return alloc.GoString((*byte)(unsafe.Add(sd, 2048))), true
 			}
-			return funcs[ud.FuncInd60].Name(), true
+			return funcs[ud.ScriptDeathFunc].Name(), true
 		case 17:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
 				return alloc.GoString((*byte)(unsafe.Add(sd, 2304))), true
 			}
-			return funcs[ud.FuncInd68].Name(), true
+			return funcs[ud.ScriptSpawnFunc].Name(), true
 		case 18:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
 				return alloc.GoString((*byte)(unsafe.Add(sd, 2176))), true

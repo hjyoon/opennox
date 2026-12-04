@@ -50,7 +50,7 @@ func TestMonsterGeneratorInit4F0590NativeLayout(t *testing.T) {
 		{"MonsterGenUpdateData.QuestSpawnRate", unsafe.Offsetof(MonsterGenUpdateData{}.QuestSpawnRate), wantQuestSpawnRate},
 		{"MonsterGenUpdateData.ActiveCount", unsafe.Offsetof(MonsterGenUpdateData{}.ActiveCount), wantActiveCount},
 		{"MonsterGenUpdateData.MaxActive", unsafe.Offsetof(MonsterGenUpdateData{}.MaxActive), wantMaxActive},
-		{"MonsterGenUpdateData.Frame88", unsafe.Offsetof(MonsterGenUpdateData{}.Frame88), wantFrame},
+		{"MonsterGenUpdateData.Frame88", unsafe.Offsetof(MonsterGenUpdateData{}.LastSpawnAttemptFrame), wantFrame},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -91,7 +91,7 @@ func TestMonsterGeneratorInit4F0590NativeCachesUpdateAndUsesExactFields(t *testi
 	entry.update.QuestSpawnRate = [3]uint8{0, 1, 2}
 	entry.update.ActiveCount = 0x44
 	entry.update.MaxActive = 0xaa
-	entry.update.Frame88 = 0x11223344
+	entry.update.LastSpawnAttemptFrame = 0x11223344
 	replacement := &guardedUpdate{guard: 0x5a5a5a5a}
 	replacement.update.QuestSpawnRate = [3]uint8{3, 3, 3}
 	replacement.update.MaxActive = 0x55
@@ -133,7 +133,7 @@ func TestMonsterGeneratorInit4F0590NativeCachesUpdateAndUsesExactFields(t *testi
 		t.Fatalf("directions = %d/%d, want 32/32", unit.Direction1, unit.Direction2)
 	}
 	if entry.update.SpawnRate != [3]uint8{0x11, 0x22, 0x33} || entry.update.QuestSpawnRate != [3]uint8{0, 1, 2} ||
-		entry.update.ActiveCount != 0x44 || entry.update.Frame88 != 0x11223344 || entry.guard != 0xa5a5a5a5 ||
+		entry.update.ActiveCount != 0x44 || entry.update.LastSpawnAttemptFrame != 0x11223344 || entry.guard != 0xa5a5a5a5 ||
 		replacement.guard != 0x5a5a5a5a {
 		t.Fatalf("adjacent fields changed: entry=%+v replacement=%+v", *entry, *replacement)
 	}

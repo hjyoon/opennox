@@ -182,7 +182,7 @@ func init() {
 				return true
 			}
 			g := (*server.MonsterGenUpdateData)(gen.UpdateData)
-			g.Field56, g.FuncInd60 = math.MaxUint32, 0
+			g.ScriptDeathFlags, g.ScriptDeathFunc = math.MaxUint32, 0
 			gen.DamageSource = host
 			creditBefore := legacy.SpecialDeathActualPlayerWords54E460(host)
 			before = noxServer.Objs.Pending

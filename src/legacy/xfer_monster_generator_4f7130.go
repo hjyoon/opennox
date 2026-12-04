@@ -9,10 +9,10 @@ const (
 type monsterGeneratorScriptSlot4F7130 uint8
 
 const (
-	monsterGeneratorScript48_4F7130 monsterGeneratorScriptSlot4F7130 = iota
-	monsterGeneratorScript56_4F7130
+	monsterGeneratorDamageScript_4F7130 monsterGeneratorScriptSlot4F7130 = iota
+	monsterGeneratorDeathScript_4F7130
 	monsterGeneratorScript72_4F7130
-	monsterGeneratorScript64_4F7130
+	monsterGeneratorSpawnScript_4F7130
 )
 
 type monsterGeneratorXferDeps4F7130[O comparable, U, S any] struct {
@@ -47,7 +47,7 @@ type monsterGeneratorXferDeps4F7130[O comparable, U, S any] struct {
 
 	rwQuestSelectorCount func(uint8) uint8
 	rwQuestSelector      func(U, int)
-	rwField92            func(U)
+	rwSpawnTriggerFlags  func(U)
 	transferInventory    func(uint16, O, int32) int32
 }
 
@@ -91,10 +91,10 @@ func monsterGeneratorXfer4F7130[O comparable, U, S any](
 	deps.rwMaxActive(updateData)
 	deps.rwFrame88(updateData)
 
-	deps.transferScript(updateData, monsterGeneratorScript48_4F7130, scriptData, 1920)
-	deps.transferScript(updateData, monsterGeneratorScript56_4F7130, scriptData, 2048)
+	deps.transferScript(updateData, monsterGeneratorDamageScript_4F7130, scriptData, 1920)
+	deps.transferScript(updateData, monsterGeneratorDeathScript_4F7130, scriptData, 2048)
 	deps.transferScript(updateData, monsterGeneratorScript72_4F7130, scriptData, 2176)
-	deps.transferScript(updateData, monsterGeneratorScript64_4F7130, scriptData, 2304)
+	deps.transferScript(updateData, monsterGeneratorSpawnScript_4F7130, scriptData, 2304)
 
 	var zero O
 	if deps.readMode() != 0 {
@@ -151,7 +151,7 @@ func monsterGeneratorXfer4F7130[O comparable, U, S any](
 		}
 	}
 	if version >= 63 {
-		deps.rwField92(updateData)
+		deps.rwSpawnTriggerFlags(updateData)
 	}
 
 	inventoryCount := deps.loadStateFrame(object)

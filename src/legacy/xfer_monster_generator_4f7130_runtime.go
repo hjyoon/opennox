@@ -55,14 +55,14 @@ func monsterGeneratorScriptHandler4F7130(
 	slot monsterGeneratorScriptSlot4F7130,
 ) *server.ScriptCallback {
 	switch slot {
-	case monsterGeneratorScript48_4F7130:
-		return (*server.ScriptCallback)(unsafe.Pointer(&data.Field48))
-	case monsterGeneratorScript56_4F7130:
-		return (*server.ScriptCallback)(unsafe.Pointer(&data.Field56))
+	case monsterGeneratorDamageScript_4F7130:
+		return (*server.ScriptCallback)(unsafe.Pointer(&data.ScriptDamageFlags))
+	case monsterGeneratorDeathScript_4F7130:
+		return (*server.ScriptCallback)(unsafe.Pointer(&data.ScriptDeathFlags))
 	case monsterGeneratorScript72_4F7130:
 		return &data.ScriptCollision
-	case monsterGeneratorScript64_4F7130:
-		return (*server.ScriptCallback)(unsafe.Pointer(&data.Field64))
+	case monsterGeneratorSpawnScript_4F7130:
+		return (*server.ScriptCallback)(unsafe.Pointer(&data.ScriptSpawnFlags))
 	default:
 		panic("invalid MonsterGeneratorXfer script slot")
 	}
@@ -122,7 +122,7 @@ func monsterGeneratorXferNative4F7130(
 				data.MaxActive = objectReadOldRWU8Native4F4170(cf, data.MaxActive)
 			},
 			rwFrame88: func(data *server.MonsterGenUpdateData) {
-				data.Frame88 = objectReadOldRWU32Native4F4170(cf, data.Frame88)
+				data.LastSpawnAttemptFrame = objectReadOldRWU32Native4F4170(cf, data.LastSpawnAttemptFrame)
 			},
 			transferScript: func(data *server.MonsterGenUpdateData, slot monsterGeneratorScriptSlot4F7130, scriptData unsafe.Pointer, offset uintptr) int32 {
 				return deps.transferScript(
@@ -140,7 +140,7 @@ func monsterGeneratorXferNative4F7130(
 				return objectReadOldRWU8Native4F4170(cf, value)
 			},
 			loadPrototype: func(data *server.MonsterGenUpdateData, index int) *server.Object {
-				return data.Field0[index]
+				return data.SpawnTemplates[index]
 			},
 			rwPrototypeCount: func(value uint8) uint8 {
 				return objectReadOldRWU8Native4F4170(cf, value)
@@ -163,7 +163,7 @@ func monsterGeneratorXferNative4F7130(
 			newObjectByTypeName: deps.newObjectByTypeName,
 			callObjectXfer:      deps.callObjectXfer,
 			storePrototype: func(data *server.MonsterGenUpdateData, index int, object *server.Object) {
-				data.Field0[index] = object
+				data.SpawnTemplates[index] = object
 			},
 			rwQuestSelectorCount: func(value uint8) uint8 {
 				return objectReadOldRWU8Native4F4170(cf, value)
@@ -171,8 +171,8 @@ func monsterGeneratorXferNative4F7130(
 			rwQuestSelector: func(data *server.MonsterGenUpdateData, index int) {
 				data.QuestSpawnRate[index] = objectReadOldRWU8Native4F4170(cf, data.QuestSpawnRate[index])
 			},
-			rwField92: func(data *server.MonsterGenUpdateData) {
-				data.Field92 = objectReadOldRWU32Native4F4170(cf, data.Field92)
+			rwSpawnTriggerFlags: func(data *server.MonsterGenUpdateData) {
+				data.SpawnTriggerFlags = objectReadOldRWU32Native4F4170(cf, data.SpawnTriggerFlags)
 			},
 			transferInventory: deps.transferInventory,
 		},

@@ -272,7 +272,7 @@ func TestBoulderDieNative54E4B0AllocationFailureKeepsSource(t *testing.T) {
 }
 
 func TestMonsterGeneratorDieNative54E630PreservesEffectsAndQuestCredit(t *testing.T) {
-	update := &MonsterGenUpdateData{Field56: 0x01020304, FuncInd60: 0x10203040}
+	update := &MonsterGenUpdateData{ScriptDeathFlags: 0x01020304, ScriptDeathFunc: 0x10203040}
 	attribution := new(Object)
 	source := &Object{
 		ObjClass:     object.ClassMonsterGenerator,
@@ -306,7 +306,7 @@ func TestMonsterGeneratorDieNative54E630PreservesEffectsAndQuestCredit(t *testin
 		},
 		ScriptCallback: func(callback *ScriptCallback, caller, trigger *Object, event ScriptEventType) {
 			events = append(events, "script")
-			wantCallback := (*ScriptCallback)(unsafe.Pointer(&update.Field56))
+			wantCallback := (*ScriptCallback)(unsafe.Pointer(&update.ScriptDeathFlags))
 			if callback != wantCallback || callback.Flags != 0x01020304 || callback.Func != 0x10203040 ||
 				caller != attribution || trigger != source || event != NoxEventGeneratorDead {
 				t.Fatalf("script callback = %p/%#x/%#x/%p/%p/%v", callback, callback.Flags, callback.Func, caller, trigger, event)

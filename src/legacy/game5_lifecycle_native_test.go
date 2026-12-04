@@ -55,10 +55,10 @@ func TestGame5PublicCreateEntriesKeepNativeOwners(t *testing.T) {
 				pointerResult = true
 			case 3:
 				u := server.MonsterGenUpdateData{}
-				for _, off := range []uintptr{unsafe.Offsetof(u.FuncInd52), unsafe.Offsetof(u.FuncInd60), unsafe.Offsetof(u.ScriptCollision) + unsafe.Offsetof(u.ScriptCollision.Func), unsafe.Offsetof(u.FuncInd68)} {
+				for _, off := range []uintptr{unsafe.Offsetof(u.ScriptDamageFunc), unsafe.Offsetof(u.ScriptDeathFunc), unsafe.Offsetof(u.ScriptCollision) + unsafe.Offsetof(u.ScriptCollision.Func), unsafe.Offsetof(u.ScriptSpawnFunc)} {
 					put(off, math.MaxUint32)
 				}
-				put(unsafe.Offsetof(u.Field92), 2)
+				put(unsafe.Offsetof(u.SpawnTriggerFlags), 2)
 				pointerResult = true
 			case 4:
 				u := server.RewardMarkerInitData{}

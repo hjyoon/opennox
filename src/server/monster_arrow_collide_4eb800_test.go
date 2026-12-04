@@ -85,7 +85,7 @@ func (f *monsterArrowCollideTestFixture4EB800) hooks() monsterArrowCollideHooks4
 			f.event("coop:%s=%d", monsterArrowDataName4EB800(data), data.coopDamage)
 			return data.coopDamage
 		},
-		loadOtherDamage: func(data *monsterArrowCollideTestData4EB800) int32 {
+		loadNonCoopDamage: func(data *monsterArrowCollideTestData4EB800) int32 {
 			f.event("other:%s=%d", monsterArrowDataName4EB800(data), data.otherDamage)
 			return data.otherDamage
 		},

@@ -56,7 +56,7 @@ func TestPixieCollide4EA080NativeLayout(t *testing.T) {
 	}{
 		{"ProjectileCollideData size", unsafe.Sizeof(ProjectileCollideData{}), 8},
 		{"ProjectileCollideData.Damage", unsafe.Offsetof(ProjectileCollideData{}.Damage), 0},
-		{"ProjectileCollideData.Field4", unsafe.Offsetof(ProjectileCollideData{}.Field4), 4},
+		{"ProjectileCollideData.Reserved04", unsafe.Offsetof(ProjectileCollideData{}.Reserved04), 4},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
@@ -79,7 +79,7 @@ func TestPixieCollide4EA080NativeLayout(t *testing.T) {
 }
 
 func TestPixieCollideNative4EA080TargetUsesCachedDataAndLiveDamage(t *testing.T) {
-	oldData := &ProjectileCollideData{Damage: -31, Field4: 0x12345678}
+	oldData := &ProjectileCollideData{Damage: -31, Reserved04: 0x12345678}
 	newData := &ProjectileCollideData{Damage: 99}
 	parent := &Object{}
 	source := &Object{CollideData: unsafe.Pointer(oldData), ObjOwner: parent}
@@ -128,8 +128,8 @@ func TestPixieCollideNative4EA080TargetUsesCachedDataAndLiveDamage(t *testing.T)
 	if want := []string{"enemy", "parent", "damage", "audio", "delete"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}
-	if oldData.Field4 != 0x12345678 {
-		t.Fatalf("unused collide-data word = %#x", oldData.Field4)
+	if oldData.Reserved04 != 0x12345678 {
+		t.Fatalf("unused collide-data word = %#x", oldData.Reserved04)
 	}
 }
 
@@ -267,7 +267,7 @@ func TestPixieCollideNative4EA080ReflectiveShieldUsesNativeFields(t *testing.T) 
 }
 
 func TestPixieCollideNative4EA080WallReflectsAdvancesAndDamagesMap(t *testing.T) {
-	data := &ProjectileCollideData{Damage: 17, Field4: -1}
+	data := &ProjectileCollideData{Damage: 17, Reserved04: -1}
 	source := &Object{
 		CollideData: unsafe.Pointer(data),
 		NewPos:      types.Ptf(10, 20),

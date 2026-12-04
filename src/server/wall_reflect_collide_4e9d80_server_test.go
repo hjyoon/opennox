@@ -31,7 +31,7 @@ func TestWallReflectCollide4E9D80NativeLayout(t *testing.T) {
 	}{
 		{"ProjectileCollideData size", unsafe.Sizeof(ProjectileCollideData{}), 8},
 		{"ProjectileCollideData.Damage", unsafe.Offsetof(ProjectileCollideData{}.Damage), 0},
-		{"ProjectileCollideData.Field4", unsafe.Offsetof(ProjectileCollideData{}.Field4), 4},
+		{"ProjectileCollideData.Reserved04", unsafe.Offsetof(ProjectileCollideData{}.Reserved04), 4},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
 		{"Object.NewPos", unsafe.Offsetof(Object{}.NewPos), wantNewPos},
 		{"Object.VelVec", unsafe.Offsetof(Object{}.VelVec), wantVelocity},
@@ -47,7 +47,7 @@ func TestWallReflectCollide4E9D80NativeLayout(t *testing.T) {
 }
 
 func TestWallReflectCollideNative4E9D80CachedDataAndCallbackIdentity(t *testing.T) {
-	oldData := &ProjectileCollideData{Damage: -11, Field4: 0x12345678}
+	oldData := &ProjectileCollideData{Damage: -11, Reserved04: 0x12345678}
 	newData := &ProjectileCollideData{Damage: 99}
 	var yellowToken byte
 	yellow := unsafe.Pointer(&yellowToken)
@@ -98,13 +98,13 @@ func TestWallReflectCollideNative4E9D80CachedDataAndCallbackIdentity(t *testing.
 	if !reflect.DeepEqual(events, []string{"team", "quest", "parent", "damage", "delete"}) {
 		t.Fatalf("events = %#v", events)
 	}
-	if oldData.Field4 != 0x12345678 || source.CollideData != unsafe.Pointer(newData) {
-		t.Fatalf("collide data changed unexpectedly: %#x/%p", oldData.Field4, source.CollideData)
+	if oldData.Reserved04 != 0x12345678 || source.CollideData != unsafe.Pointer(newData) {
+		t.Fatalf("collide data changed unexpectedly: %#x/%p", oldData.Reserved04, source.CollideData)
 	}
 }
 
 func TestWallReflectCollideNative4E9D80WallFields(t *testing.T) {
-	data := &ProjectileCollideData{Damage: 17, Field4: -1}
+	data := &ProjectileCollideData{Damage: 17, Reserved04: -1}
 	source := &Object{
 		NewPos:      types.Ptf(-69, 46),
 		VelVec:      types.Ptf(2, 3),

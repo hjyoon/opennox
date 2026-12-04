@@ -136,11 +136,11 @@ func (source *Object) SkullRawProjectile54FA80(id uint32, state *SkullRawState54
 	first := state.ProjectileTrap1
 	typ := uint32(source.TypeInd)
 	if typ == first || typ == state.ProjectileTrap2 {
-		data := (*ProjectileCollideData)(projectile.CollideData)
+		data := (*MonsterArrowCollideData)(projectile.CollideData)
 		value := skullRawSpill54F9A0(rt.Balance(), nearest)
 		damage := skullRawFISTP54F9A0(value, nearest)
-		data.Damage = damage
-		data.Field4 = damage
+		data.CoopDamage = damage
+		data.NonCoopDamage = damage
 	}
 	if id == state.MercArcherArrow {
 		rt.Audio(889, source)

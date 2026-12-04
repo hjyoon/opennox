@@ -8,13 +8,11 @@ import (
 	"github.com/opennox/opennox/v1/common/ntype"
 )
 
-// ProjectileCollideData is the pointer-independent eight-byte collide record
-// allocated for ProjectileCollide and ProjectileSparkCollide object types.
-// GAME.EXE 004E87B0 and 004E8880 read only Damage; the second word is retained
-// because it is part of the registered record width.
+// ProjectileCollideData is the eight-byte PE32 record shared by generic
+// projectile collision handlers.
 type ProjectileCollideData struct {
-	Damage int32
-	Field4 int32
+	Damage     int32 // PE32 +0x00. Read by GAME.EXE 004E87B0 and 004E8880.
+	Reserved04 int32 // PE32 +0x04.
 }
 
 type projectileCollideNativeDeps4E87B0 struct {
@@ -125,5 +123,5 @@ func (s *Server) ProjectileCollide4E87B0(
 var (
 	_ = [1]struct{}{}[8-unsafe.Sizeof(ProjectileCollideData{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(ProjectileCollideData{}.Damage)]
-	_ = [1]struct{}{}[4-unsafe.Offsetof(ProjectileCollideData{}.Field4)]
+	_ = [1]struct{}{}[4-unsafe.Offsetof(ProjectileCollideData{}.Reserved04)]
 )

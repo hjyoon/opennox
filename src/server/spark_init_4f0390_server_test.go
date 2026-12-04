@@ -19,7 +19,7 @@ func TestSparkInit4F0390NativeLayout(t *testing.T) {
 		{"SparkUpdateData size", unsafe.Sizeof(SparkUpdateData{}), 16},
 		{"SparkUpdateData.LifetimeInitial", unsafe.Offsetof(SparkUpdateData{}.LifetimeInitial), 0},
 		{"SparkUpdateData.LifetimeRemaining", unsafe.Offsetof(SparkUpdateData{}.LifetimeRemaining), 4},
-		{"SparkUpdateData.Field8", unsafe.Offsetof(SparkUpdateData{}.Field8), 8},
+		{"SparkUpdateData.Reserved08", unsafe.Offsetof(SparkUpdateData{}.Reserved08), 8},
 		{"SparkUpdateData.Kind", unsafe.Offsetof(SparkUpdateData{}.Kind), 12},
 	}
 	for _, check := range checks {
@@ -33,7 +33,7 @@ func TestSparkInit4F0390NativeStoresAndReturnsCachedUpdate(t *testing.T) {
 	update := &SparkUpdateData{
 		LifetimeInitial:   0x11111111,
 		LifetimeRemaining: 0x22222222,
-		Field8:            0xa5a5a5a5,
+		Reserved08:        0xa5a5a5a5,
 		Kind:              0x5a5a5a5a,
 	}
 	unit := &Object{UpdateData: unsafe.Pointer(update)}
@@ -44,8 +44,8 @@ func TestSparkInit4F0390NativeStoresAndReturnsCachedUpdate(t *testing.T) {
 	if update.LifetimeInitial != sparkInitLifetime4F0390 || update.LifetimeRemaining != sparkInitLifetime4F0390 {
 		t.Fatalf("lifetimes = %d/%d", update.LifetimeInitial, update.LifetimeRemaining)
 	}
-	if update.Field8 != 0xa5a5a5a5 || update.Kind != 0x5a5a5a5a {
-		t.Fatalf("unrelated fields = %#x/%#x", update.Field8, update.Kind)
+	if update.Reserved08 != 0xa5a5a5a5 || update.Kind != 0x5a5a5a5a {
+		t.Fatalf("unrelated fields = %#x/%#x", update.Reserved08, update.Kind)
 	}
 	if unit.UpdateData != unsafe.Pointer(update) {
 		t.Fatalf("Object.UpdateData changed to %p", unit.UpdateData)

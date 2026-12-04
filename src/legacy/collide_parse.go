@@ -81,6 +81,6 @@ func parseCollideMonsterArrow(args *byte, cfg *server.MonsterArrowCollideData) b
 	damage, _ := server.ParseCRTDecimal32(alloc.GoString(tokens.take(" ")))
 	// GAME.EXE restarts tokenization at the original address after the first
 	// token has been terminated, so both fields use its value.
-	cfg.CoopDamage, cfg.OtherDamage = damage, damage
+	cfg.CoopDamage, cfg.NonCoopDamage = damage, damage
 	return true
 }

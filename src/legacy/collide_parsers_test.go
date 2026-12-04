@@ -51,7 +51,7 @@ func TestCollideParsersLoadNativeObjectRecords(t *testing.T) {
 		}, server.ManaDrainCollideData{Amount: 253}},
 		{"MonsterArrowCollide", []string{"-1095suffix", "8"}, func(p unsafe.Pointer) any {
 			return *(*server.MonsterArrowCollideData)(p)
-		}, server.MonsterArrowCollideData{CoopDamage: -1095, OtherDamage: -1095}},
+		}, server.MonsterArrowCollideData{CoopDamage: -1095, NonCoopDamage: -1095}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			obj, err := load(test.name, test.args)

@@ -376,8 +376,8 @@ func (f *e2eTrapProjectileFixture) observeLaunch() {
 			return
 		}
 		if f.kind == "ArrowTrap1" || f.kind == "ArrowTrap2" {
-			data := (*server.ProjectileCollideData)(p.CollideData)
-			if data.Damage != f.raw || data.Field4 != f.raw {
+			data := (*server.MonsterArrowCollideData)(p.CollideData)
+			if data.CoopDamage != f.raw || data.NonCoopDamage != f.raw {
 				e2eError(fmt.Errorf("ArrowTrapDamage was not set by stock update"))
 				return
 			}

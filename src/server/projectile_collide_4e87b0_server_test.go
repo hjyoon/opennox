@@ -10,7 +10,7 @@ import (
 )
 
 func TestProjectileCollide4E87B0NativeWallFieldsAndLayout(t *testing.T) {
-	data := &ProjectileCollideData{Damage: -31, Field4: 0x12345678}
+	data := &ProjectileCollideData{Damage: -31, Reserved04: 0x12345678}
 	projectile := &Object{TypeInd: 7, CollideData: unsafe.Pointer(data)}
 	point := &ntype.Point32{X: -101, Y: 202}
 	var gotMap [4]int32
@@ -51,11 +51,11 @@ func TestProjectileCollide4E87B0NativeWallFieldsAndLayout(t *testing.T) {
 	if len(deleted) != 1 || deleted[0] != projectile {
 		t.Fatalf("deleted = %v, want projectile once", deleted)
 	}
-	if data.Field4 != 0x12345678 {
-		t.Fatalf("unused collide field changed to %#x", data.Field4)
+	if data.Reserved04 != 0x12345678 {
+		t.Fatalf("unused collide field changed to %#x", data.Reserved04)
 	}
-	if unsafe.Sizeof(*data) != 8 || unsafe.Offsetof(data.Damage) != 0 || unsafe.Offsetof(data.Field4) != 4 {
-		t.Fatalf("collide layout = size %d offsets %d/%d", unsafe.Sizeof(*data), unsafe.Offsetof(data.Damage), unsafe.Offsetof(data.Field4))
+	if unsafe.Sizeof(*data) != 8 || unsafe.Offsetof(data.Damage) != 0 || unsafe.Offsetof(data.Reserved04) != 4 {
+		t.Fatalf("collide layout = size %d offsets %d/%d", unsafe.Sizeof(*data), unsafe.Offsetof(data.Damage), unsafe.Offsetof(data.Reserved04))
 	}
 	wantCollideData := uintptr(700)
 	wantDamage := uintptr(716)

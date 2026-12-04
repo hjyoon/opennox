@@ -80,10 +80,10 @@ func skullCreateArrowTrapProjectile54FA80(source *Object, projectileType uint32,
 	arrowTrap1 := uint32(int32(deps.typeByName("ArrowTrap1")))
 	arrowTrap2 := uint32(int32(deps.typeByName("ArrowTrap2")))
 	if uint32(source.TypeInd) == arrowTrap1 || uint32(source.TypeInd) == arrowTrap2 {
-		data := (*ProjectileCollideData)(projectile.CollideData)
+		data := (*MonsterArrowCollideData)(projectile.CollideData)
 		damage := deps.floatToInt(float32(deps.balanceFloat("ArrowTrapDamage")))
-		data.Damage = damage
-		data.Field4 = damage
+		data.CoopDamage = damage
+		data.NonCoopDamage = damage
 	}
 	if projectileType == mercArcherArrow {
 		deps.audioEvent(sound.SoundArrowTrapShoot, source)

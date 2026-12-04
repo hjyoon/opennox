@@ -18,8 +18,8 @@ func TestArrowCollide4EB490NativeLayouts(t *testing.T) {
 	}
 	cases := []layoutCase{
 		{"collide size", unsafe.Sizeof(ArrowCollideData{}), 8, 16},
-		{"collide field zero", unsafe.Offsetof(ArrowCollideData{}.Field0), 0, 0},
-		{"collide owner", unsafe.Offsetof(ArrowCollideData{}.Owner), 4, 8},
+		{"collide field zero", unsafe.Offsetof(ArrowCollideData{}.Reserved00), 0, 0},
+		{"collide owner", unsafe.Offsetof(ArrowCollideData{}.FiringOwner), 4, 8},
 		{"attack size", unsafe.Sizeof(ArrowAttackData{}), 32, 48},
 		{"attack damage", unsafe.Offsetof(ArrowAttackData{}.Damage), 0, 0},
 		{"attack damage type", unsafe.Offsetof(ArrowAttackData{}.DamageType), 4, 4},
@@ -45,7 +45,7 @@ func TestArrowCollideNative4EB490UsesNativeDataAndOneAttackRecord(t *testing.T) 
 	strengthOwner := &Object{}
 	attackOwner := &Object{}
 	liveAttackOwner := &Object{}
-	data := &ArrowCollideData{Field0: 0x89abcdef, Owner: attackOwner}
+	data := &ArrowCollideData{Reserved00: 0x89abcdef, FiringOwner: attackOwner}
 	source := &Object{
 		TypeInd: 7, ObjOwner: strengthOwner,
 		CollideData: unsafe.Pointer(data),
@@ -96,7 +96,7 @@ func TestArrowCollideNative4EB490UsesNativeDataAndOneAttackRecord(t *testing.T) 
 				t.Fatalf("apply objects = (%p, %p)", gotSource, gotOwner)
 			}
 			applyRecord = attack
-			data.Owner = liveAttackOwner
+			data.FiringOwner = liveAttackOwner
 			attack.Damage = 8.75
 		},
 		preAttackEffects: func(gotTarget, gotOwner, gotSource *Object, attack *ArrowAttackData) {
@@ -126,8 +126,8 @@ func TestArrowCollideNative4EB490UsesNativeDataAndOneAttackRecord(t *testing.T) 
 	if *applyRecord != want {
 		t.Fatalf("attack = %+v, want %+v", *applyRecord, want)
 	}
-	if gotDamage != 9 || data.Field0 != 0x89abcdef {
-		t.Fatalf("damage/field = (%d, %#x), want (9, %#x)", gotDamage, data.Field0, uint32(0x89abcdef))
+	if gotDamage != 9 || data.Reserved00 != 0x89abcdef {
+		t.Fatalf("damage/field = (%d, %#x), want (9, %#x)", gotDamage, data.Reserved00, uint32(0x89abcdef))
 	}
 }
 

@@ -24,7 +24,7 @@ func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 	}
 	source.Shape.Circle.R = 6
 	target := &Object{ObjClass: object.ClassPlayer}
-	projectileData := &ProjectileCollideData{Damage: -1, Field4: -2}
+	projectileData := &MonsterArrowCollideData{CoopDamage: -1, NonCoopDamage: -2}
 	projectile := &Object{SpeedCur: 7.25, CollideData: unsafe.Pointer(projectileData)}
 
 	var gotRect types.Rectf
@@ -111,7 +111,7 @@ func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 	if projectile.VelVec != wantVelocity || projectile.Direction1 != 37 || projectile.Direction2 != 37 {
 		t.Fatalf("projectile velocity/directions = %+v/%d/%d", projectile.VelVec, projectile.Direction1, projectile.Direction2)
 	}
-	if projectileData.Damage != 14 || projectileData.Field4 != 14 {
+	if projectileData.CoopDamage != 14 || projectileData.NonCoopDamage != 14 {
 		t.Fatalf("projectile damage = %+v, want 14/14", projectileData)
 	}
 	if gotFXPosition != source.PosVec || gotFXVariant != 1 {

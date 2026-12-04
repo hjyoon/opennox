@@ -11,13 +11,10 @@ import (
 	"github.com/opennox/opennox/v1/common/ntype"
 )
 
-// ArrowCollideData is the native-pointer form of ArrowCollide's registered
-// eight-byte ABI32 record. GAME.EXE leaves the first word unidentified and
-// stores the firing Object pointer at +4. Natural pointer alignment moves
-// Owner to +8 and widens the record to 16 bytes on 64-bit targets.
+// ArrowCollideData is the native-pointer form of the eight-byte PE32 collision record.
 type ArrowCollideData struct {
-	Field0 uint32
-	Owner  *Object
+	Reserved00  uint32  // PE32 +0x00.
+	FiringOwner *Object // PE32 +0x04. GAME.EXE 00539292 sets it and 004EB595 reads it for attack effects.
 }
 
 // ArrowAttackData is the native-pointer form of GAME.EXE's initialized
@@ -102,8 +99,8 @@ func arrowCollideNative4EB490(
 		loadRadius: func(obj *Object) float32 {
 			return obj.Shape.Circle.R
 		},
-		loadDataOwner: func(data *ArrowCollideData) *Object {
-			return data.Owner
+		loadFiringOwner: func(data *ArrowCollideData) *Object {
+			return data.FiringOwner
 		},
 		applyAttackEffect: deps.applyAttackEffect,
 		preAttackEffects:  deps.preAttackEffects,
@@ -197,7 +194,7 @@ func (s *Server) ArrowCollide4EB490(
 
 var (
 	_ = [1]struct{}{}[2*unsafe.Sizeof(uintptr(0))-unsafe.Sizeof(ArrowCollideData{})]
-	_ = [1]struct{}{}[unsafe.Sizeof(uintptr(0))-unsafe.Offsetof(ArrowCollideData{}.Owner)]
+	_ = [1]struct{}{}[unsafe.Sizeof(uintptr(0))-unsafe.Offsetof(ArrowCollideData{}.FiringOwner)]
 	_ = [1]struct{}{}[16+4*unsafe.Sizeof(uintptr(0))-unsafe.Sizeof(ArrowAttackData{})]
 	_ = [1]struct{}{}[8+unsafe.Sizeof(uintptr(0))-unsafe.Offsetof(ArrowAttackData{}.Owner)]
 	_ = [1]struct{}{}[16+3*unsafe.Sizeof(uintptr(0))-unsafe.Offsetof(ArrowAttackData{}.Source)]

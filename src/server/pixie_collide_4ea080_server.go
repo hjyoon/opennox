@@ -150,5 +150,5 @@ func (s *Server) PixieCollide4EA080(
 var (
 	_ = [1]struct{}{}[8-unsafe.Sizeof(ProjectileCollideData{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(ProjectileCollideData{}.Damage)]
-	_ = [1]struct{}{}[4-unsafe.Offsetof(ProjectileCollideData{}.Field4)]
+	_ = [1]struct{}{}[4-unsafe.Offsetof(ProjectileCollideData{}.Reserved04)]
 )

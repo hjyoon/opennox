@@ -15,9 +15,9 @@ import (
 // FlyingGolem. Damage attribution can retain a pointer after delayed deletion;
 // that pointer is used only as a map key, never dereferenced by this observer.
 type e2eQuestGolemArrow struct {
-	typeInd                 uint16
-	firstFrame, lastFrame   uint32
-	coopDamage, otherDamage int32
+	typeInd                   uint16
+	firstFrame, lastFrame     uint32
+	coopDamage, nonCoopDamage int32
 }
 
 type e2eQuestGolemPierceFixture struct {
@@ -38,7 +38,7 @@ type e2eQuestGolemPierceFixture struct {
 func e2eQuestGolemPierceSample(arrow e2eQuestGolemArrow, known bool, arrowType uint16,
 	frame, startFrame, previousHit, damageFrame, damageType uint32, before, after uint16,
 ) bool {
-	return known && arrowType != 0 && arrow.typeInd == arrowType && arrow.otherDamage > 0 &&
+	return known && arrowType != 0 && arrow.typeInd == arrowType && arrow.nonCoopDamage > 0 &&
 		arrow.firstFrame >= startFrame && arrow.lastFrame >= arrow.firstFrame &&
 		damageFrame >= arrow.lastFrame && damageFrame-arrow.lastFrame <= 2 &&
 		damageFrame > previousHit && damageFrame <= frame && frame-damageFrame <= 2 &&
@@ -160,9 +160,9 @@ func (f *e2eQuestGolemPierceFixture) observe() bool {
 		arrow, known := f.arrows[missile]
 		if !known || frame-arrow.lastFrame > 2 {
 			arrow = e2eQuestGolemArrow{typeInd: missile.TypeInd, firstFrame: frame,
-				coopDamage: data.CoopDamage, otherDamage: data.OtherDamage}
+				coopDamage: data.CoopDamage, nonCoopDamage: data.NonCoopDamage}
 			e2eLog.Printf("QUEST GOLEM ARROW LIVE: frame=%d arrow=%p owner=%p type=%d coop-damage=%d other-damage=%d pos=%v",
-				frame, missile, target, missile.TypeInd, arrow.coopDamage, arrow.otherDamage, missile.PosVec)
+				frame, missile, target, missile.TypeInd, arrow.coopDamage, arrow.nonCoopDamage, missile.PosVec)
 		}
 		arrow.lastFrame = frame
 		f.arrows[missile] = arrow
@@ -182,7 +182,7 @@ func (f *e2eQuestGolemPierceFixture) observe() bool {
 		ud := unit.UpdateDataPlayer()
 		e2eLog.Printf("QUEST GOLEM PIERCE HIT: hit=%d frame=%d damage-frame=%d arrow-last-live=%d arrow=%p hp=%d->%d damage-type=%d raw-damage=%d armor=%g carry=%g marker=%d/%d",
 			f.hits, frame, unit.DamageFrame, arrow.lastFrame, unit.DamageSource, f.previousHP, currentHP, unit.DamageType,
-			arrow.otherDamage, math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits), ud.LastHitCode, ud.LastHitKind)
+			arrow.nonCoopDamage, math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits), ud.LastHitCode, ud.LastHitKind)
 	}
 	f.previousHP = currentHP
 	f.ticks++

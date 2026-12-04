@@ -156,7 +156,7 @@ func playerAttackShootBowCrossbow2_539D80(
 	}
 	if projectile != nil {
 		if data := (*server.ArrowCollideData)(projectile.CollideData); data != nil {
-			data.Owner = owner
+			data.FiringOwner = owner
 		}
 		if runtime.CreateAt != nil {
 			runtime.CreateAt(projectile, owner, spawn)
@@ -301,7 +301,7 @@ func playerAttackFanChakram538960(
 			return 0
 		}
 		if data := (*server.ArrowCollideData)(projectile.CollideData); data != nil {
-			data.Owner = owner
+			data.FiringOwner = owner
 		}
 		if runtime.CreateAt != nil {
 			runtime.CreateAt(projectile, owner, spawn)

@@ -122,7 +122,7 @@ func playerAttackThrownNative538960(
 		chakram = (*server.ChakramUpdateData)(projectile.UpdateData) // cached before detach
 		deps.DetachInventory(owner, weapon)
 	} else {
-		(*server.ArrowCollideData)(projectile.CollideData).Owner = owner
+		(*server.ArrowCollideData)(projectile.CollideData).FiringOwner = owner
 	}
 	deps.CreateAt(projectile, owner, spawn)
 	if equipment&uint32(object.WeaponChakram) != 0 {

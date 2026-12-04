@@ -56,7 +56,7 @@ func playerAttackBowShoot2_539D80(owner, quiver, weapon *server.Object, flags ui
 		}
 	}
 	if projectile := h.NewObject(name); projectile != nil {
-		(*server.ArrowCollideData)(projectile.CollideData).Owner = owner
+		(*server.ArrowCollideData)(projectile.CollideData).FiringOwner = owner
 		h.CreateAt(projectile, owner, spawn)
 		if quiver != nil {
 			h.ApplyModifierAttrs(projectile, (*server.ModifierInitData)(quiver.InitData))

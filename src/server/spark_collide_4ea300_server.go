@@ -13,10 +13,10 @@ import (
 // SparkInit initializes both lifetime fields, SparkUpdate decrements the
 // remaining lifetime, and SparkCollide consumes Kind.
 type SparkUpdateData struct {
-	LifetimeInitial   uint32
-	LifetimeRemaining uint32
-	Field8            uint32
-	Kind              uint32
+	LifetimeInitial   uint32 // PE32 +0x00. Initialized by 0054FDD0.
+	LifetimeRemaining uint32 // PE32 +0x04. Initialized by 0054FDD2 and decremented by 0053ADD2.
+	Reserved08        uint32 // PE32 +0x08.
+	Kind              uint32 // PE32 +0x0C. Initialized by 0054FDD5 and read by 004EA30C.
 }
 
 // SparkCollideRuntime4EA300 supplies the legacy-owned map and deletion effects
@@ -101,5 +101,6 @@ var (
 	_ = [1]struct{}{}[16-unsafe.Sizeof(SparkUpdateData{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(SparkUpdateData{}.LifetimeInitial)]
 	_ = [1]struct{}{}[4-unsafe.Offsetof(SparkUpdateData{}.LifetimeRemaining)]
+	_ = [1]struct{}{}[8-unsafe.Offsetof(SparkUpdateData{}.Reserved08)]
 	_ = [1]struct{}{}[12-unsafe.Offsetof(SparkUpdateData{}.Kind)]
 )

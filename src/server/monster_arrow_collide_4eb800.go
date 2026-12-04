@@ -8,18 +8,18 @@ const (
 )
 
 type monsterArrowCollideHooks4EB800[O, D, P any] struct {
-	loadCollideData func(O) D
-	gameFlag        func(uint32) bool
-	loadCoopDamage  func(D) int32
-	loadOtherDamage func(D) int32
-	loadTargetFlags func(O) uint32
-	findParent      func(O) O
-	targetDamage    func(O, O, O, int32, uint32) int32
-	tracePoint      func() P
-	loadTraceY      func(P) int32
-	loadTraceX      func(P) int32
-	damageMap       func(int32, int32, int32, uint32, O)
-	delayedDelete   func(O)
+	loadCollideData   func(O) D
+	gameFlag          func(uint32) bool
+	loadCoopDamage    func(D) int32
+	loadNonCoopDamage func(D) int32
+	loadTargetFlags   func(O) uint32
+	findParent        func(O) O
+	targetDamage      func(O, O, O, int32, uint32) int32
+	tracePoint        func() P
+	loadTraceY        func(P) int32
+	loadTraceX        func(P) int32
+	damageMap         func(int32, int32, int32, uint32, O)
+	delayedDelete     func(O)
 }
 
 // monsterArrowCollide4EB800 preserves GAME.EXE 004EB800. Collide-data and
@@ -39,7 +39,7 @@ func monsterArrowCollide4EB800[O comparable, D any, P comparable](
 	if hooks.gameFlag(monsterArrowCoopFlag4EB800) {
 		damage = hooks.loadCoopDamage(data)
 	} else {
-		damage = hooks.loadOtherDamage(data)
+		damage = hooks.loadNonCoopDamage(data)
 	}
 
 	var zeroObject O

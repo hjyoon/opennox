@@ -16,13 +16,13 @@ func TestMonsterArrowCollide4EB800NativeLayout(t *testing.T) {
 	if got := unsafe.Offsetof(MonsterArrowCollideData{}.CoopDamage); got != 0 {
 		t.Fatalf("CoopDamage offset = %d, want 0", got)
 	}
-	if got := unsafe.Offsetof(MonsterArrowCollideData{}.OtherDamage); got != 4 {
-		t.Fatalf("OtherDamage offset = %d, want 4", got)
+	if got := unsafe.Offsetof(MonsterArrowCollideData{}.NonCoopDamage); got != 4 {
+		t.Fatalf("NonCoopDamage offset = %d, want 4", got)
 	}
 }
 
 func TestMonsterArrowCollideNative4EB800UsesFixedWidthData(t *testing.T) {
-	data := &MonsterArrowCollideData{CoopDamage: -31, OtherDamage: 47}
+	data := &MonsterArrowCollideData{CoopDamage: -31, NonCoopDamage: 47}
 	parent := &Object{}
 	source := &Object{CollideData: unsafe.Pointer(data)}
 	target := &Object{}
@@ -66,13 +66,13 @@ func TestMonsterArrowCollideNative4EB800UsesFixedWidthData(t *testing.T) {
 		},
 	})
 
-	if !deleted || data.OtherDamage != 47 {
+	if !deleted || data.NonCoopDamage != 47 {
 		t.Fatalf("deleted/data = %t/%+v", deleted, data)
 	}
 }
 
 func TestMonsterArrowCollideNative4EB800WallUsesNativeTrace(t *testing.T) {
-	data := &MonsterArrowCollideData{CoopDamage: -31, OtherDamage: 47}
+	data := &MonsterArrowCollideData{CoopDamage: -31, NonCoopDamage: 47}
 	source := &Object{CollideData: unsafe.Pointer(data)}
 	trace := &ntype.Point32{X: 12, Y: -7}
 

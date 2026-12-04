@@ -165,5 +165,5 @@ func (s *Server) YellowStarShotCollide4E9E50(
 var (
 	_ = [1]struct{}{}[8-unsafe.Sizeof(ProjectileCollideData{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(ProjectileCollideData{}.Damage)]
-	_ = [1]struct{}{}[4-unsafe.Offsetof(ProjectileCollideData{}.Field4)]
+	_ = [1]struct{}{}[4-unsafe.Offsetof(ProjectileCollideData{}.Reserved04)]
 )

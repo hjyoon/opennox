@@ -192,8 +192,8 @@ func TestSkullRawActualCProduction54F9A0(t *testing.T) {
 		if p == nil || p.TypeInd != uint16(id) || p.ObjOwner != source || p.CollideData == nil || p.PosVec != types.Ptf(318, 300) || p.Direction1 != 0 || p.Direction2 != 0 || p.VelVec.X != p.SpeedCur || p.VelVec.Y != 0 {
 			t.Fatal("actual C-created projectile, owner, position and velocity", p)
 		}
-		c := (*server.ProjectileCollideData)(p.CollideData)
-		if c.Damage != 45 || c.Field4 != 45 || sounds != 1 || state[1] != id || state[2] != uint32(source.TypeInd) || state[3] != uint32(target.TypeInd) {
+		c := (*server.MonsterArrowCollideData)(p.CollideData)
+		if c.CoopDamage != 45 || c.NonCoopDamage != 45 || sounds != 1 || state[1] != id || state[2] != uint32(source.TypeInd) || state[3] != uint32(target.TypeInd) {
 			t.Fatal("real C balance spill/conversion, collide stores, audio and caches", *c, sounds, state)
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(p)) <= math.MaxUint32 || uintptr(p.CollideData) <= math.MaxUint32) {

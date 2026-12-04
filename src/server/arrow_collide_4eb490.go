@@ -45,7 +45,7 @@ type arrowCollideHooks4EB490[O, D, M, H any] struct {
 	loadPosX              func(O) float32
 	loadPosY              func(O) float32
 	loadRadius            func(O) float32
-	loadDataOwner         func(D) O
+	loadFiringOwner       func(D) O
 	applyAttackEffect     func(O, O, *arrowAttack4EB490[O])
 	preAttackEffects      func(O, O, O, *arrowAttack4EB490[O])
 	targetDamage          func(O, O, O, int32, uint32) int32
@@ -125,20 +125,20 @@ func arrowCollide4EB490[O, D, M, H comparable](
 	posY := hooks.loadPosY(source)
 	damage := float32(hooks.calcBoltDamage(strength, projectileClass))
 	radius := hooks.loadRadius(source)
-	dataOwner := hooks.loadDataOwner(data)
+	firingOwner := hooks.loadFiringOwner(data)
 	attack := arrowAttack4EB490[O]{
 		Damage:              damage,
 		DamageType:          arrowDamageType4EB490,
 		Radius:              radius,
-		Owner:               dataOwner,
+		Owner:               firingOwner,
 		PosX:                posX,
 		PosY:                posY,
 		AllowOverlapTargets: 0,
 		Source:              source,
 	}
-	hooks.applyAttackEffect(source, dataOwner, &attack)
+	hooks.applyAttackEffect(source, firingOwner, &attack)
 	if hooks.loadOwner(source) != target {
-		hooks.preAttackEffects(target, hooks.loadDataOwner(data), source, &attack)
+		hooks.preAttackEffects(target, hooks.loadFiringOwner(data), source, &attack)
 	}
 
 	damageInt := hooks.floatToInt(float64(attack.Damage) + 0.5)

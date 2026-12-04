@@ -45,7 +45,7 @@ func TestWallReflectSparkCollide4EA200NativeLayout(t *testing.T) {
 		{"Object.Damage", unsafe.Offsetof(Object{}.Damage), wantDamage},
 		{"ProjectileCollideData size", unsafe.Sizeof(ProjectileCollideData{}), 8},
 		{"ProjectileCollideData.Damage", unsafe.Offsetof(ProjectileCollideData{}.Damage), 0},
-		{"ProjectileCollideData.Field4", unsafe.Offsetof(ProjectileCollideData{}.Field4), 4},
+		{"ProjectileCollideData.Reserved04", unsafe.Offsetof(ProjectileCollideData{}.Reserved04), 4},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
 		{"Pointf.X", unsafe.Offsetof(types.Pointf{}.X), 0},
 		{"Pointf.Y", unsafe.Offsetof(types.Pointf{}.Y), 4},
@@ -58,7 +58,7 @@ func TestWallReflectSparkCollide4EA200NativeLayout(t *testing.T) {
 }
 
 func TestWallReflectSparkCollideNative4EA200TargetUsesCachedDataAndLiveDamage(t *testing.T) {
-	oldData := &ProjectileCollideData{Damage: -31, Field4: 0x12345678}
+	oldData := &ProjectileCollideData{Damage: -31, Reserved04: 0x12345678}
 	parent := &Object{}
 	source := &Object{CollideData: unsafe.Pointer(oldData), ObjOwner: parent}
 	target := &Object{ObjFlags: 1}
@@ -99,7 +99,7 @@ func TestWallReflectSparkCollideNative4EA200TargetUsesCachedDataAndLiveDamage(t 
 }
 
 func TestWallReflectSparkCollideNative4EA200WallReflectsAndUsesLiveX(t *testing.T) {
-	data := &ProjectileCollideData{Damage: -47, Field4: 91}
+	data := &ProjectileCollideData{Damage: -47, Reserved04: 91}
 	tiny := math.Float32frombits(1)
 	source := &Object{
 		CollideData: unsafe.Pointer(data),

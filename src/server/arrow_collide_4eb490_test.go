@@ -174,8 +174,8 @@ func (f *arrowCollideTestFixture4EB490) hooks() arrowCollideHooks4EB490[
 			f.event("radius:%s=%g", arrowObjectName4EB490(obj), obj.radius)
 			return obj.radius
 		},
-		loadDataOwner: func(data *arrowCollideTestData4EB490) *arrowCollideTestObject4EB490 {
-			f.event("dataOwner:%s=%s", arrowDataName4EB490(data), arrowObjectName4EB490(data.owner))
+		loadFiringOwner: func(data *arrowCollideTestData4EB490) *arrowCollideTestObject4EB490 {
+			f.event("firingOwner:%s=%s", arrowDataName4EB490(data), arrowObjectName4EB490(data.owner))
 			return data.owner
 		},
 		applyAttackEffect: func(source, owner *arrowCollideTestObject4EB490, attack *arrowAttack4EB490[*arrowCollideTestObject4EB490]) {
@@ -219,10 +219,10 @@ func newArrowCollideFixture4EB490() (
 	*arrowCollideTestObject4EB490,
 ) {
 	owner := &arrowCollideTestObject4EB490{name: "owner"}
-	dataOwner := &arrowCollideTestObject4EB490{name: "data-owner"}
+	firingOwner := &arrowCollideTestObject4EB490{name: "data-owner"}
 	source := &arrowCollideTestObject4EB490{
 		name: "source", typeIndex: 7, owner: owner,
-		data: &arrowCollideTestData4EB490{name: "old-data", owner: dataOwner},
+		data: &arrowCollideTestData4EB490{name: "old-data", owner: firingOwner},
 		posX: 12.5, posY: -4.25, radius: 6.75,
 	}
 	target := &arrowCollideTestObject4EB490{name: "target"}
@@ -368,8 +368,8 @@ func TestArrowCollide4EB490AttackUsesCachedDataAndLiveReloads(t *testing.T) {
 		"type:source=7", "data:source=old-data", "projectile:7", "owner:source=owner",
 		"strength:owner", "gameFlag:0x1000", "owner:source=owner", "strength:owner",
 		"archer:load=99", "flags:target=0x0", "posX:source=12.5", "posY:source=-4.25",
-		"calc:40:projectile", "radius:source=6.75", "dataOwner:old-data=data-owner",
-		"apply:source:data-owner", "owner:source=live-owner", "dataOwner:old-data=live-data-owner",
+		"calc:40:projectile", "radius:source=6.75", "firingOwner:old-data=data-owner",
+		"apply:source:data-owner", "owner:source=live-owner", "firingOwner:old-data=live-data-owner",
 		"pre:target:live-data-owner:source", "convert:10.25", "parent:source=converted-parent",
 		"damage:target:converted-parent:source:10:13", "archer:load=99", "type:source=7",
 		"delete:source",

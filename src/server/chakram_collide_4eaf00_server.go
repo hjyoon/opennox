@@ -17,16 +17,15 @@ import (
 type ChakramAttackData = chakramAttack4EAF00[*Object]
 
 // ChakramUpdateData is the native-pointer form of the original 28-byte
-// ChakramInMotionUpdate record. Field0 and the three bytes following
-// Reflections have not yet been assigned domain names by recovered code.
+// ChakramInMotionUpdate record.
 type ChakramUpdateData struct {
-	Field0       uint32
-	Reflections  uint8
-	_            [3]byte
-	ReturnTarget *Object
-	LastHit      *Object
-	OwnerPos     types.Pointf
-	ReturnState  uint8
+	Reserved00   uint32       // PE32 +0x00.
+	Reflections  uint8        // PE32 +0x04. Initialized by 0053916D and decremented by 004EAFAC.
+	_            [3]byte      // PE32 +0x05.
+	ReturnTarget *Object      // PE32 +0x08. Read by 0053DD4B.
+	LastHit      *Object      // PE32 +0x0C. Updated by 004EB163 after impact.
+	OwnerPos     types.Pointf // PE32 +0x10. Owner position copied by 0053DD16 and 0053DD1C.
+	ReturnState  uint8        // PE32 +0x18. Initialized by 0053917D.
 }
 
 // ChakramCollideRuntime4EAF00 lists the remaining effects owned by the
@@ -267,7 +266,7 @@ func (s *Server) ChakramInMotionCollide4EAF00(
 }
 
 var (
-	_ = [1]struct{}{}[0-unsafe.Offsetof(ChakramUpdateData{}.Field0)]
+	_ = [1]struct{}{}[0-unsafe.Offsetof(ChakramUpdateData{}.Reserved00)]
 	_ = [1]struct{}{}[4-unsafe.Offsetof(ChakramUpdateData{}.Reflections)]
 	_ = [1]struct{}{}[8-unsafe.Offsetof(ChakramUpdateData{}.ReturnTarget)]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(ChakramAttackData{}.Damage)]

@@ -202,7 +202,7 @@ func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0ActualHPAttribution(t *testin
 
 func TestPixieCollideNative4EA080NPCSelfSourcePlayerDamage(t *testing.T) {
 	v, p, r := npcPixieSelfSourceFixture4E17B0(t)
-	p.CollideData = unsafe.Pointer(&ProjectileCollideData{Damage: 8, Field4: 0x12345678})
+	p.CollideData = unsafe.Pointer(&ProjectileCollideData{Damage: 8, Reserved04: 0x12345678})
 	deps := defaultPixieCollideNativeDeps4EA080()
 	var events []string
 	deps.findParent = func(got *Object) *Object {
@@ -236,7 +236,7 @@ func TestPixieCollideNative4EA080NPCSelfSourcePlayerDamage(t *testing.T) {
 		events = append(events, "delete")
 	}
 	pixieCollideNative4EA080(p, v, nil, deps)
-	if !slices.Equal(events, []string{"parent", "PlayerDamage", "audio", "delete"}) || v.HealthData.Cur != 192 || v.DamageSource != p || v.DamageType != 11 || v.UpdateDataMonster().LastHitKind != 2 || v.UpdateDataMonster().LastHitCode != 11 || p.UpdateData != nil || (*ProjectileCollideData)(p.CollideData).Field4 != 0x12345678 {
+	if !slices.Equal(events, []string{"parent", "PlayerDamage", "audio", "delete"}) || v.HealthData.Cur != 192 || v.DamageSource != p || v.DamageType != 11 || v.UpdateDataMonster().LastHitKind != 2 || v.UpdateDataMonster().LastHitCode != 11 || p.UpdateData != nil || (*ProjectileCollideData)(p.CollideData).Reserved04 != 0x12345678 {
 		t.Fatal("PixieCollide→NPC PlayerDamage→DefaultDamage integration")
 	}
 }

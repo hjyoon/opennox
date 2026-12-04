@@ -20,7 +20,7 @@ import (
 )
 
 func TestSkullRawNativeLayout54F9A0(t *testing.T) {
-	o, d, c := server.Object{}, server.SkullUpdateData{}, server.ProjectileCollideData{}
+	o, d, c := server.Object{}, server.SkullUpdateData{}, server.MonsterArrowCollideData{}
 	nativePrefix := unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup)
 	if unsafe.Sizeof(o) != nativePrefix+2*unsafe.Sizeof(uintptr(0)) {
 		t.Fatal("Go object extends the complete C prefix by exactly its two native handle words")
@@ -32,7 +32,7 @@ func TestSkullRawNativeLayout54F9A0(t *testing.T) {
 		unsafe.Offsetof(o.Shape) + unsafe.Offsetof(o.Shape.Circle), unsafe.Offsetof(o.SpeedCur),
 		unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.CollideData), unsafe.Sizeof(d),
 		unsafe.Offsetof(d.Enabled), unsafe.Offsetof(d.ProjectileType), unsafe.Offsetof(d.TargetReady),
-		unsafe.Sizeof(c), unsafe.Offsetof(c.Damage), unsafe.Offsetof(d.ProjectileName),
+		unsafe.Sizeof(c), unsafe.Offsetof(c.CoopDamage), unsafe.Offsetof(d.ProjectileName),
 	}
 	if got := skullOriginalLayout54F9A0(); got != want {
 		t.Fatal("complete independent native C/Go object, Skull and projectile layouts", got, want)
@@ -119,8 +119,8 @@ func skullRawActualFixture54F9A0(t *testing.T) (source, target *server.Object, p
 	data := (*server.SkullUpdateData)(source.UpdateData)
 	*data = server.SkullUpdateData{ScanDelay: 17, FireDelay: 19, TargetReady: 1, ProjectileType: projectileID, Enabled: 1}
 	copy(data.ProjectileName[:], "MercArcherArrow")
-	collide := (*server.ProjectileCollideData)(projectile.CollideData)
-	collide.Damage, collide.Field4 = 1234, -321
+	collide := (*server.MonsterArrowCollideData)(projectile.CollideData)
+	collide.CoopDamage, collide.NonCoopDamage = 1234, -321
 	return skullRawActualControls54F9A0(t, s, source, target, projectile, projectileID)
 }
 
@@ -145,8 +145,8 @@ func skullRawActualControls54F9A0(t *testing.T, s *server.Server, source, target
 			wantWords[9], wantWords[10], wantWords[11], wantWords[12], wantWords[13] = d.ScanDelay, d.FireDelay, uint32(d.TargetReady), d.ProjectileType, uint32(d.Enabled)
 		}
 		if unit.CollideData != nil {
-			d := (*server.ProjectileCollideData)(unit.CollideData)
-			wantWords[14], wantWords[15] = uint32(d.Damage), uint32(d.Field4)
+			d := (*server.MonsterArrowCollideData)(unit.CollideData)
+			wantWords[14], wantWords[15] = uint32(d.CoopDamage), uint32(d.NonCoopDamage)
 		}
 		pointers, words := skullOriginalControl54F9A0(unit)
 		if pointers != wantPointers || words != wantWords {

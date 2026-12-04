@@ -28,5 +28,5 @@ func nox_xxx_collideArrow_4EB490(
 func nox_server_arrowCollideDataSetOwner_4EB490(source, owner *C.nox_object_t) {
 	obj := asObjectS((*nox_object_t)(source))
 	data := (*server.ArrowCollideData)(obj.CollideData)
-	data.Owner = asObjectS((*nox_object_t)(owner))
+	data.FiringOwner = asObjectS((*nox_object_t)(owner))
 }

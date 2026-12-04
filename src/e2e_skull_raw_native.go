@@ -137,8 +137,8 @@ func init() {
 					fail("actual C-created stock projectile owner/position/direction/velocity")
 					return false
 				}
-				c := (*server.ProjectileCollideData)(p.CollideData)
-				if c.Damage != 25 || c.Field4 != 25 {
+				c := (*server.MonsterArrowCollideData)(p.CollideData)
+				if c.CoopDamage != 25 || c.NonCoopDamage != 25 {
 					fail("original stock balance25 conversion and both collide dwords")
 					return false
 				}

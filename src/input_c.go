@@ -314,9 +314,10 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 		c.Nox_client_setCursorType(gui.CursorRepair)
 		return
 	}
+	completedLeftTap := false
 	if pointerInWorld && mouseStates[input.NOX_MOUSE_LEFT] == int(input.NOX_MOUSE_LEFT_DOWN) &&
 		c.ClientPlayerUnit() != nil && c.dragndropGetItem() == nil {
-		c.Inp.CompleteWorldLeftTap()
+		completedLeftTap = c.Inp.CompleteWorldLeftTap()
 	}
 	// A press and its pointer movement can arrive in the same input batch.
 	// Resolve the target at the press position before picking up an item or
@@ -334,6 +335,9 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 			c.Nox_client_setCursorType(gui.CursorBuy)
 		} else if legacy.Sub_479590() == 3 {
 			c.Nox_client_setCursorType(gui.CursorSell)
+		} else if completedLeftTap && c.Nox_client_getCursorType() == gui.CursorMoveArrow &&
+			legacy.HighlightedDrawable_476F80() == nil && c.ctrl.leftMouseIsActionOnly() {
+			c.coalesceEmptyWorldAttacks()
 		}
 		return
 	}
@@ -419,6 +423,45 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 			}
 		}
 	}
+}
+
+func (c *CtrlEventHandler) leftMouseIsActionOnly() bool {
+	action := false
+	for binding := c.bindings; binding != nil; binding = binding.next {
+		if !slices.Contains(binding.keys, keybind.KeyLeftMouse) {
+			continue
+		}
+		if len(binding.keys) != 1 || len(binding.events) != 1 || binding.events[0] != keybind.EventAction {
+			return false
+		}
+		action = true
+	}
+	return action
+}
+
+func (c *Client) coalesceEmptyWorldAttacks() {
+	// One simulation tick can start one attack. Preserve the first aim and
+	// leave any click on a different interaction in the queue for dispatch.
+	pressPos := c.Inp.GetMousePos()
+	c.Inp.CoalesceWorldLeftTaps(func(pos image.Point) bool {
+		if pos == pressPos {
+			return true
+		}
+		if !pos.In(c.Viewport().Screen) {
+			return false
+		}
+		for win := c.GUI.Last(); win != nil; win = win.Prev() {
+			if win.Flags.IsEnabled() && !win.Flags.IsHidden() && win.PointIn(pos) {
+				return false
+			}
+		}
+		legacy.UpdateCursorTargetsAt(pos)
+		if legacy.HighlightedDrawable_476F80() == nil && legacy.CursorInteractionTarget_476F90() == nil {
+			return true
+		}
+		legacy.UpdateCursorTargets_476FA0()
+		return false
+	})
 }
 
 func (c *Client) updateCursor_46B740() {

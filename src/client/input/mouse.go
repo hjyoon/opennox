@@ -487,17 +487,17 @@ func (h *mouseHandler) applyQueuedMouseRelease(btn MouseButton) bool {
 	return false
 }
 
-func (h *mouseHandler) completeWorldLeftTap() {
+func (h *mouseHandler) completeWorldLeftTap() bool {
 	press := &h.cur.btn[NOX_MOUSE_LEFT]
 	if press.state != NOX_MOUSE_LEFT_DOWN || !press.pressed || press.seq != h.prevSeq {
-		return
+		return false
 	}
 	for i, event := range h.queue {
 		if event.Type == noxMouseEventMotion {
 			continue
 		}
 		if event.Type != noxMouseEventLeft || event.Pressed {
-			return
+			return false
 		}
 		// Gameplay reads the press and has no release action. Keep the
 		// motion and press position and leave later controls in order.
@@ -505,8 +505,41 @@ func (h *mouseHandler) completeWorldLeftTap() {
 		h.prev.btn[NOX_MOUSE_LEFT] = *press
 		h.logMouseEdgeRead(event, h.prevSeq)
 		h.queue = slices.Delete(h.queue, i, i+1)
+		return true
+	}
+	return false
+}
+
+func (h *mouseHandler) coalesceWorldLeftTaps(sameActionAt func(image.Point) bool) {
+	lastRelease := -1
+	var pressPos image.Point
+	pressed := false
+	for i, event := range h.queue {
+		if event.Type == noxMouseEventMotion {
+			continue
+		}
+		if event.Type != noxMouseEventLeft || pressed == event.Pressed {
+			break
+		}
+		pressed = event.Pressed
+		if pressed {
+			pressPos = h.clampMousePos(event.Pos)
+			continue
+		}
+		if !sameActionAt(pressPos) {
+			break
+		}
+		lastRelease = i
+	}
+	if lastRelease < 0 {
 		return
 	}
+	for _, event := range h.queue[:lastRelease+1] {
+		h.logMouseEdgeRead(event, h.prevSeq)
+	}
+	// Carry the latest position forward even when no other input follows.
+	h.queue[lastRelease] = noxMouseEvent{Type: noxMouseEventMotion, Pos: h.queue[lastRelease].Pos}
+	h.queue = slices.Delete(h.queue, 0, lastRelease)
 }
 
 func (h *mouseHandler) MouseAction(key keybind.Key, ev keybind.Event) bool {

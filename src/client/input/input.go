@@ -119,8 +119,14 @@ func (h *Handler) ApplyQueuedLeftRelease() bool {
 
 // CompleteWorldLeftTap consumes a release queued with a press on the
 // gameplay surface. The press remains available to the current game tick.
-func (h *Handler) CompleteWorldLeftTap() {
-	h.m.completeWorldLeftTap()
+func (h *Handler) CompleteWorldLeftTap() bool {
+	return h.m.completeWorldLeftTap()
+}
+
+// CoalesceWorldLeftTaps consumes adjacent completed taps that have the same
+// gameplay action as the tap already delivered in this tick.
+func (h *Handler) CoalesceWorldLeftTaps(sameActionAt func(image.Point) bool) {
+	h.m.coalesceWorldLeftTaps(sameActionAt)
 }
 
 // MouseAction checks if specific mouse action can be triggered.

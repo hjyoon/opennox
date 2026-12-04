@@ -25,11 +25,16 @@ const (
 )
 
 func UpdateCursorTargets_476FA0() {
+	UpdateCursorTargetsAt(GetClient().GetMousePos())
+}
+
+// UpdateCursorTargetsAt resolves the highlight and interaction at a screen point.
+func UpdateCursorTargetsAt(screenPos image.Point) {
 	if glyphType := memmap.PtrUint32(0x5D4594, cursorGlyphTypeOffset_6E014C); *glyphType == 0 {
 		*glyphType = uint32(GetServer().S().Types.IndByID("Glyph"))
 	}
 	cli := GetClient()
-	pos := ViewportScreenToWorld_473970(cli.GetMousePos())
+	pos := ViewportScreenToWorld_473970(screenPos)
 	SetCursorHighlight_6E0154(nil)
 	SetCursorInteractionDrawable_6E0158(nil)
 	*memmap.PtrUint32(0x5D4594, cursorHighlightDepthOffset_6E0148) = 0

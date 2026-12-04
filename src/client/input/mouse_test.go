@@ -273,6 +273,43 @@ func TestWorldTapsRetainPressPositionsWithoutReleaseFrames(t *testing.T) {
 	require.Zero(t, h.GetMouseState(seat.MouseButtonLeft))
 }
 
+func TestWorldAttackBurstPreservesNextTargetAndControl(t *testing.T) {
+	st := seatheadless.New(image.Pt(640, 480))
+	t.Cleanup(func() { _ = st.Close() })
+	h := New(slog.Default(), st, false, 0)
+	h.SetDrawWinSize(image.Pt(640, 480))
+	tap := func(pos image.Point) {
+		st.QueueInput(
+			&seat.MouseMoveEvent{Pos: pos},
+			&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true},
+			&seat.MouseMoveEvent{Pos: pos.Add(image.Pt(1, 0))},
+			&seat.MouseButtonEvent{Button: seat.MouseButtonLeft},
+		)
+	}
+
+	firstAttack := image.Pt(210, 260)
+	item := image.Pt(280, 200)
+	for i := range 16 {
+		tap(firstAttack.Add(image.Pt(0, i%2)))
+	}
+	tap(item)
+	st.QueueInput(&seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
+	h.Tick()
+	require.True(t, h.CompleteWorldLeftTap())
+	h.CoalesceWorldLeftTaps(func(pos image.Point) bool { return pos != item })
+	require.Equal(t, firstAttack, h.GetMousePos())
+	require.Equal(t, NOX_MOUSE_LEFT_DOWN, h.GetMouseState(seat.MouseButtonLeft))
+	require.False(t, h.IsMousePressed(seat.MouseButtonLeft))
+
+	h.Tick()
+	require.Equal(t, item, h.GetMousePos())
+	require.Equal(t, NOX_MOUSE_LEFT_DOWN, h.GetMouseState(seat.MouseButtonLeft))
+	require.True(t, h.CompleteWorldLeftTap())
+	h.Tick()
+	require.Equal(t, item.Add(image.Pt(1, 0)), h.GetMousePos())
+	require.Equal(t, NOX_MOUSE_RIGHT_DOWN, h.GetMouseState(seat.MouseButtonRight))
+}
+
 func TestWorldTapRetainsInterleavedWheelAndHeldPress(t *testing.T) {
 	st := seatheadless.New(image.Pt(640, 480))
 	t.Cleanup(func() { _ = st.Close() })

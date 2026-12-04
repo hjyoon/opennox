@@ -134,7 +134,7 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 		dr.Deadline = frame + 30
 		dr.LightFlags, dr.LightColor = 0x80, noxrender.RGB{R: 11, G: 22, B: 33}
 		dr.LightIntensity, dr.LightIntensityRad, dr.LightIntensityU16 = 7, 123, 456
-		dr.UnionEffect().Field_108, dr.UnionEffect().Field_109 = 120, 250
+		dr.UnionTrail().AnchorX, dr.UnionTrail().AnchorY = 120, 250
 		switch kind {
 		case "orb":
 			dr.DrawFuncPtr = legacy.Get_nox_thing_magic_draw()

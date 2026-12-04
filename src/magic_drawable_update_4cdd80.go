@@ -22,22 +22,22 @@ type magicDrawableHooks4CDD80 struct {
 // updateMagicDrawable4CDD80 replaces the PE32 callback, which stored each
 // BlueSpark returned by spriteLoadAdd in a 32-bit integer before using it.
 func updateMagicDrawable4CDD80(magic *client.Drawable, hooks magicDrawableHooks4CDD80) int {
-	effect := magic.UnionEffect()
-	dx := uint32(magic.PosVec.X) - effect.Field_108
-	dy := uint32(magic.PosVec.Y) - effect.Field_109
+	effect := magic.UnionTrail()
+	dx := uint32(magic.PosVec.X) - effect.AnchorX
+	dy := uint32(magic.PosVec.Y) - effect.AnchorY
 	if dx*dx+dy*dy > 200 {
 		tailType := hooks.typeID("MagicTailLink")
 		tail := hooks.spawn(tailType, image.Pt(
-			int(int32(effect.Field_108)),
-			int(int32(effect.Field_109)),
+			int(int32(effect.AnchorX)),
+			int(int32(effect.AnchorY)),
 		))
 		if tail != nil {
-			tailEffect := tail.UnionEffect()
-			tailEffect.Field_108 = uint32(magic.PosVec.X)
-			tailEffect.Field_109 = uint32(magic.PosVec.Y)
+			tailEffect := tail.UnionTrail()
+			tailEffect.AnchorX = uint32(magic.PosVec.X)
+			tailEffect.AnchorY = uint32(magic.PosVec.Y)
 			hooks.activate(tail)
-			effect.Field_108 = uint32(magic.PosVec.X)
-			effect.Field_109 = uint32(magic.PosVec.Y)
+			effect.AnchorX = uint32(magic.PosVec.X)
+			effect.AnchorY = uint32(magic.PosVec.Y)
 			hooks.decay(tail, int(hooks.fps()))
 		}
 	}

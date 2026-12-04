@@ -10,10 +10,10 @@ import (
 )
 
 type deltaZFXState48EA70 struct {
-	Code     uint16
-	Height   byte
-	Velocity int8
-	Target   byte
+	Code        uint16
+	Height      byte
+	Velocity    int8
+	BounceScale byte // GAME.EXE 004D9050 reads this from the server object's rebound multiplier.
 }
 
 type deltaZFXHooks48EA70 struct {
@@ -27,10 +27,10 @@ func decodeDeltaZFXState48EA70(data []byte) (deltaZFXState48EA70, bool) {
 		return deltaZFXState48EA70{}, false
 	}
 	return deltaZFXState48EA70{
-		Code:     binary.LittleEndian.Uint16(data[1:3]),
-		Height:   data[3],
-		Velocity: int8(data[4]),
-		Target:   data[5],
+		Code:        binary.LittleEndian.Uint16(data[1:3]),
+		Height:      data[3],
+		Velocity:    int8(data[4]),
+		BounceScale: data[5],
 	}, true
 }
 
@@ -46,11 +46,11 @@ func handleDeltaZFXNative48EA70(data []byte, hooks deltaZFXHooks48EA70) int {
 	if dr == nil {
 		return 6
 	}
-	effect := dr.UnionEffect()
-	effect.Field_108 = hooks.frame()
-	effect.Field_109 = math.Float32bits(float32(state.Height))
-	effect.Field_110 = math.Float32bits(float32(state.Velocity))
-	effect.Field_111 = math.Float32bits(float32(state.Target))
+	effect := dr.UnionVerticalMotion()
+	effect.LastUpdateFrame = hooks.frame()
+	effect.HeightBits = math.Float32bits(float32(state.Height))
+	effect.VerticalSpeedBits = math.Float32bits(float32(state.Velocity))
+	effect.BounceScaleBits = math.Float32bits(float32(state.BounceScale))
 	return 6
 }
 

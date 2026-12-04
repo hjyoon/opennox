@@ -560,6 +560,30 @@ type DrawableUnionSpark struct {
 	ExpireFrame      uint32 // PE32 +0x1C0. GAME.EXE 004B677A reads the expiration frame.
 }
 
+// DrawableUnionVerticalMotion is the height state initialized by the Delta-Z
+// packet and advanced by the meteor and fist callbacks.
+type DrawableUnionVerticalMotion struct {
+	LastUpdateFrame   uint32 // PE32 +0x1B0. GAME.EXE 004CCD9B saves the frame just integrated.
+	HeightBits        uint32 // PE32 +0x1B4. GAME.EXE 004CCD35 writes the updated binary32 height.
+	VerticalSpeedBits uint32 // PE32 +0x1B8. GAME.EXE 004CCD47 writes the updated binary32 vertical speed.
+	BounceScaleBits   uint32 // PE32 +0x1BC. GAME.EXE 004CCDED multiplies rebound speed by this binary32 value.
+}
+
+// DrawableUnionTrail carries the end of a visible trail segment. For a trail
+// emitter the same coordinates mark the last point from which it emitted.
+type DrawableUnionTrail struct {
+	AnchorX uint32 // PE32 +0x1B0. GAME.EXE 004B797B stores the arrow trail's endpoint X.
+	AnchorY uint32 // PE32 +0x1B4. GAME.EXE 004B7984 stores the arrow trail's endpoint Y.
+}
+
+// DrawableUnionBoulder holds the motion sampled by the rolling animation.
+type DrawableUnionBoulder struct {
+	LastRollX            uint32 // PE32 +0x1B0. GAME.EXE 004B9C26 saves the last X used to advance the roll.
+	LastRollY            uint32 // PE32 +0x1B4. GAME.EXE 004B9C2F saves the last Y used to advance the roll.
+	RollFrame            uint32 // PE32 +0x1B8. GAME.EXE 004B9BD4 wraps the rolling frame at sixteen.
+	OrientationFrameBase uint32 // PE32 +0x1BC. GAME.EXE 004B9BB6 selects the second frame bank for one orientation.
+}
+
 // DrawableUnionSummon is the pointer-bearing view used by SummonEffect.
 // The original client stored Child in field 108 and packed Lifetime/ID into
 // field 109. Keeping those values as typed fields lets Child grow to native
@@ -712,6 +736,18 @@ func (s *Drawable) UnionEffect() *DrawableUnionEffect {
 
 func (s *Drawable) UnionSpark() *DrawableUnionSpark {
 	return (*DrawableUnionSpark)(unsafe.Pointer(&s.Union))
+}
+
+func (s *Drawable) UnionVerticalMotion() *DrawableUnionVerticalMotion {
+	return (*DrawableUnionVerticalMotion)(unsafe.Pointer(&s.Union))
+}
+
+func (s *Drawable) UnionTrail() *DrawableUnionTrail {
+	return (*DrawableUnionTrail)(unsafe.Pointer(&s.Union))
+}
+
+func (s *Drawable) UnionBoulder() *DrawableUnionBoulder {
+	return (*DrawableUnionBoulder)(unsafe.Pointer(&s.Union))
 }
 
 func (s *Drawable) PrepareMonsterGeneratorStatus() unsafe.Pointer {

@@ -15,7 +15,7 @@ func TestDecodeMiscSpellFXPackets48EA70(t *testing.T) {
 	t.Run("Delta-Z", func(t *testing.T) {
 		data := []byte{0x9f, 0x34, 0x92, 0xff, 0x80, 0x7f, 0xcc}
 		state, ok := decodeDeltaZFXState48EA70(data)
-		if !ok || state.Code != 0x9234 || state.Height != 0xff || state.Velocity != -128 || state.Target != 0x7f {
+		if !ok || state.Code != 0x9234 || state.Height != 0xff || state.Velocity != -128 || state.BounceScale != 0x7f {
 			t.Fatalf("decoded state = %+v, ok=%t", state, ok)
 		}
 		for n := 0; n < 6; n++ {
@@ -93,12 +93,12 @@ func TestHandleDeltaZFXNative48EA70HighAddress(t *testing.T) {
 	if got := handleDeltaZFXNative48EA70(data, hooks); got != 6 {
 		t.Fatalf("consumed bytes = %d, want 6", got)
 	}
-	effect := dr.UnionEffect()
-	if effect.Field_108 != 0x10203040 || math.Float32frombits(effect.Field_109) != 254 ||
-		math.Float32frombits(effect.Field_110) != -128 || math.Float32frombits(effect.Field_111) != 125 {
+	effect := dr.UnionVerticalMotion()
+	if effect.LastUpdateFrame != 0x10203040 || math.Float32frombits(effect.HeightBits) != 254 ||
+		math.Float32frombits(effect.VerticalSpeedBits) != -128 || math.Float32frombits(effect.BounceScaleBits) != 125 {
 		t.Fatalf("Delta-Z state = frame:%#x height:%g velocity:%g target:%g",
-			effect.Field_108, math.Float32frombits(effect.Field_109),
-			math.Float32frombits(effect.Field_110), math.Float32frombits(effect.Field_111))
+			effect.LastUpdateFrame, math.Float32frombits(effect.HeightBits),
+			math.Float32frombits(effect.VerticalSpeedBits), math.Float32frombits(effect.BounceScaleBits))
 	}
 	if want := []string{"connected", "lookup", "frame"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("callback order = %v, want %v", calls, want)

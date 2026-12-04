@@ -19,19 +19,19 @@ func TestBoulderDrawNativeState4B9B50HighAddress(t *testing.T) {
 	if got := boulderDrawFrame4B9B50(dr); got != 0 {
 		t.Fatalf("initial image = %d, want 0", got)
 	}
-	effect := dr.UnionEffect()
-	if effect.Field_108 != 100 || effect.Field_109 != 200 {
-		t.Fatalf("initial previous position = (%d, %d), want (100, 200)", effect.Field_108, effect.Field_109)
+	effect := dr.UnionBoulder()
+	if effect.LastRollX != 100 || effect.LastRollY != 200 {
+		t.Fatalf("initial previous position = (%d, %d), want (100, 200)", effect.LastRollX, effect.LastRollY)
 	}
 
 	dr.PosVec = image.Pt(103, 204)
-	effect.Field_110 = 7
-	effect.Field_111 = 16
+	effect.RollFrame = 7
+	effect.OrientationFrameBase = 16
 	if got := boulderDrawFrame4B9B50(dr); got != 23 {
 		t.Fatalf("short movement image = %d, want 23", got)
 	}
-	if effect.Field_108 != 100 || effect.Field_109 != 200 {
-		t.Fatalf("short movement changed previous position to (%d, %d)", effect.Field_108, effect.Field_109)
+	if effect.LastRollX != 100 || effect.LastRollY != 200 {
+		t.Fatalf("short movement changed previous position to (%d, %d)", effect.LastRollX, effect.LastRollY)
 	}
 }
 
@@ -52,18 +52,18 @@ func TestBoulderDrawRollingQuadrants4B9B50(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			dr := &client.Drawable{PosVec: tc.pos}
-			effect := dr.UnionEffect()
-			effect.Field_108 = 100
-			effect.Field_109 = 100
-			effect.Field_110 = tc.frame
+			effect := dr.UnionBoulder()
+			effect.LastRollX = 100
+			effect.LastRollY = 100
+			effect.RollFrame = tc.frame
 			if got := boulderDrawFrame4B9B50(dr); got != tc.wantImage {
 				t.Fatalf("image = %d, want %d", got, tc.wantImage)
 			}
-			if effect.Field_110 != tc.wantFrame || effect.Field_111 != tc.wantBank {
-				t.Fatalf("animation state = (%d, %d), want (%d, %d)", effect.Field_110, effect.Field_111, tc.wantFrame, tc.wantBank)
+			if effect.RollFrame != tc.wantFrame || effect.OrientationFrameBase != tc.wantBank {
+				t.Fatalf("animation state = (%d, %d), want (%d, %d)", effect.RollFrame, effect.OrientationFrameBase, tc.wantFrame, tc.wantBank)
 			}
-			if effect.Field_108 != uint32(tc.pos.X) || effect.Field_109 != uint32(tc.pos.Y) {
-				t.Fatalf("previous position = (%d, %d), want %v", effect.Field_108, effect.Field_109, tc.pos)
+			if effect.LastRollX != uint32(tc.pos.X) || effect.LastRollY != uint32(tc.pos.Y) {
+				t.Fatalf("previous position = (%d, %d), want %v", effect.LastRollX, effect.LastRollY, tc.pos)
 			}
 		})
 	}

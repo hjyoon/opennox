@@ -9,11 +9,11 @@ import (
 )
 
 func setBallisticDrawableState4CCD00(dr *client.Drawable, frame uint32, height, velocity, bounce float32) {
-	effect := dr.UnionEffect()
-	effect.Field_108 = frame
-	effect.Field_109 = math.Float32bits(height)
-	effect.Field_110 = math.Float32bits(velocity)
-	effect.Field_111 = math.Float32bits(bounce)
+	effect := dr.UnionVerticalMotion()
+	effect.LastUpdateFrame = frame
+	effect.HeightBits = math.Float32bits(height)
+	effect.VerticalSpeedBits = math.Float32bits(velocity)
+	effect.BounceScaleBits = math.Float32bits(bounce)
 }
 
 func TestUpdateMeteorDrawable4CCD00HighAddress(t *testing.T) {
@@ -25,12 +25,12 @@ func TestUpdateMeteorDrawable4CCD00HighAddress(t *testing.T) {
 	if got := updateMeteorDrawable4CCD00(dr, func() uint32 { return 104 }); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}
-	effect := dr.UnionEffect()
-	if effect.Field_108 != 104 || math.Float32frombits(effect.Field_109) != 16 ||
-		math.Float32frombits(effect.Field_110) != -1 || dr.ZVal != 16 || dr.VelZ != -1 {
+	effect := dr.UnionVerticalMotion()
+	if effect.LastUpdateFrame != 104 || math.Float32frombits(effect.HeightBits) != 16 ||
+		math.Float32frombits(effect.VerticalSpeedBits) != -1 || dr.ZVal != 16 || dr.VelZ != -1 {
 		t.Fatalf("meteor state = frame:%d height:%v velocity:%v Z:%d VelZ:%d",
-			effect.Field_108, math.Float32frombits(effect.Field_109),
-			math.Float32frombits(effect.Field_110), dr.ZVal, dr.VelZ)
+			effect.LastUpdateFrame, math.Float32frombits(effect.HeightBits),
+			math.Float32frombits(effect.VerticalSpeedBits), dr.ZVal, dr.VelZ)
 	}
 }
 
@@ -38,10 +38,10 @@ func TestUpdateMeteorDrawable4CCD00Landing(t *testing.T) {
 	dr := &client.Drawable{ZVal: 99, VelZ: 99}
 	setBallisticDrawableState4CCD00(dr, 20, 2, -3, 0)
 	updateMeteorDrawable4CCD00(dr, func() uint32 { return 21 })
-	effect := dr.UnionEffect()
-	if effect.Field_109 != 0 || effect.Field_110 != 0 || dr.ZVal != 0 || dr.VelZ != 0 {
+	effect := dr.UnionVerticalMotion()
+	if effect.HeightBits != 0 || effect.VerticalSpeedBits != 0 || dr.ZVal != 0 || dr.VelZ != 0 {
 		t.Fatalf("landed meteor = height:%#x velocity:%#x Z:%d VelZ:%d",
-			effect.Field_109, effect.Field_110, dr.ZVal, dr.VelZ)
+			effect.HeightBits, effect.VerticalSpeedBits, dr.ZVal, dr.VelZ)
 	}
 }
 
@@ -55,20 +55,20 @@ func TestUpdateFistDrawable4CCDB0HighAddressBounce(t *testing.T) {
 	if got := updateFistDrawable4CCDB0(dr, func() uint32 { return frame }); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}
-	effect := dr.UnionEffect()
-	if effect.Field_108 != 101 || math.Float32frombits(effect.Field_109) != 0 ||
-		math.Float32frombits(effect.Field_110) != 4 || dr.ZVal != 0 || dr.VelZ != 4 {
+	effect := dr.UnionVerticalMotion()
+	if effect.LastUpdateFrame != 101 || math.Float32frombits(effect.HeightBits) != 0 ||
+		math.Float32frombits(effect.VerticalSpeedBits) != 4 || dr.ZVal != 0 || dr.VelZ != 4 {
 		t.Fatalf("bounced fist = frame:%d height:%v velocity:%v Z:%d VelZ:%d",
-			effect.Field_108, math.Float32frombits(effect.Field_109),
-			math.Float32frombits(effect.Field_110), dr.ZVal, dr.VelZ)
+			effect.LastUpdateFrame, math.Float32frombits(effect.HeightBits),
+			math.Float32frombits(effect.VerticalSpeedBits), dr.ZVal, dr.VelZ)
 	}
 
 	frame = 102
 	updateFistDrawable4CCDB0(dr, func() uint32 { return frame })
-	if math.Float32frombits(effect.Field_109) != 4 ||
-		math.Float32frombits(effect.Field_110) != 3.5 || dr.ZVal != 4 || dr.VelZ != 3 {
+	if math.Float32frombits(effect.HeightBits) != 4 ||
+		math.Float32frombits(effect.VerticalSpeedBits) != 3.5 || dr.ZVal != 4 || dr.VelZ != 3 {
 		t.Fatalf("rising fist = height:%v velocity:%v Z:%d VelZ:%d",
-			math.Float32frombits(effect.Field_109), math.Float32frombits(effect.Field_110), dr.ZVal, dr.VelZ)
+			math.Float32frombits(effect.HeightBits), math.Float32frombits(effect.VerticalSpeedBits), dr.ZVal, dr.VelZ)
 	}
 }
 
@@ -76,9 +76,9 @@ func TestUpdateFistDrawable4CCDB0StopsWeakBounce(t *testing.T) {
 	dr := &client.Drawable{ZVal: 99, VelZ: 99}
 	setBallisticDrawableState4CCD00(dr, 30, 1, -2, 8)
 	updateFistDrawable4CCDB0(dr, func() uint32 { return 31 })
-	effect := dr.UnionEffect()
-	if effect.Field_109 != 0 || effect.Field_110 != 0 || dr.ZVal != 0 || dr.VelZ != 0 {
+	effect := dr.UnionVerticalMotion()
+	if effect.HeightBits != 0 || effect.VerticalSpeedBits != 0 || dr.ZVal != 0 || dr.VelZ != 0 {
 		t.Fatalf("weak bounce = height:%#x velocity:%#x Z:%d VelZ:%d",
-			effect.Field_109, effect.Field_110, dr.ZVal, dr.VelZ)
+			effect.HeightBits, effect.VerticalSpeedBits, dr.ZVal, dr.VelZ)
 	}
 }

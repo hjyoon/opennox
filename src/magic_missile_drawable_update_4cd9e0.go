@@ -55,25 +55,25 @@ func updateMagicMissileDrawable4CD9E0(missile *client.Drawable, hooks magicMissi
 		}
 	}
 
-	effect := missile.UnionEffect()
-	tailDX := uint32(missile.PosVec.X) - effect.Field_108
-	tailDY := uint32(missile.PosVec.Y) - effect.Field_109
+	effect := missile.UnionTrail()
+	tailDX := uint32(missile.PosVec.X) - effect.AnchorX
+	tailDY := uint32(missile.PosVec.Y) - effect.AnchorY
 	if tailDX*tailDX+tailDY*tailDY <= 200 {
 		return 1
 	}
 	tail := hooks.spawn(tailType, image.Pt(
-		int(int32(effect.Field_108)),
-		int(int32(effect.Field_109)),
+		int(int32(effect.AnchorX)),
+		int(int32(effect.AnchorY)),
 	))
 	if tail == nil {
 		return 1
 	}
-	tailEffect := tail.UnionEffect()
-	tailEffect.Field_108 = uint32(missile.PosVec.X)
-	tailEffect.Field_109 = uint32(missile.PosVec.Y)
+	tailEffect := tail.UnionTrail()
+	tailEffect.AnchorX = uint32(missile.PosVec.X)
+	tailEffect.AnchorY = uint32(missile.PosVec.Y)
 	hooks.activate(tail)
-	effect.Field_108 = uint32(missile.PosVec.X)
-	effect.Field_109 = uint32(missile.PosVec.Y)
+	effect.AnchorX = uint32(missile.PosVec.X)
+	effect.AnchorY = uint32(missile.PosVec.Y)
 	hooks.decay(tail, int(hooks.fps()/3))
 	return 1
 }

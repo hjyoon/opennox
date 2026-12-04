@@ -67,10 +67,10 @@ func arrowTailDrawStateFor4B6050(dr *client.Drawable, vp *noxrender.Viewport, fr
 	if remaining <= 0 || span == 0 {
 		return arrowTailDrawState4B6050{}
 	}
-	effect := dr.UnionEffect()
+	effect := dr.UnionTrail()
 	z := -int(int16(dr.ZVal2)) - int(int16(dr.ZVal)) - 4
 	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, z))
-	tailWorld := image.Pt(int(int32(effect.Field_108)), int(int32(effect.Field_109)))
+	tailWorld := image.Pt(int(int32(effect.AnchorX)), int(int32(effect.AnchorY)))
 	tail := vp.ToScreenPos(tailWorld).Add(image.Pt(0, z))
 	index := int(int64(remaining) * 64 / int64(span))
 	if index >= 64 {

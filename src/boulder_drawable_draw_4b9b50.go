@@ -18,51 +18,51 @@ func init() {
 // the image index. Keeping this state access in Go avoids interpreting the
 // native Drawable through the original PE32 byte offsets.
 func boulderDrawFrame4B9B50(dr *client.Drawable) int {
-	effect := dr.UnionEffect()
-	if effect.Field_108 == 0 && effect.Field_109 == 0 {
-		effect.Field_108 = uint32(dr.PosVec.X)
-		effect.Field_109 = uint32(dr.PosVec.Y)
+	effect := dr.UnionBoulder()
+	if effect.LastRollX == 0 && effect.LastRollY == 0 {
+		effect.LastRollX = uint32(dr.PosVec.X)
+		effect.LastRollY = uint32(dr.PosVec.Y)
 	}
 
-	dx := int32(uint32(dr.PosVec.X) - effect.Field_108)
-	dy := int32(uint32(dr.PosVec.Y) - effect.Field_109)
+	dx := int32(uint32(dr.PosVec.X) - effect.LastRollX)
+	dy := int32(uint32(dr.PosVec.Y) - effect.LastRollY)
 	if int64(dx)*int64(dx)+int64(dy)*int64(dy) < 100 {
-		return int(effect.Field_110 + effect.Field_111)
+		return int(effect.RollFrame + effect.OrientationFrameBase)
 	}
 
 	if dx <= 0 {
 		if dy > 0 {
-			effect.Field_111 = 0
+			effect.OrientationFrameBase = 0
 			advanceBoulderFrame4B9B50(effect)
 		} else {
-			effect.Field_111 = 16
+			effect.OrientationFrameBase = 16
 			retreatBoulderFrame4B9B50(effect)
 		}
 	} else if dy > 0 {
-		effect.Field_111 = 16
+		effect.OrientationFrameBase = 16
 		advanceBoulderFrame4B9B50(effect)
 	} else {
-		effect.Field_111 = 0
+		effect.OrientationFrameBase = 0
 		retreatBoulderFrame4B9B50(effect)
 	}
 
-	effect.Field_108 = uint32(dr.PosVec.X)
-	effect.Field_109 = uint32(dr.PosVec.Y)
-	return int(effect.Field_110 + effect.Field_111)
+	effect.LastRollX = uint32(dr.PosVec.X)
+	effect.LastRollY = uint32(dr.PosVec.Y)
+	return int(effect.RollFrame + effect.OrientationFrameBase)
 }
 
-func advanceBoulderFrame4B9B50(effect *client.DrawableUnionEffect) {
-	effect.Field_110++
-	if effect.Field_110 >= 16 {
-		effect.Field_110 = 0
+func advanceBoulderFrame4B9B50(effect *client.DrawableUnionBoulder) {
+	effect.RollFrame++
+	if effect.RollFrame >= 16 {
+		effect.RollFrame = 0
 	}
 }
 
-func retreatBoulderFrame4B9B50(effect *client.DrawableUnionEffect) {
-	if effect.Field_110 != 0 {
-		effect.Field_110--
+func retreatBoulderFrame4B9B50(effect *client.DrawableUnionBoulder) {
+	if effect.RollFrame != 0 {
+		effect.RollFrame--
 	} else {
-		effect.Field_110 = 15
+		effect.RollFrame = 15
 	}
 }
 

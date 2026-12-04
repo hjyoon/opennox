@@ -15,9 +15,9 @@ func TestUpdateMagicMissileDrawable4CD9E0HighAddress(t *testing.T) {
 		PreviousPositionX: 100,
 		PreviousPositionY: 200,
 	}
-	missileEffect := missile.UnionEffect()
-	missileEffect.Field_108 = 110
-	missileEffect.Field_109 = 220
+	missileEffect := missile.UnionTrail()
+	missileEffect.AnchorX = 110
+	missileEffect.AnchorY = 220
 	spawnedDrawables := make([]client.Drawable, 3)
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
 		(uintptr(unsafe.Pointer(missile)) <= uintptr(^uint32(0)) ||
@@ -120,18 +120,18 @@ func TestUpdateMagicMissileDrawable4CD9E0HighAddress(t *testing.T) {
 		spark.AngleOrIdleState != 77 || spark.ZVal != 20 || spark.VelZ != 4 {
 		t.Fatalf("spark not initialized: %+v, %+v", spark, sparkEffect)
 	}
-	tailEffect := spawnedDrawables[2].UnionEffect()
-	if tailEffect.Field_108 != 130 || tailEffect.Field_109 != 240 ||
-		missileEffect.Field_108 != 130 || missileEffect.Field_109 != 240 {
+	tailEffect := spawnedDrawables[2].UnionTrail()
+	if tailEffect.AnchorX != 130 || tailEffect.AnchorY != 240 ||
+		missileEffect.AnchorX != 130 || missileEffect.AnchorY != 240 {
 		t.Fatalf("tail/missile positions = %+v/%+v", tailEffect, missileEffect)
 	}
 }
 
 func TestUpdateMagicMissileDrawable4CD9E0TailSpawnFailure(t *testing.T) {
 	missile := &client.Drawable{PosVec: image.Pt(30, 40)}
-	effect := missile.UnionEffect()
-	effect.Field_108 = 10
-	effect.Field_109 = 20
+	effect := missile.UnionTrail()
+	effect.AnchorX = 10
+	effect.AnchorY = 20
 	activated, decayed := false, false
 	got := updateMagicMissileDrawable4CD9E0(missile, magicMissileDrawableHooks4CD9E0{
 		sparkCount: func() int32 { return 0 },
@@ -145,16 +145,16 @@ func TestUpdateMagicMissileDrawable4CD9E0TailSpawnFailure(t *testing.T) {
 		activate: func(*client.Drawable) { activated = true },
 		decay:    func(*client.Drawable, int) { decayed = true },
 	})
-	if got != 1 || activated || decayed || effect.Field_108 != 10 || effect.Field_109 != 20 {
+	if got != 1 || activated || decayed || effect.AnchorX != 10 || effect.AnchorY != 20 {
 		t.Fatalf("got=%d activated=%t decayed=%t effect=%+v", got, activated, decayed, effect)
 	}
 }
 
 func TestUpdateMagicMissileDrawable4CD9E0TailThreshold(t *testing.T) {
 	missile := &client.Drawable{PosVec: image.Pt(11, 13)}
-	effect := missile.UnionEffect()
-	effect.Field_108 = 1
-	effect.Field_109 = 3
+	effect := missile.UnionTrail()
+	effect.AnchorX = 1
+	effect.AnchorY = 3
 	spawned := false
 	got := updateMagicMissileDrawable4CD9E0(missile, magicMissileDrawableHooks4CD9E0{
 		sparkCount: func() int32 { return 0 },

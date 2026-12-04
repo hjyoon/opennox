@@ -17,9 +17,9 @@ func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 		ZVal:              5,
 		ZVal2:             6,
 	}
-	magicEffect := magic.UnionEffect()
-	magicEffect.Field_108 = 110
-	magicEffect.Field_109 = 220
+	magicEffect := magic.UnionTrail()
+	magicEffect.AnchorX = 110
+	magicEffect.AnchorY = 220
 	spawnedDrawables := make([]client.Drawable, 5)
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
 		(uintptr(unsafe.Pointer(magic)) <= uintptr(^uint32(0)) ||
@@ -111,8 +111,8 @@ func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 	}; !reflect.DeepEqual(activated, want) {
 		t.Fatalf("activated = %p, want %p", activated, want)
 	}
-	if tailEffect := spawnedDrawables[0].UnionEffect(); tailEffect.Field_108 != 140 || tailEffect.Field_109 != 240 ||
-		magicEffect.Field_108 != 140 || magicEffect.Field_109 != 240 {
+	if tailEffect := spawnedDrawables[0].UnionTrail(); tailEffect.AnchorX != 140 || tailEffect.AnchorY != 240 ||
+		magicEffect.AnchorX != 140 || magicEffect.AnchorY != 240 {
 		t.Fatalf("tail/magic positions = %+v/%+v", tailEffect, magicEffect)
 	}
 
@@ -131,9 +131,9 @@ func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 
 func TestUpdateMagicDrawable4CDD80TailSpawnFailure(t *testing.T) {
 	magic := &client.Drawable{PosVec: image.Pt(30, 40)}
-	effect := magic.UnionEffect()
-	effect.Field_108 = 10
-	effect.Field_109 = 20
+	effect := magic.UnionTrail()
+	effect.AnchorX = 10
+	effect.AnchorY = 20
 	spawned, activated, decayed := 0, false, false
 	got := updateMagicDrawable4CDD80(magic, magicDrawableHooks4CDD80{
 		typeID: func(name string) int {
@@ -150,16 +150,16 @@ func TestUpdateMagicDrawable4CDD80TailSpawnFailure(t *testing.T) {
 		activate: func(*client.Drawable) { activated = true },
 		decay:    func(*client.Drawable, int) { decayed = true },
 	})
-	if got != 1 || spawned != 5 || activated || decayed || effect.Field_108 != 10 || effect.Field_109 != 20 {
+	if got != 1 || spawned != 5 || activated || decayed || effect.AnchorX != 10 || effect.AnchorY != 20 {
 		t.Fatalf("got=%d spawned=%d activated=%t decayed=%t effect=%+v", got, spawned, activated, decayed, effect)
 	}
 }
 
 func TestUpdateMagicDrawable4CDD80TailThreshold(t *testing.T) {
 	magic := &client.Drawable{PosVec: image.Pt(11, 13)}
-	effect := magic.UnionEffect()
-	effect.Field_108 = 1
-	effect.Field_109 = 3
+	effect := magic.UnionTrail()
+	effect.AnchorX = 1
+	effect.AnchorY = 3
 	tailSpawned, sparkSpawns := false, 0
 	got := updateMagicDrawable4CDD80(magic, magicDrawableHooks4CDD80{
 		typeID: func(name string) int {
@@ -179,7 +179,7 @@ func TestUpdateMagicDrawable4CDD80TailThreshold(t *testing.T) {
 			return nil
 		},
 	})
-	if got != 1 || tailSpawned || sparkSpawns != 4 || effect.Field_108 != 1 || effect.Field_109 != 3 {
+	if got != 1 || tailSpawned || sparkSpawns != 4 || effect.AnchorX != 1 || effect.AnchorY != 3 {
 		t.Fatalf("got=%d tail=%t sparks=%d effect=%+v", got, tailSpawned, sparkSpawns, effect)
 	}
 }

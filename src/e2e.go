@@ -6213,13 +6213,13 @@ func (sc *e2eScenario) MiscSpellFX(name string) {
 			e2eError(fmt.Errorf("Delta-Z production packet loop returned %d, want 1", got))
 			return
 		}
-		delta := *player.UnionEffect()
+		delta := *player.UnionVerticalMotion()
 		player.Union = originalUnion
-		if delta.Field_108 != frame || math.Float32frombits(delta.Field_109) != 42 ||
-			math.Float32frombits(delta.Field_110) != -7 || math.Float32frombits(delta.Field_111) != 9 {
+		if delta.LastUpdateFrame != frame || math.Float32frombits(delta.HeightBits) != 42 ||
+			math.Float32frombits(delta.VerticalSpeedBits) != -7 || math.Float32frombits(delta.BounceScaleBits) != 9 {
 			e2eError(fmt.Errorf("Delta-Z state = frame:%d height:%g velocity:%g target:%g, want %d/42/-7/9",
-				delta.Field_108, math.Float32frombits(delta.Field_109), math.Float32frombits(delta.Field_110),
-				math.Float32frombits(delta.Field_111), frame))
+				delta.LastUpdateFrame, math.Float32frombits(delta.HeightBits), math.Float32frombits(delta.VerticalSpeedBits),
+				math.Float32frombits(delta.BounceScaleBits), frame))
 			return
 		}
 

@@ -46,8 +46,8 @@ func TestArrowTailDrawStateFor4B6050HighAddress(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
-	dr.UnionEffect().Field_108 = uint32(120)
-	dr.UnionEffect().Field_109 = uint32(240)
+	dr.UnionTrail().AnchorX = uint32(120)
+	dr.UnionTrail().AnchorY = uint32(240)
 	vp := &noxrender.Viewport{
 		Screen: image.Rect(10, 20, 650, 500),
 		World:  image.Rect(100, 200, 740, 680),

@@ -101,8 +101,8 @@ func TestDrawArrow4B7920HighAddress(t *testing.T) {
 	if dr.DrawFuncPtr != drawCallback || dr.ClientUpdateFuncPtr != updateCallback {
 		t.Fatalf("callbacks changed: draw=%p update=%p", dr.DrawFuncPtr, dr.ClientUpdateFuncPtr)
 	}
-	if effect := tail.UnionEffect(); effect.Field_108 != 140 || effect.Field_109 != 260 {
-		t.Fatalf("tail endpoint = (%d, %d)", effect.Field_108, effect.Field_109)
+	if effect := tail.UnionTrail(); effect.AnchorX != 140 || effect.AnchorY != 260 {
+		t.Fatalf("tail endpoint = (%d, %d)", effect.AnchorX, effect.AnchorY)
 	}
 }
 

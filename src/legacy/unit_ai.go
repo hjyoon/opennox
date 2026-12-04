@@ -64,7 +64,9 @@ func nox_ai_debug_vprintf_5341A0(format *C.nox_format_byte, args *C.nox_format_a
 }
 
 //export sub_545E60
-func sub_545E60(a1c *nox_object_t) int32 { return int32(asObjectS(a1c).ReactToRecentDamage_545E60()) }
+func sub_545E60(monster *nox_object_t) int32 {
+	return int32(asObjectS(monster).ReactToRecentDamage_545E60())
+}
 
 //export nox_xxx_gameSetAudioFadeoutMb_501AC0
 func nox_xxx_gameSetAudioFadeoutMb_501AC0(v_cgo int32) {
@@ -73,8 +75,8 @@ func nox_xxx_gameSetAudioFadeoutMb_501AC0(v_cgo int32) {
 }
 
 //export nox_xxx_monsterPopAction_50A160
-func nox_xxx_monsterPopAction_50A160(a1 *nox_object_t) int32 {
-	return int32(asObjectS(a1).MonsterPopAction())
+func nox_xxx_monsterPopAction_50A160(monster *nox_object_t) int32 {
+	return int32(asObjectS(monster).MonsterPopAction())
 }
 
 //export nox_xxx_monsterPushAction_50A260_impl
@@ -85,8 +87,8 @@ func nox_xxx_monsterPushAction_50A260_impl(u *nox_object_t, act_cgo int32, file 
 }
 
 //export nox_xxx_unitUpdateMonster_50A5C0
-func nox_xxx_unitUpdateMonster_50A5C0(a1 *nox_object_t) {
-	Nox_xxx_unitUpdateMonster_50A5C0(asObjectS(a1))
+func nox_xxx_unitUpdateMonster_50A5C0(monster *nox_object_t) {
+	Nox_xxx_unitUpdateMonster_50A5C0(asObjectS(monster))
 }
 
 //export nox_xxx_unitUpdateSightMB_5281F0
@@ -137,14 +139,14 @@ func sub_528950(monster, target *nox_object_t) C.int {
 }
 
 //export nox_xxx_monsterClearActionStack_50A3A0
-func nox_xxx_monsterClearActionStack_50A3A0(a1 *nox_object_t) {
-	asObjectS(a1).ClearActionStack()
+func nox_xxx_monsterClearActionStack_50A3A0(monster *nox_object_t) {
+	asObjectS(monster).ClearActionStack()
 }
 
 //export nox_xxx_checkMobAction_50A0D0
-func nox_xxx_checkMobAction_50A0D0(a1 *nox_object_t, a2_cgo int32) int32 {
-	a2 := int(a2_cgo)
-	return int32(bool2int(asObjectS(a1).UpdateDataMonster().HasAction(ai.ActionType(a2))))
+func nox_xxx_checkMobAction_50A0D0(monster *nox_object_t, actionCode int32) int32 {
+	action := int(actionCode)
+	return int32(bool2int(asObjectS(monster).UpdateDataMonster().HasAction(ai.ActionType(action))))
 }
 
 //export nox_xxx_generateRetreatPath_50CA00
@@ -193,9 +195,9 @@ func sub_50CB10() unsafe.Pointer {
 	return unsafe.Pointer(&points[0])
 }
 
-func Nox_xxx_mobSearchEdible_544A00(a1 *server.Object, a2 float32) *server.Object {
-	return asObjectS(C.nox_xxx_mobSearchEdible_544A00(asObjectC(a1), C.float(a2)))
+func Nox_xxx_mobSearchEdible_544A00(monster *server.Object, radius float32) *server.Object {
+	return asObjectS(C.nox_xxx_mobSearchEdible_544A00(asObjectC(monster), C.float(radius)))
 }
-func Nox_xxx_weaponGetStaminaByType_4F7E80(a1 int) int {
-	return int(server.WeaponStaminaByType4F7E80(uint32(a1)))
+func Nox_xxx_weaponGetStaminaByType_4F7E80(weaponFlags int) int {
+	return int(server.WeaponStaminaByType4F7E80(uint32(weaponFlags)))
 }

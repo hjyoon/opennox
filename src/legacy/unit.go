@@ -16,8 +16,8 @@ import (
 )
 
 //export nox_xxx_unitIsUnitTT_4E7C80
-func nox_xxx_unitIsUnitTT_4E7C80(a1 *nox_object_t, a2 int32) int32 {
-	return Nox_xxx_unitIsUnitTT_4E7C80(asObjectS(a1), a2)
+func nox_xxx_unitIsUnitTT_4E7C80(owner *nox_object_t, typeIndex int32) int32 {
+	return Nox_xxx_unitIsUnitTT_4E7C80(asObjectS(owner), typeIndex)
 }
 
 //export nox_xxx_inventoryCountObjects_4E7D30
@@ -26,11 +26,11 @@ func nox_xxx_inventoryCountObjects_4E7D30(owner *nox_object_t, typeInd int32) in
 }
 
 //export nox_xxx_unitMove_4E7010
-func nox_xxx_unitMove_4E7010(a1 *nox_object_t, pos *C.float2) {
-	unitMovePoint4E7010(asObjectS(a1), (*types.Pointf)(unsafe.Pointer(pos)))
+func nox_xxx_unitMove_4E7010(unit *nox_object_t, destination *C.float2) {
+	unitMovePoint4E7010(asObjectS(unit), (*types.Pointf)(unsafe.Pointer(destination)))
 }
 
 //export nox_xxx_teleportToMB_4E7190
-func nox_xxx_teleportToMB_4E7190(a1 *nox_object_t, pos *C.float2) {
-	TeleportToMBPoint4E7190(asObjectS(a1), (*types.Pointf)(unsafe.Pointer(pos)))
+func nox_xxx_teleportToMB_4E7190(unit *nox_object_t, destination *C.float2) {
+	TeleportToMBPoint4E7190(asObjectS(unit), (*types.Pointf)(unsafe.Pointer(destination)))
 }

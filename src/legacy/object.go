@@ -189,13 +189,13 @@ func nox_xxx_getNextUpdatableObject_4DA8B0(obj *nox_object_t) *nox_object_t {
 }
 
 //export sub_548600
-func sub_548600(a1 *nox_object_t, a2, a3 C.float) {
-	asObjectS(a1).ApplyExternalForce_548600(types.Pointf{X: float32(a2), Y: float32(a3)})
+func sub_548600(object *nox_object_t, forceX, forceY C.float) {
+	asObjectS(object).ApplyExternalForce_548600(types.Pointf{X: float32(forceX), Y: float32(forceY)})
 }
 
 //export sub_5485B0_go
-func sub_5485B0_go(a1, a2 *nox_object_t) C.int {
-	return C.int(monsterCollisionCandidate5485B0(asObjectS(a1), asObjectS(a2)))
+func sub_5485B0_go(monster, candidate *nox_object_t) C.int {
+	return C.int(monsterPathTraversalContainsObject_5485B0(asObjectS(monster), asObjectS(candidate)))
 }
 
 //export nox_xxx_delayedDeleteObject_4E5CC0
@@ -204,8 +204,8 @@ func nox_xxx_delayedDeleteObject_4E5CC0(obj *nox_object_t) {
 }
 
 //export nox_xxx_unitSetOwner_4EC290
-func nox_xxx_unitSetOwner_4EC290(obj1, obj2 *nox_object_t) {
-	GetServer().S().ObjSetOwner(asObjectS(obj1), asObjectS(obj2))
+func nox_xxx_unitSetOwner_4EC290(owner, ownedObject *nox_object_t) {
+	GetServer().S().ObjSetOwner(asObjectS(owner), asObjectS(ownedObject))
 }
 
 //export nox_xxx_unitClearOwner_4EC300
@@ -219,15 +219,15 @@ func nox_xxx_unitTransferSlaves_4EC4B0(obj *nox_object_t) {
 }
 
 //export nox_xxx_netMarkMinimapObject_417190
-func nox_xxx_netMarkMinimapObject_417190(a1_cgo int32, obj *nox_object_t, a3 uint32) {
-	a1 := int(a1_cgo)
-	GetServer().S().Players.MarkMinimapObject_417190(ntype.PlayerInd(a1), asObjectS(obj), a3)
+func nox_xxx_netMarkMinimapObject_417190(playerSlot int32, object *nox_object_t, reasons uint32) {
+	playerIndex := int(playerSlot)
+	GetServer().S().Players.MarkMinimapObject_417190(ntype.PlayerInd(playerIndex), asObjectS(object), reasons)
 }
 
 //export nox_xxx_netUnmarkMinimapObj_417300
-func nox_xxx_netUnmarkMinimapObj_417300(a1_cgo int32, obj *nox_object_t, a3 uint32) {
-	a1 := int(a1_cgo)
-	GetServer().S().Players.UnmarkMinimapObject_417300(ntype.PlayerInd(a1), asObjectS(obj), a3)
+func nox_xxx_netUnmarkMinimapObj_417300(playerSlot int32, object *nox_object_t, reasons uint32) {
+	playerIndex := int(playerSlot)
+	GetServer().S().Players.UnmarkMinimapObject_417300(ntype.PlayerInd(playerIndex), asObjectS(object), reasons)
 }
 
 //export sub_417270
@@ -300,8 +300,8 @@ func nox_xxx_createAt_4DAA50(cobj *nox_object_t, cowner *nox_object_t, x C.float
 }
 
 //export nox_xxx_objectFreeMem_4E38A0
-func nox_xxx_objectFreeMem_4E38A0(a1p *nox_object_t) int32 {
-	return int32(GetServer().S().Objs.FreeObject(asObjectS(a1p)))
+func nox_xxx_objectFreeMem_4E38A0(object *nox_object_t) int32 {
+	return int32(GetServer().S().Objs.FreeObject(asObjectS(object)))
 }
 
 //export nox_xxx_findParentChainPlayer_4EC580
@@ -363,29 +363,29 @@ func sub_4E71F0(projectile *nox_object_t) {
 }
 
 //export nox_bomberDead_54A150
-func nox_bomberDead_54A150(a1 *nox_object_t) int32 {
-	return int32(Nox_bomberDead_54A150(asObjectS(a1)))
+func nox_bomberDead_54A150(bomber *nox_object_t) int32 {
+	return int32(Nox_bomberDead_54A150(asObjectS(bomber)))
 }
 
 //export nox_xxx_dieGlyph_54DF30
-func nox_xxx_dieGlyph_54DF30(a1 *nox_object_t) {
-	glyphDieCall54DF30(asObjectS(a1))
+func nox_xxx_dieGlyph_54DF30(glyph *nox_object_t) {
+	glyphDieCall54DF30(asObjectS(glyph))
 }
 
 //export nox_xxx_unitSetXStatus_4E4800
-func nox_xxx_unitSetXStatus_4E4800(a1 *nox_object_t, a2 uint32) {
-	asObjectS(a1).SetXStatus(a2)
+func nox_xxx_unitSetXStatus_4E4800(unit *nox_object_t, statusMask uint32) {
+	asObjectS(unit).SetXStatus(statusMask)
 }
 
 //export nox_xxx_unitUnsetXStatus_4E4780
-func nox_xxx_unitUnsetXStatus_4E4780(a1 *nox_object_t, a2 uint32) {
-	asObjectS(a1).UnsetXStatus(a2)
+func nox_xxx_unitUnsetXStatus_4E4780(unit *nox_object_t, statusMask uint32) {
+	asObjectS(unit).UnsetXStatus(statusMask)
 }
 
 //export nox_xxx_playerSetState_4FA020
-func nox_xxx_playerSetState_4FA020(a1 *nox_object_t, a2_cgo int32) int32 {
-	a2 := int(a2_cgo)
-	return int32(bool2int(Nox_xxx_playerSetState_4FA020(asObjectS(a1), server.PlayerState(a2))))
+func nox_xxx_playerSetState_4FA020(playerUnit *nox_object_t, stateCode int32) int32 {
+	nextState := int(stateCode)
+	return int32(bool2int(Nox_xxx_playerSetState_4FA020(asObjectS(playerUnit), server.PlayerState(nextState))))
 }
 
 //export nox_xxx_weaponInventoryEquipFlags_415820
@@ -463,9 +463,9 @@ func sub_415B60(obj *nox_object_t) *wchar2_t {
 	return internWStr(GetServer().S().Armor.Sub_415B60(asObjectS(obj)))
 }
 
-func Sub_50E210(a1 *server.Object) {
+func DeleteTrackedMonsterSpawn_50E210(monster *server.Object) {
 	outer := GetServer()
-	outer.S().MonsterSpawnDelete50E210(a1, server.MonsterSpawnDeleteRuntime50E210{
+	outer.S().MonsterSpawnDelete50E210(monster, server.MonsterSpawnDeleteRuntime50E210{
 		DelayedDelete: outer.DelayedDelete,
 	})
 }
@@ -481,9 +481,9 @@ func nox_xxx_action_4DA9F0(obj *nox_object_t) *C.uint32_t {
 	RemoveObjectShadow_4DA9F0(asObjectS(obj))
 	return (*C.uint32_t)(unsafe.Pointer(obj))
 }
-func objectRaiseC(a1 *server.Object, a2 float32) {
-	defer pinObjectForC(a1)()
-	C.nox_xxx_unitRaise_4E46F0(asObjectC(a1), C.float(a2))
+func objectRaiseC(object *server.Object, height float32) {
+	defer pinObjectForC(object)()
+	C.nox_xxx_unitRaise_4E46F0(asObjectC(object), C.float(height))
 }
 func objectMarkAnimFrameC(obj *server.Object, frame uint32) uintptr {
 	defer pinObjectForC(obj)()
@@ -538,8 +538,8 @@ func objectHasSyncDataC(obj *server.Object, key uint32) bool {
 	return C.nox_xxx_objectHasSyncData_4E4C90(asObjectC(obj), C.uint(key)) != 0
 }
 
-func Sub_4E7680(a1 *server.Object) *server.Object {
-	return objectNormalizeDirectionNative4E7680(a1)
+func NormalizeFacingDirection_4E7680(object *server.Object) *server.Object {
+	return objectNormalizeDirectionNative4E7680(object)
 }
 
 func Get_nox_objectDropAudEvent_4EE2F0() unsafe.Pointer {

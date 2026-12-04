@@ -104,4 +104,4 @@ func sub_50E1E0(obj *C.nox_object_t) {
 }
 
 //export sub_50E210
-func sub_50E210(obj *C.nox_object_t) { Sub_50E210(asObjectS(obj)) }
+func sub_50E210(monster *C.nox_object_t) { DeleteTrackedMonsterSpawn_50E210(asObjectS(monster)) }

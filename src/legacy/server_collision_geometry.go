@@ -210,10 +210,10 @@ func canObjectsCollide548360(first, second *server.Object) int32 {
 		return 0
 	}
 	if fclass&2 != 0 && ff&0x4000 != 0 && sclass&0xCC00 != 0 {
-		return monsterCollisionCandidate5485B0(first, second)
+		return monsterPathTraversalContainsObject_5485B0(first, second)
 	}
 	if sclass&2 != 0 && sf&0x4000 != 0 && fclass&0xCC00 != 0 {
-		return monsterCollisionCandidate5485B0(second, first)
+		return monsterPathTraversalContainsObject_5485B0(second, first)
 	}
 	powder := memmap.Uint32(0x5D4594, 2490512)
 	if fclass&0x2000 != 0 && uint32(second.TypeInd) == powder || sclass&0x2000 != 0 && uint32(first.TypeInd) == powder {
@@ -243,13 +243,15 @@ func initElevatorCollisionTypes551BF0() {
 	*memmap.PtrUint32(0x5D4594, 2491808) = 1
 }
 
-func monsterCollisionCandidate5485B0(obj, other *server.Object) int32 {
-	if obj == nil || other == nil {
+// monsterPathTraversalContainsObject_5485B0 looks up the candidate netcode
+// in the monster's traversal list at PE32 +0x85C, with its count at +0x87C.
+func monsterPathTraversalContainsObject_5485B0(monster, candidate *server.Object) int32 {
+	if monster == nil || candidate == nil {
 		return 0
 	}
-	ud := obj.UpdateDataMonster()
+	ud := monster.UpdateDataMonster()
 	for i := 0; i < int(ud.PathTraversalCount) && i < len(ud.PathTraversalNetCodes); i++ {
-		if ud.PathTraversalNetCodes[i] == other.NetCode {
+		if ud.PathTraversalNetCodes[i] == candidate.NetCode {
 			return 1
 		}
 	}

@@ -24,7 +24,7 @@ func defaultPlayerRemoveSpawnedStuffHooks() playerRemoveSpawnedStuffHooks {
 		glyphTypeInd: s.S().Types.GlyphID,
 		monitored:    server.Nox_xxx_creatureIsMonitored_500CC0,
 		pointFx: func(unit *server.Object) {
-			s.S().Nox_xxx_netSendPointFx_522FF0(netmsg.MSG_FX_BLUE_SPARKS, unit.Pos())
+			s.S().SendPointFX_522FF0(netmsg.MSG_FX_BLUE_SPARKS, unit.Pos())
 		},
 		typeAllowed:   Sub_4E3B80,
 		delayedDelete: s.DelayedDelete,

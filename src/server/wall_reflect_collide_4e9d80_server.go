@@ -154,7 +154,7 @@ func (s *Server) YellowStarShotCollide4E9E50(
 	yellowStarShotCollideNative4E9E50(source, target, collision, yellowStarShotCollideNativeDeps4E9E50{
 		gameFlagsCheck: wallDeps.gameFlagsCheck,
 		pointFX: func(id uint32, pos types.Pointf) {
-			s.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(id), pos)
+			s.SendPointFX_522FF0(netmsg.Op(id), pos)
 		},
 		wallCollide: func(source, target *Object, collision *types.Pointf) {
 			wallReflectCollideNative4E9D80(source, target, collision, wallDeps)

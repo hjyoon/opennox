@@ -130,7 +130,7 @@ func markerDeathRuntime54E460() server.MarkerDeathRuntime54E460 {
 		FindOwnerChainPlayer: func(obj *server.Object) *server.Object {
 			return obj.FindOwnerChainPlayer()
 		},
-		PointFX:       s.Nox_xxx_netSendPointFx_522FF0,
+		PointFX:       s.SendPointFX_522FF0,
 		DelayedDelete: outer.DelayedDelete,
 	}
 }
@@ -146,7 +146,7 @@ func boulderDeathRuntime54E4B0() server.BoulderDeathRuntime54E4B0 {
 		Audio: func(id sound.ID, obj *server.Object) {
 			s.Audio.EventObj(id, obj, 0, 0)
 		},
-		PointFX:              s.Nox_xxx_netSendPointFx_522FF0,
+		PointFX:              s.SendPointFX_522FF0,
 		NewObjectByTypeID:    s.NewObjectByTypeID,
 		RandomReachablePoint: s.RandomReachablePointAround,
 		CreateObjectAt: func(obj, owner *server.Object, position types.Pointf) {
@@ -187,7 +187,7 @@ func monsterGeneratorDeathRuntime54E630() server.MonsterGeneratorDeathRuntime54E
 		Audio: func(id sound.ID, obj *server.Object) {
 			s.Audio.EventObj(id, obj, 0, 0)
 		},
-		SendFX: s.Nox_xxx_netSendFxAllCli_523030,
+		SendFX: s.QueuePointFXForVisiblePlayers_523030,
 		QuestMode: func() bool {
 			return noxflags.HasGame(noxflags.GameModeQuest)
 		},

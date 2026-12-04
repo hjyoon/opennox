@@ -36,7 +36,7 @@ func generatorDamageCompositionServer(t *testing.T) (*server.Server, *server.Pla
 	}
 	update := resourceSpellCompositionOwner(t, server.PlayerUpdateData{Player: pl})
 	pl.PlayerUnit = resourceSpellCompositionOwner(t, server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)})
-	pl.Field10, pl.Field12 = 32767, 32767
+	pl.ViewportHalfWidth, pl.ViewportHalfHeight = 32767, 32767
 	return s, pl
 }
 

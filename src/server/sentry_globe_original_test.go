@@ -136,7 +136,7 @@ func sgRun(t *testing.T, in sgInput, want sgState) (sgState, []sgEvent, int, any
 	for n, d := range data {
 		*d = in.Data[n]
 	}
-	*player = Player{Field10: uint16(in.Player[2]), Field12: uint16(in.Player[3]), ViewCenterPos: types.Ptf(math.Float32frombits(in.Player[0]), math.Float32frombits(in.Player[1]))}
+	*player = Player{ViewportHalfWidth: uint16(in.Player[2]), ViewportHalfHeight: uint16(in.Player[3]), ViewCenterPos: types.Ptf(math.Float32frombits(in.Player[0]), math.Float32frombits(in.Player[1]))}
 	*ray = types.Rectf{Min: types.Ptf(math.Float32frombits(in.Ray[0]), math.Float32frombits(in.Ray[1])), Max: types.Ptf(math.Float32frombits(in.Ray[2]), math.Float32frombits(in.Ray[3]))}
 	*context = SentryGlobeRayContext511020{Source: ref(in.ContextSource)}
 	if in.ContextRay >= 0 {
@@ -154,7 +154,7 @@ func sgRun(t *testing.T, in sgInput, want sgState) (sgState, []sgEvent, int, any
 		return append(pointWords(p.Min), pointWords(p.Max)...)
 	}
 	snapshot := func() sgState {
-		s := sgState{Head: id(head), Player: [4]uint32{math.Float32bits(player.ViewCenterPos.X), math.Float32bits(player.ViewCenterPos.Y), uint32(player.Field10), uint32(player.Field12)}, ContextSource: id(context.Source), ContextRay: -1, Ray: [4]uint32{math.Float32bits(ray.Min.X), math.Float32bits(ray.Min.Y), math.Float32bits(ray.Max.X), math.Float32bits(ray.Max.Y)}}
+		s := sgState{Head: id(head), Player: [4]uint32{math.Float32bits(player.ViewCenterPos.X), math.Float32bits(player.ViewCenterPos.Y), uint32(player.ViewportHalfWidth), uint32(player.ViewportHalfHeight)}, ContextSource: id(context.Source), ContextRay: -1, Ray: [4]uint32{math.Float32bits(ray.Min.X), math.Float32bits(ray.Min.Y), math.Float32bits(ray.Max.X), math.Float32bits(ray.Max.Y)}}
 		if context.Ray != nil {
 			s.ContextRay = 0
 		}

@@ -604,61 +604,62 @@ func (s *Server) SendQuestSilverKeySharing_4D7280(recipient int, enabled bool) i
 	return s.NetSendPacketXxx1(recipient, buf[:3], nil, 1)
 }
 
-func (s *Server) Nox_xxx_netSendFxAllCli_523030(pos types.Pointf, data []byte) {
-	for it := s.Players.FirstUnit(); it != nil; it = s.Players.NextUnit(it) {
-		pl := it.UpdateDataPlayer().Player
-		var pos2 types.Pointf
-		if pl.StatusFlags&0x3 != 0 && pl.CameraFollowObj != nil {
-			pos2 = pl.CameraFollowObj.PosVec
+func (s *Server) QueuePointFXForVisiblePlayers_523030(effectPosition types.Pointf, packet []byte) {
+	for unit := s.Players.FirstUnit(); unit != nil; unit = s.Players.NextUnit(unit) {
+		player := unit.UpdateDataPlayer().Player
+		var viewportCenter types.Pointf
+		if player.StatusFlags&0x3 != 0 && player.CameraFollowObj != nil {
+			viewportCenter = player.CameraFollowObj.PosVec
 		} else {
-			pos2 = it.PosVec
+			viewportCenter = unit.PosVec
 		}
-		v9 := float64(pl.Field10)
-		v13 := float32(float64(pos2.X) - v9 - 50.0)
-		v10 := v9 + float64(pos2.X) + 50.0
-		v11 := float64(pl.Field12)
-		if float64(pos.X) > float64(v13) && v10 > float64(pos.X) {
-			v14 := float32(float64(pos2.Y) - v11 - 50.0)
-			if float64(pos.Y) > float64(v14) {
-				v15 := float32(v11 + float64(pos2.Y) + 50.0)
-				if float64(pos.Y) < float64(v15) {
-					s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, data)
+		// 00583A88 supplies the margin for point and ray effect visibility.
+		halfWidth := float64(player.ViewportHalfWidth)
+		viewLeft := float32(float64(viewportCenter.X) - halfWidth - 50.0)
+		viewRight := halfWidth + float64(viewportCenter.X) + 50.0
+		halfHeight := float64(player.ViewportHalfHeight)
+		if float64(effectPosition.X) > float64(viewLeft) && viewRight > float64(effectPosition.X) {
+			viewTop := float32(float64(viewportCenter.Y) - halfHeight - 50.0)
+			if float64(effectPosition.Y) > float64(viewTop) {
+				viewBottom := float32(halfHeight + float64(viewportCenter.Y) + 50.0)
+				if float64(effectPosition.Y) < float64(viewBottom) {
+					s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, packet)
 				}
 			}
 		}
 	}
 }
 
-func (s *Server) Nox_xxx_netSendPointFx_522FF0(fx netmsg.Op, pos types.Pointf) {
-	var buf [5]byte
-	buf[0] = byte(fx)
-	binary.LittleEndian.PutUint16(buf[1:], uint16(netFXTruncateSignedDWORD419A70(pos.X)))
-	binary.LittleEndian.PutUint16(buf[3:], uint16(netFXTruncateSignedDWORD419A70(pos.Y)))
-	s.Nox_xxx_netSendFxAllCli_523030(pos, buf[:5])
+func (s *Server) SendPointFX_522FF0(opcode netmsg.Op, effectPosition types.Pointf) {
+	var packet [5]byte
+	packet[0] = byte(opcode)
+	binary.LittleEndian.PutUint16(packet[1:], uint16(netFXTruncateSignedDWORD419A70(effectPosition.X)))
+	binary.LittleEndian.PutUint16(packet[3:], uint16(netFXTruncateSignedDWORD419A70(effectPosition.Y)))
+	s.QueuePointFXForVisiblePlayers_523030(effectPosition, packet[:5])
 }
 
-func (s *Server) Nox_xxx_netSparkExplosionFx_5231B0(pos types.Pointf, a2 byte) {
-	var buf [6]byte
-	buf[0] = byte(netmsg.MSG_FX_SPARK_EXPLOSION)
-	binary.LittleEndian.PutUint16(buf[1:], uint16(netFXTruncateSignedDWORD419A70(pos.X)))
-	binary.LittleEndian.PutUint16(buf[3:], uint16(netFXTruncateSignedDWORD419A70(pos.Y)))
-	buf[5] = a2
-	s.Nox_xxx_netSendFxAllCli_523030(pos, buf[:6])
+func (s *Server) SendSparkExplosionFX_5231B0(effectPosition types.Pointf, strength byte) {
+	var packet [6]byte
+	packet[0] = byte(netmsg.MSG_FX_SPARK_EXPLOSION)
+	binary.LittleEndian.PutUint16(packet[1:], uint16(netFXTruncateSignedDWORD419A70(effectPosition.X)))
+	binary.LittleEndian.PutUint16(packet[3:], uint16(netFXTruncateSignedDWORD419A70(effectPosition.Y)))
+	packet[5] = strength
+	s.QueuePointFXForVisiblePlayers_523030(effectPosition, packet[:6])
 }
 
-func (s *Server) Nox_xxx_netSendFxGreenBolt_523790(p1, p2 image.Point, a2 int) {
-	var buf [11]byte
-	buf[0] = byte(netmsg.MSG_FX_GREEN_BOLT)
-	binary.LittleEndian.PutUint16(buf[1:], uint16(p1.X))
-	binary.LittleEndian.PutUint16(buf[3:], uint16(p1.Y))
-	binary.LittleEndian.PutUint16(buf[5:], uint16(p2.X))
-	binary.LittleEndian.PutUint16(buf[7:], uint16(p2.Y))
-	binary.LittleEndian.PutUint16(buf[9:], uint16(a2))
-	pos := types.Pointf{
-		X: float32(p1.X) + float32(p2.X-p1.X)*0.5,
-		Y: float32(p1.Y) + float32(p2.Y-p1.Y)*0.5,
+func (s *Server) SendGreenBoltFX_523790(from, to image.Point, duration int) {
+	var packet [11]byte
+	packet[0] = byte(netmsg.MSG_FX_GREEN_BOLT)
+	binary.LittleEndian.PutUint16(packet[1:], uint16(from.X))
+	binary.LittleEndian.PutUint16(packet[3:], uint16(from.Y))
+	binary.LittleEndian.PutUint16(packet[5:], uint16(to.X))
+	binary.LittleEndian.PutUint16(packet[7:], uint16(to.Y))
+	binary.LittleEndian.PutUint16(packet[9:], uint16(duration))
+	midpoint := types.Pointf{
+		X: float32(from.X) + float32(to.X-from.X)*0.5,
+		Y: float32(from.Y) + float32(to.Y-from.Y)*0.5,
 	}
-	s.Nox_xxx_netSendFxAllCli_523030(pos, buf[:11])
+	s.QueuePointFXForVisiblePlayers_523030(midpoint, packet[:11])
 }
 
 func VampirismFXPacket523270(fx netmsg.Op, p1, p2 image.Point, amount uint16) [11]byte {
@@ -672,91 +673,91 @@ func VampirismFXPacket523270(fx netmsg.Op, p1, p2 image.Point, amount uint16) [1
 	return buf
 }
 
-func (s *Server) Nox_xxx_netSendVampFx_523270(fx netmsg.Op, p1, p2 image.Point, a3 int) {
-	buf := VampirismFXPacket523270(fx, p1, p2, uint16(a3))
-	pos := types.Pointf{
-		X: float32(p2.X),
-		Y: float32(p2.Y),
+func (s *Server) SendVampirismFX_523270(opcode netmsg.Op, from, to image.Point, amount int) {
+	packet := VampirismFXPacket523270(opcode, from, to, uint16(amount))
+	effectPosition := types.Pointf{
+		X: float32(to.X),
+		Y: float32(to.Y),
 	}
-	s.Nox_xxx_netSendFxAllCli_523030(pos, buf[:11])
+	s.QueuePointFXForVisiblePlayers_523030(effectPosition, packet[:11])
 }
 
-func (s *Server) Nox_xxx_netSendRayFx_5232F0(fx netmsg.Op, p1, p2 image.Point) {
-	var buf [9]byte
-	buf[0] = byte(fx)
-	binary.LittleEndian.PutUint16(buf[1:], uint16(p1.X))
-	binary.LittleEndian.PutUint16(buf[3:], uint16(p1.Y))
-	binary.LittleEndian.PutUint16(buf[5:], uint16(p2.X))
-	binary.LittleEndian.PutUint16(buf[7:], uint16(p2.Y))
-	s.Nox_xxx_servCode_523340(p1, p2, buf[:9])
+func (s *Server) SendRayFX_5232F0(opcode netmsg.Op, from, to image.Point) {
+	var packet [9]byte
+	packet[0] = byte(opcode)
+	binary.LittleEndian.PutUint16(packet[1:], uint16(from.X))
+	binary.LittleEndian.PutUint16(packet[3:], uint16(from.Y))
+	binary.LittleEndian.PutUint16(packet[5:], uint16(to.X))
+	binary.LittleEndian.PutUint16(packet[7:], uint16(to.Y))
+	s.QueueRayFXForVisiblePlayers_523340(from, to, packet[:9])
 }
 
-func (s *Server) Nox_xxx_servCode_523340(a1a, a1b image.Point, a2 []byte) {
-	var v19, v20, v21, v22 int
-	if a1a.X >= a1b.X {
-		v19 = a1b.X
-		v21 = a1a.X
+func (s *Server) QueueRayFXForVisiblePlayers_523340(from, to image.Point, packet []byte) {
+	var rayLeft, rayTop, rayRight, rayBottom int
+	if from.X >= to.X {
+		rayLeft = to.X
+		rayRight = from.X
 	} else {
-		v19 = a1a.X
-		v21 = a1b.X
+		rayLeft = from.X
+		rayRight = to.X
 	}
-	if a1a.Y >= a1b.Y {
-		v20 = a1b.Y
-		v22 = a1a.Y
+	if from.Y >= to.Y {
+		rayTop = to.Y
+		rayBottom = from.Y
 	} else {
-		v20 = a1a.Y
-		v22 = a1b.Y
+		rayTop = from.Y
+		rayBottom = to.Y
 	}
-	for it := s.Players.FirstUnit(); it != nil; it = s.Players.NextUnit(it) {
-		pl := it.UpdateDataPlayer().Player
-		var pos2 types.Pointf
-		if pl.StatusFlags&3 != 0 && pl.CameraFollowObj != nil {
-			pos2 = pl.CameraFollowObj.PosVec
+	for unit := s.Players.FirstUnit(); unit != nil; unit = s.Players.NextUnit(unit) {
+		player := unit.UpdateDataPlayer().Player
+		var viewportCenter types.Pointf
+		if player.StatusFlags&3 != 0 && player.CameraFollowObj != nil {
+			viewportCenter = player.CameraFollowObj.PosVec
 		} else {
-			pos2 = it.PosVec
+			viewportCenter = unit.PosVec
 		}
-		v9 := float64(pl.Field10)
-		v10 := 0
-		v23 := float32(float64(pos2.X) - v9 - 50.0)
-		v11 := v9 + float64(pos2.X) + 50.0
-		v12 := float64(pl.Field12)
-		v24 := float32(float64(pos2.Y) - v12 - 50.0)
-		v25 := float32(v12 + float64(pos2.Y) + 50.0)
-		v13 := float64(a1a.X)
-		if v13 >= float64(v23) {
-			if v13 > v11 {
-				v10 = 8
+		halfWidth := float64(player.ViewportHalfWidth)
+		fromOutcode := 0
+		viewLeft := float32(float64(viewportCenter.X) - halfWidth - 50.0)
+		viewRight := halfWidth + float64(viewportCenter.X) + 50.0
+		halfHeight := float64(player.ViewportHalfHeight)
+		viewTop := float32(float64(viewportCenter.Y) - halfHeight - 50.0)
+		viewBottom := float32(halfHeight + float64(viewportCenter.Y) + 50.0)
+		fromX := float64(from.X)
+		if fromX >= float64(viewLeft) {
+			if fromX > viewRight {
+				fromOutcode = 8
 			}
 		} else {
-			v10 = 4
+			fromOutcode = 4
 		}
-		v14 := float64(a1a.Y)
-		if v14 >= float64(v24) {
-			if v14 > float64(v25) {
-				v10 |= 2
+		fromY := float64(from.Y)
+		if fromY >= float64(viewTop) {
+			if fromY > float64(viewBottom) {
+				fromOutcode |= 2
 			}
 		} else {
-			v10 |= 1
+			fromOutcode |= 1
 		}
-		v15 := float64(a1b.X)
-		v16 := 0
-		if v15 >= float64(v23) {
-			if v15 > v11 {
-				v16 = 8
+		toX := float64(to.X)
+		toOutcode := 0
+		if toX >= float64(viewLeft) {
+			if toX > viewRight {
+				toOutcode = 8
 			}
 		} else {
-			v16 = 4
+			toOutcode = 4
 		}
-		v17 := float64(a1b.Y)
-		if v17 >= float64(v24) {
-			if v17 > float64(v25) {
-				v16 |= 2
+		toY := float64(to.Y)
+		if toY >= float64(viewTop) {
+			if toY > float64(viewBottom) {
+				toOutcode |= 2
 			}
 		} else {
-			v16 |= 1
+			toOutcode |= 1
 		}
-		if (int32(uint8(v16))&int32(uint8(v10))) == 0 && float64(v19) <= v11 && float64(v21) >= float64(v23) && float64(v20) <= float64(v25) && float64(v22) >= float64(v24) {
-			s.NetList.AddToMsgListCli(pl.PlayerIndex(), 1, a2)
+		if (int32(uint8(toOutcode))&int32(uint8(fromOutcode))) == 0 && float64(rayLeft) <= viewRight && float64(rayRight) >= float64(viewLeft) && float64(rayTop) <= float64(viewBottom) && float64(rayBottom) >= float64(viewTop) {
+			s.NetList.AddToMsgListCli(player.PlayerIndex(), 1, packet)
 		}
 	}
 }

@@ -125,7 +125,7 @@ func TestSpellSwapUpdate530D30Anchored(t *testing.T) {
 
 func TestSpellSwapUpdate530D30InteractionAndPlayerBounds(t *testing.T) {
 	caster := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(100.25, -100.5)}
-	player := &Player{Field10: 10, Field12: 20}
+	player := &Player{ViewportHalfWidth: 10, ViewportHalfHeight: 20}
 	data := &PlayerUpdateData{Player: player}
 	caster.UpdateData = unsafe.Pointer(data)
 	target := &Object{PosVec: types.Ptf(110.25, -80.5)} // inclusive upper bounds

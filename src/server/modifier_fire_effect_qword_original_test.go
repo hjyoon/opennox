@@ -88,7 +88,7 @@ func TestModifierFireEffectQwordOriginal4E0550(t *testing.T) {
 			weapon := selfWeaponElectricAllocOriginal(t, Object{TypeInd: 500, ObjClass: object.ClassWeapon})
 			target := selfWeaponElectricAllocOriginal(t, Object{TypeInd: 1343, ObjClass: object.ClassMonster, Damage: callback, PosVec: types.Ptf(12.75, 19.25)})
 			viewer := selfWeaponElectricAllocOriginal(t, Object{ObjClass: object.ClassPlayer})
-			player := selfWeaponElectricAllocOriginal(t, Player{Active: 1, PlayerInd: 0, Field10: 1000, Field12: 1000, PlayerUnit: viewer})
+			player := selfWeaponElectricAllocOriginal(t, Player{Active: 1, PlayerInd: 0, ViewportHalfWidth: 1000, ViewportHalfHeight: 1000, PlayerUnit: viewer})
 			update := selfWeaponElectricAllocOriginal(t, PlayerUpdateData{Player: player})
 			viewer.UpdateData = unsafe.Pointer(update)
 			if unsafe.Sizeof(uintptr(0)) > 4 {

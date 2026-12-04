@@ -32,7 +32,7 @@ func monsterGeneratorDamagePointFXPacket523150(op, subtype byte, pos types.Point
 // packet built by GAME.EXE 00523150.
 func (s *Server) Nox_xxx_netSendPointFx2_523150(op, subtype byte, pos types.Pointf) {
 	packet := monsterGeneratorDamagePointFXPacket523150(op, subtype, pos)
-	s.Nox_xxx_netSendFxAllCli_523030(pos, packet[:])
+	s.QueuePointFXForVisiblePlayers_523030(pos, packet[:])
 }
 
 func monsterGeneratorDamageNative4E27D0(

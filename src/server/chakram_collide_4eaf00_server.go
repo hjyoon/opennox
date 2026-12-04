@@ -178,7 +178,7 @@ func chakramCollideServerDeps4EAF00(
 			return (*PlayerUpdateData)(owner.UpdateData).EquippedWeapon != nil
 		},
 		pointFX: func(id uint32, pos *types.Pointf) {
-			s.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(id), *pos)
+			s.SendPointFX_522FF0(netmsg.Op(id), *pos)
 		},
 		wallReflect: func(collision, velocity *types.Pointf) {
 			x, y := velocity.X, velocity.Y

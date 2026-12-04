@@ -17,7 +17,7 @@ func fistUpdateNative53D400(source *server.Object) {
 		},
 		MakeScorch: Nox_xxx_sMakeScorch_537AF0,
 		SendPointFX: func(code uint8, position types.Pointf) {
-			world.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(code), position)
+			world.SendPointFX_522FF0(netmsg.Op(code), position)
 		},
 		Earthquake:    world.Nox_xxx_earthquakeSend_4D9110,
 		DelayedDelete: outer.DelayedDelete,

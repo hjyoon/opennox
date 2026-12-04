@@ -32,7 +32,7 @@ func TestSentryGlobeFreeObject510FD0UnlinksBeforeRelease(t *testing.T) {
 				const index = ntype.PlayerInd(2)
 				player := &s.Players.list[index]
 				player.Active, player.PlayerInd = 1, byte(index)
-				player.Field10, player.Field12 = 20, 20
+				player.ViewportHalfWidth, player.ViewportHalfHeight = 20, 20
 				player.ViewCenterPos = types.Ptf(100, 100)
 
 				var linked []*Object

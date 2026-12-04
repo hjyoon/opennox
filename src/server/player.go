@@ -660,8 +660,8 @@ type Player struct {
 	ArmorEquip             uint32             // 0, 0
 	WeaponEquip            uint32             // 1, 4
 	Field8                 uint16             // 2, 8
-	Field10                uint16             // 2, 10
-	Field12                uint16             // 3, 12
+	ViewportHalfWidth      uint16             // PE32 offset 0x0A. Set from the negotiated screen width in 004DD466–004DD48C.
+	ViewportHalfHeight     uint16             // PE32 offset 0x0C. Set from the negotiated screen height in 004DD481–004DD495.
 	field14                uint16             // 3, 14
 	NetData16              [255]PlayerNetData // 4, 16
 	PlayerUnit             *Object            // 514, 2056

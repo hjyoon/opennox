@@ -25,5 +25,5 @@ func (s *Server) SendShieldFX523670(target *Object, source *types.Pointf) {
 	}
 	code := uint16(s.GetUnitNetCode(target))
 	packet := shieldFXPacket523670(code, target.PosVec, int16(target.Direction1), source)
-	s.Nox_xxx_netSendFxAllCli_523030(target.PosVec, packet[:])
+	s.QueuePointFXForVisiblePlayers_523030(target.PosVec, packet[:])
 }

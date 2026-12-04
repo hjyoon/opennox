@@ -42,7 +42,7 @@ func (s NoxScriptNS) Effect(effect effect.Effect, p1, p2 ns4.Positioner) {
 		netmsg.MSG_FX_WHITE_FLASH,
 		netmsg.MSG_FX_TURN_UNDEAD,
 		netmsg.MSG_FX_MANA_BOMB_CANCEL:
-		s.s.Nox_xxx_netSendPointFx_522FF0(fx, pos)
+		s.s.SendPointFX_522FF0(fx, pos)
 	case netmsg.MSG_FX_LIGHTNING,
 		netmsg.MSG_FX_ENERGY_BOLT,
 		netmsg.MSG_FX_PLASMA,
@@ -51,14 +51,14 @@ func (s NoxScriptNS) Effect(effect effect.Effect, p1, p2 ns4.Positioner) {
 		netmsg.MSG_FX_GREATER_HEAL,
 		netmsg.MSG_FX_DEATH_RAY,
 		netmsg.MSG_FX_SENTRY_RAY:
-		s.s.Nox_xxx_netSendRayFx_5232F0(fx, netFXPointSignedDWORD419A70(pos), netFXPointSignedDWORD419A70(pos2))
+		s.s.SendRayFX_5232F0(fx, netFXPointSignedDWORD419A70(pos), netFXPointSignedDWORD419A70(pos2))
 	case netmsg.MSG_FX_SPARK_EXPLOSION:
-		s.s.Nox_xxx_netSparkExplosionFx_5231B0(pos, byte(netFXTruncateSignedDWORD419A70(pos2.X)))
+		s.s.SendSparkExplosionFX_5231B0(pos, byte(netFXTruncateSignedDWORD419A70(pos2.X)))
 	case netmsg.MSG_FX_JIGGLE:
 		s.s.Nox_xxx_earthquakeSend_4D9110(pos, int(pos2.X))
 	case netmsg.MSG_FX_GREEN_BOLT:
-		s.s.Nox_xxx_netSendFxGreenBolt_523790(pos.Point(), pos2.Point(), 30)
+		s.s.SendGreenBoltFX_523790(pos.Point(), pos2.Point(), 30)
 	case netmsg.MSG_FX_VAMPIRISM:
-		s.s.Nox_xxx_netSendVampFx_523270(fx, pos.Point(), pos2.Point(), 100)
+		s.s.SendVampirismFX_523270(fx, pos.Point(), pos2.Point(), 100)
 	}
 }

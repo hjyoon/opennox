@@ -129,7 +129,7 @@ func rawDefaultDamageInvokeService4E0B30(call rawDefaultDamageNativeService4E0B3
 		coordinates := a[1].Coordinates
 		from := image.Point{X: int(uint16(coordinates[0])), Y: int(uint16(coordinates[1]))}
 		to := image.Point{X: int(uint16(coordinates[2])), Y: int(uint16(coordinates[3]))}
-		world().Nox_xxx_netSendVampFx_523270(netmsg.Op(a[0].Word), from, to, int(uint16(a[2].Word)))
+		world().SendVampirismFX_523270(netmsg.Op(a[0].Word), from, to, int(uint16(a[2].Word)))
 	case 0x4e1131:
 		s := world()
 		s.GameBallOnPlayerDamage4E1230(unit(0), unit(1), int32(a[2].Word), gameBallPlayerDamageRuntime4E1230(s))

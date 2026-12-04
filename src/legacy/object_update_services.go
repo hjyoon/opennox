@@ -334,7 +334,7 @@ var spellProjectileUpdateRuntime53B940 = func() server.SpellProjectileUpdateRunt
 			return world.Nox_xxx_spellFlySearchTarget(nil, missile, flags, 600, 0, owner)
 		},
 		SendPointFX: func(pos types.Pointf) {
-			world.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(150), pos)
+			world.SendPointFX_522FF0(netmsg.Op(150), pos)
 		},
 		Expire: Sub_4E71F0,
 	}

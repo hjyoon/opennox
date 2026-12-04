@@ -57,8 +57,8 @@ func spellSwapTargetInPlayerBounds530D30(caster, target *Object) bool {
 	if data.Player == nil {
 		return false
 	}
-	halfX := float64(data.Player.Field10)
-	halfY := float64(data.Player.Field12)
+	halfX := float64(data.Player.ViewportHalfWidth)
+	halfY := float64(data.Player.ViewportHalfHeight)
 	x, y := float64(caster.PosVec.X), float64(caster.PosVec.Y)
 	minX := shapeBoxSpill428270(shapeBoxAdd53_428270(x, -halfX))
 	minY := shapeBoxSpill428270(shapeBoxAdd53_428270(y, -halfY))

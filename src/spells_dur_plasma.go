@@ -32,7 +32,7 @@ func (sp *spellsDuration) plasmaRuntime531580() server.SpellPlasmaRuntime531580 
 		StartRay:      world.NetStartDurationRaySpell,
 		StopRay:       world.NetStopRaySpell,
 		PointFX: func(code uint8, pos types.Pointf) {
-			world.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(code), pos)
+			world.SendPointFX_522FF0(netmsg.Op(code), pos)
 		},
 		Damage: func(target, caster *server.Object, amount int32) {
 			target.CallDamage(caster, nil, int(amount), object.DamagePlasma)

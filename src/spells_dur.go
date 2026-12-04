@@ -272,7 +272,7 @@ func (sp *spellsDuration) blinkRuntime530310() server.SpellBlinkRuntime530310 {
 		CreateAt: func(object, owner *server.Object, point types.Pointf) {
 			sp.s.CreateObjectAt(object, owner, point)
 		},
-		SendPointFX: world.Nox_xxx_netSendPointFx_522FF0,
+		SendPointFX: world.SendPointFX_522FF0,
 		CastSound: func(id spell.ID) sound.ID {
 			return world.Spells.DefByInd(id).GetCastSound()
 		},
@@ -298,7 +298,7 @@ func (sp *spellsDuration) swapRuntime530CA0() server.SpellSwapRuntime530CA0 {
 		InformNoLOS: func(caster *server.Object) {
 			world.NetPriMsgToPlayer(caster, "ExecDur.c:NeedClearLOSForSwap", 0)
 		},
-		SendPointFX: world.Nox_xxx_netSendPointFx_522FF0,
+		SendPointFX: world.SendPointFX_522FF0,
 		CastSound: func(id spell.ID) sound.ID {
 			return world.Spells.DefByInd(id).GetCastSound()
 		},
@@ -338,7 +338,7 @@ func (sp *spellsDuration) teleportToTargetRuntime530A30() server.SpellTeleportTo
 		CreateAt: func(object, owner *server.Object, point types.Pointf) {
 			sp.s.CreateObjectAt(object, owner, point)
 		},
-		SendPointFX: world.Nox_xxx_netSendPointFx_522FF0,
+		SendPointFX: world.SendPointFX_522FF0,
 		CastSound: func(id spell.ID) sound.ID {
 			return world.Spells.DefByInd(id).GetCastSound()
 		},
@@ -365,7 +365,7 @@ func (sp *spellsDuration) teleportPopRuntime530820() server.SpellTeleportPopRunt
 			sp.s.CreateObjectAt(object, owner, point)
 		},
 		Wake:        sp.s.SpellTeleportCreateWake530560,
-		SendPointFX: world.Nox_xxx_netSendPointFx_522FF0,
+		SendPointFX: world.SendPointFX_522FF0,
 		CastSound: func(id spell.ID) sound.ID {
 			return world.Spells.DefByInd(id).GetCastSound()
 		},
@@ -392,7 +392,7 @@ func (sp *spellsDuration) teleportToMarkRuntime5305D0() server.SpellTeleportToMa
 			sp.s.CreateObjectAt(object, owner, point)
 		},
 		Wake:        sp.s.SpellTeleportCreateWake530560,
-		SendPointFX: world.Nox_xxx_netSendPointFx_522FF0,
+		SendPointFX: world.SendPointFX_522FF0,
 		OnSound: func(id spell.ID) sound.ID {
 			return world.Spells.DefByInd(id).GetOnSound()
 		},
@@ -420,7 +420,7 @@ func (sp *spellsDuration) turnUndeadRuntime531310() server.SpellTurnUndeadRuntim
 			sp.s.CreateObjectAt(object, owner, point)
 		},
 		SendPointFX: func(effect netmsg.Op, point types.Pointf) {
-			world.Nox_xxx_netSendPointFx_522FF0(effect, point)
+			world.SendPointFX_522FF0(effect, point)
 		},
 		FirstObject:   world.Objs.First,
 		TypeInd:       world.Types.IndByID,
@@ -541,7 +541,7 @@ func (sp *spellsDuration) manaBombRuntime530F90() server.SpellManaBombRuntime530
 			sp.s.MapDamageUnitsAroundNative4E25B0(&pos, outer, inner, int32(damage), object.DamageType(15), caster, nil)
 		},
 		Earthquake: world.Nox_xxx_earthquakeSend_4D9110,
-		PointFX:    world.Nox_xxx_netSendPointFx_522FF0,
+		PointFX:    world.SendPointFX_522FF0,
 		Audio: func(caster *server.Object) {
 			sp.s.Audio.EventObj(sound.ID(81), caster, 0, 0)
 		},
@@ -577,7 +577,7 @@ func (sp *spellsDuration) chainLightningRuntime52F820() server.SpellChainLightni
 		StartRay:        world.NetStartDurationRaySpell,
 		StopRay:         world.NetStopRaySpell,
 		PointFX: func(code uint8, pos types.Pointf) {
-			world.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(code), pos)
+			world.SendPointFX_522FF0(netmsg.Op(code), pos)
 		},
 		Damage: func(target, caster *server.Object, amount int32) {
 			target.CallDamage(caster, nil, int(amount), object.DamageAirborneElectric)
@@ -646,7 +646,7 @@ func (sp *spellsDuration) energyBoltRuntime52E820() server.SpellEnergyBoltRuntim
 		StartRay: world.NetStartDurationRaySpell,
 		StopRay:  world.NetStopRaySpell,
 		PointFX: func(code uint8, pos types.Pointf) {
-			world.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(code), pos)
+			world.SendPointFX_522FF0(netmsg.Op(code), pos)
 		},
 		Damage: func(target, caster *server.Object, amount int32) {
 			target.CallDamage(caster, nil, int(amount), object.DamageAirborneElectric)

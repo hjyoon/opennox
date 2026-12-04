@@ -82,7 +82,7 @@ func teleportCollideServerDeps4EACA0(
 ) teleportCollideNativeDeps4EACA0 {
 	return teleportCollideNativeDeps4EACA0{
 		pointFX: func(id uint32, pos *types.Pointf) {
-			s.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(id), *pos)
+			s.SendPointFX_522FF0(netmsg.Op(id), *pos)
 		},
 		audio: func(id uint32, obj *Object) {
 			s.Audio.EventObj(sound.ID(id), obj, 0, 0)

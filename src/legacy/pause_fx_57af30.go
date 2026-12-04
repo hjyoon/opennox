@@ -145,7 +145,7 @@ func pauseFXNativeRuntime57AF30() pauseFXRuntime57AF30 {
 			GetServer().S().Objs.FreeObject(effect)
 		},
 		pointFX: func(op netmsg.Op, pos types.Pointf) {
-			GetServer().S().Nox_xxx_netSendPointFx_522FF0(op, pos)
+			GetServer().S().SendPointFX_522FF0(op, pos)
 		},
 		audio: func(id sound.ID, unit *server.Object, kind int, code uint32) {
 			GetServer().S().Audio.EventObj(id, unit, kind, code)

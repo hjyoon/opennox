@@ -143,7 +143,7 @@ func TestMonsterSpawnScreenOriginalNative50D960(t *testing.T) {
 			players := make([]*Object, len(c.Players))
 			playerIndices := make(map[*Object]int)
 			for i, p := range c.Players {
-				info := &Player{PlayerInd: uint8(i), QuestParticipation: 1, Field10: 300, Field12: 200}
+				info := &Player{PlayerInd: uint8(i), QuestParticipation: 1, ViewportHalfWidth: 300, ViewportHalfHeight: 200}
 				if p.Index != nil {
 					info.PlayerInd = *p.Index
 				}
@@ -151,10 +151,10 @@ func TestMonsterSpawnScreenOriginalNative50D960(t *testing.T) {
 					info.QuestParticipation = *p.Active
 				}
 				if p.Width != nil {
-					info.Field10 = *p.Width
+					info.ViewportHalfWidth = *p.Width
 				}
 				if p.Height != nil {
-					info.Field12 = *p.Height
+					info.ViewportHalfHeight = *p.Height
 				}
 				update := &PlayerUpdateData{Player: info}
 				if p.QuestExit {

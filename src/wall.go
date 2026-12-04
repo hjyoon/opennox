@@ -397,7 +397,7 @@ func (s *Server) destroyBreakableWall_534DA0(gridPosition image.Point) int {
 	breakSoundName := s.Walls.DefByInd(int(wl.TileIndex)).BreakSound()
 	breakSound := sound.ByName(breakSoundName)
 	s.Audio.EventPos(breakSound, pos, 0, 0)
-	s.Nox_xxx_netSendPointFx_522FF0(netmsg.MSG_FX_SMOKE_BLAST, pos)
+	s.SendPointFX_522FF0(netmsg.MSG_FX_SMOKE_BLAST, pos)
 	if !noxflags.HasGame(noxflags.GameModeQuest) {
 		if bricks := s.Walls.DefByInd(int(wl.TileIndex)).BrickCount; bricks != 0 {
 			brick := byte(s.Rand.Logic.IntClamp(0, int(bricks)-1))

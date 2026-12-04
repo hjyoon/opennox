@@ -142,7 +142,7 @@ func defaultDamageWorldRuntime4E0B30(s *server.Server) server.DefaultDamageWorld
 			unitAdjustHPCall4EE460(unit, delta)
 		},
 		VampirismFX: func(id int, source, target image.Point, amount uint16) {
-			s.Nox_xxx_netSendVampFx_523270(netmsg.Op(id), source, target, int(amount))
+			s.SendVampirismFX_523270(netmsg.Op(id), source, target, int(amount))
 		},
 		ShieldReduce: func(target *server.Object, damage *int32, typ object.DamageType, source *server.Object) {
 			spellShieldReduceDamageNative52F710(s, target, damage, typ, source)
@@ -273,7 +273,7 @@ func playerDamageRuntime4E17B0(s *server.Server) server.PlayerDamageRuntime4E17B
 		SetOwner:          s.ObjSetOwner,
 		ChangeOwner:       Nox_xxx_changeOwner_52BE40,
 		PointFX: func(id int, pos types.Pointf) {
-			s.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(id), pos)
+			s.SendPointFX_522FF0(netmsg.Op(id), pos)
 		},
 		BlockDamagePercent: func() float64 {
 			return s.Balance.Float("ItemDamageFromBlockPercentage")
@@ -294,7 +294,7 @@ func playerDamageRuntime4E17B0(s *server.Server) server.PlayerDamageRuntime4E17B
 			unitAdjustHPCall4EE460(unit, delta)
 		},
 		VampirismFX: func(id int, source, target image.Point, amount uint16) {
-			s.Nox_xxx_netSendVampFx_523270(netmsg.Op(id), source, target, int(amount))
+			s.SendVampirismFX_523270(netmsg.Op(id), source, target, int(amount))
 		},
 		PlayerDamageSound: func(target, source *server.Object) {
 			Nox_xxx_soundPlayerDamageSound_5328B0(target, source)

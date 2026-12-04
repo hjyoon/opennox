@@ -75,7 +75,7 @@ func (c *Client) applyPendingGameVideoMode() error {
 		c.Inp.ChangeMousePos(mouse, true)
 		if noxflags.HasGame(noxflags.GameHost) {
 			if player := c.srv.Players.ByInd(server.HostPlayerIndex); player != nil {
-				player.Field10, player.Field12 = uint16(size.X/2), uint16(size.Y/2)
+				player.ViewportHalfWidth, player.ViewportHalfHeight = uint16(size.X/2), uint16(size.Y/2)
 			}
 		}
 	}

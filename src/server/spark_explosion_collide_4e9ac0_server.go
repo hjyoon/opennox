@@ -142,7 +142,7 @@ func (s *Server) SparkExplosionCollide4E9AC0(
 			)
 		},
 		mapDamageUnits: runtime.MapDamageUnits,
-		sparkFX:        s.Nox_xxx_netSparkExplosionFx_5231B0,
+		sparkFX:        s.SendSparkExplosionFX_5231B0,
 		scorch:         runtime.Scorch,
 		delayedDelete:  runtime.DelayedDelete,
 	})

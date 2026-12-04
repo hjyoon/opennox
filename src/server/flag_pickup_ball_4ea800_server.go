@@ -243,7 +243,7 @@ func flagPickupBallServerDeps4EA800(
 		},
 		informScore: runtime.InformScore,
 		pointFX: func(code uint32, pos types.Pointf) {
-			s.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(code), pos)
+			s.SendPointFX_522FF0(netmsg.Op(code), pos)
 		},
 		setGameFlags:   runtime.SetGameFlags,
 		flagBallWinner: runtime.FlagBallWinner,

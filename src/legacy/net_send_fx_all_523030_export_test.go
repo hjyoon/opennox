@@ -58,8 +58,8 @@ func TestNetSendFxAllCliEntry523030KeepsNativePlayerPointers(t *testing.T) {
 			UpdateData: unsafe.Pointer(update),
 		}
 		pl.PlayerUnit = unit
-		pl.Field10 = 25
-		pl.Field12 = 20
+		pl.ViewportHalfWidth = 25
+		pl.ViewportHalfHeight = 20
 		return playerFixture{player: pl, unit: unit, update: update}
 	}
 

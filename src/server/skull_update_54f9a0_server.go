@@ -166,7 +166,7 @@ func (s *Server) SkullUpdate54F9A0(source *Object, runtime SkullUpdateRuntime54F
 		floatToInt: playerCollideRound4E8460,
 		arrowTrapFX: func(position types.Pointf, variant byte) {
 			packet := skullArrowTrapFXPacket5238A0(position, variant)
-			s.Nox_xxx_netSendFxAllCli_523030(position, packet[:])
+			s.QueuePointFXForVisiblePlayers_523030(position, packet[:])
 		},
 		audioEvent: func(id sound.ID, object *Object) {
 			s.Audio.EventObj(id, object, 0, 0)

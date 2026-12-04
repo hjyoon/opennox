@@ -81,7 +81,7 @@ func monsterSpawnLimit50D960(value float64) int32 {
 
 func monsterSpawnPlayerRect50DE80(player *Player, unit *Object) types.Rectf {
 	x, y := float64(unit.PosVec.X), float64(unit.PosVec.Y)
-	w, h := float64(player.Field10), float64(player.Field12)
+	w, h := float64(player.ViewportHalfWidth), float64(player.ViewportHalfHeight)
 	add := monsterMoveToRunAddChop53_544434
 	return types.Rectf{
 		Min: types.Ptf(monsterSpawnFloat32Chop50D960(add(add(x, -w), -100)), monsterSpawnFloat32Chop50D960(add(add(y, -h), -100))),

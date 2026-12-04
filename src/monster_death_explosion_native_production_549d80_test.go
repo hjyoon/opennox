@@ -196,7 +196,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 	if live {
 		receiver.PosVec = types.Ptf(410, 415)
 	}
-	pl.PlayerUnit, pl.Field10, pl.Field12 = receiver, 100, 100
+	pl.PlayerUnit, pl.ViewportHalfWidth, pl.ViewportHalfHeight = receiver, 100, 100
 	var expectedForce types.Pointf
 	var expectedDamage int32
 	var visitDelta [2]uint32
@@ -226,7 +226,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 	}
 	for _, pos := range []types.Pointf{unit.PosVec, newPos} {
 		control := []byte{0x99, 0x5a}
-		s.Nox_xxx_netSendFxAllCli_523030(pos, control)
+		s.QueuePointFXForVisiblePlayers_523030(pos, control)
 		if got := s.NetList.CopyPacketsA(ntype.PlayerInd(pl.PlayerInd), netlist.Kind1); !bytes.Equal(got, control) {
 			t.Fatal("independent unchanged-viewport admission of old/new live points", pos, got)
 		}

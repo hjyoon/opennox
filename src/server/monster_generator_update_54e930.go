@@ -222,8 +222,8 @@ func monsterGeneratorPick54EBA0(
 		if update.Field92&2 == 0 {
 			return false
 		}
-		viewportRadius := math.Sqrt(float64(player.Field12)*float64(player.Field12) +
-			float64(player.Field10)*float64(player.Field10))
+		viewportRadius := math.Sqrt(float64(player.ViewportHalfHeight)*float64(player.ViewportHalfHeight) +
+			float64(player.ViewportHalfWidth)*float64(player.ViewportHalfWidth))
 		if distance <= float64(float32(viewportRadius)) &&
 			deps.trace(generator.PosVec, unit.PosVec, MapTraceFlags(69)) {
 			if count < len(candidates) {

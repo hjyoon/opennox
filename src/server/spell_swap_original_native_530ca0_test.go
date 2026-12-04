@@ -86,7 +86,7 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 		players[i], pb[i] = tagOriginalAllocate530160[Player](t, &blocks)
 		*objects[i] = Object{ObjClass: object.Class(input.Classes[i]), ObjSubClass: object.SubClass(input.Subclasses[i]), ObjFlags: object.Flags(input.Flags[i]), Buffs: input.Buffs[i], PosVec: types.Ptf(math.Float32frombits(input.Positions[i][0]), math.Float32frombits(input.Positions[i][1])), UpdateData: unsafe.Pointer(updates[i])}
 		updates[i].Player = players[i]
-		players[i].Field10, players[i].Field12 = input.Dimensions[i][0], input.Dimensions[i][1]
+		players[i].ViewportHalfWidth, players[i].ViewportHalfHeight = input.Dimensions[i][0], input.Dimensions[i][1]
 		if input.Kind == "update" {
 			ob[i].allow(unsafe.Pointer(&objects[i].PosVec), unsafe.Sizeof(objects[i].PosVec))
 		}
@@ -117,8 +117,8 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 	case "player-caster":
 		ub[1].allow(unsafe.Pointer(&updates[1].Player), unsafe.Sizeof(updates[1].Player))
 	case "dimensions":
-		pb[1].allow(unsafe.Pointer(&players[1].Field10), unsafe.Sizeof(players[1].Field10))
-		pb[1].allow(unsafe.Pointer(&players[1].Field12), unsafe.Sizeof(players[1].Field12))
+		pb[1].allow(unsafe.Pointer(&players[1].ViewportHalfWidth), unsafe.Sizeof(players[1].ViewportHalfWidth))
+		pb[1].allow(unsafe.Pointer(&players[1].ViewportHalfHeight), unsafe.Sizeof(players[1].ViewportHalfHeight))
 	case "", "frame", "position-target", "position-caster":
 	default:
 		t.Fatal("unknown mutation", input.Mutation)
@@ -163,7 +163,7 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 		for i, o := range objects {
 			positions[i], classes[i], subclasses[i], flags[i], buffs[i] = words(o.PosVec), uint32(o.ObjClass), uint32(o.ObjSubClass), uint32(o.ObjFlags), o.Buffs
 			objectUpdates[i], updatePlayers[i] = updateIndex(o.UpdateData), playerIndex(updates[i].Player)
-			dimensions[i] = [2]uint16{players[i].Field10, players[i].Field12}
+			dimensions[i] = [2]uint16{players[i].ViewportHalfWidth, players[i].ViewportHalfHeight}
 		}
 		return map[string]any{"source": index(record.Obj12), "caster": index(record.Caster16), "target": index(record.Target48), "spell": record.Spell, "level": record.Level, "flag": record.Flag20, "flags88": record.Flags88, "timer": record.Frame68, "frame": frame, "positions": positions, "classes": classes, "subclasses": subclasses, "flags": flags, "buffs": buffs, "object_updates": objectUpdates, "update_players": updatePlayers, "dimensions": dimensions}
 	}
@@ -201,7 +201,7 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 		case "player-caster":
 			updates[1].Player = players[0]
 		case "dimensions":
-			players[1].Field10, players[1].Field12 = 65535, 1
+			players[1].ViewportHalfWidth, players[1].ViewportHalfHeight = 65535, 1
 		default:
 			t.Fatal("unknown mutation")
 		}

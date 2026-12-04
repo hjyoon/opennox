@@ -71,7 +71,7 @@ var unitBanishCall5017F0 = func(unit *server.Object) {
 	srv := GetServer()
 	srv.S().BanishUnit5017F0(unit, server.UnitBanishRuntime5017F0{
 		DelayedDelete: srv.DelayedDelete,
-		SendPointFX:   srv.S().Nox_xxx_netSendPointFx_522FF0,
+		SendPointFX:   srv.S().SendPointFX_522FF0,
 	})
 }
 

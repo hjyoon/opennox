@@ -219,7 +219,7 @@ func Sub_4EC720() {
 		FPS:   gameFPSHook,
 		Frame: gameFrameHook,
 		PointFX: func(code uint32, pos types.Pointf) {
-			srv.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(code), pos)
+			srv.SendPointFX_522FF0(netmsg.Op(code), pos)
 		},
 		AudioAtPosition: func(code uint32, pos types.Pointf) {
 			srv.Audio.EventPos(sound.ID(code), pos, 0, 0)

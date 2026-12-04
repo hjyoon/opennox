@@ -36,7 +36,7 @@ func nox_xxx_netSendFxAllCliNative_523030(pos *C.float2, data unsafe.Pointer, si
 	if size != 0 {
 		packet = unsafe.Slice((*byte)(data), int(size))
 	}
-	GetServer().S().Nox_xxx_netSendFxAllCli_523030(
+	GetServer().S().QueuePointFXForVisiblePlayers_523030(
 		types.Ptf(float32(pos.field_0), float32(pos.field_4)), packet,
 	)
 	return 0

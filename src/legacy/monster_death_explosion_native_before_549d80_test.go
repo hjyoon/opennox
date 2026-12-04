@@ -42,7 +42,7 @@ func monsterDeathNativeBeforeFixture549D80(t *testing.T) (*server.Server, *serve
 	receiver, freeReceiver := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeReceiver)
 	*receiver = server.Object{ObjClass: object.ClassPlayer, PosVec: unit.PosVec, UpdateData: unsafe.Pointer(pu)}
-	pl.PlayerUnit, pl.Field10, pl.Field12 = receiver, 100, 100
+	pl.PlayerUnit, pl.ViewportHalfWidth, pl.ViewportHalfHeight = receiver, 100, 100
 	if got := monsterDeathOriginalControls549D80(unit); got != [3]uintptr{uintptr(unsafe.Pointer(unit)), uintptr(unsafe.Pointer(&unit.PosVec.X)), uintptr(unsafe.Pointer(&unit.PosVec.Y))} {
 		t.Fatal("typed C full native unit/point identity", got)
 	}

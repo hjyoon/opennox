@@ -78,8 +78,8 @@ func TestPointEffectOriginal5143F0Native(t *testing.T) {
 	pl := &s.Players.list[index]
 	pl.Active = 1
 	pl.PlayerInd = byte(index)
-	pl.Field10 = 4096
-	pl.Field12 = 4096
+	pl.ViewportHalfWidth = 4096
+	pl.ViewportHalfHeight = 4096
 	update := &PlayerUpdateData{Player: pl}
 	unit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	pl.PlayerUnit = unit

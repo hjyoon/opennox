@@ -25,7 +25,7 @@ func TestPeriodicRemoteUpdateUsesNativeHeightReporter(t *testing.T) {
 	}
 	var body *ast.BlockStmt
 	for _, decl := range file.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "nox_xxx_netUpdate_518EE0" {
+		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "queuePlayerWorldUpdates_518EE0" {
 			body = fn.Body
 		}
 	}

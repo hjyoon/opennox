@@ -224,7 +224,7 @@ func SentryGlobePacketRaw511250(index int32, source *Object, send func(int32, in
 
 func SentryGlobeSendRaw511100(index int32, h SentryGlobeRawRuntime510E60) {
 	player := h.Player(index)
-	width, height := float64(player.Field10), float64(player.Field12)
+	width, height := float64(player.ViewportHalfWidth), float64(player.ViewportHalfHeight)
 	head := h.List.Head()
 	view := types.Rectf{
 		Min: types.Ptf(experienceSpill32TowardZero(objectForceSub53_52DF80(float64(player.ViewCenterPos.X), width)), experienceSpill32TowardZero(objectForceSub53_52DF80(float64(player.ViewCenterPos.Y), height))),

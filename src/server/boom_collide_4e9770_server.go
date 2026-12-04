@@ -200,7 +200,7 @@ func (s *Server) BoomCollide4E9770(
 			return 0
 		},
 		pointFX: func(id uint32, pos types.Pointf) {
-			s.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(id), pos)
+			s.SendPointFX_522FF0(netmsg.Op(id), pos)
 		},
 		inversion: func(target, source *Object) int32 {
 			return spellProjectileInversionNative4FA4F0(target, source, runtime.InversionEffect)

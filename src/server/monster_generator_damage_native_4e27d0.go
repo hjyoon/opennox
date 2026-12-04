@@ -28,7 +28,7 @@ func (s *Server) SendMonsterGeneratorDamagePointFX4E27D0(op, subtype byte, point
 	packet[0], packet[1] = op, subtype
 	binary.LittleEndian.PutUint16(packet[2:4], uint16(netFXTruncateSignedDWORD419A70(point.X)))
 	binary.LittleEndian.PutUint16(packet[4:6], uint16(netFXTruncateSignedDWORD419A70(point.Y)))
-	s.Nox_xxx_netSendFxAllCli_523030(*point, packet[:])
+	s.QueuePointFXForVisiblePlayers_523030(*point, packet[:])
 }
 
 func monsterGeneratorNativeNormalize509F20(point *types.Pointf) {

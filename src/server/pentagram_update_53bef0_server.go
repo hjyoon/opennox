@@ -123,7 +123,7 @@ func pentagramUpdateServerDeps53BEF0(
 			})
 		},
 		pointFX: func(id uint32, position *types.Pointf) {
-			s.Nox_xxx_netSendPointFx_522FF0(netmsg.Op(id), *position)
+			s.SendPointFX_522FF0(netmsg.Op(id), *position)
 		},
 		audio: func(id uint32, obj *Object) {
 			s.Audio.EventObj(sound.ID(id), obj, 0, 0)

@@ -36,7 +36,7 @@ func questWarpGateRuntime4D71F0() server.QuestWarpGateRuntime4D71F0 {
 		Audio: func(id sound.ID, obj *server.Object, kind int, code uint32) {
 			s.Audio.EventObj(id, obj, kind, code)
 		},
-		PointFX:      s.Nox_xxx_netSendPointFx_522FF0,
+		PointFX:      s.SendPointFX_522FF0,
 		ObjectSetOff: objectSetOffRuntime4E7600,
 		MaybeWarp: func() int32 {
 			return s.QuestMaybeWarp4E8F60(server.QuestMaybeWarpRuntime4E8F60{

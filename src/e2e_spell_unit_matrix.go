@@ -405,7 +405,7 @@ func (f *e2eSpellUnitMatrixFixture) completeDeathRay() bool {
 		if !p.reported {
 			p.reported = true
 			pl := f.host.ControllingPlayer()
-			e2eLog.Printf("SPELL MATRIX DEATH RAY CLIENT DIAGNOSTIC: cast-frame=%d server=%d client=%d type=%d cast-audio=%d camera-extent=%d/%d list4=%p", p.frame, noxServer.Frame(), noxClient.srv.Frame(), typ, p.castAudio, pl.Field10, pl.Field12, noxClient.Objs.List4)
+			e2eLog.Printf("SPELL MATRIX DEATH RAY CLIENT DIAGNOSTIC: cast-frame=%d server=%d client=%d type=%d cast-audio=%d camera-extent=%d/%d list4=%p", p.frame, noxServer.Frame(), noxClient.srv.Frame(), typ, p.castAudio, pl.ViewportHalfWidth, pl.ViewportHalfHeight, noxClient.Objs.List4)
 		}
 		for dr := noxClient.Objs.List4; dr != nil; dr = dr.Field_98 {
 			effect := dr.UnionEffect()

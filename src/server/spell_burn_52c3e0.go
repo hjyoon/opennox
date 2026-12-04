@@ -106,7 +106,7 @@ func (s *Server) CastBurn52C3E0(id int32, _ *Object, _ *Object, caster *Object, 
 		createAt:   runtime.CreateAt,
 		balance:    s.Balance.Float,
 		setDecay:   func(obj *Object, delay uint32) { s.DecaySetTime511660(obj, delay) },
-		spark:      s.Nox_xxx_netSparkExplosionFx_5231B0,
+		spark:      s.SendSparkExplosionFX_5231B0,
 		castSound:  func(id int32) sound.ID { return s.Spells.DefByInd(spell.ID(id)).GetCastSound() },
 		audio:      s.Audio.EventPos,
 		inform: func(index uint8, code byte, value int32) {

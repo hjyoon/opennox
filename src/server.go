@@ -495,7 +495,7 @@ func (s *Server) updateRemotePlayers() error {
 				mainloopStop()
 				return fmt.Errorf("player unit deleted (%s)", pl.Name())
 			}
-			s.nox_xxx_netUpdate_518EE0(pl.PlayerUnit)
+			s.queuePlayerWorldUpdates_518EE0(pl.PlayerUnit)
 		}
 		if pl.PlayerUnit == s.Players.HostUnit() {
 			legacy.Nox_xxx_netImportant_4E5770(byte(pl.Index()), 1)
@@ -517,93 +517,93 @@ func (s *Server) nox_xxx_secretWallCheckUnits_517F00(rect types.Rectf, fnc func(
 	}
 }
 
-func (s *Server) nox_xxx_netUpdate_518EE0(u *server.Object) {
-	ud := u.UpdateDataPlayer()
-	pl := ud.Player
-	pind := pl.PlayerIndex()
-	s.NetList.InitByInd(pind)
-	if pind != server.HostPlayerIndex && ((s.Frame()+uint32(pind))%s.SecToFrames(15)) == 0 {
-		s.netReportUnitHeightNative4D9020(pind, u)
+func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
+	updateData := recipientUnit.UpdateDataPlayer()
+	player := updateData.Player
+	recipient := player.PlayerIndex()
+	s.NetList.InitByInd(recipient)
+	if recipient != server.HostPlayerIndex && ((s.Frame()+uint32(recipient))%s.SecToFrames(15)) == 0 {
+		s.netReportUnitHeightNative4D9020(recipient, recipientUnit)
 	}
 	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameFlag4) {
-		if pl.StatusFlags&0x40 != 0 {
-			buf, err := netmsg.Append(nil, &noxnet.MsgFullTimestamp{
+		if player.StatusFlags&0x40 != 0 {
+			timestampPacket, err := netmsg.Append(nil, &noxnet.MsgFullTimestamp{
 				T: noxnet.Timestamp(s.Frame()),
 			})
 			if err != nil {
 				panic(err)
 			}
-			nox_netlist_addToMsgListSrv(pind, buf)
-			legacy.Nox_xxx_playerUnsetStatus_417530(pl, 64)
+			nox_netlist_addToMsgListSrv(recipient, timestampPacket)
+			legacy.Nox_xxx_playerUnsetStatus_417530(player, 64)
 		} else {
-			buf, err := netmsg.Append(nil, &noxnet.MsgTimestamp{
+			timestampPacket, err := netmsg.Append(nil, &noxnet.MsgTimestamp{
 				T: uint16(s.Frame()),
 			})
 			if err != nil {
 				panic(err)
 			}
-			nox_netlist_addToMsgListSrv(pind, buf)
+			nox_netlist_addToMsgListSrv(recipient, timestampPacket)
 		}
 	}
-	if legacy.InternetGameFlag_85B7B0() == 0 || u == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameFlag4) || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 {
-		if pl.StatusFlags&3 != 0 || noxflags.HasEngine(noxflags.EngineReplayRead) {
-			if !s.nox_xxx_netPlayerObjSendCamera_519330(u) {
+	if legacy.InternetGameFlag_85B7B0() == 0 || recipientUnit == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameFlag4) || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 {
+		if player.StatusFlags&3 != 0 || noxflags.HasEngine(noxflags.EngineReplayRead) {
+			if !s.nox_xxx_netPlayerObjSendCamera_519330(recipientUnit) {
 				return
 			}
 			if noxflags.HasEngine(noxflags.EngineReplayRead) {
-				s.netPlayerObjectSendNative518C30(u, u, true)
+				s.netPlayerObjectSendNative518C30(recipientUnit, recipientUnit, true)
 			}
 		} else {
-			if !s.netPlayerObjectSendNative518C30(u, u, true) {
+			if !s.netPlayerObjectSendNative518C30(recipientUnit, recipientUnit, true) {
 				return
 			}
 		}
-		dp := types.Ptf(float32(pl.Field10), float32(pl.Field12)).Add(types.Ptf(100, 100))
-		p1 := pl.ViewCenter().Sub(dp)
-		p2 := pl.ViewCenter().Add(dp)
-		rect := types.RectFromPointsf(p1, p2)
-		s.Map.EachObjAndMissileInRect(rect, func(it *server.Object) bool {
-			s.nox_xxx_unitAroundPlayerFn_5193B0(it, u)
+		viewExtents := types.Ptf(float32(player.ViewportHalfWidth), float32(player.ViewportHalfHeight)).Add(types.Ptf(100, 100))
+		viewMin := player.ViewCenter().Sub(viewExtents)
+		viewMax := player.ViewCenter().Add(viewExtents)
+		viewBounds := types.RectFromPointsf(viewMin, viewMax)
+		s.Map.EachObjAndMissileInRect(viewBounds, func(candidate *server.Object) bool {
+			s.nox_xxx_unitAroundPlayerFn_5193B0(candidate, recipientUnit)
 			return true
 		})
 
-		dp = types.Ptf(float32(pl.Field10), float32(pl.Field12)).Add(types.Ptf(128, 128))
-		p1 = pl.ViewCenter().Sub(dp)
-		p2 = pl.ViewCenter().Add(dp)
-		rect = types.RectFromPointsf(p1, p2)
-		s.nox_xxx_secretWallCheckUnits_517F00(rect, func(it *server.SecretWall) {
-			s.sub_519660(it, u)
+		viewExtents = types.Ptf(float32(player.ViewportHalfWidth), float32(player.ViewportHalfHeight)).Add(types.Ptf(128, 128))
+		viewMin = player.ViewCenter().Sub(viewExtents)
+		viewMax = player.ViewCenter().Add(viewExtents)
+		viewBounds = types.RectFromPointsf(viewMin, viewMax)
+		s.nox_xxx_secretWallCheckUnits_517F00(viewBounds, func(candidate *server.SecretWall) {
+			s.sub_519660(candidate, recipientUnit)
 		})
-		if s.netTrackedObjectRefreshDueNative519710(ud) {
-			s.sub_519760(u, rect)
+		if s.netTrackedObjectRefreshDueNative519710(updateData) {
+			s.sub_519760(recipientUnit, viewBounds)
 		}
 		if s.Frame()&8 != 0 {
-			plBit := uint32(1 << pl.Index())
-			for it := s.Objs.First(); it != nil; it = it.Next() {
-				if !it.Class().HasAny(object.ClassClientPersist|object.ClassImmobile) && !playerMapTracksObjectNative519410(pl, it) && (float64(it.CollideP1.X) > float64(rect.Max.X) || float64(it.CollideP2.X) < float64(rect.Min.X) || float64(it.CollideP1.Y) > float64(rect.Max.Y) || float64(it.CollideP2.Y) < float64(rect.Min.Y)) {
-					if it.KnownPlayerMask&plBit != 0 {
-						s.Nox_xxx_netObjectOutOfSight_528A60(pl.Index(), it)
-						it.PendingSyncMask |= plBit
-						it.KnownPlayerMask &^= plBit
+			recipientBit := uint32(1 << player.Index())
+			for candidate := s.Objs.First(); candidate != nil; candidate = candidate.Next() {
+				if !candidate.Class().HasAny(object.ClassClientPersist|object.ClassImmobile) && !playerMapTracksObjectNative519410(player, candidate) && (float64(candidate.CollideP1.X) > float64(viewBounds.Max.X) || float64(candidate.CollideP2.X) < float64(viewBounds.Min.X) || float64(candidate.CollideP1.Y) > float64(viewBounds.Max.Y) || float64(candidate.CollideP2.Y) < float64(viewBounds.Min.Y)) {
+					if candidate.KnownPlayerMask&recipientBit != 0 {
+						s.Nox_xxx_netObjectOutOfSight_528A60(player.Index(), candidate)
+						candidate.PendingSyncMask |= recipientBit
+						candidate.KnownPlayerMask &^= recipientBit
 					}
 				}
 			}
-			for it := s.Objs.MissileList; it != nil; it = it.Next() {
-				if !it.Class().HasAny(object.ClassClientPersist|object.ClassImmobile) && !playerMapTracksObjectNative519410(pl, it) && (float64(it.CollideP1.X) > float64(rect.Max.X) || float64(it.CollideP2.X) < float64(rect.Min.X) || float64(it.CollideP1.Y) > float64(rect.Max.Y) || float64(it.CollideP2.Y) < float64(rect.Min.Y)) {
-					if it.KnownPlayerMask&plBit != 0 {
-						s.Nox_xxx_netObjectOutOfSight_528A60(pl.Index(), it)
-						it.PendingSyncMask |= plBit
-						it.KnownPlayerMask &^= plBit
+			for candidate := s.Objs.MissileList; candidate != nil; candidate = candidate.Next() {
+				if !candidate.Class().HasAny(object.ClassClientPersist|object.ClassImmobile) && !playerMapTracksObjectNative519410(player, candidate) && (float64(candidate.CollideP1.X) > float64(viewBounds.Max.X) || float64(candidate.CollideP2.X) < float64(viewBounds.Min.X) || float64(candidate.CollideP1.Y) > float64(viewBounds.Max.Y) || float64(candidate.CollideP2.Y) < float64(viewBounds.Min.Y)) {
+					if candidate.KnownPlayerMask&recipientBit != 0 {
+						s.Nox_xxx_netObjectOutOfSight_528A60(player.Index(), candidate)
+						candidate.PendingSyncMask |= recipientBit
+						candidate.KnownPlayerMask &^= recipientBit
 					}
 				}
 			}
 		}
 	}
 	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameFlag4) {
-		s.spells.walls.replicateMagicWallsToPlayer_4FF7B0(pl)
-		legacy.SendSentryGlobesToPlayer_511100(pl.Index())
+		s.spells.walls.replicateMagicWallsToPlayer_4FF7B0(player)
+		legacy.SendSentryGlobesToPlayer_511100(player.Index())
 	}
-	s.netUpdateRemotePlayerNative501CA0(u)
+	s.netUpdateRemotePlayerNative501CA0(recipientUnit)
 }
 
 func (s *Server) sub_519760(u *server.Object, rect types.Rectf) {

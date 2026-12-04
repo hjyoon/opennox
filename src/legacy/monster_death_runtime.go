@@ -195,8 +195,8 @@ func monsterActionDeadRuntime544D80() server.MonsterActionDeadRuntime544D80 {
 				DamageUnits: func(position types.Pointf, outer, inner float32, damage int, damageType object.DamageType, source *server.Object) {
 					srv.Nox_xxx_mapDamageUnitsAround(position, outer, inner, damage, damageType, source, nil, GetDoDamageWalls())
 				},
-				SparkExplosion: s.Nox_xxx_netSparkExplosionFx_5231B0,
-				PointFX:        s.Nox_xxx_netSendPointFx_522FF0,
+				SparkExplosion: s.SendSparkExplosionFX_5231B0,
+				PointFX:        s.SendPointFX_522FF0,
 				Audio: func(id sound.ID, obj *server.Object) {
 					s.Audio.EventObj(id, obj, 0, 0)
 				},
@@ -247,7 +247,7 @@ func monsterActionDeadRuntime544D80() server.MonsterActionDeadRuntime544D80 {
 			return float32(s.Balance.FloatInd("ZombieDeadDuration", index))
 		},
 		RandomInt:        s.Rand.Logic.IntClamp,
-		SparkExplosion:   s.Nox_xxx_netSparkExplosionFx_5231B0,
+		SparkExplosion:   s.SendSparkExplosionFX_5231B0,
 		ZombieBurnDelete: zombieBurnDeleteNative544CE0,
 		RaiseZombie: func(unit *server.Object) {
 			monsterRaiseZombieNative534AB0(unit)

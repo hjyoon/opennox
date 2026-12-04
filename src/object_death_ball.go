@@ -31,7 +31,7 @@ func nox_xxx_updateDeathBall_53D080(obj *server.Object) {
 			}
 			found = true
 			if !it.Flags().Has(object.FlagDestroyed) {
-				s.Nox_xxx_netSendFxGreenBolt_523790(obj.PosVec.Point(), it.PosVec.Point(), 10)
+				s.SendGreenBoltFX_523790(obj.PosVec.Point(), it.PosVec.Point(), 10)
 				legacy.Nox_xxx_sMakeScorch_537AF0(it.PosVec, 1)
 				asObjectS(it).Delete()
 			}

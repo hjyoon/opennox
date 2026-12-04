@@ -102,7 +102,7 @@ func TestMonsterCastNativeDefaultComposition(t *testing.T) {
 		t.Fatal("actual AUD loader")
 	}
 	aud.Free()
-	if sound.SoundFireballCast != 41 || s.Audio.Field12(sound.SoundFireballCast) != 1 {
+	if sound.SoundFireballCast != 41 || s.Audio.SampleReferenceCount_501940(sound.SoundFireballCast) != 1 {
 		t.Fatal("original sound41 and actual audio descriptor")
 	}
 	var rows []monsterCastCase

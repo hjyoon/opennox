@@ -104,7 +104,7 @@ func TestModifierFireEffectQwordOriginal4E0550(t *testing.T) {
 			s.Players.list = []Player{*player}
 			s.Audio.Init(s)
 			t.Cleanup(s.Audio.Free)
-			s.Audio.bySound[sound.SoundWeaponEffectFire].Field12 = 1
+			s.Audio.bySound[sound.SoundWeaponEffectFire].SampleReferenceCount = 1
 			s.Audio.Reset()
 			effectBytes := unsafe.Slice((*byte)(unsafe.Pointer(effect)), int(unsafe.Sizeof(*effect)))
 			wantEffect := bytes.Clone(effectBytes)

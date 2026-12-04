@@ -283,7 +283,7 @@ func TestTriggerGlyphServer52CCD0UsesNativeWorldTypeAudioAndDeath(t *testing.T) 
 	s.Spells.byID = map[spell.ID]*SpellDef{spell.SPELL_TRIGGER_GLYPH: {CastSound: 321}}
 	s.Audio.Init(s)
 	t.Cleanup(s.Audio.Free)
-	s.Audio.bySound[321].Field12 = 1
+	s.Audio.bySound[321].SampleReferenceCount = 1
 	s.Audio.Reset()
 	var events []string
 	s.Audio.OnSound(func(id sound.ID, kind int, obj *Object, pos types.Pointf) {

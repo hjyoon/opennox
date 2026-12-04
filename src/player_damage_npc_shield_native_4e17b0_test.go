@@ -100,7 +100,7 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 	name := sound.ID(878).String()
 	audioData := append([]byte{byte(len(name))}, []byte(name)...)
 	audioData = append(audioData, 7, 1, 'a', 0, 0)
-	if !s.Audio.ReadAVNT(&npcShieldAudioFile4E17B0{reader: bytes.NewReader(audioData)}) || s.Audio.Field12(878) != 1 {
+	if !s.Audio.ReadAVNT(&npcShieldAudioFile4E17B0{reader: bytes.NewReader(audioData)}) || s.Audio.SampleReferenceCount_501940(878) != 1 {
 		t.Fatal("synthetic native block-sound descriptor load failed")
 	}
 	s.Audio.Reset()

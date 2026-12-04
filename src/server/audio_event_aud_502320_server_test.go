@@ -51,9 +51,9 @@ func (f *audioEventAUDFile502320) ReadString8() (string, error) {
 func audioEventAUDRecordWire502370(
 	name string,
 	flags int16,
-	field8 uint8,
+	baseVolumePercent uint8,
 	maxDistance int16,
-	field20 uint8,
+	perListenerLimit uint8,
 	samples ...string,
 ) []byte {
 	if len(name) > math.MaxInt8 {
@@ -63,9 +63,9 @@ func audioEventAUDRecordWire502370(
 	wire[0] = byte(len(name))
 	wire = append(wire, name...)
 	wire = binary.LittleEndian.AppendUint16(wire, uint16(flags))
-	wire = append(wire, field8)
+	wire = append(wire, baseVolumePercent)
 	wire = binary.LittleEndian.AppendUint16(wire, uint16(maxDistance))
-	wire = append(wire, field20, 0xa1, 0xa2, 0xa3)
+	wire = append(wire, perListenerLimit, 0xa1, 0xa2, 0xa3)
 	for _, sample := range samples {
 		if len(sample) == 0 || len(sample) > math.MaxInt8 {
 			panic("AUD test sample length must be in 1..127")
@@ -108,8 +108,8 @@ func TestServerAudioReadAUD502320PositiveCompletionAndSignedFields(t *testing.T)
 	audio := &serverAudio{inited: true}
 	descriptor := &audio.bySound[soundID]
 	descriptor.MaxDist = 600
-	descriptor.Field12 = math.MaxUint32
-	descriptor.Field16 = 99
+	descriptor.SampleReferenceCount = math.MaxUint32
+	descriptor.SelectionFlags = 99
 
 	if !audio.ReadAUD(f) {
 		t.Fatal("ReadAUD = false, want positive-list completion success")
@@ -118,8 +118,8 @@ func TestServerAudioReadAUD502320PositiveCompletionAndSignedFields(t *testing.T)
 		t.Fatalf("offset = %d, want %d", f.offset, len(f.data))
 	}
 	if descriptor.MaxDist != 30 || descriptor.Flags != math.MaxUint32 ||
-		descriptor.Field8 != 0xfe || descriptor.Field12 != 1 ||
-		descriptor.Field16 != 2 || descriptor.Field20 != 0xfd {
+		descriptor.BaseVolumePercent != 0xfe || descriptor.SampleReferenceCount != 1 ||
+		descriptor.SelectionFlags != 2 || descriptor.PerListenerLimit != 0xfd {
 		t.Fatalf("descriptor = %+v", descriptor)
 	}
 }
@@ -149,7 +149,7 @@ func TestServerAudioReadAUD502320InactiveRecordConsumption(t *testing.T) {
 	f := &audioEventAUDFile502320{data: audioEventAUDListWire502320(1, record)}
 	audio := &serverAudio{inited: true}
 	descriptor := &audio.bySound[sound.SoundNone]
-	*descriptor = audioEvent2{MaxDist: 11, Flags: 12, Field8: 13, Field12: 14, Field16: 15, Field20: 16}
+	*descriptor = serverSoundDescriptor{MaxDist: 11, Flags: 12, BaseVolumePercent: 13, SampleReferenceCount: 14, SelectionFlags: 15, PerListenerLimit: 16}
 
 	if !audio.ReadAUD(f) {
 		t.Fatal("ReadAUD = false")
@@ -157,7 +157,7 @@ func TestServerAudioReadAUD502320InactiveRecordConsumption(t *testing.T) {
 	if f.offset != len(f.data) {
 		t.Fatalf("offset = %d, want %d", f.offset, len(f.data))
 	}
-	want := audioEvent2{MaxDist: 11, Flags: 12, Field8: 13, Field12: 14, Field16: 15, Field20: 16}
+	want := serverSoundDescriptor{MaxDist: 11, Flags: 12, BaseVolumePercent: 13, SampleReferenceCount: 14, SelectionFlags: 15, PerListenerLimit: 16}
 	if !reflect.DeepEqual(*descriptor, want) {
 		t.Fatalf("sound-zero descriptor = %+v, want %+v", *descriptor, want)
 	}
@@ -213,7 +213,7 @@ func TestServerAudioReadAUDRecord502370UsesSignedReadersAndSkips(t *testing.T) {
 	audio := &serverAudio{inited: true}
 	descriptor := &audio.bySound[soundID]
 	descriptor.MaxDist = 123
-	descriptor.Field12 = 5
+	descriptor.SampleReferenceCount = 5
 
 	if !audio.readAUDRec(f) {
 		t.Fatal("readAUDRec = false")
@@ -222,8 +222,8 @@ func TestServerAudioReadAUDRecord502370UsesSignedReadersAndSkips(t *testing.T) {
 		t.Fatalf("skips = %v, want %v", f.skips, want)
 	}
 	if descriptor.MaxDist != 123 || descriptor.Flags != math.MaxUint32 ||
-		descriptor.Field8 != 3 || descriptor.Field12 != 6 ||
-		descriptor.Field16 != 2 || descriptor.Field20 != 4 {
+		descriptor.BaseVolumePercent != 3 || descriptor.SampleReferenceCount != 6 ||
+		descriptor.SelectionFlags != 2 || descriptor.PerListenerLimit != 4 {
 		t.Fatalf("descriptor = %+v", descriptor)
 	}
 }

@@ -12,12 +12,12 @@ import (
 const audioEventAVNTDescriptorBase502120 = uint64(0x100000000)
 
 type audioEventAVNTFields502120 struct {
-	maxDistance int32
-	flags       uint32
-	field8      uint32
-	field12     uint32
-	field16     uint32
-	field20     uint32
+	maxDistance          int32
+	flags                uint32
+	baseVolumePercent    uint32
+	sampleReferenceCount uint32
+	selectionFlags       uint32
+	perListenerLimit     uint32
 }
 
 type audioEventAVNTWorld502120 struct {
@@ -126,21 +126,21 @@ func (w *audioEventAVNTWorld502120) hooks() audioEventAVNTHooks502120[uint32, ui
 			w.observe(fmt.Sprintf("flags:%#x=%08x", descriptor, value))
 			w.field(descriptor).flags = value
 		},
-		storeField8: func(descriptor uint64, value uint32) {
+		storeBaseVolumePercent: func(descriptor uint64, value uint32) {
 			w.observe(fmt.Sprintf("field8:%#x=%d", descriptor, value))
-			w.field(descriptor).field8 = value
+			w.field(descriptor).baseVolumePercent = value
 		},
-		incrementField12: func(descriptor uint64) {
+		incrementSampleReferenceCount: func(descriptor uint64) {
 			w.observe(fmt.Sprintf("inc12:%#x", descriptor))
-			w.field(descriptor).field12++
+			w.field(descriptor).sampleReferenceCount++
 		},
-		storeField16: func(descriptor uint64, value uint32) {
+		storeSelectionFlags: func(descriptor uint64, value uint32) {
 			w.observe(fmt.Sprintf("field16:%#x=%d", descriptor, value))
-			w.field(descriptor).field16 = value
+			w.field(descriptor).selectionFlags = value
 		},
-		storeField20: func(descriptor uint64, value uint32) {
+		storePerListenerLimit: func(descriptor uint64, value uint32) {
 			w.observe(fmt.Sprintf("field20:%#x=%d", descriptor, value))
-			w.field(descriptor).field20 = value
+			w.field(descriptor).perListenerLimit = value
 		},
 	}
 }
@@ -214,12 +214,12 @@ func TestReadAudioEventAVNT502120AllOpcodesOrderSignedWordsAndNativeDescriptor(t
 		t.Fatalf("descriptor = %#x, want a native-width token above 4 GiB", descriptor)
 	}
 	checkAudioEventAVNTFields502120(t, w.fields[descriptor], &audioEventAVNTFields502120{
-		maxDistance: -15,
-		flags:       0xffff8000,
-		field8:      253,
-		field12:     2,
-		field16:     254,
-		field20:     252,
+		maxDistance:          -15,
+		flags:                0xffff8000,
+		baseVolumePercent:    253,
+		sampleReferenceCount: 2,
+		selectionFlags:       254,
+		perListenerLimit:     252,
 	})
 }
 
@@ -241,12 +241,12 @@ func TestReadAudioEventAVNT502120CachesEntryInitializedGate(t *testing.T) {
 		w.onResolve = func() { w.initialized = true }
 		descriptor := audioEventAVNTDescriptor502120(w.sound)
 		initial := &audioEventAVNTFields502120{
-			maxDistance: 77,
-			flags:       88,
-			field8:      99,
-			field12:     100,
-			field16:     101,
-			field20:     102,
+			maxDistance:          77,
+			flags:                88,
+			baseVolumePercent:    99,
+			sampleReferenceCount: 100,
+			selectionFlags:       101,
+			perListenerLimit:     102,
 		}
 		w.fields[descriptor] = initial
 
@@ -254,12 +254,12 @@ func TestReadAudioEventAVNT502120CachesEntryInitializedGate(t *testing.T) {
 			t.Fatal("AVNT result = false")
 		}
 		checkAudioEventAVNTFields502120(t, w.fields[descriptor], &audioEventAVNTFields502120{
-			maxDistance: 77,
-			flags:       88,
-			field8:      99,
-			field12:     101,
-			field16:     101,
-			field20:     102,
+			maxDistance:          77,
+			flags:                88,
+			baseVolumePercent:    99,
+			sampleReferenceCount: 101,
+			selectionFlags:       101,
+			perListenerLimit:     102,
 		})
 	})
 
@@ -273,12 +273,12 @@ func TestReadAudioEventAVNT502120CachesEntryInitializedGate(t *testing.T) {
 			t.Fatal("AVNT result = false")
 		}
 		checkAudioEventAVNTFields502120(t, w.fields[descriptor], &audioEventAVNTFields502120{
-			maxDistance: -30,
-			flags:       0xfffffffd,
-			field8:      2,
-			field12:     1,
-			field16:     1,
-			field20:     3,
+			maxDistance:          -30,
+			flags:                0xfffffffd,
+			baseVolumePercent:    2,
+			sampleReferenceCount: 1,
+			selectionFlags:       1,
+			perListenerLimit:     3,
 		})
 	})
 }
@@ -297,24 +297,24 @@ func TestReadAudioEventAVNT502120ZeroSoundStillCountsOpcode7(t *testing.T) {
 	}
 	descriptor := audioEventAVNTDescriptor502120(0)
 	w.fields[descriptor] = &audioEventAVNTFields502120{
-		maxDistance: 10,
-		flags:       11,
-		field8:      12,
-		field12:     math.MaxUint32,
-		field16:     14,
-		field20:     15,
+		maxDistance:          10,
+		flags:                11,
+		baseVolumePercent:    12,
+		sampleReferenceCount: math.MaxUint32,
+		selectionFlags:       14,
+		perListenerLimit:     15,
 	}
 
 	if !readAudioEventAVNT502120(w.hooks()) {
 		t.Fatal("AVNT result = false")
 	}
 	checkAudioEventAVNTFields502120(t, w.fields[descriptor], &audioEventAVNTFields502120{
-		maxDistance: 10,
-		flags:       11,
-		field8:      12,
-		field12:     0,
-		field16:     14,
-		field20:     15,
+		maxDistance:          10,
+		flags:                11,
+		baseVolumePercent:    12,
+		sampleReferenceCount: 0,
+		selectionFlags:       14,
+		perListenerLimit:     15,
 	})
 }
 
@@ -327,8 +327,8 @@ func TestReadAudioEventAVNT502120Opcode7UsesUnsignedLength(t *testing.T) {
 		t.Fatal("AVNT result = false")
 	}
 	descriptor := audioEventAVNTDescriptor502120(w.sound)
-	if w.offset != len(w.data) || w.fields[descriptor].field12 != 1 {
-		t.Fatalf("offset/count = %d/%d, want %d/1", w.offset, w.fields[descriptor].field12, len(w.data))
+	if w.offset != len(w.data) || w.fields[descriptor].sampleReferenceCount != 1 {
+		t.Fatalf("offset/count = %d/%d, want %d/1", w.offset, w.fields[descriptor].sampleReferenceCount, len(w.data))
 	}
 }
 

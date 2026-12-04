@@ -76,7 +76,7 @@ func init() {
 			})
 			position := types.Ptf(host.PosVec.X+220, host.PosVec.Y+48)
 			control = noxServer.NewObjectByTypeID("RedPotion")
-			if control == nil || noxServer.Audio.Field12(764) <= 0 || noxServer.Audio.Field12(284) <= 0 || noxServer.Audio.Field12(753) <= 0 {
+			if control == nil || noxServer.Audio.SampleReferenceCount_501940(764) <= 0 || noxServer.Audio.SampleReferenceCount_501940(284) <= 0 || noxServer.Audio.SampleReferenceCount_501940(753) <= 0 {
 				e2eError(fmt.Errorf("stock source and original audio descriptors required"))
 				return true
 			}

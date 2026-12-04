@@ -189,7 +189,7 @@ func (w *audioEventListWorld501F30) hooks() audioEventListHooks501F30[uint64, ui
 			w.events = append(w.events, fmt.Sprintf("descriptor:%d", soundID))
 			return w.soundDescriptors[soundID]
 		},
-		loadFlagsLow: func(descriptor uint64) uint8 {
+		loadSelectionFlagsLow: func(descriptor uint64) uint8 {
 			w.events = append(w.events, fmt.Sprintf("flags:%#x", descriptor))
 			return w.flags[descriptor]
 		},
@@ -370,7 +370,7 @@ func TestAudioEventInsertNativeLayout501EA0(t *testing.T) {
 	wantEventPercent := uintptr(32)
 	wantDescriptorSize := uintptr(28)
 	wantDescriptorFlags := uintptr(4)
-	wantDescriptorField16 := uintptr(16)
+	wantDescriptorSelectionFlags := uintptr(16)
 	wantDescriptorLimit := uintptr(20)
 	wantDescriptorHead := uintptr(24)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -380,7 +380,7 @@ func TestAudioEventInsertNativeLayout501EA0(t *testing.T) {
 		wantEventPercent = 56
 		wantDescriptorSize = 40
 		wantDescriptorFlags = 8
-		wantDescriptorField16 = 20
+		wantDescriptorSelectionFlags = 20
 		wantDescriptorLimit = 24
 		wantDescriptorHead = 32
 	}
@@ -391,13 +391,13 @@ func TestAudioEventInsertNativeLayout501EA0(t *testing.T) {
 	}{
 		{"AudioEvent size", unsafe.Sizeof(AudioEvent{}), wantEventSize},
 		{"AudioEvent.Sound", unsafe.Offsetof(AudioEvent{}.Sound), wantEventSound},
-		{"AudioEvent.list28", unsafe.Offsetof(AudioEvent{}.list28), wantEventNext},
-		{"AudioEvent.Perc", unsafe.Offsetof(AudioEvent{}.Perc), wantEventPercent},
-		{"audioEvent2 size", unsafe.Sizeof(audioEvent2{}), wantDescriptorSize},
-		{"audioEvent2.Flags", unsafe.Offsetof(audioEvent2{}.Flags), wantDescriptorFlags},
-		{"audioEvent2.Field16", unsafe.Offsetof(audioEvent2{}.Field16), wantDescriptorField16},
-		{"audioEvent2.Field20", unsafe.Offsetof(audioEvent2{}.Field20), wantDescriptorLimit},
-		{"audioEvent2.Field24", unsafe.Offsetof(audioEvent2{}.Field24), wantDescriptorHead},
+		{"AudioEvent.nextForSound", unsafe.Offsetof(AudioEvent{}.nextForSound), wantEventNext},
+		{"AudioEvent.AudibilityPercent", unsafe.Offsetof(AudioEvent{}.AudibilityPercent), wantEventPercent},
+		{"serverSoundDescriptor size", unsafe.Sizeof(serverSoundDescriptor{}), wantDescriptorSize},
+		{"serverSoundDescriptor.Flags", unsafe.Offsetof(serverSoundDescriptor{}.Flags), wantDescriptorFlags},
+		{"serverSoundDescriptor.SelectionFlags", unsafe.Offsetof(serverSoundDescriptor{}.SelectionFlags), wantDescriptorSelectionFlags},
+		{"serverSoundDescriptor.PerListenerLimit", unsafe.Offsetof(serverSoundDescriptor{}.PerListenerLimit), wantDescriptorLimit},
+		{"serverSoundDescriptor.ListenerListHead", unsafe.Offsetof(serverSoundDescriptor{}.ListenerListHead), wantDescriptorHead},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -410,9 +410,9 @@ func TestAudioEventInsertNative501EA0PreservesPointersAndNarrowsDwords(t *testin
 	const soundID = 31
 	audio := &serverAudio{}
 	descriptor := &audio.bySound[soundID]
-	descriptor.Field20 = 2
+	descriptor.PerListenerLimit = 2
 	stale := &AudioEvent{}
-	first := &AudioEvent{Sound: soundID, list28: stale}
+	first := &AudioEvent{Sound: soundID, nextForSound: stale}
 	percentage := 7
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		widePercentage := uint64(1)<<32 | 7
@@ -432,14 +432,14 @@ func TestAudioEventInsertNative501EA0PreservesPointersAndNarrowsDwords(t *testin
 	if got := testSoundBitmap501EF0(&audio.bitmap, soundID); got != 0x80000000 {
 		t.Fatalf("bitmap result = %#x, want raw bit 0x80000000", got)
 	}
-	if first.Perc != 7 || first.list28 != nil || descriptor.Field24 != first {
-		t.Fatalf("first event = percent %d, next %p, head %p", first.Perc, first.list28, descriptor.Field24)
+	if first.AudibilityPercent != 7 || first.nextForSound != nil || descriptor.ListenerListHead != first {
+		t.Fatalf("first event = percent %d, next %p, head %p", first.AudibilityPercent, first.nextForSound, descriptor.ListenerListHead)
 	}
 
 	second := &AudioEvent{Sound: soundID}
 	audio.AddAudio(second, 20)
-	if descriptor.Field24 != second || second.list28 != first || first.list28 != nil {
-		t.Fatalf("native links = head %p, second-next %p, first-next %p", descriptor.Field24, second.list28, first.list28)
+	if descriptor.ListenerListHead != second || second.nextForSound != first || first.nextForSound != nil {
+		t.Fatalf("native links = head %p, second-next %p, first-next %p", descriptor.ListenerListHead, second.nextForSound, first.nextForSound)
 	}
 	runtime.KeepAlive(stale)
 	runtime.KeepAlive(first)

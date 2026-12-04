@@ -156,7 +156,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 	wire = binary.LittleEndian.AppendUint16(wire, 40)
 	wire = append(wire, 0, 0, 0, 0, 1, 's', 0)
 	file := luaCompatAudioFile{bytes.NewReader(wire)}
-	if !s.Audio.ReadAUD(file) || file.Len() != 0 || s.Audio.Field12(42) != 1 {
+	if !s.Audio.ReadAUD(file) || file.Len() != 0 || s.Audio.SampleReferenceCount_501940(42) != 1 {
 		t.Fatal("real parsed AUD descriptor for original sound42")
 	}
 	s.Audio.Reset()

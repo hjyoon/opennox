@@ -55,15 +55,15 @@ func setSoundBitmap501F10(bitmap *soundBitmap501E80, soundID int32) {
 // audioEventListHooks501F30 exposes the pointer-bearing list accesses from
 // GAME.EXE 00501F30 without representing a native pointer as a PE32 dword.
 type audioEventListHooks501F30[D, E comparable] struct {
-	loadHead     func(D) E
-	storeHead    func(D, E)
-	loadPercent  func(E) int32
-	loadSound    func(E) int32
-	descriptor   func(int32) D
-	loadFlagsLow func(D) uint8
-	loadLimit    func(D) int32
-	loadNext     func(E) E
-	storeNext    func(E, E)
+	loadHead              func(D) E
+	storeHead             func(D, E)
+	loadPercent           func(E) int32
+	loadSound             func(E) int32
+	descriptor            func(int32) D
+	loadSelectionFlagsLow func(D) uint8
+	loadLimit             func(D) int32
+	loadNext              func(E) E
+	storeNext             func(E, E)
 }
 
 // insertAudioEventList501F30 preserves GAME.EXE 00501F30's signed-dword
@@ -99,7 +99,7 @@ func insertAudioEventList501F30[D, E comparable](
 		} else {
 			soundID := hooks.loadSound(event)
 			soundDescriptor := hooks.descriptor(soundID)
-			insertBefore = hooks.loadFlagsLow(soundDescriptor)&0x10 != 0
+			insertBefore = hooks.loadSelectionFlagsLow(soundDescriptor)&0x10 != 0
 		}
 		if insertBefore {
 			break

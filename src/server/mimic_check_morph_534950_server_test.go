@@ -104,7 +104,7 @@ func TestMimicCheckMorph534950ProductionStackResetAndAudio(t *testing.T) {
 	})
 	srv.Audio.Init(srv)
 	t.Cleanup(srv.Audio.Free)
-	srv.Audio.bySound[sound.SoundMimicMorph].Field12 = 1
+	srv.Audio.bySound[sound.SoundMimicMorph].SampleReferenceCount = 1
 	srv.Audio.Reset()
 	obj, freeObj := alloc.NewHigh(Object{})
 	update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})

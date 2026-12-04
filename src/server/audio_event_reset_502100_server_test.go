@@ -26,8 +26,8 @@ func TestResetAudioEventsNative502100OnlyClearsOriginalState(t *testing.T) {
 	audio.head = event
 	audio.inAudio = false
 	audio.bitmap[31] = 0x80000000
-	audio.bySound[1023].Field20 = -17
-	audio.bySound[1023].Field24 = event
+	audio.bySound[1023].PerListenerLimit = -17
+	audio.bySound[1023].ListenerListHead = event
 	audio.onSound = append(audio.onSound, func(sound.ID, int, *Object, types.Pointf) {})
 	audio.delayedObj = append(audio.delayedObj, audioEventObj{ID: 1, Kind: 2, Code: 3})
 	audio.delayedPos = append(audio.delayedPos, audioEventPos{ID: 4, Kind: 5, Code: 6})
@@ -43,7 +43,7 @@ func TestResetAudioEventsNative502100OnlyClearsOriginalState(t *testing.T) {
 	if audio.inAudio {
 		t.Fatal("00502100 changed the Go-owned audio collection phase")
 	}
-	if audio.bitmap[31] != 0x80000000 || audio.bySound[1023].Field20 != -17 || audio.bySound[1023].Field24 != event {
+	if audio.bitmap[31] != 0x80000000 || audio.bySound[1023].PerListenerLimit != -17 || audio.bySound[1023].ListenerListHead != event {
 		t.Fatal("00502100 changed bitmap or per-sound descriptor state")
 	}
 	if len(audio.onSound) != 1 || len(audio.delayedObj) != 1 || len(audio.delayedPos) != 1 {
@@ -90,8 +90,8 @@ func TestServerAudioResetReplaysDelayedEventsAfter502100(t *testing.T) {
 		firstID  = sound.ID(11)
 		secondID = sound.ID(12)
 	)
-	audio.bySound[firstID].Field12 = 1
-	audio.bySound[secondID].Field12 = 1
+	audio.bySound[firstID].SampleReferenceCount = 1
+	audio.bySound[secondID].SampleReferenceCount = 1
 	audio.inAudio = false
 	audio.delayedPos = append(audio.delayedPos,
 		audioEventPos{ID: firstID, Pos: types.Pointf{X: 1, Y: 2}, Kind: 3, Code: 4},
@@ -119,8 +119,8 @@ func TestServerAudioResetReplaysDelayedEventsAfter502100(t *testing.T) {
 	if want := []sound.ID{firstID, secondID}; !reflect.DeepEqual(observed, want) {
 		t.Fatalf("replay order = %v, want %v", observed, want)
 	}
-	if audio.head == nil || audio.head.Sound != secondID || audio.head.next0 == nil ||
-		audio.head.next0.Sound != firstID || audio.head.next0.next0 != nil {
+	if audio.head == nil || audio.head.Sound != secondID || audio.head.nextQueuedEvent == nil ||
+		audio.head.nextQueuedEvent.Sound != firstID || audio.head.nextQueuedEvent.nextQueuedEvent != nil {
 		t.Fatalf("replayed list = %#v, want second then first", audio.head)
 	}
 }
@@ -136,7 +136,7 @@ func TestAudioEventObjNative501960ReturnsLiveHead(t *testing.T) {
 	const id = sound.SoundNoCanDo
 	const code = uint32(0xa5b61234)
 	disabled := int32(-31)
-	audio.bySound[id].Field12 = uint32(disabled)
+	audio.bySound[id].SampleReferenceCount = uint32(disabled)
 	if got := audio.EventObjNative501960(id, obj, 2, code); got != uintptr(disabled) || audio.head != nil {
 		t.Fatalf("unavailable sound returned %#x, head %p", got, audio.head)
 	}
@@ -145,7 +145,7 @@ func TestAudioEventObjNative501960ReturnsLiveHead(t *testing.T) {
 		t.Fatalf("muted sound returned %#x, head %p", got, audio.head)
 	}
 	noxflags.ResetGame()
-	audio.bySound[id].Field12 = 1
+	audio.bySound[id].SampleReferenceCount = 1
 	if got := audio.EventObjNative501960(id, obj, 2, code); got != 0 || audio.head == nil {
 		t.Fatalf("first sound returned %#x, head %p", got, audio.head)
 	}
@@ -168,7 +168,7 @@ func TestAudioEventObjNative501960ReturnsLiveHead(t *testing.T) {
 		t.Fatalf("outer sound returned %#x, want %p", got, nested)
 	}
 	head := audio.head
-	if head.next0 != nested || nested.next0 != first || head.Sound != id || head.Obj != nil || head.Pos != obj.PosVec ||
+	if head.nextQueuedEvent != nested || nested.nextQueuedEvent != first || head.Sound != id || head.Obj != nil || head.Pos != obj.PosVec ||
 		head.Kind != 0 || head.Code != code || first.Obj != obj || first.Kind != 2 || first.Code != code {
 		t.Fatalf("event list = %#v, nested %#v, first %#v", head, nested, first)
 	}

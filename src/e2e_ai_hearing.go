@@ -129,7 +129,7 @@ func (f *e2eAIHearingFixture) prepare() {
 	}
 	for _, id := range candidates {
 		flags := noxServer.Audio.Flags(id)
-		if noxServer.Audio.Field12(id) <= 0 || flags&0x10 != 0 || (flags&0x20 != 0) != walk || (!walk && flags&0x40 == 0) {
+		if noxServer.Audio.SampleReferenceCount_501940(id) <= 0 || flags&0x10 != 0 || (flags&0x20 != 0) != walk || (!walk && flags&0x40 == 0) {
 			continue
 		}
 		score := noxServer.ai.soundFadePerc(id, f.host.PosVec, f.unit.PosVec)

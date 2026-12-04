@@ -9,27 +9,27 @@ func (s *serverAudio) FlushAudioEvents502060(
 ) {
 	flushAudioEvents502060(listener, audioEventFlushHooks502060[
 		*Object,
-		*audioEvent2,
+		*serverSoundDescriptor,
 		*AudioEvent,
 	]{
 		loadBitmapWord: func(word int32) uint32 {
 			return s.bitmap[word]
 		},
-		descriptor: func(soundID int32) *audioEvent2 {
+		descriptor: func(soundID int32) *serverSoundDescriptor {
 			return &s.bySound[soundID]
 		},
-		loadHead: func(descriptor *audioEvent2) *AudioEvent {
-			return descriptor.Field24
+		loadHead: func(descriptor *serverSoundDescriptor) *AudioEvent {
+			return descriptor.ListenerListHead
 		},
-		loadLimit: func(descriptor *audioEvent2) int32 {
-			return int32(descriptor.Field20)
+		loadLimit: func(descriptor *serverSoundDescriptor) int32 {
+			return int32(descriptor.PerListenerLimit)
 		},
 		loadPercentage: func(event *AudioEvent) int32 {
-			return int32(event.Perc)
+			return int32(event.AudibilityPercent)
 		},
 		send: send,
 		loadNext: func(event *AudioEvent) *AudioEvent {
-			return event.list28
+			return event.nextForSound
 		},
 	})
 }

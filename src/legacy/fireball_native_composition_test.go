@@ -129,7 +129,7 @@ func TestFireballNativeDefaultComposition(t *testing.T) {
 		t.Fatal("actual AUD loader")
 	}
 	aud.Free()
-	if s.Audio.Field12(sound.SoundFireballCast) != 1 {
+	if s.Audio.SampleReferenceCount_501940(sound.SoundFireballCast) != 1 {
 		t.Fatal("actual audio descriptor")
 	}
 	firing := s.Objs.NewObject(&server.ObjectType{})

@@ -15,13 +15,13 @@ type audioEventAVNTHooks502120[S comparable, D any] struct {
 	readI16 func() int16
 	skip    func(int)
 
-	descriptor       func(S) D
-	storeMaxDistance func(D, int32)
-	storeFlags       func(D, uint32)
-	storeField8      func(D, uint32)
-	incrementField12 func(D)
-	storeField16     func(D, uint32)
-	storeField20     func(D, uint32)
+	descriptor                    func(S) D
+	storeMaxDistance              func(D, int32)
+	storeFlags                    func(D, uint32)
+	storeBaseVolumePercent        func(D, uint32)
+	incrementSampleReferenceCount func(D)
+	storeSelectionFlags           func(D, uint32)
+	storePerListenerLimit         func(D, uint32)
 }
 
 // readAudioEventAVNT502120 preserves the original AVNT command parser. The
@@ -50,19 +50,19 @@ func readAudioEventAVNT502120[S comparable, D any](
 			value := hooks.readU8()
 			if update {
 				descriptor := hooks.descriptor(sound)
-				hooks.storeField16(descriptor, uint32(value))
+				hooks.storeSelectionFlags(descriptor, uint32(value))
 			}
 		case 3:
 			value := hooks.readU8()
 			if update {
 				descriptor := hooks.descriptor(sound)
-				hooks.storeField8(descriptor, uint32(value))
+				hooks.storeBaseVolumePercent(descriptor, uint32(value))
 			}
 		case 4:
 			value := hooks.readU8()
 			if update {
 				descriptor := hooks.descriptor(sound)
-				hooks.storeField20(descriptor, uint32(value))
+				hooks.storePerListenerLimit(descriptor, uint32(value))
 			}
 		case 6:
 			hooks.skip(2)
@@ -74,7 +74,7 @@ func readAudioEventAVNT502120[S comparable, D any](
 				}
 				hooks.skip(int(length))
 				descriptor := hooks.descriptor(sound)
-				hooks.incrementField12(descriptor)
+				hooks.incrementSampleReferenceCount(descriptor)
 			}
 		case 8:
 			hooks.skip(8)

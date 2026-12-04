@@ -32,7 +32,7 @@ type serverAudio struct {
 	alloc      alloc.ClassT[AudioEvent]
 	inited     bool
 	head       *AudioEvent
-	bySound    [1024]audioEvent2
+	bySound    [1024]serverSoundDescriptor
 	bitmap     soundBitmap501E80
 	onSound    []OnSoundFunc
 	delayedObj []audioEventObj
@@ -45,24 +45,25 @@ type serverAudio struct {
 }
 
 type AudioEvent struct {
-	next0  *AudioEvent
-	Sound  sound.ID
-	Pos    types.Pointf
-	Obj    *Object
-	Kind   int
-	Code   uint32
-	list28 *AudioEvent
-	Perc   int
+	nextQueuedEvent   *AudioEvent  // PE32 +0x00, next event in the server queue.
+	Sound             sound.ID     // PE32 +0x04.
+	Pos               types.Pointf // PE32 +0x08.
+	Obj               *Object      // PE32 +0x10, source object if present.
+	Kind              int          // PE32 +0x14, team scope 1 and player scope 2.
+	Code              uint32       // PE32 +0x18, team ID or target player net code for a scoped event.
+	nextForSound      *AudioEvent  // PE32 +0x1C, next event of this sound in the listener's ranked list.
+	AudibilityPercent int          // PE32 +0x20, distance-adjusted volume sent to the listener.
 }
 
-type audioEvent2 struct {
-	MaxDist int
-	Flags   uint32
-	Field8  uint32
-	Field12 uint32
-	Field16 uint32
-	Field20 int
-	Field24 *AudioEvent
+// The GAME.EXE table at 00753B80 uses 0x1C-byte PE32 entries.
+type serverSoundDescriptor struct {
+	MaxDist              int         // PE32 +0x00.
+	Flags                uint32      // PE32 +0x04.
+	BaseVolumePercent    uint32      // PE32 +0x08, the AUD volume byte or AVNT opcode 3.
+	SampleReferenceCount uint32      // PE32 +0x0C, incremented for each nonempty sample name.
+	SelectionFlags       uint32      // PE32 +0x10. Bit 0x10 prefers the new event at similar audibility in 00501F30.
+	PerListenerLimit     int         // PE32 +0x14. Zero selects direct delivery at 00501E56.
+	ListenerListHead     *AudioEvent // PE32 +0x18, initialized for each listener pass.
 }
 
 func (s *serverAudio) Init(srv *Server) {
@@ -74,11 +75,11 @@ func (s *serverAudio) Init(srv *Server) {
 	for i := range s.bySound[:len(s.bySound)-1] {
 		p := &s.bySound[i]
 		p.MaxDist = 600
-		p.Field8 = 0
-		p.Field12 = 0
-		p.Field16 = 0
-		p.Field20 = 0
-		p.Field24 = nil
+		p.BaseVolumePercent = 0
+		p.SampleReferenceCount = 0
+		p.SelectionFlags = 0
+		p.PerListenerLimit = 0
+		p.ListenerListHead = nil
 	}
 	s.inited = true
 }
@@ -121,26 +122,27 @@ func (s *serverAudio) MaxDist(id sound.ID) int {
 	return s.bySound[id].MaxDist
 }
 
-func (s *serverAudio) Field12(id sound.ID) int32 {
+// SampleReferenceCount_501940 supplies the original gate for queuing this sound.
+func (s *serverAudio) SampleReferenceCount_501940(id sound.ID) int32 {
 	if id < 0 || id >= sound.ID(len(s.bySound)) {
 		return 0
 	}
-	return int32(s.bySound[id].Field12)
+	return int32(s.bySound[id].SampleReferenceCount)
 }
 
-func (s *serverAudio) Field20(id sound.ID) int {
-	return s.bySound[id].Field20
+func (s *serverAudio) PerListenerLimit(id sound.ID) int {
+	return s.bySound[id].PerListenerLimit
 }
 
-func (s *serverAudio) eventObj501960(id sound.ID, obj *Object, kind int, code uint32, native bool) uintptr {
+func (s *serverAudio) enqueueObjectAudio_501960(id sound.ID, obj *Object, kind int, code uint32, native bool) uintptr {
 	if noxflags.HasGame(noxflags.GameFlag20) {
 		return 1
 	}
 	if id == 0 || obj == nil {
 		return 0
 	}
-	if available := s.Field12(id); available <= 0 {
-		return uintptr(available)
+	if sampleCount := s.SampleReferenceCount_501940(id); sampleCount <= 0 {
+		return uintptr(sampleCount)
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) && obj.Class().Has(object.ClassPlayer) && s.s.Players.CheckXxx(obj) {
 		return 1
@@ -161,7 +163,7 @@ func (s *serverAudio) eventObj501960(id sound.ID, obj *Object, kind int, code ui
 			s.notifyObjectSound(id, obj, kind)
 		}
 		previous = s.head
-		p.next0 = previous
+		p.nextQueuedEvent = previous
 		s.head = p
 	}
 	if !native {
@@ -176,11 +178,11 @@ func (s *serverAudio) notifyObjectSound(id sound.ID, obj *Object, kind int) {
 	}
 }
 
-func (s *serverAudio) newAudioEventPos(id sound.ID, pos types.Pointf, kind int, code uint32) {
+func (s *serverAudio) enqueuePositionAudio_501A30(id sound.ID, pos types.Pointf, kind int, code uint32) {
 	if noxflags.HasGame(noxflags.GameFlag20) {
 		return
 	}
-	if id == 0 || s.Field12(id) <= 0 {
+	if id == 0 || s.SampleReferenceCount_501940(id) <= 0 {
 		return
 	}
 	p := s.alloc.NewObject()
@@ -192,12 +194,12 @@ func (s *serverAudio) newAudioEventPos(id sound.ID, pos types.Pointf, kind int, 
 	p.Obj = nil
 	p.Kind = kind
 	p.Code = code
-	p.next0 = s.head
+	p.nextQueuedEvent = s.head
 	s.head = p
 }
 
 func (s *serverAudio) EachEvent(fnc func(ev *AudioEvent)) {
-	for it := s.head; it != nil; it = it.next0 {
+	for it := s.head; it != nil; it = it.nextQueuedEvent {
 		fnc(it)
 	}
 }
@@ -210,14 +212,14 @@ func (s *serverAudio) EventObj(id sound.ID, iobj Obj, kind int, code uint32) {
 		})
 		return
 	}
-	s.eventObj501960(id, obj, kind, code, false)
+	s.enqueueObjectAudio_501960(id, obj, kind, code, false)
 }
 
 // EventObjNative501960 inserts immediately and returns the previous event
 // from the server's audio pool, or the original scalar on an early exit.
 // The pool owns that address until the next audio reset.
 func (s *serverAudio) EventObjNative501960(id sound.ID, obj *Object, kind int, code uint32) uintptr {
-	return s.eventObj501960(id, obj, kind, code, true)
+	return s.enqueueObjectAudio_501960(id, obj, kind, code, true)
 }
 
 func (s *serverAudio) EventPos(id sound.ID, pos types.Pointf, kind int, code uint32) {
@@ -230,10 +232,10 @@ func (s *serverAudio) EventPos(id sound.ID, pos types.Pointf, kind int, code uin
 	if noxflags.HasGame(noxflags.GameFlag20) {
 		return
 	}
-	if id == 0 || s.Field12(id) <= 0 {
+	if id == 0 || s.SampleReferenceCount_501940(id) <= 0 {
 		return
 	}
-	s.newAudioEventPos(id, pos, kind, code)
+	s.enqueuePositionAudio_501A30(id, pos, kind, code)
 	for _, fnc := range s.onSound {
 		fnc(id, kind, nil, pos)
 	}

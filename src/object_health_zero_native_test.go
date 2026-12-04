@@ -40,7 +40,7 @@ func healthZeroDefinitions(t *testing.T, s *Server) {
 		t.Fatal("real AUD input was not completely consumed")
 	}
 	for _, id := range []sound.ID{sound.SoundPotionBreak, sound.SoundEggBreak} {
-		if s.Audio.Field12(id) != 1 {
+		if s.Audio.SampleReferenceCount_501940(id) != 1 {
 			t.Fatal("real death sound descriptor is disabled")
 		}
 	}

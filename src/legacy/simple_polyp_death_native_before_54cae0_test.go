@@ -118,7 +118,7 @@ func simplePolypActualFixture54CAE0(t *testing.T) (*server.Server, *server.Objec
 	s.Audio.Reset()
 	before := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit))))
 	for i, id := range ids {
-		if s.Audio.Field12(id) != 1 {
+		if s.Audio.SampleReferenceCount_501940(id) != 1 {
 			t.Fatal("actual enabled sound descriptor", id)
 		}
 		simplePolypOriginalAudio54CAE0(uint32(id), unit)

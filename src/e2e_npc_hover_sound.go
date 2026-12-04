@@ -40,7 +40,7 @@ func (sc *e2eScenario) CheckNPCHoverSound(id, name string) {
 			return
 		}
 		greeting = sound.ID(*(*uint32)(unsafe.Add(set, 4)))
-		if greeting == 0 || greeting >= 1024 || noxServer.Audio.Field12(greeting) <= 0 {
+		if greeting == 0 || greeting >= 1024 || noxServer.Audio.SampleReferenceCount_501940(greeting) <= 0 {
 			e2eError(fmt.Errorf("stock hover NPC %q has no enabled greeting: %d", id, greeting))
 			return
 		}

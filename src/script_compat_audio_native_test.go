@@ -101,7 +101,7 @@ func luaCompatAudioDefinitions(t *testing.T, s *Server) {
 		t.Fatal("actual AUD parser did not consume the complete sound definitions")
 	}
 	for _, item := range luaCompatAudioNames[:5] {
-		if s.Audio.Field12(item.id) != 1 || s.Audio.MaxDist(item.id) != 600 || s.Audio.Flags(item.id) != 8 {
+		if s.Audio.SampleReferenceCount_501940(item.id) != 1 || s.Audio.MaxDist(item.id) != 600 || s.Audio.Flags(item.id) != 8 {
 			t.Fatalf("actual AUD descriptor differs for %s", item.name)
 		}
 	}

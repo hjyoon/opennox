@@ -118,7 +118,7 @@ func rawDefaultDamageInvokeService4E0B30(call rawDefaultDamageNativeService4E0B3
 	case 0x4e1019:
 		reply.Pointer = Nox_xxx_monsterGetSoundSet_424300(unit(0))
 	case 0x4e102d:
-		reply.Word = uint32(world().Audio.Field12(sound.ID(int32(a[0].Word))))
+		reply.Word = uint32(world().Audio.SampleReferenceCount_501940(sound.ID(int32(a[0].Word))))
 	case 0x4e105c:
 		reply.Word = uint32(server.Nox_xxx_soundDefaultDamageSound_532E20(unit(0), unit(1)))
 	case 0x4e10de:

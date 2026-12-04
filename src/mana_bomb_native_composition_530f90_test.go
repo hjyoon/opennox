@@ -169,7 +169,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 	wire = binary.LittleEndian.AppendUint16(wire, 40)
 	wire = append(wire, 0, 0, 0, 0, 1, 's', 0)
 	file := luaCompatAudioFile{bytes.NewReader(wire)}
-	if !s.Audio.ReadAUD(file) || file.Len() != 0 || s.Audio.Field12(81) != 1 {
+	if !s.Audio.ReadAUD(file) || file.Len() != 0 || s.Audio.SampleReferenceCount_501940(81) != 1 {
 		t.Fatal("real AUD descriptor")
 	}
 	s.Audio.Reset()

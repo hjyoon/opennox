@@ -1,6 +1,6 @@
 package server
 
-func (s *serverAudio) descriptor501EA0(soundID int32) *audioEvent2 {
+func (s *serverAudio) soundDescriptor_501EA0(soundID int32) *serverSoundDescriptor {
 	return &s.bySound[uint32(soundID)]
 }
 
@@ -9,58 +9,58 @@ func (s *serverAudio) descriptor501EA0(soundID int32) *audioEvent2 {
 // amd64 and arm64 builds retain the original signed overflow behavior.
 func (s *serverAudio) AddAudio(event *AudioEvent, percentage int) {
 	audioEventInsert501EA0(event, int32(percentage), audioEventInsertHooks501EA0[
-		*audioEvent2,
+		*serverSoundDescriptor,
 		*AudioEvent,
 	]{
 		loadEventSound: func(event *AudioEvent) int32 {
 			return int32(event.Sound)
 		},
-		descriptor: s.descriptor501EA0,
+		descriptor: s.soundDescriptor_501EA0,
 		testBitmap: func(soundID int32) uint32 {
 			return testSoundBitmap501EF0(&s.bitmap, soundID)
 		},
 		setBitmap: func(soundID int32) {
 			setSoundBitmap501F10(&s.bitmap, soundID)
 		},
-		storeListHead: func(descriptor *audioEvent2, head *AudioEvent) {
-			descriptor.Field24 = head
+		storeListHead: func(descriptor *serverSoundDescriptor, head *AudioEvent) {
+			descriptor.ListenerListHead = head
 		},
 		storeEventPercent: func(event *AudioEvent, percentage int32) {
-			event.Perc = int(percentage)
+			event.AudibilityPercent = int(percentage)
 		},
 		insert: s.insertAudioEventList501F30,
 	})
 }
 
-func (s *serverAudio) insertAudioEventList501F30(descriptor *audioEvent2, event *AudioEvent) {
+func (s *serverAudio) insertAudioEventList501F30(descriptor *serverSoundDescriptor, event *AudioEvent) {
 	insertAudioEventList501F30(descriptor, event, audioEventListHooks501F30[
-		*audioEvent2,
+		*serverSoundDescriptor,
 		*AudioEvent,
 	]{
-		loadHead: func(descriptor *audioEvent2) *AudioEvent {
-			return descriptor.Field24
+		loadHead: func(descriptor *serverSoundDescriptor) *AudioEvent {
+			return descriptor.ListenerListHead
 		},
-		storeHead: func(descriptor *audioEvent2, head *AudioEvent) {
-			descriptor.Field24 = head
+		storeHead: func(descriptor *serverSoundDescriptor, head *AudioEvent) {
+			descriptor.ListenerListHead = head
 		},
 		loadPercent: func(event *AudioEvent) int32 {
-			return int32(event.Perc)
+			return int32(event.AudibilityPercent)
 		},
 		loadSound: func(event *AudioEvent) int32 {
 			return int32(event.Sound)
 		},
-		descriptor: s.descriptor501EA0,
-		loadFlagsLow: func(descriptor *audioEvent2) uint8 {
-			return uint8(descriptor.Field16)
+		descriptor: s.soundDescriptor_501EA0,
+		loadSelectionFlagsLow: func(descriptor *serverSoundDescriptor) uint8 {
+			return uint8(descriptor.SelectionFlags)
 		},
-		loadLimit: func(descriptor *audioEvent2) int32 {
-			return int32(descriptor.Field20)
+		loadLimit: func(descriptor *serverSoundDescriptor) int32 {
+			return int32(descriptor.PerListenerLimit)
 		},
 		loadNext: func(event *AudioEvent) *AudioEvent {
-			return event.list28
+			return event.nextForSound
 		},
 		storeNext: func(event, next *AudioEvent) {
-			event.list28 = next
+			event.nextForSound = next
 		},
 	})
 }

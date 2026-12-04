@@ -27,26 +27,26 @@ type remotePlayerAudioHooks501CA0[O, U, P, G, T, E, Q comparable] struct {
 	questCheckSecretArea func(O)
 	loadPlayerAudioZone  func(P) uint8
 
-	resetBitmap       func()
-	hasTeam           func(O) bool
-	loadTeamID        func(O) uint32
-	teamByID          func(uint32) T
-	firstEvent        func() E
-	loadEventKind     func(E) int32
-	loadEventCode     func(E) uint32
-	loadObjectNetCode func(O) uint32
-	loadEventObject   func(E) O
-	eventPosition     func(E) Q
-	eventZone         func(Q, O) uint8
-	loadPhonemeState  func(U) uint8
-	loadEventSound    func(E) int32
-	playerPosition    func(P) Q
-	fade              func(int32, Q, Q) int32
-	loadSoundField20  func(int32) int32
-	addAudio          func(E, int32)
-	sendDirect        func(O, E, int32)
-	loadEventNext     func(E) E
-	flush             func(O)
+	resetBitmap          func()
+	hasTeam              func(O) bool
+	loadTeamID           func(O) uint32
+	teamByID             func(uint32) T
+	firstEvent           func() E
+	loadEventKind        func(E) int32
+	loadEventCode        func(E) uint32
+	loadObjectNetCode    func(O) uint32
+	loadEventObject      func(E) O
+	eventPosition        func(E) Q
+	eventZone            func(Q, O) uint8
+	loadPhonemeState     func(U) uint8
+	loadEventSound       func(E) int32
+	playerPosition       func(P) Q
+	fade                 func(int32, Q, Q) int32
+	loadPerListenerLimit func(int32) int32
+	addAudio             func(E, int32)
+	sendDirect           func(O, E, int32)
+	loadEventNext        func(E) E
+	flush                func(O)
 }
 
 func remotePlayerAudioHalfFade501CA0(value int32) int32 {
@@ -143,7 +143,7 @@ func remotePlayerAudioUpdate501CA0[O, U, P, G, T, E, Q comparable](
 					fade := remotePlayerAudioHalfFade501CA0(hooks.fade(soundID, position, listenerPosition))
 					if fade > 0 {
 						soundID = hooks.loadEventSound(event)
-						if hooks.loadSoundField20(soundID) != 0 {
+						if hooks.loadPerListenerLimit(soundID) != 0 {
 							hooks.addAudio(event, fade)
 						} else {
 							hooks.sendDirect(unit, event, fade)

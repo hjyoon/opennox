@@ -27,11 +27,11 @@ func TestAudioEventFlushNativeLayout502060(t *testing.T) {
 	}{
 		{"bitmap size", unsafe.Sizeof(soundBitmap501E80{}), 0x80},
 		{"descriptor count", uintptr(len(serverAudio{}.bySound)), 1024},
-		{"descriptor size", unsafe.Sizeof(audioEvent2{}), wantDescriptorSize},
-		{"descriptor limit", unsafe.Offsetof(audioEvent2{}.Field20), wantDescriptorLimit},
-		{"descriptor head", unsafe.Offsetof(audioEvent2{}.Field24), wantDescriptorHead},
-		{"event next", unsafe.Offsetof(AudioEvent{}.list28), wantEventNext},
-		{"event percentage", unsafe.Offsetof(AudioEvent{}.Perc), wantEventPercentage},
+		{"descriptor size", unsafe.Sizeof(serverSoundDescriptor{}), wantDescriptorSize},
+		{"descriptor limit", unsafe.Offsetof(serverSoundDescriptor{}.PerListenerLimit), wantDescriptorLimit},
+		{"descriptor head", unsafe.Offsetof(serverSoundDescriptor{}.ListenerListHead), wantDescriptorHead},
+		{"event next", unsafe.Offsetof(AudioEvent{}.nextForSound), wantEventNext},
+		{"event percentage", unsafe.Offsetof(AudioEvent{}.AudibilityPercent), wantEventPercentage},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -44,18 +44,18 @@ func TestFlushAudioEventsNative502060PreservesPointersAndNarrowsDwords(t *testin
 	const soundID = 33
 	audio := &serverAudio{}
 	listener := &Object{}
-	second := &AudioEvent{Perc: 99}
-	first := &AudioEvent{Perc: -17, list28: second}
+	second := &AudioEvent{AudibilityPercent: 99}
+	first := &AudioEvent{AudibilityPercent: -17, nextForSound: second}
 	descriptor := &audio.bySound[soundID]
-	descriptor.Field20 = 1
-	descriptor.Field24 = first
+	descriptor.PerListenerLimit = 1
+	descriptor.ListenerListHead = first
 	audio.bitmap[soundID/32] = uint32(1) << (soundID % 32)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		lowPercentage := int32(-17)
 		highLimit := uint64(1) << 32
 		highPercentage := uint64(0x12345678) << 32
-		descriptor.Field20 = int(highLimit | 1)
-		first.Perc = int(highPercentage | uint64(uint32(lowPercentage)))
+		descriptor.PerListenerLimit = int(highLimit | 1)
+		first.AudibilityPercent = int(highPercentage | uint64(uint32(lowPercentage)))
 	}
 
 	type call struct {

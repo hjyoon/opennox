@@ -189,7 +189,7 @@ func specialDeathActualFixture54E460(t *testing.T) (out [4]*server.Object) {
 	}
 	for i, id := range ids {
 		s.Audio.Reset()
-		if s.Audio.Field12(id) != 1 {
+		if s.Audio.SampleReferenceCount_501940(id) != 1 {
 			t.Fatal("real enabled audio descriptor", id)
 		}
 		u := out[i+1]

@@ -35,7 +35,7 @@ func TestMonsterIdleSoundProduction5469B0(t *testing.T) {
 							t.Cleanup(s.Audio.Free)
 							// Register descriptors as the loaded sound definitions do.
 							for i := 1; i < len(s.Audio.bySound); i++ {
-								s.Audio.bySound[i].Field12 = 1
+								s.Audio.bySound[i].SampleReferenceCount = 1
 							}
 							s.Audio.inAudio = !queued
 							// Production audio stores C-owned object pointers in its

@@ -181,7 +181,7 @@ func (sc *e2eScenario) CheckShopAudio(mode, count int, effect, name string) {
 				id = sound.SoundTreasurePickup
 				e2eLog.Printf("SHOP COIN AUDIO ARMED: original-id=307 real stock effect and native source submission")
 				if noxServer != nil {
-					e2eLog.Printf("SHOP AUDIO DESCRIPTORS: TreasurePickup=%d InventoryPickup=%d", noxServer.Audio.Field12(sound.SoundTreasurePickup), noxServer.Audio.Field12(sound.SoundInventoryPickup))
+					e2eLog.Printf("SHOP AUDIO DESCRIPTORS: TreasurePickup=%d InventoryPickup=%d", noxServer.Audio.SampleReferenceCount_501940(sound.SoundTreasurePickup), noxServer.Audio.SampleReferenceCount_501940(sound.SoundInventoryPickup))
 				}
 			} else {
 				if effect != "" && effect != id.String() {

@@ -19,7 +19,7 @@ func TestElevatorAudioBindingOriginal(t *testing.T) {
 	s.Audio.Init(s)
 	t.Cleanup(s.Audio.Free)
 	for id := 249; id <= 260; id++ {
-		s.Audio.bySound[id].Field12 = 1
+		s.Audio.bySound[id].SampleReferenceCount = 1
 	}
 	var owner *Object
 	var got []uint32

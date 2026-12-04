@@ -60,7 +60,7 @@ func init() {
 			source.Shape.Kind, source.Shape.Circle.R = server.ShapeKindCircle, 14
 			source.Direction1, source.Direction2 = 128, 77
 			id := uint32(noxServer.Types.IndByID("MercArcherArrow"))
-			if id == 0 || noxServer.Audio.Field12(889) <= 0 {
+			if id == 0 || noxServer.Audio.SampleReferenceCount_501940(889) <= 0 {
 				fail("original projectile numeric type and audio descriptor required")
 				return true
 			}

@@ -78,8 +78,8 @@ func TestServerAudioReadAVNT502120SignedFieldsAndConsumption(t *testing.T) {
 	}
 	descriptor := &audio.bySound[soundID]
 	if descriptor.MaxDist != -15 || descriptor.Flags != 0xffff8000 ||
-		descriptor.Field8 != 0xa3 || descriptor.Field12 != 2 ||
-		descriptor.Field16 != 0xa2 || descriptor.Field20 != 0xa4 {
+		descriptor.BaseVolumePercent != 0xa3 || descriptor.SampleReferenceCount != 2 ||
+		descriptor.SelectionFlags != 0xa2 || descriptor.PerListenerLimit != 0xa4 {
 		t.Fatalf("descriptor = %+v", descriptor)
 	}
 }
@@ -98,17 +98,17 @@ func TestServerAudioReadAVNT502120ZeroSoundCountsAndGates(t *testing.T) {
 	descriptor := &audio.bySound[sound.SoundNone]
 	descriptor.MaxDist = 10
 	descriptor.Flags = 11
-	descriptor.Field8 = 12
-	descriptor.Field12 = math.MaxUint32
-	descriptor.Field16 = 14
-	descriptor.Field20 = 15
+	descriptor.BaseVolumePercent = 12
+	descriptor.SampleReferenceCount = math.MaxUint32
+	descriptor.SelectionFlags = 14
+	descriptor.PerListenerLimit = 15
 
 	if !audio.ReadAVNT(f) {
 		t.Fatal("ReadAVNT = false")
 	}
 	if descriptor.MaxDist != 10 || descriptor.Flags != 11 ||
-		descriptor.Field8 != 12 || descriptor.Field12 != 0 ||
-		descriptor.Field16 != 14 || descriptor.Field20 != 15 {
+		descriptor.BaseVolumePercent != 12 || descriptor.SampleReferenceCount != 0 ||
+		descriptor.SelectionFlags != 14 || descriptor.PerListenerLimit != 15 {
 		t.Fatalf("sound-zero descriptor = %+v", descriptor)
 	}
 }
@@ -124,13 +124,13 @@ func TestServerAudioReadAVNT502120UninitializedStillCountsOpcode7(t *testing.T) 
 	audio := &serverAudio{}
 	descriptor := &audio.bySound[soundID]
 	descriptor.MaxDist = 40
-	descriptor.Field12 = 3
-	descriptor.Field16 = 5
+	descriptor.SampleReferenceCount = 3
+	descriptor.SelectionFlags = 5
 
 	if !audio.ReadAVNT(f) {
 		t.Fatal("ReadAVNT = false")
 	}
-	if descriptor.MaxDist != 40 || descriptor.Field12 != 4 || descriptor.Field16 != 5 {
+	if descriptor.MaxDist != 40 || descriptor.SampleReferenceCount != 4 || descriptor.SelectionFlags != 5 {
 		t.Fatalf("uninitialized descriptor = %+v", descriptor)
 	}
 }

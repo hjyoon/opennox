@@ -47,12 +47,12 @@ func TestReadAudioEventAUDList502320SignedCountAndCompletion(t *testing.T) {
 const audioEventAUDDescriptorBase502370 = uint64(0x1_0000_0000)
 
 type audioEventAUDFields502370 struct {
-	maxDistance int32
-	flags       uint32
-	field8      uint32
-	field12     uint32
-	field16     uint32
-	field20     uint32
+	maxDistance          int32
+	flags                uint32
+	baseVolumePercent    uint32
+	sampleReferenceCount uint32
+	selectionFlags       uint32
+	perListenerLimit     uint32
 }
 
 type audioEventAUDWorld502370 struct {
@@ -163,21 +163,21 @@ func (w *audioEventAUDWorld502370) hooks() audioEventAUDRecordHooks502370[uint32
 			w.observe(fmt.Sprintf("flags:%#x=%08x", descriptor, value))
 			w.field(descriptor).flags = value
 		},
-		storeField8: func(descriptor uint64, value uint32) {
+		storeBaseVolumePercent: func(descriptor uint64, value uint32) {
 			w.observe(fmt.Sprintf("field8:%#x=%d", descriptor, value))
-			w.field(descriptor).field8 = value
+			w.field(descriptor).baseVolumePercent = value
 		},
-		incrementField12: func(descriptor uint64) {
+		incrementSampleReferenceCount: func(descriptor uint64) {
 			w.observe(fmt.Sprintf("inc12:%#x", descriptor))
-			w.field(descriptor).field12++
+			w.field(descriptor).sampleReferenceCount++
 		},
-		storeField16: func(descriptor uint64, value uint32) {
+		storeSelectionFlags: func(descriptor uint64, value uint32) {
 			w.observe(fmt.Sprintf("field16:%#x=%d", descriptor, value))
-			w.field(descriptor).field16 = value
+			w.field(descriptor).selectionFlags = value
 		},
-		storeField20: func(descriptor uint64, value uint32) {
+		storePerListenerLimit: func(descriptor uint64, value uint32) {
 			w.observe(fmt.Sprintf("field20:%#x=%d", descriptor, value))
-			w.field(descriptor).field20 = value
+			w.field(descriptor).perListenerLimit = value
 		},
 	}
 }
@@ -189,9 +189,9 @@ func TestReadAudioEventAUDRecord502370ActiveOrderSignedFieldsAndNativeDescriptor
 	w.i8 = []int8{-1, 2, 0}
 	descriptor := audioEventAUDDescriptor502370(w.sound)
 	w.fields[descriptor] = &audioEventAUDFields502370{
-		maxDistance: 9,
-		field12:     math.MaxUint32,
-		field16:     11,
+		maxDistance:          9,
+		sampleReferenceCount: math.MaxUint32,
+		selectionFlags:       11,
 	}
 
 	if !readAudioEventAUDRecord502370(w.hooks()) {
@@ -227,12 +227,12 @@ func TestReadAudioEventAUDRecord502370ActiveOrderSignedFieldsAndNativeDescriptor
 		t.Fatalf("descriptor = %#x, want native-width token above 4 GiB", descriptor)
 	}
 	wantFields := &audioEventAUDFields502370{
-		maxDistance: 105,
-		flags:       0xffff8000,
-		field8:      254,
-		field12:     1,
-		field16:     2,
-		field20:     253,
+		maxDistance:          105,
+		flags:                0xffff8000,
+		baseVolumePercent:    254,
+		sampleReferenceCount: 1,
+		selectionFlags:       2,
+		perListenerLimit:     253,
 	}
 	if !reflect.DeepEqual(w.fields[descriptor], wantFields) {
 		t.Fatalf("fields = %+v, want %+v", w.fields[descriptor], wantFields)

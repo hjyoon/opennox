@@ -220,7 +220,7 @@ func (w *remotePlayerAudioWorld501CA0) hooks() remotePlayerAudioHooks501CA0[
 			w.event(fmt.Sprintf("fade:%d:%#x:%#x", sound, eventPosition, listenerPosition))
 			return w.fadeValue
 		},
-		loadSoundField20: func(sound int32) int32 {
+		loadPerListenerLimit: func(sound int32) int32 {
 			w.event(fmt.Sprintf("sound-field20:%d", sound))
 			return w.soundField20[sound]
 		},

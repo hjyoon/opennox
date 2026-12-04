@@ -113,7 +113,7 @@ func defaultDamageWorldRuntime4E0B30(s *server.Server) server.DefaultDamageWorld
 				return false
 			}
 			id := sound.ID(*(*uint32)(unsafe.Add(soundSet, 8*4)))
-			return id != 0 && s.Audio.Field12(id) > 0
+			return id != 0 && s.Audio.SampleReferenceCount_501940(id) > 0
 		},
 		DefaultDamageSound: func(target, source *server.Object) {
 			server.Nox_xxx_soundDefaultDamageSound_532E20(target, source)

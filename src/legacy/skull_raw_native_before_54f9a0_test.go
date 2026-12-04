@@ -162,7 +162,7 @@ func skullRawActualControls54F9A0(t *testing.T, s *server.Server, source, target
 	wire = append(wire, name...)
 	wire = append(wire, 0, 0, 0, 40, 0, 1, 0, 0, 0, 1, 'x', 0)
 	file := simplePolypAUDFile54CAE0{bytes.NewReader(wire)}
-	if !s.Audio.ReadAUD(file) || file.Len() != 0 || s.Audio.Field12(889) != 1 {
+	if !s.Audio.ReadAUD(file) || file.Len() != 0 || s.Audio.SampleReferenceCount_501940(889) != 1 {
 		t.Fatal("actual stock sound descriptor reader")
 	}
 	s.Audio.Reset()

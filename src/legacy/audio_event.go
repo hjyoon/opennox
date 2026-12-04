@@ -14,7 +14,7 @@ import (
 
 //export nox_xxx_getSevenDwords3_501940
 func nox_xxx_getSevenDwords3_501940(i int32) int32 {
-	return GetServer().S().Audio.Field12(sound.ID(i))
+	return GetServer().S().Audio.SampleReferenceCount_501940(sound.ID(i))
 }
 
 //export nox_xxx_aud_501960

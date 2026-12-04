@@ -6,7 +6,7 @@ import "github.com/opennox/opennox/v1/common/sound"
 // descriptors. File position changes and descriptor writes retain the
 // original ordering; only the caller-owned input abstraction is Go-native.
 func (s *serverAudio) ReadAVNT(f File) bool {
-	return readAudioEventAVNT502120(audioEventAVNTHooks502120[sound.ID, *audioEvent2]{
+	return readAudioEventAVNT502120(audioEventAVNTHooks502120[sound.ID, *serverSoundDescriptor]{
 		loadInitialized: func() bool {
 			return s.inited
 		},
@@ -18,26 +18,26 @@ func (s *serverAudio) ReadAVNT(f File) bool {
 		readU8:    f.ReadU8,
 		readI16:   f.ReadI16,
 		skip:      f.Skip,
-		descriptor: func(id sound.ID) *audioEvent2 {
+		descriptor: func(id sound.ID) *serverSoundDescriptor {
 			return &s.bySound[id]
 		},
-		storeMaxDistance: func(descriptor *audioEvent2, value int32) {
+		storeMaxDistance: func(descriptor *serverSoundDescriptor, value int32) {
 			descriptor.MaxDist = int(value)
 		},
-		storeFlags: func(descriptor *audioEvent2, value uint32) {
+		storeFlags: func(descriptor *serverSoundDescriptor, value uint32) {
 			descriptor.Flags = value
 		},
-		storeField8: func(descriptor *audioEvent2, value uint32) {
-			descriptor.Field8 = value
+		storeBaseVolumePercent: func(descriptor *serverSoundDescriptor, value uint32) {
+			descriptor.BaseVolumePercent = value
 		},
-		incrementField12: func(descriptor *audioEvent2) {
-			descriptor.Field12++
+		incrementSampleReferenceCount: func(descriptor *serverSoundDescriptor) {
+			descriptor.SampleReferenceCount++
 		},
-		storeField16: func(descriptor *audioEvent2, value uint32) {
-			descriptor.Field16 = value
+		storeSelectionFlags: func(descriptor *serverSoundDescriptor, value uint32) {
+			descriptor.SelectionFlags = value
 		},
-		storeField20: func(descriptor *audioEvent2, value uint32) {
-			descriptor.Field20 = int(value)
+		storePerListenerLimit: func(descriptor *serverSoundDescriptor, value uint32) {
+			descriptor.PerListenerLimit = int(value)
 		},
 	})
 }

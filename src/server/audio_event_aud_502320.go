@@ -38,13 +38,13 @@ type audioEventAUDRecordHooks502370[S comparable, D any] struct {
 	readI8  func() int8
 	skip    func(int)
 
-	descriptor       func(S) D
-	storeMaxDistance func(D, int32)
-	storeFlags       func(D, uint32)
-	storeField8      func(D, uint32)
-	incrementField12 func(D)
-	storeField16     func(D, uint32)
-	storeField20     func(D, uint32)
+	descriptor                    func(S) D
+	storeMaxDistance              func(D, int32)
+	storeFlags                    func(D, uint32)
+	storeBaseVolumePercent        func(D, uint32)
+	incrementSampleReferenceCount func(D)
+	storeSelectionFlags           func(D, uint32)
+	storePerListenerLimit         func(D, uint32)
 }
 
 // readAudioEventAUDRecord502370 preserves the original AUD record reader.
@@ -72,16 +72,16 @@ func readAudioEventAUDRecord502370[S comparable, D any](
 	}
 
 	flags := hooks.readI16()
-	field8 := hooks.readU8()
+	baseVolumePercent := hooks.readU8()
 	maxDistance := hooks.readI16()
-	field20 := hooks.readU8()
+	perListenerLimit := hooks.readU8()
 	descriptor := hooks.descriptor(sound)
 	if maxDistance > 0 {
 		hooks.storeMaxDistance(descriptor, int32(maxDistance)*audioEventAUDDistanceScale502370)
 	}
 	hooks.storeFlags(descriptor, uint32(int32(flags)))
-	hooks.storeField8(descriptor, uint32(field8))
-	hooks.storeField20(descriptor, uint32(field20))
+	hooks.storeBaseVolumePercent(descriptor, uint32(baseVolumePercent))
+	hooks.storePerListenerLimit(descriptor, uint32(perListenerLimit))
 	hooks.skip(3)
 
 	for {
@@ -90,8 +90,8 @@ func readAudioEventAUDRecord502370[S comparable, D any](
 			break
 		}
 		hooks.skip(int(length))
-		hooks.incrementField12(descriptor)
+		hooks.incrementSampleReferenceCount(descriptor)
 	}
-	hooks.storeField16(descriptor, 2)
+	hooks.storeSelectionFlags(descriptor, 2)
 	return true
 }

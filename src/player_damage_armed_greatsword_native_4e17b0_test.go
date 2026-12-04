@@ -63,7 +63,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 	name := sound.ID(890).String()
 	audioData := append([]byte{byte(len(name))}, []byte(name)...)
 	audioData = append(audioData, 7, 1, 'a', 0, 0)
-	if !s.Audio.ReadAVNT(&npcShieldAudioFile4E17B0{reader: bytes.NewReader(audioData)}) || s.Audio.Field12(890) != 1 {
+	if !s.Audio.ReadAVNT(&npcShieldAudioFile4E17B0{reader: bytes.NewReader(audioData)}) || s.Audio.SampleReferenceCount_501940(890) != 1 {
 		t.Fatal("synthetic GreatSword sound descriptor")
 	}
 	s.Audio.Reset()

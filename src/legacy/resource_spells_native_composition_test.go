@@ -127,7 +127,7 @@ func TestResourceSpellsNativeDefaultComposition(t *testing.T) {
 	}
 	audioFile.Free()
 	for _, id := range []sound.ID{sound.SoundRestoreHealth, sound.SoundRestoreMana, sound.SoundLesserHealEffect} {
-		if s.Audio.Field12(id) != 1 {
+		if s.Audio.SampleReferenceCount_501940(id) != 1 {
 			t.Fatal("real AUD sample count", id)
 		}
 	}

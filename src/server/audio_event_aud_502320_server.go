@@ -17,7 +17,7 @@ func (s *serverAudio) ReadAUD(f File) bool {
 // position changes and descriptor writes retain the original ordering; only
 // the caller-owned input abstraction is Go-native.
 func (s *serverAudio) readAUDRec(f File) bool {
-	return readAudioEventAUDRecord502370(audioEventAUDRecordHooks502370[sound.ID, *audioEvent2]{
+	return readAudioEventAUDRecord502370(audioEventAUDRecordHooks502370[sound.ID, *serverSoundDescriptor]{
 		readName: f.ReadString8,
 		resolveSound: func(name string) sound.ID {
 			return sound.ByName(name)
@@ -30,26 +30,26 @@ func (s *serverAudio) readAUDRec(f File) bool {
 		readU8:  f.ReadU8,
 		readI8:  f.ReadI8,
 		skip:    f.Skip,
-		descriptor: func(id sound.ID) *audioEvent2 {
+		descriptor: func(id sound.ID) *serverSoundDescriptor {
 			return &s.bySound[id]
 		},
-		storeMaxDistance: func(descriptor *audioEvent2, value int32) {
+		storeMaxDistance: func(descriptor *serverSoundDescriptor, value int32) {
 			descriptor.MaxDist = int(value)
 		},
-		storeFlags: func(descriptor *audioEvent2, value uint32) {
+		storeFlags: func(descriptor *serverSoundDescriptor, value uint32) {
 			descriptor.Flags = value
 		},
-		storeField8: func(descriptor *audioEvent2, value uint32) {
-			descriptor.Field8 = value
+		storeBaseVolumePercent: func(descriptor *serverSoundDescriptor, value uint32) {
+			descriptor.BaseVolumePercent = value
 		},
-		incrementField12: func(descriptor *audioEvent2) {
-			descriptor.Field12++
+		incrementSampleReferenceCount: func(descriptor *serverSoundDescriptor) {
+			descriptor.SampleReferenceCount++
 		},
-		storeField16: func(descriptor *audioEvent2, value uint32) {
-			descriptor.Field16 = value
+		storeSelectionFlags: func(descriptor *serverSoundDescriptor, value uint32) {
+			descriptor.SelectionFlags = value
 		},
-		storeField20: func(descriptor *audioEvent2, value uint32) {
-			descriptor.Field20 = int(value)
+		storePerListenerLimit: func(descriptor *serverSoundDescriptor, value uint32) {
+			descriptor.PerListenerLimit = int(value)
 		},
 	})
 }

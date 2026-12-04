@@ -104,15 +104,15 @@ func (s *Server) UpdateRemotePlayerAudio501CA0(unit *Object, runtime RemotePlaye
 		fade: func(id int32, eventPosition, listenerPosition *types.Pointf) int32 {
 			return runtime.Fade(sound.ID(id), eventPosition, listenerPosition)
 		},
-		loadSoundField20: func(id int32) int32 {
-			return int32(s.Audio.Field20(sound.ID(id)))
+		loadPerListenerLimit: func(id int32) int32 {
+			return int32(s.Audio.PerListenerLimit(sound.ID(id)))
 		},
 		addAudio: func(event *AudioEvent, fade int32) {
 			s.Audio.AddAudio(event, int(fade))
 		},
 		sendDirect: runtime.SendDirect,
 		loadEventNext: func(event *AudioEvent) *AudioEvent {
-			return event.next0
+			return event.nextQueuedEvent
 		},
 		flush: runtime.Flush,
 	})

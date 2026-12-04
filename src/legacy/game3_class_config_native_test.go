@@ -228,9 +228,9 @@ func TestGame3RadioNativeCEntryAndGC(t *testing.T) {
 	if b.DrawData().Field0&4 == 0 || a.DrawData().Field0&4 != 0 {
 		t.Fatal("programmatic native sibling traversal")
 	}
-	old := optionsRoot
-	optionsRoot = nil
-	defer func() { optionsRoot = old }()
+	old := shellOptionsRoot_7141AC
+	shellOptionsRoot_7141AC = nil
+	defer func() { shellOptionsRoot_7141AC = old }()
 	if got := cfixture.Game3UnknownOptions(a); got != [3]int{0, 0, 1} {
 		t.Fatalf("bounded nil-options/unknown-event/key states %v", got)
 	}

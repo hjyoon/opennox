@@ -206,7 +206,7 @@ func finishBriefingFadeIn_44E320() {
 	legacy.Get_dword_5d4594_831236().Capture(false)
 	c.GUI.Focus(nil)
 	legacy.Get_dword_5d4594_831236().Hide()
-	sub_450580()
+	finishBriefingPlayback_450580()
 	sub_43DDA0()
 	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	if legacy.Get_dword_5d4594_831220() == 255 {
@@ -221,7 +221,7 @@ func finishBriefingFadeIn_44E320() {
 	}
 	fadeDuration := int(nox_client_getIntroScreenDuration_44E3B0())
 	c.r.FadeOutScreen(fadeDuration, true, func() {
-		sub_450580()
+		finishBriefingPlayback_450580()
 		legacy.Set_dword_5d4594_831260(0)
 		setCoopPaused_413A00(0)
 	})
@@ -532,8 +532,8 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			sub_4D6F90(0)
 			noxServer.nox_xxx_setQuest_4D6F60(0)
 			legacy.Sub_4D6F80(0)
-			if sub_473670() == 0 {
-				nox_client_toggleMap_473610()
+			if minimapVisible_473670() == 0 {
+				toggleMinimap_473610()
 			}
 			legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
 			legacy.Nox_xxx_cliSetMinimapZoom_472520(2300)
@@ -576,8 +576,8 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			noxServer.nox_game_setQuestStage_4E3CD0(0)
 			legacy.Sub_4D7440(0)
 			legacy.Nox_xxx_cliSetMinimapZoom_472520(2300)
-			if sub_473670() == 0 {
-				nox_client_toggleMap_473610()
+			if minimapVisible_473670() == 0 {
+				toggleMinimap_473610()
 			}
 			legacy.Sub_461440(0)
 			if nox_xxx_parseGamedataBinPre_4D1630() == 0 {

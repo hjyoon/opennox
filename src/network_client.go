@@ -479,7 +479,7 @@ func (c *Client) HandleMessage(ind ntype.PlayerInd, msg netmsg.Message) int {
 func (c *Client) nox_xxx_netOnPacketRecvCli48EA70(ind ntype.PlayerInd, data []byte) int {
 	orig := data
 	var iters [][]byte
-	c.guiFPS.sub_470A80()
+	c.guiFPS.noteReceivedPacket_470A80()
 	var (
 		localFrame   uint32
 		localFrame16 uint16

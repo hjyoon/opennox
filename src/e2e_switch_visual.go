@@ -193,7 +193,7 @@ func e2eMinimapWallSamples(grid image.Point, direction byte, center, size image.
 }
 
 func e2eMinimapWallRaster(grid image.Point, direction byte, visible bool, label string) error {
-	if sub_473670() == 0 {
+	if minimapVisible_473670() == 0 {
 		return fmt.Errorf("minimap was not opened through normal Tab input")
 	}
 	legacy.SetMinimapZoom(100)
@@ -294,9 +294,9 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 		})
 		if cycle == 0 {
 			sc.Key(keybind.KeyTab, name+" close minimap")
-			sc.addWhen(2, name+" map hidden", 120, func() bool { return sub_473670() == 0 }, nil)
+			sc.addWhen(2, name+" map hidden", 120, func() bool { return minimapVisible_473670() == 0 }, nil)
 			sc.Key(keybind.KeyTab, name+" reopen minimap")
-			sc.addWhen(2, name+" map visible", 120, func() bool { return sub_473670() != 0 }, func() { check(3, false, "reopened minimap") })
+			sc.addWhen(2, name+" map visible", 120, func() bool { return minimapVisible_473670() != 0 }, func() { check(3, false, "reopened minimap") })
 		}
 		sc.add(1, fmt.Sprintf("%s cycle%d close", name, cycle), func() {
 			asWallS(f.wall).Enable(true)

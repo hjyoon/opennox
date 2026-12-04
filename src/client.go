@@ -75,8 +75,8 @@ type Client struct {
 	pendingGameVideoMode          image.Point
 	language                      gameLanguage
 	inDraw1                       bool
-	dragndrapSpell                uint32
-	dragndropSpellType            int
+	draggedSpellID_6E037C         uint32
+	draggedSpellKind_6E0380       int
 	dragndropItem                 *client.Drawable
 	cursorTooltipOffset_6E0388    image.Point
 	cursorDrawOrigin_6E0390       image.Point

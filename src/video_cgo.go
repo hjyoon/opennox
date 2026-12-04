@@ -148,8 +148,8 @@ func nox_video_setFullScreen(v int) {
 	noxClient.UpdateFullScreen(v)
 }
 
-func sub_430C30_set_video_max(w, h int) {
-	videoSetMaxSize(image.Point{X: w, Y: h})
+func setVideoMaxSize_430C30(width, height int) {
+	videoSetMaxSize(image.Point{X: width, Y: height})
 }
 
 func (c *Client) videoGetGameMode() image.Point {
@@ -507,61 +507,61 @@ func (r *NoxRender) drawSoftwareCursor_48B3F0(img *noxrender.Image, pos image.Po
 	return 1
 }
 
-func nox_draw_setCutSize_476700(cutPerc int, a2 int) {
-	noxClient.nox_draw_setCutSize(cutPerc, a2)
+func nox_draw_setCutSize_476700(percent int, relativeDelta int) {
+	noxClient.nox_draw_setCutSize(percent, relativeDelta)
 }
-func (c *Client) nox_draw_setCutSize(perc int, a2 int) {
-	vp := c.Viewport()
-	bsz := noxPixBuffer.img.Size()
-	v2 := a2
-	v4 := vp.Size.X
-	if a2 != 0 {
-		v7 := 0
-		for v7 < 4 {
-			perc = v2 + 100*(bsz.X-2*vp.Screen.Min.X)/bsz.X
-			v6 := perc * bsz.X / 100
-			if v2 >= 0 {
-				v2++
+func (c *Client) nox_draw_setCutSize(percent int, relativeDelta int) {
+	viewport := c.Viewport()
+	backbufferSize := noxPixBuffer.img.Size()
+	delta := relativeDelta
+	currentWidth := viewport.Size.X
+	if relativeDelta != 0 {
+		widthChange := 0
+		for widthChange < 4 {
+			percent = delta + 100*(backbufferSize.X-2*viewport.Screen.Min.X)/backbufferSize.X
+			newWidth := percent * backbufferSize.X / 100
+			if delta >= 0 {
+				delta++
 			} else {
-				v2--
+				delta--
 			}
-			if v6-v4 < 0 {
-				v7 = v4 - v6
+			if newWidth-currentWidth < 0 {
+				widthChange = currentWidth - newWidth
 			} else {
-				v7 = v6 - v4
+				widthChange = newWidth - currentWidth
 			}
 		}
 	}
-	if perc < 40 {
-		perc = 40
+	if percent < 40 {
+		percent = 40
 	}
-	if perc > 100 {
-		perc = 100
+	if percent > 100 {
+		percent = 100
 	}
-	nox_video_cutSize = perc
+	nox_video_cutSize = percent
 
-	vp.Screen.Min.X = int(uint32((bsz.X-perc*bsz.X/100)/2) & 0xFFFFFFFC)
-	if vp.Screen.Min.X < 0 {
-		vp.Screen.Min.X = 0
-	}
-
-	vp.Screen.Min.Y = (bsz.Y - perc*bsz.Y/100) / 2
-	if vp.Screen.Min.Y < 0 {
-		vp.Screen.Min.Y = 0
+	viewport.Screen.Min.X = int(uint32((backbufferSize.X-percent*backbufferSize.X/100)/2) & 0xFFFFFFFC)
+	if viewport.Screen.Min.X < 0 {
+		viewport.Screen.Min.X = 0
 	}
 
-	vp.Screen.Max.X = int(uint32(bsz.X-vp.Screen.Min.X+2) & 0xFFFFFFFC)
-	if vp.Screen.Max.X >= bsz.X {
-		vp.Screen.Max.X = bsz.X - 1
+	viewport.Screen.Min.Y = (backbufferSize.Y - percent*backbufferSize.Y/100) / 2
+	if viewport.Screen.Min.Y < 0 {
+		viewport.Screen.Min.Y = 0
 	}
 
-	vp.Screen.Max.Y = bsz.Y - vp.Screen.Min.Y - 1
-	if vp.Screen.Max.Y >= bsz.Y {
-		vp.Screen.Max.Y = bsz.Y - 1
+	viewport.Screen.Max.X = int(uint32(backbufferSize.X-viewport.Screen.Min.X+2) & 0xFFFFFFFC)
+	if viewport.Screen.Max.X >= backbufferSize.X {
+		viewport.Screen.Max.X = backbufferSize.X - 1
 	}
 
-	vp.Size.X = vp.Screen.Dx() + 1
-	vp.Size.Y = vp.Screen.Dy() + 1
+	viewport.Screen.Max.Y = backbufferSize.Y - viewport.Screen.Min.Y - 1
+	if viewport.Screen.Max.Y >= backbufferSize.Y {
+		viewport.Screen.Max.Y = backbufferSize.Y - 1
+	}
+
+	viewport.Size.X = viewport.Screen.Dx() + 1
+	viewport.Size.Y = viewport.Screen.Dy() + 1
 	legacy.SetFloorBufferDirty_6F7A78(1)
 	c.GUI.ViewportMarginsDirty_973F78 = 1
 }
@@ -702,26 +702,26 @@ func (c *Client) nox_video_cursorDrawImpl_477A30(pos image.Point) {
 	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = previousRecordPosition
 }
 
-func nox_xxx_bookSaveSpellForDragDrop_477640(spellID, spellType int) {
-	noxClient.dragndropSpellSet(uint32(spellID), spellType)
+func nox_xxx_bookSaveSpellForDragDrop_477640(spellID, spellKind int) {
+	noxClient.setDraggedSpell(uint32(spellID), spellKind)
 }
 
 func nox_xxx_bookSpellDnDclear_477660() {
-	noxClient.dragndropSpellClear()
+	noxClient.clearDraggedSpell()
 }
 
 func nox_xxx_bookGetSpellDnDType_477670() int {
-	return noxClient.dragndropSpellType
+	return noxClient.draggedSpellKind_6E0380
 }
 
-func (c *Client) dragndropSpellSet(id uint32, typ int) {
-	c.dragndrapSpell = id
-	c.dragndropSpellType = typ
+func (c *Client) setDraggedSpell(spellID uint32, kind int) {
+	c.draggedSpellID_6E037C = spellID
+	c.draggedSpellKind_6E0380 = kind
 }
 
-func (c *Client) dragndropSpellClear() {
-	c.dragndrapSpell = 0
-	c.dragndropSpellType = 0
+func (c *Client) clearDraggedSpell() {
+	c.draggedSpellID_6E037C = 0
+	c.draggedSpellKind_6E0380 = 0
 }
 
 func (c *Client) dragndropGetItem() *client.Drawable {
@@ -752,15 +752,15 @@ func (c *Client) nox_client_drawCursorAndTooltips_477830() {
 		c.dragndropItem.SetPos(mpos)
 		legacy.CallDrawFunc(c.dragndropItem, vp)
 	}
-	if c.dragndrapSpell != 0 { // Player is dragging spell or ability
+	if c.draggedSpellID_6E037C != 0 { // Player is dragging spell or ability
 		pl := c.srv.Players.ByID(legacy.ClientPlayerNetCode())
 		if pl == nil || pl.PlayerClass() != player.Warrior {
-			sp := c.srv.Spells.DefByInd(spell.ID(c.dragndrapSpell)) // Spell icon
+			sp := c.srv.Spells.DefByInd(spell.ID(c.draggedSpellID_6E037C)) // Spell icon
 			if sp != nil && sp.Icon != nil {
 				c.r.DrawImageAt((*noxrender.Image)(sp.Icon), mpos.Sub(image.Point{X: 15, Y: 15}))
 			}
 		} else {
-			img := c.srv.abilities.getIcon(server.Ability(c.dragndrapSpell), 0) // Ability icon
+			img := c.srv.abilities.getIcon(server.Ability(c.draggedSpellID_6E037C), 0) // Ability icon
 			if img != nil {
 				c.r.DrawImageAt(img, mpos.Sub(image.Point{X: 15, Y: 15}))
 			}
@@ -823,10 +823,10 @@ func (c *Client) sub_444C50() {
 	}
 }
 
-func sub_478000() int {
+func cancelInventoryAndSpellDrag_478000() int {
 	c := noxClient
-	legacy.Sub_467CD0()
-	if c.dragndropSpellType != 0 {
+	legacy.CancelInventoryDrag_467CD0()
+	if c.draggedSpellKind_6E0380 != 0 {
 		c.GUI.Captured().Capture(false)
 		nox_xxx_bookSpellDnDclear_477660()
 	}

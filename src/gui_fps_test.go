@@ -35,15 +35,15 @@ func TestGUIFPSReopenStartsANewSample(t *testing.T) {
 	g := gui.New(nil)
 	t.Cleanup(g.DestroyAll)
 	counter := guiFPS{win: g.NewWindowRaw(nil, gui.StatusEnabled|gui.StatusHidden, 0, 0, 32, 32, nil)}
-	counter.sub_470A60()
+	counter.toggleFPSCounter_470A60()
 	for i := range uint64(11) {
 		counter.sample(i * 40)
 	}
 	if counter.fps != 25 {
 		t.Fatalf("initial FPS = %d, want 25", counter.fps)
 	}
-	counter.sub_470A60()
-	counter.sub_470A60()
+	counter.toggleFPSCounter_470A60()
+	counter.toggleFPSCounter_470A60()
 	for i := range uint64(11) {
 		counter.sample(10000 + i*33)
 	}

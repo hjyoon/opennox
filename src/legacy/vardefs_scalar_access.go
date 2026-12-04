@@ -275,8 +275,8 @@ func SetWorldDrawSuppressed_85B7C4(value int) {
 	legacyWords.worldDrawSuppressed_85B7C4 = legacyUint32(value)
 }
 
-func Set_dword_5d4594_831224(v int) {
-	legacyWords.dword_5d4594_831224 = legacyUint32(v)
+func SetBriefingNarrationEnabled_69F48C(enabled int) {
+	legacyWords.briefingNarrationEnabled_69F48C = legacyUint32(enabled)
 }
 
 func Set_dword_5d4594_823776(v int) {

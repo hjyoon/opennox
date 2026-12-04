@@ -367,7 +367,7 @@ func createSummonList(pos image.Point) {
 			summonSelected = nil
 		}
 	})
-	setSummonCallbacks(popup, 4, nil, func(win *gui.Window, _ *gui.WindowData) int { return Sub_4C26F0(win) }, nil)
+	setSummonCallbacks(popup, 4, nil, func(win *gui.Window, _ *gui.WindowData) int { return DrawSummonCommandPopup_4C26F0(win) }, nil)
 	popup.ShowModal()
 	for i, command := range summonCommands {
 		button := newSummonWindow(popup, 8, 0, int32(i)*(row+2), width, row+1)

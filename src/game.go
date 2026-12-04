@@ -289,8 +289,8 @@ func startServer() bool {
 		legacy.Nox_xxx_cliShowHideTubes_470AA0(1)
 	}
 	legacy.Sub_4D6F80(0)
-	if sub_473670() == 0 {
-		nox_client_toggleMap_473610()
+	if minimapVisible_473670() == 0 {
+		toggleMinimap_473610()
 	}
 	if !isServerQuest {
 		legacy.Nox_xxx_cliShowHideTubes_470AA0(0)

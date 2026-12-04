@@ -509,7 +509,7 @@ func startOptionsMenuSlideOut_4AA9C0() int {
 		videoUpdateGameMode(guiOptionsRes)
 	}
 	writeConfigLegacy("nox.cfg")
-	legacy.Get_nox_wnd_xxx_1309740().SetState(gui.AnimOut)
+	legacy.ShellOptionsAnimation_7141C0().SetState(gui.AnimOut)
 	gui.SetAnimGlobalState(gui.AnimOut)
 	clientPlaySoundSpecial(sound.SoundShellSlideOut, 100)
 	return 1

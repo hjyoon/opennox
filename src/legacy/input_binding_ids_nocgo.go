@@ -26,10 +26,10 @@ var inputBindingIDs = inputBindingWindowIdentities{
 
 func init() {
 	gui.RegisterWindowProcC(inputBindingIDs.gameRoot, func(win *gui.Window, ev int, a, b uintptr) uintptr {
-		return uintptr(uint32(inputBindingAction(Sub_4C3A90, win, int32(ev), a, b)))
+		return uintptr(uint32(inputBindingAction(HandleGameInputOptionsEvent_4C3A90, win, int32(ev), a, b)))
 	})
 	gui.RegisterWindowProcC(inputBindingIDs.shellRoot, func(win *gui.Window, ev int, a, b uintptr) uintptr {
-		return uintptr(uint32(inputBindingAction(Sub_4CBE70, win, int32(ev), a, b)))
+		return uintptr(uint32(inputBindingAction(HandleMenuInputOptionsEvent_4CBE70, win, int32(ev), a, b)))
 	})
 	gui.RegisterWindowProcC(inputBindingIDs.gameList, func(win *gui.Window, ev int, a, b uintptr) uintptr {
 		return uintptr(uint32(gameInputBindings.handleList(win, int32(ev), a, b)))

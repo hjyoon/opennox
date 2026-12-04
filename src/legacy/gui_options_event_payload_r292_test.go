@@ -126,8 +126,8 @@ func TestInputConfigRootCallbacksDecodeEventPayload(t *testing.T) {
 			requireNativeWindowAddress(t, root)
 			requireNativeWindowAddress(t, sender)
 
-			oldGame, oldShell := Sub_4C3A90, Sub_4CBE70
-			t.Cleanup(func() { Sub_4C3A90, Sub_4CBE70 = oldGame, oldShell })
+			oldGame, oldShell := HandleGameInputOptionsEvent_4C3A90, HandleMenuInputOptionsEvent_4CBE70
+			t.Cleanup(func() { HandleGameInputOptionsEvent_4C3A90, HandleMenuInputOptionsEvent_4CBE70 = oldGame, oldShell })
 			cases := []struct {
 				name    string
 				event   int
@@ -156,9 +156,9 @@ func TestInputConfigRootCallbacksDecodeEventPayload(t *testing.T) {
 						return -17
 					}
 					if shell {
-						Sub_4CBE70 = hook
+						HandleMenuInputOptionsEvent_4CBE70 = hook
 					} else {
-						Sub_4C3A90 = hook
+						HandleGameInputOptionsEvent_4C3A90 = hook
 					}
 					if got := cfixture.InputConfigRootCallbackC(root, shell, tc.event, tc.a3, tc.a4); got != -17 {
 						t.Fatalf("C-to-Go root callback response = %d, want -17", got)

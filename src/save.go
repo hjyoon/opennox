@@ -816,7 +816,7 @@ func saveCoopGame(name string) bool {
 	if env.IsE2E() {
 		defer e2eOnSave(name)
 	}
-	sub_478000()
+	cancelInventoryAndSpellDrag_478000()
 	legacy.Nox_xxx_quickBarClose_4606B0()
 	s := noxServer
 	pl := s.Players.ByInd(server.HostPlayerIndex)

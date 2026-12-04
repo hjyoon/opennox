@@ -127,7 +127,7 @@ var legacyWords = struct {
 	dword_5d4594_816444                 legacyUint32
 	dword_5d4594_823776                 legacyUint32
 	dword_5d4594_830272                 legacyUint32
-	dword_5d4594_831224                 legacyUint32
+	briefingNarrationEnabled_69F48C     legacyUint32
 	dword_5d4594_831256                 legacyUint32
 	nox_client_gui_flag_1556112         legacyUint32
 	worldDrawSuppressed_85B7C4          legacyUint32 // GAME.EXE 0044E011 sets the flag after the screen darkens.

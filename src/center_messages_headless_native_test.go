@@ -94,7 +94,7 @@ func centerMessagesActualChild202(t *testing.T, lang int) {
 	*legacy.Get_nox_color_white_2523948_ptr() = 0x7fff
 	*memmap.PtrUint32(0x5d4594, 2597996) = 0x03e0
 	legacy.Set_nox_client_gui_flag_1556112(0)
-	*memmap.PtrUint32(0x5d4594, 1096424) = 0
+	*memmap.PtrUint32(0x5d4594, legacy.MinimapFlagsOffset_6E007C) = 0
 	c.Viewport().Screen = pix.Rect
 	c.Viewport().Size = pix.Size()
 	var original struct {

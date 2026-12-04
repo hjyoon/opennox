@@ -205,14 +205,14 @@ func setInGameHUDHidden_477530(hidden bool) {
 		*memmap.PtrUint32(0x5D4594, hudRestoreInventoryOffset_6E016C) = uint32(legacy.CloseInventoryTray_467C10())
 		*memmap.PtrUint32(0x5D4594, hudRestoreServerOptionsOffset_6E0168) = uint32(legacy.Nox_xxx_guiServerOptionsTryHide_4574D0())
 		nox_client_renderGUI_80828 = false
-		*memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) = uint32(sub_473670())
+		*memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) = uint32(minimapVisible_473670())
 		if *memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) == 1 {
-			nox_client_toggleMap_473610()
+			toggleMinimap_473610()
 		}
 		guiCon.Hide()
 		legacy.Sub_446780()
 		legacy.Sub_4AD9B0(1)
-		legacy.Sub_4C35B0(1)
+		legacy.CloseGameInputBindings_4C35B0(1)
 		hideCampaignSaveWindow_46D6F0()
 		legacy.Sub_460660()
 		*memmap.PtrUint32(0x5D4594, legacy.InGameHUDHiddenOffset_6E0174) = 1
@@ -228,7 +228,7 @@ func setInGameHUDHidden_477530(hidden bool) {
 			legacy.Nox_xxx_guiServerOptsLoad_457500()
 		}
 		if *memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) != 0 {
-			nox_client_toggleMap_473610()
+			toggleMinimap_473610()
 		}
 		if nox_xxx_xxxRenderGUI_587000_80832 {
 			nox_client_renderGUI_80828 = true
@@ -963,7 +963,7 @@ func handleCampaignSaveWindow_46C920(window *gui.Window, ev gui.WindowEvent) gui
 			return nil
 		case 503:
 			if sub_450560() {
-				sub_450580()
+				finishBriefingPlayback_450580()
 				sub_43DDA0()
 				nox_game_exit_xxx2()
 				clearQuitStartFrame_446060()
@@ -999,7 +999,7 @@ func loadSelectedCampaignSave_46CBD0() {
 }
 
 func sub_4505B0() {
-	sub_450580()
+	finishBriefingPlayback_450580()
 	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	fadeDuration := int(nox_client_getIntroScreenDuration_44E3B0())
 	noxClient.r.FadeInScreen(fadeDuration, true, finishBriefingFadeIn_44E320)
@@ -1010,12 +1010,12 @@ func sub_43DDA0() {
 	legacy.MusicModule.EndMusicOverride_43DDA0()
 }
 
-func sub_450580() {
+func finishBriefingPlayback_450580() {
 	legacy.Dialogs.ClearDialogRequest_44D8F0()
-	*memmap.PtrUint32(0x5D4594, 832488) = 1
-	legacy.Set_dword_5d4594_831224(0)
-	*memmap.PtrUint32(0x5D4594, 831292) = 0
-	*memmap.PtrUint32(0x5D4594, 831296) = 0
+	*memmap.PtrUint32(0x5D4594, legacy.BriefingReadyToFinishOffset_69F97C) = 1
+	legacy.SetBriefingNarrationEnabled_69F48C(0)
+	*memmap.PtrUint32(0x5D4594, legacy.BriefingPlaybackStartedAtOffset_69F4D0) = 0
+	*memmap.PtrUint32(0x5D4594, legacy.BriefingPlaybackStartedAtOffset_69F4D0+4) = 0
 }
 
 func setCoopSaveRequest_4DB170(requested bool, exit unsafe.Pointer, delayFrames int) {

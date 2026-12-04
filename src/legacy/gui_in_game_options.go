@@ -23,7 +23,7 @@ var (
 )
 
 func openInGameInputBindings() {
-	Sub_4C3B70()
+	RefreshGameInputBindingLists_4C3B70()
 	gameInputBindingRoot.ShowModal()
 	SetCoopPaused_413A00(1)
 }

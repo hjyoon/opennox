@@ -295,13 +295,13 @@ func setBackButtonLabel_4A19F0(name strman.ID) {
 	backBtn.SetLocalizedText(func() string { return strMan.GetStringInFile(name, "OptsBack.c") })
 }
 
-func sub_4AAA10() int {
-	v0p := legacy.Get_nox_wnd_xxx_1309740()
-	v0 := *v0p // copy before deletion
-	v0p.Free()
-	legacy.Get_dword_5d4594_1309720().Destroy()
+func finishOptionsMenuSlideOut_4AAA10() int {
+	animation := legacy.ShellOptionsAnimation_7141C0()
+	completedAnimation := *animation // copy before deletion
+	animation.Free()
+	legacy.ShellOptionsRoot_7141AC().Destroy()
 	setOptionsButtonEnabled_4A1A40(1)
-	v0.RunAfterSlideOut()
+	completedAnimation.RunAfterSlideOut()
 	return 1
 }
 
@@ -310,56 +310,56 @@ func syncInputPickupButton(root *gui.Window) {
 	root.ChildByID(id).Func94(gui.AsWindowEvent(0x4008, 0, 0))
 }
 
-func sub_4C3A90(a1, a2 int, a3 unsafe.Pointer, a4 int) int {
-	if a2 == 23 {
+func handleGameInputOptionsEvent_4C3A90(windowWord, event int, sender unsafe.Pointer, eventData int) int {
+	if event == 23 {
 		return 1
 	}
-	if a2 != 16391 {
+	if event != 16391 {
 		return 0
 	}
 	c := noxClient
-	win := legacy.AsWindowP(a3)
+	button := legacy.AsWindowP(sender)
 	clientPlaySoundSpecial(sound.SoundShellClick, 100)
-	switch win.ID() {
+	switch button.ID() {
 	case 931:
 		c.ctrl.Reset()
 		nox_common_readcfgfile("nox.cfg", true)
-		sub_4C3B70()
-		syncInputPickupButton(win.Parent())
+		refreshGameInputBindingLists_4C3B70()
+		syncInputPickupButton(button.Parent())
 	case 932:
-		legacy.Sub_4C35B0(0)
+		legacy.CloseGameInputBindings_4C35B0(0)
 	case 933:
-		sub_4C3CB0()
-		syncInputPickupButton(win.Parent())
+		restoreDefaultGameInputBindings_4C3CB0()
+		syncInputPickupButton(button.Parent())
 	case 971, 972, 973:
-		legacy.SetPickupMouseButton_430AA0(int(win.ID() - 971))
+		legacy.SetPickupMouseButton_430AA0(int(button.ID() - 971))
 	}
 	return 0
 }
 
-func sub_4CBE70(a1, a2 int, a3 unsafe.Pointer, a4 int) int {
-	if a2 == 23 {
+func handleMenuInputOptionsEvent_4CBE70(windowWord, event int, sender unsafe.Pointer, eventData int) int {
+	if event == 23 {
 		return 1
 	}
-	if a2 != 16391 {
+	if event != 16391 {
 		return 0
 	}
 	c := noxClient
-	win := legacy.AsWindowP(a3)
+	button := legacy.AsWindowP(sender)
 	clientPlaySoundSpecial(sound.SoundShellClick, 100)
-	switch win.ID() {
+	switch button.ID() {
 	case 931:
 		c.ctrl.Reset()
 		nox_common_readcfgfile("nox.cfg", true)
-		sub_4CBBF0()
-		syncInputPickupButton(win.Parent())
+		refreshMenuInputBindingLists_4CBBF0()
+		syncInputPickupButton(button.Parent())
 	case 932:
-		legacy.Sub_4CBD30()
+		legacy.ApplyMenuInputBindings_4CBD30()
 	case 933:
-		sub_4CBF40()
-		syncInputPickupButton(win.Parent())
+		restoreDefaultMenuInputBindings_4CBF40()
+		syncInputPickupButton(button.Parent())
 	case 971, 972, 973:
-		legacy.SetPickupMouseButton_430AA0(int(win.ID() - 971))
+		legacy.SetPickupMouseButton_430AA0(int(button.ID() - 971))
 	}
 	return 0
 }

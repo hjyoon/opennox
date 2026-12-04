@@ -47,10 +47,10 @@ func nox_video_getFullScreen() int32 { return int32(Nox_video_getFullScreen()) }
 func nox_video_setFullScreen(v_cgo int32) { v := int(v_cgo); Nox_video_setFullScreen(v) }
 
 //export sub_430C30_set_video_max
-func sub_430C30_set_video_max(w_cgo, h_cgo int32) {
-	w := int(w_cgo)
-	h := int(h_cgo)
-	Sub_430C30_set_video_max(w, h)
+func sub_430C30_set_video_max(width32, height32 int32) {
+	width := int(width32)
+	height := int(height32)
+	SetVideoMaxSize_430C30(width, height)
 }
 
 //export nox_xxx_screenGetSize_430C50_get_video_max
@@ -70,16 +70,16 @@ func nox_getBackbufferPitch() int32 { return int32(Nox_getBackbufferPitch()) }
 func nox_client_clearScreen_440900() { Nox_client_clearScreen_440900() }
 
 //export nox_draw_setCutSize_476700
-func nox_draw_setCutSize_476700(cutPerc C.int, a2_cgo int32) {
-	a2 := int(a2_cgo)
-	Nox_draw_setCutSize_476700(int(cutPerc), a2)
+func nox_draw_setCutSize_476700(percent C.int, relativeDelta32 int32) {
+	relativeDelta := int(relativeDelta32)
+	Nox_draw_setCutSize_476700(int(percent), relativeDelta)
 }
 
 //export nox_xxx_bookSaveSpellForDragDrop_477640
-func nox_xxx_bookSaveSpellForDragDrop_477640(a1_cgo, a2_cgo int32) {
-	a1 := int(a1_cgo)
-	a2 := int(a2_cgo)
-	Nox_xxx_bookSaveSpellForDragDrop_477640(a1, a2)
+func nox_xxx_bookSaveSpellForDragDrop_477640(spellID32, spellKind32 int32) {
+	spellID := int(spellID32)
+	spellKind := int(spellKind32)
+	Nox_xxx_bookSaveSpellForDragDrop_477640(spellID, spellKind)
 }
 
 //export nox_xxx_bookSpellDnDclear_477660
@@ -89,12 +89,12 @@ func nox_xxx_bookSpellDnDclear_477660() { Nox_xxx_bookSpellDnDclear_477660() }
 func nox_xxx_bookGetSpellDnDType_477670() int32 { return int32(Nox_xxx_bookGetSpellDnDType_477670()) }
 
 //export nox_xxx_cursorSetDraggedItem_477690
-func nox_xxx_cursorSetDraggedItem_477690(a1 *nox_drawable) {
-	Nox_xxx_cursorSetDraggedItem_477690(asDrawable(a1))
+func nox_xxx_cursorSetDraggedItem_477690(item *nox_drawable) {
+	Nox_xxx_cursorSetDraggedItem_477690(asDrawable(item))
 }
 
 //export nox_xxx_cursorResetDraggedItem_4776A0
 func nox_xxx_cursorResetDraggedItem_4776A0() { Nox_xxx_cursorResetDraggedItem_4776A0() }
 
 //export sub_478000
-func sub_478000() int32 { return int32(Sub_478000()) }
+func sub_478000() int32 { return int32(CancelInventoryAndSpellDrag_478000()) }

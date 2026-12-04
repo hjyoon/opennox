@@ -104,5 +104,5 @@ var (
 
 type CtrlEventHandler interface {
 	Reset()
-	Sub_42E8E0_go(key keybind.Event, a2 int) string
+	BindingTitle_42E8E0(event keybind.Event, bindingIndex int) string
 }

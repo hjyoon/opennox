@@ -88,7 +88,7 @@ func drawQuickbarKey(win *gui.Window, _ *gui.WindowData) int {
 		return 0
 	}
 	render := GetClient().R2()
-	text := GetClient().GetCtrlEvent().Sub_42E8E0_go(keybind.Event(win.Field92()+28), 1)
+	text := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.Event(win.Field92()+28), 1)
 	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
 	render.DrawString(render.GetFonts().AsFont(quickbarControlStorage.font), text, win.GlobalPos())
 	return 1

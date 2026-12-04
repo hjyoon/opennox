@@ -51,11 +51,11 @@ func init() {
 	legacy.CancelModalDialog_44A4E0 = cancelModalDialog_44A4E0
 	legacy.RestoreModalDialog_44A4B0 = restoreModalDialog_44A4B0
 	legacy.SetModalDialogFont_44A360 = setModalDialogFont_44A360
-	legacy.Sub_4706C0 = func(a1 int) {
-		noxClient.guiFPS.sub_4706C0(a1)
+	legacy.UpdateFPSCounterVisibility_4706C0 = func(requestShow int) {
+		noxClient.guiFPS.updateFPSCounterVisibility_4706C0(requestShow)
 	}
-	legacy.Sub_473670 = sub_473670
-	legacy.Nox_client_toggleMap_473610 = nox_client_toggleMap_473610
+	legacy.MinimapVisible_473670 = minimapVisible_473670
+	legacy.ToggleMinimap_473610 = toggleMinimap_473610
 	legacy.RefreshLobbyServerList_4378B0 = refreshLobbyServerList_4378B0
 	legacy.CollectLobbyDiscoveryResults_438770 = collectLobbyDiscoveryResults_438770
 	legacy.OpenLobbyDiscoverySocket_554B40 = openLobbyDiscoverySocket_554B40
@@ -64,11 +64,11 @@ func init() {
 	legacy.Nox_video_setMenuOptions = nox_video_setMenuOptions
 	legacy.Nox_video_applyOptions = applyOptionsVideoMode
 	legacy.SetBackButtonLabel_4A19F0 = setBackButtonLabel_4A19F0
-	legacy.Sub_4C3A90 = sub_4C3A90
-	legacy.Sub_4CBE70 = sub_4CBE70
-	legacy.Sub_4AAA10 = sub_4AAA10
+	legacy.HandleGameInputOptionsEvent_4C3A90 = handleGameInputOptionsEvent_4C3A90
+	legacy.HandleMenuInputOptionsEvent_4CBE70 = handleMenuInputOptionsEvent_4CBE70
+	legacy.FinishOptionsMenuSlideOut_4AAA10 = finishOptionsMenuSlideOut_4AAA10
 	legacy.Nox_new_window_from_file = nox_new_window_from_file
-	legacy.Sub_445B40 = clientLoadCoopAuto445B40
+	legacy.LoadCoopAutosave_445B40 = loadCoopAutosave_445B40
 	legacy.Nox_xxx_mapGenMakeInfo_4D5DB0 = nox_xxx_mapGenMakeInfo_4D5DB0
 	legacy.Nox_common_checkMapFile = nox_common_checkMapFile
 	legacy.Nox_xxx_mapReadSection_426EA0 = func(a1 unsafe.Pointer, name string) (bool, error) {
@@ -134,7 +134,7 @@ func init() {
 	legacy.Nox_getBackbufHeight = nox_getBackbufHeight
 	legacy.Nox_video_getFullScreen = nox_video_getFullScreen
 	legacy.Nox_video_setFullScreen = nox_video_setFullScreen
-	legacy.Sub_430C30_set_video_max = sub_430C30_set_video_max
+	legacy.SetVideoMaxSize_430C30 = setVideoMaxSize_430C30
 	legacy.VideoGetMaxSize = videoGetMaxSize
 	legacy.Nox_video_callCopyBackBuffer_4AD170 = nox_video_callCopyBackBuffer_4AD170
 	legacy.Nox_getBackbufferPitch = nox_getBackbufferPitch
@@ -145,7 +145,7 @@ func init() {
 	legacy.Nox_xxx_bookGetSpellDnDType_477670 = nox_xxx_bookGetSpellDnDType_477670
 	legacy.Nox_xxx_cursorSetDraggedItem_477690 = nox_xxx_cursorSetDraggedItem_477690
 	legacy.Nox_xxx_cursorResetDraggedItem_4776A0 = nox_xxx_cursorResetDraggedItem_4776A0
-	legacy.Sub_478000 = sub_478000
+	legacy.CancelInventoryAndSpellDrag_478000 = cancelInventoryAndSpellDrag_478000
 	legacy.Nox_xxx_GetEndgameDialog = nox_xxx_GetEndgameDialog
 	legacy.GameGetPlayState = gameGetPlayState
 	legacy.GodModeController4EF500 = serverSetGod4EF500
@@ -208,7 +208,7 @@ func init() {
 	legacy.AbilityFlags_425450 = abilityFlags_425450
 	legacy.Nox_xxx_netAbilRepotState_4D8100 = nox_xxx_netAbilRepotState_4D8100
 	legacy.MergeMapScriptFiles_541670 = mergeMapScriptFiles_541670
-	legacy.Sub_4C26F0 = sub_4C26F0
+	legacy.DrawSummonCommandPopup_4C26F0 = drawSummonCommandPopup_4C26F0
 	legacy.StartMainMenuSlideOut_4A1D40 = startMainMenuSlideOut_4A1D40
 	legacy.FinishBriefingFadeIn_44E320 = finishBriefingFadeIn_44E320
 	legacy.FinishMainMenuSlideOut_4A1D80 = finishMainMenuSlideOut_4A1D80
@@ -248,8 +248,8 @@ func init() {
 	legacy.SetLegacyInputSlotFrame_416150 = setLegacyInputSlotFrame_416150
 	legacy.Nox_xxx_keybind_nameByTitle_42E960 = nox_xxx_keybind_nameByTitle_42E960
 	legacy.Nox_xxx_bindevent_bindNameByTitle_42EA40 = nox_xxx_bindevent_bindNameByTitle_42EA40
-	legacy.Sub_4C3B70 = sub_4C3B70
-	legacy.Sub_4CBBF0 = sub_4CBBF0
+	legacy.RefreshGameInputBindingLists_4C3B70 = refreshGameInputBindingLists_4C3B70
+	legacy.RefreshMenuInputBindingLists_4CBBF0 = refreshMenuInputBindingLists_4CBBF0
 	legacy.ResetClientInput_430140 = resetClientInput_430140
 	legacy.Nox_xxx_playerDisconnByPlrID_4DEB00 = func(id ntype.PlayerInd) {
 		noxServer.PlayerDisconnectByIndCode4(id)
@@ -306,7 +306,7 @@ func init() {
 	legacy.DismissActiveDialog_44A400 = dismissActiveDialog_44A400
 	legacy.ShowCharacterSelection_4A4DB0 = showCharacterSelectionLegacy_4A4DB0
 	legacy.ShowCampaignSaveWindow_46D580 = showCampaignSaveWindow_46D580
-	legacy.Sub_450580 = sub_450580
+	legacy.FinishBriefingPlayback_450580 = finishBriefingPlayback_450580
 	legacy.SetCoopSaveRequest_4DB170 = setCoopSaveRequest_4DB170
 	legacy.SetCoopSaveSlotName_4DB130 = setCoopSaveSlotName_4DB130
 	legacy.Nox_xxx_harpoonBreakForPlr_537520 = nox_xxx_harpoonBreakForPlr_537520

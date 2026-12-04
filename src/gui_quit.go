@@ -123,7 +123,7 @@ func finishShutdown_446380() {
 	clearQuitStartFrame_446060()
 }
 
-func clientLoadCoopAuto445B40() int {
+func loadCoopAutosave_445B40() int {
 	setCoopPaused_413A00(0)
 	if clientLoadCoopGame(common.SaveAuto) {
 		return 1

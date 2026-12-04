@@ -95,7 +95,7 @@ func drawInventoryAlternateWeapon(win *gui.Window) int {
 			}
 		}
 	}
-	key := GetClient().GetCtrlEvent().Sub_42E8E0_go(keybind.Event(35), 1)
+	key := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.Event(35), 1)
 	render.DrawString(render.GetFonts().AsFont(inventoryFont), key, image.Pt(int(x+22), int(y+41)))
 	return 1
 }
@@ -111,7 +111,7 @@ func drawInventoryTray(x, y int32) int32 {
 	if inventoryOwner.mode == 5 {
 		drawInventoryImage(render, inventoryImageIdentifyLit, x, y+50)
 	}
-	if Sub_473670() != 0 {
+	if MinimapVisible_473670() != 0 {
 		drawInventoryImage(render, inventoryImageMapLit, x, y+100)
 	}
 	for row := range inventoryRows {

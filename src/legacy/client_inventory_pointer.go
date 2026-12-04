@@ -459,7 +459,7 @@ func beginInventoryPointerDrag(point *ntype.Point32) {
 	case inventoryPointInRect(point, 0x587000, 136368):
 		legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
 		if (point.Y-13)/50 == 2 {
-			Nox_client_toggleMap_473610()
+			ToggleMinimap_473610()
 		}
 	default:
 		legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0

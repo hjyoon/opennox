@@ -15,6 +15,15 @@ import (
 
 const briefingStringsFile = `C:\NoxPost\src\client\Gui\GUIBrief.c`
 
+const (
+	// GAME.EXE 00450587 sets this word after stopping the briefing narration.
+	BriefingReadyToFinishOffset_69F97C = 832488
+	// GAME.EXE 00450596 clears both DWORDs of this timestamp.
+	BriefingPlaybackStartedAtOffset_69F4D0 = 831292
+	// GAME.EXE 0044E630 checks this word before accepting briefing input.
+	briefingInputEnabledOffset_69F4A4 = 831248
+)
+
 type game2BriefingHooks struct {
 	Thing        func(int32) unsafe.Pointer
 	Image        func(string) unsafe.Pointer
@@ -169,8 +178,8 @@ func setBriefingFinishedDraw(win *gui.Window) {
 }
 
 func startBriefingDialog() int32 {
-	result := int32(legacyWords.dword_5d4594_831224)
-	*memmap.PtrUint32(0x5D4594, 831248) = 1
+	result := int32(legacyWords.briefingNarrationEnabled_69F48C)
+	*memmap.PtrUint32(0x5D4594, briefingInputEnabledOffset_69F4A4) = 1
 	if result != 0 {
 		result = int32(Dialogs.QueueDialogFile_44D900(alloc.GoString(briefingStorage.dialogPath), 100))
 		briefingStorage.readyForDialogEnd = 1
@@ -186,10 +195,10 @@ func fadeInAfterBriefing() {
 }
 
 func handleBriefingInput(event int) int {
-	if memmap.Uint32(0x5D4594, 831248) == 0 || event == 18 || event == 17 || memmap.Int32(0x5D4594, questSaveTransferStatusOffset_6552FC) == 1 {
+	if memmap.Uint32(0x5D4594, briefingInputEnabledOffset_69F4A4) == 0 || event == 18 || event == 17 || memmap.Int32(0x5D4594, questSaveTransferStatusOffset_6552FC) == 1 {
 		return 1
 	}
-	Sub_450580()
+	FinishBriefingPlayback_450580()
 	outer := briefingStorage.outer
 	switch briefingStorage.mode {
 	case 255:
@@ -224,12 +233,12 @@ func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
 	}
 	applyCurrentRenderClip_49F6F0(0, 0, int32(Nox_getBackbufWidth()), int32(Nox_getBackbufHeight()))
 	if int64(*pos) <= int64(memmap.Int32(0x5D4594, 831280)) && briefingStorage.readyForDialogEnd == 1 &&
-		!Dialogs.DialogAudioActive_44D930() && uint64(uint32(PlatformTicks()))-memmap.Uint64(0x5D4594, 831292) > uint64(int32(Nox_client_getBriefDuration())) &&
-		(memmap.Uint32(0x5D4594, 832488) == 1 || flags&5 == 0) {
+		!Dialogs.DialogAudioActive_44D930() && uint64(uint32(PlatformTicks()))-memmap.Uint64(0x5D4594, BriefingPlaybackStartedAtOffset_69F4D0) > uint64(int32(Nox_client_getBriefDuration())) &&
+		(memmap.Uint32(0x5D4594, BriefingReadyToFinishOffset_69F97C) == 1 || flags&5 == 0) {
 		if flags&2 != 0 && legacyAddressableWords.dword_5d4594_832480 != 0 {
 			g2qSound(582, 100)
 		}
-		Sub_450580()
+		FinishBriefingPlayback_450580()
 		if briefingStorage.mode != 0 {
 			fadeInAfterBriefing()
 		} else if legacyWords.dword_5d4594_831256 == 0 {
@@ -271,7 +280,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 	state := briefingStorage
 	state.active, state.readyForDialogEnd = 1, 1
 	state.textSlot = 0
-	*memmap.PtrUint32(0x5D4594, 832488) = 0
+	*memmap.PtrUint32(0x5D4594, BriefingReadyToFinishOffset_69F97C) = 0
 	*memmap.PtrUint32(0x5D4594, 832472) = 0
 	legacyWords.dword_5d4594_831256 = 0
 	*memmap.PtrUint8(0x5D4594, CampaignSaveStageOffset_69F4A8) = byte(screen + 1)
@@ -323,7 +332,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 		closeMOTD()
 		state.dialogPath = nil
 		state.readyForDialogEnd = 1
-		legacyWords.dword_5d4594_831224 = 0
+		legacyWords.briefingNarrationEnabled_69F48C = 0
 	default:
 		offset := uintptr(32 * (screen + class + 10*class))
 		base := uintptr(831300)
@@ -341,10 +350,10 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 		legacyAddressableWords.dword_5d4594_831276 = 1140457472
 	}
 	stopPlaybackAudioVoices_431290()
-	legacyWords.dword_5d4594_831224 = 0
+	legacyWords.briefingNarrationEnabled_69F48C = 0
 	if mode != 0 || screen == 255 {
 		if screen != 254 {
-			legacyWords.dword_5d4594_831224 = 1
+			legacyWords.briefingNarrationEnabled_69F48C = 1
 		}
 	} else if screen != 254 {
 		seen := player.ChapterLossSeen(int(screen))
@@ -354,17 +363,17 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 			ShowCampaignSaveWindow_46D580()
 			outer.SetFunc93(nil)
 		} else {
-			legacyWords.dword_5d4594_831224 = 1
+			legacyWords.briefingNarrationEnabled_69F48C = 1
 			*seen = 1
 		}
 	}
 	MusicModule.BeginMusicOverride_43DD70(sound, 50)
-	*memmap.PtrUint64(0x5D4594, 831292) = uint64(uint32(PlatformTicks()))
-	*memmap.PtrUint32(0x5D4594, 831248) = 0
+	*memmap.PtrUint64(0x5D4594, BriefingPlaybackStartedAtOffset_69F4D0) = uint64(uint32(PlatformTicks()))
+	*memmap.PtrUint32(0x5D4594, briefingInputEnabledOffset_69F4A4) = 0
 	duration := int(int32(Nox_client_getIntroScreenDuration_44E3B0()))
 	GetClient().R2().FadeOutScreen(duration, true, func() { startBriefingDialog() })
-	if legacyWords.dword_5d4594_831224 != 0 {
+	if legacyWords.briefingNarrationEnabled_69F48C != 0 {
 		state.readyForDialogEnd = 0
 	}
-	return int32(legacyWords.dword_5d4594_831224)
+	return int32(legacyWords.briefingNarrationEnabled_69F48C)
 }

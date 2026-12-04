@@ -15,14 +15,14 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 		newWindow: legacy.OptionsNewWindow4AA6B0,
 		storeRoot: legacy.OptionsStoreRoot4AA6B0,
 		advanced:  legacy.OptionsNewAdvanced4AA6B0,
-		root:      legacy.Get_dword_5d4594_1309720,
+		root:      legacy.ShellOptionsRoot_7141AC,
 		setProc:   func(win *gui.Window) { win.SetFunc93C(legacy.MenuEscapeCallback_4A18E0()) },
 		tabWidth:  func(width int32) { noxClient.r.SetTabWidth(int(width)) },
 		newAnimation: func(win *gui.Window, args [8]int32) *gui.Anim {
 			return createMenuSlideAnimation_43C5B0(win, int(args[0]), int(args[1]), int(args[2]), int(args[3]), int(args[4]), int(args[5]), int(args[6]), int(args[7]))
 		},
 		storeAnimation: legacy.OptionsStoreAnimation4AA6B0,
-		animation:      legacy.Get_nox_wnd_xxx_1309740,
+		animation:      legacy.ShellOptionsAnimation_7141C0,
 		stateID:        func(anim *gui.Anim, id int32) { anim.StateID = gui.StateID(id) },
 		startOut:       func(anim *gui.Anim) { anim.SlideOutStartCallback = legacy.OptionsStartOut4AA6B0() },
 		doneOut:        func(anim *gui.Anim) { anim.SlideOutDoneCallback = legacy.OptionsDoneOut4AA6B0() },

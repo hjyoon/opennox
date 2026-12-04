@@ -20,7 +20,7 @@ func TestOptionsShow4AA6B0CEntryNativeWidgetsAndAnimation(t *testing.T) {
 	t.Cleanup(g.DestroyAll)
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	root.SetID(300)
-	oldRoot, oldAnim := legacy.Get_dword_5d4594_1309720(), legacy.Get_nox_wnd_xxx_1309740()
+	oldRoot, oldAnim := legacy.ShellOptionsRoot_7141AC(), legacy.ShellOptionsAnimation_7141C0()
 	oldChecks := [3]*gui.Window{legacy.OptionsCheckbox4AA6B0(0), legacy.OptionsCheckbox4AA6B0(1), legacy.OptionsCheckbox4AA6B0(2)}
 	oldHook := legacy.NoxGameShowOptionsNative
 	t.Cleanup(func() {
@@ -87,14 +87,14 @@ func TestOptionsShow4AA6B0CEntryNativeWidgetsAndAnimation(t *testing.T) {
 	if got := legacy.OptionsShowCEntry4AA6B0(); got != 1 {
 		t.Fatalf("C entry returned %d", got)
 	}
-	anim := legacy.Get_nox_wnd_xxx_1309740()
+	anim := legacy.ShellOptionsAnimation_7141C0()
 	if anim == nil || anim.Window() != root || anim.StateID != 300 || anim.State() != gui.AnimIn || root.Offs() != image.Pt(0, -480) {
 		t.Fatalf("native animation=%p root=%p", anim, root)
 	}
 	if anim.SlideOutStartCallback != legacy.OptionsStartOut4AA6B0() || anim.SlideOutDoneCallback != legacy.OptionsDoneOut4AA6B0() {
 		t.Fatal("animation callback identities were lost")
 	}
-	if legacy.Get_dword_5d4594_1309720() != root {
+	if legacy.ShellOptionsRoot_7141AC() != root {
 		t.Fatal("native root was not published")
 	}
 	for index, slider := range sliders {

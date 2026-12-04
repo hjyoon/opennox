@@ -44,7 +44,7 @@ func showClientGameHelp() {
 
 	host := noxflags.HasGame(noxflags.GameHost)
 	child := win.ChildByID(4102)
-	optionsKey := GetClient().GetCtrlEvent().Sub_42E8E0_go(keybind.EventToggleServerMenu, 1)
+	optionsKey := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.EventToggleServerMenu, 1)
 	key := "Sanchlp.wnd:ClientHelp"
 	if host {
 		key = "Sanchlp.wnd:Help"
@@ -53,7 +53,7 @@ func showClientGameHelp() {
 	format := loadLocalizedString(key, gameHelpSource)
 	formatWideStringArgs(help[:], format, alloc.InternCString16(optionsKey), nil)
 
-	chatKey := GetClient().GetCtrlEvent().Sub_42E8E0_go(keybind.EventChat, 1)
+	chatKey := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.EventChat, 1)
 	chat := memmap.PtrT[[128]uint16](0x5D4594, 1304400)
 	format = loadLocalizedString("cdecode.c:KeyToChat", gameHelpSource)
 	formatWideStringArgs(chat[:], format, alloc.InternCString16(chatKey), nil)

@@ -15,11 +15,11 @@ type shellOptionsIdentities struct {
 }
 
 var (
-	optionsRoot        *gui.Window
-	optionsAudioChecks [3]*gui.Window
+	shellOptionsRoot_7141AC *gui.Window
+	optionsAudioChecks      [3]*gui.Window
 )
 
-func Get_dword_5d4594_1309720() *gui.Window { return optionsRoot }
+func ShellOptionsRoot_7141AC() *gui.Window { return shellOptionsRoot_7141AC }
 
 func OptionsNewWindow4AA6B0(name string) *gui.Window {
 	proc := shellOptionsIDs.proc
@@ -30,7 +30,7 @@ func OptionsNewWindow4AA6B0(name string) *gui.Window {
 	return win
 }
 
-func OptionsStoreRoot4AA6B0(win *gui.Window) { optionsRoot = win }
+func OptionsStoreRoot4AA6B0(win *gui.Window) { shellOptionsRoot_7141AC = win }
 
 func OptionsNewAdvanced4AA6B0(win *gui.Window) int32 {
 	GetClient().NewGUIAdvOptsOn(win)
@@ -74,11 +74,11 @@ func syncOptionsWindowMode(root *gui.Window) {
 }
 
 func initShellOptionsVideo() uintptr {
-	if optionsRoot == nil {
+	if shellOptionsRoot_7141AC == nil {
 		return 0
 	}
-	Nox_video_setMenuOptions(optionsRoot)
-	syncOptionsWindowMode(optionsRoot)
+	Nox_video_setMenuOptions(shellOptionsRoot_7141AC)
+	syncOptionsWindowMode(shellOptionsRoot_7141AC)
 	cut := int32(Nox_video_getCutSize_4766D0())
 	*memmap.PtrUint32(0x587000, 172884) = uint32(cut)
 	var id uint
@@ -92,7 +92,7 @@ func initShellOptionsVideo() uintptr {
 	default:
 		id = 314
 	}
-	if result := optionsRoot.ChildByID(id).Func94(gui.AsWindowEvent(16392, 1, 0)); result != nil {
+	if result := shellOptionsRoot_7141AC.ChildByID(id).Func94(gui.AsWindowEvent(16392, 1, 0)); result != nil {
 		return result.EventRespC()
 	}
 	return 0
@@ -137,7 +137,7 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 			Nox_video_setFullScreen(0)
 		case 341:
 			StartOptionsMenuSlideOut_4AA9C0()
-			anim := optionsAnimation
+			anim := shellOptionsAnimation_7141C0
 			anim.SlideOutDoneCallback = shellOptionsIDs.keyboardOut
 			anim.AfterSlideOutCallback = inputBindingIDs.shellEntry
 		case 361:
@@ -213,13 +213,13 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 }
 
 func shellOptionsKeyboardOut() int32 {
-	done := optionsAnimation.AfterSlideOutCallback
-	optionsAnimation.Free()
-	if GetClient().Cli().GUI.OwnsWindow(optionsRoot) {
-		optionsRoot.Destroy()
+	done := shellOptionsAnimation_7141C0.AfterSlideOutCallback
+	shellOptionsAnimation_7141C0.Free()
+	if GetClient().Cli().GUI.OwnsWindow(shellOptionsRoot_7141AC) {
+		shellOptionsRoot_7141AC.Destroy()
 	}
-	optionsAnimation = nil
-	optionsRoot = nil
+	shellOptionsAnimation_7141C0 = nil
+	shellOptionsRoot_7141AC = nil
 	clear(optionsAudioChecks[:])
 	gui.CallAnimationProc(done)
 	return 1

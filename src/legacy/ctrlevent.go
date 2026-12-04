@@ -34,11 +34,11 @@ func nox_xxx_playerResetControlBuffer_51AC30(pi_cgo int32) {
 }
 
 //export sub_42E8E0
-func sub_42E8E0(key_cgo, a2_cgo int32) *wchar2_t {
-	key := int(key_cgo)
-	a2 := int(a2_cgo)
-	s := GetClient().GetCtrlEvent().Sub_42E8E0_go(keybind.Event(key), a2)
-	return internWStr(s)
+func sub_42E8E0(eventID, bindingIndex32 int32) *wchar2_t {
+	event := int(eventID)
+	bindingIndex := int(bindingIndex32)
+	title := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.Event(event), bindingIndex)
+	return internWStr(title)
 }
 
 //export sub_42CD90

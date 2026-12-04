@@ -120,7 +120,7 @@ func closeInventoryIdentify() bool {
 	return true
 }
 
-func Sub_467CD0() { cancelInventoryDrag() }
+func CancelInventoryDrag_467CD0() { cancelInventoryDrag() }
 
 func cancelInventoryDrag() bool {
 	dragged := clientInventoryDragged

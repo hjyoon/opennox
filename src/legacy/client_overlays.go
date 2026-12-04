@@ -41,9 +41,9 @@ func Sub_437100() {
 	updateBookVisibility(visible)
 	showCTFHUD455A00(visible)
 	showFlagBallHUD455F10(visible)
-	Sub_4706C0(int(show))
+	UpdateFPSCounterVisibility_4706C0(int(show))
 	if !visible {
-		Sub_478000()
+		CancelInventoryAndSpellDrag_478000()
 	}
 }
 

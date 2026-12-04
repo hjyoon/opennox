@@ -174,7 +174,7 @@ func drawInventoryHUD(win *gui.Window, draw *gui.WindowData) int {
 	}
 	render.DrawImageAt(render.GetBag().AsImage(handle), pos)
 	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
-	key := GetClient().GetCtrlEvent().Sub_42E8E0_go(keybind.Event(35), 1)
+	key := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.Event(35), 1)
 	render.DrawString(render.GetFonts().AsFont(inventoryFont), key, pos.Add(image.Pt(19, 102)))
 	return 1
 }

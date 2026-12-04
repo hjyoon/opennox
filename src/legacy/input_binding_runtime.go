@@ -349,7 +349,7 @@ func sub4C35B0(cancel bool) int32 {
 	return 1
 }
 
-func Sub_4C35B0(cancel int) { sub4C35B0(int32(cancel) != 0) }
+func CloseGameInputBindings_4C35B0(cancel int) { sub4C35B0(int32(cancel) != 0) }
 
 func Sub_4C4220() { gameInputBindings.destroy() }
 
@@ -418,7 +418,7 @@ func showShellInputBindings() int32 {
 	if !p.attachLists(inputBindingIDs.shellList, inputBindingIDs.shellListKey) {
 		return 0
 	}
-	Sub_4CBBF0()
+	RefreshMenuInputBindingLists_4CBBF0()
 	p.setMouseButtons()
 	prompt := root.ChildByID(980)
 	p.prompt = prompt
@@ -457,7 +457,7 @@ const (
 )
 
 func copyPotionShortcutLabel(key keybind.Event, offset uintptr) *uint16 {
-	label := GetClient().GetCtrlEvent().Sub_42E8E0_go(key, 1)
+	label := GetClient().GetCtrlEvent().BindingTitle_42E8E0(key, 1)
 	dst := memmap.PtrT[[4]uint16](0x5D4594, offset)
 	*dst = [4]uint16{}
 	src := utf16.Encode([]rune(label))
@@ -486,12 +486,12 @@ func inputBindingKeyProc(win *gui.Window, event int32, a, b uintptr) int32 {
 	return int32(gui.EventRespInt(gui.ScrollListBoxProc(win, gui.AsWindowEvent(int(event), a, b))))
 }
 
-func inputBindingAction(proc func(int, int, unsafe.Pointer, int) int, win *gui.Window, event int32, a, b uintptr) int32 {
+func inputBindingAction(handleEvent func(int, int, unsafe.Pointer, int) int, window *gui.Window, event int32, senderWord, eventData uintptr) int32 {
 	var sender unsafe.Pointer
 	if event == 16391 {
-		sender = alloc.PointerFromNativeWord(a)
+		sender = alloc.PointerFromNativeWord(senderWord)
 	}
-	return int32(proc(int(uintptr(win.C())), int(event), sender, int(b)))
+	return int32(handleEvent(int(uintptr(window.C())), int(event), sender, int(eventData)))
 }
 
 func game3ListItems(d *gui.ScrollListBoxData) []gui.ScrollListBoxItem {
@@ -518,38 +518,38 @@ func game3ListFirst(d *gui.ScrollListBoxData) int32 {
 	return 0
 }
 
-func Get_dword_5d4594_1321236() *gui.Window {
+func GameInputActionList_716EA8() *gui.Window {
 	return gameInputBindings.actions
 }
 
-func Get_dword_5d4594_1321240() *gui.Window {
+func GameInputLabelList_716EAC() *gui.Window {
 	return gameInputBindings.labels
 }
 
-func Get_dword_5d4594_1321244() *gui.Window {
+func GameInputPrimaryKeyList_716EB0() *gui.Window {
 	return gameInputBindings.columns[0]
 }
 
-func Get_dword_5d4594_1321248() *gui.Window {
+func GameInputSecondaryKeyList_716EB4() *gui.Window {
 	return gameInputBindings.columns[1]
 }
 
-func Get_dword_5d4594_1522616() *gui.Window {
+func MenuInputActionList_74814C() *gui.Window {
 	return shellInputBindings.actions
 }
 
-func Get_dword_5d4594_1522620() *gui.Window {
+func MenuInputLabelList_748150() *gui.Window {
 	return shellInputBindings.labels
 }
 
-func Get_dword_5d4594_1522624() *gui.Window {
+func MenuInputPrimaryKeyList_748154() *gui.Window {
 	return shellInputBindings.columns[0]
 }
 
-func Get_dword_5d4594_1522628() *gui.Window {
+func MenuInputSecondaryKeyList_748158() *gui.Window {
 	return shellInputBindings.columns[1]
 }
 
-func Sub_4CBD30() {
+func ApplyMenuInputBindings_4CBD30() {
 	shellInputBindings.apply()
 }

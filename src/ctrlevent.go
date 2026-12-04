@@ -508,7 +508,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_B() {
 			}
 			ce.Active = false
 		case player.CCReadMap:
-			nox_client_toggleMap_473610()
+			toggleMinimap_473610()
 			ce.Active = false
 		case player.CCInventory:
 			legacy.Nox_client_toggleInventory_467C60()
@@ -564,7 +564,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_B() {
 			clientToggleRank()
 			ce.Active = false
 		case player.CCToggleNetstat:
-			noxClient.guiFPS.sub_470A60()
+			noxClient.guiFPS.toggleFPSCounter_470A60()
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			ce.Active = false
 		case player.CCToggleGUI:
@@ -722,15 +722,15 @@ func nox_ctrlevent_add_ticks_42E630() uint32 {
 	return 0
 }
 
-func (c *CtrlEventHandler) Sub_42E8E0_go(ev keybind.Event, ind int) string {
-	for v2 := c.bindings; v2 != nil; v2 = v2.next {
-		for _, e := range v2.events {
-			if e != ev {
+func (c *CtrlEventHandler) BindingTitle_42E8E0(event keybind.Event, bindingIndex int) string {
+	for binding := c.bindings; binding != nil; binding = binding.next {
+		for _, boundEvent := range binding.events {
+			if boundEvent != event {
 				continue
 			}
-			ind--
-			if ind <= 0 {
-				if key := v2.defKey(); key.IsValid() {
+			bindingIndex--
+			if bindingIndex <= 0 {
+				if key := binding.defKey(); key.IsValid() {
 					return key.Title(strMan)
 				}
 			}

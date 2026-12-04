@@ -65,7 +65,7 @@ func nox_game_showSelChar_4A4DB0() int32 { return int32(ShowCharacterSelection_4
 func nox_savegame_sub_46D580() { ShowCampaignSaveWindow_46D580() }
 
 //export sub_450580
-func sub_450580() { Sub_450580() }
+func sub_450580() { FinishBriefingPlayback_450580() }
 
 //export sub_4DB170
 func sub_4DB170(a1_cgo int32, a2 unsafe.Pointer, a3_cgo int32) {

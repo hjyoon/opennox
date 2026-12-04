@@ -25,7 +25,7 @@ func (sc *e2eScenario) CheckMinimapClipping(name string) {
 	points := []image.Point{}
 	var renderPoints []image.Point
 	sc.addWhen(0, name+" fixtures", 1200, func() bool {
-		return noxServer.Players.HostUnit() != nil && sub_473670() != 0
+		return noxServer.Players.HostUnit() != nil && minimapVisible_473670() != 0
 	}, func() {
 		legacy.SetMinimapZoom(zoom)
 		pix := noxClient.r.PixBuffer()

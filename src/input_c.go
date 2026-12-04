@@ -101,76 +101,76 @@ func nox_xxx_bindevent_bindNameByTitle_42EA40(title string) *keybind.BindEvent {
 	return keyBinding.EventByTitle(title)
 }
 
-func sub_4C3CB0() {
+func restoreDefaultGameInputBindings_4C3CB0() {
 	noxClient.ctrl.Reset()
 	nox_common_readcfgfile("default.cfg", true)
-	sub_4C3B70()
+	refreshGameInputBindingLists_4C3B70()
 }
 
-func sub_4CBF40() {
+func restoreDefaultMenuInputBindings_4CBF40() {
 	noxClient.ctrl.Reset()
 	nox_common_readcfgfile("default.cfg", true)
-	sub_4CBBF0()
+	refreshMenuInputBindingLists_4CBBF0()
 }
 
-func sub_4C3B70() {
+func refreshGameInputBindingLists_4C3B70() {
 	c := noxClient
-	win36 := legacy.Get_dword_5d4594_1321236()
-	win40 := legacy.Get_dword_5d4594_1321240()
-	win44 := legacy.Get_dword_5d4594_1321244()
-	win48 := legacy.Get_dword_5d4594_1321248()
-	win36.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	win40.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	win44.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	win48.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	for _, ev := range keyBinding.Events() {
-		if ev.Event == keybind.EventToggleQuitMenu {
+	actions := legacy.GameInputActionList_716EA8()
+	labels := legacy.GameInputLabelList_716EAC()
+	primaryKeys := legacy.GameInputPrimaryKeyList_716EB0()
+	secondaryKeys := legacy.GameInputSecondaryKeyList_716EB4()
+	actions.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	labels.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	primaryKeys.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	secondaryKeys.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	for _, binding := range keyBinding.Events() {
+		if binding.Event == keybind.EventToggleQuitMenu {
 			continue
 		}
-		win40.Func94(&WindowEvent0x400d{Str: ev.Title, Val: -1})
-		win36.Func94(&WindowEvent0x400d{Str: " ", Val: -1})
-		v2 := c.ctrl.Sub_42E8E0_go(ev.Event, 1)
-		v3 := c.ctrl.Sub_42E8E0_go(ev.Event, 2)
-		if v2 != "" {
-			win44.Func94(&WindowEvent0x400d{Str: v2, Val: -1})
+		labels.Func94(&WindowEvent0x400d{Str: binding.Title, Val: -1})
+		actions.Func94(&WindowEvent0x400d{Str: " ", Val: -1})
+		primaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 1)
+		secondaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 2)
+		if primaryTitle != "" {
+			primaryKeys.Func94(&WindowEvent0x400d{Str: primaryTitle, Val: -1})
 		} else {
-			win44.Func94(&WindowEvent0x400d{Str: " ", Val: -1})
+			primaryKeys.Func94(&WindowEvent0x400d{Str: " ", Val: -1})
 		}
-		if v3 != "" && v2 != v3 {
-			win48.Func94(&WindowEvent0x400d{Str: v3, Val: -1})
+		if secondaryTitle != "" && primaryTitle != secondaryTitle {
+			secondaryKeys.Func94(&WindowEvent0x400d{Str: secondaryTitle, Val: -1})
 		} else {
-			win48.Func94(&WindowEvent0x400d{Str: " ", Val: -1})
+			secondaryKeys.Func94(&WindowEvent0x400d{Str: " ", Val: -1})
 		}
 	}
 }
 
-func sub_4CBBF0() {
+func refreshMenuInputBindingLists_4CBBF0() {
 	c := noxClient
-	win16 := legacy.Get_dword_5d4594_1522616()
-	win20 := legacy.Get_dword_5d4594_1522620()
-	win24 := legacy.Get_dword_5d4594_1522624()
-	win28 := legacy.Get_dword_5d4594_1522628()
-	win16.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	win20.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	win24.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	win28.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	for _, ev := range keyBinding.Events() {
-		if ev.Event == keybind.EventToggleQuitMenu {
+	actions := legacy.MenuInputActionList_74814C()
+	labels := legacy.MenuInputLabelList_748150()
+	primaryKeys := legacy.MenuInputPrimaryKeyList_748154()
+	secondaryKeys := legacy.MenuInputSecondaryKeyList_748158()
+	actions.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	labels.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	primaryKeys.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	secondaryKeys.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	for _, binding := range keyBinding.Events() {
+		if binding.Event == keybind.EventToggleQuitMenu {
 			continue
 		}
-		win20.Func94(&WindowEvent0x400d{Str: ev.Title, Val: -1})
-		win16.Func94(&WindowEvent0x400d{Str: " ", Val: -1})
-		v2 := c.ctrl.Sub_42E8E0_go(ev.Event, 1)
-		v3 := c.ctrl.Sub_42E8E0_go(ev.Event, 2)
-		if v2 != "" {
-			win24.Func94(&WindowEvent0x400d{Str: v2, Val: -1})
+		labels.Func94(&WindowEvent0x400d{Str: binding.Title, Val: -1})
+		actions.Func94(&WindowEvent0x400d{Str: " ", Val: -1})
+		primaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 1)
+		secondaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 2)
+		if primaryTitle != "" {
+			primaryKeys.Func94(&WindowEvent0x400d{Str: primaryTitle, Val: -1})
 		} else {
-			win24.Func94(&WindowEvent0x400d{Str: " ", Val: -1})
+			primaryKeys.Func94(&WindowEvent0x400d{Str: " ", Val: -1})
 		}
-		if v3 != "" && v2 != v3 {
-			win28.Func94(&WindowEvent0x400d{Str: v3, Val: -1})
+		if secondaryTitle != "" && primaryTitle != secondaryTitle {
+			secondaryKeys.Func94(&WindowEvent0x400d{Str: secondaryTitle, Val: -1})
 		} else {
-			win28.Func94(&WindowEvent0x400d{Str: " ", Val: -1})
+			secondaryKeys.Func94(&WindowEvent0x400d{Str: " ", Val: -1})
 		}
 	}
 }

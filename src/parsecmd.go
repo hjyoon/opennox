@@ -118,7 +118,7 @@ var (
 		{Token: "info", HelpID: "showinfohelp", Flags: console.ClientServer | console.NoHelp, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowInfo)},
 		{Token: "mem", HelpID: "showmemhelp", Flags: console.ClientServer | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowMem)},
 		{Token: "netstat", HelpID: "shownetstathelp", Flags: console.ClientServer, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
-			noxClient.guiFPS.sub_470A60()
+			noxClient.guiFPS.toggleFPSCounter_470A60()
 			return true
 		}},
 		{Token: "seq", HelpID: "showseqhelp", Flags: console.ClientServer | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowSequence)},

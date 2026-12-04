@@ -6,33 +6,33 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
-func sub_4C26F0(win *gui.Window) int {
-	pos := win.GlobalPos()
+func drawSummonCommandPopup_4C26F0(window *gui.Window) int {
+	pos := window.GlobalPos()
 	x, y := pos.X, pos.Y
-	sz := win.Size()
-	w, h := sz.X, sz.Y
+	size := window.Size()
+	width, height := size.X, size.Y
 	r := noxClient.r
-	r.DrawRectFilledAlpha(x, y, w, h)
+	r.DrawRectFilledAlpha(x, y, width, height)
 	r.DrawVector(
 		image.Point{X: x + 1, Y: y},
-		image.Point{X: w - 2, Y: 0},
+		image.Point{X: width - 2, Y: 0},
 		nox_color_darkBlue,
 	)
 	r.DrawVector(
-		image.Point{X: x + 1, Y: y + h},
-		image.Point{X: w - 2, Y: 0},
+		image.Point{X: x + 1, Y: y + height},
+		image.Point{X: width - 2, Y: 0},
 		nox_color_darkBlue,
 	)
 	r.DrawVector(
 		image.Point{X: x, Y: y + 1},
-		image.Point{X: 0, Y: h - 2},
+		image.Point{X: 0, Y: height - 2},
 		nox_color_darkBlue,
 	)
 	r.DrawVector(
-		image.Point{X: x + w, Y: y + 1},
-		image.Point{X: 0, Y: h - 2},
+		image.Point{X: x + width, Y: y + 1},
+		image.Point{X: 0, Y: height - 2},
 		nox_color_darkBlue,
 	)
-	win.GUI().ViewportMarginsDirty_973F78 = 1
+	window.GUI().ViewportMarginsDirty_973F78 = 1
 	return 1
 }

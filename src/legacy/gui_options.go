@@ -33,32 +33,32 @@ func nox_gui_menu_proc_ext(id_cgo int32) int32 {
 func sub_4A19F0(name *C.char) { SetBackButtonLabel_4A19F0(strman.ID(GoString(name))) }
 
 //export sub_4AAA10
-func sub_4AAA10() int32 { return int32(Sub_4AAA10()) }
+func sub_4AAA10() int32 { return int32(FinishOptionsMenuSlideOut_4AAA10()) }
 
 //export sub_4C3A90
-func sub_4C3A90(a1_cgo *nox_window, a2_cgo C.int, a3_cgo, a4_cgo C.uintptr_t) C.int {
-	a1 := int(uintptr(unsafe.Pointer(a1_cgo)))
-	a2 := int(a2_cgo)
+func sub_4C3A90(window *nox_window, eventID C.int, senderWord, eventDataWord C.uintptr_t) C.int {
+	windowWord := int(uintptr(unsafe.Pointer(window)))
+	event := int(eventID)
 	// Only button clicks carry a sender window. Other events carry scalars,
 	// such as WindowNewChild's ID, which must never become Go pointers.
-	var a3 unsafe.Pointer
-	if a2 == 16391 {
-		a3 = unsafe.Pointer(uintptr(a3_cgo))
+	var sender unsafe.Pointer
+	if event == 16391 {
+		sender = unsafe.Pointer(uintptr(senderWord))
 	}
-	a4 := int(uintptr(a4_cgo))
-	return C.int(Sub_4C3A90(a1, a2, a3, a4))
+	eventData := int(uintptr(eventDataWord))
+	return C.int(HandleGameInputOptionsEvent_4C3A90(windowWord, event, sender, eventData))
 }
 
 //export sub_4CBE70
-func sub_4CBE70(a1_cgo *nox_window, a2_cgo C.int, a3_cgo, a4_cgo C.uintptr_t) C.int {
-	a1 := int(uintptr(unsafe.Pointer(a1_cgo)))
-	a2 := int(a2_cgo)
-	var a3 unsafe.Pointer
-	if a2 == 16391 {
-		a3 = unsafe.Pointer(uintptr(a3_cgo))
+func sub_4CBE70(window *nox_window, eventID C.int, senderWord, eventDataWord C.uintptr_t) C.int {
+	windowWord := int(uintptr(unsafe.Pointer(window)))
+	event := int(eventID)
+	var sender unsafe.Pointer
+	if event == 16391 {
+		sender = unsafe.Pointer(uintptr(senderWord))
 	}
-	a4 := int(uintptr(a4_cgo))
-	return C.int(Sub_4CBE70(a1, a2, a3, a4))
+	eventData := int(uintptr(eventDataWord))
+	return C.int(HandleMenuInputOptionsEvent_4CBE70(windowWord, event, sender, eventData))
 }
 
 //export sub_4A1A40

@@ -25,7 +25,7 @@ func (c *Client) handleNativeClientPacket(op netmsg.Op, data []byte) (int, bool)
 		}
 		if player == getCurPlayer() {
 			legacy.ItemAmountCancel4BFE40()
-			legacy.Sub_478000()
+			legacy.CancelInventoryAndSpellDrag_478000()
 		}
 		if drawable := c.Objs.ByNetCodeDynamic(int(netCode)); drawable != nil {
 			c.Objs.RemoveMinimapReasons_459E30(drawable, 3)

@@ -1,13 +1,14 @@
 package legacy
 
 import (
+	"image"
+	"unsafe"
+
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
-	"image"
-	"unsafe"
 )
 
 var (
@@ -40,7 +41,7 @@ var (
 	CancelModalDialog_44A4E0                 func() int
 	RestoreModalDialog_44A4B0                func()
 	SetModalDialogFont_44A360                func(useLargeFont int)
-	Sub_4706C0                               func(a1 int)
+	UpdateFPSCounterVisibility_4706C0        func(requestShow int)
 	StartMainMenuSlideOut_4A1D40             func() int
 	FinishBriefingFadeIn_44E320              func()
 	FinishMainMenuSlideOut_4A1D80            func() int
@@ -50,8 +51,8 @@ var (
 	MenuAnimationState_43BE30                func() int
 	HandleMenuEscape_4A18E0                  func(window *gui.Window, event, first, second int) int
 	ShowServerBrowser_4379F0                 func() int
-	Sub_473670                               func() int
-	Nox_client_toggleMap_473610              func() int
+	MinimapVisible_473670                    func() int
+	ToggleMinimap_473610                     func() int
 	RefreshLobbyServerList_4378B0            func()
 	CollectLobbyDiscoveryResults_438770      func()
 	OpenLobbyDiscoverySocket_554B40          func(port int) error
@@ -61,13 +62,13 @@ var (
 	Nox_video_applyOptions                   func()
 	Nox_gui_menu_proc_ext                    func(id int) int
 	SetBackButtonLabel_4A19F0                func(name strman.ID)
-	Sub_4AAA10                               func() int
-	Sub_4C3A90                               func(a1, a2 int, a3 unsafe.Pointer, a4 int) int
-	Sub_4CBE70                               func(a1, a2 int, a3 unsafe.Pointer, a4 int) int
+	FinishOptionsMenuSlideOut_4AAA10         func() int
+	HandleGameInputOptionsEvent_4C3A90       func(windowWord, event int, sender unsafe.Pointer, eventData int) int
+	HandleMenuInputOptionsEvent_4CBE70       func(windowWord, event int, sender unsafe.Pointer, eventData int) int
 	SetOptionsButtonEnabled_4A1A40           func(enabled int)
 	Nox_new_window_from_file                 func(name string, fnc gui.WindowFunc) *gui.Window
 	FinishShutdown_446380                    func()
-	Sub_445B40                               func() int
+	LoadCoopAutosave_445B40                  func() int
 	SetOptionsBackEnabled_4A1BE0             func(enabled int) int
 	ChangeWOLState_41E300                    func(state int) int
 	StartCharacterSelectionSlideOut_4A50A0   func() int
@@ -77,9 +78,9 @@ var (
 	DismissActiveDialog_44A400               func()
 	ShowCharacterSelection_4A4DB0            func() int
 	ShowCampaignSaveWindow_46D580            func()
-	Sub_450580                               func()
+	FinishBriefingPlayback_450580            func()
 	SetCoopSaveRequest_4DB170                func(requested bool, exit unsafe.Pointer, delayFrames int)
-	Sub_4C26F0                               func(a1 *gui.Window) int
+	DrawSummonCommandPopup_4C26F0            func(window *gui.Window) int
 	NewButtonOrCheckbox                      func(parent *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData) *gui.Window
 	MarkLegacyInputSlotFrame_4160D0          func(slot byte)
 	LegacyInputSlotElapsed_4160F0            func(slot byte, frames uint32) bool
@@ -88,8 +89,8 @@ var (
 	SetLegacyInputSlotFrame_416150           func(slot, frame int) int
 	Nox_xxx_keybind_nameByTitle_42E960       func(title string) keybind.Key
 	Nox_xxx_bindevent_bindNameByTitle_42EA40 func(title string) *keybind.BindEvent
-	Sub_4C3B70                               func()
-	Sub_4CBBF0                               func()
+	RefreshGameInputBindingLists_4C3B70      func()
+	RefreshMenuInputBindingLists_4CBBF0      func()
 	ResetClientInput_430140                  func(focusEvent int)
 	ResetMapObjectTypeTOC_42BFB0             func()
 	SetMapObjectTypeCode_42C310              func(typeIndex int, typeCode uint16)
@@ -105,16 +106,16 @@ var (
 	Nox_getBackbufHeight                     func() int
 	Nox_video_getFullScreen                  func() int
 	Nox_video_setFullScreen                  func(v int)
-	Sub_430C30_set_video_max                 func(w, h int)
+	SetVideoMaxSize_430C30                   func(width, height int)
 	VideoGetMaxSize                          func() image.Point
 	Nox_video_callCopyBackBuffer_4AD170      func()
 	Nox_getBackbufferPitch                   func() int
 	Nox_client_clearScreen_440900            func()
-	Nox_draw_setCutSize_476700               func(cutPerc int, a2 int)
-	Nox_xxx_bookSaveSpellForDragDrop_477640  func(a1, a2 int)
+	Nox_draw_setCutSize_476700               func(percent, relativeDelta int)
+	Nox_xxx_bookSaveSpellForDragDrop_477640  func(spellID, spellKind int)
 	Nox_xxx_bookSpellDnDclear_477660         func()
 	Nox_xxx_bookGetSpellDnDType_477670       func() int
-	Nox_xxx_cursorSetDraggedItem_477690      func(a1 *client.Drawable)
+	Nox_xxx_cursorSetDraggedItem_477690      func(item *client.Drawable)
 	Nox_xxx_cursorResetDraggedItem_4776A0    func()
-	Sub_478000                               func() int
+	CancelInventoryAndSpellDrag_478000       func() int
 )

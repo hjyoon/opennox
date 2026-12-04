@@ -732,7 +732,7 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 		if !available {
 			return
 		}
-		a.check(noxClient.ctrl.hasDefBinding(event, keybind.KeyF10), "input "+exitName+" updates binding", fmt.Sprintf("event=%v title=%q", event, noxClient.ctrl.Sub_42E8E0_go(event, 1)))
+		a.check(noxClient.ctrl.hasDefBinding(event, keybind.KeyF10), "input "+exitName+" updates binding", fmt.Sprintf("event=%v title=%q", event, noxClient.ctrl.BindingTitle_42E8E0(event, 1)))
 		a.check(noxClient.ctrl.hasDefBinding(event, keybind.KeyF11), "input "+exitName+" updates secondary binding", fmt.Sprintf("event=%v", event))
 		a.check(!optionsAuditEnabled(root()) && optionsAuditEnabled(a.root()), "input "+exitName+" returns to options", fmt.Sprintf("input=%p options=%p", root(), a.root()))
 		var section cfg.Section

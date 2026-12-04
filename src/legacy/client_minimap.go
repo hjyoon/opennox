@@ -12,6 +12,9 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// MinimapFlagsOffset_6E007C addresses the word whose bit 0 is toggled at GAME.EXE 00473610.
+const MinimapFlagsOffset_6E007C = 1096424
+
 func DrawMinimap4Sprite4725C0(drawable *client.Drawable) {
 	local := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
 	if drawable == nil || local == nil || local.HasEnchant(2) {
@@ -159,7 +162,7 @@ func drawMinimapAndMessageLines() int32 {
 	if Get_nox_client_gui_flag_1556112() == 1 {
 		return 1
 	}
-	if memmap.Uint8(0x5D4594, 1096424)&1 != 0 {
+	if memmap.Uint8(0x5D4594, MinimapFlagsOffset_6E007C)&1 != 0 {
 		drawable := GetClient().Cli().Objs.ByNetCodeDynamic(int(int32(clientPlayerNetCode)))
 		DrawMinimap4Sprite4725C0(drawable)
 	}

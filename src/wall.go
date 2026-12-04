@@ -209,40 +209,40 @@ func (s *Server) DamageWallsInArea_534FC0(gridBounds image.Rectangle, origin typ
 		cos, sin  float32
 		wallCells [32]image.Point
 	)
-	dir := 0
-	dirSet := false
+	attackDirection := 0
+	directionalAttack := false
 	if source != nil {
 		if source.Class().HasAny(object.MaskUnits) {
-			dir = int(source.Direction1)
-			dirSet = true
+			attackDirection = int(source.Direction1)
+			directionalAttack = true
 		} else {
 			if !source.Class().HasAny(0x1001000) {
-				goto LABEL_10
+				goto scanWallCells
 			}
 			holder := source.InvHolder
 			if holder == nil {
-				goto LABEL_10
+				goto scanWallCells
 			}
-			dir = int(holder.Direction1)
-			dirSet = true
+			attackDirection = int(holder.Direction1)
+			directionalAttack = true
 		}
-		cos, sin = server.SinCosDir(byte(dir))
+		cos, sin = server.SinCosDir(byte(attackDirection))
 	}
-LABEL_10:
-	yi := gridBounds.Min.Y
-	gridY := int32(yi)
+scanWallCells:
+	gridYIndex := gridBounds.Min.Y
+	gridY := int32(gridYIndex)
 	radiusSquared := radius * radius
 	wallCount := 0
 	selectedCount := 0
-	for yi <= gridBounds.Max.Y {
-		xi := gridBounds.Min.X
-		gridX := int32(xi)
+	for gridYIndex <= gridBounds.Max.Y {
+		gridXIndex := gridBounds.Min.X
+		gridX := int32(gridXIndex)
 		if gridBounds.Min.X <= gridBounds.Max.X {
 			remainingCells := wallCells[wallCount:]
-			for xi <= gridBounds.Max.X {
-				if s.Walls.GetWallAtGrid(image.Pt(xi, yi)) != nil {
+			for gridXIndex <= gridBounds.Max.X {
+				if s.Walls.GetWallAtGrid(image.Pt(gridXIndex, gridYIndex)) != nil {
 					damageCenter := func() types.Pointf {
-						if dirSet {
+						if directionalAttack {
 							return source.PosVec
 						}
 						return origin
@@ -257,7 +257,7 @@ LABEL_10:
 					distanceSquared64 := offsetY64*float64(offsetY) + float64(offsetX*offsetX)
 					distanceSquared := float32(distanceSquared64)
 					if distanceSquared64 < float64(radiusSquared) {
-						if !dirSet || float64(distanceSquared) <= 0.0 || (func() bool {
+						if !directionalAttack || float64(distanceSquared) <= 0.0 || (func() bool {
 							roundedDistance := math.Sqrt(float64(distanceSquared)) + 0.5
 							normalizedX := float32(float64(offsetX) / roundedDistance)
 							return float64(offsetY)/roundedDistance*float64(sin)+float64(normalizedX*cos) > 0.5
@@ -266,32 +266,32 @@ LABEL_10:
 							wallCenter.X = float32(float64(gridX32)*23.0 + 11.5)
 							wallCenter.Y = float32(float64(gridY32)*23.0 + 11.5)
 							var blockingCell image.Point
-							if (s.MapTraceRayAt(origin, wallCenter, nil, &blockingCell, 1) || blockingCell.X == xi && blockingCell.Y == yi) && selectedCount < 32 {
-								remainingCells[0].X = xi
-								remainingCells[0].Y = yi
+							if (s.MapTraceRayAt(origin, wallCenter, nil, &blockingCell, 1) || blockingCell.X == gridXIndex && blockingCell.Y == gridYIndex) && selectedCount < 32 {
+								remainingCells[0].X = gridXIndex
+								remainingCells[0].Y = gridYIndex
 								selectedCount++
 								remainingCells = remainingCells[1:]
 							}
 						}
 					}
 				}
-				xi++
-				gridX = int32(xi)
+				gridXIndex++
+				gridX = int32(gridXIndex)
 			}
 			wallCount = selectedCount
 			source = source
 			gridBounds = gridBounds
 		}
-		yi++
-		gridY = int32(yi)
+		gridYIndex++
+		gridY = int32(gridYIndex)
 	}
 	if wallCount <= 0 {
 		return wallCount > 0
 	}
-	it := wallCells[:]
+	selectedCells := wallCells[:]
 	for {
-		s.DamageWallAt_534BC0(it[0].X, it[0].Y, damage, damageType, source)
-		it = it[1:]
+		s.DamageWallAt_534BC0(selectedCells[0].X, selectedCells[0].Y, damage, damageType, source)
+		selectedCells = selectedCells[1:]
 		wallCount--
 		if wallCount == 0 {
 			break
@@ -301,23 +301,23 @@ LABEL_10:
 	wallCount = selectedCount
 	return wallCount > 0
 }
-func (s *Server) DamageWallAt_534BC0(gx, gy int, damage int, damageType object.DamageType, source *server.Object) int {
-	wl := s.Walls.GetWallAtGrid(image.Pt(gx, gy))
-	if wl == nil {
+func (s *Server) DamageWallAt_534BC0(gridX, gridY int, damage int, damageType object.DamageType, source *server.Object) int {
+	wallTile := s.Walls.GetWallAtGrid(image.Pt(gridX, gridY))
+	if wallTile == nil {
 		return 0
 	}
-	if wl.WallFlags.Has(wall.FlagBroken) {
+	if wallTile.WallFlags.Has(wall.FlagBroken) {
 		return 0
 	}
-	if !wl.WallFlags.Has(wall.FlagBreakable) {
-		s.Sub_532FE0(s.Walls.DefByInd(int(wl.TileIndex)).Material, source)
+	if !wallTile.WallFlags.Has(wall.FlagBreakable) {
+		s.PlaySolidWallHit_532FE0(s.Walls.DefByInd(int(wallTile.TileIndex)).Material, source)
 		return 0
 	}
 	var (
 		ownerPlayer     *server.Object
 		effectiveDamage int
 	)
-	if !noxflags.HasGame(4096) || source == nil || s.Walls.IsSysUse(wl) || (func() *server.Object {
+	if !noxflags.HasGame(4096) || source == nil || s.Walls.IsSysUse(wallTile) || (func() *server.Object {
 		ownerPlayer = source.FindOwnerChainPlayer()
 		return ownerPlayer
 	}()) == nil || (func() bool {
@@ -326,18 +326,18 @@ func (s *Server) DamageWallAt_534BC0(gx, gy int, damage int, damageType object.D
 	}()) {
 		effectiveDamage = damage
 	}
-	if int(wl.Health)-effectiveDamage <= 0 {
-		return s.destroyBreakableWall_534DA0(image.Pt(gx, gy))
+	if int(wallTile.Health)-effectiveDamage <= 0 {
+		return s.destroyBreakableWall_534DA0(image.Pt(gridX, gridY))
 	}
-	remainingHealth := uint8(int8(int(wl.Health) - effectiveDamage))
-	definitionIndex := int(wl.TileIndex)
-	wl.Health = remainingHealth
+	remainingHealth := uint8(int8(int(wallTile.Health) - effectiveDamage))
+	definitionIndex := int(wallTile.TileIndex)
+	wallTile.Health = remainingHealth
 	var wallCenter types.Pointf
-	wallCenter.X = float32(float64(gx)*23.0 + 11.5)
-	wallCenter.Y = float32(float64(gy)*23.0 + 11.5)
+	wallCenter.X = float32(float64(gridX)*23.0 + 11.5)
+	wallCenter.Y = float32(float64(gridY)*23.0 + 11.5)
 	if brickCount := int(s.Walls.DefByInd(definitionIndex).BrickCount); brickCount != 0 {
 		brickIndex := s.Rand.Logic.IntClamp(0, brickCount-1)
-		brickTypeName := s.Walls.DefByInd(int(wl.TileIndex)).BrickObject(brickIndex)
+		brickTypeName := s.Walls.DefByInd(int(wallTile.TileIndex)).BrickObject(brickIndex)
 		brick := s.NewObjectByTypeID(brickTypeName)
 		if brick != nil {
 			s.CreateObjectAt(brick, nil, wallCenter)
@@ -345,7 +345,7 @@ func (s *Server) DamageWallAt_534BC0(gx, gy int, damage int, damageType object.D
 			asObjectS(brick).applyForce(wallCenter, force)
 		}
 	}
-	s.Sub_533010(s.Walls.DefByInd(int(wl.TileIndex)).Material, source)
+	s.PlayBreakableWallHit_533010(s.Walls.DefByInd(int(wallTile.TileIndex)).Material, source)
 	return 0
 }
 func (s *Server) SendWallAndDoorState_4DF1E0(recipient int) {

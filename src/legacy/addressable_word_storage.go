@@ -37,8 +37,8 @@ type legacyAddressableWordState struct {
 	dword_5d4594_3804684                    uint32
 	mapgenSelectedObjectTypeIndex_97CB90    uint32 // GAME.EXE 0x527957 stores the selected type for generation.
 	mapgenNextObjectExtent_97CB94           uint32 // GAME.EXE 0x503DA4 stores the next object extent.
-	dword_5d4594_741356                     uint32
-	dword_5d4594_741364                     uint32
+	mapWallMaxX_689580                      uint32 // GAME.EXE 0x42A118 accumulates the wall bounds.
+	mapWallMaxY_689588                      uint32 // GAME.EXE 0x42A144 accumulates the wall bounds.
 	dword_5d4594_741648                     uint32
 	dword_5d4594_741652                     uint32
 	wolKickedNoticePending_69B58C           uint32 // GAME.EXE 0x43B73F saves the kick notice until the browser window exists.

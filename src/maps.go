@@ -44,7 +44,7 @@ type mapSectionFunc func(cf *cryptfile.CryptFile, a1 unsafe.Pointer) error
 var (
 	noxMapSections = []mapSection{
 		{Name: "MapInfo", Fnc: legacy.Nox_server_mapRWMapInfo_42A6E0},
-		{Name: "WallMap", Fnc: legacy.Nox_server_mapRWWallMap_429B20},
+		{Name: "WallMap", Fnc: legacy.ReadWriteMapWallGrid_429B20},
 		{Name: "FloorMap", Fnc: legacy.Nox_server_mapRWFloorMap_422230},
 		{Name: "SecretWalls", Fnc: legacy.Nox_server_mapRWSecretWalls_4297C0},
 		{Name: "DestructableWalls", Fnc: legacy.Nox_server_mapRWDestructableWalls_429530},

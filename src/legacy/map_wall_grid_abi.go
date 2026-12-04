@@ -28,6 +28,6 @@ func sub_42A150(version C.short, region *C.uint32_t) C.int {
 }
 
 //export sub_42A650
-func sub_42A650(raw *C.uchar) C.int {
-	return C.int(bool2int(wallMapV2Variation(asWallP(unsafe.Pointer(raw)))))
+func sub_42A650(wallPtr *C.uchar) C.int {
+	return C.int(bool2int(applyLegacyWallVariation_42A650(asWallP(unsafe.Pointer(wallPtr)))))
 }

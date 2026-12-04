@@ -27,29 +27,29 @@ func nox_xxx_wall_42A6C0(first, second C.uchar) C.uchar {
 	return C.uchar(WallMergeDirections(byte(first), byte(second)))
 }
 
-func asWallP(p unsafe.Pointer) *server.Wall {
-	return (*server.Wall)(p)
+func asWallP(wallPtr unsafe.Pointer) *server.Wall {
+	return (*server.Wall)(wallPtr)
 }
 
 //export nox_server_getWallAtGrid_410580
-func nox_server_getWallAtGrid_410580(x_cgo, y_cgo int32) unsafe.Pointer {
-	x := int(x_cgo)
-	y := int(y_cgo)
-	return GetServer().S().Walls.GetWallAtGrid(image.Pt(x, y)).C()
+func nox_server_getWallAtGrid_410580(gridX32, gridY32 int32) unsafe.Pointer {
+	gridX := int(gridX32)
+	gridY := int(gridY32)
+	return GetServer().S().Walls.GetWallAtGrid(image.Pt(gridX, gridY)).C()
 }
 
 //export nox_xxx_wall_4105E0
-func nox_xxx_wall_4105E0(x_cgo, y_cgo int32) unsafe.Pointer {
-	x := int(x_cgo)
-	y := int(y_cgo)
-	return GetServer().S().Walls.GetWallAtGrid2(image.Pt(x, y)).C()
+func nox_xxx_wall_4105E0(gridX32, gridY32 int32) unsafe.Pointer {
+	gridX := int(gridX32)
+	gridY := int(gridY32)
+	return GetServer().S().Walls.GetWallAtGrid2(image.Pt(gridX, gridY)).C()
 }
 
 //export nox_xxx_wallCreateAt_410250
-func nox_xxx_wallCreateAt_410250(x_cgo, y_cgo int32) unsafe.Pointer {
-	x := int(x_cgo)
-	y := int(y_cgo)
-	return GetServer().S().Walls.CreateAtGrid(image.Pt(x, y)).C()
+func nox_xxx_wallCreateAt_410250(gridX32, gridY32 int32) unsafe.Pointer {
+	gridX := int(gridX32)
+	gridY := int(gridY32)
+	return GetServer().S().Walls.CreateAtGrid(image.Pt(gridX, gridY)).C()
 }
 
 //export nox_server_wallAttachDoor
@@ -62,14 +62,14 @@ func nox_server_wallAttachDoor(wallPtr unsafe.Pointer, obj *nox_object_t) unsafe
 }
 
 //export nox_server_wallAttachSecret
-func nox_server_wallAttachSecret(wallPtr, secretPtr unsafe.Pointer, id C.ushort) unsafe.Pointer {
+func nox_server_wallAttachSecret(wallPtr, secretPtr unsafe.Pointer, replicationID C.ushort) unsafe.Pointer {
 	if wallPtr == nil || secretPtr == nil {
 		return nil
 	}
-	wl := asWallP(wallPtr)
+	wallTile := asWallP(wallPtr)
 	secret := (*server.SecretWall)(secretPtr)
-	secret.Wall = wl
-	wl.AttachSecret(secret, uint16(id))
+	secret.Wall = wallTile
+	wallTile.AttachSecret(secret, uint16(replicationID))
 	return wallPtr
 }
 
@@ -115,30 +115,30 @@ func nox_client_wallAttachDoor(wallPtr, drawable unsafe.Pointer, tile C.uchar) u
 }
 
 //export nox_xxx_mapDelWallAtPt_410430
-func nox_xxx_mapDelWallAtPt_410430(x_cgo, y_cgo int32) {
-	x := int(x_cgo)
-	y := int(y_cgo)
-	GetServer().S().Walls.DeleteAtGrid(image.Pt(x, y))
+func nox_xxx_mapDelWallAtPt_410430(gridX32, gridY32 int32) {
+	gridX := int(gridX32)
+	gridY := int(gridY32)
+	GetServer().S().Walls.DeleteAtGrid(image.Pt(gridX, gridY))
 }
 
 //export sub_4106A0
-func sub_4106A0(y_cgo int32) unsafe.Pointer {
-	y := int(y_cgo)
-	return GetServer().S().Walls.IndexByY(y).C()
+func sub_4106A0(gridY32 int32) unsafe.Pointer {
+	gridY := int(gridY32)
+	return GetServer().S().Walls.IndexByY(gridY).C()
 }
 
 //export nox_server_wallNextByY_4106B0
-func nox_server_wallNextByY_4106B0(p unsafe.Pointer) unsafe.Pointer {
-	if p == nil {
+func nox_server_wallNextByY_4106B0(wallPtr unsafe.Pointer) unsafe.Pointer {
+	if wallPtr == nil {
 		return nil
 	}
-	return asWallP(p).NextInRow.C()
+	return asWallP(wallPtr).NextInRow.C()
 }
 
 //export nox_xxx_wallForeachFn_410640
-func nox_xxx_wallForeachFn_410640(cfnc unsafe.Pointer, data unsafe.Pointer) {
-	GetServer().S().Walls.EachMapWall_410640(func(it *server.Wall) bool {
-		ccall.CallVoidPtr2(cfnc, it.C(), data)
+func nox_xxx_wallForeachFn_410640(callback unsafe.Pointer, callbackData unsafe.Pointer) {
+	GetServer().S().Walls.EachMapWall_410640(func(wallTile *server.Wall) bool {
+		ccall.CallVoidPtr2(callback, wallTile.C(), callbackData)
 		return true
 	})
 }
@@ -154,20 +154,20 @@ func nox_xxx_mapCountWallsMB_51DEA0(wallPtr, _ unsafe.Pointer) {
 
 //export sub_42A0F0
 func sub_42A0F0(wallPtr, _ unsafe.Pointer) {
-	wallMapBounds42A0F0(
+	includeWallInMapBounds_42A0F0(
 		asWallP(wallPtr),
-		memmap.PtrUint32(0x5D4594, 741360),
-		(*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_741356)),
-		memmap.PtrUint32(0x5D4594, 741368),
-		(*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_741364)),
+		memmap.PtrUint32(0x5D4594, mapWallMinXOffset_689584),
+		(*uint32)(unsafe.Pointer(&legacyAddressableWords.mapWallMaxX_689580)),
+		memmap.PtrUint32(0x5D4594, mapWallMinYOffset_68958C),
+		(*uint32)(unsafe.Pointer(&legacyAddressableWords.mapWallMaxY_689588)),
 	)
 }
 
 //export sub_57B500
-func sub_57B500(x_cgo, y_cgo int32, flags C.char) C.char {
-	x := int(x_cgo)
-	y := int(y_cgo)
-	return C.char(GetServer().S().WallDirectionAt_57B500(image.Pt(x, y), byte(int8(flags))))
+func sub_57B500(gridX32, gridY32 int32, flags C.char) C.char {
+	gridX := int(gridX32)
+	gridY := int(gridY32)
+	return C.char(GetServer().S().WallDirectionAt_57B500(image.Pt(gridX, gridY), byte(int8(flags))))
 }
 
 //export sub_4D72C0
@@ -176,66 +176,66 @@ func sub_4D72C0() C.int {
 }
 
 //export sub_4D72B0
-func sub_4D72B0(v C.int) {
-	GetServer().S().Doors.SetQuestSilverKeySharing_4D72B0(v != 0)
+func sub_4D72B0(enabled C.int) {
+	GetServer().S().Doors.SetQuestSilverKeySharing_4D72B0(enabled != 0)
 }
 
 //export nox_xxx_wallFlags
-func nox_xxx_wallFlags(ind_cgo int32) uint32 {
-	ind := int(ind_cgo)
-	return GetServer().S().Walls.DefByInd(ind).Flags
+func nox_xxx_wallFlags(definitionIndex32 int32) uint32 {
+	definitionIndex := int(definitionIndex32)
+	return GetServer().S().Walls.DefByInd(definitionIndex).Flags
 }
 
 //export nox_xxx_getWallSprite_46A3B0
-func nox_xxx_getWallSprite_46A3B0(ind_cgo int32, a2_cgo int32, a3_cgo int32, a4_cgo int32) unsafe.Pointer {
-	ind := int(ind_cgo)
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	a4 := int(a4_cgo)
-	return GetServer().S().Walls.DefByInd(ind).Sprite(a2, a3, a4)
+func nox_xxx_getWallSprite_46A3B0(definitionIndex32 int32, direction32 int32, variation32 int32, variant32 int32) unsafe.Pointer {
+	definitionIndex := int(definitionIndex32)
+	direction := int(direction32)
+	variation := int(variation32)
+	variant := int(variant32)
+	return GetServer().S().Walls.DefByInd(definitionIndex).Sprite(direction, variation, variant)
 }
 
 //export nox_xxx_getWallDrawOffset_46A3F0
-func nox_xxx_getWallDrawOffset_46A3F0(ind_cgo int32, a2_cgo int32, a3_cgo int32, a4_cgo int32, px, py *C.int) {
-	ind := int(ind_cgo)
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	a4 := int(a4_cgo)
-	v := GetServer().S().Walls.DefByInd(ind).DrawOffset(a2, a3, a4)
-	*px = C.int(v.X)
-	*py = C.int(v.Y)
+func nox_xxx_getWallDrawOffset_46A3F0(definitionIndex32 int32, direction32 int32, variation32 int32, variant32 int32, outX, outY *C.int) {
+	definitionIndex := int(definitionIndex32)
+	direction := int(direction32)
+	variation := int(variation32)
+	variant := int(variant32)
+	drawOffset := GetServer().S().Walls.DefByInd(definitionIndex).DrawOffset(direction, variation, variant)
+	*outX = C.int(drawOffset.X)
+	*outY = C.int(drawOffset.Y)
 }
 
 //export nox_xxx_mapWallMaxVariation_410DD0
-func nox_xxx_mapWallMaxVariation_410DD0(ind_cgo int32, a2_cgo int32, a3_cgo int32) byte {
-	ind := int(ind_cgo)
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	return GetServer().S().Walls.DefByInd(ind).Variations(a2, a3)
+func nox_xxx_mapWallMaxVariation_410DD0(definitionIndex32 int32, direction32 int32, variant32 int32) byte {
+	definitionIndex := int(definitionIndex32)
+	direction := int(direction32)
+	variant := int(variant32)
+	return GetServer().S().Walls.DefByInd(definitionIndex).Variations(direction, variant)
 }
 
 //export nox_xxx_map_410E00
-func nox_xxx_map_410E00(ind_cgo int32) byte {
-	ind := int(ind_cgo)
-	return GetServer().S().Walls.DefByInd(ind).VariationPeriod
+func nox_xxx_map_410E00(definitionIndex32 int32) byte {
+	definitionIndex := int(definitionIndex32)
+	return GetServer().S().Walls.DefByInd(definitionIndex).VariationPeriod
 }
 
 //export nox_xxx_mapWallGetHpByTile_410E20
-func nox_xxx_mapWallGetHpByTile_410E20(ind_cgo int32) byte {
-	ind := int(ind_cgo)
-	return GetServer().S().Walls.DefByInd(ind).Health
+func nox_xxx_mapWallGetHpByTile_410E20(definitionIndex32 int32) byte {
+	definitionIndex := int(definitionIndex32)
+	return GetServer().S().Walls.DefByInd(definitionIndex).Health
 }
 
 //export nox_xxx_wallFindOpenSound_410EE0
-func nox_xxx_wallFindOpenSound_410EE0(ind_cgo int32) *C.char {
-	ind := int(ind_cgo)
-	return internCStr(GetServer().S().Walls.DefByInd(ind).OpenSound())
+func nox_xxx_wallFindOpenSound_410EE0(definitionIndex32 int32) *C.char {
+	definitionIndex := int(definitionIndex32)
+	return internCStr(GetServer().S().Walls.DefByInd(definitionIndex).OpenSound())
 }
 
 //export nox_xxx_wallFindCloseSound_410F20
-func nox_xxx_wallFindCloseSound_410F20(ind_cgo int32) *C.char {
-	ind := int(ind_cgo)
-	return internCStr(GetServer().S().Walls.DefByInd(ind).CloseSound())
+func nox_xxx_wallFindCloseSound_410F20(definitionIndex32 int32) *C.char {
+	definitionIndex := int(definitionIndex32)
+	return internCStr(GetServer().S().Walls.DefByInd(definitionIndex).CloseSound())
 }
 
 //export nox_xxx_wallTileByName_410D60
@@ -244,8 +244,8 @@ func nox_xxx_wallTileByName_410D60(name *C.char) int32 {
 }
 
 //export sub_526CA0
-func sub_526CA0(a1 *C.char) int32 {
-	return int32(SelectMapgenWallDefinition_526CA0(GoString(a1)))
+func sub_526CA0(name *C.char) int32 {
+	return int32(SelectMapgenWallDefinition_526CA0(GoString(name)))
 }
 
 //export nox_xxx_mapSetWallInGlobalDir0pr1_5004D0
@@ -259,39 +259,39 @@ func nox_xxx_map_5004F0() {
 }
 
 //export sub_4FF990
-func sub_4FF990(a1 C.uint) {
-	ClearMagicWallRecipientBits_4FF990(uint32(a1))
+func sub_4FF990(recipientMask C.uint) {
+	ClearMagicWallRecipientBits_4FF990(uint32(recipientMask))
 }
 
 //export sub_5000B0
-func sub_5000B0(a1 *nox_object_t) int32 {
-	return int32(TransferMagicWallSave_5000B0(asObjectS(a1)))
+func sub_5000B0(playerUnit *nox_object_t) int32 {
+	return int32(TransferMagicWallSave_5000B0(asObjectS(playerUnit)))
 }
 
 //export nox_xxx_mapDamageToWalls_534FC0
-func nox_xxx_mapDamageToWalls_534FC0(a1 *C.int4, a2 unsafe.Pointer, a3 C.float, a4_cgo, a5_cgo int32, a6 unsafe.Pointer) C.bool {
-	a4 := int(a4_cgo)
-	a5 := int(a5_cgo)
-	rect := image.Rect(int(a1.field_0), int(a1.field_4), int(a1.field_8), int(a1.field_C))
-	return C.bool(GetServer().DamageWallsInArea_534FC0(rect, *(*types.Pointf)(a2), float32(a3), a4, object.DamageType(a5), AsObjectP(a6)))
+func nox_xxx_mapDamageToWalls_534FC0(gridBounds *C.int4, center unsafe.Pointer, radius C.float, damage32, damageType32 int32, source unsafe.Pointer) C.bool {
+	damage := int(damage32)
+	damageType := int(damageType32)
+	bounds := image.Rect(int(gridBounds.field_0), int(gridBounds.field_4), int(gridBounds.field_8), int(gridBounds.field_C))
+	return C.bool(GetServer().DamageWallsInArea_534FC0(bounds, *(*types.Pointf)(center), float32(radius), damage, object.DamageType(damageType), AsObjectP(source)))
 }
 
 //export nox_xxx_damageToMap_534BC0
-func nox_xxx_damageToMap_534BC0(a1_cgo, a2_cgo, a3_cgo, a4_cgo int32, a5 *nox_object_t) int32 {
-	a1 := int(a1_cgo)
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	a4 := int(a4_cgo)
-	return int32(GetServer().DamageWallAt_534BC0(a1, a2, a3, object.DamageType(a4), asObjectS(a5)))
+func nox_xxx_damageToMap_534BC0(gridX32, gridY32, damage32, damageType32 int32, source *nox_object_t) int32 {
+	gridX := int(gridX32)
+	gridY := int(gridY32)
+	damage := int(damage32)
+	damageType := int(damageType32)
+	return int32(GetServer().DamageWallAt_534BC0(gridX, gridY, damage, object.DamageType(damageType), asObjectS(source)))
 }
 
 //export nox_xxx_wallBreackableListAdd_410840
-func nox_xxx_wallBreackableListAdd_410840(a1 unsafe.Pointer) {
-	GetServer().S().Walls.AddBreakable(asWallP(a1))
+func nox_xxx_wallBreackableListAdd_410840(wallPtr unsafe.Pointer) {
+	GetServer().S().Walls.AddBreakable(asWallP(wallPtr))
 }
 
 //export nox_xxx_wall_4DF1E0
-func nox_xxx_wall_4DF1E0(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	GetServer().SendWallAndDoorState_4DF1E0(a1)
+func nox_xxx_wall_4DF1E0(recipient32 int32) {
+	recipient := int(recipient32)
+	GetServer().SendWallAndDoorState_4DF1E0(recipient)
 }

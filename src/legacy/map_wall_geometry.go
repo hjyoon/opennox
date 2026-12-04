@@ -42,24 +42,24 @@ func mapWallRegionBounds(region *[8]int32) [4]int32 {
 	}
 }
 
-func WallMergeDirections(first, second byte) byte {
-	return memmap.Uint8(0x587000, 71276+13*uintptr(first)+uintptr(second))
+func WallMergeDirections(firstDirection, secondDirection byte) byte {
+	return memmap.Uint8(0x587000, 71276+13*uintptr(firstDirection)+uintptr(secondDirection))
 }
 
-func wallMapBounds42A0F0(wall *server.Wall, minX, maxX, minY, maxY *uint32) int32 {
-	x := int32(wall.GridX)
-	if x < int32(*minX) {
-		*minX = uint32(x)
+func includeWallInMapBounds_42A0F0(wallTile *server.Wall, minX, maxX, minY, maxY *uint32) int32 {
+	gridX := int32(wallTile.GridX)
+	if gridX < int32(*minX) {
+		*minX = uint32(gridX)
 	}
-	if x > int32(*maxX) {
-		*maxX = uint32(x)
+	if gridX > int32(*maxX) {
+		*maxX = uint32(gridX)
 	}
-	y := int32(wall.GridY)
-	if y < int32(*minY) {
-		*minY = uint32(y)
+	gridY := int32(wallTile.GridY)
+	if gridY < int32(*minY) {
+		*minY = uint32(gridY)
 	}
-	if y > int32(*maxY) {
-		*maxY = uint32(y)
+	if gridY > int32(*maxY) {
+		*maxY = uint32(gridY)
 	}
-	return y
+	return gridY
 }

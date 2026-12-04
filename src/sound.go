@@ -12,29 +12,29 @@ func init() {
 	legacy.ClientPlaySoundSpecial = clientPlaySoundSpecialNative
 }
 
-func clientPlaySoundSpecial(snd sound.ID, a2 int) {
-	clientPlaySoundSpecialNative(snd, a2)
+func clientPlaySoundSpecial(soundID sound.ID, volume int) {
+	clientPlaySoundSpecialNative(soundID, volume)
 }
 
 func clientPlaySoundSpecialNative(snd sound.ID, volume int) {
 	nativeAudioFX.play(snd, volume)
 }
 
-func Nox_xxx_soundPlayerDamageSound_5328B0(obj1, obj2 *server.Object) int {
-	s := obj1.Server()
-	mat := uint16(1)
-	if obj2 == nil {
+func Nox_xxx_soundPlayerDamageSound_5328B0(player, source *server.Object) int {
+	s := player.Server()
+	armorMaterial := uint16(1)
+	if source == nil {
 		return 1
 	}
-	for it := obj1.InvFirstItem; it != nil; it = it.InvNextItem {
-		if it.Class().Has(object.ClassArmor) && it.SubClass().AsArmor().Has(object.ArmorBreastplate) {
-			if server.ItemHasMaterial7Modifier4133D0(it) {
-				mat = 0x2000
-			} else if int32(it.Material) > int32(mat) {
-				mat = it.Material
+	for armor := player.InvFirstItem; armor != nil; armor = armor.InvNextItem {
+		if armor.Class().Has(object.ClassArmor) && armor.SubClass().AsArmor().Has(object.ArmorBreastplate) {
+			if server.ItemHasMaterial7Modifier4133D0(armor) {
+				armorMaterial = 0x2000
+			} else if int32(armor.Material) > int32(armorMaterial) {
+				armorMaterial = armor.Material
 			}
 		}
 	}
-	s.Sub_532930(obj1, mat, obj2.Material)
+	s.PlayMaterialImpact_532930(player, armorMaterial, source.Material)
 	return 1
 }

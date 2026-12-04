@@ -14,9 +14,9 @@ import (
 )
 
 const (
-	mapWallMinX      = 741360
-	mapWallMinY      = 741368
-	mapWallMagicTile = 741372
+	mapWallMinXOffset_689584           = 741360
+	mapWallMinYOffset_68958C           = 741368
+	mapMagicWallTileIndexOffset_689590 = 741372
 )
 
 type mapWallFrame struct {
@@ -25,9 +25,9 @@ type mapWallFrame struct {
 }
 
 func writeMapWallFrame(region *[8]int32) mapWallFrame {
-	minX, minY := memmap.PtrUint32(0x5D4594, mapWallMinX), memmap.PtrUint32(0x5D4594, mapWallMinY)
-	maxX := &legacyAddressableWords.dword_5d4594_741356
-	maxY := &legacyAddressableWords.dword_5d4594_741364
+	minX, minY := memmap.PtrUint32(0x5D4594, mapWallMinXOffset_689584), memmap.PtrUint32(0x5D4594, mapWallMinYOffset_68958C)
+	maxX := &legacyAddressableWords.mapWallMaxX_689580
+	maxY := &legacyAddressableWords.mapWallMaxY_689588
 	if region != nil {
 		bounds := mapWallRegionBounds(region)
 		*minX, *minY = uint32(bounds[0]/wall.GridStep), uint32(bounds[1]/wall.GridStep)
@@ -35,15 +35,15 @@ func writeMapWallFrame(region *[8]int32) mapWallFrame {
 	} else {
 		*minX, *minY = server.WallGridSize, server.WallGridSize
 		*maxX, *maxY = 0, 0
-		GetServer().S().Walls.EachMapWall_410640(func(w *server.Wall) bool {
-			wallMapBounds42A0F0(w, minX, maxX, minY, maxY)
+		GetServer().S().Walls.EachMapWall_410640(func(wallTile *server.Wall) bool {
+			includeWallInMapBounds_42A0F0(wallTile, minX, maxX, minY, maxY)
 			return true
 		})
 	}
 	return mapWallFrame{int32(*minX), int32(*minY), int32(*maxX - *minX + 1), int32(*maxY - *minY + 1)}
 }
 
-func mapWallFrameIO(cf *cryptfile.CryptFile, region *[8]int32) (frame mapWallFrame, dx, dy int32, err error) {
+func mapWallFrameIO(cf *cryptfile.CryptFile, region *[8]int32) (frame mapWallFrame, offsetX, offsetY int32, err error) {
 	if !cf.ReadOnly() {
 		frame = writeMapWallFrame(region)
 	}
@@ -58,147 +58,147 @@ func mapWallFrameIO(cf *cryptfile.CryptFile, region *[8]int32) (frame mapWallFra
 		if region != nil {
 			bounds := mapWallRegionBounds(region)
 			x, y := bounds[0]/wall.GridStep, bounds[1]/wall.GridStep
-			dx, dy = x-frame.x, y-frame.y
+			offsetX, offsetY = x-frame.x, y-frame.y
 			frame.x, frame.y = x, y
 		}
-		*memmap.PtrInt32(0x5D4594, mapWallMinX) = frame.x
-		*memmap.PtrInt32(0x5D4594, mapWallMinY) = frame.y
+		*memmap.PtrInt32(0x5D4594, mapWallMinXOffset_689584) = frame.x
+		*memmap.PtrInt32(0x5D4594, mapWallMinYOffset_68958C) = frame.y
 	}
-	return frame, dx, dy, nil
+	return frame, offsetX, offsetY, nil
 }
 
-func mapWallForRead(x, y int32, direction byte, merge, temporary bool) *server.Wall {
-	var w *server.Wall
-	if temporary {
+func mapWallForRead(x, y int32, direction byte, mergeDirections, staged bool) *server.Wall {
+	var wallTile *server.Wall
+	if staged {
 		if node := mapStageWall(int8(x), int8(y)); node != nil {
-			w = node.wall
+			wallTile = node.wall
 		}
 	} else {
 		pos := image.Pt(int(x), int(y))
 		grid := &GetServer().S().Walls
-		w = grid.GetWallAtGrid(pos)
-		if w == nil {
-			w = grid.CreateAtGrid(pos)
-		} else if merge {
-			direction = WallMergeDirections(w.Direction, direction)
+		wallTile = grid.GetWallAtGrid(pos)
+		if wallTile == nil {
+			wallTile = grid.CreateAtGrid(pos)
+		} else if mergeDirections {
+			direction = WallMergeDirections(wallTile.Direction, direction)
 		}
 	}
-	if w != nil {
-		w.Direction = direction
+	if wallTile != nil {
+		wallTile.Direction = direction
 	}
-	return w
+	return wallTile
 }
 
-func wallMapV2Variation(w *server.Wall) bool {
-	w.Variation = 0
-	if w.Direction < 2 {
-		w.Variation = w.GridX % 3
+func applyLegacyWallVariation_42A650(wallTile *server.Wall) bool {
+	wallTile.Variation = 0
+	if wallTile.Direction < 2 {
+		wallTile.Variation = wallTile.GridX % 3
 	}
-	variant := (int(w.WallFlags) >> 2) & 2
-	if GetServer().S().Walls.DefByInd(int(w.TileIndex)).Sprite(int(w.Direction), int(w.Variation), variant) == nil {
-		w.Variation = 0
+	variant := (int(wallTile.WallFlags) >> 2) & 2
+	if GetServer().S().Walls.DefByInd(int(wallTile.TileIndex)).Sprite(int(wallTile.Direction), int(wallTile.Variation), variant) == nil {
+		wallTile.Variation = 0
 		return false
 	}
 	return true
 }
 
-func readMapWall(cf *cryptfile.CryptFile, x, y int32, packed byte, version int16, merge, temporary, sparse bool) (err error) {
-	w := mapWallForRead(x, y, packed&0x7f, merge, temporary)
-	if w == nil {
+func readMapWall(cf *cryptfile.CryptFile, x, y int32, packedDirection byte, version int16, mergeDirections, staged, sparse bool) (err error) {
+	wallTile := mapWallForRead(x, y, packedDirection&0x7f, mergeDirections, staged)
+	if wallTile == nil {
 		return fmt.Errorf("create map wall at (%d, %d)", x, y)
 	}
-	if packed&0x80 != 0 {
-		w.WallFlags |= wall.Flag8
+	if packedDirection&0x80 != 0 {
+		wallTile.WallFlags |= wall.Flag8
 	}
 	zone := byte(1)
 	omitLoadedZone := sparse && version == 6
 	if version < 2 {
-		w.TileIndex = 0
-		w.Health = GetServer().S().Walls.DefByInd(0).Health
-		w.AudioZoneWord = w.AudioZoneWord&0xff00 | uint16(zone)
+		wallTile.TileIndex = 0
+		wallTile.Health = GetServer().S().Walls.DefByInd(0).Health
+		wallTile.AudioZoneWord = wallTile.AudioZoneWord&0xff00 | uint16(zone)
 		return nil
 	}
-	if w.TileIndex, err = cf.ReadU8(); err != nil {
+	if wallTile.TileIndex, err = cf.ReadU8(); err != nil {
 		return err
 	}
 	if version >= 3 {
-		if w.Variation, err = cf.ReadU8(); err != nil {
+		if wallTile.Variation, err = cf.ReadU8(); err != nil {
 			return err
 		}
 	} else {
-		wallMapV2Variation(w)
+		applyLegacyWallVariation_42A650(wallTile)
 	}
-	if merge && w.Variation >= GetServer().S().Walls.DefByInd(int(w.TileIndex)).Variations(int(w.Direction), 0) {
-		w.Variation = 0
+	if mergeDirections && wallTile.Variation >= GetServer().S().Walls.DefByInd(int(wallTile.TileIndex)).Variations(int(wallTile.Direction), 0) {
+		wallTile.Variation = 0
 	}
-	w.Health = GetServer().S().Walls.DefByInd(int(w.TileIndex)).Health
+	wallTile.Health = GetServer().S().Walls.DefByInd(int(wallTile.TileIndex)).Health
 	if version >= 4 {
-		value, err := cf.ReadU8()
+		loadedZone, err := cf.ReadU8()
 		if err != nil {
 			return err
 		}
 		if !omitLoadedZone {
-			zone = value
+			zone = loadedZone
 		}
 	}
-	w.AudioZoneWord = w.AudioZoneWord&0xff00 | uint16(zone)
-	var extra byte
+	wallTile.AudioZoneWord = wallTile.AudioZoneWord&0xff00 | uint16(zone)
+	var explored byte
 	if version >= 5 && !omitLoadedZone {
-		if extra, err = cf.ReadU8(); err != nil {
+		if explored, err = cf.ReadU8(); err != nil {
 			return err
 		}
 	}
-	w.Explored = uint32(extra)
+	wallTile.Explored = uint32(explored)
 	return nil
 }
 
-func mapWallZone(w *server.Wall, fallback byte) byte {
-	point := [2]int32{wall.GridStep*int32(w.GridX) + 11, wall.GridStep*int32(w.GridY) + 11}
+func mapWallZone(wallTile *server.Wall, fallbackZone byte) byte {
+	point := [2]int32{wall.GridStep*int32(wallTile.GridX) + 11, wall.GridStep*int32(wallTile.GridY) + 11}
 	polygon := findMapPolygonAt(&point, 0, false)
 	if polygon == nil {
 		polygon = findMapPolygonNearPoint(&point, 10, 0)
 	}
 	if polygon == nil {
-		return fallback
+		return fallbackZone
 	}
 	return polygon.AudioZone
 }
 
-func writeMapWall(cf *cryptfile.CryptFile, w *server.Wall, sparse bool) error {
-	extra, fallback := byte(w.Explored), byte(1)
+func writeMapWall(cf *cryptfile.CryptFile, wallTile *server.Wall, sparse bool) error {
+	explored, fallbackZone := byte(wallTile.Explored), byte(1)
 	if sparse {
-		if err := cf.WriteU8(w.GridX); err != nil {
+		if err := cf.WriteU8(wallTile.GridX); err != nil {
 			return err
 		}
-		if err := cf.WriteU8(w.GridY); err != nil {
+		if err := cf.WriteU8(wallTile.GridY); err != nil {
 			return err
 		}
-		fallback = 100
+		fallbackZone = 100
 		if noxflags.HasGame(noxflags.GameFlag22) {
-			extra = 0
+			explored = 0
 		}
 	}
 	// Each legacy byte is transferred separately because the map CRC follows
 	// the original transfer boundaries. The direction is stored as a byte.
-	for _, value := range [...]byte{w.Direction, w.TileIndex, w.Variation} {
+	for _, value := range [...]byte{wallTile.Direction, wallTile.TileIndex, wallTile.Variation} {
 		if err := cf.WriteU8(value); err != nil {
 			return err
 		}
 	}
-	if err := cf.WriteU8(mapWallZone(w, fallback)); err != nil {
+	if err := cf.WriteU8(mapWallZone(wallTile, fallbackZone)); err != nil {
 		return err
 	}
-	return cf.WriteU8(extra)
+	return cf.WriteU8(explored)
 }
 
 func mapWallGridIO(cf *cryptfile.CryptFile, region *[8]int32, version int16, sparse bool) error {
-	frame, dx, dy, err := mapWallFrameIO(cf, region)
+	frame, offsetX, offsetY, err := mapWallFrameIO(cf, region)
 	if err != nil {
 		return err
 	}
 	if cf.ReadOnly() {
-		merge := memmap.Uint32(0x5D4594, mapWallFlags)&1 != 0
-		temporary := noxflags.HasGame(noxflags.GameFlag23)
+		mergeDirections := memmap.Uint32(0x5D4594, mapWallFlags)&1 != 0
+		staged := noxflags.HasGame(noxflags.GameFlag23)
 		if sparse {
 			for {
 				x, err := cf.ReadU8()
@@ -209,12 +209,12 @@ func mapWallGridIO(cf *cryptfile.CryptFile, region *[8]int32, version int16, spa
 				if err != nil {
 					return err
 				}
-				dir, err := cf.ReadU8()
+				packedDirection, err := cf.ReadU8()
 				if err != nil {
 					return err
 				}
-				x, y = byte(int32(x)+dx), byte(int32(y)+dy)
-				if err := readMapWall(cf, int32(x), int32(y), dir, version, merge, temporary, sparse); err != nil {
+				x, y = byte(int32(x)+offsetX), byte(int32(y)+offsetY)
+				if err := readMapWall(cf, int32(x), int32(y), packedDirection, version, mergeDirections, staged, sparse); err != nil {
 					return err
 				}
 			}
@@ -224,12 +224,12 @@ func mapWallGridIO(cf *cryptfile.CryptFile, region *[8]int32, version int16, spa
 		}
 		for y := int32(0); y <= frame.height; y++ {
 			for x := int32(0); x <= frame.width; x++ {
-				dir, err := cf.ReadU8()
+				packedDirection, err := cf.ReadU8()
 				if err != nil {
 					return err
 				}
-				if dir != 0xff {
-					if err := readMapWall(cf, frame.x+x, frame.y+y, dir, version, merge, temporary, sparse); err != nil {
+				if packedDirection != 0xff {
+					if err := readMapWall(cf, frame.x+x, frame.y+y, packedDirection, version, mergeDirections, staged, sparse); err != nil {
 						return err
 					}
 				}
@@ -239,24 +239,24 @@ func mapWallGridIO(cf *cryptfile.CryptFile, region *[8]int32, version int16, spa
 	}
 
 	grid := &GetServer().S().Walls
-	magic := memmap.Uint8(0x5D4594, mapWallMagicTile)
+	magicWallTileIndex := memmap.Uint8(0x5D4594, mapMagicWallTileIndexOffset_689590)
 	for y := frame.y; y <= frame.y+frame.height; y++ {
 		for x := frame.x; x <= frame.x+frame.width; x++ {
-			w := grid.GetWallAtGrid(image.Pt(int(x), int(y)))
-			if w != nil && region != nil && !mapWallRegionContains(wall.GridStep*x, wall.GridStep*y, region) {
-				w = nil
+			wallTile := grid.GetWallAtGrid(image.Pt(int(x), int(y)))
+			if wallTile != nil && region != nil && !mapWallRegionContains(wall.GridStep*x, wall.GridStep*y, region) {
+				wallTile = nil
 			}
 			if sparse {
-				if w == nil || w.TileIndex == magic {
+				if wallTile == nil || wallTile.TileIndex == magicWallTileIndex {
 					continue
 				}
-			} else if w == nil || w.Direction == 0xff {
+			} else if wallTile == nil || wallTile.Direction == 0xff {
 				if err := cf.WriteU8(0xff); err != nil {
 					return err
 				}
 				continue
 			}
-			if err := writeMapWall(cf, w, sparse); err != nil {
+			if err := writeMapWall(cf, wallTile, sparse); err != nil {
 				return err
 			}
 		}
@@ -274,9 +274,9 @@ func mapRWWallGrid(cf *cryptfile.CryptFile, region *[8]int32) error {
 			return fmt.Errorf("wall map requires an open crypt file")
 		}
 	}
-	magic := memmap.PtrUint8(0x5D4594, mapWallMagicTile)
-	if *magic == 0 {
-		*magic = byte(GetServer().S().Walls.DefIndByName("MagicWallSystemUseOnly"))
+	magicWallTileIndex := memmap.PtrUint8(0x5D4594, mapMagicWallTileIndexOffset_689590)
+	if *magicWallTileIndex == 0 {
+		*magicWallTileIndex = byte(GetServer().S().Walls.DefIndByName("MagicWallSystemUseOnly"))
 	}
 	*memmap.PtrUint32(0x5D4594, mapSecretWallID) = 0
 	*memmap.PtrUint32(0x5D4594, mapBreakableWallID) = 0
@@ -290,6 +290,6 @@ func mapRWWallGrid(cf *cryptfile.CryptFile, region *[8]int32) error {
 	return mapWallGridIO(cf, region, int16(version), int16(version) >= 6)
 }
 
-func Nox_server_mapRWWallMap_429B20(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
+func ReadWriteMapWallGrid_429B20(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
 	return mapRWWallGrid(cf, (*[8]int32)(region))
 }

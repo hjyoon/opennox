@@ -16,7 +16,7 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 		storeRoot: legacy.OptionsStoreRoot4AA6B0,
 		advanced:  legacy.OptionsNewAdvanced4AA6B0,
 		root:      legacy.Get_dword_5d4594_1309720,
-		setProc:   func(win *gui.Window) { win.SetFunc93C(legacy.Get_sub_4A18E0()) },
+		setProc:   func(win *gui.Window) { win.SetFunc93C(legacy.MenuEscapeCallback_4A18E0()) },
 		tabWidth:  func(width int32) { noxClient.r.SetTabWidth(int(width)) },
 		newAnimation: func(win *gui.Window, args [8]int32) *gui.Anim {
 			return nox_gui_makeAnimation(win, int(args[0]), int(args[1]), int(args[2]), int(args[3]), int(args[4]), int(args[5]), int(args[6]), int(args[7]))
@@ -62,8 +62,8 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 		flags:       func(win *gui.Window) uint32 { return win.DrawData().Field0 },
 		storeFlags:  func(win *gui.Window, flags uint32) { win.DrawData().Field0 = flags },
 		returnNull:  legacy.OptionsReturnNull4AA6B0,
-		backText:    func(name string) { guiSetBackButtonText(strman.ID(name)) },
-		backEnabled: func(enabled int32) { sub_4A1A40(int(enabled)) },
+		backText:    func(name string) { setBackButtonLabel_4A19F0(strman.ID(name)) },
+		backEnabled: func(enabled int32) { setOptionsButtonEnabled_4A1A40(int(enabled)) },
 		video:       legacy.OptionsInitVideo4AA6B0,
 	}
 }

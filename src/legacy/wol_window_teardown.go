@@ -7,7 +7,7 @@ import (
 
 func resetWOLWindowConnection() {
 	GetClient().Cli().GUI.Focus(wolWindowStorage.root)
-	if Sub_43BE30() == 0 || memmap.Uint32(0x5D4594, 815084) == 0 {
+	if MenuAnimationState_43BE30() == 0 || memmap.Uint32(0x5D4594, 815084) == 0 {
 		DismissActiveDialog_44A400()
 	}
 	SetClientJoinState_43AF90(0)

@@ -47,7 +47,7 @@ func Sub_438770() bool {
 		SetModalDialogFlags_449EA0(7)
 		SetModalDialogFont_44A360(0)
 		SetClientJoinState_43AF90(6)
-		Sub_4A24C0(1)
+		SetMainMenuLoadingTextHidden_4A24C0(1)
 	case 7:
 		SetModalDialogFont_44A360(1)
 		SetModalDialogText_449E30(wolConnectionText("Connected"))
@@ -93,5 +93,5 @@ func showWOLConnectionError() int {
 	Set_dword_5d4594_815044(0)
 	SetModalDialogFlags_449EA0(1)
 	SetModalDialogFont_44A360(1)
-	return Sub_4A24C0(1)
+	return SetMainMenuLoadingTextHidden_4A24C0(1)
 }

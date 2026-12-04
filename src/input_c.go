@@ -513,7 +513,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 	mousePos := c.Inp.GetMousePos()
 	wheelDelta := c.Inp.MouseWheelDelta()
 	legacy.SetCursorTooltip_4776B0("")
-	if nox_client_gui_flag_815132 != 0 || inGameHUDHidden_477600() != 0 {
+	if menuShellActive_69B5B0 != 0 || inGameHUDHidden_477600() != 0 {
 		c.Nox_client_setCursorType(gui.CursorSelect)
 	} else {
 		c.Nox_client_setCursorType(gui.CursorMoveArrow)

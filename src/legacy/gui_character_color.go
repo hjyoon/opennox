@@ -91,7 +91,7 @@ func showCharacterColor() int32 {
 		return 0
 	}
 	root.SetFunc94C(colorSelectionIDs.event)
-	root.SetFunc93C(Get_sub_4A18E0())
+	root.SetFunc93C(MenuEscapeCallback_4A18E0())
 	animation := Nox_gui_makeAnimation_43C5B0(root, 0, 0, 0, -440, 0, 20, 0, -40)
 	colorSelectAnimation = animation
 	if animation == nil {
@@ -187,7 +187,7 @@ func matchColorSelection(win *gui.Window, group int32, rgb *[3]byte) uintptr {
 
 func colorSelectionStartOut() int32 {
 	colorSelectAnimation.SetState(gui.AnimOut)
-	Sub_43BE40(2)
+	SetMenuAnimationState_43BE40(2)
 	Nox_xxx_clientPlaySoundSpecial_452D80(923, 100)
 	saveColorSelectionProfile()
 	return 1
@@ -370,7 +370,7 @@ func colorSelectionHandleEvent(event int, first, second uintptr) uintptr {
 			if class := int(colorSelectProfile.PlayerClass()); class < len(firstMap) {
 				Nox_xxx_gameSetMapPath_409D70(firstMap[class])
 			}
-			Sub_4A24C0(0)
+			SetMainMenuLoadingTextHidden_4A24C0(0)
 			colorSelectionStartOut()
 			colorSelectAnimation.Func13Ptr = nil
 		}

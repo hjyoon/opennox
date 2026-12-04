@@ -36,7 +36,7 @@ func showCharacterClass() int32 {
 		return 0
 	}
 	root.SetFunc94C(classSelectionIDs.event)
-	root.SetFunc93C(Get_sub_4A18E0())
+	root.SetFunc93C(MenuEscapeCallback_4A18E0())
 	animation := Nox_gui_makeAnimation_43C5B0(root, 0, 0, 0, -460, 0, 20, 0, -40)
 	classSelectAnimation = animation
 	if animation == nil {
@@ -50,14 +50,14 @@ func showCharacterClass() int32 {
 	}
 	classSelectNext = root.ChildByID(610)
 	*memmap.PtrUint32(0x5D4594, 1307740) = 0
-	Sub_4A19F0("OptsBack.wnd:Back")
+	SetBackButtonLabel_4A19F0("OptsBack.wnd:Back")
 	clearQuickbarForSaveLoad()
 	return 1
 }
 
 func classSelectionStartOut() int32 {
 	classSelectAnimation.SetState(gui.AnimOut)
-	Sub_43BE40(2)
+	SetMenuAnimationState_43BE40(2)
 	Nox_xxx_clientPlaySoundSpecial_452D80(923, 100)
 	return 1
 }

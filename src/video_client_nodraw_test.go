@@ -38,15 +38,15 @@ func TestDrawGeneralNoRenderingSkipsMovie(t *testing.T) {
 
 func TestDrawAndPresentNoRenderingSkipsInput(t *testing.T) {
 	flags := noxflags.GetEngine()
-	guiFlag := nox_client_gui_flag_815132
+	guiFlag := menuShellActive_69B5B0
 	t.Cleanup(func() {
 		noxflags.ResetEngine()
 		noxflags.SetEngine(flags)
-		nox_client_gui_flag_815132 = guiFlag
+		menuShellActive_69B5B0 = guiFlag
 	})
 
 	noxflags.SetEngine(noxflags.EngineNoRendering | noxflags.EnginePause)
-	nox_client_gui_flag_815132 = 1
+	menuShellActive_69B5B0 = 1
 	(&Client{}).drawAndPresent()
 	if noxflags.HasEngine(noxflags.EnginePause) {
 		t.Fatal("GUI animation did not clear pause in no-rendering mode")

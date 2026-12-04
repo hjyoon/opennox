@@ -46,7 +46,7 @@ func showGameSelectionAnimation() int32 {
 	return int32(NoxGameShowGameSelNative())
 }
 
-func drawGeneralAnimation() int32 {
+func drawGeneralAnimation_4A2200() int32 {
 	if err := GetClient().DrawGeneral(false); err != nil {
 		guiLog.Println(err)
 		return 0
@@ -54,6 +54,6 @@ func drawGeneralAnimation() int32 {
 	return 1
 }
 
-func menuWindowProc(win *gui.Window, event int, first, second uintptr) uintptr {
-	return uintptr(Sub_4A18E0(win, event, int(first), int(second)))
+func dispatchMenuEscape_4A18E0(win *gui.Window, event int, first, second uintptr) uintptr {
+	return uintptr(HandleMenuEscape_4A18E0(win, event, int(first), int(second)))
 }

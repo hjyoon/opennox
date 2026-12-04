@@ -109,8 +109,8 @@ func showWestwoodOnline() bool {
 	// OptsBack.wnd draws above the login panel. GAME.EXE 44A560 enables
 	// the shared buttons and then disables Options for this screen.
 	setOptionsBackEnabled_4A1BE0(1)
-	sub_4A1A40(0)
-	guiSetBackButtonText("OptsBack.wnd:Back")
+	setOptionsButtonEnabled_4A1A40(0)
+	setBackButtonLabel_4A19F0("OptsBack.wnd:Back")
 	gui.FocusMainBg()
 	return true
 }
@@ -456,7 +456,7 @@ func backFromWestwoodOnline() {
 		noxClient.GamePopState()
 		if !noxClient.GameStateSwitch() {
 			noxClient.GamePopStateUntil(client.StateMainMenu)
-			nox_game_showMainMenu_4A1C00()
+			showMainMenuLegacy_4A1C00()
 		}
 	})
 }
@@ -466,6 +466,6 @@ func openWestwoodOnlineServers() {
 	noxServer.Announce = true
 	if noxGameShowGameSelNative() == 0 && !noxClient.GameStateSwitch() {
 		noxClient.GamePopStateUntil(client.StateMainMenu)
-		nox_game_showMainMenu_4A1C00()
+		showMainMenuLegacy_4A1C00()
 	}
 }

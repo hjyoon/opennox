@@ -724,7 +724,7 @@ func (st *noxWorldNativeState) resumeAfterPlayerSelection() {
 	noxServer.nox_xxx_setQuest_4D6F60(0)
 	legacy.Sub_4D6F80(0)
 	noxServer.SetUpdateFunc2(noxWorldPoll)
-	sub4A24C0(true)
+	setMainMenuLoadingTextHidden_4A24C0(true)
 	setOptionsBackEnabled_4A1BE0(0)
 	gui.FocusMainBg()
 	clientPlaySoundSpecial(sound.SoundShellSlideIn, 100)
@@ -1053,7 +1053,7 @@ func noxGameShowGameSelNative() int {
 	noxServer.SetUpdateFunc2(noxWorldPoll)
 
 	noxClient.GameAddStateCode(client.StateServerList)
-	sub4A24C0(true)
+	setMainMenuLoadingTextHidden_4A24C0(true)
 	setOptionsBackEnabled_4A1BE0(0)
 	gui.FocusMainBg()
 	// GAME.EXE 4379F0 handles request 1 by entering create mode, setting
@@ -1201,7 +1201,7 @@ func closeNoxWorldToPreviousMenu() {
 	noxWorldClearSelectedServer()
 	sub_554D10()
 	// GAME.EXE keeps the MainBG loading label hidden on a menu return.
-	sub4A24C0(true)
+	setMainMenuLoadingTextHidden_4A24C0(true)
 	setOptionsBackEnabled_4A1BE0(1)
 	gui.SetAnimGlobalState(gui.AnimInDone)
 	if noxClient.GameGetStateCode() == westwoodLobbyState {
@@ -1226,7 +1226,7 @@ func closeNoxWorldToPreviousMenu() {
 		}
 		noxClient.GamePopState()
 	}
-	nox_game_showMainMenu_4A1C00()
+	showMainMenuLegacy_4A1C00()
 	clientPlaySoundSpecial(sound.SoundShellClick, 100)
 }
 

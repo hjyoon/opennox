@@ -30,7 +30,7 @@ func nox_gui_menu_proc_ext(id_cgo int32) int32 {
 }
 
 //export sub_4A19F0
-func sub_4A19F0(name *C.char) { Sub_4A19F0(strman.ID(GoString(name))) }
+func sub_4A19F0(name *C.char) { SetBackButtonLabel_4A19F0(strman.ID(GoString(name))) }
 
 //export sub_4AAA10
 func sub_4AAA10() int32 { return int32(Sub_4AAA10()) }
@@ -63,8 +63,8 @@ func sub_4CBE70(a1_cgo *nox_window, a2_cgo C.int, a3_cgo, a4_cgo C.uintptr_t) C.
 
 //export sub_4A1A40
 func sub_4A1A40(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	Sub_4A1A40(a1)
+	enabled := int(a1_cgo)
+	SetOptionsButtonEnabled_4A1A40(enabled)
 }
 
 func OptionsInGameProc4ADF30() unsafe.Pointer { return C.nox_xxx_windowOptionsProc_4ADF30 }

@@ -41,14 +41,14 @@ var (
 	RestoreModalDialog_44A4B0                func()
 	SetModalDialogFont_44A360                func(useLargeFont int)
 	Sub_4706C0                               func(a1 int)
-	WinMainMenuAnimOutStartFnc               func() int
-	Sub_44E320                               func()
-	WinMainMenuAnimOutDoneFnc                func() int
-	Sub_4A24C0                               func(a1 int) int
-	Nox_game_showMainMenu_4A1C00             func() int
-	Sub_43BE40                               func(a1 int)
-	Sub_43BE30                               func() int
-	Sub_4A18E0                               func(a1 *gui.Window, a2, a3, a4 int) int
+	StartMainMenuSlideOut_4A1D40             func() int
+	FinishBriefingFadeIn_44E320              func()
+	FinishMainMenuSlideOut_4A1D80            func() int
+	SetMainMenuLoadingTextHidden_4A24C0      func(hidden int) int
+	ShowMainMenu_4A1C00                      func() int
+	SetMenuAnimationState_43BE40             func(state int)
+	MenuAnimationState_43BE30                func() int
+	HandleMenuEscape_4A18E0                  func(window *gui.Window, event, first, second int) int
 	NoxGameShowGameSelNative                 func() int
 	Sub_473670                               func() int
 	Nox_client_toggleMap_473610              func() int
@@ -60,15 +60,15 @@ var (
 	Nox_video_setMenuOptions                 func(win *gui.Window)
 	Nox_video_applyOptions                   func()
 	Nox_gui_menu_proc_ext                    func(id int) int
-	Sub_4A19F0                               func(name strman.ID)
+	SetBackButtonLabel_4A19F0                func(name strman.ID)
 	Sub_4AAA10                               func() int
 	Sub_4C3A90                               func(a1, a2 int, a3 unsafe.Pointer, a4 int) int
 	Sub_4CBE70                               func(a1, a2 int, a3 unsafe.Pointer, a4 int) int
-	Sub_4A1A40                               func(a1 int)
+	SetOptionsButtonEnabled_4A1A40           func(enabled int)
 	Nox_new_window_from_file                 func(name string, fnc gui.WindowFunc) *gui.Window
 	Sub_446380                               func()
 	Sub_445B40                               func() int
-	SetOptionsBackEnabled_4A1BE0             func(a1 int) int
+	SetOptionsBackEnabled_4A1BE0             func(enabled int) int
 	Sub_41E300                               func(a1 int) int
 	StartCharacterSelectionSlideOut_4A50A0   func() int
 	FinishCharacterSelectionSlideOut_4A50D0  func() int

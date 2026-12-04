@@ -10,10 +10,10 @@ import (
 var (
 	AnimSpeed = 1
 
-	animList        *Anim
-	animGlobalState AnimState
-	animationProcs  = make(map[unsafe.Pointer]func() int32)
-	animDoneOut     = make(map[*Anim]func())
+	animList                  *Anim
+	menuAnimationState_69B5F8 AnimState
+	animationProcs            = make(map[unsafe.Pointer]func() int32)
+	animDoneOut               = make(map[*Anim]func())
 )
 
 // RegisterAnimationProcC associates a legacy signed-int animation callback
@@ -32,11 +32,11 @@ func CallAnimationProc(addr unsafe.Pointer) int {
 }
 
 func SetAnimGlobalState(st AnimState) {
-	animGlobalState = st
+	menuAnimationState_69B5F8 = st
 }
 
 func AnimGlobalState() AnimState {
-	return animGlobalState
+	return menuAnimationState_69B5F8
 }
 
 type AnimState int

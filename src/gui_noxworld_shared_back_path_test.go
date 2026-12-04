@@ -61,12 +61,12 @@ func TestNoxWorldSharedBackEntryPath(t *testing.T) {
 		}
 		var calls []string
 		ast.Inspect(closeBrowser.Body, func(node ast.Node) bool {
-			if call, ok := node.(*ast.CallExpr); ok && compact(call.Fun) == "sub4A24C0" {
+			if call, ok := node.(*ast.CallExpr); ok && compact(call.Fun) == "setMainMenuLoadingTextHidden_4A24C0" {
 				calls = append(calls, compact(call))
 			}
 			return true
 		})
-		if len(calls) != 1 || calls[0] != "sub4A24C0(true)" {
+		if len(calls) != 1 || calls[0] != "setMainMenuLoadingTextHidden_4A24C0(true)" {
 			t.Fatalf("browser teardown must hide MainBG's loading label, got %v", calls)
 		}
 	})

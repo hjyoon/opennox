@@ -19,12 +19,12 @@ import (
 )
 
 var (
-	winMainMenu           *gui.Window
-	winMainMenuAnimTop    *gui.Anim
-	winMainMenuAnimBottom *gui.Anim
-	mainMenuEyes          = newMainMenuEyes()
-	winCreditsNative      *gui.Window
-	creditsStartTicks     uint64
+	mainMenuWindow_713834          *gui.Window
+	mainMenuTopAnimation_713840    *gui.Anim
+	mainMenuBottomAnimation_71383C *gui.Anim
+	mainMenuEyes                   = newMainMenuEyes()
+	winCreditsNative               *gui.Window
+	creditsStartTicks              uint64
 )
 
 type mainMenuEye struct {
@@ -57,7 +57,7 @@ func loadMainMenuEyes() {
 	}
 }
 
-func drawMainMenuBackground(win *gui.Window, draw *gui.WindowData) int {
+func drawMainMenuBackground_4A22A0(win *gui.Window, draw *gui.WindowData) int {
 	// The original callback reads the sequence counter before drawing.
 	_ = noxClient.GetInputSeq()
 	pos := win.GlobalPos()
@@ -114,7 +114,7 @@ func drawMainMenuBackground(win *gui.Window, draw *gui.WindowData) int {
 	return 1
 }
 
-func sub_4A2490(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func handleMainBackgroundFocus_4A2490(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev.(type) {
 	case gui.WindowFocus:
 		return gui.RawEventResp(1)
@@ -122,30 +122,30 @@ func sub_4A2490(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	return nil
 }
 
-func sub_4A1A60() bool {
-	win := newWindowFromFile(noxClient.GUI, "OptsBack.wnd", guiOptsBackProc)
-	guiOptsBack = win
+func initializeOptionsBackWindow_4A1A60() bool {
+	win := newWindowFromFile(noxClient.GUI, "OptsBack.wnd", handleOptionsBackEvent_4A1AA0)
+	optionsBackWindow_713830 = win
 	if win == nil {
 		return false
 	}
-	win.SetFunc93(sub4A18E0)
+	win.SetFunc93(handleMenuEscape_4A18E0)
 	return true
 }
 
-func guiOptsBackProc(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func handleOptionsBackEvent_4A1AA0(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	case *WindowEvent0x4005:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
 	case *WindowEvent0x4007:
 		if gui.AnimGlobalState() != gui.AnimOut && gui.AnimGlobalState() != gui.AnimIn || sub4D6F30() {
-			v3 := ev.Win.ID() - 151
-			if v3 != 0 {
-				if v3 == 1 {
+			buttonOffset := ev.Win.ID() - 151
+			if buttonOffset != 0 {
+				if buttonOffset == 1 {
 					if noxClient.GameGetStateCode() == client.StateMainMenu {
-						v6 := strMan.GetStringInFile("GUIQuit.c:ReallyQuitMessage", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
-						v4 := strMan.GetStringInFile("GUIQuit.c:ReallyQuitTitle", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
-						NewDialogWindow(guiOptsBack, v4, v6, 56, sub_4A19D0, nil)
+						quitMessage := strMan.GetStringInFile("GUIQuit.c:ReallyQuitMessage", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
+						quitTitle := strMan.GetStringInFile("GUIQuit.c:ReallyQuitTitle", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
+						NewDialogWindow(optionsBackWindow_713830, quitTitle, quitMessage, 56, confirmMainMenuQuit_4A19D0, nil)
 					} else {
 						if noxClient.GameGetStateCode() == westwoodOnlineState {
 							backFromWestwoodOnline()
@@ -179,29 +179,29 @@ func guiOptsBackProc(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	return nil
 }
 
-func (c *Client) nox_xxx_wndLoadMainBG_4A2210() int {
-	nox_client_gui_flag_815132 = 1
-	gui.MainBg = newWindowFromFile(c.GUI, "MainBG.wnd", sub_4A2490)
-	if !sub_4A1A60() {
+func (c *Client) loadMainMenuBackground_4A2210() int {
+	menuShellActive_69B5B0 = 1
+	gui.MainBg = newWindowFromFile(c.GUI, "MainBG.wnd", handleMainBackgroundFocus_4A2490)
+	if !initializeOptionsBackWindow_4A1A60() {
 		return 0
 	}
-	v1 := gui.MainBg.ChildByID(98)
-	v1.SetFunc93(sub4A18E0)
-	v1.SetDraw(drawMainMenuBackground)
+	background := gui.MainBg.ChildByID(98)
+	background.SetFunc93(handleMenuEscape_4A18E0)
+	background.SetDraw(drawMainMenuBackground_4A22A0)
 	loadMainMenuEyes()
 	gui.FocusMainBg()
 	return 1
 }
 
-func winMainMenuAnimOutStartFnc() int {
-	winMainMenuAnimTop.SetState(gui.AnimOut)
-	winMainMenuAnimBottom.SetState(gui.AnimOut)
+func startMainMenuSlideOut_4A1D40() int {
+	mainMenuTopAnimation_713840.SetState(gui.AnimOut)
+	mainMenuBottomAnimation_71383C.SetState(gui.AnimOut)
 	gui.SetAnimGlobalState(gui.AnimOut)
 	clientPlaySoundSpecial(sound.SoundShellSlideOut, 100)
 	return 1
 }
 
-func sub_44E320() {
+func finishBriefingFadeIn_44E320() {
 	c := noxClient
 	legacy.Get_dword_5d4594_831236().Capture(false)
 	c.GUI.Focus(nil)
@@ -210,34 +210,34 @@ func sub_44E320() {
 	sub_43DDA0()
 	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
 	if legacy.Get_dword_5d4594_831220() == 255 {
-		if nox_client_gui_flag_815132 == 1 {
+		if menuShellActive_69B5B0 == 1 {
 			legacy.Sub_4505E0()
-			sub_4A2500()
+			showMainMenuWindows_4A2500()
 			sub_578E00()
 		}
 	} else if memmap.Uint8(0x5D4594, 832472)&0x5 != 0 {
 		legacy.Nox_client_lockScreenBriefing_450160(254, 1, 2)
 		return
 	}
-	v0 := int(nox_client_getIntroScreenDuration_44E3B0())
-	c.r.FadeOutScreen(v0, true, func() {
+	fadeDuration := int(nox_client_getIntroScreenDuration_44E3B0())
+	c.r.FadeOutScreen(fadeDuration, true, func() {
 		sub_450580()
 		legacy.Set_dword_5d4594_831260(0)
 		setCoopPaused_413A00(0)
 	})
 }
 
-func sub_4A2500() {
+func showMainMenuWindows_4A2500() {
 	setEnableFrameLimit(true)
 	gui.MainBg.Show()
-	winMainMenu.Show()
+	mainMenuWindow_713834.Show()
 	gui.FocusMainBg()
 }
 
-func sub_4A2530() {
+func hideMainMenuWindows_4A2530() {
 	setEnableFrameLimit(false)
 	gui.MainBg.Hide()
-	winMainMenu.Hide()
+	mainMenuWindow_713834.Hide()
 }
 
 func showCreditsNative() bool {
@@ -286,7 +286,7 @@ func showCreditsNative() bool {
 	creditsStartTicks = platformTicks()
 	root.Focus()
 	legacy.MusicModule.BeginMusicOverride_43DD70(24, 50)
-	sub_4A2530()
+	hideMainMenuWindows_4A2530()
 	return true
 }
 
@@ -324,75 +324,75 @@ func closeCreditsNative() {
 	winCreditsNative = nil
 	creditsStartTicks = 0
 	sub_43DDA0()
-	sub_4A2500()
+	showMainMenuWindows_4A2500()
 	gui.SetAnimGlobalState(gui.AnimInDone)
 }
 
-func winMainMenuAnimOutDoneFnc() int {
-	ani := *winMainMenuAnimTop // copy
-	winMainMenuAnimTop.Free()
-	winMainMenuAnimTop = nil
-	winMainMenuAnimBottom.Free()
-	winMainMenuAnimBottom = nil
-	winMainMenu.Destroy()
-	winMainMenu = nil
+func finishMainMenuSlideOut_4A1D80() int {
+	ani := *mainMenuTopAnimation_713840 // copy
+	mainMenuTopAnimation_713840.Free()
+	mainMenuTopAnimation_713840 = nil
+	mainMenuBottomAnimation_71383C.Free()
+	mainMenuBottomAnimation_71383C = nil
+	mainMenuWindow_713834.Destroy()
+	mainMenuWindow_713834 = nil
 	ani.Func13()
 	return 1
 }
 
-func sub_4A24C0(a1 int) int {
-	sub4A24C0(a1 != 0)
+func setMainMenuLoadingTextHiddenLegacy_4A24C0(hidden int) int {
+	setMainMenuLoadingTextHidden_4A24C0(hidden != 0)
 	return 1
 }
 
-func sub4A24C0(a1 bool) {
-	v1 := gui.MainBg.ChildByID(99)
-	if a1 {
-		v1.Hide()
+func setMainMenuLoadingTextHidden_4A24C0(hidden bool) {
+	loadingText := gui.MainBg.ChildByID(99)
+	if hidden {
+		loadingText.Hide()
 	} else {
-		v1.Show()
+		loadingText.Show()
 	}
-	if !a1 {
+	if !hidden {
 		legacy.SetMouseSparksDisabled_43E8C0(1)
 	}
 }
 
-func nox_game_showMainMenu_4A1C00() int {
-	if nox_game_showMainMenu4A1C00() {
+func showMainMenuLegacy_4A1C00() int {
+	if showMainMenu_4A1C00() {
 		return 1
 	}
 	return 0
 }
-func nox_game_showMainMenu4A1C00() bool {
+func showMainMenu_4A1C00() bool {
 	closeWestwoodLobby()
 	sub4D6F40(false)
 	sub_4D6F90(0)
 	noxClient.GameAddStateCode(client.StateMainMenu)
-	menuWin := newWindowFromFile(noxClient.GUI, "MainMenu.wnd", nox_xxx_windowMainMenuProc_4A1DC0)
+	menuWin := newWindowFromFile(noxClient.GUI, "MainMenu.wnd", handleMainMenuEvent_4A1DC0)
 	if menuWin == nil {
 		return false
 	}
-	winMainMenu = menuWin
-	menuWin.SetFunc93(sub4A18E0)
+	mainMenuWindow_713834 = menuWin
+	menuWin.SetFunc93(handleMenuEscape_4A18E0)
 	topMenu := menuWin.ChildByID(110)
-	topMenu.SetFunc94(nox_xxx_windowMainMenuProc_4A1DC0)
-	winMainMenuAnimTop = nox_gui_makeAnimation(topMenu, 0, 0, 0, -270, 0, 20, 0, -40)
-	if winMainMenuAnimTop == nil {
+	topMenu.SetFunc94(handleMainMenuEvent_4A1DC0)
+	mainMenuTopAnimation_713840 = nox_gui_makeAnimation(topMenu, 0, 0, 0, -270, 0, 20, 0, -40)
+	if mainMenuTopAnimation_713840 == nil {
 		return false
 	}
-	winMainMenuAnimTop.StateID = client.StateMainMenu
-	_ = winMainMenuAnimOutStartFnc
-	winMainMenuAnimTop.Func12Ptr = legacy.Get_winMainMenuAnimOutStartFnc()
-	_ = winMainMenuAnimOutDoneFnc
-	winMainMenuAnimTop.FncDoneOutPtr = legacy.Get_winMainMenuAnimOutDoneFnc()
+	mainMenuTopAnimation_713840.StateID = client.StateMainMenu
+	_ = startMainMenuSlideOut_4A1D40
+	mainMenuTopAnimation_713840.Func12Ptr = legacy.MainMenuSlideOutStartCallback_4A1D40()
+	_ = finishMainMenuSlideOut_4A1D80
+	mainMenuTopAnimation_713840.FncDoneOutPtr = legacy.MainMenuSlideOutDoneCallback_4A1D80()
 	bottomMenu := menuWin.ChildByID(120)
-	bottomMenu.SetFunc94(nox_xxx_windowMainMenuProc_4A1DC0)
-	winMainMenuAnimBottom = nox_gui_makeAnimation(bottomMenu, 0, 270, 0, 510, 0, -20, 0, 40)
-	if winMainMenuAnimBottom == nil {
+	bottomMenu.SetFunc94(handleMainMenuEvent_4A1DC0)
+	mainMenuBottomAnimation_71383C = nox_gui_makeAnimation(bottomMenu, 0, 270, 0, 510, 0, -20, 0, 40)
+	if mainMenuBottomAnimation_71383C == nil {
 		return false
 	}
-	guiSetBackButtonText("OptsBack.wnd:Quit")
-	nox_xxx_unknown_libname_11_4D1650()
+	setBackButtonLabel_4A19F0("OptsBack.wnd:Quit")
+	freeGameBalanceAndMonsterList_4D1650()
 	sub_578CD0()
 	legacy.QueueMusicTrack_43D9B0(25, 100)
 	if noxflags.HasGame(noxflags.GameFlag26) {
@@ -402,25 +402,25 @@ func nox_game_showMainMenu4A1C00() bool {
 	return true
 }
 
-func sub_43BE40(a1 int) {
-	gui.SetAnimGlobalState(gui.AnimState(a1))
+func setMenuAnimationState_43BE40(state int) {
+	gui.SetAnimGlobalState(gui.AnimState(state))
 }
 
-func sub_43BE30() int {
+func menuAnimationState_43BE30() int {
 	return int(gui.AnimGlobalState())
 }
 
-func sub_4A19D0() {
+func confirmMainMenuQuit_4A19D0() {
 	nox_xxx_setContinueMenuOrHost_43DDD0(0)
-	nox_client_gui_flag_815132 = 0
+	menuShellActive_69B5B0 = 0
 }
 
-func sub_4A18E0(a1 *gui.Window, a2, a3, a4 int) int {
-	res := sub4A18E0(a1, gui.AsWindowEvent(a2, uintptr(a3), uintptr(a4)))
+func handleLegacyMenuEscape_4A18E0(window *gui.Window, event, first, second int) int {
+	res := handleMenuEscape_4A18E0(window, gui.AsWindowEvent(event, uintptr(first), uintptr(second)))
 	return gui.EventRespInt(res)
 }
 
-func sub4A18E0(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func handleMenuEscape_4A18E0(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	if sub_450560() {
 		return gui.RawEventResp(1)
 	}
@@ -446,9 +446,9 @@ func sub4A18E0(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			} else if noxClient.GameGetStateCode() == westwoodLobbyState {
 				backFromWestwoodLobby()
 			} else if noxClient.GameGetStateCode() == client.StateMainMenu {
-				v6 := strMan.GetStringInFile("GUIQuit.c:ReallyQuitMessage", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
-				v5 := strMan.GetStringInFile("GUIQuit.c:ReallyQuitTitle", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
-				NewDialogWindow(guiOptsBack, v5, v6, 56, sub_4A19D0, nil)
+				quitMessage := strMan.GetStringInFile("GUIQuit.c:ReallyQuitMessage", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
+				quitTitle := strMan.GetStringInFile("GUIQuit.c:ReallyQuitTitle", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
+				NewDialogWindow(optionsBackWindow_713830, quitTitle, quitMessage, 56, confirmMainMenuQuit_4A19D0, nil)
 			} else {
 				if noxClient.GameGetStateCode() == client.StateColorSelect {
 					legacy.Sub_4A7A60(1)
@@ -464,18 +464,18 @@ func sub4A18E0(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	return nil
 }
 
-func nox_xxx_unknown_libname_11_4D1650() {
+func freeGameBalanceAndMonsterList_4D1650() {
 	noxServer.Balance.Free()
 	legacy.Nox_xxx_monsterListFree_5174F0()
 }
 
-func nox_xxx_windowMainMenuProc_4A1DC0(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	case *WindowEvent0x4005:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
 	case *WindowEvent0x4007:
-		if winMainMenuAnimTop.State() != gui.AnimInDone && !noxflags.HasGame(noxflags.GameFlag26) {
+		if mainMenuTopAnimation_713840.State() != gui.AnimInDone && !noxflags.HasGame(noxflags.GameFlag26) {
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			return gui.RawEventResp(1)
 		}
@@ -494,26 +494,26 @@ func nox_xxx_windowMainMenuProc_4A1DC0(a1 *gui.Window, ev gui.WindowEvent) gui.W
 				legacy.Sub_4D6F80(0)
 				legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
 				legacy.Sub_461440(0)
-				winMainMenuAnimOutStartFnc()
+				startMainMenuSlideOut_4A1D40()
 				legacy.Nox_xxx_cliSetMinimapZoom_472520(1110)
 				if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
 					nox_xxx_setContinueMenuOrHost_43DDD0(0)
-					nox_client_gui_flag_815132 = 0
+					menuShellActive_69B5B0 = 0
 					return nil
 				}
 				if legacy.Nox_client_countSaveFiles_4DC550() != 0 {
 					legacy.Sub_4A7A70(1)
 					_ = showCharacterSelectionLegacy_4A4DB0
-					winMainMenuAnimTop.Func13Ptr = unsafe.Pointer(legacy.Get_nox_game_showSelChar_4A4DB0())
+					mainMenuTopAnimation_713840.Func13Ptr = unsafe.Pointer(legacy.Get_nox_game_showSelChar_4A4DB0())
 				} else {
 					legacy.Sub_4A7A70(0)
-					winMainMenuAnimTop.Func13Ptr = unsafe.Pointer(legacy.Get_nox_game_showSelClass_4A4840())
+					mainMenuTopAnimation_713840.Func13Ptr = unsafe.Pointer(legacy.Get_nox_game_showSelClass_4A4840())
 				}
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			} else {
-				v9 := strMan.GetStringInFile("caution", "mainmenu.c")
-				v5 := strMan.GetStringInFile("solo", "mainmenu.c")
-				NewDialogWindow(winMainMenu, v5, v9, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
+				warningText := strMan.GetStringInFile("caution", "mainmenu.c")
+				warningTitle := strMan.GetStringInFile("solo", "mainmenu.c")
+				NewDialogWindow(mainMenuWindow_713834, warningTitle, warningText, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 				setModalDialogFont_44A360(1)
 				restoreModalDialog_44A4B0()
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
@@ -521,7 +521,7 @@ func nox_xxx_windowMainMenuProc_4A1DC0(a1 *gui.Window, ev gui.WindowEvent) gui.W
 			return gui.RawEventResp(1)
 		case 112: // Multiplayer button
 			// prepare to start a server
-			winMainMenuAnimOutStartFnc()
+			startMainMenuSlideOut_4A1D40()
 			noxflags.SetEngine(noxflags.EngineAdmin)
 			noxflags.UnsetEngine(noxflags.EngineGodMode)
 			noxflags.SetGame(noxflags.GameOnline)
@@ -539,10 +539,10 @@ func nox_xxx_windowMainMenuProc_4A1DC0(a1 *gui.Window, ev gui.WindowEvent) gui.W
 			legacy.Nox_xxx_cliSetMinimapZoom_472520(2300)
 			if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
 				nox_xxx_setContinueMenuOrHost_43DDD0(0)
-				nox_client_gui_flag_815132 = 0
+				menuShellActive_69B5B0 = 0
 				return nil
 			}
-			winMainMenuAnimTop.Func13Ptr = legacy.GetNoxGameShowConnection4AA270()
+			mainMenuTopAnimation_713840.Func13Ptr = legacy.GetNoxGameShowConnection4AA270()
 			legacy.ResetInternetGameFlag_43AF50()
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 121:
@@ -551,12 +551,12 @@ func nox_xxx_windowMainMenuProc_4A1DC0(a1 *gui.Window, ev gui.WindowEvent) gui.W
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 				break
 			}
-			winMainMenuAnimOutStartFnc()
+			startMainMenuSlideOut_4A1D40()
 			pushMovieFile(path)
 			sub4B0640(func() {
 				noxClient.GameStateSwitch()
 			})
-			winMainMenuAnimTop.Func13Ptr = legacy.Get_nox_client_drawGeneralCallback_4A2200()
+			mainMenuTopAnimation_713840.Func13Ptr = legacy.DrawGeneralCallback_4A2200()
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			return gui.RawEventResp(1)
 		case 122:
@@ -565,7 +565,7 @@ func nox_xxx_windowMainMenuProc_4A1DC0(a1 *gui.Window, ev gui.WindowEvent) gui.W
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 131: // Solo Quest
 			noxServer.Announce = false
-			winMainMenuAnimOutStartFnc()
+			startMainMenuSlideOut_4A1D40()
 			noxflags.SetEngine(noxflags.EngineAdmin)
 			noxflags.UnsetEngine(noxflags.EngineGodMode)
 			noxflags.SetGame(noxflags.GameOnline)
@@ -582,10 +582,10 @@ func nox_xxx_windowMainMenuProc_4A1DC0(a1 *gui.Window, ev gui.WindowEvent) gui.W
 			legacy.Sub_461440(0)
 			if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
 				nox_xxx_setContinueMenuOrHost_43DDD0(0)
-				nox_client_gui_flag_815132 = 0
+				menuShellActive_69B5B0 = 0
 				return nil
 			}
-			winMainMenuAnimTop.Func13Ptr = legacy.GetNoxGameShowConnection4AA270()
+			mainMenuTopAnimation_713840.Func13Ptr = legacy.GetNoxGameShowConnection4AA270()
 			legacy.ResetInternetGameFlag_43AF50()
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		default:

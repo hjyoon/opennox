@@ -51,7 +51,7 @@ var (
 )
 
 func setOptionsBackEnabled_4A1BE0(enabled int) int {
-	return legacy.Nox_xxx_wnd_46ABB0(guiOptsBack, enabled)
+	return legacy.Nox_xxx_wnd_46ABB0(optionsBackWindow_713830, enabled)
 }
 
 func sub_41E300(a1 int) int {
@@ -277,7 +277,7 @@ func showCharacterSelection_4A4DB0() bool {
 	if win == nil {
 		return false
 	}
-	win.SetFunc93(gui.WrapFuncC(legacy.Get_sub_4A18E0()))
+	win.SetFunc93(gui.WrapFuncC(legacy.MenuEscapeCallback_4A18E0()))
 	anim := nox_gui_makeAnimation(win, 0, 0, 0, -440, 0, 20, 0, -40)
 	characterSelectionAnimation_7139F8 = anim
 	if anim == nil {
@@ -323,7 +323,7 @@ func showCharacterSelection_4A4DB0() bool {
 		sub_46AEE0(prompt, loadCharacterLabel)
 	}
 	populateCharacterSelectionSaves_4A5150()
-	guiSetBackButtonText("OptsBack.wnd:Back")
+	setBackButtonLabel_4A19F0("OptsBack.wnd:Back")
 	if noxflags.HasGame(noxflags.GameOnline) {
 		noxflags.SetEngine(noxflags.EngineAdmin)
 	} else {
@@ -747,7 +747,7 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 					firstScriptObjectID, _ := readFirstSaveScriptObjectID_41D090(alloc.GoStringS(sv.PathBuf[:]))
 					noxServer.Objs.SetFirstObjectScriptID(server.ObjectScriptID(firstScriptObjectID))
 				}
-				sub4A24C0(false)
+				setMainMenuLoadingTextHidden_4A24C0(false)
 				startCharacterSelectionSlideOut_4A50A0()
 				characterSelectionAnimation_7139F8.Func13Ptr = nil
 			}
@@ -1002,7 +1002,7 @@ func sub_4505B0() {
 	sub_450580()
 	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
 	fadeDuration := int(nox_client_getIntroScreenDuration_44E3B0())
-	noxClient.r.FadeInScreen(fadeDuration, true, sub_44E320)
+	noxClient.r.FadeInScreen(fadeDuration, true, finishBriefingFadeIn_44E320)
 	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(1)
 }
 

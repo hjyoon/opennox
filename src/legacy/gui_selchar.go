@@ -74,7 +74,7 @@ func sub_4DB170(a1_cgo int32, a2 unsafe.Pointer, a3_cgo int32) {
 	Sub_4DB170(a1 != 0, a2, a3)
 }
 
-func Get_sub_4A18E0() unsafe.Pointer {
+func MenuEscapeCallback_4A18E0() unsafe.Pointer {
 	return C.sub_4A18E0
 }
 func GetCharacterSelectionSlideOutCallback_4A50A0() unsafe.Pointer {

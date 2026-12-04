@@ -127,7 +127,7 @@ func (st *westwoodLobbyScreen) show() bool {
 		render.SetTabWidth(westwoodLobbyTabWidth)
 	}
 	root.SetFunc94(st.proc)
-	root.SetFunc93(sub4A18E0)
+	root.SetFunc93(handleMenuEscape_4A18E0)
 	root.AddCleanup(func() {
 		if st.root == root {
 			st.releaseWindow()
@@ -649,7 +649,7 @@ func returnFromWestwoodLobby(notice strman.ID) {
 	noxClient.GamePopState()
 	if !noxClient.GameStateSwitch() {
 		noxClient.GamePopStateUntil(client.StateMainMenu)
-		nox_game_showMainMenu_4A1C00()
+		showMainMenuLegacy_4A1C00()
 	} else if notice != "" && winWestwoodOnline != nil {
 		winWestwoodOnline.message(winWestwoodOnline.root, notice)
 	}

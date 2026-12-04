@@ -57,7 +57,7 @@ func init() {
 	configBoolPtr("network.xwis.register", "NOX_XWIS", true, &useXWIS)
 	configStrPtr("server.maps.default_chat", "NOX_CHAT_MAP", "so_lod", &defaultChatMap)
 	gui.RegisterState(client.StateMovies, "Movies", nox_game_rollLogoAndStart_4AB1F0)
-	gui.RegisterState(client.StateMainMenu, "MainMenu", nox_game_showMainMenu4A1C00)
+	gui.RegisterState(client.StateMainMenu, "MainMenu", showMainMenu_4A1C00)
 	gui.RegisterState(client.StateCharSelect, "CharSelect", func() bool {
 		legacy.Sub_4A7A70(1)
 		return showCharacterSelection_4A4DB0()
@@ -196,7 +196,7 @@ func sub_578CD0() {
 func sub_578C60() {
 	if legacy.Sub_44E560() != nil {
 		legacy.Nox_client_lockScreenBriefing_450160(255, 1, 0)
-		sub_4A2530()
+		hideMainMenuWindows_4A2530()
 	}
 }
 
@@ -299,7 +299,7 @@ func startServer() bool {
 	legacy.ResetInternetGameFlag_43AF50()
 	if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
 		nox_xxx_setContinueMenuOrHost_43DDD0(0)
-		nox_client_gui_flag_815132 = 0
+		menuShellActive_69B5B0 = 0
 		return false
 	}
 	nox_xxx_serverHost_43B4D0()
@@ -1497,11 +1497,11 @@ func (c *Client) nox_game_checkStateMenu_43C2F0() {
 	p := gui.FindAnimForStateID(c.GameGetStateCode())
 	if p != nil {
 		if c.GameGetStateCode() == client.StateMainMenu {
-			nox_game_showMainMenu_4A1C00()
+			showMainMenuLegacy_4A1C00()
 		} else {
 			p.Func12()
-			_ = nox_game_showMainMenu_4A1C00
-			p.Func13Ptr = legacy.Get_nox_game_showMainMenu_4A1C00()
+			_ = showMainMenuLegacy_4A1C00
+			p.Func13Ptr = legacy.ShowMainMenuCallback_4A1C00()
 		}
 	}
 	c.GamePopStateUntil(client.StateMainMenu)

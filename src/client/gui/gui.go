@@ -18,9 +18,11 @@ var (
 	exts    = make(map[*Window]*windowExt)
 	extData = make(map[*WindowData]*windowExt)
 
+	// MainBg holds the shell background registered at GAME.EXE 00713838.
 	MainBg *Window
 )
 
+// FocusMainBg implements the focus handoff at GAME.EXE 004A24F0.
 func FocusMainBg() {
 	MainBg.Focus()
 }

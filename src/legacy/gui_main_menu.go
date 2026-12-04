@@ -24,35 +24,38 @@ import (
 )
 
 //export winMainMenuAnimOutStartFnc
-func winMainMenuAnimOutStartFnc() int32 { return int32(WinMainMenuAnimOutStartFnc()) }
+func winMainMenuAnimOutStartFnc() int32 { return int32(StartMainMenuSlideOut_4A1D40()) }
 
 //export sub_44E320
-func sub_44E320() { Sub_44E320() }
+func sub_44E320() { FinishBriefingFadeIn_44E320() }
 
 //export winMainMenuAnimOutDoneFnc
-func winMainMenuAnimOutDoneFnc() int32 { return int32(WinMainMenuAnimOutDoneFnc()) }
+func winMainMenuAnimOutDoneFnc() int32 { return int32(FinishMainMenuSlideOut_4A1D80()) }
 
 //export sub_4A24C0
-func sub_4A24C0(a1_cgo int32) int32 { a1 := int(a1_cgo); return int32(Sub_4A24C0(a1)) }
+func sub_4A24C0(a1_cgo int32) int32 {
+	hidden := int(a1_cgo)
+	return int32(SetMainMenuLoadingTextHidden_4A24C0(hidden))
+}
 
 //export nox_game_showMainMenu_4A1C00
-func nox_game_showMainMenu_4A1C00() int32 { return int32(Nox_game_showMainMenu_4A1C00()) }
+func nox_game_showMainMenu_4A1C00() int32 { return int32(ShowMainMenu_4A1C00()) }
 
 //export sub_43BE40
-func sub_43BE40(a1_cgo int32) { a1 := int(a1_cgo); Sub_43BE40(a1) }
+func sub_43BE40(a1_cgo int32) { state := int(a1_cgo); SetMenuAnimationState_43BE40(state) }
 
 //export sub_43BE30
-func sub_43BE30() int32 { return int32(Sub_43BE30()) }
+func sub_43BE30() int32 { return int32(MenuAnimationState_43BE30()) }
 
 //export sub_4A18E0
 func sub_4A18E0(win unsafe.Pointer, event int32, first, second uintptr) uintptr {
-	return menuWindowProc(AsWindowP(win), int(event), first, second)
+	return dispatchMenuEscape_4A18E0(AsWindowP(win), int(event), first, second)
 }
 
 //export nox_client_drawGeneralCallback_4A2200
-func nox_client_drawGeneralCallback_4A2200() int32 { return drawGeneralAnimation() }
+func nox_client_drawGeneralCallback_4A2200() int32 { return drawGeneralAnimation_4A2200() }
 
-func Get_nox_client_drawGeneralCallback_4A2200() unsafe.Pointer {
+func DrawGeneralCallback_4A2200() unsafe.Pointer {
 	return unsafe.Pointer(C.nox_client_drawGeneralCallback_4A2200)
 }
 
@@ -69,9 +72,9 @@ func Get_nox_game_showSelChar_4A4DB0() unsafe.Pointer {
 func Get_nox_game_showSelClass_4A4840() unsafe.Pointer {
 	return C.nox_game_showSelClass_4A4840
 }
-func Get_winMainMenuAnimOutStartFnc() unsafe.Pointer {
+func MainMenuSlideOutStartCallback_4A1D40() unsafe.Pointer {
 	return C.winMainMenuAnimOutStartFnc
 }
-func Get_winMainMenuAnimOutDoneFnc() unsafe.Pointer {
+func MainMenuSlideOutDoneCallback_4A1D80() unsafe.Pointer {
 	return C.winMainMenuAnimOutDoneFnc
 }

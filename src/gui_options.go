@@ -47,7 +47,7 @@ var (
 		X: noxDefaultWidth,
 		Y: noxDefaultHeight,
 	}
-	guiOptsBack *gui.Window
+	optionsBackWindow_713830 *gui.Window
 )
 
 func noxGameShowOptionsNative() int {
@@ -284,13 +284,13 @@ func optionsLanguageFrame(options *gui.WindowData, panelSize image.Point) noxren
 	}))
 }
 
-func sub_4A1A40(a1 int) {
-	v1 := guiOptsBack.ChildByID(151)
-	legacy.Nox_xxx_wnd_46ABB0(v1, a1)
+func setOptionsButtonEnabled_4A1A40(enabled int) {
+	optionsButton := optionsBackWindow_713830.ChildByID(151)
+	legacy.Nox_xxx_wnd_46ABB0(optionsButton, enabled)
 }
 
-func guiSetBackButtonText(name strman.ID) {
-	win := guiOptsBack
+func setBackButtonLabel_4A19F0(name strman.ID) {
+	win := optionsBackWindow_713830
 	backBtn := win.ChildByID(152)
 	backBtn.SetLocalizedText(func() string { return strMan.GetStringInFile(name, "OptsBack.c") })
 }
@@ -300,7 +300,7 @@ func sub_4AAA10() int {
 	v0 := *v0p // copy before deletion
 	v0p.Free()
 	legacy.Get_dword_5d4594_1309720().Destroy()
-	sub_4A1A40(1)
+	setOptionsButtonEnabled_4A1A40(1)
 	v0.Func13()
 	return 1
 }

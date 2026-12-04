@@ -321,7 +321,7 @@ func Get_nox_game_showOptions_4AA6B0() unsafe.Pointer {
 
 //export nox_game_showOptions_native
 func nox_game_showOptions_native() int32 { return showOptionsAnimation() }
-func Get_nox_game_showMainMenu_4A1C00() unsafe.Pointer {
+func ShowMainMenuCallback_4A1C00() unsafe.Pointer {
 	return C.nox_game_showMainMenu_4A1C00
 }
 

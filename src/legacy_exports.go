@@ -35,7 +35,7 @@ func init() {
 	legacy.Nox_client_guiXxxDestroy_4A24A0 = nox_client_guiXxxDestroy_4A24A0
 	legacy.Nox_client_quit_4460C0 = nox_client_quit_4460C0
 	legacy.Nox_gui_makeAnimation_43C5B0 = nox_gui_makeAnimation
-	legacy.Nox_client_gui_set_flag_815132 = nox_client_gui_set_flag_815132
+	legacy.Nox_client_gui_set_flag_815132 = setMenuShellActive_69B5B0
 	legacy.Nox_client_onClientStatusA = nox_client_onClientStatusA
 	legacy.Nox_client_setRenderGUI = nox_client_setRenderGUI
 	legacy.Nox_client_getRenderGUI = nox_client_getRenderGUI
@@ -63,7 +63,7 @@ func init() {
 	legacy.Nox_gui_menu_proc_ext = nox_gui_menu_proc_ext
 	legacy.Nox_video_setMenuOptions = nox_video_setMenuOptions
 	legacy.Nox_video_applyOptions = applyOptionsVideoMode
-	legacy.Sub_4A19F0 = guiSetBackButtonText
+	legacy.SetBackButtonLabel_4A19F0 = setBackButtonLabel_4A19F0
 	legacy.Sub_4C3A90 = sub_4C3A90
 	legacy.Sub_4CBE70 = sub_4CBE70
 	legacy.Sub_4AAA10 = sub_4AAA10
@@ -209,16 +209,16 @@ func init() {
 	legacy.Nox_xxx_netAbilRepotState_4D8100 = nox_xxx_netAbilRepotState_4D8100
 	legacy.Nox_script_readWriteZzz_541670 = nox_script_readWriteZzz_541670
 	legacy.Sub_4C26F0 = sub_4C26F0
-	legacy.WinMainMenuAnimOutStartFnc = winMainMenuAnimOutStartFnc
-	legacy.Sub_44E320 = sub_44E320
-	legacy.WinMainMenuAnimOutDoneFnc = winMainMenuAnimOutDoneFnc
-	legacy.Sub_4A24C0 = sub_4A24C0
-	legacy.Nox_game_showMainMenu_4A1C00 = nox_game_showMainMenu_4A1C00
+	legacy.StartMainMenuSlideOut_4A1D40 = startMainMenuSlideOut_4A1D40
+	legacy.FinishBriefingFadeIn_44E320 = finishBriefingFadeIn_44E320
+	legacy.FinishMainMenuSlideOut_4A1D80 = finishMainMenuSlideOut_4A1D80
+	legacy.SetMainMenuLoadingTextHidden_4A24C0 = setMainMenuLoadingTextHiddenLegacy_4A24C0
+	legacy.ShowMainMenu_4A1C00 = showMainMenuLegacy_4A1C00
 	legacy.NoxGameShowGameSelNative = noxGameShowGameSelNative
 	legacy.NoxGameShowOptionsNative = noxGameShowOptionsNative
-	legacy.Sub_43BE40 = sub_43BE40
-	legacy.Sub_43BE30 = sub_43BE30
-	legacy.Sub_4A18E0 = sub_4A18E0
+	legacy.SetMenuAnimationState_43BE40 = setMenuAnimationState_43BE40
+	legacy.MenuAnimationState_43BE30 = menuAnimationState_43BE30
+	legacy.HandleMenuEscape_4A18E0 = handleLegacyMenuEscape_4A18E0
 	legacy.ResetMapObjectTypeTOC_42BFB0 = resetMapObjectTypeTOC_42BFB0
 	legacy.MapObjectTypeIndexForCode_42C2B0 = mapObjectTypeIndexForCode_42C2B0
 	legacy.SetMapObjectTypeCode_42C310 = setMapObjectTypeCode_42C310
@@ -353,7 +353,7 @@ func init() {
 		return noxServer.spells.walls.transferMagicWallSave_5000B0(cryptfile.Global(), a1)
 	}
 	legacy.Nox_xxx_monsterCreateFn_54C480 = nox_xxx_monsterCreateFn_54C480
-	legacy.Sub_4A1A40 = sub_4A1A40
+	legacy.SetOptionsButtonEnabled_4A1A40 = setOptionsButtonEnabled_4A1A40
 	legacy.Nox_client_getChatMap_49FF40 = nox_client_getChatMap_49FF40
 	legacy.Nox_xxx_soundPlayerDamageSound_5328B0 = Nox_xxx_soundPlayerDamageSound_5328B0
 	legacy.Nox_xxx_soundDefaultDamageSound_532E20 = server.Nox_xxx_soundDefaultDamageSound_532E20

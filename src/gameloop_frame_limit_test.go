@@ -161,14 +161,14 @@ func TestMainloopFrameLimitLegacySimulationDeadline(t *testing.T) {
 
 func TestMainloopFrameLimitPlayingLocalHost(t *testing.T) {
 	c, clock := frameLimitTestClient(t)
-	playState, guiFlag := nox_game_playState_811372, nox_client_gui_flag_815132
+	playState, guiFlag := nox_game_playState_811372, menuShellActive_69B5B0
 	connected := memmap.PtrUint32(0x5D4594, 815764)
 	previousConnected := *connected
 	t.Cleanup(func() {
-		nox_game_playState_811372, nox_client_gui_flag_815132 = playState, guiFlag
+		nox_game_playState_811372, menuShellActive_69B5B0 = playState, guiFlag
 		*connected = previousConnected
 	})
-	nox_game_playState_811372, nox_client_gui_flag_815132 = 3, 0
+	nox_game_playState_811372, menuShellActive_69B5B0 = 3, 0
 	*connected = 1
 	c.prepareFrameLimit()
 	if want := clock.now + gameFrameInterval; c.hostFramePacing.deadline != want {

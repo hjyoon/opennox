@@ -64,14 +64,14 @@ func noxGameShowConnection4AA270() int {
 	return showConnection4AA270(connectionServices4AA270{
 		closeDialog:   dismissActiveDialog_44A400,
 		pushState:     func(id gui.StateID) { noxClient.GameAddStateCode(id) },
-		enableOptions: sub_4A1A40,
+		enableOptions: setOptionsButtonEnabled_4A1A40,
 		setMode:       setConnectionMode_43AF50,
 		newWindow:     func() *gui.Window { return nox_new_window_from_file("ArnaMain.wnd", nil) },
-		setBackLabel:  func() { guiSetBackButtonText("OptsBack.wnd:Back") },
+		setBackLabel:  func() { setBackButtonLabel_4A19F0("OptsBack.wnd:Back") },
 		back: func() {
-			guiOptsBack.Func94(&WindowEvent0x4007{Win: guiOptsBack.ChildByID(152)})
+			optionsBackWindow_713830.Func94(&WindowEvent0x4007{Win: optionsBackWindow_713830.ChildByID(152)})
 		},
-		sharedProc: sub4A18E0,
+		sharedProc: handleMenuEscape_4A18E0,
 		flags:      noxflags.GetGame,
 		solo:       sub4D6F30,
 		request:    func() uint32 { return memmap.Uint32(0x5D4594, 1556104) },

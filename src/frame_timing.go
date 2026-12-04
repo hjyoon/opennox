@@ -61,7 +61,7 @@ func newFrameTiming(logger *slog.Logger, slowInterval time.Duration) *frameTimin
 func (c *Client) frameTimingActive() bool {
 	const playing = noxflags.GameClient | noxflags.GameFlag29
 	return c.Win != nil && noxflags.GetGame().HasAll(playing) &&
-		nox_client_isConnected() && gameGetPlayState() == 3 && nox_client_gui_flag_815132 == 0 &&
+		nox_client_isConnected() && gameGetPlayState() == 3 && menuShellActive_69B5B0 == 0 &&
 		!noxflags.HasGame(noxflags.GamePause) && !noxflags.HasEngine(noxflags.EngineNoRendering) && !c.mapsend.Downloading()
 }
 

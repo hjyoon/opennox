@@ -181,7 +181,7 @@ func startBriefingDialog() int32 {
 func fadeInAfterBriefing() {
 	legacyWords.nox_gameDisableMapDraw_5d4594_2650672 = 0
 	duration := int(int32(Nox_client_getIntroScreenDuration_44E3B0()))
-	GetClient().R2().FadeInScreen(duration, true, Sub_44E320)
+	GetClient().R2().FadeInScreen(duration, true, FinishBriefingFadeIn_44E320)
 	legacyWords.nox_gameDisableMapDraw_5d4594_2650672 = 1
 }
 

@@ -21,7 +21,7 @@ func sub_4CC6F0(win *gui.Window, draw *gui.WindowData) int {
 	if nox_win_legalBg_timer < 0 {
 		nox_win_legalBg_1522892.Destroy()
 		nox_win_legalBg_1522892 = nil
-		nox_game_showMainMenu4A1C00()
+		showMainMenu_4A1C00()
 	}
 	if nox_win_legalBg_timer < 270 {
 		v0 := nox_win_legalBg_1522892.ChildByID(9910)
@@ -40,7 +40,7 @@ func nox_xxx_windowMainBGProc_4CC6A0(win *gui.Window, ev gui.WindowEvent) gui.Wi
 	case *WindowEvent0x4007:
 		if ev.Win.ID() == 9901 {
 			win.Destroy()
-			nox_game_showMainMenu4A1C00()
+			showMainMenu_4A1C00()
 		}
 		return gui.RawEventResp(1)
 	default:
@@ -56,7 +56,7 @@ func sub_4CC660(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		}
 		if ekey.Pressed {
 			win.Destroy()
-			nox_game_showMainMenu4A1C00()
+			showMainMenu_4A1C00()
 		}
 	}
 	return gui.RawEventResp(1)

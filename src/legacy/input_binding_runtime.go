@@ -406,7 +406,7 @@ func showShellInputBindings() int32 {
 	if root == nil {
 		return 0
 	}
-	root.SetFunc93C(Get_sub_4A18E0())
+	root.SetFunc93C(MenuEscapeCallback_4A18E0())
 	anim := Nox_gui_makeAnimation_43C5B0(root, 0, 0, 0, -480, 0, 20, 0, -40)
 	shellInputAnimation = anim
 	if anim == nil {
@@ -436,7 +436,7 @@ func shellInputStartOut() int32 {
 	shellInputBindings.apply()
 	WriteConfigLegacy("nox.cfg")
 	shellInputAnimation.SetState(gui.AnimOut)
-	Sub_43BE40(2)
+	SetMenuAnimationState_43BE40(2)
 	Nox_xxx_clientPlaySoundSpecial_452D80(923, 100)
 	return 1
 }

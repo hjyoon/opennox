@@ -16,7 +16,7 @@ var (
 	guiLog                            = log.New("gui")
 	nox_xxx_xxxRenderGUI_587000_80832 = true
 	nox_client_renderGUI_80828        = true
-	nox_client_gui_flag_815132        int
+	menuShellActive_69B5B0            int // Set when GAME.EXE 004A2210 loads the shell background.
 )
 
 func init() {
@@ -37,8 +37,8 @@ func enableGUIDrawing(enable bool) {
 	nox_xxx_xxxRenderGUI_587000_80832 = enable
 }
 
-func nox_client_gui_set_flag_815132(v int) {
-	nox_client_gui_flag_815132 = v
+func setMenuShellActive_69B5B0(active int) {
+	menuShellActive_69B5B0 = active
 }
 
 func nox_client_onClientStatusA(v int) {

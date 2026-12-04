@@ -32,7 +32,7 @@ var (
 )
 
 func (c *Client) drawAndPresent() {
-	if nox_client_gui_flag_815132 != 0 {
+	if menuShellActive_69B5B0 != 0 {
 		gui.AnimTick()
 		winWestwoodOnline.pollLogin()
 		winWestwoodLobby.poll()
@@ -163,7 +163,7 @@ func (c *Client) mainloopDrawAndPresent() {
 		c.GUI.Draw() // Draw game windows
 	}
 	c.DrawSparks()
-	if !noxflags.HasEngine(noxflags.EngineNoRendering) || noxflags.HasEngine(noxflags.EngineFlag9) || nox_client_gui_flag_815132 != 0 {
+	if !noxflags.HasEngine(noxflags.EngineNoRendering) || noxflags.HasEngine(noxflags.EngineFlag9) || menuShellActive_69B5B0 != 0 {
 		c.nox_client_drawCursorAndTooltips_477830() // Draw cursor
 	}
 	c.r.DrawFade(true)
@@ -171,7 +171,7 @@ func (c *Client) mainloopDrawAndPresent() {
 	if timing != nil {
 		timing.draw += time.Since(drawStarted)
 	}
-	if !noxflags.HasEngine(noxflags.EngineNoRendering) || noxflags.HasEngine(noxflags.EngineFlag9) || nox_client_gui_flag_815132 != 0 {
+	if !noxflags.HasEngine(noxflags.EngineNoRendering) || noxflags.HasEngine(noxflags.EngineFlag9) || menuShellActive_69B5B0 != 0 {
 		c.presentGameFrame()
 	}
 }
@@ -242,7 +242,7 @@ func (c *Client) waitForPresentation(delay time.Duration, timing *frameTimingSta
 }
 
 func (c *Client) DrawSparks() {
-	if nox_client_gui_flag_815132 != 0 {
+	if menuShellActive_69B5B0 != 0 {
 		sz := videoGetWindowSize()
 		vp, rdrFree := alloc.New(noxrender.Viewport{})
 		defer rdrFree()

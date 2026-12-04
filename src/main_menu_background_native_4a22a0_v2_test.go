@@ -84,7 +84,7 @@ func TestMainMenuBackgroundOriginal4A22A0OpaqueColorState(t *testing.T) {
 							}
 						}
 					}
-					if got := drawMainMenuBackground(win, draw); got != 1 {
+					if got := drawMainMenuBackground_4A22A0(win, draw); got != 1 {
 						t.Fatalf("original callback return=%d want=1", got)
 					}
 					if got := uint16(noxcolor.ToRGBA5551Color(c.r.Data().Color2())); got != cl {
@@ -106,7 +106,7 @@ func TestMainMenuBackgroundOriginal4A22A0TransparentPreservesColor(t *testing.T)
 	draw, free := gui.NewWindowData()
 	t.Cleanup(free)
 	draw.BgColorVal = 0x80000000 // original sentinel, not an arbitrary zero color.
-	if drawMainMenuBackground(win, draw) != 1 || uint16(noxcolor.ToRGBA5551Color(c.r.Data().Color2())) != 0x001f {
+	if drawMainMenuBackground_4A22A0(win, draw) != 1 || uint16(noxcolor.ToRGBA5551Color(c.r.Data().Color2())) != 0x001f {
 		t.Fatal("original transparent branch must not change color2")
 	}
 	presentParticleRegistration4B01B0(t, pix, output, sc, make([]uint16, len(pix.Pix)), 0)
@@ -147,7 +147,7 @@ func TestMainMenuBackgroundOriginal4A22A0PartialEyeLoad(t *testing.T) {
 						}
 					}
 				}
-				if drawMainMenuBackground(win, draw) != 1 {
+				if drawMainMenuBackground_4A22A0(win, draw) != 1 {
 					t.Fatal("original partial load callback return differs")
 				}
 				if !slices.Equal(mainMenuEyes, before) || c.srv.Rand.Other.Index() != 0 {

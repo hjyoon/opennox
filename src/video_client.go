@@ -135,7 +135,7 @@ func (c *Client) nox_xxx_loadPal_4A96C0_video_read_palette() {
 func (c *Client) sub_43C060() bool {
 	c.nox_xxx_loadPal_4A96C0_video_read_palette()
 	c.guiLoadBorderImages()
-	c.nox_xxx_wndLoadMainBG_4A2210()
+	c.loadMainMenuBackground_4A2210()
 	c.Nox_client_setCursorType(gui.CursorSelect)
 	sub_48B3E0(true)
 	c.Nox_video_stopAllFades44E040()

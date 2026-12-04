@@ -126,7 +126,7 @@ func TestConnectionSelector4AA270MainMenuRoute(t *testing.T) {
 	}
 	var body *ast.BlockStmt
 	for _, d := range f.Decls {
-		if fn, ok := d.(*ast.FuncDecl); ok && fn.Name.Name == "nox_xxx_windowMainMenuProc_4A1DC0" {
+		if fn, ok := d.(*ast.FuncDecl); ok && fn.Name.Name == "handleMainMenuEvent_4A1DC0" {
 			body = fn.Body
 		}
 	}

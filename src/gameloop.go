@@ -217,7 +217,7 @@ func localHostInGame() bool {
 
 func localHostPacingActive() bool {
 	return useFrameLimit && localHostInGame() && gameGetPlayState() == 3 && nox_client_isConnected() &&
-		nox_client_gui_flag_815132 == 0 && !noxflags.HasGame(noxflags.GamePause) &&
+		menuShellActive_69B5B0 == 0 && !noxflags.HasGame(noxflags.GamePause) &&
 		!noxflags.HasEngine(noxflags.EngineReplayRead|noxflags.EngineReplayWrite) && !env.IsE2EVirtualTime()
 }
 
@@ -258,7 +258,7 @@ func (c *Client) prepareFrameLimit() {
 
 func (c *Client) canAdvanceJoinedFrame() bool {
 	if c.Client == nil || c.Inp == nil || c.GUI == nil || c.Conn == nil ||
-		gameGetPlayState() != 3 || nox_client_gui_flag_815132 != 0 || c.mapsend.Downloading() ||
+		gameGetPlayState() != 3 || menuShellActive_69B5B0 != 0 || c.mapsend.Downloading() ||
 		noxflags.HasGame(noxflags.GameFlag4|noxflags.GamePause) ||
 		noxflags.HasEngine(noxflags.EngineReplayRead|noxflags.EngineReplayWrite) || env.IsE2EVirtualTime() {
 		return false
@@ -984,7 +984,7 @@ func CONNECT_RESULT_OK() error {
 }
 
 func mainloopMaybeSwitchMapXXX() {
-	if nox_client_gui_flag_815132 != 0 {
+	if menuShellActive_69B5B0 != 0 {
 		return
 	}
 	if !noxflags.HasGame(noxflags.GameOnline) {
@@ -1012,7 +1012,7 @@ func nox_xxx_cliWaitForJoinData_43BFE0() bool {
 	}
 	noxServer.SetUpdateFunc(func() bool {
 		noxServer.IncFrame()
-		if nox_client_gui_flag_815132 != 0 {
+		if menuShellActive_69B5B0 != 0 {
 			return true
 		}
 		if !isDedicatedServer {
@@ -1023,13 +1023,13 @@ func nox_xxx_cliWaitForJoinData_43BFE0() bool {
 	noxClient.SetDrawFunc(nil)
 	if memmap.Uint32(0x587000, 91840) != 0 {
 		*memmap.PtrUint32(0x587000, 91840) = 0
-		nox_client_gui_flag_815132 = 1
+		menuShellActive_69B5B0 = 1
 		return true
 	}
 	if !noxClient.GameStateSwitch() {
 		return false
 	}
-	nox_client_gui_flag_815132 = 1
+	menuShellActive_69B5B0 = 1
 	return true
 }
 
@@ -1367,13 +1367,13 @@ func nox_xxx_cliDrawConnectedLoop_43B360() int {
 func nox_client_guiXxxDestroy_4A24A0() int {
 	sub_4A1BD0()
 	noxClient.GUI.DestroyAll()
-	nox_client_gui_flag_815132 = 0
+	menuShellActive_69B5B0 = 0
 	return 1
 }
 
 func sub_4A1BD0() {
-	guiOptsBack.Destroy()
-	guiOptsBack = nil
+	optionsBackWindow_713830.Destroy()
+	optionsBackWindow_713830 = nil
 }
 
 func nox_client_quit_4460C0() {

@@ -103,7 +103,7 @@ func rewardContainerTestHooks4F1F20(state *rewardContainerTestState4F1F20) rewar
 			state.events = append(state.events, "data:"+object.name)
 			return object.data
 		},
-		loadField216Low: func(data *rewardContainerTestData4F1F20) uint8 {
+		loadPlacementFlagsByte: func(data *rewardContainerTestData4F1F20) uint8 {
 			state.events = append(state.events, "field216")
 			return data.field216
 		},
@@ -362,7 +362,7 @@ func TestRewardContainerNilInitDataFaultPrefix4F1F20(t *testing.T) {
 	}
 	defer func() {
 		if recover() == nil {
-			t.Fatal("nil RewardMarker InitData did not fault at Field216 load")
+			t.Fatal("nil RewardMarker InitData did not fault at PlacementFlags load")
 		}
 		wantSuffix := []string{"next:marker", "cache:marker", "type:marker", "data:marker", "field216"}
 		if got := state.events[len(state.events)-len(wantSuffix):]; !reflect.DeepEqual(got, wantSuffix) {

@@ -141,5 +141,5 @@ var (
 	_ = [1]struct{}{}[220-unsafe.Sizeof(RewardMarkerInitData{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(RewardMarkerInitData{}.CategoryMask)]
 	_ = [1]struct{}{}[212-unsafe.Offsetof(RewardMarkerInitData{}.ChanceMode)]
-	_ = [1]struct{}{}[216-unsafe.Offsetof(RewardMarkerInitData{}.Field216)]
+	_ = [1]struct{}{}[216-unsafe.Offsetof(RewardMarkerInitData{}.PlacementFlags)]
 )

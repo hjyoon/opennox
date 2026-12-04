@@ -13,7 +13,7 @@ type rewardMarkerXferHeader4F74D0 uint8
 
 const (
 	rewardMarkerXferCategoryMask4F74D0 rewardMarkerXferHeader4F74D0 = iota
-	rewardMarkerXferRewardFlags4F74D0
+	rewardMarkerXferRewardFlagWord4F74D0
 )
 
 type rewardMarkerXferList4F74D0 uint8
@@ -29,13 +29,13 @@ type rewardMarkerXferField4F74D0 uint8
 const (
 	// GAME.EXE transfers these records in wire order 196, 192, 200,
 	// 204, 208, followed by the version-gated 212 and low byte of 216.
-	rewardMarkerXferField196_4F74D0 rewardMarkerXferField4F74D0 = iota
-	rewardMarkerXferField192_4F74D0
-	rewardMarkerXferField200_4F74D0
-	rewardMarkerXferField204_4F74D0
-	rewardMarkerXferField208_4F74D0
-	rewardMarkerXferField212_4F74D0
-	rewardMarkerXferField216Low_4F74D0
+	rewardMarkerXferReservedMapWordC4_4F74D0 rewardMarkerXferField4F74D0 = iota
+	rewardMarkerXferReservedMapWordC0_4F74D0
+	rewardMarkerXferReservedMapWordC8_4F74D0
+	rewardMarkerXferReservedMapWordCC_4F74D0
+	rewardMarkerXferReservedMapWordD0_4F74D0
+	rewardMarkerXferChanceMode_4F74D0
+	rewardMarkerXferPlacementFlagsByte_4F74D0
 )
 
 func rewardMarkerXferListSize4F74D0(list rewardMarkerXferList4F74D0) int {
@@ -154,7 +154,7 @@ func rewardMarkerXfer4F74D0[O, D any](
 	}
 
 	deps.rwHeader(data, rewardMarkerXferCategoryMask4F74D0)
-	deps.rwHeader(data, rewardMarkerXferRewardFlags4F74D0)
+	deps.rwHeader(data, rewardMarkerXferRewardFlagWord4F74D0)
 	for _, list := range [...]rewardMarkerXferList4F74D0{
 		rewardMarkerXferSpells4F74D0,
 		rewardMarkerXferAbilities4F74D0,
@@ -166,19 +166,19 @@ func rewardMarkerXfer4F74D0[O, D any](
 	}
 
 	for _, field := range [...]rewardMarkerXferField4F74D0{
-		rewardMarkerXferField196_4F74D0,
-		rewardMarkerXferField192_4F74D0,
-		rewardMarkerXferField200_4F74D0,
-		rewardMarkerXferField204_4F74D0,
-		rewardMarkerXferField208_4F74D0,
+		rewardMarkerXferReservedMapWordC4_4F74D0,
+		rewardMarkerXferReservedMapWordC0_4F74D0,
+		rewardMarkerXferReservedMapWordC8_4F74D0,
+		rewardMarkerXferReservedMapWordCC_4F74D0,
+		rewardMarkerXferReservedMapWordD0_4F74D0,
 	} {
 		deps.rwField(data, field)
 	}
 	if version >= 62 {
-		deps.rwField(data, rewardMarkerXferField212_4F74D0)
+		deps.rwField(data, rewardMarkerXferChanceMode_4F74D0)
 	}
 	if version >= 63 {
-		deps.rwField(data, rewardMarkerXferField216Low_4F74D0)
+		deps.rwField(data, rewardMarkerXferPlacementFlagsByte_4F74D0)
 	}
 
 	inventoryCount := deps.loadStateFrame(object)

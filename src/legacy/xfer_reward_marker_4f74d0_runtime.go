@@ -96,7 +96,7 @@ func rewardMarkerXferNative4F74D0(
 				switch field {
 				case rewardMarkerXferCategoryMask4F74D0:
 					data.CategoryMask = objectReadOldRWU32Native4F4170(cf, data.CategoryMask)
-				case rewardMarkerXferRewardFlags4F74D0:
+				case rewardMarkerXferRewardFlagWord4F74D0:
 					_, _ = cf.ReadWrite(unsafe.Slice(&data.RewardFlags, 4))
 				default:
 					panic("invalid RewardMarkerXfer header")
@@ -149,21 +149,21 @@ func rewardMarkerXferNative4F74D0(
 			},
 			rwField: func(data *server.RewardMarkerInitData, field rewardMarkerXferField4F74D0) {
 				switch field {
-				case rewardMarkerXferField196_4F74D0:
-					data.Field196 = objectReadOldRWU32Native4F4170(cf, data.Field196)
-				case rewardMarkerXferField192_4F74D0:
-					data.Field192 = objectReadOldRWU32Native4F4170(cf, data.Field192)
-				case rewardMarkerXferField200_4F74D0:
-					data.Field200 = objectReadOldRWU32Native4F4170(cf, data.Field200)
-				case rewardMarkerXferField204_4F74D0:
-					data.Field204 = objectReadOldRWU32Native4F4170(cf, data.Field204)
-				case rewardMarkerXferField208_4F74D0:
-					data.Field208 = objectReadOldRWU32Native4F4170(cf, data.Field208)
-				case rewardMarkerXferField212_4F74D0:
+				case rewardMarkerXferReservedMapWordC4_4F74D0:
+					data.ReservedMapWordC4 = objectReadOldRWU32Native4F4170(cf, data.ReservedMapWordC4)
+				case rewardMarkerXferReservedMapWordC0_4F74D0:
+					data.ReservedMapWordC0 = objectReadOldRWU32Native4F4170(cf, data.ReservedMapWordC0)
+				case rewardMarkerXferReservedMapWordC8_4F74D0:
+					data.ReservedMapWordC8 = objectReadOldRWU32Native4F4170(cf, data.ReservedMapWordC8)
+				case rewardMarkerXferReservedMapWordCC_4F74D0:
+					data.ReservedMapWordCC = objectReadOldRWU32Native4F4170(cf, data.ReservedMapWordCC)
+				case rewardMarkerXferReservedMapWordD0_4F74D0:
+					data.ReservedMapWordD0 = objectReadOldRWU32Native4F4170(cf, data.ReservedMapWordD0)
+				case rewardMarkerXferChanceMode_4F74D0:
 					data.ChanceMode = objectReadOldRWU32Native4F4170(cf, data.ChanceMode)
-				case rewardMarkerXferField216Low_4F74D0:
-					low := objectReadOldRWU8Native4F4170(cf, uint8(data.Field216))
-					data.Field216 = data.Field216&^0xff | uint32(low)
+				case rewardMarkerXferPlacementFlagsByte_4F74D0:
+					low := objectReadOldRWU8Native4F4170(cf, uint8(data.PlacementFlags))
+					data.PlacementFlags = data.PlacementFlags&^0xff | uint32(low)
 				default:
 					panic("invalid RewardMarkerXfer field")
 				}
@@ -184,15 +184,15 @@ var (
 	_ = [1]struct{}{}[220-unsafe.Sizeof(server.RewardMarkerInitData{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(server.RewardMarkerInitData{}.CategoryMask)]
 	_ = [1]struct{}{}[4-unsafe.Offsetof(server.RewardMarkerInitData{}.RewardFlags)]
-	_ = [1]struct{}{}[5-unsafe.Offsetof(server.RewardMarkerInitData{}.Field5)]
+	_ = [1]struct{}{}[5-unsafe.Offsetof(server.RewardMarkerInitData{}.ReservedRewardFlags)]
 	_ = [1]struct{}{}[8-unsafe.Offsetof(server.RewardMarkerInitData{}.Spells)]
 	_ = [1]struct{}{}[145-unsafe.Offsetof(server.RewardMarkerInitData{}.Abilities)]
 	_ = [1]struct{}{}[151-unsafe.Offsetof(server.RewardMarkerInitData{}.Guides)]
-	_ = [1]struct{}{}[192-unsafe.Offsetof(server.RewardMarkerInitData{}.Field192)]
-	_ = [1]struct{}{}[196-unsafe.Offsetof(server.RewardMarkerInitData{}.Field196)]
-	_ = [1]struct{}{}[200-unsafe.Offsetof(server.RewardMarkerInitData{}.Field200)]
-	_ = [1]struct{}{}[204-unsafe.Offsetof(server.RewardMarkerInitData{}.Field204)]
-	_ = [1]struct{}{}[208-unsafe.Offsetof(server.RewardMarkerInitData{}.Field208)]
+	_ = [1]struct{}{}[192-unsafe.Offsetof(server.RewardMarkerInitData{}.ReservedMapWordC0)]
+	_ = [1]struct{}{}[196-unsafe.Offsetof(server.RewardMarkerInitData{}.ReservedMapWordC4)]
+	_ = [1]struct{}{}[200-unsafe.Offsetof(server.RewardMarkerInitData{}.ReservedMapWordC8)]
+	_ = [1]struct{}{}[204-unsafe.Offsetof(server.RewardMarkerInitData{}.ReservedMapWordCC)]
+	_ = [1]struct{}{}[208-unsafe.Offsetof(server.RewardMarkerInitData{}.ReservedMapWordD0)]
 	_ = [1]struct{}{}[212-unsafe.Offsetof(server.RewardMarkerInitData{}.ChanceMode)]
-	_ = [1]struct{}{}[216-unsafe.Offsetof(server.RewardMarkerInitData{}.Field216)]
+	_ = [1]struct{}{}[216-unsafe.Offsetof(server.RewardMarkerInitData{}.PlacementFlags)]
 )

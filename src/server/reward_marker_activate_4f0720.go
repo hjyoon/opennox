@@ -1,48 +1,47 @@
 package server
 
-const rewardMarkerPlusTypeName4F0720 = "RewardMarkerPlus"
+const (
+	rewardMarkerPlusTypeName4F0720 = "RewardMarkerPlus"
+	rewardMarkerFixedPlacement     = uint8(0x01) // GAME.EXE 004F22C7.
+	rewardMarkerPlacementSelected  = uint8(0x80) // Set at 004F2363 and tested at 004F2056.
+)
 
-// RewardMarkerInitData is the pointer-free 220-byte record registered by
-// RewardMarkerInit. GAME.EXE 004F0720 reads CategoryMask at +0 and ChanceMode
-// at +212. RewardFlags at +4, Spells at +8, Abilities at +145, and Guides at
-// +151 are consumed by reward spell-book, ability-book, and field-guide
-// creation at 004F09F0, 004F0C70, and 004F0D20. Field216 is retained because
-// reward-container callers inspect its high byte independently of these
-// routines.
+// RewardMarkerInitData is the 220-byte PE32 record registered by RewardMarkerInit.
+// 004F74D0 round-trips the reserved map fields with the rest of the reward record.
 type RewardMarkerInitData struct {
-	CategoryMask uint32
-	RewardFlags  uint8
-	Field5       [3]byte
-	Spells       [137]uint8
-	Abilities    [6]uint8
-	Guides       [41]uint8
-	Field192     uint32
-	Field196     uint32
-	Field200     uint32
-	Field204     uint32
-	Field208     uint32
-	ChanceMode   uint32
-	Field216     uint32
+	CategoryMask        uint32     // PE32 +0x00. 004F07F7 reads the allowed categories.
+	RewardFlags         uint8      // PE32 +0x04. Explicit reward list flags.
+	ReservedRewardFlags [3]byte    // PE32 +0x05. 004F7544 transfers all four bytes starting at RewardFlags.
+	Spells              [137]uint8 // PE32 +0x08. 004F09F0 reads explicit spell selections.
+	Abilities           [6]uint8   // PE32 +0x91. 004F0C70 reads explicit ability selections.
+	Guides              [41]uint8  // PE32 +0x97. 004F0D20 reads explicit field guide selections.
+	ReservedMapWordC0   uint32     // PE32 +0xC0. Transferred at 004F781C.
+	ReservedMapWordC4   uint32     // PE32 +0xC4. Transferred at 004F780E.
+	ReservedMapWordC8   uint32     // PE32 +0xC8. Transferred at 004F782A.
+	ReservedMapWordCC   uint32     // PE32 +0xCC. Transferred at 004F7838.
+	ReservedMapWordD0   uint32     // PE32 +0xD0. Transferred at 004F7846.
+	ChanceMode          uint32     // PE32 +0xD4. 004F0758 selects the chance threshold.
+	PlacementFlags      uint32     // PE32 +0xD8. 004F7877 transfers the low byte with the placement bits.
 }
 
 type rewardMarkerCategory4F0720 struct {
-	Weight uint8
-	Field4 uint32
+	Weight        uint8
+	FollowingWord uint32
 }
 
-// rewardMarkerCategories4F0720 is the native fixed-width meaning of the eight
-// original rows at GAME.EXE 005B98C4..005B9903. The first dword's upper three
-// bytes are zero; Field4 retains the second dword even though 004F0720 derives
-// category masks from row indices and never reads it.
+// rewardMarkerCategories4F0720 follows the weight addresses read at 004F0810
+// and 004F0858, starting at 005B98C4. Each weight follows its category mask in
+// the original table at 005B98C0. The snapshot retains the word after each
+// weight, including the first word of the next table at 005B9900.
 var rewardMarkerCategories4F0720 = [...]rewardMarkerCategory4F0720{
-	{Weight: 16, Field4: 2},
-	{Weight: 2, Field4: 4},
-	{Weight: 2, Field4: 8},
-	{Weight: 24, Field4: 16},
-	{Weight: 16, Field4: 32},
-	{Weight: 23, Field4: 64},
-	{Weight: 16, Field4: 128},
-	{Weight: 1, Field4: 4},
+	{Weight: 16, FollowingWord: 2},
+	{Weight: 2, FollowingWord: 4},
+	{Weight: 2, FollowingWord: 8},
+	{Weight: 24, FollowingWord: 16},
+	{Weight: 16, FollowingWord: 32},
+	{Weight: 23, FollowingWord: 64},
+	{Weight: 16, FollowingWord: 128},
+	{Weight: 1, FollowingWord: 4},
 }
 
 type rewardMarkerDispatch4F0720 uint8

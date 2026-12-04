@@ -30,7 +30,7 @@ func TestRewardReplenishNativeLayout4F2210(t *testing.T) {
 		{"Object.ObjNext", unsafe.Offsetof(Object{}.ObjNext), wantNext},
 		{"Object.InitData", unsafe.Offsetof(Object{}.InitData), wantInitData},
 		{"RewardMarkerInitData size", unsafe.Sizeof(RewardMarkerInitData{}), 220},
-		{"RewardMarkerInitData.Field216", unsafe.Offsetof(RewardMarkerInitData{}.Field216), 216},
+		{"RewardMarkerInitData.PlacementFlags", unsafe.Offsetof(RewardMarkerInitData{}.PlacementFlags), 216},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -40,9 +40,9 @@ func TestRewardReplenishNativeLayout4F2210(t *testing.T) {
 }
 
 func TestRewardReplenishNativeKeepsHighPointersAndLowByteWrites4F2210(t *testing.T) {
-	inactiveData := &RewardMarkerInitData{Field216: 0x12345620}
-	fixedData := &RewardMarkerInitData{Field216: 0xaabbcc01}
-	plusData := &RewardMarkerInitData{Field216: 0xddeeff02}
+	inactiveData := &RewardMarkerInitData{PlacementFlags: 0x12345620}
+	fixedData := &RewardMarkerInitData{PlacementFlags: 0xaabbcc01}
+	plusData := &RewardMarkerInitData{PlacementFlags: 0xddeeff02}
 	inactive := &Object{TypeInd: 10, InitData: unsafe.Pointer(inactiveData)}
 	fixed := &Object{TypeInd: 10, InitData: unsafe.Pointer(fixedData)}
 	plus := &Object{TypeInd: 20, InitData: unsafe.Pointer(plusData)}
@@ -102,10 +102,10 @@ func TestRewardReplenishNativeKeepsHighPointersAndLowByteWrites4F2210(t *testing
 		!reflect.DeepEqual(deleted, []*Object{p1}) {
 		t.Fatalf("first/random/deleted = %d/%v/%v, want 2/[2660]/p1", firstCalls, randomLines, deleted)
 	}
-	if inactiveData.Field216 != 0x123456a0 || fixedData.Field216 != 0xaabbcc81 ||
-		plusData.Field216 != 0xddeeff82 {
-		t.Fatalf("Field216 = %#08x/%#08x/%#08x, want upper bytes preserved",
-			inactiveData.Field216, fixedData.Field216, plusData.Field216)
+	if inactiveData.PlacementFlags != 0x123456a0 || fixedData.PlacementFlags != 0xaabbcc81 ||
+		plusData.PlacementFlags != 0xddeeff82 {
+		t.Fatalf("PlacementFlags = %#08x/%#08x/%#08x, want upper bytes preserved",
+			inactiveData.PlacementFlags, fixedData.PlacementFlags, plusData.PlacementFlags)
 	}
 }
 

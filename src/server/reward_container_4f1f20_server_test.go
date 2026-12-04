@@ -48,7 +48,7 @@ func TestRewardContainerNativeLayout4F1F20(t *testing.T) {
 		{"Object.Init", unsafe.Offsetof(Object{}.Init), wantInit},
 		{"Object.InitData", unsafe.Offsetof(Object{}.InitData), wantInitData},
 		{"RewardMarkerInitData size", unsafe.Sizeof(RewardMarkerInitData{}), 220},
-		{"RewardMarkerInitData.Field216", unsafe.Offsetof(RewardMarkerInitData{}.Field216), 216},
+		{"RewardMarkerInitData.PlacementFlags", unsafe.Offsetof(RewardMarkerInitData{}.PlacementFlags), 216},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -58,7 +58,7 @@ func TestRewardContainerNativeLayout4F1F20(t *testing.T) {
 }
 
 func TestRewardContainerNativeUsesLiveNativePositionPointer4F1F20(t *testing.T) {
-	data := &RewardMarkerInitData{Field216: 0x12345680}
+	data := &RewardMarkerInitData{PlacementFlags: 0x12345680}
 	marker := &Object{TypeInd: 7, InitData: unsafe.Pointer(data), PosVec: types.Pointf{X: 5, Y: 6}}
 	reward := &Object{
 		ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(object.WeaponBow),

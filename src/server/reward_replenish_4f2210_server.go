@@ -53,11 +53,11 @@ func rewardReplenishNative4F2210(deps rewardReplenishNativeDeps4F2210) {
 		loadInitData: func(object *Object) *RewardMarkerInitData {
 			return (*RewardMarkerInitData)(object.InitData)
 		},
-		loadFieldLow: func(data *RewardMarkerInitData) uint8 {
-			return uint8(data.Field216)
+		loadPlacementFlagsByte: func(data *RewardMarkerInitData) uint8 {
+			return uint8(data.PlacementFlags)
 		},
-		storeFieldLow: func(data *RewardMarkerInitData, value uint8) {
-			data.Field216 = data.Field216&^uint32(0xff) | uint32(value)
+		storePlacementFlagsByte: func(data *RewardMarkerInitData, value uint8) {
+			data.PlacementFlags = data.PlacementFlags&^uint32(0xff) | uint32(value)
 		},
 		allocObjects: func(count int32) *rewardReplenishObjectArray4F2210 {
 			return &rewardReplenishObjectArray4F2210{
@@ -116,5 +116,5 @@ func (s *Server) RewardReplenish4F2210(runtime RewardReplenishRuntime4F2210) {
 
 var (
 	_ = [1]struct{}{}[220-unsafe.Sizeof(RewardMarkerInitData{})]
-	_ = [1]struct{}{}[216-unsafe.Offsetof(RewardMarkerInitData{}.Field216)]
+	_ = [1]struct{}{}[216-unsafe.Offsetof(RewardMarkerInitData{}.PlacementFlags)]
 )

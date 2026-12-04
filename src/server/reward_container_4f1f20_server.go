@@ -59,8 +59,8 @@ func rewardContainerNative4F1F20(deps rewardContainerNativeDeps4F1F20) {
 		loadInitData: func(object *Object) *RewardMarkerInitData {
 			return (*RewardMarkerInitData)(object.InitData)
 		},
-		loadField216Low: func(data *RewardMarkerInitData) uint8 {
-			return uint8(data.Field216)
+		loadPlacementFlagsByte: func(data *RewardMarkerInitData) uint8 {
+			return uint8(data.PlacementFlags)
 		},
 		firstInventory: func(object *Object) *Object {
 			return object.InvFirstItem
@@ -125,5 +125,5 @@ func (s *Server) RewardContainerProcess4F1F20(runtime RewardContainerRuntime4F1F
 
 var (
 	_ = [1]struct{}{}[220-unsafe.Sizeof(RewardMarkerInitData{})]
-	_ = [1]struct{}{}[216-unsafe.Offsetof(RewardMarkerInitData{}.Field216)]
+	_ = [1]struct{}{}[216-unsafe.Offsetof(RewardMarkerInitData{}.PlacementFlags)]
 )

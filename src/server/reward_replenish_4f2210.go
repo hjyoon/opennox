@@ -7,8 +7,6 @@ const (
 	rewardReplenishRandomPath4F2210         = `C:\NoxPost\src\server\GameMech\Reward.c`
 	rewardReplenishMarkerRandomLine4F2210   = int32(2631)
 	rewardReplenishPotionRandomLine4F2210   = int32(2660)
-	rewardReplenishFixedMarkerMask4F2210    = uint8(0x01)
-	rewardReplenishActiveMask4F2210         = uint8(0x80)
 )
 
 type rewardReplenishHooks4F2210[O comparable, D any, A any] struct {
@@ -23,12 +21,12 @@ type rewardReplenishHooks4F2210[O comparable, D any, A any] struct {
 	storePotionCache func(uint32)
 	lookupType       func(string) uint32
 
-	firstObject   func() O
-	nextObject    func(O) O
-	loadTypeInd   func(O) uint16
-	loadInitData  func(O) D
-	loadFieldLow  func(D) uint8
-	storeFieldLow func(D, uint8)
+	firstObject             func() O
+	nextObject              func(O) O
+	loadTypeInd             func(O) uint16
+	loadInitData            func(O) D
+	loadPlacementFlagsByte  func(D) uint8
+	storePlacementFlagsByte func(D, uint8)
 
 	allocObjects func(int32) A
 	storeObject  func(A, int32, O)
@@ -122,7 +120,7 @@ func rewardReplenish4F2210[O comparable, D any, A any](
 		typeInd := uint32(hooks.loadTypeInd(current))
 		if typeInd == markerType {
 			data := hooks.loadInitData(current)
-			if hooks.loadFieldLow(data)&rewardReplenishFixedMarkerMask4F2210 == 0 {
+			if hooks.loadPlacementFlagsByte(data)&rewardMarkerFixedPlacement == 0 {
 				markerCount++
 			}
 		} else if typeInd == hooks.loadPotionCache() {
@@ -153,17 +151,17 @@ secondPass:
 		typeInd := uint32(hooks.loadTypeInd(current))
 		if typeInd == markerType {
 			data := hooks.loadInitData(current)
-			value := hooks.loadFieldLow(data)
-			if value&rewardReplenishFixedMarkerMask4F2210 != 0 {
-				hooks.storeFieldLow(data, value|rewardReplenishActiveMask4F2210)
+			flags := hooks.loadPlacementFlagsByte(data)
+			if flags&rewardMarkerFixedPlacement != 0 {
+				hooks.storePlacementFlagsByte(data, flags|rewardMarkerPlacementSelected)
 			} else {
 				hooks.storeObject(markerObjects, collectedMarkers, current)
 				collectedMarkers++
 			}
 		} else if typeInd == hooks.loadPlusCache() {
 			data := hooks.loadInitData(current)
-			value := hooks.loadFieldLow(data)
-			hooks.storeFieldLow(data, value|rewardReplenishActiveMask4F2210)
+			flags := hooks.loadPlacementFlagsByte(data)
+			hooks.storePlacementFlagsByte(data, flags|rewardMarkerPlacementSelected)
 		} else if typeInd == hooks.loadPotionCache() {
 			hooks.storeObject(potionObjects, collectedPotions, current)
 			collectedPotions++
@@ -185,8 +183,8 @@ secondPass:
 		for index := int32(0); index < desired; index++ {
 			object := hooks.loadObject(markerObjects, index)
 			data := hooks.loadInitData(object)
-			value := hooks.loadFieldLow(data)
-			hooks.storeFieldLow(data, value|rewardReplenishActiveMask4F2210)
+			flags := hooks.loadPlacementFlagsByte(data)
+			hooks.storePlacementFlagsByte(data, flags|rewardMarkerPlacementSelected)
 		}
 		hooks.freeObjects(markerObjects)
 	}

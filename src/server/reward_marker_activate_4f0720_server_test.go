@@ -29,7 +29,7 @@ func TestRewardMarkerActivate4F0720NativeLayoutAndRegistration(t *testing.T) {
 		{"RewardMarkerInitData size", unsafe.Sizeof(RewardMarkerInitData{}), 220},
 		{"RewardMarkerInitData.CategoryMask", unsafe.Offsetof(RewardMarkerInitData{}.CategoryMask), 0},
 		{"RewardMarkerInitData.ChanceMode", unsafe.Offsetof(RewardMarkerInitData{}.ChanceMode), 212},
-		{"RewardMarkerInitData.Field216", unsafe.Offsetof(RewardMarkerInitData{}.Field216), 216},
+		{"RewardMarkerInitData.PlacementFlags", unsafe.Offsetof(RewardMarkerInitData{}.PlacementFlags), 216},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -47,14 +47,14 @@ func TestRewardMarkerActivate4F0720NativeLayoutAndRegistration(t *testing.T) {
 
 func TestRewardMarkerActivateNative4F0720UsesNativePointersAndCachedInitData(t *testing.T) {
 	entry := &RewardMarkerInitData{
-		CategoryMask: 64,
-		ChanceMode:   4,
-		Field216:     0xa5a5a5a5,
+		CategoryMask:   64,
+		ChanceMode:     4,
+		PlacementFlags: 0xa5a5a5a5,
 	}
 	replacement := &RewardMarkerInitData{
-		CategoryMask: 1,
-		ChanceMode:   1,
-		Field216:     0x5a5a5a5a,
+		CategoryMask:   1,
+		ChanceMode:     1,
+		PlacementFlags: 0x5a5a5a5a,
 	}
 	marker := &Object{TypeInd: 77, InitData: unsafe.Pointer(entry)}
 	created := &Object{NetCode: 0x11223344}
@@ -112,7 +112,7 @@ func TestRewardMarkerActivateNative4F0720UsesNativePointersAndCachedInitData(t *
 	if got != created || cache != 77 || !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("result/cache/events = %p/%d/%v, want %p/77/%v", got, cache, events, created, wantEvents)
 	}
-	if marker.InitData != unsafe.Pointer(replacement) || entry.CategoryMask != 64 || entry.ChanceMode != 4 || entry.Field216 != 0xa5a5a5a5 {
+	if marker.InitData != unsafe.Pointer(replacement) || entry.CategoryMask != 64 || entry.ChanceMode != 4 || entry.PlacementFlags != 0xa5a5a5a5 {
 		t.Fatalf("cached/live InitData changed unexpectedly: marker=%p entry=%+v", marker.InitData, *entry)
 	}
 }

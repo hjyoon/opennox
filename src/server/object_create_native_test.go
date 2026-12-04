@@ -59,11 +59,11 @@ func TestTriggerCreateNative54CA60(t *testing.T) {
 
 func TestRewardMarkerCreateNative54CAC0(t *testing.T) {
 	data := &RewardMarkerInitData{
-		CategoryMask: 0xaabbccdd,
-		RewardFlags:  0x11,
-		Field208:     0x22334455,
-		ChanceMode:   0x66778899,
-		Field216:     0xaabbccdd,
+		CategoryMask:      0xaabbccdd,
+		RewardFlags:       0x11,
+		ReservedMapWordD0: 0x22334455,
+		ChanceMode:        0x66778899,
+		PlacementFlags:    0xaabbccdd,
 	}
 	obj := &Object{InitData: unsafe.Pointer(data)}
 
@@ -72,7 +72,7 @@ func TestRewardMarkerCreateNative54CAC0(t *testing.T) {
 	if data.CategoryMask != 255 || data.ChanceMode != 0 {
 		t.Fatalf("reward marker create = mask %#x chance %#x", data.CategoryMask, data.ChanceMode)
 	}
-	if data.RewardFlags != 0x11 || data.Field208 != 0x22334455 || data.Field216 != 0xaabbccdd {
+	if data.RewardFlags != 0x11 || data.ReservedMapWordD0 != 0x22334455 || data.PlacementFlags != 0xaabbccdd {
 		t.Fatalf("neighboring reward fields changed: %+v", data)
 	}
 }

@@ -53,7 +53,7 @@ func TestRewardMarkerActivate4F0720SealedCategoryRows(t *testing.T) {
 	var total uint32
 	for index, row := range rewardMarkerCategories4F0720 {
 		raw[index*8] = row.Weight
-		binary.LittleEndian.PutUint32(raw[index*8+4:], row.Field4)
+		binary.LittleEndian.PutUint32(raw[index*8+4:], row.FollowingWord)
 		total += uint32(row.Weight)
 	}
 	if total != 100 {

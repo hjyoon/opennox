@@ -118,7 +118,7 @@ func rewardReplenishTestHooks4F2210(state *rewardReplenishTestState4F2210) rewar
 			state.events = append(state.events, "data:"+object.name)
 			return object.data
 		},
-		loadFieldLow: func(data *rewardReplenishTestData4F2210) uint8 {
+		loadPlacementFlagsByte: func(data *rewardReplenishTestData4F2210) uint8 {
 			name := "nil"
 			if data != nil {
 				name = data.name
@@ -126,7 +126,7 @@ func rewardReplenishTestHooks4F2210(state *rewardReplenishTestState4F2210) rewar
 			state.events = append(state.events, "low:"+name)
 			return data.low
 		},
-		storeFieldLow: func(data *rewardReplenishTestData4F2210, value uint8) {
+		storePlacementFlagsByte: func(data *rewardReplenishTestData4F2210, value uint8) {
 			name := "nil"
 			if data != nil {
 				name = data.name

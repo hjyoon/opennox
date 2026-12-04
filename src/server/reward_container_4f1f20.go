@@ -10,11 +10,9 @@ const (
 	rewardContainerMarkerTypeName4F1F20     = "RewardMarker"
 	rewardContainerMarkerPlusTypeName4F1F20 = "RewardMarkerPlus"
 	rewardContainerQuiverTypeName4F1F20     = "Quiver"
-
-	rewardContainerActiveMask4F1F20      = uint8(0x80)
-	rewardContainerWeaponClass4F1F20     = uint32(0x01000000)
-	rewardContainerBowSubclassMask4F1F20 = uint8(0x0c)
-	rewardContainerQuiverRadius4F1F20    = float32(30.0)
+	rewardContainerWeaponClass4F1F20        = uint32(0x01000000)
+	rewardContainerBowSubclassMask4F1F20    = uint8(0x0c)
+	rewardContainerQuiverRadius4F1F20       = float32(30.0)
 )
 
 type rewardContainerHooks4F1F20[O comparable, D any] struct {
@@ -35,10 +33,10 @@ type rewardContainerHooks4F1F20[O comparable, D any] struct {
 	loadInit    func(O) unsafe.Pointer
 	isChestInit func(unsafe.Pointer) bool
 
-	loadInitData      func(O) D
-	loadField216Low   func(D) uint8
-	firstInventory    func(O) O
-	nextInventoryItem func(O) O
+	loadInitData           func(O) D
+	loadPlacementFlagsByte func(D) uint8
+	firstInventory         func(O) O
+	nextInventoryItem      func(O) O
 
 	activateMarker  func(O, uint32) O
 	detachInventory func(O, O)
@@ -62,9 +60,9 @@ type rewardContainerHooks4F1F20[O comparable, D any] struct {
 // mutate the traversed lists and cache storage without changing the original
 // continuation point.
 //
-// World markers test the low byte of Field216, create rewards at the marker's
-// position, optionally place a Quiver near bow/crossbow rewards, and are always
-// delayed-deleted. Chest markers activate at stage+1 with uint32 wrapping,
+// World markers selected for placement create rewards at their position and
+// optionally place a Quiver near bow or crossbow rewards. Every world marker
+// is delayed-deleted. Chest markers activate at stage+1 with uint32 wrapping,
 // detach and delete before inserting any result, and optionally insert a
 // Quiver. There are deliberately no nil-data or callback guards.
 func rewardContainerProcess4F1F20[O comparable, D any](
@@ -93,7 +91,7 @@ func rewardContainerProcess4F1F20[O comparable, D any](
 		}
 		if isMarker {
 			data := hooks.loadInitData(current)
-			if hooks.loadField216Low(data)&rewardContainerActiveMask4F1F20 != 0 {
+			if hooks.loadPlacementFlagsByte(data)&rewardMarkerPlacementSelected != 0 {
 				reward := hooks.activateMarker(current, stage)
 				if reward != zero {
 					// x86 pushed Y before X for the four-argument CreateAt call.

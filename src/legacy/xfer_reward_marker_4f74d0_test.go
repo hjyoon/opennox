@@ -259,10 +259,10 @@ func TestRewardMarkerXfer4F74D0WriteCountsExactOneButEmitsAllNonzero(t *testing.
 			len(w.nameLoadCalls), len(w.inventoryCalls), w.modeCalls, w.field34Stores)
 	}
 	wantFields := []rewardMarkerXferField4F74D0{
-		rewardMarkerXferField196_4F74D0, rewardMarkerXferField192_4F74D0,
-		rewardMarkerXferField200_4F74D0, rewardMarkerXferField204_4F74D0,
-		rewardMarkerXferField208_4F74D0, rewardMarkerXferField212_4F74D0,
-		rewardMarkerXferField216Low_4F74D0,
+		rewardMarkerXferReservedMapWordC4_4F74D0, rewardMarkerXferReservedMapWordC0_4F74D0,
+		rewardMarkerXferReservedMapWordC8_4F74D0, rewardMarkerXferReservedMapWordCC_4F74D0,
+		rewardMarkerXferReservedMapWordD0_4F74D0, rewardMarkerXferChanceMode_4F74D0,
+		rewardMarkerXferPlacementFlagsByte_4F74D0,
 	}
 	if !reflect.DeepEqual(w.fields, wantFields) {
 		t.Fatalf("fields = %v, want original non-address order %v", w.fields, wantFields)
@@ -289,7 +289,7 @@ func TestRewardMarkerXfer4F74D0SamplesEachReadModeAndKeepsExistingFlags(t *testi
 	w.nameIDs[rewardMarkerXferTestNameIDKey4F74D0(rewardMarkerXferGuides4F74D0, "G07")] = 7
 	w.names[rewardMarkerXferTestNameKey4F74D0{rewardMarkerXferAbilities4F74D0, 1}] = [][]byte{[]byte("A"), []byte("B")}
 	w.onField = func(field rewardMarkerXferField4F74D0) {
-		if field == rewardMarkerXferField216Low_4F74D0 {
+		if field == rewardMarkerXferPlacementFlagsByte_4F74D0 {
 			object.field34 = 0x80000002
 		}
 	}
@@ -395,7 +395,7 @@ func TestRewardMarkerXfer4F74D0FailurePrefixesDoNotRestoreField34(t *testing.T) 
 		w.modes = []int32{0, 0, 0, 1}
 		w.inventoryResult = 0
 		w.onField = func(field rewardMarkerXferField4F74D0) {
-			if field == rewardMarkerXferField216Low_4F74D0 {
+			if field == rewardMarkerXferPlacementFlagsByte_4F74D0 {
 				object.field34 = 9
 			}
 		}

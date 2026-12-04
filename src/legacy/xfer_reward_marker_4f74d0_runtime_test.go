@@ -39,17 +39,17 @@ func TestRewardMarkerXferNativeLayout4F74D0(t *testing.T) {
 		{name: "RewardMarkerInitData size", got: unsafe.Sizeof(server.RewardMarkerInitData{}), want: 220},
 		{name: "CategoryMask", got: unsafe.Offsetof(server.RewardMarkerInitData{}.CategoryMask), want: 0},
 		{name: "RewardFlags", got: unsafe.Offsetof(server.RewardMarkerInitData{}.RewardFlags), want: 4},
-		{name: "Field5", got: unsafe.Offsetof(server.RewardMarkerInitData{}.Field5), want: 5},
+		{name: "ReservedRewardFlags", got: unsafe.Offsetof(server.RewardMarkerInitData{}.ReservedRewardFlags), want: 5},
 		{name: "Spells", got: unsafe.Offsetof(server.RewardMarkerInitData{}.Spells), want: 8},
 		{name: "Abilities", got: unsafe.Offsetof(server.RewardMarkerInitData{}.Abilities), want: 145},
 		{name: "Guides", got: unsafe.Offsetof(server.RewardMarkerInitData{}.Guides), want: 151},
-		{name: "Field192", got: unsafe.Offsetof(server.RewardMarkerInitData{}.Field192), want: 192},
-		{name: "Field196", got: unsafe.Offsetof(server.RewardMarkerInitData{}.Field196), want: 196},
-		{name: "Field200", got: unsafe.Offsetof(server.RewardMarkerInitData{}.Field200), want: 200},
-		{name: "Field204", got: unsafe.Offsetof(server.RewardMarkerInitData{}.Field204), want: 204},
-		{name: "Field208", got: unsafe.Offsetof(server.RewardMarkerInitData{}.Field208), want: 208},
+		{name: "ReservedMapWordC0", got: unsafe.Offsetof(server.RewardMarkerInitData{}.ReservedMapWordC0), want: 192},
+		{name: "ReservedMapWordC4", got: unsafe.Offsetof(server.RewardMarkerInitData{}.ReservedMapWordC4), want: 196},
+		{name: "ReservedMapWordC8", got: unsafe.Offsetof(server.RewardMarkerInitData{}.ReservedMapWordC8), want: 200},
+		{name: "ReservedMapWordCC", got: unsafe.Offsetof(server.RewardMarkerInitData{}.ReservedMapWordCC), want: 204},
+		{name: "ReservedMapWordD0", got: unsafe.Offsetof(server.RewardMarkerInitData{}.ReservedMapWordD0), want: 208},
 		{name: "ChanceMode", got: unsafe.Offsetof(server.RewardMarkerInitData{}.ChanceMode), want: 212},
-		{name: "Field216", got: unsafe.Offsetof(server.RewardMarkerInitData{}.Field216), want: 216},
+		{name: "PlacementFlags", got: unsafe.Offsetof(server.RewardMarkerInitData{}.PlacementFlags), want: 216},
 	}
 	for _, field := range fields {
 		if field.got != field.want {
@@ -131,7 +131,7 @@ func rewardMarkerXferNativeSpecificPayload4F74D0() []byte {
 	writeName("A_THREE")
 	writeU16(1)
 	writeName("G_FOUR")
-	writeU32(0x22222222) // Field196 precedes Field192 on the wire.
+	writeU32(0x22222222) // ReservedMapWordC4 precedes ReservedMapWordC0 on the wire.
 	writeU32(0x11111111)
 	writeU32(0x33333333)
 	writeU32(0x44444444)
@@ -158,17 +158,17 @@ func TestRewardMarkerXferNativeRoundTrip4F74D0PreservesPointersAndWire(t *testin
 
 	data.CategoryMask = 0x11223344
 	data.RewardFlags = 0xa5
-	data.Field5 = [3]byte{0xb6, 0xc7, 0xd8}
+	data.ReservedRewardFlags = [3]byte{0xb6, 0xc7, 0xd8}
 	data.Spells[1], data.Spells[2] = 1, 1
 	data.Abilities[3] = 1
 	data.Guides[4] = 1
-	data.Field192 = 0x11111111
-	data.Field196 = 0x22222222
-	data.Field200 = 0x33333333
-	data.Field204 = 0x44444444
-	data.Field208 = 0x55555555
+	data.ReservedMapWordC0 = 0x11111111
+	data.ReservedMapWordC4 = 0x22222222
+	data.ReservedMapWordC8 = 0x33333333
+	data.ReservedMapWordCC = 0x44444444
+	data.ReservedMapWordD0 = 0x55555555
 	data.ChanceMode = 0x66666666
-	data.Field216 = 0xaabbccdd
+	data.PlacementFlags = 0xaabbccdd
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.IDPtr = unsafe.Pointer(id)
 	object.ScriptPickup.Func = -1
@@ -198,8 +198,8 @@ func TestRewardMarkerXferNativeRoundTrip4F74D0PreservesPointersAndWire(t *testin
 	if !bytes.HasSuffix(wire, wantSpecific) {
 		t.Fatalf("RewardMarker wire suffix = %x, want exact suffix %x", wire, wantSpecific)
 	}
-	if object.InitData != unsafe.Pointer(data) || object.StateFrame != 0 || data.Field216 != 0xaabbccdd {
-		t.Fatalf("write pointers/fields changed: InitData=%p Field34=%#x Field216=%#x", object.InitData, object.StateFrame, data.Field216)
+	if object.InitData != unsafe.Pointer(data) || object.StateFrame != 0 || data.PlacementFlags != 0xaabbccdd {
+		t.Fatalf("write pointers/fields changed: InitData=%p Field34=%#x PlacementFlags=%#x", object.InitData, object.StateFrame, data.PlacementFlags)
 	}
 
 	readObject, freeReadObject := alloc.NewHigh(server.Object{})
@@ -209,7 +209,7 @@ func TestRewardMarkerXferNativeRoundTrip4F74D0PreservesPointersAndWire(t *testin
 	oldID, freeOldID := alloc.CStringHigh("")
 	defer freeOldID()
 	readData.Spells[9] = 7
-	readData.Field216 = 0xaabbcc00
+	readData.PlacementFlags = 0xaabbcc00
 	readObject.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	readObject.IDPtr = unsafe.Pointer(oldID)
 	readObject.ScriptPickup.Func = -1
@@ -233,20 +233,20 @@ func TestRewardMarkerXferNativeRoundTrip4F74D0PreservesPointersAndWire(t *testin
 	if readObject.InitData != unsafe.Pointer(readData) || readObject.StateFrame != 0 {
 		t.Fatalf("read InitData/Field34 = %p/%#x, want cached pointer/zero", readObject.InitData, readObject.StateFrame)
 	}
-	if readData.CategoryMask != data.CategoryMask || readData.RewardFlags != data.RewardFlags || readData.Field5 != data.Field5 {
+	if readData.CategoryMask != data.CategoryMask || readData.RewardFlags != data.RewardFlags || readData.ReservedRewardFlags != data.ReservedRewardFlags {
 		t.Fatalf("read header = %#x/%#x/%x, want %#x/%#x/%x",
-			readData.CategoryMask, readData.RewardFlags, readData.Field5,
-			data.CategoryMask, data.RewardFlags, data.Field5)
+			readData.CategoryMask, readData.RewardFlags, readData.ReservedRewardFlags,
+			data.CategoryMask, data.RewardFlags, data.ReservedRewardFlags)
 	}
 	if readData.Spells[1] != 1 || readData.Spells[2] != 1 || readData.Spells[9] != 7 ||
 		readData.Abilities[3] != 1 || readData.Guides[4] != 1 {
 		t.Fatalf("read lists did not set resolved IDs while retaining existing flags")
 	}
-	if readData.Field192 != data.Field192 || readData.Field196 != data.Field196 ||
-		readData.Field200 != data.Field200 || readData.Field204 != data.Field204 ||
-		readData.Field208 != data.Field208 || readData.ChanceMode != data.ChanceMode ||
-		readData.Field216 != 0xaabbccdd {
-		t.Fatalf("read suffix = %+v, want original values and preserved Field216 high bytes", *readData)
+	if readData.ReservedMapWordC0 != data.ReservedMapWordC0 || readData.ReservedMapWordC4 != data.ReservedMapWordC4 ||
+		readData.ReservedMapWordC8 != data.ReservedMapWordC8 || readData.ReservedMapWordCC != data.ReservedMapWordCC ||
+		readData.ReservedMapWordD0 != data.ReservedMapWordD0 || readData.ChanceMode != data.ChanceMode ||
+		readData.PlacementFlags != 0xaabbccdd {
+		t.Fatalf("read suffix = %+v, want original values and preserved PlacementFlags high bytes", *readData)
 	}
 }
 

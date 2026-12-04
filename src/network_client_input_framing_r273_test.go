@@ -35,7 +35,7 @@ func inputPayloadWidthR273(code player.CtrlCode) int {
 	}
 }
 
-func inputReferenceFramesR273(events []noxCtrlEvent) []byte {
+func inputReferenceFramesR273(events []queuedControlEvent) []byte {
 	var out, body []byte
 	flush := func() {
 		if len(body) != 0 {
@@ -115,34 +115,34 @@ func inputClientFixtureR273(t *testing.T) *Client {
 	return &Client{srv: &Server{Server: &server.Server{NetList: list}}, ctrl: new(CtrlEventHandler)}
 }
 
-func inputRepeatEventsR273(count int, code player.CtrlCode) []noxCtrlEvent {
-	events := make([]noxCtrlEvent, count)
+func inputRepeatEventsR273(count int, code player.CtrlCode) []queuedControlEvent {
+	events := make([]queuedControlEvent, count)
 	for i := range events {
-		events[i] = noxCtrlEvent{tick: uint64(i), PlayerCtrl: server.PlayerCtrl{
+		events[i] = queuedControlEvent{inputTick: uint64(i), PlayerCtrl: server.PlayerCtrl{
 			Code: code, Data: 0x89abcd00 + uint32(i), Active: true,
 		}}
 	}
 	return events
 }
 
-func inputProduceAndQueueR273(t *testing.T, c *Client, events []noxCtrlEvent) []byte {
+func inputProduceAndQueueR273(t *testing.T, c *Client, events []queuedControlEvent) []byte {
 	t.Helper()
 	*c.ctrl = CtrlEventHandler{}
-	copy(c.ctrl.bufA[:], events)
-	c.ctrl.indA = len(events)
+	copy(c.ctrl.pendingControls[:], events)
+	c.ctrl.pendingWriteIndex = len(events)
 	before := *c.ctrl
-	before.netBuf = nil
-	c.ctrl.writeToNetBuffer()
+	before.preparedInputPackets = nil
+	c.ctrl.preparePlayerInputPackets_42D510()
 	after := *c.ctrl
-	after.netBuf = nil
+	after.preparedInputPackets = nil
 	if !reflect.DeepEqual(before, after) {
 		t.Fatal("non-host producer changed control-ring state")
 	}
 	want := inputReferenceFramesR273(events)
-	if !bytes.Equal(c.ctrl.netBuf, want) {
-		t.Fatalf("producer framing = %x, want %x", c.ctrl.netBuf, want)
+	if !bytes.Equal(c.ctrl.preparedInputPackets, want) {
+		t.Fatalf("producer framing = %x, want %x", c.ctrl.preparedInputPackets, want)
 	}
-	prepared := bytes.Clone(c.ctrl.netBuf)
+	prepared := bytes.Clone(c.ctrl.preparedInputPackets)
 	if !c.clientSendInput(server.HostPlayerIndex) {
 		t.Fatal("complete prepared input did not fit an empty message list")
 	}
@@ -151,7 +151,7 @@ func inputProduceAndQueueR273(t *testing.T, c *Client, events []noxCtrlEvent) []
 	if len(want) != 0 {
 		wantCount = 1
 	}
-	if list.Count() != wantCount || list.Size() != len(want) || !bytes.Equal(c.ctrl.netBuf, prepared) {
+	if list.Count() != wantCount || list.Size() != len(want) || !bytes.Equal(c.ctrl.preparedInputPackets, prepared) {
 		t.Fatalf("sender must queue one complete copied message: count=%d/%d size=%d/%d", list.Count(), wantCount, list.Size(), len(want))
 	}
 	return want
@@ -212,24 +212,24 @@ func TestClientInputFramingHostRingAndTickCutoffR273(t *testing.T) {
 	inputHostModeR273(t, true)
 	c := inputClientFixtureR273(t)
 	ctrl := c.ctrl
-	ctrl.indB, ctrl.indA = 125, 3
-	var selected []noxCtrlEvent
+	ctrl.pendingReadIndex, ctrl.pendingWriteIndex = 125, 3
+	var selected []queuedControlEvent
 	for i, slot := range []int{125, 126, 127, 0, 1, 2} {
 		event := inputRepeatEventsR273(1, []player.CtrlCode{1, 29, 6}[i%3])[0]
 		event.Data = 0x12345600 + uint32(i)
-		event.tick = 0
+		event.inputTick = 0
 		event.Active = i != 1
-		ctrl.bufA[slot] = event
+		ctrl.pendingControls[slot] = event
 		selected = append(selected, event)
 	}
 	before := *ctrl
-	before.netBuf = nil
-	before.indB = before.indA
-	ctrl.writeToNetBuffer()
+	before.preparedInputPackets = nil
+	before.pendingReadIndex = before.pendingWriteIndex
+	ctrl.preparePlayerInputPackets_42D510()
 	after := *ctrl
-	after.netBuf = nil
-	if !reflect.DeepEqual(before, after) || !bytes.Equal(ctrl.netBuf, inputReferenceFramesR273(selected)) || !c.clientSendInput(server.HostPlayerIndex) {
-		t.Fatal("host ring traversal, inactive filtering, or indB=indA changed")
+	after.preparedInputPackets = nil
+	if !reflect.DeepEqual(before, after) || !bytes.Equal(ctrl.preparedInputPackets, inputReferenceFramesR273(selected)) || !c.clientSendInput(server.HostPlayerIndex) {
+		t.Fatal("host ring traversal, inactive filtering, or pendingReadIndex=pendingWriteIndex changed")
 	}
 	if got := c.srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0); !bytes.Equal(got, inputReferenceFramesR273(selected)) {
 		t.Fatalf("wrapped host wire=%x", got)
@@ -237,43 +237,43 @@ func TestClientInputFramingHostRingAndTickCutoffR273(t *testing.T) {
 
 	// Use the real platform clock. The final tick value remains beyond its
 	// 50-tick cutoff; no clock replacement or wait is needed by this fixture.
-	ctrl.indB, ctrl.indA = 126, 2
-	ctrl.bufA[126] = inputRepeatEventsR273(1, 29)[0]
-	ctrl.bufA[126].tick = 0
-	ctrl.bufA[127] = inputRepeatEventsR273(1, 1)[0]
-	ctrl.bufA[127].tick = math.MaxUint32
-	ctrl.bufA[127].Active = false // Tick gate precedes the Active gate.
-	ctrl.bufA[0] = inputRepeatEventsR273(1, 6)[0]
-	ctrl.bufA[0].tick = 0
-	ctrl.bufA[1] = ctrl.bufA[0]
-	selected = []noxCtrlEvent{ctrl.bufA[126]}
+	ctrl.pendingReadIndex, ctrl.pendingWriteIndex = 126, 2
+	ctrl.pendingControls[126] = inputRepeatEventsR273(1, 29)[0]
+	ctrl.pendingControls[126].inputTick = 0
+	ctrl.pendingControls[127] = inputRepeatEventsR273(1, 1)[0]
+	ctrl.pendingControls[127].inputTick = math.MaxUint32
+	ctrl.pendingControls[127].Active = false // Tick gate precedes the Active gate.
+	ctrl.pendingControls[0] = inputRepeatEventsR273(1, 6)[0]
+	ctrl.pendingControls[0].inputTick = 0
+	ctrl.pendingControls[1] = ctrl.pendingControls[0]
+	selected = []queuedControlEvent{ctrl.pendingControls[126]}
 	before = *ctrl
-	before.netBuf = nil
-	before.indB = 127
-	ctrl.writeToNetBuffer()
+	before.preparedInputPackets = nil
+	before.pendingReadIndex = 127
+	ctrl.preparePlayerInputPackets_42D510()
 	after = *ctrl
-	after.netBuf = nil
-	if !reflect.DeepEqual(before, after) || !bytes.Equal(ctrl.netBuf, inputReferenceFramesR273(selected)) {
+	after.preparedInputPackets = nil
+	if !reflect.DeepEqual(before, after) || !bytes.Equal(ctrl.preparedInputPackets, inputReferenceFramesR273(selected)) {
 		t.Fatal("host future-event cutoff must retain the first unconsumed ring position")
 	}
-	ctrl.writeToNetBuffer()
-	if len(ctrl.netBuf) != 0 || !c.clientSendInput(server.HostPlayerIndex) || c.srv.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0).Count() != 0 {
+	ctrl.preparePlayerInputPackets_42D510()
+	if len(ctrl.preparedInputPackets) != 0 || !c.clientSendInput(server.HostPlayerIndex) || c.srv.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0).Count() != 0 {
 		t.Fatal("a retained future event must not emit a header or replay consumed events")
 	}
 
-	ctrl.indB, ctrl.indA = 5, 8
-	ctrl.bufA[5] = inputRepeatEventsR273(1, 29)[0]
-	ctrl.bufA[5].tick = math.MaxUint32
-	ctrl.bufA[6] = inputRepeatEventsR273(1, 6)[0]
-	ctrl.bufA[6].tick = 0
-	ctrl.bufA[7] = ctrl.bufA[6]
+	ctrl.pendingReadIndex, ctrl.pendingWriteIndex = 5, 8
+	ctrl.pendingControls[5] = inputRepeatEventsR273(1, 29)[0]
+	ctrl.pendingControls[5].inputTick = math.MaxUint32
+	ctrl.pendingControls[6] = inputRepeatEventsR273(1, 6)[0]
+	ctrl.pendingControls[6].inputTick = 0
+	ctrl.pendingControls[7] = ctrl.pendingControls[6]
 	before = *ctrl
-	before.netBuf = nil
-	before.indB = 5
-	ctrl.writeToNetBuffer()
+	before.preparedInputPackets = nil
+	before.pendingReadIndex = 5
+	ctrl.preparePlayerInputPackets_42D510()
 	after = *ctrl
-	after.netBuf = nil
-	if !reflect.DeepEqual(before, after) || len(ctrl.netBuf) != 0 ||
+	after.preparedInputPackets = nil
+	if !reflect.DeepEqual(before, after) || len(ctrl.preparedInputPackets) != 0 ||
 		!c.clientSendInput(server.HostPlayerIndex) || c.srv.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0).Count() != 0 {
 		t.Fatal("future FIRST host event must leave no header and keep its read cursor")
 	}
@@ -409,11 +409,11 @@ func TestClientInputFramingActualServerFIFOAndAdmissionR273(t *testing.T) {
 func TestClientInputFramingQueueCapacityAtomicR273(t *testing.T) {
 	inputHostModeR273(t, false)
 	c := inputClientFixtureR273(t)
-	*c.ctrl = CtrlEventHandler{indA: 1}
-	c.ctrl.bufA[0] = inputRepeatEventsR273(1, 6)[0]
-	c.ctrl.writeToNetBuffer()
-	prepared := bytes.Clone(c.ctrl.netBuf)
-	if !bytes.Equal(prepared, inputReferenceFramesR273(c.ctrl.bufA[:1])) {
+	*c.ctrl = CtrlEventHandler{pendingWriteIndex: 1}
+	c.ctrl.pendingControls[0] = inputRepeatEventsR273(1, 6)[0]
+	c.ctrl.preparePlayerInputPackets_42D510()
+	prepared := bytes.Clone(c.ctrl.preparedInputPackets)
+	if !bytes.Equal(prepared, inputReferenceFramesR273(c.ctrl.pendingControls[:1])) {
 		t.Fatal("capacity fixture did not use the actual producer")
 	}
 	for _, spec := range []struct {
@@ -439,8 +439,8 @@ func TestClientInputFramingQueueCapacityAtomicR273(t *testing.T) {
 		if got := c.clientSendInput(server.HostPlayerIndex); got != spec.accept {
 			t.Fatalf("nodes=%d bytes=%d accepted=%t, want %t", spec.nodes, spec.bytes, got, spec.accept)
 		}
-		if !reflect.DeepEqual(before, *c.ctrl) || !bytes.Equal(c.ctrl.netBuf, prepared) ||
-			cap(before.netBuf) != cap(c.ctrl.netBuf) || unsafe.SliceData(before.netBuf) != unsafe.SliceData(c.ctrl.netBuf) {
+		if !reflect.DeepEqual(before, *c.ctrl) || !bytes.Equal(c.ctrl.preparedInputPackets, prepared) ||
+			cap(before.preparedInputPackets) != cap(c.ctrl.preparedInputPackets) || unsafe.SliceData(before.preparedInputPackets) != unsafe.SliceData(c.ctrl.preparedInputPackets) {
 			t.Fatal("send success/failure changed the prepared producer state")
 		}
 		want := bytes.Clone(existing)
@@ -471,13 +471,13 @@ func TestClientInputFramingQueueCapacityAtomicR273(t *testing.T) {
 	}
 	before := *c.ctrl
 	if c.clientSendInput(server.HostPlayerIndex) || list.Count() != 0 || list.Size() != 0 || len(list.Get()) != 0 ||
-		!reflect.DeepEqual(before, *c.ctrl) || !bytes.Equal(c.ctrl.netBuf, prepared) ||
-		cap(before.netBuf) != cap(c.ctrl.netBuf) || unsafe.SliceData(before.netBuf) != unsafe.SliceData(c.ctrl.netBuf) {
+		!reflect.DeepEqual(before, *c.ctrl) || !bytes.Equal(c.ctrl.preparedInputPackets, prepared) ||
+		cap(before.preparedInputPackets) != cap(c.ctrl.preparedInputPackets) || unsafe.SliceData(before.preparedInputPackets) != unsafe.SliceData(c.ctrl.preparedInputPackets) {
 		t.Fatal("exhausted byte arena queued an orphan header or modified producer state")
 	}
 	c.srv.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	if !c.clientSendInput(server.HostPlayerIndex) || list.Count() != 1 || list.Size() != len(prepared) ||
-		!reflect.DeepEqual(before, *c.ctrl) || !bytes.Equal(c.ctrl.netBuf, prepared) {
+		!reflect.DeepEqual(before, *c.ctrl) || !bytes.Equal(c.ctrl.preparedInputPackets, prepared) {
 		t.Fatal("ResetByInd did not recover the arena for one complete input message")
 	}
 	if got := c.srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0); !bytes.Equal(got, prepared) {
@@ -492,15 +492,15 @@ func TestClientInputFramingCopiedOwnershipR273(t *testing.T) {
 	want := inputProduceAndQueueR273(t, c, events)
 	// Regenerate into the producer's reusable backing allocation. The queued
 	// message must retain the previous complete bytes, not borrow that slice.
-	for i := range c.ctrl.bufA {
-		c.ctrl.bufA[i].Data ^= 0xffffffff
+	for i := range c.ctrl.pendingControls {
+		c.ctrl.pendingControls[i].Data ^= 0xffffffff
 	}
-	c.ctrl.writeToNetBuffer()
-	if bytes.Equal(c.ctrl.netBuf, want) {
+	c.ctrl.preparePlayerInputPackets_42D510()
+	if bytes.Equal(c.ctrl.preparedInputPackets, want) {
 		t.Fatal("copy-ownership fixture did not actually change producer bytes")
 	}
 	if got := c.srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0); !bytes.Equal(got, want) {
-		t.Fatal("queued complete input borrowed the producer's reusable netBuf")
+		t.Fatal("queued complete input borrowed the producer's reusable preparedInputPackets")
 	}
 }
 
@@ -511,11 +511,11 @@ func TestClientInputFramingQueueFailureAtomicR273(t *testing.T) {
 	inputHostModeR273(t, false)
 	c := inputClientFixtureR273(t)
 	events := inputRepeatEventsR273(1, 6)
-	copy(c.ctrl.bufA[:], events)
-	c.ctrl.indA = len(events)
-	c.ctrl.writeToNetBuffer()
+	copy(c.ctrl.pendingControls[:], events)
+	c.ctrl.pendingWriteIndex = len(events)
+	c.ctrl.preparePlayerInputPackets_42D510()
 	wantMessage := inputReferenceFramesR273(events)
-	prepared := bytes.Clone(c.ctrl.netBuf)
+	prepared := bytes.Clone(c.ctrl.preparedInputPackets)
 	for _, spec := range []struct {
 		nodes, bytes int
 		accept       bool
@@ -545,8 +545,8 @@ func TestClientInputFramingQueueFailureAtomicR273(t *testing.T) {
 			wantCount++
 		}
 		if accepted != spec.accept || gotCount != wantCount || gotSize != len(want) || !bytes.Equal(got, want) ||
-			!reflect.DeepEqual(before, *c.ctrl) || !bytes.Equal(c.ctrl.netBuf, prepared) ||
-			cap(before.netBuf) != cap(c.ctrl.netBuf) || unsafe.SliceData(before.netBuf) != unsafe.SliceData(c.ctrl.netBuf) {
+			!reflect.DeepEqual(before, *c.ctrl) || !bytes.Equal(c.ctrl.preparedInputPackets, prepared) ||
+			cap(before.preparedInputPackets) != cap(c.ctrl.preparedInputPackets) || unsafe.SliceData(before.preparedInputPackets) != unsafe.SliceData(c.ctrl.preparedInputPackets) {
 			// Report the actual partial tail as evidence instead of failing
 			// solely on the sender's return before inspecting its queue.
 			queuedTail := got[min(len(existing), len(got)):]

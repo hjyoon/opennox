@@ -236,7 +236,7 @@ func (c *CtrlEventHandler) processControlBindings_42D220(inp *input.Handler) {
 		}
 	}
 	c.buildPlayerControls_42D6B0(inp.GetMousePos(), activeBindings)
-	c.writeToNetBuffer()
+	c.preparePlayerInputPackets_42D510()
 }
 
 func (c *CtrlEventHandler) handleRankKey(inp *input.Handler) {

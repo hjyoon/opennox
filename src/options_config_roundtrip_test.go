@@ -205,7 +205,7 @@ func TestOptionsConfigChild(t *testing.T) {
 			t.Fatalf("cannot parse the two stock default.cfg sections: %v", err)
 		}
 		write("default.cfg", string(data))
-		if nox_client_parseConfigHotkeysLine("F9", "Jump") != 1 {
+		if parseConfigHotkeyBinding("F9", "Jump") != 1 {
 			t.Fatal("cannot seed a pending binding")
 		}
 		legacyGamma = 91

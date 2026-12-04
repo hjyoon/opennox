@@ -650,7 +650,7 @@ func sub_432E50(val string, ind int) error {
 
 func nox_common_skipcfgfile_4331E0(sect cfg.Section, skip bool) error {
 	for _, kv := range sect {
-		if nox_client_parseConfigHotkeysLine(kv.Key, kv.Value) == 0 {
+		if parseConfigHotkeyBinding(kv.Key, kv.Value) == 0 {
 			return fmt.Errorf("cannot parse binding %s: %q", kv.Key, kv.Value)
 		}
 	}

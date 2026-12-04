@@ -15,13 +15,16 @@ import (
 
 var clientGestureDrawC unsafe.Pointer
 
+// PhonemeFlashFramesOffset_6E0128 locates the eight frames written by GAME.EXE 00476E00.
+const PhonemeFlashFramesOffset_6E0128 = 1096596
+
 var (
 	clientGestureImages   [8]*noxrender.Image
 	clientGestureProgress *server.PhonemeLeaf
 )
 
 func clientGestureFrame(index int) *uint32 {
-	return memmap.PtrUint32(0x5D4594, 1096596+4*uintptr(index))
+	return memmap.PtrUint32(0x5D4594, PhonemeFlashFramesOffset_6E0128+4*uintptr(index))
 }
 
 func setClientGestureFrame(gesture int32) int32 {

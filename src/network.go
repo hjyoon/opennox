@@ -160,11 +160,11 @@ func nox_xxx_netClientSend2_4E53C0(
 }
 
 func (c *Client) clientSendInput(pli ntype.PlayerInd) bool {
-	nbuf := c.ctrl.netBuf
-	if len(nbuf) == 0 {
+	packets := c.ctrl.preparedInputPackets
+	if len(packets) == 0 {
 		return true
 	}
-	return c.srv.NetList.AddToMsgListCli(pli, netlist.Kind0, nbuf)
+	return c.srv.NetList.AddToMsgListCli(pli, netlist.Kind0, packets)
 }
 
 func (c *Client) clientSendInputMouse(pli ntype.PlayerInd, mp image.Point) bool {

@@ -28,9 +28,8 @@ import (
 )
 
 //export nox_xxx_playerResetControlBuffer_51AC30
-func nox_xxx_playerResetControlBuffer_51AC30(pi_cgo int32) {
-	pi := int(pi_cgo)
-	GetServer().S().Players.Control.Player(pi).Reset()
+func nox_xxx_playerResetControlBuffer_51AC30(playerIndex int32) {
+	GetServer().S().Players.Control.Player(int(playerIndex)).Reset()
 }
 
 //export sub_42E8E0
@@ -47,8 +46,8 @@ func sub_42CD90() {
 }
 
 //export nox_client_parseConfigHotkeysLine_42CF50
-func nox_client_parseConfigHotkeysLine_42CF50(a1 *C.char) int32 {
-	return int32(Nox_client_parseConfigHotkeysLine_42CF50(GoString(a1)))
+func nox_client_parseConfigHotkeysLine_42CF50(configText *C.char) int32 {
+	return int32(Nox_client_parseConfigHotkeysLine_42CF50(GoString(configText)))
 }
 
 //export nox_xxx_guiCursor_477600

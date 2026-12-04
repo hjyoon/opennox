@@ -25,7 +25,7 @@ func init() {
 	legacy.UpdateTeamFlagStatus_4E82C0 = updateTeamFlagStatus_4E82C0
 	legacy.GameBallStatusPointer_4E8310 = func() unsafe.Pointer { return unsafe.Pointer(gameBallStatusPointer_4E8310()) }
 	legacy.TeamFlagStatusPointer_4E8320 = func(teamID uint8) unsafe.Pointer { return unsafe.Pointer(teamFlagStatusPointer_4E8320(teamID)) }
-	legacy.Nox_client_parseConfigHotkeysLine_42CF50 = nox_client_parseConfigHotkeysLine_42CF50
+	legacy.Nox_client_parseConfigHotkeysLine_42CF50 = parseConfigHotkeysLine_42CF50
 	legacy.Nox_client_getIntroScreenDuration_44E3B0 = nox_client_getIntroScreenDuration_44E3B0
 	legacy.Nox_client_getBriefDuration = nox_client_getBriefDuration
 	legacy.Nox_game_exit_xxx2 = nox_game_exit_xxx2

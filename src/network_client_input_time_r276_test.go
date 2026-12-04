@@ -84,7 +84,7 @@ func inputClockCompensationR276(raw uint32) {
 // The owner still reads the real platform seam, applies configured compensation,
 // emits orientation through 42E670, and runs its unchanged history/local tails.
 // Reading fields through uint64 keeps this draft compilable against uint32 too.
-func inputClockOwnerR276(t *testing.T, c *Client, clock *inputClockR276, now, want uint64) noxCtrlEvent {
+func inputClockOwnerR276(t *testing.T, c *Client, clock *inputClockR276, now, want uint64) queuedControlEvent {
 	t.Helper()
 	*c.ctrl = CtrlEventHandler{}
 	clock.now = now
@@ -95,35 +95,35 @@ func inputClockOwnerR276(t *testing.T, c *Client, clock *inputClockR276, now, wa
 	}
 	wantHistory := 0
 	if !noxflags.HasGame(noxflags.GameHost) {
-		wantHistory = 1 // Non-host _C copies this orientation into its history.
+		wantHistory = 1 // The remote client keeps the current orientation in its history.
 	}
-	if c.ctrl.indA != 1 || c.ctrl.indB != 0 || c.ctrl.indC != wantHistory || c.ctrl.indD != 0 || len(c.ctrl.netBuf) != 0 {
-		t.Fatalf("orientation owner cursor/tail state: read=%d write=%d history=%d/%d net=%x", c.ctrl.indB, c.ctrl.indA, c.ctrl.indC, c.ctrl.indD, c.ctrl.netBuf)
+	if c.ctrl.pendingWriteIndex != 1 || c.ctrl.pendingReadIndex != 0 || c.ctrl.recentControlCount != wantHistory || c.ctrl.historyReadIndex != 0 || len(c.ctrl.preparedInputPackets) != 0 {
+		t.Fatalf("orientation owner cursor/tail state: read=%d write=%d history=%d/%d net=%x", c.ctrl.pendingReadIndex, c.ctrl.pendingWriteIndex, c.ctrl.recentControlCount, c.ctrl.historyReadIndex, c.ctrl.preparedInputPackets)
 	}
-	event := c.ctrl.bufA[0]
+	event := c.ctrl.pendingControls[0]
 	if event.PlayerCtrl != (server.PlayerCtrl{Code: player.CCOrientation, Data: 0, Active: true}) {
 		t.Fatalf("actual owner orientation=%+v, want code=1 data=0 active=true", event.PlayerCtrl)
 	}
-	if uint64(c.ctrl.ticks) != want || uint64(event.tick) != want {
+	if uint64(c.ctrl.frameInputTick) != want || uint64(event.inputTick) != want {
 		t.Fatalf("actual owner timestamp now=%#x compensation=%#x: handler=%#x event=%#x, want=%#x", now,
-			binary.LittleEndian.Uint32(getServerSettings().LatencyCompensationDelay[:]), uint64(c.ctrl.ticks), uint64(event.tick), want)
+			binary.LittleEndian.Uint32(getServerSettings().LatencyCompensationDelay[:]), uint64(c.ctrl.frameInputTick), uint64(event.inputTick), want)
 	}
 	return event
 }
 
-func inputClockPrepareR276(t *testing.T, c *Client, clock *inputClockR276, now uint64, wantCursor int, events []noxCtrlEvent) {
+func inputClockPrepareR276(t *testing.T, c *Client, clock *inputClockR276, now uint64, wantCursor int, events []queuedControlEvent) {
 	t.Helper()
 	clock.now = now
 	before, reads := *c.ctrl, clock.reads
-	c.ctrl.writeToNetBuffer()
+	c.ctrl.preparePlayerInputPackets_42D510()
 	gotState, wantState := *c.ctrl, before
-	wantState.indB = wantCursor
-	gotState.netBuf, wantState.netBuf = nil, nil
+	wantState.pendingReadIndex = wantCursor
+	gotState.preparedInputPackets, wantState.preparedInputPackets = nil, nil
 	if !reflect.DeepEqual(gotState, wantState) {
-		t.Fatalf("clock=%#x serializer read cursor=%d -> %d, want=%d, or unrelated state changed", now, before.indB, c.ctrl.indB, wantCursor)
+		t.Fatalf("clock=%#x serializer read cursor=%d -> %d, want=%d, or unrelated state changed", now, before.pendingReadIndex, c.ctrl.pendingReadIndex, wantCursor)
 	}
-	if want := inputReferenceFramesR273(events); !bytes.Equal(c.ctrl.netBuf, want) {
-		t.Fatalf("clock=%#x serializer wire=%x, want=%x", now, c.ctrl.netBuf, want)
+	if want := inputReferenceFramesR273(events); !bytes.Equal(c.ctrl.preparedInputPackets, want) {
+		t.Fatalf("clock=%#x serializer wire=%x, want=%x", now, c.ctrl.preparedInputPackets, want)
 	}
 	if clock.reads != reads+1 {
 		t.Fatalf("serializer clock reads=%d, want 1", clock.reads-reads)
@@ -213,15 +213,15 @@ func TestClientInputClockDeadlineCarryR276(t *testing.T) {
 		for _, active := range []bool{false, true} {
 			// These untyped timestamps fit both the exact uint32 baseline and the
 			// intended uint64 fields; no reflection or alternate implementation.
-			*c.ctrl = CtrlEventHandler{indB: start, indA: (start + 2) % ctrlEventCap}
-			events := []noxCtrlEvent{
-				{tick: 0xffffffe6, PlayerCtrl: server.PlayerCtrl{Code: player.CCMoveForward, Data: 0x71, Active: active}},
-				{tick: math.MaxUint32, PlayerCtrl: server.PlayerCtrl{Code: player.CCAction, Data: 0x72, Active: true}},
+			*c.ctrl = CtrlEventHandler{pendingReadIndex: start, pendingWriteIndex: (start + 2) % ctrlEventCap}
+			events := []queuedControlEvent{
+				{inputTick: 0xffffffe6, PlayerCtrl: server.PlayerCtrl{Code: player.CCMoveForward, Data: 0x71, Active: active}},
+				{inputTick: math.MaxUint32, PlayerCtrl: server.PlayerCtrl{Code: player.CCAction, Data: 0x72, Active: true}},
 			}
 			for i, event := range events {
-				c.ctrl.bufA[(start+i)%ctrlEventCap] = event
+				c.ctrl.pendingControls[(start+i)%ctrlEventCap] = event
 			}
-			inputClockPrepareR276(t, c, clock, 0xffffffe6, c.ctrl.indA, events)
+			inputClockPrepareR276(t, c, clock, 0xffffffe6, c.ctrl.pendingWriteIndex, events)
 		}
 	}
 }
@@ -229,15 +229,15 @@ func TestClientInputClockDeadlineCarryR276(t *testing.T) {
 func TestClientInputClockAncientLowWordR276(t *testing.T) {
 	c, clock := inputClockFixtureR276(t, true, false)
 	for _, start := range []int{0, 127} {
-		*c.ctrl = CtrlEventHandler{indB: start, indA: (start + 2) % ctrlEventCap}
-		events := []noxCtrlEvent{
-			{tick: 1000, PlayerCtrl: server.PlayerCtrl{Code: player.CCMoveForward, Data: 0x81, Active: true}},
-			{tick: 1001, PlayerCtrl: server.PlayerCtrl{Code: player.CCAction, Data: 0x82, Active: true}},
+		*c.ctrl = CtrlEventHandler{pendingReadIndex: start, pendingWriteIndex: (start + 2) % ctrlEventCap}
+		events := []queuedControlEvent{
+			{inputTick: 1000, PlayerCtrl: server.PlayerCtrl{Code: player.CCMoveForward, Data: 0x81, Active: true}},
+			{inputTick: 1001, PlayerCtrl: server.PlayerCtrl{Code: player.CCAction, Data: 0x82, Active: true}},
 		}
 		for i, event := range events {
-			c.ctrl.bufA[(start+i)%ctrlEventCap] = event
+			c.ctrl.pendingControls[(start+i)%ctrlEventCap] = event
 		}
-		inputClockPrepareR276(t, c, clock, 1<<32+100, c.ctrl.indA, events)
+		inputClockPrepareR276(t, c, clock, 1<<32+100, c.ctrl.pendingWriteIndex, events)
 	}
 }
 
@@ -247,8 +247,8 @@ func TestClientInputClockActualOwnerCrossRolloverR276(t *testing.T) {
 	// Only the later consumer observes the higher word, so its RED is not merely
 	// a type/width assertion and does not need a high-valued event initializer.
 	event := inputClockOwnerR276(t, c, clock, 1<<32-100, 1<<32-100)
-	inputClockPrepareR276(t, c, clock, 1<<32+10, c.ctrl.indA, []noxCtrlEvent{event})
-	inputClockPrepareR276(t, c, clock, 1<<32+10, c.ctrl.indA, nil)
+	inputClockPrepareR276(t, c, clock, 1<<32+10, c.ctrl.pendingWriteIndex, []queuedControlEvent{event})
+	inputClockPrepareR276(t, c, clock, 1<<32+10, c.ctrl.pendingWriteIndex, nil)
 }
 
 func TestClientInputClockActualOwnerFutureGateR276(t *testing.T) {
@@ -274,19 +274,19 @@ func TestClientInputClockActualOwnerFutureGateR276(t *testing.T) {
 			// Preserve the actual owner's timestamp; only deactivate the local
 			// head when requested. The timestamp gate precedes this Active gate.
 			head.Active = spec.activeHead
-			c.ctrl.bufA[0].Active = spec.activeHead
-			events := []noxCtrlEvent{head}
+			c.ctrl.pendingControls[0].Active = spec.activeHead
+			events := []queuedControlEvent{head}
 			if spec.olderTail {
 				// A later-enqueued but older active record cannot bypass a future
 				// head. Both records use wire-only orientation, with no UI action.
-				tail := noxCtrlEvent{tick: 1000, PlayerCtrl: server.PlayerCtrl{
+				tail := queuedControlEvent{inputTick: 1000, PlayerCtrl: server.PlayerCtrl{
 					Code: player.CCOrientation, Data: 0xa7, Active: true,
 				}}
-				c.ctrl.bufA[1] = tail
-				c.ctrl.indA = 2
+				c.ctrl.pendingControls[1] = tail
+				c.ctrl.pendingWriteIndex = 2
 				events = append(events, tail)
 			}
-			end := c.ctrl.indA
+			end := c.ctrl.pendingWriteIndex
 			if spec.raw == 51 {
 				inputClockPrepareR276(t, c, clock, now, 0, nil)
 				inputClockPrepareR276(t, c, clock, now, 0, nil)

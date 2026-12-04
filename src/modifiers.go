@@ -16,41 +16,41 @@ import (
 var modifierColorsOnce sync.Once
 
 func initCharacterClothingColors_4A5E90() {
-	modifierColorsOnce.Do(sub_4A62B0)
-	for it := noxServer.Modif.ArmorDefinitions_611C6C; it != nil; it = it.Next {
-		switch it.Name() {
+	modifierColorsOnce.Do(copyCharacterClothingPalette_4A62B0)
+	for definition := noxServer.Modif.ArmorDefinitions_611C6C; definition != nil; definition = definition.Next {
+		switch definition.Name() {
 		case "StreetPants":
-			legacy.Set_dword_5d4594_1308156(it.C())
+			legacy.SetStreetPantsModifier_713B90(definition.C())
 		case "StreetShirt":
-			legacy.Set_dword_5d4594_1308160(it.C())
+			legacy.SetStreetShirtModifier_713B94(definition.C())
 		case "StreetSneakers":
-			legacy.Set_dword_5d4594_1308164(it.C())
+			legacy.SetStreetSneakersModifier_713B98(definition.C())
 		}
 	}
 }
 
-func sub_4A62B0() {
-	s := noxServer
-	arr := memmap.PtrT[[3][32]types.RGB](0x5D4594, 1307796)
-	copy(arr[:], s.Modif.Colors[:])
+func copyCharacterClothingPalette_4A62B0() {
+	srv := noxServer
+	palette := memmap.PtrT[[3][32]types.RGB](0x5D4594, legacy.CharacterClothingPaletteOffset_713A28)
+	copy(palette[:], srv.Modif.Colors[:])
 }
 
-func nox_xxx_fireRingEffect_4E05B0(a1 unsafe.Pointer, a2p, src, a4p *server.Object) {
-	if src != nil {
-		sa, free := alloc.New(server.SpellAcceptArg{})
+func applyFireRingModifier_4E05B0(effect unsafe.Pointer, _, owner, _ *server.Object) {
+	if owner != nil {
+		castArgs, free := alloc.New(server.SpellAcceptArg{})
 		defer free()
-		sa.Obj = nil
-		sa.Pos = src.PosVec
-		legacy.CastCleansingFlame_52D5C0(spell.SPELL_CLEANSING_FLAME, src, src, src, sa, int((*server.ModifierEff)(a1).Attack.IntArg))
+		castArgs.Obj = nil
+		castArgs.Pos = owner.PosVec
+		legacy.CastCleansingFlame_52D5C0(spell.SPELL_CLEANSING_FLAME, owner, owner, owner, castArgs, int((*server.ModifierEff)(effect).Attack.IntArg))
 	}
 }
 
-func nox_xxx_blueFREffect_4E05F0(a1 unsafe.Pointer, a2p, src, a4p *server.Object) {
-	if src != nil {
-		sa, free := alloc.New(server.SpellAcceptArg{})
+func applyBlueFireRingModifier_4E05F0(effect unsafe.Pointer, _, owner, _ *server.Object) {
+	if owner != nil {
+		castArgs, free := alloc.New(server.SpellAcceptArg{})
 		defer free()
-		sa.Obj = nil
-		sa.Pos = src.PosVec
-		legacy.CastCleansingFlame_52D5C0(spell.SPELL_CLEANSING_MANA_FLAME, src, src, src, sa, int((*server.ModifierEff)(a1).Attack.IntArg))
+		castArgs.Obj = nil
+		castArgs.Pos = owner.PosVec
+		legacy.CastCleansingFlame_52D5C0(spell.SPELL_CLEANSING_MANA_FLAME, owner, owner, owner, castArgs, int((*server.ModifierEff)(effect).Attack.IntArg))
 	}
 }

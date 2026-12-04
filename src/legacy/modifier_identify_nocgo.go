@@ -23,7 +23,7 @@ func init() {
 		})
 	server.RegisterNativeModifAttackEffect("FireEffect", inventoryIdentifyAttackIDs[1], server.ModEffectParseFloat,
 		func(effect *server.ModifierEff, item, owner, target *server.Object, _ unsafe.Pointer) {
-			GetServer().S().Nox_xxx_fireEffect_4E0550(effect.C(), item, owner, target)
+			GetServer().S().ApplyFireModifier_4E0550(effect.C(), item, owner, target)
 		})
 	server.RegisterNativeModifDamageEffect("DamageMultiplierEffect", inventoryIdentifyAttackIDs[2], server.ModEffectParseFloat,
 		func(effect *server.ModifierEff, context unsafe.Pointer) {

@@ -148,7 +148,7 @@ func TestGame3PaletteNativePointerAndMixedReturn(t *testing.T) {
 	left.SetID(711)
 	right := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 8, 8, nil)
 	right.SetID(731)
-	palette := memmap.Slice(0x5D4594, 1307796)[:288]
+	palette := memmap.Slice(0x5D4594, CharacterClothingPaletteOffset_713A28)[:288]
 	saved := append([]byte(nil), palette...)
 	defer copy(palette, saved)
 	for i := range palette {

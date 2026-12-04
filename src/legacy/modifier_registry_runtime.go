@@ -24,11 +24,11 @@ func registerStockModifierEffects(ids stockModifierAddresses) {
 		})
 	server.RegisterNativeModifAttackEffect("FireRingEffect", ids.fireRing, server.ModEffectParseInt,
 		func(effect *server.ModifierEff, item, owner, target *server.Object, _ unsafe.Pointer) {
-			Nox_xxx_fireRingEffect_4E05B0(effect.C(), item, owner, target)
+			ApplyFireRingModifier_4E05B0(effect.C(), item, owner, target)
 		})
 	server.RegisterNativeModifAttackEffect("BlueFireRingEffect", ids.blueFireRing, server.ModEffectParseInt,
 		func(effect *server.ModifierEff, item, owner, target *server.Object, _ unsafe.Pointer) {
-			Nox_xxx_blueFREffect_4E05F0(effect.C(), item, owner, target)
+			ApplyBlueFireRingModifier_4E05F0(effect.C(), item, owner, target)
 		})
 	server.RegisterNativeModifDamageEffect("FrostEffect", ids.frost, server.ModEffectParseInt, func(*server.ModifierEff, unsafe.Pointer) {})
 	noopUpdate := func(*server.ModifierEff, *server.Object) {}

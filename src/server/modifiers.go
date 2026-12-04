@@ -740,14 +740,15 @@ func ModEffectParseFloat(_ *ModifierEff, p ModParseTarg, s string) bool {
 	return true
 }
 
-func (s *Server) Nox_xxx_fireEffect_4E0550(a1 unsafe.Pointer, a2, src, targ *Object) {
-	v5 := (*ModifierEff)(a1).AttackPreHit.FloatArg
-	if targ != nil {
+func (s *Server) ApplyFireModifier_4E0550(effect unsafe.Pointer, weapon, owner, target *Object) {
+	// GAME.EXE 004E0559 reads the fire coefficient from PE32 offset +0x38.
+	coefficient := (*ModifierEff)(effect).AttackPreHit.FloatArg
+	if target != nil {
 		// Both original __ftol calls truncate to signed qword and expose its
 		// low dword. Native int conversions differ for out-of-range values.
-		targ.CallDamage(src, a2, int(x87TruncSignedQwordLow566DCC(float64(v5))), object.DamageExplosion)
-		s.SendSparkExplosionFX_5231B0(targ.PosVec, byte(x87TruncSignedQwordLow566DCC(float64(v5)*10.0)))
-		s.Audio.EventObj(sound.SoundWeaponEffectFire, targ, 0, 0)
+		target.CallDamage(owner, weapon, int(x87TruncSignedQwordLow566DCC(float64(coefficient))), object.DamageExplosion)
+		s.SendSparkExplosionFX_5231B0(target.PosVec, byte(x87TruncSignedQwordLow566DCC(float64(coefficient)*10.0)))
+		s.Audio.EventObj(sound.SoundWeaponEffectFire, target, 0, 0)
 	}
 }
 

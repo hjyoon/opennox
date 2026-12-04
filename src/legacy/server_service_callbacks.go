@@ -51,8 +51,8 @@ var (
 	ReadMapSection_426EA0                                 func(region unsafe.Pointer, sectionName string) (bool, error)
 	WriteMapSections_426E20                               func(region unsafe.Pointer) int
 	InitCharacterClothingColors_4A5E90                    func()
-	Nox_xxx_fireRingEffect_4E05B0                         func(effect unsafe.Pointer, item, owner, target *server.Object)
-	Nox_xxx_blueFREffect_4E05F0                           func(effect unsafe.Pointer, item, owner, target *server.Object)
+	ApplyFireRingModifier_4E05B0                          func(effect unsafe.Pointer, weapon, owner, target *server.Object)
+	ApplyBlueFireRingModifier_4E05F0                      func(effect unsafe.Pointer, weapon, owner, target *server.Object)
 	NetworkLogPrint                                       func(str string)
 	ClientSetServerHost                                   func(addr string)
 	Nox_client_joinGame_438A90                            func() int

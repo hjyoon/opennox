@@ -20,6 +20,9 @@ import (
 
 const colorSelectionStringsFile = `C:\NoxPost\src\client\shell\SelColor.c`
 
+// GAME.EXE 004A62B0 publishes the three clothing color tables here.
+const CharacterClothingPaletteOffset_713A28 = 0x713A28 - 0x5D4594
+
 type colorSelectionIdentities struct {
 	event, paletteEvent, swatchDraw, modelDraw, startOut, doneOut unsafe.Pointer
 }
@@ -34,14 +37,23 @@ var (
 	colorSelectPaletteButton   uint32
 	colorSelectAnimation       *gui.Anim
 
-	streetPantsModifier    *server.Modifier
-	streetShirtModifier    *server.Modifier
-	streetSneakersModifier *server.Modifier
+	// GAME.EXE 004A5E90 caches the three named armor definitions for the preview.
+	streetPantsModifier_713B90    *server.Modifier
+	streetShirtModifier_713B94    *server.Modifier
+	streetSneakersModifier_713B98 *server.Modifier
 )
 
-func Set_dword_5d4594_1308156(v unsafe.Pointer) { streetPantsModifier = (*server.Modifier)(v) }
-func Set_dword_5d4594_1308160(v unsafe.Pointer) { streetShirtModifier = (*server.Modifier)(v) }
-func Set_dword_5d4594_1308164(v unsafe.Pointer) { streetSneakersModifier = (*server.Modifier)(v) }
+func SetStreetPantsModifier_713B90(modifier unsafe.Pointer) {
+	streetPantsModifier_713B90 = (*server.Modifier)(modifier)
+}
+
+func SetStreetShirtModifier_713B94(modifier unsafe.Pointer) {
+	streetShirtModifier_713B94 = (*server.Modifier)(modifier)
+}
+
+func SetStreetSneakersModifier_713B98(modifier unsafe.Pointer) {
+	streetSneakersModifier_713B98 = (*server.Modifier)(modifier)
+}
 
 func colorSelectionPacked(window *gui.Window) uint32 {
 	if window == nil {
@@ -60,7 +72,7 @@ func setColorSelectionPacked(window *gui.Window, value uint32) {
 func colorSelectionRGB(window *gui.Window) [3]byte {
 	value := colorSelectionPacked(window)
 	index := (value >> 16) + 32*uint32(uint16(value))
-	data := memmap.Slice(0x5D4594, 1307796+3*uintptr(index))
+	data := memmap.Slice(0x5D4594, CharacterClothingPaletteOffset_713A28+3*uintptr(index))
 	return [3]byte{data[0], data[1], data[2]}
 }
 
@@ -472,7 +484,7 @@ func drawColorSelectionModel(win *gui.Window, _ *gui.WindowData) int {
 		index  uintptr
 		mod    *server.Modifier
 		swatch int
-	}{{0, streetSneakersModifier, 8}, {2, streetPantsModifier, 5}, {10, streetShirtModifier, 6}} {
+	}{{0, streetSneakersModifier_713B98, 8}, {2, streetPantsModifier_713B90, 5}, {10, streetShirtModifier_713B94, 6}} {
 		var material, accent int32
 		for i := 1; i < 8; i++ {
 			var red, green, blue int32

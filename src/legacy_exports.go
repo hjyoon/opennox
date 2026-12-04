@@ -227,8 +227,8 @@ func init() {
 	legacy.BuildMapObjectTypeTOC_42BFE0 = buildMapObjectTypeTOC_42BFE0
 	legacy.ObjectTypeNeedsServerInstance_4E3AD0 = objectTypeNeedsServerInstance_4E3AD0
 	legacy.InitCharacterClothingColors_4A5E90 = initCharacterClothingColors_4A5E90
-	legacy.Nox_xxx_fireRingEffect_4E05B0 = nox_xxx_fireRingEffect_4E05B0
-	legacy.Nox_xxx_blueFREffect_4E05F0 = nox_xxx_blueFREffect_4E05F0
+	legacy.ApplyFireRingModifier_4E05B0 = applyFireRingModifier_4E05B0
+	legacy.ApplyBlueFireRingModifier_4E05F0 = applyBlueFireRingModifier_4E05F0
 	legacy.ObjectTypeHasIcon_4E3B80 = objectTypeHasIcon_4E3B80
 	legacy.Nox_savegame_rm = deleteSaveDir
 	legacy.Nox_client_countPlayerFiles04_4DC7D0 = nox_client_countPlayerFiles04_4DC7D0

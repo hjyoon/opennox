@@ -144,7 +144,7 @@ func TestModifierFireEffectQwordOriginal4E0550(t *testing.T) {
 			if row.Input.NilTarget {
 				argument = nil
 			}
-			s.Nox_xxx_fireEffect_4E0550(unsafe.Pointer(effect), weapon, source, argument)
+			s.ApplyFireModifier_4E0550(unsafe.Pointer(effect), weapon, source, argument)
 			if !reflect.DeepEqual(got, row.Events) {
 				t.Errorf("native observations = %+v, original = %+v", got, row.Events)
 			}

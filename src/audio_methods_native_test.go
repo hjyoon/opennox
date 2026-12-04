@@ -78,7 +78,7 @@ func TestAudioDefaultMethodsNativeCABI(t *testing.T) {
 				expectedFormat = unsafe.Pointer(b.Format)
 			}
 			legacy.AudioMethodsFixtureSelect(voice, b)
-			voice.Repeat = -1
+			voice.RepeatsRemaining = -1
 			if result := legacy.AudioMethodsFixturePlay(voice); result != 0 || voice.Flags&1 == 0 || s.Format != expectedFormat || s.EndNotified != 0 {
 				t.Fatalf("default play callback native format/state: result%d format%p want%p flags%x finished%d", result, s.Format, expectedFormat, voice.Flags, s.EndNotified)
 			}
@@ -96,7 +96,7 @@ func TestAudioDefaultMethodsNativeCABI(t *testing.T) {
 			if legacy.AudioMethodsFixturePause(voice) != 0 {
 				t.Fatal("default C pause callback") // AIL pause stops input consumption; queued OpenAL buffers may still report playing.
 			}
-			if legacy.AudioMethodsFixtureStop(voice) != 0 || s.EndNotified != 1 || voice.Flags&5 != 0 || voice.Buffer != nil || voice.Repeat != 0 {
+			if legacy.AudioMethodsFixtureStop(voice) != 0 || s.EndNotified != 1 || voice.Flags&5 != 0 || voice.Buffer != nil || voice.RepeatsRemaining != 0 {
 				t.Fatal("default stop→EOS native callback state")
 			}
 			if legacy.AudioMethodsFixtureStop(voice) != 0 || s.EndNotified != 1 {

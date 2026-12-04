@@ -293,10 +293,10 @@ func refreshAudioContext_4873C0(contextPtr unsafe.Pointer) int32 {
 	for node := ctx.Voices.first(); node != nil; {
 		next := node.next()
 		voice := (*AudioVoiceNative)(unsafe.Pointer(node))
-		if voice.Flags&1 != 0 && voice.Buffer != nil {
+		if voice.Flags&audioVoicePlaying != 0 && voice.Buffer != nil {
 			voice.Group.Update()
-			if updated || voice.Group.IsUpdated() || voice.Master != nil && voice.Master.IsUpdated() || voice.OwnerGroup != nil && voice.OwnerGroup.IsUpdated() {
-				sub_4BD840Native(unsafe.Pointer(voice))
+			if updated || voice.Group.IsUpdated() || voice.Master != nil && voice.Master.IsUpdated() || voice.OwnerMixTimers != nil && voice.OwnerMixTimers.IsUpdated() {
+				mixAudioVoiceTimers_4BD840(unsafe.Pointer(voice))
 				audioNativeVoid(voice.Methods.Refresh, unsafe.Pointer(voice))
 			}
 		}
@@ -358,7 +358,7 @@ func createAudioContextVoice_487750(contextPtr unsafe.Pointer) unsafe.Pointer {
 	if ctx.Count >= ctx.Limit {
 		return nil
 	}
-	voice := sub_4BD720Native(contextPtr)
+	voice := allocateAudioVoice_4BD720(contextPtr)
 	if voice != nil {
 		linkAudioVoice_486E30(contextPtr, voice)
 	}
@@ -402,10 +402,10 @@ func selectAudioVoice_487810(context unsafe.Pointer, kind int32) unsafe.Pointer 
 		if voice.Kind != int32(kind) {
 			continue
 		}
-		if voice.Flags&0x15 == 0 {
+		if voice.Flags&audioVoiceOccupiedMask == 0 {
 			return unsafe.Pointer(voice)
 		}
-		if voice.Flags&1 != 0 {
+		if voice.Flags&audioVoicePlaying != 0 {
 			gain := voice.Mixed.Timers[0].Current
 			if voice.Priority < activePriority || voice.Priority == activePriority && gain < selectedGain && selectedGain-gain >= 0x666 {
 				active, activePriority, selectedGain = voice, voice.Priority, gain
@@ -425,7 +425,7 @@ func destroyAudioVoicesByKind_487910(context unsafe.Pointer, kind int32) int32 {
 		next := node.next()
 		voice := (*AudioVoiceNative)(unsafe.Pointer(node))
 		if kind == -1 || voice.Kind == int32(kind) {
-			sub_4BDA60Native(unsafe.Pointer(voice))
+			destroyAudioVoice_4BDA60(unsafe.Pointer(voice))
 		}
 		node = next
 	}
@@ -437,7 +437,7 @@ func stopAudioVoicesByKind_487970(context unsafe.Pointer, kind int32) unsafe.Poi
 		next := node.next()
 		voice := (*AudioVoiceNative)(unsafe.Pointer(node))
 		if kind == -1 || voice.Kind == int32(kind) {
-			sub_4BDA80Native(unsafe.Pointer(voice))
+			stopAudioVoice_4BDA80(unsafe.Pointer(voice))
 		}
 		node = next
 	}

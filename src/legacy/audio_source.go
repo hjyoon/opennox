@@ -7,25 +7,32 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+const (
+	audioVoicePlaying      = 1    // 004BDB86 marks a started voice.
+	audioVoiceActiveMask   = 5    // 004BDA85 accepts playing and paused voices.
+	audioVoiceReserved     = 0x10 // 004525F6 reserves a voice for an effect.
+	audioVoiceOccupiedMask = 0x15 // 00487810 looks for a voice with all three bits clear.
+)
+
 // Synchronous fixtures can supply their own allocation and release services.
 var audioNativeAllocationService func(uintptr) unsafe.Pointer
 var audioNativeReleaseService func(unsafe.Pointer)
 
-func audioNativeAlloc(n uintptr) unsafe.Pointer {
+func audioNativeAlloc(size uintptr) unsafe.Pointer {
 	if audioNativeAllocationService != nil {
-		return audioNativeAllocationService(n)
+		return audioNativeAllocationService(size)
 	}
-	ptr, _ := alloc.Calloc(1, max(n, 1))
+	ptr, _ := alloc.Calloc(1, max(size, 1))
 	return ptr
 }
-func audioNativeFree(p unsafe.Pointer) {
-	if p == nil {
+func audioNativeFree(address unsafe.Pointer) {
+	if address == nil {
 		return
 	}
 	if audioNativeReleaseService != nil {
-		audioNativeReleaseService(p)
+		audioNativeReleaseService(address)
 	} else {
-		alloc.FreeWithCRT(p)
+		alloc.FreeWithCRT(address)
 	}
 }
 
@@ -40,9 +47,9 @@ type audioSourceServices struct {
 
 var audioSourceTestServices *audioSourceServices
 
-func audioSourceDependency(name string, v *AudioVoiceNative) {
+func audioSourceDependency(name string, voice *AudioVoiceNative) {
 	if svc := audioSourceTestServices; svc != nil && svc.Dependency != nil {
-		svc.Dependency(name, v)
+		svc.Dependency(name, voice)
 	}
 }
 
@@ -50,7 +57,7 @@ func audioSourceEnd(sample *AudioSample) {
 	if sample.EndNotified == 0 {
 		voice := (*AudioVoiceNative)(sample.OwnerVoice)
 		audioNativeCall(voice.Finish, unsafe.Pointer(voice))
-		// The callback can write Flag7; the original overwrites it afterwards.
+		// GAME.EXE 0043EDD4 sets EndNotified after the finish callback returns.
 		sample.EndNotified = 1
 	}
 }
@@ -86,13 +93,13 @@ func fillAudioSampleBuffers_43EE00(samplePtr unsafe.Pointer) int32 {
 		var bufferSize, pendingSize uint32
 		if sample.SourceExhausted == 0 {
 			for int32(bufferSize) < 0x4000 {
-				available := voice.Available
+				available := voice.AvailableBytes
 				if available == 0 {
 					audioNativeCall(voice.Refill, unsafe.Pointer(voice))
-					available = voice.Available
+					available = voice.AvailableBytes
 					if available == 0 {
 						audioNativeCall(voice.Restart, unsafe.Pointer(voice))
-						available = voice.Available
+						available = voice.AvailableBytes
 						if available == 0 {
 							sample.SourceExhausted = 1
 							break
@@ -100,7 +107,7 @@ func fillAudioSampleBuffers_43EE00(samplePtr unsafe.Pointer) int32 {
 					}
 				}
 				if bufferSize == 0 {
-					bufferData = voice.Cursor
+					bufferData = voice.ReadCursor
 				}
 				if bufferSize != 0 || int32(available) < 0x4000 || pendingData != nil {
 					if int32(available+bufferSize) > 0x4000 {
@@ -112,20 +119,20 @@ func fillAudioSampleBuffers_43EE00(samplePtr unsafe.Pointer) int32 {
 								copy(unsafe.Slice(pendingDestination, int(pendingSize)), unsafe.Slice(pendingData, int(pendingSize)))
 								bufferData, pendingData = pendingDestination, nil
 							}
-							copy(unsafe.Slice(destination, int(available)), unsafe.Slice(voice.Cursor, int(available)))
+							copy(unsafe.Slice(destination, int(available)), unsafe.Slice(voice.ReadCursor, int(available)))
 						} else if pendingSize == 0 {
-							pendingData, pendingDestination, pendingSize = voice.Cursor, destination, available
+							pendingData, pendingDestination, pendingSize = voice.ReadCursor, destination, available
 						} else {
-							copy(unsafe.Slice(destination, int(available)), unsafe.Slice(voice.Cursor, int(available)))
+							copy(unsafe.Slice(destination, int(available)), unsafe.Slice(voice.ReadCursor, int(available)))
 						}
 						destination = (*byte)(unsafe.Add(unsafe.Pointer(destination), uintptr(available)))
 					}
 				}
 				// A full first source uses all available bytes, even above 0x4000.
 				// Only concatenated/deferred copies are bounded to the scratch size.
-				voice.Available -= available
-				voice.Remaining -= available
-				voice.Cursor = (*byte)(unsafe.Add(unsafe.Pointer(voice.Cursor), uintptr(available)))
+				voice.AvailableBytes -= available
+				voice.RemainingBytes -= available
+				voice.ReadCursor = (*byte)(unsafe.Add(unsafe.Pointer(voice.ReadCursor), uintptr(available)))
 				bufferSize += available
 				if sample.SourceExhausted != 0 {
 					break
@@ -141,173 +148,173 @@ func fillAudioSampleBuffers_43EE00(samplePtr unsafe.Pointer) int32 {
 	return -1
 }
 
-func sub_4BD720Native(p unsafe.Pointer) unsafe.Pointer {
-	ctx := (*AudioContextNative)(p)
-	v := (*AudioVoiceNative)(audioNativeAlloc(unsafe.Sizeof(AudioVoiceNative{})))
-	if v == nil {
+func allocateAudioVoice_4BD720(contextPtr unsafe.Pointer) unsafe.Pointer {
+	context := (*AudioContextNative)(contextPtr)
+	voice := (*AudioVoiceNative)(audioNativeAlloc(unsafe.Sizeof(AudioVoiceNative{})))
+	if voice == nil {
 		return nil
 	}
-	v.Link.init()
-	v.Mixed.Init()
-	sub_4BD7C0Native(unsafe.Pointer(v))
-	v.Context, v.Methods = ctx, ctx.Methods
-	if audioNativeCall(v.Methods.Create, unsafe.Pointer(v)) == 0 {
-		return unsafe.Pointer(v)
+	voice.Link.init()
+	voice.Mixed.Init()
+	resetAudioVoice_4BD7C0(unsafe.Pointer(voice))
+	voice.Context, voice.Methods = context, context.Methods
+	if audioNativeCall(voice.Methods.Create, unsafe.Pointer(voice)) == 0 {
+		return unsafe.Pointer(voice)
 	}
-	sub_4BD7A0Native(unsafe.Pointer(v))
+	freeAudioVoice_4BD7A0(unsafe.Pointer(voice))
 	return nil
 }
 
-func sub_4BD7A0Native(p unsafe.Pointer) {
-	v := (*AudioVoiceNative)(p)
-	audioNativeVoid(v.Methods.Destroy, p)
-	audioNativeFree(p)
+func freeAudioVoice_4BD7A0(voicePtr unsafe.Pointer) {
+	voice := (*AudioVoiceNative)(voicePtr)
+	audioNativeVoid(voice.Methods.Destroy, voicePtr)
+	audioNativeFree(voicePtr)
 }
 
-func sub_4BD7C0Native(p unsafe.Pointer) unsafe.Pointer {
-	v := (*AudioVoiceNative)(p)
+func resetAudioVoice_4BD7C0(voicePtr unsafe.Pointer) unsafe.Pointer {
+	voice := (*AudioVoiceNative)(voicePtr)
 	// Native callback slots can be initialized before their previous bytes
 	// hold valid pointers. Store the code addresses without a GC barrier.
-	*(*uintptr)(unsafe.Pointer(&v.Refill)) = uintptr(audioCallbackIdentities[0])
-	*(*uintptr)(unsafe.Pointer(&v.Restart)) = uintptr(audioCallbackIdentities[1])
-	*(*uintptr)(unsafe.Pointer(&v.Finish)) = uintptr(audioCallbackIdentities[2])
-	v.OnRefill, v.OnRestart, v.OnEnd, v.UserData = nil, nil, nil, nil
-	v.Kind = 1
-	v.Flags, v.Repeat, v.Priority = 0, 0, 0
-	v.Master = audioNativeMasterGroup()
-	v.OwnerGroup = nil
-	v.Group.Init()
-	v.Buffer = nil
-	return unsafe.Pointer(&v.Group)
+	*(*uintptr)(unsafe.Pointer(&voice.Refill)) = uintptr(audioCallbackIdentities[0])
+	*(*uintptr)(unsafe.Pointer(&voice.Restart)) = uintptr(audioCallbackIdentities[1])
+	*(*uintptr)(unsafe.Pointer(&voice.Finish)) = uintptr(audioCallbackIdentities[2])
+	voice.OnRefill, voice.OnRestart, voice.OnEnd, voice.UserData = nil, nil, nil, nil
+	voice.Kind = 1
+	voice.Flags, voice.RepeatsRemaining, voice.Priority = 0, 0, 0
+	voice.Master = audioNativeMasterGroup()
+	voice.OwnerMixTimers = nil
+	voice.Group.Init()
+	voice.Buffer = nil
+	return unsafe.Pointer(&voice.Group)
 }
 
-func sub_4BD840Native(p unsafe.Pointer) {
-	v := (*AudioVoiceNative)(p)
-	v.Mixed.Init()
-	v.Mixed.Mix(&v.Group)
-	v.Group.ClearUpdated()
-	if v.OwnerGroup != nil {
-		v.Mixed.Mix(v.OwnerGroup)
-		v.OwnerGroup.ClearUpdated()
+func mixAudioVoiceTimers_4BD840(voicePtr unsafe.Pointer) {
+	voice := (*AudioVoiceNative)(voicePtr)
+	voice.Mixed.Init()
+	voice.Mixed.Mix(&voice.Group)
+	voice.Group.ClearUpdated()
+	if voice.OwnerMixTimers != nil {
+		voice.Mixed.Mix(voice.OwnerMixTimers)
+		voice.OwnerMixTimers.ClearUpdated()
 	}
-	if v.Master != nil {
-		v.Mixed.Mix(v.Master)
+	if voice.Master != nil {
+		voice.Mixed.Mix(voice.Master)
 	}
-	v.Mixed.Mix(&v.Context.Group)
-	if v.Context.Master != nil {
-		v.Mixed.Mix(v.Context.Master)
+	voice.Mixed.Mix(&voice.Context.Group)
+	if voice.Context.Master != nil {
+		voice.Mixed.Mix(voice.Context.Master)
 	}
 }
 
-func sub_4BD8C0Native(p unsafe.Pointer) int32 {
-	v := (*AudioVoiceNative)(p)
-	if v.OnRefill != nil {
-		if result := audioNativeCall(v.OnRefill, p); result != 0 {
-			v.Available, v.Remaining, v.Cursor = 0, 0, nil
+func refillAudioVoice_4BD8C0(voicePtr unsafe.Pointer) int32 {
+	voice := (*AudioVoiceNative)(voicePtr)
+	if voice.OnRefill != nil {
+		if result := audioNativeCall(voice.OnRefill, voicePtr); result != 0 {
+			voice.AvailableBytes, voice.RemainingBytes, voice.ReadCursor = 0, 0, nil
 			return int32(result)
 		}
 	} else {
-		if v.Chunk != nil {
-			v.Chunk = (*AudioChunkNative)(unsafe.Pointer(v.Chunk.Link.next()))
-			if v.Chunk != nil {
-				v.Cursor, v.Available, v.Remaining = v.Chunk.Data, v.Chunk.Size, v.Chunk.Size
+		if voice.Chunk != nil {
+			voice.Chunk = (*AudioChunkNative)(unsafe.Pointer(voice.Chunk.Link.next()))
+			if voice.Chunk != nil {
+				voice.ReadCursor, voice.AvailableBytes, voice.RemainingBytes = voice.Chunk.Data, voice.Chunk.Size, voice.Chunk.Size
 				return 0
 			}
 		}
-		v.Available = 0
+		voice.AvailableBytes = 0
 	}
 	return 0
 }
 
-func sub_4BD940Native(p unsafe.Pointer) int32 {
-	v := (*AudioVoiceNative)(p)
+func restartAudioVoice_4BD940(voicePtr unsafe.Pointer) int32 {
+	voice := (*AudioVoiceNative)(voicePtr)
 	var buffer *AudioBufferNative
-	if v.Repeat != 0 {
-		if v.Repeat != -1 {
-			v.Repeat--
+	if voice.RepeatsRemaining != 0 {
+		if voice.RepeatsRemaining != -1 {
+			voice.RepeatsRemaining--
 		}
-		buffer = v.Buffer
+		buffer = voice.Buffer
 	}
-	sub_4BDB90Native(p, unsafe.Pointer(buffer))
-	audioNativeVoid(v.OnRestart, p)
-	if v.Buffer != nil {
-		audioNativeVoid(v.Methods.Restart, p)
+	attachAudioVoiceBuffer_4BDB90(voicePtr, unsafe.Pointer(buffer))
+	audioNativeVoid(voice.OnRestart, voicePtr)
+	if voice.Buffer != nil {
+		audioNativeVoid(voice.Methods.Restart, voicePtr)
 	}
 	return 0
 }
 
-func sub_4BD9B0Native(p unsafe.Pointer) int32 {
-	v := (*AudioVoiceNative)(p)
-	v.Buffer = nil
-	v.Flags &^= 5
-	v.Repeat = 0
-	audioSourceDependency("timer_init", v)
-	v.Group.Init()
-	return int32(audioNativeCall(v.OnEnd, p))
+func finishAudioVoice_4BD9B0(voicePtr unsafe.Pointer) int32 {
+	voice := (*AudioVoiceNative)(voicePtr)
+	voice.Buffer = nil
+	voice.Flags &^= audioVoiceActiveMask
+	voice.RepeatsRemaining = 0
+	audioSourceDependency("timer_init", voice)
+	voice.Group.Init()
+	return int32(audioNativeCall(voice.OnEnd, voicePtr))
 }
 
-func sub_4BDA60Native(p unsafe.Pointer) {
-	sub_4BDA80Native(p)
-	unlinkAudioVoice_486E90(p)
-	sub_4BD7A0Native(p)
+func destroyAudioVoice_4BDA60(voicePtr unsafe.Pointer) {
+	stopAudioVoice_4BDA80(voicePtr)
+	unlinkAudioVoice_486E90(voicePtr)
+	freeAudioVoice_4BD7A0(voicePtr)
 }
 
-func sub_4BDA80Native(p unsafe.Pointer) int32 {
-	v := (*AudioVoiceNative)(p)
-	if v.Flags&5 != 0 {
-		audioNativeVoid(v.Methods.Stop, p)
+func stopAudioVoice_4BDA80(voicePtr unsafe.Pointer) int32 {
+	voice := (*AudioVoiceNative)(voicePtr)
+	if voice.Flags&audioVoiceActiveMask != 0 {
+		audioNativeVoid(voice.Methods.Stop, voicePtr)
 	}
-	result := audioNativeCall(v.OnStop, p)
-	v.Buffer = nil
+	result := audioNativeCall(voice.OnStop, voicePtr)
+	voice.Buffer = nil
 	return int32(result)
 }
 
-func sub_4BDB20Native(p unsafe.Pointer) unsafe.Pointer {
-	(*AudioVoiceNative)(p).Flags |= 0x10
-	return p
+func reserveAudioVoice_4BDB20(voicePtr unsafe.Pointer) unsafe.Pointer {
+	(*AudioVoiceNative)(voicePtr).Flags |= audioVoiceReserved
+	return voicePtr
 }
 
-func sub_4BDB30Native(p unsafe.Pointer) unsafe.Pointer {
-	(*AudioVoiceNative)(p).Flags &^= 0x10
-	return p
+func releaseAudioVoiceReservation_4BDB30(voicePtr unsafe.Pointer) unsafe.Pointer {
+	(*AudioVoiceNative)(voicePtr).Flags &^= audioVoiceReserved
+	return voicePtr
 }
 
-func sub_4BDB40Native(p unsafe.Pointer) int32 {
-	v := (*AudioVoiceNative)(p)
-	if v.Flags&5 != 0 {
+func playAudioVoice_4BDB40(voicePtr unsafe.Pointer) int32 {
+	voice := (*AudioVoiceNative)(voicePtr)
+	if voice.Flags&audioVoiceActiveMask != 0 {
 		return -2146500608
 	}
-	if v.Buffer == nil {
+	if voice.Buffer == nil {
 		return -2147024896
 	}
-	audioSourceDependency("timer_update", v)
-	v.Group.Update()
-	audioSourceDependency("mix", v)
-	sub_4BD840Native(p)
-	result := audioNativeCall(v.Methods.Play, p)
+	audioSourceDependency("timer_update", voice)
+	voice.Group.Update()
+	audioSourceDependency("mix", voice)
+	mixAudioVoiceTimers_4BD840(voicePtr)
+	result := audioNativeCall(voice.Methods.Play, voicePtr)
 	if result == 0 {
-		v.Flags |= 1
+		voice.Flags |= audioVoicePlaying
 	}
 	return int32(result)
 }
 
-func sub_4BDB90Native(p, data unsafe.Pointer) {
-	v, b := (*AudioVoiceNative)(p), (*AudioBufferNative)(data)
-	v.Buffer = b
-	if b != nil {
-		v.Chunk = (*AudioChunkNative)(unsafe.Pointer(b.Chunks.first()))
-		if v.Chunk != nil {
-			v.Cursor, v.Available, v.Remaining = v.Chunk.Data, v.Chunk.Size, v.Chunk.Size
-			b.Data = nil
+func attachAudioVoiceBuffer_4BDB90(voicePtr, bufferPtr unsafe.Pointer) {
+	voice, buffer := (*AudioVoiceNative)(voicePtr), (*AudioBufferNative)(bufferPtr)
+	voice.Buffer = buffer
+	if buffer != nil {
+		voice.Chunk = (*AudioChunkNative)(unsafe.Pointer(buffer.Chunks.first()))
+		if voice.Chunk != nil {
+			voice.ReadCursor, voice.AvailableBytes, voice.RemainingBytes = voice.Chunk.Data, voice.Chunk.Size, voice.Chunk.Size
+			buffer.Data = nil
 		} else {
-			v.Cursor, v.Available, v.Remaining = b.Data, b.Size, b.Size
+			voice.ReadCursor, voice.AvailableBytes, voice.RemainingBytes = buffer.Data, buffer.Size, buffer.Size
 		}
 	}
 }
 
-func sub_4BDC00Native(p unsafe.Pointer) unsafe.Pointer {
-	// This helper receives the adjacent priority/flags/repeat scalar triplet.
-	v := unsafe.Slice((*uint32)(p), 3)
-	v[1], v[2] = 0, 0
-	return p
+func resetAudioVoiceFlagsAndRepeat_4BDC00(priorityPtr unsafe.Pointer) unsafe.Pointer {
+	// 004BD743 passes the address of the priority word at PE32 voice offset 0x78.
+	playbackWords := unsafe.Slice((*uint32)(priorityPtr), 3)
+	playbackWords[1], playbackWords[2] = 0, 0
+	return priorityPtr
 }

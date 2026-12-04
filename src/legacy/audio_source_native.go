@@ -23,70 +23,70 @@ func sub_43EE00(p unsafe.Pointer) C.int {
 
 //export sub_4BD720
 func sub_4BD720(p unsafe.Pointer) unsafe.Pointer {
-	return sub_4BD720Native(p)
+	return allocateAudioVoice_4BD720(p)
 }
 
 //export sub_4BD7A0
 func sub_4BD7A0(p unsafe.Pointer) {
-	sub_4BD7A0Native(p)
+	freeAudioVoice_4BD7A0(p)
 }
 
 //export sub_4BD7C0
 func sub_4BD7C0(p unsafe.Pointer) unsafe.Pointer {
-	return sub_4BD7C0Native(p)
+	return resetAudioVoice_4BD7C0(p)
 }
 
 //export sub_4BD840
 func sub_4BD840(p unsafe.Pointer) {
-	sub_4BD840Native(p)
+	mixAudioVoiceTimers_4BD840(p)
 }
 
 //export sub_4BD8C0
 func sub_4BD8C0(p unsafe.Pointer) C.int {
-	return C.int(sub_4BD8C0Native(p))
+	return C.int(refillAudioVoice_4BD8C0(p))
 }
 
 //export sub_4BD940
 func sub_4BD940(p unsafe.Pointer) C.int {
-	return C.int(sub_4BD940Native(p))
+	return C.int(restartAudioVoice_4BD940(p))
 }
 
 //export sub_4BD9B0
 func sub_4BD9B0(p unsafe.Pointer) C.int {
-	return C.int(sub_4BD9B0Native(p))
+	return C.int(finishAudioVoice_4BD9B0(p))
 }
 
 //export sub_4BDA60
 func sub_4BDA60(p unsafe.Pointer) {
-	sub_4BDA60Native(p)
+	destroyAudioVoice_4BDA60(p)
 }
 
 //export sub_4BDA80
 func sub_4BDA80(p unsafe.Pointer) C.int {
-	return C.int(sub_4BDA80Native(p))
+	return C.int(stopAudioVoice_4BDA80(p))
 }
 
 //export sub_4BDB20
 func sub_4BDB20(p unsafe.Pointer) unsafe.Pointer {
-	return sub_4BDB20Native(p)
+	return reserveAudioVoice_4BDB20(p)
 }
 
 //export sub_4BDB30
 func sub_4BDB30(p unsafe.Pointer) unsafe.Pointer {
-	return sub_4BDB30Native(p)
+	return releaseAudioVoiceReservation_4BDB30(p)
 }
 
 //export sub_4BDB40
 func sub_4BDB40(p unsafe.Pointer) C.int {
-	return C.int(sub_4BDB40Native(p))
+	return C.int(playAudioVoice_4BDB40(p))
 }
 
 //export sub_4BDB90
 func sub_4BDB90(p, data unsafe.Pointer) {
-	sub_4BDB90Native(p, data)
+	attachAudioVoiceBuffer_4BDB90(p, data)
 }
 
 //export sub_4BDC00
 func sub_4BDC00(p unsafe.Pointer) unsafe.Pointer {
-	return sub_4BDC00Native(p)
+	return resetAudioVoiceFlagsAndRepeat_4BDC00(p)
 }

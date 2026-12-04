@@ -40,9 +40,7 @@ type AudioSample struct {
 	EndNotified     uint32         // PE32 offset 0x1C. Set after the finish callback at 0043EDD4.
 }
 
-// These private layouts replace the packed PE32 owners as a unit. In
-// particular Cursor and Available no longer overlap at old offsets 296/300.
-// All stored pointers refer to native allocations, interned data or C callbacks.
+// These native records store pointers to allocations, interned data and callbacks.
 type audioNativeLink struct{ Next, Prev, Head *audioNativeLink }
 
 func (n *audioNativeLink) init() { n.Next, n.Prev, n.Head = n, n, n }
@@ -121,26 +119,28 @@ type AudioContextNative struct {
 	Methods                     *AudioMethodsNative
 	Field260                    uint32
 }
+
+// GAME.EXE 004BD720 allocates a 0x138-byte voice on PE32.
 type AudioVoiceNative struct {
-	Link                           audioNativeLink
-	Kind                           int32
-	Group                          timer.TimerGroup
-	OwnerGroup, Master             *timer.TimerGroup
-	Priority                       int32
-	Flags                          uint32
-	Repeat                         int32
-	Context                        *AudioContextNative
-	OnRefill, OnRestart, OnEnd     unsafe.Pointer
-	OnStop, UserData               unsafe.Pointer
-	Reserved                       [4]uint32
-	Methods                        *AudioMethodsNative
-	Mixed                          timer.TimerGroup
-	Sample                         *AudioSample
-	Refill, Restart, Finish        unsafe.Pointer
-	Buffer                         *AudioBufferNative
-	Chunk                          *AudioChunkNative
-	Cursor                         *byte
-	Available, Remaining, Field308 uint32
+	Link                                        audioNativeLink     // PE32 +0x00.
+	Kind                                        int32               // PE32 +0x0C.
+	Group                                       timer.TimerGroup    // PE32 +0x10, this voice's mix timers.
+	OwnerMixTimers, Master                      *timer.TimerGroup   // PE32 +0x70 and +0x74.
+	Priority                                    int32               // PE32 +0x78.
+	Flags                                       uint32              // PE32 +0x7C, playback and reservation bits.
+	RepeatsRemaining                            int32               // PE32 +0x80, with -1 for indefinite repeat.
+	Context                                     *AudioContextNative // PE32 +0x84.
+	OnRefill, OnRestart, OnEnd                  unsafe.Pointer      // PE32 +0x88, +0x8C and +0x90.
+	OnStop, UserData                            unsafe.Pointer      // PE32 +0x94 and +0x98.
+	Reserved                                    [4]uint32           // PE32 +0x9C.
+	Methods                                     *AudioMethodsNative // PE32 +0xAC.
+	Mixed                                       timer.TimerGroup    // PE32 +0xB0, effective volume, rate and pan.
+	Sample                                      *AudioSample        // PE32 +0x110, set by 0043EC4F.
+	Refill, Restart, Finish                     unsafe.Pointer      // PE32 +0x114, +0x118 and +0x11C.
+	Buffer                                      *AudioBufferNative  // PE32 +0x120.
+	Chunk                                       *AudioChunkNative   // PE32 +0x124, current source chunk.
+	ReadCursor                                  *byte               // PE32 +0x128, advanced while filling AIL buffers.
+	AvailableBytes, RemainingBytes, Reserved134 uint32              // PE32 +0x12C, +0x130 and +0x134.
 }
 type audioGlobalNative struct {
 	Devices, Contexts audioNativeLink

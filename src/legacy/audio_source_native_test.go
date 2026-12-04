@@ -189,13 +189,13 @@ func TestAudioSourceNativeOriginalCPU43EDB0CABI(t *testing.T) {
 				v.Refill, v.Restart, v.Finish = asnCallback(0, false), asnCallback(1, false), asnCallback(2, false)
 				install := func(i int) {
 					if i < len(segments) {
-						v.Cursor, v.Available = segments[i], row.Input.Lengths[i]
-						v.Remaining = v.Available
+						v.ReadCursor, v.AvailableBytes = segments[i], row.Input.Lengths[i]
+						v.RemainingBytes = v.AvailableBytes
 						if row.Input.Remaining != nil {
-							v.Remaining = *row.Input.Remaining
+							v.RemainingBytes = *row.Input.Remaining
 						}
 					} else {
-						v.Available = 0
+						v.AvailableBytes = 0
 					}
 				}
 				if len(segments) != 0 {
@@ -222,7 +222,7 @@ func TestAudioSourceNativeOriginalCPU43EDB0CABI(t *testing.T) {
 					return nil
 				}
 				state := func() any {
-					return map[string]any{"eof": s.SourceExhausted, "flag": s.EndNotified, "cursor": pointer(v.Cursor), "available": v.Available, "remaining": v.Remaining, "sample": uint32(0x12345678)}
+					return map[string]any{"eof": s.SourceExhausted, "flag": s.EndNotified, "cursor": pointer(v.ReadCursor), "available": v.AvailableBytes, "remaining": v.RemainingBytes, "sample": uint32(0x12345678)}
 				}
 				var events []any
 				readyPos, next, restarted := 0, 1, false
@@ -273,7 +273,7 @@ func TestAudioSourceNativeOriginalCPU43EDB0CABI(t *testing.T) {
 					case 1:
 						if row.Input.RestartLength != 0 && !restarted {
 							restarted = true
-							v.Cursor, v.Available, v.Remaining = restart, row.Input.RestartLength, row.Input.RestartLength
+							v.ReadCursor, v.AvailableBytes, v.RemainingBytes = restart, row.Input.RestartLength, row.Input.RestartLength
 						}
 					case 2:
 						s.EndNotified = 0x55555555
@@ -294,7 +294,7 @@ func TestAudioSourceNativeOriginalCPU43EDB0CABI(t *testing.T) {
 						t.Fatalf("scratch %d: %s != %s", i, hash, row.Scratch[i])
 					}
 				}
-				beforeV.Cursor, beforeV.Available, beforeV.Remaining = v.Cursor, v.Available, v.Remaining
+				beforeV.ReadCursor, beforeV.AvailableBytes, beforeV.RemainingBytes = v.ReadCursor, v.AvailableBytes, v.RemainingBytes
 				beforeS.SourceExhausted, beforeS.EndNotified = s.SourceExhausted, s.EndNotified
 				if !bytes.Equal(unsafe.Slice((*byte)(unsafe.Pointer(v)), unsafe.Sizeof(*v)), unsafe.Slice((*byte)(unsafe.Pointer(&beforeV)), unsafe.Sizeof(beforeV))) || !bytes.Equal(unsafe.Slice((*byte)(unsafe.Pointer(s)), unsafe.Sizeof(*s)), unsafe.Slice((*byte)(unsafe.Pointer(&beforeS)), unsafe.Sizeof(beforeS))) {
 					t.Fatal("fields outside the original write set changed")

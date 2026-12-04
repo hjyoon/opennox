@@ -66,13 +66,13 @@ func TestAudioSourceNativeOriginalProducersCABI(t *testing.T) {
 					}
 				}
 				b.Size = 31
-				v.Buffer, v.Cursor, v.Available, v.Remaining = b, (*byte)(unsafe.Add(unsafe.Pointer(data), 5)), 11, 13
-				v.Flags, v.Repeat = 0xa5a5a5a5, 7
+				v.Buffer, v.ReadCursor, v.AvailableBytes, v.RemainingBytes = b, (*byte)(unsafe.Add(unsafe.Pointer(data), 5)), 11, 13
+				v.Flags, v.RepeatsRemaining = 0xa5a5a5a5, 7
 				if row.Input.Flags != nil {
 					v.Flags = *row.Input.Flags
 				}
 				if row.Input.Repeat != nil {
-					v.Repeat = int32(*row.Input.Repeat)
+					v.RepeatsRemaining = int32(*row.Input.Repeat)
 				}
 				v.Context, v.Methods = ctx, methods
 				methods.Restart, methods.Stop, methods.Play = asnCallback(7, true), asnCallback(8, true), asnCallback(9, false)
@@ -110,7 +110,7 @@ func TestAudioSourceNativeOriginalProducersCABI(t *testing.T) {
 					return nil
 				}
 				state := func() any {
-					return map[string]any{"flags": v.Flags, "repeat": uint32(v.Repeat), "buffer": role(unsafe.Pointer(v.Buffer)), "chunk": role(unsafe.Pointer(v.Chunk)), "cursor": role(unsafe.Pointer(v.Cursor)), "available": v.Available, "remaining": v.Remaining, "buffer_data": role(unsafe.Pointer(b.Data))}
+					return map[string]any{"flags": v.Flags, "repeat": uint32(v.RepeatsRemaining), "buffer": role(unsafe.Pointer(v.Buffer)), "chunk": role(unsafe.Pointer(v.Chunk)), "cursor": role(unsafe.Pointer(v.ReadCursor)), "available": v.AvailableBytes, "remaining": v.RemainingBytes, "buffer_data": role(unsafe.Pointer(b.Data))}
 				}
 				asnEqualJSON(t, "initial producer state", state(), row.Before)
 				events := make([]any, 0)
@@ -127,7 +127,7 @@ func TestAudioSourceNativeOriginalProducersCABI(t *testing.T) {
 					name := []string{"custom_refill", "custom_restart", "custom_end", "custom_stop", "method_restart", "method_stop", "method_play"}[kind-3]
 					events = append(events, map[string]any{"service": name, "state": state()})
 					if name == "custom_refill" && row.Input.Supply {
-						v.Cursor, v.Available, v.Remaining = data2, 17, 19
+						v.ReadCursor, v.AvailableBytes, v.RemainingBytes = data2, 17, 19
 					}
 					if name == "custom_restart" && row.Input.Supply {
 						v.Buffer = b
@@ -162,8 +162,8 @@ func TestAudioSourceNativeOriginalProducersCABI(t *testing.T) {
 				asnEqualJSON(t, "producer result", result, row.Result)
 				asnEqualJSON(t, "producer callbacks and state", events, row.Events)
 				asnEqualJSON(t, "producer final state", state(), row.After)
-				beforeV.Flags, beforeV.Repeat, beforeV.Buffer = v.Flags, v.Repeat, v.Buffer
-				beforeV.Chunk, beforeV.Cursor, beforeV.Available, beforeV.Remaining = v.Chunk, v.Cursor, v.Available, v.Remaining
+				beforeV.Flags, beforeV.RepeatsRemaining, beforeV.Buffer = v.Flags, v.RepeatsRemaining, v.Buffer
+				beforeV.Chunk, beforeV.ReadCursor, beforeV.AvailableBytes, beforeV.RemainingBytes = v.Chunk, v.ReadCursor, v.AvailableBytes, v.RemainingBytes
 				beforeB.Data = b.Data
 				if row.Input.Kind == "end" {
 					beforeV.Group = v.Group // delegated timer implementation has separate coverage

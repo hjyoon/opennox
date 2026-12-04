@@ -6,15 +6,17 @@ func MapgenPlacementOrdinal_97CB44() int {
 	return int(legacyWords.mapgenPlacementOrdinal_97CB44)
 }
 
-func Set_dword_5d4594_816444(v int) {
-	legacyWords.dword_5d4594_816444 = legacyUint32(v)
+func SetLegacyFontCount_69BAD0(count int) {
+	legacyWords.legacyFontCount_69BAD0 = legacyUint32(count)
 }
 
-func Sub_49B3C0() {
-	legacyWords.dword_5d4594_1301812 = 0
-	legacyWords.dword_5d4594_1301816 = 0
-	legacyWords.dword_5d4594_1301808 = 0
-	legacyWords.dword_5d4594_1301796 = 0
+// ResetScanlineSpanStats_49B3C0 clears the PixelSpan list counters set by
+// GAME.EXE 0049AEE0, which walks one list for each display scanline.
+func ResetScanlineSpanStats_49B3C0() {
+	legacyWords.scanlineTotalSpanCount_7122C8 = 0
+	legacyWords.scanlineMaxSpanCount_7122CC = 0
+	legacyWords.scanlineCurrentSpanCount_7122C4 = 0
+	legacyWords.scanlineWithMostSpans_7122B8 = 0
 }
 
 func SetFloorTexturesRequired_6F7A58(v int) {
@@ -129,8 +131,8 @@ func MusicPlaybackPhase_69BA70() int {
 	return int(clientAudioStorage.musicPlaybackPhase_69BA70)
 }
 
-func Get_dword_5d4594_811904() int {
-	return int(legacyWords.dword_5d4594_811904)
+func ClientMapDebugOverlayEnabled_69A914() int {
+	return int(legacyWords.clientMapDebugOverlayEnabled_69A914)
 }
 
 func FloorTexturesRequired_6F7A58() int {
@@ -161,7 +163,7 @@ func WOLPrivateTeamID_85DC54() int {
 	return int(legacyWords.wolPrivateTeamID_85DC54)
 }
 
-func Get_dword_5d4594_251560() unsafe.Pointer {
+func SecretWallListHead_611C3C() unsafe.Pointer {
 	return worldOwnerStorage.secret_wall_head
 }
 
@@ -191,8 +193,8 @@ func TimedPauseDeadline_611CF4() int {
 	return int(legacyAddressableWords.timedPauseDeadline_611CF4)
 }
 
-func Get_dword_5d4594_823776() int {
-	return int(legacyWords.dword_5d4594_823776)
+func ClientRenderReady_69D774() int {
+	return int(legacyWords.clientRenderReady_69D774)
 }
 
 func InventoryQuestLevel_6D4A88() int {
@@ -279,8 +281,8 @@ func SetBriefingNarrationEnabled_69F48C(enabled int) {
 	legacyWords.briefingNarrationEnabled_69F48C = legacyUint32(enabled)
 }
 
-func Set_dword_5d4594_823776(v int) {
-	legacyWords.dword_5d4594_823776 = legacyUint32(v)
+func SetClientRenderReady_69D774(ready int) {
+	legacyWords.clientRenderReady_69D774 = legacyUint32(ready)
 }
 
 func SetFloorBufferDirty_6F7A78(v int) {

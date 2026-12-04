@@ -517,7 +517,7 @@ func (c *Client) releaseFloorBuffer_430EC0() {
 		c.tiles.floorPixels = nil
 		c.tiles.freeFloorPixels = nil
 	}
-	c.sub_444C50()
+	c.freeClientRenderResources_444C50()
 }
 
 func selectFloorDrawFunctions_481420() {

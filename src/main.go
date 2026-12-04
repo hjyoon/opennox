@@ -249,11 +249,11 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		}()
 	}
 	if *fWindow {
-		dword_5d4594_805860 = false
+		smallWindowMode_699178 = false
 		noxClient.UpdateFullScreen(-3)
 	}
 	if *fSWindow {
-		dword_5d4594_805860 = true
+		smallWindowMode_699178 = true
 		noxClient.UpdateFullScreen(-3)
 	}
 	if *fFullScreen {

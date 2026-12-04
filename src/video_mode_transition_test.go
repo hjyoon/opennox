@@ -241,7 +241,7 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 		}
 	}
 	c.releaseFloorBuffer_430EC0()
-	if noxPixBuffer.img != nil || noxPixBuffer.rows != nil || *legacy.VideoModeRowsC != nil || legacy.Get_dword_5d4594_823776() != 0 {
+	if noxPixBuffer.img != nil || noxPixBuffer.rows != nil || *legacy.VideoModeRowsC != nil || legacy.ClientRenderReady_69D774() != 0 {
 		t.Fatal("video cleanup left live pixel/row/initialized state")
 	}
 	t.Logf("HEADLESS VIDEO: %d frame checks, %d resize callbacks, %d native row tables above 4 GiB; 3 signed window modes; configs unchanged", steps, resizes, highRows)

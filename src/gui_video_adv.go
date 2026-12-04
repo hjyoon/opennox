@@ -139,7 +139,7 @@ func (c *guiAdvOptions) nox_client_advVideoOptsProc_4CB5D0(win *gui.Window, ev g
 		}
 		switch id {
 		case 2020:
-			legacy.Sub_49B3C0()
+			legacy.ResetScanlineSpanStats_49B3C0()
 		case 2040:
 			nox_xxx_xxxRenderGUI_587000_80832 = nox_client_renderGUI_80828
 		}

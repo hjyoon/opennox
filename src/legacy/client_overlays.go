@@ -118,7 +118,7 @@ func Nox_xxx_clientDrawAll_436100_draw_B() {
 	}
 }
 
-func Sub_436F50() { drawClientMapDebugOverlay() }
+func DrawClientMapDebugOverlay_436F50() { drawClientMapDebugOverlay() }
 
 func drawClientMapDebugOverlay() int32 {
 	render := GetClient().R2()

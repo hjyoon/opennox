@@ -46,7 +46,7 @@ const (
 var (
 	nox_win_width                int = noxDefaultWidth
 	nox_win_height               int = noxDefaultHeight
-	dword_5d4594_805860          bool
+	smallWindowMode_699178       bool
 	nox_enable_threads           = true
 	noxPixBuffer                 videoPixelBuffers
 	videoCopyMode                videoBackBufferCopyMode
@@ -221,7 +221,7 @@ var (
 )
 
 func videoInit(sz image.Point, flags int) error {
-	legacy.Set_dword_5d4594_823776(0)
+	legacy.SetClientRenderReady_69D774(0)
 	if startupRenderData_974000 == nil {
 		startupRenderData_974000, _ = alloc.New(noxrender.RenderData{})
 		activeRenderData_974420, _ = alloc.New(noxrender.RenderData{})
@@ -235,7 +235,7 @@ func videoInit(sz image.Point, flags int) error {
 	noxClient.r.SetData(activeRenderData_974420)
 	legacy.SetCurrentRenderData_973FA8(noxClient.r.Data())
 	*activeRenderData_974420 = *startupRenderData_974000
-	legacy.Set_dword_5d4594_823776(1)
+	legacy.SetClientRenderReady_69D774(1)
 	videoInitDone = true
 	return nil
 }
@@ -243,20 +243,20 @@ func videoInit(sz image.Point, flags int) error {
 func videoInitStub() {
 	noxClient.r.SetData(activeRenderData_974420)
 	legacy.SetCurrentRenderData_973FA8(noxClient.r.Data())
-	legacy.Set_dword_5d4594_823776(1)
+	legacy.SetClientRenderReady_69D774(1)
 	legacy.Set_nox_win_width(noxDefaultWidth)
 	legacy.Set_nox_win_height(noxDefaultHeight)
 }
 
 func drawInitAll(sz image.Point, flags int) error {
-	if err := nox_client_drawXxx_444AC0(sz.X, sz.Y, flags); err != nil {
+	if err := initClientDrawing_444AC0(sz.X, sz.Y, flags); err != nil {
 		return err
 	}
 	resetSpriteRenderState_47D200()
 	if err := nox_video_initPixbuffer_486090(sz); err != nil {
 		return err
 	}
-	sub_49F610(sz)
+	resetClientRenderBounds_49F610(sz)
 	if res := resetRenderStateAndPalette_4338D0(); res == 0 {
 		return errors.New("resetRenderStateAndPalette_4338D0 failed")
 	}
@@ -316,7 +316,7 @@ func recreateBuffersAndTarget(sz image.Point) error {
 func recreateRenderTarget(sz image.Point) error {
 	flags := uint(0)
 	flags |= 0x10
-	if dword_5d4594_805860 {
+	if smallWindowMode_699178 {
 		flags |= 0x18
 	}
 	if !nox_enable_threads {
@@ -332,10 +332,10 @@ func recreateRenderTarget(sz image.Point) error {
 	c.Nox_client_setCursorType(gui.CursorSelect)
 	wasCursorVisible := setSoftwareCursorVisible_48B3E0(false)
 	if err := videoInit(videoGetWindowSize(), int(flags)); err != nil {
-		v9 := c.Strings().GetStringInFile("result:ERROR", "C:\\NoxPost\\src\\Client\\Io\\Win95\\dxvideo.c")
-		v4 := c.Strings().GetStringInFile("gfxDdraw.c:DXWarning", "C:\\NoxPost\\src\\Client\\Io\\Win95\\dxvideo.c")
+		errorTitle := c.Strings().GetStringInFile("result:ERROR", "C:\\NoxPost\\src\\Client\\Io\\Win95\\dxvideo.c")
+		drawWarning := c.Strings().GetStringInFile("gfxDdraw.c:DXWarning", "C:\\NoxPost\\src\\Client\\Io\\Win95\\dxvideo.c")
 		// TODO: show OS modal message
-		_, _ = v4, v9
+		_, _ = drawWarning, errorTitle
 		return err
 	}
 	nox_xxx_cursorLoadAll_477710()
@@ -412,12 +412,12 @@ func initCircleSectorRenderer_4AE520() {
 	legacy.InitVideoAngleTable_4AEE30()
 }
 
-func sub_49F610(sz image.Point) {
-	p := noxClient.r.Data()
-	p.SetClip(false)
-	p.SetImageClipBounds(image.Rectangle{Max: sz})
-	p.SetPrimitiveClipBounds(image.Rectangle{Max: image.Pt(sz.X-1, sz.Y-1)})
-	p.SetRenderBounds(image.Rectangle{Max: sz})
+func resetClientRenderBounds_49F610(size image.Point) {
+	data := noxClient.r.Data()
+	data.SetClip(false)
+	data.SetImageClipBounds(image.Rectangle{Max: size})
+	data.SetPrimitiveClipBounds(image.Rectangle{Max: image.Pt(size.X-1, size.Y-1)})
+	data.SetRenderBounds(image.Rectangle{Max: size})
 	legacy.SetRenderClipSnapshotActive_713228(0)
 }
 
@@ -566,25 +566,20 @@ func (c *Client) nox_draw_setCutSize(percent int, relativeDelta int) {
 	c.GUI.ViewportMarginsDirty_973F78 = 1
 }
 
-func nox_client_drawXxx_444AC0(w, h int, flags int) error {
-	//int v5;             // eax
-	//bool v6;            // zf
-	//unsigned char v7 = 0; // al
-	//int v8;             // esi
-	//int v9;             // eax
-	//int v10;            // eax
+// GAME.EXE sets this word at 00444AE5 and clears it after DeleteCriticalSection at 00444CEE.
+const legacyRenderLockInitializedOffset_69D778 = 0x69D778 - 0x5D4594
 
-	*memmap.PtrUint32(0x5D4594, 823780) = 1
-
+func initClientDrawing_444AC0(width, height, flags int) error {
+	*memmap.PtrUint32(0x5D4594, legacyRenderLockInitializedOffset_69D778) = 1
 	nox_video_renderTargetFlags = flags
 
-	v7 := byte(nox_video_renderTargetFlags | 0x20)
+	targetFlags := byte(nox_video_renderTargetFlags | 0x20)
 	nox_video_renderTargetFlags |= 0x120
-	v8 := int(uint32(w) & 0xFFFFFFE0)
-	if v7&4 != 0 {
+	alignedWidth := int(uint32(width) & 0xFFFFFFE0)
+	if targetFlags&4 != 0 {
 		panic("unreachable")
 	}
-	if err := noxClient.resetRenderer(image.Point{X: v8, Y: h}, true); err != nil {
+	if err := noxClient.resetRenderer(image.Point{X: alignedWidth, Y: height}, true); err != nil {
 		return err
 	}
 	return nil
@@ -807,8 +802,8 @@ func (c *Client) clearCursorOutsideViewport_477F80() {
 	}
 }
 
-func (c *Client) sub_444C50() {
-	if legacy.Get_dword_5d4594_823776() != 0 {
+func (c *Client) freeClientRenderResources_444C50() {
+	if legacy.ClientRenderReady_69D774() != 0 {
 		nox_free_pixbuffers_486110()
 		nox_draw_freeColorTables_433C20()
 		c.r.FadeReset()
@@ -816,9 +811,9 @@ func (c *Client) sub_444C50() {
 		c.r.partfx.Free()
 		c.r.sectorEdges.Free()
 		c.r.Fonts.Free()
-		legacy.Set_dword_5d4594_823776(0)
-		if memmap.Uint32(0x5D4594, 823780) != 0 {
-			*memmap.PtrUint32(0x5D4594, 823780) = 0
+		legacy.SetClientRenderReady_69D774(0)
+		if memmap.Uint32(0x5D4594, legacyRenderLockInitializedOffset_69D778) != 0 {
+			*memmap.PtrUint32(0x5D4594, legacyRenderLockInitializedOffset_69D778) = 0
 		}
 	}
 }

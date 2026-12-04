@@ -76,7 +76,7 @@ func ConsoleShowInfo(_, _ int, _ func(int) *uint16) bool {
 }
 
 func toggleConsoleInfo435F60() int32 {
-	store := &legacyWords.dword_5d4594_811904
+	store := &legacyWords.clientMapDebugOverlayEnabled_69A914
 	*store = 1 - *store
 	return int32(*store)
 }

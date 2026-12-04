@@ -43,10 +43,10 @@ var legacyWords = struct {
 	mapChangeFrame_6F9838                     legacyUint32
 	clientNameChangeNoticePending_6F9854      legacyUint32 // GAME.EXE 0x491EBC marks the local player's name change.
 	deathFeedDrawnRows_6FA40C                 legacyUint32 // GAME.EXE 004954D8 advances the drawn row index.
-	dword_5d4594_1301796                      legacyUint32
-	dword_5d4594_1301808                      legacyUint32
-	dword_5d4594_1301812                      legacyUint32
-	dword_5d4594_1301816                      legacyUint32
+	scanlineWithMostSpans_7122B8              legacyUint32
+	scanlineCurrentSpanCount_7122C4           legacyUint32
+	scanlineTotalSpanCount_7122C8             legacyUint32
+	scanlineMaxSpanCount_7122CC               legacyUint32
 	orbRayType_712C9C                         legacyUint32
 	lobbyMapGeometryLoaded_713250             legacyUint32
 	effectYellowColor_715090                  legacyUint32 // GAME.EXE 004B650A stores RGB (255, 255, 0).
@@ -121,11 +121,11 @@ var legacyWords = struct {
 	wolSelectedChannelGroup_655950      legacyUint32 // GAME.EXE 0x41EBE6 stores the selected channel group pointer.
 	wolGameListTail_656258              legacyUint32 // GAME.EXE 0x41F5C1 updates the game list tail after appending a record.
 	wolGameListCursor_65625C            legacyUint32 // GAME.EXE 0x41F733 advances the game list cursor.
-	dword_5d4594_811904                 legacyUint32
+	clientMapDebugOverlayEnabled_69A914 legacyUint32
 	lobbyServerInfoOpen_69B564          legacyUint32
 	lobbyRefreshDeferred_69B594         legacyInt32
-	dword_5d4594_816444                 legacyUint32
-	dword_5d4594_823776                 legacyUint32
+	legacyFontCount_69BAD0              legacyUint32
+	clientRenderReady_69D774            legacyUint32
 	dword_5d4594_830272                 legacyUint32
 	briefingNarrationEnabled_69F48C     legacyUint32
 	briefingSaveWindowOpened_69F4AC     legacyUint32 // GAME.EXE 0044E873 records that the briefing already opened the save window.

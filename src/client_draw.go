@@ -195,8 +195,8 @@ func (c *Client) drawClientScene_436100() {
 		c.r.ClearScreen(color.Black)
 	}
 	c.DrawPerfmon(noxPerfmon)
-	if legacy.Get_dword_5d4594_811904() != 0 {
-		legacy.Sub_436F50()
+	if legacy.ClientMapDebugOverlayEnabled_69A914() != 0 {
+		legacy.DrawClientMapDebugOverlay_436F50()
 	}
 	if noxflags.HasGame(noxflags.GameFlag4) {
 		disconnectElapsed := platformTicks() - memmap.Uint64(0x5D4594, 811908)

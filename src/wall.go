@@ -66,7 +66,7 @@ func (s *Server) getWallGroupByID(id string) *script.WallGroup {
 }
 
 func nox_xxx_wallSecretGetFirstWall_410780() *server.SecretWall {
-	return (*server.SecretWall)(legacy.Get_dword_5d4594_251560())
+	return (*server.SecretWall)(legacy.SecretWallListHead_611C3C())
 }
 
 func nox_xxx_wallSecretNext_410790(p *server.SecretWall) *server.SecretWall {

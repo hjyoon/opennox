@@ -80,7 +80,7 @@ func (c *Client) setGameLanguage(language string) {
 			c.Log.Error("cannot change game language", "language", language, "err", err)
 			return
 		}
-		c.nox_xxx_fontLoadMB_43F1C0()
+		c.resetLegacyFontSlots_43F1C0()
 		c.r.SetBold(lang != 6 && lang != 8)
 		if c.Inp != nil {
 			c.Inp.SetLanguage(lang)

@@ -839,7 +839,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 					},
 					join: legacy.QuestCanJoin_4E4100,
 					joined: func(unit *server.Object) {
-						legacy.Sub_4D79C0(unit)
+						legacy.RemoveQuestPlayerState_4D79C0(unit)
 					},
 					full: func(unit *server.Object) {
 						s.NetPriMsgToPlayer(unit, "GeneralPrint:QuestGameFull", 0)
@@ -857,7 +857,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 			func() bool { return legacy.Sub_40A740() != 0 },
 			func() bool { return noxflags.HasGame(noxflags.GameFlag16) },
 			func() bool { return legacy.Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0 },
-			func(observer *server.Player) bool { return legacy.Sub_40AA70(observer) != 0 },
+			func(observer *server.Player) bool { return legacy.CheckMatchEntryEligibility_40AA70(observer) != 0 },
 		) {
 			s.PlayerLeaveMonsterObserver(observer)
 			control.Active = false

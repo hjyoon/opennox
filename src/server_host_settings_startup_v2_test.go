@@ -115,7 +115,7 @@ func TestDedicatedHostSettingsPreparedAfterMapBeforeCommandsAndTicks(t *testing.
 						t.Fatal("original refresh callback missing")
 					}
 					sel, ok := call.Args[0].(*ast.SelectorExpr)
-					if !ok || sel.Sel.Name != "Sub_4161E0" {
+					if !ok || sel.Sel.Name != "RefreshGameSettings_4161E0" {
 						t.Fatal("original native refresh must be used")
 					}
 					pkg, ok := sel.X.(*ast.Ident)

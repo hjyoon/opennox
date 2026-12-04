@@ -25,5 +25,5 @@ func treasureDropCall4ED710(
 
 // ScavengerTreasureGoal_4D1600 reads the original target at 0074E684.
 func ScavengerTreasureGoal_4D1600() uint32 {
-	return memmap.Uint32(0x5d4594, 1548528)
+	return memmap.Uint32(0x5d4594, ScavengerTreasureGoalOffset_74E684)
 }

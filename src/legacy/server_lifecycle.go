@@ -12,21 +12,35 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	questDefaultItemFlagsOffset_748314 = 1523072 // GAME.EXE 0x4CFDF4 stores the default item flags.
+	ScavengerTreasureGoalOffset_74E684 = 1548528 // GAME.EXE 0x4D1600 reads the configured treasure goal.
+)
 const DeadWord = 0xacacacac
 
 func GameModeTimeLimit_40A180(flags noxflags.GameFlag) int {
 	return int(gameModeTimeLimit_40A180(int16(flags)))
 }
 func GameModeRuleIndex_409A70(mode int) int { return int(gameModeRuleIndex_409A70(int16(mode))) }
-func Sub_40AA00() int                       { return int(sub40AA00Native()) }
-func Sub_40AA20() int                       { return int(sub40AA20Native()) }
-func Sub_40AA30(value int) int              { return int(sub40AA30Native(int32(value))) }
-func Sub_40AA40() int                       { return int(sub40AA40Native()) }
-func Sub_40A770() int                       { return int(sub40A770Native()) }
-func Sub_40A6A0(value int)                  { sub40A6A0Native(int32(value)) }
-func Sub_40A6B0() int                       { return int(sub40A6B0Native()) }
-func Sub_40A1F0(value int)                  { sub40A1F0Native(int32(value)) }
-func Sub_40AA70(p *server.Player) int       { return int(sub40AA70Native(unsafe.Pointer(p))) }
+func EliminationGraceElapsed_40AA00() int   { return int(eliminationGraceElapsedNative_40AA00()) }
+func EliminationDeathStatusReported_40AA20() int {
+	return int(eliminationDeathStatusReportedNative_40AA20())
+}
+func SetEliminationDeathStatusReported_40AA30(value int) int {
+	return int(setEliminationDeathStatusReportedNative_40AA30(int32(value)))
+}
+func SuddenDeathPlayerThreshold_40AA40() int { return int(suddenDeathPlayerThresholdNative_40AA40()) }
+func CountRoundParticipants_40A770() int     { return int(countRoundParticipantsNative_40A770()) }
+func SetLatencyCompensationReportPending_40A6A0(value int) {
+	setLatencyCompensationReportPendingNative_40A6A0(int32(value))
+}
+func LatencyCompensationReportPending_40A6B0() int {
+	return int(latencyCompensationReportPendingNative_40A6B0())
+}
+func SetMatchTimerState_40A1F0(value int) { setMatchTimerStateNative_40A1F0(int32(value)) }
+func CheckMatchEntryEligibility_40AA70(p *server.Player) int {
+	return int(checkMatchEntryEligibilityNative_40AA70(unsafe.Pointer(p)))
+}
 func Nox_xxx_playerUnsetStatus_417530(p *server.Player, mask int) {
 	playerUnsetNative417530(p, uint32(mask))
 }
@@ -37,36 +51,42 @@ func ResetImportantSendCounters_4E4ED0() int { return int(resetImportantSendCoun
 func ResetImportantRateControls_4E4EF0() int { return int(resetImportantRateControls_4E4EF0()) }
 func PurgeImportantObjectPackets_4E4F80()    { purgeImportantObjectPackets_4E4F80() }
 
-func Sub_4259C0()                               { privatePlayerRecords4259C0.init() }
-func Sub_4259F0()                               { privatePlayerRecords4259C0.freeAll() }
-func Nox_xxx_allocPendingOwnsArray_516EE0() int { return bool2int(pendingOwns516EE0.alloc()) }
-func Sub_516F10()                               { pendingOwns516EE0.free() }
-func Sub_516F30()                               { pendingOwns516EE0.clear() }
-func Nox_xxx_j_allocHitArray_511840()           { Nox_xxx_allocHitArray_5486D0() }
-func Sub_4161E0()                               { refreshGameSettings_4161E0() }
-func Sub_4165F0(from, to int)                   { copyGameSettingsRecord_4165F0(int32(from), int32(to)) }
-func Sub_416650() int                           { return int(sub416650Native()) }
-func Sub_416690()                               { sub416690Native() }
-func Sub_4D15C0()                               { *memmap.PtrUint32(0x5d4594, 1548508) = 0 }
-func Sub_4D1610()                               { *memmap.PtrUint32(0x5d4594, 1548528) = 0 }
-func Sub_4CFDF0(value int)                      { *memmap.PtrUint32(0x5d4594, 1523072) = uint32(value) }
-func Sub_4D7A80()                               { questPlayerStateExpire4D7A80() }
-func Sub_4D7B40()                               { questPlayerStateClear4D7B40() }
+func InitPrivatePlayerRecords_4259C0()  { privatePlayerRecords4259C0.init() }
+func FreePrivatePlayerRecords_4259F0()  { privatePlayerRecords4259C0.freeAll() }
+func AllocPendingOwnership_516EE0() int { return bool2int(pendingOwns516EE0.alloc()) }
+func FreePendingOwnership_516F10()      { pendingOwns516EE0.free() }
+func ClearPendingOwnership_516F30()     { pendingOwns516EE0.clear() }
+func Nox_xxx_j_allocHitArray_511840()   { Nox_xxx_allocHitArray_5486D0() }
+func RefreshGameSettings_4161E0()       { refreshGameSettings_4161E0() }
+func CopyGameSettingsRecord_4165F0(sourceIndex, destinationIndex int) {
+	copyGameSettingsRecord_4165F0(int32(sourceIndex), int32(destinationIndex))
+}
+func Sub_416650() int { return int(sub416650Native()) }
+func Sub_416690()     { sub416690Native() }
+func Sub_4D15C0()     { *memmap.PtrUint32(0x5d4594, 1548508) = 0 }
+func ResetScavengerTreasureGoal_4D1610() {
+	*memmap.PtrUint32(0x5d4594, ScavengerTreasureGoalOffset_74E684) = 0
+}
+func SetQuestDefaultItemFlags_4CFDF0(flags int) {
+	*memmap.PtrUint32(0x5d4594, questDefaultItemFlagsOffset_748314) = uint32(flags)
+}
+func ExpireQuestPlayerState_4D7A80() { questPlayerStateExpire4D7A80() }
+func ClearQuestPlayerState_4D7B40()  { questPlayerStateClear4D7B40() }
 func Nox_xxx_netReportAllLatency_4D3050() {
 	GetServer().S().NetReportAllLatency4D3050(func(ind ntype.PlayerInd) int32 {
 		return int32(Sub_554240(ind))
 	})
 }
 
-func Sub_57B140() bool {
+func PauseFXExpired_57B140() bool {
 	return pauseFXExpired57B140(&pauseFXStateNative57AF30, PlatformTicks())
 }
 
-func Sub_57B0A0() {
+func FinishPauseFX_57B0A0() {
 	pauseFXFinishCall57B0A0()
 }
 
-func Sub_56F1C0() {
+func InitPlayerProtection_56F1C0() {
 	initPlayerProtection()
 }
 
@@ -74,7 +94,7 @@ func ClearScriptObjectCache_511E20() {
 	clearScriptObjectCache()
 }
 
-func Nox_xxx_get_57AF20() int {
+func PauseFXActive_57AF20() int {
 	if pauseFXStateNative57AF30.active {
 		return 1
 	}
@@ -85,20 +105,20 @@ func Nox_xxx_netNeedTimestampStatus_4174F0(pl *server.Player, v int) {
 	GetServer().S().NeedPlayerStatus4174F0(pl, uint32(v))
 }
 
-func Sub_4DE410(pli ntype.PlayerInd) {
+func MarkWorldObjectsForPlayerSync_4DE410(playerIndex ntype.PlayerInd) {
 	const syncedClasses = object.ClassImmobile | object.ClassClientPersist
-	mask := uint32(1) << pli
-	for obj := GetServer().S().Objs.First(); obj != nil; obj = obj.Next() {
-		obj.PendingSyncMask |= mask
-		requiresSync := obj.Class().HasAny(syncedClasses)
+	mask := uint32(1) << playerIndex
+	for worldObject := GetServer().S().Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+		worldObject.PendingSyncMask |= mask
+		requiresSync := worldObject.Class().HasAny(syncedClasses)
 		if !requiresSync {
-			obj.KnownPlayerMask &^= mask
+			worldObject.KnownPlayerMask &^= mask
 		}
-		obj.RecipientSyncFlags[pli] &= 0xfff
+		worldObject.RecipientSyncFlags[playerIndex] &= 0xfff
 		if requiresSync {
 			for key := uint32(1); key < 1<<16; key <<= 1 {
-				if objectHasSyncData(obj, key) {
-					obj.RecipientSyncFlags[pli] |= key << 16
+				if objectHasSyncData(worldObject, key) {
+					worldObject.RecipientSyncFlags[playerIndex] |= key << 16
 				}
 			}
 		}

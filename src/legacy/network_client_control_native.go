@@ -83,10 +83,10 @@ func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, b
 		if gameFrame()-frame >= 30 {
 			Nox_xxx_netClientSend2_4E53C0(31, []byte{byte(netmsg.MSG_REQUEST_TIMER_STATUS)}, nil, 1)
 		} else if binary.LittleEndian.Uint32(data[1:5]) != 0 {
-			sub40A1F0Native(1)
-			sub40A310Native(int32(binary.LittleEndian.Uint32(data[5:9])))
+			setMatchTimerStateNative_40A1F0(1)
+			setMatchTimerRemainingMillisNative_40A310(int32(binary.LittleEndian.Uint32(data[5:9])))
 		} else {
-			sub40A1F0Native(0)
+			setMatchTimerStateNative_40A1F0(0)
 		}
 	case netmsg.MSG_MUSIC_EVENT:
 		QueueMusicTrack_43D9B0(uint32(data[1]), uint32(data[2]))

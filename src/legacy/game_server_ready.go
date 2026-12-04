@@ -43,7 +43,7 @@ func gameServerReady4DD180(index int32) int {
 		}
 	}
 	outer.SendWallAndDoorState_4DF1E0(int(index))
-	if noxflags.HasGame(noxflags.GameModeQuest) && outer.GetFlag3592() {
+	if noxflags.HasGame(noxflags.GameModeQuest) && outer.MatchCountdownActive_5D539C() {
 		sendGauntletReady4D9E70(int(index))
 	}
 	if index == server.HostPlayerIndex && noxflags.HasGame(noxflags.GameModeChat) {

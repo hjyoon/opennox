@@ -170,7 +170,7 @@ func clientRankUpdateTimer() byte {
 	if win == nil {
 		return 0
 	}
-	if sub40A220Native() == 0 || !clientRankTimerMode() {
+	if matchTimerStateNative_40A220() == 0 || !clientRankTimerMode() {
 		return byte(clientRankHideLabel(win))
 	}
 	if !clientRankTimerMode() {
@@ -179,7 +179,7 @@ func clientRankUpdateTimer() byte {
 	if win.GetFlags().IsHidden() {
 		win.Show()
 	}
-	remaining := sub40A230Native()
+	remaining := matchTimerRemainingMillisNative_40A230()
 	format := alloc.GoString16(clientRankLocalized("TimeRemaining", 352))
 	buffer := memmap.PtrT[[32]uint16](0x5D4594, 1084068)
 	alloc.StrCopyZero16(buffer[:], fmt.Sprintf(format, remaining/60000, remaining%60000/1000))
@@ -187,7 +187,7 @@ func clientRankUpdateTimer() byte {
 }
 
 func clientRankTimerMode() bool {
-	return !noxflags.HasGame(noxflags.GameHost) || GetServer().GetFlag3592() || gameModeTimeLimit_40A180(int16(noxflags.GetGame())) != 0
+	return !noxflags.HasGame(noxflags.GameHost) || GetServer().MatchCountdownActive_5D539C() || gameModeTimeLimit_40A180(int16(noxflags.GetGame())) != 0
 }
 
 func clientRankUpdateLimit() int32 {

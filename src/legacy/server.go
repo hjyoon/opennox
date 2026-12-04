@@ -87,7 +87,7 @@ func nox_xxx_servGetPort_40A430() int32 {
 
 //export sub_40A300
 func sub_40A300() int32 {
-	return int32(bool2int(GetServer().GetFlag3592()))
+	return int32(bool2int(GetServer().MatchCountdownActive_5D539C()))
 }
 
 //export nox_xxx_mapLoad_4D2450

@@ -225,7 +225,7 @@ func (c *Client) updateVisibleLightGrid_468F80(vp *noxrender.Viewport) {
 		return
 	}
 	cl := c.r.Data().GetLightColor()
-	if legacy.Nox_xxx_get_57AF20() != 0 {
+	if legacy.PauseFXActive_57AF20() != 0 {
 		cl = noxrender.RGB{R: 50, G: 50, B: 50}
 	}
 	c.tiles.resetLightGrid(noxrender.RGB{R: cl.R << 16, G: cl.G << 16, B: cl.B << 16})
@@ -726,7 +726,7 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 	if !(c.drawableUpdateLight(dr) || dr.Class()&0x80000 != 0 && dr.Flags()&0x1000000 != 0 && dr.LightIntensityRad > 0 && dr.Flags()&0x4 != 0) {
 		return
 	}
-	if !(legacy.Nox_xxx_get_57AF20() == 0 || dr == c.ClientPlayerUnit() || dr.DrawFuncPtr == legacy.Get_nox_thing_glow_orb_draw()) {
+	if !(legacy.PauseFXActive_57AF20() == 0 || dr == c.ClientPlayerUnit() || dr.DrawFuncPtr == legacy.Get_nox_thing_glow_orb_draw()) {
 		return
 	}
 	intens := int(dr.LightIntensityU16)

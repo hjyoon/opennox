@@ -48,11 +48,11 @@ func disconnectPlayer4DE7C0(index int32) {
 	clearDisconnectedPeerState4DE7C0(world, int(index))
 
 	if gamePlayAnyNative40A8A0() != 0 {
-		if noxflags.HasGame(noxflags.GameModeElimination) && int32(Nox_xxx_serverIsClosing_446180()) == 0 && sub40A770Native() == 1 {
+		if noxflags.HasGame(noxflags.GameModeElimination) && int32(Nox_xxx_serverIsClosing_446180()) == 0 && countRoundParticipantsNative_40A770() == 1 {
 			deathmatchLowScoreWinnerCall5095E0()
 		}
 	} else {
-		sub40A1F0Native(0)
+		setMatchTimerStateNative_40A1F0(0)
 		playerForceLessonsNative416E50(1)
 		world.TeamsResetYyy()
 		sub40A970Native()

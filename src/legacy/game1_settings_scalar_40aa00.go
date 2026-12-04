@@ -6,11 +6,17 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
+const (
+	eliminationStartFrameOffset_5D5354          = 3520 // GAME.EXE 0x40A97B stores the start frame.
+	eliminationDeathStatusReportedOffset_5D5364 = 3536 // GAME.EXE 0x40AA34 records the first death status report.
+	suddenDeathPlayerThresholdOffset_5D5328     = 3476 // GAME.EXE 0x40A99C stores SuddenDeathPlayerThreshold.
+)
+
 // The original 32-byte body reads frame, start, then FPS. Both arithmetic
 // operations wrap at DWORD width, and equality does not satisfy the comparison.
-func sub40AA00Native() int32 {
+func eliminationGraceElapsedNative_40AA00() int32 {
 	frame := gameFrame()
-	start := *memmap.PtrUint32(0x5D4594, 3520)
+	start := *memmap.PtrUint32(0x5D4594, eliminationStartFrameOffset_5D5354)
 	fps := gameFPS()
 	if frame-start > fps*20 {
 		return 1
@@ -18,17 +24,17 @@ func sub40AA00Native() int32 {
 	return 0
 }
 
-func sub40AA20Native() int32 {
-	return int32(*memmap.PtrUint32(0x5D4594, 3536))
+func eliminationDeathStatusReportedNative_40AA20() int32 {
+	return int32(*memmap.PtrUint32(0x5D4594, eliminationDeathStatusReportedOffset_5D5364))
 }
 
-func sub40AA30Native(value int32) int32 {
-	*memmap.PtrUint32(0x5D4594, 3536) = uint32(value)
+func setEliminationDeathStatusReportedNative_40AA30(value int32) int32 {
+	*memmap.PtrUint32(0x5D4594, eliminationDeathStatusReportedOffset_5D5364) = uint32(value)
 	return value
 }
 
-func sub40AA40Native() int32 {
-	return int32(*memmap.PtrUint32(0x5D4594, 3476))
+func suddenDeathPlayerThresholdNative_40AA40() int32 {
+	return int32(*memmap.PtrUint32(0x5D4594, suddenDeathPlayerThresholdOffset_5D5328))
 }
 
 func sub40AA60Native(value int32) int32 {

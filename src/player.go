@@ -348,7 +348,7 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 		s.PlayerGoObserver(pl, false, true)
 	} else if noxflags.HasGame(noxflags.GameModeChat) {
 		if legacy.Sub_40A740() != 0 {
-			if legacy.Sub_40AA70(pl) == 0 {
+			if legacy.CheckMatchEntryEligibility_40AA70(pl) == 0 {
 				s.PlayerGoObserver(pl, false, true)
 			}
 		} else if noxflags.HasGamePlay(noxflags.GameplayFlag4) {
@@ -507,7 +507,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
 		}
 	}
 	s.NetXfer.CancelAll(server.XferConn{s.NetStr.ConnByPlayerInd(pli)})
-	legacy.Sub_4DE410(pli)
+	legacy.MarkWorldObjectsForPlayerSync_4DE410(pli)
 	if pl != nil {
 		var buf [3]byte
 		buf[0] = byte(netmsg.MSG_OUTGOING_CLIENT)

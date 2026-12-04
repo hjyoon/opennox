@@ -12,7 +12,7 @@ func sub_40A180(value C.short) C.uchar {
 
 //export sub_40A220
 func sub_40A220() C.int {
-	return C.int(sub40A220Native())
+	return C.int(matchTimerStateNative_40A220())
 }
 
 //export sub_40A3C0
@@ -22,12 +22,12 @@ func sub_40A3C0(value C.uint) C.uint {
 
 //export sub_40A6A0
 func sub_40A6A0(value C.int) C.int {
-	return C.int(sub40A6A0Native(int32(value)))
+	return C.int(setLatencyCompensationReportPendingNative_40A6A0(int32(value)))
 }
 
 //export sub_40A6B0
 func sub_40A6B0() C.int {
-	return C.int(sub40A6B0Native())
+	return C.int(latencyCompensationReportPendingNative_40A6B0())
 }
 
 //export sub_40A710

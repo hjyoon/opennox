@@ -7,7 +7,7 @@ import "C"
 
 //export nox_xxx_allocPendingOwnsArray_516EE0
 func nox_xxx_allocPendingOwnsArray_516EE0() C.int {
-	return C.int(Nox_xxx_allocPendingOwnsArray_516EE0())
+	return C.int(AllocPendingOwnership_516EE0())
 }
 
 //export sub_516F10

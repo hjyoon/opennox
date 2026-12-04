@@ -64,7 +64,7 @@ func stepQuickbarRow(delta int32) int32 {
 	if state := int32(quickbarControlStorage.expanded); state != 0 {
 		return state
 	}
-	if paused := int32(Nox_xxx_get_57AF20()); paused != 0 {
+	if paused := int32(PauseFXActive_57AF20()); paused != 0 {
 		return paused
 	}
 	storeLastQuickbarButton(-1)

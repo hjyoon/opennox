@@ -7,6 +7,12 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
+const (
+	MatchTimerStateOffset_588234        = 4660 // GAME.EXE 0x40A1F7 stores the timer state.
+	MatchTimerDeadlineOffset_5D5320     = 3468 // GAME.EXE 0x40A28A stores the low deadline word.
+	matchTimerDeadlineHighOffset_5D5324 = 3472 // GAME.EXE 0x40A290 stores the high deadline word.
+)
+
 // Field 0 is the live active DWORD, fields 1/2 the deadline low/high DWORDs,
 // and field 3 the selected live limit BYTE. Addresses are the actual C blobs.
 // A before-read observation has no value and must not add a read.
@@ -61,11 +67,11 @@ func timerNativeObserverCurrent40A1F0() *timerNativeObserver40A1F0 {
 func timerNativeCell40A1F0(field int, index uint32) unsafe.Pointer {
 	switch field {
 	case 0:
-		return memmap.PtrOff(0x587000, 4660)
+		return memmap.PtrOff(0x587000, MatchTimerStateOffset_588234)
 	case 1:
-		return memmap.PtrOff(0x5D4594, 3468)
+		return memmap.PtrOff(0x5D4594, MatchTimerDeadlineOffset_5D5320)
 	case 2:
-		return memmap.PtrOff(0x5D4594, 3472)
+		return memmap.PtrOff(0x5D4594, matchTimerDeadlineHighOffset_5D5324)
 	case 3:
 		// Preserve DWORD offset arithmetic. The frozen independent ModeLookup
 		// reply domain is indices 0..5; no new bounds guard or clamp is added.
@@ -142,8 +148,8 @@ func timerNativeService40A1F0(site uint32, arguments ...uint32) timerNativeReply
 
 // These bodies follow the complete sealed original caller instructions. The
 // seven external services retain their explicit, separately qualified scope.
-func sub40A1F0Native(argument int32) int32 {
-	word := uint32(argument)
+func setMatchTimerStateNative_40A1F0(state int32) int32 {
+	word := uint32(state)
 	timerNativeWrite40A1F0(0x40A1F7, 0, word)
 	result := timerNativeService40A1F0(0x40A1FD, 1).EAX
 	if result != 0 {
@@ -152,13 +158,13 @@ func sub40A1F0Native(argument int32) int32 {
 	return int32(result)
 }
 
-func sub40A230Native() int32 {
+func matchTimerRemainingMillisNative_40A230() int32 {
 	clock := timerNativeService40A1F0(0x40A233)
 	deadlineLow := timerNativeRead40A1F0(0x40A23A, 1, 0)
 	return int32(deadlineLow - clock.EAX)
 }
 
-func sub40A250Native() int64 {
+func resetMatchTimerFromModeLimitNative_40A250() int64 {
 	flags := timerNativeService40A1F0(0x40A252).EAX
 	index := timerNativeService40A1F0(0x40A258, flags).EAX
 	clock := timerNativeService40A1F0(0x40A262)
@@ -172,10 +178,10 @@ func sub40A250Native() int64 {
 	return signedDuration
 }
 
-func sub40A310Native(argument int32) int64 {
+func setMatchTimerRemainingMillisNative_40A310(milliseconds int32) int64 {
 	clock := timerNativeService40A1F0(0x40A311)
 	// Original CDQ sign-extends the raw input DWORD before ADD/ADC.
-	result := int64(argument)
+	result := int64(milliseconds)
 	deadline := (uint64(clock.EDX)<<32 | uint64(clock.EAX)) + uint64(result)
 	timerNativeWrite40A1F0(0x40A323, 1, uint32(deadline))
 	timerNativeWrite40A1F0(0x40A329, 2, uint32(deadline>>32))

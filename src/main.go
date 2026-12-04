@@ -283,7 +283,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	noxflags.OnGameUnset(func(f noxflags.GameFlag) {
 		noxServer.Log.Debug("game flag unset", "flag", f)
 		if f.Has(noxflags.GameSuddenDeath) {
-			noxServer.flag3592 = false
+			noxServer.matchCountdownActive_5D539C = false
 		}
 	})
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient)

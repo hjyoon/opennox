@@ -452,7 +452,7 @@ func TestSettingEligibilityNativeWorker40AA70(t *testing.T) {
 	pop := pushSettingEligibilityNativeObserver40AA70(observer)
 	defer pop()
 	backend := uint64(1)
-	entry := reflect.ValueOf(sub40AA70Native).Pointer()
+	entry := reflect.ValueOf(checkMatchEntryEligibilityNative_40AA70).Pointer()
 	if input.Backend == "C" {
 		backend = 2
 		entry = reflect.ValueOf(cfixture.SettingEligibilityFixtureCall40AA70).Pointer()
@@ -471,7 +471,7 @@ func TestSettingEligibilityNativeWorker40AA70(t *testing.T) {
 	if input.Backend == "C" {
 		result = cfixture.SettingEligibilityFixtureCall40AA70(player)
 	} else {
-		result = sub40AA70Native(player)
+		result = checkMatchEntryEligibilityNative_40AA70(player)
 	}
 	must(trace.Sync())
 	must(rskWriteJSON4E23C0(filepath.Join(dir, "actual-return.json"), state(uint32(result))))

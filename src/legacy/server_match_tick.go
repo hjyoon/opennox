@@ -54,7 +54,7 @@ var matchLimitStateCall5096F0 = func() int32 {
 			srv.NetPrintLineToAll("chklimit.c:AutoExitToNextMap")
 		},
 		MatchStateActive: func() int32 {
-			if outer.GetFlag3592() {
+			if outer.MatchCountdownActive_5D539C() {
 				return 1
 			}
 			return 0
@@ -63,7 +63,7 @@ var matchLimitStateCall5096F0 = func() int32 {
 		ResolveHighScore: deathmatchHighScoreWinnerCall5098A0,
 		ResolveLowScore:  deathmatchLowScoreWinnerCall5095E0,
 		ClearTimer: func() int32 {
-			return sub40A1F0Native(0)
+			return setMatchTimerStateNative_40A1F0(0)
 		},
 	})
 }

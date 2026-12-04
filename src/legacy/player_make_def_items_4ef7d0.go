@@ -54,5 +54,5 @@ func playerMakeDefItemsCall4EF7D0(unit *server.Object, restoreStats, keepItems i
 }
 
 func questDefaultItemsReady4CFE00() int32 {
-	return memmap.Int32(0x5d4594, 1523072)
+	return memmap.Int32(0x5d4594, questDefaultItemFlagsOffset_748314)
 }

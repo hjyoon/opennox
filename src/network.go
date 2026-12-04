@@ -447,7 +447,7 @@ func (s *Server) sendSettings(u *server.Object) {
 			panic(err)
 		}
 		s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, buf)
-		legacy.Sub_4161E0()
+		legacy.RefreshGameSettings_4161E0()
 	}
 
 	settings := getSettings2ByInd(0)
@@ -458,8 +458,8 @@ func (s *Server) sendSettings(u *server.Object) {
 	s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, packet[:])
 
 	details := server.GameSettingsDetailsPacket(s.getServerName(), settings)
-	if legacy.Sub_40A220() != 0 && (s.GetFlag3592() || timeLimit != 0) {
-		binary.LittleEndian.PutUint32(details[45:49], legacy.Sub_40A230())
+	if legacy.MatchTimerState_40A220() != 0 && (s.MatchCountdownActive_5D539C() || timeLimit != 0) {
+		binary.LittleEndian.PutUint32(details[45:49], legacy.MatchTimerRemainingMillis_40A230())
 	}
 	s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, details[:])
 	{
@@ -512,7 +512,7 @@ func Nox_xxx_netTimerStatus_4D8F50(a1 ntype.PlayerInd, a2 int) {
 	var buf [13]byte
 	buf[0] = byte(netmsg.MSG_TIMER_STATUS)
 	binary.LittleEndian.PutUint32(buf[1:], uint32(a2))
-	binary.LittleEndian.PutUint32(buf[5:], uint32(legacy.Sub_40A230()))
+	binary.LittleEndian.PutUint32(buf[5:], uint32(legacy.MatchTimerRemainingMillis_40A230()))
 	binary.LittleEndian.PutUint32(buf[9:], s.Frame())
 	s.NetSendPacketXxx1(int(a1), buf[:13], nil, 1)
 }

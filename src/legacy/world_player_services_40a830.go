@@ -28,10 +28,10 @@ var worldPlayerDefaults40A830 = worldPlayerRuntime40A830{
 		return 0
 	},
 	GameFlags:   func() uint32 { return uint32(noxflags.GetGame()) },
-	TimerStatus: sub40A220Native,
+	TimerStatus: matchTimerStateNative_40A220,
 	TimerMode:   gameModeTimeLimit_40A180,
-	TimerStart:  func() { sub40A250Native() },
-	TimerSet:    sub40A1F0Native,
+	TimerStart:  func() { resetMatchTimerFromModeLimitNative_40A250() },
+	TimerSet:    setMatchTimerStateNative_40A1F0,
 	Send: func(recipient int32, packet []byte) int32 {
 		return int32(GetServer().S().NetSendPacketXxx1(int(recipient), packet, nil, 0))
 	},

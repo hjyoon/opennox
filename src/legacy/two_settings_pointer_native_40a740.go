@@ -179,7 +179,7 @@ func sub40A740Native() int32 {
 	return 0
 }
 
-func sub40A770Native() int32 {
+func countRoundParticipantsNative_40A770() int32 {
 	var count uint32
 	teamMode := twoSettingsPointerNativeService40A740(0x40A778, twoSettingsPointerNativeArg40A740{Word: 4}).Word
 	if teamMode != 0 {

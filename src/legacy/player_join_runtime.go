@@ -66,7 +66,7 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 	}
 	revealMinimapObjectives4DE380(index)
 	sendTeamRoster4DF2E0(index)
-	if noxflags.HasGame(noxflags.GameModeElimination) && sub40AA70Native(player.C()) == 0 {
+	if noxflags.HasGame(noxflags.GameModeElimination) && checkMatchEntryEligibilityNative_40AA70(player.C()) == 0 {
 		world.NeedPlayerStatus4174F0(player, 256)
 	}
 	GetServer().S().RebuildObjectPlayerMasks4E8110(index)

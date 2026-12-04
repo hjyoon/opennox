@@ -18,4 +18,4 @@ import "C"
 func sub_40A740() C.int { return C.int(sub40A740Native()) }
 
 //export sub_40A770
-func sub_40A770() C.int { return C.int(sub40A770Native()) }
+func sub_40A770() C.int { return C.int(countRoundParticipantsNative_40A770()) }

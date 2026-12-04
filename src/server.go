@@ -53,9 +53,9 @@ func nox_xxx_checkGameFlagPause_413A50() bool {
 }
 
 func sub_40A1A0() int {
-	return bool2int((legacy.GameModeTimeLimit_40A180(noxflags.GetGame()) != 0 || noxServer.flag3592) &&
-		memmap.Uint32(0x587000, 4660) != 0 &&
-		platformTicks() > memmap.Uint64(0x5D4594, 3468))
+	return bool2int((legacy.GameModeTimeLimit_40A180(noxflags.GetGame()) != 0 || noxServer.matchCountdownActive_5D539C) &&
+		memmap.Uint32(0x587000, legacy.MatchTimerStateOffset_588234) != 0 &&
+		platformTicks() > memmap.Uint64(0x5D4594, legacy.MatchTimerDeadlineOffset_5D5320))
 }
 
 func init() {
@@ -92,7 +92,7 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 	server.BindObjectUpdateGo("ElevatorShaftUpdate", s.updateElevatorShaftNative53B380)
 	server.BindObjectUpdateGo("SwitchUpdate", s.updateSwitchNative53B320)
 	server.BindObjectUpdateGo("TrapDoorUpdate", s.updateTrapDoorNative53DE80)
-	s.MapSend.OnEndReceive = legacy.Sub_4DE410
+	s.MapSend.OnEndReceive = legacy.MarkWorldObjectsForPlayerSync_4DE410
 	s.Objs.DefaultPickup = pickupDefault_4F31E0
 	s.Objs.XFerInvLight = legacy.Get_nox_xxx_XFerInvLight_4F5AA0()
 	return s
@@ -110,8 +110,8 @@ type Server struct {
 	mapSwitchWPName string
 	configUnbind    []func()
 
-	flag1548704 bool
-	flag3592    bool
+	eliminationObserverRulesApplied_74E734 bool // GAME.EXE 0x4D2E31 checks whether the rules were applied.
+	matchCountdownActive_5D539C            bool // GAME.EXE 0x40A2EA records the active countdown.
 }
 
 func (s *Server) Close() {
@@ -127,12 +127,12 @@ func (s *Server) S() *server.Server {
 	return s.Server
 }
 
-func (s *Server) GetFlag1548704() bool {
-	return s.flag1548704
+func (s *Server) EliminationObserverRulesApplied_74E734() bool {
+	return s.eliminationObserverRulesApplied_74E734
 }
 
-func (s *Server) GetFlag3592() bool {
-	return s.flag3592
+func (s *Server) MatchCountdownActive_5D539C() bool {
+	return s.matchCountdownActive_5D539C
 }
 
 func (s *Server) NoxScriptC() legacy.NoxScript {
@@ -221,7 +221,7 @@ func (s *Server) updateUnitsCCC() {
 	}
 }
 
-func (s *Server) nox_xxx_updateServer_4D2DA0(a1 uint64) {
+func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 	if legacy.Get_dword_5d4594_528252() == 1 && s.Frame() == uint32(legacy.Get_dword_5d4594_528260()) {
 		legacy.Nox_xxx_reconAttempt_41E390()
 	}
@@ -236,31 +236,31 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(a1 uint64) {
 		}
 	}
 	if noxflags.HasGame(noxflags.GameModeElimination) {
-		if legacy.Sub_40AA00() != 0 {
-			if !s.flag1548704 {
-				s.sub_4D2FF0()
+		if legacy.EliminationGraceElapsed_40AA00() != 0 {
+			if !s.eliminationObserverRulesApplied_74E734 {
+				s.applyEliminationObserverRules_4D2FF0()
 			}
 		} else {
-			s.flag1548704 = false
+			s.eliminationObserverRulesApplied_74E734 = false
 		}
-		if !noxflags.HasGame(noxflags.GameSuddenDeath) && !s.flag3592 {
-			for pl := s.Players.First(); pl != nil; pl = s.Players.Next(pl) {
-				if int(pl.DeathCount) > 0 {
-					if legacy.Sub_40AA00() == 0 {
+		if !noxflags.HasGame(noxflags.GameSuddenDeath) && !s.matchCountdownActive_5D539C {
+			for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
+				if int(player.DeathCount) > 0 {
+					if legacy.EliminationGraceElapsed_40AA00() == 0 {
 						break
 					}
 					if noxflags.HasGamePlay(noxflags.GameplayFlag4) {
-						if s.Teams.Count() >= legacy.Sub_40AA40() {
+						if s.Teams.Count() >= legacy.SuddenDeathPlayerThreshold_40AA40() {
 							break
 						}
-						for tm := s.Teams.First(); tm != nil; tm = s.Teams.Next(tm) {
-							if legacy.Nox_xxx_countNonEliminatedPlayersInTeam_40A830(tm) == 1 {
+						for team := s.Teams.First(); team != nil; team = s.Teams.Next(team) {
+							if legacy.Nox_xxx_countNonEliminatedPlayersInTeam_40A830(team) == 1 {
 								s.ServStartCountdown(int(s.Balance.Float("SuddenDeathCountdown")), "Settings.c:SuddenDeathImminent")
 								break
 							}
 						}
 					} else {
-						if legacy.Sub_40A770() < legacy.Sub_40AA40() {
+						if legacy.CountRoundParticipants_40A770() < legacy.SuddenDeathPlayerThreshold_40AA40() {
 							s.ServStartCountdown(int(s.Balance.Float("SuddenDeathCountdown")), "Settings.c:SuddenDeathImminent")
 						}
 					}
@@ -269,14 +269,14 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(a1 uint64) {
 			}
 		}
 	}
-	if legacy.Sub_40A6B0() != 0 {
-		sst := getServerSettings()
-		s.NetPrintCompToAll(int(*(*uint32)(unsafe.Pointer(&sst.LatencyCompensationA66))))
-		legacy.Sub_40A6A0(0)
+	if legacy.LatencyCompensationReportPending_40A6B0() != 0 {
+		settings := getServerSettings()
+		s.NetPrintCompToAll(int(*(*uint32)(unsafe.Pointer(&settings.LatencyCompensationA66))))
+		legacy.SetLatencyCompensationReportPending_40A6A0(0)
 	}
-	if (a1 - *memmap.PtrUint64(0x5D4594, 1548692)) > 0x1F4 {
+	if (ticks - *memmap.PtrUint64(0x5D4594, 1548692)) > 0x1F4 {
 		legacy.Nox_xxx_netReportAllLatency_4D3050()
-		*memmap.PtrUint64(0x5D4594, 1548692) = a1
+		*memmap.PtrUint64(0x5D4594, 1548692) = ticks
 	}
 	if noxflags.HasGame(noxflags.GameModeChat) && legacy.Sub_40A740() == 0 && s.Teams.Count() != 0 && !noxflags.HasGamePlay(noxflags.GameplayFlag2) {
 		legacy.Sub_4183C0()
@@ -286,30 +286,30 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(a1 uint64) {
 		legacy.Sub_4D71F0()
 		legacy.Nox_server_checkWarpGate_4D7600()
 		sub_4DCE00()
-		legacy.Sub_4D7A80()
+		legacy.ExpireQuestPlayerState_4D7A80()
 	}
 }
 
-func (s *Server) sub_4D2FF0() {
-	if legacy.Sub_40AA70(nil) != 0 {
-		s.flag1548704 = true
+func (s *Server) applyEliminationObserverRules_4D2FF0() {
+	if legacy.CheckMatchEntryEligibility_40AA70(nil) != 0 {
+		s.eliminationObserverRulesApplied_74E734 = true
 		return
 	}
-	for pl := s.Players.First(); pl != nil; pl = s.Players.Next(pl) {
-		if pl.StatusFlags&1 != 0 {
-			legacy.Nox_xxx_netNeedTimestampStatus_4174F0(pl, 256)
+	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
+		if player.StatusFlags&1 != 0 {
+			legacy.Nox_xxx_netNeedTimestampStatus_4174F0(player, 256)
 		}
 	}
-	s.flag1548704 = true
+	s.eliminationObserverRulesApplied_74E734 = true
 }
 
 func (s *Server) ServStartCountdown(sec int, id strman.ID) { // nox_xxx_servStartCountdown_40A2A0
-	*memmap.PtrUint64(0x5D4594, 3468) = platformTicks() + 1000*uint64(sec)
-	legacy.Sub_40A1F0(1)
+	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineOffset_5D5320) = platformTicks() + 1000*uint64(sec)
+	legacy.SetMatchTimerState_40A1F0(1)
 	if id != "" {
 		s.NetPrintLineToAll(id)
 	}
-	s.flag3592 = true
+	s.matchCountdownActive_5D539C = true
 }
 
 func (s *Server) SetGameModeTimeLimit_40A040(modeFlags int, minutes int) {
@@ -317,7 +317,7 @@ func (s *Server) SetGameModeTimeLimit_40A040(modeFlags int, minutes int) {
 	if memmap.Uint8(0x5D4594, 3500+uintptr(modeIndex)) == byte(minutes) {
 		return
 	}
-	if !(!noxflags.HasGame(noxflags.GameSuddenDeath) && !s.flag3592) {
+	if !(!noxflags.HasGame(noxflags.GameSuddenDeath) && !s.matchCountdownActive_5D539C) {
 		message := s.Strings().GetStringInFile("NotInSuddenDeath", "settings.c")
 		nox_xxx_printCentered_445490(message)
 		return
@@ -337,7 +337,7 @@ func (s *Server) SetGameModeTimeLimit_40A040(modeFlags int, minutes int) {
 		}
 	}
 	*memmap.PtrUint8(0x5D4594, 3500+uintptr(modeIndex)) = byte(minutes)
-	*memmap.PtrUint64(0x5D4594, 3468) = platformTicks() + 60000*uint64(minutes)
+	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineOffset_5D5320) = platformTicks() + 60000*uint64(minutes)
 }
 
 func (s *Server) nox_xxx_gameTick_4D2580_server_B(ticks uint64) bool {
@@ -413,8 +413,8 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_E() {
 			s.spells.walls.associateSavedWalls_5003B0(unit)
 		}
 	}
-	if legacy.Nox_xxx_get_57AF20() != 0 && legacy.Sub_57B140() {
-		legacy.Sub_57B0A0()
+	if legacy.PauseFXActive_57AF20() != 0 && legacy.PauseFXExpired_57B140() {
+		legacy.FinishPauseFX_57B0A0()
 	}
 	if s.nox_xxx_isQuest_4D6F50() {
 		s.switchQuestIfRequested4D6FD0()
@@ -694,10 +694,10 @@ func (s *Server) newSession() error {
 	legacy.Sub_4D15C0()
 	legacy.SetImportantRecipientMask_85B404(0x80000000)
 	s.Players.SetHost(nil, nil)
-	legacy.Sub_4D7B40()
+	legacy.ClearQuestPlayerState_4D7B40()
 	legacy.Sub_41E4B0(0)
 	s.Objs.ResetObjectScriptIDs()
-	legacy.Sub_56F1C0()
+	legacy.InitPlayerProtection_56F1C0()
 	s.Players.ResetAll()
 	s.NetList.ResetAll()
 	legacy.ResetImportantRateControls_4E4EF0()
@@ -713,7 +713,7 @@ func (s *Server) newSession() error {
 	}
 	legacy.Nox_motd_4463E0(1)
 	s.TeamsReset()
-	legacy.Sub_4259C0()
+	legacy.InitPrivatePlayerRecords_4259C0()
 	s.Players.Camper.Reset()
 	if legacy.Sub_518770() == 0 {
 		return errors.New("sub_518770 failed")
@@ -755,7 +755,7 @@ func (s *Server) newSession() error {
 		}
 	}
 	s.Abils.Init4FB990()
-	if legacy.Nox_xxx_allocPendingOwnsArray_516EE0() == 0 {
+	if legacy.AllocPendingOwnership_516EE0() == 0 {
 		return errors.New("nox_xxx_allocPendingOwnsArray_516EE0 failed")
 	}
 	legacy.Sub_421B10()
@@ -779,12 +779,12 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	s.ai.Free()
 	sub_4DB100()
 	legacy.Sub_421B10()
-	legacy.Sub_516F10()
+	legacy.FreePendingOwnership_516F10()
 	s.nox_xxx_replayStopSave_4D33B0()
 	s.nox_xxx_replayStopReadMB_4D3530()
 	s.Players.ResetAll()
 	legacy.Sub_446490(1)
-	legacy.Sub_4259F0()
+	legacy.FreePrivatePlayerRecords_4259F0()
 	s.nox_xxx_mapSwitchLevel_4D12E0(false)
 	s.nox_xxx_mapLoad_40A380()
 	legacy.ResetImportantPacketQueue_4E4DE0()
@@ -899,9 +899,9 @@ func (s *Server) nox_server_loadMapFile_4CF5F0(mname string, noCrypt bool) error
 		noxflags.UnsetGame(noxflags.GameSuddenDeath)
 		legacy.Sub_470680()
 		legacy.Sub_4D0550(fname)
-		legacy.Sub_4161E0()
+		legacy.RefreshGameSettings_4161E0()
 		if !noxflags.HasGame(noxflags.GameModeChat) {
-			legacy.Sub_4165F0(0, 1)
+			legacy.CopyGameSettingsRecord_4165F0(0, 1)
 		}
 	}
 	alloc.StrCopy(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 1523080)), 1024), mname)
@@ -922,7 +922,7 @@ func (s *Server) SwitchMap(fname string) {
 	}
 	name = strings.ToLower(name)
 	nox_common_checkMapFile(name)
-	legacy.Sub_4CFDF0(int(memmap.Uint32(0x973F18, 3800)))
+	legacy.SetQuestDefaultItemFlags_4CFDF0(int(memmap.Uint32(0x973F18, 3800)))
 	copy(ptr2408, v5[:])
 	legacy.Set_dword_5d4594_1548524(1)
 	mname := fname
@@ -1077,7 +1077,7 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 		}
 	} else {
 		gameLog.Println("setting chat mode")
-		legacy.Sub_40A1F0(0)
+		legacy.SetMatchTimerState_40A1F0(0)
 		noxflags.UnsetGame(noxflags.GameModeMask)
 		noxflags.SetGame(noxflags.GameModeChat)
 		if s.Teams.Count() != 0 {
@@ -1137,7 +1137,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 		team.ChatSpawnFlag = nil
 	}
 
-	legacy.Sub_516F30()
+	legacy.ClearPendingOwnership_516F30()
 	legacy.Sub_421B10()
 	acl := [3]uint32{
 		25, 25, 25,
@@ -1222,7 +1222,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 	s.Map.Debug.Reset()
 	s.MapGroups.Reset()
 	legacy.ResetSentryGlobeList_510E50()
-	legacy.Sub_4D1610()
+	legacy.ResetScavengerTreasureGoal_4D1610()
 	legacy.Sub_4EC5B0()
 	s.S().TradeReset50E360()
 	s.S().MonsterSpawnReset50D7E0()

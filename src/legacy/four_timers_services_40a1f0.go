@@ -5,7 +5,7 @@ import "encoding/binary"
 func timerStatusPacket4D8F50(status int32) [13]byte {
 	packet := [13]byte{0xd3}
 	binary.LittleEndian.PutUint32(packet[1:5], uint32(status))
-	binary.LittleEndian.PutUint32(packet[5:9], uint32(sub40A230Native()))
+	binary.LittleEndian.PutUint32(packet[5:9], uint32(matchTimerRemainingMillisNative_40A230()))
 	binary.LittleEndian.PutUint32(packet[9:13], gameFrame())
 	return packet
 }

@@ -73,8 +73,8 @@ func Nox_xxx_playerDoSchedSpellQueue_4FB1D0(a1 *server.Object, a2 *server.Object
 	playerDoScheduledSpellQueueLegacy4FB1D0(a1, a2)
 }
 
-func Sub_4D79C0(a1 *server.Object) {
-	questPlayerStateRemove4D79C0(a1)
+func RemoveQuestPlayerState_4D79C0(unit *server.Object) {
+	questPlayerStateRemove4D79C0(unit)
 }
 
 // PlayWeaponPickupSound_53A6C0 retains the material/class-specific pickup

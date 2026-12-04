@@ -128,13 +128,13 @@ func game1SettingsOldSource40AA00(t *testing.T) []byte {
 func game1SettingsCallGo40AA00(entry, argument uint32) uint32 {
 	switch entry {
 	case 0x40aa00:
-		return uint32(sub40AA00Native())
+		return uint32(eliminationGraceElapsedNative_40AA00())
 	case 0x40aa20:
-		return uint32(sub40AA20Native())
+		return uint32(eliminationDeathStatusReportedNative_40AA20())
 	case 0x40aa30:
-		return uint32(sub40AA30Native(int32(argument)))
+		return uint32(setEliminationDeathStatusReportedNative_40AA30(int32(argument)))
 	case 0x40aa40:
-		return uint32(sub40AA40Native())
+		return uint32(suddenDeathPlayerThresholdNative_40AA40())
 	case 0x40aa60:
 		return uint32(sub40AA60Native(int32(argument)))
 	case 0x40e090:
@@ -284,7 +284,7 @@ func TestGame1SettingsScalarPEOrder40AA00(t *testing.T) {
 				}
 				var got uint32
 				if backend == "Go" {
-					got = uint32(sub40AA00Native())
+					got = uint32(eliminationGraceElapsedNative_40AA00())
 				} else {
 					got = cfixture.Game1SettingsCallC40AA00(0x40aa00, 0)
 				}
@@ -309,11 +309,11 @@ func TestGame1SettingsScalarLiveAliases40AA00(t *testing.T) {
 	restore := game1SettingsSave40AA00(t)
 	defer restore()
 	for _, v := range []uint32{0x80000001, 0xffffffff} {
-		if uint32(sub40AA30Native(int32(v))) != v || cfixture.Game1SettingsCallC40AA00(0x40aa20, 0) != v {
+		if uint32(setEliminationDeathStatusReportedNative_40AA30(int32(v))) != v || cfixture.Game1SettingsCallC40AA00(0x40aa20, 0) != v {
 			t.Fatal("Go setter immediately visible to actual C getter")
 		}
 		v ^= 0x01020304
-		if cfixture.Game1SettingsCallC40AA00(0x40aa30, v) != v || uint32(sub40AA20Native()) != v {
+		if cfixture.Game1SettingsCallC40AA00(0x40aa30, v) != v || uint32(eliminationDeathStatusReportedNative_40AA20()) != v {
 			t.Fatal("actual C setter immediately visible to Go getter")
 		}
 	}

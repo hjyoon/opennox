@@ -17,7 +17,7 @@ func settingEligibilityNativeServiceDefault40AA70(site uint32, arguments []setti
 	case 0x40AA8A, 0x40AACF, 0x40AB02, 0x40AB10, 0x40AB49, 0x40AB77, 0x40AB88:
 		return settingEligibilityNativeReply40AA70{Word: rawDefaultDamageGameFlagsNative4E0B30(arguments[0].Word)}
 	case 0x40AA96:
-		return settingEligibilityNativeReply40AA70{Word: uint32(sub40A770Native())}
+		return settingEligibilityNativeReply40AA70{Word: uint32(countRoundParticipantsNative_40A770())}
 	case 0x40AAC1:
 		return settingEligibilityNativeReply40AA70{Word: uint32(sub40A740Native())}
 	case 0x40AAED:
@@ -33,7 +33,7 @@ func settingEligibilityNativeServiceDefault40AA70(site uint32, arguments []setti
 	case 0x40ABA8:
 		return settingEligibilityNativeReply40AA70{Pointer: unsafe.Pointer(GetServer().S().Players.Next((*server.Player)(arguments[0].Pointer)))}
 	case 0x40ABBC:
-		return settingEligibilityNativeReply40AA70{Word: uint32(sub40AA00Native())}
+		return settingEligibilityNativeReply40AA70{Word: uint32(eliminationGraceElapsedNative_40AA00())}
 	default:
 		panic("unknown setting eligibility service site")
 	}

@@ -88,11 +88,11 @@ func suddenDeathNativeObserverCurrent40A970() *suddenDeathNativeObserver40A970 {
 func suddenDeathNativeCell40A970(field int) unsafe.Pointer {
 	switch field {
 	case 1:
-		return memmap.PtrOff(0x5D4594, 3520)
+		return memmap.PtrOff(0x5D4594, eliminationStartFrameOffset_5D5354)
 	case 2:
-		return memmap.PtrOff(0x5D4594, 3536)
+		return memmap.PtrOff(0x5D4594, eliminationDeathStatusReportedOffset_5D5364)
 	case 3:
-		return memmap.PtrOff(0x5D4594, 3476)
+		return memmap.PtrOff(0x5D4594, suddenDeathPlayerThresholdOffset_5D5328)
 	case 4:
 		return memmap.PtrOff(0x5D4594, 1392)
 	default:

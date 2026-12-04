@@ -135,26 +135,26 @@ func (s *Server) playerIncrementElimDeath4D8D40(playerUnit *server.Object) {
 		return
 	}
 
-	if legacy.Sub_40AA00() != 0 && legacy.Sub_40AA20() == 0 {
+	if legacy.EliminationGraceElapsed_40AA00() != 0 && legacy.EliminationDeathStatusReported_40AA20() == 0 {
 		for current := s.Players.First(); current != nil; current = s.Players.Next(current) {
 			if current.StatusFlags&1 != 0 {
 				s.NeedPlayerStatus4174F0(current, 256)
 			}
 		}
-		legacy.Sub_40AA30(1)
+		legacy.SetEliminationDeathStatusReported_40AA30(1)
 	}
-	if noxflags.HasGame(noxflags.GameSuddenDeath) || s.GetFlag3592() || legacy.Sub_40AA00() == 0 {
+	if noxflags.HasGame(noxflags.GameSuddenDeath) || s.MatchCountdownActive_5D539C() || legacy.EliminationGraceElapsed_40AA00() == 0 {
 		return
 	}
 
 	if !noxflags.HasGamePlay(noxflags.GameplayFlag4) {
-		if legacy.Sub_40A770() >= legacy.Sub_40AA40() {
+		if legacy.CountRoundParticipants_40A770() >= legacy.SuddenDeathPlayerThreshold_40AA40() {
 			return
 		}
 		s.startEliminationCountdown4D8D40()
 		return
 	}
-	if int(uint8(s.Teams.Count())) >= legacy.Sub_40AA40() {
+	if int(uint8(s.Teams.Count())) >= legacy.SuddenDeathPlayerThreshold_40AA40() {
 		return
 	}
 	for team := s.Teams.First(); team != nil; team = s.Teams.Next(team) {

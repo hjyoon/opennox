@@ -47,7 +47,7 @@ func (s *Server) playerGoObserver_4E6860(pl *server.Player, notify, keep int) in
 		},
 		anyPlayers: legacy.Nox_xxx_gamePlayIsAnyPlayers_40A8A0,
 		resetState: func() {
-			legacy.Sub_40A1F0(0)
+			legacy.SetMatchTimerState_40A1F0(0)
 		},
 		forceLessons: func() {
 			legacy.Nox_xxx_playerForceSendLessons_416E50(1)

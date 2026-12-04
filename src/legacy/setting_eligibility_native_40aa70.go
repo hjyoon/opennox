@@ -141,7 +141,7 @@ func settingEligibilityNativeService40AA70(site uint32, arguments ...settingElig
 	return settingEligibilityNativeServiceDefault40AA70(site, arguments)
 }
 
-func sub40AA70Native(player unsafe.Pointer) int32 {
+func checkMatchEntryEligibilityNative_40AA70(player unsafe.Pointer) int32 {
 	defer func() { runtime.KeepAlive(player) }()
 	// The actual getter is called first and its full pointer remains cached.
 	info := settingEligibilityNativeService40AA70(0x40AA72).Pointer

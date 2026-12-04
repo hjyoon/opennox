@@ -9,6 +9,6 @@ import "github.com/opennox/opennox/v1/legacy"
 func initDedicatedHostSettings(refresh func()) {
 	sub_4165D0(0)
 	refresh()
-	legacy.Sub_4165F0(0, 1)
+	legacy.CopyGameSettingsRecord_4165F0(0, 1)
 	sub_4165D0(1)
 }

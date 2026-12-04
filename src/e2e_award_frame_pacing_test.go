@@ -59,7 +59,7 @@ func TestE2EAwardFramePacingNeverInjectsPauseClockOrAwardResults(t *testing.T) {
 			}
 			calls[name]++
 			switch name {
-			case "Sleep", "LoopSleep", "RateWait", "SetRateLimit", "SetFrame", "IncFrame", "SetGame", "UnsetGame", "SetEngine", "UnsetEngine", "PauseFXStart57AF30", "Sub_57B0A0", "SetCoopPaused_413A00", "SetPlayerState", "tick", "nox_ticks_reset_416D40":
+			case "Sleep", "LoopSleep", "RateWait", "SetRateLimit", "SetFrame", "IncFrame", "SetGame", "UnsetGame", "SetEngine", "UnsetEngine", "PauseFXStart57AF30", "FinishPauseFX_57B0A0", "SetCoopPaused_413A00", "SetPlayerState", "tick", "nox_ticks_reset_416D40":
 				t.Errorf("observer injects pause/pacing outcome through %s", name)
 			}
 		}
@@ -80,7 +80,7 @@ func TestE2EAwardFramePacingNeverInjectsPauseClockOrAwardResults(t *testing.T) {
 		}
 		return true
 	})
-	for _, name := range []string{"Nox_xxx_plyrGiveExp_4EF3A0_exp_level", "Nox_xxx_spellGrantToPlayer_4FB550", "SetHalberd", "Now", "Since", "Ticks", "ClientQuickbarSnapshot", "Nox_xxx_get_57AF20", "HasGame", "Frame", "setEnableFrameLimit", "Screen", "Key"} {
+	for _, name := range []string{"Nox_xxx_plyrGiveExp_4EF3A0_exp_level", "Nox_xxx_spellGrantToPlayer_4FB550", "SetHalberd", "Now", "Since", "Ticks", "ClientQuickbarSnapshot", "PauseFXActive_57AF20", "HasGame", "Frame", "setEnableFrameLimit", "Screen", "Key"} {
 		if calls[name] == 0 {
 			t.Errorf("missing real award/pacing observer: %s", name)
 		}

@@ -17,7 +17,7 @@ func nox_xxx_mapFindCrown_4CFC30() {
 
 //export sub_4CFDF0
 func sub_4CFDF0(value C.int) C.int {
-	Sub_4CFDF0(int(value))
+	SetQuestDefaultItemFlags_4CFDF0(int(value))
 	return value
 }
 
@@ -33,7 +33,7 @@ func nox_xxx_scavengerTreasureMax_4D1600() C.int {
 }
 
 //export sub_4D1610
-func sub_4D1610() { Sub_4D1610() }
+func sub_4D1610() { ResetScavengerTreasureGoal_4D1610() }
 
 //export nox_xxx_servResetPlayers_4D23C0
 func nox_xxx_servResetPlayers_4D23C0() C.int { return C.int(resetRoundPlayers()) }

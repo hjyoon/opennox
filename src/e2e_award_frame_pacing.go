@@ -78,7 +78,7 @@ func (sc *e2eScenario) CheckAwardFramePacing(name string) {
 		var draws int
 		var pos types.Pointf
 		sc.addWhen(0, label+" actual award input", 1200, func() bool {
-			return !noxflags.HasGame(noxflags.GamePause) && legacy.Nox_xxx_get_57AF20() == 0 && legacy.Sub_45D9B0() == 0
+			return !noxflags.HasGame(noxflags.GamePause) && legacy.PauseFXActive_57AF20() == 0 && legacy.Sub_45D9B0() == 0
 		}, func() {
 			switch award.kind {
 			case "level-up":
@@ -108,7 +108,7 @@ func (sc *e2eScenario) CheckAwardFramePacing(name string) {
 			e2eLog.Printf("AWARD PACING INPUT: kind=%s item=%s real_award_path=true", award.kind, award.item)
 		})
 		sc.addWhen(1, label+" naturally paused rendering", 1200, func() bool {
-			return noxflags.HasGame(noxflags.GamePause) && legacy.Nox_xxx_get_57AF20() != 0 && (award.kind != "new-spell" || legacy.Sub_45D9B0() != 0)
+			return noxflags.HasGame(noxflags.GamePause) && legacy.PauseFXActive_57AF20() != 0 && (award.kind != "new-spell" || legacy.Sub_45D9B0() != 0)
 		}, func() {
 			started, ticks = time.Now(), platform.Ticks()
 			frame, draws, pos = noxServer.Frame(), noxClient.Debug.DrawCnt, unit.PosVec
@@ -117,7 +117,7 @@ func (sc *e2eScenario) CheckAwardFramePacing(name string) {
 		sc.add(15, label+" measure live render pacing", func() {
 			elapsed := time.Since(started)
 			loops, rendered := int(platform.Ticks()-ticks), noxClient.Debug.DrawCnt-draws
-			if !noxflags.HasGame(noxflags.GamePause) || legacy.Nox_xxx_get_57AF20() == 0 || !useFrameLimit {
+			if !noxflags.HasGame(noxflags.GamePause) || legacy.PauseFXActive_57AF20() == 0 || !useFrameLimit {
 				e2eError(fmt.Errorf("award pause ended before pacing was observed"))
 				return
 			}
@@ -132,7 +132,7 @@ func (sc *e2eScenario) CheckAwardFramePacing(name string) {
 		})
 		sc.Screen(label + " actual paused framebuffer")
 		sc.addWhen(1, label+" natural award completion", 6200, func() bool {
-			return legacy.Nox_xxx_get_57AF20() == 0 && legacy.Sub_45D9B0() == 0
+			return legacy.PauseFXActive_57AF20() == 0 && legacy.Sub_45D9B0() == 0
 		}, nil)
 		if award.kind == "new-spell" {
 			sc.Key(keybind.KeyB, label+" close book through B input")

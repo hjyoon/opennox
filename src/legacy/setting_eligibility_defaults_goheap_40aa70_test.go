@@ -283,7 +283,7 @@ func seExtraInitializePlayer40AA70(t *testing.T, p *server.Player, in *seExtraIn
 func seExtraCall40AA70(t *testing.T, backend string, player unsafe.Pointer) int32 {
 	t.Helper()
 	if backend == "Go" {
-		return sub40AA70Native(player)
+		return checkMatchEntryEligibilityNative_40AA70(player)
 	}
 	if backend == "C" {
 		return cfixture.SettingEligibilityFixtureCall40AA70(player)

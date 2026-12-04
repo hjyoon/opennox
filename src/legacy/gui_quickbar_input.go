@@ -244,7 +244,7 @@ func g2qBlocked() int32 {
 	if h := game2QuickbarTestHooks; h != nil && h.Blocked != nil {
 		return int32(h.Blocked())
 	}
-	return int32(Nox_xxx_get_57AF20())
+	return int32(PauseFXActive_57AF20())
 }
 func g2qEnabled(spell uint32) bool {
 	if h := game2QuickbarTestHooks; h != nil && h.Enabled != nil {

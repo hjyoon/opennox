@@ -429,7 +429,7 @@ func TestPrivatePlayerRecordsNativeDefaultLifecycleCABI(t *testing.T) {
 	privateRecordsDefaultStore(t)
 	for cycle := 0; cycle < 3; cycle++ {
 		t.Run(fmt.Sprint(cycle), func(t *testing.T) {
-			Sub_4259C0()
+			InitPrivatePlayerRecords_4259C0()
 			name, freeName := alloc.CString16("Guide")
 			defer freeName()
 			// Use the actual Go registration wrappers and their C entries.
@@ -453,7 +453,7 @@ func TestPrivatePlayerRecordsNativeDefaultLifecycleCABI(t *testing.T) {
 			}
 			p = Sub_425AD0(-7, name)
 			Sub_425B30(p, 4)
-			Sub_4259F0()
+			FreePrivatePlayerRecords_4259F0()
 			if Sub_425A70(-7) != nil || alloc.TryFreePtr(p) || memmap.Uint32(0x5D4594, 599472) != 1 {
 				t.Fatal("server teardown did not release/reuse initialized list")
 			}
@@ -464,7 +464,7 @@ func TestPrivatePlayerRecordsNativeDefaultLifecycleCABI(t *testing.T) {
 
 func TestPrivatePlayerRecordsNativeFullPlayerNameCABI(t *testing.T) {
 	privateRecordsDefaultStore(t)
-	Sub_4259C0()
+	InitPrivatePlayerRecords_4259C0()
 	s := server.NewHigh(nil, nil, strman.New())
 	defer s.Close()
 	pl := s.Players.ResetInd(0)
@@ -497,7 +497,7 @@ func TestPrivatePlayerRecordsNativeFullPlayerNameCABI(t *testing.T) {
 
 func TestPrivatePlayerRecordsNativeTypedPayloadConsumerCABI(t *testing.T) {
 	privateRecordsDefaultStore(t)
-	Sub_4259C0()
+	InitPrivatePlayerRecords_4259C0()
 	name, freeName := alloc.CString16("Team")
 	defer freeName()
 	p := Sub_425AD0(-23, name)
@@ -514,5 +514,5 @@ func TestPrivatePlayerRecordsNativeTypedPayloadConsumerCABI(t *testing.T) {
 		t.Fatal("native C name/ID/team payload consumer", got, want)
 	}
 	runtime.GC()
-	Sub_4259F0()
+	FreePrivatePlayerRecords_4259F0()
 }

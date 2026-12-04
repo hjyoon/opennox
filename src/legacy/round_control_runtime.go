@@ -17,9 +17,11 @@ func Sub_417CF0() {
 	sub417CF0Native()
 }
 
-func Sub_40A220() int { return int(sub40A220Native()) }
+func MatchTimerState_40A220() int { return int(matchTimerStateNative_40A220()) }
 
-func Sub_40A230() uint32 { return uint32(sub40A230Native()) }
+func MatchTimerRemainingMillis_40A230() uint32 {
+	return uint32(matchTimerRemainingMillisNative_40A230())
+}
 
 func Sub_41D1A0(value int) {
 	*memmap.PtrInt32(0x5D4594, 527720) = int32(value)

@@ -155,7 +155,7 @@ func handleServerPerformanceEvent(event int32, first, second uintptr) int32 {
 	case 2106, 2107, 2108, 2109:
 		serverOptionChild(serverPerformanceWindow, 2110).SetEnabled(id == 2109)
 		binary.LittleEndian.PutUint32(settings[advancedPerfRateMode:], uint32(id-2106))
-		sub40A6A0Native(1)
+		setLatencyCompensationReportPendingNative_40A6A0(1)
 	case 2130:
 		closeServerPerformanceWindow()
 	}

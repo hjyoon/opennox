@@ -40,8 +40,8 @@ func sendGameSettings() int32 {
 		byte(gameModeScoreLimit_40A020(int16(settings.GameFlags))), gameModeTimeLimit_40A180(int16(settings.GameFlags)))
 	name := alloc.GoStringS(memmap.Slice(0x5d4594, 1324)[:16])
 	details := server.GameSettingsDetailsPacket(name, settings)
-	if sub40A220Native() != 0 && (GetServer().GetFlag3592() || gameModeTimeLimit_40A180(int16(settings.GameFlags)) != 0) {
-		binary.LittleEndian.PutUint32(details[45:49], uint32(sub40A230Native()))
+	if matchTimerStateNative_40A220() != 0 && (GetServer().MatchCountdownActive_5D539C() || gameModeTimeLimit_40A180(int16(settings.GameFlags)) != 0) {
+		binary.LittleEndian.PutUint32(details[45:49], uint32(matchTimerRemainingMillisNative_40A230()))
 	}
 	const clients = int32(0x80 | server.HostPlayerIndex)
 	sendImportantPacketNative(clients, unsafe.Pointer(&game[0]), int32(len(game)), nil, 0, 1)
@@ -60,8 +60,8 @@ func Sub_409B80() string {
 	return alloc.GoString((*byte)(sub409B80Native()))
 }
 
-func Sub_40A250() {
-	sub40A250Native()
+func ResetMatchTimerFromModeLimit_40A250() {
+	resetMatchTimerFromModeLimitNative_40A250()
 }
 
 func Sub_40A970() {

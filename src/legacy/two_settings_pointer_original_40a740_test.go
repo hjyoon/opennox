@@ -446,7 +446,7 @@ func TestTwoSettingsPointerNativeWorker40A740(t *testing.T) {
 	backend := uint64(1)
 	entry := reflect.ValueOf(sub40A740Native).Pointer()
 	if in.Entry == 0x40a770 {
-		entry = reflect.ValueOf(sub40A770Native).Pointer()
+		entry = reflect.ValueOf(countRoundParticipantsNative_40A770).Pointer()
 	}
 	if input.Backend == "C" {
 		backend = 2
@@ -465,7 +465,7 @@ func TestTwoSettingsPointerNativeWorker40A740(t *testing.T) {
 		case 0x40a740:
 			result = sub40A740Native()
 		case 0x40a770:
-			result = sub40A770Native()
+			result = countRoundParticipantsNative_40A770()
 		default:
 			t.Fatal("input entry")
 		}

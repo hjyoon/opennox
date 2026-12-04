@@ -20,7 +20,7 @@ func Sub_426060() {
 		settings := (*[44]byte)(serverSettingsAddress_416640())
 		game := (*[54]byte)(cliGamedataNative416590(0))
 		header := questStatsHeader()
-		binary.NativeEndian.PutUint16(header, uint16(Sub_40A770()))
+		binary.NativeEndian.PutUint16(header, uint16(CountRoundParticipants_40A770()))
 		binary.NativeEndian.PutUint32(header[4:], binary.NativeEndian.Uint32(settings[40:]))
 		binary.NativeEndian.PutUint32(header[8:], memmap.Uint32(0x587000, 60072))
 		header[16] = byte(bool2int(game[53]&0xc0 != 0))

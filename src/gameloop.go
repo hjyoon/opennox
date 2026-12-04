@@ -578,7 +578,7 @@ func (s *Server) MainLoop() error {
 		return err
 	}
 	legacy.Sub_43AA70()
-	initDedicatedHostSettings(legacy.Sub_4161E0)
+	initDedicatedHostSettings(legacy.RefreshGameSettings_4161E0)
 	execGameStartupCommands(context.Background())
 	s.mainloopInit()
 	// Console exit and the normal server shutdown path clear this flag too.
@@ -1000,7 +1000,7 @@ func mainloopMaybeSwitchMapXXX() {
 		legacy.Sub_459D50(0)
 	}
 	if noxServer.Frame() >= memmap.Uint32(0x5D4594, 816400) {
-		legacy.Sub_4161E0()
+		legacy.RefreshGameSettings_4161E0()
 		legacy.Sub_416690()
 		*memmap.PtrUint32(0x5D4594, 816400) = noxServer.Frame() + noxServer.SecToFrames(60)
 	}

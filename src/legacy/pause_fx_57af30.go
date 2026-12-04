@@ -22,12 +22,12 @@ const (
 )
 
 type pauseFXState57AF30 struct {
-	active  bool
-	timed   bool
-	mode    int32
-	started uint64
-	unit    *server.Object
-	effect  *server.Object
+	active  bool           // GAME.EXE 0x83C830
+	timed   bool           // GAME.EXE timeout at 0x83C828 with high word at 0x83C82C
+	mode    int32          // GAME.EXE 0x83C810
+	started uint64         // GAME.EXE 0x83C820 and 0x83C824
+	unit    *server.Object // GAME.EXE 0x83C818
+	effect  *server.Object // GAME.EXE 0x83C814
 }
 
 type pauseFXRuntime57AF30 struct {

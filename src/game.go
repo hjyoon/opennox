@@ -1160,8 +1160,8 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 					v13 = 1
 				}
 			}
-			legacy.Sub_40A1F0(v13)
-			legacy.Sub_40A250()
+			legacy.SetMatchTimerState_40A1F0(v13)
+			legacy.ResetMatchTimerFromModeLimit_40A250()
 			v60 := noxflags.GetGame()
 			v58 := legacy.Sub_459870()
 			stt0 := getSettings2ByInd(0)
@@ -1197,7 +1197,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 	}
 	s.AI.Paths.Sub50AFA0()
 	s.AI.Paths.IndexObjects()
-	*memmap.PtrUint32(0x5D4594, 1548528) = 0
+	*memmap.PtrUint32(0x5D4594, legacy.ScavengerTreasureGoalOffset_74E684) = 0
 	legacy.Set_dword_5d4594_1548532(nil)
 	if memmap.Uint32(0x5D4594, 1548708) == 0 {
 		*memmap.PtrUint32(0x5D4594, 1548708) = uint32(s.Types.ByID("PlayerStart").Ind())
@@ -1348,7 +1348,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 	}
 	nox_ticks_reset_416D40()
 	legacy.Sub_40A970()
-	s.flag1548704 = false
+	s.eliminationObserverRulesApplied_74E734 = false
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		legacy.Sub_4D71E0(0)
 		if s.Doors.QuestSilverKeySharing_4D72C0() {

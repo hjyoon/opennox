@@ -26,7 +26,7 @@ func twoSettingsPointerExtraCall40A740(t *testing.T, backend string, entry uint3
 	case 0x40a740:
 		return sub40A740Native()
 	case 0x40a770:
-		return sub40A770Native()
+		return countRoundParticipantsNative_40A770()
 	default:
 		t.Fatal("declared extra-control entry")
 		return 0

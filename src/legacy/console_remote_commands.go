@@ -85,7 +85,7 @@ func consolePlayerObserve(pl *server.Player, text string) {
 		if !forced {
 			GetServer().S().NeedPlayerStatus4174F0(pl, 256)
 		}
-		if noxflags.HasGame(noxflags.GameModeElimination) && sub40A770Native() == 1 {
+		if noxflags.HasGame(noxflags.GameModeElimination) && countRoundParticipantsNative_40A770() == 1 {
 			deathmatchLowScoreWinnerCall5095E0()
 		}
 	}

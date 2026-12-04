@@ -7,13 +7,17 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
+const (
+	latencyCompensationReportPendingOffset_5D5398 = 3588 // GAME.EXE 0x40A6A4 stores the pending report word.
+)
+
 func gameModeTimeLimit_40A180(value int16) uint8 {
 	index := gameModeRuleIndex_409A70(value)
 	return *(*uint8)(memmap.PtrOff(0x5D4594, 3500+uintptr(index)))
 }
 
-func sub40A220Native() int32 {
-	return int32(*(*uint32)(memmap.PtrOff(0x587000, 4660)))
+func matchTimerStateNative_40A220() int32 {
+	return int32(*(*uint32)(memmap.PtrOff(0x587000, MatchTimerStateOffset_588234)))
 }
 
 func sub40A3C0Native(value uint32) uint32 {
@@ -23,13 +27,13 @@ func sub40A3C0Native(value uint32) uint32 {
 	return value
 }
 
-func sub40A6A0Native(value int32) int32 {
-	*(*uint32)(memmap.PtrOff(0x5D4594, 3588)) = uint32(value)
+func setLatencyCompensationReportPendingNative_40A6A0(value int32) int32 {
+	*(*uint32)(memmap.PtrOff(0x5D4594, latencyCompensationReportPendingOffset_5D5398)) = uint32(value)
 	return value
 }
 
-func sub40A6B0Native() int32 {
-	return int32(*(*uint32)(memmap.PtrOff(0x5D4594, 3588)))
+func latencyCompensationReportPendingNative_40A6B0() int32 {
+	return int32(*(*uint32)(memmap.PtrOff(0x5D4594, latencyCompensationReportPendingOffset_5D5398)))
 }
 
 // The sealed original checks five live key/value pairs in order. A duplicate

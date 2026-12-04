@@ -89,7 +89,7 @@ func Nox_xxx_quickBarToggle_460920() {
 		closeQuickbar()
 		return
 	}
-	if quickbarControlStorage.expanded != 0 || Nox_xxx_get_57AF20() != 0 {
+	if quickbarControlStorage.expanded != 0 || PauseFXActive_57AF20() != 0 {
 		return
 	}
 	if quickbarControlStorage.trapVisible == 1 {

@@ -92,10 +92,10 @@ func clientGameSettings2Packet(data []byte) {
 	applyServerSpellMask(unsafe.Pointer(&settings[24]))
 	copy(settings[44:52], data[37:45])
 	if limit := binary.LittleEndian.Uint32(data[45:49]); limit != 0 {
-		sub40A1F0Native(1)
-		sub40A310Native(int32(limit))
+		setMatchTimerStateNative_40A1F0(1)
+		setMatchTimerRemainingMillisNative_40A310(int32(limit))
 	} else {
-		sub40A1F0Native(0)
+		setMatchTimerStateNative_40A1F0(0)
 	}
 	copy(snapshot, settings)
 	if Nox_client_isConnected() && legacyWords.dword_5d4594_1200768 != 0 {

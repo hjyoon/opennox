@@ -108,7 +108,7 @@ func (s *Server) playerObjectPacketNative518C30(unit *server.Object) [12]byte {
 		server.PlayerState24, server.PlayerStateShakeFist, server.PlayerState27,
 		server.PlayerStatePoint, server.PlayerState29, server.PlayerStateLaugh,
 		server.PlayerState30, server.PlayerState32:
-		animFrame = update.Field59_0
+		animFrame = update.AnimationFrame
 	}
 	if update.Field40_0 != 0 && s.Rand.Logic.IntClamp(0, 10) >= 8 {
 		state = 50

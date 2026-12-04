@@ -416,8 +416,8 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 	return int(punit.NetCode)
 }
 
-func sub_4FD030(u *server.Object, v int) uint16 {
-	return noxServer.PlayerManaRecharge4FD030(u, int16(v), func(unit *server.Object, amount int16) uint16 {
+func rechargePlayerMana_4FD030(target *server.Object, amount int) uint16 {
+	return noxServer.PlayerManaRecharge4FD030(target, int16(amount), func(unit *server.Object, amount int16) uint16 {
 		return legacy.Nox_xxx_playerManaAdd_4EEB80(unit, int(amount))
 	})
 }

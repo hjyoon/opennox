@@ -7170,8 +7170,8 @@ func (sc *e2eScenario) PrepareUrchinPixieSwarm(name string) {
 		asObjectS(monster).SetHealth(int(monster.HealthData.Max))
 		playerUpdate.ManaCur, playerUpdate.ManaPrev = playerUpdate.ManaMax, playerUpdate.ManaMax
 		playerUpdate.CursorObj = monster
-		playerUpdate.Field55, playerUpdate.Field56 = int(monster.PosVec.X), int(monster.PosVec.Y)
-		playerInfo.Obj3640 = monster
+		playerUpdate.SpellTargetX, playerUpdate.SpellTargetY = int(monster.PosVec.X), int(monster.PosVec.Y)
+		playerInfo.SpellTarget = monster
 		playerInfo.CursorVec = image.Pt(int(monster.PosVec.X), int(monster.PosVec.Y))
 		mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(monster.PosVec.X), int(monster.PosVec.Y)))
 		noxClient.ChangeMousePos(mouse, true)
@@ -7346,8 +7346,8 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 		asObjectS(player).SetHealth(int(player.HealthData.Max))
 		playerUpdate.ManaCur, playerUpdate.ManaPrev = playerUpdate.ManaMax, playerUpdate.ManaMax
 		playerUpdate.CursorObj = monster
-		playerUpdate.Field55, playerUpdate.Field56 = int(monster.PosVec.X), int(monster.PosVec.Y)
-		playerInfo.Obj3640 = monster
+		playerUpdate.SpellTargetX, playerUpdate.SpellTargetY = int(monster.PosVec.X), int(monster.PosVec.Y)
+		playerInfo.SpellTarget = monster
 		playerInfo.CursorVec = image.Pt(int(monster.PosVec.X), int(monster.PosVec.Y))
 		mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(monster.PosVec.X), int(monster.PosVec.Y)))
 		noxClient.ChangeMousePos(mouse, true)

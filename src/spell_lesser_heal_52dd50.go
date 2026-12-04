@@ -94,7 +94,7 @@ func castLesserHeal52DD50(
 			return s.Spells.ManaCost(id, level)
 		},
 		refundMana: func(unit *server.Object, amount int) {
-			sub_4FD030(unit, amount)
+			rechargePlayerMana_4FD030(unit, amount)
 		},
 		balance: func(key string) float32 {
 			return float32(s.Balance.Float(key))

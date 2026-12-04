@@ -68,7 +68,7 @@ func playerAttackThrownFinish538960(
 ) int {
 	var stored *uint8
 	if owner.Class().Has(object.ClassPlayer) {
-		stored = &update.Field59_0
+		stored = &update.AnimationFrame
 	} else if owner.Class().Has(object.ClassMonster) && owner.MonsterClass().Has(object.MonsterNPC) {
 		// As in 00539AE3, the cached update pointer survives callbacks, but
 		// the live owner class chooses which one-byte frame slot is stored.

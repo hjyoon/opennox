@@ -217,13 +217,13 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 			return int32(player.CursorVec.Y)
 		},
 		storeCastX: func(update *server.PlayerUpdateData, x int32) {
-			update.Field55 = int(x)
+			update.SpellTargetX = int(x)
 		},
 		storeCastY: func(update *server.PlayerUpdateData, y int32) {
-			update.Field56 = int(y)
+			update.SpellTargetY = int(y)
 		},
 		storePlayerTarget: func(player *server.Player, object *server.Object) {
-			player.Obj3640 = object
+			player.SpellTarget = object
 		},
 		loadCursorObject: func(update *server.PlayerUpdateData) *server.Object {
 			return update.CursorObj

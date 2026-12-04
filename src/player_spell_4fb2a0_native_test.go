@@ -60,7 +60,7 @@ func TestPlayerSpellNative4FB2A0Layouts(t *testing.T) {
 		{"PlayerUpdateData.CursorObj", unsafe.Offsetof(server.PlayerUpdateData{}.CursorObj), wantCursorObj},
 		{"Player.PlayerInd", unsafe.Offsetof(server.Player{}.PlayerInd), wantPlayerInd},
 		{"Player.CursorVec", unsafe.Offsetof(server.Player{}.CursorVec), wantCursor},
-		{"Player.Obj3640", unsafe.Offsetof(server.Player{}.Obj3640), wantTarget},
+		{"Player.SpellTarget", unsafe.Offsetof(server.Player{}.SpellTarget), wantTarget},
 		{"Player.SpellLvl", unsafe.Offsetof(server.Player{}.SpellLvl), wantSpellLevels},
 		{"SpellAcceptArg size", unsafe.Sizeof(server.SpellAcceptArg{}), wantArgSize},
 		{"SpellAcceptArg.Obj", unsafe.Offsetof(server.SpellAcceptArg{}.Obj), 0},
@@ -86,8 +86,8 @@ func TestPlayerSpellNative4FB2A0PreservesPointersAndLiveReloads(t *testing.T) {
 	}
 	players := []*server.Player{
 		nativePlayerSpellTestValue(t, server.Player{PlayerInd: 1}),
-		nativePlayerSpellTestValue(t, server.Player{PlayerInd: 2, Obj3640: target2}),
-		nativePlayerSpellTestValue(t, server.Player{PlayerInd: 3, Obj3640: target3}),
+		nativePlayerSpellTestValue(t, server.Player{PlayerInd: 2, SpellTarget: target2}),
+		nativePlayerSpellTestValue(t, server.Player{PlayerInd: 3, SpellTarget: target3}),
 		nativePlayerSpellTestValue(t, server.Player{PlayerInd: 4, CursorVec: image.Pt(-123, 456)}),
 		nativePlayerSpellTestValue(t, server.Player{PlayerInd: 5}),
 		nativePlayerSpellTestValue(t, server.Player{PlayerInd: 6}),

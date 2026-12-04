@@ -289,7 +289,7 @@ func (f *playerSendFixture518C30) change(name string, value any) {
 	case "state":
 		f.cu.State = server.PlayerState(playerSendNumber518C30(value))
 	case "anim_frame":
-		f.cu.Field59_0 = byte(playerSendNumber518C30(value))
+		f.cu.AnimationFrame = byte(playerSendNumber518C30(value))
 	case "random_flag":
 		f.cu.Field40_0 = uint16(playerSendNumber518C30(value))
 	case "expire":
@@ -364,7 +364,7 @@ func (f *playerSendFixture518C30) checkState() {
 			f.expect(unsafe.Pointer(&u.HealthSamples[j]), uint16(playerSendNumber518C30(n)))
 		}
 		f.expect(unsafe.Pointer(&u.State), byte(playerSendNumber518C30(v["state"])))
-		f.expect(unsafe.Pointer(&u.Field59_0), byte(playerSendNumber518C30(v["anim_frame"])))
+		f.expect(unsafe.Pointer(&u.AnimationFrame), byte(playerSendNumber518C30(v["anim_frame"])))
 		f.expect(unsafe.Pointer(&u.Field40_0), uint16(playerSendNumber518C30(v["random_flag"])))
 		f.expect(unsafe.Pointer(&u.Field41), playerSendNumber518C30(v["expire"]))
 	}

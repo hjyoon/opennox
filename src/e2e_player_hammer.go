@@ -203,7 +203,7 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 		f.lastLog = now
 		e2eLog.Printf("PLAYER HAMMER WAIT: cycle=%d elapsed=%d health=%v->%v started=%t animation=%t advanced=%t quake=%t sounds=%d state=%d anim-frame=%d deadline=%d",
 			f.cycle, now-f.frame, f.outcome.before, f.outcome.after, f.outcome.started, f.outcome.animation, f.outcome.advanced,
-			f.outcome.quake, f.outcome.sounds, f.unit.UpdateDataPlayer().State, f.unit.UpdateDataPlayer().Field59_0, f.unit.UpdateDataPlayer().Field0)
+			f.outcome.quake, f.outcome.sounds, f.unit.UpdateDataPlayer().State, f.unit.UpdateDataPlayer().AnimationFrame, f.unit.UpdateDataPlayer().Field0)
 		cosine, sine := server.SinCosDir(byte(f.unit.Direction1))
 		center := f.unit.PosVec.Add(types.Ptf(35*cosine, 35*sine))
 		for _, target := range f.targets {

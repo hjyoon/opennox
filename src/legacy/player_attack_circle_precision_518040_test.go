@@ -127,7 +127,7 @@ func TestPlayerAttackCircle518040IndexedCFrameCycles(t *testing.T) {
 			}
 			logic, other := s.Rand.Logic.Index(), s.Rand.Other.Index()
 			for cycle := uint32(0); cycle < 3; cycle++ {
-				unit.Field34, update.Field59_0, update.Field0 = 100+cycle*100, 0, 0
+				unit.Field34, update.AnimationFrame, update.Field0 = 100+cycle*100, 0, 0
 				before := hits
 				for tick := uint32(0); tick <= 4; tick++ {
 					s.SetFrame(unit.Field34 + tick)
@@ -137,8 +137,8 @@ func TestPlayerAttackCircle518040IndexedCFrameCycles(t *testing.T) {
 						if tick == 4 {
 							active = 0
 						}
-						if result != active || update.Field59_0 != uint8(min(tick, 3)) || update.Field0 != unit.Field34+4 {
-							t.Fatalf("cycle=%d tick=%d repeat=%d result/frame/deadline=%d/%d/%d", cycle, tick, repeat, result, update.Field59_0, update.Field0)
+						if result != active || update.AnimationFrame != uint8(min(tick, 3)) || update.Field0 != unit.Field34+4 {
+							t.Fatalf("cycle=%d tick=%d repeat=%d result/frame/deadline=%d/%d/%d", cycle, tick, repeat, result, update.AnimationFrame, update.Field0)
 						}
 					}
 				}

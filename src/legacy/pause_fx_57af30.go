@@ -159,7 +159,7 @@ func pauseFXNativeRuntime57AF30() pauseFXRuntime57AF30 {
 		},
 		setPlayerState: Nox_xxx_playerSetState_4FA020,
 		setAnimation: func(unit *server.Object, frame uint8) {
-			(*server.PlayerUpdateData)(unit.UpdateData).Field59_0 = frame
+			(*server.PlayerUpdateData)(unit.UpdateData).AnimationFrame = frame
 		},
 		setPause: func(pause bool) {
 			if pause {

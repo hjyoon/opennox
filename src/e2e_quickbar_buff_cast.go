@@ -178,9 +178,9 @@ func (f *e2eQuickbarBuffCast) observe() {
 		f.applied = noxServer.Frame()
 		if !f.queueSeen || !f.phonemeSeen || f.debits != 1 || target.EnchantPower(f.buff) != 1 ||
 			target.EnchantDur(f.buff) < f.duration-1 || target.EnchantDur(f.buff) > f.duration ||
-			f.host.ControllingPlayer().Obj3640 != target {
+			f.host.ControllingPlayer().SpellTarget != target {
 			e2eError(fmt.Errorf("quickbar buff did not follow the actual incantation/mana/target path: spell=%s self=%t queue=%t phonemes=%t debit=%d target=%p timer=%d power=%d final_target=%p", f.id, f.self,
-				f.queueSeen, f.phonemeSeen, f.debits, target, target.EnchantDur(f.buff), target.EnchantPower(f.buff), f.host.ControllingPlayer().Obj3640))
+				f.queueSeen, f.phonemeSeen, f.debits, target, target.EnchantDur(f.buff), target.EnchantPower(f.buff), f.host.ControllingPlayer().SpellTarget))
 			return
 		}
 		if f.self {

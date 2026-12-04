@@ -165,8 +165,8 @@ func TestSpellProjectileCollideNative4E9500GreatSwordAndAccept(t *testing.T) {
 	if !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}
-	if playerUpdate.State != PlayerState18 || playerUpdate.Field59_0 != 10 {
-		t.Fatalf("state/frame = %d/%d, want 18/10", playerUpdate.State, playerUpdate.Field59_0)
+	if playerUpdate.State != PlayerState18 || playerUpdate.AnimationFrame != 10 {
+		t.Fatalf("state/frame = %d/%d, want 18/10", playerUpdate.State, playerUpdate.AnimationFrame)
 	}
 	if projectile.Direction1 != 122 || projectile.NewPos != projectile.PrevPos {
 		t.Fatalf("projectile direction/NewPos = %d/%v", projectile.Direction1, projectile.NewPos)

@@ -159,7 +159,7 @@ func TestE2EPlayerHammerDoesNotSupplyAttackResults(t *testing.T) {
 	}
 	forbiddenFields := map[string]bool{
 		"Cur": true, "State": true, "Stamina": true, "Buffs": true,
-		"Field0": true, "Field34": true, "Field59_0": true,
+		"Field0": true, "Field34": true, "AnimationFrame": true,
 		"Obj130": true, "Field131": true, "Frame134": true,
 		"AnimInd": true, "AnimFrameSlave": true, "Jiggle12": true,
 	}

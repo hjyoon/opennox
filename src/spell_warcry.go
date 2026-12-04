@@ -17,7 +17,7 @@ func nox_xxx_warriorWarcry_53FF40(u *server.Object) {
 	s := noxServer
 	if u.Class().Has(object.ClassPlayer) {
 		if ud := u.UpdateDataPlayer(); ud != nil {
-			ud.Field59_0 = 0
+			ud.AnimationFrame = 0
 		}
 	}
 	nox_xxx_playerSetState_4FA020(u, server.PlayerState1)

@@ -452,7 +452,7 @@ func TestPlayerAttackExport538960KeepsArmedHitPointersNativeWidth(t *testing.T) 
 		NewPos:     types.Ptf(321, 654),
 		Direction1: 0,
 	}
-	update := &server.PlayerUpdateData{Field59_0: 1}
+	update := &server.PlayerUpdateData{AnimationFrame: 1}
 	player := &server.Player{WeaponEquip: 0x200, Field8: 23}
 	weapon := &server.Object{TypeInd: 0x1234}
 	modifier := &server.Modifier{
@@ -544,9 +544,9 @@ func TestPlayerAttackExport538960KeepsArmedHitPointersNativeWidth(t *testing.T) 
 		t.Fatalf("weapon position = current:%+v previous:%+v, want %+v",
 			weapon.PosVec, weapon.PrevPos, unit.PosVec)
 	}
-	if update.Field59_0 != 2 || player.Info().Field2239() != 37 {
+	if update.AnimationFrame != 2 || player.Info().Field2239() != 37 {
 		t.Fatalf("armed state = frame:%d strength:%d, want 2/37",
-			update.Field59_0, player.Info().Field2239())
+			update.AnimationFrame, player.Info().Field2239())
 	}
 	if bridge.wallDamageCalls != 1 || bridge.wallDamageAttacker != weapon {
 		t.Fatalf("armed wall damage = calls:%d attacker:%p, want 1/%p",
@@ -721,9 +721,9 @@ func TestPlayerAttackExport538960PreservesUnarmedAndRestoresWoodenStaffLifecycle
 			if got := playerAttackNativeEntry538960(unit); got != 1 {
 				t.Fatalf("attack start result = %d, want active animation", got)
 			}
-			if update.Field0 != 4 || update.Field59_0 != 0 {
+			if update.Field0 != 4 || update.AnimationFrame != 0 {
 				t.Fatalf("attack start state = deadline:%d frame:%d, want 4/0",
-					update.Field0, update.Field59_0)
+					update.Field0, update.AnimationFrame)
 			}
 			if damageCalls != 0 || bridge.wallDamageCalls != 0 {
 				t.Fatalf("attack start damage = object:%d walls:%d, want 0/0",
@@ -734,9 +734,9 @@ func TestPlayerAttackExport538960PreservesUnarmedAndRestoresWoodenStaffLifecycle
 			if got := playerAttackNativeEntry538960(unit); got != tc.wantResult {
 				t.Fatalf("attack hit result = %d, want %d", got, tc.wantResult)
 			}
-			if update.Field0 != 4 || update.Field59_0 != tc.wantStored {
+			if update.Field0 != 4 || update.AnimationFrame != tc.wantStored {
 				t.Fatalf("attack hit state = deadline:%d frame:%d, want 4/%d",
-					update.Field0, update.Field59_0, tc.wantStored)
+					update.Field0, update.AnimationFrame, tc.wantStored)
 			}
 			if damageCalls != 1 {
 				t.Fatalf("target damage calls = %d, want 1", damageCalls)
@@ -754,9 +754,9 @@ func TestPlayerAttackExport538960PreservesUnarmedAndRestoresWoodenStaffLifecycle
 				if got := playerAttackNativeEntry538960(unit); got != 0 {
 					t.Fatalf("attack completion result = %d, want completed animation", got)
 				}
-				if update.Field0 != 4 || update.Field59_0 != 3 {
+				if update.Field0 != 4 || update.AnimationFrame != 3 {
 					t.Fatalf("attack completion state = deadline:%d frame:%d, want 4/3",
-						update.Field0, update.Field59_0)
+						update.Field0, update.AnimationFrame)
 				}
 				if damageCalls != 1 || bridge.wallDamageCalls != 1 {
 					t.Fatalf("attack completion damage = object:%d walls:%d, want 1/1",
@@ -824,8 +824,8 @@ func TestPlayerAttackExport538960KeepsUnarmedTracePointersNativeWidth(t *testing
 		t.Fatalf("wall damage = calls:%d attacker:%p, want 1/%p",
 			bridge.wallDamageCalls, bridge.wallDamageAttacker, unit)
 	}
-	if update.Field59_0 != math.MaxUint8 {
-		t.Fatalf("unarmed stored frame = %d, want original zero-count clamp 255", update.Field59_0)
+	if update.AnimationFrame != math.MaxUint8 {
+		t.Fatalf("unarmed stored frame = %d, want original zero-count clamp 255", update.AnimationFrame)
 	}
 	runtime.KeepAlive(unit)
 	runtime.KeepAlive(update)
@@ -852,7 +852,7 @@ func TestPlayerAttackExport538960RestoresWarcryWithNativePointers(t *testing.T) 
 		NewPos:   types.Ptf(400, 500),
 		Field34:  0,
 	}
-	update := &server.PlayerUpdateData{Field59_0: 2}
+	update := &server.PlayerUpdateData{AnimationFrame: 2}
 	player := &server.Player{Field8: 23}
 	unit.UpdateData = unsafe.Pointer(update)
 	update.Player = player
@@ -904,8 +904,8 @@ func TestPlayerAttackExport538960RestoresWarcryWithNativePointers(t *testing.T) 
 	if record.Active != 0 {
 		t.Fatalf("warcry active value = %d, want deactivated", record.Active)
 	}
-	if update.Field59_0 != math.MaxUint8 {
-		t.Fatalf("warcry stored frame = %d, want original zero-count clamp 255", update.Field59_0)
+	if update.AnimationFrame != math.MaxUint8 {
+		t.Fatalf("warcry stored frame = %d, want original zero-count clamp 255", update.AnimationFrame)
 	}
 	runtime.KeepAlive(unit)
 	runtime.KeepAlive(update)
@@ -932,7 +932,7 @@ func TestPlayerAttackExport538960RestoresBerserkWithNativePointers(t *testing.T)
 		SpeedCur:   -1,
 		SpeedBase:  2.5,
 	}
-	update := &server.PlayerUpdateData{Field59_0: 6}
+	update := &server.PlayerUpdateData{AnimationFrame: 6}
 	player := &server.Player{Field8: 23}
 	unit.UpdateData = unsafe.Pointer(update)
 	update.Player = player
@@ -960,20 +960,20 @@ func TestPlayerAttackExport538960RestoresBerserkWithNativePointers(t *testing.T)
 		t.Fatalf("berserk motion = speed:%g force:%+v, want %g/%+v",
 			unit.SpeedCur, unit.ForceVec, wantSpeed, wantForce)
 	}
-	if update.Field59_0 != math.MaxUint8 || record.Active != 1 {
-		t.Fatalf("berserk state = frame:%d active:%d, want 255/1", update.Field59_0, record.Active)
+	if update.AnimationFrame != math.MaxUint8 || record.Active != 1 {
+		t.Fatalf("berserk state = frame:%d active:%d, want 255/1", update.AnimationFrame, record.Active)
 	}
 
 	unit.Buffs = uint32(1) << server.ENCHANT_HELD
 	unit.SpeedCur = -7
 	unit.ForceVec = types.Ptf(9, 11)
-	update.Field59_0 = 8
+	update.AnimationFrame = 8
 	if got := playerAttackNativeEntry538960(unit); got != 0 {
 		t.Fatalf("held berserk attack result = %d, want blocked", got)
 	}
-	if unit.SpeedCur != -7 || unit.ForceVec != types.Ptf(9, 11) || update.Field59_0 != 8 {
+	if unit.SpeedCur != -7 || unit.ForceVec != types.Ptf(9, 11) || update.AnimationFrame != 8 {
 		t.Fatalf("held berserk mutated state = speed:%g force:%+v frame:%d",
-			unit.SpeedCur, unit.ForceVec, update.Field59_0)
+			unit.SpeedCur, unit.ForceVec, update.AnimationFrame)
 	}
 	runtime.KeepAlive(unit)
 	runtime.KeepAlive(update)

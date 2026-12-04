@@ -39,10 +39,10 @@ func playerScheduledSpellNativeHooks4FB0E0(
 		},
 		checkSpell: deps.checkSpell,
 		loadPosX: func(update *PlayerUpdateData) int32 {
-			return int32(update.Field55)
+			return int32(update.SpellTargetX)
 		},
 		loadPosY: func(update *PlayerUpdateData) int32 {
-			return int32(update.Field56)
+			return int32(update.SpellTargetY)
 		},
 		loadPlayer: func(update *PlayerUpdateData) *Player {
 			return update.Player

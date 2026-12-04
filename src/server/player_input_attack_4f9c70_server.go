@@ -75,7 +75,7 @@ func playerInputAttackNative4F9C70(
 			unit.Field34 = frame
 		},
 		storeAnimFrame: func(update *PlayerUpdateData, frame uint8) {
-			update.Field59_0 = frame
+			update.AnimationFrame = frame
 		},
 		setState: runtime.SetState,
 		useByNetCode: func(owner, weapon *Object) int32 {

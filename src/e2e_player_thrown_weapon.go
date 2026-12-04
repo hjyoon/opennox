@@ -131,7 +131,7 @@ func (f *e2ePlayerThrownWeaponFixture) observeLaunch() bool {
 		f.lastLog = now
 		update := f.unit.UpdateDataPlayer()
 		e2eLog.Printf("PLAYER THROW WAIT: item=%s elapsed=%d state=%d attack-frame=%d->%d anim-frame=%d deadline=%d equipped=%p equip=%#x charge=%d->%d target-health=%d->%d stamina=%d",
-			f.item, now-f.frame, update.State, f.attackFrame, f.unit.Field34, update.Field59_0, update.Field0, update.EquippedWeapon,
+			f.item, now-f.frame, update.State, f.attackFrame, f.unit.Field34, update.AnimationFrame, update.Field0, update.EquippedWeapon,
 			f.unit.ControllingPlayer().WeaponEquip, f.charge, f.currentCharge(), f.health, f.target.HealthData.Cur, update.Stamina)
 	}
 	return false

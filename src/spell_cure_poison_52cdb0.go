@@ -67,7 +67,7 @@ func castCurePoison(
 			s.NetPriMsgToPlayer(target, strman.ID(message), value)
 		},
 		RefundMana: func(target *server.Object, amount int16) uint16 {
-			return sub_4FD030(target, int(amount))
+			return rechargePlayerMana_4FD030(target, int(amount))
 		},
 	}))
 }

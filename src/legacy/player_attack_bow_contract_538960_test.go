@@ -179,8 +179,8 @@ func TestPlayerAttackBow538960NativeShots(t *testing.T) {
 			if flag == object.WeaponCrossbow {
 				wantResult, wantFrame = 1, 1
 			}
-			if result := playerAttackNativeEntry538960(owner); result != wantResult || update.Field59_0 != wantFrame || update.Field59_1 != 0x65 || update.Field59_2 != 0x9876 || !created || !reported || projectile.VelVec != types.Ptf(7, 0) {
-				t.Fatalf("native shot=%d created=%t reported=%t frame=%d", result, created, reported, update.Field59_0)
+			if result := playerAttackNativeEntry538960(owner); result != wantResult || update.AnimationFrame != wantFrame || update.Field59_1 != 0x65 || update.Field59_2 != 0x9876 || !created || !reported || projectile.VelVec != types.Ptf(7, 0) {
+				t.Fatalf("native shot=%d created=%t reported=%t frame=%d", result, created, reported, update.AnimationFrame)
 			}
 		})
 	}

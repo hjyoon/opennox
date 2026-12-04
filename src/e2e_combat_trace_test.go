@@ -50,7 +50,7 @@ func TestE2ECombatTraceSnapshotPlayerNativeGraph(t *testing.T) {
 	player.Info().SetField2239(37)
 	weapon, cursor, source := new(server.Object), new(server.Object), new(server.Object)
 	update := &server.PlayerUpdateData{Player: player, EquippedWeapon: weapon, CursorObj: cursor,
-		State: server.PlayerState1, Field59_0: 3, Stamina: 83, Field0: 708, Field57: 0x3cf5c28f}
+		State: server.PlayerState1, AnimationFrame: 3, Stamina: 83, Field0: 708, Field57: 0x3cf5c28f}
 	unit := &server.Object{ObjClass: object.ClassPlayer, TypeInd: 713, UpdateData: unsafe.Pointer(update),
 		HealthData: &server.HealthData{Cur: 14, Max: 20, Field2: 20}, Obj130: source, Field34: 687, Frame134: 700}
 	unit.PosVec.X, unit.PosVec.Y = math.Float32frombits(0x4589a400), math.Float32frombits(0x45038800)

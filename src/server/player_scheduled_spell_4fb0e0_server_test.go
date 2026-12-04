@@ -42,8 +42,8 @@ func TestPlayerScheduledSpellNative4FB0E0Layouts(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData.TrapSpells", unsafe.Offsetof(PlayerUpdateData{}.TrapSpells), wantTrapSpells},
 		{"PlayerUpdateData.TrapSpellsCnt", unsafe.Offsetof(PlayerUpdateData{}.TrapSpellsCnt), wantTrapCount},
-		{"PlayerUpdateData.Field55", unsafe.Offsetof(PlayerUpdateData{}.Field55), wantPosX},
-		{"PlayerUpdateData.Field56", unsafe.Offsetof(PlayerUpdateData{}.Field56), wantPosY},
+		{"PlayerUpdateData.SpellTargetX", unsafe.Offsetof(PlayerUpdateData{}.SpellTargetX), wantPosX},
+		{"PlayerUpdateData.SpellTargetY", unsafe.Offsetof(PlayerUpdateData{}.SpellTargetY), wantPosY},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
 		{"SpellAcceptArg size", unsafe.Sizeof(SpellAcceptArg{}), wantArgSize},
@@ -61,15 +61,15 @@ func TestPlayerDoScheduledSpellNative4FB0E0PreservesPointersAndCoordinates(t *te
 	update := &PlayerUpdateData{
 		TrapSpells:    [5]uint32{11, 22, 33, 44, 55},
 		TrapSpellsCnt: 0xaabbcc03,
-		Field55:       -2147483648,
-		Field56:       16777217,
+		SpellTargetX:  -2147483648,
+		SpellTargetY:  16777217,
 		Player:        player,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		wideX := int64(1)<<32 | 123
 		wideY := -(int64(1) << 32) - 456
-		update.Field55 = int(wideX)
-		update.Field56 = int(wideY)
+		update.SpellTargetX = int(wideX)
+		update.SpellTargetY = int(wideY)
 	}
 	unit := &Object{UpdateData: unsafe.Pointer(update)}
 	target := &Object{}
@@ -110,10 +110,10 @@ func TestPlayerDoScheduledSpellNative4FB0E0PreservesPointersAndCoordinates(t *te
 	if castArg == nil || castArg.Obj != target {
 		t.Fatalf("native arg = %#v, want target %p", castArg, target)
 	}
-	if got, want := castArg.Pos.X, float32(int32(update.Field55)); got != want {
+	if got, want := castArg.Pos.X, float32(int32(update.SpellTargetX)); got != want {
 		t.Fatalf("native X = %g, want %g", got, want)
 	}
-	if got, want := castArg.Pos.Y, float32(int32(update.Field56)); got != want {
+	if got, want := castArg.Pos.Y, float32(int32(update.SpellTargetY)); got != want {
 		t.Fatalf("native Y = %g, want %g", got, want)
 	}
 	if got, want := update.TrapSpells, ([5]uint32{22, 0, 33, 44, 55}); got != want {

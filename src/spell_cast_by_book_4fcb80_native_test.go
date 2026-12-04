@@ -101,13 +101,13 @@ func TestSpellCastByBookNative4FCB80Layouts(t *testing.T) {
 		{"PlayerUpdateData.TrapSpells", unsafe.Offsetof(server.PlayerUpdateData{}.TrapSpells), wantUpdateTraps},
 		{"PlayerUpdateData.TrapSpellsCnt", unsafe.Offsetof(server.PlayerUpdateData{}.TrapSpellsCnt), wantUpdateTrapCount},
 		{"PlayerUpdateData.SpellCastStart", unsafe.Offsetof(server.PlayerUpdateData{}.SpellCastStart), wantUpdateCastStart},
-		{"PlayerUpdateData.Field55", unsafe.Offsetof(server.PlayerUpdateData{}.Field55), wantUpdateCastX},
-		{"PlayerUpdateData.Field56", unsafe.Offsetof(server.PlayerUpdateData{}.Field56), wantUpdateCastY},
+		{"PlayerUpdateData.SpellTargetX", unsafe.Offsetof(server.PlayerUpdateData{}.SpellTargetX), wantUpdateCastX},
+		{"PlayerUpdateData.SpellTargetY", unsafe.Offsetof(server.PlayerUpdateData{}.SpellTargetY), wantUpdateCastY},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(server.PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"PlayerUpdateData.CursorObj", unsafe.Offsetof(server.PlayerUpdateData{}.CursorObj), wantUpdateCursorObject},
 		{"Player.PlayerInd", unsafe.Offsetof(server.Player{}.PlayerInd), wantPlayerIndex},
 		{"Player.CursorVec", unsafe.Offsetof(server.Player{}.CursorVec), wantPlayerCursor},
-		{"Player.Obj3640", unsafe.Offsetof(server.Player{}.Obj3640), wantPlayerTarget},
+		{"Player.SpellTarget", unsafe.Offsetof(server.Player{}.SpellTarget), wantPlayerTarget},
 		{"PhonemeLeaf.Ind", unsafe.Offsetof(server.PhonemeLeaf{}.Ind), 0},
 		{"PhonemeLeaf.Pho", unsafe.Offsetof(server.PhonemeLeaf{}.Pho), wantLeafChildren},
 		{"Settings.BroadcastGestures62", unsafe.Offsetof(server.Settings{}.BroadcastGestures62), 62},
@@ -326,8 +326,8 @@ func TestSpellCastByBookNative4FCB80FinalPlayerAndUnlink(t *testing.T) {
 	}
 	deps.loadFrame = func() uint32 { return 100 }
 	deps.playerSpell = func(got *server.Object) {
-		if got != unit || player.Obj3640 != target || update.Field55 != 123 || update.Field56 != -456 {
-			t.Fatalf("player spell state = unit %p target %p pos %d/%d", got, player.Obj3640, update.Field55, update.Field56)
+		if got != unit || player.SpellTarget != target || update.SpellTargetX != 123 || update.SpellTargetY != -456 {
+			t.Fatalf("player spell state = unit %p target %p pos %d/%d", got, player.SpellTarget, update.SpellTargetX, update.SpellTargetY)
 		}
 		update.SpellCastStart = 0x11223344
 		update.BookCasting = 0x55
@@ -338,11 +338,11 @@ func TestSpellCastByBookNative4FCB80FinalPlayerAndUnlink(t *testing.T) {
 	if head != nil || !freed {
 		t.Fatalf("head/freed = %p/%t, want nil/true", head, freed)
 	}
-	if player.Obj3640 != target {
-		t.Fatalf("target = %p, want %p", player.Obj3640, target)
+	if player.SpellTarget != target {
+		t.Fatalf("target = %p, want %p", player.SpellTarget, target)
 	}
-	if update.Field55 != 123 || update.Field56 != -456 {
-		t.Fatalf("stored cast position = %d/%d, want 123/-456", update.Field55, update.Field56)
+	if update.SpellTargetX != 123 || update.SpellTargetY != -456 {
+		t.Fatalf("stored cast position = %d/%d, want 123/-456", update.SpellTargetX, update.SpellTargetY)
 	}
 	if update.SpellCastStart != 0 || update.BookCasting != 0 || update.TrapSpellsCnt != 0x99aabb00 {
 		t.Fatalf("cleared state = start %#x casting %#x trap count %#x", update.SpellCastStart, update.BookCasting, update.TrapSpellsCnt)

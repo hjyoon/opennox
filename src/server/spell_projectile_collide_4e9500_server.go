@@ -216,7 +216,7 @@ func spellProjectileCollideNative4E9500(
 		mapPlayerAction:  spellProjectilePlayerActionNative4E9500,
 		playerAnimFrames: deps.playerAnimFrames,
 		storeAnimFrame: func(update *PlayerUpdateData, frame uint8) {
-			update.Field59_0 = frame
+			update.AnimationFrame = frame
 		},
 		checkInversion: func(target, projectile *Object) int32 {
 			return spellProjectileInversionNative4FA4F0(target, projectile, deps.runtime.InversionEffect)

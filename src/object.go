@@ -1479,7 +1479,7 @@ LABEL_42:
 		ud.State2 = ud.State
 		ud.State = st
 		u.Field34 = s.Frame()
-		ud.Field59_0 = 0
+		ud.AnimationFrame = 0
 	}
 	if st == server.PlayerState30 {
 		ud.Field41 = s.Frame()

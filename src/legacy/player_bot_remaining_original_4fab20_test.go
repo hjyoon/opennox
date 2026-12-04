@@ -239,7 +239,7 @@ func (w *playerBotRemainingWorld4FAB20) compare(t *testing.T, row playerBotRemai
 			pointer(748, unsafe.Offsetof(server.Object{}.UpdateData))
 		case "pud", "pud2":
 			scalar(88, unsafe.Offsetof(server.PlayerUpdateData{}.State), 1)
-			scalar(236, unsafe.Offsetof(server.PlayerUpdateData{}.Field59_0), 1)
+			scalar(236, unsafe.Offsetof(server.PlayerUpdateData{}.AnimationFrame), 1)
 			pointer(276, unsafe.Offsetof(server.PlayerUpdateData{}.Player))
 			pointer(292, unsafe.Offsetof(server.PlayerUpdateData{}.Field73))
 		case "mud", "mud2":

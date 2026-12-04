@@ -96,11 +96,11 @@ type PlayerUpdateData struct {
 	TrapSpells          [5]uint32          // 48, 192
 	TrapSpellsCnt       uint32             // 53, 212
 	SpellCastStart      uint32             // 54, 216
-	Field55             int                // 55, 220, TODO: spell-related? x coord?
-	Field56             int                // 56, 224, TODO: spell-related? y coord?
+	SpellTargetX        int                // PE32 offset 220.
+	SpellTargetY        int                // PE32 offset 224.
 	Field57             uint32             // 57, 228
 	Field58             uint32             // 58, 232
-	Field59_0           uint8              // 59, 236, TODO: frame index?
+	AnimationFrame      uint8              // PE32 offset 236.
 	Field59_1           uint8              // 59, 237
 	Field59_2           uint16             // 59, 238
 	MovementFlags       uint32             // 60, 240; movement modifier and direction bits

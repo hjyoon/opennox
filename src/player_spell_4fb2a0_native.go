@@ -93,7 +93,7 @@ func playerSpellNativeHooks4FB2A0(deps playerSpellNativeDeps4FB2A0) playerSpellH
 			return deps.chargeMana(unit, spell.ID(id), amount)
 		},
 		loadCastTarget: func(player *server.Player) *server.Object {
-			return player.Obj3640
+			return player.SpellTarget
 		},
 		loadCursorPos: func(player *server.Player) (int32, int32) {
 			return int32(player.CursorVec.X), int32(player.CursorVec.Y)
@@ -153,7 +153,7 @@ func (s *Server) playerSpellDeps4FB2A0() playerSpellNativeDeps4FB2A0 {
 			return s.CastSpellByUser4FDD20(id, unit, arg) != 0
 		},
 		refundMana: func(unit *server.Object, mana int32) {
-			sub_4FD030(unit, int(mana))
+			rechargePlayerMana_4FD030(unit, int(mana))
 		},
 		setState: func(unit *server.Object, state server.PlayerState) {
 			nox_xxx_playerSetState_4FA020(unit, state)

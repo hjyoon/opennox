@@ -101,7 +101,7 @@ func newPlayerAttackHammerFixture538960(t *testing.T) *playerAttackHammerFixture
 	t.Cleanup(func() { *x, *y = oldX, oldY })
 	f.unit = &server.Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(321, 654), Field34: 100}
 	f.unit.Shape.Kind, f.unit.Shape.Circle.R, f.unit.Shape.Circle.R2 = server.ShapeKindCircle, 5, 25
-	f.update = &server.PlayerUpdateData{Field59_0: 0}
+	f.update = &server.PlayerUpdateData{AnimationFrame: 0}
 	f.weapon = &server.Object{
 		TypeInd: 0x3214, ObjClass: object.ClassWeapon,
 		ObjSubClass: object.SubClass(object.WeaponHammer), ObjFlags: object.FlagEquipped, InvHolder: f.unit,
@@ -206,8 +206,8 @@ func TestPlayerAttackExport538960RestoresHammerAOEAndLifecycle(t *testing.T) {
 				if wantDeadline == 0 {
 					wantDeadline = 108
 				}
-				if f.animation != 39 || f.update.Field59_0 != wantFrame || f.update.Field0 != wantDeadline || f.player.Field8 != 0xaa17 {
-					t.Fatalf("frame %d hammer state = animation:%d frame:%d deadline:%d variant:%#x", frame, f.animation, f.update.Field59_0, f.update.Field0, f.player.Field8)
+				if f.animation != 39 || f.update.AnimationFrame != wantFrame || f.update.Field0 != wantDeadline || f.player.Field8 != 0xaa17 {
+					t.Fatalf("frame %d hammer state = animation:%d frame:%d deadline:%d variant:%#x", frame, f.animation, f.update.AnimationFrame, f.update.Field0, f.player.Field8)
 				}
 				wantHits := 0
 				if frame >= 104 {
@@ -243,8 +243,8 @@ func TestPlayerAttackExport538960HammerDoesNotHitAfterSkippedMiddleFrame(t *test
 		f.srv.SetFrame(frame)
 		playerAttackNativeEntry538960(f.unit)
 	}
-	if f.sounds != 0 || f.bridge.wallDamageCalls != 0 || len(f.quake) != 0 || f.update.Field59_0 != 3 || f.update.Field0 != 108 {
-		t.Fatalf("skipped hammer frame = sounds:%d walls:%d quake:% x frame:%d deadline:%d", f.sounds, f.bridge.wallDamageCalls, f.quake, f.update.Field59_0, f.update.Field0)
+	if f.sounds != 0 || f.bridge.wallDamageCalls != 0 || len(f.quake) != 0 || f.update.AnimationFrame != 3 || f.update.Field0 != 108 {
+		t.Fatalf("skipped hammer frame = sounds:%d walls:%d quake:% x frame:%d deadline:%d", f.sounds, f.bridge.wallDamageCalls, f.quake, f.update.AnimationFrame, f.update.Field0)
 	}
 }
 

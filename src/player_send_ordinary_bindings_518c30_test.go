@@ -79,7 +79,7 @@ func TestPlayerSendOrdinaryBindings518C30(t *testing.T) {
 							*recipient = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(ru)}
 							*unit = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(uu), TypeInd: 73, NetCode: 0x2345, PosVec: types.Ptf(256.75, -123.75), Field131: tc.field131, Direction1: tc.direction}
 							*ru = server.PlayerUpdateData{Player: rp}
-							*uu = server.PlayerUpdateData{Player: up, State: tc.state, Field59_0: 0xa5}
+							*uu = server.PlayerUpdateData{Player: up, State: tc.state, AnimationFrame: 0xa5}
 							*rp = server.Player{PlayerInd: 3, PlayerUnit: recipient}
 							*up = server.Player{PlayerInd: 11, PlayerUnit: unit}
 							for i := range rp.PeerUpdateFrames {

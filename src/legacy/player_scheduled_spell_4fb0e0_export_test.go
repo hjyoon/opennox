@@ -41,8 +41,8 @@ func TestPlayerScheduledSpellExports4FB0E0PreserveNativePointers(t *testing.T) {
 	update := &server.PlayerUpdateData{
 		TrapSpells:    [5]uint32{1, 2, 3, 4, 5},
 		TrapSpellsCnt: 0xabcdef01,
-		Field55:       -123,
-		Field56:       456,
+		SpellTargetX:  -123,
+		SpellTargetY:  456,
 		Player:        player,
 	}
 	unit := &server.Object{UpdateData: unsafe.Pointer(update)}

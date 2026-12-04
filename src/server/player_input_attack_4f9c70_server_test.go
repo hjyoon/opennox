@@ -31,7 +31,7 @@ func TestPlayerInputAttackNative4F9C70Layouts(t *testing.T) {
 		{"Object.UseData", unsafe.Offsetof(Object{}.UseData), wantUseData},
 		{"PlayerUpdateData.State", unsafe.Offsetof(PlayerUpdateData{}.State), 88},
 		{"PlayerUpdateData.EquippedWeapon", unsafe.Offsetof(PlayerUpdateData{}.EquippedWeapon), 104},
-		{"PlayerUpdateData.Field59_0", unsafe.Offsetof(PlayerUpdateData{}.Field59_0), wantAnim},
+		{"PlayerUpdateData.AnimationFrame", unsafe.Offsetof(PlayerUpdateData{}.AnimationFrame), wantAnim},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"PlayerUpdateData.CursorObj", unsafe.Offsetof(PlayerUpdateData{}.CursorObj), wantCursor},
 		{"Player.WeaponEquip", unsafe.Offsetof(Player{}.WeaponEquip), 4},
@@ -64,7 +64,7 @@ func TestPlayerInputAttackNative4F9C70ReloadsNativeWeaponAndUse(t *testing.T) {
 	update := &PlayerUpdateData{
 		State:          PlayerState1,
 		EquippedWeapon: oldWeapon,
-		Field59_0:      0xff,
+		AnimationFrame: 0xff,
 		Player:         player,
 	}
 	unit := &Object{UpdateData: unsafe.Pointer(update)}
@@ -121,8 +121,8 @@ func TestPlayerInputAttackNative4F9C70ReloadsNativeWeaponAndUse(t *testing.T) {
 	if len(buffCalls) != 2 || buffCalls[0] != 0 || buffCalls[1] != 23 {
 		t.Fatalf("buff calls = %v, want [0 23]", buffCalls)
 	}
-	if unit.Field34 != 0xfedcba98 || update.Field59_0 != 0 {
-		t.Fatalf("frame/anim = %#x/%d, want %#x/0", unit.Field34, update.Field59_0, uint32(0xfedcba98))
+	if unit.Field34 != 0xfedcba98 || update.AnimationFrame != 0 {
+		t.Fatalf("frame/anim = %#x/%d, want %#x/0", unit.Field34, update.AnimationFrame, uint32(0xfedcba98))
 	}
 }
 

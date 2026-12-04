@@ -65,7 +65,7 @@ func PlayerObjectSendNative518C30(recipient, unit *Object, stream, health int32,
 	packet[10] = 0xff
 	switch byte(unitUpdate.State) {
 	case 1, 10, 2, 15, 16, 17, 14, 20, 18, 19, 21, 22, 24, 25, 27, 28, 29, 26, 30, 32:
-		packet[10] = unitUpdate.Field59_0
+		packet[10] = unitUpdate.AnimationFrame
 	}
 	if unitUpdate.Field40_0 != 0 && runtime.Random(0, 10) >= 8 {
 		packet[11], packet[10] = 50, 0xff

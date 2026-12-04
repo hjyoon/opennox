@@ -214,8 +214,8 @@ func (f *e2eMagicMissileUnitFixture) beginCast() {
 	if !f.fromNPC {
 		// Ordinary cursor/aim setup, not a MissileUpdateData.Target override.
 		ud := f.host.UpdateDataPlayer()
-		ud.CursorObj, ud.Player.Obj3640 = f.target, f.target
-		ud.Field55, ud.Field56 = int(f.target.PosVec.X), int(f.target.PosVec.Y)
+		ud.CursorObj, ud.Player.SpellTarget = f.target, f.target
+		ud.SpellTargetX, ud.SpellTargetY = int(f.target.PosVec.X), int(f.target.PosVec.Y)
 		ud.Player.CursorVec = image.Pt(int(f.target.PosVec.X), int(f.target.PosVec.Y))
 		mouse := noxClient.Viewport().ToScreenPos(ud.Player.CursorVec)
 		noxClient.ChangeMousePos(mouse, true)

@@ -270,7 +270,7 @@ func playerMeleeUpdate538960(unit *server.Object, update *server.PlayerUpdateDat
 	}
 	a := playerMeleeAttack538960{
 		unit: unit, weapon: update.EquippedWeapon, update: update,
-		previous: update.Field59_0, stored: &update.Field59_0,
+		previous: update.AnimationFrame, stored: &update.AnimationFrame,
 	}
 	animation := uint8(player.Field8)
 	if !a.prepare() {

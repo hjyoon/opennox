@@ -750,6 +750,9 @@ func (c *Client) cmainLoop() {
 	c.mainloop_43E290(false)
 }
 
+// GAME.EXE 00435B52 copies the WOL team name into the client acceptance payload.
+const wolPrivateTeamNameOffset_85DC97 = 10395
+
 func CONNECT_OR_HOST() error {
 	if debugMainloop {
 		log.Println("CONNECT_OR_HOST")
@@ -781,16 +784,16 @@ func CONNECT_OR_HOST() error {
 	if s, ok := serial.Serial(); ok {
 		popts.Serial = s
 	}
-	popts.Byte152 = byte(bool2int(!nox_xxx_checkHasSoloMaps()))
+	popts.JoinFlags = byte(bool2int(!nox_xxx_checkHasSoloMaps()))
 	if save.Flags&0x4 != 0 {
-		popts.Byte152 |= 0x80
+		popts.JoinFlags |= 0x80
 	}
-	popts.Field2072 = memmap.String(0x85B3FC, 10395)
-	popts.Field2096 = legacy.WOLLoginName_41FA40()
+	popts.PrivateTeamName = memmap.String(0x85B3FC, wolPrivateTeamNameOffset_85DC97)
+	popts.WOLLoginName = legacy.WOLLoginName_41FA40()
 	if lobby := winWestwoodLobby; noxServer.Announce && lobby != nil {
-		popts.Field2096 = lobby.profile.Name
+		popts.WOLLoginName = lobby.profile.Name
 	}
-	popts.Field2068 = int(legacy.Get_dword_5d4594_2660032())
+	popts.PrivateTeamID = int(legacy.WOLPrivateTeamID_85DC54())
 	popts.Info = *info
 
 	if noxflags.HasGame(noxflags.GameHost) {

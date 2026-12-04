@@ -117,7 +117,7 @@ func nox_client_joinGame() error {
 	buf[54] = byte(ci.PlayerClass())
 	buf[55] = save.PlayerLevel
 	endianess.PutUint32(buf[80:], uint32(NOX_CLIENT_VERS_CODE))
-	endianess.PutUint32(buf[84:], uint32(legacy.Get_dword_5d4594_2660032()))
+	endianess.PutUint32(buf[84:], uint32(legacy.WOLPrivateTeamID_85DC54()))
 
 	copy(buf[88:98], alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, 10344))))
 	buf[98] = byte(bool2int(!nox_xxx_checkHasSoloMaps()))
@@ -267,7 +267,7 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 	//       For some reason the player record gets stuck in the server's player list, so this check fails.
 	if false {
 		for it := s.Players.First(); it != nil; it = s.Players.Next(it) {
-			if byte(it.Field2135) == request.Unk95 {
+			if byte(it.JoinFlags) == request.Unk95 {
 				if it.Serial() == request.Serial {
 					return &noxnet.MsgServerError{Err: noxnet.ErrDupSerial}
 				}
@@ -441,7 +441,7 @@ func (s *Server) sendSettings(u *server.Object) {
 	{
 		buf, err := netmsg.Append(nil, &noxnet.MsgJoinData{
 			NetCode: noxnet.NetCode(s.GetUnitNetCode(u)),
-			Unk2:    uint32(pl.Field2068),
+			Unk2:    uint32(pl.PrivateTeamID),
 		})
 		if err != nil {
 			panic(err)

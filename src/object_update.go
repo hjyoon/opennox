@@ -817,7 +817,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 				continue
 			}
 		}
-		if legacy.InternetGameFlag_85B7B0() != 0 && noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) && legacy.Sub_509CF0(observer.Field2096(), observer.PlayerClass(), observer.Field2068) == 0 {
+		if legacy.InternetGameFlag_85B7B0() != 0 && noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) && legacy.AllowsQuestPlayerIdentity_509CF0(observer.WOLLoginName(), observer.PlayerClass(), observer.PrivateTeamID) == 0 {
 			s.NetInformTextMsg(observer.PlayerIndex(), 17, 0)
 			control.Active = false
 			continue
@@ -868,7 +868,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 			continue
 		}
 		if nox_xxx_playerGetPossess_4DDF30(unit.SObj()) == nil {
-			legacy.Sub_4DF3C0(observer)
+			legacy.AssignPlayerTeam_4DF3C0(observer)
 			legacy.Nox_xxx_playerLeaveObserver_0_4E6AA0(observer)
 			playerCameraUnlock_4E6040(unit.SObj())
 			if !noxflags.HasGame(noxflags.GameModeQuest) {

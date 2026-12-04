@@ -155,14 +155,14 @@ func (s *privatePlayerRecordStore4259C0) freeAll() *privatePlayerRecord425AD0 {
 	return first
 }
 
-func Sub_425B30(record unsafe.Pointer, peer ntype.PlayerInd) {
+func AddPrivateTeamMember_425B30(record unsafe.Pointer, peer ntype.PlayerInd) {
 	privatePlayerRecords4259C0.addChild((*privatePlayerRecord425AD0)(record), int32(peer))
 }
 
-func Sub_425A70(id int) unsafe.Pointer {
+func FindPrivateTeamRecord_425A70(id int) unsafe.Pointer {
 	return unsafe.Pointer(privatePlayerRecords4259C0.find(int32(id)))
 }
 
-func Sub_425AD0(id int, name *uint16) unsafe.Pointer {
+func CreatePrivateTeamRecord_425AD0(id int, name *uint16) unsafe.Pointer {
 	return unsafe.Pointer(privatePlayerRecords4259C0.create(int32(id), name))
 }

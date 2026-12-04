@@ -56,7 +56,7 @@ func playerDieTrackedAggressor54D2B0(player *Player, primary, victim *Object, ru
 
 // 0054D35A tests the whole DWORD. Player.Active is its named low byte followed
 // by the original three reserved bytes, not a narrowed DWORD truth value.
-var _ = [1]struct{}{}[4-(unsafe.Offsetof(Player{}.Field2096Buf)-unsafe.Offsetof(Player{}.Active))]
+var _ = [1]struct{}{}[4-(unsafe.Offsetof(Player{}.WOLLoginNameBuf)-unsafe.Offsetof(Player{}.Active))]
 
 func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competitive *PlayerDieCompetitiveRuntime54D2B0) bool {
 	if unit == nil || !unit.ObjClass.Has(object.ClassPlayer) || unit.UpdateData == nil {

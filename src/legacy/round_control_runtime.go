@@ -69,7 +69,7 @@ func Sub_425E90(player *server.Player, value int8) {
 	updateStatsPlayerByte(player, byte(value), 600145)
 }
 
-func Sub_425F10(player *server.Player) {
+func TrackStatsPlayer_425F10(player *server.Player) {
 	statsTrackPlayer425F10(player)
 }
 

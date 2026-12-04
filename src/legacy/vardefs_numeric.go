@@ -96,7 +96,7 @@ var legacyWords = struct {
 
 	lightGridOriginX_85B7C8               legacyUint32
 	lightGridOriginY_85B7CC               legacyUint32
-	dword_5d4594_2660032                  legacyUint32
+	wolPrivateTeamID_85DC54               legacyUint32 // GAME.EXE 0040C915 stores the private team ID from the WOL reply.
 	wolLastEventResult_85DEC0             legacyUint32 // GAME.EXE 0x41DAB3 clears the WOL result on the fallback state change.
 	floorBufferWorldX_973CB8              legacyUint32
 	floorBufferWorldY_973CBC              legacyUint32

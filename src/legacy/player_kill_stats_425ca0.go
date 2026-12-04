@@ -23,7 +23,7 @@ func playerKillStatsSetPairCount425CA0(value uint32) {
 }
 
 func copyStatsPlayerName(index uint32, player *server.Player) {
-	name := &player.Field2096Buf[0]
+	name := &player.WOLLoginNameBuf[0]
 	destination := (*byte)(memmap.PtrOff(0x5D4594, uintptr(uint32(600124)+index*32)))
 	// Like the original strcpy, copy through the terminator without
 	// clearing the remaining record bytes or imposing a new name cap.
@@ -100,7 +100,7 @@ func updateStatsPlayerByte(player *server.Player, value byte, base uintptr) int3
 	if player == nil {
 		return 0
 	}
-	index := player.Field4648
+	index := player.StatsRecordIndex
 	if index == -1 {
 		return -1
 	}
@@ -113,7 +113,7 @@ func statsTrackPlayer425F10(player *server.Player) {
 	if !noxflags.HasGame(noxflags.GameOnline) || noxflags.HasGame(noxflags.GameModeQuest) || player == nil {
 		return
 	}
-	if player.Field4648 != -1 {
+	if player.StatsRecordIndex != -1 {
 		return
 	}
 	index := Get_dword_5d4594_608316()
@@ -128,9 +128,9 @@ func statsTrackPlayer425F10(player *server.Player) {
 	dedicatedHost := player.PlayerInd == 31 && noxflags.HasEngine(noxflags.EngineNoRendering)
 	observer := player.StatusFlags&1 != 0 && player.StatusFlags&0x20 == 0
 	*memmap.PtrUint8(0x5D4594, base+28) = byte(bool2int(!dedicatedHost && !observer))
-	*memmap.PtrUint32(0x5D4594, base+16) = player.Field2068
+	*memmap.PtrUint32(0x5D4594, base+16) = player.PrivateTeamID
 	*memmap.PtrUint8(0x5D4594, base+20) = byte(player.Info().PlayerClass())
 	*memmap.PtrUint32(0x5D4594, base+24) = uint32(time.Now().Unix())
 	*memmap.PtrUint8(0x5D4594, base+21) = 1
-	player.Field4648 = int32(index)
+	player.StatsRecordIndex = int32(index)
 }

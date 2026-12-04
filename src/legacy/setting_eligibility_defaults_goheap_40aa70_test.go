@@ -276,7 +276,7 @@ func seExtraInitializePlayer40AA70(t *testing.T, p *server.Player, in *seExtraIn
 	if token == in.Args[0] {
 		p.StatusFlags = binary.LittleEndian.Uint32(seExtraBytes40AA70(t, in, token, 3680, 4))
 	}
-	p.Field2068 = binary.LittleEndian.Uint32(seExtraBytes40AA70(t, in, token, 2068, 4))
+	p.PrivateTeamID = binary.LittleEndian.Uint32(seExtraBytes40AA70(t, in, token, 2068, 4))
 	p.DeathCount = binary.LittleEndian.Uint32(seExtraBytes40AA70(t, in, token, 2140, 4))
 }
 
@@ -451,7 +451,7 @@ func TestSettingEligibilityPinnedGoHeap40AA70(t *testing.T) {
 			*(*uint32)(cell) = in.InitialWords["005d5348"]
 			defer func() { *(*uint32)(cell) = oldGlobal }()
 			layout := cfixture.SettingEligibilityFixtureCLayout40AA70()
-			named := [3]uintptr{unsafe.Offsetof(server.Player{}.StatusFlags), unsafe.Offsetof(server.Player{}.Field2068), unsafe.Offsetof(server.Player{}.DeathCount)}
+			named := [3]uintptr{unsafe.Offsetof(server.Player{}.StatusFlags), unsafe.Offsetof(server.Player{}.PrivateTeamID), unsafe.Offsetof(server.Player{}.DeathCount)}
 			for i, f := range layout {
 				if f.Offset != named[i] || f.Width != 4 {
 					t.Fatal("actual C/Go named DWORD layout")

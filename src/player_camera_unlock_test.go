@@ -13,7 +13,7 @@ func TestPlayerCameraUnlock4E6040ClearsOnlyCameraFollow(t *testing.T) {
 	target := &server.Object{}
 	other := &server.Object{}
 	pl := &server.Player{
-		Frame3596:       0x12345678,
+		LastPacketFrame: 0x12345678,
 		CameraFollowObj: target,
 		ViewCenterPos:   types.Pointf{X: 12.5, Y: -3.25},
 		SpellTarget:     other,
@@ -25,7 +25,7 @@ func TestPlayerCameraUnlock4E6040ClearsOnlyCameraFollow(t *testing.T) {
 	if pl.CameraFollowObj != nil {
 		t.Fatalf("camera follow = %p, want nil", pl.CameraFollowObj)
 	}
-	if pl.Frame3596 != 0x12345678 || pl.ViewCenterPos != (types.Pointf{X: 12.5, Y: -3.25}) || pl.SpellTarget != other {
+	if pl.LastPacketFrame != 0x12345678 || pl.ViewCenterPos != (types.Pointf{X: 12.5, Y: -3.25}) || pl.SpellTarget != other {
 		t.Fatal("camera unlock changed an adjacent player field")
 	}
 }

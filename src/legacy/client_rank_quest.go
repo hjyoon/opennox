@@ -127,7 +127,7 @@ func clientRankDisplayQuest() byte {
 		}
 		clientRankWriteWideCell(1090060, color, (*uint16)(&row.Name[0]))
 		clientRankWriteNumberCell(1090076, color, int32(uint8(player.QuestClientRank)), "")
-		health := int32(uint8(player.Field2282))
+		health := int32(uint8(player.TeamHealthReportWord))
 		if row.NetCode == local {
 			health = 0
 			if total := int32(clientTubeMeters[0].maximum); total > 0 {

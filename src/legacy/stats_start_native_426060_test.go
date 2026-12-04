@@ -137,8 +137,8 @@ func TestStatsStart426060CgoEntry(t *testing.T) {
 		player := slots[index]
 		player.Active = 1
 		player.PlayerInd = byte(index)
-		player.Field4648 = 75
-		player.SetField2096("ArmHost")
+		player.StatsRecordIndex = 75
+		player.SetWOLLoginName("ArmHost")
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(player.C()) <= math.MaxUint32 {
 			t.Fatalf("player address %p is not above 4 GiB", player)
 		}
@@ -189,7 +189,7 @@ func TestStatsStart426060CgoEntry(t *testing.T) {
 			}
 			online := gameFlags.Has(noxflags.GameOnline) && !gameFlags.Has(noxflags.GameModeQuest)
 			if online {
-				if Get_dword_5d4594_608316() != 3 || slots[31].Field4648 != 0 || slots[0].Field4648 != 1 || slots[2].Field4648 != 2 {
+				if Get_dword_5d4594_608316() != 3 || slots[31].StatsRecordIndex != 0 || slots[0].StatsRecordIndex != 1 || slots[2].StatsRecordIndex != 2 {
 					t.Fatal("real player callbacks did not register host first, then list order")
 				}
 				if header[25] != 2 || binary.LittleEndian.Uint32(header[20:24]) != 1 || binary.LittleEndian.Uint16(header[6:8]) != 0 ||

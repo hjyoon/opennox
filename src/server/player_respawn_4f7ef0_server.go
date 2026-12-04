@@ -71,7 +71,7 @@ func playerRespawnNative4F7EF0(
 			return update.QuestEliminationFrame
 		},
 		storePlayerDone: func(player *Player, value uint32) {
-			player.Field4700 = value
+			player.DefaultItemsInitialized = value
 		},
 		makeDefaultItems: deps.makeDefaultItems,
 		loadPlayerIndex: func(player *Player) uint8 {

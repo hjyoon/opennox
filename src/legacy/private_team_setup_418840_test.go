@@ -124,7 +124,7 @@ func TestPrivateTeamSetup418840CABI(t *testing.T) {
 				update, freeUpdate := alloc.NewHigh(server.PlayerUpdateData{})
 				defer freeUnit()
 				defer freeUpdate()
-				player.StatusFlags, player.Field2068 = status[i], uint32(affiliation[i])
+				player.StatusFlags, player.PrivateTeamID = status[i], uint32(affiliation[i])
 				unit.ObjClass, unit.NetCode = object.ClassPlayer, uint32(101+i)
 				update.Player = player
 				player.PlayerUnit, unit.UpdateData = unit, unsafe.Pointer(update)

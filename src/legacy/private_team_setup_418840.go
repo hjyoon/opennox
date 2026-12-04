@@ -44,7 +44,7 @@ func nox_xxx_unused_418840() C.int {
 			if privateTeamSetupSkipLocal418840(player) || (player.StatusFlags&1 != 0 && player.StatusFlags&0x20 == 0) {
 				continue
 			}
-			if player.Field2068 != 0 && player.Field2068 == uint32(record.id) {
+			if player.PrivateTeamID != 0 && player.PrivateTeamID == uint32(record.id) {
 				id := (*server.Team)(record.team).ID()
 				world.TeamCreateAtImpl4191D0(id, &unit.TeamVal, 1, unit.NetCode, 0, teamCreateAtRuntimeNative4191D0(world))
 			}

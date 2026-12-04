@@ -141,7 +141,7 @@ func clientTeamPacket(data []byte) int {
 	case 12:
 		code := binary.LittleEndian.Uint16(data[2:4])
 		if player := lookupPlayerByNetCode417040(uint32(code)); player != nil {
-			player.Field2282 = player.Field2282&0xff00 | uint16(data[4])
+			player.TeamHealthReportWord = player.TeamHealthReportWord&0xff00 | uint16(data[4])
 		}
 	}
 	return size

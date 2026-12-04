@@ -13,7 +13,7 @@ func TestPlayerCameraFollow4E6060TogglesExactTarget(t *testing.T) {
 	first := &server.Object{}
 	second := &server.Object{}
 	pl := &server.Player{
-		Frame3596:       0x12345678,
+		LastPacketFrame: 0x12345678,
 		CameraFollowObj: first,
 		ViewCenterPos:   types.Pointf{X: 12.5, Y: -3.25},
 		SpellTarget:     second,
@@ -29,7 +29,7 @@ func TestPlayerCameraFollow4E6060TogglesExactTarget(t *testing.T) {
 	if pl.CameraFollowObj != nil {
 		t.Fatalf("second selection camera follow = %p, want nil", pl.CameraFollowObj)
 	}
-	if pl.Frame3596 != 0x12345678 || pl.ViewCenterPos != (types.Pointf{X: 12.5, Y: -3.25}) || pl.SpellTarget != second {
+	if pl.LastPacketFrame != 0x12345678 || pl.ViewCenterPos != (types.Pointf{X: 12.5, Y: -3.25}) || pl.SpellTarget != second {
 		t.Fatal("camera toggle changed an adjacent player field")
 	}
 }

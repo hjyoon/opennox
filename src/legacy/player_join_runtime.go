@@ -22,7 +22,7 @@ func Nox_xxx_netPlayerIncomingServ_4DDF60(index int) {
 	if player := GetServer().S().Players.ByInd(ntype.PlayerInd(playerIndex)); player != nil {
 		// PlayerInit creates the default items and sets this marker. The
 		// OpenNox session entry clears it again after announcing the join.
-		player.Field4700 = 0
+		player.DefaultItemsInitialized = 0
 	}
 }
 
@@ -89,9 +89,9 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 }
 
 func initializeIncomingPlayer4DDF60(player *server.Player, position types.Pointf, initialize func()) {
-	player.Field4700 = 0
+	player.DefaultItemsInitialized = 0
 	initialize()
-	player.Field3676 = 3
+	player.JoinPhase = server.PlayerJoinReady
 	if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
 		player.SetViewCenter(position)
 	}

@@ -221,14 +221,14 @@ func (mode clientRankMode) adjust(player *server.Player, entering bool) {
 	case clientRankLadder:
 		if clientRankObserver(player) {
 			if entering {
-				player.Field2108 |= rankObserverLadder
+				player.WOLLadderRankWord |= rankObserverLadder
 			} else {
-				player.Field2108 &^= rankObserverLadder
+				player.WOLLadderRankWord &^= rankObserverLadder
 			}
-		} else if entering && player.Field2108 == 0 {
-			player.Field2108 = rankUnrankedLadder
-		} else if !entering && player.Field2108 == rankUnrankedLadder {
-			player.Field2108 = 0
+		} else if entering && player.WOLLadderRankWord == 0 {
+			player.WOLLadderRankWord = rankUnrankedLadder
+		} else if !entering && player.WOLLadderRankWord == rankUnrankedLadder {
+			player.WOLLadderRankWord = 0
 		}
 	case clientRankElimination:
 		if clientRankObserver(player) {
@@ -252,7 +252,7 @@ func (mode clientRankMode) adjust(player *server.Player, entering bool) {
 func (mode clientRankMode) sortScore(player *server.Player) int64 {
 	switch mode {
 	case clientRankLadder:
-		return int64(player.Field2108)
+		return int64(player.WOLLadderRankWord)
 	case clientRankElimination:
 		return int64(int32(player.DeathCount))
 	default:
@@ -264,7 +264,7 @@ func (mode clientRankMode) displayScore(player *server.Player) (uint32, bool) {
 	observer := clientRankObserver(player)
 	switch mode {
 	case clientRankLadder:
-		score := player.Field2108
+		score := player.WOLLadderRankWord
 		if observer {
 			return score + rankObserverLadder, false
 		}

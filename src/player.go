@@ -189,13 +189,13 @@ var (
 )
 
 type PlayerOpts struct {
-	Info      server.PlayerInfo
-	Screen    image.Point
-	Serial    string
-	Field2096 string
-	Field2068 int
-	Field2072 string
-	Byte152   byte
+	Info            server.PlayerInfo
+	Screen          image.Point
+	Serial          string
+	WOLLoginName    string // Client acceptance payload at 0x80, read at GAME.EXE 004DD4E3.
+	PrivateTeamID   int    // Client acceptance payload at 0x8A, read at GAME.EXE 004DD50F.
+	PrivateTeamName string // Client acceptance payload at 0x8E, read at GAME.EXE 004DD4B3.
+	JoinFlags       byte   // Client acceptance payload at 0x98. Bit 0 signals missing solo maps and bit 7 marks a Quest save (00435B3E–00435B4A).
 }
 
 func (p *PlayerOpts) UnmarshalBinary(data []byte) error {
@@ -212,10 +212,10 @@ func (p *PlayerOpts) UnmarshalBinary(data []byte) error {
 		Y: int(int32(binary.LittleEndian.Uint32(data[101:105]))),
 	}
 	p.Serial = alloc.GoStringS(data[105:128])
-	p.Field2096 = alloc.GoStringS(data[128:138])
-	p.Field2068 = int(int32(binary.LittleEndian.Uint32(data[138:142])))
-	p.Field2072 = alloc.GoString16B(data[142:152])
-	p.Byte152 = data[152]
+	p.WOLLoginName = alloc.GoStringS(data[128:138])
+	p.PrivateTeamID = int(int32(binary.LittleEndian.Uint32(data[138:142])))
+	p.PrivateTeamName = alloc.GoString16B(data[142:152])
+	p.JoinFlags = data[152]
 	return nil
 }
 
@@ -228,10 +228,10 @@ func (p *PlayerOpts) MarshalBinary() ([]byte, error) {
 	binary.LittleEndian.PutUint32(data[97:101], uint32(p.Screen.X))
 	binary.LittleEndian.PutUint32(data[101:105], uint32(p.Screen.Y))
 	alloc.StrCopy(data[105:128], p.Serial)
-	alloc.StrCopy(data[128:138], p.Field2096)
-	binary.LittleEndian.PutUint32(data[138:142], uint32(p.Field2068))
-	alloc.StrCopy16B(data[142:152], p.Field2072)
-	data[152] = p.Byte152
+	alloc.StrCopy(data[128:138], p.WOLLoginName)
+	binary.LittleEndian.PutUint32(data[138:142], uint32(p.PrivateTeamID))
+	alloc.StrCopy16B(data[142:152], p.PrivateTeamName)
+	data[152] = p.JoinFlags
 	return data, nil
 }
 
@@ -243,42 +243,42 @@ func (s *Server) newPlayerFromPacket(ind ntype.PlayerInd, data []byte) int {
 	return s.newPlayer(ind, &opts)
 }
 
-func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
-	v2 := opts.Byte152
-	opts.Byte152 &= 0x7F
-	v3 := v2 >> 7
-	if ind != server.HostPlayerIndex {
-		if !noxflags.HasGame(noxflags.GameModeQuest) && v3 == 1 {
+func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
+	joinFlags := opts.JoinFlags
+	opts.JoinFlags &= 0x7F
+	questSaveBit := joinFlags >> 7
+	if playerIndex != server.HostPlayerIndex {
+		if !noxflags.HasGame(noxflags.GameModeQuest) && questSaveBit == 1 {
 			return 0
 		}
-		if noxflags.HasGame(noxflags.GameModeQuest) && v3 == 0 {
+		if noxflags.HasGame(noxflags.GameModeQuest) && questSaveBit == 0 {
 			return 0
 		}
 	}
-	sst := getServerSettings()
-	s.NetList.ResetByInd(ind, netlist.Kind1)
-	legacy.Nox_xxx_playerResetImportantCtr_4E4F40(ind)
-	resetImportantPlayerCounter_4E4F30(ind)
+	settings := getServerSettings()
+	s.NetList.ResetByInd(playerIndex, netlist.Kind1)
+	legacy.Nox_xxx_playerResetImportantCtr_4E4F40(playerIndex)
+	resetImportantPlayerCounter_4E4F30(playerIndex)
 
-	var ptyp string
+	var playerType string
 	if opts.Info.IsFemale() {
-		ptyp = "PlayerFemale"
+		playerType = "PlayerFemale"
 	} else if memmap.Uint32(0x5D4594, 1563280) != 0 {
-		ptyp = "Player"
+		playerType = "Player"
 	} else {
-		ptyp = "NewPlayer"
+		playerType = "NewPlayer"
 	}
-	punit := s.NewObjectByTypeID(ptyp)
+	punit := s.NewObjectByTypeID(playerType)
 	if punit == nil {
 		return 0
 	}
-	if ind != server.HostPlayerIndex {
-		if sst.AccessFlags.Has(server.ServerFlags(1 << opts.Info.PlayerClass())) {
+	if playerIndex != server.HostPlayerIndex {
+		if settings.AccessFlags.Has(server.ServerFlags(1 << opts.Info.PlayerClass())) {
 			return 0
 		}
 	}
-	pl := s.Players.ResetInd(ind)
-	if !sst.Flags102.Has(server.ServerLimitMaxRes) {
+	pl := s.Players.ResetInd(playerIndex)
+	if !settings.Flags102.Has(server.ServerLimitMaxRes) {
 		pl.ViewportHalfWidth = uint16(opts.Screen.X / 2)
 		pl.ViewportHalfHeight = uint16(opts.Screen.Y / 2)
 	} else {
@@ -291,19 +291,19 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 		}
 	}
 	pl.SetSerial(opts.Serial)
-	pl.Field2135 = opts.Byte152
-	alloc.StrCopy16(pl.Field2072[:], opts.Field2072)
-	pl.SetField2096(opts.Field2096)
-	pl.Field2068 = uint32(opts.Field2068)
-	if pl.Field2068 != 0 {
-		v12 := legacy.Sub_425A70(int(pl.Field2068))
-		if v12 == nil {
-			v12 = legacy.Sub_425AD0(int(pl.Field2068), &pl.Field2072[0])
+	pl.JoinFlags = opts.JoinFlags
+	alloc.StrCopy16(pl.PrivateTeamName[:], opts.PrivateTeamName)
+	pl.SetWOLLoginName(opts.WOLLoginName)
+	pl.PrivateTeamID = uint32(opts.PrivateTeamID)
+	if pl.PrivateTeamID != 0 {
+		teamRecord := legacy.FindPrivateTeamRecord_425A70(int(pl.PrivateTeamID))
+		if teamRecord == nil {
+			teamRecord = legacy.CreatePrivateTeamRecord_425AD0(int(pl.PrivateTeamID), &pl.PrivateTeamName[0])
 		}
-		legacy.Sub_425B30(v12, ind)
+		legacy.AddPrivateTeamMember_425B30(teamRecord, playerIndex)
 	}
-	pl.Frame3596 = s.Frame()
-	pl.Field3676 = 2
+	pl.LastPacketFrame = s.Frame()
+	pl.JoinPhase = server.PlayerJoinPending
 	pl.StatusFlags = 0
 	info := pl.Info()
 	*info = opts.Info
@@ -334,12 +334,12 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 	pl.Prot4640 = protectInt(0)
 	pl.ProtPlayerGold = protectInt(int(pl.GoldVal))
 	pl.ProtPlayerLevel = protectInt(int(pl.Level)) // level
-	pl.Field4648 = -1
-	pl.Field4700 = 1
+	pl.StatsRecordIndex = -1
+	pl.DefaultItemsInitialized = 1
 	if legacy.InternetGameFlag_85B7B0() != 0 {
-		legacy.RequestWOLPlayerLadder_41D670(pl.Field2096())
+		legacy.RequestWOLPlayerLadder_41D670(pl.WOLLoginName())
 	}
-	legacy.Nox_xxx_netNotifyRate_4D7F10(ind)
+	legacy.Nox_xxx_netNotifyRate_4D7F10(playerIndex)
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		s.PlayerGoObserver(pl, false, true)
 	} else if noxflags.HasGame(noxflags.GameModeCoopTeam) {
@@ -352,7 +352,7 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 				s.PlayerGoObserver(pl, false, true)
 			}
 		} else if noxflags.HasGamePlay(noxflags.GameplayFlag4) {
-			legacy.Sub_4DF3C0(pl)
+			legacy.AssignPlayerTeam_4DF3C0(pl)
 		}
 	} else if !noxflags.HasGame(noxflags.GameModeCoop) {
 		s.PlayerGoObserver(pl, true, true)
@@ -361,12 +361,12 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 	if pl.Index() == server.HostPlayerIndex {
 		s.Players.SetHost(pl, punit)
 	}
-	var v30 [132]byte
-	nox_xxx_netNewPlayerMakePacket_4DDA90(v30[:], pl)
-	s.NetSendPacketXxx(int(ind)|0x80, v30[:129], nil, 0, 0)
-	pl.Field3676 = 2
+	var newPlayerPacket [132]byte
+	nox_xxx_netNewPlayerMakePacket_4DDA90(newPlayerPacket[:], pl)
+	s.NetSendPacketXxx(int(playerIndex)|0x80, newPlayerPacket[:129], nil, 0, 0)
+	pl.JoinPhase = server.PlayerJoinPending
 	if false && !noxflags.HasGame(noxflags.GameModeChat) {
-		legacy.Sub_425F10(pl)
+		legacy.TrackStatsPlayer_425F10(pl)
 	}
 	s.CreateObjectAt(punit, nil, s.Map.Center())
 	s.ObjectsAddPending()
@@ -382,20 +382,20 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 	}
 	asObjectS(punit).SetPos(start)
 	pl.Sub422140()
-	if ind != server.HostPlayerIndex {
+	if playerIndex != server.HostPlayerIndex {
 		if sub_459D70() == 2 {
-			stt1 := getSettings2ByInd(1)
-			legacy.Nox_xxx_netGuiGameSettings_4DD9B0(1, stt1, pl.Index())
+			storedSettings := getSettings2ByInd(1)
+			legacy.Nox_xxx_netGuiGameSettings_4DD9B0(1, storedSettings, pl.Index())
 		} else {
-			stt2, stt2free := alloc.New(server.Settings2{})
-			defer stt2free()
-			legacy.Sub_459AA0(stt2)
-			legacy.Nox_xxx_netGuiGameSettings_4DD9B0(1, stt2, pl.Index())
+			settingsSnapshot, freeSettingsSnapshot := alloc.New(server.Settings2{})
+			defer freeSettingsSnapshot()
+			legacy.Sub_459AA0(settingsSnapshot)
+			legacy.Nox_xxx_netGuiGameSettings_4DD9B0(1, settingsSnapshot, pl.Index())
 		}
 	}
 	if noxflags.HasGame(noxflags.GameFlag15 | noxflags.GameFlag16) {
 		if (pl.StatusFlags & 1) == 0 {
-			legacy.Sub_509C30(pl)
+			legacy.RememberQuestPlayerIdentity_509C30(pl)
 		}
 	}
 
@@ -409,10 +409,10 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 		return int(punit.NetCode)
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		legacy.Nox_game_sendQuestStage_4D6960(ind)
+		legacy.Nox_game_sendQuestStage_4D6960(playerIndex)
 		return int(punit.NetCode)
 	}
-	s.NetSendMsgXxx0(int(ind), &noxnet.MsgFadeBegin{Out: 1, Menu: 1}, nil, 0)
+	s.NetSendMsgXxx0(int(playerIndex), &noxnet.MsgFadeBegin{Out: 1, Menu: 1}, nil, 0)
 	return int(punit.NetCode)
 }
 
@@ -535,7 +535,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
 		pl.DeathCount = 0
 		pl.Lessons = 0
 		*legacy.ImportantRecipientMaskPtr_85B404() &^= 1 << pli
-		pl.Field3676 = 2
+		pl.JoinPhase = server.PlayerJoinPending
 		legacy.Nox_xxx_playerUnsetStatus_417530(pl, 16)
 	}
 }

@@ -7,5 +7,5 @@ import "C"
 
 //export sub_4DF3C0
 func sub_4DF3C0(player *nox_playerInfo) {
-	Sub_4DF3C0(asPlayerS(player))
+	AssignPlayerTeam_4DF3C0(asPlayerS(player))
 }

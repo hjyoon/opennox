@@ -229,7 +229,7 @@ func flushStatsReport4263C0() int32 {
 	statsPlayerCount, statsKillPairCount = 0, 0
 	playersByIndex := &GetServer().S().Players
 	for pl := playersByIndex.First(); pl != nil; pl = playersByIndex.Next(pl) {
-		pl.Field4648 = -1
+		pl.StatsRecordIndex = -1
 	}
 	if host := playersByIndex.ByInd(31); host != nil {
 		statsTrackPlayer425F10(host)

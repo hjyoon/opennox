@@ -191,7 +191,7 @@ func TestStatsEnd4264D0CgoEntry(t *testing.T) {
 	for _, index := range []int{0, 2, server.HostPlayerIndex} {
 		player := slots[index]
 		player.Active, player.PlayerInd, player.QuestParticipation = 1, byte(index), 1
-		player.SetField2096("ArmQuest")
+		player.SetWOLLoginName("ArmQuest")
 		update, releaseUpdate := alloc.NewHigh(server.PlayerUpdateData{})
 		defer releaseUpdate()
 		unit, releaseUnit := alloc.NewHigh(server.Object{})

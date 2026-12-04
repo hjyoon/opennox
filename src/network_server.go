@@ -32,7 +32,7 @@ func (s *Server) onPacketRaw(pli ntype.PlayerInd, data []byte) bool {
 	pl := s.Players.ByInd(pli)
 	if len(data) == 0 {
 		if pl != nil {
-			pl.Frame3596 = s.Frame()
+			pl.LastPacketFrame = s.Frame()
 		}
 		return true
 	}
@@ -51,7 +51,7 @@ func (s *Server) onPacketRaw(pli ntype.PlayerInd, data []byte) bool {
 		return true
 	case 0x25:
 		if pl != nil {
-			pl.Frame3596 = s.Frame()
+			pl.LastPacketFrame = s.Frame()
 		}
 		return true
 	}
@@ -77,7 +77,7 @@ func (s *Server) onPacketRaw(pli ntype.PlayerInd, data []byte) bool {
 		}
 		data = data[n:]
 	}
-	pl.Frame3596 = s.Frame()
+	pl.LastPacketFrame = s.Frame()
 	return true
 }
 

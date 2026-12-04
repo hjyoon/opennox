@@ -35,8 +35,8 @@ func TestNewPlayerPacketNativeCEntry4DDA90(t *testing.T) {
 	}
 	for _, profile := range []string{"", "online", "ABCDEFGHI", "ABCDEFGHIJK"} {
 		for _, state := range []byte{2, 3} {
-			player.Field3676 = state
-			player.SetField2096(profile)
+			player.JoinPhase = state
+			player.SetWOLLoginName(profile)
 			got := bytes.Repeat([]byte{0xcc}, 132)
 			want := bytes.Clone(got)
 			copy(want[:3], []byte{45, 0x34, 0x92})
@@ -145,7 +145,7 @@ func TestJoinRosterNativeCEntry4DE300(t *testing.T) {
 			for _, i := range []ntype.PlayerInd{1, 4, server.HostPlayerIndex} {
 				p := s.Players.ByIndRaw(i)
 				p.Active, p.PlayerInd, p.NetCodeVal = 1, byte(i), uint32(0x100+i)
-				p.SetField2096("player")
+				p.SetWOLLoginName("player")
 			}
 			(*memmap.PtrT[[32]uint16](0x5D4594, 1565524))[4] = 0x4321
 			unit, freeUnit := alloc.NewHigh(server.Object{})

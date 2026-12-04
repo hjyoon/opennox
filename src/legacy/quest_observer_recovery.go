@@ -22,7 +22,7 @@ func Sub_4D7150() {
 	s := GetServer().S()
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.NextPlayerUnit4DA7F0(unit) {
 		if player := questObserverReadyPlayer4D7150(unit); player != nil {
-			Sub_4DF3C0(player)
+			AssignPlayerTeam_4DF3C0(player)
 			Nox_xxx_playerLeaveObserver_0_4E6AA0(player)
 			Nox_xxx_playerCameraUnlock_4E6040(unit)
 		}

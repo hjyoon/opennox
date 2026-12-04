@@ -58,26 +58,26 @@ func TestPlayerTrackingNativeWidth425F10(t *testing.T) {
 	pl, freePlayer := alloc.NewHigh(server.Player{})
 	defer freePlayer()
 	pl.PlayerInd = server.HostPlayerIndex
-	pl.Field2068 = 0x12345678
-	pl.Field4648 = -1
-	pl.SetField2096("ArmHost")
+	pl.PrivateTeamID = 0x12345678
+	pl.StatsRecordIndex = -1
+	pl.SetWOLLoginName("ArmHost")
 	pl.Info().SetPlayerClass(playerlib.Wizard)
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(pl)) <= math.MaxUint32 {
 		t.Fatalf("player address = %p, want a native address above 4 GiB", pl)
 	}
 
-	Sub_425F10(pl)
+	TrackStatsPlayer_425F10(pl)
 	if got := Get_dword_5d4594_608316(); got != 1 {
 		t.Fatalf("tracking record count = %d, want 1", got)
 	}
-	if got := pl.Field4648; got != 0 {
+	if got := pl.StatsRecordIndex; got != 0 {
 		t.Fatalf("player tracking index = %d, want 0", got)
 	}
 	if got := bytes.TrimRight(record[:12], "\x00"); !bytes.Equal(got, []byte("ArmHost")) {
 		t.Fatalf("tracking name = %q, want %q", got, "ArmHost")
 	}
-	if got := binary.LittleEndian.Uint32(record[16:20]); got != pl.Field2068 {
-		t.Fatalf("tracking team identifier = %#x, want %#x", got, pl.Field2068)
+	if got := binary.LittleEndian.Uint32(record[16:20]); got != pl.PrivateTeamID {
+		t.Fatalf("tracking team identifier = %#x, want %#x", got, pl.PrivateTeamID)
 	}
 	if got := record[20]; got != byte(playerlib.Wizard) {
 		t.Fatalf("tracking class = %d, want %d", got, playerlib.Wizard)
@@ -103,7 +103,7 @@ func TestPlayerTrackingNativeWidth425F10(t *testing.T) {
 		t.Fatalf("restored tracking flags = active:%d status:%d, want 1/1", record[21], record[28])
 	}
 
-	Sub_425F10(pl)
+	TrackStatsPlayer_425F10(pl)
 	if got := Get_dword_5d4594_608316(); got != 1 {
 		t.Fatalf("duplicate registration changed record count to %d, want 1", got)
 	}

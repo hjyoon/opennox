@@ -99,31 +99,31 @@ func TestQuestPlayerIdentityWrappers509C30CopyNativePlayerFields(t *testing.T) {
 	})
 
 	pl := new(server.Player)
-	pl.SetField2096("GuideOwner")
-	pl.Field2068 = math.MaxUint32
+	pl.SetWOLLoginName("GuideOwner")
+	pl.PrivateTeamID = math.MaxUint32
 	pl.Info().SetPlayerClass(player.Wizard)
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(pl)) <= math.MaxUint32 {
 		t.Fatalf("test Player address %#x does not exercise a native high pointer", uintptr(unsafe.Pointer(pl)))
 	}
 
-	Sub_509C30(pl)
-	pl.SetField2096("mutated")
-	pl.Field2068 = 1
+	RememberQuestPlayerIdentity_509C30(pl)
+	pl.SetWOLLoginName("mutated")
+	pl.PrivateTeamID = 1
 	pl.Info().SetPlayerClass(player.Warrior)
 
-	if got := Sub_509CF0("GuideOwner", player.Wizard, math.MaxUint32); got != 1 {
+	if got := AllowsQuestPlayerIdentity_509CF0("GuideOwner", player.Wizard, math.MaxUint32); got != 1 {
 		t.Fatalf("same identity result = %d, want 1", got)
 	}
-	if got := Sub_509CF0("GuideOwner", player.Warrior, math.MaxUint32); got != 0 {
+	if got := AllowsQuestPlayerIdentity_509CF0("GuideOwner", player.Warrior, math.MaxUint32); got != 0 {
 		t.Fatalf("conflicting identity result = %d, want 0", got)
 	}
 	probe := new(server.Player)
-	probe.SetField2096("GuideOwner")
-	if got := Sub_509D80(probe); got != 1 {
+	probe.SetWOLLoginName("GuideOwner")
+	if got := HasQuestPlayerLogin_509D80(probe); got != 1 {
 		t.Fatalf("remembered name result = %d, want 1", got)
 	}
-	Sub_509CB0()
-	if got := Sub_509D80(probe); got != 0 {
+	ClearQuestPlayerIdentities_509CB0()
+	if got := HasQuestPlayerLogin_509D80(probe); got != 0 {
 		t.Fatalf("cleared name result = %d, want 0", got)
 	}
 }

@@ -31,7 +31,7 @@ func reportWOLLadder() int32 {
 		if split && i == 25 {
 			continue
 		}
-		if player.Field2096Buf[0] != 0 {
+		if player.WOLLoginNameBuf[0] != 0 {
 			abortWOLLadder()
 		}
 	}

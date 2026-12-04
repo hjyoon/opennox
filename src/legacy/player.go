@@ -228,7 +228,7 @@ func nox_xxx_netGuiGameSettings_4DD9B0(code C.char, settings C.nox_important_pay
 func nox_xxx_netNewPlayerMakePacket_4DDA90(buf *C.uchar, player *nox_playerInfo) {
 	p := asPlayerS(player)
 	// C callers reserve room for the whole profile field and its terminator.
-	size := 119 + alloc.StrLenS(p.Field2096Buf[:]) + 1
+	size := 119 + alloc.StrLenS(p.WOLLoginNameBuf[:]) + 1
 	p.EncodeNewPlayerPacket(unsafe.Slice((*byte)(unsafe.Pointer(buf)), size))
 }
 

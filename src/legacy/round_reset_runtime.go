@@ -19,7 +19,7 @@ func resetRoundPlayers() int32 {
 			continue
 		}
 		setImportantRecipientMaskC(importantRecipientMaskC() &^ (1 << (uint8(player.PlayerInd) & 31)))
-		player.Field3676 = 2
+		player.JoinPhase = server.PlayerJoinPending
 		playerMakeDefItemsCall4EF7D0(player.PlayerUnit, 1, 0)
 		player.DeathCount = 0
 		player.Lessons = 0
@@ -97,7 +97,7 @@ func Sub_4D22B0() {
 		}
 		if !Nox_xxx_playerSetState_4FA020(player.PlayerUnit, server.PlayerState13) ||
 			!noxflags.HasGame(noxflags.GameModeCoopTeam) {
-			player.Field4700 = 0
+			player.DefaultItemsInitialized = 0
 			keepItems := (uint32(questDefaultItemsReady4CFE00()) >> 1) & 1
 			restoreStats := !RestoreSoloMapPending_4DB240()
 			playerMakeDefItemsCall4EF7D0(player.PlayerUnit, int32(bool2int(restoreStats)), int32(keepItems))

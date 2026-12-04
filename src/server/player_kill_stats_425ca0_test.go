@@ -54,11 +54,11 @@ func newPlayerKillStatsFixture425CA0() *playerKillStatsFixture425CA0 {
 		f.events[i] = 0xcc
 	}
 	f.players = [2]*Player{
-		{Field4648: 17, PlayerInd: 2, Field2068: 0x12345678},
-		{Field4648: 19, PlayerInd: 4, Field2068: 0xaabbccdd},
+		{StatsRecordIndex: 17, PlayerInd: 2, PrivateTeamID: 0x12345678},
+		{StatsRecordIndex: 19, PlayerInd: 4, PrivateTeamID: 0xaabbccdd},
 	}
-	f.players[0].SetField2096("First")
-	f.players[1].SetField2096("Second")
+	f.players[0].SetWOLLoginName("First")
+	f.players[1].SetWOLLoginName("Second")
 	f.players[0].Info().SetPlayerClass(playerlib.Warrior)
 	f.players[1].Info().SetPlayerClass(playerlib.Wizard)
 	return f
@@ -73,7 +73,7 @@ func (f *playerKillStatsFixture425CA0) runtime() PlayerKillStatsRuntime425CA0 {
 		PlayerCount: func() uint32 { return f.count },
 		SetCount:    func(value uint32) { f.count = value },
 		CopyName: func(index uint32, player *Player) {
-			name := alloc.GoString(&player.Field2096Buf[0])
+			name := alloc.GoString(&player.WOLLoginNameBuf[0])
 			copy(f.records[index*32:], append([]byte(name), 0))
 		},
 		ConnectionIP: func(connection int) uint32 {
@@ -110,9 +110,9 @@ func (f *playerKillStatsFixture425CA0) snapshot() playerKillStatsState425CA0 {
 	}
 	for _, player := range f.players {
 		state.Players = append(state.Players, playerKillStatsPlayer425CA0{
-			Index: player.Field4648, Slot: player.PlayerInd, Team: player.Field2068,
+			Index: player.StatsRecordIndex, Slot: player.PlayerInd, Team: player.PrivateTeamID,
 			Class: byte(player.Info().PlayerClass()),
-			Name:  append([]byte(nil), player.Field2096Buf[:]...),
+			Name:  append([]byte(nil), player.WOLLoginNameBuf[:]...),
 		})
 	}
 	return state
@@ -135,24 +135,30 @@ func TestPlayerKillStats425CA0OriginalMatrix(t *testing.T) {
 		{name: "nil-first", first: -1, second: 1, wantReturn: true},
 		{name: "registered", second: 1, wantCount: 20, wantPair: [2]byte{17, 19}},
 		{name: "nil-second", second: -1, wantCount: 20, wantPair: [2]byte{17, 255}},
-		{name: "new-first", second: 1, prepare: func(f *playerKillStatsFixture425CA0) { f.players[0].Field4648 = -1 }, wantCount: 21, wantPair: [2]byte{20, 19}, wantIPs: []uint32{3}},
-		{name: "new-first-host-second", second: 1, prepare: func(f *playerKillStatsFixture425CA0) { f.players[0].Field4648 = -1; f.players[1].PlayerInd = 31 }, wantCount: 21, wantPair: [2]byte{20, 19}, wantIPs: []uint32{0}},
-		{name: "new-both", second: 1, prepare: func(f *playerKillStatsFixture425CA0) { f.players[0].Field4648 = -1; f.players[1].Field4648 = -1 }, wantCount: 22, wantPair: [2]byte{20, 21}, wantIPs: []uint32{3, 5}},
+		{name: "new-first", second: 1, prepare: func(f *playerKillStatsFixture425CA0) { f.players[0].StatsRecordIndex = -1 }, wantCount: 21, wantPair: [2]byte{20, 19}, wantIPs: []uint32{3}},
+		{name: "new-first-host-second", second: 1, prepare: func(f *playerKillStatsFixture425CA0) { f.players[0].StatsRecordIndex = -1; f.players[1].PlayerInd = 31 }, wantCount: 21, wantPair: [2]byte{20, 19}, wantIPs: []uint32{0}},
+		{name: "new-both", second: 1, prepare: func(f *playerKillStatsFixture425CA0) {
+			f.players[0].StatsRecordIndex = -1
+			f.players[1].StatsRecordIndex = -1
+		}, wantCount: 22, wantPair: [2]byte{20, 21}, wantIPs: []uint32{3, 5}},
 		{name: "new-both-host-second", second: 1, prepare: func(f *playerKillStatsFixture425CA0) {
-			f.players[0].Field4648 = -1
-			f.players[1].Field4648 = -1
+			f.players[0].StatsRecordIndex = -1
+			f.players[1].StatsRecordIndex = -1
 			f.players[1].PlayerInd = 31
 		}, wantCount: 22, wantPair: [2]byte{20, 21}, wantIPs: []uint32{0, 0}},
-		{name: "new-second", second: 1, prepare: func(f *playerKillStatsFixture425CA0) { f.players[1].Field4648 = -1 }, wantCount: 21, wantPair: [2]byte{17, 20}, wantIPs: []uint32{5}},
-		{name: "new-host-second", second: 1, prepare: func(f *playerKillStatsFixture425CA0) { f.players[1].Field4648 = -1; f.players[1].PlayerInd = 31 }, wantCount: 21, wantPair: [2]byte{17, 20}, wantIPs: []uint32{0}},
-		{name: "new-aliased", second: 0, prepare: func(f *playerKillStatsFixture425CA0) { f.players[0].Field4648 = -1 }, wantCount: 21, wantPair: [2]byte{20, 20}, wantIPs: []uint32{3}},
-		{name: "byte-indices", second: 1, prepare: func(f *playerKillStatsFixture425CA0) { f.players[0].Field4648 = 0x123; f.players[1].Field4648 = 0x456 }, wantCount: 20, wantPair: [2]byte{0x23, 0x56}},
+		{name: "new-second", second: 1, prepare: func(f *playerKillStatsFixture425CA0) { f.players[1].StatsRecordIndex = -1 }, wantCount: 21, wantPair: [2]byte{17, 20}, wantIPs: []uint32{5}},
+		{name: "new-host-second", second: 1, prepare: func(f *playerKillStatsFixture425CA0) { f.players[1].StatsRecordIndex = -1; f.players[1].PlayerInd = 31 }, wantCount: 21, wantPair: [2]byte{17, 20}, wantIPs: []uint32{0}},
+		{name: "new-aliased", second: 0, prepare: func(f *playerKillStatsFixture425CA0) { f.players[0].StatsRecordIndex = -1 }, wantCount: 21, wantPair: [2]byte{20, 20}, wantIPs: []uint32{3}},
+		{name: "byte-indices", second: 1, prepare: func(f *playerKillStatsFixture425CA0) {
+			f.players[0].StatsRecordIndex = 0x123
+			f.players[1].StatsRecordIndex = 0x456
+		}, wantCount: 20, wantPair: [2]byte{0x23, 0x56}},
 		{name: "below-flush", second: 1, prepare: func(f *playerKillStatsFixture425CA0) { f.count = 254 }, wantCount: 254, wantPair: [2]byte{17, 19}},
 		{name: "flush-existing", second: 1, prepare: func(f *playerKillStatsFixture425CA0) { f.count = 255 }, wantCount: 255, wantPair: [2]byte{17, 19}, wantFlush: 1},
 		{name: "flush-new-both", second: 1, prepare: func(f *playerKillStatsFixture425CA0) {
 			f.count = 254
-			f.players[0].Field4648 = -1
-			f.players[1].Field4648 = -1
+			f.players[0].StatsRecordIndex = -1
+			f.players[1].StatsRecordIndex = -1
 		}, wantCount: 256, wantPair: [2]byte{254, 255}, wantIPs: []uint32{3, 5}, wantFlush: 1},
 	}
 	for _, tc := range cases {
@@ -204,21 +210,21 @@ func TestPlayerKillStats425CA0OriginalMatrix(t *testing.T) {
 
 func TestPlayerKillStats425CA0LiveFieldsAndCachedIndex(t *testing.T) {
 	f := newPlayerKillStatsFixture425CA0()
-	f.players[0].Field4648 = -1
+	f.players[0].StatsRecordIndex = -1
 	before := f.snapshot()
 	f.beforeIP = func(int) {
 		f.count = 30
-		f.players[0].Field4648 = 123
-		f.players[0].Field2068 = 0x87654321
+		f.players[0].StatsRecordIndex = 123
+		f.players[0].PrivateTeamID = 0x87654321
 		f.players[0].Info().SetPlayerClass(playerlib.Conjurer)
-		f.players[1].Field4648 = -1
+		f.players[1].StatsRecordIndex = -1
 		f.players[1].PlayerInd = 31
 	}
 	PlayerKillStats425CA0(f.players[0], f.players[1], f.runtime())
 	// The second IP callback changes the first player's live index again;
 	// the final pair still uses the first registration's cached index 20.
-	if f.players[0].Field4648 != 123 || f.players[1].Field4648 != 30 || f.count != 30 {
-		t.Fatalf("cached/live registration indices changed: %d/%d count=%d", f.players[0].Field4648, f.players[1].Field4648, f.count)
+	if f.players[0].StatsRecordIndex != 123 || f.players[1].StatsRecordIndex != 30 || f.count != 30 {
+		t.Fatalf("cached/live registration indices changed: %d/%d count=%d", f.players[0].StatsRecordIndex, f.players[1].StatsRecordIndex, f.count)
 	}
 	if got := binary.LittleEndian.Uint32(f.records[20*32+16:]); got != 0x87654321 || f.records[20*32+20] != byte(playerlib.Conjurer) {
 		t.Fatal("first team/class were not reloaded after IP callback")
@@ -234,13 +240,13 @@ func TestPlayerKillStats425CA0LiveFieldsAndCachedIndex(t *testing.T) {
 
 func TestPlayerKillStats425CA0NilSecondFaultOrder(t *testing.T) {
 	f := newPlayerKillStatsFixture425CA0()
-	f.players[0].Field4648 = -1
+	f.players[0].StatsRecordIndex = -1
 	before := f.snapshot()
 	defer func() {
 		if recover() == nil {
 			t.Fatal("new first player with nil second did not fault at the original host-byte read")
 		}
-		if f.count != 21 || f.pairs != 3 || f.players[0].Field4648 != -1 || string(f.records[20*32:20*32+6]) != "First\x00" {
+		if f.count != 21 || f.pairs != 3 || f.players[0].StatsRecordIndex != -1 || string(f.records[20*32:20*32+6]) != "First\x00" {
 			t.Fatal("count/name writes or untouched registration/pair differ at original fault")
 		}
 		if len(f.calls) != 2 || f.flushes != 0 {

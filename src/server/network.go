@@ -25,8 +25,8 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-// EncodeNewPlayerPacket writes the player's wire record and NUL-terminated profile
-// into buf. The supplied buffer length limits the profile field.
+// EncodeNewPlayerPacket writes the wire record and the NUL-terminated
+// Westwood Online login name. The supplied buffer length limits the name.
 func (p *Player) EncodeNewPlayerPacket(buf []byte) {
 	buf[0] = byte(netmsg.MSG_NEW_PLAYER)
 	binary.LittleEndian.PutUint16(buf[1:], uint16(p.NetCode()))
@@ -36,10 +36,10 @@ func (p *Player) EncodeNewPlayerPacket(buf []byte) {
 	binary.LittleEndian.PutUint32(buf[108:], uint32(p.WeaponEquip))
 	binary.LittleEndian.PutUint32(buf[112:], uint32(p.StatusFlags)&0x423)
 	buf[116], buf[117], buf[118] = byte(p.TreasureCount), byte(p.TreasureGoal), 0
-	if p.Field3676 == 3 {
+	if p.JoinPhase == PlayerJoinReady {
 		buf[118] = 1
 	}
-	alloc.StrCopyZero(buf[119:], p.Field2096())
+	alloc.StrCopyZero(buf[119:], p.WOLLoginName())
 	if err := p.Info().MarshalBinaryTo(buf[3 : 3+PlayerInfoWireSize]); err != nil {
 		panic(err)
 	}
@@ -241,7 +241,7 @@ func (s *Server) OnPacketOpSub(pli ntype.PlayerInd, op netmsg.Op, data []byte, p
 		s.MapSend.Cancel(pl.PlayerIndex())
 		return 1, true, nil
 	case netmsg.MSG_RECEIVED_MAP:
-		pl.Field3676 = 3
+		pl.JoinPhase = PlayerJoinReady
 		s.MapSend.EndReceive(pl.PlayerIndex())
 		return 1, true, nil
 	case netmsg.MSG_XFER_MSG:

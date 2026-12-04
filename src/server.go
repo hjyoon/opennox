@@ -469,7 +469,7 @@ func (s *Server) updateRemotePlayers() error {
 		if pl.StatusFlags&0x10 != 0 {
 			sec = 90
 		}
-		if s.Frame()-uint32(pl.Frame3596) > s.SecToFrames(sec) {
+		if s.Frame()-uint32(pl.LastPacketFrame) > s.SecToFrames(sec) {
 			m := uint32(pl.NetCodeVal)
 			// TODO: passing Go pointer
 			legacy.Nox_xxx_netInformTextMsg2_4DA180(3, unsafe.Pointer(&m))
@@ -481,7 +481,7 @@ func (s *Server) updateRemotePlayers() error {
 		if pl.StatusFlags&0x80 != 0 {
 			s.PlayerDisconnect(pl, 4)
 		}
-		if (pl.Field3676 != 3) || (pl.StatusFlags&0x10 == 0) {
+		if (pl.JoinPhase != server.PlayerJoinReady) || (pl.StatusFlags&0x10 == 0) {
 			buf, err := netmsg.Append(nil, &noxnet.MsgTimestamp{
 				T: uint16(s.Frame()),
 			})

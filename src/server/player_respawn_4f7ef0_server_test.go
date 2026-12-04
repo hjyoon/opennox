@@ -14,7 +14,7 @@ func TestPlayerRespawnNative4F7EF0KeepsNativePointers(t *testing.T) {
 	settings := &Settings{}
 	binary.LittleEndian.PutUint32(settings.PlayerSkeletons58[:], 1)
 	playerUnit := &Object{TeamVal: ObjectTeam{ID: 7}}
-	entryPlayer := &Player{PlayerUnit: playerUnit, PlayerInd: 3, Field4700: 99}
+	entryPlayer := &Player{PlayerUnit: playerUnit, PlayerInd: 3, DefaultItemsInitialized: 99}
 	livePlayer := &Player{PlayerInd: 5}
 	gate := &Object{PosVec: types.Pointf{X: 9, Y: 10}}
 	update := &PlayerUpdateData{Player: entryPlayer, SoulGate: gate}
@@ -130,8 +130,8 @@ func TestPlayerRespawnNative4F7EF0KeepsNativePointers(t *testing.T) {
 	if result.kind != playerRespawnResultScalar4F7EF0 || result.value != 1 {
 		t.Fatalf("result = %+v", result)
 	}
-	if !madeItems || entryPlayer.Field4700 != 0 || update.RespawnMarkers[livePlayer.PlayerInd] != 0xfa {
-		t.Fatalf("respawn state: items=%v done=%d marker=%02x", madeItems, entryPlayer.Field4700, update.RespawnMarkers[livePlayer.PlayerInd])
+	if !madeItems || entryPlayer.DefaultItemsInitialized != 0 || update.RespawnMarkers[livePlayer.PlayerInd] != 0xfa {
+		t.Fatalf("respawn state: items=%v done=%d marker=%02x", madeItems, entryPlayer.DefaultItemsInitialized, update.RespawnMarkers[livePlayer.PlayerInd])
 	}
 	if corpseCenter != &unit.PosVec || corpseDirection != -127 {
 		t.Fatalf("corpse args = %p/%d, want %p/-127", corpseCenter, corpseDirection, &unit.PosVec)

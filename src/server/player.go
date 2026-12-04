@@ -656,6 +656,11 @@ var (
 	_ ArmorAndWeaponHolder = (*Player)(nil)
 )
 
+const (
+	PlayerJoinPending = 2 // GAME.EXE 004DD56D sets the initial phase; 004D23FE sets it again at round reset.
+	PlayerJoinReady   = 3 // GAME.EXE 004DE01B completes incoming initialization; 0051C59F accepts MSG_RECEIVED_MAP.
+)
+
 type Player struct {
 	ArmorEquip                 uint32                 // 0, 0
 	WeaponEquip                uint32                 // 1, 4
@@ -668,15 +673,15 @@ type Player struct {
 	NetCodeVal                 uint32                 // 515, 2060
 	PlayerInd                  byte                   // 516, 2064
 	_                          [3]byte                // 516, 2065
-	Field2068                  uint32                 // 517, 2068
-	Field2072                  [10]uint16             // 518, 2072
+	PrivateTeamID              uint32                 // PE32 offset 0x814. 004DD517 stores the affiliation ID used to find the private team record.
+	PrivateTeamName            [10]uint16             // PE32 offset 0x818. 004DD4C0 selects the UTF-16 destination for the private team name.
 	Active                     byte                   // 523, 2092
 	_                          [3]byte                // 523, 2093
-	Field2096Buf               [12]byte               // 524, 2096
-	Field2108                  uint32                 // 527, 2108
+	WOLLoginNameBuf            [12]byte               // PE32 offset 0x830. 004DD4F7 selects the login name buffer copied into MSG_NEW_PLAYER.
+	WOLLadderRankWord          uint32                 // PE32 offset 0x83C. 0046E264 and 0046E27A set the observer and unranked markers.
 	SerialBuf                  [22]byte               // 528, 2112
 	field2134                  byte
-	Field2135                  byte
+	JoinFlags                  byte   // PE32 offset 0x857. 004DD4D8 stores the flags after the Quest save bit was used for admission. Bit 0 signals missing solo maps.
 	Lessons                    int32  // 534, 2136
 	DeathCount                 uint32 // PE32 offset 2140. Death counter incremented at 004D8D62.
 	ScoreReportFrame           uint32 // PE32 offset 2144. Frame of the latest score update, stored at 00490A3F.
@@ -692,33 +697,33 @@ type Player struct {
 	ManaReportFrame            uint32 // 545, 2180
 	StatsReportPending         byte
 	info                       [97]byte         // 2185
-	Field2282                  uint16           // 2282
+	TeamHealthReportWord       uint16           // PE32 offset 0x8EA. 004932E7 stores the reported team health percentage in the low byte.
 	CursorVec                  image.Point      // 2284
 	Colors                     PlayerUnitColors // 573, 2292
 	Field2316                  uint32           // 579, 2316
 	Field2320                  uint32           // 580, 2320
 	Weapon                     EquipWeaponData  // 581, 2324
 	Armor                      EquipArmorData   // 743, 2972
-	Frame3596                  uint32
-	Field3600                  uint32         // 900, 3600
-	Field3604                  uint32         // 901, 3604
-	field3608                  uint32         // 902, 3608
-	field3612                  uint32         // 903, 3612
-	field3616                  uint32         // 904, 3616
-	field3620                  uint32         // 905, 3620
-	field3624                  uint32         // 906, 3624
-	CameraFollowObj            *Object        // PE32 offset 3628. Follow target assigned at 004E608A.
-	ViewCenterPos              types.Pointf   // PE32 offset 3632. Camera center copied at 004E6367 and read for visibility at 005194DC.
-	SpellTarget                *Object        // PE32 offset 3640.
-	Journal                    *PlayerJournal // 911, 3644, pointer to journal
-	SummonOrderAll             uint32         // 912, 3648
-	carryCapacity              uint32         // PE32 offset 3652. Low word holds the capacity stored at 004EF029.
-	InventoryOverweight        uint32         // PE32 offset 3656. Inventory weight flag stored at 004ED26A and 004ED279.
+	LastPacketFrame            uint32           // PE32 offset 0xE0C. 0051CE56 records the packet frame; 004DECAD reads it for the timeout.
+	Field3600                  uint32           // 900, 3600
+	Field3604                  uint32           // 901, 3604
+	field3608                  uint32           // 902, 3608
+	field3612                  uint32           // 903, 3612
+	field3616                  uint32           // 904, 3616
+	field3620                  uint32           // 905, 3620
+	field3624                  uint32           // 906, 3624
+	CameraFollowObj            *Object          // PE32 offset 3628. Follow target assigned at 004E608A.
+	ViewCenterPos              types.Pointf     // PE32 offset 3632. Camera center copied at 004E6367 and read for visibility at 005194DC.
+	SpellTarget                *Object          // PE32 offset 3640.
+	Journal                    *PlayerJournal   // 911, 3644, pointer to journal
+	SummonOrderAll             uint32           // 912, 3648
+	carryCapacity              uint32           // PE32 offset 3652. Low word holds the capacity stored at 004EF029.
+	InventoryOverweight        uint32           // PE32 offset 3656. Inventory weight flag stored at 004ED26A and 004ED279.
 	field3660                  uint32
 	field3664                  uint32
 	field3668                  uint32
 	ObserverFreeCamera         uint32 // PE32 offset 3672. Mode 1 pans with the cursor, as selected at 004E6696.
-	Field3676                  byte   // 3676, TODO: status?
+	JoinPhase                  byte   // PE32 offset 0xE5C. 004DED37 checks the phase before sending world updates.
 	_                          [3]byte
 	StatusFlags                uint32 // PE32 offset 3680. Player status word updated at 004174F0 and 00417530.
 	Level                      uint8  // 921, 3684
@@ -746,7 +751,7 @@ type Player struct {
 	Prot4636                   uint32       // 1159, 4636
 	Prot4640                   uint32       // 1160, 4640
 	ProtPlayerLevel            uint32       // 1161, 4644
-	Field4648                  int32        // 1162, 4648
+	StatsRecordIndex           int32        // PE32 offset 0x1228. 0042604F saves the report record index; 004DD6FB initializes it to -1.
 
 	questStagesCleared       uint32 // PE32 offset 4652. Incremented at 004D6110 on a stage exit or the timed exit.
 	field4656                uint32 // PE32 offset 4656. Cleared by 004D6000 and read as a word at 004D62CD for the full Quest report.
@@ -760,15 +765,15 @@ type Player struct {
 	questScoreStage          uint32 // PE32 offset 4688. Captured by 004D608C. Used by the score formula at 004D6540.
 	questStatsChanged        uint32 // PE32 offset 4692. Per-statistic bits set at 004D611C through 004D6279.
 
-	QuestStage         uint32     // 1174, 4696; highest Quest stage reached for warp eligibility
-	Field4700          uint32     // 1175, 4700
-	NameFinal          [28]uint16 // 4704, server-approved player name // TODO: size is a wild guess
-	SaveNameBuf        [32]byte   // 1190, 4760; fixed GAME.EXE map-name save buffer
-	QuestParticipation uint32     // PE32 offset 4792. Cleared at 004D6CE4 and assigned at 004D6D4D.
-	QuestAnkhs         [5]*Object // 1199, 4796; active Quest Ankh sources
-	QuestClientRank    uint32     // first tail word, low byte is a rank value
-	QuestClientDetails uint32     // second tail word, Quest details packet
-	QuestClientKeys    uint32     // third tail word, low bytes are silver and gold key state
+	QuestStage              uint32     // 1174, 4696; highest Quest stage reached for warp eligibility
+	DefaultItemsInitialized uint32     // PE32 offset 0x125C. 004EF8F6 checks this marker; 004EFC1C sets it after creating default items.
+	NameFinal               [28]uint16 // 4704, server-approved player name // TODO: size is a wild guess
+	SaveNameBuf             [32]byte   // 1190, 4760; fixed GAME.EXE map-name save buffer
+	QuestParticipation      uint32     // PE32 offset 4792. Cleared at 004D6CE4 and assigned at 004D6D4D.
+	QuestAnkhs              [5]*Object // 1199, 4796; active Quest Ankh sources
+	QuestClientRank         uint32     // first tail word, low byte is a rank value
+	QuestClientDetails      uint32     // second tail word, Quest details packet
+	QuestClientKeys         uint32     // third tail word, low bytes are silver and gold key state
 }
 
 func (p *Player) ArmorData() (uint32, *EquipArmorData) {
@@ -997,12 +1002,12 @@ func (p *Player) SetSerial(v string) {
 	alloc.StrCopy(p.SerialBuf[:], v)
 }
 
-func (p *Player) Field2096() string {
-	return alloc.GoStringS(p.Field2096Buf[:])
+func (p *Player) WOLLoginName() string {
+	return alloc.GoStringS(p.WOLLoginNameBuf[:])
 }
 
-func (p *Player) SetField2096(v string) {
-	alloc.StrCopy(p.Field2096Buf[:], v)
+func (p *Player) SetWOLLoginName(name string) {
+	alloc.StrCopy(p.WOLLoginNameBuf[:], name)
 }
 
 func (p *Player) CameraUnlock() { // nox_xxx_playerCameraUnlock_4E6040

@@ -69,7 +69,7 @@ func TestServerRawPlayerInputBoundsR272(t *testing.T) {
 		queue.Reset()
 		queue.Append([]server.PlayerCtrl{seed})
 		pl.SetCursorPos(origin)
-		pl.Frame3596 = 7
+		pl.LastPacketFrame = 7
 		s.SetFrame(12345)
 	}
 	receive := func(t *testing.T, packet []byte) (valid bool) {
@@ -113,8 +113,8 @@ func TestServerRawPlayerInputBoundsR272(t *testing.T) {
 		packet, allocation := guard(wire)
 		beforeInput := bytes.Clone(allocation)
 		beforeQueue := *queue
-		if receive(t, packet) || *queue != beforeQueue || pl.Frame3596 != 7 || pl.CursorVec != origin || !bytes.Equal(allocation, beforeInput) {
-			t.Fatalf("malformed raw packet %x: queue_changed=%t frame=%d cursor=%v input_changed=%t", wire, *queue != beforeQueue, pl.Frame3596, pl.CursorVec, !bytes.Equal(allocation, beforeInput))
+		if receive(t, packet) || *queue != beforeQueue || pl.LastPacketFrame != 7 || pl.CursorVec != origin || !bytes.Equal(allocation, beforeInput) {
+			t.Fatalf("malformed raw packet %x: queue_changed=%t frame=%d cursor=%v input_changed=%t", wire, *queue != beforeQueue, pl.LastPacketFrame, pl.CursorVec, !bytes.Equal(allocation, beforeInput))
 		}
 	}
 
@@ -161,8 +161,8 @@ func TestServerRawPlayerInputBoundsR272(t *testing.T) {
 		wire = append(wire, tail...)
 		packet, allocation := guard(wire)
 		beforeInput := bytes.Clone(allocation)
-		if !receive(t, packet) || pl.Frame3596 != s.Frame() || pl.CursorVec != destination || !bytes.Equal(allocation, beforeInput) {
-			t.Fatalf("valid raw dispatch: frame=%d cursor=%v input_changed=%t", pl.Frame3596, pl.CursorVec, !bytes.Equal(allocation, beforeInput))
+		if !receive(t, packet) || pl.LastPacketFrame != s.Frame() || pl.CursorVec != destination || !bytes.Equal(allocation, beforeInput) {
+			t.Fatalf("valid raw dispatch: frame=%d cursor=%v input_changed=%t", pl.LastPacketFrame, pl.CursorVec, !bytes.Equal(allocation, beforeInput))
 		}
 		var got []server.PlayerCtrl
 		for event := queue.First(); event != nil; event = queue.Next() {
@@ -173,7 +173,7 @@ func TestServerRawPlayerInputBoundsR272(t *testing.T) {
 		}
 		reset()
 		beforeQueue := *queue
-		if !receive(t, []byte{byte(netmsg.MSG_PLAYER_INPUT), 0, byte(netmsg.MSG_KEEP_ALIVE)}) || *queue != beforeQueue || pl.Frame3596 != s.Frame() || pl.CursorVec != origin {
+		if !receive(t, []byte{byte(netmsg.MSG_PLAYER_INPUT), 0, byte(netmsg.MSG_KEEP_ALIVE)}) || *queue != beforeQueue || pl.LastPacketFrame != s.Frame() || pl.CursorVec != origin {
 			t.Fatalf("empty declared body changed the queue/cursor or failed to advance the heartbeat")
 		}
 	})
@@ -189,8 +189,8 @@ func TestServerRawPlayerInputBoundsR272(t *testing.T) {
 				wire = append(wire, tail...)
 				packet, allocation := guard(wire)
 				beforeInput := bytes.Clone(allocation)
-				if !receive(t, packet) || *queue != beforeQueue || pl.Frame3596 != s.Frame() || pl.CursorVec != destination || !bytes.Equal(allocation, beforeInput) {
-					t.Fatalf("inactive flags=%x declared=%d: queue_changed=%t frame=%d cursor=%v input_changed=%t", flags, declared, *queue != beforeQueue, pl.Frame3596, pl.CursorVec, !bytes.Equal(allocation, beforeInput))
+				if !receive(t, packet) || *queue != beforeQueue || pl.LastPacketFrame != s.Frame() || pl.CursorVec != destination || !bytes.Equal(allocation, beforeInput) {
+					t.Fatalf("inactive flags=%x declared=%d: queue_changed=%t frame=%d cursor=%v input_changed=%t", flags, declared, *queue != beforeQueue, pl.LastPacketFrame, pl.CursorVec, !bytes.Equal(allocation, beforeInput))
 				}
 			}
 		}
@@ -203,7 +203,7 @@ func TestServerRawPlayerInputBoundsR272(t *testing.T) {
 		wire := append([]byte{0x26, 0xff}, tail...)
 		packet, allocation := guard(wire)
 		beforeInput := bytes.Clone(allocation)
-		if !receive(t, packet) || *queue != beforeQueue || pl.Frame3596 != s.Frame() || pl.CursorVec != destination || !bytes.Equal(allocation, beforeInput) {
+		if !receive(t, packet) || *queue != beforeQueue || pl.LastPacketFrame != s.Frame() || pl.CursorVec != destination || !bytes.Equal(allocation, beforeInput) {
 			t.Fatalf("opcode 0x26 did not preserve its two-byte boundary")
 		}
 	})

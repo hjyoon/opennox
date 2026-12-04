@@ -42,13 +42,13 @@ func playerInfoPacketFixture(t *testing.T) server.PlayerInfo {
 
 func TestPlayerOptsUsesPackedPlayerInfoWire(t *testing.T) {
 	want := PlayerOpts{
-		Info:      playerInfoPacketFixture(t),
-		Screen:    image.Pt(-12345, 67890),
-		Serial:    "SERIAL-123",
-		Field2096: "profile",
-		Field2068: -987654,
-		Field2072: "slot",
-		Byte152:   0xa5,
+		Info:            playerInfoPacketFixture(t),
+		Screen:          image.Pt(-12345, 67890),
+		Serial:          "SERIAL-123",
+		WOLLoginName:    "profile",
+		PrivateTeamID:   -987654,
+		PrivateTeamName: "slot",
+		JoinFlags:       0xa5,
 	}
 	data, err := want.MarshalBinary()
 	if err != nil {
@@ -94,11 +94,11 @@ func TestNewPlayerPacketBoundsPackedFields(t *testing.T) {
 		WeaponEquip:   0x55667788,
 		TreasureCount: 0x1aa,
 		TreasureGoal:  0x2bb,
-		Field3676:     3,
+		JoinPhase:     3,
 		StatusFlags:   0xffffffff,
 	}
 	*pl.Info() = playerInfoPacketFixture(t)
-	pl.SetField2096("ABCDEFGHIJK")
+	pl.SetWOLLoginName("ABCDEFGHIJK")
 	var packet [132]byte
 	for i := range packet {
 		packet[i] = 0xcc

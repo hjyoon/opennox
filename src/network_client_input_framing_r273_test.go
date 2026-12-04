@@ -367,7 +367,7 @@ func TestClientInputFramingActualServerFIFOAndAdmissionR273(t *testing.T) {
 			pl.StatusFlags = 0x10
 		}
 		pl.SetCursorPos(image.Pt(1, 2))
-		pl.Frame3596 = 1
+		pl.LastPacketFrame = 1
 		s.SetFrame(777)
 		events := inputRepeatEventsR273(spec.count, spec.code)
 		if spec.code == 0xff {
@@ -400,8 +400,8 @@ func TestClientInputFramingActualServerFIFOAndAdmissionR273(t *testing.T) {
 		for event := queue.First(); event != nil; event = queue.Next() {
 			got = append(got, *event)
 		}
-		if !bytes.Equal(drained, wantWire) || !slices.Equal(got, want) || pl.CursorVec != destination || pl.Frame3596 != s.Frame() || s.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0).Count() != 0 {
-			t.Fatalf("count=%d seed=%d code=%d ready=%t: active=%v want=%v cursor=%v frame=%d FIFO=%t", spec.count, spec.seed, spec.code, spec.ready, got, want, pl.CursorVec, pl.Frame3596, bytes.Equal(drained, wantWire))
+		if !bytes.Equal(drained, wantWire) || !slices.Equal(got, want) || pl.CursorVec != destination || pl.LastPacketFrame != s.Frame() || s.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0).Count() != 0 {
+			t.Fatalf("count=%d seed=%d code=%d ready=%t: active=%v want=%v cursor=%v frame=%d FIFO=%t", spec.count, spec.seed, spec.code, spec.ready, got, want, pl.CursorVec, pl.LastPacketFrame, bytes.Equal(drained, wantWire))
 		}
 	}
 }

@@ -35,8 +35,8 @@ func (s *Server) playerLeaveObserver_4E6AA0(pl *server.Player) {
 		pickupTeamFlag: func(unit, flag *server.Object) {
 			flag.CallPickup(unit, 1, 1)
 		},
-		questListed:     legacy.Sub_509D80,
-		rememberQuest:   legacy.Sub_509C30,
+		questListed:     legacy.HasQuestPlayerLogin_509D80,
+		rememberQuest:   legacy.RememberQuestPlayerIdentity_509C30,
 		firstPlayerUnit: s.Players.FirstUnit,
 		nextPlayerUnit:  s.Players.NextUnit,
 		reportEnchant:   s.netReportEnchant_4D8F90,

@@ -221,7 +221,7 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 		return 1
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		c.drawOtherPlayerHP(vp, dr, int(pl.Field2282&0xff), (pl.StatusFlags>>10)&1 != 0)
+		c.drawOtherPlayerHP(vp, dr, int(pl.TeamHealthReportWord&0xff), (pl.StatusFlags>>10)&1 != 0)
 	}
 	return 1
 }

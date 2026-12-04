@@ -73,7 +73,7 @@ func buildQuestStatsPlayers(columns *questStatsColumnStorage, header []byte) {
 		columns.names = (**byte)(alloc.CallocC(uintptr(count), unsafe.Sizeof((*byte)(nil))))
 		names := unsafe.Slice(columns.names, count)
 		// The stored player name can occupy the full fixed-width field.
-		const nameSize = len(server.Player{}.Field2096Buf) + 1
+		const nameSize = len(server.Player{}.WOLLoginNameBuf) + 1
 		for i := range names {
 			names[i] = (*byte)(alloc.CallocC(uintptr(nameSize), 1))
 		}
@@ -92,7 +92,7 @@ func buildQuestStatsPlayers(columns *questStatsColumnStorage, header []byte) {
 				continue
 			}
 			dst := unsafe.Slice((*byte)(unsafe.Pointer(names[index])), nameSize)
-			copy(dst, player.Field2096())
+			copy(dst, player.WOLLoginName())
 			ips[index] = bits.ReverseBytes32(connectionIPWord554200(uint32(player.PlayerInd) + 1))
 			classes[index] = uint8(player.PlayerClass())
 			for column, value := range player.QuestStatsReportColumns() {

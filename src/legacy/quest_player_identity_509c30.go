@@ -73,23 +73,23 @@ func (s *questPlayerIdentityStore509C30) contains(name string) bool {
 
 var questPlayerIdentities509C30 questPlayerIdentityStore509C30
 
-func Sub_509C30(p *server.Player) {
-	questPlayerIdentities509C30.remember(p.Field2096(), p.PlayerClass(), p.Field2068)
+func RememberQuestPlayerIdentity_509C30(p *server.Player) {
+	questPlayerIdentities509C30.remember(p.WOLLoginName(), p.PlayerClass(), p.PrivateTeamID)
 }
 
-func Sub_509CB0() {
+func ClearQuestPlayerIdentities_509CB0() {
 	questPlayerIdentities509C30.clear()
 }
 
-func Sub_509CF0(name string, class player.Class, id uint32) int {
+func AllowsQuestPlayerIdentity_509CF0(name string, class player.Class, id uint32) int {
 	if questPlayerIdentities509C30.allows(name, class, id) {
 		return 1
 	}
 	return 0
 }
 
-func Sub_509D80(p *server.Player) int {
-	if questPlayerIdentities509C30.contains(p.Field2096()) {
+func HasQuestPlayerLogin_509D80(p *server.Player) int {
+	if questPlayerIdentities509C30.contains(p.WOLLoginName()) {
 		return 1
 	}
 	return 0

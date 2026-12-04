@@ -34,7 +34,7 @@ func Sub_426060() {
 		return
 	}
 	for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
-		player.Field4648 = -1
+		player.StatsRecordIndex = -1
 	}
 	if host := srv.Players.ByInd(31); host != nil {
 		statsTrackPlayer425F10(host)

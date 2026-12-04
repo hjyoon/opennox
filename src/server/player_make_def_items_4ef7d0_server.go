@@ -154,7 +154,7 @@ func playerMakeDefItemsNative4EF7D0(
 		},
 		markPlayerObjects: deps.markPlayerObjects,
 		loadPlayerDone: func(player *Player) uint32 {
-			return player.Field4700
+			return player.DefaultItemsInitialized
 		},
 		reportTotalHealth: deps.reportTotalHealth,
 		reportTotalMana:   deps.reportTotalMana,
@@ -227,7 +227,7 @@ func playerMakeDefItemsNative4EF7D0(
 			return playerMakeDefItemsMode4096Types4EF7D0[class]
 		},
 		storePlayerDone: func(player *Player, value uint32) {
-			player.Field4700 = value
+			player.DefaultItemsInitialized = value
 		},
 	})
 }

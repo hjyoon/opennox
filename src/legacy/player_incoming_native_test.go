@@ -27,20 +27,20 @@ func TestPlayerIncomingNative4DDF60KeepsPreInitPosition(t *testing.T) {
 		position := types.Pointf{X: 123.5, Y: -45.25}
 		oldPosition := types.Pointf{X: 1, Y: 2}
 		unit := &server.Object{PosVec: position}
-		player := &server.Player{PlayerUnit: unit, Field3676: 2, Field4700: 19, ViewCenterPos: oldPosition}
+		player := &server.Player{PlayerUnit: unit, JoinPhase: 2, DefaultItemsInitialized: 19, ViewCenterPos: oldPosition}
 		initializeIncomingPlayer4DDF60(player, position, func() {
-			if player.Field4700 != 0 || player.Field3676 != 2 {
-				t.Fatalf("fields at initialization = %d/%d", player.Field4700, player.Field3676)
+			if player.DefaultItemsInitialized != 0 || player.JoinPhase != 2 {
+				t.Fatalf("fields at initialization = %d/%d", player.DefaultItemsInitialized, player.JoinPhase)
 			}
-			player.Field4700 = 1
+			player.DefaultItemsInitialized = 1
 			unit.PosVec = types.Pointf{X: 300, Y: 400}
 		})
 		want := position
 		if coop {
 			want = oldPosition
 		}
-		if player.Field4700 != 1 || player.Field3676 != 3 || player.ViewCenterPos != want {
-			t.Fatalf("incoming state with coop=%v = %d/%d/%v, want position %v", coop, player.Field4700, player.Field3676, player.ViewCenterPos, want)
+		if player.DefaultItemsInitialized != 1 || player.JoinPhase != 3 || player.ViewCenterPos != want {
+			t.Fatalf("incoming state with coop=%v = %d/%d/%v, want position %v", coop, player.DefaultItemsInitialized, player.JoinPhase, player.ViewCenterPos, want)
 		}
 	}
 }

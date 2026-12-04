@@ -79,7 +79,7 @@ func teamWithoutInd60418A10() *server.Team {
 	return world.Teams.Create(0)
 }
 
-func Sub_4DF3C0(player *server.Player) {
+func AssignPlayerTeam_4DF3C0(player *server.Player) {
 	if player == nil || player.PlayerUnit == nil {
 		return
 	}
@@ -94,11 +94,11 @@ func Sub_4DF3C0(player *server.Player) {
 		}
 		return
 	}
-	if player.Field2068 == 0 {
+	if player.PrivateTeamID == 0 {
 		return
 	}
 
-	team := world.Teams.ByXxx(int(int32(player.Field2068)))
+	team := world.Teams.ByXxx(int(int32(player.PrivateTeamID)))
 	if team == nil {
 		maximum := *(*byte)(unsafe.Add(settings, 52))
 		objective := noxflags.GameModeCTF | noxflags.GameModeFlagBall
@@ -114,8 +114,8 @@ func Sub_4DF3C0(player *server.Player) {
 		if record == nil {
 			return
 		}
-		record.SetNameUTF16(&player.Field2072[0], 0)
-		record.SetInd60(uint32(player.Field2068))
+		record.SetNameUTF16(&player.PrivateTeamName[0], 0)
+		record.SetInd60(uint32(player.PrivateTeamID))
 		team = record
 		sub4184D0Native(team)
 	}

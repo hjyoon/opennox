@@ -157,8 +157,8 @@ func FloorBufferWorldX_973CB8() int {
 	return int(int32(legacyWords.floorBufferWorldX_973CB8))
 }
 
-func Get_dword_5d4594_2660032() int {
-	return int(legacyWords.dword_5d4594_2660032)
+func WOLPrivateTeamID_85DC54() int {
+	return int(legacyWords.wolPrivateTeamID_85DC54)
 }
 
 func Get_dword_5d4594_251560() unsafe.Pointer {

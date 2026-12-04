@@ -433,28 +433,28 @@ func TestPrivatePlayerRecordsNativeDefaultLifecycleCABI(t *testing.T) {
 			name, freeName := alloc.CString16("Guide")
 			defer freeName()
 			// Use the actual Go registration wrappers and their C entries.
-			p := Sub_425A70(0x12345678)
+			p := FindPrivateTeamRecord_425A70(0x12345678)
 			if p != nil {
 				t.Fatal("previous stop/start left a player record")
 			}
-			p = Sub_425AD0(0x12345678, name)
-			if p == nil || Sub_425A70(0x12345678) != p {
+			p = CreatePrivateTeamRecord_425AD0(0x12345678, name)
+			if p == nil || FindPrivateTeamRecord_425A70(0x12345678) != p {
 				t.Fatal("default calloc registration or lookup")
 			}
-			Sub_425B30(p, 0)
-			Sub_425B30(p, 31)
+			AddPrivateTeamMember_425B30(p, 0)
+			AddPrivateTeamMember_425B30(p, 31)
 			cfixture.PrivatePlayerRecordsCallC(8, p, 0, nil)
 			if cfixture.PrivatePlayerRecordsCallC(4, nil, 0x12345678, nil) != uintptr(p) {
 				t.Fatal("first disconnect removed a still-used record")
 			}
 			cfixture.PrivatePlayerRecordsCallC(8, p, 31, nil)
-			if Sub_425A70(0x12345678) != nil || alloc.TryFreePtr(p) {
+			if FindPrivateTeamRecord_425A70(0x12345678) != nil || alloc.TryFreePtr(p) {
 				t.Fatal("last C disconnect did not release its record")
 			}
-			p = Sub_425AD0(-7, name)
-			Sub_425B30(p, 4)
+			p = CreatePrivateTeamRecord_425AD0(-7, name)
+			AddPrivateTeamMember_425B30(p, 4)
 			FreePrivatePlayerRecords_4259F0()
-			if Sub_425A70(-7) != nil || alloc.TryFreePtr(p) || memmap.Uint32(0x5D4594, 599472) != 1 {
+			if FindPrivateTeamRecord_425A70(-7) != nil || alloc.TryFreePtr(p) || memmap.Uint32(0x5D4594, 599472) != 1 {
 				t.Fatal("server teardown did not release/reuse initialized list")
 			}
 			runtime.GC()
@@ -473,22 +473,22 @@ func TestPrivatePlayerRecordsNativeFullPlayerNameCABI(t *testing.T) {
 		adjacent[i] = 0xa5
 	}
 	pl = s.Players.ResetInd(0)
-	if !bytes.Equal(adjacent, []byte{1, 0, 0, 0}) || unsafe.Offsetof(pl.Active)-unsafe.Offsetof(pl.Field2072) != 20 {
+	if !bytes.Equal(adjacent, []byte{1, 0, 0, 0}) || unsafe.Offsetof(pl.Active)-unsafe.Offsetof(pl.PrivateTeamName) != 20 {
 		t.Fatal("actual Player.ResetInd adjacent-field termination contract", adjacent)
 	}
-	alloc.StrCopy16(pl.Field2072[:], "AAAAAAAAAA")
-	units := unsafe.Slice(&pl.Field2072[0], 12)
+	alloc.StrCopy16(pl.PrivateTeamName[:], "AAAAAAAAAA")
+	units := unsafe.Slice(&pl.PrivateTeamName[0], 12)
 	want := []uint16{65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 1, 0}
 	if !reflect.DeepEqual(units, want) {
 		t.Fatal("full production field raw UTF16 input", units)
 	}
-	pl.Field2068 = 0x12345678
-	p := Sub_425AD0(int(pl.Field2068), &pl.Field2072[0])
+	pl.PrivateTeamID = 0x12345678
+	p := CreatePrivateTeamRecord_425AD0(int(pl.PrivateTeamID), &pl.PrivateTeamName[0])
 	record := (*privatePlayerRecord425AD0)(p)
-	if record.id != 1 || record.name != pl.Field2072 || record.team != nil || Sub_425A70(int(pl.Field2068)) != nil {
+	if record.id != 1 || record.name != pl.PrivateTeamName || record.team != nil || FindPrivateTeamRecord_425A70(int(pl.PrivateTeamID)) != nil {
 		t.Fatal("full field must retain original raw name/ID overlap")
 	}
-	Sub_425B30(p, 0)
+	AddPrivateTeamMember_425B30(p, 0)
 	cfixture.PrivatePlayerRecordsCallC(8, p, 0, nil)
 	if cfixture.PrivatePlayerRecordsCallC(2, nil, 0, nil) != 0 {
 		t.Fatal("full-name record did not release")
@@ -500,7 +500,7 @@ func TestPrivatePlayerRecordsNativeTypedPayloadConsumerCABI(t *testing.T) {
 	InitPrivatePlayerRecords_4259C0()
 	name, freeName := alloc.CString16("Team")
 	defer freeName()
-	p := Sub_425AD0(-23, name)
+	p := CreatePrivateTeamRecord_425AD0(-23, name)
 	team, freeTeam := alloc.MakeHigh([]byte{}, 128)
 	defer freeTeam()
 	teamPtr := unsafe.Pointer(&team[0])

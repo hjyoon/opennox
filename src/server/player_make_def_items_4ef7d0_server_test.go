@@ -97,7 +97,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 		{"Player.PlayerUnit", unsafe.Offsetof(Player{}.PlayerUnit), 2056},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
 		{"Player.info", unsafe.Offsetof(Player{}.info), wantPlayerInfo},
-		{"Player.Field4700", unsafe.Offsetof(Player{}.Field4700), wantPlayerDone},
+		{"Player.DefaultItemsInitialized", unsafe.Offsetof(Player{}.DefaultItemsInitialized), wantPlayerDone},
 		{"PlayerInfo size", unsafe.Sizeof(PlayerInfo{}), 97},
 		{"PlayerInfo class", unsafe.Offsetof(PlayerInfo{}.playerClass), 66},
 		{"PlayerInfo colors", unsafe.Offsetof(PlayerInfo{}.Colors), 68},
@@ -272,8 +272,8 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 	if unit.SlowStacks != 0 || unit.DamageSource != nil || uint32(unit.ObjFlags) != playerMakeDefItemsObjectFlagMask4EF7D0 {
 		t.Fatalf("unit reset = field541 %d obj130 %p flags %#x", unit.SlowStacks, unit.DamageSource, unit.ObjFlags)
 	}
-	if player.Field4700 != 1 || otherUpdate.DamageCarryBits != 0xfeedbeef {
-		t.Fatalf("cached/live state = done %d other field %#x", player.Field4700, otherUpdate.DamageCarryBits)
+	if player.DefaultItemsInitialized != 1 || otherUpdate.DamageCarryBits != 0xfeedbeef {
+		t.Fatalf("cached/live state = done %d other field %#x", player.DefaultItemsInitialized, otherUpdate.DamageCarryBits)
 	}
 }
 
@@ -346,8 +346,8 @@ func TestPlayerMakeDefItemsNative4EF7D0CachesInfoReloadsPlayer(t *testing.T) {
 	if shirtAttrs == nil || shirtAttrs.Modifiers[1] == nil || shirtAttrs.Modifiers[1].index != 1004 || shirtAttrs.Modifiers[2] == nil || shirtAttrs.Modifiers[2].index != 1005 {
 		t.Fatalf("shirt did not use cached player-A info: %#v", shirtAttrs)
 	}
-	if playerA.Field4700 != 0 || playerB.Field4700 != 1 {
-		t.Fatalf("completion did not use live player: A=%d B=%d", playerA.Field4700, playerB.Field4700)
+	if playerA.DefaultItemsInitialized != 0 || playerB.DefaultItemsInitialized != 1 {
+		t.Fatalf("completion did not use live player: A=%d B=%d", playerA.DefaultItemsInitialized, playerB.DefaultItemsInitialized)
 	}
 	if !containsPlayerMakeDefItemsEvent4EF7D0(events, "mana:9") {
 		t.Fatalf("events do not show live player reload: %v", events)
@@ -425,8 +425,8 @@ func TestPlayerMakeDefItemsNative4EF7D0InvalidModeClassFaultsBeforeCompletion(t 
 		if recover() == nil {
 			t.Fatal("invalid class did not fault at the original three-entry table boundary")
 		}
-		if player.Field4700 != 0 {
-			t.Fatalf("completion marker stored after table fault: %d", player.Field4700)
+		if player.DefaultItemsInitialized != 0 {
+			t.Fatalf("completion marker stored after table fault: %d", player.DefaultItemsInitialized)
 		}
 	}()
 	playerMakeDefItemsNative4EF7D0(unit, 0, 0, deps)

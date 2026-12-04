@@ -160,7 +160,7 @@ func checkMatchEntryEligibilityNative_40AA70(player unsafe.Pointer) int32 {
 		}
 		if settingEligibilityNativeService40AA70(0x40AAC1).Word != 0 ||
 			settingEligibilityNativeService40AA70(0x40AACF, settingEligibilityNativeArg40AA70{Word: 0x8000}).Word != 0 {
-			key := settingEligibilityNativeRead40AA70(0x40AADF, 2, player, unsafe.Offsetof(server.Player{}.Field2068), 4)
+			key := settingEligibilityNativeRead40AA70(0x40AADF, 2, player, unsafe.Offsetof(server.Player{}.PrivateTeamID), 4)
 			if key == 0 {
 				return 0
 			}

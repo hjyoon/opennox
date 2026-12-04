@@ -53,7 +53,7 @@ func TestClientRankNativeOrderAndScoreRestoration(t *testing.T) {
 	var players []*server.Player
 	for i, entry := range input {
 		player := world.Players.NewRaw(101 + i)
-		player.Lessons, player.DeathCount, player.Field2108, player.StatusFlags = entry.lessons, entry.deaths, entry.ladder, entry.status
+		player.Lessons, player.DeathCount, player.WOLLadderRankWord, player.StatusFlags = entry.lessons, entry.deaths, entry.ladder, entry.status
 		player.SetName("Håna")
 		players = append(players, player)
 	}
@@ -90,8 +90,8 @@ func TestClientRankNativeOrderAndScoreRestoration(t *testing.T) {
 			}
 			for i, player := range players {
 				entry := input[i]
-				if player.Lessons != entry.lessons || player.DeathCount != entry.deaths || player.Field2108 != entry.ladder {
-					t.Fatalf("player %d scores changed to %d/%d/%d", i, player.Lessons, player.DeathCount, player.Field2108)
+				if player.Lessons != entry.lessons || player.DeathCount != entry.deaths || player.WOLLadderRankWord != entry.ladder {
+					t.Fatalf("player %d scores changed to %d/%d/%d", i, player.Lessons, player.DeathCount, player.WOLLadderRankWord)
 				}
 			}
 		})

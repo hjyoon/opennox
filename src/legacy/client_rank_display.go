@@ -200,7 +200,7 @@ func clientRankDisplayPlayer(mode int, limit int32, page int, row *clientRankPla
 	if mode == 5 {
 		if player := lookupPlayerByNetCode417040(row.NetCode); player != nil {
 			buf := memmap.PtrT[[512]uint16](0x5D4594, 1089000)
-			name := player.Field2096Buf[:alloc.StrLenS(player.Field2096Buf[:])]
+			name := player.WOLLoginNameBuf[:alloc.StrLenS(player.WOLLoginNameBuf[:])]
 			buf[0] = '('
 			for i, ch := range name {
 				buf[i+1] = uint16(ch)

@@ -9341,7 +9341,7 @@ func (sc *e2eScenario) Screen(name string) {
 			dialogActive = update.DialogWith != nil
 			if player := unit.ControllingPlayer(); player != nil {
 				playerStatus = player.StatusFlags
-				playerPhase = player.Field3676
+				playerPhase = player.JoinPhase
 			}
 		}
 		itemAmountActive, itemAmount, itemAmountMax := legacy.Nox_gui_itemAmountState()

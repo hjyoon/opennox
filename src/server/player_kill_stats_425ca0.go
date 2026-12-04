@@ -30,7 +30,7 @@ func PlayerKillStats425CA0(first, second *Player, runtime PlayerKillStatsRuntime
 	if !runtime.GameFlag(0x2000) || runtime.GameFlag(0x1000) || first == nil {
 		return
 	}
-	firstIndex := first.Field4648
+	firstIndex := first.StatsRecordIndex
 	if firstIndex == -1 {
 		index := runtime.PlayerCount()
 		runtime.SetCount(index + 1)
@@ -42,13 +42,13 @@ func PlayerKillStats425CA0(first, second *Player, runtime PlayerKillStatsRuntime
 		}
 		ip := runtime.ConnectionIP(connection)
 		runtime.StoreIP(index, bits.ReverseBytes32(ip))
-		runtime.StoreTeam(index, first.Field2068)
+		runtime.StoreTeam(index, first.PrivateTeamID)
 		runtime.StoreClass(index, byte(first.Info().PlayerClass()))
-		first.Field4648 = firstIndex
+		first.StatsRecordIndex = firstIndex
 	}
 	secondIndex := int32(-1)
 	if second != nil {
-		secondIndex = second.Field4648
+		secondIndex = second.StatsRecordIndex
 		if secondIndex == -1 {
 			index := runtime.PlayerCount()
 			runtime.SetCount(index + 1)
@@ -62,9 +62,9 @@ func PlayerKillStats425CA0(first, second *Player, runtime PlayerKillStatsRuntime
 			}
 			ip := runtime.ConnectionIP(connection)
 			runtime.StoreIP(ipIndex, bits.ReverseBytes32(ip))
-			runtime.StoreTeam(index, second.Field2068)
+			runtime.StoreTeam(index, second.PrivateTeamID)
 			runtime.StoreClass(index, byte(second.Info().PlayerClass()))
-			second.Field4648 = secondIndex
+			second.StatsRecordIndex = secondIndex
 		}
 	}
 	pairIndex := runtime.PairCount()

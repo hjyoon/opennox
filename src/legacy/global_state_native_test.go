@@ -41,7 +41,7 @@ func TestGlobalStateNativeLayout(t *testing.T) {
 	if got := globalStateNativeLayoutC(); got != want {
 		t.Fatal("native global/player/inventory/window layouts", got, want)
 	}
-	if unsafe.Offsetof(player.Active)%4 != 0 || unsafe.Offsetof(player.Field2096Buf) != unsafe.Offsetof(player.Active)+4 || unsafe.Sizeof(player) > 0x2000 {
+	if unsafe.Offsetof(player.Active)%4 != 0 || unsafe.Offsetof(player.WOLLoginNameBuf) != unsafe.Offsetof(player.Active)+4 || unsafe.Sizeof(player) > 0x2000 {
 		t.Fatal("original active-word span or native owner stride")
 	}
 }

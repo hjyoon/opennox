@@ -198,7 +198,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		pl := c.srv.Players.NewRaw(int(playerID))
 		if pl != nil {
 			c.Log.Info("setting player", "netcode", playerID)
-			pl.Field2068 = p.Unk2
+			pl.PrivateTeamID = p.Unk2
 			setCurPlayer(pl)
 		} else {
 			c.Log.Error("cannot set player", "netcode", playerID)
@@ -242,15 +242,15 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			pl.WeaponEquip = binary.LittleEndian.Uint32(data[108:])
 			pl.TreasureCount = uint32(data[116])
 			pl.TreasureGoal = uint32(data[117])
-			pl.SetField2096(alloc.GoStringS(data[119:129]))
+			pl.SetWOLLoginName(alloc.GoStringS(data[119:129]))
 			pl.StatusFlags |= binary.LittleEndian.Uint32(data[112:])
 			if err := pl.Info().UnmarshalBinary(data[3 : 3+server.PlayerInfoWireSize]); err != nil {
 				return -1
 			}
 			pl.SetName(pl.Info().Name() + pl.Info().NameSuff())
 			if legacy.InternetGameFlag_85B7B0() != 0 {
-				pl.Field2108 = 0
-				legacy.RequestWOLPlayerLadder_41D670(pl.Field2096())
+				pl.WOLLadderRankWord = 0
+				legacy.RequestWOLPlayerLadder_41D670(pl.WOLLoginName())
 			}
 			legacy.Nox_xxx_playerInitColors_461460(pl)
 		}

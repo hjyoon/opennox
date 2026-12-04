@@ -51,7 +51,7 @@ type serverPlayers struct {
 		Wizard   ClassStats
 		Conjurer ClassStats
 	}
-	Control    serverCtrlBuf
+	Control    serverControlQueues
 	hostPlayer *Player
 	hostUnit   *Object
 

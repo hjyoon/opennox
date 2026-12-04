@@ -62,7 +62,7 @@ func TestNetworkPlayerInputDecoderWidthsR272(t *testing.T) {
 				packet, allocation := guardedPlayerInputR272(record)
 				before := bytes.Clone(allocation)
 				out := slices.Clone(seed)
-				got, err := netDecodePlayerInput(packet, out)
+				got, err := decodePlayerInputRecords_51AAA0(packet, out)
 				want := append(slices.Clone(seed), event)
 				if err != nil || !slices.Equal(got, want) || !bytes.Equal(allocation, before) {
 					t.Fatalf("code=%d high=%x value=%08x: got=%v err=%v want=%v input_changed=%t", code, high, value, got, err, want, !bytes.Equal(allocation, before))
@@ -71,7 +71,7 @@ func TestNetworkPlayerInputDecoderWidthsR272(t *testing.T) {
 		}
 	}
 	for _, out := range [][]PlayerCtrl{nil, {}, seed} {
-		got, err := netDecodePlayerInput(nil, out)
+		got, err := decodePlayerInputRecords_51AAA0(nil, out)
 		if err != nil || len(got) != len(out) || cap(got) != cap(out) || (got == nil) != (out == nil) || !slices.Equal(got, out) {
 			t.Fatalf("empty input: got=%v cap=%d err=%v, initial=%v cap=%d", got, cap(got), err, out, cap(out))
 		}
@@ -99,7 +99,7 @@ func TestNetworkPlayerInputDecoderTruncationAtomicR272(t *testing.T) {
 					if withOut {
 						out = backing[:2]
 					}
-					got, err := netDecodePlayerInput(packet, out)
+					got, err := decodePlayerInputRecords_51AAA0(packet, out)
 					if err != io.ErrUnexpectedEOF || len(got) != len(out) || cap(got) != cap(out) || (got == nil) != (out == nil) || !slices.Equal(got, out) || backing != backingBefore || !bytes.Equal(allocation, inputBefore) {
 						t.Fatalf("code=%d cut=%d/%d valid_prefix=%d with_out=%t: got=%v cap=%d err=%v original_cap=%d backing_changed=%t input_changed=%t", code, cut, len(record), len(validPrefix), withOut, got, cap(got), err, cap(out), backing != backingBefore, !bytes.Equal(allocation, inputBefore))
 					}
@@ -119,7 +119,7 @@ func TestNetworkPlayerInputEnvelopeBoundsR272(t *testing.T) {
 		queue := s.Players.Control.Player(pl.Index())
 		queue.Append([]PlayerCtrl{{Code: player.CCJump, Active: true}})
 		beforeQueue := *queue
-		if n, err := s.netOnPlayerInput(pl, nil); n != 0 || err != io.ErrUnexpectedEOF || *queue != beforeQueue {
+		if n, err := s.receivePlayerInput_51A960(pl, nil); n != 0 || err != io.ErrUnexpectedEOF || *queue != beforeQueue {
 			t.Fatalf("flags=%x empty envelope: n=%d err=%v queue_changed=%t", flags, n, err, *queue != beforeQueue)
 		}
 		for declared := 1; declared < 256; declared++ {
@@ -128,7 +128,7 @@ func TestNetworkPlayerInputEnvelopeBoundsR272(t *testing.T) {
 				wire[0] = byte(declared)
 				packet, allocation := guardedPlayerInputR272(wire)
 				beforeInput := bytes.Clone(allocation)
-				n, err := s.netOnPlayerInput(pl, packet)
+				n, err := s.receivePlayerInput_51A960(pl, packet)
 				if n != 0 || err != io.ErrUnexpectedEOF || *queue != beforeQueue || !bytes.Equal(allocation, beforeInput) {
 					t.Fatalf("flags=%x declared=%d present=%d: n=%d err=%v queue_changed=%t input_changed=%t", flags, declared, present, n, err, *queue != beforeQueue, !bytes.Equal(allocation, beforeInput))
 				}
@@ -152,7 +152,7 @@ func TestNetworkPlayerInputInactiveGateR272(t *testing.T) {
 			wire = append(wire, byte(netmsg.MSG_KEEP_ALIVE))
 			packet, allocation := guardedPlayerInputR272(wire)
 			beforeInput := bytes.Clone(allocation)
-			n, err := s.netOnPlayerInput(pl, packet)
+			n, err := s.receivePlayerInput_51A960(pl, packet)
 			if err != nil || n != 1+declared || packet[n] != byte(netmsg.MSG_KEEP_ALIVE) || *queue != beforeQueue || !bytes.Equal(allocation, beforeInput) {
 				t.Fatalf("flags=%x declared=%d: n=%d err=%v queue_changed=%t input_changed=%t", flags, declared, n, err, *queue != beforeQueue, !bytes.Equal(allocation, beforeInput))
 			}
@@ -176,7 +176,7 @@ func TestNetworkPlayerInputAcceptedOrderAndTailR272(t *testing.T) {
 		body = append(body, record...)
 		wantDecoded = append(wantDecoded, event)
 	}
-	decoded, err := netDecodePlayerInput(body, []PlayerCtrl{seed})
+	decoded, err := decodePlayerInputRecords_51AAA0(body, []PlayerCtrl{seed})
 	if err != nil || !slices.Equal(decoded, wantDecoded) {
 		t.Fatalf("ordered decoder = %v err=%v want=%v", decoded, err, wantDecoded)
 	}
@@ -186,23 +186,23 @@ func TestNetworkPlayerInputAcceptedOrderAndTailR272(t *testing.T) {
 	beforeInput := bytes.Clone(allocation)
 	n, handled, err := s.OnPacketOpSub(ntype.PlayerInd(pl.PlayerInd), netmsg.MSG_PLAYER_INPUT, packet, pl, nil)
 	wantQueued := slices.Clone(wantDecoded)
-	// Preserve ctrlBuf.Append's existing last-forward-input deduplication.
+	// Preserve playerControlQueue.Append's existing last-forward-input deduplication.
 	wantQueued[2].Active = false
-	if err != nil || !handled || n != 2+len(body) || queue.write != len(wantQueued) || queue.read != 0 || !slices.Equal(queue.events[:queue.write], wantQueued) || !bytes.Equal(allocation, beforeInput) {
-		t.Fatalf("accepted packet n=%d handled=%t err=%v queue=%v want=%v input_changed=%t", n, handled, err, queue.events[:queue.write], wantQueued, !bytes.Equal(allocation, beforeInput))
+	if err != nil || !handled || n != 2+len(body) || queue.queuedCount != len(wantQueued) || queue.readIndex != 0 || !slices.Equal(queue.events[:queue.queuedCount], wantQueued) || !bytes.Equal(allocation, beforeInput) {
+		t.Fatalf("accepted packet n=%d handled=%t err=%v queue=%v want=%v input_changed=%t", n, handled, err, queue.events[:queue.queuedCount], wantQueued, !bytes.Equal(allocation, beforeInput))
 	}
 	if n2, handled2, err2 := s.OnPacketOpSub(ntype.PlayerInd(pl.PlayerInd), netmsg.Op(packet[n]), packet[n:], pl, nil); n2 != 1 || !handled2 || err2 != nil {
 		t.Fatalf("following packet n=%d handled=%t err=%v", n2, handled2, err2)
 	}
 	beforeQueue := *queue
-	if n, err := s.netOnPlayerInput(pl, []byte{0}); n != 1 || err != nil || *queue != beforeQueue {
+	if n, err := s.receivePlayerInput_51A960(pl, []byte{0}); n != 1 || err != nil || *queue != beforeQueue {
 		t.Fatalf("accepted zero-length body n=%d err=%v queue_changed=%t", n, err, *queue != beforeQueue)
 	}
 	// A complete declared body containing a valid record then an incomplete
 	// record must not append even the first record to the existing queue.
 	badBody := append(bytes.Clone(body), 0x1d, 0, 0)
 	badPacket := append([]byte{byte(len(badBody))}, badBody...)
-	if n, err := s.netOnPlayerInput(pl, badPacket); n != 0 || err != io.ErrUnexpectedEOF || *queue != beforeQueue {
+	if n, err := s.receivePlayerInput_51A960(pl, badPacket); n != 0 || err != io.ErrUnexpectedEOF || *queue != beforeQueue {
 		t.Fatalf("partial accepted record n=%d err=%v queue_changed=%t", n, err, *queue != beforeQueue)
 	}
 }

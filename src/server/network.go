@@ -221,7 +221,7 @@ func (s *Server) OnPacketOpSub(pli ntype.PlayerInd, op netmsg.Op, data []byte, p
 		})
 		return 1 + n, true, nil
 	case netmsg.MSG_PLAYER_INPUT:
-		n, err := s.netOnPlayerInput(pl, data[1:])
+		n, err := s.receivePlayerInput_51A960(pl, data[1:])
 		if err != nil {
 			return 0, false, err
 		}
@@ -257,56 +257,58 @@ func (s *Server) OnPacketOpSub(pli ntype.PlayerInd, op netmsg.Op, data []byte, p
 	return 0, false, nil
 }
 
-func (s *Server) netOnPlayerInput(pl *Player, data []byte) (int, error) {
-	if len(data) == 0 {
+func (s *Server) receivePlayerInput_51A960(sourcePlayer *Player, packet []byte) (int, error) {
+	if len(packet) == 0 {
 		return 0, io.ErrUnexpectedEOF
 	}
-	sz := int(data[0])
-	if len(data)-1 < sz {
+	bodyLength := int(packet[0])
+	if len(packet)-1 < bodyLength {
 		return 0, io.ErrUnexpectedEOF
 	}
-	data = data[1 : 1+sz]
-	if pl.StatusFlags&0x10 == 0 {
-		return 1 + sz, nil
+	body := packet[1 : 1+bodyLength]
+	if sourcePlayer.StatusFlags&PlayerStatusMapReady == 0 {
+		return 1 + bodyLength, nil
 	}
-	buf, err := netDecodePlayerInput(data, nil)
+	controls, err := decodePlayerInputRecords_51AAA0(body, nil)
 	if err != nil {
 		return 0, err
 	}
-	s.Players.Control.Player(pl.Index()).Append(buf)
-	return 1 + sz, nil
+	s.Players.Control.Player(sourcePlayer.Index()).Append(controls)
+	return 1 + bodyLength, nil
 }
 
-func netDecodePlayerInput(data []byte, out []PlayerCtrl) ([]PlayerCtrl, error) {
+const playerInputRecordHeaderSize = 4 // GAME.EXE 0051AAC9 advances past the code byte and three padding bytes.
+
+func decodePlayerInputRecords_51AAA0(body []byte, controls []PlayerCtrl) ([]PlayerCtrl, error) {
 	// Validate the complete declared body before appending anything, including
 	// into a caller-owned backing array. An incomplete tail must not apply its
 	// otherwise valid prefix to the player's control buffer.
-	for remaining := data; len(remaining) > 0; {
-		if len(remaining) < 4 {
-			return out, io.ErrUnexpectedEOF
+	for remaining := body; len(remaining) > 0; {
+		if len(remaining) < playerInputRecordHeaderSize {
+			return controls, io.ErrUnexpectedEOF
 		}
-		sz := 4 + player.CtrlCode(remaining[0]).DataSize()
-		if len(remaining) < sz {
-			return out, io.ErrUnexpectedEOF
+		recordSize := playerInputRecordHeaderSize + player.CtrlCode(remaining[0]).DataSize()
+		if len(remaining) < recordSize {
+			return controls, io.ErrUnexpectedEOF
 		}
-		remaining = remaining[sz:]
+		remaining = remaining[recordSize:]
 	}
-	for len(data) > 0 {
-		code := player.CtrlCode(data[0])
-		data = data[4:]
-		v := PlayerCtrl{
+	for len(body) > 0 {
+		code := player.CtrlCode(body[0])
+		body = body[playerInputRecordHeaderSize:]
+		control := PlayerCtrl{
 			Code:   code,
 			Active: true,
 		}
-		if sz := code.DataSize(); sz != 0 {
-			var b [4]byte
-			copy(b[:], data[:sz])
-			v.Data = binary.LittleEndian.Uint32(b[:4])
-			data = data[sz:]
+		if payloadSize := code.DataSize(); payloadSize != 0 {
+			var payload [4]byte
+			copy(payload[:], body[:payloadSize])
+			control.Data = binary.LittleEndian.Uint32(payload[:])
+			body = body[payloadSize:]
 		}
-		out = append(out, v)
+		controls = append(controls, control)
 	}
-	return out, nil
+	return controls, nil
 }
 
 func (s *Server) NetInformTextMsg(pid ntype.PlayerInd, code byte, ind int) bool {

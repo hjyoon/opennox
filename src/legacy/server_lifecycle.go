@@ -192,7 +192,7 @@ func Nox_xxx_allocHitArray_5486D0() {
 	clear(game5Collisions.owners)
 	alloc.AsClass(game5Collisions.allocator).FreeAllObjects()
 	clear(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 2490520)), 0x400))
-	legacyWords.dword_5d4594_2491544 = 0
+	legacyWords.collisionRecordHeadPE32_834A2C = 0
 }
 
 func Nox_xxx_collide_548740() {

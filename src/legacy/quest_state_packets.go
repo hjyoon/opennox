@@ -42,9 +42,9 @@ func sub_4D6FA0() C.int {
 }
 
 //export sub_4D71E0
-func sub_4D71E0(deadline C.int) C.int {
-	Sub_4D71E0(int(deadline))
-	return deadline
+func sub_4D71E0(startFrame C.int) C.int {
+	SetQuestExitCountdownStart_4D71E0(int(startFrame))
+	return startFrame
 }
 
 //export sub_4D7280
@@ -54,13 +54,13 @@ func sub_4D7280(recipient C.int, status C.char) C.int {
 }
 
 //export sub_4D72D0
-func sub_4D72D0(stage C.int) C.int {
-	return C.int(setQuestPolygonCount4D72D0(int32(stage)))
+func sub_4D72D0(regionCount C.int) C.int {
+	return C.int(setQuestPolygonCount4D72D0(int32(regionCount)))
 }
 
 //export sub_4D7300
 func sub_4D7300() C.int {
-	return C.int(int32(*legacyQuestStateWord(1556132)))
+	return C.int(int32(*legacyQuestStateWord(questPreviousRegionCountOffset_750438)))
 }
 
 //export sub_4D7430

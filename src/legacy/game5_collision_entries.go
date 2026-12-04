@@ -63,7 +63,7 @@ func sub_548860(raw *nox_object_t, delta C.short) {
 }
 
 //export sub_548B60
-func sub_548B60() { Sub_548B60() }
+func sub_548B60() { UpdateQueuedDoors_548B60() }
 
 //export nox_xxx_script_forcedialog_548CD0
 func nox_xxx_script_forcedialog_548CD0(playerRaw, monsterRaw *nox_object_t) {

@@ -190,8 +190,8 @@ func dispatchObjectCollision548220(candidate, moving *server.Object) {
 }
 
 func canObjectsCollide548360(first, second *server.Object) int32 {
-	if legacyWords.dword_5d4594_2490508 == 0 {
-		legacyWords.dword_5d4594_2490508 = legacyUint32(GetServer().S().Types.IndByID("Trigger"))
+	if legacyWords.collisionTriggerType_834620 == 0 {
+		legacyWords.collisionTriggerType_834620 = legacyUint32(GetServer().S().Types.IndByID("Trigger"))
 		*memmap.PtrUint32(0x5D4594, 2490512) = uint32(GetServer().S().Types.IndByID("BlackPowder"))
 		*memmap.PtrUint32(0x5D4594, 2490516) = uint32(GetServer().S().Types.IndByID("TelekinesisHand"))
 	}
@@ -219,7 +219,7 @@ func canObjectsCollide548360(first, second *server.Object) int32 {
 	if fclass&0x2000 != 0 && uint32(second.TypeInd) == powder || sclass&0x2000 != 0 && uint32(first.TypeInd) == powder {
 		return 1
 	}
-	trigger := uint32(legacyWords.dword_5d4594_2490508)
+	trigger := uint32(legacyWords.collisionTriggerType_834620)
 	if ff&8 != 0 && sf&8 != 0 || fclass&0x80 != 0 && sf&8 != 0 || sclass&0x80 != 0 && ff&8 != 0 ||
 		uint32(first.TypeInd) != trigger && uint32(second.TypeInd) != trigger && (ff&0x11 != 0 && sf&0x24000 != 0 || sf&0x11 != 0 && ff&0x24000 != 0) ||
 		fclass&sclass&0xC080 != 0 || ff&0x400 != 0 && server.UnitsHaveSameTeam4EC520(first, second) {

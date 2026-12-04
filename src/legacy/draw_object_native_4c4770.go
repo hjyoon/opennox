@@ -79,7 +79,7 @@ func drawObjectSetTint(color int32) {
 }
 
 func drawObjectFade4C4770(vp *noxrender.Viewport, dr *client.Drawable) {
-	ghost := dr.ThingTypeIndex() == uint32(legacyWords.dword_5d4594_1321520)
+	ghost := dr.ThingTypeIndex() == uint32(legacyWords.drawGhostType_716FC4)
 	if dr.FadingOut != 0 {
 		alpha := 1 - float64(gameFrame()-dr.LastVisibleDrawFrame)/float64(int32(gameFPS()))
 		if alpha < 0 {
@@ -101,7 +101,7 @@ func drawObjectFade4C4770(vp *noxrender.Viewport, dr *client.Drawable) {
 
 func drawObjectInvisibility4C4770(dr, local *client.Drawable, player *server.Player, sameTeam, observer bool) bool {
 	if !dr.HasEnchant(server.ENCHANT_INVISIBLE) && !observer &&
-		!(dr.ThingTypeIndex() == uint32(legacyWords.dword_5d4594_1321520) && local.HasEnchant(server.ENCHANT_INFRAVISION)) {
+		!(dr.ThingTypeIndex() == uint32(legacyWords.drawGhostType_716FC4) && local.HasEnchant(server.ENCHANT_INFRAVISION)) {
 		return true
 	}
 	if player != nil && player.StatusFlags&1 != 0 {
@@ -150,8 +150,8 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 	if vp == nil || dr == nil || img == nil {
 		return
 	}
-	if legacyWords.dword_5d4594_1321520 == 0 {
-		legacyWords.dword_5d4594_1321520 = legacyUint32(GetClient().Cli().Things.IndByID("Ghost"))
+	if legacyWords.drawGhostType_716FC4 == 0 {
+		legacyWords.drawGhostType_716FC4 = legacyUint32(GetClient().Cli().Things.IndByID("Ghost"))
 	}
 	var sameTeam, observer bool
 	if dr.Class().Has(object.ClassPlayer) {

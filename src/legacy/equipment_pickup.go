@@ -102,8 +102,8 @@ func armorPickup53E7F0(owner, item *server.Object, reportPickup, reportEquip int
 	if *shoes == 0 {
 		*shoes = uint32(world.Types.IndByID("StreetSneakers"))
 		*robe = uint32(world.Types.IndByID("WizardRobe"))
-		legacyWords.dword_5d4594_2488720 = legacyUint32(world.Types.IndByID("WoodenShield"))
-		legacyWords.dword_5d4594_2488724 = legacyUint32(world.Types.IndByID("SteelShield"))
+		legacyWords.equipmentWoodenShieldType_833F24 = legacyUint32(world.Types.IndByID("WoodenShield"))
+		legacyWords.equipmentSteelShieldType_833F28 = legacyUint32(world.Types.IndByID("SteelShield"))
 	}
 	if equipmentPickupRulesAllowed() && sub409F40Native(2) != 0 && Sub_4E7EC0(owner, item) != 0 {
 		return int32(rejectEquipment(owner, "armor.c:CannotPickupDuplicateArmor", true))
@@ -142,8 +142,8 @@ func armorHasModifiers(item *server.Object) bool {
 }
 
 func shouldEquipPickedArmor53E7F0(item, equipped *server.Object, update *server.PlayerUpdateData) bool {
-	wooden := uint32(legacyWords.dword_5d4594_2488720)
-	steel := uint32(legacyWords.dword_5d4594_2488724)
+	wooden := uint32(legacyWords.equipmentWoodenShieldType_833F24)
+	steel := uint32(legacyWords.equipmentSteelShieldType_833F28)
 	robe := memmap.Uint32(armorPickupLegacyBase, 2488716)
 	shoes := memmap.Uint32(armorPickupLegacyBase, 2488712)
 	if equipped != nil {

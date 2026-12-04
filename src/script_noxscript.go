@@ -28,8 +28,8 @@ func (s *Server) scriptsReset() {
 	s.noxScript.Reset()
 	s.Activators.CancelAll()
 	*memmap.PtrUint32(0x5D4594, 2386844) = 0
-	legacy.Set_dword_5d4594_2386848(0)
-	legacy.Set_dword_5d4594_2386852(0)
+	legacy.SetCoopPickupCount_81B134(0)
+	legacy.SetCoopCarryLimitWarned_81B138(0)
 }
 
 func (s *noxScript) Reset() {

@@ -25,7 +25,7 @@ func resetQuestPlayers4D60B0() int {
 func sendQuestStats4D6770(ind ntype.PlayerInd) int {
 	return GetServer().S().SendQuestStats4D6770(
 		ind,
-		uint16(memmap.Uint32(0x5D4594, 1556132)),
+		uint16(memmap.Uint32(0x5D4594, questPreviousRegionCountOffset_750438)),
 		questStatsExponent4D66E0(),
 	)
 }

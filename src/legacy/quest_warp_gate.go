@@ -16,10 +16,10 @@ func questWarpGateRuntime4D71F0() server.QuestWarpGateRuntime4D71F0 {
 	s := GetServer().S()
 	return server.QuestWarpGateRuntime4D71F0{
 		ExitCountdownStart: func() uint32 {
-			return uint32(legacyWords.dword_5d4594_1556136)
+			return uint32(legacyWords.questExitCountdownStart_75043C)
 		},
 		StoreExitCountdownStart: func(value uint32) {
-			Sub_4D71E0(int(value))
+			SetQuestExitCountdownStart_4D71E0(int(value))
 		},
 		WarpEnabled: func() uint32 {
 			return uint32(questWarpEnabled4D75E0())
@@ -54,15 +54,15 @@ func questWarpGateRuntime4D71F0() server.QuestWarpGateRuntime4D71F0 {
 	}
 }
 
-func Sub_4D71F0() {
+func ProcessQuestExitTimeout_4D71F0() {
 	GetServer().S().QuestExitTimeout4D71F0(questWarpGateRuntime4D71F0())
 }
 
-func Sub_4D7480(obj *server.Object) {
+func LeaveQuestWarpGate_4D7480(obj *server.Object) {
 	GetServer().S().QuestLeaveWarpGate4D7480(obj, questWarpGateRuntime4D71F0())
 }
 
-func Sub_4D7520(enabled int) {
+func SetQuestWarpEnabled_4D7520(enabled int) {
 	questSetWarpEnabled4D7520(int32(enabled))
 }
 
@@ -74,8 +74,8 @@ func questSetWarpEnabled4D7520(enabled int32) uint8 {
 	return GetServer().S().QuestSetWarpEnabled4D7520(enabled, questWarpGateRuntime4D71F0())
 }
 
-func Sub_4D71E0(deadline int) {
-	legacyWords.dword_5d4594_1556136 = legacyUint32(deadline)
+func SetQuestExitCountdownStart_4D71E0(startFrame int) {
+	legacyWords.questExitCountdownStart_75043C = legacyUint32(startFrame)
 }
 
 const questStateBase4D71F0 = uintptr(0x5D4594)

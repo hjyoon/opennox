@@ -15,8 +15,8 @@ func questObserverReadyPlayer4D7150(unit *server.Object) *server.Player {
 	return player
 }
 
-func Sub_4D7150() {
-	if legacyWords.dword_5d4594_1556144 == 0 || gameFrame() <= uint32(legacyWords.dword_5d4594_1556144) {
+func RecoverQuestObservers_4D7150() {
+	if legacyWords.questObserverRecoveryAfterFrame_750444 == 0 || gameFrame() <= uint32(legacyWords.questObserverRecoveryAfterFrame_750444) {
 		return
 	}
 	s := GetServer().S()

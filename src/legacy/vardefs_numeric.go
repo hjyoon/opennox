@@ -64,19 +64,19 @@ var legacyWords = struct {
 	lightningMidpointJitter_715C10            legacyUint32
 	lightningCoreHaloColor_715C18             legacyUint32
 	lightningSubdivisionDepth_715C20          legacyUint32
-	dword_5d4594_1321208                      legacyUint32
-	dword_5d4594_1321520                      legacyUint32
+	summonGridPlantType_716E8C                legacyUint32 // GAME.EXE 004C2809 caches the CarnivorousPlant type for the placement grid.
+	drawGhostType_716FC4                      legacyUint32 // GAME.EXE 004C4797 caches the Ghost drawable type.
 	mapTransitionPending_74E680               legacyUint32
-	dword_5d4594_1556128                      legacyUint32
-	dword_5d4594_1556136                      legacyUint32
-	dword_5d4594_1556144                      legacyUint32
-	dword_5d4594_1563276                      legacyUint32
+	questRegionCount_750434                   legacyUint32 // GAME.EXE 004D72DE stores the loaded map's Quest region count.
+	questExitCountdownStart_75043C            legacyUint32 // GAME.EXE 004D71E4 stores the frame read by the exit timeout.
+	questObserverRecoveryAfterFrame_750444    legacyUint32 // GAME.EXE 004D7144 sets the earliest recovery frame checked by 004D7150.
+	playerJoinFlagType_752020                 legacyUint32 // GAME.EXE 004DDE35 caches the Flag type for the join state packets.
 
-	dword_5d4594_1568028                 legacyUint32
+	respawnCrownType_7532B0              legacyUint32 // GAME.EXE 004EC73A caches the Crown type for item respawn.
 	dword_5d4594_1569672                 legacyUint32
 	moverTypeIndex_81B128                legacyUint32 // GAME.EXE 0x511E60 caches the Mover object type.
-	dword_5d4594_2386848                 legacyInt32
-	dword_5d4594_2386852                 legacyUint32
+	coopPickupCount_81B134               legacyInt32  // GAME.EXE 00513AD3 counts co-op pickups in the current frame.
+	coopCarryLimitWarned_81B138          legacyUint32 // GAME.EXE 00513BF0 records that the carry warning was sent.
 	mapgenGridTableToken_833A80          legacyUint32 // GAME.EXE 0x520ED0 stores the grid row-table pointer.
 	mapgenGridHalfSize_833A84            legacyUint32 // GAME.EXE 0x520EBD stores the grid half-size.
 	mapgenGridSideSize_833A88            legacyUint32 // GAME.EXE 0x520EAD stores the side length.
@@ -84,15 +84,15 @@ var legacyWords = struct {
 	mapgenRoomListHeadToken_833A9C       legacyUint32 // GAME.EXE 0x521752 stores the room list head.
 	mapgenMaximumRoomDistanceBits_833AB0 legacyUint32 // GAME.EXE 0x525AFC stores the maximum room distance as float32.
 	mapgenPrefabStartCount_833AF8        legacyUint32 // GAME.EXE 0x525E33 stores the start count after limiting it to five.
-	dword_5d4594_2488720                 legacyUint32
-	dword_5d4594_2488724                 legacyUint32
+	equipmentWoodenShieldType_833F24     legacyUint32 // GAME.EXE 0053E826 caches the WoodenShield type.
+	equipmentSteelShieldType_833F28      legacyUint32 // GAME.EXE 0053E833 caches the SteelShield type.
 	scriptMergeFirstGlobalCount_8341E0   legacyUint32 // GAME.EXE 0x5421E0 stores the first script's global symbol count.
 	scriptMergeFirstStringCount_8341E4   legacyUint32 // GAME.EXE 0x54196F stores the first script's string count.
 	scriptMergeFirstFunctionCount_8341E8 legacyUint32 // GAME.EXE 0x541AF3 stores the first script's function count.
-	dword_5d4594_2490508                 legacyUint32
-	dword_5d4594_2491544                 legacyUint32
-	dword_5d4594_2491552                 legacyUint32
-	dword_5d4594_2523764                 legacyUint32
+	collisionTriggerType_834620          legacyUint32 // GAME.EXE 0054837B caches the Trigger type for object collisions.
+	collisionRecordHeadPE32_834A2C       legacyUint32 // GAME.EXE 005486BF stores the PE32 collision record list head.
+	doorUpdatePending_834A34             legacyUint32 // Native queue marker for the PE32 door update list headed at 00548844.
+	mapRuleSectionMode_83C808            legacyUint32 // GAME.EXE 0057A7A6 stores the mode for the current map rule section.
 
 	lightGridOriginX_85B7C8             legacyUint32
 	lightGridOriginY_85B7CC             legacyUint32

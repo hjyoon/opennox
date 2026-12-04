@@ -15,10 +15,10 @@ func game5EnqueueDoor(data *server.DoorUpdateData) {
 	}
 	game5DoorQueueHead = &game5DoorQueueNode{data: data, next: game5DoorQueueHead}
 	data.Queued = 1
-	legacyWords.dword_5d4594_2491552 = 1
+	legacyWords.doorUpdatePending_834A34 = 1
 }
 
-func Sub_548B60() {
+func UpdateQueuedDoors_548B60() {
 	node := game5DoorQueueHead
 	game5DoorQueueHead = nil
 	for ; node != nil; node = node.next {
@@ -52,5 +52,5 @@ func Sub_548B60() {
 		data.CurrentDirection = (direction%32 + 32) % 32
 		data.Queued, data.AngularVelocity = 0, 0
 	}
-	legacyWords.dword_5d4594_2491552 = 0
+	legacyWords.doorUpdatePending_834A34 = 0
 }

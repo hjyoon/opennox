@@ -27,7 +27,7 @@ func readMapRuleFile(path string, settings *server.Settings2, notes *intrusiveLi
 }
 
 func readMapRuleFileWith(open func(string) (*os.File, error), path string, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) bool {
-	legacyWords.dword_5d4594_2523764 = legacyUint32(noxflags.GameModeMask)
+	legacyWords.mapRuleSectionMode_83C808 = legacyUint32(noxflags.GameModeMask)
 	r, err := open(path)
 	if err != nil {
 		return false
@@ -148,10 +148,10 @@ func applyMapRuleTokens(tokens [][]uint16, settings *server.Settings2, mode noxf
 		return false
 	}
 	if section := mapRuleModeByName(mapRuleNarrow(tokens[0])); section != 0 {
-		legacyWords.dword_5d4594_2523764 = legacyUint32(section)
+		legacyWords.mapRuleSectionMode_83C808 = legacyUint32(section)
 		return mode == section
 	}
-	active := noxflags.GameFlag(legacyWords.dword_5d4594_2523764)
+	active := noxflags.GameFlag(legacyWords.mapRuleSectionMode_83C808)
 	if active&mode == 0 || len(tokens) != 4 || !mapRuleKeyword(tokens[0], "set") {
 		return false
 	}
@@ -172,7 +172,7 @@ func applyMapRuleTokens(tokens [][]uint16, settings *server.Settings2, mode noxf
 	default:
 		return false
 	}
-	return mode == noxflags.GameFlag(legacyWords.dword_5d4594_2523764)
+	return mode == noxflags.GameFlag(legacyWords.mapRuleSectionMode_83C808)
 }
 
 func applyMapRuleSpell(settings *server.Settings2, token []uint16, off bool) bool {

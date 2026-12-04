@@ -1360,15 +1360,15 @@ func (s *Server) loadNextServerMap_4D1860() error {
 		setTimedCoopPause_413980(30)
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		legacy.Sub_4D7140(s.Frame() + s.SecToFrames(1))
+		legacy.SetQuestObserverRecoveryFrame_4D7140(s.Frame() + s.SecToFrames(1))
 	} else {
-		legacy.Sub_4D7140(0)
+		legacy.SetQuestObserverRecoveryFrame_4D7140(0)
 	}
 	nox_ticks_reset_416D40()
 	legacy.Sub_40A970()
 	s.eliminationObserverRulesApplied_74E734 = false
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		legacy.Sub_4D71E0(0)
+		legacy.SetQuestExitCountdownStart_4D71E0(0)
 		if s.Doors.QuestSilverKeySharing_4D72C0() {
 			s.Doors.SetQuestSilverKeySharing_4D72B0(false)
 			keySharing := s.Doors.QuestSilverKeySharing_4D72C0()

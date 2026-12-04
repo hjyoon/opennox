@@ -37,8 +37,8 @@ func Get_nox_client_highResFloors_154952_ptr() *uint32 {
 	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.nox_client_highResFloors_154952))
 }
 
-func Sub_4D7140(a1 uint32) {
-	legacyWords.dword_5d4594_1556144 = legacyUint32(a1)
+func SetQuestObserverRecoveryFrame_4D7140(frame uint32) {
+	legacyWords.questObserverRecoveryAfterFrame_750444 = legacyUint32(frame)
 }
 
 func WOLServerRecordReady_43AF30() uint32 {
@@ -227,20 +227,20 @@ func SetMoverTypeIndex_81B128(typeIndex int) {
 	legacyWords.moverTypeIndex_81B128 = legacyUint32(typeIndex)
 }
 
-func Set_dword_5d4594_2386848(v int) {
-	legacyWords.dword_5d4594_2386848 = legacyInt32(v)
+func SetCoopPickupCount_81B134(v int) {
+	legacyWords.coopPickupCount_81B134 = legacyInt32(v)
 }
 
-func Get_dword_5d4594_2386848() int {
-	return int(legacyWords.dword_5d4594_2386848)
+func CoopPickupCount_81B134() int {
+	return int(legacyWords.coopPickupCount_81B134)
 }
 
-func Set_dword_5d4594_2386852(v int) {
-	legacyWords.dword_5d4594_2386852 = legacyUint32(v)
+func SetCoopCarryLimitWarned_81B138(v int) {
+	legacyWords.coopCarryLimitWarned_81B138 = legacyUint32(v)
 }
 
-func Get_dword_5d4594_2386852() uint32 {
-	return uint32(legacyWords.dword_5d4594_2386852)
+func CoopCarryLimitWarned_81B138() uint32 {
+	return uint32(legacyWords.coopCarryLimitWarned_81B138)
 }
 
 func SetLobbyRefreshDeferred_69B594(v int) {
@@ -404,8 +404,8 @@ func AdvanceFloorStampPass_5ACD44() {
 	legacyAddressableWords.floorStampPass_5ACD44++
 }
 
-func Inc_dword_5d4594_2386848() {
-	legacyWords.dword_5d4594_2386848++
+func IncrementCoopPickupCount_81B134() {
+	legacyWords.coopPickupCount_81B134++
 }
 
 func Inc_nox_wol_server_result_cnt_815088() {

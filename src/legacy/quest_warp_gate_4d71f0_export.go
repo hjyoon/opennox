@@ -15,7 +15,7 @@ func sub_4D71F0() C.uint {
 
 //export sub_4D7480
 func sub_4D7480(obj *nox_object_t) {
-	Sub_4D7480(asObjectS(obj))
+	LeaveQuestWarpGate_4D7480(asObjectS(obj))
 }
 
 //export sub_4D7520

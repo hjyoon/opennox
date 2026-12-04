@@ -845,7 +845,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 						s.NetPriMsgToPlayer(unit, "GeneralPrint:QuestGameFull", 0)
 					},
 					leaveWarpGate: func(unit *server.Object) {
-						legacy.Sub_4D7480(unit)
+						legacy.LeaveQuestWarpGate_4D7480(unit)
 					},
 					leave: s.PlayerLeaveMonsterObserver,
 				},

@@ -187,11 +187,11 @@ func (s *Server) nox_server_questMapNextLevel() {
 	name := s.nox_server_currentMapGetFilename_409B30()
 	questLog.Printf("loading map: %q", name)
 	legacy.Sub_4D10F0(name)
-	legacy.Sub_4D7520(1)
+	legacy.SetQuestWarpEnabled_4D7520(1)
 	if !questLevelWarpInfinite {
 		cutoff := uint(s.Balance.Float("WarpGateCutoffStage"))
 		if uint(s.nox_game_getQuestStage_4E3CC0()) >= cutoff {
-			legacy.Sub_4D7520(0)
+			legacy.SetQuestWarpEnabled_4D7520(0)
 		}
 	}
 }

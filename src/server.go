@@ -165,7 +165,7 @@ func (s *Server) updateCollide() {
 	legacy.Nox_xxx_allocHitArray_5486D0()
 	for i := 0; i < 5; i++ {
 		legacy.Nox_xxx_updateObjectsVelocity_5118A0(0.2)
-		legacy.Sub_548B60()
+		legacy.UpdateQueuedDoors_548B60()
 	}
 	for legacy.PendingCollisionHeadWord_833EB0() != 0 {
 		obj := legacy.PopPendingCollision_537700()
@@ -282,8 +282,8 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 		legacy.Sub_4183C0()
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		legacy.Sub_4D7150()
-		legacy.Sub_4D71F0()
+		legacy.RecoverQuestObservers_4D7150()
+		legacy.ProcessQuestExitTimeout_4D71F0()
 		legacy.Nox_server_checkWarpGate_4D7600()
 		pollQuestShutdownSaves_4DCE00()
 		legacy.ExpireQuestPlayerState_4D7A80()

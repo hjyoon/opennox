@@ -176,10 +176,10 @@ func monsterGeneratorDeathRuntime54E630() server.MonsterGeneratorDeathRuntime54E
 	return server.MonsterGeneratorDeathRuntime54E630{
 		Frame: s.Frame,
 		SetQuestTimer: func(frame uint32) {
-			Sub_4D71E0(int(frame))
+			SetQuestExitCountdownStart_4D71E0(int(frame))
 		},
 		SetQuestMode: func(value int32) {
-			Sub_4D7520(int(value))
+			SetQuestWarpEnabled_4D7520(int(value))
 		},
 		ScriptCallback: func(callback *server.ScriptCallback, caller, trigger *server.Object, event server.ScriptEventType) {
 			outer.NoxScriptC().ScriptCallback(callback, caller, trigger, event)

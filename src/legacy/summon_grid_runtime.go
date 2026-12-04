@@ -133,10 +133,10 @@ func nextSummon(record *summonRecord) *summonRecord {
 }
 
 func summonCarnivorousPlant() uint32 {
-	if legacyWords.dword_5d4594_1321208 == 0 {
-		legacyWords.dword_5d4594_1321208 = legacyUint32(GetServer().S().Types.IndByID("CarnivorousPlant"))
+	if legacyWords.summonGridPlantType_716E8C == 0 {
+		legacyWords.summonGridPlantType_716E8C = legacyUint32(GetServer().S().Types.IndByID("CarnivorousPlant"))
 	}
-	return uint32(legacyWords.dword_5d4594_1321208)
+	return uint32(legacyWords.summonGridPlantType_716E8C)
 }
 
 func summonMayMove(record *summonRecord) bool {

@@ -37,26 +37,30 @@ func inventoryCapacity(thingType uint32, incoming int32) int32 {
 	return available
 }
 
-func Nox_xxx_playerCanCarryItem_513B00(a1 *server.Object, a2 *server.Object) {
+// CoopPickupFrameOffset_81B130 records the frame that owns the per-frame
+// counters cleared together by GAME.EXE 00511E85.
+const CoopPickupFrameOffset_81B130 = uintptr(2386844)
+
+func EnforcePlayerCarryLimit_513B00(owner, item *server.Object) {
 	s := GetServer().S()
 	glyph := memmap.PtrUint32(0x5D4594, 2386856)
 	if *glyph == 0 {
 		*glyph = uint32(s.Types.IndByID("Glyph"))
 	}
-	s.PlayerCanCarryItem513B00(a1, a2, *glyph, server.PlayerCanCarryItemRuntime513B00{
+	s.PlayerCanCarryItem513B00(owner, item, *glyph, server.PlayerCanCarryItemRuntime513B00{
 		InventoryCapacity: func(typeID uint16, amount int32) int32 {
 			return inventoryCapacity(uint32(typeID), amount)
 		},
-		PickupCount: func() int32 { return int32(legacyWords.dword_5d4594_2386848) },
+		PickupCount: func() int32 { return int32(legacyWords.coopPickupCount_81B134) },
 		ItemCost:    s.ShopItemCostNoMerchant50E3D0,
 		RandomPoint: func(radius float32, center, output *types.Pointf) {
 			s.RandomReachablePointAroundInto4ED970(radius, center, output)
 		},
 		Drop:          objectDropDispatchCall4ED790,
-		AlreadyWarned: func() bool { return legacyWords.dword_5d4594_2386852 != 0 },
+		AlreadyWarned: func() bool { return legacyWords.coopCarryLimitWarned_81B138 != 0 },
 		Warn: func(owner *server.Object) {
 			s.NetPriMsgToPlayer(owner, "pickup.c:CarryingTooMuch", 0)
-			legacyWords.dword_5d4594_2386852 = 1
+			legacyWords.coopCarryLimitWarned_81B138 = 1
 		},
 	})
 }

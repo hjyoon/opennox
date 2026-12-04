@@ -124,7 +124,7 @@ var doorCollideCall4E8AC0 = func(door, unit *server.Object, collision unsafe.Poi
 				legacyWords.qword_5d4594_1567940 = legacyUint64(value)
 			},
 			StoreQuestFrame: func(frame uint32) {
-				Sub_4D71E0(int(frame))
+				SetQuestExitCountdownStart_4D71E0(int(frame))
 			},
 			DelayedDelete: srv.DelayedDelete,
 		},
@@ -282,10 +282,10 @@ func questExitCountdownRuntime4E8E60() server.QuestExitCountdownRuntime4E8E60 {
 func soulGateCollideRuntime4EBE40() server.SoulGateCollideRuntime4EBE40 {
 	return server.SoulGateCollideRuntime4EBE40{
 		SetQuestMode: func(value int32) {
-			Sub_4D7520(int(value))
+			SetQuestWarpEnabled_4D7520(int(value))
 		},
 		SetQuestTimer: func(frame uint32) {
-			Sub_4D71E0(int(frame))
+			SetQuestExitCountdownStart_4D71E0(int(frame))
 		},
 		PointFX: func(code uint32, position *types.Pointf) uint32 {
 			return uint32(server.NetSendPointFXNative522FF0(byte(code), position, pointFXRuntimeForCall522FF0()))

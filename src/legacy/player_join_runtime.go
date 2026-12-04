@@ -129,10 +129,10 @@ func Sub_4DDE10(recipient int, player *server.Player) {
 	if unit == nil {
 		return
 	}
-	flagType := legacyWords.dword_5d4594_1563276
+	flagType := legacyWords.playerJoinFlagType_752020
 	if flagType == 0 {
 		flagType = legacyUint32(GetServer().S().Types.IndByID("Flag"))
-		legacyWords.dword_5d4594_1563276 = flagType
+		legacyWords.playerJoinFlagType_752020 = flagType
 	}
 	for item := unit.InvFirstItem; item != nil; item = item.InvNextItem {
 		if item.Class().Has(object.ClassInfoBook) || legacyUint32(item.TypeInd) == flagType {

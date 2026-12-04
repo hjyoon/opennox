@@ -22,17 +22,17 @@ func TestPlayerCanCarryItem513B00PreservesNativeObject(t *testing.T) {
 	t.Cleanup(func() { GetServer = oldGetServer })
 	glyph := memmap.PtrUint32(0x5D4594, 2386856)
 	oldGlyph := *glyph
-	oldPickupCount := Get_dword_5d4594_2386848()
-	oldWarned := Get_dword_5d4594_2386852()
+	oldPickupCount := CoopPickupCount_81B134()
+	oldWarned := CoopCarryLimitWarned_81B138()
 	// The C globals are restored through their existing setters after this
 	// test. We intentionally avoid another pointer-bearing C helper here.
-	Set_dword_5d4594_2386848(80)
-	Set_dword_5d4594_2386852(0)
+	SetCoopPickupCount_81B134(80)
+	SetCoopCarryLimitWarned_81B138(0)
 	*glyph = 1
 	t.Cleanup(func() {
 		*glyph = oldGlyph
-		Set_dword_5d4594_2386848(oldPickupCount)
-		Set_dword_5d4594_2386852(int(oldWarned))
+		SetCoopPickupCount_81B134(oldPickupCount)
+		SetCoopCarryLimitWarned_81B138(int(oldWarned))
 	})
 
 	owner := &server.Object{InvFirstItem: &server.Object{TypeInd: 7, Worth: 999999}}
@@ -43,7 +43,7 @@ func TestPlayerCanCarryItem513B00PreservesNativeObject(t *testing.T) {
 	// The original C path crashed at incoming+4 before it could test capacity.
 	// At a saturated count, the inventory walker and cost path also run; the
 	// threshold cost leaves no item to drop and needs no map or player fixture.
-	Nox_xxx_playerCanCarryItem_513B00(owner, incoming)
+	EnforcePlayerCarryLimit_513B00(owner, incoming)
 	if owner.InvFirstItem == nil || owner.InvFirstItem.Worth != 999999 {
 		t.Fatal("native inventory link was lost")
 	}

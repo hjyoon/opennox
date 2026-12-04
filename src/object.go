@@ -1151,20 +1151,20 @@ func (obj *Object) DoPickup(item *server.Object) bool {
 	goldChest := s.Types.GoldChestID()
 	isPlayerInCoop := noxflags.HasGame(noxflags.GameModeCoop) && obj.Class().Has(object.ClassPlayer)
 	if isPlayerInCoop {
-		if f := s.Frame(); *memmap.PtrUint32(0x5D4594, 2386844) != f {
-			*memmap.PtrUint32(0x5D4594, 2386844) = f
-			legacy.Set_dword_5d4594_2386848(0)
-			legacy.Set_dword_5d4594_2386852(0)
+		if f := s.Frame(); *memmap.PtrUint32(0x5D4594, legacy.CoopPickupFrameOffset_81B130) != f {
+			*memmap.PtrUint32(0x5D4594, legacy.CoopPickupFrameOffset_81B130) = f
+			legacy.SetCoopPickupCount_81B134(0)
+			legacy.SetCoopCarryLimitWarned_81B138(0)
 		}
 		if typ := int(it.TypeInd); typ != gold && typ != goldPile && typ != goldChest {
-			legacy.Nox_xxx_playerCanCarryItem_513B00(obj.SObj(), it)
+			legacy.EnforcePlayerCarryLimit_513B00(obj.SObj(), it)
 		}
 	}
 	if !placeInventoryItem_4F36F0(obj.SObj(), it, 1, 1) {
 		return false
 	}
 	if isPlayerInCoop && int(it.TypeInd) != gold {
-		legacy.Inc_dword_5d4594_2386848()
+		legacy.IncrementCoopPickupCount_81B134()
 	}
 	return true
 }

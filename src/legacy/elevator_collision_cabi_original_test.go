@@ -85,7 +85,7 @@ func TestElevatorCollisionCEntryOriginal(t *testing.T) {
 				rigidNativeAddress(t, ptr)
 			}
 			*a = server.Object{NewPos: rigidNativePoint(i.Source), UpdateData: unsafe.Pointer(u), BounceScaleBits: 0x13572468}
-			*u = server.ElevatorUpdateData{Field_4: uint32(i.Height)}
+			*u = server.ElevatorUpdateData{PlatformHeight: uint32(i.Height)}
 			a.Shape.Kind = server.ShapeKindBox
 			a.Shape.Box.W, a.Shape.Box.H = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
 			fields := []*float32{&a.Shape.Box.LeftTop, &a.Shape.Box.LeftBottom, &a.Shape.Box.LeftBottom2, &a.Shape.Box.LeftTop2, &a.Shape.Box.RightTop, &a.Shape.Box.RightBottom, &a.Shape.Box.RightBottom2, &a.Shape.Box.RightTop2}

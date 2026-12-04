@@ -55,10 +55,10 @@ func TestElevatorXferNativeLayout4F53D0(t *testing.T) {
 		want uintptr
 	}{
 		{name: "Field_0", got: unsafe.Offsetof(server.ElevatorUpdateData{}.Field_0), want: 0},
-		{name: "Field_1", got: unsafe.Offsetof(server.ElevatorUpdateData{}.Field_1), want: 4},
-		{name: "Field_2", got: unsafe.Offsetof(server.ElevatorUpdateData{}.Field_2), want: 8},
-		{name: "Field_3", got: unsafe.Offsetof(server.ElevatorUpdateData{}.Field_3), want: 12},
-		{name: "Field_4", got: unsafe.Offsetof(server.ElevatorUpdateData{}.Field_4), want: 16},
+		{name: "ShaftPointerPE32", got: unsafe.Offsetof(server.ElevatorUpdateData{}.ShaftPointerPE32), want: 4},
+		{name: "ShaftExtent", got: unsafe.Offsetof(server.ElevatorUpdateData{}.ShaftExtent), want: 8},
+		{name: "MovementState", got: unsafe.Offsetof(server.ElevatorUpdateData{}.MovementState), want: 12},
+		{name: "PlatformHeight", got: unsafe.Offsetof(server.ElevatorUpdateData{}.PlatformHeight), want: 16},
 	} {
 		if field.got != field.want {
 			t.Errorf("Elevator update-data %s offset = %d, want %d", field.name, field.got, field.want)
@@ -99,10 +99,10 @@ func TestElevatorXferNativeWrite4F53D0PreservesFixedRecordAndWire(t *testing.T) 
 		field4       = uint32(0x55667788)
 	)
 	data.Field_0 = field0
-	data.Field_1 = linkPE32
-	data.Field_2 = shaftExtent
-	data.Field_3 = field3
-	data.Field_4 = field4
+	data.ShaftPointerPE32 = linkPE32
+	data.ShaftExtent = shaftExtent
+	data.MovementState = field3
+	data.PlatformHeight = field4
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.Extent = extent
 	object.ScriptIDVal = scriptID
@@ -170,8 +170,8 @@ func TestElevatorXferNativeWrite4F53D0PreservesFixedRecordAndWire(t *testing.T) 
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("wire payload = %x, want %x", got, want.Bytes())
 	}
-	if data.Field_0 != field0 || data.Field_1 != linkPE32 ||
-		data.Field_2 != shaftExtent || data.Field_3 != field3 || data.Field_4 != field4 {
+	if data.Field_0 != field0 || data.ShaftPointerPE32 != linkPE32 ||
+		data.ShaftExtent != shaftExtent || data.MovementState != field3 || data.PlatformHeight != field4 {
 		t.Fatalf("fixed update record changed: %+v", *data)
 	}
 	if object.StateFrame != objectFrame || object.UpdateData != unsafe.Pointer(data) {
@@ -244,11 +244,11 @@ func TestElevatorXferNativeRead4F53D0WritesCachedRecordAndRestoresCount(t *testi
 	oldID, freeOldID := alloc.CStringHigh("")
 	defer freeOldID()
 	data.Field_0 = 0x0badcafe
-	data.Field_1 = 0x89abcdef
-	data.Field_2 = 0x11111111
-	data.Field_3 = 0x22
-	data.Field_4 = 0x33333333
-	liveData.Field_2 = 0x44444444
+	data.ShaftPointerPE32 = 0x89abcdef
+	data.ShaftExtent = 0x11111111
+	data.MovementState = 0x22
+	data.PlatformHeight = 0x33333333
+	liveData.ShaftExtent = 0x44444444
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
@@ -289,14 +289,14 @@ func TestElevatorXferNativeRead4F53D0WritesCachedRecordAndRestoresCount(t *testi
 	if !reflect.DeepEqual(inventoryCalls, wantInventory) {
 		t.Fatalf("inventory calls = %#v, want %#v", inventoryCalls, wantInventory)
 	}
-	if data.Field_0 != 0x0badcafe || data.Field_1 != 0x89abcdef ||
-		data.Field_2 != serializedShaft || data.Field_3 != serializedField3 ||
-		data.Field_4 != serializedField4 {
+	if data.Field_0 != 0x0badcafe || data.ShaftPointerPE32 != 0x89abcdef ||
+		data.ShaftExtent != serializedShaft || data.MovementState != serializedField3 ||
+		data.PlatformHeight != serializedField4 {
 		t.Fatalf("cached update record = %+v", *data)
 	}
-	if liveData.Field_2 != 0x44444444 || object.UpdateData != unsafe.Pointer(liveData) {
+	if liveData.ShaftExtent != 0x44444444 || object.UpdateData != unsafe.Pointer(liveData) {
 		t.Fatalf("live extent/UpdateData = %#x/%p, want 0x44444444/%p",
-			liveData.Field_2, object.UpdateData, liveData)
+			liveData.ShaftExtent, object.UpdateData, liveData)
 	}
 	if object.StateFrame != originalCount {
 		t.Fatalf("Field34 = %#x, want entry %#x", object.StateFrame, originalCount)

@@ -78,7 +78,7 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 					*player = server.Player{PlayerInd: 3, PlayerUnit: recipient, ViewCenterPos: types.Ptf(64, 64)}
 					*playerUpdate = server.PlayerUpdateData{Player: base.Players.ByIndRaw(11)}
 					*monsterUpdate = server.MonsterUpdateData{}
-					*elevatorUpdate = server.ElevatorUpdateData{Field_4: 64}
+					*elevatorUpdate = server.ElevatorUpdateData{PlatformHeight: 64}
 					*track = server.MinimapItem{Object: unit}
 					track.Next = track
 					*unit = server.Object{ObjClass: object.ClassImmobile | object.ClassElevator, TypeInd: 37, Extent: 0x1234, NetCode: 0x2345, PendingSyncMask: 8, PosVec: types.Ptf(80, 80), UpdateData: unsafe.Pointer(elevatorUpdate)}

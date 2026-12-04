@@ -161,7 +161,7 @@ func TestNetSpriteUpdateStateNative518AE0ElevatorFramesAndNativeShaftLink(t *tes
 		{height: 64, frame: 16},
 		{height: 0x104, frame: 1},
 	} {
-		update := &server.ElevatorUpdateData{Field_4: tc.height}
+		update := &server.ElevatorUpdateData{PlatformHeight: tc.height}
 		elevator := &server.Object{
 			ObjClass:   object.ClassImmobile | object.ClassElevator,
 			UpdateData: unsafe.Pointer(update),
@@ -172,12 +172,12 @@ func TestNetSpriteUpdateStateNative518AE0ElevatorFramesAndNativeShaftLink(t *tes
 		}
 	}
 
-	elevatorUpdate := &server.ElevatorUpdateData{Field_4: 63}
+	elevatorUpdate := &server.ElevatorUpdateData{PlatformHeight: 63}
 	elevator := &server.Object{
 		ObjClass:   object.ClassImmobile | object.ClassElevator,
 		UpdateData: unsafe.Pointer(elevatorUpdate),
 	}
-	shaftUpdate := &server.ElevatorShaftUpdateData{Field_1: 0xffffffff}
+	shaftUpdate := &server.ElevatorShaftUpdateData{ElevatorPointerPE32: 0xffffffff}
 	shaft := &server.Object{
 		ObjClass:   object.ClassImmobile | object.ClassElevatorShaft,
 		UpdateData: unsafe.Pointer(shaftUpdate),
@@ -193,8 +193,8 @@ func TestNetSpriteUpdateStateNative518AE0ElevatorFramesAndNativeShaftLink(t *tes
 	if !ok || got.opcode != netmsg.MSG_DRAW_FRAME || got.value != 15 {
 		t.Fatalf("shaft state = %+v, ok=%t; want linked draw frame 15", got, ok)
 	}
-	if shaftUpdate.Field_1 != 0xffffffff {
-		t.Fatalf("legacy PE32 link slot changed to %#x", shaftUpdate.Field_1)
+	if shaftUpdate.ElevatorPointerPE32 != 0xffffffff {
+		t.Fatalf("legacy PE32 link slot changed to %#x", shaftUpdate.ElevatorPointerPE32)
 	}
 }
 
@@ -211,7 +211,7 @@ func TestNetSendObjects2PlayerNative519410QueuesElevatorDrawFrame(t *testing.T) 
 		ObjClass:   object.ClassPlayer,
 		UpdateData: unsafe.Pointer(playerUpdate),
 	}
-	elevatorUpdate := &server.ElevatorUpdateData{Field_4: 64}
+	elevatorUpdate := &server.ElevatorUpdateData{PlatformHeight: 64}
 	elevator := &server.Object{
 		ObjClass:        object.ClassImmobile | object.ClassElevator,
 		Extent:          0x1234,

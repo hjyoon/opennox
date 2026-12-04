@@ -2066,8 +2066,8 @@ func (sc *e2eScenario) AssertElevatorXferLoaded(name string) {
 				return
 			}
 			data := obj.UpdateDataElevator()
-			if data.Field_1 != 0 {
-				e2eError(fmt.Errorf("ElevatorXfer retained a PE32 shaft pointer: object=%p shaft_pe32=%#x extent=%d", obj, data.Field_1, data.Field_2))
+			if data.ShaftPointerPE32 != 0 {
+				e2eError(fmt.Errorf("ElevatorXfer retained a PE32 shaft pointer: object=%p shaft_pe32=%#x extent=%d", obj, data.ShaftPointerPE32, data.ShaftExtent))
 				return
 			}
 			shaft := obj.ElevatorLinkFor(obj.UpdateData)
@@ -2078,9 +2078,9 @@ func (sc *e2eScenario) AssertElevatorXferLoaded(name string) {
 						obj, shaft, shaft.Xfer, shaftXfer))
 					return
 				}
-				if !shaft.Class().Has(object.ClassElevatorShaft) || shaft.UpdateData == nil || shaft.Extent != data.Field_2 {
+				if !shaft.Class().Has(object.ClassElevatorShaft) || shaft.UpdateData == nil || shaft.Extent != data.ShaftExtent {
 					e2eError(fmt.Errorf("ElevatorXfer native shaft is inconsistent: object=%p shaft=%p class=%#x update=%p extent=%d/%d",
-						obj, shaft, uint32(shaft.Class()), shaft.UpdateData, shaft.Extent, data.Field_2))
+						obj, shaft, uint32(shaft.Class()), shaft.UpdateData, shaft.Extent, data.ShaftExtent))
 					return
 				}
 				if shaft.ElevatorLinkFor(shaft.UpdateData) != obj {
@@ -2089,9 +2089,9 @@ func (sc *e2eScenario) AssertElevatorXferLoaded(name string) {
 					return
 				}
 				shaftData := shaft.UpdateDataElevatorShaft()
-				if shaftData.Field_1 != 0 {
+				if shaftData.ElevatorPointerPE32 != 0 {
 					e2eError(fmt.Errorf("ElevatorShaftXfer retained a PE32 elevator pointer: object=%p shaft=%p elevator_pe32=%#x",
-						obj, shaft, shaftData.Field_1))
+						obj, shaft, shaftData.ElevatorPointerPE32))
 					return
 				}
 				if unsafe.Sizeof(uintptr(0)) == 8 &&
@@ -2099,8 +2099,8 @@ func (sc *e2eScenario) AssertElevatorXferLoaded(name string) {
 					e2eError(fmt.Errorf("ElevatorXfer shaft used a low native address: object=%p shaft=%p update=%p", obj, shaft, shaft.UpdateData))
 					return
 				}
-			} else if data.Field_2 != 0 {
-				e2eError(fmt.Errorf("ElevatorXfer extent has no native shaft: object=%p extent=%d", obj, data.Field_2))
+			} else if data.ShaftExtent != 0 {
+				e2eError(fmt.Errorf("ElevatorXfer extent has no native shaft: object=%p extent=%d", obj, data.ShaftExtent))
 				return
 			}
 			if sample == nil || (sampleShaft == nil && shaft != nil) {
@@ -2120,7 +2120,7 @@ func (sc *e2eScenario) AssertElevatorXferLoaded(name string) {
 		shaftData := sampleShaft.UpdateDataElevatorShaft()
 		e2eLog.Printf("ELEVATOR XFER LOADED: map=%q count=%d linked=%d callback=%p shaft_callback=%p elevator=%p update=%p shaft=%p shaft_update=%p link_pe32=%#x shaft_link_pe32=%#x extent=%d pointers=native",
 			legacy.Nox_xxx_mapGetMapName_409B40(), count, linkedCount, xfer, shaftXfer, sample, sample.UpdateData,
-			sampleShaft, sampleShaft.UpdateData, data.Field_1, shaftData.Field_1, data.Field_2)
+			sampleShaft, sampleShaft.UpdateData, data.ShaftPointerPE32, shaftData.ElevatorPointerPE32, data.ShaftExtent)
 	})
 }
 
@@ -2153,7 +2153,7 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 			}
 			data := obj.UpdateDataElevator()
 			linked := obj.ElevatorLinkFor(obj.UpdateData)
-			if linked == nil || linked.UpdateData == nil || data.Field_3 != 0 || data.Field_4 != 0 {
+			if linked == nil || linked.UpdateData == nil || data.MovementState != 0 || data.PlatformHeight != 0 {
 				continue
 			}
 			elevator, shaft = obj, linked
@@ -2172,7 +2172,7 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 		originalSupport = player.ObjFlags & supportFlags
 
 		asObjectS(player).SetPos(elevator.PosVec)
-		player.Raise(float32(int32(elevator.UpdateDataElevator().Field_4)))
+		player.Raise(float32(int32(elevator.UpdateDataElevator().PlatformHeight)))
 		player.ObjFlags &^= supportFlags
 		player.VelVec = types.Pointf{}
 		player.ForceVec = types.Pointf{}
@@ -2180,20 +2180,20 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 		player.VerticalSpeed = 0
 		legacy.QueueObjectCollision_537610(player)
 		e2eLog.Printf("ELEVATOR RIDE ARMED: frame=%d player=%p elevator=%p shaft=%p state=%d height=%d flags=%#x pos=%v z=%g",
-			noxServer.Frame(), player, elevator, shaft, elevator.UpdateDataElevator().Field_3,
-			elevator.UpdateDataElevator().Field_4, uint32(elevator.ObjFlags), player.PosVec, player.ZVal)
+			noxServer.Frame(), player, elevator, shaft, elevator.UpdateDataElevator().MovementState,
+			elevator.UpdateDataElevator().PlatformHeight, uint32(elevator.ObjFlags), player.PosVec, player.ZVal)
 	})
 
 	sc.addWhen(0, name+" contact", 1200, func() bool {
 		if elevator == nil || player == nil {
 			return false
 		}
-		height := float32(int32(elevator.UpdateDataElevator().Field_4))
+		height := float32(int32(elevator.UpdateDataElevator().PlatformHeight))
 		return player.PosVec == elevator.PosVec && player.ObjFlags.Has(object.FlagOnObject) &&
 			!player.ObjFlags.Has(object.FlagInHole) && math.Abs(float64(player.ZVal-(height+4))) < 0.01
 	}, func() {
 		e2eLog.Printf("ELEVATOR PLAYER BOARDED: frame=%d state=%d height=%d pos=%v z=%g flags=%#x",
-			noxServer.Frame(), elevator.UpdateDataElevator().Field_3, elevator.UpdateDataElevator().Field_4,
+			noxServer.Frame(), elevator.UpdateDataElevator().MovementState, elevator.UpdateDataElevator().PlatformHeight,
 			player.PosVec, player.ZVal, uint32(player.ObjFlags))
 	})
 
@@ -2203,8 +2203,8 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 	sc.add(30, name+" activate", func() {
 		legacy.TurnObjectOn_4E75B0(elevator)
 		e2eLog.Printf("ELEVATOR RIDE ACTIVATED: frame=%d state=%d height=%d flags=%#x",
-			noxServer.Frame(), elevator.UpdateDataElevator().Field_3,
-			elevator.UpdateDataElevator().Field_4, uint32(elevator.ObjFlags))
+			noxServer.Frame(), elevator.UpdateDataElevator().MovementState,
+			elevator.UpdateDataElevator().PlatformHeight, uint32(elevator.ObjFlags))
 	})
 
 	sc.addWhen(0, name+" upper stop", 2400, func() bool {
@@ -2212,7 +2212,7 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 			return false
 		}
 		data := elevator.UpdateDataElevator()
-		return data.Field_3 == 2 && data.Field_4 == 64 && player.PosVec == shaft.PosVec &&
+		return data.MovementState == 2 && data.PlatformHeight == 64 && player.PosVec == shaft.PosVec &&
 			!elevator.ObjFlags.HasAny(object.FlagShort|object.FlagNoCollide) &&
 			player.ObjFlags.Has(object.FlagOnObject) && !player.ObjFlags.Has(object.FlagInHole) &&
 			math.Abs(float64(player.ZVal-4)) < 0.01
@@ -2226,8 +2226,8 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 	sc.add(30, name+" activate descent", func() {
 		legacy.TurnObjectOn_4E75B0(elevator)
 		e2eLog.Printf("ELEVATOR DESCENT ACTIVATED: frame=%d state=%d height=%d flags=%#x",
-			noxServer.Frame(), elevator.UpdateDataElevator().Field_3,
-			elevator.UpdateDataElevator().Field_4, uint32(elevator.ObjFlags))
+			noxServer.Frame(), elevator.UpdateDataElevator().MovementState,
+			elevator.UpdateDataElevator().PlatformHeight, uint32(elevator.ObjFlags))
 	})
 
 	sc.addWhen(0, name+" lower stop", 2400, func() bool {
@@ -2235,7 +2235,7 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 			return false
 		}
 		data := elevator.UpdateDataElevator()
-		return data.Field_3 == 0 && data.Field_4 == 0 && player.PosVec == elevator.PosVec &&
+		return data.MovementState == 0 && data.PlatformHeight == 0 && player.PosVec == elevator.PosVec &&
 			elevator.ObjFlags.Has(object.FlagShort) && !elevator.ObjFlags.Has(object.FlagNoCollide) &&
 			player.ObjFlags.Has(object.FlagOnObject) && !player.ObjFlags.Has(object.FlagInHole) &&
 			math.Abs(float64(player.ZVal-4)) < 0.01

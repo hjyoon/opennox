@@ -57,58 +57,58 @@ func TestElevatorUpdate53B5D0StateCycle(t *testing.T) {
 	hooks := elevatorTestHooks53B5D0(31, 30, links, &events)
 	elevatorUpdate53B5D0(elevator, hooks)
 	update := elevator.UpdateDataElevator()
-	if update.Field_3 != 3 || fmt.Sprint(events) != fmt.Sprint([]string{fmt.Sprintf("audio:%p:true", elevator)}) {
-		t.Fatalf("start-up = state %d events %v", update.Field_3, events)
+	if update.MovementState != 3 || fmt.Sprint(events) != fmt.Sprint([]string{fmt.Sprintf("audio:%p:true", elevator)}) {
+		t.Fatalf("start-up = state %d events %v", update.MovementState, events)
 	}
 
 	events = nil
 	hooks = elevatorTestHooks53B5D0(32, 30, links, &events)
-	update.Field_4 = 18
+	update.PlatformHeight = 18
 	elevatorUpdate53B5D0(elevator, hooks)
-	if update.Field_4 != 20 || elevator.ObjFlags.Has(object.FlagShort) || elevator.ObjFlags.Has(object.FlagNoCollide) {
-		t.Fatalf("rising = height %d flags %#x", update.Field_4, elevator.ObjFlags)
+	if update.PlatformHeight != 20 || elevator.ObjFlags.Has(object.FlagShort) || elevator.ObjFlags.Has(object.FlagNoCollide) {
+		t.Fatalf("rising = height %d flags %#x", update.PlatformHeight, elevator.ObjFlags)
 	}
 	wantSync := []string{fmt.Sprintf("sync:%p", elevator), fmt.Sprintf("sync:%p", shaft)}
 	if fmt.Sprint(events) != fmt.Sprint(wantSync) {
 		t.Fatalf("rising events = %v, want %v", events, wantSync)
 	}
 
-	update.Field_4 = 63
+	update.PlatformHeight = 63
 	elevatorUpdate53B5D0(elevator, hooks)
-	if update.Field_4 != 64 || update.Field_3 != 2 || elevator.StateFrame != 32 {
-		t.Fatalf("upper stop = (%d,%d,%d), want (64,2,32)", update.Field_4, update.Field_3, elevator.StateFrame)
+	if update.PlatformHeight != 64 || update.MovementState != 2 || elevator.StateFrame != 32 {
+		t.Fatalf("upper stop = (%d,%d,%d), want (64,2,32)", update.PlatformHeight, update.MovementState, elevator.StateFrame)
 	}
 
 	events = nil
 	hooks = elevatorTestHooks53B5D0(63, 30, links, &events)
 	elevatorUpdate53B5D0(elevator, hooks)
-	if update.Field_3 != 1 || fmt.Sprint(events) != fmt.Sprint([]string{fmt.Sprintf("audio:%p:false", elevator)}) {
-		t.Fatalf("start-down = state %d events %v", update.Field_3, events)
+	if update.MovementState != 1 || fmt.Sprint(events) != fmt.Sprint([]string{fmt.Sprintf("audio:%p:false", elevator)}) {
+		t.Fatalf("start-down = state %d events %v", update.MovementState, events)
 	}
 
-	update.Field_4 = 2
+	update.PlatformHeight = 2
 	events = nil
 	elevatorUpdate53B5D0(elevator, hooks)
-	if update.Field_4 != 0 || !elevator.ObjFlags.Has(object.FlagShort) || elevator.ObjFlags.Has(object.FlagNoCollide) {
-		t.Fatalf("lowering = height %d flags %#x", update.Field_4, elevator.ObjFlags)
+	if update.PlatformHeight != 0 || !elevator.ObjFlags.Has(object.FlagShort) || elevator.ObjFlags.Has(object.FlagNoCollide) {
+		t.Fatalf("lowering = height %d flags %#x", update.PlatformHeight, elevator.ObjFlags)
 	}
 	elevatorUpdate53B5D0(elevator, hooks)
-	if update.Field_3 != 0 || elevator.StateFrame != 63 {
-		t.Fatalf("lower stop = (%d,%d), want (0,63)", update.Field_3, elevator.StateFrame)
+	if update.MovementState != 0 || elevator.StateFrame != 63 {
+		t.Fatalf("lower stop = (%d,%d), want (0,63)", update.MovementState, elevator.StateFrame)
 	}
 }
 
 func TestElevatorShaftUpdate53B380TracksElevator(t *testing.T) {
 	elevator := elevatorTestObject53B5D0(t, false)
 	shaft := elevatorTestObject53B5D0(t, true)
-	elevator.UpdateDataElevator().Field_3 = 3
+	elevator.UpdateDataElevator().MovementState = 3
 	links := map[*Object]*Object{shaft: elevator}
 	var events []string
 	hooks := elevatorTestHooks53B5D0(1, 30, links, &events)
 	elevatorShaftUpdate53B380(shaft, hooks)
 	want := []string{fmt.Sprintf("collision:%p", shaft), fmt.Sprintf("audio:%p:true", shaft)}
-	if shaft.UpdateDataElevatorShaft().Field_3 != 3 || fmt.Sprint(events) != fmt.Sprint(want) {
-		t.Fatalf("shaft update = state %d events %v, want %v", shaft.UpdateDataElevatorShaft().Field_3, events, want)
+	if shaft.UpdateDataElevatorShaft().PreviousElevatorState != 3 || fmt.Sprint(events) != fmt.Sprint(want) {
+		t.Fatalf("shaft update = state %d events %v, want %v", shaft.UpdateDataElevatorShaft().PreviousElevatorState, events, want)
 	}
 }
 
@@ -123,7 +123,7 @@ func TestElevatorCarriesPlayerRoundTrip(t *testing.T) {
 	shaft.Shape = mapPointInBoxTestShape57B850(40, 40)
 
 	update := elevator.UpdateDataElevator()
-	update.Field_3 = 3
+	update.MovementState = 3
 	links := map[*Object]*Object{elevator: shaft, shaft: elevator}
 	player := &Object{
 		ObjClass: object.ClassPlayer,
@@ -174,23 +174,23 @@ func TestElevatorCarriesPlayerRoundTrip(t *testing.T) {
 		elevatorShaftCollision551C40(shaft, player, shaftCollision)
 	}
 
-	for steps := 0; update.Field_3 == 3 && steps < 64; steps++ {
+	for steps := 0; update.MovementState == 3 && steps < 64; steps++ {
 		step()
 	}
-	if update.Field_4 != 64 || update.Field_3 != 2 {
-		t.Fatalf("upper stop = height/state %d/%d, want 64/2", update.Field_4, update.Field_3)
+	if update.PlatformHeight != 64 || update.MovementState != 2 {
+		t.Fatalf("upper stop = height/state %d/%d, want 64/2", update.PlatformHeight, update.MovementState)
 	}
 	if player.PosVec != shaft.PosVec || player.ZVal != 4 || !player.ObjFlags.Has(object.FlagOnObject) {
 		t.Fatalf("upper passenger = pos %v z %g flags %#x, want %v/4/ON_OBJECT",
 			player.PosVec, player.ZVal, player.ObjFlags, shaft.PosVec)
 	}
 
-	update.Field_3 = 1
-	for steps := 0; update.Field_3 == 1 && steps < 64; steps++ {
+	update.MovementState = 1
+	for steps := 0; update.MovementState == 1 && steps < 64; steps++ {
 		step()
 	}
-	if update.Field_4 != 0 || update.Field_3 != 0 {
-		t.Fatalf("lower stop = height/state %d/%d, want 0/0", update.Field_4, update.Field_3)
+	if update.PlatformHeight != 0 || update.MovementState != 0 {
+		t.Fatalf("lower stop = height/state %d/%d, want 0/0", update.PlatformHeight, update.MovementState)
 	}
 	if player.PosVec != elevator.PosVec || player.ZVal != 4 || !player.ObjFlags.Has(object.FlagOnObject) {
 		t.Fatalf("lower passenger = pos %v z %g flags %#x, want %v/4/ON_OBJECT",

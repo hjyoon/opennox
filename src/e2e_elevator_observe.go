@@ -62,10 +62,10 @@ func e2eReadElevatorBoarding(frame uint32, player, elevator *server.Object) (e2e
 	data := elevator.UpdateDataElevator()
 	out := e2eElevatorBoardingObservation{
 		Frame: frame, Player: e2eReadElevatorActor(player), Elevator: e2eReadElevatorActor(elevator),
-		State: data.Field_3, Height: data.Field_4, ShaftExtent: data.Field_2,
+		State: data.MovementState, Height: data.PlatformHeight, ShaftExtent: data.ShaftExtent,
 		PlayerInBox:       server.MapPointInBox57B850(&elevator.PosVec, &elevator.Shape, &player.PosVec),
 		PlayerNewPosInBox: server.MapPointInBox57B850(&elevator.NewPos, &elevator.Shape, &player.NewPos),
-		HeightDifference:  math.Abs(float64(player.ZVal) - float64(int32(data.Field_4))),
+		HeightDifference:  math.Abs(float64(player.ZVal) - float64(int32(data.PlatformHeight))),
 	}
 	if player.HealthData != nil {
 		out.PlayerHealth, out.PlayerMaximumHealth = player.HealthData.Cur, player.HealthData.Max

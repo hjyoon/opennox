@@ -1,9 +1,9 @@
 package legacy
 
 const (
-	elevatorXferCurrentVersion4F53D0 = uint16(61)
-	elevatorXferField4Version4F53D0  = int16(41)
-	elevatorXferField3Version4F53D0  = int16(61)
+	elevatorXferCurrentVersion4F53D0       = uint16(61)
+	elevatorXferHeightVersion4F53D0        = int16(41)
+	elevatorXferMovementStateVersion4F53D0 = int16(61)
 )
 
 // elevatorXferDeps4F53D0 exposes every observable object/update-data access,
@@ -16,8 +16,8 @@ type elevatorXferDeps4F53D0[O comparable, D any] struct {
 	rwVersion         func(uint16) uint16
 	mapReadWrite      func(O, int32) int32
 	rwShaftExtent     func(D)
-	rwField4          func(D)
-	rwField3          func(D)
+	rwPlatformHeight  func(D)
+	rwMovementState   func(D)
 	readOnly          func() int32
 	transferInventory func(uint16, O, int32) int32
 	storeStateFrame   func(O, uint32)
@@ -44,11 +44,11 @@ func elevatorXfer4F53D0[O comparable, D any](
 	}
 
 	deps.rwShaftExtent(data)
-	if version >= elevatorXferField4Version4F53D0 {
-		deps.rwField4(data)
+	if version >= elevatorXferHeightVersion4F53D0 {
+		deps.rwPlatformHeight(data)
 	}
-	if version >= elevatorXferField3Version4F53D0 {
-		deps.rwField3(data)
+	if version >= elevatorXferMovementStateVersion4F53D0 {
+		deps.rwMovementState(data)
 	}
 
 	inventoryCount := deps.loadStateFrame(object)

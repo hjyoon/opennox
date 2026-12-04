@@ -29,7 +29,7 @@ func elevatorCollision551AE0(elevator, candidate *Object, candidateMoves bool, h
 			return
 		}
 	}
-	height := float64(int32(update.Field_4))
+	height := float64(int32(update.PlatformHeight))
 	difference := experienceSpill32TowardZero(objectForceSub53_52DF80(objectForceMemory32_52DF80(candidate.ZVal), height))
 	if math.Abs(float64(difference)) > 10 {
 		if height > float64(candidate.ZVal) {
@@ -46,7 +46,7 @@ func elevatorCollision551AE0(elevator, candidate *Object, candidateMoves bool, h
 		return
 	}
 	candidate.ObjFlags = candidate.ObjFlags&^object.FlagInHole | object.FlagOnObject
-	hooks.raise(candidate, experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(int32(update.Field_4)), 4)))
+	hooks.raise(candidate, experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(int32(update.PlatformHeight)), 4)))
 	candidate.VerticalSpeed = 0
 }
 

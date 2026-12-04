@@ -1779,7 +1779,7 @@ func (s *Server) AttachPending() {
 			// find elevator shaft and attach them to each other
 			for it2 := s.Objs.Pending; it2 != nil; it2 = it2.Next() {
 				if it2.Class().Has(object.ClassElevatorShaft) {
-					if ud.Field_2 == it2.Extent {
+					if ud.ShaftExtent == it2.Extent {
 						it.SetElevatorLinkFor(it.UpdateData, it2)
 						it2.SetElevatorLinkFor(it2.UpdateData, it)
 						break

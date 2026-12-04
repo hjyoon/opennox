@@ -58,33 +58,33 @@ func interestingXferNative4D0010(
 		case deps.elevatorXfer:
 			dataPtr := obj.UpdateData
 			data := (*server.ElevatorUpdateData)(dataPtr)
-			target := deps.findPendingObject(data.Field_2)
+			target := deps.findPendingObject(data.ShaftExtent)
 			if target == nil {
 				// Original failure order is extent first, pointer second.
-				data.Field_2 = 0
-				data.Field_1 = 0
+				data.ShaftExtent = 0
+				data.ShaftPointerPE32 = 0
 				deps.setElevatorLink(obj, dataPtr, nil)
 				break
 			}
 			targetExtent := target.Extent
-			data.Field_1 = 0
+			data.ShaftPointerPE32 = 0
 			deps.setElevatorLink(obj, dataPtr, target)
-			data.Field_2 = targetExtent
+			data.ShaftExtent = targetExtent
 
 		case deps.elevatorShaftXfer:
 			dataPtr := obj.UpdateData
 			data := (*server.ElevatorShaftUpdateData)(dataPtr)
-			target := deps.findPendingObject(data.Field_2)
+			target := deps.findPendingObject(data.ElevatorExtent)
 			if target == nil {
-				data.Field_2 = 0
-				data.Field_1 = 0
+				data.ElevatorExtent = 0
+				data.ElevatorPointerPE32 = 0
 				deps.setElevatorLink(obj, dataPtr, nil)
 				break
 			}
 			targetExtent := target.Extent
-			data.Field_1 = 0
+			data.ElevatorPointerPE32 = 0
 			deps.setElevatorLink(obj, dataPtr, target)
-			data.Field_2 = targetExtent
+			data.ElevatorExtent = targetExtent
 
 		case deps.transporterXfer:
 			data := (*server.TransporterUpdateData)(obj.UpdateData)

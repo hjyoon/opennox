@@ -41,11 +41,11 @@ func mapRestoreObjects4DBA30(first *server.Object, saveLocationType uint32, h ma
 			case class.Has(object.ClassMonster):
 				h.resolveMonster(obj)
 			case class.Has(object.ClassElevator):
-				if obj.UpdateDataElevator().Field_4 != 0 {
+				if obj.UpdateDataElevator().PlatformHeight != 0 {
 					h.needSync(obj)
 				}
 			case class.Has(object.ClassElevatorShaft):
-				if elevator := h.elevatorLink(obj); elevator != nil && elevator.UpdateDataElevator().Field_4 != 0 {
+				if elevator := h.elevatorLink(obj); elevator != nil && elevator.UpdateDataElevator().PlatformHeight != 0 {
 					h.needSync(obj)
 				}
 			case class.Has(object.ClassDoor):

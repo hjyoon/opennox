@@ -154,13 +154,13 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 					rawUD(p)[k] = 0xa5
 				}
 				p.Field_0 = 0x10203040 + uint32(n)
-				p.Field_1 = 0
-				p.Field_2 = 0x55667700 + uint32(n)
-				p.Field_3 = [4]byte{i.State, i.AlternateState, i.LinkedState, i.AlternateState}[n]
+				p.ShaftPointerPE32 = 0
+				p.ShaftExtent = 0x55667700 + uint32(n)
+				p.MovementState = [4]byte{i.State, i.AlternateState, i.LinkedState, i.AlternateState}[n]
 				if n == 0 && i.Kind == "shaft" {
-					p.Field_3 = i.ShaftState
+					p.MovementState = i.ShaftState
 				}
-				p.Field_4 = uint32([4]int64{i.Height, i.AlternateHeight, i.LinkedHeight, i.AlternateHeight}[n])
+				p.PlatformHeight = uint32([4]int64{i.Height, i.AlternateHeight, i.LinkedHeight, i.AlternateHeight}[n])
 			}
 			owner.UpdateData = unsafe.Pointer(ud[0])
 			objs[3].UpdateData = unsafe.Pointer(ud[2])

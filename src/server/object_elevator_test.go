@@ -23,53 +23,53 @@ func TestElevatorUpdateDataLayoutAndNativeLinkIdentity(t *testing.T) {
 	if got := unsafe.Sizeof(ElevatorUpdateData{}); got != 20 {
 		t.Fatalf("Elevator update-data size = %d, want 20", got)
 	}
-	if got := unsafe.Offsetof(ElevatorUpdateData{}.Field_1); got != 4 {
+	if got := unsafe.Offsetof(ElevatorUpdateData{}.ShaftPointerPE32); got != 4 {
 		t.Fatalf("Elevator Field_1 offset = %d, want 4", got)
 	}
-	if got := unsafe.Offsetof(ElevatorUpdateData{}.Field_2); got != 8 {
+	if got := unsafe.Offsetof(ElevatorUpdateData{}.ShaftExtent); got != 8 {
 		t.Fatalf("Elevator Field_2 offset = %d, want 8", got)
 	}
-	if got := unsafe.Offsetof(ElevatorUpdateData{}.Field_3); got != 12 {
+	if got := unsafe.Offsetof(ElevatorUpdateData{}.MovementState); got != 12 {
 		t.Fatalf("Elevator Field_3 offset = %d, want 12", got)
 	}
-	if got := unsafe.Offsetof(ElevatorUpdateData{}.Field_4); got != 16 {
+	if got := unsafe.Offsetof(ElevatorUpdateData{}.PlatformHeight); got != 16 {
 		t.Fatalf("Elevator Field_4 offset = %d, want 16", got)
 	}
 	if got := unsafe.Sizeof(ElevatorShaftUpdateData{}); got != 16 {
 		t.Fatalf("Elevator shaft update-data size = %d, want 16", got)
 	}
-	if got := unsafe.Offsetof(ElevatorShaftUpdateData{}.Field_1); got != 4 {
+	if got := unsafe.Offsetof(ElevatorShaftUpdateData{}.ElevatorPointerPE32); got != 4 {
 		t.Fatalf("Elevator shaft Field_1 offset = %d, want 4", got)
 	}
-	if got := unsafe.Offsetof(ElevatorShaftUpdateData{}.Field_2); got != 8 {
+	if got := unsafe.Offsetof(ElevatorShaftUpdateData{}.ElevatorExtent); got != 8 {
 		t.Fatalf("Elevator shaft Field_2 offset = %d, want 8", got)
 	}
-	if got := unsafe.Offsetof(ElevatorShaftUpdateData{}.Field_3); got != 12 {
+	if got := unsafe.Offsetof(ElevatorShaftUpdateData{}.PreviousElevatorState); got != 12 {
 		t.Fatalf("Elevator shaft Field_3 offset = %d, want 12", got)
 	}
 
 	s := newElevatorStateServer(t)
 	entryData := &ElevatorUpdateData{
-		Field_0: 0x01020304,
-		Field_1: 0xffffffff,
-		Field_2: 0x11223344,
-		Field_3: 3,
-		Field_4: 0x55667788,
+		Field_0:          0x01020304,
+		ShaftPointerPE32: 0xffffffff,
+		ShaftExtent:      0x11223344,
+		MovementState:    3,
+		PlatformHeight:   0x55667788,
 	}
 	liveData := &ElevatorUpdateData{
-		Field_0: 0x11121314,
-		Field_1: 0xeeeeeeee,
-		Field_2: 0x99aabbcc,
-		Field_3: 1,
-		Field_4: 0xddeeff00,
+		Field_0:          0x11121314,
+		ShaftPointerPE32: 0xeeeeeeee,
+		ShaftExtent:      0x99aabbcc,
+		MovementState:    1,
+		PlatformHeight:   0xddeeff00,
 	}
 	obj := &Object{UpdateData: unsafe.Pointer(entryData), serverHandle: s.handle}
 	target := &Object{serverHandle: s.handle}
 
 	obj.SetElevatorLinkFor(unsafe.Pointer(entryData), target)
-	if entryData.Field_1 != 0 || entryData.Field_0 != 0x01020304 ||
-		entryData.Field_2 != 0x11223344 || entryData.Field_3 != 3 ||
-		entryData.Field_4 != 0x55667788 {
+	if entryData.ShaftPointerPE32 != 0 || entryData.Field_0 != 0x01020304 ||
+		entryData.ShaftExtent != 0x11223344 || entryData.MovementState != 3 ||
+		entryData.PlatformHeight != 0x55667788 {
 		t.Fatalf("entry data changed outside PE32 slot: %+v", *entryData)
 	}
 	if got := obj.ElevatorLinkFor(unsafe.Pointer(entryData)); got != target {
@@ -84,20 +84,20 @@ func TestElevatorUpdateDataLayoutAndNativeLinkIdentity(t *testing.T) {
 		t.Fatalf("cached-data link = %p, want %p", got, target)
 	}
 	obj.SetElevatorLinkFor(unsafe.Pointer(liveData), nil)
-	if liveData.Field_1 != 0 || liveData.Field_2 != 0x99aabbcc {
+	if liveData.ShaftPointerPE32 != 0 || liveData.ShaftExtent != 0x99aabbcc {
 		t.Fatalf("live PE32/extent = %#x/%#x, want 0/0x99aabbcc",
-			liveData.Field_1, liveData.Field_2)
+			liveData.ShaftPointerPE32, liveData.ShaftExtent)
 	}
 	if got := obj.ElevatorLinkFor(unsafe.Pointer(entryData)); got != nil {
 		t.Fatalf("stale-data link = %p, want nil", got)
 	}
 
-	standaloneData := &ElevatorShaftUpdateData{Field_1: 0xabcdef01, Field_2: 7}
+	standaloneData := &ElevatorShaftUpdateData{ElevatorPointerPE32: 0xabcdef01, ElevatorExtent: 7}
 	standalone := &Object{UpdateData: unsafe.Pointer(standaloneData)}
 	standalone.SetElevatorLink(target)
-	if standaloneData.Field_1 != 0 || standaloneData.Field_2 != 7 || standalone.ElevatorLink() != nil {
+	if standaloneData.ElevatorPointerPE32 != 0 || standaloneData.ElevatorExtent != 7 || standalone.ElevatorLink() != nil {
 		t.Fatalf("standalone PE32/extent/link = %#x/%d/%p, want 0/7/nil",
-			standaloneData.Field_1, standaloneData.Field_2, standalone.ElevatorLink())
+			standaloneData.ElevatorPointerPE32, standaloneData.ElevatorExtent, standalone.ElevatorLink())
 	}
 }
 
@@ -105,17 +105,17 @@ func TestAttachPendingElevatorKeepsPE32SlotsBesideReciprocalNativeLinks(t *testi
 	s := newElevatorStateServer(t)
 	const shaftExtent = uint32(0xf1234567)
 	elevatorData := &ElevatorUpdateData{
-		Field_0: 0x01020304,
-		Field_1: 0xffffffff,
-		Field_2: shaftExtent,
-		Field_3: 1,
-		Field_4: 0x55667788,
+		Field_0:          0x01020304,
+		ShaftPointerPE32: 0xffffffff,
+		ShaftExtent:      shaftExtent,
+		MovementState:    1,
+		PlatformHeight:   0x55667788,
 	}
 	shaftData := &ElevatorShaftUpdateData{
-		Field_0: 0x11121314,
-		Field_1: 0xeeeeeeee,
-		Field_2: 0x99aabbcc,
-		Field_3: 3,
+		Field_0:               0x11121314,
+		ElevatorPointerPE32:   0xeeeeeeee,
+		ElevatorExtent:        0x99aabbcc,
+		PreviousElevatorState: 3,
 	}
 	shaft := &Object{
 		ObjClass:     object.ClassElevatorShaft,
@@ -144,21 +144,21 @@ func TestAttachPendingElevatorKeepsPE32SlotsBesideReciprocalNativeLinks(t *testi
 	if got := shaft.ElevatorLink(); got != elevator {
 		t.Fatalf("shaft link = %p, want elevator %p", got, elevator)
 	}
-	if elevatorData.Field_1 != 0 || elevatorData.Field_2 != shaftExtent {
+	if elevatorData.ShaftPointerPE32 != 0 || elevatorData.ShaftExtent != shaftExtent {
 		t.Fatalf("elevator PE32/extent = %#x/%#x, want 0/%#x",
-			elevatorData.Field_1, elevatorData.Field_2, shaftExtent)
+			elevatorData.ShaftPointerPE32, elevatorData.ShaftExtent, shaftExtent)
 	}
-	if shaftData.Field_1 != 0 || shaftData.Field_2 != 0x99aabbcc {
+	if shaftData.ElevatorPointerPE32 != 0 || shaftData.ElevatorExtent != 0x99aabbcc {
 		t.Fatalf("shaft PE32/field2 = %#x/%#x, want 0/0x99aabbcc",
-			shaftData.Field_1, shaftData.Field_2)
+			shaftData.ElevatorPointerPE32, shaftData.ElevatorExtent)
 	}
 }
 
 func TestAttachPendingElevatorDoesNotResolveShaftAsSource(t *testing.T) {
 	s := newElevatorStateServer(t)
 	const elevatorExtent = uint32(0x12345678)
-	shaftData := &ElevatorShaftUpdateData{Field_2: elevatorExtent}
-	elevatorData := &ElevatorUpdateData{Field_2: 0x87654321}
+	shaftData := &ElevatorShaftUpdateData{ElevatorExtent: elevatorExtent}
+	elevatorData := &ElevatorUpdateData{ShaftExtent: 0x87654321}
 	elevator := &Object{
 		ObjClass:     object.ClassElevator,
 		Extent:       elevatorExtent,
@@ -195,8 +195,8 @@ func TestAIPathElevatorLinksStayNativeWidth(t *testing.T) {
 			class: object.ClassElevator,
 			flag:  AIIndexElevator,
 			newData: func() (unsafe.Pointer, func() uint32) {
-				data := &ElevatorUpdateData{Field_1: 0xffffffff, Field_2: 0x76543210}
-				return unsafe.Pointer(data), func() uint32 { return data.Field_1 }
+				data := &ElevatorUpdateData{ShaftPointerPE32: 0xffffffff, ShaftExtent: 0x76543210}
+				return unsafe.Pointer(data), func() uint32 { return data.ShaftPointerPE32 }
 			},
 		},
 		{
@@ -204,8 +204,8 @@ func TestAIPathElevatorLinksStayNativeWidth(t *testing.T) {
 			class: object.ClassElevatorShaft,
 			flag:  AIIndexElevatorShaft,
 			newData: func() (unsafe.Pointer, func() uint32) {
-				data := &ElevatorShaftUpdateData{Field_1: 0xffffffff, Field_2: 0x76543210}
-				return unsafe.Pointer(data), func() uint32 { return data.Field_1 }
+				data := &ElevatorShaftUpdateData{ElevatorPointerPE32: 0xffffffff, ElevatorExtent: 0x76543210}
+				return unsafe.Pointer(data), func() uint32 { return data.ElevatorPointerPE32 }
 			},
 		},
 	}

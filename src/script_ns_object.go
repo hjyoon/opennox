@@ -634,7 +634,7 @@ func (obj nsObj) GetElevatorStatus() int {
 	if !obj.Class().Has(object.ClassElevator) {
 		return -1
 	}
-	return int(obj.UpdateDataElevator().Field_3)
+	return int(obj.UpdateDataElevator().MovementState)
 }
 
 func (obj nsObj) SetSightRange(val float32) {

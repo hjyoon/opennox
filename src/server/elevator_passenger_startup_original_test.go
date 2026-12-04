@@ -182,13 +182,13 @@ func testElevatorPassengerOriginal(t *testing.T, row elevatorPassengerRowOrigina
 			raw[k] = 0xa5
 		}
 		p.Field_0 = 0x10203040 + uint32(n)
-		p.Field_1 = 0
-		p.Field_2 = 0x55667700 + uint32(n)
-		p.Field_3 = [4]byte{i.State, i.AlternateState, i.LinkedState, i.AlternateState}[n]
+		p.ShaftPointerPE32 = 0
+		p.ShaftExtent = 0x55667700 + uint32(n)
+		p.MovementState = [4]byte{i.State, i.AlternateState, i.LinkedState, i.AlternateState}[n]
 		if n == 0 && i.Kind == "shaft" {
-			p.Field_3 = i.ShaftState
+			p.MovementState = i.ShaftState
 		}
-		p.Field_4 = uint32([4]int64{i.Height, i.AlternateHeight, i.LinkedHeight, i.AlternateHeight}[n])
+		p.PlatformHeight = uint32([4]int64{i.Height, i.AlternateHeight, i.LinkedHeight, i.AlternateHeight}[n])
 	}
 	owner.UpdateData = unsafe.Pointer(updates[0])
 	objects[3].UpdateData = unsafe.Pointer(updates[2])
@@ -243,7 +243,7 @@ func testElevatorPassengerOriginal(t *testing.T, row elevatorPassengerRowOrigina
 			v.ObjectUpdates[n] = updateIndex(p.UpdateData)
 		}
 		for n, p := range updates {
-			v.Updates[n] = [5]int64{int64(p.Field_0), int64(objIndex(links[n])), int64(p.Field_2), int64(binary.LittleEndian.Uint32(rawUD(p)[12:])), int64(p.Field_4)}
+			v.Updates[n] = [5]int64{int64(p.Field_0), int64(objIndex(links[n])), int64(p.ShaftExtent), int64(binary.LittleEndian.Uint32(rawUD(p)[12:])), int64(p.PlatformHeight)}
 		}
 		return v
 	}
@@ -289,18 +289,18 @@ func testElevatorPassengerOriginal(t *testing.T, row elevatorPassengerRowOrigina
 		case "owner-update":
 			owner.UpdateData = unsafe.Pointer(updates[1])
 		case "owner-height":
-			updates[0].Field_4 = 16777219
+			updates[0].PlatformHeight = 16777219
 		case "linked-height":
-			updates[2].Field_4 = 16777219
+			updates[2].PlatformHeight = 16777219
 		case "owner-link":
 			links[0] = objects[4]
 			if nativeLinks {
 				owner.SetElevatorLinkFor(unsafe.Pointer(updates[0]), links[0])
 			}
 		case "linked-state":
-			updates[2].Field_3 = 5
+			updates[2].MovementState = 5
 		case "owner-state":
-			updates[0].Field_3 = 6
+			updates[0].MovementState = 6
 		case "linked-update":
 			objects[3].UpdateData = unsafe.Pointer(updates[3])
 		case "candidate-class":

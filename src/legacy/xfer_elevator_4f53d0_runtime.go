@@ -49,13 +49,13 @@ func elevatorXferNative4F53D0(
 				return objectMapReadWriteNative4F4530(cf, object, mapVersion)
 			},
 			rwShaftExtent: func(data *server.ElevatorUpdateData) {
-				elevatorXferReadWriteNative4F53D0(cf, unsafe.Pointer(&data.Field_2), 4)
+				elevatorXferReadWriteNative4F53D0(cf, unsafe.Pointer(&data.ShaftExtent), 4)
 			},
-			rwField4: func(data *server.ElevatorUpdateData) {
-				elevatorXferReadWriteNative4F53D0(cf, unsafe.Pointer(&data.Field_4), 4)
+			rwPlatformHeight: func(data *server.ElevatorUpdateData) {
+				elevatorXferReadWriteNative4F53D0(cf, unsafe.Pointer(&data.PlatformHeight), 4)
 			},
-			rwField3: func(data *server.ElevatorUpdateData) {
-				elevatorXferReadWriteNative4F53D0(cf, unsafe.Pointer(&data.Field_3), 1)
+			rwMovementState: func(data *server.ElevatorUpdateData) {
+				elevatorXferReadWriteNative4F53D0(cf, unsafe.Pointer(&data.MovementState), 1)
 			},
 			readOnly: func() int32 {
 				if cf.ReadOnly() {

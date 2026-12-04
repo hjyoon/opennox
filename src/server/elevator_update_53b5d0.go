@@ -82,7 +82,7 @@ func elevatorPassengerUp53B750(candidate, elevator *Object, hooks elevatorUpdate
 	if shaft == nil {
 		return
 	}
-	difference := experienceSpill32TowardZero(objectForceSub53_52DF80(objectForceMemory32_52DF80(candidate.ZVal), float64(int32(data.Field_4))))
+	difference := experienceSpill32TowardZero(objectForceSub53_52DF80(objectForceMemory32_52DF80(candidate.ZVal), float64(int32(data.PlatformHeight))))
 	if math.Abs(float64(difference)) >= 10 {
 		return
 	}
@@ -102,8 +102,16 @@ func elevatorPassengerUp53B750(candidate, elevator *Object, hooks elevatorUpdate
 	}
 	// Destination and height are live loads through the callback's cached data.
 	hooks.move(candidate, hooks.link(elevator, unsafe.Pointer(data)).PosVec)
-	hooks.raise(candidate, experienceSpill32TowardZero(float64(int32(data.Field_4-64))))
+	hooks.raise(candidate, experienceSpill32TowardZero(float64(int32(data.PlatformHeight-64))))
 }
+
+// GAME.EXE 0053B5EA dispatches through these four movement states.
+const (
+	elevatorAtBottom   = 0
+	elevatorMovingDown = 1
+	elevatorAtTop      = 2
+	elevatorMovingUp   = 3
+)
 
 // elevatorUpdate53B5D0 restores GAME.EXE 0053B5D0 with the original unsigned
 // timers, signed height comparisons, synchronization order, and passenger
@@ -113,46 +121,46 @@ func elevatorUpdate53B5D0(unit *Object, hooks elevatorUpdateHooks53B5D0) {
 		return
 	}
 	update := unit.UpdateDataElevator()
-	switch update.Field_3 {
-	case 0:
+	switch update.MovementState {
+	case elevatorAtBottom:
 		if unit.ObjFlags.Has(object.FlagEnabled) && hooks.frame()-unit.StateFrame > hooks.tickRate() {
-			update.Field_3 = 3
+			update.MovementState = elevatorMovingUp
 			hooks.audio(unit, true)
 		}
-	case 1:
-		if int32(update.Field_4) > 0 {
-			update.Field_4 -= 2
+	case elevatorMovingDown:
+		if int32(update.PlatformHeight) > 0 {
+			update.PlatformHeight -= 2
 		} else {
-			update.Field_3 = 0
+			update.MovementState = elevatorAtBottom
 			unit.StateFrame = hooks.frame()
 		}
 		hooks.needSync(unit)
 		if shaft := hooks.link(unit, unsafe.Pointer(update)); shaft != nil {
 			hooks.needSync(shaft)
 		}
-		if int32(update.Field_4) <= 20 {
+		if int32(update.PlatformHeight) <= 20 {
 			unit.ObjFlags |= object.FlagShort
 		}
-	case 2:
+	case elevatorAtTop:
 		if unit.ObjFlags.Has(object.FlagEnabled) && hooks.frame()-unit.StateFrame > hooks.tickRate() {
-			update.Field_3 = 1
+			update.MovementState = elevatorMovingDown
 			hooks.audio(unit, false)
 		}
-	case 3:
-		update.Field_4 += 2
+	case elevatorMovingUp:
+		update.PlatformHeight += 2
 		hooks.needSync(unit)
 		if shaft := hooks.link(unit, unsafe.Pointer(update)); shaft != nil {
 			hooks.needSync(shaft)
 		}
-		if int32(update.Field_4) >= 20 {
+		if int32(update.PlatformHeight) >= 20 {
 			unit.ObjFlags &^= object.FlagShort
 		}
-		if int32(update.Field_4) >= 32 {
+		if int32(update.PlatformHeight) >= 32 {
 			elevatorCarryUp53B750(unit, hooks)
 		}
-		if int32(update.Field_4) >= 64 {
-			update.Field_4 = 64
-			update.Field_3 = 2
+		if int32(update.PlatformHeight) >= 64 {
+			update.PlatformHeight = 64
+			update.MovementState = elevatorAtTop
 			unit.StateFrame = hooks.frame()
 		}
 	}
@@ -172,13 +180,13 @@ func elevatorPassengerDown53B410(candidate, shaft *Object, hooks elevatorUpdateH
 	data := shaft.UpdateData
 	elevator := hooks.link(shaft, data)
 	update := elevator.UpdateDataElevator()
-	level := objectForceSub53_52DF80(objectForceAdd53_52DF80(float64(candidate.ZVal), 64), float64(int32(update.Field_4)))
+	level := objectForceSub53_52DF80(objectForceAdd53_52DF80(float64(candidate.ZVal), 64), float64(int32(update.PlatformHeight)))
 	difference := experienceSpill32TowardZero(level)
 	if math.Abs(float64(difference)) >= 10 {
 		return
 	}
 	hooks.move(candidate, hooks.link(shaft, data).PosVec)
-	hooks.raise(candidate, experienceSpill32TowardZero(float64(int32(update.Field_4))))
+	hooks.raise(candidate, experienceSpill32TowardZero(float64(int32(update.PlatformHeight))))
 }
 
 // elevatorShaftUpdate53B380 restores GAME.EXE 0053B380 and its passenger
@@ -194,19 +202,19 @@ func elevatorShaftUpdate53B380(unit *Object, hooks elevatorUpdateHooks53B5D0) ui
 	hooks.queueCollision(unit)
 	elevator := hooks.link(unit, unsafe.Pointer(update))
 	elevatorUpdate := elevator.UpdateDataElevator()
-	state := elevatorUpdate.Field_3
-	if state == 1 {
-		if int32(elevatorUpdate.Field_4) <= 32 {
+	state := elevatorUpdate.MovementState
+	if state == elevatorMovingDown {
+		if int32(elevatorUpdate.PlatformHeight) <= 32 {
 			elevatorShaftCarryDown53B410(unit, hooks)
 		}
-		if update.Field_3 != elevatorUpdate.Field_3 {
+		if update.PreviousElevatorState != elevatorUpdate.MovementState {
 			hooks.audio(unit, false)
 		}
-	} else if state == 3 && update.Field_3 != state {
+	} else if state == elevatorMovingUp && update.PreviousElevatorState != state {
 		hooks.audio(unit, true)
 	}
-	update.Field_3 = elevatorUpdate.Field_3
-	return update.Field_3
+	update.PreviousElevatorState = elevatorUpdate.MovementState
+	return update.PreviousElevatorState
 }
 
 // ElevatorUpdateRuntime53B5D0 contains the two services still owned by the

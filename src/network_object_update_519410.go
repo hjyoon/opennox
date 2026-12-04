@@ -414,14 +414,14 @@ func netSpriteUpdateStateNative518AE0(obj *server.Object, hooks netSpriteUpdateH
 		}
 		return netSpriteUpdateState518AE0{
 			opcode: netmsg.MSG_DRAW_FRAME,
-			value:  byte(obj.UpdateDataElevator().Field_4) >> 2,
+			value:  byte(obj.UpdateDataElevator().PlatformHeight) >> 2,
 		}, true
 	}
 	if class.Has(object.ClassElevatorShaft) {
 		var value byte
 		if hooks.elevatorLink != nil {
 			if elevator := hooks.elevatorLink(obj); elevator != nil && elevator.UpdateData != nil {
-				value = byte(elevator.UpdateDataElevator().Field_4) >> 2
+				value = byte(elevator.UpdateDataElevator().PlatformHeight) >> 2
 			}
 		}
 		return netSpriteUpdateState518AE0{

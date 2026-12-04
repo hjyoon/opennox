@@ -192,12 +192,12 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 		for index := range rawU(p) {
 			rawU(p)[index] = 0xa5
 		}
-		p.Field_1 = 0
+		p.ShaftPointerPE32 = 0
 	}
-	u.Field_4 = uint32(i.Height)
-	alt.Field_4 = uint32(i.AlternateHeight)
-	cu.Field_4 = uint32(i.LinkedHeight)
-	du.Field_4 = uint32(i.AlternateLinkedHeight)
+	u.PlatformHeight = uint32(i.Height)
+	alt.PlatformHeight = uint32(i.AlternateHeight)
+	cu.PlatformHeight = uint32(i.LinkedHeight)
+	du.PlatformHeight = uint32(i.AlternateLinkedHeight)
 	a.UpdateData, c.UpdateData, d.UpdateData = unsafe.Pointer(u), unsafe.Pointer(cu), unsafe.Pointer(du)
 	oldLink, alternateLink := c, d
 	if !i.Linked {
@@ -284,12 +284,12 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 	wantC, wantD := bytes.Clone(rawObj(c)), bytes.Clone(rawObj(d))
 	wantU, wantAlt := bytes.Clone(rawU(u)), bytes.Clone(rawU(alt))
 	wantCU, wantDU := bytes.Clone(rawU(cu)), bytes.Clone(rawU(du))
-	binary.LittleEndian.PutUint32(wantU[unsafe.Offsetof(u.Field_4):], row.OldHeight)
-	binary.LittleEndian.PutUint32(wantAlt[unsafe.Offsetof(alt.Field_4):], row.AlternateHeight)
+	binary.LittleEndian.PutUint32(wantU[unsafe.Offsetof(u.PlatformHeight):], row.OldHeight)
+	binary.LittleEndian.PutUint32(wantAlt[unsafe.Offsetof(alt.PlatformHeight):], row.AlternateHeight)
 	events := make([]elevatorEventOriginal, 0)
 	observe := func(e elevatorEventOriginal) {
 		e.First, e.Candidate = state(a), state(b)
-		e.OldHeight, e.AlternateHeight = u.Field_4, alt.Field_4
+		e.OldHeight, e.AlternateHeight = u.PlatformHeight, alt.PlatformHeight
 		e.OldLink, e.AlternateLink = label(oldLink), label(alternateLink)
 		events = append(events, e)
 	}
@@ -303,7 +303,7 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 				case i.Mutation == 1 && name == "SmallFist":
 					a.UpdateData = unsafe.Pointer(alt)
 				case i.Mutation == 2 && name == "SmallFist":
-					u.Field_4 = 40
+					u.PlatformHeight = 40
 				case i.Mutation == 3 && name == "MediumFist":
 					b.TypeInd = uint16(i.LookupIDs[0])
 				case i.Mutation == 4 && name == "SmallFist":

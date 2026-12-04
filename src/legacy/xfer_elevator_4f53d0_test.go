@@ -104,12 +104,12 @@ func (w *elevatorXferTestWorld4F53D0) deps() elevatorXferDeps4F53D0[
 			_ = data.shaftExtent
 			w.event("rw-shaft-extent")
 		},
-		rwField4: func(data *elevatorXferTestData4F53D0) {
+		rwPlatformHeight: func(data *elevatorXferTestData4F53D0) {
 			w.field4Transfers = append(w.field4Transfers, data)
 			_ = data.field4
 			w.event("rw-field4")
 		},
-		rwField3: func(data *elevatorXferTestData4F53D0) {
+		rwMovementState: func(data *elevatorXferTestData4F53D0) {
 			w.field3Transfers = append(w.field3Transfers, data)
 			_ = data.field3
 			w.event("rw-field3")

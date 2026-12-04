@@ -2,36 +2,38 @@ package server
 
 import "unsafe"
 
+// ElevatorUpdateData is the 20-byte PE32 record read by GAME.EXE 0053B5D0.
 type ElevatorUpdateData struct {
-	Field_0 uint32  // 0, 0
-	Field_1 uint32  // 1, 4
-	Field_2 uint32  // 2, 8
-	Field_3 byte    // 3, 12
-	_       [3]byte // 3, 13
-	Field_4 uint32  // 4, 16
+	Field_0          uint32  // 0, 0
+	ShaftPointerPE32 uint32  // PE32 +0x04. GAME.EXE 0053B650 reads the linked shaft pointer.
+	ShaftExtent      uint32  // PE32 +0x08. GAME.EXE 004F5425 transfers the linked shaft extent.
+	MovementState    byte    // PE32 +0x0C. GAME.EXE 0053B5DE dispatches on the platform's state.
+	_                [3]byte // 3, 13
+	PlatformHeight   uint32  // PE32 +0x10. GAME.EXE 0053B6C3 increases the height during ascent.
 }
 
+// ElevatorShaftUpdateData is the 16-byte PE32 record read by GAME.EXE 0053B380.
 type ElevatorShaftUpdateData struct {
-	Field_0 uint32  // 0, 0
-	Field_1 uint32  // 1, 4; legacy pointer slot, runtime link lives in ObjectExt
-	Field_2 uint32  // 2, 8
-	Field_3 byte    // 3, 12
-	_       [3]byte // 3, 13
+	Field_0               uint32  // 0, 0
+	ElevatorPointerPE32   uint32  // PE32 +0x04. GAME.EXE 0053B38C reads the linked elevator pointer.
+	ElevatorExtent        uint32  // PE32 +0x08. GAME.EXE 004F54F5 transfers the linked elevator extent.
+	PreviousElevatorState byte    // PE32 +0x0C. GAME.EXE 0053B408 caches the state for the next sound check.
+	_                     [3]byte // 3, 13
 }
 
 var (
 	_ = [1]struct{}{}[20-unsafe.Sizeof(ElevatorUpdateData{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(ElevatorUpdateData{}.Field_0)]
-	_ = [1]struct{}{}[4-unsafe.Offsetof(ElevatorUpdateData{}.Field_1)]
-	_ = [1]struct{}{}[8-unsafe.Offsetof(ElevatorUpdateData{}.Field_2)]
-	_ = [1]struct{}{}[12-unsafe.Offsetof(ElevatorUpdateData{}.Field_3)]
-	_ = [1]struct{}{}[16-unsafe.Offsetof(ElevatorUpdateData{}.Field_4)]
+	_ = [1]struct{}{}[4-unsafe.Offsetof(ElevatorUpdateData{}.ShaftPointerPE32)]
+	_ = [1]struct{}{}[8-unsafe.Offsetof(ElevatorUpdateData{}.ShaftExtent)]
+	_ = [1]struct{}{}[12-unsafe.Offsetof(ElevatorUpdateData{}.MovementState)]
+	_ = [1]struct{}{}[16-unsafe.Offsetof(ElevatorUpdateData{}.PlatformHeight)]
 
 	_ = [1]struct{}{}[16-unsafe.Sizeof(ElevatorShaftUpdateData{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(ElevatorShaftUpdateData{}.Field_0)]
-	_ = [1]struct{}{}[4-unsafe.Offsetof(ElevatorShaftUpdateData{}.Field_1)]
-	_ = [1]struct{}{}[8-unsafe.Offsetof(ElevatorShaftUpdateData{}.Field_2)]
-	_ = [1]struct{}{}[12-unsafe.Offsetof(ElevatorShaftUpdateData{}.Field_3)]
+	_ = [1]struct{}{}[4-unsafe.Offsetof(ElevatorShaftUpdateData{}.ElevatorPointerPE32)]
+	_ = [1]struct{}{}[8-unsafe.Offsetof(ElevatorShaftUpdateData{}.ElevatorExtent)]
+	_ = [1]struct{}{}[12-unsafe.Offsetof(ElevatorShaftUpdateData{}.PreviousElevatorState)]
 )
 
 func (obj *Object) UpdateDataElevator() *ElevatorUpdateData {
@@ -60,7 +62,7 @@ func (obj *Object) ElevatorLinkFor(data unsafe.Pointer) *Object {
 // pointer and keeps the original PE32 pointer slot zero on every architecture.
 func (obj *Object) SetElevatorLinkFor(data unsafe.Pointer, link *Object) {
 	if data != nil {
-		*(*uint32)(unsafe.Add(data, unsafe.Offsetof(ElevatorUpdateData{}.Field_1))) = 0
+		*(*uint32)(unsafe.Add(data, unsafe.Offsetof(ElevatorUpdateData{}.ShaftPointerPE32))) = 0
 	}
 	if obj == nil || obj.serverHandle == 0 {
 		return

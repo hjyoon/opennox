@@ -10,7 +10,7 @@ import (
 )
 
 func TestElevatorCollision551AE0PlacesPlayerOnPlatform(t *testing.T) {
-	update := &ElevatorUpdateData{Field_4: 24}
+	update := &ElevatorUpdateData{PlatformHeight: 24}
 	elevator := &Object{
 		NewPos:     types.Ptf(100, 100),
 		UpdateData: unsafe.Pointer(update),
@@ -45,7 +45,7 @@ func TestElevatorCollision551AE0PlacesPlayerOnPlatform(t *testing.T) {
 }
 
 func TestElevatorCarryUp53B750MovesPlayerToShaft(t *testing.T) {
-	update := &ElevatorUpdateData{Field_4: 40}
+	update := &ElevatorUpdateData{PlatformHeight: 40}
 	elevator := &Object{
 		PosVec:     types.Ptf(20, 30),
 		UpdateData: unsafe.Pointer(update),

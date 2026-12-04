@@ -17,7 +17,7 @@ func TestMapRestoreObjects4DBA30NativeBranchesAndCachedSuccessors(t *testing.T) 
 	marker := &server.Object{TypeInd: 9, ScriptIDVal: 77, PosVec: types.Ptf(12, 34)}
 	monsterData := new(server.MonsterUpdateData)
 	monster := &server.Object{ScriptIDVal: 2, ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(monsterData)}
-	elevatorData := &server.ElevatorUpdateData{Field_4: 1}
+	elevatorData := &server.ElevatorUpdateData{PlatformHeight: 1}
 	elevator := &server.Object{ScriptIDVal: 3, ObjClass: object.ClassElevator, UpdateData: unsafe.Pointer(elevatorData)}
 	shaft := &server.Object{ScriptIDVal: 4, ObjClass: object.ClassElevatorShaft}
 	doorData := &server.DoorUpdateData{TargetDirection: 3, CurrentDirection: 2}
@@ -69,7 +69,7 @@ func TestMapRestoreObjects4DBA30NativeBranchesAndCachedSuccessors(t *testing.T) 
 }
 
 func TestMapRestoreObjects4DBA30PreservesClassPriority(t *testing.T) {
-	update := &server.ElevatorUpdateData{Field_4: 0}
+	update := &server.ElevatorUpdateData{PlatformHeight: 0}
 	hybrid := &server.Object{ObjClass: object.ClassElevator | object.ClassDoor, UpdateData: unsafe.Pointer(update)}
 	called := false
 	mapRestoreObjects4DBA30(hybrid, 99, mapRestoreObjectsHooks4DBA30{

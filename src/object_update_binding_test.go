@@ -67,8 +67,8 @@ func TestNewServerBindsNativeWidthWorldUpdatesToGo(t *testing.T) {
 					UpdateData: unsafe.Pointer(data),
 				}
 				return obj, func(t *testing.T) {
-					if data.Field_3 != 3 {
-						t.Fatalf("elevator state = %d, want 3", data.Field_3)
+					if data.MovementState != 3 {
+						t.Fatalf("elevator state = %d, want 3", data.MovementState)
 					}
 				}
 			},
@@ -77,15 +77,15 @@ func TestNewServerBindsNativeWidthWorldUpdatesToGo(t *testing.T) {
 			name: "ElevatorShaftUpdate",
 			size: unsafe.Sizeof(server.ElevatorShaftUpdateData{}),
 			make: func(callback unsafe.Pointer) (*server.Object, func(*testing.T)) {
-				data := &server.ElevatorShaftUpdateData{Field_3: 7}
+				data := &server.ElevatorShaftUpdateData{PreviousElevatorState: 7}
 				obj := &server.Object{
 					ObjClass:   object.ClassElevatorShaft,
 					Update:     callback,
 					UpdateData: unsafe.Pointer(data),
 				}
 				return obj, func(t *testing.T) {
-					if data.Field_3 != 7 {
-						t.Fatalf("unlinked shaft state = %d, want 7", data.Field_3)
+					if data.PreviousElevatorState != 7 {
+						t.Fatalf("unlinked shaft state = %d, want 7", data.PreviousElevatorState)
 					}
 				}
 			},

@@ -53,8 +53,8 @@ func interestingXferTestDeps4D0010(
 
 func TestInterestingXfer4D0010RenumbersThenResolvesIndependentNativeLinks(t *testing.T) {
 	markers := &interestingXferTestMarkers4D0010{}
-	elevatorData := &server.ElevatorUpdateData{Field_1: 0xffffffff, Field_2: 20}
-	shaftData := &server.ElevatorShaftUpdateData{Field_1: 0xeeeeeeee, Field_2: 10}
+	elevatorData := &server.ElevatorUpdateData{ShaftPointerPE32: 0xffffffff, ShaftExtent: 20}
+	shaftData := &server.ElevatorShaftUpdateData{ElevatorPointerPE32: 0xeeeeeeee, ElevatorExtent: 10}
 	transporterData := &server.TransporterUpdateData{TargetPE32: 0xdddddddd, TargetExtent: 40}
 	plain := &server.Object{Extent: 40}
 	transporter := &server.Object{
@@ -118,13 +118,13 @@ func TestInterestingXfer4D0010RenumbersThenResolvesIndependentNativeLinks(t *tes
 	if got := transporterLinks[transporter]; got != plain {
 		t.Fatalf("transporter target = %p, want arbitrary-class target %p", got, plain)
 	}
-	if elevatorData.Field_1 != 0 || elevatorData.Field_2 != shaft.Extent {
+	if elevatorData.ShaftPointerPE32 != 0 || elevatorData.ShaftExtent != shaft.Extent {
 		t.Fatalf("elevator PE32/extent = %#x/%d, want 0/%d",
-			elevatorData.Field_1, elevatorData.Field_2, shaft.Extent)
+			elevatorData.ShaftPointerPE32, elevatorData.ShaftExtent, shaft.Extent)
 	}
-	if shaftData.Field_1 != 0 || shaftData.Field_2 != elevator.Extent {
+	if shaftData.ElevatorPointerPE32 != 0 || shaftData.ElevatorExtent != elevator.Extent {
 		t.Fatalf("shaft PE32/extent = %#x/%d, want 0/%d",
-			shaftData.Field_1, shaftData.Field_2, elevator.Extent)
+			shaftData.ElevatorPointerPE32, shaftData.ElevatorExtent, elevator.Extent)
 	}
 	if transporterData.TargetPE32 != 0 || transporterData.TargetExtent != plain.Extent {
 		t.Fatalf("transporter PE32/extent = %#x/%d, want 0/%d",
@@ -134,8 +134,8 @@ func TestInterestingXfer4D0010RenumbersThenResolvesIndependentNativeLinks(t *tes
 
 func TestInterestingXfer4D0010UsesEntryDataAndOriginalStoreOrder(t *testing.T) {
 	markers := &interestingXferTestMarkers4D0010{}
-	entryData := &server.ElevatorUpdateData{Field_1: 0xffffffff, Field_2: 22}
-	replacementData := &server.ElevatorUpdateData{Field_1: 0xeeeeeeee, Field_2: 0x55667788}
+	entryData := &server.ElevatorUpdateData{ShaftPointerPE32: 0xffffffff, ShaftExtent: 22}
+	replacementData := &server.ElevatorUpdateData{ShaftPointerPE32: 0xeeeeeeee, ShaftExtent: 0x55667788}
 	target := &server.Object{Extent: 22}
 	source := &server.Object{Extent: 11, UpdateData: unsafe.Pointer(entryData), ObjNext: target}
 	xfers := map[*server.Object]unsafe.Pointer{
@@ -156,9 +156,9 @@ func TestInterestingXfer4D0010UsesEntryDataAndOriginalStoreOrder(t *testing.T) {
 			t.Fatalf("callback object/target = %p/%p, want %p/%p", obj, gotTarget, source, target)
 		}
 		callbackData = data
-		if entryData.Field_1 != 0 || entryData.Field_2 != 22 {
+		if entryData.ShaftPointerPE32 != 0 || entryData.ShaftExtent != 22 {
 			t.Fatalf("callback observed PE32/extent = %#x/%d, want pointer-store state 0/22",
-				entryData.Field_1, entryData.Field_2)
+				entryData.ShaftPointerPE32, entryData.ShaftExtent)
 		}
 	}
 
@@ -168,11 +168,11 @@ func TestInterestingXfer4D0010UsesEntryDataAndOriginalStoreOrder(t *testing.T) {
 	if callbackData != unsafe.Pointer(entryData) {
 		t.Fatalf("callback data = %p, want entry data %p", callbackData, entryData)
 	}
-	if entryData.Field_1 != 0 || entryData.Field_2 != target.Extent {
+	if entryData.ShaftPointerPE32 != 0 || entryData.ShaftExtent != target.Extent {
 		t.Fatalf("entry PE32/extent = %#x/%d, want 0/%d",
-			entryData.Field_1, entryData.Field_2, target.Extent)
+			entryData.ShaftPointerPE32, entryData.ShaftExtent, target.Extent)
 	}
-	if replacementData.Field_1 != 0xeeeeeeee || replacementData.Field_2 != 0x55667788 {
+	if replacementData.ShaftPointerPE32 != 0xeeeeeeee || replacementData.ShaftExtent != 0x55667788 {
 		t.Fatalf("replacement data changed: %+v", *replacementData)
 	}
 }

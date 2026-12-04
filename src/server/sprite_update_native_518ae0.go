@@ -41,12 +41,12 @@ func SpriteUpdateNative518AE0(recipient *Object, player int32, unit *Object, run
 		packet[3] = *(*byte)(unit.UpdateData) & 1
 	case class&0x4000 != 0:
 		packet[0] = 0x39
-		packet[3] = *(*byte)(unsafe.Pointer(&unit.UpdateDataElevator().Field_4)) >> 2
+		packet[3] = *(*byte)(unsafe.Pointer(&unit.UpdateDataElevator().PlatformHeight)) >> 2
 	case class&0x8000 != 0:
 		packet[0] = 0x39
 		if data := unit.UpdateData; data != nil {
 			if linked := runtime.ElevatorLink(unit, data); linked != nil {
-				packet[3] = *(*byte)(unsafe.Pointer(&linked.UpdateDataElevator().Field_4)) >> 2
+				packet[3] = *(*byte)(unsafe.Pointer(&linked.UpdateDataElevator().PlatformHeight)) >> 2
 			}
 		}
 	case class&0x80 != 0:

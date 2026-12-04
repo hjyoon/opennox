@@ -9,20 +9,20 @@ import (
 )
 
 var (
-	Sub_43EA20 func(a1 unsafe.Pointer) int
-	Sub_43E9F0 func()
-	Sub_43E940 func(a1 unsafe.Pointer) int
-	Sub_43EFD0 func(a1 unsafe.Pointer) int
-	Sub_43EC10 func() int
-	Sub_43F130 func() ail.Driver
-	Sub_43ED00 func(a1p unsafe.Pointer) int
-	Sub_43D6A0 func()
-	Sub_44D640 func()
-	Sub_44D7E0 func(a1 int) int
-	Sub_44D660 func(a1 string) bool
-	Sub_43F060 func(a1p unsafe.Pointer) int
-	Sub_43EC30 func(a1 unsafe.Pointer) int
-	Sub_43ECB0 func(a1 unsafe.Pointer) int
+	Sub_43EA20                func(a1 unsafe.Pointer) int
+	Sub_43E9F0                func()
+	Sub_43E940                func(a1 unsafe.Pointer) int
+	Sub_43EFD0                func(a1 unsafe.Pointer) int
+	Sub_43EC10                func() int
+	DigitalAudioDriver_43F130 func() ail.Driver
+	Sub_43ED00                func(a1p unsafe.Pointer) int
+	Sub_43D6A0                func()
+	Sub_44D640                func()
+	Sub_44D7E0                func(a1 int) int
+	Sub_44D660                func(a1 string) bool
+	Sub_43F060                func(a1p unsafe.Pointer) int
+	Sub_43EC30                func(a1 unsafe.Pointer) int
+	Sub_43ECB0                func(a1 unsafe.Pointer) int
 )
 
 const audioSampleNativeSize = 32 + 8*(unsafe.Sizeof(uintptr(0))-4)
@@ -158,10 +158,10 @@ func Sub_486640(a1 unsafe.Pointer, a2 int) int {
 }
 
 var audioPointers, _ = alloc.New(struct {
-	audioGlobal            unsafe.Pointer
-	dialogTimer            unsafe.Pointer
-	ordinaryMusicTimer     unsafe.Pointer
-	playbackContext_6991F4 unsafe.Pointer
+	audioGlobal               unsafe.Pointer
+	dialogTimer               unsafe.Pointer
+	masterVolumeTimers_59ACE8 unsafe.Pointer
+	playbackContext_6991F4    unsafe.Pointer
 }{})
 
 func Get_dword_587000_122852() unsafe.Pointer {
@@ -192,8 +192,8 @@ func SetPlaybackAudioContext_6991F4(context unsafe.Pointer) {
 	audioPointers.playbackContext_6991F4 = context
 }
 
-func Set_dword_587000_81128(v unsafe.Pointer) {
-	audioPointers.ordinaryMusicTimer = v
+func SetMasterVolumeTimers_59ACE8(v unsafe.Pointer) {
+	audioPointers.masterVolumeTimers_59ACE8 = v
 }
 
 func RegisterAudioDevice_486FA0(class unsafe.Pointer) {

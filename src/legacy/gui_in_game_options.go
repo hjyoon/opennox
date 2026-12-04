@@ -114,7 +114,7 @@ func Nox_game_initOptionsInGame_4ADAD0() int {
 	}{
 		{&clientAudioStorage.effects_timer, Sub_453070},
 		{&audioPointers.dialogTimer, Sub_44D990},
-		{&clientAudioStorage.music_timer, Sub_43DC30},
+		{&clientAudioStorage.musicVolumeTimers_59DBEC, MusicEnabled_43DC30},
 	}
 	for i, slider := range sliders {
 		if !game3IngameOptionsSlider(root.ChildByID(uint(351+i)), *slider.timer, normal, lit) {
@@ -199,11 +199,11 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 				enableDialogVolume()
 			}
 		case 363:
-			if Sub_43DC30() == 1 {
-				Sub_43DC00()
+			if MusicEnabled_43DC30() == 1 {
+				DisableMusic_43DC00()
 			} else {
 				enableMusicVolume()
-				music := clientAudioStorage.music_timer
+				music := clientAudioStorage.musicVolumeTimers_59DBEC
 				(*timer.Timer)(music).SetRaw(*(*uint32)(unsafe.Add(music, 4)) >> 16)
 			}
 		case 371:
@@ -246,12 +246,12 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 				game3IngameOptionsToggle(inGameOptionsWindows.audioChecks[1])
 			}
 		case 353:
-			(*timer.Timer)(clientAudioStorage.music_timer).SetRaw(uint32(value))
+			(*timer.Timer)(clientAudioStorage.musicVolumeTimers_59DBEC).SetRaw(uint32(value))
 			if arg != 0 {
-				if Sub_43DC30() == 0 {
+				if MusicEnabled_43DC30() == 0 {
 					game3IngameOptionsToggle(inGameOptionsWindows.audioChecks[2])
 				}
-			} else if Sub_43DC30() == 1 {
+			} else if MusicEnabled_43DC30() == 1 {
 				game3IngameOptionsToggle(inGameOptionsWindows.audioChecks[2])
 			}
 		case 316:

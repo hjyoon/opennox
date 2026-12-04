@@ -20,13 +20,13 @@ func NewDialog(
 	timers3 *timer.TimerGroup, timers4 *timer.TimerGroup,
 	fallbackDir func() string,
 
-	sub_43F130 func() ail.Driver, // get audio device
-	sub_43DBD0 func(), // looks like music? pair with 43DBE0
-	sub_43DBE0 func(), // looks like music? pair with 43DBD0
-	sub_43DC40 func() bool, // unknown
+	getDigitalAudioDriver func() ail.Driver, // get audio device
+	pushMusicPause func(),
+	popMusicPause func(),
+	musicStreamActive func() bool,
 
 	set_dword_5d4594_831080 func(uint32),
-	get_dword_587000_93160 func() uint32,
+	musicUsingCDInstallPath func() uint32,
 ) *Dialog {
 	return &Dialog{
 		dir:            dir,
@@ -44,13 +44,13 @@ func NewDialog(
 		fallbackDir:    fallbackDir,
 		dword830860:    dword830860,
 
-		newDriver:  sub_43F130,
-		sub_43DBD0: sub_43DBD0,
-		sub_43DBE0: sub_43DBE0,
-		sub_43DC40: sub_43DC40,
+		newDriver:         getDigitalAudioDriver,
+		pushMusicPause:    pushMusicPause,
+		popMusicPause:     popMusicPause,
+		musicStreamActive: musicStreamActive,
 
 		set_dword_5d4594_831080: set_dword_5d4594_831080,
-		get_dword_587000_93160:  get_dword_587000_93160,
+		musicUsingCDInstallPath: musicUsingCDInstallPath,
 	}
 }
 
@@ -74,13 +74,13 @@ type Dialog struct {
 	fallbackDir        func() string // fallback audio file name provider
 	dword830860        *uint32
 
-	newDriver  func() ail.Driver // get audio device
-	sub_43DBD0 func()            // looks like music? pair with 43DBE0
-	sub_43DBE0 func()            // looks like music? pair with 43DBD0
-	sub_43DC40 func() bool       // unknown
+	newDriver         func() ail.Driver // get audio device
+	pushMusicPause    func()
+	popMusicPause     func()
+	musicStreamActive func() bool
 
 	set_dword_5d4594_831080 func(uint32)
-	get_dword_587000_93160  func() uint32
+	musicUsingCDInstallPath func() uint32
 }
 
 func (d *Dialog) GoString() string {
@@ -186,19 +186,19 @@ func (d *Dialog) Sub_44D3A0() {
 		if d.fileToRead != "" && *d.isEnabled != 0 {
 			if !d.playFile(d.fileToRead) {
 				d.fileToRead = ""
-			} else if *d.isFallbackMode == 0 || d.get_dword_587000_93160() == 0 || *d.someFlag != 0 {
+			} else if *d.isFallbackMode == 0 || d.musicUsingCDInstallPath() == 0 || *d.someFlag != 0 {
 				*d.state = 2
 			} else {
 				*d.someFlag = 1
-				d.sub_43DBD0()
+				d.pushMusicPause()
 				*d.state = 1
 			}
 		} else if *d.someFlag != 0 {
-			d.sub_43DBE0()
+			d.popMusicPause()
 			*d.someFlag = 0
 		}
 	case 1:
-		if d.sub_43DC40() == false {
+		if d.musicStreamActive() == false {
 			*d.state = 2
 		}
 	case 2:
@@ -221,7 +221,7 @@ func (d *Dialog) Sub_44D3A0() {
 			d.sub_44D640()
 			*d.state = 0
 			if *d.someFlag != 0 {
-				d.sub_43DBE0()
+				d.popMusicPause()
 				*d.someFlag = 0
 			}
 			if d.currentPlayingFile == d.fileToRead {

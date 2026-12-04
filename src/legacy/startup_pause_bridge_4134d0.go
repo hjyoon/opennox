@@ -45,7 +45,7 @@ func startupPauseString4134D0(kind uint32) unsafe.Pointer {
 func startupPauseDefaultService4134D0(site uint32, args []startupPauseArg4134D0) uint32 {
 	switch site {
 	case 0x4137f3:
-		MusicModule.Sub_43DBE0()
+		MusicModule.PopMusicPause_43DBE0()
 	case 0x4138e0:
 		return uint32(checkPauseNative413A50())
 	case 0x413900:

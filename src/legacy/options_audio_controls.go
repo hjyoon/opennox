@@ -27,7 +27,7 @@ func optionsDialogCycleNative4AA650() {
 func enableMusicVolume() uint32 {
 	value := musicAudioDriverLegacyMirror()
 	if value != 0 {
-		clientAudioStorage.music_enabled = 1
+		clientAudioStorage.musicEnabled_59DBE4 = 1
 	}
 	return value
 }

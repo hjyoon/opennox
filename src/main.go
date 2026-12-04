@@ -561,34 +561,34 @@ func sub_4311B0() {
 func sub_4312B0() {
 	legacy.StopPlaybackAudioVoices_431290()
 	legacy.Dialogs.Sub_44D8F0()
-	legacy.Sub_43D990()
+	legacy.QueueMusicStop_43D990()
 }
 
 func sub_43D970() {
-	if legacy.Get_dword_5d4594_816340() != 0 {
+	if legacy.MusicInitialized_69BA68() != 0 {
 		sub_43DCC0()
 		legacy.Set_dword_5d4594_816340(0)
 	}
 }
 
 func sub_43DCC0() {
-	if legacy.Get_dword_587000_93156() == 0 {
+	if legacy.MusicEnabledFlag_59DBE4() == 0 {
 		return
 	}
-	if legacy.Get_dword_5d4594_816340() == 0 {
+	if legacy.MusicInitialized_69BA68() == 0 {
 		return
 	}
-	legacy.Sub_43D990()
+	legacy.QueueMusicStop_43D990()
 	if env.IsE2EVirtualTime() {
 		// The virtual clock stops at the final quit event. Close the stream
 		// so teardown can finish with a fade still pending.
-		legacy.MusicModule.Sub_43D650()
+		legacy.MusicModule.CloseMusicStream_43D650()
 		legacy.Set_dword_5d4594_816348(0)
 		return
 	}
-	for legacy.Get_dword_5d4594_816348() != 0 {
-		if legacy.Get_dword_5d4594_816348() == 3 {
-			legacy.MusicModule.Sub_43D650()
+	for legacy.MusicPlaybackPhase_69BA70() != 0 {
+		if legacy.MusicPlaybackPhase_69BA70() == 3 {
+			legacy.MusicModule.CloseMusicStream_43D650()
 			legacy.Set_dword_5d4594_816348(0)
 		}
 		noxClient.sub4312C0()

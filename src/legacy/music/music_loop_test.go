@@ -82,12 +82,12 @@ func newMusicLoopModule(t *testing.T, dir string, driver ail.Driver, tick *uint6
 	m := NewModule(dir, &unused1, &unused2, &actualDriver, &enabled, &fallback, &initialized,
 		&volume, &volumePtr, &pending, func() ail.Driver { return driver }, func() bool { return false },
 		func() string { return "" }, func() uint64 { return *tick })
-	m.Init()
-	ready = *m.dword_587000_93156
-	if ready != 1 || *m.dword_5d4594_816376 != driver {
+	m.InitPlayback_43D8E0()
+	ready = *m.musicEnabled_59DBE4
+	if ready != 1 || *m.musicDriver_69BA8C != driver {
 		t.Fatal("fixture must use the actual initialization path")
 	}
-	t.Cleanup(m.Sub_43D650)
+	t.Cleanup(m.CloseMusicStream_43D650)
 	return m
 }
 
@@ -107,40 +107,40 @@ func TestMusicLoopChild(t *testing.T) {
 				t.Run(fmt.Sprintf("slot-%d/resume-%d", slot, position), func(t *testing.T) {
 					var tick uint64
 					m := newMusicLoopModule(t, "music", ail.Driver(handles.New()), &tick)
-					m.block_idx = 1 - slot
-					untouched := MusicBlock{Inner: MusicState{MusicIdx: 29, Volume: 17, Position: 123, D: 71}, Loaded: 9}
-					m.blocks[m.block_idx] = untouched
-					m.SetNextMusic(MusicState{MusicIdx: 1, Volume: 80, Position: position, D: 99})
-					m.Update()
-					if m.playingStream == 0 || m.currentPlaying.Position != position {
+					m.trackSlotIndex_69BA74 = 1 - slot
+					untouched := MusicBlock{Request: MusicState{TrackIndex: 29, Volume: 17, Position: 123, SavedWord12: 71}, Started: 9}
+					m.trackSlots_69B980[m.trackSlotIndex_69BA74] = untouched
+					m.QueueMusicRequest_43D9E0(MusicState{TrackIndex: 1, Volume: 80, Position: position, SavedWord12: 99})
+					m.UpdatePlayback_43D440()
+					if m.playingStream_69BA80 == 0 || m.playingTrack_69B970.Position != position {
 						t.Fatal("first playback must resume at the saved position")
 					}
-					if got := m.blocks[slot]; got.Inner.Position != 0 || got.Loaded != 1 || got.Inner.MusicIdx != 1 || got.Inner.Volume != 80 || got.Inner.D != 99 {
-						t.Fatalf("resume position/Loaded must persist in the selected block, got %+v", got)
+					if got := m.trackSlots_69B980[slot]; got.Request.Position != 0 || got.Started != 1 || got.Request.TrackIndex != 1 || got.Request.Volume != 80 || got.Request.SavedWord12 != 99 {
+						t.Fatalf("resume position/Started must persist in the selected block, got %+v", got)
 					}
 					for loop := 0; loop < 4; loop++ {
 						// Mock streams report EOF; exercise the actual state1->2->0
-						// transitions and startPlay rather than resetting test state.
-						m.Update()
-						m.Update()
-						m.Update()
-						if m.playingStream == 0 || m.currentPlaying.Position != 0 || m.blocks[slot].Inner.Position != 0 || *m.dword_5d4594_816348 != 1 {
-							t.Fatalf("loop %d reused a stale resume position: playing=%+v block=%+v", loop, m.currentPlaying, m.blocks[slot])
+						// transitions and startTrack_43D6C0 rather than resetting test state.
+						m.UpdatePlayback_43D440()
+						m.UpdatePlayback_43D440()
+						m.UpdatePlayback_43D440()
+						if m.playingStream_69BA80 == 0 || m.playingTrack_69B970.Position != 0 || m.trackSlots_69B980[slot].Request.Position != 0 || *m.playbackPhase_69BA70 != 1 {
+							t.Fatalf("loop %d reused a stale resume position: playing=%+v block=%+v", loop, m.playingTrack_69B970, m.trackSlots_69B980[slot])
 						}
 					}
-					if m.blocks[1-slot] != untouched {
+					if m.trackSlots_69B980[1-slot] != untouched {
 						t.Fatal("inactive block changed")
 					}
 				})
 			}
 		}
-		for _, index := range []uint32{0, uint32(len(audioTable)), ^uint32(0)} {
+		for _, index := range []uint32{0, uint32(len(trackFiles_59DA78)), ^uint32(0)} {
 			t.Run(fmt.Sprintf("invalid-%d", index), func(t *testing.T) {
 				var tick uint64
 				m := newMusicLoopModule(t, "music", ail.Driver(handles.New()), &tick)
-				m.SetNextMusic(MusicState{MusicIdx: index, Volume: 75, Position: 123})
-				m.Update()
-				if m.playingStream != 0 || m.blocks[m.block_idx].Inner.MusicIdx != 0 || *m.dword_5d4594_816348 != 0 {
+				m.QueueMusicRequest_43D9E0(MusicState{TrackIndex: index, Volume: 75, Position: 123})
+				m.UpdatePlayback_43D440()
+				if m.playingStream_69BA80 != 0 || m.trackSlots_69B980[m.trackSlotIndex_69BA74].Request.TrackIndex != 0 || *m.playbackPhase_69BA70 != 0 {
 					t.Fatal("invalid music selection must be cleared in the persistent block")
 				}
 			})
@@ -177,12 +177,12 @@ func TestMusicLoopChild(t *testing.T) {
 	})
 	var tick uint64
 	m := newMusicLoopModule(t, filepath.Dir(path), driver, &tick)
-	m.SetNextMusic(MusicState{MusicIdx: 1, Volume: 50, Position: frames - rate})
-	m.Update()
-	if m.currentPlaying.Position != frames-rate || m.blocks[m.block_idx].Inner.Position != 0 || m.blocks[m.block_idx].Loaded != 1 {
-		t.Fatalf("native first resume did not consume its position: playing=%+v block=%+v", m.currentPlaying, m.blocks[m.block_idx])
+	m.QueueMusicRequest_43D9E0(MusicState{TrackIndex: 1, Volume: 50, Position: frames - rate})
+	m.UpdatePlayback_43D440()
+	if m.playingTrack_69B970.Position != frames-rate || m.trackSlots_69B980[m.trackSlotIndex_69BA74].Request.Position != 0 || m.trackSlots_69B980[m.trackSlotIndex_69BA74].Started != 1 {
+		t.Fatalf("native first resume did not consume its position: playing=%+v block=%+v", m.playingTrack_69B970, m.trackSlots_69B980[m.trackSlotIndex_69BA74])
 	}
-	firstStream := m.playingStream
+	firstStream := m.playingStream_69BA80
 	var fullStream ail.Stream
 	var fullStarted time.Time
 	maxPosition := 0
@@ -190,18 +190,18 @@ func TestMusicLoopChild(t *testing.T) {
 	for time.Now().Before(deadline) {
 		ail.Serve()
 		tick += 10
-		m.Sub_43D2D0()
-		m.Update()
-		if m.playingStream != 0 && m.playingStream != firstStream {
+		m.UpdateMusicVolume_43D2D0()
+		m.UpdatePlayback_43D440()
+		if m.playingStream_69BA80 != 0 && m.playingStream_69BA80 != firstStream {
 			if fullStream == 0 {
-				fullStream, fullStarted = m.playingStream, time.Now()
-				if m.currentPlaying.Position != 0 {
+				fullStream, fullStarted = m.playingStream_69BA80, time.Now()
+				if m.playingTrack_69B970.Position != 0 {
 					t.Fatal("after resumed tail, next loop must start at zero")
 				}
-			} else if m.playingStream != fullStream {
+			} else if m.playingStream_69BA80 != fullStream {
 				elapsed := time.Since(fullStarted)
-				if m.currentPlaying.Position != 0 || maxPosition != frames || elapsed < 33*time.Second || driver.PlaybackStats().StreamBuffersProcessed == 0 {
-					t.Fatalf("shortened native loop: next=%+v frames=%d elapsed=%s stats=%+v", m.currentPlaying, maxPosition, elapsed, driver.PlaybackStats())
+				if m.playingTrack_69B970.Position != 0 || maxPosition != frames || elapsed < 33*time.Second || driver.PlaybackStats().StreamBuffersProcessed == 0 {
+					t.Fatalf("shortened native loop: next=%+v frames=%d elapsed=%s stats=%+v", m.playingTrack_69B970, maxPosition, elapsed, driver.PlaybackStats())
 				}
 				after, err := os.ReadFile(path)
 				if err != nil || sha256.Sum256(after) != before {
@@ -211,8 +211,8 @@ func TestMusicLoopChild(t *testing.T) {
 				return
 			}
 		}
-		if m.playingStream == fullStream && fullStream != 0 {
-			maxPosition = max(maxPosition, m.playingStream.Position())
+		if m.playingStream_69BA80 == fullStream && fullStream != 0 {
+			maxPosition = max(maxPosition, m.playingStream_69BA80.Position())
 		}
 		time.Sleep(10 * time.Millisecond)
 	}

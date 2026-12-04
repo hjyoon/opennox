@@ -596,8 +596,8 @@ func (s *Server) MainLoop() error {
 }
 
 func mainloopConnectOrHost() (again bool, _ error) {
-	legacy.Sub_43DB60()
-	legacy.Sub_43D990()
+	legacy.PushScriptMusicScope_43DB60()
+	legacy.QueueMusicStop_43D990()
 	g_v20 = true
 	noxAudioServeT(800)
 	noxServer.Rand.Reset()
@@ -638,7 +638,7 @@ func mainloopReset() error {
 	noxflags.UnsetGame(noxflags.GameModeMask | noxflags.GameFlag15 | noxflags.GameFlag16)
 	noxflags.UnsetGame(noxflags.GameMapChangePending | noxflags.GameMapDownloadPending)
 	noxAudioServeT(300)
-	legacy.Sub_43D990()
+	legacy.QueueMusicStop_43D990()
 	nox_xxx_replayWriteFrame_4D39B0()
 	if noxflags.HasGame(noxflags.GameHost) {
 		legacy.Nox_xxx_servResetPlayers_4D23C0()
@@ -743,7 +743,7 @@ func (c *Client) cmainLoop() {
 		return
 	}
 	if g_v20 {
-		legacy.Sub_43DBA0()
+		legacy.PopScriptMusicScope_43DBA0()
 		g_v20 = false
 	}
 	noxAudioServe()

@@ -86,7 +86,7 @@ func nox_game_showLegal_4CC4E0() {
 		v6 := win.ChildByID(9901)
 		win.Func94(&WindowEvent0x4007{Win: v6})
 	}
-	legacy.Sub_43D9B0(14, 100)
+	legacy.QueueMusicTrack_43D9B0(14, 100)
 	nox_client_onShowLegal(win)
 }
 

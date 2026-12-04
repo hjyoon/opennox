@@ -599,7 +599,7 @@ var playerSaveCliSects = []struct {
 }{
 	{"GUI Data", 7, legacy.Sub_41C280},
 	{"File Info Data", 1, legacy.Nox_xxx_parseFileInfoData_41C3B0},
-	{"Music Data", 12, legacy.Sub_41C780},
+	{"Music Data", 12, legacy.SaveMusicSection_41C780},
 }
 
 func nox_xxx_computeServerPlayerDataBufferSize_41CC50(path string) int64 {

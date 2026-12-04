@@ -120,7 +120,7 @@ func (sc *e2eScenario) CheckDoorAudio(name string) {
 	var doors [5]*server.Object
 	sc.add(0, name+" stock fixtures", func() {
 		player := noxServer.Players.HostUnit()
-		if os.Getenv("NOX_E2E_AUDIO") != "openal" || audioDev == 0 || player == nil || e2eDoorAudioProbe != nil {
+		if os.Getenv("NOX_E2E_AUDIO") != "openal" || digitalAudioDriver_69BAC4 == 0 || player == nil || e2eDoorAudioProbe != nil {
 			e2eError(fmt.Errorf("door playback audit requires one live host and real OpenAL"))
 			return
 		}

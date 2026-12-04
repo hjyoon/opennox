@@ -153,11 +153,11 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 				enableDialogVolume()
 			}
 		case 363:
-			if Sub_43DC30() == 1 {
-				Sub_43DC00()
+			if MusicEnabled_43DC30() == 1 {
+				DisableMusic_43DC00()
 			} else {
 				enableMusicVolume()
-				music := clientAudioStorage.music_timer
+				music := clientAudioStorage.musicVolumeTimers_59DBEC
 				value := *(*uint32)(unsafe.Add(music, 4))
 				(*timer.Timer)(music).SetRaw(value >> 16)
 			}
@@ -199,8 +199,8 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 				game3IngameOptionsToggle(optionsAudioChecks[1])
 			}
 		case 353:
-			(*timer.Timer)(clientAudioStorage.music_timer).SetRaw(uint32(value))
-			if (arg != 0 && Sub_43DC30() == 0) || (arg == 0 && Sub_43DC30() == 1) {
+			(*timer.Timer)(clientAudioStorage.musicVolumeTimers_59DBEC).SetRaw(uint32(value))
+			if (arg != 0 && MusicEnabled_43DC30() == 0) || (arg == 0 && MusicEnabled_43DC30() == 1) {
 				game3IngameOptionsToggle(optionsAudioChecks[2])
 			}
 		case 316:

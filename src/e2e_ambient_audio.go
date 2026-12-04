@@ -38,18 +38,18 @@ func (sc *e2eScenario) CheckAmbientAudio(mode int, name string) {
 					}
 				}
 			}
-			stats := audioDev.PlaybackStats()
+			stats := digitalAudioDriver_69BAC4.PlaybackStats()
 			return len(e2eAmbientFixture.sources) == 2 && len(e2eAmbientFixture.seen) == 2 && stats.SampleBuffersQueued > e2eAmbientFixture.queued && stats.SampleBuffersProcessed > e2eAmbientFixture.processed
 		}, func() {
 			for _, dr := range e2eAmbientFixture.sources {
 				dr.PosVec = image.Pt(5800, 5800)
 			}
-			e2eLog.Printf("AMBIENT STOCK PLAYBACK VERIFIED: emitters=2 continuous+random-delay native=%+v; moving controlled emitters outside range", audioDev.PlaybackStats())
+			e2eLog.Printf("AMBIENT STOCK PLAYBACK VERIFIED: emitters=2 continuous+random-delay native=%+v; moving controlled emitters outside range", digitalAudioDriver_69BAC4.PlaybackStats())
 		})
 		return
 	}
 	sc.add(0, name, func() {
-		if os.Getenv("NOX_E2E_AUDIO") != "openal" || audioDev == 0 || noxClient == nil || noxClient.ClientPlayerUnit() == nil {
+		if os.Getenv("NOX_E2E_AUDIO") != "openal" || digitalAudioDriver_69BAC4 == 0 || noxClient == nil || noxClient.ClientPlayerUnit() == nil {
 			e2eError(fmt.Errorf("ambient audit requires a loaded client and real OpenAL"))
 			return
 		}
@@ -93,7 +93,7 @@ func (sc *e2eScenario) CheckAmbientAudio(mode int, name string) {
 				return
 			}
 			e2eAmbientFixture.seen = make(map[*client.Drawable]bool)
-			stats := audioDev.PlaybackStats()
+			stats := digitalAudioDriver_69BAC4.PlaybackStats()
 			e2eAmbientFixture.queued, e2eAmbientFixture.processed = stats.SampleBuffersQueued, stats.SampleBuffersProcessed
 			listener := noxClient.ClientPlayerUnit()
 			for _, id := range []string{"AmbBrook1", "AmbBird1"} {

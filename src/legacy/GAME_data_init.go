@@ -7,9 +7,9 @@ func InitBlobData() {
 		Ptr_nox_xxx_aClosewoodengat_587000_133480: &worldOwnerStorage.quickbar_data,
 		Ptr_dword_587000_155144:                   &audioPointers.audioGlobal,
 		Ptr_dword_587000_127004:                   &clientAudioStorage.effects_timer,
-		Ptr_dword_587000_93164:                    &clientAudioStorage.music_timer,
+		Ptr_dword_587000_93164:                    &clientAudioStorage.musicVolumeTimers_59DBEC,
 		Ptr_dword_587000_122852:                   &audioPointers.dialogTimer,
-		Ptr_dword_587000_81128:                    &audioPointers.ordinaryMusicTimer,
+		Ptr_dword_587000_81128:                    &audioPointers.masterVolumeTimers_59ACE8,
 
 		Ptr_sub_4DFB50:                            modifierEngagements[0].engage,
 		Ptr_nox_xxx_effectSpeedEngage_4DFC30:      modifierEngagements[1].engage,

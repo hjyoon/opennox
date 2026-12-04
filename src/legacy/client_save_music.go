@@ -43,8 +43,8 @@ func saveClientMusicSection(cf *cryptfile.CryptFile) error {
 	var current [4]uint32
 	var count uint32
 	if !cf.ReadOnly() {
-		*(*music.MusicState)(unsafe.Pointer(&current)) = MusicModule.GetCurrentBlock()
-		count = clientAudioStorage.music_word_816368
+		*(*music.MusicState)(unsafe.Pointer(&current)) = MusicModule.CurrentMusicRequest_43DD10()
+		count = clientAudioStorage.musicStackDepth_69BA84
 	}
 	if err := saveMusicStateIO(cf, &current); err != nil {
 		return err
@@ -65,15 +65,15 @@ func saveClientMusicSection(cf *cryptfile.CryptFile) error {
 			}
 		}
 		for i := range count {
-			*(*[4]uint32)(game1MusicFrame(i)) = frames[i]
+			*(*[4]uint32)(scriptMusicStackSlot_43DB40(i)) = frames[i]
 		}
 		if !online {
-			MusicModule.SetNextMusic(*(*music.MusicState)(unsafe.Pointer(&current)))
-			clientAudioStorage.music_word_816368 = count
+			MusicModule.QueueMusicRequest_43D9E0(*(*music.MusicState)(unsafe.Pointer(&current)))
+			clientAudioStorage.musicStackDepth_69BA84 = count
 		}
 	} else {
 		for i := range count {
-			if err := saveMusicStateIO(cf, (*[4]uint32)(game1MusicFrame(i))); err != nil {
+			if err := saveMusicStateIO(cf, (*[4]uint32)(scriptMusicStackSlot_43DB40(i))); err != nil {
 				return err
 			}
 		}
@@ -81,9 +81,9 @@ func saveClientMusicSection(cf *cryptfile.CryptFile) error {
 	return nil
 }
 
-func Sub_41C780(cf *cryptfile.CryptFile) error {
+func SaveMusicSection_41C780(cf *cryptfile.CryptFile) error {
 	return saveClientMusicSection(cf)
 }
-func game1MusicFrame(index uint32) unsafe.Pointer {
-	return memmap.PtrOff(0x5D4594, 815772+uintptr(16*(index+6*uint32(clientAudioStorage.music_word_816372))))
+func scriptMusicStackSlot_43DB40(index uint32) unsafe.Pointer {
+	return memmap.PtrOff(0x5D4594, 815772+uintptr(16*(index+6*uint32(clientAudioStorage.musicScopeDepth_69BA88))))
 }

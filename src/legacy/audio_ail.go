@@ -125,7 +125,7 @@ func sub_43EC10() C.int {
 
 //export sub_43F130
 func sub_43F130() C.uintptr_t {
-	return C.uintptr_t(Sub_43F130())
+	return C.uintptr_t(DigitalAudioDriver_43F130())
 }
 
 //export sub_43ED00

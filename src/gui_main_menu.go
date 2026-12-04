@@ -285,7 +285,7 @@ func showCreditsNative() bool {
 	winCreditsNative = root
 	creditsStartTicks = platformTicks()
 	root.Focus()
-	legacy.MusicModule.Sub_43DD70(24, 50)
+	legacy.MusicModule.BeginMusicOverride_43DD70(24, 50)
 	sub_4A2530()
 	return true
 }
@@ -394,7 +394,7 @@ func nox_game_showMainMenu4A1C00() bool {
 	guiSetBackButtonText("OptsBack.wnd:Quit")
 	nox_xxx_unknown_libname_11_4D1650()
 	sub_578CD0()
-	legacy.Sub_43D9B0(25, 100)
+	legacy.QueueMusicTrack_43D9B0(25, 100)
 	if noxflags.HasGame(noxflags.GameFlag26) {
 		mpBtn := menuWin.ChildByID(112)
 		menuWin.Func94(&WindowEvent0x4007{Win: mpBtn})

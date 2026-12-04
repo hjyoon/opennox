@@ -28,8 +28,8 @@ func installInputFocus(reset unsafe.Pointer) {
 }
 
 func setAudioFocusPaused(paused bool) {
-	if Sub_43F130 != nil {
-		Sub_43F130().SetPlaybackPaused(paused)
+	if DigitalAudioDriver_43F130 != nil {
+		DigitalAudioDriver_43F130().SetPlaybackPaused(paused)
 	}
 }
 

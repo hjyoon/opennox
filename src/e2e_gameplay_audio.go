@@ -23,7 +23,7 @@ var e2eGameplayAudioCheckpoint struct {
 // the gameplay effects within the same phase. No sound or result is injected.
 func (sc *e2eScenario) CheckGameplayAudio(mode int, phase, name string) {
 	sc.add(0, name, func() {
-		if os.Getenv("NOX_E2E_AUDIO") != "openal" || nox_enable_audio == 0 || audioDev == 0 {
+		if os.Getenv("NOX_E2E_AUDIO") != "openal" || nox_enable_audio == 0 || digitalAudioDriver_69BAC4 == 0 {
 			e2eError(fmt.Errorf("gameplay audio audit requires enabled native OpenAL audio"))
 			return
 		}
@@ -32,7 +32,7 @@ func (sc *e2eScenario) CheckGameplayAudio(mode int, phase, name string) {
 			e2eError(fmt.Errorf("gameplay audio audit requires live, unmuted FX"))
 			return
 		}
-		stats := audioDev.PlaybackStats()
+		stats := digitalAudioDriver_69BAC4.PlaybackStats()
 		if !stats.Native || stats.SampleSources != nativeAudioVoiceCount {
 			e2eError(fmt.Errorf("gameplay audio audit requires the real sixteen-voice FX pool: %+v", stats))
 			return

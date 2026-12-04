@@ -107,37 +107,37 @@ func sub_43C650() C.int { return C.int(sampleClientFrameTime()) }
 func sub_43CEB0() { Sub_43CEB0() }
 
 //export sub_43DA80
-func sub_43DA80() C.int { return C.int(pushScriptMusic()) }
+func sub_43DA80() C.int { return C.int(pushScriptMusic_43DA80()) }
 
 //export sub_43DAD0
-func sub_43DAD0() { restoreScriptMusic() }
+func sub_43DAD0() { restoreScriptMusic_43DAD0() }
 
 //export sub_43DB20
-func sub_43DB20() C.int { return C.int(clientAudioStorage.music_word_816368) }
+func sub_43DB20() C.int { return C.int(clientAudioStorage.musicStackDepth_69BA84) }
 
 //export sub_43DB30
 func sub_43DB30(value C.int) C.int {
-	clientAudioStorage.music_word_816368 = uint32(value)
+	clientAudioStorage.musicStackDepth_69BA84 = uint32(value)
 	return value
 }
 
 //export sub_43DB40
-func sub_43DB40(index C.int) *C.char { return (*C.char)(game1MusicFrame(uint32(index))) }
+func sub_43DB40(index C.int) *C.char { return (*C.char)(scriptMusicStackSlot_43DB40(uint32(index))) }
 
 //export sub_43DB60
-func sub_43DB60() C.int { return C.int(pushScriptMusicScope()) }
+func sub_43DB60() C.int { return C.int(pushScriptMusicScope_43DB60()) }
 
 //export sub_43DBA0
-func sub_43DBA0() { popScriptMusicScope() }
+func sub_43DBA0() { popScriptMusicScope_43DBA0() }
 
 //export sub_43DC00
-func sub_43DC00() { Sub_43DC00() }
+func sub_43DC00() { DisableMusic_43DC00() }
 
 //export sub_43DC10
 func sub_43DC10() C.int { return C.int(enableMusicVolume()) }
 
 //export sub_43DC30
-func sub_43DC30() C.int { return C.int(Sub_43DC30()) }
+func sub_43DC30() C.int { return C.int(MusicEnabled_43DC30()) }
 
 func init() {
 	create, destroy := newShellBackdrop, destroyShellBackdrop

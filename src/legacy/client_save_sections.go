@@ -18,7 +18,7 @@ func clientSaveHeaderIO(cf *cryptfile.CryptFile, index int) error {
 	case 1:
 		return Nox_xxx_parseFileInfoData_41C3B0(cf)
 	case 2:
-		return Sub_41C780(cf)
+		return SaveMusicSection_41C780(cf)
 	default:
 		return fmt.Errorf("unknown client save section %d", index)
 	}

@@ -20,7 +20,7 @@ func sub_41C280(arg unsafe.Pointer) C.int {
 
 //export sub_41C780
 func sub_41C780(_ C.int) C.int {
-	return C.int(bool2int(Sub_41C780(cryptfile.Global()) == nil))
+	return C.int(bool2int(SaveMusicSection_41C780(cryptfile.Global()) == nil))
 }
 
 //export sub_41B3B0

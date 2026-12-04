@@ -172,7 +172,7 @@ func (sc *e2eScenario) CheckShopAudio(mode, count int, effect, name string) {
 				}
 				e2eShopAudioProbe = nil
 			}
-			if os.Getenv("NOX_E2E_AUDIO") != "openal" || audioDev == 0 || !nox_client_isConnected() || e2eShopAudioProbe != nil {
+			if os.Getenv("NOX_E2E_AUDIO") != "openal" || digitalAudioDriver_69BAC4 == 0 || !nox_client_isConnected() || e2eShopAudioProbe != nil {
 				e2eError(fmt.Errorf("shop audio audit requires one connected client and real OpenAL"))
 				return
 			}

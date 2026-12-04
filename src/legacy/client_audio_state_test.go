@@ -11,7 +11,7 @@ import (
 func TestClientAudioStateNativeLayout(t *testing.T) {
 	var state clientAudioState
 	wordStart := 2 * unsafe.Sizeof(unsafe.Pointer(nil))
-	if unsafe.Offsetof(state.music_state) != wordStart || unsafe.Sizeof(state) != wordStart+40 {
+	if unsafe.Offsetof(state.musicPlaybackPhase_69BA70) != wordStart || unsafe.Sizeof(state) != wordStart+40 {
 		t.Fatal("client audio timer and DWORD layout changed")
 	}
 

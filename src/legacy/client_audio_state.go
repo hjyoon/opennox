@@ -8,24 +8,24 @@ import (
 )
 
 type clientAudioState struct {
-	effects_timer           unsafe.Pointer
-	music_timer             unsafe.Pointer
-	music_state             uint32
-	music_enabled           uint32
-	music_idle              uint32
-	music_initialized       uint32
-	music_word_816368       uint32
-	music_word_816372       uint32
-	dialog_state            uint32
-	dialog_flag             uint32
-	dialog_initialized      uint32
-	soundset_reference_head uint32
+	effects_timer                  unsafe.Pointer
+	musicVolumeTimers_59DBEC       unsafe.Pointer
+	musicPlaybackPhase_69BA70      uint32
+	musicEnabled_59DBE4            uint32
+	musicUsingCDInstallPath_59DBE8 uint32
+	musicInitialized_69BA68        uint32
+	musicStackDepth_69BA84         uint32
+	musicScopeDepth_69BA88         uint32
+	dialog_state                   uint32
+	dialog_flag                    uint32
+	dialog_initialized             uint32
+	soundset_reference_head        uint32
 }
 
 var clientAudioStorage = func() *clientAudioState {
 	state, _ := alloc.New(clientAudioState{})
-	state.music_enabled = 1
-	state.music_idle = 1
+	state.musicEnabled_59DBE4 = 1
+	state.musicUsingCDInstallPath_59DBE8 = 1
 	return state
 }()
 

@@ -44,7 +44,7 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 			case 1:
 				return (*timer.Timer)(legacy.Get_dword_587000_122852()).Current
 			default:
-				return (*timer.Timer)(legacy.Get_dword_587000_93164()).Current
+				return (*timer.Timer)(legacy.MusicVolumeTimers_59DBEC()).Current
 			}
 		},
 		storeCheckbox: legacy.OptionsStoreCheckbox4AA6B0,
@@ -55,7 +55,7 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 			case 1:
 				return int32(legacy.Sub_44D990())
 			default:
-				return int32(legacy.Sub_43DC30())
+				return int32(legacy.MusicEnabled_43DC30())
 			}
 		},
 		checkbox:    legacy.OptionsCheckbox4AA6B0,

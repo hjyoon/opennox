@@ -23,7 +23,7 @@ func TestAudioDriverSlotsPreserveNativeWidth(t *testing.T) {
 	setMusicAudioDriver(drv)
 	setDialogAudioDriver(drv)
 
-	if got := Get_dword_5d4594_816376(); got != drv {
+	if got := MusicDriver_69BA8C(); got != drv {
 		t.Fatalf("music driver = %#x, want %#x", got, drv)
 	}
 	if got := dialogAudioDriver; got != drv {

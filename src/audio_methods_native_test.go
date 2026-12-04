@@ -30,20 +30,20 @@ func TestAudioDefaultMethodsNativeCABI(t *testing.T) {
 		t.Run(map[bool]string{false: "buffer-format", true: "context-format"}[fallback], func(t *testing.T) {
 			runtime.LockOSThread()
 			defer runtime.UnlockOSThread()
-			oldDriver := audioDev
-			audioDev = 0
-			defer func() { audioDev = oldDriver }()
+			oldDriver := digitalAudioDriver_69BAC4
+			digitalAudioDriver_69BAC4 = 0
+			defer func() { digitalAudioDriver_69BAC4 = oldDriver }()
 			contexts, freeCtx := alloc.MakeHigh([]legacy.AudioContextNative{}, 1)
 			defer freeCtx()
 			ctx := &contexts[0]
 			ctx.Group.Init()
 			ctx.Methods = legacy.AudioMethodsFixtureClass().Methods
 			ctx.PlaybackFormat = [7]uint32{4, 2, 22050, 2, 2, 0, 256}
-			if result := legacy.AudioMethodsFixtureContextCreate(ctx); result != 0 || audioDev == 0 || ctx.Limit != 24 {
-				t.Fatalf("real C context creation: %d / %x / limit%d", result, audioDev, ctx.Limit)
+			if result := legacy.AudioMethodsFixtureContextCreate(ctx); result != 0 || digitalAudioDriver_69BAC4 == 0 || ctx.Limit != 24 {
+				t.Fatalf("real C context creation: %d / %x / limit%d", result, digitalAudioDriver_69BAC4, ctx.Limit)
 			}
 			defer legacy.AudioMethodsFixtureContextDestroy(ctx)
-			driver := audioDev
+			driver := digitalAudioDriver_69BAC4
 			if got := legacy.AudioMethodsFixtureDriver(); got != uintptr(driver) || unsafe.Sizeof(uintptr(0)) == 8 && got <= math.MaxUint32 {
 				t.Fatalf("real driver getter truncated: %x != %x", got, driver)
 			}

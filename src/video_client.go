@@ -30,9 +30,9 @@ func (c *Client) DrawGeneral(a1 bool) error {
 		return nil
 	}
 	legacy.StopPlaybackAudioVoices_431290()
-	legacy.MusicModule.Sub_43DBD0()
+	legacy.MusicModule.PushMusicPause_43DBD0()
 	legacy.Dialogs.Sub_44D8F0()
-	for legacy.MusicModule.Sub_43DC40() || legacy.Dialogs.Sub_44D930() {
+	for legacy.MusicModule.MusicStreamActive_43DC40() || legacy.Dialogs.Sub_44D930() {
 		c.sub4312C0()
 	}
 	v12 := sub_48B3E0(false)
@@ -40,7 +40,7 @@ func (c *Client) DrawGeneral(a1 bool) error {
 
 	c.playMovieFile(movieFilesStack[0])
 
-	legacy.MusicModule.Sub_43DBE0()
+	legacy.MusicModule.PopMusicPause_43DBE0()
 	//inpHandler.AcquireMouse()
 	sub_48B3E0(v12)
 	sub_4B05D0()
@@ -55,7 +55,7 @@ func (c *Client) playMovieFile(name string) {
 		return
 	}
 	defer f.Close()
-	plr, err := noxmovie.NewPlayerWithHandle(f, noxClient.Seat, audioDev)
+	plr, err := noxmovie.NewPlayerWithHandle(f, noxClient.Seat, digitalAudioDriver_69BAC4)
 	if err != nil {
 		videoLog.Printf("cannot start movie %q: %v", name, err)
 		return

@@ -77,8 +77,8 @@ func Get_dword_5d4594_528260() int {
 	return int(legacyWords.dword_5d4594_528260)
 }
 
-func Get_dword_587000_93164() unsafe.Pointer {
-	return clientAudioStorage.music_timer
+func MusicVolumeTimers_59DBEC() unsafe.Pointer {
+	return clientAudioStorage.musicVolumeTimers_59DBEC
 }
 
 func Get_nox_client_translucentFrontWalls_805844() int {
@@ -113,20 +113,20 @@ func ServerConnectionType_5D53A0() int {
 	return int(legacyWords.serverConnectionType_5D53A0)
 }
 
-func Get_dword_5d4594_816340() int {
-	return int(clientAudioStorage.music_initialized)
+func MusicInitialized_69BA68() int {
+	return int(clientAudioStorage.musicInitialized_69BA68)
 }
 
-func Get_dword_587000_93156() int {
-	return int(clientAudioStorage.music_enabled)
+func MusicEnabledFlag_59DBE4() int {
+	return int(clientAudioStorage.musicEnabled_59DBE4)
 }
 
-func Get_dword_587000_93160() int {
-	return int(clientAudioStorage.music_idle)
+func MusicUsingCDInstallPath_59DBE8() int {
+	return int(clientAudioStorage.musicUsingCDInstallPath_59DBE8)
 }
 
-func Get_dword_5d4594_816348() int {
-	return int(clientAudioStorage.music_state)
+func MusicPlaybackPhase_69BA70() int {
+	return int(clientAudioStorage.musicPlaybackPhase_69BA70)
 }
 
 func Get_dword_5d4594_811904() int {
@@ -332,11 +332,11 @@ func SetTimedPauseDeadline_611CF4(v int) {
 }
 
 func Set_dword_5d4594_816340(v int) {
-	clientAudioStorage.music_initialized = uint32(v)
+	clientAudioStorage.musicInitialized_69BA68 = uint32(v)
 }
 
 func Set_dword_5d4594_816348(v int) {
-	clientAudioStorage.music_state = uint32(v)
+	clientAudioStorage.musicPlaybackPhase_69BA70 = uint32(v)
 }
 
 func Set_nox_client_translucentFrontWalls_805844(v int) {

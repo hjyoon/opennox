@@ -257,14 +257,14 @@ func TestGame2AudioBridgeActiveParsersAndShutdownChild(t *testing.T) {
 	legacy.InitBlobData()
 	handles.InitHigh()
 	defer handles.Release()
-	if audioDev != 0 || audioMaster != nil || len(nativeAudioFX.voices) != 0 || nativeAudioFX.bank != nil || legacy.Game2AudioBridgeSnapshot(1).Initialized {
+	if digitalAudioDriver_69BAC4 != 0 || audioMaster != nil || len(nativeAudioFX.voices) != 0 || nativeAudioFX.bank != nil || legacy.Game2AudioBridgeSnapshot(1).Initialized {
 		t.Fatal("child requires fresh audio ownership")
 	}
 	driver := ail.WaveOutOpen()
 	if driver == 0 {
 		t.Fatal("real OpenAL playback device unavailable")
 	}
-	audioDev = driver
+	digitalAudioDriver_69BAC4 = driver
 	shutdown := false
 	defer func() {
 		if !shutdown {
@@ -369,7 +369,7 @@ func TestGame2AudioBridgeActiveParsersAndShutdownChild(t *testing.T) {
 	if closed.Initialized || closed.Context != nil || closed.Master != nil || closed.Bank != nil || closed.Events != 0 || closed.Banks != 0 || closed.Contexts != 0 || closed.Samples != 0 || legacy.Game2AudioEventSetSample(event, nil) {
 		t.Fatal("main shutdown tap left legacy native owners/live handles")
 	}
-	if audioDev != 0 || audioMaster != nil || nativeAudioFX.bank != nil || len(nativeAudioFX.voices) != 0 || len(nativeAudioFX.events) != 0 || closed.OrdinaryOwner != nil {
+	if digitalAudioDriver_69BAC4 != 0 || audioMaster != nil || nativeAudioFX.bank != nil || len(nativeAudioFX.voices) != 0 || len(nativeAudioFX.events) != 0 || closed.OrdinaryOwner != nil {
 		t.Fatal("actual ordinary audio shutdown cleanup")
 	}
 	t.Logf("GAME2_BRIDGE_CHILD_COMPLETED pid=%d driver=%#x context=%p bank=%p master=%p; AUD+AVNT/reset/shutdown owners verified; physical audibility unqualified", os.Getpid(), driver, initial.Context, initial.Bank, initial.Master)

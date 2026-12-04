@@ -25,9 +25,9 @@ var (
 )
 
 var (
-	audioTimer93944 ail.Timer = math.MaxUint32
-	audioDev        ail.Driver
-	audioMaster     *timer.TimerGroup
+	audioTimer93944           ail.Timer = math.MaxUint32
+	digitalAudioDriver_69BAC4 ail.Driver
+	audioMaster               *timer.TimerGroup
 )
 
 func sub_43EFD0(a1 unsafe.Pointer) int {
@@ -38,10 +38,10 @@ func sub_43EFD0(a1 unsafe.Pointer) int {
 }
 
 func sub_43EC30(a1 unsafe.Pointer) int {
-	smp := audioDev.AllocateSample()
+	smp := digitalAudioDriver_69BAC4.AllocateSample()
 	s, _ := alloc.New(legacy.AudioSample{})
 	(*legacy.AudioVoiceNative)(a1).Sample = s
-	s.Dev = audioDev
+	s.Dev = digitalAudioDriver_69BAC4
 	s.Field1 = a1
 	s.Smp = smp
 	b1, _ := alloc.Make([]byte{}, 16384)
@@ -117,7 +117,7 @@ func startAudioServices() int {
 			}
 		}
 		nativeAudioFX.mu.Unlock()
-		legacy.MusicModule.Sub_43D2D0()
+		legacy.MusicModule.UpdateMusicVolume_43D2D0()
 		(*timer.TimerGroup)(legacy.Get_dword_587000_127004()).ClearUpdated()
 	})
 	if audioTimer93944 == math.MaxUint32 {
@@ -144,7 +144,7 @@ func noxAudioServeT(a1 int) {
 }
 
 func noxAudioServe() { // sub_43F1A0
-	if audioDev != 0 {
+	if digitalAudioDriver_69BAC4 != 0 {
 		ail.Serve()
 	}
 }
@@ -154,8 +154,8 @@ func sub_43EA20(a1 unsafe.Pointer) int {
 
 	ctx := (*legacy.AudioContextNative)(a1)
 	v2 := sub_43EA90(unsafe.Pointer(&ctx.PlaybackFormat[0]))
-	audioDev = sub_43EAD0(v2)
-	if audioDev == 0 {
+	digitalAudioDriver_69BAC4 = sub_43EAD0(v2)
+	if digitalAudioDriver_69BAC4 == 0 {
 		return -2147221504 // 0x80040000
 	}
 	*memmap.PtrInt32(0x587000, 93948) = 0
@@ -192,15 +192,15 @@ func sub_43EAD0(a1 *audioStruct1) ail.Driver {
 }
 
 func sub_43EC10() int {
-	if audioDev != 0 {
-		audioDev.Close()
-		audioDev = 0
+	if digitalAudioDriver_69BAC4 != 0 {
+		digitalAudioDriver_69BAC4.Close()
+		digitalAudioDriver_69BAC4 = 0
 	}
 	return 0
 }
 
-func sub_43F130() ail.Driver {
-	return audioDev
+func digitalAudioDriver_43F130() ail.Driver {
+	return digitalAudioDriver_69BAC4
 }
 
 func sub_43ED00(a1p unsafe.Pointer) int {
@@ -258,24 +258,24 @@ func nox_audio_initall(a3 int) int {
 		if sub_4311F0() == 0 {
 			return 0
 		}
-		legacy.Set_dword_587000_81128(unsafe.Pointer(audioMaster))
-		if err := nativeAudioFX.init(audioDev, "audio"); err != nil {
+		legacy.SetMasterVolumeTimers_59ACE8(unsafe.Pointer(audioMaster))
+		if err := nativeAudioFX.init(digitalAudioDriver_69BAC4, "audio"); err != nil {
 			audioEffectsLog.Printf("cannot initialize effects: %v", err)
 			shutdownNativeAudio()
 			return 0
 		}
 	}
 	(*timer.TimerGroup)(memmap.PtrOff(0x5D4594, 805884)).Init()
-	(*timer.TimerGroup)(legacy.Get_dword_587000_93164()).Init()
+	(*timer.TimerGroup)(legacy.MusicVolumeTimers_59DBEC()).Init()
 	(*timer.TimerGroup)(legacy.Get_dword_587000_122852()).Init()
 	(*timer.TimerGroup)(legacy.Get_dword_587000_127004()).Init()
 	legacy.Dialogs.Nox_xxx_WorkerHurt_44D810()
-	legacy.MusicModule.Init()
+	legacy.MusicModule.InitPlayback_43D8E0()
 	v1 := configGetVolume(VolumeMusic)
 	if v1 == 0 {
-		legacy.Sub_43DC00()
+		legacy.DisableMusic_43DC00()
 	}
-	(*timer.Timer)(legacy.Get_dword_587000_93164()).SetRaw(uint32(v1))
+	(*timer.Timer)(legacy.MusicVolumeTimers_59DBEC()).SetRaw(uint32(v1))
 	v2 := configGetVolume(VolumeDialog)
 	if v2 == 0 {
 		legacy.Sub_44D960()
@@ -293,8 +293,8 @@ func sub_4311F0() int {
 	if startAudioServices() != 0 {
 		return 0
 	}
-	audioDev = ail.WaveOutOpen()
-	if audioDev == 0 {
+	digitalAudioDriver_69BAC4 = ail.WaveOutOpen()
+	if digitalAudioDriver_69BAC4 == 0 {
 		sub_43E9F0()
 		return 0
 	}
@@ -307,7 +307,7 @@ func sub_4311F0() int {
 func shutdownNativeAudio() {
 	legacy.Game2AudioShutdownNative()
 	nativeAudioFX.close()
-	legacy.Set_dword_587000_81128(nil)
+	legacy.SetMasterVolumeTimers_59ACE8(nil)
 	if audioMaster != nil {
 		alloc.Free(audioMaster)
 		audioMaster = nil

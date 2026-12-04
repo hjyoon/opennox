@@ -166,7 +166,7 @@ func init() {
 	legacy.Sub_43E940 = sub_43E940
 	legacy.Sub_43EFD0 = sub_43EFD0
 	legacy.Sub_43EC10 = sub_43EC10
-	legacy.Sub_43F130 = sub_43F130
+	legacy.DigitalAudioDriver_43F130 = digitalAudioDriver_43F130
 	legacy.Sub_43ED00 = sub_43ED00
 	legacy.Sub_43F060 = sub_43F060
 	legacy.Sub_43EC30 = sub_43EC30

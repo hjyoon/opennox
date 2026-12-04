@@ -3,27 +3,27 @@ package legacy
 import "github.com/opennox/opennox/v1/legacy/music"
 
 func Sub_43DA80() {
-	pushScriptMusic()
+	pushScriptMusic_43DA80()
 }
 
 func Sub_43DAD0() {
-	restoreScriptMusic()
+	restoreScriptMusic_43DAD0()
 }
 
-func pushScriptMusic() int32 {
-	if int32(clientAudioStorage.music_word_816368) < 6 {
-		*(*music.MusicState)(game1MusicFrame(clientAudioStorage.music_word_816368)) = MusicModule.GetCurrentBlock()
-		clientAudioStorage.music_word_816368++
+func pushScriptMusic_43DA80() int32 {
+	if int32(clientAudioStorage.musicStackDepth_69BA84) < 6 {
+		*(*music.MusicState)(scriptMusicStackSlot_43DB40(clientAudioStorage.musicStackDepth_69BA84)) = MusicModule.CurrentMusicRequest_43DD10()
+		clientAudioStorage.musicStackDepth_69BA84++
 		return 1
 	}
-	clientAudioStorage.music_word_816368 = 6
+	clientAudioStorage.musicStackDepth_69BA84 = 6
 	return 0
 }
 
-func restoreScriptMusic() {
-	if clientAudioStorage.music_word_816368 > 0 {
-		clientAudioStorage.music_word_816368--
-		MusicModule.SetNextMusic(*(*music.MusicState)(game1MusicFrame(clientAudioStorage.music_word_816368)))
+func restoreScriptMusic_43DAD0() {
+	if clientAudioStorage.musicStackDepth_69BA84 > 0 {
+		clientAudioStorage.musicStackDepth_69BA84--
+		MusicModule.QueueMusicRequest_43D9E0(*(*music.MusicState)(scriptMusicStackSlot_43DB40(clientAudioStorage.musicStackDepth_69BA84)))
 	}
-	clientAudioStorage.music_word_816368 = 0
+	clientAudioStorage.musicStackDepth_69BA84 = 0
 }

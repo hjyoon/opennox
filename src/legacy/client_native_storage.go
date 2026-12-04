@@ -29,8 +29,8 @@ func nox_client_audio_storage() *C.nox_client_audio_state_t {
 var (
 	_ [C.sizeof_nox_client_audio_state_t - unsafe.Sizeof(clientAudioState{})]struct{}
 	_ [unsafe.Sizeof(clientAudioState{}) - C.sizeof_nox_client_audio_state_t]struct{}
-	_ [unsafe.Offsetof(C.nox_client_audio_state_t{}.music_state) - unsafe.Offsetof(clientAudioState{}.music_state)]struct{}
-	_ [unsafe.Offsetof(clientAudioState{}.music_state) - unsafe.Offsetof(C.nox_client_audio_state_t{}.music_state)]struct{}
+	_ [unsafe.Offsetof(C.nox_client_audio_state_t{}.music_state) - unsafe.Offsetof(clientAudioState{}.musicPlaybackPhase_69BA70)]struct{}
+	_ [unsafe.Offsetof(clientAudioState{}.musicPlaybackPhase_69BA70) - unsafe.Offsetof(C.nox_client_audio_state_t{}.music_state)]struct{}
 )
 
 var clientItemStorage = (*C.nox_client_item_state_t)(unsafe.Pointer(clientItemStorageNative))

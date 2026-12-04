@@ -11,11 +11,11 @@ import (
 
 func (sc *e2eScenario) AssertOpenALPlayback(dialog bool, name string) {
 	sc.add(0, name, func() {
-		if os.Getenv("NOX_E2E_AUDIO") != "openal" || nox_enable_audio == 0 || audioDev == 0 {
+		if os.Getenv("NOX_E2E_AUDIO") != "openal" || nox_enable_audio == 0 || digitalAudioDriver_69BAC4 == 0 {
 			e2eError(fmt.Errorf("OpenAL playback assertion requires NOX_E2E_AUDIO=openal and enabled audio"))
 			return
 		}
-		stats := audioDev.PlaybackStats()
+		stats := digitalAudioDriver_69BAC4.PlaybackStats()
 		if !stats.Native || stats.SampleSources != nativeAudioVoiceCount || stats.MusicStreamsOpened == 0 ||
 			stats.SampleBuffersQueued == 0 || stats.SampleBuffersProcessed == 0 ||
 			stats.StreamBuffersQueued == 0 || stats.StreamBuffersProcessed == 0 {
@@ -35,6 +35,6 @@ func (sc *e2eScenario) AssertOpenALPlayback(dialog bool, name string) {
 			e2eError(fmt.Errorf("OpenAL playback error: %w", err))
 			return
 		}
-		e2eLog.Printf("OPENAL PLAYBACK VERIFIED: driver=%#x dialog=%t stats=%+v", audioDev, dialog, stats)
+		e2eLog.Printf("OPENAL PLAYBACK VERIFIED: driver=%#x dialog=%t stats=%+v", digitalAudioDriver_69BAC4, dialog, stats)
 	})
 }

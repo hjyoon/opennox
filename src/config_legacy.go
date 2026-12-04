@@ -702,8 +702,8 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	sect.Set("DialogVolume", strconv.Itoa(v))
 
 	v = 0
-	if legacy.Sub_43DC30() == 1 {
-		v = int(*(*uint32)(unsafe.Add(unsafe.Pointer(legacy.Get_dword_587000_93164()), 4)) >> 16)
+	if legacy.MusicEnabled_43DC30() == 1 {
+		v = int(*(*uint32)(unsafe.Add(unsafe.Pointer(legacy.MusicVolumeTimers_59DBEC()), 4)) >> 16)
 	}
 	sect.Set("MusicVolume", strconv.Itoa(v))
 

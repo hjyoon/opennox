@@ -358,7 +358,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 			*seen = 1
 		}
 	}
-	MusicModule.Sub_43DD70(sound, 50)
+	MusicModule.BeginMusicOverride_43DD70(sound, 50)
 	*memmap.PtrUint64(0x5D4594, 831292) = uint64(uint32(PlatformTicks()))
 	*memmap.PtrUint32(0x5D4594, 831248) = 0
 	duration := int(int32(Nox_client_getIntroScreenDuration_44E3B0()))

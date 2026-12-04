@@ -9,15 +9,17 @@ import (
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
+// MusicState stores the track index, volume, and resume position at PE32 offsets 0, 4, and 8.
+// The fourth DWORD at offset 12 travels with music requests and save data.
 type MusicState struct {
-	MusicIdx, Volume, Position, D uint32
+	TrackIndex, Volume, Position, SavedWord12 uint32
 }
 
 var _ = [1]struct{}{}[16-unsafe.Sizeof(MusicState{})]
 
 type MusicBlock struct {
-	Inner  MusicState
-	Loaded uint32
+	Request MusicState // PE32 offset 0.
+	Started uint32     // PE32 offset 16.
 }
 
 var _ = [1]struct{}{}[20-unsafe.Sizeof(MusicBlock{})]
@@ -25,36 +27,36 @@ var _ = [1]struct{}{}[20-unsafe.Sizeof(MusicBlock{})]
 type Module struct {
 	dir string
 
-	// private members
-	currentPlaying      MusicState       // 5d4594_816092
-	dword_5d4594_816356 uint32           // 5d4594_816356
-	counterValue        int32            // 587000_93168
-	lastUpdatedTick     uint64           // 5d4594_816380
-	timer               timer.TimerGroup // 5d4594_816148
-	block_idx           uint32           // 5d4594_816352
-	blocks              [2]MusicBlock    // 5d4594_816108
-	playingStream       ail.Stream       // 5d4594_816364
-	dword_5d4594_816344 uint32           // 5d4594_816344
-	block_5d4594_816060 MusicState       // 5d4594_816060
+	// Playback state and original GAME.EXE addresses.
+	playingTrack_69B970            MusicState
+	pauseDepth_69BA78              uint32
+	lastMasterVolume_59DBF0        int32
+	masterVolumeChangedTick_69BA90 uint64
+	trackFadeTimers_69B9A8         timer.TimerGroup
+	trackSlotIndex_69BA74          uint32
+	trackSlots_69B980              [2]MusicBlock
+	playingStream_69BA80           ail.Stream
+	overrideActive_69BA6C          uint32
+	postOverrideTrack_69B950       MusicState
 
-	// members which has external usages
-	dword_5d4594_816368      *uint32            // 5d4594_816368
-	dword_5d4594_816372      *uint32            // 5d4594_816372
-	dword_5d4594_816376      *ail.Driver        // 5d4594_816376
-	dword_587000_93156       *uint32            // 587000_93156
-	dword_587000_93160       *uint32            // 587000_93160, used by dialog.go
-	dword_5d4594_816340      *uint32            // 5d4594_816340
-	counter_5d4594_816244    *timer.TimerGroup  // 5d4594_816244, used by dword_587000_93164
-	ptr_counter_587000_81128 **timer.TimerGroup // 587000_81128
-	dword_5d4594_816348      *uint32            // 5d4594_816348
+	// Shared state supplied by the client.
+	musicStackDepth_69BA84    *uint32
+	musicScopeDepth_69BA88    *uint32
+	musicDriver_69BA8C        *ail.Driver
+	musicEnabled_59DBE4       *uint32
+	usingCDInstallPath_59DBE8 *uint32
+	initialized_69BA68        *uint32
+	musicVolumeTimers_69BA08  *timer.TimerGroup
+	masterVolumeTimers_59ACE8 **timer.TimerGroup
+	playbackPhase_69BA70      *uint32
 
-	Sub_43F130                 func() ail.Driver
-	checkDialogs               func() bool
+	getDigitalAudioDriver      func() ail.Driver
+	dialogBlocksCDFallback     func() bool
 	LegacyCDInstallPath_413890 func() string
 	PlatformTicks              func() uint64
 }
 
-var audioTable = []string{
+var trackFiles_59DA78 = []string{
 	"",
 	"chap1", "chap2wiz", "chap2con", "chap2war", "chap3", "chap4", "chap5", "chap6", "chap7", "chap8",
 	"chap9", "chapa", "chapb", "title", "town1", "town2", "town3", "sub1", "sub2", "sub3",
@@ -63,287 +65,287 @@ var audioTable = []string{
 
 func NewModule(
 	dir string,
-	dword_5d4594_816368 *uint32,
-	dword_5d4594_816372 *uint32,
-	dword_5d4594_816376 *ail.Driver,
-	dword_587000_93156 *uint32,
-	dword_587000_93160 *uint32,
-	dword_5d4594_816340 *uint32,
-	counter_5d4594_816244 *timer.TimerGroup,
-	ptr_counter_587000_81128 **timer.TimerGroup,
-	dword_5d4594_816348 *uint32,
-	Sub_43F130 func() ail.Driver,
-	checkDialogs func() bool,
+	musicStackDepth_69BA84 *uint32,
+	musicScopeDepth_69BA88 *uint32,
+	musicDriver_69BA8C *ail.Driver,
+	musicEnabled_59DBE4 *uint32,
+	usingCDInstallPath_59DBE8 *uint32,
+	initialized_69BA68 *uint32,
+	musicVolumeTimers_69BA08 *timer.TimerGroup,
+	masterVolumeTimers_59ACE8 **timer.TimerGroup,
+	playbackPhase_69BA70 *uint32,
+	getDigitalAudioDriver func() ail.Driver,
+	dialogBlocksCDFallback func() bool,
 	LegacyCDInstallPath_413890 func() string,
 	PlatformTicks func() uint64,
 ) *Module {
 	m := &Module{
-		dir:          dir,
-		counterValue: -1,
+		dir:                     dir,
+		lastMasterVolume_59DBF0: -1,
 
-		dword_5d4594_816368:        dword_5d4594_816368,
-		dword_5d4594_816372:        dword_5d4594_816372,
-		dword_5d4594_816376:        dword_5d4594_816376,
-		dword_587000_93156:         dword_587000_93156,
-		dword_587000_93160:         dword_587000_93160,
-		dword_5d4594_816340:        dword_5d4594_816340,
-		counter_5d4594_816244:      counter_5d4594_816244,
-		ptr_counter_587000_81128:   ptr_counter_587000_81128,
-		dword_5d4594_816348:        dword_5d4594_816348,
-		Sub_43F130:                 Sub_43F130,
-		checkDialogs:               checkDialogs,
+		musicStackDepth_69BA84:     musicStackDepth_69BA84,
+		musicScopeDepth_69BA88:     musicScopeDepth_69BA88,
+		musicDriver_69BA8C:         musicDriver_69BA8C,
+		musicEnabled_59DBE4:        musicEnabled_59DBE4,
+		usingCDInstallPath_59DBE8:  usingCDInstallPath_59DBE8,
+		initialized_69BA68:         initialized_69BA68,
+		musicVolumeTimers_69BA08:   musicVolumeTimers_69BA08,
+		masterVolumeTimers_59ACE8:  masterVolumeTimers_59ACE8,
+		playbackPhase_69BA70:       playbackPhase_69BA70,
+		getDigitalAudioDriver:      getDigitalAudioDriver,
+		dialogBlocksCDFallback:     dialogBlocksCDFallback,
 		LegacyCDInstallPath_413890: LegacyCDInstallPath_413890,
 		PlatformTicks:              PlatformTicks,
 	}
 	return m
 }
 
-func (m *Module) Sub_43D2D0() {
-	if *m.dword_5d4594_816340 == 0 {
+func (m *Module) UpdateMusicVolume_43D2D0() {
+	if *m.initialized_69BA68 == 0 {
 		return
 	}
-	if m.playingStream == 0 {
+	if m.playingStream_69BA80 == 0 {
 		return
 	}
 
-	m.counter_5d4594_816244.Update()
-	m.timer.Update()
+	m.musicVolumeTimers_69BA08.Update()
+	m.trackFadeTimers_69B9A8.Update()
 
-	v1 := (*m.ptr_counter_587000_81128).Timers[0].Current >> 16
-	if m.counterValue == int32(v1) {
-		if (m.PlatformTicks() - m.lastUpdatedTick) > 0x32 {
-			(*m.ptr_counter_587000_81128).Timers[0].Flags &= 0xFFFFFFFD
-			(*m.ptr_counter_587000_81128).Timers[1].Flags &= 0xFFFFFFFD
-			(*m.ptr_counter_587000_81128).Timers[2].Flags &= 0xFFFFFFFD
+	masterVolume := (*m.masterVolumeTimers_59ACE8).Timers[0].Current >> 16
+	if m.lastMasterVolume_59DBF0 == int32(masterVolume) {
+		if (m.PlatformTicks() - m.masterVolumeChangedTick_69BA90) > 0x32 {
+			(*m.masterVolumeTimers_59ACE8).Timers[0].Flags &= 0xFFFFFFFD
+			(*m.masterVolumeTimers_59ACE8).Timers[1].Flags &= 0xFFFFFFFD
+			(*m.masterVolumeTimers_59ACE8).Timers[2].Flags &= 0xFFFFFFFD
 		}
 	} else {
-		m.lastUpdatedTick = m.PlatformTicks()
-		m.counterValue = int32(v1)
+		m.masterVolumeChangedTick_69BA90 = m.PlatformTicks()
+		m.lastMasterVolume_59DBF0 = int32(masterVolume)
 	}
 
-	if m.playingStream != 0 {
-		if (*m.ptr_counter_587000_81128).Timers[0].Flags&2 != 0 || m.timer.Timers[0].Flags&2 != 0 || m.counter_5d4594_816244.Timers[0].Flags&2 != 0 {
-			m.changeVolume(m.playingStream, m.currentPlaying.Volume)
+	if m.playingStream_69BA80 != 0 {
+		if (*m.masterVolumeTimers_59ACE8).Timers[0].Flags&2 != 0 || m.trackFadeTimers_69B9A8.Timers[0].Flags&2 != 0 || m.musicVolumeTimers_69BA08.Timers[0].Flags&2 != 0 {
+			m.applyTrackVolume_43D3C0(m.playingStream_69BA80, m.playingTrack_69B970.Volume)
 		}
 	}
 }
 
-func (m *Module) changeVolume(a1 ail.Stream, a2 uint32) {
-	if a1 == 0 {
+func (m *Module) applyTrackVolume_43D3C0(stream ail.Stream, trackVolume uint32) {
+	if stream == 0 {
 		return
 	}
-	v2 := ((*m.ptr_counter_587000_81128).Timers[0].Current >> 16) *
-		((m.timer.Timers[0].Current >> 16) *
-			((m.counter_5d4594_816244.Timers[0].Current >> 16) * a2 / 0x4000) / 0x4000) / 0x4000
-	m.timer.Timers[0].Flags &= 0xFFFFFFFD
-	m.counter_5d4594_816244.Timers[0].Flags &= 0xFFFFFFFD
-	a1.SetVolume((int)(127*v2) / 100)
+	outputVolume := ((*m.masterVolumeTimers_59ACE8).Timers[0].Current >> 16) *
+		((m.trackFadeTimers_69B9A8.Timers[0].Current >> 16) *
+			((m.musicVolumeTimers_69BA08.Timers[0].Current >> 16) * trackVolume / 0x4000) / 0x4000) / 0x4000
+	m.trackFadeTimers_69B9A8.Timers[0].Flags &= 0xFFFFFFFD
+	m.musicVolumeTimers_69BA08.Timers[0].Flags &= 0xFFFFFFFD
+	stream.SetVolume((int)(127*outputVolume) / 100)
 }
 
-func (m *Module) pause() {
-	if s := m.playingStream; s != 0 {
+func (m *Module) pauseStream_43D680() {
+	if s := m.playingStream_69BA80; s != 0 {
 		s.Pause(true)
 	}
 }
 
-func (m *Module) unpause() {
-	if s := m.playingStream; s != 0 {
+func (m *Module) resumeStream_43D6A0() {
+	if s := m.playingStream_69BA80; s != 0 {
 		s.Pause(false)
 	}
 }
 
-// Return current music information
-func (m *Module) GetCurrentBlock() MusicState {
-	ret := m.blocks[m.block_idx].Inner
-	if m.playingStream != 0 {
-		if ret.MusicIdx == m.currentPlaying.MusicIdx {
-			ret.Position = uint32(m.playingStream.Position())
+// CurrentMusicRequest_43DD10 includes the live position when the requested track is playing.
+func (m *Module) CurrentMusicRequest_43DD10() MusicState {
+	request := m.trackSlots_69B980[m.trackSlotIndex_69BA74].Request
+	if m.playingStream_69BA80 != 0 {
+		if request.TrackIndex == m.playingTrack_69B970.TrackIndex {
+			request.Position = uint32(m.playingStream_69BA80.Position())
 		}
 	}
-	return ret
+	return request
 }
 
-func (m *Module) Sub_43D650() {
-	if s := m.playingStream; s != 0 {
+func (m *Module) CloseMusicStream_43D650() {
+	if s := m.playingStream_69BA80; s != 0 {
 		s.Close()
-		m.playingStream = 0
+		m.playingStream_69BA80 = 0
 	}
-	m.currentPlaying.MusicIdx = 0
+	m.playingTrack_69B970.TrackIndex = 0
 }
 
-func (m *Module) startPlay(a1p *MusicState) bool {
-	if *m.dword_5d4594_816376 == 0 {
+func (m *Module) startTrack_43D6C0(request *MusicState) bool {
+	if *m.musicDriver_69BA8C == 0 {
 		return false
 	}
 
-	ind := a1p.MusicIdx
-	if ind <= 0 || ind >= uint32(len(audioTable)) {
+	trackIndex := request.TrackIndex
+	if trackIndex <= 0 || trackIndex >= uint32(len(trackFiles_59DA78)) {
 		return false
 	}
-	aname := audioTable[ind]
-	m.Sub_43D650()
-	*m.dword_587000_93160 = 0
-	path := filepath.Join(m.dir, aname)
+	trackFile := trackFiles_59DA78[trackIndex]
+	m.CloseMusicStream_43D650()
+	*m.usingCDInstallPath_59DBE8 = 0
+	path := filepath.Join(m.dir, trackFile)
 	// A dot in the directory does not give the music filename an extension.
-	if !strings.Contains(aname, ".") {
+	if !strings.Contains(trackFile, ".") {
 		path += ".wav"
 	}
-	s := m.dword_5d4594_816376.OpenStream(path)
-	if s == 0 {
-		if m.checkDialogs() {
+	stream := m.musicDriver_69BA8C.OpenStream(path)
+	if stream == 0 {
+		if m.dialogBlocksCDFallback() {
 			return false
 		}
-		v5 := m.LegacyCDInstallPath_413890()
-		if v5 == "" {
+		cdInstallDir := m.LegacyCDInstallPath_413890()
+		if cdInstallDir == "" {
 			return false
 		}
-		*m.dword_587000_93160 = 1
-		path2 := filepath.Join(v5, path)
-		s = m.dword_5d4594_816376.OpenStream(path2)
-		if s == 0 {
+		*m.usingCDInstallPath_59DBE8 = 1
+		cdPath := filepath.Join(cdInstallDir, path)
+		stream = m.musicDriver_69BA8C.OpenStream(cdPath)
+		if stream == 0 {
 			return false
 		}
 	}
-	s.SetPosition(int(a1p.Position))
-	m.timer.Timers[0].SetRaw(0)
-	m.timer.Timers[0].SetInterp(0x4000)
-	m.changeVolume(s, a1p.Volume)
-	s.Start()
-	m.currentPlaying = *a1p
-	a1p.Position = 0
-	m.playingStream = s
+	stream.SetPosition(int(request.Position))
+	m.trackFadeTimers_69B9A8.Timers[0].SetRaw(0)
+	m.trackFadeTimers_69B9A8.Timers[0].SetInterp(0x4000)
+	m.applyTrackVolume_43D3C0(stream, request.Volume)
+	stream.Start()
+	m.playingTrack_69B970 = *request
+	request.Position = 0
+	m.playingStream_69BA80 = stream
 	return true
 }
 
-func (m *Module) Init() {
-	if *m.dword_5d4594_816340 != 0 {
+func (m *Module) InitPlayback_43D8E0() {
+	if *m.initialized_69BA68 != 0 {
 		return
 	}
-	v1 := m.Sub_43F130()
-	*m.dword_5d4594_816376 = v1
-	if v1 != 0 {
-		*m.dword_587000_93156 = 1
+	driver := m.getDigitalAudioDriver()
+	*m.musicDriver_69BA8C = driver
+	if driver != 0 {
+		*m.musicEnabled_59DBE4 = 1
 	} else {
-		*m.dword_587000_93156 = 0
+		*m.musicEnabled_59DBE4 = 0
 	}
-	m.timer.Init()
-	m.timer.Timers[0].SetParams(0x3E8, 0x4000)
-	*m.dword_5d4594_816348 = 0
-	m.currentPlaying.MusicIdx = 0
-	m.block_idx = 0
-	m.blocks[0].Inner.MusicIdx = 0
-	m.dword_5d4594_816356 = 0
-	*m.dword_5d4594_816372 = 0
-	*m.dword_5d4594_816368 = 0
-	m.playingStream = 0
-	*m.dword_5d4594_816340 = 1
+	m.trackFadeTimers_69B9A8.Init()
+	m.trackFadeTimers_69B9A8.Timers[0].SetParams(0x3E8, 0x4000)
+	*m.playbackPhase_69BA70 = 0
+	m.playingTrack_69B970.TrackIndex = 0
+	m.trackSlotIndex_69BA74 = 0
+	m.trackSlots_69B980[0].Request.TrackIndex = 0
+	m.pauseDepth_69BA78 = 0
+	*m.musicScopeDepth_69BA88 = 0
+	*m.musicStackDepth_69BA84 = 0
+	m.playingStream_69BA80 = 0
+	*m.initialized_69BA68 = 1
 }
 
-func (m *Module) Update() {
-	current_block := &m.blocks[m.block_idx]
-	if *m.dword_5d4594_816340 == 0 {
+func (m *Module) UpdatePlayback_43D440() {
+	requestSlot := &m.trackSlots_69B980[m.trackSlotIndex_69BA74]
+	if *m.initialized_69BA68 == 0 {
 		return
 	}
 
-	switch *m.dword_5d4594_816348 {
+	switch *m.playbackPhase_69BA70 {
 	case 0:
-		if m.dword_5d4594_816356 != 0 && *m.dword_587000_93156 != 0 {
-			*m.dword_5d4594_816348 = 3
+		if m.pauseDepth_69BA78 != 0 && *m.musicEnabled_59DBE4 != 0 {
+			*m.playbackPhase_69BA70 = 3
 			break
 		}
-		if current_block.Inner.MusicIdx == 0 {
+		if requestSlot.Request.TrackIndex == 0 {
 			break
 		}
-		if *m.dword_587000_93156 != 0 {
-			m.timer.Timers[0].SetRaw(0x4000)
-			if m.startPlay(&current_block.Inner) {
-				*m.dword_5d4594_816348 = 1
-				current_block.Loaded = 1
+		if *m.musicEnabled_59DBE4 != 0 {
+			m.trackFadeTimers_69B9A8.Timers[0].SetRaw(0x4000)
+			if m.startTrack_43D6C0(&requestSlot.Request) {
+				*m.playbackPhase_69BA70 = 1
+				requestSlot.Started = 1
 			} else {
-				current_block.Inner.MusicIdx = 0
+				requestSlot.Request.TrackIndex = 0
 			}
 		}
 	case 1:
-		if *m.dword_587000_93156 != 0 && current_block.Inner.MusicIdx == m.currentPlaying.MusicIdx && m.playingStream != 0 && m.playingStream.Status() != 2 {
-			if m.dword_5d4594_816356 != 0 {
-				*m.dword_5d4594_816348 = 4
-				m.timer.Timers[0].SetInterp(0)
+		if *m.musicEnabled_59DBE4 != 0 && requestSlot.Request.TrackIndex == m.playingTrack_69B970.TrackIndex && m.playingStream_69BA80 != 0 && m.playingStream_69BA80.Status() != 2 {
+			if m.pauseDepth_69BA78 != 0 {
+				*m.playbackPhase_69BA70 = 4
+				m.trackFadeTimers_69B9A8.Timers[0].SetInterp(0)
 			}
 		} else {
-			*m.dword_5d4594_816348 = 2
-			m.timer.Timers[0].SetInterp(0)
+			*m.playbackPhase_69BA70 = 2
+			m.trackFadeTimers_69B9A8.Timers[0].SetInterp(0)
 		}
 	case 2:
-		if m.playingStream == 0 || m.playingStream.Status() == 2 || (m.timer.Timers[0].Current&0xFFFF0000) == 0 {
-			m.Sub_43D650()
-			*m.dword_5d4594_816348 = 0
+		if m.playingStream_69BA80 == 0 || m.playingStream_69BA80.Status() == 2 || (m.trackFadeTimers_69B9A8.Timers[0].Current&0xFFFF0000) == 0 {
+			m.CloseMusicStream_43D650()
+			*m.playbackPhase_69BA70 = 0
 		}
 	case 3:
-		if m.dword_5d4594_816356 != 0 && *m.dword_587000_93156 != 0 {
+		if m.pauseDepth_69BA78 != 0 && *m.musicEnabled_59DBE4 != 0 {
 			break
 		}
-		if *m.dword_587000_93156 != 0 || current_block.Inner.MusicIdx != m.currentPlaying.MusicIdx || m.playingStream == 0 || m.playingStream.Status() == 2 {
-			m.Sub_43D650()
-			*m.dword_5d4594_816348 = 0
+		if *m.musicEnabled_59DBE4 != 0 || requestSlot.Request.TrackIndex != m.playingTrack_69B970.TrackIndex || m.playingStream_69BA80 == 0 || m.playingStream_69BA80.Status() == 2 {
+			m.CloseMusicStream_43D650()
+			*m.playbackPhase_69BA70 = 0
 		} else {
-			m.timer.Timers[0].SetInterp(0x4000)
-			m.unpause()
-			*m.dword_5d4594_816348 = 1
+			m.trackFadeTimers_69B9A8.Timers[0].SetInterp(0x4000)
+			m.resumeStream_43D6A0()
+			*m.playbackPhase_69BA70 = 1
 		}
 	case 4:
-		if m.playingStream != 0 && m.playingStream.Status() != 2 {
-			if m.timer.Timers[0].Current&0xFFFF0000 != 0 {
-				m.pause()
-				*m.dword_5d4594_816348 = 3
+		if m.playingStream_69BA80 != 0 && m.playingStream_69BA80.Status() != 2 {
+			if m.trackFadeTimers_69B9A8.Timers[0].Current&0xFFFF0000 != 0 {
+				m.pauseStream_43D680()
+				*m.playbackPhase_69BA70 = 3
 			}
 		} else {
-			m.Sub_43D650()
-			*m.dword_5d4594_816348 = 0
+			m.CloseMusicStream_43D650()
+			*m.playbackPhase_69BA70 = 0
 		}
 	}
 }
 
-func (m *Module) SetNextMusic(a1 MusicState) {
-	if a1.Volume > 100 {
-		a1.Volume = 100
+func (m *Module) QueueMusicRequest_43D9E0(request MusicState) {
+	if request.Volume > 100 {
+		request.Volume = 100
 	}
-	if m.dword_5d4594_816344 != 0 {
-		m.block_5d4594_816060 = a1
+	if m.overrideActive_69BA6C != 0 {
+		m.postOverrideTrack_69B950 = request
 	} else {
-		m.block_idx = (m.block_idx + 1) % uint32(len(m.blocks))
-		m.blocks[m.block_idx] = MusicBlock{Inner: a1, Loaded: 0}
+		m.trackSlotIndex_69BA74 = (m.trackSlotIndex_69BA74 + 1) % uint32(len(m.trackSlots_69B980))
+		m.trackSlots_69B980[m.trackSlotIndex_69BA74] = MusicBlock{Request: request, Started: 0}
 	}
 }
 
-func (m *Module) Sub_43DBD0() {
-	m.dword_5d4594_816356 += 1
-	m.Update()
+func (m *Module) PushMusicPause_43DBD0() {
+	m.pauseDepth_69BA78 += 1
+	m.UpdatePlayback_43D440()
 }
 
-func (m *Module) Sub_43DBE0() {
-	if m.dword_5d4594_816356 > 0 {
-		m.dword_5d4594_816356 -= 1
+func (m *Module) PopMusicPause_43DBE0() {
+	if m.pauseDepth_69BA78 > 0 {
+		m.pauseDepth_69BA78 -= 1
 	}
-	m.Update()
+	m.UpdatePlayback_43D440()
 }
 
-func (m *Module) Sub_43DC40() bool {
-	if *m.dword_5d4594_816340 == 0 {
+func (m *Module) MusicStreamActive_43DC40() bool {
+	if *m.initialized_69BA68 == 0 {
 		return false
 	}
-	if *m.dword_5d4594_816348 != 1 && *m.dword_5d4594_816348 != 4 && *m.dword_5d4594_816348 != 2 {
+	if *m.playbackPhase_69BA70 != 1 && *m.playbackPhase_69BA70 != 4 && *m.playbackPhase_69BA70 != 2 {
 		return false
 	}
 	return true
 }
 
-func (m *Module) Sub_43DD70(a1, a2 uint32) {
-	m.block_5d4594_816060 = m.GetCurrentBlock()
-	m.SetNextMusic(MusicState{MusicIdx: a1, Volume: a2, Position: 0, D: 0})
-	m.dword_5d4594_816344 = 1
+func (m *Module) BeginMusicOverride_43DD70(trackIndex, volume uint32) {
+	m.postOverrideTrack_69B950 = m.CurrentMusicRequest_43DD10()
+	m.QueueMusicRequest_43D9E0(MusicState{TrackIndex: trackIndex, Volume: volume, Position: 0, SavedWord12: 0})
+	m.overrideActive_69BA6C = 1
 }
 
-func (m *Module) Sub_43DDA0() {
-	m.dword_5d4594_816344 = 0
-	m.SetNextMusic(m.block_5d4594_816060)
+func (m *Module) EndMusicOverride_43DDA0() {
+	m.overrideActive_69BA6C = 0
+	m.QueueMusicRequest_43D9E0(m.postOverrideTrack_69B950)
 }

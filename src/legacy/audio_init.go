@@ -27,20 +27,20 @@ func initDialog() {
 		},
 		memmap.PtrT[timer.TimerGroup](0x5D4594, 830876),
 		memmap.PtrT[timer.TimerGroup](0x5D4594, 830980),
-		(*timer.TimerGroup)(audioPointers.ordinaryMusicTimer),
+		(*timer.TimerGroup)(audioPointers.masterVolumeTimers_59ACE8),
 		(*timer.TimerGroup)(audioPointers.dialogTimer),
 		LegacyCDInstallPath_413890,
 
 		func() ail.Driver {
-			drv := Sub_43F130()
+			drv := DigitalAudioDriver_43F130()
 			setDialogAudioDriver(drv)
 			return drv
 		},
-		func() { MusicModule.Sub_43DBD0() },
-		func() { MusicModule.Sub_43DBE0() },
-		func() bool { return MusicModule.Sub_43DC40() },
+		func() { MusicModule.PushMusicPause_43DBD0() },
+		func() { MusicModule.PopMusicPause_43DBE0() },
+		func() bool { return MusicModule.MusicStreamActive_43DC40() },
 		Set_dword_5d4594_831080,
-		func() uint32 { return uint32(Get_dword_587000_93160()) },
+		func() uint32 { return uint32(MusicUsingCDInstallPath_59DBE8()) },
 	)
 }
 
@@ -50,45 +50,45 @@ func Set_dword_5d4594_831080(v uint32) {
 
 func initMusic() {
 	var (
-		dword_5d4594_816368      *uint32            = &clientAudioStorage.music_word_816368
-		dword_5d4594_816372      *uint32            = &clientAudioStorage.music_word_816372
-		dword_587000_93156       *uint32            = &clientAudioStorage.music_enabled
-		dword_587000_93160       *uint32            = &clientAudioStorage.music_idle
-		dword_5d4594_816340      *uint32            = &clientAudioStorage.music_initialized
-		counter_5d4594_816244    *timer.TimerGroup  = memmap.PtrT[timer.TimerGroup](0x5d4594, 816244)
-		ptr_counter_587000_81128 **timer.TimerGroup = (**timer.TimerGroup)(unsafe.Pointer(&audioPointers.ordinaryMusicTimer))
-		dword_5d4594_816348      *uint32            = &clientAudioStorage.music_state
+		musicStackDepth_69BA84    *uint32            = &clientAudioStorage.musicStackDepth_69BA84
+		musicScopeDepth_69BA88    *uint32            = &clientAudioStorage.musicScopeDepth_69BA88
+		musicEnabled_59DBE4       *uint32            = &clientAudioStorage.musicEnabled_59DBE4
+		usingCDInstallPath_59DBE8 *uint32            = &clientAudioStorage.musicUsingCDInstallPath_59DBE8
+		initialized_69BA68        *uint32            = &clientAudioStorage.musicInitialized_69BA68
+		musicVolumeTimers_69BA08  *timer.TimerGroup  = memmap.PtrT[timer.TimerGroup](0x5d4594, 816244)
+		masterVolumeTimers_59ACE8 **timer.TimerGroup = (**timer.TimerGroup)(unsafe.Pointer(&audioPointers.masterVolumeTimers_59ACE8))
+		playbackPhase_69BA70      *uint32            = &clientAudioStorage.musicPlaybackPhase_69BA70
 	)
 	MusicModule = music.NewModule(
 		"music",
-		dword_5d4594_816368,
-		dword_5d4594_816372,
+		musicStackDepth_69BA84,
+		musicScopeDepth_69BA88,
 		&musicAudioDriver,
-		dword_587000_93156,
-		dword_587000_93160,
-		dword_5d4594_816340,
-		counter_5d4594_816244,
-		ptr_counter_587000_81128,
-		dword_5d4594_816348,
+		musicEnabled_59DBE4,
+		usingCDInstallPath_59DBE8,
+		initialized_69BA68,
+		musicVolumeTimers_69BA08,
+		masterVolumeTimers_59ACE8,
+		playbackPhase_69BA70,
 		func() ail.Driver {
-			drv := Sub_43F130()
+			drv := DigitalAudioDriver_43F130()
 			setMusicAudioDriver(drv)
 			return drv
 		},
-		checkDialogs,
+		dialogBlocksCDFallback,
 		LegacyCDInstallPath_413890,
 		PlatformTicks,
 	)
 }
 
-func Sub_43D990() {
-	MusicModule.SetNextMusic(music.MusicState{})
+func QueueMusicStop_43D990() {
+	MusicModule.QueueMusicRequest_43D9E0(music.MusicState{})
 }
 
-func checkDialogs() bool {
+func dialogBlocksCDFallback() bool {
 	return Dialogs.IsFallbackMode() != 0 && Dialogs.Sub_44D930()
 }
 
-func Sub_43D9B0(a1, a2 uint32) {
-	MusicModule.SetNextMusic(music.MusicState{MusicIdx: a1, Volume: a2, Position: 0, D: 0})
+func QueueMusicTrack_43D9B0(trackIndex, volume uint32) {
+	MusicModule.QueueMusicRequest_43D9E0(music.MusicState{TrackIndex: trackIndex, Volume: volume, Position: 0, SavedWord12: 0})
 }

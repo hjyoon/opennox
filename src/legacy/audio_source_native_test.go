@@ -57,10 +57,10 @@ func TestAudioSourceNativeCLayouts(t *testing.T) {
 func TestAudioSourceNativeDriverCABI(t *testing.T) {
 	a := newASNArena(t)
 	h := ail.Driver(uintptr(a.take(16)))
-	old := Sub_43F130
-	t.Cleanup(func() { Sub_43F130 = old })
+	old := DigitalAudioDriver_43F130
+	t.Cleanup(func() { DigitalAudioDriver_43F130 = old })
 	for _, handle := range []ail.Driver{0, h} {
-		Sub_43F130 = func() ail.Driver { return handle }
+		DigitalAudioDriver_43F130 = func() ail.Driver { return handle }
 		if got := asnDriver(); got != uintptr(handle) {
 			t.Fatalf("public driver getter truncated: %x != %x", got, handle)
 		}

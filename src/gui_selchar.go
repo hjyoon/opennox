@@ -1000,7 +1000,7 @@ func sub_4505B0() {
 }
 
 func sub_43DDA0() {
-	legacy.MusicModule.Sub_43DDA0()
+	legacy.MusicModule.EndMusicOverride_43DDA0()
 }
 
 func sub_450580() {

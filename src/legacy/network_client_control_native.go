@@ -89,11 +89,11 @@ func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, b
 			sub40A1F0Native(0)
 		}
 	case netmsg.MSG_MUSIC_EVENT:
-		Sub_43D9B0(uint32(data[1]), uint32(data[2]))
+		QueueMusicTrack_43D9B0(uint32(data[1]), uint32(data[2]))
 	case netmsg.MSG_MUSIC_PUSH_EVENT:
-		pushScriptMusic()
+		pushScriptMusic_43DA80()
 	case netmsg.MSG_MUSIC_POP_EVENT:
-		restoreScriptMusic()
+		restoreScriptMusic_43DAD0()
 	}
 	return size, true
 }

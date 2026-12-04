@@ -30,12 +30,12 @@ func newTestDialog(t *testing.T) *Dialog {
 	ail.Startup()
 	dr := ail.WaveOutOpen()
 
-	sub_43DBD0 := func() {}
-	sub_43DBE0 := func() {}
-	sub_43DC40 := func() bool { return false }
+	pushMusicPause := func() {}
+	popMusicPause := func() {}
+	musicStreamActive := func() bool { return false }
 	set_dword_5d4594_831080 := func(v uint32) {
 	}
-	get_dword_587000_93160 := func() uint32 {
+	musicUsingCDInstallPath := func() uint32 {
 		return 0
 	}
 
@@ -73,12 +73,12 @@ func newTestDialog(t *testing.T) *Dialog {
 		func() ail.Driver {
 			return dr
 		},
-		sub_43DBD0,
-		sub_43DBE0,
-		sub_43DC40,
+		pushMusicPause,
+		popMusicPause,
+		musicStreamActive,
 
 		set_dword_5d4594_831080,
-		get_dword_587000_93160,
+		musicUsingCDInstallPath,
 	)
 }
 

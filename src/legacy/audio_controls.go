@@ -49,11 +49,11 @@ func dialogAudioDriverLegacyMirror() uint32 {
 	return uint32(*dialogAudioDriverWord)
 }
 
-func Get_dword_5d4594_816376() ail.Driver {
+func MusicDriver_69BA8C() ail.Driver {
 	return musicAudioDriver
 }
 
-func Set_dword_5d4594_816376(drv ail.Driver) {
+func SetMusicDriver_69BA8C(drv ail.Driver) {
 	setMusicAudioDriver(drv)
 }
 
@@ -61,9 +61,9 @@ func LegacyCDInstallPath_413890() string {
 	return alloc.GoString((*byte)(legacyCDInstallPath_413890()))
 }
 
-func Sub_43DC00() { clientAudioStorage.music_enabled = 0 }
+func DisableMusic_43DC00() { clientAudioStorage.musicEnabled_59DBE4 = 0 }
 
-func Sub_43DC30() int { return int(clientAudioStorage.music_enabled) }
+func MusicEnabled_43DC30() int { return int(clientAudioStorage.musicEnabled_59DBE4) }
 
 func Sub_453050() { setAudioEffectsEnabled(0) }
 

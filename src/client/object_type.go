@@ -155,7 +155,7 @@ func (c *clientObjTypes) ReadType(thg *binfile.MemFile, buf []byte) error {
 		typ.Name = alloc.InternCString(id)
 	}
 	typ.MenuIcon = -1
-	typ.Field_1c = int32(len(c.byInd))
+	typ.TypeIndex = int32(len(c.byInd))
 	c.byInd = append(c.byInd, typ)
 	typ.ObjFlags |= 0x1000000
 	typ.LightFlags = 0
@@ -208,18 +208,18 @@ type ObjectType struct {
 	HalfWidth             uint8           // PE32 +0x0C. Half of the SIZE width, used as the drawable X anchor.
 	HalfHeight            uint8           // PE32 +0x0D. Half of the SIZE height, used as the drawable Y anchor.
 	Weight                uint8           // 3, 0xe, 14
-	LightFlags            uint8           // 3, 0xf, 15
+	LightFlags            uint8           // PE32 +0x0F. LIGHTCOLOR sets 2 at 0044B2B7.
 	LightDirectionMode    uint32          // PE32 +0x10. Copied to drawable +0x0A8 by 0044D176.
 	ShapeKind             uint16          // 5, 0x14, 20
 	Z                     uint16          // 5, 0x16, 22
-	LightDir              uint16          // 6, 0x18, 24
-	LightPenumbra         uint16          // 6, 0x1a, 26
-	Field_1c              int32           // 7, 0x1c, 28, ID? index?
+	LightDir              uint16          // PE32 +0x18. LIGHTDIRECTION parser 0044B2D0.
+	LightPenumbra         uint16          // PE32 +0x1A. LIGHTPENUMBRA parser 0044B330.
+	TypeIndex             int32           // PE32 +0x1C. 0044C9E3 assigns the index into the type table referenced by 0069F224.
 	ObjClass              object.Class    // 8, 0x20, 32
 	ObjSubClass           object.SubClass // 9, 0x24, 36
 	ObjFlags              object.Flags    // 10, 0x28, 40
-	LightIntensity        float32         // 11, 0x2c, 44
-	LightColor            noxrender.RGB   // 12-14, 0x30-0x38, 48-56
+	LightIntensity        float32         // PE32 +0x2C. LIGHTINTENSITY parser 0044B230.
+	LightColor            noxrender.RGB   // PE32 +0x30, +0x34, +0x38. LIGHTCOLOR parser 0044B250 writes the RGB integers.
 	Field_3c              uint32          // 15, 0x3c
 	ShapeR                float32         // 16, 0x40, 64
 	ZSizeMin              float32         // 17, 0x44, 68
@@ -255,7 +255,7 @@ func (t *ObjectType) Index() int {
 	if t == nil {
 		return 0
 	}
-	return int(t.Field_1c)
+	return int(t.TypeIndex)
 }
 
 func RegisterThingParse(name string, fnc ThingFieldFunc) {

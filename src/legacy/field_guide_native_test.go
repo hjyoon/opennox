@@ -37,7 +37,7 @@ func TestFieldGuideNative427070PartialLoadAndReload(t *testing.T) {
 	} {
 		name := server.RewardFieldGuideName4F0D20(id + 1)
 		types[name] = &client.ObjectType{
-			Name: alloc.InternCString(name), Field_1c: int32(101 + id), ObjSubClass: subclass,
+			Name: alloc.InternCString(name), TypeIndex: int32(101 + id), ObjSubClass: subclass,
 		}
 	}
 	var stringsLoaded, imagesLoaded []string
@@ -82,7 +82,7 @@ func TestFieldGuideNative427070PartialLoadAndReload(t *testing.T) {
 	}
 
 	if !loadFieldGuides(func(name string) *client.ObjectType {
-		return &client.ObjectType{Name: alloc.InternCString(name), Field_1c: 200}
+		return &client.ObjectType{Name: alloc.InternCString(name), TypeIndex: 200}
 	}, translate, image) {
 		t.Fatal("complete field guide load failed")
 	}

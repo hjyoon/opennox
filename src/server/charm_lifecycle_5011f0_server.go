@@ -136,7 +136,7 @@ func (s *Server) CharmStart5011F0(record *DurSpell, runtime CharmRuntime5011F0) 
 			mode int32,
 			self *Object,
 		) *Object {
-			return s.Nox_xxx_spellFlySearchTarget(
+			return s.FindSpellProjectileTarget_540610(
 				position, caster, things.SpellFlags(flags), distance, int(mode), self,
 			)
 		},

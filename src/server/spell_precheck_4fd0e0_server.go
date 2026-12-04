@@ -67,7 +67,7 @@ func spellPrecheckServerDeps4FD0E0(s *Server) spellPrecheckNativeDeps4FD0E0 {
 			return rewardSpellClassCheck4F09F0(flags, uint32(class))
 		},
 		summonAllowed: func(spellID int32, owner *Object) int32 {
-			if Sub_57AEE0(spell.ID(spellID), owner) {
+			if SummonAllowedForSpell_57AEE0(spell.ID(spellID), owner) {
 				return 1
 			}
 			return 0

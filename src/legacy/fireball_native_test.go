@@ -374,7 +374,7 @@ func fireballActualC(route int, id int32, second, caster, firing *server.Object,
 		return cfixture.FireballActualC(id, second, caster, firing, arg, level)
 	}
 	if route == 1 {
-		return int32(Nox_spells_call_intint6_go(cfixture.FireballEntry(), spell.ID(id), second, caster, firing, arg, int(level)))
+		return int32(CallInstantSpellNative(cfixture.FireballEntry(), spell.ID(id), second, caster, firing, arg, int(level)))
 	}
 	return int32(Nox_xxx_castFireball_52C790(spell.ID(id), second, caster, firing, arg, int(level)))
 }

@@ -23,7 +23,7 @@ func TestEarthquakeDamageRetiredCCallback52DEC0(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(goRaw), "C.") || strings.Contains(string(goRaw), "Nox_spells_call_intint6_go") {
+	if strings.Contains(string(goRaw), "C.") || strings.Contains(string(goRaw), "CallInstantSpellNative") {
 		t.Fatal("native Earthquake bridge still binds the retired callback or dispatcher")
 	}
 }

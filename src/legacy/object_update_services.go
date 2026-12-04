@@ -188,7 +188,7 @@ var magicMissileUpdateRuntime53BDA0 = func() server.MagicMissileUpdateRuntime53B
 		Frame: world.Frame,
 		FPS:   world.TickRate,
 		SearchTarget: func(missile, owner *server.Object) *server.Object {
-			return world.Nox_xxx_spellFlySearchTarget(nil, missile, things.SpellOffensive, 600, 0, owner)
+			return world.FindSpellProjectileTarget_540610(nil, missile, things.SpellOffensive, 600, 0, owner)
 		},
 		Collide:       func(missile *server.Object) { missile.CallCollide(0, 0) },
 		CollideResult: callRawMagicMissileCollision53BDA0,
@@ -331,7 +331,7 @@ var spellProjectileUpdateRuntime53B940 = func() server.SpellProjectileUpdateRunt
 		Lifetime: world.Balance.Float,
 		SearchTarget: func(missile, owner *server.Object, spellID uint32) *server.Object {
 			flags := world.Spells.Flags(spell.ID(spellID))
-			return world.Nox_xxx_spellFlySearchTarget(nil, missile, flags, 600, 0, owner)
+			return world.FindSpellProjectileTarget_540610(nil, missile, flags, 600, 0, owner)
 		},
 		SendPointFX: func(pos types.Pointf) {
 			world.SendPointFX_522FF0(netmsg.Op(150), pos)

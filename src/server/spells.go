@@ -416,88 +416,90 @@ func (sp *serverSpells) RefreshLocalizedText() {
 	}
 }
 
-func (s *Server) Nox_xxx_spellFlySearchTarget(pos *types.Pointf, mslo Obj, sflags things.SpellFlags, dist float32, a5 int, self *Object) *Object {
-	msl := ToObject(mslo)
-	if self != nil && self.Class().Has(object.ClassPlayer) && sflags.Has(things.SpellOffensive) {
-		if curTarg := self.UpdateDataPlayer().CursorTarget; curTarg != nil {
-			if s.IsEnemyTo(self, curTarg) && ((a5 == 1) || (a5 == 0) && msl != curTarg) {
-				return curTarg
+// FindSpellProjectileTarget_540610 follows the cursor and area search in GAME.EXE 00540610.
+// The cursor gate checks includeSource against both 0 and 1. The area scan accepts any nonzero value.
+func (s *Server) FindSpellProjectileTarget_540610(aimPos *types.Pointf, source Obj, spellFlags things.SpellFlags, radius float32, includeSource int, cursorOwner *Object) *Object {
+	sourceObject := ToObject(source)
+	if cursorOwner != nil && cursorOwner.Class().Has(object.ClassPlayer) && spellFlags.Has(things.SpellOffensive) {
+		if cursorTarget := cursorOwner.UpdateDataPlayer().CursorTarget; cursorTarget != nil {
+			if s.IsEnemyTo(cursorOwner, cursorTarget) && ((includeSource == 1) || (includeSource == 0) && sourceObject != cursorTarget) {
+				return cursorTarget
 			}
 		}
 	}
 	var center types.Pointf
-	if pos == nil {
-		if msl == nil {
+	if aimPos == nil {
+		if sourceObject == nil {
 			return nil
 		}
-		center = msl.Pos()
-	} else if msl != nil {
-		pos1 := msl.Pos()
-		if s.MapTraceRay(pos1, *pos, MapTraceFlag1|MapTraceFlag3) {
-			center = *pos
+		center = sourceObject.Pos()
+	} else if sourceObject != nil {
+		sourcePos := sourceObject.Pos()
+		if s.MapTraceRay(sourcePos, *aimPos, MapTraceFlag1|MapTraceFlag3) {
+			center = *aimPos
 		} else {
-			center = pos1
+			center = sourcePos
 		}
 	} else {
-		center = *pos
+		center = *aimPos
 	}
-	dist2 := dist * dist
-	owner := msl.FindOwnerChainPlayer()
-	rect := types.Rectf{
-		Min: center.Sub(types.Ptf(dist, dist)),
-		Max: center.Add(types.Ptf(dist, dist)),
+	radiusSquared := radius * radius
+	sourceOwner := sourceObject.FindOwnerChainPlayer()
+	searchBounds := types.Rectf{
+		Min: center.Sub(types.Ptf(radius, radius)),
+		Max: center.Add(types.Ptf(radius, radius)),
 	}
 	var (
-		minDist float32 = 1e+08
-		found   *Object
+		nearestDistanceSquared float32 = 1e+08
+		nearestTarget          *Object
 	)
-	s.Map.EachObjInRect(rect, func(it *Object) bool {
-		if !(a5 != 0 || msl != it) {
+	s.Map.EachObjInRect(searchBounds, func(candidate *Object) bool {
+		if !(includeSource != 0 || sourceObject != candidate) {
 			return true
 		}
-		if !it.Class().HasAny(object.MaskTargets) {
+		if !candidate.Class().HasAny(object.MaskTargets) {
 			return true
 		}
-		if it.Class().Has(object.ClassMonster) && (it.SubClass()&0x8000 != 0) {
+		if candidate.Class().Has(object.ClassMonster) && (candidate.SubClass()&0x8000 != 0) {
 			return true
 		}
-		if it.Class().Has(object.ClassPlayer) && it.ControllingPlayer().StatusFlags&0x1 != 0 {
+		if candidate.Class().Has(object.ClassPlayer) && candidate.ControllingPlayer().StatusFlags&0x1 != 0 {
 			return true
 		}
-		if it.Flags().HasAny(object.FlagDestroyed | object.FlagDead) {
+		if candidate.Flags().HasAny(object.FlagDestroyed | object.FlagDead) {
 			return true
 		}
-		if it.Class().Has(object.ClassMonster) && (it.SubClass()&0x4000 != 0) {
+		if candidate.Class().Has(object.ClassMonster) && (candidate.SubClass()&0x4000 != 0) {
 			return true
 		}
-		it.FindOwnerChainPlayer() // FIXME: result unused!
-		if sflags.Has(things.SpellOffensive) && !s.IsEnemyTo(msl, it) {
+		candidate.FindOwnerChainPlayer() // FIXME: result unused!
+		if spellFlags.Has(things.SpellOffensive) && !s.IsEnemyTo(sourceObject, candidate) {
 			return true
 		}
-		opos := it.Pos()
-		dx := center.X - opos.X
-		dy := center.Y - opos.Y
-		odist := dy*dy + dx*dx
-		if odist > dist2 {
+		candidatePos := candidate.Pos()
+		dx := center.X - candidatePos.X
+		dy := center.Y - candidatePos.Y
+		distanceSquared := dy*dy + dx*dx
+		if distanceSquared > radiusSquared {
 			return true
 		}
-		if msl != nil && !s.CanInteract(msl, it, 0) {
+		if sourceObject != nil && !s.CanInteract(sourceObject, candidate, 0) {
 			return true
 		}
-		if owner != nil && !s.CanInteract(owner, it, 0) {
+		if sourceOwner != nil && !s.CanInteract(sourceOwner, candidate, 0) {
 			return true
 		}
-		if odist < minDist {
-			found = it
-			minDist = odist
+		if distanceSquared < nearestDistanceSquared {
+			nearestTarget = candidate
+			nearestDistanceSquared = distanceSquared
 		}
 		return true
 	})
-	return found
+	return nearestTarget
 }
 
-func Sub_57AEE0(sp spell.ID, u *Object) bool {
-	return sp < spell.SPELL_SUMMON_BAT || sp > spell.SPELL_SUMMON_URCHIN_SHAMAN || u.Nox_xxx_countControlledCreatures_500D10() <= 4
+func SummonAllowedForSpell_57AEE0(spellID spell.ID, owner *Object) bool {
+	return spellID < spell.SPELL_SUMMON_BAT || spellID > spell.SPELL_SUMMON_URCHIN_SHAMAN || owner.Nox_xxx_countControlledCreatures_500D10() <= 4
 }
 
 func SpellIsSummon(sp spell.ID) bool {

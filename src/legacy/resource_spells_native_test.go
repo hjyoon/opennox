@@ -496,15 +496,15 @@ func resourceSpellActualC(route, mode int, id int32, second, caster, fourth *ser
 	}
 	if route == 1 {
 		entry := cfixture.ResourceSpellEntry(mode)
-		return int32(Nox_spells_call_intint6_go(entry, spell.ID(id), second, caster, fourth, arg, int(level)))
+		return int32(CallInstantSpellNative(entry, spell.ID(id), second, caster, fourth, arg, int(level)))
 	}
 	switch mode {
 	case 0:
-		return int32(Nox_xxx_castSpellWinkORrestoreHealth_52BF20(spell.ID(id), second, caster, fourth, arg, int(level)))
+		return int32(CastRestoreHealth_52BF20(spell.ID(id), second, caster, fourth, arg, int(level)))
 	case 1:
-		return int32(Sub_52BF50(spell.ID(id), second, caster, fourth, arg, int(level)))
+		return int32(CastRestoreMana_52BF50(spell.ID(id), second, caster, fourth, arg, int(level)))
 	case 2:
-		return int32(Sub_52DD50(spell.ID(id), second, caster, fourth, arg, int(level)))
+		return int32(CastLesserHeal_52DD50(spell.ID(id), second, caster, fourth, arg, int(level)))
 	default:
 		panic("unknown resource spell")
 	}

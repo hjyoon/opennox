@@ -182,7 +182,7 @@ func createSpellProjectileServerDeps4FDDA0(
 			mode int32,
 			self *Object,
 		) *Object {
-			return s.Nox_xxx_spellFlySearchTarget(
+			return s.FindSpellProjectileTarget_540610(
 				aim, source, things.SpellFlags(flags), distance, int(mode), self,
 			)
 		},

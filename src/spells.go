@@ -64,13 +64,13 @@ func nox_xxx_spellAwardAll2_4EFC80(p *server.Player) {
 		AwardProtection: func(token uint32, index, level int32) {
 			legacy.Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(token, int(index), int(level))
 		},
-		GrantSpell: func(unit *server.Object, spellID, a3, a4, a5 int32) {
+		GrantSpell: func(unit *server.Object, spellID, notify, shop, override int32) {
 			_ = legacy.Nox_xxx_spellGrantToPlayer_4FB550(
 				unit,
 				spell.ID(spellID),
-				int(a3),
-				int(a4),
-				int(a5),
+				int(notify),
+				int(shop),
+				int(override),
 			)
 		},
 		ApplyProtection: func(token uint32, levels *[137]uint32, count int32) {
@@ -569,30 +569,30 @@ func (s *Server) RandomSpell4FE060(firstMask, secondMask uint32) int32 {
 // castSpellAtLevel is the compatibility route for script APIs that explicitly
 // supply a level. GAME.EXE 004FDD20 itself never accepts such an argument and
 // is exposed separately through CastSpellByUser4FDD20 above.
-func (s *Server) castSpellAtLevel(spellInd spell.ID, lvl int, u *server.Object, a3 *server.SpellAcceptArg) bool {
-	if s.Spells.HasFlags(spellInd, things.SpellOffensive) {
-		asObjectS(u).DisableEnchant(server.ENCHANT_INVISIBLE)
-		asObjectS(u).DisableEnchant(server.ENCHANT_INVULNERABLE)
-		s.Spells.Dur.CancelFor(spell.SPELL_OVAL_SHIELD, u)
+func (s *Server) castSpellAtLevel(spellID spell.ID, level int, caster *server.Object, arg *server.SpellAcceptArg) bool {
+	if s.Spells.HasFlags(spellID, things.SpellOffensive) {
+		asObjectS(caster).DisableEnchant(server.ENCHANT_INVISIBLE)
+		asObjectS(caster).DisableEnchant(server.ENCHANT_INVULNERABLE)
+		s.Spells.Dur.CancelFor(spell.SPELL_OVAL_SHIELD, caster)
 	}
-	if !s.Spells.HasFlags(spellInd, things.SpellTargeted) || u == a3.Obj {
-		return s.Nox_xxx_spellAccept4FD400(spellInd, u, u, u, a3, lvl)
+	if !s.Spells.HasFlags(spellID, things.SpellTargeted) || caster == arg.Obj {
+		return s.Nox_xxx_spellAccept4FD400(spellID, caster, caster, caster, arg, level)
 	}
-	s.CreateSpellProjectile4FDDA0(u, a3.Obj, spellInd)
+	s.CreateSpellProjectile4FDDA0(caster, arg.Obj, spellID)
 	return true
 }
 
-func (s *Server) castSpellBy(spellInd spell.ID, lvl int, caster *server.Object, targ server.Obj, targPos types.Pointf) bool {
-	sa, freeArg := alloc.New(server.SpellAcceptArg{})
+func (s *Server) castSpellBy(spellID spell.ID, level int, caster *server.Object, target server.Obj, targetPos types.Pointf) bool {
+	arg, freeArg := alloc.New(server.SpellAcceptArg{})
 	defer freeArg()
-	sa.Obj = server.ToObject(targ)
-	sa.Pos = targPos
-	return s.castSpellByUserAtLevel(spellInd, lvl, caster, sa)
+	arg.Obj = server.ToObject(target)
+	arg.Pos = targetPos
+	return s.castSpellByUserAtLevel(spellID, level, caster, arg)
 }
 
-func (s *Server) castSpellByUserAtLevel(spellInd spell.ID, lvl int, u *server.Object, sa *server.SpellAcceptArg) bool {
-	if lvl < 0 {
-		lvl = int(s.Server.SpellPower4FE7B0(spellInd, u))
+func (s *Server) castSpellByUserAtLevel(spellID spell.ID, level int, caster *server.Object, arg *server.SpellAcceptArg) bool {
+	if level < 0 {
+		level = int(s.Server.SpellPower4FE7B0(spellID, caster))
 	}
-	return s.castSpellAtLevel(spellInd, lvl, u, sa)
+	return s.castSpellAtLevel(spellID, level, caster, arg)
 }

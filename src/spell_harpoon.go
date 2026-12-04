@@ -205,7 +205,7 @@ func (a *abilityHarpoon) Update(bolt *server.Object) {
 	if d.target == nil {
 		if obj4 == nil {
 			aim := d.getAim()
-			obj6 := a.s.Nox_xxx_spellFlySearchTarget(&aim, bolt, 32, a.maxDist, 0, owner)
+			obj6 := a.s.FindSpellProjectileTarget_540610(&aim, bolt, 32, a.maxDist, 0, owner)
 			*(**server.Object)(bud) = obj6
 			if obj6 != nil {
 				if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(bolt.Pos(), int16(bolt.Direction1), obj6.Pos())&0x1 == 0 {

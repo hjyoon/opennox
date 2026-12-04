@@ -28,7 +28,7 @@ func (s *Server) SpellGreaterHealCreate52F220(record *DurSpell, runtime SpellGre
 		loadAim:    func(record *DurSpell) *types.Pointf { return &record.Pos2 },
 		spellFlags: func(id uint32) uint32 { return uint32(s.Spells.Flags(spell.ID(id))) },
 		searchTarget: func(aim *types.Pointf, caster *Object, flags uint32, distance float32, mode int, self *Object) *Object {
-			return s.Nox_xxx_spellFlySearchTarget(aim, caster, things.SpellFlags(flags), distance, mode, self)
+			return s.FindSpellProjectileTarget_540610(aim, caster, things.SpellFlags(flags), distance, mode, self)
 		},
 		adjustHP:    runtime.AdjustHP,
 		storeTarget: func(record *DurSpell, target *Object) { record.Target48 = target },

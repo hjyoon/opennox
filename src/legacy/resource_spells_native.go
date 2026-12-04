@@ -98,22 +98,22 @@ func resourceSpellFloat32ToZero52DD50(value float64) float32 {
 	return stored
 }
 
-func resourceLesserHeal52DD50(spellID int32, second, caster *server.Object, arg *server.SpellAcceptArg, deps resourceSpellDeps52BF20) int32 {
+func resourceLesserHeal52DD50(spellID int32, source, owner *server.Object, arg *server.SpellAcceptArg, deps resourceSpellDeps52BF20) int32 {
 	target := arg.Obj
 	if target == nil {
 		return 0
 	}
 	currentHP := deps.hp(arg.Obj)
 	maximumHP := deps.maximumHP(target)
-	if currentHP == maximumHP && second == arg.Obj {
+	if currentHP == maximumHP && source == arg.Obj {
 		cost := deps.cost(spellID, 1)
-		deps.recharge(caster, cost)
+		deps.recharge(owner, cost)
 		return 1
 	}
 	amount := resourceSpellFloat32ToZero52DD50(deps.balance("LesserHealAmount"))
-	if caster != nil && caster.Class().Has(object.ClassPlayer) {
-		player := caster.UpdateDataPlayer().Player
-		// The original requires this owner. Nil-safe Player accessors must
+	if owner != nil && owner.Class().Has(object.ClassPlayer) {
+		player := owner.UpdateDataPlayer().Player
+		// The original requires the owning player. Nil-safe Player accessors must
 		// not silently reinterpret missing data as the Warrior class.
 		if player == nil {
 			panic("nil Player in resource spell caster")
@@ -129,8 +129,8 @@ func resourceLesserHeal52DD50(spellID int32, second, caster *server.Object, arg 
 	// Sound lookup can change the live target. The original saves the audio
 	// object after HP adjustment and before that lookup.
 	audioTarget := arg.Obj
-	id := deps.sound(spellID, 1)
-	deps.audio(id, audioTarget)
+	soundID := deps.sound(spellID, 1)
+	deps.audio(soundID, audioTarget)
 	return 1
 }
 

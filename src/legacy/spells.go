@@ -39,165 +39,165 @@ func nox_xxx_spellGetDefArrayPtr_424820() unsafe.Pointer {
 }
 
 //export nox_xxx_getEnchantSpell_424920
-func nox_xxx_getEnchantSpell_424920(enc_cgo int32) int32 {
-	enc := int(enc_cgo)
-	return int32(int(server.EnchantID(enc).Spell()))
+func nox_xxx_getEnchantSpell_424920(enchantID32 int32) int32 {
+	enchantID := int(enchantID32)
+	return int32(int(server.EnchantID(enchantID).Spell()))
 }
 
 //export nox_xxx_getEnchantName_4248F0
-func nox_xxx_getEnchantName_4248F0(enc_cgo int32) *C.char {
-	enc := int(enc_cgo)
-	return internCStr(server.EnchantID(enc).String())
+func nox_xxx_getEnchantName_4248F0(enchantID32 int32) *C.char {
+	enchantID := int(enchantID32)
+	return internCStr(server.EnchantID(enchantID).String())
 }
 
 //export nox_xxx_enchantByName_424880
-func nox_xxx_enchantByName_424880(cname *C.char) int32 {
-	id, ok := server.ParseEnchant(GoString(cname))
+func nox_xxx_enchantByName_424880(name *C.char) int32 {
+	enchantID, ok := server.ParseEnchant(GoString(name))
 	if !ok {
 		return int32(-1)
 	}
-	return int32(int(id))
+	return int32(int(enchantID))
 }
 
 //export nox_xxx_spellNameByN_424870
-func nox_xxx_spellNameByN_424870(ind_cgo int32) *C.char {
-	ind := int(ind_cgo)
-	s := spell.ID(ind).String()
-	if s == "" {
+func nox_xxx_spellNameByN_424870(spellID32 int32) *C.char {
+	spellID := int(spellID32)
+	name := spell.ID(spellID).String()
+	if name == "" {
 		return nil
 	}
-	return internCStr(s)
+	return internCStr(name)
 }
 
 //export nox_xxx_spellNameToN_4243F0
-func nox_xxx_spellNameToN_4243F0(cid *C.char) int32 {
-	id := GoString(cid)
-	ind := spell.ParseID(id)
-	if ind <= 0 {
+func nox_xxx_spellNameToN_4243F0(name *C.char) int32 {
+	spellName := GoString(name)
+	spellID := spell.ParseID(spellName)
+	if spellID <= 0 {
 		return int32(0)
 	}
-	return int32(int(ind))
+	return int32(int(spellID))
 }
 
 //export nox_xxx_spellFlySearchTarget_540610
-func nox_xxx_spellFlySearchTarget_540610(cpos *C.float2, msl *nox_object_t, sflags C.int, dist C.float, a5 C.int, self *nox_object_t) *nox_object_t {
-	var pos *types.Pointf
-	if cpos != nil {
-		pos = &types.Pointf{X: float32(cpos.field_0), Y: float32(cpos.field_4)}
+func nox_xxx_spellFlySearchTarget_540610(aimPoint *C.float2, source *nox_object_t, spellFlags C.int, radius C.float, includeSource C.int, cursorOwner *nox_object_t) *nox_object_t {
+	var aimPos *types.Pointf
+	if aimPoint != nil {
+		aimPos = &types.Pointf{X: float32(aimPoint.field_0), Y: float32(aimPoint.field_4)}
 	}
-	return asObjectC(GetServer().S().Nox_xxx_spellFlySearchTarget(pos, ToObjS(msl), things.SpellFlags(sflags), float32(dist), int(a5), asObjectS(self)))
+	return asObjectC(GetServer().S().FindSpellProjectileTarget_540610(aimPos, ToObjS(source), things.SpellFlags(spellFlags), float32(radius), int(includeSource), asObjectS(cursorOwner)))
 }
 
 //export nox_xxx_spellGetAud44_424800
-func nox_xxx_spellGetAud44_424800(ind_cgo, a2_cgo int32) int32 {
-	return spellAudio424800(ind_cgo, a2_cgo)
+func nox_xxx_spellGetAud44_424800(spellID, kind int32) int32 {
+	return spellAudio424800(spellID, kind)
 }
 
 //export nox_xxx_spellTitle_424930
-func nox_xxx_spellTitle_424930(id int32) *wchar2_t {
-	return (*wchar2_t)(unsafe.Pointer(spellTitleWide(int(id))))
+func nox_xxx_spellTitle_424930(spellID int32) *wchar2_t {
+	return (*wchar2_t)(unsafe.Pointer(spellTitleWide(int(spellID))))
 }
 
 //export nox_xxx_spellDescription_424A30
-func nox_xxx_spellDescription_424A30(ind_cgo int32) *wchar2_t {
-	ind := int(ind_cgo)
-	s, ok := Nox_xxx_spellDescription_424A30(ind)
+func nox_xxx_spellDescription_424A30(spellID32 int32) *wchar2_t {
+	spellID := int(spellID32)
+	description, ok := Nox_xxx_spellDescription_424A30(spellID)
 	if !ok {
 		return nil
 	}
-	return internWStr(s)
+	return internWStr(description)
 }
 
 //export nox_xxx_spellByTitle_424960
-func nox_xxx_spellByTitle_424960(ctitle *wchar2_t) int32 {
-	return int32(int(GetServer().S().Spells.ByTitle((GoWString(ctitle)))))
+func nox_xxx_spellByTitle_424960(title *wchar2_t) int32 {
+	return int32(int(GetServer().S().Spells.ByTitle((GoWString(title)))))
 }
 
 //export nox_xxx_spellManaCost_4249A0
-func nox_xxx_spellManaCost_4249A0(ind_cgo, a2_cgo int32) int32 {
-	return spellManaCost4249A0(ind_cgo, a2_cgo)
+func nox_xxx_spellManaCost_4249A0(spellID, level int32) int32 {
+	return spellManaCost4249A0(spellID, level)
 }
 
 //export nox_xxx_spellPhonemes_424A20
-func nox_xxx_spellPhonemes_424A20(ind_cgo, ind2_cgo int32) C.char {
-	ind := int(ind_cgo)
-	ind2 := int(ind2_cgo)
-	return C.char(GetServer().S().Spells.Phoneme(spell.ID(ind), ind2))
+func nox_xxx_spellPhonemes_424A20(spellID32, phonemeIndex32 int32) C.char {
+	spellID := int(spellID32)
+	phonemeIndex := int(phonemeIndex32)
+	return C.char(GetServer().S().Spells.Phoneme(spell.ID(spellID), phonemeIndex))
 }
 
 //export nox_xxx_spellHasFlags_424A50
-func nox_xxx_spellHasFlags_424A50(ind_cgo, flags_cgo int32) C.bool {
-	ind := int(ind_cgo)
-	flags := int(flags_cgo)
-	return C.bool(GetServer().S().Spells.HasFlags(spell.ID(ind), things.SpellFlags(flags)))
+func nox_xxx_spellHasFlags_424A50(spellID32, flags32 int32) C.bool {
+	spellID := int(spellID32)
+	flags := int(flags32)
+	return C.bool(GetServer().S().Spells.HasFlags(spell.ID(spellID), things.SpellFlags(flags)))
 }
 
 //export nox_xxx_spellFlags_424A70
-func nox_xxx_spellFlags_424A70(ind_cgo int32) C.uint {
-	ind := int(ind_cgo)
-	return C.uint(GetServer().S().Spells.Flags(spell.ID(ind)))
+func nox_xxx_spellFlags_424A70(spellID32 int32) C.uint {
+	spellID := int(spellID32)
+	return C.uint(GetServer().S().Spells.Flags(spell.ID(spellID)))
 }
 
 //export nox_xxx_playerCheckSpellClass_57AEA0
-func nox_xxx_playerCheckSpellClass_57AEA0(class, id C.int) C.int {
-	return C.int(playerCheckSpellClass57AEA0(int32(class), int32(id)))
+func nox_xxx_playerCheckSpellClass_57AEA0(class, spellID C.int) C.int {
+	return C.int(playerCheckSpellClass57AEA0(int32(class), int32(spellID)))
 }
 
 //export nox_xxx_spellIcon_424A90
-func nox_xxx_spellIcon_424A90(ind_cgo int32) unsafe.Pointer {
-	ind := int(ind_cgo)
-	return Nox_xxx_spellIcon_424A90(ind)
+func nox_xxx_spellIcon_424A90(spellID32 int32) unsafe.Pointer {
+	spellID := int(spellID32)
+	return Nox_xxx_spellIcon_424A90(spellID)
 }
 
 //export nox_xxx_spellIconHighlight_424AB0
-func nox_xxx_spellIconHighlight_424AB0(ind_cgo int32) unsafe.Pointer {
-	ind := int(ind_cgo)
-	return Nox_xxx_spellIconHighlight_424AB0(ind)
+func nox_xxx_spellIconHighlight_424AB0(spellID32 int32) unsafe.Pointer {
+	spellID := int(spellID32)
+	return Nox_xxx_spellIconHighlight_424AB0(spellID)
 }
 
 //export nox_xxx_spellFirstValid_424AD0
 func nox_xxx_spellFirstValid_424AD0() int32 { return int32(int(GetServer().S().Spells.FirstValid())) }
 
 //export nox_xxx_spellNextValid_424AF0
-func nox_xxx_spellNextValid_424AF0(ind_cgo int32) int32 {
-	ind := int(ind_cgo)
-	return int32(int(GetServer().S().Spells.NextValid(spell.ID(ind))))
+func nox_xxx_spellNextValid_424AF0(spellID32 int32) int32 {
+	spellID := int(spellID32)
+	return int32(int(GetServer().S().Spells.NextValid(spell.ID(spellID))))
 }
 
 //export nox_xxx_spellIsValid_424B50
-func nox_xxx_spellIsValid_424B50(ind_cgo int32) C.bool {
-	ind := int(ind_cgo)
-	return C.bool(GetServer().S().Spells.DefByInd(spell.ID(ind)).IsValid())
+func nox_xxx_spellIsValid_424B50(spellID32 int32) C.bool {
+	spellID := int(spellID32)
+	return C.bool(GetServer().S().Spells.DefByInd(spell.ID(spellID)).IsValid())
 }
 
 //export nox_xxx_spellIsEnabled_424B70
-func nox_xxx_spellIsEnabled_424B70(ind_cgo int32) C.bool {
-	ind := int(ind_cgo)
-	return C.bool(GetServer().S().Spells.DefByInd(spell.ID(ind)).IsEnabled())
+func nox_xxx_spellIsEnabled_424B70(spellID32 int32) C.bool {
+	spellID := int(spellID32)
+	return C.bool(GetServer().S().Spells.DefByInd(spell.ID(spellID)).IsEnabled())
 }
 
 //export nox_xxx_spellEnable_424B90
-func nox_xxx_spellEnable_424B90(ind_cgo int32) C.bool {
-	ind := int(ind_cgo)
-	return C.bool(GetServer().S().Spells.Enable(spell.ID(ind), true))
+func nox_xxx_spellEnable_424B90(spellID32 int32) C.bool {
+	spellID := int(spellID32)
+	return C.bool(GetServer().S().Spells.Enable(spell.ID(spellID), true))
 }
 
 //export nox_xxx_spellDisable_424BB0
-func nox_xxx_spellDisable_424BB0(ind_cgo int32) C.bool {
-	ind := int(ind_cgo)
-	return C.bool(GetServer().S().Spells.Enable(spell.ID(ind), false))
+func nox_xxx_spellDisable_424BB0(spellID32 int32) C.bool {
+	spellID := int(spellID32)
+	return C.bool(GetServer().S().Spells.Enable(spell.ID(spellID), false))
 }
 
 //export nox_xxx_spellCanUseInTrap_424BF0
-func nox_xxx_spellCanUseInTrap_424BF0(ind_cgo int32) C.bool {
-	ind := int(ind_cgo)
-	return C.bool(GetServer().S().Spells.CanUseInTraps(spell.ID(ind)))
+func nox_xxx_spellCanUseInTrap_424BF0(spellID32 int32) C.bool {
+	spellID := int(spellID32)
+	return C.bool(GetServer().S().Spells.CanUseInTraps(spell.ID(spellID)))
 }
 
 //export nox_xxx_spellPrice_424C40
-func nox_xxx_spellPrice_424C40(ind_cgo int32) int32 {
-	ind := int(ind_cgo)
-	return int32(GetServer().S().Spells.Price(spell.ID(ind)))
+func nox_xxx_spellPrice_424C40(spellID32 int32) int32 {
+	spellID := int(spellID32)
+	return int32(GetServer().S().Spells.Price(spell.ID(spellID)))
 }
 
 //export nox_xxx_spellEnableAll_424BD0
@@ -206,15 +206,15 @@ func nox_xxx_spellEnableAll_424BD0() { GetServer().S().Spells.EnableAll() }
 //export nox_xxx_spellAccept_4FD400
 func nox_xxx_spellAccept_4FD400(
 	spellID C.int32_t,
-	a2, a3, a4 *C.nox_object_t,
+	source, owner, castingObject *C.nox_object_t,
 	arg *C.nox_spell_accept_arg_t,
 	level C.int32_t,
 ) C.int32_t {
 	return C.int32_t(GetServer().SpellAccept4FD400(
 		spell.ID(int32(spellID)),
-		asObjectS((*nox_object_t)(a2)),
-		asObjectS((*nox_object_t)(a3)),
-		asObjectS((*nox_object_t)(a4)),
+		asObjectS((*nox_object_t)(source)),
+		asObjectS((*nox_object_t)(owner)),
+		asObjectS((*nox_object_t)(castingObject)),
 		(*server.SpellAcceptArg)(unsafe.Pointer(arg)),
 		int32(level),
 	))
@@ -222,15 +222,15 @@ func nox_xxx_spellAccept_4FD400(
 
 func spellAcceptExportCall4FD400(
 	spellID int32,
-	a2, a3, a4 *server.Object,
+	source, owner, castingObject *server.Object,
 	arg *server.SpellAcceptArg,
 	level int32,
 ) int32 {
 	return int32(C.nox_xxx_spellAccept_4FD400(
 		C.int32_t(spellID),
-		(*C.nox_object_t)(unsafe.Pointer(a2)),
-		(*C.nox_object_t)(unsafe.Pointer(a3)),
-		(*C.nox_object_t)(unsafe.Pointer(a4)),
+		(*C.nox_object_t)(unsafe.Pointer(source)),
+		(*C.nox_object_t)(unsafe.Pointer(owner)),
+		(*C.nox_object_t)(unsafe.Pointer(castingObject)),
 		(*C.nox_spell_accept_arg_t)(unsafe.Pointer(arg)),
 		C.int32_t(level),
 	))
@@ -323,69 +323,69 @@ func randomSpellExcludedExportCall4FE100(spellID int32) int32 {
 }
 
 //export nox_xxx_spellWallCreate_4FFA90
-func nox_xxx_spellWallCreate_4FFA90(p unsafe.Pointer) int32 {
-	return int32(Nox_xxx_spellWallCreate_4FFA90((*server.DurSpell)(p)))
+func nox_xxx_spellWallCreate_4FFA90(durationSpell unsafe.Pointer) int32 {
+	return int32(Nox_xxx_spellWallCreate_4FFA90((*server.DurSpell)(durationSpell)))
 }
 
 //export nox_xxx_spellWallUpdate_500070
-func nox_xxx_spellWallUpdate_500070(p unsafe.Pointer) int32 {
-	return int32(Nox_xxx_spellWallUpdate_500070((*server.DurSpell)(p)))
+func nox_xxx_spellWallUpdate_500070(durationSpell unsafe.Pointer) int32 {
+	return int32(Nox_xxx_spellWallUpdate_500070((*server.DurSpell)(durationSpell)))
 }
 
 //export nox_xxx_spellWallDestroy_500080
-func nox_xxx_spellWallDestroy_500080(p unsafe.Pointer) {
-	Nox_xxx_spellWallDestroy_500080((*server.DurSpell)(p))
+func nox_xxx_spellWallDestroy_500080(durationSpell unsafe.Pointer) {
+	Nox_xxx_spellWallDestroy_500080((*server.DurSpell)(durationSpell))
 }
 
 //export nox_xxx_netStopRaySpell_4FEF90
-func nox_xxx_netStopRaySpell_4FEF90(p unsafe.Pointer, obj *nox_object_t) {
-	GetServer().S().DurationRayStop4FEF90((*server.DurSpell)(p), asObjectS(obj))
+func nox_xxx_netStopRaySpell_4FEF90(durationSpell unsafe.Pointer, obj *nox_object_t) {
+	GetServer().S().DurationRayStop4FEF90((*server.DurSpell)(durationSpell), asObjectS(obj))
 }
 
-func Nox_spells_call_intint6_go(a1 unsafe.Pointer, a2 spell.ID, a3 *server.Object, a4 *server.Object, a5 *server.Object, a6 *server.SpellAcceptArg, a7 int) int {
-	return callSpellC(a1, C.int(a2), asObjectC(a3), asObjectC(a4), asObjectC(a5), unsafe.Pointer(a6), C.int(a7))
+func CallInstantSpellNative(callback unsafe.Pointer, spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int {
+	return callSpellC(callback, C.int(spellID), asObjectC(source), asObjectC(owner), asObjectC(castingObject), unsafe.Pointer(arg), C.int(level))
 }
-func Nox_xxx_spellGetPower_4FE7B0(a1 spell.ID, a2 *server.Object) int {
-	return int(spellPowerLegacy4FE7B0(a1, a2))
+func Nox_xxx_spellGetPower_4FE7B0(spellID spell.ID, caster *server.Object) int {
+	return int(spellPowerLegacy4FE7B0(spellID, caster))
 }
 
 //export nox_xxx_castShield1_52F5A0
-func nox_xxx_castShield1_52F5A0(sp unsafe.Pointer) C.int {
-	return C.int(SpellShieldCreateNative52F5A0((*server.DurSpell)(sp)))
+func nox_xxx_castShield1_52F5A0(durationSpell unsafe.Pointer) C.int {
+	return C.int(SpellShieldCreateNative52F5A0((*server.DurSpell)(durationSpell)))
 }
 
 //export sub_52F650
-func sub_52F650(sp unsafe.Pointer) C.int {
-	return C.int(SpellShieldUpdateNative52F650((*server.DurSpell)(sp)))
+func sub_52F650(durationSpell unsafe.Pointer) C.int {
+	return C.int(SpellShieldUpdateNative52F650((*server.DurSpell)(durationSpell)))
 }
 
 //export sub_52F670
-func sub_52F670(sp unsafe.Pointer) C.int {
-	return C.int(SpellShieldDestroyNative52F670((*server.DurSpell)(sp)))
+func sub_52F670(durationSpell unsafe.Pointer) C.int {
+	return C.int(SpellShieldDestroyNative52F670((*server.DurSpell)(durationSpell)))
 }
 
-func Nox_xxx_castCurePoison_52CDB0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return curePoisonCastCall52CDB0(spellID, a2, a3, a4, sa, lvl)
+func Nox_xxx_castCurePoison_52CDB0(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int {
+	return curePoisonCastCall52CDB0(spellID, source, owner, castingObject, arg, level)
 }
 
-func Nox_xxx_castFireball_52C790(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return int(fireballCall52C790(int32(spellID), a4, int32(lvl)))
+func Nox_xxx_castFireball_52C790(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int {
+	return int(fireballCall52C790(int32(spellID), castingObject, int32(level)))
 }
 
-func Sub_52DD50(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return int(resourceLesserHeal52DD50(int32(spellID), a2, a3, sa, resourceSpellDepsForCall52BF20()))
+func CastLesserHeal_52DD50(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int {
+	return int(resourceLesserHeal52DD50(int32(spellID), source, owner, arg, resourceSpellDepsForCall52BF20()))
 }
 
 func Nox_xxx_castPixies_540440(spellID spell.ID, _ *server.Object, owner, caster *server.Object, _ *server.SpellAcceptArg, level int) int {
 	return CastPixies540440(GetServer(), spellID, owner, caster, level)
 }
 
-func Nox_xxx_castSpellWinkORrestoreHealth_52BF20(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return int(resourceRestoreHealth52BF20(sa, resourceSpellDepsForCall52BF20()))
+func CastRestoreHealth_52BF20(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int {
+	return int(resourceRestoreHealth52BF20(arg, resourceSpellDepsForCall52BF20()))
 }
 
-func Sub_52BF50(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return int(resourceRestoreMana52BF50(sa, resourceSpellDepsForCall52BF20()))
+func CastRestoreMana_52BF50(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int {
+	return int(resourceRestoreMana52BF50(arg, resourceSpellDepsForCall52BF20()))
 }
 
 func Get_nox_xxx_spellBlink2_530310() unsafe.Pointer {

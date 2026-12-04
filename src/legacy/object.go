@@ -352,14 +352,14 @@ func sub_53A3D0(owner *nox_object_t) {
 }
 
 //export sub_57AEE0
-func sub_57AEE0(sp_cgo int32, u *nox_object_t) int32 {
-	sp := int(sp_cgo)
-	return int32(bool2int(server.Sub_57AEE0(spell.ID(sp), asObjectS(u))))
+func sub_57AEE0(spellID32 int32, owner *nox_object_t) int32 {
+	spellID := int(spellID32)
+	return int32(bool2int(server.SummonAllowedForSpell_57AEE0(spell.ID(spellID), asObjectS(owner))))
 }
 
 //export sub_4E71F0
-func sub_4E71F0(a1 *nox_object_t) {
-	ExpireSpellProjectile_4E71F0(asObjectS(a1))
+func sub_4E71F0(projectile *nox_object_t) {
+	ExpireSpellProjectile_4E71F0(asObjectS(projectile))
 }
 
 //export nox_bomberDead_54A150

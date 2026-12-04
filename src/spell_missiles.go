@@ -81,7 +81,7 @@ func (sp *spellMissiles) CastCustom(spellID spell.ID, owner, caster *server.Obje
 			cur := pl.CursorPos()
 			ppos = &cur
 		}
-		targ := sp.s.Nox_xxx_spellFlySearchTarget(ppos, msl, 0x20, opts.SearchDist, 0, owner)
+		targ := sp.s.FindSpellProjectileTarget_540610(ppos, msl, 0x20, opts.SearchDist, 0, owner)
 		mud.Owner = owner
 		mud.Target = targ
 		mud.SpellID = int32(spellID)

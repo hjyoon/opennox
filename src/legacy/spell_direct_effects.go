@@ -82,14 +82,14 @@ func SpellShieldDestroyNative52F670(sp *server.DurSpell) int32 {
 	return int32(shieldDestroyNative52F670(sp, shieldNativeDeps()))
 }
 
-func Nox_xxx_castConfuse_52C1E0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return int(castConfuseCall52C1E0(a3, sa, int32(lvl)))
+func Nox_xxx_castConfuse_52C1E0(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int {
+	return int(castConfuseCall52C1E0(owner, arg, int32(level)))
 }
-func Nox_xxx_castStun_52C2C0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return int(castStunCall52C2C0(a3, sa, int32(lvl)))
+func Nox_xxx_castStun_52C2C0(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int {
+	return int(castStunCall52C2C0(owner, arg, int32(level)))
 }
-func Nox_xxx_useShock_52C5A0(spellID spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int {
-	return int(castShockCall52C5A0(a3, a4, sa, int32(lvl)))
+func Nox_xxx_useShock_52C5A0(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int {
+	return int(castShockCall52C5A0(owner, castingObject, arg, int32(level)))
 }
 
 var castConfuseCall52C1E0 = func(caster *server.Object, arg *server.SpellAcceptArg, power int32) int32 {

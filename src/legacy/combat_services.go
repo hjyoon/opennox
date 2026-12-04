@@ -110,7 +110,7 @@ var pixieCastRuntime540440 = func(srv Server) server.PixieCastRuntime540440 {
 			srv.CreateObjectAt(pixie, owner, position)
 		},
 		FindTarget: func(pixie, owner *server.Object) *server.Object {
-			return s.Nox_xxx_spellFlySearchTarget(nil, pixie, things.SpellOffensive, 600, 0, owner)
+			return s.FindSpellProjectileTarget_540610(nil, pixie, things.SpellOffensive, 600, 0, owner)
 		},
 		Frame: s.Frame, TickRate: s.TickRate,
 		PlayCastAudio: func(id spell.ID, caster *server.Object) {

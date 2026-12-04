@@ -349,10 +349,10 @@ func TestNoxWorldSelectedServerPreservesLegacyRecordOn64Bit(t *testing.T) {
 	if got, want := legacy.GetSelectedLobbyServer_69B3B4(), unsafe.Pointer(noxWorldSelected); got != want {
 		t.Fatalf("legacy record pointer = %p, want %p", got, want)
 	}
-	if got, want := legacy.Nox_client_getServerAddr_43B300(), netip.MustParseAddr("192.0.2.44"); got != want {
+	if got, want := legacy.SelectedLobbyIPv4_43B300(), netip.MustParseAddr("192.0.2.44"); got != want {
 		t.Fatalf("legacy address = %s, want %s", got, want)
 	}
-	if got, want := legacy.ClientGetServerPort(), 19044; got != want {
+	if got, want := legacy.SelectedLobbyPort_43B320(), 19044; got != want {
 		t.Fatalf("legacy port = %d, want %d", got, want)
 	}
 	if got, want := noxWorldSelected.ServerName(), "0123456789abcde"; got != want {

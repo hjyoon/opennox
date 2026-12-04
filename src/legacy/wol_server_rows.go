@@ -50,7 +50,7 @@ func wolAppendLANRow(record *Nox_gui_server_ent_t) {
 	defer release()
 	text := &buffer[0]
 	label := record.ServerName()
-	if record.ServerNameBuf[0] == memmap.Uint8(0x5D4594, 815120) {
+	if record.ServerNameText[0] == memmap.Uint8(0x5D4594, 815120) {
 		label = wolRowAddress(record)
 	}
 	wolCopyBytesToWide(buffer[:], label)
@@ -127,7 +127,7 @@ func updateWOLMapRowIcon(record *Nox_gui_server_ent_t) int32 {
 		return 0
 	}
 	tier := 0
-	for tier < 2 && record.PingVal > memmap.Int32(0x587000, 87484+4*uintptr(tier)) {
+	for tier < 2 && record.PingMilliseconds > memmap.Int32(0x587000, 87484+4*uintptr(tier)) {
 		tier++
 	}
 	small := bool2int(LobbySelectedRegion_59C574() == -1)

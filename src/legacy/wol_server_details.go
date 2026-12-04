@@ -39,7 +39,7 @@ func showWOLServerDetails(pos image.Point, record *Nox_gui_server_ent_t) image.P
 	panel.SetPos(pos)
 	populateWOLServerDetails(record)
 	SetLobbyServerInfoOpen_69B564(1)
-	*memmap.PtrUint16(0x5D4594, 814604) = uint16(record.Port())
+	*memmap.PtrUint16(0x5D4594, LobbySelectedPortOffset_69B3A0) = uint16(record.Port())
 	if noxflags.HasEngine(noxflags.EngineNoRendering) {
 		wolWindowStorage.serverInfoButton.SetEnabled(false)
 	}

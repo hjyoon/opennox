@@ -13,7 +13,7 @@ func wolServerMatchesRules(record *Nox_gui_server_ent_t) bool {
 		return false
 	}
 	var rules server.Settings2
-	copy(rules.MapAndServerName[:], record.MapNameBuf[:])
+	copy(rules.MapAndServerName[:], record.MapNameText[:])
 	readMapRuleDefaults(&rules, nil, nil, ruleSourceMap|ruleSourceInternet, uint16(record.Flags()))
 	for i, value := range rules.AllowedSpellMask.Words {
 		if value != binary.LittleEndian.Uint32(record.AllowedSpellMask[i*4:]) {
@@ -23,22 +23,22 @@ func wolServerMatchesRules(record *Nox_gui_server_ent_t) bool {
 	return rules.AllowedWeaponMask == record.AllowedWeaponMask && rules.AllowedArmorMask == binary.LittleEndian.Uint32(record.AllowedArmorMask[:])
 }
 
-func Nox_xxx_checkSomeFlagsOnJoin_4899C0(record *Nox_gui_server_ent_t) int {
+func EvaluateLobbyFilter_4899C0(record *Nox_gui_server_ent_t) int {
 	return bool2int(WOLServerPassesFilter(record, true))
 }
 
 func WOLServerPassesFilter(record *Nox_gui_server_ent_t, rulesKnown bool) bool {
 	switch *wolServerFilterMode(0) {
 	case 1:
-		status := server.ServerFlags(record.StatusVal)
-		return !status.Has(server.ServerClosed|server.ServerPrivate) && record.VersionVal == legacyProtocolVersion
+		status := server.ServerFlags(record.AccessFlags)
+		return !status.Has(server.ServerClosed|server.ServerPrivate) && record.ProtocolVersion == legacyProtocolVersion
 	case 2:
 		filter := wolServerFilterRecord(0)
-		ping := uint32(record.PingVal)
+		ping := uint32(record.PingMilliseconds)
 		if filter.checkLatency != 0 && ping > filter.maxLatency && ping != 9999 {
 			return false
 		}
-		status := server.ServerFlags(record.StatusVal)
+		status := server.ServerFlags(record.AccessFlags)
 		if filter.excludeClosed != 0 && status.Has(server.ServerClosed) ||
 			filter.excludePrivate != 0 && status.Has(server.ServerPrivate) {
 			return false
@@ -49,7 +49,7 @@ func WOLServerPassesFilter(record *Nox_gui_server_ent_t, rulesKnown bool) bool {
 		if filter.matchRules != 0 && (!rulesKnown || !wolServerMatchesRules(record)) {
 			return false
 		}
-		return filter.matchVersion == 0 || record.VersionVal == legacyProtocolVersion
+		return filter.matchVersion == 0 || record.ProtocolVersion == legacyProtocolVersion
 	default:
 		return true
 	}

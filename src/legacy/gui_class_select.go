@@ -28,7 +28,7 @@ var (
 func showCharacterClass() int32 {
 	QuestJournalDelete5007E0("*:*")
 	SetOptionsBackEnabled_4A1BE0(1)
-	classSelectProfile = Nox_xxx_getHostInfoPtr_431770()
+	classSelectProfile = ClientHostProfile_431770()
 	GetClient().GameAddStateCode(client.StateClassSelect)
 	root := Nox_new_window_from_file("SelClass.wnd", classSelectionEvent)
 	classSelectRoot = root

@@ -71,7 +71,7 @@ func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 	if first {
 		ctx, cancel := context.WithCancel(context.Background())
 
-		hport := server.InferHTTPPort(legacy.ClientGetServerPort())
+		hport := server.InferHTTPPort(legacy.SelectedLobbyPort_43B320())
 		srv := fmt.Sprintf("%s:%d", clientGetServerHost(), hport)
 		c.mapsend.log.Info("checking map download API on server", "addr", srv)
 		cli, err := maps.NewClient(ctx, c.Log, srv)

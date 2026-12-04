@@ -30,8 +30,8 @@ func TestWOLServerFilterUnsignedPingAndQuestByte(t *testing.T) {
 		{"unflagged quest byte", 100, 0, 19, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			entry := Nox_gui_server_ent_t{PingVal: tc.ping, StatusVal: byte(tc.status), ResolutionAndFlags: tc.stage}
-			if got := Nox_xxx_checkSomeFlagsOnJoin_4899C0(&entry); got != tc.want {
+			entry := Nox_gui_server_ent_t{PingMilliseconds: tc.ping, AccessFlags: byte(tc.status), ResolutionAndFlags: tc.stage}
+			if got := EvaluateLobbyFilter_4899C0(&entry); got != tc.want {
 				t.Fatalf("filter returned %d, want %d", got, tc.want)
 			}
 		})
@@ -43,16 +43,16 @@ func TestWOLServerFilterDefaultAndUnknownRules(t *testing.T) {
 	savedMode, saved := *mode, *filter
 	t.Cleanup(func() { *mode, *filter = savedMode, saved })
 	*mode = 1
-	entry := Nox_gui_server_ent_t{VersionVal: legacyProtocolVersion}
+	entry := Nox_gui_server_ent_t{ProtocolVersion: legacyProtocolVersion}
 	if !WOLServerPassesFilter(&entry, false) {
 		t.Fatal("default filter rejected an open server on this protocol")
 	}
-	entry.StatusVal = byte(server.ServerPrivate)
+	entry.AccessFlags = byte(server.ServerPrivate)
 	if WOLServerPassesFilter(&entry, true) {
 		t.Fatal("default filter accepted a password-protected server")
 	}
-	entry.StatusVal = 0
-	entry.VersionVal ^= 1
+	entry.AccessFlags = 0
+	entry.ProtocolVersion ^= 1
 	if WOLServerPassesFilter(&entry, true) {
 		t.Fatal("default filter accepted a different protocol")
 	}

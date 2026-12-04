@@ -6,7 +6,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const lobbyRetryDeadlineOffset_69B510 = 814972
+const lobbyRetryDeadlineOffset_69B510 = 0x69B510 - 0x5D4594
 
 func wolConnectionText(id string) string {
 	const source = `C:\NoxPost\src\client\shell\noxworld.c`
@@ -19,52 +19,52 @@ func wolWindowVisible(win *gui.Window) bool {
 
 func UpdateServerBrowserConnection_438770() bool {
 	switch ClientJoinState_43AF80() {
-	case 0:
+	case LobbyJoinBrowsing:
 		listVisible := wolWindowVisible(wolWindowStorage.mapPanel) ||
 			wolWindowVisible(wolWindowStorage.regionPanel) ||
 			wolWindowVisible(wolWindowStorage.gameList)
 		if listVisible && LobbyHostSelectionActive_69B55C() == 0 && LobbyJoinPending_69B558() == 0 &&
 			WOLServerRecordReady_43AF30() == 0 && !wolWindowVisible(wolWindowStorage.serverInfo) {
-			if uint64(uint32(PlatformTicks())) > wolRefreshDeadline {
+			if uint64(uint32(PlatformTicks())) > lobbyRefreshDeadline_69B570 {
 				RefreshLobbyServerList_4378B0()
 			} else {
 				CollectLobbyDiscoveryResults_438770()
 			}
 		}
-	case 2:
+	case LobbyJoinShowError:
 		showWOLConnectionError()
-		SetClientJoinState_43AF90(1)
-	case 3:
+		SetClientJoinState_43AF90(LobbyJoinResultShown)
+	case LobbyJoinWaitingForReply:
 		if uint64(uint32(PlatformTicks())) >= lobbyConnectDeadline_69B500 {
-			Set_nox_client_connError_814552(8)
-			SetClientJoinState_43AF90(2)
+			SetLobbyJoinError_69B36C(8)
+			SetClientJoinState_43AF90(LobbyJoinShowError)
 		}
-	case 4:
-		SetClientJoinState_43AF90(3)
+	case LobbyJoinShowConnectionTest:
+		SetClientJoinState_43AF90(LobbyJoinWaitingForReply)
 		SetModalDialogText_449E30(wolConnectionText("TestCon"))
 		SetLobbyConnectDeadline_69B500(uint64(uint32(PlatformTicks()) + 20000))
-	case 5:
+	case LobbyJoinShowPasswordPrompt:
 		SetModalDialogTitle_449E00(wolConnectionText("Password"))
 		SetModalDialogText_449E30(wolConnectionText("PasswordRequired"))
 		SetModalDialogFlags_449EA0(7)
 		SetModalDialogFont_44A360(0)
-		SetClientJoinState_43AF90(6)
+		SetClientJoinState_43AF90(LobbyJoinEnteringPassword)
 		SetMainMenuLoadingTextHidden_4A24C0(1)
-	case 7:
+	case LobbyJoinShowConnected:
 		SetModalDialogFont_44A360(1)
 		SetModalDialogText_449E30(wolConnectionText("Connected"))
 		SetModalDialogFlags_449EA0(0)
 		GetClient().SetDrawFunc(func() bool { return Nox_xxx_cliDrawConnectedLoop_43B360() != 0 })
-		SetClientJoinState_43AF90(1)
-	case 8:
+		SetClientJoinState_43AF90(LobbyJoinResultShown)
+	case LobbyJoinScheduleRetry:
 		ticks := uint64(uint32(PlatformTicks()))
-		SetClientJoinState_43AF90(9)
+		SetClientJoinState_43AF90(LobbyJoinWaitingToRetry)
 		*memmap.PtrUint64(0x5D4594, lobbyRetryDeadlineOffset_69B510) = ticks + 1000
-	case 9:
+	case LobbyJoinWaitingToRetry:
 		if uint64(uint32(PlatformTicks())) > memmap.Uint64(0x5D4594, lobbyRetryDeadlineOffset_69B510) {
 			Nox_client_joinGame_438A90()
 		}
-	case 10:
+	case LobbyJoinUpdatePasswordButton:
 		password := (*uint16)(alloc.PointerFromNativeWord(ModalDialogEntryTextPointer_449E60(4)))
 		button := legacyWindowChildByID(nil, 4001)
 		button.SetEnabled(password != nil && *password != 0)
@@ -76,10 +76,10 @@ func showWOLConnectionError() int {
 	if HasModalDialog_44A4A0() == 0 {
 		OpenModalDialog_449A10(wolWindowStorage.root, "", "", 0, nil, nil)
 	}
-	code := wolConnectionError
+	code := lobbyJoinError_69B36C
 	if code != 8 && code != 9 && code != 10 {
 		SetModalDialogTitle_449E00(wolConnectionText("ConnError"))
-		code = wolConnectionError
+		code = lobbyJoinError_69B36C
 	}
 	ids := [...]string{
 		"ErrLowPing", "ErrHighPing", "ErrLowLevel", "ErrHighLevel",

@@ -34,22 +34,22 @@ func (st *noxWorldNativeState) setFilterVisible(show bool) {
 
 func noxWorldServerPassesFilter(srv discover.Server) bool {
 	record := legacy.Nox_gui_server_ent_t{
-		PingVal:    9999,
-		VersionVal: uint32(noxWorldServerProtocolVersion(srv)),
+		PingMilliseconds: 9999,
+		ProtocolVersion:  uint32(noxWorldServerProtocolVersion(srv)),
 	}
 	if srv.Ping > 0 {
-		record.PingVal = int32(min(srv.Ping.Milliseconds(), int64(^uint32(0)>>1)))
+		record.PingMilliseconds = int32(min(srv.Ping.Milliseconds(), int64(^uint32(0)>>1)))
 	}
 	info := srv.FilterInfo
 	if info == nil {
 		switch srv.Access {
 		case lobby.AccessClosed:
-			record.StatusVal = byte(server.ServerClosed)
+			record.AccessFlags = byte(server.ServerClosed)
 		case lobby.AccessPassword:
-			record.StatusVal = byte(server.ServerPrivate)
+			record.AccessFlags = byte(server.ServerPrivate)
 		}
 	} else {
-		record.StatusVal = info.Status
+		record.AccessFlags = info.Status
 		record.ResolutionAndFlags = info.Resolution
 		record.SetFlags(noxflags.GameFlag(info.Flags))
 		record.SetMapName(info.MapName)

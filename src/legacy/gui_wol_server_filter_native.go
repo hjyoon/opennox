@@ -20,7 +20,7 @@ func sub_489870() C.int { return C.int(HideWOLFilter()) }
 
 //export nox_xxx_checkSomeFlagsOnJoin_4899C0
 func nox_xxx_checkSomeFlagsOnJoin_4899C0(raw *C.nox_gui_server_ent_t) C.int {
-	return C.int(Nox_xxx_checkSomeFlagsOnJoin_4899C0((*Nox_gui_server_ent_t)(unsafe.Pointer(raw))))
+	return C.int(EvaluateLobbyFilter_4899C0((*Nox_gui_server_ent_t)(unsafe.Pointer(raw))))
 }
 
 //export sub_489B80

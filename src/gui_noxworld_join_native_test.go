@@ -72,7 +72,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 	var now uint64 = 5000
 	legacy.PlatformTicks = func() uint64 { return now }
 	startNoxWorldJoin()
-	if legacy.Sub_43B6D0() != 1 || legacy.ClientJoinState_43AF80() != 0 {
+	if legacy.LobbyJoinRequestPending_43B6D0() != 1 || legacy.ClientJoinState_43AF80() != 0 {
 		t.Fatal("native join did not arm the original packet gate/state")
 	}
 	if !s.Update2() || len(events) != 0 || noxClient.DrawFunc != nil {
@@ -168,7 +168,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		if legacy.ClientJoinState_43AF80() != 2 {
 			t.Fatal("server error ignored")
 		}
-		if !s.Update2() || legacy.ClientJoinState_43AF80() != 1 || legacy.Sub_43B6D0() != 0 {
+		if !s.Update2() || legacy.ClientJoinState_43AF80() != 1 || legacy.LobbyJoinRequestPending_43B6D0() != 0 {
 			t.Fatal("error did not clear join gate")
 		}
 	case "timeout":

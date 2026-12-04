@@ -57,24 +57,24 @@ func clearWOLServers(destroy bool) {
 func assignWOLSortKey(record *Nox_gui_server_ent_t, mode uint32) {
 	switch mode {
 	case 2:
-		record.SortKey = int32(record.PlayersVal)
+		record.SortKey = int32(record.CurrentPlayerCount)
 	case 3:
-		record.SortKey = 32 - int32(record.PlayersVal)
+		record.SortKey = 32 - int32(record.CurrentPlayerCount)
 	case 6:
-		record.SortKey = record.PingVal
+		record.SortKey = record.PingMilliseconds
 	case 7:
-		record.SortKey = 1000 - record.PingVal
+		record.SortKey = 1000 - record.PingMilliseconds
 	case 8:
-		record.SortKey = int32(record.StatusVal & 0x30)
+		record.SortKey = int32(record.AccessFlags & 0x30)
 	case 9:
-		record.SortKey = 48 - int32(record.StatusVal&0x30)
+		record.SortKey = 48 - int32(record.AccessFlags&0x30)
 	}
 }
 
 func wolServerSortsBefore(a, b *Nox_gui_server_ent_t, mode uint32) bool {
 	switch mode {
 	case 0, 1:
-		cmp := compareLegacyStringBytes(unsafe.Pointer(&a.ServerNameBuf[0]), unsafe.Pointer(&b.ServerNameBuf[0]), -1)
+		cmp := compareLegacyStringBytes(unsafe.Pointer(&a.ServerNameText[0]), unsafe.Pointer(&b.ServerNameText[0]), -1)
 		if mode == 0 {
 			return cmp <= 0
 		}

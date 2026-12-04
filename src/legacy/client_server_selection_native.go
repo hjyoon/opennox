@@ -19,7 +19,7 @@ func nox_xxx_copyServerIPAndPort_431790(addr *C.char) *C.char {
 	if addr == nil {
 		return nil
 	}
-	dst := memmap.PtrT[[23]C.char](0x5D4594, 806060)
+	dst := memmap.PtrT[[23]C.char](0x5D4594, clientServerEndpointOffset_699240)
 	for i := range dst {
 		value := *(*C.char)(unsafe.Add(unsafe.Pointer(addr), i))
 		if value == 0 {
@@ -33,18 +33,18 @@ func nox_xxx_copyServerIPAndPort_431790(addr *C.char) *C.char {
 
 //export nox_client_setConnError_43AFA0
 func nox_client_setConnError_43AFA0(code C.int) {
-	Set_nox_client_connError_814552(int(code))
-	sub_43AF90(2)
+	SetLobbyJoinError_69B36C(int(code))
+	sub_43AF90(LobbyJoinShowError)
 }
 
 //export nox_client_getServerAddr_43B300
 func nox_client_getServerAddr_43B300() C.uint {
-	addr := Nox_client_getServerAddr_43B300().As4()
+	addr := SelectedLobbyIPv4_43B300().As4()
 	return C.uint(binary.NativeEndian.Uint32(addr[:]))
 }
 
 //export nox_client_getServerPort_43B320
-func nox_client_getServerPort_43B320() C.int { return C.int(ClientGetServerPort()) }
+func nox_client_getServerPort_43B320() C.int { return C.int(SelectedLobbyPort_43B320()) }
 
 //export sub_43B340
 func sub_43B340() C.int {

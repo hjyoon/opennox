@@ -15,7 +15,28 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var _ = [1]struct{}{}[100-unsafe.Offsetof(Nox_gui_server_ent_t{}.StatusVal)]
+const (
+	clientServerEndpointOffset_699240 = 0x699240 - 0x5D4594
+	clientHostProfileOffset_699698    = 0x699698 - 0x5D4594
+	LobbySelectedPortOffset_69B3A0    = 0x69B3A0 - 0x5D4594
+)
+
+// GAME.EXE 00438770 dispatches on the join state stored at 0069B368.
+const (
+	LobbyJoinBrowsing             = 0
+	LobbyJoinResultShown          = 1
+	LobbyJoinShowError            = 2
+	LobbyJoinWaitingForReply      = 3
+	LobbyJoinShowConnectionTest   = 4
+	LobbyJoinShowPasswordPrompt   = 5
+	LobbyJoinEnteringPassword     = 6
+	LobbyJoinShowConnected        = 7
+	LobbyJoinScheduleRetry        = 8
+	LobbyJoinWaitingToRetry       = 9
+	LobbyJoinUpdatePasswordButton = 10
+)
+
+var _ = [1]struct{}{}[100-unsafe.Offsetof(Nox_gui_server_ent_t{}.AccessFlags)]
 var _ = [1]struct{}{}[168-unsafe.Offsetof(Nox_gui_server_ent_t{}.NewGame)]
 var _ = [1]struct{}{}[172-unsafe.Sizeof(Nox_gui_server_ent_t{})] // Includes Go alignment padding.
 
@@ -25,14 +46,14 @@ type Nox_gui_server_ent_t struct {
 	LegacyNextLink           uint32   // 0, 0
 	LegacyPreviousLink       uint32   // 1, 4
 	SortKey                  int32    // 2, 8
-	AddrBuf                  [16]byte // 3, 12
+	IPv4AddressText          [16]byte // PE32 +0x0C. GAME.EXE 0043B311 passes it to inet_addr.
 	LegacyRowPointer         int32    // 7, 28 (original 32-bit window pointer)
 	WOLGameRecordPointerPE32 uint32   // PE32 +0x20. GAME.EXE 0043AE01 stores the record used for name lookup at 004A0509.
 	ResultIndex              uint32   // 9, 36 (discovery result index before sorting)
 	Field_10                 uint32   // 10, 40
 	MapX                     int16    // 11, 44
 	MapY                     int16    // 11, 46
-	VersionVal               uint32   // 12, 48
+	ProtocolVersion          uint32   // PE32 +0x30. Discovery protocol version.
 	Field_13                 uint32   // 13, 52
 	Field_14                 uint32   // 14, 56
 	Field_15                 uint32   // 15, 60
@@ -44,22 +65,22 @@ type Nox_gui_server_ent_t struct {
 	Field_21                 uint32   // 21, 84
 	Field_22                 uint32   // 22, 88
 	Field_23                 uint32   // 23, 92
-	PingVal                  int32    // 24, 96
-	StatusVal                byte     // 25, 100
+	PingMilliseconds         int32    // PE32 +0x60. GAME.EXE 00489A01 checks it against the filter.
+	AccessFlags              byte     // PE32 +0x64. Server access and allowed-class flags.
 	ExperienceLimits         byte     // PE32 +0x65. GAME.EXE 00437699 packs the two discovery experience limits.
 	ResolutionAndFlags       byte     // 25, 102 (display mode in bits 0–6, max resolution limit in bit 7)
-	PlayersVal               byte     // 25, 103
-	MaxPlayersVal            byte     // 26, 104
+	CurrentPlayerCount       byte     // PE32 +0x67.
+	MaxPlayerCount           byte     // PE32 +0x68.
 	RestrictedPingMin        [2]byte  // 26, 105 (little-endian)
 	RestrictedPingMax        [2]byte  // 26, 107 (little-endian)
-	PortVal                  [2]byte  // 27, 109
-	MapNameBuf               [9]byte  // 27, 111
-	ServerNameBuf            [15]byte // 30, 120
+	PortBytes                [2]byte  // PE32 +0x6D. Little-endian host port.
+	MapNameText              [9]byte  // PE32 +0x6F. Map name.
+	ServerNameText           [15]byte // PE32 +0x78. Displayed server name.
 	AllowedSpellMask         [20]byte // 33, 135
 	AllowedWeaponMask        [4]byte  // 38, 155
 	AllowedArmorMask         [4]byte  // 39, 159
-	FlagsVal                 [2]byte  // 40, 163
-	QuestLevelVal            [2]byte  // 41, 165
+	GameFlagBytes            [2]byte  // PE32 +0xA3. Little-endian game flags.
+	QuestStageBytes          [2]byte  // PE32 +0xA5. Little-endian Quest stage.
 	TimeLimitMinutes         byte     // PE32 +0xA7. GAME.EXE 0043AACC copies the final two map rule bytes into the WOL advertisement.
 	NewGame                  byte     // PE32 +0xA8. GAME.EXE 0043AACC copies the New Game selection after the time limit.
 }
@@ -78,105 +99,105 @@ func (s *Nox_gui_server_ent_t) Players() int {
 	if s == nil {
 		return 0
 	}
-	return int(s.PlayersVal)
+	return int(s.CurrentPlayerCount)
 }
 
 func (s *Nox_gui_server_ent_t) MaxPlayers() int {
 	if s == nil {
 		return 0
 	}
-	return int(s.MaxPlayersVal)
+	return int(s.MaxPlayerCount)
 }
 
 func (s *Nox_gui_server_ent_t) Ping() int {
 	if s == nil {
 		return 0
 	}
-	return int(s.PingVal)
+	return int(s.PingMilliseconds)
 }
 
 func (s *Nox_gui_server_ent_t) Version() uint32 {
 	if s == nil {
 		return 0
 	}
-	return s.VersionVal
+	return s.ProtocolVersion
 }
 
 func (s *Nox_gui_server_ent_t) SetVersion(v uint32) {
-	s.VersionVal = v
+	s.ProtocolVersion = v
 }
 
 func (s *Nox_gui_server_ent_t) Status() int {
 	if s == nil {
 		return 0
 	}
-	return int(s.StatusVal)
+	return int(s.AccessFlags)
 }
 
 func (s *Nox_gui_server_ent_t) QuestLevel() int {
 	if s == nil {
 		return 0
 	}
-	return int(*(*uint16)(unsafe.Pointer(&s.QuestLevelVal)))
+	return int(*(*uint16)(unsafe.Pointer(&s.QuestStageBytes)))
 }
 
 func (s *Nox_gui_server_ent_t) SetQuestLevel(v uint16) {
-	*(*uint16)(unsafe.Pointer(&s.QuestLevelVal)) = v
+	*(*uint16)(unsafe.Pointer(&s.QuestStageBytes)) = v
 }
 
 func (s *Nox_gui_server_ent_t) Addr() string {
 	if s == nil {
 		return ""
 	}
-	return alloc.GoStringS(s.AddrBuf[:])
+	return alloc.GoStringS(s.IPv4AddressText[:])
 }
 
 func (s *Nox_gui_server_ent_t) SetAddr(v string) {
-	alloc.StrCopyZero(s.AddrBuf[:], v)
+	alloc.StrCopyZero(s.IPv4AddressText[:], v)
 }
 
 func (s *Nox_gui_server_ent_t) Port() int {
 	if s == nil {
 		return 0
 	}
-	return int(*(*uint16)(unsafe.Pointer(&s.PortVal)))
+	return int(*(*uint16)(unsafe.Pointer(&s.PortBytes)))
 }
 
 func (s *Nox_gui_server_ent_t) SetPort(v uint16) {
-	*(*uint16)(unsafe.Pointer(&s.PortVal)) = v // port
+	*(*uint16)(unsafe.Pointer(&s.PortBytes)) = v // port
 }
 
 func (s *Nox_gui_server_ent_t) ServerName() string {
 	if s == nil {
 		return ""
 	}
-	return alloc.GoStringS(s.ServerNameBuf[:])
+	return alloc.GoStringS(s.ServerNameText[:])
 }
 
 func (s *Nox_gui_server_ent_t) SetServerName(v string) {
-	alloc.StrCopy(s.ServerNameBuf[:], v)
+	alloc.StrCopy(s.ServerNameText[:], v)
 }
 
 func (s *Nox_gui_server_ent_t) MapName() string {
 	if s == nil {
 		return ""
 	}
-	return alloc.GoStringS(s.MapNameBuf[:])
+	return alloc.GoStringS(s.MapNameText[:])
 }
 
 func (s *Nox_gui_server_ent_t) SetMapName(v string) {
-	alloc.StrCopyZero(s.MapNameBuf[:], v)
+	alloc.StrCopyZero(s.MapNameText[:], v)
 }
 
 func (s *Nox_gui_server_ent_t) Flags() noxflags.GameFlag {
 	if s == nil {
 		return 0
 	}
-	return noxflags.GameFlag(*(*uint16)(unsafe.Pointer(&s.FlagsVal))) // flags
+	return noxflags.GameFlag(*(*uint16)(unsafe.Pointer(&s.GameFlagBytes))) // flags
 }
 
 func (s *Nox_gui_server_ent_t) SetFlags(v noxflags.GameFlag) {
-	*(*uint16)(unsafe.Pointer(&s.FlagsVal)) = uint16(v) // flags
+	*(*uint16)(unsafe.Pointer(&s.GameFlagBytes)) = uint16(v) // flags
 }
 
 func withinNearbyServerRadius_4A2560(xy *uint32, x, y int16, radius float64) bool {
@@ -186,27 +207,27 @@ func withinNearbyServerRadius_4A2560(xy *uint32, x, y int16, radius float64) boo
 }
 
 var (
-	wolSelectedServer, _ = alloc.New(unsafe.Pointer(nil))
-	wolRefreshDeadline   uint64
-	wolConnectionError   uint32
+	selectedLobbyServer_69B3B4, _ = alloc.New(unsafe.Pointer(nil))
+	lobbyRefreshDeadline_69B570   uint64
+	lobbyJoinError_69B36C         uint32
 )
 
-func GetSelectedLobbyServer_69B3B4() unsafe.Pointer       { return *wolSelectedServer }
-func SetSelectedLobbyServer_69B3B4(record unsafe.Pointer) { *wolSelectedServer = record }
-func SetLobbyRefreshDeadline_69B570(deadline uint64)      { wolRefreshDeadline = deadline }
-func Set_nox_client_connError_814552(v int)               { wolConnectionError = uint32(v) }
+func GetSelectedLobbyServer_69B3B4() unsafe.Pointer       { return *selectedLobbyServer_69B3B4 }
+func SetSelectedLobbyServer_69B3B4(record unsafe.Pointer) { *selectedLobbyServer_69B3B4 = record }
+func SetLobbyRefreshDeadline_69B570(deadline uint64)      { lobbyRefreshDeadline_69B570 = deadline }
+func SetLobbyJoinError_69B36C(code int)                   { lobbyJoinError_69B36C = uint32(code) }
 
 // The original join state word lives at 0x69B368.
 func ClientJoinState_43AF80() int         { return int(int32(clientUIWords.network_state)) }
 func SetClientJoinState_43AF90(state int) { clientUIWords.network_state = uint32(state) }
 
-func Nox_xxx_getHostInfoPtr_431770() *server.PlayerInfo {
-	return (*server.PlayerInfo)(memmap.PtrOff(0x5D4594, 807172))
+func ClientHostProfile_431770() *server.PlayerInfo {
+	return (*server.PlayerInfo)(memmap.PtrOff(0x5D4594, clientHostProfileOffset_699698))
 }
 
-func Nox_xxx_copyServerIPAndPort_431790(address string) {
+func StoreClientServerEndpoint_431790(address string) {
 	address, _, _ = strings.Cut(address, "\x00")
-	slot := memmap.PtrT[[23]byte](0x5D4594, 806060)
+	slot := memmap.PtrT[[23]byte](0x5D4594, clientServerEndpointOffset_699240)
 	n := copy(slot[:], address)
 	clear(slot[n:])
 }
@@ -218,11 +239,11 @@ func selectedLegacyServer() *Nox_gui_server_ent_t {
 	return (*Nox_gui_server_ent_t)(GetSelectedLobbyServer_69B3B4())
 }
 
-func ClientGetServerPort() int {
+func SelectedLobbyPort_43B320() int {
 	if legacyWords.lobbyServerInfoOpen_69B564 == 0 {
 		return 0
 	}
-	return int(memmap.Int32(0x5D4594, 814604))
+	return int(memmap.Int32(0x5D4594, LobbySelectedPortOffset_69B3A0))
 }
 
 func int2ip(word uint32) netip.Addr {
@@ -231,9 +252,9 @@ func int2ip(word uint32) netip.Addr {
 	return netip.AddrFrom4(bytes)
 }
 
-func Nox_client_getServerAddr_43B300() netip.Addr {
+func SelectedLobbyIPv4_43B300() netip.Addr {
 	if record := selectedLegacyServer(); record != nil {
-		return parseLegacyIPv4(alloc.GoString(&record.AddrBuf[0]))
+		return parseLegacyIPv4(alloc.GoString(&record.IPv4AddressText[0]))
 	}
 	return netip.IPv4Unspecified()
 }

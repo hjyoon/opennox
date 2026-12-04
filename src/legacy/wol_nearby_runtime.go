@@ -91,7 +91,7 @@ func showNearbyWOLServers(owner *gui.Window, point *uint32, head *intrusiveListN
 		} else {
 			name = fmt.Sprintf("%s:%d", record.Addr(), uint16(record.Port()))
 		}
-		text, free := alloc.CString16(fmt.Sprintf("%s   %dms", name, record.PingVal))
+		text, free := alloc.CString16(fmt.Sprintf("%s   %dms", name, record.PingMilliseconds))
 		list.Func94(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), ^uintptr(0)))
 		free()
 	}

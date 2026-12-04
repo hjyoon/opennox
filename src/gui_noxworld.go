@@ -217,7 +217,7 @@ func noxWorldServerProtocolVersion(srv discover.Server) NoxVersion {
 func noxWorldClearSelectedServer() {
 	legacy.SetSelectedLobbyServer_69B3B4(nil)
 	legacy.SetLobbyServerInfoOpen_69B564(0)
-	*memmap.PtrUint32(0x5D4594, 814604) = 0
+	*memmap.PtrUint32(0x5D4594, legacy.LobbySelectedPortOffset_69B3A0) = 0
 	if noxWorldSelectedFree != nil {
 		noxWorldSelectedFree()
 	}
@@ -242,25 +242,25 @@ func noxWorldSetSelectedServer(srv discover.Server) error {
 		rec.SetQuestLevel(uint16(min(max(srv.Quest.Stage, 0), int(^uint16(0)))))
 	}
 	if srv.Ping <= 0 {
-		rec.PingVal = 9999
+		rec.PingMilliseconds = 9999
 	} else {
-		rec.PingVal = int32(min(srv.Ping.Milliseconds(), int64(^uint32(0)>>1)))
+		rec.PingMilliseconds = int32(min(srv.Ping.Milliseconds(), int64(^uint32(0)>>1)))
 	}
 	switch srv.Access {
 	case lobby.AccessClosed:
-		rec.StatusVal = 0x10
+		rec.AccessFlags = 0x10
 	case lobby.AccessPassword:
-		rec.StatusVal = 0x20
+		rec.AccessFlags = 0x20
 	}
-	rec.PlayersVal = noxWorldClampByte(srv.Players.Cur)
-	rec.MaxPlayersVal = noxWorldClampByte(srv.Players.Max)
+	rec.CurrentPlayerCount = noxWorldClampByte(srv.Players.Cur)
+	rec.MaxPlayerCount = noxWorldClampByte(srv.Players.Max)
 	rec.SetVersion(uint32(noxWorldServerProtocolVersion(srv)))
 
 	noxWorldSelected = rec
 	noxWorldSelectedFree = freeRec
 	legacy.SetSelectedLobbyServer_69B3B4(unsafe.Pointer(rec))
 	legacy.SetLobbyServerInfoOpen_69B564(1)
-	*memmap.PtrUint32(0x5D4594, 814604) = uint32(endpoint.Port())
+	*memmap.PtrUint32(0x5D4594, legacy.LobbySelectedPortOffset_69B3A0) = uint32(endpoint.Port())
 	clientSetServerHost(endpoint.Addr().String())
 	return nil
 }
@@ -996,7 +996,7 @@ func showServerBrowser_4379F0() int {
 	}
 
 	legacy.SetLobbyJoinPending_69B558(0)
-	legacy.SetClientJoinState_43AF90(0)
+	legacy.SetClientJoinState_43AF90(legacy.LobbyJoinBrowsing)
 	if serverBrowserWindow_69B518 != nil && !serverBrowserWindow_69B518.GetFlags().Has(gui.StatusDestroyed) {
 		serverBrowserWindow_69B518.ShowModal()
 		if st := noxWorldNative; st == nil || st.anim == nil {
@@ -1190,7 +1190,7 @@ func closeNoxWorldToPreviousMenu() {
 	}
 	closeNoxWorldNativeState()
 	legacy.SetLobbyJoinPending_69B558(0)
-	legacy.SetClientJoinState_43AF90(0)
+	legacy.SetClientJoinState_43AF90(legacy.LobbyJoinBrowsing)
 	if serverBrowserWindow_69B518 != nil {
 		serverBrowserWindow_69B518.Destroy()
 		serverBrowserWindow_69B518 = nil
@@ -1399,22 +1399,22 @@ func clientOnLobbyServer(log *slog.Logger, info *LobbyServerInfo) int {
 	srv.MapY = info.MapY
 	srv.SetVersion(info.Version)
 	if info.Ping <= 0 {
-		srv.PingVal = 9999 // UI interprets it as N/A
+		srv.PingMilliseconds = 9999 // UI interprets it as N/A
 	} else {
-		srv.PingVal = int32(info.Ping / time.Millisecond)
+		srv.PingMilliseconds = int32(info.Ping / time.Millisecond)
 	}
-	srv.StatusVal = info.Status
+	srv.AccessFlags = info.Status
 	srv.ExperienceLimits = info.ExperienceLimits
 	srv.ResolutionAndFlags = info.ResolutionAndFlags
 	if info.Players.Cur < 0 || info.Players.Cur > 0xff {
-		srv.PlayersVal = 255
+		srv.CurrentPlayerCount = 255
 	} else {
-		srv.PlayersVal = byte(info.Players.Cur)
+		srv.CurrentPlayerCount = byte(info.Players.Cur)
 	}
 	if info.Players.Max < 0 || info.Players.Cur > 0xff {
-		srv.MaxPlayersVal = 255
+		srv.MaxPlayerCount = 255
 	} else {
-		srv.MaxPlayersVal = byte(info.Players.Max)
+		srv.MaxPlayerCount = byte(info.Players.Max)
 	}
 	*(*uint16)(unsafe.Pointer(&srv.RestrictedPingMin)) = info.RestrictedPingMin
 	*(*uint16)(unsafe.Pointer(&srv.RestrictedPingMax)) = info.RestrictedPingMax
@@ -1426,7 +1426,7 @@ func clientOnLobbyServer(log *slog.Logger, info *LobbyServerInfo) int {
 	srv.SetQuestLevel(info.Level)
 	srv.NewGame = 0
 	if legacy.LobbySelectedRegion_59C574() == -1 || legacy.LobbyMapRegionAt_437860(int(srv.MapX), int(srv.MapY)) == legacy.LobbySelectedRegion_59C574() {
-		if legacy.Nox_xxx_checkSomeFlagsOnJoin_4899C0(srv) != 0 {
+		if legacy.EvaluateLobbyFilter_4899C0(srv) != 0 {
 			srv.SetAddr(info.Address)
 			srv.ResultIndex = uint32(legacy.LobbyServerResultCount_69B584())
 			srv.LegacyRowPointer = 0
@@ -1449,7 +1449,7 @@ func waitForLobbyResults(conn net.PacketConn, flag netstr.RecvFlags) (int, error
 	if conn == nil {
 		return 0, client.ErrLobbyNoSocket
 	}
-	return netstr.WaitForLobbyResults(conn, legacy.Nox_client_getServerAddr_43B300(), flag, netstr.LobbyWaitOptions{
+	return netstr.WaitForLobbyResults(conn, legacy.SelectedLobbyIPv4_43B300(), flag, netstr.LobbyWaitOptions{
 		OnResult: func(addr netip.AddrPort, data []byte) {
 			saddr := addr.Addr().String()
 			port := int(addr.Port())
@@ -1458,21 +1458,21 @@ func waitForLobbyResults(conn net.PacketConn, flag netstr.RecvFlags) (int, error
 			onLobbyServerPacket(noxClient.Log, saddr, port, string(name), data)
 		},
 		OnPassRequired: func() {
-			if legacy.Sub_43B6D0() != 0 {
-				legacy.SetClientJoinState_43AF90(5)
+			if legacy.LobbyJoinRequestPending_43B6D0() != 0 {
+				legacy.SetClientJoinState_43AF90(legacy.LobbyJoinShowPasswordPrompt)
 			}
 		},
 		OnPing: func(addr netip.AddrPort, buf []byte) {
-			if legacy.Sub_43B6D0() != 0 {
-				legacy.SetClientJoinState_43AF90(4)
+			if legacy.LobbyJoinRequestPending_43B6D0() != 0 {
+				legacy.SetClientJoinState_43AF90(legacy.LobbyJoinShowConnectionTest)
 				buf[2] = byte(netmsg.MSG_SERVER_PONG)
 				sendToServer(addr, buf[:8])
 			}
 		},
 		OnConnectErr: func(errcode noxnet.ConnectError) bool {
 			if errcode != noxnet.ErrDupSerial {
-				if legacy.Sub_43B6D0() != 0 {
-					nox_client_setConnError_43AFA0(errcode)
+				if legacy.LobbyJoinRequestPending_43B6D0() != 0 {
+					setLobbyJoinError_43AFA0(errcode)
 				}
 				return false
 			}
@@ -1480,19 +1480,19 @@ func waitForLobbyResults(conn net.PacketConn, flag netstr.RecvFlags) (int, error
 			//       For some reason the player record gets stuck in the server's player list, so this check fails.
 			gameLog.Printf("connect error: %d (%s, ignored)", errcode, errcode.Name())
 			// from code20
-			if legacy.Sub_43B6D0() != 0 && legacy.ClientJoinState_43AF80() == 3 {
-				legacy.SetClientJoinState_43AF90(7)
+			if legacy.LobbyJoinRequestPending_43B6D0() != 0 && legacy.ClientJoinState_43AF80() == legacy.LobbyJoinWaitingForReply {
+				legacy.SetClientJoinState_43AF90(legacy.LobbyJoinShowConnected)
 			}
 			return true
 		},
 		OnJoinOK: func() {
-			if legacy.Sub_43B6D0() != 0 && legacy.ClientJoinState_43AF80() == 3 {
-				legacy.SetClientJoinState_43AF90(7)
+			if legacy.LobbyJoinRequestPending_43B6D0() != 0 && legacy.ClientJoinState_43AF80() == legacy.LobbyJoinWaitingForReply {
+				legacy.SetClientJoinState_43AF90(legacy.LobbyJoinShowConnected)
 			}
 		},
 		OnJoinFail: func() {
-			if legacy.Sub_43B6D0() != 0 {
-				legacy.SetClientJoinState_43AF90(8)
+			if legacy.LobbyJoinRequestPending_43B6D0() != 0 {
+				legacy.SetClientJoinState_43AF90(legacy.LobbyJoinScheduleRetry)
 			}
 		},
 	})
@@ -1513,10 +1513,10 @@ func sendToServer(addr netip.AddrPort, data []byte) (int, error) {
 
 func sub_420100() int { return int(memmap.Uint32(0x587000, 60072) >> 8) }
 
-func nox_client_setConnError_43AFA0(err noxnet.ConnectError) {
+func setLobbyJoinError_43AFA0(err noxnet.ConnectError) {
 	gameLog.Printf("connect error: %d (%s)", err, err.Name())
-	legacy.Set_nox_client_connError_814552(int(err))
-	legacy.SetClientJoinState_43AF90(2)
+	legacy.SetLobbyJoinError_69B36C(int(err))
+	legacy.SetClientJoinState_43AF90(legacy.LobbyJoinShowError)
 }
 
 func backFromServerBrowser_4373A0() {

@@ -122,11 +122,11 @@ func nox_client_joinGame() error {
 	copy(buf[88:98], alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, 10344))))
 	buf[98] = byte(bool2int(!nox_xxx_checkHasSoloMaps()))
 
-	legacy.SetClientJoinState_43AF90(3)
+	legacy.SetClientJoinState_43AF90(legacy.LobbyJoinWaitingForReply)
 	legacy.SetLobbyConnectDeadline_69B500(platformTicks() + 20000)
 
-	addr := legacy.Nox_client_getServerAddr_43B300()
-	port := legacy.ClientGetServerPort()
+	addr := legacy.SelectedLobbyIPv4_43B300()
+	port := legacy.SelectedLobbyPort_43B320()
 	netstr.Log.Printf("join server: %s:%d", addr.String(), port)
 	_, err := sendJoinGame(netip.AddrPortFrom(addr, uint16(port)), buf)
 	return err

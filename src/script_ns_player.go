@@ -47,7 +47,7 @@ func (s noxScriptNS) Players() []ns.Player {
 }
 
 func (s noxScriptNS) GetCharacterData(field int) int {
-	p := legacy.Nox_xxx_getHostInfoPtr_431770()
+	p := legacy.ClientHostProfile_431770()
 	switch field {
 	case 0:
 		return int(p.SpeedStat())

@@ -10,7 +10,7 @@ func resetWOLWindowConnection() {
 	if MenuAnimationState_43BE30() == 0 || memmap.Uint32(0x5D4594, 815084) == 0 {
 		DismissActiveDialog_44A400()
 	}
-	SetClientJoinState_43AF90(0)
+	SetClientJoinState_43AF90(LobbyJoinBrowsing)
 	SetLobbyJoinPending_69B558(0)
 }
 

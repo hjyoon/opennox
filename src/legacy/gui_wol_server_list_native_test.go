@@ -21,8 +21,8 @@ func TestWOLServerListKeepsPackedRecordsAndNativeRows(t *testing.T) {
 	})
 
 	makeRecord := func(id uint32, name string) *Nox_gui_server_ent_t {
-		srv := &Nox_gui_server_ent_t{ResultIndex: id, PingVal: 777, PlayersVal: 9, NewGame: 0xba}
-		copy(srv.ServerNameBuf[:], name)
+		srv := &Nox_gui_server_ent_t{ResultIndex: id, PingMilliseconds: 777, CurrentPlayerCount: 9, NewGame: 0xba}
+		copy(srv.ServerNameText[:], name)
 		srv.SetAddr("127.0.0.1")
 		srv.SetPort(18590)
 		return srv

@@ -762,7 +762,7 @@ func CONNECT_OR_HOST() error {
 	}
 	mode := noxClient.videoGetGameMode()
 	save := clientCurSave()
-	info := legacy.Nox_xxx_getHostInfoPtr_431770()
+	info := legacy.ClientHostProfile_431770()
 	ci := &save.Player
 	info.SetName(ci.Name())
 	info.SetPlayerClass(ci.PlayerClass())
@@ -811,7 +811,7 @@ func CONNECT_OR_HOST() error {
 		gameSetPlayState(2)
 	} else {
 		host := clientGetServerHost()
-		port := legacy.ClientGetServerPort()
+		port := legacy.SelectedLobbyPort_43B320()
 		if err := CONNECT_SERVER(host, port, &popts); err != nil {
 			CONNECT_RESULT_FAIL(err)
 			return fmt.Errorf("connect to server failed: %w", err)
@@ -1347,9 +1347,9 @@ func nox_xxx_cliDrawConnectedLoop_43B360() int {
 	if serverHost == "" {
 		clientSetServerHost("localhost")
 	} else {
-		serverPort := legacy.ClientGetServerPort()
+		serverPort := legacy.SelectedLobbyPort_43B320()
 		serverEndpoint := fmt.Sprintf("%s:%d", serverHost, serverPort)
-		legacy.Nox_xxx_copyServerIPAndPort_431790(serverEndpoint)
+		legacy.StoreClientServerEndpoint_431790(serverEndpoint)
 		clientSetServerHost(serverHost)
 	}
 	writeConfigLegacy("nox.cfg")

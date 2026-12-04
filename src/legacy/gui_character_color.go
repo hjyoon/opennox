@@ -95,7 +95,7 @@ func Nox_client_selColorSetEquipmentPalette(index int) bool {
 
 func showCharacterColor() int32 {
 	GetClient().GameAddStateCode(client.StateColorSelect)
-	colorSelectProfile = Nox_xxx_getHostInfoPtr_431770()
+	colorSelectProfile = ClientHostProfile_431770()
 	colorSelectProfile.SetIsFemale(0)
 	root := Nox_new_window_from_file("SelColor.wnd", colorSelectionEvent)
 	colorSelectRoot = root

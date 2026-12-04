@@ -7,34 +7,34 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func importantRates4E4E50() *importantRateControls {
+func importantRateTable_752758() *importantRateControls {
 	return memmap.PtrT[importantRateControls](0x5D4594, 1565124)
 }
 
-func importantCounters4E4ED0() *importantCounters {
+func importantSendCounters_7528E8() *importantCounters {
 	return memmap.PtrT[importantCounters](0x5D4594, 1565524)
 }
 
-func resetImportantQueue() int32 {
+func resetImportantPacketQueue_4E4DE0() int32 {
 	if pool := importantQueue.pool; pool != nil {
 		alloc.AsClass(pool).Free()
 	}
 	setImportantAllocClassC(nil)
-	resetImportantCounters()
-	rates := importantRates4E4E50()
+	resetImportantSendCounters_4E4ED0()
+	rates := importantRateTable_752758()
 	clear(rates[:])
 	setImportantFirst(nil)
 	setImportantLast(nil)
 	return initializeImportantRates4E4EF0(rates)
 }
 
-func updateImportantRateControl(index int32) int32 {
+func updateImportantRateControl_4E4E50(index int32) int32 {
 	divisor := uint32(1)
 	if internetGameFlag_85B7B0 == 1 {
 		divisor = uint32(serverUpdateRate_40A6C0())
 	}
 
-	rate := &importantRates4E4E50()[index]
+	rate := &importantRateTable_752758()[index]
 	interval := uint32(rate.resend_interval)
 	if interval > 2 {
 		frames := gameFPS() / divisor
@@ -47,13 +47,13 @@ func updateImportantRateControl(index int32) int32 {
 	return int32(rate.threshold)
 }
 
-func resetImportantCounters() int32 {
-	clear(importantCounters4E4ED0()[:])
+func resetImportantSendCounters_4E4ED0() int32 {
+	clear(importantSendCounters_7528E8()[:])
 	return 0
 }
 
-func resetImportantRates() int32 {
-	rates := importantRates4E4E50()
+func resetImportantRateControls_4E4EF0() int32 {
+	rates := importantRateTable_752758()
 	clear(rates[:])
 	return initializeImportantRates4E4EF0(rates)
 }
@@ -61,25 +61,25 @@ func resetImportantRates() int32 {
 func initializeImportantRates4E4EF0(rates *importantRateControls) int32 {
 	var result int32
 	for index := range rates {
-		result = resetImportantPlayerRate(int32(index))
+		result = resetImportantPlayerRate_4E4F40(int32(index))
 	}
 	return result
 }
 
-func resetImportantPlayerCounter(index int32) int32 {
-	importantCounters4E4ED0()[index] = 0
+func resetImportantPlayerCounter_4E4F30(index int32) int32 {
+	importantSendCounters_7528E8()[index] = 0
 	return index
 }
 
-func resetImportantPlayerRate(index int32) int32 {
-	rate := &importantRates4E4E50()[index]
+func resetImportantPlayerRate_4E4F40(index int32) int32 {
+	rate := &importantRateTable_752758()[index]
 	rate.resend_interval = 2
 	rate.resends_per_update = 1
 	rate.update_rate = uint8(serverUpdateRate_40A6C0())
-	return updateImportantRateControl(index)
+	return updateImportantRateControl_4E4E50(index)
 }
 
-func cleanupImportantPackets() int32 {
+func purgeImportantObjectPackets_4E4F80() int32 {
 	for packet := importantQueue.first; packet != nil; {
 		kind := packet.payload[0]
 		next := packet.next

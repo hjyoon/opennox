@@ -14,12 +14,12 @@ import (
 )
 
 func importantListHeadsC() (first, last uint32) {
-	return uint32(legacyAddressableWords.dword_5d4594_1565512), uint32(legacyAddressableWords.dword_5d4594_1565516)
+	return uint32(legacyAddressableWords.importantQueueHeadSlot_7528DC), uint32(legacyAddressableWords.importantQueueTailSlot_7528E0)
 }
 
 func setImportantListHeadsC(first, last uint32) {
-	legacyAddressableWords.dword_5d4594_1565512 = uint32(first)
-	legacyAddressableWords.dword_5d4594_1565516 = uint32(last)
+	legacyAddressableWords.importantQueueHeadSlot_7528DC = uint32(first)
+	legacyAddressableWords.importantQueueTailSlot_7528E0 = uint32(last)
 }
 
 func importantPacketSizeC() uintptr {

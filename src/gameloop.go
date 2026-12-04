@@ -696,7 +696,7 @@ func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
 	if !nox_xxx_chatInit_48D7D0() {
 		return false
 	}
-	legacy.Sub_4E4EF0()
+	legacy.ResetImportantRateControls_4E4EF0()
 	legacy.Sub_48D740()
 	nox_xxx_gameSetCliConnected(false)
 	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
@@ -850,7 +850,7 @@ func CONNECT_SERVER(host string, port int, opts *PlayerOpts) error {
 	}
 
 	if !noxflags.HasGame(noxflags.GameHost) {
-		*legacy.Get_dword_5d4594_1599592_ptr() |= 0x80000000
+		*legacy.ImportantRecipientMaskPtr_85B404() |= 0x80000000
 	}
 	s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	legacy.Nox_xxx_set3512_40A340(0)
@@ -1049,7 +1049,7 @@ func nox_xxx_cliSetupSession_437190() {
 	}
 	gameSetPlayState(0)
 	if !noxflags.HasGame(noxflags.GameHost) {
-		legacy.Sub_4E4DE0()
+		legacy.ResetImportantPacketQueue_4E4DE0()
 	}
 	noxServer.nox_xxx_mapLoad_40A380()
 	clientSetServerHost("")

@@ -363,7 +363,7 @@ func sub_554240(pli ntype.PlayerInd) int {
 
 func sub_43CC80() {
 	noxClient.Conn.SendClientClose()
-	legacy.Set_dword_5d4594_2649712(0)
+	legacy.SetImportantRecipientMask_85B404(0)
 }
 
 func (s *Server) checkPingLimits() bool {

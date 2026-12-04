@@ -83,7 +83,7 @@ func sub_4E55F0(index C.uint8_t) C.int { return C.int(cleanupImportantPlayerPack
 
 //export sub_4E5630
 func sub_4E5630(index C.uint8_t, threshold, interval, resends *C.uint32_t) C.uint32_t {
-	return C.uint32_t(readImportantRateControl(uint8(index),
+	return C.uint32_t(readImportantRateControl_4E5630(uint8(index),
 		(*uint32)(unsafe.Pointer(threshold)), (*uint32)(unsafe.Pointer(interval)), (*uint32)(unsafe.Pointer(resends))))
 }
 
@@ -91,27 +91,27 @@ func sub_4E5630(index C.uint8_t, threshold, interval, resends *C.uint32_t) C.uin
 func nox_xxx_importantFreeSlots_4E5A90() C.uint32_t { return C.uint32_t(importantFreeSlots()) }
 
 //export sub_4E4DE0
-func sub_4E4DE0() C.int { return C.int(resetImportantQueue()) }
+func sub_4E4DE0() C.int { return C.int(resetImportantPacketQueue_4E4DE0()) }
 
 //export sub_4E4E50
-func sub_4E4E50(index C.int) C.int { return C.int(updateImportantRateControl(int32(index))) }
+func sub_4E4E50(index C.int) C.int { return C.int(updateImportantRateControl_4E4E50(int32(index))) }
 
 //export sub_4E4ED0
-func sub_4E4ED0() C.int { return C.int(resetImportantCounters()) }
+func sub_4E4ED0() C.int { return C.int(resetImportantSendCounters_4E4ED0()) }
 
 //export sub_4E4EF0
-func sub_4E4EF0() C.int { return C.int(resetImportantRates()) }
+func sub_4E4EF0() C.int { return C.int(resetImportantRateControls_4E4EF0()) }
 
 //export sub_4E4F30
-func sub_4E4F30(index C.int) C.int { return C.int(resetImportantPlayerCounter(int32(index))) }
+func sub_4E4F30(index C.int) C.int { return C.int(resetImportantPlayerCounter_4E4F30(int32(index))) }
 
 //export nox_xxx_playerResetImportantCtr_4E4F40
 func nox_xxx_playerResetImportantCtr_4E4F40(index C.int) C.int {
-	return C.int(resetImportantPlayerRate(int32(index)))
+	return C.int(resetImportantPlayerRate_4E4F40(int32(index)))
 }
 
 //export sub_4E4F80
-func sub_4E4F80() C.int { return C.int(cleanupImportantPackets()) }
+func sub_4E4F80() C.int { return C.int(purgeImportantObjectPackets_4E4F80()) }
 
 //export sub_4E4FC0
 func sub_4E4FC0(packet *C.nox_important_packet_t) {

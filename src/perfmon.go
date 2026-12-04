@@ -92,7 +92,7 @@ type playerBandData struct {
 }
 
 func (m *Perfmon) bandData(ind ntype.PlayerInd) playerBandData {
-	_, threshold, resendInterval, resendsPerUpdate := legacy.Sub_4E5630(ind)
+	_, threshold, resendInterval, resendsPerUpdate := legacy.ReadImportantRateControl_4E5630(ind)
 	return playerBandData{
 		rpu: resendsPerUpdate,
 		ri:  resendInterval,

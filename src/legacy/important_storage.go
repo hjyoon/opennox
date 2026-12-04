@@ -102,12 +102,12 @@ func writeImportantABISlot(slot *uint32, pointer unsafe.Pointer) {
 
 func setImportantFirst(packet *importantPacket) {
 	importantQueue.first = packet
-	writeImportantABISlot(&legacyAddressableWords.dword_5d4594_1565512, unsafe.Pointer(packet))
+	writeImportantABISlot(&legacyAddressableWords.importantQueueHeadSlot_7528DC, unsafe.Pointer(packet))
 }
 
 func setImportantLast(packet *importantPacket) {
 	importantQueue.last = packet
-	writeImportantABISlot(&legacyAddressableWords.dword_5d4594_1565516, unsafe.Pointer(packet))
+	writeImportantABISlot(&legacyAddressableWords.importantQueueTailSlot_7528E0, unsafe.Pointer(packet))
 }
 
 func clearImportantLegacySlot(packet *importantPacket, index int) {
@@ -132,11 +132,11 @@ func setImportantPrev(packet, prev *importantPacket) {
 }
 
 func importantRecipientMaskC() uint32 {
-	return legacyAddressableWords.dword_5d4594_2649712
+	return legacyAddressableWords.importantRecipientMask_85B404
 }
 
 func setImportantRecipientMaskC(mask uint32) {
-	legacyAddressableWords.dword_5d4594_2649712 = mask
+	legacyAddressableWords.importantRecipientMask_85B404 = mask
 }
 
 func importantCapacityC() uint32 { return importantQueue.capacity }

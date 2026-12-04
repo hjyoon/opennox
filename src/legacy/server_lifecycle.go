@@ -30,10 +30,10 @@ func Nox_xxx_playerUnsetStatus_417530(p *server.Player, mask int) {
 }
 func Nox_xxx_gameLoopMemDump_413E30() { memDumpNative413E30() }
 
-func Sub_4E4DE0() int { return int(resetImportantQueue()) }
-func Sub_4E4ED0() int { return int(resetImportantCounters()) }
-func Sub_4E4EF0() int { return int(resetImportantRates()) }
-func Sub_4E4F80()     { cleanupImportantPackets() }
+func ResetImportantPacketQueue_4E4DE0() int  { return int(resetImportantPacketQueue_4E4DE0()) }
+func ResetImportantSendCounters_4E4ED0() int { return int(resetImportantSendCounters_4E4ED0()) }
+func ResetImportantRateControls_4E4EF0() int { return int(resetImportantRateControls_4E4EF0()) }
+func PurgeImportantObjectPackets_4E4F80()    { purgeImportantObjectPackets_4E4F80() }
 
 func Sub_4259C0()                               { privatePlayerRecords4259C0.init() }
 func Sub_4259F0()                               { privatePlayerRecords4259C0.freeAll() }

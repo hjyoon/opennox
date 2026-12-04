@@ -34,7 +34,7 @@ func Sub_4E55F0(playerIndex ntype.PlayerInd) {
 }
 
 func Nox_xxx_playerResetImportantCtr_4E4F40(playerIndex ntype.PlayerInd) int {
-	return int(resetImportantPlayerRate(int32(playerIndex)))
+	return int(resetImportantPlayerRate_4E4F40(int32(playerIndex)))
 }
 
 func Nox_xxx_netReportPlayerStatus_417630(player *server.Player) {

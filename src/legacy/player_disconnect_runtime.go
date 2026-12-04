@@ -58,8 +58,8 @@ func disconnectPlayer4DE7C0(index int32) {
 		sub40A970Native()
 	}
 	cleanupImportantPlayerPackets(uint8(index))
-	resetImportantPlayerRate(index)
-	resetImportantPlayerCounter(index)
+	resetImportantPlayerRate_4E4F40(index)
+	resetImportantPlayerCounter_4E4F30(index)
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		resumeQuestAfterDisconnect4DE7C0(world)
 	}

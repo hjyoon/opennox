@@ -52,8 +52,8 @@ func cleanupImportantPlayerPackets(playerIndex uint8) int32 {
 	return 0
 }
 
-func readImportantRateControl(playerIndex uint8, threshold, interval, resends *uint32) uint32 {
-	rate := &importantRates4E4E50()[playerIndex]
+func readImportantRateControl_4E5630(playerIndex uint8, threshold, interval, resends *uint32) uint32 {
+	rate := &importantRateTable_752758()[playerIndex]
 	*threshold = rate.threshold
 	*interval = uint32(rate.resend_interval)
 	*resends = uint32(rate.resends_per_update)
@@ -68,7 +68,7 @@ func importantFreeSlots() uint32 {
 	return uint32(importantCapacityC() - count)
 }
 
-func Sub_4E5630(playerIndex ntype.PlayerInd) (offset, threshold, resendInterval, resendsPerUpdate uint32) {
-	offset = readImportantRateControl(uint8(playerIndex), &threshold, &resendInterval, &resendsPerUpdate)
+func ReadImportantRateControl_4E5630(playerIndex ntype.PlayerInd) (offset, threshold, resendInterval, resendsPerUpdate uint32) {
+	offset = readImportantRateControl_4E5630(uint8(playerIndex), &threshold, &resendInterval, &resendsPerUpdate)
 	return offset, threshold, resendInterval, resendsPerUpdate
 }

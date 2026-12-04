@@ -287,8 +287,8 @@ func Set_dword_5d4594_1193188(v int) {
 	legacyWords.dword_5d4594_1193188 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_2649712(v uint32) {
-	legacyAddressableWords.dword_5d4594_2649712 = uint32(v)
+func SetImportantRecipientMask_85B404(v uint32) {
+	legacyAddressableWords.importantRecipientMask_85B404 = uint32(v)
 }
 
 func Set_dword_5d4594_1548524(v int) {
@@ -412,8 +412,8 @@ func Inc_nox_wol_server_result_cnt_815088() {
 	legacyWords.nox_wol_server_result_cnt_815088++
 }
 
-func Get_dword_5d4594_1599592_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2649712))
+func ImportantRecipientMaskPtr_85B404() *uint32 {
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.importantRecipientMask_85B404))
 }
 
 func Set_dword_5d4594_1123520(v int) {

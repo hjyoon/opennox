@@ -692,7 +692,7 @@ func (s *Server) nox_xxx_unitAroundPlayerFn_5193B0(it, u *server.Object) {
 func (s *Server) newSession() error {
 	gameLog.Println("new server session")
 	legacy.Sub_4D15C0()
-	legacy.Set_dword_5d4594_2649712(0x80000000)
+	legacy.SetImportantRecipientMask_85B404(0x80000000)
 	s.Players.SetHost(nil, nil)
 	legacy.Sub_4D7B40()
 	legacy.Sub_41E4B0(0)
@@ -700,8 +700,8 @@ func (s *Server) newSession() error {
 	legacy.Sub_56F1C0()
 	s.Players.ResetAll()
 	s.NetList.ResetAll()
-	legacy.Sub_4E4EF0()
-	legacy.Sub_4E4ED0()
+	legacy.ResetImportantRateControls_4E4EF0()
+	legacy.ResetImportantSendCounters_4E4ED0()
 	s.Audio.Init(s.Server)
 	s.Audio.OnSound(func(id sound.ID, kind int, obj *server.Object, pos types.Pointf) {
 		if kind != 2 {
@@ -787,7 +787,7 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	legacy.Sub_4259F0()
 	s.nox_xxx_mapSwitchLevel_4D12E0(false)
 	s.nox_xxx_mapLoad_40A380()
-	legacy.Sub_4E4DE0()
+	legacy.ResetImportantPacketQueue_4E4DE0()
 	s.Map.Debug.Reset()
 	s.MapGroups.Free()
 	s.springs.Reset()
@@ -1226,5 +1226,5 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 	legacy.Sub_4EC5B0()
 	s.S().TradeReset50E360()
 	s.S().MonsterSpawnReset50D7E0()
-	legacy.Sub_4E4F80()
+	legacy.PurgeImportantObjectPackets_4E4F80()
 }

@@ -110,11 +110,11 @@ func teamClearRun419570(t *testing.T, tc teamClearCase419570, route string) team
 	s.SetTickRate(30)
 	s.NetList.Init()
 	defer s.NetList.Free()
-	legacy.Sub_4E4F80()
-	legacy.Sub_4E4EF0()
-	legacy.Sub_4E4ED0()
-	defer legacy.Sub_4E4F80()
-	legacy.Set_dword_5d4594_2649712(1)
+	legacy.PurgeImportantObjectPackets_4E4F80()
+	legacy.ResetImportantRateControls_4E4EF0()
+	legacy.ResetImportantSendCounters_4E4ED0()
+	defer legacy.PurgeImportantObjectPackets_4E4F80()
+	legacy.SetImportantRecipientMask_85B404(1)
 	*memmap.PtrUint32(0x587000, 4728) = 3
 	noxflags.SetGame(tc.Flags)
 	if err := s.Types.ReadObjectType(&things.Thing{Name: "GameBall", Class: []things.Class{"SIMPLE"}}); err != nil {

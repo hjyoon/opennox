@@ -13,8 +13,8 @@ type legacyAddressableWordState struct {
 	dword_5d4594_1321800                    uint32
 	dword_5d4594_1548476                    uint32
 	dword_5d4594_1548480                    uint32
-	dword_5d4594_1565512                    uint32
-	dword_5d4594_1565516                    uint32
+	importantQueueHeadSlot_7528DC           uint32
+	importantQueueTailSlot_7528E0           uint32
 	dword_5d4594_2487564                    uint32
 	dword_5d4594_2487568                    uint32
 	dword_5d4594_2487620                    uint32
@@ -32,7 +32,7 @@ type legacyAddressableWordState struct {
 	dword_5d4594_251716                     uint32
 	dword_5d4594_251720                     uint32
 	dword_5d4594_251744                     uint32
-	dword_5d4594_2649712                    uint32
+	importantRecipientMask_85B404           uint32
 	dword_5d4594_371692                     uint32
 	dword_5d4594_3804684                    uint32
 	dword_5d4594_3835388                    uint32

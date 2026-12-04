@@ -69,7 +69,7 @@ func sendImportantPacketNative(
 	clear(packet.sequence[:])
 
 	if packet.sequence_enabled != 0 {
-		counters := importantCounters4E4ED0()
+		counters := importantSendCounters_7528E8()
 		if recipient != 0xff && !excludesPlayer {
 			packet.sequence[recipient] = counters[recipient]
 			counters[recipient]++
@@ -153,7 +153,7 @@ func replaceImportantPacket(
 }
 
 func adjustImportantRate(playerIndex uint8) uint32 {
-	rates := importantRates4E4E50()
+	rates := importantRateTable_752758()
 	if int(playerIndex) >= len(rates) {
 		return 0
 	}
@@ -195,7 +195,7 @@ func adjustImportantRate(playerIndex uint8) uint32 {
 			}
 		}
 	}
-	return uint32(updateImportantRateControl(int32(playerIndex)))
+	return uint32(updateImportantRateControl_4E4E50(int32(playerIndex)))
 }
 
 func Nox_xxx_netSendPacket_4E5030(recipient int, packet []byte, related *server.Object, remove, sequence int) int {

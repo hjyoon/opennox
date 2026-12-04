@@ -202,7 +202,7 @@ func TestImportantStateInitMatchesGAMEEXEContract(t *testing.T) {
 				setImportantAllocClassC(nil)
 			})
 
-			if got := Sub_4E4DE0(); got != int(tc.threshold) {
+			if got := ResetImportantPacketQueue_4E4DE0(); got != int(tc.threshold) {
 				t.Errorf("return value: got %d, want %d", got, tc.threshold)
 			}
 			if importantAllocClassC() != nil || alloc.AsClass(handle) != nil {
@@ -370,7 +370,7 @@ func TestImportantRateControlReadMatchesGAMEEXEContract(t *testing.T) {
 			records[tc.index].ResendsPerUpdate = tc.resends
 			before := *records
 
-			offset, threshold, resendInterval, resends := Sub_4E5630(tc.index)
+			offset, threshold, resendInterval, resends := ReadImportantRateControl_4E5630(tc.index)
 			if offset != tc.wantOffset {
 				t.Errorf("return offset: got %d, want %d", offset, tc.wantOffset)
 			}
@@ -711,7 +711,7 @@ func TestImportantPlayerCountersResetMatchesGAMEEXEContract(t *testing.T) {
 	*before = 0xA5
 	*after = 0x5A
 
-	if got := Sub_4E4ED0(); got != 0 {
+	if got := ResetImportantSendCounters_4E4ED0(); got != 0 {
 		t.Errorf("return value: got %d, want 0", got)
 	}
 	for i, got := range counters {
@@ -782,7 +782,7 @@ func TestImportantRateControlsResetMatchesGAMEEXEContract(t *testing.T) {
 				wantDivisor = 32
 			}
 			wantReturn := int(2 * (uint32(127) / wantDivisor))
-			if got := Sub_4E4EF0(); got != wantReturn {
+			if got := ResetImportantRateControls_4E4EF0(); got != wantReturn {
 				t.Errorf("return value: got %d, want %d", got, wantReturn)
 			}
 			if fpsCalls != 32 {

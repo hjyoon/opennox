@@ -179,8 +179,8 @@ func sub_459D70() int {
 	return int(v0 + 2)
 }
 
-func sub_4E4F30(a1 ntype.PlayerInd) {
-	*memmap.PtrUint16(0x5D4594, 1565524+2*uintptr(a1)) = 0
+func resetImportantPlayerCounter_4E4F30(playerIndex ntype.PlayerInd) {
+	*memmap.PtrUint16(0x5D4594, 1565524+2*uintptr(playerIndex)) = 0
 }
 
 var (
@@ -258,7 +258,7 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 	sst := getServerSettings()
 	s.NetList.ResetByInd(ind, netlist.Kind1)
 	legacy.Nox_xxx_playerResetImportantCtr_4E4F40(ind)
-	sub_4E4F30(ind)
+	resetImportantPlayerCounter_4E4F30(ind)
 
 	var ptyp string
 	if opts.Info.IsFemale() {
@@ -534,7 +534,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
 		}
 		pl.Field2140 = 0
 		pl.Lessons = 0
-		*legacy.Get_dword_5d4594_1599592_ptr() &^= 1 << pli
+		*legacy.ImportantRecipientMaskPtr_85B404() &^= 1 << pli
 		pl.Field3676 = 2
 		legacy.Nox_xxx_playerUnsetStatus_417530(pl, 16)
 	}

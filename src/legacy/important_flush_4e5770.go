@@ -9,7 +9,7 @@ import (
 )
 
 func sendQueuedImportant(index uint8, messageKind int32) {
-	rates := importantRates4E4E50()
+	rates := importantRateTable_752758()
 	if int(index) >= len(rates) {
 		return
 	}

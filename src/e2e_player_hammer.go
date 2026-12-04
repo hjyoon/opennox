@@ -191,7 +191,7 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 		f.outcome.animation = true
 		f.outcome.advanced = f.outcome.advanced || drawable.AnimFrameSlave != f.firstClientFrame
 	}
-	f.outcome.quake = f.outcome.quake || noxClient.Viewport().Jiggle12 != 0
+	f.outcome.quake = f.outcome.quake || noxClient.Viewport().CameraShakeY != 0
 	if f.outcome.after[0] < f.outcome.before[0] && f.outcome.after[1] < f.outcome.before[1] &&
 		f.outcome.started && f.outcome.animation && f.outcome.advanced && f.outcome.quake && f.outcome.sounds == 1 {
 		f.hit = f.outcome.after
@@ -218,7 +218,7 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 
 func (f *e2ePlayerHammerFixture) observeCompletion() bool {
 	drawable := noxClient.ClientPlayerUnit()
-	if noxServer.PlayerActionState4FA2B0(f.unit) == 39 || drawable == nil || drawable.AnimInd == 39 || noxClient.Viewport().Jiggle12 != 0 {
+	if noxServer.PlayerActionState4FA2B0(f.unit) == 39 || drawable == nil || drawable.AnimInd == 39 || noxClient.Viewport().CameraShakeY != 0 {
 		return false
 	}
 	f.outcome.completed, f.outcome.held, f.outcome.stable = true, f.held(), true

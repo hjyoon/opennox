@@ -129,7 +129,7 @@ func (c *Client) runClientFrame_435F80() bool {
 	}
 	c.sub_49BD70(vp)
 	legacy.Sub_49BBC0()
-	legacy.Nox_xxx_polygonDrawColor_421B80()
+	legacy.UpdateCameraPolygonLightingAndAudio_421B80()
 	if nox_client_isConnected() {
 		legacy.Nox_xxx_cliToggleObsWindow_4357A0()
 	}
@@ -175,7 +175,7 @@ func (c *Client) drawClientScene_436100() {
 		vp.Screen.Max.X = sx + vp.Size.X - 1
 		vp.Screen.Max.Y = sy + vp.Size.Y - 1
 	}
-	legacy.Sub_430B50(vp.Screen.Min.X, vp.Screen.Min.Y, vp.Screen.Max.X, vp.Screen.Max.Y)
+	legacy.SetViewportClipBounds_430B50(vp.Screen.Min.X, vp.Screen.Min.Y, vp.Screen.Max.X, vp.Screen.Max.Y)
 	if id := legacy.ClientPlayerNetCode(); id != 0 {
 		pu := c.Objs.ByNetCodeDynamic(id)
 		if pu != nil {
@@ -208,7 +208,7 @@ func (c *Client) drawClientScene_436100() {
 		legacy.Nox_xxx_clientDrawAll_436100_draw_B()
 	}
 	if memmap.Uint32(0x587000, 85744) != 0 {
-		legacy.Sub_430B50(0, 0, nox_win_width-1, nox_win_height-1)
+		legacy.SetViewportClipBounds_430B50(0, 0, nox_win_width-1, nox_win_height-1)
 		c.r.ClearScreen(color.Black)
 		*memmap.PtrUint32(0x587000, 85744) = 0
 	}
@@ -241,10 +241,10 @@ func (c *Client) updateVisibleLightGrid_468F80(vp *noxrender.Viewport) {
 func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
 	r := c.r
 	c.prepareWorldViewport_475810(vp)
-	if vp.Jiggle12 < 0 {
-		vp.Jiggle12 = -1 - vp.Jiggle12
-	} else if vp.Jiggle12 > 0 {
-		vp.Jiggle12 = 1 - vp.Jiggle12
+	if vp.CameraShakeY < 0 {
+		vp.CameraShakeY = -1 - vp.CameraShakeY
+	} else if vp.CameraShakeY > 0 {
+		vp.CameraShakeY = 1 - vp.CameraShakeY
 	}
 	viewportWorldOffset_6E0080 = vp.ToWorldPos(image.Pt(0, 0))
 	xmin := int(vp.World.Min.X) / common.GridStep

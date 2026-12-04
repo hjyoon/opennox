@@ -188,7 +188,7 @@ func r284LinkedChatChild(t *testing.T, index int) {
 		t.Fatal("native C-owned high addresses required")
 	}
 	clear(pix.Pix)
-	legacy.Sub_437180() // The existing linked C renderer, exactly once.
+	legacy.DrawViewportChatBubbles_437180() // The existing linked C renderer, exactly once.
 	if !bytes.Equal(playerBytes, beforePlayer) || *dr != beforeDR || *viewport != beforeViewport || c.Server.Frame() != beforeFrame || c.Server.Rand.Logic.Index() != logic || c.Server.Rand.Other.Index() != other || legacy.Nox_xxx_netCode2ChatBubble_48D850(10) != chat {
 		t.Fatal("linked chat rendering changed player/drawable/viewport/frame/RNG/list identity")
 	}

@@ -269,7 +269,7 @@ func (c *Client) handleUpdateStreamPacketNative494A60(ind ntype.PlayerInd, data 
 			c.srv.NetList.AddToMsgListCli(ind, netlist.Kind0, packet[:])
 		},
 		create:       c.Nox_xxx_spriteCreate_48E970,
-		updateCamera: nox_xxx_cliUpdateCameraPos_435600,
+		updateCamera: updateCameraCenter_435600,
 		addToIndex2D: c.Objs.AddIndex2D,
 	})
 }

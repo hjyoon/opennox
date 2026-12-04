@@ -77,7 +77,7 @@ func (f *e2eEarthquakeFixture) prepare() {
 	asObjectS(f.target).SetMaxHealth(2000)
 	noxServer.ObjectsAddPending()
 	if !noxServer.S().IsEnemyTo(f.target, f.caster.FindOwnerChainPlayer()) ||
-		f.target.Flags().Has(object.FlagAirborne) || noxClient.Viewport().Jiggle12 != 0 {
+		f.target.Flags().Has(object.FlagAirborne) || noxClient.Viewport().CameraShakeY != 0 {
 		e2eError(fmt.Errorf("Earthquake requires a grounded enemy and settled viewport"))
 		return
 	}
@@ -154,9 +154,9 @@ func (f *e2eEarthquakeFixture) observeTick() {
 		e2eLog.Printf("EARTHQUAKE HIT: mode=%s level=%d attribution=%p type=%d HP=%d->%d elapsed=%d",
 			f.mode, f.level, f.target.DamageSource, f.target.DamageType, f.health, f.target.HealthData.Cur, noxServer.Frame()-f.frame)
 	}
-	if !f.quake && noxClient.Viewport().Jiggle12 != 0 {
+	if !f.quake && noxClient.Viewport().CameraShakeY != 0 {
 		f.quake = true
-		e2eLog.Printf("EARTHQUAKE CLIENT JIGGLE: mode=%s level=%d value=%d elapsed=%d", f.mode, f.level, noxClient.Viewport().Jiggle12, noxServer.Frame()-f.frame)
+		e2eLog.Printf("EARTHQUAKE CLIENT JIGGLE: mode=%s level=%d value=%d elapsed=%d", f.mode, f.level, noxClient.Viewport().CameraShakeY, noxServer.Frame()-f.frame)
 	}
 }
 
@@ -181,7 +181,7 @@ func (f *e2eEarthquakeFixture) clientHit() bool {
 }
 
 func (f *e2eEarthquakeFixture) complete() bool {
-	if !f.clientHit() || !f.quake || f.castAudio != 1 || noxClient.Viewport().Jiggle12 != 0 ||
+	if !f.clientHit() || !f.quake || f.castAudio != 1 || noxClient.Viewport().CameraShakeY != 0 ||
 		f.mode == "npc-animated" && (!f.natural || f.caster.MonsterActionIsScheduled(ai.ACTION_CAST_SPELL_ON_OBJECT)) {
 		return false
 	}

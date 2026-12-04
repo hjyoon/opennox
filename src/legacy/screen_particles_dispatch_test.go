@@ -29,13 +29,13 @@ func TestScreenParticleDispatchPreservesTraversalAndCEntry(t *testing.T) {
 	t.Cleanup(pool.Free)
 	oldPool, oldHead, oldTail := screenParticles.pool_699230, screenParticles.head_699234, screenParticles.tail_699238
 	oldClient := GetClient
-	oldLeft, oldTop := legacyWords.dword_5d4594_3807140, legacyWords.dword_5d4594_3807136
-	oldRight, oldBottom := legacyWords.dword_5d4594_3807116, legacyWords.dword_5d4594_3807152
+	oldLeft, oldTop := legacyWords.viewportClipLeft_975D38, legacyWords.viewportClipTop_975D34
+	oldRight, oldBottom := legacyWords.viewportClipRight_975D20, legacyWords.viewportClipBottom_975D44
 	t.Cleanup(func() {
 		GetClient = oldClient
 		screenParticles.pool_699230, screenParticles.head_699234, screenParticles.tail_699238 = oldPool, oldHead, oldTail
-		legacyWords.dword_5d4594_3807140, legacyWords.dword_5d4594_3807136 = oldLeft, oldTop
-		legacyWords.dword_5d4594_3807116, legacyWords.dword_5d4594_3807152 = oldRight, oldBottom
+		legacyWords.viewportClipLeft_975D38, legacyWords.viewportClipTop_975D34 = oldLeft, oldTop
+		legacyWords.viewportClipRight_975D20, legacyWords.viewportClipBottom_975D44 = oldRight, oldBottom
 	})
 	screenParticles.pool_699230, screenParticles.head_699234, screenParticles.tail_699238 = pool.UPtr(), nil, nil
 	c := &screenParticleTestClient{core: client.Client{GUI: &gui.GUI{}}}
@@ -60,8 +60,8 @@ func TestScreenParticleDispatchPreservesTraversalAndCEntry(t *testing.T) {
 		pool.HasActiveObject(unsafe.Pointer(first)) || pool.HasActiveObject(unsafe.Pointer(second)) {
 		t.Fatal("draw loop did not release both out-of-bounds particles")
 	}
-	if c.core.GUI.ViewportMarginsDirty_973F78 != 1 || legacyWords.dword_5d4594_3807140 != 3 || legacyWords.dword_5d4594_3807136 != 5 ||
-		legacyWords.dword_5d4594_3807116 != 103 || legacyWords.dword_5d4594_3807152 != 85 {
+	if c.core.GUI.ViewportMarginsDirty_973F78 != 1 || legacyWords.viewportClipLeft_975D38 != 3 || legacyWords.viewportClipTop_975D34 != 5 ||
+		legacyWords.viewportClipRight_975D20 != 103 || legacyWords.viewportClipBottom_975D44 != 85 {
 		t.Fatal("draw loop did not publish the GUI flag and viewport bounds")
 	}
 }

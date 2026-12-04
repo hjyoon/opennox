@@ -11,9 +11,9 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func setLegacyViewBounds(left, top, right, bottom int32) {
-	legacyWords.dword_5d4594_3807140, legacyWords.dword_5d4594_3807136 = legacyUint32(left), legacyUint32(top)
-	legacyWords.dword_5d4594_3807116, legacyWords.dword_5d4594_3807152 = legacyUint32(right), legacyUint32(bottom)
+func setViewportClipBounds_430B50(left, top, right, bottom int32) {
+	legacyWords.viewportClipLeft_975D38, legacyWords.viewportClipTop_975D34 = legacyUint32(left), legacyUint32(top)
+	legacyWords.viewportClipRight_975D20, legacyWords.viewportClipBottom_975D44 = legacyUint32(right), legacyUint32(bottom)
 }
 
 func pollLegacyInputEvents() int32 {
@@ -71,7 +71,7 @@ func drawMapgenProgress(packet []byte) int16 {
 	*last = uint32(sequence)
 
 	Nox_xxx_clientPlaySoundSpecial_452D80(897, 50)
-	setLegacyViewBounds(0, 0, int32(clientDisplayStorageNative.width)-1, int32(clientDisplayStorageNative.height)-1)
+	setViewportClipBounds_430B50(0, 0, int32(clientDisplayStorageNative.width)-1, int32(clientDisplayStorageNative.height)-1)
 	Nox_client_clearScreen_440900()
 	x := int32(clientDisplayStorageNative.width)/2 - 160
 	y := int32(clientDisplayStorageNative.height)/2 - 120

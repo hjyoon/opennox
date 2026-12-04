@@ -82,14 +82,14 @@ func nox_xxx_getSomeCoods_435670(a1 *C.int2) {
 
 //export nox_xxx_cliUpdateCameraPos_435600
 func nox_xxx_cliUpdateCameraPos_435600(x_cgo, y_cgo int32) {
-	x := int(x_cgo)
-	y := int(y_cgo)
-	Nox_xxx_cliUpdateCameraPos_435600(x, y)
+	centerX := int(x_cgo)
+	centerY := int(y_cgo)
+	UpdateCameraCenter_435600(centerX, centerY)
 }
 
 //export sub_437260
 func sub_437260() {
-	Sub_437260()
+	ApplyViewportRenderClip_437260()
 }
 
 //export nox_draw_splitColor_435280
@@ -232,12 +232,12 @@ func sub_49E4F0(a1_cgo int32) int32 {
 
 //export sub_480860
 func sub_480860(a1, a2 *C.ushort, w_cgo int32, a4, a5 *C.int) {
-	w := int(w_cgo)
-	dst := unsafe.Slice((*uint16)(unsafe.Pointer(a1)), w)
-	src := unsafe.Slice((*uint16)(unsafe.Pointer(a2)), w)
-	a4p := unsafe.Slice((*uint32)(unsafe.Pointer(a4)), 3)
-	a5p := unsafe.Slice((*uint32)(unsafe.Pointer(a5)), 3)
-	Sub_480860(dst, src, w, a4p, a5p)
+	pixelCount := int(w_cgo)
+	destination := unsafe.Slice((*uint16)(unsafe.Pointer(a1)), pixelCount)
+	source := unsafe.Slice((*uint16)(unsafe.Pointer(a2)), pixelCount)
+	light := unsafe.Slice((*uint32)(unsafe.Pointer(a4)), 3)
+	lightStep := unsafe.Slice((*uint32)(unsafe.Pointer(a5)), 3)
+	ShadeWallSpan_480860(destination, source, pixelCount, light, lightStep)
 }
 
 //export nox_draw_setColorMultAndIntensityRGB_433CD0

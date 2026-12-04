@@ -10,11 +10,11 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func Sub_437180() { drawClientChatBubbles(GetClient().Viewport()) }
+func DrawViewportChatBubbles_437180() { drawClientChatBubbles_48D990(GetClient().Viewport()) }
 
-func drawClientChatBubbles(view *noxrender.Viewport) {
+func drawClientChatBubbles_48D990(view *noxrender.Viewport) {
 	fontHeight := chatBubbleDefaultFontHeight()
-	Sub_437260()
+	ApplyViewportRenderClip_437260()
 	defer GetClient().R2().SetFullRenderClip_437290()
 	layoutChatBubbles(view)
 	for bubble := chatBubbleHead; bubble != nil; bubble = bubble.next {

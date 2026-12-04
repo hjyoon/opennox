@@ -6,4 +6,4 @@ package legacy
 import "C"
 
 //export sub_48D990
-func sub_48D990(view *nox_draw_viewport_t) { drawClientChatBubbles(asViewport(view)) }
+func sub_48D990(view *nox_draw_viewport_t) { drawClientChatBubbles_48D990(asViewport(view)) }

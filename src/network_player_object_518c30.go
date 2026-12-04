@@ -63,11 +63,11 @@ func (c *Client) handlePlayerObjectPacketNative518C30(data []byte) int {
 			applyPlayerObjectVisualState518C30(dr, state, c.srv.Frame())
 		}
 		if nox_xxx_netClearHighBit_578B30(code) == uint16(legacy.ClientPlayerNetCode()) && sub_416120(8) {
-			nox_xxx_cliUpdateCameraPos_435600(int(state.X), int(state.Y))
+			updateCameraCenter_435600(int(state.X), int(state.Y))
 		}
 		return 12
 	}
-	nox_xxx_cliUpdateCameraPos_435600(int(state.X), int(state.Y))
+	updateCameraCenter_435600(int(state.X), int(state.Y))
 	inputSetKeyTimeoutLegacy(8)
 	return 12
 }

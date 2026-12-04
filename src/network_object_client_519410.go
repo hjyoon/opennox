@@ -114,11 +114,11 @@ func (c *Client) handleComplexObjectPacketNative519410(data []byte) int {
 			applyComplexObjectVisualState519410(dr, state, c.srv.Frame())
 		}
 		if nox_xxx_netClearHighBit_578B30(state.Code) == uint16(legacy.ClientPlayerNetCode()) && sub_416120(9) {
-			nox_xxx_cliUpdateCameraPos_435600(int(state.X), int(state.Y))
+			updateCameraCenter_435600(int(state.X), int(state.Y))
 		}
 		return 11
 	}
-	nox_xxx_cliUpdateCameraPos_435600(int(state.X), int(state.Y))
+	updateCameraCenter_435600(int(state.X), int(state.Y))
 	inputSetKeyTimeoutLegacy(9)
 	return 11
 }

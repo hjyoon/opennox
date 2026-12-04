@@ -346,7 +346,7 @@ func recreateRenderTarget(sz image.Point) error {
 	c.r.SetFullRenderClip_437290()
 	*memmap.PtrUint32(0x973F18, 6060) = uint32(2 * sz.X * sz.Y)
 	*memmap.PtrUint32(0x973F18, 7696) = 1
-	legacy.Sub_430B50(0, 0, noxDefaultWidth-1, noxDefaultHeight-1)
+	legacy.SetViewportClipBounds_430B50(0, 0, noxDefaultWidth-1, noxDefaultHeight-1)
 	return nil
 }
 

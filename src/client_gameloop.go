@@ -158,7 +158,7 @@ func (c *Client) mainloopDrawAndPresent() {
 	if timing != nil {
 		drawStarted = time.Now()
 	}
-	sub_437180()
+	drawViewportChatBubbles_437180()
 	if legacy.Get_nox_client_gui_flag_1556112() == 0 {
 		c.GUI.Draw() // Draw game windows
 	}

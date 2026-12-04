@@ -104,23 +104,23 @@ func get_nox_client_texturedFloors_154956() bool {
 	return nox_client_texturedFloors_154956
 }
 
-func sub_437260() {
+func applyViewportRenderClip_437260() {
 	vp := noxClient.Viewport()
 	noxClient.r.setRenderClipRect_49F6F0(vp.Screen.Min, vp.Size)
 }
 
-func sub_437180() {
-	legacy.Sub_437180()
+func drawViewportChatBubbles_437180() {
+	legacy.DrawViewportChatBubbles_437180()
 }
 
-func nox_xxx_cliUpdateCameraPos_435600(x, y int) {
+func updateCameraCenter_435600(centerX, centerY int) {
 	vp := noxClient.Viewport()
-	*memmap.PtrInt32(0x5D4594, 811364) = int32(vp.World.Max.X)
-	*memmap.PtrInt32(0x5D4594, 811368) = int32(vp.World.Max.Y)
-	vp.World.Min.X = x - vp.Size.X/2
-	vp.World.Min.Y = y + vp.Jiggle12 - vp.Size.Y/2
-	vp.World.Max.X = x
-	vp.World.Max.Y = y + vp.Jiggle12
+	*memmap.PtrInt32(0x5D4594, legacy.PreviousCameraCenterXOffset_69A6F8) = int32(vp.World.Max.X)
+	*memmap.PtrInt32(0x5D4594, legacy.PreviousCameraCenterYOffset_69A6FC) = int32(vp.World.Max.Y)
+	vp.World.Min.X = centerX - vp.Size.X/2
+	vp.World.Min.Y = centerY + vp.CameraShakeY - vp.Size.Y/2
+	vp.World.Max.X = centerX
+	vp.World.Max.Y = centerY + vp.CameraShakeY
 }
 
 func detectBestVideoSettings() {

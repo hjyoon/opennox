@@ -129,7 +129,7 @@ func drawScreenParticles_431720(viewport *noxrender.Viewport) {
 	if viewport == nil {
 		return
 	}
-	setLegacyViewBounds(int32(viewport.Screen.Min.X), int32(viewport.Screen.Min.Y), int32(viewport.Screen.Max.X), int32(viewport.Screen.Max.Y))
+	setViewportClipBounds_430B50(int32(viewport.Screen.Min.X), int32(viewport.Screen.Min.Y), int32(viewport.Screen.Max.X), int32(viewport.Screen.Max.Y))
 	for particle := screenParticles.head_699234; particle != nil; {
 		GetClient().Cli().GUI.ViewportMarginsDirty_973F78 = 1
 		// The draw callback can release or recycle the current particle.

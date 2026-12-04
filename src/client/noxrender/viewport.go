@@ -6,12 +6,12 @@ import (
 )
 
 type Viewport struct {
-	Screen   image.Rectangle // 0, 0
-	World    image.Rectangle // 4, 16
-	Size     image.Point     // 8, 32
-	Field10  uint            // 10, 40
-	Field11  uint            // 11, 44
-	Jiggle12 int             // 12, 48
+	Screen       image.Rectangle // PE32 offset 0x00.
+	World        image.Rectangle // PE32 offset 0x10. Min holds the world origin and Max holds the camera center during gameplay.
+	Size         image.Point     // PE32 offset 0x20.
+	Field10      uint            // PE32 offset 0x28. 00435E06 clears the low byte at viewport setup.
+	Field11      uint            // PE32 offset 0x2C. 00435E0C clears the word at viewport setup.
+	CameraShakeY int             // PE32 offset 0x30. Signed vertical offset.
 }
 
 func (vp *Viewport) C() unsafe.Pointer {

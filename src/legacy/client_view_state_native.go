@@ -25,7 +25,7 @@ func nox_client_setMousePos_430B10(x, y C.int) {
 
 //export sub_430B50
 func sub_430B50(left, top, right, bottom C.int) C.int {
-	setLegacyViewBounds(int32(left), int32(top), int32(right), int32(bottom))
+	setViewportClipBounds_430B50(int32(left), int32(top), int32(right), int32(bottom))
 	return bottom
 }
 
@@ -51,9 +51,9 @@ func nox_xxx_initTime_435570() C.longlong { return C.longlong(initClientGameTime
 //export sub_435690
 func sub_435690(dst *C.uint32_t) *C.uint32_t {
 	if dst != nil {
-		point := unsafe.Slice(dst, 2)
-		point[0] = C.uint32_t(memmap.Uint32(0x5D4594, 811364))
-		point[1] = C.uint32_t(memmap.Uint32(0x5D4594, 811368))
+		previousCenter := unsafe.Slice(dst, 2)
+		previousCenter[0] = C.uint32_t(memmap.Uint32(0x5D4594, PreviousCameraCenterXOffset_69A6F8))
+		previousCenter[1] = C.uint32_t(memmap.Uint32(0x5D4594, PreviousCameraCenterYOffset_69A6FC))
 	}
 	return dst
 }

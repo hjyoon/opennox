@@ -109,4 +109,4 @@ func sub_4214D0() {
 }
 
 //export nox_xxx_polygonDrawColor_421B80
-func nox_xxx_polygonDrawColor_421B80() { Nox_xxx_polygonDrawColor_421B80() }
+func nox_xxx_polygonDrawColor_421B80() { UpdateCameraPolygonLightingAndAudio_421B80() }

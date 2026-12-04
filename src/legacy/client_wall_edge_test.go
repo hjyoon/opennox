@@ -8,7 +8,7 @@ func TestWallSpanShadingAdvancesLight(t *testing.T) {
 	light := [3]uint32{0x4000, 0x8000, 0xc000}
 	step := [3]uint32{0x4000, 0x4000, 0}
 
-	Sub_480860(dst[:], src[:], 3, light[:], step[:])
+	ShadeWallSpan_480860(dst[:], src[:], 3, light[:], step[:])
 
 	if want := [4]uint16{0x1df7, 0x3ef7, 0x5ff7, 0xdead}; dst != want {
 		t.Errorf("shaded span = %04x, want %04x", dst, want)

@@ -267,8 +267,8 @@ func init() {
 	legacy.Nox_xxx_gameSetAudioFadeoutMb_501AC0 = nox_xxx_gameSetAudioFadeoutMb_501AC0
 	legacy.Nox_xxx_unitUpdateMonster_50A5C0 = nox_xxx_unitUpdateMonster_50A5C0
 	legacy.Sub_446380 = sub_446380
-	legacy.Nox_xxx_cliUpdateCameraPos_435600 = nox_xxx_cliUpdateCameraPos_435600
-	legacy.Sub_437260 = sub_437260
+	legacy.UpdateCameraCenter_435600 = updateCameraCenter_435600
+	legacy.ApplyViewportRenderClip_437260 = applyViewportRenderClip_437260
 	legacy.Get_nox_client_texturedFloors_154956 = get_nox_client_texturedFloors_154956
 	legacy.ViewportScreenToWorld_473970 = viewportScreenToWorld_473970
 	legacy.Nox_client_isConnected = nox_client_isConnected

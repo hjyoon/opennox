@@ -16,7 +16,7 @@ func e2eRebuildClientLightGrid(vp *noxrender.Viewport) bool {
 }
 
 func e2eRunClientPolygonDrawColor() bool {
-	legacy.Nox_xxx_polygonDrawColor_421B80()
+	legacy.UpdateCameraPolygonLightingAndAudio_421B80()
 	return true
 }
 

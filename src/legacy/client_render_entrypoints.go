@@ -92,25 +92,25 @@ func playLowHealthHeartbeat() int32 {
 	return 4
 }
 
-func Nox_xxx_polygonDrawColor_421B80() {
-	drawable := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
-	if drawable == nil {
+func UpdateCameraPolygonLightingAndAudio_421B80() {
+	localPlayerDrawable := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
+	if localPlayerDrawable == nil {
 		return
 	}
-	current := GetClient().Viewport().World.Max
-	now := [2]int32{int32(current.X), int32(current.Y)}
-	previous := *memmap.PtrT[[2]int32](0x5D4594, 811364)
-	player := lookupPlayerByNetCode417040(drawable.NetCode32)
+	center := GetClient().Viewport().World.Max
+	cameraCenter := [2]int32{int32(center.X), int32(center.Y)}
+	previousCameraCenter := *memmap.PtrT[[2]int32](0x5D4594, PreviousCameraCenterXOffset_69A6F8)
+	player := lookupPlayerByNetCode417040(localPlayerDrawable.NetCode32)
 	if player == nil {
 		return
 	}
 	if worldWordStorage.next_polygon_index > 1 {
-		id := player.LocalPolygonID()
-		if id != 0xdeadface && now == previous {
+		previousPolygonID := player.LocalPolygonID()
+		if previousPolygonID != 0xdeadface && cameraCenter == previousCameraCenter {
 			return
 		}
-		if polygon := findMapPolygonAt(&now, id, false); polygon != nil {
-			if id != polygon.Index {
+		if polygon := findMapPolygonAt(&cameraCenter, previousPolygonID, false); polygon != nil {
+			if previousPolygonID != polygon.Index {
 				player.SetAudioZone(polygon.AudioZone)
 				player.SetLocalPolygonID(polygon.Index)
 				GetClient().R2().Data().SetLightColor(noxrender.RGB{

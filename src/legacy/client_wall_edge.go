@@ -8,8 +8,8 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 )
 
-func drawWallEdge(sprite noxrender.ImageHandle, x, y int32, startLight, endLight *[3]uint32,
-	bottom, left, right, trimBottom int32) unsafe.Pointer {
+func drawWallEdge_480EF0(sprite noxrender.ImageHandle, screenX, screenY int32, startLight, endLight *[3]uint32,
+	bottomLimit, leftLimit, rightLimit, trimBottomRows int32) unsafe.Pointer {
 	if sprite == nil {
 		return nil
 	}
@@ -26,11 +26,11 @@ func drawWallEdge(sprite noxrender.ImageHandle, x, y int32, startLight, endLight
 		return result
 	}
 	sourceWidth := int32(binary.LittleEndian.Uint32(pixels[:4]))
-	sourceHeight := int32(binary.LittleEndian.Uint32(pixels[4:8])) - trimBottom
-	xPos := int32(binary.LittleEndian.Uint32(pixels[8:12])) + x
-	yPos := int32(binary.LittleEndian.Uint32(pixels[12:16])) + y
-	clipLeft, clipRight := int32(legacyWords.dword_5d4594_3807140), int32(legacyWords.dword_5d4594_3807116)
-	clipTop, clipBottom := int32(legacyWords.dword_5d4594_3807136), int32(legacyWords.dword_5d4594_3807152)
+	sourceHeight := int32(binary.LittleEndian.Uint32(pixels[4:8])) - trimBottomRows
+	xPos := int32(binary.LittleEndian.Uint32(pixels[8:12])) + screenX
+	yPos := int32(binary.LittleEndian.Uint32(pixels[12:16])) + screenY
+	clipLeft, clipRight := int32(legacyWords.viewportClipLeft_975D38), int32(legacyWords.viewportClipRight_975D20)
+	clipTop, clipBottom := int32(legacyWords.viewportClipTop_975D34), int32(legacyWords.viewportClipBottom_975D44)
 
 	drawX, drawY := max(xPos, clipLeft), max(yPos, clipTop)
 	skipX, skipY := drawX-xPos, drawY-yPos
@@ -39,10 +39,10 @@ func drawWallEdge(sprite noxrender.ImageHandle, x, y int32, startLight, endLight
 	if width <= 0 || height <= 0 {
 		return result
 	}
-	height = min(height, max(0, bottom-drawY))
-	moveX := max(0, left-drawX-skipX)
+	height = min(height, max(0, bottomLimit-drawY))
+	moveX := max(0, leftLimit-drawX-skipX)
 	skipX += moveX
-	width = min(width-moveX, right-drawX-skipX)
+	width = min(width-moveX, rightLimit-drawX-skipX)
 	drawX += moveX
 
 	pitch := int(int32(Nox_getBackbufferPitch())) / 2
@@ -106,7 +106,7 @@ func drawWallEdge(sprite noxrender.ImageHandle, x, y int32, startLight, endLight
 						light[i] += uint32(from) * step[i]
 					}
 					start := int(from - skipX)
-					Sub_480860(destination[start:start+count], unsafe.Slice(source, count), count, light[:], step[:])
+					ShadeWallSpan_480860(destination[start:start+count], unsafe.Slice(source, count), count, light[:], step[:])
 					repeat += count
 				} else if column >= skipX {
 					// A transparent run starting in the clip contributes its whole
@@ -124,13 +124,13 @@ func drawWallEdge(sprite noxrender.ImageHandle, x, y int32, startLight, endLight
 	return result
 }
 
-// Sub_480860 shades a wall span and advances the caller's light coefficients.
-func Sub_480860(dst, src []uint16, width int, light, step []uint32) {
-	for i := 0; i < width; i++ {
-		dst[i] = noxrender.ShadeRGB555(src[i], light[0], light[1], light[2])
+// ShadeWallSpan_480860 shades a wall span and advances the caller's light coefficients.
+func ShadeWallSpan_480860(destination, source []uint16, pixelCount int, light, lightStep []uint32) {
+	for i := 0; i < pixelCount; i++ {
+		destination[i] = noxrender.ShadeRGB555(source[i], light[0], light[1], light[2])
 
-		light[0] += step[0]
-		light[1] += step[1]
-		light[2] += step[2]
+		light[0] += lightStep[0]
+		light[1] += lightStep[1]
+		light[2] += lightStep[2]
 	}
 }

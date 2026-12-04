@@ -53,7 +53,7 @@ func (f *e2eEarthquakeFixture) prepareNPCTarget() {
 	f.target.ClearActionStack()
 	f.target.MonsterPushAction(ai.ACTION_WAIT, noxServer.Frame()+250000)
 	if !noxServer.S().IsEnemyTo(f.target, f.caster.FindOwnerChainPlayer()) || f.target.Buffs != 0 ||
-		f.target.Flags().Has(object.FlagAirborne) || noxClient.Viewport().Jiggle12 != 0 {
+		f.target.Flags().Has(object.FlagAirborne) || noxClient.Viewport().CameraShakeY != 0 {
 		e2eError(fmt.Errorf("NPC Earthquake requires a grounded unenchanted enemy and settled viewport"))
 		return
 	}

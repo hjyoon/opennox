@@ -124,7 +124,7 @@ func (c *Client) OnClientPacketOpSub(pli ntype.PlayerInd, op netmsg.Op, data []b
 			return 0, false, err
 		}
 		if cur.Connected {
-			c.Viewport().Jiggle12 = int(p.Val) / 3
+			c.Viewport().CameraShakeY = int(p.Val) / 3
 		}
 		return 1 + n, true, nil
 	case netmsg.MSG_XFER_MSG:

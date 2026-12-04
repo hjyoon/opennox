@@ -17,7 +17,7 @@ func DrawMinimap4Sprite4725C0(drawable *client.Drawable) {
 	if drawable == nil || local == nil || local.HasEnchant(2) {
 		return
 	}
-	Sub_437260()
+	ApplyViewportRenderClip_437260()
 	layer := int32(Sub_472540(drawable))
 	*memmap.PtrInt32(0x5D4594, 1096316) = layer
 	drawClientMinimap(layer)

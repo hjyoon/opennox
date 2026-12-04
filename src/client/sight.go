@@ -302,7 +302,7 @@ func (c *clientSight) sightReset(vp *noxrender.Viewport) {
 	c.sightPointCount_6FD94C = 0
 	c.visibleSightSpanCount_6FD948 = 0
 	c.sightViewCenter_6FD938.X = vp.World.Min.X + vp.Size.X/2
-	c.sightViewCenter_6FD938.Y = vp.World.Min.Y + vp.Size.Y/2 + vp.Jiggle12
+	c.sightViewCenter_6FD938.Y = vp.World.Min.Y + vp.Size.Y/2 + vp.CameraShakeY
 }
 
 func (c *clientSight) collectSightWalls_496150(vp *noxrender.Viewport, walls WallChecker, checkDoor func(pos image.Point, flags byte) int8, addWall func(w *server.Wall)) {
@@ -683,7 +683,7 @@ func (c *clientSight) DrawableBoundsInSight_4984B0(vp *noxrender.Viewport, dr *D
 	screenX := pos.X - viewportOrigin.X
 	var firstSightRay image.Rectangle
 	firstSightRay.Min.X = vp.Screen.Min.X + vp.Size.X/2
-	firstSightRay.Min.Y = vp.Screen.Min.Y + vp.Jiggle12 + vp.Size.Y/2
+	firstSightRay.Min.Y = vp.Screen.Min.Y + vp.CameraShakeY + vp.Size.Y/2
 	firstSightRay.Max.X = pos.X - viewportOrigin.X
 	firstSightRay.Max.Y = pos.Y - viewportOrigin.Y
 	if c.sightPointCount_6FD94C <= 0 {

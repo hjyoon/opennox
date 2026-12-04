@@ -54,7 +54,7 @@ func clientProgressPacket(op netmsg.Op, data []byte) (int, bool) {
 	case netmsg.MSG_REPORT_CREATURE_CMD:
 		setSummonCommand(int32(data[1]))
 	case netmsg.MSG_REPORT_SPELL_STAT:
-		setClientSpellFlash(int32(binary.LittleEndian.Uint32(data[1:5])), data[5])
+		setClientSpellFlash_460EB0(int32(binary.LittleEndian.Uint32(data[1:5])), data[5])
 	default:
 		drawMapgenProgress(data[:size])
 	}

@@ -241,7 +241,7 @@ func playerMakeDefItemsServerDeps4EF7D0(
 		setHealthMaximum:   runtime.SetHealthMaximum,
 		refreshMana:        runtime.RefreshMana,
 		cancelAbilities:    runtime.CancelAbilities,
-		resetCamping:       s.Sub_4D7E50,
+		resetCamping:       s.ResetPlayerCamping_4D7E50,
 		setPlayerState:     runtime.SetPlayerState,
 		clearBuffs:         runtime.ClearBuffs,
 		resetPlayerRuntime: runtime.ResetPlayerRuntime,

@@ -162,7 +162,7 @@ func drawQuickbarSpell(win *gui.Window, draw *gui.WindowData) int {
 	} else {
 		icon = noxrender.ImageHandle(Nox_xxx_spellIcon_424A90(int(spell)))
 	}
-	flash := memmap.PtrUint8(0x5D4594, uintptr(1049544+spell))
+	flash := memmap.PtrUint8(0x5D4594, uintptr(spellFlashCounterOffset_6D495C+spell))
 	if int8(*flash) > 0 {
 		*flash--
 	}

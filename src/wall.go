@@ -357,7 +357,7 @@ func (s *Server) SendWallAndDoorState_4DF1E0(recipient int) {
 	}
 	markSecretWallStateForPlayer_4DF2A0(int8(recipient))
 	if legacy.HasActiveVote_5071C0() {
-		s.Sub_507190(recipient, 1)
+		s.SendVoteActive_507190(recipient, 1)
 	}
 	if !noxflags.HasGame(noxflags.GameModeQuest) {
 		return

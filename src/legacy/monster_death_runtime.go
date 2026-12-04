@@ -295,7 +295,7 @@ func zombieBurnDeleteRuntime544CE0() server.ZombieBurnDeleteRuntime544CE0 {
 	s := srv.S()
 	return server.ZombieBurnDeleteRuntime544CE0{
 		NetFxShield: func(playerIndex int, unit *server.Object) {
-			s.Nox_xxx_netFxShield_0_4D9200(playerIndex, unit)
+			s.ReportLostCreature_4D9200(playerIndex, unit)
 		},
 		UnmarkMinimap: func(playerIndex int, unit *server.Object, flags uint32) {
 			s.Players.UnmarkMinimapObject_417300(ntype.PlayerInd(playerIndex), unit, flags)

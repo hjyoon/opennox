@@ -27,19 +27,19 @@ func sub_4D7B40() C.int {
 
 //export nox_xxx_netSendInterestingId_4D7BE0
 func nox_xxx_netSendInterestingId_4D7BE0(unit *nox_object_t) C.int {
-	GetServer().S().NetSendInterestingIDOff(asObjectS(unit))
+	GetServer().S().HideCampingMarker_4D7BE0(asObjectS(unit))
 	return 0
 }
 
 //export sub_4D7E50
 func sub_4D7E50(unit *nox_object_t) C.int {
-	GetServer().S().Sub_4D7E50(asObjectS(unit))
+	GetServer().S().ResetPlayerCamping_4D7E50(asObjectS(unit))
 	return 0
 }
 
 //export sub_4D7EA0
 func sub_4D7EA0() C.int {
-	GetServer().S().Sub_4D7EA0()
+	GetServer().S().ResetAllPlayerCamping_4D7EA0()
 	return 0
 }
 

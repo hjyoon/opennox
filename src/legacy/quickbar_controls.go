@@ -33,9 +33,9 @@ func Nox_client_trapSetSelect_4604B0(index int) {
 	setQuickbarTrapRow(int32(index))
 }
 
-func Sub_45DB90() {
-	clear(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 1049544)), 136))
-	*memmap.PtrUint8(0x5D4594, 1049680) = 0
+func ResetSpellFlashCounters_45DB90() {
+	clear(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, spellFlashCounterOffset_6D495C)), 136))
+	*memmap.PtrUint8(0x5D4594, spellFlashCounterOffset_6D495C+136) = 0
 }
 
 func resetQuickbarCooldowns() unsafe.Pointer {

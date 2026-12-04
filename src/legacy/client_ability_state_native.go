@@ -9,8 +9,8 @@ package legacy
 import "C"
 
 //export sub_460EB0
-func sub_460EB0(index C.int, flag C.char) {
-	setClientSpellFlash(int32(index), byte(flag))
+func sub_460EB0(spellID C.int, flashCount C.char) {
+	setClientSpellFlash_460EB0(int32(spellID), byte(flashCount))
 }
 
 //export sub_461090

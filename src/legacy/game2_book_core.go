@@ -170,7 +170,7 @@ func nox_xxx_clientSendSpell_45DB20(ids *C.char, count C.int, flag C.char) C.int
 
 //export sub_45DB90
 func sub_45DB90() C.int {
-	Sub_45DB90()
+	ResetSpellFlashCounters_45DB90()
 	return 0
 }
 

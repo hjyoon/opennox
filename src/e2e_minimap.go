@@ -64,7 +64,7 @@ func (sc *e2eScenario) CheckMinimapClipping(name string) {
 			}
 			fixtures = append(fixtures, item)
 			codes = append(codes, uint16(code))
-			noxServer.NetSendInterestingIDOn(item)
+			noxServer.ShowCampingMarker_4D7B60(item)
 			e2eLog.Printf("MINIMAP FIXTURE: object=%p wire=%#x world=%v projected=%v inside=%t", item, code, world, p, p.In(rect))
 		}
 	})

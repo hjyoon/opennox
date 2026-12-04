@@ -7,9 +7,11 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func setClientSpellFlash(index int32, flag byte) {
-	if index >= 0 && index < 140 {
-		*memmap.PtrUint8(0x5D4594, 1049544+uintptr(index)) = uint8(flag)
+const spellFlashCounterOffset_6D495C = 0x6D495C - 0x5D4594
+
+func setClientSpellFlash_460EB0(spellID int32, flashCount byte) {
+	if spellID >= 0 && spellID < 140 {
+		*memmap.PtrUint8(0x5D4594, spellFlashCounterOffset_6D495C+uintptr(spellID)) = flashCount
 	}
 }
 

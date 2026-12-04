@@ -64,7 +64,7 @@ func (s *Server) unitClearOwner4EC300(obj *Object) {
 	unitClearOwnerNative4EC300(obj, unitClearOwnerNativeDeps4EC300{
 		isMonitored: Nox_xxx_creatureIsMonitored_500CC0,
 		netFxShield: func(ind uint8, obj *Object) {
-			s.Nox_xxx_netFxShield_0_4D9200(int(ind), obj)
+			s.ReportLostCreature_4D9200(int(ind), obj)
 		},
 		unmarkMinimap: func(ind uint8, obj *Object, flags uint32) {
 			s.Players.UnmarkMinimapObject_417300(ntype.PlayerInd(ind), obj, flags)

@@ -132,12 +132,12 @@ func nox_xxx_netInformTextMsg2_4DA180(code C.int, data *C.uint8_t) C.intptr_t {
 }
 
 //export nox_xxx_netPriMsgToPlayer_4DA2C0
-func nox_xxx_netPriMsgToPlayer_4DA2C0(recipient *C.nox_object_t, text *C.nox_cgo_const_char, flags C.char) {
+func nox_xxx_netPriMsgToPlayer_4DA2C0(recipient *C.nox_object_t, text *C.nox_cgo_const_char, formatAsSign C.char) {
 	unit := asObjectS(recipient)
 	if unit == nil || text == nil || !unit.Class().Has(object.ClassPlayer) {
 		return
 	}
-	GetServer().S().NetPriMsgToPlayer(unit, strman.ID(GoStringP(unsafe.Pointer(text))), byte(flags))
+	GetServer().S().NetPriMsgToPlayer(unit, strman.ID(GoStringP(unsafe.Pointer(text))), byte(formatAsSign))
 }
 
 //export nox_xxx_netPrintLineToAll_4DA390

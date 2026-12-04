@@ -27,6 +27,6 @@ func settingFlagsNativeCell409E40(field int) unsafe.Pointer {
 }
 
 func settingFlagsNativeRefresh409E40() int32 {
-	GetServer().S().Sub_4D7EA0()
+	GetServer().S().ResetAllPlayerCamping_4D7EA0()
 	return 0
 }

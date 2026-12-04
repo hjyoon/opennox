@@ -165,7 +165,7 @@ func (s *Server) playerSpellDeps4FB2A0() playerSpellNativeDeps4FB2A0 {
 			legacy.Nox_xxx_netSendLineMessage_4D9EB0(unit, message)
 		},
 		reportSpell: func(index ntype.PlayerInd, id spell.ID, status byte) {
-			s.NetReportSpellStat(int(index), id, status)
+			s.ReportSpellFlash_4D9630(int(index), id, status)
 		},
 	}
 }

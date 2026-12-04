@@ -333,17 +333,19 @@ func (s *Server) NetPrintLineToAll(id strman.ID) { // nox_xxx_netPrintLineToAll_
 	}
 }
 
-func (s *Server) NetPriMsgToPlayer(u *Object, id strman.ID, a3 byte) {
+// NetPriMsgToPlayer implements GAME.EXE 004DA2C0. The byte at +0x02
+// selects the client's SignSays template when it is nonzero.
+func (s *Server) NetPriMsgToPlayer(unit *Object, messageID strman.ID, formatAsSign byte) {
 	var buf [52]byte
-	if u == nil || !u.Class().Has(object.ClassPlayer) || id == "" || len(id) > len(buf)-4 || s.Players.IsPlayerSaveLoading_419E60(u) {
+	if unit == nil || !unit.Class().Has(object.ClassPlayer) || messageID == "" || len(messageID) > len(buf)-4 || s.Players.IsPlayerSaveLoading_419E60(unit) {
 		return
 	}
 	buf[0] = byte(netmsg.MSG_INFORM)
 	buf[1] = 15
-	buf[2] = a3
-	n := copy(buf[3:len(buf)-1], string(id))
+	buf[2] = formatAsSign
+	n := copy(buf[3:len(buf)-1], string(messageID))
 	buf[3+n] = 0
-	s.NetList.AddToMsgListCli(u.ControllingPlayer().PlayerIndex(), netlist.Kind1, buf[:n+4])
+	s.NetList.AddToMsgListCli(unit.ControllingPlayer().PlayerIndex(), netlist.Kind1, buf[:n+4])
 }
 
 func (s *Server) NetPrintCompToAll(i int) {
@@ -443,15 +445,15 @@ func (s *Server) NetHarpoonBreak(u1 *Object, u2 *Object) {
 	}
 }
 
-func (s *Server) Nox_xxx_netFxShield_0_4D9200(a1 int, a2 *Object) int {
-	code := uint16(a2.NetCode)
+func (s *Server) ReportLostCreature_4D9200(recipient int, creature *Object) int {
+	code := uint16(creature.NetCode)
 	if noxflags.HasGame(noxflags.GameFlag28) {
 		code |= 0x8000
 	}
 	var buf [3]byte
 	buf[0] = byte(netmsg.MSG_REPORT_LOSE_CREATURE)
 	binary.LittleEndian.PutUint16(buf[1:], code)
-	return s.NetSendPacketXxx1(a1, buf[:], nil, 1)
+	return s.NetSendPacketXxx1(recipient, buf[:], nil, 1)
 }
 
 func (s *Server) Nox_xxx_netMsgFadeBegin_4D9800(out, menu bool) int {
@@ -465,12 +467,12 @@ func (s *Server) Nox_xxx_netMsgFadeBegin_4D9800(out, menu bool) int {
 	return s.NetSendMsgXxx1(255, &m, nil, 1)
 }
 
-func (s *Server) NetReportSpellStat(a1 int, a2 spell.ID, a3 byte) bool {
+func (s *Server) ReportSpellFlash_4D9630(recipient int, spellID spell.ID, flashCount byte) bool {
 	var buf [6]byte
 	buf[0] = byte(netmsg.MSG_REPORT_SPELL_STAT)
-	binary.LittleEndian.PutUint32(buf[1:], uint32(a2))
-	buf[5] = a3
-	return s.NetSendPacketXxx0(a1, buf[:], nil, 1) != 0
+	binary.LittleEndian.PutUint32(buf[1:], uint32(spellID))
+	buf[5] = flashCount
+	return s.NetSendPacketXxx0(recipient, buf[:], nil, 1) != 0
 }
 
 func (s *Server) ReportPlayerScore_4D8EF0(unit *Object) {
@@ -566,10 +568,10 @@ func (s *Server) Nox_xxx_netObjectInShadows_528A90(ind int, obj *Object) int {
 	return s.NetSendPacketXxx0(ind, buf[:], nil, 1)
 }
 
-func (s *Server) SendDestroyedWall_4DF0A0(wl *Wall, a2 int) {
-	m := &noxnet.MsgWallDestroy{ID: wl.ReplicationID}
-	if a2 != 32 {
-		s.NetSendMsgXxx0(a2, m, nil, 1)
+func (s *Server) SendDestroyedWall_4DF0A0(wall *Wall, recipient int) {
+	m := &noxnet.MsgWallDestroy{ID: wall.ReplicationID}
+	if recipient != 32 {
+		s.NetSendMsgXxx0(recipient, m, nil, 1)
 		return
 	}
 	for it := s.Players.FirstUnit(); it != nil; it = s.Players.NextUnit(it) {
@@ -578,12 +580,12 @@ func (s *Server) SendDestroyedWall_4DF0A0(wl *Wall, a2 int) {
 	}
 }
 
-func (s *Server) Sub_507190(a1 int, a2 byte) int {
+func (s *Server) SendVoteActive_507190(recipient int, active byte) int {
 	var buf [3]byte
 	buf[0] = byte(netmsg.MSG_VOTE)
 	buf[1] = 6
-	buf[2] = a2
-	return s.NetSendPacketXxx1(a1, buf[:3], nil, 1)
+	buf[2] = active
+	return s.NetSendPacketXxx1(recipient, buf[:3], nil, 1)
 }
 
 func (s *Server) SendQuestDoorUnlock_4D6A20(recipient int, door *Object) int {
@@ -854,14 +856,14 @@ func playerCampingMarkerPacket(unit *Object, marker byte) [7]byte {
 	return packet
 }
 
-func (s *Server) NetSendInterestingIDOn(unit *Object) {
+func (s *Server) ShowCampingMarker_4D7B60(unit *Object) {
 	packet := playerCampingMarkerPacket(unit, 1)
 	for it := s.Players.FirstUnit(); it != nil; it = s.questNextPlayerUnit4DA7F0(it) {
 		s.NetSendPacketXxx0(it.UpdateDataPlayer().Player.Index(), packet[:], nil, 1)
 	}
 }
 
-func (s *Server) NetSendInterestingIDOff(unit *Object) {
+func (s *Server) HideCampingMarker_4D7BE0(unit *Object) {
 	packet := playerCampingMarkerPacket(unit, 2)
 	for it := s.Players.FirstUnit(); it != nil; it = s.questNextPlayerUnit4DA7F0(it) {
 		s.NetSendPacketXxx0(it.UpdateDataPlayer().Player.Index(), packet[:], nil, 1)
@@ -878,31 +880,36 @@ func (s *Server) SendIncomingCampingMarkers4DE270(player *Player) int {
 	}
 	return result
 }
-func (s *Server) Sub_4D7E50(obj *Object) {
-	if !obj.Class().Has(object.ClassPlayer) {
+
+// ResetPlayerCamping_4D7E50 clears the movement sample at PE32 offsets
+// +0xF8 and +0xFC and refreshes the camp timer and marker at +0x100 and +0x104.
+func (s *Server) ResetPlayerCamping_4D7E50(unit *Object) {
+	if !unit.Class().Has(object.ClassPlayer) {
 		return
 	}
-	ud := obj.UpdateDataPlayer()
-	ud.CampPreviousXBits = 0
-	ud.CampPreviousYBits = 0
-	ud.CampStationaryFrame = s.Frame()
-	if ud.IsCamping != 0 {
-		s.NetSendInterestingIDOff(obj)
+	update := unit.UpdateDataPlayer()
+	update.CampPreviousXBits = 0
+	update.CampPreviousYBits = 0
+	update.CampStationaryFrame = s.Frame()
+	if update.IsCamping != 0 {
+		s.HideCampingMarker_4D7BE0(unit)
 	}
-	ud.IsCamping = 0
+	update.IsCamping = 0
 }
-func (s *Server) Sub_4D7EA0() {
-	for it := s.Players.FirstUnit(); it != nil; it = s.questNextPlayerUnit4DA7F0(it) {
-		s.Sub_4D7E50(it)
+
+func (s *Server) ResetAllPlayerCamping_4D7EA0() {
+	for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
+		s.ResetPlayerCamping_4D7E50(unit)
 	}
 }
-func (s *Server) Nox_xxx_netReportObjectPoison_4D7F40(pu *Object, obj *Object, a3 int8) int {
-	ud := pu.UpdateDataPlayer()
+
+func (s *Server) ReportObjectPoison_4D7F40(recipient, poisonedObject *Object, poisonState int8) int {
+	update := recipient.UpdateDataPlayer()
 	var buf [4]byte
 	buf[0] = byte(netmsg.MSG_REPORT_OBJECT_POISON)
-	binary.LittleEndian.PutUint16(buf[1:], uint16(s.GetUnitNetCode(obj)))
-	buf[3] = uint8(a3)
-	return s.NetSendPacketXxx0(int(ud.Player.PlayerInd), buf[:4], nil, 1)
+	binary.LittleEndian.PutUint16(buf[1:], uint16(s.GetUnitNetCode(poisonedObject)))
+	buf[3] = uint8(poisonState)
+	return s.NetSendPacketXxx0(int(update.Player.PlayerInd), buf[:4], nil, 1)
 }
 func (s *Server) NetReportExperience(u *Object) { // sub_4D81A0
 	if !u.Class().Has(object.ClassPlayer) {

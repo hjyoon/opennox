@@ -65,7 +65,7 @@ func spellDurationCancelServerDeps4FE9D0(sp *SpellsDuration) spellDurationCancel
 			return player.PlayerInd
 		},
 		reportSpellStat: func(index byte, spellID uint32, status byte) {
-			_ = sp.s.NetReportSpellStat(int(index), spell.ID(spellID), status)
+			_ = sp.s.ReportSpellFlash_4D9630(int(index), spell.ID(spellID), status)
 		},
 		loadCurrentRayHead: func(record *DurSpell) *DurSpell {
 			return record.CurrentRayHead

@@ -146,7 +146,7 @@ func (s *Server) poisonStateNativeDeps4EE8F0() poisonStateNativeDeps4EE8F0 {
 			return s.Players.ByInd(ntype.PlayerInd(index))
 		},
 		reportPoison: func(receiver, unit *Object, active int32) {
-			s.Nox_xxx_netReportObjectPoison_4D7F40(receiver, unit, int8(active))
+			s.ReportObjectPoison_4D7F40(receiver, unit, int8(active))
 		},
 		frame: s.Frame,
 	}

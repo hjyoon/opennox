@@ -69,6 +69,6 @@ func (s *Server) playerGoObserver_4E6860(pl *server.Player, notify, keep int) in
 			_ = updatePlayerObserver_4E62F0
 			unit.Update = legacy.Get_nox_xxx_updatePlayerObserver_4E62F0()
 		},
-		resetCamping: s.Sub_4D7E50,
+		resetCamping: s.ResetPlayerCamping_4D7E50,
 	})
 }

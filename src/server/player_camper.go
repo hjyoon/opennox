@@ -43,7 +43,7 @@ func (s *playerCamper) Update() {
 		nextUnit:  s.s.Players.NextUnit,
 		isCTF:     func() bool { return noxflags.HasGame(noxflags.GameModeCTF) },
 		audio:     func(id uint32, unit *Object) { s.s.Audio.EventObj(sound.ID(id), unit, 0, 0) },
-		markerOn:  s.s.NetSendInterestingIDOn,
-		markerOff: s.s.NetSendInterestingIDOff,
+		markerOn:  s.s.ShowCampingMarker_4D7B60,
+		markerOff: s.s.HideCampingMarker_4D7BE0,
 	})
 }

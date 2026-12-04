@@ -26,5 +26,5 @@ func sub_4D9E30(recipient C.int, unit *nox_object_t, presence C.char) C.int {
 
 //export nox_xxx_netFxShield_0_4D9200
 func nox_xxx_netFxShield_0_4D9200(recipient C.int, unit *nox_object_t) C.int {
-	return C.int(GetServer().S().Nox_xxx_netFxShield_0_4D9200(int(recipient), asObjectS(unit)))
+	return C.int(GetServer().S().ReportLostCreature_4D9200(int(recipient), asObjectS(unit)))
 }

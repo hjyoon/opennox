@@ -531,7 +531,7 @@ func initGameSession435CC0() error {
 	c := noxClient
 	ctx := context.Background()
 	legacy.Sub_445450()
-	legacy.Sub_45DB90()
+	legacy.ResetSpellFlashCounters_45DB90()
 	legacy.SetQuestSaveTransferStatus_41D1A0(0)
 	legacy.Nox_xxx_initTime_435570()
 	legacy.Set_nox_client_gui_flag_1556112(0)

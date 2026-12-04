@@ -252,7 +252,7 @@ func TestPlayerInterestingReset4D7E50BroadcastsAndResetsState(t *testing.T) {
 		sends = append(sends, sendRecord{recipient, remove, sequence, append([]byte(nil), packet...), related})
 		return 0
 	}
-	f.server.Sub_4D7E50(target)
+	f.server.ResetPlayerCamping_4D7E50(target)
 
 	if update.CampPreviousXBits != 0 || update.CampPreviousYBits != 0 || update.CampStationaryFrame != 0x89abcdef || update.IsCamping != 0 {
 		t.Fatalf("reset state = %d/%d/%#x/%d", update.CampPreviousXBits, update.CampPreviousYBits, update.CampStationaryFrame, update.IsCamping)
@@ -282,7 +282,7 @@ func TestPlayersInterestingReset4D7EA0TraversesNativePlayerUnits(t *testing.T) {
 		f.updates[index].CampPreviousYBits = uint32(index + 2)
 		f.updates[index].CampStationaryFrame = uint32(index + 3)
 	}
-	f.server.Sub_4D7EA0()
+	f.server.ResetAllPlayerCamping_4D7EA0()
 	for index, update := range f.updates {
 		if update.CampPreviousXBits != 0 || update.CampPreviousYBits != 0 || update.CampStationaryFrame != 77 || update.IsCamping != 0 {
 			t.Fatalf("update %d = %d/%d/%d/%d", index, update.CampPreviousXBits, update.CampPreviousYBits, update.CampStationaryFrame, update.IsCamping)

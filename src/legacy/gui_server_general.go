@@ -205,7 +205,7 @@ func handleServerGeneral(event int, pointer unsafe.Pointer, arg uintptr) int {
 		case 10306:
 			sub409EF0Native(0x2000)
 			if sub409F40Native(0x2000) == 0 {
-				GetServer().S().Sub_4D7EA0()
+				GetServer().S().ResetAllPlayerCamping_4D7EA0()
 			}
 		case 10316:
 			if list := serverOptionChild(serverGeneralWindow, 10317); list != nil {

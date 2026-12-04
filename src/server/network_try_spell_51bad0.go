@@ -62,7 +62,7 @@ func (s *Server) NetworkTrySpell51BAD0(data []byte, pl *Player, u *Object, updat
 	if shouldInsert && insert(u, &spells[0], count, 3, int32(targetMode)) == 0 && count == 1 {
 		for _, raw := range spells {
 			if raw != 0 {
-				s.NetReportSpellStat(int(pl.PlayerIndex()), spell.ID(raw), 0)
+				s.ReportSpellFlash_4D9630(int(pl.PlayerIndex()), spell.ID(raw), 0)
 			}
 		}
 	}

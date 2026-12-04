@@ -2,8 +2,8 @@ package legacy
 
 import "unsafe"
 
-func Get_dword_5d4594_3835312() int {
-	return int(legacyWords.dword_5d4594_3835312)
+func MapgenPlacementOrdinal_97CB44() int {
+	return int(legacyWords.mapgenPlacementOrdinal_97CB44)
 }
 
 func Set_dword_5d4594_816444(v int) {

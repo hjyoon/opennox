@@ -8,8 +8,8 @@ import (
 )
 
 type mapGroupItemRecord505C30 struct {
-	raw0 uint32
-	raw4 uint32
+	indexOrWallX uint32
+	wallY        uint32
 }
 
 type mapGroupRecord505C30 struct {
@@ -29,8 +29,8 @@ func mapWriteGroups505C30(cf *cryptfile.CryptFile, first *server.MapGroup) error
 		}
 		for item := group.First(); item != nil; item = item.Next() {
 			record.items = append(record.items, mapGroupItemRecord505C30{
-				raw0: item.Raw0,
-				raw4: item.Raw4,
+				indexOrWallX: item.IndexOrWallXWord,
+				wallY:        item.WallYWord,
 			})
 		}
 		records = append(records, record)
@@ -70,14 +70,14 @@ func mapWriteGroupRecords505C30(cf *cryptfile.CryptFile, records []mapGroupRecor
 		for _, item := range group.items {
 			switch group.kind {
 			case server.MapGroupObjects, server.MapGroupWaypoints, server.MapGroupGroups:
-				if err := cf.WriteU32(item.raw0); err != nil {
+				if err := cf.WriteU32(item.indexOrWallX); err != nil {
 					return err
 				}
 			case server.MapGroupWalls:
-				if err := cf.WriteU32(item.raw0); err != nil {
+				if err := cf.WriteU32(item.indexOrWallX); err != nil {
 					return err
 				}
-				if err := cf.WriteU32(item.raw4); err != nil {
+				if err := cf.WriteU32(item.wallY); err != nil {
 					return err
 				}
 			default:

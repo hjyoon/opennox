@@ -149,22 +149,22 @@ func mapReadGroupItem505C30(cf *cryptfile.CryptFile, kind server.MapGroupKind) (
 	var item mapGroupItemRecord505C30
 	switch kind {
 	case server.MapGroupObjects, server.MapGroupWaypoints, server.MapGroupGroups:
-		v, err := cf.ReadU32()
+		index, err := cf.ReadU32()
 		if err != nil {
 			return item, err
 		}
-		item.raw0 = v
+		item.indexOrWallX = index
 	case server.MapGroupWalls:
-		v0, err := cf.ReadU32()
+		wallX, err := cf.ReadU32()
 		if err != nil {
 			return item, err
 		}
-		v1, err := cf.ReadU32()
+		wallY, err := cf.ReadU32()
 		if err != nil {
 			return item, err
 		}
-		item.raw0 = v0
-		item.raw4 = v1
+		item.indexOrWallX = wallX
+		item.wallY = wallY
 	default:
 		return item, fmt.Errorf("invalid map group type: %d", kind)
 	}

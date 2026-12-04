@@ -126,7 +126,7 @@ func mapgenPlaceRuntimeGeometry503B30(
 
 func mapgenFinishScriptPayload503B30(delta [2]int32) {
 	*memmap.PtrUint32(0x973F18, 35880)++
-	ordinal := int32(legacyWords.dword_5d4594_3835312)
+	ordinal := int32(legacyWords.mapgenPlacementOrdinal_97CB44)
 	scriptCallbackQualifyCall542BF0(ordinal, delta[0], delta[1])
 
 	current := (*byte)(memmap.PtrOff(0x973F18, 30760))
@@ -193,7 +193,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 			legacyAddressableWords.dword_5d4594_3835392 = uint32(next)
 		},
 		placeGroups: func(delta [2]int32) bool {
-			return GetServer().Sub504720(uint32(delta[0]), uint32(delta[1])) != 0
+			return GetServer().PublishStagedMapGroups_504720(uint32(delta[0]), uint32(delta[1])) != 0
 		},
 		clearWaypointTempIDs: func() {
 			for wp := GetServer().S().WPs.Pending; wp != nil; wp = wp.WpNext {
@@ -219,7 +219,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 		},
 		finishScriptPayload: mapgenFinishScriptPayload503B30,
 		advancePlacementIndex: func() {
-			legacyWords.dword_5d4594_3835312++
+			legacyWords.mapgenPlacementOrdinal_97CB44++
 		},
 	}
 }

@@ -10,10 +10,10 @@ import (
 )
 
 type ServerMapGroups struct {
-	AllocGroup alloc.ClassT[MapGroup]
-	AllocItem  alloc.ClassT[MapGroupItem]
-	groups     *MapGroup
-	Refs       *MapGroupRef
+	AllocGroup   alloc.ClassT[MapGroup]     // GAME.EXE 0083C888 stores the group allocator.
+	AllocItem    alloc.ClassT[MapGroupItem] // GAME.EXE 0083C88C stores the item allocator.
+	groups       *MapGroup                  // GAME.EXE 0083C890 stores the registered group list head.
+	StagedGroups *MapGroupRef               // GAME.EXE 0075ADE0 stores the staged group reference list head.
 }
 
 func (s *ServerMapGroups) GetFirstMapGroup() *MapGroup { // nox_server_getFirstMapGroup_57C080
@@ -41,55 +41,55 @@ func (s *ServerMapGroups) Free() {
 	s.groups = nil
 }
 
-func (s *ServerMapGroups) sub57C330() *MapGroup {
+func (s *ServerMapGroups) allocMapGroup_57C330() *MapGroup {
 	if !noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
 		return nil
 	}
 	return s.AllocGroup.NewObject()
 }
 
-func (s *ServerMapGroups) AddNewMapGroup57C3B0(p *MapGroup) {
-	p.prev = nil
-	p.next = s.groups
+func (s *ServerMapGroups) RegisterMapGroup_57C3B0(group *MapGroup) {
+	group.prev = nil
+	group.next = s.groups
 	if head := s.groups; head != nil {
-		head.prev = p
+		head.prev = group
 	}
-	s.groups = p
+	s.groups = group
 }
 
 func (s *ServerMapGroups) NextMapGroupIndex() uint32 {
 	var max uint32
 	for it := s.GetFirstMapGroup(); it != nil; it = it.Next() {
-		if it.Ind+1 > max {
-			max = it.Ind + 1
+		if it.GroupIndex+1 > max {
+			max = it.GroupIndex + 1
 		}
 	}
 	return max
 }
 
-func (s *ServerMapGroups) Sub504600(name string, ind uint32, typ uint8) {
-	g := s.sub57C330()
-	if g == nil {
+func (s *ServerMapGroups) StageMapGroup_504600(name string, index uint32, kind uint8) {
+	group := s.allocMapGroup_57C330()
+	if group == nil {
 		return
 	}
-	p, _ := alloc.New(MapGroupRef{})
-	p.Field0 = g
-	p.Next4 = s.Refs
-	p.Prev8 = nil
-	if head := s.Refs; head != nil {
-		head.Prev8 = p
+	ref, _ := alloc.New(MapGroupRef{})
+	ref.Group = group
+	ref.Next = s.StagedGroups
+	ref.Prev = nil
+	if head := s.StagedGroups; head != nil {
+		head.Prev = ref
 	}
-	s.Refs = p
-	g.next = nil
-	g.prev = nil
-	g.List = nil
-	g.Ind = ind
-	g.typ = typ
-	alloc.StrCopyZero(g.name[:], name)
+	s.StagedGroups = ref
+	group.next = nil
+	group.prev = nil
+	group.Items = nil
+	group.GroupIndex = index
+	group.kind = kind
+	alloc.StrCopyZero(group.name[:], name)
 }
 
-func (s *ServerMapGroups) Sub57C130(arg []uint32, ind uint32) int32 {
-	if arg == nil {
+func (s *ServerMapGroups) AddMapGroupItem_57C130(words []uint32, groupIndex uint32) int32 {
+	if words == nil {
 		return 0
 	}
 	if s.groups == nil {
@@ -97,7 +97,7 @@ func (s *ServerMapGroups) Sub57C130(arg []uint32, ind uint32) int32 {
 	}
 	var found *MapGroup
 	for g := s.groups; g != nil; g = g.next {
-		if g.Ind == ind {
+		if g.GroupIndex == groupIndex {
 			found = g
 			break
 		}
@@ -112,82 +112,82 @@ func (s *ServerMapGroups) Sub57C130(arg []uint32, ind uint32) int32 {
 	}
 	switch g.GroupType() {
 	case MapGroupWalls:
-		it.Raw0 = arg[0]
-		it.Raw4 = arg[1]
+		it.IndexOrWallXWord = words[0]
+		it.WallYWord = words[1]
 	case MapGroupObjects, MapGroupWaypoints, MapGroupGroups:
-		it.Raw0 = arg[0]
+		it.IndexOrWallXWord = words[0]
 	default:
 		s.AllocItem.FreeObjectFirst(it)
 		return 0
 	}
-	it.Next8 = g.List
-	it.Prev12 = nil
-	if head := g.List; head != nil {
-		head.Prev12 = it
+	it.NextItem = g.Items
+	it.PrevItem = nil
+	if head := g.Items; head != nil {
+		head.PrevItem = it
 	}
-	g.List = it
+	g.Items = it
 	return 1
 }
 
-func (s *ServerMapGroups) Sub5046A0(arg []uint32, ind uint32) int {
-	if arg == nil {
+func (s *ServerMapGroups) AddStagedMapGroupItem_5046A0(words []uint32, groupIndex uint32) int {
+	if words == nil {
 		return 0
 	}
 	var found *MapGroupRef
-	for v2 := s.Refs; v2 != nil; v2 = v2.Next4 {
-		if v2.Field0.Ind == ind {
-			found = v2
+	for ref := s.StagedGroups; ref != nil; ref = ref.Next {
+		if ref.Group.GroupIndex == groupIndex {
+			found = ref
 			break
 		}
 	}
 	if found == nil {
 		return 0
 	}
-	v2 := found
-	v4 := s.AllocItem.NewObject()
-	if v4 == nil {
+	ref := found
+	item := s.AllocItem.NewObject()
+	if item == nil {
 		return 0
 	}
-	switch v2.Field0.GroupType() {
+	switch ref.Group.GroupType() {
 	case MapGroupWalls:
-		v4.Raw0 = arg[0]
-		v4.Raw4 = arg[1]
+		item.IndexOrWallXWord = words[0]
+		item.WallYWord = words[1]
 	case MapGroupObjects, MapGroupWaypoints, MapGroupGroups:
-		v4.Raw0 = arg[0]
+		item.IndexOrWallXWord = words[0]
 	default:
 		return 0
 	}
-	v4.Prev12 = nil
-	v4.Next8 = v2.Field0.List
-	if head := v2.Field0.List; head != nil {
-		head.Prev12 = v4
+	item.PrevItem = nil
+	item.NextItem = ref.Group.Items
+	if head := ref.Group.Items; head != nil {
+		head.PrevItem = item
 	}
-	v2.Field0.List = v4
+	ref.Group.Items = item
 	return 1
 }
 
-func (s *ServerMapGroups) MapLoadAddGroup57C0C0(name string, ind uint32, typ byte) int32 {
-	p := s.sub57C330()
-	if p == nil {
+func (s *ServerMapGroups) MapLoadAddGroup57C0C0(name string, index uint32, kind byte) int32 {
+	group := s.allocMapGroup_57C330()
+	if group == nil {
 		return 0
 	}
-	p.Ind = ind
-	p.typ = typ
-	alloc.StrCopyZero(p.name[:], name)
-	p.List = nil
+	group.GroupIndex = index
+	group.kind = kind
+	alloc.StrCopyZero(group.name[:], name)
+	group.Items = nil
 	head := s.groups
-	p.prev = nil
-	p.next = head
+	group.prev = nil
+	group.next = head
 	if s.groups != nil {
-		s.groups.prev = p
+		s.groups.prev = group
 	}
-	s.groups = p
+	s.groups = group
 	return 1
 }
 
-func (s *ServerMapGroups) GroupByInd(ind int) *MapGroup {
+func (s *ServerMapGroups) GroupByIndex_57C0A0(index int) *MapGroup {
 	for p := s.GetFirstMapGroup(); p != nil; p = p.Next() {
-		if p.Index() == uint32(ind) {
+		if p.Index() == uint32(index) {
 			return p
 		}
 	}
@@ -204,7 +204,7 @@ func (s *ServerMapGroups) MapGroupType(g *MapGroup) MapGroupKind {
 		if it.GroupType() != MapGroupGroups || it == nil {
 			return 0
 		}
-		it = s.GroupByInd(int(it.List.Raw0))
+		it = s.GroupByIndex_57C0A0(int(it.Items.IndexOrWallXWord))
 		if it.GroupType() == MapGroupObjects {
 			return it.GroupType()
 		}
@@ -235,42 +235,42 @@ const (
 )
 
 type MapGroupRef struct {
-	Field0 *MapGroup
-	Next4  *MapGroupRef
-	Prev8  *MapGroupRef
+	Group *MapGroup    // PE32 +0x00. Group pointer stored at 00504620.
+	Next  *MapGroupRef // PE32 +0x04. Next staged reference stored at 00504631.
+	Prev  *MapGroupRef // PE32 +0x08. Previous staged reference stored at 0050463D.
 }
 
 type MapGroupItem struct {
-	Raw0   uint32
-	Raw4   uint32
-	Next8  *MapGroupItem
-	Prev12 *MapGroupItem
+	IndexOrWallXWord uint32        // PE32 +0x00. 005046E7 writes the wall grid X. 005046F7 writes the member index for other group kinds.
+	WallYWord        uint32        // PE32 +0x04. Wall grid Y stored at 005046EC.
+	NextItem         *MapGroupItem // PE32 +0x08. Next item stored at 00504705.
+	PrevItem         *MapGroupItem // PE32 +0x0C. Previous item cleared at 005046F9 for a new list head.
 }
 
 func (it *MapGroupItem) C() unsafe.Pointer {
 	return unsafe.Pointer(it)
 }
 
-func (it *MapGroupItem) Data1() int {
-	return int(it.Raw0)
+func (it *MapGroupItem) IndexOrWallX() int {
+	return int(it.IndexOrWallXWord)
 }
 
-func (it *MapGroupItem) Data2() int {
-	return int(it.Raw4)
+func (it *MapGroupItem) WallGridY() int {
+	return int(it.WallYWord)
 }
 
 func (it *MapGroupItem) Next() *MapGroupItem {
-	return it.Next8
+	return it.NextItem
 }
 
 type MapGroup struct {
-	typ  byte // 0, 0
-	_    [3]byte
-	Ind  uint32        // 1, 4
-	name [76]byte      // 2, 8
-	List *MapGroupItem // 21, 84
-	next *MapGroup     // 22, 88
-	prev *MapGroup     // 23, 92
+	kind       byte // PE32 +0x00. Group kind stored at 0057C0E4.
+	_          [3]byte
+	GroupIndex uint32        // PE32 +0x04. Group index stored at 0057C0DA.
+	name       [76]byte      // PE32 +0x08. Name copied at 0057C0E6 into the 76-byte field.
+	Items      *MapGroupItem // PE32 +0x54. Item list head initialized at 0057C0EF.
+	next       *MapGroup     // PE32 +0x58. Next registered group stored at 0057C103.
+	prev       *MapGroup     // PE32 +0x5C. Previous registered group stored at 0057C112.
 }
 
 func (g *MapGroup) C() unsafe.Pointer {
@@ -279,11 +279,11 @@ func (g *MapGroup) C() unsafe.Pointer {
 
 // GroupType gets the group type (non-recursively).
 func (g *MapGroup) GroupType() MapGroupKind {
-	return MapGroupKind(g.typ)
+	return MapGroupKind(g.kind)
 }
 
 func (g *MapGroup) Index() uint32 {
-	return g.Ind
+	return g.GroupIndex
 }
 
 func (g *MapGroup) ID() string {
@@ -305,7 +305,7 @@ func (g *MapGroup) First() *MapGroupItem {
 	if g == nil {
 		return nil
 	}
-	return g.List
+	return g.Items
 }
 
 func EachObject(s *Server, g *MapGroup, fnc func(obj *Object) bool) {
@@ -315,7 +315,7 @@ func EachObject(s *Server, g *MapGroup, fnc func(obj *Object) bool) {
 	switch g.GroupType() {
 	case MapGroupObjects:
 		for it := g.First(); it != nil; it = it.Next() {
-			if obj := s.Objs.GetObjectByInd(it.Data1()); obj != nil {
+			if obj := s.Objs.GetObjectByInd(it.IndexOrWallX()); obj != nil {
 				if !fnc(obj) {
 					return
 				}
@@ -333,7 +333,7 @@ func EachObjectRecursive(s *Server, g *MapGroup, fnc func(obj *Object) bool) boo
 	switch g.GroupType() {
 	case MapGroupObjects:
 		for it := g.First(); it != nil; it = it.Next() {
-			if obj := s.Objs.GetObjectByInd(it.Data1()); obj != nil {
+			if obj := s.Objs.GetObjectByInd(it.IndexOrWallX()); obj != nil {
 				if !fnc(obj) {
 					return false
 				}
@@ -341,7 +341,7 @@ func EachObjectRecursive(s *Server, g *MapGroup, fnc func(obj *Object) bool) boo
 		}
 	case MapGroupGroups:
 		for it := g.First(); it != nil; it = it.Next() {
-			if !EachObjectRecursive(s, s.MapGroups.GroupByInd(it.Data1()), fnc) {
+			if !EachObjectRecursive(s, s.MapGroups.GroupByIndex_57C0A0(it.IndexOrWallX()), fnc) {
 				return false
 			}
 		}
@@ -356,7 +356,7 @@ func EachWaypointRecursive(s *Server, g *MapGroup, fnc func(wp *Waypoint) bool) 
 	switch g.GroupType() {
 	case MapGroupWaypoints:
 		for it := g.First(); it != nil; it = it.Next() {
-			if wp := s.WPs.ByInd(it.Data1()); wp != nil {
+			if wp := s.WPs.ByInd(it.IndexOrWallX()); wp != nil {
 				if !fnc(wp) {
 					return false
 				}
@@ -364,7 +364,7 @@ func EachWaypointRecursive(s *Server, g *MapGroup, fnc func(wp *Waypoint) bool) 
 		}
 	case MapGroupGroups:
 		for it := g.First(); it != nil; it = it.Next() {
-			if !EachWaypointRecursive(s, s.MapGroups.GroupByInd(it.Data1()), fnc) {
+			if !EachWaypointRecursive(s, s.MapGroups.GroupByIndex_57C0A0(it.IndexOrWallX()), fnc) {
 				return false
 			}
 		}
@@ -379,7 +379,7 @@ func EachWallRecursive(s *Server, g *MapGroup, fnc func(w *Wall) bool) bool {
 	switch g.GroupType() {
 	case MapGroupWalls:
 		for it := g.First(); it != nil; it = it.Next() {
-			if w := s.Walls.GetWallAtGrid(image.Pt(it.Data1(), it.Data2())); w != nil {
+			if w := s.Walls.GetWallAtGrid(image.Pt(it.IndexOrWallX(), it.WallGridY())); w != nil {
 				if !fnc(w) {
 					return false
 				}
@@ -387,7 +387,7 @@ func EachWallRecursive(s *Server, g *MapGroup, fnc func(w *Wall) bool) bool {
 		}
 	case MapGroupGroups:
 		for it := g.First(); it != nil; it = it.Next() {
-			if !EachWallRecursive(s, s.MapGroups.GroupByInd(it.Data1()), fnc) {
+			if !EachWallRecursive(s, s.MapGroups.GroupByIndex_57C0A0(it.IndexOrWallX()), fnc) {
 				return false
 			}
 		}

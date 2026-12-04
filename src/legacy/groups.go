@@ -30,12 +30,12 @@ func mapGroupNext57C090(group *server.MapGroup) *server.MapGroup {
 //export nox_server_scriptGetGroup_57C0A0
 func nox_server_scriptGetGroup_57C0A0(a1_cgo int32) unsafe.Pointer {
 	a1 := int(a1_cgo)
-	return GetServer().S().MapGroups.GroupByInd(a1).C()
+	return GetServer().S().MapGroups.GroupByIndex_57C0A0(a1).C()
 }
 
 //export sub_504600
 func sub_504600(name *C.char, ind uint32, typ uint8) {
-	GetServer().S().MapGroups.Sub504600(GoString(name), ind, typ)
+	GetServer().S().MapGroups.StageMapGroup_504600(GoString(name), ind, typ)
 }
 
 //export sub_57C130
@@ -44,7 +44,7 @@ func sub_57C130(d *uint32, ind uint32) int32 {
 	if d != nil {
 		arg = unsafe.Slice(d, 2)
 	}
-	return GetServer().S().MapGroups.Sub57C130(arg, ind)
+	return GetServer().S().MapGroups.AddMapGroupItem_57C130(arg, ind)
 }
 
 //export sub_5046A0
@@ -53,7 +53,7 @@ func sub_5046A0(d *uint32, ind uint32) int32 {
 	if d != nil {
 		arg = unsafe.Slice(d, 2)
 	}
-	return int32(GetServer().S().MapGroups.Sub5046A0(arg, ind))
+	return int32(GetServer().S().MapGroups.AddStagedMapGroupItem_5046A0(arg, ind))
 }
 
 //export sub_4CFFE0
@@ -74,5 +74,5 @@ func nox_server_mapLoadAddGroup_57C0C0(name *C.char, ind uint32, typ byte) int32
 
 //export sub_504720
 func sub_504720(a1, a2 uint32) int32 {
-	return GetServer().Sub504720(a1, a2)
+	return GetServer().PublishStagedMapGroups_504720(a1, a2)
 }

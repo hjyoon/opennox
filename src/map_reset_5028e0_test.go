@@ -81,7 +81,7 @@ func TestMapReset5028E0ClearsOriginalSlotsAndPreservesLazyBuffers(t *testing.T) 
 		*memmap.PtrUint32(blob, off) = 0xA5A5A5A5
 	}
 	s := &Server{Server: &server.Server{}}
-	s.MapGroups.Refs = &server.MapGroupRef{}
+	s.MapGroups.StagedGroups = &server.MapGroupRef{}
 	s.ResetMapStaging_5028E0()
 
 	if got := legacy.GetLoadedMapgenArchiveIndex_75AD8C(); got != math.MaxUint32 {
@@ -94,7 +94,7 @@ func TestMapReset5028E0ClearsOriginalSlotsAndPreservesLazyBuffers(t *testing.T) 
 		t.Fatalf("map flag = %d, want 0", got)
 	}
 	if legacy.GetStagedMapObjectHead_75ADC8() != nil || legacy.GetStagedMapWallHead_75ADC0() != nil ||
-		legacy.GetStagedMapFloorTileHead_75ADD8() != nil || legacy.GetStagedMapWaypointHead_75ADD0() != nil || s.MapGroups.Refs != nil {
+		legacy.GetStagedMapFloorTileHead_75ADD8() != nil || legacy.GetStagedMapWaypointHead_75ADD0() != nil || s.MapGroups.StagedGroups != nil {
 		t.Fatal("map list head retained after reset")
 	}
 	for _, off := range zeroSlots {
@@ -102,7 +102,7 @@ func TestMapReset5028E0ClearsOriginalSlotsAndPreservesLazyBuffers(t *testing.T) 
 			t.Fatalf("map slot +%d = %#x, want 0", off, got)
 		}
 	}
-	// The legacy 32-bit group pointer was replaced by MapGroups.Refs.
+	// The legacy 32-bit group pointer was replaced by MapGroups.StagedGroups.
 	if got := *memmap.PtrUint32(blob, 1599564); got != 0x12345678 {
 		t.Fatalf("obsolete group pointer slot = %#x, want unchanged value", got)
 	}

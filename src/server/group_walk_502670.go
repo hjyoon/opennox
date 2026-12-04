@@ -12,11 +12,11 @@ import (
 // traversal, and a wall group also tries its items as child-group IDs.
 func (s *Server) ForEachGroup502670(g *MapGroup, expected MapGroupKind, visit func(any)) {
 	noxgroupwalk.Walk(g, int32(expected), noxgroupwalk.Hooks[*MapGroup, *MapGroupItem]{
-		Kind:         func(g *MapGroup) uint8 { return g.typ },
-		First:        func(g *MapGroup) *MapGroupItem { return g.List },
-		Next:         func(it *MapGroupItem) *MapGroupItem { return it.Next8 },
-		IDs:          func(it *MapGroupItem) (uint32, uint32) { return it.Raw0, it.Raw4 },
-		ResolveGroup: func(id uint32) *MapGroup { return s.MapGroups.GroupByInd(int(int32(id))) },
+		Kind:         func(g *MapGroup) uint8 { return g.kind },
+		First:        func(g *MapGroup) *MapGroupItem { return g.Items },
+		Next:         func(it *MapGroupItem) *MapGroupItem { return it.NextItem },
+		ItemWords:    func(it *MapGroupItem) (uint32, uint32) { return it.IndexOrWallXWord, it.WallYWord },
+		ResolveGroup: func(id uint32) *MapGroup { return s.MapGroups.GroupByIndex_57C0A0(int(int32(id))) },
 		Visit: func(kind uint8, first, second uint32) {
 			switch MapGroupKind(kind) {
 			case MapGroupObjects:

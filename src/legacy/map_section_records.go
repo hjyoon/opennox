@@ -35,7 +35,7 @@ func Nox_server_mapRWMapInfo_42A6E0(cf *cryptfile.CryptFile, _ unsafe.Pointer) e
 	return mapRWMetadata(cf)
 }
 
-func Nox_server_mapRWGroupData_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
+func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
 	if cf == nil {
 		return fmt.Errorf("%s: nil crypt file", caller(0))
 	}
@@ -50,10 +50,10 @@ func Nox_server_mapRWGroupData_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer)
 	hooks.skip = memmap.Uint32(0x5D4594, 739992)&4 != 0
 	if noxflags.HasGame(noxflags.GameFlag23) {
 		hooks.addGroup = func(name string, index uint32, kind server.MapGroupKind) {
-			s.MapGroups.Sub504600(name, index, uint8(kind))
+			s.MapGroups.StageMapGroup_504600(name, index, uint8(kind))
 		}
 		hooks.addItem = func(index uint32, _ server.MapGroupKind, item mapGroupItemRecord505C30) {
-			s.MapGroups.Sub5046A0([]uint32{item.raw0, item.raw4}, index)
+			s.MapGroups.AddStagedMapGroupItem_5046A0([]uint32{item.indexOrWallX, item.wallY}, index)
 		}
 	} else {
 		if noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
@@ -62,7 +62,7 @@ func Nox_server_mapRWGroupData_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer)
 			}
 		}
 		hooks.addItem = func(index uint32, _ server.MapGroupKind, item mapGroupItemRecord505C30) {
-			s.MapGroups.Sub57C130([]uint32{item.raw0, item.raw4}, index)
+			s.MapGroups.AddMapGroupItem_57C130([]uint32{item.indexOrWallX, item.wallY}, index)
 		}
 	}
 	return mapReadGroups505C30(cf, hooks)

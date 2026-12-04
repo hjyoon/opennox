@@ -42,7 +42,7 @@ func (s *Server) getObjectGroupByID(id string) *script.ObjectGroup {
 	id = g.ID()
 	var list []script.Object
 	for it := g.First(); it != nil; it = it.Next() {
-		if wl := s.Objs.GetObjectByInd(it.Data1()); wl != nil {
+		if wl := s.Objs.GetObjectByInd(it.IndexOrWallX()); wl != nil {
 			list = append(list, scrObject{asObjectS(wl)})
 		}
 	}

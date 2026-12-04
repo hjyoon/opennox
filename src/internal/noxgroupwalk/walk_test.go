@@ -20,7 +20,7 @@ func testHooks(groups map[uint32]*testGroup, visits *[]uint32) Hooks[*testGroup,
 		Kind:         func(g *testGroup) uint8 { return g.kind },
 		First:        func(g *testGroup) *testItem { return g.list },
 		Next:         func(it *testItem) *testItem { return it.next },
-		IDs:          func(it *testItem) (uint32, uint32) { return it.first, it.second },
+		ItemWords:    func(it *testItem) (uint32, uint32) { return it.first, it.second },
 		ResolveGroup: func(id uint32) *testGroup { return groups[id] },
 		Visit: func(kind uint8, first, second uint32) {
 			*visits = append(*visits, uint32(kind)<<24|first)

@@ -76,11 +76,11 @@ func writeMapGroupRecord505C30(t *testing.T, cf *cryptfile.CryptFile, name strin
 		t.Fatal(err)
 	}
 	for _, item := range items {
-		if err := cf.WriteU32(item.raw0); err != nil {
+		if err := cf.WriteU32(item.indexOrWallX); err != nil {
 			t.Fatal(err)
 		}
 		if server.MapGroupKind(kind) == server.MapGroupWalls {
-			if err := cf.WriteU32(item.raw4); err != nil {
+			if err := cf.WriteU32(item.wallY); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -93,12 +93,12 @@ func TestMapWriteGroupRecords505C30(t *testing.T) {
 			kind:  server.MapGroupObjects,
 			index: 11,
 			name:  "A",
-			items: []mapGroupItemRecord505C30{{raw0: 0x11223344}},
+			items: []mapGroupItemRecord505C30{{indexOrWallX: 0x11223344}},
 		},
 		{
 			kind:  server.MapGroupWalls,
 			index: 22,
-			items: []mapGroupItemRecord505C30{{raw0: 1, raw4: 2}, {raw0: 3, raw4: 4}},
+			items: []mapGroupItemRecord505C30{{indexOrWallX: 1, wallY: 2}, {indexOrWallX: 3, wallY: 4}},
 		},
 	}
 	path := filepath.Join(t.TempDir(), "groups.bin")
@@ -132,10 +132,10 @@ func TestMapWriteGroupRecords505C30(t *testing.T) {
 
 func TestMapReadGroups505C30Version3AllKinds(t *testing.T) {
 	want := []mapGroupRecord505C30{
-		{kind: server.MapGroupObjects, index: 11, name: "objects", items: []mapGroupItemRecord505C30{{raw0: 0x11223344}}},
-		{kind: server.MapGroupWaypoints, index: 12, name: "waypoints", items: []mapGroupItemRecord505C30{{raw0: 7}}},
-		{kind: server.MapGroupWalls, index: 13, name: "walls", items: []mapGroupItemRecord505C30{{raw0: 8, raw4: 9}}},
-		{kind: server.MapGroupGroups, index: 14, name: "groups", items: []mapGroupItemRecord505C30{{raw0: 10}}},
+		{kind: server.MapGroupObjects, index: 11, name: "objects", items: []mapGroupItemRecord505C30{{indexOrWallX: 0x11223344}}},
+		{kind: server.MapGroupWaypoints, index: 12, name: "waypoints", items: []mapGroupItemRecord505C30{{indexOrWallX: 7}}},
+		{kind: server.MapGroupWalls, index: 13, name: "walls", items: []mapGroupItemRecord505C30{{indexOrWallX: 8, wallY: 9}}},
+		{kind: server.MapGroupGroups, index: 14, name: "groups", items: []mapGroupItemRecord505C30{{indexOrWallX: 10}}},
 	}
 	cf := openMapGroupReadFile505C30(t, func(cf *cryptfile.CryptFile) {
 		if err := mapWriteGroupRecords505C30(cf, want); err != nil {
@@ -186,15 +186,15 @@ func TestNoxServerMapRWGroupData505C30BindsNativeGroups(t *testing.T) {
 			kind:  server.MapGroupWalls,
 			index: 29,
 			name:  "native-walls",
-			items: []mapGroupItemRecord505C30{{raw0: 0x11223344, raw4: 0x55667788}},
+			items: []mapGroupItemRecord505C30{{indexOrWallX: 0x11223344, wallY: 0x55667788}},
 		}}); err != nil {
 			t.Fatal(err)
 		}
 	})
-	if err := Nox_server_mapRWGroupData_505C30(cf, nil); err != nil {
+	if err := ReadWriteMapGroups_505C30(cf, nil); err != nil {
 		t.Fatal(err)
 	}
-	g := srv.MapGroups.GroupByInd(29)
+	g := srv.MapGroups.GroupByIndex_57C0A0(29)
 	if g == nil {
 		t.Fatal("native map group was not added")
 	}
@@ -202,7 +202,7 @@ func TestNoxServerMapRWGroupData505C30BindsNativeGroups(t *testing.T) {
 		t.Fatalf("native map group = (%q, %d), want (native-walls, %d)", g.ID(), g.GroupType(), server.MapGroupWalls)
 	}
 	item := g.First()
-	if item == nil || item.Raw0 != 0x11223344 || item.Raw4 != 0x55667788 {
+	if item == nil || item.IndexOrWallXWord != 0x11223344 || item.WallYWord != 0x55667788 {
 		t.Fatalf("native map group item = %#v", item)
 	}
 }
@@ -270,7 +270,7 @@ func TestMapReadGroups505C30OriginalControlFlow(t *testing.T) {
 			if err := cf.WriteU32(1); err != nil {
 				t.Fatal(err)
 			}
-			writeMapGroupRecord505C30(t, cf, "walls", byte(server.MapGroupWalls), 9, mapGroupItemRecord505C30{raw0: 1, raw4: 2})
+			writeMapGroupRecord505C30(t, cf, "walls", byte(server.MapGroupWalls), 9, mapGroupItemRecord505C30{indexOrWallX: 1, wallY: 2})
 		})
 		var calls int
 		err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{
@@ -294,7 +294,7 @@ func TestMapReadGroups505C30OriginalControlFlow(t *testing.T) {
 			if err := cf.WriteU32(1); err != nil {
 				t.Fatal(err)
 			}
-			writeMapGroupRecord505C30(t, cf, "bad", 4, 19, mapGroupItemRecord505C30{raw0: 1})
+			writeMapGroupRecord505C30(t, cf, "bad", 4, 19, mapGroupItemRecord505C30{indexOrWallX: 1})
 		})
 		var groups, items int
 		err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{

@@ -62,14 +62,14 @@ func scriptNSRoamFlagGroups515CB0(t *testing.T) *scriptNSRoamFlagGroupFixture515
 		if f.s.MapGroups.MapLoadAddGroup57C0C0(spec.name, id, byte(spec.kind)) != 1 {
 			t.Fatal("native group allocation failed")
 		}
-		g := f.s.MapGroups.GroupByInd(int(int32(id)))
+		g := f.s.MapGroups.GroupByIndex_57C0A0(int(int32(id)))
 		if g == nil || (unsafe.Sizeof(uintptr(0)) == 8 && uintptr(g.C()) <= math.MaxUint32) {
 			t.Fatalf("native group lookup/allocation failed: id=%08x group=%p", id, g)
 		}
 		f.groups[spec.name] = g
 	}
 	add := func(name string, first, second uint32) {
-		if f.s.MapGroups.Sub57C130([]uint32{first, second}, f.groups[name].Index()) != 1 {
+		if f.s.MapGroups.AddMapGroupItem_57C130([]uint32{first, second}, f.groups[name].Index()) != 1 {
 			t.Fatal("native group item allocation failed")
 		}
 	}

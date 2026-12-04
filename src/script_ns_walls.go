@@ -35,7 +35,7 @@ func (s noxScriptNS) WallGroupByHandle(h ns.WallGroupHandle) ns.WallGroupObj {
 	if h == nil {
 		return nil
 	}
-	g := s.s.MapGroups.GroupByInd(h.WallGroupScriptID())
+	g := s.s.MapGroups.GroupByIndex_57C0A0(h.WallGroupScriptID())
 	if g == nil || s.s.MapGroups.MapGroupType(g) != server.MapGroupObjects {
 		return nil
 	}

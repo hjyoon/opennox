@@ -44,7 +44,7 @@ func (s NoxScriptNS) WaypointGroupByHandle(h ns.WaypointGroupHandle) ns.Waypoint
 	if h == nil {
 		return nil
 	}
-	g := s.s.MapGroups.GroupByInd(h.WaypointGroupScriptID())
+	g := s.s.MapGroups.GroupByIndex_57C0A0(h.WaypointGroupScriptID())
 	if g == nil || s.s.MapGroups.MapGroupType(g) != MapGroupWaypoints {
 		return nil
 	}

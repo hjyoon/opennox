@@ -97,14 +97,14 @@ func scriptNSGroupWanderFixtureNew512930(t *testing.T, flag uint32, initial ai.A
 		if f.s.MapGroups.MapLoadAddGroup57C0C0(spec.name, id, byte(spec.kind)) != 1 {
 			t.Fatal("cannot allocate native group")
 		}
-		g := f.s.MapGroups.GroupByInd(int(int32(id)))
+		g := f.s.MapGroups.GroupByIndex_57C0A0(int(int32(id)))
 		if g == nil || (unsafe.Sizeof(uintptr(0)) == 8 && uintptr(g.C()) <= math.MaxUint32) {
 			t.Fatal("native group lookup/address failed")
 		}
 		f.groups[spec.name] = g
 	}
 	add := func(name string, first, second uint32) {
-		if f.s.MapGroups.Sub57C130([]uint32{first, second}, f.groups[name].Index()) != 1 {
+		if f.s.MapGroups.AddMapGroupItem_57C130([]uint32{first, second}, f.groups[name].Index()) != 1 {
 			t.Fatal("cannot allocate native group item")
 		}
 	}
@@ -122,7 +122,7 @@ func scriptNSGroupWanderFixtureNew512930(t *testing.T, flag uint32, initial ai.A
 		add("root", f.groups[name].Index(), 0)
 	}
 	add("root", 0xf3330000, 0)
-	// Sub57C130 prepends entries. Preserve that malformed first-child input
+	// AddMapGroupItem_57C130 prepends entries. Preserve that malformed first-child input
 	// separately: MapGroupType faults before either command can run. A second
 	// group gives the public handle resolver a valid first child while retaining
 	// the nested missing IDs, duplicate objects, and non-object group members.
@@ -131,7 +131,7 @@ func scriptNSGroupWanderFixtureNew512930(t *testing.T, flag uint32, initial ai.A
 	if f.s.MapGroups.MapLoadAddGroup57C0C0("valid-root", validRootID, byte(server.MapGroupGroups)) != 1 {
 		t.Fatal("cannot allocate valid native root group")
 	}
-	f.groups["root"] = f.s.MapGroups.GroupByInd(int(int32(validRootID)))
+	f.groups["root"] = f.s.MapGroups.GroupByIndex_57C0A0(int(int32(validRootID)))
 	if f.groups["root"] == nil || (unsafe.Sizeof(uintptr(0)) == 8 && uintptr(f.groups["root"].C()) <= math.MaxUint32) {
 		t.Fatal("valid root native address/lookup failed")
 	}

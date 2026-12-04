@@ -239,7 +239,7 @@ func mapgenInitializeAreaArchive(directory string) int32 {
 	setMapgenArchivePath(archivePath)
 	setMapgenStagingPath(archivePath)
 	result := readMapgenArchive()
-	legacyWords.dword_5d4594_3835312 = 0
+	legacyWords.mapgenPlacementOrdinal_97CB44 = 0
 	*memmap.PtrUint32(0x973F18, 35880) = 0
 	*memmap.PtrUint32(0x5D4594, 1599580) = 0
 	return result

@@ -94,7 +94,7 @@ func scriptQualifyFilePosition(file *binfile.File) int64 {
 }
 
 func qualifyMapgenScriptFile(sourceName string, offset [2]int32) bool {
-	ordinal := int32(Get_dword_5d4594_3835312())
+	ordinal := int32(MapgenPlacementOrdinal_97CB44())
 	x, y := offset[0], offset[1]
 	scriptCallbackQualifyCall542BF0(ordinal, x, y)
 

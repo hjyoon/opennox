@@ -14,10 +14,10 @@ func TestForEachGroup502670NativeObjectsAndHighIDs(t *testing.T) {
 	s := &Server{}
 	obj := &Object{Extent: extent}
 	s.Objs.List = obj
-	child := &MapGroup{typ: byte(MapGroupObjects), Ind: groupID, List: &MapGroupItem{Raw0: extent, Next8: &MapGroupItem{Raw0: extent + 1}}}
-	root := &MapGroup{typ: byte(MapGroupGroups), List: &MapGroupItem{Raw0: groupID}}
-	s.MapGroups.AddNewMapGroup57C3B0(child)
-	if got := s.MapGroups.GroupByInd(int(int32(groupID))); got != child {
+	child := &MapGroup{kind: byte(MapGroupObjects), GroupIndex: groupID, Items: &MapGroupItem{IndexOrWallXWord: extent, NextItem: &MapGroupItem{IndexOrWallXWord: extent + 1}}}
+	root := &MapGroup{kind: byte(MapGroupGroups), Items: &MapGroupItem{IndexOrWallXWord: groupID}}
+	s.MapGroups.RegisterMapGroup_57C3B0(child)
+	if got := s.MapGroups.GroupByIndex_57C0A0(int(int32(groupID))); got != child {
 		t.Fatalf("signed ABI32 group ID resolved to %p, want %p", got, child)
 	}
 	var got []any
@@ -34,7 +34,7 @@ func TestForEachGroup502670NativeWaypointAndWall(t *testing.T) {
 	s := &Server{}
 	wp := &Waypoint{Index: 0xfedcba98}
 	s.WPs.List = wp
-	wpGroup := &MapGroup{typ: byte(MapGroupWaypoints), List: &MapGroupItem{Raw0: wp.Index}}
+	wpGroup := &MapGroup{kind: byte(MapGroupWaypoints), Items: &MapGroupItem{IndexOrWallXWord: wp.Index}}
 	var got []any
 	s.ForEachGroup502670(wpGroup, MapGroupWaypoints, func(v any) { got = append(got, v) })
 	if !reflect.DeepEqual(got, []any{wp}) {
@@ -51,9 +51,9 @@ func TestForEachGroup502670NativeWaypointAndWall(t *testing.T) {
 		}
 		s.Walls.byPos[ind] = w
 	}
-	child := &MapGroup{typ: byte(MapGroupWalls), Ind: 2, List: &MapGroupItem{Raw0: 8, Raw4: 4}}
-	s.MapGroups.AddNewMapGroup57C3B0(child)
-	wallGroup := &MapGroup{typ: byte(MapGroupWalls), List: &MapGroupItem{Raw0: 2, Raw4: 4}}
+	child := &MapGroup{kind: byte(MapGroupWalls), GroupIndex: 2, Items: &MapGroupItem{IndexOrWallXWord: 8, WallYWord: 4}}
+	s.MapGroups.RegisterMapGroup_57C3B0(child)
+	wallGroup := &MapGroup{kind: byte(MapGroupWalls), Items: &MapGroupItem{IndexOrWallXWord: 2, WallYWord: 4}}
 	got = nil
 	s.ForEachGroup502670(wallGroup, MapGroupWalls, func(v any) { got = append(got, v) })
 	if !reflect.DeepEqual(got, []any{wall1, wall2}) {

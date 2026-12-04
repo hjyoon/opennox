@@ -15,7 +15,7 @@ func (s *Server) getWaypointGroupByID(id string) *script.WaypointGroup {
 	id = g.ID()
 	var list []script.Waypoint
 	for it := g.First(); it != nil; it = it.Next() {
-		if wl := s.WPs.ByInd(it.Data1()); wl != nil {
+		if wl := s.WPs.ByInd(it.IndexOrWallX()); wl != nil {
 			list = append(list, wl)
 		}
 	}

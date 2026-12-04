@@ -38,7 +38,7 @@ type Server interface {
 	TeamsRemoveActive(hooks bool) int
 	TeamRemove(t *server.Team, netUpd bool)
 	DelayedDelete(obj *server.Object)
-	Sub504720(a1, a2 uint32) int32
+	PublishStagedMapGroups_504720(a1, a2 uint32) int32
 	ApplyForce(obj *server.Object, vec types.Pointf, force float64)
 	PlayerSpell(u *server.Object)
 	PlayerIncrementElimDeath4D8D40(obj *server.Object)

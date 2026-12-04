@@ -421,7 +421,7 @@ func (s *NoxScriptVM) PopWaypointNS() ns4.WaypointObj {
 }
 
 func (s *NoxScriptVM) PopGroup() *MapGroup {
-	return s.s.MapGroups.GroupByInd(int(s.PopI32()))
+	return s.s.MapGroups.GroupByIndex_57C0A0(int(s.PopI32()))
 }
 
 func (s *NoxScriptVM) PopWpGroupNS() ns4.WaypointGroupObj {

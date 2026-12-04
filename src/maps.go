@@ -51,7 +51,7 @@ var (
 		{Name: "WayPoints", Fnc: legacy.Nox_server_mapRWWaypoints_506260},
 		{Name: "DebugData", Fnc: nox_server_mapRWDebugData_5060D0},
 		{Name: "WindowWalls", Fnc: legacy.Nox_server_mapRWWindowWalls_4292C0},
-		{Name: "GroupData", Fnc: legacy.Nox_server_mapRWGroupData_505C30},
+		{Name: "GroupData", Fnc: legacy.ReadWriteMapGroups_505C30},
 		{Name: "ScriptObject", Fnc: nox_server_mapRWScriptObject_505A40},
 		{Name: "AmbientData", Fnc: legacy.Nox_server_mapRWAmbientData_429200},
 		{Name: "Polygons", Fnc: legacy.Nox_server_mapRWPolygons_428CD0},
@@ -510,7 +510,7 @@ func (s *Server) ResetMapStaging_5028E0() {
 	*memmap.PtrUint32(0x5D4594, 1599560) = 0
 	legacy.SetStagedMapWaypointHead_75ADD0(nil)
 	*memmap.PtrUint32(0x5D4594, 1599552) = 0
-	s.MapGroups.Refs = nil
+	s.MapGroups.StagedGroups = nil
 	*memmap.PtrUint32(0x5D4594, 1599568) = 0
 	*memmap.PtrUint32(0x5D4594, 1599484) = 0
 	*memmap.PtrUint32(0x5D4594, 1599488) = 0
@@ -547,21 +547,21 @@ func (s *Server) FreeMapStaging_503F40() {
 
 	{
 		var next *server.MapGroupRef
-		for it := s.MapGroups.Refs; it != nil; it = next {
-			next = it.Next4
+		for it := s.MapGroups.StagedGroups; it != nil; it = next {
+			next = it.Next
 			if legacy.GetMapStagingPlacementFlag_75AD88() == 0 {
 				var next2 *server.MapGroupItem
-				for it2 := it.Field0.List; it2 != nil; it2 = next2 {
-					next2 = it2.Next8
+				for it2 := it.Group.Items; it2 != nil; it2 = next2 {
+					next2 = it2.NextItem
 					s.MapGroups.AllocItem.FreeObjectFirst(it2)
 				}
-				s.MapGroups.AllocGroup.FreeObjectFirst(it.Field0)
+				s.MapGroups.AllocGroup.FreeObjectFirst(it.Group)
 			}
 			alloc.Free(it)
 		}
 	}
 	*memmap.PtrUint32(0x5D4594, 1599568) = 0
-	s.MapGroups.Refs = nil
+	s.MapGroups.StagedGroups = nil
 	s.ResetMapStaging_5028E0()
 }
 

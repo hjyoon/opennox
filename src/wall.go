@@ -56,8 +56,8 @@ func (s *Server) getWallGroupByID(id string) *script.WallGroup {
 	var list []script.Wall
 	for it := g.First(); it != nil; it = it.Next() {
 		if wl := s.Walls.GetWallAtGrid(image.Point{
-			X: it.Data1(),
-			Y: it.Data2(),
+			X: it.IndexOrWallX(),
+			Y: it.WallGridY(),
 		}); wl != nil {
 			list = append(list, asWallS(wl))
 		}

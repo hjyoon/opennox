@@ -14,36 +14,36 @@ const mapGroupNativeSize = 96 + 4*(unsafe.Sizeof(uintptr(0))-4)
 
 var _ = [1]struct{}{}[mapGroupNativeSize-unsafe.Sizeof(server.MapGroup{})]
 
-func (s *Server) Sub504720(a1, a2 uint32) int32 {
-	s.groupsAdjust(a1, a2)
-	for it := s.MapGroups.Refs; it != nil; it = it.Next4 {
-		s.MapGroups.AddNewMapGroup57C3B0(it.Field0)
+func (s *Server) PublishStagedMapGroups_504720(deltaX, deltaY uint32) int32 {
+	s.relocateStagedMapGroups_504760(deltaX, deltaY)
+	for ref := s.MapGroups.StagedGroups; ref != nil; ref = ref.Next {
+		s.MapGroups.RegisterMapGroup_57C3B0(ref.Group)
 	}
 	return 1
 }
 
-func (s *Server) groupsAdjust(dx, dy uint32) {
-	di := s.MapGroups.NextMapGroupIndex()
-	for it := s.MapGroups.Refs; it != nil; it = it.Next4 {
-		name := fmt.Sprintf("%s%%%d", it.Field0.ID(), legacy.Get_dword_5d4594_3835312())
-		it.Field0.SetID(name)
-		it.Field0.Ind += di
+func (s *Server) relocateStagedMapGroups_504760(deltaX, deltaY uint32) {
+	indexOffset := s.MapGroups.NextMapGroupIndex()
+	for ref := s.MapGroups.StagedGroups; ref != nil; ref = ref.Next {
+		name := fmt.Sprintf("%s%%%d", ref.Group.ID(), legacy.MapgenPlacementOrdinal_97CB44())
+		ref.Group.SetID(name)
+		ref.Group.GroupIndex += indexOffset
 
-		for it2 := it.Field0.List; it2 != nil; it2 = it2.Next8 {
-			switch it.Field0.GroupType() {
+		for item := ref.Group.Items; item != nil; item = item.NextItem {
+			switch ref.Group.GroupType() {
 			case server.MapGroupObjects:
-				if p := s.Objs.PendingByScriptID(it2.Data1()); p != nil {
-					it2.Raw0 = p.Extent
+				if p := s.Objs.PendingByScriptID(item.IndexOrWallX()); p != nil {
+					item.IndexOrWallXWord = p.Extent
 				}
 			case server.MapGroupWaypoints:
-				if p := s.WPs.PendingByOriginalIndex(it2.Raw0); p != nil {
-					it2.Raw0 = p.Index
+				if p := s.WPs.PendingByOriginalIndex(item.IndexOrWallXWord); p != nil {
+					item.IndexOrWallXWord = p.Index
 				}
 			case server.MapGroupWalls:
-				it2.Raw0 = (dx + it2.Raw0*common.GridStep) / common.GridStep
-				it2.Raw4 = (dy + it2.Raw4*common.GridStep) / common.GridStep
+				item.IndexOrWallXWord = (deltaX + item.IndexOrWallXWord*common.GridStep) / common.GridStep
+				item.WallYWord = (deltaY + item.WallYWord*common.GridStep) / common.GridStep
 			case server.MapGroupGroups:
-				it2.Raw0 += di
+				item.IndexOrWallXWord += indexOffset
 			}
 		}
 	}

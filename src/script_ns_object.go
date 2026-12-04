@@ -90,7 +90,7 @@ func (s noxScriptNS) ObjectGroupByHandle(h ns4.ObjGroupHandle) ns4.ObjGroup {
 	if h == nil {
 		return nil
 	}
-	g := s.s.MapGroups.GroupByInd(h.ObjGroupScriptID())
+	g := s.s.MapGroups.GroupByIndex_57C0A0(h.ObjGroupScriptID())
 	if g == nil || s.s.MapGroups.MapGroupType(g) != server.MapGroupObjects {
 		return nil
 	}

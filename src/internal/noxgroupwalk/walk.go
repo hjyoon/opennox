@@ -6,7 +6,7 @@ type Hooks[G comparable, I comparable] struct {
 	Kind         func(G) uint8
 	First        func(G) I
 	Next         func(I) I
-	IDs          func(I) (uint32, uint32)
+	ItemWords    func(I) (uint32, uint32)
 	ResolveGroup func(uint32) G
 	Visit        func(kind uint8, first, second uint32)
 }
@@ -31,7 +31,7 @@ func Walk[G comparable, I comparable](group G, expected int32, h Hooks[G, I]) {
 			return
 		}
 		for it := h.First(group); it != nilItem; it = h.Next(it) {
-			first, second := h.IDs(it)
+			first, second := h.ItemWords(it)
 			h.Visit(kind, first, second)
 		}
 	case 2:
@@ -39,13 +39,13 @@ func Walk[G comparable, I comparable](group G, expected int32, h Hooks[G, I]) {
 			return
 		}
 		for it := h.First(group); it != nilItem; it = h.Next(it) {
-			first, second := h.IDs(it)
+			first, second := h.ItemWords(it)
 			h.Visit(kind, first, second)
 		}
 		fallthrough
 	case 3:
 		for it := h.First(group); it != nilItem; it = h.Next(it) {
-			first, _ := h.IDs(it)
+			first, _ := h.ItemWords(it)
 			if child := h.ResolveGroup(first); child != nilGroup {
 				Walk(child, expected, h)
 			}

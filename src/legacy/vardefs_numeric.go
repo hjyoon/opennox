@@ -109,7 +109,7 @@ var legacyWords = struct {
 	viewportClipTop_975D34                legacyUint32
 	viewportClipLeft_975D38               legacyUint32
 	viewportClipBottom_975D44             legacyUint32
-	dword_5d4594_3835312                  legacyUint32
+	mapgenPlacementOrdinal_97CB44         legacyUint32 // Prefab placement ordinal used in the group name at 00504781.
 	mapgenSelectedVariant_97CB68          legacyUint32
 	dword_5d4594_3835364                  legacyUint32
 	dword_5d4594_528252                   legacyUint32

@@ -98,14 +98,14 @@ func scriptNSGroupDeleteNew(t *testing.T, class object.Class, frame uint32) *scr
 		if f.s.MapGroups.MapLoadAddGroup57C0C0(spec.name, id, byte(spec.kind)) != 1 {
 			t.Fatal("cannot allocate native group")
 		}
-		g := f.s.MapGroups.GroupByInd(int(int32(id)))
+		g := f.s.MapGroups.GroupByIndex_57C0A0(int(int32(id)))
 		if g == nil {
 			t.Fatal("native group lookup failed")
 		}
 		f.groups[spec.name] = g
 	}
 	add := func(name string, first uint32) {
-		if f.s.MapGroups.Sub57C130([]uint32{first, 0}, f.groups[name].Index()) != 1 {
+		if f.s.MapGroups.AddMapGroupItem_57C130([]uint32{first, 0}, f.groups[name].Index()) != 1 {
 			t.Fatal("cannot allocate native group item")
 		}
 	}

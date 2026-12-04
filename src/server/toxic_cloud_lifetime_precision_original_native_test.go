@@ -22,11 +22,11 @@ type toxicCloudPrecisionCaseR84 struct {
 		Allocate      bool   `json:"allocate"`
 		ReplaceUpdate bool   `json:"replace_update"`
 	} `json:"input"`
-	ScaledBits *uint32  `json:"scaled_bits"`
-	Data0      int32    `json:"data0"`
-	Data1      int32    `json:"data1"`
-	Services   []string `json:"services"`
-	Preserved  bool     `json:"all_nonoutput_frame_bytes_preserved"`
+	ScaledBits   *uint32  `json:"scaled_bits"`
+	Data0        int32    `json:"data0"`
+	IndexOrWallX int32    `json:"data1"`
+	Services     []string `json:"services"`
+	Preserved    bool     `json:"all_nonoutput_frame_bytes_preserved"`
 }
 
 type toxicCloudPrecisionFixtureR84 struct {
@@ -178,8 +178,8 @@ func TestPoisonGasTrapPrecisionOriginal4EB910Native(t *testing.T) {
 			if !reflect.DeepEqual(events, want.Services) && !(len(events) == 0 && len(want.Services) == 0) {
 				t.Errorf("services = %v, want %v", events, want.Services)
 			}
-			if !reflect.DeepEqual(scaled, want.ScaledBits) || data0.Duration != want.Data0 || data1.Duration != want.Data1 {
-				t.Errorf("scaled=%v duration=(%d,%d), want scaled=%v duration=(%d,%d)", scaled, data0.Duration, data1.Duration, want.ScaledBits, want.Data0, want.Data1)
+			if !reflect.DeepEqual(scaled, want.ScaledBits) || data0.Duration != want.Data0 || data1.Duration != want.IndexOrWallX {
+				t.Errorf("scaled=%v duration=(%d,%d), want scaled=%v duration=(%d,%d)", scaled, data0.Duration, data1.Duration, want.ScaledBits, want.Data0, want.IndexOrWallX)
 			}
 		})
 	}

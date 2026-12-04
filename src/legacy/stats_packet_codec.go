@@ -3,7 +3,6 @@ package legacy
 import (
 	"encoding/binary"
 	"time"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -50,19 +49,21 @@ func statsCompressRLE(input []byte) []byte {
 	return output
 }
 
-func statsRandomIndexCells() (first, second *uint32) {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_741648)), (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_741652))
+func statsRandomIndexCells() (writeIndex, subtractIndex *uint32) {
+	return &legacyAddressableWords.statsRandomWriteIndex_6896A4, &legacyAddressableWords.statsRandomSubtractIndex_6896A8
 }
 
-func statsNextRandom(seed *int32) float64 {
+func statsNextRandom_42AAA0(seed *int32) float64 {
 	const modulus int32 = 1000000000
 	const initConstant int32 = 161803398
-	table := memmap.PtrT[[56]int32](0x5D4594, 741384)
-	ready := memmap.PtrUint32(0x5D4594, 741656)
-	first, second := statsRandomIndexCells()
+	const statsRandomTableOffset_68959C = 741384
+	const statsRandomInitializedOffset_6896AC = 741656
+	table := memmap.PtrT[[56]int32](0x5D4594, statsRandomTableOffset_68959C)
+	initialized := memmap.PtrUint32(0x5D4594, statsRandomInitializedOffset_6896AC)
+	writeIndex, subtractIndex := statsRandomIndexCells()
 
-	if *seed < 0 || *ready == 0 {
-		*ready = 1
+	if *seed < 0 || *initialized == 0 {
+		*initialized = 1
 		start := *seed
 		if start < 0 {
 			start = -start
@@ -87,21 +88,21 @@ func statsNextRandom(seed *int32) float64 {
 				table[i] = diff
 			}
 		}
-		*first, *second, *seed = 0, 31, 1
+		*writeIndex, *subtractIndex, *seed = 0, 31, 1
 	}
-	*first++
-	*second++
-	if *first == 56 {
-		*first = 1
+	*writeIndex++
+	*subtractIndex++
+	if *writeIndex == 56 {
+		*writeIndex = 1
 	}
-	if *second == 56 {
-		*second = 1
+	if *subtractIndex == 56 {
+		*subtractIndex = 1
 	}
-	next := table[*first] - table[*second]
+	next := table[*writeIndex] - table[*subtractIndex]
 	if next < 0 {
 		next += modulus
 	}
-	table[*first] = next
+	table[*writeIndex] = next
 	return mulFloat64TowardZero(float64(next), memmap.Float64(0x581450, 8368))
 }
 
@@ -120,14 +121,14 @@ func statsPacketScramble(input []byte, currentTime func() int64) []byte {
 	seed := statsPacketSeed(currentTime())
 	key := uint32(seed)
 	mask := make([]byte, len(input))
-	random := statsNextRandom(&seed)
+	random := statsNextRandom_42AAA0(&seed)
 	for i := range mask {
 		value := x87TruncQwordLow(random * 255)
 		if value < 0 {
 			value = -value
 		}
 		mask[i] = byte(value)
-		random = statsNextRandom(&seed)
+		random = statsNextRandom_42AAA0(&seed)
 	}
 
 	selectorSeed := statsPacketSeed(currentTime())
@@ -135,7 +136,7 @@ func statsPacketScramble(input []byte, currentTime func() int64) []byte {
 	if len(input) < 241 {
 		factor = len(input) - 14
 	}
-	selector := byte(x87TruncQword(statsNextRandom(&selectorSeed)*float64(factor)) + 10)
+	selector := byte(x87TruncQword(statsNextRandom_42AAA0(&selectorSeed)*float64(factor)) + 10)
 	output := make([]byte, len(input)+5)
 	position := 0
 	for i, value := range input {

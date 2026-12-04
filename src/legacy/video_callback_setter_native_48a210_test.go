@@ -92,7 +92,7 @@ func TestVideoCallbackSetterNativeStorage48A210(t *testing.T) {
 	owned, free := alloc.MakeHigh([]byte{}, 64)
 	defer free()
 	data := unsafe.Pointer(&owned[32])
-	callback := Get_sub_47FCE0()
+	callback := DisplayModeCallback_47FCE0()
 	if unsafe.Sizeof(uintptr(0)) > 4 && runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" {
 		if uintptr(callback) <= 0xffffffff || uintptr(data) <= 0xffffffff {
 			t.Fatalf("native-address premise missing: callback=%p data=%p", callback, data)
@@ -121,7 +121,7 @@ func TestVideoCallbackSetterNativeStorage48A210(t *testing.T) {
 					*slot = Get_nox_thing_trigger_draw()
 					guards := append([]byte(nil), packed...)
 					if route == "Go-wrapper" {
-						Nox_xxx_setSomeFunc_48A210(tc.value)
+						SetDisplayModeCallback_48A210(tc.value)
 					} else if got := videoCallbackSetterReturnC48A210(tc.value); got != uintptr(tc.value) {
 						t.Errorf("return=%#x, want full native argument %#x", got, uintptr(tc.value))
 					}
@@ -179,8 +179,8 @@ func TestVideoCallbackSetterRealConsumer48A210(t *testing.T) {
 					input := append([]uint32(nil), descriptor...)
 					var result int32
 					if route == "stored-native-callback" {
-						Nox_xxx_setSomeFunc_48A210(Get_sub_47FCE0())
-						if *slot != Get_sub_47FCE0() {
+						SetDisplayModeCallback_48A210(DisplayModeCallback_47FCE0())
+						if *slot != DisplayModeCallback_47FCE0() {
 							t.Fatal("real C callback address not preserved")
 						}
 						result = videoCallbackStoredCall48A210(&descriptor[4], row.Ignored)

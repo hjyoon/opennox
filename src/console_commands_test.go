@@ -290,7 +290,7 @@ func TestConsoleLogFileStopAndMMX(t *testing.T) {
 	if consoleLogFile(context.Background(), c, nil) || consoleLogStop(context.Background(), c, []string{"invalid"}) {
 		t.Fatal("log arity")
 	}
-	mmx := &dword_5d4594_805836
+	mmx := &mmxRenderingEnabled_699160
 	oldMMX := *mmx
 	t.Cleanup(func() { *mmx = oldMMX })
 	for _, enabled := range []uint32{0, 1} {

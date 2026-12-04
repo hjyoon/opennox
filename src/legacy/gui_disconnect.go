@@ -104,7 +104,7 @@ func handleDisconnectWindow(event int32, sender *gui.Window) int32 {
 			ClearWOLGameRecords_41F4B0()
 			ClearWOLChannelEntries_41EC30()
 			FreeMOTD_446490(0)
-			Nox_xxx____setargv_4_44B000()
+			MarkWOLConnectionLost_44B000()
 		} else {
 			notifyWOLTimeout()
 		}
@@ -113,8 +113,8 @@ func handleDisconnectWindow(event int32, sender *gui.Window) int32 {
 	return 0
 }
 
-func Nox_xxx____setargv_4_44B000() {
-	legacyWords.dword_5d4594_830272 = 1
+func MarkWOLConnectionLost_44B000() {
+	legacyWords.wolLostConnectionNotice_69F0D4 = 1
 }
 
 func setDisconnectIndicatorVisible(show bool) int32 {

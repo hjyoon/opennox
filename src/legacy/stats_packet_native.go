@@ -11,7 +11,7 @@ import "unsafe"
 
 //export sub_42AAA0
 func sub_42AAA0(seed *C.int) C.double {
-	return C.double(statsNextRandom((*int32)(unsafe.Pointer(seed))))
+	return C.double(statsNextRandom_42AAA0((*int32)(unsafe.Pointer(seed))))
 }
 
 //export sub_42A970

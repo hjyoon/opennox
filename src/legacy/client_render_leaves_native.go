@@ -25,7 +25,7 @@ func sub_47DBC0() C.uchar { return C.uchar(memmap.Uint8(0x5D4594, 1193128)) }
 
 //export sub_47FCE0
 func sub_47FCE0(descriptor *C.uint32_t, unused C.int) C.int {
-	return C.int(registerVideoDescriptor((*uint32)(unsafe.Pointer(descriptor))))
+	return C.int(registerDisplayMode_47FCE0((*uint32)(unsafe.Pointer(descriptor))))
 }
 
 func init() {
@@ -48,6 +48,6 @@ func sub_480250(rgb *C.uint8_t, packed *C.uint16_t) *C.uint16_t {
 
 //export nox_xxx_setSomeFunc_48A210
 func nox_xxx_setSomeFunc_48A210(callback unsafe.Pointer) unsafe.Pointer {
-	Nox_xxx_setSomeFunc_48A210(callback)
+	SetDisplayModeCallback_48A210(callback)
 	return callback
 }

@@ -14,7 +14,7 @@ import (
 
 //export nox_xxx____setargv_4_44B000
 func nox_xxx____setargv_4_44B000() {
-	Nox_xxx____setargv_4_44B000()
+	MarkWOLConnectionLost_44B000()
 }
 
 //export sub_446380

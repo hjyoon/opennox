@@ -5,8 +5,8 @@ import "github.com/opennox/opennox/v1/legacy/common/alloc"
 // Callbacks and fixtures retain addresses in this storage. Each word has PE32 width.
 type legacyAddressableWordState struct {
 	questWinContinueVisible_5A504C          uint32 // GAME.EXE 0044F059 toggles the continue prompt on the score screen.
-	dword_587000_292488                     uint32
-	dword_587000_292492                     uint32
+	collisionPushScaleBits_5CE688           uint32 // Binary32 push scale used by GAME.EXE at 005511CD.
+	collisionSpringBits_5CE68C              uint32 // Binary32 spring coefficient used by GAME.EXE at 005489F3.
 	inventoryAutoMapThingIndex_6D7C30       uint32 // GAME.EXE 0x466138 caches the AutoMap type.
 	inventoryGoldThingIndex_6D7C34          uint32 // GAME.EXE 0x4660AF caches the Gold type.
 	inventoryIdentifyThingIndex_6D7C38      uint32 // GAME.EXE 0x466104 caches the Identify type.
@@ -34,13 +34,13 @@ type legacyAddressableWordState struct {
 	timedPauseDeadline_611CF4               uint32
 	importantRecipientMask_85B404           uint32
 	gameSettingsDirty_62F180                uint32 // GAME.EXE 0x416236 marks a changed settings record for publication.
-	dword_5d4594_3804684                    uint32
+	displayModeCount_9753A0                 uint32 // GAME.EXE 0047FD50 writes the number of display mode records.
 	mapgenSelectedObjectTypeIndex_97CB90    uint32 // GAME.EXE 0x527957 stores the selected type for generation.
 	mapgenNextObjectExtent_97CB94           uint32 // GAME.EXE 0x503DA4 stores the next object extent.
 	mapWallMaxX_689580                      uint32 // GAME.EXE 0x42A118 accumulates the wall bounds.
 	mapWallMaxY_689588                      uint32 // GAME.EXE 0x42A144 accumulates the wall bounds.
-	dword_5d4594_741648                     uint32
-	dword_5d4594_741652                     uint32
+	statsRandomWriteIndex_6896A4            uint32 // GAME.EXE 0042ABD6 uses this index for the table write.
+	statsRandomSubtractIndex_6896A8         uint32 // GAME.EXE 0042ABB8 uses this index for the subtrahend.
 	wolKickedNoticePending_69B58C           uint32 // GAME.EXE 0x43B73F saves the kick notice until the browser window exists.
 	wolTimeoutNoticePending_69B590          uint32 // GAME.EXE 0x43B7AF saves the timeout notice until the browser window exists.
 	briefingScrollYBits_69F4C0              uint32 // GAME.EXE 0044E700 stores the current briefing text Y as float bits.
@@ -60,8 +60,8 @@ var legacyAddressableWords = func() *legacyAddressableWordState {
 	state, _ := alloc.New(legacyAddressableWordState{})
 	*state = legacyAddressableWordState{
 		questWinContinueVisible_5A504C:     0x1,
-		dword_587000_292488:                0x42200000,
-		dword_587000_292492:                0x42c80000,
+		collisionPushScaleBits_5CE688:      0x42200000,
+		collisionSpringBits_5CE68C:         0x42c80000,
 		nox_client_fadeObjects_80836:       1,
 		nox_client_highResFloors_154952:    1,
 		nox_client_highResFrontWalls_80820: 0x1,

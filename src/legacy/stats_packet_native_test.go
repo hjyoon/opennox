@@ -91,7 +91,7 @@ func testStatsRandomOnLinkedGo(t *testing.T, original statsRNGOriginal262) {
 		values, states := sha256.New(), sha256.New()
 		for range row.Draws {
 			var out [8]byte
-			binary.LittleEndian.PutUint64(out[:], math.Float64bits(statsNextRandom(&seed)))
+			binary.LittleEndian.PutUint64(out[:], math.Float64bits(statsNextRandom_42AAA0(&seed)))
 			values.Write(out[:])
 			var word [4]byte
 			binary.LittleEndian.PutUint32(word[:], uint32(seed))

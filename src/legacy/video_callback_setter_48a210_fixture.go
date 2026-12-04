@@ -34,7 +34,7 @@ import "C"
 import "unsafe"
 
 // Declaration-only alias to the real descriptor counter.
-var videoCallbackDescriptorCountC48A210 = (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_3804684))
+var videoCallbackDescriptorCountC48A210 = (*uint32)(unsafe.Pointer(&legacyAddressableWords.displayModeCount_9753A0))
 
 func videoCallbackSetterReturnC48A210(callback unsafe.Pointer) uintptr {
 	return uintptr(C.nox_test_video_setter_return_48A210(callback))

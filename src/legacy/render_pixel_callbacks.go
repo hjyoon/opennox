@@ -28,6 +28,7 @@ func packRenderPixel(rgb *[3]byte, packed *[2]byte) {
 	binary.LittleEndian.PutUint16(packed[:], pixel)
 }
 
-func Nox_xxx_setSomeFunc_48A210(callback unsafe.Pointer) {
-	*memmap.PtrPtr(0x5D4594, 1193504) = callback
+func SetDisplayModeCallback_48A210(callback unsafe.Pointer) {
+	const displayModeCallbackOffset_6F7BB4 = 1193504 // GAME.EXE 0048B05A supplies the enumerator callback.
+	*memmap.PtrPtr(0x5D4594, displayModeCallbackOffset_6F7BB4) = callback
 }

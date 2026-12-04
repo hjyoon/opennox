@@ -16,9 +16,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// Extracted MMX status (original VA 0x699160). The portable renderer leaves
-// it disabled; the corresponding mapped-variable blob bytes remain reserved.
-var dword_5d4594_805836 uint32
+// GAME.EXE 00430D00 sets this word when selecting the MMX renderer.
+var mmxRenderingEnabled_699160 uint32
 
 func consoleCommandAt(c *console.Console, path string) *console.Command {
 	commands := c.Commands()
@@ -316,7 +315,7 @@ func consoleLogStop(_ context.Context, _ *console.Console, args []string) bool {
 
 func consoleShowMMX(_ context.Context, c *console.Console, _ []string) bool {
 	id := strman.ID("MMXNotEnabled")
-	if dword_5d4594_805836 != 0 {
+	if mmxRenderingEnabled_699160 != 0 {
 		id = "MMXEnabled"
 	}
 	consoleMessage(c, id)

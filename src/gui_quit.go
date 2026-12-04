@@ -66,7 +66,7 @@ func startShutdown_446190() {
 	}
 	if noxflags.HasGame(noxflags.GameFlag26) {
 		changeWOLState_41E300(9)
-		legacy.Nox_xxx____setargv_4_44B000()
+		legacy.MarkWOLConnectionLost_44B000()
 	} else if s.questModeSelected_4D6F50() {
 		if soloQuestSelected_4D6F30() {
 			noxClient.returnToMainMenu_43C2F0()
@@ -108,7 +108,7 @@ checkWOLLobbyShutdown:
 			legacy.ClearWOLGameRecords_41F4B0()
 			legacy.ClearWOLChannelEntries_41EC30()
 			legacy.FreeMOTD_446490(0)
-			legacy.Nox_xxx____setargv_4_44B000()
+			legacy.MarkWOLConnectionLost_44B000()
 		}
 	}
 }

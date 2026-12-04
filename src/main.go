@@ -35,6 +35,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
+	"github.com/opennox/opennox/v1/legacy/music"
 )
 
 func init() {
@@ -406,8 +407,8 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	if err := noxClient.r.Bag.ReadVideoBag(); err != nil {
 		return err
 	}
-	if legacy.Sub_431370() == 0 {
-		return fmt.Errorf("sub_431370 failed")
+	if legacy.InitTextInputHelper_431370() == 0 {
+		return fmt.Errorf("failed to initialize text input helper")
 	}
 	if nox_audio_initall(nox_enable_audio) == 0 && nox_enable_audio != 0 {
 		return fmt.Errorf("failed to init audio")
@@ -520,9 +521,9 @@ func cleanup() {
 	writeLegacyConfig_433290("nox.cfg")
 	freeScreenParticles_4314D0()
 	sub_413960()
-	legacy.Sub_431380()
+	legacy.ReleaseTextInputHelpers_431380()
 	noxServer.Modif.FreeModifierDefinitions_413060()
-	sub_4311B0()
+	shutdownClientAudio_4311B0()
 	noxClient.releaseFloorBuffer_430EC0()
 	releaseKeyboardInput_430210()
 	legacy.Nox_xxx_tileFree_410FC0_free()
@@ -539,39 +540,40 @@ func cleanup() {
 	ail.Shutdown()
 }
 
-func sub_4311B0() {
-	sub_43DCC0()
-	sub_4312B0()
-	sub_43D970()
+func shutdownClientAudio_4311B0() {
+	drainMusicPlayback_43DCC0()
+	stopClientPlayback_4312B0()
+	shutdownMusicPlayback_43D970()
 	legacy.Dialogs.ShutdownDialogAudio_44D8C0()
-	legacy.Sub_451970()
+	legacy.ReleaseAudioEventService_451970()
 	if legacySoundBank_6991F0 != nil {
 		legacySoundBank_6991F0.Free()
 		legacySoundBank_6991F0 = nil
 	}
 	shutdownNativeAudio()
 	legacy.ReleasePlaybackAudioContext_431270()
+	// GAME.EXE 00486F80 destroys contexts before devices and clears the ready word.
 	if audioRuntimeReady_6F7B0C != 0 {
-		legacy.Sub_4875F0()
-		legacy.Sub_4870A0()
+		legacy.DestroyAllAudioContexts_4875F0()
+		legacy.DestroyAllAudioDevices_4870A0()
 		audioRuntimeReady_6F7B0C = 0
 	}
 }
 
-func sub_4312B0() {
+func stopClientPlayback_4312B0() {
 	legacy.StopPlaybackAudioVoices_431290()
 	legacy.Dialogs.ClearDialogRequest_44D8F0()
 	legacy.QueueMusicStop_43D990()
 }
 
-func sub_43D970() {
+func shutdownMusicPlayback_43D970() {
 	if legacy.MusicInitialized_69BA68() != 0 {
-		sub_43DCC0()
+		drainMusicPlayback_43DCC0()
 		legacy.SetMusicInitialized_69BA68(0)
 	}
 }
 
-func sub_43DCC0() {
+func drainMusicPlayback_43DCC0() {
 	if legacy.MusicEnabledFlag_59DBE4() == 0 {
 		return
 	}
@@ -583,13 +585,13 @@ func sub_43DCC0() {
 		// The virtual clock stops at the final quit event. Close the stream
 		// so teardown can finish with a fade still pending.
 		legacy.MusicModule.CloseMusicStream_43D650()
-		legacy.SetMusicPlaybackPhase_69BA70(0)
+		legacy.SetMusicPlaybackPhase_69BA70(music.PlaybackIdle)
 		return
 	}
-	for legacy.MusicPlaybackPhase_69BA70() != 0 {
-		if legacy.MusicPlaybackPhase_69BA70() == 3 {
+	for legacy.MusicPlaybackPhase_69BA70() != music.PlaybackIdle {
+		if legacy.MusicPlaybackPhase_69BA70() == music.PlaybackPaused {
 			legacy.MusicModule.CloseMusicStream_43D650()
-			legacy.SetMusicPlaybackPhase_69BA70(0)
+			legacy.SetMusicPlaybackPhase_69BA70(music.PlaybackIdle)
 		}
 		noxClient.updateClientAudio_4312C0()
 	}

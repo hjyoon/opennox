@@ -307,7 +307,7 @@ func initializeNativeAudioPlayback_4311F0() int {
 }
 
 func shutdownNativeAudio() {
-	legacy.Game2AudioShutdownNative()
+	legacy.ReleaseAudioEventService_451970()
 	nativeAudioFX.close()
 	legacy.SetMasterVolumeTimers_59ACE8(nil)
 	if audioMaster != nil {

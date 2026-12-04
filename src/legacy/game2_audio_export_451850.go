@@ -26,7 +26,7 @@ func sub_451920(p unsafe.Pointer) C.int {
 }
 
 //export sub_451970
-func sub_451970() { game2AudioMu.Lock(); defer game2AudioMu.Unlock(); game2AudioShutdown451970() }
+func sub_451970() { ReleaseAudioEventService_451970() }
 
 //export sub_4519C0
 func sub_4519C0() { Sub_4519C0() }

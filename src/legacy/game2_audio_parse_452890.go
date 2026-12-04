@@ -29,7 +29,7 @@ func Game2AudioResetDefinitions() {
 		d.BucketLinked = false
 	}
 }
-func Game2AudioShutdownNative() {
+func ReleaseAudioEventService_451970() {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
 	game2AudioShutdown451970()

@@ -9,6 +9,15 @@ import (
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
+// GAME.EXE 0043D460 reads the playback phase at 0069BA70 before dispatch.
+const (
+	PlaybackIdle = iota
+	PlaybackPlaying
+	PlaybackFadingOut
+	PlaybackPaused
+	PlaybackPausing
+)
+
 // MusicState stores the track index, volume, and resume position at PE32 offsets 0, 4, and 8.
 // The fourth DWORD at offset 12 travels with music requests and save data.
 type MusicState struct {
@@ -230,7 +239,7 @@ func (m *Module) InitPlayback_43D8E0() {
 	}
 	m.trackFadeTimers_69B9A8.Init()
 	m.trackFadeTimers_69B9A8.Timers[0].SetParams(0x3E8, 0x4000)
-	*m.playbackPhase_69BA70 = 0
+	*m.playbackPhase_69BA70 = PlaybackIdle
 	m.playingTrack_69B970.TrackIndex = 0
 	m.trackSlotIndex_69BA74 = 0
 	m.trackSlots_69B980[0].Request.TrackIndex = 0
@@ -248,9 +257,9 @@ func (m *Module) UpdatePlayback_43D440() {
 	}
 
 	switch *m.playbackPhase_69BA70 {
-	case 0:
+	case PlaybackIdle:
 		if m.pauseDepth_69BA78 != 0 && *m.musicEnabled_59DBE4 != 0 {
-			*m.playbackPhase_69BA70 = 3
+			*m.playbackPhase_69BA70 = PlaybackPaused
 			break
 		}
 		if requestSlot.Request.TrackIndex == 0 {
@@ -259,48 +268,48 @@ func (m *Module) UpdatePlayback_43D440() {
 		if *m.musicEnabled_59DBE4 != 0 {
 			m.trackFadeTimers_69B9A8.Timers[0].SetRaw(0x4000)
 			if m.startTrack_43D6C0(&requestSlot.Request) {
-				*m.playbackPhase_69BA70 = 1
+				*m.playbackPhase_69BA70 = PlaybackPlaying
 				requestSlot.Started = 1
 			} else {
 				requestSlot.Request.TrackIndex = 0
 			}
 		}
-	case 1:
+	case PlaybackPlaying:
 		if *m.musicEnabled_59DBE4 != 0 && requestSlot.Request.TrackIndex == m.playingTrack_69B970.TrackIndex && m.playingStream_69BA80 != 0 && m.playingStream_69BA80.Status() != 2 {
 			if m.pauseDepth_69BA78 != 0 {
-				*m.playbackPhase_69BA70 = 4
+				*m.playbackPhase_69BA70 = PlaybackPausing
 				m.trackFadeTimers_69B9A8.Timers[0].SetInterp(0)
 			}
 		} else {
-			*m.playbackPhase_69BA70 = 2
+			*m.playbackPhase_69BA70 = PlaybackFadingOut
 			m.trackFadeTimers_69B9A8.Timers[0].SetInterp(0)
 		}
-	case 2:
+	case PlaybackFadingOut:
 		if m.playingStream_69BA80 == 0 || m.playingStream_69BA80.Status() == 2 || (m.trackFadeTimers_69B9A8.Timers[0].Current&0xFFFF0000) == 0 {
 			m.CloseMusicStream_43D650()
-			*m.playbackPhase_69BA70 = 0
+			*m.playbackPhase_69BA70 = PlaybackIdle
 		}
-	case 3:
+	case PlaybackPaused:
 		if m.pauseDepth_69BA78 != 0 && *m.musicEnabled_59DBE4 != 0 {
 			break
 		}
 		if *m.musicEnabled_59DBE4 != 0 || requestSlot.Request.TrackIndex != m.playingTrack_69B970.TrackIndex || m.playingStream_69BA80 == 0 || m.playingStream_69BA80.Status() == 2 {
 			m.CloseMusicStream_43D650()
-			*m.playbackPhase_69BA70 = 0
+			*m.playbackPhase_69BA70 = PlaybackIdle
 		} else {
 			m.trackFadeTimers_69B9A8.Timers[0].SetInterp(0x4000)
 			m.resumeStream_43D6A0()
-			*m.playbackPhase_69BA70 = 1
+			*m.playbackPhase_69BA70 = PlaybackPlaying
 		}
-	case 4:
+	case PlaybackPausing:
 		if m.playingStream_69BA80 != 0 && m.playingStream_69BA80.Status() != 2 {
 			if m.trackFadeTimers_69B9A8.Timers[0].Current&0xFFFF0000 != 0 {
 				m.pauseStream_43D680()
-				*m.playbackPhase_69BA70 = 3
+				*m.playbackPhase_69BA70 = PlaybackPaused
 			}
 		} else {
 			m.CloseMusicStream_43D650()
-			*m.playbackPhase_69BA70 = 0
+			*m.playbackPhase_69BA70 = PlaybackIdle
 		}
 	}
 }
@@ -333,7 +342,7 @@ func (m *Module) MusicStreamActive_43DC40() bool {
 	if *m.initialized_69BA68 == 0 {
 		return false
 	}
-	if *m.playbackPhase_69BA70 != 1 && *m.playbackPhase_69BA70 != 4 && *m.playbackPhase_69BA70 != 2 {
+	if *m.playbackPhase_69BA70 != PlaybackPlaying && *m.playbackPhase_69BA70 != PlaybackPausing && *m.playbackPhase_69BA70 != PlaybackFadingOut {
 		return false
 	}
 	return true

@@ -439,7 +439,7 @@ func TestGame2AudioNativeContextAndConditionalMirrors451850(t *testing.T) {
 	if d.word(0) != 0 || d.word(48) != 0 || game2Audio.Bank != bank || game2Audio.Context != ctx || ctx.EventMaster != game2Audio.Master {
 		t.Fatal("definition reset changed native resource owners")
 	}
-	Game2AudioShutdownNative()
+	ReleaseAudioEventService_451970()
 	if ctx.EventMaster != nil || game2Audio.Initialized {
 		t.Fatal("borrowed context master reset on shutdown")
 	}

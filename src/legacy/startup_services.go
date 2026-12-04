@@ -16,22 +16,19 @@ func RegisterPauseFocusCallbacks_413920() { registerPauseFocusCallbacks_413920()
 
 func ResetFocusCallbacks_42EDC0() { resetFocusCallbacks_42EDC0() }
 
-func Sub_451970() { Game2AudioShutdownNative() }
-
 func ReleasePlaybackAudioContext_431270() { releasePlaybackAudioContext_431270() }
 
 func StopPlaybackAudioVoices_431290() { stopPlaybackAudioVoices_431290() }
 
-func Sub_4875F0() { destroyAllAudioContexts_4875F0() }
+func DestroyAllAudioContexts_4875F0() { destroyAllAudioContexts_4875F0() }
 
-func Sub_4870A0() { destroyAllAudioDevices_4870A0() }
+func DestroyAllAudioDevices_4870A0() { destroyAllAudioDevices_4870A0() }
 
-func Sub_431370() int {
-	// The original initializes a four-byte text-input helper and stores its
-	// pointer in a PE32 uint32 global. Native entry fields keep this state in Go.
+func InitTextInputHelper_431370() int {
+	// GAME.EXE 00488B79 installs a helper at 006F7B18. Go entry fields own its text state.
 	return 1
 }
 
-func Sub_431380() {
-	// Native entry fields do not allocate the PE32 text-input helper.
+func ReleaseTextInputHelpers_431380() {
+	// GAME.EXE 00488BA0 and 004896E0 release the PE32 text-input helpers.
 }

@@ -171,7 +171,7 @@ func TestPackedColorMultSub433E40AllWordsR278(t *testing.T) {
 	noxClient = &Client{r: f.r}
 	t.Cleanup(func() { noxClient = oldClient })
 	checkPackedColorMultAllWordsR278(t, f, func(word uint16) (int, bool) {
-		return sub433E40(noxcolor.RGBA5551(word)), true
+		return setPackedColorMultiplierAndIntensity_433E40(noxcolor.RGBA5551(word)), true
 	})
 }
 

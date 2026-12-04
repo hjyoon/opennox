@@ -194,7 +194,7 @@ func (f *e2ePlayerStatusAnimation) matchLivePixels(dr *client.Drawable) (best, m
 		pos = pos.Add(image.Pt(-64, 5-int(int16(dr.ZVal2))-dr.Z()-int(dr.GetZSizeMax())-64))
 		if f.kind == "nullify" {
 			data.SetColorization_434600(1)
-			sub433E40(nox_color_blue_2650684)
+			setPackedColorMultiplierAndIntensity_433E40(nox_color_blue_2650684)
 		}
 	}
 	rect := image.Rect(pos.X, pos.Y, pos.X+128, pos.Y+128).Intersect(live.Rect)

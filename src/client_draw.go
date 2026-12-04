@@ -65,7 +65,7 @@ func (c *Client) Nox_drawable_find(pt image.Point, r int) *client.Drawable {
 
 func (c *Client) drawPreFloorSprites_4745F0(vp *noxrender.Viewport) {
 	for _, dr := range c.PreFloorDrawables {
-		c.drawCreatureBackEffects(vp, dr)
+		c.drawCreatureBackEffects_4746C0(vp, dr)
 		if !c.DrawableInSight_4984B0(dr) {
 			continue
 		}
@@ -74,7 +74,7 @@ func (c *Client) drawPreFloorSprites_4745F0(vp *noxrender.Viewport) {
 		if dr.XStatus()&0x40 != 0 {
 			legacy.DrawShinySpot_4C4F40(vp, dr)
 		}
-		c.drawCreatureFrontEffects(vp, dr)
+		c.drawCreatureFrontEffects_474E60(vp, dr)
 		legacy.DrawDrawableTrails_495BB0(dr, vp)
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(vp, dr)
@@ -392,7 +392,7 @@ func (c *Client) nox_client_maybeDrawFrontWalls(vp *noxrender.Viewport) { // nox
 
 func (c *Client) drawPreWallSprites_475F10(vp *noxrender.Viewport) {
 	for _, dr := range c.PreWallDrawables {
-		c.drawCreatureBackEffects(vp, dr)
+		c.drawCreatureBackEffects_4746C0(vp, dr)
 		if !c.DrawableInSight_4984B0(dr) {
 			continue
 		}
@@ -401,7 +401,7 @@ func (c *Client) drawPreWallSprites_475F10(vp *noxrender.Viewport) {
 		if dr.XStatus()&0x40 != 0 {
 			legacy.DrawShinySpot_4C4F40(vp, dr)
 		}
-		c.drawCreatureFrontEffects(vp, dr)
+		c.drawCreatureFrontEffects_474E60(vp, dr)
 		legacy.DrawDrawableTrails_495BB0(dr, vp)
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(vp, dr)
@@ -560,7 +560,7 @@ LOOP:
 				continue
 			}
 		}
-		c.drawCreatureBackEffects(vp, dr)
+		c.drawCreatureBackEffects_4746C0(vp, dr)
 		if c.callDrawableDraw4B6B80(dr, vp) == 0 {
 			continue
 		}
@@ -571,7 +571,7 @@ LOOP:
 		if dr.XStatus()&0x40 != 0 {
 			legacy.DrawShinySpot_4C4F40(vp, dr)
 		}
-		c.drawCreatureFrontEffects(vp, dr)
+		c.drawCreatureFrontEffects_474E60(vp, dr)
 		legacy.DrawDrawableTrails_495BB0(dr, vp)
 		if dr.FadingOut == 0 && dr.HiddenByServer == 0 {
 			dr.LastVisibleDrawFrame = c.srv.Frame()

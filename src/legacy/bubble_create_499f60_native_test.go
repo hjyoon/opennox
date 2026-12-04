@@ -89,7 +89,7 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 
 			// Exercise the actual C entry and its real Go list callbacks, not a
 			// surrogate payload setter. Scalar arguments retain the PE32 ABI.
-			Sub_499F60(tc.typ, dr.PosVec, -123, -2, 0x180, -5, 0x1AB, -1, 7)
+			SpawnBubbleParticle_499F60(tc.typ, dr.PosVec, -123, -2, 0x180, -5, 0x1AB, -1, 7)
 
 			// Check the vulnerable native links before following the list.
 			if dr.NextDrawable != sentinel || dr.NextUpdatingDrawable != sentinel {
@@ -128,7 +128,7 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 
 func TestBubbleCreate499F60AllocationFailure(t *testing.T) {
 	c := newBubbleCreateClient499F60(t)
-	Sub_499F60(104, image.Pt(23, 45), 6, 3, 4, 1, 0, 0, 2)
+	SpawnBubbleParticle_499F60(104, image.Pt(23, 45), 6, 3, 4, 1, 0, 0, 2)
 	if c.calls != 1 || c.typ != 104 || c.pos != image.Pt(23, 45) {
 		t.Fatalf("allocation calls=%d type=%d position=%v", c.calls, c.typ, c.pos)
 	}
@@ -142,7 +142,7 @@ func TestBubbleCreate499F60MissingTypeCacheStillAttemptsAllocation(t *testing.T)
 	*memmap.PtrUint32(0x5D4594, 1217512) = 0
 	// With an empty real Things registry every name resolves to zero. The
 	// original zero-cache path still attempts allocation after all lookups.
-	Sub_499F60(200, image.Pt(23, 45), 6, 3, 4, 1, 0, 0, 2)
+	SpawnBubbleParticle_499F60(200, image.Pt(23, 45), 6, 3, 4, 1, 0, 0, 2)
 	for i := 0; i < 8; i++ {
 		if got := *memmap.PtrUint32(0x5D4594, 1217512+uintptr(i)*4); got != 0 {
 			t.Fatalf("missing type cache[%d]=%d; want zero", i, got)
@@ -159,7 +159,7 @@ func TestBubbleCreate499F60ColorUsesFirstMatchingCache(t *testing.T) {
 	t.Cleanup(free)
 	c.dr = dr
 	*memmap.PtrUint32(0x5D4594, 1217528) = 100 // Red and green share a live type ID.
-	Sub_499F60(100, image.Point{}, 1, 3, 4, 1, 0, 0, 2)
+	SpawnBubbleParticle_499F60(100, image.Point{}, 1, 3, 4, 1, 0, 0, 2)
 	if got, want := dr.UnionEffect().Field_109, noxcolor.RGB5551Color(255, 128, 128).Color32(); got != want {
 		t.Fatalf("center color = %#x; want first (red) match %#x", got, want)
 	}

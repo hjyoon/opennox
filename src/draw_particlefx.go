@@ -669,8 +669,8 @@ func particleOffsetAtAngle_4AEDA0(angleIndex, distance int) (offset image.Point)
 	} else if angleIndex > 256 {
 		angleIndex = 256
 	}
-	offset.X = (distance * int(memmap.Int32(0x5D4594, 1310096+4*uintptr(angleIndex)))) >> 16
-	offset.Y = (distance * int(memmap.Int32(0x5D4594, 1309840+4*uintptr(angleIndex)))) >> 16
+	offset.X = (distance * int(memmap.Int32(0x5D4594, legacy.VideoAngleXTableOffset_714324+4*uintptr(angleIndex)))) >> 16
+	offset.Y = (distance * int(memmap.Int32(0x5D4594, legacy.VideoAngleYTableOffset_714224+4*uintptr(angleIndex)))) >> 16
 	return
 }
 

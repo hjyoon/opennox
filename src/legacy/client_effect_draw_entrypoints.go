@@ -9,7 +9,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func Sub_499F60(typeID int, pos image.Point, z, radius, interval, mode, fade, extra, lifetime int) {
+func SpawnBubbleParticle_499F60(typeID int, pos image.Point, z, radius, interval, mode, fade, extra, lifetime int) {
 	spawnBubbleParticle(int32(typeID), int32(pos.X), int32(pos.Y), int16(z), byte(radius), byte(interval),
 		byte(mode), byte(fade), byte(extra), int32(lifetime))
 }

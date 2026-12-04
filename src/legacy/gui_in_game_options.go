@@ -281,15 +281,21 @@ func ConsoleMenuVideoOptions(_, _ int, _ func(int) *uint16) bool {
 	showInGameOptions()
 	return true
 }
+
+const (
+	VideoAngleYTableOffset_714224 = 1309840 // GAME.EXE 004AE763 reads the Y component.
+	VideoAngleXTableOffset_714324 = 1310096 // GAME.EXE 004AE75C reads the X component 64 entries later.
+)
+
 func initTrigTable4AEE30() int64 {
 	var out int64
 	scale := math.Float64frombits(uint64(legacyWords.fixedPointScaleBits_5839A0))
 	for i := 0; i < 320; i++ {
 		angle := float64(i+192) * (*memmap.PtrFloat64(0x581450, 9768)) * (*memmap.PtrFloat64(0x581450, 9760))
 		out = int64(math.Sin(angle) * scale)
-		*memmap.PtrUint32(0x5D4594, uintptr(1309840+4*i)) = uint32(out)
+		*memmap.PtrUint32(0x5D4594, uintptr(VideoAngleYTableOffset_714224+4*i)) = uint32(out)
 	}
 	return out
 }
 
-func Sub_4AEE30() { initTrigTable4AEE30() }
+func InitVideoAngleTable_4AEE30() { initTrigTable4AEE30() }

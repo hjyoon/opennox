@@ -120,8 +120,8 @@ func TestVideoTrigActualInitializerAndParticlePoints4AEE30(t *testing.T) {
 	original, _ := videoTableOriginal200(t)
 	c, _, _ := actualVideoRender200(t)
 	before := slices.Clone(unsafe.Slice(memmap.PtrInt32(0x5D4594, 1309840-32), 320+16))
-	sub_4AE520()
-	t.Cleanup(c.r.circleSeg.Free)
+	initCircleSectorRenderer_4AE520()
+	t.Cleanup(c.r.sectorEdges.Free)
 	actual := assertTrigTable200(t, original)
 	all := unsafe.Slice(memmap.PtrInt32(0x5D4594, 1309840-32), 320+16)
 	if !slices.Equal(all[:8], before[:8]) || !slices.Equal(all[328:], before[328:]) {
@@ -248,8 +248,8 @@ func TestVideoTrigActualCircleSegmentHeadless4AEE30(t *testing.T) {
 	}
 	original, _ := videoTableOriginal200(t)
 	c, pix, d := actualVideoRender200(t)
-	sub_4AE520()
-	t.Cleanup(c.r.circleSeg.Free)
+	initCircleSectorRenderer_4AE520()
+	t.Cleanup(c.r.sectorEdges.Free)
 	actual := assertTrigTable200(t, original)
 	snapshot := slices.Clone(actual)
 	seat := headless.New(pix.Size())

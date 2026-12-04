@@ -256,8 +256,8 @@ func drawInitAll(sz image.Point, flags int) error {
 		return err
 	}
 	sub_49F610(sz)
-	if res := sub_4338D0(); res == 0 {
-		return errors.New("sub_4338D0 failed")
+	if res := resetRenderStateAndPalette_4338D0(); res == 0 {
+		return errors.New("resetRenderStateAndPalette_4338D0 failed")
 	}
 	if err := nox_video_setBackBufferCopyFunc_4AD100(); err != nil {
 		return err
@@ -265,7 +265,7 @@ func drawInitAll(sz image.Point, flags int) error {
 	c := noxClient
 	sub_4B02D0()
 	c.r.partfx.Init(c.r)
-	sub_4AE520()
+	initCircleSectorRenderer_4AE520()
 	if err := c.loadGameFonts(); err != nil {
 		return err
 	}
@@ -406,9 +406,9 @@ func nox_xxx___cfltcvt_init_430CC0() {
 	*memmap.PtrUint32(0x973F18, 7696) = 1
 }
 
-func sub_4AE520() {
-	noxClient.r.circleSeg.Init(noxClient.r)
-	legacy.Sub_4AEE30()
+func initCircleSectorRenderer_4AE520() {
+	noxClient.r.sectorEdges.Init(noxClient.r)
+	legacy.InitVideoAngleTable_4AEE30()
 }
 
 func sub_49F610(sz image.Point) {
@@ -811,7 +811,7 @@ func (c *Client) sub_444C50() {
 		c.r.FadeReset()
 		c.r.Part.Free()
 		c.r.partfx.Free()
-		c.r.circleSeg.Free()
+		c.r.sectorEdges.Free()
 		c.r.Fonts.Free()
 		legacy.Set_dword_5d4594_823776(0)
 		if memmap.Uint32(0x5D4594, 823780) != 0 {

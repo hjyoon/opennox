@@ -220,47 +220,49 @@ func nox_draw_freeColorTables_433C20() {
 	*memmap.PtrUint32(0x973F18, 5232) = 0
 }
 
-func sub_4347F0(a1 unsafe.Pointer, a2 int) {
-	if a2 <= 256 {
-		legacy.Sub_435120(memmap.PtrOff(0x973F18, 3880), a1)
-		legacy.Sub_435040()
+const defaultRenderPaletteOffset_583524 = 8404 // GAME.EXE 00433A9B loads the default packed palette.
+
+func loadRenderPalette_4347F0(packedRGB unsafe.Pointer, entryCount int) {
+	if entryCount <= 256 {
+		legacy.ExpandRenderPaletteRGB_435120(memmap.PtrOff(0x973F18, legacy.RenderPaletteOffset_974E40), packedRGB)
+		legacy.RebuildSortedRenderPalette_435040()
 	}
 	nox_xxx_makeFillerColor_48BDE0()
 }
 
-func sub_4338D0() int {
-	d := noxClient.r.Data()
-	d.Reset()
+func resetRenderStateAndPalette_4338D0() int {
+	renderState := noxClient.r.Data()
+	renderState.Reset()
 	*memmap.PtrUint32(0x5D4594, 809596) = 0
 	if videoInitDone {
-		v2, freeV2 := alloc.Malloc(256 * 3)
-		defer freeV2()
-		legacy.Sub_435150(v2, memmap.PtrOff(0x973F18, 3880))
-		sub_4347F0(v2, 256)
+		packedRGB, freePackedRGB := alloc.Malloc(256 * 3)
+		defer freePackedRGB()
+		legacy.PackRenderPaletteRGB_435150(packedRGB, memmap.PtrOff(0x973F18, legacy.RenderPaletteOffset_974E40))
+		loadRenderPalette_4347F0(packedRGB, 256)
 	} else {
-		sub_4347F0(memmap.PtrOff(0x581450, 8404), 256)
+		loadRenderPalette_4347F0(memmap.PtrOff(0x581450, defaultRenderPaletteOffset_583524), 256)
 	}
-	d.SetMaterialRGB(0, 0, 0, 255)
-	d.SetMaterialRGB(1, 0, 255, 0)
-	d.SetMaterialRGB(2, 0, 255, 255)
-	d.SetMaterialRGB(3, 255, 0, 0)
-	d.SetMaterialRGB(4, 255, 0, 255)
-	d.SetMaterialRGB(5, 255, 255, 0)
-	d.SetMaterialRGB(6, 255, 255, 255)
-	d.SetMaterialRGB(7, 0, 0, 0)
-	d.SetMaterialRGB(8, 0, 0, 128)
-	d.SetMaterialRGB(9, 0, 128, 0)
-	d.SetMaterialRGB(10, 0, 128, 128)
-	d.SetMaterialRGB(11, 128, 0, 0)
-	d.SetMaterialRGB(12, 128, 0, 128)
-	d.SetMaterialRGB(13, 128, 128, 0)
-	d.SetMaterialRGB(14, 128, 128, 128)
-	d.SetMaterialRGB(15, 0, 0, 0)
+	renderState.SetMaterialRGB(0, 0, 0, 255)
+	renderState.SetMaterialRGB(1, 0, 255, 0)
+	renderState.SetMaterialRGB(2, 0, 255, 255)
+	renderState.SetMaterialRGB(3, 255, 0, 0)
+	renderState.SetMaterialRGB(4, 255, 0, 255)
+	renderState.SetMaterialRGB(5, 255, 255, 0)
+	renderState.SetMaterialRGB(6, 255, 255, 255)
+	renderState.SetMaterialRGB(7, 0, 0, 0)
+	renderState.SetMaterialRGB(8, 0, 0, 128)
+	renderState.SetMaterialRGB(9, 0, 128, 0)
+	renderState.SetMaterialRGB(10, 0, 128, 128)
+	renderState.SetMaterialRGB(11, 128, 0, 0)
+	renderState.SetMaterialRGB(12, 128, 0, 128)
+	renderState.SetMaterialRGB(13, 128, 128, 0)
+	renderState.SetMaterialRGB(14, 128, 128, 128)
+	renderState.SetMaterialRGB(15, 0, 0, 0)
 	*memmap.PtrUint32(0x973F18, 5232) = 0
 	return 1
 }
 
-func sub433E40(cl noxcolor.Color) int {
+func setPackedColorMultiplierAndIntensity_433E40(cl noxcolor.Color) int {
 	c := noxrender.SplitColor(noxcolor.ToRGBA5551Color(cl))
 	return int(noxClient.r.SetColorMultAndIntensityRGB(byte(c.R), byte(c.G), byte(c.B)))
 }
@@ -315,8 +317,8 @@ type NoxRender struct {
 		B [256]uint16
 	}
 
-	circleSeg circleSegments
-	partfx    partFXes
+	sectorEdges circleSectorEdges
+	partfx      partFXes
 }
 
 func NewNoxRender(cr *noxrender.NoxRender) *NoxRender {
@@ -630,7 +632,7 @@ var (
 	drawWhiteSpark              int
 )
 
-func (c *Client) drawCreatureBackEffects(vp *noxrender.Viewport, dr *client.Drawable) {
+func (c *Client) drawCreatureBackEffects_4746C0(vp *noxrender.Viewport, dr *client.Drawable) {
 	if dr.HasEnchant(server.ENCHANT_INVISIBLE) && !c.shouldDrawInvisibleCreatureEffects(dr) {
 		return
 	}
@@ -644,28 +646,28 @@ func (c *Client) drawCreatureBackEffects(vp *noxrender.Viewport, dr *client.Draw
 			drawLightBlueBubbleParticle = c.Things.IndByID("LightBlueBubbleParticle")
 		}
 		pos := dr.Pos()
-		v2 := 0
+		pairsRemaining := 0
 		if dr.Pos() != dr.PreviousPosition() {
-			v2 = 2
+			pairsRemaining = 2
 		}
-		for ; v2 > 0; v2-- {
-			v22 := c.srv.Rand.Other.Int(3, 5)
-			v18 := c.srv.Rand.Other.Int(3, 6)
-			v14 := c.srv.Rand.Other.Int(2, 4)
-			pos2 := image.Point{
+		for ; pairsRemaining > 0; pairsRemaining-- {
+			whiteLifetime := c.srv.Rand.Other.Int(3, 5)
+			whiteInterval := c.srv.Rand.Other.Int(3, 6)
+			whiteRadius := c.srv.Rand.Other.Int(2, 4)
+			whiteOffset := image.Point{
 				X: c.srv.Rand.Other.Int(-10, 10),
 				Y: c.srv.Rand.Other.Int(-10, 10) + dr.Z(),
 			}
-			legacy.Sub_499F60(drawWhiteBubbleParticle, pos.Add(pos2), 1, v14, v18, 0, 0, 0, v22)
+			legacy.SpawnBubbleParticle_499F60(drawWhiteBubbleParticle, pos.Add(whiteOffset), 1, whiteRadius, whiteInterval, 0, 0, 0, whiteLifetime)
 
-			v23 := c.srv.Rand.Other.Int(3, 5)
-			v19 := c.srv.Rand.Other.Int(3, 6)
-			v15 := c.srv.Rand.Other.Int(2, 4)
-			pos3 := image.Point{
+			blueLifetime := c.srv.Rand.Other.Int(3, 5)
+			blueInterval := c.srv.Rand.Other.Int(3, 6)
+			blueRadius := c.srv.Rand.Other.Int(2, 4)
+			blueOffset := image.Point{
 				X: c.srv.Rand.Other.Int(-10, 10),
 				Y: c.srv.Rand.Other.Int(-10, 10) + dr.Z(),
 			}
-			legacy.Sub_499F60(drawLightBlueBubbleParticle, pos.Add(pos3), 1, v15, v19, 0, 0, 0, v23)
+			legacy.SpawnBubbleParticle_499F60(drawLightBlueBubbleParticle, pos.Add(blueOffset), 1, blueRadius, blueInterval, 0, 0, 0, blueLifetime)
 		}
 	}
 	if dr.HasEnchant(server.ENCHANT_RUN) && !nox_xxx_checkGameFlagPause_413A50() {
@@ -674,28 +676,28 @@ func (c *Client) drawCreatureBackEffects(vp *noxrender.Viewport, dr *client.Draw
 			drawOrangeBubbleParticle = c.Things.IndByID("OrangeBubbleParticle")
 		}
 		pos := dr.Pos()
-		v5 := 1
+		pairsRemaining := 1
 		if dr.Pos() != dr.PreviousPosition() {
-			v5 = 2
+			pairsRemaining = 2
 		}
-		for ; v5 > 0; v5-- {
-			v24 := c.srv.Rand.Other.Int(3, 5)
-			v20 := c.srv.Rand.Other.Int(3, 6)
-			v16 := c.srv.Rand.Other.Int(2, 4)
-			pos2 := image.Point{
+		for ; pairsRemaining > 0; pairsRemaining-- {
+			redLifetime := c.srv.Rand.Other.Int(3, 5)
+			redInterval := c.srv.Rand.Other.Int(3, 6)
+			redRadius := c.srv.Rand.Other.Int(2, 4)
+			redOffset := image.Point{
 				X: c.srv.Rand.Other.Int(-10, 10),
 				Y: c.srv.Rand.Other.Int(-10, 10) + dr.Z(),
 			}
-			legacy.Sub_499F60(drawRedBubbleParticle, pos.Add(pos2), 1, v16, v20, 0, 0, 0, v24)
+			legacy.SpawnBubbleParticle_499F60(drawRedBubbleParticle, pos.Add(redOffset), 1, redRadius, redInterval, 0, 0, 0, redLifetime)
 
-			v25 := c.srv.Rand.Other.Int(3, 5)
-			v21 := c.srv.Rand.Other.Int(3, 6)
-			v17 := c.srv.Rand.Other.Int(2, 4)
-			pos3 := image.Point{
+			orangeLifetime := c.srv.Rand.Other.Int(3, 5)
+			orangeInterval := c.srv.Rand.Other.Int(3, 6)
+			orangeRadius := c.srv.Rand.Other.Int(2, 4)
+			orangeOffset := image.Point{
 				X: c.srv.Rand.Other.Int(-10, 10),
 				Y: c.srv.Rand.Other.Int(-10, 10) + dr.Z(),
 			}
-			legacy.Sub_499F60(drawOrangeBubbleParticle, pos.Add(pos3), 1, v17, v21, 0, 0, 0, v25)
+			legacy.SpawnBubbleParticle_499F60(drawOrangeBubbleParticle, pos.Add(orangeOffset), 1, orangeRadius, orangeInterval, 0, 0, 0, orangeLifetime)
 		}
 	}
 	// Protection effects
@@ -716,7 +718,16 @@ func (c *Client) drawCreatureBackEffects(vp *noxrender.Viewport, dr *client.Draw
 	}
 }
 
-func (c *Client) drawCreatureFrontEffects(vp *noxrender.Viewport, dr *client.Drawable) {
+const (
+	statusPoseXOffset_5AB7B8             = 149432  // GAME.EXE 00474F66 reads the status animation's directional X offset.
+	statusPoseYOffset_5AB7BC             = 149436  // GAME.EXE 00474F6C reads the directional Y offset.
+	shieldPoseXOffset_5AB800             = 149504  // GAME.EXE 00475430 reads the shield animation's directional X offset.
+	shieldPoseYOffset_5AB804             = 149508  // GAME.EXE 0047543C reads the directional Y offset.
+	creatureStatusAnimationOffset_6E009C = 1096456 // GAME.EXE 00474FAB loads the overhead status animation.
+	creatureShieldAnimationOffset_6E00A0 = 1096460 // GAME.EXE 0047545F loads the shield animation.
+)
+
+func (c *Client) drawCreatureFrontEffects_474E60(vp *noxrender.Viewport, dr *client.Drawable) {
 	if dr.HasEnchant(server.ENCHANT_INVISIBLE) && !c.shouldDrawInvisibleCreatureEffects(dr) {
 		return
 	}
@@ -729,37 +740,37 @@ func (c *Client) drawCreatureFrontEffects(vp *noxrender.Viewport, dr *client.Dra
 	}
 	if dr.HasEnchant(server.ENCHANT_CONFUSED) || dr.HasEnchant(server.ENCHANT_HELD) || dr.HasEnchant(server.ENCHANT_ANTI_MAGIC) || dr.HasEnchant(server.ENCHANT_CHARMING) {
 		pos := vp.ToScreenPos(dr.Pos())
-		v5 := 5 - int(int16(dr.ZVal2)) - dr.Z() - int(dr.GetZSizeMax())
-		pos.Y += v5
+		statusYOffset := 5 - int(int16(dr.ZVal2)) - dr.Z() - int(dr.GetZSizeMax())
+		pos.Y += statusYOffset
 		if dr.ObjClass&0x4 != 0 && dr.AnimationState == 6 {
-			v8 := 8 * uintptr(dr.AnimationDirection)
-			pos.X += int(memmap.Int32(0x587000, 149432+v8))
-			pos.Y += int(memmap.Int32(0x587000, 149436+v8))
+			directionOffset := 8 * uintptr(dr.AnimationDirection)
+			pos.X += int(memmap.Int32(0x587000, statusPoseXOffset_5AB7B8+directionOffset))
+			pos.Y += int(memmap.Int32(0x587000, statusPoseYOffset_5AB7BC+directionOffset))
 		}
 		if dr.HasEnchant(server.ENCHANT_ANTI_MAGIC) {
 			c.r.Data().SetColorization_434600(1)
-			sub433E40(nox_color_blue_2650684)
+			setPackedColorMultiplierAndIntensity_433E40(nox_color_blue_2650684)
 		}
-		c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, 1096456)), pos.Add(image.Point{X: -64, Y: -64}))
+		c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, creatureStatusAnimationOffset_6E009C)), pos.Add(image.Point{X: -64, Y: -64}))
 		c.r.Data().SetColorization_434600(0)
 	}
 	if dr.HasEnchant(server.ENCHANT_SLOWED) && !nox_xxx_checkGameFlagPause_413A50() {
-		v11 := int(dr.Shape.Circle.R)
-		v44 := int(dr.GetZSizeMax() * 0.5)
+		scatterRadius := int(dr.Shape.Circle.R)
+		maxSpawnHeight := int(dr.GetZSizeMax() * 0.5)
 		if drawYellowBubbleParticle == 0 {
 			drawYellowBubbleParticle = c.Things.IndByID("YellowBubbleParticle")
 		}
 		pos := dr.Pos()
-		for v12 := 0; v12 < 2; v12++ {
-			v40 := c.srv.Rand.Other.Int(3, 5)
-			v36 := c.srv.Rand.Other.Int(3, 6)
-			v34 := c.srv.Rand.Other.Int(1, 2)
-			v32 := c.srv.Rand.Other.Int(0, v44)
-			pos2 := image.Point{
-				X: c.srv.Rand.Other.Int(-v11, v11),
-				Y: c.srv.Rand.Other.Int(-v11, v11),
+		for bubbleIndex := 0; bubbleIndex < 2; bubbleIndex++ {
+			lifetime := c.srv.Rand.Other.Int(3, 5)
+			interval := c.srv.Rand.Other.Int(3, 6)
+			radius := c.srv.Rand.Other.Int(1, 2)
+			spawnHeight := c.srv.Rand.Other.Int(0, maxSpawnHeight)
+			effectOffset := image.Point{
+				X: c.srv.Rand.Other.Int(-scatterRadius, scatterRadius),
+				Y: c.srv.Rand.Other.Int(-scatterRadius, scatterRadius),
 			}
-			legacy.Sub_499F60(drawYellowBubbleParticle, pos.Add(pos2), v32, v34, v36, -5, 0, 0, v40)
+			legacy.SpawnBubbleParticle_499F60(drawYellowBubbleParticle, pos.Add(effectOffset), spawnHeight, radius, interval, -5, 0, 0, lifetime)
 		}
 	}
 	if dr.HasEnchant(server.ENCHANT_INFRAVISION) && !nox_xxx_checkGameFlagPause_413A50() {
@@ -767,32 +778,32 @@ func (c *Client) drawCreatureFrontEffects(vp *noxrender.Viewport, dr *client.Dra
 			drawGreenBubbleParticle = c.Things.IndByID("GreenBubbleParticle")
 		}
 		pos := dr.Pos()
-		v41 := c.srv.Rand.Other.Int(2, 3)
-		v37 := c.srv.Rand.Other.Int(3, 6)
-		v35 := c.srv.Rand.Other.Int(2, 4)
-		v29 := int(dr.GetZSizeMax()) + 12
-		v14 := int(dr.GetZSizeMax())
-		v33 := c.srv.Rand.Other.Int(v14+8, v29)
-		pos2 := image.Point{
+		lifetime := c.srv.Rand.Other.Int(2, 3)
+		interval := c.srv.Rand.Other.Int(3, 6)
+		radius := c.srv.Rand.Other.Int(2, 4)
+		maxHeight := int(dr.GetZSizeMax()) + 12
+		creatureHeight := int(dr.GetZSizeMax())
+		spawnHeight := c.srv.Rand.Other.Int(creatureHeight+8, maxHeight)
+		effectOffset := image.Point{
 			X: c.srv.Rand.Other.Int(-6, 6),
 			Y: c.srv.Rand.Other.Int(-10, 10),
 		}
-		legacy.Sub_499F60(drawGreenBubbleParticle, pos.Add(pos2), v33, v35, v37, 1, 0, 0, v41)
+		legacy.SpawnBubbleParticle_499F60(drawGreenBubbleParticle, pos.Add(effectOffset), spawnHeight, radius, interval, 1, 0, 0, lifetime)
 	}
 	if dr.HasEnchant(server.ENCHANT_VAMPIRISM) && !nox_xxx_checkGameFlagPause_413A50() {
 		pos := vp.ToScreenPos(dr.Pos())
 
-		for v16 := 0; v16 < 10; v16++ {
-			v17 := c.srv.Rand.Other.Int(1, 2)
-			r := int(dr.Shape.Circle.R)
-			v20 := int(dr.GetZSizeMax())
-			pos2 := pos.Add(image.Point{
-				X: c.srv.Rand.Other.Int(-r, r),
-				Y: c.srv.Rand.Other.Int(-10-v20, 0) + dr.Z(),
+		for sparkIndex := 0; sparkIndex < 10; sparkIndex++ {
+			pointSize := c.srv.Rand.Other.Int(1, 2)
+			scatterRadius := int(dr.Shape.Circle.R)
+			creatureHeight := int(dr.GetZSizeMax())
+			sparkPosition := pos.Add(image.Point{
+				X: c.srv.Rand.Other.Int(-scatterRadius, scatterRadius),
+				Y: c.srv.Rand.Other.Int(-10-creatureHeight, 0) + dr.Z(),
 			})
-			v22 := c.srv.Rand.Other.Int(3, 4)
-			c.r.DrawGlow_4B6720(pos2, drawColorPurple, v17+v22, v17+2)
-			c.r.DrawPoint(pos2, v17, drawColorDarkPurple)
+			glowSpread := c.srv.Rand.Other.Int(3, 4)
+			c.r.DrawGlow_4B6720(sparkPosition, drawColorPurple, pointSize+glowSpread, pointSize+2)
+			c.r.DrawPoint(sparkPosition, pointSize, drawColorDarkPurple)
 		}
 	}
 	if dr.HasEnchant(server.ENCHANT_PROTECT_FROM_FIRE) {
@@ -806,17 +817,17 @@ func (c *Client) drawCreatureFrontEffects(vp *noxrender.Viewport, dr *client.Dra
 	}
 	if dr.HasEnchant(server.ENCHANT_SHIELD) {
 		pos := vp.ToScreenPos(dr.Pos())
-		v24 := -90 - dr.Z()
+		shieldYOffset := -90 - dr.Z()
 		pos.X -= 64
-		pos.Y += v24
+		pos.Y += shieldYOffset
 		if dr.AnimationState == 6 {
-			v26 := 8 * uintptr(dr.AnimationDirection)
-			pos.X += int(memmap.Int32(0x587000, 149504+v26))
-			pos.Y += int(memmap.Int32(0x587000, 149508+v26))
+			directionOffset := 8 * uintptr(dr.AnimationDirection)
+			pos.X += int(memmap.Int32(0x587000, shieldPoseXOffset_5AB800+directionOffset))
+			pos.Y += int(memmap.Int32(0x587000, shieldPoseYOffset_5AB804+directionOffset))
 		}
 		c.r.Data().SetAlphaEnabled(true)
 		c.r.Data().SetAlpha(0x80)
-		c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, 1096460)), pos)
+		c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, creatureShieldAnimationOffset_6E00A0)), pos)
 		c.r.Data().SetAlphaEnabled(false)
 	}
 	if dr.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) {
@@ -828,230 +839,231 @@ func (c *Client) drawCreatureFrontEffects(vp *noxrender.Viewport, dr *client.Dra
 	}
 }
 
-type circleSeg struct {
-	val int
-	ptr *circleSeg
+type circleEdgeIntersection struct {
+	x    int                     // PE32 +0x00. GAME.EXE 004AED20 stores a 16-bit X coordinate.
+	next *circleEdgeIntersection // PE32 +0x04. GAME.EXE 004AED29 links the next intersection.
 }
 
-type circleSegments struct {
-	byY  []*circleSeg
-	ymin int
-	ymax int
-	arr  []circleSeg
-	cur  []circleSeg
+type circleSectorEdges struct {
+	rowHeads            []*circleEdgeIntersection // GAME.EXE 004AED01 reads the row list pointer from 00973BFC.
+	firstRow            int                       // GAME.EXE 004AECC0 updates the first row at 00973C00.
+	lastRow             int                       // GAME.EXE 004AECCE updates the last row at 00973C04.
+	intersections       []circleEdgeIntersection  // GAME.EXE 004AEBD0 reads the node pool pointer from 00973C08.
+	unusedIntersections []circleEdgeIntersection  // GAME.EXE 004AED39 advances the next node pointer at 00973C0C.
 }
 
-func (c *circleSegments) Init(r *NoxRender) {
+func (c *circleSectorEdges) Init(r *NoxRender) {
 	height := r.PixBufferRect().Dy()
-	c.byY = make([]*circleSeg, height)
-	c.arr = make([]circleSeg, height*8)
+	c.rowHeads = make([]*circleEdgeIntersection, height)
+	c.intersections = make([]circleEdgeIntersection, height*8)
 }
 
-func (c *circleSegments) Free() {
-	if c.byY != nil {
-		c.byY = nil
+func (c *circleSectorEdges) Free() {
+	if c.rowHeads != nil {
+		c.rowHeads = nil
 	}
-	if c.arr != nil {
-		c.arr = nil
-		c.cur = nil
-	}
-}
-
-func (c *circleSegments) Reset() {
-	c.cur = c.arr
-	c.ymax = 0
-	c.ymin = len(c.byY) - 1
-	for i := range c.byY {
-		c.byY[i] = nil
+	if c.intersections != nil {
+		c.intersections = nil
+		c.unusedIntersections = nil
 	}
 }
 
-func (r *NoxRender) circleSegClip(p1, p2 *image.Point) bool {
-	var ys, ye int
+func (c *circleSectorEdges) Reset() {
+	c.unusedIntersections = c.intersections
+	c.lastRow = 0
+	c.firstRow = len(c.rowHeads) - 1
+	for i := range c.rowHeads {
+		c.rowHeads[i] = nil
+	}
+}
+
+func (r *NoxRender) clipCircleEdgeRows_49FC20(start, end *image.Point) bool {
+	var topY, bottomY int
 	if p := r.Data(); p.Clip() {
-		rect2 := p.PrimitiveClipBounds()
-		ys = rect2.Min.Y
-		ye = rect2.Max.Y
+		clipBounds := p.PrimitiveClipBounds()
+		topY = clipBounds.Min.Y
+		bottomY = clipBounds.Max.Y
 	} else {
-		ys = 0
-		ye = r.PixBufferRect().Dy() - 1
+		topY = 0
+		bottomY = r.PixBufferRect().Dy() - 1
 	}
-	v16 := 0
-	v6 := p1.X
-	v7 := p2.X
-	v8 := p1.Y
-	v9 := p2.Y
-	if v8 >= ys {
-		if v8 > ye {
-			v16 = 4
+	startClip := 0
+	startX := start.X
+	endX := end.X
+	startY := start.Y
+	endY := end.Y
+	if startY >= topY {
+		if startY > bottomY {
+			startClip = 4
 		}
 	} else {
-		v16 = 8
+		startClip = 8
 	}
-	v17 := 0
-	if v9 >= ys {
-		if v9 > ye {
-			v17 = 4
+	endClip := 0
+	if endY >= topY {
+		if endY > bottomY {
+			endClip = 4
 		}
 	} else {
-		v17 = 8
+		endClip = 8
 	}
-	if v17&v16 != 0 {
+	if endClip&startClip != 0 {
 		return false
 	}
-	if v16 != 0 {
-		if v16&8 != 0 {
-			if v9 == v8 {
+	if startClip != 0 {
+		if startClip&8 != 0 {
+			if endY == startY {
 				return false
 			}
-			v11 := (ys - v8) * (v7 - v6) / (v9 - v8)
-			v8 = ys
-			v6 += v11
-		} else if v16&4 != 0 {
-			if v9 == v8 {
+			xAdjustment := (topY - startY) * (endX - startX) / (endY - startY)
+			startY = topY
+			startX += xAdjustment
+		} else if startClip&4 != 0 {
+			if endY == startY {
 				return false
 			}
-			v12 := (ye - v8) * (v7 - v6) / (v9 - v8)
-			v8 = ye
-			v6 += v12
+			xAdjustment := (bottomY - startY) * (endX - startX) / (endY - startY)
+			startY = bottomY
+			startX += xAdjustment
 		}
 	}
-	if v17 != 0 {
-		if v17&8 != 0 {
-			if v9 == v8 {
+	if endClip != 0 {
+		if endClip&8 != 0 {
+			if endY == startY {
 				return false
 			}
-			v13 := (v7 - v6) * (ys - v9) / (v9 - v8)
-			v9 = ys
-			v7 += v13
-		} else if v17&4 != 0 {
-			if v9 == v8 {
+			xAdjustment := (endX - startX) * (topY - endY) / (endY - startY)
+			endY = topY
+			endX += xAdjustment
+		} else if endClip&4 != 0 {
+			if endY == startY {
 				return false
 			}
-			v14 := (v7 - v6) * (ye - v9) / (v9 - v8)
-			v9 = ye
-			v7 += v14
+			xAdjustment := (endX - startX) * (bottomY - endY) / (endY - startY)
+			endY = bottomY
+			endX += xAdjustment
 		}
 	}
-	p1.X = v6
-	p1.Y = v8
-	p2.X = v7
-	p2.Y = v9
+	start.X = startX
+	start.Y = startY
+	end.X = endX
+	end.Y = endY
 	return true
 }
 
-func (r *NoxRender) circleSegAdd(p1, p2 image.Point, a2 bool) {
-	if !r.circleSegClip(&p1, &p2) {
+func (r *NoxRender) addCircleEdgeIntersections_4AEC20(start, end image.Point, includeEnd bool) {
+	if !r.clipCircleEdgeRows_49FC20(&start, &end) {
 		return
 	}
-	v3 := p2.X - p1.X
-	p1.X <<= 16
-	yi := p1.Y
-	v5 := v3 << 16
-	var v6, v7 int
-	if p1.Y > p2.Y {
-		v6 = -1
-		v7 = p1.Y - p2.Y
-		v5 /= p1.Y - p2.Y
-		if p2.Y < r.circleSeg.ymin {
-			r.circleSeg.ymin = p2.Y
+	deltaX := end.X - start.X
+	start.X <<= 16
+	row := start.Y
+	stepXFixed := deltaX << 16
+	var stepY, rowsRemaining int
+	if start.Y > end.Y {
+		stepY = -1
+		rowsRemaining = start.Y - end.Y
+		stepXFixed /= start.Y - end.Y
+		if end.Y < r.sectorEdges.firstRow {
+			r.sectorEdges.firstRow = end.Y
 		}
-		if p1.Y > r.circleSeg.ymax {
-			r.circleSeg.ymax = p1.Y
+		if start.Y > r.sectorEdges.lastRow {
+			r.sectorEdges.lastRow = start.Y
 		}
 	} else {
-		v6 = 1
-		v7 = p2.Y - p1.Y
-		if p2.Y != p1.Y {
-			v5 /= v7
+		stepY = 1
+		rowsRemaining = end.Y - start.Y
+		if end.Y != start.Y {
+			stepXFixed /= rowsRemaining
 		}
-		if p1.Y < r.circleSeg.ymin {
-			r.circleSeg.ymin = p1.Y
+		if start.Y < r.sectorEdges.firstRow {
+			r.sectorEdges.firstRow = start.Y
 		}
-		if p2.Y > r.circleSeg.ymax {
-			r.circleSeg.ymax = p2.Y
+		if end.Y > r.sectorEdges.lastRow {
+			r.sectorEdges.lastRow = end.Y
 		}
 	}
-	for ; v7 > 0; v7-- {
-		v8 := r.circleSeg.byY[yi]
-		p := &r.circleSeg.cur[0]
-		r.circleSeg.byY[yi] = p
-		p.val = p1.X >> 16
-		p.ptr = v8
-		r.circleSeg.cur = r.circleSeg.cur[1:]
-		yi = v6 + p1.Y
-		p1.X += v5
-		p1.Y += v6
+	for ; rowsRemaining > 0; rowsRemaining-- {
+		previousHead := r.sectorEdges.rowHeads[row]
+		intersection := &r.sectorEdges.unusedIntersections[0]
+		r.sectorEdges.rowHeads[row] = intersection
+		intersection.x = start.X >> 16
+		intersection.next = previousHead
+		r.sectorEdges.unusedIntersections = r.sectorEdges.unusedIntersections[1:]
+		row = stepY + start.Y
+		start.X += stepXFixed
+		start.Y += stepY
 	}
-	if a2 {
-		v9 := r.circleSeg.byY[yi]
-		p := &r.circleSeg.cur[0]
-		r.circleSeg.byY[yi] = p
-		p.val = int(uint16(p2.X))
-		p.ptr = v9
-		r.circleSeg.cur = r.circleSeg.cur[1:]
+	if includeEnd {
+		previousHead := r.sectorEdges.rowHeads[row]
+		intersection := &r.sectorEdges.unusedIntersections[0]
+		r.sectorEdges.rowHeads[row] = intersection
+		intersection.x = int(uint16(end.X))
+		intersection.next = previousHead
+		r.sectorEdges.unusedIntersections = r.sectorEdges.unusedIntersections[1:]
 	}
 }
 
-func (r *NoxRender) DrawCircleSegment(cx, cy, rad, ang int, cl color.Color) {
-	r.Data().SetColor2(cl)
-	if ang < 0 {
-		ang = 0
+// DrawCircleSegment rasterizes the weapon meter sector from GAME.EXE 004AE6F0.
+func (r *NoxRender) DrawCircleSegment(centerX, centerY, radius, angle int, fill color.Color) {
+	r.Data().SetColor2(fill)
+	if angle < 0 {
+		angle = 0
 	}
-	if ang >= 256 {
+	if angle >= 256 {
 		return
 	}
-	dx := rad * int(memmap.Int32(0x5D4594, 1310096+4*uintptr(256-ang))) >> 16
-	dy := rad * int(memmap.Int32(0x5D4594, 1309840+4*uintptr(256-ang))) >> 16
-	r.circleSeg.Reset()
-	r.circleSegAdd(image.Pt(cx, cy-rad), image.Pt(cx, cy), false)
-	r.circleSegAdd(image.Pt(cx, cy), image.Pt(cx+dx, cy+dy), true)
-	drawPart := func(x1, y1, x2, ly, yi, dn int) {
-		if y1 < r.circleSeg.ymin || y1 > r.circleSeg.ymax+dn {
-			if dx <= 0 {
-				r.DrawLineHorizontal(x1, y1, x2, cl)
+	endOffsetX := radius * int(memmap.Int32(0x5D4594, legacy.VideoAngleXTableOffset_714324+4*uintptr(256-angle))) >> 16
+	endOffsetY := radius * int(memmap.Int32(0x5D4594, legacy.VideoAngleYTableOffset_714224+4*uintptr(256-angle))) >> 16
+	r.sectorEdges.Reset()
+	r.addCircleEdgeIntersections_4AEC20(image.Pt(centerX, centerY-radius), image.Pt(centerX, centerY), false)
+	r.addCircleEdgeIntersections_4AEC20(image.Pt(centerX, centerY), image.Pt(centerX+endOffsetX, centerY+endOffsetY), true)
+	drawRow := func(left, row, right, spanY, intersectionY, lastRowAdjustment int) {
+		if row < r.sectorEdges.firstRow || row > r.sectorEdges.lastRow+lastRowAdjustment {
+			if endOffsetX <= 0 {
+				r.DrawLineHorizontal(left, row, right, fill)
 			}
 		} else {
-			p := r.circleSeg.byY[yi]
-			if p2 := p.ptr; p2 != nil {
-				if p.val > p2.val {
-					p.val, p2.val = p2.val, p.val
+			firstIntersection := r.sectorEdges.rowHeads[intersectionY]
+			if secondIntersection := firstIntersection.next; secondIntersection != nil {
+				if firstIntersection.x > secondIntersection.x {
+					firstIntersection.x, secondIntersection.x = secondIntersection.x, firstIntersection.x
 				}
-				if dx > 0 {
-					r.DrawLineHorizontal(p.val, ly, p2.val, cl)
+				if endOffsetX > 0 {
+					r.DrawLineHorizontal(firstIntersection.x, spanY, secondIntersection.x, fill)
 				} else {
-					r.DrawLineHorizontal(x1, ly, p.val, cl)
-					r.DrawLineHorizontal(p2.val, ly, x2, cl)
+					r.DrawLineHorizontal(left, spanY, firstIntersection.x, fill)
+					r.DrawLineHorizontal(secondIntersection.x, spanY, right, fill)
 				}
 			} else {
-				r.DrawLineHorizontal(p.val, y1, x2, cl)
+				r.DrawLineHorizontal(firstIntersection.x, row, right, fill)
 			}
 		}
 	}
-	dval := 5 - 2*rad
-	flag1 := false
-	j := 0
-	val := 1 - rad
-	for i := 0; i <= rad-j; i++ {
-		if flag1 {
-			drawPart(cx-i, cy-rad+j, cx+i, cy-rad+j, cy-rad+j, 0)
+	diagonalStep := 5 - 2*radius
+	drawOuterRows := false
+	radiusInset := 0
+	decision := 1 - radius
+	for rowOffset := 0; rowOffset <= radius-radiusInset; rowOffset++ {
+		if drawOuterRows {
+			drawRow(centerX-rowOffset, centerY-radius+radiusInset, centerX+rowOffset, centerY-radius+radiusInset, centerY-radius+radiusInset, 0)
 		}
-		if i != 0 {
-			drawPart(cx-rad+j, cy-i, cx+rad-j, cy-i, cy-i, -1)
+		if rowOffset != 0 {
+			drawRow(centerX-radius+radiusInset, centerY-rowOffset, centerX+radius-radiusInset, centerY-rowOffset, centerY-rowOffset, -1)
 		}
-		drawPart(cx-rad+j, cy+i, cx+rad-j, cy+i, cy+i, -1)
-		if flag1 {
-			drawPart(cx-i, cy+rad-j, cx+i, cy+rad-j, cy+rad-j, 0)
+		drawRow(centerX-radius+radiusInset, centerY+rowOffset, centerX+radius-radiusInset, centerY+rowOffset, centerY+rowOffset, -1)
+		if drawOuterRows {
+			drawRow(centerX-rowOffset, centerY+radius-radiusInset, centerX+rowOffset, centerY+radius-radiusInset, centerY+radius-radiusInset, 0)
 		}
-		if int(val) >= 0 {
-			flag1 = true
-			j++
-			val += dval
-			dval += 4
+		if int(decision) >= 0 {
+			drawOuterRows = true
+			radiusInset++
+			decision += diagonalStep
+			diagonalStep += 4
 		} else {
-			flag1 = false
-			val += 3 + 2*i
-			dval += 2
+			drawOuterRows = false
+			decision += 3 + 2*rowOffset
+			diagonalStep += 2
 		}
 	}
 }

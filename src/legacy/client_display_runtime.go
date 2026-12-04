@@ -180,23 +180,29 @@ func SetFloorBufferByteStride_973CA8(v int) {
 	clientDisplayStorageNative.floorBufferByteStride_973CA8 = uint32(v)
 }
 
-func Sub_435040() {
-	source := memmap.PtrT[[256][4]byte](0x973F18, 3880)
+const (
+	RenderPaletteOffset_974E40        = 3880   // GAME.EXE 00434804 loads the expanded RGB entries.
+	sortedRenderPaletteOffset_69A018  = 809604 // GAME.EXE 00435094 stores the sorted RGB entries.
+	sortedRenderPaletteIndices_699B04 = 808304 // GAME.EXE 004350B1 stores each original index.
+)
+
+func RebuildSortedRenderPalette_435040() {
+	source := memmap.PtrT[[256][4]byte](0x973F18, RenderPaletteOffset_974E40)
 	var sorted [256][4]byte
 	for i, color := range source {
 		sorted[i] = [4]byte{byte(i), color[0], color[1], color[2]}
 	}
 	sortPaletteColors(sorted[:])
-	palette := memmap.PtrT[[256][4]byte](0x5D4594, 809604)
-	order := memmap.PtrT[[256]byte](0x5D4594, 808304)
+	palette := memmap.PtrT[[256][4]byte](0x5D4594, sortedRenderPaletteOffset_69A018)
+	order := memmap.PtrT[[256]byte](0x5D4594, sortedRenderPaletteIndices_699B04)
 	for i, color := range sorted {
 		palette[i] = [4]byte{color[1], color[2], color[3], 0}
 		order[i] = color[0]
 	}
 }
 
-func Sub_435120(dst, src unsafe.Pointer) {
-	out, in := (*[256][4]byte)(dst), (*[256][3]byte)(src)
+func ExpandRenderPaletteRGB_435120(expandedRGB, packedRGB unsafe.Pointer) {
+	out, in := (*[256][4]byte)(expandedRGB), (*[256][3]byte)(packedRGB)
 	for i := range out {
 		out[i][0] = in[i][0]
 		out[i][1] = in[i][1]
@@ -204,8 +210,8 @@ func Sub_435120(dst, src unsafe.Pointer) {
 	}
 }
 
-func Sub_435150(dst, src unsafe.Pointer) {
-	out, in := (*[256][3]byte)(dst), (*[256][4]byte)(src)
+func PackRenderPaletteRGB_435150(packedRGB, expandedRGB unsafe.Pointer) {
+	out, in := (*[256][3]byte)(packedRGB), (*[256][4]byte)(expandedRGB)
 	for i := range out {
 		out[i][0] = in[i][0]
 		out[i][1] = in[i][1]

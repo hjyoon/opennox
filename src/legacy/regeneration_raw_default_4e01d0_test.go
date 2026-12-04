@@ -89,8 +89,8 @@ func regenerationRawDefaultWorld4E01D0(t *testing.T) (*server.Server, map[string
 		}
 		types[name] = uint16(index)
 	}
-	s.Nox_xxx_equipArmor_415AB0()
-	if s.Armor.Sub_415DF0("WizardRobe") != 0x4000 || s.Armor.ArmorTypeIndexForEquipBit_415CD0(0x4000) != int(types["WizardRobe"]) {
+	s.InitializeArmorTypeTable_415AB0()
+	if s.Armor.ArmorEquipBitForThingID_415DF0("WizardRobe") != 0x4000 || s.Armor.ArmorTypeIndexForEquipBit_415CD0(0x4000) != int(types["WizardRobe"]) {
 		t.Fatal("actual WizardRobe production armor mapping")
 	}
 	return s, types

@@ -291,7 +291,7 @@ func TestRewardArmorServerUsesLogicRNGAndObjectFactory4F0E80(t *testing.T) {
 	}
 	srv.Types.byID = map[string]*ObjectType{"armor": armorType}
 	srv.Types.byInd = []*ObjectType{nil, armorType}
-	srv.Armor.table[0] = armorRecord{TypeInd: 1, Bit: 0x40}
+	srv.Armor.table[0] = armorRecord{TypeInd: 1, EquipBit: 0x40}
 	srv.rewardDefinitions.Objects = [58]rewardObjectDefinition4F0640{
 		{Weight: 1, Name: "Armor", TypeInd: 1, Kind: 2, Slots: 1},
 		{},

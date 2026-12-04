@@ -253,7 +253,7 @@ func nox_game_switchStates_43C0A0() int32 { return showCurrentMenuState_43C0A0()
 
 //export sub_4537F0
 func sub_4537F0() {
-	GetServer().S().Sub4537F0()
+	GetServer().S().EnableAllEquipmentTypes_4537F0()
 }
 
 //export sub_41CC00

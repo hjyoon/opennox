@@ -16,7 +16,7 @@ func (s *Server) QuestLoseArmor54CD30(unit *Object, delayedDelete func(*Object))
 		class:     func(item *Object) uint32 { return uint32(item.ObjClass) },
 		typeIndex: func(item *Object) uint16 { return item.TypeInd },
 		armorFlags: func(typ uint16) uint32 {
-			return s.Armor.Sub_415D10(int(typ))
+			return s.Armor.ArmorEquipBitForTypeIndex_415D10(int(typ))
 		},
 		randomInt: func(minimum, maximum int32) int32 {
 			return int32(s.Rand.Logic.IntClamp(int(minimum), int(maximum)))

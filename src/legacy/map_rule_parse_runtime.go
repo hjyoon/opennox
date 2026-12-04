@@ -190,11 +190,11 @@ func applyMapRuleSpell(settings *server.Settings2, token []uint16, off bool) boo
 }
 
 func applyMapRuleWeapon(settings *server.Settings2, token []uint16, off bool) bool {
-	thing := GetServer().S().Sub415A30(mapRuleNarrow(token))
+	thing := GetServer().S().WeaponTypeByThingID_415A30(mapRuleNarrow(token))
 	if thing == nil {
 		return false
 	}
-	mask := int32(GetServer().S().Weapons.Nox_xxx_ammoCheck_415880(int(int32(thing.Ind()))))
+	mask := int32(GetServer().S().Weapons.WeaponEquipBitForTypeIndex_415880(int(int32(thing.Ind()))))
 	if mask == 0 {
 		return false
 	}
@@ -216,11 +216,11 @@ func applyMapRuleWeapon(settings *server.Settings2, token []uint16, off bool) bo
 }
 
 func applyMapRuleArmor(settings *server.Settings2, token []uint16, off bool) bool {
-	thing := GetServer().S().Sub415EC0(mapRuleNarrow(token))
+	thing := GetServer().S().ArmorTypeByThingID_415EC0(mapRuleNarrow(token))
 	if thing == nil {
 		return false
 	}
-	mask := uint32(GetServer().S().Armor.Sub_415D10(int(int32(thing.Ind()))))
+	mask := uint32(GetServer().S().Armor.ArmorEquipBitForTypeIndex_415D10(int(int32(thing.Ind()))))
 	if mask == 0 {
 		return false
 	}

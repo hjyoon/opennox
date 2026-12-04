@@ -43,9 +43,9 @@ func noxCmdSetArmor(ctx context.Context, c *console.Console, tokens []string) bo
 		c.Printf(console.ColorRed, str, id)
 		return true
 	}
-	t := sub_415EF0(id)
+	t := armorTypeByTitle_415EF0(id)
 	if t == nil {
-		t = s.Sub415EC0(id)
+		t = s.ArmorTypeByThingID_415EC0(id)
 	}
 	if t == nil {
 		str := c.Strings().GetStringInFile("invalidarmor", "parsecmd.c")
@@ -129,9 +129,9 @@ func noxCmdSetWeapon(ctx context.Context, c *console.Console, tokens []string) b
 		}
 		return false
 	}
-	t := sub_415A60(id)
+	t := weaponTypeByTitle_415A60(id)
 	if t == nil {
-		t = s.Sub415A30(id)
+		t = s.WeaponTypeByThingID_415A30(id)
 	}
 	if t == nil {
 		str := c.Strings().GetStringInFile("invalidweapon", "parsecmd.c")
@@ -149,7 +149,7 @@ func noxCmdSetWeapon(ctx context.Context, c *console.Console, tokens []string) b
 		c.Printf(console.ColorRed, str, id)
 		return true
 	case "off":
-		if !s.Types.ByInd(t.Ind()).Allowed() || s.Weapons.Nox_xxx_ammoCheck_415880(t.Ind()) == 1 {
+		if !s.Types.ByInd(t.Ind()).Allowed() || s.Weapons.WeaponEquipBitForTypeIndex_415880(t.Ind()) == 1 {
 			return true
 		}
 		t.SetAllowed(false)
@@ -162,8 +162,8 @@ func noxCmdSetWeapon(ctx context.Context, c *console.Console, tokens []string) b
 	return false
 }
 
-func sub_415A60(id string) *server.ObjectType {
-	bit := legacy.Sub_415960(id)
+func weaponTypeByTitle_415A60(id string) *server.ObjectType {
+	bit := legacy.WeaponEquipBitForTitle_415960(id)
 	if bit == 0 {
 		return nil
 	}
@@ -174,8 +174,8 @@ func sub_415A60(id string) *server.ObjectType {
 	return noxServer.Types.ByInd(ind)
 }
 
-func sub_415EF0(id string) *server.ObjectType {
-	bit := legacy.Sub_415DA0(id)
+func armorTypeByTitle_415EF0(id string) *server.ObjectType {
+	bit := legacy.ArmorEquipBitForTitle_415DA0(id)
 	if bit == 0 {
 		return nil
 	}

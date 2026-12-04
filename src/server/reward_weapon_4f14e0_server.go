@@ -117,7 +117,7 @@ func (s *Server) RewardWeapon4F14E0(_ *Object, stage uint32) *Object {
 			return s.Types.ByInd(int(typeInd)).Allowed()
 		},
 		weaponTypeMask: func(typeInd uint32) uint32 {
-			return s.Weapons.Nox_xxx_ammoCheck_415880(int(typeInd))
+			return s.Weapons.WeaponEquipBitForTypeIndex_415880(int(typeInd))
 		},
 		createObject: func(typeInd uint32) *Object {
 			return s.NewObjectByTypeInd(int(typeInd))

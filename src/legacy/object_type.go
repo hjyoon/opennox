@@ -137,21 +137,21 @@ func nox_xxx_getNameId_4E3AA0(cstr *C.char) int32 {
 }
 
 //export sub_415A30
-func sub_415A30(a1 *C.char) int32 {
-	t := GetServer().S().Sub415A30(GoString(a1))
-	if t == nil {
+func sub_415A30(thingID *C.char) int32 {
+	weaponType := GetServer().S().WeaponTypeByThingID_415A30(GoString(thingID))
+	if weaponType == nil {
 		return int32(-1)
 	}
-	return int32(t.Ind())
+	return int32(weaponType.Ind())
 }
 
 //export sub_415EC0
-func sub_415EC0(a1 *C.char) int32 {
-	t := GetServer().S().Sub415EC0(GoString(a1))
-	if t == nil {
+func sub_415EC0(thingID *C.char) int32 {
+	armorType := GetServer().S().ArmorTypeByThingID_415EC0(GoString(thingID))
+	if armorType == nil {
 		return int32(-1)
 	}
-	return int32(t.Ind())
+	return int32(armorType.Ind())
 }
 
 func Nox_call_objectType_new_go(a1 unsafe.Pointer, a2 *server.Object) {

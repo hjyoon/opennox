@@ -8,13 +8,14 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
+// armorRecord represents a 24-byte PE32 table entry at GAME.EXE 0058F820.
 type armorRecord struct {
-	Name             string    // 0, 0
-	NameStr          strman.ID // 1, 4
-	TypeInd          int       // 2, 8
-	Bit              uint32    // 3, 12
-	DestroyedName    string    // 4, 16
-	DestroyedTypeInd int       // 5, 20
+	ThingID          string    // PE32 +0x00. Thing identifier compared by 00415E0D.
+	DisplayNameKey   strman.ID // PE32 +0x04. Localized name key read by 00415BB5.
+	TypeInd          int       // PE32 +0x08. Resolved by 00415AE2 or 00415AF8.
+	EquipBit         uint32    // PE32 +0x0C. Equipment bit returned by 00415D3D.
+	DestroyedThingID string    // PE32 +0x10. Thing identifier of the broken item.
+	DestroyedTypeInd int       // PE32 +0x14. Resolved by 00415B03.
 }
 
 type serverArmor struct {
@@ -23,7 +24,7 @@ type serverArmor struct {
 	ready bool
 }
 
-func (s *Server) Sub4537F0_Armor() {
+func (s *Server) EnableAllArmorTypes_4537F0() {
 	for i := 0; i < PlayerArmorCnt; i++ {
 		if ind := s.Armor.ArmorTypeIndexForEquipBit_415CD0(1 << i); ind != 0 {
 			s.Types.ByInd(ind).SetAllowed(true)
@@ -31,19 +32,19 @@ func (s *Server) Sub4537F0_Armor() {
 	}
 }
 
-func (s *Server) Sub415EC0(id string) *ObjectType {
-	v1 := s.Armor.Sub_415DF0(id)
-	if v1 == 0 {
+func (s *Server) ArmorTypeByThingID_415EC0(thingID string) *ObjectType {
+	equipBit := s.Armor.ArmorEquipBitForThingID_415DF0(thingID)
+	if equipBit == 0 {
 		return nil
 	}
-	v2 := s.Armor.ArmorTypeIndexForEquipBit_415CD0(v1)
-	if v2 == 0 {
+	typeIndex := s.Armor.ArmorTypeIndexForEquipBit_415CD0(equipBit)
+	if typeIndex == 0 {
 		return nil
 	}
-	return s.Types.ByInd(v2)
+	return s.Types.ByInd(typeIndex)
 }
 
-func (s *Server) Nox_xxx_equipArmor_415AB0() {
+func (s *Server) InitializeArmorTypeTable_415AB0() {
 	if s.Armor.ready {
 		return
 	}
@@ -51,24 +52,24 @@ func (s *Server) Nox_xxx_equipArmor_415AB0() {
 	s.Armor.table = armorTable
 	for i := range s.Armor.table {
 		it := &s.Armor.table[i]
-		if it.DestroyedName == "" {
-			it.DestroyedName = "INVALID"
+		if it.DestroyedThingID == "" {
+			it.DestroyedThingID = "INVALID"
 		}
 		if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameHost) {
-			it.TypeInd = s.Types.IndByID(it.Name)
-			it.DestroyedTypeInd = s.Types.IndByID(it.DestroyedName)
+			it.TypeInd = s.Types.IndByID(it.ThingID)
+			it.DestroyedTypeInd = s.Types.IndByID(it.DestroyedThingID)
 		} else {
-			it.TypeInd = s.Types.ClientTypeByID(it.Name)
-			it.DestroyedTypeInd = s.Types.ClientTypeByID(it.DestroyedName)
+			it.TypeInd = s.Types.ClientTypeByID(it.ThingID)
+			it.DestroyedTypeInd = s.Types.ClientTypeByID(it.DestroyedThingID)
 		}
 		if it.TypeInd == 0 {
-			s.Log.Error("cannot find type ID for armor", "id", it.Name)
+			s.Log.Error("cannot find type ID for armor", "id", it.ThingID)
 		}
 	}
 	s.Armor.ready = true
 }
 
-func (s *serverArmor) sub_415C90(item *Object) int {
+func (s *serverArmor) armorTableIndexForObject_415C90(item *Object) int {
 	for i := range s.table {
 		it := &s.table[i]
 		if it.TypeInd == int(item.TypeInd) {
@@ -81,57 +82,57 @@ func (s *serverArmor) sub_415C90(item *Object) int {
 func (s *serverArmor) ArmorTypeIndexForEquipBit_415CD0(bit uint32) int {
 	for i := range s.table {
 		it := &s.table[i]
-		if it.Bit == bit {
+		if it.EquipBit == bit {
 			return it.TypeInd
 		}
 	}
 	return 0
 }
 
-func (s *serverArmor) Sub_415D10(typ int) uint32 {
+func (s *serverArmor) ArmorEquipBitForTypeIndex_415D10(typeIndex int) uint32 {
 	for i := range s.table {
 		it := &s.table[i]
-		if it.TypeInd == typ {
-			return it.Bit
+		if it.TypeInd == typeIndex {
+			return it.EquipBit
 		}
 	}
 	return 0
 }
 
-func (s *serverArmor) Nox_xxx_unitArmorInventoryEquipFlags_415C70(obj *Object) uint32 {
-	v1 := s.sub_415C90(obj)
-	if v1 < 0 {
+func (s *serverArmor) Nox_xxx_unitArmorInventoryEquipFlags_415C70(item *Object) uint32 {
+	tableIndex := s.armorTableIndexForObject_415C90(item)
+	if tableIndex < 0 {
 		return 0
 	}
-	return s.table[v1].Bit
+	return s.table[tableIndex].EquipBit
 }
 
-func (s *serverArmor) Sub_415DF0(name string) uint32 {
-	name = strings.ToLower(name)
+func (s *serverArmor) ArmorEquipBitForThingID_415DF0(thingID string) uint32 {
+	thingID = strings.ToLower(thingID)
 	for i := range s.table {
 		it := &s.table[i]
-		if strings.ToLower(it.Name) == name {
-			return it.Bit
+		if strings.ToLower(it.ThingID) == thingID {
+			return it.EquipBit
 		}
 	}
 	return 0
 }
 
-func (s *serverArmor) Sub_415E40(bit uint32) string {
+func (s *serverArmor) ArmorThingIDForEquipBit_415E40(bit uint32) string {
 	for i := range s.table {
 		it := &s.table[i]
-		if it.Bit == bit {
-			return it.Name
+		if it.EquipBit == bit {
+			return it.ThingID
 		}
 	}
 	return ""
 }
 
-func (s *serverArmor) Sub_415B60(obj *Object) string {
+func (s *serverArmor) ArmorDisplayName_415B60(item *Object) string {
 	for i := range s.table {
 		it := &s.table[i]
-		if it.TypeInd == int(obj.TypeInd) {
-			return s.sm.GetStringInFile(it.NameStr, "ArmrLook.c")
+		if it.TypeInd == int(item.TypeInd) {
+			return s.sm.GetStringInFile(it.DisplayNameKey, "ArmrLook.c")
 		}
 	}
 	return s.sm.GetStringInFile("result:ERROR", "ArmrLook.c")

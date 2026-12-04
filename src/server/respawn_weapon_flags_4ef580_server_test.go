@@ -9,14 +9,14 @@ func newRespawnWeaponFlagsServer4EF580(allowed uint8) *Server {
 		s.Types.byInd[i] = &ObjectType{ind: uint16(i), allowed: allowed&(1<<uint(i-1)) != 0}
 	}
 
-	s.Armor.table[0] = armorRecord{Bit: 0x400, TypeInd: 1}
-	s.Armor.table[1] = armorRecord{Bit: 0x4, TypeInd: 2}
-	s.Armor.table[2] = armorRecord{Bit: 0x1, TypeInd: 3}
-	s.Weapons.table[0] = weaponRecord{Bit: 0x8000, TypeInd: 4}
-	s.Armor.table[3] = armorRecord{Bit: 0x4000, TypeInd: 5}
-	s.Weapons.table[1] = weaponRecord{Bit: 0x100, TypeInd: 6}
-	s.Weapons.table[2] = weaponRecord{Bit: 0x200, TypeInd: 7}
-	s.Armor.table[4] = armorRecord{Bit: 0x1000000, TypeInd: 8}
+	s.Armor.table[0] = armorRecord{EquipBit: 0x400, TypeInd: 1}
+	s.Armor.table[1] = armorRecord{EquipBit: 0x4, TypeInd: 2}
+	s.Armor.table[2] = armorRecord{EquipBit: 0x1, TypeInd: 3}
+	s.Weapons.table[0] = weaponRecord{EquipBit: 0x8000, TypeInd: 4}
+	s.Armor.table[3] = armorRecord{EquipBit: 0x4000, TypeInd: 5}
+	s.Weapons.table[1] = weaponRecord{EquipBit: 0x100, TypeInd: 6}
+	s.Weapons.table[2] = weaponRecord{EquipBit: 0x200, TypeInd: 7}
+	s.Armor.table[4] = armorRecord{EquipBit: 0x1000000, TypeInd: 8}
 	return s
 }
 

@@ -423,44 +423,38 @@ func nox_xxx_unitGetStrength_4F9FD0(cobj *nox_object_t) C.int {
 }
 
 //export nox_xxx_ammoCheck_415880
-func nox_xxx_ammoCheck_415880(a1_cgo int32) int32 {
-	a1 := int(a1_cgo)
-	return int32(int(GetServer().S().Weapons.Nox_xxx_ammoCheck_415880(a1)))
+func nox_xxx_ammoCheck_415880(typeIndex int32) int32 {
+	return int32(int(GetServer().S().Weapons.WeaponEquipBitForTypeIndex_415880(int(typeIndex))))
 }
 
 //export sub_415D10
-func sub_415D10(a1_cgo int32) int32 {
-	a1 := int(a1_cgo)
-	return int32(int(GetServer().S().Armor.Sub_415D10(a1)))
+func sub_415D10(typeIndex int32) int32 {
+	return int32(int(GetServer().S().Armor.ArmorEquipBitForTypeIndex_415D10(int(typeIndex))))
 }
 
 //export sub_415CD0
-func sub_415CD0(a1_cgo int32) int32 {
-	a1 := int(a1_cgo)
-	return int32(int(GetServer().S().Armor.ArmorTypeIndexForEquipBit_415CD0(uint32(a1))))
+func sub_415CD0(equipBit int32) int32 {
+	return int32(int(GetServer().S().Armor.ArmorTypeIndexForEquipBit_415CD0(uint32(equipBit))))
 }
 
 //export sub_415840
-func sub_415840(a1_cgo int32) int32 {
-	a1 := int(a1_cgo)
-	return int32(int(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(uint32(a1))))
+func sub_415840(equipBit int32) int32 {
+	return int32(int(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(uint32(equipBit))))
 }
 
 //export sub_4159B0
-func sub_4159B0(a1_cgo int32) *C.char {
-	a1 := int(a1_cgo)
-	return internCStr(GetServer().S().Weapons.Sub_4159B0(uint32(a1)))
+func sub_4159B0(equipBit int32) *C.char {
+	return internCStr(GetServer().S().Weapons.WeaponThingIDForEquipBit_4159B0(uint32(equipBit)))
 }
 
 //export sub_415E40
-func sub_415E40(a1_cgo int32) *C.char {
-	a1 := int(a1_cgo)
-	return internCStr(GetServer().S().Armor.Sub_415E40(uint32(a1)))
+func sub_415E40(equipBit int32) *C.char {
+	return internCStr(GetServer().S().Armor.ArmorThingIDForEquipBit_415E40(uint32(equipBit)))
 }
 
 //export sub_415B60
 func sub_415B60(obj *nox_object_t) *wchar2_t {
-	return internWStr(GetServer().S().Armor.Sub_415B60(asObjectS(obj)))
+	return internWStr(GetServer().S().Armor.ArmorDisplayName_415B60(asObjectS(obj)))
 }
 
 func DeleteTrackedMonsterSpawn_50E210(monster *server.Object) {

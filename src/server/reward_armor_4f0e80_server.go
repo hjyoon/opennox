@@ -133,7 +133,7 @@ func (s *Server) RewardArmor4F0E80(_ *Object, stage uint32) *Object {
 			return s.Types.ByInd(int(typeInd)).Allowed()
 		},
 		armorTypeMask: func(typeInd uint32) uint32 {
-			return s.Armor.Sub_415D10(int(typeInd))
+			return s.Armor.ArmorEquipBitForTypeIndex_415D10(int(typeInd))
 		},
 		createObject: func(typeInd uint32) *Object {
 			return s.NewObjectByTypeInd(int(typeInd))

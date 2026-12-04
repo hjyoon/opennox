@@ -251,7 +251,7 @@ func TestRewardWeaponServerUsesLogicRNGAndObjectFactory4F14E0(t *testing.T) {
 	}
 	srv.Types.byID = map[string]*ObjectType{"weapon": weaponType}
 	srv.Types.byInd = []*ObjectType{nil, weaponType}
-	srv.Weapons.table[0] = weaponRecord{TypeInd: 1, Bit: 0x40}
+	srv.Weapons.table[0] = weaponRecord{TypeInd: 1, EquipBit: 0x40}
 	srv.rewardDefinitions.Objects = [58]rewardObjectDefinition4F0640{
 		{Weight: 1, Name: "Weapon", TypeInd: 1, Kind: 1, Slots: 1},
 		{},
@@ -299,7 +299,7 @@ func TestRewardWeaponServerResolvesReplenishment4F14E0(t *testing.T) {
 	}
 	srv.Types.byID = map[string]*ObjectType{"wand": wandType}
 	srv.Types.byInd = []*ObjectType{nil, wandType}
-	srv.Weapons.table[0] = weaponRecord{TypeInd: 1, Bit: 0x40}
+	srv.Weapons.table[0] = weaponRecord{TypeInd: 1, EquipBit: 0x40}
 	srv.rewardDefinitions.Objects = [58]rewardObjectDefinition4F0640{
 		{Weight: 1, Name: "#Wand", TypeInd: 1, Kind: 1, Slots: 1},
 		{},

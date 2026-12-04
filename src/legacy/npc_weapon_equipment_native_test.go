@@ -23,8 +23,8 @@ func TestNPCWeaponEquipmentPublicCABI(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	s.Nox_xxx_equipWeapon_4157C0()
-	s.Nox_xxx_equipArmor_415AB0()
+	s.InitializeWeaponTypeTable_4157C0()
+	s.InitializeArmorTypeTable_415AB0()
 
 	for route := range 2 {
 		t.Run(fmt.Sprintf("route%d", route), func(t *testing.T) {

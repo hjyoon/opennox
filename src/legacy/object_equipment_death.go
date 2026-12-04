@@ -95,7 +95,7 @@ func equipmentWeaponDeath(item *server.Object) {
 		key, cue = "WeaponDieWood", 819
 		name = objectItemNameNative4E77E0(item)
 	default:
-		name = alloc.InternCString16(GetServer().S().Armor.Sub_415B60(item))
+		name = alloc.InternCString16(GetServer().S().Armor.ArmorDisplayName_415B60(item))
 	}
 	format := loadLocalizedString(key, equipmentDeathSource)
 	equipmentDeathMessage(holder, format, name)

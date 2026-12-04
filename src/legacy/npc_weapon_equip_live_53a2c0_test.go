@@ -76,7 +76,7 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	srv.Nox_xxx_equipWeapon_4157C0()
+	srv.InitializeWeaponTypeTable_4157C0()
 
 	for _, row := range oracle.Rows {
 		t.Run(fmt.Sprintf("npc_%t/type_%d/%s_%d", row.NPC, row.Initial, row.Phase, row.Mutation), func(t *testing.T) {

@@ -93,7 +93,7 @@ func changeServerOptionList(win *gui.Window, row uintptr) {
 		SetServerOptionsDirty_459D50(1)
 		if noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeQuest) {
 			GetServer().S().Spells.EnableAll()
-			GetServer().S().Sub4537F0()
+			GetServer().S().EnableAllEquipmentTypes_4537F0()
 			resetSelectedServerRules()
 		}
 		showServerOptionQuestControls(int32(bool2int(noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeQuest))))

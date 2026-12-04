@@ -6,7 +6,7 @@ import (
 )
 
 func clientInventoryAmmo(typeID uint32) uint32 {
-	return GetServer().S().Weapons.Nox_xxx_ammoCheck_415880(int(int32(typeID)))
+	return GetServer().S().Weapons.WeaponEquipBitForTypeIndex_415880(int(int32(typeID)))
 }
 
 func detachEquippedInventoryDrawable(code uint32) *client.Drawable {

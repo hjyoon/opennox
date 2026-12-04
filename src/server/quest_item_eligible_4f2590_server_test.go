@@ -117,7 +117,7 @@ func TestQuestItemServerUsesNativeObjectAndModifierPointers4F2590(t *testing.T) 
 		{Name: "Second", Modifier: second},
 		{},
 	}
-	srv.Weapons.table[0] = weaponRecord{Name: "Weapon", TypeInd: 200, Bit: 0x40}
+	srv.Weapons.table[0] = weaponRecord{ThingID: "Weapon", TypeInd: 200, EquipBit: 0x40}
 	data := &ModifierInitData{Modifiers: [4]*ModifierEff{power, material, first, second}}
 	item := &Object{
 		TypeInd:  200,
@@ -203,7 +203,7 @@ func TestQuestItemServerDefaultStreetColorModifier4F2B60(t *testing.T) {
 		questItemServerAddModifier4F2590(srv, &names, questItemReplenishmentNames4F2590[index], uint32(index+1), 0, 0, 3)
 	}
 	color := questItemServerAddModifier4F2590(srv, &names, "uSeRcOlO1", 10, 0, 0x405, 0)
-	srv.Armor.table[0] = armorRecord{Name: "StreetSneakers", TypeInd: 105, Bit: 0x405}
+	srv.Armor.table[0] = armorRecord{ThingID: "StreetSneakers", TypeInd: 105, EquipBit: 0x405}
 	data := &ModifierInitData{Modifiers: [4]*ModifierEff{color, nil, nil, nil}}
 	item := &Object{
 		TypeInd:  105,

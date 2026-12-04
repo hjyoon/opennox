@@ -48,8 +48,8 @@ func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 		}
 		return typeIDs[name]
 	}
-	s.Nox_xxx_equipWeapon_4157C0()
-	s.Nox_xxx_equipArmor_415AB0()
+	s.InitializeWeaponTypeTable_4157C0()
+	s.InitializeArmorTypeTable_415AB0()
 	r := noxrender.NewRender(nil, s)
 	t.Cleanup(r.Part.Free)
 	d, freeData := noxrender.NewRenderDataHigh()

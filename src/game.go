@@ -1147,7 +1147,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 	}
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		s.Spells.EnableAll()
-		s.Sub4537F0()
+		s.EnableAllEquipmentTypes_4537F0()
 	}
 	var mapLoadErr error
 	if restoreSoloMap_4DB240() {
@@ -1166,7 +1166,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 				legacy.Sub_57AAA0("user.rul", selectedSettings, writeRulesList)
 			}
 			s.Spells.EnableAll()
-			s.Sub4537F0()
+			s.EnableAllEquipmentTypes_4537F0()
 		}
 		nextMapPath := s.nox_server_currentMapGetFilename_409B30()
 		mapLoadErr = s.nox_server_loadMapFile_4CF5F0(nextMapPath, false)

@@ -44,7 +44,7 @@ func npcRestoreTestServer52ADE0(t *testing.T) *server.Server {
 			t.Fatal(err)
 		}
 	}
-	srv.Nox_xxx_equipArmor_415AB0()
+	srv.InitializeArmorTypeTable_415AB0()
 	return srv
 }
 
@@ -100,7 +100,7 @@ func TestNPCRestoreEquipped52ADE0RestoresClothingProtectionAndEngage(t *testing.
 			if !item.Flags().Has(object.FlagEquipped) || item.Flags().Has(object.FlagNoAutoDrop) != tc.noDrop {
 				t.Fatalf("restored %s flags=%#x, want equipped and no-auto-drop=%t", tc.name, item.ObjFlags, tc.noDrop)
 			}
-			if update.ArmorEquipFlags != srv.Armor.Sub_415DF0(tc.name) || update.ArmorAbsorptionBits != math.Float32bits(tc.armor) || owner.EquipmentEnchantFlags != 1 {
+			if update.ArmorEquipFlags != srv.Armor.ArmorEquipBitForThingID_415DF0(tc.name) || update.ArmorAbsorptionBits != math.Float32bits(tc.armor) || owner.EquipmentEnchantFlags != 1 {
 				t.Fatalf("restore skipped real equip services: appearance=%#x armor=%g engage=%#x", update.ArmorEquipFlags, math.Float32frombits(update.ArmorAbsorptionBits), owner.EquipmentEnchantFlags)
 			}
 			if tc.noDrop {

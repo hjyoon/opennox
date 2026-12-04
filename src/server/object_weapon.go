@@ -8,10 +8,11 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
+// weaponRecord represents a 12-byte PE32 table entry at GAME.EXE 0058F128.
 type weaponRecord struct {
-	Name    string // 0, 0
-	TypeInd int    // 1, 4
-	Bit     uint32 // 2, 8
+	ThingID  string // PE32 +0x00. Thing identifier returned by 004159DD.
+	TypeInd  int    // PE32 +0x04. Type index returned by 0041586D.
+	EquipBit uint32 // PE32 +0x08. Equipment bit returned by 004158AD.
 }
 
 type serverWeapons struct {
@@ -20,7 +21,7 @@ type serverWeapons struct {
 	ready bool
 }
 
-func (s *Server) Sub4537F0_Weapon() {
+func (s *Server) EnableAllWeaponTypes_4537F0() {
 	for i := 0; i < PlayerWeaponCnt; i++ {
 		if ind := s.Weapons.WeaponTypeIndexForEquipBit_415840(1 << i); ind != 0 {
 			s.Types.ByInd(ind).SetAllowed(true)
@@ -28,19 +29,19 @@ func (s *Server) Sub4537F0_Weapon() {
 	}
 }
 
-func (s *Server) Sub415A30(a1 string) *ObjectType {
-	v1 := s.Weapons.Sub_415910(a1)
-	if v1 == 0 {
+func (s *Server) WeaponTypeByThingID_415A30(thingID string) *ObjectType {
+	equipBit := s.Weapons.WeaponEquipBitForThingID_415910(thingID)
+	if equipBit == 0 {
 		return nil
 	}
-	v2 := s.Weapons.WeaponTypeIndexForEquipBit_415840(v1)
-	if v2 == 0 {
+	typeIndex := s.Weapons.WeaponTypeIndexForEquipBit_415840(equipBit)
+	if typeIndex == 0 {
 		return nil
 	}
-	return s.Types.ByInd(v2)
+	return s.Types.ByInd(typeIndex)
 }
 
-func (s *Server) Nox_xxx_equipWeapon_4157C0() {
+func (s *Server) InitializeWeaponTypeTable_4157C0() {
 	if s.Weapons.ready {
 		return
 	}
@@ -49,9 +50,9 @@ func (s *Server) Nox_xxx_equipWeapon_4157C0() {
 	for i := range s.Weapons.table {
 		it := &s.Weapons.table[i]
 		if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameHost) {
-			it.TypeInd = s.Types.IndByID(it.Name)
+			it.TypeInd = s.Types.IndByID(it.ThingID)
 		} else {
-			it.TypeInd = s.Types.ClientTypeByID(it.Name)
+			it.TypeInd = s.Types.ClientTypeByID(it.ThingID)
 		}
 	}
 	s.Weapons.ready = true
@@ -60,29 +61,29 @@ func (s *Server) Nox_xxx_equipWeapon_4157C0() {
 func (s *serverWeapons) WeaponTypeIndexForEquipBit_415840(bit uint32) int {
 	for i := range s.table {
 		it := &s.table[i]
-		if it.Bit == bit {
+		if it.EquipBit == bit {
 			return it.TypeInd
 		}
 	}
 	return 0
 }
 
-func (s *serverWeapons) Nox_xxx_ammoCheck_415880(typ int) uint32 {
+func (s *serverWeapons) WeaponEquipBitForTypeIndex_415880(typeIndex int) uint32 {
 	for i := range s.table {
 		it := &s.table[i]
-		if it.TypeInd == typ {
-			return it.Bit
+		if it.TypeInd == typeIndex {
+			return it.EquipBit
 		}
 	}
 	return 0
 }
 
-func (s *serverWeapons) Sub_415910(name string) uint32 {
-	name = strings.ToLower(name)
+func (s *serverWeapons) WeaponEquipBitForThingID_415910(thingID string) uint32 {
+	thingID = strings.ToLower(thingID)
 	for i := range s.table {
 		it := &s.table[i]
-		if strings.ToLower(it.Name) == name {
-			return it.Bit
+		if strings.ToLower(it.ThingID) == thingID {
+			return it.EquipBit
 		}
 	}
 	return 0
@@ -92,14 +93,14 @@ func (s *serverWeapons) Nox_xxx_weaponInventoryEquipFlags_415820(item *Object) u
 	if item == nil {
 		return 0
 	}
-	return s.Nox_xxx_ammoCheck_415880(int(item.TypeInd))
+	return s.WeaponEquipBitForTypeIndex_415880(int(item.TypeInd))
 }
 
-func (s *serverWeapons) Sub_4159B0(bit uint32) string {
+func (s *serverWeapons) WeaponThingIDForEquipBit_4159B0(bit uint32) string {
 	for i := range s.table {
 		it := &s.table[i]
-		if it.Bit == bit {
-			return it.Name
+		if it.EquipBit == bit {
+			return it.ThingID
 		}
 	}
 	return ""

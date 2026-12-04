@@ -81,7 +81,7 @@ func saveMapRules(filename string, settings *server.Settings2, rules *intrusiveL
 		if settings.AllowedArmorMask&bit != 0 {
 			continue
 		}
-		if name := world.Armor.Sub_415E40(bit); name != "" {
+		if name := world.Armor.ArmorThingIDForEquipBit_415E40(bit); name != "" {
 			_, _ = fmt.Fprintf(out, "set Armor \"%s\" off\n", name)
 		}
 	}
@@ -91,7 +91,7 @@ func saveMapRules(filename string, settings *server.Settings2, rules *intrusiveL
 		if weapons&bit != 0 {
 			continue
 		}
-		if name := world.Weapons.Sub_4159B0(bit); name != "" {
+		if name := world.Weapons.WeaponThingIDForEquipBit_4159B0(bit); name != "" {
 			_, _ = fmt.Fprintf(out, "set weapon \"%s\" off\n", name)
 		}
 	}

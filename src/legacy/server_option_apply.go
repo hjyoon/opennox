@@ -74,7 +74,7 @@ func finishServerOptionApply_459150() int8 {
 		selectGameSettingsRecord_4165D0(1)
 	} else {
 		GetServer().S().Spells.EnableAll()
-		GetServer().S().Sub4537F0()
+		GetServer().S().EnableAllEquipmentTypes_4537F0()
 		current := (*server.Settings2)(cliGamedataNative416590(1))
 		saveMapRules("user.rul", current, serverOptionsRules_6D3B58)
 		loadSelectedMapRules(alloc.GoString((*byte)(headSettingsPath409470())))

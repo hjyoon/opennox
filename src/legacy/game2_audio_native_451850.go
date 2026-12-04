@@ -53,6 +53,11 @@ type game2AudioDefinition struct {
 	BucketLinked                 bool
 }
 
+const (
+	game2AudioMaxConcurrentEventsWord_4529D6 = 14 // PE32 +0x38.
+	game2AudioMaxLoopCyclesWord_4529F2       = 15 // PE32 +0x3C.
+)
+
 func (d *game2AudioDefinition) word(i int) uint32   { return *(*uint32)(unsafe.Add(d.Pointer, 4*i)) }
 func (d *game2AudioDefinition) set(i int, v uint32) { *(*uint32)(unsafe.Add(d.Pointer, 4*i)) = v }
 func (d *game2AudioDefinition) volume() *timer.Timer {
@@ -393,7 +398,7 @@ func game2AudioRank451BE0(e *game2AudioEvent) int32 {
 	copy(d.Ranked[i+1:], d.Ranked[i:])
 	d.Ranked[i] = e
 	d.set(13, d.word(13)+1)
-	ret := int32(d.word(14))
+	ret := int32(d.word(game2AudioMaxConcurrentEventsWord_4529D6))
 	if ret != 0 && int32(d.word(13)) > ret {
 		last := d.Ranked[len(d.Ranked)-1]
 		game2AudioUnrank(d, last)

@@ -135,19 +135,19 @@ func parseNativeAudioBank(idx, bag []byte) (*nativeAudioBank, error) {
 }
 
 type nativeSoundDef struct {
-	enabled   bool
-	behavior  uint8
-	priority  int16
-	volume    uint32
-	maxDist   int
-	mode      int8
-	field14   uint8
-	field15   uint8
-	pitchMin  int8
-	pitchMax  int8
-	delayMin  uint32
-	delayMax  uint32
-	sampleIDs []string
+	enabled             bool
+	behavior            uint8
+	priority            int16
+	volume              uint32
+	maxDist             int
+	mode                int8
+	maxConcurrentEvents uint8 // PE32 definition +0x38. The limit for instances of the same sound.
+	maxLoopCycles       uint8 // PE32 definition +0x3C. The limit for complete loop cycles.
+	pitchMin            int8
+	pitchMax            int8
+	delayMin            uint32
+	delayMax            uint32
+	sampleIDs           []string
 }
 
 func defaultNativeSoundDef() nativeSoundDef {
@@ -289,14 +289,14 @@ func (s *nativeAudioEffectsState) parseAUDLocked(data []byte) (int, int, error) 
 			return r.off, i, fmt.Errorf("AUD record %q volume: %w", name, err)
 		}
 		def.volume = 163 * uint32(volume)
-		duration, err := r.i16()
+		distanceUnits, err := r.i16()
 		if err != nil {
 			return r.off, i, fmt.Errorf("AUD record %q distance: %w", name, err)
 		}
-		if duration > 0 {
-			def.maxDist = 15 * int(duration)
+		if distanceUnits > 0 {
+			def.maxDist = 15 * int(distanceUnits)
 		}
-		if def.field14, err = r.u8(); err != nil {
+		if def.maxConcurrentEvents, err = r.u8(); err != nil {
 			return r.off, i, fmt.Errorf("AUD record %q field14: %w", name, err)
 		}
 		if def.pitchMin, err = r.i8(); err != nil {
@@ -382,13 +382,13 @@ func (s *nativeAudioEffectsState) parseAVNTLocked(data []byte) (int, error) {
 			if err != nil {
 				return r.off, err
 			}
-			def.field14 = v
+			def.maxConcurrentEvents = v
 		case 5:
 			v, err := r.u8()
 			if err != nil {
 				return r.off, err
 			}
-			def.field15 = v
+			def.maxLoopCycles = v
 		case 6:
 			if def.pitchMin, err = r.i8(); err != nil {
 				return r.off, err

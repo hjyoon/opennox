@@ -198,12 +198,12 @@ func game2AudioParseAVNT452890(f *binfile.MemFile, scratch unsafe.Pointer) int32
 		case 4:
 			v := r.u8()
 			if !r.bad {
-				d.set(14, uint32(v))
+				d.set(game2AudioMaxConcurrentEventsWord_4529D6, uint32(v))
 			}
 		case 5:
 			v := r.u8()
 			if !r.bad {
-				d.set(15, uint32(v))
+				d.set(game2AudioMaxLoopCyclesWord_4529F2, uint32(v))
 			}
 		case 6:
 			a, b := r.i8(), r.i8()

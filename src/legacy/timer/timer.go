@@ -5,12 +5,12 @@ import (
 )
 
 type Timer struct {
-	Flags        uint32 // 0, bit 1: raw(set) or interp(unset), bit 2: set when updated
-	Current      uint32 // 4, current value
-	Target       uint32 // 8, target value
-	DeltaPerTick uint32 // 12, (interp only) the amount to add per tick
-	MaxTickDelta uint64 // 16, (interp only) the maximum delta per tick
-	LastUpdated  uint64 // 24, the last tick the value was updated
+	Flags        uint32 // PE32 +0x00. Mask 0x01 selects raw assignment. Mask 0x02 records an update.
+	Current      uint32 // PE32 +0x04. Current fixed-point value.
+	Target       uint32 // PE32 +0x08. Target shifted left by 16 at 00486332 and 00486378.
+	DeltaPerTick uint32 // PE32 +0x0C. Interpolation step stored at 00486398.
+	MaxTickDelta uint64 // PE32 +0x10. Elapsed-tick limit stored at 00486394 and 0048639F.
+	LastUpdated  uint64 // PE32 +0x18. Tick of the last interpolation update.
 }
 
 var _ = [1]struct{}{}[32-unsafe.Sizeof(Timer{})]
@@ -20,9 +20,8 @@ func (timer *Timer) C() unsafe.Pointer {
 }
 
 type TimerGroup struct {
-	// Timers[0]: usually internal value, ranged from 0 to 0x4000
-	// Timers[1]: For UI display? ranged from 0 to 100
-	// Timers[2]: Not quite sure. Ranged from 0 to 0x2000
+	// GAME.EXE 0043F060 uses gain at PE32 +0x00, playback-rate percentage
+	// at +0x20, and stereo pan at +0x40. Center pan is 0x2000.
 	Timers [3]Timer
 }
 
@@ -40,9 +39,9 @@ func (t *Timer) Init(target int32) bool {
 	return t.Update()
 }
 
-func (t *Timer) SetParams(max_delta uint32, interp_velocity uint32) {
-	t.MaxTickDelta = uint64(max_delta)
-	t.DeltaPerTick = (uint32(interp_velocity) << 16) / max_delta
+func (t *Timer) SetParams(maxTickDelta, interpolationRange uint32) {
+	t.MaxTickDelta = uint64(maxTickDelta)
+	t.DeltaPerTick = (uint32(interpolationRange) << 16) / maxTickDelta
 }
 
 func (t *Timer) SetRaw(target uint32) {
@@ -116,25 +115,25 @@ func (t *TimerGroup) IsUpdated() bool {
 	return t.Timers[0].Flags&2 != 0 || t.Timers[1].Flags&2 != 0 || t.Timers[2].Flags&2 != 0
 }
 
-// Looks like merge two timerGroups, but Timers[2] is bit unusual.
-func (t *TimerGroup) Mix(other *TimerGroup) {
-	t.Timers[0].SetRaw(((other.Timers[0].Current) >> 16) * ((t.Timers[0].Current) >> 16) / 0x4000)
+// Mix applies the gain, playback-rate percentage, and pan from source as in GAME.EXE 00486570.
+func (t *TimerGroup) Mix(source *TimerGroup) {
+	t.Timers[0].SetRaw(((source.Timers[0].Current) >> 16) * ((t.Timers[0].Current) >> 16) / 0x4000)
 	t.Timers[0].Update()
-	t.Timers[1].SetRaw(((other.Timers[1].Current) >> 16) * ((t.Timers[1].Current) >> 16) / 100)
+	t.Timers[1].SetRaw(((source.Timers[1].Current) >> 16) * ((t.Timers[1].Current) >> 16) / 100)
 	t.Timers[1].Update()
-	if other.Timers[2].Current>>16 == 0x2000 {
+	if source.Timers[2].Current>>16 == 0x2000 {
 		t.Timers[2].Update()
 		return
 	}
-	v2 := int32((t.Timers[2].Current >> 16) + (other.Timers[2].Current >> 16) - 0x2000)
-	if v2 >= 0 {
-		if v2 > 0x4000 {
-			v2 = 0x4000
+	mixedPan := int32((t.Timers[2].Current >> 16) + (source.Timers[2].Current >> 16) - 0x2000)
+	if mixedPan >= 0 {
+		if mixedPan > 0x4000 {
+			mixedPan = 0x4000
 		}
 	} else {
-		v2 = 0
+		mixedPan = 0
 	}
-	t.Timers[2].SetRaw(uint32(v2))
+	t.Timers[2].SetRaw(uint32(mixedPan))
 	t.Timers[2].Update()
 }
 

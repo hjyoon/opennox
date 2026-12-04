@@ -91,7 +91,7 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		}
 		t.Cleanup(s.close)
 		def := defaultNativeSoundDef()
-		def.enabled, def.behavior, def.field14, def.volume = true, behavior, limit, 163*30
+		def.enabled, def.behavior, def.maxConcurrentEvents, def.volume = true, behavior, limit, 163*30
 		def.sampleIDs = []string{"long"}
 		if multi {
 			def.sampleIDs = []string{"long", "long"}
@@ -159,7 +159,7 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 	})
 	t.Run("unlimited-and-stolen-voice", func(t *testing.T) {
 		s := fixture(t, 1, 2, false)
-		s.defs[sound.SoundShellClick].field14 = 0
+		s.defs[sound.SoundShellClick].maxConcurrentEvents = 0
 		if !s.play(heavy, 100) {
 			t.Fatal("initial limited event rejected")
 		}

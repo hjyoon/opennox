@@ -46,9 +46,9 @@ func game2AudioNext451CF0(e *game2AudioEvent) unsafe.Pointer {
 		return e.Samples[e.Cursor]
 	}
 	if d.word(1)&1 != 0 {
-		if d.word(15) != 0 {
+		if d.word(game2AudioMaxLoopCyclesWord_4529F2) != 0 {
 			e.Loops++
-			if int32(e.Loops) >= int32(d.word(15)) {
+			if int32(e.Loops) >= int32(d.word(game2AudioMaxLoopCyclesWord_4529F2)) {
 				return nil
 			}
 		}

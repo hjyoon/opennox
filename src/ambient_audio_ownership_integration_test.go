@@ -99,7 +99,7 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	}
 	nativeAudioFX.events = nil
 	nativeAudioFX.next = 0
-	nativeAudioFX.defs[sound.SoundLoopAmbBrook2].field14 = 1
+	nativeAudioFX.defs[sound.SoundLoopAmbBrook2].maxConcurrentEvents = 1
 	a.PosVec = image.Pt(400, 0)
 	update(a)
 	old := nativeAudioFX.ambient[a].event

@@ -52,7 +52,7 @@ func (s *nativeAudioEffectsState) pruneAudioEventsLocked() {
 
 // GAME.EXE 00451BE0 orders each sound's events by relative volume. Within
 // one tenth of the definition volume, it keeps the already-active event;
-// behavior bit 0x10 instead prefers the new event. field14 is def+56's
+// behavior bit 0x10 instead prefers the new event. maxConcurrentEvents is def+56's
 // maximum event count; zero means no per-sound limit, not silence.
 func (s *nativeAudioEffectsState) audioEventInsertionLocked(id sound.ID, def *nativeSoundDef, volume uint32) int {
 	for i, event := range s.events {
@@ -75,7 +75,7 @@ func (s *nativeAudioEffectsState) audioEventInsertionLocked(id sound.ID, def *na
 }
 
 func (s *nativeAudioEffectsState) admitAudioEventLocked(id sound.ID, def *nativeSoundDef, volume uint32) bool {
-	if def.field14 == 0 {
+	if def.maxConcurrentEvents == 0 {
 		return true
 	}
 	count, last := 0, -1
@@ -85,7 +85,7 @@ func (s *nativeAudioEffectsState) admitAudioEventLocked(id sound.ID, def *native
 			last = i
 		}
 	}
-	if count < int(def.field14) {
+	if count < int(def.maxConcurrentEvents) {
 		return true
 	}
 	if s.audioEventInsertionLocked(id, def, volume) > last {

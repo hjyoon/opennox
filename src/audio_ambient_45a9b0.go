@@ -89,7 +89,7 @@ func (s *nativeAudioEffectsState) ambientDelayLocked(def *nativeSoundDef) uint64
 
 func (s *nativeAudioEffectsState) nextAmbientSampleLocked(loop *nativeAmbientLoop, def *nativeSoundDef) *nativeAudioBankEntry {
 	if len(loop.remaining) == 0 {
-		if loop.cycles != 0 && (def.behavior&1 == 0 || def.field15 != 0 && loop.cycles >= uint32(def.field15)) {
+		if loop.cycles != 0 && (def.behavior&1 == 0 || def.maxLoopCycles != 0 && loop.cycles >= uint32(def.maxLoopCycles)) {
 			loop.exhausted = true
 			return nil
 		}

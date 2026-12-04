@@ -72,52 +72,62 @@ func (n *audioNativeLink) prepend(v *audioNativeLink) {
 }
 
 type AudioChunkNative struct {
-	Link   audioNativeLink
-	Data   *byte
-	Size   uint32
-	Buffer *AudioBufferNative
+	Link   audioNativeLink    // PE32 +0x00.
+	Data   *byte              // PE32 +0x0C.
+	Size   uint32             // PE32 +0x10.
+	Buffer *AudioBufferNative // PE32 +0x14, assigned by 00487C72.
 }
 type AudioBufferNative struct {
-	Data    *byte
-	Size    uint32
-	Chunks  audioNativeLink
-	Format  *[7]uint32
-	Field24 uint32
+	Data       *byte           // PE32 +0x00, contiguous source data.
+	Size       uint32          // PE32 +0x04, bytes in the buffer.
+	Chunks     audioNativeLink // PE32 +0x08, list of source chunks.
+	Format     *[7]uint32      // PE32 +0x14.
+	Reserved18 uint32          // PE32 +0x18, cleared by 00487C3E.
 }
 type AudioMethodsNative struct {
 	Reserved, Create, Destroy, Play, Stop   unsafe.Pointer
 	Pause, Resume, Status, Refresh, Restart unsafe.Pointer
 }
+
+// GAME.EXE 0059DF28 is the Miles Sound System class record.
 type AudioClassNative struct {
-	Name                                                     unsafe.Pointer
-	Field4, Flags, State                                     uint32
-	Reserved, Create, Destroy, ContextCreate, ContextDestroy unsafe.Pointer
-	Methods                                                  *AudioMethodsNative
+	Name                                 unsafe.Pointer // PE32 +0x00.
+	Reserved04, Flags, RegistrationFlags uint32         // PE32 +0x04, +0x08 and +0x0C.
+	// The driver tag is AUDm at PE32 +0x10. The four callbacks follow at +0x14.
+	DriverTag, Create, Destroy, ContextCreate, ContextDestroy unsafe.Pointer
+	Methods                                                   *AudioMethodsNative // PE32 +0x24.
 }
+
+// GAME.EXE 00486FE0 creates a 0x58-byte device on PE32.
 type AudioDeviceNative struct {
-	Link         audioNativeLink
-	Class        *AudioClassNative
-	Count, Limit uint32
-	Contexts     [16]*AudioContextNative
+	Link                       audioNativeLink         // PE32 +0x00.
+	Class                      *AudioClassNative       // PE32 +0x0C.
+	ContextCount, ContextLimit uint32                  // PE32 +0x10 and +0x14.
+	Contexts                   [16]*AudioContextNative // PE32 +0x18.
 }
+
+// GAME.EXE 004871C0 creates a 0x108-byte context on PE32.
 type AudioContextNative struct {
-	Link                        audioNativeLink
-	Kind                        int32
-	Users                       uint32
-	Device                      *AudioDeviceNative
-	Index                       int32
-	Field28                     uint32
-	Format32, PlaybackFormat    [7]uint32 // PE32 offsets 0x20 and 0x3C.
-	Group                       timer.TimerGroup
-	Master                      *timer.TimerGroup
-	Priority, Count, Limit      int32
-	Voices                      audioNativeLink
-	Busy                        int32
-	Update                      unsafe.Pointer
-	Field220                    uint32
-	Interval, Delta, Peak, Last uint64
-	Methods                     *AudioMethodsNative
-	Field260                    uint32
+	Link                                audioNativeLink    // PE32 +0x00.
+	ServiceFlags                        int32              // PE32 +0x0C, mask 0x02 skips refresh.
+	AcquireCount                        uint32             // PE32 +0x10, incremented by 00487150.
+	Device                              *AudioDeviceNative // PE32 +0x14.
+	DeviceSlot                          int32              // PE32 +0x18, index within the owning device.
+	Reserved1C                          uint32             // PE32 +0x1C.
+	ReservedFormat20, PlaybackFormat    [7]uint32          // PE32 +0x20 and +0x3C.
+	Group                               timer.TimerGroup   // PE32 +0x58, context mix timers.
+	Master                              *timer.TimerGroup  // PE32 +0xB8.
+	GlobalIndex, VoiceCount, VoiceLimit int32              // PE32 +0xBC, +0xC0 and +0xC4.
+	Voices                              audioNativeLink    // PE32 +0xC8.
+	VoiceListEditDepth                  int32              // PE32 +0xD4, checked before refreshing voices.
+	RefreshCallback                     unsafe.Pointer     // PE32 +0xD8, set to 004873C0 by 00487246.
+	ReservedDC                          uint32             // PE32 +0xDC.
+
+	// 004873C0 reads or writes the four millisecond values at +0xE0, +0xE8, +0xF0 and +0xF8.
+	RefreshIntervalMillis, LastRefreshDeltaMillis, PeakRefreshDeltaMillis, LastRefreshMillis uint64
+
+	Methods     *AudioMethodsNative // PE32 +0x100.
+	Reserved104 uint32              // PE32 +0x104.
 }
 
 // GAME.EXE 004BD720 allocates a 0x138-byte voice on PE32.
@@ -143,10 +153,10 @@ type AudioVoiceNative struct {
 	AvailableBytes, RemainingBytes, Reserved134 uint32              // PE32 +0x12C, +0x130 and +0x134.
 }
 type audioGlobalNative struct {
-	Devices, Contexts audioNativeLink
-	Busy              int32
-	Group             timer.TimerGroup
-	GroupInitialized  uint32
+	Devices, Contexts    audioNativeLink  // PE32 +0x00 and +0x0C at 005ACE08.
+	ContextListEditDepth int32            // PE32 +0x18, checked by 00486F00.
+	Group                timer.TimerGroup // PE32 +0x1C. GAME.EXE stores this address at 006F7B10.
+	GroupInitialized     uint32           // Native initialization flag.
 }
 
 func EffectsVolumeTimers_5A601C() unsafe.Pointer {

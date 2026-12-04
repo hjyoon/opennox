@@ -56,7 +56,7 @@ func sub_43F0D0() C.int {
 
 //export sub_43F030
 func sub_43F030(_ C.int) C.int {
-	return C.int(audioDeviceUnsupported43F030(nil))
+	return C.int(abortAudioVoiceResume_43F030(nil))
 }
 
 //export AIL_set_stream_volume
@@ -95,7 +95,7 @@ func AIL_sample_user_data(s C.HSAMPLE) unsafe.Pointer {
 
 //export sub_43F010
 func sub_43F010(a1 unsafe.Pointer) C.int {
-	return C.int(audioDeviceStopVoice43F010(a1))
+	return C.int(pauseAudioVoice_43F010(a1))
 }
 
 //export sub_43EA20

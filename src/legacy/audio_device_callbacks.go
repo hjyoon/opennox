@@ -23,8 +23,8 @@ var audioDeviceCallbacks = map[unsafe.Pointer]func(unsafe.Pointer) int32{
 	audioDeviceIDs.destroyVoice:   func(p unsafe.Pointer) int32 { return int32(FreeAudioVoiceSample_43ECB0(p)) },
 	audioDeviceIDs.playVoice:      func(p unsafe.Pointer) int32 { return int32(StartAudioVoiceSample_43ED00(p)) },
 	audioDeviceIDs.stopVoice:      func(p unsafe.Pointer) int32 { return int32(EndAudioVoiceSample_43EFD0(p)) },
-	audioDeviceIDs.pauseVoice:     audioDeviceStopVoice43F010,
-	audioDeviceIDs.resumeVoice:    audioDeviceUnsupported43F030,
+	audioDeviceIDs.pauseVoice:     pauseAudioVoice_43F010,
+	audioDeviceIDs.resumeVoice:    abortAudioVoiceResume_43F030,
 	audioDeviceIDs.voiceStatus:    audioDeviceNoop,
 	audioDeviceIDs.refreshVoice:   func(p unsafe.Pointer) int32 { return int32(ApplyAudioVoiceMix_43F060(p)) },
 	audioDeviceIDs.restartVoice:   audioDeviceNoop,
@@ -34,12 +34,12 @@ var audioDeviceCallbacks = map[unsafe.Pointer]func(unsafe.Pointer) int32{
 	audioDeviceIDs.destroyContext: func(unsafe.Pointer) int32 { return int32(CloseDigitalAudioDriver_43EC10()) },
 }
 
-func audioDeviceStopVoice43F010(p unsafe.Pointer) int32 {
+func pauseAudioVoice_43F010(p unsafe.Pointer) int32 {
 	(*AudioVoiceNative)(p).Sample.Handle.Stop()
 	return 0
 }
 
-func audioDeviceUnsupported43F030(unsafe.Pointer) int32 {
+func abortAudioVoiceResume_43F030(unsafe.Pointer) int32 {
 	panic("abort")
 }
 

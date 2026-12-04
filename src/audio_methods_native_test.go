@@ -39,8 +39,8 @@ func TestAudioDefaultMethodsNativeCABI(t *testing.T) {
 			ctx.Group.Init()
 			ctx.Methods = legacy.AudioMethodsFixtureClass().Methods
 			ctx.PlaybackFormat = [7]uint32{4, 2, 22050, 2, 2, 0, 256}
-			if result := legacy.AudioMethodsFixtureContextCreate(ctx); result != 0 || digitalAudioDriver_69BAC4 == 0 || ctx.Limit != 24 {
-				t.Fatalf("real C context creation: %d / %x / limit%d", result, digitalAudioDriver_69BAC4, ctx.Limit)
+			if result := legacy.AudioMethodsFixtureContextCreate(ctx); result != 0 || digitalAudioDriver_69BAC4 == 0 || ctx.VoiceLimit != 24 {
+				t.Fatalf("real C context creation: %d / %x / limit%d", result, digitalAudioDriver_69BAC4, ctx.VoiceLimit)
 			}
 			defer legacy.AudioMethodsFixtureContextDestroy(ctx)
 			driver := digitalAudioDriver_69BAC4

@@ -7,6 +7,14 @@ import (
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
+const (
+	audioContextSkipRefresh           = 2       // GAME.EXE 00486F11.
+	audioClassRegistered              = 1       // Set at 00486FBC and cleared at 00487040.
+	audioClassSetsAvailability        = 2       // GAME.EXE 00486FCC.
+	audioDeviceAvailableOffset_6F7B08 = 1193332 // Set at 00486FD0 and cleared at 00487084.
+	audioContextDefaultRefreshMillis  = 33      // GAME.EXE 00487229.
+)
+
 var audioGlobalOwner *audioGlobalNative
 
 func releasePlaybackAudioContext_431270() {
@@ -32,81 +40,80 @@ func audioNativeGlobal() *audioGlobalNative {
 }
 
 func audioNativeMasterGroup() *timer.TimerGroup {
-	g := audioNativeGlobal()
-	if g.GroupInitialized == 0 {
-		g.Group.Init()
-		g.GroupInitialized = 1
+	runtimeState := audioNativeGlobal()
+	if runtimeState.GroupInitialized == 0 {
+		runtimeState.Group.Init()
+		runtimeState.GroupInitialized = 1
 	}
-	return &g.Group
+	return &runtimeState.Group
 }
 
-// The blob's old 128-byte DWORD/list record is no longer a native owner.
-// Reconnect its external global after each blob initialization.
+// Reconnect the native owner for the GAME.EXE global at 005ACE08.
 func initAudioNativeGlobal() {
 	audioPointers.audioRuntimeState_5ACE08 = unsafe.Pointer(audioNativeGlobal())
 }
 
 func AudioInitNative() {
-	g := audioNativeGlobal()
-	g.Devices.init()
-	g.Contexts.init()
-	g.Busy = 0
-	g.Group.Init()
-	g.GroupInitialized = 1
+	runtimeState := audioNativeGlobal()
+	runtimeState.Devices.init()
+	runtimeState.Contexts.init()
+	runtimeState.ContextListEditDepth = 0
+	runtimeState.Group.Init()
+	runtimeState.GroupInitialized = 1
 	initAudioNativeGlobal()
 }
 
 func AudioServeNative() {
-	g := audioNativeGlobal()
-	if g.Busy != 0 {
+	runtimeState := audioNativeGlobal()
+	if runtimeState.ContextListEditDepth != 0 {
 		return
 	}
-	for n := g.Contexts.first(); n != nil; {
-		next := n.next()
-		ctx := (*AudioContextNative)(unsafe.Pointer(n))
-		if ctx.Kind&2 == 0 {
-			audioNativeCall(ctx.Update, unsafe.Pointer(ctx))
+	for contextLink := runtimeState.Contexts.first(); contextLink != nil; {
+		nextLink := contextLink.next()
+		audioContext := (*AudioContextNative)(unsafe.Pointer(contextLink))
+		if audioContext.ServiceFlags&audioContextSkipRefresh == 0 {
+			audioNativeCall(audioContext.RefreshCallback, unsafe.Pointer(audioContext))
 		}
-		n = next
+		contextLink = nextLink
 	}
 }
 
-func audioBusyEnd(busy *int32) int32 {
-	*busy--
-	result := *busy
+func finishAudioListEdit(editDepth *int32) int32 {
+	*editDepth--
+	result := *editDepth
 	if result < 0 {
-		*busy = 0
+		*editDepth = 0
 	}
 	return result
 }
 
 func linkAudioVoice_486E30(contextPtr, voicePtr unsafe.Pointer) int32 {
-	ctx, voice := (*AudioContextNative)(contextPtr), (*AudioVoiceNative)(voicePtr)
-	voice.Context = ctx
-	ctx.Count++
-	ctx.Busy++
-	ctx.Voices.append(&voice.Link)
-	return int32(audioBusyEnd(&ctx.Busy))
+	audioContext, voice := (*AudioContextNative)(contextPtr), (*AudioVoiceNative)(voicePtr)
+	voice.Context = audioContext
+	audioContext.VoiceCount++
+	audioContext.VoiceListEditDepth++
+	audioContext.Voices.append(&voice.Link)
+	return int32(finishAudioListEdit(&audioContext.VoiceListEditDepth))
 }
 
 func unlinkAudioVoice_486E90(voicePtr unsafe.Pointer) int32 {
 	voice := (*AudioVoiceNative)(voicePtr)
-	ctx := voice.Context
+	audioContext := voice.Context
 	voice.Link.remove()
-	ctx.Count--
-	ctx.Busy++
+	audioContext.VoiceCount--
+	audioContext.VoiceListEditDepth++
 	voice.Link.remove()
-	return int32(audioBusyEnd(&ctx.Busy))
+	return int32(finishAudioListEdit(&audioContext.VoiceListEditDepth))
 }
 
 func registerAudioDevice_486FA0(classPtr unsafe.Pointer) unsafe.Pointer {
 	device := createAudioDevice_486FE0(classPtr)
 	if device != nil {
 		class := (*AudioClassNative)(classPtr)
-		class.State |= 1
+		class.RegistrationFlags |= audioClassRegistered
 		linkAudioDevice_487050(device)
-		if class.Flags&2 != 0 {
-			*memmap.PtrUint32(0x5D4594, 1193332) = 1
+		if class.Flags&audioClassSetsAvailability != 0 {
+			*memmap.PtrUint32(0x5D4594, audioDeviceAvailableOffset_6F7B08) = 1
 		}
 	}
 	return device
@@ -129,7 +136,7 @@ func createAudioDevice_486FE0(classPtr unsafe.Pointer) unsafe.Pointer {
 func freeAudioDevice_487030(devicePtr unsafe.Pointer) {
 	device := (*AudioDeviceNative)(devicePtr)
 	audioNativeVoid(device.Class.Destroy, devicePtr)
-	device.Class.State &^= 1
+	device.Class.RegistrationFlags &^= audioClassRegistered
 	audioNativeFree(devicePtr)
 }
 
@@ -140,7 +147,7 @@ func linkAudioDevice_487050(device unsafe.Pointer) {
 func destroyAudioDevice_487070(device unsafe.Pointer) {
 	unlinkAudioDevice_487090(device)
 	freeAudioDevice_487030(device)
-	*memmap.PtrUint32(0x5D4594, 1193332) = 0
+	*memmap.PtrUint32(0x5D4594, audioDeviceAvailableOffset_6F7B08) = 0
 }
 
 func unlinkAudioDevice_487090(device unsafe.Pointer) { (*AudioDeviceNative)(device).Link.remove() }
@@ -176,91 +183,91 @@ func acquireAudioContext_487150(contextIndex int32, format unsafe.Pointer) unsaf
 		return nil
 	}
 	var device unsafe.Pointer
-	var slot int32
-	resolveAudioContextSlot_487360(int32(requestedIndex), unsafe.Pointer(&device), (*int32)(unsafe.Pointer(&slot)))
+	var deviceSlot int32
+	resolveAudioContextSlot_487360(int32(requestedIndex), unsafe.Pointer(&device), (*int32)(unsafe.Pointer(&deviceSlot)))
 	if device == nil {
 		return nil
 	}
 	audioDevice := (*AudioDeviceNative)(device)
-	if slot < 0 || slot >= int32(len(audioDevice.Contexts)) {
+	if deviceSlot < 0 || deviceSlot >= int32(len(audioDevice.Contexts)) {
 		return nil
 	}
-	ctx := audioDevice.Contexts[slot]
-	if ctx == nil {
-		ctx = (*AudioContextNative)(createAudioDeviceContext_4871C0(device, int32(slot), format))
-		if ctx == nil {
+	audioContext := audioDevice.Contexts[deviceSlot]
+	if audioContext == nil {
+		audioContext = (*AudioContextNative)(createAudioDeviceContext_4871C0(device, int32(deviceSlot), format))
+		if audioContext == nil {
 			return nil
 		}
-		ctx.Priority = requestedIndex
-		linkAudioContext_487310(unsafe.Pointer(ctx))
+		audioContext.GlobalIndex = requestedIndex
+		linkAudioContext_487310(unsafe.Pointer(audioContext))
 	}
-	ctx.Users++
-	return unsafe.Pointer(ctx)
+	audioContext.AcquireCount++
+	return unsafe.Pointer(audioContext)
 }
 
-func createAudioDeviceContext_4871C0(devicePtr unsafe.Pointer, slot int32, format unsafe.Pointer) unsafe.Pointer {
+func createAudioDeviceContext_4871C0(devicePtr unsafe.Pointer, deviceSlot int32, format unsafe.Pointer) unsafe.Pointer {
 	device := (*AudioDeviceNative)(devicePtr)
-	// Native arrays have sixteen slots, matching the original devicePtr owner.
-	if slot < 0 || slot >= int32(len(device.Contexts)) {
+	// The device's PE32 context table holds sixteen slots at +0x18.
+	if deviceSlot < 0 || deviceSlot >= int32(len(device.Contexts)) {
 		return nil
 	}
-	ctx := (*AudioContextNative)(audioNativeAlloc(unsafe.Sizeof(AudioContextNative{})))
-	if ctx == nil {
+	audioContext := (*AudioContextNative)(audioNativeAlloc(unsafe.Sizeof(AudioContextNative{})))
+	if audioContext == nil {
 		return nil
 	}
-	ctx.Link.init()
-	ctx.Index, ctx.Device = int32(slot), device
-	device.Count++
-	device.Contexts[slot] = ctx
-	ctx.Methods = device.Class.Methods
-	ctx.Voices.init()
-	ctx.Group.Init()
-	ctx.Interval = 33
-	ctx.Update = audioCallbackIdentities[3]
+	audioContext.Link.init()
+	audioContext.DeviceSlot, audioContext.Device = int32(deviceSlot), device
+	device.ContextCount++
+	device.Contexts[deviceSlot] = audioContext
+	audioContext.Methods = device.Class.Methods
+	audioContext.Voices.init()
+	audioContext.Group.Init()
+	audioContext.RefreshIntervalMillis = audioContextDefaultRefreshMillis
+	audioContext.RefreshCallback = audioCallbackIdentities[3]
 	if format != nil {
-		setAudioContextFormat_487590(unsafe.Pointer(ctx), format)
+		setAudioContextFormat_487590(unsafe.Pointer(audioContext), format)
 	}
-	if audioNativeCall(device.Class.ContextCreate, unsafe.Pointer(ctx)) == 0 {
-		return unsafe.Pointer(ctx)
+	if audioNativeCall(device.Class.ContextCreate, unsafe.Pointer(audioContext)) == 0 {
+		return unsafe.Pointer(audioContext)
 	}
-	freeAudioDeviceContext_4872C0(unsafe.Pointer(ctx))
+	freeAudioDeviceContext_4872C0(unsafe.Pointer(audioContext))
 	return nil
 }
 
 func freeAudioDeviceContext_4872C0(contextPtr unsafe.Pointer) {
-	ctx := (*AudioContextNative)(contextPtr)
+	audioContext := (*AudioContextNative)(contextPtr)
 	destroyAudioVoicesByKind_487910(contextPtr, -1)
-	device := ctx.Device
+	device := audioContext.Device
 	audioNativeVoid(device.Class.ContextDestroy, contextPtr)
-	device.Contexts[ctx.Index] = nil
-	device.Count--
-	if int32(device.Count) < 0 {
-		device.Count = 0
+	device.Contexts[audioContext.DeviceSlot] = nil
+	device.ContextCount--
+	if int32(device.ContextCount) < 0 {
+		device.ContextCount = 0
 	}
 	audioNativeFree(contextPtr)
 }
 
 func linkAudioContext_487310(context unsafe.Pointer) int32 {
-	g := audioNativeGlobal()
-	g.Busy++
-	g.Contexts.append(&(*AudioContextNative)(context).Link)
-	return int32(audioBusyEnd(&g.Busy))
+	runtimeState := audioNativeGlobal()
+	runtimeState.ContextListEditDepth++
+	runtimeState.Contexts.append(&(*AudioContextNative)(context).Link)
+	return int32(finishAudioListEdit(&runtimeState.ContextListEditDepth))
 }
 
 func resolveAudioContextSlot_487360(contextIndex int32, deviceOut unsafe.Pointer, slotOut *int32) unsafe.Pointer {
-	remaining := int32(contextIndex)
+	indexWithinDevice := int32(contextIndex)
 	node := audioNativeGlobal().Devices.first()
 	for node != nil {
 		device := (*AudioDeviceNative)(unsafe.Pointer(node))
-		if remaining < int32(device.Limit) {
+		if indexWithinDevice < int32(device.ContextLimit) {
 			break
 		}
-		remaining -= int32(device.Limit)
+		indexWithinDevice -= int32(device.ContextLimit)
 		node = node.next()
 	}
 	*(*unsafe.Pointer)(deviceOut) = unsafe.Pointer(node)
 	if node != nil {
-		*slotOut = int32(remaining)
+		*slotOut = int32(indexWithinDevice)
 		return unsafe.Pointer(slotOut)
 	}
 	*slotOut = -1
@@ -268,44 +275,44 @@ func resolveAudioContextSlot_487360(contextIndex int32, deviceOut unsafe.Pointer
 }
 
 func refreshAudioContext_4873C0(contextPtr unsafe.Pointer) int32 {
-	ctx := (*AudioContextNative)(contextPtr)
-	if ctx.Busy != 0 {
+	audioContext := (*AudioContextNative)(contextPtr)
+	if audioContext.VoiceListEditDepth != 0 {
 		return -2146304000
 	}
-	now := PlatformTicks()
-	delta := now - ctx.Last
-	if delta < ctx.Interval {
+	nowMillis := PlatformTicks()
+	elapsedMillis := nowMillis - audioContext.LastRefreshMillis
+	if elapsedMillis < audioContext.RefreshIntervalMillis {
 		return 0
 	}
-	ctx.Delta = delta
-	if ctx.Peak > 10*ctx.Interval {
-		ctx.Peak = 0
+	audioContext.LastRefreshDeltaMillis = elapsedMillis
+	if audioContext.PeakRefreshDeltaMillis > 10*audioContext.RefreshIntervalMillis {
+		audioContext.PeakRefreshDeltaMillis = 0
 	}
-	if delta > ctx.Peak {
-		ctx.Peak = delta
+	if elapsedMillis > audioContext.PeakRefreshDeltaMillis {
+		audioContext.PeakRefreshDeltaMillis = elapsedMillis
 	}
-	ctx.Group.Update()
-	if ctx.Master != nil {
-		ctx.Master.Update()
+	audioContext.Group.Update()
+	if audioContext.Master != nil {
+		audioContext.Master.Update()
 	}
-	updated := ctx.Master != nil && ctx.Master.IsUpdated() || ctx.Group.IsUpdated()
-	ctx.Last = now
-	for node := ctx.Voices.first(); node != nil; {
+	mixTimersUpdated := audioContext.Master != nil && audioContext.Master.IsUpdated() || audioContext.Group.IsUpdated()
+	audioContext.LastRefreshMillis = nowMillis
+	for node := audioContext.Voices.first(); node != nil; {
 		next := node.next()
 		voice := (*AudioVoiceNative)(unsafe.Pointer(node))
 		if voice.Flags&audioVoicePlaying != 0 && voice.Buffer != nil {
 			voice.Group.Update()
-			if updated || voice.Group.IsUpdated() || voice.Master != nil && voice.Master.IsUpdated() || voice.OwnerMixTimers != nil && voice.OwnerMixTimers.IsUpdated() {
+			if mixTimersUpdated || voice.Group.IsUpdated() || voice.Master != nil && voice.Master.IsUpdated() || voice.OwnerMixTimers != nil && voice.OwnerMixTimers.IsUpdated() {
 				mixAudioVoiceTimers_4BD840(unsafe.Pointer(voice))
 				audioNativeVoid(voice.Methods.Refresh, unsafe.Pointer(voice))
 			}
 		}
 		node = next
 	}
-	if ctx.Master != nil {
-		ctx.Master.ClearUpdated()
+	if audioContext.Master != nil {
+		audioContext.Master.ClearUpdated()
 	}
-	ctx.Group.ClearUpdated()
+	audioContext.Group.ClearUpdated()
 	return 0
 }
 
@@ -321,22 +328,22 @@ func firstAudioContext_4875B0(cursor unsafe.Pointer) unsafe.Pointer {
 }
 
 func nextAudioContext_4875D0(cursor unsafe.Pointer) unsafe.Pointer {
-	ctx := (*unsafe.Pointer)(cursor)
-	if *ctx != nil {
-		*ctx = unsafe.Pointer((*AudioContextNative)(*ctx).Link.next())
+	audioContext := (*unsafe.Pointer)(cursor)
+	if *audioContext != nil {
+		*audioContext = unsafe.Pointer((*AudioContextNative)(*audioContext).Link.next())
 	}
-	return *ctx
+	return *audioContext
 }
 
 func destroyAllAudioContexts_4875F0() int32 {
-	g := audioNativeGlobal()
-	g.Busy++
-	for n := g.Contexts.first(); n != nil; {
+	runtimeState := audioNativeGlobal()
+	runtimeState.ContextListEditDepth++
+	for n := runtimeState.Contexts.first(); n != nil; {
 		next := n.next()
 		destroyAudioContext_487680(unsafe.Pointer(n))
 		n = next
 	}
-	return int32(audioBusyEnd(&g.Busy))
+	return int32(finishAudioListEdit(&runtimeState.ContextListEditDepth))
 }
 
 func destroyAudioContext_487680(context unsafe.Pointer) {
@@ -345,17 +352,17 @@ func destroyAudioContext_487680(context unsafe.Pointer) {
 }
 
 func unlinkAudioContext_4876A0(context unsafe.Pointer) unsafe.Pointer {
-	g := audioNativeGlobal()
-	g.Busy++
+	runtimeState := audioNativeGlobal()
+	runtimeState.ContextListEditDepth++
 	(*AudioContextNative)(context).Link.remove()
-	audioBusyEnd(&g.Busy)
+	finishAudioListEdit(&runtimeState.ContextListEditDepth)
 	// The historical mixed pointer/status return is ignored by every caller.
 	return nil
 }
 
 func createAudioContextVoice_487750(contextPtr unsafe.Pointer) unsafe.Pointer {
-	ctx := (*AudioContextNative)(contextPtr)
-	if ctx.Count >= ctx.Limit {
+	audioContext := (*AudioContextNative)(contextPtr)
+	if audioContext.VoiceCount >= audioContext.VoiceLimit {
 		return nil
 	}
 	voice := allocateAudioVoice_4BD720(contextPtr)
@@ -446,7 +453,7 @@ func stopAudioVoicesByKind_487970(context unsafe.Pointer, kind int32) unsafe.Poi
 
 func initAudioBuffer_487C30(bufferPtr unsafe.Pointer) {
 	buffer := (*AudioBufferNative)(bufferPtr)
-	buffer.Data, buffer.Size, buffer.Format, buffer.Field24 = nil, 0, nil, 0
+	buffer.Data, buffer.Size, buffer.Format, buffer.Reserved18 = nil, 0, nil, 0
 	buffer.Chunks.init()
 }
 

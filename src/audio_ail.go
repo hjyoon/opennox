@@ -80,7 +80,7 @@ func initializeAudioDevice_43E940(devicePtr unsafe.Pointer) int {
 		return -2147221504 // 0x80040000
 	}
 	if devicePtr != nil {
-		(*legacy.AudioDeviceNative)(devicePtr).Limit = 1
+		(*legacy.AudioDeviceNative)(devicePtr).ContextLimit = 1
 	}
 	return 0
 }
@@ -161,7 +161,7 @@ func openAudioContextDriver_43EA20(contextPtr unsafe.Pointer) int {
 		return -2147221504 // 0x80040000
 	}
 	*memmap.PtrInt32(0x587000, waveOutServicePreferenceOffset_59DEFC) = 0
-	ctx.Limit = 24
+	ctx.VoiceLimit = 24
 	return 0
 }
 

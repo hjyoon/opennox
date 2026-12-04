@@ -341,15 +341,15 @@ func (f *e2eCleansingFlameFixture) observeTick() {
 				if dr != nil {
 					e2eLog.Printf("CLEANSING FLAME DRAWABLE STATE: wire=%d class=%x secondary=%p expected=%p listed=%d client=%v initial=%d,%d velocity=%x,%x damping=%x frame=%d start=%d",
 						p.wire, uint32(dr.Class()), dr.SecondaryClientUpdateFuncPtr, legacy.Get_nox_xxx_sprite_4CA540(), dr.InClientUpdateList, dr.PosVec,
-						dr.Field_81, dr.Field_82, dr.Field_117, dr.Field_118, dr.Field_119, now, dr.AnimationStartFrame)
+						dr.EffectReferenceX, dr.EffectReferenceY, dr.PredictionVelocityXBits, dr.PredictionVelocityYBits, dr.PredictionDampingBits, now, dr.AnimationStartFrame)
 				}
 			}
 			if dr != nil && dr.SecondaryClientUpdateFuncPtr == legacy.Get_nox_xxx_sprite_4CA540() && dr.InClientUpdateList != 0 {
-				if dr.TypeIDVal != uint32(p.kind) || uint16(dr.Field_127) != uint16(p.direction) ||
-					dr.Field_81 != uint32(uint16(p.position.X)) || dr.Field_82 != uint32(uint16(p.position.Y)) ||
-					dr.Field_119 != 0 ||
-					dr.Field_117 != math.Float32bits(float32(int8(int32(p.velocity.X*16)))*0.0625) ||
-					dr.Field_118 != math.Float32bits(float32(int8(int32(p.velocity.Y*16)))*0.0625) {
+				if dr.TypeIDVal != uint32(p.kind) || uint16(dr.EffectDirectionWord) != uint16(p.direction) ||
+					dr.EffectReferenceX != uint32(uint16(p.position.X)) || dr.EffectReferenceY != uint32(uint16(p.position.Y)) ||
+					dr.PredictionDampingBits != 0 ||
+					dr.PredictionVelocityXBits != math.Float32bits(float32(int8(int32(p.velocity.X*16)))*0.0625) ||
+					dr.PredictionVelocityYBits != math.Float32bits(float32(int8(int32(p.velocity.Y*16)))*0.0625) {
 					e2eError(fmt.Errorf("Cleansing Flame real prediction packet/drawable mismatch"))
 					return
 				}

@@ -41,8 +41,8 @@ func TestDrawArrow4B7920HighAddress(t *testing.T) {
 	updateCallback := legacy.Get_nox_xxx_updDrawMagicMissile_4CD9E0()
 	dr := &client.Drawable{
 		PosVec:              image.Pt(140, 260),
-		Field_81:            uint32(100),
-		Field_82:            uint32(200),
+		EffectReferenceX:    uint32(100),
+		EffectReferenceY:    uint32(200),
 		DrawFuncPtr:         drawCallback,
 		ClientUpdateFuncPtr: updateCallback,
 	}
@@ -95,8 +95,8 @@ func TestDrawArrow4B7920HighAddress(t *testing.T) {
 	if !activated || !decayed || !slaveCalled {
 		t.Fatalf("activated=%t decayed=%t slave=%t", activated, decayed, slaveCalled)
 	}
-	if dr.Field_81 != 140 || dr.Field_82 != 260 {
-		t.Fatalf("previous position = (%d, %d)", dr.Field_81, dr.Field_82)
+	if dr.EffectReferenceX != 140 || dr.EffectReferenceY != 260 {
+		t.Fatalf("previous position = (%d, %d)", dr.EffectReferenceX, dr.EffectReferenceY)
 	}
 	if dr.DrawFuncPtr != drawCallback || dr.ClientUpdateFuncPtr != updateCallback {
 		t.Fatalf("callbacks changed: draw=%p update=%p", dr.DrawFuncPtr, dr.ClientUpdateFuncPtr)
@@ -108,7 +108,7 @@ func TestDrawArrow4B7920HighAddress(t *testing.T) {
 
 func TestDrawArrow4B7920ShortMoveAndSpawnFailure(t *testing.T) {
 	t.Run("short move", func(t *testing.T) {
-		dr := &client.Drawable{PosVec: image.Pt(105, 205), Field_81: 100, Field_82: 200}
+		dr := &client.Drawable{PosVec: image.Pt(105, 205), EffectReferenceX: 100, EffectReferenceY: 200}
 		spawned := false
 		got := drawArrow4B7920(dr, &noxrender.Viewport{}, "ArrowTailLink", arrowDrawHooks4B7920{
 			typeID: func(string) int { return 1 },
@@ -118,13 +118,13 @@ func TestDrawArrow4B7920ShortMoveAndSpawnFailure(t *testing.T) {
 			},
 			slaveDraw: func(*noxrender.Viewport, *client.Drawable) int { return 3 },
 		})
-		if got != 3 || spawned || dr.Field_81 != 100 || dr.Field_82 != 200 {
-			t.Fatalf("draw=%d spawned=%t previous=(%d,%d)", got, spawned, dr.Field_81, dr.Field_82)
+		if got != 3 || spawned || dr.EffectReferenceX != 100 || dr.EffectReferenceY != 200 {
+			t.Fatalf("draw=%d spawned=%t previous=(%d,%d)", got, spawned, dr.EffectReferenceX, dr.EffectReferenceY)
 		}
 	})
 
 	t.Run("spawn failure", func(t *testing.T) {
-		dr := &client.Drawable{PosVec: image.Pt(140, 260), Field_81: 100, Field_82: 200}
+		dr := &client.Drawable{PosVec: image.Pt(140, 260), EffectReferenceX: 100, EffectReferenceY: 200}
 		activated, decayed := false, false
 		got := drawArrow4B7920(dr, &noxrender.Viewport{}, "WeakArrowTailLink", arrowDrawHooks4B7920{
 			typeID: func(name string) int {
@@ -138,8 +138,8 @@ func TestDrawArrow4B7920ShortMoveAndSpawnFailure(t *testing.T) {
 			decay:     func(*client.Drawable, int) { decayed = true },
 			slaveDraw: func(*noxrender.Viewport, *client.Drawable) int { return 5 },
 		})
-		if got != 5 || activated || decayed || dr.Field_81 != 100 || dr.Field_82 != 200 {
-			t.Fatalf("draw=%d activated=%t decayed=%t previous=(%d,%d)", got, activated, decayed, dr.Field_81, dr.Field_82)
+		if got != 5 || activated || decayed || dr.EffectReferenceX != 100 || dr.EffectReferenceY != 200 {
+			t.Fatalf("draw=%d activated=%t decayed=%t previous=(%d,%d)", got, activated, decayed, dr.EffectReferenceX, dr.EffectReferenceY)
 		}
 	})
 }

@@ -68,8 +68,8 @@ func TestUpdateManaBombCharge4CCAC0HighAddress(t *testing.T) {
 					t.Fatalf("orb %d not initialized: %+v, %+v", orbs, dr, effect)
 				}
 				if orbs == 1 {
-					if dr.Field_127 != frame%51 || byte(effect.Field_110>>24) != 0 {
-						t.Fatalf("first orb direction = (%d, %#x)", dr.Field_127, effect.Field_110)
+					if dr.EffectDirectionWord != frame%51 || byte(effect.Field_110>>24) != 0 {
+						t.Fatalf("first orb direction = (%d, %#x)", dr.EffectDirectionWord, effect.Field_110)
 					}
 				} else if orbs == 2 && byte(effect.Field_110>>24) != 1 {
 					t.Fatalf("reverse orb direction = %#x", effect.Field_110)

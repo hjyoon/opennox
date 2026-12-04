@@ -24,11 +24,11 @@ func (fx *DrawableFX) C() unsafe.Pointer {
 }
 
 func (d *Drawable) SetTurnUndeadEffect(direction byte, pos image.Point, cosine, sine float32, frame uint32, update unsafe.Pointer) {
-	d.Field_127 = d.Field_127&0xffff0000 | uint32(direction)
-	d.Field_117 = math.Float32bits(cosine * 4)
-	d.Field_118 = math.Float32bits(sine * 4)
-	d.Field_119 = 0
+	d.EffectDirectionWord = d.EffectDirectionWord&0xffff0000 | uint32(direction)
+	d.PredictionVelocityXBits = math.Float32bits(cosine * 4)
+	d.PredictionVelocityYBits = math.Float32bits(sine * 4)
+	d.PredictionDampingBits = 0
 	d.AnimationStartFrame = frame
-	d.Field_81, d.Field_82 = uint32(pos.X), uint32(pos.Y)
+	d.EffectReferenceX, d.EffectReferenceY = uint32(pos.X), uint32(pos.Y)
 	d.SecondaryClientUpdateFuncPtr = update
 }

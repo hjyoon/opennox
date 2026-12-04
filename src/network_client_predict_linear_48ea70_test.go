@@ -32,7 +32,7 @@ func TestDecodeClientPredictLinearState48EA70PacketWidth(t *testing.T) {
 		Code:      0x9234,
 		TypeID:    0x5678,
 		Pos:       image.Pt(10000, 20000),
-		Field127:  0xbeef,
+		Direction: 0xbeef,
 		Damping:   -16,
 		VelocityX: 127,
 		VelocityY: -128,
@@ -68,7 +68,7 @@ func TestHandleClientPredictLinearNative48EA70Disconnected(t *testing.T) {
 }
 
 func TestHandleClientPredictLinearNative48EA70HighAddress(t *testing.T) {
-	dr := &client.Drawable{Field_127: 0xabcd0000}
+	dr := &client.Drawable{EffectDirectionWord: 0xabcd0000}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
@@ -117,16 +117,16 @@ func TestHandleClientPredictLinearNative48EA70HighAddress(t *testing.T) {
 	if got := handleClientPredictLinearNative48EA70(data, hooks); got != 14 {
 		t.Fatalf("consumed bytes = %d, want 14", got)
 	}
-	if dr.Field_127 != 0xabcdbeef || dr.AnimationStartFrame != 1234 || dr.Field_81 != 1000 || dr.Field_82 != 2000 {
-		t.Fatalf("integer fields = field127:%#x start:%d origin:(%d,%d)", dr.Field_127, dr.AnimationStartFrame, dr.Field_81, dr.Field_82)
+	if dr.EffectDirectionWord != 0xabcdbeef || dr.AnimationStartFrame != 1234 || dr.EffectReferenceX != 1000 || dr.EffectReferenceY != 2000 {
+		t.Fatalf("integer fields = field127:%#x start:%d origin:(%d,%d)", dr.EffectDirectionWord, dr.AnimationStartFrame, dr.EffectReferenceX, dr.EffectReferenceY)
 	}
-	if got := math.Float32frombits(dr.Field_117); got != 1.5 {
+	if got := math.Float32frombits(dr.PredictionVelocityXBits); got != 1.5 {
 		t.Fatalf("velocity X = %g, want 1.5", got)
 	}
-	if got := math.Float32frombits(dr.Field_118); got != -2 {
+	if got := math.Float32frombits(dr.PredictionVelocityYBits); got != -2 {
 		t.Fatalf("velocity Y = %g, want -2", got)
 	}
-	if got := math.Float32frombits(dr.Field_119); got != 0.25 {
+	if got := math.Float32frombits(dr.PredictionDampingBits); got != 0.25 {
 		t.Fatalf("damping = %g, want 0.25", got)
 	}
 	if dr.SecondaryClientUpdateFuncPtr != unsafe.Pointer(secondaryMarker) {
@@ -159,12 +159,12 @@ func TestHandleClientPredictLinearNative48EA70Guards(t *testing.T) {
 
 func TestClientPredictLinearPosition4CA540(t *testing.T) {
 	dr := &client.Drawable{
-		AnimationStartFrame: 100,
-		Field_81:            100,
-		Field_82:            200,
-		Field_117:           math.Float32bits(2),
-		Field_118:           math.Float32bits(-1),
-		Field_119:           math.Float32bits(0.25),
+		AnimationStartFrame:     100,
+		EffectReferenceX:        100,
+		EffectReferenceY:        200,
+		PredictionVelocityXBits: math.Float32bits(2),
+		PredictionVelocityYBits: math.Float32bits(-1),
+		PredictionDampingBits:   math.Float32bits(0.25),
 	}
 	if got := clientPredictLinearPosition4CA540(dr, 100); got != image.Pt(102, 199) {
 		t.Fatalf("one-step position = %v, want (102,199)", got)
@@ -176,12 +176,12 @@ func TestClientPredictLinearPosition4CA540(t *testing.T) {
 
 func TestUpdateClientPredictLinearNative4CA540HighAddress(t *testing.T) {
 	dr := &client.Drawable{
-		AnimationStartFrame: 100,
-		Field_81:            100,
-		Field_82:            200,
-		Field_117:           math.Float32bits(2),
-		Field_118:           math.Float32bits(-1),
-		Field_119:           math.Float32bits(0.25),
+		AnimationStartFrame:     100,
+		EffectReferenceX:        100,
+		EffectReferenceY:        200,
+		PredictionVelocityXBits: math.Float32bits(2),
+		PredictionVelocityYBits: math.Float32bits(-1),
+		PredictionDampingBits:   math.Float32bits(0.25),
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
@@ -223,7 +223,7 @@ func TestUpdateClientPredictLinearNative4CA540HighAddress(t *testing.T) {
 }
 
 func TestUpdateClientPredictLinearNative4CA540Removal(t *testing.T) {
-	dr := &client.Drawable{AnimationStartFrame: 7, Field_81: 100, Field_82: 200}
+	dr := &client.Drawable{AnimationStartFrame: 7, EffectReferenceX: 100, EffectReferenceY: 200}
 	removed := 0
 	hooks := clientPredictLinearUpdateHooks4CA540{
 		frame: func() uint32 { return 7 },
@@ -242,7 +242,7 @@ func TestUpdateClientPredictLinearNative4CA540Removal(t *testing.T) {
 		t.Fatalf("invisible update = (%d, %d removals), want (0, 1)", got, removed)
 	}
 
-	dr.Field_81 = 0
+	dr.EffectReferenceX = 0
 	moveCalls := 0
 	hooks.move = func(*client.Drawable, int, int) { moveCalls++ }
 	hooks.visible = func(int, int) int {

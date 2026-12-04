@@ -53,7 +53,7 @@ func TestInventoryStateNativeLayout(t *testing.T) {
 	prefix := unsafe.Offsetof(owner.ScriptPickup) + unsafe.Sizeof(owner.ScriptPickup)
 	// Drawable appends a Go-only clientHandle after its aligned C prefix.
 	align := unsafe.Alignof(drawable)
-	drawablePrefix := (unsafe.Offsetof(drawable.Field_127) + unsafe.Sizeof(drawable.Field_127) + align - 1) &^ (align - 1)
+	drawablePrefix := (unsafe.Offsetof(drawable.EffectDirectionWord) + unsafe.Sizeof(drawable.EffectDirectionWord) + align - 1) &^ (align - 1)
 	want := [20]uintptr{
 		pointer, drawablePrefix, unsafe.Offsetof(drawable.TypeIDVal), unsafe.Offsetof(drawable.ObjClass), unsafe.Offsetof(drawable.NextDrawable),
 		unsafe.Sizeof(drawable.TypeIDVal), unsafe.Sizeof(drawable.ObjClass), unsafe.Sizeof(drawable.NextDrawable),

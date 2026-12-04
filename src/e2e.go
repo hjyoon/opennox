@@ -6006,21 +6006,21 @@ func (sc *e2eScenario) TurnUndeadFX(name string) {
 		}
 		seen := make(map[uint16]bool, turnUndeadFXDrawableCount48EA70)
 		for i, dr := range created {
-			direction := uint16(dr.Field_127)
+			direction := uint16(dr.EffectDirectionWord)
 			if direction > 252 || direction%6 != 0 || seen[direction] {
 				e2eError(fmt.Errorf("turn-undead drawable %d direction = %d, duplicate=%t", i, direction, seen[direction]))
 				return
 			}
 			seen[direction] = true
 			cosine, sine := server.SinCosDir(byte(direction))
-			if dr.Field_117 != math.Float32bits(cosine*4) || dr.Field_118 != math.Float32bits(sine*4) || dr.Field_119 != 0 {
+			if dr.PredictionVelocityXBits != math.Float32bits(cosine*4) || dr.PredictionVelocityYBits != math.Float32bits(sine*4) || dr.PredictionDampingBits != 0 {
 				e2eError(fmt.Errorf("turn-undead drawable %d velocity = (%g,%g) damping:%#x for direction %d",
-					i, math.Float32frombits(dr.Field_117), math.Float32frombits(dr.Field_118), dr.Field_119, direction))
+					i, math.Float32frombits(dr.PredictionVelocityXBits), math.Float32frombits(dr.PredictionVelocityYBits), dr.PredictionDampingBits, direction))
 				return
 			}
-			if dr.PosVec != packetPos || dr.Field_81 != uint32(packetPos.X) || dr.Field_82 != uint32(packetPos.Y) || dr.AnimationStartFrame != frame {
+			if dr.PosVec != packetPos || dr.EffectReferenceX != uint32(packetPos.X) || dr.EffectReferenceY != uint32(packetPos.Y) || dr.AnimationStartFrame != frame {
 				e2eError(fmt.Errorf("turn-undead drawable %d state = pos:%v origin:(%d,%d) frame:%d, want pos:%v frame:%d",
-					i, dr.PosVec, dr.Field_81, dr.Field_82, dr.AnimationStartFrame, packetPos, frame))
+					i, dr.PosVec, dr.EffectReferenceX, dr.EffectReferenceY, dr.AnimationStartFrame, packetPos, frame))
 				return
 			}
 			if dr.DrawFuncPtr != typ.DrawFunc || dr.ClientUpdateFuncPtr != typ.ClientUpdate || dr.SecondaryClientUpdateFuncPtr != legacy.Get_nox_xxx_sprite_4CA540() {

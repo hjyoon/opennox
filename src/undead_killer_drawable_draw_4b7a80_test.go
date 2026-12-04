@@ -70,8 +70,8 @@ func TestDrawUndeadKiller4B7A80HighAddress(t *testing.T) {
 		ZVal:                uint16(int16(7)),
 		ZVal2:               uint16(int16(5)),
 		AnimationStartFrame: math.MaxUint32 - 5,
-		Field_81:            0x10002 + 96,
-		Field_82:            0x1fffc + 128,
+		EffectReferenceX:    0x10002 + 96,
+		EffectReferenceY:    0x1fffc + 128,
 	}
 	orb := &client.Drawable{}
 	orb.UnionEffect().Field_110 = 0x11223344
@@ -122,7 +122,7 @@ func TestDrawUndeadKiller4B7A80HighAddress(t *testing.T) {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	effect := orb.UnionEffect()
-	wantEndpoints := uint32(uint16(source.Field_81)) | uint32(uint16(source.Field_82))<<16
+	wantEndpoints := uint32(uint16(source.EffectReferenceX)) | uint32(uint16(source.EffectReferenceY))<<16
 	if effect.Field_108 != wantEndpoints || effect.Field_110 != 0x07223344 || effect.Field_111 != 0xaa000009 {
 		t.Fatalf("orb state = endpoints:%#x field110:%#x field111:%#x", effect.Field_108, effect.Field_110, effect.Field_111)
 	}

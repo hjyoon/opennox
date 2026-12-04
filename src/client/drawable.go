@@ -628,8 +628,8 @@ type Drawable struct {
 	PreviousAnimationFrame       uint32         // PE32 +0x138. Saved by 0045AB80 before the frame changes.
 	AnimationStartFrame          uint32         // PE32 +0x13C. Used by animation and effect callbacks.
 	LastActivationFrame          uint32         // PE32 +0x140. Set by 0045A360 and refreshed by 0048E970.
-	Field_81                     uint32         // 81, 324
-	Field_82                     uint32         // 82, 328
+	EffectReferenceX             uint32         // PE32 +0x144. Prediction origin (004CA540), arrow trail origin (004B7920/004B79D0), or UndeadKiller target (004B7A80).
+	EffectReferenceY             uint32         // PE32 +0x148. Y coordinate of the effect reference point.
 	NextOffscreenCleanup         *Drawable      // PE32 +0x14C. Linked by 0049BAB0.
 	PreviousOffscreenCleanup     *Drawable      // PE32 +0x150. Linked by 0049BAB0.
 	LastVisibleDrawFrame         uint32         // PE32 offset 0x154.
@@ -660,9 +660,9 @@ type Drawable struct {
 	EffectListHead               *DrawableFX    // PE32 offset 456. Head of this drawable's effect list.
 	SecondaryClientUpdateFuncPtr unsafe.Pointer // PE32 +0x1CC. Dispatched by 0049BD70.
 	ClientUpdateFuncPtr          unsafe.Pointer // 116, 464
-	Field_117                    uint32         // 117, 468
-	Field_118                    uint32         // 118, 472
-	Field_119                    uint32         // 119, 476
+	PredictionVelocityXBits      uint32         // PE32 +0x1D4. Float32 bits stored by 0048F18E and read by 004CA540.
+	PredictionVelocityYBits      uint32         // PE32 +0x1D8. Float32 bits stored by 0048F1A6 and read by 004CA540.
+	PredictionDampingBits        uint32         // PE32 +0x1DC. Float32 bits stored by 0048F1C0 and read by 004CA540.
 	FadingOut                    uint32         // PE32 offset 0x1E0.
 	WasVisible                   uint32         // PE32 offset 0x1E4.
 	HiddenByServer               uint32         // PE32 offset 0x1E8.
@@ -670,7 +670,7 @@ type Drawable struct {
 	Field_124                    unsafe.Pointer // 124, 496
 	Field_125                    uint32         // 125, 500
 	Field_126                    uint32         // 126, 504
-	Field_127                    uint32         // 127, 508
+	EffectDirectionWord          uint32         // PE32 +0x1FC. 0048F175, 004995EE and 004998C8 write the direction in the low WORD.
 	clientHandle                 uintptr        // EXT
 }
 

@@ -50,11 +50,10 @@ type arrowDrawHooks4B7920 struct {
 	decayTime int
 }
 
-// drawArrow4B7920 replaces the PE32 callback, which treated a native-width
-// Drawable as []uint32. On 64-bit hosts its write to index 82 lands on the
-// low half of DrawFuncPtr instead of Field_82 and corrupts the next draw call.
+// drawArrow4B7920 measures from the last trail origin at PE32 drawable
+// +0x144/+0x148 before storing the start of the next segment.
 func drawArrow4B7920(dr *client.Drawable, vp *noxrender.Viewport, tailType string, hooks arrowDrawHooks4B7920) int {
-	previous := image.Pt(int(int32(dr.Field_81)), int(int32(dr.Field_82)))
+	previous := image.Pt(int(int32(dr.EffectReferenceX)), int(int32(dr.EffectReferenceY)))
 	delta := dr.PosVec.Sub(previous)
 	distanceSquared := int64(delta.X)*int64(delta.X) + int64(delta.Y)*int64(delta.Y)
 	if distanceSquared > 200 {
@@ -64,8 +63,8 @@ func drawArrow4B7920(dr *client.Drawable, vp *noxrender.Viewport, tailType strin
 			effect.Field_108 = uint32(dr.PosVec.X)
 			effect.Field_109 = uint32(dr.PosVec.Y)
 			hooks.activate(tail)
-			dr.Field_81 = uint32(dr.PosVec.X)
-			dr.Field_82 = uint32(dr.PosVec.Y)
+			dr.EffectReferenceX = uint32(dr.PosVec.X)
+			dr.EffectReferenceY = uint32(dr.PosVec.Y)
 			hooks.decay(tail, hooks.decayTime)
 		}
 	}

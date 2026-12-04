@@ -53,7 +53,7 @@ func spawnUndeadKillerOrb4B7A80(source *client.Drawable, whiteOrbType int, hooks
 		return
 	}
 	effect := orb.UnionEffect()
-	effect.Field_108 = uint32(uint16(source.Field_81)) | uint32(uint16(source.Field_82))<<16
+	effect.Field_108 = uint32(uint16(source.EffectReferenceX)) | uint32(uint16(source.EffectReferenceY))<<16
 	effect.Field_110 = effect.Field_110&0x00ffffff | uint32(size)<<24
 	effect.Field_111 = effect.Field_111&0xff000000 | uint32(byte(hooks.random(3, 10)))
 	hooks.activate(orb)
@@ -69,7 +69,7 @@ func drawUndeadKiller4B7A80(source *client.Drawable, vp *noxrender.Viewport, whi
 	}
 
 	point := vp.ToScreenPos(source.PosVec).Add(image.Pt(0, -int(int16(source.ZVal2))-int(int16(source.ZVal))))
-	radius := 8 - int(undeadKillerDistance4B7A80(source.PosVec, source.Field_81, source.Field_82))/40
+	radius := 8 - int(undeadKillerDistance4B7A80(source.PosVec, source.EffectReferenceX, source.EffectReferenceY))/40
 	if radius < 0 {
 		radius = 1
 	}

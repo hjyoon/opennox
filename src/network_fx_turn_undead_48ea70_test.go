@@ -53,10 +53,10 @@ func TestHandleTurnUndeadFXNative48EA70HighAddress(t *testing.T) {
 			}
 			direction := spawnCount * 6
 			dr := &client.Drawable{
-				Field_127:           0xabcd0000,
-				Field_119:           0xffffffff,
-				DrawFuncPtr:         unsafe.Pointer(drawMarker),
-				ClientUpdateFuncPtr: unsafe.Pointer(updateMarker),
+				EffectDirectionWord:   0xabcd0000,
+				PredictionDampingBits: 0xffffffff,
+				DrawFuncPtr:           unsafe.Pointer(drawMarker),
+				ClientUpdateFuncPtr:   unsafe.Pointer(updateMarker),
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 				t.Skipf("allocator returned a low address: %p", dr)
@@ -102,18 +102,18 @@ func TestHandleTurnUndeadFXNative48EA70HighAddress(t *testing.T) {
 	}
 	for _, dr := range drawables {
 		direction := directions[dr]
-		if dr.Field_127 != 0xabcd0000|uint32(direction) {
-			t.Errorf("direction %d field 127 = %#x", direction, dr.Field_127)
+		if dr.EffectDirectionWord != 0xabcd0000|uint32(direction) {
+			t.Errorf("direction %d field 127 = %#x", direction, dr.EffectDirectionWord)
 		}
-		if got, want := math.Float32frombits(dr.Field_117), float32(direction)/2; got != want {
+		if got, want := math.Float32frombits(dr.PredictionVelocityXBits), float32(direction)/2; got != want {
 			t.Errorf("direction %d velocity X = %g, want %g", direction, got, want)
 		}
-		if got, want := math.Float32frombits(dr.Field_118), -float32(direction)/4; got != want {
+		if got, want := math.Float32frombits(dr.PredictionVelocityYBits), -float32(direction)/4; got != want {
 			t.Errorf("direction %d velocity Y = %g, want %g", direction, got, want)
 		}
-		if dr.Field_119 != 0 || dr.AnimationStartFrame != frame || dr.Field_81 != uint32(pos.X) || dr.Field_82 != uint32(pos.Y) {
+		if dr.PredictionDampingBits != 0 || dr.AnimationStartFrame != frame || dr.EffectReferenceX != uint32(pos.X) || dr.EffectReferenceY != uint32(pos.Y) {
 			t.Errorf("direction %d state = damping:%#x frame:%#x origin:(%#x,%#x)",
-				direction, dr.Field_119, dr.AnimationStartFrame, dr.Field_81, dr.Field_82)
+				direction, dr.PredictionDampingBits, dr.AnimationStartFrame, dr.EffectReferenceX, dr.EffectReferenceY)
 		}
 		if dr.SecondaryClientUpdateFuncPtr != unsafe.Pointer(secondaryMarker) {
 			t.Errorf("direction %d secondary update = %p, want %p", direction, dr.SecondaryClientUpdateFuncPtr, secondaryMarker)

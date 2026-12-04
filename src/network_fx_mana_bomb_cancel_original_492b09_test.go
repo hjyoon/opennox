@@ -112,7 +112,7 @@ func TestManaBombCancelOriginal492B09(t *testing.T) {
 					if fail {
 						return nil
 					}
-					d := &client.Drawable{PosVec: pos, ZVal: uint16(pattern), VelZ: int8(in.Fill), AngleOrIdleState: in.Fill, Field_127: pattern}
+					d := &client.Drawable{PosVec: pos, ZVal: uint16(pattern), VelZ: int8(in.Fill), AngleOrIdleState: in.Fill, EffectDirectionWord: pattern}
 					e := d.UnionEffect()
 					e.Field_108, e.Field_109, e.Field_110, e.Field_111, e.Field_112 = pattern, pattern, pattern, pattern, pattern
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(d)) <= math.MaxUint32 {

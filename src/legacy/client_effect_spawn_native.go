@@ -49,7 +49,7 @@ func setManaBombOrbPayload(dr *client.Drawable, path *[4]C.short, angle uint16, 
 	payload[10], payload[11], payload[12] = byte(angle), reverse, fade
 	payload[13], payload[14] = mode, mode
 	dr.ClientUpdateFuncPtr = C.sub_4CA720
-	dr.Field_127 = dr.Field_127&0xffff0000 | uint32(angle)
+	dr.EffectDirectionWord = dr.EffectDirectionWord&0xffff0000 | uint32(angle)
 }
 
 //export nox_client_mana_bomb_orb_set_payload_499520

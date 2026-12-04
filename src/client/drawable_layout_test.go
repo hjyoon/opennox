@@ -234,7 +234,7 @@ func TestDrawableNativeLayout(t *testing.T) {
 		{"Field_113", unsafe.Offsetof(dr.Field_113)},
 		{"EffectListHead", unsafe.Offsetof(dr.EffectListHead)},
 		{"ClientUpdateFuncPtr", unsafe.Offsetof(dr.ClientUpdateFuncPtr)},
-		{"Field_117", unsafe.Offsetof(dr.Field_117)},
+		{"PredictionVelocityXBits", unsafe.Offsetof(dr.PredictionVelocityXBits)},
 		{"Field_124", unsafe.Offsetof(dr.Field_124)},
 		{"Field_125", unsafe.Offsetof(dr.Field_125)},
 		{"clientHandle", unsafe.Offsetof(dr.clientHandle)},

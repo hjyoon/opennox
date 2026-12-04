@@ -42,8 +42,8 @@ func TestDrawablePredicateNativeLayout(t *testing.T) {
 	var dr client.Drawable
 	word := unsafe.Sizeof(uintptr(0))
 	align := unsafe.Alignof(dr)
-	prefix := (unsafe.Offsetof(dr.Field_127) + unsafe.Sizeof(dr.Field_127) + align - 1) &^ (align - 1)
-	want := [13]uintptr{word, prefix, unsafe.Offsetof(dr.ObjClass), unsafe.Offsetof(dr.ObjFlags), unsafe.Offsetof(dr.DrawFuncPtr), unsafe.Sizeof(dr.ObjClass), unsafe.Sizeof(dr.ObjFlags), unsafe.Sizeof(dr.DrawFuncPtr), unsafe.Offsetof(dr.Field_127), unsafe.Sizeof(dr.Field_127), 4, word, word}
+	prefix := (unsafe.Offsetof(dr.EffectDirectionWord) + unsafe.Sizeof(dr.EffectDirectionWord) + align - 1) &^ (align - 1)
+	want := [13]uintptr{word, prefix, unsafe.Offsetof(dr.ObjClass), unsafe.Offsetof(dr.ObjFlags), unsafe.Offsetof(dr.DrawFuncPtr), unsafe.Sizeof(dr.ObjClass), unsafe.Sizeof(dr.ObjFlags), unsafe.Sizeof(dr.DrawFuncPtr), unsafe.Offsetof(dr.EffectDirectionWord), unsafe.Sizeof(dr.EffectDirectionWord), 4, word, word}
 	if got := drawablePredicateNativeLayoutC(); got != want {
 		t.Fatal("native Drawable predicate fields and C function-pointer ABI", got, want)
 	}

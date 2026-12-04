@@ -109,7 +109,7 @@ func spawnManaBombOrb4CA720(typ int, start, end image.Point, angle byte, reverse
 	}
 	effect.Field_111 = effect.Field_111&0xff000000 | uint32(byte(hooks.random(3, 10)))
 	orb.ClientUpdateFuncPtr = legacy.Get_sub_4CA720()
-	orb.Field_127 = orb.Field_127&0xffff0000 | uint32(angle)
+	orb.EffectDirectionWord = orb.EffectDirectionWord&0xffff0000 | uint32(angle)
 	hooks.activate(orb)
 }
 

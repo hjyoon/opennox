@@ -309,7 +309,7 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		case "clip-corner":
 			dr.ZVal, dr.ZVal2 = 0, 0
 		}
-		dr.Field_81, dr.Field_82 = uint32(int32(previous.X)), uint32(int32(previous.Y))
+		dr.EffectReferenceX, dr.EffectReferenceY = uint32(int32(previous.X)), uint32(int32(previous.Y))
 		dr.AnimationFrame = 1
 		dr.UnionEffect().Field_108, dr.UnionEffect().Field_109 = uint32(int32(previous.X)), uint32(int32(previous.Y))
 		dr.UnionEffect().Field_111 = 0xabcddcba
@@ -338,7 +338,7 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		expectedDR := *dr
 		spawned := !isTail && style != "short" && style != "threshold" && style != "pool-full"
 		if spawned {
-			expectedDR.Field_81, expectedDR.Field_82 = uint32(pos.X), uint32(pos.Y)
+			expectedDR.EffectReferenceX, expectedDR.EffectReferenceY = uint32(pos.X), uint32(pos.Y)
 		}
 		var result int
 		if direct {

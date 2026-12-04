@@ -17,7 +17,7 @@ type clientPredictLinearState48EA70 struct {
 	Code      uint16
 	TypeID    uint16
 	Pos       image.Point
-	Field127  uint16
+	Direction uint16
 	Damping   int8
 	VelocityX int8
 	VelocityY int8
@@ -42,7 +42,7 @@ func decodeClientPredictLinearState48EA70(data []byte) (clientPredictLinearState
 			int(binary.LittleEndian.Uint16(data[5:7])),
 			int(binary.LittleEndian.Uint16(data[7:9])),
 		),
-		Field127:  binary.LittleEndian.Uint16(data[9:11]),
+		Direction: binary.LittleEndian.Uint16(data[9:11]),
 		Damping:   int8(data[11]),
 		VelocityX: int8(data[12]),
 		VelocityY: int8(data[13]),
@@ -70,16 +70,15 @@ func handleClientPredictLinearNative48EA70(data []byte, hooks clientPredictLinea
 		return clientPredictLinearPacketSize48EA70
 	}
 
-	// These are named native fields corresponding to PE32 fields 127 and
-	// 117..119. Raw offsets 508 and 468..476 do not describe a widened
-	// Drawable and can overwrite pointers on 64-bit hosts.
-	dr.Field_127 = dr.Field_127&0xffff0000 | uint32(state.Field127)
-	dr.Field_117 = math.Float32bits(float32(state.VelocityX) * 0.0625)
-	dr.Field_118 = math.Float32bits(float32(state.VelocityY) * 0.0625)
-	dr.Field_119 = math.Float32bits(float32(state.Damping) * 0.0625)
+	// Opcode 0xB5 writes a 16-bit direction at PE32 drawable +0x1FC.
+	// Preserve the upper half of the native field.
+	dr.EffectDirectionWord = dr.EffectDirectionWord&0xffff0000 | uint32(state.Direction)
+	dr.PredictionVelocityXBits = math.Float32bits(float32(state.VelocityX) * 0.0625)
+	dr.PredictionVelocityYBits = math.Float32bits(float32(state.VelocityY) * 0.0625)
+	dr.PredictionDampingBits = math.Float32bits(float32(state.Damping) * 0.0625)
 	dr.AnimationStartFrame = hooks.frame()
-	dr.Field_81 = uint32(state.Pos.X)
-	dr.Field_82 = uint32(state.Pos.Y)
+	dr.EffectReferenceX = uint32(state.Pos.X)
+	dr.EffectReferenceY = uint32(state.Pos.Y)
 	dr.SecondaryClientUpdateFuncPtr = hooks.secondaryUpdate
 	hooks.activate(dr)
 	return clientPredictLinearPacketSize48EA70
@@ -114,9 +113,9 @@ func clientPredictLinearFloatToInt4CA540(value float32) int32 {
 // clientPredictLinearPosition4CA540 reconstructs the predicted position from
 // the packet's initial point on every frame, matching GAME.EXE 004CA540.
 func clientPredictLinearPosition4CA540(dr *client.Drawable, frame uint32) image.Point {
-	damping := float64(math.Float32frombits(dr.Field_119))
-	velocityX := float64(math.Float32frombits(dr.Field_117))
-	velocityY := float64(math.Float32frombits(dr.Field_118))
+	damping := float64(math.Float32frombits(dr.PredictionDampingBits))
+	velocityX := float64(math.Float32frombits(dr.PredictionVelocityXBits))
+	velocityY := float64(math.Float32frombits(dr.PredictionVelocityYBits))
 	var displacementX, displacementY float64
 
 	steps := frame - dr.AnimationStartFrame + 1
@@ -130,10 +129,10 @@ func clientPredictLinearPosition4CA540(dr *client.Drawable, frame uint32) image.
 		displacementY += velocityY
 	}
 
-	xValue := float32(float64(int32(dr.Field_81)) + displacementX)
+	xValue := float32(float64(int32(dr.EffectReferenceX)) + displacementX)
 	// GAME.EXE rounds the accumulated Y displacement to float before adding
 	// the initial coordinate.
-	yValue := float32(float64(int32(dr.Field_82)) + float64(float32(displacementY)))
+	yValue := float32(float64(int32(dr.EffectReferenceY)) + float64(float32(displacementY)))
 	return image.Pt(
 		int(clientPredictLinearFloatToInt4CA540(xValue)),
 		int(clientPredictLinearFloatToInt4CA540(yValue)),

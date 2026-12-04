@@ -163,7 +163,7 @@ func game3TestMapRecord(version uint16, withFlags bool) []byte {
 func TestGame3MapSpriteCABIAndRetainedCurrentC(t *testing.T) {
 	layout := cfixture.Game3DrawLayouts()
 	align := unsafe.Alignof(client.Drawable{})
-	prefix := (unsafe.Offsetof(client.Drawable{}.Field_127) + 4 + align - 1) &^ (align - 1)
+	prefix := (unsafe.Offsetof(client.Drawable{}.EffectDirectionWord) + 4 + align - 1) &^ (align - 1)
 	// Go appends a private client handle after the exact native C prefix.
 	if layout[0] != prefix || unsafe.Sizeof(client.Drawable{}) != prefix+unsafe.Sizeof(uintptr(0)) || layout[1] != unsafe.Sizeof(server.EquipmentData{}) || layout[2] != unsafe.Offsetof(server.EquipmentData{}.ModifierEffects) || layout[3] != unsafe.Offsetof(client.Drawable{}.Union) {
 		t.Fatalf("actual native C/Go layout mismatch: %v", layout)

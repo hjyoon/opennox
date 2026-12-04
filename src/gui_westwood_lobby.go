@@ -435,7 +435,7 @@ func (st *westwoodLobbyScreen) showWait(id strman.ID) bool {
 		return false
 	}
 	st.wait.SetFunc94(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-		if click, ok := ev.(*WindowEvent0x4007); ok && click.Win.ID() == guiDialogDisconnectID {
+		if click, ok := ev.(*WindowControlActivated); ok && click.Control.ID() == guiDialogDisconnectID {
 			st.cancelRequest()
 			backFromWestwoodLobby()
 			return gui.RawEventResp(1)
@@ -541,10 +541,10 @@ func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Windo
 		return nil
 	}
 	switch ev := ev.(type) {
-	case *WindowEvent0x4005:
+	case *WindowControlMouseEnter:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
-	case *WindowEvent0x4007:
-		switch ev.Win.ID() {
+	case *WindowControlActivated:
+		switch ev.Control.ID() {
 		case westwoodLobbyFind:
 			st.showFindPage()
 		case 1903:
@@ -567,14 +567,14 @@ func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Windo
 			return nil
 		}
 		clientPlaySoundSpecial(sound.SoundShellClick, 100)
-	case *WindowEvent0x4010:
-		switch ev.Win.ID() {
+	case *WindowListSelection:
+		switch ev.List.ID() {
 		case 1908:
-			if ev.Val < uintptr(len(st.rooms)) && st.chat != nil {
-				st.join(st.rooms[ev.Val].ID)
+			if ev.RowIndex < uintptr(len(st.rooms)) && st.chat != nil {
+				st.join(st.rooms[ev.RowIndex].ID)
 			}
 		case 1909:
-			st.chooseRecipient(int(ev.Val))
+			st.chooseRecipient(int(ev.RowIndex))
 		}
 	default:
 		if ev.EventCode() == 0x401F { // text entry committed with Enter

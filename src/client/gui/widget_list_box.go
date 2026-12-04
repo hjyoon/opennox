@@ -508,7 +508,7 @@ func scrollListBoxAddLine(win *Window, str string, colorArg int) bool {
 			return false
 		}
 		ind = min(ind, len(items)-1)
-		scrollListBoxNotify(win, 0x401B, 1, 0)
+		scrollListBoxNotify(win, EventListTrimFirstRows, 1, 0)
 		copy(items[ind+1:], items[ind:len(items)-1])
 	} else {
 		copy(items[ind+1:int(d.ItemCount)+1], items[ind:int(d.ItemCount)])
@@ -616,7 +616,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		return RawEventResp(0)
 	}
 	switch e.EventCode() {
-	case 0x4000, 0x4007:
+	case EventControlHeld, EventControlActivated:
 		ptr := windowEventArg1Pointer(e, a1)
 		if ptr != nil && ptr == d.ScrollUpButton && d.ScrollOffset > 0 {
 			scrollListBoxScrollLines(win, -1)
@@ -626,7 +626,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	case 0x4004:
 		scrollListBoxLayoutControls(win, image.Pt(int(a1), int(a2)))
 		scrollListBoxReflow(win)
-	case 0x4009:
+	case EventSliderChanged:
 		if slider := scrollListBoxWindow(d.ScrollSlider); slider != nil {
 			if sd := (*SliderData)(slider.WidgetData); sd != nil {
 				// The slider has already positioned its thumb. The original
@@ -637,13 +637,13 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 				scrollListBoxSetScrollImpl(win, int(sd.Max)-int(a2), false)
 			}
 		}
-	case 0x400D:
+	case EventListAddText:
 		if scrollListBoxAddLine(win, alloc.GoString16((*uint16)(windowEventArg1Pointer(e, a1))), int(a2)) {
 			return RawEventResp(1)
 		}
-	case 0x400E:
+	case EventListDeleteItem:
 		scrollListBoxDelete(win, int(a1))
-	case 0x400F:
+	case EventListClear:
 		items := scrollListBoxItems(d)
 		for i := range items {
 			items[i] = ScrollListBoxItem{}
@@ -654,13 +654,13 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		d.ContentHeight, d.ItemCount, d.InsertIndex = 0, 0, 0
 		scrollListBoxClearSelection(d, win)
 		scrollListBoxReflow(win)
-	case 0x4012:
+	case EventListSetInsertIndex:
 		if int(a1) < 0 {
 			d.InsertIndex = 0
 		} else {
 			d.InsertIndex = uint16(min(int(a1), int(d.ItemCount)))
 		}
-	case 0x4013:
+	case EventListSetSelection:
 		ind := int(a1)
 		if ind < 0 || ind >= int(d.ItemCount) || scrollListBoxItems(d)[ind].Text[0] == 0 {
 			scrollListBoxClearSelection(d, win)
@@ -678,39 +678,39 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		} else if int(item.ContentBottom) > int(d.ScrollOffset)+int(d.ViewportHeight) {
 			scrollListBoxSetScroll(win, int(item.ContentBottom)-int(d.ViewportHeight))
 		}
-	case 0x4014:
+	case EventListGetSelection:
 		if d.MultiSelect != 0 {
 			return RawEventResp(uintptr(unsafe.Pointer(d.SelectedIndices)))
 		}
 		return RawEventResp(uintptr(scrollListBoxSelection(win)))
-	case 0x4015:
+	case EventListToggleSelection:
 		if d.MultiSelect != 0 {
 			scrollListBoxToggleSelection(d, win, int(a1))
 		}
-	case 0x4016:
+	case EventListGetItemText:
 		ind := int(a1)
 		if ind >= 0 && ind < int(d.ItemCount) {
 			return RawEventResp(uintptr(unsafe.Pointer(&scrollListBoxItems(d)[ind].Text[0])))
 		}
-	case 0x4017:
+	case EventListSetItemText:
 		ind := int(a2)
 		if ind >= 0 && ind < int(d.ItemCount) {
 			alloc.StrCopyZero16(scrollListBoxItems(d)[ind].Text[:], alloc.GoString16((*uint16)(windowEventArg1Pointer(e, a1))))
 		}
-	case 0x4018:
+	case EventListSetScrollUpButton:
 		d.ScrollUpButton = windowEventArg1Pointer(e, a1)
-	case 0x4019:
+	case EventListSetScrollDownButton:
 		d.ScrollDownButton = windowEventArg1Pointer(e, a1)
-	case 0x401A:
+	case EventListSetScrollbar:
 		d.ScrollSlider = windowEventArg1Pointer(e, a1)
 		scrollListBoxReflow(win)
-	case 0x401B:
+	case EventListTrimFirstRows:
 		ind := min(int(a1), int(d.ItemCount))
 		for ind > 0 {
 			scrollListBoxDelete(win, 0)
 			ind--
 		}
-	case 0x401C:
+	case EventListScrollToRow:
 		ind := int(a1)
 		off := 0
 		if ind > 0 && ind <= int(d.ItemCount) {
@@ -749,7 +749,7 @@ func scrollListBoxMoveSelection(win *Window, delta int) {
 	case ind > previous && bottom > offset+int(d.ViewportHeight):
 		scrollListBoxScrollLines(win, 1)
 	}
-	scrollListBoxNotify(win, 0x4010, uintptr(unsafe.Pointer(win)), uintptr(ind))
+	scrollListBoxNotify(win, EventListSelection, uintptr(unsafe.Pointer(win)), uintptr(ind))
 }
 
 func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
@@ -769,11 +769,11 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 			}
 			ind := scrollListBoxIndexAt(win, e.Pos)
 			scrollListBoxToggleSelection(d, win, ind)
-			scrollListBoxNotify(win, 0x4010, uintptr(unsafe.Pointer(win)), uintptr(ind))
+			scrollListBoxNotify(win, EventListSelection, uintptr(unsafe.Pointer(win)), uintptr(ind))
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
 			if win.DrawData().Style.Has(StyleTabStop) {
-				scrollListBoxNotify(win, 0x4000, uintptr(unsafe.Pointer(win)), 0)
+				scrollListBoxNotify(win, EventControlHeld, uintptr(unsafe.Pointer(win)), 0)
 			}
 			return RawEventResp(1)
 		case input.NOX_MOUSE_WHEEL_UP, input.NOX_MOUSE_WHEEL_DOWN:
@@ -797,8 +797,8 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 			}
 			return RawEventResp(1)
 		}
-	case *WindowMouseUnk:
-		if e.Event == 17 || e.Event == 18 {
+	case *WindowMouseEnterLeave:
+		if e.Event == EventMouseEnter || e.Event == EventMouseLeave {
 			return RawEventResp(1)
 		}
 	case WindowKeyPress:

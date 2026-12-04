@@ -37,11 +37,11 @@ func (st *westwoodLobbyScreen) showOptions() {
 			return nil
 		}
 		switch ev := ev.(type) {
-		case *WindowEvent0x4005:
+		case *WindowControlMouseEnter:
 			clientPlaySoundSpecial(sound.SoundShellSelect, 100)
-		case *WindowEvent0x4007:
+		case *WindowControlActivated:
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-			switch ev.Win.ID() {
+			switch ev.Control.ID() {
 			case okID:
 				newOptions := westwoodChatOptions{
 					Filter:       filter.DrawData().Field0&4 != 0,

@@ -68,7 +68,7 @@ func TestSaveCharacterSelectionRejectsUnavailableSlot(t *testing.T) {
 				if tc.missing {
 					characterSelectionDetailColumn_713A14 = nil
 				}
-				resp := handleCharacterSelection_4A5710(nil, &WindowEvent0x4007{Win: button})
+				resp := handleCharacterSelection_4A5710(nil, &WindowControlActivated{Control: button})
 				wantCalls := 1
 				if tc.missing || tc.empty {
 					wantCalls = 0

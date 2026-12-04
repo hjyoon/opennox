@@ -237,7 +237,7 @@ func handleModalDialogEntry_449C30(entry *gui.Window, ev gui.WindowEvent) gui.Wi
 			dialog := activeModalDialog_69F0A4
 			okButton := dialog.ChildByID(guiDialogOKID)
 			if okButton.GetFlags().IsEnabled() && !okButton.GetFlags().IsHidden() {
-				dialog.Func94(&WindowEvent0x4007{Win: okButton})
+				dialog.Func94(&WindowControlActivated{Control: okButton})
 			}
 		}
 	}
@@ -250,8 +250,8 @@ func handleModalDialogEvent_449CA0(window *gui.Window, ev gui.WindowEvent) gui.W
 		return nil
 	case gui.WindowFocus:
 		return gui.RawEventResp(1)
-	case *WindowEvent0x4007:
-		switch ev.Win.ID() {
+	case *WindowControlActivated:
+		switch ev.Control.ID() {
 		case guiDialogOKID, guiDialogYesID: // OK or Yes
 			if memmap.Uint8(0x5D4594, modalDialogFlagsOffset_69F0B4)&0x20 != 0 {
 				activeModalDialog_69F0A4.StackPop()
@@ -294,7 +294,7 @@ func cancelModalDialog_44A4E0() int {
 		return 0
 	}
 	cancelButton := activeModalDialog_69F0A4.ChildByID(4002)
-	activeModalDialog_69F0A4.Func94(&WindowEvent0x4007{Win: cancelButton})
+	activeModalDialog_69F0A4.Func94(&WindowControlActivated{Control: cancelButton})
 	return 1
 }
 
@@ -465,7 +465,7 @@ func guiNPCDialogSetText(text string) {
 		if v11 >= int(*(*int16)(wd)) {
 			break
 		}
-		win.Func94(&WindowEvent0x400d{Str: str1115324, Val: -1})
+		win.Func94(&WindowListAddText{Text: str1115324, ColorIndex: -1})
 		if len(line) != 0 {
 			result = v10
 		} else {

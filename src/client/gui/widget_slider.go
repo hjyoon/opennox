@@ -161,7 +161,7 @@ func sliderSetValue(win *Window, value uint32, notify bool) {
 	sliderUpdateScale(win, d)
 	sliderPositionThumb(win)
 	if notify {
-		sliderNotify(win, 0x4009, uintptr(unsafe.Pointer(win)), uintptr(d.Value))
+		sliderNotify(win, EventSliderChanged, uintptr(unsafe.Pointer(win)), uintptr(d.Value))
 	}
 }
 
@@ -237,7 +237,7 @@ func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
 		return RawEventResp(1)
 	}
 	switch e.EventCode() {
-	case 0x4000:
+	case EventControlHeld:
 		value := sliderValueFromThumb(win)
 		if !sliderEventFromThumb(win, a1) {
 			sx := uint16(a2)
@@ -245,11 +245,11 @@ func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
 			value = sliderValueAt(win, image.Pt(int(sx), int(sy)))
 		}
 		sliderSetValue(win, value, true)
-	case 0x4007:
+	case EventControlActivated:
 		if sliderEventFromThumb(win, a1) {
 			sliderSetValue(win, sliderValueFromThumb(win), false)
 		}
-		sliderNotify(win, 0x400C, uintptr(unsafe.Pointer(win)), uintptr(d.Value))
+		sliderNotify(win, EventSliderCommitted, uintptr(unsafe.Pointer(win)), uintptr(d.Value))
 	case 0x400A:
 		sliderSetValue(win, uint32(a1), false)
 	case 0x400B:
@@ -274,19 +274,19 @@ func sliderProc(win *Window, e WindowEvent) WindowEventResp {
 			sliderSetValue(win, sliderValueAt(win, e.Pos), true)
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
-			sliderNotify(win, 0x4000, uintptr(unsafe.Pointer(win)), 0)
+			sliderNotify(win, EventControlHeld, uintptr(unsafe.Pointer(win)), 0)
 			return RawEventResp(1)
 		}
-	case *WindowMouseUnk:
+	case *WindowMouseEnterLeave:
 		switch e.Event {
-		case 17:
+		case EventMouseEnter:
 			win.DrawData().Field0 |= 0x2
-			sliderNotify(win, 0x4005, uintptr(unsafe.Pointer(win)), 0)
+			sliderNotify(win, EventControlMouseEnter, uintptr(unsafe.Pointer(win)), 0)
 			win.Focus()
 			return RawEventResp(1)
-		case 18:
+		case EventMouseLeave:
 			win.DrawData().Field0 &^= 0x2
-			sliderNotify(win, 0x4006, uintptr(unsafe.Pointer(win)), 0)
+			sliderNotify(win, EventControlMouseLeave, uintptr(unsafe.Pointer(win)), 0)
 			return RawEventResp(1)
 		}
 	case WindowKeyPress:

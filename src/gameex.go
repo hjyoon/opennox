@@ -362,7 +362,7 @@ func gameexOnKeyboardPress(kcode keybind.Key) {
 			for i, entry := range wndEntryNames {
 				wstr := alloc.GoString16S(entry[:])
 				id := uint(1521 + i)
-				a2b.Func94(&WindowEvent0x400d{Str: wstr, Val: -1})
+				a2b.Func94(&WindowListAddText{Text: wstr, ColorIndex: -1})
 				if legacy.GetFlagValueFromFlagIndex(int(id)-1519)&legacy.Get_gameex_flags() != 0 {
 					v14 := modifyWndPntr.ChildByID(id)
 					v14.DrawData().Field0 |= 0x4
@@ -383,9 +383,9 @@ func destroyGameExWindow() {
 
 func modifyWndInputHandler(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
-	case *WindowEvent0x4007:
+	case *WindowControlActivated:
 		clientPlaySoundSpecial(sound.SoundButtonPress, 100)
-		switch ev.Win.ID() {
+		switch ev.Control.ID() {
 		case 1937:
 			destroyGameExWindow()
 		case 1938:

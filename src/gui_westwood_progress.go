@@ -24,11 +24,11 @@ func (st *westwoodOnlineScreen) showLoginProgress() *gui.Window {
 		switch ev := ev.(type) {
 		case gui.WindowFocus:
 			return gui.RawEventResp(1)
-		case *WindowEvent0x4005:
+		case *WindowControlMouseEnter:
 			clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 			return gui.RawEventResp(1)
-		case *WindowEvent0x4007:
-			if ev.Win.ID() == 1806 {
+		case *WindowControlActivated:
+			if ev.Control.ID() == 1806 {
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 				st.cancelLogin()
 				return gui.RawEventResp(1)

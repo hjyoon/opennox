@@ -206,23 +206,23 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
-				entryFieldNotify(win, 0x4000, uintptr(unsafe.Pointer(win)), 0)
+				entryFieldNotify(win, EventControlHeld, uintptr(unsafe.Pointer(win)), 0)
 			}
 			return RawEventResp(1)
 		}
-	case *WindowMouseUnk:
+	case *WindowMouseEnterLeave:
 		switch ev.Event {
-		case 17:
+		case EventMouseEnter:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().Field0Set(0x2, true)
-				entryFieldNotify(win, 0x4005, uintptr(unsafe.Pointer(win)), 0)
+				entryFieldNotify(win, EventControlMouseEnter, uintptr(unsafe.Pointer(win)), 0)
 				win.Focus()
 			}
 			return RawEventResp(1)
-		case 18:
+		case EventMouseLeave:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().Field0Set(0x2, false)
-				entryFieldNotify(win, 0x4006, uintptr(unsafe.Pointer(win)), 0)
+				entryFieldNotify(win, EventControlMouseLeave, uintptr(unsafe.Pointer(win)), 0)
 			}
 			return RawEventResp(1)
 		}

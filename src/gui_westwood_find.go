@@ -109,11 +109,11 @@ func (st *westwoodLobbyScreen) showFindPage() {
 	}
 	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		switch ev := ev.(type) {
-		case *WindowEvent0x4005:
+		case *WindowControlMouseEnter:
 			clientPlaySoundSpecial(sound.SoundShellSelect, 100)
-		case *WindowEvent0x4007:
+		case *WindowControlActivated:
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-			switch ev.Win.ID() {
+			switch ev.Control.ID() {
 			case findTab:
 				setMode(false)
 			case pageTab:
@@ -123,8 +123,8 @@ func (st *westwoodLobbyScreen) showFindPage() {
 			case done:
 				st.closeDialog()
 			}
-		case *WindowEvent0x4010:
-			if ev.Win == list && ev.Val == 0 && found != "" {
+		case *WindowListSelection:
+			if ev.List == list && ev.RowIndex == 0 && found != "" {
 				if strings.EqualFold(found, st.channel) {
 					setText(help, "Woldlgs.c:AlreadyInChannel")
 				} else {

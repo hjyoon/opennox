@@ -218,7 +218,7 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 		}
 		var active *gui.Window
 		if event == 16393 {
-			active = GetClient().Cli().GUI.WinYYY
+			active = GetClient().Cli().GUI.LeftButtonWindow
 		}
 		value := int32(arg)
 		switch id {

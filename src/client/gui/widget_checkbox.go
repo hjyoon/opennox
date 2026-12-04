@@ -83,7 +83,7 @@ func checkboxProc2(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(1)
 		case keybind.KeyEnter, keybind.KeySpace:
 			if e.Pressed {
-				win.DrawData().Window.Func94(AsWindowEvent(0x4007, uintptr(unsafe.Pointer(win)), 0))
+				win.DrawData().Window.Func94(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), 0))
 				win.DrawData().Field0 ^= 4
 			}
 			return RawEventResp(1)
@@ -99,31 +99,31 @@ func checkboxProc2(win *Window, e WindowEvent) WindowEventResp {
 				return RawEventResp(0)
 			}
 			a3, _ := e.EventArgsC()
-			win.DrawData().Window.Func94(AsWindowEvent(0x4007, uintptr(unsafe.Pointer(win)), a3))
+			win.DrawData().Window.Func94(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), a3))
 			win.DrawData().Field0 ^= 4
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
 			a3, _ := e.EventArgsC()
-			win.DrawData().Window.Func94(AsWindowEvent(0x4000, uintptr(unsafe.Pointer(win)), a3))
+			win.DrawData().Window.Func94(AsWindowEvent(EventControlHeld, uintptr(unsafe.Pointer(win)), a3))
 			return RawEventResp(1)
 		default:
 			return RawEventResp(0)
 		}
 	default:
 		switch e.EventCode() {
-		case 17:
+		case EventMouseEnter:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().Field0 |= 0x2
 				a3, _ := e.EventArgsC()
-				win.DrawData().Window.Func94(AsWindowEvent(0x4005, uintptr(unsafe.Pointer(win)), a3))
+				win.DrawData().Window.Func94(AsWindowEvent(EventControlMouseEnter, uintptr(unsafe.Pointer(win)), a3))
 				win.Focus()
 			}
 			return RawEventResp(1)
-		case 18:
+		case EventMouseLeave:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().Field0 &^= 0x2
 				a3, _ := e.EventArgsC()
-				win.DrawData().Window.Func94(AsWindowEvent(0x4006, uintptr(unsafe.Pointer(win)), a3))
+				win.DrawData().Window.Func94(AsWindowEvent(EventControlMouseLeave, uintptr(unsafe.Pointer(win)), a3))
 			}
 			return RawEventResp(1)
 		default:

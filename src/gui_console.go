@@ -106,7 +106,7 @@ func (c *guiConsole) Handle(ctx context.Context, r slog.Record) error {
 
 func (c *guiConsole) Print(cl console.Color, str string) {
 	if c.enabled && c.scrollbox != nil {
-		c.scrollbox.Func94(&WindowEvent0x400d{Str: str, Val: int(cl)})
+		c.scrollbox.Func94(&WindowListAddText{Text: str, ColorIndex: int(cl)})
 	}
 }
 

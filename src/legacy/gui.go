@@ -56,7 +56,7 @@ func nox_xxx_windowFocus_46B500(win *nox_window) int32 {
 
 //export nox_client_getWin1064916_46C720
 func nox_client_getWin1064916_46C720() *nox_window {
-	return (*nox_window)(GetClient().Cli().GUI.WinYYY.C())
+	return (*nox_window)(GetClient().Cli().GUI.LeftButtonWindow.C())
 }
 
 //export nox_xxx_wndSetCaptureMain_46ADC0

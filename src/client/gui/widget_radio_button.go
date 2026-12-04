@@ -40,7 +40,7 @@ func RadioButtonProcPre(win *Window, e WindowEvent) WindowEventResp {
 		parent := win.Parent()
 		if win.DrawData().Field0&0x4 == 0 {
 			if a1 == 1 {
-				radioButtonNotify(win, 0x4007, uintptr(unsafe.Pointer(win)), 0)
+				radioButtonNotify(win, EventControlActivated, uintptr(unsafe.Pointer(win)), 0)
 			}
 			radioButtonSelectParent(win, parent, false)
 		}
@@ -96,7 +96,7 @@ func radioButtonProc(win *Window, e WindowEvent) WindowEventResp {
 		case keybind.KeyEnter, keybind.KeySpace:
 			if e.Pressed && win.DrawData().Field0&0x4 == 0 {
 				parent := win.Parent()
-				radioButtonNotify(win, 0x4007, uintptr(unsafe.Pointer(win)), 0)
+				radioButtonNotify(win, EventControlActivated, uintptr(unsafe.Pointer(win)), 0)
 				radioButtonSelectParent(win, parent, true)
 			}
 			return RawEventResp(1)
@@ -116,31 +116,31 @@ func radioButtonProc(win *Window, e WindowEvent) WindowEventResp {
 				return RawEventResp(0)
 			}
 			a1, _ := e.EventArgsC()
-			radioButtonNotify(win, 0x4007, uintptr(unsafe.Pointer(win)), a1)
+			radioButtonNotify(win, EventControlActivated, uintptr(unsafe.Pointer(win)), a1)
 			radioButtonSelectParent(win, parent, false)
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
 			a1, _ := e.EventArgsC()
-			radioButtonNotify(win, 0x4000, uintptr(unsafe.Pointer(win)), a1)
+			radioButtonNotify(win, EventControlHeld, uintptr(unsafe.Pointer(win)), a1)
 			return RawEventResp(1)
 		default:
 			return RawEventResp(0)
 		}
 	default:
 		switch e.EventCode() {
-		case 17:
+		case EventMouseEnter:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().Field0 |= 0x2
 				a1, _ := e.EventArgsC()
-				radioButtonNotify(win, 0x4005, uintptr(unsafe.Pointer(win)), a1)
+				radioButtonNotify(win, EventControlMouseEnter, uintptr(unsafe.Pointer(win)), a1)
 				win.Focus()
 			}
 			return RawEventResp(1)
-		case 18:
+		case EventMouseLeave:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().Field0 &^= 0x2
 				a1, _ := e.EventArgsC()
-				radioButtonNotify(win, 0x4006, uintptr(unsafe.Pointer(win)), a1)
+				radioButtonNotify(win, EventControlMouseLeave, uintptr(unsafe.Pointer(win)), a1)
 			}
 			return RawEventResp(1)
 		default:

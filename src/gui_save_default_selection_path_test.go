@@ -72,7 +72,7 @@ func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
 				}
 				lists[i] = list
 				for row := range rows {
-					list.Func94(&WindowEvent0x400d{Str: fmt.Sprintf("row %d", row), Val: 14})
+					list.Func94(&WindowListAddText{Text: fmt.Sprintf("row %d", row), ColorIndex: 14})
 				}
 				if tc.selectedLast && rows > 0 {
 					list.Func94(gui.AsWindowEvent(0x4013, uintptr(rows-1), 0))

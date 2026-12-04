@@ -72,10 +72,10 @@ func newWestwoodCountryDialog(close func(), choose func(int)) *gui.Window {
 	dialog.SetFunc93(westwoodDialogKey(close))
 	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		switch ev := ev.(type) {
-		case *WindowEvent0x4005:
+		case *WindowControlMouseEnter:
 			clientPlaySoundSpecial(sound.SoundShellSelect, 100)
-		case *WindowEvent0x4007:
-			if ev.Win.ID() == 1985 {
+		case *WindowControlActivated:
+			if ev.Control.ID() == 1985 {
 				i := gui.EventRespInt(list.Func94(gui.AsWindowEvent(0x4014, 0, 0)))
 				if i >= 0 && i < len(countries) {
 					clientPlaySoundSpecial(sound.SoundShellClick, 100)
@@ -128,10 +128,10 @@ func (st *westwoodOnlineScreen) showRegistration() {
 			return nil
 		}
 		switch ev := ev.(type) {
-		case *WindowEvent0x4005:
+		case *WindowControlMouseEnter:
 			clientPlaySoundSpecial(sound.SoundShellSelect, 100)
-		case *WindowEvent0x4007:
-			switch ev.Win.ID() {
+		case *WindowControlActivated:
+			switch ev.Control.ID() {
 			case regBack:
 				st.closeAccountDialog()
 			case regOK:

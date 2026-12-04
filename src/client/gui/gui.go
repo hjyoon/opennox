@@ -188,10 +188,10 @@ type GUI struct {
 	focused  *Window
 	free     *Window
 
-	ActiveXXX                   *Window
-	WinYYY                      *Window
-	ViewportInset_973F40        int // Set when the world viewport has margins.
-	ViewportMarginsDirty_973F78 int // Clear the margins on the next world draw.
+	HoveredWindow               *Window // PE32 0x6D8558. GAME.EXE 0046BD99 stores the last window entered.
+	LeftButtonWindow            *Window // PE32 0x6D8568. GAME.EXE 0046BCB7 records the target for hold and release.
+	ViewportInset_973F40        int     // Set when the world viewport has margins.
+	ViewportMarginsDirty_973F78 int     // Clear the margins on the next world draw.
 }
 
 func (g *GUI) SetInput(inp *input.Handler) {
@@ -251,7 +251,7 @@ func (g *GUI) NewUserWindow(parent *Window, id uint, status StatusFlags, px, py,
 }
 
 func (g *GUI) GameexCheck() bool {
-	return g.free == nil && g.ActiveXXX == nil
+	return g.free == nil && g.HoveredWindow == nil
 }
 
 func (g *GUI) Draw() {
@@ -421,11 +421,11 @@ func (g *GUI) FreeDestroyed() {
 		if g.stack != nil && win == g.stack.Win {
 			g.stackPop(g.stack.Win)
 		}
-		if g.ActiveXXX == win {
-			g.ActiveXXX = nil
+		if g.HoveredWindow == win {
+			g.HoveredWindow = nil
 		}
-		if g.WinYYY == win {
-			g.WinYYY = nil
+		if g.LeftButtonWindow == win {
+			g.LeftButtonWindow = nil
 		}
 		win.Func94(WindowDestroy{})
 		destroyAll = win.runCleanups() || destroyAll
@@ -456,11 +456,11 @@ func (g *GUI) destroyWindow(win *Window) {
 	if g.stack != nil && win == g.stack.Win {
 		g.stackPop(g.stack.Win)
 	}
-	if g.ActiveXXX == win {
-		g.ActiveXXX = nil
+	if g.HoveredWindow == win {
+		g.HoveredWindow = nil
 	}
-	if g.WinYYY == win {
-		g.WinYYY = nil
+	if g.LeftButtonWindow == win {
+		g.LeftButtonWindow = nil
 	}
 	v3 := win.LastChild()
 	for v3 != nil {

@@ -309,14 +309,14 @@ func showCharacterSelection_4A4DB0() bool {
 	} else {
 		saveLog.Printf("save win mode: char")
 		scrollUp := win.ChildByID(504)
-		characterList.Func94(&WindowEvent0x4018{Win: scrollUp})
-		saveDetailColumn.Func94(&WindowEvent0x4018{Win: scrollUp})
-		descriptionColumn.Func94(&WindowEvent0x4018{Win: scrollUp})
+		characterList.Func94(&WindowListSetScrollUpButton{Button: scrollUp})
+		saveDetailColumn.Func94(&WindowListSetScrollUpButton{Button: scrollUp})
+		descriptionColumn.Func94(&WindowListSetScrollUpButton{Button: scrollUp})
 
 		scrollDown := win.ChildByID(505)
-		characterList.Func94(&WindowEvent0x4019{Win: scrollDown})
-		saveDetailColumn.Func94(&WindowEvent0x4019{Win: scrollDown})
-		descriptionColumn.Func94(&WindowEvent0x4019{Win: scrollDown})
+		characterList.Func94(&WindowListSetScrollDownButton{Button: scrollDown})
+		saveDetailColumn.Func94(&WindowListSetScrollDownButton{Button: scrollDown})
+		descriptionColumn.Func94(&WindowListSetScrollDownButton{Button: scrollDown})
 
 		prompt := win.ChildByID(509)
 		loadCharacterLabel := c.Strings().GetStringInFile("LoadCharLabel", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
@@ -332,7 +332,7 @@ func showCharacterSelection_4A4DB0() bool {
 	}
 	if noxflags.HasGame(noxflags.GameFlag26) {
 		loadButton := win.ChildByID(502)
-		win.Func94(&WindowEvent0x4007{Win: loadButton})
+		win.Func94(&WindowControlActivated{Control: loadButton})
 	}
 	return true
 }
@@ -399,15 +399,15 @@ func populateCharacterSelectionSaves_4A5150() {
 			description += strMan.GetStringInFile("Noxworld.c:Stage", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 			description += fmt.Sprintf(" %d", questStage)
 		}
-		characterList.Func94(&WindowEvent0x400d{Str: " ", Val: 14})
-		descriptionColumn.Func94(&WindowEvent0x400d{Str: description, Val: 14})
+		characterList.Func94(&WindowListAddText{Text: " ", ColorIndex: 14})
+		descriptionColumn.Func94(&WindowListAddText{Text: description, ColorIndex: 14})
 		var modeLabel string
 		if sv.Flags&0x4 != 0 {
 			modeLabel = strMan.GetStringInFile("Noxworld.c:Quest", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 		} else {
 			modeLabel = strMan.GetStringInFile("Multiplayer", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 		}
-		saveDetailColumn.Func94(&WindowEvent0x400d{Str: modeLabel, Val: 14})
+		saveDetailColumn.Func94(&WindowListAddText{Text: modeLabel, ColorIndex: 14})
 	}
 	ifs.Chdir(datapath.Data())
 	if matchingSaveCount != 0 {
@@ -494,13 +494,13 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 		sv := &slots[slotIndex]
 		spath := alloc.GoStringS(sv.PathBuf[:])
 		if spath == "" {
-			saveList.Func94(&WindowEvent0x400d{Str: " ", Val: 3})
+			saveList.Func94(&WindowListAddText{Text: " ", ColorIndex: 3})
 			str := " "
 			if slotIndex != 0 {
 				str = strMan.GetStringInFile("EmptySlot", stringsFile)
 			}
-			dateColumn.Func94(&WindowEvent0x400d{Str: str, Val: 3})
-			descriptionColumn.Func94(&WindowEvent0x400d{Str: str, Val: 3})
+			dateColumn.Func94(&WindowListAddText{Text: str, ColorIndex: 3})
+			descriptionColumn.Func94(&WindowListAddText{Text: str, ColorIndex: 3})
 			continue
 		}
 		playerName := sv.Player.Name()
@@ -571,9 +571,9 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 		}
 		rowColorIndex := saveSlotColorIndex_46CD70(sv)
 		stime := sv.Timestamp.Time().Format("06-01-02, 15:04 ")
-		saveList.Func94(&WindowEvent0x400d{Str: " ", Val: rowColorIndex})
-		descriptionColumn.Func94(&WindowEvent0x400d{Str: description, Val: rowColorIndex})
-		dateColumn.Func94(&WindowEvent0x400d{Str: stime, Val: rowColorIndex})
+		saveList.Func94(&WindowListAddText{Text: " ", ColorIndex: rowColorIndex})
+		descriptionColumn.Func94(&WindowListAddText{Text: description, ColorIndex: rowColorIndex})
+		dateColumn.Func94(&WindowListAddText{Text: stime, ColorIndex: rowColorIndex})
 	}
 	secondaryButton := swin.ChildByID(503)
 	loadButton := swin.ChildByID(502)
@@ -683,17 +683,17 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 			characterSelectionSaves_713A18 = nil
 		}
 		return nil
-	case *WindowEvent0x4005:
+	case *WindowControlMouseEnter:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
-	case *WindowEvent0x4010:
-		ev2 := gui.AsWindowEvent(0x4013, e.Val, 0)
+	case *WindowListSelection:
+		ev2 := gui.AsWindowEvent(0x4013, e.RowIndex, 0)
 		characterSelectionList_7139F4.Func94(ev2)
 		characterSelectionDetailColumn_713A14.Func94(ev2)
 		characterSelectionDescriptionColumn_713A0C.Func94(ev2)
 		return nil
-	case *WindowEvent0x4007:
-		switch e.Win.ID() {
+	case *WindowControlActivated:
+		switch e.Control.ID() {
 		case 501:
 			noxServer.Objs.SetFirstObjectScriptID(1000000000)
 			startCharacterSelectionSlideOut_4A50A0()
@@ -790,7 +790,7 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 			}
 			NewDialogWindow(nil, dialogTitle, dialogMessage, dialogFlags, confirmDeletion, nil)
 		case 504, 505:
-			ev2 := &WindowEvent0x4000{Win: e.Win}
+			ev2 := &WindowControlHeld{Control: e.Control}
 			characterSelectionList_7139F4.Func94(ev2)
 			characterSelectionDetailColumn_713A14.Func94(ev2)
 			characterSelectionDescriptionColumn_713A0C.Func94(ev2)
@@ -904,15 +904,15 @@ func saveListSelectedSlot(list *gui.Window, count int) (int, bool) {
 func handleCampaignSaveWindow_46C920(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	c := noxClient
 	switch ev := ev.(type) {
-	case *WindowEvent0x4010:
-		ev2 := gui.AsWindowEvent(0x4013, ev.Val, 0)
+	case *WindowListSelection:
+		ev2 := gui.AsWindowEvent(0x4013, ev.RowIndex, 0)
 		campaignSaveList_6DCB80.Func94(ev2)
 		campaignSaveDateColumn_6DCB84.Func94(ev2)
 		campaignSaveDescriptionColumn_6DCB88.Func94(ev2)
 		return nil
-	case *WindowEvent0x4007:
+	case *WindowControlActivated:
 		clientPlaySoundSpecial(sound.SoundButtonPress, 100)
-		switch ev.Win.ID() {
+		switch ev.Control.ID() {
 		case 501:
 			saveNum, selected := saveListSelectedSlot(campaignSaveDateColumn_6DCB84, len(campaignSaveSlots_6D8588))
 			if !selected {

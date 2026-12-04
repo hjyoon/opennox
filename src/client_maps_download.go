@@ -251,8 +251,8 @@ func (c *Client) dialogEvents(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEven
 
 func (c *Client) dialogProc(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
-	case *WindowEvent0x4007:
-		id := ev.Win.ID()
+	case *WindowControlActivated:
+		id := ev.Control.ID()
 		clientPlaySoundSpecial(sound.SoundButtonPress, 100)
 		if id != 1601 {
 			return nil

@@ -29,7 +29,7 @@ func TestRadioButtonNativeSelection(t *testing.T) {
 	c := newRadio(8)
 	c.DrawData().Field0 |= 0x4
 
-	radioButtonProc(a, &WindowMouseUnk{Event: 17, Pos: image.Pt(5, 5)})
+	radioButtonProc(a, &WindowMouseEnterLeave{Event: 17, Pos: image.Pt(5, 5)})
 	if a.DrawData().Field0&0x2 == 0 {
 		t.Fatal("mouse enter did not set the highlight state")
 	}

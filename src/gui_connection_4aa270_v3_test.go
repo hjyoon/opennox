@@ -330,7 +330,7 @@ func TestConnectionSelector4AA270ClickGuard(t *testing.T) {
 			}
 			st := winConnection4AA270
 			st.top.SetState(tc.state)
-			if gui.EventRespInt(f.root.Func94(&WindowEvent0x4007{Win: f.root.ChildByID(421)})) != 1 {
+			if gui.EventRespInt(f.root.Func94(&WindowControlActivated{Control: f.root.ChildByID(421)})) != 1 {
 				t.Fatal("click result differs")
 			}
 			if tc.allowed {
@@ -352,7 +352,7 @@ func TestConnectionSelector4AA270WestwoodOnlineClick(t *testing.T) {
 	if showConnection4AA270(f.services) != 1 {
 		t.Fatal("entry failed")
 	}
-	wol := &WindowEvent0x4007{Win: f.root.ChildByID(411)}
+	wol := &WindowControlActivated{Control: f.root.ChildByID(411)}
 	f.root.Func94(wol)
 	if winConnection4AA270.openOnline {
 		t.Fatal("Westwood Online click was accepted during slide-in")
@@ -361,7 +361,7 @@ func TestConnectionSelector4AA270WestwoodOnlineClick(t *testing.T) {
 		gui.AnimTick()
 	}
 	f.root.Func94(wol)
-	f.root.Func94(&WindowEvent0x4007{Win: f.root.ChildByID(421)})
+	f.root.Func94(&WindowControlActivated{Control: f.root.ChildByID(421)})
 	if !winConnection4AA270.openOnline || f.next != 0 || len(f.routes) != 0 {
 		t.Fatal("Westwood Online should wait for the selector to finish sliding out")
 	}
@@ -426,7 +426,7 @@ func TestConnectionSelector4AA270HoverAndUnknownEvents(t *testing.T) {
 		t.Fatal("entry failed")
 	}
 	f.sounds = nil
-	if gui.EventRespInt(f.root.Func94(&WindowEvent0x4005{Win: f.root.ChildByID(421)})) != 1 || !reflect.DeepEqual(f.sounds, []sound.ID{sound.SoundShellSelect}) {
+	if gui.EventRespInt(f.root.Func94(&WindowControlMouseEnter{Control: f.root.ChildByID(421)})) != 1 || !reflect.DeepEqual(f.sounds, []sound.ID{sound.SoundShellSelect}) {
 		t.Fatal("hover feedback differs")
 	}
 	if f.root.Func94(gui.WindowFocus(true)) != nil || f.next != 0 || len(f.routes) != 0 {

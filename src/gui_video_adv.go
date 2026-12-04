@@ -97,12 +97,12 @@ func (c *guiAdvOptions) nox_client_advVideoOptsLoad() {
 
 func (c *guiAdvOptions) nox_client_advVideoOptsProc_4CB5D0(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
-	case *WindowEvent0x4005:
+	case *WindowControlMouseEnter:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
-	case *WindowEvent0x4007:
+	case *WindowControlActivated:
 		clientPlaySoundSpecial(sound.SoundButtonPress, 100)
-		id := ev.Win.ID()
+		id := ev.Control.ID()
 		switch id {
 		case 2010:
 			// always enabled

@@ -40,8 +40,8 @@ func TestNoxWorldWheelScrollsAllColumns(t *testing.T) {
 		col := gui.NewScrollListBoxRaw(g, master, gui.StatusEnabled, i*15, 0, 15, 60, &draw, &data)
 		col.SetID(uint(10038 + i))
 		col.SetFunc93(st.listInput)
-		col.Func94(&WindowEvent0x4018{Win: st.up})
-		col.Func94(&WindowEvent0x4019{Win: st.down})
+		col.Func94(&WindowListSetScrollUpButton{Button: st.up})
+		col.Func94(&WindowListSetScrollDownButton{Button: st.down})
 		for range 10 {
 			gui.AddScrollListBoxLine(col, "row")
 		}

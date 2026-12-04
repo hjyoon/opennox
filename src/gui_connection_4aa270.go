@@ -69,7 +69,7 @@ func noxGameShowConnection4AA270() int {
 		newWindow:     func() *gui.Window { return nox_new_window_from_file("ArnaMain.wnd", nil) },
 		setBackLabel:  func() { setBackButtonLabel_4A19F0("OptsBack.wnd:Back") },
 		back: func() {
-			optionsBackWindow_713830.Func94(&WindowEvent0x4007{Win: optionsBackWindow_713830.ChildByID(152)})
+			optionsBackWindow_713830.Func94(&WindowControlActivated{Control: optionsBackWindow_713830.ChildByID(152)})
 		},
 		sharedProc: handleMenuEscape_4A18E0,
 		flags:      noxflags.GetGame,
@@ -124,9 +124,9 @@ func showConnection4AA270(services connectionServices4AA270) int {
 	// GAME.EXE dispatches these clicks before the slide-in has completed.
 	// Flag 26 has priority over both Quest request words.
 	if services.flags().Has(noxflags.GameFlag26) {
-		root.Func94(&WindowEvent0x4007{Win: root.ChildByID(411)})
+		root.Func94(&WindowControlActivated{Control: root.ChildByID(411)})
 	} else if services.request() == 1 {
-		root.Func94(&WindowEvent0x4007{Win: root.ChildByID(421)})
+		root.Func94(&WindowControlActivated{Control: root.ChildByID(421)})
 	} else if services.request() == 2 {
 		services.back()
 	}
@@ -171,16 +171,16 @@ func (st *connectionScreen4AA270) free() {
 
 func (st *connectionScreen4AA270) proc4AA4D0(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
-	case *WindowEvent0x4005:
+	case *WindowControlMouseEnter:
 		st.services.playSound(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
-	case *WindowEvent0x4007:
-		if st.top == nil || ev.Win == nil {
+	case *WindowControlActivated:
+		if st.top == nil || ev.Control == nil {
 			return nil
 		}
 		if state := st.top.State(); state == gui.AnimInDone ||
 			state == gui.AnimIn && (st.services.flags().Has(noxflags.GameFlag26) || st.services.solo()) {
-			switch id := ev.Win.ID(); id {
+			switch id := ev.Control.ID(); id {
 			case 411, 421: // Westwood Online and Network
 				connectionOutStart4AA450()
 				if id == 411 {

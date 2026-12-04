@@ -167,7 +167,7 @@ func TestEntryFieldMouseFocusEventsRespectMouseTrackStyle(t *testing.T) {
 	})
 	send := func(code int) {
 		t.Helper()
-		if !EventRespBool(f.win.Func93(&WindowMouseUnk{Event: code})) {
+		if !EventRespBool(f.win.Func93(&WindowMouseEnterLeave{Event: code})) {
 			t.Errorf("mouse event %d was unhandled", code)
 		}
 	}

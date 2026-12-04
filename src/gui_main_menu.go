@@ -134,12 +134,12 @@ func initializeOptionsBackWindow_4A1A60() bool {
 
 func handleOptionsBackEvent_4A1AA0(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
-	case *WindowEvent0x4005:
+	case *WindowControlMouseEnter:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
-	case *WindowEvent0x4007:
+	case *WindowControlActivated:
 		if gui.AnimGlobalState() != gui.AnimOut && gui.AnimGlobalState() != gui.AnimIn || sub4D6F30() {
-			buttonOffset := ev.Win.ID() - 151
+			buttonOffset := ev.Control.ID() - 151
 			if buttonOffset != 0 {
 				if buttonOffset == 1 {
 					if noxClient.GameGetStateCode() == client.StateMainMenu {
@@ -397,7 +397,7 @@ func showMainMenu_4A1C00() bool {
 	legacy.QueueMusicTrack_43D9B0(25, 100)
 	if noxflags.HasGame(noxflags.GameFlag26) {
 		mpBtn := menuWin.ChildByID(112)
-		menuWin.Func94(&WindowEvent0x4007{Win: mpBtn})
+		menuWin.Func94(&WindowControlActivated{Control: mpBtn})
 	}
 	return true
 }
@@ -471,15 +471,15 @@ func freeGameBalanceAndMonsterList_4D1650() {
 
 func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
-	case *WindowEvent0x4005:
+	case *WindowControlMouseEnter:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
-	case *WindowEvent0x4007:
+	case *WindowControlActivated:
 		if mainMenuTopAnimation_713840.State() != gui.AnimInDone && !noxflags.HasGame(noxflags.GameFlag26) {
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			return gui.RawEventResp(1)
 		}
-		switch ev.Win.ID() {
+		switch ev.Control.ID() {
 		case 111: // Solo campaign button
 			noxServer.Announce = false
 			if nox_xxx_checkHasSoloMaps() {
@@ -561,7 +561,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			return gui.RawEventResp(1)
 		case 122:
 			showCreditsNative()
-			ev.Win.DrawData().Field0 &= 0xFFFFFFFD
+			ev.Control.DrawData().Field0 &= 0xFFFFFFFD
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 131: // Solo Quest
 			noxServer.Announce = false

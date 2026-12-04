@@ -5455,27 +5455,27 @@ func (sc *e2eScenario) AssertAdvancedServerOptionsAndCleanup(name string) {
 		// enables the entry, while mode 2 disables it again.
 		panel := root.ChildByID(2104)
 		settings := getServerSettings()
-		if panel.Func94(&WindowEvent0x4007{Win: root.ChildByID(2109)}) == nil ||
+		if panel.Func94(&WindowControlActivated{Control: root.ChildByID(2109)}) == nil ||
 			binary.LittleEndian.Uint32(settings.LatencyCompensationA66[:]) != 3 ||
 			!entry.GetFlags().Has(gui.StatusEnabled) {
 			e2eError(fmt.Errorf("advanced server mode-3 callback failed: mode=%d entry-enabled=%t",
 				binary.LittleEndian.Uint32(settings.LatencyCompensationA66[:]), entry.GetFlags().Has(gui.StatusEnabled)))
 			return
 		}
-		if panel.Func94(&WindowEvent0x4007{Win: root.ChildByID(2108)}) == nil ||
+		if panel.Func94(&WindowControlActivated{Control: root.ChildByID(2108)}) == nil ||
 			binary.LittleEndian.Uint32(settings.LatencyCompensationA66[:]) != 2 ||
 			entry.GetFlags().Has(gui.StatusEnabled) {
 			e2eError(fmt.Errorf("advanced server mode-2 callback failed: mode=%d entry-enabled=%t",
 				binary.LittleEndian.Uint32(settings.LatencyCompensationA66[:]), entry.GetFlags().Has(gui.StatusEnabled)))
 			return
 		}
-		if panel.Func94(&WindowEvent0x4007{Win: root.ChildByID(2102)}) == nil ||
+		if panel.Func94(&WindowControlActivated{Control: root.ChildByID(2102)}) == nil ||
 			binary.LittleEndian.Uint32(settings.PlayerSkeletons58[:]) != 0 {
 			e2eError(fmt.Errorf("advanced server checkbox callback did not clear setting: value=%d",
 				binary.LittleEndian.Uint32(settings.PlayerSkeletons58[:])))
 			return
 		}
-		if panel.Func94(&WindowEvent0x4007{Win: root.ChildByID(2102)}) == nil ||
+		if panel.Func94(&WindowControlActivated{Control: root.ChildByID(2102)}) == nil ||
 			binary.LittleEndian.Uint32(settings.PlayerSkeletons58[:]) != 1 {
 			e2eError(fmt.Errorf("advanced server checkbox callback did not restore setting: value=%d",
 				binary.LittleEndian.Uint32(settings.PlayerSkeletons58[:])))

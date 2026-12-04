@@ -55,10 +55,10 @@ func newWestwoodServerList(cancel func(), choose func(string)) *westwoodServerLi
 			return nil
 		}
 		switch ev := ev.(type) {
-		case *WindowEvent0x4005:
+		case *WindowControlMouseEnter:
 			clientPlaySoundSpecial(sound.SoundShellSelect, 100)
-		case *WindowEvent0x4007:
-			switch ev.Win.ID() {
+		case *WindowControlActivated:
+			switch ev.Control.ID() {
 			case okID:
 				i := gui.EventRespInt(view.list.Func94(gui.AsWindowEvent(0x4014, 0, 0)))
 				if i >= 0 && i < len(view.servers) {

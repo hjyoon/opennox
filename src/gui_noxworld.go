@@ -496,16 +496,16 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 		// Preserve the widget's structural parent, but route notifications to
 		// the native-width controller instead of the legacy master list proc.
 		col.DrawData().Window = win
-		col.Func94(&WindowEvent0x4018{Win: st.up})
-		col.Func94(&WindowEvent0x4019{Win: st.down})
+		col.Func94(&WindowListSetScrollUpButton{Button: st.up})
+		col.Func94(&WindowListSetScrollDownButton{Button: st.down})
 		col.Func94(gui.AsWindowEvent(0x401A, uintptr(st.slider.C()), 0))
 	}
 	st.list.SetFunc93(st.listInput)
 	st.slider.DrawData().Window = win
 	st.up.DrawData().Window = win
 	st.down.DrawData().Window = win
-	st.infoList.Func94(&WindowEvent0x4018{Win: st.infoUp})
-	st.infoList.Func94(&WindowEvent0x4019{Win: st.infoDown})
+	st.infoList.Func94(&WindowListSetScrollUpButton{Button: st.infoUp})
+	st.infoList.Func94(&WindowListSetScrollDownButton{Button: st.infoDown})
 	st.infoList.Func94(gui.AsWindowEvent(0x401A, uintptr(st.infoSlider.C()), 0))
 	st.infoSlider.DrawData().Window = win
 	st.infoUp.DrawData().Window = win
@@ -556,7 +556,7 @@ func (st *noxWorldNativeState) listInput(win *gui.Window, ev gui.WindowEvent) gu
 	default:
 		return gui.ScrollListBoxProc(win, ev)
 	}
-	st.root.Func94(&WindowEvent0x4007{Win: arrow})
+	st.root.Func94(&WindowControlActivated{Control: arrow})
 	// GAME.EXE 438EF0 lets the event reach the master list after the column.
 	return nil
 }
@@ -1078,14 +1078,14 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		}
 	}
 	switch ev := ev.(type) {
-	case *WindowEvent0x4005:
+	case *WindowControlMouseEnter:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
-	case *WindowEvent0x4007:
-		if ev.Win == nil {
+	case *WindowControlActivated:
+		if ev.Control == nil {
 			return nil
 		}
-		switch ev.Win.ID() {
+		switch ev.Control.ID() {
 		case 10001: // Join selected game
 			if noxWorldNative != nil {
 				if err := noxWorldNative.joinSelected(); err != nil {
@@ -1142,7 +1142,7 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		case 10047, 10048, 10049, 10050, 10051:
 			if noxWorldNative != nil {
 				noxWorldNative.clearSelection()
-				noxWorldNative.sorting = noxWorldNextSorting(noxWorldNative.sorting, int(ev.Win.ID()))
+				noxWorldNative.sorting = noxWorldNextSorting(noxWorldNative.sorting, int(ev.Control.ID()))
 				noxWorldSortRows(noxWorldNative.rows, noxWorldNative.sorting)
 				noxWorldNative.renderRows()
 			}
@@ -1151,9 +1151,9 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		}
 		return gui.RawEventResp(1)
-	case *WindowEvent0x4009:
+	case *WindowSliderChanged:
 		if noxWorldNative != nil {
-			if ev.Win != nil && ev.Win.ID() == 10032 {
+			if ev.Slider != nil && ev.Slider.ID() == 10032 {
 				noxWorldNative.infoList.Func94(ev)
 			} else {
 				for _, col := range noxWorldNative.columns {
@@ -1162,9 +1162,9 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			}
 		}
 		return gui.RawEventResp(1)
-	case *WindowEvent0x4010:
-		if noxWorldNative != nil && ev.Win != nil && ev.Win.ID() >= 10038 && ev.Win.ID() <= 10042 {
-			if err := noxWorldNative.selectServer(int(ev.Val), noxClient.GetMousePos()); err != nil {
+	case *WindowListSelection:
+		if noxWorldNative != nil && ev.List != nil && ev.List.ID() >= 10038 && ev.List.ID() <= 10042 {
+			if err := noxWorldNative.selectServer(int(ev.RowIndex), noxClient.GetMousePos()); err != nil {
 				noxWorldNative.setStatus(err.Error())
 			}
 		}

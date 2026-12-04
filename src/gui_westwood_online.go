@@ -120,11 +120,11 @@ func (st *westwoodOnlineScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Wind
 		return nil
 	}
 	switch ev := ev.(type) {
-	case *WindowEvent0x4005:
+	case *WindowControlMouseEnter:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
-	case *WindowEvent0x4007:
-		switch ev.Win.ID() {
+	case *WindowControlActivated:
+		switch ev.Control.ID() {
 		case westwoodRegister:
 			st.withCountry(st.showRegistration)
 		case westwoodOnlineLogin:
@@ -141,9 +141,9 @@ func (st *westwoodOnlineScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Wind
 		}
 		clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		return gui.RawEventResp(1)
-	case *WindowEvent0x4010:
-		if ev.Win == st.list && ev.Val < uintptr(len(st.profiles.Saved)) {
-			st.selectLogin(st.profiles.Saved[ev.Val])
+	case *WindowListSelection:
+		if ev.List == st.list && ev.RowIndex < uintptr(len(st.profiles.Saved)) {
+			st.selectLogin(st.profiles.Saved[ev.RowIndex])
 			return gui.RawEventResp(1)
 		}
 	}

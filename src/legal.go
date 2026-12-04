@@ -37,8 +37,8 @@ func nox_xxx_windowMainBGProc_4CC6A0(win *gui.Window, ev gui.WindowEvent) gui.Wi
 		return gui.RawEventResp(1)
 	}
 	switch ev := ev.(type) {
-	case *WindowEvent0x4007:
-		if ev.Win.ID() == 9901 {
+	case *WindowControlActivated:
+		if ev.Control.ID() == 9901 {
 			win.Destroy()
 			showMainMenu_4A1C00()
 		}
@@ -84,7 +84,7 @@ func nox_game_showLegal_4CC4E0() {
 	nox_win_legalBg_timer = 300
 	if noxflags.HasGame(noxflags.GameFlag26) {
 		v6 := win.ChildByID(9901)
-		win.Func94(&WindowEvent0x4007{Win: v6})
+		win.Func94(&WindowControlActivated{Control: v6})
 	}
 	legacy.QueueMusicTrack_43D9B0(14, 100)
 	nox_client_onShowLegal(win)

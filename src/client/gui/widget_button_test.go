@@ -17,7 +17,7 @@ func TestButtonHoverAndClickAnimationState(t *testing.T) {
 		t.Fatal("NewButtonRaw returned nil")
 	}
 
-	ButtonProc2(btn, &WindowMouseUnk{Event: 17, Pos: image.Pt(240, 108)})
+	ButtonProc2(btn, &WindowMouseEnterLeave{Event: 17, Pos: image.Pt(240, 108)})
 	if btn.DrawData().Field0&0x2 == 0 {
 		t.Fatal("mouse enter did not select the highlight image state")
 	}
@@ -35,7 +35,7 @@ func TestButtonHoverAndClickAnimationState(t *testing.T) {
 		t.Fatal("mouse up did not clear the pressed image state")
 	}
 
-	ButtonProc2(btn, &WindowMouseUnk{Event: 18, Pos: image.Pt(400, 108)})
+	ButtonProc2(btn, &WindowMouseEnterLeave{Event: 18, Pos: image.Pt(400, 108)})
 	if btn.DrawData().Field0&0x2 != 0 {
 		t.Fatal("mouse leave did not clear the highlight image state")
 	}

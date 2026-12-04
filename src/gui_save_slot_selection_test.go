@@ -28,7 +28,7 @@ func TestSaveListSelectedSlotNative(t *testing.T) {
 		}
 	}
 	for i := range maxSaveSlots {
-		win.Func94(&WindowEvent0x400d{Str: fmt.Sprintf("slot %d", i), Val: -1})
+		win.Func94(&WindowListAddText{Text: fmt.Sprintf("slot %d", i), ColorIndex: -1})
 	}
 	if ind, ok := saveListSelectedSlot(win, maxSaveSlots); ind != -1 || ok {
 		t.Fatalf("unselected list = (%d, %t), want (-1, false)", ind, ok)

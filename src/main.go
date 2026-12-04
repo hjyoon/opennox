@@ -387,7 +387,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	if err := gameexReadConfig("game_ex.cfg"); err != nil {
 		return fmt.Errorf("failed to load gameex config file: %w", err)
 	}
-	inputClearKeyTimeouts()
+	clearInputSlotFrames_416190()
 	noxServer.Rand.Reset()
 	legacy.Nox_xxx_loadLook_415D50()
 	legacy.Nox_xxx_loadModifyers_4158C0()
@@ -416,7 +416,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		thingsLog.Println(err)
 		return fmt.Errorf("failed to load bin files: %w", err)
 	}
-	if err := nox_xxx_initInput_430190(); err != nil {
+	if err := initializeClientInput_430190(); err != nil {
 		return fmt.Errorf("failed to init input: %w", err)
 	}
 	if noxServer.Walls.Init() == 0 {
@@ -524,7 +524,7 @@ func cleanup() {
 	noxServer.Modif.FreeModifierDefinitions_413060()
 	sub_4311B0()
 	noxClient.releaseFloorBuffer_430EC0()
-	nox_xxx_freeKeyboard_430210()
+	releaseKeyboardInput_430210()
 	legacy.Nox_xxx_tileFree_410FC0_free()
 	noxServer.Walls.Free()
 	nox_video_bagFree_42F4D0()

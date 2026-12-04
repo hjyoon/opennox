@@ -403,10 +403,10 @@ func TestGame2BookBusyCallbacksUseNativeABI(t *testing.T) {
 }
 
 func TestGame2BookResetAndTargetNativeReference(t *testing.T) {
-	oldTimeout := InputSetKeyTimeoutLegacy
-	defer func() { InputSetKeyTimeoutLegacy = oldTimeout }()
+	oldTimeout := MarkLegacyInputSlotFrame_4160D0
+	defer func() { MarkLegacyInputSlotFrame_4160D0 = oldTimeout }()
 	var keyCalls []byte
-	InputSetKeyTimeoutLegacy = func(key byte) { keyCalls = append(keyCalls, key) }
+	MarkLegacyInputSlotFrame_4160D0 = func(key byte) { keyCalls = append(keyCalls, key) }
 	span := memmap.Slice(0x5D4594, 1047916)[:1800]
 	saved := append([]byte(nil), span...)
 	defer copy(span, saved)

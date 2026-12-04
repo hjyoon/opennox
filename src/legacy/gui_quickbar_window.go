@@ -335,7 +335,7 @@ func updateQuickbarBounds(x, y int32) {
 func createQuickbarWindows() bool {
 	*memmap.PtrUint32(0x5D4594, 1047916) = 0
 	*memmap.PtrUint8(0x5D4594, 1047920) = 0
-	Sub_416170(5)
+	ClearLegacyInputSlotFrame_416170(5)
 	*memmap.PtrUint32(0x5D4594, 1047924) = 0
 	*memmap.PtrUint32(0x5D4594, 1047928) = 0
 	*memmap.PtrUint32(0x5D4594, 1049480) = 0

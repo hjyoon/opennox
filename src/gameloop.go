@@ -659,7 +659,7 @@ func mainloopReset() error {
 	if noxflags.HasGame(noxflags.GameClient) {
 		nox_xxx_cliSetupSession_437190()
 	}
-	inputClearKeyTimeouts()
+	clearInputSlotFrames_416190()
 	if noxflags.HasEngine(noxflags.EngineGameLoopMemdump) {
 		legacy.Nox_xxx_gameLoopMemDump_413E30()
 	}
@@ -895,7 +895,7 @@ func CONNECT_RESULT_FAIL(err error) {
 	if noxflags.HasGame(noxflags.GameClient) {
 		nox_xxx_cliSetupSession_437190()
 	}
-	inputClearKeyTimeouts()
+	clearInputSlotFrames_416190()
 	if noxflags.HasEngine(noxflags.EngineGameLoopMemdump) {
 		legacy.Nox_xxx_gameLoopMemDump_413E30()
 	}

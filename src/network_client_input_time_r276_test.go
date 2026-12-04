@@ -89,7 +89,7 @@ func inputClockOwnerR276(t *testing.T, c *Client, clock *inputClockR276, now, wa
 	*c.ctrl = CtrlEventHandler{}
 	clock.now = now
 	reads := clock.reads
-	c.ctrl.nox_xxx_clientControl_42D6B0(videoGetWindowSize().Div(2), nil)
+	c.ctrl.buildPlayerControls_42D6B0(videoGetWindowSize().Div(2), nil)
 	if clock.reads != reads+1 {
 		t.Fatalf("control owner clock reads=%d, want 1", clock.reads-reads)
 	}

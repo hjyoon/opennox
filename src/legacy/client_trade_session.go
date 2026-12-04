@@ -78,7 +78,7 @@ func handleTradePointer(event int, point ntype.Point32) int {
 
 func startTradeDrag(slot *tradeOfferSlot, point ntype.Point32) {
 	tradeWindow.Capture(true)
-	InputSetKeyTimeoutLegacy(2)
+	MarkLegacyInputSlotFrame_4160D0(2)
 	*memmap.PtrT[ntype.Point32](0x5D4594, 1319276) = point
 	item := slot.drawable
 	storage := clientItemStorageNative
@@ -98,7 +98,7 @@ func startTradeDrag(slot *tradeOfferSlot, point ntype.Point32) {
 func tradeShortClick(point ntype.Point32, key byte) bool {
 	dx := memmap.Int32(0x5D4594, 1319276) - point.X
 	dy := memmap.Int32(0x5D4594, 1319280) - point.Y
-	return !InputKeyCheckTimeoutLegacy(key, gameFPS()/3) && dx*dx+dy*dy < 100
+	return !LegacyInputSlotElapsed_4160F0(key, gameFPS()/3) && dx*dx+dy*dy < 100
 }
 
 func finishTradeDrag(point ntype.Point32) {

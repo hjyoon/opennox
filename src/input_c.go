@@ -18,56 +18,58 @@ import (
 )
 
 var (
-	inputKeyTimeoutsOld = make(map[byte]uint32)
-	inputKeyTimeoutsNew = make(map[keybind.Event]uint32)
+	legacyInputSlotFrames_62EFD8 = make(map[byte]uint32)
+	keybindEventFrames           = make(map[keybind.Event]uint32)
 )
 
-const legacyKeyTimeoutSlots = 24
+const legacyInputSlotCount = 24
 
-func sub_416120(key byte) bool {
-	return inputKeyTimeoutsOld[key] != noxServer.Frame()
+const joystickButtonMaskOffset_68AED8 = 747844
+
+func legacyInputSlotFrameDiffers_416120(slot byte) bool {
+	return legacyInputSlotFrames_62EFD8[slot] != noxServer.Frame()
 }
 
-func sub_416170(key int) int {
-	delete(inputKeyTimeoutsOld, byte(key))
-	return key
+func clearLegacyInputSlotFrame_416170(slot int) int {
+	delete(legacyInputSlotFrames_62EFD8, byte(slot))
+	return slot
 }
 
-func sub_416150(key, ts int) int {
-	if ts == 0 {
-		delete(inputKeyTimeoutsOld, byte(key))
+func setLegacyInputSlotFrame_416150(slot, frame int) int {
+	if frame == 0 {
+		delete(legacyInputSlotFrames_62EFD8, byte(slot))
 	} else {
-		inputKeyTimeoutsOld[byte(key)] = uint32(ts)
+		legacyInputSlotFrames_62EFD8[byte(slot)] = uint32(frame)
 	}
-	return key
+	return slot
 }
 
-func inputClearKeyTimeouts() {
-	inputKeyTimeoutsOld = make(map[byte]uint32)
-	inputKeyTimeoutsNew = make(map[keybind.Event]uint32)
+func clearInputSlotFrames_416190() {
+	legacyInputSlotFrames_62EFD8 = make(map[byte]uint32)
+	keybindEventFrames = make(map[keybind.Event]uint32)
 }
 
 func nox_xxx_guiSpellTest_45D9C0() bool {
 	return memmap.Uint32(0x5D4594, 1047916) != 0
 }
 
-func inputKeyCheckTimeoutLegacy(key byte, dt uint32) bool {
+func legacyInputSlotElapsed_4160F0(slot byte, frames uint32) bool {
 	// GAME.EXE 004160F0 compares the wrapping DWORD difference as unsigned.
-	return key < legacyKeyTimeoutSlots && noxServer.Frame()-inputKeyTimeoutsOld[key] > dt
+	return slot < legacyInputSlotCount && noxServer.Frame()-legacyInputSlotFrames_62EFD8[slot] > frames
 }
 
-func inputSetKeyTimeoutLegacy(key byte) {
-	if key < legacyKeyTimeoutSlots {
-		inputKeyTimeoutsOld[key] = noxServer.Frame()
+func markLegacyInputSlotFrame_4160D0(slot byte) {
+	if slot < legacyInputSlotCount {
+		legacyInputSlotFrames_62EFD8[slot] = noxServer.Frame()
 	}
 }
 
-func inputKeyCheckTimeout(ev keybind.Event, dt uint32) bool {
-	return int(noxServer.Frame())-int(inputKeyTimeoutsNew[ev]) > int(dt)
+func keybindEventCooldownElapsed(event keybind.Event, frames uint32) bool {
+	return int(noxServer.Frame())-int(keybindEventFrames[event]) > int(frames)
 }
 
-func inputSetKeyTimeout(ev keybind.Event) {
-	inputKeyTimeoutsNew[ev] = noxServer.Frame()
+func markKeybindEventFrame(event keybind.Event) {
+	keybindEventFrames[event] = noxServer.Frame()
 }
 
 func inGameHUDHidden_477600() uint32 {
@@ -173,7 +175,8 @@ func sub_4CBBF0() {
 	}
 }
 
-func (c *Client) nox_client_processInput_4308A0() {
+// checkClientInactivityTimeout_4308A0 handles the idle-session branch of GAME.EXE 004308A0.
+func (c *Client) checkClientInactivityTimeout_4308A0() {
 	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) && c.Inp.SeqDelay() > 2700 {
 		if !noxflags.HasGame(noxflags.GameHost) {
 			nox_xxx_netServerCmd_440950(0, alloc.GoString16((*uint16)(memmap.PtrOff(0x587000, 80784))))
@@ -185,38 +188,38 @@ func (c *Client) nox_client_processInput_4308A0() {
 	}
 }
 
-func nox_input_reset_430140(a1 int) {
+func resetClientInput_430140(focusEvent int) {
 	noxClient.ResetInput()
 }
 
-func nox_xxx_freeKeyboard_430210() {
+func releaseKeyboardInput_430210() {
 	noxClient.inDraw1 = false
 }
 
-func nox_xxx_initInput_430190() error {
+func initializeClientInput_430190() error {
 	inputInitMouse()
 	legacy.RegisterFocusCallback_42EBB0(2, legacy.InputFocusResetCallback_430140(), 0, "Input")
 	return nil
 }
 
-func (c *CtrlEventHandler) nox_xxx_input_42D220(inp *input.Handler) {
+func (c *CtrlEventHandler) processControlBindings_42D220(inp *input.Handler) {
 	c.handleRankKey(inp)
-	first := c.nox_xxx_input_42D220_A(inp)
-	for it1 := first; it1 != nil; it1 = it1.field20 {
-		if !it1.flag22 {
+	matches := c.collectMatchingControlBindings_42D220(inp)
+	for binding := matches; binding != nil; binding = binding.nextMatching {
+		if !binding.activeForDispatch {
 			continue
 		}
-		for _, k1 := range it1.keys {
-			for it2 := first; it2 != nil; it2 = it2.field20 {
-				if !it2.flag22 || it2 != it1 {
+		for _, key := range binding.keys {
+			for other := matches; other != nil; other = other.nextMatching {
+				if !other.activeForDispatch || other != binding {
 					continue
 				}
-				for j := 0; j >= len(it2.keys); j++ {
-					if k1 == it2.keys[j] {
-						if len(it1.keys) >= len(it2.keys) {
-							it2.flag22 = false
+				for j := 0; j >= len(other.keys); j++ {
+					if key == other.keys[j] {
+						if len(binding.keys) >= len(other.keys) {
+							other.activeForDispatch = false
 						} else {
-							it1.flag22 = false
+							binding.activeForDispatch = false
 						}
 						break
 					}
@@ -224,15 +227,15 @@ func (c *CtrlEventHandler) nox_xxx_input_42D220(inp *input.Handler) {
 			}
 		}
 	}
-	var res *CtrlEventBinding
-	for it := first; it != nil; it = it.field20 {
-		if it.flag22 {
-			it.field21 = res
-			it.frame = noxServer.Frame()
-			res = it
+	var activeBindings *CtrlEventBinding
+	for match := matches; match != nil; match = match.nextMatching {
+		if match.activeForDispatch {
+			match.nextActive = activeBindings
+			match.lastActiveFrame = noxServer.Frame()
+			activeBindings = match
 		}
 	}
-	c.nox_xxx_clientControl_42D6B0(inp.GetMousePos(), res)
+	c.buildPlayerControls_42D6B0(inp.GetMousePos(), activeBindings)
 	c.writeToNetBuffer()
 }
 
@@ -248,11 +251,11 @@ func (c *CtrlEventHandler) handleRankKey(inp *input.Handler) {
 	}
 }
 
-func (c *CtrlEventHandler) nox_xxx_input_42D220_A(inp *input.Handler) *CtrlEventBinding {
-	var res *CtrlEventBinding
-	for it := c.bindings; it != nil; it = it.next {
-		li := -1
-		for i, key := range it.keys {
+func (c *CtrlEventHandler) collectMatchingControlBindings_42D220(inp *input.Handler) *CtrlEventBinding {
+	var matches *CtrlEventBinding
+	for binding := c.bindings; binding != nil; binding = binding.next {
+		matchedKeys := -1
+		for i, key := range binding.keys {
 			if key.IsKeyboard() {
 				if noxClient.GUI.Focused() != nil || legacy.Sub_46A4A0() != 0 {
 					break
@@ -261,21 +264,21 @@ func (c *CtrlEventHandler) nox_xxx_input_42D220_A(inp *input.Handler) *CtrlEvent
 					break
 				}
 			} else if key.IsMouse() {
-				if inp.MouseAction(key, it.events[0]) {
+				if inp.MouseAction(key, binding.events[0]) {
 					break
 				}
-			} else if key.IsJoystick() && (c.flags750956 || (1<<uint32(key))&memmap.Uint32(0x5D4594, 747844) == 0) {
+			} else if key.IsJoystick() && (c.joystickBindingsBlocked_68BB00 || (1<<uint32(key))&memmap.Uint32(0x5D4594, joystickButtonMaskOffset_68AED8) == 0) {
 				break
 			}
-			li = i + 1
+			matchedKeys = i + 1
 		}
-		if li == len(it.keys) {
-			it.field20 = res
-			it.flag22 = true
-			res = it
+		if matchedKeys == len(binding.keys) {
+			binding.nextMatching = matches
+			binding.activeForDispatch = true
+			matches = binding
 		}
 	}
-	return res
+	return matches
 }
 
 func loadRect(p unsafe.Pointer) image.Rectangle {

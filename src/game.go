@@ -829,7 +829,7 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_A2(v2 bool) {
 	*memmap.PtrUint32(0x5D4594, 1548676) = 0
 	*memmap.PtrUint32(0x5D4594, 1548680) = 0
 	legacy.Set_dword_5d4594_1548524(1)
-	sub_416170(12)
+	clearLegacyInputSlotFrame_416170(12)
 	noxflags.UnsetGame(noxflags.GameFlag4)
 	for _, u := range s.Players.ListUnits() {
 		asObjectS(u).dropAllItems()
@@ -982,7 +982,7 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_C() bool {
 		} else {
 			legacy.Sub_426060()
 			legacy.Sub_41D6C0()
-			inputSetKeyTimeoutLegacy(15)
+			markLegacyInputSlotFrame_4160D0(15)
 		}
 	}
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)

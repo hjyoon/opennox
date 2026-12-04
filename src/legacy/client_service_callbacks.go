@@ -81,16 +81,16 @@ var (
 	Sub_4DB170                               func(a1 bool, a2 unsafe.Pointer, a3 int)
 	Sub_4C26F0                               func(a1 *gui.Window) int
 	NewButtonOrCheckbox                      func(parent *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData) *gui.Window
-	InputSetKeyTimeoutLegacy                 func(key byte)
-	InputKeyCheckTimeoutLegacy               func(key byte, dt uint32) bool
-	Sub_416120                               func(key byte) bool
-	Sub_416170                               func(key int) int
-	Sub_416150                               func(key, ts int) int
+	MarkLegacyInputSlotFrame_4160D0          func(slot byte)
+	LegacyInputSlotElapsed_4160F0            func(slot byte, frames uint32) bool
+	LegacyInputSlotFrameDiffers_416120       func(slot byte) bool
+	ClearLegacyInputSlotFrame_416170         func(slot int) int
+	SetLegacyInputSlotFrame_416150           func(slot, frame int) int
 	Nox_xxx_keybind_nameByTitle_42E960       func(title string) keybind.Key
 	Nox_xxx_bindevent_bindNameByTitle_42EA40 func(title string) *keybind.BindEvent
 	Sub_4C3B70                               func()
 	Sub_4CBBF0                               func()
-	Nox_input_reset_430140                   func(a1 int)
+	ResetClientInput_430140                  func(focusEvent int)
 	ResetMapObjectTypeTOC_42BFB0             func()
 	SetMapObjectTypeCode_42C310              func(typeIndex int, typeCode uint16)
 	MapObjectTypeCode_42C2E0                 func(typeIndex int) uint16

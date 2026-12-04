@@ -90,7 +90,7 @@ func Nox_client_spellSetSelect_460590() {
 		return
 	}
 	var row uint32
-	if InputKeyCheckTimeoutLegacy(7, gameFPS()>>1) {
+	if LegacyInputSlotElapsed_4160F0(7, gameFPS()>>1) {
 		*memmap.PtrUint32(0x5D4594, 1049712) = 0
 	} else {
 		p := memmap.PtrUint32(0x5D4594, 1049712)
@@ -102,7 +102,7 @@ func Nox_client_spellSetSelect_460590() {
 	}
 	*g2qB(data, 200) = byte(row)
 	g2qMirror(data)
-	InputSetKeyTimeoutLegacy(7)
+	MarkLegacyInputSlotFrame_4160D0(7)
 	g2qSound(798, 100)
 	updateQuickbarIcons(data)
 }

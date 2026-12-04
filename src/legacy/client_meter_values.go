@@ -4,7 +4,7 @@ func setClientStamina(current, maximum int32) int32 {
 	meter := &clientTubeMeters[4]
 	meter.current, meter.maximum = uint32(current), uint32(maximum)
 	if current != maximum {
-		InputSetKeyTimeoutLegacy(17)
+		MarkLegacyInputSlotFrame_4160D0(17)
 		return 17
 	}
 	return current

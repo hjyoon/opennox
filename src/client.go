@@ -161,7 +161,7 @@ func (c *Client) processInput() {
 		return
 	}
 	c.Inp.Tick()
-	c.nox_client_processInput_4308A0()
+	c.checkClientInactivityTimeout_4308A0()
 	c.updateCursor_46B740()
 	c.GUI.ProcessKeys(c.Inp)
 	legacy.UpdateInventoryAlternateHands()

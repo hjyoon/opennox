@@ -52,7 +52,7 @@ func inputDelaySentinelRingR275(start, count int) CtrlEventHandler {
 	ctrl := CtrlEventHandler{
 		ticks: 1000, playerDir: 0x51, indA: (start + count) % ctrlEventCap,
 		indB: start, indC: 23, indD: 17,
-		flags747848: 0x91, flags750956: true, flags754064: 0xabcdef01,
+		flags747848: 0x91, joystickBindingsBlocked_68BB00: true, flags754064: 0xabcdef01,
 		netBuf: []byte{0xee, 0xff},
 	}
 	for i := range ctrl.bufA {

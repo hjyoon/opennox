@@ -24,7 +24,7 @@ func installAudioFocus(resume, pause unsafe.Pointer) {
 
 func installInputFocus(reset unsafe.Pointer) {
 	inputFocusReset = reset
-	focusHandlers.Register(reset, func(value int32) { Nox_input_reset_430140(int(value)) })
+	focusHandlers.Register(reset, func(value int32) { ResetClientInput_430140(int(value)) })
 }
 
 func setAudioFocusPaused(paused bool) {

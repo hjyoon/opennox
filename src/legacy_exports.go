@@ -241,16 +241,16 @@ func init() {
 	legacy.Sub_4DCC10 = sub_4DCC10
 	legacy.Sub_4DCFB0 = sub_4DCFB0
 	legacy.Sub_4DD0B0 = sub_4DD0B0
-	legacy.InputSetKeyTimeoutLegacy = inputSetKeyTimeoutLegacy
-	legacy.InputKeyCheckTimeoutLegacy = inputKeyCheckTimeoutLegacy
-	legacy.Sub_416120 = sub_416120
-	legacy.Sub_416170 = sub_416170
-	legacy.Sub_416150 = sub_416150
+	legacy.MarkLegacyInputSlotFrame_4160D0 = markLegacyInputSlotFrame_4160D0
+	legacy.LegacyInputSlotElapsed_4160F0 = legacyInputSlotElapsed_4160F0
+	legacy.LegacyInputSlotFrameDiffers_416120 = legacyInputSlotFrameDiffers_416120
+	legacy.ClearLegacyInputSlotFrame_416170 = clearLegacyInputSlotFrame_416170
+	legacy.SetLegacyInputSlotFrame_416150 = setLegacyInputSlotFrame_416150
 	legacy.Nox_xxx_keybind_nameByTitle_42E960 = nox_xxx_keybind_nameByTitle_42E960
 	legacy.Nox_xxx_bindevent_bindNameByTitle_42EA40 = nox_xxx_bindevent_bindNameByTitle_42EA40
 	legacy.Sub_4C3B70 = sub_4C3B70
 	legacy.Sub_4CBBF0 = sub_4CBBF0
-	legacy.Nox_input_reset_430140 = nox_input_reset_430140
+	legacy.ResetClientInput_430140 = resetClientInput_430140
 	legacy.Nox_xxx_playerDisconnByPlrID_4DEB00 = func(id ntype.PlayerInd) {
 		noxServer.PlayerDisconnectByIndCode4(id)
 	}

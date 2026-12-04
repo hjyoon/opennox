@@ -113,13 +113,13 @@ func (c *Client) handleComplexObjectPacketNative519410(data []byte) int {
 		if dr := c.Nox_xxx_spriteCreate_48E970(int(state.TypeID), state.Code, int(state.X), int(state.Y)); dr != nil {
 			applyComplexObjectVisualState519410(dr, state, c.srv.Frame())
 		}
-		if nox_xxx_netClearHighBit_578B30(state.Code) == uint16(legacy.ClientPlayerNetCode()) && sub_416120(9) {
+		if nox_xxx_netClearHighBit_578B30(state.Code) == uint16(legacy.ClientPlayerNetCode()) && legacyInputSlotFrameDiffers_416120(9) {
 			updateCameraCenter_435600(int(state.X), int(state.Y))
 		}
 		return 11
 	}
 	updateCameraCenter_435600(int(state.X), int(state.Y))
-	inputSetKeyTimeoutLegacy(9)
+	markLegacyInputSlotFrame_4160D0(9)
 	return 11
 }
 

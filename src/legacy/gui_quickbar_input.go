@@ -367,7 +367,7 @@ func queueQuickbarCast(id int32, immediate bool) int32 {
 	}
 	*game2BookU(1047916) = uint32(id)
 	*memmap.PtrUint8(0x5D4594, 1047920) = 0
-	InputSetKeyTimeoutLegacy(5)
+	MarkLegacyInputSlotFrame_4160D0(5)
 	if !immediate {
 		*game2BookU(1047928) = 0
 	}

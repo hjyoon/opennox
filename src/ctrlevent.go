@@ -42,14 +42,14 @@ type noxCtrlEvent struct {
 }
 
 type CtrlEventBinding struct {
-	keys    []keybind.Key
-	events  []keybind.Event
-	prev    *CtrlEventBinding
-	next    *CtrlEventBinding
-	field20 *CtrlEventBinding
-	field21 *CtrlEventBinding
-	flag22  bool
-	frame   uint32
+	keys              []keybind.Key
+	events            []keybind.Event
+	prev              *CtrlEventBinding // PE32 offset 0x48.
+	next              *CtrlEventBinding // PE32 offset 0x4C.
+	nextMatching      *CtrlEventBinding // PE32 offset 0x50. Threaded through the matching bindings at 0042D35B.
+	nextActive        *CtrlEventBinding // PE32 offset 0x54. Dispatch list prepared at 0042D3FF.
+	activeForDispatch bool              // PE32 offset 0x58. Cleared when another match claims the input.
+	lastActiveFrame   uint32            // PE32 offset 0x5C. Set to the current game frame at 0042D40A.
 }
 
 func (c *CtrlEventBinding) defKey() keybind.Key {
@@ -71,31 +71,31 @@ func (c *CtrlEventBinding) defEvent() keybind.Event {
 }
 
 type CtrlEventHandler struct {
-	ticks       uint64
-	playerDir   uint32
-	bufA        [ctrlEventCap]noxCtrlEvent
-	bufB        [ctrlEventCap]noxCtrlEvent // TODO: size a guess
-	bindings    *CtrlEventBinding
-	indA        int
-	indB        int
-	indC        int
-	indD        int
-	flags747848 byte
-	flags750956 bool
-	flags754064 uint32
-	netBuf      []byte // Complete MSG_PLAYER_INPUT messages, ready for one enqueue.
+	ticks                          uint64
+	playerDir                      uint32
+	bufA                           [ctrlEventCap]noxCtrlEvent
+	bufB                           [ctrlEventCap]noxCtrlEvent // TODO: size a guess
+	bindings                       *CtrlEventBinding
+	indA                           int
+	indB                           int
+	indC                           int
+	indD                           int
+	flags747848                    byte
+	joystickBindingsBlocked_68BB00 bool
+	flags754064                    uint32
+	netBuf                         []byte // Complete MSG_PLAYER_INPUT messages, ready for one enqueue.
 }
 
 func (c *CtrlEventHandler) Reset() {
 	c.bindings = nil
-	c.flags750956 = false
+	c.joystickBindingsBlocked_68BB00 = false
 	c.indA = 0
 	c.indB = 0
 	c.indC = 0
 	c.indD = 0
 }
 
-func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0(mpos image.Point, a4 *CtrlEventBinding) {
+func (c *CtrlEventHandler) buildPlayerControls_42D6B0(mousePosition image.Point, activeBindings *CtrlEventBinding) {
 	c.ticks = platformTicks()
 	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameOnline) {
 		// The original CDQ/ADD/ADC sign-extends the 32-bit compensation.
@@ -104,8 +104,8 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0(mpos image.Point, a4 *Ct
 	if !noxflags.HasGame(noxflags.GameHost) {
 		c.indA = 0
 	}
-	c.nox_xxx_clientControl_42D6B0_A(a4)
-	c.nox_xxx_clientControl_42D6B0_orientation(mpos)
+	c.enqueueBoundControls_42D6B0(activeBindings)
+	c.enqueuePlayerOrientation_42D6B0(mousePosition)
 	if clientPlayerInfo().PlayerClass() != player.Warrior {
 		legacy.Nox_xxx_guiSpellTargetClickCheckSend_45DBB0()
 	}
@@ -117,42 +117,42 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0(mpos image.Point, a4 *Ct
 	c.nox_xxx_clientControl_42D6B0_B()
 }
 
-func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_orientation(mpos image.Point) {
+func (c *CtrlEventHandler) enqueuePlayerOrientation_42D6B0(mousePosition image.Point) {
 	// calculates player orientation
-	x := mpos.X
-	y := mpos.Y
+	x := mousePosition.X
+	y := mousePosition.Y
 	if highlighted := legacy.HighlightedDrawable_476F80(); highlighted != nil {
 		y = viewportWorldToScreenY_4739D0(highlighted.Pos().Y)
 	}
-	wsz := videoGetWindowSize()
-	cx := x - wsz.X/2
-	cy := y - wsz.Y/2
-	rad := math.Atan2(float64(cy), float64(cx))
+	viewportSize := videoGetWindowSize()
+	relativeX := x - viewportSize.X/2
+	relativeY := y - viewportSize.Y/2
+	radians := math.Atan2(float64(relativeY), float64(relativeX))
 
 	// TODO: support gamepad again
 	//if inpHandler.Gamepad().InRelative() {
 	//	p := inpHandler.Gamepad().StickRel().Posf()
-	//	rad = math.Atan2(float64(p.Y), float64(p.X))
+	//	radians = math.Atan2(float64(p.Y), float64(p.X))
 	//}
 
 	// represent as integer
-	ang := int((rad+2*math.Pi)*128.0/math.Pi + 0.5)
-	if ang < 0 {
-		ang += int((uint(255-ang) >> 8) << 8)
+	direction := int((radians+2*math.Pi)*128.0/math.Pi + 0.5)
+	if direction < 0 {
+		direction += int((uint(255-direction) >> 8) << 8)
 	}
-	if ang >= 256 {
-		ang -= int((uint(ang) >> 8) << 8)
+	if direction >= 256 {
+		direction -= int((uint(direction) >> 8) << 8)
 	}
-	c.playerDir = uint32(ang)
+	c.playerDir = uint32(direction)
 	c.nox_ctrlevent_action_42E670(player.CCOrientation, c.playerDir)
 }
 
-func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) {
+func (c *CtrlEventHandler) enqueueBoundControls_42D6B0(activeBindings *CtrlEventBinding) {
 	fps := noxServer.TickRate()
 	pl := getCurPlayer()
-	for it := a4; it != nil; it = it.field21 {
-		for _, k := range it.events {
-			switch k {
+	for binding := activeBindings; binding != nil; binding = binding.nextActive {
+		for _, event := range binding.events {
+			switch event {
 			case keybind.EventAction:
 				cl := noxClient
 				switch cl.Nox_client_getCursorType() {
@@ -169,7 +169,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 					legacy.Nox_xxx_clientCollideOrUse_42E810(target)
 				default:
 					newMousePress := cl.Inp.GetMouseState(seat.MouseButtonLeft) == input.NOX_MOUSE_LEFT_DOWN &&
-						slices.Contains(it.keys, keybind.KeyLeftMouse)
+						slices.Contains(binding.keys, keybind.KeyLeftMouse)
 					c.enqueueControl(player.CCAction, 0, newMousePress)
 				}
 			case keybind.EventMoveForward:
@@ -181,7 +181,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 				c.nox_ctrlevent_action_42E670(player.CCMoveForward, flags)
 			case keybind.EventMoveBackward, keybind.EventMoveLeft, keybind.EventMoveRight:
 				var code player.CtrlCode
-				switch k {
+				switch event {
 				case keybind.EventMoveBackward:
 					code = player.CCMoveBackward
 				case keybind.EventMoveLeft:
@@ -282,7 +282,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 			case keybind.EventInvokeSlot5:
 				c.nox_ctrlevent_action_42E780(player.CCCastSpell5, 0)
 			case keybind.EventSpellSet1, keybind.EventSpellSet2, keybind.EventSpellSet3, keybind.EventSpellSet4, keybind.EventSpellSet5:
-				legacy.Nox_xxx_clientUpdateButtonRow_45E110(int(k - keybind.EventSpellSet1))
+				legacy.Nox_xxx_clientUpdateButtonRow_45E110(int(event - keybind.EventSpellSet1))
 			case keybind.EventMapZoomIn:
 				c.nox_ctrlevent_action_42E670(player.CCMapZoomIn, 0)
 			case keybind.EventMapZoomOut:
@@ -304,14 +304,14 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 			case keybind.EventPlaceTrapBomber:
 				c.nox_ctrlevent_action_42E780(player.CCBuildTrap, 0)
 			case keybind.EventTrapDrop:
-				if inputKeyCheckTimeout(k, fps/4) {
-					inputSetKeyTimeout(k)
+				if keybindEventCooldownElapsed(event, fps/4) {
+					markKeybindEventFrame(event)
 					gameexDropTrap()
 				}
 			case keybind.EventTrapBomber1, keybind.EventTrapBomber2, keybind.EventTrapBomber3:
-				if inputKeyCheckTimeout(k, fps/4) {
-					inputSetKeyTimeout(k)
-					legacy.Nox_client_trapSetSelect_4604B0(int(k - keybind.EventTrapBomber1))
+				if keybindEventCooldownElapsed(event, fps/4) {
+					markKeybindEventFrame(event)
+					legacy.Nox_client_trapSetSelect_4604B0(int(event - keybind.EventTrapBomber1))
 					clientPlaySoundSpecial(sound.SoundChangeSpellbar, 100)
 				}
 			case keybind.EventQuit:
@@ -321,24 +321,24 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 			case keybind.EventToggleServerMenu:
 				c.nox_ctrlevent_action_42E670(player.CCServerOptions, 0)
 			case keybind.EventTaunt:
-				if (allowEmotionsInSolo || noxflags.HasGame(noxflags.GameOnline)) && inputKeyCheckTimeoutLegacy(21, fps) {
-					inputSetKeyTimeoutLegacy(21)
+				if (allowEmotionsInSolo || noxflags.HasGame(noxflags.GameOnline)) && legacyInputSlotElapsed_4160F0(21, fps) {
+					markLegacyInputSlotFrame_4160D0(21)
 					c.nox_ctrlevent_action_42E670(player.CCTaunt, 0)
 				}
 			case keybind.EventLaugh:
-				if (allowEmotionsInSolo || noxflags.HasGame(noxflags.GameOnline)) && inputKeyCheckTimeoutLegacy(20, 2*fps) {
-					inputSetKeyTimeoutLegacy(20)
+				if (allowEmotionsInSolo || noxflags.HasGame(noxflags.GameOnline)) && legacyInputSlotElapsed_4160F0(20, 2*fps) {
+					markLegacyInputSlotFrame_4160D0(20)
 					c.nox_ctrlevent_action_42E670(player.CCLaugh, 0)
 				}
 			case keybind.EventPoint:
-				if (allowEmotionsInSolo || noxflags.HasGame(noxflags.GameOnline)) && inputKeyCheckTimeoutLegacy(22, fps) {
-					inputSetKeyTimeoutLegacy(22)
+				if (allowEmotionsInSolo || noxflags.HasGame(noxflags.GameOnline)) && legacyInputSlotElapsed_4160F0(22, fps) {
+					markLegacyInputSlotFrame_4160D0(22)
 					c.nox_ctrlevent_action_42E670(player.CCPoint, 0)
 				}
 			case keybind.EventInvertSpellTarget:
 				c.nox_ctrlevent_action_42E670(player.CCInvertSpellTarget, 0)
 			case keybind.EventToggleRank:
-				if noxflags.HasGame(noxflags.GameOnline) && !it.singleKeyboardKey() {
+				if noxflags.HasGame(noxflags.GameOnline) && !binding.singleKeyboardKey() {
 					c.nox_ctrlevent_action_42E670(player.CCToggleRank, 0)
 				}
 			case keybind.EventToggleNetstat:
@@ -358,28 +358,28 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 			case keybind.EventScreenShot:
 				c.nox_ctrlevent_action_42E670(player.CCScreenShot, 0)
 			case keybind.EventCreaturesBanish:
-				if inputKeyCheckTimeout(k, fps/4) {
-					inputSetKeyTimeout(k)
+				if keybindEventCooldownElapsed(event, fps/4) {
+					markKeybindEventFrame(event)
 					legacy.Nox_client_orderCreature(0, 0)
 				}
 			case keybind.EventCreaturesGuard:
-				if inputKeyCheckTimeout(k, fps/4) {
-					inputSetKeyTimeout(k)
+				if keybindEventCooldownElapsed(event, fps/4) {
+					markKeybindEventFrame(event)
 					legacy.Nox_client_orderCreature(0, 3)
 				}
 			case keybind.EventCreaturesEscort:
-				if inputKeyCheckTimeout(k, fps/4) {
-					inputSetKeyTimeout(k)
+				if keybindEventCooldownElapsed(event, fps/4) {
+					markKeybindEventFrame(event)
 					legacy.Nox_client_orderCreature(0, 4)
 				}
 			case keybind.EventCreaturesHunt:
-				if inputKeyCheckTimeout(k, fps/4) {
-					inputSetKeyTimeout(k)
+				if keybindEventCooldownElapsed(event, fps/4) {
+					markKeybindEventFrame(event)
 					legacy.Nox_client_orderCreature(0, 5)
 				}
 			case keybind.EventAcceptItemsBatch:
-				if inputKeyCheckTimeout(k, fps/4) {
-					inputSetKeyTimeout(k)
+				if keybindEventCooldownElapsed(event, fps/4) {
+					markKeybindEventFrame(event)
 					clientAcceptTradeOrDrop()
 				}
 			}

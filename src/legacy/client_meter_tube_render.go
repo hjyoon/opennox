@@ -41,7 +41,7 @@ func updateClientStamina() int32 {
 	if meter.current == meter.maximum {
 		return int32(meter.current)
 	}
-	if !Sub_416120(17) {
+	if !LegacyInputSlotFrameDiffers_416120(17) {
 		return 0
 	}
 	add := 100 / gameFPS()

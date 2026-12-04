@@ -119,7 +119,7 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 		}
 		if dragged := clientInventoryDragged; dragged != nil {
 			Nox_xxx_cursorSetDraggedItem_477690(dragged)
-			InputSetKeyTimeoutLegacy(0)
+			MarkLegacyInputSlotFrame_4160D0(0)
 			*memmap.PtrT[ntype.Point32](0x5D4594, 1062572) = *local
 			Nox_xxx_clientPlaySoundSpecial_452D80(791, 100)
 		}
@@ -155,7 +155,7 @@ func clientInventoryRelease(screen, local *ntype.Point32) {
 	initial := memmap.PtrT[ntype.Point32](0x5D4594, 1062572)
 	dx, dy := initial.X-local.X, initial.Y-local.Y
 	inStorage := inventoryPointInRect(local, 0x587000, 136352)
-	if !InputKeyCheckTimeoutLegacy(0, uint32(gameFPS()/3)) && dx*dx+dy*dy < 100 {
+	if !LegacyInputSlotElapsed_4160F0(0, uint32(gameFPS()/3)) && dx*dx+dy*dy < 100 {
 		if inStorage {
 			clientInventoryUseFromCell(dragged, fromColumn, fromRow)
 			placeInventoryDrawable(dragged, fromColumn, fromRow)

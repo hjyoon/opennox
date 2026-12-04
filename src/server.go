@@ -370,13 +370,13 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_B(ticks uint64) bool {
 		return false
 	}
 	s.ObjectsAddPending()
-	if inputKeyCheckTimeoutLegacy(0x10, s.SecToFrames(10)) {
+	if legacyInputSlotElapsed_4160F0(0x10, s.SecToFrames(10)) {
 		s.ProtectTypeCheck()
-		inputSetKeyTimeoutLegacy(16)
+		markLegacyInputSlotFrame_4160D0(16)
 	}
-	if noxflags.HasGame(noxflags.GameOnline) && false && !noxflags.HasGame(noxflags.GameModeChat) && inputKeyCheckTimeoutLegacy(0xF, s.SecToFrames(60)) {
+	if noxflags.HasGame(noxflags.GameOnline) && false && !noxflags.HasGame(noxflags.GameModeChat) && legacyInputSlotElapsed_4160F0(0xF, s.SecToFrames(60)) {
 		legacy.Nox_xxx_net_4263C0()
-		inputSetKeyTimeoutLegacy(15)
+		markLegacyInputSlotFrame_4160D0(15)
 	}
 	return true
 }

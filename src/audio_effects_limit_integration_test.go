@@ -235,20 +235,20 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		}
 	})
 	t.Run("low-health-heartbeat-after-frame-reset", func(t *testing.T) {
-		previousServer, previousTimeouts := noxServer, inputKeyTimeoutsOld
+		previousServer, previousTimeouts := noxServer, legacyInputSlotFrames_62EFD8
 		previousPlay := legacy.ClientPlaySoundSpecial
 		previousNetCode := legacy.ClientPlayerNetCode()
 		connected := memmap.PtrUint32(0x5D4594, 815764)
 		previousConnection := *connected
 		t.Cleanup(func() {
-			noxServer, inputKeyTimeoutsOld = previousServer, previousTimeouts
+			noxServer, legacyInputSlotFrames_62EFD8 = previousServer, previousTimeouts
 			legacy.ClientPlaySoundSpecial = previousPlay
 			legacy.ClientSetPlayerNetCode(previousNetCode)
 			*connected = previousConnection
 		})
 		noxServer = &Server{Server: new(server.Server)}
 		noxServer.SetTickRate(30)
-		inputKeyTimeoutsOld = make(map[byte]uint32)
+		legacyInputSlotFrames_62EFD8 = make(map[byte]uint32)
 		legacy.ClientSetPlayerNetCode(2)
 		*connected = 1
 		var beats []int

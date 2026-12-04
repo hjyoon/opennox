@@ -83,12 +83,12 @@ func playLowHealthHeartbeat() int32 {
 	rate := gameFPS()
 	interval := rate/3 + current*((3*rate)>>2)/threshold
 	*memmap.PtrUint32(0x5D4594, 1091960) = interval
-	if !InputKeyCheckTimeoutLegacy(4, interval-1) {
+	if !LegacyInputSlotElapsed_4160F0(4, interval-1) {
 		return 0
 	}
 	volume := 66*(threshold-current)/threshold + 33
 	Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundHeartBeat, int(volume))
-	InputSetKeyTimeoutLegacy(4)
+	MarkLegacyInputSlotFrame_4160D0(4)
 	return 4
 }
 

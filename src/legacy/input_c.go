@@ -27,26 +27,29 @@ import (
 //export nox_xxx_setKeybTimeout_4160D0
 func nox_xxx_setKeybTimeout_4160D0(key_cgo int32) int32 {
 	key := int(key_cgo)
-	InputSetKeyTimeoutLegacy(byte(key))
+	MarkLegacyInputSlotFrame_4160D0(byte(key))
 	return int32(key)
 }
 
 //export nox_xxx_checkKeybTimeout_4160F0
 func nox_xxx_checkKeybTimeout_4160F0(key C.uchar, dt C.uint) C.bool {
-	return C.bool(InputKeyCheckTimeoutLegacy(byte(key), uint32(dt)))
+	return C.bool(LegacyInputSlotElapsed_4160F0(byte(key), uint32(dt)))
 }
 
 //export sub_416120
-func sub_416120(key C.uchar) C.bool { return C.bool(Sub_416120(byte(key))) }
+func sub_416120(key C.uchar) C.bool { return C.bool(LegacyInputSlotFrameDiffers_416120(byte(key))) }
 
 //export sub_416170
-func sub_416170(key_cgo int32) int32 { key := int(key_cgo); return int32(Sub_416170(key)) }
+func sub_416170(key_cgo int32) int32 {
+	key := int(key_cgo)
+	return int32(ClearLegacyInputSlotFrame_416170(key))
+}
 
 //export sub_416150
 func sub_416150(key_cgo, ts_cgo int32) int32 {
 	key := int(key_cgo)
 	ts := int(ts_cgo)
-	return int32(Sub_416150(key, ts))
+	return int32(SetLegacyInputSlotFrame_416150(key, ts))
 }
 
 //export nox_client_getMousePos_4309F0
@@ -152,7 +155,7 @@ func sub_4C3B70() { Sub_4C3B70() }
 func sub_4CBBF0() { Sub_4CBBF0() }
 
 //export nox_input_reset_430140
-func nox_input_reset_430140(a1_cgo int32) { a1 := int(a1_cgo); Nox_input_reset_430140(a1) }
+func nox_input_reset_430140(a1_cgo int32) { a1 := int(a1_cgo); ResetClientInput_430140(a1) }
 
 //export nox_input_scanCodeToAlpha_47F950
 func nox_input_scanCodeToAlpha_47F950(r C.ushort) C.ushort {

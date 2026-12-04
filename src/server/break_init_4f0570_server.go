@@ -7,14 +7,14 @@ type breakInitNativeDeps4F0570 struct {
 func breakInitNative4F0570(unit *Object, deps breakInitNativeDeps4F0570) {
 	breakInit4F0570(unit, breakInitHooks4F0570[*Object]{
 		loadStatusLow: func(unit *Object) uint8 {
-			return uint8(unit.Field5)
+			return uint8(unit.XStatusFlags)
 		},
 		setXStatus: deps.setXStatus,
 	})
 }
 
 // BreakInit4F0570 binds GAME.EXE 004F0570 to the native-width Object while
-// preserving BreakInit's independent callback identity. Field5 is the xstatus
+// preserving BreakInit's independent callback identity. XStatusFlags is the 32-bit status
 // dword at original 32-bit offset 20 and native 64-bit offset 24. Only its low
 // byte participates in the original mask test. There is deliberately no nil
 // guard.
@@ -33,7 +33,7 @@ func (s *Server) BreakInit4F0570(unit *Object) {
 // when BreakInit has zero bytes of per-object init data.
 func objectBreakInitParse536910(objt *ObjectType, _ []string) error {
 	breakInitParse536910(objt, func(current *ObjectType, value uint32) {
-		current.Field9 = value
+		current.DefaultXStatusFlags = value
 	})
 	return nil
 }

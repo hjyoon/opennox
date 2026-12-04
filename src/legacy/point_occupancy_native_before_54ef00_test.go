@@ -35,7 +35,7 @@ func TestPointOccupancyNativeCBefore54EF00(t *testing.T) {
 	}
 	TestMonsterDodgeablesNativeLayout547C50(t)
 	o := server.Object{}
-	if got, want := occupancyOriginalLayout54EF60(), [2]uintptr{unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.Field5)}; got != want {
+	if got, want := occupancyOriginalLayout54EF60(), [2]uintptr{unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.XStatusFlags)}; got != want {
 		t.Fatal("independent native class/Field5 layouts", got, want)
 	}
 	srv, unit, update := monsterLookAtFixture5125A0(t)
@@ -47,7 +47,7 @@ func TestPointOccupancyNativeCBefore54EF00(t *testing.T) {
 	t.Cleanup(freePoint)
 	sound, freeSound := alloc.NewHigh(server.AIStackItem{})
 	t.Cleanup(freeSound)
-	unit.ObjClass, unit.ObjFlags, unit.Field5 = object.ClassMonster, object.FlagActive, 0
+	unit.ObjClass, unit.ObjFlags, unit.XStatusFlags = object.ClassMonster, object.FlagActive, 0
 	unit.PosVec, unit.NewPos = *point, *point
 	unit.Shape.Kind, unit.Shape.Circle.R, unit.Shape.Circle.R2 = server.ShapeKindCircle, 10, 100
 	update.AIStackInd, update.AIStack[0].Action = 0, 0
@@ -81,7 +81,7 @@ func TestPointOccupancyNativeCBefore54EF00(t *testing.T) {
 	if occupancyOriginalCandidateABI54EF60() != 32 || occupancyOriginalParentABI54EF00() != 32 {
 		t.Fatal("unchanged legacy context signatures required")
 	}
-	t.Logf("OCCUPANCY_BEFORE_VALID_NATIVE_CONTROLS %s unit=%p point=%p class=%08x flags=%08x", mode, unit, point, uint32(unit.ObjClass), unit.Field5)
+	t.Logf("OCCUPANCY_BEFORE_VALID_NATIVE_CONTROLS %s unit=%p point=%p class=%08x flags=%08x", mode, unit, point, uint32(unit.ObjClass), unit.XStatusFlags)
 	if mode == "callback" {
 		occupancyOriginalCandidateC54EF60(unit, point)
 	} else {

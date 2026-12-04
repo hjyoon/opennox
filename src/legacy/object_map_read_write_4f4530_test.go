@@ -304,7 +304,7 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.event("rw-owned-script-id:" + objectMapTestName4F4530(object))
 			w.ownedWrites = append(w.ownedWrites, object.name)
 		},
-		loadField5: func(object *objectMapTestObject4F4530) uint32 {
+		loadXStatusFlags: func(object *objectMapTestObject4F4530) uint32 {
 			w.event("load-field5:" + objectMapTestName4F4530(object))
 			return object.field5
 		},

@@ -1335,7 +1335,7 @@ func nox_xxx_unitIsUnitTT_4E7C80(a1 *server.Object, a2 int32) int32 {
 func nox_xxx_script_forcedialog_548CD0(obj, obj2 *server.Object) {
 	if obj == nil || obj2 == nil ||
 		!obj.ObjClass.Has(object.ClassPlayer) || !obj2.ObjClass.Has(object.ClassMonster) ||
-		obj.ObjFlags&0x8020 != 0 || obj2.Field5&0x10 == 0 || obj2.UpdateData == nil {
+		obj.ObjFlags&0x8020 != 0 || obj2.XStatusFlags&0x10 == 0 || obj2.UpdateData == nil {
 		return
 	}
 	update := obj2.UpdateDataMonster()

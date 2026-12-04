@@ -114,7 +114,7 @@ func TestArmorXferNativeWrite4F6860PreservesPointersAndExactWire(t *testing.T) {
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)
-	object.Field5 = status
+	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
 	object.Field34 = objectFrame
 	object.InitData = unsafe.Pointer(initData)
@@ -251,7 +251,7 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 	object.TypeInd = typeIndex
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
-	object.Field5 = originalState
+	object.XStatusFlags = originalState
 	object.Field34 = originalCount
 	object.ScriptPickup.Func = -1
 	object.InitData = unsafe.Pointer(initData)

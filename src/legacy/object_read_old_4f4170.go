@@ -62,9 +62,9 @@ type objectReadOldDeps4F4170[O comparable, P comparable] struct {
 	addPendingOwn    func(int32, int32)
 	rwOwnedScriptID  func(O)
 
-	loadField5  func(O) uint32
-	unsetStatus func(O, uint32)
-	setStatus   func(O, uint32)
+	loadXStatusFlags func(O) uint32
+	unsetStatus      func(O, uint32)
+	setStatus        func(O, uint32)
 }
 
 func objectReadOldOwned4F4170[O comparable, P comparable](
@@ -217,7 +217,7 @@ func objectReadOldVer4F4170[O comparable, P comparable](
 	}
 
 	if objectVersion >= 3 {
-		status := deps.rwU32(deps.loadField5(object) & objectReadOldStatusMask4F4170)
+		status := deps.rwU32(deps.loadXStatusFlags(object) & objectReadOldStatusMask4F4170)
 		deps.unsetStatus(object, objectReadOldStatusMask4F4170)
 		deps.setStatus(object, status)
 	}

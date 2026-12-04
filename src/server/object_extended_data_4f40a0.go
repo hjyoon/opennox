@@ -8,10 +8,10 @@ import (
 )
 
 const (
-	objectExtendedDataFlagsMask4F40A0  = uint32(0x11408162)
-	objectExtendedDataField5Mask4F40A0 = uint8(0x5e)
-	objectExtendedDataModeMask4F40A0   = uint32(0x00600000)
-	objectExtendedDataHostMask4F40A0   = uint32(0x00000001)
+	objectExtendedDataFlagsMask4F40A0   = uint32(0x11408162)
+	objectExtendedDataXStatusMask4F40A0 = uint8(0x5e)
+	objectExtendedDataModeMask4F40A0    = uint32(0x00600000)
+	objectExtendedDataHostMask4F40A0    = uint32(0x00000001)
 )
 
 // objectExtendedDataDeps4F40A0 exposes every observable load and call in
@@ -19,20 +19,20 @@ const (
 // contents: the original rejects every non-null ID pointer, including an
 // empty C string.
 type objectExtendedDataDeps4F40A0[O comparable, T any, S comparable] struct {
-	loadIDPointerPresent func(O) bool
-	loadInventoryHead    func(O) O
-	loadField129         func(O) O
-	loadTeamID           func(O) uint8
-	loadTypeInd          func(O) uint16
-	lookupType           func(uint16) T
-	loadTypeFlags        func(T) uint32
-	loadObjectFlags      func(O) uint32
-	loadTypeField9       func(T) uint32
-	loadObjectField5     func(O) uint32
-	gameFlags            func(uint32) int32
-	loadField189         func(O) S
-	stringLength         func(S) uintptr
-	loadScriptPickupFunc func(O) int32
+	loadIDPointerPresent   func(O) bool
+	loadInventoryHead      func(O) O
+	loadField129           func(O) O
+	loadTeamID             func(O) uint8
+	loadTypeInd            func(O) uint16
+	lookupType             func(uint16) T
+	loadTypeFlags          func(T) uint32
+	loadObjectFlags        func(O) uint32
+	loadTypeXStatusFlags   func(T) uint32
+	loadObjectXStatusFlags func(O) uint32
+	gameFlags              func(uint32) int32
+	loadField189           func(O) S
+	stringLength           func(S) uintptr
+	loadScriptPickupFunc   func(O) int32
 }
 
 // objectExtendedDataAdmission4F40A0 preserves the original admission order,
@@ -67,9 +67,9 @@ func objectExtendedDataAdmission4F40A0[O comparable, T any, S comparable](
 	if (typeFlags^objectFlags)&objectExtendedDataFlagsMask4F40A0 != 0 {
 		return -1
 	}
-	typeField9 := deps.loadTypeField9(typ)
-	objectField5 := deps.loadObjectField5(object)
-	if (uint8(typeField9)^uint8(objectField5))&objectExtendedDataField5Mask4F40A0 != 0 {
+	typeXStatusFlags := deps.loadTypeXStatusFlags(typ)
+	objectXStatusFlags := deps.loadObjectXStatusFlags(object)
+	if (uint8(typeXStatusFlags)^uint8(objectXStatusFlags))&objectExtendedDataXStatusMask4F40A0 != 0 {
 		return -1
 	}
 
@@ -90,7 +90,9 @@ func objectExtendedDataAdmission4F40A0[O comparable, T any, S comparable](
 	return 0
 }
 
-func (s *Server) Sub_4F40A0(object *Object) int8 {
+// ObjectNeedsExtendedMapData_4F40A0 returns the original signed byte used by
+// the object map writer at 004F4689 to select the extended record.
+func (s *Server) ObjectNeedsExtendedMapData_4F40A0(object *Object) int8 {
 	return objectExtendedDataAdmission4F40A0(object,
 		objectExtendedDataDeps4F40A0[*Object, *ObjectType, unsafe.Pointer]{
 			loadIDPointerPresent: func(object *Object) bool {
@@ -117,11 +119,11 @@ func (s *Server) Sub_4F40A0(object *Object) int8 {
 			loadObjectFlags: func(object *Object) uint32 {
 				return uint32(object.ObjFlags)
 			},
-			loadTypeField9: func(typ *ObjectType) uint32 {
-				return typ.Field9
+			loadTypeXStatusFlags: func(typ *ObjectType) uint32 {
+				return typ.DefaultXStatusFlags
 			},
-			loadObjectField5: func(object *Object) uint32 {
-				return object.Field5
+			loadObjectXStatusFlags: func(object *Object) uint32 {
+				return object.XStatusFlags
 			},
 			gameFlags: func(mask uint32) int32 {
 				if noxflags.HasGame(noxflags.GameFlag(mask)) {

@@ -15,13 +15,13 @@ func TestTrapDoorNativeStatusServices53DE80(t *testing.T) {
 	dataFrame := radialCFrameOriginal(t, unsafe.Sizeof(server.TrapDoorCollideData{}))
 	data := (*server.TrapDoorCollideData)(unsafe.Pointer(&dataFrame[32]))
 	*data = server.TrapDoorCollideData{NextFrame: 10, Activated: 7}
-	*source = server.Object{ObjClass: object.ClassImmobile, Field5: 2, CollideData: unsafe.Pointer(data)}
+	*source = server.Object{ObjClass: object.ClassImmobile, XStatusFlags: 2, CollideData: unsafe.Pointer(data)}
 	h := trapDoorUpdateRawRuntime53DE80()
 	h.Frame = func() uint32 { return 10 }
 	h.FPS = func() uint32 { return 30 }
 	audio := 0
 	h.AudioEvent = func(id uint32, o *server.Object) {
-		if id != 874 || o != source || o.Field5 != 4 || data.NextFrame != 160 || !o.ObjFlags.Has(object.FlagEnabled) {
+		if id != 874 || o != source || o.XStatusFlags != 4 || data.NextFrame != 160 || !o.ObjFlags.Has(object.FlagEnabled) {
 			t.Fatal("audio before real transition/deadline")
 		}
 		audio++
@@ -40,10 +40,10 @@ func TestTrapDoorNativeStatusServices53DE80(t *testing.T) {
 	}
 	// The reached opening branch needs status services but no record or clock.
 	source.CollideData = nil
-	source.Field5 = 6
+	source.XStatusFlags = 6
 	h.Frame = func() uint32 { t.Fatal("opening read clock"); return 0 }
 	trapDoorUndeadNativeProbe(0, source)
-	if source.Field5 != 12 {
+	if source.XStatusFlags != 12 {
 		t.Fatal("opening bit priority")
 	}
 }

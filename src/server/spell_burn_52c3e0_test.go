@@ -35,7 +35,7 @@ func TestBurnCastNativePointersLiveOrder52C3E0(t *testing.T) {
 				caster.TypeInd = 11
 			}
 			arg := burnCastAlloc52C3E0(t, SpellAcceptArg{Obj: second, Pos: types.Ptf(30, 40)})
-			flame := burnCastAlloc52C3E0(t, Object{Field5: 0x1234, ObjFlags: 0x100, BounceScaleBits: 0x12345678})
+			flame := burnCastAlloc52C3E0(t, Object{XStatusFlags: 0x1234, ObjFlags: 0x100, BounceScaleBits: 0x12345678})
 			glyphCache := burnCastAlloc52C3E0(t, uint32(0))
 			flameCache := burnCastAlloc52C3E0(t, uint32(0))
 			beforeSecond, beforeOwner, wantCaster, wantFlame, wantArg := *second, *owner, *caster, *flame, *arg

@@ -90,7 +90,7 @@ func parseAnimStateDraw(obj *client.ObjectType, f *binfile.MemFile, _ string, _ 
 		free()
 		return err
 	}
-	obj.Field_54 = 2
+	obj.DefaultXStatusFlags = 2
 	obj.DrawFunc = legacy.Get_nox_thing_animate_state_draw()
 	obj.DrawData = unsafe.Pointer(dd)
 	return nil
@@ -123,7 +123,7 @@ func (c *Client) drawAnimVector(vp *noxrender.Viewport, dr *client.Drawable, ani
 }
 
 func (c *Client) DrawAnimState(vp *noxrender.Viewport, dr *client.Drawable) int {
-	flags := dr.Flags70()
+	flags := dr.XStatus()
 	dd := (*client.AnimationStateDrawData)(dr.DrawData)
 	var ind int32
 	if flags&2 != 0 {

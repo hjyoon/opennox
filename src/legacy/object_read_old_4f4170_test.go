@@ -280,7 +280,7 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 			w.event("rw-owned-script-id:" + objectReadOldTestName4F4170(object))
 			w.ownedWrites = append(w.ownedWrites, object.name)
 		},
-		loadField5: func(object *objectReadOldTestObject4F4170) uint32 {
+		loadXStatusFlags: func(object *objectReadOldTestObject4F4170) uint32 {
 			w.event("load-field5:" + objectReadOldTestName4F4170(object))
 			return object.field5
 		},

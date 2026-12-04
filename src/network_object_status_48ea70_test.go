@@ -62,7 +62,7 @@ func TestHandleObjectXStatusNative48EA70PreservesHighAddressAndNamespace(t *test
 	requireObjectStatusHighAddress48EA70(t, unsafe.Pointer(dr))
 	dr.ObjClass = object.ClassMonsterGenerator | object.ClassLight | object.ClassMonster
 	dr.ObjFlags = object.FlagFlicker | object.FlagActive
-	dr.Flags70Val = 0x20
+	dr.XStatusFlags = 0x20
 
 	packet := objectStatusTestPacket48EA70(netmsg.MSG_REPORT_X_STATUS, objectXStatusPacketSize48EA70)
 	binary.LittleEndian.PutUint16(packet[1:3], 0x9234)
@@ -78,8 +78,8 @@ func TestHandleObjectXStatusNative48EA70PreservesHighAddressAndNamespace(t *test
 		},
 		prepareGenerator: func(got *client.Drawable) {
 			prepared++
-			if got != dr || got.Flags70Val != 0x80000c55 {
-				t.Fatalf("prepare callback got drawable %p flags %#x", got, got.Flags70Val)
+			if got != dr || got.XStatusFlags != 0x80000c55 {
+				t.Fatalf("prepare callback got drawable %p flags %#x", got, got.XStatusFlags)
 			}
 			got.UnionEffect().Field_108 = 77
 		},
@@ -93,8 +93,8 @@ func TestHandleObjectXStatusNative48EA70PreservesHighAddressAndNamespace(t *test
 	if prepared != 1 || dr.UnionEffect().Field_108 != 77 {
 		t.Fatalf("prepare result = calls %d, field %d", prepared, dr.UnionEffect().Field_108)
 	}
-	if dr.Flags70Val != 0x80000c55 {
-		t.Fatalf("flags70 = %#x, want 0x80000c55", dr.Flags70Val)
+	if dr.XStatusFlags != 0x80000c55 {
+		t.Fatalf("flags70 = %#x, want 0x80000c55", dr.XStatusFlags)
 	}
 	if dr.ObjClass.Has(object.ClassLight) ||
 		!dr.ObjClass.Has(object.ClassMonsterGenerator) ||

@@ -60,7 +60,7 @@ func BreakAndRemoveUpdateRaw53DC30(source *Object, h StateUpdateRawRuntime53DB30
 }
 
 func stateUpdateRaw53DB30(source *Object, kind int, h StateUpdateRawRuntime53DB30) {
-	status := source.Field5
+	status := source.XStatusFlags
 	if kind != 2 {
 		switch {
 		case status&2 != 0:

@@ -247,7 +247,7 @@ func TestGeneratorStatusNative4BC720Headless(t *testing.T) {
 			dr.ObjClass |= 0x20400000
 		}
 		dr.ObjFlags = 0x21000004
-		dr.Flags70Val = p.Old
+		dr.XStatusFlags = p.Old
 		dr.UnionEffect().Field_108 = 777
 		dr.DrawData, dr.DrawFuncPtr = typ.DrawData, typ.DrawFunc
 		dr.PosVec = image.Pt(24, 24)
@@ -271,11 +271,11 @@ func TestGeneratorStatusNative4BC720Headless(t *testing.T) {
 		if got := c.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, payload); got != row.Returned {
 			t.Fatalf("actual whole packet result=%d original=%d", got, row.Returned)
 		}
-		if dr.Flags70Val != row.Flags || dr.UnionEffect().Field_108 != row.Timer || uint32(dr.ObjClass) != row.Class || uint32(dr.ObjFlags) != row.ObjFlags {
-			t.Fatalf("actual status/startup state differs: flags=%x/%x timer=%d/%d class=%x/%x obj_flags=%x/%x", dr.Flags70Val, row.Flags, dr.UnionEffect().Field_108, row.Timer, uint32(dr.ObjClass), row.Class, uint32(dr.ObjFlags), row.ObjFlags)
+		if dr.XStatusFlags != row.Flags || dr.UnionEffect().Field_108 != row.Timer || uint32(dr.ObjClass) != row.Class || uint32(dr.ObjFlags) != row.ObjFlags {
+			t.Fatalf("actual status/startup state differs: flags=%x/%x timer=%d/%d class=%x/%x obj_flags=%x/%x", dr.XStatusFlags, row.Flags, dr.UnionEffect().Field_108, row.Timer, uint32(dr.ObjClass), row.Class, uint32(dr.ObjFlags), row.ObjFlags)
 		}
 		after := registeredEffectBytes4B7540(dr)
-		mutable := []struct{ at, size int }{{int(unsafe.Offsetof(dr.Flags70Val)), 4}, {int(unsafe.Offsetof(dr.ObjClass)), 4}, {int(unsafe.Offsetof(dr.ObjFlags)), 4}, {int(unsafe.Offsetof(dr.Union)), 4}}
+		mutable := []struct{ at, size int }{{int(unsafe.Offsetof(dr.XStatusFlags)), 4}, {int(unsafe.Offsetof(dr.ObjClass)), 4}, {int(unsafe.Offsetof(dr.ObjFlags)), 4}, {int(unsafe.Offsetof(dr.Union)), 4}}
 		for i, v := range beforeDR {
 			allowed := false
 			for _, span := range mutable {
@@ -309,8 +309,8 @@ func TestGeneratorStatusNative4BC720Headless(t *testing.T) {
 				if got := dr.CallDraw(vp); got != tick.Returned {
 					t.Fatalf("actual registered generator callback result=%d original=%d", got, tick.Returned)
 				}
-				if dr.Flags70Val != tick.Flags || dr.UnionEffect().Field_108 != tick.Timer || uint32(dr.ObjClass) != tick.Class || uint32(dr.ObjFlags) != tick.ObjFlags {
-					t.Fatalf("generator timer/terminal state differs at frame%d: flags=%x/%x timer=%d/%d class=%x/%x obj_flags=%x/%x", tick.Frame, dr.Flags70Val, tick.Flags, dr.UnionEffect().Field_108, tick.Timer, uint32(dr.ObjClass), tick.Class, uint32(dr.ObjFlags), tick.ObjFlags)
+				if dr.XStatusFlags != tick.Flags || dr.UnionEffect().Field_108 != tick.Timer || uint32(dr.ObjClass) != tick.Class || uint32(dr.ObjFlags) != tick.ObjFlags {
+					t.Fatalf("generator timer/terminal state differs at frame%d: flags=%x/%x timer=%d/%d class=%x/%x obj_flags=%x/%x", tick.Frame, dr.XStatusFlags, tick.Flags, dr.UnionEffect().Field_108, tick.Timer, uint32(dr.ObjClass), tick.Class, uint32(dr.ObjFlags), tick.ObjFlags)
 				}
 				if len(tick.Images) != 1 {
 					t.Fatal("frozen original image service count differs")

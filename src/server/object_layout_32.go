@@ -14,7 +14,7 @@ var (
 	_ = [1]struct{}{}[8-unsafe.Offsetof(Object{}.ObjClass)]
 	_ = [1]struct{}{}[12-unsafe.Offsetof(Object{}.ObjSubClass)]
 	_ = [1]struct{}{}[16-unsafe.Offsetof(Object{}.ObjFlags)]
-	_ = [1]struct{}{}[20-unsafe.Offsetof(Object{}.Field5)]
+	_ = [1]struct{}{}[20-unsafe.Offsetof(Object{}.XStatusFlags)]
 	_ = [1]struct{}{}[28-unsafe.Offsetof(Object{}.Experience)]
 	_ = [1]struct{}{}[36-unsafe.Offsetof(Object{}.NetCode)]
 	_ = [1]struct{}{}[40-unsafe.Offsetof(Object{}.Extent)]

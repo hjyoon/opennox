@@ -65,7 +65,7 @@ func MeteorShowerUpdateRaw53D5A0(source *Object, h MeteorShowerRawRuntime53D5A0)
 			// Trace can write its rectangle; CreateAt uses the separately retained
 			// pre-trace destination words in the original routine.
 			h.CreateAt(meteor, source, destination)
-			meteor.Field5 |= meteorFallingXStatus53D5A0
+			meteor.XStatusFlags |= meteorFallingXStatus53D5A0
 			h.Raise(meteor, meteorSpawnHeight53D5A0)
 			meteor.VerticalSpeed = meteorSpawnVelocity53D5A0
 		}

@@ -88,13 +88,13 @@ func MonsterGeneratorDamageNative4E27D0(unit, source, weapon *Object, damage, ty
 	health := unit.HealthData
 	maximum, current := health.Max, health.Cur
 	if int32(current) <= monsterGeneratorNativeThreshold4E27D0(maximum, 0x3eaa7efa) {
-		if unit.Field5&0x100 != 0 {
+		if unit.XStatusFlags&0x100 != 0 {
 			rt.UnsetStatus(unit, 0x100)
 		}
-		if unit.Field5&0x200 == 0 {
+		if unit.XStatusFlags&0x200 == 0 {
 			rt.SetStatus(unit, 0x200)
 		}
-	} else if int32(current) <= monsterGeneratorNativeThreshold4E27D0(unit.HealthData.Max, 0x3f2a7efa) && unit.Field5&0x100 == 0 {
+	} else if int32(current) <= monsterGeneratorNativeThreshold4E27D0(unit.HealthData.Max, 0x3f2a7efa) && unit.XStatusFlags&0x100 == 0 {
 		rt.SetStatus(unit, 0x100)
 	}
 	return result

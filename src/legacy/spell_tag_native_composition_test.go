@@ -109,7 +109,7 @@ func TestSpellTagNativeCRealMinimapAndPacket530160(t *testing.T) {
 		{"monster-existing-marker", object.ClassMonster, 1339, 0x2345, 2, "d245233b050101", "d245233b050201"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			target := tagNativeCompositionAlloc530160(t, server.Object{TypeInd: test.kind, ObjClass: test.class, NetCode: test.code, Field5: 0x80})
+			target := tagNativeCompositionAlloc530160(t, server.Object{TypeInd: test.kind, ObjClass: test.class, NetCode: test.code, XStatusFlags: 0x80})
 			if test.class == object.ClassPlayer {
 				other := s.Players.ByIndRaw(8)
 				other.PlayerInd = 8
@@ -136,7 +136,7 @@ func TestSpellTagNativeCRealMinimapAndPacket530160(t *testing.T) {
 				t.Fatal("original directed spill/FISTP frame wrap or native record changed", record.Frame68)
 			}
 			item := info.Field4580
-			if item == nil || item.Field4 != target || item.Field0 != test.initial|1 || item.Field8 != item || item.Field12 != item || target.Field5 != 0x81 {
+			if item == nil || item.Field4 != target || item.Field0 != test.initial|1 || item.Field8 != item || item.Field12 != item || target.XStatusFlags != 0x81 {
 				t.Fatal("actual native minimap mark/ring")
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(item)) <= 0xffffffff {
@@ -155,19 +155,19 @@ func TestSpellTagNativeCRealMinimapAndPacket530160(t *testing.T) {
 				t.Fatal("update/destroy changed native duration bytes")
 			}
 			if test.class == object.ClassPlayer {
-				if info.Field4580 != item || item.Field0 != 1 || target.Field5 != 0x81 {
+				if info.Field4580 != item || item.Field0 != 1 || target.XStatusFlags != 0x81 {
 					t.Fatal("original player-target marker must remain")
 				}
 				s.Players.Nox_xxx_netUnmarkMinimapObj_417300(7, target, 1)
 			} else if test.initial != 0 {
-				if info.Field4580 != item || item.Field0 != 2 || target.Field5 != 0x81 {
+				if info.Field4580 != item || item.Field0 != 2 || target.XStatusFlags != 0x81 {
 					t.Fatal("unrelated marker must survive Tag destroy")
 				}
 				s.Players.Nox_xxx_netUnmarkMinimapObj_417300(7, target, 2)
-			} else if info.Field4580 != nil || target.Field5 != 0x80 {
+			} else if info.Field4580 != nil || target.XStatusFlags != 0x80 {
 				t.Fatal("real Tag minimap unmark/release")
 			}
-			if info.Field4580 != nil || target.Field5 != 0x80 {
+			if info.Field4580 != nil || target.XStatusFlags != 0x80 {
 				t.Fatal("actual minimap cleanup")
 			}
 			if len(packets)-start != 2 {

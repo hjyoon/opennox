@@ -50,7 +50,7 @@ func (sc *e2eScenario) AuditNPCClothing(name string) {
 				wire := noxServer.GetUnitNetCode(owner)
 				dr := noxClient.Objs.ByNetCode(uint16(wire))
 				visible := dr != nil && noxClient.Viewport().ToScreenPos(dr.Pos()).In(noxClient.Viewport().Screen)
-				e2eLog.Printf("NPC STOCK STATE: type=%s object=%p script=%s subclass=%#x flags=%#x health=%v clothing=%d greeting=%s/%d field5=%#x visible=%t stack=%v", owner.ObjectTypeC().ID(), owner, owner.ID(), uint32(owner.SubClass()), uint32(owner.Flags()), owner.HealthData, bound, greeting, greeting, owner.Field5, visible, owner.UpdateDataMonster().GetAIStack())
+				e2eLog.Printf("NPC STOCK STATE: type=%s object=%p script=%s subclass=%#x flags=%#x health=%v clothing=%d greeting=%s/%d field5=%#x visible=%t stack=%v", owner.ObjectTypeC().ID(), owner, owner.ID(), uint32(owner.SubClass()), uint32(owner.Flags()), owner.HealthData, bound, greeting, greeting, owner.XStatusFlags, visible, owner.UpdateDataMonster().GetAIStack())
 			}
 		}
 		if players == 0 || npcs == 0 || protected < 3 {

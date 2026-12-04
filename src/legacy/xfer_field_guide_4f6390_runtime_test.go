@@ -107,7 +107,7 @@ func TestFieldGuideXferNativeWrite4F6390PreservesPointersAndExactWire(t *testing
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)
-	object.Field5 = status
+	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
 	object.Field34 = objectFrame
 	object.UseData.Ptr = unsafe.Pointer(data)
@@ -232,7 +232,7 @@ func TestFieldGuideXferNativeRead4F6390UsesCachedRecordAndRestoresCount(t *testi
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
-	object.Field5 = originalState
+	object.XStatusFlags = originalState
 	object.Field34 = originalCount
 	object.ScriptPickup.Func = -1
 	object.UseData.Ptr = unsafe.Pointer(data)

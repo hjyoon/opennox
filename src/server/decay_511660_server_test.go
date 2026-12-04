@@ -24,7 +24,7 @@ func TestDecayNativeLayout511660(t *testing.T) {
 	}
 	got := map[string]uintptr{
 		"Object.ObjFlags":       unsafe.Offsetof(Object{}.ObjFlags),
-		"Object.Field5":         unsafe.Offsetof(Object{}.Field5),
+		"Object.Field5":         unsafe.Offsetof(Object{}.XStatusFlags),
 		"Object.Field34":        unsafe.Offsetof(Object{}.Field34),
 		"Object.ShadowNextPE32": unsafe.Offsetof(Object{}.ShadowNextPE32),
 		"Object.InvHolder":      unsafe.Offsetof(Object{}.InvHolder),
@@ -89,7 +89,7 @@ func TestDecayNativeTick511750RemovesHeldDeletesDueAndStopsAtFuture(t *testing.T
 	s.SetFrame(10)
 	owner := &Object{}
 	held := &Object{InvHolder: owner, ShadowNextPE32: 0x11111111}
-	due := &Object{Field5: 0x12340001, ShadowNextPE32: 0x22222222}
+	due := &Object{XStatusFlags: 0x12340001, ShadowNextPE32: 0x22222222}
 	future := &Object{ShadowNextPE32: 0x33333333}
 
 	s.DecaySetTime511660(held, 0)
@@ -109,8 +109,8 @@ func TestDecayNativeTick511750RemovesHeldDeletesDueAndStopsAtFuture(t *testing.T
 	if uint32(held.ObjFlags)&decayListedFlag511660 != 0 || uint32(due.ObjFlags)&decayListedFlag511660 != 0 {
 		t.Fatalf("removed flags = %08x/%08x", uint32(held.ObjFlags), uint32(due.ObjFlags))
 	}
-	if due.Field5 != 0x12340081 {
-		t.Fatalf("due delete flags = %08x", due.Field5)
+	if due.XStatusFlags != 0x12340081 {
+		t.Fatalf("due delete flags = %08x", due.XStatusFlags)
 	}
 	if s.decay.head != future || uint32(future.ObjFlags)&decayListedFlag511660 == 0 {
 		t.Fatalf("future state = head %p flags %08x", s.decay.head, uint32(future.ObjFlags))

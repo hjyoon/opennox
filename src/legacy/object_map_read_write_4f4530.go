@@ -70,9 +70,9 @@ type objectMapReadWriteDeps4F4530[O comparable, P comparable] struct {
 	addPendingOwn     func(int32, int32)
 	rwOwnedScriptID   func(O)
 
-	loadField5  func(O) uint32
-	unsetStatus func(O, uint32)
-	setStatus   func(O, uint32)
+	loadXStatusFlags func(O) uint32
+	unsetStatus      func(O, uint32)
+	setStatus        func(O, uint32)
 
 	loadField189  func(O) P
 	scriptHandler func(O, P) int32
@@ -220,7 +220,7 @@ func objectMapReadWrite4F4530[O comparable, P comparable](
 		}
 	}
 
-	status := deps.rwU32(deps.loadField5(object) & objectMapStatusMask4F4530)
+	status := deps.rwU32(deps.loadXStatusFlags(object) & objectMapStatusMask4F4530)
 	deps.unsetStatus(object, objectMapStatusMask4F4530)
 	deps.setStatus(object, status)
 

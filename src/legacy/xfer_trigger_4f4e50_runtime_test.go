@@ -161,7 +161,7 @@ func TestTriggerXferNativeWrite4F4E50PreservesPointersAndWire(t *testing.T) {
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)
-	object.Field5 = status
+	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
 	object.SyncAnimFrame = field33
 	object.Field34 = objectFrame
@@ -361,7 +361,7 @@ func TestTriggerXferNativeRead4F4E50PreservesNativePointersAndEntryCaches(t *tes
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
-	object.Field5 = originalState
+	object.XStatusFlags = originalState
 	object.SyncAnimFrame = 0x11111111
 	object.Field34 = originalCount
 	object.ScriptPickup.Func = -1

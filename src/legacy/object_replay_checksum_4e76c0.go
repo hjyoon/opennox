@@ -31,7 +31,7 @@ type objectReplayChecksumInput4E7700 struct {
 	posXBits           uint32
 	extent             uint32
 	netCode            uint32
-	field5             uint32
+	xStatusFlags       uint32
 	objFlags           uint32
 	posYBits           uint32
 	newPosXBits        uint32
@@ -74,7 +74,7 @@ func objectReplayChecksum4E7700(v objectReplayChecksumInput4E7700) uint32 {
 	checksum ^= v.posXBits
 	checksum ^= v.extent
 	checksum ^= v.netCode
-	checksum ^= v.field5
+	checksum ^= v.xStatusFlags
 	checksum ^= v.objFlags
 	checksum ^= v.posYBits
 	checksum ^= v.newPosXBits

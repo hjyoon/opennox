@@ -540,9 +540,9 @@ func (s *serverPlayers) Nox_xxx_netUnmarkMinimapObj_417300(pind ntype.PlayerInd,
 		m.Field12.Field8 = m.Field8
 	}
 	alloc.Free(m)
-	v9 := int32(obj.Field5)
+	v9 := int32(obj.XStatusFlags)
 	*(*uint8)(unsafe.Pointer(&v9)) = uint8(int8(v9 & 0xFE))
-	obj.Field5 = uint32(v9)
+	obj.XStatusFlags = uint32(v9)
 	return 1
 }
 

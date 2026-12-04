@@ -74,7 +74,7 @@ func trapUndeadRun(t *testing.T, in trapUndeadInput, sourceRef int, want trapUnd
 		}
 		return unsafe.Pointer(undead[n])
 	}
-	*source = Object{ObjFlags: object.Flags(in.Flags), Field5: in.Status, Field34: in.Next, CollideData: recordRef(in.Collide)}
+	*source = Object{ObjFlags: object.Flags(in.Flags), XStatusFlags: in.Status, Field34: in.Next, CollideData: recordRef(in.Collide)}
 	for n := range traps {
 		*(*[7]uint32)(unsafe.Pointer(traps[n])) = in.Traps[n]
 		undead[n].Spell = spellRef(in.Undead[n])
@@ -82,7 +82,7 @@ func trapUndeadRun(t *testing.T, in trapUndeadInput, sourceRef int, want trapUnd
 	}
 
 	snapshot := func() trapUndeadState {
-		s := trapUndeadState{Flags: uint32(source.ObjFlags), Status: source.Field5, Next: source.Field34, Collide: -1, Frame: in.Frame, FPS: in.FPS}
+		s := trapUndeadState{Flags: uint32(source.ObjFlags), Status: source.XStatusFlags, Next: source.Field34, Collide: -1, Frame: in.Frame, FPS: in.FPS}
 		if source.CollideData != nil {
 			for n := range traps {
 				if source.CollideData == recordRef(n) {
@@ -129,7 +129,7 @@ func trapUndeadRun(t *testing.T, in trapUndeadInput, sourceRef int, want trapUnd
 		case "flags":
 			source.ObjFlags = 0x80000000
 		case "status":
-			source.Field5 = 0x10000002
+			source.XStatusFlags = 0x10000002
 		case "next":
 			source.Field34 = 0x12345678
 		case "deadline":
@@ -165,7 +165,7 @@ func trapUndeadRun(t *testing.T, in trapUndeadInput, sourceRef int, want trapUnd
 				t.Fatal("unset object")
 			}
 			event("unset", 0, int64(v))
-			o.Field5 &^= v
+			o.XStatusFlags &^= v
 			mutate("unset")
 		},
 		SetXStatus: func(o *Object, v uint32) {
@@ -173,7 +173,7 @@ func trapUndeadRun(t *testing.T, in trapUndeadInput, sourceRef int, want trapUnd
 				t.Fatal("set object")
 			}
 			event("set", 0, int64(v))
-			o.Field5 |= v
+			o.XStatusFlags |= v
 			mutate("set")
 		},
 		AudioEvent: func(id uint32, o *Object) {

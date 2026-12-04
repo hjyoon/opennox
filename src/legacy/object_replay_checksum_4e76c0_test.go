@@ -89,7 +89,7 @@ func TestObjectReplayChecksum4E7700FieldWidths(t *testing.T) {
 		{name: "position x bits", set: func(v *objectReplayChecksumInput4E7700) { v.posXBits = 0x80000000 }, want: 0x80000000},
 		{name: "extent", set: func(v *objectReplayChecksumInput4E7700) { v.extent = 0x01020304 }, want: 0x01020304},
 		{name: "network code", set: func(v *objectReplayChecksumInput4E7700) { v.netCode = 0x11121314 }, want: 0x11121314},
-		{name: "field five", set: func(v *objectReplayChecksumInput4E7700) { v.field5 = 0x21222324 }, want: 0x21222324},
+		{name: "field five", set: func(v *objectReplayChecksumInput4E7700) { v.xStatusFlags = 0x21222324 }, want: 0x21222324},
 		{name: "object flags", set: func(v *objectReplayChecksumInput4E7700) { v.objFlags = 0x31323334 }, want: 0x31323334},
 		{name: "position y bits", set: func(v *objectReplayChecksumInput4E7700) { v.posYBits = 0x7fc12345 }, want: 0x7fc12345},
 		{name: "new position x bits", set: func(v *objectReplayChecksumInput4E7700) { v.newPosXBits = 0x41424344 }, want: 0x41424344},

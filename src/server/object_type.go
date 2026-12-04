@@ -626,7 +626,7 @@ func (s *serverObjTypes) enableObject(typ *ObjectType) {
 func (s *serverObjTypes) protectTypeFields(typ *ObjectType) uint32 {
 	val := uint32(typ.ind2) ^
 		uint32(typ.flags) ^
-		typ.Field9 ^
+		typ.DefaultXStatusFlags ^
 		math.Float32bits(typ.Mass)
 	if h := typ.health; h != nil {
 		val ^= uint32(h.Cur ^ h.Max)
@@ -808,51 +808,51 @@ func (h *HealthData) C() unsafe.Pointer {
 }
 
 type ObjectType struct {
-	s               *serverObjTypes
-	ind             uint16
-	id              string
-	Icon            int
-	allowed         bool
-	ind2            uint16
-	class           object.Class
-	subclass        object.SubClass
-	flags           object.Flags
-	Field9          uint32
-	material        object.Material
-	Experience      float32
-	Worth           int
-	Field13         float32
-	Mass            float32
-	Shape           Shape
-	ZSize1          float32
-	ZSize2          float32
-	Weight          byte
-	CarryCap        int
-	Speed           float32
-	SpeedBase       float32
-	SpeedBonus      float32
-	health          *HealthData
-	Collide         unsafe.Pointer
-	CollideData     unsafe.Pointer
-	CollideDataSize uintptr
-	Damage          unsafe.Pointer
-	DamageSound     unsafe.Pointer
-	Death           unsafe.Pointer
-	DeathData       unsafe.Pointer
-	Drop            DropFuncPtr
-	Init            unsafe.Pointer
-	InitData        unsafe.Pointer
-	InitDataSize    uintptr
-	Pickup          PickupFuncPtr
-	Update          unsafe.Pointer
-	UpdateData      unsafe.Pointer
-	UpdateDataSize  uintptr
-	Use             UseFuncPtr
-	UseData         UseDataPtr
-	UseDataSize     uintptr
-	Xfer            unsafe.Pointer
-	Create          unsafe.Pointer
-	next            *ObjectType
+	s                   *serverObjTypes
+	ind                 uint16
+	id                  string
+	Icon                int
+	allowed             bool
+	ind2                uint16
+	class               object.Class
+	subclass            object.SubClass
+	flags               object.Flags
+	DefaultXStatusFlags uint32 // PE32 offset 36. Initial status flags compared at 004F4106 for map serialization.
+	material            object.Material
+	Experience          float32
+	Worth               int
+	Field13             float32
+	Mass                float32
+	Shape               Shape
+	ZSize1              float32
+	ZSize2              float32
+	Weight              byte
+	CarryCap            int
+	Speed               float32
+	SpeedBase           float32
+	SpeedBonus          float32
+	health              *HealthData
+	Collide             unsafe.Pointer
+	CollideData         unsafe.Pointer
+	CollideDataSize     uintptr
+	Damage              unsafe.Pointer
+	DamageSound         unsafe.Pointer
+	Death               unsafe.Pointer
+	DeathData           unsafe.Pointer
+	Drop                DropFuncPtr
+	Init                unsafe.Pointer
+	InitData            unsafe.Pointer
+	InitDataSize        uintptr
+	Pickup              PickupFuncPtr
+	Update              unsafe.Pointer
+	UpdateData          unsafe.Pointer
+	UpdateDataSize      uintptr
+	Use                 UseFuncPtr
+	UseData             UseDataPtr
+	UseDataSize         uintptr
+	Xfer                unsafe.Pointer
+	Create              unsafe.Pointer
+	next                *ObjectType
 }
 
 func (t *ObjectType) ID() string {

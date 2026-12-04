@@ -67,7 +67,7 @@ func fistCast52D3C0(id int32, owner, caster *Object, arg *SpellAcceptArg, level 
 		// 0052D534 spills the balance value to binary32 before FISTP.
 		data.Damage = spellDurationRoundNearestEven(float32(h.balance("FistOfVengeanceDamage", level-1)))
 		h.createAt(fist, caster, arg.Pos)
-		fist.Field5 |= 0x20
+		fist.XStatusFlags |= 0x20
 		h.raise(fist, 255)
 		velocity := h.speed("FistSpeed")
 		flags := fist.ObjFlags | object.Flags(0x800000)

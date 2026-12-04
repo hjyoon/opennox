@@ -381,7 +381,7 @@ func TestMonsterMainFear547210InversionPreemptsFear(t *testing.T) {
 func TestMonsterMainFear547210ConversationPreemptsFear(t *testing.T) {
 	s, unit, update := monsterMainFearFixture547210(t)
 	noxflags.SetGame(noxflags.GameModeCoop)
-	unit.Field5 = 0x10
+	unit.XStatusFlags = 0x10
 	unit.PosVec = types.Ptf(300, 300)
 	player := &Player{CursorVec: image.Pt(300, 300)}
 	host := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: player})}

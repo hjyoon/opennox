@@ -22,7 +22,7 @@ func TestTrapDoorUndeadCNativePointers(t *testing.T) {
 		}
 		frame := radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 		source := (*server.Object)(unsafe.Pointer(&frame[32]))
-		*source = server.Object{ObjClass: object.ClassImmobile, ObjFlags: object.FlagEnabled, Field5: 4, Field34: 10}
+		*source = server.Object{ObjClass: object.ClassImmobile, ObjFlags: object.FlagEnabled, XStatusFlags: 4, Field34: 10}
 		data := radialCFrameOriginal(t, unsafe.Sizeof(server.TrapDoorCollideData{}))
 		typed := (*server.TrapDoorCollideData)(unsafe.Pointer(&data[32]))
 		*typed = server.TrapDoorCollideData{NextFrame: 11, Activated: 7}
@@ -43,7 +43,7 @@ func TestTrapDoorUndeadCNativePointers(t *testing.T) {
 		fmt.Printf("NATIVE_TRAP_UNDEAD_BEGIN kind=%d source=%#x data=%#x\n", kind, uintptr(unsafe.Pointer(source)), uintptr(unsafe.Pointer(typed)))
 		trapDoorUndeadNativeProbe(kind, source)
 		if !bytes.Equal(wantObject, frame) || !bytes.Equal(wantData, data) {
-			t.Fatalf("native object/data/canary differs: flags=%#x status=%#x next=%d", uint32(source.ObjFlags), source.Field5, typed.NextFrame)
+			t.Fatalf("native object/data/canary differs: flags=%#x status=%#x next=%d", uint32(source.ObjFlags), source.XStatusFlags, typed.NextFrame)
 		}
 		fmt.Println("NATIVE_TRAP_UNDEAD_OK")
 		return

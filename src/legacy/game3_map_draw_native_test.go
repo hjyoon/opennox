@@ -184,7 +184,7 @@ func TestGame3MapSpriteCABIAndRetainedCurrentC(t *testing.T) {
 					reference, actual := game3TestDrawable(t), game3TestDrawable(t)
 					for _, d := range []*client.Drawable{reference, actual} {
 						d.ObjFlags = object.Flags(0xfedcba98)
-						d.Flags70Val = 0x102030ff
+						d.XStatusFlags = 0x102030ff
 						d.TeamVal.Field0 = 0xaabbccdd
 						d.TeamVal.ID = 11
 					}

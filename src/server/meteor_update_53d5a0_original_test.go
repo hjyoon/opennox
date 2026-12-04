@@ -122,7 +122,7 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 				o := objs[n]
 				o.ObjClass = object.Class(v[0])
 				o.ObjFlags = object.Flags(v[1])
-				o.Field5 = v[2]
+				o.XStatusFlags = v[2]
 				o.PosVec = types.Ptf(math.Float32frombits(v[3]), math.Float32frombits(v[4]))
 				o.ZVal = math.Float32frombits(v[5])
 				o.VerticalSpeed = math.Float32frombits(v[6])
@@ -136,7 +136,7 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 			snapshot := func() meteorOriginalState53D5A0 {
 				out := meteorOriginalState53D5A0{Frame: frame, FPS: fps}
 				for n, o := range objs {
-					out.Objects[n] = [9]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), o.Field5, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.ZVal), math.Float32bits(o.VerticalSpeed), o.Field32, o.Field34}
+					out.Objects[n] = [9]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.ZVal), math.Float32bits(o.VerticalSpeed), o.Field32, o.Field34}
 					out.Owners[n] = objID(o.ObjOwner)
 					out.Updates[n] = dataID(o.UpdateData)
 				}
@@ -178,7 +178,7 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 				case "created":
 					objs[0].Field32 = frame
 				case "flags":
-					objs[1].Field5 = 0x400
+					objs[1].XStatusFlags = 0x400
 				case "velocity":
 					objs[1].VerticalSpeed = 101
 				case "point":

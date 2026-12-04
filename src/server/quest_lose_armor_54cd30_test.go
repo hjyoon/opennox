@@ -203,7 +203,7 @@ func TestQuestLoseArmor54CD30NativeRNGAndUntouchedFields(t *testing.T) {
 		beforeItems := make([]Object, PlayerArmorCnt)
 		for i := range items {
 			s.Armor.table[i].TypeInd = 500 + i
-			items[i] = Object{TypeInd: uint16(500 + i), ObjClass: 0x82000000, ObjFlags: 0x80000100, Worth: uint32(1000 + i), Field5: 0xaabbccdd}
+			items[i] = Object{TypeInd: uint16(500 + i), ObjClass: 0x82000000, ObjFlags: 0x80000100, Worth: uint32(1000 + i), XStatusFlags: 0xaabbccdd}
 			if i+1 < len(items) {
 				items[i].InvNextItem = &items[i+1]
 			}

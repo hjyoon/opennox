@@ -20,7 +20,7 @@ func TestNativeAmbientOriginalPosition45A9B0(t *testing.T) {
 				Radius, Width                int32
 				ScreenX                      int32 `json:"screen_x"`
 				WorldX                       int32 `json:"world_x"`
-				Flags, Flags70               uint32
+				Flags, XStatus               uint32
 				Definition, Viewport, Create bool
 			} `json:"input"`
 			Result struct {
@@ -59,7 +59,7 @@ func TestNativeAmbientOriginalPosition45A9B0(t *testing.T) {
 					}
 				}
 			}
-			volume, pan := ambientParameters45A9B0(image.Pt(int(in.Source[0]), int(in.Source[1])), image.Pt(int(in.Listener[0]), int(in.Listener[1])), in.Flags, in.Flags70, in.ScreenX, in.WorldX, in.Width, in.Radius)
+			volume, pan := ambientParameters45A9B0(image.Pt(int(in.Source[0]), int(in.Source[1])), image.Pt(int(in.Listener[0]), int(in.Listener[1])), in.Flags, in.XStatus, in.ScreenX, in.WorldX, in.Width, in.Radius)
 			if volume != wantVolume || volume != 0 && pan != wantPan {
 				t.Fatalf("native parameters=(%d,%d), original setter observations=(%d,%d)", volume, pan, wantVolume, wantPan)
 			}

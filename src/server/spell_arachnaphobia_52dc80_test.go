@@ -29,7 +29,7 @@ func TestArachnaphobiaCastNativePointersLiveOrder52DC80(t *testing.T) {
 	owner := arachnaphobiaCastAlloc52DC80(t, Object{OwnedFirst: second})
 	caster := arachnaphobiaCastAlloc52DC80(t, Object{PosVec: types.Ptf(10, 20)})
 	arg := arachnaphobiaCastAlloc52DC80(t, SpellAcceptArg{Obj: second, Pos: types.Ptf(30, 40)})
-	focus := arachnaphobiaCastAlloc52DC80(t, Object{Field5: 0x1234, ObjFlags: 0x100, BounceScaleBits: 0x12345678})
+	focus := arachnaphobiaCastAlloc52DC80(t, Object{XStatusFlags: 0x1234, ObjFlags: 0x100, BounceScaleBits: 0x12345678})
 	cache := arachnaphobiaCastAlloc52DC80(t, uint32(0))
 	beforeSecond, beforeOwner, beforeFocus := *second, *owner, *focus
 	var events []string

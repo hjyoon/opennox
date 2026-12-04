@@ -121,7 +121,7 @@ func (w *objectExtendedDataTestWorld4F40A0) deps() objectExtendedDataDeps4F40A0[
 			w.event(fmt.Sprintf("object-flags:%s=%08x", objectExtendedDataTestObjectName4F40A0(object), value))
 			return value
 		},
-		loadTypeField9: func(typ *objectExtendedDataTestType4F40A0) uint32 {
+		loadTypeXStatusFlags: func(typ *objectExtendedDataTestType4F40A0) uint32 {
 			if typ == nil {
 				panic("nil type field9")
 			}
@@ -129,7 +129,7 @@ func (w *objectExtendedDataTestWorld4F40A0) deps() objectExtendedDataDeps4F40A0[
 			w.event(fmt.Sprintf("type-field9:%s=%08x", objectExtendedDataTestTypeName4F40A0(typ), value))
 			return value
 		},
-		loadObjectField5: func(object *objectExtendedDataTestObject4F40A0) uint32 {
+		loadObjectXStatusFlags: func(object *objectExtendedDataTestObject4F40A0) uint32 {
 			value := object.field5
 			w.event(fmt.Sprintf("object-field5:%s=%08x", objectExtendedDataTestObjectName4F40A0(object), value))
 			return value
@@ -410,7 +410,7 @@ func TestObjectExtendedDataAdmission4F40A0MissingTypeFaultsAtTypeFlags(t *testin
 func TestObjectExtendedDataAdmission4F40A0NativeRejectsNonNullEmptyID(t *testing.T) {
 	empty := byte(0)
 	object := &Object{IDPtr: unsafe.Pointer(&empty)}
-	if got := new(Server).Sub_4F40A0(object); got != -1 {
+	if got := new(Server).ObjectNeedsExtendedMapData_4F40A0(object); got != -1 {
 		t.Fatalf("result = %d, want -1 for a non-null empty ID pointer", got)
 	}
 }
@@ -426,7 +426,7 @@ func TestObjectExtendedDataAdmission4F40A0NativeLayout(t *testing.T) {
 		{"Object.IDPtr", unsafe.Offsetof(Object{}.IDPtr), 0},
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), 4},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), 16},
-		{"Object.Field5", unsafe.Offsetof(Object{}.Field5), 20},
+		{"Object.Field5", unsafe.Offsetof(Object{}.XStatusFlags), 20},
 		{"Object.TeamVal.ID", unsafe.Offsetof(Object{}.TeamVal) + unsafe.Offsetof(ObjectTeam{}.ID), 52},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), 504},
 		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), 516},
@@ -438,7 +438,7 @@ func TestObjectExtendedDataAdmission4F40A0NativeLayout(t *testing.T) {
 		{"Object.IDPtr", unsafe.Offsetof(Object{}.IDPtr), 0},
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), 8},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), 20},
-		{"Object.Field5", unsafe.Offsetof(Object{}.Field5), 24},
+		{"Object.Field5", unsafe.Offsetof(Object{}.XStatusFlags), 24},
 		{"Object.TeamVal.ID", unsafe.Offsetof(Object{}.TeamVal) + unsafe.Offsetof(ObjectTeam{}.ID), 56},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), 544},
 		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), 568},

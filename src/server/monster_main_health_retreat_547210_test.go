@@ -107,7 +107,7 @@ func TestMonsterMainHealthRetreat547210EntryOriginalAdmissions(t *testing.T) {
 func TestMonsterMainHealthRetreat547210CachedRecordLiveGatesAndSound(t *testing.T) {
 	s, unit, cached := monsterMainHealthRetreatFixture547210(t)
 	noxflags.SetGame(noxflags.GameModeCoop)
-	unit.Field5 = 0x10
+	unit.XStatusFlags = 0x10
 	live := &MonsterUpdateData{AIStackInd: 0, Aggression: 0}
 	live.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 	oldSound := [14]uint32{13: 101}

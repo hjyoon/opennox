@@ -179,7 +179,7 @@ func (s *Server) monsterMainEatNearbyFood547210(
 func (s *Server) monsterMainConversation547210(unit *Object, update *MonsterUpdateData, runtime MonsterMainRuntime547210) bool {
 	if !noxflags.HasGame(noxflags.GameModeCoop) ||
 		runtime.GUICursorActive == nil || runtime.GUICursorActive() ||
-		unit.Field5&0x10 == 0 || update.HasAction(ai.ACTION_WAIT_RELATIVE) {
+		unit.XStatusFlags&0x10 == 0 || update.HasAction(ai.ACTION_WAIT_RELATIVE) {
 		return false
 	}
 	host := s.Players.HostUnit()
@@ -518,7 +518,7 @@ func (s *Server) monsterMainActiveStable547210(unit *Object, update *MonsterUpda
 		update.Aggression <= monsterMainActiveAggressionLimit547210 {
 		return false
 	}
-	if noxflags.HasGame(noxflags.GameModeCoop) && unit.Field5&0x10 != 0 &&
+	if noxflags.HasGame(noxflags.GameModeCoop) && unit.XStatusFlags&0x10 != 0 &&
 		(runtime.GUICursorActive == nil || runtime.FindObjectAtCursor == nil) {
 		return false
 	}
@@ -773,7 +773,7 @@ func (s *Server) monsterMainDialogNoop547210(unit *Object, update *MonsterUpdate
 	if !noxflags.HasGame(noxflags.GameModeCoop) || update.AIStackInd < 0 ||
 		int(update.AIStackInd) >= len(update.AIStack) ||
 		update.AIStackHead().Type() != ai.ACTION_FACE_OBJECT ||
-		unit.Field5&0x10 == 0 || unit.Buffs != 0 || update.CurrentEnemy != nil ||
+		unit.XStatusFlags&0x10 == 0 || unit.Buffs != 0 || update.CurrentEnemy != nil ||
 		update.StatusFlags&^object.MonStatusCanSeeFriends != 0 ||
 		update.WeaponEquipFlags != 0 || update.ArmorEquipFlags != 0 ||
 		unit.InvFirstItem != nil || update.MonsterDef == nil ||
@@ -895,7 +895,7 @@ func (s *Server) monsterMainQuiescentNoop547210(unit *Object, update *MonsterUpd
 }
 
 func (s *Server) monsterMainConversationImpossible547210(unit *Object, update *MonsterUpdateData) bool {
-	if !noxflags.HasGame(noxflags.GameModeCoop) || unit.Field5&0x10 == 0 {
+	if !noxflags.HasGame(noxflags.GameModeCoop) || unit.XStatusFlags&0x10 == 0 {
 		return true
 	}
 	host := s.Players.HostUnit()
@@ -931,7 +931,7 @@ func (s *Server) monsterMainPassiveNoop547210(unit *Object, update *MonsterUpdat
 // 0.08, GAME.EXE skips its enemy, flee, dodge, edible, and movement-progress
 // branches, so that stack is unchanged by 00547210.
 func (s *Server) monsterMainPassiveAfterConversation547210(unit *Object, update *MonsterUpdateData, runtime MonsterMainRuntime547210) bool {
-	if noxflags.HasGame(noxflags.GameModeCoop) && unit.Field5&0x10 != 0 &&
+	if noxflags.HasGame(noxflags.GameModeCoop) && unit.XStatusFlags&0x10 != 0 &&
 		(runtime.GUICursorActive == nil || runtime.FindObjectAtCursor == nil) {
 		return false
 	}
@@ -958,7 +958,7 @@ func (s *Server) monsterMainPassiveNoopCore547210(unit *Object, update *MonsterU
 	// !sub_534440, and inventory is only searched by the final edible block
 	// behind the same guard. Both are therefore inert below aggression 0.08.
 	// In co-op, xstatus 0x10 can open the under-cursor conversation stack.
-	if !conversationChecked && noxflags.HasGame(noxflags.GameModeCoop) && unit.Field5&0x10 != 0 {
+	if !conversationChecked && noxflags.HasGame(noxflags.GameModeCoop) && unit.XStatusFlags&0x10 != 0 {
 		return false
 	}
 	// Spell inversion, missile blocking, and mimic morphing are independent of
@@ -1002,7 +1002,7 @@ func (s *Server) MonsterMainPassiveShopkeeper547210(unit *Object) bool {
 		!unit.ObjClass.Has(object.ClassMonster) ||
 		!unit.ObjSubClass.AsMonster().Has(object.MonsterShopkeeper) ||
 		noxflags.HasGame(noxflags.GameModeQuest) ||
-		(noxflags.HasGame(noxflags.GameModeCoop) && unit.Field5&0x10 != 0) ||
+		(noxflags.HasGame(noxflags.GameModeCoop) && unit.XStatusFlags&0x10 != 0) ||
 		unit.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) ||
 		unit.Buffs != 0 || unit.InvFirstItem != nil {
 		return false

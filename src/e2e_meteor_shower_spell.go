@@ -117,9 +117,9 @@ func (f *e2eMeteorShowerFixture) observeCreation() {
 	f.wire, f.scriptID, f.birth = f.shower.NetCode, f.shower.ScriptIDVal, f.shower.Field32
 	data := f.shower.UpdateDataMeteor()
 	if data == nil || data.Damage != f.units.damage || f.shower.ObjOwner != f.units.caster ||
-		f.shower.ZVal != 0 || f.shower.VerticalSpeed != 0 || f.shower.Field5&0x20 != 0 {
+		f.shower.ZVal != 0 || f.shower.VerticalSpeed != 0 || f.shower.XStatusFlags&0x20 != 0 {
 		e2eError(fmt.Errorf("MeteorShower source mismatch: owner=%p/%p damage=%v Z=%g speed=%g field5=%#x",
-			f.shower.ObjOwner, f.units.caster, data, f.shower.ZVal, f.shower.VerticalSpeed, f.shower.Field5))
+			f.shower.ObjOwner, f.units.caster, data, f.shower.ZVal, f.shower.VerticalSpeed, f.shower.XStatusFlags))
 		return
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(f.shower)) <= math.MaxUint32 || uintptr(f.shower.UpdateData) <= math.MaxUint32) {
@@ -147,8 +147,8 @@ func (f *e2eMeteorShowerFixture) recordProjectiles() {
 		}
 		data := obj.UpdateDataMeteor()
 		if data == nil || data.Damage != f.units.damage || !(obj.ZVal > 0 && obj.ZVal <= 255) ||
-			obj.VerticalSpeed != -8 || obj.Field5&0x20 == 0 {
-			e2eError(fmt.Errorf("MeteorShower falling child mismatch: data=%v Z=%g speed=%g field5=%#x", data, obj.ZVal, obj.VerticalSpeed, obj.Field5))
+			obj.VerticalSpeed != -8 || obj.XStatusFlags&0x20 == 0 {
+			e2eError(fmt.Errorf("MeteorShower falling child mismatch: data=%v Z=%g speed=%g field5=%#x", data, obj.ZVal, obj.VerticalSpeed, obj.XStatusFlags))
 			return
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 || uintptr(obj.UpdateData) <= math.MaxUint32) {

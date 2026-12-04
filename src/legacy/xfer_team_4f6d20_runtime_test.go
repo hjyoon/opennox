@@ -110,7 +110,7 @@ func TestTeamXferNativeWrite4F6D20PreservesPointersAndExactWire(t *testing.T) {
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)
-	object.Field5 = status
+	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
 	object.Field34 = objectFrame
 	object.InitData = unsafe.Pointer(initData)
@@ -239,7 +239,7 @@ func TestTeamXferNativeRead4F6D20ResetsFlagHomeAndRestoresCount(t *testing.T) {
 	object.ObjClass = objectlib.ClassFlag | objectlib.ClassClientPersist
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
-	object.Field5 = originalState
+	object.XStatusFlags = originalState
 	object.Field34 = originalCount
 	object.ScriptPickup.Func = -1
 	object.InitData = unsafe.Pointer(initData)

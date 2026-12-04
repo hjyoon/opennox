@@ -21,7 +21,7 @@ func TestChestInit4F0400NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
-		{"Object.Field5", unsafe.Offsetof(Object{}.Field5), wantField5},
+		{"Object.Field5", unsafe.Offsetof(Object{}.XStatusFlags), wantField5},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -31,7 +31,7 @@ func TestChestInit4F0400NativeLayout(t *testing.T) {
 }
 
 func TestChestInit4F0400NativeUsesLowByteAndExactObject(t *testing.T) {
-	unit := &Object{Field5: 0x0e000001}
+	unit := &Object{XStatusFlags: 0x0e000001}
 	calls := 0
 	chestInitNative4F0400(unit, chestInitNativeDeps4F0400{
 		setXStatus: func(got *Object, bit uint32) {
@@ -39,25 +39,25 @@ func TestChestInit4F0400NativeUsesLowByteAndExactObject(t *testing.T) {
 			if got != unit || bit != 2 {
 				t.Fatalf("set args = %p/%#x, want %p/2", got, bit, unit)
 			}
-			got.Field5 |= bit
+			got.XStatusFlags |= bit
 		},
 	})
-	if calls != 1 || unit.Field5 != 0x0e000003 {
-		t.Fatalf("calls/status = %d/%#x, want 1/0x0e000003", calls, unit.Field5)
+	if calls != 1 || unit.XStatusFlags != 0x0e000003 {
+		t.Fatalf("calls/status = %d/%#x, want 1/0x0e000003", calls, unit.XStatusFlags)
 	}
 }
 
 func TestChestInit4F0400NativeMaskedBitsSkipSet(t *testing.T) {
 	for _, status := range []uint32{2, 4, 8, 0xffffff0e} {
-		unit := &Object{Field5: status}
+		unit := &Object{XStatusFlags: status}
 		calls := 0
 		chestInitNative4F0400(unit, chestInitNativeDeps4F0400{
 			setXStatus: func(*Object, uint32) {
 				calls++
 			},
 		})
-		if calls != 0 || unit.Field5 != status {
-			t.Fatalf("status %#x: calls/result = %d/%#x", status, calls, unit.Field5)
+		if calls != 0 || unit.XStatusFlags != status {
+			t.Fatalf("status %#x: calls/result = %d/%#x", status, calls, unit.XStatusFlags)
 		}
 	}
 }
@@ -81,13 +81,13 @@ func TestChestInit4F0400NativeNilUnitFaultsBeforeSet(t *testing.T) {
 
 func TestChestInit4F0400NativeBindsSetXStatus(t *testing.T) {
 	s := new(Server)
-	unit := &Object{ObjClass: object.ClassImmobile, Field5: 1, PendingSyncMask: 0x12345678}
+	unit := &Object{ObjClass: object.ClassImmobile, XStatusFlags: 1, PendingSyncMask: 0x12345678}
 	for index := range unit.RecipientSyncFlags {
 		unit.RecipientSyncFlags[index] = uint32(index)
 	}
 	s.ChestInit4F0400(unit)
-	if unit.Field5 != 3 || unit.PendingSyncMask != math.MaxUint32 {
-		t.Fatalf("status/sync = %#x/%#x, want 3/max", unit.Field5, unit.PendingSyncMask)
+	if unit.XStatusFlags != 3 || unit.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("status/sync = %#x/%#x, want 3/max", unit.XStatusFlags, unit.PendingSyncMask)
 	}
 	for index, value := range unit.RecipientSyncFlags {
 		if value != 0x80000 {
@@ -95,10 +95,10 @@ func TestChestInit4F0400NativeBindsSetXStatus(t *testing.T) {
 		}
 	}
 
-	masked := &Object{ObjClass: object.ClassImmobile, Field5: 2, PendingSyncMask: 0x89abcdef}
+	masked := &Object{ObjClass: object.ClassImmobile, XStatusFlags: 2, PendingSyncMask: 0x89abcdef}
 	masked.RecipientSyncFlags[0] = 0x12345678
 	s.ChestInit4F0400(masked)
-	if masked.Field5 != 2 || masked.PendingSyncMask != 0x89abcdef || masked.RecipientSyncFlags[0] != 0x12345678 {
-		t.Fatalf("masked object changed: status/sync/data = %#x/%#x/%#x", masked.Field5, masked.PendingSyncMask, masked.RecipientSyncFlags[0])
+	if masked.XStatusFlags != 2 || masked.PendingSyncMask != 0x89abcdef || masked.RecipientSyncFlags[0] != 0x12345678 {
+		t.Fatalf("masked object changed: status/sync/data = %#x/%#x/%#x", masked.XStatusFlags, masked.PendingSyncMask, masked.RecipientSyncFlags[0])
 	}
 }

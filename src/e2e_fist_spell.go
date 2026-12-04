@@ -128,9 +128,9 @@ func (f *e2eFistFixture) prepare() {
 	if !e2eFistInWorld(f.fist, f.wire, f.scriptID) || f.fist.ObjectTypeC().ID() != f.typeID ||
 		f.fist.ObjOwner != f.unit || f.fist.PosVec != f.prop.PosVec || data == nil || data.Damage != f.damage ||
 		f.fist.ZVal != 255 || f.fist.VerticalSpeed != float32(-noxServer.Balance.Float("FistSpeed")) ||
-		f.fist.BounceScaleBits != 0x41100000 || f.fist.Field5&0x20 == 0 || uint32(f.fist.ObjFlags)&0x800000 == 0 {
+		f.fist.BounceScaleBits != 0x41100000 || f.fist.XStatusFlags&0x20 == 0 || uint32(f.fist.ObjFlags)&0x800000 == 0 {
 		e2eError(fmt.Errorf("Fist level %d native creation mismatch: type=%s owner=%p pos=%v damage=%v Z=%g velocity=%g flags=%#x field5=%#x field29=%#x",
-			f.level, f.fist.ObjectTypeC().ID(), f.fist.ObjOwner, f.fist.PosVec, data, f.fist.ZVal, f.fist.VerticalSpeed, f.fist.ObjFlags, f.fist.Field5, f.fist.BounceScaleBits))
+			f.level, f.fist.ObjectTypeC().ID(), f.fist.ObjOwner, f.fist.PosVec, data, f.fist.ZVal, f.fist.VerticalSpeed, f.fist.ObjFlags, f.fist.XStatusFlags, f.fist.BounceScaleBits))
 		return
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {

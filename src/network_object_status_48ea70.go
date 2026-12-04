@@ -137,13 +137,13 @@ func handleObjectStatusNative48EA70(op netmsg.Op, data []byte, hooks objectStatu
 		if dr == nil {
 			return size
 		}
-		old := dr.Flags70Val
-		dr.Flags70Val = binary.LittleEndian.Uint32(data[3:7])
+		old := dr.XStatusFlags
+		dr.XStatusFlags = binary.LittleEndian.Uint32(data[3:7])
 		if dr.ObjClass.Has(object.ClassMonsterGenerator) {
-			if old&monsterGeneratorStartingBit48EA70 == 0 && dr.Flags70Val&monsterGeneratorStartingBit48EA70 != 0 && hooks.prepareGenerator != nil {
+			if old&monsterGeneratorStartingBit48EA70 == 0 && dr.XStatusFlags&monsterGeneratorStartingBit48EA70 != 0 && hooks.prepareGenerator != nil {
 				hooks.prepareGenerator(dr)
 			}
-			if dr.Flags70Val&monsterGeneratorTerminatedBit48EA70 != 0 {
+			if dr.XStatusFlags&monsterGeneratorTerminatedBit48EA70 != 0 {
 				dr.ObjClass &^= object.ClassLight
 				dr.ObjFlags &^= object.FlagFlicker
 			}

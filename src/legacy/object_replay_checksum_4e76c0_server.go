@@ -16,7 +16,7 @@ func objectReplayChecksumNative4E7700(obj *server.Object) uint32 {
 	in.posXBits = math.Float32bits(obj.PosVec.X)
 	in.extent = obj.Extent
 	in.netCode = obj.NetCode
-	in.field5 = obj.Field5
+	in.xStatusFlags = obj.XStatusFlags
 	in.objFlags = uint32(obj.ObjFlags)
 	in.posYBits = math.Float32bits(obj.PosVec.Y)
 	in.newPosXBits = math.Float32bits(obj.NewPos.X)

@@ -123,9 +123,9 @@ func game3MapFlags(d *client.Drawable, flags uint32) {
 	d.ObjFlags = object.Flags(flags | (uint32(d.ObjFlags) & 0xEEBF7E9D))
 }
 func game3MapFlags70(d *client.Drawable, flags uint32) {
-	v := d.Flags70Val
+	v := d.XStatusFlags
 	v = (v & 0xffffff00) | (v & 0xa1)
-	d.Flags70Val = flags | v
+	d.XStatusFlags = flags | v
 }
 
 func game3LegacySpriteLoad(id int32, version, mapVersion int16, count *uint32, h game3MapServices) *client.Drawable {

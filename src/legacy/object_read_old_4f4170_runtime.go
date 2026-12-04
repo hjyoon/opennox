@@ -182,8 +182,8 @@ func objectReadOldNative4F4170(
 			rwOwnedScriptID: func(object *server.Object) {
 				object.ScriptIDVal = objectReadOldRWI32Native4F4170(cf, object.ScriptIDVal)
 			},
-			loadField5: func(object *server.Object) uint32 {
-				return object.Field5
+			loadXStatusFlags: func(object *server.Object) uint32 {
+				return object.XStatusFlags
 			},
 			unsetStatus: func(object *server.Object, status uint32) {
 				object.UnsetXStatus(status)

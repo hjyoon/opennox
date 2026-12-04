@@ -175,7 +175,7 @@ func (s *nativeAudioEffectsState) updateDrawableLoopLocked(source, listener *cli
 		return
 	}
 	def := &s.defs[id]
-	volume, pan := ambientParameters45A9B0(source.PosVec, listener.PosVec, uint32(source.ObjFlags), source.Flags70Val, int32(screenX), int32(worldX), int32(width), int32(def.maxDist))
+	volume, pan := ambientParameters45A9B0(source.PosVec, listener.PosVec, uint32(source.ObjFlags), source.XStatusFlags, int32(screenX), int32(worldX), int32(width), int32(def.maxDist))
 	if volume == 0 || !def.enabled || s.bank == nil || len(s.voices) == 0 || legacy.Sub_453070() == 0 || !s.hasPlayableEventSamplesLocked(def.sampleIDs) {
 		s.stopAmbientOwnerLocked(source)
 		return

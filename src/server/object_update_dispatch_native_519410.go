@@ -77,7 +77,7 @@ func ObjectDispatchNative519410(recipient, unit *Object, runtime ObjectDispatchN
 		return byte(seen), false
 	}
 	if unit.KnownPlayerMask&bit != 0 {
-		if byte(unit.Field5)&0x20 != 0 {
+		if byte(unit.XStatusFlags)&0x20 != 0 {
 			return byte(word), false
 		}
 	} else if state := unit.RecipientSyncFlags[index]; state&0xfff != 0 {

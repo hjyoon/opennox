@@ -2723,7 +2723,7 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		monster.ExternalAccel = types.Pointf{}
 		monster.ObjFlags |= object.FlagEnabled
 		monster.Buffs = 0
-		monster.Field5 = 0
+		monster.XStatusFlags = 0
 		monster.HealthData.Cur = monster.HealthData.Max / 2
 		monster.HealthData.Field2 = monster.HealthData.Cur
 		// Keep the assertion window shorter than one second and reset the
@@ -8919,7 +8919,7 @@ func (sc *e2eScenario) OpenMapShopkeeper(id, name string) {
 			return
 		}
 		e2eLog.Printf("MAP SHOPKEEPER CLICK: id=%q target=%p wire=%#x cursor=%d class=%v subclass=%v flags70=%#x",
-			id, target, target.NetCode32, noxClient.Nox_client_getCursorType(), target.Class(), target.SubClass(), target.Flags70())
+			id, target, target.NetCode32, noxClient.Nox_client_getCursorType(), target.Class(), target.SubClass(), target.XStatus())
 		e2eQueueInput(&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
 	})
 	sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: false})

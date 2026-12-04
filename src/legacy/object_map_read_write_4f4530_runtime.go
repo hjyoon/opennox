@@ -76,7 +76,7 @@ func objectMapReadWriteNative4F4530(
 				object.NewPos.Y = value
 			},
 			extendedAdmission: func(object *server.Object) int8 {
-				return GetServer().S().Sub_4F40A0(object)
+				return GetServer().S().ObjectNeedsExtendedMapData_4F40A0(object)
 			},
 			rwU8: func(value uint8) uint8 {
 				return objectReadOldRWU8Native4F4170(cf, value)
@@ -151,8 +151,8 @@ func objectMapReadWriteNative4F4530(
 			rwOwnedScriptID: func(object *server.Object) {
 				object.ScriptIDVal = objectReadOldRWI32Native4F4170(cf, object.ScriptIDVal)
 			},
-			loadField5: func(object *server.Object) uint32 {
-				return object.Field5
+			loadXStatusFlags: func(object *server.Object) uint32 {
+				return object.XStatusFlags
 			},
 			unsetStatus: func(object *server.Object, status uint32) {
 				object.UnsetXStatus(status)

@@ -20,15 +20,15 @@ func TestObeliskCreateNative54CA10(t *testing.T) {
 }
 
 func TestAnimCreateNative54CA50(t *testing.T) {
-	obj := &Object{ObjClass: object.ClassImmobile, Field5: 0x10, PendingSyncMask: 123}
+	obj := &Object{ObjClass: object.ClassImmobile, XStatusFlags: 0x10, PendingSyncMask: 123}
 	for i := range obj.RecipientSyncFlags {
 		obj.RecipientSyncFlags[i] = 0x12345067
 	}
 
 	AnimCreateNative54CA50(obj)
 
-	if obj.Field5 != 0x12 || obj.PendingSyncMask != math.MaxUint32 {
-		t.Fatalf("anim create = status %#x sync %#x", obj.Field5, obj.PendingSyncMask)
+	if obj.XStatusFlags != 0x12 || obj.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("anim create = status %#x sync %#x", obj.XStatusFlags, obj.PendingSyncMask)
 	}
 	wantSyncField := uint32(0x12345067)&0xfffff000 | 0x80000
 	for i, got := range obj.RecipientSyncFlags {

@@ -29,7 +29,7 @@ func TestObjectReadOldNativeLayout4F4170(t *testing.T) {
 		{name: "IDPtr", got: unsafe.Offsetof(server.Object{}.IDPtr), pe32: 0, wide: 0},
 		{name: "TypeInd", got: unsafe.Offsetof(server.Object{}.TypeInd), pe32: 4, wide: 8},
 		{name: "ObjFlags", got: unsafe.Offsetof(server.Object{}.ObjFlags), pe32: 16, wide: 20},
-		{name: "Field5", got: unsafe.Offsetof(server.Object{}.Field5), pe32: 20, wide: 24},
+		{name: "Field5", got: unsafe.Offsetof(server.Object{}.XStatusFlags), pe32: 20, wide: 24},
 		{name: "Extent", got: unsafe.Offsetof(server.Object{}.Extent), pe32: 40, wide: 44},
 		{name: "ScriptIDVal", got: unsafe.Offsetof(server.Object{}.ScriptIDVal), pe32: 44, wide: 48},
 		{name: "TeamVal.ID", got: unsafe.Offsetof(server.Object{}.TeamVal) + unsafe.Offsetof(server.ObjectTeam{}.ID), pe32: 52, wide: 56},
@@ -91,7 +91,7 @@ func TestObjectReadOldNativeWrite4F4170PreservesHighPointersAndWireWidths(t *tes
 	obj.Extent = extent
 	obj.ObjClass = objectlib.ClassPlayer
 	obj.ObjFlags = objectlib.Flags(flags)
-	obj.Field5 = 0xa5
+	obj.XStatusFlags = 0xa5
 	obj.PosVec.X = positionX
 	obj.PosVec.Y = positionY
 	obj.IDPtr = idPtr
@@ -138,8 +138,8 @@ func TestObjectReadOldNativeWrite4F4170PreservesHighPointersAndWireWidths(t *tes
 	if uint32(obj.ObjFlags) != flags {
 		t.Fatalf("post-write flags = %#08x, want %#08x", uint32(obj.ObjFlags), flags)
 	}
-	if obj.Field5 != 0xa5 {
-		t.Fatalf("post-write status = %#08x, want %#08x", obj.Field5, uint32(0xa5))
+	if obj.XStatusFlags != 0xa5 {
+		t.Fatalf("post-write status = %#08x, want %#08x", obj.XStatusFlags, uint32(0xa5))
 	}
 	runtime.KeepAlive(id)
 }
@@ -186,7 +186,7 @@ func TestObjectReadOldNativeRead4F4170RestoresOldPositionAndNativeID(t *testing.
 	defer freeObj()
 	obj.ObjClass = objectlib.ClassPlayer
 	obj.ObjFlags = objectlib.Flags(originalFlag)
-	obj.Field5 = 0xa5
+	obj.XStatusFlags = 0xa5
 	obj.Field34 = math.MaxUint32
 
 	if got := objectReadOldNative4F4170(cf, obj, 3, 40); got != 1 {
@@ -224,7 +224,7 @@ func TestObjectReadOldNativeRead4F4170RestoresOldPositionAndNativeID(t *testing.
 		t.Errorf("script ID = %#08x, want %#08x", uint32(obj.ScriptIDVal), uint32(scriptID))
 	}
 	wantStatus := uint32(0xa5)&^objectReadOldStatusMask4F4170 | status
-	if obj.Field5 != wantStatus {
-		t.Errorf("status = %#08x, want %#08x", obj.Field5, wantStatus)
+	if obj.XStatusFlags != wantStatus {
+		t.Errorf("status = %#08x, want %#08x", obj.XStatusFlags, wantStatus)
 	}
 }

@@ -31,7 +31,7 @@ func monsterConversationFixture547210(t *testing.T) (*Server, *Object, MonsterMa
 	s.Players.SetHost(player, host)
 	unit := passiveMonsterTestObject547210(t)
 	unit.serverHandle = s.handle
-	unit.Field5 = 0x10
+	unit.XStatusFlags = 0x10
 	unit.PosVec = types.Ptf(300, 300)
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)

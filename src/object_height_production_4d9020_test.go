@@ -116,7 +116,7 @@ func TestUnitHeightProductionOriginal4D9020(t *testing.T) {
 				t.Fatal("production native object must exceed4GiB")
 			}
 			unit.ObjClass = object.Class(in.Class)
-			unit.Field5 = in.Flags
+			unit.XStatusFlags = in.Flags
 			unit.NetCode = in.Code
 			unit.Extent = in.Extent
 			unit.ZVal = math.Float32frombits(in.Height)

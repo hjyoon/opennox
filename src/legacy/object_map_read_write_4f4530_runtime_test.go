@@ -29,7 +29,7 @@ func TestObjectMapReadWriteNativeLayout4F4530(t *testing.T) {
 		{name: "IDPtr", got: unsafe.Offsetof(server.Object{}.IDPtr), pe32: 0, wide: 0},
 		{name: "TypeInd", got: unsafe.Offsetof(server.Object{}.TypeInd), pe32: 4, wide: 8},
 		{name: "ObjFlags", got: unsafe.Offsetof(server.Object{}.ObjFlags), pe32: 16, wide: 20},
-		{name: "Field5", got: unsafe.Offsetof(server.Object{}.Field5), pe32: 20, wide: 24},
+		{name: "Field5", got: unsafe.Offsetof(server.Object{}.XStatusFlags), pe32: 20, wide: 24},
 		{name: "Extent", got: unsafe.Offsetof(server.Object{}.Extent), pe32: 40, wide: 44},
 		{name: "ScriptIDVal", got: unsafe.Offsetof(server.Object{}.ScriptIDVal), pe32: 44, wide: 48},
 		{name: "TeamVal.ID", got: unsafe.Offsetof(server.Object{}.TeamVal) + unsafe.Offsetof(server.ObjectTeam{}.ID), pe32: 52, wide: 56},
@@ -140,7 +140,7 @@ func TestObjectMapReadWriteNativeWriteV64_4F4530PreservesPointersAndWire(t *test
 	obj.TeamVal.ID = server.TeamID(7)
 	obj.InvFirstItem = first
 	first.InvNextItem = second
-	obj.Field5 = status
+	obj.XStatusFlags = status
 	obj.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
 	obj.Field34 = objectFrame
 
@@ -190,8 +190,8 @@ func TestObjectMapReadWriteNativeWriteV64_4F4530PreservesPointersAndWire(t *test
 	if uint32(obj.ObjFlags) != flags {
 		t.Errorf("post-write flags = %#08x, want %#08x", uint32(obj.ObjFlags), flags)
 	}
-	if obj.Field5 != status {
-		t.Errorf("post-write status = %#08x, want %#08x", obj.Field5, status)
+	if obj.XStatusFlags != status {
+		t.Errorf("post-write status = %#08x, want %#08x", obj.XStatusFlags, status)
 	}
 	if obj.Field34 != objectFrame {
 		t.Errorf("post-write Field34 = %#08x, want %#08x", obj.Field34, objectFrame)
@@ -254,7 +254,7 @@ func TestObjectMapReadWriteNativeReadV64_4F4530RestoresNativeState(t *testing.T)
 	obj.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	obj.IDPtr = unsafe.Pointer(oldID) // Forces the original admission result to -1 before wire input.
 	obj.ObjFlags = objectlib.Flags(originalFlags)
-	obj.Field5 = originalState
+	obj.XStatusFlags = originalState
 	obj.Field34 = math.MaxUint32
 	obj.ScriptPickup.Func = -1
 
@@ -296,8 +296,8 @@ func TestObjectMapReadWriteNativeReadV64_4F4530RestoresNativeState(t *testing.T)
 		t.Errorf("flags = %#08x, want %#08x", uint32(obj.ObjFlags), wantFlags)
 	}
 	wantStatus := originalState&^objectMapStatusMask4F4530 | status
-	if obj.Field5 != wantStatus {
-		t.Errorf("status = %#08x, want %#08x", obj.Field5, wantStatus)
+	if obj.XStatusFlags != wantStatus {
+		t.Errorf("status = %#08x, want %#08x", obj.XStatusFlags, wantStatus)
 	}
 	if obj.ScriptPickup.Flags != handlerFlags || obj.ScriptPickup.Func != -1 {
 		t.Errorf("script callback = {%#08x, %d}, want {%#08x, -1}", obj.ScriptPickup.Flags, obj.ScriptPickup.Func, handlerFlags)

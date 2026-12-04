@@ -91,8 +91,8 @@ func TestMeteorShowerUpdateNative53D5A0SpawnsMeteor(t *testing.T) {
 		},
 		raise: func(got *Object, height float32) {
 			events = append(events, "raise")
-			if got != meteor || height != 255 || got.Field5&meteorFallingXStatus53D5A0 == 0 {
-				t.Fatalf("raise = %p/%v xstatus %#x", got, height, got.Field5)
+			if got != meteor || height != 255 || got.XStatusFlags&meteorFallingXStatus53D5A0 == 0 {
+				t.Fatalf("raise = %p/%v xstatus %#x", got, height, got.XStatusFlags)
 			}
 			got.ZVal = height
 		},
@@ -102,10 +102,10 @@ func TestMeteorShowerUpdateNative53D5A0SpawnsMeteor(t *testing.T) {
 	if got, want := fmt.Sprint(events), "[trace new create raise]"; got != want {
 		t.Fatalf("events = %s, want %s", got, want)
 	}
-	if meteorData.Damage != sourceData.Damage || meteor.Field5&meteorFallingXStatus53D5A0 == 0 ||
+	if meteorData.Damage != sourceData.Damage || meteor.XStatusFlags&meteorFallingXStatus53D5A0 == 0 ||
 		meteor.ZVal != 255 || meteor.VerticalSpeed != -8 || source.Field34 != 26 || randomCalls != 2 {
 		t.Fatalf("meteor state = damage %d xstatus %#x z %v velocity %v next %d random calls %d",
-			meteorData.Damage, meteor.Field5, meteor.ZVal, meteor.VerticalSpeed, source.Field34, randomCalls)
+			meteorData.Damage, meteor.XStatusFlags, meteor.ZVal, meteor.VerticalSpeed, source.Field34, randomCalls)
 	}
 }
 

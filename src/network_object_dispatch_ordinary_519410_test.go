@@ -136,7 +136,7 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 						wantTransport = 1
 					case "special":
 						unit.RecipientSyncFlags[3] = 0x80000
-						unit.Field5 = 0x12345678
+						unit.XStatusFlags = 0x12345678
 						wantTransport = 1
 					case "no-sender":
 						unit.ObjClass, unit.UpdateData = object.ClassClientPersist, nil

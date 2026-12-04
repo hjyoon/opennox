@@ -81,7 +81,7 @@ func monsterGeneratorDamageNative4E27D0(
 				return health.Cur
 			},
 			loadXStatus: func(object *Object) uint32 {
-				return object.Field5
+				return object.XStatusFlags
 			},
 			setXStatus: func(object *Object, status uint32) {
 				object.SetXStatus(status)

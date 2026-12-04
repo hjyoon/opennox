@@ -18,7 +18,7 @@ func TestObjectReplayChecksumNative4E7700NamedFieldMapping(t *testing.T) {
 	obj := &server.Object{
 		TypeInd:         0x8001,
 		ObjFlags:        object.Flags(0x31323334),
-		Field5:          0x21222324,
+		XStatusFlags:    0x21222324,
 		NetCode:         0x11121314,
 		Extent:          0x01020304,
 		ScriptIDVal:     -2,
@@ -52,7 +52,7 @@ func TestObjectReplayChecksumNative4E7700NamedFieldMapping(t *testing.T) {
 		posXBits:           0x80000000,
 		extent:             0x01020304,
 		netCode:            0x11121314,
-		field5:             0x21222324,
+		xStatusFlags:       0x21222324,
 		objFlags:           0x31323334,
 		posYBits:           0x7fc12345,
 		newPosXBits:        0x41424344,

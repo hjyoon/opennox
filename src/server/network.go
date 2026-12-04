@@ -920,10 +920,10 @@ func (s *Server) NetReportAnimFrame_4D81F0(recipient int, obj *Object) int {
 	binary.LittleEndian.PutUint32(buf[3:], obj.SyncAnimFrame)
 	return s.NetSendPacketXxx0(recipient, buf[:7], nil, 1)
 }
-func (s *Server) Nox_xxx_netReportXStatus_4D8230(a1 int, a2 *Object) int {
-	var buf [7]byte
-	buf[0] = byte(netmsg.MSG_REPORT_X_STATUS)
-	binary.LittleEndian.PutUint16(buf[1:], uint16(s.GetUnitNetCode(a2)))
-	binary.LittleEndian.PutUint32(buf[3:], a2.Field5)
-	return s.NetSendPacketXxx0(a1, buf[:7], nil, 1)
+func (s *Server) NetReportXStatus_4D8230(recipient int, obj *Object) int {
+	var packet [7]byte
+	packet[0] = byte(netmsg.MSG_REPORT_X_STATUS)
+	binary.LittleEndian.PutUint16(packet[1:], uint16(s.GetUnitNetCode(obj)))
+	binary.LittleEndian.PutUint32(packet[3:], obj.XStatusFlags)
+	return s.NetSendPacketXxx0(recipient, packet[:7], nil, 1)
 }

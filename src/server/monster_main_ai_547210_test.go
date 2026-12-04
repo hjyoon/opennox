@@ -163,7 +163,7 @@ func TestMonsterMainNative547210RejectsCoopConversationCandidate(t *testing.T) {
 		noxflags.SetGame(oldFlags)
 	})
 	unit := passiveMonsterTestObject547210(t)
-	unit.Field5 = 0x10
+	unit.XStatusFlags = 0x10
 	s := new(Server)
 	player := &Player{}
 	host := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: player})}
@@ -187,7 +187,7 @@ func TestMonsterMainNative547210PassiveAfterConversationCheck(t *testing.T) {
 	s.SetFrame(678)
 	unit := passiveMonsterTestObject547210(t)
 	unit.NetCode = 3800
-	unit.Field5 = 0x10
+	unit.XStatusFlags = 0x10
 	unit.ObjSubClass = object.SubClass(object.MonsterNPC)
 	unit.HealthData = &HealthData{Cur: 5000, Field2: 5000, Max: 5000}
 	unit.SpeedBase = 1.9052104
@@ -501,7 +501,7 @@ func TestMonsterMainNative547210MaidenScriptedMoveRetreat(t *testing.T) {
 	unit.serverHandle = s.handle
 	unit.NetCode = 605
 	unit.ObjSubClass = object.SubClass(0x11022)
-	unit.Field5 = 0
+	unit.XStatusFlags = 0
 	unit.HealthData = &HealthData{Cur: 11, Field2: 11, Max: 75}
 	unit.SpeedBase = 1.95
 	update := unit.UpdateDataMonster()
@@ -578,7 +578,7 @@ func TestMonsterMainNative547210ConjurerModerateRetreat(t *testing.T) {
 	unit.serverHandle = s.handle
 	unit.NetCode = 1096
 	unit.ObjSubClass = object.SubClass(0x10002)
-	unit.Field5 = 0x10
+	unit.XStatusFlags = 0x10
 	unit.PosVec = types.Ptf(1953, 4361)
 	unit.HealthData = &HealthData{Cur: 75, Field2: 74, Max: 5000}
 	unit.SpeedBase = 1.8085278
@@ -800,7 +800,7 @@ func TestMonsterMainNative547210WizardModerateScriptedFace(t *testing.T) {
 	unit := passiveMonsterTestObject547210(t)
 	unit.NetCode = 1379
 	unit.ObjSubClass = object.SubClass(0x10002)
-	unit.Field5 = 0x10
+	unit.XStatusFlags = 0x10
 	unit.PosVec = types.Ptf(2508, 3289)
 	unit.HealthData = &HealthData{Max: 200}
 	unit.SpeedBase = 1.8085278
@@ -1221,7 +1221,7 @@ func TestMonsterMainNative547210LoadedScriptedFaceLocation(t *testing.T) {
 	unit.NetCode = 1098
 	unit.ObjSubClass = object.SubClass(0x10002)
 	unit.ObjFlags = object.Flags(0x1080204)
-	unit.Field5 = 0x10
+	unit.XStatusFlags = 0x10
 	unit.PosVec = types.Ptf(4441.215, 2049.9827)
 	unit.HealthData = &HealthData{Cur: 5000, Field2: 5000, Max: 5000}
 	unit.SpeedBase = 1.8544486
@@ -1378,7 +1378,7 @@ func TestMonsterMainNative547210MaidenFrustrationWait(t *testing.T) {
 	unit.serverHandle = s.handle
 	unit.NetCode = 605
 	unit.ObjSubClass = object.SubClass(0x11022)
-	unit.Field5 = 0
+	unit.XStatusFlags = 0
 	unit.PosVec = types.Ptf(1121.1504, 3458.7422)
 	unit.SpeedCur = 1.95
 	unit.SpeedBase = 1.95
@@ -1552,7 +1552,7 @@ func TestMonsterMainNative547210ConversationNPCSoundWait(t *testing.T) {
 	s.SetFrame(705)
 	unit := passiveMonsterTestObject547210(t)
 	unit.ObjSubClass = object.SubClass(0x10002)
-	unit.Field5 = 0x10
+	unit.XStatusFlags = 0x10
 	unit.HealthData = &HealthData{Cur: 5000, Field2: 5000, Max: 5000}
 	unit.SpeedBase = 1.9052104
 	update := unit.UpdateDataMonster()
@@ -1619,7 +1619,7 @@ func TestMonsterMainNative547210ConversationTransition(t *testing.T) {
 	unit := passiveMonsterTestObject547210(t)
 	unit.serverHandle = s.handle
 	unit.NetCode = 1096
-	unit.Field5 = 0x10
+	unit.XStatusFlags = 0x10
 	unit.PosVec = types.Ptf(1953, 4361)
 	unit.PrevPos = types.Ptf(-1, -2)
 	unit.VelVec = types.Ptf(1, 2)
@@ -1726,7 +1726,7 @@ func TestMonsterMainConversation547210RejectsFailedGates(t *testing.T) {
 			}
 			s.Players.SetHost(player, host)
 			unit := passiveMonsterTestObject547210(t)
-			unit.Field5 = 0x10
+			unit.XStatusFlags = 0x10
 			unit.PosVec = types.Ptf(100, 100)
 			update := unit.UpdateDataMonster()
 			runtime := MonsterMainRuntime547210{
@@ -1760,7 +1760,7 @@ func TestMonsterMainConversationImpossible547210(t *testing.T) {
 	host := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: player})}
 	s.Players.SetHost(player, host)
 	unit := passiveMonsterTestObject547210(t)
-	unit.Field5 = 0x10
+	unit.XStatusFlags = 0x10
 	unit.PosVec.X, unit.PosVec.Y = 100, 100
 	update := unit.UpdateDataMonster()
 	if !s.monsterMainConversationImpossible547210(unit, update) {

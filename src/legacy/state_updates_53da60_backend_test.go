@@ -54,7 +54,7 @@ func TestStateUpdateNativeStatusAndListServices53DB30(t *testing.T) {
 		t.Run([]string{"", "break", "open", "break-remove"}[kind], func(t *testing.T) {
 			frame := radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 			source := (*server.Object)(unsafe.Pointer(&frame[32]))
-			*source = server.Object{ObjClass: object.ClassImmobile, ObjFlags: 0x8000, Field5: 2}
+			*source = server.Object{ObjClass: object.ClassImmobile, ObjFlags: 0x8000, XStatusFlags: 2}
 			world := new(server.Server)
 			world.Objs.AddToUpdatable(source)
 			now := uint32(10)
@@ -73,7 +73,7 @@ func TestStateUpdateNativeStatusAndListServices53DB30(t *testing.T) {
 			defer func() { stateUpdateRawRuntime53DB30 = old }()
 			stateUpdateRawRuntime53DB30 = func() server.StateUpdateRawRuntime53DB30 { return h }
 			stateUpdateNativeProbe53DA60(kind, source)
-			if source.Field5 != 4 || source.Field34 != 70 {
+			if source.XStatusFlags != 4 || source.Field34 != 70 {
 				t.Fatal("initial status/deadline")
 			}
 			for _, v := range source.RecipientSyncFlags {
@@ -83,12 +83,12 @@ func TestStateUpdateNativeStatusAndListServices53DB30(t *testing.T) {
 			}
 			now = 70
 			stateUpdateNativeProbe53DA60(kind, source)
-			if source.Field5 != 4 {
+			if source.XStatusFlags != 4 {
 				t.Fatal("strict deadline equality")
 			}
 			now = 71
 			stateUpdateNativeProbe53DA60(kind, source)
-			if source.Field5 != 8 {
+			if source.XStatusFlags != 8 {
 				t.Fatal("final state")
 			}
 			stateUpdateNativeProbe53DA60(kind, source)

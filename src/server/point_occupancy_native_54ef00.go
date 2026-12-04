@@ -8,7 +8,7 @@ import (
 // PointOccupiedCandidateNative54EF60 has the original void callback contract.
 // A rejected candidate leaves the shared DWORD untouched.
 func (obj *Object) PointOccupiedCandidateNative54EF60(point *types.Pointf, store func(uint32)) {
-	if uint32(obj.ObjClass)&0x20000 != 0 || obj.Field5&0x800 != 0 {
+	if uint32(obj.ObjClass)&0x20000 != 0 || obj.XStatusFlags&0x800 != 0 {
 		return
 	}
 	if obj.PointInShapeNative547DB0(point) {

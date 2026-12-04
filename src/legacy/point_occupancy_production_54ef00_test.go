@@ -62,7 +62,7 @@ func TestPointOccupancyProduction54EF00(t *testing.T) {
 			point, free := alloc.NewHigh(types.Pointf{})
 			t.Cleanup(free)
 			*point = tc.point
-			unit.ObjClass, unit.ObjFlags, unit.Field5 = tc.class, object.FlagActive, tc.flags
+			unit.ObjClass, unit.ObjFlags, unit.XStatusFlags = tc.class, object.FlagActive, tc.flags
 			unit.PosVec, unit.NewPos = tc.position, tc.position
 			unit.Shape = server.Shape{Kind: tc.kind}
 			unit.Shape.Circle.R, unit.Shape.Circle.R2 = tc.radius, tc.radius2

@@ -257,7 +257,7 @@ func TestMonsterMainBlock547210WeaponMissRechecksLiveShieldAndHead(t *testing.T)
 func TestMonsterMainBlock547210LiveSubclassAndCachedWeaponRecord(t *testing.T) {
 	s, unit, cached := monsterMainBlockFixture547210(t, true)
 	noxflags.SetGame(noxflags.GameModeCoop)
-	unit.Field5 = 0x10
+	unit.XStatusFlags = 0x10
 	live := &MonsterUpdateData{AIStackInd: 0}
 	live.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 	calls := 0

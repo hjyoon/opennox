@@ -114,7 +114,7 @@ func newOccupancyWorld54EF00(t *testing.T, row occupancyRow54EF00) *occupancyWor
 		if i > 0 {
 			ptr = (*server.Object)(unsafe.Pointer(&w.Heap[4096+4096*i]))
 		}
-		ptr.ObjClass, ptr.Field5 = object.Class(input.Class), input.Flags
+		ptr.ObjClass, ptr.XStatusFlags = object.Class(input.Class), input.Flags
 		ptr.NewPos = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
 		ptr.Shape.Kind = server.ShapeKind(input.Kind)
 		ptr.Shape.Circle.R2 = math.Float32frombits(input.Radius2)
@@ -152,7 +152,7 @@ func (w *occupancyWorld54EF00) pointBits() []uint32 {
 }
 func (w *occupancyWorld54EF00) state(kind string, index int) map[string]any {
 	u := w.Units[index]
-	return map[string]any{"kind": kind, "unit": index, "nil_unit": w.Row.Input.Units[index].NilUnit, "unit_class": uint32(u.ObjClass), "flags": u.Field5, "point": w.pointBits(), "scratch": *w.Scratch}
+	return map[string]any{"kind": kind, "unit": index, "nil_unit": w.Row.Input.Units[index].NilUnit, "unit_class": uint32(u.ObjClass), "flags": u.XStatusFlags, "point": w.pointBits(), "scratch": *w.Scratch}
 }
 func (w *occupancyWorld54EF00) store(value uint32, source string) {
 	*w.Scratch = value
@@ -179,7 +179,7 @@ func (w *occupancyWorld54EF00) runtime(t *testing.T) pointOccupancyOriginalRunti
 					w.Events = append(w.Events, map[string]any{"kind": "mutate-unit_class", "unit": step.Unit, "value": *step.Class})
 				}
 				if step.Flags != nil {
-					unit.Field5 = *step.Flags
+					unit.XStatusFlags = *step.Flags
 					w.Events = append(w.Events, map[string]any{"kind": "mutate-flags", "unit": step.Unit, "value": *step.Flags})
 				}
 				if step.Scratch != nil {
@@ -235,7 +235,7 @@ func (w *occupancyWorld54EF00) expectedHeap(t *testing.T, before []byte) []byte 
 				t.Fatal(err)
 			}
 			if e.Kind == "mutate-flags" {
-				put(unsafe.Pointer(&w.Units[e.Unit].Field5), value)
+				put(unsafe.Pointer(&w.Units[e.Unit].XStatusFlags), value)
 			} else {
 				put(unsafe.Pointer(&w.Units[e.Unit].ObjClass), value)
 			}

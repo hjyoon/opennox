@@ -33,7 +33,7 @@ func PrepareMonsterGeneratorStatus4BC720(dr *client.Drawable) {
 
 func monsterGeneratorDrawNativeHooks4BC750(vp *noxrender.Viewport, dr *client.Drawable) monsterGeneratorDrawHooks4BC750[*monsterGeneratorDrawDataNative4BC750, *noxrender.ImageHandle, noxrender.ImageHandle] {
 	return monsterGeneratorDrawHooks4BC750[*monsterGeneratorDrawDataNative4BC750, *noxrender.ImageHandle, noxrender.ImageHandle]{
-		flags: func() uint32 { return dr.Flags70Val },
+		flags: func() uint32 { return dr.XStatusFlags },
 		data: func() *monsterGeneratorDrawDataNative4BC750 {
 			return (*monsterGeneratorDrawDataNative4BC750)(dr.DrawData)
 		},
@@ -58,7 +58,7 @@ func monsterGeneratorDrawNativeHooks4BC750(vp *noxrender.Viewport, dr *client.Dr
 		setFlags: func(v uint32) { dr.ObjFlags = object.Flags(v) },
 		timer:    func() uint32 { return dr.UnionEffect().Field_108 },
 		setTimer: func(v uint32) { dr.UnionEffect().Field_108 = v },
-		setState: func(v uint32) { dr.Flags70Val = v },
+		setState: func(v uint32) { dr.XStatusFlags = v },
 		image: func(table *noxrender.ImageHandle, frame int32) noxrender.ImageHandle {
 			// Keep the actual indexed load and nil-image propagation. A new
 			// metadata bound would suppress original random/slave accesses.

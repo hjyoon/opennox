@@ -161,7 +161,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 					legacy.Nox_xxx_clientTrade_42E850(v10)
 				case gui.CursorTalk:
 					v11 := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90()
-					if v11.Flags70()&0x10 != 0 {
+					if v11.XStatus()&0x10 != 0 {
 						legacy.Nox_xxx_clientTalk_42E7B0(v11)
 					}
 				case gui.CursorUse:

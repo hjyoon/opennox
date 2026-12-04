@@ -77,7 +77,7 @@ func TestNativeHeightReporterQueuesFixedWidthPacketsForHighObject(t *testing.T) 
 			}
 			obj.ObjClass = object.ClassPlayer
 			obj.NetCode = 0x2345
-			obj.Field5 = test.status
+			obj.XStatusFlags = test.status
 			obj.ZVal, obj.VerticalSpeed, obj.BounceScaleBits = test.z, test.dz, math.Float32bits(test.tail)
 			raw := unsafe.Slice((*byte)(unsafe.Pointer(obj)), unsafe.Sizeof(*obj))
 			before := bytes.Clone(raw)

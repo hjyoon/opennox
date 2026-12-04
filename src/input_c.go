@@ -338,7 +338,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 		return
 	}
 	var referencePos image.Point
-	if sprite.Class()&0x400006 == 0 || legacy.Nox_xxx_sprite_4C3220(sprite) != 0 || sprite.Class()&2 != 0 && sprite.SubClass()&8 != 0 || sprite.Class()&2 != 0 && sprite.Flags70()&0x10 != 0 {
+	if sprite.Class()&0x400006 == 0 || legacy.Nox_xxx_sprite_4C3220(sprite) != 0 || sprite.Class()&2 != 0 && sprite.SubClass()&8 != 0 || sprite.Class()&2 != 0 && sprite.XStatus()&0x10 != 0 {
 		inventoryWindow := legacy.Get_dword_5d4594_1062452()
 		for window := c.GUI.Last(); window != nil; window = window.Prev() {
 			if window.Flags.Has(gui.StatusHidden) {
@@ -375,7 +375,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 			if distanceSquared < 125*125 {
 				if p := getCurPlayer(); p != nil {
 					if p.StatusFlags&0x200 == 0 && legacy.Sub_478030() == 0 {
-						if sprite.Class()&2 != 0 && sprite.Flags70()&0x10 != 0 {
+						if sprite.Class()&2 != 0 && sprite.XStatus()&0x10 != 0 {
 							c.Nox_client_setCursorType(gui.CursorTalk)
 						} else if sprite.Class()&2 != 0 && sprite.SubClass()&8 != 0 {
 							c.Nox_client_setCursorType(gui.CursorShop)
@@ -409,12 +409,12 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 			mimic = uint32(c.Things.IndByID("Mimic"))
 			*memmap.PtrUint32(0x5D4594, 1064944) = mimic
 		}
-		if sprite.Class()&0x400000 != 0 && sprite.SubClass()&0x80 != 0 && sprite.Flags70()&0xC == 0 || uint32(sprite.TypeIDVal) == mimic && sprite.AnimInd == 0 {
+		if sprite.Class()&0x400000 != 0 && sprite.SubClass()&0x80 != 0 && sprite.XStatus()&0xC == 0 || uint32(sprite.TypeIDVal) == mimic && sprite.AnimInd == 0 {
 			referencePos = c.Viewport().World.Max
 			spritePos := sprite.Pos()
 			deltaX := referencePos.X - spritePos.X
 			deltaY := referencePos.Y - spritePos.Y
-			if deltaX*deltaX+deltaY*deltaY < 75*75 && sprite.Flags()&0x1000000 != 0 && sprite.Flags70()&0xC == 0 {
+			if deltaX*deltaX+deltaY*deltaY < 75*75 && sprite.Flags()&0x1000000 != 0 && sprite.XStatus()&0xC == 0 {
 				c.Nox_client_setCursorType(gui.CursorUse)
 			}
 		}

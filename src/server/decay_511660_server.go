@@ -51,10 +51,10 @@ func (s *Server) decayHooks511660(obj *Object, delay uint32, delayedDelete func(
 			return obj.InvHolder
 		},
 		loadDeleteFlags: func(obj *Object) uint32 {
-			return obj.Field5
+			return obj.XStatusFlags
 		},
 		storeDeleteFlags: func(obj *Object, value uint32) {
-			obj.Field5 = value
+			obj.XStatusFlags = value
 		},
 		delayedDelete: delayedDelete,
 	}

@@ -106,15 +106,15 @@ func TestNewServerBindsNativeWidthWorldUpdatesToGo(t *testing.T) {
 			make: func(callback unsafe.Pointer) (*server.Object, func(*testing.T)) {
 				data := new(server.TrapDoorCollideData)
 				obj := &server.Object{
-					ObjClass:    object.ClassImmobile,
-					ObjFlags:    object.FlagActive | object.FlagEnabled,
-					Field5:      0x102,
-					CollideData: unsafe.Pointer(data),
-					Update:      callback,
+					ObjClass:     object.ClassImmobile,
+					ObjFlags:     object.FlagActive | object.FlagEnabled,
+					XStatusFlags: 0x102,
+					CollideData:  unsafe.Pointer(data),
+					Update:       callback,
 				}
 				return obj, func(t *testing.T) {
-					if obj.Field5 != 0x108 {
-						t.Fatalf("trap-door xstatus = %#x, want 0x108", obj.Field5)
+					if obj.XStatusFlags != 0x108 {
+						t.Fatalf("trap-door xstatus = %#x, want 0x108", obj.XStatusFlags)
 					}
 				}
 			},

@@ -369,7 +369,7 @@ func (s *serverObjects) NewObject(t *ObjectType) *Object {
 		ObjClass:     t.Class(),
 		ObjSubClass:  t.SubClass(),
 		ObjFlags:     t.Flags(),
-		Field5:       t.Field9,
+		XStatusFlags: t.DefaultXStatusFlags,
 		Material:     uint16(t.Material()),
 		Experience:   t.Experience,
 		Worth:        uint32(t.Worth),
@@ -653,21 +653,21 @@ func (obj *ObjectExt) defaults() {
 }
 
 type Object struct {
-	IDPtr       unsafe.Pointer  // 0, 0
-	TypeInd     uint16          // 1, 4
-	Field1_2    uint16          // 1, 6
-	ObjClass    object.Class    // 2, 8
-	ObjSubClass object.SubClass // 3, 12
-	ObjFlags    object.Flags    // 4, 16
-	Field5      uint32          // 5, 20
-	Material    uint16          // 6, 24
-	Field6_2    uint16          // 6, 26
-	Experience  float32         // 7, 28
-	Worth       uint32          // 8, 32
-	NetCode     uint32          // 9, 36
-	Extent      uint32          // 10, 40
-	ScriptIDVal int32           // 11, 44; C int is fixed-width
-	TeamVal     ObjectTeam      // 12, 48
+	IDPtr        unsafe.Pointer  // 0, 0
+	TypeInd      uint16          // 1, 4
+	Field1_2     uint16          // 1, 6
+	ObjClass     object.Class    // 2, 8
+	ObjSubClass  object.SubClass // 3, 12
+	ObjFlags     object.Flags    // 4, 16
+	XStatusFlags uint32          // PE32 offset 20. Object status flags written at 004E4811 and reported at 004D8254.
+	Material     uint16          // 6, 24
+	Field6_2     uint16          // 6, 26
+	Experience   float32         // 7, 28
+	Worth        uint32          // 8, 32
+	NetCode      uint32          // 9, 36
+	Extent       uint32          // 10, 40
+	ScriptIDVal  int32           // 11, 44; C int is fixed-width
+	TeamVal      ObjectTeam      // 12, 48
 
 	PosVec          types.Pointf // 14, 56
 	NewPos          types.Pointf // 16, 64
@@ -1859,7 +1859,7 @@ func (obj *Object) HasSyncData(fieldMask uint32) bool { // nox_xxx_objectHasSync
 	case 0x4:
 		return ((obj.Flags()^typ.Flags())>>24)&0x1 != 0
 	case 0x8:
-		return typ.Field9 != obj.Field5
+		return typ.DefaultXStatusFlags != obj.XStatusFlags
 	case 0x40:
 		// GAME.EXE tests only x87 C3 after comparing with zero, so both
 		// equal and unordered (NaN) values return false.
@@ -1943,9 +1943,9 @@ func (obj *Object) MarkAnimFrame(frame uint32) { // nox_xxx_servMarkObjAnimFrame
 	}
 }
 
-func (obj *Object) SetXStatus(a2 uint32) { // nox_xxx_unitSetXStatus_4E4800
-	obj.Field5 |= a2
-	if a2 == 1 {
+func (obj *Object) SetXStatus(mask uint32) { // nox_xxx_unitSetXStatus_4E4800
+	obj.XStatusFlags |= mask
+	if mask == 1 {
 		return
 	}
 	obj.NeedSync()
@@ -1955,17 +1955,17 @@ func (obj *Object) SetXStatus(a2 uint32) { // nox_xxx_unitSetXStatus_4E4800
 		}
 	} else {
 		// GAME.EXE performs one redundant type lookup before HasSyncData.
-		v5 := obj.HasSyncData(0x8)
-		obj.UpdateSyncFlags_4E4500(0x80000, 0x8, v5)
+		changed := obj.HasSyncData(0x8)
+		obj.UpdateSyncFlags_4E4500(0x80000, 0x8, changed)
 	}
 }
 
-func (obj *Object) UnsetXStatus(a2 uint32) { // nox_xxx_unitUnsetXStatus_4E4780
-	if obj.Field5&a2 == 0 {
+func (obj *Object) UnsetXStatus(mask uint32) { // nox_xxx_unitUnsetXStatus_4E4780
+	if obj.XStatusFlags&mask == 0 {
 		return
 	}
-	obj.Field5 = obj.Field5 &^ a2
-	if a2 == 1 {
+	obj.XStatusFlags = obj.XStatusFlags &^ mask
+	if mask == 1 {
 		return
 	}
 	obj.NeedSync()
@@ -1975,8 +1975,8 @@ func (obj *Object) UnsetXStatus(a2 uint32) { // nox_xxx_unitUnsetXStatus_4E4780
 		}
 	} else {
 		// GAME.EXE performs one redundant type lookup before HasSyncData.
-		v5 := obj.HasSyncData(0x8)
-		obj.UpdateSyncFlags_4E4500(0x80000, 0x8, v5)
+		changed := obj.HasSyncData(0x8)
+		obj.UpdateSyncFlags_4E4500(0x80000, 0x8, changed)
 	}
 }
 

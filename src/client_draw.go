@@ -71,7 +71,7 @@ func (c *Client) drawPreFloorSprites_4745F0(vp *noxrender.Viewport) {
 		}
 		dr.WasVisible = 1
 		legacy.Sub_476AE0(vp, dr)
-		if dr.Flags70()&0x40 != 0 {
+		if dr.XStatus()&0x40 != 0 {
 			legacy.Nox_xxx_drawShinySpot_4C4F40(vp, dr)
 		}
 		c.drawCreatureFrontEffects(vp, dr)
@@ -398,7 +398,7 @@ func (c *Client) drawPreWallSprites_475F10(vp *noxrender.Viewport) {
 		}
 		dr.WasVisible = 1
 		c.callDrawableDraw4B6B80(dr, vp)
-		if dr.Flags70()&0x40 != 0 {
+		if dr.XStatus()&0x40 != 0 {
 			legacy.Nox_xxx_drawShinySpot_4C4F40(vp, dr)
 		}
 		c.drawCreatureFrontEffects(vp, dr)
@@ -568,7 +568,7 @@ LOOP:
 			nox_thing_debug_draw(vp, dr)
 		}
 		dr.SightEdgeVisible = 0
-		if dr.Flags70()&0x40 != 0 {
+		if dr.XStatus()&0x40 != 0 {
 			legacy.Nox_xxx_drawShinySpot_4C4F40(vp, dr)
 		}
 		c.drawCreatureFrontEffects(vp, dr)

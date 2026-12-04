@@ -84,7 +84,7 @@ func TestObjectSpecialOrdinaryBindings527E50(t *testing.T) {
 						m.Color[i] = server.Color3{R: byte(3*i + 1), G: byte(3*i + 2), B: byte(3*i + 3)}
 					}
 					*hp = server.HealthData{Cur: 199}
-					*unit = server.Object{ObjClass: object.ClassMonster | object.ClassVisibleEnable | object.ClassWeapon, ObjSubClass: 0x20, ObjFlags: object.FlagEnabled, TypeInd: 73, NetCode: 0x2345, UpdateData: unsafe.Pointer(m), HealthData: hp, SyncAnimFrame: 0x55667788, Field5: 0x11223304, ZVal: 12.75, Buffs: 0x12345678}
+					*unit = server.Object{ObjClass: object.ClassMonster | object.ClassVisibleEnable | object.ClassWeapon, ObjSubClass: 0x20, ObjFlags: object.FlagEnabled, TypeInd: 73, NetCode: 0x2345, UpdateData: unsafe.Pointer(m), HealthData: hp, SyncAnimFrame: 0x55667788, XStatusFlags: 0x11223304, ZVal: 12.75, Buffs: 0x12345678}
 					for i := range unit.RecipientSyncFlags {
 						unit.RecipientSyncFlags[i] = 0xaabb0000 + uint32(i)
 					}

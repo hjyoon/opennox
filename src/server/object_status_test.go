@@ -31,7 +31,7 @@ func TestObjectXStatusMatchesGAMEEXEContract(t *testing.T) {
 			got := &Object{
 				ObjClass:        tc.class,
 				ObjFlags:        object.FlagActive,
-				Field5:          tc.field5,
+				XStatusFlags:    tc.field5,
 				KnownPlayerMask: 0x80000015,
 				PendingSyncMask: 0x2468ACE0,
 			}
@@ -49,8 +49,8 @@ func TestObjectXStatusMatchesGAMEEXEContract(t *testing.T) {
 			} else {
 				got.UnsetXStatus(tc.status)
 			}
-			if got.Field5 != want.Field5 || got.PendingSyncMask != want.PendingSyncMask {
-				t.Errorf("status/sync: got (%#08x, %#08x), want (%#08x, %#08x)", got.Field5, got.PendingSyncMask, want.Field5, want.PendingSyncMask)
+			if got.XStatusFlags != want.XStatusFlags || got.PendingSyncMask != want.PendingSyncMask {
+				t.Errorf("status/sync: got (%#08x, %#08x), want (%#08x, %#08x)", got.XStatusFlags, got.PendingSyncMask, want.XStatusFlags, want.PendingSyncMask)
 			}
 			if got.RecipientSyncFlags != want.RecipientSyncFlags {
 				t.Errorf("Field140 differs: got %#v, want %#v", got.RecipientSyncFlags, want.RecipientSyncFlags)
@@ -66,7 +66,7 @@ func bindStatusTestType(t *testing.T, obj *Object, field9 uint32) {
 	t.Helper()
 	h := atomic.AddUintptr(&serverLast, 1)
 	s := &Server{handle: h}
-	s.Types.byInd = []*ObjectType{nil, {Field9: field9}}
+	s.Types.byInd = []*ObjectType{nil, {DefaultXStatusFlags: field9}}
 	servers.Store(h, s)
 	t.Cleanup(s.Close)
 	obj.serverHandle = h
@@ -75,12 +75,12 @@ func bindStatusTestType(t *testing.T, obj *Object, field9 uint32) {
 
 func applyGAMEEXEXStatus(obj *Object, set bool, status, typeField uint32) {
 	if set {
-		obj.Field5 |= status
+		obj.XStatusFlags |= status
 	} else {
-		if obj.Field5&status == 0 {
+		if obj.XStatusFlags&status == 0 {
 			return
 		}
-		obj.Field5 &^= status
+		obj.XStatusFlags &^= status
 	}
 	if status == 1 {
 		return
@@ -92,7 +92,7 @@ func applyGAMEEXEXStatus(obj *Object, set bool, status, typeField uint32) {
 		}
 		return
 	}
-	changed := typeField != obj.Field5
+	changed := typeField != obj.XStatusFlags
 	for i := range obj.RecipientSyncFlags {
 		if changed {
 			obj.RecipientSyncFlags[i] |= 8

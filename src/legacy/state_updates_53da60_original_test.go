@@ -78,7 +78,7 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 	for n, v := range in.Objects {
 		o := objs[n]
 		o.ObjFlags = object.Flags(v[0])
-		o.Field5 = v[1]
+		o.XStatusFlags = v[1]
 		o.PosVec = types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3]))
 		o.Field32 = v[4]
 		o.Field34 = v[5]
@@ -91,7 +91,7 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 	snapshot := func() stateOriginal53DA60 {
 		s := stateOriginal53DA60{Frame: in.Frame, FPS: in.FPS, Cache: in.Cache}
 		for n, o := range objs {
-			s.Objects[n] = [7]uint32{uint32(o.ObjFlags), o.Field5, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), o.Field32, o.Field34, o.IsUpdatable}
+			s.Objects[n] = [7]uint32{uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), o.Field32, o.Field34, o.IsUpdatable}
 			s.Owners[n] = id(o.ObjOwner)
 		}
 		return s
@@ -130,7 +130,7 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 		case "flags":
 			objs[0].ObjFlags = 0x12348001
 		case "status":
-			objs[0].Field5 = 0x10000002
+			objs[0].XStatusFlags = 0x10000002
 		default:
 			t.Fatal("unknown mutation")
 		}
@@ -158,10 +158,14 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 		Frame: a.Frame, FPS: a.FPS,
 		UnsetXStatus: func(o *server.Object, v uint32) {
 			event("unset", int64(id(o)), int64(v))
-			o.Field5 &^= v
+			o.XStatusFlags &^= v
 			mutate("unset")
 		},
-		SetXStatus:          func(o *server.Object, v uint32) { event("set", int64(id(o)), int64(v)); o.Field5 |= v; mutate("set") },
+		SetXStatus: func(o *server.Object, v uint32) {
+			event("set", int64(id(o)), int64(v))
+			o.XStatusFlags |= v
+			mutate("set")
+		},
 		RemoveFromUpdatable: func(o *server.Object) { event("remove", int64(id(o))); o.IsUpdatable = 0; mutate("remove") },
 		DelayedDelete:       a.DelayedDelete,
 	}
@@ -176,7 +180,7 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 	}()
 	for n, o := range objs {
 		expected := append([]byte(nil), before[n]...)
-		offsets := []uintptr{unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.Field5), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.Field32), unsafe.Offsetof(o.Field34), unsafe.Offsetof(o.IsUpdatable)}
+		offsets := []uintptr{unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.XStatusFlags), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.Field32), unsafe.Offsetof(o.Field34), unsafe.Offsetof(o.IsUpdatable)}
 		for k, off := range offsets {
 			binary.LittleEndian.PutUint32(expected[32+off:], want.Objects[n][k])
 		}

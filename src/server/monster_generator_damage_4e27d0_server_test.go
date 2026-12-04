@@ -86,15 +86,15 @@ func TestMonsterGeneratorDamageNativeBindsStatusMethods4E27D0(t *testing.T) {
 	update := new(MonsterGenUpdateData)
 	health := &HealthData{Cur: 100, Max: 300}
 	target := &Object{
-		ObjClass: object.ClassImmobile, Field5: 0x100, DamageFrame: 11,
+		ObjClass: object.ClassImmobile, XStatusFlags: 0x100, DamageFrame: 11,
 		UpdateData: unsafe.Pointer(update), HealthData: health,
 	}
 	got := MonsterGeneratorDamage4E27D0(target, nil, nil, 1, object.DamageBlade, MonsterGeneratorDamageRuntime4E27D0{
 		Frame:   func() uint32 { return 11 },
 		Default: func(*Object, *Object, *Object, int32, object.DamageType) bool { return false },
 	})
-	if got || target.Field5 != 0x200 || target.PendingSyncMask != math.MaxUint32 {
-		t.Fatalf("result/status/sync = %t/%#x/%#x, want false/0x200/max", got, target.Field5, target.PendingSyncMask)
+	if got || target.XStatusFlags != 0x200 || target.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("result/status/sync = %t/%#x/%#x, want false/0x200/max", got, target.XStatusFlags, target.PendingSyncMask)
 	}
 	if !reflect.DeepEqual(target.RecipientSyncFlags, [32]uint32{
 		0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000,

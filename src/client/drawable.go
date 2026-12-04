@@ -609,7 +609,7 @@ type Drawable struct {
 	Field_67                 uint32         // 67, 268
 	Field_68                 uint32         // 68, 272
 	AnimInd                  uint32         // 69, 276
-	Flags70Val               uint32         // 70, 280
+	XStatusFlags             uint32         // PE32 offset 280. Status flags received from opcode 0x65 at 0048FDFC.
 	MinimapReasons           uint8          // PE32 offset 0x11C.
 	Field_71_1               uint8          // 71, 285
 	Field_71_2               uint16         // 71, 286
@@ -778,8 +778,8 @@ func (s *Drawable) HasEnchant(v server.EnchantID) bool { // nox_client_drawable_
 	return (uint(s.Buffs) & (1 << v)) != 0
 }
 
-func (s *Drawable) Flags70() uint {
-	return uint(s.Flags70Val)
+func (s *Drawable) XStatus() uint {
+	return uint(s.XStatusFlags)
 }
 
 func (s *Drawable) Field27() uint32 {
@@ -860,7 +860,7 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	s.ObjClass = typ.ObjClass
 	s.ObjSubClass = typ.ObjSubClass
 	s.ObjFlags = typ.ObjFlags
-	s.Flags70Val = typ.Field_54
+	s.XStatusFlags = typ.DefaultXStatusFlags
 	s.Weight = typ.Weight
 	s.DrawFuncPtr = typ.DrawFunc
 	s.DrawData = typ.DrawData

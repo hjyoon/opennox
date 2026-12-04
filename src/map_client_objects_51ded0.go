@@ -47,7 +47,7 @@ func saveClientObjectsNative51DED0(h saveClientObjectsHooks51DED0) error {
 		obj.ScriptIDVal = int32(dr.NetCode32)
 		obj.NetCode = dr.NetCode32
 		obj.ObjFlags = dr.ObjFlags
-		obj.Field5 = dr.Flags70Val
+		obj.XStatusFlags = dr.XStatusFlags
 		h.saveObject(obj) // GAME.EXE intentionally ignores the nested return value.
 		obj.NetCode = savedNetCode
 		h.freeObject(obj)

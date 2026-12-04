@@ -140,7 +140,7 @@ func TestMonsterGeneratorDraw4BC750NativeCEntryCachedDataAndLiveOverlay(t *testi
 			f.dr.DrawData, f.dr.NetCode32 = unsafe.Pointer(other), 9
 			f.data.images[4], f.data.count[4], f.data.delay[4] = &changed[0], 3, 1
 		} else {
-			f.dr.Flags70Val, f.dr.ObjFlags = 0x800, object.Flags(0x12345600)
+			f.dr.XStatusFlags, f.dr.ObjFlags = 0x800, object.Flags(0x12345600)
 		}
 	}
 	monsterGeneratorDrawCall4BC750 = func(vp *noxrender.Viewport, dr *client.Drawable) int32 {
@@ -155,11 +155,11 @@ func TestMonsterGeneratorDraw4BC750NativeCEntryCachedDataAndLiveOverlay(t *testi
 	if want := []noxrender.ImageHandle{f.images[0][3], changed[1]}; !reflect.DeepEqual(draws, want) || ticks != 2 {
 		t.Fatalf("draws=%v want=%v frame reads=%d", draws, want, ticks)
 	}
-	if f.dr.Flags70Val != 0x800 || uint32(f.dr.ObjFlags) != 0x12345601 || f.dr.DrawData != unsafe.Pointer(other) ||
+	if f.dr.XStatusFlags != 0x800 || uint32(f.dr.ObjFlags) != 0x12345601 || f.dr.DrawData != unsafe.Pointer(other) ||
 		f.dr.NetCode32 != 9 || uint32(f.dr.ObjClass) != 0x123fffff || f.dr.UnionEffect().Field_108 != 0 {
 		t.Fatalf("unexpected drawable writes: %+v", f.dr)
 	}
-	f.dr.Flags70Val, f.dr.ObjFlags, f.dr.DrawData, f.dr.NetCode32 = 0, object.Flags(0xabcdef00), unsafe.Pointer(f.data), 1
+	f.dr.XStatusFlags, f.dr.ObjFlags, f.dr.DrawData, f.dr.NetCode32 = 0, object.Flags(0xabcdef00), unsafe.Pointer(f.data), 1
 	if !bytes.Equal(buf, before) {
 		t.Fatal("unrelated drawable fields were modified")
 	}
@@ -190,7 +190,7 @@ func TestMonsterGeneratorDraw4BC750NativeCEntryKindsTimersAndNilImage(t *testing
 			if tc.flags&0xc00 != 0 {
 				state = 3
 			}
-			f.dr.Flags70Val, f.dr.AnimFrameSlave, f.dr.UnionEffect().Field_108 = tc.flags, tc.slave, tc.timer
+			f.dr.XStatusFlags, f.dr.AnimFrameSlave, f.dr.UnionEffect().Field_108 = tc.flags, tc.slave, tc.timer
 			f.data.kind[state] = tc.kind
 			if tc.nilImage {
 				f.images[state][tc.frame] = nil
@@ -210,7 +210,7 @@ func TestMonsterGeneratorDraw4BC750NativeCEntryKindsTimersAndNilImage(t *testing
 				if img != f.images[state][tc.frame] {
 					t.Fatalf("image=%p want=%p", img, f.images[state][tc.frame])
 				}
-				f.dr.Flags70Val |= 0x400 // prevent a second image in this fixture
+				f.dr.XStatusFlags |= 0x400 // prevent a second image in this fixture
 			}
 			monsterGeneratorDrawCall4BC750 = func(vp *noxrender.Viewport, dr *client.Drawable) int32 {
 				return monsterGeneratorDraw4BC750(h)
@@ -228,8 +228,8 @@ func TestMonsterGeneratorDraw4BC750NativeCEntryKindsTimersAndNilImage(t *testing
 				t.Fatalf("terminal class=%x flags=%x", f.dr.ObjClass, f.dr.ObjFlags)
 			}
 			if tc.flags&0x800 != 0 || tc.timer == 1 {
-				if uint32(f.dr.ObjFlags)&1 == 0 || f.dr.Flags70Val&0x800 == 0 {
-					t.Fatalf("completion state=%x flags=%x", f.dr.Flags70Val, f.dr.ObjFlags)
+				if uint32(f.dr.ObjFlags)&1 == 0 || f.dr.XStatusFlags&0x800 == 0 {
+					t.Fatalf("completion state=%x flags=%x", f.dr.XStatusFlags, f.dr.ObjFlags)
 				}
 			}
 		})

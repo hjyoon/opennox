@@ -420,7 +420,7 @@ func monsterGeneratorUpdateNative54E930(
 	group := deps.questGroup()
 	monsterGeneratorLoadBalance54E930(state, deps)
 	if group < 0 || group >= len(update.SpawnRate) ||
-		generator.Field5&monsterGeneratorDisabled54E930 != 0 ||
+		generator.XStatusFlags&monsterGeneratorDisabled54E930 != 0 ||
 		!generator.Flags().Has(object.FlagEnabled) ||
 		generator.Flags().HasAny(monsterGeneratorBlockedFlags54E930) {
 		return

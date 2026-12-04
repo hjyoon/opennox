@@ -27,7 +27,7 @@ func TestObjectSyncDataMatchesGAMEEXEContract(t *testing.T) {
 		{name: "enabled flag differs", key: 0x4, setup: func(obj *Object, _ *ObjectType) { obj.ObjFlags &^= object.FlagEnabled }, want: true},
 		{name: "other flag differs", key: 0x4, setup: func(_ *Object, typ *ObjectType) { typ.flags |= object.FlagPending }},
 		{name: "extended status equal", key: 0x8},
-		{name: "extended status differs", key: 0x8, setup: func(obj *Object, _ *ObjectType) { obj.Field5 ^= 0x80000000 }, want: true},
+		{name: "extended status differs", key: 0x8, setup: func(obj *Object, _ *ObjectType) { obj.XStatusFlags ^= 0x80000000 }, want: true},
 		{name: "height positive zero", key: 0x40},
 		{name: "height negative zero", key: 0x40, setup: func(obj *Object, _ *ObjectType) { obj.ZVal = math.Float32frombits(0x80000000) }},
 		{name: "height positive", key: 0x40, setup: func(obj *Object, _ *ObjectType) { obj.ZVal = 1 }, want: true},
@@ -63,15 +63,15 @@ func TestObjectSyncDataMatchesGAMEEXEContract(t *testing.T) {
 			objHealth := &HealthData{Cur: 0x2468, Max: 0xACE0, Field16: 0x13579BDF}
 			typeHealth := &HealthData{Cur: objHealth.Cur, Max: 0xFFFF, Field16: 0x89ABCDEF}
 			typ := &ObjectType{
-				flags:  object.FlagEnabled,
-				Field9: 0x10203040,
-				health: typeHealth,
+				flags:               object.FlagEnabled,
+				DefaultXStatusFlags: 0x10203040,
+				health:              typeHealth,
 			}
 			obj := &Object{
 				TypeInd:               1,
 				ObjClass:              object.ClassMissile,
 				ObjFlags:              object.FlagEnabled,
-				Field5:                typ.Field9,
+				XStatusFlags:          typ.DefaultXStatusFlags,
 				Field32:               0x11223344,
 				Field34:               0x55667788,
 				EquipmentEnchantFlags: 0xA5A5A5A5,

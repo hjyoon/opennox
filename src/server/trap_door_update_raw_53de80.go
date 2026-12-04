@@ -18,7 +18,7 @@ func TrapDoorUpdateRaw53DE80(unit *Object, h TrapDoorUpdateRawRuntime53DE80) {
 	flags := unit.ObjFlags
 	data := (*TrapDoorCollideData)(unit.CollideData)
 	if flags.Has(object.FlagEnabled) {
-		status := uint8(unit.Field5)
+		status := uint8(unit.XStatusFlags)
 		switch {
 		case status&2 != 0:
 			h.UnsetXStatus(unit, 2)

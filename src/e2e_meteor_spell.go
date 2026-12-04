@@ -179,9 +179,9 @@ func (f *e2eMeteorFixture) observeCreation() {
 	f.wire, f.scriptID, f.aim = f.meteor.NetCode, f.meteor.ScriptIDVal, f.meteor.PosVec
 	data := f.meteor.UpdateDataMeteor()
 	if data == nil || data.Damage != f.damage || f.meteor.ObjOwner != f.caster || f.meteor.ZVal != 255 ||
-		f.meteor.VerticalSpeed != float32(-noxServer.Balance.Float("MeteorSpeed")) || f.meteor.Field5&0x20 == 0 {
+		f.meteor.VerticalSpeed != float32(-noxServer.Balance.Float("MeteorSpeed")) || f.meteor.XStatusFlags&0x20 == 0 {
 		e2eError(fmt.Errorf("Meteor creation mismatch: owner=%p/%p data=%v Z=%g speed=%g field5=%#x",
-			f.meteor.ObjOwner, f.caster, data, f.meteor.ZVal, f.meteor.VerticalSpeed, f.meteor.Field5))
+			f.meteor.ObjOwner, f.caster, data, f.meteor.ZVal, f.meteor.VerticalSpeed, f.meteor.XStatusFlags))
 		return
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(f.meteor)) <= math.MaxUint32 || uintptr(f.meteor.UpdateData) <= math.MaxUint32) {

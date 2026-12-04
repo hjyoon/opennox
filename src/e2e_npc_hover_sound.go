@@ -28,7 +28,7 @@ func (sc *e2eScenario) CheckNPCHoverSound(id, name string) {
 		return noxServer.Players.HostUnit() != nil && noxServer.Objs.GetObjectByID(id) != nil
 	}, func() {
 		npc, host = noxServer.Objs.GetObjectByID(id), noxServer.Players.HostUnit()
-		if !npc.Class().Has(object.ClassMonster) || npc.UpdateData == nil || npc.Field5&0x10 == 0 ||
+		if !npc.Class().Has(object.ClassMonster) || npc.UpdateData == nil || npc.XStatusFlags&0x10 == 0 ||
 			npc.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
 			host.UpdateDataPlayer().TradeSession != nil || host.UpdateDataPlayer().DialogWith != nil {
 			e2eError(fmt.Errorf("stock hover NPC %q is unavailable: %v", id, npc))

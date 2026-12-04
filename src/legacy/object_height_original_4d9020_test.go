@@ -128,16 +128,16 @@ func TestUnitHeightOriginalNative4D9020(t *testing.T) {
 					}
 					input := row.Input
 					unit.ObjClass = object.Class(input.Class)
-					unit.Field5 = input.Field5
+					unit.XStatusFlags = input.Field5
 					unit.NetCode = input.Code
 					unit.ZVal = math.Float32frombits(input.Height)
 					unit.VerticalSpeed = math.Float32frombits(input.Velocity)
 					unit.BounceScaleBits = input.Tail
 					expected := bytes.Clone(memory)
 					offset := unsafe.Offsetof(g.Unit)
-					offsets := map[string]uintptr{"unit_class": offset + unsafe.Offsetof(unit.ObjClass), "field5": offset + unsafe.Offsetof(unit.Field5), "net_code": offset + unsafe.Offsetof(unit.NetCode), "height_bits": offset + unsafe.Offsetof(unit.ZVal), "velocity_bits": offset + unsafe.Offsetof(unit.VerticalSpeed), "tail_bits": offset + unsafe.Offsetof(unit.BounceScaleBits)}
+					offsets := map[string]uintptr{"unit_class": offset + unsafe.Offsetof(unit.ObjClass), "field5": offset + unsafe.Offsetof(unit.XStatusFlags), "net_code": offset + unsafe.Offsetof(unit.NetCode), "height_bits": offset + unsafe.Offsetof(unit.ZVal), "velocity_bits": offset + unsafe.Offsetof(unit.VerticalSpeed), "tail_bits": offset + unsafe.Offsetof(unit.BounceScaleBits)}
 					state := func() map[string]uint32 {
-						return map[string]uint32{"unit_class": uint32(unit.ObjClass), "field5": uint32(unit.Field5), "net_code": unit.NetCode, "height_bits": math.Float32bits(unit.ZVal), "velocity_bits": math.Float32bits(unit.VerticalSpeed), "tail_bits": unit.BounceScaleBits}
+						return map[string]uint32{"unit_class": uint32(unit.ObjClass), "field5": uint32(unit.XStatusFlags), "net_code": unit.NetCode, "height_bits": math.Float32bits(unit.ZVal), "velocity_bits": math.Float32bits(unit.VerticalSpeed), "tail_bits": unit.BounceScaleBits}
 					}
 					mutate := func(patch map[string]uint32) {
 						for name, value := range patch {
@@ -145,7 +145,7 @@ func TestUnitHeightOriginalNative4D9020(t *testing.T) {
 							case "unit_class":
 								unit.ObjClass = object.Class(value)
 							case "field5":
-								unit.Field5 = value
+								unit.XStatusFlags = value
 							case "net_code":
 								unit.NetCode = value
 							case "height_bits":

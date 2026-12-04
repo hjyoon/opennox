@@ -19,7 +19,7 @@ func TestSaveClientObjectsNative51DED0OrderAndFields(t *testing.T) {
 		PosVec:       image.Pt(-7, 19),
 		NetCode32:    0x81234567,
 		ObjFlags:     object.Flags(0x10203040),
-		Flags70Val:   0x50607080,
+		XStatusFlags: 0x50607080,
 		NextDrawable: second,
 	}
 	var events []string
@@ -54,8 +54,8 @@ func TestSaveClientObjectsNative51DED0OrderAndFields(t *testing.T) {
 				obj.ScriptIDVal != int32(first.NetCode32) {
 				t.Errorf("identity fields = %#x/%#x/%#x", obj.NetCode, obj.Extent, obj.ScriptIDVal)
 			}
-			if obj.ObjFlags != first.ObjFlags || obj.Field5 != first.Flags70Val {
-				t.Errorf("flags = %#x/%#x, want %#x/%#x", obj.ObjFlags, obj.Field5, first.ObjFlags, first.Flags70Val)
+			if obj.ObjFlags != first.ObjFlags || obj.XStatusFlags != first.XStatusFlags {
+				t.Errorf("flags = %#x/%#x, want %#x/%#x", obj.ObjFlags, obj.XStatusFlags, first.ObjFlags, first.XStatusFlags)
 			}
 			return 0
 		},

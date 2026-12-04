@@ -61,7 +61,7 @@ func (s *Server) netReportXStatusNative4D8230(ind ntype.PlayerInd, obj *server.O
 	var packet [7]byte
 	packet[0] = byte(netmsg.MSG_REPORT_X_STATUS)
 	binary.LittleEndian.PutUint16(packet[1:], uint16(s.GetUnitNetCode(obj)))
-	binary.LittleEndian.PutUint32(packet[3:], obj.Field5)
+	binary.LittleEndian.PutUint32(packet[3:], obj.XStatusFlags)
 	s.NetSendPacketXxx0(int(ind), packet[:], nil, 1)
 }
 

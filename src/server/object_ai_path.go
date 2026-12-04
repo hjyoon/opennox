@@ -387,7 +387,7 @@ func (s *serverAIPaths) traversalObjectAtNode_50AEA0(node *AIVisitNode, outPos *
 	var pos types.Pointf
 	pos.X = float32(float64(x) * 23.0)
 	pos.Y = float32(float64(y) * 23.0)
-	obj := s.s.Map.Sub517B70byClass(pos, filter)
+	obj := s.s.Map.LastObjectOfClassInMapCell(pos, filter)
 	if obj == nil || !obj.Flags().Has(object.FlagEnabled) {
 		return false
 	}
@@ -658,7 +658,7 @@ func (s *serverAIPaths) TraversalTargetCell_50AC20(node *AIVisitNode, out *[2]ui
 	pos.X = float32(float64(x) * 23.0)
 	pos.Y = float32(float64(y) * 23.0)
 	if p.Flags&AIIndexHole != 0 {
-		obj := s.s.Map.Sub517B70byClass(pos, object.ClassHole)
+		obj := s.s.Map.LastObjectOfClassInMapCell(pos, object.ClassHole)
 		if obj == nil {
 			return 0
 		}
@@ -673,7 +673,7 @@ func (s *serverAIPaths) TraversalTargetCell_50AC20(node *AIVisitNode, out *[2]ui
 		}
 		return 0
 	} else if p.Flags&AIIndexTransporter != 0 {
-		obj := s.s.Map.Sub517B70byClass(pos, object.ClassTransporter)
+		obj := s.s.Map.LastObjectOfClassInMapCell(pos, object.ClassTransporter)
 		if obj == nil {
 			return 0
 		}
@@ -685,7 +685,7 @@ func (s *serverAIPaths) TraversalTargetCell_50AC20(node *AIVisitNode, out *[2]ui
 		}
 		return 0
 	} else if p.Flags&AIIndexElevator != 0 {
-		obj := s.s.Map.Sub517B70byClass(pos, object.ClassElevator)
+		obj := s.s.Map.LastObjectOfClassInMapCell(pos, object.ClassElevator)
 		if obj == nil {
 			return 0
 		}
@@ -697,7 +697,7 @@ func (s *serverAIPaths) TraversalTargetCell_50AC20(node *AIVisitNode, out *[2]ui
 		}
 		return 0
 	} else if p.Flags&AIIndexElevatorShaft != 0 {
-		obj := s.s.Map.Sub517B70byClass(pos, object.ClassElevatorShaft)
+		obj := s.s.Map.LastObjectOfClassInMapCell(pos, object.ClassElevatorShaft)
 		if obj == nil {
 			return 0
 		}

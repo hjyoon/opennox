@@ -55,14 +55,13 @@ func nox_getHostPlayerUnit() *nox_object_t {
 }
 
 //export nox_xxx_servStartCountdown_40A2A0
-func nox_xxx_servStartCountdown_40A2A0(a1_cgo int32, a2 *C.nox_cgo_const_char) {
-	a1 := int(a1_cgo)
-	GetServer().ServStartCountdown(a1, strman.ID(GoString(a2)))
+func nox_xxx_servStartCountdown_40A2A0(seconds int32, noticeKey *C.nox_cgo_const_char) {
+	GetServer().ServStartCountdown(int(seconds), strman.ID(GoString(noticeKey)))
 }
 
 //export sub_40A040_settings
-func sub_40A040_settings(a1 C.short, a2 C.uchar) {
-	GetServer().SetGameModeTimeLimit_40A040(int(a1), int(a2))
+func sub_40A040_settings(modeFlags C.short, minutes C.uchar) {
+	GetServer().SetGameModeTimeLimit_40A040(int(modeFlags), int(minutes))
 }
 
 //export nox_server_SetLastObjectScriptID
@@ -91,14 +90,13 @@ func sub_40A300() int32 {
 }
 
 //export nox_xxx_mapLoad_4D2450
-func nox_xxx_mapLoad_4D2450(a1 *C.char) {
-	GetServer().SwitchMap(GoString(a1))
+func nox_xxx_mapLoad_4D2450(mapPath *C.char) {
+	GetServer().SwitchMap(GoString(mapPath))
 }
 
 //export nox_mapToGameFlags_4CFF50
-func nox_mapToGameFlags_4CFF50(v_cgo int32) int32 {
-	v := int(v_cgo)
-	return int32(int(Nox_mapToGameFlags(v)))
+func nox_mapToGameFlags_4CFF50(mapTypeFlags int32) int32 {
+	return int32(int(Nox_mapToGameFlags(int(mapTypeFlags))))
 }
 
 //export sub_40A1A0
@@ -111,36 +109,36 @@ func gameFPS() uint32 { return gameFPSHook() }
 
 //export gameFrame
 func gameFrame() uint32 { return gameFrameHook() }
-func Nox_xxx_netReportUnitHeight_4D9020(a1 ntype.PlayerInd, a2 *server.Object) {
-	C.nox_xxx_netReportUnitHeight_4D9020(C.int(a1), asObjectC(a2))
+func Nox_xxx_netReportUnitHeight_4D9020(recipient ntype.PlayerInd, subject *server.Object) {
+	C.nox_xxx_netReportUnitHeight_4D9020(C.int(recipient), asObjectC(subject))
 }
 
-func Nox_xxx_netSendObjects2Plr_519410(a1 *server.Object, a2 *server.Object) byte {
-	return byte(C.nox_xxx_netSendObjects2Plr_519410(asObjectC(a1), asObjectC(a2)))
+func Nox_xxx_netSendObjects2Plr_519410(recipient, subject *server.Object) byte {
+	return byte(C.nox_xxx_netSendObjects2Plr_519410(asObjectC(recipient), asObjectC(subject)))
 }
-func Nox_xxx_playerMapTracksObj_4173D0(a1 int, a2 *server.Object) int {
-	return int(C.nox_xxx_playerMapTracksObj_4173D0(C.int(a1), asObjectC(a2)))
+func Nox_xxx_playerMapTracksObj_4173D0(playerIndex int, subject *server.Object) int {
+	return int(C.nox_xxx_playerMapTracksObj_4173D0(C.int(playerIndex), asObjectC(subject)))
 }
-func Sub_519710(a1 unsafe.Pointer) int {
-	return int(C.sub_519710(a1))
+func TrackedObjectRefreshDue_519710(updateData unsafe.Pointer) int {
+	return int(C.sub_519710(updateData))
 }
 
-func Sub_50D890() {
+func TickMonsterSpawnRegistry_50D890() {
 	C.sub_50D890()
 }
-func Sub_4DF120(a1 unsafe.Pointer) {
-	C.sub_4DF120((*C.nox_map_wall_504290)(a1))
+func BroadcastSecretWallClosed_4DF120(wall unsafe.Pointer) {
+	C.sub_4DF120((*C.nox_map_wall_504290)(wall))
 }
-func Sub_4DF180(a1 unsafe.Pointer) {
-	C.sub_4DF180((*C.nox_map_wall_504290)(a1))
+func BroadcastSecretWallOpened_4DF180(wall unsafe.Pointer) {
+	C.sub_4DF180((*C.nox_map_wall_504290)(wall))
 }
-func Nox_xxx_netUpdateObjectSpecial_527E50(a1 *server.Object, a2 *server.Object) {
-	C.nox_xxx_netUpdateObjectSpecial_527E50(asObjectC(a1), asObjectC(a2))
+func Nox_xxx_netUpdateObjectSpecial_527E50(recipient, subject *server.Object) {
+	C.nox_xxx_netUpdateObjectSpecial_527E50(asObjectC(recipient), asObjectC(subject))
 }
 func Nox_xxx_allocMonsterRelatedArrays_50D780() int {
 	return int(C.nox_xxx_allocMonsterRelatedArrays_50D780())
 }
-func Sub_50D820() {
+func FreeMonsterSpawnRegistry_50D820() {
 	C.sub_50D820()
 }
 
@@ -154,7 +152,7 @@ func Nox_xxx_mapInfoSetKotr_4180D0() int {
 	return int(C.nox_xxx_mapInfoSetKotr_4180D0())
 }
 
-func Sub_50D7E0() {
+func ResetMonsterSpawnRegistry_50D7E0() {
 	C.sub_50D7E0()
 }
 

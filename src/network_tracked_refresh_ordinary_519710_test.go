@@ -69,7 +69,7 @@ func TestTrackedRefreshOrdinaryBindings519710(t *testing.T) {
 				name string
 				call func() int
 			}{
-				{"C", func() int { return legacy.Sub_519710(unsafe.Pointer(update)) }},
+				{"C", func() int { return legacy.TrackedObjectRefreshDue_519710(unsafe.Pointer(update)) }},
 				{"Go", func() int { return int(legacy.TrackedObjectRefresh519710(update)) }},
 				{"ordinary", func() int {
 					if s.netTrackedObjectRefreshDueNative519710(update) {

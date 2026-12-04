@@ -247,8 +247,9 @@ func (s *serverMap) UnregisterWaypointFromMap_517A70(wp *Waypoint) {
 	wp.Flags &= 0xFFFFFFFD
 }
 
-func (s *serverMap) Sub517B70(pos types.Pointf, fnc func(it *Object)) {
-	if fnc == nil {
+// EachObjectInMapCell_517B70 walks the parts list of the clamped cell that contains pos.
+func (s *serverMap) EachObjectInMapCell_517B70(pos types.Pointf, visit func(*Object)) {
+	if visit == nil {
 		return
 	}
 	x := RoundCoord(pos.X)
@@ -263,16 +264,16 @@ func (s *serverMap) Sub517B70(pos types.Pointf, fnc func(it *Object)) {
 	} else if y >= s.indexSize {
 		y = s.indexSize - 1
 	}
-	for it := s.bucketByPos[x][y].PartsList; it != nil; it = it.Next {
-		fnc(it.Object)
+	for part := s.bucketByPos[x][y].PartsList; part != nil; part = part.Next {
+		visit(part.Object)
 	}
 }
 
-func (s *serverMap) Sub517B70byClass(pos types.Pointf, filter object.Class) *Object {
+func (s *serverMap) LastObjectOfClassInMapCell(pos types.Pointf, filter object.Class) *Object {
 	var found *Object
-	s.Sub517B70(pos, func(it *Object) {
-		if it.Class().HasAny(filter) {
-			found = it
+	s.EachObjectInMapCell_517B70(pos, func(candidate *Object) {
+		if candidate.Class().HasAny(filter) {
+			found = candidate
 		}
 	})
 	return found
@@ -479,141 +480,143 @@ func (s *serverMap) VisitWaypointsInSearchRect_518550(rect image.Rectangle, link
 	}
 }
 
-func (s *Server) MapTraceVision(obj1, obj2 *Object) bool {
-	pos := obj1.Pos()
-	pos2 := obj2.Pos()
-	if int8(obj2.Class()) < 0 && obj2.SubClass().Has(0x4) { // TODO: door?
-		ud := obj2.UpdateData
-		val := *(*uint32)(unsafe.Add(ud, 12))
-		sz := DoorSize(byte(val))
-		pos2.X = float32(float64(sz.X/2) + float64(pos2.X))
-		pos2.Y = float32(float64(sz.Y/2) + float64(pos2.Y))
+func (s *Server) MapTraceVision(observer, target *Object) bool {
+	start := observer.Pos()
+	end := target.Pos()
+	if target.Class().Has(object.ClassDoor) && target.SubClass().Has(0x4) {
+		doorUpdate := target.UpdateData
+		doorOrientation := *(*uint32)(unsafe.Add(doorUpdate, 12))
+		doorSize := DoorSize(byte(doorOrientation))
+		end.X = float32(float64(doorSize.X/2) + float64(end.X))
+		end.Y = float32(float64(doorSize.Y/2) + float64(end.Y))
 	}
-	rect := types.RectFromPointsf(pos, pos2)
-	searching := true
+	rect := types.RectFromPointsf(start, end)
+	clear := true
 	// 00537110 sorts only the object search bounds. The ray and each
 	// door/box edge retain their directed endpoint pairs.
-	line := types.Rectf{Min: pos, Max: pos2}
-	s.Map.EachObjInRect(rect, func(it *Object) bool {
-		if it == obj1 || it == obj2 {
+	line := types.Rectf{Min: start, Max: end}
+	s.Map.EachObjInRect(rect, func(candidate *Object) bool {
+		if candidate == observer || candidate == target {
 			return true
 		}
-		if !it.Flags().Has(object.FlagShadow) {
+		if !candidate.Flags().Has(object.FlagShadow) {
 			return true
 		}
-		if int8(it.Class()) < 0 { // TODO: door?
-			ud := it.UpdateData
-			if !it.SubClass().Has(4) {
-				val := *(*uint32)(unsafe.Add(ud, 12))
-				sz := DoorSize(byte(val))
-				p := it.Pos()
-				p2 := p.Sub(types.Ptf(float32(sz.X)*0.125, float32(sz.Y)*0.125))
-				p3 := p2.Add(types.Ptf(float32(sz.X)*1.125, float32(sz.Y)*1.125))
-				if LineTraceXxx(line, types.Rectf{Min: p2, Max: p3}) {
-					searching = false
+		if candidate.Class().Has(object.ClassDoor) {
+			doorUpdate := candidate.UpdateData
+			if !candidate.SubClass().Has(4) {
+				doorOrientation := *(*uint32)(unsafe.Add(doorUpdate, 12))
+				doorSize := DoorSize(byte(doorOrientation))
+				p := candidate.Pos()
+				p2 := p.Sub(types.Ptf(float32(doorSize.X)*0.125, float32(doorSize.Y)*0.125))
+				p3 := p2.Add(types.Ptf(float32(doorSize.X)*1.125, float32(doorSize.Y)*1.125))
+				if TraceIntersectsEdge_427980(line, types.Rectf{Min: p2, Max: p3}) {
+					clear = false
 					return false
 				}
 			}
 			return true
 		}
-		switch it.Shape.Kind {
+		switch candidate.Shape.Kind {
 		case ShapeKindCircle:
-			if a3, ok := PointOnTheLine(pos, pos2, it.Pos()); ok {
-				dp := a3.Sub(it.Pos())
-				dx, dy := float64(dp.X), float64(dp.Y)
-				if dy*dy+dx*dx <= float64(it.Shape.Circle.R2) {
-					searching = false
+			if nearestPoint, ok := PointOnTheLine(start, end, candidate.Pos()); ok {
+				offset := nearestPoint.Sub(candidate.Pos())
+				dx, dy := float64(offset.X), float64(offset.Y)
+				if dy*dy+dx*dx <= float64(candidate.Shape.Circle.R2) {
+					clear = false
 					return false
 				}
 			}
 		case ShapeKindBox:
-			p := it.Pos()
-			if LineTraceXxx(line, types.Rectf{
-				Min: p.Add(types.Ptf(it.Shape.Box.LeftTop, it.Shape.Box.LeftBottom)),
-				Max: p.Add(types.Ptf(it.Shape.Box.LeftBottom2, it.Shape.Box.LeftTop2)),
+			p := candidate.Pos()
+			if TraceIntersectsEdge_427980(line, types.Rectf{
+				Min: p.Add(types.Ptf(candidate.Shape.Box.LeftTop, candidate.Shape.Box.LeftBottom)),
+				Max: p.Add(types.Ptf(candidate.Shape.Box.LeftBottom2, candidate.Shape.Box.LeftTop2)),
 			}) {
-				searching = false
+				clear = false
 				return false
 			}
-			if LineTraceXxx(line, types.Rectf{
-				Min: p.Add(types.Ptf(it.Shape.Box.LeftTop, it.Shape.Box.LeftBottom)),
-				Max: p.Add(types.Ptf(it.Shape.Box.RightTop, it.Shape.Box.RightBottom)),
+			if TraceIntersectsEdge_427980(line, types.Rectf{
+				Min: p.Add(types.Ptf(candidate.Shape.Box.LeftTop, candidate.Shape.Box.LeftBottom)),
+				Max: p.Add(types.Ptf(candidate.Shape.Box.RightTop, candidate.Shape.Box.RightBottom)),
 			}) {
-				searching = false
+				clear = false
 				return false
 			}
-			if LineTraceXxx(line, types.Rectf{
-				Min: p.Add(types.Ptf(it.Shape.Box.RightBottom2, it.Shape.Box.RightTop2)),
-				Max: p.Add(types.Ptf(it.Shape.Box.RightTop, it.Shape.Box.RightBottom)),
+			if TraceIntersectsEdge_427980(line, types.Rectf{
+				Min: p.Add(types.Ptf(candidate.Shape.Box.RightBottom2, candidate.Shape.Box.RightTop2)),
+				Max: p.Add(types.Ptf(candidate.Shape.Box.RightTop, candidate.Shape.Box.RightBottom)),
 			}) {
-				searching = false
+				clear = false
 				return false
 			}
-			if LineTraceXxx(line, types.Rectf{
-				Min: p.Add(types.Ptf(it.Shape.Box.RightBottom2, it.Shape.Box.RightTop2)),
-				Max: p.Add(types.Ptf(it.Shape.Box.LeftBottom2, it.Shape.Box.LeftTop2)),
+			if TraceIntersectsEdge_427980(line, types.Rectf{
+				Min: p.Add(types.Ptf(candidate.Shape.Box.RightBottom2, candidate.Shape.Box.RightTop2)),
+				Max: p.Add(types.Ptf(candidate.Shape.Box.LeftBottom2, candidate.Shape.Box.LeftTop2)),
 			}) {
-				searching = false
+				clear = false
 				return false
 			}
 		}
 		return true
 	})
-	if !searching {
+	if !clear {
 		return false
 	}
-	return s.MapTraceRayAt(pos, pos2, nil, nil, 9)
+	return s.MapTraceRayAt(start, end, nil, nil, 9)
 }
 
-func LineTraceXxx(r1, r2 types.Rectf) bool {
-	// GAME.EXE 00427980 sorts separate search bounds, not the directed
-	// segment endpoints. Sorting an endpoint pair changes a falling diagonal.
-	r1c, r2c := r1.Canon(), r2.Canon()
-	if r1c.Max.X < r2c.Min.X || r1c.Min.X > r2c.Max.X || r1c.Max.Y < r2c.Min.Y || r1c.Min.Y > r2c.Max.Y {
+// TraceIntersectsEdge_427980 uses the directed endpoints and separate search bounds of GAME.EXE.
+func TraceIntersectsEdge_427980(segment, edge types.Rectf) bool {
+	segmentBounds, edgeBounds := segment.Canon(), edge.Canon()
+	if segmentBounds.Max.X < edgeBounds.Min.X || segmentBounds.Min.X > edgeBounds.Max.X ||
+		segmentBounds.Max.Y < edgeBounds.Min.Y || segmentBounds.Min.Y > edgeBounds.Max.Y {
 		return false
 	}
-	if r1.Min.Y == r1.Max.Y && r2.Min.Y == r2.Max.Y {
+	if segment.Min.Y == segment.Max.Y && edge.Min.Y == edge.Max.Y {
 		return true
 	}
-	a1w := r1.Max.X - r1.Min.X
-	a1h := r1.Max.Y - r1.Min.Y
-	a2w := r2.Max.X - r2.Min.X
-	a2h := r2.Max.Y - r2.Min.Y
-	dx := r2.Min.X - r1.Min.X
-	dy := r2.Min.Y - r1.Min.Y
+	segmentDX := segment.Max.X - segment.Min.X
+	segmentDY := segment.Max.Y - segment.Min.Y
+	edgeDX := edge.Max.X - edge.Min.X
+	edgeDY := edge.Max.Y - edge.Min.Y
+	startDeltaX := edge.Min.X - segment.Min.X
+	startDeltaY := edge.Min.Y - segment.Min.Y
 	// Original deltas and final differences are binary32 spills. The x87
 	// products are not individually rounded before their subtraction.
-	dd1 := float32(float64(dy)*float64(a1w) - float64(dx)*float64(a1h))
-	dd2 := float32(float64(a2w)*float64(a1h) - float64(a2h)*float64(a1w))
-	dd3 := float32(float64(dy)*float64(a2w) - float64(dx)*float64(a2h))
-	if dd1 == 0.0 || dd2 == 0.0 || dd1 < 0.0 && dd2 > 0.0 {
+	edgeOffsetNumerator := float32(float64(startDeltaY)*float64(segmentDX) - float64(startDeltaX)*float64(segmentDY))
+	determinant := float32(float64(edgeDX)*float64(segmentDY) - float64(edgeDY)*float64(segmentDX))
+	segmentOffsetNumerator := float32(float64(startDeltaY)*float64(edgeDX) - float64(startDeltaX)*float64(edgeDY))
+	if edgeOffsetNumerator == 0.0 || determinant == 0.0 || edgeOffsetNumerator < 0.0 && determinant > 0.0 {
 		return false
 	}
-	if float64(dd1) > 0.0 && float64(dd2) < 0.0 || fabs(dd2) < fabs(dd1) ||
-		dd3 < 0.0 && float64(dd2) > 0.0 || dd3 > 0.0 && float64(dd2) < 0.0 || fabs(dd2) < fabs(dd3) {
+	if float64(edgeOffsetNumerator) > 0.0 && float64(determinant) < 0.0 || fabs(determinant) < fabs(edgeOffsetNumerator) ||
+		segmentOffsetNumerator < 0.0 && float64(determinant) > 0.0 ||
+		segmentOffsetNumerator > 0.0 && float64(determinant) < 0.0 || fabs(determinant) < fabs(segmentOffsetNumerator) {
 		return false
 	}
 	return true
 }
 
-func IntersectLines(v1, v2 types.Rectf) (out types.Pointf, _ bool) {
-	v1c := v1.Canon()
-	v2c := v2.Canon()
-	if v1c.Max.X < v2c.Min.X || v1c.Min.X > v2c.Max.X || v1c.Max.Y < v2c.Min.Y || v1c.Min.Y > v2c.Max.Y {
-		return out, false
+func IntersectLines(first, second types.Rectf) (intersection types.Pointf, _ bool) {
+	firstBounds := first.Canon()
+	secondBounds := second.Canon()
+	if firstBounds.Max.X < secondBounds.Min.X || firstBounds.Min.X > secondBounds.Max.X ||
+		firstBounds.Max.Y < secondBounds.Min.Y || firstBounds.Min.Y > secondBounds.Max.Y {
+		return intersection, false
 	}
-	dx1 := v1.Max.X - v1.Min.X
-	dy1 := v1.Max.Y - v1.Min.Y
-	dx2 := v2.Max.X - v2.Min.X
-	dy2 := v2.Max.Y - v2.Min.Y
-	dx := v2.Min.X - v1.Min.X
-	dy := v2.Min.Y - v1.Min.Y
-	dd := dx2*dy1 - dy2*dx1
-	dd2 := dy*dx1 - dx*dy1
-	if dd == 0.0 {
-		return out, false
+	firstDX := first.Max.X - first.Min.X
+	firstDY := first.Max.Y - first.Min.Y
+	secondDX := second.Max.X - second.Min.X
+	secondDY := second.Max.Y - second.Min.Y
+	startDeltaX := second.Min.X - first.Min.X
+	startDeltaY := second.Min.Y - first.Min.Y
+	determinant := secondDX*firstDY - secondDY*firstDX
+	secondOffsetNumerator := startDeltaY*firstDX - startDeltaX*firstDY
+	if determinant == 0.0 {
+		return intersection, false
 	}
-	out.X = dd2*dx2/dd + v2.Min.X
-	out.Y = dd2*dy2/dd + v2.Min.Y
-	return out, true
+	intersection.X = secondOffsetNumerator*secondDX/determinant + second.Min.X
+	intersection.Y = secondOffsetNumerator*secondDY/determinant + second.Min.Y
+	return intersection, true
 }

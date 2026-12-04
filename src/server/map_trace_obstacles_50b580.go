@@ -94,6 +94,6 @@ func (s *Server) MapTraceObstacles(from *Object, p1, p2 types.Pointf) bool {
 		},
 		isEnemy:     s.IsEnemyTo,
 		pointOnLine: PointOnTheLine,
-		lineTrace:   LineTraceXxx,
+		lineTrace:   TraceIntersectsEdge_427980,
 	})
 }

@@ -107,9 +107,8 @@ func nox_xxx_gameIsNotMultiplayer_4DB250() int32 {
 }
 
 //export nox_xxx_gameSetSwitchSolo_4DB220
-func nox_xxx_gameSetSwitchSolo_4DB220(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	SetRestoreSoloMapPending_4DB220(a1)
+func nox_xxx_gameSetSwitchSolo_4DB220(pending int32) {
+	SetRestoreSoloMapPending_4DB220(int(pending))
 }
 
 //export nox_xxx_gameIsSwitchToSolo_4DB240
@@ -118,27 +117,27 @@ func nox_xxx_gameIsSwitchToSolo_4DB240() int32 {
 }
 
 //export nox_xxx_mapTraceRay_535250
-func nox_xxx_mapTraceRay_535250(a1 *C.float4, a2 *C.float2, a3 *C.int2, a4 C.char) int32 {
-	p1 := (*types.Pointf)(unsafe.Pointer(&a1.field_0))
-	p2 := (*types.Pointf)(unsafe.Pointer(&a1.field_8))
-	outPos := (*types.Pointf)(unsafe.Pointer(a2))
+func nox_xxx_mapTraceRay_535250(segment *C.float4, outHitPos *C.float2, outHitGrid *C.int2, traceFlags C.char) int32 {
+	start := (*types.Pointf)(unsafe.Pointer(&segment.field_0))
+	end := (*types.Pointf)(unsafe.Pointer(&segment.field_8))
+	outPos := (*types.Pointf)(unsafe.Pointer(outHitPos))
 	// A hit cell is always in bounds. A clear ray or invalid start leaves it unset.
 	hitCell := image.Pt(-1, -1)
-	clear := GetServer().S().MapTraceRayAt(*p1, *p2, outPos, &hitCell, server.MapTraceFlags(a4))
-	if a3 != nil && hitCell.X >= 0 {
-		a3.field_0, a3.field_4 = C.int(hitCell.X), C.int(hitCell.Y)
+	clear := GetServer().S().MapTraceRayAt(*start, *end, outPos, &hitCell, server.MapTraceFlags(traceFlags))
+	if outHitGrid != nil && hitCell.X >= 0 {
+		outHitGrid.field_0, outHitGrid.field_4 = C.int(hitCell.X), C.int(hitCell.Y)
 	}
 	return int32(bool2int(clear))
 }
 
 //export nox_xxx_mapTraceObstacles_50B580
-func nox_xxx_mapTraceObstacles_50B580(from *nox_object_t, a2 *C.float4) int32 {
-	if GetServer().S().MapTraceObstacles(asObjectS(from), types.Pointf{
-		X: float32(a2.field_0),
-		Y: float32(a2.field_4),
+func nox_xxx_mapTraceObstacles_50B580(source *nox_object_t, segment *C.float4) int32 {
+	if GetServer().S().MapTraceObstacles(asObjectS(source), types.Pointf{
+		X: float32(segment.field_0),
+		Y: float32(segment.field_4),
 	}, types.Pointf{
-		X: float32(a2.field_8),
-		Y: float32(a2.field_C),
+		X: float32(segment.field_8),
+		Y: float32(segment.field_C),
 	}) {
 		return int32(1)
 	}
@@ -146,12 +145,12 @@ func nox_xxx_mapTraceObstacles_50B580(from *nox_object_t, a2 *C.float4) int32 {
 }
 
 //export sub_517B70
-func sub_517B70(pos *C.float2, fnc unsafe.Pointer, data unsafe.Pointer) {
-	if fnc == nil {
+func sub_517B70(pos *C.float2, callback unsafe.Pointer, context unsafe.Pointer) {
+	if callback == nil {
 		return
 	}
-	GetServer().S().Map.Sub517B70(*(*types.Pointf)(unsafe.Pointer(pos)), func(it *server.Object) {
-		ccall.CallVoidPtr2(fnc, it.CObj(), data)
+	GetServer().S().Map.EachObjectInMapCell_517B70(*(*types.Pointf)(unsafe.Pointer(pos)), func(candidate *server.Object) {
+		ccall.CallVoidPtr2(callback, candidate.CObj(), context)
 	})
 }
 
@@ -161,17 +160,17 @@ func sub_517590(x float32, y float32) int32 {
 }
 
 //export sub_518740
-func sub_518740(a1 *C.float2, a2 uint8) *nox_waypoint_t {
-	return (*nox_waypoint_t)(GetServer().S().FindNearestVisibleWaypoint_518460(*(*types.Pointf)(unsafe.Pointer(a1)), a2, true).C())
+func sub_518740(pos *C.float2, linkMask uint8) *nox_waypoint_t {
+	return (*nox_waypoint_t)(GetServer().S().FindNearestVisibleWaypoint_518460(*(*types.Pointf)(unsafe.Pointer(pos)), linkMask, true).C())
 }
 
 //export nox_xxx_getMissilesInCircle_518170
-func nox_xxx_getMissilesInCircle_518170(pos *C.float2, r float32, fnc unsafe.Pointer, a4 *nox_object_t) {
-	if fnc == nil {
+func nox_xxx_getMissilesInCircle_518170(center *C.float2, radius float32, callback unsafe.Pointer, contextObject *nox_object_t) {
+	if callback == nil {
 		return
 	}
-	GetServer().S().Map.EachMissileInCirclePtr518170((*types.Pointf)(unsafe.Pointer(pos)), r, func(it *server.Object) bool {
-		ccall.CallVoidPtr2(fnc, it.CObj(), unsafe.Pointer(a4))
+	GetServer().S().Map.EachMissileInCirclePtr518170((*types.Pointf)(unsafe.Pointer(center)), radius, func(missile *server.Object) bool {
+		ccall.CallVoidPtr2(callback, missile.CObj(), unsafe.Pointer(contextObject))
 		return true
 	})
 }
@@ -204,9 +203,8 @@ func nox_xxx_unitsGetInCircle_517F90(pos *C.float2, r C.float, fnc unsafe.Pointe
 }
 
 //export nox_xxx_gameSetWallsDamage_4E25A0
-func nox_xxx_gameSetWallsDamage_4E25A0(v_cgo int32) {
-	v := int(v_cgo)
-	Nox_xxx_gameSetWallsDamage_4E25A0(v)
+func nox_xxx_gameSetWallsDamage_4E25A0(damageWalls int32) {
+	Nox_xxx_gameSetWallsDamage_4E25A0(int(damageWalls))
 }
 
 //export nox_xxx_mapDamageUnitsAroundBits_4E25B0
@@ -268,37 +266,35 @@ func nox_xxx_playerSendMOTD_4DD140(playerIndex32 int32) {
 }
 
 //export nox_xxx_unitCanInteractWith_5370E0
-func nox_xxx_unitCanInteractWith_5370E0(a1, a2 *nox_object_t, a3_cgo int32) int32 {
-	a3 := int(a3_cgo)
-	return int32(bool2int(GetServer().S().CanInteract(asObjectS(a1), asObjectS(a2), a3)))
+func nox_xxx_unitCanInteractWith_5370E0(observer, target *nox_object_t, visibilityFlags int32) int32 {
+	return int32(bool2int(GetServer().S().CanInteract(asObjectS(observer), asObjectS(target), int(visibilityFlags))))
 }
 
 //export nox_xxx_unitCanSee_536FB0
-func nox_xxx_unitCanSee_536FB0(a1, a2 *nox_object_t, a3_cgo int32) int32 {
-	a3 := int(a3_cgo)
-	return int32(bool2int(GetServer().S().CanSee(asObjectS(a1), asObjectS(a2), a3)))
+func nox_xxx_unitCanSee_536FB0(observer, target *nox_object_t, visibilityFlags int32) int32 {
+	return int32(bool2int(GetServer().S().CanSee(asObjectS(observer), asObjectS(target), int(visibilityFlags))))
 }
 
 //export nox_xxx_mapCheck_537110
-func nox_xxx_mapCheck_537110(a1, a2 *nox_object_t) int32 {
-	return int32(bool2int(GetServer().S().MapTraceVision(asObjectS(a1), asObjectS(a2))))
+func nox_xxx_mapCheck_537110(observer, target *nox_object_t) int32 {
+	return int32(bool2int(GetServer().S().MapTraceVision(asObjectS(observer), asObjectS(target))))
 }
 
 //export sub_497180
-func sub_497180(r1, r2 *C.float4, outp *C.float2) int32 {
-	out := (*types.Pointf)(unsafe.Pointer(outp))
-	p, ok := server.IntersectLines(*(*types.Rectf)(unsafe.Pointer(r1)), *(*types.Rectf)(unsafe.Pointer(r2)))
-	*out = p
+func sub_497180(firstSegment, secondSegment *C.float4, outIntersection *C.float2) int32 {
+	out := (*types.Pointf)(unsafe.Pointer(outIntersection))
+	intersection, ok := server.IntersectLines(*(*types.Rectf)(unsafe.Pointer(firstSegment)), *(*types.Rectf)(unsafe.Pointer(secondSegment)))
+	*out = intersection
 	return int32(bool2int(ok))
 }
 
 //export sub_427980
-func sub_427980(r1, r2 *C.float4) int32 {
-	return int32(bool2int(server.LineTraceXxx(*(*types.Rectf)(unsafe.Pointer(r1)), *(*types.Rectf)(unsafe.Pointer(r2)))))
+func sub_427980(segment, edge *C.float4) int32 {
+	return int32(bool2int(server.TraceIntersectsEdge_427980(*(*types.Rectf)(unsafe.Pointer(segment)), *(*types.Rectf)(unsafe.Pointer(edge)))))
 }
 
 //export nox_client_getChatMap_49FF40
-func nox_client_getChatMap_49FF40(pt *C.short) *C.char {
+func nox_client_getChatMap_49FF40(cursorPosition *C.short) *C.char {
 	return internCStr(Nox_client_getChatMap_49FF40())
 }
 
@@ -308,8 +304,8 @@ func nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState32 int32) {
 	Nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState != 0)
 }
 
-func Nox_xxx_mapFindPlayerStart_4F7AB0(a2 *server.Object) types.Pointf {
-	return GetServer().S().MapFindPlayerStart4F7AB0(a2)
+func Nox_xxx_mapFindPlayerStart_4F7AB0(player *server.Object) types.Pointf {
+	return GetServer().S().MapFindPlayerStart4F7AB0(player)
 }
 
 func ShowCurrentMenuStateCallback_43C0A0() unsafe.Pointer {
@@ -325,6 +321,6 @@ func ShowMainMenuCallback_4A1C00() unsafe.Pointer {
 	return C.nox_game_showMainMenu_4A1C00
 }
 
-func Nox_xxx_spell_4FE680(a1 *server.Object, a2 float32) {
-	C.nox_xxx_spell_4FE680(asObjectC(a1), C.float(a2))
+func CancelSpellGesturesInRange_4FE680(source *server.Object, radius float32) {
+	C.nox_xxx_spell_4FE680(asObjectC(source), C.float(radius))
 }

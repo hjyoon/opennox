@@ -7,7 +7,7 @@ import (
 	"github.com/opennox/libs/types"
 )
 
-func TestLineTraceXxxDirectedSegments(t *testing.T) {
+func TestTraceIntersectsEdge427980DirectedSegments(t *testing.T) {
 	// These integer-coordinate crossings are independent of the implementation.
 	// Rectf holds directed endpoints here, NOT an axis-aligned search rectangle.
 	for _, tc := range []struct {
@@ -32,7 +32,7 @@ func TestLineTraceXxxDirectedSegments(t *testing.T) {
 					edge.Min, edge.Max = edge.Max, edge.Min
 				}
 				beforeLine, beforeEdge := line, edge
-				if got := LineTraceXxx(line, edge); got != tc.want {
+				if got := TraceIntersectsEdge_427980(line, edge); got != tc.want {
 					t.Fatalf("intersection(%+v, %+v)=%t want=%t", line, edge, got, tc.want)
 				}
 				if line != beforeLine || edge != beforeEdge {
@@ -43,7 +43,7 @@ func TestLineTraceXxxDirectedSegments(t *testing.T) {
 	}
 }
 
-func TestLineTraceXxxOriginalBoundaryGates(t *testing.T) {
+func TestTraceIntersectsEdge427980OriginalBoundaryGates(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
 		line, edge types.Rectf
@@ -58,7 +58,7 @@ func TestLineTraceXxxOriginalBoundaryGates(t *testing.T) {
 		{"zero-length-original-rejection", types.Rectf{Min: types.Ptf(4, 4), Max: types.Ptf(4, 4)}, types.Rectf{Min: types.Ptf(3, 3), Max: types.Ptf(5, 5)}, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := LineTraceXxx(tc.line, tc.edge); got != tc.want {
+			if got := TraceIntersectsEdge_427980(tc.line, tc.edge); got != tc.want {
 				t.Fatalf("got=%t want=%t", got, tc.want)
 			}
 		})
@@ -78,7 +78,7 @@ func TestLineTraceXxxOriginalCrossProductSpill(t *testing.T) {
 	if early != 0 || exact != 0.0625 {
 		t.Fatalf("precision precondition: early=%g exact=%g", early, exact)
 	}
-	if !LineTraceXxx(line, edge) {
+	if !TraceIntersectsEdge_427980(line, edge) {
 		t.Fatal("original nonzero cross product was rounded into a parallel ray")
 	}
 }

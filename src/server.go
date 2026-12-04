@@ -909,94 +909,97 @@ func (s *Server) nox_server_loadMapFile_4CF5F0(mname string, noCrypt bool) error
 	return nil
 }
 
-func (s *Server) SwitchMap(fname string) {
-	gameLog.Printf("switch map: %q", fname)
-	ptr2408 := unsafe.Slice((*byte)(memmap.PtrOff(0x973F18, 2408)), 1464)
+func (s *Server) SwitchMap(mapPath string) {
+	gameLog.Printf("switch map: %q", mapPath)
+	currentMetadata := unsafe.Slice((*byte)(memmap.PtrOff(0x973F18, 2408)), 1464)
 
-	var v5 [1464]byte
-	copy(v5[:], ptr2408)
+	var previousMetadata [1464]byte
+	copy(previousMetadata[:], currentMetadata)
 
-	name := fname
-	if ext := filepath.Ext(fname); ext != "" {
-		name = strings.TrimSuffix(name, ext)
+	mapLookupName := mapPath
+	if ext := filepath.Ext(mapPath); ext != "" {
+		mapLookupName = strings.TrimSuffix(mapLookupName, ext)
 	}
-	name = strings.ToLower(name)
-	nox_common_checkMapFile(name)
+	mapLookupName = strings.ToLower(mapLookupName)
+	nox_common_checkMapFile(mapLookupName)
 	legacy.SetQuestDefaultItemFlags_4CFDF0(int(memmap.Uint32(0x973F18, 3800)))
-	copy(ptr2408, v5[:])
+	copy(currentMetadata, previousMetadata[:])
 	legacy.SetMapTransitionPending_74E680(1)
-	mname := fname
-	if i := strings.IndexByte(fname, ':'); i >= 0 {
-		s.mapSwitchWPName = mname[i+1:]
-		mname = mname[:i]
+	nextMapPath := mapPath
+	if i := strings.IndexByte(mapPath, ':'); i >= 0 {
+		s.mapSwitchWPName = nextMapPath[i+1:]
+		nextMapPath = nextMapPath[:i]
 	} else {
 		s.mapSwitchWPName = ""
 	}
 	if s.MapSend.Active() != 0 {
 		s.MapSend.AbortAll(0)
 	}
-	mname = strings.ToLower(mname)
-	s.nox_xxx_gameSetMapPath_409D70(mname)
+	nextMapPath = strings.ToLower(nextMapPath)
+	s.nox_xxx_gameSetMapPath_409D70(nextMapPath)
 }
 
-func nox_gameModeFromMapPtr(a1 unsafe.Pointer) noxflags.GameFlag {
-	v := *(*uint32)(unsafe.Pointer(uintptr(a1) + 1392))
-	if v&0x4 != 0 {
+// GAME.EXE 004CFFA4 reads the map type flags from PE32 metadata +0x570.
+const mapMetadataModeFlagsOffset_4CFFA4 = 0x570
+
+func preferredModeFromMapMetadata(metadata unsafe.Pointer) noxflags.GameFlag {
+	mapTypeFlags := *(*uint32)(unsafe.Pointer(uintptr(metadata) + mapMetadataModeFlagsOffset_4CFFA4))
+	if mapTypeFlags&0x4 != 0 {
 		return noxflags.GameModeArena
 	}
-	if v&0x20 != 0 {
+	if mapTypeFlags&0x20 != 0 {
 		return noxflags.GameModeElimination
 	}
-	if v&0x8 != 0 {
+	if mapTypeFlags&0x8 != 0 {
 		return noxflags.GameModeCTF
 	}
-	if v&0x10 != 0 {
+	if mapTypeFlags&0x10 != 0 {
 		return noxflags.GameModeKOTR
 	}
-	if v&0x40 != 0 {
+	if mapTypeFlags&0x40 != 0 {
 		return noxflags.GameModeFlagBall
 	}
-	if v&0x2 != 0 {
+	if mapTypeFlags&0x2 != 0 {
 		return noxflags.GameModeQuest
 	}
-	if v&0x1 != 0 {
+	if mapTypeFlags&0x1 != 0 {
 		return noxflags.GameModeCoopTeam
 	}
 	return noxflags.GameModeChat
 }
 
-func nox_mapToGameFlags(v int) noxflags.GameFlag {
-	var out noxflags.GameFlag
-	if v&1 != 0 {
-		out |= noxflags.GameModeCoopTeam
+func mapTypeFlagsToGameFlags_4CFF50(mapTypeFlags int) noxflags.GameFlag {
+	var gameFlags noxflags.GameFlag
+	if mapTypeFlags&1 != 0 {
+		gameFlags |= noxflags.GameModeCoopTeam
 	}
-	if v&2 != 0 {
-		out |= noxflags.GameModeQuest
+	if mapTypeFlags&2 != 0 {
+		gameFlags |= noxflags.GameModeQuest
 	}
-	if v&4 != 0 {
-		out |= noxflags.GameModeArena
+	if mapTypeFlags&4 != 0 {
+		gameFlags |= noxflags.GameModeArena
 	}
-	if v&0x20 != 0 {
-		out |= noxflags.GameModeElimination
+	if mapTypeFlags&0x20 != 0 {
+		gameFlags |= noxflags.GameModeElimination
 	}
-	if v&8 != 0 {
-		out |= noxflags.GameModeCTF
+	if mapTypeFlags&8 != 0 {
+		gameFlags |= noxflags.GameModeCTF
 	}
-	if v&0x10 != 0 {
-		out |= noxflags.GameModeKOTR
+	if mapTypeFlags&0x10 != 0 {
+		gameFlags |= noxflags.GameModeKOTR
 	}
-	if v&0x40 != 0 {
-		out |= noxflags.GameModeFlagBall
+	if mapTypeFlags&0x40 != 0 {
+		gameFlags |= noxflags.GameModeFlagBall
 	}
-	if v < 0 {
-		out |= noxflags.GameModeChat
+	if mapTypeFlags < 0 {
+		gameFlags |= noxflags.GameModeChat
 	}
-	return out
+	return gameFlags
 }
 
-func nox_xxx_mapGetTypeMB_4CFFA0(a1 unsafe.Pointer) noxflags.GameFlag {
-	val := *(*int32)(unsafe.Pointer(uintptr(a1) + 1392))
-	return nox_mapToGameFlags(int(val))
+func mapMetadataGameFlags_4CFFA0(metadata unsafe.Pointer) noxflags.GameFlag {
+	mapTypeFlags := *(*int32)(unsafe.Pointer(uintptr(metadata) + mapMetadataModeFlagsOffset_4CFFA4))
+	return mapTypeFlagsToGameFlags_4CFF50(int(mapTypeFlags))
 }
 
 func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
@@ -1021,7 +1024,7 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 		}
 		return
 	}
-	mapType := nox_xxx_mapGetTypeMB_4CFFA0(memmap.PtrOff(0x973F18, 2408))
+	mapType := mapMetadataGameFlags_4CFFA0(memmap.PtrOff(0x973F18, 2408))
 	vv := memmap.Int32(0x973F18, 3800)
 	if vv&1 != 0 {
 		gameLog.Println("setting coop mode")
@@ -1038,7 +1041,7 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 		}
 	} else if vv >= 0 {
 		if noxflags.GameFlag(stt.GameFlags)&mapType == 0 {
-			stt.GameFlags = uint16(nox_gameModeFromMapPtr(memmap.PtrOff(0x973F18, 2408)) | noxflags.GameFlag(stt.GameFlags)&0xE80F)
+			stt.GameFlags = uint16(preferredModeFromMapMetadata(memmap.PtrOff(0x973F18, 2408)) | noxflags.GameFlag(stt.GameFlags)&0xE80F)
 		}
 		if stt.GameFlags&0x10 == 0 {
 			legacy.Nox_xxx_mapFindCrown_4CFC30()

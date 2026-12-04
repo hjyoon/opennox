@@ -84,7 +84,7 @@ func init() {
 	legacy.Nox_xxx_unitMove_4E7010 = func(a1 *server.Object, pos types.Pointf) {
 		asObjectS(a1).SetPos(pos)
 	}
-	legacy.Nox_mapToGameFlags = nox_mapToGameFlags
+	legacy.Nox_mapToGameFlags = mapTypeFlagsToGameFlags_4CFF50
 	legacy.MatchTimerExpired_40A1A0 = matchTimerExpired_40A1A0
 	legacy.PlatformTicks = platformTicks
 	legacy.Nox_ticks_reset_416D40 = nox_ticks_reset_416D40

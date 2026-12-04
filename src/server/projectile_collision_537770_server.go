@@ -55,7 +55,7 @@ func (s *Server) projectileSampleObjectNative54E810(
 		*DoorUpdateData,
 	]{
 		eachAt: func(pos types.Pointf, callback func(*Object)) {
-			s.Map.Sub517B70(pos, callback)
+			s.Map.EachObjectInMapCell_517B70(pos, callback)
 		},
 		loadClassLow: func(obj *Object) uint8 {
 			return uint8(obj.ObjClass)
@@ -76,7 +76,7 @@ func (s *Server) projectileSampleObjectNative54E810(
 			return obj.PosVec.Y
 		},
 		doorSize:  DoorSize,
-		lineTrace: LineTraceXxx,
+		lineTrace: TraceIntersectsEdge_427980,
 		canCollide: func(first, second *Object) bool {
 			return s.projectileCanCollideNative54E730(first, second)
 		},

@@ -53,7 +53,7 @@ const (
 type QuestSoulGate = Object
 
 type PlayerUpdateData struct {
-	Field0                uint32       // 0, 0
+	NextAttackFrame       uint32       // PE32 offset 0x00. Earliest frame another attack can start, checked at 004FA0F2.
 	ManaCur               uint16       // 1, 4
 	ManaPrev              uint16       // 1, 6
 	ManaMax               uint16       // 2, 8

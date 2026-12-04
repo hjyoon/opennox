@@ -1403,86 +1403,86 @@ func sub_534020(a1 *server.Object) int32 {
 	return int32((a1.ObjSubClass >> 10) & 1)
 }
 
-func nox_xxx_playerSetState_4FA020(u *server.Object, st server.PlayerState) bool {
+func nox_xxx_playerSetState_4FA020(unit *server.Object, nextState server.PlayerState) bool {
 	s := noxServer
-	res := true
-	ud := u.UpdateDataPlayer()
-	if u.Flags().Has(object.FlagDead) && st != server.PlayerState3 && st != server.PlayerState4 {
+	accepted := true
+	update := unit.UpdateDataPlayer()
+	if unit.Flags().Has(object.FlagDead) && nextState != server.PlayerState3 && nextState != server.PlayerState4 {
 		return false
 	}
 	if !noxflags.HasGame(2048) {
-		if u.Flags().Has(object.FlagAirborne) {
-			if st == server.PlayerState30 {
+		if unit.Flags().Has(object.FlagAirborne) {
+			if nextState == server.PlayerState30 {
 				return false
 			}
 		}
 	}
-	switch st {
+	switch nextState {
 	case server.PlayerState24, server.PlayerStateShakeFist, server.PlayerStateLaugh, server.PlayerState27, server.PlayerStatePoint, server.PlayerState29:
-		if s.Abils.IsActive(u, server.AbilityBerserk) {
+		if s.Abils.IsActive(unit, server.AbilityBerserk) {
 			return false
 		}
-		if ud.State == server.PlayerState12 {
-			return false
-		}
-	}
-	if ud.State == server.PlayerState1 {
-		if st == server.PlayerState1 {
-			goto LABEL_26
-		}
-		if s.Abils.IsActiveVal(u, server.AbilityWarcry) && st != server.PlayerState4 && st != server.PlayerState3 {
+		if update.State == server.PlayerState12 {
 			return false
 		}
 	}
-	if st != 1 {
-		*(*uint8)(unsafe.Pointer(&ud.Player.Field8)) = 0
-		switch st {
+	if update.State == server.PlayerState1 {
+		if nextState == server.PlayerState1 {
+			goto checkAttackDeadline
+		}
+		if s.Abils.IsActiveVal(unit, server.AbilityWarcry) && nextState != server.PlayerState4 && nextState != server.PlayerState3 {
+			return false
+		}
+	}
+	if nextState != 1 {
+		*(*uint8)(unsafe.Pointer(&update.Player.UnarmedAttackAnimationWord)) = 0
+		switch nextState {
 		case server.PlayerState3, server.PlayerState4:
-			ud.Field40_0 = 0
-			ud.Field41 = 0
+			update.Field40_0 = 0
+			update.Field41 = 0
 		case server.PlayerStateShakeFist:
-			if ud.State != st {
-				s.Audio.EventObj(sound.SoundTauntShakeFist, u, 0, 0)
+			if update.State != nextState {
+				s.Audio.EventObj(sound.SoundTauntShakeFist, unit, 0, 0)
 			}
 		case server.PlayerStateLaugh:
-			if ud.State != st {
-				s.Audio.EventObj(sound.SoundTauntLaugh, u, 0, 0)
+			if update.State != nextState {
+				s.Audio.EventObj(sound.SoundTauntLaugh, unit, 0, 0)
 			}
 		case server.PlayerStatePoint:
-			if ud.State != st {
-				s.Audio.EventObj(sound.SoundTauntPoint, u, 0, 0)
+			if update.State != nextState {
+				s.Audio.EventObj(sound.SoundTauntPoint, unit, 0, 0)
 			}
 		}
-		goto LABEL_42
+		goto applyState
 	}
-LABEL_26:
-	if ud.Field0 <= s.Frame() {
-		pl := ud.Player
-		ud.Field0 = 0
-		if pl.WeaponEquip != 0 {
-			*(*uint8)(unsafe.Pointer(&pl.Field8)) = 0
+checkAttackDeadline:
+	if update.NextAttackFrame <= s.Frame() {
+		playerInfo := update.Player
+		update.NextAttackFrame = 0
+		if playerInfo.WeaponEquip != 0 {
+			*(*uint8)(unsafe.Pointer(&playerInfo.UnarmedAttackAnimationWord)) = 0
 		} else {
-			*(*uint8)(unsafe.Pointer(&pl.Field8)) = uint8(int8(s.Rand.Logic.IntClamp(23, 24)))
-			if ud.Player.PlayerClass() == player.Warrior && s.Rand.Logic.IntClamp(0, 100) > 75 {
-				*(*uint8)(unsafe.Pointer(&pl.Field8)) = 25
+			*(*uint8)(unsafe.Pointer(&playerInfo.UnarmedAttackAnimationWord)) = uint8(int8(s.Rand.Logic.IntClamp(23, 24)))
+			if update.Player.PlayerClass() == player.Warrior && s.Rand.Logic.IntClamp(0, 100) > 75 {
+				*(*uint8)(unsafe.Pointer(&playerInfo.UnarmedAttackAnimationWord)) = 25
 			}
-			asObjectS(u).DisableEnchant(server.ENCHANT_INVISIBLE)
-			asObjectS(u).DisableEnchant(server.ENCHANT_INVULNERABLE)
-			s.Spells.Dur.CancelFor(spell.SPELL_OVAL_SHIELD, u)
+			asObjectS(unit).DisableEnchant(server.ENCHANT_INVISIBLE)
+			asObjectS(unit).DisableEnchant(server.ENCHANT_INVULNERABLE)
+			s.Spells.Dur.CancelFor(spell.SPELL_OVAL_SHIELD, unit)
 		}
 	} else {
-		res = false
-		st = ud.State
+		accepted = false
+		nextState = update.State
 	}
-LABEL_42:
-	if ud.State != st {
-		ud.State2 = ud.State
-		ud.State = st
-		u.StateFrame = s.Frame()
-		ud.AnimationFrame = 0
+applyState:
+	if update.State != nextState {
+		update.State2 = update.State
+		update.State = nextState
+		unit.StateFrame = s.Frame()
+		update.AnimationFrame = 0
 	}
-	if st == server.PlayerState30 {
-		ud.Field41 = s.Frame()
+	if nextState == server.PlayerState30 {
+		update.Field41 = s.Frame()
 	}
-	return res
+	return accepted
 }

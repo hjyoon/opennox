@@ -82,7 +82,7 @@ func playerAttackAnimation538510(owner *Object) uint8 {
 	}
 	if owner.ObjClass.Has(object.ClassPlayer) {
 		if player := owner.UpdateDataPlayer().Player; player != nil {
-			return uint8(player.Field8)
+			return uint8(player.UnarmedAttackAnimationWord)
 		}
 		return 0
 	}

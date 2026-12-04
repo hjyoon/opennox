@@ -138,9 +138,9 @@ func playerAttackBowNative538960(owner, weapon *server.Object, update *server.Pl
 	}
 	frames, duration := h.AnimFrames(action)
 	step := uint32(duration) + 1
-	if owner.Class().Has(object.ClassPlayer) && update.Field0 == 0 {
+	if owner.Class().Has(object.ClassPlayer) && update.NextAttackFrame == 0 {
 		readiness := h.Readiness(weapon)
-		update.Field0 = h.Frame() + uint32(frames)*step - uint32(readiness)
+		update.NextAttackFrame = h.Frame() + uint32(frames)*step - uint32(readiness)
 	}
 	var current uint8
 	if action == 33 {

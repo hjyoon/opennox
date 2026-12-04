@@ -181,7 +181,7 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 		f.outcome.after[i] = target.HealthData.Cur
 		f.outcome.attributed[i] = target.DamageSource == f.weapon && target.DamageType == uint32(object.DamageCrush) && target.DamageFrame >= f.frame
 	}
-	if f.unit.StateFrame != f.attackFrame && noxServer.PlayerActionState4FA2B0(f.unit) == 39 && f.unit.UpdateDataPlayer().Field0 != 0 {
+	if f.unit.StateFrame != f.attackFrame && noxServer.PlayerActionState4FA2B0(f.unit) == 39 && f.unit.UpdateDataPlayer().NextAttackFrame != 0 {
 		f.outcome.started = true
 	}
 	if drawable := noxClient.ClientPlayerUnit(); drawable != nil && drawable.AnimInd == 39 {
@@ -203,7 +203,7 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 		f.lastLog = now
 		e2eLog.Printf("PLAYER HAMMER WAIT: cycle=%d elapsed=%d health=%v->%v started=%t animation=%t advanced=%t quake=%t sounds=%d state=%d anim-frame=%d deadline=%d",
 			f.cycle, now-f.frame, f.outcome.before, f.outcome.after, f.outcome.started, f.outcome.animation, f.outcome.advanced,
-			f.outcome.quake, f.outcome.sounds, f.unit.UpdateDataPlayer().State, f.unit.UpdateDataPlayer().AnimationFrame, f.unit.UpdateDataPlayer().Field0)
+			f.outcome.quake, f.outcome.sounds, f.unit.UpdateDataPlayer().State, f.unit.UpdateDataPlayer().AnimationFrame, f.unit.UpdateDataPlayer().NextAttackFrame)
 		cosine, sine := server.SinCosDir(byte(f.unit.Direction1))
 		center := f.unit.PosVec.Add(types.Ptf(35*cosine, 35*sine))
 		for _, target := range f.targets {

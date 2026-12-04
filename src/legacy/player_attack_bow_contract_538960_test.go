@@ -151,7 +151,7 @@ func TestPlayerAttackBow538960NativeShots(t *testing.T) {
 			player.Info().SetField2239(37)
 			weapon := &server.Object{TypeInd: 0x3214, ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(flag), UseData: server.UseDataPtr{Ptr: unsafe.Pointer(&server.AmmoUseData{})}, InitData: unsafe.Pointer(&server.ModifierInitData{})}
 			quiver := &server.Object{ObjClass: object.ClassWeapon, ObjSubClass: 2, ObjFlags: object.FlagEquipped, UseData: server.UseDataPtr{Ptr: unsafe.Pointer(&server.AmmoUseData{Charge1: 2})}, InitData: unsafe.Pointer(&server.ModifierInitData{})}
-			update := &server.PlayerUpdateData{Player: player, EquippedWeapon: weapon, Field0: 100, Field59_1: 0x65, Field59_2: 0x9876}
+			update := &server.PlayerUpdateData{Player: player, EquippedWeapon: weapon, NextAttackFrame: 100, Field59_1: 0x65, Field59_2: 0x9876}
 			owner := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), InvFirstItem: quiver}
 			projectile := &server.Object{SpeedCur: 7, CollideData: unsafe.Pointer(&server.ArrowCollideData{}), InitData: unsafe.Pointer(&server.ModifierInitData{})}
 			modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd)}

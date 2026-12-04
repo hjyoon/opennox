@@ -40,7 +40,7 @@ func TestPlayerAttackBow538960NativePlayerRoute(t *testing.T) {
 			if got := playerAttackNativeEntry538960(owner); got != 1 {
 				t.Fatalf("native player bow start = %d, want 1", got)
 			}
-			if update.Field0 != 4 || update.AnimationFrame != 0 || update.Field59_1 != 0x65 || update.Field59_2 != 0x9876 {
+			if update.NextAttackFrame != 4 || update.AnimationFrame != 0 || update.Field59_1 != 0x65 || update.Field59_2 != 0x9876 {
 				t.Fatalf("bow deadline/frame/neighbors = %+v", *update)
 			}
 		})

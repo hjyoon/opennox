@@ -276,7 +276,7 @@ func monsterActionMeleeRuntime532130() server.MonsterActionMeleeRuntime532130 {
 			GetServer().S().Audio.EventObj(sound.ID(int32(id)), unit, 0, 0)
 		},
 		BuffOff:      Nox_xxx_spellBuffOff_4FF5B0,
-		PlayerAttack: Nox_xxx_playerAttack_538960,
+		PlayerAttack: UpdateWeaponAttack_538960,
 		CanStrike: func(fnc unsafe.Pointer) bool {
 			_, ok := monsterStrikeNativeKind549220(fnc)
 			return ok
@@ -299,7 +299,7 @@ func monsterActionMissileRuntime532540() server.MonsterActionMissileRuntime53254
 			s.Audio.EventObj(sound.ID(id), unit, 0, 0)
 		},
 		BuffOff:      Nox_xxx_spellBuffOff_4FF5B0,
-		PlayerAttack: Nox_xxx_playerAttack_538960,
+		PlayerAttack: UpdateWeaponAttack_538960,
 		CreateObjectAt: func(obj, owner *server.Object, pos types.Pointf) {
 			srv.CreateObjectAt(obj, owner, pos)
 		},

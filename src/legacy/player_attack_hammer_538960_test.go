@@ -118,7 +118,7 @@ func newPlayerAttackHammerFixture538960(t *testing.T) *playerAttackHammerFixture
 	if f.player == nil {
 		t.Fatal("cannot allocate hammer player")
 	}
-	f.player.WeaponEquip, f.player.Field8 = uint32(object.WeaponHammer), 0xaa17
+	f.player.WeaponEquip, f.player.UnarmedAttackAnimationWord = uint32(object.WeaponHammer), 0xaa17
 	f.player.Info().SetField2239(37)
 	f.player.PlayerUnit, f.player.ViewCenterPos = f.unit, f.unit.PosVec
 	t.Cleanup(func() { f.player.PlayerUnit = nil })
@@ -153,7 +153,7 @@ func TestPlayerAttackExport538960RestoresHammerAOEAndLifecycle(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newPlayerAttackHammerFixture538960(t)
-			f.update.Field0 = tc.deadline
+			f.update.NextAttackFrame = tc.deadline
 			wantDamage := 36
 			if tc.mods {
 				mod := &server.ModifierEff{Attack: server.ModifierEffFnc{Callback: modifierDamageMultiplierPointer4E04C0(), FloatArg: 1.5}}
@@ -206,8 +206,8 @@ func TestPlayerAttackExport538960RestoresHammerAOEAndLifecycle(t *testing.T) {
 				if wantDeadline == 0 {
 					wantDeadline = 108
 				}
-				if f.animation != 39 || f.update.AnimationFrame != wantFrame || f.update.Field0 != wantDeadline || f.player.Field8 != 0xaa17 {
-					t.Fatalf("frame %d hammer state = animation:%d frame:%d deadline:%d variant:%#x", frame, f.animation, f.update.AnimationFrame, f.update.Field0, f.player.Field8)
+				if f.animation != 39 || f.update.AnimationFrame != wantFrame || f.update.NextAttackFrame != wantDeadline || f.player.UnarmedAttackAnimationWord != 0xaa17 {
+					t.Fatalf("frame %d hammer state = animation:%d frame:%d deadline:%d variant:%#x", frame, f.animation, f.update.AnimationFrame, f.update.NextAttackFrame, f.player.UnarmedAttackAnimationWord)
 				}
 				wantHits := 0
 				if frame >= 104 {
@@ -243,8 +243,8 @@ func TestPlayerAttackExport538960HammerDoesNotHitAfterSkippedMiddleFrame(t *test
 		f.srv.SetFrame(frame)
 		playerAttackNativeEntry538960(f.unit)
 	}
-	if f.sounds != 0 || f.bridge.wallDamageCalls != 0 || len(f.quake) != 0 || f.update.AnimationFrame != 3 || f.update.Field0 != 108 {
-		t.Fatalf("skipped hammer frame = sounds:%d walls:%d quake:% x frame:%d deadline:%d", f.sounds, f.bridge.wallDamageCalls, f.quake, f.update.AnimationFrame, f.update.Field0)
+	if f.sounds != 0 || f.bridge.wallDamageCalls != 0 || len(f.quake) != 0 || f.update.AnimationFrame != 3 || f.update.NextAttackFrame != 108 {
+		t.Fatalf("skipped hammer frame = sounds:%d walls:%d quake:% x frame:%d deadline:%d", f.sounds, f.bridge.wallDamageCalls, f.quake, f.update.AnimationFrame, f.update.NextAttackFrame)
 	}
 }
 

@@ -51,7 +51,7 @@ func playerActionStateNative4FA2B0(
 			return *(*uint8)(unsafe.Add(useData, playerWeaponUseFlagsOffset4FA2B0))
 		},
 		loadAnimationVariant: func(player *Player) uint8 {
-			return uint8(player.Field8)
+			return uint8(player.UnarmedAttackAnimationWord)
 		},
 		weaponAnimation: weaponAnimation,
 	})

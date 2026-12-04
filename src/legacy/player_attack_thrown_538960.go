@@ -83,8 +83,8 @@ func playerAttackThrownNative538960(
 ) int {
 	frames, duration := deps.AnimFrames(44)
 	step := uint32(duration) + 1
-	if owner.Class().Has(object.ClassPlayer) && update.Field0 == 0 {
-		update.Field0 = deps.Frame() + uint32(frames)*step
+	if owner.Class().Has(object.ClassPlayer) && update.NextAttackFrame == 0 {
+		update.NextAttackFrame = deps.Frame() + uint32(frames)*step
 	}
 	current := uint8((deps.Frame() - owner.StateFrame) / step)
 	if int(current) != frames/2 || current <= previous {

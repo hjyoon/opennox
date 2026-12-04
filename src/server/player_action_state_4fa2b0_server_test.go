@@ -26,7 +26,7 @@ func TestPlayerActionStateNative4FA2B0Layouts(t *testing.T) {
 		{"PlayerUpdateData.EquippedWeapon", unsafe.Offsetof(PlayerUpdateData{}.EquippedWeapon), 104},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"Player.WeaponEquip", unsafe.Offsetof(Player{}.WeaponEquip), 4},
-		{"Player.Field8", unsafe.Offsetof(Player{}.Field8), 8},
+		{"Player.UnarmedAttackAnimationWord", unsafe.Offsetof(Player{}.UnarmedAttackAnimationWord), 8},
 		{"Object.UseData", unsafe.Offsetof(Object{}.UseData), wantUseData},
 		{"UseDataPtr.Ptr", unsafe.Offsetof(UseDataPtr{}.Ptr), 0},
 	}
@@ -78,7 +78,7 @@ func TestPlayerActionStateNative4FA2B0UsesNativeAbilities(t *testing.T) {
 }
 
 func TestPlayerActionStateNative4FA2B0InjectsWeaponTableLookup(t *testing.T) {
-	player := &Player{WeaponEquip: 1 << 7, Field8: 0xff}
+	player := &Player{WeaponEquip: 1 << 7, UnarmedAttackAnimationWord: 0xff}
 	update := &PlayerUpdateData{State: PlayerState14, Player: player}
 	unit := &Object{UpdateData: unsafe.Pointer(update)}
 	s := new(Server)

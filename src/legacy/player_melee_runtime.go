@@ -66,12 +66,12 @@ func (a *playerMeleeAttack538960) prepare() bool {
 
 func (a *playerMeleeAttack538960) frame(animation int, schedule playerAttackDeadline538960) (current uint8, count int) {
 	count, duration := playerAnimFrames4F9F90(animation)
-	if a.update != nil && a.update.Field0 == 0 && schedule != attackKeepDeadline538960 {
+	if a.update != nil && a.update.NextAttackFrame == 0 && schedule != attackKeepDeadline538960 {
 		deadline := gameFrame()
 		if schedule == attackFullDeadline538960 {
 			deadline += uint32(count * (duration + 1))
 		}
-		a.update.Field0 = deadline
+		a.update.NextAttackFrame = deadline
 	}
 	return uint8((gameFrame() - a.unit.StateFrame) / uint32(duration+1)), count
 }
@@ -272,7 +272,7 @@ func playerMeleeUpdate538960(unit *server.Object, update *server.PlayerUpdateDat
 		unit: unit, weapon: update.EquippedWeapon, update: update,
 		previous: update.AnimationFrame, stored: &update.AnimationFrame,
 	}
-	animation := uint8(player.Field8)
+	animation := uint8(player.UnarmedAttackAnimationWord)
 	if !a.prepare() {
 		return 0
 	}
@@ -281,7 +281,7 @@ func playerMeleeUpdate538960(unit *server.Object, update *server.PlayerUpdateDat
 		if player.PlayerClass() == 0 && commonRandomInt(0, 100) >= 75 {
 			animation = 25
 		}
-		player.Field8 = player.Field8&0xff00 | uint16(animation)
+		player.UnarmedAttackAnimationWord = player.UnarmedAttackAnimationWord&0xff00 | uint16(animation)
 	}
 	return a.run(animation, player, 0)
 }
@@ -301,11 +301,11 @@ func npcMeleeUpdate538960(unit, weapon *server.Object, equipment uint32, previou
 	return a.run(animation, nil, equipment)
 }
 
-func Nox_xxx_playerAttack_538960(a1 *server.Object) int {
-	return playerAttackNativeData538960(a1)
+func UpdateWeaponAttack_538960(unit *server.Object) int {
+	return updateWeaponAttack_538960(unit)
 }
 
-func playerAttackNativeData538960(unit *server.Object) int {
+func updateWeaponAttack_538960(unit *server.Object) int {
 	if unit == nil {
 		return 0
 	}

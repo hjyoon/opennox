@@ -199,7 +199,7 @@ func playerAttackNativeEntry538960(unit *server.Object) int {
 
 //export nox_xxx_playerAttack_538960
 func nox_xxx_playerAttack_538960(unit *nox_object_t) C.int {
-	return C.int(playerAttackNativeData538960(asObjectS(unit)))
+	return C.int(updateWeaponAttack_538960(asObjectS(unit)))
 }
 
 //export nox_xxx_warcryStunMonsters_539B90
@@ -223,7 +223,7 @@ func nox_xxx_playerAttackBerserkNative_538960(unit *nox_object_t) {
 
 //export nox_xxx_playerAttackNative_538960
 func nox_xxx_playerAttackNative_538960(unit *nox_object_t) C.int {
-	return C.int(playerAttackNativeData538960(asObjectS(unit)))
+	return C.int(updateWeaponAttack_538960(asObjectS(unit)))
 }
 
 func Nox_common_mapPlrActionToStateId_4FA2B0(a1 *server.Object) int {

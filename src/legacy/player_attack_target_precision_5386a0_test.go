@@ -86,7 +86,7 @@ func TestPlayerAttackTarget5386A0IndexedCFrameCycles(t *testing.T) {
 			unit.PosVec = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
 			unit.NewPos, unit.Shape.Kind = unit.PosVec, server.ShapeKindCircle
 			unit.UpdateData, update.Player, update.EquippedWeapon = unsafe.Pointer(update), player, weapon
-			player.WeaponEquip, player.Field8 = 0x200, 23
+			player.WeaponEquip, player.UnarmedAttackAnimationWord = 0x200, 23
 			player.Info().SetField2239(37)
 			weapon.TypeInd, weapon.ObjClass, weapon.ObjSubClass = 0x1234, object.ClassWeapon, object.SubClass(object.WeaponLongSword)
 			modifier.TypeInd, modifier.RequiredStrength, modifier.DamageCoefficientOrArmor = uint32(weapon.TypeInd), 20, 1.5
@@ -135,7 +135,7 @@ func TestPlayerAttackTarget5386A0IndexedCFrameCycles(t *testing.T) {
 			}
 			logic, other := s.Rand.Logic.Index(), s.Rand.Other.Index()
 			for cycle := uint32(0); cycle < 3; cycle++ {
-				unit.StateFrame, update.AnimationFrame, update.Field0 = 100+cycle*100, 0, 0
+				unit.StateFrame, update.AnimationFrame, update.NextAttackFrame = 100+cycle*100, 0, 0
 				before := len(hits)
 				for tick := uint32(0); tick <= 4; tick++ {
 					s.SetFrame(unit.StateFrame + tick)
@@ -145,8 +145,8 @@ func TestPlayerAttackTarget5386A0IndexedCFrameCycles(t *testing.T) {
 						if tick == 4 {
 							wantResult = 0
 						}
-						if result != wantResult || update.AnimationFrame != uint8(min(tick, 3)) || update.Field0 != unit.StateFrame+4 {
-							t.Fatalf("cycle=%d tick=%d repeat=%d result/frame/deadline=%d/%d/%d", cycle, tick, repeat, result, update.AnimationFrame, update.Field0)
+						if result != wantResult || update.AnimationFrame != uint8(min(tick, 3)) || update.NextAttackFrame != unit.StateFrame+4 {
+							t.Fatalf("cycle=%d tick=%d repeat=%d result/frame/deadline=%d/%d/%d", cycle, tick, repeat, result, update.AnimationFrame, update.NextAttackFrame)
 						}
 					}
 				}

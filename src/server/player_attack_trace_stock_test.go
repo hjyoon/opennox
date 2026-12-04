@@ -98,7 +98,7 @@ func checkPlayerAttackTrace538330(t *testing.T, input attackTraceStockInput53833
 	for _, owner := range objects[3:5] {
 		owner.ObjClass = input.OwnerClass
 		if owner.ObjClass.Has(object.ClassPlayer) {
-			owner.UpdateData = unsafe.Pointer(&PlayerUpdateData{Player: &Player{Field8: uint16(input.Animation)}})
+			owner.UpdateData = unsafe.Pointer(&PlayerUpdateData{Player: &Player{UnarmedAttackAnimationWord: uint16(input.Animation)}})
 		} else {
 			owner.UpdateData = unsafe.Pointer(&MonsterUpdateData{Field517: uint32(input.Animation)})
 		}

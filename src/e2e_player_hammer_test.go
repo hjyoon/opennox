@@ -159,14 +159,14 @@ func TestE2EPlayerHammerDoesNotSupplyAttackResults(t *testing.T) {
 	}
 	forbiddenFields := map[string]bool{
 		"Cur": true, "State": true, "Stamina": true, "Buffs": true,
-		"Field0": true, "Field34": true, "AnimationFrame": true,
+		"NextAttackFrame": true, "Field34": true, "AnimationFrame": true,
 		"DamageSource": true, "Field131": true, "DamageType": true, "DamageFrame": true,
 		"AnimInd": true, "AnimFrameSlave": true, "CameraShakeY": true,
 	}
 	forbiddenCalls := map[string]bool{
 		"CallDamage": true, "Damage": true, "SetHealth": true, "SetState": true, "BuffOn": true,
 		"EventObj": true, "PlayerSubStamina4F7D30": true, "PlayerAdjustStamina4F7DB0": true,
-		"SetMouseState": true, "Nox_xxx_playerAttack_538960": true, "PlayerInputAttack4F9C70": true,
+		"SetMouseState": true, "UpdateWeaponAttack_538960": true, "PlayerInputAttack4F9C70": true,
 	}
 	ast.Inspect(file, func(node ast.Node) bool {
 		switch node := node.(type) {

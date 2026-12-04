@@ -59,14 +59,14 @@ func TestPlayerAttackThrown538960InitializesPlayerAnimation(t *testing.T) {
 			if got := playerAttackNativeEntry538960(unit); got != 1 {
 				t.Fatalf("native throw start = %d, want 1", got)
 			}
-			if update.Field0 != 4 || update.AnimationFrame != 0 {
-				t.Fatalf("throw deadline/frame = %d/%d, want 4/0", update.Field0, update.AnimationFrame)
+			if update.NextAttackFrame != 4 || update.AnimationFrame != 0 {
+				t.Fatalf("throw deadline/frame = %d/%d, want 4/0", update.NextAttackFrame, update.AnimationFrame)
 			}
 			srv.SetFrame(4)
 			if got := playerAttackNativeEntry538960(unit); got != 0 {
 				t.Fatalf("native throw finish = %d, want 0", got)
 			}
-			if update.Field0 != 4 || update.AnimationFrame != 3 || update.Field59_1 != 0x65 || update.Field59_2 != 0x9876 {
+			if update.NextAttackFrame != 4 || update.AnimationFrame != 3 || update.Field59_1 != 0x65 || update.Field59_2 != 0x9876 {
 				t.Fatalf("throw finish changed deadline/frame/neighbors: %+v", *update)
 			}
 		})
@@ -275,8 +275,8 @@ func TestPlayerAttackThrown538960NativeChakramCachesUpdateAndReadsFreshFields(t 
 		f.weapon.InvHolder != f.projectile {
 		t.Fatalf("chakram motion/holder = %v/%#x/%#x/%p", f.projectile.VelVec, f.projectile.Direction1, f.projectile.Direction2, f.weapon.InvHolder)
 	}
-	if f.update.Field0 != 6 || f.update.AnimationFrame != 2 || f.update.Field59_1 != 0x65 || f.update.Field59_2 != 0x9876 {
-		t.Fatalf("chakram deadline/frame/neighbors = %d/%d/%#x/%#x", f.update.Field0, f.update.AnimationFrame, f.update.Field59_1, f.update.Field59_2)
+	if f.update.NextAttackFrame != 6 || f.update.AnimationFrame != 2 || f.update.Field59_1 != 0x65 || f.update.Field59_2 != 0x9876 {
+		t.Fatalf("chakram deadline/frame/neighbors = %d/%d/%#x/%#x", f.update.NextAttackFrame, f.update.AnimationFrame, f.update.Field59_1, f.update.Field59_2)
 	}
 	if want := []string{"trace", "new", "detach", "create", "put", "attrs", "audio"}; !reflect.DeepEqual(f.order, want) {
 		t.Fatalf("chakram order = %v, want %v", f.order, want)
@@ -294,7 +294,7 @@ func TestPlayerAttackThrown538960NativeShurikenCachesAmmoAndUpdate(t *testing.T)
 	replacementAttrs := &server.ModifierInitData{}
 	replacementPlayer := &server.Player{PlayerInd: 9}
 	decoyPlayer := &server.Player{PlayerInd: 13}
-	decoyUpdate := &server.PlayerUpdateData{Player: decoyPlayer, Field0: 123, AnimationFrame: 42}
+	decoyUpdate := &server.PlayerUpdateData{Player: decoyPlayer, NextAttackFrame: 123, AnimationFrame: 42}
 	pinPlayerAttackProjectilePointers538960(t, &f.pin, unsafe.Pointer(replacementAmmo), unsafe.Pointer(replacementAttrs),
 		unsafe.Pointer(replacementPlayer), unsafe.Pointer(decoyPlayer), unsafe.Pointer(decoyUpdate))
 	trace := f.deps.Trace
@@ -319,7 +319,7 @@ func TestPlayerAttackThrown538960NativeShurikenCachesAmmoAndUpdate(t *testing.T)
 		t.Fatalf("native shuriken launch = %d, want 1", got)
 	}
 	if f.ammo.Charge1 != 19 || replacementAmmo.Charge1 != 88 || f.update.AnimationFrame != 2 ||
-		decoyUpdate.AnimationFrame != 42 || decoyUpdate.Field0 != 123 || f.update.Field0 != 6 || f.arrow.Owner != f.owner {
+		decoyUpdate.AnimationFrame != 42 || decoyUpdate.NextAttackFrame != 123 || f.update.NextAttackFrame != 6 || f.arrow.Owner != f.owner {
 		t.Fatalf("cached shuriken ammo/frame = %+v / %+v / %d / %d", *f.ammo, *replacementAmmo, f.update.AnimationFrame, decoyUpdate.AnimationFrame)
 	}
 	if want := []string{"trace", "new", "create", "attrs", "audio", "charges"}; !reflect.DeepEqual(f.order, want) {
@@ -352,7 +352,7 @@ func TestPlayerAttackThrown538960FrameGatesAndDeadline(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newPlayerAttackThrownFixture538960(t, object.WeaponShuriken)
 			f.owner.StateFrame = tc.started
-			f.update.Field0, f.update.AnimationFrame = tc.deadline, tc.previous
+			f.update.NextAttackFrame, f.update.AnimationFrame = tc.deadline, tc.previous
 			var clocks, traces int
 			f.deps.Frame = func() uint32 { clocks++; return tc.frame }
 			f.deps.AnimFrames = func(action int) (int, int) { return tc.frames, tc.duration }
@@ -362,10 +362,10 @@ func TestPlayerAttackThrown538960FrameGatesAndDeadline(t *testing.T) {
 					t.Fatalf("blocked throw sound = %d/%p", id, owner)
 				}
 			}
-			if got := f.call(); got != tc.wantResult || f.update.Field0 != tc.wantDeadline ||
+			if got := f.call(); got != tc.wantResult || f.update.NextAttackFrame != tc.wantDeadline ||
 				f.update.AnimationFrame != tc.stored || traces != tc.wantTrace || clocks != tc.clocks {
 				t.Fatalf("frame gate result/deadline/frame/trace/clocks = %d/%d/%d/%d/%d, want %d/%d/%d/%d/%d",
-					got, f.update.Field0, f.update.AnimationFrame, traces, clocks, tc.wantResult, tc.wantDeadline, tc.stored, tc.wantTrace, tc.clocks)
+					got, f.update.NextAttackFrame, f.update.AnimationFrame, traces, clocks, tc.wantResult, tc.wantDeadline, tc.stored, tc.wantTrace, tc.clocks)
 			}
 		})
 	}
@@ -376,9 +376,9 @@ func TestPlayerAttackThrown538960FailurePathsAndChakramPriority(t *testing.T) {
 		t.Run(flag.String(), func(t *testing.T) {
 			f := newPlayerAttackThrownFixture538960(t, flag)
 			f.deps.NewObject = func(name string) *server.Object { f.order = append(f.order, "new"); return nil }
-			if got := f.call(); got != 0 || f.update.AnimationFrame != 1 || f.update.Field0 != 6 ||
+			if got := f.call(); got != 0 || f.update.AnimationFrame != 1 || f.update.NextAttackFrame != 6 ||
 				f.ammo.Charge1 != 20 || !reflect.DeepEqual(f.order, []string{"trace", "new"}) {
-				t.Fatalf("allocation failure = %d, frame/deadline=%d/%d, calls=%v", got, f.update.AnimationFrame, f.update.Field0, f.order)
+				t.Fatalf("allocation failure = %d, frame/deadline=%d/%d, calls=%v", got, f.update.AnimationFrame, f.update.NextAttackFrame, f.order)
 			}
 		})
 	}

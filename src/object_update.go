@@ -206,13 +206,13 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 		}
 		return a1, v68, true
 	case server.PlayerState1:
-		if legacy.Nox_xxx_playerAttack_538960(u) == 0 {
+		if legacy.UpdateWeaponAttack_538960(u) == 0 {
 			if pl.WeaponEquip&4 != 0 {
 				nox_xxx_playerSetState_4FA020(u, server.PlayerState14)
 				u.StateFrame = s.Frame()
 			} else {
 				nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
-				pl.Field8 &^= 0xff
+				pl.UnarmedAttackAnimationWord &^= 0xff
 			}
 		}
 		return a1, v68, true

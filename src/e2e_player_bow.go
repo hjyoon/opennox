@@ -97,7 +97,7 @@ func (sc *e2eScenario) CheckPlayerBow(item, name string) {
 			if unit.UpdateDataPlayer().EquippedWeapon != weapon || weapon.InvHolder != unit || quiver.InvHolder != unit || (*server.AmmoUseData)(quiver.UseData.Ptr).Charge1 != charge-1 {
 				e2eError(fmt.Errorf("bow completion changed equipment/charges"))
 			}
-			e2eLog.Printf("PLAYER BOW COMPLETE: item=%s shot=%d state=%d frame=%d deadline=%d", item, shot, unit.UpdateDataPlayer().State, noxServer.Frame(), unit.UpdateDataPlayer().Field0)
+			e2eLog.Printf("PLAYER BOW COMPLETE: item=%s shot=%d state=%d frame=%d deadline=%d", item, shot, unit.UpdateDataPlayer().State, noxServer.Frame(), unit.UpdateDataPlayer().NextAttackFrame)
 		})
 		sc.Wait(8, label+" settle")
 	}

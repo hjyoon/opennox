@@ -128,7 +128,7 @@ func initializeOptionsBackWindow_4A1A60() bool {
 	if win == nil {
 		return false
 	}
-	win.SetFunc93(handleMenuEscape_4A18E0)
+	win.SetInputProc(handleMenuEscape_4A18E0)
 	return true
 }
 
@@ -186,7 +186,7 @@ func (c *Client) loadMainMenuBackground_4A2210() int {
 		return 0
 	}
 	background := gui.MainBg.ChildByID(98)
-	background.SetFunc93(handleMenuEscape_4A18E0)
+	background.SetInputProc(handleMenuEscape_4A18E0)
 	background.SetDraw(drawMainMenuBackground_4A22A0)
 	loadMainMenuEyes()
 	gui.FocusMainBg()
@@ -262,7 +262,7 @@ func showCreditsNative() bool {
 	if credits == "" {
 		credits = "NOX\n\nCredits"
 	}
-	textWin.Func94(&gui.StaticTextSetText{Str: credits, Val: -1})
+	textWin.DispatchWindowMessage(&gui.StaticTextSetText{Str: credits, Val: -1})
 	const textWidth = 520
 	textSize := noxClient.r.GetStringSizeWrapped(textWin.DrawData().Font(), credits, textWidth)
 	if textSize.Y < noxClient.r.FontHeight(textWin.DrawData().Font()) {
@@ -275,8 +275,8 @@ func showCreditsNative() bool {
 	root.Flags &^= gui.StatusImage | gui.StatusNoFocus
 	root.DrawData().SetBackgroundImage(nil)
 	root.DrawData().SetBackgroundColor(color.Black)
-	root.SetFunc93(creditsWindowProc)
-	root.SetFunc94(creditsWindowProc)
+	root.SetInputProc(creditsWindowProc)
+	root.SetMessageProc(creditsWindowProc)
 	if root.ShowModal() != 0 || !root.Capture(true) {
 		root.Destroy()
 		return false
@@ -373,9 +373,9 @@ func showMainMenu_4A1C00() bool {
 		return false
 	}
 	mainMenuWindow_713834 = menuWin
-	menuWin.SetFunc93(handleMenuEscape_4A18E0)
+	menuWin.SetInputProc(handleMenuEscape_4A18E0)
 	topMenu := menuWin.ChildByID(110)
-	topMenu.SetFunc94(handleMainMenuEvent_4A1DC0)
+	topMenu.SetMessageProc(handleMainMenuEvent_4A1DC0)
 	mainMenuTopAnimation_713840 = createMenuSlideAnimation_43C5B0(topMenu, 0, 0, 0, -270, 0, 20, 0, -40)
 	if mainMenuTopAnimation_713840 == nil {
 		return false
@@ -386,7 +386,7 @@ func showMainMenu_4A1C00() bool {
 	_ = finishMainMenuSlideOut_4A1D80
 	mainMenuTopAnimation_713840.SlideOutDoneCallback = legacy.MainMenuSlideOutDoneCallback_4A1D80()
 	bottomMenu := menuWin.ChildByID(120)
-	bottomMenu.SetFunc94(handleMainMenuEvent_4A1DC0)
+	bottomMenu.SetMessageProc(handleMainMenuEvent_4A1DC0)
 	mainMenuBottomAnimation_71383C = createMenuSlideAnimation_43C5B0(bottomMenu, 0, 270, 0, 510, 0, -20, 0, 40)
 	if mainMenuBottomAnimation_71383C == nil {
 		return false
@@ -397,7 +397,7 @@ func showMainMenu_4A1C00() bool {
 	legacy.QueueMusicTrack_43D9B0(25, 100)
 	if noxflags.HasGame(noxflags.GameFlag26) {
 		mpBtn := menuWin.ChildByID(112)
-		menuWin.Func94(&WindowControlActivated{Control: mpBtn})
+		menuWin.DispatchWindowMessage(&WindowControlActivated{Control: mpBtn})
 	}
 	return true
 }

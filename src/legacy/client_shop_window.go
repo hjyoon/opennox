@@ -40,8 +40,8 @@ func Sub_478110() int {
 		return 0
 	}
 	if shopWindowEventC != nil {
-		root.SetFunc94C(shopWindowEventC)
-		root.SetFunc93C(shopWindowInputC)
+		root.SetMessageProcC(shopWindowEventC)
+		root.SetInputProcC(shopWindowInputC)
 		root.SetDrawC(shopWindowDrawC)
 		root.SetTooltipFunc(nil)
 	} else {

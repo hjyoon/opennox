@@ -145,7 +145,7 @@ func sliderPositionThumb(win *Window) {
 
 func sliderNotify(win *Window, code int, a1, a2 uintptr) {
 	if parent := win.DrawData().Window; parent != nil {
-		parent.Func94(AsWindowEvent(code, a1, a2))
+		parent.DispatchWindowMessage(AsWindowEvent(code, a1, a2))
 	}
 }
 

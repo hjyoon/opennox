@@ -83,7 +83,7 @@ func newClientRankWindow() *gui.Window {
 			clear(clientRankWindows[:])
 		}
 	})
-	root.SetFunc93C(clientRankProc.event)
+	root.SetInputProcC(clientRankProc.event)
 	root.SetDrawC(clientRankProc.draw)
 	clientRankSetTransparentColors(root.DrawData())
 	draw := gui.WindowData{Style: 32, TextColorVal: memmap.Uint32(0x85B3FC, 940)}
@@ -101,7 +101,7 @@ func newClientRankWindow() *gui.Window {
 			clientRankStoreWindow(1090060+8*column+4*page, win)
 			x += int(span)
 		}
-		container.SetFunc94C(clientRankProc.list)
+		container.SetMessageProcC(clientRankProc.list)
 		for column := range columns {
 			clientRankWindow(1090060 + 8*column + 4*page).SetParent(container)
 		}

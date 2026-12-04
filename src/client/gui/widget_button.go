@@ -31,7 +31,7 @@ func handleButtonFocusAndText_4A9250(win *Window, e WindowEvent) WindowEventResp
 			win.DrawData().StateFlags &^= 0x2
 		}
 		focusWord, _ := e.EventArgsC()
-		win.DrawData().Window.Func94(AsWindowEvent(EventControlFocusChanged, focusWord, uintptr(win.ID())))
+		win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlFocusChanged, focusWord, uintptr(win.ID())))
 		return RawEventResp(1)
 	case *StaticTextSetText:
 		win.DrawData().SetText(e.Str)
@@ -76,7 +76,7 @@ func HandleButtonInput_4A7F50(win *Window, e WindowEvent) WindowEventResp {
 				return RawEventResp(1)
 			}
 			if win.DrawData().StateFlags&0x4 != 0 {
-				win.DrawData().Window.Func94(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), 0))
+				win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), 0))
 				win.DrawData().StateFlags &^= 0x4
 			}
 			return RawEventResp(1)
@@ -93,12 +93,12 @@ func HandleButtonInput_4A7F50(win *Window, e WindowEvent) WindowEventResp {
 				return RawEventResp(0)
 			}
 			packedMousePosition, _ := e.EventArgsC()
-			win.DrawData().Window.Func94(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), packedMousePosition))
+			win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), packedMousePosition))
 			win.DrawData().StateFlags &^= 0x4
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
 			packedMousePosition, _ := e.EventArgsC()
-			win.DrawData().Window.Func94(AsWindowEvent(EventControlHeld, uintptr(unsafe.Pointer(win)), packedMousePosition))
+			win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlHeld, uintptr(unsafe.Pointer(win)), packedMousePosition))
 			return RawEventResp(1)
 		default:
 			return RawEventResp(0)
@@ -109,7 +109,7 @@ func HandleButtonInput_4A7F50(win *Window, e WindowEvent) WindowEventResp {
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().StateFlags |= 0x2
 				packedMousePosition, _ := e.EventArgsC()
-				win.DrawData().Window.Func94(AsWindowEvent(EventControlMouseEnter, uintptr(unsafe.Pointer(win)), packedMousePosition))
+				win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlMouseEnter, uintptr(unsafe.Pointer(win)), packedMousePosition))
 				win.Focus()
 			}
 			return RawEventResp(1)
@@ -117,7 +117,7 @@ func HandleButtonInput_4A7F50(win *Window, e WindowEvent) WindowEventResp {
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().StateFlags &^= 0x2
 				packedMousePosition, _ := e.EventArgsC()
-				win.DrawData().Window.Func94(AsWindowEvent(EventControlMouseLeave, uintptr(unsafe.Pointer(win)), packedMousePosition))
+				win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlMouseLeave, uintptr(unsafe.Pointer(win)), packedMousePosition))
 			}
 			if win.DrawData().StateFlags&0x4 != 0 {
 				win.DrawData().StateFlags &^= 0x4

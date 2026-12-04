@@ -40,7 +40,7 @@ func HideWOLFilter() int32 {
 		filter := wolServerFilterRecord(0)
 		child := func(id int32) *gui.Window { return legacyWindowChildByID(win, id) }
 		filter.checkLatency = wolFilterSelected(child(10028))
-		pingText := child(10031).Func94(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))
+		pingText := child(10031).DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))
 		var text *uint16
 		if pingText != nil {
 			text = (*uint16)(alloc.PointerFromNativeWord(pingText.EventRespC()))
@@ -77,16 +77,16 @@ func NewWOLFilter(parent *gui.Window) *gui.Window {
 	win.SetParent(parent)
 	options.SetParent(win)
 	if wolFilterProcC != nil {
-		win.SetFunc94C(wolFilterProcC)
-		options.SetFunc94C(wolFilterProcC)
+		win.SetMessageProcC(wolFilterProcC)
+		options.SetMessageProcC(wolFilterProcC)
 	} else {
-		options.SetFunc94(wolFilterEvent)
+		options.SetMessageProc(wolFilterEvent)
 	}
 	if filter.checkLatency != 0 {
 		child(10028).DrawData().StateFlags |= 4
 	}
 	text, free := alloc.CString16(strconv.FormatInt(int64(int32(filter.maxLatency)), 10))
-	child(10031).Func94(gui.AsWindowPointerEvent(gui.EventEntrySetText, unsafe.Pointer(text), ^uintptr(0)))
+	child(10031).DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventEntrySetText, unsafe.Pointer(text), ^uintptr(0)))
 	free()
 	for _, field := range []struct {
 		value uint32

@@ -67,7 +67,7 @@ func resetInventoryScroll() int32 {
 		return 0
 	}
 	slider := (*gui.SliderData)(win.WidgetData)
-	return int32(gui.EventRespInt(win.Func94(gui.AsWindowEvent(16394, uintptr(slider.Max), 0))))
+	return int32(gui.EventRespInt(win.DispatchWindowMessage(gui.AsWindowEvent(16394, uintptr(slider.Max), 0))))
 }
 
 func inventoryTrayOpen() bool {
@@ -113,7 +113,7 @@ func closeInventoryIdentify() bool {
 	inventoryTooltipItem, inventoryPreviousTooltipItem = nil, nil
 	text := memmap.PtrUint16(0x5D4594, 1063124)
 	copyLegacyWide(text, loadLocalizedString("thing.db:IdentifyDescription", inventoryStringsFile))
-	identify.ChildByID(9156).Func94(gui.AsWindowEvent(16399, 0, 0))
+	identify.ChildByID(9156).DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0))
 	inventoryWindowOwner.panel.Capture(false)
 	inventoryOwner.mode = 0
 	GetClient().Nox_client_setCursorType(0)

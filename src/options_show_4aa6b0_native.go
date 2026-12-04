@@ -16,7 +16,7 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 		storeRoot: legacy.OptionsStoreRoot4AA6B0,
 		advanced:  legacy.OptionsNewAdvanced4AA6B0,
 		root:      legacy.ShellOptionsRoot_7141AC,
-		setProc:   func(win *gui.Window) { win.SetFunc93C(legacy.MenuEscapeCallback_4A18E0()) },
+		setProc:   func(win *gui.Window) { win.SetInputProcC(legacy.MenuEscapeCallback_4A18E0()) },
 		tabWidth:  func(width int32) { noxClient.r.SetTabWidth(int(width)) },
 		newAnimation: func(win *gui.Window, args [8]int32) *gui.Anim {
 			return createMenuSlideAnimation_43C5B0(win, int(args[0]), int(args[1]), int(args[2]), int(args[3]), int(args[4]), int(args[5]), int(args[6]), int(args[7]))
@@ -35,7 +35,7 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 			gui.SetChildButtonImages_4B5700(slider, nil, nil, enabled, selected, highlight)
 		},
 		event: func(win *gui.Window, event int32, first, second uint32) {
-			win.Func94(gui.AsWindowEvent(int(event), uintptr(first), uintptr(second)))
+			win.DispatchWindowMessage(gui.AsWindowEvent(int(event), uintptr(first), uintptr(second)))
 		},
 		current: func(channel int32) uint32 {
 			switch channel {

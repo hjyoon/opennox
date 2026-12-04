@@ -53,7 +53,7 @@ func handleQuickbarNugget(win *gui.Window, event uint32) int32 {
 	if win == nil {
 		return 0
 	}
-	ri, slot := win.Field92()>>16, win.Field92()&0xffff
+	ri, slot := win.UserDataWord()>>16, win.UserDataWord()&0xffff
 	if ri >= 5 || slot >= 5 {
 		return 0
 	}
@@ -88,7 +88,7 @@ func drawQuickbarKey(win *gui.Window, _ *gui.WindowData) int {
 		return 0
 	}
 	render := GetClient().R2()
-	text := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.Event(win.Field92()+28), 1)
+	text := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.Event(win.UserDataWord()+28), 1)
 	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
 	render.DrawString(render.GetFonts().AsFont(quickbarControlStorage.font), text, win.GlobalPos())
 	return 1
@@ -98,7 +98,7 @@ func handleQuickbarArrow(win *gui.Window, event uint32) int32 {
 	if win == nil {
 		return 0
 	}
-	control := win.Field92()
+	control := win.UserDataWord()
 	if !localQuickbarPlayerHasFlag(2) && !inGameOptionsVisible() && !inGameInputBindingsVisible() {
 		if event == 5 {
 			if control <= 2 && quickbarControlStorage.left != nil {
@@ -134,7 +134,7 @@ func drawQuickbarArrow(win *gui.Window, data *gui.WindowData) int {
 	}
 	render := GetClient().R2()
 	pos := win.GlobalPos().Add(data.ImgPtVal)
-	if memmap.Int32(0x5D4594, 1049700) <= 0 || memmap.Int32(0x5D4594, 1049704) != int32(win.Field92()) {
+	if memmap.Int32(0x5D4594, 1049700) <= 0 || memmap.Int32(0x5D4594, 1049704) != int32(win.UserDataWord()) {
 		if data.BgImageHnd != nil {
 			render.DrawImageAt(render.GetBag().AsImage(data.BgImageHnd), pos)
 		}
@@ -318,7 +318,7 @@ func quickbarNuggetTooltip(win *gui.Window) int32 {
 	if win == nil {
 		return 0
 	}
-	row, slot := win.Field92()>>16, win.Field92()&0xffff
+	row, slot := win.UserDataWord()>>16, win.UserDataWord()&0xffff
 	if row >= 5 || slot >= 5 {
 		return 0
 	}

@@ -135,7 +135,7 @@ func nox_xxx_wndEditProcPre_488710(native *nox_window, event C.uint, arg1Word, a
 			}
 		}
 		if owner := win.DrawData().Window; owner != nil {
-			owner.Func94(gui.AsWindowEvent(gui.EventControlFocusChanged, uintptr(arg1Word), uintptr(win.ID())))
+			owner.DispatchWindowMessage(gui.AsWindowEvent(gui.EventControlFocusChanged, uintptr(arg1Word), uintptr(win.ID())))
 		}
 		return 1
 	case gui.EventEntryGetData:

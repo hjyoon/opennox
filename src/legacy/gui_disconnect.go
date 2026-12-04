@@ -23,7 +23,7 @@ func Sub_4AB260() int {
 	indicator.AnchorToCanvas(gui.CanvasEnd, gui.CanvasCenter)
 	disconnectIndicator = indicator
 	windowFieldImage(indicator, *memmap.PtrPtr(0x5D4594, 1309752), 1)
-	indicator.SetFunc93(nil)
+	indicator.SetInputProc(nil)
 	if disconnectDrawC != nil {
 		indicator.SetDrawC(disconnectDrawC)
 	} else {
@@ -33,10 +33,10 @@ func Sub_4AB260() int {
 	win := Nox_new_window_from_file("discon.wnd", disconnectWindowProc)
 	disconnectDialog = win
 	if disconnectProcC != nil {
-		win.SetFunc94C(disconnectProcC)
-		win.SetFunc93C(disconnectKeysC)
+		win.SetMessageProcC(disconnectProcC)
+		win.SetInputProcC(disconnectKeysC)
 	} else {
-		win.SetFunc93(disconnectWindowKeys)
+		win.SetInputProc(disconnectWindowKeys)
 	}
 	win.SetParent(nil)
 	end := win.EndPos
@@ -63,7 +63,7 @@ func disconnectKeyEvent(win *gui.Window, event, key int32) int32 {
 	}
 	if key == 57 {
 		p := GetClient().GetMousePos()
-		win.Func93(gui.AsWindowEvent(5, uintptr(uint32(p.X)|uint32(p.Y)<<16), 0))
+		win.DispatchInputEvent(gui.AsWindowEvent(5, uintptr(uint32(p.X)|uint32(p.Y)<<16), 0))
 	}
 	return 0
 }

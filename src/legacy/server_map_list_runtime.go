@@ -118,7 +118,7 @@ func applyServerOptionLabels(settings *server.Settings2) int32 {
 }
 
 func serverOptionText(win *gui.Window, event int, text unsafe.Pointer, value uintptr) uintptr {
-	reply := win.Func94(gui.AsWindowPointerEvent(event, text, value))
+	reply := win.DispatchWindowMessage(gui.AsWindowPointerEvent(event, text, value))
 	runtime.KeepAlive(text)
 	if reply == nil {
 		return 0

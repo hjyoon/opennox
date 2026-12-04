@@ -175,7 +175,7 @@ func (c *clientMapDownload) onMapDownloadPart(ind uint, data []byte) {
 
 func (c *clientMapDownload) setProgress(val int) int {
 	win2 := c.win.ChildByID(1603)
-	return gui.EventRespInt(win2.Func94(gui.AsWindowEvent(0x4020, uintptr(val), 0)))
+	return gui.EventRespInt(win2.DispatchWindowMessage(gui.AsWindowEvent(0x4020, uintptr(val), 0)))
 }
 
 func (c *clientMapDownload) onMapDownloadAbort() {

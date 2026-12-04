@@ -66,7 +66,7 @@ func Sub_4BFC90() int {
 		return 0
 	}
 	if serverKeyProcC != nil {
-		root.SetFunc94C(serverKeyProcC)
+		root.SetMessageProcC(serverKeyProcC)
 	}
 	root.AddCleanup(func() {
 		if serverKeyWindow == root {

@@ -59,7 +59,7 @@ func (st *westwoodLobbyScreen) openDialog(file string, controls ...uint) *gui.Wi
 		return nil
 	}
 	st.dialog = dialog
-	dialog.SetFunc93(westwoodDialogKey(st.closeDialog))
+	dialog.SetInputProc(westwoodDialogKey(st.closeDialog))
 	centerWestwoodModal(dialog)
 	return dialog
 }

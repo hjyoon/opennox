@@ -16,7 +16,7 @@ func TestOptionsInGame4ADF30NativeExtensionDispatch(t *testing.T) {
 	t.Cleanup(g.DestroyAll)
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	control := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 70, 12, nil)
-	root.SetFunc94C(OptionsInGameProc4ADF30())
+	root.SetMessageProcC(OptionsInGameProc4ADF30())
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, win := range []*gui.Window{root, control} {
 			if uintptr(win.C()) <= math.MaxUint32 {
@@ -43,7 +43,7 @@ func TestOptionsInGame4ADF30NativeExtensionDispatch(t *testing.T) {
 		sounds = append(sounds, id)
 	}
 	click := func() int {
-		return gui.EventRespInt(root.Func94(&gui.RawEvent{
+		return gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{
 			Event: 0x4007, Arg1: uintptr(control.C()), Arg2: ^uintptr(0),
 		}))
 	}
@@ -71,7 +71,7 @@ func TestOptionsInGame4ADF30NativeExtensionDispatch(t *testing.T) {
 	}
 	for _, event := range []int{1, 2, 21, 23, 0x4000, 0x4006, 0x4008, 0x400a} {
 		ids, sounds = nil, nil
-		if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: event})); got != 0 || len(ids) != 0 || len(sounds) != 0 {
+		if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: event})); got != 0 || len(ids) != 0 || len(sounds) != 0 {
 			t.Fatalf("event=%#x: return=%d extension=%v sounds=%v", event, got, ids, sounds)
 		}
 	}

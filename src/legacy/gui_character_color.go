@@ -102,8 +102,8 @@ func showCharacterColor() int32 {
 	if root == nil {
 		return 0
 	}
-	root.SetFunc94C(colorSelectionIDs.event)
-	root.SetFunc93C(MenuEscapeCallback_4A18E0())
+	root.SetMessageProcC(colorSelectionIDs.event)
+	root.SetInputProcC(MenuEscapeCallback_4A18E0())
 	animation := CreateMenuSlideAnimation_43C5B0(root, 0, 0, 0, -440, 0, 20, 0, -40)
 	colorSelectAnimation = animation
 	if animation == nil {
@@ -120,12 +120,12 @@ func showCharacterColor() int32 {
 	}
 	if legacyWords.colorSelectionUseDefaults_5B0D7C != 0 {
 		name := loadLocalizedString("DefaultName", colorSelectionStringsFile)
-		colorSelectName.Func94(gui.AsWindowPointerEvent(gui.EventEntrySetText, unsafe.Pointer(name), 0))
+		colorSelectName.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventEntrySetText, unsafe.Pointer(name), 0))
 	}
 	palette := root.ChildByID(760)
 	colorSelectPalette = palette
-	palette.SetFunc94C(colorSelectionIDs.event)
-	palette.SetFunc93C(colorSelectionIDs.paletteEvent)
+	palette.SetMessageProcC(colorSelectionIDs.event)
+	palette.SetInputProcC(colorSelectionIDs.paletteEvent)
 	palette.SetParent(nil)
 	Sub_4BFAD0()
 	root.ChildByID(740).SetDrawC(colorSelectionIDs.modelDraw)
@@ -153,7 +153,7 @@ func initColorSelection() int32 {
 	result := int32(legacyWords.colorSelectionUseDefaults_5B0D7C)
 	if result == 0 {
 		base := colorSelectProfile.C()
-		colorSelectName.Func94(gui.AsWindowPointerEvent(gui.EventEntrySetText, base, 0))
+		colorSelectName.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventEntrySetText, base, 0))
 		for i, off := range [...]int{71, 68, 74, 77, 80} {
 			group := int32(1)
 			if i == 0 {
@@ -237,7 +237,7 @@ func copyColorSelectionName(dst, src *uint16) {
 
 func colorSelectionName(dst *uint16) {
 	var name *uint16
-	if result := colorSelectName.Func94(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0)); result != nil {
+	if result := colorSelectName.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0)); result != nil {
 		name = (*uint16)(alloc.PointerFromNativeWord(result.EventRespC()))
 	}
 	if name == nil {

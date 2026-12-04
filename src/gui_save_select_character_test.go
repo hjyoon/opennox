@@ -53,7 +53,7 @@ func TestSaveCharacterSelectionRejectsUnavailableSlot(t *testing.T) {
 				saveNamePendingDeletion_7139FC = "unchanged delete choice"
 				*deleteIndex = 7
 				calls := 0
-				list.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+				list.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 					calls++
 					a, b := ev.EventArgsC()
 					if ev.EventCode() != 0x4014 || a != 0 || b != 0 {

@@ -35,7 +35,7 @@ func openServerRoster(parent *gui.Window) *gui.Window {
 		return nil
 	}
 	if serverRosterProcC != nil {
-		root.SetFunc94C(serverRosterProcC)
+		root.SetMessageProcC(serverRosterProcC)
 	}
 	serverWindows.removeTeam = root.ChildByID(10507)
 	serverWindows.renameTeam = root.ChildByID(10509)

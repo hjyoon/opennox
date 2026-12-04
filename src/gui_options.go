@@ -98,7 +98,7 @@ func nox_video_setMenuOptions(root *gui.Window) {
 		}
 		id := uint(guiIDMenuExt + i)
 		if res == mode {
-			root.ChildByID(id).Func94(gui.AsWindowEvent(0x4008, 0, 0))
+			root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(0x4008, 0, 0))
 			storeOptionsResolution(mode)
 			return
 		}
@@ -195,11 +195,11 @@ func guiEnhanceOptions(root *gui.Window) {
 	c.GUI.NewStaticText(root, 315, 112, 220, 140, 16, true, false, "").
 		SetLocalizedText(func() string { return c.language.text("Gamma", "감마") })
 	NewHorizontalSlider(root, 316, 120, 236, 120, 16, 0, 100).
-		Func94(gui.AsWindowEvent(0x400A, uintptr(getGammaSlider()), 0))
+		DispatchWindowMessage(gui.AsWindowEvent(0x400A, uintptr(getGammaSlider()), 0))
 	c.GUI.NewStaticText(root, 317, 112, 258, 140, 16, true, false, "").
 		SetLocalizedText(func() string { return c.language.text("Sensitivity", "마우스 감도") })
 	NewHorizontalSlider(root, 318, 120, 274, 120, 16, 1, 100).
-		Func94(gui.AsWindowEvent(0x400A, uintptr((math.Log10(float64(noxClient.GetSensitivity()))+1.0)*50), 0))
+		DispatchWindowMessage(gui.AsWindowEvent(0x400A, uintptr((math.Log10(float64(noxClient.GetSensitivity()))+1.0)*50), 0))
 	c.addOptionsLanguage(root)
 }
 
@@ -307,7 +307,7 @@ func finishOptionsMenuSlideOut_4AAA10() int {
 
 func syncInputPickupButton(root *gui.Window) {
 	id := uint(971 + legacy.PickupMouseButton_430AF0())
-	root.ChildByID(id).Func94(gui.AsWindowEvent(0x4008, 0, 0))
+	root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(0x4008, 0, 0))
 }
 
 func handleGameInputOptionsEvent_4C3A90(windowWord, event int, sender unsafe.Pointer, eventData int) int {

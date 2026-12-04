@@ -51,7 +51,7 @@ func wolDetailsString(key string) *uint16 {
 }
 
 func wolInfoAppend(text *uint16, style int) {
-	wolWindowStorage.serverDetails.Func94(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), uintptr(style)))
+	wolWindowStorage.serverDetails.DispatchWindowMessage(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), uintptr(style)))
 }
 
 func wolInfoSeparator(offset uintptr) {
@@ -108,7 +108,7 @@ func populateWOLServerDetails(record *Nox_gui_server_ent_t) {
 	resolution := int32(record.ResolutionAndFlags & 0x7f)
 	buffer, release := alloc.New([512]uint16{})
 	defer release()
-	wolWindowStorage.serverDetails.Func94(gui.AsWindowEvent(16399, 0, 0))
+	wolWindowStorage.serverDetails.DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0))
 	wolInfoAppend(wolDetailsString("Name"), 14)
 	name := record.ServerName()
 	if name == "" {

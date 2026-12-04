@@ -80,5 +80,5 @@ func nox_xxx_pointInRect_4281F0(p image.Point, r image.Rectangle) bool {
 }
 
 func sub_46AEE0(a1 *gui.Window, a2 string) {
-	a1.Func94(&gui.StaticTextSetText{Str: a2})
+	a1.DispatchWindowMessage(&gui.StaticTextSetText{Str: a2})
 }

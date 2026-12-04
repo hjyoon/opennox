@@ -18,7 +18,7 @@ import (
 )
 
 func e2eConsoleInput() string {
-	return eventRespStr(guiCon.input.Func94(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0)))
+	return eventRespStr(guiCon.input.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0)))
 }
 
 func e2eConsoleLines() string {

@@ -89,7 +89,7 @@ func handleGameConnectionTypeEvent(control *gui.Window) int {
 	if list == nil {
 		return 1
 	}
-	selected := gui.EventRespInt(list.Func94(gui.AsWindowEvent(0x4014, 0, 0)))
+	selected := gui.EventRespInt(list.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0)))
 	if selected < 0 || selected >= gameConnectionTypes {
 		return 1
 	}

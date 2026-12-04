@@ -180,7 +180,7 @@ func Sub_46A730() unsafe.Pointer {
 		return nil
 	}
 	if clientChatWindowProcC != nil {
-		root.SetFunc94C(clientChatWindowProcC)
+		root.SetMessageProcC(clientChatWindowProcC)
 	}
 	root.AddCleanup(func() {
 		if clientChatRoot == root {
@@ -201,9 +201,9 @@ func Sub_46A730() unsafe.Pointer {
 		return nil
 	}
 	if clientChatEntryProcC != nil {
-		entry.SetFunc93C(clientChatEntryProcC)
+		entry.SetInputProcC(clientChatEntryProcC)
 	} else {
-		entry.SetFunc93(clientChatTypingProc)
+		entry.SetInputProc(clientChatTypingProc)
 	}
 	return root.C()
 }

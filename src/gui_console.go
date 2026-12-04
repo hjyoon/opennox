@@ -106,7 +106,7 @@ func (c *guiConsole) Handle(ctx context.Context, r slog.Record) error {
 
 func (c *guiConsole) Print(cl console.Color, str string) {
 	if c.enabled && c.scrollbox != nil {
-		c.scrollbox.Func94(&WindowListAddText{Text: str, ColorIndex: int(cl)})
+		c.scrollbox.DispatchWindowMessage(&WindowListAddText{Text: str, ColorIndex: int(cl)})
 	}
 }
 
@@ -127,7 +127,7 @@ func (c *guiConsole) PrintOrError(cl console.Color, str string) {
 }
 
 func (c *guiConsole) Clear() {
-	c.scrollbox.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	c.scrollbox.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 }
 
 func (c *guiConsole) Init(sz image.Point) *gui.Window {
@@ -197,7 +197,7 @@ func (c *guiConsole) Init(sz image.Point) *gui.Window {
 	drawData.SetText("")
 	drawData.Style = gui.StyleEntryField
 	c.input = legacy.Nox_gui_newEntryField_488500(c.root, 16393, 0, int(memmap.Int32(0x5D4594, 833708))-20, int(memmap.Int32(0x5D4594, 833704)), 20, drawData, inpData)
-	c.input.SetFunc93(c.inputProc)
+	c.input.SetInputProc(c.inputProc)
 	root, list, entry := c.root, c.scrollbox, c.input
 	root.OnCanvasResize(func(_, canvas image.Point) {
 		size := image.Pt(canvas.X-1, canvas.Y/2)
@@ -365,7 +365,7 @@ func (c *guiConsole) nox_gui_console_Enter_450FD0() {
 	if wd.CharacterInputPending != 0 {
 		return
 	}
-	cmd := eventRespStr(c.input.Func94(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0)))
+	cmd := eventRespStr(c.input.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0)))
 	if c.wantsPass && c.password != "" {
 		if cmd != c.password {
 			s := strMan.GetStringInFile("INVALIDPASSWORD", "C:\\NoxPost\\src\\Client\\Gui\\guicon.c")
@@ -375,7 +375,7 @@ func (c *guiConsole) nox_gui_console_Enter_450FD0() {
 			s := strMan.GetStringInFile("ConsoleUnlocked", "C:\\NoxPost\\src\\Client\\Gui\\guicon.c")
 			c.PrintOrError(console.ColorRed, s)
 		}
-		c.input.Func94(gui.AsWindowEvent(gui.EventEntrySetText, uintptr(memmap.PtrOff(0x5D4594, 833744)), 0))
+		c.input.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntrySetText, uintptr(memmap.PtrOff(0x5D4594, 833744)), 0))
 		return
 	}
 	c.Print(console.ColorWhite, "> "+cmd)
@@ -385,7 +385,7 @@ func (c *guiConsole) nox_gui_console_Enter_450FD0() {
 		}
 		execConsoleCmd(context.Background(), cmd)
 	}
-	c.input.Func94(gui.AsWindowEvent(gui.EventEntrySetText, uintptr(memmap.PtrOff(0x5D4594, 833748)), 0))
+	c.input.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntrySetText, uintptr(memmap.PtrOff(0x5D4594, 833748)), 0))
 }
 
 func (c *guiConsole) cmdClear(ctx context.Context, _ *console.Console, tokens []string) bool {

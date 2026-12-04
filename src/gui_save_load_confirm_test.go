@@ -37,7 +37,7 @@ func TestSaveLoadConfirmRejectsUnavailableSlot(t *testing.T) {
 			copy(campaignSaveSlots_6D8588[0].PathBuf[:], "Save/AUTOSAVE/Player.plr")
 			before := campaignSaveSlots_6D8588
 			calls := 0
-			win.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+			win.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 				calls++
 				a, b := ev.EventArgsC()
 				if ev.EventCode() != 0x4014 || a != 0 || b != 0 {

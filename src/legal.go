@@ -78,13 +78,13 @@ func nox_game_showLegal_4CC4E0() {
 		vers += "\n\nRelease " + version.Latest() + " is now available!"
 		versText.SetPos(versText.Offs().Add(image.Pt(0, 10)))
 	}
-	versText.Func94(&gui.StaticTextSetText{Str: vers})
-	win.ChildByID(9998).Func94(&gui.StaticTextSetText{Str: " "})
+	versText.DispatchWindowMessage(&gui.StaticTextSetText{Str: vers})
+	win.ChildByID(9998).DispatchWindowMessage(&gui.StaticTextSetText{Str: " "})
 	win.ChildByID(9970).SetDraw(sub_4CC6F0)
 	nox_win_legalBg_timer = 300
 	if noxflags.HasGame(noxflags.GameFlag26) {
 		v6 := win.ChildByID(9901)
-		win.Func94(&WindowControlActivated{Control: v6})
+		win.DispatchWindowMessage(&WindowControlActivated{Control: v6})
 	}
 	legacy.QueueMusicTrack_43D9B0(14, 100)
 	nox_client_onShowLegal(win)

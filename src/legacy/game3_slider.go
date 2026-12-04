@@ -29,7 +29,7 @@ func sliderWidgetEvent(w *gui.Window, e int, a, b uintptr) uintptr {
 	if w == nil {
 		return 0
 	}
-	r := w.Func94(gui.AsWindowEvent(e, a, b))
+	r := w.DispatchWindowMessage(gui.AsWindowEvent(e, a, b))
 	if r == nil {
 		return 0
 	}
@@ -41,7 +41,7 @@ func game3SliderThumb(w *gui.Window, x, y int32) {
 	}
 }
 func game3WidgetNotify(w *gui.Window, owner *gui.Window, e int, value int32) {
-	owner.Func94(gui.AsWindowPointerEvent(e, unsafe.Pointer(w), uintptr(value)))
+	owner.DispatchWindowMessage(gui.AsWindowPointerEvent(e, unsafe.Pointer(w), uintptr(value)))
 }
 
 // Finite, representable conversion matches C truncation toward zero. The

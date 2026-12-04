@@ -126,8 +126,8 @@ func (st *westwoodLobbyScreen) show() bool {
 		st.previousTabWidth = render.TabWidth()
 		render.SetTabWidth(westwoodLobbyTabWidth)
 	}
-	root.SetFunc94(st.proc)
-	root.SetFunc93(handleMenuEscape_4A18E0)
+	root.SetMessageProc(st.proc)
+	root.SetInputProc(handleMenuEscape_4A18E0)
 	root.AddCleanup(func() {
 		if st.root == root {
 			st.releaseWindow()
@@ -138,7 +138,7 @@ func (st *westwoodLobbyScreen) show() bool {
 	westwoodScrollbar(root, root.ChildByID(1909), 1924, 1925, 1923)
 	gui.SetScrollListBoxTextMode(root.ChildByID(1907))
 	for _, id := range []uint{1908, 1909} {
-		root.ChildByID(id).SetFunc93(westwoodLobbyListInput)
+		root.ChildByID(id).SetInputProc(westwoodLobbyListInput)
 	}
 	root.ChildByID(westwoodLobbyFind).SetEnabled(st.chat != nil)
 	root.ChildByID(westwoodLobbyOpts).SetEnabled(st.chat != nil)
@@ -171,7 +171,7 @@ func westwoodLobbyListInput(win *gui.Window, ev gui.WindowEvent) gui.WindowEvent
 			button = d.ScrollDownButton
 		}
 		if button != nil {
-			win.Func94(gui.AsWindowPointerEvent(0x4007, button, 0))
+			win.DispatchWindowMessage(gui.AsWindowPointerEvent(0x4007, button, 0))
 		}
 	}
 	return nil
@@ -179,7 +179,7 @@ func westwoodLobbyListInput(win *gui.Window, ev gui.WindowEvent) gui.WindowEvent
 
 func (st *westwoodLobbyScreen) showRooms() {
 	list := st.root.ChildByID(1908)
-	list.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	list.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	for i, room := range st.rooms {
 		count, ok := st.roomUsers[strings.ToLower(room.ID)]
 		if !ok {
@@ -189,7 +189,7 @@ func (st *westwoodLobbyScreen) showRooms() {
 		label := fmt.Sprintf("%s\t%d", westwoodRoomName(room), count)
 		gui.AddScrollListBoxLineColor(list, label, westwoodNameColor)
 		if strings.EqualFold(st.channel, room.ID) {
-			list.Func94(gui.AsWindowEvent(0x4013, uintptr(i), 0))
+			list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(i), 0))
 		}
 	}
 }
@@ -228,7 +228,7 @@ func (st *westwoodLobbyScreen) setChannelTitle() {
 	if st.channel != "" {
 		title = westwoodChatText("WolChat.c:messageTitle", st.profile.Name, st.channelName())
 	}
-	st.root.ChildByID(1916).Func94(&gui.StaticTextSetText{Str: title, Val: -1})
+	st.root.ChildByID(1916).DispatchWindowMessage(&gui.StaticTextSetText{Str: title, Val: -1})
 	st.root.ChildByID(1913).SetEnabled(st.channel != "")
 	st.root.ChildByID(1903).SetEnabled(st.client != nil)
 }
@@ -303,12 +303,12 @@ func (st *westwoodLobbyScreen) updateChat() {
 	if !slices.Equal(st.users, snap.Users) {
 		st.users = snap.Users
 		list := st.root.ChildByID(1909)
-		list.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+		list.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 		for _, name := range st.users {
 			gui.AddScrollListBoxLineColor(list, name, westwoodNameColor)
 		}
 		if i := slices.Index(st.users, st.recipient); i >= 0 {
-			list.Func94(gui.AsWindowEvent(0x4013, uintptr(i), 0))
+			list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(i), 0))
 		} else {
 			st.recipient = ""
 		}
@@ -434,7 +434,7 @@ func (st *westwoodLobbyScreen) showWait(id strman.ID) bool {
 	if st.wait == nil {
 		return false
 	}
-	st.wait.SetFunc94(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	st.wait.SetMessageProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if click, ok := ev.(*WindowControlActivated); ok && click.Control.ID() == guiDialogDisconnectID {
 			st.cancelRequest()
 			backFromWestwoodLobby()
@@ -593,7 +593,7 @@ func (st *westwoodLobbyScreen) chooseRecipient(index int) {
 	} else {
 		st.recipient = st.users[index]
 	}
-	st.root.ChildByID(1909).Func94(gui.AsWindowEvent(0x4013, uintptr(index), 0))
+	st.root.ChildByID(1909).DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(index), 0))
 }
 
 func (st *westwoodLobbyScreen) releaseWindow() {

@@ -32,23 +32,23 @@ func TestProgressBarNativeParentAndValue(t *testing.T) {
 	if win.DrawData().Window != parent {
 		t.Fatalf("draw owner = %p, want %p", win.DrawData().Window, parent)
 	}
-	if win.ext().Func94 == nil || win.ext().Draw == nil || win.field94 != nil || win.drawFunc != nil {
+	if win.ext().MessageProc == nil || win.ext().Draw == nil || win.messageProc != nil || win.drawFunc != nil {
 		t.Fatal("progress bar callbacks are not native Go callbacks")
 	}
 
-	win.Func94(AsWindowEvent(progressBarSetValueEvent, 42, 0))
+	win.DispatchWindowMessage(AsWindowEvent(progressBarSetValueEvent, 42, 0))
 	if got := progressBarValue(win); got != 42 {
 		t.Fatalf("progress = %d, want 42", got)
 	}
-	win.Func94(AsWindowEvent(progressBarSetValueEvent, 101, 0))
+	win.DispatchWindowMessage(AsWindowEvent(progressBarSetValueEvent, 101, 0))
 	if got := progressBarValue(win); got != 42 {
 		t.Fatalf("progress after 101 = %d, want 42", got)
 	}
-	win.Func94(AsWindowEvent(progressBarSetValueEvent, ^uintptr(0), 0))
+	win.DispatchWindowMessage(AsWindowEvent(progressBarSetValueEvent, ^uintptr(0), 0))
 	if got := progressBarValue(win); got != 42 {
 		t.Fatalf("progress after -1 = %d, want 42", got)
 	}
-	win.Func94(AsWindowEvent(progressBarSetValueEvent, 100, 0))
+	win.DispatchWindowMessage(AsWindowEvent(progressBarSetValueEvent, 100, 0))
 	if got := progressBarValue(win); got != 100 {
 		t.Fatalf("progress = %d, want 100", got)
 	}

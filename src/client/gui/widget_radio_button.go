@@ -65,7 +65,7 @@ func RadioButtonInit(win *Window) {
 
 func radioButtonNotify(win *Window, code int, firstArg, secondArg uintptr) {
 	if parent := win.DrawData().Window; parent != nil {
-		parent.Func94(AsWindowEvent(code, firstArg, secondArg))
+		parent.DispatchWindowMessage(AsWindowEvent(code, firstArg, secondArg))
 	}
 }
 

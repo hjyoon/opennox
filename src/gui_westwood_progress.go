@@ -20,7 +20,7 @@ func (st *westwoodOnlineScreen) showLoginProgress() *gui.Window {
 		return nil
 	}
 	showWestwoodProgressStage(update)
-	win.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	win.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		switch ev := ev.(type) {
 		case gui.WindowFocus:
 			return gui.RawEventResp(1)
@@ -36,7 +36,7 @@ func (st *westwoodOnlineScreen) showLoginProgress() *gui.Window {
 		}
 		return nil
 	})
-	win.SetFunc93(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	win.SetInputProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if ev, ok := ev.(gui.WindowKeyPress); ok && ev.Key == keybind.KeyEsc {
 			if ev.Pressed {
 				st.cancelLogin()

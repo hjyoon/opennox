@@ -37,7 +37,7 @@ func quitMenuCanAutoSave445830() bool {
 
 func setEscapeMenuText(win *gui.Window, id strman.ID) {
 	text := GetServer().S().Strings().GetStringInFile(id, escapeMenuStringsFile)
-	win.Func94(&gui.StaticTextSetText{Str: text})
+	win.DispatchWindowMessage(&gui.StaticTextSetText{Str: text})
 }
 
 func showEscapeSolo(menu *gui.Window) {

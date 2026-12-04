@@ -28,7 +28,7 @@ func openAdvancedServerOptions(settings *server.Settings2) int {
 		return 0
 	}
 	if advancedServerProcC != nil {
-		root.SetFunc94C(advancedServerProcC)
+		root.SetMessageProcC(advancedServerProcC)
 	}
 	root.AddCleanup(func() {
 		if advancedServerWindow == root {
@@ -39,9 +39,9 @@ func openAdvancedServerOptions(settings *server.Settings2) int {
 	root.StackPush()
 	root.ShowModal()
 	if advancedServerClickC != nil {
-		root.SetFunc93C(advancedServerClickC)
+		root.SetInputProcC(advancedServerClickC)
 	} else {
-		root.SetFunc93(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
+		root.SetInputProc(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
 	}
 	GetClient().Cli().GUI.Focus(root)
 	return initializeAdvancedServerOptions(settings)

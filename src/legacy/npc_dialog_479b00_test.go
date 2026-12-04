@@ -26,7 +26,7 @@ func npcDialogTestState479B00(t *testing.T) (*gui.Window, *gui.Window, *uint32, 
 	t.Cleanup(g.DestroyAll)
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 400, 140, nil)
 	button := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 80, 20, nil)
-	root.SetFunc94C(NPCDialogProc479B00())
+	root.SetMessageProcC(NPCDialogProc479B00())
 	if unsafe.Sizeof(uintptr(0)) > 4 && (uintptr(root.C()) <= math.MaxUint32 || uintptr(button.C()) <= math.MaxUint32) {
 		t.Fatalf("windows %p/%p did not exceed 4 GiB", root, button)
 	}
@@ -82,7 +82,7 @@ func TestNPCDialogNative479B00RepeatAbove4GiB(t *testing.T) {
 		t.Fatalf("filename %p did not exceed 4 GiB", filename)
 	}
 	*memmap.PtrPtr(0x5D4594, 1115312) = unsafe.Pointer(filename)
-	if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C()), Arg2: ^uintptr(0)})); got != 0 {
+	if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C()), Arg2: ^uintptr(0)})); got != 0 {
 		t.Fatalf("Repeat return=%d", got)
 	}
 	if got := Dialogs.RequestedFile(); got != "War01A.scr:Opening-voice-file" {
@@ -116,7 +116,7 @@ func TestNPCDialogNative479B00ButtonsPauseAndHidden(t *testing.T) {
 						}
 						calls++
 					}
-					if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C()), Arg2: ^uintptr(0)})); got != 0 {
+					if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C()), Arg2: ^uintptr(0)})); got != 0 {
 						t.Fatalf("callback return=%d", got)
 					}
 					wantChoice, wantFile, wantSound := byte(0xA5), "", 0
@@ -161,7 +161,7 @@ func TestNPCDialogNative479B00ReadsLiveFileAfterSound(t *testing.T) {
 				*npcDialogPauseSlot479B00() = 1
 				*memmap.PtrPtr(0x5D4594, 1115312) = unsafe.Pointer(after)
 			}
-			if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C())})); got != 0 {
+			if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C())})); got != 0 {
 				t.Fatalf("return=%d", got)
 			}
 			wantFile, wantChoice := "", byte(0xA5)
@@ -188,7 +188,7 @@ func TestNPCDialogNative479B00NonClickAndNull(t *testing.T) {
 		t.Run(fmt.Sprintf("event_%x", event), func(t *testing.T) {
 			root, _, _, list := npcDialogTestState479B00(t)
 			ClientPlaySoundSpecial = func(sound.ID, int) { t.Fatal("non-click played sound") }
-			if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: event, Arg1: ^uintptr(0)})); got != 0 || len(list.CopyPacketsA(31, netlist.Kind0)) != 0 {
+			if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: event, Arg1: ^uintptr(0)})); got != 0 || len(list.CopyPacketsA(31, netlist.Kind0)) != 0 {
 				t.Fatalf("non-click return=%d", got)
 			}
 		})
@@ -197,7 +197,7 @@ func TestNPCDialogNative479B00NonClickAndNull(t *testing.T) {
 		root, _, _, list := npcDialogTestState479B00(t)
 		var sounds int
 		ClientPlaySoundSpecial = func(sound.ID, int) { sounds++ }
-		if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007})); got != 0 || sounds != 1 || len(list.CopyPacketsA(31, netlist.Kind0)) != 0 || *memmap.PtrUint8(0x5D4594, 1123516) != 0xA5 {
+		if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007})); got != 0 || sounds != 1 || len(list.CopyPacketsA(31, netlist.Kind0)) != 0 || *memmap.PtrUint8(0x5D4594, 1123516) != 0xA5 {
 			t.Fatalf("null-button return=%d sound=%d", got, sounds)
 		}
 	})
@@ -218,7 +218,7 @@ func TestNPCDialogNative479B00EmptyAndDisabledRepeat(t *testing.T) {
 				defer free()
 				*memmap.PtrPtr(0x5D4594, 1115312) = unsafe.Pointer(file)
 			}
-			if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C())})); got != 0 || Dialogs.RequestedFile() != "previous-request" || len(list.CopyPacketsA(31, netlist.Kind0)) != 0 {
+			if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C())})); got != 0 || Dialogs.RequestedFile() != "previous-request" || len(list.CopyPacketsA(31, netlist.Kind0)) != 0 {
 				t.Fatalf("return=%d file=%q", got, Dialogs.RequestedFile())
 			}
 		})
@@ -238,7 +238,7 @@ func TestNPCDialogNative479B00FullQueueDoesNotUndoChoice(t *testing.T) {
 			if id != 3906 {
 				want = byte(id - 3907)
 			}
-			if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C())})); got != 0 || *memmap.PtrUint8(0x5D4594, 1123516) != want || !bytes.Equal(list.CopyPacketsA(31, netlist.Kind0), full) {
+			if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C())})); got != 0 || *memmap.PtrUint8(0x5D4594, 1123516) != want || !bytes.Equal(list.CopyPacketsA(31, netlist.Kind0), full) {
 				t.Fatalf("return=%d choice=%d", got, *memmap.PtrUint8(0x5D4594, 1123516))
 			}
 		})

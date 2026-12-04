@@ -19,17 +19,17 @@ func TestStaticTextRetainsGoBufferWhileDisplayed(t *testing.T) {
 		t.Fatalf("static text lost its initial buffer or layout fields: %+v", data)
 	}
 	replacement := [...]uint16{'b', 0}
-	win.Func94(AsWindowPointerEvent(eventStaticTextSetText, unsafe.Pointer(&replacement[0]), 0))
+	win.DispatchWindowMessage(AsWindowPointerEvent(eventStaticTextSetText, unsafe.Pointer(&replacement[0]), 0))
 	runtime.GC()
 	replacement[0] = 'c'
 	if data.Text != &replacement[0] || alloc.GoString16(data.Text) != "c" {
 		t.Fatalf("static text lost its live buffer: %p, %q", data.Text, alloc.GoString16(data.Text))
 	}
-	win.Func94(&StaticTextSetText{})
+	win.DispatchWindowMessage(&StaticTextSetText{})
 	if data.Text != nil {
 		t.Fatal("clearing static text retained its previous buffer")
 	}
-	win.Func94(AsWindowPointerEvent(eventStaticTextSetText, unsafe.Pointer(&replacement[0]), 0))
+	win.DispatchWindowMessage(AsWindowPointerEvent(eventStaticTextSetText, unsafe.Pointer(&replacement[0]), 0))
 	win.Destroy()
 	g.FreeDestroyed()
 	if alloc.TryFreePtr(unsafe.Pointer(data)) {

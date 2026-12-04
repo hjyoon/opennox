@@ -32,7 +32,7 @@ func putServerOptionsLabel(id uint, text *uint16) int32 {
 	} else {
 		win = root.ChildByID(id)
 	}
-	result := win.Func94(gui.AsWindowPointerEvent(16385, unsafe.Pointer(text), ^uintptr(0)))
+	result := win.DispatchWindowMessage(gui.AsWindowPointerEvent(16385, unsafe.Pointer(text), ^uintptr(0)))
 	if result == nil {
 		return 0
 	}

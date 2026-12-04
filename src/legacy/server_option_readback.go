@@ -17,7 +17,7 @@ func serverOptionChild(root *gui.Window, id uint) *gui.Window {
 }
 
 func serverOptionEvent(win *gui.Window, event int, a, b uintptr) uintptr {
-	reply := win.Func94(gui.AsWindowEvent(event, a, b))
+	reply := win.DispatchWindowMessage(gui.AsWindowEvent(event, a, b))
 	if reply == nil {
 		return 0
 	}

@@ -586,7 +586,7 @@ func (r *Refactorer) visitGoCall(n *ast.CallExpr, fnc *ast.Ident) {
 		}
 	case "nox_window_call_field_93":
 		if len(n.Args) == 4 {
-			n.Fun = recvCall(n.Args[0], "Func93")
+			n.Fun = recvCall(n.Args[0], "DispatchInputEvent")
 			n.Args = []ast.Expr{call("asWindowEvent", n.Args[1:]...)}
 			r.fileChanged = true
 			r.visitCall(n)
@@ -599,7 +599,7 @@ func (r *Refactorer) visitGoCall(n *ast.CallExpr, fnc *ast.Ident) {
 		fallthrough
 	case "nox_window_call_field_94":
 		if len(n.Args) == 4 {
-			n.Fun = recvCall(n.Args[0], "Func94")
+			n.Fun = recvCall(n.Args[0], "DispatchWindowMessage")
 			n.Args = []ast.Expr{call("asWindowEvent", n.Args[1:]...)}
 			r.fileChanged = true
 			r.visitCall(n)

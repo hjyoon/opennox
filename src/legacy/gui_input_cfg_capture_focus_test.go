@@ -59,7 +59,7 @@ func newInputCfgCaptureFocusFixture4CC170(t *testing.T) (*gui.GUI, *gui.Window, 
 	gui.MainBg = background
 	shellInputBindings.prompt = prompt
 	shellInputBindings.selected = nil
-	prompt.SetFunc93C(inputCfgCapturePromptCEntry4CC170)
+	prompt.SetInputProcC(inputCfgCapturePromptCEntry4CC170)
 	if got := prompt.StackPush(); got != 0 {
 		t.Fatalf("modal stack push: %d", got)
 	}
@@ -95,7 +95,7 @@ func TestInputCfgCaptureCExitRestoresShellFocus(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g, root, prompt, background := newInputCfgCaptureFocusFixture4CC170(t)
-			if got := gui.EventRespInt(prompt.Func93(tc.event)); got != tc.result {
+			if got := gui.EventRespInt(prompt.DispatchInputEvent(tc.event)); got != tc.result {
 				t.Fatalf("C callback response=%d, want %d", got, tc.result)
 			}
 			wantFocus, wantStack := prompt, prompt
@@ -123,7 +123,7 @@ func TestInputCfgCaptureQueuedKeysDoNotDismissParent(t *testing.T) {
 			h.SetDrawWinSize(image.Pt(640, 480))
 			g.SetInput(h)
 			var parentEscapes int
-			background.SetFunc93(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+			background.SetInputProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 				if key, ok := ev.(gui.WindowKeyPress); ok && key.Key == keybind.KeyEsc {
 					if key.Pressed {
 						parentEscapes++

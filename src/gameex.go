@@ -349,7 +349,7 @@ func gameexOnKeyboardPress(key keybind.Key) {
 			for i, entry := range gameExOptionLabels {
 				label := alloc.GoString16S(entry[:])
 				id := uint(1521 + i)
-				optionsList.Func94(&WindowListAddText{Text: label, ColorIndex: -1})
+				optionsList.DispatchWindowMessage(&WindowListAddText{Text: label, ColorIndex: -1})
 				checked := legacy.GetFlagValueFromFlagIndex(int(id)-1519)&legacy.GameExFlags_98085A() != 0
 				checkbox := gameExOptionsWindow_10012BD0.ChildByID(id)
 				checkbox.DrawData().SetStateFlags(0x4, checked)

@@ -22,7 +22,7 @@ func loadWindowFromFile(name string, fnc unsafe.Pointer) *nox_window {
 		return nil
 	}
 	if fnc != nil {
-		win.SetFunc94C(fnc)
+		win.SetMessageProcC(fnc)
 	}
 	return (*nox_window)(win.C())
 }

@@ -27,7 +27,7 @@ func openServerSpellFilter(parent *gui.Window) *gui.Window {
 		return nil
 	}
 	if serverSpellFilterProcC != nil {
-		root.SetFunc94C(serverSpellFilterProcC)
+		root.SetMessageProcC(serverSpellFilterProcC)
 	}
 	root.AddCleanup(func() {
 		if serverWindows.spellFilter == root {

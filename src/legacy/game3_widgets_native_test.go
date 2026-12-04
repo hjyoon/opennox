@@ -209,7 +209,7 @@ func TestGame3WidgetsNativeConstructorAndExistingDelegates(t *testing.T) {
 	// Existing native selection registry and pre-handler remain the same owner.
 	text, free := alloc.CString16High("entry")
 	defer free()
-	if !gui.EventRespBool(list.Func94(gui.AsWindowEvent(0x400d, uintptr(unsafe.Pointer(text)), ^uintptr(0)))) {
+	if !gui.EventRespBool(list.DispatchWindowMessage(gui.AsWindowEvent(0x400d, uintptr(unsafe.Pointer(text)), ^uintptr(0)))) {
 		t.Fatal("existing Go native list handler no longer installed")
 	}
 	d := (*gui.ScrollListBoxData)(list.WidgetData)
@@ -243,7 +243,7 @@ func TestGame3WidgetsNativeSliderCleanup(t *testing.T) {
 					t.Fatal("native slider must own its scalar data")
 				}
 				if explicit {
-					win.Func94(gui.WindowDestroy{})
+					win.DispatchWindowMessage(gui.WindowDestroy{})
 					if win.WidgetData != nil {
 						t.Fatal("explicit event 2 did not clear the scalar data owner")
 					}

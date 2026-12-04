@@ -73,8 +73,8 @@ func resetClientInventory() int32 {
 	scroll := inventoryWindowOwner.slider
 	if scroll != nil && scroll.WidgetData != nil {
 		slider := (*gui.SliderData)(scroll.WidgetData)
-		scroll.Func94(gui.AsWindowEvent(16395, 0, 850))
-		scroll.Func94(gui.AsWindowEvent(16394, uintptr(slider.Max-uint32(legacyWords.inventoryPanelScrollY_6D7C04)), 0))
+		scroll.DispatchWindowMessage(gui.AsWindowEvent(16395, 0, 850))
+		scroll.DispatchWindowMessage(gui.AsWindowEvent(16394, uintptr(slider.Max-uint32(legacyWords.inventoryPanelScrollY_6D7C04)), 0))
 	}
 	journal := inventoryWindowOwner.journal
 	windowFieldImage(journal, nil, 1)

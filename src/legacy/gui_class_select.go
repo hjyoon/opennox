@@ -35,8 +35,8 @@ func showCharacterClass() int32 {
 	if root == nil {
 		return 0
 	}
-	root.SetFunc94C(classSelectionIDs.event)
-	root.SetFunc93C(MenuEscapeCallback_4A18E0())
+	root.SetMessageProcC(classSelectionIDs.event)
+	root.SetInputProcC(MenuEscapeCallback_4A18E0())
 	animation := CreateMenuSlideAnimation_43C5B0(root, 0, 0, 0, -460, 0, 20, 0, -40)
 	classSelectAnimation = animation
 	if animation == nil {
@@ -104,7 +104,7 @@ func classSelectionHandleEvent(event int, source *gui.Window) int32 {
 			classSelectProfile.SetPlayerClass(player.Class(index))
 			key := alloc.GoString((*byte)(memmap.PtrOff(0x587000, 170220+8*uintptr(index))))
 			text := loadLocalizedString(key, classSelectionStringsFile)
-			description.Func94(gui.AsWindowPointerEvent(16385, unsafe.Pointer(text), 0))
+			description.DispatchWindowMessage(gui.AsWindowPointerEvent(16385, unsafe.Pointer(text), 0))
 			*memmap.PtrUint32(0x5D4594, 1307740) = uint32(id)
 		}
 		Nox_xxx_clientPlaySoundSpecial_452D80(920, 100)

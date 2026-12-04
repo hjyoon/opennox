@@ -120,7 +120,7 @@ func (c *guiAdvOptions) nox_client_advVideoOptsProc_4CB5D0(win *gui.Window, ev g
 			detectBestVideoSettings()
 			c.nox_client_advVideoOptsLoad()
 			if par := win.Parent(); par != nil {
-				par.Func94(ev)
+				par.DispatchWindowMessage(ev)
 			}
 			return nil
 		}

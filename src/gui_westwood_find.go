@@ -32,14 +32,14 @@ func (st *westwoodLobbyScreen) showFindPage() {
 	name, message := dialog.ChildByID(user), dialog.ChildByID(msg)
 	list, action := dialog.ChildByID(rooms), dialog.ChildByID(goBtn)
 	setText := func(id uint, text strman.ID, args ...any) {
-		dialog.ChildByID(id).Func94(&gui.StaticTextSetText{Str: westwoodChatText(text, args...), Val: -1})
+		dialog.ChildByID(id).DispatchWindowMessage(&gui.StaticTextSetText{Str: westwoodChatText(text, args...), Val: -1})
 	}
 	var page bool
 	var found string
 	setMode := func(usePage bool) {
 		st.cancelDialogRequest()
 		page, found = usePage, ""
-		list.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+		list.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 		list.Hide()
 		message.Hide()
 		if page {
@@ -71,7 +71,7 @@ func (st *westwoodLobbyScreen) showFindPage() {
 			return
 		}
 		found = ""
-		list.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+		list.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 		if sending {
 			setText(help, "Woldlgs.c:Paging", nick)
 		} else {
@@ -107,7 +107,7 @@ func (st *westwoodLobbyScreen) showFindPage() {
 			}
 		})
 	}
-	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	dialog.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		switch ev := ev.(type) {
 		case *WindowControlMouseEnter:
 			clientPlaySoundSpecial(sound.SoundShellSelect, 100)

@@ -33,15 +33,15 @@ func TestNoxWorldWheelScrollsAllColumns(t *testing.T) {
 	st.down = g.NewWindowRaw(master, gui.StatusEnabled, 90, 50, 10, 10, nil)
 	st.up.SetID(10043)
 	st.down.SetID(10044)
-	master.SetFunc93(st.listInput)
+	master.SetInputProc(st.listInput)
 	for i := range st.columns {
 		draw := gui.WindowData{Window: root, Style: gui.StyleScrollListBox}
 		data := gui.ScrollListBoxData{Capacity: 10, LineHeight: 10}
 		col := gui.NewScrollListBoxRaw(g, master, gui.StatusEnabled, i*15, 0, 15, 60, &draw, &data)
 		col.SetID(uint(10038 + i))
-		col.SetFunc93(st.listInput)
-		col.Func94(&WindowListSetScrollUpButton{Button: st.up})
-		col.Func94(&WindowListSetScrollDownButton{Button: st.down})
+		col.SetInputProc(st.listInput)
+		col.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.up})
+		col.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.down})
 		for range 10 {
 			gui.AddScrollListBoxLine(col, "row")
 		}
@@ -59,7 +59,7 @@ func TestNoxWorldWheelScrollsAllColumns(t *testing.T) {
 	} {
 		event := gui.AsWindowEvent(int(step.event), 0, 0)
 		for win := step.hit; win != nil; win = win.Parent() {
-			if gui.EventRespBool(win.Func93(event)) {
+			if gui.EventRespBool(win.DispatchInputEvent(event)) {
 				break
 			}
 		}
@@ -496,7 +496,7 @@ func TestNoxWorldServerInfoDismissesBeyondPointerMargin(t *testing.T) {
 	selection := func(want int) {
 		t.Helper()
 		for _, col := range st.columns {
-			if got := gui.EventRespInt(col.Func94(gui.AsWindowEvent(0x4014, 0, 0))); got != want {
+			if got := gui.EventRespInt(col.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0))); got != want {
 				t.Fatalf("list selection = %d, want %d", got, want)
 			}
 		}

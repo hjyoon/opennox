@@ -31,8 +31,8 @@ func Sub_4C09D0() int {
 		}
 	})
 	if tradeWindowEventC != nil {
-		root.SetFunc94C(tradeWindowEventC)
-		root.SetFunc93C(tradeWindowInputC)
+		root.SetMessageProcC(tradeWindowEventC)
+		root.SetInputProcC(tradeWindowInputC)
 		root.SetDrawC(tradeWindowDrawC)
 		root.SetTooltipFunc(nil)
 	} else {

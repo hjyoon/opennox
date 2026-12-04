@@ -73,7 +73,7 @@ func handleInventoryPointer(event int, packed uintptr) int32 {
 		if event == 20 {
 			button = inventoryWindowOwner.scrollDown
 		}
-		inventoryWindowOwner.panel.Func94(gui.AsWindowPointerEvent(16391, unsafe.Pointer(button), 0))
+		inventoryWindowOwner.panel.DispatchWindowMessage(gui.AsWindowPointerEvent(16391, unsafe.Pointer(button), 0))
 		return 1
 	default:
 		return int32(bool2int(inventoryOwner.mode == 5))

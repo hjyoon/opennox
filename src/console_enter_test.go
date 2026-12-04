@@ -53,7 +53,7 @@ func TestConsoleEnterAfterCommittedTextInput(t *testing.T) {
 			gui.EntryFieldOnChar(win, ch)
 		}
 	})
-	win.SetFunc93(con.inputProc)
+	win.SetInputProc(con.inputProc)
 	g.Focus(win)
 
 	for _, key := range []keybind.Key{keybind.KeyEnter, keybind.KeyKpEnter} {
@@ -63,12 +63,12 @@ func TestConsoleEnterAfterCommittedTextInput(t *testing.T) {
 			t.Fatal("fixture did not reproduce the committed-character latch")
 		}
 		before := len(calls)
-		win.Func93(gui.WindowKeyPress{Key: key, Pressed: false})
+		win.DispatchInputEvent(gui.WindowKeyPress{Key: key, Pressed: false})
 		if len(calls) != before {
 			t.Fatal("released Enter executed the command")
 		}
-		win.Func93(gui.WindowKeyPress{Key: key, Pressed: true})
-		if len(calls) != before+1 || calls[before] != "한글 Name" || eventRespStr(win.Func94(gui.AsWindowEvent(0x401d, 0, 0))) != "" {
+		win.DispatchInputEvent(gui.WindowKeyPress{Key: key, Pressed: true})
+		if len(calls) != before+1 || calls[before] != "한글 Name" || eventRespStr(win.DispatchWindowMessage(gui.AsWindowEvent(0x401d, 0, 0))) != "" {
 			t.Fatalf("committed SDL text did not execute/clear through Enter %v: calls=%q latch=%d", key, calls, data.CharacterInputPending)
 		}
 	}
@@ -76,12 +76,12 @@ func TestConsoleEnterAfterCommittedTextInput(t *testing.T) {
 	inp.InputEvent(&seat.TextInputEvent{Text: `PROBE "IME commit"`})
 	inp.InputEvent(&seat.TextEditEvent{Text: "한"})
 	before := len(calls)
-	win.Func93(gui.WindowKeyPress{Key: keybind.KeyEnter, Pressed: true})
-	if len(calls) != before || eventRespStr(win.Func94(gui.AsWindowEvent(0x401d, 0, 0))) != `PROBE "IME commit"` {
+	win.DispatchInputEvent(gui.WindowKeyPress{Key: keybind.KeyEnter, Pressed: true})
+	if len(calls) != before || eventRespStr(win.DispatchWindowMessage(gui.AsWindowEvent(0x401d, 0, 0))) != `PROBE "IME commit"` {
 		t.Fatal("Enter executed or cleared a command while IME composition was active")
 	}
 	inp.InputEvent(&seat.TextInputEvent{Text: ""}) // ordinary SDL composition completion
-	win.Func93(gui.WindowKeyPress{Key: keybind.KeyEnter, Pressed: true})
+	win.DispatchInputEvent(gui.WindowKeyPress{Key: keybind.KeyEnter, Pressed: true})
 	if len(calls) != before+1 || calls[before] != "IME commit" {
 		t.Fatal("completed IME composition did not permit the next Enter")
 	}

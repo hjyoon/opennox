@@ -148,7 +148,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		entry.SetID(4003)
 		text, free := alloc.CString16High("abcdefghXYZ")
 		defer free()
-		entry.Func94(gui.AsWindowEvent(0x401E, uintptr(unsafe.Pointer(text)), 0))
+		entry.DispatchWindowMessage(gui.AsWindowEvent(0x401E, uintptr(unsafe.Pointer(text)), 0))
 		activeModalDialog_69F0A4 = root
 		*memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4) = 7
 		noxWorldJoinDialogOK()

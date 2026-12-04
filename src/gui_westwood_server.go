@@ -49,8 +49,8 @@ func newWestwoodServerList(cancel func(), choose func(string)) *westwoodServerLi
 	view := &westwoodServerList{window: dialog, list: dialog.ChildByID(listID), ok: dialog.ChildByID(okID)}
 	westwoodScrollbar(dialog, view.list, 1965, 1966, 1964)
 	view.ok.SetEnabled(false)
-	dialog.SetFunc93(westwoodDialogKey(cancel))
-	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	dialog.SetInputProc(westwoodDialogKey(cancel))
+	dialog.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if hasModalDialog_44A4A0() {
 			return nil
 		}
@@ -60,7 +60,7 @@ func newWestwoodServerList(cancel func(), choose func(string)) *westwoodServerLi
 		case *WindowControlActivated:
 			switch ev.Control.ID() {
 			case okID:
-				i := gui.EventRespInt(view.list.Func94(gui.AsWindowEvent(0x4014, 0, 0)))
+				i := gui.EventRespInt(view.list.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0)))
 				if i >= 0 && i < len(view.servers) {
 					clientPlaySoundSpecial(sound.SoundShellClick, 100)
 					choose(view.servers[i].Addr)
@@ -78,12 +78,12 @@ func newWestwoodServerList(cancel func(), choose func(string)) *westwoodServerLi
 
 func (view *westwoodServerList) fill(servers []xwis.LobbyServer, current string) {
 	view.servers = servers[:min(len(servers), 16)] // Stock servlist.wnd holds 16 entries.
-	view.list.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	view.list.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	for _, server := range view.servers {
 		gui.AddScrollListBoxLine(view.list, server.Name)
 	}
 	i := slices.IndexFunc(view.servers, func(s xwis.LobbyServer) bool { return strings.EqualFold(s.Addr, current) })
-	view.list.Func94(gui.AsWindowEvent(0x4013, uintptr(max(0, i)), 0))
+	view.list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(max(0, i)), 0))
 	view.ok.SetEnabled(len(view.servers) != 0)
 }
 
@@ -155,7 +155,7 @@ func (st *westwoodLobbyScreen) replaceServer(cli *xwis.Client, rooms []xwis.Room
 	st.rooms = chatRooms(rooms)
 	st.roomUsers = nil
 	for _, id := range []uint{1907, 1909} {
-		st.root.ChildByID(id).Func94(gui.AsWindowEvent(0x400F, 0, 0))
+		st.root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	}
 	st.showRooms()
 	st.setChannelTitle()

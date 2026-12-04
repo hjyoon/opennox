@@ -27,7 +27,7 @@ func LobbyMapRegionAt_437860(x, y int) int {
 
 func ClearLobbyServerListRows_4379C0() {
 	if LobbyListMode_59C570() == 1 && wolWindowStorage.gameList != nil {
-		wolWindowStorage.gameList.Func94(gui.AsWindowEvent(16399, 0, 0))
+		wolWindowStorage.gameList.DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0))
 	}
 }
 

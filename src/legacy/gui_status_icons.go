@@ -30,7 +30,7 @@ func clientStatusIcon(slot **gui.Window, name string, imageSlot uintptr, aboveCe
 				*slot = nil
 			}
 		})
-		win.SetFunc93C(nil)
+		win.SetInputProcC(nil)
 		win.SetDrawC(drawID)
 		win.SetTooltipFunc(nil)
 	}

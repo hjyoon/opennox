@@ -12,29 +12,29 @@ func TestWindowNativeCallbackStorage(t *testing.T) {
 	defer g.alloc.Free()
 
 	win := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 100, 100, nil)
-	proc93, freeProc93 := alloc.NewHigh(byte(0))
-	defer freeProc93()
-	proc94, freeProc94 := alloc.NewHigh(byte(0))
-	defer freeProc94()
+	inputProc, freeInputProc := alloc.NewHigh(byte(0))
+	defer freeInputProc()
+	messageProc, freeMessageProc := alloc.NewHigh(byte(0))
+	defer freeMessageProc()
 	draw, freeDraw := alloc.NewHigh(byte(0))
 	defer freeDraw()
 
-	win.SetFunc93C(unsafe.Pointer(proc93))
-	if win.field93 != unsafe.Pointer(proc93) || win.ext().Func93 != nil {
-		t.Fatal("SetFunc93C did not retain the native callback")
+	win.SetInputProcC(unsafe.Pointer(inputProc))
+	if win.inputProc != unsafe.Pointer(inputProc) || win.ext().InputProc != nil {
+		t.Fatal("SetInputProcC did not retain the native callback")
 	}
-	win.SetFunc93(nil)
-	if win.field93 != nil || win.ext().Func93 == nil {
-		t.Fatal("SetFunc93 did not replace the native callback")
+	win.SetInputProc(nil)
+	if win.inputProc != nil || win.ext().InputProc == nil {
+		t.Fatal("SetInputProc did not replace the native callback")
 	}
 
-	win.SetFunc94C(unsafe.Pointer(proc94))
-	if win.field94 != unsafe.Pointer(proc94) || win.ext().Func94 != nil {
-		t.Fatal("SetFunc94C did not retain the native callback")
+	win.SetMessageProcC(unsafe.Pointer(messageProc))
+	if win.messageProc != unsafe.Pointer(messageProc) || win.ext().MessageProc != nil {
+		t.Fatal("SetMessageProcC did not retain the native callback")
 	}
-	win.SetFunc94(nil)
-	if win.field94 != nil || win.ext().Func94 == nil {
-		t.Fatal("SetFunc94 did not replace the native callback")
+	win.SetMessageProc(nil)
+	if win.messageProc != nil || win.ext().MessageProc == nil {
+		t.Fatal("SetMessageProc did not replace the native callback")
 	}
 
 	win.SetDrawC(unsafe.Pointer(draw))

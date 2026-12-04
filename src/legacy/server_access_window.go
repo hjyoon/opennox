@@ -36,7 +36,7 @@ func openServerAccess_4541D0(parent *gui.Window) *gui.Window {
 		return nil
 	}
 	if serverAccessProcC != nil {
-		root.SetFunc94C(serverAccessProcC)
+		root.SetMessageProcC(serverAccessProcC)
 	}
 	render.SetTabWidth(100)
 	root.SetParent(parent)

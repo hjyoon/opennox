@@ -26,7 +26,7 @@ func Sub_49B3E0() int {
 		return 0
 	}
 	if questGameOverProcC != nil {
-		root.SetFunc94C(questGameOverProcC)
+		root.SetMessageProcC(questGameOverProcC)
 	}
 	root.Hide()
 	root.SetEnabled(false)

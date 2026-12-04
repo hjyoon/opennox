@@ -73,11 +73,11 @@ func WrapDrawFuncC(fnc unsafe.Pointer) WindowDrawFunc {
 }
 
 type windowExt struct {
-	GUI     *GUI
-	Func93  WindowFunc
-	Func94  WindowFunc
-	Draw    WindowDrawFunc
-	Tooltip WindowTooltipFunc
+	GUI         *GUI
+	InputProc   WindowFunc
+	MessageProc WindowFunc
+	Draw        WindowDrawFunc
+	Tooltip     WindowTooltipFunc
 
 	initializer  unsafe.Pointer
 	canvasResize []func(previous, current image.Point)
@@ -147,9 +147,9 @@ type Window struct {
 	EndPos         image.Point    // 6, 24
 	WidgetData     unsafe.Pointer // 8, 32; different types
 	drawData       WindowData     // 9, 36
-	field92        uint32         // 92, 368
-	field93        unsafe.Pointer // 93, 372 (32-bit), 464 (64-bit)
-	field94        unsafe.Pointer // 94, 376 (32-bit), 472 (64-bit)
+	userDataWord   uint32         // PE32 +0x170. Control-specific user word cleared at 0046C4C9.
+	inputProc      unsafe.Pointer // PE32 +0x174. Input callback called by 0046B4D9.
+	messageProc    unsafe.Pointer // PE32 +0x178. Window message callback called by 0046B4A9.
 	drawFunc       unsafe.Pointer // 95, 380 (32-bit), 480 (64-bit); second arg is &field_9
 	TooltipFuncPtr unsafe.Pointer // 96, 384 (32-bit), 488 (64-bit)
 	prev           *Window        // 97, 388 (32-bit), 496 (64-bit)
@@ -259,10 +259,10 @@ func (win *Window) setParent(par *Window) {
 		return
 	}
 	win.next = nil
-	v2 := par.LastChildPtr
-	win.prev = v2
-	if v2 != nil {
-		v2.next = win
+	previousSibling := par.LastChildPtr
+	win.prev = previousSibling
+	if previousSibling != nil {
+		previousSibling.next = win
 	}
 	par.LastChildPtr = win
 	win.parent = par
@@ -275,12 +275,12 @@ func (win *Window) SetParent(par *Window) int {
 	return win.GUI().setParent(win, par)
 }
 
-func (win *Window) Field92() uint32 {
-	return win.field92
+func (win *Window) UserDataWord() uint32 {
+	return win.userDataWord
 }
 
-func (win *Window) SetField92(value uint32) {
-	win.field92 = value
+func (win *Window) SetUserDataWord(value uint32) {
+	win.userDataWord = value
 }
 
 func (win *Window) LastChild() *Window {
@@ -407,63 +407,63 @@ loop:
 	return cur
 }
 
-func (win *Window) SetFunc93(fnc WindowFunc) { // nox_xxx_wndSetWindowProc_46B300
+func (win *Window) SetInputProc(fnc WindowFunc) { // nox_xxx_wndSetWindowProc_46B300
 	if win.isNilOrDead() {
 		return
 	}
 	if fnc == nil {
 		fnc = func(win *Window, ev WindowEvent) WindowEventResp { return nil }
 	}
-	win.field93 = nil
-	win.ext().Func93 = fnc
+	win.inputProc = nil
+	win.ext().InputProc = fnc
 }
 
-// SetFunc93C installs a native C window procedure without hiding its address in
+// SetInputProcC installs a native C window procedure without hiding its address in
 // a Go closure. Legacy C code still observes this field through nox_window.
-func (win *Window) SetFunc93C(fnc unsafe.Pointer) {
+func (win *Window) SetInputProcC(fnc unsafe.Pointer) {
 	if win.isNilOrDead() {
 		return
 	}
 	if fnc == nil {
-		win.SetFunc93(nil)
+		win.SetInputProc(nil)
 		return
 	}
-	win.ext().Func93 = nil
-	win.field93 = fnc
+	win.ext().InputProc = nil
+	win.inputProc = fnc
 }
 
-func (win *Window) SetFunc94(fnc WindowFunc) { // nox_xxx_wndSetProc_46B2C0
+func (win *Window) SetMessageProc(fnc WindowFunc) { // nox_xxx_wndSetProc_46B2C0
 	if win.isNilOrDead() {
 		return
 	}
 	if fnc == nil {
 		fnc = func(win *Window, ev WindowEvent) WindowEventResp { return nil }
 	}
-	win.field94 = nil
+	win.messageProc = nil
 	ext := win.ext()
-	ext.Func94 = fnc
+	ext.MessageProc = fnc
 	ext.initializer = nil
 }
 
-// SetFunc94C is the native counterpart of SetFunc94.
-func (win *Window) SetFunc94C(fnc unsafe.Pointer) {
+// SetMessageProcC is the native counterpart of SetMessageProc.
+func (win *Window) SetMessageProcC(fnc unsafe.Pointer) {
 	if win.isNilOrDead() {
 		return
 	}
 	if fnc == nil {
-		win.SetFunc94(nil)
+		win.SetMessageProc(nil)
 		return
 	}
 	ext := win.ext()
-	ext.Func94 = nil
+	ext.MessageProc = nil
 	ext.initializer = nil
-	win.field94 = fnc
+	win.messageProc = fnc
 }
 
-// SetInitializerC installs the native-width constructor procedure in field94.
+// SetInitializerC installs the native-width constructor procedure in messageProc.
 // It remains in that slot until another control procedure is installed.
 func (win *Window) SetInitializerC(fnc unsafe.Pointer) {
-	win.SetFunc94C(fnc)
+	win.SetMessageProcC(fnc)
 	if fnc != nil && !win.isNilOrDead() {
 		win.ext().initializer = fnc
 	}
@@ -519,11 +519,11 @@ func (win *Window) HasTooltip() bool {
 	return win.TooltipFuncPtr != nil || ext != nil && ext.Tooltip != nil
 }
 
-func (win *Window) SetAllFuncs(a2 WindowFunc, draw WindowDrawFunc, tooltip unsafe.Pointer) {
+func (win *Window) SetAllFuncs(input WindowFunc, draw WindowDrawFunc, tooltip unsafe.Pointer) {
 	if win.isNilOrDead() {
 		return
 	}
-	win.SetFunc93(a2)
+	win.SetInputProc(input)
 	win.SetDraw(draw)
 	win.SetTooltipFunc(tooltip)
 }
@@ -547,7 +547,7 @@ func (win *Window) SetSize(size image.Point) int {
 	}
 	win.SizeVal = size
 	win.SetEnd(win.Offs().Add(size))
-	win.Func94(AsWindowEvent(0x4004, uintptr(size.X), uintptr(size.Y)))
+	win.DispatchWindowMessage(AsWindowEvent(0x4004, uintptr(size.X), uintptr(size.Y)))
 	return 0
 }
 
@@ -569,35 +569,37 @@ func (win *Window) fixCoords() {
 	}
 }
 
-func (win *Window) Func93(e WindowEvent) WindowEventResp {
+// DispatchInputEvent calls the input procedure from GAME.EXE 0046B4C0.
+func (win *Window) DispatchInputEvent(e WindowEvent) WindowEventResp {
 	if win.isNilOrDead() {
 		return nil
 	}
 	if ext := win.ext(); ext != nil {
 		if target := ext.wheelTarget; target != nil {
 			if mouse, ok := e.(*WindowMouseState); ok && mouse.WheelDelta() != 0 {
-				return target.Func93(e)
+				return target.DispatchInputEvent(e)
 			}
 		}
-		if ext.Func93 != nil {
-			return ext.Func93(win, e)
+		if ext.InputProc != nil {
+			return ext.InputProc(win, e)
 		}
 	}
-	if win.field93 == nil || uintptr(win.field93) == deadWord {
+	if win.inputProc == nil || uintptr(win.inputProc) == deadWord {
 		return nil
 	}
-	return windowProcResponse(windowProcs.Get(win.field93), win, e)
+	return windowProcResponse(windowProcs.Get(win.inputProc), win, e)
 }
 
-func (win *Window) Func94(e WindowEvent) WindowEventResp {
+// DispatchWindowMessage calls the message procedure from GAME.EXE 0046B490.
+func (win *Window) DispatchWindowMessage(e WindowEvent) WindowEventResp {
 	if win.isNilOrDead() {
 		return nil
 	}
 	ext := win.ext()
-	if ext != nil && ext.Func94 != nil {
-		return ext.Func94(win, e)
+	if ext != nil && ext.MessageProc != nil {
+		return ext.MessageProc(win, e)
 	}
-	fnc := win.field94
+	fnc := win.messageProc
 	if fnc == nil || uintptr(fnc) == deadWord {
 		return nil
 	}
@@ -621,18 +623,18 @@ func (win *Window) Draw() {
 	windowDraws.Get(win.drawFunc)(win, win.DrawData())
 }
 
-func (win *Window) TooltipFunc(a1 uintptr) {
+func (win *Window) TooltipFunc(packedPosition uintptr) {
 	if win.isNilOrDead() {
 		return
 	}
 	if ext := win.ext(); ext != nil && ext.Tooltip != nil {
-		ext.Tooltip(win, win.DrawData(), a1)
+		ext.Tooltip(win, win.DrawData(), packedPosition)
 		return
 	}
 	if win.TooltipFuncPtr == nil || uintptr(win.TooltipFuncPtr) == deadWord {
 		return
 	}
-	windowTooltips.Get(win.TooltipFuncPtr)(win, win.DrawData(), a1)
+	windowTooltips.Get(win.TooltipFuncPtr)(win, win.DrawData(), packedPosition)
 }
 
 func (win *Window) Focus() {

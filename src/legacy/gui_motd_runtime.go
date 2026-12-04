@@ -38,7 +38,7 @@ func Nox_xxx_guiMotdLoad_4465C0() unsafe.Pointer {
 		return nil
 	}
 	if motdWindowProcC != nil {
-		root.SetFunc94C(motdWindowProcC)
+		root.SetMessageProcC(motdWindowProcC)
 	}
 	list := root.ChildByID(4203)
 	storeGUIWindowReference(&motdList, list)
@@ -84,7 +84,7 @@ func appendMOTDLine(line string) uintptr {
 	text, free := game1ByteWide(line)
 	defer free()
 	ev := gui.AsWindowPointerEvent(16397, unsafe.Pointer(&text[0]), ^uintptr(0))
-	if response := motdList.Func94(ev); response != nil {
+	if response := motdList.DispatchWindowMessage(ev); response != nil {
 		return response.EventRespC()
 	}
 	return 0
@@ -99,7 +99,7 @@ func closeMOTD() bool {
 	root.Hide()
 	root.Flags &^= gui.StatusEnabled
 	list.Flags &^= gui.StatusEnabled
-	list.Func94(gui.AsWindowEvent(16399, 0, 0))
+	list.DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0))
 	return true
 }
 

@@ -46,7 +46,7 @@ func clientRankClearRows() int32 {
 	for page := 0; page < 2; page++ {
 		for offset := 1090060; offset <= 1090092; offset += 8 {
 			if win := clientRankWindow(offset + 4*page); win != nil {
-				result = int32(gui.EventRespInt(win.Func94(gui.AsWindowEvent(16399, 1, 0))))
+				result = int32(gui.EventRespInt(win.DispatchWindowMessage(gui.AsWindowEvent(16399, 1, 0))))
 			}
 		}
 	}
@@ -349,7 +349,7 @@ func clientRankDispatchRow(win *gui.Window, event int, text *uint16, color byte)
 	if win == nil {
 		return 0
 	}
-	resp := win.Func94(gui.AsWindowPointerEvent(event, unsafe.Pointer(text), uintptr(color)))
+	resp := win.DispatchWindowMessage(gui.AsWindowPointerEvent(event, unsafe.Pointer(text), uintptr(color)))
 	runtime.KeepAlive(text)
 	if resp == nil {
 		return 0

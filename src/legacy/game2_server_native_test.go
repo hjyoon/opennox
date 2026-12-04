@@ -107,7 +107,7 @@ func TestGame2ServerNativeFilterCallbacks(t *testing.T) {
 		}
 		before := append([]byte(nil), controls...)
 		text := alloc.InternCString16(spec.text)
-		edit.Func94(gui.AsWindowEvent(16414, uintptr(unsafe.Pointer(text)), 0))
+		edit.DispatchWindowMessage(gui.AsWindowEvent(16414, uintptr(unsafe.Pointer(text)), 0))
 		if game2ServerFixtureAccessEvent(nil, 16387, 0, uintptr(spec.id)) != 0 {
 			t.Fatal("edit notification return")
 		}
@@ -116,7 +116,7 @@ func TestGame2ServerNativeFilterCallbacks(t *testing.T) {
 			t.Fatalf("BYTE/unalignedWORD edit escaped neighbors: id%d", spec.id)
 		}
 		if spec.id == 10126 {
-			p := gui.EventRespPtr(edit.Func94(gui.AsWindowEvent(16413, 0, 0)))
+			p := gui.EventRespPtr(edit.DispatchWindowMessage(gui.AsWindowEvent(16413, 0, 0)))
 			if alloc.GoString16((*uint16)(p)) != "14" {
 				t.Fatal("clamped edit text must return through full pointer callback")
 			}

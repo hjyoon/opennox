@@ -83,7 +83,7 @@ func (g *GUI) NewStaticText(par *Window, id uint, px, py, w, h int, center, glow
 	})
 	win.SetID(id)
 	if par != nil {
-		par.Func94(WindowNewChild{ID: id})
+		par.DispatchWindowMessage(WindowNewChild{ID: id})
 	}
 	return win
 }

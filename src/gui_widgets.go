@@ -77,7 +77,7 @@ func NewHorizontalSlider(par *gui.Window, id uint, px, py, w, h int, min, max in
 	win := legacy.Nox_gui_newSlider_4B4EE0(par, status, px, py, w, h, draw, data)
 	win.SetID(id)
 	if par != nil {
-		par.Func94(gui.WindowNewChild{ID: id})
+		par.DispatchWindowMessage(gui.WindowNewChild{ID: id})
 	}
 	return win
 }
@@ -110,7 +110,7 @@ func NewRadioButton(g *gui.GUI, par *gui.Window, id uint, px, py, w, h int, grou
 	win := newRadioButton(g, par, status, px, py, w, h, draw, rdata)
 	win.SetID(id)
 	if par != nil {
-		par.Func94(gui.WindowNewChild{ID: id})
+		par.DispatchWindowMessage(gui.WindowNewChild{ID: id})
 	}
 	return win
 }

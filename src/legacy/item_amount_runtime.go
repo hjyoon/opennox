@@ -82,7 +82,7 @@ func Nox_gui_itemAmountPrice() (enabled bool, unitPrice uint32) {
 
 func setItemAmountText(win *gui.Window, text *uint16) {
 	if win != nil {
-		win.Func94(gui.AsWindowPointerEvent(16385, unsafe.Pointer(text), 0))
+		win.DispatchWindowMessage(gui.AsWindowPointerEvent(16385, unsafe.Pointer(text), 0))
 	}
 }
 
@@ -174,8 +174,8 @@ func Nox_gui_itemAmount_init_4BFEF0() int {
 	if root == nil {
 		return 0
 	}
-	root.SetFunc94C(itemAmountProc.controls)
-	root.SetFunc93C(itemAmountProc.pointer)
+	root.SetMessageProcC(itemAmountProc.controls)
+	root.SetInputProcC(itemAmountProc.pointer)
 	root.SetDrawC(itemAmountProc.draw)
 	itemAmountDialog.amountInput = root.ChildByID(3601)
 	itemAmountDialog.priceLabel = root.ChildByID(3607)

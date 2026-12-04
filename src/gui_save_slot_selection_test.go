@@ -28,13 +28,13 @@ func TestSaveListSelectedSlotNative(t *testing.T) {
 		}
 	}
 	for i := range maxSaveSlots {
-		win.Func94(&WindowListAddText{Text: fmt.Sprintf("slot %d", i), ColorIndex: -1})
+		win.DispatchWindowMessage(&WindowListAddText{Text: fmt.Sprintf("slot %d", i), ColorIndex: -1})
 	}
 	if ind, ok := saveListSelectedSlot(win, maxSaveSlots); ind != -1 || ok {
 		t.Fatalf("unselected list = (%d, %t), want (-1, false)", ind, ok)
 	}
 	for _, selected := range []int{0, 1, maxSaveSlots - 1} {
-		win.Func94(gui.AsWindowEvent(0x4013, uintptr(selected), 0))
+		win.DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(selected), 0))
 		before := *d
 		if ind, ok := saveListSelectedSlot(win, maxSaveSlots); ind != selected || !ok {
 			t.Fatalf("native selected slot = (%d, %t), want (%d, true)", ind, ok, selected)
@@ -48,7 +48,7 @@ func TestSaveListSelectedSlotNative(t *testing.T) {
 	slider := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 10, 10, nil)
 	d.ScrollSlider = unsafe.Pointer(slider)
 	t.Cleanup(func() { d.ScrollSlider = nil })
-	win.Func94(gui.AsWindowEvent(0x4013, 1, 0))
+	win.DispatchWindowMessage(gui.AsWindowEvent(0x4013, 1, 0))
 	if ind, ok := saveListSelectedSlot(win, maxSaveSlots); ind != 1 || !ok {
 		t.Fatalf("native slot with slider pointer = (%d, %t), want (1, true)", ind, ok)
 	}
@@ -69,7 +69,7 @@ func TestSaveListSelectedSlotBounds(t *testing.T) {
 	win := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 10, 10, nil)
 	for _, value := range []int{-2, -1, 0, 1, maxSaveSlots - 1, maxSaveSlots, 1 << 30} {
 		calls := 0
-		win.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		win.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			calls++
 			a, b := ev.EventArgsC()
 			if ev.EventCode() != 0x4014 || a != 0 || b != 0 {
@@ -86,7 +86,7 @@ func TestSaveListSelectedSlotBounds(t *testing.T) {
 			}
 		}
 	}
-	win.SetFunc94(nil)
+	win.SetMessageProc(nil)
 	if _, ok := saveListSelectedSlot(win, maxSaveSlots); ok {
 		t.Fatal("nil native response was treated as autosave slot 0")
 	}

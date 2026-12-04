@@ -72,10 +72,10 @@ func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
 				}
 				lists[i] = list
 				for row := range rows {
-					list.Func94(&WindowListAddText{Text: fmt.Sprintf("row %d", row), ColorIndex: 14})
+					list.DispatchWindowMessage(&WindowListAddText{Text: fmt.Sprintf("row %d", row), ColorIndex: 14})
 				}
 				if tc.selectedLast && rows > 0 {
-					list.Func94(gui.AsWindowEvent(0x4013, uintptr(rows-1), 0))
+					list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(rows-1), 0))
 				}
 			}
 			data := make([]gui.ScrollListBoxData, len(lists))
@@ -93,7 +93,7 @@ func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
 					}
 				}
 				if tc.zeroInsert && i == 1 {
-					list.Func94(gui.AsWindowEvent(0x4012, 0, 0))
+					list.DispatchWindowMessage(gui.AsWindowEvent(0x4012, 0, 0))
 				}
 				data[i] = *d
 				items[i] = slices.Clone(unsafe.Slice(d.Items, int(d.Capacity)))
@@ -101,7 +101,7 @@ func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
 			characterSelectionWindow_713A08, characterSelectionList_7139F4, characterSelectionDetailColumn_713A14, characterSelectionDescriptionColumn_713A0C = root, lists[0], lists[1], lists[2]
 			populateCharacterSelectionSaves_4A5150()
 			for i, want := range []int{tc.wantNames, tc.wantStyle} {
-				if got := gui.EventRespInt(lists[i+1].Func94(gui.AsWindowEvent(0x4014, 0, 0))); got != want {
+				if got := gui.EventRespInt(lists[i+1].DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0))); got != want {
 					t.Errorf("column %d default selection=%d, want %d", i+1, got, want)
 				}
 			}

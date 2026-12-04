@@ -36,7 +36,7 @@ func ClientTrapQuickbarControl(control int) *gui.Window {
 		return nil
 	}
 	for win := root.LastChild(); win != nil; win = win.Prev() {
-		if win.Field92() == uint32(control) {
+		if win.UserDataWord() == uint32(control) {
 			return win
 		}
 	}

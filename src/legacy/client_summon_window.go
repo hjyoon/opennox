@@ -60,7 +60,7 @@ func newSummonWindow(parent *gui.Window, flags gui.StatusFlags, x, y, w, h int32
 func setSummonCallbacks(win *gui.Window, index int, event gui.WindowFunc, draw gui.WindowDrawFunc, tooltip gui.WindowTooltipFunc) {
 	abi := summonWindowProcedures[index]
 	if abi.event != nil || abi.draw != nil || abi.tooltip != nil {
-		win.SetFunc93C(abi.event)
+		win.SetInputProcC(abi.event)
 		win.SetDrawC(abi.draw)
 		win.SetTooltipFunc(abi.tooltip)
 		return

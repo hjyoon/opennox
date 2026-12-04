@@ -145,7 +145,7 @@ func EntryFieldOnChar(win *Window, ch uint16) bool {
 
 func entryFieldNotify(win *Window, code int, arg1Word, arg2Word uintptr) {
 	if parent := win.DrawData().Window; parent != nil {
-		parent.Func94(AsWindowEvent(code, arg1Word, arg2Word))
+		parent.DispatchWindowMessage(AsWindowEvent(code, arg1Word, arg2Word))
 	}
 }
 

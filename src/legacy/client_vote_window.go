@@ -83,7 +83,7 @@ func InitVoteWindow_48D000() int {
 		return 0
 	}
 	if voteWindowProcC != nil {
-		root.SetFunc94C(voteWindowProcC)
+		root.SetMessageProcC(voteWindowProcC)
 	}
 	storeGUIWindowReference(&voteWindow.playerHead_6D3DDC, root.ChildByID(4320))
 	storeGUIWindowReference(&voteWindow.topicList, root.ChildByID(4321))

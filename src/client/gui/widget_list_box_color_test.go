@@ -45,7 +45,7 @@ func TestScrollListBoxColorsMatchOriginal4A3AC0(t *testing.T) {
 			win := NewScrollListBoxRaw(g, nil, StatusEnabled, 0, 0, 200, 60, &draw,
 				&ScrollListBoxData{Capacity: 1, LineHeight: 10})
 			text := alloc.InternCString16("Auto Save")
-			if EventRespInt(win.Func94(AsWindowEvent(0x400D, uintptr(unsafe.Pointer(text)), uintptr(uint32(int32(row.Index)))))) != 1 {
+			if EventRespInt(win.DispatchWindowMessage(AsWindowEvent(0x400D, uintptr(unsafe.Pointer(text)), uintptr(uint32(int32(row.Index)))))) != 1 {
 				t.Fatal("native add-line event failed")
 			}
 			item := scrollListBoxItems(scrollListBoxData(win))[0]

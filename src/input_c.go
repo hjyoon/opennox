@@ -119,27 +119,27 @@ func refreshGameInputBindingLists_4C3B70() {
 	labels := legacy.GameInputLabelList_716EAC()
 	primaryKeys := legacy.GameInputPrimaryKeyList_716EB0()
 	secondaryKeys := legacy.GameInputSecondaryKeyList_716EB4()
-	actions.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	labels.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	primaryKeys.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	secondaryKeys.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	actions.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	labels.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	primaryKeys.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	secondaryKeys.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	for _, binding := range keyBinding.Events() {
 		if binding.Event == keybind.EventToggleQuitMenu {
 			continue
 		}
-		labels.Func94(&WindowListAddText{Text: binding.Title, ColorIndex: -1})
-		actions.Func94(&WindowListAddText{Text: " ", ColorIndex: -1})
+		labels.DispatchWindowMessage(&WindowListAddText{Text: binding.Title, ColorIndex: -1})
+		actions.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
 		primaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 1)
 		secondaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 2)
 		if primaryTitle != "" {
-			primaryKeys.Func94(&WindowListAddText{Text: primaryTitle, ColorIndex: -1})
+			primaryKeys.DispatchWindowMessage(&WindowListAddText{Text: primaryTitle, ColorIndex: -1})
 		} else {
-			primaryKeys.Func94(&WindowListAddText{Text: " ", ColorIndex: -1})
+			primaryKeys.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
 		}
 		if secondaryTitle != "" && primaryTitle != secondaryTitle {
-			secondaryKeys.Func94(&WindowListAddText{Text: secondaryTitle, ColorIndex: -1})
+			secondaryKeys.DispatchWindowMessage(&WindowListAddText{Text: secondaryTitle, ColorIndex: -1})
 		} else {
-			secondaryKeys.Func94(&WindowListAddText{Text: " ", ColorIndex: -1})
+			secondaryKeys.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
 		}
 	}
 }
@@ -150,27 +150,27 @@ func refreshMenuInputBindingLists_4CBBF0() {
 	labels := legacy.MenuInputLabelList_748150()
 	primaryKeys := legacy.MenuInputPrimaryKeyList_748154()
 	secondaryKeys := legacy.MenuInputSecondaryKeyList_748158()
-	actions.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	labels.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	primaryKeys.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	secondaryKeys.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	actions.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	labels.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	primaryKeys.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	secondaryKeys.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	for _, binding := range keyBinding.Events() {
 		if binding.Event == keybind.EventToggleQuitMenu {
 			continue
 		}
-		labels.Func94(&WindowListAddText{Text: binding.Title, ColorIndex: -1})
-		actions.Func94(&WindowListAddText{Text: " ", ColorIndex: -1})
+		labels.DispatchWindowMessage(&WindowListAddText{Text: binding.Title, ColorIndex: -1})
+		actions.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
 		primaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 1)
 		secondaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 2)
 		if primaryTitle != "" {
-			primaryKeys.Func94(&WindowListAddText{Text: primaryTitle, ColorIndex: -1})
+			primaryKeys.DispatchWindowMessage(&WindowListAddText{Text: primaryTitle, ColorIndex: -1})
 		} else {
-			primaryKeys.Func94(&WindowListAddText{Text: " ", ColorIndex: -1})
+			primaryKeys.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
 		}
 		if secondaryTitle != "" && primaryTitle != secondaryTitle {
-			secondaryKeys.Func94(&WindowListAddText{Text: secondaryTitle, ColorIndex: -1})
+			secondaryKeys.DispatchWindowMessage(&WindowListAddText{Text: secondaryTitle, ColorIndex: -1})
 		} else {
-			secondaryKeys.Func94(&WindowListAddText{Text: " ", ColorIndex: -1})
+			secondaryKeys.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
 		}
 	}
 }
@@ -526,19 +526,19 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 		for btn, state := range mouseStates {
 			if state == 0 {
 				if btn == int(input.NOX_MOUSE_LEFT) && c.Inp.IsMousePressed(seat.MouseButtonLeft) {
-					child.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mousePos})
+					child.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mousePos})
 				}
 				continue
 			}
 			event := &gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos, Wheel: wheelDelta}
 			if child == nil {
-				if gui.EventRespBool(c.GUI.Captured().Func93(event)) {
+				if gui.EventRespBool(c.GUI.Captured().DispatchInputEvent(event)) {
 					mouseStates[btn] = 0
 				}
 				continue
 			}
 			for window := child; window != nil; window = window.Parent() {
-				if gui.EventRespBool(window.Func93(event)) {
+				if gui.EventRespBool(window.DispatchInputEvent(event)) {
 					mouseStates[btn] = 0
 					break
 				}
@@ -594,20 +594,20 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 				c.GUI.LeftButtonWindow.SetEnd(windowEnd)
 				c.GUI.LeftButtonWindow.SetOffs(windowEnd.Sub(windowSize))
 			}
-			c.GUI.LeftButtonWindow.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mousePos})
+			c.GUI.LeftButtonWindow.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mousePos})
 			mouseStates[input.NOX_MOUSE_LEFT] = 0
 		case input.NOX_MOUSE_LEFT_DRAG_END:
 			c.GUI.LeftButtonWindow.Flags &= 0xFFFFFFFE
 			if c.GUI.LeftButtonWindow.ChildByPos(mousePos) != nil {
-				c.GUI.LeftButtonWindow.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mousePos})
+				c.GUI.LeftButtonWindow.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mousePos})
 			} else if c.GUI.LeftButtonWindow.Flags.Has(4) {
-				c.GUI.LeftButtonWindow.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mousePos})
+				c.GUI.LeftButtonWindow.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mousePos})
 			}
 			endWindowDrag = 1
 			mouseStates[input.NOX_MOUSE_LEFT] = 0
 		case input.NOX_MOUSE_LEFT_UP:
 			c.GUI.LeftButtonWindow.Focus()
-			c.GUI.LeftButtonWindow.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: mousePos})
+			c.GUI.LeftButtonWindow.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: mousePos})
 			endWindowDrag = 1
 			mouseStates[input.NOX_MOUSE_LEFT] = 0
 		default:
@@ -696,7 +696,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 				eventWindow := pointerWindow
 				event := &gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos, Wheel: wheelDelta}
 				// TODO: looks similar to Window.Focus, but doesn't check flags and uses different global
-				if gui.EventRespBool(eventWindow.Func93(event)) {
+				if gui.EventRespBool(eventWindow.DispatchInputEvent(event)) {
 					if i == 0 && mouseStates[0] == 5 {
 						c.GUI.LeftButtonWindow = eventWindow
 					}
@@ -707,7 +707,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 						if eventWindow == nil {
 							break
 						}
-						if gui.EventRespBool(eventWindow.Func93(event)) {
+						if gui.EventRespBool(eventWindow.DispatchInputEvent(event)) {
 							if i == 0 && mouseStates[0] == 5 {
 								c.GUI.LeftButtonWindow = eventWindow
 							}
@@ -741,13 +741,13 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 	if c.GUI.LeftButtonWindow == nil && pointerWindow != c.GUI.HoveredWindow {
 		if c.GUI.Captured() != nil {
 			if c.GUI.Captured().IsChild(c.GUI.HoveredWindow) {
-				c.GUI.HoveredWindow.Func93(&gui.WindowMouseEnterLeave{Event: gui.EventMouseLeave, Pos: mousePos})
+				c.GUI.HoveredWindow.DispatchInputEvent(&gui.WindowMouseEnterLeave{Event: gui.EventMouseLeave, Pos: mousePos})
 			}
 		} else if c.GUI.HoveredWindow != nil {
-			c.GUI.HoveredWindow.Func93(&gui.WindowMouseEnterLeave{Event: gui.EventMouseLeave, Pos: mousePos})
+			c.GUI.HoveredWindow.DispatchInputEvent(&gui.WindowMouseEnterLeave{Event: gui.EventMouseLeave, Pos: mousePos})
 		}
 		if pointerWindow != nil {
-			pointerWindow.Func93(&gui.WindowMouseEnterLeave{Event: gui.EventMouseEnter, Pos: mousePos})
+			pointerWindow.DispatchInputEvent(&gui.WindowMouseEnterLeave{Event: gui.EventMouseEnter, Pos: mousePos})
 		}
 		c.GUI.HoveredWindow = pointerWindow
 	}

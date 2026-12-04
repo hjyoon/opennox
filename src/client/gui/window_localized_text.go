@@ -65,7 +65,7 @@ func (win *Window) staticText() string {
 }
 
 func (win *Window) setStaticText(text string) {
-	win.Func94(&StaticTextSetText{Str: text, Val: -1})
+	win.DispatchWindowMessage(&StaticTextSetText{Str: text, Val: -1})
 }
 
 func (t *localizedText) refresh(read func() string, write func(string)) {

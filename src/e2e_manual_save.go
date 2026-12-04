@@ -187,7 +187,7 @@ func (sc *e2eScenario) e2eSelectSaveRow(slot int, menu bool, name string) {
 	var waited int
 	sc.addWhen(2, name+" verify native selection", 120, func() bool {
 		waited++
-		// The outer list has the save-menu procedure installed in Func94,
+		// The outer list has the save-menu procedure installed in DispatchWindowMessage,
 		// rather than a listbox query procedure. Query the two real native
 		// columns; the timestamp column is the original slot source.
 		lists := []*gui.Window{campaignSaveDateColumn_6DCB84, campaignSaveDescriptionColumn_6DCB88}
@@ -197,7 +197,7 @@ func (sc *e2eScenario) e2eSelectSaveRow(slot int, menu bool, name string) {
 		selected := make([]int, len(lists))
 		ready := true
 		for i, win := range lists {
-			selected[i] = gui.EventRespInt(win.Func94(gui.AsWindowEvent(0x4014, 0, 0)))
+			selected[i] = gui.EventRespInt(win.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0)))
 			ready = ready && win != nil && selected[i] == slot
 		}
 		if !ready && (waited == 1 || waited == 120) {
@@ -240,7 +240,7 @@ func (sc *e2eScenario) e2eWaitManualSave(f *e2eManualSaveFixture, overwrite bool
 	sc.addWhen(0, name, 2400, func() bool {
 		if !overwrite && e2eSaveControlVisible(activeModalDialog_69F0A4.ChildByID(guiDialogYesID)) {
 			e2eError(fmt.Errorf("empty manual slot %d unexpectedly asks to overwrite a populated slot (native selection=%d)",
-				f.slot, gui.EventRespInt(campaignSaveDateColumn_6DCB84.Func94(gui.AsWindowEvent(0x4014, 0, 0)))))
+				f.slot, gui.EventRespInt(campaignSaveDateColumn_6DCB84.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0)))))
 			return false
 		}
 		if coopSaveRequested_4DB1B0() {

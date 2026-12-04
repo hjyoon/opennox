@@ -53,11 +53,11 @@ func TestGUIExplicitHighWindowOwnership(t *testing.T) {
 	// foreign storage rather than a Go-heap pointer with erased provenance.
 	text, freeText := alloc.MakeHigh([]uint16{'x', 0}, 2)
 	defer freeText()
-	if !gui.EventRespBool(list.Func94(gui.AsWindowEvent(0x400d, uintptr(unsafe.Pointer(&text[0])), ^uintptr(0)))) {
+	if !gui.EventRespBool(list.DispatchWindowMessage(gui.AsWindowEvent(0x400d, uintptr(unsafe.Pointer(&text[0])), ^uintptr(0)))) {
 		t.Fatal("high widget did not copy the declared input text")
 	}
 	runtime.KeepAlive(text)
-	output := gui.EventRespPtr(list.Func94(gui.AsWindowEvent(0x4016, 0, 0)))
+	output := gui.EventRespPtr(list.DispatchWindowMessage(gui.AsWindowEvent(0x4016, 0, 0)))
 	if output != unsafe.Pointer(&data.Items.Text[0]) || *(*uint16)(output) != 'x' {
 		t.Fatal("high widget did not return its owned inline text")
 	}

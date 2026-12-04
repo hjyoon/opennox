@@ -69,7 +69,7 @@ func noxGameShowConnection4AA270() int {
 		newWindow:     func() *gui.Window { return nox_new_window_from_file("ArnaMain.wnd", nil) },
 		setBackLabel:  func() { setBackButtonLabel_4A19F0("OptsBack.wnd:Back") },
 		back: func() {
-			optionsBackWindow_713830.Func94(&WindowControlActivated{Control: optionsBackWindow_713830.ChildByID(152)})
+			optionsBackWindow_713830.DispatchWindowMessage(&WindowControlActivated{Control: optionsBackWindow_713830.ChildByID(152)})
 		},
 		sharedProc: handleMenuEscape_4A18E0,
 		flags:      noxflags.GetGame,
@@ -102,16 +102,16 @@ func showConnection4AA270(services connectionServices4AA270) int {
 		return 0
 	}
 	st := &connectionScreen4AA270{root: root, services: services}
-	root.SetFunc94(st.proc4AA4D0)
-	root.SetFunc93(services.sharedProc)
-	top.SetFunc94(st.proc4AA4D0)
+	root.SetMessageProc(st.proc4AA4D0)
+	root.SetInputProc(services.sharedProc)
+	top.SetMessageProc(st.proc4AA4D0)
 	// Both GAME.EXE 0043C5B0 calls play the entry sound after creating their panel.
 	st.top = gui.NewAnim(top, image.Pt(0, 0), image.Pt(0, -240), image.Pt(0, 20), image.Pt(0, -40))
 	services.playSound(sound.SoundShellSlideIn, 100)
 	st.top.StateID = connectionState4AA270
 	st.top.SlideOutStartCallback = legacy.GetConnectionOutStart4AA450()
 	st.top.SlideOutDoneCallback = legacy.GetConnectionOutDone4AA490()
-	bottom.SetFunc94(st.proc4AA4D0)
+	bottom.SetMessageProc(st.proc4AA4D0)
 	st.bottom = gui.NewAnim(bottom, image.Pt(0, 240), image.Pt(0, 480), image.Pt(0, -20), image.Pt(0, 40))
 	services.playSound(sound.SoundShellSlideIn, 100)
 	winConnection4AA270 = st
@@ -124,9 +124,9 @@ func showConnection4AA270(services connectionServices4AA270) int {
 	// GAME.EXE dispatches these clicks before the slide-in has completed.
 	// Flag 26 has priority over both Quest request words.
 	if services.flags().Has(noxflags.GameFlag26) {
-		root.Func94(&WindowControlActivated{Control: root.ChildByID(411)})
+		root.DispatchWindowMessage(&WindowControlActivated{Control: root.ChildByID(411)})
 	} else if services.request() == 1 {
-		root.Func94(&WindowControlActivated{Control: root.ChildByID(421)})
+		root.DispatchWindowMessage(&WindowControlActivated{Control: root.ChildByID(421)})
 	} else if services.request() == 2 {
 		services.back()
 	}

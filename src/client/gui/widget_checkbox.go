@@ -31,17 +31,17 @@ func NewCheckBoxImg(g *GUI, par *Window, id uint, px, py, w, h int, text string,
 	win := NewCheckBoxRaw(g, par, status, px, py, w, h, draw)
 	win.SetID(id)
 	if par != nil {
-		par.Func94(WindowNewChild{ID: id})
+		par.DispatchWindowMessage(WindowNewChild{ID: id})
 	}
 	return win
 }
 
 func NewCheckBoxRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h int, draw *WindowData) *Window {
-	btn := g.NewWindowRaw(parent, status, px, py, w, h, checkboxProc1)
+	btn := g.NewWindowRaw(parent, status, px, py, w, h, checkboxMessageProc_4A92C0)
 	if btn == nil {
 		return nil
 	}
-	checkboxInit(btn)
+	installCheckboxCallbacks_4A8E60(btn)
 	if draw.Window == nil {
 		draw.Window = btn
 	}
@@ -49,15 +49,15 @@ func NewCheckBoxRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h int
 	return btn
 }
 
-func checkboxProc1(win *Window, e WindowEvent) WindowEventResp {
+func checkboxMessageProc_4A92C0(win *Window, e WindowEvent) WindowEventResp {
 	switch e := e.(type) {
 	case WindowFocus:
 		if !e {
 			win.DrawData().StateFlags &^= 0x2
 		}
 		// TODO
-		p3, _ := e.EventArgsC()
-		win.DrawData().Window.Func94(AsWindowEvent(EventControlFocusChanged, p3, uintptr(win.ID())))
+		focused, _ := e.EventArgsC()
+		win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlFocusChanged, focused, uintptr(win.ID())))
 		return RawEventResp(1)
 	case *StaticTextSetText:
 		win.DrawData().SetText(e.Str)
@@ -67,15 +67,15 @@ func checkboxProc1(win *Window, e WindowEvent) WindowEventResp {
 	}
 }
 
-func checkboxInit(win *Window) {
+func installCheckboxCallbacks_4A8E60(win *Window) {
 	if !win.Flags.Has(StatusImage) {
-		win.SetAllFuncs(checkboxProc2, checkboxDrawNoImg, nil)
+		win.SetAllFuncs(checkboxInputProc_4A8C00, drawCheckboxWithoutImage_4A8EA0, nil)
 	} else {
-		win.SetAllFuncs(checkboxProc2, checkboxDrawImg, nil)
+		win.SetAllFuncs(checkboxInputProc_4A8C00, drawCheckboxImage_4A9050, nil)
 	}
 }
 
-func checkboxProc2(win *Window, e WindowEvent) WindowEventResp {
+func checkboxInputProc_4A8C00(win *Window, e WindowEvent) WindowEventResp {
 	switch e := e.(type) {
 	case WindowKeyPress:
 		switch e.Key {
@@ -83,7 +83,7 @@ func checkboxProc2(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(1)
 		case keybind.KeyEnter, keybind.KeySpace:
 			if e.Pressed {
-				win.DrawData().Window.Func94(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), 0))
+				win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), 0))
 				win.DrawData().StateFlags ^= 4
 			}
 			return RawEventResp(1)
@@ -98,13 +98,13 @@ func checkboxProc2(win *Window, e WindowEvent) WindowEventResp {
 			if (win.DrawData().StateFlags & 2) == 0 {
 				return RawEventResp(0)
 			}
-			a3, _ := e.EventArgsC()
-			win.DrawData().Window.Func94(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), a3))
+			packedPosition, _ := e.EventArgsC()
+			win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), packedPosition))
 			win.DrawData().StateFlags ^= 4
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
-			a3, _ := e.EventArgsC()
-			win.DrawData().Window.Func94(AsWindowEvent(EventControlHeld, uintptr(unsafe.Pointer(win)), a3))
+			packedPosition, _ := e.EventArgsC()
+			win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlHeld, uintptr(unsafe.Pointer(win)), packedPosition))
 			return RawEventResp(1)
 		default:
 			return RawEventResp(0)
@@ -114,16 +114,16 @@ func checkboxProc2(win *Window, e WindowEvent) WindowEventResp {
 		case EventMouseEnter:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().StateFlags |= 0x2
-				a3, _ := e.EventArgsC()
-				win.DrawData().Window.Func94(AsWindowEvent(EventControlMouseEnter, uintptr(unsafe.Pointer(win)), a3))
+				packedPosition, _ := e.EventArgsC()
+				win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlMouseEnter, uintptr(unsafe.Pointer(win)), packedPosition))
 				win.Focus()
 			}
 			return RawEventResp(1)
 		case EventMouseLeave:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().StateFlags &^= 0x2
-				a3, _ := e.EventArgsC()
-				win.DrawData().Window.Func94(AsWindowEvent(EventControlMouseLeave, uintptr(unsafe.Pointer(win)), a3))
+				packedPosition, _ := e.EventArgsC()
+				win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlMouseLeave, uintptr(unsafe.Pointer(win)), packedPosition))
 			}
 			return RawEventResp(1)
 		default:
@@ -132,7 +132,7 @@ func checkboxProc2(win *Window, e WindowEvent) WindowEventResp {
 	}
 }
 
-func checkboxDrawNoImg(win *Window, draw *WindowData) int {
+func drawCheckboxWithoutImage_4A8EA0(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	r := g.Render()
 	borderCl := draw.EnabledColor()
@@ -181,34 +181,34 @@ func checkboxDrawNoImg(win *Window, draw *WindowData) int {
 	return 1
 }
 
-func checkboxDrawImg(win *Window, draw *WindowData) int {
+func drawCheckboxImage_4A9050(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	r := g.Render()
-	v11 := r.Bag.AsImage(draw.EnImageHnd)
-	a2 := r.Bag.AsImage(draw.BgImageHnd)
+	overlayImage := r.Bag.AsImage(draw.EnImageHnd)
+	backgroundImage := r.Bag.AsImage(draw.BgImageHnd)
 	pos := win.GlobalPos()
 	x := pos.X
 	y := pos.Y + win.SizeVal.Y/2
 	if win.Flags&8 != 0 {
 		if draw.StateFlags&2 != 0 {
-			v11 = r.Bag.AsImage(draw.HlImageHnd)
+			overlayImage = r.Bag.AsImage(draw.HlImageHnd)
 		}
 	} else {
-		a2 = r.Bag.AsImage(draw.DisImageHnd)
+		backgroundImage = r.Bag.AsImage(draw.DisImageHnd)
 	}
 	x1 := x + 4
 	y1 := y - 5
-	if a2 != nil {
-		r.DrawImage16(a2, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))
+	if backgroundImage != nil {
+		r.DrawImage16(backgroundImage, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))
 	}
 	if draw.StateFlags&0x4 != 0 {
-		v7 := r.Bag.AsImage(draw.SelImageHnd)
-		if v7 != nil {
-			r.DrawImage16(v7, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))
+		selectedImage := r.Bag.AsImage(draw.SelImageHnd)
+		if selectedImage != nil {
+			r.DrawImage16(selectedImage, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))
 		}
 	} else {
-		if v11 != nil {
-			r.DrawImage16(v11, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))
+		if overlayImage != nil {
+			r.DrawImage16(overlayImage, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))
 		}
 	}
 	text := draw.Text()

@@ -25,7 +25,7 @@ func openServerObjectFilters(parent *gui.Window, classMask int32) *gui.Window {
 		return nil
 	}
 	if serverObjectFilterProcC != nil {
-		root.SetFunc94C(serverObjectFilterProcC)
+		root.SetMessageProcC(serverObjectFilterProcC)
 	}
 	root.AddCleanup(func() {
 		if serverWindows.objectFilter == root {

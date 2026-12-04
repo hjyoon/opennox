@@ -326,7 +326,7 @@ func scrollListBoxWindow(ptr unsafe.Pointer) *Window {
 
 func scrollListBoxNotify(win *Window, code int, a1, a2 uintptr) {
 	if parent := win.DrawData().Window; parent != nil {
-		parent.Func94(AsWindowEvent(code, a1, a2))
+		parent.DispatchWindowMessage(AsWindowEvent(code, a1, a2))
 	}
 }
 
@@ -438,7 +438,7 @@ func scrollListBoxApplyScroll(d *ScrollListBoxData, off int, updateSlider bool) 
 		if sd != nil {
 			value := int(sd.Max) - off
 			if value >= int(sd.Min) {
-				slider.Func94(AsWindowEvent(0x400A, uintptr(value), 0))
+				slider.DispatchWindowMessage(AsWindowEvent(0x400A, uintptr(value), 0))
 			}
 		}
 	}
@@ -485,7 +485,7 @@ func scrollListBoxReflow(win *Window) {
 	d.ContentHeight = uint32(total)
 	if slider := scrollListBoxWindow(d.ScrollSlider); slider != nil {
 		maxOff := max(total-int(d.ViewportHeight)+3, 0)
-		slider.Func94(AsWindowEvent(0x400B, 0, uintptr(maxOff)))
+		slider.DispatchWindowMessage(AsWindowEvent(0x400B, 0, uintptr(maxOff)))
 	}
 	scrollListBoxSetScroll(win, int(d.ScrollOffset))
 }
@@ -934,6 +934,6 @@ func ScrollListBoxInit(win *Window) {
 	if scrollListBoxExts[win] == nil {
 		scrollListBoxExts[win] = &scrollListBoxExt{selection: -1}
 	}
-	win.SetFunc93(scrollListBoxProc)
+	win.SetInputProc(scrollListBoxProc)
 	win.SetDraw(scrollListBoxDraw)
 }

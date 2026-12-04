@@ -423,7 +423,7 @@ func (p *guiParser) parseWindowOrWidget(typ string, id uint, status gui.StatusFl
 	win.SetID(id)
 	win.TrackTextSources(p.sm, text)
 	if parent != nil {
-		parent.Func94(gui.WindowNewChild{ID: id})
+		parent.DispatchWindowMessage(gui.WindowNewChild{ID: id})
 	}
 	return win
 }

@@ -90,11 +90,11 @@ func showWestwoodOnline() bool {
 	st.profiles, _ = loadWestwoodProfiles(st.profilePath)
 	westwoodScrollbar(root, st.list, 1710, 1711, 1709)
 	st.refreshLogins()
-	root.SetFunc94(st.proc)
-	root.SetFunc93(st.key)
-	st.name.SetFunc93(westwoodEntryKeys(st.password))
-	st.password.SetFunc93(westwoodEntryKeys(st.name))
-	st.password.SetFunc94(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	root.SetMessageProc(st.proc)
+	root.SetInputProc(st.key)
+	st.name.SetInputProc(westwoodEntryKeys(st.password))
+	st.password.SetInputProc(westwoodEntryKeys(st.name))
+	st.password.SetMessageProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if focus, ok := ev.(gui.WindowFocus); ok && bool(focus) && st.useSavedPassword {
 			st.useSavedPassword = false
 			gui.SetEntryFieldValue(win, "")
@@ -173,11 +173,11 @@ func westwoodEntryKeys(next *gui.Window) gui.WindowFunc {
 }
 
 func (st *westwoodOnlineScreen) refreshLogins() {
-	st.list.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	st.list.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	for i, profile := range st.profiles.Saved {
 		gui.AddScrollListBoxLine(st.list, profile.Name)
 		if strings.EqualFold(profile.Name, st.profiles.Selected) {
-			st.list.Func94(gui.AsWindowEvent(0x4013, uintptr(i), 0))
+			st.list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(i), 0))
 			st.selectLogin(profile)
 		}
 	}

@@ -29,7 +29,7 @@ func createMeterWindow(parent *gui.Window, flags gui.StatusFlags, x, y, width, h
 		return nil
 	}
 	if native.draw != nil {
-		win.SetFunc93C(native.event)
+		win.SetInputProcC(native.event)
 		win.SetDrawC(native.draw)
 	} else {
 		win.SetAllFuncs(event, draw, nil)

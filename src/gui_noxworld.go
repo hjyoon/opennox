@@ -492,21 +492,21 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 		if col == nil {
 			return nil
 		}
-		col.SetFunc93(st.listInput)
+		col.SetInputProc(st.listInput)
 		// Preserve the widget's structural parent, but route notifications to
 		// the native-width controller instead of the legacy master list proc.
 		col.DrawData().Window = win
-		col.Func94(&WindowListSetScrollUpButton{Button: st.up})
-		col.Func94(&WindowListSetScrollDownButton{Button: st.down})
-		col.Func94(gui.AsWindowEvent(0x401A, uintptr(st.slider.C()), 0))
+		col.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.up})
+		col.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.down})
+		col.DispatchWindowMessage(gui.AsWindowEvent(0x401A, uintptr(st.slider.C()), 0))
 	}
-	st.list.SetFunc93(st.listInput)
+	st.list.SetInputProc(st.listInput)
 	st.slider.DrawData().Window = win
 	st.up.DrawData().Window = win
 	st.down.DrawData().Window = win
-	st.infoList.Func94(&WindowListSetScrollUpButton{Button: st.infoUp})
-	st.infoList.Func94(&WindowListSetScrollDownButton{Button: st.infoDown})
-	st.infoList.Func94(gui.AsWindowEvent(0x401A, uintptr(st.infoSlider.C()), 0))
+	st.infoList.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.infoUp})
+	st.infoList.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.infoDown})
+	st.infoList.DispatchWindowMessage(gui.AsWindowEvent(0x401A, uintptr(st.infoSlider.C()), 0))
 	st.infoSlider.DrawData().Window = win
 	st.infoUp.DrawData().Window = win
 	st.infoDown.DrawData().Window = win
@@ -556,14 +556,14 @@ func (st *noxWorldNativeState) listInput(win *gui.Window, ev gui.WindowEvent) gu
 	default:
 		return gui.ScrollListBoxProc(win, ev)
 	}
-	st.root.Func94(&WindowControlActivated{Control: arrow})
+	st.root.DispatchWindowMessage(&WindowControlActivated{Control: arrow})
 	// GAME.EXE 438EF0 lets the event reach the master list after the column.
 	return nil
 }
 
 func (st *noxWorldNativeState) setStatus(text string) {
 	if st != nil && st.status != nil {
-		st.status.Func94(&gui.StaticTextSetText{Str: text})
+		st.status.DispatchWindowMessage(&gui.StaticTextSetText{Str: text})
 	}
 }
 
@@ -572,7 +572,7 @@ func (st *noxWorldNativeState) clearList() {
 		return
 	}
 	for _, col := range st.columns {
-		col.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+		col.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	}
 }
 
@@ -583,7 +583,7 @@ func (st *noxWorldNativeState) clearSelection() {
 	st.hideInfo()
 	st.setRowSelection(-1)
 	if st.infoList != nil {
-		st.infoList.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+		st.infoList.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	}
 	noxWorldClearSelectedServer()
 }
@@ -592,7 +592,7 @@ func (st *noxWorldNativeState) setRowSelection(index int) {
 	st.selected = index
 	event := gui.AsWindowEvent(0x4013, uintptr(index), 0)
 	for _, col := range st.columns {
-		col.Func94(event)
+		col.DispatchWindowMessage(event)
 	}
 }
 
@@ -631,7 +631,7 @@ func (st *noxWorldNativeState) selectServer(ind int, pos image.Point) error {
 	}
 	st.setRowSelection(ind)
 	if st.infoList != nil {
-		st.infoList.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+		st.infoList.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 		for _, line := range noxWorldServerInfoLines(row, st.online, noxWorldLocalizedString) {
 			gui.AddScrollListBoxLineColor(st.infoList, line.text, line.color)
 		}
@@ -671,7 +671,7 @@ func (st *noxWorldNativeState) host(quest bool) error {
 func noxWorldAddListLine(win *gui.Window, text string) {
 	cstr, free := alloc.CString16(text)
 	defer free()
-	win.Func94(gui.AsWindowEvent(0x400D, uintptr(unsafe.Pointer(cstr)), 4))
+	win.DispatchWindowMessage(gui.AsWindowEvent(0x400D, uintptr(unsafe.Pointer(cstr)), 4))
 }
 
 func (st *noxWorldNativeState) renderRows() {
@@ -1012,7 +1012,7 @@ func showServerBrowser_4379F0() int {
 		return 0
 	}
 	serverBrowserWindow_69B518 = win
-	win.SetFunc93(noxWorldWindowProc)
+	win.SetInputProc(noxWorldWindowProc)
 	if win.ShowModal() != 0 {
 		win.Destroy()
 		serverBrowserWindow_69B518 = nil
@@ -1132,12 +1132,12 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		case 10043, 10044: // shared server-list up/down buttons
 			if noxWorldNative != nil {
 				for _, col := range noxWorldNative.columns {
-					col.Func94(ev)
+					col.DispatchWindowMessage(ev)
 				}
 			}
 		case 10035, 10036: // server-info up/down buttons
 			if noxWorldNative != nil {
-				noxWorldNative.infoList.Func94(ev)
+				noxWorldNative.infoList.DispatchWindowMessage(ev)
 			}
 		case 10047, 10048, 10049, 10050, 10051:
 			if noxWorldNative != nil {
@@ -1154,10 +1154,10 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	case *WindowSliderChanged:
 		if noxWorldNative != nil {
 			if ev.Slider != nil && ev.Slider.ID() == 10032 {
-				noxWorldNative.infoList.Func94(ev)
+				noxWorldNative.infoList.DispatchWindowMessage(ev)
 			} else {
 				for _, col := range noxWorldNative.columns {
-					col.Func94(ev)
+					col.DispatchWindowMessage(ev)
 				}
 			}
 		}
@@ -1302,7 +1302,7 @@ func refreshLobbyServerList_4378B0() {
 	*memmap.PtrUint64(0x5D4594, legacy.LobbyRefreshStartedAtOffset_69B578) = platformTicks()
 	lobbyDiscoveryComplete_69B568 = 0
 	legacy.ClearLobbyServerListRows_4379C0()
-	legacy.LobbyServerDetailsList_69B530().Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	legacy.LobbyServerDetailsList_69B530().DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	legacy.ClearLobbyServerList_49FFA0(1)
 	legacy.SetLobbyServerResultCount_69B584(0)
 
@@ -1539,7 +1539,7 @@ func backFromServerBrowser_4373A0() {
 			legacy.SetLobbyHostSelectionActive_69B55C(0)
 			c.SetMouseBounds(image.Rect(0, 0, nox_win_width-1, nox_win_height-1))
 			heading := c.Strings().GetStringInFile("ChooseArea", "C:\\NoxPost\\src\\client\\shell\\noxworld.c")
-			legacy.LobbyBrowserHeading_69B528().Func94(&gui.StaticTextSetText{Str: heading})
+			legacy.LobbyBrowserHeading_69B528().DispatchWindowMessage(&gui.StaticTextSetText{Str: heading})
 			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
 		} else {
 			c.returnToPreviousMenu_43C1E0()
@@ -1553,7 +1553,7 @@ func backFromServerBrowser_4373A0() {
 		legacy.LobbyServerMapWindow_69B51C().Capture(false)
 		legacy.SetLobbyMapMarkersEnabled_4375C0(1)
 		heading := c.Strings().GetStringInFile("JoinServer", "C:\\NoxPost\\src\\client\\shell\\noxworld.c")
-		legacy.LobbyBrowserHeading_69B528().Func94(&gui.StaticTextSetText{Str: heading})
+		legacy.LobbyBrowserHeading_69B528().DispatchWindowMessage(&gui.StaticTextSetText{Str: heading})
 		clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
 	} else {
 		legacy.ClearLobbyMapGeometry_49FF20()

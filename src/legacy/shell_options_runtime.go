@@ -25,7 +25,7 @@ func OptionsNewWindow4AA6B0(name string) *gui.Window {
 	proc := shellOptionsIDs.proc
 	win := Nox_new_window_from_file(name, gui.WrapFuncC(proc))
 	if win != nil {
-		win.SetFunc94C(proc)
+		win.SetMessageProcC(proc)
 	}
 	return win
 }
@@ -70,7 +70,7 @@ func syncOptionsWindowMode(root *gui.Window) {
 		win = root.ChildByID(alternate)
 	}
 	// Display the current mode using the radio's silent selection event.
-	win.Func94(gui.AsWindowEvent(16392, 0, 0))
+	win.DispatchWindowMessage(gui.AsWindowEvent(16392, 0, 0))
 }
 
 func initShellOptionsVideo() uintptr {
@@ -92,7 +92,7 @@ func initShellOptionsVideo() uintptr {
 	default:
 		id = 314
 	}
-	if result := shellOptionsRoot_7141AC.ChildByID(id).Func94(gui.AsWindowEvent(16392, 1, 0)); result != nil {
+	if result := shellOptionsRoot_7141AC.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(16392, 1, 0)); result != nil {
 		return result.EventRespC()
 	}
 	return 0

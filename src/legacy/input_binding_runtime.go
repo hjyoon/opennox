@@ -70,14 +70,14 @@ func inputBindingList(win *gui.Window) *gui.ScrollListBoxData {
 }
 
 func inputBindingResponse(win *gui.Window, kind int, first, second uintptr) uintptr {
-	if r := win.Func94(gui.AsWindowEvent(kind, first, second)); r != nil {
+	if r := win.DispatchWindowMessage(gui.AsWindowEvent(kind, first, second)); r != nil {
 		return r.EventRespC()
 	}
 	return 0
 }
 
 func inputBindingText(win *gui.Window, kind int, text unsafe.Pointer, index uintptr) {
-	win.Func94(gui.AsWindowPointerEvent(kind, text, index))
+	win.DispatchWindowMessage(gui.AsWindowPointerEvent(kind, text, index))
 }
 
 func inputBindingRowText(win *gui.Window, index uintptr) *uint16 {
@@ -128,13 +128,13 @@ func (p *inputBindingPanel) attachLists(actionsProc, listKey unsafe.Pointer) boo
 	(*gui.Window)(list.ScrollUpButton).SetID(921)
 	(*gui.Window)(list.ScrollDownButton).SetID(922)
 	(*gui.Window)(list.ScrollSlider).SetID(920)
-	p.actions.SetFunc93(inputBindingTableInput)
-	p.actions.SetFunc94C(actionsProc)
+	p.actions.SetInputProc(inputBindingTableInput)
+	p.actions.SetMessageProcC(actionsProc)
 	for _, column := range p.listColumns() {
 		column.SetParent(p.actions)
 	}
-	p.columns[0].SetFunc93C(listKey)
-	p.columns[1].SetFunc93C(listKey)
+	p.columns[0].SetInputProcC(listKey)
+	p.columns[1].SetInputProcC(listKey)
 	up, down := root.ChildByID(921), root.ChildByID(922)
 	for _, column := range p.listColumns() {
 		inputBindingText(column, 16408, up.C(), 0)
@@ -154,7 +154,7 @@ func inputBindingTableInput(win *gui.Window, event gui.WindowEvent) gui.WindowEv
 		return gui.ScrollListBoxProc(win, event)
 	}
 	// Use the same scroll action as the arrows to keep all three columns aligned.
-	win.Func94(gui.AsWindowPointerEvent(0x4007, win.ChildByID(id).C(), 0))
+	win.DispatchWindowMessage(gui.AsWindowPointerEvent(0x4007, win.ChildByID(id).C(), 0))
 	return gui.RawEventResp(1)
 }
 
@@ -365,7 +365,7 @@ func newInputBindingRoot(panel *inputBindingPanel, proc unsafe.Pointer) *gui.Win
 	root := Nox_new_window_from_file("InputCfg.wnd", gui.WrapFuncC(proc))
 	storeGUIWindowReference(panel.rootSlot, root)
 	if root != nil {
-		root.SetFunc94C(proc)
+		root.SetMessageProcC(proc)
 	}
 	return root
 }
@@ -386,8 +386,8 @@ func InitGameInputBindings_4C3760() int {
 		return 0
 	}
 	prompt.SetParent(nil)
-	prompt.SetFunc94C(inputBindingIDs.gameRoot)
-	prompt.SetFunc93C(inputBindingIDs.gameCapture)
+	prompt.SetMessageProcC(inputBindingIDs.gameRoot)
+	prompt.SetInputProcC(inputBindingIDs.gameCapture)
 	prompt.Hide()
 	prompt.SetPos(image.Pt(int((width-int32(prompt.Size().X))/2), int(int32(prompt.Offs().Y))))
 	prompt.AnchorToCanvas(gui.CanvasCenter, gui.CanvasStart)
@@ -406,7 +406,7 @@ func showShellInputBindings() int32 {
 	if root == nil {
 		return 0
 	}
-	root.SetFunc93C(MenuEscapeCallback_4A18E0())
+	root.SetInputProcC(MenuEscapeCallback_4A18E0())
 	anim := CreateMenuSlideAnimation_43C5B0(root, 0, 0, 0, -480, 0, 20, 0, -40)
 	shellInputAnimation = anim
 	if anim == nil {
@@ -426,8 +426,8 @@ func showShellInputBindings() int32 {
 		return 0
 	}
 	prompt.SetParent(nil)
-	prompt.SetFunc94C(inputBindingIDs.shellRoot)
-	prompt.SetFunc93C(inputBindingIDs.shellCapture)
+	prompt.SetMessageProcC(inputBindingIDs.shellRoot)
+	prompt.SetInputProcC(inputBindingIDs.shellCapture)
 	prompt.Hide()
 	return 1
 }

@@ -9,11 +9,11 @@ func TestWindowCleanupDeferredFIFOAndOnce(t *testing.T) {
 	g := New(nil)
 	defer g.DestroyAll()
 	w := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 20, 20, nil)
-	w.field92 = 0x12345678
+	w.userDataWord = 0x12345678
 	var calls []int
 	w.AddCleanup(nil)
 	w.AddCleanup(func() {
-		if !g.OwnsWindow(w) || w.field92 != 0x12345678 || !w.Flags.Has(StatusDestroyed) {
+		if !g.OwnsWindow(w) || w.userDataWord != 0x12345678 || !w.Flags.Has(StatusDestroyed) {
 			t.Error("cleanup did not run while destroyed window storage was still owned")
 		}
 		calls = append(calls, 1)
@@ -76,13 +76,13 @@ func TestWindowCleanupDefersReentrantDestroyAll(t *testing.T) {
 	defer g.DestroyAll()
 	current := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 10, 10, nil)
 	other := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 10, 10, nil)
-	current.field92 = 0x76543210
+	current.userDataWord = 0x76543210
 	var late *Window
 	var calls []string
 	current.AddCleanup(func() {
 		calls = append(calls, "current1")
 		g.DestroyAll()
-		if !g.OwnsWindow(current) || !g.OwnsWindow(other) || current.field92 != 0x76543210 {
+		if !g.OwnsWindow(current) || !g.OwnsWindow(other) || current.userDataWord != 0x76543210 {
 			t.Error("DestroyAll recycled or changed storage inside a running cleanup")
 		}
 		late = g.NewWindowRaw(nil, StatusEnabled, 0, 0, 10, 10, nil)

@@ -208,7 +208,7 @@ func (g *GUI) Render() *noxrender.NoxRender {
 	return g.r
 }
 
-func (g *GUI) NewWindowRaw(parent *Window, status StatusFlags, px, py, w, h int, fnc94 WindowFunc) *Window {
+func (g *GUI) NewWindowRaw(parent *Window, status StatusFlags, px, py, w, h int, messageProc WindowFunc) *Window {
 	if g.alloc.Class == nil {
 		if g.highAddresses {
 			g.alloc = alloc.NewClassTHigh("Window", Window{}, 576)
@@ -230,12 +230,12 @@ func (g *GUI) NewWindowRaw(parent *Window, status StatusFlags, px, py, w, h int,
 	win.SetPos(image.Point{X: px, Y: py})
 	win.drawData.tooltip[0] = 0
 	win.SetDraw(nil)
-	win.SetFunc93(nil)
-	win.SetFunc94(fnc94)
-	if fnc94 != nil {
-		fnc94(win, WindowInit{})
+	win.SetInputProc(nil)
+	win.SetMessageProc(messageProc)
+	if messageProc != nil {
+		messageProc(win, WindowInit{})
 	}
-	win.field92 = 0
+	win.userDataWord = 0
 	return win
 }
 
@@ -245,7 +245,7 @@ func (g *GUI) NewUserWindow(parent *Window, id uint, status StatusFlags, px, py,
 	win.SetID(id)
 	win.CopyDrawData(drawData)
 	if parent != nil {
-		parent.Func94(WindowNewChild{ID: id})
+		parent.DispatchWindowMessage(WindowNewChild{ID: id})
 	}
 	return win
 }
@@ -291,11 +291,11 @@ func (g *GUI) Focus(win *Window) {
 		return
 	}
 	if g.focused != nil && g.focused != win {
-		g.focused.Func94(WindowFocus(false))
+		g.focused.DispatchWindowMessage(WindowFocus(false))
 	}
 	g.focused = win
 	for cur := win; cur != nil; cur = cur.Parent() {
-		if EventRespBool(cur.Func94(WindowFocus(true))) {
+		if EventRespBool(cur.DispatchWindowMessage(WindowFocus(true))) {
 			return
 		}
 	}
@@ -368,7 +368,7 @@ func (g *GUI) processKey(inp *input.Handler, key keybind.Key) {
 	}
 	ok := false
 	for win := g.focused; win != nil; win = win.Parent() {
-		if EventRespBool(win.Func93(WindowKeyPress{Key: key, Pressed: inp.IsPressed(key)})) {
+		if EventRespBool(win.DispatchInputEvent(WindowKeyPress{Key: key, Pressed: inp.IsPressed(key)})) {
 			ok = true
 			break
 		}
@@ -427,7 +427,7 @@ func (g *GUI) FreeDestroyed() {
 		if g.LeftButtonWindow == win {
 			g.LeftButtonWindow = nil
 		}
-		win.Func94(WindowDestroy{})
+		win.DispatchWindowMessage(WindowDestroy{})
 		destroyAll = win.runCleanups() || destroyAll
 		setExt(win, nil)
 		g.alloc.FreeObjectFirst(win)
@@ -438,7 +438,7 @@ func (g *GUI) FreeDestroyed() {
 	}
 }
 
-func (g *GUI) destroyWindow(win *Window) {
+func (g *GUI) destroyWindow(win *Window) { // GAME.EXE 0046C4E0
 	if win == nil {
 		return
 	}
@@ -462,11 +462,11 @@ func (g *GUI) destroyWindow(win *Window) {
 	if g.LeftButtonWindow == win {
 		g.LeftButtonWindow = nil
 	}
-	v3 := win.LastChild()
-	for v3 != nil {
-		v4 := v3.Prev()
-		g.destroyWindow(v3)
-		v3 = v4
+	child := win.LastChild()
+	for child != nil {
+		previousChild := child.Prev()
+		g.destroyWindow(child)
+		child = previousChild
 	}
 	if win.Parent() != nil {
 		win.unlink()
@@ -568,8 +568,7 @@ func (g *GUI) drawWindowBorder(win *Window) {
 			g.borders.Draw(g.r, gpos.X-3, gpos.Y-dy-3, sz.X-dsx+3, sz.Y+6)
 			return
 		case StyleEntryField:
-			v9 := gpos.X
-			ptr := win.WidgetData
+			windowLeft := gpos.X
 
 			sx := sz.X
 			x := gpos.X
@@ -579,10 +578,10 @@ func (g *GUI) drawWindowBorder(win *Window) {
 				x += tsz.X + 6
 				sx -= tsz.X + 6
 			}
-			v14 := int(int16(*(*uint16)(unsafe.Add(ptr, 1042))))
-			if int32(v14) > 0 && sx > v14 {
-				sx = v14
-				x = v9 + sz.X - v14
+			widthLimit := int(entryFieldData(win).MaxWidth)
+			if widthLimit > 0 && sx > widthLimit {
+				sx = widthLimit
+				x = windowLeft + sz.X - widthLimit
 			}
 			g.borders.Draw(g.r, x, gpos.Y+dy, sx, sz.Y)
 			return
@@ -617,9 +616,9 @@ func (b *Borders) Draw(r *noxrender.NoxRender, x, y, w, h int) {
 		x1 += 10
 	}
 	if x1 < x5 {
-		v10 := int(uint32(x1) + (uint32(x5-x1+1) & 0xFFFFFFFE) - 10)
-		r.DrawImage16(b.HorizontalShort, image.Pt(v10, y1))
-		r.DrawImage16(b.HorizontalShort, image.Pt(v10, y3))
+		horizontalTailX := int(uint32(x1) + (uint32(x5-x1+1) & 0xFFFFFFFE) - 10)
+		r.DrawImage16(b.HorizontalShort, image.Pt(horizontalTailX, y1))
+		r.DrawImage16(b.HorizontalShort, image.Pt(horizontalTailX, y3))
 	}
 	y4 := y + 10
 	x6 := x - 10
@@ -635,9 +634,9 @@ func (b *Borders) Draw(r *noxrender.NoxRender, x, y, w, h int) {
 		y4 += 10
 	}
 	if y4 < y3 {
-		v16 := int(uint32(y4) + (uint32(y3-y4+1) & 0xFFFFFFFE) - 10)
-		r.DrawImage16(b.VerticalShort, image.Pt(x6, v16))
-		r.DrawImage16(b.VerticalShort, image.Pt(x5, v16))
+		verticalTailY := int(uint32(y4) + (uint32(y3-y4+1) & 0xFFFFFFFE) - 10)
+		r.DrawImage16(b.VerticalShort, image.Pt(x6, verticalTailY))
+		r.DrawImage16(b.VerticalShort, image.Pt(x5, verticalTailY))
 	}
 	r.DrawImage16(b.CornerUL, image.Pt(x6, y2))
 	r.DrawImage16(b.CornerUR, image.Pt(x5, y2))

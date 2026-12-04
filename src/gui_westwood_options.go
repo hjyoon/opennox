@@ -32,7 +32,7 @@ func (st *westwoodLobbyScreen) showOptions() {
 		st.locale = nil
 		dialog.Focus()
 	}
-	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	dialog.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if st.locale != nil || hasModalDialog_44A4A0() {
 			return nil
 		}

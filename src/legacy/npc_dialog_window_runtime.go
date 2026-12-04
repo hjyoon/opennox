@@ -51,9 +51,9 @@ func createNPCDialogWindow() bool {
 		}
 	})
 	if npcDialogProcC != nil {
-		root.SetFunc94C(npcDialogProcC)
+		root.SetMessageProcC(npcDialogProcC)
 	}
-	root.SetFunc93(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
+	root.SetInputProc(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
 	root.SetDraw(drawNPCDialogBackground)
 	if npcDialogTooltipC != nil {
 		root.SetTooltipFunc(npcDialogTooltipC)

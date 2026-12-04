@@ -110,7 +110,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		root.Show()
 		writeSentinel()
 		control := root.ChildByID(guiIDMenuExt)
-		root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(control.C())})
+		root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(control.C())})
 		if c.pendingGameVideoMode != initial || noxPixBuffer.img.Size() != openedSize {
 			t.Fatal("selection did not queue the resize for the frame boundary")
 		}
@@ -145,7 +145,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		g_fullscreen_cfg = -3
 		writeSentinel()
 		close := root.ChildByID(371)
-		if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(close.C())})); got != 1 {
+		if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(close.C())})); got != 1 {
 			t.Fatalf("unchanged-resolution C Close returned %d", got)
 		}
 		if sc.ScreenSize() != openedSize || c.videoGetGameMode() != openedSize || g_fullscreen_cfg != -2 || !root.GetFlags().IsHidden() {
@@ -181,7 +181,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		if control == nil {
 			t.Fatalf("constructor did not create resolution %d", index)
 		}
-		if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(control.C())})); got != 1 {
+		if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(control.C())})); got != 1 {
 			t.Fatalf("C resolution %d returned %d", index, got)
 		}
 		if guiOptionsRes != res || viper.GetInt(configVideoWidth) != res.X || viper.GetInt(configVideoHeight) != res.Y {
@@ -198,7 +198,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 			legacy.Sub_4AD9B0(0) // Already hidden is an original no-op.
 		default:
 			close := root.ChildByID(371)
-			if got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(close.C())})); got != 1 {
+			if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(close.C())})); got != 1 {
 				t.Fatalf("C Close returned %d", got)
 			}
 		}

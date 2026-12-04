@@ -115,7 +115,7 @@ func TestEntryFieldPropagatesOriginalUnhandledKeys(t *testing.T) {
 		t.Fatal("cannot attach edit field to its parent")
 	}
 	var received []WindowKeyPress
-	parent.SetFunc93(func(_ *Window, ev WindowEvent) WindowEventResp {
+	parent.SetInputProc(func(_ *Window, ev WindowEvent) WindowEventResp {
 		if key, ok := ev.(WindowKeyPress); ok {
 			received = append(received, key)
 		}
@@ -156,7 +156,7 @@ func TestEntryFieldMouseFocusEventsRespectMouseTrackStyle(t *testing.T) {
 	owner := f.g.NewWindowRaw(nil, StatusEnabled, 0, 0, 640, 480, nil)
 	f.win.DrawData().Window = owner
 	var events []int
-	owner.SetFunc94(func(_ *Window, ev WindowEvent) WindowEventResp {
+	owner.SetMessageProc(func(_ *Window, ev WindowEvent) WindowEventResp {
 		if code := ev.EventCode(); code == 0x4000 || code == 0x4005 || code == 0x4006 {
 			events = append(events, code)
 			if code == 0x4005 && f.g.Focused() != nil {
@@ -167,13 +167,13 @@ func TestEntryFieldMouseFocusEventsRespectMouseTrackStyle(t *testing.T) {
 	})
 	send := func(code int) {
 		t.Helper()
-		if !EventRespBool(f.win.Func93(&WindowMouseEnterLeave{Event: code})) {
+		if !EventRespBool(f.win.DispatchInputEvent(&WindowMouseEnterLeave{Event: code})) {
 			t.Errorf("mouse event %d was unhandled", code)
 		}
 	}
 	press := &WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED}
 	send(17)
-	f.win.Func93(press)
+	f.win.DispatchInputEvent(press)
 	send(18)
 	if len(events) != 0 || f.g.Focused() != nil || f.win.DrawData().StateFlags&2 != 0 {
 		t.Fatalf("field without mouse tracking changed state, events = %v", events)
@@ -184,7 +184,7 @@ func TestEntryFieldMouseFocusEventsRespectMouseTrackStyle(t *testing.T) {
 	if f.g.Focused() != f.win || f.win.DrawData().StateFlags&2 == 0 {
 		t.Fatal("the entry did not gain focus on activation")
 	}
-	f.win.Func93(press)
+	f.win.DispatchInputEvent(press)
 	send(18)
 	if len(events) != 3 || events[0] != 0x4005 || events[1] != 0x4000 || events[2] != 0x4006 || f.win.DrawData().StateFlags&2 != 0 {
 		t.Fatalf("entry did not clear activation, events = %v", events)
@@ -197,15 +197,15 @@ func TestEntryFieldKeepsMouseClick(t *testing.T) {
 	down := &WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN}
 	for _, flags := range []StatusFlags{0, StatusEnabled | StatusNoFocus, StatusEnabled | StatusNoInput, StatusEnabled | StatusHidden} {
 		f.win.Flags = flags
-		if EventRespBool(f.win.Func93(down)) {
+		if EventRespBool(f.win.DispatchInputEvent(down)) {
 			t.Errorf("entry with flags %v claimed a mouse press", flags)
 		}
 	}
 	f.win.Flags = StatusEnabled
-	if !EventRespBool(f.win.Func93(down)) {
+	if !EventRespBool(f.win.DispatchInputEvent(down)) {
 		t.Fatal("entry let its parent claim the mouse press")
 	}
-	f.win.Func93(&WindowMouseState{State: input.NOX_MOUSE_LEFT_UP})
+	f.win.DispatchInputEvent(&WindowMouseState{State: input.NOX_MOUSE_LEFT_UP})
 	if f.g.Focused() != f.win {
 		t.Fatal("entry did not gain keyboard focus on release")
 	}
@@ -223,7 +223,7 @@ func TestEntryFieldEnterAfterCommittedText(t *testing.T) {
 				owner := f.g.NewWindowRaw(nil, StatusEnabled, 0, 0, 640, 480, nil)
 				f.win.DrawData().Window = owner
 				var submissions []string
-				owner.SetFunc94(func(_ *Window, ev WindowEvent) WindowEventResp {
+				owner.SetMessageProc(func(_ *Window, ev WindowEvent) WindowEventResp {
 					if ev.EventCode() == 0x401f {
 						submissions = append(submissions, f.text())
 					}
@@ -259,7 +259,7 @@ func TestEntryFieldEnterDuringIMEComposition(t *testing.T) {
 			owner := f.g.NewWindowRaw(nil, StatusEnabled, 0, 0, 640, 480, nil)
 			f.win.DrawData().Window = owner
 			submissions := 0
-			owner.SetFunc94(func(_ *Window, ev WindowEvent) WindowEventResp {
+			owner.SetMessageProc(func(_ *Window, ev WindowEvent) WindowEventResp {
 				if ev.EventCode() == 0x401f {
 					submissions++
 				}
@@ -268,7 +268,7 @@ func TestEntryFieldEnterDuringIMEComposition(t *testing.T) {
 			f.poll(&seat.TextEditEvent{Text: "ㅎ"})
 			// The widget also rejects a direct legacy GUI dispatch while the
 			// IME owns Return, even before any committed character sets its latch.
-			f.win.Func93(WindowKeyPress{Key: key, Pressed: true})
+			f.win.DispatchInputEvent(WindowKeyPress{Key: key, Pressed: true})
 			if submissions != 0 {
 				t.Fatal("Enter submitted an active IME composition")
 			}

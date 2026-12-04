@@ -39,7 +39,7 @@ func TestColorSliderDrawsFilledThumbAndTrack(t *testing.T) {
 			}
 			defer func() { win.Destroy(); g.FreeDestroyed() }()
 			if tc.hover {
-				win.Func93(&WindowMouseEnterLeave{Event: 17})
+				win.DispatchInputEvent(&WindowMouseEnterLeave{Event: 17})
 			}
 			pix := noximage.NewImage16(r.Data().RenderBounds())
 			r.SetPixBuffer(pix)

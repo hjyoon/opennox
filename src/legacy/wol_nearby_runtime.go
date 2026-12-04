@@ -46,7 +46,7 @@ func showNearbyWOLServers(owner *gui.Window, point *uint32, head *intrusiveListN
 	if abiCallback != nil {
 		callback = gui.WrapFuncC(abiCallback)
 	} else if owner != nil {
-		callback = func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp { return owner.Func94(ev) }
+		callback = func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp { return owner.DispatchWindowMessage(ev) }
 	}
 	popup := Nox_new_window_from_file("proxlist.wnd", callback)
 	nearbyWOLPopup_7139D8 = popup
@@ -54,7 +54,7 @@ func showNearbyWOLServers(owner *gui.Window, point *uint32, head *intrusiveListN
 		return nil
 	}
 	if abiCallback != nil {
-		popup.SetFunc94C(abiCallback)
+		popup.SetMessageProcC(abiCallback)
 	}
 	if point == nil {
 		closeWOLNearby()
@@ -92,7 +92,7 @@ func showNearbyWOLServers(owner *gui.Window, point *uint32, head *intrusiveListN
 			name = fmt.Sprintf("%s:%d", record.Addr(), uint16(record.Port()))
 		}
 		text, free := alloc.CString16(fmt.Sprintf("%s   %dms", name, record.PingMilliseconds))
-		list.Func94(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), ^uintptr(0)))
+		list.DispatchWindowMessage(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), ^uintptr(0)))
 		free()
 	}
 	return popup

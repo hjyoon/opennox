@@ -34,7 +34,7 @@ func newConsoleKeyboardTextFixture(t *testing.T, language int) consoleKeyboardTe
 		t.Fatal("native console entry allocation failed")
 	}
 	con := &guiConsole{input: win}
-	win.SetFunc93(con.inputProc)
+	win.SetInputProc(con.inputProc)
 	// Match NoxInputOnChar's existing language gate. For other languages the
 	// stock scan-code path is still the sole character source.
 	inp.OnInputString(func(text string) {
@@ -58,7 +58,7 @@ func (f consoleKeyboardTextFixture) poll(events ...seat.InputEvent) {
 }
 
 func (f consoleKeyboardTextFixture) text() string {
-	return eventRespStr(f.win.Func94(gui.AsWindowEvent(0x401d, 0, 0)))
+	return eventRespStr(f.win.DispatchWindowMessage(gui.AsWindowEvent(0x401d, 0, 0)))
 }
 
 func TestConsoleKeyboardTextIsInsertedOnce(t *testing.T) {

@@ -70,10 +70,10 @@ func refreshServerGeneral4AD840() int32 {
 	}
 	g := GetClient().Cli().GUI
 	if g.OwnsWindow(kind) {
-		kind.Func94(gui.AsWindowPointerEvent(16385, unsafe.Pointer(label), ^uintptr(0)))
+		kind.DispatchWindowMessage(gui.AsWindowPointerEvent(16385, unsafe.Pointer(label), ^uintptr(0)))
 	}
 	if g.OwnsWindow(rate) {
-		if result := rate.Func94(gui.AsWindowEvent(16394, uintptr(int64(4-serverUpdateRate_40A6C0())), 0)); result != nil {
+		if result := rate.DispatchWindowMessage(gui.AsWindowEvent(16394, uintptr(int64(4-serverUpdateRate_40A6C0())), 0)); result != nil {
 			return int32(result.EventRespC())
 		}
 	}
@@ -123,7 +123,7 @@ func openServerGeneral(parent *gui.Window) *gui.Window {
 		sizeServerGeneralConnectionList()
 		if owner := root.ChildByID(10310); owner != nil {
 			owner.DrawData().Window = root
-			owner.SetFunc94(serverGeneralEvent)
+			owner.SetMessageProc(serverGeneralEvent)
 		}
 		if list := root.ChildByID(10317); list != nil {
 			list.DrawData().Window = root

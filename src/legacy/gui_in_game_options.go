@@ -69,7 +69,7 @@ func showInGameOptions() int32 {
 	case cut > 69:
 		id = 312
 	}
-	inGameOptionsWindows.root.ChildByID(id).Func94(gui.AsWindowEvent(16392, 0, 0))
+	inGameOptionsWindows.root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(16392, 0, 0))
 	previous := GetClient().R2().TabWidth()
 	GetClient().R2().SetTabWidth(15)
 	return int32(previous)
@@ -81,13 +81,13 @@ func game3IngameOptionsSlider(w *gui.Window, state unsafe.Pointer, normal, lit n
 	}
 	w.LastChildPtr.SizeVal = image.Pt(24, 20)
 	gui.SetChildButtonImages_4B5700(w, nil, nil, normal, lit, lit)
-	w.Func94(gui.AsWindowEvent(16395, 0, 0x4000))
-	w.Func94(gui.AsWindowEvent(16394, uintptr(*(*uint32)(unsafe.Add(state, 4))>>16), 0))
+	w.DispatchWindowMessage(gui.AsWindowEvent(16395, 0, 0x4000))
+	w.DispatchWindowMessage(gui.AsWindowEvent(16394, uintptr(*(*uint32)(unsafe.Add(state, 4))>>16), 0))
 	return true
 }
 
 func game3IngameOptionsToggle(win *gui.Window) {
-	win.Func93(gui.AsWindowEvent(21, 28, 2))
+	win.DispatchInputEvent(gui.AsWindowEvent(21, 28, 2))
 }
 
 func Nox_game_initOptionsInGame_4ADAD0() int {
@@ -99,7 +99,7 @@ func Nox_game_initOptionsInGame_4ADAD0() int {
 		return 0
 	}
 	if inGameOptionsProcC != nil {
-		root.SetFunc94C(inGameOptionsProcC)
+		root.SetMessageProcC(inGameOptionsProcC)
 	}
 	root.AddCleanup(func() {
 		if inGameOptionsWindows.root == root {

@@ -31,7 +31,7 @@ func openServerRuleList(parent *gui.Window, mapName *byte) *gui.Window {
 		return nil
 	}
 	if ruleListProcC != nil {
-		root.SetFunc94C(ruleListProcC)
+		root.SetMessageProcC(ruleListProcC)
 	}
 	s := &ruleListWindows
 	s.list, s.name = root.ChildByID(10170), root.ChildByID(10171)

@@ -20,7 +20,7 @@ type clientInventoryDescription struct {
 }
 
 func (d clientInventoryDescription) add(text *uint16) {
-	d.window.Func94(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), ^uintptr(0)))
+	d.window.DispatchWindowMessage(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), ^uintptr(0)))
 }
 
 func (d clientInventoryDescription) label(key string, _ int32) {
@@ -86,7 +86,7 @@ func drawInventoryIdentify(left, top int) uintptr {
 	if selected == nil {
 		alloc.StrCopy16P(unsafe.Slice(title, 260), inventoryLocalizedString("thing.db:IdentifyDescription"))
 		list := root.ChildByID(9156)
-		if result := list.Func94(gui.AsWindowEvent(16399, 0, 0)); result != nil {
+		if result := list.DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0)); result != nil {
 			return result.EventRespC()
 		}
 		return 0
@@ -97,9 +97,9 @@ func drawInventoryIdentify(left, top int) uintptr {
 	}
 	header := alloc.GoString16(inventoryLocalizedString("IdentifyItem")) + " " + name
 	alloc.StrCopy16(unsafe.Slice(title, 260), header)
-	root.ChildByID(9151).Func94(gui.AsWindowPointerEvent(16385, unsafe.Pointer(title), 0))
+	root.ChildByID(9151).DispatchWindowMessage(gui.AsWindowPointerEvent(16385, unsafe.Pointer(title), 0))
 	list := root.ChildByID(9156)
-	list.Func94(gui.AsWindowEvent(16399, 0, 0))
+	list.DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0))
 
 	description := clientInventoryDescription{window: list}
 	cooperative := noxflags.HasGame(noxflags.GameModeCoop)

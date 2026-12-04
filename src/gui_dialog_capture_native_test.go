@@ -43,7 +43,7 @@ func TestGame1SplitDialogRestoresCaptureAndFocus(t *testing.T) {
 				t.Fatalf("window addresses must exceed 4 GiB: prior=%p dialog=%p", prior, dialog)
 			}
 			focusAfterDestroy := false
-			prior.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+			prior.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 				if change, ok := ev.(gui.WindowFocus); ok && bool(change) {
 					focusAfterDestroy = dialog.Flags.Has(gui.StatusDestroyed)
 					return gui.RawEventResp(1)
@@ -61,7 +61,7 @@ func TestGame1SplitDialogRestoresCaptureAndFocus(t *testing.T) {
 			wantCapture, wantFocus := prior, prior
 			if tc.dead {
 				other := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 16, 16, nil)
-				other.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+				other.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 					if _, ok := ev.(gui.WindowFocus); ok {
 						return gui.RawEventResp(1)
 					}

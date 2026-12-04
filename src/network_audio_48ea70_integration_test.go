@@ -144,13 +144,13 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	checkbox := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 70, 12, nil)
 	checkbox.SetID(361)
-	root.SetFunc94C(legacy.OptionsInGameProc4ADF30())
+	root.SetMessageProcC(legacy.OptionsInGameProc4ADF30())
 	setEnabled := func(enabled bool) {
 		t.Helper()
 		if (legacy.EffectsAudioEnabled_453070() != 0) == enabled {
 			return
 		}
-		response := root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(checkbox.C()), Arg2: ^uintptr(0)})
+		response := root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(checkbox.C()), Arg2: ^uintptr(0)})
 		if gui.EventRespInt(response) != 1 || (legacy.EffectsAudioEnabled_453070() != 0) != enabled {
 			t.Fatal("actual Options checkbox did not set the live FX enabled flag")
 		}

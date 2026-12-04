@@ -74,7 +74,7 @@ func nox_window_new(parent *nox_window, flags, x, y, width, height C.int, initPr
 	win := GetClient().Cli().GUI.NewWindowRaw(asWindow(parent), gui.StatusFlags(flags), int(x), int(y), int(width), int(height), nil)
 	if initProc != nil {
 		win.SetInitializerC(unsafe.Pointer(initProc))
-		win.Func94(gui.WindowInit{})
+		win.DispatchWindowMessage(gui.WindowInit{})
 	}
 	return (*nox_window)(win.C())
 }
@@ -103,7 +103,7 @@ func nox_window_set_all_funcs(window *nox_window, eventProc, drawProc, tooltipPr
 		return -2
 	}
 	win := asWindow(window)
-	win.SetFunc93C(eventProc)
+	win.SetInputProcC(eventProc)
 	win.SetDrawC(drawProc)
 	win.SetTooltipFunc(tooltipProc)
 	return 0
@@ -114,7 +114,7 @@ func nox_xxx_wndSetWindowProc_46B300(win *nox_window, fnc unsafe.Pointer) C.int 
 	if win == nil {
 		return -2
 	}
-	asWindow(win).SetFunc93C(fnc)
+	asWindow(win).SetInputProcC(fnc)
 	return 0
 }
 
@@ -123,7 +123,7 @@ func nox_xxx_wndSetProc_46B2C0(win *nox_window, fnc unsafe.Pointer) C.int {
 	if win == nil {
 		return -2
 	}
-	asWindow(win).SetFunc94C(fnc)
+	asWindow(win).SetMessageProcC(fnc)
 	return 0
 }
 
@@ -173,7 +173,7 @@ func callLegacyWindowField94(window *nox_window, eventCode int, firstWord, secon
 	} else {
 		event = gui.AsWindowEvent(eventCode, firstWord, secondWord)
 	}
-	result := win.Func94(event)
+	result := win.DispatchWindowMessage(event)
 	if result == nil {
 		return 0
 	}
@@ -186,7 +186,7 @@ func nox_window_call_field_93(window *nox_window, eventCode int32, firstWord, se
 	if win == nil {
 		return 0
 	}
-	result := win.Func93(gui.AsWindowEvent(int(eventCode), firstWord, secondWord))
+	result := win.DispatchInputEvent(gui.AsWindowEvent(int(eventCode), firstWord, secondWord))
 	if result == nil {
 		return 0
 	}

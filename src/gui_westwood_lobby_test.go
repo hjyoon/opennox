@@ -33,7 +33,7 @@ func TestWestwoodLobbyChannelCountRows(t *testing.T) {
 		if got := alloc.GoString16S(data.Items.Text[:]); got != tc.want {
 			t.Errorf("channel row = %q, want %q", got, tc.want)
 		}
-		if got := gui.EventRespInt(list.Func94(gui.AsWindowEvent(0x4014, 0, 0))); got != 0 {
+		if got := gui.EventRespInt(list.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0))); got != 0 {
 			t.Errorf("selected row = %d, want 0", got)
 		}
 	}
@@ -49,8 +49,8 @@ func TestWestwoodLobbyWheelKeepsSelection(t *testing.T) {
 	for range 6 {
 		gui.AddScrollListBoxLine(list, "channel")
 	}
-	list.Func94(gui.AsWindowEvent(0x4013, 0, 0))
-	list.SetFunc93(westwoodLobbyListInput)
+	list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, 0, 0))
+	list.SetInputProc(westwoodLobbyListInput)
 
 	for _, step := range []struct {
 		event  input.MouseStateCode
@@ -60,12 +60,12 @@ func TestWestwoodLobbyWheelKeepsSelection(t *testing.T) {
 		{input.NOX_MOUSE_WHEEL_DOWN, 23},
 		{input.NOX_MOUSE_WHEEL_UP, 12},
 	} {
-		list.Func93(gui.AsWindowEvent(int(step.event), 0, 0))
+		list.DispatchInputEvent(gui.AsWindowEvent(int(step.event), 0, 0))
 		data := (*gui.ScrollListBoxData)(list.WidgetData)
 		if data.ScrollOffset != step.offset {
 			t.Fatalf("wheel %d: offset=%d, want %d", step.event, data.ScrollOffset, step.offset)
 		}
-		if selected := gui.EventRespInt(list.Func94(gui.AsWindowEvent(0x4014, 0, 0))); selected != 0 {
+		if selected := gui.EventRespInt(list.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0))); selected != 0 {
 			t.Fatalf("wheel %d changed selection to %d", step.event, selected)
 		}
 	}

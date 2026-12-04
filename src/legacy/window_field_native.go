@@ -63,7 +63,7 @@ func windowText46AF00(win *gui.Window) *uint16 {
 	default:
 		return nil
 	}
-	response := win.Func94(gui.AsWindowEvent(event, 0, 0))
+	response := win.DispatchWindowMessage(gui.AsWindowEvent(event, 0, 0))
 	if response == nil {
 		return nil
 	}

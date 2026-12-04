@@ -22,7 +22,7 @@ func InitVoteIndicator_4C3390() int {
 	storeGUIWindowReference(&voteIndicatorWindow_716E94, root)
 	windowFieldImage(root, unsafe.Pointer(icon), 1)
 	if root != nil {
-		root.SetFunc93(nil)
+		root.SetInputProc(nil)
 		if voteOverlayDrawC != nil {
 			root.SetDrawC(voteOverlayDrawC)
 		} else {

@@ -68,15 +68,15 @@ func newWestwoodCountryDialog(close func(), choose func(int)) *gui.Window {
 	for _, country := range countries {
 		gui.AddScrollListBoxLine(list, country.name)
 	}
-	list.Func94(gui.AsWindowEvent(0x4013, 0, 0))
-	dialog.SetFunc93(westwoodDialogKey(close))
-	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, 0, 0))
+	dialog.SetInputProc(westwoodDialogKey(close))
+	dialog.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		switch ev := ev.(type) {
 		case *WindowControlMouseEnter:
 			clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		case *WindowControlActivated:
 			if ev.Control.ID() == 1985 {
-				i := gui.EventRespInt(list.Func94(gui.AsWindowEvent(0x4014, 0, 0)))
+				i := gui.EventRespInt(list.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0)))
 				if i >= 0 && i < len(countries) {
 					clientPlaySoundSpecial(sound.SoundShellClick, 100)
 					close()
@@ -118,12 +118,12 @@ func (st *westwoodOnlineScreen) showRegistration() {
 	dialog.ChildByID(1766).Hide()
 	dialog.ChildByID(1767).Hide()
 	gui.SetEntryFieldValue(name, gui.EntryFieldValue(st.name))
-	name.SetFunc93(westwoodEntryKeys(password))
-	password.SetFunc93(westwoodEntryKeys(verify))
-	verify.SetFunc93(westwoodEntryKeys(name))
+	name.SetInputProc(westwoodEntryKeys(password))
+	password.SetInputProc(westwoodEntryKeys(verify))
+	verify.SetInputProc(westwoodEntryKeys(name))
 	st.dialog = dialog
-	dialog.SetFunc93(st.key)
-	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	dialog.SetInputProc(st.key)
+	dialog.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if st.attempt != nil || hasModalDialog_44A4A0() {
 			return nil
 		}

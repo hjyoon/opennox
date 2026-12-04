@@ -261,7 +261,7 @@ func TestGame1SplitMOTDNativeCABI(t *testing.T) {
 			t.Fatal("allocate MOTD text")
 		}
 		calls := 0
-		win.SetFunc94(func(_ *gui.Window, e gui.WindowEvent) gui.WindowEventResp {
+		win.SetMessageProc(func(_ *gui.Window, e gui.WindowEvent) gui.WindowEventResp {
 			if e.EventCode() != 0x400d {
 				return nil
 			}

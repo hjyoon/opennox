@@ -131,11 +131,11 @@ func createClientBriefing() *gui.Window {
 	if fn := briefingWindowCallbacks.focus; fn != nil {
 		outer.SetInitializerC(fn)
 	} else {
-		outer.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		outer.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			return gui.RawEventResp(bool2int(ev.EventCode() == 23))
 		})
 	}
-	outer.Func94(gui.WindowInit{})
+	outer.DispatchWindowMessage(gui.WindowInit{})
 	storeGUIWindowReference(&briefingStorage.outer, outer)
 	if outer == nil {
 		return nil
@@ -163,10 +163,10 @@ func createClientBriefing() *gui.Window {
 
 func setBriefingInput(win *gui.Window) {
 	if fn := briefingWindowCallbacks.input; fn != nil {
-		win.SetFunc93C(fn)
+		win.SetInputProcC(fn)
 		return
 	}
-	win.SetFunc93(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	win.SetInputProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return gui.RawEventResp(handleBriefingInput(ev.EventCode()))
 	})
 }
@@ -219,7 +219,7 @@ func handleBriefingInput(event int) int {
 		legacyWords.briefingSaveWindowOpened_69F4AC = 1
 		ShowCampaignSaveWindow_46D580()
 	}
-	briefingStorage.outer.SetFunc93(nil)
+	briefingStorage.outer.SetInputProc(nil)
 	return 1
 }
 
@@ -255,7 +255,7 @@ func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
 			briefingStorage.outer.Capture(false)
 			legacyWords.briefingSaveWindowOpened_69F4AC = 1
 			ShowCampaignSaveWindow_46D580()
-			briefingStorage.outer.SetFunc93(nil)
+			briefingStorage.outer.SetInputProc(nil)
 		}
 		setBriefingFinishedDraw(win)
 	}
@@ -267,7 +267,7 @@ func Nox_client_lockScreenBriefing_450160(screen, mode, flags int) {
 }
 
 func setBriefingText(win *gui.Window, text unsafe.Pointer) {
-	win.Func94(gui.AsWindowPointerEvent(0x4001, text, 0))
+	win.DispatchWindowMessage(gui.AsWindowPointerEvent(0x4001, text, 0))
 }
 
 func layoutClientBriefingText(textWin *gui.Window, credits bool) {
@@ -371,7 +371,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 			outer.Capture(false)
 			legacyWords.briefingSaveWindowOpened_69F4AC = 1
 			ShowCampaignSaveWindow_46D580()
-			outer.SetFunc93(nil)
+			outer.SetInputProc(nil)
 		} else {
 			legacyWords.briefingNarrationEnabled_69F48C = 1
 			*seen = 1

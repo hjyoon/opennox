@@ -99,14 +99,14 @@ func NewDialogWindow(owner *gui.Window, title string, text string, flags gui.Dia
 	if dialog == nil {
 		return
 	}
-	dialog.SetFunc93(handleModalDialogKey_449BE0)
-	dialog.ChildByID(guiDialogTextEntry1ID).SetFunc93(handleModalDialogEntry_449C30)
-	dialog.ChildByID(guiDialogTextEntry2ID).SetFunc93(handleModalDialogEntry_449C30)
+	dialog.SetInputProc(handleModalDialogKey_449BE0)
+	dialog.ChildByID(guiDialogTextEntry1ID).SetInputProc(handleModalDialogEntry_449C30)
+	dialog.ChildByID(guiDialogTextEntry2ID).SetInputProc(handleModalDialogEntry_449C30)
 	if title != "" {
-		dialog.ChildByID(guiDialogTitleID).Func94(&gui.StaticTextSetText{Str: title, Val: -1})
+		dialog.ChildByID(guiDialogTitleID).DispatchWindowMessage(&gui.StaticTextSetText{Str: title, Val: -1})
 	}
 	if text != "" {
-		dialog.ChildByID(guiDialogTextID).Func94(&gui.StaticTextSetText{Str: text, Val: -1})
+		dialog.ChildByID(guiDialogTextID).DispatchWindowMessage(&gui.StaticTextSetText{Str: text, Val: -1})
 	}
 	dialog.SetParent(nil)
 	dialog.ShowModal()
@@ -124,12 +124,12 @@ func NewDialogWindow(owner *gui.Window, title string, text string, flags gui.Dia
 
 func setModalDialogTitle_449E00(title string) int {
 	titleControl := activeModalDialog_69F0A4.ChildByID(4005)
-	return gui.EventRespInt(titleControl.Func94(&gui.StaticTextSetText{Str: title, Val: -1}))
+	return gui.EventRespInt(titleControl.DispatchWindowMessage(&gui.StaticTextSetText{Str: title, Val: -1}))
 }
 
 func setModalDialogText_449E30(text string) int {
 	textControl := activeModalDialog_69F0A4.ChildByID(4004)
-	return gui.EventRespInt(textControl.Func94(&gui.StaticTextSetText{Str: text, Val: -1}))
+	return gui.EventRespInt(textControl.DispatchWindowMessage(&gui.StaticTextSetText{Str: text, Val: -1}))
 }
 
 func modalDialogEntryTextPointer_449E60(entrySelector int8) uintptr {
@@ -147,7 +147,7 @@ func modalDialogEntryTextResponse_449E60(entrySelector int8) gui.WindowEventResp
 	} else {
 		entry = activeModalDialog_69F0A4.ChildByID(guiDialogTextEntry2ID)
 	}
-	return entry.Func94(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))
+	return entry.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))
 }
 
 func setModalDialogFlags_449EA0(flags gui.DialogFlags) {
@@ -228,7 +228,7 @@ func handleModalDialogKey_449BE0(win *gui.Window, ev gui.WindowEvent) gui.Window
 			return gui.RawEventResp(1)
 		case keybind.KeySpace:
 			mpos := noxClient.GetMousePos()
-			win.Func93(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN, Pos: mpos})
+			win.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN, Pos: mpos})
 		}
 		return nil
 	}
@@ -241,7 +241,7 @@ func handleModalDialogEntry_449C30(entry *gui.Window, ev gui.WindowEvent) gui.Wi
 			dialog := activeModalDialog_69F0A4
 			okButton := dialog.ChildByID(guiDialogOKID)
 			if okButton.GetFlags().IsEnabled() && !okButton.GetFlags().IsHidden() {
-				dialog.Func94(&WindowControlActivated{Control: okButton})
+				dialog.DispatchWindowMessage(&WindowControlActivated{Control: okButton})
 			}
 		}
 	}
@@ -260,7 +260,7 @@ func handleModalDialogEvent_449CA0(window *gui.Window, ev gui.WindowEvent) gui.W
 			if memmap.Uint8(0x5D4594, modalDialogFlagsOffset_69F0B4)&0x20 != 0 {
 				activeModalDialog_69F0A4.StackPop()
 			}
-			modalDialogOwner_69F0A8.Func94(ev)
+			modalDialogOwner_69F0A8.DispatchWindowMessage(ev)
 			if modalDialogConfirm_69F0A0 != nil {
 				modalDialogConfirm_69F0A0()
 			}
@@ -272,7 +272,7 @@ func handleModalDialogEvent_449CA0(window *gui.Window, ev gui.WindowEvent) gui.W
 			if memmap.Uint8(0x5D4594, modalDialogFlagsOffset_69F0B4)&0x20 != 0 {
 				activeModalDialog_69F0A4.StackPop()
 			}
-			modalDialogOwner_69F0A8.Func94(ev)
+			modalDialogOwner_69F0A8.DispatchWindowMessage(ev)
 			if modalDialogCancel_69F09C != nil {
 				modalDialogCancel_69F09C()
 			}
@@ -287,7 +287,7 @@ func handleModalDialogEvent_449CA0(window *gui.Window, ev gui.WindowEvent) gui.W
 			clearModalDialogFlags_44A200(gui.DialogDisconnectButton)
 			dismissActiveDialog_44A400()
 		case guiDialogHelpID: // Help
-			modalDialogOwner_69F0A8.Func94(ev)
+			modalDialogOwner_69F0A8.DispatchWindowMessage(ev)
 		}
 		return nil
 	}
@@ -298,7 +298,7 @@ func cancelModalDialog_44A4E0() int {
 		return 0
 	}
 	cancelButton := activeModalDialog_69F0A4.ChildByID(4002)
-	activeModalDialog_69F0A4.Func94(&WindowControlActivated{Control: cancelButton})
+	activeModalDialog_69F0A4.DispatchWindowMessage(&WindowControlActivated{Control: cancelButton})
 	return 1
 }
 
@@ -321,7 +321,7 @@ func setModalDialogFont_44A360(useLargeFont int) {
 func closeNPCDialog_47A1F0() {
 	root := legacy.NPCDialogWindow_6E6A58()
 	sub := root.ChildByID(3901)
-	sub.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	sub.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	legacy.Nox_xxx_wnd_46ABB0(root, 0)
 	root.SetHidden(true)
 	legacy.Dialogs.ClearDialogRequest_44D8F0()
@@ -348,7 +348,7 @@ func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string
 	root.SetPos(videoGetWindowSize().Sub(root.Size()))
 	portrait := nox_xxx_gLoadImg(portraitName)
 	root.ChildByID(3905).DrawData().SetBackgroundImage(portrait)
-	root.ChildByID(3910).Func94(&gui.StaticTextSetText{Str: title})
+	root.ChildByID(3910).DispatchWindowMessage(&gui.StaticTextSetText{Str: title})
 	yesButton := root.ChildByID(gui.NPCDialogYesButtonID)
 	if flags&server.DialogYesNo != 0 {
 		legacy.Nox_xxx_wnd_46ABB0(yesButton, 1)
@@ -414,7 +414,7 @@ func setNPCDialogText(text string) {
 	c := noxClient
 	root := legacy.NPCDialogWindow_6E6A58()
 	textList := root.ChildByID(3901)
-	textList.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	textList.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	font := textList.DrawData().Font()
 	line := ""
 	listData := textList.WidgetData
@@ -469,7 +469,7 @@ func setNPCDialogText(text string) {
 		if addedRows >= int(*(*int16)(listData)) {
 			break
 		}
-		textList.Func94(&WindowListAddText{Text: wrappedLine, ColorIndex: -1})
+		textList.DispatchWindowMessage(&WindowListAddText{Text: wrappedLine, ColorIndex: -1})
 		if len(line) != 0 {
 			inputLine = currentSourceLine
 		} else {

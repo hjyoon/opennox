@@ -51,7 +51,7 @@ func openServerOptionsWindow_457500() int {
 	}
 	root := Nox_new_window_from_file(resource, initializer)
 	if root != nil && serverOptionProcC != nil {
-		root.SetFunc94C(serverOptionProcC)
+		root.SetMessageProcC(serverOptionProcC)
 	}
 	serverWindows.options = root
 	if root == nil {
@@ -60,9 +60,9 @@ func openServerOptionsWindow_457500() int {
 	render.SetTabWidth(100)
 	root.SetPos(image.Pt(int(int32(clientDisplayStorageNative.width)-int32(root.SizeVal.X)-10), 0))
 	if serverOptionKeyC != nil {
-		root.SetFunc93C(serverOptionKeyC)
+		root.SetInputProcC(serverOptionKeyC)
 	} else {
-		root.SetFunc93(func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+		root.SetInputProc(func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 			first, second := event.EventArgsC()
 			return gui.RawEventResp(serverOptionWindowKey(event.EventCode(), first, second))
 		})
@@ -97,9 +97,9 @@ func openServerOptionsWindow_457500() int {
 			continue
 		}
 		if serverOptionProcC != nil {
-			panel.SetFunc94C(serverOptionProcC)
+			panel.SetMessageProcC(serverOptionProcC)
 		} else {
-			panel.SetFunc94(serverOptionEventCallback)
+			panel.SetMessageProc(serverOptionEventCallback)
 		}
 	}
 	*memmap.PtrPtr(0x5D4594, serverOptionsTabImage1Offset_6D3CE4) = unsafe.Pointer(Nox_xxx_gLoadImg("UITabs1").C())

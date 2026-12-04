@@ -277,7 +277,7 @@ func showCharacterSelection_4A4DB0() bool {
 	if win == nil {
 		return false
 	}
-	win.SetFunc93(gui.WrapFuncC(legacy.MenuEscapeCallback_4A18E0()))
+	win.SetInputProc(gui.WrapFuncC(legacy.MenuEscapeCallback_4A18E0()))
 	anim := createMenuSlideAnimation_43C5B0(win, 0, 0, 0, -440, 0, 20, 0, -40)
 	characterSelectionAnimation_7139F8 = anim
 	if anim == nil {
@@ -292,7 +292,7 @@ func showCharacterSelection_4A4DB0() bool {
 	characterSelectionList_7139F4 = characterList
 	characterSelectionDetailColumn_713A14 = saveDetailColumn
 	characterSelectionDescriptionColumn_713A0C = descriptionColumn
-	characterList.SetFunc94(handleCharacterSelection_4A5710)
+	characterList.SetMessageProc(handleCharacterSelection_4A5710)
 	saveDetailColumn.SetParent(characterList)
 	descriptionColumn.SetParent(characterList)
 	if noxflags.HasGame(noxflags.GameModeCoop) {
@@ -309,14 +309,14 @@ func showCharacterSelection_4A4DB0() bool {
 	} else {
 		saveLog.Printf("save win mode: char")
 		scrollUp := win.ChildByID(504)
-		characterList.Func94(&WindowListSetScrollUpButton{Button: scrollUp})
-		saveDetailColumn.Func94(&WindowListSetScrollUpButton{Button: scrollUp})
-		descriptionColumn.Func94(&WindowListSetScrollUpButton{Button: scrollUp})
+		characterList.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: scrollUp})
+		saveDetailColumn.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: scrollUp})
+		descriptionColumn.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: scrollUp})
 
 		scrollDown := win.ChildByID(505)
-		characterList.Func94(&WindowListSetScrollDownButton{Button: scrollDown})
-		saveDetailColumn.Func94(&WindowListSetScrollDownButton{Button: scrollDown})
-		descriptionColumn.Func94(&WindowListSetScrollDownButton{Button: scrollDown})
+		characterList.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: scrollDown})
+		saveDetailColumn.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: scrollDown})
+		descriptionColumn.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: scrollDown})
 
 		prompt := win.ChildByID(509)
 		loadCharacterLabel := c.Strings().GetStringInFile("LoadCharLabel", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
@@ -332,7 +332,7 @@ func showCharacterSelection_4A4DB0() bool {
 	}
 	if noxflags.HasGame(noxflags.GameFlag26) {
 		loadButton := win.ChildByID(502)
-		win.Func94(&WindowControlActivated{Control: loadButton})
+		win.DispatchWindowMessage(&WindowControlActivated{Control: loadButton})
 	}
 	return true
 }
@@ -399,15 +399,15 @@ func populateCharacterSelectionSaves_4A5150() {
 			description += strMan.GetStringInFile("Noxworld.c:Stage", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 			description += fmt.Sprintf(" %d", questStage)
 		}
-		characterList.Func94(&WindowListAddText{Text: " ", ColorIndex: 14})
-		descriptionColumn.Func94(&WindowListAddText{Text: description, ColorIndex: 14})
+		characterList.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: 14})
+		descriptionColumn.DispatchWindowMessage(&WindowListAddText{Text: description, ColorIndex: 14})
 		var modeLabel string
 		if sv.Flags&0x4 != 0 {
 			modeLabel = strMan.GetStringInFile("Noxworld.c:Quest", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 		} else {
 			modeLabel = strMan.GetStringInFile("Multiplayer", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 		}
-		saveDetailColumn.Func94(&WindowListAddText{Text: modeLabel, ColorIndex: 14})
+		saveDetailColumn.DispatchWindowMessage(&WindowListAddText{Text: modeLabel, ColorIndex: 14})
 	}
 	ifs.Chdir(datapath.Data())
 	if matchingSaveCount != 0 {
@@ -430,8 +430,8 @@ func populateCharacterSelectionSaves_4A5150() {
 		legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 1)
 	}
 	if (*gui.ScrollListBoxData)(saveDetailColumn.WidgetData).InsertIndex != 0 {
-		saveDetailColumn.Func94(gui.AsWindowEvent(0x4013, 0, 0))
-		descriptionColumn.Func94(gui.AsWindowEvent(0x4013, 0, 0))
+		saveDetailColumn.DispatchWindowMessage(gui.AsWindowEvent(0x4013, 0, 0))
+		descriptionColumn.DispatchWindowMessage(gui.AsWindowEvent(0x4013, 0, 0))
 	}
 }
 
@@ -458,9 +458,9 @@ func deleteSelectedSave_4A5C70() {
 		path := alloc.GoStringS(characterSelectionSaves_713A18[ind].PathBuf[:])
 		ifs.Remove(path)
 	}
-	characterSelectionList_7139F4.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	characterSelectionDetailColumn_713A14.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	characterSelectionDescriptionColumn_713A0C.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	characterSelectionList_7139F4.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	characterSelectionDetailColumn_713A14.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	characterSelectionDescriptionColumn_713A0C.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	populateCharacterSelectionSaves_4A5150()
 }
 
@@ -474,9 +474,9 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 	const stringsFile = "C:\\NoxPost\\src\\client\\Gui\\GUISave.c"
 	saveDirectory := datapath.Save()
 	ifs.Mkdir(saveDirectory)
-	saveList.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	dateColumn.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	descriptionColumn.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	saveList.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	dateColumn.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	descriptionColumn.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	slotPath := filepath.Join(saveDirectory, common.SaveAuto, common.PlayerFile)
 	var savedSlotCount int32 = 0
 	if legacy.ReadPlayerSavePreview_41A000(slotPath, &slots[0]) != 0 {
@@ -494,13 +494,13 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 		sv := &slots[slotIndex]
 		spath := alloc.GoStringS(sv.PathBuf[:])
 		if spath == "" {
-			saveList.Func94(&WindowListAddText{Text: " ", ColorIndex: 3})
+			saveList.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: 3})
 			str := " "
 			if slotIndex != 0 {
 				str = strMan.GetStringInFile("EmptySlot", stringsFile)
 			}
-			dateColumn.Func94(&WindowListAddText{Text: str, ColorIndex: 3})
-			descriptionColumn.Func94(&WindowListAddText{Text: str, ColorIndex: 3})
+			dateColumn.DispatchWindowMessage(&WindowListAddText{Text: str, ColorIndex: 3})
+			descriptionColumn.DispatchWindowMessage(&WindowListAddText{Text: str, ColorIndex: 3})
 			continue
 		}
 		playerName := sv.Player.Name()
@@ -571,9 +571,9 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 		}
 		rowColorIndex := saveSlotColorIndex_46CD70(sv)
 		stime := sv.Timestamp.Time().Format("06-01-02, 15:04 ")
-		saveList.Func94(&WindowListAddText{Text: " ", ColorIndex: rowColorIndex})
-		descriptionColumn.Func94(&WindowListAddText{Text: description, ColorIndex: rowColorIndex})
-		dateColumn.Func94(&WindowListAddText{Text: stime, ColorIndex: rowColorIndex})
+		saveList.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: rowColorIndex})
+		descriptionColumn.DispatchWindowMessage(&WindowListAddText{Text: description, ColorIndex: rowColorIndex})
+		dateColumn.DispatchWindowMessage(&WindowListAddText{Text: stime, ColorIndex: rowColorIndex})
 	}
 	secondaryButton := swin.ChildByID(503)
 	loadButton := swin.ChildByID(502)
@@ -589,9 +589,9 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 		return -1
 	}
 	ev2 := gui.AsWindowEvent(0x4013, uintptr(ind), 0)
-	saveList.Func94(ev2)
-	dateColumn.Func94(ev2)
-	descriptionColumn.Func94(ev2)
+	saveList.DispatchWindowMessage(ev2)
+	dateColumn.DispatchWindowMessage(ev2)
+	descriptionColumn.DispatchWindowMessage(ev2)
 	return ind
 }
 
@@ -688,9 +688,9 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 		return gui.RawEventResp(1)
 	case *WindowListSelection:
 		ev2 := gui.AsWindowEvent(0x4013, e.RowIndex, 0)
-		characterSelectionList_7139F4.Func94(ev2)
-		characterSelectionDetailColumn_713A14.Func94(ev2)
-		characterSelectionDescriptionColumn_713A0C.Func94(ev2)
+		characterSelectionList_7139F4.DispatchWindowMessage(ev2)
+		characterSelectionDetailColumn_713A14.DispatchWindowMessage(ev2)
+		characterSelectionDescriptionColumn_713A0C.DispatchWindowMessage(ev2)
 		return nil
 	case *WindowControlActivated:
 		switch e.Control.ID() {
@@ -791,9 +791,9 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 			NewDialogWindow(nil, dialogTitle, dialogMessage, dialogFlags, confirmDeletion, nil)
 		case 504, 505:
 			ev2 := &WindowControlHeld{Control: e.Control}
-			characterSelectionList_7139F4.Func94(ev2)
-			characterSelectionDetailColumn_713A14.Func94(ev2)
-			characterSelectionDescriptionColumn_713A0C.Func94(ev2)
+			characterSelectionList_7139F4.DispatchWindowMessage(ev2)
+			characterSelectionDetailColumn_713A14.DispatchWindowMessage(ev2)
+			characterSelectionDescriptionColumn_713A0C.DispatchWindowMessage(ev2)
 		}
 		clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		return gui.RawEventResp(1)
@@ -853,13 +853,13 @@ func initCampaignSaveWindow_46C730() int {
 		return 0
 	}
 	win.Flags |= 32
-	campaignSaveWindow_6DCB7C.SetFunc93(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	campaignSaveWindow_6DCB7C.SetInputProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return gui.RawEventResp(1)
 	})
 	campaignSaveList_6DCB80 = campaignSaveWindow_6DCB7C.ChildByID(510)
 	campaignSaveDateColumn_6DCB84 = campaignSaveWindow_6DCB7C.ChildByID(511)
 	campaignSaveDescriptionColumn_6DCB88 = campaignSaveWindow_6DCB7C.ChildByID(512)
-	campaignSaveList_6DCB80.SetFunc94(handleCampaignSaveWindow_46C920)
+	campaignSaveList_6DCB80.SetMessageProc(handleCampaignSaveWindow_46C920)
 	campaignSaveDateColumn_6DCB84.SetParent(campaignSaveList_6DCB80)
 	campaignSaveDescriptionColumn_6DCB88.SetParent(campaignSaveList_6DCB80)
 	saveButton := campaignSaveWindow_6DCB7C.ChildByID(501)
@@ -893,7 +893,7 @@ func saveListSelectedSlot(list *gui.Window, count int) (int, bool) {
 	if list == nil || count <= 0 {
 		return -1, false
 	}
-	resp := list.Func94(gui.AsWindowEvent(0x4014, 0, 0))
+	resp := list.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0))
 	if resp == nil {
 		return -1, false
 	}
@@ -906,9 +906,9 @@ func handleCampaignSaveWindow_46C920(window *gui.Window, ev gui.WindowEvent) gui
 	switch ev := ev.(type) {
 	case *WindowListSelection:
 		ev2 := gui.AsWindowEvent(0x4013, ev.RowIndex, 0)
-		campaignSaveList_6DCB80.Func94(ev2)
-		campaignSaveDateColumn_6DCB84.Func94(ev2)
-		campaignSaveDescriptionColumn_6DCB88.Func94(ev2)
+		campaignSaveList_6DCB80.DispatchWindowMessage(ev2)
+		campaignSaveDateColumn_6DCB84.DispatchWindowMessage(ev2)
+		campaignSaveDescriptionColumn_6DCB88.DispatchWindowMessage(ev2)
 		return nil
 	case *WindowControlActivated:
 		clientPlaySoundSpecial(sound.SoundButtonPress, 100)

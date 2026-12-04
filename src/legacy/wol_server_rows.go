@@ -24,7 +24,7 @@ func wolCopyBytesToWide[T ~uint16](dst []T, src string) *T {
 
 func wolAppendListText(win *gui.Window, text *uint16) {
 	if win != nil {
-		win.Func94(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), 4))
+		win.DispatchWindowMessage(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), 4))
 	}
 }
 
@@ -167,9 +167,9 @@ func addWOLServerRow(record *Nox_gui_server_ent_t) {
 	wolCopyBytesToWide(tip[:], label+suffix)
 	row.DrawData().SetTooltip(GetClient().Cli().Strings(), alloc.GoString16S(tip[:]))
 	if wolMapRowEventC != nil {
-		row.SetFunc94C(wolMapRowEventC)
+		row.SetMessageProcC(wolMapRowEventC)
 	} else {
-		row.SetFunc94(wolMapRowEvent)
+		row.SetMessageProc(wolMapRowEvent)
 	}
 	row.SetID(uint(int32(record.ResultIndex) + 10070))
 }
@@ -185,7 +185,7 @@ func wolMapRowEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp 
 		return gui.RawEventResp(1)
 	}
 	if root := wolWindowStorage.root; root != nil && root != win {
-		return root.Func94(event)
+		return root.DispatchWindowMessage(event)
 	}
 	return nil
 }

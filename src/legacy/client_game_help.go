@@ -30,7 +30,7 @@ func showClientGameHelp() {
 	}
 	win := Nox_new_window_from_file(resource, initializer)
 	if win != nil && gameHelpProcC != nil {
-		win.SetFunc94C(gameHelpProcC)
+		win.SetMessageProcC(gameHelpProcC)
 	}
 	storeGUIWindowReference(&gameSetupWindows.help, win)
 	if win == nil {

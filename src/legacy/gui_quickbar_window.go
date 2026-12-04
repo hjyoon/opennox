@@ -37,7 +37,7 @@ func setQuickbarWindowCallbacks(win *gui.Window, abi quickbarWindowCallbacks, ev
 		return
 	}
 	if abi.event != nil || abi.draw != nil || abi.tooltip != nil {
-		win.SetFunc93C(abi.event)
+		win.SetInputProcC(abi.event)
 		win.SetDrawC(abi.draw)
 		win.SetTooltipFunc(abi.tooltip)
 		return
@@ -127,7 +127,7 @@ func newQuickbarRowWindow(data unsafe.Pointer, x, y, count, spacing int32, abi q
 		setQuickbarWindowCallbacks(win, abi, event, draw, nil)
 		if unsafe.Sizeof(uintptr(0)) == 4 {
 			*(*unsafe.Pointer)(unsafe.Add(data, uintptr(212+4*i))) = win.C()
-			win.SetField92(uint32(uintptr(data)))
+			win.SetUserDataWord(uint32(uintptr(data)))
 		}
 		bx += int32(memmap.Uint32(0x587000, 133488+uintptr(4*i)))
 	}
@@ -162,7 +162,7 @@ func newQuickbarArrow(parent *gui.Window, spec quickbarArrowSpec) {
 	win.DrawData().BgImageHnd = nil
 	win.DrawData().HlImageHnd = Nox_xxx_gLoadImg(spec.image).C()
 	setQuickbarWindowCallbacks(win, quickbarWindowABI.arrow, quickbarArrowEvent, drawQuickbarArrow, nil)
-	win.SetField92(uint32(spec.id))
+	win.SetUserDataWord(uint32(spec.id))
 	setQuickbarTooltip(win, spec.tooltip)
 }
 
@@ -248,7 +248,7 @@ func createQuickbarLeft(x, y int32, warrior bool) {
 	}
 	setQuickbarIcons(root, icon, icon)
 	if !warrior {
-		root.SetField92(5)
+		root.SetUserDataWord(5)
 	}
 	setQuickbarWindowCallbacks(root, quickbarWindowCallbacks{event: quickbarWindowABI.frame, draw: quickbarWindowABI.arrow.draw}, quickbarFrameEvent, drawQuickbarArrow, nil)
 	bookBase := newQuickbarWindow(root, 1160, 0, 9, 29, 30)
@@ -308,13 +308,13 @@ func createQuickbarNuggets(warrior bool) bool {
 			if !warrior {
 				child := newQuickbarWindow(win, 1032, 12, 0, 10, 10)
 				setQuickbarWindowCallbacks(child, quickbarWindowABI.nugget, quickbarNuggetEvent, drawBlankQuickbarWindow, quickbarNuggetHover)
-				child.SetField92(uint32(index) | uint32(rowIndex)<<16)
+				child.SetUserDataWord(uint32(index) | uint32(rowIndex)<<16)
 				quickbarWindowsFor(bar, true).nuggetChildren[slot] = child
 			}
 			if rowIndex == 4 {
 				key := newQuickbarWindow(win, 1032, 13, 39, 10, 10)
 				setQuickbarDraw(key, quickbarWindowABI.key, drawQuickbarKey)
-				key.SetField92(uint32(index))
+				key.SetUserDataWord(uint32(index))
 			} else {
 				win.Hide()
 			}

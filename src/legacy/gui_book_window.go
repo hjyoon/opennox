@@ -19,7 +19,7 @@ func setBookWindowCallbacks(win *gui.Window, abi bookWidgetCallbacks, event gui.
 		return
 	}
 	if abi.event != nil || abi.draw != nil || abi.tooltip != nil {
-		win.SetFunc93C(abi.event)
+		win.SetInputProcC(abi.event)
 		win.SetDrawC(abi.draw)
 		win.SetTooltipFunc(abi.tooltip)
 		return

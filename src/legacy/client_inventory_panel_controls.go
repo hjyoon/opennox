@@ -90,13 +90,13 @@ func changeInventoryScrollRange(win *gui.Window, height uintptr) {
 	if slider == nil {
 		return
 	}
-	win.Func94(gui.AsWindowEvent(16395, 0, height))
+	win.DispatchWindowMessage(gui.AsWindowEvent(16395, 0, height))
 	syncInventoryPanelScroll(win, slider)
 }
 
 func syncInventoryPanelScroll(win *gui.Window, slider *gui.SliderData) {
 	value := uint32(slider.Max) - uint32(legacyWords.inventoryPanelScrollY_6D7C04)
-	win.Func94(gui.AsWindowEvent(16394, uintptr(value), 0))
+	win.DispatchWindowMessage(gui.AsWindowEvent(16394, uintptr(value), 0))
 }
 
 func setInventoryPanelButton(win *gui.Window, image, selected noxrender.ImageHandle, id int32) {

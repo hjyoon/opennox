@@ -44,9 +44,9 @@ func openServerPerformance() int32 {
 	root.ShowModal()
 	root.Focus()
 	if serverPerformanceClickC != nil {
-		root.SetFunc93C(serverPerformanceClickC)
+		root.SetInputProcC(serverPerformanceClickC)
 	} else {
-		root.SetFunc93(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
+		root.SetInputProc(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
 	}
 	host := serverOptionChild(nil, 10100)
 	origin := host.Offs()
@@ -60,9 +60,9 @@ func openServerPerformance() int32 {
 
 func setPerformanceCallback(win *gui.Window) {
 	if serverPerformanceProcC != nil {
-		win.SetFunc94C(serverPerformanceProcC)
+		win.SetMessageProcC(serverPerformanceProcC)
 	} else {
-		win.SetFunc94(serverPerformanceEvent)
+		win.SetMessageProc(serverPerformanceEvent)
 	}
 }
 

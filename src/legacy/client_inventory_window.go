@@ -38,7 +38,7 @@ func setInventoryCallbacks(win *gui.Window, abi inventoryWidgetCallbacks, event 
 		return
 	}
 	if abi.draw != nil {
-		win.SetFunc93C(abi.event)
+		win.SetInputProcC(abi.event)
 		win.SetDrawC(abi.draw)
 		win.SetTooltipFunc(abi.tooltip)
 		return
@@ -81,9 +81,9 @@ func newInventoryWindow() *gui.Window {
 	if abi.initializer != nil {
 		inventory.SetInitializerC(abi.initializer)
 	} else {
-		inventory.SetFunc94(inventoryPanelControlEvent)
+		inventory.SetMessageProc(inventoryPanelControlEvent)
 	}
-	inventory.Func94(gui.WindowInit{})
+	inventory.DispatchWindowMessage(gui.WindowInit{})
 	inventoryWindowOwner.panel = inventory
 	if inventory == nil {
 		return nil
@@ -225,14 +225,14 @@ func createInventoryScroll(parent *gui.Window) bool {
 	}
 	thumb := slider.LastChild()
 	if inventoryWindowABI.sliderEvent != nil {
-		slider.SetFunc93C(inventoryWindowABI.sliderEvent)
-		thumb.SetFunc93C(inventoryWindowABI.thumbEvent)
+		slider.SetInputProcC(inventoryWindowABI.sliderEvent)
+		thumb.SetInputProcC(inventoryWindowABI.thumbEvent)
 	} else {
-		slider.SetFunc93(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		slider.SetInputProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			a, b := ev.EventArgsC()
 			return gui.RawEventResp(inventorySliderPointer(win, ev.EventCode(), a, b))
 		})
-		thumb.SetFunc93(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		thumb.SetInputProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			a, b := ev.EventArgsC()
 			return gui.RawEventResp(inventoryThumbPointer(win, ev.EventCode(), a, b))
 		})

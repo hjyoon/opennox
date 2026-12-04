@@ -99,7 +99,7 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	checkbox := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 70, 12, nil)
 	checkbox.SetID(361)
-	root.SetFunc94C(legacy.OptionsInGameProc4ADF30())
+	root.SetMessageProcC(legacy.OptionsInGameProc4ADF30())
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(root.C()) <= math.MaxUint32 || uintptr(checkbox.C()) <= math.MaxUint32) {
 		t.Fatal("native Options windows did not exceed 4 GiB")
 	}
@@ -107,7 +107,7 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 	toggle := func(t *testing.T) {
 		t.Helper()
 		before, startup := legacy.EffectsAudioEnabled_453070(), configGetVolume(VolumeFX)
-		got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(checkbox.C()), Arg2: ^uintptr(0)}))
+		got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(checkbox.C()), Arg2: ^uintptr(0)}))
 		if got != 1 || legacy.EffectsAudioEnabled_453070() != 1-before || configGetVolume(VolumeFX) != startup {
 			t.Fatalf("C checkbox toggle: return=%d enabled=%d previous=%d startup=%d", got, legacy.EffectsAudioEnabled_453070(), before, configGetVolume(VolumeFX))
 		}

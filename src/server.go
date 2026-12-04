@@ -449,15 +449,15 @@ func getServerSettings() *server.Settings { // sub_416640
 }
 
 func gameIsClosed() bool { // sub_416A00
-	return getServerSettings().Flags100.Has(server.ServerClosed)
+	return getServerSettings().AccessFlags.Has(server.ServerClosed)
 }
 
 func serverSetClosed() { // sub_4169E0
-	getServerSettings().Flags100 |= server.ServerClosed
+	getServerSettings().AccessFlags |= server.ServerClosed
 }
 
 func serverSetOpen() { // sub_4169F0
-	getServerSettings().Flags100 &^= server.ServerClosed
+	getServerSettings().AccessFlags &^= server.ServerClosed
 }
 
 func (s *Server) updateRemotePlayers() error {
@@ -1001,7 +1001,7 @@ func nox_xxx_mapGetTypeMB_4CFFA0(a1 unsafe.Pointer) noxflags.GameFlag {
 
 func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 	stt := getCurrentSettings2()
-	if noxflags.HasGame(noxflags.GameModeElimination) && (memmap.Int32(0x973F18, 3800) < 0 || (stt.Field52&0x400 == 0)) {
+	if noxflags.HasGame(noxflags.GameModeElimination) && (memmap.Int32(0x973F18, 3800) < 0 || (stt.GameFlags&0x400 == 0)) {
 		legacy.Nox_xxx_ruleSetNoRespawn_40A5E0(0)
 	}
 	legacy.Sub_455C10()
@@ -1037,13 +1037,13 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 			s.setupQuestGame()
 		}
 	} else if vv >= 0 {
-		if noxflags.GameFlag(stt.Field52)&mapType == 0 {
-			stt.Field52 = uint16(nox_gameModeFromMapPtr(memmap.PtrOff(0x973F18, 2408)) | noxflags.GameFlag(stt.Field52)&0xE80F)
+		if noxflags.GameFlag(stt.GameFlags)&mapType == 0 {
+			stt.GameFlags = uint16(nox_gameModeFromMapPtr(memmap.PtrOff(0x973F18, 2408)) | noxflags.GameFlag(stt.GameFlags)&0xE80F)
 		}
-		if stt.Field52&0x10 == 0 {
+		if stt.GameFlags&0x10 == 0 {
 			legacy.Nox_xxx_mapFindCrown_4CFC30()
 		}
-		mode := noxflags.GameFlag(stt.Field52)
+		mode := noxflags.GameFlag(stt.GameFlags)
 		if mode.Has(noxflags.GameModeCTF) {
 			gameLog.Println("setting CTF mode")
 			if s.MapInfoSetCapflag417EA0() != 0 {

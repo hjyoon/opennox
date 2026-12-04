@@ -33,7 +33,7 @@ func TestQuestSecretCreditNative4D61F0(t *testing.T) {
 
 func TestQuestClosingSettingsNative4D70B0(t *testing.T) {
 	state := memmap.PtrUint32(0x5D4594, 1556152)
-	settings := sub416640Native()
+	settings := serverSettingsAddress_416640()
 	flags := (*byte)(unsafe.Add(settings, 100))
 	oldState, oldFlags := *state, *flags
 	t.Cleanup(func() { *state, *flags = oldState, oldFlags })

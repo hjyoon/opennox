@@ -19,8 +19,8 @@ func loadSelectedMapRules(filename string) bool {
 }
 
 func finishServerOptionApply() int8 {
-	draft := (*server.Settings2)(sub4165B0Native())
-	if draft.Field52&uint16(noxflags.GameModeCTF|noxflags.GameModeFlagBall) != 0 {
+	draft := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	if draft.GameFlags&uint16(noxflags.GameModeCTF|noxflags.GameModeFlagBall) != 0 {
 		for i := uint8(GetServer().S().Teams.Count()); i < 2; i++ {
 			team := GetServer().S().Teams.Create(0)
 			which := byte(1)
@@ -52,10 +52,10 @@ func finishServerOptionApply() int8 {
 		return result
 	}
 	different := current != Nox_xxx_mapGetMapName_409B40()
-	sub4165F0Native(1, 0)
-	settings := (*server.Settings2)(sub4165D0Native(0))
+	copyGameSettingsRecord_4165F0(1, 0)
+	settings := (*server.Settings2)(selectGameSettingsRecord_4165D0(0))
 	headSettingsSetName409470(unsafe.Pointer(&settings.MapAndServerName[server.SettingsMapNameSize]))
-	mode := settings.Field52
+	mode := settings.GameFlags
 	if mode&0x1000 == 0 {
 		setGameModeScoreLimit_409FB0(int16(mode), settings.ScoreLimit)
 		GetServer().SetGameModeTimeLimit_40A040(int(int16(mode)), int(settings.TimeLimitMinutes))
@@ -71,7 +71,7 @@ func finishServerOptionApply() int8 {
 		filename := current + alloc.GoStringS(suffix[:])
 		GetServer().SwitchMap(filename)
 		sub416690Native()
-		sub4165D0Native(1)
+		selectGameSettingsRecord_4165D0(1)
 	} else {
 		GetServer().S().Spells.EnableAll()
 		GetServer().S().Sub4537F0()
@@ -89,11 +89,11 @@ func finishServerOptionApply() int8 {
 func applyServerOptionsFromWindow() {
 	record := cliGamedataNative416590(1)
 	game2ServerApply459AA0(record)
-	sub4165F0Native(1, 0)
+	copyGameSettingsRecord_4165F0(1, 0)
 	count := int(uint8(GetServer().S().Teams.Count()))
 	root := serverWindows.options
 	if noxflags.HasGame(noxflags.GameModeChat) {
-		mode := (*server.Settings2)(record).Field52
+		mode := (*server.Settings2)(record).GameFlags
 		tooManyTeams := false
 		if mode&uint16(noxflags.GameModeCTF|noxflags.GameModeFlagBall) != 0 {
 			if int16(mode) >= 0 && count < 2 {

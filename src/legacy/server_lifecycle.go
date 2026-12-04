@@ -43,8 +43,8 @@ func Nox_xxx_allocPendingOwnsArray_516EE0() int { return bool2int(pendingOwns516
 func Sub_516F10()                               { pendingOwns516EE0.free() }
 func Sub_516F30()                               { pendingOwns516EE0.clear() }
 func Nox_xxx_j_allocHitArray_511840()           { Nox_xxx_allocHitArray_5486D0() }
-func Sub_4161E0()                               { sub4161E0Native() }
-func Sub_4165F0(from, to int)                   { sub4165F0Native(int32(from), int32(to)) }
+func Sub_4161E0()                               { refreshGameSettings_4161E0() }
+func Sub_4165F0(from, to int)                   { copyGameSettingsRecord_4165F0(int32(from), int32(to)) }
 func Sub_416650() int                           { return int(sub416650Native()) }
 func Sub_416690()                               { sub416690Native() }
 func Sub_4D15C0()                               { *memmap.PtrUint32(0x5d4594, 1548508) = 0 }

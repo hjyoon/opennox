@@ -90,7 +90,7 @@ func init() {
 				c.Printf(console.ColorRed, "%s %s", str, v16)
 
 				p := getCurrentSettings2()
-				ind := p.Field52
+				ind := p.GameFlags
 				timeLimit := legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(ind))
 				lessons := legacy.GameModeScoreLimit_40A020(ind)
 				maxPlayers := s.getServerMaxPlayers()
@@ -388,9 +388,9 @@ func (v *xwisInfoShort) Equal(v2 *xwisInfoShort) bool {
 
 func (s *Server) getGameInfo() xwisInfoShort {
 	access := lobby.AccessOpen
-	if sst := getServerSettings(); sst.Flags100.Has(server.ServerPrivate) {
+	if sst := getServerSettings(); sst.AccessFlags.Has(server.ServerPrivate) {
 		access = lobby.AccessPassword
-	} else if sst.Flags100.Has(server.ServerClosed) {
+	} else if sst.AccessFlags.Has(server.ServerClosed) {
 		access = lobby.AccessClosed
 	}
 	players := s.Players.List()
@@ -1143,7 +1143,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 				defer freeStt()
 				stt2.MapAndServerName = stt.MapAndServerName
 				v8 := legacy.Sub_459870()
-				legacy.Sub_57A1E0(stt2, "user.rul", v8, 3, noxflags.GameFlag(stt.Field52))
+				legacy.Sub_57A1E0(stt2, "user.rul", v8, 3, noxflags.GameFlag(stt.GameFlags))
 				v9 := legacy.Sub_459870()
 				legacy.Sub_57AAA0("user.rul", stt, v9)
 			}

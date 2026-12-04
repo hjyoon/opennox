@@ -44,7 +44,7 @@ func setServerAccessLatency(control, checkbox *gui.Window, value uint16) {
 
 func initializeServerAccessSettings() {
 	s := serverAccessWindows
-	settings := unsafe.Slice((*byte)(sub416640Native()), 109)
+	settings := unsafe.Slice((*byte)(serverSettingsAddress_416640()), 109)
 	password := serverOptionChild(s.root, 10136)
 	ownedServerWindowText(password, 16414, headSettingsPass409470(), 0)
 	setServerAccessLatency(s.wnd_10130, s.wnd_10129, binary.LittleEndian.Uint16(settings[105:107]))
@@ -134,8 +134,8 @@ func refreshServerAccessUI455800() {
 }
 
 func editServerAccessSetting(entry *gui.Window, id uint) {
-	controls := sub416630Native()
-	settings := sub416640Native()
+	controls := serverAccessFlagsAddress_416630()
+	settings := serverSettingsAddress_416640()
 	text := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(entry, 16413, 0, 0)))
 	var value int32
 	if text != nil && *text != 0 {

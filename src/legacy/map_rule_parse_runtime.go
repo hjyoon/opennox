@@ -53,7 +53,7 @@ func readMapRuleFileWith(open func(string) (*os.File, error), path string, setti
 }
 
 func readMapRuleLine(line []uint16, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) {
-	sub416580Native()
+	activeGameSettingsIndex_416580()
 	tokens := splitMapRuleLine(line)
 	if len(tokens) == 0 || applyMapRuleTokens(tokens, settings, mode) || notes == nil {
 		return
@@ -184,7 +184,7 @@ func applyMapRuleSpell(settings *server.Settings2, token []uint16, off bool) boo
 		return false
 	}
 	if GetServer().S().Spells.Flags(spellID)&0x7000000 != 0 && off {
-		setMapRuleSpellBit(unsafe.Pointer(&settings.Field24), int32(spellID), false)
+		setMapRuleSpellBit(unsafe.Pointer(&settings.AllowedSpellMask), int32(spellID), false)
 	}
 	return true
 }
@@ -206,7 +206,7 @@ func applyMapRuleWeapon(settings *server.Settings2, token []uint16, off bool) bo
 		offset = (bits.Len32(uint32(mask)) - 1) / 8
 		mask >>= 8 * offset
 	}
-	slot := (*byte)(unsafe.Add(unsafe.Pointer(&settings.Field44[0]), offset))
+	slot := (*byte)(unsafe.Add(unsafe.Pointer(&settings.AllowedWeaponMask[0]), offset))
 	if off {
 		*slot &^= byte(mask)
 	} else {
@@ -225,9 +225,9 @@ func applyMapRuleArmor(settings *server.Settings2, token []uint16, off bool) boo
 		return false
 	}
 	if off {
-		settings.Field48 &^= mask
+		settings.AllowedArmorMask &^= mask
 	} else {
-		settings.Field48 |= mask
+		settings.AllowedArmorMask |= mask
 	}
 	return true
 }

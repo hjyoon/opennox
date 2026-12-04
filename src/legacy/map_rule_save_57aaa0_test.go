@@ -31,12 +31,12 @@ func TestMapRuleSaveSkipsUnknownWeaponName(t *testing.T) {
 
 	var settings server.Settings2
 	copy(settings.MapAndServerName[:], "crypt")
-	for i := range settings.Field24.Vals {
-		settings.Field24.Vals[i] = ^uint32(0)
+	for i := range settings.AllowedSpellMask.Words {
+		settings.AllowedSpellMask.Words[i] = ^uint32(0)
 	}
-	settings.Field44 = [4]byte{0xef, 0xff, 0xff, 0xff}
-	settings.Field48 = ^uint32(0)
-	settings.Field52 = 0x110
+	settings.AllowedWeaponMask = [4]byte{0xef, 0xff, 0xff, 0xff}
+	settings.AllowedArmorMask = ^uint32(0)
+	settings.GameFlags = 0x110
 	Sub_57AAA0("user.rul", &settings, nil)
 	got, err := os.ReadFile(filepath.Join(dir, "user.rul"))
 	if err != nil {

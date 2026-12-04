@@ -20,7 +20,7 @@ func serverOptionMapRowColor(lookup *ifs.PathLookup, name string, mode uint16) u
 	user := standard
 	readMapRuleDefaultsWith(lookup.Open, &standard, nil, nil, ruleSourceMap, mode)
 	readMapRuleDefaultsWith(lookup.Open, &user, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser, mode)
-	if standard.Field24 != user.Field24 || standard.Field44 != user.Field44 || standard.Field48 != user.Field48 {
+	if standard.AllowedSpellMask != user.AllowedSpellMask || standard.AllowedWeaponMask != user.AllowedWeaponMask || standard.AllowedArmorMask != user.AllowedArmorMask {
 		return 6
 	}
 	return ^uintptr(0)
@@ -68,7 +68,7 @@ func updateServerOptionMapList(mode int32, current *byte, apply bool) {
 		return
 	}
 
-	record := sub4165B0Native()
+	record := activeGameSettingsRecord_4165B0()
 	settings := (*server.Settings2)(record)
 	name := ""
 	selected := serverOptionEvent(list, 16404, 0, 0)
@@ -81,7 +81,7 @@ func updateServerOptionMapList(mode int32, current *byte, apply bool) {
 }
 
 func applyServerOptionLabels(settings *server.Settings2) int32 {
-	mode := noxflags.GameFlag(settings.Field52)
+	mode := noxflags.GameFlag(settings.GameFlags)
 	unlocked := settings.NewGame == 0
 	labelKey := "Servopts.wnd:KillLimit"
 	switch {
@@ -110,9 +110,9 @@ func applyServerOptionLabels(settings *server.Settings2) int32 {
 	} else {
 		toggle.DrawData().Field0 &^= 4
 	}
-	*memmap.PtrT[server.Settings3](0x5D4594, 1045488) = settings.Field24
-	*memmap.PtrT[[4]byte](0x5D4594, 1045452) = settings.Field44
-	mask := settings.Field48
+	*memmap.PtrT[server.Settings3](0x5D4594, 1045488) = settings.AllowedSpellMask
+	*memmap.PtrT[[4]byte](0x5D4594, 1045452) = settings.AllowedWeaponMask
+	mask := settings.AllowedArmorMask
 	*memmap.PtrUint32(0x5D4594, 1045456) = mask
 	return int32(mask)
 }

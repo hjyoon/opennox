@@ -19,7 +19,7 @@ func Sub_57AAA0(filename string, settings *server.Settings2, list unsafe.Pointer
 }
 
 func saveMapRules(filename string, settings *server.Settings2, rules *intrusiveListNode425760) (result int8) {
-	mode := settings.Field52
+	mode := settings.GameFlags
 	if status := int8(mode); status < 0 {
 		return status
 	}
@@ -67,25 +67,25 @@ func saveMapRules(filename string, settings *server.Settings2, rules *intrusiveL
 	world := GetServer().S()
 	const classes = things.SpellClassAny | things.SpellClassWizard | things.SpellClassConjurer
 	for id := spell.ID(1); id < server.SpellsMax; id++ {
-		if !world.Spells.DefByInd(id).IsValid() || mapRuleAllowsSpell57AAA0(&settings.Field24, id) ||
+		if !world.Spells.DefByInd(id).IsValid() || mapRuleAllowsSpell57AAA0(&settings.AllowedSpellMask, id) ||
 			world.Spells.Flags(id)&classes == 0 {
 			continue
 		}
-		if compareDefaults && !mapRuleAllowsSpell57AAA0(&online.Field24, id) && mapRuleAllowsSpell57AAA0(&mapDefaults.Field24, id) {
+		if compareDefaults && !mapRuleAllowsSpell57AAA0(&online.AllowedSpellMask, id) && mapRuleAllowsSpell57AAA0(&mapDefaults.AllowedSpellMask, id) {
 			continue
 		}
 		_, _ = fmt.Fprintf(out, "set spell \"%s\" off\n", id)
 	}
 	for i := range 26 {
 		bit := uint32(1) << i
-		if settings.Field48&bit != 0 {
+		if settings.AllowedArmorMask&bit != 0 {
 			continue
 		}
 		if name := world.Armor.Sub_415E40(bit); name != "" {
 			_, _ = fmt.Fprintf(out, "set Armor \"%s\" off\n", name)
 		}
 	}
-	weapons := binary.LittleEndian.Uint32(settings.Field44[:])
+	weapons := binary.LittleEndian.Uint32(settings.AllowedWeaponMask[:])
 	for i := range 27 {
 		bit := uint32(1) << i
 		if weapons&bit != 0 {
@@ -99,5 +99,5 @@ func saveMapRules(filename string, settings *server.Settings2, rules *intrusiveL
 }
 
 func mapRuleAllowsSpell57AAA0(settings *server.Settings3, id spell.ID) bool {
-	return settings.Vals[id/32]&(uint32(1)<<uint(id%32)) != 0
+	return settings.Words[id/32]&(uint32(1)<<uint(id%32)) != 0
 }

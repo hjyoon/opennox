@@ -19,7 +19,7 @@ func updateWOLServerPosting() *byte {
 	clientUIWords.wol_game_data_ready = 1
 
 	current := cliGamedataNative416590(0)
-	record := unsafe.Slice((*byte)(sub416640Native()), wolServerRecordBytes)
+	record := unsafe.Slice((*byte)(serverSettingsAddress_416640()), wolServerRecordBytes)
 	copy(record[111:], unsafe.Slice((*byte)(current), len(record)-111))
 	binary.LittleEndian.PutUint16(record[163:], uint16(noxflags.GetGame()))
 	for off := 135; off < 163; off++ {

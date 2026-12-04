@@ -140,22 +140,22 @@ func gameSettingsCall4161E0(backend string, in gameSettingsInput4161E0) (uint32,
 	}
 	switch in.Entry {
 	case 0x4161e0:
-		return uint32(sub4161E0Native()), nil
+		return uint32(refreshGameSettings_4161E0()), nil
 	case 0x4164f0:
-		sub4164F0Native()
+		clearGameSettingsDirty_4164F0()
 		return 0, nil
 	case 0x416580:
-		return uint32(sub416580Native()), nil
+		return uint32(activeGameSettingsIndex_416580()), nil
 	case 0x4165b0:
-		return 0, sub4165B0Native()
+		return 0, activeGameSettingsRecord_4165B0()
 	case 0x4165d0:
-		return 0, sub4165D0Native(in.Args[0])
+		return 0, selectGameSettingsRecord_4165D0(in.Args[0])
 	case 0x4165f0:
-		return uint32(sub4165F0Native(in.Args[0], in.Args[1])), nil
+		return uint32(copyGameSettingsRecord_4165F0(in.Args[0], in.Args[1])), nil
 	case 0x416630:
-		return 0, sub416630Native()
+		return 0, serverAccessFlagsAddress_416630()
 	case 0x416640:
-		return 0, sub416640Native()
+		return 0, serverSettingsAddress_416640()
 	case 0x416650:
 		return uint32(sub416650Native()), nil
 	case 0x416690:
@@ -164,7 +164,7 @@ func gameSettingsCall4161E0(backend string, in gameSettingsInput4161E0) (uint32,
 	case 0x4169c0:
 		return uint32(sub4169C0Native()), nil
 	case 0x4169f0:
-		return 0, sub4169F0Native()
+		return 0, clearServerClosed_4169F0()
 	}
 	panic("unknown settings entry")
 }

@@ -48,10 +48,10 @@ func TestRoundResetGameSettingsPacketsExcludeHost(t *testing.T) {
 		*modeLimit, *timed = oldModeLimit, oldTimed
 	})
 	*settings = server.Settings2{
-		Field24: server.Settings3{Vals: [5]uint32{0x04030201, 0x08070605, 0x0c0b0a09, 0x100f0e0d, 0x14131211}},
-		Field44: [4]byte{0x15, 0x16, 0x17, 0x18},
-		Field48: 0x1c1b1a19,
-		Field52: 0x10,
+		AllowedSpellMask:  server.Settings3{Words: [5]uint32{0x04030201, 0x08070605, 0x0c0b0a09, 0x100f0e0d, 0x14131211}},
+		AllowedWeaponMask: [4]byte{0x15, 0x16, 0x17, 0x18},
+		AllowedArmorMask:  0x1c1b1a19,
+		GameFlags:         0x10,
 	}
 	copy(name, "0123456789abcde\x00")
 	*subflags, *playerLimit, *active, *deadline = 0x88776655, 0x12345640, 0, 0x12340000

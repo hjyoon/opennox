@@ -30,7 +30,7 @@ func TestRefreshGameSettingsPreservesServerNameOnMapChange(t *testing.T) {
 			})
 			defer restore()
 
-			if got := sub4161E0Native(); got != 1 || dirty != 1 {
+			if got := refreshGameSettings_4161E0(); got != 1 || dirty != 1 {
 				t.Fatalf("map change returned %d with dirty=%d, want both 1", got, dirty)
 			}
 			if got := alloc.GoStringS(region[:9]); got != mapName {

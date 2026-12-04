@@ -157,7 +157,7 @@ func closeQuestSettings() uintptr {
 	if state := memmap.Uint32(0x5D4594, 1556152); state != 0 {
 		return uintptr(state)
 	}
-	return uintptr(sub4169F0Native())
+	return uintptr(clearServerClosed_4169F0())
 }
 
 func Sub_4D70B0() {

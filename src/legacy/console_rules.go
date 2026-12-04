@@ -113,14 +113,14 @@ func ConsoleWindow(index, count int, token func(int) *uint16) bool {
 }
 
 func consoleSettingsModeValue(settings unsafe.Pointer) int16 {
-	return int16((*server.Settings2)(settings).Field52)
+	return int16((*server.Settings2)(settings).GameFlags)
 }
 
 func ConsoleSetTime(_, count int, token func(int) *uint16) bool {
 	if count != 3 {
 		return false
 	}
-	settings := sub4165B0Native()
+	settings := activeGameSettingsRecord_4165B0()
 	if text := token(2); text != nil {
 		time := byte(consoleCommandDecimal(text))
 		GetServer().SetGameModeTimeLimit_40A040(int(consoleSettingsModeValue(settings)), int(time))
@@ -133,7 +133,7 @@ func ConsoleSetLessons(_, count int, token func(int) *uint16) bool {
 		return false
 	}
 	text := token(2)
-	settings := sub4165B0Native()
+	settings := activeGameSettingsRecord_4165B0()
 	if text != nil {
 		setGameModeScoreLimit_409FB0(consoleSettingsModeValue(settings), uint16(consoleCommandDecimal(text)))
 	}

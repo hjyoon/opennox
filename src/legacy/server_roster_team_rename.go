@@ -13,7 +13,7 @@ import (
 func formatServerRosterTeamName(line, name *uint16, team *server.Team, settings *server.Settings2) {
 	copyLegacyWide(line, name)
 	const objectives = noxflags.GameModeCTF | noxflags.GameModeFlagBall
-	if (noxflags.HasGame(objectives) || (settings != nil && noxflags.GameFlag(settings.Field52).Has(objectives))) && team.ID() < 3 {
+	if (noxflags.HasGame(objectives) || (settings != nil && noxflags.GameFlag(settings.GameFlags).Has(objectives))) && team.ID() < 3 {
 		key := "RedFlag"
 		if team.ID() != 1 {
 			key = "BlueFlag"
@@ -33,7 +33,7 @@ func updateServerRosterTeamName(team *server.Team, name *uint16) int32 {
 			break
 		}
 	}
-	settings := (*server.Settings2)(sub4165B0Native())
+	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 	teams := serverOptionChild(root, 10502)
 	if teams == nil {
 		return 0

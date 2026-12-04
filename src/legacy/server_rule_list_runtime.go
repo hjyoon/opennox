@@ -193,9 +193,9 @@ func handleRuleListEvent(event int, control, arg uintptr) int {
 		return 1
 	}
 	if id != 10175 {
-		sub416580Native()
+		activeGameSettingsIndex_416580()
 	}
-	settings := (*server.Settings2)(sub4165B0Native())
+	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 	index := int32(ownedServerWindowEvent(s.list, 16404, 0, 0))
 	if index < 0 || settings == nil {
 		return 1
@@ -212,7 +212,7 @@ func handleRuleListEvent(event int, control, arg uintptr) int {
 		ownedServerWindowEvent(s.list, 16403, ^uintptr(0), 0)
 	case 10174:
 		name := alloc.InternCString(encodeRuleListFilename(title, 191608))
-		readMapRuleDefaults(settings, name, nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, settings.Field52)
+		readMapRuleDefaults(settings, name, nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, settings.GameFlags)
 		applyServerFilterSettings(settings)
 		applyServerOptionLabels(settings)
 		ownedServerWindowEvent(s.list, 16403, ^uintptr(0), 0)
@@ -230,9 +230,9 @@ func ruleListRow(list *gui.Window, index uintptr) *uint16 {
 }
 
 func saveServerRuleListEntry(s *ruleListControls) {
-	sub416580Native()
+	activeGameSettingsIndex_416580()
 	title := accessInputText(s.name)
-	settings := (*server.Settings2)(sub4165B0Native())
+	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 	if title == nil || *title == 0 || settings == nil {
 		return
 	}
@@ -263,7 +263,7 @@ func editServerRuleListTitle(control uintptr, id uint) int {
 	}
 	text := accessInputText(edit)
 	if id == 10171 && text != nil && *text != 0 && s.save != nil {
-		name := alloc.GoString((*byte)(sub4165B0Native()))
+		name := alloc.GoString((*byte)(activeGameSettingsRecord_4165B0()))
 		wide, free := alloc.Make([]uint16{}, len(name)+1)
 		defer free()
 		for i := range len(name) {
@@ -278,7 +278,7 @@ func editServerRuleListTitle(control uintptr, id uint) int {
 }
 
 func applyServerFilterSettings(settings *server.Settings2) {
-	*memmap.PtrT[server.Settings3](0x5D4594, 1045488) = settings.Field24
-	*memmap.PtrT[[4]byte](0x5D4594, 1045452) = settings.Field44
-	*memmap.PtrUint32(0x5D4594, 1045456) = settings.Field48
+	*memmap.PtrT[server.Settings3](0x5D4594, 1045488) = settings.AllowedSpellMask
+	*memmap.PtrT[[4]byte](0x5D4594, 1045452) = settings.AllowedWeaponMask
+	*memmap.PtrUint32(0x5D4594, 1045456) = settings.AllowedArmorMask
 }

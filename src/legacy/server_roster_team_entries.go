@@ -63,7 +63,7 @@ func addServerRosterTeam(name *uint16) uintptr {
 	accessListNativeAppend416720(&serverRoster.teams, &entry.link)
 	copyLegacyWide(&entry.name[0], name)
 	var line [56]uint16
-	formatServerRosterTeamName(&line[0], name, team, (*server.Settings2)(sub4165B0Native()))
+	formatServerRosterTeamName(&line[0], name, team, (*server.Settings2)(activeGameSettingsRecord_4165B0()))
 	return ownedServerWindowText(list, 16397, unsafe.Pointer(&line[0]), uintptr(entry.color))
 }
 

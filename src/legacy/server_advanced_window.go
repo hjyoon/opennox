@@ -72,7 +72,7 @@ func openAdvancedServerTab() int {
 	var tab *gui.Window
 	switch advancedServerTabIndex {
 	case 0:
-		tab = openServerRuleList(root, (*byte)(sub4165B0Native()))
+		tab = openServerRuleList(root, (*byte)(activeGameSettingsRecord_4165B0()))
 	case 1:
 		tab = openServerSpellFilter(root)
 	case 2:
@@ -105,10 +105,10 @@ func handleAdvancedServerOptionsEvent(event int, control *gui.Window) int {
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 	switch {
 	case id == 10148:
-		if settings := (*server.Settings2)(sub4165B0Native()); settings != nil {
-			settings.Field24 = *memmap.PtrT[server.Settings3](0x5D4594, 1045488)
-			settings.Field44 = *memmap.PtrT[[4]byte](0x5D4594, 1045452)
-			settings.Field48 = memmap.Uint32(0x5D4594, 1045456)
+		if settings := (*server.Settings2)(activeGameSettingsRecord_4165B0()); settings != nil {
+			settings.AllowedSpellMask = *memmap.PtrT[server.Settings3](0x5D4594, 1045488)
+			settings.AllowedWeaponMask = *memmap.PtrT[[4]byte](0x5D4594, 1045452)
+			settings.AllowedArmorMask = memmap.Uint32(0x5D4594, 1045456)
 		}
 		closeAdvancedServerOptions()
 	case id >= 10164 && id <= 10167:

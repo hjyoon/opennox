@@ -28,11 +28,11 @@ func readMapRuleDefaults(settings *server.Settings2, filename *byte, list *intru
 
 func readMapRuleDefaultsWith(open func(string) (*os.File, error), settings *server.Settings2, filename *byte, list *intrusiveListNode425760, sources uint8, mode uint16) int8 {
 	clearMapRuleNotes(list)
-	for i := range settings.Field24.Vals {
-		settings.Field24.Vals[i] = 0xffffffff
+	for i := range settings.AllowedSpellMask.Words {
+		settings.AllowedSpellMask.Words[i] = 0xffffffff
 	}
-	settings.Field44 = [4]byte{0xff, 0xff, 0xff, 0xff}
-	settings.Field48 = 0xffffffff
+	settings.AllowedWeaponMask = [4]byte{0xff, 0xff, 0xff, 0xff}
+	settings.AllowedArmorMask = 0xffffffff
 
 	selection := noxflags.GameFlag(mode) & noxflags.GameModeMask
 	if sources&(ruleSourceMap|ruleSourceUser) != 0 {
@@ -54,7 +54,7 @@ func readMapRuleDefaultsWith(open func(string) (*os.File, error), settings *serv
 		readMapRuleFileWith(open, "internet.rul", settings, list, selection)
 	}
 	if noxflags.GameFlag(mode)&noxflags.GameModeFlagBall != 0 {
-		return int8(setMapRuleSpellBit(unsafe.Pointer(&settings.Field24), int32(spell.SPELL_WALL), false))
+		return int8(setMapRuleSpellBit(unsafe.Pointer(&settings.AllowedSpellMask), int32(spell.SPELL_WALL), false))
 	}
 	return int8(mode)
 }

@@ -115,7 +115,7 @@ func clientGUISettingsPacket(data []byte) {
 	if sub4169C0Native() == 0 {
 		if Sub_459DA0() == 0 {
 			if index == 1 {
-				sub4165F0Native(1, 0)
+				copyGameSettingsRecord_4165F0(1, 0)
 			}
 			if noxflags.HasGame(noxflags.GameModeChat) {
 				if legacyWords.dword_5d4594_1200832 != 0 {

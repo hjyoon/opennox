@@ -393,9 +393,9 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 			}
 			sst := getServerSettings()
 			if v > 0 {
-				sst.Flags100 |= server.ServerClosed
+				sst.AccessFlags |= server.ServerClosed
 			} else {
-				sst.Flags100 &^= server.ServerClosed
+				sst.AccessFlags &^= server.ServerClosed
 			}
 		case "Private":
 			v, err := strconv.Atoi(kv.Value)
@@ -404,9 +404,9 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 			}
 			sst := getServerSettings()
 			if v > 0 {
-				sst.Flags100 |= server.ServerPrivate
+				sst.AccessFlags |= server.ServerPrivate
 			} else {
-				sst.Flags100 &^= server.ServerPrivate
+				sst.AccessFlags &^= server.ServerPrivate
 			}
 		case "AudioThreshold":
 			v, err := strconv.Atoi(kv.Value)
@@ -441,7 +441,7 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
 			sst := getServerSettings()
-			sst.Flags100 |= server.ServerFlags(v) & server.ServerRestrictClasses
+			sst.AccessFlags |= server.ServerFlags(v) & server.ServerRestrictClasses
 		case "RestrictedPing":
 			sub := strings.SplitN(kv.Value, " ", 2)
 			if len(sub) != 2 {
@@ -456,8 +456,8 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
 			sst := getServerSettings()
-			*(*uint16)(unsafe.Pointer(&sst.RestrictedPingMind105)) = uint16(n1)
-			*(*uint16)(unsafe.Pointer(&sst.RestrictedPingMax107)) = uint16(n2)
+			*(*uint16)(unsafe.Pointer(&sst.RestrictedPingMin)) = uint16(n1)
+			*(*uint16)(unsafe.Pointer(&sst.RestrictedPingMax)) = uint16(n2)
 		case "LimitMaxRes":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
@@ -737,12 +737,12 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	sect.Set("PlayerSkeletons", strconv.Itoa(int(*(*uint32)(unsafe.Pointer(&sst.PlayerSkeletons58)))))
 	sect.Set("BroadcastGestures", strconv.Itoa(int(*(*uint32)(unsafe.Pointer(&sst.BroadcastGestures62)))))
 	sect.Set("LatencyCompensation", fmt.Sprintf("%d %d", *(*uint32)(unsafe.Pointer(&sst.LatencyCompensationA66)), *(*uint32)(unsafe.Pointer(&sst.LatencyCompensationB70))))
-	sect.Set("Closed", strconv.Itoa(bool2int(sst.Flags100.Has(server.ServerClosed))))
-	sect.Set("Private", strconv.Itoa(bool2int(sst.Flags100.Has(server.ServerPrivate))))
+	sect.Set("Closed", strconv.Itoa(bool2int(sst.AccessFlags.Has(server.ServerClosed))))
+	sect.Set("Private", strconv.Itoa(bool2int(sst.AccessFlags.Has(server.ServerPrivate))))
 	sect.Set("AudioThreshold", strconv.Itoa(int(*(*uint32)(unsafe.Pointer(&sst.AudioThreshold)))))
 	sect.Set("MaxPlayers", strconv.Itoa(noxServer.getServerMaxPlayers()))
-	sect.Set("RestrictedClasses", strconv.Itoa(int(sst.Flags100&server.ServerRestrictClasses)))
-	sect.Set("RestrictedPing", fmt.Sprintf("%d %d", *(*uint16)(unsafe.Pointer(&sst.RestrictedPingMind105)), *(*uint16)(unsafe.Pointer(&sst.RestrictedPingMax107))))
+	sect.Set("RestrictedClasses", strconv.Itoa(int(sst.AccessFlags&server.ServerRestrictClasses)))
+	sect.Set("RestrictedPing", fmt.Sprintf("%d %d", *(*uint16)(unsafe.Pointer(&sst.RestrictedPingMin)), *(*uint16)(unsafe.Pointer(&sst.RestrictedPingMax))))
 	sect.Set("LimitMaxRes", strconv.Itoa(bool2int(sst.Flags102.Has(server.ServerLimitMaxRes))))
 	sect.Set("CamperAlarm", strconv.Itoa(bool2int((legacy.Nox_xxx_getServerSubFlags_409E60()>>13)&0x1 != 0)))
 	sect.Set("ItemRespawn", strconv.Itoa(bool2int(sub_409F40(2))))

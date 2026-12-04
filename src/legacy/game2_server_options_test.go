@@ -23,8 +23,8 @@ func TestServerOptionsApplySwitchesSelectedMap459150(t *testing.T) {
 	defer pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{
 		Region: unsafe.Pointer(&region[0]),
 	})()
-	active := unsafe.Slice((*byte)(sub4165D0Native(0)), gameSettingsRecordBytes4161E0)
-	pending := unsafe.Slice((*byte)(sub4165D0Native(1)), gameSettingsRecordBytes4161E0)
+	active := unsafe.Slice((*byte)(selectGameSettingsRecord_4165D0(0)), gameSettingsRecordBytes4161E0)
+	pending := unsafe.Slice((*byte)(selectGameSettingsRecord_4165D0(1)), gameSettingsRecordBytes4161E0)
 	copy(pending[:9], "war03d")
 	copy(pending[9:25], "Rules Host")
 	binary.LittleEndian.PutUint16(pending[52:], uint16(noxflags.GameModeQuest))

@@ -85,7 +85,7 @@ func Sub_4DF3C0(player *server.Player) {
 	}
 	unit := player.PlayerUnit
 	world := GetServer().S()
-	settings := sub416640Native()
+	settings := serverSettingsAddress_416640()
 	if sub40A740Native() == 0 && !noxflags.HasGame(noxflags.GameFlag16) {
 		if world.Teams.Count() != 0 {
 			if team := teamWithFewestPlayers4189D0(); team != nil && !unit.TeamVal.Has() {

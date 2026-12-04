@@ -50,8 +50,8 @@ func newNetworkPasswordFixtureR283(t *testing.T, password string, minimum, maxim
 		t.Fatal("fixture password exceeds the configured eight UTF-16-word limit")
 	}
 	copy(sst.ServerPass78[:], words)
-	binary.LittleEndian.PutUint16(sst.RestrictedPingMind105[:], uint16(minimum))
-	binary.LittleEndian.PutUint16(sst.RestrictedPingMax107[:], uint16(maximum))
+	binary.LittleEndian.PutUint16(sst.RestrictedPingMin[:], uint16(minimum))
+	binary.LittleEndian.PutUint16(sst.RestrictedPingMax[:], uint16(maximum))
 	return &networkPasswordFixtureR283{settings: sst, window: window, prepared: append([]byte(nil), window...), preparedSettings: *sst}
 }
 
@@ -87,7 +87,7 @@ func TestNetworkPasswordSettingsLayoutR283(t *testing.T) {
 	if unsafe.Offsetof(server.Settings{}.ServerPass78) != 78 || unsafe.Sizeof(server.Settings{}.ServerPass78[0]) != 2 || len(server.Settings{}.ServerPass78) != 9 {
 		t.Fatal("server password no longer begins at byte 78 as nine UTF-16 words")
 	}
-	if unsafe.Sizeof(server.Settings{}) != 168 || unsafe.Offsetof(server.Settings{}.RestrictedPingMind105) != 105 || unsafe.Offsetof(server.Settings{}.RestrictedPingMax107) != 107 {
+	if unsafe.Sizeof(server.Settings{}) != 168 || unsafe.Offsetof(server.Settings{}.RestrictedPingMin) != 105 || unsafe.Offsetof(server.Settings{}.RestrictedPingMax) != 107 {
 		t.Fatal("scalar Settings or original signed ping fields changed layout")
 	}
 	f := newNetworkPasswordFixtureR283(t, "real", -1, -1)

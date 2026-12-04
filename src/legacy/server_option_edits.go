@@ -22,8 +22,8 @@ func serverOptionListRow(win *gui.Window, index uintptr) *uint16 {
 }
 
 func resetSelectedServerRules() int32 {
-	sub416580Native()
-	settings := (*server.Settings2)(sub4165B0Native())
+	activeGameSettingsIndex_416580()
+	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 	index := int(serverOptionEvent(serverOptionChildren.mapList, 16404, 0, 0))
 	line := serverOptionListRow(serverOptionChildren.mapList, uintptr(index))
 	text, free := alloc.Make([]uint16{}, 256)
@@ -37,7 +37,7 @@ func resetSelectedServerRules() int32 {
 	serverOptionText(serverOptionChildren.mapList, 16397, unsafe.Pointer(&text[0]), ^uintptr(0))
 	serverOptionEvent(serverOptionChildren.mapList, 16403, row, 0)
 	removeMapRuleFile(settings.MapName(), "user.rul")
-	readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceInternet, settings.Field52)
+	readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceInternet, settings.GameFlags)
 	applyServerOptionLabels(settings)
 	Sub_459D50(1)
 	return 1
@@ -64,13 +64,13 @@ func changeServerOptionList(win *gui.Window, row uintptr) {
 			return
 		}
 		name := readServerOptionMapName(serverOptionListRow(win, row))
-		settings := (*server.Settings2)(sub4165B0Native())
+		settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 		settings.SetMapName(name)
-		readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, settings.Field52)
+		readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, settings.GameFlags)
 		applyServerOptionLabels(settings)
 		Sub_459D50(1)
 	case 10120:
-		settings := (*server.Settings2)(sub4165B0Native())
+		settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 		modeButton := serverOptionChild(serverWindows.options, 10119)
 		selected := int(serverOptionEvent(win, 16404, 0, 0))
 		data := (*gui.ScrollListBoxData)(win.WidgetData)
@@ -80,29 +80,29 @@ func changeServerOptionList(win *gui.Window, row uintptr) {
 		title := serverOptionListRow(win, row)
 		serverOptionText(modeButton, 16385, unsafe.Pointer(title), ^uintptr(0))
 		mask := uint16(noxflags.GameModeMask)
-		oldMode := settings.Field52 & mask
-		settings.Field52 = settings.Field52&^mask | serverOptionModeForTitle(title)
-		if settings.Field52&mask != oldMode {
-			updateServerOptionMapList(int32(settings.Field52), memmap.PtrUint8(0x5D4594, 1046556), true)
+		oldMode := settings.GameFlags & mask
+		settings.GameFlags = settings.GameFlags&^mask | serverOptionModeForTitle(title)
+		if settings.GameFlags&mask != oldMode {
+			updateServerOptionMapList(int32(settings.GameFlags), memmap.PtrUint8(0x5D4594, 1046556), true)
 		}
 		win.Hide()
 		win.Capture(false)
-		settings.ScoreLimit = uint16(gameModeScoreLimit_40A020(int16(settings.Field52)))
-		settings.TimeLimitMinutes = gameModeTimeLimit_40A180(int16(settings.Field52))
+		settings.ScoreLimit = uint16(gameModeScoreLimit_40A020(int16(settings.GameFlags)))
+		settings.TimeLimitMinutes = gameModeTimeLimit_40A180(int16(settings.GameFlags))
 		applyServerOptionLimits(settings)
 		Sub_459D50(1)
-		if noxflags.GameFlag(settings.Field52).Has(noxflags.GameModeQuest) {
+		if noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeQuest) {
 			GetServer().S().Spells.EnableAll()
 			GetServer().S().Sub4537F0()
 			resetSelectedServerRules()
 		}
-		showServerOptionQuestControls(int32(bool2int(noxflags.GameFlag(settings.Field52).Has(noxflags.GameModeQuest))))
+		showServerOptionQuestControls(int32(bool2int(noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeQuest))))
 	}
 }
 
 func changeServerOptionField(eventArg, id uintptr) int32 {
 	win := serverOptionChild(serverWindows.options, uint(int32(id)))
-	settings := (*server.Settings2)(sub4165B0Native())
+	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 	if win == nil {
 		return 0
 	}

@@ -21,7 +21,7 @@ const (
 )
 
 func serverDiscoveryInfo554040(token uint32) *discover.MsgServerInfo {
-	settings := (*server.Settings)(sub416640Native())
+	settings := (*server.Settings)(serverSettingsAddress_416640())
 	game := (*server.Settings2)(cliGamedataNative416590(0))
 	if Sub_43AF30() == 0 || Sub_4D6F30() != 0 {
 		return nil
@@ -53,7 +53,7 @@ func newServerDiscoveryInfo554040(settings *server.Settings, game *server.Settin
 		PlayersMax: maxPlayers,
 		MapName:    mapName,
 		Status1:    byte(settings.Flags102) | video,
-		Status2:    byte(settings.Flags100),
+		Status2:    byte(settings.AccessFlags),
 		Flags:      uint16(flags),
 		Token:      token,
 		ServerName: name,
@@ -61,15 +61,15 @@ func newServerDiscoveryInfo554040(settings *server.Settings, game *server.Settin
 	msg.Unk2[0] = settings.Field101 & 15
 	msg.Unk2[1] = settings.Field101 >> 4
 	// The map name starts where the fourth weapon byte would land.
-	copy(msg.Unk2[2:], game.Field44[:3])
-	msg.Unk19[0] = byte(settings.Flags100 & server.ServerClosed)
+	copy(msg.Unk2[2:], game.AllowedWeaponMask[:3])
+	msg.Unk19[0] = byte(settings.AccessFlags & server.ServerClosed)
 	binary.LittleEndian.PutUint32(msg.Unk19[3:], settings.Version48)
 	binary.LittleEndian.PutUint16(msg.Unk27[:], uint16(flags>>16))
-	binary.LittleEndian.PutUint32(msg.Unk29[:], game.Field48)
-	copy(msg.Unk29[4:6], settings.RestrictedPingMind105[:])
-	copy(msg.Unk29[6:8], settings.RestrictedPingMax107[:])
-	binary.LittleEndian.PutUint32(msg.Unk37[:], settings.Field44)
-	for i, spells := range game.Field24.Vals {
+	binary.LittleEndian.PutUint32(msg.Unk29[:], game.AllowedArmorMask)
+	copy(msg.Unk29[4:6], settings.RestrictedPingMin[:])
+	copy(msg.Unk29[6:8], settings.RestrictedPingMax[:])
+	binary.LittleEndian.PutUint32(msg.Unk37[:], settings.PackedMapPosition)
+	for i, spells := range game.AllowedSpellMask.Words {
 		binary.LittleEndian.PutUint32(msg.Unk45[4*i:], spells)
 	}
 	binary.LittleEndian.PutUint16(msg.Unk65[:], stage)

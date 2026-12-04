@@ -37,10 +37,10 @@ func sendGameSettings() int32 {
 	subflags := uint32(headSettingsSubflags409470())
 	limit := byte(headSettingsGetLimit409470())
 	game := server.GameSettingsPacket(frame, legacyProtocolVersion, flags, subflags, limit,
-		byte(gameModeScoreLimit_40A020(int16(settings.Field52))), gameModeTimeLimit_40A180(int16(settings.Field52)))
+		byte(gameModeScoreLimit_40A020(int16(settings.GameFlags))), gameModeTimeLimit_40A180(int16(settings.GameFlags)))
 	name := alloc.GoStringS(memmap.Slice(0x5d4594, 1324)[:16])
 	details := server.GameSettingsDetailsPacket(name, settings)
-	if sub40A220Native() != 0 && (GetServer().GetFlag3592() || gameModeTimeLimit_40A180(int16(settings.Field52)) != 0) {
+	if sub40A220Native() != 0 && (GetServer().GetFlag3592() || gameModeTimeLimit_40A180(int16(settings.GameFlags)) != 0) {
 		binary.LittleEndian.PutUint32(details[45:49], uint32(sub40A230Native()))
 	}
 	const clients = int32(0x80 | server.HostPlayerIndex)

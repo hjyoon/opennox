@@ -120,12 +120,12 @@ func scrollServerSpellFilter(names, classes, control *gui.Window) {
 func serverSpellUnavailableInFlagBall(settings *server.Settings2, id int32) bool {
 	const wall = 132
 	return id == wall && (noxflags.HasGame(noxflags.GameModeFlagBall) ||
-		settings != nil && noxflags.GameFlag(settings.Field52).Has(noxflags.GameModeFlagBall))
+		settings != nil && noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeFlagBall))
 }
 
 func setAllServerSpellFilters(names *gui.Window, enabled bool) {
 	data := (*gui.ScrollListBoxData)(names.WidgetData)
-	settings := (*server.Settings2)(sub4165B0Native())
+	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 	mask := memmap.PtrT[server.Settings3](0x5D4594, 1045488)
 	if items := g2ServerItems(data); items != nil {
 		for i := range int(data.ItemCount) {
@@ -141,8 +141,8 @@ func setAllServerSpellFilters(names *gui.Window, enabled bool) {
 	if internetGameFlag_85B7B0 != 0 {
 		var online server.Settings2
 		readMapRuleDefaults(&online, nil, nil, ruleSourceInternet, 6128)
-		for i := range mask.Vals {
-			mask.Vals[i] &= online.Field24.Vals[i]
+		for i := range mask.Words {
+			mask.Words[i] &= online.AllowedSpellMask.Words[i]
 		}
 	}
 	refreshServerSpellFilter454120()
@@ -173,12 +173,12 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 	if internetGameFlag_85B7B0 != 0 {
 		var online server.Settings2
 		readMapRuleDefaults(&online, nil, nil, ruleSourceInternet, 6128)
-		if !serverSpellFilterHas(unsafe.Pointer(&online.Field24), id) {
+		if !serverSpellFilterHas(unsafe.Pointer(&online.AllowedSpellMask), id) {
 			serverSpellFilterNotice(root, control, "NotInternet")
 			return
 		}
 	}
-	if serverSpellUnavailableInFlagBall((*server.Settings2)(sub4165B0Native()), id) {
+	if serverSpellUnavailableInFlagBall((*server.Settings2)(activeGameSettingsRecord_4165B0()), id) {
 		serverSpellFilterNotice(root, control, "plyrspel.c:Illegal")
 		return
 	}

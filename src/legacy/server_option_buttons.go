@@ -51,12 +51,12 @@ func pressServerOptionButton(button *gui.Window) {
 	case 10145:
 		applyServerOptionsFromWindow()
 	case 10146:
-		settings := (*server.Settings2)(sub4165B0Native())
+		settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 		if noxflags.HasGame(noxflags.GameModeChat) {
-			if int16(settings.Field52) < 0 {
+			if int16(settings.GameFlags) < 0 {
 				GetServer().TeamsRemoveActive(true)
 			}
-			settings.Field52 &= 0x3fff
+			settings.GameFlags &= 0x3fff
 		}
 		closeServerOptionsWindow(false)
 	case 10149:
@@ -111,8 +111,8 @@ func refreshServerOptionsFromLive() int32 {
 	}
 	applyServerOptionLabels(settings)
 	refreshOpenAdvancedServerOptions(settings)
-	updateServerOptionMapList(int32(settings.Field52), alloc.InternCString(settings.MapName()), false)
+	updateServerOptionMapList(int32(settings.GameFlags), alloc.InternCString(settings.MapName()), false)
 	applyServerOptionLimits(settings)
-	name := serverOptionModeTitle(noxflags.GameFlag(settings.Field52))
+	name := serverOptionModeTitle(noxflags.GameFlag(settings.GameFlags))
 	return int32(serverOptionText(serverOptionChild(serverWindows.options, 10119), 16385, unsafe.Pointer(name), 0))
 }

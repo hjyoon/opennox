@@ -273,7 +273,7 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 		return 0
 	}
 	if ind != server.HostPlayerIndex {
-		if sst.Flags100.Has(server.ServerFlags(1 << opts.Info.PlayerClass())) {
+		if sst.AccessFlags.Has(server.ServerFlags(1 << opts.Info.PlayerClass())) {
 			return 0
 		}
 	}

@@ -16,7 +16,7 @@ func twoSettingsPointerNativeServiceDefault40A740(site uint32, arguments []twoSe
 	defer func() { runtime.KeepAlive(arguments) }()
 	switch site {
 	case 0x40A741:
-		return twoSettingsPointerNativeReply40A740{Pointer: sub4165B0Native()}
+		return twoSettingsPointerNativeReply40A740{Pointer: activeGameSettingsRecord_4165B0()}
 	case 0x40A74D:
 		return twoSettingsPointerNativeReply40A740{Word: rawDefaultDamageGameFlagsNative4E0B30(arguments[0].Word)}
 	case 0x40A778:

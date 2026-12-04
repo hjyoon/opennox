@@ -13,7 +13,7 @@ func settingEligibilityNativeServiceDefault40AA70(site uint32, arguments []setti
 	defer func() { runtime.KeepAlive(arguments) }()
 	switch site {
 	case 0x40AA72:
-		return settingEligibilityNativeReply40AA70{Pointer: sub416640Native()}
+		return settingEligibilityNativeReply40AA70{Pointer: serverSettingsAddress_416640()}
 	case 0x40AA8A, 0x40AACF, 0x40AB02, 0x40AB10, 0x40AB49, 0x40AB77, 0x40AB88:
 		return settingEligibilityNativeReply40AA70{Word: rawDefaultDamageGameFlagsNative4E0B30(arguments[0].Word)}
 	case 0x40AA96:

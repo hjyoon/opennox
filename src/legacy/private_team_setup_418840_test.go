@@ -61,13 +61,13 @@ func TestPrivateTeamSetup418840CABI(t *testing.T) {
 				*(*uint16)(unsafe.Add(world.Teams.Arr[i].C(), 42)) = 0xc120
 			}
 
-			settings := (*server.Settings)(sub416640Native())
-			activeSettings := (*server.Settings2)(sub4165B0Native())
-			oldLimit, oldFlags := settings.Field52, activeSettings.Field52
+			settings := (*server.Settings)(serverSettingsAddress_416640())
+			activeSettings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+			oldLimit, oldFlags := settings.PrivateTeamLimit, activeSettings.GameFlags
 			oldGame, oldEngine, oldGameplay := noxflags.GetGame(), noxflags.GetEngine(), noxflags.GetGamePlay()
 			oldServer, oldObserver, oldLocal := GetServer, Nox_xxx_playerGoObserver_4E6860, clientPlayerNetCode
 			defer func() {
-				settings.Field52, activeSettings.Field52 = oldLimit, oldFlags
+				settings.PrivateTeamLimit, activeSettings.GameFlags = oldLimit, oldFlags
 				noxflags.ResetGame()
 				noxflags.SetGame(oldGame)
 				noxflags.ResetEngine()
@@ -76,7 +76,7 @@ func TestPrivateTeamSetup418840CABI(t *testing.T) {
 				noxflags.SetGamePlay(oldGameplay)
 				GetServer, Nox_xxx_playerGoObserver_4E6860, clientPlayerNetCode = oldServer, oldObserver, oldLocal
 			}()
-			settings.Field52, activeSettings.Field52 = tc.limit, 0x1933
+			settings.PrivateTeamLimit, activeSettings.GameFlags = tc.limit, 0x1933
 			noxflags.ResetGame()
 			noxflags.SetGame(noxflags.GameModeCoopTeam)
 			noxflags.ResetEngine()
@@ -89,16 +89,16 @@ func TestPrivateTeamSetup418840CABI(t *testing.T) {
 
 			var events []string
 			bridge := &privateTeamSetupTestServer{world: world, remove: func(hooks bool) {
-				if !hooks || activeSettings.Field52 != 0x1933 {
+				if !hooks || activeSettings.GameFlags != 0x1933 {
 					t.Error("removal should precede the settings update")
 				}
 				events = append(events, "remove")
-				activeSettings.Field52 = 0xd6dd
+				activeSettings.GameFlags = 0xd6dd
 				noxflags.UnsetGamePlay(noxflags.GameplayFlag4)
 			}}
 			GetServer = func() Server { return bridge }
 			world.Teams.OnCreateOrRemove(func() {
-				if activeSettings.Field52 != 0x96dd {
+				if activeSettings.GameFlags != 0x96dd {
 					t.Error("settings word should be updated before team creation")
 				}
 				events = append(events, "create")
@@ -159,7 +159,7 @@ func TestPrivateTeamSetup418840CABI(t *testing.T) {
 				}
 				events = append(events, fmt.Sprintf("descriptor:%d", team.ID()))
 				if tc.name == "live-limit" {
-					settings.Field52 = 2
+					settings.PrivateTeamLimit = 2
 				}
 			}
 			rt.Send = func(unsafe.Pointer, int) {}
@@ -171,8 +171,8 @@ func TestPrivateTeamSetup418840CABI(t *testing.T) {
 			if got := fmt.Sprint(events); got != tc.events {
 				t.Errorf("callback order = %s, want %s", got, tc.events)
 			}
-			if activeSettings.Field52 != 0x96dd || noxflags.GetGamePlay() != 5 {
-				t.Errorf("final settings = %#x, gameplay = %#x", activeSettings.Field52, noxflags.GetGamePlay())
+			if activeSettings.GameFlags != 0x96dd || noxflags.GetGamePlay() != 5 {
+				t.Errorf("final settings = %#x, gameplay = %#x", activeSettings.GameFlags, noxflags.GetGamePlay())
 			}
 			for i, slot := range tc.recordTeams {
 				var want unsafe.Pointer

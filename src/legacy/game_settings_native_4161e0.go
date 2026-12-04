@@ -137,7 +137,7 @@ func gameSettingsStrncmp4161E0(a, b unsafe.Pointer, n int) bool {
 	return true
 }
 
-func sub4161E0Native() int32 {
+func refreshGameSettings_4161E0() int32 {
 	var spell [5]uint32
 	var item [4]byte
 	gameSettingsServiceFill4161E0(gameSettingsSpellMask4161E0, unsafe.Slice((*byte)(unsafe.Pointer(&spell[0])), 20))
@@ -226,35 +226,35 @@ func sub4161E0Native() int32 {
 	gameSettingsMark4161E0()
 	return 1
 }
-func sub4164F0Native()       { *(*uint32)(gameSettingsDirtyCell4161E0()) = 0 }
-func sub416580Native() int32 { return int32(gameSettingsDWORD4161E0(371688)) }
+func clearGameSettingsDirty_4164F0()        { *(*uint32)(gameSettingsDirtyCell4161E0()) = 0 }
+func activeGameSettingsIndex_416580() int32 { return int32(gameSettingsDWORD4161E0(371688)) }
 
 // Unsigned index math wraps in uint32. Signed overflow has no C-defined
 // equivalence claim; deterministic int32 offsets never narrow native pointers.
-func sub4165B0Native() unsafe.Pointer {
+func activeGameSettingsRecord_4165B0() unsafe.Pointer {
 	return gameSettingsAddress4161E0(uintptr(uint32(371380) + 58*gameSettingsDWORD4161E0(371688)))
 }
 func gameSettingsSignedRecord4161E0(index int32) unsafe.Pointer {
 	off := int32(uint32(371380) + 58*uint32(index))
 	return gameSettingsAddress4161E0(uintptr(int64(off)))
 }
-func sub4165D0Native(index int32) unsafe.Pointer {
+func selectGameSettingsRecord_4165D0(index int32) unsafe.Pointer {
 	gameSettingsPutDWORD4161E0(371688, uint32(index))
 	return gameSettingsSignedRecord4161E0(index)
 }
-func sub4165F0Native(from, to int32) int32 {
+func copyGameSettingsRecord_4165F0(from, to int32) int32 {
 	gameSettingsCopy4161E0(gameSettingsSignedRecord4161E0(to), gameSettingsSignedRecord4161E0(from), 58)
 	return to
 }
-func sub416630Native() unsafe.Pointer { return gameSettingsAddress4161E0(371616) }
-func sub416640Native() unsafe.Pointer { return gameSettingsAddress4161E0(371516) }
-func sub416650Native() int32          { return int32(gameSettingsDWORD4161E0(371700)) }
+func serverAccessFlagsAddress_416630() unsafe.Pointer { return gameSettingsAddress4161E0(371616) }
+func serverSettingsAddress_416640() unsafe.Pointer    { return gameSettingsAddress4161E0(371516) }
+func sub416650Native() int32                          { return int32(gameSettingsDWORD4161E0(371700)) }
 
 // Current C's if(0) remains a no-op policy, not original broadcast credit.
 func sub416690Native()       {}
 func sub4169C0Native() int32 { return int32(gameSettingsDWORD4161E0(371704)) }
-func sub4169F0Native() unsafe.Pointer {
-	p := sub416640Native()
+func clearServerClosed_4169F0() unsafe.Pointer {
+	p := serverSettingsAddress_416640()
 	q := (*byte)(unsafe.Add(p, 100))
 	*q &= 0xEF
 	return p

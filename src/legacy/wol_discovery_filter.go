@@ -15,12 +15,12 @@ func wolServerMatchesRules(record *Nox_gui_server_ent_t) bool {
 	var rules server.Settings2
 	copy(rules.MapAndServerName[:], record.MapNameBuf[:])
 	readMapRuleDefaults(&rules, nil, nil, ruleSourceMap|ruleSourceInternet, uint16(record.Flags()))
-	for i, value := range rules.Field24.Vals {
+	for i, value := range rules.AllowedSpellMask.Words {
 		if value != binary.LittleEndian.Uint32(record.AllowedSpellMask[i*4:]) {
 			return false
 		}
 	}
-	return rules.Field44 == record.AllowedWeaponMask && rules.Field48 == binary.LittleEndian.Uint32(record.AllowedArmorMask[:])
+	return rules.AllowedWeaponMask == record.AllowedWeaponMask && rules.AllowedArmorMask == binary.LittleEndian.Uint32(record.AllowedArmorMask[:])
 }
 
 func Nox_xxx_checkSomeFlagsOnJoin_4899C0(record *Nox_gui_server_ent_t) int {

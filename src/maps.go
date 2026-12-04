@@ -578,11 +578,11 @@ func nox_xxx_mapSetDataDefault_416500() {
 	*memmap.PtrUint8(0x5D4594, 371684) = 0
 	setCurrentSettings2Ind(0)
 
-	*(*uint16)(unsafe.Pointer(&sinfo.RestrictedPingMind105)) = math.MaxUint16
-	*(*uint16)(unsafe.Pointer(&sinfo.RestrictedPingMax107)) = math.MaxUint16
+	*(*uint16)(unsafe.Pointer(&sinfo.RestrictedPingMin)) = math.MaxUint16
+	*(*uint16)(unsafe.Pointer(&sinfo.RestrictedPingMax)) = math.MaxUint16
 	sinfo.Field101 = math.MaxUint8
-	sinfo.Field52 = 32
-	sinfo.Field53 = 32
+	sinfo.PrivateTeamLimit = 32
+	sinfo.PrivateObserverLimit = 32
 	*(*uint32)(unsafe.Pointer(&sinfo.BroadcastGestures62)) = 1
 	*(*uint32)(unsafe.Pointer(&sinfo.PlayerSkeletons58)) = 0
 	*(*uint32)(unsafe.Pointer(&sinfo.LatencyCompensationA66)) = 0

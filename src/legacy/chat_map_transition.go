@@ -27,7 +27,7 @@ func Nox_client_xxx_switchChatMap_43B510() {
 	}
 	noxflags.UnsetGame(55280)
 	noxflags.SetGame(noxflags.GameModeChat)
-	if data := sub4165D0Native(0); data != nil {
+	if data := selectGameSettingsRecord_4165D0(0); data != nil {
 		flags := (*uint16)(unsafe.Add(data, 52))
 		*flags = (*flags & 0x280F) | 0x80
 	}

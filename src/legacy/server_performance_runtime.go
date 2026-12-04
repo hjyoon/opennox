@@ -26,7 +26,7 @@ func performanceRecord(ptr unsafe.Pointer) []byte {
 func Sub_4BDFD0() { openServerPerformance() }
 
 func openServerPerformance() int32 {
-	settings := sub416640Native()
+	settings := serverSettingsAddress_416640()
 	language := int(GetServer().S().Strings().Lang())
 	render := GetClient().R2()
 	if render.FontHeight(render.GetFonts().AsFont(nil)) > 10 {
@@ -114,7 +114,7 @@ func serverPerformanceEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEven
 }
 
 func handleServerPerformanceEvent(event int32, first, second uintptr) int32 {
-	settings := performanceRecord(sub416640Native())
+	settings := performanceRecord(serverSettingsAddress_416640())
 	if event > 0x4007 {
 		switch event {
 		case 16393:
@@ -163,7 +163,7 @@ func handleServerPerformanceEvent(event int32, first, second uintptr) int32 {
 }
 
 func updateServerAudioFalloff(value int32) int32 {
-	field := unsafe.Slice((*byte)(unsafe.Add(sub416640Native(), 74)), 4)
+	field := unsafe.Slice((*byte)(unsafe.Add(serverSettingsAddress_416640(), 74)), 4)
 	binary.LittleEndian.PutUint32(field, uint32(value))
 	dst := serverOptionsTextBuffer(1316716)
 	format := loadLocalizedString("AudCullDesc", serverGeneralStrings)

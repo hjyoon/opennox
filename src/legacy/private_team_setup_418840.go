@@ -18,15 +18,15 @@ func privateTeamSetupSkipLocal418840(player *server.Player) bool {
 
 //export nox_xxx_unused_418840
 func nox_xxx_unused_418840() C.int {
-	settings := (*server.Settings)(sub416640Native())
-	activeSettings := (*server.Settings2)(sub4165B0Native())
+	settings := (*server.Settings)(serverSettingsAddress_416640())
+	activeSettings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 	outer := GetServer()
 	outer.TeamsRemoveActive(true)
-	activeSettings.Field52 = (activeSettings.Field52 & 0x3fff) | 0x8000
+	activeSettings.GameFlags = (activeSettings.GameFlags & 0x3fff) | 0x8000
 
 	world := outer.S()
 	created := 0
-	for record := privatePlayerRecords4259C0.first(); record != nil && created < int(settings.Field52); record = privatePlayerRecordNext425A60(record) {
+	for record := privatePlayerRecords4259C0.first(); record != nil && created < int(settings.PrivateTeamLimit); record = privatePlayerRecordNext425A60(record) {
 		team := world.Teams.Create(0)
 		record.team = team.C()
 		if team == nil {

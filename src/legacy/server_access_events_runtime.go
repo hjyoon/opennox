@@ -58,7 +58,7 @@ func handleServerAccessEvent(event int, a, b uintptr) {
 			case 10200:
 				enableServerOptionRange(s.root, 10191, 10192, serverAccessHasRemoteSelection())
 			case 10123:
-				flags := (*byte)(unsafe.Add(sub416640Native(), 100))
+				flags := (*byte)(unsafe.Add(serverSettingsAddress_416640(), 100))
 				*flags ^= byte(uint32(1) << (uint32(b) & 31))
 			}
 		}
@@ -93,7 +93,7 @@ func pressServerAccessControl(id uint) {
 	s := serverAccessWindows
 	switch id {
 	case 10102:
-		controls := (*byte)(sub416630Native())
+		controls := (*byte)(serverAccessFlagsAddress_416630())
 		*controls ^= 0x10
 		ban := serverOptionChild(s.root, 10206)
 		if *controls&0x10 != 0 {
@@ -105,7 +105,7 @@ func pressServerAccessControl(id uint) {
 			showServerAccessList(s, false, false)
 		}
 	case 10103:
-		controls := (*byte)(sub416630Native())
+		controls := (*byte)(serverAccessFlagsAddress_416630())
 		s.wnd_10104.SetEnabled(s.wnd_10103.DrawData().Field0&4 == 0)
 		*controls ^= 0x20
 	case 10112:
@@ -127,14 +127,14 @@ func pressServerAccessControl(id uint) {
 			sub416820Native(selected)
 		}
 	case 10124:
-		control := (*byte)(unsafe.Add(sub416630Native(), 2))
+		control := (*byte)(unsafe.Add(serverAccessFlagsAddress_416630(), 2))
 		*control ^= 0x80
 	case 10125, 10127:
 		check, edit, mask := s.wnd_10125, s.wnd_10126, byte(0x0f)
 		if id == 10127 {
 			check, edit, mask = s.wnd_10127, s.wnd_10128, 0xf0
 		}
-		value := (*byte)(unsafe.Add(sub416630Native(), 1))
+		value := (*byte)(unsafe.Add(serverAccessFlagsAddress_416630(), 1))
 		if check.DrawData().Field0&4 != 0 {
 			edit.SetEnabled(false)
 			*value |= mask
@@ -149,7 +149,7 @@ func pressServerAccessControl(id uint) {
 		if id == 10131 {
 			check, edit, offset = s.wnd_10131, s.wnd_10132, 7
 		}
-		value := unsafe.Slice((*byte)(unsafe.Add(sub416630Native(), offset)), 2)
+		value := unsafe.Slice((*byte)(unsafe.Add(serverAccessFlagsAddress_416630(), offset)), 2)
 		if check.DrawData().Field0&4 != 0 {
 			edit.SetEnabled(false)
 			binary.LittleEndian.PutUint16(value, 0xffff)

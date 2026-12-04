@@ -98,21 +98,21 @@ func TestConsoleDedicatedModeRuntimeGate(t *testing.T) {
 	consoleCommandTestFlags(t)
 	c, _ := consoleCommandTestConsole(t)
 	settings := getSettings2ByInd(1)
-	old := settings.Field52
-	t.Cleanup(func() { settings.Field52 = old })
-	settings.Field52 = 0x1234
+	old := settings.GameFlags
+	t.Cleanup(func() { settings.GameFlags = old })
+	settings.GameFlags = 0x1234
 	consoleCommandTestExec(c, "SET MODE Arena")
-	if settings.Field52 != 0x1234 {
+	if settings.GameFlags != 0x1234 {
 		t.Fatal("dedicated-only command ran in a graphical host")
 	}
 	noxflags.SetEngine(noxflags.EngineNoRendering)
 	c.Exec(console.AsClient(context.Background()), normalizeConsoleInput(c, "SET MODE Arena"))
-	if settings.Field52 != 0x1234 {
+	if settings.GameFlags != 0x1234 {
 		t.Fatal("dedicated-only command ran for a client")
 	}
 	consoleCommandTestExec(c, "SET MODE Arena")
-	if settings.Field52 != 0x1234&0xE80F|0x100 {
-		t.Fatalf("dedicated mode was silently ignored: %#x", settings.Field52)
+	if settings.GameFlags != 0x1234&0xE80F|0x100 {
+		t.Fatalf("dedicated mode was silently ignored: %#x", settings.GameFlags)
 	}
 	team := consoleCommandAt(c, "set team")
 	if team == nil || team.LegacyFunc == nil || team.Flags.Has(console.FlagDedicated) || !team.Flags.Has(console.Server|console.Cheat) {
@@ -169,12 +169,12 @@ func TestConsoleSetMonstersAndOriginalModeFlags(t *testing.T) {
 		t.Fatal("invalid monsters arguments accepted")
 	}
 	settings := getSettings2ByInd(1)
-	oldMode := settings.Field52
-	t.Cleanup(func() { settings.Field52 = oldMode })
+	oldMode := settings.GameFlags
+	t.Cleanup(func() { settings.GameFlags = oldMode })
 	for name, mode := range map[string]uint16{"Arena": 0x100, "Elimination": 0x400, "CTF": 0x20, "KOTR": 0x10, "Flagball": 0x40, "Chat": 0x4000, "Coop": 0x8000} {
-		settings.Field52 = 0xFFFF
-		if !consoleSetMode(context.Background(), c, []string{strings.ToUpper(name)}) || settings.Field52 != 0xE80F|mode {
-			t.Fatalf("mode %s: %#x", name, settings.Field52)
+		settings.GameFlags = 0xFFFF
+		if !consoleSetMode(context.Background(), c, []string{strings.ToUpper(name)}) || settings.GameFlags != 0xE80F|mode {
+			t.Fatalf("mode %s: %#x", name, settings.GameFlags)
 		}
 	}
 }

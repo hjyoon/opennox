@@ -105,16 +105,16 @@ func openServerOptionsWindow() int {
 	configureServerListScrollbar(children.mapPanel, children.mapList, 10182, 10180, 10181, slider, lit)
 
 	root.ChildByID(10160).DrawData().Field0 |= 4
-	settings := (*server.Settings2)(sub4165D0Native(0))
+	settings := (*server.Settings2)(selectGameSettingsRecord_4165D0(0))
 	if noxflags.HasGame(noxflags.GameHost) {
-		sub4161E0Native()
+		refreshGameSettings_4161E0()
 	}
 	loadServerOptionModeStrings()
 	refreshServerOptionControls(settings)
 	sizeServerOptionModeList()
 	if noxflags.HasGame(noxflags.GameHost) {
-		sub4165F0Native(0, 1)
-		sub4165D0Native(1)
+		copyGameSettingsRecord_4165F0(0, 1)
+		selectGameSettingsRecord_4165D0(1)
 	} else {
 		team := root.ChildByID(10159)
 		title := loadLocalizedString("servopts.wnd:teams", serverOptionsStringsFile)

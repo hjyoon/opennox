@@ -244,70 +244,70 @@ func sub_416910(a1 unsafe.Pointer) unsafe.Pointer {
 	return legacy.Nox_server_accessBannedNext_416910(a1)
 }
 
-func noxnetCheckPassword(p *noxnet.MsgServerPass) netmsg.Message {
-	sst := getServerSettings()
-	expPass := alloc.GoString16(&sst.ServerPass78[0])
+func noxnetCheckPassword(request *noxnet.MsgServerPass) netmsg.Message {
+	settings := getServerSettings()
+	expectedPassword := alloc.GoString16(&settings.ServerPass78[0])
 
-	if p.Pass != expPass {
+	if request.Pass != expectedPassword {
 		return &noxnet.MsgServerError{Err: noxnet.ErrWrongPassword}
 	}
-	if *(*int16)(unsafe.Pointer(&sst.RestrictedPingMind105)) == -1 && *(*int16)(unsafe.Pointer(&sst.RestrictedPingMax107)) == -1 {
+	if *(*int16)(unsafe.Pointer(&settings.RestrictedPingMin)) == -1 && *(*int16)(unsafe.Pointer(&settings.RestrictedPingMax)) == -1 {
 		return &noxnet.MsgJoinOK{}
 	}
 	return nil
 }
 
-func noxnetJoinCheck(p *noxnet.MsgServerTryJoin, a4a bool, add func(pid ntype.Player) bool) netmsg.Message {
+func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func(pid ntype.Player) bool) netmsg.Message {
 	s := noxServer
-	v43 := false
-	sst := getServerSettings()
+	canReplaceObserver := false
+	settings := getServerSettings()
 	getSettings2ByInd(0)
 
 	// TODO: This code is disabled because it causes issues with players reconnecting to the server.
 	//       For some reason the player record gets stuck in the server's player list, so this check fails.
 	if false {
 		for it := s.Players.First(); it != nil; it = s.Players.Next(it) {
-			if byte(it.Field2135) == p.Unk95 {
-				if it.Serial() == p.Serial {
+			if byte(it.Field2135) == request.Unk95 {
+				if it.Serial() == request.Serial {
 					return &noxnet.MsgServerError{Err: noxnet.ErrDupSerial}
 				}
 			}
 		}
 	}
 
-	if vers := NoxVersion(p.Version); vers != NOX_CLIENT_VERS_CODE {
+	if vers := NoxVersion(request.Version); vers != NOX_CLIENT_VERS_CODE {
 		return &noxnet.MsgServerError{Err: noxnet.ErrWrongVer}
 	}
 	if legacy.Sub_40A740() != 0 {
-		v46 := legacy.Nox_xxx_countObserverPlayers_425BF0()
-		tid := p.Team
-		if tid == 0 {
-			if byte(v46) >= sst.Field53 {
+		observerCount := legacy.Nox_xxx_countObserverPlayers_425BF0()
+		privateTeamID := request.Team
+		if privateTeamID == 0 {
+			if byte(observerCount) >= settings.PrivateObserverLimit {
 				return &noxnet.MsgServerError{Err: noxnet.ErrFull}
 			}
-		} else if s.Teams.ByXxx(int(tid)) != nil {
-			if v46 > 0 {
-				v43 = true
+		} else if s.Teams.ByXxx(int(privateTeamID)) != nil {
+			if observerCount > 0 {
+				canReplaceObserver = true
 			}
 		} else {
-			if byte(legacy.Sub_417DE0()) >= sst.Field52 {
-				if byte(v46) >= sst.Field53 {
+			if byte(legacy.Sub_417DE0()) >= settings.PrivateTeamLimit {
+				if byte(observerCount) >= settings.PrivateObserverLimit {
 					return &noxnet.MsgServerError{Err: noxnet.ErrFull}
 				}
-			} else if v46 > 0 {
-				v43 = true
+			} else if observerCount > 0 {
+				canReplaceObserver = true
 			}
 		}
 	}
-	if a4a {
-		if !v43 || *(*uint32)(unsafe.Pointer(&sst.Field54)) == 0 {
+	if atCapacity {
+		if !canReplaceObserver || *(*uint32)(unsafe.Pointer(&settings.AllowObserverReplacement)) == 0 {
 			return &noxnet.MsgServerError{Err: noxnet.ErrFull}
 		}
 		var found *Player
 		s.Players.EachReplaceable(func(it *server.Player) bool {
-			pit := it
+			candidate := it
 			if add(it) {
-				found = pit
+				found = candidate
 				return false
 			}
 			return true // continue
@@ -317,10 +317,10 @@ func noxnetJoinCheck(p *noxnet.MsgServerTryJoin, a4a bool, add func(pid ntype.Pl
 			return &noxnet.MsgJoinFailed{}
 		}
 	}
-	if sst.Flags100&0x10 != 0 {
+	if settings.AccessFlags&0x10 != 0 {
 		var found bool
 		for it := sub_4168E0(); it != nil; it = sub_4168F0(it) {
-			if strings.EqualFold(legacy.Nox_server_accessAllowedName_4168E0(it), p.PlayerName) {
+			if strings.EqualFold(legacy.Nox_server_accessAllowedName_4168E0(it), request.PlayerName) {
 				found = true
 				break
 			}
@@ -332,23 +332,23 @@ func noxnetJoinCheck(p *noxnet.MsgServerTryJoin, a4a bool, add func(pid ntype.Pl
 		for it := sub_416900(); it != nil; it = sub_416910(it) {
 			serial := legacy.Nox_server_accessBannedSerial_416900(it)
 			if serial == "0" {
-				if strings.EqualFold(legacy.Nox_server_accessBannedName_416900(it), p.PlayerName) {
+				if strings.EqualFold(legacy.Nox_server_accessBannedName_416900(it), request.PlayerName) {
 					return &noxnet.MsgServerError{Err: noxnet.ErrBanned}
 				}
 			} else {
-				if strings.EqualFold(serial, p.Serial) {
+				if strings.EqualFold(serial, request.Serial) {
 					return &noxnet.MsgServerError{Err: noxnet.ErrBanned}
 				}
 			}
 		}
 	}
-	if sst.Flags100 != 0 && sst.Flags100.Has(server.ServerFlags(1<<p.PlayerClass)) {
+	if settings.AccessFlags != 0 && settings.AccessFlags.Has(server.ServerFlags(1<<request.PlayerClass)) {
 		return &noxnet.MsgServerError{Err: noxnet.ErrIllegalClass}
 	}
-	if sst.Flags100.Has(server.ServerPrivate) {
+	if settings.AccessFlags.Has(server.ServerPrivate) {
 		return &noxnet.MsgPasswordRequired{}
 	}
-	if *(*int16)(unsafe.Pointer(&sst.RestrictedPingMind105)) == -1 && *(*int16)(unsafe.Pointer(&sst.RestrictedPingMax107)) == -1 {
+	if *(*int16)(unsafe.Pointer(&settings.RestrictedPingMin)) == -1 && *(*int16)(unsafe.Pointer(&settings.RestrictedPingMax)) == -1 {
 		return &noxnet.MsgJoinOK{}
 	}
 	return nil
@@ -368,8 +368,8 @@ func sub_43CC80() {
 
 func (s *Server) checkPingLimits() bool {
 	sst := getServerSettings()
-	min := int(*(*int16)(unsafe.Pointer(&sst.RestrictedPingMind105)))
-	max := int(*(*int16)(unsafe.Pointer(&sst.RestrictedPingMax107)))
+	min := int(*(*int16)(unsafe.Pointer(&sst.RestrictedPingMin)))
+	max := int(*(*int16)(unsafe.Pointer(&sst.RestrictedPingMax)))
 	var tmin, tmax time.Duration = -1, -1
 	if min >= 0 {
 		tmin = time.Millisecond * time.Duration(min)
@@ -451,10 +451,10 @@ func (s *Server) sendSettings(u *server.Object) {
 	}
 
 	settings := getSettings2ByInd(0)
-	timeLimit := legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(settings.Field52))
+	timeLimit := legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(settings.GameFlags))
 	packet := server.GameSettingsPacket(s.Frame(), uint32(NOX_CLIENT_VERS_CODE), uint32(noxflags.GetGame()),
 		legacy.Nox_xxx_getServerSubFlags_409E60(), byte(s.getServerMaxPlayers()),
-		byte(legacy.GameModeScoreLimit_40A020(settings.Field52)), byte(timeLimit))
+		byte(legacy.GameModeScoreLimit_40A020(settings.GameFlags)), byte(timeLimit))
 	s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, packet[:])
 
 	details := server.GameSettingsDetailsPacket(s.getServerName(), settings)

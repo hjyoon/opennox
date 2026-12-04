@@ -1776,7 +1776,7 @@ func playerGameReadRuntime41C080(cf *cryptfile.CryptFile, unit *server.Object) e
 		},
 		readQuestJournal: questJournalReadNative500B70,
 		transferWalls: func(_ *cryptfile.CryptFile, unit *server.Object) bool {
-			return Sub_5000B0(unit) != 0
+			return TransferMagicWallSave_5000B0(unit) != 0
 		},
 		setStage: func(stage byte) {
 			*memmap.PtrUint8(0x5D4594, 831252) = stage
@@ -1818,7 +1818,7 @@ func playerGameWriteNative41C080(cf *cryptfile.CryptFile, unit *server.Object, i
 	if err := questJournalWriteNative500A60(cf); err != nil {
 		return fmt.Errorf("quest journal transfer: %w", err)
 	}
-	if Sub_5000B0(unit) == 0 {
+	if TransferMagicWallSave_5000B0(unit) == 0 {
 		return fmt.Errorf("wall transfer failed")
 	}
 	stage := memmap.Uint8(0x5D4594, 831252)

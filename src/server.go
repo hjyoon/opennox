@@ -410,7 +410,7 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_E() {
 	s.abilities.sub_4FC680()
 	if playerInd := s.Players.ByInd(server.HostPlayerIndex); playerInd != nil {
 		if unit := playerInd.PlayerUnit; unit != nil {
-			s.spells.walls.associateSavedWalls(unit)
+			s.spells.walls.associateSavedWalls_5003B0(unit)
 		}
 	}
 	if legacy.Nox_xxx_get_57AF20() != 0 && legacy.Sub_57B140() {
@@ -600,7 +600,7 @@ func (s *Server) nox_xxx_netUpdate_518EE0(u *server.Object) {
 		}
 	}
 	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameFlag4) {
-		s.spells.walls.changeOrAddRemoteWalls(pl)
+		s.spells.walls.replicateMagicWallsToPlayer_4FF7B0(pl)
 		legacy.Sub_511100(pl.Index())
 	}
 	s.netUpdateRemotePlayerNative501CA0(u)

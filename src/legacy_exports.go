@@ -340,17 +340,17 @@ func init() {
 	legacy.Nox_xxx_playerSendMOTD_4DD140 = nox_xxx_playerSendMOTD_4DD140
 	legacy.SelectMapgenWallDefinition_526CA0 = selectMapgenWallDefinition_526CA0
 	legacy.Nox_xxx_playerSetState_4FA020 = nox_xxx_playerSetState_4FA020
-	legacy.Nox_xxx_mapSetWallInGlobalDir0pr1_5004D0 = func() {
-		noxServer.spells.walls.switchToPrevDir()
+	legacy.ApplySavedWallDirections_5004D0 = func() {
+		noxServer.spells.walls.applySavedWallDirections_5004D0()
 	}
-	legacy.Nox_xxx_map_5004F0 = func() {
-		noxServer.spells.walls.switchToNewDir()
+	legacy.ApplyMagicWallDirections_5004F0 = func() {
+		noxServer.spells.walls.applyMagicWallDirections_5004F0()
 	}
-	legacy.Sub_4FF990 = func(a1 uint32) {
-		noxServer.spells.walls.disablePlayerBits(a1)
+	legacy.ClearMagicWallRecipientBits_4FF990 = func(a1 uint32) {
+		noxServer.spells.walls.clearMagicWallRecipientBits_4FF990(a1)
 	}
-	legacy.Sub_5000B0 = func(a1 *server.Object) int {
-		return noxServer.spells.walls.LoadOrSave(cryptfile.Global(), a1)
+	legacy.TransferMagicWallSave_5000B0 = func(a1 *server.Object) int {
+		return noxServer.spells.walls.transferMagicWallSave_5000B0(cryptfile.Global(), a1)
 	}
 	legacy.Nox_xxx_monsterCreateFn_54C480 = nox_xxx_monsterCreateFn_54C480
 	legacy.Sub_4A1A40 = sub_4A1A40

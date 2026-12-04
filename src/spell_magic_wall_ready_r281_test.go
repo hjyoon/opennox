@@ -95,10 +95,10 @@ func TestMagicWallPlayerReadyNativeLayoutR281(t *testing.T) {
 			before := magicWallPlayerBytesR281(pl)
 			wl := &server.Wall{TileIndex: 0x91, Direction: 0xa2, Variation: 0xb3, GridX: 0xc4, GridY: 0xd5}
 			oldWall := *wl
-			mw := &server.MagicWall{Wall8: wl, PlayerBits16: 0x80000000}
+			mw := &server.MagicWall{Wall: wl, ReplicatedPlayers: 0x80000000}
 			sp, packets := magicWallSenderR281(1, nil)
 			sp.list = mw
-			sp.changeOrAddRemoteWalls(pl)
+			sp.replicateMagicWallsToPlayer_4FF7B0(pl)
 			wantBits := uint32(0x80000000)
 			if tc.sends {
 				want := []magicWallPacketR281{{recipient: 3, payload: []byte{61, 0x91, 0xa2, 0xb3, 0xc4, 0xd5}, remove: 1, sequence: 0}}
@@ -109,8 +109,8 @@ func TestMagicWallPlayerReadyNativeLayoutR281(t *testing.T) {
 			} else if len(*packets) != 0 {
 				t.Errorf("unready helper sent %+v", *packets)
 			}
-			if mw.PlayerBits16 != wantBits {
-				t.Errorf("delivery bits = %#x, want %#x", mw.PlayerBits16, wantBits)
+			if mw.ReplicatedPlayers != wantBits {
+				t.Errorf("delivery bits = %#x, want %#x", mw.ReplicatedPlayers, wantBits)
 			}
 			if *wl != oldWall || !bytes.Equal(magicWallPlayerBytesR281(pl), before) {
 				t.Fatal("wall payload source or full native Player record changed")
@@ -123,11 +123,11 @@ func TestMagicWallRemotePayloadHostAndDedupR281(t *testing.T) {
 	t.Run("host-is-excluded-before-wall-read", func(t *testing.T) {
 		pl := magicWallReadyPlayerR281(t, 31, 0x10, 0x10)
 		before := magicWallPlayerBytesR281(pl)
-		mw := &server.MagicWall{PlayerBits16: 0x12345678}
+		mw := &server.MagicWall{ReplicatedPlayers: 0x12345678}
 		sp, packets := magicWallSenderR281(1, nil)
-		sp.list = mw // Wall8 is deliberately nil: host exclusion precedes use.
-		sp.changeOrAddRemoteWalls(pl)
-		if len(*packets) != 0 || mw.PlayerBits16 != 0x12345678 || !bytes.Equal(magicWallPlayerBytesR281(pl), before) {
+		sp.list = mw // Wall is deliberately nil: host exclusion precedes use.
+		sp.replicateMagicWallsToPlayer_4FF7B0(pl)
+		if len(*packets) != 0 || mw.ReplicatedPlayers != 0x12345678 || !bytes.Equal(magicWallPlayerBytesR281(pl), before) {
 			t.Fatal("host exclusion changed sends, wall mask, or native Player")
 		}
 	})
@@ -135,7 +135,7 @@ func TestMagicWallRemotePayloadHostAndDedupR281(t *testing.T) {
 		pl := magicWallReadyPlayerR281(t, 3, 0x10, 0x10)
 		before := magicWallPlayerBytesR281(pl)
 		sp, packets := magicWallSenderR281(1, nil)
-		sp.changeOrAddRemoteWalls(pl)
+		sp.replicateMagicWallsToPlayer_4FF7B0(pl)
 		if len(*packets) != 0 || !bytes.Equal(magicWallPlayerBytesR281(pl), before) {
 			t.Fatal("empty list changed sends or native Player")
 		}
@@ -143,22 +143,22 @@ func TestMagicWallRemotePayloadHostAndDedupR281(t *testing.T) {
 	t.Run("ordered-payload-dedup-and-failed-send-publication", func(t *testing.T) {
 		pl := magicWallReadyPlayerR281(t, 3, 0x10, 0x10)
 		before := magicWallPlayerBytesR281(pl)
-		first := &server.MagicWall{Wall8: &server.Wall{TileIndex: 0x11, Direction: 0x22, Variation: 0x33, GridX: 0x44, GridY: 0x55}, PlayerBits16: 1}
-		seen := &server.MagicWall{PlayerBits16: 8} // Nil Wall8 must remain unread.
-		last := &server.MagicWall{Wall8: &server.Wall{TileIndex: 0x66, Direction: 0x77, Variation: 0x88, GridX: 0x99, GridY: 0xaa}, PlayerBits16: 4}
-		first.Next24, seen.Next24 = seen, last
+		first := &server.MagicWall{Wall: &server.Wall{TileIndex: 0x11, Direction: 0x22, Variation: 0x33, GridX: 0x44, GridY: 0x55}, ReplicatedPlayers: 1}
+		seen := &server.MagicWall{ReplicatedPlayers: 8} // Nil Wall must remain unread.
+		last := &server.MagicWall{Wall: &server.Wall{TileIndex: 0x66, Direction: 0x77, Variation: 0x88, GridX: 0x99, GridY: 0xaa}, ReplicatedPlayers: 4}
+		first.Next, seen.Next = seen, last
 		sp, packets := magicWallSenderR281(0, nil)
 		sp.list = first
-		sp.changeOrAddRemoteWalls(pl)
+		sp.replicateMagicWallsToPlayer_4FF7B0(pl)
 		want := []magicWallPacketR281{
 			{recipient: 3, payload: []byte{61, 0x11, 0x22, 0x33, 0x44, 0x55}, remove: 1, sequence: 0},
 			{recipient: 3, payload: []byte{61, 0x66, 0x77, 0x88, 0x99, 0xaa}, remove: 1, sequence: 0},
 		}
-		if !reflect.DeepEqual(*packets, want) || first.PlayerBits16 != 9 || seen.PlayerBits16 != 8 || last.PlayerBits16 != 12 {
-			t.Fatalf("ordered send/mask contract differs: packets=%+v masks=%#x,%#x,%#x", *packets, first.PlayerBits16, seen.PlayerBits16, last.PlayerBits16)
+		if !reflect.DeepEqual(*packets, want) || first.ReplicatedPlayers != 9 || seen.ReplicatedPlayers != 8 || last.ReplicatedPlayers != 12 {
+			t.Fatalf("ordered send/mask contract differs: packets=%+v masks=%#x,%#x,%#x", *packets, first.ReplicatedPlayers, seen.ReplicatedPlayers, last.ReplicatedPlayers)
 		}
-		sp.changeOrAddRemoteWalls(pl)
-		if !reflect.DeepEqual(*packets, want) || first.PlayerBits16 != 9 || seen.PlayerBits16 != 8 || last.PlayerBits16 != 12 || !bytes.Equal(magicWallPlayerBytesR281(pl), before) {
+		sp.replicateMagicWallsToPlayer_4FF7B0(pl)
+		if !reflect.DeepEqual(*packets, want) || first.ReplicatedPlayers != 9 || seen.ReplicatedPlayers != 8 || last.ReplicatedPlayers != 12 || !bytes.Equal(magicWallPlayerBytesR281(pl), before) {
 			t.Fatal("repeat delivery was not deduped or native Player changed")
 		}
 	})
@@ -167,9 +167,9 @@ func TestMagicWallRemotePayloadHostAndDedupR281(t *testing.T) {
 func TestMagicWallReadyReadRemainsLiveR281(t *testing.T) {
 	pl := magicWallReadyPlayerR281(t, 3, 0x10, 0x10)
 	before := magicWallPlayerBytesR281(pl)
-	first := &server.MagicWall{Wall8: &server.Wall{TileIndex: 1, Direction: 2, Variation: 3, GridX: 4, GridY: 5}, PlayerBits16: 1}
-	last := &server.MagicWall{Wall8: &server.Wall{TileIndex: 6, Direction: 7, Variation: 8, GridX: 9, GridY: 10}, PlayerBits16: 2}
-	first.Next24 = last
+	first := &server.MagicWall{Wall: &server.Wall{TileIndex: 1, Direction: 2, Variation: 3, GridX: 4, GridY: 5}, ReplicatedPlayers: 1}
+	last := &server.MagicWall{Wall: &server.Wall{TileIndex: 6, Direction: 7, Variation: 8, GridX: 9, GridY: 10}, ReplicatedPlayers: 2}
+	first.Next = last
 	calls := 0
 	sp, packets := magicWallSenderR281(1, func() {
 		calls++
@@ -178,10 +178,10 @@ func TestMagicWallReadyReadRemainsLiveR281(t *testing.T) {
 		}
 	})
 	sp.list = first
-	sp.changeOrAddRemoteWalls(pl)
+	sp.replicateMagicWallsToPlayer_4FF7B0(pl)
 	want := []magicWallPacketR281{{recipient: 3, payload: []byte{61, 1, 2, 3, 4, 5}, remove: 1, sequence: 0}}
-	if calls != 1 || !reflect.DeepEqual(*packets, want) || first.PlayerBits16 != 9 || last.PlayerBits16 != 2 {
-		t.Errorf("live readiness reload differs: calls=%d packets=%+v masks=%#x,%#x", calls, *packets, first.PlayerBits16, last.PlayerBits16)
+	if calls != 1 || !reflect.DeepEqual(*packets, want) || first.ReplicatedPlayers != 9 || last.ReplicatedPlayers != 2 {
+		t.Errorf("live readiness reload differs: calls=%d packets=%+v masks=%#x,%#x", calls, *packets, first.ReplicatedPlayers, last.ReplicatedPlayers)
 	}
 	status := int(unsafe.Offsetof(server.Player{}.Field3680))
 	wantPlayer := append([]byte(nil), before...)

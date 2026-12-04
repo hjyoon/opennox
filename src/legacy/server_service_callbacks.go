@@ -131,10 +131,10 @@ var (
 	Nox_xxx_monsterCreateFn_54C480                        func(u *server.Object)
 	Nox_client_setVersion_409AE0                          func(v uint32)
 	SelectMapgenWallDefinition_526CA0                     func(a1 string) int
-	Nox_xxx_mapSetWallInGlobalDir0pr1_5004D0              func()
-	Nox_xxx_map_5004F0                                    func()
-	Sub_4FF990                                            func(a1 uint32)
-	Sub_5000B0                                            func(a1 *server.Object) int
+	ApplySavedWallDirections_5004D0                       func()
+	ApplyMagicWallDirections_5004F0                       func()
+	ClearMagicWallRecipientBits_4FF990                    func(a1 uint32)
+	TransferMagicWallSave_5000B0                          func(a1 *server.Object) int
 	Nox_xxx_XFer_ReadShopItem_52A840                      func(a1 unsafe.Pointer, a2 int)
 	Nox_xxx_XFer_WriteShopItem_52A5F0                     func(a1 unsafe.Pointer)
 )

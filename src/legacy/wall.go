@@ -250,22 +250,22 @@ func sub_526CA0(a1 *C.char) int32 {
 
 //export nox_xxx_mapSetWallInGlobalDir0pr1_5004D0
 func nox_xxx_mapSetWallInGlobalDir0pr1_5004D0() {
-	Nox_xxx_mapSetWallInGlobalDir0pr1_5004D0()
+	ApplySavedWallDirections_5004D0()
 }
 
 //export nox_xxx_map_5004F0
 func nox_xxx_map_5004F0() {
-	Nox_xxx_map_5004F0()
+	ApplyMagicWallDirections_5004F0()
 }
 
 //export sub_4FF990
 func sub_4FF990(a1 C.uint) {
-	Sub_4FF990(uint32(a1))
+	ClearMagicWallRecipientBits_4FF990(uint32(a1))
 }
 
 //export sub_5000B0
 func sub_5000B0(a1 *nox_object_t) int32 {
-	return int32(Sub_5000B0(asObjectS(a1)))
+	return int32(TransferMagicWallSave_5000B0(asObjectS(a1)))
 }
 
 //export nox_xxx_mapDamageToWalls_534FC0

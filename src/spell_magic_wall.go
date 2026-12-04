@@ -19,19 +19,19 @@ import (
 
 type spellWall struct {
 	s         *Server
-	alloc     alloc.ClassT[server.MagicWall]
-	list      *server.MagicWall
+	alloc     alloc.ClassT[server.MagicWall] // Original allocator slot 00753968.
+	list      *server.MagicWall              // Original list head 0075396C.
 	lvlLength []int
-	saved     []server.MagicWallSave
+	saved     []server.MagicWallSave // Original staging count and buffer at 00753970 and 00753978.
 }
 
-func (sp *spellWall) newDurSpellForSave(u *server.Object) {
-	pl := u.ControllingPlayer()
-	sa := server.SpellAcceptArg{
-		Obj: u,
+func (sp *spellWall) createSavedMagicWallSpell_5002D0(playerUnit *server.Object) {
+	pl := playerUnit.ControllingPlayer()
+	acceptArgs := server.SpellAcceptArg{
+		Obj: playerUnit,
 		Pos: pl.CursorPos(),
 	}
-	sp.s.spells.duration.New(spell.SPELL_WALL, u, u, u, &sa, 3, nil, nil, nil, 0)
+	sp.s.spells.duration.New(spell.SPELL_WALL, playerUnit, playerUnit, playerUnit, &acceptArgs, 3, nil, nil, nil, 0)
 }
 
 func (sp *spellWall) Init(srv *Server) {
@@ -59,106 +59,106 @@ func (sp *spellWall) Reset() {
 	sp.list = nil
 }
 
-func (sp *spellWall) newWall(spl *server.DurSpell, wl *server.Wall, a3 uint32, prevTile byte, prevDir byte, prevFld byte) *server.MagicWall {
-	p := sp.alloc.NewObject()
-	if p == nil {
+func (sp *spellWall) allocateMagicWall_4FFE80(spell *server.DurSpell, wallTile *server.Wall, overlaysExistingWall uint32, restoreTileIndex byte, restoreDirection byte, restoreVariation byte) *server.MagicWall {
+	record := sp.alloc.NewObject()
+	if record == nil {
 		return nil
 	}
-	p.Wall8 = wl
-	p.Field0 = a3
-	p.Dir4 = wl.Direction
-	p.PrevTile12 = prevTile
-	p.PrevDir13 = prevDir
-	p.PrevField14 = prevFld
-	p.Spell20 = spl
-	p.PlayerBits16 = 0
-	p.Next24 = sp.list
-	p.Prev28 = nil
+	record.Wall = wallTile
+	record.OverlaysExistingWall = overlaysExistingWall
+	record.OverlayDirection = wallTile.Direction
+	record.RestoreTileIndex = restoreTileIndex
+	record.RestoreDirection = restoreDirection
+	record.RestoreVariation = restoreVariation
+	record.Spell = spell
+	record.ReplicatedPlayers = 0
+	record.Next = sp.list
+	record.Previous = nil
 	if sp.list != nil {
-		sp.list.Prev28 = p
+		sp.list.Previous = record
 	}
-	sp.list = p
-	return p
+	sp.list = record
+	return record
 }
 
-func (sp *spellWall) destroyWall(mw *server.MagicWall) {
-	sp.netChangeOrRemoveWall(mw)
+func (sp *spellWall) removeMagicWall_4FF870(record *server.MagicWall) {
+	sp.sendMagicWallRestoreOrRemove_4FF900(record)
 	if noxflags.HasGame(noxflags.GameHost) {
-		if wl := mw.Wall8; mw.Field0 != 0 {
-			wl.TileIndex = mw.PrevTile12
-			mw.Wall8.Direction = mw.PrevDir13
-			mw.Wall8.Variation = mw.PrevField14
+		if wallTile := record.Wall; record.OverlaysExistingWall != 0 {
+			wallTile.TileIndex = record.RestoreTileIndex
+			record.Wall.Direction = record.RestoreDirection
+			record.Wall.Variation = record.RestoreVariation
 		} else {
-			sp.s.Walls.DeleteAtGrid(image.Pt(int(wl.GridX), int(wl.GridY)))
+			sp.s.Walls.DeleteAtGrid(image.Pt(int(wallTile.GridX), int(wallTile.GridY)))
 		}
 	}
-	if prev := mw.Prev28; prev != nil {
-		prev.Next24 = mw.Next24
+	if prev := record.Previous; prev != nil {
+		prev.Next = record.Next
 	} else {
-		sp.list = mw.Next24
+		sp.list = record.Next
 	}
-	if next := mw.Next24; next != nil {
-		next.Prev28 = mw.Prev28
+	if next := record.Next; next != nil {
+		next.Previous = record.Previous
 	}
-	sp.alloc.FreeObjectFirst(mw)
+	sp.alloc.FreeObjectFirst(record)
 }
 
-func (sp *spellWall) netChangeOrRemoveWall(mw *server.MagicWall) {
+func (sp *spellWall) sendMagicWallRestoreOrRemove_4FF900(record *server.MagicWall) {
 	for i := 0; i < common.MaxPlayers; i++ {
-		if mw.PlayerBits16&(1<<i) != 0 {
-			if mw.Field0 != 0 {
-				wl := mw.Wall8
+		if record.ReplicatedPlayers&(1<<i) != 0 {
+			if record.OverlaysExistingWall != 0 {
+				wallTile := record.Wall
 				var buf [6]byte
 				buf[0] = byte(netmsg.MSG_CHANGE_OR_ADD_WALL_MAGIC)
-				buf[1] = mw.PrevTile12
-				buf[2] = mw.PrevDir13
-				buf[3] = mw.PrevField14
-				buf[4] = wl.GridX
-				buf[5] = wl.GridY
+				buf[1] = record.RestoreTileIndex
+				buf[2] = record.RestoreDirection
+				buf[3] = record.RestoreVariation
+				buf[4] = wallTile.GridX
+				buf[5] = wallTile.GridY
 				sp.s.NetSendPacketXxx0(i, buf[:6], nil, 1)
 			} else {
-				wl := mw.Wall8
+				wallTile := record.Wall
 				var buf [3]byte
 				buf[0] = byte(netmsg.MSG_REMOVE_WALL_MAGIC)
-				buf[1] = wl.GridX
-				buf[2] = wl.GridY
+				buf[1] = wallTile.GridX
+				buf[2] = wallTile.GridY
 				sp.s.NetSendPacketXxx0(i, buf[:3], nil, 1)
 			}
 		}
 	}
 }
 
-func (sp *spellWall) switchToPrevDir() {
-	for it := sp.list; it != nil; it = it.Next24 {
-		if it.Field0 == 1 {
-			it.Wall8.Direction = it.PrevDir13
+func (sp *spellWall) applySavedWallDirections_5004D0() {
+	for it := sp.list; it != nil; it = it.Next {
+		if it.OverlaysExistingWall == 1 {
+			it.Wall.Direction = it.RestoreDirection
 		}
 	}
 }
 
-func (sp *spellWall) switchToNewDir() {
-	for it := sp.list; it != nil; it = it.Next24 {
-		if it.Field0 == 1 {
-			it.Wall8.Direction = it.Dir4
+func (sp *spellWall) applyMagicWallDirections_5004F0() {
+	for it := sp.list; it != nil; it = it.Next {
+		if it.OverlaysExistingWall == 1 {
+			it.Wall.Direction = it.OverlayDirection
 		}
 	}
 }
 
-func (sp *spellWall) disablePlayerBits(bits uint32) {
-	for it := sp.list; it != nil; it = it.Next24 {
-		it.PlayerBits16 &^= bits
+func (sp *spellWall) clearMagicWallRecipientBits_4FF990(bits uint32) {
+	for it := sp.list; it != nil; it = it.Next {
+		it.ReplicatedPlayers &^= bits
 	}
 }
 
-func (sp *spellWall) destroySysuse(a1 *server.Wall) {
+func (sp *spellWall) removeMagicWallAt_4FF840(wallTile *server.Wall) {
 	it := sp.list
 	if it == nil {
 		return
 	}
 	for {
-		next := it.Next24
-		if it.Wall8 == a1 {
-			sp.destroyWall(it)
+		next := it.Next
+		if it.Wall == wallTile {
+			sp.removeMagicWall_4FF870(it)
 		}
 		it = next
 		if next == nil {
@@ -167,86 +167,86 @@ func (sp *spellWall) destroySysuse(a1 *server.Wall) {
 	}
 }
 
-func (sp *spellWall) changeOrAddRemoteWalls(pl *server.Player) {
-	if pl.PlayerInd == server.HostPlayerIndex {
+func (sp *spellWall) replicateMagicWallsToPlayer_4FF7B0(player *server.Player) {
+	if player.PlayerInd == server.HostPlayerIndex {
 		return
 	}
-	bit := uint32(1) << pl.PlayerInd
-	for mw := sp.list; mw != nil; mw = mw.Next24 {
-		if pl.Field3680&0x10 != 0 {
-			if mw.PlayerBits16&bit == 0 {
-				wl := mw.Wall8
+	recipientBit := uint32(1) << player.PlayerInd
+	for record := sp.list; record != nil; record = record.Next {
+		if player.Field3680&0x10 != 0 {
+			if record.ReplicatedPlayers&recipientBit == 0 {
+				wallTile := record.Wall
 				var buf [6]byte
 				buf[0] = byte(netmsg.MSG_CHANGE_OR_ADD_WALL_MAGIC)
-				buf[1] = wl.TileIndex
-				buf[2] = wl.Direction
-				buf[3] = wl.Variation
-				buf[4] = wl.GridX
-				buf[5] = wl.GridY
-				sp.s.NetSendPacketXxx0(pl.Index(), buf[:6], nil, 1)
-				mw.PlayerBits16 |= bit
+				buf[1] = wallTile.TileIndex
+				buf[2] = wallTile.Direction
+				buf[3] = wallTile.Variation
+				buf[4] = wallTile.GridX
+				buf[5] = wallTile.GridY
+				sp.s.NetSendPacketXxx0(player.Index(), buf[:6], nil, 1)
+				record.ReplicatedPlayers |= recipientBit
 			}
 		}
 	}
 }
 
-func (sp *spellWall) LoadOrSave(cf *cryptfile.CryptFile, u *server.Object) int {
-	if cf.ReadOnly() {
-		vers, _ := cf.ReadU16()
-		if vers > 1 || int16(vers) <= 0 {
+func (sp *spellWall) transferMagicWallSave_5000B0(file *cryptfile.CryptFile, playerUnit *server.Object) int {
+	if file.ReadOnly() {
+		version, _ := file.ReadU16()
+		if version > 1 || int16(version) <= 0 {
 			return 0
 		}
-		cnt, _ := cf.ReadU8()
-		if cnt == 0 {
+		wallCount, _ := file.ReadU8()
+		if wallCount == 0 {
 			return 1
 		}
-		sp.newDurSpellForSave(u)
+		sp.createSavedMagicWallSpell_5002D0(playerUnit)
 		sp.saved = nil
-		for i := 0; i < int(cnt); i++ {
-			fld0, _ := cf.ReadU32()
-			x, _ := cf.ReadU8()
-			y, _ := cf.ReadU8()
-			fld12, _ := cf.ReadU8()
-			fld13, _ := cf.ReadU8()
-			fld14, _ := cf.ReadU8()
-			tile, _ := cf.ReadU8()
-			fld2, _ := cf.ReadU8()
-			dir, _ := cf.ReadU8()
-			hp, _ := cf.ReadU8()
+		for i := 0; i < int(wallCount); i++ {
+			overlaysExistingWall, _ := file.ReadU32()
+			x, _ := file.ReadU8()
+			y, _ := file.ReadU8()
+			restoreTileIndex, _ := file.ReadU8()
+			restoreDirection, _ := file.ReadU8()
+			restoreVariation, _ := file.ReadU8()
+			tileIndex, _ := file.ReadU8()
+			variation, _ := file.ReadU8()
+			direction, _ := file.ReadU8()
+			health, _ := file.ReadU8()
 			sp.saved = append(sp.saved, server.MagicWallSave{
-				X: x, Y: y,
-				Field0:  fld0,
-				Field12: fld12,
-				Field13: fld13,
-				Field14: fld14,
-				Tile1:   tile,
-				Field2:  fld2,
-				Dir:     dir,
-				Health:  hp,
+				GridX: x, GridY: y,
+				OverlaysExistingWall: overlaysExistingWall,
+				RestoreTileIndex:     restoreTileIndex,
+				RestoreDirection:     restoreDirection,
+				RestoreVariation:     restoreVariation,
+				TileIndex:            tileIndex,
+				Variation:            variation,
+				Direction:            direction,
+				Health:               health,
 			})
 		}
 		return 1
 	} else {
-		cf.WriteU16(1)
-		cnt := 0
-		for it := sp.list; it != nil; it = it.Next24 {
-			cnt++
+		file.WriteU16(1)
+		wallCount := 0
+		for it := sp.list; it != nil; it = it.Next {
+			wallCount++
 		}
-		if cnt > 0xff {
+		if wallCount > 0xff {
 			return 0
 		}
-		cf.WriteU8(byte(cnt))
-		for it := sp.list; it != nil; it = it.Next24 {
-			cf.WriteU32(it.Field0)
-			cf.WriteU8(it.Wall8.GridX)
-			cf.WriteU8(it.Wall8.GridY)
-			cf.WriteU8(it.PrevTile12)
-			cf.WriteU8(it.PrevDir13)
-			cf.WriteU8(it.PrevField14)
-			cf.WriteU8(it.Wall8.TileIndex)
-			cf.WriteU8(it.Wall8.Variation)
-			cf.WriteU8(it.Wall8.Direction)
-			cf.WriteU8(it.Wall8.Health)
+		file.WriteU8(byte(wallCount))
+		for it := sp.list; it != nil; it = it.Next {
+			file.WriteU32(it.OverlaysExistingWall)
+			file.WriteU8(it.Wall.GridX)
+			file.WriteU8(it.Wall.GridY)
+			file.WriteU8(it.RestoreTileIndex)
+			file.WriteU8(it.RestoreDirection)
+			file.WriteU8(it.RestoreVariation)
+			file.WriteU8(it.Wall.TileIndex)
+			file.WriteU8(it.Wall.Variation)
+			file.WriteU8(it.Wall.Direction)
+			file.WriteU8(it.Wall.Health)
 		}
 		return 1
 	}
@@ -254,48 +254,49 @@ func (sp *spellWall) LoadOrSave(cf *cryptfile.CryptFile, u *server.Object) int {
 
 var _ = [1]struct{}{}[16-unsafe.Sizeof(server.MagicWallSave{})]
 
-func (sp *spellWall) associateSavedWalls(obj *server.Object) int32 {
+func (sp *spellWall) associateSavedWalls_5003B0(caster *server.Object) int32 {
 	if len(sp.saved) == 0 {
 		return 1
 	}
-	var spl *server.DurSpell
+	var wallSpell *server.DurSpell
 	for it := sp.s.Spells.Dur.List; it != nil; it = it.Next {
-		if spell.ID(it.Spell) == spell.SPELL_WALL && it.Caster16 == obj && it.Flags88&0x1 == 0 {
-			spl = it
+		if spell.ID(it.Spell) == spell.SPELL_WALL && it.Caster16 == caster && it.Flags88&0x1 == 0 {
+			wallSpell = it
 			break
 		}
 	}
-	if spl == nil {
+	if wallSpell == nil {
 		return 0
 	}
-	spl.Create = legacy.Get_nox_xxx_spellWallCreate_4FFA90()
-	spl.Update = legacy.Get_nox_xxx_spellWallUpdate_500070()
-	spl.Destroy = legacy.Get_nox_xxx_spellWallDestroy_500080()
-	spl.Target48 = nil
+	wallSpell.Create = legacy.Get_nox_xxx_spellWallCreate_4FFA90()
+	wallSpell.Update = legacy.Get_nox_xxx_spellWallUpdate_500070()
+	wallSpell.Destroy = legacy.Get_nox_xxx_spellWallDestroy_500080()
+	wallSpell.Target48 = nil
 
-	for _, p := range sp.saved {
-		wl := sp.s.Walls.GetWallAtGrid(image.Pt(int(p.X), int(p.Y)))
-		if wl != nil {
-			wl.Direction = p.Dir
+	for _, savedWall := range sp.saved {
+		wallTile := sp.s.Walls.GetWallAtGrid(image.Pt(int(savedWall.GridX), int(savedWall.GridY)))
+		if wallTile != nil {
+			wallTile.Direction = savedWall.Direction
 		} else {
-			wl = sp.s.Walls.CreateAtGrid(image.Pt(int(p.X), int(p.Y)))
-			if wl == nil {
+			wallTile = sp.s.Walls.CreateAtGrid(image.Pt(int(savedWall.GridX), int(savedWall.GridY)))
+			if wallTile == nil {
 				return 0
 			}
-			wl.WallFlags |= wall.FlagBreakable
-			wl.TileIndex = p.Tile1
-			wl.Variation = p.Field2
-			wl.Direction = p.Dir
-			wl.Health = p.Health
+			wallTile.WallFlags |= wall.FlagBreakable
+			wallTile.TileIndex = savedWall.TileIndex
+			wallTile.Variation = savedWall.Variation
+			wallTile.Direction = savedWall.Direction
+			wallTile.Health = savedWall.Health
 		}
-		sp.newWall(spl, wl, p.Field0, p.Field12, p.Field13, p.Field14)
+		sp.allocateMagicWall_4FFE80(wallSpell, wallTile, savedWall.OverlaysExistingWall, savedWall.RestoreTileIndex, savedWall.RestoreDirection, savedWall.RestoreVariation)
 	}
 	sp.saved = nil
 	return 1
 }
 
+// Create corresponds to the original duration spell callback at 004FFA90.
 func (sp *spellWall) Create(spl *server.DurSpell) int {
-	dur := sp.s.SecToFrames(60 * int(spl.Level+5))
+	durationFrames := sp.s.SecToFrames(60 * int(spl.Level+5))
 	caster := spl.Caster16
 	if caster == nil || caster.ObjFlags&0x8020 != 0 {
 		return 1
@@ -309,65 +310,65 @@ func (sp *spellWall) Create(spl *server.DurSpell) int {
 		return 1
 	}
 	dpos := spl.Pos2.Sub(spl.Pos)
-	v9 := legacy.Nox_xxx_math_509ED0(dpos)
-	dir := legacy.Nox_xxx_math_509EA0(v9)
+	aimAngle := legacy.Nox_xxx_math_509ED0(dpos)
+	aimDirection := legacy.Nox_xxx_math_509EA0(aimAngle)
 	x1 := int(spl.Pos2.X) / common.GridStep
 	y1 := int(spl.Pos2.Y) / common.GridStep
 	if ((x1 + y1) & 1) == 1 {
 		x1++
 	}
-	xs := x1
-	ys := y1
-	v17 := magicWallDirSwap(dir)
-	if sp.setWall(spl, x1, y1, v17) != 0 {
+	centerX := x1
+	centerY := y1
+	centerWallDirection := wallDirectionFromAim_4FFA40(aimDirection)
+	if sp.placeMagicWallSegment_4FFD00(spl, x1, y1, centerWallDirection) != 0 {
 		for i := 0; i < sp.lvlLength[spl.Level]; i++ {
-			x1 = magicWallCalcX(dir, xs, x1, false)
-			y1 = magicWallCalcY(dir, ys, y1, false)
-			ndir := magicWallCalcDir(dir, xs, ys, x1, y1)
-			if sp.setWall(spl, x1, y1, ndir) == 0 {
+			x1 = stepMagicWallX_4FFEF0(aimDirection, centerX, x1, false)
+			y1 = stepMagicWallY_4FFFB0(aimDirection, centerY, y1, false)
+			wallDirection := magicWallDirectionAt_4FF9B0(aimDirection, centerX, centerY, x1, y1)
+			if sp.placeMagicWallSegment_4FFD00(spl, x1, y1, wallDirection) == 0 {
 				break
 			}
 		}
-		x2 := xs
-		y2 := ys
+		x2 := centerX
+		y2 := centerY
 		for j := 0; j < sp.lvlLength[spl.Level]; j++ {
-			x2 = magicWallCalcX(dir, xs, x2, true)
-			y2 = magicWallCalcY(dir, ys, y2, true)
-			ndir := magicWallCalcDir(dir, xs, ys, x2, y2)
-			if sp.setWall(spl, x2, y2, ndir) == 0 {
+			x2 = stepMagicWallX_4FFEF0(aimDirection, centerX, x2, true)
+			y2 = stepMagicWallY_4FFFB0(aimDirection, centerY, y2, true)
+			wallDirection := magicWallDirectionAt_4FF9B0(aimDirection, centerX, centerY, x2, y2)
+			if sp.placeMagicWallSegment_4FFD00(spl, x2, y2, wallDirection) == 0 {
 				break
 			}
 		}
 	}
-	spl.Frame68 = sp.s.Frame() + dur
+	spl.Frame68 = sp.s.Frame() + durationFrames
 	return 0
 }
 
-func magicWallCalcDir(a1 int, a2, a3, a4, a5 int) byte {
-	dir := magicWallDirSwap(a1)
-	switch a1 {
+func magicWallDirectionAt_4FF9B0(aimDirection int, centerX, centerY, cellX, cellY int) byte {
+	dir := wallDirectionFromAim_4FFA40(aimDirection)
+	switch aimDirection {
 	case 1:
-		if a5 != a3 {
-			dir = magicWallDirSwap(7)
+		if cellY != centerY {
+			dir = wallDirectionFromAim_4FFA40(7)
 		}
 	case 7:
-		if a5 != a3 {
-			dir = magicWallDirSwap(1)
+		if cellY != centerY {
+			dir = wallDirectionFromAim_4FFA40(1)
 		}
 	case 3:
-		if a4 != a2 {
-			dir = magicWallDirSwap(5)
+		if cellX != centerX {
+			dir = wallDirectionFromAim_4FFA40(5)
 		}
 	default:
-		if a1 == 5 && a4 != a2 {
-			dir = magicWallDirSwap(3)
+		if aimDirection == 5 && cellX != centerX {
+			dir = wallDirectionFromAim_4FFA40(3)
 		}
 	}
 	return dir
 }
 
-func magicWallDirSwap(a1 int) byte {
-	switch a1 {
+func wallDirectionFromAim_4FFA40(aimDirection int) byte {
+	switch aimDirection {
 	case 1:
 		return 7
 	case 2, 6:
@@ -383,129 +384,131 @@ func magicWallDirSwap(a1 int) byte {
 	}
 }
 
-func magicWallCalcX(dir int, sx, x int, mode bool) int {
-	if !mode {
-		switch dir {
+func stepMagicWallX_4FFEF0(aimDirection int, centerX, cellX int, oppositeSide bool) int {
+	if !oppositeSide {
+		switch aimDirection {
 		case 0, 1, 2:
-			return x + 1
+			return cellX + 1
 		case 6, 7, 8:
-			return x - 1
+			return cellX - 1
 		case 3:
-			if x != sx {
-				return x - 1
+			if cellX != centerX {
+				return cellX - 1
 			}
-			return x + 1
+			return cellX + 1
 		case 5:
-			if x == sx {
-				return x - 1
+			if cellX == centerX {
+				return cellX - 1
 			}
-			return x + 1
+			return cellX + 1
 		default:
-			return x
+			return cellX
 		}
 	}
-	switch dir {
+	switch aimDirection {
 	case 0, 1, 2:
-		return x - 1
+		return cellX - 1
 	case 6, 7, 8:
-		return x + 1
+		return cellX + 1
 	case 3:
-		if x != sx {
-			return x - 1
+		if cellX != centerX {
+			return cellX - 1
 		}
-		return x + 1
+		return cellX + 1
 	case 5:
-		if x == sx {
-			return x - 1
+		if cellX == centerX {
+			return cellX - 1
 		}
-		return x + 1
+		return cellX + 1
 	default:
-		return x
+		return cellX
 	}
 }
-func magicWallCalcY(dir int, sy, y int, mode bool) int {
-	if !mode {
-		switch dir {
+func stepMagicWallY_4FFFB0(aimDirection int, centerY, cellY int, oppositeSide bool) int {
+	if !oppositeSide {
+		switch aimDirection {
 		case 0, 3, 6:
-			return y - 1
+			return cellY - 1
 		case 2, 5, 8:
-			return y + 1
+			return cellY + 1
 		case 1:
-			if y != sy {
-				return y + 1
+			if cellY != centerY {
+				return cellY + 1
 			}
-			return y - 1
+			return cellY - 1
 		case 7:
-			if y != sy {
-				return y - 1
+			if cellY != centerY {
+				return cellY - 1
 			}
-			return y + 1
+			return cellY + 1
 		default:
-			return y
+			return cellY
 		}
 	}
-	switch dir {
+	switch aimDirection {
 	case 0, 3, 6:
-		return y + 1
+		return cellY + 1
 	case 2, 5, 8:
-		return y - 1
+		return cellY - 1
 	case 1:
-		if y != sy {
-			return y + 1
+		if cellY != centerY {
+			return cellY + 1
 		}
-		return y - 1
+		return cellY - 1
 	case 7:
-		if y != sy {
-			return y - 1
+		if cellY != centerY {
+			return cellY - 1
 		}
-		return y + 1
+		return cellY + 1
 	default:
-		return y
+		return cellY
 	}
 }
 
-func (sp *spellWall) setWall(spl *server.DurSpell, x, y int, dir uint8) int32 {
-	wl := sp.s.Walls.GetWallAtGrid(image.Pt(x, y))
-	if wl != nil {
-		if sp.s.Walls.IsSysUse(wl) || sp.s.Walls.IsInvisible(wl) {
+func (sp *spellWall) placeMagicWallSegment_4FFD00(spl *server.DurSpell, x, y int, dir uint8) int32 {
+	wallTile := sp.s.Walls.GetWallAtGrid(image.Pt(x, y))
+	if wallTile != nil {
+		if sp.s.Walls.IsSysUse(wallTile) || sp.s.Walls.IsInvisible(wallTile) {
 			return 0
 		}
-		if wl.WallFlags.HasAny(wall.FlagDoor | wall.FlagSecret | wall.FlagBreakable) {
+		if wallTile.WallFlags.HasAny(wall.FlagDoor | wall.FlagSecret | wall.FlagBreakable) {
 			return 0
 		}
-		wl.Direction = legacy.WallMergeDirections(wl.Direction, dir)
-		wl.Variation = 0
-		sp.newWall(spl, wl, 1, wl.TileIndex, wl.Direction, wl.Variation)
+		wallTile.Direction = legacy.WallMergeDirections(wallTile.Direction, dir)
+		wallTile.Variation = 0
+		sp.allocateMagicWall_4FFE80(spl, wallTile, 1, wallTile.TileIndex, wallTile.Direction, wallTile.Variation)
 		return 0
 	} else {
-		wl = sp.s.Walls.CreateAtGrid(image.Pt(x, y))
-		if wl == nil {
+		wallTile = sp.s.Walls.CreateAtGrid(image.Pt(x, y))
+		if wallTile == nil {
 			return 0
 		}
-		wl.TileIndex = byte(sp.s.Walls.MagicWallSystemUseOnlyInd())
-		wl.Direction = dir
+		wallTile.TileIndex = byte(sp.s.Walls.MagicWallSystemUseOnlyInd())
+		wallTile.Direction = dir
 		if int32(dir) == 0 || int32(dir) == 1 {
-			wl.Variation = uint8(int8(int32(wl.GridX) % int32(int16(sp.s.Walls.DefByInd(int(wl.TileIndex)).VariationPeriod))))
+			wallTile.Variation = uint8(int8(int32(wallTile.GridX) % int32(int16(sp.s.Walls.DefByInd(int(wallTile.TileIndex)).VariationPeriod))))
 		} else {
-			wl.Variation = 0
+			wallTile.Variation = 0
 		}
-		wl.WallFlags |= wall.FlagBreakable
-		wl.Health = sp.s.Walls.DefByInd(int(wl.TileIndex)).Health
-		sp.newWall(spl, wl, 0, 0, 0, 0)
+		wallTile.WallFlags |= wall.FlagBreakable
+		wallTile.Health = sp.s.Walls.DefByInd(int(wallTile.TileIndex)).Health
+		sp.allocateMagicWall_4FFE80(spl, wallTile, 0, 0, 0, 0)
 		return 1
 	}
 }
 
+// Update corresponds to the original duration spell callback at 00500070.
 func (sp *spellWall) Update(spl *server.DurSpell) int {
 	return 0
 }
 
+// Destroy corresponds to the original duration spell callback at 00500080.
 func (sp *spellWall) Destroy(spl *server.DurSpell) {
 	var next *server.MagicWall
 	for it := sp.list; it != nil; it = next {
-		next = it.Next24
-		if it.Spell20 == spl {
-			sp.destroyWall(it)
+		next = it.Next
+		if it.Spell == spl {
+			sp.removeMagicWall_4FF870(it)
 		}
 	}
 }

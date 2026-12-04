@@ -20,9 +20,9 @@ import (
 func TestMapgenSaveGoRoundTrip(t *testing.T) {
 	newMapgenWallTestState(t)
 	t.Cleanup(func() { _ = cryptfile.Close() })
-	oldSet, oldRestore, oldSections := Nox_xxx_mapSetWallInGlobalDir0pr1_5004D0, Nox_xxx_map_5004F0, Nox_xxx_mapWriteSectionsMB_426E20
+	oldSet, oldRestore, oldSections := ApplySavedWallDirections_5004D0, ApplyMagicWallDirections_5004F0, Nox_xxx_mapWriteSectionsMB_426E20
 	t.Cleanup(func() {
-		Nox_xxx_mapSetWallInGlobalDir0pr1_5004D0, Nox_xxx_map_5004F0, Nox_xxx_mapWriteSectionsMB_426E20 = oldSet, oldRestore, oldSections
+		ApplySavedWallDirections_5004D0, ApplyMagicWallDirections_5004F0, Nox_xxx_mapWriteSectionsMB_426E20 = oldSet, oldRestore, oldSections
 	})
 	for _, off := range []uintptr{mapgenMinWallX, mapgenMinWallY, mapWallOffsetX, mapWallOffsetY} {
 		p := memmap.PtrUint32(0x5D4594, off)
@@ -31,8 +31,8 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 	}
 
 	var calls []string
-	Nox_xxx_mapSetWallInGlobalDir0pr1_5004D0 = func() { calls = append(calls, "walls") }
-	Nox_xxx_map_5004F0 = func() { calls = append(calls, "restore") }
+	ApplySavedWallDirections_5004D0 = func() { calls = append(calls, "walls") }
+	ApplyMagicWallDirections_5004F0 = func() { calls = append(calls, "restore") }
 	Nox_xxx_mapWriteSectionsMB_426E20 = func(region unsafe.Pointer) int {
 		calls = append(calls, "sections")
 		if region != nil || cryptfile.Global() == nil {

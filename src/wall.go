@@ -419,7 +419,7 @@ func (s *Server) destroyBreakableWall_534DA0(gridPosition image.Point) int {
 		}
 	}
 	if s.Walls.IsSysUse(wl) {
-		s.spells.walls.destroySysuse(wl)
+		s.spells.walls.removeMagicWallAt_4FF840(wl)
 	} else {
 		s.Walls.BreakByID(wl.ReplicationID)
 		s.SendDestroyedWall_4DF0A0(wl, 32)

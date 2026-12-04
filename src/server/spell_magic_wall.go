@@ -1,31 +1,34 @@
 package server
 
+// MagicWall is the linked record filled by GAME.EXE 004FFE80.
 type MagicWall struct {
-	Field0       uint32     // 0, 0
-	Dir4         byte       // 1, 4
-	Field5       byte       // 1, 5
-	Field6       uint16     // 1, 6
-	Wall8        *Wall      // 2, 8
-	PrevTile12   byte       // 3, 12
-	PrevDir13    byte       // 3, 13
-	PrevField14  byte       // 3, 14
-	Field15      byte       // 3, 15
-	PlayerBits16 uint32     // 4, 16
-	Spell20      *DurSpell  // 5, 20
-	Next24       *MagicWall // 6, 24
-	Prev28       *MagicWall // 7, 28
+	OverlaysExistingWall uint32     // PE32 offset 0.
+	OverlayDirection     byte       // PE32 offset 4.
+	Reserved5            byte       // PE32 offset 5.
+	Reserved6            uint16     // PE32 offset 6.
+	Wall                 *Wall      // PE32 offset 8.
+	RestoreTileIndex     byte       // PE32 offset 12.
+	RestoreDirection     byte       // PE32 offset 13.
+	RestoreVariation     byte       // PE32 offset 14.
+	Reserved15           byte       // PE32 offset 15.
+	ReplicatedPlayers    uint32     // PE32 offset 16.
+	Spell                *DurSpell  // PE32 offset 20.
+	Next                 *MagicWall // PE32 offset 24.
+	Previous             *MagicWall // PE32 offset 28.
 }
 
+// MagicWallSave is the 16-byte staging record at 00753978 in GAME.EXE.
+// The original transfer at 005000B0 writes these members in save order.
 type MagicWallSave struct {
-	X       byte // 1569764 + 0
-	Y       byte // 1569764 + 1
-	_       [2]byte
-	Field0  uint32 // 1569764 + 4
-	Field12 byte   // 1569764 + 8
-	Field13 byte   // 1569764 + 9
-	Field14 byte   // 1569764 + 10
-	Tile1   byte   // 1569764 + 11
-	Field2  byte   // 1569764 + 12
-	Dir     byte   // 1569764 + 13
-	Health  byte   // 1569764 + 14
+	GridX                byte // PE32 offset 0.
+	GridY                byte // PE32 offset 1.
+	_                    [2]byte
+	OverlaysExistingWall uint32 // PE32 offset 4.
+	RestoreTileIndex     byte   // PE32 offset 8.
+	RestoreDirection     byte   // PE32 offset 9.
+	RestoreVariation     byte   // PE32 offset 10.
+	TileIndex            byte   // PE32 offset 11.
+	Variation            byte   // PE32 offset 12.
+	Direction            byte   // PE32 offset 13.
+	Health               byte   // PE32 offset 14.
 }

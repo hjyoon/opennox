@@ -43,14 +43,14 @@ func TestScrollListBoxColorsMatchOriginal4A3AC0(t *testing.T) {
 		t.Run(fmt.Sprintf("index=%d/default=%08x", row.Index, row.Default), func(t *testing.T) {
 			draw := WindowData{Style: StyleScrollListBox, TextColorVal: row.Default}
 			win := NewScrollListBoxRaw(g, nil, StatusEnabled, 0, 0, 200, 60, &draw,
-				&ScrollListBoxData{Count: 1, Line_height: 10})
+				&ScrollListBoxData{Capacity: 1, LineHeight: 10})
 			text := alloc.InternCString16("Auto Save")
 			if EventRespInt(win.Func94(AsWindowEvent(0x400D, uintptr(unsafe.Pointer(text)), uintptr(uint32(int32(row.Index)))))) != 1 {
 				t.Fatal("native add-line event failed")
 			}
 			item := scrollListBoxItems(scrollListBoxData(win))[0]
-			if item.Field_129 != row.Color {
-				t.Fatalf("row color=%08x, original=%08x", item.Field_129, row.Color)
+			if item.TextColor != row.Color {
+				t.Fatalf("row color=%08x, original=%08x", item.TextColor, row.Color)
 			}
 			if win.DrawData().TextColorVal != row.Default {
 				t.Fatal("row insertion changed the window's default text color")
@@ -79,7 +79,7 @@ func TestScrollListBoxDrawKeepsPerRowColors(t *testing.T) {
 				draw.SetSelectedColor(noxcolor.RGB5551Color(24, 24, 24))
 				draw.SetTextColor(color.White)
 				win := NewScrollListBoxRaw(g, nil, flags, 10, 20, 280, 90, &draw,
-					&ScrollListBoxData{Count: 3, Line_height: 24})
+					&ScrollListBoxData{Capacity: 3, LineHeight: 24})
 				defer func() { win.Destroy(); g.FreeDestroyed() }()
 				for _, row := range []struct {
 					text  string

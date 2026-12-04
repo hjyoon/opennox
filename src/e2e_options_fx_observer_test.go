@@ -67,7 +67,7 @@ func TestOptionsAuditFXObserverChild(t *testing.T) {
 						configSetVolume(startup, VolumeFX)
 						*fx = timer.TimerGroup{}
 						fx.Timers[0].Current, fx.Timers[0].Target = VolumeMax<<16, uint32(live)<<16
-						*data = gui.SliderData{Min: 0, Max: VolumeMax, Field3: uint32(live)}
+						*data = gui.SliderData{Min: 0, Max: VolumeMax, Value: uint32(live)}
 						a, sc := &optionsAudit{mode: mode}, new(e2eScenario)
 						a.slider(sc, 351, float64(live)/VolumeMax)
 						for _, step := range sc.steps {

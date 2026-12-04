@@ -270,11 +270,11 @@ func e2eInventoryDescription() (*gui.Window, *gui.ScrollListBoxData) {
 func (sc *e2eScenario) CheckItemDescriptionClipping(mode int, name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		win, d := e2eInventoryDescription()
-		return win != nil && d.Items != nil && d.Field_11_0 != 0
+		return win != nil && d.Items != nil && d.ItemCount != 0
 	}, func() {
 		win, d := e2eInventoryDescription()
-		if (mode == 0 && d.Field_13_1 != 0) || (mode == 1 && d.Field_13_1 == 0) {
-			e2eError(fmt.Errorf("description did not scroll: total=%d viewport=%d", d.Field_10, d.Field_13_0))
+		if (mode == 0 && d.ScrollOffset != 0) || (mode == 1 && d.ScrollOffset == 0) {
+			e2eError(fmt.Errorf("description did not scroll: total=%d viewport=%d", d.ContentHeight, d.ViewportHeight))
 			return
 		}
 		data := noxClient.r.Data()
@@ -289,7 +289,7 @@ func (sc *e2eScenario) CheckItemDescriptionClipping(mode int, name string) {
 		if win.DrawData().Text() != "" {
 			clip.Min.Y += noxClient.r.FontHeight(win.DrawData().Font()) + 1
 		}
-		if d.Field_3 != 0 {
+		if d.OwnsScrollbar != 0 {
 			clip.Max.X -= 10
 		}
 		inside, outside := 0, 0
@@ -309,24 +309,24 @@ func (sc *e2eScenario) CheckItemDescriptionClipping(mode int, name string) {
 			e2eError(fmt.Errorf("description pixel/restore contract failed: rect=%v inside=%d outside=%d", clip, inside, outside))
 			return
 		}
-		items := unsafe.Slice(d.Items, int(d.Field_11_0))
+		items := unsafe.Slice(d.Items, int(d.ItemCount))
 		for i := range items {
-			e2eLog.Printf("DESCRIPTION ROW: index=%d bottom=%d height=%d text=%q", i, items[i].Field_0, items[i].Field_130, alloc.GoString16(&items[i].Text[0]))
+			e2eLog.Printf("DESCRIPTION ROW: index=%d bottom=%d height=%d text=%q", i, items[i].ContentBottom, items[i].LineHeight, alloc.GoString16(&items[i].Text[0]))
 		}
-		e2eLog.Printf("DESCRIPTION CLIPPING VERIFIED: rect=%v rows=%d total=%d viewport=%d offset=%d inside_pixels=%d outside_pixels=0 restore=true", clip, d.Field_11_0, d.Field_10, d.Field_13_0, d.Field_13_1, inside)
+		e2eLog.Printf("DESCRIPTION CLIPPING VERIFIED: rect=%v rows=%d total=%d viewport=%d offset=%d inside_pixels=%d outside_pixels=0 restore=true", clip, d.ItemCount, d.ContentHeight, d.ViewportHeight, d.ScrollOffset, inside)
 	})
 }
 
 func (sc *e2eScenario) ClickItemDescriptionScroll(name string) {
 	sc.add(0, name, func() {
 		_, d := e2eInventoryDescription()
-		if d == nil || d.Field_8 == nil {
+		if d == nil || d.ScrollDownButton == nil {
 			e2eError(fmt.Errorf("description scroll button unavailable"))
 			return
 		}
-		button := legacy.AsWindowP(d.Field_8)
+		button := legacy.AsWindowP(d.ScrollDownButton)
 		pos := button.GlobalPos().Add(button.Size().Div(2))
-		e2eLog.Printf("DESCRIPTION SCROLL CLICK: pos=%v offset=%d total=%d viewport=%d", pos, d.Field_13_1, d.Field_10, d.Field_13_0)
+		e2eLog.Printf("DESCRIPTION SCROLL CLICK: pos=%v offset=%d total=%d viewport=%d", pos, d.ScrollOffset, d.ContentHeight, d.ViewportHeight)
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: pos}, &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
 	})
 	sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: false})

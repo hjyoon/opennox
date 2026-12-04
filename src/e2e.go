@@ -5605,21 +5605,21 @@ func (sc *e2eScenario) AssertRankWindowAndCleanup(name string) {
 				return
 			}
 			data := (*gui.ScrollListBoxData)(win.WidgetData)
-			if data.Items == nil || data.Field_11_1 < 2 {
+			if data.Items == nil || data.InsertIndex < 2 {
 				e2eError(fmt.Errorf("rank list at legacy offset %d has %d rendered rows, want at least 2",
-					off, data.Field_11_1))
+					off, data.InsertIndex))
 				return
 			}
 			if rows == 0 {
-				rows = data.Field_11_1
-			} else if data.Field_11_1 != rows {
+				rows = data.InsertIndex
+			} else if data.InsertIndex != rows {
 				e2eError(fmt.Errorf("rank list row counts differ: offset=%d rows=%d first=%d",
-					off, data.Field_11_1, rows))
+					off, data.InsertIndex, rows))
 				return
 			}
 			if off == 1090060 {
-				items := unsafe.Slice(data.Items, int(data.Count))
-				for i := 1; i < int(data.Field_11_1); i++ {
+				items := unsafe.Slice(data.Items, int(data.Capacity))
+				for i := 1; i < int(data.InsertIndex); i++ {
 					if alloc.GoString16S(items[i].Text[:]) == playerName {
 						nameFound = true
 						break

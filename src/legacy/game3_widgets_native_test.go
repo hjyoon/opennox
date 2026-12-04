@@ -131,7 +131,7 @@ func TestGame3SliderNativeCReferences(t *testing.T) {
 
 func TestGame3WidgetsNativeLayoutAndPinnedSelection(t *testing.T) {
 	layout := cfixture.Game3WidgetLayout()
-	if layout[0] != unsafe.Sizeof(gui.Window{}) || layout[1] != unsafe.Sizeof(gui.WindowData{}) || layout[2] != unsafe.Sizeof(gui.ScrollListBoxData{}) || layout[3] != unsafe.Sizeof(gui.ScrollListBoxItem{}) || layout[4] != unsafe.Offsetof(gui.Window{}.WidgetData) || layout[5] != unsafe.Offsetof(gui.Window{}.Field100Ptr) || layout[6] != unsafe.Offsetof(gui.ScrollListBoxData{}.Field_12) || layout[7] != unsafe.Sizeof(game3SliderData{}) {
+	if layout[0] != unsafe.Sizeof(gui.Window{}) || layout[1] != unsafe.Sizeof(gui.WindowData{}) || layout[2] != unsafe.Sizeof(gui.ScrollListBoxData{}) || layout[3] != unsafe.Sizeof(gui.ScrollListBoxItem{}) || layout[4] != unsafe.Offsetof(gui.Window{}.WidgetData) || layout[5] != unsafe.Offsetof(gui.Window{}.LastChildPtr) || layout[6] != unsafe.Offsetof(gui.ScrollListBoxData{}.SelectedIndices) || layout[7] != unsafe.Sizeof(game3SliderData{}) {
 		t.Fatalf("C/Go layout mismatch %v", layout)
 	}
 	if p, ok := cfixture.Game3WidgetSelectionCheck(); !ok || (unsafe.Sizeof(uintptr(0)) == 8 && p <= math.MaxUint32) {
@@ -154,8 +154,8 @@ func TestGame3WidgetsNativeLayoutAndPinnedSelection(t *testing.T) {
 	for i := range a {
 		a[i] = uint32(10 + i)
 	}
-	d.Count = 4
-	d.Field_12 = &a[0]
+	d.Capacity = 4
+	d.SelectedIndices = &a[0]
 	var pin runtime.Pinner
 	pin.Pin(d)
 	pin.Pin(a)
@@ -163,7 +163,7 @@ func TestGame3WidgetsNativeLayoutAndPinnedSelection(t *testing.T) {
 	runtime.GC()
 	cfixture.Game3WidgetPinnedSelection(unsafe.Pointer(d))
 	runtime.GC()
-	if *d.Field_12 != 11 || a[1] != 12 || a[2] != 13 || a[3] != math.MaxUint32 {
+	if *d.SelectedIndices != 11 || a[1] != 12 || a[2] != 13 || a[3] != math.MaxUint32 {
 		t.Fatal("pinned Go full-pointer selection copy failed")
 	}
 	runtime.KeepAlive(a)
@@ -192,7 +192,7 @@ func TestGame3WidgetsNativeConstructorAndExistingDelegates(t *testing.T) {
 			t.Fatalf("constructor did not preserve caller options mutation: %+v", opts)
 		}
 		data := (*game3SliderData)(win.WidgetData)
-		if *data != *opts || win.Field100() == nil || win.DrawData().Window != parent {
+		if *data != *opts || win.LastChild() == nil || win.DrawData().Window != parent {
 			t.Fatal("typed constructor ownership/copy mismatch")
 		}
 		win.Destroy()
@@ -201,7 +201,7 @@ func TestGame3WidgetsNativeConstructorAndExistingDelegates(t *testing.T) {
 		freeDraw()
 	}
 	draw := gui.WindowData{Window: parent, Style: gui.StyleScrollListBox}
-	list := gui.NewScrollListBoxRaw(g, parent, gui.StatusEnabled, 0, 0, 100, 50, &draw, &gui.ScrollListBoxData{Count: 2, Line_height: 10})
+	list := gui.NewScrollListBoxRaw(g, parent, gui.StatusEnabled, 0, 0, 100, 50, &draw, &gui.ScrollListBoxData{Capacity: 2, LineHeight: 10})
 	if list == nil {
 		t.Fatal("native listbox constructor")
 	}
@@ -213,7 +213,7 @@ func TestGame3WidgetsNativeConstructorAndExistingDelegates(t *testing.T) {
 		t.Fatal("existing Go native list handler no longer installed")
 	}
 	d := (*gui.ScrollListBoxData)(list.WidgetData)
-	if d.Field_11_0 != 1 || d.Items == nil {
+	if d.ItemCount != 1 || d.Items == nil {
 		t.Fatal("native list data was not updated")
 	}
 	list.SetPos(image.Pt(5, 9))

@@ -163,7 +163,7 @@ func TestE2EQuestHostResultTimerReadOnly(t *testing.T) {
 			(*player).PlayerInd = 0
 		}, false},
 		{"missing child", func(root **gui.Window, _ **server.Player, _ *gui.Window, _ *gui.StaticTextData) {
-			(*root).Field100Ptr = nil
+			(*root).LastChildPtr = nil
 		}, false},
 		{"hidden child", func(_ **gui.Window, _ **server.Player, child *gui.Window, _ *gui.StaticTextData) {
 			child.Flags |= gui.StatusHidden
@@ -181,7 +181,7 @@ func TestE2EQuestHostResultTimerReadOnly(t *testing.T) {
 			child := &gui.Window{Flags: gui.StatusEnabled, WidgetData: unsafe.Pointer(data)}
 			child.SetID(10712)
 			child.DrawData().Style = gui.StyleStaticText
-			root := &gui.Window{Flags: gui.StatusEnabled, Field100Ptr: child}
+			root := &gui.Window{Flags: gui.StatusEnabled, LastChildPtr: child}
 			root.SetID(10700)
 			player := &server.Player{PlayerInd: 31, GoldVal: 0xaabbccdd}
 			observedRoot, observedPlayer := root, player

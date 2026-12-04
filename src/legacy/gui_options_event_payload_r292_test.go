@@ -71,7 +71,7 @@ func TestInputConfigApplyUsesLiveSignedRowCountAndReturnsParserStatus(t *testing
 			index, _ := event.EventArgsC()
 			if index != 0 || len(rows) >= 3 {
 				t.Errorf("read row %d of %s after %v", index, text, rows)
-				list.Field_11_0 = 0
+				list.ItemCount = 0
 				return nil
 			}
 			rows = append(rows, text)
@@ -93,7 +93,7 @@ func TestInputConfigApplyUsesLiveSignedRowCountAndReturnsParserStatus(t *testing
 	Nox_client_parseConfigHotkeysLine_42CF50 = func(line string) int {
 		parsed = append(parsed, line)
 		if line == primaryLine {
-			list.Field_11_0 = 0
+			list.ItemCount = 0
 		}
 		return -73
 	}
@@ -101,7 +101,7 @@ func TestInputConfigApplyUsesLiveSignedRowCountAndReturnsParserStatus(t *testing
 		for _, count := range []uint16{0xffff, 2} {
 			rows, parsed = nil, nil
 			cl.resets = 0
-			list.Field_11_0 = count
+			list.ItemCount = count
 			var wantRows []string
 			wantParsed := []string{escapeLine}
 			if count == 2 {

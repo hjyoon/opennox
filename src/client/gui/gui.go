@@ -460,7 +460,7 @@ func (g *GUI) destroyWindow(win *Window) {
 	if g.WinYYY == win {
 		g.WinYYY = nil
 	}
-	v3 := win.Field100()
+	v3 := win.LastChild()
 	for v3 != nil {
 		v4 := v3.Prev()
 		g.destroyWindow(v3)
@@ -553,9 +553,9 @@ func (g *GUI) drawWindowBorder(win *Window) {
 		case StyleScrollListBox:
 			dsx := 0
 			dy := 0
-			if data := scrollListBoxData(win); data != nil && data.Field_3 != 0 {
-				if slider := scrollListBoxWindow(data.Field_9); slider != nil {
-					if thumb := slider.Field100(); thumb != nil {
+			if data := scrollListBoxData(win); data != nil && data.OwnsScrollbar != 0 {
+				if slider := scrollListBoxWindow(data.ScrollSlider); slider != nil {
+					if thumb := slider.LastChild(); thumb != nil {
 						dsx = thumb.Size().Y
 					}
 				}

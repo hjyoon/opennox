@@ -27,7 +27,7 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 		startOut:       func(anim *gui.Anim) { anim.Func12Ptr = legacy.OptionsStartOut4AA6B0() },
 		doneOut:        func(anim *gui.Anim) { anim.FncDoneOutPtr = legacy.OptionsDoneOut4AA6B0() },
 		child:          func(win *gui.Window, id int32) *gui.Window { return win.ChildByID(uint(id)) },
-		thumb:          func(slider *gui.Window) *gui.Window { return slider.Field100Ptr },
+		thumb:          func(slider *gui.Window) *gui.Window { return slider.LastChildPtr },
 		width:          func(win *gui.Window, width int32) { win.SizeVal.X = int(width) },
 		height:         func(win *gui.Window, height int32) { win.SizeVal.Y = int(height) },
 		loadImage:      func(name string) noxrender.ImageHandle { return nox_xxx_gLoadImg(name).C() },

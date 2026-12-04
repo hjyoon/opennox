@@ -74,7 +74,7 @@ func radioButtonSelect(win *Window) {
 func radioButtonSelectParent(win, parent *Window, toggle bool) {
 	if parent != nil {
 		group := win.DrawData().Group()
-		for it := parent.Field100(); it != nil; it = it.Prev() {
+		for it := parent.LastChild(); it != nil; it = it.Prev() {
 			if it != win && it.DrawData().Group() == group {
 				it.DrawData().Field0 &^= 0x4
 			}

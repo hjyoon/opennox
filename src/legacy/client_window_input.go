@@ -22,7 +22,7 @@ func Sub_46B630(root *gui.Window, x, y int) *gui.Window {
 	window := root
 	for window != nil {
 		var next *gui.Window
-		for child := window.Field100Ptr; child != nil; child = child.Prev() {
+		for child := window.LastChildPtr; child != nil; child = child.Prev() {
 			origin, size := child.GlobalPos(), child.Size()
 			if point.X >= origin.X && point.X <= origin.X+size.X &&
 				point.Y >= origin.Y && point.Y <= origin.Y+size.Y && !child.Flags.IsHidden() {

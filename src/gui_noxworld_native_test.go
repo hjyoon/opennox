@@ -36,7 +36,7 @@ func TestNoxWorldWheelScrollsAllColumns(t *testing.T) {
 	master.SetFunc93(st.listInput)
 	for i := range st.columns {
 		draw := gui.WindowData{Window: root, Style: gui.StyleScrollListBox}
-		data := gui.ScrollListBoxData{Count: 10, Line_height: 10}
+		data := gui.ScrollListBoxData{Capacity: 10, LineHeight: 10}
 		col := gui.NewScrollListBoxRaw(g, master, gui.StatusEnabled, i*15, 0, 15, 60, &draw, &data)
 		col.SetID(uint(10038 + i))
 		col.SetFunc93(st.listInput)
@@ -65,8 +65,8 @@ func TestNoxWorldWheelScrollsAllColumns(t *testing.T) {
 		}
 		for i, col := range st.columns {
 			data := (*gui.ScrollListBoxData)(col.WidgetData)
-			if data.Field_13_1 != step.offset {
-				t.Errorf("wheel %d over %d: column %d offset=%d, want %d", step.event, step.hit.ID(), i, data.Field_13_1, step.offset)
+			if data.ScrollOffset != step.offset {
+				t.Errorf("wheel %d over %d: column %d offset=%d, want %d", step.event, step.hit.ID(), i, data.ScrollOffset, step.offset)
 			}
 		}
 		if st.selected != -1 {
@@ -490,7 +490,7 @@ func TestNoxWorldServerInfoDismissesBeyondPointerMargin(t *testing.T) {
 	for i := range st.columns {
 		st.columns[i] = gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 80, 60,
 			&gui.WindowData{Window: root, Style: gui.StyleScrollListBox},
-			&gui.ScrollListBoxData{Count: 4, Line_height: 10})
+			&gui.ScrollListBoxData{Capacity: 4, LineHeight: 10})
 		gui.AddScrollListBoxLine(st.columns[i], "Local game")
 	}
 	selection := func(want int) {

@@ -34,7 +34,7 @@ func TestColorSliderDrawsFilledThumbAndTrack(t *testing.T) {
 			draw.SetBackgroundColor(color.Transparent)
 			draw.SetHighlightColor(color.Transparent)
 			win := NewSliderRaw(g, nil, StatusEnabled|StatusNoFocus, 40, 20, tc.size.X, tc.size.Y, &draw, &SliderData{Max: 3})
-			if win == nil || win.Field100() == nil {
+			if win == nil || win.LastChild() == nil {
 				t.Fatal("slider thumb was not created")
 			}
 			defer func() { win.Destroy(); g.FreeDestroyed() }()
@@ -45,7 +45,7 @@ func TestColorSliderDrawsFilledThumbAndTrack(t *testing.T) {
 			r.SetPixBuffer(pix)
 			g.Draw()
 
-			thumbFill := win.Field100().GlobalPos().Add(image.Pt(3, 3))
+			thumbFill := win.LastChild().GlobalPos().Add(image.Pt(3, 3))
 			if got := pix.Pix[pix.PixOffset(thumbFill.X, thumbFill.Y)]; got != enabled.Color16() {
 				t.Errorf("thumb fill = %#x, want %#x", got, enabled.Color16())
 			}

@@ -64,7 +64,7 @@ func showNearbyWOLServers(owner *gui.Window, point *uint32, head *intrusiveListN
 		popup.DrawData().Window = owner
 	}
 	slider, up, down, list := popup.ChildByID(10064), popup.ChildByID(10062), popup.ChildByID(10063), popup.ChildByID(10061)
-	if slider == nil || up == nil || down == nil || list == nil || list.WidgetData == nil || slider.Field100Ptr == nil {
+	if slider == nil || up == nil || down == nil || list == nil || list.WidgetData == nil || slider.LastChildPtr == nil {
 		closeWOLNearby()
 		return nil
 	}
@@ -74,10 +74,10 @@ func showNearbyWOLServers(owner *gui.Window, point *uint32, head *intrusiveListN
 		control.DrawData().Window = list
 	}
 	data := (*gui.ScrollListBoxData)(list.WidgetData)
-	data.Field_9 = unsafe.Pointer(slider)
-	data.Field_7 = unsafe.Pointer(up)
-	data.Field_8 = unsafe.Pointer(down)
-	slider.Field100Ptr.SizeVal = image.Pt(16, 10)
+	data.ScrollSlider = unsafe.Pointer(slider)
+	data.ScrollUpButton = unsafe.Pointer(up)
+	data.ScrollDownButton = unsafe.Pointer(down)
+	slider.LastChildPtr.SizeVal = image.Pt(16, 10)
 	for i := range int(*count) {
 		record := game3NearbyServers[i]
 		raw := unsafe.Slice((*byte)(unsafe.Pointer(record)), wolServerRecordBytes)

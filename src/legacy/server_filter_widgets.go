@@ -33,16 +33,16 @@ func g2ServerItems(d *gui.ScrollListBoxData) []gui.ScrollListBoxItem {
 	if d == nil || d.Items == nil {
 		return nil
 	}
-	return unsafe.Slice(d.Items, int(d.Count))
+	return unsafe.Slice(d.Items, int(d.Capacity))
 }
 func g2ServerFirstVisible(d *gui.ScrollListBoxData) int {
-	if d == nil || d.Items == nil || d.Field_11_0 == 0 {
+	if d == nil || d.Items == nil || d.ItemCount == 0 {
 		return 0
 	}
 	items := g2ServerItems(d)
-	scroll := int(d.Field_13_1)
-	for i := 0; i < int(d.Field_11_0); i++ {
-		if int(int32(items[i].Field_0)) > scroll {
+	scroll := int(d.ScrollOffset)
+	for i := 0; i < int(d.ItemCount); i++ {
+		if int(int32(items[i].ContentBottom)) > scroll {
 			return i
 		}
 	}
@@ -127,7 +127,7 @@ func refreshServerSpellFilter454120() int32 {
 			continue
 		}
 		var spell int32
-		if d != nil && d.Items != nil && index >= 0 && index < int(d.Field_11_0) && g2ServerItems(d)[index].Text[0] != 0 {
+		if d != nil && d.Items != nil && index >= 0 && index < int(d.ItemCount) && g2ServerItems(d)[index].Text[0] != 0 {
 			spell = int32(GetServer().S().Spells.ByTitle(alloc.GoString16(&g2ServerItems(d)[index].Text[0])))
 			box.SetHidden(false)
 		} else {

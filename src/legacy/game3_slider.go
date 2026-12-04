@@ -36,8 +36,8 @@ func sliderWidgetEvent(w *gui.Window, e int, a, b uintptr) uintptr {
 	return r.EventRespC()
 }
 func game3SliderThumb(w *gui.Window, x, y int32) {
-	if w != nil && w.Field100() != nil {
-		w.Field100().SetPos(image.Pt(int(x), int(y)))
+	if w != nil && w.LastChild() != nil {
+		w.LastChild().SetPos(image.Pt(int(x), int(y)))
 	}
 }
 func game3WidgetNotify(w *gui.Window, owner *gui.Window, e int, value int32) {
@@ -229,15 +229,15 @@ func game3SliderPre(w *gui.Window, vertical bool, e int, a, b uintptr) int32 {
 		} else {
 			if vertical {
 				var thumb int32
-				if w.Field100() != nil {
-					thumb = int32(w.Field100().Size().Y)
+				if w.LastChild() != nil {
+					thumb = int32(w.LastChild().Size().Y)
 				}
 				game3SliderThumb(w, 0, size-thumb)
 				d.Value = d.Min
 			} else {
 				var thumb int32
-				if w.Field100() != nil {
-					thumb = int32(w.Field100().Size().X)
+				if w.LastChild() != nil {
+					thumb = int32(w.LastChild().Size().X)
 				}
 				game3SliderThumb(w, size-thumb, 0)
 				d.Value = d.Max

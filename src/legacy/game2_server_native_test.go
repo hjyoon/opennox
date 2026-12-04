@@ -23,9 +23,9 @@ func game2ServerSaveOwners(fields ...int) func() {
 	}
 }
 func game2ServerTestList(g *gui.GUI, parent *gui.Window, id int, multi bool) *gui.Window {
-	opts := gui.ScrollListBoxData{Count: 8, Line_height: 10}
+	opts := gui.ScrollListBoxData{Capacity: 8, LineHeight: 10}
 	if multi {
-		opts.Field_4 = 1
+		opts.MultiSelect = 1
 	}
 	d := gui.WindowData{Window: parent, Style: gui.StyleScrollListBox}
 	w := gui.NewScrollListBoxRaw(g, parent, gui.StatusEnabled, 0, 0, 180, 100, &d, &opts)
@@ -46,11 +46,11 @@ func TestGame2ServerNativeLayoutAndFirstVisible(t *testing.T) {
 	items, free := alloc.MakeHigh([]gui.ScrollListBoxItem{}, 4)
 	defer free()
 	for i, v := range []uint32{11, 22, 33, 44} {
-		items[i].Field_0 = v
+		items[i].ContentBottom = v
 	}
-	list = gui.ScrollListBoxData{Count: 4, Items: &items[0], Field_11_0: 4}
+	list = gui.ScrollListBoxData{Capacity: 4, Items: &items[0], ItemCount: 4}
 	for _, scroll := range []uint16{0, 10, 11, 22, 32, 33, 44, 65535} {
-		list.Field_13_1 = scroll
+		list.ScrollOffset = scroll
 		if got, want := g2ServerFirstVisible(&list), game2ServerFixtureFirstVisible(unsafe.Pointer(&list)); got != want {
 			t.Fatalf("first visible at scroll%d got%d current-C%d", scroll, got, want)
 		}
@@ -78,7 +78,7 @@ func TestGame2ServerNativeFilterCallbacks(t *testing.T) {
 		w.DrawData().Field0Set(4, true)
 	}
 	data := (*gui.ScrollListBoxData)(list.WidgetData)
-	data.Field_11_0 = 0
+	data.ItemCount = 0
 	// A real GUI tree and real C owner globals, not PE32 window tokens.
 	if sub_453750() != 0 {
 		t.Fatal("empty filter rows should hide every checkbox")
@@ -197,7 +197,7 @@ func TestGame2ServerNativePlayerListOwners(t *testing.T) {
 				t.Fatal("team-color item update")
 			}
 			data := (*gui.ScrollListBoxData)(list.WidgetData)
-			if data.Field_11_0 != 2 {
+			if data.ItemCount != 2 {
 				t.Fatal("list item ownership/count")
 			}
 			if game2ServerFixtureCall(old, 0x456E40, nil, int32(ids[0]), 1) != 0 || players.Next != second || second.Prev != players {

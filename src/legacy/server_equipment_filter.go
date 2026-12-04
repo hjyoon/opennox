@@ -167,7 +167,7 @@ func handleServerObjectFilter(event int, control *gui.Window) {
 func toggleServerObjectFilter(list, control *gui.Window, row int) {
 	data := (*gui.ScrollListBoxData)(list.WidgetData)
 	index := g2ServerFirstVisible(data) + row
-	if data == nil || data.Items == nil || index < 0 || index >= int(data.Field_11_0) {
+	if data == nil || data.Items == nil || index < 0 || index >= int(data.ItemCount) {
 		return
 	}
 	text := &g2ServerItems(data)[index].Text[0]

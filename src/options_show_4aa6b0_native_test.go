@@ -99,8 +99,8 @@ func TestOptionsShow4AA6B0CEntryNativeWidgetsAndAnimation(t *testing.T) {
 	}
 	for index, slider := range sliders {
 		data := (*gui.SliderData)(slider.WidgetData)
-		if data.Min != 0 || data.Max != 16384 || data.Field3 != values[index]>>16 || slider.Field100().Size() != image.Pt(24, 20) {
-			t.Fatalf("slider %d=%+v thumb=%v", index, data, slider.Field100().Size())
+		if data.Min != 0 || data.Max != 16384 || data.Value != values[index]>>16 || slider.LastChild().Size() != image.Pt(24, 20) {
+			t.Fatalf("slider %d=%+v thumb=%v", index, data, slider.LastChild().Size())
 		}
 		if legacy.OptionsCheckbox4AA6B0(int32(index)) != checks[index] {
 			t.Fatal("native checkbox identity")
@@ -113,7 +113,7 @@ func TestOptionsShow4AA6B0CEntryNativeWidgetsAndAnimation(t *testing.T) {
 			t.Fatalf("checkbox %d flags=%08x", index, checks[index].DrawData().Field0)
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 {
-			for _, ptr := range []unsafe.Pointer{root.C(), slider.C(), slider.WidgetData, slider.Field100().C(), checks[index].C(), unsafe.Pointer(anim), unsafe.Pointer(currents[index])} {
+			for _, ptr := range []unsafe.Pointer{root.C(), slider.C(), slider.WidgetData, slider.LastChild().C(), checks[index].C(), unsafe.Pointer(anim), unsafe.Pointer(currents[index])} {
 				if uintptr(ptr) <= math.MaxUint32 {
 					t.Fatalf("C-owned native pointer %p did not exceed 4 GiB", ptr)
 				}

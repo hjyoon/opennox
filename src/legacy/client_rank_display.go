@@ -136,7 +136,7 @@ func clientRankFillDisplay(mode int, limit int32) {
 
 func clientRankListRows(offset int) uint16 {
 	if list := clientRankList(offset); list != nil {
-		return uint16(list.Field_11_1)
+		return uint16(list.InsertIndex)
 	}
 	return 0
 }

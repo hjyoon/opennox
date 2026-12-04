@@ -72,8 +72,8 @@ func NewHorizontalSlider(par *gui.Window, id uint, px, py, w, h int, min, max in
 	defer dataFree()
 	data.Min = uint32(min)
 	data.Max = uint32(max)
-	data.Field2 = 0
-	data.Field3 = 0
+	data.PixelsPerValueBits = 0
+	data.Value = 0
 	win := legacy.Nox_gui_newSlider_4B4EE0(par, status, px, py, w, h, draw, data)
 	win.SetID(id)
 	if par != nil {

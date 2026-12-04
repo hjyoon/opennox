@@ -90,7 +90,7 @@ func newClientRankWindow() *gui.Window {
 	clientRankSetTransparentColors(&draw)
 	text := (*uint16)(memmap.PtrOff(0x5D4594, 1090136))
 	draw.SetTextUTF16(text)
-	options := gui.ScrollListBoxData{Count: 64, Line_height: uint16(height + 1), Field_2: 1}
+	options := gui.ScrollListBoxData{Capacity: 64, LineHeight: uint16(height + 1), OverwriteWhenFull: 1}
 	listHeight := 439 - height - 2*(height+1)
 	for page := 0; page < 2; page++ {
 		container := Nox_gui_newScrollListBox_4A4310(root, 1088, page*width, 3*height+1, width, listHeight, &draw, &options)

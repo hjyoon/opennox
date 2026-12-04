@@ -78,8 +78,8 @@ func initializeServerAccessSettings() {
 		s.wnd_10105.SetHidden(true)
 	}
 	if mask := settings[100]; mask != 0 {
-		if data := (*gui.ScrollListBoxData)(s.wnd_10123.WidgetData); data != nil && data.Field_12 != nil {
-			selected := unsafe.Slice(data.Field_12, 4)
+		if data := (*gui.ScrollListBoxData)(s.wnd_10123.WidgetData); data != nil && data.SelectedIndices != nil {
+			selected := unsafe.Slice(data.SelectedIndices, 4)
 			n := 0
 			for i := range serverAccessClassLabels {
 				if mask&(1<<i) != 0 {

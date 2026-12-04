@@ -128,7 +128,7 @@ func setAllServerSpellFilters(names *gui.Window, enabled bool) {
 	settings := (*server.Settings2)(sub4165B0Native())
 	mask := memmap.PtrT[server.Settings3](0x5D4594, 1045488)
 	if items := g2ServerItems(data); items != nil {
-		for i := range int(data.Field_11_0) {
+		for i := range int(data.ItemCount) {
 			if items[i].Text[0] == 0 {
 				continue
 			}
@@ -161,7 +161,7 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 	data := (*gui.ScrollListBoxData)(names.WidgetData)
 	index := g2ServerFirstVisible(data) + row
 	items := g2ServerItems(data)
-	if data == nil || items == nil || index < 0 || index >= int(data.Field_11_0) || items[index].Text[0] == 0 {
+	if data == nil || items == nil || index < 0 || index >= int(data.ItemCount) || items[index].Text[0] == 0 {
 		Sub_459D50(1)
 		return
 	}

@@ -48,7 +48,7 @@ func Sub_478110() int {
 		root.SetAllFuncs(clientShopWindowInput, drawClientShop, nil)
 	}
 	inventory, slider := root.ChildByID(3806), root.ChildByID(3807)
-	if inventory == nil || slider == nil || slider.Field100Ptr == nil || slider.WidgetData == nil {
+	if inventory == nil || slider == nil || slider.LastChildPtr == nil || slider.WidgetData == nil {
 		destroyClientWindow(root)
 		shopWindow = nil
 		return 0
@@ -93,8 +93,8 @@ func Sub_478110() int {
 	end := origin.Add(inventory.Size())
 	bounds := memmap.PtrT[[4]int32](0x5D4594, 1098380)
 	*bounds = [4]int32{int32(origin.X), int32(origin.Y), int32(end.X), int32(end.Y)}
-	slider.Field100Ptr.SizeVal = image.Pt(16, 12)
-	slider.Field100Ptr.DrawData().SetImagePoint(image.Pt(0, -15))
+	slider.LastChildPtr.SizeVal = image.Pt(16, 12)
+	slider.LastChildPtr.DrawData().SetImagePoint(image.Pt(0, -15))
 	gui.ButtonSetImage(slider, nil, nil, thumb.C(), thumbPressed.C(), thumbPressed.C())
 	shopScrollLimit = (*[2]uint32)(slider.WidgetData)[1]
 	return 1

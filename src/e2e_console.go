@@ -23,11 +23,11 @@ func e2eConsoleInput() string {
 
 func e2eConsoleLines() string {
 	data := (*gui.ScrollListBoxData)(guiCon.scrollbox.WidgetData)
-	if data == nil || data.Items == nil || data.Count > 128 || data.Field_11_0 > data.Count {
+	if data == nil || data.Items == nil || data.Capacity > 128 || data.ItemCount > data.Capacity {
 		return ""
 	}
 	var lines []string
-	for _, item := range unsafe.Slice(data.Items, int(data.Field_11_0)) {
+	for _, item := range unsafe.Slice(data.Items, int(data.ItemCount)) {
 		text := item.Text[:]
 		for i, c := range text {
 			if c == 0 {

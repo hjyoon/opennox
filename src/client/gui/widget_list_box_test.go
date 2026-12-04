@@ -24,8 +24,8 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 	})
 	draw := WindowData{Window: parent, Style: StyleScrollListBox | StyleMouseTrack}
 	win := NewScrollListBoxRaw(g, parent, StatusEnabled, 10, 20, 120, 60, &draw, &ScrollListBoxData{
-		Count:       4,
-		Line_height: 10,
+		Capacity:   4,
+		LineHeight: 10,
 	})
 	if win == nil {
 		t.Fatal("NewScrollListBoxRaw returned nil")
@@ -34,8 +34,8 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 		t.Fatal("failed to add native listbox lines")
 	}
 	d := scrollListBoxData(win)
-	if d.Field_11_0 != 2 || d.Field_10 != 22 {
-		t.Fatalf("listbox counts = (%d, %d), want (2, 22)", d.Field_11_0, d.Field_10)
+	if d.ItemCount != 2 || d.ContentHeight != 22 {
+		t.Fatalf("listbox counts = (%d, %d), want (2, 22)", d.ItemCount, d.ContentHeight)
 	}
 
 	scrollListBoxProc(win, &WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: image.Pt(15, 25)})
@@ -58,12 +58,12 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 		t.Fatalf("updated item text = %q, want gamma", got)
 	}
 	win.Func94(AsWindowEvent(0x400E, 0, 0))
-	if d.Field_11_0 != 1 {
-		t.Fatalf("line count after delete = %d, want 1", d.Field_11_0)
+	if d.ItemCount != 1 {
+		t.Fatalf("line count after delete = %d, want 1", d.ItemCount)
 	}
 	win.Func94(AsWindowEvent(0x400F, 0, 0))
-	if d.Field_11_0 != 0 || d.Field_10 != 0 {
-		t.Fatalf("listbox was not cleared: count=%d height=%d", d.Field_11_0, d.Field_10)
+	if d.ItemCount != 0 || d.ContentHeight != 0 {
+		t.Fatalf("listbox was not cleared: count=%d height=%d", d.ItemCount, d.ContentHeight)
 	}
 	win.Destroy()
 	g.FreeDestroyed()
@@ -75,25 +75,25 @@ func TestSliderNativeRangeAndThumb(t *testing.T) {
 
 	draw := WindowData{Style: StyleVertSlider}
 	win := NewSliderRaw(g, nil, StatusEnabled, 0, 0, 16, 110, &draw, &SliderData{Min: 0, Max: 100})
-	if win == nil || win.Field100() == nil {
+	if win == nil || win.LastChild() == nil {
 		t.Fatal("native slider or thumb was not created")
 	}
 	win.Func94(AsWindowEvent(0x400A, 75, 0))
-	if got := sliderData(win).Field3; got != 75 {
+	if got := sliderData(win).Value; got != 75 {
 		t.Fatalf("slider value = %d, want 75", got)
 	}
-	if got := win.Field100().Offs().Y; got != 25 {
+	if got := win.LastChild().Offs().Y; got != 25 {
 		t.Fatalf("vertical thumb Y = %d, want 25", got)
 	}
 	win.Func94(AsWindowEvent(0x400B, 10, 30))
-	if d := sliderData(win); d.Min != 10 || d.Max != 30 || d.Field3 != 10 {
-		t.Fatalf("slider range/current = (%d, %d, %d), want (10, 30, 10)", d.Min, d.Max, d.Field3)
+	if d := sliderData(win); d.Min != 10 || d.Max != 30 || d.Value != 10 {
+		t.Fatalf("slider range/current = (%d, %d, %d), want (10, 30, 10)", d.Min, d.Max, d.Value)
 	}
 	win.Func94(AsWindowEvent(0x400B, 10, 10))
-	if d := sliderData(win); d.Min != 10 || d.Max != 10 || d.Field3 != 10 {
-		t.Fatalf("zero slider range/current = (%d, %d, %d), want (10, 10, 10)", d.Min, d.Max, d.Field3)
+	if d := sliderData(win); d.Min != 10 || d.Max != 10 || d.Value != 10 {
+		t.Fatalf("zero slider range/current = (%d, %d, %d), want (10, 10, 10)", d.Min, d.Max, d.Value)
 	}
-	if got := win.Field100().Offs().Y; got != 0 {
+	if got := win.LastChild().Offs().Y; got != 0 {
 		t.Fatalf("zero-range vertical thumb Y = %d, want 0", got)
 	}
 	win.Destroy()
@@ -141,10 +141,10 @@ func TestSliderDragUsesMovedThumbAndActualSize(t *testing.T) {
 	})
 	draw := WindowData{Window: parent, Style: StyleVertSlider | StyleMouseTrack}
 	slider := NewSliderRaw(g, parent, StatusEnabled, 20, 10, 16, 110, &draw, &SliderData{Min: 0, Max: 100})
-	if slider == nil || slider.Field100() == nil {
+	if slider == nil || slider.LastChild() == nil {
 		t.Fatal("native slider or thumb was not created")
 	}
-	thumb := slider.Field100()
+	thumb := slider.LastChild()
 	thumb.SizeVal = image.Pt(16, 20)
 	thumb.SetEnd(thumb.Offs().Add(thumb.Size()))
 	slider.Func94(AsWindowEvent(0x400B, 0, 100))
@@ -167,7 +167,7 @@ func TestSliderDragUsesMovedThumbAndActualSize(t *testing.T) {
 	thumb.SetPos(image.Pt(7, 30))
 	cursorNearTop := slider.GlobalPos().Add(image.Pt(2, 31))
 	thumb.Func93(&WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: cursorNearTop})
-	if got := sliderData(slider).Field3; got != 67 {
+	if got := sliderData(slider).Value; got != 67 {
 		t.Fatalf("value after moved-thumb drag = %d, want 67", got)
 	}
 	if changed != 67 {
@@ -182,7 +182,7 @@ func TestSliderDragUsesMovedThumbAndActualSize(t *testing.T) {
 	thumb.Func93(&WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN, Pos: cursorNearTop})
 	thumb.SetPos(image.Pt(0, sliderTrackLength(slider)))
 	thumb.Func93(&WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: cursorNearTop})
-	if got := sliderData(slider).Field3; got != 0 {
+	if got := sliderData(slider).Value; got != 0 {
 		t.Fatalf("value after release at bottom = %d, want 0", got)
 	}
 
@@ -197,9 +197,9 @@ func TestScrollListBoxSliderDragKeepsThumbAtBottom(t *testing.T) {
 	parent := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 300, 200, nil)
 	draw := WindowData{Window: parent, Style: StyleScrollListBox | StyleMouseTrack}
 	win := NewScrollListBoxRaw(g, parent, StatusEnabled, 10, 20, 120, 60, &draw, &ScrollListBoxData{
-		Count:       10,
-		Line_height: 10,
-		Field_3:     1,
+		Capacity:      10,
+		LineHeight:    10,
+		OwnsScrollbar: 1,
 	})
 	if win == nil {
 		t.Fatal("NewScrollListBoxRaw returned nil")
@@ -211,8 +211,8 @@ func TestScrollListBoxSliderDragKeepsThumbAtBottom(t *testing.T) {
 	}
 
 	d := scrollListBoxData(win)
-	slider := scrollListBoxWindow(d.Field_9)
-	if slider == nil || slider.Field100() == nil {
+	slider := scrollListBoxWindow(d.ScrollSlider)
+	if slider == nil || slider.LastChild() == nil {
 		t.Fatal("listbox slider or thumb was not created")
 	}
 	sd := sliderData(slider)
@@ -223,18 +223,18 @@ func TestScrollListBoxSliderDragKeepsThumbAtBottom(t *testing.T) {
 	// Exercise the same path as holding and dragging the thumb: the input loop
 	// first moves the draggable child, then the button forwards PRESSED to the
 	// slider. Keep the cursor off-center to catch unwanted drag jumps.
-	thumb := slider.Field100()
+	thumb := slider.LastChild()
 	thumb.SetPos(image.Pt(0, sliderTrackLength(slider)))
 	nearThumbTop := slider.GlobalPos().Add(image.Pt(slider.Size().X/2, sliderTrackLength(slider)+1))
 	thumb.Func93(&WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: nearThumbTop})
 
-	if got := int(d.Field_13_1); got != 51 {
+	if got := int(d.ScrollOffset); got != 51 {
 		t.Fatalf("listbox bottom offset = %d, want 51", got)
 	}
-	if got := sd.Field3; got != sd.Min {
+	if got := sd.Value; got != sd.Min {
 		t.Fatalf("slider value after bottom drag = %d, want minimum %d", got, sd.Min)
 	}
-	if got, want := slider.Field100().Offs().Y, sliderTrackLength(slider); got != want {
+	if got, want := slider.LastChild().Offs().Y, sliderTrackLength(slider); got != want {
 		t.Fatalf("thumb Y after bottom drag = %d, want %d", got, want)
 	}
 
@@ -249,9 +249,9 @@ func TestScrollListBoxResizeRelayoutsAndKeepsControlsWorking(t *testing.T) {
 	parent := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 300, 200, nil)
 	draw := WindowData{Window: parent, Style: StyleScrollListBox | StyleMouseTrack}
 	win := NewScrollListBoxRaw(g, parent, StatusEnabled, 10, 20, 120, 60, &draw, &ScrollListBoxData{
-		Count:       10,
-		Line_height: 10,
-		Field_3:     1,
+		Capacity:      10,
+		LineHeight:    10,
+		OwnsScrollbar: 1,
 	})
 	if win == nil {
 		t.Fatal("NewScrollListBoxRaw returned nil")
@@ -266,10 +266,10 @@ func TestScrollListBoxResizeRelayoutsAndKeepsControlsWorking(t *testing.T) {
 		t.Fatalf("SetSize returned %d, want 0", got)
 	}
 	d := scrollListBoxData(win)
-	up := scrollListBoxWindow(d.Field_7)
-	down := scrollListBoxWindow(d.Field_8)
-	slider := scrollListBoxWindow(d.Field_9)
-	if up == nil || down == nil || slider == nil || slider.Field100() == nil {
+	up := scrollListBoxWindow(d.ScrollUpButton)
+	down := scrollListBoxWindow(d.ScrollDownButton)
+	slider := scrollListBoxWindow(d.ScrollSlider)
+	if up == nil || down == nil || slider == nil || slider.LastChild() == nil {
 		t.Fatal("resized listbox controls are missing")
 	}
 	if got := up.Offs(); got != image.Pt(140, 0) {
@@ -284,7 +284,7 @@ func TestScrollListBoxResizeRelayoutsAndKeepsControlsWorking(t *testing.T) {
 	if got := slider.Size(); got != image.Pt(10, 70) {
 		t.Fatalf("slider size = %v, want (10,70)", got)
 	}
-	if got := d.Field_13_0; got != 90 {
+	if got := d.ViewportHeight; got != 90 {
 		t.Fatalf("viewport height = %d, want 90", got)
 	}
 	sd := sliderData(slider)
@@ -298,22 +298,22 @@ func TestScrollListBoxResizeRelayoutsAndKeepsControlsWorking(t *testing.T) {
 	// Exercise the actual button event path after the relayout.
 	down.Func93(&WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN})
 	down.Func93(&WindowMouseState{State: input.NOX_MOUSE_LEFT_UP})
-	if got := d.Field_13_1; got != 12 {
+	if got := d.ScrollOffset; got != 12 {
 		t.Fatalf("offset after down button = %d, want 12", got)
 	}
 	up.Func93(&WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN})
 	up.Func93(&WindowMouseState{State: input.NOX_MOUSE_LEFT_UP})
-	if got := d.Field_13_1; got != 0 {
+	if got := d.ScrollOffset; got != 0 {
 		t.Fatalf("offset after up button = %d, want 0", got)
 	}
 
 	// Then drag the resized track to its lower endpoint. The list offset is
 	// clamped to content height while the thumb remains at the endpoint.
-	thumb := slider.Field100()
+	thumb := slider.LastChild()
 	thumb.SetPos(image.Pt(0, sliderTrackLength(slider)))
 	nearThumbTop := slider.GlobalPos().Add(image.Pt(slider.Size().X/2, sliderTrackLength(slider)+1))
 	thumb.Func93(&WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: nearThumbTop})
-	if got := d.Field_13_1; got != 21 {
+	if got := d.ScrollOffset; got != 21 {
 		t.Fatalf("bottom offset after resize = %d, want 21", got)
 	}
 	if got := thumb.Offs().Y; got != sliderTrackLength(slider) {
@@ -336,10 +336,10 @@ func TestScrollListBoxMouseWheel(t *testing.T) {
 			multi = 1
 		}
 		win := NewScrollListBoxRaw(g, parent, StatusEnabled, 10, y, 120, 30, &draw, &ScrollListBoxData{
-			Count:       6,
-			Line_height: 10,
-			Field_3:     1,
-			Field_4:     multi,
+			Capacity:      6,
+			LineHeight:    10,
+			OwnsScrollbar: 1,
+			MultiSelect:   multi,
 		})
 		if win == nil {
 			t.Fatal("NewScrollListBoxRaw returned nil")
@@ -371,13 +371,13 @@ func TestScrollListBoxMouseWheel(t *testing.T) {
 		if !EventRespBool(single.Func93(event)) {
 			t.Fatalf("wheel event %d was not handled", i)
 		}
-		if selection, offset := scrollListBoxSelection(single), scrollListBoxData(single).Field_13_1; selection != step.selection || offset != step.offset {
+		if selection, offset := scrollListBoxSelection(single), scrollListBoxData(single).ScrollOffset; selection != step.selection || offset != step.offset {
 			t.Fatalf("wheel event %d: selection=%d offset=%d, want %d,%d", i, selection, offset, step.selection, step.offset)
 		}
 		if step.offset == 45 {
 			// The last row step can extend past the range of the thumb.
-			slider := scrollListBoxWindow(scrollListBoxData(single).Field_9)
-			if got := sliderData(slider).Field3; got != 5 {
+			slider := scrollListBoxWindow(scrollListBoxData(single).ScrollSlider)
+			if got := sliderData(slider).Value; got != 5 {
 				t.Fatalf("thumb value past its lower endpoint = %d, want 5", got)
 			}
 		}
@@ -386,11 +386,11 @@ func TestScrollListBoxMouseWheel(t *testing.T) {
 	multiple := newList(40, true)
 	md := scrollListBoxData(multiple)
 	multiple.Func93(AsWindowEvent(int(input.NOX_MOUSE_WHEEL_DOWN), 15|50<<16, 0))
-	if got := md.Field_13_1; got == 0 {
+	if got := md.ScrollOffset; got == 0 {
 		t.Fatal("multi-select wheel-down did not scroll the viewport")
 	}
 	multiple.Func93(AsWindowEvent(int(input.NOX_MOUSE_WHEEL_UP), 15|50<<16, 0))
-	if got := md.Field_13_1; got != 0 {
+	if got := md.ScrollOffset; got != 0 {
 		t.Fatalf("multi-select wheel-up offset = %d, want 0", got)
 	}
 
@@ -403,32 +403,32 @@ func TestScrollListBoxTextWheelPreservesReadingPosition(t *testing.T) {
 	t.Cleanup(g.DestroyAll)
 	list := NewScrollListBoxRaw(g, nil, StatusEnabled, 0, 0, 160, 34,
 		&WindowData{Style: StyleScrollListBox}, &ScrollListBoxData{
-			Count: 6, Line_height: 10, Field_1: 1, Field_2: 1, Field_3: 1,
+			Capacity: 6, LineHeight: 10, KeepInsertedLineVisible: 1, OverwriteWhenFull: 1, OwnsScrollbar: 1,
 		})
 	SetScrollListBoxTextMode(list)
 	d := scrollListBoxData(list)
 	for _, line := range []string{"one", "two", "three", "four", "five", "six"} {
 		AddScrollListBoxLine(list, line)
 	}
-	if got := d.Field_13_1; got != 33 {
+	if got := d.ScrollOffset; got != 33 {
 		t.Fatalf("initial offset = %d, want 33", got)
 	}
 	if !EventRespBool(list.Func93(&WindowMouseState{State: input.NOX_MOUSE_WHEEL_UP, Wheel: 2})) {
 		t.Fatal("text wheel event was ignored")
 	}
-	if offset, selected := d.Field_13_1, scrollListBoxSelection(list); offset != 11 || selected != -1 {
+	if offset, selected := d.ScrollOffset, scrollListBoxSelection(list); offset != 11 || selected != -1 {
 		t.Fatalf("after two upward detents, offset = %d and selection = %d, want 11 and -1", offset, selected)
 	}
 	AddScrollListBoxLine(list, "seven")
-	if got := d.Field_13_1; got != 0 {
+	if got := d.ScrollOffset; got != 0 {
 		t.Fatalf("adding a line at capacity should keep row two in view, offset = %d", got)
 	}
-	if got := alloc.GoString16S(scrollListBoxItems(d)[5].Text[:]); got != "seven" || d.Field_11_0 != 6 {
-		t.Fatalf("newest line = %q, count = %d", got, d.Field_11_0)
+	if got := alloc.GoString16S(scrollListBoxItems(d)[5].Text[:]); got != "seven" || d.ItemCount != 6 {
+		t.Fatalf("newest line = %q, count = %d", got, d.ItemCount)
 	}
 	list.Func93(&WindowMouseState{State: input.NOX_MOUSE_WHEEL_DOWN, Wheel: -10})
 	AddScrollListBoxLine(list, "eight")
-	if got := int(d.Field_13_1); got != scrollListBoxMaxOffset(d) {
+	if got := int(d.ScrollOffset); got != scrollListBoxMaxOffset(d) {
 		t.Fatalf("new output should follow the bottom, offset = %d", got)
 	}
 }
@@ -438,7 +438,7 @@ func TestScrollListBoxTextWheelReachesBottomOfSingleWrappedItem(t *testing.T) {
 	t.Cleanup(g.DestroyAll)
 	parent := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 200, 200, nil)
 	list := NewScrollListBoxRaw(g, parent, StatusEnabled, 0, 0, 160, 34,
-		&WindowData{Style: StyleScrollListBox}, &ScrollListBoxData{Count: 1, Line_height: 10})
+		&WindowData{Style: StyleScrollListBox}, &ScrollListBoxData{Capacity: 1, LineHeight: 10})
 	slider := NewSliderRaw(g, parent, StatusEnabled, 160, 10, 10, 16,
 		&WindowData{Style: StyleVertSlider}, &SliderData{})
 	up := g.NewWindowRaw(parent, StatusEnabled, 160, 0, 10, 10, nil)
@@ -447,19 +447,19 @@ func TestScrollListBoxTextWheelReachesBottomOfSingleWrappedItem(t *testing.T) {
 	SetScrollListBoxTextMode(list)
 	d := scrollListBoxData(list)
 	AddScrollListBoxLine(list, "wrapped text")
-	d.Items.Field_130 = 88 // Eight wrapped lines stored in a single list item.
+	d.Items.LineHeight = 88 // Eight wrapped lines stored in a single list item.
 	scrollListBoxReflow(list)
 	if !EventRespBool(slider.Func93(AsWindowEvent(int(input.NOX_MOUSE_WHEEL_DOWN), 0, 0))) {
 		t.Fatal("wheel event over the sibling scrollbar was ignored")
 	}
-	if got := d.Field_13_1; got != 11 {
+	if got := d.ScrollOffset; got != 11 {
 		t.Fatalf("legacy wheel event scrolled %d pixels, want 11", got)
 	}
 	list.Func93(&WindowMouseState{State: input.NOX_MOUSE_WHEEL_DOWN, Wheel: -10})
-	if got := d.Field_13_1; got != 56 {
+	if got := d.ScrollOffset; got != 56 {
 		t.Fatalf("maximum offset = %d, want 56", got)
 	}
-	if got := sliderData(slider).Field3; got != 2 {
+	if got := sliderData(slider).Value; got != 2 {
 		t.Fatalf("thumb at bottom = %d, want the two-pixel legacy allowance", got)
 	}
 	list.Destroy()

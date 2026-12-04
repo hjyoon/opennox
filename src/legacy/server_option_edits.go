@@ -74,7 +74,7 @@ func changeServerOptionList(win *gui.Window, row uintptr) {
 		modeButton := serverOptionChild(serverWindows.options, 10119)
 		selected := int(serverOptionEvent(win, 16404, 0, 0))
 		data := (*gui.ScrollListBoxData)(win.WidgetData)
-		if data == nil || selected < 0 || selected >= int(data.Field_11_0) {
+		if data == nil || selected < 0 || selected >= int(data.ItemCount) {
 			return
 		}
 		title := serverOptionListRow(win, row)

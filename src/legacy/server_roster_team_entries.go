@@ -158,7 +158,7 @@ func colorServerRosterPlayer(playerID, teamID uint32) int {
 		data = (*gui.ScrollListBoxData)(list.WidgetData)
 	}
 	index := findServerRosterPlayer(playerID, false)
-	if data == nil || data.Items == nil || index < 0 || index >= int(data.Field_11_0) {
+	if data == nil || data.Items == nil || index < 0 || index >= int(data.ItemCount) {
 		return 0
 	}
 	color := 3
@@ -170,7 +170,7 @@ func colorServerRosterPlayer(playerID, teamID uint32) int {
 			}
 		}
 	}
-	g2ServerItems(data)[index].Field_129 = g2ServerPlayerColor(color)
+	g2ServerItems(data)[index].TextColor = g2ServerPlayerColor(color)
 	return 1
 }
 

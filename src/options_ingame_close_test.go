@@ -79,7 +79,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 	if guiOptionsRes != openedSize || viper.GetInt(configVideoWidth) != openedSize.X || viper.GetInt(configVideoHeight) != openedSize.Y {
 		t.Fatal("actual constructor did not synchronize the displayed and pending resolution")
 	}
-	for _, ptr := range []unsafe.Pointer{root.C(), root.ChildByID(351).C(), root.ChildByID(351).Field100().C(), quit.C()} {
+	for _, ptr := range []unsafe.Pointer{root.C(), root.ChildByID(351).C(), root.ChildByID(351).LastChild().C(), quit.C()} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= math.MaxUint32 {
 			t.Fatalf("native fixture pointer %p did not exceed 4 GiB", ptr)
 		}

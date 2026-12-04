@@ -42,7 +42,7 @@ func TestVoteWindowNativeSelectionPackets(t *testing.T) {
 		root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 240, 120, fn)
 		draw := gui.WindowData{Window: root, Style: gui.StyleScrollListBox}
 		roster = gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 200, 100,
-			&draw, &gui.ScrollListBoxData{Count: 4, Field_4: 1})
+			&draw, &gui.ScrollListBoxData{Capacity: 4, MultiSelect: 1})
 		roster.SetID(4320)
 		g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 20, 20, nil).SetID(4321)
 		return root

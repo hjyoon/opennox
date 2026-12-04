@@ -31,10 +31,10 @@ func TestScrollListBoxMeasuresScrollbarWidth(t *testing.T) {
 			}
 			draw := WindowData{Style: StyleScrollListBox}
 			draw.SetFont(r.Fonts.FontPtrByName("default"))
-			opts := ScrollListBoxData{Count: 3, Line_height: uint16(r.FontHeight(font))}
+			opts := ScrollListBoxData{Capacity: 3, LineHeight: uint16(r.FontHeight(font))}
 			wrapWidth := 141
 			if scrollbar {
-				opts.Field_3 = 1
+				opts.OwnsScrollbar = 1
 				wrapWidth -= 10
 			}
 			win := NewScrollListBoxRaw(g, nil, flags, 0, 0, 148, 140, &draw, &opts)
@@ -51,8 +51,8 @@ func TestScrollListBoxMeasuresScrollbarWidth(t *testing.T) {
 				}
 				d := scrollListBoxData(win)
 				item := scrollListBoxItems(d)[i]
-				if item.Field_130 != uint32(want) || item.Field_0 != uint32((i+1)*(want+1)) || d.Field_10 != item.Field_0 {
-					t.Errorf("scrollbar=%t oneLine=%t row=%d height=%d bottom=%d total=%d; want height=%d bottom=%d for width=%d", scrollbar, oneLine, i, item.Field_130, item.Field_0, d.Field_10, want, (i+1)*(want+1), wrapWidth)
+				if item.LineHeight != uint32(want) || item.ContentBottom != uint32((i+1)*(want+1)) || d.ContentHeight != item.ContentBottom {
+					t.Errorf("scrollbar=%t oneLine=%t row=%d height=%d bottom=%d total=%d; want height=%d bottom=%d for width=%d", scrollbar, oneLine, i, item.LineHeight, item.ContentBottom, d.ContentHeight, want, (i+1)*(want+1), wrapWidth)
 				}
 			}
 			win.Destroy()

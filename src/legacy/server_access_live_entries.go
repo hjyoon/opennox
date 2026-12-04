@@ -67,7 +67,7 @@ func findServerAccessPlayer(name *uint16) int32 {
 	if data == nil {
 		return -1
 	}
-	for row := 0; row < int(data.Field_11_0); row++ {
+	for row := 0; row < int(data.ItemCount); row++ {
 		entry := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(list, 16406, uintptr(row), 0)))
 		if entry != nil && equalLegacyWide(entry, name) {
 			return int32(row)

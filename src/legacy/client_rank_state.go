@@ -16,7 +16,7 @@ func clientRankDrawHighlight() {
 		return
 	}
 	pos := clientRankWindow(offset).GlobalPos()
-	h := int32(data.Line_height)
+	h := int32(data.LineHeight)
 	markerY := int32(pos.Y) + int32(clientRankHighlightRow)*h + h/2
 	r := GetClient().R2()
 	r.Data().SetColor2(noxcolor.RGBA5551(int32(clientRenderColors.yellow)))

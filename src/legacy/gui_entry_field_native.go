@@ -70,7 +70,7 @@ func newEntryFieldPE32(parent *gui.Window, flags gui.StatusFlags, x, y, width, h
 			Style: 288, EnColorVal: draw.TextColorVal, HlColorVal: 0x80000000,
 			SelColorVal: 0x80000000, TextColorVal: draw.TextColorVal,
 		}
-		listData := gui.ScrollListBoxData{Count: 128, Line_height: 10, Field_2: 1, Field_3: 1}
+		listData := gui.ScrollListBoxData{Capacity: 128, LineHeight: 10, OverwriteWhenFull: 1, OwnsScrollbar: 1}
 		list := Nox_gui_newScrollListBox_4A4310(nil, 17584, 0, height, 110, 119, &listDraw, &listData)
 		if list == nil {
 			win.Destroy()

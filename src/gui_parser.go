@@ -321,8 +321,8 @@ func (p *guiParser) parseDataField(typ string, buf string, text *gui.TextSources
 		d.Min = uint32(v)
 		v, buf = gui.ParseNextUintField(buf)
 		d.Max = uint32(v)
-		d.Field2 = 0
-		d.Field3 = 0
+		d.PixelsPerValueBits = 0
+		d.Value = 0
 		return d, true
 	case "SCROLLLISTBOX":
 		if p.widgets.scrollBox == nil {
@@ -331,19 +331,19 @@ func (p *guiParser) parseDataField(typ string, buf string, text *gui.TextSources
 		d := p.widgets.scrollBox
 		*d = gui.ScrollListBoxData{}
 		v, buf = gui.ParseNextUintField(buf)
-		d.Count = uint16(v)
+		d.Capacity = uint16(v)
 		v, buf = gui.ParseNextUintField(buf)
-		d.Line_height = uint16(v)
+		d.LineHeight = uint16(v)
 		v, buf = gui.ParseNextUintField(buf)
-		d.Field_1 = uint32(v)
+		d.KeepInsertedLineVisible = uint32(v)
 		v, buf = gui.ParseNextUintField(buf)
-		d.Field_2 = uint32(v)
+		d.OverwriteWhenFull = uint32(v)
 		v, buf = gui.ParseNextUintField(buf)
-		d.Field_3 = uint32(v)
+		d.OwnsScrollbar = uint32(v)
 		v, buf = gui.ParseNextUintField(buf)
-		d.Field_4 = uint32(v)
+		d.MultiSelect = uint32(v)
 		v, buf = gui.ParseNextUintField(buf)
-		d.Field_5 = uint32(v)
+		d.RequireSelection = uint32(v)
 		return d, true
 	case "ENTRYFIELD":
 		if p.widgets.entryField == nil {

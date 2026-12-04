@@ -14,7 +14,7 @@ func TestSaveListSelectedSlotNative(t *testing.T) {
 	t.Cleanup(g.DestroyAll)
 	draw := gui.WindowData{Style: gui.StyleScrollListBox | gui.StyleMouseTrack}
 	win := gui.NewScrollListBoxRaw(g, nil, gui.StatusEnabled, 0, 0, 200, 300, &draw,
-		&gui.ScrollListBoxData{Count: NOX_SAVEGAME_XXX_MAX, Line_height: 17})
+		&gui.ScrollListBoxData{Capacity: NOX_SAVEGAME_XXX_MAX, LineHeight: 17})
 	if win == nil {
 		t.Fatal("native save list constructor returned nil")
 	}
@@ -23,8 +23,8 @@ func TestSaveListSelectedSlotNative(t *testing.T) {
 		if uintptr(unsafe.Pointer(win)) <= uintptr(^uint32(0)) || uintptr(win.WidgetData) <= uintptr(^uint32(0)) {
 			t.Fatal("save list must exercise native pointers above 4 GiB")
 		}
-		if unsafe.Offsetof(d.Field_9) != 48 {
-			t.Fatalf("LP64 slider offset=%d, want the former PE32 selection offset 48", unsafe.Offsetof(d.Field_9))
+		if unsafe.Offsetof(d.ScrollSlider) != 48 {
+			t.Fatalf("LP64 slider offset=%d, want the former PE32 selection offset 48", unsafe.Offsetof(d.ScrollSlider))
 		}
 	}
 	for i := range NOX_SAVEGAME_XXX_MAX {
@@ -46,8 +46,8 @@ func TestSaveListSelectedSlotNative(t *testing.T) {
 	// A real unrelated native Window pointer in the LP64 slider field must
 	// never become an array index or replace the list's selected slot.
 	slider := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 10, 10, nil)
-	d.Field_9 = unsafe.Pointer(slider)
-	t.Cleanup(func() { d.Field_9 = nil })
+	d.ScrollSlider = unsafe.Pointer(slider)
+	t.Cleanup(func() { d.ScrollSlider = nil })
 	win.Func94(gui.AsWindowEvent(0x4013, 1, 0))
 	if ind, ok := saveListSelectedSlot(win, NOX_SAVEGAME_XXX_MAX); ind != 1 || !ok {
 		t.Fatalf("native slot with slider pointer = (%d, %t), want (1, true)", ind, ok)

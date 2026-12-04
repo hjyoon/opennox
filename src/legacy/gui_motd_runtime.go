@@ -51,15 +51,15 @@ func Nox_xxx_guiMotdLoad_4465C0() unsafe.Pointer {
 	thumb := root.ChildByID(4204)
 	down := root.ChildByID(4205)
 	up := root.ChildByID(4206)
-	if widget == nil || thumb == nil || down == nil || up == nil || thumb.Field100Ptr == nil {
+	if widget == nil || thumb == nil || down == nil || up == nil || thumb.LastChildPtr == nil {
 		return nil
 	}
-	thumb.Field100Ptr.SizeVal = image.Pt(16, 10)
+	thumb.LastChildPtr.SizeVal = image.Pt(16, 10)
 	gui.ButtonSetImage(thumb, nil, nil, slider, lit, lit)
 	thumb.DrawData().Window = list
 	down.DrawData().Window = list
 	up.DrawData().Window = list
-	widget.Field_9, widget.Field_7, widget.Field_8 = thumb.C(), down.C(), up.C()
+	widget.ScrollSlider, widget.ScrollUpButton, widget.ScrollDownButton = thumb.C(), down.C(), up.C()
 	gui.SetScrollListBoxTextMode(list)
 	return root.C()
 }

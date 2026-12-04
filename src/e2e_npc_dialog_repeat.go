@@ -34,11 +34,11 @@ func e2eNPCDialogText479B00(root *gui.Window) (string, error) {
 		return "", fmt.Errorf("stock dialog title/list is missing")
 	}
 	d := (*gui.ScrollListBoxData)(list.WidgetData)
-	if d.Items == nil || d.Field_11_0 == 0 || d.Field_11_0 > d.Count {
-		return "", fmt.Errorf("stock dialog list has invalid population %d/%d", d.Field_11_0, d.Count)
+	if d.Items == nil || d.ItemCount == 0 || d.ItemCount > d.Capacity {
+		return "", fmt.Errorf("stock dialog list has invalid population %d/%d", d.ItemCount, d.Capacity)
 	}
 	parts := []string{title.DrawData().Text()}
-	for _, item := range unsafe.Slice(d.Items, int(d.Field_11_0)) {
+	for _, item := range unsafe.Slice(d.Items, int(d.ItemCount)) {
 		parts = append(parts, alloc.GoString16(&item.Text[0]))
 	}
 	return strings.Join(parts, "\n"), nil

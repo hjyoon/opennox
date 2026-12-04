@@ -14,11 +14,12 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+// ScrollListBoxItem follows the PE32 record initialized by GAME.EXE 004A4310.
 type ScrollListBoxItem struct {
-	Field_0   uint32      // 0, 0; cumulative bottom edge in pixels
-	Text      [256]uint16 // 1, 4
-	Field_129 uint32      // 129, 516; text color
-	Field_130 uint32      // 130, 520; rendered line height
+	ContentBottom uint32      // 0, 0; cumulative bottom edge in pixels
+	Text          [256]uint16 // 1, 4
+	TextColor     uint32      // 129, 516; text color
+	LineHeight    uint32      // 130, 520; rendered line height
 }
 
 // Stock 004A94A0 palette, indexed by the add-line event's second argument.
@@ -30,24 +31,26 @@ var scrollListBoxColors = [...]noxcolor.RGBA5551{
 	noxcolor.Cyan, noxcolor.Orange, noxcolor.Yellow, noxcolor.LightYellow,
 }
 
+// ScrollListBoxData fields record the word index and byte offset in the
+// original PE32 layout used by GAME.EXE 004A4310.
 type ScrollListBoxData struct {
-	Count       uint16             // 0, 0
-	Line_height uint16             // 0, 2
-	Field_1     uint32             // 1, 4; keep the inserted line visible
-	Field_2     uint32             // 2, 8; overwrite when full
-	Field_3     uint32             // 3, 12; constructor-owned scrollbar
-	Field_4     uint32             // 4, 16; multiple selection
-	Field_5     uint32             // 5, 20; selection required
-	Items       *ScrollListBoxItem // 6, 24
-	Field_7     unsafe.Pointer     // 7, 28; up button
-	Field_8     unsafe.Pointer     // 8, 32; down button
-	Field_9     unsafe.Pointer     // 9, 36; slider
-	Field_10    uint32             // 10, 40; total content height
-	Field_11_0  uint16             // 11, 44; number of populated items
-	Field_11_1  uint16             // 11, 46; insertion position
-	Field_12    *uint32            // 12, 48; selected indices for multiselect
-	Field_13_0  uint16             // 13, 52; viewport height
-	Field_13_1  uint16             // 13, 54; scroll offset
+	Capacity                uint16             // 0, 0
+	LineHeight              uint16             // 0, 2
+	KeepInsertedLineVisible uint32             // 1, 4; keep the inserted line visible
+	OverwriteWhenFull       uint32             // 2, 8; overwrite when full
+	OwnsScrollbar           uint32             // 3, 12; constructor-owned scrollbar
+	MultiSelect             uint32             // 4, 16; multiple selection
+	RequireSelection        uint32             // 5, 20; selection required
+	Items                   *ScrollListBoxItem // 6, 24
+	ScrollUpButton          unsafe.Pointer     // 7, 28; up button
+	ScrollDownButton        unsafe.Pointer     // 8, 32; down button
+	ScrollSlider            unsafe.Pointer     // 9, 36; slider
+	ContentHeight           uint32             // 10, 40; total content height
+	ItemCount               uint16             // 11, 44; number of populated items
+	InsertIndex             uint16             // 11, 46; insertion position
+	SelectedIndices         *uint32            // 12, 48; selected indices for multiselect
+	ViewportHeight          uint16             // 13, 52; viewport height
+	ScrollOffset            uint16             // 13, 54; scroll offset
 }
 
 func (d *ScrollListBoxData) CWidgetData() unsafe.Pointer {
@@ -75,12 +78,12 @@ func NewScrollListBoxRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, 
 		return nil
 	}
 	if g.Render() != nil {
-		if fh := g.Render().FontHeight(g.Render().Fonts.AsFont(draw.FontC())); int(opts.Line_height) < fh {
-			opts.Line_height = uint16(fh)
+		if fh := g.Render().FontHeight(g.Render().Fonts.AsFont(draw.FontC())); int(opts.LineHeight) < fh {
+			opts.LineHeight = uint16(fh)
 		}
 	}
-	if opts.Line_height == 0 {
-		opts.Line_height = 1
+	if opts.LineHeight == 0 {
+		opts.LineHeight = 1
 	}
 	win := g.NewWindowRaw(parent, status, px, py, w, h, scrollListBoxProcPre)
 	if win == nil {
@@ -94,27 +97,27 @@ func NewScrollListBoxRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, 
 
 	d, _ := newGUIData(g, ScrollListBoxData{})
 	*d = *opts
-	if d.Count != 0 {
-		items, _ := makeGUIData(g, []ScrollListBoxItem(nil), int(d.Count))
+	if d.Capacity != 0 {
+		items, _ := makeGUIData(g, []ScrollListBoxItem(nil), int(d.Capacity))
 		d.Items = &items[0]
 	}
-	d.Field_10 = 0
-	d.Field_11_0 = 0
-	d.Field_11_1 = 0
-	d.Field_13_0 = uint16(max(h-scrollListBoxTitleHeight(win), 0))
-	d.Field_13_1 = 0
-	if d.Field_4 != 0 && d.Count != 0 {
-		selected, _ := makeGUIData(g, []uint32(nil), int(d.Count))
+	d.ContentHeight = 0
+	d.ItemCount = 0
+	d.InsertIndex = 0
+	d.ViewportHeight = uint16(max(h-scrollListBoxTitleHeight(win), 0))
+	d.ScrollOffset = 0
+	if d.MultiSelect != 0 && d.Capacity != 0 {
+		selected, _ := makeGUIData(g, []uint32(nil), int(d.Capacity))
 		for i := range selected {
 			selected[i] = ^uint32(0)
 		}
-		d.Field_12 = &selected[0]
+		d.SelectedIndices = &selected[0]
 	} else {
-		d.Field_12 = nil
+		d.SelectedIndices = nil
 	}
 	win.WidgetData = unsafe.Pointer(d)
 	scrollListBoxExts[win] = &scrollListBoxExt{selection: -1}
-	if d.Field_3 != 0 {
+	if d.OwnsScrollbar != 0 {
 		var assets ScrollListBoxAssets
 		if len(assetsArg) != 0 {
 			assets = assetsArg[0]
@@ -174,7 +177,7 @@ func scrollListBoxInitControls(g *GUI, win *Window, status StatusFlags, w, h int
 	if up == nil {
 		return false
 	}
-	d.Field_7 = unsafe.Pointer(up)
+	d.ScrollUpButton = unsafe.Pointer(up)
 
 	downDraw := scrollListBoxControlDraw(win, StylePushButton,
 		[4]string{"DefaultLBDownButton", "DefaultLBDownButtonLit", "DefaultLBDownButtonDis", "DefaultLBDownButtonLit"},
@@ -183,7 +186,7 @@ func scrollListBoxInitControls(g *GUI, win *Window, status StatusFlags, w, h int
 	if down == nil {
 		return false
 	}
-	d.Field_8 = unsafe.Pointer(down)
+	d.ScrollDownButton = unsafe.Pointer(down)
 
 	sliderDraw := scrollListBoxControlDraw(win, StyleVertSlider,
 		[4]string{"DefaultSliderThumb", "DefaultSliderThumbLit", "DefaultSliderThumbDis", "DefaultSliderThumbLit"},
@@ -193,7 +196,7 @@ func scrollListBoxInitControls(g *GUI, win *Window, status StatusFlags, w, h int
 	if slider == nil {
 		return false
 	}
-	d.Field_9 = unsafe.Pointer(slider)
+	d.ScrollSlider = unsafe.Pointer(slider)
 	return true
 }
 
@@ -205,9 +208,9 @@ func scrollListBoxLayoutControls(win *Window, size image.Point) {
 	titleH := scrollListBoxTitleHeight(win)
 	innerH := max(size.Y-titleH, 0)
 
-	up := scrollListBoxWindow(d.Field_7)
-	down := scrollListBoxWindow(d.Field_8)
-	slider := scrollListBoxWindow(d.Field_9)
+	up := scrollListBoxWindow(d.ScrollUpButton)
+	down := scrollListBoxWindow(d.ScrollDownButton)
+	slider := scrollListBoxWindow(d.ScrollSlider)
 	if up != nil {
 		up.SetPos(image.Pt(size.X-up.Size().X, titleH))
 	}
@@ -225,7 +228,7 @@ func scrollListBoxLayoutControls(win *Window, size image.Point) {
 		slider.SetPos(image.Pt(size.X-slider.Size().X, titleH+upH))
 		slider.SetSize(image.Pt(slider.Size().X, max(innerH-upH-downH, 0)))
 	}
-	d.Field_13_0 = uint16(min(max(innerH, 0), int(^uint16(0))))
+	d.ViewportHeight = uint16(min(max(innerH, 0), int(^uint16(0))))
 }
 
 func scrollListBoxData(win *Window) *ScrollListBoxData {
@@ -238,7 +241,7 @@ func scrollListBoxData(win *Window) *ScrollListBoxData {
 // AttachScrollListBoxControls connects sibling controls declared in a WND file.
 func AttachScrollListBoxControls(list, up, down, slider *Window) {
 	d := scrollListBoxData(list)
-	d.Field_7, d.Field_8, d.Field_9 = up.C(), down.C(), slider.C()
+	d.ScrollUpButton, d.ScrollDownButton, d.ScrollSlider = up.C(), down.C(), slider.C()
 	up.DrawData().Window = list
 	down.DrawData().Window = list
 	slider.DrawData().Window = list
@@ -254,7 +257,7 @@ func SetScrollListBoxTextMode(list *Window) {
 	}
 	ext.textOnly = true
 	d := scrollListBoxData(list)
-	for _, ptr := range [...]unsafe.Pointer{d.Field_7, d.Field_8, d.Field_9} {
+	for _, ptr := range [...]unsafe.Pointer{d.ScrollUpButton, d.ScrollDownButton, d.ScrollSlider} {
 		control := scrollListBoxWindow(ptr)
 		if control != nil && control.Parent() != list {
 			controlExt := control.ext()
@@ -288,10 +291,10 @@ func AddScrollListBoxLineColor(win *Window, text string, colorIndex int) {
 }
 
 func scrollListBoxItems(d *ScrollListBoxData) []ScrollListBoxItem {
-	if d == nil || d.Items == nil || d.Count == 0 {
+	if d == nil || d.Items == nil || d.Capacity == 0 {
 		return nil
 	}
-	return unsafe.Slice(d.Items, int(d.Count))
+	return unsafe.Slice(d.Items, int(d.Capacity))
 }
 
 func scrollListBoxSelection(win *Window) int {
@@ -328,13 +331,13 @@ func scrollListBoxNotify(win *Window, code int, a1, a2 uintptr) {
 }
 
 func scrollListBoxSelected(d *ScrollListBoxData, win *Window, ind int) bool {
-	if d.Field_4 == 0 {
+	if d.MultiSelect == 0 {
 		return scrollListBoxSelection(win) == ind
 	}
-	if d.Field_12 == nil {
+	if d.SelectedIndices == nil {
 		return false
 	}
-	for _, v := range unsafe.Slice(d.Field_12, int(d.Count)) {
+	for _, v := range unsafe.Slice(d.SelectedIndices, int(d.Capacity)) {
 		if int32(v) < 0 {
 			break
 		}
@@ -346,12 +349,12 @@ func scrollListBoxSelected(d *ScrollListBoxData, win *Window, ind int) bool {
 }
 
 func scrollListBoxClearSelection(d *ScrollListBoxData, win *Window) {
-	if d.Field_4 == 0 {
+	if d.MultiSelect == 0 {
 		scrollListBoxSetSelection(win, -1)
 		return
 	}
-	if d.Field_12 != nil {
-		selected := unsafe.Slice(d.Field_12, int(d.Count))
+	if d.SelectedIndices != nil {
+		selected := unsafe.Slice(d.SelectedIndices, int(d.Capacity))
 		for i := range selected {
 			selected[i] = ^uint32(0)
 		}
@@ -359,20 +362,20 @@ func scrollListBoxClearSelection(d *ScrollListBoxData, win *Window) {
 }
 
 func scrollListBoxToggleSelection(d *ScrollListBoxData, win *Window, ind int) {
-	if d.Field_4 == 0 {
-		if ind == scrollListBoxSelection(win) && d.Field_5 == 0 {
+	if d.MultiSelect == 0 {
+		if ind == scrollListBoxSelection(win) && d.RequireSelection == 0 {
 			ind = -1
 		}
-		if ind < 0 && d.Field_5 != 0 {
+		if ind < 0 && d.RequireSelection != 0 {
 			return
 		}
 		scrollListBoxSetSelection(win, ind)
 		return
 	}
-	if d.Field_12 == nil || ind < 0 {
+	if d.SelectedIndices == nil || ind < 0 {
 		return
 	}
-	sel := unsafe.Slice(d.Field_12, int(d.Count))
+	sel := unsafe.Slice(d.SelectedIndices, int(d.Capacity))
 	for i, v := range sel {
 		if int32(v) < 0 {
 			sel[i] = uint32(ind)
@@ -395,13 +398,13 @@ func scrollListBoxIndexAt(win *Window, pos image.Point) int {
 		return -1
 	}
 	top := win.GlobalPos().Y + scrollListBoxTitleHeight(win)
-	rel := pos.Y - top + int(d.Field_13_1)
-	if rel < int(d.Field_13_1) || rel >= int(d.Field_13_1)+int(d.Field_13_0) {
+	rel := pos.Y - top + int(d.ScrollOffset)
+	if rel < int(d.ScrollOffset) || rel >= int(d.ScrollOffset)+int(d.ViewportHeight) {
 		return -1
 	}
 	items := scrollListBoxItems(d)
-	for i := 0; i < int(d.Field_11_0); i++ {
-		if rel < int(items[i].Field_0) {
+	for i := 0; i < int(d.ItemCount); i++ {
+		if rel < int(items[i].ContentBottom) {
 			return i
 		}
 	}
@@ -413,7 +416,7 @@ func scrollListBoxSetScroll(win *Window, off int) {
 }
 
 func scrollListBoxMaxOffset(d *ScrollListBoxData) int {
-	return min(max(int(d.Field_10)-int(d.Field_13_0)+1, 0), int(^uint16(0)))
+	return min(max(int(d.ContentHeight)-int(d.ViewportHeight)+1, 0), int(^uint16(0)))
 }
 
 func scrollListBoxSetScrollImpl(win *Window, off int, updateSlider bool) {
@@ -426,11 +429,11 @@ func scrollListBoxSetScrollImpl(win *Window, off int, updateSlider bool) {
 
 func scrollListBoxApplyScroll(d *ScrollListBoxData, off int, updateSlider bool) {
 	off = min(off, int(^uint16(0)))
-	d.Field_13_1 = uint16(off)
+	d.ScrollOffset = uint16(off)
 	if !updateSlider {
 		return
 	}
-	if slider := scrollListBoxWindow(d.Field_9); slider != nil {
+	if slider := scrollListBoxWindow(d.ScrollSlider); slider != nil {
 		sd := (*SliderData)(slider.WidgetData)
 		if sd != nil {
 			value := int(sd.Max) - off
@@ -443,18 +446,18 @@ func scrollListBoxApplyScroll(d *ScrollListBoxData, off int, updateSlider bool) 
 
 func scrollListBoxScrollLines(win *Window, lines int) {
 	d := scrollListBoxData(win)
-	if d == nil || d.Field_11_0 == 0 {
+	if d == nil || d.ItemCount == 0 {
 		return
 	}
 	items := scrollListBoxItems(d)
 	cur := 0
-	for cur < int(d.Field_11_0) && int(items[cur].Field_0) <= int(d.Field_13_1) {
+	for cur < int(d.ItemCount) && int(items[cur].ContentBottom) <= int(d.ScrollOffset) {
 		cur++
 	}
-	cur = min(max(cur+lines, 0), int(d.Field_11_0)-1)
+	cur = min(max(cur+lines, 0), int(d.ItemCount)-1)
 	off := 0
 	if cur > 0 {
-		off = int(items[cur-1].Field_0) + 1
+		off = int(items[cur-1].ContentBottom) + 1
 	}
 	// GAME.EXE 4A2D10 aligns wheel and arrow steps to the start of a row.
 	scrollListBoxApplyScroll(d, off, true)
@@ -462,10 +465,10 @@ func scrollListBoxScrollLines(win *Window, lines int) {
 
 // Move by a rendered line even when a single item wraps across the viewport.
 func scrollListBoxScrollText(win *Window, d *ScrollListBoxData, lines int) {
-	lineHeight := int(d.Line_height) + 1
+	lineHeight := int(d.LineHeight) + 1
 	limit := scrollListBoxMaxOffset(d)/lineHeight + 1
 	steps := min(max(lines, -limit), limit)
-	scrollListBoxSetScroll(win, int(d.Field_13_1)+steps*lineHeight)
+	scrollListBoxSetScroll(win, int(d.ScrollOffset)+steps*lineHeight)
 }
 
 func scrollListBoxReflow(win *Window) {
@@ -475,55 +478,55 @@ func scrollListBoxReflow(win *Window) {
 	}
 	items := scrollListBoxItems(d)
 	total := 0
-	for i := 0; i < int(d.Field_11_0); i++ {
-		total += int(items[i].Field_130) + 1
-		items[i].Field_0 = uint32(total)
+	for i := 0; i < int(d.ItemCount); i++ {
+		total += int(items[i].LineHeight) + 1
+		items[i].ContentBottom = uint32(total)
 	}
-	d.Field_10 = uint32(total)
-	if slider := scrollListBoxWindow(d.Field_9); slider != nil {
-		maxOff := max(total-int(d.Field_13_0)+3, 0)
+	d.ContentHeight = uint32(total)
+	if slider := scrollListBoxWindow(d.ScrollSlider); slider != nil {
+		maxOff := max(total-int(d.ViewportHeight)+3, 0)
 		slider.Func94(AsWindowEvent(0x400B, 0, uintptr(maxOff)))
 	}
-	scrollListBoxSetScroll(win, int(d.Field_13_1))
+	scrollListBoxSetScroll(win, int(d.ScrollOffset))
 }
 
 func scrollListBoxAddLine(win *Window, str string, colorArg int) bool {
 	d := scrollListBoxData(win)
-	if d == nil || d.Count == 0 {
+	if d == nil || d.Capacity == 0 {
 		return false
 	}
 	textOnly := scrollListBoxIsText(win)
-	followEnd := textOnly && d.Field_1 != 0 && int(d.Field_13_1) >= scrollListBoxMaxOffset(d)
+	followEnd := textOnly && d.KeepInsertedLineVisible != 0 && int(d.ScrollOffset) >= scrollListBoxMaxOffset(d)
 	items := scrollListBoxItems(d)
-	ind := min(int(d.Field_11_1), int(d.Field_11_0))
-	if textOnly && d.Field_2 != 0 && d.Field_11_0 >= d.Count {
+	ind := min(int(d.InsertIndex), int(d.ItemCount))
+	if textOnly && d.OverwriteWhenFull != 0 && d.ItemCount >= d.Capacity {
 		scrollListBoxDelete(win, 0)
 		ind = max(ind-1, 0)
 	}
-	if int(d.Field_11_0) >= int(d.Count) {
-		if d.Field_2 == 0 {
+	if int(d.ItemCount) >= int(d.Capacity) {
+		if d.OverwriteWhenFull == 0 {
 			return false
 		}
 		ind = min(ind, len(items)-1)
 		scrollListBoxNotify(win, 0x401B, 1, 0)
 		copy(items[ind+1:], items[ind:len(items)-1])
 	} else {
-		copy(items[ind+1:int(d.Field_11_0)+1], items[ind:int(d.Field_11_0)])
-		d.Field_11_0++
+		copy(items[ind+1:int(d.ItemCount)+1], items[ind:int(d.ItemCount)])
+		d.ItemCount++
 	}
-	d.Field_11_1 = uint16(min(ind+1, int(d.Field_11_0)))
+	d.InsertIndex = uint16(min(ind+1, int(d.ItemCount)))
 	item := &items[ind]
 	*item = ScrollListBoxItem{}
 	str = strings.TrimSuffix(str, "\n")
 	alloc.StrCopyZero16(item.Text[:], str)
-	item.Field_129 = win.DrawData().TextColorVal
+	item.TextColor = win.DrawData().TextColorVal
 	if colorArg >= 0 && colorArg < len(scrollListBoxColors) {
-		item.Field_129 = scrollListBoxColors[colorArg].Color32()
+		item.TextColor = scrollListBoxColors[colorArg].Color32()
 	}
-	height := int(d.Line_height)
+	height := int(d.LineHeight)
 	if r := win.GUI().Render(); r != nil {
 		wrapWidth := win.Size().X - 7
-		if d.Field_3 != 0 {
+		if d.OwnsScrollbar != 0 {
 			wrapWidth -= 10
 		}
 		if win.Flags.Has(StatusOneLine) {
@@ -532,7 +535,7 @@ func scrollListBoxAddLine(win *Window, str string, colorArg int) bool {
 			height = sz.Y
 		}
 	}
-	item.Field_130 = uint32(max(height, 1))
+	item.LineHeight = uint32(max(height, 1))
 	scrollListBoxReflow(win)
 	if textOnly {
 		if followEnd {
@@ -540,11 +543,11 @@ func scrollListBoxAddLine(win *Window, str string, colorArg int) bool {
 		}
 		return true
 	}
-	if d.Field_1 != 0 {
-		for int(item.Field_0) >= int(d.Field_13_1)+int(d.Field_13_0) {
-			old := d.Field_13_1
+	if d.KeepInsertedLineVisible != 0 {
+		for int(item.ContentBottom) >= int(d.ScrollOffset)+int(d.ViewportHeight) {
+			old := d.ScrollOffset
 			scrollListBoxScrollLines(win, 1)
-			if old == d.Field_13_1 {
+			if old == d.ScrollOffset {
 				break
 			}
 		}
@@ -554,21 +557,21 @@ func scrollListBoxAddLine(win *Window, str string, colorArg int) bool {
 
 func scrollListBoxDelete(win *Window, ind int) bool {
 	d := scrollListBoxData(win)
-	if d == nil || ind < 0 || ind >= int(d.Field_11_0) {
+	if d == nil || ind < 0 || ind >= int(d.ItemCount) {
 		return false
 	}
 	items := scrollListBoxItems(d)
 	if scrollListBoxIsText(win) {
-		height := int(items[ind].Field_130) + 1
-		start := int(items[ind].Field_0) - height
-		removed := min(max(int(d.Field_13_1)-start, 0), height)
-		d.Field_13_1 -= uint16(removed)
+		height := int(items[ind].LineHeight) + 1
+		start := int(items[ind].ContentBottom) - height
+		removed := min(max(int(d.ScrollOffset)-start, 0), height)
+		d.ScrollOffset -= uint16(removed)
 	}
-	copy(items[ind:], items[ind+1:int(d.Field_11_0)])
-	d.Field_11_0--
-	d.Field_11_1 = d.Field_11_0
-	items[d.Field_11_0] = ScrollListBoxItem{}
-	if d.Field_4 == 0 {
+	copy(items[ind:], items[ind+1:int(d.ItemCount)])
+	d.ItemCount--
+	d.InsertIndex = d.ItemCount
+	items[d.ItemCount] = ScrollListBoxItem{}
+	if d.MultiSelect == 0 {
 		sel := scrollListBoxSelection(win)
 		if sel == ind {
 			scrollListBoxSetSelection(win, -1)
@@ -595,9 +598,9 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 			alloc.FreePtr(unsafe.Pointer(d.Items))
 			d.Items = nil
 		}
-		if d.Field_12 != nil {
-			alloc.FreePtr(unsafe.Pointer(d.Field_12))
-			d.Field_12 = nil
+		if d.SelectedIndices != nil {
+			alloc.FreePtr(unsafe.Pointer(d.SelectedIndices))
+			d.SelectedIndices = nil
 		}
 		alloc.FreePtr(win.WidgetData)
 		win.WidgetData = nil
@@ -615,16 +618,16 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	switch e.EventCode() {
 	case 0x4000, 0x4007:
 		ptr := windowEventArg1Pointer(e, a1)
-		if ptr != nil && ptr == d.Field_7 && d.Field_13_1 > 0 {
+		if ptr != nil && ptr == d.ScrollUpButton && d.ScrollOffset > 0 {
 			scrollListBoxScrollLines(win, -1)
-		} else if ptr != nil && ptr == d.Field_8 && int(d.Field_13_1)+int(d.Field_13_0) <= int(d.Field_10) {
+		} else if ptr != nil && ptr == d.ScrollDownButton && int(d.ScrollOffset)+int(d.ViewportHeight) <= int(d.ContentHeight) {
 			scrollListBoxScrollLines(win, 1)
 		}
 	case 0x4004:
 		scrollListBoxLayoutControls(win, image.Pt(int(a1), int(a2)))
 		scrollListBoxReflow(win)
 	case 0x4009:
-		if slider := scrollListBoxWindow(d.Field_9); slider != nil {
+		if slider := scrollListBoxWindow(d.ScrollSlider); slider != nil {
 			if sd := (*SliderData)(slider.WidgetData); sd != nil {
 				// The slider has already positioned its thumb. The original
 				// 4A30D0 path updates only the list offset here; feeding the
@@ -646,63 +649,63 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 			items[i] = ScrollListBoxItem{}
 		}
 		if a1 != 1 {
-			d.Field_13_1 = 0
+			d.ScrollOffset = 0
 		}
-		d.Field_10, d.Field_11_0, d.Field_11_1 = 0, 0, 0
+		d.ContentHeight, d.ItemCount, d.InsertIndex = 0, 0, 0
 		scrollListBoxClearSelection(d, win)
 		scrollListBoxReflow(win)
 	case 0x4012:
 		if int(a1) < 0 {
-			d.Field_11_1 = 0
+			d.InsertIndex = 0
 		} else {
-			d.Field_11_1 = uint16(min(int(a1), int(d.Field_11_0)))
+			d.InsertIndex = uint16(min(int(a1), int(d.ItemCount)))
 		}
 	case 0x4013:
 		ind := int(a1)
-		if ind < 0 || ind >= int(d.Field_11_0) || scrollListBoxItems(d)[ind].Text[0] == 0 {
+		if ind < 0 || ind >= int(d.ItemCount) || scrollListBoxItems(d)[ind].Text[0] == 0 {
 			scrollListBoxClearSelection(d, win)
 			return RawEventResp(0)
 		}
-		if d.Field_4 != 0 {
+		if d.MultiSelect != 0 {
 			scrollListBoxClearSelection(d, win)
 			scrollListBoxToggleSelection(d, win, ind)
 		} else {
 			scrollListBoxSetSelection(win, ind)
 		}
 		item := scrollListBoxItems(d)[ind]
-		if int(item.Field_0) < int(d.Field_13_1) {
-			scrollListBoxSetScroll(win, int(item.Field_0)-int(item.Field_130)-1)
-		} else if int(item.Field_0) > int(d.Field_13_1)+int(d.Field_13_0) {
-			scrollListBoxSetScroll(win, int(item.Field_0)-int(d.Field_13_0))
+		if int(item.ContentBottom) < int(d.ScrollOffset) {
+			scrollListBoxSetScroll(win, int(item.ContentBottom)-int(item.LineHeight)-1)
+		} else if int(item.ContentBottom) > int(d.ScrollOffset)+int(d.ViewportHeight) {
+			scrollListBoxSetScroll(win, int(item.ContentBottom)-int(d.ViewportHeight))
 		}
 	case 0x4014:
-		if d.Field_4 != 0 {
-			return RawEventResp(uintptr(unsafe.Pointer(d.Field_12)))
+		if d.MultiSelect != 0 {
+			return RawEventResp(uintptr(unsafe.Pointer(d.SelectedIndices)))
 		}
 		return RawEventResp(uintptr(scrollListBoxSelection(win)))
 	case 0x4015:
-		if d.Field_4 != 0 {
+		if d.MultiSelect != 0 {
 			scrollListBoxToggleSelection(d, win, int(a1))
 		}
 	case 0x4016:
 		ind := int(a1)
-		if ind >= 0 && ind < int(d.Field_11_0) {
+		if ind >= 0 && ind < int(d.ItemCount) {
 			return RawEventResp(uintptr(unsafe.Pointer(&scrollListBoxItems(d)[ind].Text[0])))
 		}
 	case 0x4017:
 		ind := int(a2)
-		if ind >= 0 && ind < int(d.Field_11_0) {
+		if ind >= 0 && ind < int(d.ItemCount) {
 			alloc.StrCopyZero16(scrollListBoxItems(d)[ind].Text[:], alloc.GoString16((*uint16)(windowEventArg1Pointer(e, a1))))
 		}
 	case 0x4018:
-		d.Field_7 = windowEventArg1Pointer(e, a1)
+		d.ScrollUpButton = windowEventArg1Pointer(e, a1)
 	case 0x4019:
-		d.Field_8 = windowEventArg1Pointer(e, a1)
+		d.ScrollDownButton = windowEventArg1Pointer(e, a1)
 	case 0x401A:
-		d.Field_9 = windowEventArg1Pointer(e, a1)
+		d.ScrollSlider = windowEventArg1Pointer(e, a1)
 		scrollListBoxReflow(win)
 	case 0x401B:
-		ind := min(int(a1), int(d.Field_11_0))
+		ind := min(int(a1), int(d.ItemCount))
 		for ind > 0 {
 			scrollListBoxDelete(win, 0)
 			ind--
@@ -710,8 +713,8 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	case 0x401C:
 		ind := int(a1)
 		off := 0
-		if ind > 0 && ind <= int(d.Field_11_0) {
-			off = int(scrollListBoxItems(d)[ind-1].Field_0) + 1
+		if ind > 0 && ind <= int(d.ItemCount) {
+			off = int(scrollListBoxItems(d)[ind-1].ContentBottom) + 1
 		}
 		scrollListBoxSetScroll(win, off)
 	}
@@ -727,23 +730,23 @@ func ScrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 
 func scrollListBoxMoveSelection(win *Window, delta int) {
 	d := scrollListBoxData(win)
-	if d == nil || d.Field_4 != 0 || d.Field_11_0 == 0 {
+	if d == nil || d.MultiSelect != 0 || d.ItemCount == 0 {
 		return
 	}
 	previous := scrollListBoxSelection(win)
 	ind := 0
 	if previous >= 0 {
-		ind = min(max(previous+delta, 0), int(d.Field_11_0)-1)
+		ind = min(max(previous+delta, 0), int(d.ItemCount)-1)
 	}
 	scrollListBoxSetSelection(win, ind)
-	offset := int(d.Field_13_1)
-	bottom := int(scrollListBoxItems(d)[ind].Field_0)
+	offset := int(d.ScrollOffset)
+	bottom := int(scrollListBoxItems(d)[ind].ContentBottom)
 	switch {
 	case previous < 0:
 		scrollListBoxScrollLines(win, 0)
 	case ind < previous && bottom < offset:
 		scrollListBoxScrollLines(win, -1)
-	case ind > previous && bottom > offset+int(d.Field_13_0):
+	case ind > previous && bottom > offset+int(d.ViewportHeight):
 		scrollListBoxScrollLines(win, 1)
 	}
 	scrollListBoxNotify(win, 0x4010, uintptr(unsafe.Pointer(win)), uintptr(ind))
@@ -779,16 +782,16 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 				scrollListBoxScrollText(win, d, -delta)
 				return RawEventResp(1)
 			}
-			rows := int(d.Field_11_0)
+			rows := int(d.ItemCount)
 			step, steps := -1, delta
 			if delta < 0 {
 				step, steps = 1, -max(delta, -rows)
 			}
 			for range min(steps, rows) {
-				if d.Field_4 == 0 {
+				if d.MultiSelect == 0 {
 					scrollListBoxMoveSelection(win, step)
-				} else if (step < 0 && d.Field_7 != nil && d.Field_13_1 > 0) ||
-					(step > 0 && d.Field_8 != nil && int(d.Field_13_1)+int(d.Field_13_0) <= int(d.Field_10)) {
+				} else if (step < 0 && d.ScrollUpButton != nil && d.ScrollOffset > 0) ||
+					(step > 0 && d.ScrollDownButton != nil && int(d.ScrollOffset)+int(d.ViewportHeight) <= int(d.ContentHeight)) {
 					scrollListBoxScrollLines(win, step)
 				}
 			}
@@ -844,7 +847,7 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 		data.SetClipRect(clip)
 		data.SetClipRect2(clip2)
 	}()
-	if d.Field_3 != 0 {
+	if d.OwnsScrollbar != 0 {
 		w -= 10
 	}
 	if win.Flags.Has(StatusSmoothText) {
@@ -894,22 +897,22 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 		data.SetClipRect2(image.Rectangle{Min: content.Min, Max: content.Max.Sub(image.Pt(1, 1))})
 	}
 	items := scrollListBoxItems(d)
-	for i := 0; i < int(d.Field_11_0); i++ {
+	for i := 0; i < int(d.ItemCount); i++ {
 		item := &items[i]
-		end := int(item.Field_0)
-		lineH := int(item.Field_130) + 1
+		end := int(item.ContentBottom)
+		lineH := int(item.LineHeight) + 1
 		start := end - lineH
-		if end <= int(d.Field_13_1) || start > int(d.Field_13_1)+int(d.Field_13_0) {
+		if end <= int(d.ScrollOffset) || start > int(d.ScrollOffset)+int(d.ViewportHeight) {
 			continue
 		}
-		y := top + start - int(d.Field_13_1)
+		y := top + start - int(d.ScrollOffset)
 		if scrollListBoxSelected(d, win, i) {
 			cl := draw.SelectedColor()
 			if _, _, _, a := cl.RGBA(); a != 0 {
 				r.DrawRectFilledOpaque(pos.X, y, w, lineH, cl)
 			}
 		}
-		r.Data().SetTextColor(noxcolor.RGBA5551(item.Field_129 >> 16))
+		r.Data().SetTextColor(noxcolor.RGBA5551(item.TextColor >> 16))
 		text := alloc.GoString16(&item.Text[0])
 		r.DrawStringWrapped(font, text, image.Rect(pos.X+5, y+2, pos.X+w-2, y+lineH))
 	}

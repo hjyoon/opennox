@@ -32,28 +32,28 @@ func sub_4A4800(d *C.nox_const_scroll_list_data) C.int {
 //export nox_xxx_wndListBox_4A2D10
 func nox_xxx_wndListBox_4A2D10(w *C.nox_window, delta, update C.int) C.int {
 	d := game3ListData(w)
-	if d == nil || d.Items == nil || d.Field_11_0 > d.Count {
+	if d == nil || d.Items == nil || d.ItemCount > d.Capacity {
 		return 0
 	}
 	first := game3ListFirst(d) + int32(delta)
 	if first < 0 {
 		first = 0
-	} else if first >= int32(d.Field_11_0) {
-		first = int32(d.Field_11_0) - 1
+	} else if first >= int32(d.ItemCount) {
+		first = int32(d.ItemCount) - 1
 	}
 	if update != 0 {
 		if first <= 0 {
-			d.Field_13_1 = 0
+			d.ScrollOffset = 0
 		} else {
-			d.Field_13_1 = uint16(game3ListItems(d)[first-1].Field_0 + 1)
+			d.ScrollOffset = uint16(game3ListItems(d)[first-1].ContentBottom + 1)
 		}
 	}
-	slider := (*C.nox_window)(d.Field_9)
+	slider := (*C.nox_window)(d.ScrollSlider)
 	if slider == nil || slider.widget_data == nil {
 		return 0
 	}
 	s := (*game3SliderData)(slider.widget_data)
-	s.Max = int32(d.Field_10) - int32(d.Field_13_0) + 3
+	s.Max = int32(d.ContentHeight) - int32(d.ViewportHeight) + 3
 	if s.Max < 0 {
 		s.Max = 0
 	}
@@ -66,7 +66,7 @@ func nox_xxx_wndListBox_4A2D10(w *C.nox_window, delta, update C.int) C.int {
 		s.Scale = float32(int32(slider.height)-thumb) / float32(s.Max)
 	}
 	if update != 0 {
-		return C.int(game3WidgetEvent(slider, 16394, uintptr(int32(s.Max-int32(d.Field_13_1))), 0))
+		return C.int(game3WidgetEvent(slider, 16394, uintptr(int32(s.Max-int32(d.ScrollOffset))), 0))
 	}
 	return 0
 }
@@ -74,16 +74,16 @@ func nox_xxx_wndListBox_4A2D10(w *C.nox_window, delta, update C.int) C.int {
 //export nox_xxx_wndListBox_4A3A70
 func nox_xxx_wndListBox_4A3A70(w *C.nox_window) C.int {
 	d := game3ListData(w)
-	if d == nil || d.Items == nil || d.Field_11_0 > d.Count {
+	if d == nil || d.Items == nil || d.ItemCount > d.Capacity {
 		return 0
 	}
 	var total uint32
 	items := game3ListItems(d)
-	for i := 0; i < int(d.Field_11_0); i++ {
-		total += uint32(uint8(items[i].Field_130)) + 1
-		items[i].Field_0 = total
+	for i := 0; i < int(d.ItemCount); i++ {
+		total += uint32(uint8(items[i].LineHeight)) + 1
+		items[i].ContentBottom = total
 	}
-	d.Field_10 = total
+	d.ContentHeight = total
 	return nox_xxx_wndListBox_4A2D10(w, 0, 1)
 }
 
@@ -130,13 +130,13 @@ func game3ListColor(i int32) uint32 {
 //export nox_xxx_wndListBoxAddLine_4A3AC0
 func nox_xxx_wndListBoxAddLine_4A3AC0(text *C.wchar2_t, color C.int, w *C.nox_window) C.int {
 	d := game3ListData(w)
-	if d == nil || d.Items == nil || d.Field_11_1 >= d.Count || d.Field_11_0 >= d.Count {
+	if d == nil || d.Items == nil || d.InsertIndex >= d.Capacity || d.ItemCount >= d.Capacity {
 		return 0
 	}
-	item := &game3ListItems(d)[d.Field_11_1]
-	item.Field_129 = uint32(w.draw_data.text_color)
+	item := &game3ListItems(d)[d.InsertIndex]
+	item.TextColor = uint32(w.draw_data.text_color)
 	if color >= 0 && color < 17 {
-		item.Field_129 = game3ListColor(int32(color))
+		item.TextColor = game3ListColor(int32(color))
 	}
 	if text == nil {
 		item.Text[0] = 32
@@ -168,29 +168,29 @@ func nox_xxx_wndListBoxAddLine_4A3AC0(text *C.wchar2_t, color C.int, w *C.nox_wi
 		height = C.int(nox_xxx_guiFontHeightMB_43F320(w.draw_data.font))
 	} else {
 		width := int32(w.width) - 7
-		if d.Field_3 != 0 {
+		if d.OwnsScrollbar != 0 {
 			width = int32(w.width) - 17
 		}
 		nox_xxx_drawGetStringSize_43F840(w.draw_data.font, (*C.wchar2_t)(unsafe.Pointer(&item.Text[0])), nil, &height, int32(width))
 	}
-	item.Field_130 = (item.Field_130 & 0xffffff00) | uint32(uint8(height))
-	d.Field_11_1++
-	d.Field_11_0++
+	item.LineHeight = (item.LineHeight & 0xffffff00) | uint32(uint8(height))
+	d.InsertIndex++
+	d.ItemCount++
 	return nox_xxx_wndListBox_4A3A70(w)
 }
 
 //export sub_4A3090
 func sub_4A3090(raw *C.short, index C.int) *C.short {
 	d := (*gui.ScrollListBoxData)(unsafe.Pointer(raw))
-	if d == nil || d.Field_12 == nil || index < 0 || int(index) >= int(d.Count) {
+	if d == nil || d.SelectedIndices == nil || index < 0 || int(index) >= int(d.Capacity) {
 		return raw
 	}
-	// The native owner allocates exactly Count entries. The original extra
+	// The native owner allocates exactly Capacity entries. The original extra
 	// source word was copied into the last slot and immediately overwritten;
 	// omit that dead read while preserving every resulting logical entry.
-	a := unsafe.Slice(d.Field_12, int(d.Count))
-	copy(a[int(index):int(d.Count)-1], a[int(index)+1:int(d.Count)])
-	a[int(d.Count)-1] = ^uint32(0)
+	a := unsafe.Slice(d.SelectedIndices, int(d.Capacity))
+	copy(a[int(index):int(d.Capacity)-1], a[int(index)+1:int(d.Capacity)])
+	a[int(d.Capacity)-1] = ^uint32(0)
 	return raw
 }
 
@@ -232,18 +232,18 @@ func game3ListDraw(w *C.nox_window, d *C.nox_window_data, image bool) C.int {
 		win.Flags &^= gui.StatusImage
 	}
 	data := game3ListData(w)
-	if data == nil || data.Field_11_0 > data.Count {
+	if data == nil || data.ItemCount > data.Capacity {
 		return 1
 	}
 	items := game3ListItems(data)
-	saved := make([]uint32, int(data.Field_11_0))
+	saved := make([]uint32, int(data.ItemCount))
 	for i := range saved {
-		saved[i] = items[i].Field_130
-		items[i].Field_130 = uint32(uint8(items[i].Field_130))
+		saved[i] = items[i].LineHeight
+		items[i].LineHeight = uint32(uint8(items[i].LineHeight))
 	}
 	defer func() {
 		for i, h := range saved {
-			items[i].Field_130 = h
+			items[i].LineHeight = h
 		}
 	}()
 	return C.int(gui.ScrollListBoxDraw(win, asWindowData(d)))

@@ -223,7 +223,7 @@ func createInventoryScroll(parent *gui.Window) bool {
 	if slider == nil {
 		return false
 	}
-	thumb := slider.Field100()
+	thumb := slider.LastChild()
 	if inventoryWindowABI.sliderEvent != nil {
 		slider.SetFunc93C(inventoryWindowABI.sliderEvent)
 		thumb.SetFunc93C(inventoryWindowABI.thumbEvent)

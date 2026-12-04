@@ -13,10 +13,10 @@ import (
 
 func westwoodScrollbar(root, list *gui.Window, upID, downID, sliderID uint) {
 	up, down, slider := root.ChildByID(upID), root.ChildByID(downID), root.ChildByID(sliderID)
-	if up == nil || down == nil || slider == nil || slider.Field100() == nil {
+	if up == nil || down == nil || slider == nil || slider.LastChild() == nil {
 		return
 	}
-	thumb := slider.Field100()
+	thumb := slider.LastChild()
 	_ = thumb.SetSize(image.Pt(16, 10))
 	normal, highlight := nox_xxx_gLoadImg("UISlider"), nox_xxx_gLoadImg("UISliderLit")
 	gui.ButtonSetImage(slider, nil, nil, normal.C(), highlight.C(), highlight.C())

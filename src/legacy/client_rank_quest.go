@@ -121,7 +121,7 @@ func clientRankDisplayQuest() byte {
 		if row.NetCode == local {
 			clientRankHighlightRow = math.MaxUint32
 			if data := clientRankList(1090060); data != nil {
-				clientRankHighlightRow = uint32(data.Field_11_1)
+				clientRankHighlightRow = uint32(data.InsertIndex)
 			}
 			*memmap.PtrUint32(0x5D4594, 1088996) = 0
 		}
@@ -161,7 +161,7 @@ func clientRankDrawQuestKeys(row int32, keys [2]byte) {
 	}
 	data := (*gui.ScrollListBoxData)(list.WidgetData)
 	pos := list.GlobalPos()
-	height := int32(data.Line_height)
+	height := int32(data.LineHeight)
 	markerY := int32(pos.Y) + height/2 + height*row - 1
 	for index, count := range keys {
 		if count == 0 {

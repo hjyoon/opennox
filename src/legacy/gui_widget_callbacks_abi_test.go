@@ -142,7 +142,7 @@ func TestWindowChildLookup46B0C0UsesGlobalRoot(t *testing.T) {
 func TestServerOptionsChildLookupKeepsGoOwnedWindow(t *testing.T) {
 	child := new(gui.Window)
 	child.SetID(71)
-	root := &gui.Window{Field100Ptr: child}
+	root := &gui.Window{LastChildPtr: child}
 	if found := asWindow(g2ServerChild((*nox_window)(root.C()), 71)); found != child {
 		t.Fatalf("server options child = %p, want Go-owned child %p", found, child)
 	}
@@ -214,9 +214,9 @@ func TestListBoxCallbacksPreserveNativePointers(t *testing.T) {
 
 			parent := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 			draw := gui.WindowData{Window: parent, Style: gui.StyleScrollListBox | gui.StyleMouseTrack}
-			opts := gui.ScrollListBoxData{Count: 4, Line_height: 10}
+			opts := gui.ScrollListBoxData{Capacity: 4, LineHeight: 10}
 			if multi {
-				opts.Field_4 = 1
+				opts.MultiSelect = 1
 			}
 			win := gui.NewScrollListBoxRaw(g, parent, gui.StatusEnabled, 10, 20, 120, 60, &draw, &opts)
 			if win == nil {
@@ -257,7 +257,7 @@ func TestInputConfigCallbacksPreserveNativeWindowPointer(t *testing.T) {
 			draw := gui.WindowData{Window: parent, Style: gui.StyleScrollListBox | gui.StyleMouseTrack}
 			win := gui.NewScrollListBoxRaw(
 				g, parent, gui.StatusEnabled, 10, 20, 120, 60, &draw,
-				&gui.ScrollListBoxData{Count: 4, Line_height: 10},
+				&gui.ScrollListBoxData{Capacity: 4, LineHeight: 10},
 			)
 			if win == nil {
 				t.Fatal("NewScrollListBoxRaw returned nil")

@@ -79,12 +79,12 @@ func TestScrollListBoxDrawClipsRows(t *testing.T) {
 			draw.SetTextColor(color.White)
 			draw.SetText(tc.title)
 			draw.SetFont(r.Fonts.FontPtrByName("default"))
-			opts := ScrollListBoxData{Count: 4, Line_height: uint16(r.FontHeight(r.Fonts.DefaultFont()))}
+			opts := ScrollListBoxData{Capacity: 4, LineHeight: uint16(r.FontHeight(r.Fonts.DefaultFont()))}
 			if tc.scrollbar {
-				opts.Field_3 = 1
+				opts.OwnsScrollbar = 1
 			}
 			if tc.multi {
-				opts.Field_4 = 1
+				opts.MultiSelect = 1
 			}
 			win := NewScrollListBoxRaw(g, nil, flags, 35, 20, 148, 46, &draw, &opts)
 			if win == nil {
@@ -105,7 +105,7 @@ func TestScrollListBoxDrawClipsRows(t *testing.T) {
 			}
 			d := scrollListBoxData(win)
 			if tc.partial {
-				d.Field_13_1 = 5
+				d.ScrollOffset = 5
 			}
 			scrollListBoxSetSelection(win, 0)
 			if tc.multi {
@@ -124,10 +124,10 @@ func TestScrollListBoxDrawClipsRows(t *testing.T) {
 			// the same window without populated rows as their pixel baseline.
 			baseline := noximage.NewImage16(r.Data().Rect3())
 			r.SetPixBuffer(baseline)
-			count := d.Field_11_0
-			d.Field_11_0 = 0
+			count := d.ItemCount
+			d.ItemCount = 0
 			win.Draw()
-			d.Field_11_0 = count
+			d.ItemCount = count
 			pix := noximage.NewImage16(r.Data().Rect3())
 			r.SetPixBuffer(pix)
 			win.Draw()

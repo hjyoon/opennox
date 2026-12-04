@@ -166,9 +166,9 @@ func westwoodLobbyListInput(win *gui.Window, ev gui.WindowEvent) gui.WindowEvent
 	// GAME.EXE 447BF0 sends the corresponding scrollbar arrow notification.
 	d := (*gui.ScrollListBoxData)(win.WidgetData)
 	if d != nil {
-		button := d.Field_7
+		button := d.ScrollUpButton
 		if code == int(input.NOX_MOUSE_WHEEL_DOWN) {
-			button = d.Field_8
+			button = d.ScrollDownButton
 		}
 		if button != nil {
 			win.Func94(gui.AsWindowPointerEvent(0x4007, button, 0))

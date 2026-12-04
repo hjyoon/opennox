@@ -15,7 +15,7 @@ func TestWestwoodLobbyChannelCountRows(t *testing.T) {
 	t.Cleanup(g.DestroyAll)
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 400, 28, 200, 120,
-		&gui.WindowData{Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Count: 3})
+		&gui.WindowData{Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Capacity: 3})
 	list.SetID(1908)
 	st := &westwoodLobbyScreen{root: root}
 	for _, tc := range []struct {
@@ -45,7 +45,7 @@ func TestWestwoodLobbyWheelKeepsSelection(t *testing.T) {
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 100, nil)
 	draw := gui.WindowData{Window: root, Style: gui.StyleScrollListBox}
 	list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 90, 30, &draw,
-		&gui.ScrollListBoxData{Count: 6, Line_height: 10, Field_3: 1})
+		&gui.ScrollListBoxData{Capacity: 6, LineHeight: 10, OwnsScrollbar: 1})
 	for range 6 {
 		gui.AddScrollListBoxLine(list, "channel")
 	}
@@ -62,8 +62,8 @@ func TestWestwoodLobbyWheelKeepsSelection(t *testing.T) {
 	} {
 		list.Func93(gui.AsWindowEvent(int(step.event), 0, 0))
 		data := (*gui.ScrollListBoxData)(list.WidgetData)
-		if data.Field_13_1 != step.offset {
-			t.Fatalf("wheel %d: offset=%d, want %d", step.event, data.Field_13_1, step.offset)
+		if data.ScrollOffset != step.offset {
+			t.Fatalf("wheel %d: offset=%d, want %d", step.event, data.ScrollOffset, step.offset)
 		}
 		if selected := gui.EventRespInt(list.Func94(gui.AsWindowEvent(0x4014, 0, 0))); selected != 0 {
 			t.Fatalf("wheel %d changed selection to %d", step.event, selected)

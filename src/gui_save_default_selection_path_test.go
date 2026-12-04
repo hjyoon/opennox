@@ -66,7 +66,7 @@ func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
 			for i, rows := range []int{tc.nameRows, tc.nameRows, tc.styleRows} {
 				draw := gui.WindowData{Style: gui.StyleScrollListBox | gui.StyleMouseTrack}
 				list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 200, 300, &draw,
-					&gui.ScrollListBoxData{Count: NOX_SAVEGAME_XXX_MAX, Line_height: 17})
+					&gui.ScrollListBoxData{Capacity: NOX_SAVEGAME_XXX_MAX, LineHeight: 17})
 				if list == nil {
 					t.Fatal("native list construction failed")
 				}
@@ -84,11 +84,11 @@ func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
 				d := (*gui.ScrollListBoxData)(list.WidgetData)
 				// A real, unrelated native button occupies the former PE32
 				// count offset. Reading its bytes cannot replace the guard.
-				d.Field_8 = unsafe.Pointer(buttons[502])
-				d.Field_9 = unsafe.Pointer(buttons[503])
+				d.ScrollDownButton = unsafe.Pointer(buttons[502])
+				d.ScrollSlider = unsafe.Pointer(buttons[503])
 				if unsafe.Sizeof(uintptr(0)) == 8 {
-					if unsafe.Offsetof(d.Field_11_1) != 62 || unsafe.Offsetof(d.Field_8) != 40 ||
-						uintptr(list.WidgetData) <= uintptr(^uint32(0)) || uintptr(d.Field_8) <= uintptr(^uint32(0)) {
+					if unsafe.Offsetof(d.InsertIndex) != 62 || unsafe.Offsetof(d.ScrollDownButton) != 40 ||
+						uintptr(list.WidgetData) <= uintptr(^uint32(0)) || uintptr(d.ScrollDownButton) <= uintptr(^uint32(0)) {
 						t.Fatal("fixture does not exercise the native LP64 count and high pointers")
 					}
 				}
@@ -96,7 +96,7 @@ func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
 					list.Func94(gui.AsWindowEvent(0x4012, 0, 0))
 				}
 				data[i] = *d
-				items[i] = slices.Clone(unsafe.Slice(d.Items, int(d.Count)))
+				items[i] = slices.Clone(unsafe.Slice(d.Items, int(d.Capacity)))
 			}
 			winSelSave, winCharList, winCharListNames, winCharListStyle = root, lists[0], lists[1], lists[2]
 			nox_xxx_findAutosaves_4A5150()
@@ -107,7 +107,7 @@ func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
 			}
 			for i, list := range lists {
 				d := (*gui.ScrollListBoxData)(list.WidgetData)
-				if *d != data[i] || !slices.Equal(unsafe.Slice(d.Items, int(d.Count)), items[i]) {
+				if *d != data[i] || !slices.Equal(unsafe.Slice(d.Items, int(d.Capacity)), items[i]) {
 					t.Errorf("scanner changed list %d data/items instead of only native selection", i)
 				}
 			}

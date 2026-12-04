@@ -97,7 +97,7 @@ func (win *Window) refreshLocalizedText() {
 	loc.caption.refresh(draw.Text, draw.SetText)
 	loc.static.refresh(win.staticText, win.setStaticText)
 	loc.tooltip.refresh(draw.Tooltip, func(text string) { draw.SetTooltip(loc.strings, text) })
-	for child := win.Field100(); child != nil; child = child.Prev() {
+	for child := win.LastChild(); child != nil; child = child.Prev() {
 		child.refreshLocalizedText()
 	}
 }

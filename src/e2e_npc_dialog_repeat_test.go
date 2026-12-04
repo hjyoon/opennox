@@ -163,18 +163,18 @@ func TestE2ENPCDialogRepeatTextSnapshot(t *testing.T) {
 	defer g.DestroyAll()
 	alloc.StrCopyZero16(items[0].Text[:], "다시 듣기")
 	alloc.StrCopyZero16(items[1].Text[:], "Original dialog text")
-	d.Count, d.Field_11_0, d.Items = 2, 2, &items[0]
+	d.Capacity, d.ItemCount, d.Items = 2, 2, &items[0]
 	list.WidgetData = unsafe.Pointer(d)
 	if got, err := e2eNPCDialogText479B00(root); err != nil || got != "선장\n다시 듣기\nOriginal dialog text" {
 		t.Fatalf("snapshot=%q err=%v", got, err)
 	}
 	for _, n := range []uint16{0, 3} {
-		d.Field_11_0 = n
+		d.ItemCount = n
 		if _, err := e2eNPCDialogText479B00(root); err == nil {
 			t.Fatalf("invalid item population %d accepted", n)
 		}
 	}
-	d.Field_11_0, d.Items = 1, nil
+	d.ItemCount, d.Items = 1, nil
 	if _, err := e2eNPCDialogText479B00(root); err == nil {
 		t.Fatal("nil item storage accepted")
 	}

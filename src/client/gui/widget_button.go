@@ -54,7 +54,7 @@ func ButtonSetImage(win *Window, bg, dis, en, sel, hl noxrender.ImageHandle) {
 	if win == nil {
 		return
 	}
-	win2 := win.Field100Ptr
+	win2 := win.LastChildPtr
 	win2.Flags |= StatusImage
 	buttonInit(win2)
 	win2.DrawData().BgImageHnd = bg

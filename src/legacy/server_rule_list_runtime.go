@@ -39,7 +39,7 @@ func openServerRuleList(parent *gui.Window, mapName *byte) *gui.Window {
 	background, thumb := root.ChildByID(10176), root.ChildByID(10179)
 	up, down := root.ChildByID(10177), root.ChildByID(10178)
 	if s.list == nil || s.name == nil || s.save == nil || s.replace == nil || s.load == nil || s.remove == nil ||
-		background == nil || thumb == nil || up == nil || down == nil || s.list.WidgetData == nil || thumb.Field100() == nil {
+		background == nil || thumb == nil || up == nil || down == nil || s.list.WidgetData == nil || thumb.LastChild() == nil {
 		ruleListWindows = ruleListControls{}
 		destroyClientWindow(root)
 		return nil
@@ -240,7 +240,7 @@ func saveServerRuleListEntry(s *ruleListControls) {
 	game2ServerApply459AA0(unsafe.Pointer(settings))
 	saveMapRules(name, settings, nil)
 	if data := (*gui.ScrollListBoxData)(s.list.WidgetData); data != nil {
-		for i := range int(data.Field_11_0) {
+		for i := range int(data.ItemCount) {
 			if item := ruleListRow(s.list, uintptr(i)); item != nil && compareLegacyStringWide(title, item) == 0 {
 				ownedServerWindowText(s.name, 16414, memmap.PtrOff(0x5D4594, 1523052), 0)
 				return

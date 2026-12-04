@@ -157,28 +157,28 @@ func (sc *e2eScenario) e2eSelectSaveRow(slot int, menu bool, name string) {
 	}, func() {
 		win := list()
 		d := (*gui.ScrollListBoxData)(win.WidgetData)
-		if d == nil || d.Items == nil || slot < 0 || slot >= int(d.Field_11_0) || d.Field_11_0 > d.Count {
+		if d == nil || d.Items == nil || slot < 0 || slot >= int(d.ItemCount) || d.ItemCount > d.Capacity {
 			e2eError(fmt.Errorf("manual save list has no populated row %d", slot))
 			return
 		}
-		items := unsafe.Slice(d.Items, int(d.Count))
+		items := unsafe.Slice(d.Items, int(d.Capacity))
 		top := 0
 		if slot != 0 {
-			top = int(items[slot-1].Field_0) + 1
+			top = int(items[slot-1].ContentBottom) + 1
 		}
-		bottom := int(items[slot].Field_0)
+		bottom := int(items[slot].ContentBottom)
 		titleHeight := 0
 		if win.DrawData().Text() != "" && win.GUI().Render() != nil {
 			titleHeight = win.GUI().Render().FontHeight(win.DrawData().Font()) + 1
 		}
-		y := titleHeight + (top+bottom)/2 - int(d.Field_13_1)
+		y := titleHeight + (top+bottom)/2 - int(d.ScrollOffset)
 		if y < 0 || y >= win.Size().Y {
 			e2eError(fmt.Errorf("manual save row %d is outside visible viewport", slot))
 			return
 		}
 		pos := win.GlobalPos().Add(image.Pt(win.Size().X/2, y))
 		e2eLog.Printf("MANUAL SAVE ROW INPUT: slot=%d menu=%t point=%v list=%v size=%v rows=%d edges=%d..%d scroll=%d title=%q capture=%p hit=%p",
-			slot, menu, pos, win.GlobalPos(), win.Size(), d.Field_11_0, top, bottom, d.Field_13_1, win.DrawData().Text(),
+			slot, menu, pos, win.GlobalPos(), win.Size(), d.ItemCount, top, bottom, d.ScrollOffset, win.DrawData().Text(),
 			noxClient.GUI.Captured(), noxClient.GUI.Captured().ChildByPos(pos))
 		e2eQueueRawInput(&seat.MouseMoveEvent{Pos: noxClient.Inp.DrawPosToWindow(pos), Relative: false})
 	})

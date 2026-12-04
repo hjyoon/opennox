@@ -8,14 +8,14 @@ import (
 )
 
 func TestOptionsAuditListFirst(t *testing.T) {
-	items := []gui.ScrollListBoxItem{{Field_0: 18}, {Field_0: 36}, {Field_0: 54}}
-	data := gui.ScrollListBoxData{Items: &items[0], Field_11_0: uint16(len(items))}
+	items := []gui.ScrollListBoxItem{{ContentBottom: 18}, {ContentBottom: 36}, {ContentBottom: 54}}
+	data := gui.ScrollListBoxData{Items: &items[0], ItemCount: uint16(len(items))}
 	win := gui.Window{WidgetData: unsafe.Pointer(&data)}
 	for _, tc := range []struct {
 		offset uint16
 		want   int
 	}{{0, 0}, {17, 0}, {18, 1}, {19, 1}, {35, 1}, {36, 2}, {53, 2}, {54, 0}} {
-		data.Field_13_1 = tc.offset
+		data.ScrollOffset = tc.offset
 		if got := optionsAuditListFirst(&win); got != tc.want {
 			t.Errorf("offset=%d: first=%d, want %d", tc.offset, got, tc.want)
 		}
@@ -29,7 +29,7 @@ func TestOptionsAuditListFirst(t *testing.T) {
 
 func TestOptionsAuditListTextBounds(t *testing.T) {
 	items := []gui.ScrollListBoxItem{{Text: [256]uint16{'F', '1', '0'}}}
-	data := gui.ScrollListBoxData{Items: &items[0], Field_11_0: 1}
+	data := gui.ScrollListBoxData{Items: &items[0], ItemCount: 1}
 	win := gui.Window{WidgetData: unsafe.Pointer(&data)}
 	for _, tc := range []struct {
 		index int

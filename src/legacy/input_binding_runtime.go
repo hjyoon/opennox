@@ -88,7 +88,7 @@ func (p *inputBindingPanel) apply() int32 {
 	list := inputBindingList(p.labels)
 	GetClient().GetCtrlEvent().Reset()
 	if list != nil {
-		for i := 0; i < int(int16(list.Field_11_0)); i++ {
+		for i := 0; i < int(int16(list.ItemCount)); i++ {
 			event := inputBindingEventName(inputBindingRowText(p.labels, uintptr(i)))
 			primary := Nox_xxx_keybind_nameByTitle_42E960(alloc.GoString16(inputBindingRowText(p.columns[0], uintptr(i))))
 			secondary := Nox_xxx_keybind_nameByTitle_42E960(alloc.GoString16(inputBindingRowText(p.columns[1], uintptr(i))))
@@ -122,12 +122,12 @@ func (p *inputBindingPanel) attachLists(actionsProc, listKey unsafe.Pointer) boo
 		return false
 	}
 	list := inputBindingList(p.actions)
-	if list == nil || list.Field_7 == nil || list.Field_8 == nil || list.Field_9 == nil {
+	if list == nil || list.ScrollUpButton == nil || list.ScrollDownButton == nil || list.ScrollSlider == nil {
 		return false
 	}
-	(*gui.Window)(list.Field_7).SetID(921)
-	(*gui.Window)(list.Field_8).SetID(922)
-	(*gui.Window)(list.Field_9).SetID(920)
+	(*gui.Window)(list.ScrollUpButton).SetID(921)
+	(*gui.Window)(list.ScrollDownButton).SetID(922)
+	(*gui.Window)(list.ScrollSlider).SetID(920)
 	p.actions.SetFunc93(inputBindingTableInput)
 	p.actions.SetFunc94C(actionsProc)
 	for _, column := range p.listColumns() {
@@ -273,7 +273,7 @@ func clearInputBinding(list *gui.Window, name *uint16, empty unsafe.Pointer) {
 	if data == nil {
 		return
 	}
-	count := int(data.Field_11_0)
+	count := int(data.ItemCount)
 	for i := range count {
 		current := inputBindingRowText(list, uintptr(i))
 		if current != nil && slices.Equal(unsafe.Slice(current, alloc.StrLen(current)), unsafe.Slice(name, alloc.StrLen(name))) {
@@ -498,7 +498,7 @@ func game3ListItems(d *gui.ScrollListBoxData) []gui.ScrollListBoxItem {
 	if d == nil || d.Items == nil {
 		return nil
 	}
-	return unsafe.Slice(d.Items, int(d.Count))
+	return unsafe.Slice(d.Items, int(d.Capacity))
 }
 func game3ListFirst(d *gui.ScrollListBoxData) int32 {
 	if d == nil || d.Items == nil {
@@ -507,11 +507,11 @@ func game3ListFirst(d *gui.ScrollListBoxData) int32 {
 	items := game3ListItems(d)
 	// Valid list state has populated<=capacity; malformed metadata is rejected
 	// before a slice can escape the native item allocation.
-	if int(d.Field_11_0) > len(items) {
+	if int(d.ItemCount) > len(items) {
 		return 0
 	}
-	for i := 0; i < int(d.Field_11_0); i++ {
-		if items[i].Field_0 > uint32(d.Field_13_1) {
+	for i := 0; i < int(d.ItemCount); i++ {
+		if items[i].ContentBottom > uint32(d.ScrollOffset) {
 			return int32(i)
 		}
 	}

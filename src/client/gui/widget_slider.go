@@ -11,11 +11,12 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+// SliderData records the PE32 offsets used by GAME.EXE 004B4EE0.
 type SliderData struct {
-	Min    uint32
-	Max    uint32
-	Field2 uint32
-	Field3 uint32
+	Min                uint32 // 0x00
+	Max                uint32 // 0x04
+	PixelsPerValueBits uint32 // 0x08, IEEE-754 float32
+	Value              uint32 // 0x0C
 }
 
 func (d *SliderData) CWidgetData() unsafe.Pointer {
@@ -43,8 +44,8 @@ func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h int, 
 	if d.Max == d.Min {
 		d.Max = d.Min + 1
 	}
-	if d.Field3 < d.Min || d.Field3 > d.Max {
-		d.Field3 = d.Min
+	if d.Value < d.Min || d.Value > d.Max {
+		d.Value = d.Min
 	}
 	win.WidgetData = unsafe.Pointer(d)
 
@@ -93,7 +94,7 @@ func sliderTrackLength(win *Window) int {
 		return 0
 	}
 	thumbSize := image.Pt(10, 10)
-	if thumb := win.Field100(); thumb != nil {
+	if thumb := win.LastChild(); thumb != nil {
 		thumbSize = thumb.Size()
 	}
 	if sliderVertical(win) {
@@ -107,7 +108,7 @@ func sliderUpdateScale(win *Window, d *SliderData) {
 	if d.Max != d.Min {
 		step = float32(sliderTrackLength(win)) / float32(d.Max-d.Min)
 	}
-	d.Field2 = math.Float32bits(step)
+	d.PixelsPerValueBits = math.Float32bits(step)
 }
 
 func sliderRecalculate(win *Window) {
@@ -118,7 +119,7 @@ func sliderRecalculate(win *Window) {
 	if d.Max < d.Min {
 		d.Max = d.Min
 	}
-	d.Field3 = min(max(d.Field3, d.Min), d.Max)
+	d.Value = min(max(d.Value, d.Min), d.Max)
 	sliderUpdateScale(win, d)
 	sliderPositionThumb(win)
 }
@@ -128,16 +129,16 @@ func sliderPositionThumb(win *Window) {
 	if d == nil {
 		return
 	}
-	thumb := win.Field100()
+	thumb := win.LastChild()
 	if thumb == nil {
 		return
 	}
-	step := math.Float32frombits(d.Field2)
+	step := math.Float32frombits(d.PixelsPerValueBits)
 	if sliderVertical(win) {
-		y := int(math.Round(float64(float32(d.Max-d.Field3) * step)))
+		y := int(math.Round(float64(float32(d.Max-d.Value) * step)))
 		thumb.SetPos(image.Pt(0, min(max(y, 0), sliderTrackLength(win))))
 	} else {
-		x := int(math.Round(float64(float32(d.Field3-d.Min) * step)))
+		x := int(math.Round(float64(float32(d.Value-d.Min) * step)))
 		thumb.SetPos(image.Pt(min(max(x, 0), sliderTrackLength(win)), 0))
 	}
 }
@@ -156,11 +157,11 @@ func sliderSetValue(win *Window, value uint32, notify bool) {
 	if d.Max < d.Min {
 		d.Max = d.Min
 	}
-	d.Field3 = min(max(value, d.Min), d.Max)
+	d.Value = min(max(value, d.Min), d.Max)
 	sliderUpdateScale(win, d)
 	sliderPositionThumb(win)
 	if notify {
-		sliderNotify(win, 0x4009, uintptr(unsafe.Pointer(win)), uintptr(d.Field3))
+		sliderNotify(win, 0x4009, uintptr(unsafe.Pointer(win)), uintptr(d.Value))
 	}
 }
 
@@ -170,7 +171,7 @@ func sliderValueAt(win *Window, pos image.Point) uint32 {
 		return 0
 	}
 	thumbSize := image.Pt(10, 10)
-	if thumb := win.Field100(); thumb != nil {
+	if thumb := win.LastChild(); thumb != nil {
 		thumbSize = thumb.Size()
 	}
 	global := win.GlobalPos()
@@ -200,10 +201,10 @@ func sliderValueForOffset(win *Window, offset int) uint32 {
 }
 
 func sliderValueFromThumb(win *Window) uint32 {
-	thumb := win.Field100()
+	thumb := win.LastChild()
 	if thumb == nil {
 		if d := sliderData(win); d != nil {
-			return d.Field3
+			return d.Value
 		}
 		return 0
 	}
@@ -215,7 +216,7 @@ func sliderValueFromThumb(win *Window) uint32 {
 }
 
 func sliderEventFromThumb(win *Window, ptr uintptr) bool {
-	thumb := win.Field100()
+	thumb := win.LastChild()
 	return thumb != nil && ptr == uintptr(thumb.C())
 }
 
@@ -248,12 +249,12 @@ func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
 		if sliderEventFromThumb(win, a1) {
 			sliderSetValue(win, sliderValueFromThumb(win), false)
 		}
-		sliderNotify(win, 0x400C, uintptr(unsafe.Pointer(win)), uintptr(d.Field3))
+		sliderNotify(win, 0x400C, uintptr(unsafe.Pointer(win)), uintptr(d.Value))
 	case 0x400A:
 		sliderSetValue(win, uint32(a1), false)
 	case 0x400B:
 		d.Min, d.Max = uint32(a1), uint32(a2)
-		d.Field3 = d.Min
+		d.Value = d.Min
 		sliderRecalculate(win)
 	case 0x4004:
 		// sub_46AB20 updates the bounds before this notification. Recompute the
@@ -298,18 +299,18 @@ func sliderProc(win *Window, e WindowEvent) WindowEventResp {
 		}
 		switch e.Key {
 		case keybind.KeyUp, keybind.KeyRight:
-			if d.Field3 < d.Max {
-				value := d.Field3 + 2
-				if d.Max-d.Field3 < 2 {
+			if d.Value < d.Max {
+				value := d.Value + 2
+				if d.Max-d.Value < 2 {
 					value = d.Max
 				}
 				sliderSetValue(win, value, true)
 			}
 			return RawEventResp(1)
 		case keybind.KeyDown, keybind.KeyLeft:
-			if d.Field3 > d.Min {
-				value := d.Field3 - 2
-				if d.Field3-d.Min < 2 {
+			if d.Value > d.Min {
+				value := d.Value - 2
+				if d.Value-d.Min < 2 {
 					value = d.Min
 				}
 				sliderSetValue(win, value, true)

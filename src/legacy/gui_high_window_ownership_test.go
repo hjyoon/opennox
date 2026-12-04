@@ -46,7 +46,7 @@ func TestGUIExplicitHighWindowOwnership(t *testing.T) {
 		t.Fatal("high window slot did not reuse cleared storage with fresh ownership")
 	}
 	draw := gui.WindowData{Window: reused, Style: gui.StyleScrollListBox}
-	opts := gui.ScrollListBoxData{Count: 2, Line_height: 10, Field_4: 1}
+	opts := gui.ScrollListBoxData{Capacity: 2, LineHeight: 10, MultiSelect: 1}
 	list := gui.NewScrollListBoxRaw(high, reused, gui.StatusEnabled, 0, 0, 100, 20, &draw, &opts)
 	data := (*gui.ScrollListBoxData)(list.WidgetData)
 	// This raw callback transports uintptr, so its string input must be
@@ -62,7 +62,7 @@ func TestGUIExplicitHighWindowOwnership(t *testing.T) {
 		t.Fatal("high widget did not return its owned inline text")
 	}
 	if runtime.GOOS == "windows" && unsafe.Sizeof(uintptr(0)) == 8 {
-		for _, p := range []unsafe.Pointer{list.WidgetData, unsafe.Pointer(data.Items), unsafe.Pointer(data.Field_12), output} {
+		for _, p := range []unsafe.Pointer{list.WidgetData, unsafe.Pointer(data.Items), unsafe.Pointer(data.SelectedIndices), output} {
 			if uintptr(p) <= uintptr(^uint32(0)) {
 				t.Fatal("high GUI widget storage did not inherit its owner allocation policy")
 			}

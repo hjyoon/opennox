@@ -35,7 +35,7 @@ func ClientTrapQuickbarControl(control int) *gui.Window {
 	if root == nil || (control != 3 && control != 4) {
 		return nil
 	}
-	for win := root.Field100(); win != nil; win = win.Prev() {
+	for win := root.LastChild(); win != nil; win = win.Prev() {
 		if win.Field92() == uint32(control) {
 			return win
 		}

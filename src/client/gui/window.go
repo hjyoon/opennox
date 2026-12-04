@@ -155,7 +155,7 @@ type Window struct {
 	prev           *Window        // 97, 388 (32-bit), 496 (64-bit)
 	next           *Window        // 98, 392 (32-bit), 504 (64-bit)
 	parent         *Window        // 99, 396 (32-bit), 512 (64-bit)
-	Field100Ptr    *Window        // 100, 400 (32-bit), 520 (64-bit)
+	LastChildPtr   *Window        // 100, 400 (32-bit), 520 (64-bit)
 }
 
 func (win *Window) C() unsafe.Pointer {
@@ -259,12 +259,12 @@ func (win *Window) setParent(par *Window) {
 		return
 	}
 	win.next = nil
-	v2 := par.Field100Ptr
+	v2 := par.LastChildPtr
 	win.prev = v2
 	if v2 != nil {
 		v2.next = win
 	}
-	par.Field100Ptr = win
+	par.LastChildPtr = win
 	win.parent = par
 }
 
@@ -283,11 +283,11 @@ func (win *Window) SetField92(value uint32) {
 	win.field92 = value
 }
 
-func (win *Window) Field100() *Window {
+func (win *Window) LastChild() *Window {
 	if win == nil {
 		return nil
 	}
-	return win.Field100Ptr
+	return win.LastChildPtr
 }
 
 func (win *Window) Show() {
@@ -339,7 +339,7 @@ func (win *Window) SetEnabled(enabled bool) int {
 	} else {
 		win.Flags &^= StatusEnabled
 	}
-	for child := win.Field100(); child != nil; child = child.Prev() {
+	for child := win.LastChild(); child != nil; child = child.Prev() {
 		child.SetEnabled(enabled)
 	}
 	return 0
@@ -376,7 +376,7 @@ func (win *Window) ChildByID(id uint) *Window {
 		if cur.ID() == id {
 			return cur
 		}
-		if sub := cur.Field100Ptr; sub != nil {
+		if sub := cur.LastChildPtr; sub != nil {
 			if res := sub.ChildByID(id); res != nil {
 				return res
 			}
@@ -391,7 +391,7 @@ func (win *Window) ChildByPos(p image.Point) *Window {
 	}
 	cur := win
 loop:
-	for it1 := cur.Field100(); it1 != nil; it1 = it1.Prev() {
+	for it1 := cur.LastChild(); it1 != nil; it1 = it1.Prev() {
 		sz := it1.Size()
 		off := it1.Offs()
 		for it2 := it1.Parent(); it2 != nil; it2 = it2.Parent() {
@@ -694,7 +694,7 @@ func (win *Window) drawRecursive() bool {
 		win.GUI().drawWindowBorder(win)
 	}
 
-	for sub := win.Field100Ptr; sub != nil; sub = sub.Prev() {
+	for sub := win.LastChildPtr; sub != nil; sub = sub.Prev() {
 		sub.drawRecursive()
 	}
 	return true
@@ -709,11 +709,11 @@ func (win *Window) unlink() {
 			prev.next = win.Next()
 		}
 	} else if prev != nil {
-		win.Parent().Field100Ptr = prev
+		win.Parent().LastChildPtr = prev
 		win.Prev().next = win.Next()
 		win.prev = nil
 	} else {
-		win.Parent().Field100Ptr = nil
+		win.Parent().LastChildPtr = nil
 	}
 }
 

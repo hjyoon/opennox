@@ -223,7 +223,7 @@ func handleServerGeneral(event int, pointer unsafe.Pointer, arg uintptr) int {
 	}
 	data := (*gui.ScrollListBoxData)(sender.WidgetData)
 	selected := int32(serverOptionEvent(sender, 16404, 0, 0))
-	if data == nil || selected < 0 || selected >= int32(data.Field_11_0) {
+	if data == nil || selected < 0 || selected >= int32(data.ItemCount) {
 		return 0
 	}
 	kind, rate := serverGeneralWindow.ChildByID(10316), serverGeneralWindow.ChildByID(10312)

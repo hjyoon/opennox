@@ -129,8 +129,8 @@ func collectClientVoteSelection() int32 {
 	legacyWords.dword_5d4594_1197324 = 0
 	win := voteWindow.players
 	selected := ownedServerWindowEvent(win, 16404, 0, 0)
-	if data := voteWindowListData(win); selected != 0 && data != nil && data.Field_4 != 0 {
-		indices := unsafe.Slice((*uint32)(alloc.PointerFromNativeWord(selected)), int(data.Count))
+	if data := voteWindowListData(win); selected != 0 && data != nil && data.MultiSelect != 0 {
+		indices := unsafe.Slice((*uint32)(alloc.PointerFromNativeWord(selected)), int(data.Capacity))
 		for _, index := range indices {
 			if index == ^uint32(0) || legacyWords.dword_5d4594_1197324 == legacyUint32(len(live)) {
 				break

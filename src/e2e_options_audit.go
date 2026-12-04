@@ -241,12 +241,12 @@ func (a *optionsAudit) dragSlider(sc *e2eScenario, id uint, fraction float64, ta
 		if win == nil {
 			return
 		}
-		available = optionsAuditEnabled(win) && win.Field100() != nil
+		available = optionsAuditEnabled(win) && win.LastChild() != nil
 		if !available {
 			a.check(false, fmt.Sprintf("slider %d available", id), fmt.Sprintf("window=%p", win))
 			return
 		}
-		thumb := win.Field100()
+		thumb := win.LastChild()
 		optionsAuditMove(thumb.GlobalPos().Add(thumb.Size().Div(2)))
 	})
 	sc.add(1, "", func() {
@@ -259,10 +259,10 @@ func (a *optionsAudit) dragSlider(sc *e2eScenario, id uint, fraction float64, ta
 			return
 		}
 		win := target()
-		if win == nil || win.Field100() == nil {
+		if win == nil || win.LastChild() == nil {
 			return
 		}
-		thumb := win.Field100()
+		thumb := win.LastChild()
 		offset := thumb.Size().Div(2)
 		if win.DrawData().Style.IsVertSlider() {
 			offset.Y += int(math.Round((1 - fraction) * float64(win.Size().Y-thumb.Size().Y)))
@@ -294,17 +294,17 @@ func (a *optionsAudit) slider(sc *e2eScenario, id uint, fraction float64) {
 		}
 		data := (*gui.SliderData)(win.WidgetData)
 		want := float64(data.Min) + fraction*float64(data.Max-data.Min)
-		a.check(math.Abs(float64(data.Field3)-want) <= float64(data.Max-data.Min)/60+1,
-			fmt.Sprintf("slider %d input", id), fmt.Sprintf("range=%d..%d value=%d want=%.2f", data.Min, data.Max, data.Field3, want))
+		a.check(math.Abs(float64(data.Value)-want) <= float64(data.Max-data.Min)/60+1,
+			fmt.Sprintf("slider %d input", id), fmt.Sprintf("range=%d..%d value=%d want=%.2f", data.Min, data.Max, data.Value, want))
 		switch id {
 		case 316:
-			want := gammaMin + (gammaMax-gammaMin)*float32(data.Field3)/100
+			want := gammaMin + (gammaMax-gammaMin)*float32(data.Value)/100
 			a.check(math.Abs(float64(getGamma()-want)) < 0.0001, "gamma applied", fmt.Sprintf("got=%g want=%g", getGamma(), want))
-			a.check(getGammaSlider() == int(data.Field3), "gamma restores slider position", fmt.Sprintf("actual=%d want=%d", getGammaSlider(), data.Field3))
+			a.check(getGammaSlider() == int(data.Value), "gamma restores slider position", fmt.Sprintf("actual=%d want=%d", getGammaSlider(), data.Value))
 			a.check(math.Abs(viper.GetFloat64(configVideoGamma)-float64(getGamma())) < 0.0001,
 				"gamma persistence value", fmt.Sprintf("yaml=%g live=%g", viper.GetFloat64(configVideoGamma), getGamma()))
 		case 318:
-			want := float32(math.Pow(10, float64(data.Field3)/50-1))
+			want := float32(math.Pow(10, float64(data.Value)/50-1))
 			a.check(math.Abs(float64(noxClient.GetSensitivity()-want)) < 0.0001,
 				"sensitivity applied", fmt.Sprintf("got=%g want=%g", noxClient.GetSensitivity(), want))
 		case 351, 352, 353:
@@ -312,9 +312,9 @@ func (a *optionsAudit) slider(sc *e2eScenario, id uint, fraction float64) {
 			current, target, enabled := optionsAuditVolume(ind)
 			// Mock AIL timers do not tick: Target verifies the GUI command,
 			// while Current and physical playback are deliberately not asserted.
-			a.check(data.Min == 0 && data.Max == VolumeMax && target == int(data.Field3),
-				fmt.Sprintf("volume %d target applied", ind), fmt.Sprintf("current=%d target=%d startupGain=%d slider=%d max=%d enabled=%t", current, target, configGetVolume(ind), data.Field3, data.Max, enabled))
-			a.check(enabled == (data.Field3 != 0), fmt.Sprintf("volume %d zero/enable link", ind), fmt.Sprintf("value=%d enabled=%t", data.Field3, enabled))
+			a.check(data.Min == 0 && data.Max == VolumeMax && target == int(data.Value),
+				fmt.Sprintf("volume %d target applied", ind), fmt.Sprintf("current=%d target=%d startupGain=%d slider=%d max=%d enabled=%t", current, target, configGetVolume(ind), data.Value, data.Max, enabled))
+			a.check(enabled == (data.Value != 0), fmt.Sprintf("volume %d zero/enable link", ind), fmt.Sprintf("value=%d enabled=%t", data.Value, enabled))
 			if ind == VolumeFX {
 				// This scalar is the saved startup setting, not live source gain.
 				// The Target/enable checks above observe the GUI command; actual
@@ -353,8 +353,8 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 			vol, _, enabled := optionsAuditVolume(VolumeControl(id - 351))
 			check := root.ChildByID(id + 10)
 			checked := check != nil && check.DrawData().Field0&4 != 0
-			a.check(data.Min == 0 && data.Max == VolumeMax && int(data.Field3) == vol && checked == enabled,
-				fmt.Sprintf("volume %d initialized", id), fmt.Sprintf("range=%d..%d value=%d timer=%d checked=%t enabled=%t", data.Min, data.Max, data.Field3, vol, checked, enabled))
+			a.check(data.Min == 0 && data.Max == VolumeMax && int(data.Value) == vol && checked == enabled,
+				fmt.Sprintf("volume %d initialized", id), fmt.Sprintf("range=%d..%d value=%d timer=%d checked=%t enabled=%t", data.Min, data.Max, data.Value, vol, checked, enabled))
 		}
 	})
 	ids := []uint{2051, 2050, 2012, 2014, 2015, 2016, 2017, 2020, 2021, 2022, 2031, 2032, 2033, 2052, 2040}
@@ -532,10 +532,10 @@ func optionsAuditListText(win *gui.Window, index int) string {
 		return ""
 	}
 	data := (*gui.ScrollListBoxData)(win.WidgetData)
-	if data.Items == nil || index < 0 || index >= int(data.Field_11_0) {
+	if data.Items == nil || index < 0 || index >= int(data.ItemCount) {
 		return ""
 	}
-	return alloc.GoString16(&unsafe.Slice(data.Items, int(data.Field_11_0))[index].Text[0])
+	return alloc.GoString16(&unsafe.Slice(data.Items, int(data.ItemCount))[index].Text[0])
 }
 
 func optionsAuditListFirst(win *gui.Window) int {
@@ -546,8 +546,8 @@ func optionsAuditListFirst(win *gui.Window) int {
 	if data.Items == nil {
 		return 0
 	}
-	for i, item := range unsafe.Slice(data.Items, int(data.Field_11_0)) {
-		if item.Field_0 > uint32(data.Field_13_1) {
+	for i, item := range unsafe.Slice(data.Items, int(data.ItemCount)) {
+		if item.ContentBottom > uint32(data.ScrollOffset) {
 			return i
 		}
 	}
@@ -556,11 +556,11 @@ func optionsAuditListFirst(win *gui.Window) int {
 
 func (a *optionsAudit) inputScroll(root *gui.Window, label string) {
 	first := optionsAuditListFirst(root.ChildByID(910))
-	offset := (*gui.ScrollListBoxData)(root.ChildByID(911).WidgetData).Field_13_1
+	offset := (*gui.ScrollListBoxData)(root.ChildByID(911).WidgetData).ScrollOffset
 	for _, id := range []uint{911, 912, 913} {
 		win := root.ChildByID(id)
 		row := optionsAuditListFirst(win)
-		got := (*gui.ScrollListBoxData)(win.WidgetData).Field_13_1
+		got := (*gui.ScrollListBoxData)(win.WidgetData).ScrollOffset
 		// The container may be partway through a row after dragging; the
 		// original input dialog synchronizes columns by first visible row.
 		a.check(row == first && got == offset, fmt.Sprintf("input %s synchronized %d", label, id),
@@ -585,7 +585,7 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 				continue
 			}
 			data := (*gui.ScrollListBoxData)(win.WidgetData)
-			a.check(data.Field_11_0 > 0, fmt.Sprintf("input list %d populated", id), fmt.Sprintf("count=%d first=%q", data.Field_11_0, optionsAuditListText(win, 0)))
+			a.check(data.ItemCount > 0, fmt.Sprintf("input list %d populated", id), fmt.Sprintf("count=%d first=%q", data.ItemCount, optionsAuditListText(win, 0)))
 		}
 		originalPrimary = optionsAuditListText(root().ChildByID(912), 0)
 	})
@@ -636,8 +636,8 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 			win := root().ChildByID(911)
 			data := (*gui.ScrollListBoxData)(win.WidgetData)
 			got := optionsAuditListText(root().ChildByID(912), 0)
-			a.check(data.Field_11_0 > 0 && got == originalPrimary,
-				fmt.Sprintf("input defaults/reset %d discards unapplied edit", id), fmt.Sprintf("count=%d primary=%q original=%q", data.Field_11_0, got, originalPrimary))
+			a.check(data.ItemCount > 0 && got == originalPrimary,
+				fmt.Sprintf("input defaults/reset %d discards unapplied edit", id), fmt.Sprintf("count=%d primary=%q original=%q", data.ItemCount, got, originalPrimary))
 			left := root().ChildByID(971).DrawData().Field0&4 != 0
 			right := root().ChildByID(972).DrawData().Field0&4 != 0
 			a.check(legacy.Nox_client_mousePriKey_430AF0() == 0 && left && !right,
@@ -670,7 +670,7 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 			if !available {
 				return
 			}
-			first := (*gui.ScrollListBoxData)(root().ChildByID(910).WidgetData).Field_13_1
+			first := (*gui.ScrollListBoxData)(root().ChildByID(910).WidgetData).ScrollOffset
 			a.inputScroll(root(), fmt.Sprintf("scroll %d", id))
 			if id == 922 {
 				a.check(first > 0, "input down scroll moved", fmt.Sprintf("offset=%d", first))
@@ -683,7 +683,7 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 			if !available {
 				return
 			}
-			first := (*gui.ScrollListBoxData)(root().ChildByID(910).WidgetData).Field_13_1
+			first := (*gui.ScrollListBoxData)(root().ChildByID(910).WidgetData).ScrollOffset
 			a.inputScroll(root(), "scrollbar")
 			a.check((fraction == 1 && first == 0) || (fraction != 1 && first > 0), "input scrollbar moved", fmt.Sprintf("offset=%d fraction=%.2f", first, fraction))
 		})
@@ -825,7 +825,7 @@ func (a *optionsAudit) rebind(sc *e2eScenario, available *bool, column uint, key
 		}
 		before = optionsAuditListText(win, 0)
 		data := (*gui.ScrollListBoxData)(win.WidgetData)
-		optionsAuditMove(win.GlobalPos().Add(image.Pt(8, int(data.Line_height)/2)))
+		optionsAuditMove(win.GlobalPos().Add(image.Pt(8, int(data.LineHeight)/2)))
 	})
 	for _, pressed := range []bool{true, false} {
 		sc.add(1, "", func() {

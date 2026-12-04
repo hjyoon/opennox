@@ -205,10 +205,10 @@ func TestDefaultDamageWorld4E0B30LiveShieldMissingService(t *testing.T) {
 			want := []string{"missing Shield reduction service"}
 			if !initial {
 				want = []string{"buff-off", "sound", "unsupported live Shield reduction service"}
-				if target.DamageSource != source || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageClaw) || target.UpdateDataMonster().Field547 != 1 {
+				if target.DamageSource != source || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageClaw) || target.UpdateDataMonster().LastHitKind != 1 {
 					t.Fatal("unsupported live Shield replayed or lost the executed prefix")
 				}
-			} else if target.DamageSource != nil || target.DamageFrame != 0 || target.UpdateDataMonster().Field547 != 0 {
+			} else if target.DamageSource != nil || target.DamageFrame != 0 || target.UpdateDataMonster().LastHitKind != 0 {
 				t.Fatal("entry-time missing service ran the hit prefix")
 			}
 			if !slices.Equal(events, want) {
@@ -246,7 +246,7 @@ func TestDefaultDamageWorld4E0B30LiveShieldResultAndFaultPrefix(t *testing.T) {
 				result = DefaultDamageWorld4E0B30(target, source, nil, 8, object.DamageClaw, r)
 			}()
 			if calls != 1 || target.HealthData.Cur != 200 || target.DamageSource != source || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageClaw) ||
-				target.UpdateDataMonster().Field547 != 1 || target.HasEnchant(defaultDamageShieldEnchant4E0B30) {
+				target.UpdateDataMonster().LastHitKind != 1 || target.HasEnchant(defaultDamageShieldEnchant4E0B30) {
 				t.Fatal("Shield result/fault did not preserve the executed hit prefix")
 			}
 			if fault {

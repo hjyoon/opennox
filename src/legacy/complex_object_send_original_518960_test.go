@@ -321,9 +321,9 @@ func (f *senderFixture518960) mutate(field string, raw json.RawMessage) {
 	case "other_sprite_frame":
 		other.Field120_1 = uint8(number)
 	case "entry_NPC_random":
-		entry.Field523_2 = uint8(number)
+		entry.ElectricHitTicks = uint8(number)
 	case "other_NPC_random":
-		other.Field523_2 = uint8(number)
+		other.ElectricHitTicks = uint8(number)
 	case "cache_0", "cache_1", "cache_2", "cache_3":
 		f.b.setCache(int(field[len(field)-1]-'0'), number)
 	default:
@@ -378,9 +378,9 @@ func (f *senderFixture518960) prepare(row *senderRow518960, phaseB bool) {
 	}
 	for i, g := range f.b.updates {
 		d := &g.Value
-		d.Field120_1, d.Field523_2 = n.Sprite, n.NPC
+		d.Field120_1, d.ElectricHitTicks = n.Sprite, n.NPC
 		if i == 1 {
-			d.Field120_1, d.Field523_2 = n.OtherSprite, n.OtherNPC
+			d.Field120_1, d.ElectricHitTicks = n.OtherSprite, n.OtherNPC
 		}
 		d.HealthSamples[n.Player] = n.PreviousHP
 		item := (*server.AIStackItem)(unsafe.Add(unsafe.Pointer(&d.AIStack[0]), int(f.selector.Input.Head)*int(unsafe.Sizeof(d.AIStack[0]))))
@@ -470,9 +470,9 @@ func (f *senderFixture518960) patch(field string, raw json.RawMessage) {
 	case "other_sprite_frame":
 		animationPatchValue533790(f.t, f.before, f.b.regions, &other.Field120_1, uint8(n))
 	case "entry_NPC_random":
-		animationPatchValue533790(f.t, f.before, f.b.regions, &entry.Field523_2, uint8(n))
+		animationPatchValue533790(f.t, f.before, f.b.regions, &entry.ElectricHitTicks, uint8(n))
 	case "other_NPC_random":
-		animationPatchValue533790(f.t, f.before, f.b.regions, &other.Field523_2, uint8(n))
+		animationPatchValue533790(f.t, f.before, f.b.regions, &other.ElectricHitTicks, uint8(n))
 	case "cache_0", "cache_1", "cache_2", "cache_3":
 	default:
 		f.t.Fatal("unknown original mutation patch", field)

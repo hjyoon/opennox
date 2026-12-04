@@ -94,7 +94,7 @@ func TestPlayerDamageSharedBlockNative4E17B0GearHP(t *testing.T) {
 					info.ArmorEquip = 0x1000000
 					u.TypeInd, u.ObjClass, u.ObjSubClass, u.UpdateData = 713, object.ClassPlayer, 0, unsafe.Pointer(ud)
 				} else {
-					ud := selfWeaponElectricNativeAlloc(t, server.MonsterUpdateData{ArmorEquipFlags: 0x1000000, Field1: math.Float32bits(.25)})
+					ud := selfWeaponElectricNativeAlloc(t, server.MonsterUpdateData{ArmorEquipFlags: 0x1000000, DamageCarryBits: math.Float32bits(.25)})
 					ud.AIStack[0].Action = 21
 					u.UpdateData = unsafe.Pointer(ud)
 				}

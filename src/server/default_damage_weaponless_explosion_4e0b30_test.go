@@ -48,11 +48,11 @@ func TestDefaultDamageWorld4E0B30WeaponlessExplosionMatrix(t *testing.T) {
 					ud := target.UpdateDataMonster()
 					if target.HealthData.Cur != uint16(200-tc.want) || target.DamageSource != source || target.DamageOrigin != position ||
 						target.DamageType != uint32(object.DamageExplosion) || target.DamageFrame != 1400 ||
-						ud.Field547 != 2 || ud.Field546 != uint32(object.DamageExplosion) ||
+						ud.LastHitKind != 2 || ud.LastHitCode != uint32(object.DamageExplosion) ||
 						!ud.StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) {
 						t.Fatalf("weapon-less explosion HP=%d want=%d metadata=%p/%v/%d/%d latch=%d/%d flags=%x",
 							target.HealthData.Cur, 200-tc.want, target.DamageSource, target.DamageOrigin, target.DamageType, target.DamageFrame,
-							ud.Field547, ud.Field546, ud.StatusFlags)
+							ud.LastHitKind, ud.LastHitCode, ud.StatusFlags)
 					}
 				})
 			}
@@ -155,7 +155,7 @@ func TestDefaultDamageWorld4E0B30WeaponlessExplosionMissingService(t *testing.T)
 			var unsupported string
 			r.Unsupported = func(reason string, _, _, _ *Object, _ int32, _ object.DamageType) { unsupported = reason }
 			DefaultDamageWorld4E0B30(target, source, nil, 45, object.DamageExplosion, r)
-			if unsupported == "" || target.HealthData.Cur != 200 || target.DamageSource != nil || target.DamageFrame != 0 || target.UpdateDataMonster().Field547 != 0 {
+			if unsupported == "" || target.HealthData.Cur != 200 || target.DamageSource != nil || target.DamageFrame != 0 || target.UpdateDataMonster().LastHitKind != 0 {
 				t.Fatal("missing required service silently reached the damage tail")
 			}
 		})

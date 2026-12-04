@@ -16,7 +16,7 @@ func TestPlayerDamageNPCBerserkerNativeCallback4E17B0(t *testing.T) {
 	srv := npcReflectLegacyServer4E17B0(t)
 	var pin runtime.Pinner
 	defer pin.Unpin()
-	ud := &server.MonsterUpdateData{Field518: math.Float32bits(0.25), Field547: 99, Field546: 77}
+	ud := &server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.25), LastHitKind: 99, LastHitCode: 77}
 	target := &server.Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(ud),
 		HealthData: &server.HealthData{Cur: 60, Max: 60}, Material: 0x4000, Damage: playerDamageMeleeCallbackNative4E17B0()}
 	player := &server.Player{PlayerInd: 7}
@@ -34,13 +34,13 @@ func TestPlayerDamageNPCBerserkerNativeCallback4E17B0(t *testing.T) {
 		// DefaultDamage and UnitSetHP. Only fixture memory is pinned; no HP,
 		// damage, armor or collision callback is replaced.
 		if !objectDamageDispatchCallNative(target, source, source, 3, object.DamageCrush) || target.HealthData.Cur != wantHP ||
-			ud.Field547 != 2 || ud.Field546 != uint32(object.DamageCrush) || target.DamageSource != source ||
+			ud.LastHitKind != 2 || ud.LastHitCode != uint32(object.DamageCrush) || target.DamageSource != source ||
 			target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != srv.Frame() ||
 			*source != beforeSource || *playerUD != beforeUD || *player != beforePlayer {
-			t.Fatalf("C entry charge=%d HP=%d marker=%d/%d", hit, target.HealthData.Cur, ud.Field547, ud.Field546)
+			t.Fatalf("C entry charge=%d HP=%d marker=%d/%d", hit, target.HealthData.Cur, ud.LastHitKind, ud.LastHitCode)
 		}
 	}
-	t.Logf("C->NPC charge: target=%p source/self-weapon=%p HP=60->58->55->53 carry=%g", target, source, math.Float32frombits(ud.Field1))
+	t.Logf("C->NPC charge: target=%p source/self-weapon=%p HP=60->58->55->53 carry=%g", target, source, math.Float32frombits(ud.DamageCarryBits))
 	runtime.KeepAlive(target)
 	runtime.KeepAlive(source)
 }

@@ -437,7 +437,7 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 		name string
 		p    *uint32
 	}{
-		{"field1", &ud.Field1},
+		{"field1", &ud.DamageCarryBits},
 		{"field72", &ud.Field72},
 		{"field73", &ud.Field73},
 	} {

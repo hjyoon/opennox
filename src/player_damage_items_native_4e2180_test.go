@@ -94,7 +94,7 @@ func TestPlayerDamageItemsNative4E2180RegisteredArmorDamage(t *testing.T) {
 				}
 				*player = server.Player{PlayerInd: 7}
 				*playerUD = server.PlayerUpdateData{Player: player, ArmorAbsorptionBits: math.Float32bits(tc.armor)}
-				*monsterUD = server.MonsterUpdateData{Field518: math.Float32bits(tc.armor)}
+				*monsterUD = server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(tc.armor)}
 				*sourceUD, *initData = server.MonsterUpdateData{}, server.ModifierInitData{}
 				*itemUD = server.WeaponArmorUpdateData{Field0: math.Float32bits(tc.carry)}
 				*itemHP = server.HealthData{Cur: 20, Max: 20}

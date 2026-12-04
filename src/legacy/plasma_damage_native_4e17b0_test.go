@@ -56,7 +56,7 @@ func TestPlasmaDamageNativeCallback4E17B0UnitPairs(t *testing.T) {
 						if ud := target.UpdateDataPlayer(); ud.Field76 != 2 || ud.Field75 != 14 {
 							t.Fatal("native player raw Plasma marker")
 						}
-					} else if ud := target.UpdateDataMonster(); ud.Field547 != 2 || ud.Field546 != 14 || !ud.StatusFlags.Has(object.MonStatusOnFire) || !ud.StatusFlags.Has(object.MonStatusInjured) {
+					} else if ud := target.UpdateDataMonster(); ud.LastHitKind != 2 || ud.LastHitCode != 14 || !ud.StatusFlags.Has(object.MonStatusOnFire) || !ud.StatusFlags.Has(object.MonStatusInjured) {
 						t.Fatal("native monster/NPC Plasma injured/on-fire markers")
 					}
 				}

@@ -108,7 +108,7 @@ func TestPlayerDamageNative4E17B0RegisteredOrderedArmorDamage(t *testing.T) {
 				}
 				*player = server.Player{PlayerInd: 7, ArmorEquip: 0x405, WeaponEquip: 0x100}
 				*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(tc.armor), DamageCarryBits: math.Float32bits(tc.hpCarry), Field76: 99, Field75: 77}
-				*monsterUD = server.MonsterUpdateData{Field518: math.Float32bits(tc.armor), Field1: math.Float32bits(tc.hpCarry), Field547: 99, Field546: 77}
+				*monsterUD = server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(tc.armor), DamageCarryBits: math.Float32bits(tc.hpCarry), LastHitKind: 99, LastHitCode: 77}
 				*sourcePlayer = server.Player{PlayerInd: 8}
 				*sourcePlayerUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
 				*sourceMonsterUD, *initData = server.MonsterUpdateData{}, server.ModifierInitData{}
@@ -159,7 +159,7 @@ func TestPlayerDamageNative4E17B0RegisteredOrderedArmorDamage(t *testing.T) {
 				if tc.god && playerTarget {
 					wantHP = 200
 				}
-				marker, markerType, hpCarry := monsterUD.Field547, monsterUD.Field546, math.Float32frombits(monsterUD.Field1)
+				marker, markerType, hpCarry := monsterUD.LastHitKind, monsterUD.LastHitCode, math.Float32frombits(monsterUD.DamageCarryBits)
 				if playerTarget {
 					marker, markerType, hpCarry = playerUD.Field76, playerUD.Field75, math.Float32frombits(playerUD.DamageCarryBits)
 				}

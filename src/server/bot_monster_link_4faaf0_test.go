@@ -19,11 +19,11 @@ func TestBotMonsterLink4FAAF0NativeWidthAndUnchangedLayout(t *testing.T) {
 		wantSize, wantLink, want546, want547, want548 = 2960, 2928, 2936, 2940, 2944
 	}
 	if unsafe.Sizeof(update) != wantSize || unsafe.Offsetof(update.BotPlayerUpdate) != wantLink ||
-		unsafe.Offsetof(update.Field546) != want546 || unsafe.Offsetof(update.Field547) != want547 ||
+		unsafe.Offsetof(update.LastHitCode) != want546 || unsafe.Offsetof(update.LastHitKind) != want547 ||
 		unsafe.Offsetof(update.SpawnGenerator) != want548 || unsafe.Sizeof(update.BotPlayerUpdate) != unsafe.Sizeof(uintptr(0)) {
 		t.Fatalf("monster layout: size=%d link=%d/%d fields546..548=%d/%d/%d", unsafe.Sizeof(update),
-			unsafe.Offsetof(update.BotPlayerUpdate), unsafe.Sizeof(update.BotPlayerUpdate), unsafe.Offsetof(update.Field546),
-			unsafe.Offsetof(update.Field547), unsafe.Offsetof(update.SpawnGenerator))
+			unsafe.Offsetof(update.BotPlayerUpdate), unsafe.Sizeof(update.BotPlayerUpdate), unsafe.Offsetof(update.LastHitCode),
+			unsafe.Offsetof(update.LastHitKind), unsafe.Offsetof(update.SpawnGenerator))
 	}
 	player := new(PlayerUpdateData)
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(player)) <= math.MaxUint32 {

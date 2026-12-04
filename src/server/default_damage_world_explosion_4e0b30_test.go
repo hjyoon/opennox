@@ -90,8 +90,8 @@ func TestDefaultDamageWorldExplosion4E0B30Matrix(t *testing.T) {
 					if kind != "player" {
 						ud := target.UpdateDataMonster()
 						mask := object.MonStatusInjured | object.MonStatusOnFire
-						if ud.Field547 != 2 || ud.Field546 != 7 || ud.StatusFlags&mask != mask {
-							t.Fatalf("monster marker/status=%d/%d/%x", ud.Field547, ud.Field546, ud.StatusFlags)
+						if ud.LastHitKind != 2 || ud.LastHitCode != 7 || ud.StatusFlags&mask != mask {
+							t.Fatalf("monster marker/status=%d/%d/%x", ud.LastHitKind, ud.LastHitCode, ud.StatusFlags)
 						}
 					}
 				})

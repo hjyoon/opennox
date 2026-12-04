@@ -27,7 +27,7 @@ func TestPlayerDamageArmorCallsGoOwned(t *testing.T) {
 	init := &server.ModifierInitData{}
 	init.Modifiers[0] = effect
 	owner := &server.Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10,
-		UpdateData: unsafe.Pointer(&server.MonsterUpdateData{Field518: math.Float32bits(0.5)}),
+		UpdateData: unsafe.Pointer(&server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.5)}),
 	}
 	item := &server.Object{
 		ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, TypeInd: armorType,

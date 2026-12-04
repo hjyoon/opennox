@@ -298,7 +298,7 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellCachedAndLive(t *testing.T) {
 					events = append(events, "exclude")
 					source.PrevPos = types.Ptf(77, 99)
 					if to == "NPC" {
-						target.UpdateData = unsafe.Pointer(&MonsterUpdateData{Field547: 99, AIStack: [24]AIStackItem{{Action: uint32(ai.ACTION_BLOCK_ATTACK)}}})
+						target.UpdateData = unsafe.Pointer(&MonsterUpdateData{LastHitKind: 99, AIStack: [24]AIStackItem{{Action: uint32(ai.ACTION_BLOCK_ATTACK)}}})
 					}
 					return false
 				}

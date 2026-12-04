@@ -118,15 +118,15 @@ func TestPlayerDamageNative4E17B0NPCWeaponlessExplosionCachedLiveOrder(t *testin
 	source := damageMeleeUnitFixture4E17B0(t, true)
 	armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.4)
 	cached := target.UpdateDataMonster()
-	cached.Field547, cached.Field546 = 99, 77
-	live := &MonsterUpdateData{Field518: math.Float32bits(0.25), Field1: math.Float32bits(0.25)}
+	cached.LastHitKind, cached.LastHitCode = 99, 77
+	live := &MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.25)}
 	r := damageFlameRuntime4E17B0(t, 0)
 	damageMeleeArmorRuntime4E17B0(&r, armor, 0.25)
 	var events []string
 	position := source.PrevPos
 	r.BlockSourceExcluded = func(*Object) bool { t.Fatal("a3 == nil used six-type exclusions"); return true }
 	r.BlockSourceOnlyExcluded = func(v *Object) bool {
-		if v != source || cached.Field547 != 0 {
+		if v != source || cached.LastHitKind != 0 {
 			t.Fatal("exclusion preceded cached marker clear")
 		}
 		events = append(events, "exclude")
@@ -135,26 +135,26 @@ func TestPlayerDamageNative4E17B0NPCWeaponlessExplosionCachedLiveOrder(t *testin
 		return false
 	}
 	r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-		if v != target || pos != position || cached.Field547 != 0 {
+		if v != target || pos != position || cached.LastHitKind != 0 {
 			t.Fatal("facing lost pre-exclusion position")
 		}
 		events = append(events, "facing")
-		cached.Field547, cached.Field546 = 77, 88
+		cached.LastHitKind, cached.LastHitCode = 77, 88
 		return false
 	}
 	quest := false
 	r.DamageArmor = func(item, s, w *Object, amount int32, typ object.DamageType) bool {
 		if item != armor || s != source || w != nil || amount != int32(numeric.ExpectedWear) || typ != object.DamageExplosion ||
-			cached.Field547 != 77 || cached.Field546 != 88 || cached.Field1 != math.Float32bits(0.4) || live.Field1 != numeric.ExpectedCarry {
+			cached.LastHitKind != 77 || cached.LastHitCode != 88 || cached.DamageCarryBits != math.Float32bits(0.4) || live.DamageCarryBits != numeric.ExpectedCarry {
 			t.Fatal("cached absorption/marker or live carry/wear order changed")
 		}
 		events = append(events, "armor")
-		cached.Field547 = 0
+		cached.LastHitKind = 0
 		quest = true
 		return true
 	}
 	r.QuestMode = func() bool {
-		if !quest || cached.Field547 != 2 || cached.Field546 != 7 {
+		if !quest || cached.LastHitKind != 2 || cached.LastHitCode != 7 {
 			t.Fatal("Quest query preceded armor/marker fallback")
 		}
 		events = append(events, "quest")
@@ -180,14 +180,14 @@ func TestPlayerDamageNative4E17B0NPCWeaponlessExplosionShield(t *testing.T) {
 			target := damageMeleeUnitFixture4E17B0(t, false)
 			source := damageMeleeUnitFixture4E17B0(t, true)
 			cached := target.UpdateDataMonster()
-			cached.ArmorEquipFlags, cached.Field547 = 0x3000000, 99
+			cached.ArmorEquipFlags, cached.LastHitKind = 0x3000000, 99
 			cached.AIStackInd = 0
 			cached.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 			shield := &Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped}
 			r := damageFlameRuntime4E17B0(t, 0)
 			var events []string
 			r.BlockSourceOnlyExcluded = func(v *Object) bool {
-				if v != source || cached.Field547 != 0 {
+				if v != source || cached.LastHitKind != 0 {
 					t.Fatal("shield exclusion preceded cached marker reset")
 				}
 				events = append(events, "exclude")
@@ -196,7 +196,7 @@ func TestPlayerDamageNative4E17B0NPCWeaponlessExplosionShield(t *testing.T) {
 			}
 			r.BlockDirection = func(v *Object, pos types.Pointf) bool { events = append(events, "facing"); return true }
 			r.Audio = func(id int, v *Object) {
-				if id != 878 || v != target || cached.Field547 != 0 {
+				if id != 878 || v != target || cached.LastHitKind != 0 {
 					t.Fatal("shield audio/marker changed")
 				}
 				events = append(events, "audio")
@@ -247,8 +247,8 @@ func TestPlayerDamageNative4E17B0NPCWeaponlessExplosionShield(t *testing.T) {
 				want = append(want, "clear", "owner")
 			}
 			want = append(want, "balance", "wear")
-			if !h || result || target.HealthData.Cur != 200 || cached.Field547 != 0 || !slices.Equal(events, want) {
-				t.Fatalf("handled=%t result=%t marker=%d events=%v want=%v", h, result, cached.Field547, events, want)
+			if !h || result || target.HealthData.Cur != 200 || cached.LastHitKind != 0 || !slices.Equal(events, want) {
+				t.Fatalf("handled=%t result=%t marker=%d events=%v want=%v", h, result, cached.LastHitKind, events, want)
 			}
 		})
 	}
@@ -277,7 +277,7 @@ func TestPlayerDamageNative4E17B0NPCWeaponlessExplosionAdmission(t *testing.T) {
 			reason := ""
 			r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 			h, result := PlayerDamageNative4E17B0(target, source, nil, 9, object.DamageExplosion, r)
-			if h || result || reason == "" || target.HealthData.Cur != 200 || armor.HealthData.Cur != 25 || target.UpdateDataMonster().Field1 != math.Float32bits(0.4) {
+			if h || result || reason == "" || target.HealthData.Cur != 200 || armor.HealthData.Cur != 25 || target.UpdateDataMonster().DamageCarryBits != math.Float32bits(0.4) {
 				t.Fatalf("failed admission wrote health/carry: handled=%t result=%t reason=%s", h, result, reason)
 			}
 		})

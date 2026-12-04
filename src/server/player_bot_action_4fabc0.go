@@ -77,7 +77,7 @@ var playerBotActionWords4FABC0 = [92]struct {
 	88: {unsafe.Offsetof(MonsterUpdateData{}.DialogPortraitBuf) + 6, false},
 	89: {unsafe.Offsetof(MonsterUpdateData{}.Field534) + 0, false},
 	90: {unsafe.Offsetof(MonsterUpdateData{}.PathTraversalNetCodes) + 20, false},
-	91: {unsafe.Offsetof(MonsterUpdateData{}.Field546) + 0, false},
+	91: {unsafe.Offsetof(MonsterUpdateData{}.LastHitCode) + 0, false},
 }
 
 // PlayerBotActionToState4FABC0 implements the raw public entry. Selected nil

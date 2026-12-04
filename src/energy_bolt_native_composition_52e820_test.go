@@ -223,7 +223,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 			if got != want || health.Cur != wantHP || update.ManaCur != wantMana || r.Field72 != int32(math.Float32bits(carry)) || r.Frame68 != 141 || s.spells.duration.durationRayTargets[r] != target || update.State != 10 {
 				t.Fatalf("C hit%d return%d/%d HP%d/%d mana%d/%d carry%#x expiry%d state%d", hit, got, want, health.Cur, wantHP, update.ManaCur, wantMana, uint32(r.Field72), r.Frame68, update.State)
 			}
-			if target.DamageSource != source || target.DamageType != 17 || target.DamageFrame != 140 || monster.Field546 != 17 || monster.Field547 != 2 || !monster.StatusFlags.Has(object.MonStatusInjured) {
+			if target.DamageSource != source || target.DamageType != 17 || target.DamageFrame != 140 || monster.LastHitCode != 17 || monster.LastHitKind != 2 || !monster.StatusFlags.Has(object.MonStatusInjured) {
 				t.Fatal("registered AirborneElectric damage attribution/update")
 			}
 		}

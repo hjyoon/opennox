@@ -50,7 +50,7 @@ func TestDefaultDamageOblivionHeartNative4E0B30CRecords(t *testing.T) {
 					for _, free := range []func(){freeU, freeAU, freeInfo, freeHP, freeInit} {
 						t.Cleanup(free)
 					}
-					*u = server.MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 88, Field1: math.Float32bits(0.125)}
+					*u = server.MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125)}
 					*hp = server.HealthData{Cur: 2000, Max: 2000, Field2: 2000}
 					*info = server.Player{PlayerInd: 9}
 					*au = server.PlayerUpdateData{Player: info, State: server.PlayerState13}
@@ -84,13 +84,13 @@ func TestDefaultDamageOblivionHeartNative4E0B30CRecords(t *testing.T) {
 						if defense == "invulnerable" {
 							marker = 99
 						}
-						if !objectDamageDispatchCallNative(v, a, w, 12, typ) || hp.Cur != want || hp.Max != 2000 || hp.Field2 != 2000 || u.Field547 != marker || u.Field1 != math.Float32bits(0.125) || *a != beforeA || *w != beforeW || *au != beforeAU || v.HasEnchant(server.ENCHANT_SHOCK) {
-							t.Fatalf("actual C electric hit=%d HP=%d/%d marker=%d/%d type=%d", hit, hp.Cur, want, u.Field547, marker, typ)
+						if !objectDamageDispatchCallNative(v, a, w, 12, typ) || hp.Cur != want || hp.Max != 2000 || hp.Field2 != 2000 || u.LastHitKind != marker || u.DamageCarryBits != math.Float32bits(0.125) || *a != beforeA || *w != beforeW || *au != beforeAU || v.HasEnchant(server.ENCHANT_SHOCK) {
+							t.Fatalf("actual C electric hit=%d HP=%d/%d marker=%d/%d type=%d", hit, hp.Cur, want, u.LastHitKind, marker, typ)
 						}
-						if defense == "none" && (v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.Field546 != 223 || u.Field523_2 != 88 || !u.StatusFlags.Has(object.MonStatusInjured)) {
+						if defense == "none" && (v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.LastHitCode != 223 || u.ElectricHitTicks != 88 || !u.StatusFlags.Has(object.MonStatusInjured)) {
 							t.Fatal("actual C ranged weapon attribution/position/state lost")
 						}
-						if defense != "none" && (v.DamageSource != nil || v.DamageFrame != 0 || u.Field546 != 77 || u.Field523_2 != 88 || u.StatusFlags != 0) {
+						if defense != "none" && (v.DamageSource != nil || v.DamageFrame != 0 || u.LastHitCode != 77 || u.ElectricHitTicks != 88 || u.StatusFlags != 0) {
 							t.Fatal("immune target acquired injury metadata")
 						}
 						steps[hit] = hp.Cur

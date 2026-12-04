@@ -37,8 +37,8 @@ func TestDefaultDamageLiveMetadataNative4E0B30CRecords(t *testing.T) {
 			for _, free := range []func(){freeOld, freeLive, freePlayerUpdate, freePlayer, freeHealth, freeInit} {
 				t.Cleanup(free)
 			}
-			*old = server.MonsterUpdateData{StatusFlags: 0x40000000, Field547: 99, Field546: 88}
-			*live = server.MonsterUpdateData{StatusFlags: 0x20000000, Field547: latch, Field546: 0x11223344}
+			*old = server.MonsterUpdateData{StatusFlags: 0x40000000, LastHitKind: 99, LastHitCode: 88}
+			*live = server.MonsterUpdateData{StatusFlags: 0x20000000, LastHitKind: latch, LastHitCode: 0x11223344}
 			*player = server.Player{PlayerInd: 7}
 			*playerUpdate = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 			*health = server.HealthData{Cur: 20, Max: 20, Field2: 20}
@@ -58,7 +58,7 @@ func TestDefaultDamageLiveMetadataNative4E0B30CRecords(t *testing.T) {
 			r := defaultDamageWorldRuntime4E0B30(srv)
 			buffOff, calls := r.BuffOff, 0
 			r.BuffOff = func(owner *server.Object, id server.EnchantID) {
-				if owner != target || id != server.ENCHANT_INVISIBLE || old.Field547 != 1 || old.Field546 != 777 ||
+				if owner != target || id != server.ENCHANT_INVISIBLE || old.LastHitKind != 1 || old.LastHitCode != 777 ||
 					target.DamageOrigin != source.PrevPos || target.DamageType != 99 || target.DamageFrame != 77 {
 					t.Fatal("live update replacement ran outside the original metadata prefix")
 				}
@@ -72,11 +72,11 @@ func TestDefaultDamageLiveMetadataNative4E0B30CRecords(t *testing.T) {
 			}
 			if !server.DefaultDamageWorld4E0B30(target, source, weapon, 3, object.DamageBlade, r) || calls != 1 || health.Cur != 17 ||
 				target.UpdateData != unsafe.Pointer(live) || target.DamageSource != weapon || target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 ||
-				old.StatusFlags != 0x40000000 || old.Field547 != 1 || old.Field546 != 777 ||
-				live.StatusFlags != 0x20000000|object.MonStatusInjured || live.Field547 != wantLatch || live.Field546 != wantKind {
-				t.Fatalf("live native metadata: HP=%d old flags=%#x live flags=%#x latch=%#x kind=%#x calls=%d", health.Cur, uint32(old.StatusFlags), uint32(live.StatusFlags), live.Field547, live.Field546, calls)
+				old.StatusFlags != 0x40000000 || old.LastHitKind != 1 || old.LastHitCode != 777 ||
+				live.StatusFlags != 0x20000000|object.MonStatusInjured || live.LastHitKind != wantLatch || live.LastHitCode != wantKind {
+				t.Fatalf("live native metadata: HP=%d old flags=%#x live flags=%#x latch=%#x kind=%#x calls=%d", health.Cur, uint32(old.StatusFlags), uint32(live.StatusFlags), live.LastHitKind, live.LastHitCode, calls)
 			}
-			t.Logf("C-owned >4GiB body/runtime records: target=%p old=%p live=%p weapon=%p HP=20->17 latch=%#x", target, old, live, weapon, live.Field547)
+			t.Logf("C-owned >4GiB body/runtime records: target=%p old=%p live=%p weapon=%p HP=20->17 latch=%#x", target, old, live, weapon, live.LastHitKind)
 		})
 	}
 }

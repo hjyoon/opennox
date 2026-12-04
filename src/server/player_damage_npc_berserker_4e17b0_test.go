@@ -26,7 +26,7 @@ func npcChargeFixture4E17B0(t *testing.T) (*Object, *Object, PlayerDamageRuntime
 func TestPlayerDamageNPCBerserker4E17B0FractionalCarry(t *testing.T) {
 	target, source, r := npcChargeFixture4E17B0(t)
 	ud := target.UpdateDataMonster()
-	ud.Field518, ud.Field547, ud.Field546 = math.Float32bits(0.25), 99, 77
+	ud.ArmorAbsorptionBits, ud.LastHitKind, ud.LastHitCode = math.Float32bits(0.25), 99, 77
 	beforeSource, beforePlayer := *source, *source.UpdateDataPlayer()
 	for i, hit := range []struct {
 		hp    uint16
@@ -35,10 +35,10 @@ func TestPlayerDamageNPCBerserker4E17B0FractionalCarry(t *testing.T) {
 		if h, result := PlayerDamageNative4E17B0(target, source, source, 3, object.DamageCrush, r); !h || !result {
 			t.Fatalf("charge %d handled=%t result=%t", i, h, result)
 		}
-		if target.HealthData.Cur != hit.hp || math.Float32frombits(ud.Field1) != hit.carry ||
-			ud.Field547 != 2 || ud.Field546 != uint32(object.DamageCrush) ||
+		if target.HealthData.Cur != hit.hp || math.Float32frombits(ud.DamageCarryBits) != hit.carry ||
+			ud.LastHitKind != 2 || ud.LastHitCode != uint32(object.DamageCrush) ||
 			target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 1400 {
-			t.Fatalf("charge %d HP=%d carry=%g marker=%d/%d", i, target.HealthData.Cur, math.Float32frombits(ud.Field1), ud.Field547, ud.Field546)
+			t.Fatalf("charge %d HP=%d carry=%g marker=%d/%d", i, target.HealthData.Cur, math.Float32frombits(ud.DamageCarryBits), ud.LastHitKind, ud.LastHitCode)
 		}
 	}
 	if *source != beforeSource || *source.UpdateDataPlayer() != beforePlayer {
@@ -103,7 +103,7 @@ func TestPlayerDamageNPCBerserker4E17B0ArmorQuestShield(t *testing.T) {
 		t.Fatal("NPC charge rejected")
 	}
 	if !slices.Equal(events, []string{"armor", "quest", "invisible-off", "late-defend", "shield", "HP"}) ||
-		target.HealthData.Cur != 160 || armor.HealthData.Cur != 70 || target.UpdateDataMonster().Field1 != original.Carry ||
+		target.HealthData.Cur != 160 || armor.HealthData.Cur != 70 || target.UpdateDataMonster().DamageCarryBits != original.Carry ||
 		!target.HasEnchant(ENCHANT_SHOCK) || target.HasEnchant(ENCHANT_INVISIBLE) {
 		t.Fatalf("events=%v HP=%d armor=%d buffs=%#x", events, target.HealthData.Cur, armor.HealthData.Cur, target.Buffs)
 	}
@@ -171,7 +171,7 @@ func TestPlayerDamageNPCBerserker4E17B0ShieldFrontRear(t *testing.T) {
 				return front
 			}
 			r.Audio = func(sound int, v *Object) {
-				if sound != 878 || v != target || ud.Field547 != 0 {
+				if sound != 878 || v != target || ud.LastHitKind != 0 {
 					t.Fatal("charge shield marker/audio")
 				}
 			}
@@ -204,7 +204,7 @@ func TestPlayerDamageNPCBerserker4E17B0SignedAndMissingService(t *testing.T) {
 	for _, raw := range []int32{0, -4, 1} {
 		t.Run(fmt.Sprint(raw), func(t *testing.T) {
 			target, source, r := npcChargeFixture4E17B0(t)
-			target.UpdateDataMonster().Field518 = math.Float32bits(1)
+			target.UpdateDataMonster().ArmorAbsorptionBits = math.Float32bits(1)
 			var amount int32
 			r.DefaultDamage = func(v, a, w *Object, d int32, typ object.DamageType) bool {
 				if v != target || a != source || w != source || typ != object.DamageCrush {
@@ -268,8 +268,8 @@ func TestPlayerDamageNPCBerserker4E17B0AdjacentShapes(t *testing.T) {
 			h, result := PlayerDamageNative4E17B0(target, source, source, 150, tc.typ, r)
 			if ported {
 				ud := target.UpdateDataMonster()
-				if !h || !result || why != "" || target.HealthData.Cur != 50 || ud.Field547 != 2 || ud.Field546 != uint32(tc.typ) || ud.Field1 != before.Field1 || !ud.StatusFlags.Has(object.MonStatusInjured) || target.DamageSource != source || target.DamageType != uint32(tc.typ) {
-					t.Fatalf("initialized player source=%t/%t HP=%d marker=%d/%d reason=%q", h, result, target.HealthData.Cur, ud.Field547, ud.Field546, why)
+				if !h || !result || why != "" || target.HealthData.Cur != 50 || ud.LastHitKind != 2 || ud.LastHitCode != uint32(tc.typ) || ud.DamageCarryBits != before.DamageCarryBits || !ud.StatusFlags.Has(object.MonStatusInjured) || target.DamageSource != source || target.DamageType != uint32(tc.typ) {
+					t.Fatalf("initialized player source=%t/%t HP=%d marker=%d/%d reason=%q", h, result, target.HealthData.Cur, ud.LastHitKind, ud.LastHitCode, why)
 				}
 			} else if h || result || why != "unsupported monster damage shape" ||
 				target.HealthData.Cur != 200 || *target.UpdateDataMonster() != before {

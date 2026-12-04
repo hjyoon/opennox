@@ -27,7 +27,7 @@ func armedExplosionTranscript4E0B30(t *testing.T) []byte {
 		target.ObjClass, target.ObjSubClass = object.Class(2097154), object.SubClass(subclasses[ti])
 		target.ObjFlags = object.Flags([]uint32{17302020, 151519748, 17302164, 0, 0, 0}[ti])
 		ud := target.UpdateDataMonster()
-		*ud = MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 88, Field1: math.Float32bits(0.125)}
+		*ud = MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125)}
 		source.ObjClass, source.ObjFlags = object.Class(2621444), object.Flags(16777732)
 		if si == 1 {
 			source.ObjClass, source.ObjSubClass = object.Class(2097154), 69778
@@ -217,9 +217,9 @@ func armedExplosionTranscript4E0B30(t *testing.T) []byte {
 			latch = source.UpdateDataMonster().PendingHitFrame
 		}
 		row := []int64{int64(si), int64(ti), int64(wi), int64(typ), int64(di), int64(pi), int64(mode), ret,
-			int64(ud.Field547), int64(ud.Field546), int64(ud.StatusFlags), int64(target.Buffs), attribution,
+			int64(ud.LastHitKind), int64(ud.LastHitCode), int64(ud.StatusFlags), int64(target.Buffs), attribution,
 			int64(math.Float32bits(target.DamageOrigin.X)), int64(math.Float32bits(target.DamageOrigin.Y)), int64(target.DamageType), int64(target.DamageFrame),
-			int64(ud.Field523_2), int64(ud.Field1), int64(resultDamage), hpCalls, int64(latch)}
+			int64(ud.ElectricHitTicks), int64(ud.DamageCarryBits), int64(resultDamage), hpCalls, int64(latch)}
 		row = append(row, events...)
 		data, err := json.Marshal(row)
 		if err != nil {
@@ -307,7 +307,7 @@ func TestDefaultDamageArmedExplosion4E0B30AdmissionAndServices(t *testing.T) {
 			if shape == "poison-type" {
 				// The unchanged original exits through poison immunity before attribution/HP.
 				u := v.UpdateDataMonster()
-				if !ok || reason != "" || v.HealthData.Cur != 200 || v.DamageSource != nil || v.DamageFrame != 0 || u.Field547 != 0 || u.Field546 != 0 || u.StatusFlags != 0 {
+				if !ok || reason != "" || v.HealthData.Cur != 200 || v.DamageSource != nil || v.DamageFrame != 0 || u.LastHitKind != 0 || u.LastHitCode != 0 || u.StatusFlags != 0 {
 					t.Fatal("original poison immunity control")
 				}
 				return
@@ -315,7 +315,7 @@ func TestDefaultDamageArmedExplosion4E0B30AdmissionAndServices(t *testing.T) {
 			if shape == "world-weapon" || shape == "non-unit-source" || shape == "ranged-weapon" || shape == "ranged-wand" {
 				// Independent original replays forward raw3 for each exact historical input.
 				u := v.UpdateDataMonster()
-				if !ok || reason != "" || v.HealthData.Cur != 197 || v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || (shape != "world-weapon" && v.DamageOrigin != a.PrevPos) || u.Field547 != 1 || u.Field546 != uint32(w.TypeInd) {
+				if !ok || reason != "" || v.HealthData.Cur != 197 || v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || (shape != "world-weapon" && v.DamageOrigin != a.PrevPos) || u.LastHitKind != 1 || u.LastHitCode != uint32(w.TypeInd) {
 					t.Fatal("world explosion control")
 				}
 				return
@@ -408,7 +408,7 @@ func TestDefaultDamageArmedExplosion4E0B30LiveFireAndRepeatedHP(t *testing.T) {
 				if installImmunity {
 					perHit = 1
 				}
-				if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamageExplosion, r) || int(v.HealthData.Cur) != 200-perHit*(hit+1) || v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || v.DamageFrame != 1400 || v.UpdateDataMonster().Field547 != 1 || v.UpdateDataMonster().Field546 != 1174 || a.UpdateDataMonster().PendingHitFrame != 1400 {
+				if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamageExplosion, r) || int(v.HealthData.Cur) != 200-perHit*(hit+1) || v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || v.DamageFrame != 1400 || v.UpdateDataMonster().LastHitKind != 1 || v.UpdateDataMonster().LastHitCode != 1174 || a.UpdateDataMonster().PendingHitFrame != 1400 {
 					t.Fatalf("repeated EXPLOSION hit=%d HP=%d", hit, v.HealthData.Cur)
 				}
 			}

@@ -145,7 +145,7 @@ func TestDefaultDamageWorldFlame4E0B30SignedTail(t *testing.T) {
 							if a == nil || a == w {
 								marker, markerType = 2, 1
 							}
-							if ud.Field547 != marker || ud.Field546 != markerType || !ud.StatusFlags.Has(object.MonStatusOnFire|object.MonStatusInjured) || ud.Field1 != math.Float32bits(0.25) {
+							if ud.LastHitKind != marker || ud.LastHitCode != markerType || !ud.StatusFlags.Has(object.MonStatusOnFire|object.MonStatusInjured) || ud.DamageCarryBits != math.Float32bits(0.25) {
 								t.Fatal("fire marker/status/carry")
 							}
 						} else if v.UpdateDataPlayer().DamageCarryBits != math.Float32bits(0.25) {
@@ -201,8 +201,8 @@ func TestDefaultDamageWorldFlame4E0B30EarlyOrder(t *testing.T) {
 			if gate == "invulnerable" {
 				wantMarker = 99
 			}
-			if queries != wantQueries || ud.Field547 != wantMarker || ud.Field546 != 91 || v.DamageFrame != 77 || v.DamageOrigin != types.Ptf(31, 47) || ud.StatusFlags.Has(object.MonStatusOnFire) != (gate != "invulnerable") {
-				t.Fatalf("queries=%d marker=%d status=%x", queries, ud.Field547, ud.StatusFlags)
+			if queries != wantQueries || ud.LastHitKind != wantMarker || ud.LastHitCode != 91 || v.DamageFrame != 77 || v.DamageOrigin != types.Ptf(31, 47) || ud.StatusFlags.Has(object.MonStatusOnFire) != (gate != "invulnerable") {
+				t.Fatalf("queries=%d marker=%d status=%x", queries, ud.LastHitKind, ud.StatusFlags)
 			}
 		})
 	}

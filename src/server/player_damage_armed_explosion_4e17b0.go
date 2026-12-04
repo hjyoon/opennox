@@ -68,8 +68,8 @@ func playerDamageArmedExplosion4E17B0(
 	} else {
 		u := target.UpdateDataMonster()
 		armorFlags, weaponFlags = u.ArmorEquipFlags, u.WeaponEquipFlags
-		absorption = math.Float32frombits(u.Field518)
-		marker, markerType = &u.Field547, &u.Field546
+		absorption = math.Float32frombits(u.ArmorAbsorptionBits)
+		marker, markerType = &u.LastHitKind, &u.LastHitCode
 	}
 	*marker = 0
 	if player && target.UpdateDataPlayer().Player.ObserveTarget() != nil {

@@ -44,8 +44,8 @@ func TestDefaultDamageCloudPoisonNative4E0B30CRecords(t *testing.T) {
 					for _, free := range []func(){freeUD, freeNPCUD, freePlayer, freePlayerUD, freeHealth} {
 						t.Cleanup(free)
 					}
-					*ud = server.MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 88, Field1: math.Float32bits(0.125)}
-					*npcUD = server.MonsterUpdateData{Field523_2: 66, Field1: math.Float32bits(0.25)}
+					*ud = server.MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125)}
+					*npcUD = server.MonsterUpdateData{ElectricHitTicks: 66, DamageCarryBits: math.Float32bits(0.25)}
 					*player = server.Player{PlayerInd: 9}
 					*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 					*health = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
@@ -84,15 +84,15 @@ func TestDefaultDamageCloudPoisonNative4E0B30CRecords(t *testing.T) {
 					}
 					if subclass&0x200 != 0 {
 						wantHP = 2000
-						if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || v.DamageOrigin != types.Ptf(31, 47) || v.PendingSyncMask != beforeSync || ud.Field547 != 0 || ud.Field546 != 77 || ud.StatusFlags != 0 {
+						if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || v.DamageOrigin != types.Ptf(31, 47) || v.PendingSyncMask != beforeSync || ud.LastHitKind != 0 || ud.LastHitCode != 77 || ud.StatusFlags != 0 {
 							t.Fatal("native poison immunity prefix")
 						}
-					} else if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 5 || v.DamageOrigin != w.PrevPos || v.PendingSyncMask != math.MaxUint32 || ud.Field547 != marker || ud.Field546 != markerType ||
+					} else if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 5 || v.DamageOrigin != w.PrevPos || v.PendingSyncMask != math.MaxUint32 || ud.LastHitKind != marker || ud.LastHitCode != markerType ||
 						!ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) {
-						t.Fatalf("native poison tail attribution=%p frame=%d latch=%d/%d status=%x", v.DamageSource, v.DamageFrame, ud.Field547, ud.Field546, ud.StatusFlags)
+						t.Fatalf("native poison tail attribution=%p frame=%d latch=%d/%d status=%x", v.DamageSource, v.DamageFrame, ud.LastHitKind, ud.LastHitCode, ud.StatusFlags)
 					}
-					if health.Cur != wantHP || health.Field2 != 2000 || health.Max != 2000 || ud.Field1 != math.Float32bits(0.125) || ud.Field523_2 != 88 ||
-						*a != beforeSource || *w != beforeCloud || *player != beforePlayer || *playerUD != beforePlayerUD || npcUD.Field1 != math.Float32bits(0.25) || npcUD.Field523_2 != 66 ||
+					if health.Cur != wantHP || health.Field2 != 2000 || health.Max != 2000 || ud.DamageCarryBits != math.Float32bits(0.125) || ud.ElectricHitTicks != 88 ||
+						*a != beforeSource || *w != beforeCloud || *player != beforePlayer || *playerUD != beforePlayerUD || npcUD.DamageCarryBits != math.Float32bits(0.25) || npcUD.ElectricHitTicks != 66 ||
 						!v.HasEnchant(22) || !v.HasEnchant(26) {
 						t.Fatalf("native cloud poison HP=%d want=%d", health.Cur, wantHP)
 					}

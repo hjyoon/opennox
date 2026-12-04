@@ -29,7 +29,7 @@ func turnUndeadDamageTranscript4E0B30(t *testing.T) []byte {
 					target := damageMeleeUnitFixture4E17B0(t, false)
 					target.ObjClass, target.ObjSubClass, target.ObjFlags = object.Class(2097154), object.SubClass(subclasses[ti]), object.Flags(16777732)
 					u := target.UpdateDataMonster()
-					*u = MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 88, Field1: math.Float32bits(0.125)}
+					*u = MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125)}
 					var source *Object
 					if si != 2 {
 						source = damageMeleeUnitFixture4E17B0(t, si == 0)
@@ -133,9 +133,9 @@ func turnUndeadDamageTranscript4E0B30(t *testing.T) []byte {
 						sourceFrame = source.UpdateDataMonster().PendingHitFrame
 					}
 					row := []int64{int64(si), int64(ti), int64(di), int64(mode), resultInt,
-						int64(u.Field547), int64(u.Field546), int64(u.StatusFlags), int64(target.Buffs), weaponInt,
+						int64(u.LastHitKind), int64(u.LastHitCode), int64(u.StatusFlags), int64(target.Buffs), weaponInt,
 						int64(math.Float32bits(target.DamageOrigin.X)), int64(math.Float32bits(target.DamageOrigin.Y)), int64(target.DamageType), int64(target.DamageFrame),
-						int64(u.Field523_2), int64(u.Field1), int64(resultDamage), hpCalls, int64(sourceFrame)}
+						int64(u.ElectricHitTicks), int64(u.DamageCarryBits), int64(resultDamage), hpCalls, int64(sourceFrame)}
 					row = append(row, events...)
 					encoded, err := json.Marshal(row)
 					if err != nil {
@@ -235,7 +235,7 @@ func TestDefaultDamageTurnUndeadAdmissionServices4E0B30(t *testing.T) {
 				t.Fatalf("tail calls=%d/%d enemy=%d/%d reason=%q/%q", calls, wantCalls, enemyCalls, wantEnemy, reason, wantReason)
 			}
 			if name == "missile-weapon" {
-				if v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageFrame != 1400 || v.DamageType != 6 || v.UpdateDataMonster().Field547 != 1 || v.UpdateDataMonster().Field546 != 777 {
+				if v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageFrame != 1400 || v.DamageType != 6 || v.UpdateDataMonster().LastHitKind != 1 || v.UpdateDataMonster().LastHitCode != 777 {
 					t.Fatal("original-confirmed type6 missile attribution")
 				}
 			}

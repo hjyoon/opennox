@@ -65,7 +65,7 @@ func TestDefaultDamageMeleeMixedMissileOriginalOrdering4E0B30(t *testing.T) {
 				u.Field76, u.Field75 = 99, 77
 			} else {
 				u := v.UpdateDataMonster()
-				u.Field547, u.Field546 = 99, 77
+				u.LastHitKind, u.LastHitCode = 99, 77
 			}
 			a := damageMeleeUnitFixture4E17B0(t, row.Source == "player")
 			if row.Source == "player" {
@@ -177,7 +177,7 @@ func TestDefaultDamageMeleeMixedMissileOriginalOrdering4E0B30(t *testing.T) {
 				marker, kind = u.Field76, u.Field75
 			} else {
 				u := v.UpdateDataMonster()
-				marker, kind, status = u.Field547, u.Field546, u.StatusFlags
+				marker, kind, status = u.LastHitKind, u.LastHitCode, u.StatusFlags
 			}
 			equalNumbers := func(a, b []int32) bool {
 				if len(a) != len(b) {

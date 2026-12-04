@@ -86,8 +86,8 @@ func TestPlayerDamageSourceLessWorldNativeDamage4E17B0(t *testing.T) {
 									carry, marker, kindField = &u.DamageCarryBits, &u.Field76, &u.Field75
 								} else {
 									u := target.UpdateDataMonster()
-									u.Field518, u.Field1, u.Field547, u.Field546 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
-									carry, marker, kindField = &u.Field1, &u.Field547, &u.Field546
+									u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(.5), math.Float32bits(.25), 99, 77
+									carry, marker, kindField = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 								}
 								// Original startup: raw9, armor.5, carry.25 gives4 HP and carry.75.
 								wantHP, wantCarry := uint16(196), float32(.75)
@@ -231,8 +231,8 @@ func TestPlayerDamageSourceLessWorldImmunityNative4E17B0(t *testing.T) {
 
 				target.DamageSource, target.DamageOrigin, target.DamageFrame = player, types.Ptf(29, 31), 77
 				ud := target.UpdateDataMonster()
-				ud.Field518, ud.Field1 = math.Float32bits(.5), math.Float32bits(.25)
-				ud.Field523_2, ud.Field523_3 = 0x11, 0xab
+				ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(.5), math.Float32bits(.25)
+				ud.ElectricHitTicks, ud.Field523_3 = 0x11, 0xab
 				if len(row.Forward) > 1 || len(row.Electric) != 2 {
 					t.Fatal("invalid original boundary/state vector")
 				}
@@ -248,8 +248,8 @@ func TestPlayerDamageSourceLessWorldImmunityNative4E17B0(t *testing.T) {
 				if !mode.nilHP {
 					hpOK = target.HealthData != nil && target.HealthData.Cur == wantHP
 				}
-				if result != (row.Return != 0) || !hpOK || ud.Field1 != row.Carry || ud.Field547 != row.Marker || ud.Field546 != row.Kind || ud.StatusFlags != row.Status || ud.Field523_2 != row.Electric[0] || ud.Field523_3 != row.Electric[1] {
-					t.Fatalf("C NPC result=%t HP-valid=%t want=%d carry=%x/%x marker=%d/%d kind=%d/%d status=%x/%x electric=%x,%x", result, hpOK, wantHP, ud.Field1, row.Carry, ud.Field547, row.Marker, ud.Field546, row.Kind, ud.StatusFlags, row.Status, ud.Field523_2, ud.Field523_3)
+				if result != (row.Return != 0) || !hpOK || ud.DamageCarryBits != row.Carry || ud.LastHitKind != row.Marker || ud.LastHitCode != row.Kind || ud.StatusFlags != row.Status || ud.ElectricHitTicks != row.Electric[0] || ud.Field523_3 != row.Electric[1] {
+					t.Fatalf("C NPC result=%t HP-valid=%t want=%d carry=%x/%x marker=%d/%d kind=%d/%d status=%x/%x electric=%x,%x", result, hpOK, wantHP, ud.DamageCarryBits, row.Carry, ud.LastHitKind, row.Marker, ud.LastHitCode, row.Kind, ud.StatusFlags, row.Status, ud.ElectricHitTicks, ud.Field523_3)
 				}
 				if row.SourceKind == "monster" && player.UpdateDataMonster().PendingHitFrame != row.SourceLatch {
 					t.Fatal("source monster hit timestamp")
@@ -321,7 +321,7 @@ func TestPlayerDamageSourceLessWorldLavaInvisibleNative4E17B0(t *testing.T) {
 					target.BuffsDur[server.ENCHANT_INVISIBLE], target.BuffsPower[server.ENCHANT_INVISIBLE] = 321, 7
 					target.PendingSyncMask, target.DamageFrame, target.DamageSource, target.DamageOrigin = 0, 77, nil, types.Ptf(29, 31)
 					u := target.UpdateDataMonster()
-					u.Field547, u.Field546 = 99, 77
+					u.LastHitKind, u.LastHitCode = 99, 77
 					weapon, _ := npcReflectLegacyObjects4E17B0(t, &pin)
 					weapon.ObjClass, weapon.ObjSubClass, weapon.UpdateData, weapon.HealthData = class, 0, nil, nil
 					weapon.TypeInd, weapon.ObjOwner, weapon.Buffs = 73, nil, 0
@@ -333,8 +333,8 @@ func TestPlayerDamageSourceLessWorldLavaInvisibleNative4E17B0(t *testing.T) {
 					if !nilHP {
 						hpOK = target.HealthData != nil && target.HealthData.Cur == 191
 					}
-					if !ok || !hpOK || strings.Contains(diagnostics.String(), "not ported") || target.Buffs != 0 || target.BuffsDur[server.ENCHANT_INVISIBLE] != 0 || target.BuffsPower[server.ENCHANT_INVISIBLE] != 0 || target.PendingSyncMask != math.MaxUint32 || target.DamageFrame != 1400 || target.DamageSource != weapon || target.DamageOrigin != (types.Pointf{}) || target.DamageType != uint32(object.DamageLava) || u.Field547 != 2 || u.Field546 != uint32(object.DamageLava) {
-						t.Fatalf("LAVA result=%t HP-valid=%t buffs=%x sync=%x marker=%d/%d log=%s", ok, hpOK, target.Buffs, target.PendingSyncMask, u.Field547, u.Field546, diagnostics.String())
+					if !ok || !hpOK || strings.Contains(diagnostics.String(), "not ported") || target.Buffs != 0 || target.BuffsDur[server.ENCHANT_INVISIBLE] != 0 || target.BuffsPower[server.ENCHANT_INVISIBLE] != 0 || target.PendingSyncMask != math.MaxUint32 || target.DamageFrame != 1400 || target.DamageSource != weapon || target.DamageOrigin != (types.Pointf{}) || target.DamageType != uint32(object.DamageLava) || u.LastHitKind != 2 || u.LastHitCode != uint32(object.DamageLava) {
+						t.Fatalf("LAVA result=%t HP-valid=%t buffs=%x sync=%x marker=%d/%d log=%s", ok, hpOK, target.Buffs, target.PendingSyncMask, u.LastHitKind, u.LastHitCode, diagnostics.String())
 					}
 					runtime.KeepAlive(target)
 					runtime.KeepAlive(weapon)

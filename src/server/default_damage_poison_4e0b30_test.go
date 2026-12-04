@@ -21,7 +21,7 @@ func defaultDamagePoisonFixture4E0B30(t *testing.T, subclass object.SubClass) *O
 	t.Cleanup(freeUpdate)
 	health, freeHealth := alloc.NewHigh(HealthData{})
 	t.Cleanup(freeHealth)
-	*update = MonsterUpdateData{Field547: 99, Field546: 91, Field1: math.Float32bits(0.25)}
+	*update = MonsterUpdateData{LastHitKind: 99, LastHitCode: 91, DamageCarryBits: math.Float32bits(0.25)}
 	*health = HealthData{Cur: 20, Max: 20, Field2: 20}
 	*target = Object{ObjClass: object.ClassMonster, ObjSubClass: subclass,
 		UpdateData: unsafe.Pointer(update), HealthData: health,
@@ -54,7 +54,7 @@ func TestDefaultDamageWorld4E0B30SourceLessMonsterPoison(t *testing.T) {
 					ElectricProtection: func(*Object) float64 { t.Fatal("poison used electric protection"); return 0 },
 					ShieldReduce:       func(*Object, *int32, object.DamageType, *Object) { t.Fatal("Shield reduced poison") },
 					DefaultDamageSound: func(got, source *Object) {
-						if got != target || source != nil || update.Field547 != 2 || update.Field546 != 5 || target.DamageType != 5 {
+						if got != target || source != nil || update.LastHitKind != 2 || update.LastHitCode != 5 || target.DamageType != 5 {
 							t.Fatal("damage-sound target or raw poison marker changed")
 						}
 						events = append(events, "sound")
@@ -84,7 +84,7 @@ func TestDefaultDamageWorld4E0B30SourceLessMonsterPoison(t *testing.T) {
 				if !slices.Equal(events, []string{"sound", "field-guide", "damage"}) ||
 					target.HealthData.Cur != uint16(max(20-amount, 0)) || target.DamageOrigin != (types.Pointf{}) ||
 					target.DamageSource != nil || target.DamageFrame != 1400 || target.Buffs != before.Buffs ||
-					update.Field1 != math.Float32bits(0.25) {
+					update.DamageCarryBits != math.Float32bits(0.25) {
 					t.Fatalf("events=%v HP=%d metadata=%d/%d status=%x", events, target.HealthData.Cur, target.DamageType, target.DamageFrame, update.StatusFlags)
 				}
 				if !update.StatusFlags.Has(object.MonStatusInjured) || update.StatusFlags.Has(object.MonStatusOnFire) {
@@ -132,9 +132,9 @@ func TestDefaultDamageWorld4E0B30MonsterPoisonEarlyGates(t *testing.T) {
 			if gate == "invulnerable" {
 				wantLatch, wantAudio = 99, 1
 			}
-			if audio != wantAudio || update.Field547 != wantLatch || update.Field546 != 91 ||
+			if audio != wantAudio || update.LastHitKind != wantLatch || update.LastHitCode != 91 ||
 				update.StatusFlags != 0 || target.DamageOrigin != types.Ptf(31, 47) || target.DamageFrame != 77 {
-				t.Fatalf("gate=%s audio=%d latch=%d marker=%d", gate, audio, update.Field547, update.Field546)
+				t.Fatalf("gate=%s audio=%d latch=%d marker=%d", gate, audio, update.LastHitKind, update.LastHitCode)
 			}
 		})
 	}
@@ -159,7 +159,7 @@ func TestDefaultDamageWorld4E0B30MonsterPoisonNPCDefend(t *testing.T) {
 	r := DefaultDamageWorldRuntime4E0B30{
 		CanApplyLateDefend: func(got *ModifierEff) bool { return got == modifier },
 		ApplyLateDefend: func(got *ModifierEff, item, unit, weapon, source *Object, damage int32, typ object.DamageType) int32 {
-			if got != modifier || item != armor || unit != target || weapon != nil || source != nil || damage != 4 || typ != object.DamagePoison || target.UpdateDataMonster().Field547 != 0 {
+			if got != modifier || item != armor || unit != target || weapon != nil || source != nil || damage != 4 || typ != object.DamagePoison || target.UpdateDataMonster().LastHitKind != 0 {
 				t.Fatal("NPC late defend args/order")
 			}
 			events = append(events, "defend")
@@ -196,7 +196,7 @@ func TestDefaultDamageWorld4E0B30MonsterPoisonAdmissionBoundary(t *testing.T) {
 				DamageClear:   func(*Object, int32) { t.Fatal("admitted sourced poison") },
 				Unsupported:   func(s string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = s },
 			})
-			if reason != "unsupported monster damage shape" || target.HealthData.Cur != 20 || target.DamageFrame != 77 || target.UpdateDataMonster().Field547 != 0 {
+			if reason != "unsupported monster damage shape" || target.HealthData.Cur != 20 || target.DamageFrame != 77 || target.UpdateDataMonster().LastHitKind != 0 {
 				t.Fatalf("reason=%q HP=%d", reason, target.HealthData.Cur)
 			}
 		})

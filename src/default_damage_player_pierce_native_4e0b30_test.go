@@ -107,10 +107,10 @@ func TestDefaultDamagePlayerPierceNative4E0B30HPAndOwnerReport(t *testing.T) {
 					wantPos = arrow.PrevPos
 				}
 				for hit, wantHP := range []uint16{57, 54, 51} {
-					if !target.CallDamage(source, arrow, 3, object.DamageImpale) || hp.Cur != wantHP || ud.Field547 != 1 || ud.Field546 != 529 ||
+					if !target.CallDamage(source, arrow, 3, object.DamageImpale) || hp.Cur != wantHP || ud.LastHitKind != 1 || ud.LastHitCode != 529 ||
 						target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 1400 || target.DamageOrigin != wantPos ||
 						*source != beforeSource || *arrow != beforeArrow || *playerUD != beforePlayerUD || reports != hit+1 || !ud.StatusFlags.Has(object.MonStatusInjured) || target.PendingSyncMask != math.MaxUint32 {
-						t.Fatalf("hit=%d HP=%d marker=%d/%d owner reports=%d", hit, hp.Cur, ud.Field547, ud.Field546, reports)
+						t.Fatalf("hit=%d HP=%d marker=%d/%d owner reports=%d", hit, hp.Cur, ud.LastHitKind, ud.LastHitCode, reports)
 					}
 				}
 				t.Logf("registered C-owned DefaultDamage: target=%p player=%p missile=%p HP=60->57->54->51 owner reports=%d", target, source, arrow, reports)

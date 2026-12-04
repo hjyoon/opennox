@@ -59,8 +59,8 @@ func TestPlayerDamageWorldMagicMissileNativeCallback4E17B0(t *testing.T) {
 						marker, kind, carry = &ud.Field76, &ud.Field75, &ud.DamageCarryBits
 					} else {
 						ud := target.UpdateDataMonster()
-						ud.Field518 = math.Float32bits(.5)
-						marker, kind, carry = &ud.Field547, &ud.Field546, &ud.Field1
+						ud.ArmorAbsorptionBits = math.Float32bits(.5)
+						marker, kind, carry = &ud.LastHitKind, &ud.LastHitCode, &ud.DamageCarryBits
 					}
 					*marker, *kind, *carry = 99, 77, math.Float32bits(.25)
 					wantHP := []uint16{196, 191, 187}

@@ -110,9 +110,9 @@ func cloudGreatSwordOriginalR77(t *testing.T, partial bool) {
 			*target = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(entry), InvFirstItem: item}
 			*source = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(sourceUpdate)}
 			*cloud = Object{TypeInd: 1174, ObjClass: object.Class(0x110000), PrevPos: types.Ptf(17, 9), ObjOwner: source}
-			*entry = MonsterUpdateData{Field518: math.Float32bits(.5), Field1: math.Float32bits(.25), Field547: 99, Field546: 77, WeaponEquipFlags: 0x400}
+			*entry = MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.25), LastHitKind: 99, LastHitCode: 77, WeaponEquipFlags: 0x400}
 			entry.AIStack[0].Action = want.Input.Action
-			*live = MonsterUpdateData{Field547: 31, Field546: 33}
+			*live = MonsterUpdateData{LastHitKind: 31, LastHitCode: 33}
 			live.AIStack[0].Action = 3
 			*hp1 = HealthData{Cur: 50, Max: 50}
 			*hp2 = *hp1
@@ -148,8 +148,8 @@ func cloudGreatSwordOriginalR77(t *testing.T, partial bool) {
 				}
 				t.Fatal("mutable output outside owned C frames")
 			}
-			permit(unsafe.Pointer(&entry.Field547), 4)
-			permit(unsafe.Pointer(&entry.Field546), 4)
+			permit(unsafe.Pointer(&entry.LastHitKind), 4)
+			permit(unsafe.Pointer(&entry.LastHitCode), 4)
 			var services []cloudGreatSwordServiceR77
 			add := func(s cloudGreatSwordServiceR77) { services = append(services, s) }
 			mode := want.Input.Mode
@@ -163,7 +163,7 @@ func cloudGreatSwordOriginalR77(t *testing.T, partial bool) {
 					return want.Input.Coop
 				},
 				BlockSourceExcluded: func(got *Object) bool {
-					if got != cloud || entry.Field547 != 0 || entry.Field546 != 77 {
+					if got != cloud || entry.LastHitKind != 0 || entry.LastHitCode != 77 {
 						t.Fatal("exclusion identity/prefix")
 					}
 					return mode == "excluded-type"
@@ -293,8 +293,8 @@ func cloudGreatSwordOriginalR77(t *testing.T, partial bool) {
 			}
 			got := want
 			got.Services = services
-			got.Marker = entry.Field547
-			got.MarkerType = entry.Field546
+			got.Marker = entry.LastHitKind
+			got.MarkerType = entry.LastHitCode
 			got.CloudClass = uint32(cloud.ObjClass)
 			got.CloudSubclass = uint32(cloud.ObjSubClass)
 			got.CloudOwner = "source"

@@ -103,8 +103,8 @@ func (f *e2eWarriorChargeCollision) prepare() {
 		// collision/damage/update callbacks and all live packet/HP services.
 		asObjectS(target).SetMaxHealth(2000)
 		f.health = target.HealthData.Cur
-		armor := math.Float32frombits(target.UpdateDataMonster().Field518)
-		carry := math.Float32frombits(target.UpdateDataMonster().Field1)
+		armor := math.Float32frombits(target.UpdateDataMonster().ArmorAbsorptionBits)
+		carry := math.Float32frombits(target.UpdateDataMonster().DamageCarryBits)
 		amount := float32((1 - float64(armor)*0.5) * float64(int32(math.RoundToEven(noxServer.Balance.Float("BerserkerDamage")))))
 		f.expectedDamage = uint16(max(1, int32(math.RoundToEven(float64(amount+carry)))))
 		e2eLog.Printf("CHARGE NPC FIXTURE: unit=%p update=%p callback=%p class=%#x subclass=%#x HP=%d armor=%g expected=%d pos=%v",

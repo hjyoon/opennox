@@ -76,7 +76,7 @@ func observeArmorWearDistributionOriginalNative(t *testing.T, s *Server, c armor
 	} else {
 		u, f := alloc.NewHigh(MonsterUpdateData{})
 		frees = append(frees, f)
-		*u = MonsterUpdateData{Field518: c.Armor}
+		*u = MonsterUpdateData{ArmorAbsorptionBits: c.Armor}
 		v.UpdateData = unsafe.Pointer(u)
 		update = armorWearDistributionOriginalFrame(unsafe.Pointer(u), unsafe.Sizeof(*u))
 	}

@@ -69,8 +69,8 @@ func TestPlayerDamagePlayerSelfSourceNativeDamage4E17B0(t *testing.T) {
 							carry, marker, kindField = &u.DamageCarryBits, &u.Field76, &u.Field75
 						} else {
 							u := target.UpdateDataMonster()
-							u.Field518, u.Field1, u.Field547, u.Field546 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
-							carry, marker, kindField = &u.Field1, &u.Field547, &u.Field546
+							u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(.5), math.Float32bits(.25), 99, 77
+							carry, marker, kindField = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 						}
 						wantHP, wantCarry := uint16(191), float32(.25)
 						if kind != "ordinary-monster" {

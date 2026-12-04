@@ -117,8 +117,8 @@ func testPhysicalDamageNative4E17B0ProductionHP(t *testing.T, troll bool) {
 				carry = &ud.DamageCarryBits
 			} else {
 				ud := target.UpdateDataMonster()
-				ud.Field1, ud.Field518 = math.Float32bits(.25), math.Float32bits(.5)
-				carry = &ud.Field1
+				ud.DamageCarryBits, ud.ArmorAbsorptionBits = math.Float32bits(.25), math.Float32bits(.5)
+				carry = &ud.DamageCarryBits
 			}
 			itemHP := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 100, Max: 100, Field2: 100})
 			itemCarry := selfWeaponElectricNativeAlloc(t, server.WeaponArmorUpdateData{})

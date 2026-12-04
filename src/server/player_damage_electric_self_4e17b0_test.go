@@ -20,7 +20,7 @@ func playerDamageElectricSelfArmorFixture4E17B0(t *testing.T, playerTarget, play
 		ud.Field76, ud.Field75 = 99, 77
 	} else {
 		ud := target.UpdateDataMonster()
-		ud.Field1, ud.Field518 = math.Float32bits(0.25), math.Float32bits(0.4)
+		ud.DamageCarryBits, ud.ArmorAbsorptionBits = math.Float32bits(0.25), math.Float32bits(0.4)
 	}
 	carry = damageArmorCarryFixture4E17B0(0.25)
 	modifier = &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
@@ -40,7 +40,7 @@ func playerDamageElectricSelfMetadata4E17B0(target *Object) (marker, typ, carry 
 		return ud.Field76, ud.Field75, ud.DamageCarryBits
 	}
 	ud := target.UpdateDataMonster()
-	return ud.Field547, ud.Field546, ud.Field1
+	return ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits
 }
 
 func playerDamageElectricSelfArmorRuntime4E17B0(t *testing.T, target, source, armor *Object, modifier *ModifierEff, typ object.DamageType, events *[]string, damages *[]int32) PlayerDamageRuntime4E17B0 {
@@ -132,7 +132,7 @@ func TestPlayerDamageNative4E17B0SelfWeaponElectricArmorAndDefault(t *testing.T)
 						if ud := target.UpdateDataPlayer(); ud.ElectricZapFrames != 2 || ud.Field40_1 != 0xabcd {
 							t.Fatal("electric low WORD overwrote adjacent state")
 						}
-					} else if ud := target.UpdateDataMonster(); ud.Field523_2 != 2 || !ud.StatusFlags.Has(object.MonStatusInjured) {
+					} else if ud := target.UpdateDataMonster(); ud.ElectricHitTicks != 2 || !ud.StatusFlags.Has(object.MonStatusInjured) {
 						t.Fatal("NPC electric state/injury")
 					}
 				})

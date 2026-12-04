@@ -66,8 +66,8 @@ func TestPlayerDamageSelfWeaponElectricNative4E17B0ProductionHP(t *testing.T) {
 						carry, marker, kind = &u.DamageCarryBits, &u.Field76, &u.Field75
 					} else {
 						u := target.UpdateDataMonster()
-						u.Field1, u.Field547, u.Field546 = math.Float32bits(.75), 99, 77
-						carry, marker, kind = &u.Field1, &u.Field547, &u.Field546
+						u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(.75), 99, 77
+						carry, marker, kind = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 					}
 					if !srv.IsEnemyTo(target, source) {
 						t.Fatal("native fixture must be hostile")

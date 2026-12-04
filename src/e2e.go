@@ -1003,12 +1003,12 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 			weapon := necro.DamageSource
 			if weapon != nil && weapon.InvHolder == clyde && weapon.Class().Has(object.ClassWeapon) &&
 				weapon.ObjectTypeC() != nil && weapon.ObjectTypeC().ID() == "Sword" &&
-				update.Field547 == 1 && update.Field546 == uint32(weapon.TypeInd) &&
+				update.LastHitKind == 1 && update.LastHitCode == uint32(weapon.TypeInd) &&
 				necro.DamageType == uint32(object.DamageBlade) {
 				swordHitFrame = necro.DamageFrame
 				health, maximum := necro.Health()
 				e2eLog.Printf("CON02A NPC SWORD HIT VERIFIED: frame=%d source=%q weapon-type=%d hit-latch=%d health=%d/%d",
-					swordHitFrame, clyde.ID(), weapon.TypeInd, update.Field547, health, maximum)
+					swordHitFrame, clyde.ID(), weapon.TypeInd, update.LastHitKind, health, maximum)
 			}
 		}
 		hit, ok := noxServer.S().NoxScriptVM.GetGlobal(148)
@@ -7633,11 +7633,11 @@ func (sc *e2eScenario) AssertMonsterWorldDamage(name string) {
 		}
 		// MonStatusInjured is consumed by the target monster's AI update, so it
 		// is deliberately asserted by the immediate unit test instead of here.
-		// Field546/Field547 are the persistent hit latch available after the
+		// LastHitCode and LastHitKind are available after the
 		// Spider has also completed the asynchronous player-kill sequence.
-		if update.Field546 != uint32(object.DamageBite) || update.Field547 != 2 {
+		if update.LastHitCode != uint32(object.DamageBite) || update.LastHitKind != 2 {
 			e2eError(fmt.Errorf("AirshipCaptain hit state = status:%#x type:%d latch:%d",
-				uint32(update.StatusFlags), update.Field546, update.Field547))
+				uint32(update.StatusFlags), update.LastHitCode, update.LastHitKind))
 			return
 		}
 		// The attacker's pending hit frame is likewise cleared by the

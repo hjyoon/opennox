@@ -79,7 +79,7 @@ func TestDefaultDamageWorld4E0B30PlayerMissilePierce(t *testing.T) {
 				}
 				if targetKind != "player" {
 					ud := v.UpdateDataMonster()
-					if ud.Field547 != 1 || ud.Field546 != uint32(w.TypeInd) || !ud.StatusFlags.Has(object.MonStatusInjured) {
+					if ud.LastHitKind != 1 || ud.LastHitCode != uint32(w.TypeInd) || !ud.StatusFlags.Has(object.MonStatusInjured) {
 						t.Fatal("missile/injured marker")
 					}
 				}
@@ -107,7 +107,7 @@ func TestDefaultDamageWorld4E0B30PlayerPierceOrderedNPCTail(t *testing.T) {
 			w.InitData = unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{pre, nil, nil, pre}})
 			var events []string
 			r.BuffOff = func(got *Object, e EnchantID) {
-				if got != v || e != 0 || ud.Field547 != 1 || ud.Field546 != uint32(w.TypeInd) {
+				if got != v || e != 0 || ud.LastHitKind != 1 || ud.LastHitCode != uint32(w.TypeInd) {
 					t.Fatal("missile marker before invisibility")
 				}
 				events = append(events, "buff-off")
@@ -118,12 +118,12 @@ func TestDefaultDamageWorld4E0B30PlayerPierceOrderedNPCTail(t *testing.T) {
 					t.Fatal("late defend arguments")
 				}
 				events = append(events, "defend")
-				ud.Field547 = 0 // 004E0FC9 restores the raw type after this callback.
+				ud.LastHitKind = 0 // 004E0FC9 restores the raw type after this callback.
 				return d + 2
 			}
 			r.CanApplyPreDamage = func(m *ModifierEff) bool { return m == pre }
 			r.ApplyPreDamage = func(m *ModifierEff, weapon, source, target *Object, d *int32) {
-				if m != pre || weapon != w || source != a || target != v || ud.Field547 != 2 || ud.Field546 != 3 || v.DamageSource != w {
+				if m != pre || weapon != w || source != a || target != v || ud.LastHitKind != 2 || ud.LastHitCode != 3 || v.DamageSource != w {
 					t.Fatal("pre-damage attribution/fallback order")
 				}
 				events = append(events, "pre")

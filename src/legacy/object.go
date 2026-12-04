@@ -412,7 +412,7 @@ func nox_xxx_objectSetArmorValue(cobj *nox_object_t, value C.float) {
 	}
 	if obj.Class().Has(object.ClassMonster) {
 		if update := obj.UpdateDataMonster(); update != nil {
-			*(*float32)(unsafe.Pointer(&update.Field518)) = float32(value)
+			*(*float32)(unsafe.Pointer(&update.ArmorAbsorptionBits)) = float32(value)
 		}
 	}
 }

@@ -31,7 +31,7 @@ func ComplexObjectSendNative518960(player int32, unit *Object, report int32, run
 	packet[9] = uint8(runtime.Animation(unit))
 	subclass := uint8(unit.ObjSubClass)
 	packet[10] = update.Field120_1
-	if subclass&0x10 != 0 && update.Field523_2 != 0 && runtime.Random(0, 10) >= 8 {
+	if subclass&0x10 != 0 && update.ElectricHitTicks != 0 && runtime.Random(0, 10) >= 8 {
 		packet[9] = 14
 		frames, _ := runtime.Frames(50)
 		packet[10] = uint8(runtime.Random(0, frames))

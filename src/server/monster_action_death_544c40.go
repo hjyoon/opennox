@@ -288,7 +288,7 @@ func monsterDeadCleanup544F70(unit *Object, runtime MonsterActionDeadRuntime544D
 	// reloads this link without rechecking class, which a callback may change.
 	update := (*MonsterUpdateData)(unit.UpdateData)
 	waypoints := int32(update.WaypointCount)
-	update.Field523_2 = 0
+	update.ElectricHitTicks = 0
 	if waypoints > int32(len(update.Waypoints)) {
 		return monsterActionDeadUnsupported544D80(runtime, "monster dead waypoint count", unit)
 	}

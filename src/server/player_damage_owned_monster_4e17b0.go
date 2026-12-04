@@ -92,7 +92,7 @@ func playerDamageNonItem4E17B0(
 		}
 		update := target.UpdateDataMonster()
 		weaponFlags, armorFlags = update.WeaponEquipFlags, update.ArmorEquipFlags
-		absorption = math.Float32frombits(update.Field518)
+		absorption = math.Float32frombits(update.ArmorAbsorptionBits)
 	}
 	marker, _ := playerDamageCasterImpactMarker4E17B0(target, cached)
 	*marker = 0

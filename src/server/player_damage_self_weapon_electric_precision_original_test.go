@@ -88,14 +88,14 @@ func TestPlayerDamageSelfWeaponElectricPrecisionOriginal4E17B0(t *testing.T) {
 				entryBytes, liveBytes = unsafe.Slice((*byte)(entry), int(unsafe.Sizeof(*u))), unsafe.Slice((*byte)(live), int(unsafe.Sizeof(*v)))
 				entryOffsets, liveOffset = []uintptr{unsafe.Offsetof(u.DamageCarryBits), unsafe.Offsetof(u.Field76), unsafe.Offsetof(u.Field75)}, unsafe.Offsetof(v.DamageCarryBits)
 			} else {
-				u := selfWeaponElectricAllocOriginal(t, MonsterUpdateData{Field518: math.Float32bits(.5), Field1: input.Carry, Field547: 99, Field546: 77})
-				v := selfWeaponElectricAllocOriginal(t, MonsterUpdateData{Field518: math.Float32bits(.5), Field1: input.LiveCarry, Field547: 33, Field546: 44})
+				u := selfWeaponElectricAllocOriginal(t, MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: input.Carry, LastHitKind: 99, LastHitCode: 77})
+				v := selfWeaponElectricAllocOriginal(t, MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: input.LiveCarry, LastHitKind: 33, LastHitCode: 44})
 				*unit = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(u)}
 				entry, live = unsafe.Pointer(u), unsafe.Pointer(v)
-				carry, marker, kind = &u.Field1, &u.Field547, &u.Field546
-				liveCarry, liveMarker, liveKind = &v.Field1, &v.Field547, &v.Field546
+				carry, marker, kind = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
+				liveCarry, liveMarker, liveKind = &v.DamageCarryBits, &v.LastHitKind, &v.LastHitCode
 				entryBytes, liveBytes = unsafe.Slice((*byte)(entry), int(unsafe.Sizeof(*u))), unsafe.Slice((*byte)(live), int(unsafe.Sizeof(*v)))
-				entryOffsets, liveOffset = []uintptr{unsafe.Offsetof(u.Field1), unsafe.Offsetof(u.Field547), unsafe.Offsetof(u.Field546)}, unsafe.Offsetof(v.Field1)
+				entryOffsets, liveOffset = []uintptr{unsafe.Offsetof(u.DamageCarryBits), unsafe.Offsetof(u.LastHitKind), unsafe.Offsetof(u.LastHitCode)}, unsafe.Offsetof(v.DamageCarryBits)
 			}
 			source := selfWeaponElectricAllocOriginal(t, Object{TypeInd: 1343, ObjClass: object.ClassMonster, ObjSubClass: 0x11012})
 			if input.PlayerSource {

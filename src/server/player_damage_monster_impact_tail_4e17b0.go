@@ -129,7 +129,7 @@ func playerDamageMonsterImpactTail4E17B0(
 	if cached.state != nil && target.Class().Has(object.ClassPlayer) && target.UpdateData != nil {
 		carry = &target.UpdateDataPlayer().DamageCarryBits
 	} else if cached.state == nil && target.Class().Has(object.ClassMonster) && !target.Class().Has(object.ClassPlayer) && target.UpdateData != nil {
-		carry = &target.UpdateDataMonster().Field1
+		carry = &target.UpdateDataMonster().DamageCarryBits
 	} else {
 		return playerDamageUnsupported4E17B0(r, "unsupported self-weapon IMPACT live carry record", target, source, weapon, damage, typ)
 	}

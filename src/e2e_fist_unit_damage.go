@@ -111,7 +111,7 @@ func (f *e2eFistUnitFixture) prepareUnits() {
 		armor, carry = math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 	} else {
 		ud := f.prop.UpdateDataMonster()
-		armor, carry = math.Float32frombits(ud.Field518), math.Float32frombits(ud.Field1)
+		armor, carry = math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 	}
 	f.expectedDamage, f.expectedCarry = e2eFistUnitExpectedDamage(f.damage, armor, carry)
 	if f.damage <= 0 || f.expectedDamage <= 0 || f.expectedDamage >= int32(f.health) {
@@ -180,7 +180,7 @@ func (f *e2eFistUnitFixture) observeUnitHit() bool {
 			marker, markerType, carry = ud.Field76, ud.Field75, math.Float32frombits(ud.DamageCarryBits)
 		} else {
 			ud := f.prop.UpdateDataMonster()
-			marker, markerType, carry = ud.Field547, ud.Field546, math.Float32frombits(ud.Field1)
+			marker, markerType, carry = ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits)
 			if !ud.StatusFlags.Has(object.MonStatusInjured) {
 				e2eError(fmt.Errorf("Fist NPC hit did not set the injured flag"))
 				return true

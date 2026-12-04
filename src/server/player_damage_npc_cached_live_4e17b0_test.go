@@ -30,11 +30,11 @@ func TestPlayerDamageNPCCachedLive4E17B0Crush(t *testing.T) {
 					weapon = &Object{TypeInd: 65000, ObjClass: object.ClassWeapon, ObjSubClass: 2, InitData: unsafe.Pointer(&ModifierInitData{})}
 				}
 				old := target.UpdateDataMonster()
-				old.Field518, old.Field1, old.Field547, old.Field546 = math.Float32bits(0.5), math.Float32bits(0.4), 99, 77
+				old.ArmorAbsorptionBits, old.DamageCarryBits, old.LastHitKind, old.LastHitCode = math.Float32bits(0.5), math.Float32bits(0.4), 99, 77
 				old.ArmorEquipFlags, old.AIStack[0].Action = 0x1000000, uint32(ai.ACTION_BLOCK_ATTACK)
 				live := old
 				if replace {
-					live = &MonsterUpdateData{Field547: 7, Field546: 88}
+					live = &MonsterUpdateData{LastHitKind: 7, LastHitCode: 88}
 				}
 				var events []string
 				r.BlockSourceExcluded = func(*Object) bool { return false }
@@ -43,8 +43,8 @@ func TestPlayerDamageNPCCachedLive4E17B0Crush(t *testing.T) {
 						t.Fatal("CRUSH defense did not use prior attack position")
 					}
 					events = append(events, "direction")
-					old.Field518 = math.Float32bits(0.75)
-					live.Field518, live.Field1 = math.Float32bits(1), math.Float32bits(0.25)
+					old.ArmorAbsorptionBits = math.Float32bits(0.75)
+					live.ArmorAbsorptionBits, live.DamageCarryBits = math.Float32bits(1), math.Float32bits(0.25)
 					target.UpdateData = unsafe.Pointer(live)
 					return false
 				}
@@ -53,7 +53,7 @@ func TestPlayerDamageNPCCachedLive4E17B0Crush(t *testing.T) {
 					HealthData: &HealthData{Cur: 50, Max: 50}, UpdateData: unsafe.Pointer(carry), InitData: unsafe.Pointer(&ModifierInitData{})}
 				target.InvFirstItem = armor
 				r.ItemArmorValue = func(v *Object) float32 {
-					if v != armor || live.Field1 != 0 {
+					if v != armor || live.DamageCarryBits != 0 {
 						t.Fatal("armor lookup preceded live carry store")
 					}
 					events = append(events, "armor-value")
@@ -65,8 +65,8 @@ func TestPlayerDamageNPCCachedLive4E17B0Crush(t *testing.T) {
 					if scripted {
 						marker, markerType = 1, uint32(weapon.TypeInd)
 					}
-					if v != armor || a != source || w != weapon || d != 1 || typ != object.DamageCrush || old.Field547 != marker || old.Field546 != markerType {
-						t.Fatalf("cached absorption/marker and live armor: wear=%d marker=%d/%d", d, old.Field547, old.Field546)
+					if v != armor || a != source || w != weapon || d != 1 || typ != object.DamageCrush || old.LastHitKind != marker || old.LastHitCode != markerType {
+						t.Fatalf("cached absorption/marker and live armor: wear=%d marker=%d/%d", d, old.LastHitKind, old.LastHitCode)
 					}
 					events = append(events, "armor")
 					v.HealthData.Cur--
@@ -86,10 +86,10 @@ func TestPlayerDamageNPCCachedLive4E17B0Crush(t *testing.T) {
 					t.Fatalf("CRUSH=%t/%t", h, result)
 				}
 				if !slices.Equal(events, []string{"direction", "armor-value", "armor", "quest-mode", "default"}) || target.HealthData.Cur != 193 ||
-					armor.HealthData.Cur != 49 || *carry != 0 || live.Field1 != 0 || source.HealthData.Cur != 200 {
-					t.Fatalf("events=%v HP=%d armor=%d carry=%g", events, target.HealthData.Cur, armor.HealthData.Cur, math.Float32frombits(live.Field1))
+					armor.HealthData.Cur != 49 || *carry != 0 || live.DamageCarryBits != 0 || source.HealthData.Cur != 200 {
+					t.Fatalf("events=%v HP=%d armor=%d carry=%g", events, target.HealthData.Cur, armor.HealthData.Cur, math.Float32frombits(live.DamageCarryBits))
 				}
-				if replace && (old.Field1 != math.Float32bits(0.4) || live.Field547 != map[bool]uint32{false: 2, true: 1}[scripted]) {
+				if replace && (old.DamageCarryBits != math.Float32bits(0.4) || live.LastHitKind != map[bool]uint32{false: 2, true: 1}[scripted]) {
 					t.Fatal("cached carry was written or the shared tail did not use live metadata")
 				}
 			})
@@ -105,18 +105,18 @@ func TestPlayerDamageNPCCachedLive4E17B0Electric(t *testing.T) {
 			t.Run(fmt.Sprintf("type-%d/replace-%t", typ, replace), func(t *testing.T) {
 				target, source, r := npcChargeFixture4E17B0(t)
 				old := target.UpdateDataMonster()
-				old.Field518, old.Field1, old.Field547, old.Field546 = math.Float32bits(0.5), math.Float32bits(-0.25), 99, 77
+				old.ArmorAbsorptionBits, old.DamageCarryBits, old.LastHitKind, old.LastHitCode = math.Float32bits(0.5), math.Float32bits(-0.25), 99, 77
 				live := old
 				if replace {
-					live = &MonsterUpdateData{Field547: 7, Field546: 88}
+					live = &MonsterUpdateData{LastHitKind: 7, LastHitCode: 88}
 				}
 				var events []string
 				r.ElectricArmorScale = func(v *Object) float32 {
-					if v != target || old.Field547 != 0 {
+					if v != target || old.LastHitKind != 0 {
 						t.Fatal("electric armor preceded cached marker reset")
 					}
 					events = append(events, "electric")
-					live.Field518, live.Field1 = math.Float32bits(1), math.Float32bits(0.25)
+					live.ArmorAbsorptionBits, live.DamageCarryBits = math.Float32bits(1), math.Float32bits(0.25)
 					target.UpdateData = unsafe.Pointer(live)
 					return 0.5
 				}
@@ -127,8 +127,8 @@ func TestPlayerDamageNPCCachedLive4E17B0Electric(t *testing.T) {
 				r.ItemArmorValue = func(*Object) float32 { events = append(events, "armor-value"); return 1 }
 				r.CanDamageArmor = func(v *Object) bool { return v == armor }
 				r.DamageArmor = func(v, a, w *Object, d int32, gotType object.DamageType) bool {
-					if v != armor || a != source || w != source || d != 3 || gotType != typ || live.Field1 != math.Float32bits(0.75) || old.Field547 != 0 || old.Field546 != 77 {
-						t.Fatalf("electric raw wear/carry/marker=%d/%g/%d/%d", d, math.Float32frombits(live.Field1), old.Field547, old.Field546)
+					if v != armor || a != source || w != source || d != 3 || gotType != typ || live.DamageCarryBits != math.Float32bits(0.75) || old.LastHitKind != 0 || old.LastHitCode != 77 {
+						t.Fatalf("electric raw wear/carry/marker=%d/%g/%d/%d", d, math.Float32frombits(live.DamageCarryBits), old.LastHitKind, old.LastHitCode)
 					}
 					events = append(events, "armor")
 					v.HealthData.Cur -= 3
@@ -139,8 +139,8 @@ func TestPlayerDamageNPCCachedLive4E17B0Electric(t *testing.T) {
 				world := damageMeleeWorldRuntime4E0B30(t)
 				world.ElectricProtection = func(*Object) float64 { return 0 }
 				r.DefaultDamage = func(v, a, w *Object, d int32, gotType object.DamageType) bool {
-					if d != 1 || old.Field547 != 2 || old.Field546 != uint32(typ) {
-						t.Fatalf("electric damage/marker=%d/%d/%d", d, old.Field547, old.Field546)
+					if d != 1 || old.LastHitKind != 2 || old.LastHitCode != uint32(typ) {
+						t.Fatalf("electric damage/marker=%d/%d/%d", d, old.LastHitKind, old.LastHitCode)
 					}
 					events = append(events, "default")
 					return DefaultDamageWorld4E0B30(v, a, w, d, gotType, world)
@@ -150,7 +150,7 @@ func TestPlayerDamageNPCCachedLive4E17B0Electric(t *testing.T) {
 					!slices.Equal(events, []string{"electric", "armor-value", "armor", "quest-mode", "default"}) {
 					t.Fatalf("electric=%t/%t HP=%d armor=%d events=%v", h, result, target.HealthData.Cur, armor.HealthData.Cur, events)
 				}
-				if replace && (old.Field1 != math.Float32bits(-0.25) || live.Field547 != 2 || live.Field546 != uint32(typ)) {
+				if replace && (old.DamageCarryBits != math.Float32bits(-0.25) || live.LastHitKind != 2 || live.LastHitCode != uint32(typ)) {
 					t.Fatal("electric wrote stale carry/live tail metadata")
 				}
 			})
@@ -214,7 +214,7 @@ func TestPlayerDamageNPCCachedLive4E17B0QuestAfterWear(t *testing.T) {
 func TestPlayerDamageNPCCachedLive4E17B0ElectricNilCarryPrefix(t *testing.T) {
 	target, source, r := npcChargeFixture4E17B0(t)
 	old := target.UpdateDataMonster()
-	old.Field1, old.Field547, old.Field546 = math.Float32bits(0.25), 99, 77
+	old.DamageCarryBits, old.LastHitKind, old.LastHitCode = math.Float32bits(0.25), 99, 77
 	r.ElectricArmorScale = func(*Object) float32 { target.UpdateData = nil; return 0.5 }
 	r.QuestMode = func() bool { t.Fatal("Quest read before live carry fault"); return false }
 	r.QuestDamageScale = func() float32 { t.Fatal("Quest scale before live carry fault"); return 0 }
@@ -226,7 +226,7 @@ func TestPlayerDamageNPCCachedLive4E17B0ElectricNilCarryPrefix(t *testing.T) {
 		if recover() == nil {
 			t.Fatal("stale carry hid nil live UpdateData")
 		}
-		if old.Field1 != math.Float32bits(0.25) || old.Field547 != 0 || old.Field546 != 77 || target.HealthData.Cur != 200 {
+		if old.DamageCarryBits != math.Float32bits(0.25) || old.LastHitKind != 0 || old.LastHitCode != 77 || target.HealthData.Cur != 200 {
 			t.Fatal("nil carry fault lost the prior cached marker prefix or changed carry/HP")
 		}
 	}()

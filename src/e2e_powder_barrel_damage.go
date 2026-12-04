@@ -270,7 +270,7 @@ func (f *e2ePowderBarrelFixture) ignite() {
 			armor, carry = math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 		} else if v.armored {
 			ud := v.unit.UpdateDataMonster()
-			armor, carry = math.Float32frombits(ud.Field518), math.Float32frombits(ud.Field1)
+			armor, carry = math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 		}
 		immune := v.unit.Class().Has(object.ClassMonster) && uint32(v.unit.SubClass())&0x400 != 0
 		v.damage, v.carry = e2ePowderBarrelUnitDamage(raw, v.armored, immune, armor, carry)
@@ -344,7 +344,7 @@ func (f *e2ePowderBarrelFixture) observeHit() {
 				marker, typ, carry = ud.Field76, ud.Field75, ud.DamageCarryBits
 			} else {
 				ud := v.unit.UpdateDataMonster()
-				marker, typ, carry = ud.Field547, ud.Field546, ud.Field1
+				marker, typ, carry = ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits
 			}
 			if marker != 2 || typ != 7 || carry != v.carry {
 				e2eError(fmt.Errorf("powder barrel %s armor marker/carry mismatch: %d/%d %#x/%#x", v.name, marker, typ, carry, v.carry))

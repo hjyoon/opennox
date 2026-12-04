@@ -61,7 +61,7 @@ func worldFlameArmorFixture4E17B0(t *testing.T, target *Object) *Object {
 	if target.Class().Has(object.ClassPlayer) {
 		target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(1)
 	} else {
-		target.UpdateDataMonster().Field518 = math.Float32bits(1)
+		target.UpdateDataMonster().ArmorAbsorptionBits = math.Float32bits(1)
 	}
 	return item
 }
@@ -81,7 +81,7 @@ func TestPlayerDamageWorldFlame4E17B0SignedArmorQuest(t *testing.T) {
 							marker, kind = &ud.Field76, &ud.Field75
 						} else {
 							ud := v.UpdateDataMonster()
-							marker, kind = &ud.Field547, &ud.Field546
+							marker, kind = &ud.LastHitKind, &ud.LastHitCode
 						}
 						wantMarker, wantKind := uint32(1), uint32(w.TypeInd)
 						if a == nil || a == w {
@@ -158,7 +158,7 @@ func TestPlayerDamageWorldFlame4E17B0SignedArmorQuest(t *testing.T) {
 						if !h || !result || !slices.Equal(events, want) || v.HealthData.Cur != 20 || armor.HealthData.Cur != uint16(50-max(raw, 0)) || armor.UpdateDataWeaponArmor().Field0 != wantItemCarryBits || *marker != wantMarker || *kind != wantKind {
 							t.Fatalf("result=%t/%t events=%v want=%v", h, result, events, want)
 						}
-						if victim == "player" && v.UpdateDataPlayer().DamageCarryBits != math.Float32bits(.25) || victim == "NPC" && v.UpdateDataMonster().Field1 != math.Float32bits(.25) {
+						if victim == "player" && v.UpdateDataPlayer().DamageCarryBits != math.Float32bits(.25) || victim == "NPC" && v.UpdateDataMonster().DamageCarryBits != math.Float32bits(.25) {
 							t.Fatal("FLAME consumed HP fractional carry")
 						}
 					})
@@ -301,10 +301,10 @@ func TestPlayerDamageWorldFlame4E17B0CachedPrefixLiveArmor(t *testing.T) {
 				cached := v.UpdateDataMonster()
 				ud, free := alloc.NewHigh(MonsterUpdateData{})
 				t.Cleanup(free)
-				*ud = MonsterUpdateData{Field547: 79, Field518: math.Float32bits(2)}
+				*ud = MonsterUpdateData{LastHitKind: 79, ArmorAbsorptionBits: math.Float32bits(2)}
 				ud.AIStack[0].Action = 21
-				marker, kind, cachedArmor = &cached.Field547, &cached.Field546, &cached.ArmorEquipFlags
-				liveMarker, liveArmor, live = &ud.Field547, &ud.Field518, unsafe.Pointer(ud)
+				marker, kind, cachedArmor = &cached.LastHitKind, &cached.LastHitCode, &cached.ArmorEquipFlags
+				liveMarker, liveArmor, live = &ud.LastHitKind, &ud.ArmorAbsorptionBits, unsafe.Pointer(ud)
 			}
 			var events []string
 			r := PlayerDamageRuntime4E17B0{

@@ -103,7 +103,7 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 					ud.WaypointCount, ud.SeenEnemyCount = 1, 2
 				}
 				ud.WaypointIndex = 0x12345678 + uint32(n)
-				ud.Field523_2, ud.Field523_3 = 0x34+uint8(n), 0xa5+uint8(n)
+				ud.ElectricHitTicks, ud.Field523_3 = 0x34+uint8(n), 0xa5+uint8(n)
 				ud.Stamina, ud.Field282_2 = 0xa5+uint8(n), 0xa5a5+uint16(n)*0x101
 				ud.Field137, ud.ZombieReviveDelay = row.Input.DeadFrame, row.Input.Duration
 				if row.Input.Enemy {
@@ -154,7 +154,7 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 				}
 			}
 			view := func(ud *MonsterUpdateData) monsterDeathUpdateView544EC0 {
-				out := monsterDeathUpdateView544EC0{Waypoints: ud.WaypointCount, Seen: ud.SeenEnemyCount, CurrentEnemy: enemyIDs[ud.CurrentEnemy], Field91: ud.WaypointIndex, Electric: ud.Field523_2, ElectricCanary: ud.Field523_3, StaminaCanary: [3]uint8{ud.Stamina, uint8(ud.Field282_2), uint8(ud.Field282_2 >> 8)}, Status: ud.StatusFlags, Definition: "nil"}
+				out := monsterDeathUpdateView544EC0{Waypoints: ud.WaypointCount, Seen: ud.SeenEnemyCount, CurrentEnemy: enemyIDs[ud.CurrentEnemy], Field91: ud.WaypointIndex, Electric: ud.ElectricHitTicks, ElectricCanary: ud.Field523_3, StaminaCanary: [3]uint8{ud.Stamina, uint8(ud.Field282_2), uint8(ud.Field282_2 >> 8)}, Status: ud.StatusFlags, Definition: "nil"}
 				if ud.MonsterDef == a {
 					out.Definition = "A"
 				} else if ud.MonsterDef == b {
@@ -251,7 +251,7 @@ func TestMonsterDeathUpdateNativeBoundaries544EC0(t *testing.T) {
 			unit := monsterActionTestObject50A910(t)
 			ud := unit.UpdateDataMonster()
 			ud.MonsterDef = &MonsterDef{}
-			ud.Field523_2 = 7
+			ud.ElectricHitTicks = 7
 			ud.Field523_3 = 0xa5
 			ud.WaypointIndex = 9
 			ud.WaypointCount = 1
@@ -287,22 +287,22 @@ func TestMonsterDeathUpdateNativeBoundaries544EC0(t *testing.T) {
 			if name == "dying-burn-service" {
 				ud.StatusFlags = object.MonStatusOnFire
 				handled = new(Server).MonsterActionDyingEnd544CA0(unit, MonsterActionDyingRuntime544C40{IsZombie: func(*Object) bool { return true }, Unsupported: r.Unsupported})
-				if reason != "burning zombie deletion" || unit.Update == nil || ud.Field523_2 != 7 {
+				if reason != "burning zombie deletion" || unit.Update == nil || ud.ElectricHitTicks != 7 {
 					t.Fatal("dying use boundary", reason)
 				}
 			} else {
 				handled = new(Server).MonsterActionDeadUpdate544EC0(unit, r)
 				switch name {
 				case "waypoint-count":
-					if reason != "monster dead waypoint count" || removed != 1 || unit.Update != nil || ud.Field523_2 != 0 || ud.WaypointCount != 17 || ud.WaypointIndex != 9 || ud.Waypoints != before.Waypoints {
+					if reason != "monster dead waypoint count" || removed != 1 || unit.Update != nil || ud.ElectricHitTicks != 0 || ud.WaypointCount != 17 || ud.WaypointIndex != 9 || ud.Waypoints != before.Waypoints {
 						t.Fatal("waypoint boundary", reason)
 					}
 				case "seen-count":
-					if reason != "monster dead seen-enemy count" || removed != 1 || unit.Update != nil || ud.Field523_2 != 0 || ud.WaypointCount != 0 || ud.WaypointIndex != 0 || ud.Waypoints[0] != nil || ud.SeenEnemyCount != 17 || ud.SeenEnemies != before.SeenEnemies {
+					if reason != "monster dead seen-enemy count" || removed != 1 || unit.Update != nil || ud.ElectricHitTicks != 0 || ud.WaypointCount != 0 || ud.WaypointIndex != 0 || ud.Waypoints[0] != nil || ud.SeenEnemyCount != 17 || ud.SeenEnemies != before.SeenEnemies {
 						t.Fatal("seen boundary", reason)
 					}
 				case "live-delete-service":
-					if reason != "dead monster deletion" || removed != 1 || unit.Update != nil || ud.Field523_2 != 0 || ud.CurrentEnemy != nil {
+					if reason != "dead monster deletion" || removed != 1 || unit.Update != nil || ud.ElectricHitTicks != 0 || ud.CurrentEnemy != nil {
 						t.Fatal("late delete boundary", reason)
 					}
 				case "missing-remove":

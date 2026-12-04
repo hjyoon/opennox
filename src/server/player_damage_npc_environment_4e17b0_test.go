@@ -35,8 +35,8 @@ func TestPlayerDamageNPCEnvironment4E17B0SignedArmorQuest(t *testing.T) {
 								v.InvFirstItem = nil
 							}
 							ud := v.UpdateDataMonster()
-							ud.Field518, ud.Field1 = math.Float32bits(absorption), math.Float32bits(initialCarry)
-							ud.Field547, ud.Field546 = 99, 77
+							ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(absorption), math.Float32bits(initialCarry)
+							ud.LastHitKind, ud.LastHitCode = 99, 77
 							c, found := originalByName[fmt.Sprintf("type-%d/raw-%d/armor-%g/carry-%g/quest-%g", typ, raw, absorption, initialCarry, scale)]
 							if !found {
 								t.Fatal("missing independently executed original numeric contract")
@@ -45,7 +45,7 @@ func TestPlayerDamageNPCEnvironment4E17B0SignedArmorQuest(t *testing.T) {
 							wears, defaults, gods, exclusions := 0, 0, 0, 0
 							r := PlayerDamageRuntime4E17B0{
 								BlockSourceExcluded: func(got *Object) bool {
-									if got != w || typ == object.DamageLava || ud.Field547 != 0 {
+									if got != w || typ == object.DamageLava || ud.LastHitKind != 0 {
 										t.Fatal("NPC hazard exclusion prefix")
 									}
 									exclusions++
@@ -65,14 +65,14 @@ func TestPlayerDamageNPCEnvironment4E17B0SignedArmorQuest(t *testing.T) {
 								},
 								CanDamageArmor: func(got *Object) bool { return got == armor },
 								DamageArmor: func(got, s, weapon *Object, amount int32, kind object.DamageType) bool {
-									if got != armor || s != source || weapon != w || kind != typ || amount != wear || ud.Field1 != math.Float32bits(carry) {
-										t.Fatalf("armor wear=%d/%d carry=%x/%x", amount, wear, ud.Field1, math.Float32bits(carry))
+									if got != armor || s != source || weapon != w || kind != typ || amount != wear || ud.DamageCarryBits != math.Float32bits(carry) {
+										t.Fatalf("armor wear=%d/%d carry=%x/%x", amount, wear, ud.DamageCarryBits, math.Float32bits(carry))
 									}
 									wears++
 									return true
 								},
 								GodMode: func() bool {
-									if ud.Field547 != 2 || ud.Field546 != uint32(typ) {
+									if ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) {
 										t.Fatal("GodMode before cached hit marker")
 									}
 									gods++
@@ -98,7 +98,7 @@ func TestPlayerDamageNPCEnvironment4E17B0SignedArmorQuest(t *testing.T) {
 							if typ == object.DamageLava {
 								wantExclusions = 0
 							}
-							if !h || !result || defaults != 1 || gods != 1 || wears != wantWear || exclusions != wantExclusions || ud.Field1 != math.Float32bits(carry) {
+							if !h || !result || defaults != 1 || gods != 1 || wears != wantWear || exclusions != wantExclusions || ud.DamageCarryBits != math.Float32bits(carry) {
 								t.Fatalf("handled=%t result=%t defaults=%d gods=%d wear=%d/%d exclude=%d/%d", h, result, defaults, gods, wears, wantWear, exclusions, wantExclusions)
 							}
 						})
@@ -116,7 +116,7 @@ func TestPlayerDamageNPCEnvironment4E17B0ShieldAndSnapshot(t *testing.T) {
 			v.HealthData.Cur, v.HealthData.Max, v.HealthData.Field2 = 200, 200, 200
 			w.ObjClass = object.ClassDangerous | object.ClassSimple
 			ud := v.UpdateDataMonster()
-			ud.ArmorEquipFlags, ud.Field547, ud.Field546 = 0x3000000, 99, 77
+			ud.ArmorEquipFlags, ud.LastHitKind, ud.LastHitCode = 0x3000000, 99, 77
 			ud.AIStackInd, ud.AIStack[0].Action = 0, uint32(ai.ACTION_BLOCK_ATTACK)
 			typ, pos := object.DamageImpale, w.PrevPos
 			if mode == "lava" {
@@ -125,7 +125,7 @@ func TestPlayerDamageNPCEnvironment4E17B0ShieldAndSnapshot(t *testing.T) {
 			r := damageFlameRuntime4E17B0(t, 0)
 			exclusions, faces, sounds, wears := 0, 0, 0, 0
 			r.BlockSourceExcluded = func(got *Object) bool {
-				if got != w || ud.Field547 != 0 {
+				if got != w || ud.LastHitKind != 0 {
 					t.Fatal("NPC spike exclusion order")
 				}
 				exclusions++
@@ -133,7 +133,7 @@ func TestPlayerDamageNPCEnvironment4E17B0ShieldAndSnapshot(t *testing.T) {
 				return mode == "excluded"
 			}
 			r.BlockDirection = func(got *Object, at types.Pointf) bool {
-				if got != v || at != pos || ud.Field547 != 1 || ud.Field546 != uint32(w.TypeInd) {
+				if got != v || at != pos || ud.LastHitKind != 1 || ud.LastHitCode != uint32(w.TypeInd) {
 					t.Fatal("cached NPC attribution or position snapshot")
 				}
 				faces++

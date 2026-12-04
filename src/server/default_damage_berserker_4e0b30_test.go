@@ -15,7 +15,7 @@ import (
 func TestDefaultDamageWorld4E0B30BerserkerCharge(t *testing.T) {
 	for _, subclass := range []uint32{0x202, 0x10} {
 		t.Run(object.SubClass(subclass).String(), func(t *testing.T) {
-			update := &MonsterUpdateData{Field547: 99, Field546: 999}
+			update := &MonsterUpdateData{LastHitKind: 99, LastHitCode: 999}
 			target := &Object{
 				ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(subclass),
 				UpdateData: unsafe.Pointer(update), HealthData: &HealthData{Cur: 2000, Max: 2000},
@@ -30,8 +30,8 @@ func TestDefaultDamageWorld4E0B30BerserkerCharge(t *testing.T) {
 				Frame: func() uint32 { return 600 }, GameplayFlag1: func() bool { return true },
 				IsEnemy: func(_, _ *Object) bool { return true },
 				BuffOff: func(got *Object, enchant EnchantID) {
-					if got != target || enchant != defaultDamageInvisibleEnchant4E0B30 || update.Field547 != 0 {
-						t.Fatalf("BuffOff(%p, %d), hit latch=%d", got, enchant, update.Field547)
+					if got != target || enchant != defaultDamageInvisibleEnchant4E0B30 || update.LastHitKind != 0 {
+						t.Fatalf("BuffOff(%p, %d), hit latch=%d", got, enchant, update.LastHitKind)
 					}
 					got.Buffs &^= 1 << enchant
 					events = append(events, "buff-off")
@@ -72,10 +72,10 @@ func TestDefaultDamageWorld4E0B30BerserkerCharge(t *testing.T) {
 			}
 			if target.HealthData.Cur != 1880 || target.DamageOrigin != source.PrevPos || target.DamageSource != source ||
 				target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 600 ||
-				update.Field547 != 2 || update.Field546 != uint32(object.DamageCrush) || !update.StatusFlags.Has(object.MonStatusInjured) {
+				update.LastHitKind != 2 || update.LastHitCode != uint32(object.DamageCrush) || !update.StatusFlags.Has(object.MonStatusInjured) {
 				t.Fatalf("charge metadata hp=%d pos=%v source=%p type/frame=%d/%d latch=%d/%d status=%#x",
 					target.HealthData.Cur, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame,
-					update.Field547, update.Field546, update.StatusFlags)
+					update.LastHitKind, update.LastHitCode, update.StatusFlags)
 			}
 			// sub_4E1400 rejects a PLAYER-class weapon: charge must not trigger
 			// the melee Shock retaliation path, even when the target has Shock.
@@ -219,7 +219,7 @@ func TestDefaultDamageWorld4E0B30BerserkerChargeAdmissionBoundary(t *testing.T) 
 				// Keep it as a positive control; the other three stay rejected.
 				wantRejected, wantCalls, wantHP = false, 1, 1850
 				ud := target.UpdateDataMonster()
-				if ud.Field547 != 2 || ud.Field546 != uint32(tc.typ) || !ud.StatusFlags.Has(object.MonStatusInjured) {
+				if ud.LastHitKind != 2 || ud.LastHitCode != uint32(tc.typ) || !ud.StatusFlags.Has(object.MonStatusInjured) {
 					t.Fatal("source-less CRUSH marker/injured state")
 				}
 			}

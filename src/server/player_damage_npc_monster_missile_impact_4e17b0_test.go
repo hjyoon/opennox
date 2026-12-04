@@ -22,19 +22,19 @@ func npcMonsterStoneFixture4E17B0(t *testing.T) (*Object, *Object, *Object, Play
 func TestPlayerDamageNPCMonsterSimpleMissileImpact4E17B0Carry(t *testing.T) {
 	v, a, w, r := npcMonsterStoneFixture4E17B0(t)
 	u := v.UpdateDataMonster()
-	u.Field518, u.Field547, u.Field546 = math.Float32bits(0.25), 99, 77
+	u.ArmorAbsorptionBits, u.LastHitKind, u.LastHitCode = math.Float32bits(0.25), 99, 77
 	beforeSource, beforeSourceUD, beforeWeapon := *a, *a.UpdateDataMonster(), *w
 	wantHP := uint16(200)
 	for i := 0; i < 3; i++ {
-		original := npcMissileCarryOriginal4E17B0(t, math.Float32frombits(u.Field1))
+		original := npcMissileCarryOriginal4E17B0(t, math.Float32frombits(u.DamageCarryBits))
 		wantHP -= uint16(original.Damage)
 		if handled, result := PlayerDamageNative4E17B0(v, a, w, 3, object.DamageImpact, r); !handled || !result {
 			t.Fatalf("hit%d handled/result=%t/%t", i, handled, result)
 		}
-		if v.HealthData.Cur != wantHP || u.Field1 != original.Carry ||
-			u.Field547 != 1 || u.Field546 != 525 || v.DamageSource != w || v.DamageOrigin != w.PrevPos ||
+		if v.HealthData.Cur != wantHP || u.DamageCarryBits != original.Carry ||
+			u.LastHitKind != 1 || u.LastHitCode != 525 || v.DamageSource != w || v.DamageOrigin != w.PrevPos ||
 			v.DamageType != uint32(object.DamageImpact) || v.DamageFrame != 1400 {
-			t.Fatalf("hit%d HP=%d carry=%g marker=%d/%d attribution=%p pos=%v", i, v.HealthData.Cur, math.Float32frombits(u.Field1), u.Field547, u.Field546, v.DamageSource, v.DamageOrigin)
+			t.Fatalf("hit%d HP=%d carry=%g marker=%d/%d attribution=%p pos=%v", i, v.HealthData.Cur, math.Float32frombits(u.DamageCarryBits), u.LastHitKind, u.LastHitCode, v.DamageSource, v.DamageOrigin)
 		}
 	}
 	// The real DefaultDamage enemy-hit tail records the attacking monster's
@@ -52,7 +52,7 @@ func TestPlayerDamageNPCMonsterSimpleMissileImpact4E17B0ArmorQuest(t *testing.T)
 	damageMeleeArmorRuntime4E17B0(&r, armor, .5)
 	var events []string
 	r.DamageArmor = func(item, attacker, projectile *Object, amount int32, typ object.DamageType) bool {
-		if item != armor || attacker != a || projectile != w || amount != 40 || typ != object.DamageImpact || v.UpdateDataMonster().Field546 != 525 {
+		if item != armor || attacker != a || projectile != w || amount != 40 || typ != object.DamageImpact || v.UpdateDataMonster().LastHitCode != 525 {
 			t.Fatal("stone full-armor wear arguments or marker order")
 		}
 		events = append(events, "armor")

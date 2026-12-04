@@ -187,7 +187,7 @@ func (f *e2eEnvironmentFixture) startContact() {
 		armor, carry = math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 	} else {
 		ud := f.unit.UpdateDataMonster()
-		armor, carry = math.Float32frombits(ud.Field518), math.Float32frombits(ud.Field1)
+		armor, carry = math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 	}
 	f.damage, f.carry = f.raw, math.Float32bits(carry)
 	if f.typ == object.DamageImpale {
@@ -229,7 +229,7 @@ func (f *e2eEnvironmentFixture) observe() {
 		marker, kind, carry = ud.Field76, ud.Field75, ud.DamageCarryBits
 	} else {
 		ud := u.UpdateDataMonster()
-		marker, kind, carry = ud.Field547, ud.Field546, ud.Field1
+		marker, kind, carry = ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits
 	}
 	if u.HealthData.Cur != f.health-uint16(f.damage) || u.DamageSource != f.hazard || u.DamageType != uint32(f.typ) || u.DamageFrame < f.start || marker != 2 || kind != wantKind || carry != f.carry {
 		e2eError(fmt.Errorf("environment actual hit mismatch: %s/%s HP=%d/%d source=%p/%p type=%d marker=%x/%x carry=%x/%x frame=%d/%d", f.kind, f.victim, u.HealthData.Cur, f.health-uint16(f.damage), u.DamageSource, f.hazard, u.DamageType, marker, kind, carry, f.carry, u.DamageFrame, f.start))

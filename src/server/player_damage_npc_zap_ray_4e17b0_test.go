@@ -20,7 +20,7 @@ func npcZapRayFixture4E17B0(t *testing.T, owner string) (target, source, ray *Ob
 	t.Helper()
 	target, source, ray = defaultDamageZapRayFixture4E0B30(t, owner, 0x11012)
 	cached = target.UpdateDataMonster()
-	cached.Field518, cached.WeaponEquipFlags = math.Float32bits(0.75), 0x400
+	cached.ArmorAbsorptionBits, cached.WeaponEquipFlags = math.Float32bits(0.75), 0x400
 	target.InvFirstItem = &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped,
 		HealthData: &HealthData{Cur: 25, Max: 25}, InitData: unsafe.Pointer(new(ModifierInitData))}
 	r = PlayerDamageRuntime4E17B0{
@@ -58,14 +58,14 @@ func TestPlayerDamageNPCZapRaySignedQuest4E17B0(t *testing.T) {
 							marker, kind = 2, 16
 						}
 						r.Frame = func() uint32 {
-							if cached.Field547 != 99 {
+							if cached.LastHitKind != 99 {
 								t.Fatal("NPC entry marker cleared before frame read")
 							}
 							events = append(events, "frame")
 							return 1400
 						}
 						r.BlockSourceExcluded = func(got *Object) bool {
-							if got != ray || cached.Field547 != 0 || cached.Field546 != 77 {
+							if got != ray || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 								t.Fatal("NPC prefix must precede exclusions")
 							}
 							events = append(events, "excluded")
@@ -76,14 +76,14 @@ func TestPlayerDamageNPCZapRaySignedQuest4E17B0(t *testing.T) {
 							if owner == "world" {
 								want = 0
 							}
-							if got != target || pos != ray.PrevPos || cached.Field547 != want {
+							if got != target || pos != ray.PrevPos || cached.LastHitKind != want {
 								t.Fatal("NPC facing/attribution order")
 							}
 							events = append(events, "direction")
 							return false
 						}
 						r.GodMode = func() bool {
-							if cached.Field547 != marker || cached.Field546 != kind {
+							if cached.LastHitKind != marker || cached.LastHitCode != kind {
 								t.Fatal("NPC fallback marker must precede GodMode")
 							}
 							events = append(events, "god")
@@ -111,9 +111,9 @@ func TestPlayerDamageNPCZapRaySignedQuest4E17B0(t *testing.T) {
 							want = append(want, "scale")
 						}
 						want = append(want, "default")
-						before.Field547, before.Field546 = marker, kind
+						before.LastHitKind, before.LastHitCode = marker, kind
 						if !h || !result || !slices.Equal(events, want) || *cached != before || *target.InvFirstItem != armorBefore || target.HealthData.Cur != 2000 {
-							t.Fatalf("NPC ray=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.Field547, cached.Field546, math.Float32frombits(cached.Field1))
+							t.Fatalf("NPC ray=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits))
 						}
 					})
 				}
@@ -128,7 +128,7 @@ func TestPlayerDamageNPCZapRayCachedLivePrefix4E17B0(t *testing.T) {
 			t.Run(owner+"/"+stage, func(t *testing.T) {
 				target, source, ray, cached, r := npcZapRayFixture4E17B0(t, owner)
 				target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
-				live := &MonsterUpdateData{Field547: 31, Field546: 33, Field1: math.Float32bits(-0.5), Field523_2: 66}
+				live := &MonsterUpdateData{LastHitKind: 31, LastHitCode: 33, DamageCarryBits: math.Float32bits(-0.5), ElectricHitTicks: 66}
 				before, liveBefore := *cached, *live
 				mutate := func(at string) {
 					if stage == at {
@@ -143,7 +143,7 @@ func TestPlayerDamageNPCZapRayCachedLivePrefix4E17B0(t *testing.T) {
 					}
 					calls++
 					if calls == 1 {
-						if pos != ray.PosVec || cached.Field547 != 0 || cached.Field546 != 77 {
+						if pos != ray.PosVec || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 							t.Fatal("Reflect must observe the cleared entry marker")
 						}
 						events = append(events, "reflect")
@@ -154,7 +154,7 @@ func TestPlayerDamageNPCZapRayCachedLivePrefix4E17B0(t *testing.T) {
 						if owner == "world" {
 							want = 0
 						}
-						if pos != types.Ptf(30, 7) || cached.Field547 != want {
+						if pos != types.Ptf(30, 7) || cached.LastHitKind != want {
 							t.Fatal("NPC ray must use post-Reflect, pre-exclusion PrevPos")
 						}
 						events = append(events, "direction")
@@ -163,7 +163,7 @@ func TestPlayerDamageNPCZapRayCachedLivePrefix4E17B0(t *testing.T) {
 					return false
 				}
 				r.BlockSourceExcluded = func(got *Object) bool {
-					if got != ray || cached.Field547 != 0 {
+					if got != ray || cached.LastHitKind != 0 {
 						t.Fatal("NPC exclusion must precede distinct attribution")
 					}
 					events = append(events, "excluded")
@@ -182,9 +182,9 @@ func TestPlayerDamageNPCZapRayCachedLivePrefix4E17B0(t *testing.T) {
 					return false
 				}
 				h, result := PlayerDamageNative4E17B0(target, source, ray, 19, object.DamageZapRay, r)
-				before.Field547, before.Field546 = 1, 888
+				before.LastHitKind, before.LastHitCode = 1, 888
 				if owner == "world" {
-					before.Field547, before.Field546 = 2, 16
+					before.LastHitKind, before.LastHitCode = 2, 16
 				}
 				want := []string{"reflect", "excluded", "direction", "god", "quest", "scale", "default"}
 				if !h || result || !slices.Equal(events, want) || calls != 2 || *cached != before || *live != liveBefore {
@@ -201,11 +201,11 @@ func TestPlayerDamageNPCZapRayReflectEarlyReturn4E17B0(t *testing.T) {
 			t.Run(fmt.Sprintf("%s/raw-%d", owner, raw), func(t *testing.T) {
 				target, source, ray, cached, r := npcZapRayFixture4E17B0(t, owner)
 				target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
-				live := &MonsterUpdateData{Field547: 31, Field546: 33}
+				live := &MonsterUpdateData{LastHitKind: 31, LastHitCode: 33}
 				before, liveBefore := *cached, *live
 				var events []string
 				r.BlockDirection = func(got *Object, pos types.Pointf) bool {
-					if got != target || pos != ray.PosVec || cached.Field547 != 0 || cached.Field546 != 77 {
+					if got != target || pos != ray.PosVec || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 						t.Fatal("NPC Reflect entry/current position")
 					}
 					events = append(events, "direction")
@@ -229,7 +229,7 @@ func TestPlayerDamageNPCZapRayReflectEarlyReturn4E17B0(t *testing.T) {
 				r.GodMode = func() bool { t.Fatal("Reflect queried the unused tail"); return false }
 				r.QuestMode = func() bool { t.Fatal("Reflect queried Quest"); return true }
 				h, result := PlayerDamageNative4E17B0(target, source, ray, raw, object.DamageZapRay, r)
-				before.Field547 = 0
+				before.LastHitKind = 0
 				if !h || result || !slices.Equal(events, []string{"direction", "fx", "audio"}) || *cached != before || *live != liveBefore || target.HealthData.Cur != 2000 {
 					t.Fatalf("NPC ray Reflect=%t/%t events=%v", h, result, events)
 				}
@@ -252,7 +252,7 @@ func TestPlayerDamageNPCZapRayShieldCachedFlagsLiveItem4E17B0(t *testing.T) {
 						before := *cached
 						var events []string
 						r.BlockSourceExcluded = func(got *Object) bool {
-							if got != ray || cached.Field547 != 0 {
+							if got != ray || cached.LastHitKind != 0 {
 								t.Fatal("shield prefix/exclusion identity")
 							}
 							events = append(events, "excluded")
@@ -327,11 +327,11 @@ func TestPlayerDamageNPCZapRayShieldCachedFlagsLiveItem4E17B0(t *testing.T) {
 						} else {
 							want = append(want, "default")
 						}
-						before.ArmorEquipFlags, before.Field547, before.Field546 = 0, 1, 888
+						before.ArmorEquipFlags, before.LastHitKind, before.LastHitCode = 0, 1, 888
 						if owner == "world" {
-							before.Field547, before.Field546 = 0, 77
+							before.LastHitKind, before.LastHitCode = 0, 77
 							if !blocked {
-								before.Field547, before.Field546 = 2, 16
+								before.LastHitKind, before.LastHitCode = 2, 16
 							}
 						}
 						if !h || result == blocked || !slices.Equal(events, want) || *cached != before || first.Flags().Has(object.FlagDestroyed) || afterAudio.Flags().Has(object.FlagDestroyed) || target.HealthData.Cur != 2000 {
@@ -404,7 +404,7 @@ func TestPlayerDamageNPCZapRayShieldLiveMissile4E17B0(t *testing.T) {
 				want = append(want, "clear", "set")
 			}
 			want = append(want, "percent", "wear")
-			if !h || result || !slices.Equal(events, want) || cached.Field547 != 1 || cached.Field546 != 801 || target.HealthData.Cur != 2000 {
+			if !h || result || !slices.Equal(events, want) || cached.LastHitKind != 1 || cached.LastHitCode != 801 || target.HealthData.Cur != 2000 {
 				t.Fatalf("NPC live missile shield=%t/%t events=%v want=%v", h, result, events, want)
 			}
 		})
@@ -474,8 +474,8 @@ func TestPlayerDamageNPCZapRayMissingLiveService4E17B0(t *testing.T) {
 			var reason string
 			r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 			h, result := PlayerDamageNative4E17B0(target, source, ray, 19, object.DamageZapRay, r)
-			if h || result || reason == "" || cached.Field547 == 99 || target.HealthData.Cur != 2000 || cached.Field1 != math.Float32bits(0.125) || cached.Field523_2 != 88 {
-				t.Fatalf("NPC ray missing %s=%t/%t reason=%q marker=%d", service, h, result, reason, cached.Field547)
+			if h || result || reason == "" || cached.LastHitKind == 99 || target.HealthData.Cur != 2000 || cached.DamageCarryBits != math.Float32bits(0.125) || cached.ElectricHitTicks != 88 {
+				t.Fatalf("NPC ray missing %s=%t/%t reason=%q marker=%d", service, h, result, reason, cached.LastHitKind)
 			}
 		})
 	}

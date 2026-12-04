@@ -51,7 +51,7 @@ func TestPlayerDamagePlayerSelfRawMatchesGAMEEXE4E17B0(t *testing.T) {
 			if row.Player {
 				v.UpdateDataPlayer().Field76, v.UpdateDataPlayer().Field75 = 99, 77
 			} else {
-				v.UpdateDataMonster().Field547, v.UpdateDataMonster().Field546 = 99, 77
+				v.UpdateDataMonster().LastHitKind, v.UpdateDataMonster().LastHitCode = 99, 77
 			}
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, .5)
@@ -137,7 +137,7 @@ func TestPlayerDamagePlayerSelfRawFrontReflectMatchesGAMEEXE4E17B0(t *testing.T)
 				u.Field76, u.Field75, u.DamageCarryBits = 99, 77, math.Float32bits(.25)
 			} else {
 				u := v.UpdateDataMonster()
-				u.Field547, u.Field546, u.Field1 = 99, 77, math.Float32bits(.25)
+				u.LastHitKind, u.LastHitCode, u.DamageCarryBits = 99, 77, math.Float32bits(.25)
 			}
 			reflect, front := strings.Contains(row.Mode, "reflect"), strings.HasPrefix(row.Mode, "front")
 			if reflect {
@@ -219,7 +219,7 @@ func TestPlayerDamagePlayerSelfRawRequiresInfo4E17B0(t *testing.T) {
 				if player {
 					v.UpdateDataPlayer().Field76, v.UpdateDataPlayer().Field75 = 99, 77
 				} else {
-					v.UpdateDataMonster().Field547, v.UpdateDataMonster().Field546 = 99, 77
+					v.UpdateDataMonster().LastHitKind, v.UpdateDataMonster().LastHitCode = 99, 77
 				}
 				a := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{})}
 				r := damageMeleeRuntimeFixture4E17B0(t)

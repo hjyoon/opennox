@@ -20,7 +20,7 @@ func defaultDamageZapRayFixture4E0B30(t *testing.T, owner string, subclass uint3
 	target = damageMeleeUnitFixture4E17B0(t, false)
 	target.ObjSubClass = object.SubClass(subclass)
 	target.HealthData = &HealthData{Cur: 2000, Field2: 2000, Max: 2000}
-	*target.UpdateDataMonster() = MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 88, Field1: math.Float32bits(0.125)}
+	*target.UpdateDataMonster() = MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125)}
 	ray = &Object{TypeInd: 801, ObjClass: object.ClassLight | object.ClassSimple | object.ClassImmobile | object.ClassVisibleEnable,
 		PrevPos: types.Ptf(44, 7), PosVec: types.Ptf(10, 20)}
 	switch owner {
@@ -62,7 +62,7 @@ func TestDefaultDamageWorld4E0B30ZapRaySignedTail(t *testing.T) {
 						if owner == "world" {
 							want = 0
 						}
-						if target.UpdateDataMonster().Field547 != want || target.DamageFrame != 0 {
+						if target.UpdateDataMonster().LastHitKind != want || target.DamageFrame != 0 {
 							t.Fatal("ray attribution/BuffOff order")
 						}
 						events = append(events, "buff")
@@ -121,8 +121,8 @@ func TestDefaultDamageWorld4E0B30ZapRaySignedTail(t *testing.T) {
 					if owner == "world" {
 						wantMarker, wantType = 2, uint32(object.DamageZapRay)
 					}
-					if target.DamageSource != ray || target.DamageOrigin != ray.PrevPos || target.DamageType != 16 || target.DamageFrame != 1400 || ud.Field547 != wantMarker || ud.Field546 != wantType || ud.Field1 != math.Float32bits(0.125) || ud.Field523_2 != 88 || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || !target.HasEnchant(defaultDamageShockEnchant4E0B30) || target.HealthData.Cur != 2000 {
-						t.Fatalf("ray metadata marker=%d/%d carry=%g state=%d status=%x HP=%d", ud.Field547, ud.Field546, math.Float32frombits(ud.Field1), ud.Field523_2, ud.StatusFlags, target.HealthData.Cur)
+					if target.DamageSource != ray || target.DamageOrigin != ray.PrevPos || target.DamageType != 16 || target.DamageFrame != 1400 || ud.LastHitKind != wantMarker || ud.LastHitCode != wantType || ud.DamageCarryBits != math.Float32bits(0.125) || ud.ElectricHitTicks != 88 || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || !target.HasEnchant(defaultDamageShockEnchant4E0B30) || target.HealthData.Cur != 2000 {
+						t.Fatalf("ray metadata marker=%d/%d carry=%g state=%d status=%x HP=%d", ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits), ud.ElectricHitTicks, ud.StatusFlags, target.HealthData.Cur)
 					}
 				})
 			}
@@ -148,7 +148,7 @@ func TestDefaultDamageWorld4E0B30ZapRayOwnerFriendlyGate(t *testing.T) {
 						if owner != "world" && !gameplay && !enemy {
 							want = 0
 						}
-						if calls != want || (want == 0 && (target.DamageSource != nil || target.DamageFrame != 0 || target.UpdateDataMonster().Field547 != 0)) {
+						if calls != want || (want == 0 && (target.DamageSource != nil || target.DamageFrame != 0 || target.UpdateDataMonster().LastHitKind != 0)) {
 							t.Fatalf("ray campaign gate calls=%d want=%d", calls, want)
 						}
 					})
@@ -278,7 +278,7 @@ func TestDefaultDamageWorld4E0B30ZapRayMissingServices(t *testing.T) {
 					if missing == "enemy" {
 						wantReason = "missing monster ZAP_RAY enemy service"
 					}
-					if why != wantReason || calls != 0 || target.DamageSource != nil || target.DamageOrigin != (types.Pointf{}) || target.DamageFrame != 0 || target.UpdateDataMonster().Field547 != 0 || target.UpdateDataMonster().Field546 != 77 {
+					if why != wantReason || calls != 0 || target.DamageSource != nil || target.DamageOrigin != (types.Pointf{}) || target.DamageFrame != 0 || target.UpdateDataMonster().LastHitKind != 0 || target.UpdateDataMonster().LastHitCode != 77 {
 						t.Fatalf("missing ray %s committed tail: why=%q want=%q", missing, why, wantReason)
 					}
 				}
@@ -353,7 +353,7 @@ func TestDefaultDamageWorld4E0B30ZapRayKeepsShapeBoundary(t *testing.T) {
 				if ray == nil || source == nil {
 					wantMarker, wantKind = 2, uint32(typ)
 				}
-				if why != "" || calls != 1 || amount != 500 || target.DamageSource != attributed || target.DamageOrigin != wantPos || target.DamageFrame != 1400 || target.DamageType != uint32(typ) || u.Field547 != wantMarker || u.Field546 != wantKind {
+				if why != "" || calls != 1 || amount != 500 || target.DamageSource != attributed || target.DamageOrigin != wantPos || target.DamageFrame != 1400 || target.DamageType != uint32(typ) || u.LastHitKind != wantMarker || u.LastHitCode != wantKind {
 					t.Fatalf("supported non-item NPC control %s reason=%q", invalid, why)
 				}
 				return
@@ -370,7 +370,7 @@ func TestDefaultDamageWorld4E0B30ZapRayUsesLiveMetadata(t *testing.T) {
 		t.Run(owner, func(t *testing.T) {
 			target, source, ray := defaultDamageZapRayFixture4E0B30(t, owner, 0x11012)
 			cached := target.UpdateDataMonster()
-			live := &MonsterUpdateData{Field547: 31, Field546: 33, Field1: math.Float32bits(0.25)}
+			live := &MonsterUpdateData{LastHitKind: 31, LastHitCode: 33, DamageCarryBits: math.Float32bits(0.25)}
 			frame := uint32(1400)
 			r := damageMeleeWorldRuntime4E0B30(t)
 			r.Frame = func() uint32 { return frame }
@@ -389,7 +389,7 @@ func TestDefaultDamageWorld4E0B30ZapRayUsesLiveMetadata(t *testing.T) {
 				return 27
 			}
 			r.ShieldReduce = func(got *Object, d *int32, typ object.DamageType, attacker *Object) {
-				if got != target || *d != 27 || typ != object.DamageZapRay || attacker != ray || target.DamageFrame != 1470 || live.Field547 != 31 {
+				if got != target || *d != 27 || typ != object.DamageZapRay || attacker != ray || target.DamageFrame != 1470 || live.LastHitKind != 31 {
 					t.Fatal("live ray Shield")
 				}
 				*d = 7
@@ -406,8 +406,8 @@ func TestDefaultDamageWorld4E0B30ZapRayUsesLiveMetadata(t *testing.T) {
 			if owner == "world" {
 				wantMarker = 0
 			}
-			if calls != 1 || cached.Field547 != wantMarker || cached.StatusFlags.Has(object.MonStatusInjured) || live.Field547 != 31 || live.Field546 != 33 || !live.StatusFlags.Has(object.MonStatusInjured) || live.Field1 != math.Float32bits(0.25) || target.DamageFrame != 1470 {
-				t.Fatalf("live ray replayed/lost metadata: HP calls=%d cached=%d live=%d/%d frame=%d", calls, cached.Field547, live.Field547, live.Field546, target.DamageFrame)
+			if calls != 1 || cached.LastHitKind != wantMarker || cached.StatusFlags.Has(object.MonStatusInjured) || live.LastHitKind != 31 || live.LastHitCode != 33 || !live.StatusFlags.Has(object.MonStatusInjured) || live.DamageCarryBits != math.Float32bits(0.25) || target.DamageFrame != 1470 {
+				t.Fatalf("live ray replayed/lost metadata: HP calls=%d cached=%d live=%d/%d frame=%d", calls, cached.LastHitKind, live.LastHitKind, live.LastHitCode, target.DamageFrame)
 			}
 			if owner == "NPC" && source.UpdateDataMonster().PendingHitFrame != 1500 {
 				t.Fatal("ray source first-hit frame is not live")
@@ -454,7 +454,7 @@ func TestDefaultDamageWorld4E0B30ZapRayEarlyGates(t *testing.T) {
 			if gate == "Invulnerable" {
 				wantMarker = 99
 			}
-			if target.UpdateDataMonster().Field547 != wantMarker || target.UpdateDataMonster().Field546 != 77 || target.HealthData.Cur != 2000 {
+			if target.UpdateDataMonster().LastHitKind != wantMarker || target.UpdateDataMonster().LastHitCode != 77 || target.HealthData.Cur != 2000 {
 				t.Fatal("ray early gate changed HP/latch")
 			}
 			if gate == "Zombie" {

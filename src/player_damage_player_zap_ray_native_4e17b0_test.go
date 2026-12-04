@@ -72,7 +72,7 @@ func TestPlayerDamagePlayerZapRayNative4E17B0HPAndHurt(t *testing.T) {
 						*ud = server.PlayerUpdateData{Player: player, State: state, Field75: 77, Field76: 88, ElectricZapFrames: 0x1122, Field40_1: 0xabcd, ArmorAbsorptionBits: math.Float32bits(0.75), DamageCarryBits: math.Float32bits(0.125)}
 						*sourcePlayer = server.Player{PlayerInd: 9}
 						*sourceUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
-						*npcUD = server.MonsterUpdateData{Field523_2: 66, Field1: math.Float32bits(0.25)}
+						*npcUD = server.MonsterUpdateData{ElectricHitTicks: 66, DamageCarryBits: math.Float32bits(0.25)}
 						*health = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
 						target.TypeInd, target.ObjClass, target.ObjFlags, target.Material, target.UpdateData, target.HealthData = 71, object.ClassPlayer, 0, 0x4000, unsafe.Pointer(ud), health
 						ray.TypeInd, ray.ObjClass, ray.ObjFlags, ray.PrevPos, ray.PosVec = 801, object.ClassLight|object.ClassSimple|object.ClassImmobile|object.ClassVisibleEnable, object.FlagAirborne, types.Ptf(44, 7), types.Ptf(-20, 0)
@@ -108,7 +108,7 @@ func TestPlayerDamagePlayerZapRayNative4E17B0HPAndHurt(t *testing.T) {
 						if source == ray {
 							marker, markerType = 2, 16
 						}
-						if health.Cur != wantHP || health.Max != 2000 || health.Field2 != 2000 || target.PendingSyncMask != math.MaxUint32 || target.DamageSource != ray || target.DamageOrigin != ray.PrevPos || target.DamageType != 16 || target.DamageFrame != 1400 || ud.State != wantState || ud.Field75 != markerType || ud.Field76 != marker || ud.ElectricZapFrames != 0x1122 || ud.Field40_1 != 0xabcd || ud.ArmorAbsorptionBits != math.Float32bits(0.75) || ud.DamageCarryBits != math.Float32bits(0.125) || player.ArmorEquip != 0x405 || player.WeaponEquip != 0x400 || *unit != beforeUnit || *ray != beforeRay || *sourceUD != beforeSourceUD || *sourcePlayer != beforeSourcePlayer || npcUD.Field523_2 != 66 || npcUD.Field1 != math.Float32bits(0.25) {
+						if health.Cur != wantHP || health.Max != 2000 || health.Field2 != 2000 || target.PendingSyncMask != math.MaxUint32 || target.DamageSource != ray || target.DamageOrigin != ray.PrevPos || target.DamageType != 16 || target.DamageFrame != 1400 || ud.State != wantState || ud.Field75 != markerType || ud.Field76 != marker || ud.ElectricZapFrames != 0x1122 || ud.Field40_1 != 0xabcd || ud.ArmorAbsorptionBits != math.Float32bits(0.75) || ud.DamageCarryBits != math.Float32bits(0.125) || player.ArmorEquip != 0x405 || player.WeaponEquip != 0x400 || *unit != beforeUnit || *ray != beforeRay || *sourceUD != beforeSourceUD || *sourcePlayer != beforeSourcePlayer || npcUD.ElectricHitTicks != 66 || npcUD.DamageCarryBits != math.Float32bits(0.25) {
 							t.Fatalf("native Player ray HP=%d want=%d state=%d want=%d marker=%d/%d want=%d/%d", health.Cur, wantHP, ud.State, wantState, ud.Field76, ud.Field75, marker, markerType)
 						}
 						if observe && (player.StatusFlags != 0x20 || player.ObserveTarget() != nil) {

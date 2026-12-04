@@ -57,11 +57,11 @@ func observeSourceLessPhysicalOriginalNative(c sourceLessPhysicalOriginalInput) 
 	} else {
 		u, freeU := alloc.NewHigh(MonsterUpdateData{})
 		defer freeU()
-		*u = MonsterUpdateData{Field518: c.Armor, Field1: c.Carry, Field547: 99, Field546: 77}
+		*u = MonsterUpdateData{ArmorAbsorptionBits: c.Armor, DamageCarryBits: c.Carry, LastHitKind: 99, LastHitCode: 77}
 		v.UpdateData = unsafe.Pointer(u)
-		carry, marker, kind = &u.Field1, &u.Field547, &u.Field546
+		carry, marker, kind = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 		update = sourceLessPhysicalOriginalFrame(unsafe.Pointer(u), unsafe.Sizeof(*u))
-		offsets = []uintptr{unsafe.Offsetof(u.Field1), unsafe.Offsetof(u.Field547), unsafe.Offsetof(u.Field546)}
+		offsets = []uintptr{unsafe.Offsetof(u.DamageCarryBits), unsafe.Offsetof(u.LastHitKind), unsafe.Offsetof(u.LastHitCode)}
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(v)) <= 0xffffffff || uintptr(v.UpdateData) <= 0xffffffff) {
 		panic("expected C-owned high native pointers")

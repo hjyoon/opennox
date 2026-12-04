@@ -25,7 +25,7 @@ func TestPlayerDamageArmedExplosion4E17B0ServiceUseBoundaries(t *testing.T) {
 					u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
 				} else {
 					u := v.UpdateDataMonster()
-					u.Field518, u.Field1, u.Field547, u.Field546 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
+					u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(.5), math.Float32bits(.25), 99, 77
 				}
 				reasons, events := []string{}, []string{}
 				defaults := 0
@@ -127,7 +127,7 @@ func TestPlayerDamageArmedExplosion4E17B0ServiceUseBoundaries(t *testing.T) {
 					marker, kind, carry = u.Field76, u.Field75, u.DamageCarryBits
 				} else {
 					u := (*MonsterUpdateData)(entry)
-					marker, kind, carry = u.Field547, u.Field546, u.Field1
+					marker, kind, carry = u.LastHitKind, u.LastHitCode, u.DamageCarryBits
 				}
 				if h != wantHandled || result != wantResult || defaults != wantDefaults || marker != wantMarker || kind != wantKind || carry != math.Float32bits(wantCarry) {
 					t.Fatalf("%s handled/result=%t/%t default=%d marker=%d/%d carry=%g", boundary, h, result, defaults, marker, kind, math.Float32frombits(carry))

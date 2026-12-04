@@ -28,7 +28,7 @@ func playerDamageNPCScriptHit4E17B0(
 	if typ == object.DamageCrush {
 		factor *= .5
 	}
-	carry := &target.UpdateDataMonster().Field1
+	carry := &target.UpdateDataMonster().DamageCarryBits
 	scaled := float32((1 - factor) * float64(damage))
 	accumulated := scaled + math.Float32frombits(*carry)
 	effective := playerDamageRound4E17B0(accumulated)

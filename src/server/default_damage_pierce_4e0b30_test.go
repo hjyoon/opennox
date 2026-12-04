@@ -89,7 +89,7 @@ func TestDefaultDamageWorld4E0B30MonsterMissilePierce(t *testing.T) {
 			}
 			if npc {
 				update := target.UpdateDataMonster()
-				if update.Field546 != 529 || update.Field547 != 1 || !update.StatusFlags.Has(object.MonStatusInjured) {
+				if update.LastHitCode != 529 || update.LastHitKind != 1 || !update.StatusFlags.Has(object.MonStatusInjured) {
 					t.Fatal("distinct missile/injured marker")
 				}
 			} else if update := target.UpdateDataPlayer(); update.Field75 != 529 || update.Field76 != 1 || update.ElectricZapFrames != 0x1234 {

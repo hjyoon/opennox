@@ -15,11 +15,11 @@ import (
 func TestPlayerDamageNPCScriptBlade4E17B0Wiz01aLethal(t *testing.T) {
 	npc := damageMeleeUnitFixture4E17B0(t, false)
 	ud := npc.UpdateDataMonster()
-	ud.Field547, ud.Field546 = 99, 77
+	ud.LastHitKind, ud.LastHitCode = 99, 77
 	r := damageMeleeRuntimeFixture4E17B0(t)
 	h, result := PlayerDamageNative4E17B0(npc, nil, nil, 500, object.DamageBlade, r)
-	if !h || !result || npc.HealthData.Cur != 0 || ud.Field547 != 2 || ud.Field546 != 0 {
-		t.Fatalf("Wiz01a Damage(Apprentice2, nil, 500, BLADE): handled=%t result=%t HP=%d marker=%d/%d", h, result, npc.HealthData.Cur, ud.Field547, ud.Field546)
+	if !h || !result || npc.HealthData.Cur != 0 || ud.LastHitKind != 2 || ud.LastHitCode != 0 {
+		t.Fatalf("Wiz01a Damage(Apprentice2, nil, 500, BLADE): handled=%t result=%t HP=%d marker=%d/%d", h, result, npc.HealthData.Cur, ud.LastHitKind, ud.LastHitCode)
 	}
 }
 
@@ -36,7 +36,7 @@ func TestPlayerDamageNPCScriptBlade4E17B0SignedArmorQuest(t *testing.T) {
 							npc.InvFirstItem = nil
 						}
 						ud := npc.UpdateDataMonster()
-						ud.Field547, ud.Field546 = 99, 77
+						ud.LastHitKind, ud.LastHitCode = 99, 77
 						// Expected numbers come from actual original startup-control execution.
 						original := sourceLessPhysicalHistoricalCase4E17B0(t, "NPCBlade-matrix", false, object.DamageBlade, raw, absorption, initialCarry, scale >= 0, scale)
 						carry, wear, want := math.Float32frombits(original.ExpectedCarry), int32(original.ExpectedWear), int32(original.ExpectedDamage[0])
@@ -46,7 +46,7 @@ func TestPlayerDamageNPCScriptBlade4E17B0SignedArmorQuest(t *testing.T) {
 							BlockDirection:      func(*Object, types.Pointf) bool { t.Fatal("nil source ran facing"); return false },
 							ProjectileReflect:   func(*Object, *Object) { t.Fatal("nil source ran Reflect") },
 							ItemArmorValue: func(item *Object) float32 {
-								if item != armor || ud.Field547 != 0 {
+								if item != armor || ud.LastHitKind != 0 {
 									t.Fatal("armor lookup before marker reset")
 								}
 								lookups++
@@ -54,14 +54,14 @@ func TestPlayerDamageNPCScriptBlade4E17B0SignedArmorQuest(t *testing.T) {
 							},
 							CanDamageArmor: func(item *Object) bool { return item == armor },
 							DamageArmor: func(item, source, weapon *Object, amount int32, typ object.DamageType) bool {
-								if item != armor || source != nil || weapon != nil || amount != wear || typ != object.DamageBlade || ud.Field1 != math.Float32bits(carry) {
-									t.Fatalf("armor amount=%d/%d carry=%x/%x attribution=%p/%p", amount, wear, ud.Field1, math.Float32bits(carry), source, weapon)
+								if item != armor || source != nil || weapon != nil || amount != wear || typ != object.DamageBlade || ud.DamageCarryBits != math.Float32bits(carry) {
+									t.Fatalf("armor amount=%d/%d carry=%x/%x attribution=%p/%p", amount, wear, ud.DamageCarryBits, math.Float32bits(carry), source, weapon)
 								}
 								wears++
 								return true
 							},
 							GodMode: func() bool {
-								if ud.Field547 != 2 || ud.Field546 != 0 {
+								if ud.LastHitKind != 2 || ud.LastHitCode != 0 {
 									t.Fatal("GodMode before cached marker")
 								}
 								gods++
@@ -86,8 +86,8 @@ func TestPlayerDamageNPCScriptBlade4E17B0SignedArmorQuest(t *testing.T) {
 								wantWear = 1
 							}
 						}
-						if !h || !result || defaults != 1 || gods != 1 || lookups != wantLookups || wears != wantWear || ud.Field1 != math.Float32bits(carry) {
-							t.Fatalf("handled=%t result=%t default=%d god=%d lookup=%d/%d wear=%d/%d carry=%x/%x", h, result, defaults, gods, lookups, wantLookups, wears, wantWear, ud.Field1, math.Float32bits(carry))
+						if !h || !result || defaults != 1 || gods != 1 || lookups != wantLookups || wears != wantWear || ud.DamageCarryBits != math.Float32bits(carry) {
+							t.Fatalf("handled=%t result=%t default=%d god=%d lookup=%d/%d wear=%d/%d carry=%x/%x", h, result, defaults, gods, lookups, wantLookups, wears, wantWear, ud.DamageCarryBits, math.Float32bits(carry))
 						}
 					})
 				}
@@ -101,7 +101,7 @@ func TestPlayerDamageNPCScriptBlade4E17B0DefenseGates(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			npc := damageMeleeUnitFixture4E17B0(t, false)
 			ud := npc.UpdateDataMonster()
-			ud.Field547, ud.Field546 = 99, 77
+			ud.LastHitKind, ud.LastHitCode = 99, 77
 			ud.ArmorEquipFlags, ud.WeaponEquipFlags = 0x3000000, 0x400
 			ud.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 			npc.Buffs = 1 << playerDamageReflectEnchant4E17B0
@@ -129,7 +129,7 @@ func TestPlayerDamageNPCScriptBlade4E17B0DefenseGates(t *testing.T) {
 				t.Fatal("source-less NPC gate/buff mutation")
 			}
 			if mode == "nil-source-defense" {
-				if !result || npc.HealthData.Cur != 191 || ud.Field547 != 2 || ud.Field546 != 0 || sounds != 0 {
+				if !result || npc.HealthData.Cur != 191 || ud.LastHitKind != 2 || ud.LastHitCode != 0 || sounds != 0 {
 					t.Fatal("source-less blade was blocked by a defense stance")
 				}
 			} else if npc.HealthData.Cur != 200 || *ud != before || (mode == "invulnerable") != result || sounds != map[bool]int{true: 1, false: 0}[mode == "invulnerable"] {
@@ -144,8 +144,8 @@ func TestPlayerDamageNPCScriptBlade4E17B0CachedAbsorptionLiveCarryMarker(t *test
 	armor := damageMeleeArmorFixture4E17B0(npc, .5, .4)
 	*(*float32)(armor.UpdateData) = 0
 	cached := npc.UpdateDataMonster()
-	cached.Field547, cached.Field546 = 99, 77
-	live := &MonsterUpdateData{Field518: math.Float32bits(.25), Field1: math.Float32bits(.25), Field547: 33, Field546: 44}
+	cached.LastHitKind, cached.LastHitCode = 99, 77
+	live := &MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(.25), DamageCarryBits: math.Float32bits(.25), LastHitKind: 33, LastHitCode: 44}
 	var events []string
 	r := PlayerDamageRuntime4E17B0{
 		CanDamageArmor: func(item *Object) bool {
@@ -156,7 +156,7 @@ func TestPlayerDamageNPCScriptBlade4E17B0CachedAbsorptionLiveCarryMarker(t *test
 			return true
 		},
 		ItemArmorValue: func(item *Object) float32 {
-			if item != armor || cached.Field547 != 0 || live.Field1 != math.Float32bits(.75) {
+			if item != armor || cached.LastHitKind != 0 || live.DamageCarryBits != math.Float32bits(.75) {
 				t.Fatal("cached absorption/live carry/marker reset")
 			}
 			events = append(events, "lookup")
@@ -167,14 +167,14 @@ func TestPlayerDamageNPCScriptBlade4E17B0CachedAbsorptionLiveCarryMarker(t *test
 				t.Fatal("live armor denominator")
 			}
 			events = append(events, "wear")
-			cached.Field547, cached.Field546 = 1, 888
+			cached.LastHitKind, cached.LastHitCode = 1, 888
 			return true
 		},
 		GodMode:          func() bool { events = append(events, "god"); return true },
 		QuestMode:        func() bool { events = append(events, "quest"); return true },
 		QuestDamageScale: func() float32 { events = append(events, "scale"); return .5 },
 		DefaultDamage: func(target, source, weapon *Object, amount int32, typ object.DamageType) bool {
-			if target != npc || source != nil || weapon != nil || amount != 2 || typ != object.DamageBlade || cached.Field547 != 1 || cached.Field546 != 888 || live.Field547 != 33 || live.Field546 != 44 {
+			if target != npc || source != nil || weapon != nil || amount != 2 || typ != object.DamageBlade || cached.LastHitKind != 1 || cached.LastHitCode != 888 || live.LastHitKind != 33 || live.LastHitCode != 44 {
 				t.Fatal("cached marker callback overwrite or late Quest scaling")
 			}
 			events = append(events, "default")
@@ -185,8 +185,8 @@ func TestPlayerDamageNPCScriptBlade4E17B0CachedAbsorptionLiveCarryMarker(t *test
 	if h, result := PlayerDamageNative4E17B0(npc, nil, nil, 9, object.DamageBlade, r); !h || !result {
 		t.Fatal("live update replacement rejected")
 	}
-	if cached.Field1 != math.Float32bits(.4) || live.Field1 != math.Float32bits(.75) || !slices.Equal(events, []string{"lookup", "wear", "god", "quest", "scale", "default"}) {
-		t.Fatalf("carry/order: cached=%x live=%x events=%v", cached.Field1, live.Field1, events)
+	if cached.DamageCarryBits != math.Float32bits(.4) || live.DamageCarryBits != math.Float32bits(.75) || !slices.Equal(events, []string{"lookup", "wear", "god", "quest", "scale", "default"}) {
+		t.Fatalf("carry/order: cached=%x live=%x events=%v", cached.DamageCarryBits, live.DamageCarryBits, events)
 	}
 }
 

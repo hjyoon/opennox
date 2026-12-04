@@ -85,7 +85,7 @@ func nox_xxx_monsterCreateFn_54C480(u *server.Object) {
 			ud.Color[i] = server.Color3{R: 210, G: 174, B: 121}
 		}
 	}
-	ud.Field1 = 0
+	ud.DamageCarryBits = 0
 	ud.Field72 = 0
 	ud.Field73 = 0
 }

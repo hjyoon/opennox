@@ -118,7 +118,7 @@ func (s *Server) MonsterDieNative50A3D0(unit *Object, runtime MonsterDieRuntime5
 	if uint32(unit.SubClass())&0x2000 == 0 {
 		runtime.DropAllItems(unit)
 	}
-	if !runtime.GameFlag(monsterDieCoopFlag50A3D0) && update.Field547 == 2 && update.Field546 == 2 {
+	if !runtime.GameFlag(monsterDieCoopFlag50A3D0) && update.LastHitKind == 2 && update.LastHitCode == 2 {
 		if source := unit.DamageSource; source != nil {
 			killer := source.FindOwnerChainPlayer()
 			if killer.Class().Has(object.ClassPlayer) {

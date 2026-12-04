@@ -22,7 +22,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0SignedQuest(t *testing.T) {
 				t.Run(fmt.Sprintf("%s/raw-%d/scale-%g", owner, raw, scale), func(t *testing.T) {
 					target, source, cloud := defaultDamageCloudFixture4E0B30(t, owner, 0x11012)
 					update := target.UpdateDataMonster()
-					update.Field518, update.ArmorEquipFlags, update.WeaponEquipFlags = math.Float32bits(0.9), 0x3000000, 0x400
+					update.ArmorAbsorptionBits, update.ArmorEquipFlags, update.WeaponEquipFlags = math.Float32bits(0.9), 0x3000000, 0x400
 					update.AIStack[0].Action = 21
 					target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 					armorHealth, freeArmorHealth := alloc.NewHigh(HealthData{})
@@ -41,20 +41,20 @@ func TestPlayerDamageNPCCloudPoison4E17B0SignedQuest(t *testing.T) {
 					r := PlayerDamageRuntime4E17B0{
 						Frame: func() uint32 { t.Fatal("ordinary cloud hit read invulnerability frame"); return 1400 },
 						GodMode: func() bool {
-							if update.Field547 != marker || update.Field546 != markerType {
+							if update.LastHitKind != marker || update.LastHitCode != markerType {
 								t.Fatal("GodMode preceded case-5 marker")
 							}
 							events = append(events, "god")
 							return true // The global flag does not protect an NPC.
 						},
 						BlockSourceExcluded: func(got *Object) bool {
-							if source == nil || got != cloud || update.Field547 != 0 || update.Field546 != 91 {
+							if source == nil || got != cloud || update.LastHitKind != 0 || update.LastHitCode != 91 {
 								t.Fatal("cached marker clear must precede cloud exclusions")
 							}
 							cloud.TypeInd = 1222 // Marker type must be read after exclusions.
 							if source != cloud {
 								markerType = 1222
-								before.Field546 = markerType
+								before.LastHitCode = markerType
 							}
 							events = append(events, "excluded")
 							return true
@@ -78,8 +78,8 @@ func TestPlayerDamageNPCCloudPoison4E17B0SignedQuest(t *testing.T) {
 								}
 							}
 							if got != target || attacker != source || attack != cloud || damage != want || typ != object.DamagePoison ||
-								update.Field547 != marker || update.Field546 != markerType {
-								t.Fatalf("NPC cloud default args damage=%d want=%d marker=%d/%d", damage, want, update.Field547, update.Field546)
+								update.LastHitKind != marker || update.LastHitCode != markerType {
+								t.Fatalf("NPC cloud default args damage=%d want=%d marker=%d/%d", damage, want, update.LastHitKind, update.LastHitCode)
 							}
 							events = append(events, "default")
 							return true
@@ -95,9 +95,9 @@ func TestPlayerDamageNPCCloudPoison4E17B0SignedQuest(t *testing.T) {
 						wantEvents = append(wantEvents, "scale")
 					}
 					wantEvents = append(wantEvents, "default")
-					before.Field547, before.Field546 = marker, markerType
+					before.LastHitKind, before.LastHitCode = marker, markerType
 					if !h || !result || !slices.Equal(events, wantEvents) || *update != before || target.HealthData.Cur != 20 || *target.InvFirstItem.HealthData != armorBefore {
-						t.Fatalf("NPC cloud result=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, wantEvents, update.Field547, update.Field546, math.Float32frombits(update.Field1))
+						t.Fatalf("NPC cloud result=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, wantEvents, update.LastHitKind, update.LastHitCode, math.Float32frombits(update.DamageCarryBits))
 					}
 				})
 			}
@@ -116,7 +116,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0CachedLiveAndPosition(t *testing.T) {
 				cached := target.UpdateDataMonster()
 				live, freeLive := alloc.NewHigh(MonsterUpdateData{})
 				t.Cleanup(freeLive)
-				*live = MonsterUpdateData{Field547: 31, Field546: 33, Field1: math.Float32bits(-0.5), Field523_2: 88}
+				*live = MonsterUpdateData{LastHitKind: 31, LastHitCode: 33, DamageCarryBits: math.Float32bits(-0.5), ElectricHitTicks: 88}
 				liveBefore, oldPos := *live, cloud.PrevPos
 				mutate := func(at string) {
 					if stage == at {
@@ -126,7 +126,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0CachedLiveAndPosition(t *testing.T) {
 				calls := 0
 				r := PlayerDamageRuntime4E17B0{
 					BlockSourceExcluded: func(*Object) bool {
-						if cached.Field547 != 0 || cached.Field546 != 91 {
+						if cached.LastHitKind != 0 || cached.LastHitCode != 91 {
 							t.Fatal("exclusion prefix")
 						}
 						mutate("excluded")
@@ -134,7 +134,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0CachedLiveAndPosition(t *testing.T) {
 						return excluded
 					},
 					BlockDirection: func(got *Object, pos types.Pointf) bool {
-						if excluded || got != target || pos != oldPos || cached.Field547 != 1 {
+						if excluded || got != target || pos != oldPos || cached.LastHitKind != 1 {
 							t.Fatal("cached facing position/marker")
 						}
 						mutate("direction")
@@ -144,7 +144,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0CachedLiveAndPosition(t *testing.T) {
 					QuestMode:        func() bool { mutate("quest"); return true },
 					QuestDamageScale: func() float32 { mutate("scale"); return 0.5 },
 					DefaultDamage: func(got, attacker, attack *Object, damage int32, typ object.DamageType) bool {
-						if got != target || attacker != source || attack != cloud || damage != 4 || typ != object.DamagePoison || cached.Field547 != 1 || cached.Field546 != uint32(cloud.TypeInd) {
+						if got != target || attacker != source || attack != cloud || damage != 4 || typ != object.DamagePoison || cached.LastHitKind != 1 || cached.LastHitCode != uint32(cloud.TypeInd) {
 							t.Fatal("cached NPC poison tail")
 						}
 						calls++
@@ -153,7 +153,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0CachedLiveAndPosition(t *testing.T) {
 					Unsupported: func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { t.Fatal(why) },
 				}
 				h, result := PlayerDamageNative4E17B0(target, source, cloud, 9, object.DamagePoison, r)
-				if !h || result || calls != 1 || *live != liveBefore || cached.Field1 != math.Float32bits(0.25) || target.HealthData.Cur != 20 {
+				if !h || result || calls != 1 || *live != liveBefore || cached.DamageCarryBits != math.Float32bits(0.25) || target.HealthData.Cur != 20 {
 					t.Fatalf("cached/live cloud result=%t/%t calls=%d", h, result, calls)
 				}
 			})
@@ -268,8 +268,8 @@ func TestPlayerDamageNPCCloudPoison4E17B0MissingServicesKeepPrefix(t *testing.T)
 				if service != "excluded" && service != "direction" && owner == "self" {
 					marker, markerType = 2, 5
 				}
-				if h || result || reports != 1 || update.Field547 != marker || update.Field546 != markerType || update.Field1 != math.Float32bits(0.25) || target.HealthData.Cur != 20 {
-					t.Fatalf("service=%s result=%t/%t reports=%d marker=%d/%d", service, h, result, reports, update.Field547, update.Field546)
+				if h || result || reports != 1 || update.LastHitKind != marker || update.LastHitCode != markerType || update.DamageCarryBits != math.Float32bits(0.25) || target.HealthData.Cur != 20 {
+					t.Fatalf("service=%s result=%t/%t reports=%d marker=%d/%d", service, h, result, reports, update.LastHitKind, update.LastHitCode)
 				}
 			})
 		}
@@ -283,7 +283,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0MarkerAtUse(t *testing.T) {
 			update := target.UpdateDataMonster()
 			mark := func(at string) {
 				if at == stage {
-					update.Field547, update.Field546 = 7, 8
+					update.LastHitKind, update.LastHitCode = 7, 8
 				}
 			}
 			r := PlayerDamageRuntime4E17B0{
@@ -293,7 +293,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0MarkerAtUse(t *testing.T) {
 				QuestMode:           func() bool { mark("quest"); return true },
 				QuestDamageScale:    func() float32 { mark("scale"); return 1 },
 				DefaultDamage: func(*Object, *Object, *Object, int32, object.DamageType) bool {
-					if update.Field547 != 7 || update.Field546 != 8 {
+					if update.LastHitKind != 7 || update.LastHitCode != 8 {
 						t.Fatal("marker was reselected or overwritten")
 					}
 					return true
@@ -301,7 +301,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0MarkerAtUse(t *testing.T) {
 				Unsupported: func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { t.Fatal(why) },
 			}
 			h, result := PlayerDamageNative4E17B0(target, source, cloud, 19, object.DamagePoison, r)
-			if !h || !result || update.Field1 != math.Float32bits(0.25) {
+			if !h || !result || update.DamageCarryBits != math.Float32bits(0.25) {
 				t.Fatal("marker tail")
 			}
 		})
@@ -333,7 +333,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0CustomShield(t *testing.T) {
 					},
 					BlockDirection: func(*Object, types.Pointf) bool { events = append(events, "direction"); return true },
 					Audio: func(sound int, got *Object) {
-						if sound != 878 || got != target || cached.Field547 != 1 {
+						if sound != 878 || got != target || cached.LastHitKind != 1 {
 							t.Fatal("custom block audio")
 						}
 						events = append(events, "audio")
@@ -416,7 +416,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0CustomShield(t *testing.T) {
 				if variant == "broken" {
 					wantEvents = append(wantEvents, "pop")
 				}
-				if !h || result || !slices.Equal(events, wantEvents) || cached.Field547 != 1 || cached.Field546 != uint32(1221) || cached.Field1 != math.Float32bits(0.25) || target.HealthData.Cur != 20 || live.Field547 != 0 {
+				if !h || result || !slices.Equal(events, wantEvents) || cached.LastHitKind != 1 || cached.LastHitCode != uint32(1221) || cached.DamageCarryBits != math.Float32bits(0.25) || target.HealthData.Cur != 20 || live.LastHitKind != 0 {
 					t.Fatalf("custom shield result=%t/%t events=%v want=%v", h, result, events, wantEvents)
 				}
 			})

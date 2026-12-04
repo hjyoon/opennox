@@ -87,7 +87,7 @@ func TestE2ENPCEarthquakeFixtureDoesNotSupplyResults(t *testing.T) {
 	protected := map[string]bool{
 		"ObjOwner": true, "DamageSource": true, "Field131": true, "DamageType": true, "DamageFrame": true, "Damage": true,
 		"Buffs": true, "Cur": true, "CameraShakeY": true, "Field120_1": true, "Field120_2": true,
-		"NetCode": true, "ScriptIDVal": true, "Field518": true, "Field1": true, "Field547": true, "Field546": true,
+		"NetCode": true, "ScriptIDVal": true, "ArmorAbsorptionBits": true, "DamageCarryBits": true, "LastHitKind": true, "LastHitCode": true,
 	}
 	ast.Inspect(file, func(n ast.Node) bool {
 		if assignment, ok := n.(*ast.AssignStmt); ok {

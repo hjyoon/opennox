@@ -17,7 +17,7 @@ func TestPlayerDamageWorldExplosionNPC4E17B0ArmorProtectionAndImmunity(t *testin
 					target, source := damageMeleeUnitFixture4E17B0(t, false), damageWorldExplosionSource4E17B0(t, variant)
 					armor := damageMeleeArmorFixture4E17B0(target, .5, .25)
 					ud := target.UpdateDataMonster()
-					ud.Field547, ud.Field546 = 99, 77
+					ud.LastHitKind, ud.LastHitCode = 99, 77
 					if immune {
 						target.ObjSubClass |= 0x400
 					}
@@ -56,7 +56,7 @@ func TestPlayerDamageWorldExplosionNPC4E17B0Shield(t *testing.T) {
 		t.Run(fmt.Sprintf("front-%t", front), func(t *testing.T) {
 			target, source := damageMeleeUnitFixture4E17B0(t, false), damageWorldExplosionSource4E17B0(t, 0)
 			ud := target.UpdateDataMonster()
-			ud.ArmorEquipFlags, ud.Field547, ud.Field546 = 0x3000000, 99, 77
+			ud.ArmorEquipFlags, ud.LastHitKind, ud.LastHitCode = 0x3000000, 99, 77
 			ud.AIStackInd, ud.AIStack[0].Action = 0, uint32(ai.ACTION_BLOCK_ATTACK)
 			r := damageFlameRuntime4E17B0(t, 0)
 			r.BlockDirection = func(v *Object, pos types.Pointf) bool {
@@ -86,10 +86,10 @@ func TestPlayerDamageWorldExplosionNPC4E17B0Shield(t *testing.T) {
 				t.Fatal("NPC world-source shield prefix rejected")
 			}
 			if front {
-				if result || target.HealthData.Cur != 200 || sounds != 1 || wears != 1 || ud.Field547 != 0 || ud.Field546 != 77 {
+				if result || target.HealthData.Cur != 200 || sounds != 1 || wears != 1 || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
 					t.Fatal("NPC frontal barrel block failed")
 				}
-			} else if !result || target.HealthData.Cur != 170 || sounds != 0 || wears != 0 || ud.Field547 != 2 || ud.Field546 != 7 {
+			} else if !result || target.HealthData.Cur != 170 || sounds != 0 || wears != 0 || ud.LastHitKind != 2 || ud.LastHitCode != 7 {
 				t.Fatal("NPC rear barrel blast was blocked")
 			}
 		})
@@ -101,7 +101,7 @@ func TestPlayerDamageWorldExplosionNPC4E17B0EarlyGates(t *testing.T) {
 		t.Run(gate, func(t *testing.T) {
 			target, source := damageMeleeUnitFixture4E17B0(t, false), damageWorldExplosionSource4E17B0(t, 0)
 			ud := target.UpdateDataMonster()
-			ud.Field547, ud.Field546 = 99, 77
+			ud.LastHitKind, ud.LastHitCode = 99, 77
 			r := damageFlameRuntime4E17B0(t, 0)
 			sounds := 0
 			r.Audio = func(id int, v *Object) {
@@ -127,7 +127,7 @@ func TestPlayerDamageWorldExplosionNPC4E17B0EarlyGates(t *testing.T) {
 			if gate == "invulnerable" {
 				wantSounds = 1
 			}
-			if !h || result != (gate == "invulnerable") || target.HealthData.Cur != 200 || ud.Field547 != 99 || ud.Field546 != 77 || sounds != wantSounds {
+			if !h || result != (gate == "invulnerable") || target.HealthData.Cur != 200 || ud.LastHitKind != 99 || ud.LastHitCode != 77 || sounds != wantSounds {
 				t.Fatal("NPC early barrel marker/HP changed")
 			}
 		})

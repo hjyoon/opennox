@@ -34,7 +34,7 @@ func TestDefaultDamageMonsterSelfImpact4E0B30(t *testing.T) {
 						return true
 					}
 					if kind != "player" {
-						v.UpdateDataMonster().Field547 = 99
+						v.UpdateDataMonster().LastHitKind = 99
 					}
 					r.BuffOff = func(target *Object, enchant EnchantID) {
 						if target != v || enchant != 0 || v.DamageOrigin != a.PrevPos {
@@ -93,7 +93,7 @@ func TestDefaultDamageMonsterSelfImpact4E0B30(t *testing.T) {
 						}
 					} else {
 						ud := v.UpdateDataMonster()
-						if ud.Field547 != 2 || ud.Field546 != 11 || !ud.StatusFlags.Has(object.MonStatusInjured) {
+						if ud.LastHitKind != 2 || ud.LastHitCode != 11 || !ud.StatusFlags.Has(object.MonStatusInjured) {
 							t.Fatal("self-weapon must leave type marker, not a distinct weapon ID")
 						}
 					}

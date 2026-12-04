@@ -16,7 +16,7 @@ func TestPlayerDamageNPCHarpoonNativeCallback4E17B0(t *testing.T) {
 	srv := npcReflectLegacyServer4E17B0(t)
 	var pin runtime.Pinner
 	defer pin.Unpin()
-	ud := &server.MonsterUpdateData{Field518: math.Float32bits(0.25), Field547: 99, Field546: 77}
+	ud := &server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.25), LastHitKind: 99, LastHitCode: 77}
 	target := &server.Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(ud),
 		HealthData: &server.HealthData{Cur: 60, Max: 60}, Material: 0x4000, Damage: playerDamageMeleeCallbackNative4E17B0()}
 	player := &server.Player{PlayerInd: 7}
@@ -43,16 +43,16 @@ func TestPlayerDamageNPCHarpoonNativeCallback4E17B0(t *testing.T) {
 		// Stock WEAPON|MISSILE uses the owner's previous position for pain
 		// direction, unlike the pure-MISSILE fixture's bolt position.
 		if !objectDamageDispatchCallNative(target, source, bolt, 3, object.DamageImpact) || target.HealthData.Cur != want.hp ||
-			math.Float32frombits(ud.Field1) != want.carry || ud.Field547 != 1 || ud.Field546 != uint32(bolt.TypeInd) ||
+			math.Float32frombits(ud.DamageCarryBits) != want.carry || ud.LastHitKind != 1 || ud.LastHitCode != uint32(bolt.TypeInd) ||
 			target.DamageSource != bolt || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != srv.Frame() ||
 			*source != beforeSource || *playerUD != beforeUD || *player != beforePlayer || *bolt != beforeBolt {
 			t.Fatalf("C entry harpoon=%d HP=%d carry=%g marker=%d/%d position=%v attacker=%p/%p type=%d frame=%d/%d player/UD/record/bolt preserved=%t/%t/%t/%t",
-				hit, target.HealthData.Cur, math.Float32frombits(ud.Field1), ud.Field547, ud.Field546,
+				hit, target.HealthData.Cur, math.Float32frombits(ud.DamageCarryBits), ud.LastHitKind, ud.LastHitCode,
 				target.DamageOrigin, target.DamageSource, bolt, target.DamageType, target.DamageFrame, srv.Frame(),
 				*source == beforeSource, *playerUD == beforeUD, *player == beforePlayer, *bolt == beforeBolt)
 		}
 	}
-	t.Logf("C->NPC harpoon: target=%p player=%p bolt=%p HP=60->58->56->54 carry=%g", target, source, bolt, math.Float32frombits(ud.Field1))
+	t.Logf("C->NPC harpoon: target=%p player=%p bolt=%p HP=60->58->56->54 carry=%g", target, source, bolt, math.Float32frombits(ud.DamageCarryBits))
 	runtime.KeepAlive(target)
 	runtime.KeepAlive(source)
 	runtime.KeepAlive(bolt)

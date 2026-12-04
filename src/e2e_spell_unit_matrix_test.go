@@ -208,7 +208,7 @@ func TestE2ESpellUnitMatrixRenewsOrdinaryInputInEveryWait(t *testing.T) {
 
 func TestE2ESpellUnitMatrixNativeMarkerLayout(t *testing.T) {
 	playerUpdate := server.PlayerUpdateData{Field76: 2, Field75: 12, DamageCarryBits: 0x3e800000}
-	monsterUpdate := server.MonsterUpdateData{Field547: 1, Field546: 0xabcd, Field1: 0xbe800000}
+	monsterUpdate := server.MonsterUpdateData{LastHitKind: 1, LastHitCode: 0xabcd, DamageCarryBits: 0xbe800000}
 	for _, tc := range []struct {
 		class  object.Class
 		update unsafe.Pointer
@@ -243,7 +243,7 @@ func TestE2ESpellUnitMatrixObservesRealResults(t *testing.T) {
 						continue
 					}
 					switch selector.Sel.Name {
-					case "Target", "Buffs", "PoisonLevel", "StatusTimer", "Field547", "Field546", "Field75", "Field76", "DamageSource", "Field131", "DamageType", "DamageFrame", "Damage", "Collide", "Cur":
+					case "Target", "Buffs", "PoisonLevel", "StatusTimer", "LastHitKind", "LastHitCode", "Field75", "Field76", "DamageSource", "Field131", "DamageType", "DamageFrame", "Damage", "Collide", "Cur":
 						t.Errorf("matrix writes a live result/callback: %s.%s", fn.Name.Name, selector.Sel.Name)
 					}
 				}

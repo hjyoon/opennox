@@ -45,8 +45,8 @@ func TestPlayerDamageNPCCasterImpactNative4E17B0CRecords(t *testing.T) {
 					for _, free := range []func(){freeUD, freeCasterUD, freePlayer, freePlayerUD, freeHealth} {
 						t.Cleanup(free)
 					}
-					*ud = server.MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 88, Field1: math.Float32bits(0.125), Field518: math.Float32bits(absorption)}
-					*casterUD = server.MonsterUpdateData{Field523_2: 66, Field1: math.Float32bits(0.375)}
+					*ud = server.MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125), ArmorAbsorptionBits: math.Float32bits(absorption)}
+					*casterUD = server.MonsterUpdateData{ElectricHitTicks: 66, DamageCarryBits: math.Float32bits(0.375)}
 					*player = server.Player{PlayerInd: 9}
 					*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 					*health = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
@@ -97,9 +97,9 @@ func TestPlayerDamageNPCCasterImpactNative4E17B0CRecords(t *testing.T) {
 						marker, markerType = 1, uint32(w.TypeInd)
 					}
 					if health.Cur != uint16(2000-effective) || health.Field2 != 2000 || health.Max != 2000 || v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != 1400 || v.DamageOrigin != position || v.PendingSyncMask != math.MaxUint32 ||
-						ud.Field547 != marker || ud.Field546 != markerType || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || ud.Field523_2 != 88 ||
-						ud.Field1 != math.Float32bits(accumulated-float32(rounded)) || ud.Field518 != math.Float32bits(absorption) {
-						t.Fatalf("C->NPC PlayerDamage->DefaultDamage->UnitSetHP: HP=%d want=%d marker=%d/%d carry=%g", health.Cur, 2000-effective, ud.Field547, ud.Field546, math.Float32frombits(ud.Field1))
+						ud.LastHitKind != marker || ud.LastHitCode != markerType || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || ud.ElectricHitTicks != 88 ||
+						ud.DamageCarryBits != math.Float32bits(accumulated-float32(rounded)) || ud.ArmorAbsorptionBits != math.Float32bits(absorption) {
+						t.Fatalf("C->NPC PlayerDamage->DefaultDamage->UnitSetHP: HP=%d want=%d marker=%d/%d carry=%g", health.Cur, 2000-effective, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits))
 					}
 					if *w != beforeCaster || (a != nil && *a != beforeSource) || *casterUD != beforeCasterUD || *player != beforePlayer || *playerUD != beforePlayerUD {
 						t.Fatal("native NPC damage changed the complete caster or terminal owner")

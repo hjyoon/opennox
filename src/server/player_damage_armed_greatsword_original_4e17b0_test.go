@@ -45,7 +45,7 @@ func armedGreatSwordFixtureR84(t *testing.T, p [6]int) (
 			u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(armor), math.Float32bits(carry), marker, kind
 		} else {
 			u := (*MonsterUpdateData)(ptr)
-			u.Field518, u.Field1, u.Field547, u.Field546 = math.Float32bits(armor), math.Float32bits(carry), marker, kind
+			u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(armor), math.Float32bits(carry), marker, kind
 			u.AIStackInd = 0
 		}
 	}
@@ -252,7 +252,7 @@ func armedGreatSwordFixtureR84(t *testing.T, p [6]int) (
 			return u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits
 		}
 		u := (*MonsterUpdateData)(ptr)
-		return u.Field547, u.Field546, u.Field1, u.Field518
+		return u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits
 	}
 	collect = func(result bool) []uint64 {
 		cm, ck, cc, _ := fields(entry)

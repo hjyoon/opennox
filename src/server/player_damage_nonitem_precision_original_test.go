@@ -77,11 +77,11 @@ func TestPlayerDamageNonItemPrecisionOriginal4E17B0(t *testing.T) {
 			} else {
 				ud, freeUD := alloc.NewHigh(MonsterUpdateData{})
 				defer freeUD()
-				*ud = MonsterUpdateData{Field518: input.Armor, Field1: input.Carry, Field547: 99, Field546: 77}
+				*ud = MonsterUpdateData{ArmorAbsorptionBits: input.Armor, DamageCarryBits: input.Carry, LastHitKind: 99, LastHitCode: 77}
 				*unit = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(ud)}
-				carry, marker, kind = &ud.Field1, &ud.Field547, &ud.Field546
+				carry, marker, kind = &ud.DamageCarryBits, &ud.LastHitKind, &ud.LastHitCode
 				update = unsafe.Slice((*byte)(unsafe.Pointer(ud)), int(unsafe.Sizeof(*ud)))
-				outputOffsets = []uintptr{unsafe.Offsetof(ud.Field1), unsafe.Offsetof(ud.Field547), unsafe.Offsetof(ud.Field546)}
+				outputOffsets = []uintptr{unsafe.Offsetof(ud.DamageCarryBits), unsafe.Offsetof(ud.LastHitKind), unsafe.Offsetof(ud.LastHitCode)}
 			}
 			attack, freeAttack := alloc.NewHigh(Object{})
 			defer freeAttack()

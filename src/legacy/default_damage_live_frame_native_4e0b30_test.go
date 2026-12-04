@@ -37,7 +37,7 @@ func TestDefaultDamageLiveFrameNative4E0B30CRecords(t *testing.T) {
 			for _, free := range []func(){freeUpdate, freePlayerUpdate, freePlayer, freeHealth, freeInit} {
 				t.Cleanup(free)
 			}
-			*update = server.MonsterUpdateData{StatusFlags: 0x40000000, Field547: 99, Field546: 88}
+			*update = server.MonsterUpdateData{StatusFlags: 0x40000000, LastHitKind: 99, LastHitCode: 88}
 			*player = server.Player{PlayerInd: 7}
 			*playerUpdate = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 			*health = server.HealthData{Cur: 20, Max: 20, Field2: 20}
@@ -57,7 +57,7 @@ func TestDefaultDamageLiveFrameNative4E0B30CRecords(t *testing.T) {
 			r := defaultDamageWorldRuntime4E0B30(srv)
 			buffOff, calls := r.BuffOff, 0
 			r.BuffOff = func(owner *server.Object, id server.EnchantID) {
-				if owner != target || id != server.ENCHANT_INVISIBLE || update.Field547 != 1 || update.Field546 != 777 ||
+				if owner != target || id != server.ENCHANT_INVISIBLE || update.LastHitKind != 1 || update.LastHitCode != 777 ||
 					target.DamageOrigin != source.PrevPos || target.DamageType != 99 || target.DamageFrame != 77 || srv.Frame() != 1400 {
 					t.Fatal("frame advancement ran outside the original hit prefix")
 				}
@@ -67,8 +67,8 @@ func TestDefaultDamageLiveFrameNative4E0B30CRecords(t *testing.T) {
 			}
 			if !server.DefaultDamageWorld4E0B30(target, source, weapon, 3, object.DamageBlade, r) || calls != 1 || health.Cur != 17 ||
 				target.DamageSource != weapon || target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != frame || target.PendingSyncMask != math.MaxUint32 ||
-				update.StatusFlags != 0x40000000|object.MonStatusInjured || update.Field547 != 1 || update.Field546 != 777 {
-				t.Fatalf("native live Frame: HP=%d frame=%#x want=%#x calls=%d latch=%d", health.Cur, target.DamageFrame, frame, calls, update.Field547)
+				update.StatusFlags != 0x40000000|object.MonStatusInjured || update.LastHitKind != 1 || update.LastHitCode != 777 {
+				t.Fatalf("native live Frame: HP=%d frame=%#x want=%#x calls=%d latch=%d", health.Cur, target.DamageFrame, frame, calls, update.LastHitKind)
 			}
 			t.Logf("C-owned >4GiB production-runtime Frame=%#x target=%p weapon=%p HP=20->17", frame, target, weapon)
 		})

@@ -66,9 +66,9 @@ func playerDamageWorldProjectile4E17B0(
 		}
 	} else {
 		ud := target.UpdateDataMonster()
-		absorption = math.Float32frombits(ud.Field518)
+		absorption = math.Float32frombits(ud.ArmorAbsorptionBits)
 		cached.weaponFlags, cached.armorFlags = ud.WeaponEquipFlags, ud.ArmorEquipFlags
-		cached.marker, cached.markerType = &ud.Field547, &ud.Field546
+		cached.marker, cached.markerType = &ud.LastHitKind, &ud.LastHitCode
 		*cached.marker = 0
 	}
 	liveRecord := func() bool {
@@ -182,7 +182,7 @@ func playerDamageWorldProjectile4E17B0(
 		if player {
 			carry = &target.UpdateDataPlayer().DamageCarryBits
 		} else {
-			carry = &target.UpdateDataMonster().Field1
+			carry = &target.UpdateDataMonster().DamageCarryBits
 		}
 		accumulated := float32((1.0-scale)*float64(damage)) + math.Float32frombits(*carry)
 		effective = playerDamageRound4E17B0(accumulated)

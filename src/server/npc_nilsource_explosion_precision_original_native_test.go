@@ -53,7 +53,7 @@ func observeNilSourceNPCExplosionOriginalNative(t *testing.T, c nilSourceNPCExpl
 	hp, f := alloc.NewHigh(HealthData{})
 	frees = append(frees, f)
 	*hp = HealthData{Cur: 200, Max: 200, Field2: 200}
-	*u = MonsterUpdateData{Field518: c.Armor, Field1: c.Carry, Field547: 99, Field546: 77}
+	*u = MonsterUpdateData{ArmorAbsorptionBits: c.Armor, DamageCarryBits: c.Carry, LastHitKind: 99, LastHitCode: 77}
 	*v = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(u), HealthData: hp}
 	source, f := alloc.NewHigh(Object{})
 	frees = append(frees, f)
@@ -127,15 +127,15 @@ func observeNilSourceNPCExplosionOriginalNative(t *testing.T, c nilSourceNPCExpl
 		r.CoopMode = nil // Existing partial runtime enters the dedicated tail.
 	}
 	handled, result := PlayerDamageNative4E17B0(v, nil, nil, c.Raw, c.Type, r)
-	for _, off := range []uintptr{unsafe.Offsetof(u.Field1), unsafe.Offsetof(u.Field547), unsafe.Offsetof(u.Field546)} {
+	for _, off := range []uintptr{unsafe.Offsetof(u.DamageCarryBits), unsafe.Offsetof(u.LastHitKind), unsafe.Offsetof(u.LastHitCode)} {
 		copy(before[1][off:off+4], frames[1][off:off+4])
 	}
 	preserved := true
 	for i, frame := range frames {
 		preserved = preserved && bytes.Equal(before[i], frame)
 	}
-	match := handled && result && len(unsupported) == 0 && reflect.DeepEqual(forward, c.ExpectedDamage) && u.Field1 == c.ExpectedCarry && u.Field547 == 2 && u.Field546 == uint32(c.Type) && exclusions == 0 && directions == 0 && preserved
-	return map[string]any{"name": c.Name, "handled": handled, "result": result, "forward_bits32": forward, "carry_bits32": u.Field1, "unsupported": unsupported, "exclusions": exclusions, "directions": directions, "all_native_nonoutput_frames_preserved": preserved, "matches_original": match}
+	match := handled && result && len(unsupported) == 0 && reflect.DeepEqual(forward, c.ExpectedDamage) && u.DamageCarryBits == c.ExpectedCarry && u.LastHitKind == 2 && u.LastHitCode == uint32(c.Type) && exclusions == 0 && directions == 0 && preserved
+	return map[string]any{"name": c.Name, "handled": handled, "result": result, "forward_bits32": forward, "carry_bits32": u.DamageCarryBits, "unsupported": unsupported, "exclusions": exclusions, "directions": directions, "all_native_nonoutput_frames_preserved": preserved, "matches_original": match}
 }
 
 func testNPCNilSourceExplosionPrecisionOriginal(t *testing.T, partial bool) {

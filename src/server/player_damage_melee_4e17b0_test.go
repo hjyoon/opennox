@@ -42,8 +42,8 @@ func damageMeleeArmorFixture4E17B0(target *Object, armorValue, carry float32) *O
 		target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(armorValue)
 		target.UpdateDataPlayer().DamageCarryBits = math.Float32bits(carry)
 	} else {
-		target.UpdateDataMonster().Field518 = math.Float32bits(armorValue)
-		target.UpdateDataMonster().Field1 = math.Float32bits(carry)
+		target.UpdateDataMonster().ArmorAbsorptionBits = math.Float32bits(armorValue)
+		target.UpdateDataMonster().DamageCarryBits = math.Float32bits(carry)
 	}
 	itemCarry := damageArmorCarryFixture4E17B0(0.4)
 	armor := &Object{
@@ -71,7 +71,7 @@ func damageMeleeMarker4E17B0(target *Object) (uint32, uint32, float32) {
 		return ud.Field76, ud.Field75, math.Float32frombits(ud.DamageCarryBits)
 	}
 	ud := target.UpdateDataMonster()
-	return ud.Field547, ud.Field546, math.Float32frombits(ud.Field1)
+	return ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits)
 }
 
 func TestPlayerDamageMeleeNative4E17B0ArmoredMatrix(t *testing.T) {

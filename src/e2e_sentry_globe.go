@@ -164,7 +164,7 @@ func (f *e2eSentryFixture) prepare() {
 		f.carry, f.armor = ud.DamageCarryBits, ud.ArmorAbsorptionBits
 	} else {
 		ud := f.target.UpdateDataMonster()
-		f.carry, f.armor = ud.Field1, ud.Field518
+		f.carry, f.armor = ud.DamageCarryBits, ud.ArmorAbsorptionBits
 	}
 	f.globe = noxServer.NewObjectByTypeID("SentryGlobe")
 	if f.globe == nil || f.globe.UpdateData == nil {
@@ -248,7 +248,7 @@ func (f *e2eSentryFixture) renderedHit() bool {
 		marker, markerType, carry, armor = ud.Field76, ud.Field75, ud.DamageCarryBits, ud.ArmorAbsorptionBits
 	} else {
 		ud := f.target.UpdateDataMonster()
-		marker, markerType, carry, armor = ud.Field547, ud.Field546, ud.Field1, ud.Field518
+		marker, markerType, carry, armor = ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits, ud.ArmorAbsorptionBits
 	}
 	wantMarker, wantType := uint32(1), uint32(f.globe.TypeInd)
 	if f.owner == nil {

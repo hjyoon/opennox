@@ -42,7 +42,7 @@ func playerDamageNPCMonsterSelfStrikeTail4E17B0(
 	// uses half at 004E1EE8. Carry and armor wear reload the live update.
 	// Ghost DRAIN enters 004E1E83 raw, leaving carry/durability untouched.
 	if typ != object.DamageDrain {
-		carry := &target.UpdateDataMonster().Field1
+		carry := &target.UpdateDataMonster().DamageCarryBits
 		scaled := playerDamageFullArmorAmount4E17B0(armorValue, damage)
 		if typ == object.DamageCrush {
 			scaled = playerDamageCrushAmount4E17B0(armorValue, damage)

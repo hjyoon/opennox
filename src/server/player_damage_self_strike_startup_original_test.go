@@ -66,8 +66,8 @@ func TestPlayerDamageSelfStrikeStartupOriginal4E17B0(t *testing.T) {
 				carry, marker, kind = &ud.DamageCarryBits, &ud.Field76, &ud.Field75
 			} else {
 				ud := target.UpdateDataMonster()
-				ud.Field1, ud.Field518, ud.Field547, ud.Field546 = row[5], row[4], 99, 77
-				carry, marker, kind = &ud.Field1, &ud.Field547, &ud.Field546
+				ud.DamageCarryBits, ud.ArmorAbsorptionBits, ud.LastHitKind, ud.LastHitCode = row[5], row[4], 99, 77
+				carry, marker, kind = &ud.DamageCarryBits, &ud.LastHitKind, &ud.LastHitCode
 			}
 			if unsafe.Sizeof(uintptr(0)) > 4 && (uintptr(target.CObj()) <= math.MaxUint32 || uintptr(source.CObj()) <= math.MaxUint32) {
 				t.Fatal("expected native C-owned records above 4 GiB")

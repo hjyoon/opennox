@@ -41,7 +41,7 @@ func TestPlayerDamagePoisonNativeCallback4E17B0MonsterHP(t *testing.T) {
 			defer freeTarget()
 			update, freeUpdate := alloc.NewHigh(server.MonsterUpdateData{})
 			defer freeUpdate()
-			*update = server.MonsterUpdateData{Field1: math.Float32bits(0.25), Field518: math.Float32bits(0.5), Field547: 99, Field546: 91}
+			*update = server.MonsterUpdateData{DamageCarryBits: math.Float32bits(0.25), ArmorAbsorptionBits: math.Float32bits(0.5), LastHitKind: 99, LastHitCode: 91}
 			health, freeHealth := alloc.NewHigh(server.HealthData{})
 			defer freeHealth()
 			*health = server.HealthData{Cur: 20, Max: 20, Field2: 20}
@@ -63,14 +63,14 @@ func TestPlayerDamagePoisonNativeCallback4E17B0MonsterHP(t *testing.T) {
 				t.Fatal("registered NPC poison callback rejected damage")
 			}
 			if immune {
-				if health.Cur != 20 || update.Field547 != 0 || update.Field546 != 5 || target.DamageFrame != 77 || target.DamageOrigin != types.Ptf(31, 47) {
+				if health.Cur != 20 || update.LastHitKind != 0 || update.LastHitCode != 5 || target.DamageFrame != 77 || target.DamageOrigin != types.Ptf(31, 47) {
 					t.Fatal("immune poison tail changed")
 				}
-			} else if health.Cur != 19 || target.PendingSyncMask != math.MaxUint32 || update.Field547 != 2 || update.Field546 != 5 ||
+			} else if health.Cur != 19 || target.PendingSyncMask != math.MaxUint32 || update.LastHitKind != 2 || update.LastHitCode != 5 ||
 				target.DamageSource != nil || target.DamageType != 5 || target.DamageFrame != 1400 || target.DamageOrigin != (types.Pointf{}) || !update.StatusFlags.Has(object.MonStatusInjured) {
-				t.Fatalf("NPC poison HP=%d marker=%d/%d frame=%d", health.Cur, update.Field546, update.Field547, target.DamageFrame)
+				t.Fatalf("NPC poison HP=%d marker=%d/%d frame=%d", health.Cur, update.LastHitCode, update.LastHitKind, target.DamageFrame)
 			}
-			if update.Field1 != math.Float32bits(0.25) || update.Field518 != math.Float32bits(0.5) {
+			if update.DamageCarryBits != math.Float32bits(0.25) || update.ArmorAbsorptionBits != math.Float32bits(0.5) {
 				t.Fatal("poison changed NPC fractional carry/armor")
 			}
 			t.Logf("C dispatcher -> PlayerDamage -> DefaultDamage -> UnitSetHP: target=%p update=%p immune=%t HP=20->%d", target, update, immune, health.Cur)

@@ -164,7 +164,7 @@ func (f *e2eFireballUnitFixture) beginCast() {
 	if f.fromNPC {
 		f.carry = f.target.UpdateDataPlayer().DamageCarryBits
 	} else {
-		f.carry = f.target.UpdateDataMonster().Field1
+		f.carry = f.target.UpdateDataMonster().DamageCarryBits
 	}
 	// Explicit script aim is setup; the projectile/collision remains real.
 	f.caster.SetDir(server.DirFromVec(f.target.PosVec.Sub(f.caster.PosVec)))
@@ -213,7 +213,7 @@ func (f *e2eFireballUnitFixture) observeHit() {
 		marker, markerType, carry = ud.Field76, ud.Field75, ud.DamageCarryBits
 	} else {
 		ud := f.target.UpdateDataMonster()
-		marker, markerType, carry = ud.Field547, ud.Field546, ud.Field1
+		marker, markerType, carry = ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits
 		if !ud.StatusFlags.Has(object.MonStatusInjured) || !ud.StatusFlags.Has(object.MonStatusOnFire) {
 			e2eError(fmt.Errorf("Fireball NPC lacks the injured/on-fire flags"))
 			return

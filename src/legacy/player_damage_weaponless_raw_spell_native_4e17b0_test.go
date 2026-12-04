@@ -63,7 +63,7 @@ func TestPlayerDamageWeaponlessRawSpellNativeCallback4E17B0Pairs(t *testing.T) {
 							}
 						} else {
 							ud := target.UpdateDataMonster()
-							if ud.Field547 != 2 || ud.Field546 != uint32(typ) {
+							if ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) {
 								t.Fatal("monster/NPC raw marker missing")
 							}
 						}

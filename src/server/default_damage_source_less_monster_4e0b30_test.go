@@ -38,8 +38,8 @@ func TestSourceLessMonsterDefaultMatchesGAMEEXE4E0B30(t *testing.T) {
 			v := damageMeleeUnitFixture4E17B0(t, false)
 			v.ObjSubClass = row.Subclass
 			ud := v.UpdateDataMonster()
-			ud.Field547, ud.Field546 = 99, 77
-			ud.Field523_2, ud.Field523_3 = 0x11, 0xab
+			ud.LastHitKind, ud.LastHitCode = 99, 77
+			ud.ElectricHitTicks, ud.Field523_3 = 0x11, 0xab
 			mod := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 			init := &ModifierInitData{}
 			init.Modifiers[2] = mod
@@ -56,8 +56,8 @@ func TestSourceLessMonsterDefaultMatchesGAMEEXE4E0B30(t *testing.T) {
 				got = append(got, uint32(d))
 			}
 			result := DefaultDamageWorld4E0B30(v, nil, nil, 9, row.Type, r)
-			if result != (row.Return != 0) || fmt.Sprint(got) != fmt.Sprint(row.Forward) || ud.Field547 != row.Marker || ud.Field546 != row.Kind || ud.StatusFlags != row.Status || len(row.Electric) != 2 || ud.Field523_2 != row.Electric[0] || ud.Field523_3 != row.Electric[1] {
-				t.Fatalf("ordinary monster result=%t HP-boundary=%v/%v marker=%d/%d status=%x/%x", result, got, row.Forward, ud.Field547, ud.Field546, ud.StatusFlags, row.Status)
+			if result != (row.Return != 0) || fmt.Sprint(got) != fmt.Sprint(row.Forward) || ud.LastHitKind != row.Marker || ud.LastHitCode != row.Kind || ud.StatusFlags != row.Status || len(row.Electric) != 2 || ud.ElectricHitTicks != row.Electric[0] || ud.Field523_3 != row.Electric[1] {
+				t.Fatalf("ordinary monster result=%t HP-boundary=%v/%v marker=%d/%d status=%x/%x", result, got, row.Forward, ud.LastHitKind, ud.LastHitCode, ud.StatusFlags, row.Status)
 			}
 		})
 	}

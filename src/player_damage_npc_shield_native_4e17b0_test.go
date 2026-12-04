@@ -148,8 +148,8 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 					target.ObjClass, target.ObjSubClass = object.ClassMonster, 0x11012
 					target.UpdateData, target.HealthData = unsafe.Pointer(ud), npcHP
 					source.ObjClass, source.UpdateData, playerUD.Player = object.ClassPlayer, unsafe.Pointer(playerUD), player
-					*ud = server.MonsterUpdateData{ArmorEquipFlags: armor, AIStackInd: 1, Field547: 99, Field546: 77,
-						Field1: math.Float32bits(0.25), DetailedPathCount: 19, DetailedPathIndex: 20, WaypointCount: 21, WaypointIndex: 22,
+					*ud = server.MonsterUpdateData{ArmorEquipFlags: armor, AIStackInd: 1, LastHitKind: 99, LastHitCode: 77,
+						DamageCarryBits: math.Float32bits(0.25), DetailedPathCount: 19, DetailedPathIndex: 20, WaypointCount: 21, WaypointIndex: 22,
 						Field120_1: 23, Field120_2: 24, Field120_3: 25, MoveProgressFrame: 26, Field137: 27}
 					ud.AIStack[0].Action, ud.AIStack[1].Action = uint32(ai.ACTION_GUARD), uint32(ai.ACTION_BLOCK_ATTACK)
 					shield.ObjClass, shield.ObjSubClass, shield.ObjFlags = object.ClassArmor, 2, object.FlagEquipped
@@ -176,12 +176,12 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 							return
 						}
 						blockAudio++
-						if ud.Field547 != 1 || ud.Field546 != uint32(missile.TypeInd) || target.HealthData.Cur != 60 || ud.AIStackInd != 1 {
+						if ud.LastHitKind != 1 || ud.LastHitCode != uint32(missile.TypeInd) || target.HealthData.Cur != 60 || ud.AIStackInd != 1 {
 							t.Fatal("production block audio occurred before attribution or after wear/pop")
 						}
 					})
 					before := *ud
-					before.Field547, before.Field546 = 1, uint32(missile.TypeInd)
+					before.LastHitKind, before.LastHitCode = 1, uint32(missile.TypeInd)
 					// This is the same registered PlayerDamage call used by the
 					// game, including real C HP/dequip boundaries. First wear is
 					// nonlethal; the second hit destroys and unlinks the shield.
@@ -216,7 +216,7 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 						if shieldHP.Cur != 0 || !shield.Flags().Has(object.FlagDead|object.FlagDestroyed) || shield.Flags().Has(object.FlagEquipped) || shield.InvHolder != nil || target.InvFirstItem != decoy || decoy.InvNextItem != later || later.InvPrevItem != decoy || s.Objs.DeletedList != shield || shield.DeletedAt != 1400 {
 							t.Fatal("lethal production shield wear did not dequip/unlink/queue deletion")
 						}
-						if ud.AIStackInd != 0 || ud.AIStack[0].Type() != ai.ACTION_GUARD || !s.AI.StackChanged || ud.Field1 != math.Float32bits(0.25) || ud.DetailedPathCount != 0 || ud.DetailedPathIndex != 0 || ud.WaypointCount != 0 || ud.WaypointIndex != 0 || ud.Field120_1 != 0 || ud.Field120_2 != 0 || ud.Field120_3 != 0 || ud.MoveProgressFrame != 1400 || ud.Field137 != 1400 {
+						if ud.AIStackInd != 0 || ud.AIStack[0].Type() != ai.ACTION_GUARD || !s.AI.StackChanged || ud.DamageCarryBits != math.Float32bits(0.25) || ud.DetailedPathCount != 0 || ud.DetailedPathIndex != 0 || ud.WaypointCount != 0 || ud.WaypointIndex != 0 || ud.Field120_1 != 0 || ud.Field120_2 != 0 || ud.Field120_3 != 0 || ud.MoveProgressFrame != 1400 || ud.Field137 != 1400 {
 							t.Fatal("actual destroyed-shield AI pop did not reset the native stack")
 						}
 					}

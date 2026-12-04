@@ -32,10 +32,10 @@ func damageGreatSwordFixture4E17B0(t *testing.T, player, splash bool) (
 	} else {
 		ud := target.UpdateDataMonster()
 		ud.WeaponEquipFlags, ud.AIStack[0].Action = 0x400, uint32(ai.ACTION_GUARD)
-		ud.Field547, ud.Field546, ud.Field1 = 88, 77, math.Float32bits(0.4)
+		ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits = 88, 77, math.Float32bits(0.4)
 		cached = playerDamageGreatSwordContext4E17B0{
 			weaponFlags: ud.WeaponEquipFlags, armorFlags: ud.ArmorEquipFlags,
-			marker: &ud.Field547, markerType: &ud.Field546,
+			marker: &ud.LastHitKind, markerType: &ud.LastHitCode,
 		}
 	}
 	events = new([]string)

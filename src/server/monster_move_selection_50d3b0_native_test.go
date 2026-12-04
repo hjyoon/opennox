@@ -22,7 +22,7 @@ func monsterMoveSelectionFixture50D3B0(t *testing.T) (*Object, *MonsterUpdateDat
 	*unit = Object{ObjClass: object.ClassMonster, SpeedCur: 2, Direction1: 37, Direction2: 91, ForceVec: types.Ptf(7, -9)}
 	update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 	t.Cleanup(freeUpdate)
-	*update = MonsterUpdateData{CurrentPolygonID: 0x12345678, Field1: 0x89abcdef, DetailedPathFrame: 333, DetailedPathStatus: 444, MoveAttemptFrame: 555, StatusFlags: object.MonStatusFrustrated}
+	*update = MonsterUpdateData{CurrentPolygonID: 0x12345678, DamageCarryBits: 0x89abcdef, DetailedPathFrame: 333, DetailedPathStatus: 444, MoveAttemptFrame: 555, StatusFlags: object.MonStatusFrustrated}
 	unit.UpdateData = unsafe.Pointer(update)
 	for _, p := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(update)} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(p) <= math.MaxUint32 {

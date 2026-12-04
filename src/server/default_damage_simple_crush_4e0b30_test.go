@@ -34,7 +34,7 @@ func TestDefaultDamageWorld4E0B30SimpleCrushMatrix(t *testing.T) {
 						if target.UpdateDataPlayer().State != PlayerStateRecoil {
 							t.Fatal("Fist must retain the player hurt-animation tail")
 						}
-					} else if ud := target.UpdateDataMonster(); ud.Field547 != 1 || ud.Field546 != uint32(fist.TypeInd) || !ud.StatusFlags.Has(object.MonStatusInjured) {
+					} else if ud := target.UpdateDataMonster(); ud.LastHitKind != 1 || ud.LastHitCode != uint32(fist.TypeInd) || !ud.StatusFlags.Has(object.MonStatusInjured) {
 						t.Fatal("Fist must retain the monster hurt/weapon attribution")
 					}
 				})

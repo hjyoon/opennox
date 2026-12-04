@@ -23,8 +23,8 @@ func TestPlayerDamageNPCCasterImpact4E17B0CachedLiveAndQuest(t *testing.T) {
 						v, a, w := defaultDamageCasterImpactFixture4E0B30(t, owner, "NPC")
 						armor := worldFlameArmorFixture4E17B0(t, v)
 						cached, live := v.UpdateDataMonster(), v.UpdateDataMonster()
-						cached.Field518, cached.Field1 = math.Float32bits(0.25), math.Float32bits(0.125)
-						cached.Field547, cached.Field546 = 99, 77
+						cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.125)
+						cached.LastHitKind, cached.LastHitCode = 99, 77
 						pos := w.PrevPos
 						quest := !entering
 						var events []string
@@ -32,7 +32,7 @@ func TestPlayerDamageNPCCasterImpact4E17B0CachedLiveAndQuest(t *testing.T) {
 						damageMeleeArmorRuntime4E17B0(&r, armor, 0.875)
 						r.Frame = func() uint32 { t.Fatal("early frame query"); return 0 }
 						r.BlockSourceExcluded = func(attack *Object) bool {
-							if attack != w || cached.Field547 != 0 || cached.Field546 != 77 {
+							if attack != w || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 								t.Fatal("cached marker before exclusion")
 							}
 							events = append(events, "exclude")
@@ -40,10 +40,10 @@ func TestPlayerDamageNPCCasterImpact4E17B0CachedLiveAndQuest(t *testing.T) {
 								var free func()
 								live, free = alloc.NewHigh(MonsterUpdateData{})
 								t.Cleanup(free)
-								*live = MonsterUpdateData{Field547: 55, Field546: 66}
+								*live = MonsterUpdateData{LastHitKind: 55, LastHitCode: 66}
 								v.UpdateData = unsafe.Pointer(live)
 							}
-							live.Field518, live.Field1 = math.Float32bits(0.875), math.Float32bits(0.5)
+							live.ArmorAbsorptionBits, live.DamageCarryBits = math.Float32bits(0.875), math.Float32bits(0.5)
 							w.TypeInd, w.PrevPos = 432, types.Ptf(-100, 99)
 							return excluded
 						}
@@ -52,14 +52,14 @@ func TestPlayerDamageNPCCasterImpact4E17B0CachedLiveAndQuest(t *testing.T) {
 							if a != w {
 								marker, kind = 1, 432
 							}
-							if excluded || target != v || p != pos || cached.Field547 != marker || cached.Field546 != kind {
+							if excluded || target != v || p != pos || cached.LastHitKind != marker || cached.LastHitCode != kind {
 								t.Fatal("snapshot position/live type after exclusion")
 							}
 							events = append(events, "facing")
 							return false
 						}
 						r.ItemArmorValue = func(item *Object) float32 {
-							if item != armor || live.Field1 != math.Float32bits(0.25) {
+							if item != armor || live.DamageCarryBits != math.Float32bits(0.25) {
 								t.Fatal("live carry precedes real armor lookup")
 							}
 							events = append(events, "lookup")
@@ -70,17 +70,17 @@ func TestPlayerDamageNPCCasterImpact4E17B0CachedLiveAndQuest(t *testing.T) {
 							if a != w {
 								marker = 1
 							}
-							if item != armor || source != a || weapon != w || amount != 1 || typ != object.DamageImpact || cached.Field547 != marker {
+							if item != armor || source != a || weapon != w || amount != 1 || typ != object.DamageImpact || cached.LastHitKind != marker {
 								t.Fatal("cached absorption/live armor denominator before Quest")
 							}
 							events = append(events, "wear")
 							item.HealthData.Cur -= uint16(amount)
-							cached.Field547 = 0 // An actual armor callback may clear attribution.
+							cached.LastHitKind = 0 // An actual armor callback may clear attribution.
 							quest = entering
 							return true
 						}
 						r.GodMode = func() bool {
-							if cached.Field547 != 2 || cached.Field546 != 11 || armor.HealthData.Cur != 49 {
+							if cached.LastHitKind != 2 || cached.LastHitCode != 11 || armor.HealthData.Cur != 49 {
 								t.Fatal("wear and cached fallback precede God")
 							}
 							events = append(events, "god")
@@ -111,8 +111,8 @@ func TestPlayerDamageNPCCasterImpact4E17B0CachedLiveAndQuest(t *testing.T) {
 							want = append(want, "scale")
 						}
 						want = append(want, "default")
-						if !slices.Equal(events, want) || v.HealthData.Cur != 20 || live.Field1 != math.Float32bits(0.25) ||
-							(replace && (cached.Field1 != math.Float32bits(0.125) || live.Field547 != 55 || live.Field546 != 66)) {
+						if !slices.Equal(events, want) || v.HealthData.Cur != 20 || live.DamageCarryBits != math.Float32bits(0.25) ||
+							(replace && (cached.DamageCarryBits != math.Float32bits(0.125) || live.LastHitKind != 55 || live.LastHitCode != 66)) {
 							t.Fatalf("cached/live events=%v want=%v", events, want)
 						}
 					})
@@ -133,7 +133,7 @@ func TestPlayerDamageNPCCasterImpact4E17B0LiveDefense(t *testing.T) {
 					v, a, w := defaultDamageCasterImpactFixture4E0B30(t, "player-owned-NPC", "NPC")
 					w.ObjSubClass = 0 // A mutated missile has an independently selected subclass.
 					cached := v.UpdateDataMonster()
-					cached.Field547, cached.Field546, cached.Field1 = 99, 77, 0
+					cached.LastHitKind, cached.LastHitCode, cached.DamageCarryBits = 99, 77, 0
 					mask, sound := uint32(2), 878
 					switch equipment {
 					case "shield":
@@ -153,13 +153,13 @@ func TestPlayerDamageNPCCasterImpact4E17B0LiveDefense(t *testing.T) {
 					v.InvFirstItem = old
 					live, free := alloc.NewHigh(MonsterUpdateData{})
 					t.Cleanup(free)
-					*live = MonsterUpdateData{Field547: 55, Field546: 66, Field1: math.Float32bits(0.5)}
+					*live = MonsterUpdateData{LastHitKind: 55, LastHitCode: 66, DamageCarryBits: math.Float32bits(0.5)}
 					initialMissile := mutation == "exclude-missile" || mutation == "reflect-removes" || mutation == "reflect-sub2"
 					blocked := equipment != "staff" || !initialMissile
 					var events []string
 					r := damageMeleeRuntimeFixture4E17B0(t)
 					r.BlockSourceExcluded = func(attack *Object) bool {
-						if attack != w || cached.Field547 != 0 {
+						if attack != w || cached.LastHitKind != 0 {
 							t.Fatal("defense entry marker/identity")
 						}
 						events = append(events, "exclude")
@@ -169,14 +169,14 @@ func TestPlayerDamageNPCCasterImpact4E17B0LiveDefense(t *testing.T) {
 						return false
 					}
 					r.BlockDirection = func(target *Object, p types.Pointf) bool {
-						if target != v || p != w.PrevPos || cached.Field547 != 1 || cached.Field546 != uint32(w.TypeInd) {
+						if target != v || p != w.PrevPos || cached.LastHitKind != 1 || cached.LastHitCode != uint32(w.TypeInd) {
 							t.Fatal("defense distinct type/facing")
 						}
 						events = append(events, "front")
 						return true
 					}
 					r.Audio = func(id int, target *Object) {
-						if !blocked || id != sound || target != v || cached.Field547 != 1 {
+						if !blocked || id != sound || target != v || cached.LastHitKind != 1 {
 							t.Fatal("defense audio")
 						}
 						events = append(events, "audio")
@@ -225,7 +225,7 @@ func TestPlayerDamageNPCCasterImpact4E17B0LiveDefense(t *testing.T) {
 					r.CanDamageBlockItem, r.Melee.CanDamageBlockWeapon = admit, admit
 					wear := func(selected, target, source, attack *Object, amount float32, typ object.DamageType) bool {
 						if selected != item || target != v || source != a || attack != w || amount != float32(float64(raw)*0.375) || typ != object.DamageImpact ||
-							cached.Field547 != 1 || cached.Field1 != 0 || live.Field547 != 55 || live.Field1 != math.Float32bits(0.5) {
+							cached.LastHitKind != 1 || cached.DamageCarryBits != 0 || live.LastHitKind != 55 || live.DamageCarryBits != math.Float32bits(0.5) {
 							t.Fatal("live durability/signed amount/cached attribution")
 						}
 						events = append(events, "wear")
@@ -337,7 +337,7 @@ func TestPlayerDamageNPCCasterImpact4E17B0EarlyAndNilCarry(t *testing.T) {
 		t.Run(gate, func(t *testing.T) {
 			v, a, w := defaultDamageCasterImpactFixture4E0B30(t, "player-self", "NPC")
 			cached := v.UpdateDataMonster()
-			cached.Field547, cached.Field546, cached.Field1 = 99, 77, math.Float32bits(0.125)
+			cached.LastHitKind, cached.LastHitCode, cached.DamageCarryBits = 99, 77, math.Float32bits(0.125)
 			var events []string
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			r.Frame = func() uint32 {
@@ -398,8 +398,8 @@ func TestPlayerDamageNPCCasterImpact4E17B0EarlyAndNilCarry(t *testing.T) {
 				want, marker = []string{"coop", "exclude", "facing"}, 0
 			}
 			if (fault != nil) != (gate == "entry-nil" || gate == "live-nil") || !slices.Equal(events, want) ||
-				cached.Field547 != marker || cached.Field546 != 77 || cached.Field1 != math.Float32bits(0.125) || v.HealthData.Cur != 20 {
-				t.Fatalf("early fault=%v events=%v want=%v marker=%d", fault, events, want, cached.Field547)
+				cached.LastHitKind != marker || cached.LastHitCode != 77 || cached.DamageCarryBits != math.Float32bits(0.125) || v.HealthData.Cur != 20 {
+				t.Fatalf("early fault=%v events=%v want=%v marker=%d", fault, events, want, cached.LastHitKind)
 			}
 		})
 	}

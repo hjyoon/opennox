@@ -24,7 +24,7 @@ func TestPlayerDamageNPCEnvironmentNativeCallback(t *testing.T) {
 					target.ObjSubClass |= 0x400
 				}
 				ud := target.UpdateDataMonster()
-				ud.Field1, ud.Field518 = math.Float32bits(.25), math.Float32bits(.5)
+				ud.DamageCarryBits, ud.ArmorAbsorptionBits = math.Float32bits(.25), math.Float32bits(.5)
 				typ := object.DamageImpale
 				var source, weapon *server.Object
 				want := []uint16{196, 191, 187}
@@ -47,10 +47,10 @@ func TestPlayerDamageNPCEnvironmentNativeCallback(t *testing.T) {
 					if hit == 1 || hazard == "lava" {
 						wantCarry = .25
 					}
-					if !objectDamageDispatchCallNative(target, source, weapon, 9, typ) || target.HealthData.Cur != wantHP || ud.Field1 != math.Float32bits(wantCarry) {
-						t.Fatalf("C NPC environment hit=%d HP=%d/%d carry=%x/%x", hit, target.HealthData.Cur, wantHP, ud.Field1, math.Float32bits(wantCarry))
+					if !objectDamageDispatchCallNative(target, source, weapon, 9, typ) || target.HealthData.Cur != wantHP || ud.DamageCarryBits != math.Float32bits(wantCarry) {
+						t.Fatalf("C NPC environment hit=%d HP=%d/%d carry=%x/%x", hit, target.HealthData.Cur, wantHP, ud.DamageCarryBits, math.Float32bits(wantCarry))
 					}
-					if !(hazard == "lava" && immune) && (target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 || ud.Field547 != 2 || ud.Field546 != uint32(typ)) {
+					if !(hazard == "lava" && immune) && (target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ)) {
 						t.Fatal("NPC environment attribution")
 					}
 					if hazard == "lava" && ud.StatusFlags&object.MonStatusOnFire == 0 {

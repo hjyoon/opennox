@@ -25,7 +25,7 @@ func TestPlayerDamageArmedExplosion4E17B0RepeatedHP(t *testing.T) {
 					if toPlayer {
 						v.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(.5)
 					} else {
-						v.UpdateDataMonster().Field518 = math.Float32bits(.5)
+						v.UpdateDataMonster().ArmorAbsorptionBits = math.Float32bits(.5)
 					}
 					r := damageMeleeRuntimeFixture4E17B0(t)
 					world := damageMeleeWorldRuntime4E0B30(t)

@@ -82,7 +82,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 		}
 		previousHP, enemyHP = target.HealthData.Cur, enemy.HealthData.Cur
 		lastDamageFrame, enemyIncoming, start = target.DamageFrame, enemy.DamageFrame, noxServer.Frame()
-		e2eLog.Printf("NPC INCOMING PREPARED: kind=%s NPC=%p enemy=%p owner=%p type=%d pos=%v/%v/%v armor=%g", kind, target, enemy, host, wantType, enemy.PosVec, target.PosVec, host.PosVec, math.Float32frombits(target.UpdateDataMonster().Field518))
+		e2eLog.Printf("NPC INCOMING PREPARED: kind=%s NPC=%p enemy=%p owner=%p type=%d pos=%v/%v/%v armor=%g", kind, target, enemy, host, wantType, enemy.PosVec, target.PosVec, host.PosVec, math.Float32frombits(target.UpdateDataMonster().ArmorAbsorptionBits))
 	})
 	sc.addWhen(1, name+" three natural enemy hits on NPC", 1200, func() bool {
 		idleInput.observe(noxServer.Frame(), noxClient.Inp.GetMousePos(), e2eQueueInput)
@@ -100,7 +100,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 				return true
 			}
 			hits++
-			e2eLog.Printf("NPC INCOMING HIT: kind=%s hit=%d frame=%d NPC-HP=%d->%d type=%d marker=%d/%d source=%p", kind, hits, target.DamageFrame, previousHP, hp, target.DamageType, target.UpdateDataMonster().Field547, target.UpdateDataMonster().Field546, target.DamageSource)
+			e2eLog.Printf("NPC INCOMING HIT: kind=%s hit=%d frame=%d NPC-HP=%d->%d type=%d marker=%d/%d source=%p", kind, hits, target.DamageFrame, previousHP, hp, target.DamageType, target.UpdateDataMonster().LastHitKind, target.UpdateDataMonster().LastHitCode, target.DamageSource)
 		}
 		previousHP, lastDamageFrame = hp, target.DamageFrame
 		if noxServer.Frame()-lastLog >= 30 {

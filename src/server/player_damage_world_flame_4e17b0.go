@@ -77,7 +77,7 @@ func playerDamageWorldFlame4E17B0(
 		ud := target.UpdateDataMonster()
 		cached = playerDamageGreatSwordContext4E17B0{
 			weaponFlags: ud.WeaponEquipFlags, armorFlags: ud.ArmorEquipFlags,
-			marker: &ud.Field547, markerType: &ud.Field546,
+			marker: &ud.LastHitKind, markerType: &ud.LastHitCode,
 		}
 	}
 	*cached.marker = 0

@@ -25,20 +25,20 @@ func npcHarpoonFixture4E17B0(t *testing.T) (*Object, *Object, *Object, PlayerDam
 func TestPlayerDamageNPCHarpoon4E17B0FractionalCarry(t *testing.T) {
 	target, source, bolt, r := npcHarpoonFixture4E17B0(t)
 	ud := target.UpdateDataMonster()
-	ud.Field518, ud.Field547, ud.Field546 = math.Float32bits(0.25), 99, 77
+	ud.ArmorAbsorptionBits, ud.LastHitKind, ud.LastHitCode = math.Float32bits(0.25), 99, 77
 	beforeSource, beforeUD, beforeBolt := *source, *source.UpdateDataPlayer(), *bolt
 	wantHP := uint16(200)
 	for i := 0; i < 3; i++ {
-		original := npcMissileCarryOriginal4E17B0(t, math.Float32frombits(ud.Field1))
+		original := npcMissileCarryOriginal4E17B0(t, math.Float32frombits(ud.DamageCarryBits))
 		wantHP -= uint16(original.Damage)
 		if h, result := PlayerDamageNative4E17B0(target, source, bolt, 3, object.DamageImpact, r); !h || !result {
 			t.Fatalf("harpoon %d handled/result=%t/%t", i, h, result)
 		}
-		if target.HealthData.Cur != wantHP || ud.Field1 != original.Carry ||
-			ud.Field547 != 1 || ud.Field546 != uint32(bolt.TypeInd) || target.DamageSource != bolt ||
+		if target.HealthData.Cur != wantHP || ud.DamageCarryBits != original.Carry ||
+			ud.LastHitKind != 1 || ud.LastHitCode != uint32(bolt.TypeInd) || target.DamageSource != bolt ||
 			target.DamageOrigin != bolt.PrevPos || target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1400 {
 			t.Fatalf("hit=%d HP=%d carry=%g marker=%d/%d attribution=%p/%d", i,
-				target.HealthData.Cur, math.Float32frombits(ud.Field1), ud.Field547, ud.Field546, target.DamageSource, target.DamageType)
+				target.HealthData.Cur, math.Float32frombits(ud.DamageCarryBits), ud.LastHitKind, ud.LastHitCode, target.DamageSource, target.DamageType)
 		}
 	}
 	if *source != beforeSource || *source.UpdateDataPlayer() != beforeUD || *bolt != beforeBolt {
@@ -71,7 +71,7 @@ func TestPlayerDamageNPCHarpoon4E17B0ArmorQuestShield(t *testing.T) {
 	r.DamageArmor = func(item, attacker, weapon *Object, damage int32, typ object.DamageType) bool {
 		ud := target.UpdateDataMonster()
 		if item != armor || attacker != source || weapon != bolt || damage != 40 || typ != object.DamageImpact ||
-			ud.Field547 != 1 || ud.Field546 != uint32(bolt.TypeInd) {
+			ud.LastHitKind != 1 || ud.LastHitCode != uint32(bolt.TypeInd) {
 			t.Fatal("harpoon armor identity, absorption or marker")
 		}
 		events = append(events, "armor")
@@ -185,7 +185,7 @@ func TestPlayerDamageNPCHarpoon4E17B0ShieldFrontRear(t *testing.T) {
 			}
 			var events []string
 			r.Audio = func(sound int, v *Object) {
-				if sound != 878 || v != target || ud.Field547 != 1 || ud.Field546 != uint32(bolt.TypeInd) {
+				if sound != 878 || v != target || ud.LastHitKind != 1 || ud.LastHitCode != uint32(bolt.TypeInd) {
 					t.Fatal("shield marker/audio")
 				}
 				events = append(events, "audio")
@@ -239,7 +239,7 @@ func TestPlayerDamageNPCHarpoon4E17B0SignedAndMissingService(t *testing.T) {
 	for _, raw := range []int32{0, -4, 1} {
 		t.Run(fmt.Sprint(raw), func(t *testing.T) {
 			target, source, bolt, r := npcHarpoonFixture4E17B0(t)
-			target.UpdateDataMonster().Field518 = math.Float32bits(1)
+			target.UpdateDataMonster().ArmorAbsorptionBits = math.Float32bits(1)
 			var amount int32
 			r.DefaultDamage = func(v, a, w *Object, d int32, typ object.DamageType) bool {
 				if v != target || a != source || w != bolt || typ != object.DamageImpact {
@@ -321,7 +321,7 @@ func TestPlayerDamageNPCHarpoon4E17B0AdjacentShapes(t *testing.T) {
 					target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1400 || godQueries != 1 {
 					t.Fatalf("caster IMPACT handled/result=%t/%t reason=%q HP=%d God queries=%d", h, result, why, target.HealthData.Cur, godQueries)
 				}
-				before.Field547, before.Field546 = 2, uint32(object.DamageImpact)
+				before.LastHitKind, before.LastHitCode = 2, uint32(object.DamageImpact)
 				before.StatusFlags |= object.MonStatusInjured
 				if *target.UpdateDataMonster() != before || *source != beforeSource || *source.UpdateDataPlayer() != beforePlayer {
 					t.Fatal("caster IMPACT changed unrelated NPC/player state")

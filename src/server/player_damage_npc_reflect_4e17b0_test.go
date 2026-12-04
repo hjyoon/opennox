@@ -24,7 +24,7 @@ func TestPlayerDamageNative4E17B0NPCReflectElectricFacing(t *testing.T) {
 							weapon = source
 						}
 						ud := target.UpdateDataMonster()
-						ud.Field1 = math.Float32bits(0.25)
+						ud.DamageCarryBits = math.Float32bits(0.25)
 						before := *ud
 						var events []string
 						r := PlayerDamageRuntime4E17B0{
@@ -36,7 +36,7 @@ func TestPlayerDamageNative4E17B0NPCReflectElectricFacing(t *testing.T) {
 								return front
 							},
 							Audio: func(id int, got *Object) {
-								if id != 122 || got != target || ud.Field547 != 0 || ud.Field546 != 77 || ud.Field1 != before.Field1 {
+								if id != 122 || got != target || ud.LastHitKind != 0 || ud.LastHitCode != 77 || ud.DamageCarryBits != before.DamageCarryBits {
 									t.Fatal("NPC Reflect audio/marker/carry order")
 								}
 								events = append(events, "audio")
@@ -49,7 +49,7 @@ func TestPlayerDamageNative4E17B0NPCReflectElectricFacing(t *testing.T) {
 								return 1
 							},
 							DefaultDamage: func(got, attacker, originalWeapon *Object, damage int32, gotType object.DamageType) bool {
-								if got != target || attacker != source || originalWeapon != weapon || damage != 8 || gotType != typ || ud.Field547 != 2 || ud.Field546 != uint32(typ) {
+								if got != target || attacker != source || originalWeapon != weapon || damage != 8 || gotType != typ || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) {
 									t.Fatal("rear/type-9 hit lost the electric default arguments or attribution")
 								}
 								events = append(events, "default")
@@ -70,7 +70,7 @@ func TestPlayerDamageNative4E17B0NPCReflectElectricFacing(t *testing.T) {
 						}
 						if reflected {
 							want = []string{"direction", "audio"}
-							before.Field547 = 0
+							before.LastHitKind = 0
 							if *ud != before {
 								t.Fatal("reflection changed NPC state outside the original hit-marker DWORD")
 							}
@@ -96,7 +96,7 @@ func npcReflectRuntime4E17B0(t *testing.T, target, attack *Object, events *[]str
 			return true
 		},
 		ProjectileReflect: func(got, reflector *Object) {
-			if got != attack || reflector != target || target.UpdateDataMonster().Field547 != 0 {
+			if got != attack || reflector != target || target.UpdateDataMonster().LastHitKind != 0 {
 				t.Fatal("NPC projectile reflection identity/prefix")
 			}
 			*events = append(*events, "reflect")
@@ -170,7 +170,7 @@ func TestPlayerDamageNative4E17B0NPCReflectMissileAndZapRay(t *testing.T) {
 							want = append(want, "point")
 						}
 						want = append(want, "audio")
-						before.Field547 = 0
+						before.LastHitKind = 0
 						if !slices.Equal(events, want) || *target.UpdateDataMonster() != before || target.HealthData.Cur != 60 {
 							t.Fatalf("NPC reflection events=%v want=%v HP=%d", events, want, target.HealthData.Cur)
 						}

@@ -242,7 +242,7 @@ func (f *e2eMagicMissileUnitFixture) readArmorCarry() (float32, float32) {
 		return math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 	}
 	ud := f.target.UpdateDataMonster()
-	return math.Float32frombits(ud.Field518), math.Float32frombits(ud.Field1)
+	return math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 }
 
 func (f *e2eMagicMissileUnitFixture) observeProjectiles() {
@@ -297,7 +297,7 @@ func (f *e2eMagicMissileUnitFixture) observeDetonation(missile *server.Object, k
 		marker, markerType = ud.Field76, ud.Field75
 	} else {
 		ud := f.target.UpdateDataMonster()
-		marker, markerType = ud.Field547, ud.Field546
+		marker, markerType = ud.LastHitKind, ud.LastHitCode
 		if !ud.StatusFlags.Has(object.MonStatusInjured) || !ud.StatusFlags.Has(object.MonStatusOnFire) {
 			e2eError(fmt.Errorf("Magic Missile NPC lacks injured/on-fire status"))
 			return

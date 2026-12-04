@@ -61,8 +61,8 @@ func damageExplosionCachedLiveOrder4E17B0(t *testing.T, toPlayer bool) {
 		replace = func() { target.UpdateData = unsafe.Pointer(live) }
 	} else {
 		old := target.UpdateDataMonster()
-		live := &MonsterUpdateData{Field518: math.Float32bits(0.25), Field1: math.Float32bits(0.25)}
-		cachedMarker, cachedType, oldCarry, liveCarry = &old.Field547, &old.Field546, &old.Field1, &live.Field1
+		live := &MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.25)}
+		cachedMarker, cachedType, oldCarry, liveCarry = &old.LastHitKind, &old.LastHitCode, &old.DamageCarryBits, &live.DamageCarryBits
 		replace = func() { target.UpdateData = unsafe.Pointer(live) }
 	}
 	*cachedMarker, *cachedType = 99, 77
@@ -194,7 +194,7 @@ func damageExplosionAdmission4E17B0(t *testing.T, toPlayer bool) {
 			if toPlayer {
 				target.UpdateDataPlayer().Field76, target.UpdateDataPlayer().Field75 = 99, 77
 			} else {
-				target.UpdateDataMonster().Field547, target.UpdateDataMonster().Field546 = 99, 77
+				target.UpdateDataMonster().LastHitKind, target.UpdateDataMonster().LastHitCode = 99, 77
 			}
 			r := damageFlameRuntime4E17B0(t, 0)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)

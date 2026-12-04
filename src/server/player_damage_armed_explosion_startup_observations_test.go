@@ -100,7 +100,7 @@ func TestPlayerDamageArmedExplosionShieldStartupOriginal4E17B0(t *testing.T) {
 			} else {
 				u := v.UpdateDataMonster()
 				u.ArmorEquipFlags, u.AIStack[0].Action = 0x1000000, uint32(ai.ACTION_BLOCK_ATTACK)
-				u.Field518, u.Field1 = math.Float32bits(.5), math.Float32bits(.25)
+				u.ArmorAbsorptionBits, u.DamageCarryBits = math.Float32bits(.5), math.Float32bits(.25)
 			}
 			if !playerDamageArmedExplosionShape4E17B0(a, w, object.DamageExplosion) {
 				t.Fatal("fixture did not select armed EXPLOSION")

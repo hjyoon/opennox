@@ -30,7 +30,7 @@ func TestPlayerDamageWorldExplosionNPCNativeCallback4E17B0(t *testing.T) {
 					t.Fatal("NPC barrel source lost native width or gained AI data")
 				}
 				ud := target.UpdateDataMonster()
-				ud.Field1, ud.Field518 = math.Float32bits(.25), math.Float32bits(.5)
+				ud.DamageCarryBits, ud.ArmorAbsorptionBits = math.Float32bits(.25), math.Float32bits(.5)
 				want := []uint16{196, 191, 187}
 				if immune {
 					want = []uint16{198, 196, 194}
@@ -41,8 +41,8 @@ func TestPlayerDamageWorldExplosionNPCNativeCallback4E17B0(t *testing.T) {
 						wantCarry = .25
 					}
 					if !objectDamageDispatchCallNative(target, source, nil, 9, object.DamageExplosion) || target.HealthData.Cur != wantHP || target.PendingSyncMask != math.MaxUint32 ||
-						target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 || ud.Field547 != 2 || ud.Field546 != 7 || ud.Field1 != math.Float32bits(wantCarry) {
-						t.Fatalf("C->PlayerDamage NPC barrel hit=%d HP=%d/%d marker=%d/%d carry=%x/%x source=%p/%p", hit, target.HealthData.Cur, wantHP, ud.Field547, ud.Field546, ud.Field1, math.Float32bits(wantCarry), target.DamageSource, source)
+						target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 || ud.LastHitKind != 2 || ud.LastHitCode != 7 || ud.DamageCarryBits != math.Float32bits(wantCarry) {
+						t.Fatalf("C->PlayerDamage NPC barrel hit=%d HP=%d/%d marker=%d/%d carry=%x/%x source=%p/%p", hit, target.HealthData.Cur, wantHP, ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits, math.Float32bits(wantCarry), target.DamageSource, source)
 					}
 				}
 				t.Logf("C->PlayerDamage NPC->DefaultDamage->UnitSetHP: world source=%p immune=%t HP=%v carry=verified", source, immune, want)

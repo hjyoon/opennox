@@ -123,7 +123,7 @@ var _ = [1]struct{}{}[3-unsafe.Sizeof(Color3{})]
 
 type MonsterUpdateData struct {
 	CurrentPolygonID    uint32           // PE32 +0x000. Map polygon selected by 00421FF0, with 0xDEADFACE before the first lookup.
-	Field1              uint32           // 1, 4
+	DamageCarryBits     uint32           // PE32 +0x004. Binary32 fractional damage carried across hits at 004E2126 and 004E216D.
 	DetailedPathCount   uint32           // PE32 offset 0x08.
 	Path                [32]types.Pointf // 3, 12
 	DetailedPathIndex   uint32           // PE32 offset 0x10C.
@@ -396,9 +396,9 @@ type MonsterUpdateData struct {
 	ArmorEquipFlags       uint32            // 515, 2060
 	Field516              uint32            // 516, 2064
 	Field517              uint32            // 517, 2068
-	Field518              uint32            // 518, 2072
+	ArmorAbsorptionBits   uint32            // PE32 +0x818. Binary32 damage absorption from equipped armor, read at 004E1898.
 	Color                 [6]Color3         // 519, 2076
-	Field523_2            uint8             // 523, 2094
+	ElectricHitTicks      uint8             // PE32 +0x82E. 004E0E88 sets two ticks for the shock animation selected at 00518A23.
 	Field523_3            uint8             // 523, 2095
 	DialogStartFunc       int32             // 524, 2096
 	DialogEndFunc         int32             // 525, 2100
@@ -412,8 +412,8 @@ type MonsterUpdateData struct {
 	Field543_2            uint16            // 543, 2174
 	BombCollideTarget     *Object           // 544, 2176
 	BotPlayerUpdate       *PlayerUpdateData // PE32 +0x884. Set by 004FA74B and read by the bot morph at 004FAB05.
-	Field546              uint32            // 546, 2184
-	Field547              uint32            // 547, 2188
+	LastHitCode           uint32            // PE32 +0x888. Thing type index at 004E1B19 or damage type at 004E0FD3.
+	LastHitKind           uint32            // PE32 +0x88C. 0 is clear, 1 selects a thing type, and 2 selects a damage type. Read at 0050A53D.
 	SpawnGenerator        *Object           // PE32 +0x890. Owning MonsterGenerator, recorded at 0050E08D.
 	SpawnRegistryLink     *MonsterSpawnLink // PE32 +0x894. Active spawn list entry, recorded at 0050E087.
 }

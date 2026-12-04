@@ -53,9 +53,9 @@ func nonunitDamagePrefixTranscript4E17B0(t *testing.T, shape uint32) []byte {
 			marker, kind, carryBits = &u.Field76, &u.Field75, &u.DamageCarryBits
 		} else {
 			u := v.UpdateDataMonster()
-			u.Field518 = math.Float32bits(armors[armor])
-			u.Field1, u.Field547, u.Field546 = math.Float32bits(carries[carry]), 77, 88
-			marker, kind, carryBits = &u.Field547, &u.Field546, &u.Field1
+			u.ArmorAbsorptionBits = math.Float32bits(armors[armor])
+			u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(carries[carry]), 77, 88
+			marker, kind, carryBits = &u.LastHitKind, &u.LastHitCode, &u.DamageCarryBits
 		}
 		if defense == 1 {
 			v.Buffs = 1 << playerDamageInvulnerableEnchant4E17B0

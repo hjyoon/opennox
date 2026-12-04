@@ -219,7 +219,7 @@ func TestComplexObjectPacketExistingGoProjection518960(t *testing.T) {
 			if n.HP {
 				unit.HealthData = health
 			}
-			*update = server.MonsterUpdateData{AIStackInd: c.Head, StatusFlags: object.MonsterStatus(c.Status), Field120_1: n.Sprite, Field523_2: n.NPC}
+			*update = server.MonsterUpdateData{AIStackInd: c.Head, StatusFlags: object.MonsterStatus(c.Status), Field120_1: n.Sprite, ElectricHitTicks: n.NPC}
 			*enemy = server.Object{}
 			if c.Enemy {
 				update.CurrentEnemy = enemy

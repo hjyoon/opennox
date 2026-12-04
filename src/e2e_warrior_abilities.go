@@ -267,7 +267,7 @@ func (f *e2eWarriorAbilityFixture) prepare() {
 			f.health, f.targetOrigin = target.HealthData.Cur, target.PosVec
 			if f.npcHarpoon {
 				ud := target.UpdateDataMonster()
-				armor, carry := math.Float32frombits(ud.Field518), math.Float32frombits(ud.Field1)
+				armor, carry := math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 				raw := int32(math.RoundToEven(float64(float32(noxServer.Balance.Float("HarpoonDamage")))))
 				scaled := float32((1 - float64(armor)) * float64(raw))
 				effective := int32(math.RoundToEven(float64(scaled + carry)))
@@ -384,12 +384,12 @@ func (f *e2eWarriorAbilityFixture) effectReady() bool {
 					ud := target.UpdateDataMonster()
 					if target.HealthData.Cur != f.health-f.harpoonDamage || target.DamageSource != bolt ||
 						target.DamageType != uint32(object.DamageImpact) || target.DamageFrame < f.startFrame ||
-						update.HarpoonFrame != target.DamageFrame || ud.Field547 != 1 || ud.Field546 != uint32(bolt.TypeInd) ||
-						math.Float32frombits(ud.Field1) != f.harpoonCarry || !bolt.Class().Has(object.ClassMissile) ||
+						update.HarpoonFrame != target.DamageFrame || ud.LastHitKind != 1 || ud.LastHitCode != uint32(bolt.TypeInd) ||
+						math.Float32frombits(ud.DamageCarryBits) != f.harpoonCarry || !bolt.Class().Has(object.ClassMissile) ||
 						bolt.Class().HasAny(object.MaskUnits|object.ClassWand) ||
 						bolt.ObjOwner != f.unit || bolt.ObjectTypeC().ID() != "HarpoonBolt" || f.unit.HealthData.Cur != f.playerHealth {
 						e2eError(fmt.Errorf("harpoon NPC damage/attribution mismatch: HP=%d expected=%d marker=%d/%d type=%d source=%p bolt=%p class=%#x carry=%g",
-							target.HealthData.Cur, f.health-f.harpoonDamage, ud.Field547, ud.Field546, target.DamageType, target.DamageSource, bolt, uint32(bolt.Class()), math.Float32frombits(ud.Field1)))
+							target.HealthData.Cur, f.health-f.harpoonDamage, ud.LastHitKind, ud.LastHitCode, target.DamageType, target.DamageSource, bolt, uint32(bolt.Class()), math.Float32frombits(ud.DamageCarryBits)))
 						return true
 					}
 					e2eLog.Printf("HARPOON NPC DAMAGE VERIFIED: HP=%d->%d expected=%d player-HP=%d->%d bolt=%p class=%#x type=%d frame=%d",

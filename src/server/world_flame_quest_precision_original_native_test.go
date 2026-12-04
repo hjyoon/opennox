@@ -64,10 +64,10 @@ func observeWorldFlameQuestOriginalNative(t *testing.T, c worldFlameQuestOrigina
 	frees = append(frees, f)
 	*player = Player{}
 	*pu = PlayerUpdateData{Player: player, State: PlayerState13, ArmorAbsorptionBits: c.Absorption, DamageCarryBits: c.Carry, Field76: 99, Field75: 77}
-	*mu = MonsterUpdateData{Field518: c.Absorption, Field1: c.Carry, Field547: 99, Field546: 77}
+	*mu = MonsterUpdateData{ArmorAbsorptionBits: c.Absorption, DamageCarryBits: c.Carry, LastHitKind: 99, LastHitCode: 77}
 	*hp = HealthData{Cur: 20, Max: 20, Field2: 20}
 	*target = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(mu), HealthData: hp}
-	marker, kind, carry := &mu.Field547, &mu.Field546, &mu.Field1
+	marker, kind, carry := &mu.LastHitKind, &mu.LastHitCode, &mu.DamageCarryBits
 	if c.Player {
 		target.ObjClass = object.ClassPlayer
 		target.ObjSubClass = 0
@@ -146,7 +146,7 @@ func observeWorldFlameQuestOriginalNative(t *testing.T, c worldFlameQuestOrigina
 	handled, result := PlayerDamageNative4E17B0(target, attacker, flame, c.Raw, object.DamageFlame, r)
 	// Only the two cached hit-marker fields are outputs in the original frame.
 	index := 3
-	off, ko := unsafe.Offsetof(mu.Field547), unsafe.Offsetof(mu.Field546)
+	off, ko := unsafe.Offsetof(mu.LastHitKind), unsafe.Offsetof(mu.LastHitCode)
 	if c.Player {
 		index = 2
 		off, ko = unsafe.Offsetof(pu.Field76), unsafe.Offsetof(pu.Field75)

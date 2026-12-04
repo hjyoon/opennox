@@ -65,7 +65,7 @@ func TestDefaultDamageWorldExplosionNativeCallback4E0B30(t *testing.T) {
 						if ud.Field76 != 99 || ud.Field75 != 77 || ud.DamageCarryBits != math.Float32bits(.25) || ud.ArmorAbsorptionBits != math.Float32bits(.5) {
 							t.Fatal("DefaultDamage replayed PlayerDamage armor/carry prefix")
 						}
-					} else if ud := target.UpdateDataMonster(); ud.Field547 != 2 || ud.Field546 != 7 {
+					} else if ud := target.UpdateDataMonster(); ud.LastHitKind != 2 || ud.LastHitCode != 7 {
 						t.Fatal("native monster explosion marker missing")
 					}
 				}

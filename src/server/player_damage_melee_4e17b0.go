@@ -307,8 +307,8 @@ func PlayerDamageMeleeNative4E17B0(
 		}
 	} else {
 		ud := target.UpdateDataMonster()
-		carry, marker, markerType = &ud.Field1, &ud.Field547, &ud.Field546
-		armorValue = math.Float32frombits(ud.Field518)
+		carry, marker, markerType = &ud.DamageCarryBits, &ud.LastHitKind, &ud.LastHitCode
+		armorValue = math.Float32frombits(ud.ArmorAbsorptionBits)
 		weaponFlags, armorFlags = ud.WeaponEquipFlags, ud.ArmorEquipFlags
 	}
 	block, reason := playerDamageMeleeBlockPlan4E17B0(target, source, weapon, typ, player, state, weaponFlags, armorFlags, r)

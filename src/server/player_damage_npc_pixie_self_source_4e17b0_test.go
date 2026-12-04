@@ -17,7 +17,7 @@ func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0Admission(t *testing.T) {
 	pixie := &Object{TypeInd: 77, ObjClass: object.Class(1572865), ObjSubClass: object.SubClass(3), ObjFlags: object.Flags(16794116)}
 	before := *pixie
 	update := target.UpdateDataMonster()
-	update.Field547, update.Field546 = 99, 88
+	update.LastHitKind, update.LastHitCode = 99, 88
 	runtime := damageMeleeRuntimeFixture4E17B0(t)
 	runtime.CoopMode = func() bool { return false }
 	reason := ""
@@ -30,8 +30,8 @@ func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0Admission(t *testing.T) {
 	calls := 0
 	runtime.DefaultDamage = func(v, a, w *Object, d int32, typ object.DamageType) bool {
 		calls++
-		if v != target || a != pixie || w != pixie || d != 8 || typ != object.DamageImpact || update.Field547 != 1 || update.Field546 != uint32(pixie.TypeInd) {
-			t.Fatalf("shared case-11 tail args/marker: damage=%d marker=%d/%d", d, update.Field547, update.Field546)
+		if v != target || a != pixie || w != pixie || d != 8 || typ != object.DamageImpact || update.LastHitKind != 1 || update.LastHitCode != uint32(pixie.TypeInd) {
+			t.Fatalf("shared case-11 tail args/marker: damage=%d marker=%d/%d", d, update.LastHitKind, update.LastHitCode)
 		}
 		return true
 	}

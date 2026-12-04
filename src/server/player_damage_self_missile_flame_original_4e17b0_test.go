@@ -100,8 +100,8 @@ func TestSelfMissileFlamePlayerPrefixMatchesGAMEEXE4E17B0(t *testing.T) {
 				}
 			} else {
 				u := v.UpdateDataMonster()
-				u.Field547, u.Field546, u.Field1, u.Field518 = 99, 91, math.Float32bits(.25), math.Float32bits(.5)
-				marker, kind, carry, armor = &u.Field547, &u.Field546, &u.Field1, &u.Field518
+				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 91, math.Float32bits(.25), math.Float32bits(.5)
+				marker, kind, carry, armor = &u.LastHitKind, &u.LastHitCode, &u.DamageCarryBits, &u.ArmorAbsorptionBits
 				if shieldGate {
 					u.ArmorEquipFlags, u.AIStack[0].Action = 0x1000000, 21
 				}
@@ -227,7 +227,7 @@ func TestSelfMissileFlamePlayerPrefixMatchesGAMEEXE4E17B0(t *testing.T) {
 				got.SourceAndGuardsUnchanged = got.SourceAndGuardsUnchanged && reflect.DeepEqual(after, beforeP) && reflect.DeepEqual(*after.Player, beforeInfo)
 			} else {
 				after := *v.UpdateDataMonster()
-				after.Field547, after.Field546 = beforeM.Field547, beforeM.Field546
+				after.LastHitKind, after.LastHitCode = beforeM.LastHitKind, beforeM.LastHitCode
 				got.SourceAndGuardsUnchanged = got.SourceAndGuardsUnchanged && reflect.DeepEqual(after, beforeM)
 			}
 			if !handled || !reflect.DeepEqual(got, row) {

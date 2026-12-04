@@ -34,7 +34,7 @@ func defaultDamageCasterImpactFixture4E0B30(t *testing.T, owner, victim string) 
 	case "player-owned-NPC", "imaginary-owned-NPC":
 		update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 		t.Cleanup(freeUpdate)
-		*update = MonsterUpdateData{Field523_2: 66, Field1: math.Float32bits(0.375)}
+		*update = MonsterUpdateData{ElectricHitTicks: 66, DamageCarryBits: math.Float32bits(0.375)}
 		w.ObjClass, w.ObjSubClass, w.UpdateData = object.ClassMonster, 0x11012, unsafe.Pointer(update)
 	case "world-self":
 		w.ObjClass, w.ObjOwner, a = object.ClassSimple, nil, w
@@ -181,7 +181,7 @@ func TestDefaultDamageCasterImpact4E0B30Tail(t *testing.T) {
 								marker, markerType = 2, 11
 							}
 							ud := v.UpdateDataMonster()
-							if ud.Field547 != marker || ud.Field546 != markerType || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || ud.Field1 != math.Float32bits(0.25) {
+							if ud.LastHitKind != marker || ud.LastHitCode != markerType || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || ud.DamageCarryBits != math.Float32bits(0.25) {
 								t.Fatal("caster hit marker/status/carry")
 							}
 						}
@@ -240,7 +240,7 @@ func TestDefaultDamageCasterImpact4E0B30EarlyOrder(t *testing.T) {
 					if gate == "invulnerable" {
 						marker = 99
 					}
-					if v.UpdateDataMonster().Field547 != marker {
+					if v.UpdateDataMonster().LastHitKind != marker {
 						t.Fatal("early caster monster latch")
 					}
 				}
@@ -413,7 +413,7 @@ func TestDefaultDamageCasterImpact4E0B30LiveDefense(t *testing.T) {
 				events = append(events, "sound")
 			}
 			r.DamageClear = func(target *Object, damage int32) {
-				if target != v || damage != 3 || w.UpdateDataMonster() != liveSource || cachedSource.Field523_2 != 66 {
+				if target != v || damage != 3 || w.UpdateDataMonster() != liveSource || cachedSource.ElectricHitTicks != 66 {
 					t.Fatal("caster live HP")
 				}
 				events = append(events, "hp")
@@ -421,7 +421,7 @@ func TestDefaultDamageCasterImpact4E0B30LiveDefense(t *testing.T) {
 			if !DefaultDamageWorld4E0B30(v, a, w, 8, object.DamageImpact, r) || !slices.Equal(events, []string{"buff", "defend", "frame", "sound", "hp"}) {
 				t.Fatalf("caster live events=%v", events)
 			}
-			if victim == "NPC" && (cachedTarget.Field547 != 1 || cachedTarget.Field546 != uint32(w.TypeInd) || cachedTarget.StatusFlags != 0 || liveTarget.Field547 != 2 || liveTarget.Field546 != 11 || !liveTarget.StatusFlags.Has(object.MonStatusInjured)) {
+			if victim == "NPC" && (cachedTarget.LastHitKind != 1 || cachedTarget.LastHitCode != uint32(w.TypeInd) || cachedTarget.StatusFlags != 0 || liveTarget.LastHitKind != 2 || liveTarget.LastHitCode != 11 || !liveTarget.StatusFlags.Has(object.MonStatusInjured)) {
 				t.Fatal("caster retained stale target update")
 			}
 		})
@@ -484,7 +484,7 @@ func TestDefaultDamageCasterImpact4E0B30LiveQualifier(t *testing.T) {
 		}
 		r.DamageClear = func(*Object, int32) { t.Error("HP after qualifier fault") }
 		defer func() {
-			if recover() == nil || queries != 1 || v.UpdateDataMonster().Field547 != 0 || v.DamageSource != nil || v.DamageFrame != 77 || v.HealthData.Cur != 20 {
+			if recover() == nil || queries != 1 || v.UpdateDataMonster().LastHitKind != 0 || v.DamageSource != nil || v.DamageFrame != 77 || v.HealthData.Cur != 20 {
 				t.Fatal("live caster qualifier fault boundary")
 			}
 		}()
@@ -518,7 +518,7 @@ func TestDefaultDamageCasterImpact4E0B30MissingServices(t *testing.T) {
 				}
 				rejections++
 			}
-			if !DefaultDamageWorld4E0B30(v, a, w, 8, object.DamageImpact, r) || rejections != 1 || v.DamageSource != nil || v.DamageFrame != 77 || v.HealthData.Cur != 20 || v.UpdateDataMonster().Field547 != 0 {
+			if !DefaultDamageWorld4E0B30(v, a, w, 8, object.DamageImpact, r) || rejections != 1 || v.DamageSource != nil || v.DamageFrame != 77 || v.HealthData.Cur != 20 || v.UpdateDataMonster().LastHitKind != 0 {
 				t.Fatal("missing caster service crossed tail stores")
 			}
 		})

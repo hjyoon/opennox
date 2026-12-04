@@ -31,8 +31,8 @@ func TestNPCScriptHits244V1Matrix(t *testing.T) {
 							npc.TypeInd, npc.ObjClass, npc.ObjSubClass, npc.ObjFlags = 1343, 2097154, 69650, 16777732
 							*npc.HealthData = HealthData{Cur: 1000, Field2: 1000, Max: 1000}
 							ud := npc.UpdateDataMonster()
-							ud.Field518, ud.Field1 = math.Float32bits(absorption), math.Float32bits(carry)
-							ud.Field547, ud.Field546 = 99, 77
+							ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(absorption), math.Float32bits(carry)
+							ud.LastHitKind, ud.LastHitCode = 99, 77
 							npc.DamageSource, npc.DamageType, npc.DamageFrame = &Object{}, 999, 777
 							npc.DamageOrigin = types.Ptf(123, -123)
 							npc.Buffs = 1 << playerDamageReflectEnchant4E17B0
@@ -54,7 +54,7 @@ func TestNPCScriptHits244V1Matrix(t *testing.T) {
 								ProjectileReflect:   func(*Object, *Object) { t.Fatal("nil hit reflection") },
 								GodMode: func() bool {
 									gods++
-									if ud.Field547 != 2 || ud.Field546 != uint32(typ) {
+									if ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) {
 										t.Fatal("GodMode before cached marker")
 									}
 									return true // NPC is not made immune by player-only GodMode.
@@ -62,8 +62,8 @@ func TestNPCScriptHits244V1Matrix(t *testing.T) {
 								QuestMode:        func() bool { return mode.quest },
 								QuestDamageScale: func() float32 { scales++; return mode.scale },
 								DefaultDamage: func(target, source, weapon *Object, amount int32, damageType object.DamageType) bool {
-									if target != npc || source != nil || weapon != nil || amount != want || damageType != typ || ud.Field1 != wantCarry {
-										t.Fatalf("default amount=%d want=%d carry=%x/%x", amount, want, ud.Field1, wantCarry)
+									if target != npc || source != nil || weapon != nil || amount != want || damageType != typ || ud.DamageCarryBits != wantCarry {
+										t.Fatalf("default amount=%d want=%d carry=%x/%x", amount, want, ud.DamageCarryBits, wantCarry)
 									}
 									defaults++
 									return DefaultDamageWorld4E0B30(target, source, weapon, amount, damageType, world)
@@ -72,12 +72,12 @@ func TestNPCScriptHits244V1Matrix(t *testing.T) {
 							}
 							h, result := PlayerDamageNative4E17B0(npc, nil, nil, raw, typ, r)
 							if !h || !result || health != 1 || defaults != 1 || gods != 1 || scales != map[bool]int{false: 0, true: 1}[mode.quest] ||
-								ud.Field1 != wantCarry || ud.Field547 != 2 || ud.Field546 != uint32(typ) || npc.DamageSource != nil || npc.DamageOrigin != (types.Pointf{}) ||
+								ud.DamageCarryBits != wantCarry || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || npc.DamageSource != nil || npc.DamageOrigin != (types.Pointf{}) ||
 								npc.DamageType != uint32(typ) || npc.DamageFrame != 1400 || !ud.StatusFlags.Has(object.MonStatusInjured) || npc.HealthData.Cur != uint16(1000-want) {
-								t.Fatalf("handled/result=%t/%t calls=%d/%d/%d/%d HP=%d carry=%x marker=%d/%d", h, result, health, defaults, gods, scales, npc.HealthData.Cur, ud.Field1, ud.Field547, ud.Field546)
+								t.Fatalf("handled/result=%t/%t calls=%d/%d/%d/%d HP=%d carry=%x marker=%d/%d", h, result, health, defaults, gods, scales, npc.HealthData.Cur, ud.DamageCarryBits, ud.LastHitKind, ud.LastHitCode)
 							}
 							row, err := json.Marshal(map[string]any{"typ": typ, "damage": raw, "absorption": absorption, "carry": carry, "quest": mode.quest, "scale": mode.scale,
-								"result": 1, "carry_bits": ud.Field1, "marker": ud.Field547, "marker_type": ud.Field546, "status": ud.StatusFlags,
+								"result": 1, "carry_bits": ud.DamageCarryBits, "marker": ud.LastHitKind, "marker_type": ud.LastHitCode, "status": ud.StatusFlags,
 								"attacker": 0, "damage_type": npc.DamageType, "frame": npc.DamageFrame, "position": [2]int{0, 0}, "hp": npc.HealthData.Cur})
 							if err != nil {
 								t.Fatal(err)
@@ -98,8 +98,8 @@ func TestNPCScriptHits244V1ArmorLiveCarryAndMarker(t *testing.T) {
 			armor := damageMeleeArmorFixture4E17B0(npc, .5, .4)
 			*(*float32)(armor.UpdateData) = 0
 			cached := npc.UpdateDataMonster()
-			cached.Field547, cached.Field546 = 99, 77
-			live := &MonsterUpdateData{Field518: math.Float32bits(.25), Field1: math.Float32bits(.25), Field547: 33, Field546: 44}
+			cached.LastHitKind, cached.LastHitCode = 99, 77
+			live := &MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(.25), DamageCarryBits: math.Float32bits(.25), LastHitKind: 33, LastHitCode: 44}
 			wantEffective, wantCarry, wantWear, wantDefault := int32(4), float32(.75), int32(5), int32(2)
 			if typ == object.DamageCrush {
 				wantEffective, wantCarry, wantWear, wantDefault = 7, 0, 4, 3 // raw9-effective7, live armor .25 / live denominator .25.
@@ -108,7 +108,7 @@ func TestNPCScriptHits244V1ArmorLiveCarryAndMarker(t *testing.T) {
 			r := PlayerDamageRuntime4E17B0{
 				CanDamageArmor: func(item *Object) bool { npc.UpdateData = unsafe.Pointer(live); return item == armor },
 				ItemArmorValue: func(item *Object) float32 {
-					if item != armor || cached.Field547 != 0 || live.Field1 != math.Float32bits(wantCarry) {
+					if item != armor || cached.LastHitKind != 0 || live.DamageCarryBits != math.Float32bits(wantCarry) {
 						t.Fatal("armor ran before live carry / marker reset")
 					}
 					events = append(events, "lookup")
@@ -122,14 +122,14 @@ func TestNPCScriptHits244V1ArmorLiveCarryAndMarker(t *testing.T) {
 						t.Fatalf("armor amount=%d want=%d effective=%d", amount, wantWear, wantEffective)
 					}
 					events = append(events, "wear")
-					cached.Field547, cached.Field546 = 1, 888
+					cached.LastHitKind, cached.LastHitCode = 1, 888
 					return true
 				},
 				GodMode:          func() bool { events = append(events, "god"); return true },
 				QuestMode:        func() bool { events = append(events, "quest"); return true },
 				QuestDamageScale: func() float32 { events = append(events, "scale"); return .5 },
 				DefaultDamage: func(target, source, weapon *Object, amount int32, got object.DamageType) bool {
-					if target != npc || source != nil || weapon != nil || amount != wantDefault || got != typ || cached.Field547 != 1 || cached.Field546 != 888 || live.Field547 != 33 || live.Field546 != 44 {
+					if target != npc || source != nil || weapon != nil || amount != wantDefault || got != typ || cached.LastHitKind != 1 || cached.LastHitCode != 888 || live.LastHitKind != 33 || live.LastHitCode != 44 {
 						t.Fatal("cached marker/live carry or late Quest order")
 					}
 					events = append(events, "default")
@@ -137,9 +137,9 @@ func TestNPCScriptHits244V1ArmorLiveCarryAndMarker(t *testing.T) {
 				},
 				Unsupported: func(reason string, _, _, _ *Object, _ int32, _ object.DamageType) { t.Fatal(reason) },
 			}
-			if h, result := PlayerDamageNative4E17B0(npc, nil, nil, 9, typ, r); !h || !result || cached.Field1 != math.Float32bits(.4) || live.Field1 != math.Float32bits(wantCarry) ||
+			if h, result := PlayerDamageNative4E17B0(npc, nil, nil, 9, typ, r); !h || !result || cached.DamageCarryBits != math.Float32bits(.4) || live.DamageCarryBits != math.Float32bits(wantCarry) ||
 				!slices.Equal(events, []string{"lookup", "wear", "god", "quest", "scale", "default"}) {
-				t.Fatalf("live armor/carry events=%v cached=%x live=%x", events, cached.Field1, live.Field1)
+				t.Fatalf("live armor/carry events=%v cached=%x live=%x", events, cached.DamageCarryBits, live.DamageCarryBits)
 			}
 		})
 	}
@@ -151,8 +151,8 @@ func TestNPCScriptHits244V1GatesAndLateDefense(t *testing.T) {
 			t.Run(fmt.Sprintf("type-%d/%s", typ, gate), func(t *testing.T) {
 				npc := damageMeleeUnitFixture4E17B0(t, false)
 				ud := npc.UpdateDataMonster()
-				ud.Field518, ud.Field1 = math.Float32bits(.5), math.Float32bits(.25)
-				ud.Field547, ud.Field546 = 99, 77
+				ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(.5), math.Float32bits(.25)
+				ud.LastHitKind, ud.LastHitCode = 99, 77
 				ud.ArmorEquipFlags, ud.WeaponEquipFlags = 0x3000000, 0x400
 				ud.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 				npc.Buffs = 1 << playerDamageReflectEnchant4E17B0
@@ -189,7 +189,7 @@ func TestNPCScriptHits244V1GatesAndLateDefense(t *testing.T) {
 					}
 				}
 				world.DefaultDamageSound = func(target, source *Object) {
-					if target != npc || source != nil || npc.DamageType != uint32(typ) || npc.DamageFrame != 1400 || ud.Field547 != 2 {
+					if target != npc || source != nil || npc.DamageType != uint32(typ) || npc.DamageFrame != 1400 || ud.LastHitKind != 2 {
 						t.Fatal("sound attribution/order")
 					}
 					events = append(events, "sound")
@@ -241,7 +241,7 @@ func TestNPCScriptHits244V1GatesAndLateDefense(t *testing.T) {
 						t.Fatalf("late effects HP=%d events=%v", npc.HealthData.Cur, events)
 					}
 				default:
-					if !result || npc.HealthData.Cur != uint16(200-want) || ud.Field547 != 2 || ud.Field546 != uint32(typ) || !slices.Equal(events, []string{"sound", "health"}) {
+					if !result || npc.HealthData.Cur != uint16(200-want) || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || !slices.Equal(events, []string{"sound", "health"}) {
 						t.Fatal("nil source was blocked by stance")
 					}
 				}

@@ -47,7 +47,7 @@ func TestMonsterDeadUpdateNextPublicCNative544EC0(t *testing.T) {
 	update.WaypointCount = 2
 	update.SeenEnemyCount = 3
 	update.WaypointIndex = 0x12345678
-	update.Field523_2, update.Field523_3 = 0x34, 0xd5
+	update.ElectricHitTicks, update.Field523_3 = 0x34, 0xd5
 	update.Stamina, update.Field282_2 = 0xa5, 0xa5a5
 	update.CurrentEnemy = missile
 	unit.Update = unit.CObj()
@@ -65,7 +65,7 @@ func TestMonsterDeadUpdateNextPublicCNative544EC0(t *testing.T) {
 	beforeUnit, beforeUpdate, beforeDefinition, beforeMissile := *unit, *update, *definition, *missile
 	a.Update(unit)
 	expectedUnit, expectedUpdate := *unit, *update
-	if unit.Update != nil || update.WaypointCount != 0 || update.SeenEnemyCount != 0 || update.WaypointIndex != 0 || update.Field523_2 != 0 || update.CurrentEnemy != nil {
+	if unit.Update != nil || update.WaypointCount != 0 || update.SeenEnemyCount != 0 || update.WaypointIndex != 0 || update.ElectricHitTicks != 0 || update.CurrentEnemy != nil {
 		t.Fatal("ordinary cleanup did not complete")
 	}
 	for i := range update.Waypoints {

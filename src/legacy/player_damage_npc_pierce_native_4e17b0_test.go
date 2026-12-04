@@ -20,7 +20,7 @@ func TestPlayerDamageNPCPierceNativeCallback4E17B0(t *testing.T) {
 			t.Run(fmt.Sprintf("player-source-%t/pure-%t", playerSource, pure), func(t *testing.T) {
 				var pin runtime.Pinner
 				defer pin.Unpin()
-				ud, sourceUD := &server.MonsterUpdateData{Field518: math.Float32bits(0.25)}, &server.MonsterUpdateData{}
+				ud, sourceUD := &server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.25)}, &server.MonsterUpdateData{}
 				target := &server.Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(ud),
 					HealthData: &server.HealthData{Cur: 60, Max: 60}, Material: 0x4000, Damage: playerDamageMeleeCallbackNative4E17B0()}
 				source := &server.Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(sourceUD), PrevPos: types.Ptf(44, 7)}
@@ -44,12 +44,12 @@ func TestPlayerDamageNPCPierceNativeCallback4E17B0(t *testing.T) {
 					// The C damage dispatcher invokes the registered production
 					// PlayerDamage shim and its unmodified DefaultDamage/UnitSetHP.
 					if !objectDamageDispatchCallNative(target, source, arrow, 3, object.DamageImpale) || target.HealthData.Cur != wantHP ||
-						ud.Field547 != 1 || ud.Field546 != 529 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != srv.Frame() ||
+						ud.LastHitKind != 1 || ud.LastHitCode != 529 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != srv.Frame() ||
 						(playerSource && (*source != beforeSource || *playerUD != beforePlayerUD || *player != beforePlayer)) {
-						t.Fatalf("C entry hit=%d HP=%d marker=%d/%d", hit, target.HealthData.Cur, ud.Field547, ud.Field546)
+						t.Fatalf("C entry hit=%d HP=%d marker=%d/%d", hit, target.HealthData.Cur, ud.LastHitKind, ud.LastHitCode)
 					}
 				}
-				t.Logf("C->NPC PlayerDamage: target=%p source=%p missile=%p HP=60->58->56->54 carry=%g", target, source, arrow, math.Float32frombits(ud.Field1))
+				t.Logf("C->NPC PlayerDamage: target=%p source=%p missile=%p HP=60->58->56->54 carry=%g", target, source, arrow, math.Float32frombits(ud.DamageCarryBits))
 				runtime.KeepAlive(target)
 				runtime.KeepAlive(source)
 				runtime.KeepAlive(arrow)

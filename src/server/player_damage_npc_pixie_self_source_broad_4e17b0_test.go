@@ -43,15 +43,15 @@ func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0ArmorCarry(t *testing.T) {
 			v, p, r := npcPixieSelfSourceFixture4E17B0(t)
 			before := *p
 			u := v.UpdateDataMonster()
-			u.Field518, u.Field1, u.Field547, u.Field546 = math.Float32bits(c.armor), math.Float32bits(c.carry), 99, 88
+			u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(c.armor), math.Float32bits(c.carry), 99, 88
 			original := physicalOriginal4E17B0(t, object.DamageImpact, false, c.raw, c.armor, c.carry, c.quest, c.scale)
 			r.QuestMode = func() bool { return c.quest }
 			r.QuestDamageScale = func() float32 { return c.scale }
 			calls := 0
 			r.DefaultDamage = func(got, a, w *Object, d int32, typ object.DamageType) bool {
 				calls++
-				if got != v || a != p || w != p || d != original.Damage || typ != object.DamageImpact || u.Field1 != original.Carry || u.Field547 != 1 || u.Field546 != 672 {
-					t.Fatalf("existing case11 tail: amount=%d/%d carry=%08x/%08x", d, original.Damage, u.Field1, original.Carry)
+				if got != v || a != p || w != p || d != original.Damage || typ != object.DamageImpact || u.DamageCarryBits != original.Carry || u.LastHitKind != 1 || u.LastHitCode != 672 {
+					t.Fatalf("existing case11 tail: amount=%d/%d carry=%08x/%08x", d, original.Damage, u.DamageCarryBits, original.Carry)
 				}
 				return true
 			}
@@ -65,8 +65,8 @@ func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0ArmorCarry(t *testing.T) {
 func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0CachedAndLiveUpdate(t *testing.T) {
 	v, p, r := npcPixieSelfSourceFixture4E17B0(t)
 	cached := v.UpdateDataMonster()
-	cached.Field518, cached.Field1, cached.Field547, cached.Field546 = math.Float32bits(.5), math.Float32bits(.125), 99, 88
-	live := &MonsterUpdateData{Field518: math.Float32bits(.875), Field1: math.Float32bits(.5), Field547: 55, Field546: 66}
+	cached.ArmorAbsorptionBits, cached.DamageCarryBits, cached.LastHitKind, cached.LastHitCode = math.Float32bits(.5), math.Float32bits(.125), 99, 88
+	live := &MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(.875), DamageCarryBits: math.Float32bits(.5), LastHitKind: 55, LastHitCode: 66}
 	original := physicalOriginal4E17B0(t, object.DamageImpact, false, 5, .5, .5, true, .5)
 	v.Buffs = 1 << playerDamageReflectEnchant4E17B0
 	directions, calls := 0, 0
@@ -82,7 +82,7 @@ func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0CachedAndLiveUpdate(t *testin
 	r.QuestDamageScale = func() float32 { return .5 }
 	r.DefaultDamage = func(got, a, w *Object, d int32, typ object.DamageType) bool {
 		calls++
-		if got != v || a != p || w != p || d != original.Damage || typ != object.DamageImpact || v.UpdateDataMonster() != live || cached.Field547 != 1 || cached.Field546 != 672 || live.Field1 != original.Carry || live.Field547 != 55 || live.Field546 != 66 || cached.Field1 != math.Float32bits(.125) {
+		if got != v || a != p || w != p || d != original.Damage || typ != object.DamageImpact || v.UpdateDataMonster() != live || cached.LastHitKind != 1 || cached.LastHitCode != 672 || live.DamageCarryBits != original.Carry || live.LastHitKind != 55 || live.LastHitCode != 66 || cached.DamageCarryBits != math.Float32bits(.125) {
 			t.Fatal("cached absorption/marker and live carry split")
 		}
 		return true
@@ -101,7 +101,7 @@ func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0ArmorWearLiveQuest(t *testing
 	quest := false
 	var events []string
 	r.DamageArmor = func(item, a, w *Object, d int32, typ object.DamageType) bool {
-		if item != armor || a != p || w != p || d != original.Armor || typ != object.DamageImpact || v.UpdateDataMonster().Field546 != 672 {
+		if item != armor || a != p || w != p || d != original.Armor || typ != object.DamageImpact || v.UpdateDataMonster().LastHitCode != 672 {
 			t.Fatal("full armor wear/source identity before live Quest")
 		}
 		events = append(events, "armor")
@@ -111,7 +111,7 @@ func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0ArmorWearLiveQuest(t *testing
 	r.QuestMode = func() bool { events = append(events, "quest"); return quest }
 	r.QuestDamageScale = func() float32 { events = append(events, "scale"); return .5 }
 	r.DefaultDamage = func(got, a, w *Object, d int32, typ object.DamageType) bool {
-		if got != v || a != p || w != p || d != original.Damage || typ != object.DamageImpact || v.UpdateDataMonster().Field1 != original.Carry {
+		if got != v || a != p || w != p || d != original.Damage || typ != object.DamageImpact || v.UpdateDataMonster().DamageCarryBits != original.Carry {
 			t.Fatal("live Quest amount/carry after armor")
 		}
 		events = append(events, "default")
@@ -170,7 +170,7 @@ func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0ActualHPAttribution(t *testin
 			before := *p
 			amount := int32(8)
 			if name == "reported-half-armor" {
-				v.UpdateDataMonster().Field518 = math.Float32bits(.5)
+				v.UpdateDataMonster().ArmorAbsorptionBits = math.Float32bits(.5)
 				amount = physicalOriginal4E17B0(t, object.DamageImpact, false, 8, .5, 0, false, 1).Damage
 			}
 			world := damageMeleeWorldRuntime4E0B30(t)
@@ -193,7 +193,7 @@ func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0ActualHPAttribution(t *testin
 			r.DefaultDamage = func(got, a, w *Object, d int32, typ object.DamageType) bool {
 				return DefaultDamageWorld4E0B30(got, a, w, d, typ, world)
 			}
-			if h, ok := PlayerDamageNative4E17B0(v, p, p, 8, object.DamageImpact, r); !h || !ok || damaged != 1 || enemy != 1 || v.HealthData.Cur != 200-uint16(amount) || v.DamageSource != p || v.DamageOrigin != p.PrevPos || v.DamageType != 11 || v.DamageFrame != 1400 || v.UpdateDataMonster().Field547 != 2 || v.UpdateDataMonster().Field546 != 11 || !v.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured) || *p != before {
+			if h, ok := PlayerDamageNative4E17B0(v, p, p, 8, object.DamageImpact, r); !h || !ok || damaged != 1 || enemy != 1 || v.HealthData.Cur != 200-uint16(amount) || v.DamageSource != p || v.DamageOrigin != p.PrevPos || v.DamageType != 11 || v.DamageFrame != 1400 || v.UpdateDataMonster().LastHitKind != 2 || v.UpdateDataMonster().LastHitCode != 11 || !v.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured) || *p != before {
 				t.Fatal("actual default HP/attribution or source immutability")
 			}
 		})
@@ -236,7 +236,7 @@ func TestPixieCollideNative4EA080NPCSelfSourcePlayerDamage(t *testing.T) {
 		events = append(events, "delete")
 	}
 	pixieCollideNative4EA080(p, v, nil, deps)
-	if !slices.Equal(events, []string{"parent", "PlayerDamage", "audio", "delete"}) || v.HealthData.Cur != 192 || v.DamageSource != p || v.DamageType != 11 || v.UpdateDataMonster().Field547 != 2 || v.UpdateDataMonster().Field546 != 11 || p.UpdateData != nil || (*ProjectileCollideData)(p.CollideData).Field4 != 0x12345678 {
+	if !slices.Equal(events, []string{"parent", "PlayerDamage", "audio", "delete"}) || v.HealthData.Cur != 192 || v.DamageSource != p || v.DamageType != 11 || v.UpdateDataMonster().LastHitKind != 2 || v.UpdateDataMonster().LastHitCode != 11 || p.UpdateData != nil || (*ProjectileCollideData)(p.CollideData).Field4 != 0x12345678 {
 		t.Fatal("PixieCollide→NPC PlayerDamage→DefaultDamage integration")
 	}
 }

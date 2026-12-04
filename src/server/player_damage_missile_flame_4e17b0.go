@@ -74,7 +74,7 @@ func playerDamageMonsterMissileFlame4E17B0(
 ) (handled, result bool) {
 	// The entry already applied the real GreatSword defense. A rear hit or
 	// an ineligible NPC action reaches FLAME's original raw-durability tail.
-	return playerDamageMissileFlameTail4E17B0(target, source, weapon, &update.Field547, &update.Field546, damage, typ, runtime)
+	return playerDamageMissileFlameTail4E17B0(target, source, weapon, &update.LastHitKind, &update.LastHitCode, damage, typ, runtime)
 }
 
 func playerDamagePlayerMissileFlame4E17B0(

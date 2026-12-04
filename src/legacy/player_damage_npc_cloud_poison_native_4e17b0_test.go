@@ -49,9 +49,9 @@ func TestPlayerDamageNPCCloudPoisonNative4E17B0CRecords(t *testing.T) {
 						for _, free := range []func(){freeUD, freeNPCUD, freePlayer, freePlayerUD, freeHealth, freeArmorHealth, freeArmorInit} {
 							t.Cleanup(free)
 						}
-						*ud = server.MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 88, Field1: math.Float32bits(0.125), Field518: math.Float32bits(0.9), ArmorEquipFlags: 0x3000000, WeaponEquipFlags: 0x400}
+						*ud = server.MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125), ArmorAbsorptionBits: math.Float32bits(0.9), ArmorEquipFlags: 0x3000000, WeaponEquipFlags: 0x400}
 						ud.AIStack[0].Action = 21
-						*npcUD = server.MonsterUpdateData{Field523_2: 66, Field1: math.Float32bits(0.25)}
+						*npcUD = server.MonsterUpdateData{ElectricHitTicks: 66, DamageCarryBits: math.Float32bits(0.25)}
 						*player = server.Player{PlayerInd: 9}
 						*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 						*health = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
@@ -96,18 +96,18 @@ func TestPlayerDamageNPCCloudPoisonNative4E17B0CRecords(t *testing.T) {
 						if immune {
 							wantHP = 2000
 						}
-						if health.Cur != wantHP || health.Field2 != 2000 || health.Max != 2000 || ud.Field1 != math.Float32bits(0.125) || ud.Field518 != math.Float32bits(0.9) || ud.Field523_2 != 88 || *a != beforeSource || *w != beforeCloud || *armor != beforeArmor || *armorHealth != beforeArmorHealth || *player != beforePlayer || *playerUD != beforePlayerUD {
+						if health.Cur != wantHP || health.Field2 != 2000 || health.Max != 2000 || ud.DamageCarryBits != math.Float32bits(0.125) || ud.ArmorAbsorptionBits != math.Float32bits(0.9) || ud.ElectricHitTicks != 88 || *a != beforeSource || *w != beforeCloud || *armor != beforeArmor || *armorHealth != beforeArmorHealth || *player != beforePlayer || *playerUD != beforePlayerUD {
 							t.Fatalf("native NPC cloud HP=%d want=%d armor=%d", health.Cur, wantHP, armorHealth.Cur)
 						}
 						if immune {
-							if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || ud.Field547 != 0 || ud.StatusFlags != 0 {
+							if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || ud.LastHitKind != 0 || ud.StatusFlags != 0 {
 								t.Fatal("cloud immunity tail changed")
 							}
 							wantType := uint32(w.TypeInd)
 							if source == nil || source == w {
 								wantType = 5
 							}
-							if ud.Field546 != wantType {
+							if ud.LastHitCode != wantType {
 								t.Fatal("immune NPC lost executed PlayerDamage prefix")
 							}
 						} else {
@@ -121,8 +121,8 @@ func TestPlayerDamageNPCCloudPoisonNative4E17B0CRecords(t *testing.T) {
 							if source == nil || source == w {
 								marker, markerType = 2, 5
 							}
-							if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 5 || v.DamageOrigin != wantPos || ud.Field547 != marker || ud.Field546 != markerType || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) {
-								t.Fatalf("native NPC cloud attribution=%p marker=%d/%d", v.DamageSource, ud.Field547, ud.Field546)
+							if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 5 || v.DamageOrigin != wantPos || ud.LastHitKind != marker || ud.LastHitCode != markerType || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) {
+								t.Fatalf("native NPC cloud attribution=%p marker=%d/%d", v.DamageSource, ud.LastHitKind, ud.LastHitCode)
 							}
 						}
 						if (owner == "NPC" || owner == "proxy-NPC") && !immune && srv.IsEnemyTo(v, a) && npcUD.PendingHitFrame != 1400 {

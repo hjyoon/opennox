@@ -123,7 +123,7 @@ func playerDamageReflectShield4E17B0(
 	} else if !target.Class().Has(object.ClassPlayer) {
 		// 004E18D1 selects the NPC hit marker at PE32 offset 2188;
 		// the player marker/observer fields belong to a different layout.
-		target.UpdateDataMonster().Field547 = 0
+		target.UpdateDataMonster().LastHitKind = 0
 	}
 	if missile {
 		runtime.ProjectileReflect(attack, target)
@@ -257,10 +257,10 @@ func playerDamageShieldBlock4E17B0(
 		}
 	} else if !playerTarget {
 		ud := target.UpdateDataMonster()
-		ud.Field547 = 0
+		ud.LastHitKind = 0
 		if (weapon != nil && source != weapon) || (weapon == nil && (typ == object.DamageClaw || typ == object.DamageCrush)) {
 			// 004E1B0D writes the NPC marker/type before block audio or wear.
-			ud.Field547, ud.Field546 = 1, uint32(attack.TypeInd)
+			ud.LastHitKind, ud.LastHitCode = 1, uint32(attack.TypeInd)
 		}
 	}
 	runtime.Audio(878, target)
@@ -464,17 +464,17 @@ func playerDamageMonsterMissilePierce4E17B0(
 	// the binary32 amount/carry spills and signed-DWORD conversion.
 	scaled := playerDamageFullArmorAmount4E17B0(armorValue, damage)
 	live := target.UpdateDataMonster()
-	effective, remaining := playerDamagePhysicalCarry4E17B0(scaled, math.Float32frombits(live.Field1))
+	effective, remaining := playerDamagePhysicalCarry4E17B0(scaled, math.Float32frombits(live.DamageCarryBits))
 	if !playerDamageArmorReady4E17B0(target, runtime) {
 		return playerDamageUnsupported4E17B0(runtime, "armor durability callback", target, source, weapon, damage, typ)
 	}
-	update.Field547 = 1
-	update.Field546 = uint32(weapon.TypeInd)
-	live.Field1 = math.Float32bits(remaining)
+	update.LastHitKind = 1
+	update.LastHitCode = uint32(weapon.TypeInd)
+	live.DamageCarryBits = math.Float32bits(remaining)
 	playerDamageApplyArmor4E17B0(target, source, weapon, damage-effective, typ, runtime)
-	if update.Field547 == 0 {
-		update.Field547 = 2
-		update.Field546 = uint32(typ)
+	if update.LastHitKind == 0 {
+		update.LastHitKind = 2
+		update.LastHitCode = uint32(typ)
 	}
 	if damage > 0 && effective == 0 {
 		effective = 1
@@ -553,10 +553,10 @@ func playerDamageMonster4E17B0(
 	// defense callbacks. Carry (004E20F0) and armor wear (004E2180) reload
 	// their own live update; the hit marker remains on this cached base.
 	update := target.UpdateDataMonster()
-	armorValue := math.Float32frombits(update.Field518)
+	armorValue := math.Float32frombits(update.ArmorAbsorptionBits)
 	greatSword := playerDamageGreatSwordContext4E17B0{
 		weaponFlags: update.WeaponEquipFlags, armorFlags: update.ArmorEquipFlags,
-		marker: &update.Field547, markerType: &update.Field546,
+		marker: &update.LastHitKind, markerType: &update.LastHitCode,
 	}
 	if source == nil && weapon == nil && typ == object.DamageBlade {
 		return playerDamageNPCScriptBlade4E17B0(target, greatSword, armorValue, damage, runtime)
@@ -580,7 +580,7 @@ func playerDamageMonster4E17B0(
 	if playerDamageWorldExplosionShape4E17B0(source, weapon, typ) || weapon == nil && typ == object.DamageExplosion &&
 		(source == nil || (source.Class().HasAny(object.MaskUnits) &&
 			!source.Class().HasAny(object.ClassMissile|object.ClassWeapon|object.ClassWand))) {
-		update.Field547 = 0
+		update.LastHitKind = 0
 		if source != nil {
 			attackPos := source.PrevPos
 			if runtime.BlockSourceOnlyExcluded == nil {
@@ -648,8 +648,8 @@ func playerDamageMonster4E17B0(
 		var effective int32
 		PlayerDamageCarry4E20F0(target, &effective, scaled)
 		playerDamageApplyArmor4E17B0(target, source, weapon, damage-effective, typ, runtime)
-		if update.Field547 == 0 {
-			update.Field547, update.Field546 = 2, uint32(typ)
+		if update.LastHitKind == 0 {
+			update.LastHitKind, update.LastHitCode = 2, uint32(typ)
 		}
 		if damage > 0 && effective == 0 {
 			effective = 1
@@ -672,7 +672,7 @@ func playerDamageMonster4E17B0(
 	// Nonmissile strikes skip Reflect, but keep the cached marker clear,
 	// PrevPos snapshot and one exclusion/facing check before defenses.
 	if playerDamageMonsterImpactShape4E17B0(source, weapon, typ) || playerDamageNPCMonsterSelfStrikeShape4E17B0(source, weapon, typ) {
-		update.Field547 = 0
+		update.LastHitKind = 0
 		attackPos := weapon.PrevPos
 		if runtime.BlockSourceExcluded == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing NPC self-weapon IMPACT exclusion service", target, source, weapon, damage, typ)
@@ -708,7 +708,7 @@ func playerDamageMonster4E17B0(
 		(source == weapon || (source != nil && source.UpdateData != nil &&
 			source.Class().HasAny(object.MaskUnits) && !source.Class().HasAny(object.ClassWeapon|object.ClassWand|object.ClassMissile)))
 	if zapRay {
-		update.Field547 = 0
+		update.LastHitKind = 0
 		if target.HasEnchant(playerDamageReflectEnchant4E17B0) {
 			if runtime.BlockDirection == nil {
 				return playerDamageUnsupported4E17B0(runtime, "missing NPC ZAP_RAY Reflect direction service", target, source, weapon, damage, typ)
@@ -738,7 +738,7 @@ func playerDamageMonster4E17B0(
 		if source != weapon {
 			// 004E1B0D reads the live type after exclusions, but keeps the
 			// entry update base, even when a callback replaces UpdateData.
-			update.Field547, update.Field546 = 1, uint32(weapon.TypeInd)
+			update.LastHitKind, update.LastHitCode = 1, uint32(weapon.TypeInd)
 		}
 		if !excluded {
 			if runtime.BlockDirection == nil {
@@ -801,8 +801,8 @@ func playerDamageMonster4E17B0(
 		}
 		// Nonmissile type 16 skips GreatSword at 004E1C23 and enters
 		// 004E1E83 raw: no armor, electric scale, carry or hurt state.
-		if update.Field547 == 0 {
-			update.Field547, update.Field546 = 2, uint32(typ)
+		if update.LastHitKind == 0 {
+			update.LastHitKind, update.LastHitCode = 2, uint32(typ)
 		}
 		effective := damage
 		if runtime.GodMode != nil && runtime.GodMode() && target.Class().Has(object.ClassPlayer) {
@@ -907,13 +907,13 @@ func playerDamageMonster4E17B0(
 	if !playerDamageArmorReady4E17B0(target, runtime) {
 		return playerDamageUnsupported4E17B0(runtime, "armor durability callback", target, source, weapon, damage, typ)
 	}
-	update.Field547 = 0
+	update.LastHitKind = 0
 	if weapon != nil && weapon != source {
-		update.Field547 = 1
-		update.Field546 = uint32(weapon.TypeInd)
+		update.LastHitKind = 1
+		update.LastHitCode = uint32(weapon.TypeInd)
 	} else if weapon == nil && (typ == object.DamageClaw || typ == object.DamageCrush) {
-		update.Field547 = 1
-		update.Field546 = uint32(source.TypeInd)
+		update.LastHitKind = 1
+		update.LastHitCode = uint32(source.TypeInd)
 	}
 	var scaled float32
 	if crush {
@@ -929,17 +929,17 @@ func playerDamageMonster4E17B0(
 	} else {
 		live := target.UpdateDataMonster()
 		var carry float32
-		effective, carry = playerDamagePhysicalCarry4E17B0(scaled, math.Float32frombits(live.Field1))
-		live.Field1 = math.Float32bits(carry)
+		effective, carry = playerDamagePhysicalCarry4E17B0(scaled, math.Float32frombits(live.DamageCarryBits))
+		live.DamageCarryBits = math.Float32bits(carry)
 	}
 	remaining := damage
 	if crush {
 		remaining = damage - effective
 	}
 	playerDamageApplyArmor4E17B0(target, source, weapon, remaining, typ, runtime)
-	if update.Field547 == 0 {
-		update.Field547 = 2
-		update.Field546 = uint32(typ)
+	if update.LastHitKind == 0 {
+		update.LastHitKind = 2
+		update.LastHitCode = uint32(typ)
 	}
 	if damage > 0 && effective == 0 {
 		effective = 1

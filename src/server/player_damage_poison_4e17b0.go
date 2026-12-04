@@ -16,8 +16,8 @@ func playerDamageMonsterPoison4E17B0(
 		return playerDamageUnsupported4E17B0(runtime, "missing default damage service", target, nil, nil, damage, object.DamagePoison)
 	}
 	update := target.UpdateDataMonster()
-	update.Field547 = 2
-	update.Field546 = uint32(object.DamagePoison)
+	update.LastHitKind = 2
+	update.LastHitCode = uint32(object.DamagePoison)
 	if quest {
 		before := damage
 		// GAME.EXE spills the binary64 product to binary32 before FISTP.

@@ -17,22 +17,22 @@ func playerDamageSourceLessNPC4E17B0(target *Object, damage int32, typ object.Da
 		if !target.Class().Has(object.ClassMonster) || target.Class().Has(object.ClassPlayer) || target.UpdateData == nil {
 			return nil
 		}
-		return &target.UpdateDataMonster().Field1
+		return &target.UpdateDataMonster().DamageCarryBits
 	}
 	if liveCarry() == nil || r.DefaultDamage == nil {
 		return playerDamageUnsupported4E17B0(r, "missing source-less NPC update/default service", target, nil, nil, damage, typ)
 	}
 	cached := target.UpdateDataMonster()
-	absorption := math.Float32frombits(cached.Field518)
+	absorption := math.Float32frombits(cached.ArmorAbsorptionBits)
 	if typ == object.DamageLava {
 		// Preserve the common Coop query and cached NPC record, then use
 		// the environment tail's raw wear and original Quest conversion.
 		return playerDamageNPCEnvironment4E17B0(target, nil, nil, playerDamageGreatSwordContext4E17B0{
-			marker: &cached.Field547, markerType: &cached.Field546,
+			marker: &cached.LastHitKind, markerType: &cached.LastHitCode,
 		}, absorption, damage, typ, r)
 	}
-	cached.Field547 = 0
+	cached.LastHitKind = 0
 	return playerDamageSourceLessSwitch4E17B0(target, damage, typ, playerDamageSourceLessRecord4E17B0{
-		absorption: absorption, marker: &cached.Field547, markerType: &cached.Field546, carry: liveCarry,
+		absorption: absorption, marker: &cached.LastHitKind, markerType: &cached.LastHitCode, carry: liveCarry,
 	}, r)
 }

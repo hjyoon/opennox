@@ -316,7 +316,7 @@ func (f *e2eTrapProjectileFixture) begin() {
 	if f.victim == "player" {
 		armor = f.unit.UpdateDataPlayer().ArmorAbsorptionBits
 	} else {
-		armor = f.unit.UpdateDataMonster().Field518
+		armor = f.unit.UpdateDataMonster().ArmorAbsorptionBits
 	}
 	f.raw, f.typ = 96, object.DamageFlame
 	switch f.kind {

@@ -116,7 +116,7 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 			}
 			update.WeaponEquipFlags, update.ArmorEquipFlags = 0x102, 0x89abcdef
 			update.Field516, update.Field517 = 0x2468ace0, 0x55667788
-			update.SpellSummonZombieFlags, update.Field518 = 0xcafebabe, 0x3f400000
+			update.SpellSummonZombieFlags, update.ArmorAbsorptionBits = 0xcafebabe, 0x3f400000
 			update.Field120_0, update.Field120_1, update.Field120_2, update.Field120_3 = 0x91, 0x82, 0x73, 0x64
 
 			var items [4]*server.Object

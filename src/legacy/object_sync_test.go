@@ -233,9 +233,9 @@ func TestObjectSetNPCColorCWrapperMatchesGo(t *testing.T) {
 	defer freeUD()
 	ud := (*server.MonsterUpdateData)(udMem)
 	*ud = server.MonsterUpdateData{
-		Field518:   0x13579BDF,
-		Field523_2: 0x24,
-		Field523_3: 0x68,
+		ArmorAbsorptionBits: 0x13579BDF,
+		ElectricHitTicks:    0x24,
+		Field523_3:          0x68,
 	}
 	for i := range ud.Color {
 		ud.Color[i] = server.Color3{R: byte(0x10 + i), G: byte(0x20 + i), B: byte(0x30 + i)}
@@ -263,8 +263,8 @@ func TestObjectSetNPCColorCWrapperMatchesGo(t *testing.T) {
 	if resultOffset != wantOffset {
 		t.Errorf("return offset: C wrapper = %d, want %d", resultOffset, wantOffset)
 	}
-	if ud.Color != wantUD.Color || ud.Field518 != wantUD.Field518 ||
-		ud.Field523_2 != wantUD.Field523_2 || ud.Field523_3 != wantUD.Field523_3 {
+	if ud.Color != wantUD.Color || ud.ArmorAbsorptionBits != wantUD.ArmorAbsorptionBits ||
+		ud.ElectricHitTicks != wantUD.ElectricHitTicks || ud.Field523_3 != wantUD.Field523_3 {
 		t.Error("C wrapper NPC update data differs from the Go implementation")
 	}
 	if got.PendingSyncMask != want.PendingSyncMask || got.RecipientSyncFlags != want.RecipientSyncFlags {

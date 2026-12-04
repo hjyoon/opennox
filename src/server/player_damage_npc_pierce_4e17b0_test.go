@@ -20,7 +20,7 @@ func playerDamageNPCPierceFixture4E17B0(t *testing.T) (*Object, *Object, *Object
 	target.ObjClass, target.ObjSubClass = object.ClassMonster, 0x11012
 	target.HealthData = &HealthData{Cur: 20, Max: 20}
 	update := target.UpdateDataMonster()
-	update.Field518, update.Field547, update.Field546 = math.Float32bits(0.25), 99, 77
+	update.ArmorAbsorptionBits, update.LastHitKind, update.LastHitCode = math.Float32bits(0.25), 99, 77
 	var damages []int32
 	tail.DamageClear = func(v *Object, d int32) {
 		damages = append(damages, d)
@@ -79,14 +79,14 @@ func TestPlayerDamageNPCPierce4E17B0FractionalCarry(t *testing.T) {
 						beforePlayer = *source.UpdateDataPlayer()
 					}
 					update := target.UpdateDataMonster()
-					update.Field523_2 = 0x34
+					update.ElectricHitTicks = 0x34
 					for hit, initialCarry := range []float32{0, 0.25, 0.5} {
 						original := npcPhysicalOriginal4E17B0(t, fmt.Sprintf("fractional-hit-%d", hit), 3, .25, initialCarry)
 						if h, result := PlayerDamageNative4E17B0(target, source, arrow, 3, object.DamageImpale, r); !h || !result {
 							t.Fatalf("hit %d = %t/%t", hit, h, result)
 						}
-						if update.Field1 != original.Carry || update.Field547 != 1 || update.Field546 != uint32(arrow.TypeInd) {
-							t.Fatalf("hit %d carry=%g marker=%d/%d", hit, math.Float32frombits(update.Field1), update.Field547, update.Field546)
+						if update.DamageCarryBits != original.Carry || update.LastHitKind != 1 || update.LastHitCode != uint32(arrow.TypeInd) {
+							t.Fatalf("hit %d carry=%g marker=%d/%d", hit, math.Float32frombits(update.DamageCarryBits), update.LastHitKind, update.LastHitCode)
 						}
 					}
 					if playerSource && (*source != beforeSource || *source.UpdateDataPlayer() != beforePlayer) {
@@ -97,7 +97,7 @@ func TestPlayerDamageNPCPierce4E17B0FractionalCarry(t *testing.T) {
 						wantPos = arrow.PrevPos
 					}
 					if !reflect.DeepEqual(*damages, []int32{2, 2, 2}) || target.HealthData.Cur != 14 ||
-						update.Field523_2 != 0x34 || !update.StatusFlags.Has(object.MonStatusInjured) ||
+						update.ElectricHitTicks != 0x34 || !update.StatusFlags.Has(object.MonStatusInjured) ||
 						target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 || target.DamageOrigin != wantPos || (!playerSource && source.UpdateDataMonster().PendingHitFrame != 700) {
 						t.Fatalf("damage=%v HP=%d position=%v", *damages, target.HealthData.Cur, target.DamageOrigin)
 					}
@@ -127,7 +127,7 @@ func TestPlayerDamageNPCPierce4E17B0ArmorBeforeQuestAndMinimum(t *testing.T) {
 				t.Run(tc.name, func(t *testing.T) {
 					target, source, arrow, r, _ := playerDamageNPCPierceSourceFixture4E17B0(t, playerSource)
 					ud := target.UpdateDataMonster()
-					ud.Field518, ud.Field1 = math.Float32bits(tc.armor), math.Float32bits(tc.carry)
+					ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(tc.armor), math.Float32bits(tc.carry)
 					itemCarry := damageArmorCarryFixture4E17B0(0.25)
 					item := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped,
 						Damage:     unsafe.Pointer(new(byte)),
@@ -137,8 +137,8 @@ func TestPlayerDamageNPCPierce4E17B0ArmorBeforeQuestAndMinimum(t *testing.T) {
 					r.ItemArmorValue = func(*Object) float32 { return tc.armor }
 					r.CanDamageArmor = func(v *Object) bool { return v == item }
 					r.DamageArmor = func(v, a, w *Object, d int32, typ object.DamageType) bool {
-						if v != item || a != source || w != arrow || d != tc.wear || typ != object.DamageImpale || ud.Field547 != 1 || ud.Field546 != uint32(arrow.TypeInd) {
-							t.Fatalf("armor damage/order=%d marker=%d/%d", d, ud.Field547, ud.Field546)
+						if v != item || a != source || w != arrow || d != tc.wear || typ != object.DamageImpale || ud.LastHitKind != 1 || ud.LastHitCode != uint32(arrow.TypeInd) {
+							t.Fatalf("armor damage/order=%d marker=%d/%d", d, ud.LastHitKind, ud.LastHitCode)
 						}
 						events = append(events, "armor")
 						v.HealthData.Cur -= uint16(d)
@@ -163,8 +163,8 @@ func TestPlayerDamageNPCPierce4E17B0ArmorBeforeQuestAndMinimum(t *testing.T) {
 					if tc.wear > 0 {
 						wantEvents = []string{"armor", "quest", "HP"}
 					}
-					if !reflect.DeepEqual(events, wantEvents) || math.Float32frombits(ud.Field1) != tc.wantCarry || math.Float32bits(*itemCarry) != wantItemCarryBits {
-						t.Fatalf("events=%v HP carry=%g armor carry=%g", events, math.Float32frombits(ud.Field1), *itemCarry)
+					if !reflect.DeepEqual(events, wantEvents) || math.Float32frombits(ud.DamageCarryBits) != tc.wantCarry || math.Float32bits(*itemCarry) != wantItemCarryBits {
+						t.Fatalf("events=%v HP carry=%g armor carry=%g", events, math.Float32frombits(ud.DamageCarryBits), *itemCarry)
 					}
 				})
 			}
@@ -179,12 +179,12 @@ func TestPlayerDamageNPCPierce4E17B0CachedArmorAndLiveCarry(t *testing.T) {
 			old := target.UpdateDataMonster()
 			old.ArmorEquipFlags, old.AIStackInd = 0x1000000, 0
 			old.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)
-			live := &MonsterUpdateData{Field518: math.Float32bits(0.5), Field1: math.Float32bits(0.25)}
+			live := &MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.25)}
 			r.BlockDirection = func(v *Object, p types.Pointf) bool {
 				if v != target || p != arrow.PrevPos {
 					t.Fatal("ordinary shield must face previous position")
 				}
-				old.Field518 = math.Float32bits(0.75)
+				old.ArmorAbsorptionBits = math.Float32bits(0.75)
 				target.UpdateData = unsafe.Pointer(live)
 				return false
 			}
@@ -195,14 +195,14 @@ func TestPlayerDamageNPCPierce4E17B0CachedArmorAndLiveCarry(t *testing.T) {
 			r.ItemArmorValue = func(*Object) float32 { return 0.25 }
 			r.CanDamageArmor = func(v *Object) bool { return v == item }
 			r.DamageArmor = func(v, a, w *Object, d int32, typ object.DamageType) bool {
-				if v != item || a != source || w != arrow || d != 1 || typ != object.DamageImpale || old.Field547 != 1 || old.Field546 != uint32(arrow.TypeInd) || live.Field1 != math.Float32bits(0.25) {
-					t.Fatalf("cached absorption/live durability: wear=%d marker=%d/%d", d, old.Field547, old.Field546)
+				if v != item || a != source || w != arrow || d != 1 || typ != object.DamageImpale || old.LastHitKind != 1 || old.LastHitCode != uint32(arrow.TypeInd) || live.DamageCarryBits != math.Float32bits(0.25) {
+					t.Fatalf("cached absorption/live durability: wear=%d marker=%d/%d", d, old.LastHitKind, old.LastHitCode)
 				}
 				v.HealthData.Cur--
 				return true
 			}
 			if h, result := PlayerDamageNative4E17B0(target, source, arrow, 8, object.DamageImpale, r); !h || !result ||
-				!reflect.DeepEqual(*damages, []int32{6}) || target.HealthData.Cur != 14 || item.HealthData.Cur != 49 || *itemCarry != 0 || old.Field1 != 0 || live.Field1 != math.Float32bits(0.25) || live.Field547 != 1 {
+				!reflect.DeepEqual(*damages, []int32{6}) || target.HealthData.Cur != 14 || item.HealthData.Cur != 49 || *itemCarry != 0 || old.DamageCarryBits != 0 || live.DamageCarryBits != math.Float32bits(0.25) || live.LastHitKind != 1 {
 				t.Fatalf("cached/live result=%t/%t HP=%d armor=%d damages=%v", h, result, target.HealthData.Cur, item.HealthData.Cur, *damages)
 			}
 		})
@@ -223,13 +223,13 @@ func TestPlayerDamageNPCPierce4E17B0AbsorptionBinary32Boundary(t *testing.T) {
 				original := npcPhysicalOriginal4E17B0(t, fmt.Sprintf("binary32-%g", tc.armor), tc.damage, tc.armor, 0)
 				target, source, arrow, r, _ := playerDamageNPCPierceSourceFixture4E17B0(t, playerSource)
 				ud := target.UpdateDataMonster()
-				ud.Field518 = math.Float32bits(tc.armor)
+				ud.ArmorAbsorptionBits = math.Float32bits(tc.armor)
 				// 004E1F84 subtracts/multiplies in the wider x87 format, then
 				// spills to binary32 before 004E20F0. Rounding 1-armor to binary32
 				// prematurely gives a different fractional carry for all three.
 				if h, result := PlayerDamageNative4E17B0(target, source, arrow, tc.damage, object.DamageImpale, r); !h || !result ||
-					target.HealthData.Cur != uint16(20-original.Damage) || ud.Field1 != original.Carry {
-					t.Fatalf("armor=%g damage=%d result=%t/%t HP=%d carry=%08x, want HP=%d carry=%08x", tc.armor, tc.damage, h, result, target.HealthData.Cur, ud.Field1, 20-original.Damage, original.Carry)
+					target.HealthData.Cur != uint16(20-original.Damage) || ud.DamageCarryBits != original.Carry {
+					t.Fatalf("armor=%g damage=%d result=%t/%t HP=%d carry=%08x, want HP=%d carry=%08x", tc.armor, tc.damage, h, result, target.HealthData.Cur, ud.DamageCarryBits, 20-original.Damage, original.Carry)
 				}
 			}
 		})
@@ -241,7 +241,7 @@ func TestPlayerDamageNPCPierce4E17B0WearClearsCachedMarker(t *testing.T) {
 		t.Run(fmt.Sprintf("player-source-%t", playerSource), func(t *testing.T) {
 			target, source, arrow, r, damages := playerDamageNPCPierceSourceFixture4E17B0(t, playerSource)
 			cached := target.UpdateDataMonster()
-			live := &MonsterUpdateData{Field1: math.Float32bits(-0.125), Field518: math.Float32bits(0.875)}
+			live := &MonsterUpdateData{DamageCarryBits: math.Float32bits(-0.125), ArmorAbsorptionBits: math.Float32bits(0.875)}
 			itemCarry := damageArmorCarryFixture4E17B0(0)
 			item := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, Damage: unsafe.Pointer(new(byte)), HealthData: &HealthData{Cur: 50},
 				UpdateData: unsafe.Pointer(itemCarry), InitData: unsafe.Pointer(&ModifierInitData{})}
@@ -250,26 +250,26 @@ func TestPlayerDamageNPCPierce4E17B0WearClearsCachedMarker(t *testing.T) {
 			r.CanDamageArmor = func(v *Object) bool { return v == item }
 			r.DamageArmor = func(v, a, w *Object, d int32, typ object.DamageType) bool {
 				if v != item || a != source || w != arrow || d != 1 || typ != object.DamageImpale ||
-					cached.Field547 != 1 || cached.Field546 != uint32(arrow.TypeInd) || cached.Field1 != math.Float32bits(0.25) {
+					cached.LastHitKind != 1 || cached.LastHitCode != uint32(arrow.TypeInd) || cached.DamageCarryBits != math.Float32bits(0.25) {
 					t.Fatal("durability occurred before the missile marker/carry")
 				}
-				cached.Field547, cached.Field546 = 0, 99
+				cached.LastHitKind, cached.LastHitCode = 0, 99
 				target.UpdateData = unsafe.Pointer(live)
 				v.HealthData.Cur--
 				return true
 			}
 			tail := r.DefaultDamage
 			r.DefaultDamage = func(v, a, w *Object, d int32, typ object.DamageType) bool {
-				if cached.Field547 != 2 || cached.Field546 != uint32(object.DamageImpale) || live.Field547 != 0 || d != 2 {
+				if cached.LastHitKind != 2 || cached.LastHitCode != uint32(object.DamageImpale) || live.LastHitKind != 0 || d != 2 {
 					t.Fatal("cached marker fallback must precede the live DefaultDamage tail")
 				}
 				return tail(v, a, w, d, typ)
 			}
 			if h, result := PlayerDamageNative4E17B0(target, source, arrow, 3, object.DamageImpale, r); !h || !result ||
 				!reflect.DeepEqual(*damages, []int32{2}) || target.HealthData.Cur != 18 || item.HealthData.Cur != 49 ||
-				cached.Field547 != 2 || cached.Field546 != 3 || cached.Field1 != math.Float32bits(0.25) || *itemCarry != 0 ||
-				live.Field547 != 1 || live.Field546 != uint32(arrow.TypeInd) || live.Field1 != math.Float32bits(-0.125) {
-				t.Fatalf("wear/live marker result=%t/%t cached=%d/%d live=%d/%d damage=%v", h, result, cached.Field547, cached.Field546, live.Field547, live.Field546, *damages)
+				cached.LastHitKind != 2 || cached.LastHitCode != 3 || cached.DamageCarryBits != math.Float32bits(0.25) || *itemCarry != 0 ||
+				live.LastHitKind != 1 || live.LastHitCode != uint32(arrow.TypeInd) || live.DamageCarryBits != math.Float32bits(-0.125) {
+				t.Fatalf("wear/live marker result=%t/%t cached=%d/%d live=%d/%d damage=%v", h, result, cached.LastHitKind, cached.LastHitCode, live.LastHitKind, live.LastHitCode, *damages)
 			}
 		})
 	}
@@ -350,7 +350,7 @@ func TestPlayerDamageNPCPierce4E17B0PlayerArmorDefendArguments(t *testing.T) {
 	r.CanDamageArmor = func(got *Object) bool { return got == item }
 	r.DamageArmor = func(got, attacker, weapon *Object, amount int32, typ object.DamageType) bool {
 		if got != item || attacker != source || weapon != arrow || amount != 1 || typ != object.DamageImpale ||
-			ud.Field547 != 1 || ud.Field546 != uint32(arrow.TypeInd) || ud.Field1 != math.Float32bits(0.25) || *carry != -0.25 {
+			ud.LastHitKind != 1 || ud.LastHitCode != uint32(arrow.TypeInd) || ud.DamageCarryBits != math.Float32bits(0.25) || *carry != -0.25 {
 			t.Fatal("durability must receive the player source after missile marker/carry")
 		}
 		events = append(events, "armor")
@@ -406,8 +406,8 @@ func TestPlayerDamageNPCPierce4E17B0PlayerFriendlyCampaignStillWearsArmor(t *tes
 	// incorrectly suppress all PlayerDamage side effects.
 	if h, result := PlayerDamageNative4E17B0(target, source, arrow, 3, object.DamageImpale, r); !h || !result ||
 		target.HealthData.Cur != 20 || item.HealthData.Cur != 49 || wear != 1 ||
-		target.UpdateDataMonster().Field1 != math.Float32bits(0.25) || target.UpdateDataMonster().Field547 != 0 ||
-		target.UpdateDataMonster().Field546 != uint32(arrow.TypeInd) ||
+		target.UpdateDataMonster().DamageCarryBits != math.Float32bits(0.25) || target.UpdateDataMonster().LastHitKind != 0 ||
+		target.UpdateDataMonster().LastHitCode != uint32(arrow.TypeInd) ||
 		target.DamageSource != nil || target.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured) {
 		t.Fatalf("friendly result=%t/%t HP=%d armor=%d wear=%d", h, result, target.HealthData.Cur, item.HealthData.Cur, wear)
 	}

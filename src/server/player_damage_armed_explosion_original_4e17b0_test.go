@@ -58,7 +58,7 @@ func TestPlayerDamageArmedExplosion4E17B0OriginalTranscript(t *testing.T) {
 				u.State = PlayerState13
 			} else {
 				u := (*MonsterUpdateData)(ptr)
-				u.Field518, u.Field1, u.Field547, u.Field546 = math.Float32bits(absorption), math.Float32bits(carry), marker, kind
+				u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(absorption), math.Float32bits(carry), marker, kind
 				u.AIStackInd, u.AIStack[0].Action = 0, 0
 			}
 		}
@@ -70,7 +70,7 @@ func TestPlayerDamageArmedExplosion4E17B0OriginalTranscript(t *testing.T) {
 				return &u.Field76, &u.Field75
 			}
 			u := (*MonsterUpdateData)(ptr)
-			return &u.Field547, &u.Field546
+			return &u.LastHitKind, &u.LastHitCode
 		}
 		shieldMode := map[int]bool{7: true, 8: true, 9: true, 10: true, 12: true, 19: true, 20: true, 21: true, 22: true, 26: true}[mode]
 		item, second := &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped, HealthData: &HealthData{}}, &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped, HealthData: &HealthData{}}
@@ -309,7 +309,7 @@ func TestPlayerDamageArmedExplosion4E17B0OriginalTranscript(t *testing.T) {
 				return u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits
 			}
 			u := (*MonsterUpdateData)(ptr)
-			return u.Field547, u.Field546, u.Field1, u.Field518
+			return u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits
 		}
 		cm, ck, cc, _ := fields(entry)
 		lm, lk, lc, la := fields(v.UpdateData)

@@ -304,10 +304,10 @@ func TestDefaultDamageWorld4E0B30ScriptedMonsterCrushTail(t *testing.T) {
 	}
 	if target.HealthData.Cur != 13 || target.DamageOrigin != source.PrevPos || target.DamageSource != weapon ||
 		target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 750 ||
-		!update.StatusFlags.Has(object.MonStatusInjured) || update.Field547 != 1 || update.Field546 != 110 {
+		!update.StatusFlags.Has(object.MonStatusInjured) || update.LastHitKind != 1 || update.LastHitCode != 110 {
 		t.Fatalf("scripted monster state = hp:%d pos:%v source:%p type:%d frame:%d status:%#x hit:%d/%d",
 			target.HealthData.Cur, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame,
-			update.StatusFlags, update.Field546, update.Field547)
+			update.StatusFlags, update.LastHitCode, update.LastHitKind)
 	}
 	if !reflect.DeepEqual(events, []string{"buff-off", "late-defend", "sound", "damage"}) {
 		t.Fatalf("events = %v", events)
@@ -562,7 +562,7 @@ func TestDefaultDamageWorld4E0B30AllowsInertWeaponModifiers(t *testing.T) {
 }
 
 func TestDefaultDamageWorld4E0B30OrdinaryMonsterBlade(t *testing.T) {
-	update := &MonsterUpdateData{Field547: 99}
+	update := &MonsterUpdateData{LastHitKind: 99}
 	target := &Object{
 		ObjClass:    object.ClassMonster,
 		ObjSubClass: 0x202,
@@ -614,8 +614,8 @@ func TestDefaultDamageWorld4E0B30OrdinaryMonsterBlade(t *testing.T) {
 	if target.DamageOrigin != source.PrevPos || target.DamageSource != weapon || target.DamageType != 0 || target.DamageFrame != 700 {
 		t.Fatalf("target metadata = pos:%+v source:%p type:%d frame:%d", target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
-	if !update.StatusFlags.Has(object.MonStatusInjured) || update.Field546 != uint32(weapon.TypeInd) || update.Field547 != 1 {
-		t.Fatalf("monster hit state = status:%#x field546:%d field547:%d", update.StatusFlags, update.Field546, update.Field547)
+	if !update.StatusFlags.Has(object.MonStatusInjured) || update.LastHitCode != uint32(weapon.TypeInd) || update.LastHitKind != 1 {
+		t.Fatalf("monster hit state = status:%#x field546:%d field547:%d", update.StatusFlags, update.LastHitCode, update.LastHitKind)
 	}
 	want := []string{"buff-off", "sound", "field-guide", "damage"}
 	if len(events) != len(want) {
@@ -629,7 +629,7 @@ func TestDefaultDamageWorld4E0B30OrdinaryMonsterBlade(t *testing.T) {
 }
 
 func TestDefaultDamageWorld4E0B30SourceLessScriptedMonsterBlade(t *testing.T) {
-	update := &MonsterUpdateData{Field547: 99}
+	update := &MonsterUpdateData{LastHitKind: 99}
 	target := &Object{
 		ObjClass:     object.ClassMonster,
 		ObjSubClass:  0x202,
@@ -677,10 +677,10 @@ func TestDefaultDamageWorld4E0B30SourceLessScriptedMonsterBlade(t *testing.T) {
 	}
 	if target.HealthData.Cur != 0 || target.DamageOrigin != (types.Pointf{}) || target.DamageSource != nil ||
 		target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != 701 ||
-		!update.StatusFlags.Has(object.MonStatusInjured) || update.Field546 != uint32(object.DamageBlade) || update.Field547 != 2 {
+		!update.StatusFlags.Has(object.MonStatusInjured) || update.LastHitCode != uint32(object.DamageBlade) || update.LastHitKind != 2 {
 		t.Fatalf("source-less scripted BLADE state: hp=%d pos=%+v source=%p type=%d frame=%d status=%#x field546=%d field547=%d",
 			target.HealthData.Cur, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame,
-			update.StatusFlags, update.Field546, update.Field547)
+			update.StatusFlags, update.LastHitCode, update.LastHitKind)
 	}
 	if !slices.Equal(events, []string{"sound", "field-guide", "damage"}) {
 		t.Fatalf("events = %v", events)
@@ -791,10 +791,10 @@ func TestDefaultDamageWorld4E0B30SourceLessElectricMonster(t *testing.T) {
 			}
 			if protection != 1 || sound != 1 || damage != 1 || target.DamageSource != nil ||
 				target.DamageOrigin != (types.Pointf{}) || target.DamageType != uint32(typ) || target.DamageFrame != 1200 ||
-				!update.StatusFlags.Has(object.MonStatusInjured) || update.Field546 != uint32(typ) || update.Field547 != 2 {
+				!update.StatusFlags.Has(object.MonStatusInjured) || update.LastHitCode != uint32(typ) || update.LastHitKind != 2 {
 				t.Fatalf("source-less electric state: protection=%d sound=%d damage=%d source=%p pos=%+v type=%d frame=%d status=%#x field546=%d field547=%d",
 					protection, sound, damage, target.DamageSource, target.DamageOrigin, target.DamageType, target.DamageFrame,
-					update.StatusFlags, update.Field546, update.Field547)
+					update.StatusFlags, update.LastHitCode, update.LastHitKind)
 			}
 		})
 	}
@@ -850,7 +850,7 @@ func TestDefaultDamageWorld4E0B30MonsterElectricMonster(t *testing.T) {
 }
 
 func TestDefaultDamageWorld4E0B30SelfSourcedMissileImpactMonster(t *testing.T) {
-	targetUpdate := &MonsterUpdateData{Field547: 99}
+	targetUpdate := &MonsterUpdateData{LastHitKind: 99}
 	target := &Object{
 		ObjClass:    object.ClassMonster,
 		ObjSubClass: 0x10002,
@@ -913,9 +913,9 @@ func TestDefaultDamageWorld4E0B30SelfSourcedMissileImpactMonster(t *testing.T) {
 			target.HealthData.Cur, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 	if !targetUpdate.StatusFlags.Has(object.MonStatusInjured) ||
-		targetUpdate.Field546 != uint32(object.DamageImpact) || targetUpdate.Field547 != 2 {
+		targetUpdate.LastHitCode != uint32(object.DamageImpact) || targetUpdate.LastHitKind != 2 {
 		t.Fatalf("monster hit state = status:%#x type:%d latch:%d",
-			targetUpdate.StatusFlags, targetUpdate.Field546, targetUpdate.Field547)
+			targetUpdate.StatusFlags, targetUpdate.LastHitCode, targetUpdate.LastHitKind)
 	}
 	want := []string{"enemy", "buff-off", "sound", "field-guide", "damage"}
 	if !reflect.DeepEqual(events, want) {
@@ -971,12 +971,12 @@ func TestDefaultDamageWorld4E0B30MonsterFiredMissileImpactMonster(t *testing.T) 
 	}
 	if target.HealthData.Cur != 29 || target.DamageOrigin != missile.PrevPos || target.DamageSource != missile ||
 		target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1241 ||
-		!targetUpdate.StatusFlags.Has(object.MonStatusInjured) || targetUpdate.Field546 != uint32(missile.TypeInd) ||
-		targetUpdate.Field547 != 1 || sourceUpdate.PendingHitFrame != 1241 ||
+		!targetUpdate.StatusFlags.Has(object.MonStatusInjured) || targetUpdate.LastHitCode != uint32(missile.TypeInd) ||
+		targetUpdate.LastHitKind != 1 || sourceUpdate.PendingHitFrame != 1241 ||
 		enemyChecks != 1 || hitSounds != 1 || damaged != 1 {
 		t.Fatalf("missile impact state = health:%d pos:%+v source:%p type:%d frame:%d status:%#x hit type:%d latch:%d source frame:%d enemy checks:%d hit sounds:%d damage calls:%d",
 			target.HealthData.Cur, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame,
-			targetUpdate.StatusFlags, targetUpdate.Field546, targetUpdate.Field547, sourceUpdate.PendingHitFrame,
+			targetUpdate.StatusFlags, targetUpdate.LastHitCode, targetUpdate.LastHitKind, sourceUpdate.PendingHitFrame,
 			enemyChecks, hitSounds, damaged)
 	}
 }
@@ -1034,7 +1034,7 @@ func TestDefaultDamageWorld4E0B30MagicMissileExplosionMonster(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			update := &MonsterUpdateData{Field547: 99}
+			update := &MonsterUpdateData{LastHitKind: 99}
 			target := &Object{
 				ObjClass:    object.ClassMonster,
 				ObjSubClass: 0x70001,
@@ -1101,9 +1101,9 @@ func TestDefaultDamageWorld4E0B30MagicMissileExplosionMonster(t *testing.T) {
 				wantHitType, wantHitLatch = uint32(tc.weapon.TypeInd), 1
 			}
 			if !update.StatusFlags.Has(object.MonStatusOnFire|object.MonStatusInjured) ||
-				update.Field546 != wantHitType || update.Field547 != wantHitLatch {
+				update.LastHitCode != wantHitType || update.LastHitKind != wantHitLatch {
 				t.Fatalf("monster hit state = status:%#x type:%d latch:%d",
-					update.StatusFlags, update.Field546, update.Field547)
+					update.StatusFlags, update.LastHitCode, update.LastHitKind)
 			}
 			wantEvents := []string{"fire-protection", "buff-off", "sound", "field-guide", "damage"}
 			if !reflect.DeepEqual(events, wantEvents) {
@@ -1202,16 +1202,16 @@ func TestDefaultDamageWorld4E0B30PlayerMeleeShapes(t *testing.T) {
 			if tc.weapon != nil {
 				wantHitType = uint32(tc.weapon.TypeInd)
 			}
-			if !update.StatusFlags.Has(object.MonStatusInjured) || update.Field546 != wantHitType || update.Field547 != 1 {
+			if !update.StatusFlags.Has(object.MonStatusInjured) || update.LastHitCode != wantHitType || update.LastHitKind != 1 {
 				t.Fatalf("monster hit state = status:%#x field546:%d field547:%d",
-					update.StatusFlags, update.Field546, update.Field547)
+					update.StatusFlags, update.LastHitCode, update.LastHitKind)
 			}
 		})
 	}
 }
 
 func TestDefaultDamageWorld4E0B30SpiderBitesAirshipCaptain(t *testing.T) {
-	targetUpdate := &MonsterUpdateData{Field547: 99}
+	targetUpdate := &MonsterUpdateData{LastHitKind: 99}
 	target := &Object{
 		ObjClass:    object.ClassMonster,
 		ObjSubClass: 0x10002,
@@ -1279,8 +1279,8 @@ func TestDefaultDamageWorld4E0B30SpiderBitesAirshipCaptain(t *testing.T) {
 	if target.DamageOrigin != source.PrevPos || target.DamageSource != source || target.DamageType != uint32(object.DamageBite) || target.DamageFrame != 863 {
 		t.Fatalf("target metadata = pos:%+v source:%p type:%d frame:%d", target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
-	if !targetUpdate.StatusFlags.Has(object.MonStatusInjured) || targetUpdate.Field546 != uint32(object.DamageBite) || targetUpdate.Field547 != 2 {
-		t.Fatalf("target hit state = status:%#x field546:%d field547:%d", targetUpdate.StatusFlags, targetUpdate.Field546, targetUpdate.Field547)
+	if !targetUpdate.StatusFlags.Has(object.MonStatusInjured) || targetUpdate.LastHitCode != uint32(object.DamageBite) || targetUpdate.LastHitKind != 2 {
+		t.Fatalf("target hit state = status:%#x field546:%d field547:%d", targetUpdate.StatusFlags, targetUpdate.LastHitCode, targetUpdate.LastHitKind)
 	}
 	if sourceUpdate.PendingHitFrame != 863 {
 		t.Fatalf("source combat timestamp = %d, want 863", sourceUpdate.PendingHitFrame)

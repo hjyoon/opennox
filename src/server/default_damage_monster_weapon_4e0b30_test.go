@@ -14,7 +14,7 @@ func TestDefaultDamageWorld4E0B30MonsterSword(t *testing.T) {
 	for _, subclass := range []uint32{0x51242, 0x11012} {
 		for _, hitSound := range []bool{false, true} {
 			t.Run(fmt.Sprintf("subclass-%x/hit-sound-%t", subclass, hitSound), func(t *testing.T) {
-				update := &MonsterUpdateData{Field547: 99}
+				update := &MonsterUpdateData{LastHitKind: 99}
 				target := &Object{
 					ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(subclass),
 					UpdateData: unsafe.Pointer(update), HealthData: &HealthData{Cur: 80, Max: 80},
@@ -44,8 +44,8 @@ func TestDefaultDamageWorld4E0B30MonsterSword(t *testing.T) {
 					},
 					BuffOff: func(got *Object, enchant EnchantID) {
 						if got != target || enchant != defaultDamageInvisibleEnchant4E0B30 ||
-							update.Field547 != 1 || update.Field546 != uint32(weapon.TypeInd) {
-							t.Fatalf("BuffOff(%p,%d), hit latch=%d/%d", got, enchant, update.Field547, update.Field546)
+							update.LastHitKind != 1 || update.LastHitCode != uint32(weapon.TypeInd) {
+							t.Fatalf("BuffOff(%p,%d), hit latch=%d/%d", got, enchant, update.LastHitKind, update.LastHitCode)
 						}
 						events = append(events, "buff-off")
 					},
@@ -88,10 +88,10 @@ func TestDefaultDamageWorld4E0B30MonsterSword(t *testing.T) {
 				}
 				if target.HealthData.Cur != 61 || target.DamageOrigin != source.PrevPos || target.DamageSource != weapon ||
 					target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != 1401 ||
-					update.Field547 != 1 || update.Field546 != uint32(weapon.TypeInd) {
+					update.LastHitKind != 1 || update.LastHitCode != uint32(weapon.TypeInd) {
 					t.Fatalf("hit state: health=%d pos=%v source=%p type=%d frame=%d latch=%d/%d",
 						target.HealthData.Cur, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame,
-						update.Field547, update.Field546)
+						update.LastHitKind, update.LastHitCode)
 				}
 				want := []string{"buff-off", "pre-damage", "hit-sound"}
 				if !hitSound {
@@ -110,7 +110,7 @@ func TestDefaultDamageWorld4E0B30MonsterSword(t *testing.T) {
 func TestDefaultDamageWorld4E0B30MonsterSwordFriendlyAndMissingSound(t *testing.T) {
 	for _, enemy := range []bool{false, true} {
 		t.Run(fmt.Sprintf("enemy-%t", enemy), func(t *testing.T) {
-			update := &MonsterUpdateData{Field547: 99}
+			update := &MonsterUpdateData{LastHitKind: 99}
 			target := &Object{
 				ObjClass: object.ClassMonster, HealthData: &HealthData{Cur: 80, Max: 80},
 				UpdateData: unsafe.Pointer(update),
@@ -131,7 +131,7 @@ func TestDefaultDamageWorld4E0B30MonsterSwordFriendlyAndMissingSound(t *testing.
 				runtime.MonsterHasHitSound = func(*Object) bool { calls++; return false }
 			}
 			if !DefaultDamageWorld4E0B30(target, source, weapon, 22, object.DamageBlade, runtime) ||
-				target.HealthData.Cur != 80 || calls != 0 || update.Field547 != 0 || target.DamageSource != nil {
+				target.HealthData.Cur != 80 || calls != 0 || update.LastHitKind != 0 || target.DamageSource != nil {
 				t.Fatal("friendly/missing-service branch changed the damage tail")
 			}
 			want := ""

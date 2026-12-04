@@ -25,12 +25,12 @@ func TestPlayerDamageNPCMonsterSelfStrikeArmor4E17B0(t *testing.T) {
 					t.Run(fmt.Sprintf("type-%d/armor-%g/raw-%d/%s", typ, absorption, raw, mode), func(t *testing.T) {
 						v, a := monsterImpactTarget4E17B0(t, "NPC"), monsterImpactTarget4E17B0(t, "monster")
 						ud := v.UpdateDataMonster()
-						ud.Field518, ud.Field1 = math.Float32bits(absorption), math.Float32bits(0.125)
-						ud.Field547, ud.Field546 = 99, 77
+						ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(absorption), math.Float32bits(0.125)
+						ud.LastHitKind, ud.LastHitCode = 99, 77
 						r := damageMeleeRuntimeFixture4E17B0(t)
 						var events []string
 						r.BlockSourceExcluded = func(attack *Object) bool {
-							if attack != a || ud.Field547 != 0 || ud.Field546 != 77 {
+							if attack != a || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
 								t.Fatal("NPC self-strike marker must clear before exclusions")
 							}
 							events = append(events, "exclude")
@@ -44,7 +44,7 @@ func TestPlayerDamageNPCMonsterSelfStrikeArmor4E17B0(t *testing.T) {
 						original := selfStrikeOriginal4E17B0(t, false, false, typ, raw, absorption, .125, mode == "quest", scale)
 						effective, carry := original.Damage, math.Float32frombits(original.Carry)
 						r.GodMode = func() bool {
-							if ud.Field547 != 2 || ud.Field546 != uint32(typ) || ud.Field1 != math.Float32bits(carry) {
+							if ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || ud.DamageCarryBits != math.Float32bits(carry) {
 								t.Fatal("NPC carry/marker precede the player-only GodMode gate")
 							}
 							events = append(events, "god")
@@ -83,7 +83,7 @@ func TestPlayerDamageNPCMonsterSelfStrikeCachedPrefix4E17B0(t *testing.T) {
 			t.Run(fmt.Sprintf("type-%d/replace-%t", typ, replace), func(t *testing.T) {
 				v, a := monsterImpactTarget4E17B0(t, "NPC"), monsterImpactTarget4E17B0(t, "monster")
 				cached, live := v.UpdateDataMonster(), v.UpdateDataMonster()
-				cached.Field547, cached.Field546 = 99, 77
+				cached.LastHitKind, cached.LastHitCode = 99, 77
 				armor := damageMeleeArmorFixture4E17B0(v, 0.25, 0.125)
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				damageMeleeArmorRuntime4E17B0(&r, armor, 0.875)
@@ -93,34 +93,34 @@ func TestPlayerDamageNPCMonsterSelfStrikeCachedPrefix4E17B0(t *testing.T) {
 				original := selfStrikeOriginal4E17B0(t, false, false, typ, 5, .25, .5, false, 1)
 				effective, carry := original.Damage, math.Float32frombits(original.Carry)
 				r.BlockSourceExcluded = func(*Object) bool {
-					if cached.Field547 != 0 || cached.Field546 != 77 {
+					if cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 						t.Fatal("self-weapon must not be attributed as a separate projectile")
 					}
 					if replace {
-						live = &MonsterUpdateData{Field547: 55}
+						live = &MonsterUpdateData{LastHitKind: 55}
 						v.UpdateData = unsafe.Pointer(live)
 					}
-					live.Field518, live.Field1 = math.Float32bits(0.875), math.Float32bits(0.5)
+					live.ArmorAbsorptionBits, live.DamageCarryBits = math.Float32bits(0.875), math.Float32bits(0.5)
 					a.PrevPos = types.Ptf(-100, 99)
 					exclusions++
 					return false
 				}
 				r.BlockDirection = func(_ *Object, p types.Pointf) bool {
-					if p != pos || cached.Field547 != 0 {
+					if p != pos || cached.LastHitKind != 0 {
 						t.Fatal("NPC PrevPos must be snapshotted before callbacks")
 					}
 					directions++
 					return false
 				}
 				r.DamageArmor = func(_, source, weapon *Object, amount int32, kind object.DamageType) bool {
-					if source != a || weapon != a || amount != 5-effective || kind != typ || cached.Field547 != 0 || live.Field1 != math.Float32bits(carry) || typ == object.DamageDrain {
+					if source != a || weapon != a || amount != 5-effective || kind != typ || cached.LastHitKind != 0 || live.DamageCarryBits != math.Float32bits(carry) || typ == object.DamageDrain {
 						t.Fatal("NPC live carry/armor wear ordering")
 					}
 					wear++
 					return true
 				}
 				r.DefaultDamage = func(_, source, weapon *Object, amount int32, _ object.DamageType) bool {
-					if source != a || weapon != a || amount != effective || cached.Field547 != 2 || cached.Field546 != uint32(typ) {
+					if source != a || weapon != a || amount != effective || cached.LastHitKind != 2 || cached.LastHitCode != uint32(typ) {
 						t.Fatal("NPC cached absorption/marker tail")
 					}
 					return true
@@ -132,7 +132,7 @@ func TestPlayerDamageNPCMonsterSelfStrikeCachedPrefix4E17B0(t *testing.T) {
 				if typ == object.DamageDrain {
 					wantLookups = 0
 				}
-				if h, result := PlayerDamageNative4E17B0(v, a, a, 5, typ, r); !h || !result || exclusions != 1 || directions != 1 || wear != wantWear || armorLookups != wantLookups || live.Field1 != math.Float32bits(carry) || (replace && (live.Field547 != 55 || cached.Field1 != math.Float32bits(0.125))) {
+				if h, result := PlayerDamageNative4E17B0(v, a, a, 5, typ, r); !h || !result || exclusions != 1 || directions != 1 || wear != wantWear || armorLookups != wantLookups || live.DamageCarryBits != math.Float32bits(carry) || (replace && (live.LastHitKind != 55 || cached.DamageCarryBits != math.Float32bits(0.125))) {
 					t.Fatalf("NPC cached/live contract: exclusions=%d directions=%d wear=%d", exclusions, directions, wear)
 				}
 			})
@@ -148,7 +148,7 @@ func TestPlayerDamageNPCMonsterSelfStrikeDefense4E17B0(t *testing.T) {
 					t.Run(fmt.Sprintf("type-%d/%s/front-%t/excluded-%t", typ, equipment, front, excluded), func(t *testing.T) {
 						v, a := monsterImpactTarget4E17B0(t, "NPC"), monsterImpactTarget4E17B0(t, "monster")
 						ud := v.UpdateDataMonster()
-						ud.Field547, ud.Field546 = 99, 77
+						ud.LastHitKind, ud.LastHitCode = 99, 77
 						mask, sound := uint32(2), 878
 						if equipment == "shield" {
 							ud.ArmorEquipFlags = 0x1000000
@@ -170,7 +170,7 @@ func TestPlayerDamageNPCMonsterSelfStrikeDefense4E17B0(t *testing.T) {
 						}
 						var events []string
 						r.Audio = func(id int, _ *Object) {
-							if id != sound || ud.Field547 != 0 {
+							if id != sound || ud.LastHitKind != 0 {
 								t.Fatal("NPC block audio/marker")
 							}
 							events = append(events, "audio")
@@ -180,7 +180,7 @@ func TestPlayerDamageNPCMonsterSelfStrikeDefense4E17B0(t *testing.T) {
 						r.CanDamageBlockItem = func(*Object) bool { return true }
 						r.Melee.CanDamageBlockWeapon = r.CanDamageBlockItem
 						wear := func(selected, owner, attacker, attack *Object, amount float32, kind object.DamageType) bool {
-							if selected != item || owner != v || attacker != a || attack != a || amount != 10 || kind != typ || ud.Field547 != 0 {
+							if selected != item || owner != v || attacker != a || attack != a || amount != 10 || kind != typ || ud.LastHitKind != 0 {
 								t.Fatal("NPC block durability identity")
 							}
 							events = append(events, "wear")
@@ -189,7 +189,7 @@ func TestPlayerDamageNPCMonsterSelfStrikeDefense4E17B0(t *testing.T) {
 						r.DamageBlockItem, r.Melee.DamageBlockWeapon = wear, wear
 						blocked := front && !excluded && (equipment == "shield" || typ == object.DamageBlade)
 						r.DefaultDamage = func(_, source, weapon *Object, amount int32, _ object.DamageType) bool {
-							if blocked || source != a || weapon != a || amount != 40 || ud.Field547 != 2 || ud.Field546 != uint32(typ) {
+							if blocked || source != a || weapon != a || amount != 40 || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) {
 								t.Fatal("NPC unblocked tail")
 							}
 							events = append(events, "default")
@@ -221,14 +221,14 @@ func TestPlayerDamageNPCMonsterSelfStrikeActualHP4E17B0(t *testing.T) {
 		for _, absorption := range []float32{0, 0.25} {
 			t.Run(fmt.Sprintf("type-%d/armor-%g", typ, absorption), func(t *testing.T) {
 				v, a := monsterImpactTarget4E17B0(t, "NPC"), monsterImpactTarget4E17B0(t, "monster")
-				v.UpdateDataMonster().Field518 = math.Float32bits(absorption)
+				v.UpdateDataMonster().ArmorAbsorptionBits = math.Float32bits(absorption)
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				effective := selfStrikeOriginal4E17B0(t, false, false, typ, 10, absorption, 0, false, 1).Damage
 				if h, result := PlayerDamageNative4E17B0(v, a, a, 10, typ, r); !h || !result {
 					t.Fatal("NPC actual HP path rejected")
 				}
 				ud := v.UpdateDataMonster()
-				if v.HealthData.Cur != uint16(200-effective) || ud.Field547 != 2 || ud.Field546 != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) || v.DamageSource != a || v.DamageFrame != 1400 || a.UpdateDataMonster().PendingHitFrame != 1400 {
+				if v.HealthData.Cur != uint16(200-effective) || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) || v.DamageSource != a || v.DamageFrame != 1400 || a.UpdateDataMonster().PendingHitFrame != 1400 {
 					t.Fatalf("NPC HP/Injured/attribution: type=%d HP=%d want=%d", typ, v.HealthData.Cur, 200-effective)
 				}
 			})

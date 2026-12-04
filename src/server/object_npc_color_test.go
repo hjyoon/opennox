@@ -29,9 +29,9 @@ func TestObjectSetNPCColorMatchesGAMEEXEContract(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			ud := &MonsterUpdateData{
-				Field518:   0x13579BDF,
-				Field523_2: 0x24,
-				Field523_3: 0x68,
+				ArmorAbsorptionBits: 0x13579BDF,
+				ElectricHitTicks:    0x24,
+				Field523_3:          0x68,
 			}
 			for i := range ud.Color {
 				ud.Color[i] = Color3{R: byte(0x10 + i), G: byte(0x20 + i), B: byte(0x30 + i)}
@@ -62,7 +62,7 @@ func TestObjectSetNPCColorMatchesGAMEEXEContract(t *testing.T) {
 			if ud.Color != wantColors {
 				t.Errorf("colors: got %#v, want %#v", ud.Color, wantColors)
 			}
-			if ud.Field518 != 0x13579BDF || ud.Field523_2 != 0x24 || ud.Field523_3 != 0x68 {
+			if ud.ArmorAbsorptionBits != 0x13579BDF || ud.ElectricHitTicks != 0x24 || ud.Field523_3 != 0x68 {
 				t.Fatal("color copy overwrote adjacent NPC update data")
 			}
 			if got.PendingSyncMask != math.MaxUint32 {

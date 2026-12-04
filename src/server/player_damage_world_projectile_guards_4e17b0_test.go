@@ -80,8 +80,8 @@ func TestPlayerDamageWorldProjectile4E17B0CachedMarkerLiveCarry(t *testing.T) {
 				marker, kind = &u.Field76, &u.Field75
 			} else {
 				u := v.UpdateDataMonster()
-				u.Field518 = math.Float32bits(0.5)
-				marker, kind = &u.Field547, &u.Field546
+				u.ArmorAbsorptionBits = math.Float32bits(0.5)
+				marker, kind = &u.LastHitKind, &u.LastHitCode
 			}
 			*marker, *kind = 77, 88
 			r := damageMeleeRuntimeFixture4E17B0(t)
@@ -94,7 +94,7 @@ func TestPlayerDamageWorldProjectile4E17B0CachedMarkerLiveCarry(t *testing.T) {
 				if player {
 					v.UpdateData = unsafe.Pointer(&PlayerUpdateData{Player: &Player{}, DamageCarryBits: math.Float32bits(0.75), Field76: 66})
 				} else {
-					v.UpdateData = unsafe.Pointer(&MonsterUpdateData{Field1: math.Float32bits(0.75), Field547: 66})
+					v.UpdateData = unsafe.Pointer(&MonsterUpdateData{DamageCarryBits: math.Float32bits(0.75), LastHitKind: 66})
 				}
 				m.PrevPos = types.Ptf(999, 888)
 				m.TypeInd = 222

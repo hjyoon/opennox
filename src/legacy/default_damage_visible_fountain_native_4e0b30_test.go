@@ -79,9 +79,9 @@ func TestVisibleFountainNative4E0B30CRecords(t *testing.T) {
 				} else {
 					u, freeU := alloc.NewHigh(server.MonsterUpdateData{})
 					t.Cleanup(freeU)
-					*u = server.MonsterUpdateData{Field547: 99, Field546: 91, Field523_2: 88, Field518: math.Float32bits(.5), Field1: math.Float32bits(.25)}
+					*u = server.MonsterUpdateData{LastHitKind: 99, LastHitCode: 91, ElectricHitTicks: 88, ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.25)}
 					v.UpdateData, ud = unsafe.Pointer(u), u
-					carry, marker, markerType = &u.Field1, &u.Field547, &u.Field546
+					carry, marker, markerType = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 					v.ObjSubClass &^= 0x400
 					if immune {
 						v.ObjSubClass |= 0x400
@@ -117,7 +117,7 @@ func TestVisibleFountainNative4E0B30CRecords(t *testing.T) {
 						t.Fatal("native fountain lost HP attribution/synchronization")
 					}
 					if ud != nil && (!ud.StatusFlags.Has(object.MonStatusOnFire) || ud.StatusFlags.Has(object.MonStatusInjured) == immune ||
-						ud.Field1 != math.Float32bits(.25) || ud.Field518 != math.Float32bits(.5) || ud.Field523_2 != 88) {
+						ud.DamageCarryBits != math.Float32bits(.25) || ud.ArmorAbsorptionBits != math.Float32bits(.5) || ud.ElectricHitTicks != 88) {
 						t.Fatal("native fountain monster status/armor/carry changed")
 					}
 					if ud == nil && (v.UpdateDataPlayer().State != server.PlayerState13 || v.UpdateDataPlayer().ArmorAbsorptionBits != math.Float32bits(.5)) {

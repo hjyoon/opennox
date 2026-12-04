@@ -474,7 +474,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionLiveRecordGuard(t *tes
 			cached := target.UpdateDataPlayer()
 			cached.Field76, cached.Field75 = 99, 77
 			cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
-			live := &MonsterUpdateData{Field547: 33, Field546: 44}
+			live := &MonsterUpdateData{LastHitKind: 33, LastHitCode: 44}
 			change := func() { target.ObjClass = object.ClassMonster; target.UpdateData = unsafe.Pointer(live) }
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
@@ -502,7 +502,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionLiveRecordGuard(t *tes
 				return true
 			}
 			h, result := PlayerDamageNative4E17B0(target, source, nil, 9, object.DamageExplosion, r)
-			if h || result || reason == "" || cached.Field76 != 0 || cached.Field75 != 77 || live.Field547 != 33 || live.Field546 != 44 || target.HealthData.Cur != 200 {
+			if h || result || reason == "" || cached.Field76 != 0 || cached.Field75 != 77 || live.LastHitKind != 33 || live.LastHitCode != 44 || target.HealthData.Cur != 200 {
 				t.Fatalf("live layout was silently reinterpreted: handled/result=%t/%t reason=%s", h, result, reason)
 			}
 		})

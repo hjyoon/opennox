@@ -62,7 +62,7 @@ func TestPlayerDamageWeaponlessNonItemMatchesGAMEEXE4E17B0(t *testing.T) {
 			if row.Player {
 				v.UpdateDataPlayer().Field76, v.UpdateDataPlayer().Field75 = 99, 77
 			} else {
-				v.UpdateDataMonster().Field547, v.UpdateDataMonster().Field546 = 99, 77
+				v.UpdateDataMonster().LastHitKind, v.UpdateDataMonster().LastHitCode = 99, 77
 			}
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, .5)
@@ -151,7 +151,7 @@ func TestPlayerDamageWeaponlessNonItemFrontReflectMatchesGAMEEXE4E17B0(t *testin
 				u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 			} else {
 				u := v.UpdateDataMonster()
-				u.Field547, u.Field546, u.Field1, u.Field518 = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
+				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 			}
 			reflect, front := strings.Contains(row.Mode, "reflect"), strings.HasPrefix(row.Mode, "front")
 			if reflect {
@@ -281,7 +281,7 @@ func TestPlayerDamageWeaponlessNonItemBlocksMatchesGAMEEXE4E17B0(t *testing.T) {
 				u.Player.WeaponEquip, u.Player.ArmorEquip, u.State = weaponFlags, armorFlags, state
 			} else {
 				u := v.UpdateDataMonster()
-				u.Field547, u.Field546, u.Field1, u.Field518 = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
+				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 				u.WeaponEquipFlags, u.ArmorEquipFlags, u.AIStackInd = weaponFlags, armorFlags, 0
 				u.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 				if armorFlags != 0 {

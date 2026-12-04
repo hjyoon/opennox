@@ -73,7 +73,7 @@ func (f *e2eEarthquakeFixture) prepareNPCTarget() {
 	update := f.target.UpdateDataMonster()
 	e2eLog.Printf("EARTHQUAKE NPC TARGET: level=%d caster=%p target=%p update=%p health=%p stock-type=NPC callback=%p host-callback=%p armor=%g carry=%g",
 		f.level, f.caster, f.target, update, f.target.HealthData, f.target.Damage, f.host.Damage,
-		math.Float32frombits(update.Field518), math.Float32frombits(update.Field1))
+		math.Float32frombits(update.ArmorAbsorptionBits), math.Float32frombits(update.DamageCarryBits))
 	noxServer.Audio.OnSound(f.observeSound)
 	noxServer.TickHook(f.observeTick)
 }

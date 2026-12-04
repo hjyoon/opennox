@@ -27,7 +27,7 @@ func playerDamageNPCScriptBlade4E17B0(
 	}
 	// Case 0 enters 004E1F84, just like case 3, rather than the raw-wear
 	// lava tail. Keep the f64 multiply/f32 spill, then reload LIVE carry.
-	carry := &target.UpdateDataMonster().Field1
+	carry := &target.UpdateDataMonster().DamageCarryBits
 	scaled := float32((1 - float64(absorption)) * float64(damage))
 	accumulated := scaled + math.Float32frombits(*carry)
 	effective := playerDamageRound4E17B0(accumulated)

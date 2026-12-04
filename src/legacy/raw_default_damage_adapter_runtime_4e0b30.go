@@ -257,9 +257,9 @@ func rawDefaultDamageNativeOffsets4E0B30() [27]uintptr {
 		unsafe.Offsetof(server.PlayerUpdateData{}.State),
 		unsafe.Offsetof(server.PlayerUpdateData{}.ElectricZapFrames),
 		unsafe.Offsetof(server.MonsterUpdateData{}.StatusFlags),
-		unsafe.Offsetof(server.MonsterUpdateData{}.Field523_2),
-		unsafe.Offsetof(server.MonsterUpdateData{}.Field546),
-		unsafe.Offsetof(server.MonsterUpdateData{}.Field547),
+		unsafe.Offsetof(server.MonsterUpdateData{}.ElectricHitTicks),
+		unsafe.Offsetof(server.MonsterUpdateData{}.LastHitCode),
+		unsafe.Offsetof(server.MonsterUpdateData{}.LastHitKind),
 		unsafe.Offsetof(server.WandUseData{}.Flags),
 		32,
 	}

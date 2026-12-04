@@ -22,21 +22,21 @@ func TestPlayerDamageNPCCasterImpact4E17B0ArmorAndOwners(t *testing.T) {
 					t.Run(fmt.Sprintf("%s/armor-%g/raw-%d/%s", owner, absorption, raw, mode), func(t *testing.T) {
 						v, a, w := defaultDamageCasterImpactFixture4E0B30(t, owner, "NPC")
 						ud := v.UpdateDataMonster()
-						ud.Field518, ud.Field1 = math.Float32bits(absorption), math.Float32bits(0.125)
-						ud.Field547, ud.Field546 = 99, 77
+						ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(absorption), math.Float32bits(0.125)
+						ud.LastHitKind, ud.LastHitCode = 99, 77
 						v.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 						var events []string
 						r := damageMeleeRuntimeFixture4E17B0(t)
 						r.Frame = func() uint32 { t.Fatal("uninvulnerable NPC IMPACT read frame before DefaultDamage"); return 1400 }
 						r.CoopMode = func() bool {
-							if ud.Field547 != 99 {
+							if ud.LastHitKind != 99 {
 								t.Fatal("NPC cached marker cleared before Coop mode")
 							}
 							events = append(events, "coop")
 							return mode != "normal"
 						}
 						r.BlockSourceExcluded = func(attack *Object) bool {
-							if attack != w || ud.Field547 != 0 || ud.Field546 != 77 {
+							if attack != w || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
 								t.Fatal("caster marker clear/exclusion identity")
 							}
 							events = append(events, "exclude")
@@ -47,7 +47,7 @@ func TestPlayerDamageNPCCasterImpact4E17B0ArmorAndOwners(t *testing.T) {
 							if a != w {
 								marker, markerType = 1, uint32(w.TypeInd)
 							}
-							if target != v || pos != w.PrevPos || ud.Field547 != marker || ud.Field546 != markerType {
+							if target != v || pos != w.PrevPos || ud.LastHitKind != marker || ud.LastHitCode != markerType {
 								t.Fatal("caster PrevPos/attribution before ordinary facing")
 							}
 							events = append(events, "facing")
@@ -59,7 +59,7 @@ func TestPlayerDamageNPCCasterImpact4E17B0ArmorAndOwners(t *testing.T) {
 							marker, markerType = 1, uint32(w.TypeInd)
 						}
 						r.GodMode = func() bool {
-							if ud.Field547 != marker || ud.Field546 != markerType || ud.Field1 != wantCarry {
+							if ud.LastHitKind != marker || ud.LastHitCode != markerType || ud.DamageCarryBits != wantCarry {
 								t.Fatal("NPC God query preceded live carry/cached hit marker")
 							}
 							events = append(events, "god")

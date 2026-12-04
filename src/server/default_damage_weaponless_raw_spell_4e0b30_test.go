@@ -37,8 +37,8 @@ func TestDefaultDamageWorld4E0B30WeaponlessRawSpellPairs(t *testing.T) {
 					}
 					if to != "player" {
 						ud := target.UpdateDataMonster()
-						if ud.Field547 != 2 || ud.Field546 != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) {
-							t.Fatalf("raw monster marker=%d/%d flags=%x", ud.Field547, ud.Field546, ud.StatusFlags)
+						if ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) {
+							t.Fatalf("raw monster marker=%d/%d flags=%x", ud.LastHitKind, ud.LastHitCode, ud.StatusFlags)
 						}
 					}
 				})

@@ -25,7 +25,7 @@ func playerDamageMonsterCloudPoison4E17B0(
 	const typ = object.DamagePoison
 	// 004E18D1 clears the entry NPC update before Reflect and exclusions.
 	// Nonmissile case 5 does not enter Reflect, even when buff 27 is present.
-	update.Field547 = 0
+	update.LastHitKind = 0
 	if source != nil {
 		// 004E1A49 snapshots PrevPos before exclusion/type callbacks. Marker
 		// attribution reads the live cloud type after that callback instead.
@@ -38,7 +38,7 @@ func playerDamageMonsterCloudPoison4E17B0(
 			return playerDamageUnsupported4E17B0(runtime, "unsupported live NPC cloud POISON marker record", target, source, cloud, damage, typ)
 		}
 		if source != cloud {
-			update.Field547, update.Field546 = 1, uint32(cloud.TypeInd)
+			update.LastHitKind, update.LastHitCode = 1, uint32(cloud.TypeInd)
 		}
 		if !excluded {
 			if runtime.BlockDirection == nil {
@@ -63,8 +63,8 @@ func playerDamageMonsterCloudPoison4E17B0(
 	}
 	// Case 5 -> 004E1E83: signed raw damage, without armor absorption,
 	// fractional carry, armor wear or the Shield/electric reduction paths.
-	if update.Field547 == 0 {
-		update.Field547, update.Field546 = 2, uint32(typ)
+	if update.LastHitKind == 0 {
+		update.LastHitKind, update.LastHitCode = 2, uint32(typ)
 	}
 	// 004E2025 queries the global flag before the live player-class test.
 	// GodMode ordinarily protects players only, not this NPC recipient.

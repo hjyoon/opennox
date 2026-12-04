@@ -87,9 +87,9 @@ func cloudPoisonQuestOriginalR81(t *testing.T, partial bool) {
 			sourceData := playerCloudGreatSwordAllocateR78[MonsterUpdateData](t)
 			info := playerCloudGreatSwordAllocateR78[Player](t)
 			*playerData = PlayerUpdateData{Player: info, DamageCarryBits: want.Input.CarryBits, ArmorAbsorptionBits: want.Input.AbsorptionBits, Field76: 99, Field75: 77}
-			*npcData = MonsterUpdateData{Field1: want.Input.CarryBits, Field518: want.Input.AbsorptionBits, Field547: 99, Field546: 77}
+			*npcData = MonsterUpdateData{DamageCarryBits: want.Input.CarryBits, ArmorAbsorptionBits: want.Input.AbsorptionBits, LastHitKind: 99, LastHitCode: 77}
 			*target = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(npcData)}
-			marker, kind, carry := &npcData.Field547, &npcData.Field546, &npcData.Field1
+			marker, kind, carry := &npcData.LastHitKind, &npcData.LastHitCode, &npcData.DamageCarryBits
 			if want.Input.Player {
 				*target = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(playerData)}
 				marker, kind, carry = &playerData.Field76, &playerData.Field75, &playerData.DamageCarryBits

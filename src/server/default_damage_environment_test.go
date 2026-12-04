@@ -66,10 +66,10 @@ func TestDefaultDamageEnvironmentProtectionAndSignedTail(t *testing.T) {
 								t.Fatalf("HP=%d invis=%d fire=%d blocked=%t", calls, invis, fire, blocked)
 							}
 							ud := v.UpdateDataMonster()
-							if ud.Field1 != math.Float32bits(.25) {
+							if ud.DamageCarryBits != math.Float32bits(.25) {
 								t.Fatal("DefaultDamage changed armor carry")
 							}
-							if !blocked && (ud.Field547 != 2 || ud.Field546 != uint32(typ) || ud.StatusFlags&object.MonStatusInjured == 0 || v.DamageSource != weapon || v.DamageType != uint32(typ)) {
+							if !blocked && (ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || ud.StatusFlags&object.MonStatusInjured == 0 || v.DamageSource != weapon || v.DamageType != uint32(typ)) {
 								t.Fatal("environment attribution/injured marker")
 							}
 							if hazard == "lava" && ud.StatusFlags&object.MonStatusOnFire == 0 {

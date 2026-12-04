@@ -47,8 +47,8 @@ func TestDefaultDamageCasterImpactNative4E0B30CRecords(t *testing.T) {
 					for _, free := range []func(){freeUD, freeCasterUD, freePlayer, freePlayerUD, freeVictimPlayer, freeVictimPlayerUD, freeHealth} {
 						t.Cleanup(free)
 					}
-					*ud = server.MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 88, Field1: math.Float32bits(0.125)}
-					*casterUD = server.MonsterUpdateData{Field523_2: 66, Field1: math.Float32bits(0.375)}
+					*ud = server.MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125)}
+					*casterUD = server.MonsterUpdateData{ElectricHitTicks: 66, DamageCarryBits: math.Float32bits(0.375)}
 					*player, *victimPlayer = server.Player{PlayerInd: 9}, server.Player{PlayerInd: 10}
 					*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 					*victimPlayerUD = server.PlayerUpdateData{Player: victimPlayer, State: server.PlayerState13, DamageCarryBits: math.Float32bits(0.25)}
@@ -110,11 +110,11 @@ func TestDefaultDamageCasterImpactNative4E0B30CRecords(t *testing.T) {
 						if a == nil || a == w {
 							marker, markerType = 2, 11
 						}
-						if ud.Field547 != marker || ud.Field546 != markerType || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || ud.Field523_2 != 88 || ud.Field1 != math.Float32bits(0.125) {
+						if ud.LastHitKind != marker || ud.LastHitCode != markerType || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || ud.ElectricHitTicks != 88 || ud.DamageCarryBits != math.Float32bits(0.125) {
 							t.Fatal("native caster IMPACT marker/status/carry")
 						}
 					}
-					if *w != beforeCaster || (a != nil && *a != beforeSource) || *player != beforePlayer || *playerUD != beforePlayerUD || *victimPlayerUD != beforeVictimPlayerUD || casterUD.PendingHitFrame != 0 || casterUD.Field523_2 != 66 || casterUD.Field1 != math.Float32bits(0.375) {
+					if *w != beforeCaster || (a != nil && *a != beforeSource) || *player != beforePlayer || *playerUD != beforePlayerUD || *victimPlayerUD != beforeVictimPlayerUD || casterUD.PendingHitFrame != 0 || casterUD.ElectricHitTicks != 66 || casterUD.DamageCarryBits != math.Float32bits(0.375) {
 						t.Fatal("native damage changed the caster/owner or armor carry")
 					}
 					// The caster's update and source class stay distinct: an owned

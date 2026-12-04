@@ -79,7 +79,7 @@ func TestPlayerDamageNPCMonsterSelfStrikeNative4E17B0HPAndDurability(t *testing.
 				for _, free := range []func(){freeUD, freeSourceUD, freePlayerUD, freePlayer, freeInit, freeItemUD, freeHP, freeItemHP, freeDef} {
 					t.Cleanup(free)
 				}
-				*ud = server.MonsterUpdateData{Field518: math.Float32bits(absorption), Field547: 99, Field546: 77, Field523_2: 0x34}
+				*ud = server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(absorption), LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 0x34}
 				*sourceUD, *initData, *itemUD = server.MonsterUpdateData{}, server.ModifierInitData{}, server.WeaponArmorUpdateData{}
 				*player, *playerUD = server.Player{PlayerInd: 7}, server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 				*npcHP, *itemHP = server.HealthData{Cur: 60, Max: 60}, server.HealthData{Cur: 100, Max: 100}
@@ -133,8 +133,8 @@ func TestPlayerDamageNPCMonsterSelfStrikeNative4E17B0HPAndDurability(t *testing.
 					if !target.CallDamage(source, source, 3, typ) {
 						t.Fatalf("registered self-strike %d rejected", hit)
 					}
-					if npcHP.Cur != wantHP || itemHP.Cur != wantArmor || ud.Field1 != math.Float32bits(carry) || itemUD.Field0 != 0 || ud.Field547 != 2 || ud.Field546 != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) || target.DamageSource != source || target.DamageFrame != 1400 || target.DamageOrigin != source.PrevPos || sourceUD.PendingHitFrame != 1400 || ownerReports != hit+1 || target.InvFirstItem != wantInventory || wantInventory != nil && item.InvHolder != target || s.Objs.DeletedList != nil {
-						t.Fatalf("hit=%d HP=%d/%d armor=%d/%d carry=%g/%g marker=%d/%d reports=%d", hit, npcHP.Cur, wantHP, itemHP.Cur, wantArmor, math.Float32frombits(ud.Field1), carry, ud.Field547, ud.Field546, ownerReports)
+					if npcHP.Cur != wantHP || itemHP.Cur != wantArmor || ud.DamageCarryBits != math.Float32bits(carry) || itemUD.Field0 != 0 || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) || target.DamageSource != source || target.DamageFrame != 1400 || target.DamageOrigin != source.PrevPos || sourceUD.PendingHitFrame != 1400 || ownerReports != hit+1 || target.InvFirstItem != wantInventory || wantInventory != nil && item.InvHolder != target || s.Objs.DeletedList != nil {
+						t.Fatalf("hit=%d HP=%d/%d armor=%d/%d carry=%g/%g marker=%d/%d reports=%d", hit, npcHP.Cur, wantHP, itemHP.Cur, wantArmor, math.Float32frombits(ud.DamageCarryBits), carry, ud.LastHitKind, ud.LastHitCode, ownerReports)
 					}
 				}
 				t.Logf("registered NPC self-strike: target=%p source=weapon=%p type=%d HP=60->%d armor=100->%d carry=%g", target, source, typ, npcHP.Cur, itemHP.Cur, carry)

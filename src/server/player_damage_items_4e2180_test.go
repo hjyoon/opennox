@@ -107,7 +107,7 @@ func TestPlayerDamageItems4E2180ClassSelectionAndFaultBoundaries(t *testing.T) {
 				if tc.player {
 					target.UpdateData = unsafe.Pointer(&PlayerUpdateData{ArmorAbsorptionBits: math.Float32bits(0.5)})
 				} else {
-					target.UpdateData = unsafe.Pointer(&MonsterUpdateData{Field518: math.Float32bits(0.25)})
+					target.UpdateData = unsafe.Pointer(&MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.25)})
 				}
 			}
 			calls := 0
@@ -283,7 +283,7 @@ func TestPlayerDamageItems4E2180OrderedEquipDamageUsesLiveRecords(t *testing.T) 
 }
 
 func TestPlayerDamageItems4E2180ZeroDamageFlushesExistingCarry(t *testing.T) {
-	target := &Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(&MonsterUpdateData{Field518: math.Float32bits(0.5)})}
+	target := &Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(&MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.5)})}
 	item, hp, carry, init := durabilityItem4E1560(object.ClassArmor, 0, 4)
 	item.ObjFlags = object.FlagEquipped
 	target.InvFirstItem = item

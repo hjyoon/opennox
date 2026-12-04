@@ -125,7 +125,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 	update.WaypointCount = wp
 	update.SeenEnemyCount = seen
 	update.WaypointIndex = 0x12345678
-	update.Field523_2, update.Field523_3 = 0x34, 0xd5
+	update.ElectricHitTicks, update.Field523_3 = 0x34, 0xd5
 	update.Stamina, update.Field282_2 = 0xa5, 0xa5a5
 	update.StatusFlags = object.MonsterStatus(status)
 	update.Field137, update.ZombieReviveDelay = deadFrame, duration
@@ -266,7 +266,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 				t.Fatal("real native Raise/Pop/Push/HP effects")
 			}
 		} else {
-			if (unit.Update == nil) != expectedUpdateNil || update.WaypointIndex != expectedField91 || update.Field523_2 != expectedElectric || (update.CurrentEnemy != nil) != expectedEnemy {
+			if (unit.Update == nil) != expectedUpdateNil || update.WaypointIndex != expectedField91 || update.ElectricHitTicks != expectedElectric || (update.CurrentEnemy != nil) != expectedEnemy {
 				t.Fatal("original root final fields")
 			}
 			for i := range update.Waypoints {

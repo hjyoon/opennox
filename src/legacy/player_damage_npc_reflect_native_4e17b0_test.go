@@ -43,7 +43,7 @@ func npcReflectLegacyObjects4E17B0(t *testing.T, pin *runtime.Pinner) (target, s
 	t.Helper()
 	sourcePlayer := &server.Player{}
 	sourceUpdate := &server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
-	npcUpdate := &server.MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 99}
+	npcUpdate := &server.MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 99}
 	source = &server.Object{TypeInd: 71, ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(sourceUpdate), HealthData: &server.HealthData{Cur: 200, Max: 200}, Material: 0x4000}
 	target = &server.Object{TypeInd: 72, ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(npcUpdate), HealthData: &server.HealthData{Cur: 200, Max: 200}, Material: 0x4000, Buffs: 1 << server.ENCHANT_REFLECTIVE_SHIELD}
 	target.Damage = playerDamageMeleeCallbackNative4E17B0()
@@ -84,12 +84,12 @@ func TestPlayerDamageNPCReflectNativeCallback4E17B0ElectricHP(t *testing.T) {
 					// its production facing helper and DefaultDamage/UnitSetHP.
 					result := objectDamageDispatchCallNative(target, source, weapon, 8, typ)
 					if reflected {
-						before.Field547 = 0
+						before.LastHitKind = 0
 						if result || target.HealthData.Cur != 200 || *ud != before || target.DamageSource != nil || target.PendingSyncMask != 0 {
-							t.Fatalf("frontal reflection: result=%t HP=%d marker=%d/%d", result, target.HealthData.Cur, ud.Field547, ud.Field546)
+							t.Fatalf("frontal reflection: result=%t HP=%d marker=%d/%d", result, target.HealthData.Cur, ud.LastHitKind, ud.LastHitCode)
 						}
-					} else if !result || target.HealthData.Cur != 192 || ud.Field547 != 2 || ud.Field546 != uint32(typ) || ud.Field523_2 != 2 || target.DamageSource != source || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 {
-						t.Fatalf("rear/type-9 native damage: result=%t HP=%d marker=%d/%d source=%p", result, target.HealthData.Cur, ud.Field547, ud.Field546, target.DamageSource)
+					} else if !result || target.HealthData.Cur != 192 || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || ud.ElectricHitTicks != 2 || target.DamageSource != source || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 {
+						t.Fatalf("rear/type-9 native damage: result=%t HP=%d marker=%d/%d source=%p", result, target.HealthData.Cur, ud.LastHitKind, ud.LastHitCode, target.DamageSource)
 					}
 					if target.Buffs != 1<<server.ENCHANT_REFLECTIVE_SHIELD {
 						t.Fatal("native reflection removed the buff")
@@ -146,7 +146,7 @@ func TestPlayerDamageNPCReflectNativeCallback4E17B0MissileOwnership(t *testing.T
 				} else if missile.ObjOwner != source || source.OwnedFirst != missile || missile.OwnedNext != sibling || target.OwnedFirst != firstOwned {
 					t.Fatal("subclass 0x40 changed owner-list links")
 				}
-				before.Field547 = 0
+				before.LastHitKind = 0
 				if *target.UpdateDataMonster() != before || target.HealthData.Cur != 200 || missile.Direction1 != 0 || missile.NewPos != missile.PrevPos || !(missile.VelVec.X > 0) || missile.VelVec.Y != 0 {
 					t.Fatalf("native reflection state: HP=%d direction=%d velocity=%v position=%v", target.HealthData.Cur, missile.Direction1, missile.VelVec, missile.NewPos)
 				}

@@ -42,7 +42,7 @@ func TestSourceLessNPCAllTypesMatchesGAMEEXE4E17B0(t *testing.T) {
 			v := damageMeleeUnitFixture4E17B0(t, false)
 			armor := damageMeleeArmorFixture4E17B0(v, .5, .25)
 			ud := v.UpdateDataMonster()
-			ud.Field547, ud.Field546 = 99, 77
+			ud.LastHitKind, ud.LastHitCode = 99, 77
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, .5)
 			r.CoopMode = func() bool { return false }
@@ -84,8 +84,8 @@ func TestSourceLessNPCAllTypesMatchesGAMEEXE4E17B0(t *testing.T) {
 			if len(row.Wear) != 0 {
 				wantWear = max(int32(row.Wear[0]), 0)
 			}
-			if !h || ok != (row.Return != 0) || calls != 1 || uint32(forward) != row.Forward || ud.Field547 != row.Marker || ud.Field546 != row.Kind || ud.Field1 != row.Carry || wear != wantWear || reason != "" {
-				t.Fatalf("handled/result=%t/%t forward=%d/%d calls=%d marker=%d/%d carry=%g/%g wear=%d/%d reason=%s", h, ok, forward, int32(row.Forward), calls, ud.Field547, ud.Field546, math.Float32frombits(ud.Field1), math.Float32frombits(row.Carry), wear, wantWear, reason)
+			if !h || ok != (row.Return != 0) || calls != 1 || uint32(forward) != row.Forward || ud.LastHitKind != row.Marker || ud.LastHitCode != row.Kind || ud.DamageCarryBits != row.Carry || wear != wantWear || reason != "" {
+				t.Fatalf("handled/result=%t/%t forward=%d/%d calls=%d marker=%d/%d carry=%g/%g wear=%d/%d reason=%s", h, ok, forward, int32(row.Forward), calls, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits), math.Float32frombits(row.Carry), wear, wantWear, reason)
 			}
 		})
 	}
@@ -97,11 +97,11 @@ func TestSourceLessNPCElectricReloadsCarryAfterScale4E17B0(t *testing.T) {
 			v := damageMeleeUnitFixture4E17B0(t, false)
 			armor := damageMeleeArmorFixture4E17B0(v, .5, .125)
 			cached := v.UpdateDataMonster()
-			live := &MonsterUpdateData{Field518: math.Float32bits(.75), Field1: math.Float32bits(.25), Field547: 81, Field546: 83}
+			live := &MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(.75), DamageCarryBits: math.Float32bits(.25), LastHitKind: 81, LastHitCode: 83}
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, .5)
 			r.ElectricArmorScale = func(*Object) float32 {
-				if v.UpdateDataMonster() != cached || cached.Field547 != 0 {
+				if v.UpdateDataMonster() != cached || cached.LastHitKind != 0 {
 					t.Fatal("electric scale preceded cached marker reset")
 				}
 				v.UpdateData = unsafe.Pointer(live)
@@ -109,7 +109,7 @@ func TestSourceLessNPCElectricReloadsCarryAfterScale4E17B0(t *testing.T) {
 			}
 			wear, forward := int32(0), int32(0)
 			r.DamageArmor = func(_, a, w *Object, d int32, k object.DamageType) bool {
-				if a != nil || w != nil || k != typ || live.Field1 != math.Float32bits(.75) {
+				if a != nil || w != nil || k != typ || live.DamageCarryBits != math.Float32bits(.75) {
 					t.Fatal("electric wear arguments/order")
 				}
 				wear += d
@@ -123,8 +123,8 @@ func TestSourceLessNPCElectricReloadsCarryAfterScale4E17B0(t *testing.T) {
 				return true
 			}
 			if h, ok := PlayerDamageNative4E17B0(v, nil, nil, 9, typ, r); !h || !ok || forward != 13 || wear != 6 ||
-				cached.Field547 != 2 || cached.Field546 != uint32(typ) || cached.Field1 != math.Float32bits(.125) ||
-				live.Field547 != 81 || live.Field546 != 83 || live.Field1 != math.Float32bits(.75) {
+				cached.LastHitKind != 2 || cached.LastHitCode != uint32(typ) || cached.DamageCarryBits != math.Float32bits(.125) ||
+				live.LastHitKind != 81 || live.LastHitCode != 83 || live.DamageCarryBits != math.Float32bits(.75) {
 				t.Fatalf("NPC cached/live records=%t/%t forward=%d wear=%d", h, ok, forward, wear)
 			}
 		})
@@ -163,7 +163,7 @@ func TestSourceLessNPCRawLateDefendShield4E17B0(t *testing.T) {
 			r.DefaultDamage = func(v, a, w *Object, d int32, k object.DamageType) bool {
 				return DefaultDamageWorld4E0B30(v, a, w, d, k, world)
 			}
-			if h, ok := PlayerDamageNative4E17B0(v, nil, nil, 9, typ, r); !h || !ok || v.HealthData.Cur != 185 || fmt.Sprint(events) != "[defend shield]" || v.UpdateDataMonster().Field547 != 2 || v.UpdateDataMonster().Field546 != uint32(typ) {
+			if h, ok := PlayerDamageNative4E17B0(v, nil, nil, 9, typ, r); !h || !ok || v.HealthData.Cur != 185 || fmt.Sprint(events) != "[defend shield]" || v.UpdateDataMonster().LastHitKind != 2 || v.UpdateDataMonster().LastHitCode != uint32(typ) {
 				t.Fatalf("NPC raw effects=%t/%t HP=%d events=%v", h, ok, v.HealthData.Cur, events)
 			}
 		})

@@ -56,7 +56,7 @@ func TestPlayerDamageArmedExplosionNative4E17B0CProductionHP(t *testing.T) {
 						}
 						*info, *ainfo = server.Player{PlayerInd: 9}, server.Player{PlayerInd: 10}
 						*pu = server.PlayerUpdateData{Player: info, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(.5), Field76: 99, Field75: 77}
-						*mu = server.MonsterUpdateData{Field518: math.Float32bits(.5), Field547: 99, Field546: 77}
+						*mu = server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(.5), LastHitKind: 99, LastHitCode: 77}
 						*apu = server.PlayerUpdateData{Player: ainfo, State: server.PlayerState13}
 						*hp, *ahp = server.HealthData{Cur: 2000, Max: 2000, Field2: 2000}, server.HealthData{Cur: 100, Max: 100, Field2: 100}
 						v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags, v.Material, v.UpdateData = 1343, object.Class(2097154), 69650, object.Flags(16777732), 0x4000, unsafe.Pointer(mu)
@@ -103,7 +103,7 @@ func TestPlayerDamageArmedExplosionNative4E17B0CProductionHP(t *testing.T) {
 						var hpSteps, armorSteps [3]uint16
 						for hit := range 3 {
 							result := objectDamageDispatchCallNative(v, a, w, 3, object.DamageExplosion)
-							marker, kind, carry := mu.Field547, mu.Field546, mu.Field1
+							marker, kind, carry := mu.LastHitKind, mu.LastHitCode, mu.DamageCarryBits
 							if playerTarget {
 								marker, kind, carry = pu.Field76, pu.Field75, pu.DamageCarryBits
 							}

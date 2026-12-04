@@ -28,7 +28,7 @@ func PlayerDamageItems4E2180(
 			return math.Float32frombits(obj.UpdateDataPlayer().ArmorAbsorptionBits)
 		},
 		loadMonsterArmor: func(obj *Object) float32 {
-			return math.Float32frombits(obj.UpdateDataMonster().Field518)
+			return math.Float32frombits(obj.UpdateDataMonster().ArmorAbsorptionBits)
 		},
 		loadFirstItem:  func(obj *Object) *Object { return obj.InvFirstItem },
 		loadFlags:      func(obj *Object) uint32 { return uint32(obj.ObjFlags) },

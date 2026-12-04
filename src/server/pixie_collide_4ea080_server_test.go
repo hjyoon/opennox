@@ -142,7 +142,7 @@ func TestPixieCollideNative4EA080DamagesMonsterThroughDefaultDamage(t *testing.T
 		CollideData: unsafe.Pointer(&ProjectileCollideData{Damage: 3}),
 		PrevPos:     types.Ptf(41, 73),
 	}
-	update := &MonsterUpdateData{Field547: 99}
+	update := &MonsterUpdateData{LastHitKind: 99}
 	urchin := &Object{
 		ObjClass:    object.ClassMonster,
 		ObjSubClass: 0x10002,
@@ -211,11 +211,11 @@ func TestPixieCollideNative4EA080DamagesMonsterThroughDefaultDamage(t *testing.T
 	}
 	if urchin.DamageSource != pixie || urchin.DamageOrigin != pixie.PrevPos ||
 		urchin.DamageType != uint32(object.DamageImpact) || urchin.DamageFrame != 1400 ||
-		!update.StatusFlags.Has(object.MonStatusInjured) || update.Field546 != uint32(pixie.TypeInd) ||
-		update.Field547 != 1 {
+		!update.StatusFlags.Has(object.MonStatusInjured) || update.LastHitCode != uint32(pixie.TypeInd) ||
+		update.LastHitKind != 1 {
 		t.Fatalf("Urchin damage state = source:%p pos:%v type:%d frame:%d status:%#x hit:%d latch:%d",
 			urchin.DamageSource, urchin.DamageOrigin, urchin.DamageType, urchin.DamageFrame,
-			update.StatusFlags, update.Field546, update.Field547)
+			update.StatusFlags, update.LastHitCode, update.LastHitKind)
 	}
 }
 

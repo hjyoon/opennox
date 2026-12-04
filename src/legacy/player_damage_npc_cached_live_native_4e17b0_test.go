@@ -36,8 +36,8 @@ func TestPlayerDamageNPCCachedLiveNative4E17B0ElectricCRecords(t *testing.T) {
 			for _, free := range []func(){freeOld, freeLive, freePlayerUpdate, freePlayer, freeHealth} {
 				t.Cleanup(free)
 			}
-			*old = server.MonsterUpdateData{Field1: math.Float32bits(-0.5), Field547: 99, Field546: 77}
-			*live = server.MonsterUpdateData{Field1: math.Float32bits(0.25), StatusFlags: 0x20000000}
+			*old = server.MonsterUpdateData{DamageCarryBits: math.Float32bits(-0.5), LastHitKind: 99, LastHitCode: 77}
+			*live = server.MonsterUpdateData{DamageCarryBits: math.Float32bits(0.25), StatusFlags: 0x20000000}
 			*player = server.Player{PlayerInd: 7}
 			*playerUpdate = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 			*health = server.HealthData{Cur: 20, Max: 20, Field2: 20}
@@ -58,7 +58,7 @@ func TestPlayerDamageNPCCachedLiveNative4E17B0ElectricCRecords(t *testing.T) {
 				QuestMode:        func() bool { return false },
 				QuestDamageScale: func() float32 { t.Fatal("non-Quest scale"); return 0 },
 				ElectricArmorScale: func(v *server.Object) float32 {
-					if v != target || old.Field547 != 0 || old.Field546 != 77 {
+					if v != target || old.LastHitKind != 0 || old.LastHitCode != 77 {
 						t.Fatal("electric service preceded cached marker reset")
 					}
 					scale := playerDamageElectricArmorScale4E2220(srv, v)
@@ -70,7 +70,7 @@ func TestPlayerDamageNPCCachedLiveNative4E17B0ElectricCRecords(t *testing.T) {
 					return scale
 				},
 				DefaultDamage: func(v, a, w *server.Object, d int32, gotType object.DamageType) bool {
-					if d != 3 || old.Field547 != 2 || old.Field546 != uint32(typ) || live.Field1 != math.Float32bits(0.25) {
+					if d != 3 || old.LastHitKind != 2 || old.LastHitCode != uint32(typ) || live.DamageCarryBits != math.Float32bits(0.25) {
 						t.Fatal("electric live carry or cached fallback marker")
 					}
 					return server.DefaultDamageWorld4E0B30(v, a, w, d, gotType, tail)
@@ -80,10 +80,10 @@ func TestPlayerDamageNPCCachedLiveNative4E17B0ElectricCRecords(t *testing.T) {
 				},
 			}
 			if h, result := server.PlayerDamageNative4E17B0(target, source, source, 3, typ, r); !h || !result || calls != 1 || health.Cur != 17 ||
-				old.Field1 != math.Float32bits(-0.5) || live.Field1 != math.Float32bits(0.25) || live.Field547 != 2 || live.Field546 != uint32(typ) || live.Field523_2 != 2 ||
+				old.DamageCarryBits != math.Float32bits(-0.5) || live.DamageCarryBits != math.Float32bits(0.25) || live.LastHitKind != 2 || live.LastHitCode != uint32(typ) || live.ElectricHitTicks != 2 ||
 				target.DamageSource != source || target.DamageType != uint32(typ) || target.DamageFrame != srv.Frame() || target.PendingSyncMask != math.MaxUint32 ||
 				live.StatusFlags != 0x20000000|object.MonStatusInjured || *source != beforeSource || *playerUpdate != beforePlayerUpdate || *player != beforePlayer {
-				t.Fatalf("C-owned NPC carry: handled/result=%t/%t HP=%d old carry=%g live carry=%g calls=%d", h, result, health.Cur, math.Float32frombits(old.Field1), math.Float32frombits(live.Field1), calls)
+				t.Fatalf("C-owned NPC carry: handled/result=%t/%t HP=%d old carry=%g live carry=%g calls=%d", h, result, health.Cur, math.Float32frombits(old.DamageCarryBits), math.Float32frombits(live.DamageCarryBits), calls)
 			}
 			t.Logf("C-owned >4GiB NPC electric body/runtime: target=%p old=%p live=%p HP=20->17 source/self-weapon=%p type=%d", target, old, live, source, typ)
 		})

@@ -59,8 +59,8 @@ func TestPlayerDamageWorldFistFlameCRecords4E17B0(t *testing.T) {
 						u, freeU := alloc.NewHigh(server.MonsterUpdateData{})
 						t.Cleanup(freeU)
 						v.ObjClass, v.ObjSubClass, v.UpdateData = object.ClassMonster, 0x11012, unsafe.Pointer(u)
-						u.Field518, u.Field1 = math.Float32bits(absorption), math.Float32bits(0.25)
-						carry, marker, kind = &u.Field1, &u.Field547, &u.Field546
+						u.ArmorAbsorptionBits, u.DamageCarryBits = math.Float32bits(absorption), math.Float32bits(0.25)
+						carry, marker, kind = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 						if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(v.UpdateData) <= math.MaxUint32 {
 							t.Fatal("C update not above 4 GiB")
 						}

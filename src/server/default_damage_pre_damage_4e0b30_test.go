@@ -62,7 +62,7 @@ func TestDefaultDamageWorld4E0B30PreDamageAfterEarlierCallbacks(t *testing.T) {
 				}
 				if stage == "late defend" {
 					ud := target.UpdateDataMonster()
-					if ud.Field547 != 1 || ud.Field546 != 777 || !ud.StatusFlags.Has(object.MonStatusInjured) {
+					if ud.LastHitKind != 1 || ud.LastHitCode != 777 || !ud.StatusFlags.Has(object.MonStatusInjured) {
 						t.Fatal("pre-Damage preceded injured latch")
 					}
 				}
@@ -209,7 +209,7 @@ func TestDefaultDamageWorld4E0B30PreDamageNilInitFaultAtUse(t *testing.T) {
 			}
 			ud := target.UpdateDataMonster()
 			if (caught == nil) != skip || !slices.Equal(events, want) || target.DamageSource != weapon || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageBlade) ||
-				ud.Field547 != 1 || ud.Field546 != 777 || !ud.StatusFlags.Has(object.MonStatusInjured) || target.HealthData.Cur != 200 {
+				ud.LastHitKind != 1 || ud.LastHitCode != 777 || !ud.StatusFlags.Has(object.MonStatusInjured) || target.HealthData.Cur != 200 {
 				t.Fatalf("at-use prefix: caught=%v events=%v", caught, events)
 			}
 		})
@@ -292,7 +292,7 @@ func TestDefaultDamageWorld4E0B30PreDamageIntroducedMissingService(t *testing.T)
 			}
 			if !DefaultDamageWorld4E0B30(target, source, weapon, 5, object.DamageBlade, r) ||
 				!slices.Equal(events, []string{"buff", "reject", "sound", "HP"}) || target.DamageSource != weapon || target.DamageType != uint32(object.DamageBlade) ||
-				target.DamageFrame != 1400 || target.UpdateDataMonster().Field547 != 1 {
+				target.DamageFrame != 1400 || target.UpdateDataMonster().LastHitKind != 1 {
 				t.Fatalf("unavailable live callback prefix/tail=%v", events)
 			}
 		})

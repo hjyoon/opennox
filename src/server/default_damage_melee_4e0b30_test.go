@@ -97,8 +97,8 @@ func TestDefaultDamageWorld4E0B30UnitMeleeMatrix(t *testing.T) {
 						}
 					} else {
 						ud := target.UpdateDataMonster()
-						if ud.Field547 != 1 || ud.Field546 != uint32(attribution.TypeInd) || !ud.StatusFlags.Has(object.MonStatusInjured) {
-							t.Fatalf("NPC injured attribution: %d/%d flags=%x", ud.Field547, ud.Field546, ud.StatusFlags)
+						if ud.LastHitKind != 1 || ud.LastHitCode != uint32(attribution.TypeInd) || !ud.StatusFlags.Has(object.MonStatusInjured) {
+							t.Fatalf("NPC injured attribution: %d/%d flags=%x", ud.LastHitKind, ud.LastHitCode, ud.StatusFlags)
 						}
 					}
 					if !fromPlayer && source.UpdateDataMonster().PendingHitFrame != 1400 {

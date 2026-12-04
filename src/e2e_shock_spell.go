@@ -276,7 +276,7 @@ func (f *e2eShockFixture) observe() {
 		marker, typ = ud.Field76, ud.Field75
 	} else {
 		ud := f.target.UpdateDataMonster()
-		marker, typ = ud.Field547, ud.Field546
+		marker, typ = ud.LastHitKind, ud.LastHitCode
 		if !ud.StatusFlags.Has(object.MonStatusInjured) {
 			e2eError(fmt.Errorf("Shock Glyph NPC lost the injured latch"))
 			return

@@ -151,12 +151,12 @@ func TestPlayerDamageSharedBlockStartupOriginal4E17B0(t *testing.T) {
 				carry, marker, kind = &u.DamageCarryBits, &u.Field76, &u.Field75
 			} else {
 				u := target.UpdateDataMonster()
-				u.Field1, u.Field518, u.Field547, u.Field546 = math.Float32bits(.25), math.Float32bits(.5), 99, 77
+				u.DamageCarryBits, u.ArmorAbsorptionBits, u.LastHitKind, u.LastHitCode = math.Float32bits(.25), math.Float32bits(.5), 99, 77
 				u.ArmorEquipFlags, u.WeaponEquipFlags = armorFlags, weaponFlags
 				if in.Defense == "shield" {
 					u.AIStack[0].Action = 21
 				}
-				carry, marker, kind = &u.Field1, &u.Field547, &u.Field546
+				carry, marker, kind = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 			}
 			item := selfWeaponElectricAllocOriginal(t, Object{ObjClass: itemClass, ObjSubClass: subclass, ObjFlags: object.FlagEquipped})
 			item.HealthData = selfWeaponElectricAllocOriginal(t, HealthData{Cur: 100, Max: 100})

@@ -48,7 +48,7 @@ func TestPlayerDamageNPCMissileLiveNative4E17B0CRecords(t *testing.T) {
 				for _, free := range []func(){freeUpdate, freePlayerUpdate, freePlayer, freeHealth, freeArmorHealth, freeArmorUpdate, freeArmorInit, freeMissileInit} {
 					t.Cleanup(free)
 				}
-				*update = server.MonsterUpdateData{Field518: math.Float32bits(0.25), Field1: math.Float32bits(0.25), Field547: 99, Field546: 77}
+				*update = server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.25), LastHitKind: 99, LastHitCode: 77}
 				*player = server.Player{PlayerInd: 7}
 				*playerUpdate = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 				*health = server.HealthData{Cur: 60, Max: 60, Field2: 60}
@@ -91,7 +91,7 @@ func TestPlayerDamageNPCMissileLiveNative4E17B0CRecords(t *testing.T) {
 					CanDamageArmor: func(v *server.Object) bool { return v == armor && canEquipDamageNative4E16D0(v) },
 					DamageArmor: func(v, a, w *server.Object, d int32, gotType object.DamageType) bool {
 						if v != armor || a != source || w != missile || d != 2 || gotType != typ ||
-							update.Field547 != 1 || update.Field546 != uint32(missile.TypeInd) || update.Field1 != math.Float32bits(0.25) {
+							update.LastHitKind != 1 || update.LastHitCode != uint32(missile.TypeInd) || update.DamageCarryBits != math.Float32bits(0.25) {
 							t.Fatal("C-owned wear identity/order")
 						}
 						events = append(events, "armor")
@@ -128,12 +128,12 @@ func TestPlayerDamageNPCMissileLiveNative4E17B0CRecords(t *testing.T) {
 				}
 				wantEvents = append(wantEvents, "default")
 				if h, result := server.PlayerDamageNative4E17B0(target, source, missile, 8, typ, r); !h || !result || health.Cur != wantHP ||
-					armorHealth.Cur != 23 || armorUpdate.Field0 != math.Float32bits(0.25) || update.Field1 != math.Float32bits(0.25) ||
-					update.Field547 != 1 || update.Field546 != uint32(missile.TypeInd) || !update.StatusFlags.Has(object.MonStatusInjured) ||
+					armorHealth.Cur != 23 || armorUpdate.Field0 != math.Float32bits(0.25) || update.DamageCarryBits != math.Float32bits(0.25) ||
+					update.LastHitKind != 1 || update.LastHitCode != uint32(missile.TypeInd) || !update.StatusFlags.Has(object.MonStatusInjured) ||
 					target.DamageSource != missile || target.DamageType != uint32(typ) || target.DamageFrame != srv.Frame() || target.DamageOrigin != source.PrevPos ||
 					*source != beforeSource || *playerUpdate != beforePlayerUpdate || *player != beforePlayer || *missile != beforeMissile ||
 					!slices.Equal(events, wantEvents) {
-					t.Fatalf("native live Quest=%t/%t HP=%d armor=%d carry=%g events=%v, want %v", h, result, health.Cur, armorHealth.Cur, math.Float32frombits(update.Field1), events, wantEvents)
+					t.Fatalf("native live Quest=%t/%t HP=%d armor=%d carry=%g events=%v, want %v", h, result, health.Cur, armorHealth.Cur, math.Float32frombits(update.DamageCarryBits), events, wantEvents)
 				}
 				t.Logf("C-owned >4GiB NPC missile: target=%p source=%p missile=%p armor=%p type=%d entering=%t HP=60->%d armor=25->23", target, source, missile, armor, typ, entering, health.Cur)
 			})

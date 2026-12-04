@@ -219,7 +219,7 @@ func DefaultDamageWorld4E0B30(
 		monsterUpdate = target.UpdateDataMonster()
 		// GAME.EXE clears this latch before checking whether the monster is
 		// already dead or whether the incoming damage will be admitted.
-		monsterUpdate.Field547 = 0
+		monsterUpdate.LastHitKind = 0
 		if typ == object.DamageFlame || typ == object.DamageLava || typ == object.DamageExplosion ||
 			typ == object.DamagePlasma || typ == object.DamageDispelUndead {
 			monsterUpdate.StatusFlags |= object.MonStatusOnFire
@@ -882,7 +882,7 @@ func DefaultDamageWorld4E0B30(
 			// 004E0E6D writes only the low word; the adjacent word is live.
 			target.UpdateDataPlayer().ElectricZapFrames = 2
 		} else if class.Has(object.ClassMonster) && uint32(target.SubClass())&0x10 != 0 {
-			target.UpdateDataMonster().Field523_2 = 2
+			target.UpdateDataMonster().ElectricHitTicks = 2
 		}
 	}
 	if source == nil {
@@ -901,12 +901,12 @@ func DefaultDamageWorld4E0B30(
 	if source != nil && target.Class().Has(object.ClassMonster) {
 		if weapon != nil && weapon != source {
 			update := target.UpdateDataMonster()
-			update.Field547 = 1
-			update.Field546 = uint32(weapon.TypeInd)
+			update.LastHitKind = 1
+			update.LastHitCode = uint32(weapon.TypeInd)
 		} else if weapon == nil && (typ == object.DamageClaw || typ == object.DamageCrush) {
 			update := target.UpdateDataMonster()
-			update.Field547 = 1
-			update.Field546 = uint32(source.TypeInd)
+			update.LastHitKind = 1
+			update.LastHitCode = uint32(source.TypeInd)
 		}
 	}
 	if (source != nil || sourceLessLava) && runtime.BuffOff != nil {
@@ -947,9 +947,9 @@ func DefaultDamageWorld4E0B30(
 	if injuredMonster {
 		update := target.UpdateDataMonster()
 		update.StatusFlags |= object.MonStatusInjured
-		if update.Field547 == 0 {
-			update.Field547 = 2
-			update.Field546 = uint32(typ)
+		if update.LastHitKind == 0 {
+			update.LastHitKind = 2
+			update.LastHitCode = uint32(typ)
 		}
 	}
 	// 004E0FD9/004E0FDD use the live weapon class after the attribution and

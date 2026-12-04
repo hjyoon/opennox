@@ -75,7 +75,7 @@ func TestPlayerDamagePureMissileOwnersMatchesGAMEEXE4E17B0(t *testing.T) {
 			if row.Player {
 				v.UpdateDataPlayer().Field76, v.UpdateDataPlayer().Field75 = 99, 77
 			} else {
-				v.UpdateDataMonster().Field547, v.UpdateDataMonster().Field546 = 99, 77
+				v.UpdateDataMonster().LastHitKind, v.UpdateDataMonster().LastHitCode = 99, 77
 			}
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, .5)
@@ -166,7 +166,7 @@ func TestPlayerDamagePureMissileOwnersFrontReflectMatchesGAMEEXE4E17B0(t *testin
 				u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 			} else {
 				u := v.UpdateDataMonster()
-				u.Field547, u.Field546, u.Field1, u.Field518 = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
+				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 			}
 			reflect, front := strings.Contains(row.Mode, "reflect"), strings.HasPrefix(row.Mode, "front")
 			if reflect {
@@ -317,7 +317,7 @@ func TestPlayerDamagePureMissileOwnersBlocksMatchesGAMEEXE4E17B0(t *testing.T) {
 				u.Player.WeaponEquip, u.Player.ArmorEquip, u.State = weaponFlags, armorFlags, state
 			} else {
 				u := v.UpdateDataMonster()
-				u.Field547, u.Field546, u.Field1, u.Field518 = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
+				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 				u.WeaponEquipFlags, u.ArmorEquipFlags, u.AIStackInd = weaponFlags, armorFlags, 0
 				u.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 				if armorFlags != 0 {
@@ -473,7 +473,7 @@ func TestPlayerDamagePureMissileOwnersDefaultQueryOrder4E0B30(t *testing.T) {
 		t.Run(row.Input.Name, func(t *testing.T) {
 			target := damageMeleeUnitFixture4E17B0(t, false)
 			target.ObjClass, target.ObjSubClass, target.ObjFlags = object.ClassMonster, 0x10002, 0
-			target.UpdateDataMonster().Field547, target.UpdateDataMonster().Field546 = 99, 77
+			target.UpdateDataMonster().LastHitKind, target.UpdateDataMonster().LastHitCode = 99, 77
 			target.DamageFrame, target.DamageSource, target.DamageOrigin, target.DamageType = 77, nil, types.Pointf{}, 0
 			target.HealthData.Cur = 30
 			if row.Input.NoUpdate {
@@ -524,8 +524,8 @@ func TestPlayerDamagePureMissileOwnersDefaultQueryOrder4E0B30(t *testing.T) {
 			r.Unsupported = func(reason string, _, _, _ *Object, _ int32, _ object.DamageType) { t.Fatal(reason) }
 			result := DefaultDamageWorld4E0B30(target, source, weapon, 1, row.Input.Type, r)
 			u := target.UpdateDataMonster()
-			if result != (row.Return != 0) || fmt.Sprint(events) != fmt.Sprint(row.Events) || fmt.Sprint(forward) != fmt.Sprint(row.Forward) || u.Field547 != row.Marker || u.Field546 != row.Kind {
-				t.Fatalf("original query result=%t events=%v/%v HP=%v/%v marker=%d/%d kind=%d/%d", result, events, row.Events, forward, row.Forward, u.Field547, row.Marker, u.Field546, row.Kind)
+			if result != (row.Return != 0) || fmt.Sprint(events) != fmt.Sprint(row.Events) || fmt.Sprint(forward) != fmt.Sprint(row.Forward) || u.LastHitKind != row.Marker || u.LastHitCode != row.Kind {
+				t.Fatalf("original query result=%t events=%v/%v HP=%v/%v marker=%d/%d kind=%d/%d", result, events, row.Events, forward, row.Forward, u.LastHitKind, row.Marker, u.LastHitCode, row.Kind)
 			}
 			if row.Input.SourceKind == "monster" && source.UpdateDataMonster().PendingHitFrame != row.SourceLatch {
 				t.Fatal("original source timestamp")

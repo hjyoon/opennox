@@ -93,7 +93,7 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 					for _, free := range []func(){freeUD, freeSourceUD, freeSourcePlayerUD, freeSourcePlayer, freePlayerUD, freePlayer, freeInit, freeWeaponInit, freeItemUD, freeHP, freeItemHP, freeDef} {
 						t.Cleanup(free)
 					}
-					*ud = server.MonsterUpdateData{Field518: math.Float32bits(0.25), Field547: 99, Field546: 77, Field523_2: 0x34}
+					*ud = server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.25), LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 0x34}
 					*sourceUD, *playerUD, *player, *initData, *itemUD = server.MonsterUpdateData{}, server.PlayerUpdateData{}, server.Player{}, server.ModifierInitData{}, server.WeaponArmorUpdateData{}
 					*sourcePlayer, *sourcePlayerUD = server.Player{PlayerInd: 8}, server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.125)}
 					*npcHP, *itemHP = server.HealthData{Cur: 60, Max: 60}, server.HealthData{Cur: 3, Max: 3}
@@ -176,13 +176,13 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 								t.Fatalf("broken armor flags=%x deleted=%d/%p, want frame 1400/previous head %p", item.ObjFlags, item.DeletedAt, item.DeletedNext, beforeDeleted)
 							}
 						}
-						if npcHP.Cur != wantHP || itemHP.Cur != wantArmor || ud.Field1 != math.Float32bits(carry) || itemUD.Field0 != 0 ||
-							ud.Field547 != 1 || ud.Field546 != uint32(arrow.TypeInd) || ud.Field523_2 != 0x34 || !ud.StatusFlags.Has(object.MonStatusInjured) ||
+						if npcHP.Cur != wantHP || itemHP.Cur != wantArmor || ud.DamageCarryBits != math.Float32bits(carry) || itemUD.Field0 != 0 ||
+							ud.LastHitKind != 1 || ud.LastHitCode != uint32(arrow.TypeInd) || ud.ElectricHitTicks != 0x34 || !ud.StatusFlags.Has(object.MonStatusInjured) ||
 							target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 1400 || target.DamageOrigin != wantPos || target.PendingSyncMask != math.MaxUint32 ||
 							item.DamageSource != arrow || item.DamageType != 3 || item.DamageFrame != 1400 || (!playerSource && sourceUD.PendingHitFrame != 1400) ||
 							(playerSource && (*source != beforeSource || *sourcePlayerUD != beforeSourcePlayerUD || *sourcePlayer != beforeSourcePlayer)) ||
 							*arrow != beforeArrow || ud.AIStack[0] != beforeAction || target.Buffs != beforeBuffs || target.InvFirstItem != wantInventory || item.InvHolder != wantHolder || target.ObjOwner != owner || owner.OwnedFirst != target || ownerReports != hit+1 || s.Objs.DeletedList != wantDeleted {
-							t.Fatalf("hit=%d HP=%d armor=%d carry=%g NPC marker=%d/%d item source=%p", hit, npcHP.Cur, itemHP.Cur, math.Float32frombits(ud.Field1), ud.Field547, ud.Field546, item.DamageSource)
+							t.Fatalf("hit=%d HP=%d armor=%d carry=%g NPC marker=%d/%d item source=%p", hit, npcHP.Cur, itemHP.Cur, math.Float32frombits(ud.DamageCarryBits), ud.LastHitKind, ud.LastHitCode, item.DamageSource)
 						}
 					}
 					t.Logf("registered NPC PIERCE player-source=%t: target=%p arrow=%p armor=%p native definition=%p HP=60->58->56->54 armor=3->2->1->0 carry=0.25,0.5,0.75", playerSource, target, arrow, item, armorDef)

@@ -76,11 +76,11 @@ func observeSourceLessElectricOriginalNative(t *testing.T, s *server.Server, c s
 	} else {
 		u, f := alloc.NewHigh(server.MonsterUpdateData{})
 		free = append(free, f)
-		*u = server.MonsterUpdateData{Field1: c.Carry, Field547: 99, Field546: 77}
+		*u = server.MonsterUpdateData{DamageCarryBits: c.Carry, LastHitKind: 99, LastHitCode: 77}
 		v.UpdateData = unsafe.Pointer(u)
-		carry, marker, kind = &u.Field1, &u.Field547, &u.Field546
+		carry, marker, kind = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 		update = sourceLessElectricOriginalFrame(unsafe.Pointer(u), unsafe.Sizeof(*u))
-		offsets = []uintptr{unsafe.Offsetof(u.Field1), unsafe.Offsetof(u.Field547), unsafe.Offsetof(u.Field546)}
+		offsets = []uintptr{unsafe.Offsetof(u.DamageCarryBits), unsafe.Offsetof(u.LastHitKind), unsafe.Offsetof(u.LastHitCode)}
 	}
 	name, freeName := alloc.CStringHigh("Material7")
 	free = append(free, freeName)

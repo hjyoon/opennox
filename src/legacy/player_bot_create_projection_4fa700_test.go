@@ -8,7 +8,7 @@ var playerBotCreateOriginalFields4FA700 = []struct {
 	Bytes    int
 }{
 	{"CurrentPolygonID", 0, 4},
-	{"Field1", 4, 4},
+	{"DamageCarryBits", 4, 4},
 	{"DetailedPathCount", 8, 4},
 	{"Path", 12, 256},
 	{"DetailedPathIndex", 268, 4},
@@ -274,9 +274,9 @@ var playerBotCreateOriginalFields4FA700 = []struct {
 	{"ArmorEquipFlags", 2060, 4},
 	{"Field516", 2064, 4},
 	{"Field517", 2068, 4},
-	{"Field518", 2072, 4},
+	{"ArmorAbsorptionBits", 2072, 4},
 	{"Color", 2076, 18},
-	{"Field523_2", 2094, 1},
+	{"ElectricHitTicks", 2094, 1},
 	{"Field523_3", 2095, 1},
 	{"DialogStartFunc", 2096, 4},
 	{"DialogEndFunc", 2100, 4},
@@ -290,8 +290,8 @@ var playerBotCreateOriginalFields4FA700 = []struct {
 	{"Field543_2", 2174, 2},
 	{"BombCollideTarget", 2176, 4},
 	{"BotPlayerUpdate", 2180, 4},
-	{"Field546", 2184, 4},
-	{"Field547", 2188, 4},
+	{"LastHitCode", 2184, 4},
+	{"LastHitKind", 2188, 4},
 	{"SpawnGenerator", 2192, 4},
 	{"SpawnRegistryLink", 2196, 4},
 }

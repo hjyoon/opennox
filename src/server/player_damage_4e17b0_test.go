@@ -1409,7 +1409,7 @@ func TestPlayerDamageNative4E17B0AppliesVampirism(t *testing.T) {
 }
 
 func TestPlayerDamageNative4E17B0ScriptedMonsterCrush(t *testing.T) {
-	update := &MonsterUpdateData{Field1: math.Float32bits(0.4), Field518: math.Float32bits(0.5)}
+	update := &MonsterUpdateData{DamageCarryBits: math.Float32bits(0.4), ArmorAbsorptionBits: math.Float32bits(0.5)}
 	target := &Object{
 		ObjClass: object.ClassMonster, ObjSubClass: 0x10,
 		UpdateData: unsafe.Pointer(update), HealthData: &HealthData{Cur: 20, Max: 20},
@@ -1454,16 +1454,16 @@ func TestPlayerDamageNative4E17B0ScriptedMonsterCrush(t *testing.T) {
 	if defaultDamage != 7 || armorDamage != 2 || armor.HealthData.Cur != 8 {
 		t.Fatalf("damage split = unit:%d armor:%d armor health:%d", defaultDamage, armorDamage, armor.HealthData.Cur)
 	}
-	if got := math.Float32frombits(update.Field1); math.Abs(float64(got-0.15)) > 1e-6 {
+	if got := math.Float32frombits(update.DamageCarryBits); math.Abs(float64(got-0.15)) > 1e-6 {
 		t.Fatalf("fractional carry = %v, want 0.15", got)
 	}
-	if math.Abs(float64(*carry-0.4)) > 1e-6 || update.Field547 != 1 || update.Field546 != 110 {
-		t.Fatalf("monster state = armor carry:%v hit:%d/%d", *carry, update.Field546, update.Field547)
+	if math.Abs(float64(*carry-0.4)) > 1e-6 || update.LastHitKind != 1 || update.LastHitCode != 110 {
+		t.Fatalf("monster state = armor carry:%v hit:%d/%d", *carry, update.LastHitCode, update.LastHitKind)
 	}
 }
 
 func TestPlayerDamageNative4E17B0ScriptedMonsterAirborneElectric(t *testing.T) {
-	update := &MonsterUpdateData{Field1: math.Float32bits(0.25)}
+	update := &MonsterUpdateData{DamageCarryBits: math.Float32bits(0.25)}
 	target := &Object{
 		ObjClass: object.ClassMonster, ObjSubClass: 0x10,
 		UpdateData: unsafe.Pointer(update), HealthData: &HealthData{Cur: 20, Max: 20},
@@ -1487,9 +1487,9 @@ func TestPlayerDamageNative4E17B0ScriptedMonsterAirborneElectric(t *testing.T) {
 	if handled, result := PlayerDamageNative4E17B0(target, source, nil, 1, object.DamageAirborneElectric, runtime); !handled || !result {
 		t.Fatalf("scripted monster AIRBORNE_ELECTRIC = handled:%t result:%t", handled, result)
 	}
-	if gotDamage != 1 || math.Float32bits(math.Float32frombits(update.Field1)) != math.Float32bits(0.75) ||
-		update.Field547 != 2 || update.Field546 != uint32(object.DamageAirborneElectric) {
+	if gotDamage != 1 || math.Float32bits(math.Float32frombits(update.DamageCarryBits)) != math.Float32bits(0.75) ||
+		update.LastHitKind != 2 || update.LastHitCode != uint32(object.DamageAirborneElectric) {
 		t.Fatalf("electric state = damage:%d carry:%v hit:%d/%d",
-			gotDamage, math.Float32frombits(update.Field1), update.Field546, update.Field547)
+			gotDamage, math.Float32frombits(update.DamageCarryBits), update.LastHitCode, update.LastHitKind)
 	}
 }

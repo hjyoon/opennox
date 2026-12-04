@@ -40,9 +40,9 @@ func TestDefaultDamageWorld4E0B30MissileFlameMatrix(t *testing.T) {
 						if splash {
 							wantMarker, wantType = 2, 1
 						}
-						if ud.Field547 != wantMarker || ud.Field546 != wantType ||
+						if ud.LastHitKind != wantMarker || ud.LastHitCode != wantType ||
 							!ud.StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) {
-							t.Fatalf("FLAME NPC marker=%d/%d flags=%x", ud.Field547, ud.Field546, ud.StatusFlags)
+							t.Fatalf("FLAME NPC marker=%d/%d flags=%x", ud.LastHitKind, ud.LastHitCode, ud.StatusFlags)
 						}
 					}
 					if !fromPlayer && source.FindOwnerChainPlayer().UpdateDataMonster().PendingHitFrame != 1400 {

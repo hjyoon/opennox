@@ -72,7 +72,7 @@ func TestPlayerDamageNative4E17B0NPCMissileFlameLiveQuestOrder(t *testing.T) {
 	var events []string
 	wear := r.DamageArmor
 	r.DamageArmor = func(item, s, w *Object, amount int32, typ object.DamageType) bool {
-		if amount != 9 || target.UpdateDataMonster().Field547 != 1 {
+		if amount != 9 || target.UpdateDataMonster().LastHitKind != 1 {
 			t.Fatal("raw wear/marker prefix changed")
 		}
 		events = append(events, "armor")
@@ -108,14 +108,14 @@ func TestPlayerDamageNative4E17B0NPCMissileFlameAdmission(t *testing.T) {
 			target, source, weapon, _ := damageFlameFixture4E17B0(t, true, false, false)
 			armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.4)
 			ud := target.UpdateDataMonster()
-			ud.Field547, ud.Field546 = 99, 77
+			ud.LastHitKind, ud.LastHitCode = 99, 77
 			r := damageFlameRuntime4E17B0(t, 0)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
 			reason := ""
 			r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 			tc.mutate(&r)
 			if h, result := PlayerDamageNative4E17B0(target, source, weapon, 9, object.DamageFlame, r); h || result || reason == "" ||
-				target.HealthData.Cur != 200 || armor.HealthData.Cur != 25 || ud.Field547 != 99 || ud.Field546 != 77 || ud.Field1 != math.Float32bits(0.4) {
+				target.HealthData.Cur != 200 || armor.HealthData.Cur != 25 || ud.LastHitKind != 99 || ud.LastHitCode != 77 || ud.DamageCarryBits != math.Float32bits(0.4) {
 				t.Fatalf("admission mutated target: handled=%t result=%t reason=%s", h, result, reason)
 			}
 		})

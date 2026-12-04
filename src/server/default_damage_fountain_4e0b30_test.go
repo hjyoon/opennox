@@ -128,7 +128,7 @@ func TestDefaultDamageFountain4E0B30OriginalTranscript(t *testing.T) {
 			}
 			v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags = row.Type, 2621442, object.SubClass(row.SubClass), object.Flags(row.Flags)
 			ud := v.UpdateDataMonster()
-			ud.Field523_2 = 88
+			ud.ElectricHitTicks = 88
 			v.Buffs = 1 | 1<<22
 			if row.Gate == "invulnerable" {
 				v.Buffs |= 1 << 23
@@ -202,14 +202,14 @@ func TestDefaultDamageFountain4E0B30OriginalTranscript(t *testing.T) {
 			if DefaultDamageWorld4E0B30(v, w, w, row.Damage, object.DamageFlame, r) {
 				got.Result = 1
 			}
-			got.Marker, got.MarkerType, got.Status = ud.Field547, ud.Field546, uint32(ud.StatusFlags)
+			got.Marker, got.MarkerType, got.Status = ud.LastHitKind, ud.LastHitCode, uint32(ud.StatusFlags)
 			got.Buffs = v.Buffs
 			got.WeaponAttributed = 0
 			if v.DamageSource == w {
 				got.WeaponAttributed = 1
 			}
 			got.Position = [2]uint32{math.Float32bits(v.DamageOrigin.X), math.Float32bits(v.DamageOrigin.Y)}
-			got.DamageType, got.Frame, got.State, got.Carry = v.DamageType, v.DamageFrame, ud.Field523_2, ud.Field1
+			got.DamageType, got.Frame, got.State, got.Carry = v.DamageType, v.DamageFrame, ud.ElectricHitTicks, ud.DamageCarryBits
 			if !reflect.DeepEqual(got, row) || *w != beforeW {
 				t.Fatalf("original transcript differs:\n got=%+v\nwant=%+v", got, row)
 			}
@@ -237,7 +237,7 @@ func TestDefaultDamageFountain4E0B30ImmuneNeedsNoHPTail(t *testing.T) {
 				Unsupported: func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { t.Fatal(why) },
 			}
 			if !DefaultDamageWorld4E0B30(v, w, w, 3, object.DamageFlame, r) ||
-				!slices.Equal(events, []string{"enemy"}) || v.UpdateDataMonster().Field547 != 0 || v.DamageSource != nil || v.DamageFrame != 77 {
+				!slices.Equal(events, []string{"enemy"}) || v.UpdateDataMonster().LastHitKind != 0 || v.DamageSource != nil || v.DamageFrame != 77 {
 				t.Fatal("immunity must precede health/protection/tail-service admission")
 			}
 		})

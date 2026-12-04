@@ -101,7 +101,7 @@ func npcSetArmorValueNative53E300(owner *server.Object, value float32) {
 		return
 	}
 	if owner.Class().Has(object.ClassMonster) {
-		*(*float32)(unsafe.Pointer(&owner.UpdateDataMonster().Field518)) = value
+		*(*float32)(unsafe.Pointer(&owner.UpdateDataMonster().ArmorAbsorptionBits)) = value
 	}
 }
 

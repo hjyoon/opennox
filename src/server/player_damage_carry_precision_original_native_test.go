@@ -86,7 +86,7 @@ func TestPlayerDamageCarryPrecisionOriginal4E20F0Native(t *testing.T) {
 			v.UpdateData = unsafe.Pointer(&update[64])
 			monster := (*MonsterUpdateData)(v.UpdateData)
 			player := (*PlayerUpdateData)(v.UpdateData)
-			monster.Field1, player.DamageCarryBits = c.Carry, c.Carry
+			monster.DamageCarryBits, player.DamageCarryBits = c.Carry, c.Carry
 			binary.LittleEndian.PutUint32(output[4:8], 0x6b6b6b6b)
 			for _, ptr := range []unsafe.Pointer{unsafe.Pointer(v), v.UpdateData, unsafe.Pointer(&output[4])} {
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= 0xffffffff {
@@ -105,8 +105,8 @@ func TestPlayerDamageCarryPrecisionOriginal4E20F0Native(t *testing.T) {
 				target = nil
 			}
 			PlayerDamageCarry4E20F0(target, out, math.Float32frombits(c.Amount))
-			if binary.LittleEndian.Uint32(output[4:8]) != c.ExpectedOutput || monster.Field1 != c.ExpectedMonster || player.DamageCarryBits != c.ExpectedPlayer {
-				t.Fatalf("actual native carry output/monster/player=%08x/%08x/%08x want=%08x/%08x/%08x", binary.LittleEndian.Uint32(output[4:8]), monster.Field1, player.DamageCarryBits, c.ExpectedOutput, c.ExpectedMonster, c.ExpectedPlayer)
+			if binary.LittleEndian.Uint32(output[4:8]) != c.ExpectedOutput || monster.DamageCarryBits != c.ExpectedMonster || player.DamageCarryBits != c.ExpectedPlayer {
+				t.Fatalf("actual native carry output/monster/player=%08x/%08x/%08x want=%08x/%08x/%08x", binary.LittleEndian.Uint32(output[4:8]), monster.DamageCarryBits, player.DamageCarryBits, c.ExpectedOutput, c.ExpectedMonster, c.ExpectedPlayer)
 			}
 			if !c.TargetNil && !c.OutputNil {
 				copy(beforeOutput[4:8], output[4:8])
@@ -115,7 +115,7 @@ func TestPlayerDamageCarryPrecisionOriginal4E20F0Native(t *testing.T) {
 				case c.Class&4 != 0:
 					off = 64 + unsafe.Offsetof(player.DamageCarryBits)
 				case c.Class&2 != 0:
-					off = 64 + unsafe.Offsetof(monster.Field1)
+					off = 64 + unsafe.Offsetof(monster.DamageCarryBits)
 				}
 				if off != 0 {
 					copy(beforeUpdate[off:off+4], update[off:off+4])
@@ -142,8 +142,8 @@ func TestPlayerDamageNPCEnvironmentPrecisionOriginal4E17B0Native(t *testing.T) {
 				v.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 			}
 			u := v.UpdateDataMonster()
-			u.Field518, u.Field1 = c.Absorption, c.Carry
-			u.Field547, u.Field546 = 99, 77
+			u.ArmorAbsorptionBits, u.DamageCarryBits = c.Absorption, c.Carry
+			u.LastHitKind, u.LastHitCode = 99, 77
 			frame := func(ptr unsafe.Pointer, n uintptr) []byte { return unsafe.Slice((*byte)(ptr), int(n)) }
 			vb := append([]byte(nil), frame(unsafe.Pointer(v), unsafe.Sizeof(*v))...)
 			ub := append([]byte(nil), frame(unsafe.Pointer(u), unsafe.Sizeof(*u))...)
@@ -151,7 +151,7 @@ func TestPlayerDamageNPCEnvironmentPrecisionOriginal4E17B0Native(t *testing.T) {
 			defaults, exclusions, faces, gods, quests, scales := 0, 0, 0, 0, 0, 0
 			r := PlayerDamageRuntime4E17B0{
 				BlockSourceExcluded: func(got *Object) bool {
-					if got != w || u.Field547 != 0 {
+					if got != w || u.LastHitKind != 0 {
 						t.Fatal("cached exclusion prefix")
 					}
 					exclusions++
@@ -165,7 +165,7 @@ func TestPlayerDamageNPCEnvironmentPrecisionOriginal4E17B0Native(t *testing.T) {
 					return true
 				},
 				GodMode: func() bool {
-					if u.Field547 != 2 || u.Field546 != uint32(c.DamageType) {
+					if u.LastHitKind != 2 || u.LastHitCode != uint32(c.DamageType) {
 						t.Fatal("mode before original marker")
 					}
 					gods++
@@ -177,8 +177,8 @@ func TestPlayerDamageNPCEnvironmentPrecisionOriginal4E17B0Native(t *testing.T) {
 					if got != v || s != source || weapon != w || typ != c.DamageType {
 						t.Fatal("changed original damage identities")
 					}
-					if uint32(amount) != c.ExpectedDamage || u.Field1 != c.ExpectedCarry {
-						t.Fatalf("actual native NPC environment damage/carry=%08x/%08x want=%08x/%08x", uint32(amount), u.Field1, c.ExpectedDamage, c.ExpectedCarry)
+					if uint32(amount) != c.ExpectedDamage || u.DamageCarryBits != c.ExpectedCarry {
+						t.Fatalf("actual native NPC environment damage/carry=%08x/%08x want=%08x/%08x", uint32(amount), u.DamageCarryBits, c.ExpectedDamage, c.ExpectedCarry)
 					}
 					defaults++
 					return true
@@ -194,14 +194,14 @@ func TestPlayerDamageNPCEnvironmentPrecisionOriginal4E17B0Native(t *testing.T) {
 			if c.Quest {
 				wantScales = 1
 			}
-			if !h || !ok || defaults != 1 || exclusions != wantExclusions || faces != wantExclusions || gods != 1 || quests != 1 || scales != wantScales || u.Field1 != c.ExpectedCarry {
+			if !h || !ok || defaults != 1 || exclusions != wantExclusions || faces != wantExclusions || gods != 1 || quests != 1 || scales != wantScales || u.DamageCarryBits != c.ExpectedCarry {
 				t.Fatal("changed original service counts or carry")
 			}
 			if !bytes.Equal(vb, frame(unsafe.Pointer(v), unsafe.Sizeof(*v))) || *v.HealthData != hp {
 				t.Fatal("native target/HP frame changed at excluded HP boundary")
 			}
 			after := frame(unsafe.Pointer(u), unsafe.Sizeof(*u))
-			for _, off := range []uintptr{unsafe.Offsetof(u.Field1), unsafe.Offsetof(u.Field546), unsafe.Offsetof(u.Field547)} {
+			for _, off := range []uintptr{unsafe.Offsetof(u.DamageCarryBits), unsafe.Offsetof(u.LastHitCode), unsafe.Offsetof(u.LastHitKind)} {
 				copy(ub[off:off+4], after[off:off+4])
 			}
 			if !bytes.Equal(ub, after) {

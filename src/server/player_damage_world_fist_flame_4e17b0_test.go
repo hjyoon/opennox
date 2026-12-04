@@ -47,7 +47,7 @@ func TestPlayerDamageWorldFistFlame4E17B0HPArmorAndProtection(t *testing.T) {
 							} else if player {
 								v.UpdateDataPlayer().DamageCarryBits = math.Float32bits(0.25)
 							} else {
-								v.UpdateDataMonster().Field1 = math.Float32bits(0.25)
+								v.UpdateDataMonster().DamageCarryBits = math.Float32bits(0.25)
 							}
 							world := damageMeleeWorldRuntime4E0B30(t)
 							world.FireProtection = func(*Object) float64 { return protection }

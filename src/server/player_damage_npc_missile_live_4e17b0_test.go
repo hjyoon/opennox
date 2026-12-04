@@ -61,7 +61,7 @@ func TestPlayerDamageNPCMissileLive4E17B0QuestAfterArmor(t *testing.T) {
 							}
 							r.DamageArmor = func(item, attacker, weapon *Object, amount int32, gotType object.DamageType) bool {
 								if item != armor || attacker != source || weapon != missile || amount != 2 || gotType != typ ||
-									update.Field547 != 1 || update.Field546 != uint32(missile.TypeInd) || update.Field1 != math.Float32bits(0.25) {
+									update.LastHitKind != 1 || update.LastHitCode != uint32(missile.TypeInd) || update.DamageCarryBits != math.Float32bits(0.25) {
 									t.Fatal("raw-minus-effective wear or pre-Quest marker/carry")
 								}
 								events = append(events, "armor")
@@ -106,7 +106,7 @@ func TestPlayerDamageNPCMissileLive4E17B0QuestAfterArmor(t *testing.T) {
 							if h, result := PlayerDamageNative4E17B0(target, source, missile, 8, typ, r); !h || !result ||
 								!slices.Equal(events, wantEvents) || !slices.Equal(*damages, []int32{wantDamage}) ||
 								target.HealthData.Cur != uint16(20-wantDamage) || armor.HealthData.Cur != 23 ||
-								update.Field1 != math.Float32bits(0.25) || *source != beforeSource || *missile != beforeMissile {
+								update.DamageCarryBits != math.Float32bits(0.25) || *source != beforeSource || *missile != beforeMissile {
 								t.Fatalf("live Quest=%t/%t HP=%d armor=%d events=%v, want %v", h, result, target.HealthData.Cur, armor.HealthData.Cur, events, wantEvents)
 							}
 							if playerSource && *source.UpdateDataPlayer() != beforePlayer {
@@ -127,19 +127,19 @@ func TestPlayerDamageNPCMissileLive4E17B0QuestAfterMarkerAndMinimum(t *testing.T
 			armor := damageMeleeArmorFixture4E17B0(target, 1, 0)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 1)
 			cached := target.UpdateDataMonster()
-			live := &MonsterUpdateData{Field1: math.Float32bits(0.75), Field518: math.Float32bits(0.125)}
+			live := &MonsterUpdateData{DamageCarryBits: math.Float32bits(0.75), ArmorAbsorptionBits: math.Float32bits(0.125)}
 			var events []string
 			r.DamageArmor = func(item, a, w *Object, d int32, gotType object.DamageType) bool {
-				if item != armor || a != source || w != missile || d != 1 || gotType != typ || cached.Field547 != 1 || cached.Field1 != 0 {
+				if item != armor || a != source || w != missile || d != 1 || gotType != typ || cached.LastHitKind != 1 || cached.DamageCarryBits != 0 {
 					t.Fatal("minimum applied before full-armor wear")
 				}
 				events = append(events, "armor")
-				cached.Field547 = 0
+				cached.LastHitKind = 0
 				target.UpdateData = unsafe.Pointer(live)
 				return true
 			}
 			r.QuestMode = func() bool {
-				if cached.Field547 != 2 || cached.Field546 != uint32(typ) || cached.Field1 != 0 || live.Field1 != math.Float32bits(0.75) {
+				if cached.LastHitKind != 2 || cached.LastHitCode != uint32(typ) || cached.DamageCarryBits != 0 || live.DamageCarryBits != math.Float32bits(0.75) {
 					t.Fatal("Quest queried before the cached marker fallback")
 				}
 				events = append(events, "quest-mode")
@@ -147,7 +147,7 @@ func TestPlayerDamageNPCMissileLive4E17B0QuestAfterMarkerAndMinimum(t *testing.T
 			}
 			r.QuestDamageScale = func() float32 { events = append(events, "quest-scale"); return 0.5 }
 			r.DefaultDamage = func(v, a, w *Object, d int32, gotType object.DamageType) bool {
-				if v != target || a != source || w != missile || d != 1 || gotType != typ || live.Field547 != 0 {
+				if v != target || a != source || w != missile || d != 1 || gotType != typ || live.LastHitKind != 0 {
 					t.Fatal("positive minimum before and after Quest or cached/live marker")
 				}
 				events = append(events, "default")
@@ -208,8 +208,8 @@ func TestPlayerDamageNPCMissileLive4E17B0MissingQuestService(t *testing.T) {
 						t.Fatal("initial missing service mutated state")
 					}
 				} else if !slices.Equal(events, []string{"quest-mode", "armor", "quest-mode", "unsupported"}) ||
-					update.Field547 != 1 || update.Field546 != uint32(missile.TypeInd) || update.Field1 != math.Float32bits(0.25) || armor.HealthData.Cur != 23 {
-					t.Fatalf("live missing service lost the completed prefix: events=%v marker=%d/%d carry=%g armor=%d", events, update.Field547, update.Field546, math.Float32frombits(update.Field1), armor.HealthData.Cur)
+					update.LastHitKind != 1 || update.LastHitCode != uint32(missile.TypeInd) || update.DamageCarryBits != math.Float32bits(0.25) || armor.HealthData.Cur != 23 {
+					t.Fatalf("live missing service lost the completed prefix: events=%v marker=%d/%d carry=%g armor=%d", events, update.LastHitKind, update.LastHitCode, math.Float32frombits(update.DamageCarryBits), armor.HealthData.Cur)
 				}
 			})
 		}
@@ -240,7 +240,7 @@ func TestPlayerDamageNPCMissileLive4E17B0NilCarryBeforeQuest(t *testing.T) {
 				if recover() == nil {
 					t.Fatal("nil live carry was hidden")
 				}
-				if target.HealthData.Cur != 20 || cached.Field547 != 99 || cached.Field546 != 77 || cached.Field1 != 0 {
+				if target.HealthData.Cur != 20 || cached.LastHitKind != 99 || cached.LastHitCode != 77 || cached.DamageCarryBits != 0 {
 					t.Fatal("Quest ordering change altered the existing carry-fault prefix")
 				}
 			}()

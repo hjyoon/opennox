@@ -169,7 +169,7 @@ func TestComplexObjectSendOrdinaryBindings518960(t *testing.T) {
 					if n.HP {
 						u.HealthData = h
 					}
-					*d = server.MonsterUpdateData{AIStackInd: s.Head, StatusFlags: object.MonsterStatus(s.Status), Field120_1: n.Sprite, Field523_2: n.NPC}
+					*d = server.MonsterUpdateData{AIStackInd: s.Head, StatusFlags: object.MonsterStatus(s.Status), Field120_1: n.Sprite, ElectricHitTicks: n.NPC}
 					if s.Enemy {
 						d.CurrentEnemy = &enemy.Value
 					}

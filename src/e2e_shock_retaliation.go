@@ -130,7 +130,7 @@ func (f *e2eShockRetaliationFixture) attack() {
 	if f.attacker.Class().Has(object.ClassPlayer) {
 		carry = math.Float32frombits(f.attacker.UpdateDataPlayer().DamageCarryBits)
 	} else {
-		carry = math.Float32frombits(f.attacker.UpdateDataMonster().Field1)
+		carry = math.Float32frombits(f.attacker.UpdateDataMonster().DamageCarryBits)
 	}
 	var ok bool
 	f.damage, ok = e2eShockRetaliationAmount(noxServer.Balance.FloatInd("ShockDamage", 4), carry)
@@ -175,12 +175,12 @@ func (f *e2eShockRetaliationFixture) observe() {
 		}
 	} else {
 		ud := attacker.UpdateDataMonster()
-		marker, rawType = ud.Field547, ud.Field546
+		marker, rawType = ud.LastHitKind, ud.LastHitCode
 		// The attacker is still inside its own melee action when retaliation
 		// lands. The outer AI update consumes/clears MonStatusInjured before
 		// RunTickHooks, unlike the immediate C->damage callback unit test.
-		if ud.Field523_2 != 2 {
-			e2eError(fmt.Errorf("Shock NPC electric state=%d HP=%d marker=%d/%d", ud.Field523_2, attacker.HealthData.Cur, marker, rawType))
+		if ud.ElectricHitTicks != 2 {
+			e2eError(fmt.Errorf("Shock NPC electric state=%d HP=%d marker=%d/%d", ud.ElectricHitTicks, attacker.HealthData.Cur, marker, rawType))
 			return
 		}
 	}

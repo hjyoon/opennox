@@ -550,8 +550,8 @@ func nox_xxx_unitUpdateMonster_50A5C0(u *server.Object) {
 	s := asObjectS(u).getServer()
 	ud := u.UpdateDataMonster()
 
-	if ud.Field523_2 != 0 {
-		ud.Field523_2--
+	if ud.ElectricHitTicks != 0 {
+		ud.ElectricHitTicks--
 	}
 
 	if generator := ud.SpawnGenerator; generator != nil && generator.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {

@@ -50,7 +50,7 @@ func TestPlayerDamageNPCTurnUndeadNativeCollisionHP4E17B0(t *testing.T) {
 				for _, free := range []func(){freeU, freeAU, freePU, freeInfo, freeHP, freeSpell, freeData} {
 					t.Cleanup(free)
 				}
-				*u = server.MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 88, Field518: math.Float32bits(.9), Field1: math.Float32bits(0.125)}
+				*u = server.MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, ArmorAbsorptionBits: math.Float32bits(.9), DamageCarryBits: math.Float32bits(0.125)}
 				*hp = server.HealthData{Cur: 2000, Max: 2000, Field2: 2000}
 				*info = server.Player{PlayerInd: 9}
 				*pu = server.PlayerUpdateData{Player: info, State: server.PlayerState13}
@@ -101,7 +101,7 @@ func TestPlayerDamageNPCTurnUndeadNativeCollisionHP4E17B0(t *testing.T) {
 					if defense == "non-undead" {
 						budget, deletions = 7, 0
 					}
-					if hp.Cur != want || hp.Max != 2000 || hp.Field2 != 2000 || spell.Field72 != budget || len(world.deleted) != deletions || *a != beforeA || *killer != beforeKiller || *pu != beforePU || u.Field1 != math.Float32bits(0.125) {
+					if hp.Cur != want || hp.Max != 2000 || hp.Field2 != 2000 || spell.Field72 != budget || len(world.deleted) != deletions || *a != beforeA || *killer != beforeKiller || *pu != beforePU || u.DamageCarryBits != math.Float32bits(0.125) {
 						t.Fatalf("actual C collision hit=%d HP=%d/%d budget=%d/%d deletes=%d/%d", hit, hp.Cur, want, spell.Field72, budget, len(world.deleted), deletions)
 					}
 					for _, deleted := range world.deleted {
@@ -114,10 +114,10 @@ func TestPlayerDamageNPCTurnUndeadNativeCollisionHP4E17B0(t *testing.T) {
 						if owner == "unowned" {
 							marker, kind = 2, 6
 						}
-						if v.DamageSource != killer || v.DamageOrigin != killer.PrevPos || v.DamageType != 6 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.Field547 != marker || u.Field546 != kind || u.Field523_2 != 88 || !u.StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) || (owner == "NPC" && au.PendingHitFrame != 1400) {
+						if v.DamageSource != killer || v.DamageOrigin != killer.PrevPos || v.DamageType != 6 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.LastHitKind != marker || u.LastHitCode != kind || u.ElectricHitTicks != 88 || !u.StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) || (owner == "NPC" && au.PendingHitFrame != 1400) {
 							t.Fatal("native Turn Undead injury/attribution state")
 						}
-					} else if v.DamageSource != nil || v.DamageFrame != 0 || u.Field546 != 77 || au.PendingHitFrame != 0 {
+					} else if v.DamageSource != nil || v.DamageFrame != 0 || u.LastHitCode != 77 || au.PendingHitFrame != 0 {
 						t.Fatal("immune/inactive/ineligible target acquired injury metadata")
 					}
 					steps[hit] = hp.Cur

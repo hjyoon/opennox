@@ -27,7 +27,7 @@ func armedElectricTranscript4E0B30(t *testing.T) []byte {
 		target.ObjClass, target.ObjSubClass = object.Class(2097154), object.SubClass(subclasses[ti])
 		target.ObjFlags = object.Flags([]uint32{151519748, 17302164, 17302164, 0, 0, 0}[ti])
 		ud := target.UpdateDataMonster()
-		*ud = MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 88, Field1: math.Float32bits(0.125)}
+		*ud = MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125)}
 		source.ObjClass, source.ObjFlags = object.Class(2621444), object.Flags(16777732)
 		if si == 1 {
 			source.ObjClass, source.ObjSubClass = object.Class(2097154), 0x11012
@@ -217,9 +217,9 @@ func armedElectricTranscript4E0B30(t *testing.T) []byte {
 			latch = source.UpdateDataMonster().PendingHitFrame
 		}
 		row := []int64{int64(si), int64(ti), int64(wi), int64(typ), int64(di), int64(pi), int64(mode), ret,
-			int64(ud.Field547), int64(ud.Field546), int64(ud.StatusFlags), int64(target.Buffs), attribution,
+			int64(ud.LastHitKind), int64(ud.LastHitCode), int64(ud.StatusFlags), int64(target.Buffs), attribution,
 			int64(math.Float32bits(target.DamageOrigin.X)), int64(math.Float32bits(target.DamageOrigin.Y)), int64(target.DamageType), int64(target.DamageFrame),
-			int64(ud.Field523_2), int64(ud.Field1), int64(resultDamage), hpCalls, int64(latch)}
+			int64(ud.ElectricHitTicks), int64(ud.DamageCarryBits), int64(resultDamage), hpCalls, int64(latch)}
 		row = append(row, events...)
 		data, err := json.Marshal(row)
 		if err != nil {
@@ -307,7 +307,7 @@ func TestDefaultDamageArmedElectric4E0B30AdmissionAndServices(t *testing.T) {
 				// Preserve these historical inputs and identities as independently
 				// replayed original positive controls for initialized weapons.
 				u := v.UpdateDataMonster()
-				if !ok || rejected || v.HealthData.Cur != 188 || v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || (shape != "world-weapon" && v.DamageOrigin != a.PrevPos) || u.Field547 != 1 || u.Field546 != uint32(w.TypeInd) {
+				if !ok || rejected || v.HealthData.Cur != 188 || v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || (shape != "world-weapon" && v.DamageOrigin != a.PrevPos) || u.LastHitKind != 1 || u.LastHitCode != uint32(w.TypeInd) {
 					t.Fatal("world electric control")
 				}
 				return
@@ -426,7 +426,7 @@ func TestDefaultDamageArmedElectric4E0B30LiveImmunityAndFrame(t *testing.T) {
 				if protections != 0 || v.HealthData.Cur != 200 || v.DamageSource != nil || v.DamageFrame != 0 || !v.HasEnchant(defaultDamageInvisibleEnchant4E0B30) {
 					t.Fatal("new immunity must stop the ordinary tail")
 				}
-			} else if protections != 1 || v.HealthData.Cur != 182 || v.DamageSource != w || v.DamageFrame != 1504 || v.HasEnchant(defaultDamageInvisibleEnchant4E0B30) || v.UpdateDataMonster().Field523_2 != 2 {
+			} else if protections != 1 || v.HealthData.Cur != 182 || v.DamageSource != w || v.DamageFrame != 1504 || v.HasEnchant(defaultDamageInvisibleEnchant4E0B30) || v.UpdateDataMonster().ElectricHitTicks != 2 {
 				t.Fatal("removed immunity must use live protection, BuffOff and timestamp")
 			}
 		})

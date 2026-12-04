@@ -76,7 +76,7 @@ func playerDamageMonsterMissileExplosion4E17B0(
 	target, source, weapon *Object, update *MonsterUpdateData, armorValue float32,
 	damage int32, typ object.DamageType, runtime PlayerDamageRuntime4E17B0,
 ) (handled, result bool) {
-	return playerDamageMissileExplosionTail4E17B0(target, source, weapon, &update.Field547, &update.Field546, armorValue, damage, typ, runtime)
+	return playerDamageMissileExplosionTail4E17B0(target, source, weapon, &update.LastHitKind, &update.LastHitCode, armorValue, damage, typ, runtime)
 }
 
 func playerDamagePlayerMissileExplosion4E17B0(

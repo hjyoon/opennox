@@ -252,7 +252,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 			if health.Cur != wantHP || data.Charge != wantCharge || data.Progress != 100*uint32(wantCharge)/4 || rt.LoadRayTarget(r) != target || r.Frame68 != 141 || update.State != 22 {
 				t.Fatalf("actual damage/charge/ray/state: HP%d charge%d progress%d ray%p expiry%d state%d", health.Cur, data.Charge, data.Progress, rt.LoadRayTarget(r), r.Frame68, update.State)
 			}
-			if target.DamageSource != source || target.DamageType != 14 || target.DamageFrame != 140 || monster.Field546 != 14 || monster.Field547 != 2 || !monster.StatusFlags.Has(object.MonStatusOnFire|object.MonStatusInjured) {
+			if target.DamageSource != source || target.DamageType != 14 || target.DamageFrame != 140 || monster.LastHitCode != 14 || monster.LastHitKind != 2 || !monster.StatusFlags.Has(object.MonStatusOnFire|object.MonStatusInjured) {
 				t.Fatal("registered native Plasma damage attribution/monster state")
 			}
 		}

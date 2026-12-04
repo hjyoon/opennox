@@ -40,7 +40,7 @@ func TestDefaultDamageEnvironmentNativeCallback(t *testing.T) {
 					}
 					target.Damage = srv.Types.ByID(id).Damage
 					ud := target.UpdateDataMonster()
-					ud.Field1, ud.Field518 = math.Float32bits(.25), math.Float32bits(.5)
+					ud.DamageCarryBits, ud.ArmorAbsorptionBits = math.Float32bits(.25), math.Float32bits(.5)
 					typ := object.DamageImpale
 					var source, weapon *server.Object
 					if hazard == "lava" {
@@ -68,10 +68,10 @@ func TestDefaultDamageEnvironmentNativeCallback(t *testing.T) {
 						if !objectDamageDispatchCallNative(target, source, weapon, 3, typ) || target.HealthData.Cur != wantHP {
 							t.Fatalf("C environment hit=%d HP=%d want=%d", hit, target.HealthData.Cur, wantHP)
 						}
-						if ud.Field1 != math.Float32bits(.25) || ud.Field518 != math.Float32bits(.5) {
+						if ud.DamageCarryBits != math.Float32bits(.25) || ud.ArmorAbsorptionBits != math.Float32bits(.5) {
 							t.Fatal("DefaultDamage replayed NPC armor/carry")
 						}
-						if !blocked && (target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 || ud.Field547 != 2 || ud.Field546 != uint32(typ) || ud.StatusFlags&object.MonStatusInjured == 0) {
+						if !blocked && (target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || ud.StatusFlags&object.MonStatusInjured == 0) {
 							t.Fatal("environment hit lost native attribution/health synchronization")
 						}
 						if hazard == "lava" && ud.StatusFlags&object.MonStatusOnFire == 0 {

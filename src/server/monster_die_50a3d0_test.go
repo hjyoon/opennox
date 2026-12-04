@@ -135,9 +135,9 @@ func TestMonsterDieNative50A3D0QuestPreservesLiveOrderAndRewards(t *testing.T) {
 	s.SetTickRate(30)
 
 	update := &MonsterUpdateData{
-		AIStackInd: 0,
-		Field546:   2,
-		Field547:   2,
+		AIStackInd:  0,
+		LastHitCode: 2,
+		LastHitKind: 2,
 	}
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FIGHT)}
 	unit := &Object{

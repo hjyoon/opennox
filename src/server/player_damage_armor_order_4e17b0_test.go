@@ -63,7 +63,7 @@ func TestPlayerDamageNative4E17B0OrderedArmorCallers(t *testing.T) {
 					ud.ArmorAbsorptionBits = math.Float32bits(armor)
 				} else {
 					ud := target.UpdateDataMonster()
-					ud.Field518 = math.Float32bits(armor)
+					ud.ArmorAbsorptionBits = math.Float32bits(armor)
 				}
 			}
 			setUnit(0.5)
@@ -71,8 +71,8 @@ func TestPlayerDamageNative4E17B0OrderedArmorCallers(t *testing.T) {
 				target.UpdateDataPlayer().Field76, target.UpdateDataPlayer().Field75 = 99, 77
 				target.UpdateDataPlayer().DamageCarryBits = math.Float32bits(0.25)
 			} else {
-				target.UpdateDataMonster().Field547, target.UpdateDataMonster().Field546 = 99, 77
-				target.UpdateDataMonster().Field1 = math.Float32bits(0.25)
+				target.UpdateDataMonster().LastHitKind, target.UpdateDataMonster().LastHitCode = 99, 77
+				target.UpdateDataMonster().DamageCarryBits = math.Float32bits(0.25)
 			}
 			newItem := func(ind uint16) *Object {
 				return &Object{TypeInd: ind, ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped,

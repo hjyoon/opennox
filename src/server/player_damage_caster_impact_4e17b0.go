@@ -19,7 +19,7 @@ func playerDamageCasterImpactMarker4E17B0(target *Object, cached unsafe.Pointer)
 	}
 	if target.Class().Has(object.ClassMonster) {
 		update := (*MonsterUpdateData)(cached)
-		return &update.Field547, &update.Field546
+		return &update.LastHitKind, &update.LastHitCode
 	}
 	return nil, nil
 }
@@ -72,7 +72,7 @@ func playerDamageCasterImpact4E17B0(
 		}
 		update := target.UpdateDataMonster()
 		weaponFlags, armorFlags = update.WeaponEquipFlags, update.ArmorEquipFlags
-		absorption = math.Float32frombits(update.Field518)
+		absorption = math.Float32frombits(update.ArmorAbsorptionBits)
 	}
 	marker, _ := playerDamageCasterImpactMarker4E17B0(target, cached)
 	*marker = 0

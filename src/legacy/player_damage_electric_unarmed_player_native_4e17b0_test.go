@@ -73,7 +73,7 @@ func TestPlayerDamageUnarmedPlayerElectricNativeCallback4E17B0HP(t *testing.T) {
 					if targetUpdate.ElectricZapFrames != 2 || targetUpdate.Field40_1 != 0xabcd || targetUpdate.Field76 != 2 || targetUpdate.Field75 != uint32(typ) {
 						t.Fatal("native player electric state")
 					}
-				} else if npcUpdate.Field523_2 != 2 || npcUpdate.Field547 != 2 || npcUpdate.Field546 != uint32(typ) {
+				} else if npcUpdate.ElectricHitTicks != 2 || npcUpdate.LastHitKind != 2 || npcUpdate.LastHitCode != uint32(typ) {
 					t.Fatal("native NPC electric state")
 				}
 				t.Logf("C->PlayerDamage->DefaultDamage->UnitSetHP: target=%p source=%p weapon=nil HP=200->192 type=%d", target, source, typ)

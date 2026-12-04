@@ -227,7 +227,7 @@ func (f *e2ePoisonFixture) observeDOT() {
 		marker, markerType, wantType = ud.Field76, ud.Field75, uint32(object.DamagePoison)
 	} else {
 		ud := f.target.UpdateDataMonster()
-		marker, markerType, wantType = ud.Field547, ud.Field546, uint32(object.DamagePoison)
+		marker, markerType, wantType = ud.LastHitKind, ud.LastHitCode, uint32(object.DamagePoison)
 		if !ud.StatusFlags.Has(object.MonStatusInjured) {
 			e2eError(fmt.Errorf("Poison NPC injured latch missing: HP=%d->%d hit=%d expected=%d observed=%d status=%#x", f.health, f.target.HealthData.Cur, f.target.DamageFrame, f.firstTick, noxServer.Frame(), ud.StatusFlags))
 			return

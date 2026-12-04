@@ -87,7 +87,7 @@ func sharedReflectOriginalR82(t *testing.T, partial bool) {
 			info := playerCloudGreatSwordAllocateR78[Player](t)
 			su := playerCloudGreatSwordAllocateR78[MonsterUpdateData](t)
 			npc := playerCloudGreatSwordAllocateR78[MonsterUpdateData](t)
-			*npc = MonsterUpdateData{Field547: 99, Field546: 77}
+			*npc = MonsterUpdateData{LastHitKind: 99, LastHitCode: 77}
 			*target = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(entry), Buffs: 1 << 27}
 			if !want.Input.Player {
 				*target = Object{ObjClass: object.ClassMonster, ObjSubClass: 16, UpdateData: unsafe.Pointer(npc), Buffs: 1 << 27}
@@ -133,8 +133,8 @@ func sharedReflectOriginalR82(t *testing.T, partial bool) {
 			}
 			permit(unsafe.Pointer(&entry.Field76), 4)
 			permit(unsafe.Pointer(&entry.Field75), 4)
-			permit(unsafe.Pointer(&npc.Field547), 4)
-			permit(unsafe.Pointer(&npc.Field546), 4)
+			permit(unsafe.Pointer(&npc.LastHitKind), 4)
+			permit(unsafe.Pointer(&npc.LastHitCode), 4)
 			t.Cleanup(func() {
 				for _, f := range frames {
 					after := unsafe.Slice((*byte)(f.p), len(f.before))
@@ -282,7 +282,7 @@ func sharedReflectOriginalR82(t *testing.T, partial bool) {
 			got.Marker = entry.Field76
 			got.MarkerType = entry.Field75
 			if !want.Input.Player {
-				got.Marker, got.MarkerType = npc.Field547, npc.Field546
+				got.Marker, got.MarkerType = npc.LastHitKind, npc.LastHitCode
 			}
 			got.LiveMarker = live.Field76
 			got.LiveMarkerType = live.Field75

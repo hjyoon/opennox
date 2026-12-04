@@ -246,7 +246,7 @@ func (f *e2eGreatSwordMissileFixture) complete() bool {
 			}
 		} else {
 			ud := f.target.UpdateDataMonster()
-			marker, markerType, carry = ud.Field547, ud.Field546, ud.Field1
+			marker, markerType, carry = ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits
 		}
 		if marker != 1 || markerType != uint32(f.projectileType) || carry != f.carry {
 			e2eError(fmt.Errorf("GreatSword live missile markers/carry mismatch"))

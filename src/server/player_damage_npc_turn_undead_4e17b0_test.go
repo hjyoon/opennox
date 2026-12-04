@@ -41,8 +41,8 @@ func TestPlayerDamageNPCTurnUndeadMatchesGAMEEXE4E17B0(t *testing.T) {
 			v := damageMeleeUnitFixture4E17B0(t, false)
 			v.ObjSubClass = 0x11052
 			ud := v.UpdateDataMonster()
-			ud.Field547, ud.Field546 = 99, 77
-			ud.Field518, ud.Field1 = math.Float32bits(.5), math.Float32bits(.25)
+			ud.LastHitKind, ud.LastHitCode = 99, 77
+			ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(.5), math.Float32bits(.25)
 			w := &Object{ObjClass: object.Class(0x40080000), TypeInd: 777, PrevPos: types.Ptf(44, 7)}
 			var a *Object
 			switch row.Owner {
@@ -68,7 +68,7 @@ func TestPlayerDamageNPCTurnUndeadMatchesGAMEEXE4E17B0(t *testing.T) {
 			r.ItemArmorValue = func(*Object) float32 { t.Fatal("type6 read armor value"); return 0 }
 			exclusions, directions, calls := 0, 0, 0
 			r.BlockSourceExcluded = func(it *Object) bool {
-				if a == nil || it != w || ud.Field547 != 0 {
+				if a == nil || it != w || ud.LastHitKind != 0 {
 					t.Fatal("exclusion arguments or cached marker order")
 				}
 				exclusions++
@@ -96,8 +96,8 @@ func TestPlayerDamageNPCTurnUndeadMatchesGAMEEXE4E17B0(t *testing.T) {
 			if a == nil {
 				wantDefense = 0
 			}
-			if !h || ok != (row.Return != 0) || calls != 1 || uint32(forward) != row.Forward || ud.Field547 != row.Marker || ud.Field546 != row.Kind || ud.Field1 != row.Carry || exclusions != wantDefense || directions != wantDefense {
-				t.Fatalf("NPC type6=%t/%t forward=%d/%d marker=%d/%d carry=%x/%x defenses=%d/%d", h, ok, forward, int32(row.Forward), ud.Field547, ud.Field546, ud.Field1, row.Carry, exclusions, directions)
+			if !h || ok != (row.Return != 0) || calls != 1 || uint32(forward) != row.Forward || ud.LastHitKind != row.Marker || ud.LastHitCode != row.Kind || ud.DamageCarryBits != row.Carry || exclusions != wantDefense || directions != wantDefense {
+				t.Fatalf("NPC type6=%t/%t forward=%d/%d marker=%d/%d carry=%x/%x defenses=%d/%d", h, ok, forward, int32(row.Forward), ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits, row.Carry, exclusions, directions)
 			}
 		})
 	}

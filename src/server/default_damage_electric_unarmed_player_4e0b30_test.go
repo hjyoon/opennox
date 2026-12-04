@@ -40,7 +40,7 @@ func TestDefaultDamageWorld4E0B30UnarmedPlayerElectricDefense(t *testing.T) {
 							if got.UpdateDataPlayer().ElectricZapFrames != 2 || got.UpdateDataPlayer().Field40_1 != 0xabcd {
 								t.Fatal("electric low-word store")
 							}
-						} else if got.UpdateDataMonster().Field523_2 != 2 || got.UpdateDataMonster().Field547 != 0 {
+						} else if got.UpdateDataMonster().ElectricHitTicks != 2 || got.UpdateDataMonster().LastHitKind != 0 {
 							t.Fatal("NPC electric prefix")
 						}
 						events = append(events, "buff-off")
@@ -109,7 +109,7 @@ func TestDefaultDamageWorld4E0B30UnarmedPlayerElectricDefense(t *testing.T) {
 				}
 				if !playerTarget {
 					ud := target.UpdateDataMonster()
-					if ud.Field547 != 2 || ud.Field546 != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) {
+					if ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) {
 						t.Fatal("electric raw-type injury latch")
 					}
 				}

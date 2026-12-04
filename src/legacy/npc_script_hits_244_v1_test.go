@@ -27,9 +27,9 @@ func TestNPCScriptHits244V1NativeCallbackHP(t *testing.T) {
 				// Actual C dispatcher -> registered PlayerDamage -> DefaultDamage
 				// -> UnitDamageClear/UnitSetHP. No replacement HP callback.
 				if !objectDamageDispatchCallNative(npc, nil, nil, tc.raw, tc.typ) || npc.HealthData.Cur != want ||
-					ud.Field547 != 2 || ud.Field546 != uint32(tc.typ) || npc.DamageSource != nil || npc.DamageType != uint32(tc.typ) || npc.DamageFrame != 1400 ||
+					ud.LastHitKind != 2 || ud.LastHitCode != uint32(tc.typ) || npc.DamageSource != nil || npc.DamageType != uint32(tc.typ) || npc.DamageFrame != 1400 ||
 					npc.TypeInd != 1343 || uint32(npc.Class()) != 2097154 || uint32(npc.SubClass()) != 69650 || uint32(npc.Flags()) != 16777732 {
-					t.Fatalf("nil NPC raw=%d type=%d hit=%d HP=%d/%d marker=%d/%d", tc.raw, tc.typ, i, npc.HealthData.Cur, want, ud.Field547, ud.Field546)
+					t.Fatalf("nil NPC raw=%d type=%d hit=%d HP=%d/%d marker=%d/%d", tc.raw, tc.typ, i, npc.HealthData.Cur, want, ud.LastHitKind, ud.LastHitCode)
 				}
 				t.Logf("R244 C->PlayerDamage->DefaultDamage->UnitSetHP: target=%p source=nil weapon=nil raw=%d type=%d hit=%d HP=%d", npc, tc.raw, tc.typ, i, npc.HealthData.Cur)
 			}

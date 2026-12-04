@@ -23,7 +23,7 @@ func TestPlayerDamageNative4E17B0MonsterPoisonSkipsEquipment(t *testing.T) {
 		t.Run(fmt.Sprintf("damage-%d/quest-%t", tc.amount, tc.quest), func(t *testing.T) {
 			target := defaultDamagePoisonFixture4E0B30(t, 0x11012)
 			update := target.UpdateDataMonster()
-			update.Field518 = math.Float32bits(0.9)
+			update.ArmorAbsorptionBits = math.Float32bits(0.9)
 			update.ArmorEquipFlags = 0x3000000
 			update.AIStack[0].Action = 21
 			target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
@@ -42,7 +42,7 @@ func TestPlayerDamageNative4E17B0MonsterPoisonSkipsEquipment(t *testing.T) {
 			r := PlayerDamageRuntime4E17B0{
 				QuestMode: func() bool { return tc.quest },
 				QuestDamageScale: func() float32 {
-					if update.Field547 != 2 || update.Field546 != 5 {
+					if update.LastHitKind != 2 || update.LastHitCode != 5 {
 						t.Fatal("quest scaling preceded the raw type-5 marker")
 					}
 					events = append(events, "quest")
@@ -56,8 +56,8 @@ func TestPlayerDamageNative4E17B0MonsterPoisonSkipsEquipment(t *testing.T) {
 					return false
 				},
 				DefaultDamage: func(got, source, weapon *Object, damage int32, typ object.DamageType) bool {
-					if got != target || source != nil || weapon != nil || damage != tc.want || typ != object.DamagePoison || update.Field547 != 2 || update.Field546 != 5 {
-						t.Fatalf("poison default args damage=%d marker=%#x/%d", damage, update.Field546, update.Field547)
+					if got != target || source != nil || weapon != nil || damage != tc.want || typ != object.DamagePoison || update.LastHitKind != 2 || update.LastHitCode != 5 {
+						t.Fatalf("poison default args damage=%d marker=%#x/%d", damage, update.LastHitCode, update.LastHitKind)
 					}
 					events = append(events, "default")
 					return true
@@ -73,7 +73,7 @@ func TestPlayerDamageNative4E17B0MonsterPoisonSkipsEquipment(t *testing.T) {
 			if tc.quest {
 				wantEvents = []string{"quest", "default"}
 			}
-			if !slices.Equal(events, wantEvents) || update.Field1 != math.Float32bits(0.25) || update.Field518 != math.Float32bits(0.9) || *carry != 0.4 || armor.HealthData.Cur != 10 || target.HealthData.Cur != 20 {
+			if !slices.Equal(events, wantEvents) || update.DamageCarryBits != math.Float32bits(0.25) || update.ArmorAbsorptionBits != math.Float32bits(0.9) || *carry != 0.4 || armor.HealthData.Cur != 10 || target.HealthData.Cur != 20 {
 				t.Fatalf("poison affected armor/carry or order: %v", events)
 			}
 		})
@@ -111,8 +111,8 @@ func TestPlayerDamageNative4E17B0MonsterPoisonEarlyGates(t *testing.T) {
 				Unsupported: func(s string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = s },
 			}
 			h, result := PlayerDamageNative4E17B0(target, nil, nil, 1, object.DamagePoison, r)
-			if h != (gate != "non-npc") || result != (gate == "invulnerable") || audio != map[bool]int{true: 1, false: 0}[gate == "invulnerable"] || update.Field547 != 99 || update.Field546 != 91 {
-				t.Fatalf("gate=%s handled/result/audio=%t/%t/%d marker=%d/%d reason=%q", gate, h, result, audio, update.Field546, update.Field547, reason)
+			if h != (gate != "non-npc") || result != (gate == "invulnerable") || audio != map[bool]int{true: 1, false: 0}[gate == "invulnerable"] || update.LastHitKind != 99 || update.LastHitCode != 91 {
+				t.Fatalf("gate=%s handled/result/audio=%t/%t/%d marker=%d/%d reason=%q", gate, h, result, audio, update.LastHitCode, update.LastHitKind, reason)
 			}
 			if gate == "non-npc" && reason != "unsupported monster target" {
 				t.Fatal(reason)
@@ -142,7 +142,7 @@ func TestPlayerDamageNative4E17B0MonsterPoisonPreflightAndResult(t *testing.T) {
 				if missing == "quest-scale" {
 					want = "missing quest damage service"
 				}
-				if reason != want || target.UpdateDataMonster().Field547 != 99 || target.UpdateDataMonster().Field546 != 91 {
+				if reason != want || target.UpdateDataMonster().LastHitKind != 99 || target.UpdateDataMonster().LastHitCode != 91 {
 					t.Fatalf("preflight reason=%q", reason)
 				}
 			} else if reason != "" {

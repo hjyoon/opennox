@@ -312,7 +312,7 @@ func e2eSpellUnitMatrixMarker(u *server.Object) (uint32, uint32, uint32) {
 		return ud.Field76, ud.Field75, ud.DamageCarryBits
 	}
 	ud := u.UpdateDataMonster()
-	return ud.Field547, ud.Field546, ud.Field1
+	return ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits
 }
 
 func (f *e2eSpellUnitMatrixFixture) prepareDeathRay() {

@@ -22,7 +22,7 @@ func defaultDamageElectricSelfFixture4E0B30(t *testing.T, playerTarget, playerSo
 		update.Field76, update.Field75 = 2, 9
 	} else {
 		target.ObjClass, target.ObjSubClass = object.ClassMonster, 0x11012
-		target.UpdateData = unsafe.Pointer(&MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 99})
+		target.UpdateData = unsafe.Pointer(&MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 99})
 	}
 	if playerSource {
 		source = &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{}})}
@@ -60,7 +60,7 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricDefense(t *testing.T) {
 								if got.UpdateDataPlayer().ElectricZapFrames != 2 || got.UpdateDataPlayer().Field40_1 != 0xabcd {
 									t.Fatal("electric low-word store")
 								}
-							} else if got.UpdateDataMonster().Field523_2 != 2 || got.UpdateDataMonster().Field547 != 0 {
+							} else if got.UpdateDataMonster().ElectricHitTicks != 2 || got.UpdateDataMonster().LastHitKind != 0 {
 								t.Fatal("NPC electric prefix")
 							}
 							events = append(events, "buff-off")
@@ -121,7 +121,7 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricDefense(t *testing.T) {
 					}
 					if !playerTarget {
 						ud := target.UpdateDataMonster()
-						if ud.Field547 != 2 || ud.Field546 != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) {
+						if ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) {
 							t.Fatal("self-weapon electric must record the raw type, not the caster's type")
 						}
 					}

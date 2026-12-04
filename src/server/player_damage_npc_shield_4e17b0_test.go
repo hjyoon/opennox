@@ -18,7 +18,7 @@ func npcShieldFixture4E17B0(t *testing.T) (target, source, missile, shield *Obje
 	ud := target.UpdateDataMonster()
 	ud.ArmorEquipFlags, ud.AIStackInd = 0x1000000, 1
 	ud.AIStack[0].Action, ud.AIStack[1].Action = uint32(ai.ACTION_GUARD), uint32(ai.ACTION_BLOCK_ATTACK)
-	ud.Field1 = math.Float32bits(0.25)
+	ud.DamageCarryBits = math.Float32bits(0.25)
 	shield = &Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped, HealthData: &HealthData{Cur: 20, Max: 20}}
 	later := &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped}
 	shield.InvNextItem = later
@@ -44,13 +44,13 @@ func npcShieldRuntime4E17B0(t *testing.T, target, source, attack, shield *Object
 			return true
 		},
 		CanDamageBlockItem: func(got *Object) bool {
-			if got != shield || ud.Field547 != 99 {
+			if got != shield || ud.LastHitKind != 99 {
 				t.Fatal("shield admission changed the hit prefix")
 			}
 			return true
 		},
 		Audio: func(id int, got *Object) {
-			if id != 878 || got != target || ud.Field547 != 1 || ud.Field546 != uint32(attack.TypeInd) {
+			if id != 878 || got != target || ud.LastHitKind != 1 || ud.LastHitCode != uint32(attack.TypeInd) {
 				t.Fatal("NPC shield audio/marker order")
 			}
 			*events = append(*events, "audio")
@@ -125,7 +125,7 @@ func TestPlayerDamageNative4E17B0NPCShieldMissileMatrix(t *testing.T) {
 								}
 							}
 							want = append(want, "percent", "durability")
-							before.Field547, before.Field546 = 1, uint32(attack.TypeInd)
+							before.LastHitKind, before.LastHitCode = 1, uint32(attack.TypeInd)
 							if broken {
 								want = append(want, "pop")
 								before.AIStackInd--
@@ -243,7 +243,7 @@ func TestPlayerDamageNative4E17B0NPCShieldDoesNotStopElectric(t *testing.T) {
 					BlockDirection:     func(*Object, types.Pointf) bool { t.Fatal("shield tested electric facing"); return true },
 					ElectricArmorScale: func(*Object) float32 { return 1 },
 					DefaultDamage: func(got, attacker, effective *Object, damage int32, gotType object.DamageType) bool {
-						if got != target || attacker != source || effective != weapon || damage != 8 || gotType != typ || target.UpdateDataMonster().Field547 != 2 || target.UpdateDataMonster().Field546 != uint32(typ) {
+						if got != target || attacker != source || effective != weapon || damage != 8 || gotType != typ || target.UpdateDataMonster().LastHitKind != 2 || target.UpdateDataMonster().LastHitCode != uint32(typ) {
 							t.Fatal("electric hit lost the original tail")
 						}
 						calls++
@@ -285,7 +285,7 @@ func TestPlayerDamageNative4E17B0NPCShieldSourceOnlyMarkerAndExclusion(t *testin
 					// before facing/audio and selects the live shield after
 					// audio/balance, not the old admission-only preflight.
 					r.CanDamageBlockItem = func(got *Object) bool {
-						if got != shield || target.UpdateDataMonster().Field547 != 0 ||
+						if got != shield || target.UpdateDataMonster().LastHitKind != 0 ||
 							!slices.Equal(events, []string{"audio", "percent"}) {
 							t.Fatal("caster IMPACT shield admission preceded real block effects")
 						}
@@ -297,7 +297,7 @@ func TestPlayerDamageNative4E17B0NPCShieldSourceOnlyMarkerAndExclusion(t *testin
 					// selects the live shield after audio/balance and passes
 					// the original nil a3, not the source as a fake weapon.
 					r.CanDamageBlockItem = func(got *Object) bool {
-						if got != shield || target.UpdateDataMonster().Field547 != 0 ||
+						if got != shield || target.UpdateDataMonster().LastHitKind != 0 ||
 							!slices.Equal(events, []string{"audio", "percent"}) {
 							t.Fatal("world EXPLOSION shield admission preceded real block effects")
 						}
@@ -316,7 +316,7 @@ func TestPlayerDamageNative4E17B0NPCShieldSourceOnlyMarkerAndExclusion(t *testin
 					marker, markerType = 1, uint32(source.TypeInd)
 				}
 				r.Audio = func(id int, got *Object) {
-					if id != 878 || got != target || target.UpdateDataMonster().Field547 != marker || target.UpdateDataMonster().Field546 != markerType {
+					if id != 878 || got != target || target.UpdateDataMonster().LastHitKind != marker || target.UpdateDataMonster().LastHitCode != markerType {
 						t.Fatal("source-only NPC marker contract")
 					}
 					events = append(events, "audio")
@@ -343,7 +343,7 @@ func TestPlayerDamageNative4E17B0NPCShieldReflectEnchantPrecedesItem(t *testing.
 	if handled, result := PlayerDamageNative4E17B0(target, source, attack, 9, object.DamageImpact, r); !handled || result {
 		t.Fatal("Reflect Shield did not precede NPC shield")
 	}
-	before.Field547 = 0
+	before.LastHitKind = 0
 	if *target.UpdateDataMonster() != before || shield.HealthData.Cur != 20 || !slices.Equal(events, []string{"direction", "reflect", "clear", "set", "audio"}) {
 		t.Fatal("Reflect Shield changed NPC shield state")
 	}
@@ -367,12 +367,12 @@ func TestPlayerDamageNative4E17B0NPCShieldMissingItemAndHealth(t *testing.T) {
 			}
 			ud := target.UpdateDataMonster()
 			before := *ud
-			before.Field547, before.Field546 = 1, uint32(attack.TypeInd)
+			before.LastHitKind, before.LastHitCode = 1, uint32(attack.TypeInd)
 			var events []string
 			r := npcShieldRuntime4E17B0(t, target, source, attack, shield, 9, object.DamageImpact, false, &events)
 			attack.ObjSubClass = 0x10 // Non-reflecting flight isolates the wear no-op.
 			r.CanDamageBlockItem = func(item *Object) bool {
-				if item == nil || item != selected || ud.Field547 != 99 {
+				if item == nil || item != selected || ud.LastHitKind != 99 {
 					t.Fatal("nil/no-health item preflight identity or prefix")
 				}
 				return true

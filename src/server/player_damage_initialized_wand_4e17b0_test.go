@@ -86,7 +86,7 @@ func TestPlayerDamageInitializedWandMatchesGAMEEXE4E17B0(t *testing.T) {
 			if row.Player {
 				v.UpdateDataPlayer().Field76, v.UpdateDataPlayer().Field75 = 99, 77
 			} else {
-				v.UpdateDataMonster().Field547, v.UpdateDataMonster().Field546 = 99, 77
+				v.UpdateDataMonster().LastHitKind, v.UpdateDataMonster().LastHitCode = 99, 77
 			}
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, .5)

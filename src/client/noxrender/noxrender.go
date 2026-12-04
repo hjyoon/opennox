@@ -397,8 +397,8 @@ type NoxRender struct {
 
 	croppedSpriteBottom_973F48 int
 	spriteBottomCrop_973F50    uint32
-	interlacingY               int
-	interlacing                bool
+	interlacedRowParity_973F68 int
+	interlacingEnabled_973F94  bool
 
 	// OnImageDrawBounds receives sprite bounds after bottom cropping and before surface clipping.
 	OnImageDrawBounds func(pos, size image.Point)
@@ -463,9 +463,10 @@ func (r *NoxRender) SetSpriteBottomCrop_47D370(rows int) {
 	r.spriteBottomCrop_973F50 = uint32(rows)
 }
 
-func (r *NoxRender) SetInterlacing(enable bool, y int) {
-	r.interlacing = enable
-	r.interlacingY = y & 0x1
+// SetInterlacing records the row parity and enable flag from GAME.EXE 0047D400.
+func (r *NoxRender) SetInterlacing(enabled bool, initialRow int) {
+	r.interlacingEnabled_973F94 = enabled
+	r.interlacedRowParity_973F68 = initialRow & 0x1
 }
 
 func (r *NoxRender) ResetCroppedSpriteBottom_973F48() {

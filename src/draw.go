@@ -558,12 +558,12 @@ func (r *NoxRender) DrawImageAt(img *noxrender.Image, pos image.Point) {
 	r.SetSpriteBottomCrop_47D370(0)
 	*memmap.PtrUint32(0x973F18, 120) = 0
 	if memmap.Uint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) != 0 && img != nil {
-		if memmap.Uint32(0x973F18, legacy.DrawnImageXOffset_973F74) != uint32(img.Field_1_0) ||
-			memmap.Uint32(0x973F18, legacy.DrawnImageYOffset_973F6C) != uint32(img.Field_1_1) {
+		if memmap.Uint32(0x973F18, legacy.DrawnImageXOffset_973F74) != uint32(img.LastDrawnX) ||
+			memmap.Uint32(0x973F18, legacy.DrawnImageYOffset_973F6C) != uint32(img.LastDrawnY) {
 			noxClient.GUI.ViewportMarginsDirty_973F78 = 1
 		}
-		img.Field_1_0 = uint16(memmap.Uint32(0x973F18, legacy.DrawnImageXOffset_973F74))
-		img.Field_1_1 = uint16(memmap.Uint32(0x973F18, legacy.DrawnImageYOffset_973F6C))
+		img.LastDrawnX = uint16(memmap.Uint32(0x973F18, legacy.DrawnImageXOffset_973F74))
+		img.LastDrawnY = uint16(memmap.Uint32(0x973F18, legacy.DrawnImageYOffset_973F6C))
 	}
 }
 

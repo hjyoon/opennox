@@ -26,7 +26,7 @@ func TestDrawImageReportedSprite(t *testing.T) {
 	require.NoError(t, err)
 	t.Logf("reported sprite: index=%d name=%q type=%d bytes=%d offset=%v size=%v", img.Index, img.Name, img.Type, len(data), hdr.Point, sz)
 	require.GreaterOrEqual(t, len(data), 17)
-	_, ok := skipPixdata(data[17:], sz.X, sz.Y)
+	_, ok := skipImageRows_4C8040(data[17:], sz.X, sz.Y)
 	require.True(t, ok, "stock sprite stream must contain all declared rows")
 
 	const pad = 20
@@ -104,10 +104,10 @@ func TestStockSpritePixelRows(t *testing.T) {
 		pix := data[17:]
 		for y := 0; y < h; y++ {
 			for covered := 0; covered < w; {
-				run, next, ok := nextPixdataRun(pix)
+				run, next, ok := readImageRun(pix)
 				require.True(t, ok, "sprite=%d name=%q row=%d covered=%d size=(%d,%d)", img.Index, img.Name, y, covered, w, h)
-				require.LessOrEqual(t, run.n, w-covered, "sprite=%d name=%q row=%d", img.Index, img.Name, y)
-				covered += run.n
+				require.LessOrEqual(t, run.pixelCount, w-covered, "sprite=%d name=%q row=%d", img.Index, img.Name, y)
+				covered += run.pixelCount
 				pix = next
 			}
 		}

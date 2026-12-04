@@ -36,17 +36,17 @@ var (
 type ImageHandle unsafe.Pointer
 
 type Image struct {
-	c         *RenderSprites
-	h         ImageHandle
-	typ       int
-	bag       *bag.ImageRec
-	raw       []byte
-	override  []byte
-	nocgo     bool
-	cdata     []byte
-	cfree     func()
-	Field_1_0 uint16
-	Field_1_1 uint16
+	c          *RenderSprites
+	h          ImageHandle
+	typ        int
+	bag        *bag.ImageRec
+	raw        []byte
+	override   []byte
+	nocgo      bool
+	cdata      []byte
+	cfree      func()
+	LastDrawnX uint16 // Original bag image PE32 offset 0x04. Updated at 0047D35F.
+	LastDrawnY uint16 // Original bag image PE32 offset 0x06. Updated at 0047D369.
 }
 
 func (img *Image) C() ImageHandle {
@@ -147,7 +147,7 @@ func (img *Image) bagPixdata() []byte { // nox_video_getImagePixdata_42FB30
 	if img == nil {
 		return nil
 	}
-	if img.Type()&0x3F == 7 {
+	if img.Type()&imageTypeMask == 7 {
 		return nil
 	}
 	if img.Type()&0x80 != 0 {

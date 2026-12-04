@@ -662,7 +662,7 @@ func TestSkipPixdataRejectsRunPastRow(t *testing.T) {
 		{2, 3, 1, 0, 2, 0, 3, 0},
 		{4, 3, 1, 2, 3},
 	} {
-		_, ok := skipPixdata(data, 2, 1)
+		_, ok := skipImageRows_4C8040(data, 2, 1)
 		require.False(t, ok, "an oversized run must not be counted as a complete row")
 	}
 }

@@ -161,16 +161,16 @@ func init() {
 	}
 	legacy.Nox_video_inFadeTransition_44E0D0 = nox_video_inFadeTransition_44E0D0
 	legacy.BackFromServerBrowser_4373A0 = backFromServerBrowser_4373A0
-	legacy.Sub_43EA20 = sub_43EA20
-	legacy.Sub_43E9F0 = sub_43E9F0
-	legacy.Sub_43E940 = sub_43E940
-	legacy.Sub_43EFD0 = sub_43EFD0
-	legacy.Sub_43EC10 = sub_43EC10
+	legacy.OpenAudioContextDriver_43EA20 = openAudioContextDriver_43EA20
+	legacy.ShutdownAILServices_43E9F0 = shutdownAILServices_43E9F0
+	legacy.InitializeAudioDevice_43E940 = initializeAudioDevice_43E940
+	legacy.EndAudioVoiceSample_43EFD0 = endAudioVoiceSample_43EFD0
+	legacy.CloseDigitalAudioDriver_43EC10 = closeDigitalAudioDriver_43EC10
 	legacy.DigitalAudioDriver_43F130 = digitalAudioDriver_43F130
-	legacy.Sub_43ED00 = sub_43ED00
-	legacy.Sub_43F060 = sub_43F060
-	legacy.Sub_43EC30 = sub_43EC30
-	legacy.Sub_43ECB0 = sub_43ECB0
+	legacy.StartAudioVoiceSample_43ED00 = startAudioVoiceSample_43ED00
+	legacy.ApplyAudioVoiceMix_43F060 = applyAudioVoiceMix_43F060
+	legacy.AllocateAudioVoiceSample_43EC30 = allocateAudioVoiceSample_43EC30
+	legacy.FreeAudioVoiceSample_43ECB0 = freeAudioVoiceSample_43ECB0
 	legacy.AudioBankRecordNative = audioBankRecordNative
 	legacy.AudioBankLookupNative = audioBankLookupNative
 	legacy.AudioBankSelectNative = audioBankSelectNative

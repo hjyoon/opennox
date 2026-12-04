@@ -184,8 +184,8 @@ func TestAudioSourceNativeOriginalCPU43EDB0CABI(t *testing.T) {
 				for j := range unsafe.Slice(restart, 0x4000) {
 					unsafe.Slice(restart, 0x4000)[j] = byte(j*5 + 71)
 				}
-				s.Field1, s.Smp, s.Field3, s.Flag7 = unsafe.Pointer(v), handle, row.Input.EOF, row.Input.Flag
-				s.Data1, s.Data2 = buffers[0], buffers[1]
+				s.OwnerVoice, s.Handle, s.SourceExhausted, s.EndNotified = unsafe.Pointer(v), handle, row.Input.EOF, row.Input.Flag
+				s.Buffer0, s.Buffer1 = buffers[0], buffers[1]
 				v.Refill, v.Restart, v.Finish = asnCallback(0, false), asnCallback(1, false), asnCallback(2, false)
 				install := func(i int) {
 					if i < len(segments) {
@@ -222,7 +222,7 @@ func TestAudioSourceNativeOriginalCPU43EDB0CABI(t *testing.T) {
 					return nil
 				}
 				state := func() any {
-					return map[string]any{"eof": s.Field3, "flag": s.Flag7, "cursor": pointer(v.Cursor), "available": v.Available, "remaining": v.Remaining, "sample": uint32(0x12345678)}
+					return map[string]any{"eof": s.SourceExhausted, "flag": s.EndNotified, "cursor": pointer(v.Cursor), "available": v.Available, "remaining": v.Remaining, "sample": uint32(0x12345678)}
 				}
 				var events []any
 				readyPos, next, restarted := 0, 1, false
@@ -253,7 +253,7 @@ func TestAudioSourceNativeOriginalCPU43EDB0CABI(t *testing.T) {
 						hash := fmt.Sprintf("%x", sha256.Sum256(unsafe.Slice((*byte)(p), int(size))))
 						events = append(events, map[string]any{"service": "load", "index": slot, "pointer": pointer((*byte)(p)), "size": size, "sha256": hash, "state": state()})
 						if row.Input.EndAfterLoad {
-							s.Field3 = 1
+							s.SourceExhausted = 1
 						}
 					},
 				}
@@ -268,7 +268,7 @@ func TestAudioSourceNativeOriginalCPU43EDB0CABI(t *testing.T) {
 						install(next)
 						next++
 						if row.Input.EndOnRefill {
-							s.Field3 = 1
+							s.SourceExhausted = 1
 						}
 					case 1:
 						if row.Input.RestartLength != 0 && !restarted {
@@ -276,7 +276,7 @@ func TestAudioSourceNativeOriginalCPU43EDB0CABI(t *testing.T) {
 							v.Cursor, v.Available, v.Remaining = restart, row.Input.RestartLength, row.Input.RestartLength
 						}
 					case 2:
-						s.Flag7 = 0x55555555
+						s.EndNotified = 0x55555555
 						return 0xabc
 					}
 					return 0
@@ -295,7 +295,7 @@ func TestAudioSourceNativeOriginalCPU43EDB0CABI(t *testing.T) {
 					}
 				}
 				beforeV.Cursor, beforeV.Available, beforeV.Remaining = v.Cursor, v.Available, v.Remaining
-				beforeS.Field3, beforeS.Flag7 = s.Field3, s.Flag7
+				beforeS.SourceExhausted, beforeS.EndNotified = s.SourceExhausted, s.EndNotified
 				if !bytes.Equal(unsafe.Slice((*byte)(unsafe.Pointer(v)), unsafe.Sizeof(*v)), unsafe.Slice((*byte)(unsafe.Pointer(&beforeV)), unsafe.Sizeof(beforeV))) || !bytes.Equal(unsafe.Slice((*byte)(unsafe.Pointer(s)), unsafe.Sizeof(*s)), unsafe.Slice((*byte)(unsafe.Pointer(&beforeS)), unsafe.Sizeof(beforeS))) {
 					t.Fatal("fields outside the original write set changed")
 				}

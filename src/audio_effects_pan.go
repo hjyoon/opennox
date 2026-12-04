@@ -53,7 +53,7 @@ func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativ
 	// The original effect service updates the live FX group before mixing
 	// each event, then converts that mixed volume to the sample's 0..127 scale.
 	// The saved configuration scalar is only the group's startup value.
-	fx := (*timer.TimerGroup)(legacy.Get_dword_587000_127004())
+	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	fx.Update()
 	eventVolume := uint32((uint64(163*requestedVolume) * uint64(def.volume)) >> 14)
 	mixedVolume := uint64(eventVolume) * uint64(fx.Timers[0].Current>>16) / VolumeMax

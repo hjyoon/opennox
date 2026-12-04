@@ -9,20 +9,20 @@ import (
 )
 
 var (
-	Sub_43EA20                func(a1 unsafe.Pointer) int
-	Sub_43E9F0                func()
-	Sub_43E940                func(a1 unsafe.Pointer) int
-	Sub_43EFD0                func(a1 unsafe.Pointer) int
-	Sub_43EC10                func() int
-	DigitalAudioDriver_43F130 func() ail.Driver
-	Sub_43ED00                func(a1p unsafe.Pointer) int
-	Sub_43D6A0                func()
-	CloseDialogStream_44D640  func()
-	StartDialogStream_44D7E0  func(a1 int) int
-	OpenDialogStream_44D660   func(a1 string) bool
-	Sub_43F060                func(a1p unsafe.Pointer) int
-	Sub_43EC30                func(a1 unsafe.Pointer) int
-	Sub_43ECB0                func(a1 unsafe.Pointer) int
+	OpenAudioContextDriver_43EA20   func(contextPtr unsafe.Pointer) int
+	ShutdownAILServices_43E9F0      func()
+	InitializeAudioDevice_43E940    func(devicePtr unsafe.Pointer) int
+	EndAudioVoiceSample_43EFD0      func(voicePtr unsafe.Pointer) int
+	CloseDigitalAudioDriver_43EC10  func() int
+	DigitalAudioDriver_43F130       func() ail.Driver
+	StartAudioVoiceSample_43ED00    func(voicePtr unsafe.Pointer) int
+	Sub_43D6A0                      func()
+	CloseDialogStream_44D640        func()
+	StartDialogStream_44D7E0        func(a1 int) int
+	OpenDialogStream_44D660         func(a1 string) bool
+	ApplyAudioVoiceMix_43F060       func(voicePtr unsafe.Pointer) int
+	AllocateAudioVoiceSample_43EC30 func(voicePtr unsafe.Pointer) int
+	FreeAudioVoiceSample_43ECB0     func(voicePtr unsafe.Pointer) int
 )
 
 const audioSampleNativeSize = 32 + 8*(unsafe.Sizeof(uintptr(0))-4)
@@ -30,14 +30,14 @@ const audioSampleNativeSize = 32 + 8*(unsafe.Sizeof(uintptr(0))-4)
 var _ = [1]struct{}{}[audioSampleNativeSize-unsafe.Sizeof(AudioSample{})]
 
 type AudioSample struct {
-	Dev    ail.Driver     // 0, 0
-	Field1 unsafe.Pointer // 1, 4
-	Smp    ail.Sample     // 2, 8
-	Field3 uint32         // 3, 12
-	Field4 unsafe.Pointer // 4, 16
-	Data1  *byte          // 5, 20
-	Data2  *byte          // 6, 24
-	Flag7  uint32         // 7, 28
+	Driver          ail.Driver     // PE32 offset 0x00.
+	OwnerVoice      unsafe.Pointer // PE32 offset 0x04. Set by 0043EC55.
+	Handle          ail.Sample     // PE32 offset 0x08.
+	SourceExhausted uint32         // PE32 offset 0x0C. Set when refill and restart both produce no data.
+	Format          unsafe.Pointer // PE32 offset 0x10. Selected from the source or context at 0043ED21.
+	Buffer0         *byte          // PE32 offset 0x14. First AIL buffer.
+	Buffer1         *byte          // PE32 offset 0x18. Second AIL buffer.
+	EndNotified     uint32         // PE32 offset 0x1C. Set after the finish callback at 0043EDD4.
 }
 
 // These private layouts replace the packed PE32 owners as a unit. In
@@ -149,16 +149,16 @@ type audioGlobalNative struct {
 	GroupInitialized  uint32
 }
 
-func Get_dword_587000_127004() unsafe.Pointer {
-	return clientAudioStorage.effects_timer
+func EffectsVolumeTimers_5A601C() unsafe.Pointer {
+	return clientAudioStorage.effectsVolumeTimers_5A601C
 }
 
-func Sub_486640(a1 unsafe.Pointer, a2 int) int {
-	return int(timer.ScalePercentageNative486640((*timer.TimerGroup)(a1), int32(a2)))
+func ScaleAudioSampleRate_486640(mixTimers unsafe.Pointer, samplesPerSecond int) int {
+	return int(timer.ScalePercentageNative486640((*timer.TimerGroup)(mixTimers), int32(samplesPerSecond)))
 }
 
 var audioPointers, _ = alloc.New(struct {
-	audioGlobal               unsafe.Pointer
+	audioRuntimeState_5ACE08  unsafe.Pointer
 	dialogVolumeTimers_5A4FE4 unsafe.Pointer
 	masterVolumeTimers_59ACE8 unsafe.Pointer
 	playbackContext_6991F4    unsafe.Pointer
@@ -168,20 +168,20 @@ func DialogVolumeTimers_5A4FE4() unsafe.Pointer {
 	return audioPointers.dialogVolumeTimers_5A4FE4
 }
 
-func Get_dword_587000_155144() unsafe.Pointer {
-	return audioPointers.audioGlobal
+func AudioRuntimeState_5ACE08() unsafe.Pointer {
+	return audioPointers.audioRuntimeState_5ACE08
 }
 
-func Sub_43F0E0(v unsafe.Pointer) int {
-	return int(audioFormatFlags43F0E0((*uint32)(v)))
+func AILSampleFormatFlags_43F0E0(format unsafe.Pointer) int {
+	return int(audioFormatFlags43F0E0((*uint32)(format)))
 }
 
-func Sub_43EE00(v *AudioSample) {
-	sub_43EE00Native(unsafe.Pointer(v))
+func FillAudioSampleBuffers_43EE00(sample *AudioSample) {
+	fillAudioSampleBuffers_43EE00(unsafe.Pointer(sample))
 }
 
-func Sub_43EDB0(v ail.Sample) {
-	sub_43EDB0Native(v)
+func NotifyAudioSampleEnd_43EDB0(handle ail.Sample) {
+	notifyAudioSampleEnd_43EDB0(handle)
 }
 
 func PlaybackAudioContext_6991F4() unsafe.Pointer {

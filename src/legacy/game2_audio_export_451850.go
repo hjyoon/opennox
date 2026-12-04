@@ -291,13 +291,13 @@ func sub_452FE0(p unsafe.Pointer, v C.int) C.int {
 }
 
 //export sub_453050
-func sub_453050() { Sub_453050() }
+func sub_453050() { DisableEffectsAudio_453050() }
 
 //export nox_xxx____setargv_9_453060
 func nox_xxx____setargv_9_453060() { setAudioEffectsEnabled(1) }
 
 //export sub_453070
-func sub_453070() C.int { return C.int(Sub_453070()) }
+func sub_453070() C.int { return C.int(EffectsAudioEnabled_453070()) }
 
 //export sub_453080
 func sub_453080(bit C.char) C.int { return C.int(game2AudioMask453080(int8(bit))) }

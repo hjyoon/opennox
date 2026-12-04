@@ -45,7 +45,7 @@ func TestOptionsAuditFXObserverChild(t *testing.T) {
 		t.Skip("only run in the isolated FX observer subprocess")
 	}
 	legacy.InitBlobData()
-	if legacy.Sub_453070() != 1 {
+	if legacy.EffectsAudioEnabled_453070() != 1 {
 		t.Fatal("fresh FX observer fixture is not enabled")
 	}
 	g := gui.NewHigh(nil)
@@ -58,7 +58,7 @@ func TestOptionsAuditFXObserverChild(t *testing.T) {
 	slider.WidgetData = unsafe.Pointer(data)
 	t.Cleanup(func() { slider.WidgetData = nil; free() })
 	noxClient = &Client{Client: &client.Client{GUI: g}}
-	fx := (*timer.TimerGroup)(legacy.Get_dword_587000_127004())
+	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	for _, mode := range []int{0, 1} {
 		for _, startup := range []int{0, 1, 8192, VolumeMax} {
 			for _, live := range []int{1, 4850, 8126, VolumeMax} {
@@ -90,7 +90,7 @@ func TestOptionsAuditFXObserverChild(t *testing.T) {
 						if a.failed != wantFailed || a.passed != 4-wantFailed {
 							t.Fatalf("observer passed=%d failed=%d; want %d/%d without treating startup as live gain", a.passed, a.failed, 4-wantFailed, wantFailed)
 						}
-						if *fx != beforeTimer || *data != beforeData || configGetVolume(VolumeFX) != beforeStartup || len(e2e.input) != beforeInput || legacy.Sub_453070() != 1 || g.Focused() != nil {
+						if *fx != beforeTimer || *data != beforeData || configGetVolume(VolumeFX) != beforeStartup || len(e2e.input) != beforeInput || legacy.EffectsAudioEnabled_453070() != 1 || g.Focused() != nil {
 							t.Fatal("read-only observer changed settings, timer, widget, queued input, enabled flag or focus")
 						}
 						if current, _, _ := optionsAuditVolume(VolumeFX); current != VolumeMax {

@@ -72,10 +72,10 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		t.Fatal("cannot open native OpenAL playback device")
 	}
 	t.Cleanup(func() { _ = driver.Close() })
-	fx := (*timer.TimerGroup)(legacy.Get_dword_587000_127004())
+	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	*fx = timer.TimerGroup{}
 	fx.Timers[0].SetRaw(VolumeMax)
-	if legacy.Sub_453070() == 0 {
+	if legacy.EffectsAudioEnabled_453070() == 0 {
 		t.Fatal("fresh FX gate is disabled")
 	}
 	fixture := func(t *testing.T, limit uint8, behavior uint8, multi bool) *nativeAudioEffectsState {

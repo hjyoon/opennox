@@ -90,8 +90,8 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 	t.Cleanup(nativeAudioFX.close)
 	source := openal.Source(*voice.GetSource())
 	t.Logf("native FX driver=%#x sample=%#x source=%d renderer=%q ALSOFT_DRIVERS=%q", driver, voice, source, openal.GetString(0xB003 /* AL_RENDERER */), os.Getenv("ALSOFT_DRIVERS"))
-	fx := (*timer.TimerGroup)(legacy.Get_dword_587000_127004())
-	if fx == nil || legacy.Sub_453070() != 1 {
+	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
+	if fx == nil || legacy.EffectsAudioEnabled_453070() != 1 {
 		t.Fatal("fresh process did not initialize the FX timer and enabled flag")
 	}
 	g := gui.NewHigh(nil)
@@ -106,10 +106,10 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 	t.Logf("C Options procedure=%p native root=%p checkbox=%p", legacy.OptionsInGameProc4ADF30(), root, checkbox)
 	toggle := func(t *testing.T) {
 		t.Helper()
-		before, startup := legacy.Sub_453070(), configGetVolume(VolumeFX)
+		before, startup := legacy.EffectsAudioEnabled_453070(), configGetVolume(VolumeFX)
 		got := gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(checkbox.C()), Arg2: ^uintptr(0)}))
-		if got != 1 || legacy.Sub_453070() != 1-before || configGetVolume(VolumeFX) != startup {
-			t.Fatalf("C checkbox toggle: return=%d enabled=%d previous=%d startup=%d", got, legacy.Sub_453070(), before, configGetVolume(VolumeFX))
+		if got != 1 || legacy.EffectsAudioEnabled_453070() != 1-before || configGetVolume(VolumeFX) != startup {
+			t.Fatalf("C checkbox toggle: return=%d enabled=%d previous=%d startup=%d", got, legacy.EffectsAudioEnabled_453070(), before, configGetVolume(VolumeFX))
 		}
 	}
 	setRaw := func(volume int) {

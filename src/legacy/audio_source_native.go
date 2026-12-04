@@ -13,12 +13,12 @@ import (
 
 //export sub_43EDB0
 func sub_43EDB0(handle C.HSAMPLE) {
-	sub_43EDB0Native(ail.Sample(unsafe.Pointer(handle)))
+	notifyAudioSampleEnd_43EDB0(ail.Sample(unsafe.Pointer(handle)))
 }
 
 //export sub_43EE00
 func sub_43EE00(p unsafe.Pointer) C.int {
-	return C.int(sub_43EE00Native(p))
+	return C.int(fillAudioSampleBuffers_43EE00(p))
 }
 
 //export sub_4BD720

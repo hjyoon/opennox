@@ -57,7 +57,7 @@ func TestAudioDefaultMethodsNativeCABI(t *testing.T) {
 				}
 			}()
 			s := voice.Sample
-			if s == nil || s.Smp == 0 || s.Dev != driver || s.Field1 != unsafe.Pointer(voice) || s.Data1 == nil || s.Data2 == nil {
+			if s == nil || s.Handle == 0 || s.Driver != driver || s.OwnerVoice != unsafe.Pointer(voice) || s.Buffer0 == nil || s.Buffer1 == nil {
 				t.Fatal("default create callback native sample/owner/buffers")
 			}
 			buffers, freeBuffer := alloc.MakeHigh([]legacy.AudioBufferNative{}, 1)
@@ -79,8 +79,8 @@ func TestAudioDefaultMethodsNativeCABI(t *testing.T) {
 			}
 			legacy.AudioMethodsFixtureSelect(voice, b)
 			voice.Repeat = -1
-			if result := legacy.AudioMethodsFixturePlay(voice); result != 0 || voice.Flags&1 == 0 || s.Field4 != expectedFormat || s.Flag7 != 0 {
-				t.Fatalf("default play callback native format/state: result%d format%p want%p flags%x finished%d", result, s.Field4, expectedFormat, voice.Flags, s.Flag7)
+			if result := legacy.AudioMethodsFixturePlay(voice); result != 0 || voice.Flags&1 == 0 || s.Format != expectedFormat || s.EndNotified != 0 {
+				t.Fatalf("default play callback native format/state: result%d format%p want%p flags%x finished%d", result, s.Format, expectedFormat, voice.Flags, s.EndNotified)
 			}
 			deadline := time.Now().Add(4 * time.Second)
 			for driver.PlaybackStats().SampleBuffersQueued == 0 && time.Now().Before(deadline) {
@@ -88,18 +88,18 @@ func TestAudioDefaultMethodsNativeCABI(t *testing.T) {
 				ail.Serve()
 			}
 			stats := driver.PlaybackStats()
-			if !stats.Native || stats.SampleSources != 1 || stats.SampleBuffersQueued == 0 || s.Smp.Status() != 4 {
-				t.Fatalf("default method did not reach native OpenAL: %+v status%d", stats, s.Smp.Status())
+			if !stats.Native || stats.SampleSources != 1 || stats.SampleBuffersQueued == 0 || s.Handle.Status() != 4 {
+				t.Fatalf("default method did not reach native OpenAL: %+v status%d", stats, s.Handle.Status())
 			}
 			voice.Mixed.Timers[0].Current = 0
 			legacy.AudioMethodsFixtureRefresh(voice)
 			if legacy.AudioMethodsFixturePause(voice) != 0 {
 				t.Fatal("default C pause callback") // AIL pause stops input consumption; queued OpenAL buffers may still report playing.
 			}
-			if legacy.AudioMethodsFixtureStop(voice) != 0 || s.Flag7 != 1 || voice.Flags&5 != 0 || voice.Buffer != nil || voice.Repeat != 0 {
+			if legacy.AudioMethodsFixtureStop(voice) != 0 || s.EndNotified != 1 || voice.Flags&5 != 0 || voice.Buffer != nil || voice.Repeat != 0 {
 				t.Fatal("default stop→EOS native callback state")
 			}
-			if legacy.AudioMethodsFixtureStop(voice) != 0 || s.Flag7 != 1 {
+			if legacy.AudioMethodsFixtureStop(voice) != 0 || s.EndNotified != 1 {
 				t.Fatal("idempotent native stop")
 			}
 			legacy.AudioMethodsFixtureDestroy(voice)

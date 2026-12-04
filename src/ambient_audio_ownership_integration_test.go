@@ -68,7 +68,7 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	for _, id := range []sound.ID{sound.SoundLoopAmbBrook2, sound.SoundShellClick, sound.SoundShellSelect} {
 		nativeAudioFX.defs[id] = def
 	}
-	fx := (*timer.TimerGroup)(legacy.Get_dword_587000_127004())
+	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	*fx = timer.TimerGroup{}
 	fx.Timers[0].SetRaw(VolumeMax)
 	listener := plasmaNativeAllocation531580[client.Drawable](t)
@@ -131,7 +131,7 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	if nativeAudioFX.ambient[b] == nil {
 		t.Fatal("reloaded bank has no owner")
 	}
-	legacy.Sub_453050()
+	legacy.DisableEffectsAudio_453050()
 	update(b)
 	if len(nativeAudioFX.ambient) != 0 {
 		t.Fatal("FX mute retained ambient owner")

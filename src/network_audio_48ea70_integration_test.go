@@ -96,8 +96,8 @@ func TestNativeNetworkAudioPlaybackChild(t *testing.T) {
 	t.Cleanup(nativeAudioFX.close)
 	source := openal.Source(*voice.GetSource())
 	t.Logf("network audio driver=%#x sample=%#x source=%d renderer=%q", driver, voice, source, openal.GetString(0xB003))
-	fx := (*timer.TimerGroup)(legacy.Get_dword_587000_127004())
-	if fx == nil || legacy.Sub_453070() != 1 {
+	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
+	if fx == nil || legacy.EffectsAudioEnabled_453070() != 1 {
 		t.Fatal("FX group and enabled flag were not initialized")
 	}
 	*memmap.PtrUint32(0x5D4594, 815764) = 1
@@ -147,11 +147,11 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 	root.SetFunc94C(legacy.OptionsInGameProc4ADF30())
 	setEnabled := func(enabled bool) {
 		t.Helper()
-		if (legacy.Sub_453070() != 0) == enabled {
+		if (legacy.EffectsAudioEnabled_453070() != 0) == enabled {
 			return
 		}
 		response := root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(checkbox.C()), Arg2: ^uintptr(0)})
-		if gui.EventRespInt(response) != 1 || (legacy.Sub_453070() != 0) != enabled {
+		if gui.EventRespInt(response) != 1 || (legacy.EffectsAudioEnabled_453070() != 0) != enabled {
 			t.Fatal("actual Options checkbox did not set the live FX enabled flag")
 		}
 	}

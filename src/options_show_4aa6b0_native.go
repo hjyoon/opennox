@@ -40,7 +40,7 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 		current: func(channel int32) uint32 {
 			switch channel {
 			case 0:
-				return (*timer.Timer)(legacy.Get_dword_587000_127004()).Current
+				return (*timer.Timer)(legacy.EffectsVolumeTimers_5A601C()).Current
 			case 1:
 				return (*timer.Timer)(legacy.DialogVolumeTimers_5A4FE4()).Current
 			default:
@@ -51,7 +51,7 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 		enabled: func(channel int32) int32 {
 			switch channel {
 			case 0:
-				return int32(legacy.Sub_453070())
+				return int32(legacy.EffectsAudioEnabled_453070())
 			case 1:
 				return int32(legacy.DialogAudioEnabled_44D990())
 			default:

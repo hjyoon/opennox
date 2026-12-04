@@ -956,9 +956,9 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_C() bool {
 		legacy.Sub_4264D0()
 	}
 	noxflags.SetGame(noxflags.GameFlag28)
-	noxAudioServeT(500)
+	serviceAudioDuringBlockingWork_43F140(500)
 	err := s.nox_xxx_mapExitAndCheckNext_4D1860_server()
-	noxAudioServe()
+	serviceDigitalAudio_43F1A0()
 	noxflags.UnsetGame(noxflags.GameFlag28)
 	mname := s.getServerMap()
 	if err != nil {
@@ -1278,10 +1278,10 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 		s.SetMapInitState4FC570(1)
 	}
 	noxflags.SetGame(noxflags.GameFlag28)
-	noxAudioServeT(500)
+	serviceAudioDuringBlockingWork_43F140(500)
 	v42 := nox_xxx_gameIsSwitchToSolo_4DB240()
 	legacy.Sub_4DBA30(v42)
-	noxAudioServe()
+	serviceDigitalAudio_43F1A0()
 	noxflags.UnsetGame(noxflags.GameFlag28)
 	s.SetMapEntryState4FC580(1)
 	if s.mapSwitchWPName != "" {

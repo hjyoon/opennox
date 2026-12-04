@@ -8,7 +8,7 @@ import (
 )
 
 type clientAudioState struct {
-	effects_timer                  unsafe.Pointer
+	effectsVolumeTimers_5A601C     unsafe.Pointer
 	musicVolumeTimers_59DBEC       unsafe.Pointer
 	musicPlaybackPhase_69BA70      uint32
 	musicEnabled_59DBE4            uint32
@@ -46,5 +46,5 @@ func game2AudioSetInitialized(v bool) {
 }
 
 func game2AudioFXMaster() *timer.TimerGroup {
-	return (*timer.TimerGroup)(clientAudioStorage.effects_timer)
+	return (*timer.TimerGroup)(clientAudioStorage.effectsVolumeTimers_5A601C)
 }

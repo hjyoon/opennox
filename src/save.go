@@ -48,9 +48,9 @@ var (
 func clientLoadCoopGame(name string) bool {
 	legacy.Nox_xxx_mapLoadOrSaveMB_4DCC70(1)
 	noxflags.SetGame(noxflags.GameFlag28)
-	noxAudioServeT(500)
+	serviceAudioDuringBlockingWork_43F140(500)
 	res := loadCoopGame(name)
-	noxAudioServe()
+	serviceDigitalAudio_43F1A0()
 	noxflags.UnsetGame(noxflags.GameFlag28)
 	*memmap.PtrUint32(0x5D4594, 1563068) = noxServer.Frame()
 	return res

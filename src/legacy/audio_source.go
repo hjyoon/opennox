@@ -46,96 +46,96 @@ func audioSourceDependency(name string, v *AudioVoiceNative) {
 	}
 }
 
-func audioSourceEnd(s *AudioSample) {
-	if s.Flag7 == 0 {
-		v := (*AudioVoiceNative)(s.Field1)
-		audioNativeCall(v.Finish, unsafe.Pointer(v))
+func audioSourceEnd(sample *AudioSample) {
+	if sample.EndNotified == 0 {
+		voice := (*AudioVoiceNative)(sample.OwnerVoice)
+		audioNativeCall(voice.Finish, unsafe.Pointer(voice))
 		// The callback can write Flag7; the original overwrites it afterwards.
-		s.Flag7 = 1
+		sample.EndNotified = 1
 	}
 }
 
-func AudioSampleFinishNative(s *AudioSample) { audioSourceEnd(s) }
+func AudioSampleFinishNative(sample *AudioSample) { audioSourceEnd(sample) }
 
-func sub_43EDB0Native(handle ail.Sample) {
-	h := handle
-	var s *AudioSample
+func notifyAudioSampleEnd_43EDB0(handle ail.Sample) {
+	playbackHandle := handle
+	var sample *AudioSample
 	if svc := audioSourceTestServices; svc != nil && svc.UserData != nil {
-		s = svc.UserData(h)
+		sample = svc.UserData(playbackHandle)
 	} else {
-		s = h.UserData().(*AudioSample)
+		sample = playbackHandle.UserData().(*AudioSample)
 	}
-	audioSourceEnd(s)
+	audioSourceEnd(sample)
 }
 
-func sub_43EE00Native(p unsafe.Pointer) int32 {
-	s := (*AudioSample)(p)
+func fillAudioSampleBuffers_43EE00(samplePtr unsafe.Pointer) int32 {
+	sample := (*AudioSample)(samplePtr)
 	ready := func() int {
 		if svc := audioSourceTestServices; svc != nil && svc.Ready != nil {
-			return svc.Ready(s.Smp)
+			return svc.Ready(sample.Handle)
 		}
-		return s.Smp.BufferReady()
+		return sample.Handle.BufferReady()
 	}
 	for index := ready(); index != -1; index = ready() {
-		v := (*AudioVoiceNative)(s.Field1)
-		dest := s.Data1
+		voice := (*AudioVoiceNative)(sample.OwnerVoice)
+		destination := sample.Buffer0
 		if index != 0 {
-			dest = s.Data2
+			destination = sample.Buffer1
 		}
-		var start, deferred, deferredDest *byte
-		var count, deferredSize uint32
-		if s.Field3 == 0 {
-			for int32(count) < 0x4000 {
-				n := v.Available
-				if n == 0 {
-					audioNativeCall(v.Refill, unsafe.Pointer(v))
-					n = v.Available
-					if n == 0 {
-						audioNativeCall(v.Restart, unsafe.Pointer(v))
-						n = v.Available
-						if n == 0 {
-							s.Field3 = 1
+		var bufferData, pendingData, pendingDestination *byte
+		var bufferSize, pendingSize uint32
+		if sample.SourceExhausted == 0 {
+			for int32(bufferSize) < 0x4000 {
+				available := voice.Available
+				if available == 0 {
+					audioNativeCall(voice.Refill, unsafe.Pointer(voice))
+					available = voice.Available
+					if available == 0 {
+						audioNativeCall(voice.Restart, unsafe.Pointer(voice))
+						available = voice.Available
+						if available == 0 {
+							sample.SourceExhausted = 1
 							break
 						}
 					}
 				}
-				if count == 0 {
-					start = v.Cursor
+				if bufferSize == 0 {
+					bufferData = voice.Cursor
 				}
-				if count != 0 || int32(n) < 0x4000 || deferred != nil {
-					if int32(n+count) > 0x4000 {
-						n = 0x4000 - count
+				if bufferSize != 0 || int32(available) < 0x4000 || pendingData != nil {
+					if int32(available+bufferSize) > 0x4000 {
+						available = 0x4000 - bufferSize
 					}
-					if n != 0 {
-						if deferred != nil {
-							if deferredSize != 0 {
-								copy(unsafe.Slice(deferredDest, int(deferredSize)), unsafe.Slice(deferred, int(deferredSize)))
-								start, deferred = deferredDest, nil
+					if available != 0 {
+						if pendingData != nil {
+							if pendingSize != 0 {
+								copy(unsafe.Slice(pendingDestination, int(pendingSize)), unsafe.Slice(pendingData, int(pendingSize)))
+								bufferData, pendingData = pendingDestination, nil
 							}
-							copy(unsafe.Slice(dest, int(n)), unsafe.Slice(v.Cursor, int(n)))
-						} else if deferredSize == 0 {
-							deferred, deferredDest, deferredSize = v.Cursor, dest, n
+							copy(unsafe.Slice(destination, int(available)), unsafe.Slice(voice.Cursor, int(available)))
+						} else if pendingSize == 0 {
+							pendingData, pendingDestination, pendingSize = voice.Cursor, destination, available
 						} else {
-							copy(unsafe.Slice(dest, int(n)), unsafe.Slice(v.Cursor, int(n)))
+							copy(unsafe.Slice(destination, int(available)), unsafe.Slice(voice.Cursor, int(available)))
 						}
-						dest = (*byte)(unsafe.Add(unsafe.Pointer(dest), uintptr(n)))
+						destination = (*byte)(unsafe.Add(unsafe.Pointer(destination), uintptr(available)))
 					}
 				}
 				// A full first source uses all available bytes, even above 0x4000.
 				// Only concatenated/deferred copies are bounded to the scratch size.
-				v.Available -= n
-				v.Remaining -= n
-				v.Cursor = (*byte)(unsafe.Add(unsafe.Pointer(v.Cursor), uintptr(n)))
-				count += n
-				if s.Field3 != 0 {
+				voice.Available -= available
+				voice.Remaining -= available
+				voice.Cursor = (*byte)(unsafe.Add(unsafe.Pointer(voice.Cursor), uintptr(available)))
+				bufferSize += available
+				if sample.SourceExhausted != 0 {
 					break
 				}
 			}
 		}
 		if svc := audioSourceTestServices; svc != nil && svc.Load != nil {
-			svc.Load(s.Smp, uint32(index), unsafe.Pointer(start), count)
+			svc.Load(sample.Handle, uint32(index), unsafe.Pointer(bufferData), bufferSize)
 		} else {
-			s.Smp.LoadBuffer(uint32(index), unsafe.Slice(start, int(count)))
+			sample.Handle.LoadBuffer(uint32(index), unsafe.Slice(bufferData, int(bufferSize)))
 		}
 	}
 	return -1

@@ -100,27 +100,27 @@ func sub_43F010(a1 unsafe.Pointer) C.int {
 
 //export sub_43EA20
 func sub_43EA20(a1 unsafe.Pointer) C.int {
-	return C.int(Sub_43EA20(a1))
+	return C.int(OpenAudioContextDriver_43EA20(a1))
 }
 
 //export sub_43E9F0
 func sub_43E9F0() {
-	Sub_43E9F0()
+	ShutdownAILServices_43E9F0()
 }
 
 //export sub_43E940
 func sub_43E940(a1 unsafe.Pointer) C.int {
-	return C.int(Sub_43E940(a1))
+	return C.int(InitializeAudioDevice_43E940(a1))
 }
 
 //export sub_43EFD0
 func sub_43EFD0(a1 unsafe.Pointer) C.int {
-	return C.int(Sub_43EFD0(a1))
+	return C.int(EndAudioVoiceSample_43EFD0(a1))
 }
 
 //export sub_43EC10
 func sub_43EC10() C.int {
-	return C.int(Sub_43EC10())
+	return C.int(CloseDigitalAudioDriver_43EC10())
 }
 
 //export sub_43F130
@@ -130,7 +130,7 @@ func sub_43F130() C.uintptr_t {
 
 //export sub_43ED00
 func sub_43ED00(a1p unsafe.Pointer) C.int {
-	return C.int(Sub_43ED00(a1p))
+	return C.int(StartAudioVoiceSample_43ED00(a1p))
 }
 
 //export sub_43D6A0
@@ -155,17 +155,17 @@ func sub_44D660(a1 *C.char) C.int {
 
 //export sub_43F060
 func sub_43F060(a1p unsafe.Pointer) C.int {
-	return C.int(Sub_43F060(a1p))
+	return C.int(ApplyAudioVoiceMix_43F060(a1p))
 }
 
 //export sub_43EC30
 func sub_43EC30(a1p unsafe.Pointer) C.int {
-	return C.int(Sub_43EC30(unsafe.Pointer(a1p)))
+	return C.int(AllocateAudioVoiceSample_43EC30(unsafe.Pointer(a1p)))
 }
 
 //export sub_43ECB0
 func sub_43ECB0(a1p unsafe.Pointer) C.int {
-	return C.int(Sub_43ECB0(unsafe.Pointer(a1p)))
+	return C.int(FreeAudioVoiceSample_43ECB0(unsafe.Pointer(a1p)))
 }
 
 //export sub_486620

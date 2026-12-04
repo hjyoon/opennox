@@ -19,11 +19,11 @@ func TestClientAudioStateNativeLayout(t *testing.T) {
 	t.Cleanup(free)
 	before, beforeWords := *clientAudioStorage, game2AudioWords
 	t.Cleanup(func() { *clientAudioStorage, game2AudioWords = before, beforeWords })
-	clientAudioStorage.effects_timer = nil
+	clientAudioStorage.effectsVolumeTimers_5A601C = nil
 	if game2AudioFXMaster() != nil {
 		t.Fatal("absent effects timer")
 	}
-	clientAudioStorage.effects_timer = unsafe.Pointer(master)
+	clientAudioStorage.effectsVolumeTimers_5A601C = unsafe.Pointer(master)
 	if game2AudioFXMaster() != master {
 		t.Fatal("effects timer identity changed")
 	}

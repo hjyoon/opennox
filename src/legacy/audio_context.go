@@ -42,7 +42,9 @@ func audioNativeMasterGroup() *timer.TimerGroup {
 
 // The blob's old 128-byte DWORD/list record is no longer a native owner.
 // Reconnect its external global after each blob initialization.
-func initAudioNativeGlobal() { audioPointers.audioGlobal = unsafe.Pointer(audioNativeGlobal()) }
+func initAudioNativeGlobal() {
+	audioPointers.audioRuntimeState_5ACE08 = unsafe.Pointer(audioNativeGlobal())
+}
 
 func AudioInitNative() {
 	g := audioNativeGlobal()

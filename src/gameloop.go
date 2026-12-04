@@ -599,7 +599,7 @@ func mainloopConnectOrHost() (again bool, _ error) {
 	legacy.PushScriptMusicScope_43DB60()
 	legacy.QueueMusicStop_43D990()
 	g_v20 = true
-	noxAudioServeT(800)
+	serviceAudioDuringBlockingWork_43F140(800)
 	noxServer.Rand.Reset()
 	noxServer.SetInitialFrame()
 	if mainloopConnectResultOK {
@@ -637,7 +637,7 @@ func mainloopReset() error {
 	noxflags.UnsetGame(noxflags.GameFlag29)
 	noxflags.UnsetGame(noxflags.GameModeMask | noxflags.GameFlag15 | noxflags.GameFlag16)
 	noxflags.UnsetGame(noxflags.GameMapChangePending | noxflags.GameMapDownloadPending)
-	noxAudioServeT(300)
+	serviceAudioDuringBlockingWork_43F140(300)
 	legacy.QueueMusicStop_43D990()
 	nox_xxx_replayWriteFrame_4D39B0()
 	if noxflags.HasGame(noxflags.GameHost) {
@@ -733,7 +733,7 @@ func (c *Client) cmainLoop() {
 			log.Printf("cmainLoop exit (%s -> %s)\n", caller(1), caller(2))
 		}()
 	}
-	noxAudioServeT(300)
+	serviceAudioDuringBlockingWork_43F140(300)
 	if !isDedicatedServer {
 		if !noxClient.sub_43C060() {
 			return
@@ -746,7 +746,7 @@ func (c *Client) cmainLoop() {
 		legacy.PopScriptMusicScope_43DBA0()
 		g_v20 = false
 	}
-	noxAudioServe()
+	serviceDigitalAudio_43F1A0()
 	c.mainloop_43E290(false)
 }
 
@@ -978,7 +978,7 @@ func CONNECT_RESULT_OK() error {
 	if noxflags.HasGame(noxflags.GameOnline) && noxflags.HasGame(noxflags.GameHost) && legacy.Sub_43AF40() != 0 {
 		legacy.Sub_43AA70()
 	}
-	noxAudioServe()
+	serviceDigitalAudio_43F1A0()
 	noxflags.SetGame(noxflags.GameFlag29)
 	return nil
 }
@@ -1271,14 +1271,14 @@ func changeClientMap_43DEB0() error {
 		}
 		gameLog.Println("nox_xxx_mapValidateMB_4CF470:", uint32(mapStatus))
 		if mapStatus&2 != 0 && mapStatus&4 != 0 {
-			noxAudioServeT(500)
+			serviceAudioDuringBlockingWork_43F140(500)
 			if err := nox_xxx_mapCliReadAll_4AC2B0(mapPath); err != nil {
 				err = fmt.Errorf("change map failed: %w", err)
 				gameLog.Println("client read map:", err)
 				c.Nox_xxx_spriteLoadError_4356E0()
 				return err
 			}
-			noxAudioServe()
+			serviceDigitalAudio_43F1A0()
 			if noxflags.HasGame(noxflags.GameHost) {
 				legacy.Nox_xxx_gameServerReadyMB_4DD180(server.HostPlayerIndex)
 			} else {

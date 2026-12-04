@@ -93,7 +93,7 @@ func TestNativeAudioEffectsLiveVolumeChild(t *testing.T) {
 		t.Fatalf("fresh native FX sample already has user data: %T", got)
 	}
 	t.Logf("native FX driver=%#x sample=%#x source=%d renderer=%q ALSOFT_DRIVERS=%q", driver, voice, source, openal.GetString(0xB003 /* AL_RENDERER */), os.Getenv("ALSOFT_DRIVERS"))
-	fx := (*timer.TimerGroup)(legacy.Get_dword_587000_127004())
+	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	if fx == nil {
 		t.Fatal("FX timer group was not bound by blob initialization")
 	}

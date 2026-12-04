@@ -176,7 +176,7 @@ func (s *nativeAudioEffectsState) updateDrawableLoopLocked(source, listener *cli
 	}
 	def := &s.defs[id]
 	volume, pan := ambientParameters45A9B0(source.PosVec, listener.PosVec, uint32(source.ObjFlags), source.XStatusFlags, int32(screenX), int32(worldX), int32(width), int32(def.maxDist))
-	if volume == 0 || !def.enabled || s.bank == nil || len(s.voices) == 0 || legacy.Sub_453070() == 0 || !s.hasPlayableEventSamplesLocked(def.sampleIDs) {
+	if volume == 0 || !def.enabled || s.bank == nil || len(s.voices) == 0 || legacy.EffectsAudioEnabled_453070() == 0 || !s.hasPlayableEventSamplesLocked(def.sampleIDs) {
 		s.stopAmbientOwnerLocked(source)
 		return
 	}
@@ -211,7 +211,7 @@ func (s *nativeAudioEffectsState) stopAmbientOwnerLocked(source *client.Drawable
 func (s *nativeAudioEffectsState) serviceAmbientLoopsLocked() {
 	s.pruneAudioEventsLocked()
 	for source, loop := range s.ambient {
-		if loop.bank != s.bank || legacy.Sub_453070() == 0 {
+		if loop.bank != s.bank || legacy.EffectsAudioEnabled_453070() == 0 {
 			s.stopAmbientOwnerLocked(source)
 			continue
 		}
@@ -297,7 +297,7 @@ func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLo
 }
 
 func setNativeAudioVoiceVolume(voice ail.Sample, gain uint32) {
-	fx := (*timer.TimerGroup)(legacy.Get_dword_587000_127004())
+	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	mixed := uint64(gain) * uint64(fx.Timers[0].Current>>16) / VolumeMax
 	volume := int(uint64(127) * mixed >> 14)
 	if volume > 127 {

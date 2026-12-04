@@ -68,7 +68,7 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 	t.Cleanup(func() { timer.PlatformTicks = previousTicks })
 	handles.InitHigh()
 	t.Cleanup(handles.Release)
-	t.Cleanup(sub_43E9F0)
+	t.Cleanup(shutdownAILServices_43E9F0)
 	driver := ail.WaveOutOpen()
 	if driver == 0 {
 		t.Fatal("cannot open the configured OpenAL playback device")
@@ -90,7 +90,7 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 		nativeAudioFX.voices = append(nativeAudioFX.voices, voice)
 	}
 	t.Cleanup(nativeAudioFX.close)
-	fx := (*timer.TimerGroup)(legacy.Get_dword_587000_127004())
+	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	*fx = timer.TimerGroup{}
 	fx.Timers[0].SetRaw(VolumeMax)
 	configSetVolume(1, VolumeFX) // A deliberately different startup value.
@@ -143,11 +143,11 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(root.C()) <= math.MaxUint32 || uintptr(slider.C()) <= math.MaxUint32 || uintptr(checkbox.C()) <= math.MaxUint32) {
 		t.Fatal("native C Options fixture did not exceed 4 GiB")
 	}
-	if startAudioServices() != 0 || audioTimer93944 == math.MaxUint32 {
+	if startAudioServices() != 0 || audioServiceTimer_59DEF8 == math.MaxUint32 {
 		t.Fatal("production audio timer did not start")
 	}
-	audioTimer := audioTimer93944
-	if startAudioServices() != 0 || audioTimer93944 != audioTimer {
+	audioTimer := audioServiceTimer_59DEF8
+	if startAudioServices() != 0 || audioServiceTimer_59DEF8 != audioTimer {
 		t.Fatal("starting audio services again replaced the live timer")
 	}
 	drive := func(label string, ready func() bool) {
@@ -166,7 +166,7 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 		for _, source := range append(sources, foreignSource) {
 			t.Logf("source=%d state=%v queued=%d processed=%d gain=%g", source, source.State(), source.BuffersQueued(), source.BuffersProcessed(), source.Getf(openal.AlGain))
 		}
-		t.Fatalf("%s: production timer did not apply live state: current=%d target=%d gains=%g/%g/%g enabled=%d playback=%+v", label, fx.Timers[0].Current>>16, fx.Timers[0].Target>>16, sources[0].Getf(openal.AlGain), sources[1].Getf(openal.AlGain), sources[2].Getf(openal.AlGain), legacy.Sub_453070(), driver.PlaybackStats())
+		t.Fatalf("%s: production timer did not apply live state: current=%d target=%d gains=%g/%g/%g enabled=%d playback=%+v", label, fx.Timers[0].Current>>16, fx.Timers[0].Target>>16, sources[0].Getf(openal.AlGain), sources[1].Getf(openal.AlGain), sources[2].Getf(openal.AlGain), legacy.EffectsAudioEnabled_453070(), driver.PlaybackStats())
 	}
 	drive("start real playback", func() bool {
 		for _, source := range append(sources, foreignSource) {
@@ -216,8 +216,8 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 	}
 	toggle := func() {
 		t.Helper()
-		before := legacy.Sub_453070()
-		if gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(checkbox.C()), Arg2: ^uintptr(0)})) != 1 || legacy.Sub_453070() != 1-before {
+		before := legacy.EffectsAudioEnabled_453070()
+		if gui.EventRespInt(root.Func94(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(checkbox.C()), Arg2: ^uintptr(0)})) != 1 || legacy.EffectsAudioEnabled_453070() != 1-before {
 			t.Fatal("actual C FX checkbox did not toggle its live flag")
 		}
 	}

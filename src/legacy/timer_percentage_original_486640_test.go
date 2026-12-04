@@ -91,7 +91,7 @@ func timerPercentageCall486640(path string, group *timer.TimerGroup, rate int32)
 	case "C":
 		return timerPercentageOriginalC486640(group, rate)
 	case "LegacyGo":
-		return int32(Sub_486640(unsafe.Pointer(group), int(rate)))
+		return int32(ScaleAudioSampleRate_486640(unsafe.Pointer(group), int(rate)))
 	default:
 		panic("unknown timer percentage path")
 	}

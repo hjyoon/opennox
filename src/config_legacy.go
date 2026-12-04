@@ -690,8 +690,8 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	sect.Set("InputSensitivity", strconv.FormatFloat(float64(noxClient.GetSensitivity()), 'g', -1, 32))
 
 	v := 0
-	if legacy.Sub_453070() == 1 {
-		v = int(*(*uint32)(unsafe.Add(unsafe.Pointer(legacy.Get_dword_587000_127004()), 4)) >> 16)
+	if legacy.EffectsAudioEnabled_453070() == 1 {
+		v = int(*(*uint32)(unsafe.Add(unsafe.Pointer(legacy.EffectsVolumeTimers_5A601C()), 4)) >> 16)
 	}
 	sect.Set("FXVolume", strconv.Itoa(v))
 

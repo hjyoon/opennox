@@ -5,8 +5,8 @@ import "github.com/opennox/opennox/v1/common/memmap/nox/blobdata"
 func InitBlobData() {
 	blobdata.Init(&blobdata.Ptrs{
 		Ptr_nox_xxx_aClosewoodengat_587000_133480: &worldOwnerStorage.quickbar_data,
-		Ptr_dword_587000_155144:                   &audioPointers.audioGlobal,
-		Ptr_dword_587000_127004:                   &clientAudioStorage.effects_timer,
+		Ptr_dword_587000_155144:                   &audioPointers.audioRuntimeState_5ACE08,
+		Ptr_dword_587000_127004:                   &clientAudioStorage.effectsVolumeTimers_5A601C,
 		Ptr_dword_587000_93164:                    &clientAudioStorage.musicVolumeTimers_59DBEC,
 		Ptr_dword_587000_122852:                   &audioPointers.dialogVolumeTimers_5A4FE4,
 		Ptr_dword_587000_81128:                    &audioPointers.masterVolumeTimers_59ACE8,

@@ -112,7 +112,7 @@ func Nox_game_initOptionsInGame_4ADAD0() int {
 		timer   *unsafe.Pointer
 		enabled func() int
 	}{
-		{&clientAudioStorage.effects_timer, Sub_453070},
+		{&clientAudioStorage.effectsVolumeTimers_5A601C, EffectsAudioEnabled_453070},
 		{&audioPointers.dialogVolumeTimers_5A4FE4, DialogAudioEnabled_44D990},
 		{&clientAudioStorage.musicVolumeTimers_59DBEC, MusicEnabled_43DC30},
 	}
@@ -187,8 +187,8 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 			Sub_445C40()
 			openInGameInputBindings()
 		case 361:
-			if Sub_453070() == 1 {
-				Sub_453050()
+			if EffectsAudioEnabled_453070() == 1 {
+				DisableEffectsAudio_453050()
 			} else {
 				setAudioEffectsEnabled(1)
 			}
@@ -223,16 +223,16 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 		value := int32(arg)
 		switch id {
 		case 351:
-			(*timer.Timer)(clientAudioStorage.effects_timer).SetRaw(uint32(value))
+			(*timer.Timer)(clientAudioStorage.effectsVolumeTimers_5A601C).SetRaw(uint32(value))
 			if active != nil && active.Parent() == sender {
 				return 0
 			}
 			if arg != 0 {
-				if Sub_453070() == 0 {
+				if EffectsAudioEnabled_453070() == 0 {
 					game3IngameOptionsToggle(inGameOptionsWindows.audioChecks[0])
 				}
 				Nox_xxx_clientPlaySoundSpecial_452D80(768, 100)
-			} else if Sub_453070() == 1 {
+			} else if EffectsAudioEnabled_453070() == 1 {
 				game3IngameOptionsToggle(inGameOptionsWindows.audioChecks[0])
 			}
 		case 352:

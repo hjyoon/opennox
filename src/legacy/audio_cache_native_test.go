@@ -237,18 +237,18 @@ func TestAudioSourceNativeCacheProducerPumpCABI(t *testing.T) {
 	}
 	asnPointer(3, unsafe.Pointer(voice), unsafe.Pointer(buffer), 0, 0, 0)
 	sample := (*AudioSample)(a.take(unsafe.Sizeof(AudioSample{})))
-	sample.Field1, sample.Smp = unsafe.Pointer(voice), ail.Sample(uintptr(a.take(16)))
-	sample.Data1, sample.Data2 = (*byte)(a.take(0x4000)), (*byte)(a.take(0x4000))
+	sample.OwnerVoice, sample.Handle = unsafe.Pointer(voice), ail.Sample(uintptr(a.take(16)))
+	sample.Buffer0, sample.Buffer1 = (*byte)(a.take(0x4000)), (*byte)(a.take(0x4000))
 	ready, loads := 0, 0
 	audioSourceTestServices = &audioSourceServices{
 		UserData: func(h ail.Sample) *AudioSample {
-			if h != sample.Smp {
+			if h != sample.Handle {
 				t.Fatal("EOS native handle")
 			}
 			return sample
 		},
 		Ready: func(h ail.Sample) int {
-			if h != sample.Smp {
+			if h != sample.Handle {
 				t.Fatal("ready native handle")
 			}
 			ready++
@@ -258,7 +258,7 @@ func TestAudioSourceNativeCacheProducerPumpCABI(t *testing.T) {
 			return -1
 		},
 		Load: func(h ail.Sample, index uint32, p unsafe.Pointer, n uint32) {
-			if h != sample.Smp || index != uint32(loads) {
+			if h != sample.Handle || index != uint32(loads) {
 				t.Fatal("Miles boundary handle/index")
 			}
 			if loads == 0 && (!bytes.Equal(unsafe.Slice((*byte)(p), int(n)), payloads[1]) || p != unsafe.Pointer((*AudioChunkNative)(unsafe.Pointer(buffer.Chunks.first())).Data)) {
@@ -270,11 +270,11 @@ func TestAudioSourceNativeCacheProducerPumpCABI(t *testing.T) {
 			loads++
 		},
 	}
-	if asnScalar(0, unsafe.Pointer(sample), nil, 0) != -1 || loads != 2 || sample.Field3 != 1 {
+	if asnScalar(0, unsafe.Pointer(sample), nil, 0) != -1 || loads != 2 || sample.SourceExhausted != 1 {
 		t.Fatal("connected pump completion")
 	}
-	asnScalar(1, unsafe.Pointer(uintptr(sample.Smp)), nil, 0)
-	if sample.Flag7 != 1 || voice.Buffer != nil || voice.Flags&5 != 0 {
+	asnScalar(1, unsafe.Pointer(uintptr(sample.Handle)), nil, 0)
+	if sample.EndNotified != 1 || voice.Buffer != nil || voice.Flags&5 != 0 {
 		t.Fatal("connected EOS producer reset")
 	}
 	// This voice was constructed outside the context list, so release it

@@ -79,8 +79,8 @@ func TestAudioSourceNativeOpenAL(t *testing.T) {
 				return 0
 			}
 			asnPointer(3, unsafe.Pointer(v), unsafe.Pointer(b), 0, 0, 0)
-			s.Dev, s.Smp, s.Field1 = driver, h, unsafe.Pointer(v)
-			s.Data1, s.Data2 = (*byte)(a.take(0x4000)), (*byte)(a.take(0x4000))
+			s.Driver, s.Handle, s.OwnerVoice = driver, h, unsafe.Pointer(v)
+			s.Buffer0, s.Buffer1 = (*byte)(a.take(0x4000)), (*byte)(a.take(0x4000))
 			h.SetUserData(s)
 			h.RegisterEOBCallback(func() { asnScalar(0, unsafe.Pointer(s), nil, 0) })
 			h.RegisterEOSCallback(func() { asnScalar(1, unsafe.Pointer(uintptr(h)), nil, 0) })
@@ -89,13 +89,13 @@ func TestAudioSourceNativeOpenAL(t *testing.T) {
 				t.Fatal("initial pump")
 			}
 			deadline := time.Now().Add(6 * time.Second)
-			for (s.Flag7 == 0 || h.Status() == 4) && time.Now().Before(deadline) {
+			for (s.EndNotified == 0 || h.Status() == 4) && time.Now().Before(deadline) {
 				time.Sleep(10 * time.Millisecond)
 				ail.Serve()
 			}
 			after := driver.PlaybackStats()
-			if !after.Native || s.Field3 != 1 || s.Flag7 != 1 || h.Status() != 2 || endCalls != 1 || v.Buffer != nil || after.SampleBuffersQueued-before.SampleBuffersQueued != 68 || after.SampleBuffersProcessed-before.SampleBuffersProcessed != 68 {
-				t.Fatalf("native source playback/EOS failed: eof=%d finished=%d status=%d end=%d before=%+v after=%+v", s.Field3, s.Flag7, h.Status(), endCalls, before, after)
+			if !after.Native || s.SourceExhausted != 1 || s.EndNotified != 1 || h.Status() != 2 || endCalls != 1 || v.Buffer != nil || after.SampleBuffersQueued-before.SampleBuffersQueued != 68 || after.SampleBuffersProcessed-before.SampleBuffersProcessed != 68 {
+				t.Fatalf("native source playback/EOS failed: eof=%d finished=%d status=%d end=%d before=%+v after=%+v", s.SourceExhausted, s.EndNotified, h.Status(), endCalls, before, after)
 			}
 			asnScalar(1, unsafe.Pointer(uintptr(h)), nil, 0)
 			if endCalls != 1 {

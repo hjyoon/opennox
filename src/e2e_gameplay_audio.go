@@ -27,8 +27,8 @@ func (sc *e2eScenario) CheckGameplayAudio(mode int, phase, name string) {
 			e2eError(fmt.Errorf("gameplay audio audit requires enabled native OpenAL audio"))
 			return
 		}
-		fx := (*timer.TimerGroup)(legacy.Get_dword_587000_127004())
-		if legacy.Sub_453070() == 0 || fx == nil || fx.Timers[0].Current>>16 == 0 {
+		fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
+		if legacy.EffectsAudioEnabled_453070() == 0 || fx == nil || fx.Timers[0].Current>>16 == 0 {
 			e2eError(fmt.Errorf("gameplay audio audit requires live, unmuted FX"))
 			return
 		}

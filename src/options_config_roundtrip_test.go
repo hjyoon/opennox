@@ -347,13 +347,13 @@ func TestOptionsConfigChild(t *testing.T) {
 		if g_fullscreen_cfg != seedWindowMode {
 			t.Fatal("live window mode changed the save checkpoint too early")
 		}
-		for i, ptr := range []unsafe.Pointer{legacy.Get_dword_587000_127004(), legacy.DialogVolumeTimers_5A4FE4(), legacy.MusicVolumeTimers_59DBEC()} {
+		for i, ptr := range []unsafe.Pointer{legacy.EffectsVolumeTimers_5A601C(), legacy.DialogVolumeTimers_5A4FE4(), legacy.MusicVolumeTimers_59DBEC()} {
 			tmr := (*timer.Timer)(ptr)
 			tmr.SetRaw(uint32(live[i]))
 			tmr.Current = uint32(1+i) << 16 // Keep a genuinely pending raw update.
 		}
 		if variant&1 != 0 {
-			legacy.Sub_453050()
+			legacy.DisableEffectsAudio_453050()
 		}
 		if variant&2 != 0 {
 			legacy.DisableDialogAudio_44D960()
@@ -389,7 +389,7 @@ func TestOptionsConfigChild(t *testing.T) {
 			t.Fatalf("pending config sections: %v, %v", pending, err)
 		}
 		checkKey(pending.Sections[0], "Fullscreen", strconv.Itoa(seedWindowMode))
-		for i, ptr := range []unsafe.Pointer{legacy.Get_dword_587000_127004(), legacy.DialogVolumeTimers_5A4FE4(), legacy.MusicVolumeTimers_59DBEC()} {
+		for i, ptr := range []unsafe.Pointer{legacy.EffectsVolumeTimers_5A601C(), legacy.DialogVolumeTimers_5A4FE4(), legacy.MusicVolumeTimers_59DBEC()} {
 			want := i + 1
 			if variant&(1<<i) != 0 {
 				want = 0

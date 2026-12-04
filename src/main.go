@@ -551,10 +551,10 @@ func sub_4311B0() {
 	}
 	shutdownNativeAudio()
 	legacy.ReleasePlaybackAudioContext_431270()
-	if dword_5d4594_1193336 != 0 {
+	if audioRuntimeReady_6F7B0C != 0 {
 		legacy.Sub_4875F0()
 		legacy.Sub_4870A0()
-		dword_5d4594_1193336 = 0
+		audioRuntimeReady_6F7B0C = 0
 	}
 }
 

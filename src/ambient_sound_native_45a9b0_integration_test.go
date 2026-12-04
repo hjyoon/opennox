@@ -87,7 +87,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	def := defaultNativeSoundDef()
 	def.enabled, def.behavior, def.sampleIDs = true, 7, []string{"ambient"}
 	nativeAudioFX.defs[sound.SoundLoopAmbBrook2] = def
-	fx := (*timer.TimerGroup)(legacy.Get_dword_587000_127004())
+	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	*fx = timer.TimerGroup{}
 	fx.Timers[0].SetRaw(VolumeMax)
 	source, listener := plasmaNativeAllocation531580[client.Drawable](t), plasmaNativeAllocation531580[client.Drawable](t)

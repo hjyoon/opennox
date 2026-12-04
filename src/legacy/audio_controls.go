@@ -65,7 +65,7 @@ func DisableMusic_43DC00() { clientAudioStorage.musicEnabled_59DBE4 = 0 }
 
 func MusicEnabled_43DC30() int { return int(clientAudioStorage.musicEnabled_59DBE4) }
 
-func Sub_453050() { setAudioEffectsEnabled(0) }
+func DisableEffectsAudio_453050() { setAudioEffectsEnabled(0) }
 
 func setAudioEffectsEnabled(value uint32) {
 	game2AudioMu.Lock()
@@ -73,7 +73,7 @@ func setAudioEffectsEnabled(value uint32) {
 	game2AudioSetFXFlag(value)
 }
 
-func Sub_453070() int {
+func EffectsAudioEnabled_453070() int {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
 	return int(game2AudioFXFlag())

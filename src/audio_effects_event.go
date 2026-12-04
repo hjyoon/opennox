@@ -20,7 +20,7 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan, 
 	}
 	// Like the original effect allocator, admission follows the live FX
 	// enabled flag. The configuration scalar is only a startup value.
-	if requestedVolume == 0 || legacy.Sub_453070() == 0 {
+	if requestedVolume == 0 || legacy.EffectsAudioEnabled_453070() == 0 {
 		return false
 	}
 

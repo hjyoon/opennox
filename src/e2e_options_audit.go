@@ -158,7 +158,7 @@ func optionsAuditVolume(ind VolumeControl) (current, target int, enabled bool) {
 	var ptr unsafe.Pointer
 	switch ind {
 	case VolumeFX:
-		ptr, enabled = legacy.Get_dword_587000_127004(), legacy.Sub_453070() != 0
+		ptr, enabled = legacy.EffectsVolumeTimers_5A601C(), legacy.EffectsAudioEnabled_453070() != 0
 	case VolumeDialog:
 		ptr, enabled = legacy.DialogVolumeTimers_5A4FE4(), legacy.DialogAudioEnabled_44D990() != 0
 	case VolumeMusic:

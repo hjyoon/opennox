@@ -19,84 +19,88 @@ import (
 )
 
 var (
-	nox_enable_audio     = 1
-	dword_5d4594_805980  *audioStructXxx
-	dword_5d4594_1193336 uint32
+	nox_enable_audio         = 1
+	dword_5d4594_805980      *audioStructXxx
+	audioRuntimeReady_6F7B0C uint32
 )
 
 var (
-	audioTimer93944           ail.Timer = math.MaxUint32
+	audioServiceTimer_59DEF8  ail.Timer = math.MaxUint32
 	digitalAudioDriver_69BAC4 ail.Driver
 	audioMaster               *timer.TimerGroup
 )
 
-func sub_43EFD0(a1 unsafe.Pointer) int {
-	s := (*legacy.AudioVoiceNative)(a1).Sample
-	s.Smp.End()
-	legacy.AudioSampleFinishNative(s)
+// GAME.EXE 0043EA6B caches the AIL service preference at 0059DEFC.
+const waveOutServicePreferenceOffset_59DEFC = 93948
+
+func endAudioVoiceSample_43EFD0(voicePtr unsafe.Pointer) int {
+	sample := (*legacy.AudioVoiceNative)(voicePtr).Sample
+	sample.Handle.End()
+	legacy.AudioSampleFinishNative(sample)
 	return 0
 }
 
-func sub_43EC30(a1 unsafe.Pointer) int {
-	smp := digitalAudioDriver_69BAC4.AllocateSample()
-	s, _ := alloc.New(legacy.AudioSample{})
-	(*legacy.AudioVoiceNative)(a1).Sample = s
-	s.Dev = digitalAudioDriver_69BAC4
-	s.Field1 = a1
-	s.Smp = smp
-	b1, _ := alloc.Make([]byte{}, 16384)
-	b2, _ := alloc.Make([]byte{}, 16384)
-	s.Data1 = &b1[0]
-	s.Data2 = &b2[0]
-	if smp == 0 {
+func allocateAudioVoiceSample_43EC30(voicePtr unsafe.Pointer) int {
+	handle := digitalAudioDriver_69BAC4.AllocateSample()
+	sample, _ := alloc.New(legacy.AudioSample{})
+	(*legacy.AudioVoiceNative)(voicePtr).Sample = sample
+	sample.Driver = digitalAudioDriver_69BAC4
+	sample.OwnerVoice = voicePtr
+	sample.Handle = handle
+	buffer0, _ := alloc.Make([]byte{}, 16384)
+	buffer1, _ := alloc.Make([]byte{}, 16384)
+	sample.Buffer0 = &buffer0[0]
+	sample.Buffer1 = &buffer1[0]
+	if handle == 0 {
 		return -2147221504 // 0x80040000
 	}
-	smp.SetUserData(s)
+	handle.SetUserData(sample)
 	return 0
 }
 
-func sub_43ECB0(a1 unsafe.Pointer) int {
-	v := (*legacy.AudioVoiceNative)(a1)
-	p := v.Sample
-	if p.Smp != 0 {
-		p.Smp.Release()
+func freeAudioVoiceSample_43ECB0(voicePtr unsafe.Pointer) int {
+	voice := (*legacy.AudioVoiceNative)(voicePtr)
+	sample := voice.Sample
+	if sample.Handle != 0 {
+		sample.Handle.Release()
 	}
-	if p2 := p.Data1; p2 != nil {
-		alloc.Free(p2)
+	if buffer := sample.Buffer0; buffer != nil {
+		alloc.Free(buffer)
 	}
-	if p2 := p.Data2; p2 != nil {
-		alloc.Free(p2)
+	if buffer := sample.Buffer1; buffer != nil {
+		alloc.Free(buffer)
 	}
-	alloc.Free(p)
-	v.Sample = nil
+	alloc.Free(sample)
+	voice.Sample = nil
 	return 0
 }
 
-func sub_43E940(a1 unsafe.Pointer) int {
+func initializeAudioDevice_43E940(devicePtr unsafe.Pointer) int {
 	if startAudioServices() != 0 {
 		return -2147221504 // 0x80040000
 	}
-	if a1 != nil {
-		(*legacy.AudioDeviceNative)(a1).Limit = 1
+	if devicePtr != nil {
+		(*legacy.AudioDeviceNative)(devicePtr).Limit = 1
 	}
 	return 0
 }
 
 func startAudioServices() int {
-	if audioTimer93944 != math.MaxUint32 {
+	if audioServiceTimer_59DEF8 != math.MaxUint32 {
 		return 0
 	}
 	ail.Startup()
-	audioTimer93944 = ail.RegisterTimer(func(u uint32) {
-		sub_486EF0()
+	audioServiceTimer_59DEF8 = ail.RegisterTimer(func(_ uint32) {
+		// GAME.EXE 0043E9D0 services the contexts and then updates the music mixer.
+		serviceAudioRuntime_486EF0()
 		// Native FX bypass the old event/voice service. Apply its live FX
 		// group to those voices too, without touching legacy/movie samples.
 		nativeAudioFX.mu.Lock()
 		if len(nativeAudioFX.voices) != 0 {
-			fx := (*timer.TimerGroup)(legacy.Get_dword_587000_127004())
+			fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 			fx.Update()
 			nativeAudioFX.serviceAmbientLoopsLocked()
-			enabled := legacy.Sub_453070() != 0
+			enabled := legacy.EffectsAudioEnabled_453070() != 0
 			for _, voice := range nativeAudioFX.voices {
 				eventVolume, ok := voice.UserData().(uint32)
 				if !ok || voice.Status() != 4 {
@@ -118,72 +122,70 @@ func startAudioServices() int {
 		}
 		nativeAudioFX.mu.Unlock()
 		legacy.MusicModule.UpdateMusicVolume_43D2D0()
-		(*timer.TimerGroup)(legacy.Get_dword_587000_127004()).ClearUpdated()
+		(*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C()).ClearUpdated()
 	})
-	if audioTimer93944 == math.MaxUint32 {
+	if audioServiceTimer_59DEF8 == math.MaxUint32 {
 		return -2147221504 // 0x80040000
 	}
-	audioTimer93944.SetFrequency(30)
-	audioTimer93944.Start()
+	audioServiceTimer_59DEF8.SetFrequency(30)
+	audioServiceTimer_59DEF8.Start()
 	legacy.RegisterFocusCallback_42EBB0(1, legacy.AudioFocusResumeCallback_43E910(), 0, "Audio")
 	legacy.RegisterFocusCallback_42EBB0(2, legacy.AudioFocusPauseCallback_43E8E0(), 0, "Audio")
 	return 0
 }
 
-func sub_43E9F0() {
-	if audioTimer93944 != math.MaxUint32 {
-		audioTimer93944.Stop()
-		audioTimer93944.Release()
-		audioTimer93944 = math.MaxUint32
+func shutdownAILServices_43E9F0() {
+	if audioServiceTimer_59DEF8 != math.MaxUint32 {
+		audioServiceTimer_59DEF8.Stop()
+		audioServiceTimer_59DEF8.Release()
+		audioServiceTimer_59DEF8 = math.MaxUint32
 	}
 	ail.Shutdown()
 }
 
-func noxAudioServeT(a1 int) {
-	noxAudioServe()
+func serviceAudioDuringBlockingWork_43F140(intervalMillis int) {
+	serviceDigitalAudio_43F1A0()
 }
 
-func noxAudioServe() { // sub_43F1A0
+func serviceDigitalAudio_43F1A0() {
 	if digitalAudioDriver_69BAC4 != 0 {
 		ail.Serve()
 	}
 }
 
-func sub_43EA20(a1 unsafe.Pointer) int {
-	//char v2[16]; // [esp+4h] [ebp-10h]
-
-	ctx := (*legacy.AudioContextNative)(a1)
-	v2 := sub_43EA90(unsafe.Pointer(&ctx.PlaybackFormat[0]))
-	digitalAudioDriver_69BAC4 = sub_43EAD0(v2)
+func openAudioContextDriver_43EA20(contextPtr unsafe.Pointer) int {
+	ctx := (*legacy.AudioContextNative)(contextPtr)
+	waveFormat := buildPCMWaveFormat_43EA90(unsafe.Pointer(&ctx.PlaybackFormat[0]))
+	digitalAudioDriver_69BAC4 = openWaveOutDriver_43EAD0(waveFormat)
 	if digitalAudioDriver_69BAC4 == 0 {
 		return -2147221504 // 0x80040000
 	}
-	*memmap.PtrInt32(0x587000, 93948) = 0
+	*memmap.PtrInt32(0x587000, waveOutServicePreferenceOffset_59DEFC) = 0
 	ctx.Limit = 24
 	return 0
 }
 
-type audioStruct1 struct {
-	Field0  uint16
-	Field2  uint16
-	Field4  uint32
-	Field8  uint32
-	Field12 uint16
-	Field14 uint16
+type pcmWaveFormat struct {
+	formatTag        uint16 // PE32 offset 0x00. The builder writes PCM (1).
+	channels         uint16 // PE32 offset 0x02.
+	samplesPerSecond uint32 // PE32 offset 0x04.
+	bytesPerSecond   uint32 // PE32 offset 0x08.
+	blockAlign       uint16 // PE32 offset 0x0C.
+	bitsPerSample    uint16 // PE32 offset 0x0E.
 }
 
-func sub_43EA90(a2 unsafe.Pointer) *audioStruct1 {
-	return &audioStruct1{
-		Field0:  1,
-		Field2:  *(*uint16)(unsafe.Add(a2, 12)),
-		Field4:  *(*uint32)(unsafe.Add(a2, 8)),
-		Field8:  *(*uint32)(unsafe.Add(a2, 20)),
-		Field12: *(*uint16)(unsafe.Add(a2, 16)) * *(*uint16)(unsafe.Add(a2, 12)),
-		Field14: 8 * *(*uint16)(unsafe.Add(a2, 16)),
+func buildPCMWaveFormat_43EA90(playbackFormat unsafe.Pointer) *pcmWaveFormat {
+	return &pcmWaveFormat{
+		formatTag:        1,
+		channels:         *(*uint16)(unsafe.Add(playbackFormat, 12)),
+		samplesPerSecond: *(*uint32)(unsafe.Add(playbackFormat, 8)),
+		bytesPerSecond:   *(*uint32)(unsafe.Add(playbackFormat, 20)),
+		blockAlign:       *(*uint16)(unsafe.Add(playbackFormat, 16)) * *(*uint16)(unsafe.Add(playbackFormat, 12)),
+		bitsPerSample:    8 * *(*uint16)(unsafe.Add(playbackFormat, 16)),
 	}
 }
 
-func sub_43EAD0(a1 *audioStruct1) ail.Driver {
+func openWaveOutDriver_43EAD0(waveFormat *pcmWaveFormat) ail.Driver {
 	if dr := ail.WaveOutOpen(); dr != 0 {
 		return dr
 	}
@@ -191,7 +193,7 @@ func sub_43EAD0(a1 *audioStruct1) ail.Driver {
 	return 0
 }
 
-func sub_43EC10() int {
+func closeDigitalAudioDriver_43EC10() int {
 	if digitalAudioDriver_69BAC4 != 0 {
 		digitalAudioDriver_69BAC4.Close()
 		digitalAudioDriver_69BAC4 = 0
@@ -203,43 +205,43 @@ func digitalAudioDriver_43F130() ail.Driver {
 	return digitalAudioDriver_69BAC4
 }
 
-func sub_43ED00(a1p unsafe.Pointer) int {
-	v := (*legacy.AudioVoiceNative)(a1p)
-	s := v.Sample
-	smp := s.Smp
-	smp.Init()
-	s.Field4 = unsafe.Pointer(v.Buffer.Format)
-	if s.Field4 == nil {
-		s.Field4 = unsafe.Pointer(&v.Context.PlaybackFormat[0])
+func startAudioVoiceSample_43ED00(voicePtr unsafe.Pointer) int {
+	voice := (*legacy.AudioVoiceNative)(voicePtr)
+	sample := voice.Sample
+	handle := sample.Handle
+	handle.Init()
+	sample.Format = unsafe.Pointer(voice.Buffer.Format)
+	if sample.Format == nil {
+		sample.Format = unsafe.Pointer(&voice.Context.PlaybackFormat[0])
 	}
-	v3 := int32(legacy.Sub_43F0E0(s.Field4))
-	smp.SetType(v3, 0)
-	if *(*uint32)(unsafe.Add(s.Field4, 4)) == 2 {
-		smp.SetADPCMBlockSize(*(*uint32)(unsafe.Add(s.Field4, 24)))
+	formatFlags := int32(legacy.AILSampleFormatFlags_43F0E0(sample.Format))
+	handle.SetType(formatFlags, 0)
+	if *(*uint32)(unsafe.Add(sample.Format, 4)) == 2 {
+		handle.SetADPCMBlockSize(*(*uint32)(unsafe.Add(sample.Format, 24)))
 	}
-	sub_43F060(a1p)
-	s.Flag7 = 0
-	s.Field3 = 0
-	smp.RegisterEOBCallback(func() {
-		v := smp.UserData().(*legacy.AudioSample)
-		legacy.Sub_43EE00(v)
+	applyAudioVoiceMix_43F060(voicePtr)
+	sample.EndNotified = 0
+	sample.SourceExhausted = 0
+	handle.RegisterEOBCallback(func() {
+		owner := handle.UserData().(*legacy.AudioSample)
+		legacy.FillAudioSampleBuffers_43EE00(owner)
 	})
-	smp.RegisterEOSCallback(func() {
-		legacy.Sub_43EDB0(smp)
+	handle.RegisterEOSCallback(func() {
+		legacy.NotifyAudioSampleEnd_43EDB0(handle)
 	})
-	legacy.Sub_43EE00(s)
+	legacy.FillAudioSampleBuffers_43EE00(sample)
 	return 0
 }
 
-func sub_43F060(a1p unsafe.Pointer) int {
-	v := (*legacy.AudioVoiceNative)(a1p)
-	s := v.Sample
-	smp := s.Smp
-	smp.SetVolume(int((127 * (v.Mixed.Timers[0].Current >> 16)) >> 14))
-	smp.SetPan(int((127 * (v.Mixed.Timers[2].Current >> 16)) >> 14))
-	p2 := s.Field4
-	v2 := legacy.Sub_486640(unsafe.Pointer(&v.Mixed), int(*(*uint32)(unsafe.Add(p2, 8))))
-	smp.SetPlaybackRate(v2)
+func applyAudioVoiceMix_43F060(voicePtr unsafe.Pointer) int {
+	voice := (*legacy.AudioVoiceNative)(voicePtr)
+	sample := voice.Sample
+	handle := sample.Handle
+	handle.SetVolume(int((127 * (voice.Mixed.Timers[0].Current >> 16)) >> 14))
+	handle.SetPan(int((127 * (voice.Mixed.Timers[2].Current >> 16)) >> 14))
+	format := sample.Format
+	playbackRate := legacy.ScaleAudioSampleRate_486640(unsafe.Pointer(&voice.Mixed), int(*(*uint32)(unsafe.Add(format, 8))))
+	handle.SetPlaybackRate(playbackRate)
 	return 0
 }
 
@@ -250,12 +252,12 @@ func nox_xxx_parseSoundSetBin_424170(path string) error {
 	return nil
 }
 
-func nox_audio_initall(a3 int) int {
+func nox_audio_initall(initializeDevice int) int {
 	if nox_enable_audio == 0 {
 		return 1
 	}
-	if a3 != 0 {
-		if sub_4311F0() == 0 {
+	if initializeDevice != 0 {
+		if initializeNativeAudioPlayback_4311F0() == 0 {
 			return 0
 		}
 		legacy.SetMasterVolumeTimers_59ACE8(unsafe.Pointer(audioMaster))
@@ -268,34 +270,34 @@ func nox_audio_initall(a3 int) int {
 	(*timer.TimerGroup)(memmap.PtrOff(0x5D4594, 805884)).Init()
 	(*timer.TimerGroup)(legacy.MusicVolumeTimers_59DBEC()).Init()
 	(*timer.TimerGroup)(legacy.DialogVolumeTimers_5A4FE4()).Init()
-	(*timer.TimerGroup)(legacy.Get_dword_587000_127004()).Init()
+	(*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C()).Init()
 	legacy.Dialogs.InitDialogAudio_44D810()
 	legacy.MusicModule.InitPlayback_43D8E0()
-	v1 := configGetVolume(VolumeMusic)
-	if v1 == 0 {
+	musicVolume := configGetVolume(VolumeMusic)
+	if musicVolume == 0 {
 		legacy.DisableMusic_43DC00()
 	}
-	(*timer.Timer)(legacy.MusicVolumeTimers_59DBEC()).SetRaw(uint32(v1))
-	v2 := configGetVolume(VolumeDialog)
-	if v2 == 0 {
+	(*timer.Timer)(legacy.MusicVolumeTimers_59DBEC()).SetRaw(uint32(musicVolume))
+	dialogVolume := configGetVolume(VolumeDialog)
+	if dialogVolume == 0 {
 		legacy.DisableDialogAudio_44D960()
 	}
-	(*timer.Timer)(legacy.DialogVolumeTimers_5A4FE4()).SetRaw(uint32(v2))
-	v3 := configGetVolume(VolumeFX)
-	if v3 == 0 {
-		legacy.Sub_453050()
+	(*timer.Timer)(legacy.DialogVolumeTimers_5A4FE4()).SetRaw(uint32(dialogVolume))
+	effectsVolume := configGetVolume(VolumeFX)
+	if effectsVolume == 0 {
+		legacy.DisableEffectsAudio_453050()
 	}
-	(*timer.Timer)(legacy.Get_dword_587000_127004()).SetRaw(uint32(v3))
+	(*timer.Timer)(legacy.EffectsVolumeTimers_5A601C()).SetRaw(uint32(effectsVolume))
 	return 1
 }
 
-func sub_4311F0() int {
+func initializeNativeAudioPlayback_4311F0() int {
 	if startAudioServices() != 0 {
 		return 0
 	}
 	digitalAudioDriver_69BAC4 = ail.WaveOutOpen()
 	if digitalAudioDriver_69BAC4 == 0 {
-		sub_43E9F0()
+		shutdownAILServices_43E9F0()
 		return 0
 	}
 	audioMaster, _ = alloc.New(timer.TimerGroup{})
@@ -312,18 +314,18 @@ func shutdownNativeAudio() {
 		alloc.Free(audioMaster)
 		audioMaster = nil
 	}
-	sub_43EC10()
-	sub_43E9F0()
+	closeDigitalAudioDriver_43EC10()
+	shutdownAILServices_43E9F0()
 }
 
-func sub_486F30() int {
+func initializeAudioRuntime_486F30() int {
 	legacy.AudioInitNative()
-	dword_5d4594_1193336 = 1
+	audioRuntimeReady_6F7B0C = 1
 	return 0
 }
 
-func sub_486EF0() {
-	if dword_5d4594_1193336 != 0 {
+func serviceAudioRuntime_486EF0() {
+	if audioRuntimeReady_6F7B0C != 0 {
 		legacy.AudioServeNative()
 	}
 }

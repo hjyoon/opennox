@@ -104,12 +104,12 @@ func (s noxScriptNS) PrintStrToAll(message string) {
 }
 
 func (s noxScriptNS) UnBlind() {
-	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
+	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	noxClient.r.FadeOutScreen(25, false, nil)
 }
 
 func (s noxScriptNS) Blind() {
-	noxClient.r.FadeInScreen(25, false, fadeDisableGameDraw)
+	noxClient.r.FadeInScreen(25, false, suppressWorldDrawAfterFade_44E000)
 }
 
 func (s noxScriptNS) WideScreen(enable bool) {

@@ -50,7 +50,7 @@ func finishChapter() int32 {
 	}
 	stage := memmap.Uint8(0x5D4594, ChapterEndScreenIndexOffset_81B120)
 	endState := memmap.Int32(0x5D4594, ChapterEndTransitionFlagOffset_81B124)
-	Set_nox_gameDisableMapDraw_5d4594_2650672(1)
+	SetWorldDrawSuppressed_85B7C4(1)
 	if player == nil {
 		return 0
 	}

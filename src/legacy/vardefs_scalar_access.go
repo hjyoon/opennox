@@ -175,8 +175,8 @@ func Get_dword_5d4594_1200804() int {
 	return MapChangeFrame_6F9838()
 }
 
-func Get_nox_gameDisableMapDraw_5d4594_2650672() int {
-	return int(legacyWords.nox_gameDisableMapDraw_5d4594_2650672)
+func WorldDrawSuppressed_85B7C4() int {
+	return int(legacyWords.worldDrawSuppressed_85B7C4)
 }
 
 func WOLReconnectLoginInProgress_655514() int {
@@ -271,8 +271,8 @@ func SetWOLServiceCallsDisabled_5D707C(v int) {
 	worldWordStorage.wolServiceCallsDisabled_5D707C = uint32(v)
 }
 
-func Set_nox_gameDisableMapDraw_5d4594_2650672(v int) {
-	legacyWords.nox_gameDisableMapDraw_5d4594_2650672 = legacyUint32(v)
+func SetWorldDrawSuppressed_85B7C4(value int) {
+	legacyWords.worldDrawSuppressed_85B7C4 = legacyUint32(value)
 }
 
 func Set_dword_5d4594_831224(v int) {

@@ -699,7 +699,7 @@ func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
 	legacy.ResetImportantRateControls_4E4EF0()
 	legacy.Sub_48D740()
 	nox_xxx_gameSetCliConnected(false)
-	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
+	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	legacy.Sub_473930()
 	legacy.SetVoteIndicatorMode_48D4B0(0)
 	return true
@@ -1159,7 +1159,7 @@ func (c *Client) finishMapDownload() int {
 	legacy.Nox_xxx_gui_43E1A0(0)
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) {
 		c.Log.Info("fade after map download")
-		legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(1)
+		legacy.SetWorldDrawSuppressed_85B7C4(1)
 		c.r.FadeClearScreen(true, color.Black)
 	}
 	fname := remoteMapFilename(noxServer.nox_server_currentMapGetFilename_409B30())
@@ -1297,7 +1297,7 @@ func changeClientMap_43DEB0() error {
 			}
 			if !noxflags.HasEngine(noxflags.EngineNoRendering) {
 				c.Log.Info("fade due to map change")
-				legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(1)
+				legacy.SetWorldDrawSuppressed_85B7C4(1)
 				c.r.FadeClearScreen(true, color.Black)
 			}
 		} else if !noxflags.HasGame(noxflags.GameHost) {
@@ -1325,7 +1325,7 @@ func changeClientMap_43DEB0() error {
 				legacy.Nox_xxx_gameServerReadyMB_4DD180(server.HostPlayerIndex)
 			}
 			if !noxflags.HasEngine(noxflags.EngineNoRendering) {
-				legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(1)
+				legacy.SetWorldDrawSuppressed_85B7C4(1)
 				c.r.FadeClearScreen(true, color.Black)
 			}
 		}

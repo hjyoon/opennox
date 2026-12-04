@@ -372,7 +372,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		if nox_client_isConnected() && !noxflags.HasEngine(noxflags.EngineNoRendering) {
 			if p.Out == 1 {
 				c.Log.Info("fade out packet", "menu", p.Menu)
-				legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
+				legacy.SetWorldDrawSuppressed_85B7C4(0)
 				setCoopPaused_413A00(1)
 			}
 			c.clientPacketFade(p.Menu == 1, p.Out == 1)

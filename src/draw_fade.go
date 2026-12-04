@@ -9,13 +9,13 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 )
 
-func fadeDisableGameDraw() {
+func suppressWorldDrawAfterFade_44E000() {
 	if !noxClient.r.CheckFade(noxrender.FadeOutScreenKey) {
-		legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(1)
+		legacy.SetWorldDrawSuppressed_85B7C4(1)
 	}
 }
 
-func sub_44E020() {
+func resumeCoopAfterFade_44E020() {
 	if !noxClient.r.CheckFade(noxrender.FadeInScreenKey) {
 		setCoopPaused_413A00(0)
 	}
@@ -25,7 +25,7 @@ func (c *Client) Nox_video_stopAllFades44E040() {
 	stopFadeOutScreen()
 	stopFadeInScreen()
 	noxClient.r.StopFade(noxrender.FadeClearScreenKey)
-	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
+	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	setCoopPaused_413A00(0)
 }
 
@@ -37,11 +37,11 @@ func stopFadeInScreen() {
 	noxClient.r.StopFade(noxrender.FadeInScreenKey)
 }
 
-func nox_xxx_cliPlayMapIntro_44E0B0(menu int) {
+func nox_xxx_cliPlayMapIntro_44E0B0(menuLayer int) {
 	stopFadeOutScreen()
 	stopFadeInScreen()
-	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(1)
-	noxClient.r.FadeClearScreen(menu != 0, color.Black)
+	legacy.SetWorldDrawSuppressed_85B7C4(1)
+	noxClient.r.FadeClearScreen(menuLayer != 0, color.Black)
 }
 
 func getFadeDuration() int {
@@ -53,21 +53,21 @@ func getFadeDuration() int {
 	return 25
 }
 
-func (r *NoxRender) FadeInScreen(t int, menu bool, done func()) bool {
-	if legacy.Get_nox_gameDisableMapDraw_5d4594_2650672() == 1 {
-		if done != nil {
-			done()
+func (r *NoxRender) FadeInScreen(durationFrames int, menuLayer bool, onComplete func()) bool {
+	if legacy.WorldDrawSuppressed_85B7C4() == 1 {
+		if onComplete != nil {
+			onComplete()
 		}
 		return true
 	}
-	return r.NoxRender.FadeInScreen(t, menu, done)
+	return r.NoxRender.FadeInScreen(durationFrames, menuLayer, onComplete)
 }
 
-func (c *Client) clientPacketFade(flag4 bool, a2 bool) {
-	if a2 {
-		c.r.FadeOutScreen(getFadeDuration(), flag4, sub_44E020)
+func (c *Client) clientPacketFade(menuLayer bool, fadeOut bool) {
+	if fadeOut {
+		c.r.FadeOutScreen(getFadeDuration(), menuLayer, resumeCoopAfterFade_44E020)
 	} else {
-		c.r.FadeInScreen(getFadeDuration(), flag4, fadeDisableGameDraw)
+		c.r.FadeInScreen(getFadeDuration(), menuLayer, suppressWorldDrawAfterFade_44E000)
 	}
 }
 
@@ -78,5 +78,5 @@ func nox_video_inFadeTransition_44E0D0() int {
 	if noxClient.r.CheckFade(noxrender.FadeInScreenKey) {
 		return 1
 	}
-	return bool2int(legacy.Get_nox_gameDisableMapDraw_5d4594_2650672() != 0)
+	return bool2int(legacy.WorldDrawSuppressed_85B7C4() != 0)
 }

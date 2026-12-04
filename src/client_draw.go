@@ -253,7 +253,7 @@ func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
 	c.BuildSightPolygon_496150(vp)
 	c.drawSightMask_496150()
 	disableDraw := false
-	if c.ClientPlayerUnit().HasEnchant(server.ENCHANT_BLINDED) || legacy.Get_nox_gameDisableMapDraw_5d4594_2650672() != 0 {
+	if c.ClientPlayerUnit().HasEnchant(server.ENCHANT_BLINDED) || legacy.WorldDrawSuppressed_85B7C4() != 0 {
 		disableDraw = true
 	}
 	if legacy.Get_nox_client_gui_flag_1556112() != 0 || disableDraw {

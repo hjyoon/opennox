@@ -208,7 +208,7 @@ func finishBriefingFadeIn_44E320() {
 	legacy.Get_dword_5d4594_831236().Hide()
 	sub_450580()
 	sub_43DDA0()
-	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
+	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	if legacy.Get_dword_5d4594_831220() == 255 {
 		if menuShellActive_69B5B0 == 1 {
 			legacy.Sub_4505E0()

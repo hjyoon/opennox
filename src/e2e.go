@@ -7652,11 +7652,11 @@ func (sc *e2eScenario) WaitDeathScreen(name string) {
 	sc.addWhen(0, name, 2400, func() bool {
 		return e2e.deadPlayer != nil && legacy.Get_dword_5d4594_831260() != 0 &&
 			legacy.Get_dword_5d4594_831220() == 0 &&
-			legacy.Get_nox_gameDisableMapDraw_5d4594_2650672() != 0
+			legacy.WorldDrawSuppressed_85B7C4() != 0
 	}, func() {
 		e2eLog.Printf("PLAYER DEATH SCREEN: briefing=%d chapter=%d map_draw_disabled=%d",
 			legacy.Get_dword_5d4594_831260(), legacy.Get_dword_5d4594_831220(),
-			legacy.Get_nox_gameDisableMapDraw_5d4594_2650672())
+			legacy.WorldDrawSuppressed_85B7C4())
 	})
 }
 

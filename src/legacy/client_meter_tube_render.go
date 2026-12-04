@@ -110,7 +110,7 @@ func handleClientBottleEvent(win *gui.Window, event int) int {
 func drawClientFloatingMeter(win *gui.Window, _ *gui.WindowData) int {
 	index := uintptr(win.WidgetData)
 	meter := &clientTubeMeters[index]
-	if Nox_xxx_clientIsObserver_4372E0() != 0 || Get_nox_gameDisableMapDraw_5d4594_2650672() != 0 ||
+	if Nox_xxx_clientIsObserver_4372E0() != 0 || WorldDrawSuppressed_85B7C4() != 0 ||
 		noxflags.HasGame(noxflags.GameMapDownloadPending|noxflags.GameMapChangePending) {
 		return 1
 	}

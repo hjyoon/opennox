@@ -263,7 +263,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		*memmap.PtrUint32(0x5D4594, 805864) = 1
 	}
 
-	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
+	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	if !isDedicatedServer {
 		noxClient.GameAddStateCode(client.StateMovies)
 	}

@@ -8,24 +8,24 @@ import (
 type FadeKey int
 
 const (
-	FadeInCinemaKey = FadeKey(iota)
-	FadeOutCinemaKey
-	FadeInScreenKey
-	FadeOutScreenKey
-	FadeClearScreenKey
+	FadeInCinemaKey    = FadeKey(iota) // Original draw callback 0044DE80.
+	FadeOutCinemaKey                   // Original draw callback 0044DEE0.
+	FadeInScreenKey                    // Original draw callback 0044DD20.
+	FadeOutScreenKey                   // Original draw callback 0044DD70.
+	FadeClearScreenKey                 // Original draw callback 0044DDC0.
 )
 
 type noxRenderFade struct {
-	arr [4]fade
+	slots [4]fadeSlot // GAME.EXE 0069F418 stores four entries with a PE32 stride of 0x1C.
 }
 
 type fadeFlags int
 
-func (f fadeFlags) Has(f2 fadeFlags) bool {
-	return f&f2 == f2
+func (f fadeFlags) Has(mask fadeFlags) bool {
+	return f&mask == mask
 }
-func (f fadeFlags) HasAny(f2 fadeFlags) bool {
-	return f&f2 != 0
+func (f fadeFlags) HasAny(mask fadeFlags) bool {
+	return f&mask != 0
 }
 
 const (
@@ -34,230 +34,236 @@ const (
 	fadeMenu
 )
 
-type fade struct {
-	key       FadeKey
-	flags     fadeFlags
-	remaining int
+type fadeSlot struct {
+	key             FadeKey   // The original uses the draw callback address as its key.
+	flags           fadeFlags // Original PE32 offset 0x00.
+	remainingFrames int       // Original PE32 offset 0x04.
 
-	doneFunc func()
-	drawFunc func(f *fade)
+	onComplete func()               // Original PE32 offset 0x14.
+	drawFrame  func(slot *fadeSlot) // Original PE32 offset 0x18.
 }
 
+// FadeReset clears the fade slots as in GAME.EXE 0044D9D0.
 func (r *NoxRender) FadeReset() {
-	for i := range r.fade.arr {
-		r.fade.arr[i].flags = 0
+	for i := range r.fade.slots {
+		r.fade.slots[i].flags = 0
 	}
 }
 
+// FadeDisable clears the active bit as in GAME.EXE 0044DF70.
 func (r *NoxRender) FadeDisable() {
-	for i := range r.fade.arr {
-		f := &r.fade.arr[i]
-		f.flags &^= fadeActive
+	for i := range r.fade.slots {
+		slot := &r.fade.slots[i]
+		slot.flags &^= fadeActive
 	}
 }
 
-func (r *NoxRender) DrawFade(menu bool) int {
+// DrawFade updates the requested layer in the order used by GAME.EXE 0044D9F0.
+func (r *NoxRender) DrawFade(menuLayer bool) int {
 	flags := fadeActive
-	if menu {
+	if menuLayer {
 		flags |= fadeMenu
 	}
 	const mask = fadeActive | fadeMenu
-	for i := range r.fade.arr {
-		f := &r.fade.arr[i]
-		if f.flags&mask != flags {
+	for i := range r.fade.slots {
+		slot := &r.fade.slots[i]
+		if slot.flags&mask != flags {
 			continue
 		}
-		f.drawFunc(f)
-		if f.remaining > 0 {
-			f.remaining--
+		slot.drawFrame(slot)
+		if slot.remainingFrames > 0 {
+			slot.remainingFrames--
 			continue
 		}
-		if !f.flags.Has(fadeKeep) {
-			f.flags &= ^flags
-			if f.doneFunc != nil {
-				f.doneFunc()
+		if !slot.flags.Has(fadeKeep) {
+			slot.flags &= ^flags
+			if slot.onComplete != nil {
+				slot.onComplete()
 			}
 		}
 	}
 	return 0
 }
 
-func (r *NoxRender) newFade(key FadeKey, t int, flags fadeFlags) *fade {
-	for i := range r.fade.arr {
-		it := &r.fade.arr[i]
-		if !it.flags.Has(fadeActive) {
-			*it = fade{
-				key:       key,
-				remaining: t,
-				flags:     fadeActive | flags,
+func (r *NoxRender) allocateFadeSlot_44DF50(key FadeKey, durationFrames int, flags fadeFlags) *fadeSlot {
+	for i := range r.fade.slots {
+		slot := &r.fade.slots[i]
+		if !slot.flags.Has(fadeActive) {
+			*slot = fadeSlot{
+				key:             key,
+				remainingFrames: durationFrames,
+				flags:           fadeActive | flags,
 			}
-			return it
+			return slot
 		}
 	}
 	return nil
 }
 
+// StopFade clears the active bit before the completion callback, as at GAME.EXE 0044DF90.
 func (r *NoxRender) StopFade(key FadeKey) bool {
-	done := false
-	for i := range r.fade.arr {
-		it := &r.fade.arr[i]
-		if it.flags.Has(fadeActive) && it.key == key {
-			it.flags &= ^fadeActive
-			if it.doneFunc != nil {
-				it.doneFunc()
+	stopped := false
+	for i := range r.fade.slots {
+		slot := &r.fade.slots[i]
+		if slot.flags.Has(fadeActive) && slot.key == key {
+			slot.flags &= ^fadeActive
+			if slot.onComplete != nil {
+				slot.onComplete()
 			}
-			done = true
+			stopped = true
 		}
 	}
-	return done
+	return stopped
 }
 
+// CheckFade looks up the active fade as in GAME.EXE 0044DFD0.
 func (r *NoxRender) CheckFade(key FadeKey) bool {
-	for i := range r.fade.arr {
-		it := &r.fade.arr[i]
-		if it.flags.Has(fadeActive) && it.key == key {
+	for i := range r.fade.slots {
+		slot := &r.fade.slots[i]
+		if slot.flags.Has(fadeActive) && slot.key == key {
 			return true
 		}
 	}
 	return false
 }
 
-func (r *NoxRender) FadeInCinema(perc float32, t int, cl color.Color) bool {
-	f := r.newFade(FadeInCinemaKey, t, fadeKeep)
-	if f == nil {
+func (r *NoxRender) FadeInCinema(barFraction float32, durationFrames int, barColor color.Color) bool {
+	slot := r.allocateFadeSlot_44DF50(FadeInCinemaKey, durationFrames, fadeKeep)
+	if slot == nil {
 		return false
 	}
-	v := perc * float32(r.PixBuffer().Rect.Dy())
+	targetBarHeight := barFraction * float32(r.PixBuffer().Rect.Dy())
+	// Original 0044DE80 advances the bar height at PE32 offset 0x08 by the step at 0x0C.
 	var (
-		cur = float32(0)
-		dv  = v / float32(t)
+		barHeight  = float32(0)
+		heightStep = targetBarHeight / float32(durationFrames)
 	)
-	f.drawFunc = func(f *fade) {
-		if f.remaining != 0 {
-			cur += dv
+	slot.drawFrame = func(slot *fadeSlot) {
+		if slot.remainingFrames != 0 {
+			barHeight += heightStep
 		}
-		r.drawFadeCinema(int(cur), cl)
+		r.drawCinemaBars(int(barHeight), barColor)
 	}
 	return true
 }
 
-func (r *NoxRender) FadeOutCinema(perc float32, t int, cl color.Color) bool {
-	f := r.newFade(FadeOutCinemaKey, t, 0)
-	if f == nil {
+func (r *NoxRender) FadeOutCinema(barFraction float32, durationFrames int, barColor color.Color) bool {
+	slot := r.allocateFadeSlot_44DF50(FadeOutCinemaKey, durationFrames, 0)
+	if slot == nil {
 		return false
 	}
-	v := perc * float32(r.PixBuffer().Rect.Dy())
+	initialBarHeight := barFraction * float32(r.PixBuffer().Rect.Dy())
 	var (
-		cur  = v
-		dv   = v / float32(t)
-		flag = false
+		barHeight     = initialBarHeight
+		heightStep    = initialBarHeight / float32(durationFrames)
+		stoppedFadeIn = false // Original 0044DEE5 reads the one-time flag at PE32 offset 0x10.
 	)
-	f.drawFunc = func(f *fade) {
-		if !flag {
+	slot.drawFrame = func(_ *fadeSlot) {
+		if !stoppedFadeIn {
 			r.StopFade(FadeInCinemaKey)
-			flag = true
+			stoppedFadeIn = true
 		}
-		cur -= dv
-		r.drawFadeCinema(int(cur), cl)
+		barHeight -= heightStep
+		r.drawCinemaBars(int(barHeight), barColor)
 	}
 	return true
 }
 
-func (r *NoxRender) drawFadeCinema(v int, cl color.Color) {
+func (r *NoxRender) drawCinemaBars(barHeight int, barColor color.Color) {
 	pix := r.PixBuffer()
-	r.DrawRectFilledOpaque(0, 0, pix.Rect.Dx(), v, cl)
-	r.DrawRectFilledOpaque(0, pix.Rect.Dy()-v, pix.Rect.Dx(), v, cl)
+	r.DrawRectFilledOpaque(0, 0, pix.Rect.Dx(), barHeight, barColor)
+	r.DrawRectFilledOpaque(0, pix.Rect.Dy()-barHeight, pix.Rect.Dx(), barHeight, barColor)
 }
 
-func (r *NoxRender) FadeClearScreen(menu bool, cl color.Color) bool {
+func (r *NoxRender) FadeClearScreen(menuLayer bool, fillColor color.Color) bool {
 	if r.CheckFade(FadeOutScreenKey) {
 		return true
 	}
 	flags := fadeKeep
-	if menu {
+	if menuLayer {
 		flags |= fadeMenu
 	}
-	f := r.newFade(FadeClearScreenKey, 0, flags)
-	if f == nil {
+	slot := r.allocateFadeSlot_44DF50(FadeClearScreenKey, 0, flags)
+	if slot == nil {
 		return false
 	}
-	f.drawFunc = func(_ *fade) {
+	slot.drawFrame = func(_ *fadeSlot) {
 		pix := r.PixBuffer()
-		r.DrawRectFilledOpaque(0, 0, pix.Rect.Dx(), pix.Rect.Dy(), cl)
+		r.DrawRectFilledOpaque(0, 0, pix.Rect.Dx(), pix.Rect.Dy(), fillColor)
 	}
 	return true
 }
 
-func (r *NoxRender) FadeInScreen(t int, menu bool, done func()) bool {
+func (r *NoxRender) FadeInScreen(durationFrames int, menuLayer bool, onComplete func()) bool {
 	r.StopFade(FadeInScreenKey)
 	flags := fadeFlags(0)
-	if menu {
+	if menuLayer {
 		flags |= fadeMenu
 	}
-	f := r.newFade(FadeInScreenKey, t, flags)
-	if f == nil {
+	slot := r.allocateFadeSlot_44DF50(FadeInScreenKey, durationFrames, flags)
+	if slot == nil {
 		return false
 	}
 
-	f.doneFunc = done
+	slot.onComplete = onComplete
 	var (
-		cur = float32(0)
-		dv  = float32(0xff) / float32(t)
+		darkenLevel = float32(0)
+		levelStep   = float32(0xff) / float32(durationFrames)
 	)
-	f.drawFunc = func(f *fade) {
-		c := int(cur)
+	slot.drawFrame = func(_ *fadeSlot) {
+		darkenAmount := int(darkenLevel)
 		pix := r.PixBuffer()
-		r.drawFadeScreen(pix.Rect, c)
-		cur += dv
+		r.darkenScreenRect_49D0F0(pix.Rect, darkenAmount)
+		darkenLevel += levelStep
 	}
 	return true
 }
 
-func (r *NoxRender) FadeOutScreen(t int, menu bool, done func()) int {
+func (r *NoxRender) FadeOutScreen(durationFrames int, menuLayer bool, onComplete func()) int {
 	r.StopFade(FadeOutScreenKey)
 	flags := fadeFlags(0)
-	if menu {
+	if menuLayer {
 		flags |= fadeMenu
 	}
-	f := r.newFade(FadeOutScreenKey, t, flags)
-	if f == nil {
+	slot := r.allocateFadeSlot_44DF50(FadeOutScreenKey, durationFrames, flags)
+	if slot == nil {
 		return 0
 	}
-	f.doneFunc = done
+	slot.onComplete = onComplete
 	var (
-		cur = float32(0xff)
-		dv  = float32(0xff) / float32(t)
+		darkenLevel = float32(0xff)
+		levelStep   = float32(0xff) / float32(durationFrames)
 	)
-	f.drawFunc = func(f *fade) {
-		c := int(cur)
+	slot.drawFrame = func(_ *fadeSlot) {
+		darkenAmount := int(darkenLevel)
 		pix := r.PixBuffer()
-		r.drawFadeScreen(pix.Rect, c)
-		cur -= dv
+		r.darkenScreenRect_49D0F0(pix.Rect, darkenAmount)
+		darkenLevel -= levelStep
 	}
 	r.StopFade(FadeClearScreenKey)
 	return 1
 }
 
-func (r *NoxRender) drawFadeScreen(rc image.Rectangle, bc int) {
-	d := r.Data()
-	if d.Clip() {
-		rc = rc.Intersect(d.ImageClipBounds())
-		if rc.Empty() {
+func (r *NoxRender) darkenScreenRect_49D0F0(bounds image.Rectangle, darkenAmount int) {
+	data := r.Data()
+	if data.Clip() {
+		bounds = bounds.Intersect(data.ImageClipBounds())
+		if bounds.Empty() {
 			return
 		}
 	}
 	pix := r.PixBuffer()
-	for y := rc.Min.Y; y < rc.Max.Y; y++ {
-		for x := rc.Min.X; x < rc.Max.X; x++ {
-			ind := pix.PixOffset(x, y)
-			c := SplitColor16(pix.Pix[ind])
-			cr := uint64(c.R) - uint64(bc)
-			cg := uint64(c.G) - uint64(bc)
-			cb := uint64(c.B) - uint64(bc)
-			c.R = uint16(^(cr >> 32) & cr)
-			c.G = uint16(^(cg >> 32) & cg)
-			c.B = uint16(^(cb >> 32) & cb)
-			pix.Pix[ind] = c.Make16()
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			pixelIndex := pix.PixOffset(x, y)
+			rgb := SplitColor16(pix.Pix[pixelIndex])
+			redAfterSubtract := uint64(rgb.R) - uint64(darkenAmount)
+			greenAfterSubtract := uint64(rgb.G) - uint64(darkenAmount)
+			blueAfterSubtract := uint64(rgb.B) - uint64(darkenAmount)
+			rgb.R = uint16(^(redAfterSubtract >> 32) & redAfterSubtract)
+			rgb.G = uint16(^(greenAfterSubtract >> 32) & greenAfterSubtract)
+			rgb.B = uint16(^(blueAfterSubtract >> 32) & blueAfterSubtract)
+			pix.Pix[pixelIndex] = rgb.Make16()
 		}
 	}
 }

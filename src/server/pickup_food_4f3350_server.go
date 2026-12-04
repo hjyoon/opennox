@@ -68,7 +68,7 @@ func pickupFoodServerDeps4F3350(
 ) pickupFoodNativeDeps4F3350 {
 	return pickupFoodNativeDeps4F3350{
 		playerState: func(owner *Object) int32 {
-			if s.Players.CheckXxx(owner) {
+			if s.Players.IsPlayerSaveLoading_419E60(owner) {
 				return 1
 			}
 			return 0

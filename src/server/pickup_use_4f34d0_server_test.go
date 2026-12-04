@@ -84,7 +84,7 @@ func TestPickupUseByNetCode4F34D0NilItemAndNilUseSkipOwnerState(t *testing.T) {
 	}
 }
 
-func TestPickupUseByNetCode4F34D0SpecialPlayerSkipsUse(t *testing.T) {
+func TestPickupUseByNetCode4F34D0SaveLoadingSkipsUse(t *testing.T) {
 	var token byte
 	usePointer := unsafe.Pointer(&token)
 	calls := 0
@@ -97,7 +97,7 @@ func TestPickupUseByNetCode4F34D0SpecialPlayerSkipsUse(t *testing.T) {
 	owner := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	item := &Object{Use: UseFuncPtr{Ptr: usePointer}}
 	s := &Server{}
-	s.Players.playersXxx = uint32(1) << pl.PlayerInd
+	s.Players.playerSaveLoadingMask_6552F4 = uint32(1) << pl.PlayerInd
 	if got := s.pickupUseByNetCode4F34D0(owner, item); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}

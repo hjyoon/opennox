@@ -57,8 +57,8 @@ type serverPlayers struct {
 
 	latencyReportPlayer *Player
 
-	playersXxx uint32
-	Camper     playerCamper
+	playerSaveLoadingMask_6552F4 uint32 // GAME.EXE 006552F4. One bit per player during save restoration.
+	Camper                       playerCamper
 }
 
 func (s *serverPlayers) BaseStats() *ClassStats {
@@ -435,25 +435,27 @@ func (s *serverPlayers) CheckName(pl *Player) {
 	}
 }
 
-func (s *serverPlayers) SetXxx(u *Object, a2 int32) {
-	if u != nil && !u.Flags().Has(object.FlagDestroyed) {
-		bit := uint32(1) << u.UpdateDataPlayer().Player.PlayerInd
-		if a2 != 0 {
-			s.playersXxx |= bit
+// SetPlayerSaveLoading_419E10 records the loading state. GAME.EXE 0041A374
+// sets it before reading the player's save sections.
+func (s *serverPlayers) SetPlayerSaveLoading_419E10(unit *Object, loading int32) {
+	if unit != nil && !unit.Flags().Has(object.FlagDestroyed) {
+		playerBit := uint32(1) << unit.UpdateDataPlayer().Player.PlayerInd
+		if loading != 0 {
+			s.playerSaveLoadingMask_6552F4 |= playerBit
 		} else {
-			s.playersXxx &^= bit
+			s.playerSaveLoadingMask_6552F4 &^= playerBit
 		}
 	}
 }
 
-func (s *serverPlayers) CheckXxx(obj *Object) bool {
+func (s *serverPlayers) IsPlayerSaveLoading_419E60(obj *Object) bool {
 	if obj == nil {
 		return false
 	}
 	if !obj.Class().Has(object.ClassPlayer) {
 		return false
 	}
-	return (s.playersXxx & (uint32(1) << obj.UpdateDataPlayer().Player.PlayerInd)) != 0
+	return (s.playerSaveLoadingMask_6552F4 & (uint32(1) << obj.UpdateDataPlayer().Player.PlayerInd)) != 0
 }
 
 func (s *serverPlayers) MarkMinimapObject_417190(playerIndex ntype.PlayerInd, obj *Object, reasons uint32) int32 {
@@ -565,8 +567,8 @@ func (s *serverPlayers) NextMinimapObject_4172C0(playerIndex ntype.PlayerInd) *O
 	return obj
 }
 
-func (s *serverPlayers) AnyXxx() bool {
-	return s.playersXxx != 0
+func (s *serverPlayers) AnyPlayerSaveLoading_419EA0() bool {
+	return s.playerSaveLoadingMask_6552F4 != 0
 }
 
 var _ = [1]struct{}{}[8-unsafe.Sizeof(PlayerObjectAlias{})]
@@ -674,7 +676,7 @@ type Player struct {
 	ObjectAliases              [255]PlayerObjectAlias // PE32 offset 0x10. Table selected for the outgoing stream at 004DF652.
 	PlayerUnit                 *Object                // 514, 2056
 	NetCodeVal                 uint32                 // 515, 2060
-	PlayerInd                  byte                   // 516, 2064
+	PlayerInd                  byte                   // PE32 +0x810. GAME.EXE 00419E2F reads the slot for the save-load mask.
 	_                          [3]byte                // 516, 2065
 	PrivateTeamID              uint32                 // PE32 offset 0x814. 004DD517 stores the affiliation ID used to find the private team record.
 	PrivateTeamName            [10]uint16             // PE32 offset 0x818. 004DD4C0 selects the UTF-16 destination for the private team name.

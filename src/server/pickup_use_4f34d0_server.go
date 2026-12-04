@@ -44,7 +44,7 @@ func (s *Server) UseByNetCode53F8E0(owner, item *Object) int32 {
 	if use == nil {
 		return 1
 	}
-	if s.Players.CheckXxx(owner) {
+	if s.Players.IsPlayerSaveLoading_419E60(owner) {
 		return 1
 	}
 	if use(owner, item) {

@@ -166,7 +166,7 @@ func pickupPotionServerDeps4F37D0(
 			s.Audio.EventObj(sound.ID(id), owner, int(kind), code)
 		},
 		playerState: func(owner *Object) int32 {
-			if s.Players.CheckXxx(owner) {
+			if s.Players.IsPlayerSaveLoading_419E60(owner) {
 				return 1
 			}
 			return 0

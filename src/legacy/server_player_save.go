@@ -92,7 +92,7 @@ func loadServerPlayerSave(path string, index int32) error {
 	*savedHealth = uint32(uint16(Nox_xxx_unitGetHP_4EE780(unit)))
 	*savedMana = uint32(uint16(UnitCurrentMana_4EEC80(unit)))
 	playerResetCall4EFF10(unit)
-	players.SetXxx(unit, 1)
+	players.SetPlayerSaveLoading_419E10(unit, 1)
 
 	if err := readServerPlayerSave(cf, unit, player.Info()); err != nil {
 		for item := unit.InvFirstItem; item != nil; {
@@ -100,7 +100,7 @@ func loadServerPlayerSave(path string, index int32) error {
 			outer.DelayedDelete(item)
 			item = next
 		}
-		players.SetXxx(unit, 0)
+		players.SetPlayerSaveLoading_419E10(unit, 0)
 		cryptfile.Close()
 		return err
 	}
@@ -111,7 +111,7 @@ func loadServerPlayerSave(path string, index int32) error {
 	maximumMana := uint32(uint16(Nox_xxx_playerGetMaxMana_4EECB0(unit)))
 	playerManaSubCall4EEBF0(unit, int32(maximumMana-*savedMana))
 	playerHPInitCall4EE730(unit)
-	players.SetXxx(unit, 0)
+	players.SetPlayerSaveLoading_419E10(unit, 0)
 	return nil
 }
 

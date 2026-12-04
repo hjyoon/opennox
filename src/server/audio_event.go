@@ -144,7 +144,7 @@ func (s *serverAudio) enqueueObjectAudio_501960(id sound.ID, obj *Object, kind i
 	if sampleCount := s.SampleReferenceCount_501940(id); sampleCount <= 0 {
 		return uintptr(sampleCount)
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) && obj.Class().Has(object.ClassPlayer) && s.s.Players.CheckXxx(obj) {
+	if noxflags.HasGame(noxflags.GameModeQuest) && obj.Class().Has(object.ClassPlayer) && s.s.Players.IsPlayerSaveLoading_419E60(obj) {
 		return 1
 	}
 

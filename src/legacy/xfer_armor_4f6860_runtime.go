@@ -46,7 +46,7 @@ func armorXferRuntimeDeps4F6860() armorXferNativeDeps4F6860 {
 			return int32(bool2int(UseSoloSaveMap_4DB250()))
 		},
 		anyTrackedPlayers: func() int32 {
-			return int32(bool2int(srv.Players.AnyXxx()))
+			return int32(bool2int(srv.Players.AnyPlayerSaveLoading_419EA0()))
 		},
 		armorClass: func(typeIndex uint16) *server.Modifier {
 			return srv.Modif.ArmorDefinitionByType_413270(int(typeIndex))

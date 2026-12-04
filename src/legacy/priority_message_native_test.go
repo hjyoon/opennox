@@ -40,7 +40,7 @@ func TestPriorityMessageNativeCEntries(t *testing.T) {
 	blocked := newPlayerUnit(7)
 	newPlayerUnit(31)
 	s.Players.ByIndRaw(5).Active = 1 // Include an active player with no unit.
-	s.Players.SetXxx(blocked, 1)
+	s.Players.SetPlayerSaveLoading_419E10(blocked, 1)
 	nonPlayer, freeNonPlayer := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeNonPlayer)
 	nonPlayer.ObjClass = object.ClassMonster

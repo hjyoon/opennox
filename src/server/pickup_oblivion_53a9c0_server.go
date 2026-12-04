@@ -52,7 +52,7 @@ func pickupOblivionServerDeps53A9C0(
 	return pickupOblivionNativeDeps53A9C0{
 		weaponPickup: runtime.WeaponPickup,
 		playerState: func(owner *Object) int32 {
-			if s.Players.CheckXxx(owner) {
+			if s.Players.IsPlayerSaveLoading_419E60(owner) {
 				return 1
 			}
 			return 0

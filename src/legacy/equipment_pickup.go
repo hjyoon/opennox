@@ -60,11 +60,11 @@ func weaponPickup53A720(owner, item *server.Object, reportPickup, reportEquip in
 		update := owner.UpdateDataPlayer()
 		if update != nil && update.Player != nil {
 			equipped := 0
-			if update.EquippedWeapon == nil && !world.Players.CheckXxx(owner) &&
+			if update.EquippedWeapon == nil && !world.Players.IsPlayerSaveLoading_419E60(owner) &&
 				int32(world.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)) != 2 {
 				equipped = playerEquipWeapon53A420(owner, item, reportEquip, false)
 			}
-			if !world.Players.CheckXxx(owner) && int32(world.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)) == 2 &&
+			if !world.Players.IsPlayerSaveLoading_419E60(owner) && int32(world.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)) == 2 &&
 				update.Player.WeaponEquip&0xC != 0 && update.Player.WeaponEquip&2 == 0 {
 				equipped = playerEquipWeapon53A420(owner, item, reportEquip, false)
 			}
@@ -120,7 +120,7 @@ func armorPickup53E7F0(owner, item *server.Object, reportPickup, reportEquip int
 	if owner.ObjClass.Has(object.ClassPlayer) {
 		equipped := objectFieldSameArmor53E7B0(owner, item)
 		update := owner.UpdateDataPlayer()
-		if !world.Players.CheckXxx(owner) && shouldEquipPickedArmor53E7F0(item, equipped, update) {
+		if !world.Players.IsPlayerSaveLoading_419E60(owner) && shouldEquipPickedArmor53E7F0(item, equipped, update) {
 			playerArmorEquip53E650(owner, item, reportEquip, false)
 		}
 	}

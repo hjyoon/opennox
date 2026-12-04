@@ -79,7 +79,7 @@ func TestNativeItemUseCABI53F8E0(t *testing.T) {
 						player, info := game4ConsumerPlayer(t, 0)
 						info.PlayerInd = 19
 						owner = player
-						world.Players.SetXxx(owner, int32(in.Gate))
+						world.Players.SetPlayerSaveLoading_419E10(owner, int32(in.Gate))
 					} else {
 						// A missing item or callback must return before reading player data.
 						owner = game4ConsumerValue(t, server.Object{ObjClass: object.ClassPlayer})

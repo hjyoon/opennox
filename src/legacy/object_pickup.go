@@ -48,18 +48,18 @@ func sub_57B370(cl, sub, typ int32) byte {
 }
 
 //export sub_419E10
-func sub_419E10(u *nox_object_t, a2 int32) {
-	GetServer().S().Players.SetXxx(asObjectS(u), a2)
+func sub_419E10(unit *nox_object_t, loading int32) {
+	GetServer().S().Players.SetPlayerSaveLoading_419E10(asObjectS(unit), loading)
 }
 
 //export sub_419E60
-func sub_419E60(u *nox_object_t) int32 {
-	return int32(bool2int(GetServer().S().Players.CheckXxx(asObjectS(u))))
+func sub_419E60(unit *nox_object_t) int32 {
+	return int32(bool2int(GetServer().S().Players.IsPlayerSaveLoading_419E60(asObjectS(unit))))
 }
 
 //export sub_419EA0
 func sub_419EA0() int32 {
-	return int32(bool2int(GetServer().S().Players.AnyXxx()))
+	return int32(bool2int(GetServer().S().Players.AnyPlayerSaveLoading_419EA0()))
 }
 
 //export nox_xxx_playerClassCanUseItem_57B3D0

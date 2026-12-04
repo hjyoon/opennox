@@ -335,7 +335,7 @@ func (s *Server) NetPrintLineToAll(id strman.ID) { // nox_xxx_netPrintLineToAll_
 
 func (s *Server) NetPriMsgToPlayer(u *Object, id strman.ID, a3 byte) {
 	var buf [52]byte
-	if u == nil || !u.Class().Has(object.ClassPlayer) || id == "" || len(id) > len(buf)-4 || s.Players.CheckXxx(u) {
+	if u == nil || !u.Class().Has(object.ClassPlayer) || id == "" || len(id) > len(buf)-4 || s.Players.IsPlayerSaveLoading_419E60(u) {
 		return
 	}
 	buf[0] = byte(netmsg.MSG_INFORM)

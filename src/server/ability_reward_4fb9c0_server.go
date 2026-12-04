@@ -132,7 +132,7 @@ func abilityRewardServerDeps4FB9C0(
 			spellGrantRewardNotifyNative4FAD50(s, recipient, kind, source, ability)
 		},
 		checkPlayerState: func(unit *Object) int32 {
-			if s.Players.CheckXxx(unit) {
+			if s.Players.IsPlayerSaveLoading_419E60(unit) {
 				return 1
 			}
 			return 0

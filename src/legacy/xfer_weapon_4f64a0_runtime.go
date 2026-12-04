@@ -48,7 +48,7 @@ func weaponXferRuntimeDeps4F64A0() weaponXferNativeDeps4F64A0 {
 			return int32(bool2int(UseSoloSaveMap_4DB250()))
 		},
 		anyTrackedPlayers: func() int32 {
-			return int32(bool2int(srv.Players.AnyXxx()))
+			return int32(bool2int(srv.Players.AnyPlayerSaveLoading_419EA0()))
 		},
 		projectileClass: func(typeIndex uint16) *server.Modifier {
 			return srv.Modif.WeaponDefinitionByType_413250(int(typeIndex))

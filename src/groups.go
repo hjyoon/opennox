@@ -36,7 +36,7 @@ func (s *Server) groupsAdjust(dx, dy uint32) {
 					it2.Raw0 = p.Extent
 				}
 			case server.MapGroupWaypoints:
-				if p := s.WPs.PendingByIndTmp(it2.Raw0); p != nil {
+				if p := s.WPs.PendingByOriginalIndex(it2.Raw0); p != nil {
 					it2.Raw0 = p.Index
 				}
 			case server.MapGroupWalls:

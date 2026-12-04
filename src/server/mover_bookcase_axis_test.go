@@ -41,7 +41,7 @@ func TestMoverUpdateNativeBookcase6AxisAlignedWaypoints54F740(t *testing.T) {
 						waypoints[wp.Index] = wp
 						if i > 0 {
 							prev := waypoints[wp.Index-1]
-							prev.PointsCnt, prev.Points[0].Waypoint = 1, wp
+							prev.LinkCount, prev.Links[0].Waypoint = 1, wp
 						}
 					}
 					var removed int

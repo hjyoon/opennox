@@ -52,12 +52,12 @@ func monsterBuildWaypointPath547F70(start, end *Waypoint, out []*Waypoint, mask 
 				return count, monsterWaypointPathOK547F70
 			}
 
-			count := int(waypoint.PointsCnt)
-			if count > len(waypoint.Points) {
-				count = len(waypoint.Points)
+			count := int(waypoint.LinkCount)
+			if count > len(waypoint.Links) {
+				count = len(waypoint.Links)
 			}
 			for i := 0; i < count; i++ {
-				next := waypoint.Points[i].Waypoint
+				next := waypoint.Links[i].Waypoint
 				if _, visited := parents[next]; visited || !monsterWaypointValid547EE0(next, mask) {
 					continue
 				}

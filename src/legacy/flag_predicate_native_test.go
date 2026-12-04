@@ -35,7 +35,7 @@ func TestFlagPredicateNativeLayout(t *testing.T) {
 	var win gui.Window
 	var wp server.Waypoint
 	word := unsafe.Sizeof(uintptr(0))
-	want := [11]uintptr{word, unsafe.Sizeof(win), unsafe.Alignof(win), unsafe.Offsetof(win.Flags), unsafe.Sizeof(win.Flags), unsafe.Sizeof(wp), unsafe.Alignof(wp), unsafe.Offsetof(wp.Flags2), unsafe.Sizeof(wp.Flags2), word, word}
+	want := [11]uintptr{word, unsafe.Sizeof(win), unsafe.Alignof(win), unsafe.Offsetof(win.Flags), unsafe.Sizeof(win.Flags), unsafe.Sizeof(wp), unsafe.Alignof(wp), unsafe.Offsetof(wp.LinkFlags), unsafe.Sizeof(wp.LinkFlags), word, word}
 	if got := flagPredicateNativeLayoutC(); got != want || got[3] != 4 {
 		t.Fatal("native C/Go owners, scalar offsets and public function types", got, want)
 	}

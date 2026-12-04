@@ -103,7 +103,7 @@ func (f *e2eAIBlinkFixture) configure() {
 	// remains valid, and an arbitrary distant point must not pass the observer.
 	f.destinations = make(map[types.Pointf]bool)
 	for wp := noxServer.WPs.First(); wp != nil; wp = wp.Next() {
-		if wp.HasFlag2Mask(0x80) && wp.Flags&1 != 0 {
+		if wp.HasAnyLinkFlag_579EE0(0x80) && wp.Flags&1 != 0 {
 			f.destinations[wp.PosVec] = true
 		}
 	}

@@ -168,7 +168,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 				s.Audio.EventObj(sound.SoundHumanMaleExertionLight, unit, 0, 0)
 			}
 		}
-		if legacy.Sub_4F9AB0(unit) == 0 {
+		if legacy.AdvancePlayerTowardWaypoint_4F9AB0(unit) == 0 {
 			if unit.HasEnchant(server.ENCHANT_CONFUSED) {
 				unit.Direction2 = s.PlayerConfusedDirection4F7A40(unit)
 			}
@@ -312,7 +312,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		return runMovement, movedThisTick, false
 	case server.PlayerState13:
 		unit.ObjFlags &= 0xFFFFBFFE
-		if legacy.Sub_4F9A80(unit) != 0 {
+		if legacy.HasCurrentPlayerWaypoint_4F9A80(unit) != 0 {
 			nox_xxx_playerSetState_4FA020(unit, server.PlayerState0)
 		}
 		if noxflags.HasGame(noxflags.GameModeChat) || (playerData.ArmorEquip&0x3000000 == 0) || legacy.Nox_xxx_monsterTestBlockShield_533E70(unit) == 0 &&
@@ -471,7 +471,7 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 	if controls.IsEmpty() {
 		goto finishControls
 	}
-	if (update.State == server.PlayerState0 || update.State == server.PlayerState5) && legacy.Sub_4F9A80(unit) == 0 {
+	if (update.State == server.PlayerState0 || update.State == server.PlayerState5) && legacy.HasCurrentPlayerWaypoint_4F9A80(unit) == 0 {
 		nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 		unit.StateFrame = s.Frame()
 	}

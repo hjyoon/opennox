@@ -44,7 +44,7 @@ func TestScriptMoveNative5123C0ReusedObjectTargetFullWidth(t *testing.T) {
 					waypoint.PosVec = types.Pointf{X: 103.5, Y: -27.25}
 					moveIndex := 1
 					if linked {
-						waypoint.PointsCnt = 1
+						waypoint.LinkCount = 1
 						moveIndex = 2
 					}
 					targetPtr := uintptr(unsafe.Pointer(target))

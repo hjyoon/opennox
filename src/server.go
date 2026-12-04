@@ -815,7 +815,7 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 
 func sub_4D3C30() {
 	noxServer.Nox_xxx_free503F40()
-	legacy.Sub_51D0E0()
+	legacy.ClearLastGeneratedWaypoint_51D0E0()
 	legacy.Sub_502DF0()
 }
 
@@ -824,7 +824,7 @@ func (s *Server) nox_server_loadMapFile_4CF5F0(mname string, noCrypt bool) error
 	cntGameMap.WithLabelValues(filepath.Base(mname)).Inc()
 	legacy.ResetFloorStampPass_481410()
 	s.ObjectsAddPending()
-	s.Nox_xxx_waypoint_5799C0()
+	s.PublishPendingWaypoints_5799C0()
 	if mname == "" {
 		return errors.New("empty map name")
 	}
@@ -1155,7 +1155,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 	s.spells.walls.Reset()
 	for _, pu := range s.Players.ListUnits() {
 		ud := pu.UpdateDataPlayer()
-		legacy.Sub_4F7950(pu)
+		legacy.ClearPlayerWaypoints_4F7950(pu)
 		ud.CollisionWall = nil
 		asObjectS(pu).Freeze(false)
 		ud.ElectricZapFrames = 0

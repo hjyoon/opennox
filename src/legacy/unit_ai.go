@@ -170,12 +170,12 @@ func sub_50CB20(obj *nox_object_t, p *C.float2) *nox_waypoint_t {
 
 //export sub_50B500
 func sub_50B500() {
-	GetServer().S().AI.Paths.Sub_50B500()
+	GetServer().S().AI.Paths.ClearPathCalculated_50B500()
 }
 
 //export sub_50B510
 func sub_50B510() {
-	GetServer().S().AI.Paths.Sub_50B510()
+	GetServer().S().AI.Paths.ResetPathCalculation_50B510()
 }
 
 //export sub_50CB00

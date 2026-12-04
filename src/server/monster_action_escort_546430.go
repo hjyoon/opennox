@@ -25,7 +25,7 @@ func monsterEscortNameBuffer546600(update *MonsterUpdateData) []byte {
 	if update == nil {
 		return nil
 	}
-	return unsafe.Slice((*byte)(unsafe.Pointer(&update.Field341)), monsterEscortNameSize546600)
+	return unsafe.Slice((*byte)(unsafe.Pointer(&update.EscortTargetNameWord0)), monsterEscortNameSize546600)
 }
 
 func monsterEscortScriptNameMatches546600(id, name string) bool {

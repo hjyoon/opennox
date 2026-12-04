@@ -84,7 +84,7 @@ func TestAIPathRebuild50AFA0SpecialPriorityAndWaypointRounding(t *testing.T) {
 	elevator.ObjNext = shaft
 	shaft.ObjNext = doorHole
 	s.Objs.List = hole
-	s.WPs.List = &Waypoint{PosVec: types.Ptf(264.5, 287.5), Flags2: 0x80}
+	s.WPs.List = &Waypoint{PosVec: types.Ptf(264.5, 287.5), LinkFlags: 0x80}
 
 	paths.Sub50AFA0()
 

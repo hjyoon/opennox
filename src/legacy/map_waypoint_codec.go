@@ -37,7 +37,7 @@ func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, a1 unsafe.Pointer
 				}
 				return nil
 			}
-			return GetServer().S().WPs.Nox_xxx_waypointNewNotMap_579970(ind, pos)
+			return GetServer().S().WPs.AllocatePendingWaypoint_579970(ind, pos)
 		},
 	}
 	if a1 != nil {
@@ -109,28 +109,28 @@ func mapReadWaypoints506260(cf *cryptfile.CryptFile, hooks mapWaypointReadHooks5
 			if err != nil {
 				return err
 			}
-			wp.PointsCnt = byte(value)
+			wp.LinkCount = byte(value)
 		} else {
-			wp.PointsCnt, err = cf.ReadU8()
+			wp.LinkCount, err = cf.ReadU8()
 			if err != nil {
 				return err
 			}
 		}
-		if int(wp.PointsCnt) > len(wp.Points) {
-			return fmt.Errorf("waypoint %d has too many connections: %d", index, wp.PointsCnt)
+		if int(wp.LinkCount) > len(wp.Links) {
+			return fmt.Errorf("waypoint %d has too many connections: %d", index, wp.LinkCount)
 		}
-		for j := 0; j < int(wp.PointsCnt); j++ {
-			wp.Field348[j], err = cf.ReadU32()
+		for j := 0; j < int(wp.LinkCount); j++ {
+			wp.PendingLinkIndices[j], err = cf.ReadU32()
 			if err != nil {
 				return err
 			}
 			if int16(version) >= 2 {
-				wp.Points[j].Ind, err = cf.ReadU8()
+				wp.Links[j].LinkFlags, err = cf.ReadU8()
 				if err != nil {
 					return err
 				}
 			} else {
-				wp.Points[j].Ind = 2
+				wp.Links[j].LinkFlags = 2
 			}
 		}
 	}
@@ -169,15 +169,15 @@ func mapWriteWaypoints506260(cf *cryptfile.CryptFile, first *server.Waypoint, ac
 		if err := cf.WriteU32(wp.Flags & 1); err != nil {
 			return err
 		}
-		if err := cf.WriteU8(wp.PointsCnt); err != nil {
+		if err := cf.WriteU8(wp.LinkCount); err != nil {
 			return err
 		}
-		for i := 0; i < int(wp.PointsCnt); i++ {
-			point := &wp.Points[i]
+		for i := 0; i < int(wp.LinkCount); i++ {
+			point := &wp.Links[i]
 			if err := cf.WriteU32(point.Waypoint.Index); err != nil {
 				return err
 			}
-			if err := cf.WriteU8(point.Ind); err != nil {
+			if err := cf.WriteU8(point.LinkFlags); err != nil {
 				return err
 			}
 		}

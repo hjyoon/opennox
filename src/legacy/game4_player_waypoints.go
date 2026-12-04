@@ -11,7 +11,7 @@ import (
 )
 
 //export sub_4F7950
-func sub_4F7950(unit *C.nox_object_t) { Sub_4F7950(asObjectS(unit)) }
+func sub_4F7950(unit *C.nox_object_t) { ClearPlayerWaypoints_4F7950(asObjectS(unit)) }
 
 //export nox_xxx_playerSetCustomWP_4F79A0
 func nox_xxx_playerSetCustomWP_4F79A0(unit *C.nox_object_t, x, y C.float) {
@@ -20,12 +20,12 @@ func nox_xxx_playerSetCustomWP_4F79A0(unit *C.nox_object_t, x, y C.float) {
 
 //export sub_4F9A80
 func sub_4F9A80(unit *C.nox_object_t) C.int {
-	return C.int(Sub_4F9A80(asObjectS(unit)))
+	return C.int(HasCurrentPlayerWaypoint_4F9A80(asObjectS(unit)))
 }
 
 //export sub_4F9AB0
 func sub_4F9AB0(unit *C.nox_object_t) C.int {
-	return C.int(Sub_4F9AB0(asObjectS(unit)))
+	return C.int(AdvancePlayerTowardWaypoint_4F9AB0(asObjectS(unit)))
 }
 
 //export nox_xxx_playerCanMove_4F9BC0

@@ -87,7 +87,7 @@ func (s *Server) ScriptMoveTo5123C0(unit *Object, waypoint *Waypoint, runtime Sc
 		},
 		storeActionArgU32: scriptMoveStoreArgU325123C0,
 		loadWaypointPoints: func(waypoint *Waypoint) uint8 {
-			return waypoint.PointsCnt
+			return waypoint.LinkCount
 		},
 		storeActionWaypoint: scriptMoveStoreWaypoint5123C0,
 		loadRoamFlagsLow: func(update *MonsterUpdateData) uint8 {
@@ -131,7 +131,7 @@ var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.VelVec.X)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Waypoint{}.Index)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Waypoint{}.PosVec.X)]
-	_ = [1]struct{}{}[1-unsafe.Sizeof(Waypoint{}.PointsCnt)]
+	_ = [1]struct{}{}[1-unsafe.Sizeof(Waypoint{}.LinkCount)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.RoamFlags)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(MoverUpdateData{}.Field_2)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(MoverUpdateData{}.Field_8)]

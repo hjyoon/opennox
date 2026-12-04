@@ -11,7 +11,7 @@ var pendingCollisionQueue537580 server.PendingCollisionQueue537580
 var pendingCollisionRuntime537610 = server.PendingCollisionRuntime537610{
 	TypeByName: func(name string) uint32 { return uint32(GetServer().S().Types.IndByID(name)) },
 
-	PreparePath: func() { GetServer().S().AI.Paths.Sub_50B500() },
+	PreparePath: func() { GetServer().S().AI.Paths.ClearPathCalculated_50B500() },
 }
 
 // pendingCollisionPresence mirrors original head and tail globals 00833EB0 and 00833EB4.

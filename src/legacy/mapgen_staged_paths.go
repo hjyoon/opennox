@@ -65,7 +65,7 @@ func placeMapgenStagedWaypoints(deltaX, deltaY int32) int32 {
 	for node := mapStaging.waypointHead; node != nil; node = node.next {
 		node.waypoint.PosVec.X += x
 		node.waypoint.PosVec.Y += y
-		GetServer().S().Sub_579E90(node.waypoint)
+		GetServer().S().StageWaypoint_579E90(node.waypoint)
 	}
 	return 1
 }

@@ -14,7 +14,7 @@ type MonsterRoamWaypointRuntime545B00 struct {
 }
 
 func (waypoint *Waypoint) RoamValid547EE0(mask byte) bool {
-	return waypoint != nil && waypoint.Flags&1 != 0 && waypoint.Flags2&mask != 0
+	return waypoint != nil && waypoint.Flags&1 != 0 && waypoint.LinkFlags&mask != 0
 }
 
 func (update *MonsterUpdateData) RoamRecordWaypoint545B00(waypoint *Waypoint) {
@@ -46,14 +46,14 @@ func (update *MonsterUpdateData) RoamPreviousWaypoint545B60(mask byte) *Waypoint
 }
 
 func (update *MonsterUpdateData) RoamNextWaypoint545C60(current *Waypoint, mask byte, runtime MonsterRoamWaypointRuntime545B00) *Waypoint {
-	return monsterRoamNextWaypointCount545C60(update, current, mask, runtime.Random, int(current.PointsCnt))
+	return monsterRoamNextWaypointCount545C60(update, current, mask, runtime.Random, int(current.LinkCount))
 }
 
 func monsterRoamNextWaypointCount545C60(update *MonsterUpdateData, current *Waypoint, mask byte, random func(int, int) int, count int) *Waypoint {
 	var choices [32]*Waypoint
 	n := 0
 	for i := 0; i < count; i++ {
-		candidate := current.Points[i].Waypoint
+		candidate := current.Links[i].Waypoint
 		if !candidate.RoamValid547EE0(mask) {
 			continue
 		}
@@ -83,7 +83,7 @@ func monsterRoamNextWaypointCount545C60(update *MonsterUpdateData, current *Wayp
 			continue
 		}
 		for i := 0; i < count; i++ {
-			if current.Points[i].Waypoint == candidate {
+			if current.Links[i].Waypoint == candidate {
 				// The original checks adjacency before dereferencing flags.
 				if candidate.RoamValid547EE0(mask) {
 					return candidate
@@ -97,10 +97,10 @@ func monsterRoamNextWaypointCount545C60(update *MonsterUpdateData, current *Wayp
 
 func monsterRoamDeadEndWaypoint545BB0(update *MonsterUpdateData, head *AIStackItem, current *Waypoint, mask byte, random func(int, int) int) bool {
 	update.DetailedPathCount = 0
-	if current.PointsCnt != 0 {
+	if current.LinkCount != 0 {
 		next := update.RoamNextWaypoint545C60(current, mask, MonsterRoamWaypointRuntime545B00{Random: random})
 		head.Args[0] = uintptr(unsafe.Pointer(next))
-		if current.PointsCnt != 0 && head.Args[0] != 0 {
+		if current.LinkCount != 0 && head.Args[0] != 0 {
 			update.RoamRecordWaypoint545B00((*Waypoint)(unsafe.Pointer(head.Args[0])))
 			return true
 		}

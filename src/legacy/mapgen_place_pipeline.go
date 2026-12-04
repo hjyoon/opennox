@@ -178,7 +178,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 			return placeMapgenStagedObjects(delta[0], delta[1]) != 0
 		},
 		prepareWaypoints: func() {
-			GetServer().S().WPs.Sub_579D20()
+			GetServer().S().WPs.RenumberAndLinkPendingWaypoints_579D20()
 		},
 		markPendingWaypoints: func() {
 			for wp := GetServer().S().WPs.Pending; wp != nil; wp = wp.WpNext {
@@ -197,7 +197,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 		},
 		clearWaypointTempIDs: func() {
 			for wp := GetServer().S().WPs.Pending; wp != nil; wp = wp.WpNext {
-				wp.Field1 = 0
+				wp.OriginalIndex = 0
 			}
 		},
 		clearObjectScriptIDs: func() {
@@ -206,7 +206,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 			}
 		},
 		finalizeWaypoints: func() {
-			GetServer().S().Nox_xxx_waypoint_5799C0()
+			GetServer().S().PublishPendingWaypoints_5799C0()
 		},
 		finalizePendingObjects: func() {
 			GetServer().S().Objs.ObjectsClearPending()

@@ -225,12 +225,12 @@ func (s *Server) nox_xxx_serverParseEntireMap_4CFCE0(cf *cryptfile.CryptFile) er
 			legacy.Nox_xxx_servMapLoadPlaceObj_4F3F50(obj, nil, nil)
 		}
 	}
-	if s.WPs.Sub_579CA0() == 0 {
+	if s.WPs.ResolvePendingWaypointLinks_579CA0() == 0 {
 		return errors.New("sub_579CA0 failed")
 	}
 	s.AttachPending()
 	if noxflags.HasGame(noxflags.GameHost) {
-		s.Nox_xxx_waypoint_5799C0()
+		s.PublishPendingWaypoints_5799C0()
 		s.ObjectsAddPending()
 	}
 	return nil

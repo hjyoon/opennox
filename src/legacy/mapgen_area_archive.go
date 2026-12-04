@@ -218,7 +218,7 @@ func mapgenResetWorkspaceSettings() {
 	legacyAddressableWords.dword_5d4594_3835392 = 1
 	mapArchive.selectedArchiveIndex = ^uint32(0)
 	*memmap.PtrUint8(0x973F18, 35972) = 2
-	Sub_51D0E0()
+	ClearLastGeneratedWaypoint_51D0E0()
 }
 
 func mapgenInitializeAreaArchive(directory string) int32 {

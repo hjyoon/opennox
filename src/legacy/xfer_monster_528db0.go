@@ -348,7 +348,7 @@ func monsterXferDefinitionCommon528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 		}
 	}
 
-	buf := unsafe.Slice((*byte)(unsafe.Pointer(&ud.Field341)), 76)
+	buf := unsafe.Slice((*byte)(unsafe.Pointer(&ud.EscortTargetNameWord0)), 76)
 	name, err := monsterRWString8(cf, cStringBytes528DB0(buf))
 	if err != nil {
 		return fmt.Errorf("definition name: %w", err)

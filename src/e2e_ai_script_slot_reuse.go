@@ -55,9 +55,9 @@ func (f *e2eAIScriptSlotReuseFixture) prepare() {
 	f.waypoint = noxServer.S().NewWaypoint(from.Add(to.Sub(from).Mul(0.65)))
 	if f.linked {
 		next := noxServer.S().NewWaypoint(from.Add(to.Sub(from).Mul(0.35)))
-		f.waypoint.PointsCnt, next.PointsCnt = 1, 1
-		f.waypoint.Points[0].Waypoint, next.Points[0].Waypoint = next, f.waypoint
-		f.waypoint.Flags2, next.Flags2 = 0xff, 0xff
+		f.waypoint.LinkCount, next.LinkCount = 1, 1
+		f.waypoint.Links[0].Waypoint, next.Links[0].Waypoint = next, f.waypoint
+		f.waypoint.LinkFlags, next.LinkFlags = 0xff, 0xff
 	}
 	for _, ptr := range []unsafe.Pointer{unsafe.Pointer(f.unit), f.unit.UpdateData, unsafe.Pointer(f.host), unsafe.Pointer(f.waypoint)} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= math.MaxUint32 {

@@ -113,7 +113,7 @@ func unitFreezeRuntimeDeps4E79C0() unitFreezeNativeDeps4E79C0 {
 			Nox_xxx_unitRaise_4E46F0(obj, 0)
 		},
 		resetPaths: func() {
-			GetServer().S().AI.Paths.Sub_50B510()
+			GetServer().S().AI.Paths.ResetPathCalculation_50B510()
 		},
 		pushIdle: func(obj *server.Object) byte {
 			item := obj.MonsterPushAction(ai.ACTION_IDLE)

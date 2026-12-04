@@ -75,8 +75,8 @@ type serverAIPaths struct {
 	points     []types.Pointf
 	pointsCnt  int
 	PathStatus int
-	lastFrame  uint32
-	calculated bool
+	lastFrame  uint32 // GAME.EXE 0081AE90.
+	calculated bool   // GAME.EXE 0081AE8C.
 }
 
 func (s *serverAIPaths) Valid() bool {
@@ -162,27 +162,27 @@ func (s *serverAIPaths) MaybeAppendWorkPath(path []types.Pointf) int {
 	return s.appendWorkPath(path, 0)
 }
 
-func (s *serverAIPaths) appendWorkPath(path []types.Pointf, ind int) int {
-	v3 := 0
+func (s *serverAIPaths) appendWorkPath(path []types.Pointf, startIndex int) int {
+	sourceIndex := 0
 	if s.pointsCnt <= 0 {
-		return ind
+		return startIndex
 	}
-	v4 := ind
-	v5 := path[ind:]
+	writeIndex := startIndex
+	remaining := path[startIndex:]
 	for {
-		if v4 == len(path)-1 {
+		if writeIndex == len(path)-1 {
 			if noxflags.HasEngine(noxflags.EngineShowAI) {
 				ai.Log.Printf("appendWorkPath: Path truncated.\n")
 			}
-			return v4
+			return writeIndex
 		}
-		v4++
-		v6 := s.points[v3]
-		v3++
-		v5[0] = v6
-		v5 = v5[1:]
-		if v3 >= s.pointsCnt {
-			return v4
+		writeIndex++
+		point := s.points[sourceIndex]
+		sourceIndex++
+		remaining[0] = point
+		remaining = remaining[1:]
+		if sourceIndex >= s.pointsCnt {
+			return writeIndex
 		}
 	}
 }
@@ -209,10 +209,10 @@ func (s *serverAIPaths) init(srv *Server, highAddresses bool) {
 	s.points, _ = serverNativeMake(highAddresses, []types.Pointf{}, 1024)
 	s.lastFrame = 0
 }
-func (s *serverAIPaths) Sub_50B500() {
+func (s *serverAIPaths) ClearPathCalculated_50B500() {
 	s.calculated = false
 }
-func (s *serverAIPaths) Sub_50B510() {
+func (s *serverAIPaths) ResetPathCalculation_50B510() {
 	s.calculated = false
 	s.lastFrame = 0
 }
@@ -596,7 +596,7 @@ func (s *serverAIPaths) Sub50AFA0() {
 		}
 	}
 	for wp := s.s.WPs.First(); wp != nil; wp = wp.WpNext {
-		if wp.HasFlag2Mask(0x80) {
+		if wp.HasAnyLinkFlag_579EE0(0x80) {
 			x := aiPathGridCell50AFA0(wp.PosVec.X)
 			y := aiPathGridCell50AFA0(wp.PosVec.Y)
 			if cell := s.MapIndex(int(x), int(y)); cell != nil {

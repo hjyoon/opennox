@@ -14,5 +14,5 @@ func windowFlags46ADA0(win *gui.Window) int32 {
 }
 
 func waypointFlagMask579EE0(wp *server.Waypoint, mask byte) bool {
-	return wp != nil && wp.HasFlag2Mask(mask)
+	return wp != nil && wp.HasAnyLinkFlag_579EE0(mask)
 }

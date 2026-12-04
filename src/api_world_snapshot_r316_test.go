@@ -129,7 +129,7 @@ func TestAPIWorldSnapshotR316OwnsBytesBeforeHTTPAndPreservesFormat(t *testing.T)
 		w1.WallFlags, w1.ServerAttachment, w1.Health, w1.TileIndex = wall.FlagDoor, unsafe.Pointer(obj), 77, 5
 		w2.Health, w2.TileIndex = 41, 9
 		wp1.Index, wp1.PosVec, wp1.Flags = 11, types.Ptf(100.25, 200.5), 1
-		wp2.Index, wp2.PosVec, wp2.Flags2 = 12, types.Ptf(310.75, 420.125), 3
+		wp2.Index, wp2.PosVec, wp2.LinkFlags = 12, types.Ptf(310.75, 420.125), 3
 		wp1.SetName("First Waypoint")
 		wp2.SetName("Second Waypoint")
 		dr1.NetCode32, dr1.ObjClass, dr1.ObjFlags, dr1.PosVec = 77, object.ClassMissile, object.FlagActive, image.Pt(210, 320)

@@ -16,7 +16,9 @@ const (
 
 var mapgenLastWaypoint, _ = alloc.New(unsafe.Pointer(nil))
 
-func Sub_51D0E0() { storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint), nil) }
+func ClearLastGeneratedWaypoint_51D0E0() {
+	storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint), nil)
+}
 
 func ResetFloorStampPass_481410() {
 	legacyAddressableWords.floorStampPass_5ACD44 = ^uint32(0)

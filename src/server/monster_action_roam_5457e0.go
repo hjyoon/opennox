@@ -42,9 +42,9 @@ func monsterRoamNextWaypoint545C60(update *MonsterUpdateData, current *Waypoint,
 	if current == nil {
 		return nil
 	}
-	count := int(current.PointsCnt)
-	if count > len(current.Points) {
-		count = len(current.Points)
+	count := int(current.LinkCount)
+	if count > len(current.Links) {
+		count = len(current.Links)
 	}
 	return monsterRoamNextWaypointCount545C60(update, current, mask, random, count)
 }
@@ -276,7 +276,7 @@ func (s *Server) MonsterActionRoam5457E0(unit *Object, interestingSound func(*Ob
 		noticeThreat:     unit.ReactToRecentDamage_545E60,
 		interestingSound: func() int { return interestingSound(unit) },
 		nearestWaypoint: func(pos types.Pointf, mask byte) *Waypoint {
-			return s.Sub_518460(pos, mask, true)
+			return s.FindNearestVisibleWaypoint_518460(pos, mask, true)
 		},
 		fallbackWaypoint: fallbackWaypoint,
 		setDetailedPath:  setDetailedPath,

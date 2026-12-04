@@ -97,10 +97,10 @@ func TestMoverStartupPrecisionOriginal54F740Native(t *testing.T) {
 			*target = Object{serverHandle: s.handle, ObjFlags: object.Flags(want.Input.TargetFlags), PosVec: types.Pointf{X: 30, Y: 40}}
 			*update = MoverUpdateData{Field_0: want.Input.State, Field_1: math.Float32frombits(uint32(want.Input.SpeedUnits)),
 				Field_2: int32(want.Input.WaypointID), Field_8: want.Input.Extent}
-			*current = Waypoint{Index: 7, PosVec: moverPrecisionPointR85(want.Input.WaypointBits), PointsCnt: want.Input.Links}
+			*current = Waypoint{Index: 7, PosVec: moverPrecisionPointR85(want.Input.WaypointBits), LinkCount: want.Input.Links}
 			*next = Waypoint{Index: 8, PosVec: types.Pointf{X: 13, Y: 24}}
 			*alternate = Waypoint{Index: 9, PosVec: types.Pointf{X: -7, Y: 9}}
-			current.Points[0].Waypoint, current.Points[1].Waypoint = next, alternate
+			current.Links[0].Waypoint, current.Links[1].Waypoint = next, alternate
 			// Allocate the native extension before freezing the object frame.
 			// This primes only its handle; target/waypoint resolution stays live.
 			source.SetExt()

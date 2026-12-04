@@ -29,10 +29,10 @@ const (
 )
 
 type mapIndexBucket struct {
-	List      *ObjectIndex
-	PartsList *ObjectIndex
-	Waypoints *Waypoint
-	Tok12     uint32
+	List                     *ObjectIndex
+	PartsList                *ObjectIndex
+	Waypoints                *Waypoint
+	WaypointSearchGeneration uint32 // PE32 +0x0C. 005185E7 reads the visit stamp of this spatial bucket.
 }
 
 const getInRectStackSize = 2 // FIXME: size is a guess
@@ -212,7 +212,7 @@ func (s *serverMap) RemoveObjectFromIndex(obj *Object) {
 	obj.ObjFlags &^= object.FlagPartitioned
 }
 
-func (s *serverMap) Nox_xxx_waypointMapRegister_5179B0(wp *Waypoint) {
+func (s *serverMap) RegisterWaypointInMap_5179B0(wp *Waypoint) {
 	if wp.Flags&0x2 != 0 {
 		return
 	}
@@ -222,26 +222,26 @@ func (s *serverMap) Nox_xxx_waypointMapRegister_5179B0(wp *Waypoint) {
 	wp.KeyX = uint16(int16(x))
 	wp.KeyY = uint16(int16(y))
 	wp.Flags |= 0x2
-	wp.Field13 = nil
+	wp.BucketPrev = nil
 	wp2 := s.bucketByPos[x][y].Waypoints
 	if wp2 != nil {
-		wp2.Field13 = wp
+		wp2.BucketPrev = wp
 	}
-	wp.Field12 = s.bucketByPos[x][y].Waypoints
+	wp.BucketNext = s.bucketByPos[x][y].Waypoints
 	s.bucketByPos[x][y].Waypoints = wp
 }
 
-func (s *serverMap) Sub517A70(wp *Waypoint) {
+func (s *serverMap) UnregisterWaypointFromMap_517A70(wp *Waypoint) {
 	if wp.Flags&0x2 == 0 {
 		return
 	}
-	if wp2 := wp.Field13; wp2 != nil {
-		wp2.Field12 = wp.Field12
+	if wp2 := wp.BucketPrev; wp2 != nil {
+		wp2.BucketNext = wp.BucketNext
 	} else {
-		s.bucketByPos[wp.KeyX][wp.KeyY].Waypoints = wp.Field12
+		s.bucketByPos[wp.KeyX][wp.KeyY].Waypoints = wp.BucketNext
 	}
-	if wp2 := wp.Field12; wp2 != nil {
-		wp2.Field13 = wp.Field13
+	if wp2 := wp.BucketNext; wp2 != nil {
+		wp2.BucketPrev = wp.BucketPrev
 	}
 	wp.Flags &= 0xFFFFFFFD
 }
@@ -437,7 +437,7 @@ func (s *serverMap) EachObjAndMissileInCircle(pos types.Pointf, r float32, fnc f
 	s.EachMissileInCircle(pos, r, fnc)
 }
 
-func (s *serverMap) Sub518550Base(rect image.Rectangle, mask byte, scanSub bool, tok *uint32, fnc func(it *Waypoint)) {
+func (s *serverMap) VisitWaypointsInSearchRect_518550(rect image.Rectangle, linkMask byte, scanLinks bool, generation *uint32, visit func(it *Waypoint)) {
 	if rect.Min.X < 0 {
 		rect.Min.X = 0
 	}
@@ -453,25 +453,25 @@ func (s *serverMap) Sub518550Base(rect image.Rectangle, mask byte, scanSub bool,
 	for y := rect.Min.Y; y <= rect.Max.Y; y++ {
 		for x := rect.Min.X; x <= rect.Max.X; x++ {
 			p := &s.bucketByPos[x][y]
-			if p.Tok12 != *tok {
-				for it := p.Waypoints; it != nil; it = it.Field12 {
-					if it.IsEnabled() && it.HasFlag2Mask(mask) {
-						cnt := 0
-						if scanSub {
-							for i := 0; i < int(it.PointsCnt); i++ {
-								pt := &it.Points[i]
+			if p.WaypointSearchGeneration != *generation {
+				for it := p.Waypoints; it != nil; it = it.BucketNext {
+					if it.IsEnabled() && it.HasAnyLinkFlag_579EE0(linkMask) {
+						eligibleLinks := 0
+						if scanLinks {
+							for i := 0; i < int(it.LinkCount); i++ {
+								pt := &it.Links[i]
 								wp2 := pt.Waypoint
-								if wp2.IsEnabled() && wp2.HasFlag2Mask(mask) {
-									cnt++
+								if wp2.IsEnabled() && wp2.HasAnyLinkFlag_579EE0(linkMask) {
+									eligibleLinks++
 								}
 							}
 						}
-						if cnt != 0 {
-							fnc(it)
+						if eligibleLinks != 0 {
+							visit(it)
 						}
 					}
 				}
-				s.bucketByPos[x][y].Tok12 = *tok
+				s.bucketByPos[x][y].WaypointSearchGeneration = *generation
 			}
 		}
 	}

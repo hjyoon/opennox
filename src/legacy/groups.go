@@ -64,7 +64,7 @@ func sub_4CFFE0(sid_cgo int32) *nox_object_t {
 
 //export sub_579C60
 func sub_579C60(id uint32) *nox_waypoint_t {
-	return asWaypointC(GetServer().S().WPs.PendingByIndTmp(id))
+	return asWaypointC(GetServer().S().WPs.PendingByOriginalIndex(id))
 }
 
 //export nox_server_mapLoadAddGroup_57C0C0

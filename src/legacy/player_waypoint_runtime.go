@@ -7,75 +7,75 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func setPlayerWaypoint(o *server.Object, x, y float32) {
-	if o == nil || o.UpdateData == nil {
+func setPlayerWaypoint(player *server.Object, x, y float32) {
+	if player == nil || player.UpdateData == nil {
 		return
 	}
-	u := (*server.PlayerUpdateData)(o.UpdateData)
-	if u.Player == nil || u.Player.StatusFlags&3 != 0 || int(u.CustomWaypointWrite) >= len(u.CustomWaypoints) {
+	update := (*server.PlayerUpdateData)(player.UpdateData)
+	if update.Player == nil || update.Player.StatusFlags&3 != 0 || int(update.CustomWaypointWrite) >= len(update.CustomWaypoints) {
 		return
 	}
-	i := u.CustomWaypointWrite
-	r := game4WaypointServices()
+	i := update.CustomWaypointWrite
+	hooks := game4WaypointServices()
 	pos := types.Pointf{X: x, Y: y}
-	if wp := u.CustomWaypoints[i]; wp != nil {
-		r.move(wp, pos)
+	if wp := update.CustomWaypoints[i]; wp != nil {
+		hooks.move(wp, pos)
 	} else {
-		wp = r.newObject("PlayerWaypoint")
-		u.CustomWaypoints[i] = wp
-		r.create(u.CustomWaypoints[i], o, pos)
+		wp = hooks.newObject("PlayerWaypoint")
+		update.CustomWaypoints[i] = wp
+		hooks.create(update.CustomWaypoints[i], player, pos)
 	}
 }
 
-func Sub_4F9A80(o *server.Object) int {
-	if o == nil || o.UpdateData == nil {
+func HasCurrentPlayerWaypoint_4F9A80(player *server.Object) int {
+	if player == nil || player.UpdateData == nil {
 		return 0
 	}
-	u := (*server.PlayerUpdateData)(o.UpdateData)
-	if int(u.CustomWaypointRead) < len(u.CustomWaypoints) && u.CustomWaypoints[u.CustomWaypointRead] != nil {
+	update := (*server.PlayerUpdateData)(player.UpdateData)
+	if int(update.CustomWaypointRead) < len(update.CustomWaypoints) && update.CustomWaypoints[update.CustomWaypointRead] != nil {
 		return 1
 	}
 	return 0
 }
 
-func Sub_4F9AB0(o *server.Object) int {
-	if o == nil || o.UpdateData == nil {
+func AdvancePlayerTowardWaypoint_4F9AB0(player *server.Object) int {
+	if player == nil || player.UpdateData == nil {
 		return 0
 	}
-	u := (*server.PlayerUpdateData)(o.UpdateData)
-	if int(u.CustomWaypointRead) >= len(u.CustomWaypoints) {
+	update := (*server.PlayerUpdateData)(player.UpdateData)
+	if int(update.CustomWaypointRead) >= len(update.CustomWaypoints) {
 		return 0
 	}
-	wp := u.CustomWaypoints[u.CustomWaypointRead]
+	wp := update.CustomWaypoints[update.CustomWaypointRead]
 	if wp == nil {
 		return 0
 	}
-	r := game4WaypointServices()
+	hooks := game4WaypointServices()
 	// GAME.EXE stores both deltas for the direction lookup and retains the
 	// unrounded Y delta on the x87 stack for the first multiplication.
-	dx := addFloat64TowardZero(float64(wp.PosVec.X), -float64(o.PosVec.X))
-	dy := addFloat64TowardZero(float64(wp.PosVec.Y), -float64(o.PosVec.Y))
+	dx := addFloat64TowardZero(float64(wp.PosVec.X), -float64(player.PosVec.X))
+	dy := addFloat64TowardZero(float64(wp.PosVec.Y), -float64(player.PosVec.Y))
 	d := types.Pointf{X: storeFloat32TowardZero(dx), Y: storeFloat32TowardZero(dy)}
 	xSquared := float64(d.X) * float64(d.X)
 	ySquared := mulFloat64TowardZero(dy, float64(d.Y))
 	if addFloat64TowardZero(xSquared, ySquared) >= 100 {
-		o.Direction2 = server.DirFromVec(d)
-		if r.buffed(o) {
-			o.Direction2 = r.confused(o)
+		player.Direction2 = server.DirFromVec(d)
+		if hooks.buffed(player) {
+			player.Direction2 = hooks.confused(player)
 		}
-		i := 8 * int(int16(o.Direction2))
+		i := 8 * int(int16(player.Direction2))
 		// Two binary32 inputs have an exact binary64 product. The original
 		// keeps this precision through the addition and stores toward zero.
-		fx := float64(memmap.Float32(0x587000, uintptr(194136+i))) * float64(o.SpeedCur)
-		o.ForceVec.X = storeFloat32TowardZero(addFloat64TowardZero(fx, float64(o.ForceVec.X)))
-		fy := float64(memmap.Float32(0x587000, uintptr(194140+i))) * float64(o.SpeedCur)
-		o.ForceVec.Y = storeFloat32TowardZero(addFloat64TowardZero(fy, float64(o.ForceVec.Y)))
+		fx := float64(memmap.Float32(0x587000, uintptr(194136+i))) * float64(player.SpeedCur)
+		player.ForceVec.X = storeFloat32TowardZero(addFloat64TowardZero(fx, float64(player.ForceVec.X)))
+		fy := float64(memmap.Float32(0x587000, uintptr(194140+i))) * float64(player.SpeedCur)
+		player.ForceVec.Y = storeFloat32TowardZero(addFloat64TowardZero(fy, float64(player.ForceVec.Y)))
 		return 1
 	}
-	r.delete(wp)
+	hooks.delete(wp)
 	// The callback may change the read cursor; the original reloads it here.
-	if int(u.CustomWaypointRead) < len(u.CustomWaypoints) {
-		u.CustomWaypoints[u.CustomWaypointRead] = nil
+	if int(update.CustomWaypointRead) < len(update.CustomWaypoints) {
+		update.CustomWaypoints[update.CustomWaypointRead] = nil
 	}
 	return 0
 }

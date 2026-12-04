@@ -25,17 +25,17 @@ var game4WaypointServices = func() game4WaypointRuntime {
 	}
 }
 
-func Sub_4F7950(o *server.Object) {
-	if o == nil || o.UpdateData == nil {
+func ClearPlayerWaypoints_4F7950(player *server.Object) {
+	if player == nil || player.UpdateData == nil {
 		return
 	}
-	u := (*server.PlayerUpdateData)(o.UpdateData)
-	r := game4WaypointServices()
-	for i := range u.CustomWaypoints {
-		if wp := u.CustomWaypoints[i]; wp != nil {
-			r.delete(wp)
+	update := (*server.PlayerUpdateData)(player.UpdateData)
+	hooks := game4WaypointServices()
+	for i := range update.CustomWaypoints {
+		if wp := update.CustomWaypoints[i]; wp != nil {
+			hooks.delete(wp)
 		}
-		u.CustomWaypoints[i] = nil
+		update.CustomWaypoints[i] = nil
 	}
-	u.CustomWaypointRead, u.CustomWaypointWrite = 0, 0
+	update.CustomWaypointRead, update.CustomWaypointWrite = 0, 0
 }

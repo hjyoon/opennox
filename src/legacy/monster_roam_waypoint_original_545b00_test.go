@@ -149,7 +149,7 @@ func waypointOriginalWorldNew545B00(t *testing.T, row waypointOriginalRow545B00)
 	w.MUDOffset = int(uintptr(unsafe.Pointer(w.MUD)) - uintptr(base))
 	w.Unit = (*server.Object)(take(unsafe.Sizeof(server.Object{})))
 	for i := 1; i < len(w.Points); i++ {
-		w.Points[i] = (*server.Waypoint)(take(unsafe.Sizeof(server.Waypoint{})))
+		w.Links[i] = (*server.Waypoint)(take(unsafe.Sizeof(server.Waypoint{})))
 	}
 	w.Current = (*server.Waypoint)(take(unsafe.Sizeof(server.Waypoint{})))
 	w.MUD.WaypointIndex = row.Input.Index
@@ -158,7 +158,7 @@ func waypointOriginalWorldNew545B00(t *testing.T, row waypointOriginalRow545B00)
 		if len(row.Input.Slots) > 0 {
 			role = row.Input.Slots[i]
 		}
-		w.MUD.Waypoints[i] = w.Points[role]
+		w.MUD.Waypoints[i] = w.Links[role]
 	}
 	for i := 1; i < len(w.Points); i++ {
 		flags := uint32(1 | i<<8)
@@ -169,12 +169,12 @@ func waypointOriginalWorldNew545B00(t *testing.T, row waypointOriginalRow545B00)
 		if i%3 == 0 {
 			flags2 |= 64
 		}
-		w.Points[i].Flags = flags
-		w.Points[i].Flags2 = flags2
+		w.Links[i].Flags = flags
+		w.Links[i].LinkFlags = flags2
 	}
 	if row.Input.Root == "Valid" {
-		w.Points[1].Flags = row.Input.Flags
-		w.Points[1].Flags2 = row.Input.Flags2
+		w.Links[1].Flags = row.Input.Flags
+		w.Links[1].LinkFlags = row.Input.Flags2
 	}
 	if row.Input.Root == "Next" || row.Input.Root == "DeadEnd" {
 		w.MUD.DetailedPathCount = 0xdeadbeef
@@ -183,9 +183,9 @@ func waypointOriginalWorldNew545B00(t *testing.T, row waypointOriginalRow545B00)
 		head.Action = 10
 		head.Args[0] = uintptr(unsafe.Pointer(w.Current))
 		head.Args[2] = uintptr(0xa5a5a500 | uint32(row.Input.Mask))
-		w.Current.PointsCnt = row.Input.Count
+		w.Current.LinkCount = row.Input.Count
 		for i, role := range row.Input.Connections {
-			w.Current.Points[i].Waypoint = w.Points[role]
+			w.Current.Links[i].Waypoint = w.Links[role]
 		}
 		w.Unit.UpdateData = unsafe.Pointer(w.MUD)
 		w.Unit.NetCode = row.Input.Code
@@ -240,7 +240,7 @@ func (w *waypointOriginalWorld545B00) call(t *testing.T, row waypointOriginalRow
 	t.Helper()
 	data, point, unit := w.MUD, w.Current, w.Unit
 	if row.Input.Root == "Record" || row.Input.Root == "Valid" {
-		point = w.Points[row.Input.Waypoint]
+		point = w.Links[row.Input.Waypoint]
 	}
 	if row.Input.NilUpdate {
 		data = nil
@@ -309,7 +309,7 @@ func (w *waypointOriginalWorld545B00) check(t *testing.T, row waypointOriginalRo
 			if word != want {
 				t.Fatal("original history role")
 			}
-			waypointOriginalPutPointer545B00(expected[history+i*int(unsafe.Sizeof(uintptr(0))):], uintptr(unsafe.Pointer(w.Points[role])))
+			waypointOriginalPutPointer545B00(expected[history+i*int(unsafe.Sizeof(uintptr(0))):], uintptr(unsafe.Pointer(w.Links[role])))
 		}
 		if binary.LittleEndian.Uint32(raw[364:]) != row.Output.Index {
 			t.Fatal("original cursor projection")
@@ -331,7 +331,7 @@ func (w *waypointOriginalWorld545B00) check(t *testing.T, row waypointOriginalRo
 			}
 			ptr := w.Current
 			if role != 17 {
-				ptr = w.Points[role]
+				ptr = w.Links[role]
 			}
 			offset := w.MUDOffset + int(unsafe.Offsetof(w.MUD.AIStack)) + int(row.Input.Head)*int(unsafe.Sizeof(server.AIStackItem{})) + int(unsafe.Offsetof(server.AIStackItem{}.Args))
 			waypointOriginalPutPointer545B00(expected[offset:], uintptr(unsafe.Pointer(ptr)))
@@ -362,7 +362,7 @@ func TestMonsterRoamWaypointOriginal545B00(t *testing.T) {
 					got := w.call(t, row, path)
 					want := uintptr(row.Output.Result)
 					if row.Input.Root == "Previous" || row.Input.Root == "Next" {
-						want = uintptr(unsafe.Pointer(w.Points[row.Output.ResultWaypoint]))
+						want = uintptr(unsafe.Pointer(w.Links[row.Output.ResultWaypoint]))
 					}
 					if got != want {
 						t.Fatalf("original result got%#x want%#x", got, want)
@@ -398,7 +398,7 @@ func TestMonsterRoamWaypointOriginalFaults545B00(t *testing.T) {
 
 func TestMonsterRoamWaypointNativeLayout545B00(t *testing.T) {
 	got := monsterRoamWaypointOriginalLayout545B00()
-	want := [6]uintptr{unsafe.Offsetof(server.MonsterUpdateData{}.Waypoints), unsafe.Offsetof(server.MonsterUpdateData{}.WaypointIndex), unsafe.Sizeof(server.Waypoint{}), unsafe.Offsetof(server.Waypoint{}.Flags), unsafe.Offsetof(server.Waypoint{}.Flags2), unsafe.Offsetof(server.Waypoint{}.PointsCnt)}
+	want := [6]uintptr{unsafe.Offsetof(server.MonsterUpdateData{}.Waypoints), unsafe.Offsetof(server.MonsterUpdateData{}.WaypointIndex), unsafe.Sizeof(server.Waypoint{}), unsafe.Offsetof(server.Waypoint{}.Flags), unsafe.Offsetof(server.Waypoint{}.LinkFlags), unsafe.Offsetof(server.Waypoint{}.LinkCount)}
 	if got != want {
 		t.Fatal("independent C/Go native layout", got, want)
 	}

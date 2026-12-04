@@ -177,7 +177,7 @@ func interestingXferRuntimeDeps4D0010() interestingXferNativeDeps4D0010 {
 		findPendingObject: func(scriptID uint32) *server.Object {
 			return s.Objs.PendingByScriptID(int(int32(scriptID)))
 		},
-		findPendingWaypoint: s.WPs.PendingByIndTmp,
+		findPendingWaypoint: s.WPs.PendingByOriginalIndex,
 		mapWallSize: func() *[2]uint32 {
 			ptr := memmap.PtrOff(0x5D4594, mapWallOffsetX)
 			return (*[2]uint32)(ptr)

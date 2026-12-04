@@ -110,10 +110,10 @@ func moverUpdateNative54F740(source *Object, deps moverUpdateNativeDeps54F740) {
 			return waypoint.PosVec.Y
 		},
 		waypointPointCnt: func(waypoint *Waypoint) uint8 {
-			return waypoint.PointsCnt
+			return waypoint.LinkCount
 		},
 		waypointPoint: func(waypoint *Waypoint, index int) *Waypoint {
-			return waypoint.Points[index].Waypoint
+			return waypoint.Links[index].Waypoint
 		},
 		randomInt:       deps.randomInt,
 		move:            deps.move,

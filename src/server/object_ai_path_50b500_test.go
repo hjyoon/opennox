@@ -18,14 +18,14 @@ func TestAIPathIndexResetAndThrottle50B500(t *testing.T) {
 		VisitGeneration_81AE84:    9,
 	}
 
-	paths.Sub_50B500()
+	paths.ClearPathCalculated_50B500()
 	if paths.calculated || paths.lastFrame != 20 || paths.obstacleGeneration_81AE88 != 7 || paths.VisitGeneration_81AE84 != 9 {
 		t.Fatalf("partial reset = calculated %t, last %d, generation %d, visit %d",
 			paths.calculated, paths.lastFrame, paths.obstacleGeneration_81AE88, paths.VisitGeneration_81AE84)
 	}
 
 	paths.calculated = true
-	paths.Sub_50B510()
+	paths.ResetPathCalculation_50B510()
 	if paths.calculated || paths.lastFrame != 0 || paths.obstacleGeneration_81AE88 != 7 || paths.VisitGeneration_81AE84 != 9 {
 		t.Fatalf("full reset = calculated %t, last %d, generation %d, visit %d",
 			paths.calculated, paths.lastFrame, paths.obstacleGeneration_81AE88, paths.VisitGeneration_81AE84)

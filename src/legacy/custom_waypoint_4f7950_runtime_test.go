@@ -63,7 +63,7 @@ func TestCustomWaypointPresence4F9A80PreservesNativePointer(t *testing.T) {
 		}
 	}
 
-	if got := Sub_4F9A80(unit); got != 1 {
+	if got := HasCurrentPlayerWaypoint_4F9A80(unit); got != 1 {
 		t.Fatalf("C custom-waypoint presence = %d, want 1", got)
 	}
 	if got := update.CustomWaypoints[2]; got != waypoint {
@@ -71,10 +71,10 @@ func TestCustomWaypointPresence4F9A80PreservesNativePointer(t *testing.T) {
 	}
 
 	update.CustomWaypoints[2] = nil
-	if got := Sub_4F9A80(unit); got != 0 {
+	if got := HasCurrentPlayerWaypoint_4F9A80(unit); got != 0 {
 		t.Fatalf("C empty custom-waypoint presence = %d, want 0", got)
 	}
-	Sub_4F7950(unit)
+	ClearPlayerWaypoints_4F7950(unit)
 	if update.CustomWaypointWrite != 0 || update.CustomWaypointRead != 0 {
 		t.Fatalf("C cleanup indices = %d/%d, want 0/0", update.CustomWaypointWrite, update.CustomWaypointRead)
 	}

@@ -169,10 +169,10 @@ func TestAIPathRebuildOutsideSpecialMarkers(t *testing.T) {
 func TestAIPathRebuildOutsideWaypoints(t *testing.T) {
 	srv := newElevatorStateServer(t)
 	paths := &serverAIPaths{s: srv}
-	negative := &Waypoint{PosVec: types.Ptf(-46, 34.5), Flags2: 0x80}
-	far := &Waypoint{PosVec: types.Ptf(float32(aiMapIndexSize+4)*23, 34.5), Flags2: 0x80}
-	invalid := &Waypoint{PosVec: types.Ptf(float32(math.NaN()), 34.5), Flags2: 0x80}
-	valid := &Waypoint{PosVec: types.Ptf(34.5, 57.5), Flags2: 0x80}
+	negative := &Waypoint{PosVec: types.Ptf(-46, 34.5), LinkFlags: 0x80}
+	far := &Waypoint{PosVec: types.Ptf(float32(aiMapIndexSize+4)*23, 34.5), LinkFlags: 0x80}
+	invalid := &Waypoint{PosVec: types.Ptf(float32(math.NaN()), 34.5), LinkFlags: 0x80}
+	valid := &Waypoint{PosVec: types.Ptf(34.5, 57.5), LinkFlags: 0x80}
 	unflagged := &Waypoint{PosVec: types.Ptf(80.5, 103.5)}
 	negative.WpNext, far.WpNext, invalid.WpNext, valid.WpNext = far, invalid, valid, unflagged
 	srv.WPs.List = negative

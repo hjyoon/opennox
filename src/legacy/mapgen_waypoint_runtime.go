@@ -10,19 +10,19 @@ import (
 )
 
 func mapgenLinkWaypoints(from, to *server.Waypoint, kind byte) bool {
-	if from == nil || to == nil || from == to || from.PointsCnt >= 31 {
+	if from == nil || to == nil || from == to || from.LinkCount >= 31 {
 		return false
 	}
-	for _, link := range from.Points[:from.PointsCnt] {
-		if link.Waypoint == to && link.Ind == kind {
+	for _, link := range from.Links[:from.LinkCount] {
+		if link.Waypoint == to && link.LinkFlags == kind {
 			return false
 		}
 	}
-	point := &from.Points[from.PointsCnt]
+	point := &from.Links[from.LinkCount]
 	// The next slot belongs to C and can still contain an unused pointer.
 	storeForeignPointer(unsafe.Pointer(&point.Waypoint), unsafe.Pointer(to))
-	point.Ind = kind
-	from.PointsCnt++
+	point.LinkFlags = kind
+	from.LinkCount++
 	return true
 }
 
@@ -31,7 +31,7 @@ func mapgenFindWaypoint(position *mapgenWaypointPoint) *server.Waypoint {
 	if !mapgenFixWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(position)), &fixed) {
 		return nil
 	}
-	return GetServer().S().WPs.Sub_579AD0(types.Ptf(fixed.x, fixed.y))
+	return GetServer().S().WPs.FindWaypointNear_579AD0(types.Ptf(fixed.x, fixed.y))
 }
 
 func setMapgenWaypointKind(kind byte) {

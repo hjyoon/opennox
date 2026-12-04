@@ -50,12 +50,12 @@ func sub_5798A0(wp *nox_waypoint_t) *nox_waypoint_t {
 
 //export sub_579890
 func sub_579890() *nox_waypoint_t {
-	return asWaypointC(GetServer().S().WPs.Sub_579890())
+	return asWaypointC(GetServer().S().WPs.FirstPendingWaypoint_579890())
 }
 
 //export nox_xxx_waypoint_579F00
 func nox_xxx_waypoint_579F00(out *C.float2, obj *nox_object_t) int32 {
-	return int32(GetServer().S().Nox_xxx_waypoint_579F00((*types.Pointf)(unsafe.Pointer(out)), asObjectS(obj)))
+	return int32(GetServer().S().SelectTeleportWaypoint_579F00((*types.Pointf)(unsafe.Pointer(out)), asObjectS(obj)))
 }
 
 //export sub_579C80
@@ -75,26 +75,26 @@ func nox_xxx_waypointNew_5798F0(x, y float32) *nox_waypoint_t {
 
 //export sub_579AD0
 func sub_579AD0(x, y float32) *nox_waypoint_t {
-	return asWaypointC(GetServer().S().WPs.Sub_579AD0(types.Ptf(x, y)))
+	return asWaypointC(GetServer().S().WPs.FindWaypointNear_579AD0(types.Ptf(x, y)))
 }
 
 //export nox_xxx_waypointNewNotMap_579970
 func nox_xxx_waypointNewNotMap_579970(ind_cgo int32, x, y float32) *nox_waypoint_t {
 	ind := int(ind_cgo)
-	return asWaypointC(GetServer().S().WPs.Nox_xxx_waypointNewNotMap_579970(ind, types.Ptf(x, y)))
+	return asWaypointC(GetServer().S().WPs.AllocatePendingWaypoint_579970(ind, types.Ptf(x, y)))
 }
 
 //export sub_579D20
 func sub_579D20() {
-	GetServer().S().WPs.Sub_579D20()
+	GetServer().S().WPs.RenumberAndLinkPendingWaypoints_579D20()
 }
 
 //export nox_xxx_waypoint_5799C0
 func nox_xxx_waypoint_5799C0() {
-	GetServer().S().Nox_xxx_waypoint_5799C0()
+	GetServer().S().PublishPendingWaypoints_5799C0()
 }
 
 //export sub_579E90
 func sub_579E90(wp *nox_waypoint_t) {
-	GetServer().S().Sub_579E90(asWaypointS(wp))
+	GetServer().S().StageWaypoint_579E90(asWaypointS(wp))
 }

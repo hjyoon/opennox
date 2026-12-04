@@ -20,7 +20,7 @@ func playerMakeDefItemsRuntime4EF7D0() server.PlayerMakeDefItemsRuntime4EF7D0 {
 			_ = Nox_xxx_playerSetState_4FA020(unit, state)
 		},
 		ClearBuffs:         unitBuffClearLegacy4FF580,
-		ResetPlayerRuntime: Sub_4F7950,
+		ResetPlayerRuntime: ClearPlayerWaypoints_4F7950,
 		ReportTotalHealth: func(playerInd uint8, unit *server.Object) {
 			_ = netReportTotalHealthNative4D85C0(s, playerInd, unit)
 		},

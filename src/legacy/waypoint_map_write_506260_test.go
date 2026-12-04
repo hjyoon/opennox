@@ -67,8 +67,8 @@ func TestMapReadWaypoints506260Version4(t *testing.T) {
 	}
 	wp := allocated[0]
 	if wp.Index != 0x11223344 || wp.PosVec != types.Ptf(11.5, -22.25) || wp.Name() != "start" ||
-		wp.Flags != 3 || wp.PointsCnt != 1 || wp.Field348[0] != 22 || wp.Points[0].Ind != 7 {
-		t.Fatalf("decoded waypoint = %+v name=%q field348=%d point=%+v", wp, wp.Name(), wp.Field348[0], wp.Points[0])
+		wp.Flags != 3 || wp.LinkCount != 1 || wp.PendingLinkIndices[0] != 22 || wp.Links[0].LinkFlags != 7 {
+		t.Fatalf("decoded waypoint = %+v name=%q field348=%d point=%+v", wp, wp.Name(), wp.PendingLinkIndices[0], wp.Links[0])
 	}
 }
 
@@ -93,7 +93,7 @@ func TestMapReadWaypoints506260LegacyVersion1(t *testing.T) {
 		t.Fatal(err)
 	}
 	if wp == nil || wp.Index != 7 || wp.PosVec != types.Ptf(123, 456) || wp.Name() != "" ||
-		wp.Flags != 1 || wp.PointsCnt != 1 || wp.Field348[0] != 99 || wp.Points[0].Ind != 2 {
+		wp.Flags != 1 || wp.LinkCount != 1 || wp.PendingLinkIndices[0] != 99 || wp.Links[0].LinkFlags != 2 {
 		t.Fatalf("decoded legacy waypoint = %+v", wp)
 	}
 }
@@ -122,12 +122,12 @@ func TestMapWriteWaypoints506260(t *testing.T) {
 	first := &server.Waypoint{
 		Index:     11,
 		PosVec:    types.Ptf(1.5, -2.25),
-		PointsCnt: 1,
+		LinkCount: 1,
 		Flags:     3,
 		WpNext:    second,
 	}
 	first.SetName("start")
-	first.Points[0] = server.WaypointSub{Waypoint: second, Ind: 7}
+	first.Links[0] = server.WaypointSub{Waypoint: second, LinkFlags: 7}
 
 	path := filepath.Join(t.TempDir(), "waypoints.bin")
 	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, -1)

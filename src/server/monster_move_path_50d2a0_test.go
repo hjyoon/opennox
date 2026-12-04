@@ -9,13 +9,13 @@ import (
 )
 
 func moveWaypoint50D2A0(pos types.Pointf) *Waypoint {
-	return &Waypoint{PosVec: pos, Flags: 1, Flags2: 0x80}
+	return &Waypoint{PosVec: pos, Flags: 1, LinkFlags: 0x80}
 }
 
 func connectMoveWaypoints50D2A0(from *Waypoint, to ...*Waypoint) {
-	from.PointsCnt = uint8(len(to))
+	from.LinkCount = uint8(len(to))
 	for i, waypoint := range to {
-		from.Points[i].Waypoint = waypoint
+		from.Links[i].Waypoint = waypoint
 	}
 }
 
@@ -49,7 +49,7 @@ func TestMonsterBuildWaypointPath547F70CapsOriginalOverflow(t *testing.T) {
 	waypoints := make([]Waypoint, nodes)
 	for i := range waypoints {
 		waypoints[i].Flags = 1
-		waypoints[i].Flags2 = 0x80
+		waypoints[i].LinkFlags = 0x80
 		if i != 0 {
 			connectMoveWaypoints50D2A0(&waypoints[i-1], &waypoints[i])
 		}
@@ -80,7 +80,7 @@ func TestMonsterBuildWaypointPath547F70RejectsInvalidAndDisconnected(t *testing.
 	if count, status := monsterBuildWaypointPath547F70(start, end, out[:], 0x80); count != 0 || status != monsterWaypointPathNotFound547F70 {
 		t.Fatalf("disconnected path = %d/%d", count, status)
 	}
-	end.Flags2 = 0x40
+	end.LinkFlags = 0x40
 	connectMoveWaypoints50D2A0(start, end)
 	if count, status := monsterBuildWaypointPath547F70(start, end, out[:], 0x80); count != 0 || status != monsterWaypointPathNotFound547F70 {
 		t.Fatalf("masked path = %d/%d", count, status)

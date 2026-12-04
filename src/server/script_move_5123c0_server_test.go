@@ -26,7 +26,7 @@ func TestScriptMoveNative5123C0BuildsMonsterStackWithNativeWaypoint(t *testing.T
 	waypoint := &Waypoint{
 		Index:     0x10203040,
 		PosVec:    types.Pointf{X: 1.5, Y: -2.25},
-		PointsCnt: 1,
+		LinkCount: 1,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		if uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 {
@@ -243,7 +243,7 @@ func TestScriptMoveNativeLayout5123C0(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"Waypoint.Index", unsafe.Offsetof(Waypoint{}.Index), 0},
 		{"Waypoint.PosVec", unsafe.Offsetof(Waypoint{}.PosVec), 8},
-		{"Waypoint.PointsCnt", unsafe.Offsetof(Waypoint{}.PointsCnt), wantWaypointPoints},
+		{"Waypoint.LinkCount", unsafe.Offsetof(Waypoint{}.LinkCount), wantWaypointPoints},
 		{"MonsterUpdateData.Field333", unsafe.Offsetof(MonsterUpdateData{}.RoamFlags), map[bool]uintptr{false: 1332, true: 2072}[unsafe.Sizeof(uintptr(0)) == 8]},
 		{"MoverUpdateData.Field_0", unsafe.Offsetof(MoverUpdateData{}.Field_0), 0},
 		{"MoverUpdateData.Field_2", unsafe.Offsetof(MoverUpdateData{}.Field_2), 8},

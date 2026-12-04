@@ -113,10 +113,10 @@ func TestMoverUpdateNativeState1UsesNativeWaypointGraph54F740(t *testing.T) {
 	current := &Waypoint{
 		Index:     3,
 		PosVec:    types.Pointf{X: 9, Y: 19},
-		PointsCnt: 2,
+		LinkCount: 2,
 	}
-	current.Points[0].Waypoint = previous
-	current.Points[1].Waypoint = next
+	current.Links[0].Waypoint = previous
+	current.Links[1].Waypoint = next
 	source.SetMoverTargetFor(data, target)
 	source.SetMoverWaypointFor(data, 3, current)
 	source.SetMoverWaypointFor(data, 5, previous)

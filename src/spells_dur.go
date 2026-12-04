@@ -262,7 +262,7 @@ func (sp *spellsDuration) blinkRuntime530310() server.SpellBlinkRuntime530310 {
 		TeleportDelay: func(levelIndex uint32) float64 {
 			return sp.s.Balance.FloatInd("TeleportDelay", int(int32(levelIndex)))
 		},
-		Waypoint:        world.Nox_xxx_waypoint_579F00,
+		Waypoint:        world.SelectTeleportWaypoint_579F00,
 		PlayerStart:     sp.s.nox_xxx_mapFindPlayerStart_4F7AB0,
 		RandomReachable: world.RandomReachablePointAround,
 		NewObject:       world.NewObjectByTypeID,

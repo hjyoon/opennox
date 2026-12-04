@@ -23,7 +23,7 @@ func playerResetRuntime4EFF10() server.PlayerResetRuntime4EFF10 {
 		ClearBuffs:         unitBuffClearLegacy4FF580,
 		CancelSpells:       Nox_xxx_playerCancelSpells_4FEAE0,
 		RemovePoison:       Nox_xxx_removePoison_4EE9D0,
-		ResetPlayerRuntime: Sub_4F7950,
+		ResetPlayerRuntime: ClearPlayerWaypoints_4F7950,
 		ReportTotalHealth: func(playerInd uint8, unit *server.Object) {
 			_ = netReportTotalHealthNative4D85C0(s, playerInd, unit)
 		},

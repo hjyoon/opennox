@@ -43,7 +43,7 @@ func TestDrawableMinimapFieldsNativeLayout(t *testing.T) {
 	}{
 		{"PosVec.X", unsafe.Offsetof(drawable.PosVec) + unsafe.Offsetof(drawable.PosVec.X), wantPosX},
 		{"PosVec.Y", unsafe.Offsetof(drawable.PosVec) + unsafe.Offsetof(drawable.PosVec.Y), wantPosY},
-		{"Field_74_4", unsafe.Offsetof(drawable.Field_74_4), wantDoorFrame},
+		{"AngleOrIdleState", unsafe.Offsetof(drawable.AngleOrIdleState), wantDoorFrame},
 		{"DrawFuncPtr", unsafe.Offsetof(drawable.DrawFuncPtr), wantDrawFunc},
 	}
 	for _, check := range checks {
@@ -125,14 +125,14 @@ func TestDrawableDoorUnionPreservesNativeHandles(t *testing.T) {
 		bytes [4]byte
 	)
 	door := (*DrawableUnionDoor)(unsafe.Pointer(&union))
-	door.Field_109 = noxrender.ImageHandle(unsafe.Pointer(&bytes[0]))
-	door.Field_110 = noxrender.ImageHandle(unsafe.Pointer(&bytes[1]))
-	door.Field_111 = noxrender.ImageHandle(unsafe.Pointer(&bytes[2]))
-	door.Field_112 = noxrender.ImageHandle(unsafe.Pointer(&bytes[3]))
-	if door.Field_109 != noxrender.ImageHandle(unsafe.Pointer(&bytes[0])) ||
-		door.Field_110 != noxrender.ImageHandle(unsafe.Pointer(&bytes[1])) ||
-		door.Field_111 != noxrender.ImageHandle(unsafe.Pointer(&bytes[2])) ||
-		door.Field_112 != noxrender.ImageHandle(unsafe.Pointer(&bytes[3])) {
+	door.SilverLockSEImage = noxrender.ImageHandle(unsafe.Pointer(&bytes[0]))
+	door.SilverLockSWImage = noxrender.ImageHandle(unsafe.Pointer(&bytes[1]))
+	door.GoldLockSWImage = noxrender.ImageHandle(unsafe.Pointer(&bytes[2]))
+	door.GoldLockSEImage = noxrender.ImageHandle(unsafe.Pointer(&bytes[3]))
+	if door.SilverLockSEImage != noxrender.ImageHandle(unsafe.Pointer(&bytes[0])) ||
+		door.SilverLockSWImage != noxrender.ImageHandle(unsafe.Pointer(&bytes[1])) ||
+		door.GoldLockSWImage != noxrender.ImageHandle(unsafe.Pointer(&bytes[2])) ||
+		door.GoldLockSEImage != noxrender.ImageHandle(unsafe.Pointer(&bytes[3])) {
 		t.Fatal("door image handles did not round-trip at native pointer width")
 	}
 	runtime.KeepAlive(bytes)
@@ -153,7 +153,7 @@ func TestDrawableItemUnionPreservesNativeModifierPointers(t *testing.T) {
 			t.Fatalf("item modifier %d offset = %d, want %d", slot, offset, want)
 		}
 	}
-	if got, want := unsafe.Offsetof(item.Field_112_0), 4*ptrSize; got != want {
+	if got, want := unsafe.Offsetof(item.CurrentCharges), 4*ptrSize; got != want {
 		t.Fatalf("item state offset = %d, want %d", got, want)
 	}
 }
@@ -211,7 +211,7 @@ func TestDrawableNativeLayout(t *testing.T) {
 		{"LightColor", unsafe.Offsetof(dr.LightColor)},
 		{"Field_42", unsafe.Offsetof(dr.Field_42)},
 		{"Field_65", unsafe.Offsetof(dr.Field_65)},
-		{"Field_74_4", unsafe.Offsetof(dr.Field_74_4)},
+		{"AngleOrIdleState", unsafe.Offsetof(dr.AngleOrIdleState)},
 		{"DrawFuncPtr", unsafe.Offsetof(dr.DrawFuncPtr)},
 		{"DrawData", unsafe.Offsetof(dr.DrawData)},
 		{"NextOffscreenCleanup", unsafe.Offsetof(dr.NextOffscreenCleanup)},

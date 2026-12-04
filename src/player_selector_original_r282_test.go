@@ -111,8 +111,8 @@ func TestPlayerSelectorOriginalObservationsR282(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newPlayerSelectorFixtureR277(t, tc.row, tc.count, tc.delay, tc.kind, 17)
-			f.dr.AnimInd, f.dr.AnimDir = uint32(tc.raw), tc.dir
-			f.dr.AnimStart, f.dr.NetCode32, f.dr.AnimFrameSlave = tc.start, tc.code, tc.slave
+			f.dr.AnimationState, f.dr.AnimationDirection = uint32(tc.raw), tc.dir
+			f.dr.AnimationStartFrame, f.dr.NetCode32, f.dr.AnimationFrame = tc.start, tc.code, tc.slave
 			if tc.sneak {
 				f.dr.Buffs = uint32(1) << uint32(server.ENCHANT_SNEAK)
 			}

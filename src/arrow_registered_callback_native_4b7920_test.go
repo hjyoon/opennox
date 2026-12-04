@@ -310,7 +310,7 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 			dr.ZVal, dr.ZVal2 = 0, 0
 		}
 		dr.Field_81, dr.Field_82 = uint32(int32(previous.X)), uint32(int32(previous.Y))
-		dr.AnimFrameSlave = 1
+		dr.AnimationFrame = 1
 		dr.UnionEffect().Field_108, dr.UnionEffect().Field_109 = uint32(int32(previous.X)), uint32(int32(previous.Y))
 		dr.UnionEffect().Field_111 = 0xabcddcba
 		if isTail {
@@ -332,7 +332,7 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 				dr.DrawData = nil
 			}
 			if style == "invalid-frame" {
-				dr.AnimFrameSlave = 3
+				dr.AnimationFrame = 3
 			}
 		}
 		expectedDR := *dr
@@ -367,12 +367,12 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		} else if cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr {
 			t.Fatalf("callback mutated native pool/list count: direct=%t", direct)
 		}
-		if !isTail && dr.DrawData != nil && dr.AnimFrameSlave < uint32((*nativeStaticRandomDrawData)(dr.DrawData).count) {
+		if !isTail && dr.DrawData != nil && dr.AnimationFrame < uint32((*nativeStaticRandomDrawData)(dr.DrawData).count) {
 			// Real image rendering records its image identity and clipping cache.
 			// Account for that documented 4C4770 service, not a no-op substitute.
 			expectedDR.Field_0 = expectedDR.Field_0&0x0000ffff | 0x00010000
 			expectedDR.Field_1 = uint32(memmap.Uint16(0x973F18, 88)) | uint32(memmap.Uint16(0x973F18, 76))<<16
-			expectedDR.Field_2 = unsafe.Pointer(c.r.GetBag().ImageByIndex(int(dr.AnimFrameSlave)).C())
+			expectedDR.Field_2 = unsafe.Pointer(c.r.GetBag().ImageByIndex(int(dr.AnimationFrame)).C())
 		}
 		if result != 1 || !bytes.Equal(registeredEffectBytes4B7540(&expectedDR), registeredEffectBytes4B7540(dr)) {
 			t.Fatalf("callback mutated unrelated drawable fields/callback or return: direct=%t", direct)

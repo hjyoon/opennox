@@ -28,7 +28,7 @@ func (d *Drawable) SetTurnUndeadEffect(direction byte, pos image.Point, cosine, 
 	d.Field_117 = math.Float32bits(cosine * 4)
 	d.Field_118 = math.Float32bits(sine * 4)
 	d.Field_119 = 0
-	d.AnimStart = frame
+	d.AnimationStartFrame = frame
 	d.Field_81, d.Field_82 = uint32(pos.X), uint32(pos.Y)
 	d.SecondaryClientUpdateFuncPtr = update
 }

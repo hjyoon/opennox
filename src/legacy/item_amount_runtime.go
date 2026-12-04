@@ -106,8 +106,8 @@ func copyItemAmountAttributes(item *client.Drawable, attrs *itemAmountAttributes
 	fields := (*client.DrawableUnionItem)(unsafe.Pointer(&item.Union))
 	fields.EffectivenessModifier, fields.MaterialModifier = attrs.modifiers[0], attrs.modifiers[1]
 	fields.FirstEnchantment, fields.SecondEnchantment = attrs.modifiers[2], attrs.modifiers[3]
-	fields.Field_112_0 = int16(attrs.field)
-	fields.Field_112_2 = int16(attrs.field >> 16)
+	fields.CurrentCharges = int16(attrs.field)
+	fields.MaxCharges = int16(attrs.field >> 16)
 }
 
 func callItemAmountAction(callback itemAmountAction, pos *ntype.Point32, amount uint32) {

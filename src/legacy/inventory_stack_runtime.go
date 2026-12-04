@@ -77,7 +77,7 @@ func cloneInventoryDrawable(source *client.Drawable) *client.Drawable {
 		drawable.ObjFlags |= 0x40000000
 		*inventoryDrawableItemData(drawable) = *inventoryDrawableItemData(source)
 		drawable.Field_113 = source.Field_113
-		drawable.Field_73_1, drawable.Field_73_2 = source.Field_73_1, source.Field_73_2
+		drawable.ItemDurability, drawable.ItemMaxDurability = source.ItemDurability, source.ItemMaxDurability
 	}
 	return drawable
 }

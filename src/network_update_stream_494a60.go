@@ -114,12 +114,12 @@ func applyFirstUpdateStreamDrawable494A60(
 	hooks updateStreamHooks494A60,
 ) {
 	dr.LastNetworkUpdateFrame = hooks.frame()
-	dr.AnimDir = updateStreamDirection494A60(control)
-	if dr.AnimInd != uint32(animation) {
-		dr.AnimInd = uint32(animation)
-		dr.AnimStart = hooks.frame()
+	dr.AnimationDirection = updateStreamDirection494A60(control)
+	if dr.AnimationState != uint32(animation) {
+		dr.AnimationState = uint32(animation)
+		dr.AnimationStartFrame = hooks.frame()
 	}
-	dr.SetFrameMB(int(frame))
+	dr.SetAnimationFrame_45AB80(int(frame))
 }
 
 func handleUpdateStreamNative494A60(data []byte, hooks updateStreamHooks494A60) int {
@@ -237,13 +237,13 @@ func handleUpdateStreamNative494A60(data []byte, hooks updateStreamHooks494A60) 
 			}
 		}
 		dr.LastNetworkUpdateFrame = hooks.frame()
-		dr.AnimDir = updateStreamDirection494A60(control)
+		dr.AnimationDirection = updateStreamDirection494A60(control)
 		if hasFrame {
-			dr.SetFrameMB(int(drawableFrame))
+			dr.SetAnimationFrame_45AB80(int(drawableFrame))
 		}
-		if dr.AnimInd != uint32(animation) {
-			dr.AnimInd = uint32(animation)
-			dr.AnimStart = hooks.frame()
+		if dr.AnimationState != uint32(animation) {
+			dr.AnimationState = uint32(animation)
+			dr.AnimationStartFrame = hooks.frame()
 		}
 		curX, curY = dr.PosVec.X, dr.PosVec.Y
 	}

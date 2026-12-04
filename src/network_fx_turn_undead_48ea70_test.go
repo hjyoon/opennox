@@ -111,9 +111,9 @@ func TestHandleTurnUndeadFXNative48EA70HighAddress(t *testing.T) {
 		if got, want := math.Float32frombits(dr.Field_118), -float32(direction)/4; got != want {
 			t.Errorf("direction %d velocity Y = %g, want %g", direction, got, want)
 		}
-		if dr.Field_119 != 0 || dr.AnimStart != frame || dr.Field_81 != uint32(pos.X) || dr.Field_82 != uint32(pos.Y) {
+		if dr.Field_119 != 0 || dr.AnimationStartFrame != frame || dr.Field_81 != uint32(pos.X) || dr.Field_82 != uint32(pos.Y) {
 			t.Errorf("direction %d state = damping:%#x frame:%#x origin:(%#x,%#x)",
-				direction, dr.Field_119, dr.AnimStart, dr.Field_81, dr.Field_82)
+				direction, dr.Field_119, dr.AnimationStartFrame, dr.Field_81, dr.Field_82)
 		}
 		if dr.SecondaryClientUpdateFuncPtr != unsafe.Pointer(secondaryMarker) {
 			t.Errorf("direction %d secondary update = %p, want %p", direction, dr.SecondaryClientUpdateFuncPtr, secondaryMarker)

@@ -209,8 +209,8 @@ func equipClientInventoryCode(code uint32) {
 	if slot == 0 {
 		clientItemStorageNative.equippedItemCode = equipped.NetCode32
 	}
-	if item := inventoryDrawableItemData(equipped); item.Field_112_0 >= 0 {
-		setClientCharges(int32(item.Field_112_0), int32(item.Field_112_2))
+	if item := inventoryDrawableItemData(equipped); item.CurrentCharges >= 0 {
+		setClientCharges(int32(item.CurrentCharges), int32(item.MaxCharges))
 	}
 	if code := legacyWords.pendingReturnWeaponCode_6D7BF4; code != 0 {
 		if alternate, _ := findInventoryCode(uint32(code)); alternate != nil {

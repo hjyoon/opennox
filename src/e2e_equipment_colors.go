@@ -62,7 +62,7 @@ func e2eEquipmentColorTarget(mode int) *e2eEquipmentColorSubject {
 			continue
 		}
 		dr := noxClient.Objs.ByNetCode(uint16(code))
-		if dr == nil || hasChatBubble(dr) || int(dr.AnimDir) >= 9 || dr.AnimDir == 4 ||
+		if dr == nil || hasChatBubble(dr) || int(dr.AnimationDirection) >= 9 || dr.AnimationDirection == 4 ||
 			dr.ZVal != 0 || dr.HasEnchant(server.ENCHANT_FREEZE) || dr.HasEnchant(server.ENCHANT_INVULNERABLE) ||
 			!noxClient.Viewport().ToScreenPos(dr.Pos()).In(noxClient.Viewport().Screen) {
 			continue
@@ -85,15 +85,15 @@ func e2eEquipmentColorTarget(mode int) *e2eEquipmentColorSubject {
 		if weapon != clientWeapon || armor != clientArmor {
 			continue // allow the native equipment packets to arrive
 		}
-		animation := int(dr.AnimInd)
-		if mode == 0 && dr.AnimInd == 4 && dr.HasEnchant(server.ENCHANT_SNEAK) {
+		animation := int(dr.AnimationState)
+		if mode == 0 && dr.AnimationState == 4 && dr.HasEnchant(server.ENCHANT_SNEAK) {
 			animation = 53
 		}
 		if mode == 1 {
 			// NPC animation numbers are not player animation numbers. In
 			// particular, NPC state 8 selects player idle animation 0. Avoid
 			// the random attack branches before observing the selector on a copy.
-			if dr.AnimInd >= 1 && dr.AnimInd <= 4 || (dr.AnimInd == 5 || dr.AnimInd == 6) && weapon&0x400 != 0 {
+			if dr.AnimationState >= 1 && dr.AnimationState <= 4 || (dr.AnimationState == 5 || dr.AnimationState == 6) && weapon&0x400 != 0 {
 				continue
 			}
 			probe := *dr
@@ -193,7 +193,7 @@ func e2eCheckEquipmentColorSubject(subject *e2eEquipmentColorSubject) error {
 		} else {
 			continue // flags have a separate draw path, not a material layer
 		}
-		if bit == 0 || bit&(bit-1) != 0 || layer == nil || layer.Frames[dr.AnimDir] == nil {
+		if bit == 0 || bit&(bit-1) != 0 || layer == nil || layer.Frames[dr.AnimationDirection] == nil {
 			return fmt.Errorf("equipment colors: type=%d bit=%#x has no directional layer", item.TypeInd, bit)
 		}
 		for def != nil && def.TypeInd != uint32(item.TypeInd) {
@@ -263,7 +263,7 @@ func e2eCheckEquipmentColorSubject(subject *e2eEquipmentColorSubject) error {
 			data.SetMaterialRGB(slot, int(color.R), int(color.G), int(color.B))
 		}
 		c.r.SetPixBuffer(reference)
-		image := panim.FramesSlice(layer.Frames[dr.AnimDir])[frame]
+		image := panim.FramesSlice(layer.Frames[dr.AnimationDirection])[frame]
 		legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, image)
 		count, err := e2eEquipmentLayerPixels(actual, reference)
 		if err != nil {
@@ -279,7 +279,7 @@ func e2eCheckEquipmentColorSubject(subject *e2eEquipmentColorSubject) error {
 		}
 		layers[kind]++
 		pixels[kind] += count
-		e2eLog.Printf("EQUIPMENT COLOR LAYER VERIFIED: unit=%q item=%s bit=%#x animation=%d frame=%d direction=%d image=%v pixels=%d materials=%v", subject.unit.ID(), def.Name(), bit, subject.animation, frame, dr.AnimDir, c.r.Bag.AsImage(image), count, want[1:7])
+		e2eLog.Printf("EQUIPMENT COLOR LAYER VERIFIED: unit=%q item=%s bit=%#x animation=%d frame=%d direction=%d image=%v pixels=%d materials=%v", subject.unit.ID(), def.Name(), bit, subject.animation, frame, dr.AnimationDirection, c.r.Bag.AsImage(image), count, want[1:7])
 	}
 	if layers[0]+layers[1] == 0 {
 		return fmt.Errorf("equipment colors: no material layers checked")

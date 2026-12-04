@@ -28,7 +28,7 @@ func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 		// TODO: This looks very suspicious. It's just drawing a static frame.
 		//       It would only makes sense if the engine is drawing a map preview of some sort.
 		//       So maybe GameFlag22 means "preview" or even "editor"?
-		frames := panim.FramesSlice(dd.Anim[0].Naked.Frames[dr.AnimDir])
+		frames := panim.FramesSlice(dd.Anim[0].Naked.Frames[dr.AnimationDirection])
 		legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[0])
 		return 1
 	}
@@ -56,7 +56,7 @@ func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 	if fi < 0 {
 		return 0
 	}
-	frames := panim.FramesSlice(panim.Naked.Frames[dr.AnimDir])
+	frames := panim.FramesSlice(panim.Naked.Frames[dr.AnimationDirection])
 	legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
 	c.DrawArmorAndWeapon(vp, dr, npc, panim, fi)
 	var tm *server.Team
@@ -76,10 +76,10 @@ func (c *Client) nox_xxx_spriteNPCInfo_49A4B0(dr *client.Drawable, weapons, armo
 	ptr := (*uint32)(unsafe.Add(unsafe.Pointer(&dr.Union), 0))
 	res := int(*ptr)
 	*ptr = 0
-	switch dr.AnimInd - 1 {
+	switch dr.AnimationState - 1 {
 	case 0, 1, 2, 3:
 		if weapons&0xFFFFFFFC == 0 {
-			if res == 0 || dr.AnimFrameSlave == 0 {
+			if res == 0 || dr.AnimationFrame == 0 {
 				res = c.Server.Rand.Other.Int(23, 24)
 			}
 			*ptr = uint32(res)
@@ -88,7 +88,7 @@ func (c *Client) nox_xxx_spriteNPCInfo_49A4B0(dr *client.Drawable, weapons, armo
 		return sub_4FA280(weapons & 0xFFFFFFFC)
 	case 4, 5:
 		if weapons&0x400 != 0 {
-			if res != 0 && dr.AnimFrameSlave != 0 {
+			if res != 0 && dr.AnimationFrame != 0 {
 				*ptr = uint32(res)
 			} else {
 				res = c.Server.Rand.Other.Int(47, 49)

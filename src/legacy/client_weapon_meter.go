@@ -106,7 +106,7 @@ func drawEquippedWeaponMeter(win *gui.Window, _ *gui.WindowData) int {
 		dial = false
 		progress = 1
 		if weapon := inventoryEquippedDurability(); weapon != nil {
-			current, maximum := float64(weapon.Field_73_1), float64(weapon.Field_73_2)
+			current, maximum := float64(weapon.ItemDurability), float64(weapon.ItemMaxDurability)
 			if current < maximum*memmap.Float64(0x581450, 9608) {
 				meter.shadow = memmap.Uint32(0x85B3FC, 940)
 				dial = true

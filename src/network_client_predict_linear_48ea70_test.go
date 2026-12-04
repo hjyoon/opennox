@@ -117,8 +117,8 @@ func TestHandleClientPredictLinearNative48EA70HighAddress(t *testing.T) {
 	if got := handleClientPredictLinearNative48EA70(data, hooks); got != 14 {
 		t.Fatalf("consumed bytes = %d, want 14", got)
 	}
-	if dr.Field_127 != 0xabcdbeef || dr.AnimStart != 1234 || dr.Field_81 != 1000 || dr.Field_82 != 2000 {
-		t.Fatalf("integer fields = field127:%#x start:%d origin:(%d,%d)", dr.Field_127, dr.AnimStart, dr.Field_81, dr.Field_82)
+	if dr.Field_127 != 0xabcdbeef || dr.AnimationStartFrame != 1234 || dr.Field_81 != 1000 || dr.Field_82 != 2000 {
+		t.Fatalf("integer fields = field127:%#x start:%d origin:(%d,%d)", dr.Field_127, dr.AnimationStartFrame, dr.Field_81, dr.Field_82)
 	}
 	if got := math.Float32frombits(dr.Field_117); got != 1.5 {
 		t.Fatalf("velocity X = %g, want 1.5", got)
@@ -159,12 +159,12 @@ func TestHandleClientPredictLinearNative48EA70Guards(t *testing.T) {
 
 func TestClientPredictLinearPosition4CA540(t *testing.T) {
 	dr := &client.Drawable{
-		AnimStart: 100,
-		Field_81:  100,
-		Field_82:  200,
-		Field_117: math.Float32bits(2),
-		Field_118: math.Float32bits(-1),
-		Field_119: math.Float32bits(0.25),
+		AnimationStartFrame: 100,
+		Field_81:            100,
+		Field_82:            200,
+		Field_117:           math.Float32bits(2),
+		Field_118:           math.Float32bits(-1),
+		Field_119:           math.Float32bits(0.25),
 	}
 	if got := clientPredictLinearPosition4CA540(dr, 100); got != image.Pt(102, 199) {
 		t.Fatalf("one-step position = %v, want (102,199)", got)
@@ -176,12 +176,12 @@ func TestClientPredictLinearPosition4CA540(t *testing.T) {
 
 func TestUpdateClientPredictLinearNative4CA540HighAddress(t *testing.T) {
 	dr := &client.Drawable{
-		AnimStart: 100,
-		Field_81:  100,
-		Field_82:  200,
-		Field_117: math.Float32bits(2),
-		Field_118: math.Float32bits(-1),
-		Field_119: math.Float32bits(0.25),
+		AnimationStartFrame: 100,
+		Field_81:            100,
+		Field_82:            200,
+		Field_117:           math.Float32bits(2),
+		Field_118:           math.Float32bits(-1),
+		Field_119:           math.Float32bits(0.25),
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
@@ -223,7 +223,7 @@ func TestUpdateClientPredictLinearNative4CA540HighAddress(t *testing.T) {
 }
 
 func TestUpdateClientPredictLinearNative4CA540Removal(t *testing.T) {
-	dr := &client.Drawable{AnimStart: 7, Field_81: 100, Field_82: 200}
+	dr := &client.Drawable{AnimationStartFrame: 7, Field_81: 100, Field_82: 200}
 	removed := 0
 	hooks := clientPredictLinearUpdateHooks4CA540{
 		frame: func() uint32 { return 7 },

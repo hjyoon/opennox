@@ -50,7 +50,7 @@ func releaseReflectiveShields() int32 {
 }
 
 func Nox_xxx_drawShield_499810(view *noxrender.Viewport, d *client.Drawable) {
-	direction := int(d.AnimDir)
+	direction := int(d.AnimationDirection)
 	if direction >= len(reflectiveShieldTypes) {
 		return
 	}

@@ -112,7 +112,7 @@ func TestManaBombCancelOriginal492B09(t *testing.T) {
 					if fail {
 						return nil
 					}
-					d := &client.Drawable{PosVec: pos, ZVal: uint16(pattern), VelZ: int8(in.Fill), Field_74_4: in.Fill, Field_127: pattern}
+					d := &client.Drawable{PosVec: pos, ZVal: uint16(pattern), VelZ: int8(in.Fill), AngleOrIdleState: in.Fill, Field_127: pattern}
 					e := d.UnionEffect()
 					e.Field_108, e.Field_109, e.Field_110, e.Field_111, e.Field_112 = pattern, pattern, pattern, pattern, pattern
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(d)) <= math.MaxUint32 {
@@ -123,10 +123,10 @@ func TestManaBombCancelOriginal492B09(t *testing.T) {
 				},
 				activate: func(d *client.Drawable) {
 					e := d.UnionEffect()
-					states = append(states, activation{ids[d], [2]int{d.PosVec.X, d.PosVec.Y}, [5]uint32{e.Field_108, e.Field_109, e.Field_110, e.Field_111, e.Field_112}, int16(d.ZVal), d.VelZ, d.Field_74_4})
+					states = append(states, activation{ids[d], [2]int{d.PosVec.X, d.PosVec.Y}, [5]uint32{e.Field_108, e.Field_109, e.Field_110, e.Field_111, e.Field_112}, int16(d.ZVal), d.VelZ, d.AngleOrIdleState})
 					trace = append(trace, map[string]any{"service": "activate", "id": ids[d]})
 					before, scrubbed := initial[d], *d
-					scrubbed.ZVal, scrubbed.VelZ, scrubbed.Field_74_4 = before.ZVal, before.VelZ, before.Field_74_4
+					scrubbed.ZVal, scrubbed.VelZ, scrubbed.AngleOrIdleState = before.ZVal, before.VelZ, before.AngleOrIdleState
 					*scrubbed.UnionEffect() = *before.UnionEffect()
 					if !reflect.DeepEqual(scrubbed, before) {
 						t.Fatal("write outside original declared stores")

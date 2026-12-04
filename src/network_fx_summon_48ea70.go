@@ -45,13 +45,13 @@ func handleSummonFXNative48EA70(data []byte, hooks summonFXHooks48EA70) int {
 		return 12
 	}
 	child.PosVec = readPosition()
-	child.AnimDir = hooks.direction(direction)
-	child.AnimInd = 8
+	child.AnimationDirection = hooks.direction(direction)
+	child.AnimationState = 8
 	state := parent.UnionSummon()
 	state.Child = child
 	state.Lifetime = lifetime
 	state.ID = id
-	parent.AnimStart = hooks.frame()
+	parent.AnimationStartFrame = hooks.frame()
 	return 12
 }
 

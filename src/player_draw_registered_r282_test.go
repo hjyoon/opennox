@@ -279,7 +279,7 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 	dr.PosVec = image.Pt(20, 20)
 	dr.PreviousPositionX, dr.PreviousPositionY, dr.PositionUpdateFrame = 20, 20, 1
 	dr.DrawData, dr.DrawFuncPtr = unsafe.Pointer(dd), legacy.Get_nox_thing_player_draw()
-	dr.AnimInd, dr.AnimDir, dr.AnimFrameSlave = 1, tc.dir, 1
+	dr.AnimationState, dr.AnimationDirection, dr.AnimationFrame = 1, tc.dir, 1
 	cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0 = 1, dr
 	if !client.IsRegisteredDrawFunc(dr.DrawFuncPtr) || s.Players.ByID(10) != pl || dr.Client() != cl {
 		t.Fatal("fixture did not establish actual callback/player/drawable ownership")

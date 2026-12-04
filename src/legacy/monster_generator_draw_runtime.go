@@ -48,7 +48,7 @@ func monsterGeneratorDrawNativeHooks4BC750(vp *noxrender.Viewport, dr *client.Dr
 		},
 		netcode: func() uint32 { return dr.NetCode32 },
 		frame:   gameFrame,
-		slave:   func() uint32 { return dr.AnimFrameSlave },
+		slave:   func() uint32 { return dr.AnimationFrame },
 		random: func(min, max int32, _ string, _ int32) int32 {
 			return commonRandomIntMinMax(min, max)
 		},

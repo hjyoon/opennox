@@ -14,11 +14,11 @@ import (
 func TestDrawSummonEffect4B7D00HighAddress(t *testing.T) {
 	anim := &summonAnimateDrawData4B7D00{frameCount: 4, frameDelay: 1, animationKind: 2}
 	parent := &client.Drawable{
-		PosVec:         image.Pt(100, 200),
-		NetCode32:      3,
-		AnimFrameSlave: 17,
-		AnimStart:      90,
-		DrawData:       unsafe.Pointer(anim),
+		PosVec:              image.Pt(100, 200),
+		NetCode32:           3,
+		AnimationFrame:      17,
+		AnimationStartFrame: 90,
+		DrawData:            unsafe.Pointer(anim),
 	}
 	child := &client.Drawable{}
 	parent.UnionSummon().Child = child
@@ -58,8 +58,8 @@ func TestDrawSummonEffect4B7D00HighAddress(t *testing.T) {
 	if got != 1 || animateCalls != 27 || childAlpha != 127 {
 		t.Fatalf("result=%d animateCalls=%d childAlpha=%d", got, animateCalls, childAlpha)
 	}
-	if parent.PosVec != image.Pt(100, 200) || parent.AnimFrameSlave != 17 || anim.animationKind != 2 {
-		t.Fatalf("restored parent = pos:%v frame:%d kind:%d", parent.PosVec, parent.AnimFrameSlave, anim.animationKind)
+	if parent.PosVec != image.Pt(100, 200) || parent.AnimationFrame != 17 || anim.animationKind != 2 {
+		t.Fatalf("restored parent = pos:%v frame:%d kind:%d", parent.PosVec, parent.AnimationFrame, anim.animationKind)
 	}
 	if parent.UnionSummon().Child != child {
 		t.Fatalf("native child pointer changed: got %p want %p", parent.UnionSummon().Child, child)
@@ -67,7 +67,7 @@ func TestDrawSummonEffect4B7D00HighAddress(t *testing.T) {
 }
 
 func TestDrawSummonEffect4B7D00FinalAndExpired(t *testing.T) {
-	parent := &client.Drawable{PosVec: image.Pt(20, 30), AnimStart: 100}
+	parent := &client.Drawable{PosVec: image.Pt(20, 30), AnimationStartFrame: 100}
 	child := &client.Drawable{}
 	parent.UnionSummon().Child = child
 	parent.UnionSummon().Lifetime = 10

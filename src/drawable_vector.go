@@ -117,7 +117,7 @@ func (c *Client) drawAnimVector(vp *noxrender.Viewport, dr *client.Drawable, ani
 	if fi < 0 {
 		return 0
 	}
-	frames := ani.FramesSlice(int(dr.AnimDir))
+	frames := ani.FramesSlice(int(dr.AnimationDirection))
 	legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
 	return 1
 }
@@ -127,7 +127,7 @@ func (c *Client) DrawAnimState(vp *noxrender.Viewport, dr *client.Drawable) int 
 	dd := (*client.AnimationStateDrawData)(dr.DrawData)
 	var ind int32
 	if flags&2 != 0 {
-		dr.AnimStart = c.Server.Frame()
+		dr.AnimationStartFrame = c.Server.Frame()
 		ind = 0
 	} else if flags&4 != 0 {
 		ind = 1
@@ -136,7 +136,7 @@ func (c *Client) DrawAnimState(vp *noxrender.Viewport, dr *client.Drawable) int 
 	}
 	ani := &dd.Anim[ind]
 	if ani.Kind == client.AnimLoop {
-		dr.AnimStart = c.Server.Frame()
+		dr.AnimationStartFrame = c.Server.Frame()
 	}
 	if ani.Cnt40 == 0 {
 		return 1
@@ -149,13 +149,13 @@ func (c *Client) getAnimFrameInd(dr *client.Drawable, ani *client.AnimationVecto
 	// Preserve EAX's sign before widening to a native int on 64-bit hosts.
 	switch ani.Kind {
 	case client.AnimOneShot:
-		ind := int(int32((c.Server.Frame() - dr.AnimStart) / (uint32(ani.Val42) + 1)))
+		ind := int(int32((c.Server.Frame() - dr.AnimationStartFrame) / (uint32(ani.Val42) + 1)))
 		if ind >= int(ani.Cnt40) {
 			ind = int(ani.Cnt40) - 1
 		}
 		return ind
 	case client.AnimOneShotRemove:
-		ind := int(int32((c.Server.Frame() - dr.AnimStart) / (uint32(ani.Val42) + 1)))
+		ind := int(int32((c.Server.Frame() - dr.AnimationStartFrame) / (uint32(ani.Val42) + 1)))
 		if ind >= int(ani.Cnt40) {
 			c.DeleteDrawable_45A4E0(dr)
 			return -1
@@ -170,7 +170,7 @@ func (c *Client) getAnimFrameInd(dr *client.Drawable, ani *client.AnimationVecto
 	case client.AnimRandom:
 		return c.Server.Rand.Other.Int(0, int(ani.Cnt40)-1)
 	case client.AnimSlave:
-		return int(int32(dr.AnimFrameSlave))
+		return int(int32(dr.AnimationFrame))
 	default:
 		return 0
 	}

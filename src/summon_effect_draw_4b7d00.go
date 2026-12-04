@@ -35,7 +35,7 @@ func drawSummonEffect4B7D00(dr *client.Drawable, hooks summonEffectDrawHooks4B7D
 	}
 	now := hooks.frame()
 	data := dr.UnionSummon()
-	elapsed := now - dr.AnimStart
+	elapsed := now - dr.AnimationStartFrame
 	lifetime := uint32(data.Lifetime)
 	if elapsed >= lifetime {
 		if data.Child != nil {
@@ -53,14 +53,14 @@ func drawSummonEffect4B7D00(dr *client.Drawable, hooks summonEffectDrawHooks4B7D
 	anim := (*summonAnimateDrawData4B7D00)(dr.DrawData)
 	if anim != nil && anim.frameCount != 0 {
 		originalPos := dr.PosVec
-		originalFrame := dr.AnimFrameSlave
+		originalFrame := dr.AnimationFrame
 		phase := uint32(0)
 		for i := 0; i < 26; i++ {
 			if phase >= uint32(anim.frameCount) {
 				phase = 0
 			}
 			frame := (phase + now + dr.NetCode32) / (uint32(anim.frameDelay) + 1)
-			dr.AnimFrameSlave = frame % uint32(anim.frameCount)
+			dr.AnimationFrame = frame % uint32(anim.frameCount)
 			anim.animationKind = 5
 			off := hooks.trig(i)
 			dr.PosVec = originalPos.Add(image.Pt(2*off.X, 2*off.Y))
@@ -70,7 +70,7 @@ func drawSummonEffect4B7D00(dr *client.Drawable, hooks summonEffectDrawHooks4B7D
 			phase++
 		}
 		dr.PosVec = originalPos
-		dr.AnimFrameSlave = originalFrame
+		dr.AnimationFrame = originalFrame
 		anim.animationKind = 2
 	}
 

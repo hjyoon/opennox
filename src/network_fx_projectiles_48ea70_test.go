@@ -129,7 +129,7 @@ func TestHandleSentryRayFXNative48EA70HighAddress(t *testing.T) {
 	effect := dr.UnionEffect()
 	if effect.Field_108 != uint32(128)<<12 || effect.Field_109 != uint32(237)<<12 ||
 		effect.Field_110 != 1 || effect.Field_111 != 100 || effect.Field_112 != 105 ||
-		dr.Field_74_4 != 0 || dr.ZVal != 22 || dr.VelZ != -4 {
+		dr.AngleOrIdleState != 0 || dr.ZVal != 22 || dr.VelZ != -4 {
 		t.Fatalf("drawable = %+v, effect = %+v", dr, effect)
 	}
 	if !reflect.DeepEqual(data, before) {
@@ -229,7 +229,7 @@ func TestHandleRicochetFXNative48EA70HighAddress(t *testing.T) {
 		effect := dr.UnionEffect()
 		if effect.Field_108 != uint32(pos.X)<<12 || effect.Field_109 != uint32(pos.Y)<<12 ||
 			effect.Field_110 != 1333 || effect.Field_111 != 200 || effect.Field_112 != 205 ||
-			dr.Field_74_4 != 0 || dr.ZVal != 20 || dr.VelZ != -5 {
+			dr.AngleOrIdleState != 0 || dr.ZVal != 20 || dr.VelZ != -5 {
 			t.Fatalf("drawable %d = %+v, effect = %+v", i, dr, effect)
 		}
 	}

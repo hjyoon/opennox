@@ -509,9 +509,9 @@ func TestComplexObjectVisualStateNative519410(t *testing.T) {
 	if state.Code != 2 || state.TypeID != 4 || state.X != 10 || state.Y != 20 || state.Direction != 8 || state.Animation != 5 || state.Frame != 9 {
 		t.Fatalf("decoded state = %+v", state)
 	}
-	dr := &client.Drawable{AnimFrameSlave: 3, AnimInd: 4, AnimStart: 5}
+	dr := &client.Drawable{AnimationFrame: 3, AnimationState: 4, AnimationStartFrame: 5}
 	applyComplexObjectVisualState519410(dr, state, 100)
-	if dr.LastNetworkUpdateFrame != 100 || dr.AnimFrameSlave != 9 || dr.Field_78 != 3 || dr.AnimDir != 8 || dr.AnimInd != 5 || dr.AnimStart != 100 {
+	if dr.LastNetworkUpdateFrame != 100 || dr.AnimationFrame != 9 || dr.PreviousAnimationFrame != 3 || dr.AnimationDirection != 8 || dr.AnimationState != 5 || dr.AnimationStartFrame != 100 {
 		t.Fatalf("drawable state was not applied through native fields: %+v", dr)
 	}
 	if _, ok := decodeSimpleObjectVisualState519410(data[:8]); ok {

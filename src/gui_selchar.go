@@ -650,7 +650,7 @@ func showCampaignSaveWindow_46D580() {
 	if sub_450560() && !sub_450570() {
 		legacy.Nox_xxx_wnd_46ABB0(saveButton, 0)
 	} else {
-		switch c.ClientPlayerUnit().AnimInd {
+		switch c.ClientPlayerUnit().AnimationState {
 		case 1, 2, 51:
 			legacy.Nox_xxx_wnd_46ABB0(saveButton, 0)
 		default:

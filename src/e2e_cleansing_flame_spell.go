@@ -341,7 +341,7 @@ func (f *e2eCleansingFlameFixture) observeTick() {
 				if dr != nil {
 					e2eLog.Printf("CLEANSING FLAME DRAWABLE STATE: wire=%d class=%x secondary=%p expected=%p listed=%d client=%v initial=%d,%d velocity=%x,%x damping=%x frame=%d start=%d",
 						p.wire, uint32(dr.Class()), dr.SecondaryClientUpdateFuncPtr, legacy.Get_nox_xxx_sprite_4CA540(), dr.InClientUpdateList, dr.PosVec,
-						dr.Field_81, dr.Field_82, dr.Field_117, dr.Field_118, dr.Field_119, now, dr.AnimStart)
+						dr.Field_81, dr.Field_82, dr.Field_117, dr.Field_118, dr.Field_119, now, dr.AnimationStartFrame)
 				}
 			}
 			if dr != nil && dr.SecondaryClientUpdateFuncPtr == legacy.Get_nox_xxx_sprite_4CA540() && dr.InClientUpdateList != 0 {

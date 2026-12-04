@@ -305,7 +305,7 @@ func (c *Client) applyMotionDrawQuality_4765F0(vp *noxrender.Viewport) {
 	c.savedHighResFloors_6E008C = legacy.Get_nox_client_highResFloors_154952()
 	c.savedHighResFrontWalls_6E0090 = legacy.Get_nox_client_highResFrontWalls_80820()
 	if dr := c.ClientPlayerUnit(); dr != nil && !nox_client_lockHighResFloors_1193152 {
-		animation := dr.AnimInd
+		animation := dr.AnimationState
 		if (animation == 3 || animation == 6 || animation == 45) && (vp.World.Min.X-c.previousQualityViewX_6E0100 >= 4 || vp.World.Min.Y-c.previousQualityViewY_6E0104 >= 4) {
 			legacy.Set_nox_client_highResFloors_154952(0)
 			legacy.Set_nox_client_highResFrontWalls_80820(0)
@@ -433,7 +433,7 @@ func (c *Client) drawOverlaySprites_475FE0(vp *noxrender.Viewport) {
 }
 
 func drawableSortKey4761B0(dr, player *client.Drawable) int32 {
-	dirOff := uintptr(dr.Field_74_4) * 8
+	dirOff := uintptr(dr.AngleOrIdleState) * 8
 	dirX := memmap.Int32(0x587000, 196184+dirOff)
 	dirY := memmap.Int32(0x587000, 196188+dirOff)
 	y := int32(dr.PosVec.Y)
@@ -552,7 +552,7 @@ LOOP:
 		class := dr.Class()
 		if !((class&6 == 0) || c.srv.Frame()-dr.LastNetworkUpdateFrame <= 5) {
 			if class&2 != 0 {
-				animation := dr.AnimInd
+				animation := dr.AnimationState
 				if !(animation == 9 || animation == 10) {
 					continue
 				}
@@ -707,7 +707,7 @@ func (c *Client) drawableUpdateLight(dr *client.Drawable) bool {
 		return true
 	} else if dr.Class()&0x2 == 0 || dr.Class()&0x80000 != 0 {
 		return false
-	} else if dr.AnimInd == 10 {
+	} else if dr.AnimationState == 10 {
 		dr.SetLightIntensity(0.0)
 		return true
 	}

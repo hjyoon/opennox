@@ -194,8 +194,8 @@ func Nox_client_inventoryItemState(thingType uint32) (found bool, count uint32, 
 			}
 			count += uint32(cell.count)
 			if !found {
-				currentHealth = uint16(cell.drawable.Field_73_1)
-				maximumHealth = uint16(cell.drawable.Field_73_2)
+				currentHealth = uint16(cell.drawable.ItemDurability)
+				maximumHealth = uint16(cell.drawable.ItemMaxDurability)
 				found = true
 			}
 		}

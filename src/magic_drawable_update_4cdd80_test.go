@@ -123,7 +123,7 @@ func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 			spark.LightColor.R != 128 || spark.LightColor.G != 128 || spark.LightColor.B != 255 ||
 			effect.Field_108 != uint32(140)<<12 || effect.Field_109 != uint32(240)<<12 ||
 			effect.Field_110 != 0 || effect.Field_111 != 700 || effect.Field_112 != 700+lifetime ||
-			spark.Field_74_4 != 0 || spark.ZVal != 5 || spark.ZVal2 != 6 || spark.VelZ != 0 {
+			spark.AngleOrIdleState != 0 || spark.ZVal != 5 || spark.ZVal2 != 6 || spark.VelZ != 0 {
 			t.Fatalf("spark %d not initialized: %+v, %+v", index, spark, effect)
 		}
 	}

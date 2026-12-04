@@ -521,14 +521,14 @@ type DrawableUnion struct {
 }
 
 type DrawableUnionMonster struct {
-	Field_108_0 uint8 // 108, 432
-	Field_108_1 uint8 // 108, 433
-	Field_108_2 uint16
-	Field_109   uint32 // 109, 436
-	Field_110   uint32 // 110, 440
-	Field_111   uint32 // 111, 444
-	Field_112_0 int16  // 112, 448
-	Field_112_2 int16  // 112, 450
+	AcceptedDirection        uint8 // PE32 drawable +0x1B0. Updated by 004BC1FE after the turn delay.
+	Field_108_1              uint8 // 108, 433
+	Field_108_2              uint16
+	LastDirectionChangeFrame uint32 // PE32 drawable +0x1B4. Updated by 004BC1F2.
+	Field_110                uint32 // 110, 440
+	Field_111                uint32 // 111, 444
+	Field_112_0              int16  // 112, 448
+	Field_112_2              int16  // 112, 450
 }
 
 // DrawableUnionItem holds the item modifiers in their native slot order.
@@ -538,8 +538,8 @@ type DrawableUnionItem struct {
 	MaterialModifier      unsafe.Pointer // 109, 436
 	FirstEnchantment      unsafe.Pointer // 110, 440
 	SecondEnchantment     unsafe.Pointer // 111, 444
-	Field_112_0           int16          // 112, 448
-	Field_112_2           int16          // 112, 450
+	CurrentCharges        int16          // PE32 drawable +0x1C0. A negative value hides the count.
+	MaxCharges            int16          // PE32 drawable +0x1C2. Stored with the current count by 00467930.
 }
 
 type DrawableUnionEffect struct {
@@ -560,14 +560,15 @@ type DrawableUnionSummon struct {
 	ID       uint16
 }
 
+// DrawableUnionDoor holds the lock overlay state and image handles used by 004BC9E0.
 type DrawableUnionDoor struct {
-	Field_108_0 uint8                 // 108, 432
-	Field_108_1 uint8                 // 108, 433
-	Field_108_2 uint16                // TODO: uint8?
-	Field_109   noxrender.ImageHandle // 109, 436
-	Field_110   noxrender.ImageHandle // 110, 440
-	Field_111   noxrender.ImageHandle // 111, 444
-	Field_112   noxrender.ImageHandle // 112, 448
+	LockOverlayState  uint8                 // PE32 drawable +0x1B0. State 1 shows the lock in Quest.
+	LockKind          uint8                 // PE32 drawable +0x1B1. Kind 1 selects the silver lock.
+	Field_108_2       uint16                // PE32 drawable +0x1B2.
+	SilverLockSEImage noxrender.ImageHandle // PE32 drawable +0x1B4.
+	SilverLockSWImage noxrender.ImageHandle // PE32 drawable +0x1B8.
+	GoldLockSWImage   noxrender.ImageHandle // PE32 drawable +0x1BC.
+	GoldLockSEImage   noxrender.ImageHandle // PE32 drawable +0x1C0.
 }
 
 type Drawable struct {
@@ -609,23 +610,23 @@ type Drawable struct {
 	Field_66                     uint32         // 66, 264
 	Field_67                     uint32         // 67, 268
 	Field_68                     uint32         // 68, 272
-	AnimInd                      uint32         // 69, 276
+	AnimationState               uint32         // PE32 +0x114. Selects the animation data.
 	XStatusFlags                 uint32         // PE32 offset 280. Status flags received from opcode 0x65 at 0048FDFC.
 	MinimapReasons               uint8          // PE32 offset 0x11C.
 	Field_71_1                   uint8          // 71, 285
 	Field_71_2                   uint16         // 71, 286
 	LastNetworkUpdateFrame       uint32         // PE32 offset 0x120.
-	Field_73_1                   uint16         // 73, 292
-	Field_73_2                   uint16         // 73, 294
+	ItemDurability               uint16         // PE32 +0x124. Updated by 004675E0.
+	ItemMaxDurability            uint16         // PE32 +0x126. Updated by 004675E0.
 	VelZ                         int8           // 74, 296
-	AnimDir                      byte           // 74, 297
+	AnimationDirection           byte           // PE32 +0x129. Direction used by animation vectors.
 	Weight                       byte           // 74, 298
-	Field_74_4                   byte           // 74, 299
+	AngleOrIdleState             byte           // PE32 +0x12B. Door and particle angle or monster idle state.
 	DrawFuncPtr                  unsafe.Pointer // 75, 300, (*DrawFuncPtr)(uint32_t*, nox_drawable*) same as CObjectType->draw_func
 	DrawData                     unsafe.Pointer // 76, 304
-	AnimFrameSlave               uint32         // 77, 308
-	Field_78                     uint32         // 78, 312
-	AnimStart                    uint32         // 79, 316
+	AnimationFrame               uint32         // PE32 +0x134. Frame supplied by the caller or update callback.
+	PreviousAnimationFrame       uint32         // PE32 +0x138. Saved by 0045AB80 before the frame changes.
+	AnimationStartFrame          uint32         // PE32 +0x13C. Used by animation and effect callbacks.
 	LastActivationFrame          uint32         // PE32 +0x140. Set by 0045A360 and refreshed by 0048E970.
 	Field_81                     uint32         // 81, 324
 	Field_82                     uint32         // 82, 328
@@ -749,7 +750,7 @@ func (s *Drawable) SetPos(p image.Point) {
 	s.PosVec = p
 }
 
-func (s *Drawable) Point8() image.Point {
+func (s *Drawable) PreviousPosition() image.Point {
 	return image.Point{
 		X: int(s.PreviousPositionX),
 		Y: int(s.PreviousPositionY),
@@ -846,10 +847,10 @@ func (s *Drawable) HasEffect_496020(kind int) bool {
 	return false
 }
 
-func (s *Drawable) SetFrameMB(a2 int) { // Nox_xxx_spriteSetFrameMB_45AB80
-	if !s.Class().Has(object.ClassMonster) || s.SubClass()&0x40000 == 0 || s.AnimInd != 8 {
-		s.Field_78 = s.AnimFrameSlave
-		s.AnimFrameSlave = uint32(a2)
+func (s *Drawable) SetAnimationFrame_45AB80(frame int) {
+	if !s.Class().Has(object.ClassMonster) || s.SubClass()&0x40000 == 0 || s.AnimationState != 8 {
+		s.PreviousAnimationFrame = s.AnimationFrame
+		s.AnimationFrame = uint32(frame)
 	}
 }
 
@@ -865,7 +866,7 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	s.Weight = typ.Weight
 	s.DrawFuncPtr = typ.DrawFunc
 	s.DrawData = typ.DrawData
-	s.AnimFrameSlave = typ.Field_60
+	s.AnimationFrame = typ.Field_60
 	s.ClientUpdateFuncPtr = typ.ClientUpdate
 	s.AudioLoop = typ.AudioLoop
 	s.LightFlags = uint32(typ.LightFlags)
@@ -905,9 +906,8 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 		d.MaterialModifier = nil
 		d.FirstEnchantment = nil
 		d.SecondEnchantment = nil
-		// TODO: or was it uint32?
-		d.Field_112_0 = -1
-		d.Field_112_2 = -1
+		d.CurrentCharges = -1
+		d.MaxCharges = -1
 	}
 }
 

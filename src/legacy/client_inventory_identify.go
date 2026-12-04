@@ -127,7 +127,7 @@ func drawInventoryIdentify(left, top int) uintptr {
 
 func clientInventoryDescribeDurability(d clientInventoryDescription, item *client.Drawable, cooperative bool) {
 	if cooperative {
-		if item.Field_73_2 == 0 {
+		if item.ItemMaxDurability == 0 {
 			d.label("IdentifyDurabilityIndestructable", 2583)
 			return
 		}
@@ -145,7 +145,7 @@ func clientInventoryDescribeDurability(d clientInventoryDescription, item *clien
 		{"IdentifyDurabilitySevere", 2607},
 		{"IdentifyDurabilityIndestructable", 2591},
 	}
-	label := labels[itemHealthBucket57B190(uint16(item.Field_73_1), uint16(item.Field_73_2))]
+	label := labels[itemHealthBucket57B190(uint16(item.ItemDurability), uint16(item.ItemMaxDurability))]
 	d.label(label.key, label.line)
 }
 
@@ -295,7 +295,7 @@ func inventoryPreHitAmount(drawable *client.Drawable, effect unsafe.Pointer) flo
 }
 
 func inventoryIdentifyDurability(item *client.Drawable) (current, maximum float32) {
-	current, maximum = float32(item.Field_73_1), float32(item.Field_73_2)
+	current, maximum = float32(item.ItemDurability), float32(item.ItemMaxDurability)
 	if uint32(item.ObjClass)&0x13001000 == 0 {
 		return current, maximum
 	}

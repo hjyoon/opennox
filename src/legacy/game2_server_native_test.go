@@ -284,9 +284,9 @@ func TestGame2ServerNativePinnedDrawables(t *testing.T) {
 	parent.ObjClass = 2
 	parent.ObjSubClass = 0
 	parent.ObjFlags = 0x80000000
-	parent.AnimInd = 7
-	parent.AnimFrameSlave = 0x12345678
-	parent.Field_78 = 0xABCDEF01
+	parent.AnimationState = 7
+	parent.AnimationFrame = 0x12345678
+	parent.PreviousAnimationFrame = 0xABCDEF01
 	want := *parent
 	childBefore := *child
 	for i := 0; i < 3; i++ {
@@ -297,8 +297,8 @@ func TestGame2ServerNativePinnedDrawables(t *testing.T) {
 		if game2ServerFixtureCall(false, 0x45A990, parent.C(), 0, 0) != uintptr(parent.C()) {
 			t.Fatal("pinned owner active entry identity")
 		}
-		want.Field_78 = want.AnimFrameSlave
-		want.AnimFrameSlave = 0xFFFFFFEF
+		want.PreviousAnimationFrame = want.AnimationFrame
+		want.AnimationFrame = 0xFFFFFFEF
 		want.ObjFlags |= 4
 		for _, entry := range []uint32{0x459EC0, 0x45A010, 0x45A070} {
 			if game2ServerFixtureCall(false, entry, parent.C(), 0, 0) != uintptr(child.C()) {

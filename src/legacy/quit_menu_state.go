@@ -106,7 +106,7 @@ func Sub_445C40() {
 		return
 	}
 	if local := AsDrawableP(*memmap.PtrPtr(0x852978, 8)); local != nil && noxflags.HasGame(noxflags.GameModeCoop) {
-		switch local.AnimInd {
+		switch local.AnimationState {
 		case 1, 2, 51:
 			return
 		}

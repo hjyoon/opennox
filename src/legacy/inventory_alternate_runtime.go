@@ -53,7 +53,7 @@ func SwapAlternateEquipment_4672C0() {
 		return
 	}
 	player := LocalClientPlayer_853BB0()
-	if player == nil || playerDrawable.AnimInd == 34 {
+	if player == nil || playerDrawable.AnimationState == 34 {
 		return
 	}
 	cursor := memmap.PtrT[ntype.Point32](0x5D4594, 1062572)

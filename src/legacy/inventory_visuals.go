@@ -138,7 +138,7 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 	data := render.Data()
 	data.SetAlphaEnabled(true)
 	data.SetAlpha(0x40)
-	durability, maximum := float64(drawable.Field_73_1), float64(drawable.Field_73_2)
+	durability, maximum := float64(drawable.ItemDurability), float64(drawable.ItemMaxDurability)
 	color := uint32(0x80000000)
 	if durability < maximum*memmap.Float64(0x581450, 9608) {
 		color = memmap.Uint32(0x85B3FC, 940)
@@ -168,8 +168,8 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 	}
 	item := (*client.DrawableUnionItem)(unsafe.Pointer(&drawable.Union))
 	if inventoryOwner.mode == 6 {
-		depletedAmmo := drawable.ObjClass&0x1000 != 0 && item.Field_112_2 != 0 && item.Field_112_0 < item.Field_112_2
-		if (drawable.Field_73_1 == drawable.Field_73_2 || drawable.Field_73_2 == 0) && !depletedAmmo {
+		depletedAmmo := drawable.ObjClass&0x1000 != 0 && item.MaxCharges != 0 && item.CurrentCharges < item.MaxCharges
+		if (drawable.ItemDurability == drawable.ItemMaxDurability || drawable.ItemMaxDurability == 0) && !depletedAmmo {
 			render.DrawRectFilledAlpha(int(x), int(y), 50, 50)
 		}
 	}
@@ -178,8 +178,8 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 		data.SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
 		render.DrawString(font, strconv.Itoa(int(cell.count)), image.Pt(int(x+6), int(y+6)))
 	}
-	if drawable.ObjClass&0x13001000 != 0 && item.Field_112_0 >= 0 {
-		text := strconv.Itoa(int(item.Field_112_0))
+	if drawable.ObjClass&0x13001000 != 0 && item.CurrentCharges >= 0 {
+		text := strconv.Itoa(int(item.CurrentCharges))
 		data.SetTextColor(noxcolor.RGBA5551(clientRenderColors.blue))
 		width := int32(render.GetStringSizeWrapped(font, text, 0).X)
 		render.DrawString(font, text, image.Pt(int(x-width+44), int(y+6)))

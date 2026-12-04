@@ -323,7 +323,7 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 				shield.ZVal, shield.ZVal2 = 0xfffe, 0xfffd
 			}
 			if style == "animation-end" {
-				shield.AnimStart = frame - 10
+				shield.AnimationStartFrame = frame - 10
 			}
 			if style == "nil-data" {
 				shield.DrawData = nil

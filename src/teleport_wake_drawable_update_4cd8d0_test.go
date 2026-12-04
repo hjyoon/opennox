@@ -37,7 +37,7 @@ func TestUpdateTeleportWakeDrawable4CD8D0(t *testing.T) {
 	effect := spark.UnionEffect()
 	if effect.Field_108 != uint32(spark.PosVec.X)<<12 || effect.Field_109 != uint32(spark.PosVec.Y)<<12 ||
 		effect.Field_110 != 1 || effect.Field_111 != 100 || effect.Field_112 != 110 ||
-		spark.Field_74_4 != 0 || spark.ZVal != 0 || spark.VelZ != 3 {
+		spark.AngleOrIdleState != 0 || spark.ZVal != 0 || spark.VelZ != 3 {
 		t.Fatalf("spark = %+v, effect = %+v", spark, effect)
 	}
 }

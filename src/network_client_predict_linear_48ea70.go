@@ -77,7 +77,7 @@ func handleClientPredictLinearNative48EA70(data []byte, hooks clientPredictLinea
 	dr.Field_117 = math.Float32bits(float32(state.VelocityX) * 0.0625)
 	dr.Field_118 = math.Float32bits(float32(state.VelocityY) * 0.0625)
 	dr.Field_119 = math.Float32bits(float32(state.Damping) * 0.0625)
-	dr.AnimStart = hooks.frame()
+	dr.AnimationStartFrame = hooks.frame()
 	dr.Field_81 = uint32(state.Pos.X)
 	dr.Field_82 = uint32(state.Pos.Y)
 	dr.SecondaryClientUpdateFuncPtr = hooks.secondaryUpdate
@@ -119,7 +119,7 @@ func clientPredictLinearPosition4CA540(dr *client.Drawable, frame uint32) image.
 	velocityY := float64(math.Float32frombits(dr.Field_118))
 	var displacementX, displacementY float64
 
-	steps := frame - dr.AnimStart + 1
+	steps := frame - dr.AnimationStartFrame + 1
 	for ; steps != 0; steps-- {
 		// The original stores the Y deceleration in a float temporary before
 		// adding it back to the x87 value. Preserve that single-precision step.

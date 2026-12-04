@@ -352,7 +352,7 @@ func partfxUpdateDef(p *particleFx) bool {
 	if p.flags&4 != 0 {
 		if dr := p.drawable8; dr != nil {
 			pos := dr.Pos()
-			pt8 := dr.Point8()
+			pt8 := dr.PreviousPosition()
 			xx += (pos.X - pt8.X) << 16
 			yy += (pos.Y - pt8.Y) << 16
 		}
@@ -754,7 +754,7 @@ func (pfx *partFXes) newPartfxT2(fx *packetParticleFx) {
 			}
 			if fx.flags&4 != 0 {
 				if dr := fx.drawable8; dr != nil {
-					p1, p2 := dr.Pos(), dr.Point8()
+					p1, p2 := dr.Pos(), dr.PreviousPosition()
 					fx.pos = fx.pos.Sub(p2).Add(p1)
 				}
 			}

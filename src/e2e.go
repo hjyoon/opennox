@@ -2436,7 +2436,7 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 			return
 		}
 		panim := &drawData.Anim[animation]
-		direction := int(drawable.AnimDir)
+		direction := int(drawable.AnimationDirection)
 		if panim.Naked == nil || direction < 0 || direction >= len(panim.Naked.Frames) || panim.Base.Cnt40 == 0 {
 			e2eError(fmt.Errorf("equipped NPC %#x has unusable animation %d direction %d", wireCode, animation, direction))
 			return
@@ -5953,9 +5953,9 @@ func (sc *e2eScenario) ManaBombCancel(name string) {
 				return
 			}
 			duration := effect.Field_112 - effect.Field_111
-			if duration < 30 || duration > 40 || dr.Field_74_4 != 0 || dr.ZVal != 0 || dr.VelZ < 4 || dr.VelZ > 10 {
+			if duration < 30 || duration > 40 || dr.AngleOrIdleState != 0 || dr.ZVal != 0 || dr.VelZ < 4 || dr.VelZ > 10 {
 				e2eError(fmt.Errorf("mana-bomb-cancel spark %d effect = duration:%d angle:%d Z:%d VelZ:%d", i,
-					duration, dr.Field_74_4, dr.ZVal, dr.VelZ))
+					duration, dr.AngleOrIdleState, dr.ZVal, dr.VelZ))
 				return
 			}
 		}
@@ -6018,9 +6018,9 @@ func (sc *e2eScenario) TurnUndeadFX(name string) {
 					i, math.Float32frombits(dr.Field_117), math.Float32frombits(dr.Field_118), dr.Field_119, direction))
 				return
 			}
-			if dr.PosVec != packetPos || dr.Field_81 != uint32(packetPos.X) || dr.Field_82 != uint32(packetPos.Y) || dr.AnimStart != frame {
+			if dr.PosVec != packetPos || dr.Field_81 != uint32(packetPos.X) || dr.Field_82 != uint32(packetPos.Y) || dr.AnimationStartFrame != frame {
 				e2eError(fmt.Errorf("turn-undead drawable %d state = pos:%v origin:(%d,%d) frame:%d, want pos:%v frame:%d",
-					i, dr.PosVec, dr.Field_81, dr.Field_82, dr.AnimStart, packetPos, frame))
+					i, dr.PosVec, dr.Field_81, dr.Field_82, dr.AnimationStartFrame, packetPos, frame))
 				return
 			}
 			if dr.DrawFuncPtr != typ.DrawFunc || dr.ClientUpdateFuncPtr != typ.ClientUpdate || dr.SecondaryClientUpdateFuncPtr != legacy.Get_nox_xxx_sprite_4CA540() {

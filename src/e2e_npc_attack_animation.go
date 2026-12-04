@@ -144,13 +144,13 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 		}
 		cycle := cycles[len(cycles)-1]
 		dr := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.enemy)))
-		if dr != nil && dr.AnimInd >= 1 && dr.AnimInd <= 4 {
-			if int(dr.AnimFrameSlave) >= frameCount {
-				e2eError(fmt.Errorf("NPC client attack frame out of range: %d", dr.AnimFrameSlave))
+		if dr != nil && dr.AnimationState >= 1 && dr.AnimationState <= 4 {
+			if int(dr.AnimationFrame) >= frameCount {
+				e2eError(fmt.Errorf("NPC client attack frame out of range: %d", dr.AnimationFrame))
 				return true
 			}
-			cycle.clientFrames |= uint64(1) << dr.AnimFrameSlave
-			cycle.clientFinal = cycle.clientFinal || int(dr.AnimFrameSlave) == frameCount-1
+			cycle.clientFrames |= uint64(1) << dr.AnimationFrame
+			cycle.clientFinal = cycle.clientFinal || int(dr.AnimationFrame) == frameCount-1
 		}
 		if noxServer.Frame()-f.lastLog >= 30 {
 			f.lastLog = noxServer.Frame()

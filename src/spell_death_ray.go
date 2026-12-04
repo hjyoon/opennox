@@ -67,7 +67,7 @@ func (c *Client) clientFXDeathRay(p1, p2 image.Point) {
 		expire := c.srv.Rand.Other.Int(20, 40)
 		z := c.srv.Rand.Other.Int(15, 30)
 		vz := c.srv.Rand.Other.Int(-4, 4)
-		dr.Field_74_4 = byte(r1)
+		dr.AngleOrIdleState = byte(r1)
 		d := dr.UnionEffect()
 		d.Field_108 = uint32(pos.X) << 12
 		d.Field_109 = uint32(pos.Y) << 12

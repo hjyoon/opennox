@@ -247,7 +247,7 @@ func (m clientMinimapView) drawDoor(tile *server.Wall) {
 		return
 	}
 	at := m.project(int32(drawable.PosVec.X), int32(drawable.PosVec.Y))
-	offset := 196184 + 8*uintptr(drawable.Field_74_4)
+	offset := 196184 + 8*uintptr(drawable.AngleOrIdleState)
 	dx, dy := memmap.Int32(0x587000, offset), memmap.Int32(0x587000, offset+4)
 	setMinimapColor(minimapMutedColor())
 	addMinimapPoint(at[0], at[1])

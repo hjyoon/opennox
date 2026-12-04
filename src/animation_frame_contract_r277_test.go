@@ -71,7 +71,7 @@ func TestAnimationFrameSignedQuotientsR277(t *testing.T) {
 			if spec.kind == client.AnimLoop {
 				dr.NetCode32 = spec.value
 			} else {
-				dr.AnimStart = spec.value
+				dr.AnimationStartFrame = spec.value
 			}
 			beforeDraw, beforeAnim := *dr, *ani
 			got := c.getAnimFrameInd(dr, ani)
@@ -95,7 +95,7 @@ func TestAnimationFrameSlaveSignedReturnR277(t *testing.T) {
 		t.Run(fmt.Sprintf("slave-%08x", spec.slave), func(t *testing.T) {
 			c, dr, ani := frameFixtureR277(t)
 			ani.Kind, ani.Cnt40, ani.Val42 = client.AnimSlave, 3, 255
-			dr.AnimFrameSlave = spec.slave
+			dr.AnimationFrame = spec.slave
 			beforeDraw, beforeAnim := *dr, *ani
 			got := c.getAnimFrameInd(dr, ani)
 			if int64(got) != spec.want || *dr != beforeDraw || *ani != beforeAnim {
@@ -152,7 +152,7 @@ func TestAnimationFrameRemoveSignedBoundaryR277(t *testing.T) {
 		t.Run(spec.name, func(t *testing.T) {
 			c, dr, ani := frameRemoveFixtureR277(t)
 			c.Server.SetFrame(spec.frame)
-			dr.AnimStart, ani.Val42 = spec.start, spec.delay
+			dr.AnimationStartFrame, ani.Val42 = spec.start, spec.delay
 			beforeDraw, beforeAnim := *dr, *ani
 			got := c.getAnimFrameInd(dr, ani)
 			alive := c.Objs.Count == 1 && c.Objs.DrawableHead_6D3DC0 == dr

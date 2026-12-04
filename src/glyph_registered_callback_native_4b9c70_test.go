@@ -185,7 +185,7 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 	local, freeLocal := alloc.NewHigh(client.Drawable{})
 	local.PosVec = dr.PosVec
 	t.Cleanup(freeLocal)
-	dr.NetCode32, dr.AnimStart = 1, 96
+	dr.NetCode32, dr.AnimationStartFrame = 1, 96
 	switch style {
 	case "middle":
 		local.PosVec.X -= 75
@@ -210,7 +210,7 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 		dr.PosVec, local.PosVec = image.Pt(1000, 1000), image.Pt(1000, 1000)
 	}
 	if style == "frame-wrap" {
-		dr.AnimStart = 0xfffffffc
+		dr.AnimationStartFrame = 0xfffffffc
 		s.SetFrame(1)
 	}
 	if style == "nil-animation" {

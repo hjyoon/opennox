@@ -28,7 +28,7 @@ func TestReflectiveShieldPreservesSignedDirectionalOffsets(t *testing.T) {
 		slot := reflectiveShieldSlot(direction)
 		saved := *slot
 		*slot = (*nox_drawable)(shield.C())
-		owner.AnimDir = byte(direction)
+		owner.AnimationDirection = byte(direction)
 		Nox_xxx_drawShield_499810(view, owner)
 		*slot = saved
 		want := owner.Pos().Add(offset).Add(image.Pt(0, int(owner.ZVal)))

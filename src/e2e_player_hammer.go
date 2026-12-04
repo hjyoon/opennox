@@ -184,12 +184,12 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 	if f.unit.StateFrame != f.attackFrame && noxServer.PlayerActionState4FA2B0(f.unit) == 39 && f.unit.UpdateDataPlayer().NextAttackFrame != 0 {
 		f.outcome.started = true
 	}
-	if drawable := noxClient.ClientPlayerUnit(); drawable != nil && drawable.AnimInd == 39 {
+	if drawable := noxClient.ClientPlayerUnit(); drawable != nil && drawable.AnimationState == 39 {
 		if !f.outcome.animation {
-			f.firstClientFrame = drawable.AnimFrameSlave
+			f.firstClientFrame = drawable.AnimationFrame
 		}
 		f.outcome.animation = true
-		f.outcome.advanced = f.outcome.advanced || drawable.AnimFrameSlave != f.firstClientFrame
+		f.outcome.advanced = f.outcome.advanced || drawable.AnimationFrame != f.firstClientFrame
 	}
 	f.outcome.quake = f.outcome.quake || noxClient.Viewport().CameraShakeY != 0
 	if f.outcome.after[0] < f.outcome.before[0] && f.outcome.after[1] < f.outcome.before[1] &&
@@ -218,7 +218,7 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 
 func (f *e2ePlayerHammerFixture) observeCompletion() bool {
 	drawable := noxClient.ClientPlayerUnit()
-	if noxServer.PlayerActionState4FA2B0(f.unit) == 39 || drawable == nil || drawable.AnimInd == 39 || noxClient.Viewport().CameraShakeY != 0 {
+	if noxServer.PlayerActionState4FA2B0(f.unit) == 39 || drawable == nil || drawable.AnimationState == 39 || noxClient.Viewport().CameraShakeY != 0 {
 		return false
 	}
 	f.outcome.completed, f.outcome.held, f.outcome.stable = true, f.held(), true

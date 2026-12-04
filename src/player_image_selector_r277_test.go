@@ -134,9 +134,9 @@ func (f *playerSelectorFixtureR277) checkSelection(t *testing.T, mapped, frame i
 			t.Errorf("negative/empty selection returned img=%p panim=%p frame=%d, want nil/nil/-1", img, panim, got)
 		}
 	} else {
-		wantImage := f.nakedFrames[mapped][before.draw.AnimDir][frame]
+		wantImage := f.nakedFrames[mapped][before.draw.AnimationDirection][frame]
 		if img != wantImage || panim != &f.dd.Anim[mapped] || got != frame {
-			t.Errorf("raw=%d dir=%d: img=%p panim=%p frame=%d, want exact Naked img=%p panim=%p frame=%d", before.draw.AnimInd, before.draw.AnimDir, img, panim, got, wantImage, &f.dd.Anim[mapped], frame)
+			t.Errorf("raw=%d dir=%d: img=%p panim=%p frame=%d, want exact Naked img=%p panim=%p frame=%d", before.draw.AnimationState, before.draw.AnimationDirection, img, panim, got, wantImage, &f.dd.Anim[mapped], frame)
 		}
 	}
 	if *f.dr != before.draw || *f.dd != before.data || !slices.Equal(f.equip, before.equip) || !slices.Equal(f.images, before.images) || !slices.Equal(f.tokens, before.tokens) || f.c.Server.Frame() != before.frame {
@@ -172,8 +172,8 @@ func TestPlayerImageSelectorDirectionsAndRemapsR277(t *testing.T) {
 		for _, dir := range playerSelectorDirsR277 {
 			t.Run(fmt.Sprintf("%s-dir-%d", spec.name, dir), func(t *testing.T) {
 				f := newPlayerSelectorFixtureR277(t, spec.mapped, spec.count, spec.delay, spec.kind, 17)
-				f.dr.AnimInd, f.dr.AnimDir, f.dr.Buffs = spec.raw, dir, spec.buffs
-				f.dr.AnimStart, f.dr.NetCode32 = spec.start, spec.code
+				f.dr.AnimationState, f.dr.AnimationDirection, f.dr.Buffs = spec.raw, dir, spec.buffs
+				f.dr.AnimationStartFrame, f.dr.NetCode32 = spec.start, spec.code
 				f.c.Server.SetFrame(spec.now)
 				f.checkSelection(t, spec.mapped, spec.want, nil)
 			})
@@ -202,8 +202,8 @@ func TestPlayerImageSelectorSignedFramesR277(t *testing.T) {
 	} {
 		t.Run(spec.name, func(t *testing.T) {
 			f := newPlayerSelectorFixtureR277(t, 1, 3, 0, spec.kind, 17)
-			f.dr.AnimInd, f.dr.AnimDir = 1, 8
-			f.dr.AnimStart, f.dr.NetCode32, f.dr.AnimFrameSlave = spec.start, spec.code, spec.slave
+			f.dr.AnimationState, f.dr.AnimationDirection = 1, 8
+			f.dr.AnimationStartFrame, f.dr.NetCode32, f.dr.AnimationFrame = spec.start, spec.code, spec.slave
 			f.c.Server.SetFrame(spec.now)
 			f.checkSelection(t, -1, -1, nil)
 		})
@@ -219,7 +219,7 @@ func TestPlayerImageSelectorSlaveClampR277(t *testing.T) {
 	}{{0, 0}, {1, 1}, {2, 2}, {3, 2}, {255, 2}, {0x7fffffff, 2}} {
 		t.Run(fmt.Sprintf("slave-%08x", spec.slave), func(t *testing.T) {
 			f := newPlayerSelectorFixtureR277(t, 1, 3, 255, client.AnimSlave, 17)
-			f.dr.AnimInd, f.dr.AnimDir, f.dr.AnimFrameSlave = 1, 7, spec.slave
+			f.dr.AnimationState, f.dr.AnimationDirection, f.dr.AnimationFrame = 1, 7, spec.slave
 			f.c.Server.SetFrame(0xffffffff)
 			f.checkSelection(t, 1, spec.want, nil)
 		})
@@ -230,7 +230,7 @@ func TestPlayerImageSelectorZeroCountR277(t *testing.T) {
 	for _, kind := range []client.AnimKind{client.AnimOneShot, client.AnimLoop, client.AnimRandom, client.AnimSlave} {
 		t.Run(fmt.Sprintf("kind-%d", kind), func(t *testing.T) {
 			f := newPlayerSelectorFixtureR277(t, 1, 0, 255, kind, 17)
-			f.dr.AnimInd, f.dr.AnimDir, f.dr.AnimFrameSlave = 1, 8, 0xffffffff
+			f.dr.AnimationState, f.dr.AnimationDirection, f.dr.AnimationFrame = 1, 8, 0xffffffff
 			f.c.Server.SetFrame(0xffffffff)
 			if f.dd.Anim[1].Naked != nil {
 				t.Fatal("empty-animation fixture accidentally supplied a Naked record")
@@ -245,9 +245,9 @@ func TestPlayerImageSelectorRandomR277(t *testing.T) {
 		for _, seed := range []int{0, 17, 233} {
 			t.Run(fmt.Sprintf("count-%d-seed-%d", count, seed), func(t *testing.T) {
 				f := newPlayerSelectorFixtureR277(t, 53, count, 255, client.AnimRandom, seed)
-				f.dr.AnimInd, f.dr.AnimDir = 4, 6
+				f.dr.AnimationState, f.dr.AnimationDirection = 4, 6
 				f.dr.Buffs = uint32(1) << uint32(server.ENCHANT_SNEAK)
-				f.dr.AnimStart, f.dr.NetCode32, f.dr.AnimFrameSlave = 0xffffffff, 0x80000000, 0xffffffff
+				f.dr.AnimationStartFrame, f.dr.NetCode32, f.dr.AnimationFrame = 0xffffffff, 0x80000000, 0xffffffff
 				f.c.Server.SetFrame(0xffffffff)
 				oracle := prand.New(seed)
 				want := oracle.Int(0, int(count)-1) // Independent instance, exactly one draw.

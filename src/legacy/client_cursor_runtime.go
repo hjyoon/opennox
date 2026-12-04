@@ -73,7 +73,7 @@ func considerCursorDrawable_477050(dr *client.Drawable, mouse *image.Point) {
 			return
 		}
 	}
-	if (class&0x400000 != 0 && subclass&0x80 == 0) || (class&2 != 0 && dr.AnimInd == 10) {
+	if (class&0x400000 != 0 && subclass&0x80 == 0) || (class&2 != 0 && dr.AnimationState == 10) {
 		return
 	}
 	if !cursorHoverContains(dr, *mouse) {

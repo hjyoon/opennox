@@ -72,7 +72,7 @@ func TestUpdateSparkleTrailDrawable4CDBF0HighAddress(t *testing.T) {
 				effect.Field_108 != uint32(spark.PosVec.X)<<12 ||
 				effect.Field_109 != uint32(spark.PosVec.Y)<<12 ||
 				effect.Field_110 != 0 || effect.Field_111 != 500 || effect.Field_112 != 507 ||
-				spark.Field_74_4 != 0 || spark.ZVal != 11 || spark.ZVal2 != 12 || spark.VelZ != 0 {
+				spark.AngleOrIdleState != 0 || spark.ZVal != 11 || spark.ZVal2 != 12 || spark.VelZ != 0 {
 				t.Fatalf("spark %d not initialized: %+v, %+v", activated, spark, effect)
 			}
 		},

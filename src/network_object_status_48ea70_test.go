@@ -183,8 +183,8 @@ func TestHandleObjectModifierNative48EA70PreservesPointers(t *testing.T) {
 	if item.EffectivenessModifier != mods[0].C() || item.MaterialModifier != nil || item.FirstEnchantment != mods[2].C() || item.SecondEnchantment != mods[3].C() {
 		t.Fatalf("modifier pointers = [%p %p %p %p]", item.EffectivenessModifier, item.MaterialModifier, item.FirstEnchantment, item.SecondEnchantment)
 	}
-	if item.Field_112_0 != -1 || item.Field_112_2 != -1 || dr.Field_113 != 0xaabbccdd {
-		t.Fatalf("modifier cache/adjacent field = %d/%d/%#x", item.Field_112_0, item.Field_112_2, dr.Field_113)
+	if item.CurrentCharges != -1 || item.MaxCharges != -1 || dr.Field_113 != 0xaabbccdd {
+		t.Fatalf("modifier cache/adjacent field = %d/%d/%#x", item.CurrentCharges, item.MaxCharges, dr.Field_113)
 	}
 	if !reflect.DeepEqual(ids, []byte{7, 0xff, 9, 10}) {
 		t.Fatalf("modifier IDs = %v", ids)
@@ -217,7 +217,7 @@ func TestHandleStatModifierAndAnimationFrameNative48EA70(t *testing.T) {
 
 	dr := new(client.Drawable)
 	requireObjectStatusHighAddress48EA70(t, unsafe.Pointer(dr))
-	dr.AnimFrameSlave = 7
+	dr.AnimationFrame = 7
 	frame := objectStatusTestPacket48EA70(netmsg.MSG_REPORT_ANIMATION_FRAME, animationFramePacketSize48EA70)
 	binary.LittleEndian.PutUint16(frame[1:3], 0x9234)
 	binary.LittleEndian.PutUint32(frame[3:7], 0x10203040)
@@ -230,8 +230,8 @@ func TestHandleStatModifierAndAnimationFrameNative48EA70(t *testing.T) {
 	if got := handleObjectStatusNative48EA70(netmsg.MSG_REPORT_ANIMATION_FRAME, frame, hooks); got != animationFramePacketSize48EA70 {
 		t.Fatalf("frame consumed bytes = %d", got)
 	}
-	if dr.Field_78 != 7 || dr.AnimFrameSlave != 0x10203040 {
-		t.Fatalf("animation frames = previous %#x, current %#x", dr.Field_78, dr.AnimFrameSlave)
+	if dr.PreviousAnimationFrame != 7 || dr.AnimationFrame != 0x10203040 {
+		t.Fatalf("animation frames = previous %#x, current %#x", dr.PreviousAnimationFrame, dr.AnimationFrame)
 	}
 }
 

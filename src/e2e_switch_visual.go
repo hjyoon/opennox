@@ -88,15 +88,15 @@ func (sc *e2eScenario) CheckSpikeSwitchVisual(name string) {
 			if enabled {
 				want = 0
 			}
-			if dr == nil || dr.AnimFrameSlave != want || dr.Flags().Has(object.FlagEnabled) != enabled {
+			if dr == nil || dr.AnimationFrame != want || dr.Flags().Has(object.FlagEnabled) != enabled {
 				if noxServer.Frame()%120 == 0 {
 					e2eLog.Printf("SWITCH SPIKE WAIT: step=%d wire=%#x server-flags=%#x drawable=%p", step, code, spike.Flags(), dr)
 					if dr != nil {
-						e2eLog.Printf("SWITCH SPIKE CLIENT WAIT: frame=%d flags=%#x want=%d/%t", dr.AnimFrameSlave, dr.Flags(), want, enabled)
+						e2eLog.Printf("SWITCH SPIKE CLIENT WAIT: frame=%d flags=%#x want=%d/%t", dr.AnimationFrame, dr.Flags(), want, enabled)
 					}
 				}
 			}
-			return dr != nil && dr.AnimFrameSlave == want && spike.IsEnabled() == enabled &&
+			return dr != nil && dr.AnimationFrame == want && spike.IsEnabled() == enabled &&
 				spike.Flags().Has(object.FlagNoCollide) != enabled && dr.Flags().Has(object.FlagEnabled) == enabled
 		}, func() {
 			dr := noxClient.Objs.ByNetCode(code)
@@ -131,7 +131,7 @@ func (sc *e2eScenario) CheckSpikeSwitchVisual(name string) {
 					}
 				}
 			}
-			hash, frame := sha256.Sum256(packed), int(dr.AnimFrameSlave)
+			hash, frame := sha256.Sum256(packed), int(dr.AnimationFrame)
 			if pixels == 0 || seen[frame] && hashes[frame] != hash || seen[1-frame] && hashes[1-frame] == hash {
 				e2eError(fmt.Errorf("stock Spike pixels unchanged/unstable: step=%d frame=%d pixels=%d SHA256=%x previous=%x", step, frame, pixels, hash, hashes))
 				return

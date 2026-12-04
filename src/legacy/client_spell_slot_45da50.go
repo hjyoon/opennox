@@ -27,7 +27,7 @@ func clientPlayerAnimationBlocked45DA50(dr *client.Drawable) bool {
 	if dr == nil {
 		return true
 	}
-	switch dr.AnimInd {
+	switch dr.AnimationState {
 	case 1, 2, 51:
 		return true
 	default:

@@ -99,7 +99,7 @@ func drawMovingSpark(vp *noxrender.Viewport, d *client.Drawable, bright, dim uin
 	h := game3EffectsFactory()
 	e := d.UnionEffect()
 	speed := int32(e.Field_110)
-	off := uintptr(192088 + 8*uint32(d.Field_74_4))
+	off := uintptr(192088 + 8*uint32(d.AngleOrIdleState))
 	e.Field_108 += uint32(speed * memmap.Int32(0x587000, off))
 	e.Field_109 += uint32(speed * memmap.Int32(0x587000, off+4))
 	h.update(d, image.Pt(int(e.Field_108>>12), int(int32(e.Field_109)>>12)))
@@ -176,7 +176,7 @@ func setBallisticFX(dr *client.Drawable, speed, start, end uint32, angle byte) {
 	state := dr.UnionEffect()
 	pos := dr.Pos()
 	state.Field_108, state.Field_109 = uint32(pos.X)<<12, uint32(pos.Y)<<12
-	dr.Field_74_4 = angle
+	dr.AngleOrIdleState = angle
 	state.Field_110, state.Field_111, state.Field_112 = speed, start, end
 }
 
@@ -205,7 +205,7 @@ func makePointFX499610(typeID, count, maxSpeed, minLifetime, x, y int32) int32 {
 func setElectricSparkTrajectory(dr *client.Drawable, x, y int32, angleLine int32) {
 	state := dr.UnionEffect()
 	state.Field_108, state.Field_109 = uint32(x)<<12, uint32(y)<<12
-	dr.Field_74_4 = byte(drawFXRandom(0, 255, angleLine))
+	dr.AngleOrIdleState = byte(drawFXRandom(0, 255, angleLine))
 	state.Field_110 = uint32(drawFXRandom(1, 3000, angleLine+3))
 	state.Field_112 = gameFrame() + uint32(drawFXRandom(5, 20, angleLine+6))
 	state.Field_111 = gameFrame()

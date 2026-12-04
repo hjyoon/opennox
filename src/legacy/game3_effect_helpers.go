@@ -58,14 +58,14 @@ func nox_xxx_netHandleSummonPacket_4B7C40(id C.short, xy *C.ushort, thing C.usho
 		return 0
 	}
 	child.PosVec = readPosition()
-	child.AnimDir = h.direction(byte(direction))
-	child.AnimInd = 8
+	child.AnimationDirection = h.direction(byte(direction))
+	child.AnimationState = 8
 	data := d.UnionSummon()
 	data.Child = child
 	data.Lifetime = uint16(lifetime)
 	data.ID = uint16(id)
 	frame := h.frame()
-	d.AnimStart = frame
+	d.AnimationStartFrame = frame
 	return C.uint32_t(frame)
 }
 

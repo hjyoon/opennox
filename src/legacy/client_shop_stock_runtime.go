@@ -185,7 +185,7 @@ func addShopStock(typeID, code, price uint32, durability uint16, modifiers *[4]b
 			return 0
 		}
 		dr.ObjFlags |= 0x40000000
-		dr.Field_73_2, dr.Field_73_1 = durability, durability
+		dr.ItemMaxDurability, dr.ItemDurability = durability, durability
 		if dr.ObjClass&0x13001000 != 0 && modifiers != nil {
 			var attrs [4]unsafe.Pointer
 			for i, id := range modifiers {

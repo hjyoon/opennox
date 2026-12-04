@@ -108,7 +108,7 @@ func TestSpawnBlueRain4B7810HighAddress(t *testing.T) {
 		want := checks[i]
 		if effect.Field_108 != uint32(want.pos.X)<<12 || effect.Field_109 != uint32(want.pos.Y)<<12 ||
 			effect.Field_110 != 0 || effect.Field_111 != want.start || effect.Field_112 != want.expires ||
-			spark.Field_74_4 != 0 || spark.ZVal != want.z || spark.ZVal2 != 0 || spark.VelZ != -5 {
+			spark.AngleOrIdleState != 0 || spark.ZVal != want.z || spark.ZVal2 != 0 || spark.VelZ != -5 {
 			t.Fatalf("spark %d not initialized: drawable=%+v effect=%+v", i, spark, effect)
 		}
 	}

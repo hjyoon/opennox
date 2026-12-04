@@ -190,7 +190,7 @@ func TestMonsterGeneratorDraw4BC750NativeCEntryKindsTimersAndNilImage(t *testing
 			if tc.flags&0xc00 != 0 {
 				state = 3
 			}
-			f.dr.XStatusFlags, f.dr.AnimFrameSlave, f.dr.UnionEffect().Field_108 = tc.flags, tc.slave, tc.timer
+			f.dr.XStatusFlags, f.dr.AnimationFrame, f.dr.UnionEffect().Field_108 = tc.flags, tc.slave, tc.timer
 			f.data.kind[state] = tc.kind
 			if tc.nilImage {
 				f.images[state][tc.frame] = nil

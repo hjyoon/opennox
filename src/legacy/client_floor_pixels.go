@@ -230,10 +230,10 @@ func StampDrawableIntoFloor_476AE0(_ *noxrender.Viewport, dr *client.Drawable) {
 		handle = (*staticDrawRecord)(dr.DrawData).image
 	} else {
 		data := (*randomDrawRecord)(dr.DrawData)
-		if data.images == nil || dr.AnimFrameSlave >= uint32(data.count) {
+		if data.images == nil || dr.AnimationFrame >= uint32(data.count) {
 			return
 		}
-		handle = floorDrawImageAt(unsafe.Pointer(data.images), int(dr.AnimFrameSlave))
+		handle = floorDrawImageAt(unsafe.Pointer(data.images), int(dr.AnimationFrame))
 	}
 	pixels := floorImagePixels(handle)
 	if len(pixels) < 17 {

@@ -66,12 +66,12 @@ func TestUndeadKillerLifetime4B7A80(t *testing.T) {
 
 func TestDrawUndeadKiller4B7A80HighAddress(t *testing.T) {
 	source := &client.Drawable{
-		PosVec:    image.Pt(0x10002, 0x1fffc),
-		ZVal:      uint16(int16(7)),
-		ZVal2:     uint16(int16(5)),
-		AnimStart: math.MaxUint32 - 5,
-		Field_81:  0x10002 + 96,
-		Field_82:  0x1fffc + 128,
+		PosVec:              image.Pt(0x10002, 0x1fffc),
+		ZVal:                uint16(int16(7)),
+		ZVal2:               uint16(int16(5)),
+		AnimationStartFrame: math.MaxUint32 - 5,
+		Field_81:            0x10002 + 96,
+		Field_82:            0x1fffc + 128,
 	}
 	orb := &client.Drawable{}
 	orb.UnionEffect().Field_110 = 0x11223344
@@ -132,7 +132,7 @@ func TestDrawUndeadKiller4B7A80HighAddress(t *testing.T) {
 }
 
 func TestDrawUndeadKillerExpires4B7A80(t *testing.T) {
-	source := &client.Drawable{AnimStart: 100}
+	source := &client.Drawable{AnimationStartFrame: 100}
 	deleted := 0
 	hooks := undeadKillerDrawHooks4B7A80{
 		frame: func() uint32 { return 171 },

@@ -43,7 +43,7 @@ func nox_xxx_spriteSetActiveMB_45A990_drawable(p *C.nox_drawable) *C.nox_drawabl
 
 //export nox_xxx_spriteSetFrameMB_45AB80_drawable
 func nox_xxx_spriteSetFrameMB_45AB80_drawable(p *C.nox_drawable, frame C.int) *C.nox_drawable {
-	(*client.Drawable)(unsafe.Pointer(p)).SetFrameMB(int(frame))
+	(*client.Drawable)(unsafe.Pointer(p)).SetAnimationFrame_45AB80(int(frame))
 	return p
 }
 

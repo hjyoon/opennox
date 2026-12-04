@@ -104,7 +104,7 @@ func drawHarpoonRopeThing(viewport *noxrender.Viewport, drawable *client.Drawabl
 		if from == nil || to == nil {
 			return 1
 		}
-		offset := 8 * uintptr(from.AnimDir)
+		offset := 8 * uintptr(from.AnimationDirection)
 		source.x = x + int32(from.PosVec.X) + memmap.Int32(0x587000, 175864+offset)
 		source.y = y + int32(from.PosVec.Y) + memmap.Int32(0x587000, 175868+offset)
 		target.x = x + int32(to.PosVec.X)

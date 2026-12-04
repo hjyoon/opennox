@@ -79,7 +79,7 @@ func spawnBlueRain4B7810(source *client.Drawable, vp *noxrender.Viewport, disabl
 		effect := spark.UnionEffect()
 		effect.Field_108 = uint32(pos.X) << 12
 		effect.Field_109 = uint32(pos.Y) << 12
-		spark.Field_74_4 = 0
+		spark.AngleOrIdleState = 0
 		effect.Field_110 = 0
 		effect.Field_112 = hooks.frame() + uint32(hooks.random(90, 120))
 		effect.Field_111 = hooks.frame()

@@ -58,12 +58,12 @@ func (sc *e2eScenario) AssertInventoryItemCharges(typeID string, charge int, ful
 			want = int(data.MaxCharge)
 		}
 		clientData := drawable.UnionItem()
-		if want < 0 || want > int(data.MaxCharge) || int(data.Charge) != want || int(clientData.Field_112_0) != want || int(clientData.Field_112_2) != int(data.MaxCharge) || (full && data.Progress != 100) {
-			e2eError(fmt.Errorf("inventory charges %q = server:%d/%d progress:%d client:%d/%d, want %d/%d", typeID, data.Charge, data.MaxCharge, data.Progress, clientData.Field_112_0, clientData.Field_112_2, want, data.MaxCharge))
+		if want < 0 || want > int(data.MaxCharge) || int(data.Charge) != want || int(clientData.CurrentCharges) != want || int(clientData.MaxCharges) != int(data.MaxCharge) || (full && data.Progress != 100) {
+			e2eError(fmt.Errorf("inventory charges %q = server:%d/%d progress:%d client:%d/%d, want %d/%d", typeID, data.Charge, data.MaxCharge, data.Progress, clientData.CurrentCharges, clientData.MaxCharges, want, data.MaxCharge))
 			return
 		}
 		e2eLog.Printf("INVENTORY CHARGES: item=%s server=%d/%d progress=%d client=%d/%d gold=%d",
-			typeID, data.Charge, data.MaxCharge, data.Progress, clientData.Field_112_0, clientData.Field_112_2, noxServer.Players.HostUnit().UpdateDataPlayer().Player.GoldVal)
+			typeID, data.Charge, data.MaxCharge, data.Progress, clientData.CurrentCharges, clientData.MaxCharges, noxServer.Players.HostUnit().UpdateDataPlayer().Player.GoldVal)
 	})
 	sc.CaptureMagicFrame(name)
 }

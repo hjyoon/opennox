@@ -17,7 +17,7 @@ import (
 
 //export nox_thing_door_draw
 func nox_thing_door_draw(view *C.nox_draw_viewport_t, drawable *C.nox_drawable) C.int {
-	return C.int(drawDoorThing(asViewportP(unsafe.Pointer(view)), asDrawable(drawable)))
+	return C.int(drawDoor_4BC9E0(asViewportP(unsafe.Pointer(view)), asDrawable(drawable)))
 }
 
 //export nox_things_door_draw_parse

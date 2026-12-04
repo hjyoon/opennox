@@ -254,7 +254,7 @@ func TestGame3MapLightAndFullModifierPointers(t *testing.T) {
 				t.Fatalf("modifier %d truncated/lost", i)
 			}
 		}
-		if data.Field_112_0 != -1 || data.Field_112_2 != -1 {
+		if data.CurrentCharges != -1 || data.MaxCharges != -1 {
 			t.Fatal("native trailing WORD defaults")
 		}
 	})
@@ -336,7 +336,7 @@ func TestGame3SummonFullChildPointerAndFreeOrder(t *testing.T) {
 	game3EffectsFactory = func() game3EffectServices { return h }
 	got := cfixture.Game3PublicSummon(-123, &pos, 0xaffe, 255, -4)
 	runtime.GC()
-	if got != 0xfedcba98 || parent.AnimStart != got || clock != 0xfedcba99 || cfixture.Game3SummonChild(parent) != child.C() || parent.UnionSummon().ID != uint16(0xff85) || parent.UnionSummon().Lifetime != 65532 || child.AnimDir != 127 || child.AnimInd != 8 {
+	if got != 0xfedcba98 || parent.AnimationStartFrame != got || clock != 0xfedcba99 || cfixture.Game3SummonChild(parent) != child.C() || parent.UnionSummon().ID != uint16(0xff85) || parent.UnionSummon().Lifetime != 65532 || child.AnimationDirection != 127 || child.AnimationState != 8 {
 		t.Fatalf("native summon child/token fields: %#x child=%p", got, cfixture.Game3SummonChild(parent))
 	}
 	if child.PosVec != image.Pt(2222, 4444) || parent.PosVec != image.Pt(65535, 32768) {

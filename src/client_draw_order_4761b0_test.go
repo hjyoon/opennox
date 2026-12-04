@@ -19,7 +19,7 @@ func TestDrawableSortKey4761B0(t *testing.T) {
 	dr := &client.Drawable{PosVec: image.Pt(10, 20)}
 	player := &client.Drawable{PosVec: image.Pt(30, 50)}
 	const dir = byte(251)
-	dr.Field_74_4 = dir
+	dr.AngleOrIdleState = dir
 	dirOff := uintptr(dir) * 8
 	dirX := memmap.PtrInt32(0x587000, 196184+dirOff)
 	dirY := memmap.PtrInt32(0x587000, 196188+dirOff)
@@ -52,9 +52,9 @@ func TestDrawableSortKey4761B0(t *testing.T) {
 
 func TestDrawableSort476160PreservesNativePointers(t *testing.T) {
 	dr := &client.Drawable{
-		PosVec:     image.Pt(10, 20),
-		ObjClass:   object.Class(0x80),
-		Field_74_4: 250,
+		PosVec:           image.Pt(10, 20),
+		ObjClass:         object.Class(0x80),
+		AngleOrIdleState: 250,
 	}
 	player := &client.Drawable{PosVec: image.Pt(30, 50)}
 	other := &client.Drawable{PosVec: image.Pt(10, 15)}
@@ -66,7 +66,7 @@ func TestDrawableSort476160PreservesNativePointers(t *testing.T) {
 			t.Fatalf("drawable pointer = %p, want native address above 4 GiB", ptr)
 		}
 	}
-	dirOff := uintptr(dr.Field_74_4) * 8
+	dirOff := uintptr(dr.AngleOrIdleState) * 8
 	dirX := memmap.PtrInt32(0x587000, 196184+dirOff)
 	dirY := memmap.PtrInt32(0x587000, 196188+dirOff)
 	oldX, oldY := *dirX, *dirY

@@ -54,7 +54,7 @@ func TestSpikeOnOff518AE0ReachesClientSlaveFrame(t *testing.T) {
 	obj, freeObject := alloc.NewHigh(server.Object{})
 	*obj = server.Object{TypeInd: 12, ObjClass: object.ClassImmobile, ObjFlags: object.FlagEquipped}
 	dr, freeDrawable := alloc.NewHigh(client.Drawable{})
-	*dr = client.Drawable{ObjClass: object.ClassImmobile, AnimFrameSlave: 7}
+	*dr = client.Drawable{ObjClass: object.ClassImmobile, AnimationFrame: 7}
 	t.Cleanup(freeObject)
 	t.Cleanup(freeDrawable)
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 || uintptr(unsafe.Pointer(dr)) <= math.MaxUint32) {
@@ -69,7 +69,7 @@ func TestSpikeOnOff518AE0ReachesClientSlaveFrame(t *testing.T) {
 	}}
 	base := &server.Server{}
 	for i, enabled := range []bool{false, true, true, false, true, false} {
-		previous := dr.AnimFrameSlave
+		previous := dr.AnimationFrame
 		obj.SetOnOff(enabled)
 		base.SwitchUpdate53B320(obj, server.SwitchUpdateRuntime53B320{})
 		if obj.Flags().Has(object.FlagNoCollide) == enabled || !obj.Flags().Has(object.FlagEquipped) || obj.PendingSyncMask != math.MaxUint32 {
@@ -85,8 +85,8 @@ func TestSpikeOnOff518AE0ReachesClientSlaveFrame(t *testing.T) {
 		}
 		packet := []byte{byte(state.opcode), 0, 0, state.value}
 		binary.LittleEndian.PutUint16(packet[1:], code)
-		if got := handleObjectDrawFrameNative48EA70(packet, hooks); got != 4 || dr.AnimFrameSlave != uint32(want) || dr.Field_78 != previous {
-			t.Fatalf("step%d client result=%d frame=%d previous=%d; want 4/%d/%d", i, got, dr.AnimFrameSlave, dr.Field_78, want, previous)
+		if got := handleObjectDrawFrameNative48EA70(packet, hooks); got != 4 || dr.AnimationFrame != uint32(want) || dr.PreviousAnimationFrame != previous {
+			t.Fatalf("step%d client result=%d frame=%d previous=%d; want 4/%d/%d", i, got, dr.AnimationFrame, dr.PreviousAnimationFrame, want, previous)
 		}
 	}
 }

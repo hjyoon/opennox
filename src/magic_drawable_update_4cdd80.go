@@ -58,7 +58,7 @@ func updateMagicDrawable4CDD80(magic *client.Drawable, hooks magicDrawableHooks4
 			sparkEffect := spark.UnionEffect()
 			sparkEffect.Field_108 = uint32(magic.PosVec.X) << 12
 			sparkEffect.Field_109 = uint32(magic.PosVec.Y) << 12
-			spark.Field_74_4 = 0
+			spark.AngleOrIdleState = 0
 			sparkEffect.Field_110 = 0
 			sparkEffect.Field_112 = hooks.frame() + uint32(hooks.random(10, 20))
 			sparkEffect.Field_111 = hooks.frame()

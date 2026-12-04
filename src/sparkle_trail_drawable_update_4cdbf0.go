@@ -36,7 +36,7 @@ func updateSparkleTrailDrawable4CDBF0(trail *client.Drawable, hooks sparkleTrail
 			effect := spark.UnionEffect()
 			effect.Field_108 = uint32(pos.X) << 12
 			effect.Field_109 = uint32(pos.Y) << 12
-			spark.Field_74_4 = 0
+			spark.AngleOrIdleState = 0
 			effect.Field_110 = 0
 			effect.Field_112 = hooks.frame() + uint32(hooks.random(2, 10))
 			effect.Field_111 = hooks.frame()

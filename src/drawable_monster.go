@@ -51,18 +51,18 @@ func (c *Client) DrawMonster(vp *noxrender.Viewport, dr *client.Drawable) int {
 	dd := (*client.MonsterDrawData)(dr.DrawData)
 	if !noxflags.HasGame(noxflags.GameFlag22) {
 		d := dr.UnionMonster()
-		if dr.AnimDir != d.Field_108_0 {
-			if dr.AnimInd != 1 && dr.AnimInd != 3 && dr.AnimInd != 5 {
-				if (c.Server.Frame() - d.Field_109) >= c.Server.TickRate()/4 {
-					d.Field_109 = c.Server.Frame()
-					d.Field_108_0 = dr.AnimDir
+		if dr.AnimationDirection != d.AcceptedDirection {
+			if dr.AnimationState != 1 && dr.AnimationState != 3 && dr.AnimationState != 5 {
+				if (c.Server.Frame() - d.LastDirectionChangeFrame) >= c.Server.TickRate()/4 {
+					d.LastDirectionChangeFrame = c.Server.Frame()
+					d.AcceptedDirection = dr.AnimationDirection
 				} else {
-					dr.AnimDir = d.Field_108_0
+					dr.AnimationDirection = d.AcceptedDirection
 				}
 			}
 		}
 	}
-	ani := &dd.Anim[dr.AnimInd]
+	ani := &dd.Anim[dr.AnimationState]
 	if ani.Cnt40 == 0 {
 		// no animation :(
 		return 1
@@ -141,47 +141,47 @@ func (c *Client) drawMonsterUpdate(dr *client.Drawable) {
 	if !dr.SubClass().AsMonster().Has(object.MonsterLookAround) {
 		return
 	}
-	if dr.AnimInd != 8 { // IDLE
+	if dr.AnimationState != 8 { // IDLE
 		return
 	}
 	if c.Server.Frame()&3 != 0 {
 		return
 	}
-	switch dr.AnimFrameSlave {
+	switch dr.AnimationFrame {
 	case 0:
 		if v := c.Server.Rand.Other.Int(0, 100); v < 15 {
-			dr.Field_74_4 = 0
-			dr.AnimFrameSlave++
+			dr.AngleOrIdleState = 0
+			dr.AnimationFrame++
 		}
 	case 2:
 		if v := c.Server.Rand.Other.Int(0, 100); v < 5 {
-			dr.Field_74_4 = 1
-			dr.AnimFrameSlave--
+			dr.AngleOrIdleState = 1
+			dr.AnimationFrame--
 		} else if v < 10 {
-			dr.Field_74_4 = 2
-			dr.AnimFrameSlave++
+			dr.AngleOrIdleState = 2
+			dr.AnimationFrame++
 		}
 	case 4:
 		if v := c.Server.Rand.Other.Int(0, 100); v < 15 {
-			dr.Field_74_4 = 0
-			dr.AnimFrameSlave--
+			dr.AngleOrIdleState = 0
+			dr.AnimationFrame--
 		}
 	default:
-		switch dr.Field_74_4 {
+		switch dr.AngleOrIdleState {
 		case 0:
-			if dr.AnimFrameSlave < 2 {
-				dr.AnimFrameSlave++
+			if dr.AnimationFrame < 2 {
+				dr.AnimationFrame++
 			} else {
-				dr.AnimFrameSlave--
+				dr.AnimationFrame--
 			}
 		case 1:
-			dr.AnimFrameSlave--
+			dr.AnimationFrame--
 			return
 		case 2:
-			dr.AnimFrameSlave++
+			dr.AnimationFrame++
 		default:
-			dr.AnimFrameSlave = 2
-			dr.Field_74_4 = 0
+			dr.AnimationFrame = 2
+			dr.AngleOrIdleState = 0
 		}
 	}
 }

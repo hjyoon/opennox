@@ -77,16 +77,16 @@ func (c *Client) NewDrawableForThing_45A240(typeID int) *client.Drawable {
 	draw := dr.DrawFuncPtr
 	if draw == legacy.Get_nox_thing_static_random_draw() {
 		initialFrame := c.srv.Rand.Other.Int(0, staticRandomDrawFrameCount(dr.DrawData)-1)
-		dr.SetFrameMB(initialFrame)
+		dr.SetAnimationFrame_45AB80(initialFrame)
 	} else if draw == legacy.Get_nox_thing_red_spark_draw() || draw == legacy.Get_nox_thing_blue_spark_draw() ||
 		draw == legacy.Get_nox_thing_yellow_spark_draw() || draw == legacy.Get_nox_thing_green_spark_draw() ||
 		draw == legacy.Get_nox_thing_cyan_spark_draw() {
 		dr.ZVal = 35
 		dr.VelZ = 2
 	} else {
-		dr.SetFrameMB(0)
+		dr.SetAnimationFrame_45AB80(0)
 	}
-	dr.AnimStart = c.srv.Frame()
+	dr.AnimationStartFrame = c.srv.Frame()
 	dr.LastVisibleDrawFrame = c.srv.Frame()
 	c.Objs.Count++
 	dr.FadingOut = 0

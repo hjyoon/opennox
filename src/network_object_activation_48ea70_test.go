@@ -100,7 +100,7 @@ func TestHandleObjectActivationNative48EA70PreservesOtherDrawCallbacks(t *testin
 
 func TestHandleObjectDrawFrameNative48EA70PreservesHighAddress(t *testing.T) {
 	dr := highAddressObjectActivationDrawable48EA70(t)
-	dr.AnimFrameSlave = 7
+	dr.AnimationFrame = 7
 	var code uint16
 	hooks := objectActivationHooks48EA70{
 		connected: func() bool { return true },
@@ -114,8 +114,8 @@ func TestHandleObjectDrawFrameNative48EA70PreservesHighAddress(t *testing.T) {
 	if got := handleObjectDrawFrameNative48EA70(packet, hooks); got != len(packet) {
 		t.Fatalf("consumed bytes = %d, want %d", got, len(packet))
 	}
-	if code != 0x1234 || dr.Field_78 != 7 || dr.AnimFrameSlave != 0xab {
-		t.Fatalf("draw-frame result = code %#x, previous %d, current %#x", code, dr.Field_78, dr.AnimFrameSlave)
+	if code != 0x1234 || dr.PreviousAnimationFrame != 7 || dr.AnimationFrame != 0xab {
+		t.Fatalf("draw-frame result = code %#x, previous %d, current %#x", code, dr.PreviousAnimationFrame, dr.AnimationFrame)
 	}
 	if !reflect.DeepEqual(packet, before) {
 		t.Fatalf("packet mutated: got %x, want %x", packet, before)

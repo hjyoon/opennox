@@ -61,7 +61,7 @@ func updateManaBombCharge4CCAC0(dr *client.Drawable, hooks manaBombDrawableHooks
 		effect := spark.UnionEffect()
 		effect.Field_108 = uint32(spark.PosVec.X) << 12
 		effect.Field_109 = uint32(spark.PosVec.Y) << 12
-		spark.Field_74_4 = 0
+		spark.AngleOrIdleState = 0
 		effect.Field_110 = 0
 		lifetime := hooks.random(10, 30)
 		effect.Field_112 = hooks.frame() + uint32(lifetime)
@@ -115,7 +115,7 @@ func spawnManaBombOrb4CA720(typ int, start, end image.Point, angle byte, reverse
 
 func manaBombOrbStep4CA720(dr *client.Drawable, frame uint32) (image.Point, bool) {
 	effect := dr.UnionEffect()
-	age := int32(frame - dr.AnimStart)
+	age := int32(frame - dr.AnimationStartFrame)
 	startX, startY := int32(uint16(effect.Field_108)), int32(uint16(effect.Field_108>>16))
 	// PE32 abs, multiplication, shifts and additions all retain DWORD wrap.
 	dx, dy := int32(dr.PosVec.X)-startX, int32(dr.PosVec.Y)-startY

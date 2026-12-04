@@ -171,7 +171,7 @@ func testRegisteredBlueRainSparkChild4B7060(t *testing.T, name string) {
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(source.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
 			t.Fatal("actual native records must be above 4 GiB")
 		}
-		source.ZVal, source.ZVal2, source.VelZ, source.Field_74_4 = 20, 3, 5, 0
+		source.ZVal, source.ZVal2, source.VelZ, source.AngleOrIdleState = 20, 3, 5, 0
 		effect := source.UnionEffect()
 		effect.Field_108, effect.Field_109, effect.Field_110 = uint32(pos.X)<<12, uint32(pos.Y)<<12, 256
 		effect.Field_111, effect.Field_112 = frame-10, frame+20

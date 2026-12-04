@@ -233,11 +233,11 @@ func hasChatBubble(dr *client.Drawable) bool {
 func (c *Client) sub_4B8FA0(dr *client.Drawable) (noxrender.ImageHandle, *client.PlayerAnimation, int) {
 	dd := (*client.PlayerDrawData)(dr.DrawData)
 	var aind int32
-	if dr.AnimInd != 0 || !hasChatBubble(dr) {
-		if dr.AnimInd != 4 {
-			aind = int32(dr.AnimInd)
+	if dr.AnimationState != 0 || !hasChatBubble(dr) {
+		if dr.AnimationState != 4 {
+			aind = int32(dr.AnimationState)
 		} else if !dr.HasEnchant(server.ENCHANT_SNEAK) {
-			aind = int32(dr.AnimInd)
+			aind = int32(dr.AnimationState)
 		} else {
 			aind = 53
 		}
@@ -252,7 +252,7 @@ func (c *Client) sub_4B8FA0(dr *client.Drawable) (noxrender.ImageHandle, *client
 	if ind < 0 {
 		return nil, nil, -1
 	}
-	arr := panim.FramesSlice(panim.Naked.Frames[dr.AnimDir])
+	arr := panim.FramesSlice(panim.Naked.Frames[dr.AnimationDirection])
 	if ind >= len(arr) {
 		ind = len(arr) - 1
 	}
@@ -304,7 +304,7 @@ func (c *Client) DrawArmorAndWeapon(vp *noxrender.Viewport, dr *client.Drawable,
 	// it must be drawn first, then the body, then the rest of the armor.
 	weapEquip, weapArr := h.WeaponData()
 	armorEquip, armorArr := h.ArmorData()
-	if dr.AnimDir != 1 && dr.AnimDir != 0 && dr.AnimDir != 2 && dr.AnimDir != 3 && dr.AnimDir != 6 || dr.AnimInd == 37 {
+	if dr.AnimationDirection != 1 && dr.AnimationDirection != 0 && dr.AnimationDirection != 2 && dr.AnimationDirection != 3 && dr.AnimationDirection != 6 || dr.AnimationState == 37 {
 		c.DrawWeapon(vp, dr, weapEquip&2, weapArr, panim, fi)
 		c.DrawArmor(vp, dr, armorEquip, armorArr, panim, fi)
 		c.DrawWeapon(vp, dr, weapEquip&^2, weapArr, panim, fi)
@@ -323,8 +323,8 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 	}
 	drawCloak := false
 	if equip&2 != 0 {
-		if (dr.AnimDir == 6 || dr.AnimDir == 7 || dr.AnimDir == 8) &&
-			dr.AnimInd != 6 && dr.AnimInd != 35 && dr.AnimInd != 39 && dr.AnimInd != 40 {
+		if (dr.AnimationDirection == 6 || dr.AnimationDirection == 7 || dr.AnimationDirection == 8) &&
+			dr.AnimationState != 6 && dr.AnimationState != 35 && dr.AnimationState != 39 && dr.AnimationState != 40 {
 			for i, eanim := range panim.Armor {
 				if ((1 << i) & 2) != 0 {
 					if eanim != nil {
@@ -335,7 +335,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 						} else {
 							applyArmorMaterials_4B8CA0(earr, 2)
 						}
-						frames := panim.FramesSlice(eanim.Frames[dr.AnimDir])
+						frames := panim.FramesSlice(eanim.Frames[dr.AnimationDirection])
 						legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
 						drawCloak = true
 					}
@@ -354,7 +354,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 		if (bit & 2) != 0 {
 			continue
 		}
-		if (bit&shieldBits) == 0 || (dr.AnimDir != 3 && dr.AnimDir != 0 && dr.AnimDir != 6 && dr.AnimDir != 7) {
+		if (bit&shieldBits) == 0 || (dr.AnimationDirection != 3 && dr.AnimationDirection != 0 && dr.AnimationDirection != 6 && dr.AnimationDirection != 7) {
 			if bit&int(equip) != 0 && (bit&0xC00 == 0 || equip&0x4000 == 0) {
 				if invul {
 					for j := 0; j < 6; j++ {
@@ -363,7 +363,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 				} else {
 					applyArmorMaterials_4B8CA0(earr, 1<<i)
 				}
-				frames := panim.FramesSlice(eanim.Frames[dr.AnimDir])
+				frames := panim.FramesSlice(eanim.Frames[dr.AnimationDirection])
 				legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
 				if bit&shieldBits != 0 {
 					drawShield = true
@@ -383,7 +383,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 					} else {
 						applyArmorMaterials_4B8CA0(earr, 2)
 					}
-					frames := panim.FramesSlice(eanim.Frames[dr.AnimDir])
+					frames := panim.FramesSlice(eanim.Frames[dr.AnimationDirection])
 					legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
 				}
 				break
@@ -405,7 +405,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 					} else {
 						applyArmorMaterials_4B8CA0(earr, uint32(bit))
 					}
-					frames := panim.FramesSlice(eanim.Frames[dr.AnimDir])
+					frames := panim.FramesSlice(eanim.Frames[dr.AnimationDirection])
 					legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
 				}
 				break
@@ -465,7 +465,7 @@ func (c *Client) DrawWeapon(vp *noxrender.Viewport, dr *client.Drawable, equip u
 		} else {
 			c.applyWeaponMaterials_4B8E10(earr, 1<<i)
 		}
-		frames := panim.FramesSlice(eani.Frames[dr.AnimDir])
+		frames := panim.FramesSlice(eani.Frames[dr.AnimationDirection])
 		legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
 	}
 }

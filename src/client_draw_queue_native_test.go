@@ -38,9 +38,9 @@ func TestWorldDrawQueueOrder(t *testing.T) {
 			c.DepthSortedWalls = make([]*server.Wall, count)
 			for i := range c.DrawableQueue {
 				dr := &client.Drawable{
-					PosVec:     image.Pt(random.Intn(256), random.Intn(16)),
-					ZVal:       uint16(int16(random.Intn(9) - 4)),
-					Field_74_4: byte(random.Intn(32)),
+					PosVec:           image.Pt(random.Intn(256), random.Intn(16)),
+					ZVal:             uint16(int16(random.Intn(9) - 4)),
+					AngleOrIdleState: byte(random.Intn(32)),
 				}
 				if i%3 == 0 {
 					dr.ObjClass = object.ClassDoor

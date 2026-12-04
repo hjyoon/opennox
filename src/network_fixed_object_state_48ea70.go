@@ -29,13 +29,13 @@ func handleFixedObjectStateNative48EA70(op netmsg.Op, data []byte, hooks fixedOb
 	value := data[3]
 	switch op {
 	case netmsg.MSG_DOOR_ANGLE:
-		dr.Field_74_4 = value
+		dr.AngleOrIdleState = value
 	case netmsg.MSG_OBELISK_CHARGE:
 		dr.SetActive()
 		dr.SetLightIntensity(float32(16 * int(value) / 10))
-		dr.SetFrameMB(8 * int(value) / 50)
-		if dr.AnimFrameSlave == 8 {
-			dr.AnimFrameSlave = 7
+		dr.SetAnimationFrame_45AB80(8 * int(value) / 50)
+		if dr.AnimationFrame == 8 {
+			dr.AnimationFrame = 7
 		}
 	case netmsg.MSG_PENTAGRAM_ACTIVATE:
 		if value != 0 {
@@ -45,7 +45,7 @@ func handleFixedObjectStateNative48EA70(op netmsg.Op, data []byte, hooks fixedOb
 			dr.ObjClass &^= object.ClassLight
 			dr.SetLightIntensity(0)
 		}
-		dr.SetFrameMB(int(value))
+		dr.SetAnimationFrame_45AB80(int(value))
 		dr.LastNetworkUpdateFrame = hooks.frame()
 	default:
 		return -1

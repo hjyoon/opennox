@@ -7,7 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 )
 
-func setInventoryItemHealth(code uint32, current, maximum uint16) uint16 {
+func setInventoryItemHealth_4675E0(code uint32, current, maximum uint16) uint16 {
 	var item *client.Drawable
 	if cell, _ := findInventoryCode(code); cell != nil {
 		item = cell.drawable
@@ -18,11 +18,11 @@ func setInventoryItemHealth(code uint32, current, maximum uint16) uint16 {
 	if item == nil {
 		return 0
 	}
-	item.Field_73_1, item.Field_73_2 = current, maximum
+	item.ItemDurability, item.ItemMaxDurability = current, maximum
 	return maximum
 }
 
-func setInventoryItemCharges(code uint32, current, maximum int32) *client.Drawable {
+func setInventoryItemCharges_467930(code uint32, current, maximum int32) *client.Drawable {
 	if code == 0 {
 		return nil
 	}
@@ -32,7 +32,7 @@ func setInventoryItemCharges(code uint32, current, maximum int32) *client.Drawab
 	}
 	item := cell.drawable
 	data := inventoryDrawableItemData(item)
-	data.Field_112_0, data.Field_112_2 = int16(current), int16(maximum)
+	data.CurrentCharges, data.MaxCharges = int16(current), int16(maximum)
 	if cell.equipped == 1 {
 		setClientCharges(current, maximum)
 	}

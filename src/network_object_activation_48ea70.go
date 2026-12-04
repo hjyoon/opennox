@@ -83,7 +83,7 @@ func handleObjectDrawFrameNative48EA70(data []byte, hooks objectActivationHooks4
 	}
 	dr := hooks.byNetCode(state.Code)
 	if dr != nil {
-		dr.SetFrameMB(int(state.Frame))
+		dr.SetAnimationFrame_45AB80(int(state.Frame))
 	}
 	return objectDrawFramePacketSize48EA70
 }

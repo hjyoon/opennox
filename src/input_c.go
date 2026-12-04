@@ -416,7 +416,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 			mimic = uint32(c.Things.IndByID("Mimic"))
 			*memmap.PtrUint32(0x5D4594, 1064944) = mimic
 		}
-		if sprite.Class()&0x400000 != 0 && sprite.SubClass()&0x80 != 0 && sprite.XStatus()&0xC == 0 || uint32(sprite.TypeIDVal) == mimic && sprite.AnimInd == 0 {
+		if sprite.Class()&0x400000 != 0 && sprite.SubClass()&0x80 != 0 && sprite.XStatus()&0xC == 0 || uint32(sprite.TypeIDVal) == mimic && sprite.AnimationState == 0 {
 			referencePos = c.Viewport().World.Max
 			spritePos := sprite.Pos()
 			deltaX := referencePos.X - spritePos.X

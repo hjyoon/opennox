@@ -90,7 +90,7 @@ func TestE2EWoundedApprenticeDoesNotSupplyDeath(t *testing.T) {
 	fields := map[string]bool{
 		"HealthData": true, "Cur": true, "Buffs": true, "ObjFlags": true,
 		"PosVec": true, "UpdateData": true, "DialogStartFunc": true, "DialogEndFunc": true,
-		"DialogWith": true, "AnimInd": true, "Args": true, "Vars": true,
+		"DialogWith": true, "AnimationState": true, "Args": true, "Vars": true,
 	}
 	ast.Inspect(file, func(n ast.Node) bool {
 		switch n := n.(type) {

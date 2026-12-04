@@ -113,8 +113,8 @@ func setDrawableModifiers48EA70(dr *client.Drawable, modifiers [4]*server.Modifi
 	} else {
 		item.SecondEnchantment = nil
 	}
-	item.Field_112_0 = -1
-	item.Field_112_2 = -1
+	item.CurrentCharges = -1
+	item.MaxCharges = -1
 }
 
 // handleObjectStatusNative48EA70 implements the Drawable-bearing subset of
@@ -177,7 +177,7 @@ func handleObjectStatusNative48EA70(op netmsg.Op, data []byte, hooks objectStatu
 	case netmsg.MSG_REPORT_ANIMATION_FRAME:
 		if hooks.byNetCode != nil {
 			if dr := hooks.byNetCode(binary.LittleEndian.Uint16(data[1:3])); dr != nil {
-				dr.SetFrameMB(int(binary.LittleEndian.Uint32(data[3:7])))
+				dr.SetAnimationFrame_45AB80(int(binary.LittleEndian.Uint32(data[3:7])))
 			}
 		}
 	}

@@ -230,7 +230,7 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 		}
 		dr.DrawData, dr.DrawFuncPtr = typ.DrawData, typ.DrawFunc
 		dr.PosVec = image.Pt(24, 24)
-		dr.AnimStart = p.Start
+		dr.AnimationStartFrame = p.Start
 		if p.Shape == "nil-data" {
 			dr.DrawData = nil
 		}

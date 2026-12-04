@@ -57,11 +57,11 @@ func decodeComplexObjectVisualState519410(data []byte) (complexObjectVisualState
 
 func applyComplexObjectVisualState519410(dr *client.Drawable, state complexObjectVisualState519410, frame uint32) {
 	dr.LastNetworkUpdateFrame = frame
-	dr.SetFrameMB(int(state.Frame))
-	dr.AnimDir = state.Direction
-	if dr.AnimInd != uint32(state.Animation) {
-		dr.AnimInd = uint32(state.Animation)
-		dr.AnimStart = frame
+	dr.SetAnimationFrame_45AB80(int(state.Frame))
+	dr.AnimationDirection = state.Direction
+	if dr.AnimationState != uint32(state.Animation) {
+		dr.AnimationState = uint32(state.Animation)
+		dr.AnimationStartFrame = frame
 	}
 }
 

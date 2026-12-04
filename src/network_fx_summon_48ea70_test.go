@@ -57,11 +57,11 @@ func TestHandleSummonFXNative48EA70HighAddress(t *testing.T) {
 		frame: func() uint32 { return 9001 },
 	})
 	state := parent.UnionSummon()
-	if got != 12 || state.Child != child || state.Lifetime != 0x2468 || state.ID != 0xabcd || parent.AnimStart != 9001 {
-		t.Fatalf("summon result=%d state=%+v animStart=%d", got, state, parent.AnimStart)
+	if got != 12 || state.Child != child || state.Lifetime != 0x2468 || state.ID != 0xabcd || parent.AnimationStartFrame != 9001 {
+		t.Fatalf("summon result=%d state=%+v animStart=%d", got, state, parent.AnimationStartFrame)
 	}
-	if child.PosVec != image.Pt(0x3344, 0x5566) || child.AnimDir != 6 || child.AnimInd != 8 {
-		t.Fatalf("child state = pos:%v dir:%d anim:%d", child.PosVec, child.AnimDir, child.AnimInd)
+	if child.PosVec != image.Pt(0x3344, 0x5566) || child.AnimationDirection != 6 || child.AnimationState != 8 {
+		t.Fatalf("child state = pos:%v dir:%d anim:%d", child.PosVec, child.AnimationDirection, child.AnimationState)
 	}
 }
 

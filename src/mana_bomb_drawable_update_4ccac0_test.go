@@ -48,7 +48,7 @@ func TestUpdateManaBombCharge4CCAC0HighAddress(t *testing.T) {
 		},
 		frame: func() uint32 { return frame },
 		spawn: func(typ int, pos image.Point) *client.Drawable {
-			return &client.Drawable{TypeIDVal: uint32(typ), PosVec: pos, AnimStart: frame}
+			return &client.Drawable{TypeIDVal: uint32(typ), PosVec: pos, AnimationStartFrame: frame}
 		},
 		activate: func(dr *client.Drawable) {
 			effect := dr.UnionEffect()
@@ -93,7 +93,7 @@ func TestUpdateManaBombCharge4CCAC0HighAddress(t *testing.T) {
 }
 
 func TestManaBombOrbStep4CA720HighAddress(t *testing.T) {
-	orb := &client.Drawable{PosVec: image.Pt(120, 100), AnimStart: 500}
+	orb := &client.Drawable{PosVec: image.Pt(120, 100), AnimationStartFrame: 500}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(orb)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", orb)
 	}

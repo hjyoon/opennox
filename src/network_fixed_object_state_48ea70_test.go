@@ -41,15 +41,15 @@ func TestHandleDoorAngleNative48EA70PreservesHighAddressDrawable(t *testing.T) {
 		fixedObjectStateHooksFor48EA70(t, dr, 0x9234, 0)); got != len(packet) {
 		t.Fatalf("consumed bytes = %d, want %d", got, len(packet))
 	}
-	if dr.Field_74_4 != 0xa7 {
-		t.Fatalf("door angle = %#x, want 0xa7", dr.Field_74_4)
+	if dr.AngleOrIdleState != 0xa7 {
+		t.Fatalf("door angle = %#x, want 0xa7", dr.AngleOrIdleState)
 	}
 }
 
 func TestHandleObeliskChargeNative48EA70PreservesHighAddressDrawable(t *testing.T) {
 	dr := highAddressFixedObjectDrawable48EA70(t)
 	dr.ObjClass = object.ClassImmobile
-	dr.AnimFrameSlave = 8
+	dr.AnimationFrame = 8
 	packet := []byte{byte(netmsg.MSG_OBELISK_CHARGE), 0x34, 0x12, 50}
 	if got := handleFixedObjectStateNative48EA70(netmsg.MSG_OBELISK_CHARGE, packet,
 		fixedObjectStateHooksFor48EA70(t, dr, 0x1234, 0)); got != len(packet) {
@@ -61,8 +61,8 @@ func TestHandleObeliskChargeNative48EA70PreservesHighAddressDrawable(t *testing.
 	if dr.LightIntensity != 63 || dr.LightIntensityRad == 0 || dr.LightIntensityU16 == 0 {
 		t.Fatalf("obelisk light = intensity %v, radius %d, fixed %d", dr.LightIntensity, dr.LightIntensityRad, dr.LightIntensityU16)
 	}
-	if dr.AnimFrameSlave != 7 {
-		t.Fatalf("obelisk frame = %d, want corrected frame 7", dr.AnimFrameSlave)
+	if dr.AnimationFrame != 7 {
+		t.Fatalf("obelisk frame = %d, want corrected frame 7", dr.AnimationFrame)
 	}
 }
 
@@ -76,18 +76,18 @@ func TestHandlePentagramActivateNative48EA70PreservesHighAddressDrawable(t *test
 		t.Fatalf("active consumed bytes = %d, want %d", got, len(active))
 	}
 	if !dr.ObjClass.Has(object.ClassLight) || dr.LightIntensity != float32(41.958) ||
-		dr.AnimFrameSlave != 1 || dr.LastNetworkUpdateFrame != 0x89abcdef {
+		dr.AnimationFrame != 1 || dr.LastNetworkUpdateFrame != 0x89abcdef {
 		t.Fatalf("active pentagram state = class %#x, intensity %v, frame %d, tick %#x",
-			dr.ObjClass, dr.LightIntensity, dr.AnimFrameSlave, dr.LastNetworkUpdateFrame)
+			dr.ObjClass, dr.LightIntensity, dr.AnimationFrame, dr.LastNetworkUpdateFrame)
 	}
 
 	inactive := []byte{byte(netmsg.MSG_PENTAGRAM_ACTIVATE), 0x34, 0x92, 0}
 	if got := handleFixedObjectStateNative48EA70(netmsg.MSG_PENTAGRAM_ACTIVATE, inactive, hooks); got != len(inactive) {
 		t.Fatalf("inactive consumed bytes = %d, want %d", got, len(inactive))
 	}
-	if dr.ObjClass.Has(object.ClassLight) || dr.LightIntensity != 0 || dr.AnimFrameSlave != 0 {
+	if dr.ObjClass.Has(object.ClassLight) || dr.LightIntensity != 0 || dr.AnimationFrame != 0 {
 		t.Fatalf("inactive pentagram state = class %#x, intensity %v, frame %d",
-			dr.ObjClass, dr.LightIntensity, dr.AnimFrameSlave)
+			dr.ObjClass, dr.LightIntensity, dr.AnimationFrame)
 	}
 }
 

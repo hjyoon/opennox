@@ -95,7 +95,7 @@ func updateDeathBallSparks4CDF80(dr *client.Drawable, count int, hooks deathBall
 		effect := spark.UnionEffect()
 		effect.Field_108 = uint32(dr.PosVec.X) << 12
 		effect.Field_109 = uint32(dr.PosVec.Y) << 12
-		spark.Field_74_4 = byte(hooks.random(0, 255))
+		spark.AngleOrIdleState = byte(hooks.random(0, 255))
 		effect.Field_110 = uint32(hooks.random(1000, 3000))
 		effect.Field_112 = hooks.frame() + uint32(hooks.random(10, 40))
 		effect.Field_111 = hooks.frame()

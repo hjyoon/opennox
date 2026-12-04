@@ -130,7 +130,7 @@ func (sc *e2eScenario) CheckWoundedApprentice(name string) {
 		drawable := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(corpse)))
 		// Complex-object updates transmit dying/dead animation 9/10,
 		// not the server's FlagDead bit. NPCDraw maps those to 1/2.
-		return drawable != nil && (drawable.AnimInd == 9 || drawable.AnimInd == 10) && math.Abs(float64(drawable.Pos().X)-float64(woundedPos.X)) <= 1 && math.Abs(float64(drawable.Pos().Y)-float64(woundedPos.Y)) <= 1
+		return drawable != nil && (drawable.AnimationState == 9 || drawable.AnimationState == 10) && math.Abs(float64(drawable.Pos().X)-float64(woundedPos.X)) <= 1 && math.Abs(float64(drawable.Pos().Y)-float64(woundedPos.Y)) <= 1
 	}, func() {
 		drawable := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(corpse)))
 		if !identities() || corpse.HealthData.Cur != 0 || !corpse.Flags().Has(object.FlagDead) {
@@ -142,7 +142,7 @@ func (sc *e2eScenario) CheckWoundedApprentice(name string) {
 			e2eError(err)
 			return
 		}
-		e2eLog.Printf("WOUNDED APPRENTICE CLIENT PASS: drawable=%p flags=%#x pos=%v death-animation=%d copy=%p HP=0 dead=true new-NPC-created=false path=%s", drawable, uint32(drawable.Flags()), drawable.Pos(), drawable.AnimInd, corpse, path)
+		e2eLog.Printf("WOUNDED APPRENTICE CLIENT PASS: drawable=%p flags=%#x pos=%v death-animation=%d copy=%p HP=0 dead=true new-NPC-created=false path=%s", drawable, uint32(drawable.Flags()), drawable.Pos(), drawable.AnimationState, corpse, path)
 		asObjectS(host).SetPos(original)
 	})
 }

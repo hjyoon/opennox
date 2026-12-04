@@ -26,7 +26,7 @@ func drawObjectWallVisible4C4770(vp *noxrender.Viewport, dr *client.Drawable, wo
 	client := GetClient()
 	from := [2]int32{int32(vp.Screen.Min.X) + worldDX,
 		int32(vp.Screen.Min.Y) + int32(dr.Pos().Y) - int32(vp.World.Min.Y)}
-	direction := dr.Field_74_4
+	direction := dr.AngleOrIdleState
 	offset := 196184 + 8*uintptr(direction)
 	to := [2]int32{
 		from[0] + memmap.Int32(0x587000, offset),
@@ -138,7 +138,7 @@ func drawObjectInvisibility4C4770(dr, local *client.Drawable, player *server.Pla
 		alpha = 1
 	}
 	if sameTeam && alpha <= 1 &&
-		((dr.Class()&0x2 != 0 && dr.AnimInd == 8) || (dr.Class().Has(object.ClassPlayer) && dr.AnimInd == 0)) {
+		((dr.Class()&0x2 != 0 && dr.AnimationState == 8) || (dr.Class().Has(object.ClassPlayer) && dr.AnimationState == 0)) {
 		drawObjectSetTint(int32(worldWordStorage.local_player_color))
 		alpha = 0x80
 	}

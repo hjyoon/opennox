@@ -89,7 +89,7 @@ func draggedInventoryItem(code C.int) *nox_drawable {
 
 //export sub_4675E0
 func sub_4675E0(code C.int, current, maximum C.short) C.short {
-	return C.short(setInventoryItemHealth(uint32(code), uint16(current), uint16(maximum)))
+	return C.short(setInventoryItemHealth_4675E0(uint32(code), uint16(current), uint16(maximum)))
 }
 
 //export sub_467650
@@ -134,7 +134,7 @@ func sub_4678D0() *C.nox_drawable {
 
 //export sub_467930
 func sub_467930(code, current, maximum C.int) *C.nox_drawable {
-	return (*C.nox_drawable)(setInventoryItemCharges(uint32(code), int32(current), int32(maximum)).C())
+	return (*C.nox_drawable)(setInventoryItemCharges_467930(uint32(code), int32(current), int32(maximum)).C())
 }
 
 //export sub_467B00

@@ -60,7 +60,7 @@ func spawnUndeadKillerOrb4B7A80(source *client.Drawable, whiteOrbType int, hooks
 }
 
 func drawUndeadKiller4B7A80(source *client.Drawable, vp *noxrender.Viewport, whiteOrbType int, hooks undeadKillerDrawHooks4B7A80) int {
-	if !undeadKillerAlive4B7A80(hooks.frame(), source.AnimStart) {
+	if !undeadKillerAlive4B7A80(hooks.frame(), source.AnimationStartFrame) {
 		hooks.delete(source)
 		return 0
 	}

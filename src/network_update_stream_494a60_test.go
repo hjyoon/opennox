@@ -108,9 +108,9 @@ func TestHandleUpdateStreamNative494A60PreservesHighAddressPlayer(t *testing.T) 
 		t.Fatalf("stored alias = %+v, want %+v", entries[0x34], sent[0].entry)
 	}
 	if dr.PosVec.X != 1005 || dr.PosVec.Y != 1197 || dr.LastNetworkUpdateFrame != frame ||
-		dr.AnimDir != 2 || dr.AnimFrameSlave != 11 || dr.AnimInd != 4 || dr.AnimStart != frame {
+		dr.AnimationDirection != 2 || dr.AnimationFrame != 11 || dr.AnimationState != 4 || dr.AnimationStartFrame != frame {
 		t.Fatalf("final player drawable = pos %v, tick %d, dir %d, frame %d, anim %d, start %d",
-			dr.PosVec, dr.LastNetworkUpdateFrame, dr.AnimDir, dr.AnimFrameSlave, dr.AnimInd, dr.AnimStart)
+			dr.PosVec, dr.LastNetworkUpdateFrame, dr.AnimationDirection, dr.AnimationFrame, dr.AnimationState, dr.AnimationStartFrame)
 	}
 }
 
@@ -120,7 +120,7 @@ func TestHandleUpdateStreamNative494A60FullComplexRecordWithoutFrame(t *testing.
 	hooks := updateStreamTestHooks494A60(entries, 91)
 	dr := highAddressUpdateStreamDrawable494A60(t)
 	dr.ObjClass = object.ClassComplex
-	dr.AnimFrameSlave = 99
+	dr.AnimationFrame = 99
 	hooks.create = func(typeID int, code uint16, x, y int) *client.Drawable {
 		if typeID != 0x3456 || code != 0x2345 || x != 300 || y != 400 {
 			t.Fatalf("create = type %#x, code %#x, pos (%d,%d)", typeID, code, x, y)
@@ -139,9 +139,9 @@ func TestHandleUpdateStreamNative494A60FullComplexRecordWithoutFrame(t *testing.
 		t.Fatalf("consumed bytes = %d, want %d", got, len(packet))
 	}
 	if dr.PosVec.X != 300 || dr.PosVec.Y != 400 || dr.LastNetworkUpdateFrame != 91 ||
-		dr.AnimDir != 7 || dr.AnimFrameSlave != 99 || dr.AnimInd != 5 || dr.AnimStart != 91 {
+		dr.AnimationDirection != 7 || dr.AnimationFrame != 99 || dr.AnimationState != 5 || dr.AnimationStartFrame != 91 {
 		t.Fatalf("complex drawable = pos %v, tick %d, dir %d, frame %d, anim %d, start %d",
-			dr.PosVec, dr.LastNetworkUpdateFrame, dr.AnimDir, dr.AnimFrameSlave, dr.AnimInd, dr.AnimStart)
+			dr.PosVec, dr.LastNetworkUpdateFrame, dr.AnimationDirection, dr.AnimationFrame, dr.AnimationState, dr.AnimationStartFrame)
 	}
 }
 

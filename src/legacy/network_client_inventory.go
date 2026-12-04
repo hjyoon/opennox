@@ -107,7 +107,7 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 	case netmsg.MSG_REPORT_PLAYER_HEALTH:
 		guiBarStateNative(2, int32(int16(rawCode)), 0)
 	case netmsg.MSG_REPORT_ITEM_HEALTH:
-		setInventoryItemHealth(code, word(3), word(5))
+		setInventoryItemHealth_4675E0(code, word(3), word(5))
 	case netmsg.MSG_REPORT_MANA:
 		if int(code) == ClientPlayerNetCode() {
 			guiBarStateNative(4, int32(word(3)), 0)
@@ -125,7 +125,7 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 	case netmsg.MSG_REPORT_DEQUIP:
 		dequipClientInventoryCode(code)
 	case netmsg.MSG_REPORT_CHARGES:
-		setInventoryItemCharges(code, int32(data[3]), int32(data[4]))
+		setInventoryItemCharges_467930(code, int32(data[3]), int32(data[4]))
 	case netmsg.MSG_REPORT_OBJECT_POISON:
 		if Nox_xxx_unitSpriteCheckAlly_4951F0(int(code)) {
 			setAllyHealthColor(code, data[3])

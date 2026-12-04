@@ -18,11 +18,11 @@ func TestClientPlayerAnimationBlocked45DA50(t *testing.T) {
 		want bool
 	}{
 		{name: "missing drawable", want: true},
-		{name: "death animation", dr: &client.Drawable{AnimInd: 1}, want: true},
-		{name: "dying animation", dr: &client.Drawable{AnimInd: 2}, want: true},
-		{name: "special blocked animation", dr: &client.Drawable{AnimInd: 51}, want: true},
-		{name: "idle", dr: &client.Drawable{AnimInd: 0}},
-		{name: "casting", dr: &client.Drawable{AnimInd: 3}},
+		{name: "death animation", dr: &client.Drawable{AnimationState: 1}, want: true},
+		{name: "dying animation", dr: &client.Drawable{AnimationState: 2}, want: true},
+		{name: "special blocked animation", dr: &client.Drawable{AnimationState: 51}, want: true},
+		{name: "idle", dr: &client.Drawable{AnimationState: 0}},
+		{name: "casting", dr: &client.Drawable{AnimationState: 3}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := clientPlayerAnimationBlocked45DA50(tc.dr); got != tc.want {

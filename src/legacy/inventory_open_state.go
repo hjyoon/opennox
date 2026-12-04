@@ -17,7 +17,7 @@ func Nox_xxx_clientIsObserver_4372E0() int {
 
 func Nox_xxx_playerAnimCheck_4372B0() int {
 	player := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
-	return bool2int(player == nil || player.AnimInd == 1 || player.AnimInd == 2 || player.AnimInd == 51)
+	return bool2int(player == nil || player.AnimationState == 1 || player.AnimationState == 2 || player.AnimationState == 51)
 }
 
 func Nox_window_set_visible_unk5(visible int) {
@@ -125,7 +125,7 @@ func cancelInventoryDrag() bool {
 			data := inventoryDrawableItemData(dragged)
 			attrs := itemAmountAttributes{
 				modifiers: [4]unsafe.Pointer{data.EffectivenessModifier, data.MaterialModifier, data.FirstEnchantment, data.SecondEnchantment},
-				field:     uint32(uint16(data.Field_112_0)) | uint32(uint16(data.Field_112_2))<<16,
+				field:     uint32(uint16(data.CurrentCharges)) | uint32(uint16(data.MaxCharges))<<16,
 			}
 			pickupInventoryItem(dragged.NetCode32, dragged.TypeIDVal, &attrs)
 			if cell, _ := findInventoryCode(dragged.NetCode32); cell != nil {

@@ -361,7 +361,7 @@ func finishBlueRainSparkDraw4B7060(source *client.Drawable, result int, hooks bl
 		effect := spark.UnionEffect()
 		effect.Field_108 = uint32(source.PosVec.X) << 12
 		effect.Field_109 = uint32(source.PosVec.Y) << 12
-		spark.Field_74_4 = byte(hooks.random(0, 255))
+		spark.AngleOrIdleState = byte(hooks.random(0, 255))
 		effect.Field_110 = uint32(hooks.random(1, 1611))
 		effect.Field_112 = hooks.frame() + uint32(hooks.random(10, 96))
 		effect.Field_111 = hooks.frame()
@@ -525,7 +525,7 @@ func (c *Client) drawCharmOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport)
 
 func advanceDeathBallSpark4B6970(dr *client.Drawable, frame uint32) (image.Point, int32, int32) {
 	effect := dr.UnionEffect()
-	direction := sincosTable16[dr.Field_74_4]
+	direction := sincosTable16[dr.AngleOrIdleState]
 	speed := int32(effect.Field_110)
 	effect.Field_108 += uint32(speed * int32(direction.X))
 	effect.Field_109 += uint32(speed * int32(direction.Y))

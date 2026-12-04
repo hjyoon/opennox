@@ -49,8 +49,8 @@ func nox_thing_debug_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 	if dr.Class()&0x80 != 0 {
 		y1 := p.Y - int(dr.ZSizeMin)
 		y2 := p.Y - int(dr.ZSizeMax)
-		v11 := int(memmap.Int32(0x587000, 196184+8*uintptr(dr.Field_74_4)))
-		v18 := int(memmap.Int32(0x587000, 196188+8*uintptr(dr.Field_74_4)))
+		v11 := int(memmap.Int32(0x587000, 196184+8*uintptr(dr.AngleOrIdleState)))
+		v18 := int(memmap.Int32(0x587000, 196188+8*uintptr(dr.AngleOrIdleState)))
 		r.DrawVector(
 			image.Pt(p.X, y1),
 			image.Pt(v11, v18),
@@ -76,27 +76,27 @@ func nox_thing_debug_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 		r.DrawVector(
 			p,
 			image.Point{
-				X: int(memmap.Int32(0x587000, 179880+8*uintptr(dr.AnimDir))),
-				Y: int(memmap.Int32(0x587000, 179884+8*uintptr(dr.AnimDir))),
+				X: int(memmap.Int32(0x587000, 179880+8*uintptr(dr.AnimationDirection))),
+				Y: int(memmap.Int32(0x587000, 179884+8*uintptr(dr.AnimationDirection))),
 			},
 			cl,
 		)
 		r.DrawString(nil, strconv.Itoa(int(dr.RawNetCode())), image.Pt(p.X, p.Y-10))
 		r.DrawString(nil, getThingName(int(dr.ThingTypeIndex())), p)
-		r.DrawString(nil, debugStateStr2(int(dr.AnimInd)), image.Pt(p.X, p.Y+10))
+		r.DrawString(nil, debugStateStr2(int(dr.AnimationState)), image.Pt(p.X, p.Y+10))
 	} else if dr.Class()&0x4 != 0 {
 		debugDrawShape(r, dr, p, cl)
 		r.DrawVector(
 			p,
 			image.Point{
-				X: int(memmap.Int32(0x587000, 179880+8*uintptr(dr.AnimDir))),
-				Y: int(memmap.Int32(0x587000, 179884+8*uintptr(dr.AnimDir))),
+				X: int(memmap.Int32(0x587000, 179880+8*uintptr(dr.AnimationDirection))),
+				Y: int(memmap.Int32(0x587000, 179884+8*uintptr(dr.AnimationDirection))),
 			},
 			cl,
 		)
 		r.DrawString(nil, strconv.Itoa(int(dr.RawNetCode())), image.Pt(p.X, p.Y-10))
 		r.DrawString(nil, getThingName(int(dr.ThingTypeIndex())), p)
-		r.DrawString(nil, debugStateStr(int(dr.AnimInd)), image.Pt(p.X, p.Y+10))
+		r.DrawString(nil, debugStateStr(int(dr.AnimationState)), image.Pt(p.X, p.Y+10))
 	} else {
 		debugDrawShape(r, dr, p, cl)
 	}

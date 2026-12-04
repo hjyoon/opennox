@@ -372,7 +372,7 @@ func TestFinishBlueRainSparkDraw4B7060HighAddress(t *testing.T) {
 	if spawned != 1 || activated != 1 || deleted != 1 || frames != 2 ||
 		effect.Field_108 != uint32(source.PosVec.X)<<12 ||
 		effect.Field_109 != uint32(source.PosVec.Y)<<12 || effect.Field_110 != 1200 ||
-		effect.Field_111 != 701 || effect.Field_112 != 730 || spark.Field_74_4 != 41 ||
+		effect.Field_111 != 701 || effect.Field_112 != 730 || spark.AngleOrIdleState != 41 ||
 		spark.ZVal != 12 || spark.ZVal2 != 0 || spark.VelZ != 7 {
 		t.Fatalf("replacement not initialized: spawned=%d activated=%d deleted=%d frames=%d spark=%+v effect=%+v",
 			spawned, activated, deleted, frames, spark, effect)

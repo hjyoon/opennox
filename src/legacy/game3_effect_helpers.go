@@ -154,7 +154,7 @@ var game3MaterialFactory = func() game3MaterialServices {
 	return game3MaterialServices{
 		definition: func(bit uint32) *server.Modifier {
 			s := GetServer().S()
-			return s.Modif.WeaponDefinitionByType_413250(s.Weapons.Sub_415840(bit))
+			return s.Modif.WeaponDefinitionByType_413250(s.Weapons.WeaponTypeIndexForEquipBit_415840(bit))
 		},
 		set: nox_draw_setMaterial_4340A0,
 	}
@@ -162,5 +162,5 @@ var game3MaterialFactory = func() game3MaterialServices {
 
 //export sub_4B8E10
 func sub_4B8E10(entries unsafe.Pointer, token C.uintptr_t) C.uintptr_t {
-	return C.uintptr_t(game3EquipmentMaterials((*[server.PlayerWeaponCnt]server.EquipmentData)(entries), uintptr(token), game3MaterialFactory()))
+	return C.uintptr_t(applyWeaponMaterialPalette_4B8E10((*[server.PlayerWeaponCnt]server.EquipmentData)(entries), uintptr(token), game3MaterialFactory()))
 }

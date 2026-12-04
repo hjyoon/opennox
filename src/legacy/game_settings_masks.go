@@ -15,7 +15,7 @@ func gameSettingsWeaponMask4536B0(p *uint32) int32 {
 	off := uintptr(0)
 	var result int32
 	for i := 0; i < 27; i++ {
-		result = int32(GetServer().S().Weapons.Sub_415840(flag))
+		result = int32(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(flag))
 		if result != 0 {
 			result = int32(bool2int(GetServer().S().Types.ByInd(int(result)).Allowed()))
 			if result == 0 {
@@ -38,7 +38,7 @@ func gameSettingsEquipmentAllowed453710() uint32 {
 	value := uint32(0xFFFFFFFF)
 	flag := uint32(1)
 	for i := 0; i < 26; i++ {
-		v := GetServer().S().Armor.Sub_415CD0(flag)
+		v := GetServer().S().Armor.ArmorTypeIndexForEquipBit_415CD0(flag)
 		if v != 0 && !GetServer().S().Types.ByInd(v).Allowed() {
 			value &^= flag
 		}

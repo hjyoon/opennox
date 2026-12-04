@@ -204,7 +204,7 @@ func e2eCheckEquipmentColorSubject(subject *e2eEquipmentColorSubject) error {
 		}
 		var record *server.EquipmentData
 		for i := range entries {
-			if entries[i].Field0 == bit {
+			if entries[i].AppearanceBit == bit {
 				record = &entries[i]
 				break
 			}
@@ -218,7 +218,7 @@ func e2eCheckEquipmentColorSubject(subject *e2eEquipmentColorSubject) error {
 		}
 		colorSlots := [4]int32{def.EffectivenessIndex, def.MaterialIndex, def.PrimaryEnchantmentIndex, def.SecondaryEnchantmentIndex}
 		for i, mod := range mods {
-			replayed := (*server.ModifierEff)(record.Field4[i])
+			replayed := (*server.ModifierEff)(record.ModifierEffects[i])
 			if (replayed == nil) != (mod == nil) {
 				return fmt.Errorf("equipment colors: %s modifier %d color_slot=%d replay=%p inventory=%p", def.Name(), i, colorSlots[i], replayed, mod)
 			}

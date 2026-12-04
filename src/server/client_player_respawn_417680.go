@@ -41,15 +41,15 @@ func clientPlayerRespawn417680(
 		player.WeaponEquip = 0
 	}
 	for i := range player.Weapon {
-		player.Weapon[i].Field0 = 0
-		player.Weapon[i].Field4 = [4]unsafe.Pointer{}
+		player.Weapon[i].AppearanceBit = 0
+		player.Weapon[i].ModifierEffects = [4]unsafe.Pointer{}
 	}
 	if !deps.gameFlag(1) {
 		player.ArmorEquip = 0
 	}
 	for i := range player.Armor {
-		player.Armor[i].Field0 = 0
-		player.Armor[i].Field4 = [4]unsafe.Pointer{}
+		player.Armor[i].AppearanceBit = 0
+		player.Armor[i].ModifierEffects = [4]unsafe.Pointer{}
 	}
 
 	userColor := deps.modifierDesc(deps.modifierID("UserColor1"))

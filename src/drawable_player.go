@@ -333,7 +333,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 								c.r.Data().SetMaterial(j+1, cl)
 							}
 						} else {
-							sub_4B8CA0(earr, 2)
+							applyArmorMaterials_4B8CA0(earr, 2)
 						}
 						frames := panim.FramesSlice(eanim.Frames[dr.AnimDir])
 						legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
@@ -361,7 +361,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 						c.r.Data().SetMaterial(j+1, cl)
 					}
 				} else {
-					sub_4B8CA0(earr, 1<<i)
+					applyArmorMaterials_4B8CA0(earr, 1<<i)
 				}
 				frames := panim.FramesSlice(eanim.Frames[dr.AnimDir])
 				legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
@@ -381,7 +381,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 							c.r.Data().SetMaterial(j+1, cl)
 						}
 					} else {
-						sub_4B8CA0(earr, 2)
+						applyArmorMaterials_4B8CA0(earr, 2)
 					}
 					frames := panim.FramesSlice(eanim.Frames[dr.AnimDir])
 					legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
@@ -403,7 +403,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 							c.r.Data().SetMaterial(j+1, cl)
 						}
 					} else {
-						sub_4B8CA0(earr, uint32(bit))
+						applyArmorMaterials_4B8CA0(earr, uint32(bit))
 					}
 					frames := panim.FramesSlice(eanim.Frames[dr.AnimDir])
 					legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
@@ -413,34 +413,34 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 		}
 	}
 }
-func sub_4B8CA0(earr *server.EquipArmorData, bit uint32) {
-	c := noxClient
-	var found *server.EquipmentData
-	for i := range earr {
-		e := &earr[i]
-		if e.Field0 == bit {
-			found = e
+func applyArmorMaterials_4B8CA0(equipment *server.EquipArmorData, appearanceBit uint32) {
+	client := noxClient
+	var entry *server.EquipmentData
+	for i := range equipment {
+		candidate := &equipment[i]
+		if candidate.AppearanceBit == appearanceBit {
+			entry = candidate
 			break
 		}
 	}
-	if found == nil {
+	if entry == nil {
 		return
 	}
-	id := c.Server.Armor.Sub_415CD0(bit)
-	m := c.Server.Modif.ArmorDefinitionByType_413270(id)
-	if m == nil {
+	typeIndex := client.Server.Armor.ArmorTypeIndexForEquipBit_415CD0(appearanceBit)
+	definition := client.Server.Modif.ArmorDefinitionByType_413270(typeIndex)
+	if definition == nil {
 		return
 	}
 	for i := 1; i <= 6; i++ {
-		cl := m.Colors[i]
-		c.r.Data().SetMaterialRGB(i, int(cl.R), int(cl.G), int(cl.B))
+		color := definition.Colors[i]
+		client.r.Data().SetMaterialRGB(i, int(color.R), int(color.G), int(color.B))
 	}
-	inds := m.ColorIndexes()
+	materialSlots := definition.ColorIndexes()
 	for i := 0; i < 4; i++ {
-		p := found.Field4[i]
-		if p != nil {
-			cl := (*server.ModifierEff)(p).Color
-			c.r.Data().SetMaterialRGB(int(inds[i]), int(cl.R), int(cl.G), int(cl.B))
+		effectPointer := entry.ModifierEffects[i]
+		if effectPointer != nil {
+			color := (*server.ModifierEff)(effectPointer).Color
+			client.r.Data().SetMaterialRGB(int(materialSlots[i]), int(color.R), int(color.G), int(color.B))
 		}
 	}
 }
@@ -463,14 +463,14 @@ func (c *Client) DrawWeapon(vp *noxrender.Viewport, dr *client.Drawable, equip u
 				c.r.Data().SetMaterial(j+1, cl)
 			}
 		} else {
-			c.sub_4B8E10(earr, 1<<i)
+			c.applyWeaponMaterials_4B8E10(earr, 1<<i)
 		}
 		frames := panim.FramesSlice(eani.Frames[dr.AnimDir])
 		legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
 	}
 }
-func (c *Client) sub_4B8E10(earr *[server.PlayerWeaponCnt]server.EquipmentData, bit uint32) {
-	legacy.SetWeaponMaterials4B8E10(c.Server, c.r.Data(), earr, bit)
+func (c *Client) applyWeaponMaterials_4B8E10(equipment *[server.PlayerWeaponCnt]server.EquipmentData, appearanceBit uint32) {
+	legacy.SetWeaponMaterials_4B8E10(c.Server, c.r.Data(), equipment, appearanceBit)
 }
 func (c *Client) drawOtherPlayerHP(vp *noxrender.Viewport, dr *client.Drawable, perc int, alt bool) {
 	if dr == nil {

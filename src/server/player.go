@@ -630,9 +630,9 @@ func (p *Player) MinimapTrackCount() int {
 }
 
 type EquipmentData struct {
-	Field0  uint32            // 0, 0
-	Field4  [4]unsafe.Pointer // 1, 4
-	Field20 uint32            // 5, 20
+	AppearanceBit   uint32            // PE32 offset 0x00. Zero marks a free appearance record.
+	ModifierEffects [4]unsafe.Pointer // PE32 offset 0x04. Four modifier effect pointers for material overrides.
+	Field20         uint32            // PE32 offset 0x14. Cleared in weapon records by MSG_PLAYER_DIED.
 }
 
 type EquipWeaponData = [PlayerWeaponCnt]EquipmentData

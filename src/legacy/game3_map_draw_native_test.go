@@ -165,7 +165,7 @@ func TestGame3MapSpriteCABIAndRetainedCurrentC(t *testing.T) {
 	align := unsafe.Alignof(client.Drawable{})
 	prefix := (unsafe.Offsetof(client.Drawable{}.Field_127) + 4 + align - 1) &^ (align - 1)
 	// Go appends a private client handle after the exact native C prefix.
-	if layout[0] != prefix || unsafe.Sizeof(client.Drawable{}) != prefix+unsafe.Sizeof(uintptr(0)) || layout[1] != unsafe.Sizeof(server.EquipmentData{}) || layout[2] != unsafe.Offsetof(server.EquipmentData{}.Field4) || layout[3] != unsafe.Offsetof(client.Drawable{}.Union) {
+	if layout[0] != prefix || unsafe.Sizeof(client.Drawable{}) != prefix+unsafe.Sizeof(uintptr(0)) || layout[1] != unsafe.Sizeof(server.EquipmentData{}) || layout[2] != unsafe.Offsetof(server.EquipmentData{}.ModifierEffects) || layout[3] != unsafe.Offsetof(client.Drawable{}.Union) {
 		t.Fatalf("actual native C/Go layout mismatch: %v", layout)
 	}
 	oldFlags := noxflags.GetGame()
@@ -432,18 +432,18 @@ func TestGame3EquipmentNativeStrideModifiersAndGC(t *testing.T) {
 	defer cfixture.Game3Free(p)
 	entries := (*[server.PlayerWeaponCnt]server.EquipmentData)(p)
 	index := 26
-	entries[index].Field0 = 0x80000000
+	entries[index].AppearanceBit = 0x80000000
 	owners := []*server.ModifierEff{{}, {}, {}, {}}
 	var pins runtime.Pinner
 	for _, v := range owners {
 		pins.Pin(v)
 	}
-	defer func() { clear(entries[index].Field4[:]); pins.Unpin() }()
+	defer func() { clear(entries[index].ModifierEffects[:]); pins.Unpin() }()
 	for i, v := range owners {
 		v.Color.R = byte(100 + i)
 		v.Color.G = byte(150 + i)
 		v.Color.B = byte(200 + i)
-		entries[index].Field4[i] = unsafe.Pointer(v)
+		entries[index].ModifierEffects[i] = unsafe.Pointer(v)
 	}
 	def := new(server.Modifier)
 	def.EffectivenessIndex = 9
@@ -467,7 +467,7 @@ func TestGame3EquipmentNativeStrideModifiersAndGC(t *testing.T) {
 		}, set: func(i, r, g, b int32) int32 {
 			calls = append(calls, [4]int32{i, r, g, b})
 			if i == 11 {
-				entries[index].Field4[3] = unsafe.Pointer(owners[0])
+				entries[index].ModifierEffects[3] = unsafe.Pointer(owners[0])
 				def.SecondaryEnchantmentIndex = 13
 			}
 			return b * 0x10001
@@ -491,8 +491,8 @@ func TestGame3EquipmentNativeStrideModifiersAndGC(t *testing.T) {
 	if calls[9] != [4]int32{13, 100, 150, 200} {
 		t.Fatalf("last modifier did not reload the live index and pointer: %v", calls[9])
 	}
-	entries[index].Field4[2] = nil
-	entries[index].Field4[3] = nil
+	entries[index].ModifierEffects[2] = nil
+	entries[index].ModifierEffects[3] = nil
 	if got := cfixture.Game3PublicMaterial(p, 0x80000000); got != 0 {
 		t.Fatalf("empty final modifier returned %#x", got)
 	}

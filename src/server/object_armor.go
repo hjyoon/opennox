@@ -25,7 +25,7 @@ type serverArmor struct {
 
 func (s *Server) Sub4537F0_Armor() {
 	for i := 0; i < PlayerArmorCnt; i++ {
-		if ind := s.Armor.Sub_415CD0(1 << i); ind != 0 {
+		if ind := s.Armor.ArmorTypeIndexForEquipBit_415CD0(1 << i); ind != 0 {
 			s.Types.ByInd(ind).SetAllowed(true)
 		}
 	}
@@ -36,7 +36,7 @@ func (s *Server) Sub415EC0(id string) *ObjectType {
 	if v1 == 0 {
 		return nil
 	}
-	v2 := s.Armor.Sub_415CD0(v1)
+	v2 := s.Armor.ArmorTypeIndexForEquipBit_415CD0(v1)
 	if v2 == 0 {
 		return nil
 	}
@@ -78,7 +78,7 @@ func (s *serverArmor) sub_415C90(item *Object) int {
 	return -1
 }
 
-func (s *serverArmor) Sub_415CD0(bit uint32) int {
+func (s *serverArmor) ArmorTypeIndexForEquipBit_415CD0(bit uint32) int {
 	for i := range s.table {
 		it := &s.table[i]
 		if it.Bit == bit {

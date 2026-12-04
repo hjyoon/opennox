@@ -37,12 +37,12 @@ func magicWallReadyPlayerR281(t *testing.T, index byte, flags uint32, oldByte by
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		if unsafe.Offsetof(server.Player{}.StatusFlags) != 4976 ||
 			unsafe.Offsetof(server.Player{}.Armor)+unsafe.Sizeof(server.EquipmentData{}) != 3680 ||
-			unsafe.Pointer(&pl.Armor[1].Field0) != unsafe.Add(unsafe.Pointer(pl), 3680) {
+			unsafe.Pointer(&pl.Armor[1].AppearanceBit) != unsafe.Add(unsafe.Pointer(pl), 3680) {
 			t.Fatal("native Player status/old-offset control layout differs")
 		}
 		// Only a C-owned record is poisoned. The typed scalar also proves this
 		// fixture does not fabricate a Go pointer in a scanned Player object.
-		pl.Armor[1].Field0 = uint32(oldByte)
+		pl.Armor[1].AppearanceBit = uint32(oldByte)
 		if *(*byte)(unsafe.Add(unsafe.Pointer(pl), 3680)) != oldByte || pl.StatusFlags != flags {
 			t.Fatal("legacy-offset byte and native status were not independently initialized")
 		}

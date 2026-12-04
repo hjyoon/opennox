@@ -357,8 +357,8 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 			placeInventoryDrawable(dragged, column, row)
 			return true
 		}
-		ammo4 := inventoryStateFindType461600(uint32(GetServer().S().Weapons.Sub_415840(4)))
-		ammo8 := inventoryStateFindType461600(uint32(GetServer().S().Weapons.Sub_415840(8)))
+		ammo4 := inventoryStateFindType461600(uint32(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(4)))
+		ammo8 := inventoryStateFindType461600(uint32(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(8)))
 		if ammo4 == nil && ammo8 == nil {
 			placeInventoryDrawable(dragged, column, row)
 			return false

@@ -63,10 +63,10 @@ func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 	t.Cleanup(freeDef)
 	bit := uint32(1 << 8)
 	if weapon {
-		def.TypeInd = uint32(s.Weapons.Sub_415840(bit))
+		def.TypeInd = uint32(s.Weapons.WeaponTypeIndexForEquipBit_415840(bit))
 		s.Modif.WeaponDefinitions_611C64 = def
 	} else {
-		def.TypeInd = uint32(s.Armor.Sub_415CD0(bit))
+		def.TypeInd = uint32(s.Armor.ArmorTypeIndexForEquipBit_415CD0(bit))
 		s.Modif.ArmorDefinitions_611C6C = def
 	}
 	if def.TypeInd == 0 {
@@ -161,7 +161,7 @@ func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 						position = len(arr) - 1
 					}
 					for i := 0; i < position; i++ {
-						arr[i].Field0 = 0x80000000
+						arr[i].AppearanceBit = 0x80000000
 					}
 					if p, ok := h.(*server.Player); ok {
 						server.ClientEquipPlayerNative417AA0(p, weapon, bit, mods)
@@ -170,7 +170,7 @@ func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 					}
 					arr[position].Field20 = 0x13579bdf
 					if tc.missingRecord {
-						arr[position].Field0 = 0
+						arr[position].AppearanceBit = 0
 					}
 					before := slices.Clone(arr)
 					originalType := def.TypeInd
@@ -184,10 +184,10 @@ func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 					}
 					if weapon {
 						_, p := h.WeaponData()
-						c.sub_4B8E10(p, bit)
+						c.applyWeaponMaterials_4B8E10(p, bit)
 					} else {
 						_, p := h.ArmorData()
-						sub_4B8CA0(p, bit)
+						applyArmorMaterials_4B8CA0(p, bit)
 					}
 					if !tc.missingRecord && !tc.missingDefinition {
 						for i := 1; i <= 6; i++ {

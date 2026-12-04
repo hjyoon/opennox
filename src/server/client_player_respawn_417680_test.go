@@ -45,16 +45,16 @@ func TestClientPlayerRespawn417680ClearsNativeEquipment(t *testing.T) {
 	modifier := unsafe.Pointer(new(byte))
 	for i := range player.Weapon {
 		player.Weapon[i] = EquipmentData{
-			Field0:  uint32(i + 1),
-			Field4:  [4]unsafe.Pointer{modifier, modifier, modifier, modifier},
-			Field20: uint32(1000 + i),
+			AppearanceBit:   uint32(i + 1),
+			ModifierEffects: [4]unsafe.Pointer{modifier, modifier, modifier, modifier},
+			Field20:         uint32(1000 + i),
 		}
 	}
 	for i := range player.Armor {
 		player.Armor[i] = EquipmentData{
-			Field0:  uint32(i + 1),
-			Field4:  [4]unsafe.Pointer{modifier, modifier, modifier, modifier},
-			Field20: uint32(2000 + i),
+			AppearanceBit:   uint32(i + 1),
+			ModifierEffects: [4]unsafe.Pointer{modifier, modifier, modifier, modifier},
+			Field20:         uint32(2000 + i),
 		}
 	}
 	var gameFlags []uint32
@@ -86,12 +86,12 @@ func TestClientPlayerRespawn417680ClearsNativeEquipment(t *testing.T) {
 		t.Fatalf("game flags = %v, want [1 1]", gameFlags)
 	}
 	for i, got := range player.Weapon {
-		if got.Field0 != 0 || got.Field4 != [4]unsafe.Pointer{} || got.Field20 != uint32(1000+i) {
+		if got.AppearanceBit != 0 || got.ModifierEffects != [4]unsafe.Pointer{} || got.Field20 != uint32(1000+i) {
 			t.Fatalf("weapon slot %d = %#v", i, got)
 		}
 	}
 	for i, got := range player.Armor {
-		if got.Field0 != 0 || got.Field4 != [4]unsafe.Pointer{} || got.Field20 != uint32(2000+i) {
+		if got.AppearanceBit != 0 || got.ModifierEffects != [4]unsafe.Pointer{} || got.Field20 != uint32(2000+i) {
 			t.Fatalf("armor slot %d = %#v", i, got)
 		}
 	}
@@ -284,18 +284,18 @@ func TestClientPlayerRespawnServerDeps417680ResolvesNativePointers(t *testing.T)
 
 	deps := clientPlayerRespawnServerDeps417680(s)
 	deps.equip(80, source, 0x100, [4]uint8{7, 0xff, 0xff, 0xff})
-	if target.WeaponEquip != 0x100 || target.Weapon[0].Field0 != 0x100 {
+	if target.WeaponEquip != 0x100 || target.Weapon[0].AppearanceBit != 0x100 {
 		t.Fatalf("weapon state = mask:%#x slot:%#v", target.WeaponEquip, target.Weapon[0])
 	}
-	if target.Weapon[0].Field4[0] != modifier.C() {
-		t.Fatalf("modifier pointer = %p, want %p", target.Weapon[0].Field4[0], modifier.C())
+	if target.Weapon[0].ModifierEffects[0] != modifier.C() {
+		t.Fatalf("modifier pointer = %p, want %p", target.Weapon[0].ModifierEffects[0], modifier.C())
 	}
 	if source.WeaponEquip != 0 {
 		t.Fatalf("source player was updated: %#x", source.WeaponEquip)
 	}
 
 	deps.equip(79, source, 0x200, [4]uint8{0xff, 0xff, 0xff, 0xff})
-	if target.ArmorEquip != 0x200 || target.Armor[0].Field0 != 0x200 {
+	if target.ArmorEquip != 0x200 || target.Armor[0].AppearanceBit != 0x200 {
 		t.Fatalf("armor state = mask:%#x slot:%#v", target.ArmorEquip, target.Armor[0])
 	}
 }

@@ -66,20 +66,20 @@ func TestGame1PublicEntriesNativeCABI(t *testing.T) {
 			before := ids
 			const weapon, armor = 0x800, 0x200
 			if callGame1EquipNative(route, 80, code, weapon, &ids) != player ||
-				player.WeaponEquip != weapon || player.Weapon[0].Field0 != weapon || ids != before {
+				player.WeaponEquip != weapon || player.Weapon[0].AppearanceBit != weapon || ids != before {
 				t.Fatal("weapon equip changed the pointer, mask, record or modifier bytes")
 			}
 			if callGame1DequipNative(route, 84, code, weapon) != player ||
-				player.WeaponEquip != 0 || player.Weapon[0].Field0 != 0 {
+				player.WeaponEquip != 0 || player.Weapon[0].AppearanceBit != 0 {
 				t.Fatal("weapon dequip changed the pointer or failed to clear equipment")
 			}
 			if callGame1EquipNative(route, 82, code, armor, nil) != player ||
-				player.ArmorEquip != armor || player.Armor[0].Field0 != armor {
+				player.ArmorEquip != armor || player.Armor[0].AppearanceBit != armor {
 				t.Fatal("armor equip changed the pointer or nil modifier handling")
 			}
 			player.Armor[0].Field20 = 0x8900
 			callGame1RespawnNative(route, player, 0xff)
-			if player.ArmorEquip != 0 || player.Armor[0].Field0 != 0 || player.Armor[0].Field20 != 0x8900 {
+			if player.ArmorEquip != 0 || player.Armor[0].AppearanceBit != 0 || player.Armor[0].Field20 != 0x8900 {
 				t.Fatal("respawn failed to clear the armor record and preserve its trailing word")
 			}
 		})

@@ -36,12 +36,12 @@ func drawInventoryPlayerDoll(left, top int32) int16 {
 	armor := 32 + 104*uintptr(variant)
 	for layer := int32(0); layer < 26; layer++ {
 		if layer == 24 && player.ArmorEquip&2 != 0 {
-			thing := world.Armor.Sub_415CD0(2)
+			thing := world.Armor.ArmorTypeIndexForEquipBit_415CD0(2)
 			drawInventoryDollEquipment(int32(thing), x, y, armor, 0, true)
 		}
 		bit := uint32(1) << layer
 		if player.ArmorEquip&bit != 0 {
-			thing := world.Armor.Sub_415CD0(bit)
+			thing := world.Armor.ArmorTypeIndexForEquipBit_415CD0(bit)
 			drawInventoryDollEquipment(int32(thing), x, y, armor, layer, false)
 		}
 	}
@@ -51,7 +51,7 @@ func drawInventoryPlayerDoll(left, top int32) int16 {
 		result = int16(player.WeaponEquip)
 		bit := uint32(1) << layer
 		if player.WeaponEquip&bit != 0 {
-			thing := world.Weapons.Sub_415840(bit)
+			thing := world.Weapons.WeaponTypeIndexForEquipBit_415840(bit)
 			result = drawInventoryDollEquipment(int32(thing), x, y, weapons, layer, false)
 		}
 	}

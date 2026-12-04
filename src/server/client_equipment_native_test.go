@@ -16,7 +16,7 @@ func TestClientEquipPlayerNative417AA0PreservesNativePointers(t *testing.T) {
 	player := new(Player)
 	requireNativeEquipmentAddress(t, unsafe.Pointer(player))
 	player.ArmorEquip = 0x4000
-	player.Weapon[0].Field0 = 0x20
+	player.Weapon[0].AppearanceBit = 0x20
 	player.Weapon[0].Field20 = 77
 	modifiers := [4]unsafe.Pointer{
 		unsafe.Pointer(new(byte)),
@@ -31,10 +31,10 @@ func TestClientEquipPlayerNative417AA0PreservesNativePointers(t *testing.T) {
 	if player.WeaponEquip != 0x20000 {
 		t.Fatalf("weapon mask = %#x, want 0x20000", player.WeaponEquip)
 	}
-	if player.Weapon[0].Field0 != 0x20 || player.Weapon[0].Field20 != 77 {
+	if player.Weapon[0].AppearanceBit != 0x20 || player.Weapon[0].Field20 != 77 {
 		t.Fatalf("occupied slot changed: %#v", player.Weapon[0])
 	}
-	if player.Weapon[1].Field0 != 0x20000 || player.Weapon[1].Field4 != modifiers {
+	if player.Weapon[1].AppearanceBit != 0x20000 || player.Weapon[1].ModifierEffects != modifiers {
 		t.Fatalf("new weapon slot = %#v", player.Weapon[1])
 	}
 	if player.ArmorEquip != 0x4000 {
@@ -45,10 +45,10 @@ func TestClientEquipPlayerNative417AA0PreservesNativePointers(t *testing.T) {
 func TestClientEquipPlayerNative417AA0FullInventoryStillChangesMask(t *testing.T) {
 	player := &Player{WeaponEquip: 0x20, ArmorEquip: 0x40}
 	for i := range player.Weapon {
-		player.Weapon[i].Field0 = uint32(i + 1)
+		player.Weapon[i].AppearanceBit = uint32(i + 1)
 	}
 	for i := range player.Armor {
-		player.Armor[i].Field0 = uint32(i + 1)
+		player.Armor[i].AppearanceBit = uint32(i + 1)
 	}
 
 	ClientEquipPlayerNative417AA0(player, true, 0x10000, [4]unsafe.Pointer{})
@@ -57,13 +57,13 @@ func TestClientEquipPlayerNative417AA0FullInventoryStillChangesMask(t *testing.T
 		t.Fatalf("full masks = weapon:%#x armor:%#x", player.WeaponEquip, player.ArmorEquip)
 	}
 	for i := range player.Weapon {
-		if player.Weapon[i].Field0 != uint32(i+1) {
-			t.Fatalf("weapon slot %d changed to %#x", i, player.Weapon[i].Field0)
+		if player.Weapon[i].AppearanceBit != uint32(i+1) {
+			t.Fatalf("weapon slot %d changed to %#x", i, player.Weapon[i].AppearanceBit)
 		}
 	}
 	for i := range player.Armor {
-		if player.Armor[i].Field0 != uint32(i+1) {
-			t.Fatalf("armor slot %d changed to %#x", i, player.Armor[i].Field0)
+		if player.Armor[i].AppearanceBit != uint32(i+1) {
+			t.Fatalf("armor slot %d changed to %#x", i, player.Armor[i].AppearanceBit)
 		}
 	}
 }
@@ -72,26 +72,26 @@ func TestClientDequipPlayerNative417B80ClearsFirstMatchOnly(t *testing.T) {
 	player := &Player{WeaponEquip: 0x120, ArmorEquip: 0x240}
 	weaponModifiers := [4]unsafe.Pointer{unsafe.Pointer(new(byte)), nil, nil, nil}
 	armorModifiers := [4]unsafe.Pointer{nil, unsafe.Pointer(new(byte)), nil, nil}
-	player.Weapon[0] = EquipmentData{Field0: 0x100, Field4: weaponModifiers, Field20: 7}
-	player.Weapon[1] = EquipmentData{Field0: 0x100, Field20: 8}
-	player.Armor[0] = EquipmentData{Field0: 0x200, Field4: armorModifiers, Field20: 9}
-	player.Armor[1] = EquipmentData{Field0: 0x200, Field20: 10}
+	player.Weapon[0] = EquipmentData{AppearanceBit: 0x100, ModifierEffects: weaponModifiers, Field20: 7}
+	player.Weapon[1] = EquipmentData{AppearanceBit: 0x100, Field20: 8}
+	player.Armor[0] = EquipmentData{AppearanceBit: 0x200, ModifierEffects: armorModifiers, Field20: 9}
+	player.Armor[1] = EquipmentData{AppearanceBit: 0x200, Field20: 10}
 
 	ClientDequipPlayerNative417B80(player, true, 0x100)
 	ClientDequipPlayerNative417B80(player, false, 0x200)
 	if player.WeaponEquip != 0x20 || player.ArmorEquip != 0x40 {
 		t.Fatalf("masks = weapon:%#x armor:%#x", player.WeaponEquip, player.ArmorEquip)
 	}
-	if player.Weapon[0].Field0 != 0 || player.Weapon[0].Field4 != weaponModifiers || player.Weapon[0].Field20 != 7 {
+	if player.Weapon[0].AppearanceBit != 0 || player.Weapon[0].ModifierEffects != weaponModifiers || player.Weapon[0].Field20 != 7 {
 		t.Fatalf("first weapon slot = %#v", player.Weapon[0])
 	}
-	if player.Weapon[1].Field0 != 0x100 {
+	if player.Weapon[1].AppearanceBit != 0x100 {
 		t.Fatalf("second weapon slot changed: %#v", player.Weapon[1])
 	}
-	if player.Armor[0].Field0 != 0 || player.Armor[0].Field4 != armorModifiers || player.Armor[0].Field20 != 9 {
+	if player.Armor[0].AppearanceBit != 0 || player.Armor[0].ModifierEffects != armorModifiers || player.Armor[0].Field20 != 9 {
 		t.Fatalf("first armor slot = %#v", player.Armor[0])
 	}
-	if player.Armor[1].Field0 != 0x200 {
+	if player.Armor[1].AppearanceBit != 0x200 {
 		t.Fatalf("second armor slot changed: %#v", player.Armor[1])
 	}
 }

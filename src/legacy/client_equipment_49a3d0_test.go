@@ -33,7 +33,7 @@ func TestClientEquipNPCNative49A3D0WeaponPreservesNativePointers(t *testing.T) {
 	if npc.WeaponEquip != 0x20000 {
 		t.Fatalf("weapon mask = %#x, want 0x20000", npc.WeaponEquip)
 	}
-	if npc.Weapon[0].Field0 != 0x20000 || npc.Weapon[0].Field4 != modifiers {
+	if npc.Weapon[0].AppearanceBit != 0x20000 || npc.Weapon[0].ModifierEffects != modifiers {
 		t.Fatalf("weapon slot = %#v", npc.Weapon[0])
 	}
 	if npc.ArmorEquip != 0x4000 || npc.Field1312 != 0x55667788 {
@@ -44,7 +44,7 @@ func TestClientEquipNPCNative49A3D0WeaponPreservesNativePointers(t *testing.T) {
 func TestClientEquipNPCNative49A3D0ArmorUsesFirstEmptySlot(t *testing.T) {
 	npc := highAddressNPC49A3D0(t)
 	npc.ArmorEquip = 0x10
-	npc.Armor[0].Field0 = 0x10
+	npc.Armor[0].AppearanceBit = 0x10
 	npc.Armor[0].Field20 = 77
 	modifiers := [4]unsafe.Pointer{nil, unsafe.Pointer(new(byte)), nil, unsafe.Pointer(new(byte))}
 
@@ -53,10 +53,10 @@ func TestClientEquipNPCNative49A3D0ArmorUsesFirstEmptySlot(t *testing.T) {
 	if npc.ArmorEquip != 0x800010 {
 		t.Fatalf("armor mask = %#x, want 0x800010", npc.ArmorEquip)
 	}
-	if npc.Armor[0].Field0 != 0x10 || npc.Armor[0].Field20 != 77 {
+	if npc.Armor[0].AppearanceBit != 0x10 || npc.Armor[0].Field20 != 77 {
 		t.Fatalf("occupied armor slot changed: %#v", npc.Armor[0])
 	}
-	if npc.Armor[1].Field0 != 0x800000 || npc.Armor[1].Field4 != modifiers {
+	if npc.Armor[1].AppearanceBit != 0x800000 || npc.Armor[1].ModifierEffects != modifiers {
 		t.Fatalf("new armor slot = %#v", npc.Armor[1])
 	}
 }
@@ -66,23 +66,23 @@ func TestClientEquipNPCNative49A3D0MundaneOpcodes(t *testing.T) {
 	armorNPC := &server.NPC{}
 	clientEquipNPCNative49A3D0(weaponNPC, 80, 0x400, [4]unsafe.Pointer{})
 	clientEquipNPCNative49A3D0(armorNPC, 79, 0x800, [4]unsafe.Pointer{})
-	if weaponNPC.WeaponEquip != 0x400 || weaponNPC.Weapon[0].Field0 != 0x400 || weaponNPC.ArmorEquip != 0 {
+	if weaponNPC.WeaponEquip != 0x400 || weaponNPC.Weapon[0].AppearanceBit != 0x400 || weaponNPC.ArmorEquip != 0 {
 		t.Fatalf("mundane weapon state = weapon %#x/%#x, armor %#x",
-			weaponNPC.WeaponEquip, weaponNPC.Weapon[0].Field0, weaponNPC.ArmorEquip)
+			weaponNPC.WeaponEquip, weaponNPC.Weapon[0].AppearanceBit, weaponNPC.ArmorEquip)
 	}
-	if armorNPC.ArmorEquip != 0x800 || armorNPC.Armor[0].Field0 != 0x800 || armorNPC.WeaponEquip != 0 {
+	if armorNPC.ArmorEquip != 0x800 || armorNPC.Armor[0].AppearanceBit != 0x800 || armorNPC.WeaponEquip != 0 {
 		t.Fatalf("mundane armor state = armor %#x/%#x, weapon %#x",
-			armorNPC.ArmorEquip, armorNPC.Armor[0].Field0, armorNPC.WeaponEquip)
+			armorNPC.ArmorEquip, armorNPC.Armor[0].AppearanceBit, armorNPC.WeaponEquip)
 	}
 }
 
 func TestClientEquipNPCNative49A3D0FullInventoryDoesNotChangeMask(t *testing.T) {
 	npc := &server.NPC{WeaponEquip: 0x20, ArmorEquip: 0x40}
 	for i := range npc.Weapon {
-		npc.Weapon[i].Field0 = uint32(i + 1)
+		npc.Weapon[i].AppearanceBit = uint32(i + 1)
 	}
 	for i := range npc.Armor {
-		npc.Armor[i].Field0 = uint32(i + 1)
+		npc.Armor[i].AppearanceBit = uint32(i + 1)
 	}
 	clientEquipNPCNative49A3D0(npc, 80, 0x10000, [4]unsafe.Pointer{})
 	clientEquipNPCNative49A3D0(npc, 79, 0x20000, [4]unsafe.Pointer{})

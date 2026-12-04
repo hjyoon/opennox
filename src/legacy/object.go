@@ -437,13 +437,13 @@ func sub_415D10(a1_cgo int32) int32 {
 //export sub_415CD0
 func sub_415CD0(a1_cgo int32) int32 {
 	a1 := int(a1_cgo)
-	return int32(int(GetServer().S().Armor.Sub_415CD0(uint32(a1))))
+	return int32(int(GetServer().S().Armor.ArmorTypeIndexForEquipBit_415CD0(uint32(a1))))
 }
 
 //export sub_415840
 func sub_415840(a1_cgo int32) int32 {
 	a1 := int(a1_cgo)
-	return int32(int(GetServer().S().Weapons.Sub_415840(uint32(a1))))
+	return int32(int(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(uint32(a1))))
 }
 
 //export sub_4159B0

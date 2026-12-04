@@ -22,7 +22,7 @@ type serverWeapons struct {
 
 func (s *Server) Sub4537F0_Weapon() {
 	for i := 0; i < PlayerWeaponCnt; i++ {
-		if ind := s.Weapons.Sub_415840(1 << i); ind != 0 {
+		if ind := s.Weapons.WeaponTypeIndexForEquipBit_415840(1 << i); ind != 0 {
 			s.Types.ByInd(ind).SetAllowed(true)
 		}
 	}
@@ -33,7 +33,7 @@ func (s *Server) Sub415A30(a1 string) *ObjectType {
 	if v1 == 0 {
 		return nil
 	}
-	v2 := s.Weapons.Sub_415840(v1)
+	v2 := s.Weapons.WeaponTypeIndexForEquipBit_415840(v1)
 	if v2 == 0 {
 		return nil
 	}
@@ -57,7 +57,7 @@ func (s *Server) Nox_xxx_equipWeapon_4157C0() {
 	s.Weapons.ready = true
 }
 
-func (s *serverWeapons) Sub_415840(bit uint32) int {
+func (s *serverWeapons) WeaponTypeIndexForEquipBit_415840(bit uint32) int {
 	for i := range s.table {
 		it := &s.table[i]
 		if it.Bit == bit {

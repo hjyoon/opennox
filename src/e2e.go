@@ -2398,7 +2398,7 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 			if expectedWeapon&bit != 0 {
 				found := false
 				for _, entry := range clientNPC.Weapon {
-					if entry.Field0 == bit {
+					if entry.AppearanceBit == bit {
 						found = true
 						break
 					}
@@ -2411,7 +2411,7 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 			if expectedArmor&bit != 0 {
 				found := false
 				for _, entry := range clientNPC.Armor {
-					if entry.Field0 == bit {
+					if entry.AppearanceBit == bit {
 						found = true
 						break
 					}

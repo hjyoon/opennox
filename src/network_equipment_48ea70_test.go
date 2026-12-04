@@ -124,7 +124,7 @@ func TestHandleEquipmentNative48EA70RoutesModifiablePlayerWeapon(t *testing.T) {
 		t.Fatalf("consumed bytes = %d, want 11", got)
 	}
 	wantModifiers := [4]unsafe.Pointer{modifiers[0].C(), nil, modifiers[2].C(), modifiers[3].C()}
-	if player.WeaponEquip != 0x20000 || player.Weapon[0].Field0 != 0x20000 || player.Weapon[0].Field4 != wantModifiers {
+	if player.WeaponEquip != 0x20000 || player.Weapon[0].AppearanceBit != 0x20000 || player.Weapon[0].ModifierEffects != wantModifiers {
 		t.Fatalf("player weapon state = mask:%#x slot:%#v", player.WeaponEquip, player.Weapon[0])
 	}
 	if player.ArmorEquip != 0x400 {
@@ -164,7 +164,7 @@ func TestHandleEquipmentNative48EA70RoutesMundaneNPCArmor(t *testing.T) {
 	if got := handleEquipmentNative48EA70(netmsg.MSG_REPORT_MUNDANE_ARMOR_EQUIP, packet, hooks); got != 7 {
 		t.Fatalf("consumed bytes = %d, want 7", got)
 	}
-	if npc.ArmorEquip != 0x800000 || npc.Armor[0].Field0 != 0x800000 || npc.Armor[0].Field4 != [4]unsafe.Pointer{} {
+	if npc.ArmorEquip != 0x800000 || npc.Armor[0].AppearanceBit != 0x800000 || npc.Armor[0].ModifierEffects != [4]unsafe.Pointer{} {
 		t.Fatalf("NPC armor state = mask:%#x slot:%#v", npc.ArmorEquip, npc.Armor[0])
 	}
 	if npc.WeaponEquip != 0x20 {
@@ -178,7 +178,7 @@ func TestHandleEquipmentNative48EA70RoutesMundaneNPCArmor(t *testing.T) {
 func TestHandleEquipmentNative48EA70DequipsPlayer(t *testing.T) {
 	player := &server.Player{WeaponEquip: 0x120}
 	modifier := unsafe.Pointer(new(byte))
-	player.Weapon[0] = server.EquipmentData{Field0: 0x100, Field4: [4]unsafe.Pointer{modifier}, Field20: 77}
+	player.Weapon[0] = server.EquipmentData{AppearanceBit: 0x100, ModifierEffects: [4]unsafe.Pointer{modifier}, Field20: 77}
 	packet := equipmentTestPacket48EA70(netmsg.MSG_REPORT_WEAPON_DEQUIP, 0x1234, 0x100)
 	hooks := equipmentPacketHooks48EA70{
 		connected: func() bool { return true },
@@ -200,7 +200,7 @@ func TestHandleEquipmentNative48EA70DequipsPlayer(t *testing.T) {
 	if got := handleEquipmentNative48EA70(netmsg.MSG_REPORT_WEAPON_DEQUIP, packet, hooks); got != 7 {
 		t.Fatalf("consumed bytes = %d, want 7", got)
 	}
-	if player.WeaponEquip != 0x20 || player.Weapon[0].Field0 != 0 || player.Weapon[0].Field4[0] != modifier || player.Weapon[0].Field20 != 77 {
+	if player.WeaponEquip != 0x20 || player.Weapon[0].AppearanceBit != 0 || player.Weapon[0].ModifierEffects[0] != modifier || player.Weapon[0].Field20 != 77 {
 		t.Fatalf("dequipped state = mask:%#x slot:%#v", player.WeaponEquip, player.Weapon[0])
 	}
 }

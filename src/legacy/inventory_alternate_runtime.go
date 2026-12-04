@@ -39,7 +39,7 @@ func inventoryEquippedWeapon(weapons uint32) *client.Drawable {
 		if weapons&mask == 0 {
 			continue
 		}
-		typeID := GetServer().S().Weapons.Sub_415840(mask)
+		typeID := GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(mask)
 		if item := inventoryStateFindType461600(uint32(typeID)); item != nil {
 			return item
 		}
@@ -81,7 +81,7 @@ func SwapAlternateEquipment_4672C0() {
 		}
 		if quiver {
 			weapons := &GetServer().S().Weapons
-			if equipped := inventoryStateFindType461600(uint32(weapons.Sub_415840(2))); equipped != nil {
+			if equipped := inventoryStateFindType461600(uint32(weapons.WeaponTypeIndexForEquipBit_415840(2))); equipped != nil {
 				inventoryDequipForAlternate(equipped)
 			}
 			return

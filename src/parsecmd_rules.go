@@ -167,7 +167,7 @@ func sub_415A60(id string) *server.ObjectType {
 	if bit == 0 {
 		return nil
 	}
-	ind := noxServer.Weapons.Sub_415840(bit)
+	ind := noxServer.Weapons.WeaponTypeIndexForEquipBit_415840(bit)
 	if ind == 0 {
 		return nil
 	}
@@ -179,7 +179,7 @@ func sub_415EF0(id string) *server.ObjectType {
 	if bit == 0 {
 		return nil
 	}
-	ind := noxServer.Armor.Sub_415CD0(bit)
+	ind := noxServer.Armor.ArmorTypeIndexForEquipBit_415CD0(bit)
 	if ind == 0 {
 		return nil
 	}

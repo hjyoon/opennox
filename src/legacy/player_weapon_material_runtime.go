@@ -15,7 +15,7 @@ type game3MaterialServices struct {
 func game3MaterialRuntime(s *server.Server, data *noxrender.RenderData) game3MaterialServices {
 	return game3MaterialServices{
 		definition: func(bit uint32) *server.Modifier {
-			return s.Modif.WeaponDefinitionByType_413250(s.Weapons.Sub_415840(bit))
+			return s.Modif.WeaponDefinitionByType_413250(s.Weapons.WeaponTypeIndexForEquipBit_415840(bit))
 		},
 		set: func(ind, r, g, b int32) int32 {
 			return setMaterialRGB4340A0(data, ind, r, g, b)
@@ -23,36 +23,36 @@ func game3MaterialRuntime(s *server.Server, data *noxrender.RenderData) game3Mat
 	}
 }
 
-func SetWeaponMaterials4B8E10(s *server.Server, data *noxrender.RenderData, entries *server.EquipWeaponData, bit uint32) {
-	game3EquipmentMaterials(entries, uintptr(bit), game3MaterialRuntime(s, data))
+func SetWeaponMaterials_4B8E10(s *server.Server, data *noxrender.RenderData, entries *server.EquipWeaponData, appearanceBit uint32) {
+	applyWeaponMaterialPalette_4B8E10(entries, uintptr(appearanceBit), game3MaterialRuntime(s, data))
 }
 
-func game3EquipmentMaterials(entries *[server.PlayerWeaponCnt]server.EquipmentData, token uintptr, h game3MaterialServices) uintptr {
-	var found *server.EquipmentData
+func applyWeaponMaterialPalette_4B8E10(entries *[server.PlayerWeaponCnt]server.EquipmentData, appearanceToken uintptr, materials game3MaterialServices) uintptr {
+	var entry *server.EquipmentData
 	for i := range entries {
-		if uintptr(entries[i].Field0) == token {
-			found = &entries[i]
+		if uintptr(entries[i].AppearanceBit) == appearanceToken {
+			entry = &entries[i]
 			break
 		}
 	}
-	if found == nil {
+	if entry == nil {
 		return uintptr(unsafe.Pointer(entries)) + unsafe.Sizeof(*entries)
 	}
-	def := h.definition(uint32(token))
-	if def == nil {
+	definition := materials.definition(uint32(appearanceToken))
+	if definition == nil {
 		return 0
 	}
 	for i := int32(1); i <= 6; i++ {
-		c := def.Colors[i]
-		h.set(i, int32(c.R), int32(c.G), int32(c.B))
+		color := definition.Colors[i]
+		materials.set(i, int32(color.R), int32(color.G), int32(color.B))
 	}
-	inds := def.ColorIndexes()
+	materialSlots := definition.ColorIndexes()
 	var result int32
-	for i := range found.Field4 {
+	for i := range entry.ModifierEffects {
 		result = 0
-		if p := found.Field4[i]; p != nil {
-			c := (*server.ModifierEff)(p).Color
-			result = h.set(inds[i], int32(c.R), int32(c.G), int32(c.B))
+		if effectPointer := entry.ModifierEffects[i]; effectPointer != nil {
+			color := (*server.ModifierEff)(effectPointer).Color
+			result = materials.set(materialSlots[i], int32(color.R), int32(color.G), int32(color.B))
 		}
 	}
 	return uintptr(uint32(result))

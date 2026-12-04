@@ -16,17 +16,17 @@ const playerDiedPersistentArmorMask48EA70 = uint32(0x0c0d)
 func clearClientPlayerEquipmentOnDeath48EA70(player *server.Player) {
 	player.WeaponEquip = 0
 	for i := range player.Weapon {
-		player.Weapon[i].Field4 = [4]unsafe.Pointer{}
+		player.Weapon[i].ModifierEffects = [4]unsafe.Pointer{}
 		player.Weapon[i].Field20 = 0
 	}
 	for i := range player.Armor {
-		mask := player.Armor[i].Field0
+		mask := player.Armor[i].AppearanceBit
 		if mask&playerDiedPersistentArmorMask48EA70 != 0 {
 			continue
 		}
 		player.ArmorEquip &^= mask
-		player.Armor[i].Field0 = 0
-		player.Armor[i].Field4 = [4]unsafe.Pointer{}
+		player.Armor[i].AppearanceBit = 0
+		player.Armor[i].ModifierEffects = [4]unsafe.Pointer{}
 	}
 }
 

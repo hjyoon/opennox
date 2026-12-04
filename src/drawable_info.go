@@ -86,9 +86,9 @@ func (c *Client) DrawFlagOn(vp *noxrender.Viewport, dr *client.Drawable, weapons
 	}
 	if weapons != nil {
 		for i := range weapons {
-			p := &weapons[i]
-			if p.Field0 == 1 {
-				obj.Union = *(*client.DrawableUnion)(unsafe.Pointer(&p.Field4))
+			flagEntry := &weapons[i]
+			if flagEntry.AppearanceBit == 1 {
+				obj.Union = *(*client.DrawableUnion)(unsafe.Pointer(&flagEntry.ModifierEffects))
 				break
 			}
 		}

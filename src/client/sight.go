@@ -174,27 +174,29 @@ const (
 	sightKindDrBox6         = sightObjKind(14)
 )
 
+// SightObject stores a wall, drawable, or viewport edge in the sight polygon.
+// GAME.EXE 004CADDC allocates 0x3C bytes per PE32 record. 004CAED0 copies the span fields.
 type SightObject struct {
-	Field0          uint32        // PE32 offset 0x00.
-	Field4          uint32        // PE32 offset 0x04.
-	NextAllocated   *SightObject  // PE32 offset 0x08.
-	NextPending     *SightObject  // PE32 offset 0x0C.
-	NextFree        *SightObject  // PE32 offset 0x10.
-	Drawable        *Drawable     // PE32 offset 0x14.
-	WallPos         ntype.Point32 // PE32 offset 0x18.
-	DistanceSquared int32         // PE32 offset 0x20.
-	WallSegmentMask byte          // PE32 offset 0x24.
-	Field37         byte          // PE32 offset 0x25.
-	Field38         uint16        // PE32 offset 0x26.
-	StartAngle      sightAngle    // PE32 offset 0x28.
-	EndAngle        sightAngle    // PE32 offset 0x2C.
-	SpanVisible     byte          // PE32 offset 0x30.
-	Field49         byte          // PE32 offset 0x31.
-	Field50         uint16        // PE32 offset 0x32.
-	Field52         uint32        // PE32 offset 0x34.
-	Kind            sightObjKind  // PE32 offset 0x38.
-	Field57         byte          // PE32 offset 0x39.
-	Field58         uint16        // PE32 offset 0x3A.
+	Reserved00             uint32        // PE32 +0x00.
+	Reserved04             uint32        // PE32 +0x04.
+	NextAllocated          *SightObject  // PE32 +0x08.
+	NextPending            *SightObject  // PE32 +0x0C.
+	NextFree               *SightObject  // PE32 +0x10.
+	Drawable               *Drawable     // PE32 +0x14.
+	WallPos                ntype.Point32 // PE32 +0x18.
+	DistanceSquared        int32         // PE32 +0x20.
+	WallSegmentMask        byte          // PE32 +0x24.
+	WallSegmentPaddingByte byte          // PE32 +0x25.
+	WallSegmentPaddingWord uint16        // PE32 +0x26.
+	StartAngle             sightAngle    // PE32 +0x28.
+	EndAngle               sightAngle    // PE32 +0x2C.
+	SpanVisible            byte          // PE32 +0x30.
+	VisibilityPaddingByte  byte          // PE32 +0x31.
+	VisibilityPaddingWord  uint16        // PE32 +0x32.
+	Reserved34             uint32        // PE32 +0x34.
+	Kind                   sightObjKind  // PE32 +0x38.
+	KindPaddingByte        byte          // PE32 +0x39.
+	KindPaddingWord        uint16        // PE32 +0x3A.
 }
 
 func (ss *SightObject) UID() uint32 {
@@ -271,30 +273,30 @@ func (c *clientSight) Free() {
 }
 
 func (c *clientSight) popPendingSightObject_4CAEB0() *SightObject {
-	res := c.pendingSightObjects_748138
+	span := c.pendingSightObjects_748138
 	if c.pendingSightObjects_748138 != nil {
 		c.pendingSightObjects_748138 = c.pendingSightObjects_748138.NextPending
 	}
-	return res
+	return span
 }
-func (c *clientSight) pushPendingSightObject_4CAE90(ss *SightObject) {
-	ss.NextPending = c.pendingSightObjects_748138
-	c.pendingSightObjects_748138 = ss
+func (c *clientSight) pushPendingSightObject_4CAE90(span *SightObject) {
+	span.NextPending = c.pendingSightObjects_748138
+	c.pendingSightObjects_748138 = span
 }
 
 func (c *clientSight) resetSightObjectPool_4CAE60() {
-	var prev *SightObject
+	var previousFree *SightObject
 	c.freeSightObjects_74812C = nil
-	for it := c.allocatedSightObjects_748134; it != nil; it = it.NextAllocated {
-		it.NextFree = prev
-		prev = it
-		c.freeSightObjects_74812C = it
+	for span := c.allocatedSightObjects_748134; span != nil; span = span.NextAllocated {
+		span.NextFree = previousFree
+		previousFree = span
+		c.freeSightObjects_74812C = span
 	}
 }
 
-func (c *clientSight) recycleSightObject_4CAE40(ss *SightObject) {
-	ss.NextFree = c.freeSightObjects_74812C
-	c.freeSightObjects_74812C = ss
+func (c *clientSight) recycleSightObject_4CAE40(span *SightObject) {
+	span.NextFree = c.freeSightObjects_74812C
+	c.freeSightObjects_74812C = span
 }
 
 func (c *clientSight) sightReset(vp *noxrender.Viewport) {
@@ -1089,34 +1091,34 @@ func (c *clientSight) resolveSightSpan_498130(ss *SightObject) {
 }
 
 func (c *clientSight) allocateSightObject_4CADD0() *SightObject {
-	ss := c.freeSightObjects_74812C
+	span := c.freeSightObjects_74812C
 	if c.freeSightObjects_74812C == nil {
 		const batch = 10
 		for i := 0; i < batch; i++ {
-			p, _ := alloc.New(SightObject{})
-			p.NextFree = c.freeSightObjects_74812C
-			c.freeSightObjects_74812C = p
-			p.NextAllocated = c.allocatedSightObjects_748134
-			c.allocatedSightObjects_748134 = p
+			newSpan, _ := alloc.New(SightObject{})
+			newSpan.NextFree = c.freeSightObjects_74812C
+			c.freeSightObjects_74812C = newSpan
+			newSpan.NextAllocated = c.allocatedSightObjects_748134
+			c.allocatedSightObjects_748134 = newSpan
 		}
 		c.allocatedSightObjectCount_748130 += batch
-		ss = c.freeSightObjects_74812C
+		span = c.freeSightObjects_74812C
 	}
-	c.freeSightObjects_74812C = ss.NextFree
-	return ss
+	c.freeSightObjects_74812C = span.NextFree
+	return span
 }
 
-func (c *clientSight) copySightObject_4CAED0(ss *SightObject) *SightObject {
-	ss2 := c.allocateSightObject_4CADD0()
-	ss2.WallPos = ss.WallPos
-	ss2.DistanceSquared = ss.DistanceSquared
-	ss2.WallSegmentMask = ss.WallSegmentMask
-	ss2.StartAngle = ss.StartAngle
-	ss2.EndAngle = ss.EndAngle
-	ss2.SpanVisible = ss.SpanVisible
-	ss2.Kind = ss.Kind
-	ss2.Drawable = ss.Drawable
-	return ss2
+func (c *clientSight) copySightObject_4CAED0(source *SightObject) *SightObject {
+	span := c.allocateSightObject_4CADD0()
+	span.WallPos = source.WallPos
+	span.DistanceSquared = source.DistanceSquared
+	span.WallSegmentMask = source.WallSegmentMask
+	span.StartAngle = source.StartAngle
+	span.EndAngle = source.EndAngle
+	span.SpanVisible = source.SpanVisible
+	span.Kind = source.Kind
+	span.Drawable = source.Drawable
+	return span
 }
 
 func (c *clientSight) addWallOccluder_497C40(gx, gy int, typ byte) {

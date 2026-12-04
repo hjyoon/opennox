@@ -20,13 +20,13 @@ func monsterFightSpellTestUnit540B90(t *testing.T) (*Object, *MonsterUpdateData)
 }
 
 func monsterFightSetSpellFlag540B90(update *MonsterUpdateData, id spell.ID, mask uint32) {
-	unsafe.Slice(&update.Field373, SpellsMax-1)[int(id)-1] = mask
+	unsafe.Slice(&update.SpellAnchorFlags, SpellsMax-1)[int(id)-1] = mask
 }
 
 func TestMonsterFightSpellFlag540B90ExactFieldSpan(t *testing.T) {
 	update := new(MonsterUpdateData)
-	update.Field373 = 0x11111111
-	update.Field508 = 0x88888888
+	update.SpellAnchorFlags = 0x11111111
+	update.SpellTeleportToMarkerFlags = 0x88888888
 	if got := monsterFightSpellFlag540B90(update, 1); got != 0x11111111 {
 		t.Fatalf("spell 1 flag = %#x", got)
 	}
@@ -110,9 +110,9 @@ func TestMonsterFightBuffSelf540B90SelectionCooldownAndCachedUpdate(t *testing.T
 	unit, update := monsterFightSpellTestUnit540B90(t)
 	monsterFightSetSpellFlag540B90(update, spell.SPELL_HASTE, monsterFightSelfSpellMask540B90)
 	monsterFightSetSpellFlag540B90(update, spell.SPELL_PROTECTION_FROM_FIRE, monsterFightSelfSpellMask540B90)
-	update.Field365 = 90
-	update.Field364_0 = 11
-	update.Field364_2 = 13
+	update.SelfBuffReadyFrame = 90
+	update.SelfBuffCooldownMin = 11
+	update.SelfBuffCooldownMax = 13
 	replacement := new(MonsterUpdateData)
 	frames := []uint32{100, 140}
 	frameInd := 0
@@ -155,8 +155,8 @@ func TestMonsterFightBuffSelf540B90SelectionCooldownAndCachedUpdate(t *testing.T
 	if !monsterFightBuffSelf540B90(unit, hooks) {
 		t.Fatal("self spell was not selected")
 	}
-	if update.Field365 != 155 || replacement.Field365 != 0 || frameInd != 2 || randomInd != 2 {
-		t.Fatalf("cooldown/cache/calls = %d/%d/%d/%d", update.Field365, replacement.Field365, frameInd, randomInd)
+	if update.SelfBuffReadyFrame != 155 || replacement.SelfBuffReadyFrame != 0 || frameInd != 2 || randomInd != 2 {
+		t.Fatalf("cooldown/cache/calls = %d/%d/%d/%d", update.SelfBuffReadyFrame, replacement.SelfBuffReadyFrame, frameInd, randomInd)
 	}
 	unit.UpdateData = unsafe.Pointer(update)
 }
@@ -165,9 +165,9 @@ func TestMonsterFightCastOffensive540F20TargetAndCooldown(t *testing.T) {
 	unit, update := monsterFightSpellTestUnit540B90(t)
 	target := new(Object)
 	monsterFightSetSpellFlag540B90(update, spell.SPELL_FIREBALL, monsterFightOffensiveSpellMask540F20)
-	update.Field367 = 75
-	update.Field366_0 = 7
-	update.Field366_2 = 9
+	update.OffensiveSpellReadyFrame = 75
+	update.OffensiveSpellCooldownMin = 7
+	update.OffensiveSpellCooldownMax = 9
 	frames := []uint32{100, 110}
 	frameInd := 0
 	randomInd := 0
@@ -200,8 +200,8 @@ func TestMonsterFightCastOffensive540F20TargetAndCooldown(t *testing.T) {
 	}) {
 		t.Fatal("offensive spell was not selected")
 	}
-	if update.Field367 != 121 || frameInd != 2 || randomInd != 2 {
-		t.Fatalf("cooldown/calls = %d/%d/%d", update.Field367, frameInd, randomInd)
+	if update.OffensiveSpellReadyFrame != 121 || frameInd != 2 || randomInd != 2 {
+		t.Fatalf("cooldown/calls = %d/%d/%d", update.OffensiveSpellReadyFrame, frameInd, randomInd)
 	}
 }
 
@@ -210,8 +210,8 @@ func TestMonsterFightCastRelated540D90RerollsRejectedSummon(t *testing.T) {
 	target := new(Object)
 	monsterFightSetSpellFlag540B90(update, spell.SPELL_FIREBALL, monsterFightRelatedSpellMask540D90)
 	monsterFightSetSpellFlag540B90(update, spell.SPELL_SUMMON_BAT, monsterFightRelatedSpellMask540D90)
-	update.Field368_0 = 5
-	update.Field368_2 = 7
+	update.RelatedSpellCooldownMin = 5
+	update.RelatedSpellCooldownMax = 7
 	frames := []uint32{100, 120}
 	frameInd := 0
 	randomResults := []int{1, 0, 6}
@@ -257,8 +257,8 @@ func TestMonsterFightCastRelated540D90RerollsRejectedSummon(t *testing.T) {
 	}) {
 		t.Fatal("related spell was not selected")
 	}
-	if activeCalls != 1 || randomInd != 3 || frameInd != 2 || update.Field369 != 129 {
-		t.Fatalf("active/RNG/frame/cooldown = %d/%d/%d/%d", activeCalls, randomInd, frameInd, update.Field369)
+	if activeCalls != 1 || randomInd != 3 || frameInd != 2 || update.RelatedSpellReadyFrame != 129 {
+		t.Fatalf("active/RNG/frame/cooldown = %d/%d/%d/%d", activeCalls, randomInd, frameInd, update.RelatedSpellReadyFrame)
 	}
 }
 
@@ -299,8 +299,8 @@ func TestMonsterFightCastRelated540D90AllSummonRejections(t *testing.T) {
 			}) {
 				t.Fatal("rejected all-summon set reported a cast")
 			}
-			if randomCalls != 1 || limitCalls != tc.limitCalls || update.Field369 != 0 {
-				t.Fatalf("RNG/limit/cooldown = %d/%d/%d", randomCalls, limitCalls, update.Field369)
+			if randomCalls != 1 || limitCalls != tc.limitCalls || update.RelatedSpellReadyFrame != 0 {
+				t.Fatalf("RNG/limit/cooldown = %d/%d/%d", randomCalls, limitCalls, update.RelatedSpellReadyFrame)
 			}
 		})
 	}
@@ -310,8 +310,8 @@ func TestMonsterFightCastRelated540D90SummonLimitIndex(t *testing.T) {
 	unit, update := monsterFightSpellTestUnit540B90(t)
 	target := new(Object)
 	monsterFightSetSpellFlag540B90(update, spell.SPELL_SUMMON_URCHIN_SHAMAN, monsterFightRelatedSpellMask540D90)
-	update.Field368_0 = 3
-	update.Field368_2 = 3
+	update.RelatedSpellCooldownMin = 3
+	update.RelatedSpellCooldownMax = 3
 	randomCalls := 0
 	castCalls := 0
 	frame := uint32(100)
@@ -344,7 +344,7 @@ func TestMonsterFightCastRelated540D90SummonLimitIndex(t *testing.T) {
 	}) {
 		t.Fatal("allowed summon was not selected")
 	}
-	if castCalls != 1 || randomCalls != 2 || update.Field369 != 105 {
-		t.Fatalf("cast/RNG/cooldown = %d/%d/%d", castCalls, randomCalls, update.Field369)
+	if castCalls != 1 || randomCalls != 2 || update.RelatedSpellReadyFrame != 105 {
+		t.Fatalf("cast/RNG/cooldown = %d/%d/%d", castCalls, randomCalls, update.RelatedSpellReadyFrame)
 	}
 }

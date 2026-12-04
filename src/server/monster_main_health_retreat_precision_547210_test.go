@@ -71,7 +71,7 @@ func monsterHealthRetreatNativeFixture547807(t *testing.T) (*Server, *Object, *M
 	t.Cleanup(freeSounds)
 	*sounds = [14]uint32{13: 773}
 	unit.UpdateData, unit.HealthData = unsafe.Pointer(update), health
-	*update = MonsterUpdateData{AIStackInd: 0, Field363: 102, SoundSet122: unsafe.Pointer(sounds)}
+	*update = MonsterUpdateData{AIStackInd: 0, InversionReadyFrame: 102, SoundSet122: unsafe.Pointer(sounds)}
 	update.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 	for name, p := range map[string]unsafe.Pointer{
 		"unit": unsafe.Pointer(unit), "update": unsafe.Pointer(update),
@@ -87,7 +87,7 @@ func monsterHealthRetreatNativeFixture547807(t *testing.T) (*Server, *Object, *M
 func monsterHealthRetreatAssertNative547807(t *testing.T, s *Server, unit *Object, update *MonsterUpdateData, cur, maximum uint16, threshold float32, fullEntry bool) {
 	t.Helper()
 	*unit.HealthData = HealthData{Cur: cur, Field2: 0x1234, Max: maximum, field6: 0x5678}
-	*update = MonsterUpdateData{AIStackInd: 0, Field363: 102, RetreatLevel: threshold, SoundSet122: update.SoundSet122}
+	*update = MonsterUpdateData{AIStackInd: 0, InversionReadyFrame: 102, RetreatLevel: threshold, SoundSet122: update.SoundSet122}
 	update.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 	s.AI.StackChanged = false
 	want := monsterHealthRetreatReference547807(cur, maximum) <= threshold || math.IsNaN(float64(threshold))

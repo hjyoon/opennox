@@ -14,7 +14,7 @@ func TestQuestHecubahSpawn51A5A0NativePointersBalanceAndFourRewards(t *testing.T
 	srv := new(Server)
 	srv.Balance.file = &balance.File{Global: balance.Config{"hecubahquestskill": balance.Float(123)}}
 	definition := &MonsterDef{HealthQuest72: 25}
-	update := &MonsterUpdateData{MonsterDef: definition, Field330: 0.75, Field389: 0x11223344}
+	update := &MonsterUpdateData{MonsterDef: definition, Field330: 0.75, SpellDetectMagicFlags: 0x11223344}
 	health := &HealthData{Cur: 7, Max: 9, Field2: 0x1234}
 	unit := &Object{UpdateData: unsafe.Pointer(update), HealthData: health}
 	marker, reward := new(Object), new(Object)
@@ -53,7 +53,7 @@ func TestQuestHecubahSpawn51A5A0NativePointersBalanceAndFourRewards(t *testing.T
 	})
 	lookup := h.balanceFloat
 	h.balanceFloat = func(key string) float32 {
-		if key != "HecubahQuestSkill" || update.Field330 != 0.75 || update.Field388 != 0x40000000 || lookup(key) != 123 {
+		if key != "HecubahQuestSkill" || update.Field330 != 0.75 || update.SpellDeathRayFlags != 0x40000000 || lookup(key) != 123 {
 			t.Fatal("lost ordered native balance lookup")
 		}
 		position.X = 47
@@ -84,10 +84,10 @@ func TestQuestHecubahSpawn51A5A0NativePointersBalanceAndFourRewards(t *testing.T
 	}
 	questHecubahSpawn51A5A0(h)
 	want := []string{"balance", "create", "stage", "reward", "inventory", "stage", "reward", "inventory", "stage", "reward", "inventory", "stage", "reward", "inventory", "free"}
-	if health.Cur != 37 || health.Max != 38 || health.Field2 != 0x1234 || update.MonsterDef != definition || update.Field389 != 0x11223344 ||
-		update.AIAction340 != 4 || update.Field411 != 0x10000000 || update.Field423 != 0x10000000 ||
-		math.Float32bits(update.Aggression) != 0x3f547ae1 || update.Field510 != 3 || update.Field410 != 0x08000000 ||
-		update.Field444 != 0x20000000 || update.Field415 != 0x40000000 || update.Field388 != 0x40000000 || math.Float32bits(update.Field330) != 0x3f59999a ||
+	if health.Cur != 37 || health.Max != 38 || health.Field2 != 0x1234 || update.MonsterDef != definition || update.SpellDetectMagicFlags != 0x11223344 ||
+		update.AIAction340 != 4 || update.SpellInvisibilityFlags != 0x10000000 || update.SpellShieldFlags != 0x10000000 ||
+		math.Float32bits(update.Aggression) != 0x3f547ae1 || update.Field510 != 3 || update.SpellInversionFlags != 0x08000000 ||
+		update.SpellSlowFlags != 0x20000000 || update.SpellChainLightningFlags != 0x40000000 || update.SpellDeathRayFlags != 0x40000000 || math.Float32bits(update.Field330) != 0x3f59999a ||
 		(*MonsterUpdateData)(unit.UpdateData).AIAction340 != 0 || stage != 9 || !reflect.DeepEqual(trace, want) {
 		t.Fatalf("native fields health=%+v update=%+v trace=%v", health, update, trace)
 	}

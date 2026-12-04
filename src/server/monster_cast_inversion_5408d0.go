@@ -48,7 +48,7 @@ func MonsterCastInversionNative5408D0(unit *Object, h MonsterCastInversionRuntim
 	if !unit.ObjFlags.Has(object.FlagEnabled) || !update.StatusFlags.Has(object.MonStatusCanCastSpells) {
 		return false
 	}
-	if h.Frame() < update.Field363 {
+	if h.Frame() < update.InversionReadyFrame {
 		return false
 	}
 	if action := update.AIStackHead().Type(); action >= ai.ACTION_CAST_SPELL_ON_OBJECT && action <= ai.ACTION_CAST_DURATION_SPELL {
@@ -69,8 +69,8 @@ func MonsterCastInversionNative5408D0(unit *Object, h MonsterCastInversionRuntim
 	}
 	id := candidates[h.Random(0, len(candidates)-1)]
 	h.Cast(unit, id, unit)
-	cooldown := h.Random(int(update.Field362_0), int(update.Field362_2))
-	update.Field363 = h.Frame() + uint32(cooldown)
+	cooldown := h.Random(int(update.InversionCooldownMin), int(update.InversionCooldownMax))
+	update.InversionReadyFrame = h.Frame() + uint32(cooldown)
 	return true
 }
 

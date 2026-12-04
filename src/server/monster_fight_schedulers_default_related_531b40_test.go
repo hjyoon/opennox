@@ -41,7 +41,7 @@ func TestFightSchedulersDefaultRelatedSpell531B40(t *testing.T) {
 			}
 		}
 	}
-	if casts != 1 || update.Field369 != f.server.Frame() {
-		t.Errorf("ordinary production related cast count=%d deadline=%d, want1/%d", casts, update.Field369, f.server.Frame())
+	if casts != 1 || update.RelatedSpellReadyFrame != f.server.Frame() {
+		t.Errorf("ordinary production related cast count=%d deadline=%d, want1/%d", casts, update.RelatedSpellReadyFrame, f.server.Frame())
 	}
 }

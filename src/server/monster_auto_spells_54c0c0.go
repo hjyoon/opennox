@@ -35,87 +35,87 @@ func monsterAutoSpells54C0C0(
 	switch kind {
 	case monsterAutoSpellsUrchinShaman54C0C0:
 		update.Field510 = 2
-		update.Field410 = 0x08000000
-		update.Field362_0 = 0
-		update.Field362_2 = fps >> 1
-		update.Field384 = 0x20000000
-		update.Field366_0 = 3 * fps
-		update.Field368_0 = 0
-		update.Field366_2 = 5 * fps
-		update.Field430 = 0x40000000
-		update.Field424 = 0x40000000
-		update.Field438 = 0x80000000
-		update.Field368_2 = 3 * fps
-		update.Field370_0 = fps
+		update.SpellInversionFlags = 0x08000000
+		update.InversionCooldownMin = 0
+		update.InversionCooldownMax = fps >> 1
+		update.SpellConfuseFlags = 0x20000000
+		update.OffensiveSpellCooldownMin = 3 * fps
+		update.RelatedSpellCooldownMin = 0
+		update.OffensiveSpellCooldownMax = 5 * fps
+		update.SpellPixieSwarmFlags = 0x40000000
+		update.SpellMeteorFlags = 0x40000000
+		update.SpellPushFlags = 0x80000000
+		update.RelatedSpellCooldownMax = 3 * fps
+		update.RetreatSpellCooldownMin = fps
 		ret = fps
 		setMonsterAutoSpellsInitialized54C0C0(update)
-		update.Field370_2 = 3 * fps
+		update.RetreatSpellCooldownMax = 3 * fps
 		return ret
 	case monsterAutoSpellsWizard54C0C0:
 		update.Field510 = 3
-		update.Field385 = 0x08000000
-		update.Field410 = 0x08000000
-		update.Field411 = 0x10000000
-		update.Field444 = 0x20000000
-		update.Field399 = 0x40000000
-		update.Field422 = 0x40000000
-		update.Field415 = 0x40000000
-		update.Field396 = 0x40000000
-		update.Field376 = 0x80000000
+		update.SpellCounterspellFlags = 0x08000000
+		update.SpellInversionFlags = 0x08000000
+		update.SpellInvisibilityFlags = 0x10000000
+		update.SpellSlowFlags = 0x20000000
+		update.SpellFireballFlags = 0x40000000
+		update.SpellMagicMissileFlags = 0x40000000
+		update.SpellChainLightningFlags = 0x40000000
+		update.SpellLightningFlags = 0x40000000
+		update.SpellBlinkFlags = 0x80000000
 		ret = 0
 	case monsterAutoSpellsBeholder54C0C0:
 		update.Field510 = 3
-		update.Field396 = 0x40000000
+		update.SpellLightningFlags = 0x40000000
 		if !quest {
-			update.Field376 = 0x80000000
+			update.SpellBlinkFlags = 0x80000000
 			ret = 0
 		} else {
 			ret = 1
 		}
 	case monsterAutoSpellsLich54C0C0:
 		update.Field510 = 3
-		update.Field385 = 0x08000000
-		update.Field410 = 0x08000000
-		update.Field443 = 0x10000000
-		update.Field444 = 0x20000000
-		update.Field405 = 0x20000000
-		update.Field411 = 0x80000000
-		update.Field399 = 0x40000000
-		update.Field415 = 0x40000000
-		update.Field396 = 0x40000000
+		update.SpellCounterspellFlags = 0x08000000
+		update.SpellInversionFlags = 0x08000000
+		update.SpellShockFlags = 0x10000000
+		update.SpellSlowFlags = 0x20000000
+		update.SpellFumbleFlags = 0x20000000
+		update.SpellInvisibilityFlags = 0x80000000
+		update.SpellFireballFlags = 0x40000000
+		update.SpellChainLightningFlags = 0x40000000
+		update.SpellLightningFlags = 0x40000000
 		ret = 0
 	case monsterAutoSpellsLichLord54C0C0:
 		update.Field510 = 3
-		update.Field385 = 0x08000000
-		update.Field410 = 0x08000000
-		update.Field443 = 0x10000000
-		update.Field368_0 = 3 * fps
-		update.Field403 = 0x40000000
-		update.Field411 = 0x80000000
+		update.SpellCounterspellFlags = 0x08000000
+		update.SpellInversionFlags = 0x08000000
+		update.SpellShockFlags = 0x10000000
+		update.RelatedSpellCooldownMin = 3 * fps
+		update.SpellForceOfNatureFlags = 0x40000000
+		update.SpellInvisibilityFlags = 0x80000000
 		ret = fps
 		setMonsterAutoSpellsInitialized54C0C0(update)
-		update.Field368_2 = 5 * fps
+		update.RelatedSpellCooldownMax = 5 * fps
 		return ret
 	case monsterAutoSpellsDemon54C0C0:
 		update.Field510 = 3
-		update.Field385 = 0x08000000
-		update.Field446 = 0x20000000
-		update.Field399 = 0x40000000
-		update.Field382 = 0x40000000
-		update.Field411 = 0x80000000
+		update.SpellCounterspellFlags = 0x08000000
+		update.SpellStunFlags = 0x20000000
+		update.SpellFireballFlags = 0x40000000
+		update.SpellCleansingFlameFlags = 0x40000000
+		update.SpellInvisibilityFlags = 0x80000000
 		ret = 0
 	case monsterAutoSpellsWizardGreen54C0C0:
 		update.Field510 = 3
-		update.Field410 = 0x08000000
-		update.Field384 = 0x20000000
-		update.Field430 = 0x40000000
-		update.Field432 = 0x40000000
-		update.Field422 = 0x40000000
-		update.Field376 = 0x80000000
+		update.SpellInversionFlags = 0x08000000
+		update.SpellConfuseFlags = 0x20000000
+		update.SpellPixieSwarmFlags = 0x40000000
+		update.SpellPoisonFlags = 0x40000000
+		update.SpellMagicMissileFlags = 0x40000000
+		update.SpellBlinkFlags = 0x80000000
 		ret = 0
 	case monsterAutoSpellsWillOWisp54C0C0:
 		update.Field510 = 3
-		update.Field415 = 0x40000000
+		update.SpellChainLightningFlags = 0x40000000
 	}
 	setMonsterAutoSpellsInitialized54C0C0(update)
 	return ret

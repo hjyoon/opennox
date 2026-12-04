@@ -38,9 +38,9 @@ func TestMonsterMainInversion547210ActualLegacyWrapper(t *testing.T) {
 					unit.Buffs = 1 << server.ENCHANT_CONFUSED
 				}
 				update.StatusFlags = object.MonStatusCanCastSpells
-				update.Field363, update.Field362_0, update.Field362_2 = 200, 7, 7
+				update.InversionReadyFrame, update.InversionCooldownMin, update.InversionCooldownMax = 200, 7, 7
 				update.Field124, update.Field137 = 0, 0
-				flags := unsafe.Slice(&update.Field373, server.SpellsMax-1)
+				flags := unsafe.Slice(&update.SpellAnchorFlags, server.SpellsMax-1)
 				flags[int(spell.SPELL_INVERSION)-1] = 0x08000000
 				def := &server.SpellDef{ID: spell.SPELL_INVERSION, Def: things.Spell{Flags: things.SpellMobsCanCast}}
 				if duration {
@@ -71,8 +71,8 @@ func TestMonsterMainInversion547210ActualLegacyWrapper(t *testing.T) {
 				}
 				head := update.AIStackHead()
 				if update.AIStackInd != wantIndex || head.Type() != wantType || head.ArgU32(0) != uint32(spell.SPELL_INVERSION) || head.ArgObj(2) != unit ||
-					update.AIStack[0] != base || update.Field363 != 207 || *flag != 1 || !srv.AI.StackChanged {
-					t.Fatalf("real wrapper did not reserve native inversion: index=%d head=%+v deadline=%d flag=%d", update.AIStackInd, head, update.Field363, *flag)
+					update.AIStack[0] != base || update.InversionReadyFrame != 207 || *flag != 1 || !srv.AI.StackChanged {
+					t.Fatalf("real wrapper did not reserve native inversion: index=%d head=%+v deadline=%d flag=%d", update.AIStackInd, head, update.InversionReadyFrame, *flag)
 				}
 				if confused && (update.AIStack[1].Type() != ai.DEPENDENCY_IS_ENCHANTED || update.AIStack[1].ArgU32(0) != uint32(server.ENCHANT_CONFUSED) || update.AIStack[2].Type() != ai.ACTION_CONFUSED) {
 					t.Fatal("actual wrapper lost original confused prefix")

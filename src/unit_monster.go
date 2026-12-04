@@ -61,16 +61,16 @@ func nox_xxx_monsterCreateFn_54C480(u *server.Object) {
 
 	fps := s.TickRate()
 	ud.Field510 = 1
-	ud.Field362_0 = 0
-	ud.Field362_2 = uint16(fps / 2)
-	ud.Field364_0 = uint16(fps * 3)
-	ud.Field364_2 = uint16(fps * 10)
-	ud.Field366_0 = uint16(fps * 3)
-	ud.Field366_2 = uint16(fps * 6)
-	ud.Field368_0 = 0
-	ud.Field368_2 = uint16(fps * 3)
-	ud.Field370_0 = 0
-	ud.Field370_2 = uint16(fps * 6)
+	ud.InversionCooldownMin = 0
+	ud.InversionCooldownMax = uint16(fps / 2)
+	ud.SelfBuffCooldownMin = uint16(fps * 3)
+	ud.SelfBuffCooldownMax = uint16(fps * 10)
+	ud.OffensiveSpellCooldownMin = uint16(fps * 3)
+	ud.OffensiveSpellCooldownMax = uint16(fps * 6)
+	ud.RelatedSpellCooldownMin = 0
+	ud.RelatedSpellCooldownMax = uint16(fps * 3)
+	ud.RetreatSpellCooldownMin = 0
+	ud.RetreatSpellCooldownMax = uint16(fps * 6)
 	ud.DialogStartFunc = -1
 	ud.DialogEndFunc = -1
 	ud.Field0 = 0xDEADFACE

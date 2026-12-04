@@ -20,7 +20,7 @@ func monsterMainHealthRetreatFixture547210(t *testing.T) (*Server, *Object, *Mon
 	unit.HealthData = &HealthData{Cur: 1, Field2: 1, Max: 25}
 	update.CurrentEnemy, update.PreferredEnemy = nil, nil
 	update.Aggression, update.RetreatLevel, update.FleeRange = 0.83, 0.04, 0
-	update.Field363 = s.Frame() + 1
+	update.InversionReadyFrame = s.Frame() + 1
 	return s, unit, update
 }
 

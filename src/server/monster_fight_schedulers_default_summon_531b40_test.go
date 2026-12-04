@@ -58,8 +58,8 @@ func TestFightSchedulersDefaultSummonAdmission531B40(t *testing.T) {
 					}
 				}
 			}
-			if accept && (casts != 1 || update.Field369 != f.server.Frame()) || !accept && (casts != 0 || update.AIStackInd != 0 || update.Field369 != 0) {
-				t.Fatalf("summon admission=%t casts/head/deadline=%d/%d/%d", accept, casts, update.AIStackInd, update.Field369)
+			if accept && (casts != 1 || update.RelatedSpellReadyFrame != f.server.Frame()) || !accept && (casts != 0 || update.AIStackInd != 0 || update.RelatedSpellReadyFrame != 0) {
+				t.Fatalf("summon admission=%t casts/head/deadline=%d/%d/%d", accept, casts, update.AIStackInd, update.RelatedSpellReadyFrame)
 			}
 		})
 	}

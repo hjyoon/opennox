@@ -146,11 +146,11 @@ func TestPlayerAttackExport538960RestoresNPCWandUseWithNativePointers(t *testing
 		NewPos:      types.Ptf(512, 768),
 	}
 	update := &server.MonsterUpdateData{
-		Field331:         37,
-		Field481:         0xaabbcc00,
-		WeaponEquipFlags: uint32(object.WeaponStaffFireball),
-		Field516:         0xec213490,
-		Field517:         0x11223344,
+		Field331:               37,
+		SpellSummonZombieFlags: 0xaabbcc00,
+		WeaponEquipFlags:       uint32(object.WeaponStaffFireball),
+		Field516:               0xec213490,
+		Field517:               0x11223344,
 	}
 	weapon := &server.Object{
 		TypeInd:     0x4321,
@@ -202,8 +202,8 @@ func TestPlayerAttackExport538960RestoresNPCWandUseWithNativePointers(t *testing
 	if useCalls != 1 || useData.Charge != 1 {
 		t.Fatalf("NPC wand use = calls:%d charge:%d, want 1/1", useCalls, useData.Charge)
 	}
-	if update.Field120_1 != 1 || update.Field481 != 0xaabbcc00 || update.Field517 != 0x11223344 {
-		t.Fatalf("NPC wand state = frame:%d unrelated:%#x animation:%#x", update.Field120_1, update.Field481, update.Field517)
+	if update.Field120_1 != 1 || update.SpellSummonZombieFlags != 0xaabbcc00 || update.Field517 != 0x11223344 {
+		t.Fatalf("NPC wand state = frame:%d unrelated:%#x animation:%#x", update.Field120_1, update.SpellSummonZombieFlags, update.Field517)
 	}
 	if weapon.PosVec != unit.PosVec || weapon.PrevPos != unit.PosVec {
 		t.Fatalf("NPC wand position = current:%+v previous:%+v, want %+v",
@@ -251,11 +251,11 @@ func TestPlayerAttackExport538960RestoresNPCExhaustedWandDequipWithNativePointer
 		NewPos:      types.Ptf(640, 480),
 	}
 	update := &server.MonsterUpdateData{
-		Field331:         37,
-		Field481:         0x55667700,
-		WeaponEquipFlags: uint32(object.WeaponStaffSulphorousFlare),
-		Field516:         0xec213490,
-		Field517:         0xaabbcc44,
+		Field331:               37,
+		SpellSummonZombieFlags: 0x55667700,
+		WeaponEquipFlags:       uint32(object.WeaponStaffSulphorousFlare),
+		Field516:               0xec213490,
+		Field517:               0xaabbcc44,
 	}
 	weapon := &server.Object{
 		TypeInd:     0x2345,
@@ -312,8 +312,8 @@ func TestPlayerAttackExport538960RestoresNPCExhaustedWandDequipWithNativePointer
 		t.Fatalf("NPC exhausted wand equipment = flags:%#x field516:%#x, want 0/0",
 			update.WeaponEquipFlags, update.Field516)
 	}
-	if update.Field120_1 != 1 || update.Field481 != 0x55667700 || update.Field517 != 0xaabbcc00 {
-		t.Fatalf("NPC exhausted wand state = frame:%d unrelated:%#x animation:%#x", update.Field120_1, update.Field481, update.Field517)
+	if update.Field120_1 != 1 || update.SpellSummonZombieFlags != 0x55667700 || update.Field517 != 0xaabbcc00 {
+		t.Fatalf("NPC exhausted wand state = frame:%d unrelated:%#x animation:%#x", update.Field120_1, update.SpellSummonZombieFlags, update.Field517)
 	}
 	runtime.KeepAlive(unit)
 	runtime.KeepAlive(update)
@@ -356,12 +356,12 @@ func TestPlayerAttackExport538960RestoresNPCStaffHitWithNativePointers(t *testin
 	unit.Shape.Circle.R = 5
 	unit.Shape.Circle.R2 = 25
 	update := &server.MonsterUpdateData{
-		Field331:         37,
-		Field481:         0x55667701,
-		Field120_1:       1,
-		WeaponEquipFlags: uint32(object.WeaponStaff),
-		Field516:         0xf6b88ee0,
-		Field517:         0x99aabbcc,
+		Field331:               37,
+		SpellSummonZombieFlags: 0x55667701,
+		Field120_1:             1,
+		WeaponEquipFlags:       uint32(object.WeaponStaff),
+		Field516:               0xf6b88ee0,
+		Field517:               0x99aabbcc,
 	}
 	weapon := &server.Object{
 		TypeInd:     0x1234,
@@ -395,8 +395,8 @@ func TestPlayerAttackExport538960RestoresNPCStaffHitWithNativePointers(t *testin
 	if got := playerAttackNativeEntry538960(unit); got != 1 {
 		t.Fatalf("NPC staff attack result = %d, want active middle frame", got)
 	}
-	if update.Field120_1 != 2 || update.Field481 != 0x55667701 || update.Field517 != 0x99aabbcc {
-		t.Fatalf("NPC staff state = frame:%d unrelated:%#x animation:%#x", update.Field120_1, update.Field481, update.Field517)
+	if update.Field120_1 != 2 || update.SpellSummonZombieFlags != 0x55667701 || update.Field517 != 0x99aabbcc {
+		t.Fatalf("NPC staff state = frame:%d unrelated:%#x animation:%#x", update.Field120_1, update.SpellSummonZombieFlags, update.Field517)
 	}
 	if bridge.wallDamageCalls != 1 || bridge.wallDamageAttacker != weapon {
 		t.Fatalf("NPC staff wall damage = calls:%d attacker:%p, want 1/%p",

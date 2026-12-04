@@ -72,7 +72,7 @@ func TestMonsterMainFear547210Transition(t *testing.T) {
 				unit.ObjFlags |= object.FlagDestroyed
 			case "can cast and block":
 				update.StatusFlags = object.MonStatusCanCastSpells | object.MonStatusCanBlock
-				update.Field363 = s.Frame() + 1
+				update.InversionReadyFrame = s.Frame() + 1
 			case "stunned and frozen":
 				unit.Buffs |= 1<<ENCHANT_HELD | 1<<ENCHANT_FREEZE
 			case "no enemy":

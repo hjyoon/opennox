@@ -12,9 +12,9 @@ func TestMonsterMainBlink547210EntryCallsImmediateServiceBeforeExistingFlee(t *t
 		t.Run(map[bool]string{false: "fight", true: "already-fleeing"}[existingFlee], func(t *testing.T) {
 			s, unit, update, _ := newMonsterMainFleeTest547210(t)
 			update.StatusFlags = object.MonStatusCanCastSpells
-			update.Field376 = 0x80000000 // any nonzero spell slot qualifies
-			update.Field371 = s.Frame()
-			update.Field370_0, update.Field370_2 = 7, 7
+			update.SpellBlinkFlags = 0x80000000 // any nonzero spell slot qualifies
+			update.RetreatSpellReadyFrame = s.Frame()
+			update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 7, 7
 			if existingFlee {
 				update.AIStack[0].Action = uint32(ai.ACTION_FLEE)
 			}
@@ -35,10 +35,10 @@ func TestMonsterMainBlink547210EntryCallsImmediateServiceBeforeExistingFlee(t *t
 					return 7
 				},
 			})
-			if !handled || calls != 1 || randomCalls != 1 || update.Field371 != 107 ||
+			if !handled || calls != 1 || randomCalls != 1 || update.RetreatSpellReadyFrame != 107 ||
 				update.AIStack != beforeStack || update.AIStackInd != 0 {
 				t.Fatalf("MainAI Blink = handled %t, cast %d, RNG %d, deadline %d, stack index %d",
-					handled, calls, randomCalls, update.Field371, update.AIStackInd)
+					handled, calls, randomCalls, update.RetreatSpellReadyFrame, update.AIStackInd)
 			}
 		})
 	}

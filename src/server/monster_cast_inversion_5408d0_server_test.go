@@ -49,8 +49,8 @@ func monsterInversionNativeFixture5408D0(t *testing.T) (*Server, *Object, *Monst
 	unit.PosVec = types.Ptf(100, 100)
 	unit.HealthData = &HealthData{Cur: 100, Field2: 100, Max: 100}
 	update.StatusFlags = object.MonStatusCanCastSpells
-	update.Field362_0, update.Field362_2 = 7, 7
-	update.Field363 = 200
+	update.InversionCooldownMin, update.InversionCooldownMax = 7, 7
+	update.InversionReadyFrame = 200
 	update.Aggression = 0
 	monsterFightSetSpellFlag540B90(update, spell.SPELL_INVERSION, 0x08000000)
 	missile := &Object{
@@ -113,8 +113,8 @@ func TestMonsterMainInversion5408D0SchedulesNativeSelfCast(t *testing.T) {
 				head.ArgU32(0) != uint32(spell.SPELL_INVERSION) || head.ArgObj(2) != unit || head.Args[3] != 0 {
 				t.Fatalf("inversion stack = index %d head %+v", update.AIStackInd, head)
 			}
-			if update.Field363 != 207 || memmap.Uint32(0x5D4594, 2489156) != 1 || !s.AI.StackChanged {
-				t.Fatalf("cooldown/scan/stack changed = %d/%d/%t", update.Field363, memmap.Uint32(0x5D4594, 2489156), s.AI.StackChanged)
+			if update.InversionReadyFrame != 207 || memmap.Uint32(0x5D4594, 2489156) != 1 || !s.AI.StackChanged {
+				t.Fatalf("cooldown/scan/stack changed = %d/%d/%t", update.InversionReadyFrame, memmap.Uint32(0x5D4594, 2489156), s.AI.StackChanged)
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 || head.Args[2] <= math.MaxUint32) {
 				t.Fatal("self-cast did not retain a native object pointer above 4 GiB")
@@ -134,7 +134,7 @@ func TestMonsterMainInversion5408D0PreservesCallerAndSelectorGates(t *testing.T)
 			case "cannot cast":
 				update.StatusFlags = 0
 			case "future deadline":
-				update.Field363 = 201
+				update.InversionReadyFrame = 201
 			case "anti magic":
 				unit.Buffs = 1 << ENCHANT_ANTI_MAGIC
 			case "cast head":
@@ -152,8 +152,8 @@ func TestMonsterMainInversion5408D0PreservesCallerAndSelectorGates(t *testing.T)
 			}
 			before := *update
 			s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{})
-			if update.AIStackInd != before.AIStackInd || update.AIStack != before.AIStack || update.Field363 != before.Field363 || memmap.Uint32(0x5D4594, 2489156) != 0xfeedbeef || s.AI.StackChanged {
-				t.Fatalf("main caller/selector gate did not remain inert: index=%d deadline=%d scan=%x", update.AIStackInd, update.Field363, memmap.Uint32(0x5D4594, 2489156))
+			if update.AIStackInd != before.AIStackInd || update.AIStack != before.AIStack || update.InversionReadyFrame != before.InversionReadyFrame || memmap.Uint32(0x5D4594, 2489156) != 0xfeedbeef || s.AI.StackChanged {
+				t.Fatalf("main caller/selector gate did not remain inert: index=%d deadline=%d scan=%x", update.AIStackInd, update.InversionReadyFrame, memmap.Uint32(0x5D4594, 2489156))
 			}
 		})
 	}
@@ -181,7 +181,7 @@ func TestMonsterMainInversion5408D0ConfusionWithoutThreatAndFullStack(t *testing
 			before := *update
 			s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{})
 			if mode == "full stack" {
-				if update.AIStackInd != before.AIStackInd || update.AIStack != before.AIStack || update.Field363 != 207 || s.AI.StackChanged {
+				if update.AIStackInd != before.AIStackInd || update.AIStack != before.AIStack || update.InversionReadyFrame != 207 || s.AI.StackChanged {
 					t.Fatal("full stack changed actions or lost original successful-selector cooldown")
 				}
 				return
@@ -190,7 +190,7 @@ func TestMonsterMainInversion5408D0ConfusionWithoutThreatAndFullStack(t *testing
 			if mode == "already confused" {
 				wantIndex = 0
 			}
-			if update.AIStackInd != wantIndex || update.AIStackHead().Type() != ai.ACTION_CONFUSED || update.Field363 != 200 ||
+			if update.AIStackInd != wantIndex || update.AIStackHead().Type() != ai.ACTION_CONFUSED || update.InversionReadyFrame != 200 ||
 				mode != "already confused" && (update.AIStack[0] != before.AIStack[0] || update.AIStack[1].Type() != ai.DEPENDENCY_IS_ENCHANTED || update.AIStack[1].ArgU32(0) != 3) {
 				t.Fatal("confusion was skipped, duplicated or returned before original prefix")
 			}

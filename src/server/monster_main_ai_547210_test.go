@@ -462,7 +462,7 @@ func TestMonsterMainNative547210FleeTransitionGates(t *testing.T) {
 		}},
 		{name: "eligible Blink without immediate service", setup: func(_ *Server, _ *Object, update *MonsterUpdateData, _ *Object) {
 			update.StatusFlags |= object.MonStatusCanCastSpells
-			update.Field376 = 1
+			update.SpellBlinkFlags = 1
 		}},
 		{name: "spell action", setup: func(_ *Server, _ *Object, update *MonsterUpdateData, _ *Object) {
 			update.AIStack[0].Action = uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)
@@ -816,7 +816,7 @@ func TestMonsterMainNative547210WizardModerateScriptedFace(t *testing.T) {
 	update.Field124 = 13
 	update.Field127 = 0
 	update.Field137 = 13
-	update.Field363 = 15
+	update.InversionReadyFrame = 15
 	update.MonsterDef = &MonsterDef{StatusFlags92: object.MonStatusCanDodge | object.MonStatusCanCastSpells}
 	beforeUnit := *unit
 	beforeUpdate := *update
@@ -979,7 +979,7 @@ func TestMonsterMainNative547210PassiveCaster(t *testing.T) {
 	update.Field127 = 15
 	// The active inversion predicate short-circuits on its exact cooldown,
 	// allowing this test to remain independent of an on-disk balance table.
-	update.Field363 = 16
+	update.InversionReadyFrame = 16
 	before := *update
 
 	if !s.MonsterMainNative547210(unit) {

@@ -81,13 +81,13 @@ func TestMonsterInversionFrozenOriginalC5408D0(t *testing.T) {
 
 func compareMonsterInversion5408D0(t *testing.T, in monsterInversionInput5408D0, want monsterInversionOutcome5408D0) {
 	t.Helper()
-	update := game4ConsumerValue(t, server.MonsterUpdateData{Field363: in.Deadline, Field362_0: 11, Field362_2: 13})
+	update := game4ConsumerValue(t, server.MonsterUpdateData{InversionReadyFrame: in.Deadline, InversionCooldownMin: 11, InversionCooldownMax: 13})
 	alternate := game4ConsumerValue(t, server.MonsterUpdateData{})
 	update.AIStack[0].Action = in.Action
 	if in.CanCast {
 		update.StatusFlags = object.MonStatusCanCastSpells
 	}
-	flags := unsafe.Slice(&update.Field372, server.SpellsMax+1)
+	flags := unsafe.Slice(&update.SpellInvalidFlags, server.SpellsMax+1)
 	for _, id := range in.Spells {
 		flags[id] = 0x08000000
 	}
@@ -172,7 +172,7 @@ func compareMonsterInversion5408D0(t *testing.T, in monsterInversionInput5408D0,
 				event("cast", int(id))
 				if in.Mutate {
 					unit.UpdateData = unsafe.Pointer(alternate)
-					update.Field362_0, update.Field362_2 = 0xfffe, 0xffff
+					update.InversionCooldownMin, update.InversionCooldownMax = 0xfffe, 0xffff
 				}
 			},
 		}
@@ -190,11 +190,11 @@ func compareMonsterInversion5408D0(t *testing.T, in monsterInversionInput5408D0,
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result != want.Returned || *threat != want.Threat || update.Field363 != want.Deadline ||
-		alternate.Field363 != want.AlternateDeadline || (unit.UpdateDataMonster() == update) != want.KeepsOriginal ||
+	if result != want.Returned || *threat != want.Threat || update.InversionReadyFrame != want.Deadline ||
+		alternate.InversionReadyFrame != want.AlternateDeadline || (unit.UpdateDataMonster() == update) != want.KeepsOriginal ||
 		!bytes.Equal(gotEvents, want.Events) {
 		t.Fatalf("return/threat/deadlines = %d/%d/%d/%d, want %d/%d/%d/%d\ntrace: %s\nstock: %s",
-			result, *threat, update.Field363, alternate.Field363, want.Returned, want.Threat, want.Deadline, want.AlternateDeadline,
+			result, *threat, update.InversionReadyFrame, alternate.InversionReadyFrame, want.Returned, want.Threat, want.Deadline, want.AlternateDeadline,
 			gotEvents, want.Events)
 	}
 }

@@ -36,7 +36,7 @@ func TestMonsterMainProgress547210QuestGolemCapturedLogicRNG(t *testing.T) {
 			*update = server.MonsterUpdateData{
 				Aggression: 0.5, StatusFlags: object.MonsterStatus(0x1), AIStackInd: 2,
 				Field124: 980, Field125: math.Float32bits(unit.PosVec.X), Field126: math.Float32bits(unit.PosVec.Y),
-				Field363: frame + 1, // no earlier inversion cast in this isolated tick
+				InversionReadyFrame: frame + 1, // no earlier inversion cast in this isolated tick
 			}
 			for i, action := range []ai.ActionType{ai.ACTION_GUARD, ai.DEPENDENCY_NOT_UNDER_ATTACK, ai.ACTION_MOVE_TO} {
 				update.AIStack[i].Action = uint32(action)

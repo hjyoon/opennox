@@ -85,8 +85,8 @@ func monsterThreatSpillFixture547210(t *testing.T) (*Server, *Object, *MonsterUp
 	*unit.HealthData = HealthData{Cur: 100, Max: 100}
 	*update = MonsterUpdateData{
 		AIStackInd: 0, Aggression: 0.5, FleeRange: 65,
-		StatusFlags: object.MonStatusCanCastSpells, Field376: 1,
-		Field371: s.Frame(), Field370_0: 5, Field370_2: 5,
+		StatusFlags: object.MonStatusCanCastSpells, SpellBlinkFlags: 1,
+		RetreatSpellReadyFrame: s.Frame(), RetreatSpellCooldownMin: 5, RetreatSpellCooldownMax: 5,
 		CurrentEnemy: enemy, PreferredEnemy: enemy, MonsterDef: definition,
 	}
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FIGHT), Args: [4]uintptr{11, 22, 33, 44}}
@@ -164,10 +164,10 @@ func monsterThreatSpillAssert547210(t *testing.T, s *Server, unit *Object, updat
 	}
 	switch want {
 	case blink:
-		if casts != 1 || rolls != 1 || update.AIStackInd != 0 || update.AIStack[0] != base || update.Field371 != s.Frame()+5 {
+		if casts != 1 || rolls != 1 || update.AIStackInd != 0 || update.AIStack[0] != base || update.RetreatSpellReadyFrame != s.Frame()+5 {
 			t.Errorf("chopped distance should Blink: distance=%016x spill=%08x stack=%+v casts/rolls=%d/%d", math.Float64bits(distance), monsterThreatSpillReference5475D5(distance), update.GetAIStack(), casts, rolls)
 		}
-		binary.LittleEndian.PutUint32(updateBefore[int(unsafe.Offsetof(update.Field371)):], s.Frame()+5)
+		binary.LittleEndian.PutUint32(updateBefore[int(unsafe.Offsetof(update.RetreatSpellReadyFrame)):], s.Frame()+5)
 		if !bytes.Equal(updateBefore, monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))) {
 			t.Error("Blink changed cached update outside its cooldown word")
 		}
@@ -282,7 +282,7 @@ func TestMonsterMainThreatSpill547210NativePostCancelRange(t *testing.T) {
 	for _, word := range []uint32{0, 0x80000000, 1, 0x80000001, 0x33800000, 0xb3800000, 0x3f800001, 0xbf800001, 0x41800001, 0xc1800001, 0x42820000, 0xc1f00000, 0x4e800001, 0xce800001, 0x7f7fffff, 0xff7fffff, 0x7f800000, 0xff800000, 0x7fc12345, 0xffc12345} {
 		t.Run(fmt.Sprintf("range-%08x", word), func(t *testing.T) {
 			s, unit, update, enemy := monsterThreatSpillFixture547210(t)
-			update.StatusFlags, update.Field376 = 0, 0
+			update.StatusFlags, update.SpellBlinkFlags = 0, 0
 			update.AIStack[0].Action, update.AIStack[0].Field5 = uint32(ai.ACTION_WAIT), 1
 			previous, existed := aiActions[ai.ACTION_WAIT]
 			t.Cleanup(func() {
@@ -341,7 +341,7 @@ func TestMonsterMainThreatSpill547210NativeIndependentFiniteMatrix(t *testing.T)
 			word = 1
 		}
 		update.FleeRange = math.Float32frombits(word)
-		update.Field371, update.AIStackInd = s.Frame(), 0
+		update.RetreatSpellReadyFrame, update.AIStackInd = s.Frame(), 0
 		update.AIStack = [24]AIStackItem{}
 		update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FIGHT), Args: [4]uintptr{11, 22, 33, 44}}
 		half := float64(update.FleeRange) * 0.5

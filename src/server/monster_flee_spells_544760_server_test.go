@@ -44,15 +44,15 @@ func TestMonsterFleeServer544760SchedulesRealSelfCast(t *testing.T) {
 				update.Aggression = 0.8
 				update.CurrentEnemy = &Object{PosVec: types.Ptf(20, 30)}
 				update.DetailedPathFrame = s.Frame()
-				update.Field364_0, update.Field364_2 = 7, 7
-				update.Field370_0, update.Field370_2 = 9, 9
+				update.SelfBuffCooldownMin, update.SelfBuffCooldownMax = 7, 7
+				update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 9, 9
 				mask := monsterFightSelfSpellMask540B90
 				if related {
 					mask = monsterFleeRelatedSpellMask541050
 					update.AIStack[0] = AIStackItem{Action: uint32(ai.DEPENDENCY_UNINTERRUPTABLE)}
 					update.AIStackInd = 1
 				}
-				unsafe.Slice(&update.Field373, SpellsMax-1)[int(spell.SPELL_HASTE)-1] = mask
+				unsafe.Slice(&update.SpellAnchorFlags, SpellsMax-1)[int(spell.SPELL_HASTE)-1] = mask
 				flee := &update.AIStack[update.AIStackInd]
 				*flee = AIStackItem{Action: uint32(ai.ACTION_FLEE)}
 				flee.SetArgs(types.Ptf(-1, -2), uint32(0x12345678))
@@ -80,11 +80,11 @@ func TestMonsterFleeServer544760SchedulesRealSelfCast(t *testing.T) {
 					t.Fatalf("cached FLEE = %#v, path calls %d", flee, pathCalls)
 				}
 				if related {
-					if update.Field371 != 109 || update.Field365 != 0 {
-						t.Fatalf("related cooldown = %d, self cooldown %d", update.Field371, update.Field365)
+					if update.RetreatSpellReadyFrame != 109 || update.SelfBuffReadyFrame != 0 {
+						t.Fatalf("related cooldown = %d, self cooldown %d", update.RetreatSpellReadyFrame, update.SelfBuffReadyFrame)
 					}
-				} else if update.Field365 != 107 || update.Field371 != 0 {
-					t.Fatalf("self cooldown = %d, related cooldown %d", update.Field365, update.Field371)
+				} else if update.SelfBuffReadyFrame != 107 || update.RetreatSpellReadyFrame != 0 {
+					t.Fatalf("self cooldown = %d, related cooldown %d", update.SelfBuffReadyFrame, update.RetreatSpellReadyFrame)
 				}
 				runtime.KeepAlive(unit)
 			})

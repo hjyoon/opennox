@@ -126,15 +126,15 @@ func (f *e2eAIInversionFixture) prepare() {
 func (f *e2eAIInversionFixture) begin() {
 	ud := f.defender.UpdateDataMonster()
 	if !e2eObjectInWorld(f.defender) || ud.MonsterDef == nil ||
-		!ud.StatusFlags.Has(object.MonStatusCanCastSpells) || ud.Field410&0x08000000 == 0 ||
+		!ud.StatusFlags.Has(object.MonStatusCanCastSpells) || ud.SpellInversionFlags&0x08000000 == 0 ||
 		f.defender.Buffs != 0 || !noxServer.S().IsEnemyTo(f.defender, f.host) ||
 		!noxServer.MapTraceRay(f.host.PosVec, f.defender.PosVec, server.MapTraceFlag1) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.defender))) == nil {
-		e2eError(fmt.Errorf("stock AI inversion unavailable: mode=%s status=%x spell38=%x buffs=%x stack=%v", f.mode, ud.StatusFlags, ud.Field410, f.defender.Buffs, ud.GetAIStack()))
+		e2eError(fmt.Errorf("stock AI inversion unavailable: mode=%s status=%x spell38=%x buffs=%x stack=%v", f.mode, ud.StatusFlags, ud.SpellInversionFlags, f.defender.Buffs, ud.GetAIStack()))
 		return
 	}
 	f.start, f.active = noxServer.Frame(), true
-	e2eLog.Printf("AI INVERSION PREPARED: mode=%s frame=%d unit=%p update=%p stock-mask=%x cooldown=%d bounds=%d..%d cast-frame=%d range=%g stack=%v", f.mode, f.start, f.defender, f.defender.UpdateData, ud.Field410, ud.Field363, ud.Field362_0, ud.Field362_2, ud.MonsterDef.MissileAttackFrame216, noxServer.Balance.Float("InversionRange"), ud.GetAIStack())
+	e2eLog.Printf("AI INVERSION PREPARED: mode=%s frame=%d unit=%p update=%p stock-mask=%x cooldown=%d bounds=%d..%d cast-frame=%d range=%g stack=%v", f.mode, f.start, f.defender, f.defender.UpdateData, ud.SpellInversionFlags, ud.InversionReadyFrame, ud.InversionCooldownMin, ud.InversionCooldownMax, ud.MonsterDef.MissileAttackFrame216, noxServer.Balance.Float("InversionRange"), ud.GetAIStack())
 	f.fire()
 }
 
@@ -247,7 +247,7 @@ func (f *e2eAIInversionFixture) tick() {
 	if noxServer.Frame()-f.lastLog >= 30 {
 		f.lastLog = noxServer.Frame()
 		ud := f.defender.UpdateDataMonster()
-		e2eLog.Printf("AI INVERSION TICK: mode=%s elapsed=%d shots=%d casts=%d reflected=%d HP=%d/%d deadline=%d action=%v animation=%d/%d", f.mode, noxServer.Frame()-f.start, f.shots, f.casts, f.reflections, f.host.HealthData.Cur, f.defender.HealthData.Cur, ud.Field363, ud.AIStackHead().Type(), ud.Field120_1, ud.Field120_2)
+		e2eLog.Printf("AI INVERSION TICK: mode=%s elapsed=%d shots=%d casts=%d reflected=%d HP=%d/%d deadline=%d action=%v animation=%d/%d", f.mode, noxServer.Frame()-f.start, f.shots, f.casts, f.reflections, f.host.HealthData.Cur, f.defender.HealthData.Cur, ud.InversionReadyFrame, ud.AIStackHead().Type(), ud.Field120_1, ud.Field120_2)
 	}
 }
 

@@ -68,7 +68,7 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 			e2eError(fmt.Errorf("stock NPC animation data mismatch: %s count=%d duration=%d", item, frameCount, duration))
 			return
 		}
-		oldWord = f.enemy.UpdateDataMonster().Field481
+		oldWord = f.enemy.UpdateDataMonster().SpellSummonZombieFlags
 		previousHP, previousDamageFrame = f.host.HealthData.Cur, f.host.Frame134
 		active = true
 		noxServer.TickHook(func() {
@@ -94,7 +94,7 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 			}
 			frame := noxServer.Frame() - 1
 			elapsed := frame - cycle.start
-			if update.Field481 != oldWord {
+			if update.SpellSummonZombieFlags != oldWord {
 				e2eError(fmt.Errorf("NPC %s animation wrote unrelated DWORD +1924", item))
 				return
 			}

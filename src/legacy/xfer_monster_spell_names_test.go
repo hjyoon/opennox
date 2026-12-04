@@ -46,7 +46,7 @@ func TestMonsterXferNamedSpellsKeepOriginalInvalidSlot528DB0(t *testing.T) {
 	if err := monsterXferDefinitionSpells528DB0(cf, &data, 64); err != nil {
 		t.Fatal(err)
 	}
-	slots := unsafe.Slice(&data.Field372, server.SpellsMax)
+	slots := unsafe.Slice(&data.SpellInvalidFlags, server.SpellsMax)
 	if slots[0] != 0x65432102 || slots[spell.SPELL_SUMMON_LICH] != 0x65432101 {
 		t.Fatalf("spell slots zero=%#x lich=%#x", slots[0], slots[spell.SPELL_SUMMON_LICH])
 	}

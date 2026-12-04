@@ -65,7 +65,7 @@ func TestMonsterMainProgress547210DistanceAndUnsignedTimeout(t *testing.T) {
 			s, unit, update, runtime := monsterMainDodgeServiceFixture547C50(t)
 			s.SetFrame(tc.frame)
 			s.SetTickRate(tc.fps)
-			update.Field363 = tc.frame + 1
+			update.InversionReadyFrame = tc.frame + 1
 			update.AIStack[0].Action = uint32(ai.ACTION_MOVE_TO)
 			update.Field124, update.Field125, update.Field126 = tc.previous, math.Float32bits(tc.old.X), math.Float32bits(tc.old.Y)
 			calls := 0

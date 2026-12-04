@@ -12,7 +12,7 @@ import (
 func TestQuestNecroSpawn51A7A0NativePointersAndExactAIFields(t *testing.T) {
 	srv := new(Server)
 	definition := &MonsterDef{HealthQuest72: 25}
-	update := &MonsterUpdateData{MonsterDef: definition, Field388: 1234, Field330: 0.75}
+	update := &MonsterUpdateData{MonsterDef: definition, SpellDeathRayFlags: 1234, Field330: 0.75}
 	health := &HealthData{Cur: 7, Max: 9, Field2: 0x1234}
 	unit := &Object{UpdateData: unsafe.Pointer(update), HealthData: health}
 	marker, reward := new(Object), new(Object)
@@ -73,9 +73,9 @@ func TestQuestNecroSpawn51A7A0NativePointersAndExactAIFields(t *testing.T) {
 	}
 	questNecroSpawn51A7A0(h)
 	if health.Cur != 37 || health.Max != 38 || health.Field2 != 0x1234 || update.MonsterDef != definition ||
-		update.AIAction340 != 4 || update.Field411 != 0x10000000 || update.Field423 != 0x10000000 ||
-		math.Float32bits(update.Aggression) != 0x3f547ae1 || update.Field510 != 1 || update.Field410 != 0x08000000 ||
-		update.Field444 != 0x20000000 || update.Field415 != 0x40000000 || update.Field388 != 1234 || update.Field330 != 0.75 ||
+		update.AIAction340 != 4 || update.SpellInvisibilityFlags != 0x10000000 || update.SpellShieldFlags != 0x10000000 ||
+		math.Float32bits(update.Aggression) != 0x3f547ae1 || update.Field510 != 1 || update.SpellInversionFlags != 0x08000000 ||
+		update.SpellSlowFlags != 0x20000000 || update.SpellChainLightningFlags != 0x40000000 || update.SpellDeathRayFlags != 1234 || update.Field330 != 0.75 ||
 		(*MonsterUpdateData)(unit.UpdateData).AIAction340 != 0 || !reflect.DeepEqual(trace, []string{"create", "stage", "reward", "inventory", "free"}) {
 		t.Fatalf("native fields health=%+v update=%+v trace=%v", health, update, trace)
 	}

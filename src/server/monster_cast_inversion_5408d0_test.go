@@ -32,8 +32,8 @@ func newMonsterInversionTestWorld5408D0(t *testing.T) *monsterInversionTestWorld
 	t.Helper()
 	unit, update := monsterFightSpellTestUnit540B90(t)
 	unit.PosVec = types.Ptf(12.5, -3.75)
-	update.Field363 = 90
-	update.Field362_0, update.Field362_2 = 11, 13
+	update.InversionReadyFrame = 90
+	update.InversionCooldownMin, update.InversionCooldownMax = 11, 13
 	monsterFightSetSpellFlag540B90(update, 1, monsterInversionSpellMask5408D0)
 	monsterFightSetSpellFlag540B90(update, 3, monsterInversionSpellMask5408D0)
 	monsterFightSetSpellFlag540B90(update, 136, monsterInversionSpellMask5408D0)
@@ -103,8 +103,8 @@ func TestMonsterCastInversion5408D0ExactCallOrderAndFullSpellSpan(t *testing.T) 
 	}
 	want := []string{"frame", "store-threat:0", "balance:InversionRange", "query", "store-threat:1", "load-threat",
 		"allowed:1", "allowed:3", "allowed:136", "rng:0:1", "cast:136", "rng:11:13", "frame"}
-	if !reflect.DeepEqual(w.events, want) || !reflect.DeepEqual(w.candidates, []spell.ID{1, 136}) || w.update.Field363 != 113 {
-		t.Fatalf("events/candidates/deadline = %q/%v/%d", w.events, w.candidates, w.update.Field363)
+	if !reflect.DeepEqual(w.events, want) || !reflect.DeepEqual(w.candidates, []spell.ID{1, 136}) || w.update.InversionReadyFrame != 113 {
+		t.Fatalf("events/candidates/deadline = %q/%v/%d", w.events, w.candidates, w.update.InversionReadyFrame)
 	}
 }
 
@@ -113,16 +113,16 @@ func TestMonsterCastInversion5408D0CachedUpdateLiveBoundsAndPostRNGFrame(t *test
 	replacement := new(MonsterUpdateData)
 	w.cast = func() {
 		w.unit.UpdateData = unsafe.Pointer(replacement)
-		w.update.Field362_0, w.update.Field362_2 = 0xfffe, 0xffff
+		w.update.InversionCooldownMin, w.update.InversionCooldownMax = 0xfffe, 0xffff
 		w.frame = 1000
 	}
 	w.afterCooldown = func() { w.frame = math.MaxUint32 - 7 }
 	if !MonsterCastInversionNative5408D0(w.unit, w.hooks(t)) {
 		t.Fatal("cast was not selected")
 	}
-	if w.update.Field363 != 65527 || replacement.Field363 != 0 ||
+	if w.update.InversionReadyFrame != 65527 || replacement.InversionReadyFrame != 0 ||
 		!reflect.DeepEqual(w.events[len(w.events)-2:], []string{"rng:65534:65535", "frame"}) {
-		t.Fatalf("cached deadline/replacement/events = %d/%d/%q", w.update.Field363, replacement.Field363, w.events)
+		t.Fatalf("cached deadline/replacement/events = %d/%d/%q", w.update.InversionReadyFrame, replacement.InversionReadyFrame, w.events)
 	}
 	w.unit.UpdateData = unsafe.Pointer(w.update)
 }
@@ -135,8 +135,8 @@ func TestMonsterCastInversion5408D0ExactEarlyGates(t *testing.T) {
 	}{
 		{name: "disabled", setup: func(w *monsterInversionTestWorld5408D0) { w.unit.ObjFlags = 0 }},
 		{name: "cannot cast", setup: func(w *monsterInversionTestWorld5408D0) { w.update.StatusFlags = 0 }},
-		{name: "future deadline", setup: func(w *monsterInversionTestWorld5408D0) { w.update.Field363 = 101 }, want: []string{"frame"}},
-		{name: "unsigned deadline", setup: func(w *monsterInversionTestWorld5408D0) { w.update.Field363 = math.MaxUint32 }, want: []string{"frame"}},
+		{name: "future deadline", setup: func(w *monsterInversionTestWorld5408D0) { w.update.InversionReadyFrame = 101 }, want: []string{"frame"}},
+		{name: "unsigned deadline", setup: func(w *monsterInversionTestWorld5408D0) { w.update.InversionReadyFrame = math.MaxUint32 }, want: []string{"frame"}},
 		{name: "cast object", setup: func(w *monsterInversionTestWorld5408D0) {
 			w.update.AIStack[0].Action = uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)
 		}, want: []string{"frame"}},
@@ -182,7 +182,7 @@ func TestMonsterCastInversion5408D0InertThreatAndSpellSetsDoNotConsumeRNG(t *tes
 				h.SpellAllowed = func(spell.ID) bool { return false }
 				wantFlag = 1
 			}
-			if MonsterCastInversionNative5408D0(w.unit, h) || w.randomCalls != 0 || w.flag != wantFlag || w.update.Field363 != 90 {
+			if MonsterCastInversionNative5408D0(w.unit, h) || w.randomCalls != 0 || w.flag != wantFlag || w.update.InversionReadyFrame != 90 {
 				t.Fatalf("inert selector consumed work: events=%q flag=%d", w.events, w.flag)
 			}
 		})
@@ -201,7 +201,7 @@ func TestMonsterCastInversion5408D0DoesNotOwnAntiMagicOrWholeStackGate(t *testin
 				w.update.AIStackInd = 1
 				w.update.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 			case "deadline equality":
-				w.update.Field363 = w.frame
+				w.update.InversionReadyFrame = w.frame
 			}
 			if !MonsterCastInversionNative5408D0(w.unit, w.hooks(t)) {
 				t.Fatal("selector applied a gate absent from 005408D0")

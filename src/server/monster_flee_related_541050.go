@@ -18,7 +18,7 @@ func monsterFleeCastRelated541050(unit *Object, hooks monsterFightSpellHooks540B
 	}
 	update := unit.UpdateDataMonster()
 	if !unit.Flags().Has(object.FlagEnabled) || !unit.UpdateDataMonster().StatusFlags.Has(object.MonStatusCanCastSpells) ||
-		hooks.frame() < update.Field371 {
+		hooks.frame() < update.RetreatSpellReadyFrame {
 		return false
 	}
 	head := unit.UpdateDataMonster().AIStackHead()
@@ -36,7 +36,7 @@ func monsterFleeCastRelated541050(unit *Object, hooks monsterFightSpellHooks540B
 	}
 	id := candidates[hooks.random(0, len(candidates)-1)]
 	hooks.cast(unit, id, unit)
-	cooldown := hooks.random(int(update.Field370_0), int(update.Field370_2))
-	update.Field371 = hooks.frame() + uint32(cooldown)
+	cooldown := hooks.random(int(update.RetreatSpellCooldownMin), int(update.RetreatSpellCooldownMax))
+	update.RetreatSpellReadyFrame = hooks.frame() + uint32(cooldown)
 	return true
 }

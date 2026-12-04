@@ -98,7 +98,7 @@ func (s *Server) MonsterMainNativeRuntime547210(unit *Object, runtime MonsterMai
 	runtime.guardStimulusDone = true
 	// Missing services are not evidence that an optional Blink was skipped.
 	// The production runtime binds both; incomplete callers remain conservative.
-	if update.StatusFlags.Has(object.MonStatusCanCastSpells) && update.Field376 != 0 &&
+	if update.StatusFlags.Has(object.MonStatusCanCastSpells) && update.SpellBlinkFlags != 0 &&
 		!unit.HasEnchant(ENCHANT_ANTI_MAGIC) &&
 		(runtime.CastSpell == nil || runtime.RandomInt == nil && s.Rand.Logic == nil) {
 		return false
@@ -616,7 +616,7 @@ func (s *Server) monsterMainInversionCanAct547210(unit *Object, update *MonsterU
 	if !unit.ObjFlags.Has(object.FlagEnabled) ||
 		!update.StatusFlags.Has(object.MonStatusCanCastSpells) ||
 		unit.HasEnchant(ENCHANT_ANTI_MAGIC) ||
-		s.Frame() < update.Field363 {
+		s.Frame() < update.InversionReadyFrame {
 		return false
 	}
 	if action := update.AIStackHead().Type(); action >= ai.ACTION_CAST_SPELL_ON_OBJECT && action <= ai.ACTION_CAST_DURATION_SPELL {

@@ -37,19 +37,19 @@ func (s *Server) questNecroSpawnNativeHooks51A7A0(position *types.Pointf, r Ques
 			case 340:
 				update.AIAction340 = value
 			case 411:
-				update.Field411 = value
+				update.SpellInvisibilityFlags = value
 			case 423:
-				update.Field423 = value
+				update.SpellShieldFlags = value
 			case 326:
 				update.Aggression = math.Float32frombits(value)
 			case 510:
 				update.Field510 = value
 			case 410:
-				update.Field410 = value
+				update.SpellInversionFlags = value
 			case 444:
-				update.Field444 = value
+				update.SpellSlowFlags = value
 			case 415:
-				update.Field415 = value
+				update.SpellChainLightningFlags = value
 			default:
 				panic("invalid Quest necromancer AI field")
 			}

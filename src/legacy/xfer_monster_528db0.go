@@ -361,11 +361,11 @@ func monsterXferDefinitionCommon528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 		return err
 	}
 	pairs := [...][2]*uint16{
-		{&ud.Field362_0, &ud.Field362_2},
-		{&ud.Field364_0, &ud.Field364_2},
-		{&ud.Field366_0, &ud.Field366_2},
-		{&ud.Field368_0, &ud.Field368_2},
-		{&ud.Field370_0, &ud.Field370_2},
+		{&ud.InversionCooldownMin, &ud.InversionCooldownMax},
+		{&ud.SelfBuffCooldownMin, &ud.SelfBuffCooldownMax},
+		{&ud.OffensiveSpellCooldownMin, &ud.OffensiveSpellCooldownMax},
+		{&ud.RelatedSpellCooldownMin, &ud.RelatedSpellCooldownMax},
+		{&ud.RetreatSpellCooldownMin, &ud.RetreatSpellCooldownMax},
 	}
 	for i, pair := range pairs {
 		for j, field := range pair {
@@ -413,7 +413,7 @@ func monsterXferDefinitionCommon528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 }
 
 func monsterXferDefinitionSpells528DB0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, version int) error {
-	spells := unsafe.Slice(&ud.Field372, server.SpellsMax)
+	spells := unsafe.Slice(&ud.SpellInvalidFlags, server.SpellsMax)
 	if version < 34 {
 		var data [4 * server.SpellsMax]byte
 		if !cf.ReadOnly() {

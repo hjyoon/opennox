@@ -115,7 +115,7 @@ func (f *e2eShockRetaliationFixture) prepare() {
 				e2eError(fmt.Errorf("Shock did not use the real NPC melee animation"))
 				return
 			}
-			e2eLog.Printf("SHOCK NPC MELEE FRAME: elapsed=%d stored-frame=%d weapon=%p", noxServer.Frame()-f.attacker.Field34, uint8(f.attacker.UpdateDataMonster().Field481), f.weapon)
+			e2eLog.Printf("SHOCK NPC MELEE FRAME: elapsed=%d stored-frame=%d weapon=%p", noxServer.Frame()-f.attacker.Field34, uint8(f.attacker.UpdateDataMonster().SpellSummonZombieFlags), f.weapon)
 		}
 	})
 	noxServer.TickHook(f.observe)

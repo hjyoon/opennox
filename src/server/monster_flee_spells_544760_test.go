@@ -157,7 +157,7 @@ func TestMonsterFleeCastRelated541050FullSpanAndExactCooldownOrder(t *testing.T)
 	monsterFightSetSpellFlag540B90(update, 1, monsterFleeRelatedSpellMask541050)
 	monsterFightSetSpellFlag540B90(update, 136, monsterFleeRelatedSpellMask541050)
 	monsterFightSetSpellFlag540B90(update, spell.SPELL_FIREBALL, monsterFightRelatedSpellMask540D90)
-	update.Field371 = 100
+	update.RetreatSpellReadyFrame = 100
 	var calls []string
 	frames := 0
 	replacement := new(MonsterUpdateData)
@@ -195,7 +195,7 @@ func TestMonsterFleeCastRelated541050FullSpanAndExactCooldownOrder(t *testing.T)
 				t.Fatalf("cast = %p/%d/%p", got, id, target)
 			}
 			calls = append(calls, "cast")
-			update.Field370_0, update.Field370_2 = 7, 9
+			update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 7, 9
 			unit.UpdateData = unsafe.Pointer(replacement)
 		},
 	}) {
@@ -203,8 +203,8 @@ func TestMonsterFleeCastRelated541050FullSpanAndExactCooldownOrder(t *testing.T)
 	}
 	unit.UpdateData = unsafe.Pointer(update)
 	want := []string{"frame", "allowed:1", "allowed:136", "select", "cast", "cooldown", "frame"}
-	if !reflect.DeepEqual(calls, want) || update.Field371 != 3 || replacement.Field371 != 0 || update.Field369 != 0 || update.Field365 != 0 {
-		t.Fatalf("calls/cooldown = %v/%d/%d", calls, update.Field371, replacement.Field371)
+	if !reflect.DeepEqual(calls, want) || update.RetreatSpellReadyFrame != 3 || replacement.RetreatSpellReadyFrame != 0 || update.RelatedSpellReadyFrame != 0 || update.SelfBuffReadyFrame != 0 {
+		t.Fatalf("calls/cooldown = %v/%d/%d", calls, update.RetreatSpellReadyFrame, replacement.RetreatSpellReadyFrame)
 	}
 }
 
@@ -219,7 +219,7 @@ func TestMonsterFleeCastRelated541050ExactGates(t *testing.T) {
 			case "cannot cast":
 				update.StatusFlags &^= object.MonStatusCanCastSpells
 			case "before deadline":
-				update.Field371 = 101
+				update.RetreatSpellReadyFrame = 101
 			case "cast object":
 				update.AIStackHead().Action = uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)
 			case "cast position":

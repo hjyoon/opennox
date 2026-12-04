@@ -33,9 +33,9 @@ func monsterRetreatSpellFixture545440(t *testing.T, duration bool) (*Server, *Ob
 	update.ResumeLevel = 0.5
 	update.StatusFlags = object.MonStatusCanCastSpells
 	update.CurrentEnemy = &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(-100, 200)}
-	update.Field370_0, update.Field370_2 = 9, 9
-	update.Field371 = 100 // Equality is ready in the original unsigned frame gate.
-	update.Field365, update.Field367, update.Field369 = 17, 19, 23
+	update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 9, 9
+	update.RetreatSpellReadyFrame = 100 // Equality is ready in the original unsigned frame gate.
+	update.SelfBuffReadyFrame, update.OffensiveSpellReadyFrame, update.RelatedSpellReadyFrame = 17, 19, 23
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_RETREAT), Args: [4]uintptr{1, 2, 3, 4}}
 	monsterFightSetSpellFlag540B90(update, spell.SPELL_HASTE, monsterFleeRelatedSpellMask541050)
 	for _, pointer := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(update), unsafe.Pointer(update.CurrentEnemy)} {
@@ -79,7 +79,7 @@ func TestMonsterRetreatServer545440SchedulesRealSelfCast(t *testing.T) {
 					t.Fatalf("real retreat self cast = %+v, index %d, changed %t", head, update.AIStackInd, s.AI.StackChanged)
 				}
 				if update.AIStack[0] != retreat || update.CurrentEnemy != enemy ||
-					update.Field371 != 109 || update.Field365 != 17 || update.Field367 != 19 || update.Field369 != 23 ||
+					update.RetreatSpellReadyFrame != 109 || update.SelfBuffReadyFrame != 17 || update.OffensiveSpellReadyFrame != 19 || update.RelatedSpellReadyFrame != 23 ||
 					unit.HealthData.Cur != 10 || unit.Buffs != 0 {
 					t.Fatalf("retreat/cooldown/health/enchant changed outside scheduling: %+v", update.GetAIStack())
 				}
@@ -100,7 +100,7 @@ func TestMonsterRetreatServer545440OriginalSpellGatesStillFlee(t *testing.T) {
 			case "cannot cast":
 				update.StatusFlags &^= object.MonStatusCanCastSpells
 			case "before deadline":
-				update.Field371 = 101
+				update.RetreatSpellReadyFrame = 101
 			case "wrong mask":
 				monsterFightSetSpellFlag540B90(update, spell.SPELL_HASTE, monsterFightSelfSpellMask540B90)
 			case "disallowed":
@@ -123,14 +123,14 @@ func TestMonsterRetreatServer545440OriginalSpellGatesStillFlee(t *testing.T) {
 			case "cast duration":
 				update.AIStack[0].Action = uint32(ai.ACTION_CAST_DURATION_SPELL)
 			}
-			before, originalHead := update.Field371, update.AIStack[0]
+			before, originalHead := update.RetreatSpellReadyFrame, update.AIStack[0]
 			s.MonsterActionRetreat545440(unit)
 			if update.AIStackInd != 2 || update.AIStack[0] != originalHead ||
 				update.AIStack[1].Type() != ai.DEPENDENCY_TIME ||
 				update.AIStack[1].ArgU32(0) < 220 || update.AIStack[1].ArgU32(0) > 280 ||
 				update.AIStack[2].Type() != ai.ACTION_FLEE || update.AIStack[2].ArgPos(0) != update.CurrentEnemy.PosVec ||
-				update.AIStack[2].ArgU32(2) != 0 || update.Field371 != before || !s.AI.StackChanged {
-				t.Fatalf("ineligible related spell changed original retreat fallback: %+v cooldown %d/%d", update.GetAIStack(), before, update.Field371)
+				update.AIStack[2].ArgU32(2) != 0 || update.RetreatSpellReadyFrame != before || !s.AI.StackChanged {
+				t.Fatalf("ineligible related spell changed original retreat fallback: %+v cooldown %d/%d", update.GetAIStack(), before, update.RetreatSpellReadyFrame)
 			}
 			runtime.KeepAlive(unit)
 		})
@@ -153,8 +153,8 @@ func TestMonsterRetreatServer545440RejectedSelfCastKeepsSelectorCooldown(t *test
 				wantHead = ai.DEPENDENCY_UNINTERRUPTABLE
 			}
 			if update.AIStackInd != int8(len(update.AIStack)-1) || update.AIStackHead().Type() != wantHead ||
-				update.Field371 != 109 || s.AI.StackChanged != (remaining == 1) {
-				t.Fatalf("rejected self cast must still consume selector cooldown without FLEE: head=%+v cooldown=%d changed=%t", update.AIStackHead(), update.Field371, s.AI.StackChanged)
+				update.RetreatSpellReadyFrame != 109 || s.AI.StackChanged != (remaining == 1) {
+				t.Fatalf("rejected self cast must still consume selector cooldown without FLEE: head=%+v cooldown=%d changed=%t", update.AIStackHead(), update.RetreatSpellReadyFrame, s.AI.StackChanged)
 			}
 			runtime.KeepAlive(unit)
 		})
@@ -165,8 +165,8 @@ func TestMonsterRetreatServer545440RecoveredDoesNotCast(t *testing.T) {
 	s, unit, update := monsterRetreatSpellFixture545440(t, false)
 	unit.HealthData.Cur = 50
 	s.MonsterActionRetreat545440(unit)
-	if update.AIStackInd != 0 || update.AIStackHead().Type() != ai.ACTION_IDLE || update.Field371 != 100 || !s.AI.StackChanged {
-		t.Fatalf("recovered retreat must pop without casting: %+v cooldown %d", update.GetAIStack(), update.Field371)
+	if update.AIStackInd != 0 || update.AIStackHead().Type() != ai.ACTION_IDLE || update.RetreatSpellReadyFrame != 100 || !s.AI.StackChanged {
+		t.Fatalf("recovered retreat must pop without casting: %+v cooldown %d", update.GetAIStack(), update.RetreatSpellReadyFrame)
 	}
 	runtime.KeepAlive(unit)
 }

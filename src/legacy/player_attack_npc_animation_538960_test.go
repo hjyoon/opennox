@@ -41,7 +41,7 @@ func TestPlayerAttackNPC538960CompleteFrameCycle(t *testing.T) {
 				t.Cleanup(func() { GetServer, playerAnimFrames4F9F90 = oldServer, oldFrames })
 				unit := &server.Object{ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(object.MonsterNPC), PosVec: types.Ptf(321, 654)}
 				unit.Shape.Kind, unit.Shape.Circle.R = server.ShapeKindCircle, 5
-				update := &server.MonsterUpdateData{Field331: 37, WeaponEquipFlags: uint32(weaponKind.flag), Field481: 0xdeadbeef, Field517: 0x99aabbcc}
+				update := &server.MonsterUpdateData{Field331: 37, WeaponEquipFlags: uint32(weaponKind.flag), SpellSummonZombieFlags: 0xdeadbeef, Field517: 0x99aabbcc}
 				weapon := &server.Object{TypeInd: 0x1234, ObjClass: weaponKind.class, ObjSubClass: object.SubClass(weaponKind.flag), ObjFlags: object.FlagEquipped, InvHolder: unit}
 				modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd), ReqStrength60: 20, DamageCoeffOrArmor64: 1.5, Range68: 40, DamageMin72: 10}
 				unit.UpdateData, unit.InvFirstItem = unsafe.Pointer(update), weapon
@@ -65,8 +65,8 @@ func TestPlayerAttackNPC538960CompleteFrameCycle(t *testing.T) {
 						// midpoint hit; the byte also feeds NPC network packets.
 						for repeat := 0; repeat < 2; repeat++ {
 							got := playerAttackNativeEntry538960(unit)
-							if got != wantResult || update.Field120_1 != wantFrame || update.Field481 != 0xdeadbeef || update.Field517 != 0x99aabbcc {
-								t.Fatalf("cycle=%d tick=%d repeat=%d result=%d frame=%d unrelated=%#x animation=%#x want=%d/%d/unchanged", cycle, tick, repeat, got, update.Field120_1, update.Field481, update.Field517, wantResult, wantFrame)
+							if got != wantResult || update.Field120_1 != wantFrame || update.SpellSummonZombieFlags != 0xdeadbeef || update.Field517 != 0x99aabbcc {
+								t.Fatalf("cycle=%d tick=%d repeat=%d result=%d frame=%d unrelated=%#x animation=%#x want=%d/%d/unchanged", cycle, tick, repeat, got, update.Field120_1, update.SpellSummonZombieFlags, update.Field517, wantResult, wantFrame)
 							}
 						}
 					}

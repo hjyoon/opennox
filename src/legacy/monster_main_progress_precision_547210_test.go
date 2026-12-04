@@ -78,7 +78,7 @@ func TestMonsterMainProgress547210NativeArithmeticBoundaries(t *testing.T) {
 					*update = server.MonsterUpdateData{
 						Aggression: 0.5, AIStackInd: 0,
 						Field124: frame - elapsed, Field125: vector.oldX, Field126: vector.oldY,
-						Field363: frame + 1,
+						InversionReadyFrame: frame + 1,
 					}
 					update.AIStack[0].Action = uint32(action)
 					old := types.Ptf(math.Float32frombits(vector.oldX), math.Float32frombits(vector.oldY))

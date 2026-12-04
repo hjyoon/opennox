@@ -19,10 +19,16 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 		want     int
 	}{
 		{"blink", nil, 20, blink},
-		{"blink-at-unsigned-deadline", func(s *Server, _ *Object, u *MonsterUpdateData) { s.SetFrame(0x80000001); u.Field371 = 0x80000001 }, 20, blink},
-		{"unsigned-deadline-still-future", func(s *Server, _ *Object, u *MonsterUpdateData) { s.SetFrame(0x7fffffff); u.Field371 = 0x80000000 }, 20, flee},
+		{"blink-at-unsigned-deadline", func(s *Server, _ *Object, u *MonsterUpdateData) {
+			s.SetFrame(0x80000001)
+			u.RetreatSpellReadyFrame = 0x80000001
+		}, 20, blink},
+		{"unsigned-deadline-still-future", func(s *Server, _ *Object, u *MonsterUpdateData) {
+			s.SetFrame(0x7fffffff)
+			u.RetreatSpellReadyFrame = 0x80000000
+		}, 20, flee},
 		{"no-cast-ability", func(_ *Server, _ *Object, u *MonsterUpdateData) { u.StatusFlags = 0 }, 20, flee},
-		{"empty-blink-slot", func(_ *Server, _ *Object, u *MonsterUpdateData) { u.Field376 = 0 }, 20, flee},
+		{"empty-blink-slot", func(_ *Server, _ *Object, u *MonsterUpdateData) { u.SpellBlinkFlags = 0 }, 20, flee},
 		{"anti-magic-falls-back", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.Buffs = 1 << ENCHANT_ANTI_MAGIC }, 20, flee},
 		{"half-range-equality", nil, 32.5, flee},
 		// 005475D5 FSTS uses ToZero: the cached word is below 32.5.
@@ -68,7 +74,7 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 		{"no-enemy", func(_ *Server, _ *Object, u *MonsterUpdateData) { u.CurrentEnemy = nil }, 20, reject},
 		{"existing-flee-blocks-only-fallback", func(_ *Server, _ *Object, u *MonsterUpdateData) {
 			u.AIStack[0].Action = uint32(ai.ACTION_FLEE)
-			u.Field376 = 0
+			u.SpellBlinkFlags = 0
 		}, 20, reject},
 		{"enabled-not-a-branch-gate", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.ObjFlags &^= object.FlagEnabled }, 20, blink},
 		{"destroyed-not-a-branch-gate", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.ObjFlags |= object.FlagDestroyed }, 20, blink},
@@ -77,12 +83,12 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			s, unit, update, _ := newMonsterMainFleeTest547210(t)
-			update.StatusFlags, update.Field376 = object.MonStatusCanCastSpells, 0x80000000
-			update.Field371, update.Field370_0, update.Field370_2 = s.Frame(), 5, 5
+			update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 0x80000000
+			update.RetreatSpellReadyFrame, update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = s.Frame(), 5, 5
 			if tc.setup != nil {
 				tc.setup(s, unit, update)
 			}
-			stack, index, deadline := update.AIStack, update.AIStackInd, update.Field371
+			stack, index, deadline := update.AIStack, update.AIStackInd, update.RetreatSpellReadyFrame
 			casts, rolls, distanceCalls := 0, 0, 0
 			handled := s.monsterMainThreatFlee547210(unit, update, nil, MonsterMainRuntime547210{
 				Distance: func(got, target *Object) float64 {
@@ -117,15 +123,15 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 			}
 			switch tc.want {
 			case reject:
-				if casts != 0 || rolls != 0 || update.AIStack != stack || update.AIStackInd != index || update.Field371 != deadline {
+				if casts != 0 || rolls != 0 || update.AIStack != stack || update.AIStackInd != index || update.RetreatSpellReadyFrame != deadline {
 					t.Fatal("rejected branch changed observable state")
 				}
 			case blink:
-				if casts != 1 || rolls != 1 || distanceCalls != 1 || update.AIStack != stack || update.AIStackInd != index || update.Field371 != s.Frame()+5 {
+				if casts != 1 || rolls != 1 || distanceCalls != 1 || update.AIStack != stack || update.AIStackInd != index || update.RetreatSpellReadyFrame != s.Frame()+5 {
 					t.Fatal("immediate Blink/cooldown contract changed")
 				}
 			case flee:
-				if casts != 0 || rolls != 1 || distanceCalls != 1 || update.AIStackInd != index+4 || update.AIStackHead().Type() != ai.ACTION_FLEE || update.Field371 != deadline {
+				if casts != 0 || rolls != 1 || distanceCalls != 1 || update.AIStackInd != index+4 || update.AIStackHead().Type() != ai.ACTION_FLEE || update.RetreatSpellReadyFrame != deadline {
 					t.Fatal("ordinary FLEE fallback contract changed")
 				}
 			}
@@ -135,10 +141,10 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 
 func TestMonsterMainThreatFlee547210ChargesCachedCooldownAfterCastAndRandom(t *testing.T) {
 	s, unit, update, _ := newMonsterMainFleeTest547210(t)
-	update.StatusFlags, update.Field376 = object.MonStatusCanCastSpells, 1
-	update.Field370_0, update.Field370_2 = 1, 2
+	update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 1
+	update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 1, 2
 	replacement := new(MonsterUpdateData)
-	replacement.Field371 = 0x12345678
+	replacement.RetreatSpellReadyFrame = 0x12345678
 	calls := 0
 	if !s.monsterMainThreatFlee547210(unit, update, nil, MonsterMainRuntime547210{
 		CastSpell: func(_ int32, got *Object, _ *SpellAcceptArg) {
@@ -146,7 +152,7 @@ func TestMonsterMainThreatFlee547210ChargesCachedCooldownAfterCastAndRandom(t *t
 			if got != unit {
 				t.Fatal("cast target changed")
 			}
-			update.Field370_0, update.Field370_2 = 65000, 65535
+			update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 65000, 65535
 			s.SetFrame(400)
 			unit.UpdateData = unsafe.Pointer(replacement)
 		},
@@ -157,7 +163,7 @@ func TestMonsterMainThreatFlee547210ChargesCachedCooldownAfterCastAndRandom(t *t
 			s.SetFrame(0xfffffffc)
 			return 9
 		},
-	}) || calls != 1 || update.Field371 != 5 || replacement.Field371 != 0x12345678 {
+	}) || calls != 1 || update.RetreatSpellReadyFrame != 5 || replacement.RetreatSpellReadyFrame != 0x12345678 {
 		t.Fatal("Blink lost cached update, unsigned bounds or post-RNG wrapping frame")
 	}
 }
@@ -257,10 +263,10 @@ func TestMonsterMainThreatFlee547210UsesCollisionSurfaces(t *testing.T) {
 
 func TestMonsterMainThreatFlee547210MissingImmediateServiceDoesNotScheduleFlee(t *testing.T) {
 	s, unit, update, _ := newMonsterMainFleeTest547210(t)
-	update.StatusFlags, update.Field376 = object.MonStatusCanCastSpells, 1
-	stack, deadline := update.AIStack, update.Field371
+	update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 1
+	stack, deadline := update.AIStack, update.RetreatSpellReadyFrame
 	if s.monsterMainThreatFlee547210(unit, update, nil, MonsterMainRuntime547210{RandomInt: func(int, int) int { return 5 }}) ||
-		update.AIStack != stack || update.Field371 != deadline {
+		update.AIStack != stack || update.RetreatSpellReadyFrame != deadline {
 		t.Fatal("unavailable immediate Blink was replaced with a different action")
 	}
 }

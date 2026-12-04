@@ -84,7 +84,7 @@ func (f *e2eAIRetreatFixture) configure() {
 			return
 		}
 	}
-	f.armedFrame, f.oldDeadline = noxServer.Frame(), f.update.Field371
+	f.armedFrame, f.oldDeadline = noxServer.Frame(), f.update.RetreatSpellReadyFrame
 	if f.oldDeadline > f.armedFrame || f.update.CurrentEnemy != host || target.HealthData.Cur != f.combat.enemyHP {
 		e2eError(fmt.Errorf("RETREAT needs a naturally acquired enemy, ready slot and untouched health"))
 		return
@@ -94,8 +94,8 @@ func (f *e2eAIRetreatFixture) configure() {
 	// select an enemy, push an action, damage/heal a unit, reset a timer, change
 	// spell definitions or write the buff/network/animation result.
 	f.update.StatusFlags |= object.MonStatusCanCastSpells
-	*(*uint32)(unsafe.Add(unsafe.Pointer(&f.update.Field372), 4*uintptr(e2eAIRetreatSpell))) |= 0x80000000
-	f.update.Field370_0, f.update.Field370_2 = 300, 300
+	*(*uint32)(unsafe.Add(unsafe.Pointer(&f.update.SpellInvalidFlags), 4*uintptr(e2eAIRetreatSpell))) |= 0x80000000
+	f.update.RetreatSpellCooldownMin, f.update.RetreatSpellCooldownMax = 300, 300
 	asObjectS(target).SetRetreatLevel(0.98)
 	asObjectS(target).SetRegroupLevel(1)
 	f.power = noxServer.S().SpellPower4FE7B0(e2eAIRetreatSpell, target)
@@ -155,13 +155,13 @@ func (f *e2eAIRetreatFixture) observeQueue() {
 	if f.queued || !e2eAIRetreatSelfCast(f.update, f.combat.enemy) {
 		return
 	}
-	if !f.injured || f.update.Field371 == f.oldDeadline || f.update.Field371 < f.armedFrame+300 ||
-		f.update.Field371 > noxServer.Frame()+300 {
+	if !f.injured || f.update.RetreatSpellReadyFrame == f.oldDeadline || f.update.RetreatSpellReadyFrame < f.armedFrame+300 ||
+		f.update.RetreatSpellReadyFrame > noxServer.Frame()+300 {
 		e2eError(fmt.Errorf("RETREAT self-cast lacks actual incoming damage/selector cooldown: %s", f.mode))
 		return
 	}
-	f.queued, f.queuedFrame = true, f.update.Field371-300
-	e2eLog.Printf("AI RETREAT SELF CAST: mode=%s queued-frame=%d deadline=%d target=%p HP=%d->%d native-self=%p action=RETREAT/CAST_OBJECT", f.mode, f.queuedFrame, f.update.Field371, f.combat.enemy, f.combat.enemyHP, f.combat.enemy.HealthData.Cur, f.update.AIStackHead().ArgObj(2))
+	f.queued, f.queuedFrame = true, f.update.RetreatSpellReadyFrame-300
+	e2eLog.Printf("AI RETREAT SELF CAST: mode=%s queued-frame=%d deadline=%d target=%p HP=%d->%d native-self=%p action=RETREAT/CAST_OBJECT", f.mode, f.queuedFrame, f.update.RetreatSpellReadyFrame, f.combat.enemy, f.combat.enemyHP, f.combat.enemy.HealthData.Cur, f.update.AIStackHead().ArgObj(2))
 }
 
 func (f *e2eAIRetreatFixture) observeDamage() {
@@ -223,14 +223,14 @@ func (f *e2eAIRetreatFixture) observe() bool {
 	}
 	if noxServer.Frame()-f.lastLog >= 30 {
 		f.lastLog = noxServer.Frame()
-		e2eLog.Printf("AI RETREAT TICK: mode=%s elapsed=%d shots=%d HP=%d/%d injured=%t queued=%t cast=%t applied=%t deadline=%d current=%p stack=%v", f.mode, noxServer.Frame()-f.armedFrame, f.shots, f.combat.enemy.HealthData.Cur, f.combat.enemyHP, f.injured, f.queued, f.cast, f.applied, f.update.Field371, f.update.CurrentEnemy, f.update.GetAIStack())
+		e2eLog.Printf("AI RETREAT TICK: mode=%s elapsed=%d shots=%d HP=%d/%d injured=%t queued=%t cast=%t applied=%t deadline=%d current=%p stack=%v", f.mode, noxServer.Frame()-f.armedFrame, f.shots, f.combat.enemy.HealthData.Cur, f.combat.enemyHP, f.injured, f.queued, f.cast, f.applied, f.update.RetreatSpellReadyFrame, f.update.CurrentEnemy, f.update.GetAIStack())
 	}
 	dr := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.combat.enemy)))
 	if !f.injured || !f.queued || !f.cast || !f.applied || f.castSounds == 0 || dr == nil ||
 		dr.Buffs&(uint32(1)<<uint(e2eAIRetreatEnchant)) == 0 {
 		return false
 	}
-	if f.update.Field371 != f.queuedFrame+300 || f.castFrame < f.queuedFrame {
+	if f.update.RetreatSpellReadyFrame != f.queuedFrame+300 || f.castFrame < f.queuedFrame {
 		e2eError(fmt.Errorf("RETREAT selector deadline was rewritten after the real cast"))
 		return true
 	}
@@ -240,7 +240,7 @@ func (f *e2eAIRetreatFixture) observe() bool {
 		return true
 	}
 	f.completed, f.active = true, false
-	e2eLog.Printf("AI RETREAT PASS: mode=%s first-attack=natural incoming=player-projectile HP=%d->%d queued=%d cast=%d deadline=%d self-target=native buff=server/client power=%d duration=%d/%d sound=%d path=%s", f.mode, f.combat.enemyHP, f.combat.enemy.HealthData.Cur, f.queuedFrame, f.castFrame, f.update.Field371, f.combat.enemy.EnchantPower(e2eAIRetreatEnchant), f.combat.enemy.EnchantDur(e2eAIRetreatEnchant), f.duration, f.castSounds, path)
+	e2eLog.Printf("AI RETREAT PASS: mode=%s first-attack=natural incoming=player-projectile HP=%d->%d queued=%d cast=%d deadline=%d self-target=native buff=server/client power=%d duration=%d/%d sound=%d path=%s", f.mode, f.combat.enemyHP, f.combat.enemy.HealthData.Cur, f.queuedFrame, f.castFrame, f.update.RetreatSpellReadyFrame, f.combat.enemy.EnchantPower(e2eAIRetreatEnchant), f.combat.enemy.EnchantDur(e2eAIRetreatEnchant), f.duration, f.castSounds, path)
 	return true
 }
 

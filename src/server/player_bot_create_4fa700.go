@@ -62,55 +62,55 @@ func (unit *Object) PlayerBotCreate4FA700(rt PlayerBotCreateRuntime4FA700) uint3
 		return class - 2
 	}
 	monster.FleeRange = 50
-	monster.Field410 = 0x08000000
+	monster.SpellInversionFlags = 0x08000000
 	monster.StatusFlags |= 0x20
-	monster.Field362_0 = 0
+	monster.InversionCooldownMin = 0
 	rate := rt.FPS()
 	if class == 2 {
-		monster.Field430 = 0x10000000
+		monster.SpellPixieSwarmFlags = 0x10000000
 	}
-	monster.Field362_2 = uint16(rate >> 1)
-	monster.Field364_0 = 0
+	monster.InversionCooldownMax = uint16(rate >> 1)
+	monster.SelfBuffCooldownMin = 0
 	if class == 1 {
-		monster.Field423 = 0x10000000
-		monster.Field408 = 0x10000000
-		monster.Field411 = 0x10000000
-		monster.Field364_2 = uint16(rt.FPS())
-		monster.Field384 = 0x20000000
-		monster.Field405 = 0x20000000
+		monster.SpellShieldFlags = 0x10000000
+		monster.SpellHasteFlags = 0x10000000
+		monster.SpellInvisibilityFlags = 0x10000000
+		monster.SelfBuffCooldownMax = uint16(rt.FPS())
+		monster.SpellConfuseFlags = 0x20000000
+		monster.SpellFumbleFlags = 0x20000000
 	} else {
-		monster.Field364_2 = 6 * uint16(rt.FPS())
-		monster.Field432 = 0x20000000
-		monster.Field446 = 0x20000000
+		monster.SelfBuffCooldownMax = 6 * uint16(rt.FPS())
+		monster.SpellPoisonFlags = 0x20000000
+		monster.SpellStunFlags = 0x20000000
 	}
-	monster.Field366_0 = 3 * uint16(rt.FPS())
-	monster.Field366_2 = 30 * uint16(rt.FPS())
+	monster.OffensiveSpellCooldownMin = 3 * uint16(rt.FPS())
+	monster.OffensiveSpellCooldownMax = 30 * uint16(rt.FPS())
 	if class == 1 {
 		switch chance := rt.Random(0, 100); {
 		case chance < 33:
-			monster.Field399 = 0x40000000
+			monster.SpellFireballFlags = 0x40000000
 		case chance < 66:
-			monster.Field388 = 0x40000000
+			monster.SpellDeathRayFlags = 0x40000000
 		default:
-			monster.Field415 = 0x40000000
-			monster.Field422 = 0x40000000
+			monster.SpellChainLightningFlags = 0x40000000
+			monster.SpellMagicMissileFlags = 0x40000000
 		}
 	} else {
-		monster.Field401 = 0x40000000
-		monster.Field424 = 0x40000000
-		monster.Field456 = 0x40000000
-		monster.Field455 = 0x40000000
-		monster.Field464 = 0x40000000
+		monster.SpellFistFlags = 0x40000000
+		monster.SpellMeteorFlags = 0x40000000
+		monster.SpellSummonEmberDemonFlags = 0x40000000
+		monster.SpellSummonEvilCherubFlags = 0x40000000
+		monster.SpellSummonOgreBruteFlags = 0x40000000
 	}
-	monster.Field368_0 = 0
+	monster.RelatedSpellCooldownMin = 0
 	rate = rt.FPS()
-	monster.Field376 = 0x80000000
-	monster.Field370_0 = 0
-	monster.Field368_2 = 2 * uint16(rate)
+	monster.SpellBlinkFlags = 0x80000000
+	monster.RetreatSpellCooldownMin = 0
+	monster.RelatedSpellCooldownMax = 2 * uint16(rate)
 	result := rt.FPS()
 	if class == 1 {
 		result *= 6
 	}
-	monster.Field370_2 = 6 * uint16(rt.FPS())
+	monster.RetreatSpellCooldownMax = 6 * uint16(rt.FPS())
 	return result
 }

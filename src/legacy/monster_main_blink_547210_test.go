@@ -36,9 +36,9 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 				// Center distance 90 exceeds FleeRange; surface distance 30 is
 				// strictly inside its Blink half-range, exercising real geometry.
 				update.CurrentEnemy, update.Aggression, update.FleeRange = enemy, 0.5, 65
-				update.StatusFlags, update.Field376 = object.MonStatusCanCastSpells, 0x80000000
-				update.Field127, update.Field371 = 0, 200
-				update.Field370_0, update.Field370_2 = 7, 7
+				update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 0x80000000
+				update.Field127, update.RetreatSpellReadyFrame = 0, 200
+				update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 7, 7
 				var player *server.PlayerUpdateData
 				if bot {
 					var freePlayer func()
@@ -70,11 +70,11 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 					return accept
 				}
 				Nox_xxx_monsterMainAIFn_547210(unit)
-				if calls != 1 || update.Field371 != 207 || update.AIStack != stack || update.AIStackInd != 0 ||
+				if calls != 1 || update.RetreatSpellReadyFrame != 207 || update.AIStack != stack || update.AIStackInd != 0 ||
 					!unit.ObjClass.Has(object.ClassMonster) || unit.UpdateData != unsafe.Pointer(update) ||
 					(bot && uint32(unit.ObjSubClass) != 16) {
 					t.Fatalf("native MainAI -> 541300 -> 4FDD20 missing: calls=%d deadline=%d class=%x data=%p frame=%d tickRate=%d speed=%g aggression=%g range=%g distance=%g buffs=%x recent=%t RNG=%p",
-						calls, update.Field371, uint32(unit.ObjClass), unit.UpdateData, srv.Frame(), srv.TickRate(), unit.SpeedBase, update.Aggression,
+						calls, update.RetreatSpellReadyFrame, uint32(unit.ObjClass), unit.UpdateData, srv.Frame(), srv.TickRate(), unit.SpeedBase, update.Aggression,
 						update.FleeRange, objectDistance_4E6C00(unit, enemy), unit.Buffs, srv.MonsterMoveAttemptRecent534810(unit), srv.Rand.Logic)
 				}
 			})

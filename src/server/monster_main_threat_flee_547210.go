@@ -42,8 +42,8 @@ func (s *Server) monsterMainThreatFlee547210(unit *Object, update *MonsterUpdate
 	if !(distance < fleeRange) && !math.IsNaN(distance) && !math.IsNaN(fleeRange) {
 		return false
 	}
-	if update.StatusFlags.Has(object.MonStatusCanCastSpells) && update.Field376 != 0 &&
-		!unit.HasEnchant(ENCHANT_ANTI_MAGIC) && s.Frame() >= update.Field371 &&
+	if update.StatusFlags.Has(object.MonStatusCanCastSpells) && update.SpellBlinkFlags != 0 &&
+		!unit.HasEnchant(ENCHANT_ANTI_MAGIC) && s.Frame() >= update.RetreatSpellReadyFrame &&
 		fleeRange*0.5 > spilledDistance {
 		random := runtime.RandomInt
 		if random == nil && s.Rand.Logic != nil {
@@ -56,8 +56,8 @@ func (s *Server) monsterMainThreatFlee547210(unit *Object, update *MonsterUpdate
 		runtime.CastSpell(4, unit, &arg)
 		// Bounds are unsigned WORDs reread after casting, and gameFrame is read
 		// after the RNG callback. Both remain tied to the entry-cached record.
-		delay := random(int(update.Field370_0), int(update.Field370_2))
-		update.Field371 = s.Frame() + uint32(delay)
+		delay := random(int(update.RetreatSpellCooldownMin), int(update.RetreatSpellCooldownMax))
+		update.RetreatSpellReadyFrame = s.Frame() + uint32(delay)
 		return true
 	}
 	if unit.UpdateDataMonster().HasAction(ai.ACTION_FLEE) || update.FleeRange == 0 || math.IsNaN(float64(update.FleeRange)) {

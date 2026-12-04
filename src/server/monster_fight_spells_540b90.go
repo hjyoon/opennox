@@ -19,8 +19,8 @@ const (
 
 const monsterFightSpellFlagSpan540B90 = uintptr(SpellsMax-2) * unsafe.Sizeof(uint32(0))
 
-var _ = [1]struct{}{}[unsafe.Offsetof(MonsterUpdateData{}.Field508)-unsafe.Offsetof(MonsterUpdateData{}.Field373)-monsterFightSpellFlagSpan540B90]
-var _ = [1]struct{}{}[unsafe.Offsetof(MonsterUpdateData{}.Field373)+monsterFightSpellFlagSpan540B90-unsafe.Offsetof(MonsterUpdateData{}.Field508)]
+var _ = [1]struct{}{}[unsafe.Offsetof(MonsterUpdateData{}.SpellTeleportToMarkerFlags)-unsafe.Offsetof(MonsterUpdateData{}.SpellAnchorFlags)-monsterFightSpellFlagSpan540B90]
+var _ = [1]struct{}{}[unsafe.Offsetof(MonsterUpdateData{}.SpellAnchorFlags)+monsterFightSpellFlagSpan540B90-unsafe.Offsetof(MonsterUpdateData{}.SpellTeleportToMarkerFlags)]
 
 type monsterFightSpellHooks540B90 struct {
 	frame        func() uint32
@@ -35,7 +35,7 @@ func monsterFightSpellFlag540B90(update *MonsterUpdateData, id spell.ID) uint32 
 	if update == nil || id <= 0 || id >= spell.ID(SpellsMax) {
 		return 0
 	}
-	return unsafe.Slice(&update.Field373, SpellsMax-1)[int(id)-1]
+	return unsafe.Slice(&update.SpellAnchorFlags, SpellsMax-1)[int(id)-1]
 }
 
 func MonsterSpellIsSummon540D20(id spell.ID) bool {
@@ -88,7 +88,7 @@ func monsterFightBuffSelf540B90(unit *Object, hooks monsterFightSpellHooks540B90
 		return false
 	}
 	update := unit.UpdateDataMonster()
-	if !monsterFightSpellReady540B90(unit, update, update.Field365, hooks.frame) {
+	if !monsterFightSpellReady540B90(unit, update, update.SelfBuffReadyFrame, hooks.frame) {
 		return false
 	}
 	candidates := monsterFightSpellCandidates540B90(update, monsterFightSelfSpellMask540B90, hooks.spellAllowed)
@@ -102,8 +102,8 @@ func monsterFightBuffSelf540B90(unit *Object, hooks monsterFightSpellHooks540B90
 	}
 	id := candidates[hooks.random(0, len(candidates)-1)]
 	hooks.cast(unit, id, unit)
-	cooldown := hooks.random(int(update.Field364_0), int(update.Field364_2))
-	update.Field365 = hooks.frame() + uint32(cooldown)
+	cooldown := hooks.random(int(update.SelfBuffCooldownMin), int(update.SelfBuffCooldownMax))
+	update.SelfBuffReadyFrame = hooks.frame() + uint32(cooldown)
 	return true
 }
 
@@ -114,7 +114,7 @@ func monsterFightCastOffensive540F20(unit, target *Object, hooks monsterFightSpe
 		return false
 	}
 	update := unit.UpdateDataMonster()
-	if !monsterFightSpellReady540B90(unit, update, update.Field367, hooks.frame) {
+	if !monsterFightSpellReady540B90(unit, update, update.OffensiveSpellReadyFrame, hooks.frame) {
 		return false
 	}
 	candidates := monsterFightSpellCandidates540B90(update, monsterFightOffensiveSpellMask540F20, hooks.spellAllowed)
@@ -123,8 +123,8 @@ func monsterFightCastOffensive540F20(unit, target *Object, hooks monsterFightSpe
 	}
 	id := candidates[hooks.random(0, len(candidates)-1)]
 	hooks.cast(unit, id, target)
-	cooldown := hooks.random(int(update.Field366_0), int(update.Field366_2))
-	update.Field367 = hooks.frame() + uint32(cooldown)
+	cooldown := hooks.random(int(update.OffensiveSpellCooldownMin), int(update.OffensiveSpellCooldownMax))
+	update.OffensiveSpellReadyFrame = hooks.frame() + uint32(cooldown)
 	return true
 }
 
@@ -139,7 +139,7 @@ func monsterFightCastRelated540D90(unit, target *Object, hooks monsterFightSpell
 		return false
 	}
 	update := unit.UpdateDataMonster()
-	if !monsterFightSpellReady540B90(unit, update, update.Field369, hooks.frame) {
+	if !monsterFightSpellReady540B90(unit, update, update.RelatedSpellReadyFrame, hooks.frame) {
 		return false
 	}
 	candidates := monsterFightSpellCandidates540B90(update, monsterFightRelatedSpellMask540D90, hooks.spellAllowed)
@@ -170,8 +170,8 @@ func monsterFightCastRelated540D90(unit, target *Object, hooks monsterFightSpell
 			}
 		}
 		hooks.cast(unit, id, target)
-		cooldown := hooks.random(int(update.Field368_0), int(update.Field368_2))
-		update.Field369 = hooks.frame() + uint32(cooldown)
+		cooldown := hooks.random(int(update.RelatedSpellCooldownMin), int(update.RelatedSpellCooldownMax))
+		update.RelatedSpellReadyFrame = hooks.frame() + uint32(cooldown)
 		return true
 	}
 }

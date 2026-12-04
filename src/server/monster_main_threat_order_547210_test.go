@@ -10,7 +10,7 @@ import (
 func TestMonsterMainThreat547210GuardProbePrecedesBlink(t *testing.T) {
 	s, unit, update, enemy := newMonsterMainFleeTest547210(t)
 	s.SetFrame(112)
-	update.StatusFlags, update.Field376 = object.MonStatusCanCastSpells, 1
+	update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 1
 	update.AIStackInd = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	update.AIStack[1].Action = uint32(ai.ACTION_HUNT)
@@ -44,7 +44,7 @@ func TestMonsterMainThreat547210GuardProbePrecedesBlink(t *testing.T) {
 			step++
 			return 5
 		},
-	}) || step != 4 || update.Field371 != 117 || update.AIStackInd != 1 {
+	}) || step != 4 || update.RetreatSpellReadyFrame != 117 || update.AIStackInd != 1 {
 		t.Fatal("MainAI did not retain GUARD -> distance -> immediate Blink -> cooldown order")
 	}
 }
@@ -53,7 +53,7 @@ func TestMonsterMainThreat547210FearStillPreemptsGuardAndBlink(t *testing.T) {
 	s, unit, update, _ := newMonsterMainFleeTest547210(t)
 	s.SetFrame(112)
 	unit.Buffs = 1 << ENCHANT_AFRAID
-	update.StatusFlags, update.Field376 = object.MonStatusCanCastSpells, 1
+	update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 1
 	update.AIStackInd = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	update.AIStack[1].Action = uint32(ai.ACTION_HUNT)

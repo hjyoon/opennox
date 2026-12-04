@@ -93,7 +93,7 @@ func (f *e2eAIBlinkFixture) configure() {
 			return
 		}
 	}
-	f.armedFrame, f.oldDeadline = noxServer.Frame(), f.update.Field371
+	f.armedFrame, f.oldDeadline = noxServer.Frame(), f.update.RetreatSpellReadyFrame
 	if f.oldDeadline > f.armedFrame || f.update.CurrentEnemy != host {
 		e2eError(fmt.Errorf("MainAI Blink needs a naturally acquired enemy and an initially ready slot"))
 		return
@@ -116,8 +116,8 @@ func (f *e2eAIBlinkFixture) configure() {
 	// only; never select an enemy, inject an action/path/cast, move either unit,
 	// reset recent-move timers, or adjust duration/teleport output.
 	f.update.StatusFlags |= object.MonStatusCanCastSpells
-	f.update.Field376 = 1
-	f.update.Field370_0, f.update.Field370_2 = 300, 300
+	f.update.SpellBlinkFlags = 1
+	f.update.RetreatSpellCooldownMin, f.update.RetreatSpellCooldownMax = 300, 300
 	f.update.FleeRange = float32(server.ObjectDistance4E6C00(target, host)*2 + 64)
 	f.castSound = noxServer.Spells.DefByInd(spell.SPELL_BLINK).GetCastSound()
 	f.active = true
@@ -168,8 +168,8 @@ func (f *e2eAIBlinkFixture) tick() {
 		e2eError(fmt.Errorf("MainAI Blink target identity/record/untouched health changed: %s", f.mode))
 		return
 	}
-	if f.update.Field371 != f.oldDeadline && !f.castSeen {
-		f.castSeen, f.deadline = true, f.update.Field371
+	if f.update.RetreatSpellReadyFrame != f.oldDeadline && !f.castSeen {
+		f.castSeen, f.deadline = true, f.update.RetreatSpellReadyFrame
 		if f.deadline < f.armedFrame+300 || f.deadline > noxServer.Frame()+300 ||
 			f.update.HasAction(ai.ACTION_CAST_SPELL_ON_OBJECT) || f.update.HasAction(ai.ACTION_CAST_SPELL_ON_LOCATION) ||
 			f.update.HasAction(ai.ACTION_CAST_DURATION_SPELL) {
@@ -197,7 +197,7 @@ func (f *e2eAIBlinkFixture) observeWake() {
 func (f *e2eAIBlinkFixture) observe() bool {
 	if noxServer.Frame()-f.lastLog >= 30 {
 		f.lastLog = noxServer.Frame()
-		e2eLog.Printf("AI MAIN BLINK TICK: mode=%s elapsed=%d deadline=%d seen=%t/%t/%t teleport=%t sound=%d current=%p action=%v recent=%t pos=%v", f.mode, noxServer.Frame()-f.armedFrame, f.update.Field371, f.castSeen, f.durationSeen, f.wakeSeen, f.teleported, f.soundCount, f.update.CurrentEnemy, f.update.AIStackHead().Type(), noxServer.S().MonsterMoveAttemptRecent534810(f.combat.enemy), f.combat.enemy.PosVec)
+		e2eLog.Printf("AI MAIN BLINK TICK: mode=%s elapsed=%d deadline=%d seen=%t/%t/%t teleport=%t sound=%d current=%p action=%v recent=%t pos=%v", f.mode, noxServer.Frame()-f.armedFrame, f.update.RetreatSpellReadyFrame, f.castSeen, f.durationSeen, f.wakeSeen, f.teleported, f.soundCount, f.update.CurrentEnemy, f.update.AIStackHead().Type(), noxServer.S().MonsterMoveAttemptRecent534810(f.combat.enemy), f.combat.enemy.PosVec)
 	}
 	if !f.castSeen || !f.durationSeen || !f.wakeSeen || !f.teleported || f.soundCount < 2 || f.wakeSoundCount < 2 {
 		return false
@@ -207,7 +207,7 @@ func (f *e2eAIBlinkFixture) observe() bool {
 			return false
 		}
 	}
-	if f.deadline != f.castFrame+300 || f.update.Field371 != f.deadline {
+	if f.deadline != f.castFrame+300 || f.update.RetreatSpellReadyFrame != f.deadline {
 		e2eError(fmt.Errorf("MainAI Blink cooldown did not remain tied to its real cast frame"))
 		return true
 	}

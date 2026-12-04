@@ -18,7 +18,7 @@ func (s *Server) questHecubahSpawnNativeHooks51A5A0(position *types.Pointf, r Qu
 	h.storeAI = func(update *MonsterUpdateData, field, value uint32) {
 		switch field {
 		case 388:
-			update.Field388 = value
+			update.SpellDeathRayFlags = value
 		case 330:
 			update.Field330 = math.Float32frombits(value)
 		default:

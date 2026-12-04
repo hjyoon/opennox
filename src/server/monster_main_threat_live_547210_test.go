@@ -13,7 +13,7 @@ func TestMonsterMainThreatFlee547210LivePredicatesAndCachedEnemySpellRecord(t *t
 		t.Run(gate, func(t *testing.T) {
 			s, unit, cached, enemy := newMonsterMainFleeTest547210(t)
 			cached.Aggression = 0 // not the record used by 00534440
-			cached.StatusFlags, cached.Field376 = object.MonStatusCanCastSpells, 1
+			cached.StatusFlags, cached.SpellBlinkFlags = object.MonStatusCanCastSpells, 1
 			live := new(MonsterUpdateData)
 			live.Aggression = 1
 			live.AIStack[0].Action = uint32(ai.ACTION_WAIT)
@@ -41,7 +41,7 @@ func TestMonsterMainThreatFlee547210LivePredicatesAndCachedEnemySpellRecord(t *t
 			})
 			want := gate == "live-allows"
 			if handled != want || (casts == 1) != want || (distances == 1) != want || *live != before ||
-				(want && cached.Field371 != 103) {
+				(want && cached.RetreatSpellReadyFrame != 103) {
 				t.Fatal("live predicates/cached spell record distinction was lost")
 			}
 		})

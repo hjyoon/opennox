@@ -228,187 +228,192 @@ type MonsterUpdateData struct {
 	Field359              uint32               // 359, 1436
 	StatusFlags           object.MonsterStatus // 360, 1440
 	Field361              uint32               // 361, 1444
-	Field362_0            uint16               // 362, 1448
-	Field362_2            uint16               // 362, 1450
-	Field363              uint32               // 363, 1452
-	Field364_0            uint16               // 364, 1456
-	Field364_2            uint16               // 364, 1458
-	Field365              uint32               // 365, 1460
-	Field366_0            uint16               // 366, 1464
-	Field366_2            uint16               // 366, 1466
-	Field367              uint32               // 367, 1468
-	Field368_0            uint16               // 368, 1472
-	Field368_2            uint16               // 368, 1474
-	Field369              uint32               // 369, 1476
-	Field370_0            uint16               // 370, 1480
-	Field370_2            uint16               // 370, 1482
-	Field371              uint32               // 371, 1484
-	Field372              uint32               // 372, 1488
-	Field373              uint32               // 373, 1492
-	Field374              uint32               // 374, 1496
-	Field375              uint32               // 375, 1500
-	Field376              uint32               // 376, 1504
-	Field377              uint32               // 377, 1508
-	Field378              uint32               // 378, 1512
-	Field379              uint32               // 379, 1516
-	Field380              uint32               // 380, 1520
-	Field381              uint32               // 381, 1524
-	Field382              uint32               // 382, 1528
-	Field383              uint32               // 383, 1532
-	Field384              uint32               // 384, 1536
-	Field385              uint32               // 385, 1540
-	Field386              uint32               // 386, 1544
-	Field387              uint32               // 387, 1548
-	Field388              uint32               // 388, 1552
-	Field389              uint32               // 389, 1556
-	Field390              uint32               // 390, 1560
-	Field391              uint32               // 391, 1564
-	Field392              uint32               // 392, 1568
-	Field393              uint32               // 393, 1572
-	Field394              uint32               // 394, 1576
-	Field395              uint32               // 395, 1580
-	Field396              uint32               // 396, 1584
-	Field397              uint32               // 397, 1588
-	Field398              uint32               // 398, 1592
-	Field399              uint32               // 399, 1596
-	Field400              uint32               // 400, 1600
-	Field401              uint32               // 401, 1604
-	Field402              uint32               // 402, 1608
-	Field403              uint32               // 403, 1612
-	Field404              uint32               // 404, 1616
-	Field405              uint32               // 405, 1620
-	Field406              uint32               // 406, 1624
-	Field407              uint32               // 407, 1628
-	Field408              uint32               // 408, 1632
-	Field409              uint32               // 409, 1636
-	Field410              uint32               // 410, 1640
-	Field411              uint32               // 411, 1644
-	Field412              uint32               // 412, 1648
-	Field413              uint32               // 413, 1652
-	Field414              uint32               // 414, 1656
-	Field415              uint32               // 415, 1660
-	Field416              uint32               // 416, 1664
-	Field417              uint32               // 417, 1668
-	Field418              uint32               // 418, 1672
-	Field419              uint32               // 419, 1676
-	Field420              uint32               // 420, 1680
-	Field421              uint32               // 421, 1684
-	Field422              uint32               // 422, 1688
-	Field423              uint32               // 423, 1692
-	Field424              uint32               // 424, 1696
-	Field425              uint32               // 425, 1700
-	Field426              uint32               // 426, 1704
-	Field427              uint32               // 427, 1708
-	Field428              uint32               // 428, 1712
-	Field429              uint32               // 429, 1716
-	Field430              uint32               // 430, 1720
-	Field431              uint32               // 431, 1724
-	Field432              uint32               // 432, 1728
-	Field433              uint32               // 433, 1732
-	Field434              uint32               // 434, 1736
-	Field435              uint32               // 435, 1740
-	Field436              uint32               // 436, 1744
-	Field437              uint32               // 437, 1748
-	Field438              uint32               // 438, 1752
-	Field439              uint32               // 439, 1756
-	Field440              uint32               // 440, 1760
-	Field441              uint32               // 441, 1764
-	Field442              uint32               // 442, 1768
-	Field443              uint32               // 443, 1772
-	Field444              uint32               // 444, 1776
-	Field445              uint32               // 445, 1780
-	Field446              uint32               // 446, 1784
-	Field447              uint32               // 447, 1788
-	Field448              uint32               // 448, 1792
-	Field449              uint32               // 449, 1796
-	Field450              uint32               // 450, 1800
-	Field451              uint32               // 451, 1804
-	Field452              uint32               // 452, 1808
-	Field453              uint32               // 453, 1812
-	Field454              uint32               // 454, 1816
-	Field455              uint32               // 455, 1820
-	Field456              uint32               // 456, 1824
-	Field457              uint32               // 457, 1828
-	Field458              uint32               // 458, 1832
-	Field459              uint32               // 459, 1836
-	Field460              uint32               // 460, 1840
-	Field461              uint32               // 461, 1844
-	Field462              uint32               // 462, 1848
-	Field463              uint32               // 463, 1852
-	Field464              uint32               // 464, 1856
-	Field465              uint32               // 465, 1860
-	Field466              uint32               // 466, 1864
-	Field467              uint32               // 467, 1868
-	Field468              uint32               // 468, 1872
-	Field469              uint32               // 469, 1876
-	Field470              uint32               // 470, 1880
-	Field471              uint32               // 471, 1884
-	Field472              uint32               // 472, 1888
-	Field473              uint32               // 473, 1892
-	Field474              uint32               // 474, 1896
-	Field475              uint32               // 475, 1900
-	Field476              uint32               // 476, 1904
-	Field477              uint32               // 477, 1908
-	Field478              uint32               // 478, 1912
-	Field479              uint32               // 479, 1916
-	Field480              uint32               // 480, 1920
-	Field481              uint32               // 481, 1924
-	Field482              uint32               // 482, 1928
-	Field483              uint32               // 483, 1932
-	Field484              uint32               // 484, 1936
-	Field485              uint32               // 485, 1940
-	Field486              uint32               // 486, 1944
-	Field487              uint32               // 487, 1948
-	Field488              uint32               // 488, 1952
-	Field489              uint32               // 489, 1956
-	Field490              uint32               // 490, 1960
-	Field491              uint32               // 491, 1964
-	Field492              uint32               // 492, 1968
-	Field493              uint32               // 493, 1972
-	Field494              uint32               // 494, 1976
-	Field495              uint32               // 495, 1980
-	Field496              uint32               // 496, 1984
-	Field497              uint32               // 497, 1988
-	Field498              uint32               // 498, 1992
-	Field499              uint32               // 499, 1996
-	Field500              uint32               // 500, 2000
-	Field501              uint32               // 501, 2004
-	Field502              uint32               // 502, 2008
-	Field503              uint32               // 503, 2012
-	Field504              uint32               // 504, 2016
-	Field505              uint32               // 505, 2020
-	Field506              uint32               // 506, 2024
-	Field507              uint32               // 507, 2028
-	Field508              uint32               // 508, 2032
-	Field509              uint32               // 509, 2036
-	Field510              uint32               // 510, 2040
-	Field511              uint32               // 511, 2044
-	Field512              uint32               // 512, 2048
-	Field513              uint32               // 513, 2052
-	WeaponEquipFlags      uint32               // 514, 2056
-	ArmorEquipFlags       uint32               // 515, 2060
-	Field516              uint32               // 516, 2064
-	Field517              uint32               // 517, 2068
-	Field518              uint32               // 518, 2072
-	Color                 [6]Color3            // 519, 2076
-	Field523_2            uint8                // 523, 2094
-	Field523_3            uint8                // 523, 2095
-	DialogStartFunc       int32                // 524, 2096
-	DialogEndFunc         int32                // 525, 2100
-	DialogFlags           byte                 // 526, 2104
-	DialogResult          byte                 // 526, 2105
-	DialogPortraitBuf     [30]byte             // 526, 2106, TODO: size is a wild guess
-	Field534              uint32               // 534, 2136
-	PathTraversalNetCodes [8]uint32            // PE32 offset 0x85C.
-	PathTraversalCount    byte                 // PE32 offset 0x87C.
-	Field543_1            byte                 // 543, 2173
-	Field543_2            uint16               // 543, 2174
-	BombCollideTarget     *Object              // 544, 2176
-	Field545              *PlayerUpdateData    // 545, 2180; original bot's player update record
-	Field546              uint32               // 546, 2184
-	Field547              uint32               // 547, 2188
-	Field548              *Object              // 548, 2192; owning MonsterGenerator
-	Field549              *MonsterSpawnLink    // 549, 2196; native spawn-registry link
+
+	InversionCooldownMin      uint16 // PE32 offset 0x5A8.
+	InversionCooldownMax      uint16 // PE32 offset 0x5AA.
+	InversionReadyFrame       uint32 // PE32 offset 0x5AC.
+	SelfBuffCooldownMin       uint16 // PE32 offset 0x5B0.
+	SelfBuffCooldownMax       uint16 // PE32 offset 0x5B2.
+	SelfBuffReadyFrame        uint32 // PE32 offset 0x5B4.
+	OffensiveSpellCooldownMin uint16 // PE32 offset 0x5B8.
+	OffensiveSpellCooldownMax uint16 // PE32 offset 0x5BA.
+	OffensiveSpellReadyFrame  uint32 // PE32 offset 0x5BC.
+	RelatedSpellCooldownMin   uint16 // PE32 offset 0x5C0.
+	RelatedSpellCooldownMax   uint16 // PE32 offset 0x5C2.
+	RelatedSpellReadyFrame    uint32 // PE32 offset 0x5C4.
+	RetreatSpellCooldownMin   uint16 // PE32 offset 0x5C8.
+	RetreatSpellCooldownMax   uint16 // PE32 offset 0x5CA.
+	RetreatSpellReadyFrame    uint32 // PE32 offset 0x5CC.
+
+	// The casting flags follow the 137 spell IDs in the GAME.EXE table at 0x596FA8.
+	// Each slot occupies one PE32 word in the same indexed range.
+	SpellInvalidFlags                   uint32 // PE32 offset 0x5D0.
+	SpellAnchorFlags                    uint32 // PE32 offset 0x5D4.
+	SpellArachnaphobiaFlags             uint32 // PE32 offset 0x5D8.
+	SpellBlindFlags                     uint32 // PE32 offset 0x5DC.
+	SpellBlinkFlags                     uint32 // PE32 offset 0x5E0.
+	SpellBurnFlags                      uint32 // PE32 offset 0x5E4.
+	SpellCancelFlags                    uint32 // PE32 offset 0x5E8.
+	SpellChainLightningBoltFlags        uint32 // PE32 offset 0x5EC.
+	SpellChannelLifeFlags               uint32 // PE32 offset 0x5F0.
+	SpellCharmFlags                     uint32 // PE32 offset 0x5F4.
+	SpellCleansingFlameFlags            uint32 // PE32 offset 0x5F8.
+	SpellCleansingManaFlameFlags        uint32 // PE32 offset 0x5FC.
+	SpellConfuseFlags                   uint32 // PE32 offset 0x600.
+	SpellCounterspellFlags              uint32 // PE32 offset 0x604.
+	SpellCurePoisonFlags                uint32 // PE32 offset 0x608.
+	SpellDeathFlags                     uint32 // PE32 offset 0x60C.
+	SpellDeathRayFlags                  uint32 // PE32 offset 0x610.
+	SpellDetectMagicFlags               uint32 // PE32 offset 0x614.
+	SpellDetonateFlags                  uint32 // PE32 offset 0x618.
+	SpellDetonateGlyphsFlags            uint32 // PE32 offset 0x61C.
+	SpellDisenchantAllFlags             uint32 // PE32 offset 0x620.
+	SpellTurnUndeadFlags                uint32 // PE32 offset 0x624.
+	SpellDrainManaFlags                 uint32 // PE32 offset 0x628.
+	SpellEarthquakeFlags                uint32 // PE32 offset 0x62C.
+	SpellLightningFlags                 uint32 // PE32 offset 0x630.
+	SpellExplosionFlags                 uint32 // PE32 offset 0x634.
+	SpellFearFlags                      uint32 // PE32 offset 0x638.
+	SpellFireballFlags                  uint32 // PE32 offset 0x63C.
+	SpellFirewalkFlags                  uint32 // PE32 offset 0x640.
+	SpellFistFlags                      uint32 // PE32 offset 0x644.
+	SpellForceFieldFlags                uint32 // PE32 offset 0x648.
+	SpellForceOfNatureFlags             uint32 // PE32 offset 0x64C.
+	SpellFreezeFlags                    uint32 // PE32 offset 0x650.
+	SpellFumbleFlags                    uint32 // PE32 offset 0x654.
+	SpellGlyphFlags                     uint32 // PE32 offset 0x658.
+	SpellGreaterHealFlags               uint32 // PE32 offset 0x65C.
+	SpellHasteFlags                     uint32 // PE32 offset 0x660.
+	SpellInfravisionFlags               uint32 // PE32 offset 0x664.
+	SpellInversionFlags                 uint32 // PE32 offset 0x668.
+	SpellInvisibilityFlags              uint32 // PE32 offset 0x66C.
+	SpellInvulnerabilityFlags           uint32 // PE32 offset 0x670.
+	SpellLesserHealFlags                uint32 // PE32 offset 0x674.
+	SpellLightFlags                     uint32 // PE32 offset 0x678.
+	SpellChainLightningFlags            uint32 // PE32 offset 0x67C.
+	SpellLockFlags                      uint32 // PE32 offset 0x680.
+	SpellMarkFlags                      uint32 // PE32 offset 0x684.
+	SpellMark1Flags                     uint32 // PE32 offset 0x688.
+	SpellMark2Flags                     uint32 // PE32 offset 0x68C.
+	SpellMark3Flags                     uint32 // PE32 offset 0x690.
+	SpellMark4Flags                     uint32 // PE32 offset 0x694.
+	SpellMagicMissileFlags              uint32 // PE32 offset 0x698.
+	SpellShieldFlags                    uint32 // PE32 offset 0x69C.
+	SpellMeteorFlags                    uint32 // PE32 offset 0x6A0.
+	SpellMeteorShowerFlags              uint32 // PE32 offset 0x6A4.
+	SpellMoonglowFlags                  uint32 // PE32 offset 0x6A8.
+	SpellNullifyFlags                   uint32 // PE32 offset 0x6AC.
+	SpellManaBombFlags                  uint32 // PE32 offset 0x6B0.
+	SpellPhantomFlags                   uint32 // PE32 offset 0x6B4.
+	SpellPixieSwarmFlags                uint32 // PE32 offset 0x6B8.
+	SpellPlasmaFlags                    uint32 // PE32 offset 0x6BC.
+	SpellPoisonFlags                    uint32 // PE32 offset 0x6C0.
+	SpellProtectionFromElectricityFlags uint32 // PE32 offset 0x6C4.
+	SpellProtectionFromFireFlags        uint32 // PE32 offset 0x6C8.
+	SpellProtectionFromMagicFlags       uint32 // PE32 offset 0x6CC.
+	SpellProtectionFromPoisonFlags      uint32 // PE32 offset 0x6D0.
+	SpellPullFlags                      uint32 // PE32 offset 0x6D4.
+	SpellPushFlags                      uint32 // PE32 offset 0x6D8.
+	SpellOvalShieldFlags                uint32 // PE32 offset 0x6DC.
+	SpellRestoreHealthFlags             uint32 // PE32 offset 0x6E0.
+	SpellRestoreManaFlags               uint32 // PE32 offset 0x6E4.
+	SpellRunFlags                       uint32 // PE32 offset 0x6E8.
+	SpellShockFlags                     uint32 // PE32 offset 0x6EC.
+	SpellSlowFlags                      uint32 // PE32 offset 0x6F0.
+	SpellSmallZapFlags                  uint32 // PE32 offset 0x6F4.
+	SpellStunFlags                      uint32 // PE32 offset 0x6F8.
+	SpellSummonBatFlags                 uint32 // PE32 offset 0x6FC.
+	SpellSummonBlackBearFlags           uint32 // PE32 offset 0x700.
+	SpellSummonBearFlags                uint32 // PE32 offset 0x704.
+	SpellSummonBeholderFlags            uint32 // PE32 offset 0x708.
+	SpellSummonBomberFlags              uint32 // PE32 offset 0x70C.
+	SpellSummonCarnivorousPlantFlags    uint32 // PE32 offset 0x710.
+	SpellSummonAlbinoSpiderFlags        uint32 // PE32 offset 0x714.
+	SpellSummonSmallAlbinoSpiderFlags   uint32 // PE32 offset 0x718.
+	SpellSummonEvilCherubFlags          uint32 // PE32 offset 0x71C.
+	SpellSummonEmberDemonFlags          uint32 // PE32 offset 0x720.
+	SpellSummonGhostFlags               uint32 // PE32 offset 0x724.
+	SpellSummonGiantLeechFlags          uint32 // PE32 offset 0x728.
+	SpellSummonImpFlags                 uint32 // PE32 offset 0x72C.
+	SpellSummonMechanicalFlyerFlags     uint32 // PE32 offset 0x730.
+	SpellSummonMechanicalGolemFlags     uint32 // PE32 offset 0x734.
+	SpellSummonMimicFlags               uint32 // PE32 offset 0x738.
+	SpellSummonOgreFlags                uint32 // PE32 offset 0x73C.
+	SpellSummonOgreBruteFlags           uint32 // PE32 offset 0x740.
+	SpellSummonOgreWarlordFlags         uint32 // PE32 offset 0x744.
+	SpellSummonScorpionFlags            uint32 // PE32 offset 0x748.
+	SpellSummonShadeFlags               uint32 // PE32 offset 0x74C.
+	SpellSummonSkeletonFlags            uint32 // PE32 offset 0x750.
+	SpellSummonSkeletonLordFlags        uint32 // PE32 offset 0x754.
+	SpellSummonSpiderFlags              uint32 // PE32 offset 0x758.
+	SpellSummonSmallSpiderFlags         uint32 // PE32 offset 0x75C.
+	SpellSummonSpittingSpiderFlags      uint32 // PE32 offset 0x760.
+	SpellSummonStoneGolemFlags          uint32 // PE32 offset 0x764.
+	SpellSummonTrollFlags               uint32 // PE32 offset 0x768.
+	SpellSummonUrchinFlags              uint32 // PE32 offset 0x76C.
+	SpellSummonWaspFlags                uint32 // PE32 offset 0x770.
+	SpellSummonWillowispFlags           uint32 // PE32 offset 0x774.
+	SpellSummonWolfFlags                uint32 // PE32 offset 0x778.
+	SpellSummonBlackWolfFlags           uint32 // PE32 offset 0x77C.
+	SpellSummonWhiteWolfFlags           uint32 // PE32 offset 0x780.
+	SpellSummonZombieFlags              uint32 // PE32 offset 0x784.
+	SpellSummonVileZombieFlags          uint32 // PE32 offset 0x788.
+	SpellSummonDemonFlags               uint32 // PE32 offset 0x78C.
+	SpellSummonLichFlags                uint32 // PE32 offset 0x790.
+	SpellSummonDryadFlags               uint32 // PE32 offset 0x794.
+	SpellSummonUrchinShamanFlags        uint32 // PE32 offset 0x798.
+	SpellSwapFlags                      uint32 // PE32 offset 0x79C.
+	SpellTagFlags                       uint32 // PE32 offset 0x7A0.
+	SpellTeleportOtherToMark1Flags      uint32 // PE32 offset 0x7A4.
+	SpellTeleportOtherToMark2Flags      uint32 // PE32 offset 0x7A8.
+	SpellTeleportOtherToMark3Flags      uint32 // PE32 offset 0x7AC.
+	SpellTeleportOtherToMark4Flags      uint32 // PE32 offset 0x7B0.
+	SpellTeleportPopFlags               uint32 // PE32 offset 0x7B4.
+	SpellTeleportToMark1Flags           uint32 // PE32 offset 0x7B8.
+	SpellTeleportToMark2Flags           uint32 // PE32 offset 0x7BC.
+	SpellTeleportToMark3Flags           uint32 // PE32 offset 0x7C0.
+	SpellTeleportToMark4Flags           uint32 // PE32 offset 0x7C4.
+	SpellTeleportToTargetFlags          uint32 // PE32 offset 0x7C8.
+	SpellTelekinesisFlags               uint32 // PE32 offset 0x7CC.
+	SpellToxicCloudFlags                uint32 // PE32 offset 0x7D0.
+	SpellTriggerGlyphFlags              uint32 // PE32 offset 0x7D4.
+	SpellVampirismFlags                 uint32 // PE32 offset 0x7D8.
+	SpellVillainFlags                   uint32 // PE32 offset 0x7DC.
+	SpellWallFlags                      uint32 // PE32 offset 0x7E0.
+	SpellWinkFlags                      uint32 // PE32 offset 0x7E4.
+	SpellSummonCreatureFlags            uint32 // PE32 offset 0x7E8.
+	SpellMarkLocationFlags              uint32 // PE32 offset 0x7EC.
+	SpellTeleportToMarkerFlags          uint32 // PE32 offset 0x7F0.
+
+	Field509              uint32            // 509, 2036
+	Field510              uint32            // 510, 2040
+	Field511              uint32            // 511, 2044
+	Field512              uint32            // 512, 2048
+	Field513              uint32            // 513, 2052
+	WeaponEquipFlags      uint32            // 514, 2056
+	ArmorEquipFlags       uint32            // 515, 2060
+	Field516              uint32            // 516, 2064
+	Field517              uint32            // 517, 2068
+	Field518              uint32            // 518, 2072
+	Color                 [6]Color3         // 519, 2076
+	Field523_2            uint8             // 523, 2094
+	Field523_3            uint8             // 523, 2095
+	DialogStartFunc       int32             // 524, 2096
+	DialogEndFunc         int32             // 525, 2100
+	DialogFlags           byte              // 526, 2104
+	DialogResult          byte              // 526, 2105
+	DialogPortraitBuf     [30]byte          // 526, 2106, TODO: size is a wild guess
+	Field534              uint32            // 534, 2136
+	PathTraversalNetCodes [8]uint32         // PE32 offset 0x85C.
+	PathTraversalCount    byte              // PE32 offset 0x87C.
+	Field543_1            byte              // 543, 2173
+	Field543_2            uint16            // 543, 2174
+	BombCollideTarget     *Object           // 544, 2176
+	Field545              *PlayerUpdateData // 545, 2180; original bot's player update record
+	Field546              uint32            // 546, 2184
+	Field547              uint32            // 547, 2188
+	Field548              *Object           // 548, 2192; owning MonsterGenerator
+	Field549              *MonsterSpawnLink // 549, 2196; native spawn-registry link
 }
 
 func (ud *MonsterUpdateData) GetAIStack() []AIStackItem {

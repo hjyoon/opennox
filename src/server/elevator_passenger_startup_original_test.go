@@ -181,7 +181,7 @@ func testElevatorPassengerOriginal(t *testing.T, row elevatorPassengerRowOrigina
 		for k := range raw {
 			raw[k] = 0xa5
 		}
-		p.Field_0 = 0x10203040 + uint32(n)
+		p.Reserved00 = 0x10203040 + uint32(n)
 		p.ShaftPointerPE32 = 0
 		p.ShaftExtent = 0x55667700 + uint32(n)
 		p.MovementState = [4]byte{i.State, i.AlternateState, i.LinkedState, i.AlternateState}[n]
@@ -243,7 +243,7 @@ func testElevatorPassengerOriginal(t *testing.T, row elevatorPassengerRowOrigina
 			v.ObjectUpdates[n] = updateIndex(p.UpdateData)
 		}
 		for n, p := range updates {
-			v.Updates[n] = [5]int64{int64(p.Field_0), int64(objIndex(links[n])), int64(p.ShaftExtent), int64(binary.LittleEndian.Uint32(rawUD(p)[12:])), int64(p.PlatformHeight)}
+			v.Updates[n] = [5]int64{int64(p.Reserved00), int64(objIndex(links[n])), int64(p.ShaftExtent), int64(binary.LittleEndian.Uint32(rawUD(p)[12:])), int64(p.PlatformHeight)}
 		}
 		return v
 	}

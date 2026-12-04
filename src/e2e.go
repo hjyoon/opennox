@@ -1969,10 +1969,10 @@ func (sc *e2eScenario) AssertHoleXferLoaded(name string) {
 			return
 		}
 		data := (*server.HoleCollideData)(sample.CollideData)
-		e2eLog.Printf("HOLE XFER LOADED: map=%q count=%d destinations=%d scripts=%d callback=%p object=%p collide=%p script=%p callback_data=%#x/%d destination=(%d,%d) extent=%d netcode=%d reserved=%d field24=%#x pointers=native",
+		e2eLog.Printf("HOLE XFER LOADED: map=%q count=%d destinations=%d scripts=%d callback=%p object=%p collide=%p script=%p callback_data=%#x/%d destination=(%d,%d) extent=%d netcode=%d reserved=%d activated=%#x pointers=native",
 			legacy.Nox_xxx_mapGetMapName_409B40(), count, destinationCount, scriptDataCount, xfer, sample, sample.CollideData, sample.ExtendedMapData,
 			data.Script.Flags, data.Script.Func, data.DestinationX, data.DestinationY,
-			data.DestinationExtent, data.DestinationNetCode, data.Reserved22, data.Field24)
+			data.DestinationExtent, data.DestinationNetCode, data.Reserved22, data.Activated)
 	})
 }
 

@@ -50,14 +50,14 @@ func TestElevatorUpdateDataLayoutAndNativeLinkIdentity(t *testing.T) {
 
 	s := newElevatorStateServer(t)
 	entryData := &ElevatorUpdateData{
-		Field_0:          0x01020304,
+		Reserved00:       0x01020304,
 		ShaftPointerPE32: 0xffffffff,
 		ShaftExtent:      0x11223344,
 		MovementState:    3,
 		PlatformHeight:   0x55667788,
 	}
 	liveData := &ElevatorUpdateData{
-		Field_0:          0x11121314,
+		Reserved00:       0x11121314,
 		ShaftPointerPE32: 0xeeeeeeee,
 		ShaftExtent:      0x99aabbcc,
 		MovementState:    1,
@@ -67,7 +67,7 @@ func TestElevatorUpdateDataLayoutAndNativeLinkIdentity(t *testing.T) {
 	target := &Object{serverHandle: s.handle}
 
 	obj.SetElevatorLinkFor(unsafe.Pointer(entryData), target)
-	if entryData.ShaftPointerPE32 != 0 || entryData.Field_0 != 0x01020304 ||
+	if entryData.ShaftPointerPE32 != 0 || entryData.Reserved00 != 0x01020304 ||
 		entryData.ShaftExtent != 0x11223344 || entryData.MovementState != 3 ||
 		entryData.PlatformHeight != 0x55667788 {
 		t.Fatalf("entry data changed outside PE32 slot: %+v", *entryData)
@@ -105,14 +105,14 @@ func TestAttachPendingElevatorKeepsPE32SlotsBesideReciprocalNativeLinks(t *testi
 	s := newElevatorStateServer(t)
 	const shaftExtent = uint32(0xf1234567)
 	elevatorData := &ElevatorUpdateData{
-		Field_0:          0x01020304,
+		Reserved00:       0x01020304,
 		ShaftPointerPE32: 0xffffffff,
 		ShaftExtent:      shaftExtent,
 		MovementState:    1,
 		PlatformHeight:   0x55667788,
 	}
 	shaftData := &ElevatorShaftUpdateData{
-		Field_0:               0x11121314,
+		Reserved00:            0x11121314,
 		ElevatorPointerPE32:   0xeeeeeeee,
 		ElevatorExtent:        0x99aabbcc,
 		PreviousElevatorState: 3,

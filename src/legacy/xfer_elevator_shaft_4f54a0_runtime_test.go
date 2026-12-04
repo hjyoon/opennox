@@ -55,7 +55,7 @@ func TestElevatorShaftXferNativeLayout4F54A0(t *testing.T) {
 		got  uintptr
 		want uintptr
 	}{
-		{name: "Field_0", got: unsafe.Offsetof(server.ElevatorShaftUpdateData{}.Field_0), want: 0},
+		{name: "Reserved00", got: unsafe.Offsetof(server.ElevatorShaftUpdateData{}.Reserved00), want: 0},
 		{name: "ElevatorPointerPE32", got: unsafe.Offsetof(server.ElevatorShaftUpdateData{}.ElevatorPointerPE32), want: 4},
 		{name: "ElevatorExtent", got: unsafe.Offsetof(server.ElevatorShaftUpdateData{}.ElevatorExtent), want: 8},
 		{name: "PreviousElevatorState", got: unsafe.Offsetof(server.ElevatorShaftUpdateData{}.PreviousElevatorState), want: 12},
@@ -97,7 +97,7 @@ func TestElevatorShaftXferNativeWrite4F54A0PreservesFixedRecordAndWire(t *testin
 		elevatorExtent = uint32(0x99aabbcc)
 		field3         = byte(0x7d)
 	)
-	data.Field_0 = field0
+	data.Reserved00 = field0
 	data.ElevatorPointerPE32 = linkPE32
 	data.ElevatorExtent = elevatorExtent
 	data.PreviousElevatorState = field3
@@ -166,7 +166,7 @@ func TestElevatorShaftXferNativeWrite4F54A0PreservesFixedRecordAndWire(t *testin
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("wire payload = %x, want %x", got, want.Bytes())
 	}
-	if data.Field_0 != field0 || data.ElevatorPointerPE32 != linkPE32 ||
+	if data.Reserved00 != field0 || data.ElevatorPointerPE32 != linkPE32 ||
 		data.ElevatorExtent != elevatorExtent || data.PreviousElevatorState != field3 {
 		t.Fatalf("fixed update record changed: %+v", *data)
 	}
@@ -235,7 +235,7 @@ func TestElevatorShaftXferNativeRead4F54A0WritesCachedRecordAndRestoresCount(t *
 	defer freeLiveData()
 	oldID, freeOldID := alloc.CStringHigh("")
 	defer freeOldID()
-	data.Field_0 = 0x0badcafe
+	data.Reserved00 = 0x0badcafe
 	data.ElevatorPointerPE32 = 0x89abcdef
 	data.ElevatorExtent = 0x11111111
 	data.PreviousElevatorState = 0x22
@@ -280,7 +280,7 @@ func TestElevatorShaftXferNativeRead4F54A0WritesCachedRecordAndRestoresCount(t *
 	if !reflect.DeepEqual(inventoryCalls, wantInventory) {
 		t.Fatalf("inventory calls = %#v, want %#v", inventoryCalls, wantInventory)
 	}
-	if data.Field_0 != 0x0badcafe || data.ElevatorPointerPE32 != 0x89abcdef ||
+	if data.Reserved00 != 0x0badcafe || data.ElevatorPointerPE32 != 0x89abcdef ||
 		data.ElevatorExtent != serializedExtent || data.PreviousElevatorState != 0x22 {
 		t.Fatalf("cached update record = %+v", *data)
 	}

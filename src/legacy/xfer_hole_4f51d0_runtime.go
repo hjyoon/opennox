@@ -63,11 +63,11 @@ func holeXferNative4F51D0(
 			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
 				return objectMapReadWriteNative4F4530(cf, object, mapVersion)
 			},
-			rwField24: func(data *server.HoleCollideData) {
-				holeXferReadWriteNative4F51D0(cf, unsafe.Pointer(&data.Field24), 4)
+			rwActivation: func(data *server.HoleCollideData) {
+				holeXferReadWriteNative4F51D0(cf, unsafe.Pointer(&data.Activated), 4)
 			},
-			storeField24: func(data *server.HoleCollideData, value uint32) {
-				data.Field24 = value
+			storeActivation: func(data *server.HoleCollideData, value uint32) {
+				data.Activated = value
 			},
 			transferScript: func(data *server.HoleCollideData, scriptData unsafe.Pointer, _ uintptr) {
 				deps.transferScript(&data.Script, holeXferScriptContextNative4F51D0(scriptData))

@@ -12,7 +12,7 @@ type HoleCollideData struct {
 	DestinationExtent  uint32         // 16
 	DestinationNetCode uint16         // 20
 	Reserved22         uint16         // 22
-	Field24            uint32         // 24
+	Activated          uint32         // PE32 +0x18. TrapDoorCollide sets it at 004EAC84. HoleXfer transfers it at 004F5234.
 }
 
 var (
@@ -23,5 +23,5 @@ var (
 	_ = [1]struct{}{}[16-unsafe.Offsetof(HoleCollideData{}.DestinationExtent)]
 	_ = [1]struct{}{}[20-unsafe.Offsetof(HoleCollideData{}.DestinationNetCode)]
 	_ = [1]struct{}{}[22-unsafe.Offsetof(HoleCollideData{}.Reserved22)]
-	_ = [1]struct{}{}[24-unsafe.Offsetof(HoleCollideData{}.Field24)]
+	_ = [1]struct{}{}[24-unsafe.Offsetof(HoleCollideData{}.Activated)]
 )

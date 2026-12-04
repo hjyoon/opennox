@@ -69,7 +69,7 @@ func TestHoleXferNativeLayout4F51D0(t *testing.T) {
 		{name: "DestinationExtent", got: unsafe.Offsetof(server.HoleCollideData{}.DestinationExtent), want: 16},
 		{name: "DestinationNetCode", got: unsafe.Offsetof(server.HoleCollideData{}.DestinationNetCode), want: 20},
 		{name: "Reserved22", got: unsafe.Offsetof(server.HoleCollideData{}.Reserved22), want: 22},
-		{name: "Field24", got: unsafe.Offsetof(server.HoleCollideData{}.Field24), want: 24},
+		{name: "Activated", got: unsafe.Offsetof(server.HoleCollideData{}.Activated), want: 24},
 		{name: "ScriptCallback.Func", got: unsafe.Offsetof(server.ScriptCallback{}.Func), want: 4},
 	} {
 		if field.got != field.want {
@@ -122,7 +122,7 @@ func TestHoleXferNativeWrite4F51D0PreservesPointersAndWire(t *testing.T) {
 		handlerFlags      = uint32(0xa1b2c3d4)
 		objectFrame       = uint32(0x11223344)
 		gameFrame         = uint32(0x01020304)
-		field24           = uint32(0x55667788)
+		activation        = uint32(0x55667788)
 		destinationX      = int32(0x10203040)
 		destinationY      = int32(-0x1020304)
 		destinationExtent = uint32(0x99aabbcc)
@@ -134,7 +134,7 @@ func TestHoleXferNativeWrite4F51D0PreservesPointersAndWire(t *testing.T) {
 	data.DestinationExtent = destinationExtent
 	data.DestinationNetCode = destinationNet
 	data.Reserved22 = 0xbeef
-	data.Field24 = field24
+	data.Activated = activation
 	liveData.Reserved22 = 0xcafe
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.Extent = extent
@@ -203,7 +203,7 @@ func TestHoleXferNativeWrite4F51D0PreservesPointersAndWire(t *testing.T) {
 	writeU32(0)
 	writeU32(handlerFlags)
 	writeI32(int32(objectFrame - gameFrame))
-	writeU32(field24)
+	writeU32(activation)
 	writeI32(destinationX)
 	writeI32(destinationY)
 	writeU32(destinationExtent)
@@ -232,12 +232,12 @@ func TestHoleXferNativeWrite4F51D0PreservesPointersAndWire(t *testing.T) {
 	if object.CollideData != unsafe.Pointer(liveData) || object.ExtendedMapData != liveScriptData {
 		t.Errorf("live pointers were not retained: collide=%p script=%p", object.CollideData, object.ExtendedMapData)
 	}
-	if data.Reserved22 != 0xbeef || data.Field24 != field24 ||
+	if data.Reserved22 != 0xbeef || data.Activated != activation ||
 		data.DestinationX != destinationX || data.DestinationY != destinationY ||
 		data.DestinationExtent != destinationExtent || data.DestinationNetCode != destinationNet {
 		t.Errorf("write changed cached Hole data: %+v", *data)
 	}
-	if liveData.Reserved22 != 0xcafe || liveData.Field24 != 0 {
+	if liveData.Reserved22 != 0xcafe || liveData.Activated != 0 {
 		t.Errorf("write mutated replacement Hole data: %+v", *liveData)
 	}
 }
@@ -256,7 +256,7 @@ func TestHoleXferNativeRead4F51D0PreservesNativePointersAndEntryCaches(t *testin
 		originalState         = uint32(0xa5)
 		originalCount         = uint32(0xfedcba98)
 		inventoryCount        = uint8(3)
-		serializedField24     = uint32(0x44332211)
+		serializedActivation  = uint32(0x44332211)
 		serializedX           = int32(0x10293847)
 		serializedY           = int32(-0x1234567)
 		serializedExtent      = uint32(0xa1b2c3d4)
@@ -284,7 +284,7 @@ func TestHoleXferNativeRead4F51D0PreservesNativePointersAndEntryCaches(t *testin
 	writeU32(0)
 	writeU32(handlerFlags)
 	writeI32(frameDelta)
-	writeU32(serializedField24)
+	writeU32(serializedActivation)
 	writeI32(serializedX)
 	writeI32(serializedY)
 	writeU32(serializedExtent)
@@ -394,10 +394,10 @@ func TestHoleXferNativeRead4F51D0PreservesNativePointersAndEntryCaches(t *testin
 		data.DestinationX != serializedX || data.DestinationY != serializedY ||
 		data.DestinationExtent != serializedExtent ||
 		data.DestinationNetCode != serializedDestination ||
-		data.Reserved22 != 0xbeef || data.Field24 != serializedField24 {
+		data.Reserved22 != 0xbeef || data.Activated != serializedActivation {
 		t.Fatalf("cached Hole data = %+v, want serialized values with reserved22 intact", *data)
 	}
-	if liveData.Reserved22 != 0xcafe || liveData.Field24 != 0 || liveData.Script != (server.ScriptCallback{}) {
+	if liveData.Reserved22 != 0xcafe || liveData.Activated != 0 || liveData.Script != (server.ScriptCallback{}) {
 		t.Fatalf("replacement Hole data mutated: %+v", *liveData)
 	}
 	if object.Extent != extent || object.ScriptIDVal != scriptID {

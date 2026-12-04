@@ -54,7 +54,7 @@ func TestElevatorXferNativeLayout4F53D0(t *testing.T) {
 		got  uintptr
 		want uintptr
 	}{
-		{name: "Field_0", got: unsafe.Offsetof(server.ElevatorUpdateData{}.Field_0), want: 0},
+		{name: "Reserved00", got: unsafe.Offsetof(server.ElevatorUpdateData{}.Reserved00), want: 0},
 		{name: "ShaftPointerPE32", got: unsafe.Offsetof(server.ElevatorUpdateData{}.ShaftPointerPE32), want: 4},
 		{name: "ShaftExtent", got: unsafe.Offsetof(server.ElevatorUpdateData{}.ShaftExtent), want: 8},
 		{name: "MovementState", got: unsafe.Offsetof(server.ElevatorUpdateData{}.MovementState), want: 12},
@@ -98,7 +98,7 @@ func TestElevatorXferNativeWrite4F53D0PreservesFixedRecordAndWire(t *testing.T) 
 		field3       = byte(0x7d)
 		field4       = uint32(0x55667788)
 	)
-	data.Field_0 = field0
+	data.Reserved00 = field0
 	data.ShaftPointerPE32 = linkPE32
 	data.ShaftExtent = shaftExtent
 	data.MovementState = field3
@@ -170,7 +170,7 @@ func TestElevatorXferNativeWrite4F53D0PreservesFixedRecordAndWire(t *testing.T) 
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("wire payload = %x, want %x", got, want.Bytes())
 	}
-	if data.Field_0 != field0 || data.ShaftPointerPE32 != linkPE32 ||
+	if data.Reserved00 != field0 || data.ShaftPointerPE32 != linkPE32 ||
 		data.ShaftExtent != shaftExtent || data.MovementState != field3 || data.PlatformHeight != field4 {
 		t.Fatalf("fixed update record changed: %+v", *data)
 	}
@@ -243,7 +243,7 @@ func TestElevatorXferNativeRead4F53D0WritesCachedRecordAndRestoresCount(t *testi
 	defer freeLiveData()
 	oldID, freeOldID := alloc.CStringHigh("")
 	defer freeOldID()
-	data.Field_0 = 0x0badcafe
+	data.Reserved00 = 0x0badcafe
 	data.ShaftPointerPE32 = 0x89abcdef
 	data.ShaftExtent = 0x11111111
 	data.MovementState = 0x22
@@ -289,7 +289,7 @@ func TestElevatorXferNativeRead4F53D0WritesCachedRecordAndRestoresCount(t *testi
 	if !reflect.DeepEqual(inventoryCalls, wantInventory) {
 		t.Fatalf("inventory calls = %#v, want %#v", inventoryCalls, wantInventory)
 	}
-	if data.Field_0 != 0x0badcafe || data.ShaftPointerPE32 != 0x89abcdef ||
+	if data.Reserved00 != 0x0badcafe || data.ShaftPointerPE32 != 0x89abcdef ||
 		data.ShaftExtent != serializedShaft || data.MovementState != serializedField3 ||
 		data.PlatformHeight != serializedField4 {
 		t.Fatalf("cached update record = %+v", *data)

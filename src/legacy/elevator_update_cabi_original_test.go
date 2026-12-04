@@ -153,7 +153,7 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 				for k := range rawUD(p) {
 					rawUD(p)[k] = 0xa5
 				}
-				p.Field_0 = 0x10203040 + uint32(n)
+				p.Reserved00 = 0x10203040 + uint32(n)
 				p.ShaftPointerPE32 = 0
 				p.ShaftExtent = 0x55667700 + uint32(n)
 				p.MovementState = [4]byte{i.State, i.AlternateState, i.LinkedState, i.AlternateState}[n]

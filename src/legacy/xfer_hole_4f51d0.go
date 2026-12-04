@@ -1,9 +1,9 @@
 package legacy
 
 const (
-	holeXferCurrentVersion4F51D0 = uint16(60)
-	holeXferField24Version4F51D0 = int16(42)
-	holeXferScriptVersion4F51D0  = int16(41)
+	holeXferCurrentVersion4F51D0    = uint16(60)
+	holeXferActivationVersion4F51D0 = int16(42)
+	holeXferScriptVersion4F51D0     = int16(41)
 )
 
 // holeXferDeps4F51D0 exposes every observable object/collide-data access,
@@ -16,8 +16,8 @@ type holeXferDeps4F51D0[O comparable, D any, S any] struct {
 	loadCollideData         func(O) D
 	rwVersion               func(uint16) uint16
 	mapReadWrite            func(O, int32) int32
-	rwField24               func(D)
-	storeField24            func(D, uint32)
+	rwActivation            func(D)
+	storeActivation         func(D, uint32)
 	transferScript          func(D, S, uintptr)
 	rwDestinationXY         func(D)
 	rwDestinationExtent     func(D)
@@ -54,10 +54,10 @@ func holeXfer4F51D0[O comparable, D any, S any](
 		return 0
 	}
 
-	if version < holeXferField24Version4F51D0 {
-		deps.storeField24(data, 0)
+	if version < holeXferActivationVersion4F51D0 {
+		deps.storeActivation(data, 0)
 	} else {
-		deps.rwField24(data)
+		deps.rwActivation(data)
 	}
 
 	if version < holeXferScriptVersion4F51D0 {

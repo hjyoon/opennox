@@ -4,12 +4,10 @@ import (
 	"unsafe"
 )
 
-// DoorUpdateData is the 52-byte DoorUpdate record used by GAME.EXE. Only the
-// fields whose meaning is established are named; the remaining bytes stay
-// explicit so every supported pointer width has the original wire layout.
+// DoorUpdateData is the fixed-width 52-byte record used by GAME.EXE 0053AC50.
 type DoorUpdateData struct {
-	Field0           uint8   // 0, 0
-	LockCode         uint8   // 0, 1
+	Reserved00       uint8   // PE32 +0x00.
+	LockCode         uint8   // PE32 +0x01. Read by 004E8910 and transferred by 004F4CB0.
 	_                [2]byte // 0, 2
 	TargetDirection  int32   // 1, 4
 	SyncedDirection  int32   // 2, 8
@@ -28,6 +26,7 @@ type DoorUpdateData struct {
 }
 
 var _ = [1]struct{}{}[52-unsafe.Sizeof(DoorUpdateData{})]
+var _ = [1]struct{}{}[0-unsafe.Offsetof(DoorUpdateData{}.Reserved00)]
 var _ = [1]struct{}{}[1-unsafe.Offsetof(DoorUpdateData{}.LockCode)]
 var _ = [1]struct{}{}[4-unsafe.Offsetof(DoorUpdateData{}.TargetDirection)]
 var _ = [1]struct{}{}[8-unsafe.Offsetof(DoorUpdateData{}.SyncedDirection)]

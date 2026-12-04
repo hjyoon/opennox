@@ -13,7 +13,7 @@ type holeXferTestData4F51D0 struct {
 	extent      uint32
 	netCode     uint16
 	reserved22  uint16
-	field24     uint32
+	activation  uint32
 }
 
 type holeXferTestObject4F51D0 struct {
@@ -45,22 +45,22 @@ type holeXferTestWorld4F51D0 struct {
 	readOnlyDefault int32
 	inventoryResult int32
 
-	field34Loads     int
-	scriptDataLoads  int
-	collideDataLoads int
-	versionTransfers []uint16
-	mapCalls         []holeXferMapCall4F51D0
-	field24Transfers []*holeXferTestData4F51D0
-	scriptCalls      []holeXferScriptCall4F51D0
-	destinationCalls []*holeXferTestData4F51D0
-	extentTransfers  []*holeXferTestData4F51D0
-	netCodeTransfers []*holeXferTestData4F51D0
-	readOnlyCalls    int
-	inventoryCalls   []holeXferInventoryCall4F51D0
-	field34Stores    int
-	events           []string
-	after            map[string]func()
-	faultAt          int
+	field34Loads        int
+	scriptDataLoads     int
+	collideDataLoads    int
+	versionTransfers    []uint16
+	mapCalls            []holeXferMapCall4F51D0
+	activationTransfers []*holeXferTestData4F51D0
+	scriptCalls         []holeXferScriptCall4F51D0
+	destinationCalls    []*holeXferTestData4F51D0
+	extentTransfers     []*holeXferTestData4F51D0
+	netCodeTransfers    []*holeXferTestData4F51D0
+	readOnlyCalls       int
+	inventoryCalls      []holeXferInventoryCall4F51D0
+	field34Stores       int
+	events              []string
+	after               map[string]func()
+	faultAt             int
 }
 
 func newHoleXferTestWorld4F51D0() *holeXferTestWorld4F51D0 {
@@ -121,14 +121,14 @@ func (w *holeXferTestWorld4F51D0) deps() holeXferDeps4F51D0[
 			w.event("map-read-write")
 			return w.mapResult
 		},
-		rwField24: func(data *holeXferTestData4F51D0) {
-			data.field24 = 0x24242424
-			w.field24Transfers = append(w.field24Transfers, data)
-			w.event("rw-field24")
+		rwActivation: func(data *holeXferTestData4F51D0) {
+			data.activation = 0x24242424
+			w.activationTransfers = append(w.activationTransfers, data)
+			w.event("rw-activation")
 		},
-		storeField24: func(data *holeXferTestData4F51D0, value uint32) {
-			data.field24 = value
-			w.event("store-field24")
+		storeActivation: func(data *holeXferTestData4F51D0, value uint32) {
+			data.activation = value
+			w.event("store-activation")
 		},
 		transferScript: func(data *holeXferTestData4F51D0, script uintptr, offset uintptr) {
 			data.scriptFlags = 0x11223344
@@ -216,12 +216,12 @@ func TestHoleXfer4F51D0PreservesEntryCachesAndReadOrder(t *testing.T) {
 		!reflect.DeepEqual(w.mapCalls, []holeXferMapCall4F51D0{{object: object, version: 60}}) {
 		t.Fatalf("version/map calls = %v/%#v, want 60", w.versionTransfers, w.mapCalls)
 	}
-	if !reflect.DeepEqual(w.field24Transfers, []*holeXferTestData4F51D0{entryData}) ||
+	if !reflect.DeepEqual(w.activationTransfers, []*holeXferTestData4F51D0{entryData}) ||
 		!reflect.DeepEqual(w.destinationCalls, []*holeXferTestData4F51D0{entryData}) ||
 		!reflect.DeepEqual(w.extentTransfers, []*holeXferTestData4F51D0{entryData}) ||
 		!reflect.DeepEqual(w.netCodeTransfers, []*holeXferTestData4F51D0{entryData}) {
 		t.Fatalf("data calls did not use entry CollideData: %#v/%#v/%#v/%#v",
-			w.field24Transfers, w.destinationCalls, w.extentTransfers, w.netCodeTransfers)
+			w.activationTransfers, w.destinationCalls, w.extentTransfers, w.netCodeTransfers)
 	}
 	if !reflect.DeepEqual(w.scriptCalls, []holeXferScriptCall4F51D0{{
 		data: entryData, script: 0x123, offset: 128,
@@ -238,7 +238,7 @@ func TestHoleXfer4F51D0PreservesEntryCachesAndReadOrder(t *testing.T) {
 	}
 	wantEvents := []string{
 		"load-field34:1", "load-script-data", "load-collide-data", "rw-version", "map-read-write",
-		"rw-field24", "transfer-script", "rw-destination-xy", "rw-destination-extent",
+		"rw-activation", "transfer-script", "rw-destination-xy", "rw-destination-extent",
 		"rw-destination-net-code", "load-field34:2", "read-only", "transfer-inventory", "store-field34",
 	}
 	if !reflect.DeepEqual(w.events, wantEvents) {
@@ -263,7 +263,7 @@ func TestHoleXfer4F51D0SignedVersionAndWireBoundaries(t *testing.T) {
 	t.Run("negative version is signed for branches and unsigned for inventory", func(t *testing.T) {
 		liveCount := uint32(0x80000002)
 		data := &holeXferTestData4F51D0{
-			scriptFlags: 7, scriptFunc: 8, extent: 9, netCode: 10, reserved22: 0xcafe, field24: 11,
+			scriptFlags: 7, scriptFunc: 8, extent: 9, netCode: 10, reserved22: 0xcafe, activation: 11,
 		}
 		object := &holeXferTestObject4F51D0{field34: liveCount, collideData: data}
 		w := newHoleXferTestWorld4F51D0()
@@ -279,7 +279,7 @@ func TestHoleXfer4F51D0SignedVersionAndWireBoundaries(t *testing.T) {
 		}}) {
 			t.Fatalf("inventory calls = %#v, want zero-extended version word", w.inventoryCalls)
 		}
-		if data.field24 != 0 || data.scriptFunc != -1 || data.scriptFlags != 0 ||
+		if data.activation != 0 || data.scriptFunc != -1 || data.scriptFlags != 0 ||
 			data.extent != 0 || data.netCode != 0 || data.reserved22 != 0xcafe {
 			t.Fatalf("legacy data = %#v, want zero/-1 defaults with reserved22 untouched", data)
 		}
@@ -287,7 +287,7 @@ func TestHoleXfer4F51D0SignedVersionAndWireBoundaries(t *testing.T) {
 			t.Fatalf("new wire calls = %d/%d/%d, want zero", len(w.scriptCalls), len(w.extentTransfers), len(w.netCodeTransfers))
 		}
 		wantLegacy := []string{
-			"store-field24", "rw-destination-xy", "store-script-func", "store-script-flags",
+			"store-activation", "rw-destination-xy", "store-script-func", "store-script-flags",
 			"store-destination-extent", "store-destination-net-code",
 		}
 		if !reflect.DeepEqual(w.events[5:11], wantLegacy) {
@@ -296,28 +296,28 @@ func TestHoleXfer4F51D0SignedVersionAndWireBoundaries(t *testing.T) {
 	})
 
 	for _, tc := range []struct {
-		name             string
-		version          uint16
-		wantField24Wire  int
-		wantField24Value uint32
-		wantScriptWire   int
-		wantExtentWire   int
+		name                string
+		version             uint16
+		wantActivationWire  int
+		wantActivationValue uint32
+		wantScriptWire      int
+		wantExtentWire      int
 	}{
-		{name: "version 40 uses both legacy branches", version: 40, wantField24Value: 0},
-		{name: "version 41 zeros field24 but transfers script state", version: 41, wantField24Value: 0, wantScriptWire: 1, wantExtentWire: 1},
-		{name: "version 42 transfers field24 and script state", version: 42, wantField24Wire: 1, wantField24Value: 0x24242424, wantScriptWire: 1, wantExtentWire: 1},
+		{name: "version 40 uses both legacy branches", version: 40, wantActivationValue: 0},
+		{name: "version 41 zeros activation but transfers script state", version: 41, wantActivationValue: 0, wantScriptWire: 1, wantExtentWire: 1},
+		{name: "version 42 transfers activation and script state", version: 42, wantActivationWire: 1, wantActivationValue: 0x24242424, wantScriptWire: 1, wantExtentWire: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			data := &holeXferTestData4F51D0{field24: 0xaaaaaaaa, reserved22: 0xface}
+			data := &holeXferTestData4F51D0{activation: 0xaaaaaaaa, reserved22: 0xface}
 			object := &holeXferTestObject4F51D0{scriptData: 1, collideData: data}
 			w := newHoleXferTestWorld4F51D0()
 			w.version = tc.version
 			if got := holeXfer4F51D0(object, w.deps()); got != 1 {
 				t.Fatalf("result = %d, want 1", got)
 			}
-			if len(w.field24Transfers) != tc.wantField24Wire || data.field24 != tc.wantField24Value {
-				t.Fatalf("field24 wire/value = %d/%#x, want %d/%#x",
-					len(w.field24Transfers), data.field24, tc.wantField24Wire, tc.wantField24Value)
+			if len(w.activationTransfers) != tc.wantActivationWire || data.activation != tc.wantActivationValue {
+				t.Fatalf("activation wire/value = %d/%#x, want %d/%#x",
+					len(w.activationTransfers), data.activation, tc.wantActivationWire, tc.wantActivationValue)
 			}
 			if len(w.scriptCalls) != tc.wantScriptWire || len(w.extentTransfers) != tc.wantExtentWire ||
 				len(w.netCodeTransfers) != tc.wantExtentWire {
@@ -391,7 +391,7 @@ func TestHoleXfer4F51D0FailureAndInventoryPrefixes(t *testing.T) {
 func TestHoleXfer4F51D0FaultPrefixes(t *testing.T) {
 	wantEvents := []string{
 		"load-field34:1", "load-script-data", "load-collide-data", "rw-version", "map-read-write",
-		"rw-field24", "transfer-script", "rw-destination-xy", "rw-destination-extent",
+		"rw-activation", "transfer-script", "rw-destination-xy", "rw-destination-extent",
 		"rw-destination-net-code", "load-field34:2", "read-only", "transfer-inventory", "store-field34",
 	}
 	for faultAt := 1; faultAt <= len(wantEvents); faultAt++ {
@@ -436,7 +436,7 @@ func TestHoleXfer4F51D0NilFaultOrder(t *testing.T) {
 		}
 	})
 
-	t.Run("nil CollideData reaches version and common before field24 fault", func(t *testing.T) {
+	t.Run("nil CollideData reaches version and common before activation fault", func(t *testing.T) {
 		object := &holeXferTestObject4F51D0{field34: 3, scriptData: 1}
 		w := newHoleXferTestWorld4F51D0()
 		var recovered any

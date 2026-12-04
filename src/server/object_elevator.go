@@ -4,33 +4,33 @@ import "unsafe"
 
 // ElevatorUpdateData is the 20-byte PE32 record read by GAME.EXE 0053B5D0.
 type ElevatorUpdateData struct {
-	Field_0          uint32  // 0, 0
+	Reserved00       uint32  // PE32 +0x00.
 	ShaftPointerPE32 uint32  // PE32 +0x04. GAME.EXE 0053B650 reads the linked shaft pointer.
 	ShaftExtent      uint32  // PE32 +0x08. GAME.EXE 004F5425 transfers the linked shaft extent.
 	MovementState    byte    // PE32 +0x0C. GAME.EXE 0053B5DE dispatches on the platform's state.
-	_                [3]byte // 3, 13
+	_                [3]byte // PE32 +0x0D.
 	PlatformHeight   uint32  // PE32 +0x10. GAME.EXE 0053B6C3 increases the height during ascent.
 }
 
 // ElevatorShaftUpdateData is the 16-byte PE32 record read by GAME.EXE 0053B380.
 type ElevatorShaftUpdateData struct {
-	Field_0               uint32  // 0, 0
+	Reserved00            uint32  // PE32 +0x00.
 	ElevatorPointerPE32   uint32  // PE32 +0x04. GAME.EXE 0053B38C reads the linked elevator pointer.
 	ElevatorExtent        uint32  // PE32 +0x08. GAME.EXE 004F54F5 transfers the linked elevator extent.
 	PreviousElevatorState byte    // PE32 +0x0C. GAME.EXE 0053B408 caches the state for the next sound check.
-	_                     [3]byte // 3, 13
+	_                     [3]byte // PE32 +0x0D.
 }
 
 var (
 	_ = [1]struct{}{}[20-unsafe.Sizeof(ElevatorUpdateData{})]
-	_ = [1]struct{}{}[0-unsafe.Offsetof(ElevatorUpdateData{}.Field_0)]
+	_ = [1]struct{}{}[0-unsafe.Offsetof(ElevatorUpdateData{}.Reserved00)]
 	_ = [1]struct{}{}[4-unsafe.Offsetof(ElevatorUpdateData{}.ShaftPointerPE32)]
 	_ = [1]struct{}{}[8-unsafe.Offsetof(ElevatorUpdateData{}.ShaftExtent)]
 	_ = [1]struct{}{}[12-unsafe.Offsetof(ElevatorUpdateData{}.MovementState)]
 	_ = [1]struct{}{}[16-unsafe.Offsetof(ElevatorUpdateData{}.PlatformHeight)]
 
 	_ = [1]struct{}{}[16-unsafe.Sizeof(ElevatorShaftUpdateData{})]
-	_ = [1]struct{}{}[0-unsafe.Offsetof(ElevatorShaftUpdateData{}.Field_0)]
+	_ = [1]struct{}{}[0-unsafe.Offsetof(ElevatorShaftUpdateData{}.Reserved00)]
 	_ = [1]struct{}{}[4-unsafe.Offsetof(ElevatorShaftUpdateData{}.ElevatorPointerPE32)]
 	_ = [1]struct{}{}[8-unsafe.Offsetof(ElevatorShaftUpdateData{}.ElevatorExtent)]
 	_ = [1]struct{}{}[12-unsafe.Offsetof(ElevatorShaftUpdateData{}.PreviousElevatorState)]

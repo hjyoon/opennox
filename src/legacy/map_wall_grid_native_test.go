@@ -16,7 +16,7 @@ import (
 
 func TestMapWallGridNativeLegacyAndSparseVersions(t *testing.T) {
 	srv, _ := newMapgenWallTestState(t)
-	srv.Walls.DefByInd(0).Health41 = 23
+	srv.Walls.DefByInd(0).Health = 23
 
 	flags := noxflags.GetGame()
 	noxflags.UnsetGame(noxflags.GameFlag23)
@@ -75,9 +75,9 @@ func TestMapWallGridNativeLegacyAndSparseVersions(t *testing.T) {
 			if err := mapRWWallGrid(cf, tc.offset); err != nil {
 				t.Fatal(err)
 			}
-			if w := srv.Walls.GetWallAtGrid(image.Pt(12, 12)); w == nil || w.Dir0 != 1 ||
-				w.Tile1 != 0 || w.Field2 != tc.variant || !w.Flags4.Has(wall.Flag8) ||
-				w.Health7 != 23 || w.Field8 != tc.zone || w.Field12 != tc.extra {
+			if w := srv.Walls.GetWallAtGrid(image.Pt(12, 12)); w == nil || w.Direction != 1 ||
+				w.TileIndex != 0 || w.Variation != tc.variant || !w.WallFlags.Has(wall.Flag8) ||
+				w.Health != 23 || w.AudioZoneWord != tc.zone || w.Explored != tc.extra {
 				t.Fatalf("wall record fields changed: %+v", w)
 			}
 		})

@@ -61,7 +61,7 @@ func TestPlayerCollide4E8460NativeDeathTransferUsesPowerArrayAndLiveRates(t *tes
 }
 
 func TestPlayerCollide4E8460NativeWallFieldAndPreviousPosition(t *testing.T) {
-	wall := &Wall{Tile1: 9}
+	wall := &Wall{TileIndex: 9}
 	update := &PlayerUpdateData{CollisionWall: wall}
 	player := &Object{
 		ObjClass:   object.ClassPlayer,
@@ -97,8 +97,8 @@ func TestPlayerCollide4E8460NativeWallFieldAndPreviousPosition(t *testing.T) {
 			events = append(events, "disable")
 		},
 		wallFlags: func(tile uint8) uint32 {
-			if tile != wall.Tile1 {
-				t.Fatalf("wall tile = %d, want %d", tile, wall.Tile1)
+			if tile != wall.TileIndex {
+				t.Fatalf("wall tile = %d, want %d", tile, wall.TileIndex)
 			}
 			events = append(events, "wall")
 			return 0
@@ -157,8 +157,8 @@ func TestPlayerCollide4E8460NativeLayoutFields(t *testing.T) {
 		{"Object.Damage", unsafe.Offsetof(Object{}.Damage), 716, 808},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), 748, 872},
 		{"PlayerUpdateData.CollisionWall", unsafe.Offsetof(PlayerUpdateData{}.CollisionWall), 296, 376},
-		{"Wall.Data", unsafe.Offsetof(Wall{}.Data), 28, 40},
-		{"Wall.ClientData", unsafe.Offsetof(Wall{}.ClientData), 32, 48},
+		{"Wall.Data", unsafe.Offsetof(Wall{}.ServerAttachment), 28, 40},
+		{"Wall.ClientData", unsafe.Offsetof(Wall{}.ClientDoorDrawable), 32, 48},
 	}
 	for _, f := range fields {
 		want := f.wantNative
@@ -173,8 +173,8 @@ func TestPlayerCollide4E8460NativeLayoutFields(t *testing.T) {
 		t.Fatalf("HealthData current/max offsets = %d/%d, want 0/4",
 			unsafe.Offsetof(HealthData{}.Cur), unsafe.Offsetof(HealthData{}.Max))
 	}
-	if unsafe.Offsetof(Wall{}.Tile1) != 1 {
-		t.Fatalf("Wall.Tile1 offset = %d, want 1", unsafe.Offsetof(Wall{}.Tile1))
+	if unsafe.Offsetof(Wall{}.TileIndex) != 1 {
+		t.Fatalf("Wall.Tile1 offset = %d, want 1", unsafe.Offsetof(Wall{}.TileIndex))
 	}
 	wantWallSize := uintptr(56)
 	if ptrSize == 4 {

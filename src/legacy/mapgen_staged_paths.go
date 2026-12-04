@@ -10,51 +10,51 @@ func placeMapgenStagedWalls(deltaX, deltaY int32) int32 {
 	for node := mapStaging.wallHead; node != nil; node = node.next {
 		source := node.wall
 		// Both operands remain signed DWORDs before truncating division.
-		x := (deltaX + 23*int32(source.X5)) / 23
-		y := (deltaY + 23*int32(source.Y6)) / 23
+		x := (deltaX + 23*int32(source.GridX)) / 23
+		y := (deltaY + 23*int32(source.GridY)) / 23
 		walls := &GetServer().S().Walls
 		grid := image.Pt(int(x), int(y))
 		wall := walls.GetWallAtGrid(grid)
 		if wall != nil {
 			if mapArchive.mergeWalls != 0 {
-				wall.Dir0 = WallMergeDirections(wall.Dir0, source.Dir0)
+				wall.Direction = WallMergeDirections(wall.Direction, source.Direction)
 			} else {
-				wall.Dir0 = source.Dir0
+				wall.Direction = source.Direction
 			}
 		} else {
 			wall = walls.CreateAtGrid(grid)
 			if wall == nil {
 				return 0
 			}
-			wall.Dir0 = source.Dir0
+			wall.Direction = source.Direction
 		}
-		wall.Tile1, wall.Field2, wall.Health7 = source.Tile1, source.Field2, source.Health7
-		if source.Flags4&0x80 != 0 {
-			wall.Flags4 |= 0x80
+		wall.TileIndex, wall.Variation, wall.Health = source.TileIndex, source.Variation, source.Health
+		if source.WallFlags&0x80 != 0 {
+			wall.WallFlags |= 0x80
 		}
-		if wall.Field2 >= walls.DefByInd(int(wall.Tile1)).Variations(int(wall.Dir0), 0) {
-			wall.Field2 = 0
+		if wall.Variation >= walls.DefByInd(int(wall.TileIndex)).Variations(int(wall.Direction), 0) {
+			wall.Variation = 0
 		}
-		if wall.Flags4&0x04 != 0 {
-			secretWallRemoveNative4107A0(wall.Data)
-			wall.Flags4 &^= 0x04
-			wall.Data = nil
+		if wall.WallFlags&0x04 != 0 {
+			secretWallRemoveNative4107A0(wall.ServerAttachment)
+			wall.WallFlags &^= 0x04
+			wall.ServerAttachment = nil
 		}
-		if source.Flags4&0x04 != 0 {
-			secret := (*server.SecretWall)(source.Data)
+		if source.WallFlags&0x04 != 0 {
+			secret := (*server.SecretWall)(source.ServerAttachment)
 			if secret != nil {
 				secret.Wall = wall
-				wall.AttachSecret(secret, source.Field10)
+				wall.AttachSecret(secret, source.ReplicationID)
 			}
 			secretWallBlockNative410760(secret)
-			source.Data = nil
+			source.ServerAttachment = nil
 		}
-		if source.Flags4&0x08 != 0 && wall.Flags4&0x08 == 0 {
-			wall.Flags4 |= 0x08
+		if source.WallFlags&0x08 != 0 && wall.WallFlags&0x08 == 0 {
+			wall.WallFlags |= 0x08
 			walls.AddBreakable(wall)
 		}
-		if source.Flags4&0x40 != 0 {
-			wall.Flags4 |= 0x40
+		if source.WallFlags&0x40 != 0 {
+			wall.WallFlags |= 0x40
 		}
 	}
 	return 1

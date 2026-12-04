@@ -18,17 +18,17 @@ func clientWallScreenPosition(view *noxrender.Viewport, x, y byte) (int32, int32
 }
 
 func Nox_xxx_drawWalls_473C10(view *noxrender.Viewport, wall *server.Wall) {
-	if wall == nil || wall.Flags4&1 == 0 {
+	if wall == nil || wall.WallFlags&1 == 0 {
 		return
 	}
-	x, y := clientWallScreenPosition(view, wall.X5, wall.Y6)
-	grid := image.Pt(23*int(wall.X5), 23*int(wall.Y6))
-	shape := memmap.Int32(0x587000, 149364+4*uintptr(wall.Field3))
+	x, y := clientWallScreenPosition(view, wall.GridX, wall.GridY)
+	grid := image.Pt(23*int(wall.GridX), 23*int(wall.GridY))
+	shape := memmap.Int32(0x587000, 149364+4*uintptr(wall.SightSegments))
 	if shape == -1 {
-		shape = int32(wall.Dir0)
+		shape = int32(wall.Direction)
 	}
 	spriteShape := shape
-	if wall.Flags4&0x40 != 0 && (shape == 0 || shape == 1) {
+	if wall.WallFlags&0x40 != 0 && (shape == 0 || shape == 1) {
 		spriteShape += 11
 	}
 	left, right := int32(0), clientDisplayStorageNative.width
@@ -39,21 +39,21 @@ func Nox_xxx_drawWalls_473C10(view *noxrender.Viewport, wall *server.Wall) {
 			return
 		}
 		if left >= right {
-			wall.Field3 = 0
-			wall.Flags4 &^= 3
+			wall.SightSegments = 0
+			wall.WallFlags &^= 3
 			return
 		}
 	}
 
-	front := wall.Flags4&2 != 0
+	front := wall.WallFlags&2 != 0
 	translucent := Get_nox_client_translucentFrontWalls_805844() != 0
-	variant := int32(wall.Flags4>>2) & 2
+	variant := int32(wall.WallFlags>>2) & 2
 	if front {
 		variant |= 1
 	}
-	variation := int(wall.Field2)
-	definition := GetServer().S().Walls.DefByInd(int(wall.Tile1))
-	seeThrough := front && translucent && definition.Flags32&4 == 0
+	variation := int(wall.Variation)
+	definition := GetServer().S().Walls.DefByInd(int(wall.TileIndex))
+	seeThrough := front && translucent && definition.Flags&4 == 0
 
 	gradient := memmap.Uint32(0x587000, 80816) != 0
 	var first, last []uint32
@@ -91,9 +91,9 @@ func Nox_xxx_drawWalls_473C10(view *noxrender.Viewport, wall *server.Wall) {
 		}
 	}
 	render.Data().SetMultiply14(0)
-	wall.Field3 = 0
-	wall.Flags4 &^= 3
-	wall.Field12 = 1
+	wall.SightSegments = 0
+	wall.WallFlags &^= 3
+	wall.Explored = 1
 }
 
 func clientWallClipEndpoints(offset uintptr, x, y int32) (image.Point, image.Point) {

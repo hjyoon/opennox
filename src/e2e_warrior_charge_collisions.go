@@ -33,8 +33,8 @@ func e2eWarriorChargeWallLane(unit *server.Object) (types.Pointf, types.Pointf, 
 	})
 	radius := unit.Shape.Circle.R + 4
 	for _, wall := range walls {
-		def := noxServer.Walls.DefByInd(int(wall.Tile1))
-		if def == nil || def.Flags32&5 == 0 || wall.Data != nil || wall.Pos().Sub(original).Len() > 512 {
+		def := noxServer.Walls.DefByInd(int(wall.TileIndex))
+		if def == nil || def.Flags&5 == 0 || wall.ServerAttachment != nil || wall.Pos().Sub(original).Len() > 512 {
 			continue
 		}
 		for direction := 0; direction < 256; direction += 32 {
@@ -160,8 +160,8 @@ func (f *e2eWarriorChargeCollision) prepare() {
 	f.origin, f.targetOrigin, f.playerHealth = unit.PosVec, aim, unit.HealthData.Cur
 	if f.wall != nil {
 		f.expectedDamage = uint16(max(1, int32(math.RoundToEven(float64(float32(noxServer.Balance.Float("BerserkerPainRatio")*float64(f.playerHealth)))))))
-		e2eLog.Printf("CHARGE WALL FIXTURE: wall=%p grid=%v tile=%d flags=%#x HP=%d expected=%d from=%v aim=%v", f.wall, f.wall.GridPos(), f.wall.Tile1,
-			noxServer.Walls.DefByInd(int(f.wall.Tile1)).Flags32, f.playerHealth, f.expectedDamage, pos, aim)
+		e2eLog.Printf("CHARGE WALL FIXTURE: wall=%p grid=%v tile=%d flags=%#x HP=%d expected=%d from=%v aim=%v", f.wall, f.wall.GridPos(), f.wall.TileIndex,
+			noxServer.Walls.DefByInd(int(f.wall.TileIndex)).Flags, f.playerHealth, f.expectedDamage, pos, aim)
 	}
 }
 

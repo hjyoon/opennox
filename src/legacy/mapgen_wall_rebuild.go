@@ -34,11 +34,11 @@ func mapgenRebuildWallsNearTile(x, y int32, access mapgenWallRebuildAccess) int3
 	for gy := startY; gy <= startY+4; gy++ {
 		for gx := startX; gx <= startX+4; gx++ {
 			wall := access.lookup(image.Pt(int(gx), int(gy)))
-			if wall == nil || wall.Flags4&mapgenPreservedWallFlags != 0 {
+			if wall == nil || wall.WallFlags&mapgenPreservedWallFlags != 0 {
 				continue
 			}
-			if wall.Data != nil {
-				access.release(wall.Data)
+			if wall.ServerAttachment != nil {
+				access.release(wall.ServerAttachment)
 				wall.SetData(nil)
 			}
 			access.remove(wall.GridPos())
@@ -109,16 +109,16 @@ func (access mapgenWallRebuildAccess) rebuildWall(grid image.Point, direction ui
 		if wall == nil {
 			return
 		}
-		wall.Tile1 = byte(access.style())
-	} else if wall.Flags4&mapgenPreservedWallFlags != 0 ||
-		uint32(wall.Dir0) == direction || uint32(wall.Tile1) == access.style() {
+		wall.TileIndex = byte(access.style())
+	} else if wall.WallFlags&mapgenPreservedWallFlags != 0 ||
+		uint32(wall.Direction) == direction || uint32(wall.TileIndex) == access.style() {
 		return
 	}
-	wall.Field2 = 0
-	wall.Dir0 = byte(direction)
-	if wall.Dir0 <= 1 {
-		if count := access.variations(wall.Tile1); count != 0 {
-			wall.Field2 = wall.X5 % count
+	wall.Variation = 0
+	wall.Direction = byte(direction)
+	if wall.Direction <= 1 {
+		if count := access.variations(wall.TileIndex); count != 0 {
+			wall.Variation = wall.GridX % count
 		}
 	}
 }
@@ -161,7 +161,7 @@ func mapgenWallRebuildProductionAccess() mapgenWallRebuildAccess {
 		release:     func(data unsafe.Pointer) { secretWallRemoveNative4107A0(data) },
 		variations: func(tile byte) byte {
 			if def := walls.DefByInd(int(tile)); def != nil {
-				return def.Field749
+				return def.VariationPeriod
 			}
 			return 0
 		},

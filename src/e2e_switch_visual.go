@@ -246,17 +246,17 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 		})
 		for _, w := range walls {
 			s := w.Secret()
-			if int(w.Dir0) != direction || s == nil || s.State != 1 || s.OpenDelay != 0 || s.Flags&4 != 0 || s.Wall != w {
+			if int(w.Direction) != direction || s == nil || s.State != 1 || s.OpenDelay != 0 || s.Flags&4 != 0 || s.Wall != w {
 				continue
 			}
-			center, start, end, normal, err := e2eSecretWallTouchLane(w.GridPos(), w.Dir0, f.unit.Shape.Circle.R,
+			center, start, end, normal, err := e2eSecretWallTouchLane(w.GridPos(), w.Direction, f.unit.Shape.Circle.R,
 				func(from, to types.Pointf) bool { return noxServer.MapTraceRay(from, to, server.MapTraceFlag1) },
 				func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.unit, from, to) })
 			if err != nil {
 				continue
 			}
 			f.wall, f.secret, f.before = w, s, *s
-			f.grid, f.direction, f.tile = w.GridPos(), w.Dir0, w.Tile1
+			f.grid, f.direction, f.tile = w.GridPos(), w.Direction, w.TileIndex
 			f.center, f.start, f.end, f.normal = center, start, end, normal
 			break
 		}
@@ -349,7 +349,7 @@ func e2eMinimapDynamicWallLifecycle(f *e2eSecretWallTouchFixture) error {
 			if w == nil {
 				return fmt.Errorf("normal wall pool could not create at %v", grid)
 			}
-			w.Tile1, w.Dir0 = f.tile, 1
+			w.TileIndex, w.Direction = f.tile, 1
 			created = append(created, w)
 			if !noxflags.HasGame(noxflags.GameNotQuest) {
 				if err := e2eMinimapWallRaster(grid, 1, false, "unexplored wall"); err != nil {
@@ -358,7 +358,7 @@ func e2eMinimapDynamicWallLifecycle(f *e2eSecretWallTouchFixture) error {
 			}
 			// The viewport sets this word when it draws a wall. Give the
 			// temporary fixture the explored state for the raster checks.
-			w.Field12 = 1
+			w.Explored = 1
 			if err := e2eMinimapWallRaster(grid, 1, true, "created wall"); err != nil {
 				return err
 			}
@@ -380,7 +380,7 @@ func e2eMinimapDynamicWallLifecycle(f *e2eSecretWallTouchFixture) error {
 		if reused != w {
 			return fmt.Errorf("normal wall free list did not reuse the deleted native wall")
 		}
-		reused.Tile1, reused.Dir0, reused.Field12 = f.tile, 1, 1
+		reused.TileIndex, reused.Direction, reused.Explored = f.tile, 1, 1
 		if err := e2eMinimapWallRaster(grid, 1, true, "recreated wall"); err != nil {
 			return err
 		}

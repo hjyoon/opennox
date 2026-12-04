@@ -47,14 +47,14 @@ func WallMergeDirections(first, second byte) byte {
 }
 
 func wallMapBounds42A0F0(wall *server.Wall, minX, maxX, minY, maxY *uint32) int32 {
-	x := int32(wall.X5)
+	x := int32(wall.GridX)
 	if x < int32(*minX) {
 		*minX = uint32(x)
 	}
 	if x > int32(*maxX) {
 		*maxX = uint32(x)
 	}
-	y := int32(wall.Y6)
+	y := int32(wall.GridY)
 	if y < int32(*minY) {
 		*minY = uint32(y)
 	}

@@ -59,11 +59,11 @@ func TestWallAttachSecretNativePointer(t *testing.T) {
 	secret := &SecretWall{X: 7, Y: 11, State: 3}
 	wl := &Wall{}
 	wl.AttachSecret(secret, 0x1234)
-	if !wl.Flags4.Has(wall.FlagSecret) {
+	if !wl.WallFlags.Has(wall.FlagSecret) {
 		t.Fatal("secret-wall flag was not set")
 	}
-	if wl.Field10 != 0x1234 {
-		t.Fatalf("wall ID = %#x, want 0x1234", wl.Field10)
+	if wl.ReplicationID != 0x1234 {
+		t.Fatalf("wall ID = %#x, want 0x1234", wl.ReplicationID)
 	}
 	if got := wl.Secret(); got != secret {
 		t.Fatalf("secret pointer = %p, want %p", got, secret)

@@ -30,8 +30,8 @@ func TestWallDataExportsPreserveNativePointers(t *testing.T) {
 		}
 	}
 
-	wall.Data = serverData
-	wall.ClientData = clientData
+	wall.ServerAttachment = serverData
+	wall.ClientDoorDrawable = clientData
 	if got := wallServerDataExportCall(unsafe.Pointer(wall)); got != serverData {
 		t.Fatalf("server data CGo result = %p, want %p", got, serverData)
 	}

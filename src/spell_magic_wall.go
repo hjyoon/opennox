@@ -66,7 +66,7 @@ func (sp *spellWall) newWall(spl *server.DurSpell, wl *server.Wall, a3 uint32, p
 	}
 	p.Wall8 = wl
 	p.Field0 = a3
-	p.Dir4 = wl.Dir0
+	p.Dir4 = wl.Direction
 	p.PrevTile12 = prevTile
 	p.PrevDir13 = prevDir
 	p.PrevField14 = prevFld
@@ -85,11 +85,11 @@ func (sp *spellWall) destroyWall(mw *server.MagicWall) {
 	sp.netChangeOrRemoveWall(mw)
 	if noxflags.HasGame(noxflags.GameHost) {
 		if wl := mw.Wall8; mw.Field0 != 0 {
-			wl.Tile1 = mw.PrevTile12
-			mw.Wall8.Dir0 = mw.PrevDir13
-			mw.Wall8.Field2 = mw.PrevField14
+			wl.TileIndex = mw.PrevTile12
+			mw.Wall8.Direction = mw.PrevDir13
+			mw.Wall8.Variation = mw.PrevField14
 		} else {
-			sp.s.Walls.DeleteAtGrid(image.Pt(int(wl.X5), int(wl.Y6)))
+			sp.s.Walls.DeleteAtGrid(image.Pt(int(wl.GridX), int(wl.GridY)))
 		}
 	}
 	if prev := mw.Prev28; prev != nil {
@@ -113,15 +113,15 @@ func (sp *spellWall) netChangeOrRemoveWall(mw *server.MagicWall) {
 				buf[1] = mw.PrevTile12
 				buf[2] = mw.PrevDir13
 				buf[3] = mw.PrevField14
-				buf[4] = wl.X5
-				buf[5] = wl.Y6
+				buf[4] = wl.GridX
+				buf[5] = wl.GridY
 				sp.s.NetSendPacketXxx0(i, buf[:6], nil, 1)
 			} else {
 				wl := mw.Wall8
 				var buf [3]byte
 				buf[0] = byte(netmsg.MSG_REMOVE_WALL_MAGIC)
-				buf[1] = wl.X5
-				buf[2] = wl.Y6
+				buf[1] = wl.GridX
+				buf[2] = wl.GridY
 				sp.s.NetSendPacketXxx0(i, buf[:3], nil, 1)
 			}
 		}
@@ -131,7 +131,7 @@ func (sp *spellWall) netChangeOrRemoveWall(mw *server.MagicWall) {
 func (sp *spellWall) switchToPrevDir() {
 	for it := sp.list; it != nil; it = it.Next24 {
 		if it.Field0 == 1 {
-			it.Wall8.Dir0 = it.PrevDir13
+			it.Wall8.Direction = it.PrevDir13
 		}
 	}
 }
@@ -139,7 +139,7 @@ func (sp *spellWall) switchToPrevDir() {
 func (sp *spellWall) switchToNewDir() {
 	for it := sp.list; it != nil; it = it.Next24 {
 		if it.Field0 == 1 {
-			it.Wall8.Dir0 = it.Dir4
+			it.Wall8.Direction = it.Dir4
 		}
 	}
 }
@@ -178,11 +178,11 @@ func (sp *spellWall) changeOrAddRemoteWalls(pl *server.Player) {
 				wl := mw.Wall8
 				var buf [6]byte
 				buf[0] = byte(netmsg.MSG_CHANGE_OR_ADD_WALL_MAGIC)
-				buf[1] = wl.Tile1
-				buf[2] = wl.Dir0
-				buf[3] = wl.Field2
-				buf[4] = wl.X5
-				buf[5] = wl.Y6
+				buf[1] = wl.TileIndex
+				buf[2] = wl.Direction
+				buf[3] = wl.Variation
+				buf[4] = wl.GridX
+				buf[5] = wl.GridY
 				sp.s.NetSendPacketXxx0(pl.Index(), buf[:6], nil, 1)
 				mw.PlayerBits16 |= bit
 			}
@@ -238,15 +238,15 @@ func (sp *spellWall) LoadOrSave(cf *cryptfile.CryptFile, u *server.Object) int {
 		cf.WriteU8(byte(cnt))
 		for it := sp.list; it != nil; it = it.Next24 {
 			cf.WriteU32(it.Field0)
-			cf.WriteU8(it.Wall8.X5)
-			cf.WriteU8(it.Wall8.Y6)
+			cf.WriteU8(it.Wall8.GridX)
+			cf.WriteU8(it.Wall8.GridY)
 			cf.WriteU8(it.PrevTile12)
 			cf.WriteU8(it.PrevDir13)
 			cf.WriteU8(it.PrevField14)
-			cf.WriteU8(it.Wall8.Tile1)
-			cf.WriteU8(it.Wall8.Field2)
-			cf.WriteU8(it.Wall8.Dir0)
-			cf.WriteU8(it.Wall8.Health7)
+			cf.WriteU8(it.Wall8.TileIndex)
+			cf.WriteU8(it.Wall8.Variation)
+			cf.WriteU8(it.Wall8.Direction)
+			cf.WriteU8(it.Wall8.Health)
 		}
 		return 1
 	}
@@ -276,17 +276,17 @@ func (sp *spellWall) associateSavedWalls(obj *server.Object) int32 {
 	for _, p := range sp.saved {
 		wl := sp.s.Walls.GetWallAtGrid(image.Pt(int(p.X), int(p.Y)))
 		if wl != nil {
-			wl.Dir0 = p.Dir
+			wl.Direction = p.Dir
 		} else {
 			wl = sp.s.Walls.CreateAtGrid(image.Pt(int(p.X), int(p.Y)))
 			if wl == nil {
 				return 0
 			}
-			wl.Flags4 |= wall.FlagBreakable
-			wl.Tile1 = p.Tile1
-			wl.Field2 = p.Field2
-			wl.Dir0 = p.Dir
-			wl.Health7 = p.Health
+			wl.WallFlags |= wall.FlagBreakable
+			wl.TileIndex = p.Tile1
+			wl.Variation = p.Field2
+			wl.Direction = p.Dir
+			wl.Health = p.Health
 		}
 		sp.newWall(spl, wl, p.Field0, p.Field12, p.Field13, p.Field14)
 	}
@@ -470,27 +470,27 @@ func (sp *spellWall) setWall(spl *server.DurSpell, x, y int, dir uint8) int32 {
 		if sp.s.Walls.IsSysUse(wl) || sp.s.Walls.IsInvisible(wl) {
 			return 0
 		}
-		if wl.Flags4.HasAny(wall.FlagDoor | wall.FlagSecret | wall.FlagBreakable) {
+		if wl.WallFlags.HasAny(wall.FlagDoor | wall.FlagSecret | wall.FlagBreakable) {
 			return 0
 		}
-		wl.Dir0 = legacy.WallMergeDirections(wl.Dir0, dir)
-		wl.Field2 = 0
-		sp.newWall(spl, wl, 1, wl.Tile1, wl.Dir0, wl.Field2)
+		wl.Direction = legacy.WallMergeDirections(wl.Direction, dir)
+		wl.Variation = 0
+		sp.newWall(spl, wl, 1, wl.TileIndex, wl.Direction, wl.Variation)
 		return 0
 	} else {
 		wl = sp.s.Walls.CreateAtGrid(image.Pt(x, y))
 		if wl == nil {
 			return 0
 		}
-		wl.Tile1 = byte(sp.s.Walls.MagicWallSystemUseOnlyInd())
-		wl.Dir0 = dir
+		wl.TileIndex = byte(sp.s.Walls.MagicWallSystemUseOnlyInd())
+		wl.Direction = dir
 		if int32(dir) == 0 || int32(dir) == 1 {
-			wl.Field2 = uint8(int8(int32(wl.X5) % int32(int16(sp.s.Walls.DefByInd(int(wl.Tile1)).Field749))))
+			wl.Variation = uint8(int8(int32(wl.GridX) % int32(int16(sp.s.Walls.DefByInd(int(wl.TileIndex)).VariationPeriod))))
 		} else {
-			wl.Field2 = 0
+			wl.Variation = 0
 		}
-		wl.Flags4 |= wall.FlagBreakable
-		wl.Health7 = sp.s.Walls.DefByInd(int(wl.Tile1)).Health41
+		wl.WallFlags |= wall.FlagBreakable
+		wl.Health = sp.s.Walls.DefByInd(int(wl.TileIndex)).Health
 		sp.newWall(spl, wl, 0, 0, 0, 0)
 		return 1
 	}

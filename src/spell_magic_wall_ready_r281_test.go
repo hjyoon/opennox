@@ -93,7 +93,7 @@ func TestMagicWallPlayerReadyNativeLayoutR281(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			pl := magicWallReadyPlayerR281(t, 3, tc.flags, tc.oldByte)
 			before := magicWallPlayerBytesR281(pl)
-			wl := &server.Wall{Tile1: 0x91, Dir0: 0xa2, Field2: 0xb3, X5: 0xc4, Y6: 0xd5}
+			wl := &server.Wall{TileIndex: 0x91, Direction: 0xa2, Variation: 0xb3, GridX: 0xc4, GridY: 0xd5}
 			oldWall := *wl
 			mw := &server.MagicWall{Wall8: wl, PlayerBits16: 0x80000000}
 			sp, packets := magicWallSenderR281(1, nil)
@@ -143,9 +143,9 @@ func TestMagicWallRemotePayloadHostAndDedupR281(t *testing.T) {
 	t.Run("ordered-payload-dedup-and-failed-send-publication", func(t *testing.T) {
 		pl := magicWallReadyPlayerR281(t, 3, 0x10, 0x10)
 		before := magicWallPlayerBytesR281(pl)
-		first := &server.MagicWall{Wall8: &server.Wall{Tile1: 0x11, Dir0: 0x22, Field2: 0x33, X5: 0x44, Y6: 0x55}, PlayerBits16: 1}
+		first := &server.MagicWall{Wall8: &server.Wall{TileIndex: 0x11, Direction: 0x22, Variation: 0x33, GridX: 0x44, GridY: 0x55}, PlayerBits16: 1}
 		seen := &server.MagicWall{PlayerBits16: 8} // Nil Wall8 must remain unread.
-		last := &server.MagicWall{Wall8: &server.Wall{Tile1: 0x66, Dir0: 0x77, Field2: 0x88, X5: 0x99, Y6: 0xaa}, PlayerBits16: 4}
+		last := &server.MagicWall{Wall8: &server.Wall{TileIndex: 0x66, Direction: 0x77, Variation: 0x88, GridX: 0x99, GridY: 0xaa}, PlayerBits16: 4}
 		first.Next24, seen.Next24 = seen, last
 		sp, packets := magicWallSenderR281(0, nil)
 		sp.list = first
@@ -167,8 +167,8 @@ func TestMagicWallRemotePayloadHostAndDedupR281(t *testing.T) {
 func TestMagicWallReadyReadRemainsLiveR281(t *testing.T) {
 	pl := magicWallReadyPlayerR281(t, 3, 0x10, 0x10)
 	before := magicWallPlayerBytesR281(pl)
-	first := &server.MagicWall{Wall8: &server.Wall{Tile1: 1, Dir0: 2, Field2: 3, X5: 4, Y6: 5}, PlayerBits16: 1}
-	last := &server.MagicWall{Wall8: &server.Wall{Tile1: 6, Dir0: 7, Field2: 8, X5: 9, Y6: 10}, PlayerBits16: 2}
+	first := &server.MagicWall{Wall8: &server.Wall{TileIndex: 1, Direction: 2, Variation: 3, GridX: 4, GridY: 5}, PlayerBits16: 1}
+	last := &server.MagicWall{Wall8: &server.Wall{TileIndex: 6, Direction: 7, Variation: 8, GridX: 9, GridY: 10}, PlayerBits16: 2}
 	first.Next24 = last
 	calls := 0
 	sp, packets := magicWallSenderR281(1, func() {

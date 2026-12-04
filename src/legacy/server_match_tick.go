@@ -150,7 +150,7 @@ func Nox_xxx_updateUnits_51B100_D() {
 				wall.LastOpen--
 				if wall.LastOpen == 0 {
 					wall.State = 4
-					playSecretWallSound(wall, GetServer().S().Walls.DefByInd(int(wall.Wall.Tile1)).OpenSound())
+					playSecretWallSound(wall, GetServer().S().Walls.DefByInd(int(wall.Wall.TileIndex)).OpenSound())
 				}
 			}
 		case 2:
@@ -166,7 +166,7 @@ func Nox_xxx_updateUnits_51B100_D() {
 				wall.LastOpen--
 				if wall.LastOpen == 0 {
 					wall.State = 2
-					playSecretWallSound(wall, GetServer().S().Walls.DefByInd(int(wall.Wall.Tile1)).CloseSound())
+					playSecretWallSound(wall, GetServer().S().Walls.DefByInd(int(wall.Wall.TileIndex)).CloseSound())
 				}
 			}
 		case 4:

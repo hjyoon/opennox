@@ -61,7 +61,7 @@ func nox_xxx_collideDeathBall_4E9E90(ball *server.Object, targ *server.Object, p
 			return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
 		},
 		DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-			s.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
+			s.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 		},
 	})
 }

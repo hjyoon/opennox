@@ -71,7 +71,7 @@ func (c *Client) BuildSightPolygon_496150(vp *noxrender.Viewport) {
 	c.Sight.sightReset(vp)
 	c.Sight.addViewportSightBounds_498030(vp)
 	c.collectDrawableOccluders_497260(vp)
-	c.Sight.collectSightWalls_496150(vp, &c.Server.Walls, c.Server.Sub_57B500, c.AppendDepthSortedWall)
+	c.Sight.collectSightWalls_496150(vp, &c.Server.Walls, c.Server.WallDirectionAt_57B500, c.AppendDepthSortedWall)
 	c.Sight.resolvePendingSightSpans_498110()
 	c.Sight.emitSightPolygon_496150(vp, &c.Server.Walls, func() {
 		if c.Debug.ShowSight {
@@ -334,21 +334,21 @@ func (c *clientSight) collectSightWalls_496150(vp *noxrender.Viewport, walls Wal
 			if wallOrientation == -1 {
 				continue
 			}
-			def := walls.DefByInd(int(wl.Tile1))
-			if def.Flags32&1 == 0 {
-				wl.Flags4 |= wall.Flag1
-				if int(wl.Y6)*common.GridStep <= c.sightViewCenter_6FD938.Y {
-					wl.Flags4 &^= wall.FlagFront
+			def := walls.DefByInd(int(wl.TileIndex))
+			if def.Flags&1 == 0 {
+				wl.WallFlags |= wall.Flag1
+				if int(wl.GridY)*common.GridStep <= c.sightViewCenter_6FD938.Y {
+					wl.WallFlags &^= wall.FlagFront
 				} else {
-					wl.Flags4 |= wall.FlagFront
+					wl.WallFlags |= wall.FlagFront
 				}
-				if def.Flags32&4 != 0 {
+				if def.Flags&4 != 0 {
 					addWall(wl)
 				}
 			} else {
-				if wl.Flags4.Has(wall.FlagWindow) {
+				if wl.WallFlags.Has(wall.FlagWindow) {
 					if (int32(c.sightViewCenter_6FD938.X)-wallX-11)*(int32(c.sightViewCenter_6FD938.X)-wallX-11)+(int32(c.sightViewCenter_6FD938.Y)-wallY-11)*(int32(c.sightViewCenter_6FD938.Y)-wallY-11) < 3600 {
-						wl.Flags4 |= wall.Flag1
+						wl.WallFlags |= wall.Flag1
 						continue
 					}
 				}
@@ -536,12 +536,12 @@ func (c *clientSight) emitSightPolygon_496150(vp *noxrender.Viewport, walls Wall
 			switch ss.Kind {
 			case sightKindWall:
 				wl := walls.GetWallAtGrid(image.Pt(int(ss.WallPos.X), int(ss.WallPos.Y)))
-				wl.Field12 = 1
-				wl.Flags4 |= wall.Flag1
+				wl.Explored = 1
+				wl.WallFlags |= wall.Flag1
 				if endPoint.X < startPoint.X {
-					wl.Flags4 |= wall.FlagFront
+					wl.WallFlags |= wall.FlagFront
 				}
-				wl.Field3 |= ss.WallSegmentMask
+				wl.SightSegments |= ss.WallSegmentMask
 			case sightKindDrDoor, sightKindDrCircle,
 				sightKindDrBox1, sightKindDrBox2, sightKindDrBox3, sightKindDrBox4, sightKindDrBox5, sightKindDrBox6:
 				dr := ss.Drawable

@@ -29,7 +29,7 @@ func (s *playerAttackLegacyServer538960) S() *server.Server {
 	return s.srv
 }
 
-func (s *playerAttackLegacyServer538960) Nox_xxx_mapDamageToWalls_534FC0(
+func (s *playerAttackLegacyServer538960) DamageWallsInArea_534FC0(
 	_ image.Rectangle, _ types.Pointf, _ float32, _ int, _ object.DamageType, who *server.Object,
 ) bool {
 	s.wallDamageCalls++

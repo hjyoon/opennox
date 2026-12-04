@@ -566,8 +566,8 @@ func (s *Server) Nox_xxx_netObjectInShadows_528A90(ind int, obj *Object) int {
 	return s.NetSendPacketXxx0(ind, buf[:], nil, 1)
 }
 
-func (s *Server) Nox_xxx_wallSendDestroyed_4DF0A0(wl *Wall, a2 int) {
-	m := &noxnet.MsgWallDestroy{ID: wl.Field10}
+func (s *Server) SendDestroyedWall_4DF0A0(wl *Wall, a2 int) {
+	m := &noxnet.MsgWallDestroy{ID: wl.ReplicationID}
 	if a2 != 32 {
 		s.NetSendMsgXxx0(a2, m, nil, 1)
 		return

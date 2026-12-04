@@ -47,9 +47,9 @@ func TestWorldDrawQueueOrder(t *testing.T) {
 				}
 				c.DrawableQueue[i] = dr
 				c.DepthSortedWalls[i] = &server.Wall{
-					Dir0: byte(random.Intn(13)),
-					X5:   byte(random.Intn(16)),
-					Y6:   byte(random.Intn(6)),
+					Direction: byte(random.Intn(13)),
+					GridX:     byte(random.Intn(16)),
+					GridY:     byte(random.Intn(6)),
 				}
 			}
 			objects := slices.Clone(c.DrawableQueue)

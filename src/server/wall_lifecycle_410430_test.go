@@ -26,7 +26,7 @@ func wallLifecycleFixture410430(t *testing.T) *serverWalls {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(w)) <= math.MaxUint32 {
 			t.Fatal("wall fixture must retain a native address above 4 GiB")
 		}
-		w.Next20, s.freeList = s.freeList, w
+		w.NextInList, s.freeList = s.freeList, w
 	}
 	return s
 }
@@ -46,25 +46,25 @@ func checkWallLifecycle410430(t *testing.T, s *serverWalls, live map[image.Point
 	}
 	for pos, w := range live {
 		if !seen[w] || s.GetWallAtGridRaw(pos) != w || s.GetWallAtGrid(pos) != w ||
-			w.Tile1 != 71 || w.Dir0 != 1 || w.Field8 != 0x8123 || w.Field12 != 0xdeadbeef {
+			w.TileIndex != 71 || w.Direction != 1 || w.AudioZoneWord != 0x8123 || w.Explored != 0xdeadbeef {
 			t.Fatalf("live wall at %v lost its index or scalar state: %p", pos, w)
 		}
 	}
 	rowSeen := make(map[*Wall]bool)
 	for y := 0; y < WallGridSize; y++ {
 		lastX := -1
-		for w := s.IndexByY(y); w != nil; w = w.NextByY24 {
-			if rowSeen[w] || !seen[w] || int(w.Y6) != y || int(w.X5) <= lastX {
+		for w := s.IndexByY(y); w != nil; w = w.NextInRow {
+			if rowSeen[w] || !seen[w] || int(w.GridY) != y || int(w.GridX) <= lastX {
 				t.Fatalf("minimap row %d has stale/duplicate/out-of-order wall %p", y, w)
 			}
-			rowSeen[w], lastX = true, int(w.X5)
+			rowSeen[w], lastX = true, int(w.GridX)
 		}
 	}
 	if len(rowSeen) != len(live) {
 		t.Fatalf("minimap row index has %d walls, want %d", len(rowSeen), len(live))
 	}
 	freeSeen := make(map[*Wall]bool)
-	for w := s.freeList; w != nil; w = w.Next20 {
+	for w := s.freeList; w != nil; w = w.NextInList {
 		if freeSeen[w] || seen[w] {
 			t.Fatalf("wall %p occurs in both live/free lists or twice in free list", w)
 		}
@@ -97,7 +97,7 @@ func TestWallLifecycle410430KeepsGlobalAndMinimapIndices(t *testing.T) {
 				if w == nil {
 					t.Fatal("wall pool unexpectedly exhausted")
 				}
-				w.Tile1, w.Dir0, w.Field8, w.Field12 = 71, 1, 0x8123, 0xdeadbeef
+				w.TileIndex, w.Direction, w.AudioZoneWord, w.Explored = 71, 1, 0x8123, 0xdeadbeef
 				live[pos] = w
 				checkWallLifecycle410430(t, s, live)
 			}
@@ -113,11 +113,11 @@ func TestWallLifecycle410430KeepsGlobalAndMinimapIndices(t *testing.T) {
 				// geometry, scalar data, bucket or minimap-row links.
 				reusedPos := image.Pt(120+2*index, 120)
 				reused := s.CreateAtGrid(reusedPos)
-				if reused != deleted || reused.Dir0 != 0 || reused.Tile1 != 0 || reused.Data != nil ||
-					reused.Field8 != 0 || reused.Field12 != 0 || reused.NextByY24 != nil {
+				if reused != deleted || reused.Direction != 0 || reused.TileIndex != 0 || reused.ServerAttachment != nil ||
+					reused.AudioZoneWord != 0 || reused.Explored != 0 || reused.NextInRow != nil {
 					t.Fatalf("wall reuse at %v retained stale state: %p, want %p", reusedPos, reused, deleted)
 				}
-				reused.Tile1, reused.Dir0, reused.Field8, reused.Field12 = 71, 1, 0x8123, 0xdeadbeef
+				reused.TileIndex, reused.Direction, reused.AudioZoneWord, reused.Explored = 71, 1, 0x8123, 0xdeadbeef
 				live[reusedPos] = reused
 				checkWallLifecycle410430(t, s, live)
 				s.DeleteAtGrid(reusedPos)
@@ -135,7 +135,7 @@ func TestMapWallRectMatchesGridLookup(t *testing.T) {
 	s := wallLifecycleFixture410430(t)
 	pos := image.Pt(2, 2)
 	older := s.CreateAtGrid(pos)
-	older.Flags4 = wall.FlagDoor
+	older.WallFlags = wall.FlagDoor
 	newer := s.CreateAtGrid(pos)
 	s.CreateAtGrid(image.Pt(3, 2)) // the legacy lookup skips odd cells
 	s.CreateAtGrid(image.Pt(4, 2))
@@ -165,9 +165,9 @@ func TestMapWallRectMatchesGridLookup(t *testing.T) {
 		}
 	}
 	check()
-	older.Flags4 = 0
+	older.WallFlags = 0
 	check()
-	newer.Flags4 |= wall.FlagBroken
+	newer.WallFlags |= wall.FlagBroken
 	check()
 	s.DeleteAtGrid(pos)
 	check()

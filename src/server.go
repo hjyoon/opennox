@@ -665,7 +665,7 @@ func sendSecretWallState519660(players []*server.Player, wl *server.Wall, open b
 	}
 	var packet [3]byte
 	packet[0] = byte(op)
-	binary.LittleEndian.PutUint16(packet[1:], wl.Field10)
+	binary.LittleEndian.PutUint16(packet[1:], wl.ReplicationID)
 	for _, pl := range players {
 		if pl == nil || !pl.IsActive() || pl.PlayerUnit == nil {
 			continue

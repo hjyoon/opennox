@@ -17,7 +17,7 @@ import (
 func TestSecretWallStateNativeLayout4DF120(t *testing.T) {
 	wall, unit, update, player := server.Wall{}, server.Object{}, server.PlayerUpdateData{}, server.Player{}
 	prefix := unsafe.Offsetof(unit.ScriptPickup) + unsafe.Sizeof(unit.ScriptPickup)
-	want := [8]uintptr{unsafe.Offsetof(wall.Field10), unsafe.Sizeof(wall), unsafe.Offsetof(unit.ObjClass), unsafe.Offsetof(unit.UpdateData), prefix, unsafe.Offsetof(update.Player), unsafe.Offsetof(player.PlayerInd), unsafe.Offsetof(update.QuestWarpGate) + unsafe.Sizeof(update.QuestWarpGate)}
+	want := [8]uintptr{unsafe.Offsetof(wall.ReplicationID), unsafe.Sizeof(wall), unsafe.Offsetof(unit.ObjClass), unsafe.Offsetof(unit.UpdateData), prefix, unsafe.Offsetof(update.Player), unsafe.Offsetof(player.PlayerInd), unsafe.Offsetof(update.QuestWarpGate) + unsafe.Sizeof(update.QuestWarpGate)}
 	if got := secretWallOriginalLayout4DF120(); got != want {
 		t.Fatal("independent C/native wall, object, update and player layouts", got, want)
 	}
@@ -42,7 +42,7 @@ func secretWallLivePlayersFixture4DF120(t *testing.T) (*server.Server, *server.W
 	t.Cleanup(func() { GetServer = old })
 	wall, freeWall := alloc.NewHigh(server.Wall{})
 	t.Cleanup(freeWall)
-	wall.Field10 = 0x9234
+	wall.ReplicationID = 0x9234
 	var units [2]*server.Object
 	for i := 0; i < 3; i++ {
 		pl := s.Players.NewRaw(500 + i)
@@ -98,7 +98,7 @@ func TestSecretWallStateActualCBefore4DF120(t *testing.T) {
 		}
 		for _, unit := range units {
 			id, recipient := secretWallOriginalControls4DF120(wall, unit)
-			if id != wall.Field10 || recipient != (*server.PlayerUpdateData)(unit.UpdateData).Player.PlayerInd {
+			if id != wall.ReplicationID || recipient != (*server.PlayerUpdateData)(unit.UpdateData).Player.PlayerInd {
 				t.Fatal("typed C wall and complete object/update/player pointer-chain controls")
 			}
 		}

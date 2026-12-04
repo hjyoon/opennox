@@ -37,7 +37,7 @@ var arrowCollideCall4EB490 = func(source, target *server.Object, collision unsaf
 				return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
 			},
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-				srv.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
+				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 			},
 			DelayedDelete: srv.DelayedDelete,
 			ApplyAttackEffect: func(source, owner *server.Object, attack *server.ArrowAttackData) {
@@ -141,7 +141,7 @@ var boomCollideCall4E9770 = func(source, target *server.Object, collision unsafe
 				return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
 			},
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-				srv.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
+				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 			},
 			MapDamageUnits: func(
 				pos types.Pointf,
@@ -202,7 +202,7 @@ var deathBallFragmentCollideCall4E9FE0 = func(source, target *server.Object, col
 		(*types.Pointf)(collision),
 		server.DeathBallFragmentCollideRuntime4E9FE0{
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-				srv.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
+				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 			},
 			DelayedDelete: srv.DelayedDelete,
 		},
@@ -354,7 +354,7 @@ var monsterArrowCollideCall4EB800 = func(source, target *server.Object, collisio
 				return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
 			},
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-				srv.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
+				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 			},
 			DelayedDelete: srv.DelayedDelete,
 		},
@@ -411,7 +411,7 @@ var pixieCollideCall4EA080 = func(source, target *server.Object, collision unsaf
 			},
 			ChangeOwner: Nox_xxx_changeOwner_52BE40,
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-				srv.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
+				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 			},
 			DelayedDelete:   srv.DelayedDelete,
 			InversionEffect: InversionEffectPointer4E03D0(),
@@ -436,7 +436,7 @@ var playerCollideCall4E8460 = func(player, other *server.Object, collision unsaf
 				Nox_xxx_buffApplyTo_4FF380(obj, enchant, int(duration), int(uint8(power)))
 			},
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-				srv.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
+				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 			},
 			DamageClear: func(obj *server.Object, damage int32) {
 				Nox_xxx_unitDamageClear_4EE5E0(obj, int(damage))
@@ -478,7 +478,7 @@ var projectileCollideCall4E87B0 = func(projectile, other *server.Object, collisi
 				return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
 			},
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-				srv.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
+				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 			},
 			DelayedDelete: srv.DelayedDelete,
 		},
@@ -493,7 +493,7 @@ var projectileSparkCollideCall4E8880 = func(projectile, other *server.Object, co
 		collision,
 		server.ProjectileSparkCollideRuntime4E8880{
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-				srv.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
+				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 			},
 			DelayedDelete: srv.DelayedDelete,
 		},
@@ -732,7 +732,7 @@ var wallReflectSparkCollideCall4EA200 = func(source, target *server.Object, coll
 		(*types.Pointf)(collision),
 		server.WallReflectSparkCollideRuntime4EA200{
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-				srv.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
+				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 			},
 			DelayedDelete: srv.DelayedDelete,
 		},

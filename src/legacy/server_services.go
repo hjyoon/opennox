@@ -102,9 +102,9 @@ type Server interface {
 	PathPositionWalkable_50B810(obj *server.Object, pos *types.Pointf) bool
 	ShopCancelSessionNative510DC0(session *server.TradeSession) bool
 	ClearQuestShopSessionNative510E20(playerIndex int) bool
-	Nox_xxx_mapDamageToWalls_534FC0(rect image.Rectangle, pos types.Pointf, rad float32, dmg int, dtyp object.DamageType, who *server.Object) bool
-	Nox_xxx_damageToMap_534BC0(gx, gy int, dmg int, dtyp object.DamageType, who *server.Object) int
-	Nox_xxx_wall_4DF1E0(a1 int)
+	DamageWallsInArea_534FC0(rect image.Rectangle, pos types.Pointf, rad float32, dmg int, dtyp object.DamageType, who *server.Object) bool
+	DamageWallAt_534BC0(gx, gy int, dmg int, dtyp object.DamageType, who *server.Object) int
+	SendWallAndDoorState_4DF1E0(a1 int)
 }
 
 var (

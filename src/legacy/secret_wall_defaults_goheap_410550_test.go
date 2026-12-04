@@ -136,8 +136,8 @@ func TestSecretWallNativePinnedGoHeap410550(t *testing.T) {
 			}
 			nodes := [3]*server.SecretWall{new(server.SecretWall), new(server.SecretWall), new(server.SecretWall)}
 			walls := [2]*server.Wall{new(server.Wall), new(server.Wall)}
-			walls[0].Field10 = 0x1111
-			walls[1].Field10 = 0x2222
+			walls[0].ReplicationID = 0x1111
+			walls[1].ReplicationID = 0x2222
 			nodes[0].Next = nodes[1]
 			nodes[1].Next = nodes[2]
 			nodes[0].Wall = walls[0]

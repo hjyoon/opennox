@@ -166,7 +166,7 @@ func (a *abilityHarpoon) Collide(bolt *server.Object, targ *server.Object, colli
 		LoadDamage:  func() int32 { return a.damage },
 		StoreDamage: func(value int32) { a.damage = value },
 		DamageMap: func(x, y, damage int32, typ object.DamageType, source *server.Object) {
-			a.s.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), typ, source)
+			a.s.DamageWallAt_534BC0(int(x), int(y), int(damage), typ, source)
 		},
 		DisableAbility: a.s.abilities.DisableAbility,
 		DelayedDelete:  a.s.DelayedDelete,

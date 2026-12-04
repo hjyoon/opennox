@@ -58,7 +58,7 @@ func aiVisibleDependencyWall546A70(t *testing.T, s *Server) {
 	if err := s.Walls.ReadWall(f); err != nil {
 		t.Fatal(err)
 	}
-	if s.Walls.DefByInd(0) == nil || s.Walls.DefByInd(0).Flags32 != 0 {
+	if s.Walls.DefByInd(0) == nil || s.Walls.DefByInd(0).Flags != 0 {
 		t.Fatal("ordinary wall definition was not loaded")
 	}
 }
@@ -113,7 +113,7 @@ func TestAIVisibleLocationDependency546A70NativeStack(t *testing.T) {
 							if wall == nil {
 								t.Fatal("cannot create indexed wall")
 							}
-							wall.Dir0 = byte(server.WallDirCross)
+							wall.Direction = byte(server.WallDirCross)
 						}
 						var selected *server.Object
 						if mode != "nil-target" {

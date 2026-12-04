@@ -24,7 +24,7 @@ type gameServerReadyFixture struct {
 
 func (s *gameServerReadyFixture) S() *server.Server { return s.srv }
 
-func (s *gameServerReadyFixture) Nox_xxx_wall_4DF1E0(index int) {
+func (s *gameServerReadyFixture) SendWallAndDoorState_4DF1E0(index int) {
 	s.walls(index)
 }
 

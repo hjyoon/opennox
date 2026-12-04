@@ -48,7 +48,7 @@ func meteorUpdateNative53D6E0(source *server.Object) {
 			)
 		},
 		DamageWalls: func(rect image.Rectangle, position types.Pointf, radius float32, damage int, damageType object.DamageType, source *server.Object) {
-			outer.Nox_xxx_mapDamageToWalls_534FC0(rect, position, radius, damage, damageType, source)
+			outer.DamageWallsInArea_534FC0(rect, position, radius, damage, damageType, source)
 		},
 		DamageSource:  GetDoDamageWalls,
 		DelayedDelete: outer.DelayedDelete,

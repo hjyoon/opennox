@@ -10,13 +10,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func (c *Client) ReadWalls(f *binfile.MemFile) error {
+func (c *Client) ReadWalls(file *binfile.MemFile) error {
 	wdefs := c.Server.Walls.Defs()
 	if len(wdefs) == 0 {
 		return errors.New("no server wall definitions")
 	}
-	f.Skip(4)
-	name, _ := f.ReadString8()
+	file.Skip(4)
+	name, _ := file.ReadString8()
 	ind := -1
 	for i := range wdefs {
 		p := &wdefs[i]
@@ -29,45 +29,45 @@ func (c *Client) ReadWalls(f *binfile.MemFile) error {
 		return fmt.Errorf("wall definition not found: %q", name)
 	}
 	p := &wdefs[ind]
-	p.Sprite8432 = [4][15][16]unsafe.Pointer{}
-	f.Skip(14)
-	v31 := f.ReadU64Align()
-	for i := 0; i < int(v31); i++ {
-		if i >= len(p.Brick43) {
+	p.Sprites = [4][15][16]unsafe.Pointer{}
+	file.Skip(14)
+	brickCount := file.ReadU64Align()
+	for i := 0; i < int(brickCount); i++ {
+		if i >= len(p.BrickNames) {
 			return errors.New("too many wall sub defs")
 		}
-		f.SkipString8()
+		file.SkipString8()
 	}
-	f.SkipString8()
-	f.SkipString8()
-	f.SkipString8()
-	f.Skip(1)
+	file.SkipString8()
+	file.SkipString8()
+	file.SkipString8()
+	file.Skip(1)
 
 	for dir := server.WallDirUp; dir <= server.WallDirLeftHalfArrowUp; dir++ {
-		v35 := f.ReadU64Align()
-		if v35 >= 16 {
+		variationCount := file.ReadU64Align()
+		if variationCount >= 16 {
 			return errors.New("too many wall sprite defs")
 		}
-		for jj := 0; jj < int(v35); jj++ {
-			for kk := 0; kk < 4; kk++ {
-				v1 := int(f.ReadI32())
-				v2 := int(f.ReadI32())
-				p.DrawOffs752[kk][dir][jj] = image.Pt(v1, v2)
-				v21 := int(f.ReadI32())
+		for variation := 0; variation < int(variationCount); variation++ {
+			for variant := 0; variant < 4; variant++ {
+				drawX := int(file.ReadI32())
+				drawY := int(file.ReadI32())
+				p.DrawOffsets[variant][dir][variation] = image.Pt(drawX, drawY)
+				imageIndex := int(file.ReadI32())
 				var (
-					v41   byte
-					bname string
+					externalImageType byte
+					externalImageName string
 				)
-				if v21 == -1 {
-					v41 = f.ReadU8()
-					bname, _ = f.ReadString8()
+				if imageIndex == -1 {
+					externalImageType = file.ReadU8()
+					externalImageName, _ = file.ReadString8()
 				}
-				img := c.Render().Bag.ImageRef(v21, v41, bname)
-				p.Sprite8432[kk][dir][jj] = unsafe.Pointer(img.C())
+				img := c.Render().Bag.ImageRef(imageIndex, externalImageType, externalImageName)
+				p.Sprites[variant][dir][variation] = unsafe.Pointer(img.C())
 			}
 		}
 	}
-	if f.ReadU32() != 0x454E4420 { // "END "
+	if file.ReadU32() != 0x454E4420 { // "END "
 		return errors.New("expected section end")
 	}
 	return nil

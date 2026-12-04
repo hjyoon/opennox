@@ -30,7 +30,7 @@ func TestWallDrawUsesNativeImagePointers(t *testing.T) {
 		t.Fatalf("wall image pointer round trip = %#x, want %#x", got, addr)
 	}
 	var def server.WallDef
-	def.Sprite8432[2][3][4] = image
+	def.Sprites[2][3][4] = image
 	if got := def.Sprite(3, 4, 2); got != image {
 		t.Fatalf("wall definition image = %p, want %p", got, image)
 	}
@@ -42,13 +42,13 @@ func TestWallDrawUsesNativeViewportCoordinates(t *testing.T) {
 		Screen: image.Rect(111, 222, 333, 444),
 		World:  image.Rect(1000, 2000, 3000, 4000),
 	}
-	wall := server.Wall{X5: 50, Y6: 70}
+	wall := server.Wall{GridX: 50, GridY: 70}
 
 	x, y := cfixture.ClientWallScreenPosition473C10(vp.C(), wall.C())
-	if want := vp.Screen.Min.X + 23*int(wall.X5) - vp.World.Min.X; x != want {
+	if want := vp.Screen.Min.X + 23*int(wall.GridX) - vp.World.Min.X; x != want {
 		t.Errorf("wall screen x = %d, want %d", x, want)
 	}
-	if want := vp.Screen.Min.Y + 23*int(wall.Y6) - vp.World.Min.Y; y != want {
+	if want := vp.Screen.Min.Y + 23*int(wall.GridY) - vp.World.Min.Y; y != want {
 		t.Errorf("wall screen y = %d, want %d", y, want)
 	}
 }

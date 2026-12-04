@@ -24,9 +24,9 @@ func highAddressWall48EA70(t *testing.T) *server.Wall {
 
 func TestFindSecretWallByIDNative48EA70PreservesHighAddressPointers(t *testing.T) {
 	firstWall := highAddressWall48EA70(t)
-	firstWall.Field10 = 0x1111
+	firstWall.ReplicationID = 0x1111
 	want := highAddressWall48EA70(t)
-	want.Field10 = 0x9234
+	want.ReplicationID = 0x9234
 	second := &server.SecretWall{Wall: want}
 	first := &server.SecretWall{Next: second, Wall: firstWall}
 
@@ -83,7 +83,7 @@ func TestHandleMagicWallChangeOrAddNative48EA70(t *testing.T) {
 	wantPacket := append([]byte(nil), packet...)
 	pos := image.Pt(0x24, 0x36)
 	wl := highAddressWall48EA70(t)
-	wl.X5, wl.Y6, wl.Health7 = byte(pos.X), byte(pos.Y), 77
+	wl.GridX, wl.GridY, wl.Health = byte(pos.X), byte(pos.Y), 77
 	var calls []string
 	hooks := wallStateHooks48EA70{
 		connected: func() bool { calls = append(calls, "connected"); return true },
@@ -102,8 +102,8 @@ func TestHandleMagicWallChangeOrAddNative48EA70(t *testing.T) {
 	if got := handleWallStateNative48EA70(netmsg.MSG_CHANGE_OR_ADD_WALL_MAGIC, packet, hooks); got != 6 {
 		t.Fatalf("consumed bytes = %d, want 6", got)
 	}
-	if wl.Tile1 != 0xa1 || wl.Dir0 != 0xb2 || wl.Field2 != 0xc3 || wl.Health7 != 77 {
-		t.Fatalf("wall fields = tile %#x dir %#x field %#x health %d", wl.Tile1, wl.Dir0, wl.Field2, wl.Health7)
+	if wl.TileIndex != 0xa1 || wl.Direction != 0xb2 || wl.Variation != 0xc3 || wl.Health != 77 {
+		t.Fatalf("wall fields = tile %#x dir %#x field %#x health %d", wl.TileIndex, wl.Direction, wl.Variation, wl.Health)
 	}
 	if want := []string{"connected", "lookup"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("existing-wall calls = %v, want %v", calls, want)
@@ -113,7 +113,7 @@ func TestHandleMagicWallChangeOrAddNative48EA70(t *testing.T) {
 	}
 
 	created := highAddressWall48EA70(t)
-	created.X5, created.Y6 = byte(pos.X), byte(pos.Y)
+	created.GridX, created.GridY = byte(pos.X), byte(pos.Y)
 	calls = nil
 	hooks.wallAtGrid = func(got image.Point) *server.Wall {
 		calls = append(calls, "lookup")
@@ -129,8 +129,8 @@ func TestHandleMagicWallChangeOrAddNative48EA70(t *testing.T) {
 	if got := handleWallStateNative48EA70(netmsg.MSG_CHANGE_OR_ADD_WALL_MAGIC, packet, hooks); got != 6 {
 		t.Fatalf("created consumed bytes = %d, want 6", got)
 	}
-	if created.Tile1 != 0xa1 || created.Dir0 != 0xb2 || created.Field2 != 0xc3 {
-		t.Fatalf("created wall fields = tile %#x dir %#x field %#x", created.Tile1, created.Dir0, created.Field2)
+	if created.TileIndex != 0xa1 || created.Direction != 0xb2 || created.Variation != 0xc3 {
+		t.Fatalf("created wall fields = tile %#x dir %#x field %#x", created.TileIndex, created.Direction, created.Variation)
 	}
 	if want := []string{"connected", "lookup", "create"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("created-wall calls = %v, want %v", calls, want)
@@ -140,7 +140,7 @@ func TestHandleMagicWallChangeOrAddNative48EA70(t *testing.T) {
 func TestHandleMagicWallRemoveNative48EA70(t *testing.T) {
 	packet := []byte{byte(netmsg.MSG_REMOVE_WALL_MAGIC), 0x24, 0x36, 0xee}
 	wl := highAddressWall48EA70(t)
-	wl.X5, wl.Y6 = 0x24, 0x36
+	wl.GridX, wl.GridY = 0x24, 0x36
 	var deleted image.Point
 	hooks := wallStateHooks48EA70{
 		connected: func() bool { return true },

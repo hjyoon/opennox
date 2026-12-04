@@ -83,7 +83,7 @@ func mapStageWall(x, y int8) *mapStagedWall {
 		game4SupportFree(unsafe.Pointer(node))
 		return nil
 	}
-	node.wall.X5, node.wall.Y6 = byte(x), byte(y)
+	node.wall.GridX, node.wall.GridY = byte(x), byte(y)
 	node.next = mapStaging.wallHead
 	if node.next != nil {
 		node.next.previous = node
@@ -94,7 +94,7 @@ func mapStageWall(x, y int8) *mapStagedWall {
 
 func mapStagedWallAt(x, y int32) *mapStagedWall {
 	for node := mapStaging.wallHead; node != nil; node = node.next {
-		if int32(node.wall.X5) == x && int32(node.wall.Y6) == y {
+		if int32(node.wall.GridX) == x && int32(node.wall.GridY) == y {
 			return node
 		}
 	}
@@ -144,8 +144,8 @@ func FreeMapgenWallList503F40(freePayloads bool) {
 	for node := mapStaging.wallHead; node != nil; {
 		next := node.next
 		if node.wall != nil {
-			if freePayloads && node.wall.Flags4&wall.FlagSecret != 0 {
-				game4SupportFree(node.wall.Data)
+			if freePayloads && node.wall.WallFlags&wall.FlagSecret != 0 {
+				game4SupportFree(node.wall.ServerAttachment)
 			}
 			game4SupportFree(unsafe.Pointer(node.wall))
 		}

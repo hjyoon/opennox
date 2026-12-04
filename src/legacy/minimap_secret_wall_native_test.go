@@ -81,14 +81,14 @@ func TestSecretWallMinimap472600NativeStateAndLegacyOffset(t *testing.T) {
 
 func TestMinimap472600UsesNativeSecretWallState(t *testing.T) {
 	secret := server.SecretWall{}
-	tile := server.Wall{Flags4: wall.FlagSecret, Field12: 1, Data: unsafe.Pointer(&secret)}
+	tile := server.Wall{WallFlags: wall.FlagSecret, Explored: 1, ServerAttachment: unsafe.Pointer(&secret)}
 	for state := range 256 {
 		secret.State = byte(state)
 		if visible := minimapWallVisible(&tile); visible != (state != 2 && state != 3) {
 			t.Fatalf("secret state %d: visible=%t", state, visible)
 		}
 	}
-	tile.Flags4 |= wall.FlagBroken
+	tile.WallFlags |= wall.FlagBroken
 	secret.State = 0
 	if minimapWallVisible(&tile) {
 		t.Fatal("broken open secret wall is visible")

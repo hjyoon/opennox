@@ -108,8 +108,8 @@ func TestWallDestroyedActualCProduction4DF0A0(t *testing.T) {
 			if frames == 1 {
 				switch mode {
 				case "cached-wall":
-					wall.Field10 = 0x55aa
-					binary.LittleEndian.PutUint16(want[0][unsafe.Offsetof(wall.Field10):], 0x55aa)
+					wall.ReplicationID = 0x55aa
+					binary.LittleEndian.PutUint16(want[0][unsafe.Offsetof(wall.ReplicationID):], 0x55aa)
 				case "live-disconnect":
 					lastPlayer.Active = 0
 					want[playerRecords[lastPlayer]][unsafe.Offsetof(lastPlayer.Active)] = 0

@@ -74,9 +74,9 @@ func wallAttachNativeOffsets410390() [5]uintptr {
 	return [5]uintptr{
 		unsafe.Offsetof(drawable.PosVec) + unsafe.Offsetof(drawable.PosVec.X),
 		unsafe.Offsetof(drawable.PosVec) + unsafe.Offsetof(drawable.PosVec.Y),
-		unsafe.Offsetof(wall.Flags4),
-		unsafe.Offsetof(wall.ClientData),
-		unsafe.Offsetof(wall.Field8),
+		unsafe.Offsetof(wall.WallFlags),
+		unsafe.Offsetof(wall.ClientDoorDrawable),
+		unsafe.Offsetof(wall.AudioZoneWord),
 	}
 }
 

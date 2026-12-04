@@ -80,7 +80,7 @@ func playerCollideNative4E8460(
 			deps.applyEnchant(obj, EnchantID(enchant), duration, power)
 		},
 		collisionWall: func(obj *Object) *Wall { return obj.UpdateDataPlayer().CollisionWall },
-		wallTile:      func(wall *Wall) uint8 { return wall.Tile1 },
+		wallTile:      func(wall *Wall) uint8 { return wall.TileIndex },
 		wallFlags:     deps.wallFlags,
 		audio:         deps.audio,
 		newPosY:       func(obj *Object) float32 { return obj.NewPos.Y },
@@ -145,7 +145,7 @@ func (s *Server) PlayerCollide4E8460(
 			target.CallDamage(source, attacker, int(damage), damageType)
 		},
 		applyEnchant: runtime.ApplyEnchant,
-		wallFlags:    func(tile uint8) uint32 { return s.Walls.DefByInd(int(tile)).Flags32 },
+		wallFlags:    func(tile uint8) uint32 { return s.Walls.DefByInd(int(tile)).Flags },
 		audio: func(id uint32, obj *Object, kind int32, code uint32) {
 			s.Audio.EventObj(sound.ID(id), obj, int(kind), code)
 		},

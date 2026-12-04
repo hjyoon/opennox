@@ -62,8 +62,8 @@ func TestMapgenWallStripsNative(t *testing.T) {
 	srv.Walls.EachWallRaw(func(wall *server.Wall) bool {
 		pos := wall.GridPos()
 		dir, present := want[pos]
-		if !present || wall.Dir0 != dir || wall.Tile1 != 0 || wall.Flags4 != 0x80 {
-			t.Errorf("unexpected wall at %v with direction %d, tile %d, flags %#x", pos, wall.Dir0, wall.Tile1, wall.Flags4)
+		if !present || wall.Direction != dir || wall.TileIndex != 0 || wall.WallFlags != 0x80 {
+			t.Errorf("unexpected wall at %v with direction %d, tile %d, flags %#x", pos, wall.Direction, wall.TileIndex, wall.WallFlags)
 		}
 		delete(want, pos)
 		return true
@@ -92,7 +92,7 @@ func TestMapgenWallJunctionsNative(t *testing.T) {
 			if result != int32(mask)-3 || *direction != 13 || wall != nil {
 				t.Fatalf("mask %#x: result %d, direction %d, wall %v", mask, result, *direction, wall)
 			}
-		} else if result != 1 || *direction != uint32(kind) || wall == nil || wall.Dir0 != byte(kind) {
+		} else if result != 1 || *direction != uint32(kind) || wall == nil || wall.Direction != byte(kind) {
 			t.Fatalf("mask %#x: result %d, direction %d, wall %v, want junction type %d", mask, result, *direction, wall, kind)
 		}
 	}
@@ -107,15 +107,15 @@ func TestMapgenWallPlacementNative(t *testing.T) {
 	*direction = 0
 
 	definition := srv.Walls.DefByInd(0)
-	definition.Field749 = 5
-	definition.Variations12272[0][0] = 5
-	definition.Variations12272[0][2] = 5
+	definition.VariationPeriod = 5
+	definition.VariationCounts[0][0] = 5
+	definition.VariationCounts[0][2] = 5
 	first := image.Pt(128, 128)
 	if got := cfixture.MapgenWallPlacementFixture(0, 0); got != 1 {
 		t.Fatalf("new wall returned %d", got)
 	}
 	wall := srv.Walls.GetWallAtGridRaw(first)
-	if wall == nil || wall.Dir0 != 0 || wall.Field2 != 3 || wall.Flags4 != 0x80 {
+	if wall == nil || wall.Direction != 0 || wall.Variation != 3 || wall.WallFlags != 0x80 {
 		t.Fatalf("new wall has unexpected direction, variation or flags at %v", first)
 	}
 	if got := cfixture.MapgenWallPlacementFixture(16.263456, 0); got != 0 {
@@ -125,17 +125,17 @@ func TestMapgenWallPlacementNative(t *testing.T) {
 	*direction = 1
 	sub_526C80(1)
 	cfixture.EnableMapgenWallFixtureRepeat()
-	if got := cfixture.MapgenWallPlacementFixture(0, 0); got != 1 || wall.Dir0 != 2 || wall.Field2 != 3 {
-		t.Fatalf("merged wall returned %d with direction %d and variation %d", got, wall.Dir0, wall.Field2)
+	if got := cfixture.MapgenWallPlacementFixture(0, 0); got != 1 || wall.Direction != 2 || wall.Variation != 3 {
+		t.Fatalf("merged wall returned %d with direction %d and variation %d", got, wall.Direction, wall.Variation)
 	}
 
-	definition.Field749 = 0
-	definition.Variations12272[0][1] = 5
+	definition.VariationPeriod = 0
+	definition.VariationCounts[0][1] = 5
 	second := image.Pt(129, 129)
 	if got := cfixture.MapgenWallPlacementFixture(0, 32.526913); got != 1 {
 		t.Fatalf("wall with empty repeat period returned %d", got)
 	}
-	if placed := srv.Walls.GetWallAtGridRaw(second); placed == nil || placed.Dir0 != 1 || placed.Field2 != 0 {
+	if placed := srv.Walls.GetWallAtGridRaw(second); placed == nil || placed.Direction != 1 || placed.Variation != 0 {
 		t.Fatalf("wall with empty repeat period has unexpected direction or variation at %v", second)
 	}
 

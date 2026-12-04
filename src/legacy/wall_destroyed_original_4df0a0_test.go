@@ -137,7 +137,7 @@ func TestWallDestroyedOriginal4DF0A0(t *testing.T) {
 						}
 						return players[index]
 					}
-					wall.Field10 = in.WallID
+					wall.ReplicationID = in.WallID
 					for i := range units {
 						units[i].ObjClass = object.Class(in.Classes[i])
 						storeWallFixturePointerBits(buf, 0x1000+i*0x800+int(unsafe.Offsetof(server.Object{}.UpdateData)), updateAt(in.Updates[i]))
@@ -160,7 +160,7 @@ func TestWallDestroyedOriginal4DF0A0(t *testing.T) {
 							}
 							switch e.Field {
 							case "wall":
-								wall.Field10 = uint16(e.Value)
+								wall.ReplicationID = uint16(e.Value)
 								writeExpected(0x200+int(layout[0]), 2, uint64(e.Value))
 							case "update":
 								storeWallFixturePointerBits(buf, 0x1000+e.Slot*0x800+int(unsafe.Offsetof(server.Object{}.UpdateData)), updateAt(e.Value))

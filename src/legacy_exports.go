@@ -338,7 +338,7 @@ func init() {
 	legacy.Nox_xxx_collideGlyph_4E9A00 = nox_xxx_collideGlyph_4E9A00
 	legacy.Sub_41CC00 = sub_41CC00
 	legacy.Nox_xxx_playerSendMOTD_4DD140 = nox_xxx_playerSendMOTD_4DD140
-	legacy.Sub_526CA0 = sub_526CA0
+	legacy.SelectMapgenWallDefinition_526CA0 = selectMapgenWallDefinition_526CA0
 	legacy.Nox_xxx_playerSetState_4FA020 = nox_xxx_playerSetState_4FA020
 	legacy.Nox_xxx_mapSetWallInGlobalDir0pr1_5004D0 = func() {
 		noxServer.spells.walls.switchToPrevDir()

@@ -21,7 +21,7 @@ type wallStateHooks48EA70 struct {
 
 func findSecretWallByIDNative48EA70(first *server.SecretWall, id uint16) *server.Wall {
 	for it := first; it != nil; it = it.NextWall() {
-		if it.Wall.Field10 == id {
+		if it.Wall.ReplicationID == id {
 			return it.Wall
 		}
 	}
@@ -66,9 +66,9 @@ func handleWallStateNative48EA70(op netmsg.Op, data []byte, hooks wallStateHooks
 			wl = hooks.createAtGrid(pos)
 		}
 		if wl != nil {
-			wl.Tile1 = data[1]
-			wl.Dir0 = data[2]
-			wl.Field2 = data[3]
+			wl.TileIndex = data[1]
+			wl.Direction = data[2]
+			wl.Variation = data[3]
 		}
 		return size
 

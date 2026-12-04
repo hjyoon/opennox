@@ -126,8 +126,8 @@ func TestAPIWorldSnapshotR316OwnsBytesBeforeHTTPAndPreservesFormat(t *testing.T)
 		player.Info().SetName("Original Player")
 		inactive.Active = 0
 		inactive.SetName("Inactive Slot")
-		w1.Flags4, w1.Data, w1.Health7, w1.Tile1 = wall.FlagDoor, unsafe.Pointer(obj), 77, 5
-		w2.Health7, w2.Tile1 = 41, 9
+		w1.WallFlags, w1.ServerAttachment, w1.Health, w1.TileIndex = wall.FlagDoor, unsafe.Pointer(obj), 77, 5
+		w2.Health, w2.TileIndex = 41, 9
 		wp1.Index, wp1.PosVec, wp1.Flags = 11, types.Ptf(100.25, 200.5), 1
 		wp2.Index, wp2.PosVec, wp2.Flags2 = 12, types.Ptf(310.75, 420.125), 3
 		wp1.SetName("First Waypoint")
@@ -139,7 +139,7 @@ func TestAPIWorldSnapshotR316OwnsBytesBeforeHTTPAndPreservesFormat(t *testing.T)
 		obj.Extent, obj.ObjFlags, obj.PosVec = 18, 0, types.Pointf{}
 		player.SetName("Retired Player")
 		inactive.SetName("Retired Slot")
-		w1.Health7, w1.Tile1, w2.Health7, w2.Tile1 = 0, 0, 0, 0
+		w1.Health, w1.TileIndex, w2.Health, w2.TileIndex = 0, 0, 0, 0
 		wp1.PosVec, wp2.PosVec = types.Pointf{}, types.Pointf{}
 		wp1.SetName("Retired Waypoint")
 		wp2.SetName("Retired Waypoint")

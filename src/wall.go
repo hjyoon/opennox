@@ -19,23 +19,23 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func sub_526CA0(a1 string) int {
+func selectMapgenWallDefinition_526CA0(wallName string) int {
 	s := noxServer
-	a1 = strings.ToUpper(a1)
-	v1 := false
+	wallName = strings.ToUpper(wallName)
+	found := false
 	wdefs := s.Walls.Defs()
 	for i := range wdefs {
-		v3 := strings.ToUpper(wdefs[i].Name())
-		if v3 == a1 {
+		definitionName := strings.ToUpper(wdefs[i].Name())
+		if definitionName == wallName {
 			*memmap.PtrUint32(0x973F18, 35948) = uint32(i)
-			v1 = true
+			found = true
 		}
 	}
-	if a1 == "NONE" {
+	if wallName == "NONE" {
 		*memmap.PtrUint32(0x973F18, 35948) = math.MaxUint8
 		return 1
 	}
-	if v1 {
+	if found {
 		return 1
 	}
 	*memmap.PtrUint32(0x973F18, 35948) = 0
@@ -125,7 +125,7 @@ func (w *Wall) Def() *server.WallDef {
 	if w == nil {
 		return nil
 	}
-	return w.Server().Walls.DefByInd(int(w.Tile1))
+	return w.Server().Walls.DefByInd(int(w.TileIndex))
 }
 
 // Enable or disable (close or open) the wall.
@@ -143,7 +143,7 @@ func (w *Wall) Toggle() bool {
 }
 
 func (w *Wall) open() {
-	if !w.Flags4.Has(wall.FlagSecret) {
+	if !w.WallFlags.Has(wall.FlagSecret) {
 		return
 	}
 	secret := w.S().Secret()
@@ -166,7 +166,7 @@ func (w *Wall) open() {
 }
 
 func (w *Wall) close() {
-	if !w.Flags4.Has(wall.FlagSecret) {
+	if !w.WallFlags.Has(wall.FlagSecret) {
 		return
 	}
 	secret := w.S().Secret()
@@ -189,7 +189,7 @@ func (w *Wall) close() {
 }
 
 func (w *Wall) toggle() {
-	if !w.Flags4.Has(wall.FlagSecret) {
+	if !w.WallFlags.Has(wall.FlagSecret) {
 		return
 	}
 	if w.IsEnabled() {
@@ -201,209 +201,209 @@ func (w *Wall) toggle() {
 
 // Destroy (break) the wall.
 func (w *Wall) Destroy() {
-	w.Server().nox_xxx_wallPreDestroy_534DA0(w.GridPos())
+	w.Server().destroyBreakableWall_534DA0(w.GridPos())
 }
 
-func (s *Server) Nox_xxx_mapDamageToWalls_534FC0(rect image.Rectangle, pos types.Pointf, rad float32, dmg int, dtyp object.DamageType, who *server.Object) bool {
+func (s *Server) DamageWallsInArea_534FC0(gridBounds image.Rectangle, origin types.Pointf, radius float32, damage int, damageType object.DamageType, source *server.Object) bool {
 	var (
-		cos, sin float32
-		pts      [32]image.Point
+		cos, sin  float32
+		wallCells [32]image.Point
 	)
 	dir := 0
 	dirSet := false
-	if who != nil {
-		if who.Class().HasAny(object.MaskUnits) {
-			dir = int(who.Direction1)
+	if source != nil {
+		if source.Class().HasAny(object.MaskUnits) {
+			dir = int(source.Direction1)
 			dirSet = true
 		} else {
-			if !who.Class().HasAny(0x1001000) {
+			if !source.Class().HasAny(0x1001000) {
 				goto LABEL_10
 			}
-			v11 := who.InvHolder
-			if v11 == nil {
+			holder := source.InvHolder
+			if holder == nil {
 				goto LABEL_10
 			}
-			dir = int(v11.Direction1)
+			dir = int(holder.Direction1)
 			dirSet = true
 		}
 		cos, sin = server.SinCosDir(byte(dir))
 	}
 LABEL_10:
-	yi := rect.Min.Y
-	v33 := int32(yi)
-	v37 := rad * rad
-	v7 := 0
-	v25 := 0
-	for yi <= rect.Max.Y {
-		xi := rect.Min.X
-		v32 := int32(xi)
-		if rect.Min.X <= rect.Max.X {
-			v15p := pts[v7:]
-			for xi <= rect.Max.X {
+	yi := gridBounds.Min.Y
+	gridY := int32(yi)
+	radiusSquared := radius * radius
+	wallCount := 0
+	selectedCount := 0
+	for yi <= gridBounds.Max.Y {
+		xi := gridBounds.Min.X
+		gridX := int32(xi)
+		if gridBounds.Min.X <= gridBounds.Max.X {
+			remainingCells := wallCells[wallCount:]
+			for xi <= gridBounds.Max.X {
 				if s.Walls.GetWallAtGrid(image.Pt(xi, yi)) != nil {
-					v16 := func() types.Pointf {
+					damageCenter := func() types.Pointf {
 						if dirSet {
-							return who.PosVec
+							return source.PosVec
 						}
-						return pos
+						return origin
 					}()
-					v17 := float64(v32)
-					v35 := float32(v17)
-					v26 := float32(v17*23.0 + 11.5 - float64(v16.X))
-					v18 := float64(v33)
-					v31 := float32(v18)
-					v19 := v18*23.0 + 11.5 - float64(v16.Y)
-					v28 := float32(v19)
-					v20 := v19*float64(v28) + float64(v26*v26)
-					v30 := float32(v20)
-					if v20 < float64(v37) {
-						if !dirSet || float64(v30) <= 0.0 || (func() bool {
-							v21 := math.Sqrt(float64(v30)) + 0.5
-							v27 := float32(float64(v26) / v21)
-							return float64(v28)/v21*float64(sin)+float64(v27*cos) > 0.5
+					gridX64 := float64(gridX)
+					gridX32 := float32(gridX64)
+					offsetX := float32(gridX64*23.0 + 11.5 - float64(damageCenter.X))
+					gridY64 := float64(gridY)
+					gridY32 := float32(gridY64)
+					offsetY64 := gridY64*23.0 + 11.5 - float64(damageCenter.Y)
+					offsetY := float32(offsetY64)
+					distanceSquared64 := offsetY64*float64(offsetY) + float64(offsetX*offsetX)
+					distanceSquared := float32(distanceSquared64)
+					if distanceSquared64 < float64(radiusSquared) {
+						if !dirSet || float64(distanceSquared) <= 0.0 || (func() bool {
+							roundedDistance := math.Sqrt(float64(distanceSquared)) + 0.5
+							normalizedX := float32(float64(offsetX) / roundedDistance)
+							return float64(offsetY)/roundedDistance*float64(sin)+float64(normalizedX*cos) > 0.5
 						}()) {
-							var v38b types.Pointf
-							v38b.X = float32(float64(v35)*23.0 + 11.5)
-							v38b.Y = float32(float64(v31)*23.0 + 11.5)
-							var v36 image.Point
-							if (s.MapTraceRayAt(pos, v38b, nil, &v36, 1) || v36.X == xi && v36.Y == yi) && v25 < 32 {
-								v15p[0].X = xi
-								v15p[0].Y = yi
-								v25++
-								v15p = v15p[1:]
+							var wallCenter types.Pointf
+							wallCenter.X = float32(float64(gridX32)*23.0 + 11.5)
+							wallCenter.Y = float32(float64(gridY32)*23.0 + 11.5)
+							var blockingCell image.Point
+							if (s.MapTraceRayAt(origin, wallCenter, nil, &blockingCell, 1) || blockingCell.X == xi && blockingCell.Y == yi) && selectedCount < 32 {
+								remainingCells[0].X = xi
+								remainingCells[0].Y = yi
+								selectedCount++
+								remainingCells = remainingCells[1:]
 							}
 						}
 					}
 				}
 				xi++
-				v32 = int32(xi)
+				gridX = int32(xi)
 			}
-			v7 = v25
-			who = who
-			rect = rect
+			wallCount = selectedCount
+			source = source
+			gridBounds = gridBounds
 		}
 		yi++
-		v33 = int32(yi)
+		gridY = int32(yi)
 	}
-	if v7 <= 0 {
-		return v7 > 0
+	if wallCount <= 0 {
+		return wallCount > 0
 	}
-	it := pts[:]
+	it := wallCells[:]
 	for {
-		s.Nox_xxx_damageToMap_534BC0(it[0].X, it[0].Y, dmg, dtyp, who)
+		s.DamageWallAt_534BC0(it[0].X, it[0].Y, damage, damageType, source)
 		it = it[1:]
-		v7--
-		if v7 == 0 {
+		wallCount--
+		if wallCount == 0 {
 			break
 		}
-		who = who
+		source = source
 	}
-	v7 = v25
-	return v7 > 0
+	wallCount = selectedCount
+	return wallCount > 0
 }
-func (s *Server) Nox_xxx_damageToMap_534BC0(gx, gy int, dmg int, dtyp object.DamageType, who *server.Object) int {
+func (s *Server) DamageWallAt_534BC0(gx, gy int, damage int, damageType object.DamageType, source *server.Object) int {
 	wl := s.Walls.GetWallAtGrid(image.Pt(gx, gy))
 	if wl == nil {
 		return 0
 	}
-	if wl.Flags4.Has(wall.FlagBroken) {
+	if wl.WallFlags.Has(wall.FlagBroken) {
 		return 0
 	}
-	if !wl.Flags4.Has(wall.FlagBreakable) {
-		s.Sub_532FE0(s.Walls.DefByInd(int(wl.Tile1)).Field36, who)
+	if !wl.WallFlags.Has(wall.FlagBreakable) {
+		s.Sub_532FE0(s.Walls.DefByInd(int(wl.TileIndex)).Material, source)
 		return 0
 	}
 	var (
-		v7 *server.Object
-		v8 int
+		ownerPlayer     *server.Object
+		effectiveDamage int
 	)
-	if !noxflags.HasGame(4096) || who == nil || s.Walls.IsSysUse(wl) || (func() *server.Object {
-		v7 = who.FindOwnerChainPlayer()
-		return v7
+	if !noxflags.HasGame(4096) || source == nil || s.Walls.IsSysUse(wl) || (func() *server.Object {
+		ownerPlayer = source.FindOwnerChainPlayer()
+		return ownerPlayer
 	}()) == nil || (func() bool {
-		v8 = 99999999
-		return (int32(*(*uint8)(unsafe.Add(unsafe.Pointer(v7), 8))) & 4) == 0
+		effectiveDamage = 99999999
+		return (int32(*(*uint8)(unsafe.Add(unsafe.Pointer(ownerPlayer), 8))) & 4) == 0
 	}()) {
-		v8 = dmg
+		effectiveDamage = damage
 	}
-	if int(wl.Health7)-v8 <= 0 {
-		return s.nox_xxx_wallPreDestroy_534DA0(image.Pt(gx, gy))
+	if int(wl.Health)-effectiveDamage <= 0 {
+		return s.destroyBreakableWall_534DA0(image.Pt(gx, gy))
 	}
-	v10 := uint8(int8(int(wl.Health7) - v8))
-	v11 := int(wl.Tile1)
-	wl.Health7 = v10
-	var v17 types.Pointf
-	v17.X = float32(float64(gx)*23.0 + 11.5)
-	v17.Y = float32(float64(gy)*23.0 + 11.5)
-	if btyp := int(s.Walls.DefByInd(v11).BrickType42); btyp != 0 {
-		bi := s.Rand.Logic.IntClamp(0, btyp-1)
-		bo := s.Walls.DefByInd(int(wl.Tile1)).BrickObject(bi)
-		brick := s.NewObjectByTypeID(bo)
+	remainingHealth := uint8(int8(int(wl.Health) - effectiveDamage))
+	definitionIndex := int(wl.TileIndex)
+	wl.Health = remainingHealth
+	var wallCenter types.Pointf
+	wallCenter.X = float32(float64(gx)*23.0 + 11.5)
+	wallCenter.Y = float32(float64(gy)*23.0 + 11.5)
+	if brickCount := int(s.Walls.DefByInd(definitionIndex).BrickCount); brickCount != 0 {
+		brickIndex := s.Rand.Logic.IntClamp(0, brickCount-1)
+		brickTypeName := s.Walls.DefByInd(int(wl.TileIndex)).BrickObject(brickIndex)
+		brick := s.NewObjectByTypeID(brickTypeName)
 		if brick != nil {
-			s.CreateObjectAt(brick, nil, v17)
-			v16 := float64(s.Rand.Logic.FloatClamp(10.0, 20.0))
-			asObjectS(brick).applyForce(v17, v16)
+			s.CreateObjectAt(brick, nil, wallCenter)
+			force := float64(s.Rand.Logic.FloatClamp(10.0, 20.0))
+			asObjectS(brick).applyForce(wallCenter, force)
 		}
 	}
-	s.Sub_533010(s.Walls.DefByInd(int(wl.Tile1)).Field36, who)
+	s.Sub_533010(s.Walls.DefByInd(int(wl.TileIndex)).Material, source)
 	return 0
 }
-func (s *Server) Nox_xxx_wall_4DF1E0(a1 int) {
+func (s *Server) SendWallAndDoorState_4DF1E0(recipient int) {
 	for it := s.Walls.FirstBreakable(); it != nil; it = it.Next() {
 		wl := it.Wall
-		if wl.Flags4.Has(wall.FlagBroken) {
-			s.Nox_xxx_wallSendDestroyed_4DF0A0(wl, a1)
+		if wl.WallFlags.Has(wall.FlagBroken) {
+			s.SendDestroyedWall_4DF0A0(wl, recipient)
 		}
 	}
-	sub_4DF2A0(int8(a1))
+	markSecretWallStateForPlayer_4DF2A0(int8(recipient))
 	if legacy.Sub_5071C0() {
-		s.Sub_507190(a1, 1)
+		s.Sub_507190(recipient, 1)
 	}
 	if !noxflags.HasGame(noxflags.GameModeQuest) {
 		return
 	}
 	for it := s.Objs.First(); it != nil; it = it.Next() {
 		if it.Class().Has(object.ClassDoor) && *(*byte)(unsafe.Add(it.UpdateData, 48)) != 0 {
-			s.Sub_4D6A20(a1, it)
+			s.Sub_4D6A20(recipient, it)
 		}
 	}
 	if s.Doors.Sub_4D72C0() {
 		v5 := s.Doors.Sub_4D72C0()
-		s.Sub_4D7280(a1, v5)
+		s.Sub_4D7280(recipient, v5)
 	}
 }
-func sub_4DF2A0(a1 int8) {
-	v1 := int32(1) << a1
+func markSecretWallStateForPlayer_4DF2A0(recipient int8) {
+	recipientBit := int32(1) << recipient
 	for it := nox_xxx_wallSecretGetFirstWall_410780(); it != nil; it = nox_xxx_wallSecretNext_410790(it) {
 		if it.Flags&8 != 0 {
-			it.PlayerBits |= uint32(v1)
+			it.PlayerBits |= uint32(recipientBit)
 		} else {
-			it.PlayerBits &^= uint32(v1)
+			it.PlayerBits &^= uint32(recipientBit)
 		}
 	}
 }
-func (s *Server) nox_xxx_wallPreDestroy_534DA0(pt image.Point) int {
-	wl := s.Walls.GetWallAtGrid(pt)
+func (s *Server) destroyBreakableWall_534DA0(gridPosition image.Point) int {
+	wl := s.Walls.GetWallAtGrid(gridPosition)
 	if wl == nil {
 		return 0
 	}
-	if !wl.Flags4.Has(wall.FlagBreakable) || wl.Flags4.Has(wall.FlagBroken) {
+	if !wl.WallFlags.Has(wall.FlagBreakable) || wl.WallFlags.Has(wall.FlagBroken) {
 		return 0
 	}
-	wl.Health7 = 0
+	wl.Health = 0
 	var pos types.Pointf
-	pos.X = float32(float64(pt.X)*23.0 + 11.5)
-	pos.Y = float32(float64(pt.Y)*23.0 + 11.5)
-	v4 := s.Walls.DefByInd(int(wl.Tile1)).BreakSound()
-	v5 := sound.ByName(v4)
-	s.Audio.EventPos(v5, pos, 0, 0)
+	pos.X = float32(float64(gridPosition.X)*23.0 + 11.5)
+	pos.Y = float32(float64(gridPosition.Y)*23.0 + 11.5)
+	breakSoundName := s.Walls.DefByInd(int(wl.TileIndex)).BreakSound()
+	breakSound := sound.ByName(breakSoundName)
+	s.Audio.EventPos(breakSound, pos, 0, 0)
 	s.Nox_xxx_netSendPointFx_522FF0(netmsg.MSG_FX_SMOKE_BLAST, pos)
 	if !noxflags.HasGame(noxflags.GameModeQuest) {
-		if bricks := s.Walls.DefByInd(int(wl.Tile1)).BrickType42; bricks != 0 {
+		if bricks := s.Walls.DefByInd(int(wl.TileIndex)).BrickCount; bricks != 0 {
 			brick := byte(s.Rand.Logic.IntClamp(0, int(bricks)-1))
 			cnt := s.Rand.Logic.IntClamp(3, 6)
 			for i := 0; i < cnt; i++ {
-				typID := s.Walls.DefByInd(int(wl.Tile1)).BrickObject(int(brick))
+				typID := s.Walls.DefByInd(int(wl.TileIndex)).BrickObject(int(brick))
 				if b := s.NewObjectByTypeID(typID); b != nil {
 					y := float32(s.Rand.Logic.FloatClamp(-2.0, 2.0) + float64(pos.Y))
 					x := float32(s.Rand.Logic.FloatClamp(-2.0, 2.0) + float64(pos.X))
@@ -421,8 +421,8 @@ func (s *Server) nox_xxx_wallPreDestroy_534DA0(pt image.Point) int {
 	if s.Walls.IsSysUse(wl) {
 		s.spells.walls.destroySysuse(wl)
 	} else {
-		s.Walls.BreakByID(wl.Field10)
-		s.Nox_xxx_wallSendDestroyed_4DF0A0(wl, 32)
+		s.Walls.BreakByID(wl.ReplicationID)
+		s.SendDestroyedWall_4DF0A0(wl, 32)
 	}
 	return 1
 }

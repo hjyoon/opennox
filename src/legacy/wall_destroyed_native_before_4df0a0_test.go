@@ -46,7 +46,7 @@ func TestWallDestroyedActualCBefore4DF0A0(t *testing.T) {
 		}
 		for _, unit := range units {
 			id, recipient := secretWallOriginalControls4DF120(wall, unit)
-			if id != wall.Field10 || recipient != (*server.PlayerUpdateData)(unit.UpdateData).Player.PlayerInd {
+			if id != wall.ReplicationID || recipient != (*server.PlayerUpdateData)(unit.UpdateData).Player.PlayerInd {
 				t.Fatal("typed C wall and complete object/update/player pointer-chain controls")
 			}
 		}

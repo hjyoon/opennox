@@ -40,15 +40,15 @@ func Nox_xxx_mapSaveMap_51E010(path string, compress int) bool {
 }
 
 func mapCountWalls51DEA0(wall *server.Wall, minX, minY *uint32) {
-	*minX = min(*minX, uint32(wall.X5))
-	*minY = min(*minY, uint32(wall.Y6))
+	*minX = min(*minX, uint32(wall.GridX))
+	*minY = min(*minY, uint32(wall.GridY))
 }
 
 func writeGeneratedMap51E140() bool {
 	minX := memmap.PtrUint32(0x5D4594, mapgenMinWallX)
 	minY := memmap.PtrUint32(0x5D4594, mapgenMinWallY)
 	*minX, *minY = 256, 256
-	GetServer().S().Walls.EachWallXxx(func(wall *server.Wall) bool {
+	GetServer().S().Walls.EachMapWall_410640(func(wall *server.Wall) bool {
 		mapCountWalls51DEA0(wall, minX, minY)
 		return true
 	})

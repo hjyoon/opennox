@@ -42,8 +42,8 @@ func TestForEachGroup502670NativeWaypointAndWall(t *testing.T) {
 	}
 
 	s.Walls.byPos = make([]*Wall, 1<<13)
-	wall1 := &Wall{X5: 2, Y6: 4}
-	wall2 := &Wall{X5: 8, Y6: 4}
+	wall1 := &Wall{GridX: 2, GridY: 4}
+	wall2 := &Wall{GridX: 8, GridY: 4}
 	for _, w := range []*Wall{wall1, wall2} {
 		ind, ok := wallArrayInd(w.GridPos())
 		if !ok {

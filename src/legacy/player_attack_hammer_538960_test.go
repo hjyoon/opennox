@@ -47,7 +47,7 @@ type playerAttackHammerServer538960 struct {
 	order      []string
 }
 
-func (s *playerAttackHammerServer538960) Nox_xxx_mapDamageToWalls_534FC0(
+func (s *playerAttackHammerServer538960) DamageWallsInArea_534FC0(
 	_ image.Rectangle, pos types.Pointf, radius float32, damage int, typ object.DamageType, who *server.Object,
 ) bool {
 	s.wallDamageCalls++

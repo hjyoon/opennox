@@ -94,17 +94,17 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 		}
 	}
 
-	center.Field2 = 7
-	outside.Flags4 |= wall.FlagWindow | wall.FlagBreakable | wall.FlagSecret
+	center.Variation = 7
+	outside.WallFlags |= wall.FlagWindow | wall.FlagBreakable | wall.FlagSecret
 	read(mapWindowWalls, encode(1, 9, 12))
-	if !center.Flags4.Has(wall.FlagWindow) || center.Field2 != 0 {
+	if !center.WallFlags.Has(wall.FlagWindow) || center.Variation != 0 {
 		t.Fatal("version 1 window did not clear the mapped wall variation")
 	}
 	checkWritten(mapWindowWalls, encode(2, 12, 12))
 
 	read(mapBreakableWalls, encode(1, 9, 12))
 	breakable := srv.Walls.FirstBreakable()
-	if !center.Flags4.Has(wall.FlagBreakable) || center.Field10 != 0 ||
+	if !center.WallFlags.Has(wall.FlagBreakable) || center.ReplicationID != 0 ||
 		breakable == nil || breakable.Wall != center || memmap.Uint32(0x5D4594, mapBreakableWallID) != 1 {
 		t.Fatal("breakable counter or server list did not track the mapped wall")
 	}
@@ -125,7 +125,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 	})
 	want := server.SecretWall{Next: (*server.SecretWall)(savedHead), X: 12, Y: 12, Wall: center, OpenWait: openWait,
 		Flags: 8, State: 3, OpenDelay: 23, PlayerBits: ^uint32(0)}
-	if *secret != want || *secretHead != unsafe.Pointer(secret) || center.Field10 != 0 ||
+	if *secret != want || *secretHead != unsafe.Pointer(secret) || center.ReplicationID != 0 ||
 		memmap.Uint32(0x5D4594, mapSecretWallID) != 1 {
 		t.Fatalf("secret wall = %+v, want %+v", *secret, want)
 	}
@@ -143,7 +143,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 	if *secretHead != unsafe.Pointer(secret) || temporary.Secret() == nil {
 		t.Fatal("temporary secret wall changed the live list")
 	}
-	if !alloc.TryFreePtr(temporary.Data) {
+	if !alloc.TryFreePtr(temporary.ServerAttachment) {
 		t.Error("temporary secret wall is not owned by the shared allocator")
 	}
 	temporary.SetData(nil)

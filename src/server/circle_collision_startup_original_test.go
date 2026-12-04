@@ -189,7 +189,7 @@ func testCircleCollisionOriginal(t *testing.T, row circleRowOriginal, tables map
 	if i.Update {
 		a.UpdateData = unsafe.Pointer(u)
 	}
-	*wall = Wall{X5: 15, Y6: 15, Dir0: i.WallType}
+	*wall = Wall{GridX: 15, GridY: 15, Direction: i.WallType}
 	label := func(p *Object) string {
 		switch p {
 		case a:

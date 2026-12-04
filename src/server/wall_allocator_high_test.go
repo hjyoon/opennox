@@ -41,7 +41,7 @@ func TestWallNativeAllocatorPolicies(t *testing.T) {
 					}
 				}
 				count := 0
-				for p := walls.freeList; p != nil; p = p.Next20 {
+				for p := walls.freeList; p != nil; p = p.NextInList {
 					if uintptr(unsafe.Pointer(p)) <= 0xffffffff {
 						t.Fatalf("wall below 4GiB: %p", p)
 					}

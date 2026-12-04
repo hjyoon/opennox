@@ -70,7 +70,7 @@ func pushSecretWallNativeObserver410550(observer *secretWallNativeObserver410550
 func secretWallNativeOffsets410550() [3]uintptr {
 	var node server.SecretWall
 	var wall server.Wall
-	return [3]uintptr{unsafe.Offsetof(node.Next), unsafe.Offsetof(node.Wall), unsafe.Offsetof(wall.Field10)}
+	return [3]uintptr{unsafe.Offsetof(node.Next), unsafe.Offsetof(node.Wall), unsafe.Offsetof(wall.ReplicationID)}
 }
 
 func secretWallNativeSelectedHeadCell410550() unsafe.Pointer {

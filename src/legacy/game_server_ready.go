@@ -42,7 +42,7 @@ func gameServerReady4DD180(index int32) int {
 			Nox_xxx_playerLeaveObserver_0_4E6AA0(player)
 		}
 	}
-	outer.Nox_xxx_wall_4DF1E0(int(index))
+	outer.SendWallAndDoorState_4DF1E0(int(index))
 	if noxflags.HasGame(noxflags.GameModeQuest) && outer.GetFlag3592() {
 		sendGauntletReady4D9E70(int(index))
 	}

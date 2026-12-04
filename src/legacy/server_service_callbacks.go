@@ -130,7 +130,7 @@ var (
 	Nox_xxx_unitUpdateMonster_50A5C0                      func(a1 *server.Object)
 	Nox_xxx_monsterCreateFn_54C480                        func(u *server.Object)
 	Nox_client_setVersion_409AE0                          func(v uint32)
-	Sub_526CA0                                            func(a1 string) int
+	SelectMapgenWallDefinition_526CA0                     func(a1 string) int
 	Nox_xxx_mapSetWallInGlobalDir0pr1_5004D0              func()
 	Nox_xxx_map_5004F0                                    func()
 	Sub_4FF990                                            func(a1 uint32)

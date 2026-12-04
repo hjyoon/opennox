@@ -78,7 +78,7 @@ func nox_server_wallData(wallPtr unsafe.Pointer) unsafe.Pointer {
 	if wallPtr == nil {
 		return nil
 	}
-	return asWallP(wallPtr).Data
+	return asWallP(wallPtr).ServerAttachment
 }
 
 //export nox_client_wallData
@@ -86,7 +86,7 @@ func nox_client_wallData(wallPtr unsafe.Pointer) unsafe.Pointer {
 	if wallPtr == nil {
 		return nil
 	}
-	return asWallP(wallPtr).ClientData
+	return asWallP(wallPtr).ClientDoorDrawable
 }
 
 func wallServerDataExportCall(wallPtr unsafe.Pointer) unsafe.Pointer {
@@ -132,12 +132,12 @@ func nox_server_wallNextByY_4106B0(p unsafe.Pointer) unsafe.Pointer {
 	if p == nil {
 		return nil
 	}
-	return asWallP(p).NextByY24.C()
+	return asWallP(p).NextInRow.C()
 }
 
 //export nox_xxx_wallForeachFn_410640
 func nox_xxx_wallForeachFn_410640(cfnc unsafe.Pointer, data unsafe.Pointer) {
-	GetServer().S().Walls.EachWallXxx(func(it *server.Wall) bool {
+	GetServer().S().Walls.EachMapWall_410640(func(it *server.Wall) bool {
 		ccall.CallVoidPtr2(cfnc, it.C(), data)
 		return true
 	})
@@ -167,7 +167,7 @@ func sub_42A0F0(wallPtr, _ unsafe.Pointer) {
 func sub_57B500(x_cgo, y_cgo int32, flags C.char) C.char {
 	x := int(x_cgo)
 	y := int(y_cgo)
-	return C.char(GetServer().S().Sub_57B500(image.Pt(x, y), byte(int8(flags))))
+	return C.char(GetServer().S().WallDirectionAt_57B500(image.Pt(x, y), byte(int8(flags))))
 }
 
 //export sub_4D72C0
@@ -183,7 +183,7 @@ func sub_4D72B0(v C.int) {
 //export nox_xxx_wallFlags
 func nox_xxx_wallFlags(ind_cgo int32) uint32 {
 	ind := int(ind_cgo)
-	return GetServer().S().Walls.DefByInd(ind).Flags32
+	return GetServer().S().Walls.DefByInd(ind).Flags
 }
 
 //export nox_xxx_getWallSprite_46A3B0
@@ -217,13 +217,13 @@ func nox_xxx_mapWallMaxVariation_410DD0(ind_cgo int32, a2_cgo int32, a3_cgo int3
 //export nox_xxx_map_410E00
 func nox_xxx_map_410E00(ind_cgo int32) byte {
 	ind := int(ind_cgo)
-	return GetServer().S().Walls.DefByInd(ind).Field749
+	return GetServer().S().Walls.DefByInd(ind).VariationPeriod
 }
 
 //export nox_xxx_mapWallGetHpByTile_410E20
 func nox_xxx_mapWallGetHpByTile_410E20(ind_cgo int32) byte {
 	ind := int(ind_cgo)
-	return GetServer().S().Walls.DefByInd(ind).Health41
+	return GetServer().S().Walls.DefByInd(ind).Health
 }
 
 //export nox_xxx_wallFindOpenSound_410EE0
@@ -245,7 +245,7 @@ func nox_xxx_wallTileByName_410D60(name *C.char) int32 {
 
 //export sub_526CA0
 func sub_526CA0(a1 *C.char) int32 {
-	return int32(Sub_526CA0(GoString(a1)))
+	return int32(SelectMapgenWallDefinition_526CA0(GoString(a1)))
 }
 
 //export nox_xxx_mapSetWallInGlobalDir0pr1_5004D0
@@ -273,7 +273,7 @@ func nox_xxx_mapDamageToWalls_534FC0(a1 *C.int4, a2 unsafe.Pointer, a3 C.float, 
 	a4 := int(a4_cgo)
 	a5 := int(a5_cgo)
 	rect := image.Rect(int(a1.field_0), int(a1.field_4), int(a1.field_8), int(a1.field_C))
-	return C.bool(GetServer().Nox_xxx_mapDamageToWalls_534FC0(rect, *(*types.Pointf)(a2), float32(a3), a4, object.DamageType(a5), AsObjectP(a6)))
+	return C.bool(GetServer().DamageWallsInArea_534FC0(rect, *(*types.Pointf)(a2), float32(a3), a4, object.DamageType(a5), AsObjectP(a6)))
 }
 
 //export nox_xxx_damageToMap_534BC0
@@ -282,7 +282,7 @@ func nox_xxx_damageToMap_534BC0(a1_cgo, a2_cgo, a3_cgo, a4_cgo int32, a5 *nox_ob
 	a2 := int(a2_cgo)
 	a3 := int(a3_cgo)
 	a4 := int(a4_cgo)
-	return int32(GetServer().Nox_xxx_damageToMap_534BC0(a1, a2, a3, object.DamageType(a4), asObjectS(a5)))
+	return int32(GetServer().DamageWallAt_534BC0(a1, a2, a3, object.DamageType(a4), asObjectS(a5)))
 }
 
 //export nox_xxx_wallBreackableListAdd_410840
@@ -293,5 +293,5 @@ func nox_xxx_wallBreackableListAdd_410840(a1 unsafe.Pointer) {
 //export nox_xxx_wall_4DF1E0
 func nox_xxx_wall_4DF1E0(a1_cgo int32) {
 	a1 := int(a1_cgo)
-	GetServer().Nox_xxx_wall_4DF1E0(a1)
+	GetServer().SendWallAndDoorState_4DF1E0(a1)
 }

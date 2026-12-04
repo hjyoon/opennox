@@ -282,7 +282,7 @@ func boxWallCollision5504B0(obj *Object, hooks boxWallCollisionHooks5504B0) {
 func (s *Server) BoxWallCollision5504B0(obj *Object, spring func() float32, addCollision func(*Object, types.Pointf), openSecret func(image.Point, *Object)) {
 	boxWallCollision5504B0(obj, boxWallCollisionHooks5504B0{
 		spring:   spring,
-		wallType: s.Sub_57B500,
+		wallType: s.WallDirectionAt_57B500,
 		wallDef: func(wallType byte) boxWallDef5504B0 {
 			offset := uintptr(wallType) * 24
 			return boxWallDef5504B0{

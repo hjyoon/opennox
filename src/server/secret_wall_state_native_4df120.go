@@ -10,6 +10,6 @@ func (wall *Wall) SecretWallStateNative4DF120(open bool, runtime SecretWallPacke
 	if open {
 		packet[0] = 60
 	}
-	binary.LittleEndian.PutUint16(packet[1:], wall.Field10)
+	binary.LittleEndian.PutUint16(packet[1:], wall.ReplicationID)
 	return int(sendWallPacketToPlayersNative4DF0A0(packet[:], runtime))
 }

@@ -51,7 +51,7 @@ var chakramCollideCall4EAF00 = func(source, target *server.Object, collision uns
 				return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
 			},
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-				srv.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
+				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 			},
 			Drop: func(owner, item *server.Object, point *types.Pointf) {
 				objectDropDispatchCall4ED790(owner, item, point)
@@ -308,7 +308,7 @@ func wallReflectCollideRuntime4E9D80(srv Server) server.WallReflectCollideRuntim
 	return server.WallReflectCollideRuntime4E9D80{
 		YellowStarCollide: objectCollideIDs.YellowStarShot,
 		DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
-			srv.Nox_xxx_damageToMap_534BC0(int(x), int(y), int(damage), damageType, source)
+			srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 		},
 		DelayedDelete: srv.DelayedDelete,
 	}

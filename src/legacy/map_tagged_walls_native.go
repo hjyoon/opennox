@@ -86,14 +86,14 @@ func mapTaggedWallSecretData(cf *cryptfile.CryptFile, version int16, record *ser
 func applyMapTaggedWall(w *server.Wall, section mapTaggedWallSection, version int16, record server.SecretWall, temporary bool) error {
 	switch section.flag {
 	case wall.FlagWindow:
-		w.Flags4 |= wall.FlagWindow
+		w.WallFlags |= wall.FlagWindow
 		if version < 2 {
-			w.Field2 = 0
+			w.Variation = 0
 		}
 	case wall.FlagBreakable:
-		w.Flags4 |= wall.FlagBreakable
+		w.WallFlags |= wall.FlagBreakable
 		next := memmap.PtrUint32(0x5D4594, mapBreakableWallID)
-		w.Field10 = uint16(*next)
+		w.ReplicationID = uint16(*next)
 		*next++
 		if !temporary {
 			GetServer().S().Walls.AddBreakable(w)
@@ -161,11 +161,11 @@ func readMapTaggedWalls(cf *cryptfile.CryptFile, region unsafe.Pointer, section 
 
 func writeMapTaggedWalls(cf *cryptfile.CryptFile, region unsafe.Pointer, section mapTaggedWallSection) error {
 	var walls []*server.Wall
-	GetServer().S().Walls.EachWallXxx(func(w *server.Wall) bool {
-		if !w.Flags4.Has(section.flag) {
+	GetServer().S().Walls.EachMapWall_410640(func(w *server.Wall) bool {
+		if !w.WallFlags.Has(section.flag) {
 			return true
 		}
-		if region != nil && !mapWallRegionContains(wall.GridStep*int32(w.X5), wall.GridStep*int32(w.Y6), (*[8]int32)(region)) {
+		if region != nil && !mapWallRegionContains(wall.GridStep*int32(w.GridX), wall.GridStep*int32(w.GridY), (*[8]int32)(region)) {
 			return true
 		}
 		walls = append(walls, w)
@@ -186,7 +186,7 @@ func writeMapTaggedWalls(cf *cryptfile.CryptFile, region unsafe.Pointer, section
 		if section.flag == wall.FlagSecret {
 			record = *w.Secret()
 		}
-		record.X, record.Y = int32(w.X5), int32(w.Y6)
+		record.X, record.Y = int32(w.GridX), int32(w.GridY)
 		if err := mapTaggedWallPosition(cf, &record); err != nil {
 			return err
 		}

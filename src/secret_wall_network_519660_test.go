@@ -14,7 +14,7 @@ func TestSendSecretWallState519660(t *testing.T) {
 		{Active: 1, PlayerInd: 7},
 		{PlayerInd: 9, PlayerUnit: &server.Object{}},
 	}
-	wl := &server.Wall{Field10: 0x1234}
+	wl := &server.Wall{ReplicationID: 0x1234}
 
 	tests := []struct {
 		name string

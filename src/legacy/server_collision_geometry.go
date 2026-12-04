@@ -105,7 +105,7 @@ func circleWallRuntimeNative54FEF0() server.CircleWallRuntime54FEF0 {
 	return server.CircleWallRuntime54FEF0{
 		Spring: collisionSpringNative5488B0, Definition: circleWallDefinitionNative54FFC0,
 		EdgeMask:     func(index byte) byte { return memmap.Uint8(0x587000, 292496+uintptr(index)) },
-		WallType:     func(pos image.Point, flags byte) int8 { return GetServer().S().Sub_57B500(pos, flags) },
+		WallType:     func(pos image.Point, flags byte) int8 { return GetServer().S().WallDirectionAt_57B500(pos, flags) },
 		WallObject:   func(pos image.Point) *server.Wall { return GetServer().S().Walls.GetWallAtGrid(pos) },
 		IsGameBall:   isGameBall550480,
 		AddCollision: func(obj *server.Object, normal types.Pointf) { Nox_xxx_collSysAddCollision_548630(obj, 0, normal) },
@@ -115,10 +115,10 @@ func circleWallRuntimeNative54FEF0() server.CircleWallRuntime54FEF0 {
 
 func touchSecretWall548100(grid image.Point, obj *server.Object) {
 	w := GetServer().S().Walls.GetWallAtGrid(grid)
-	if w == nil || w.Flags4&4 == 0 || obj.ObjClass&6 == 0 {
+	if w == nil || w.WallFlags&4 == 0 || obj.ObjClass&6 == 0 {
 		return
 	}
-	data := (*server.SecretWall)(w.Data)
+	data := (*server.SecretWall)(w.ServerAttachment)
 	if data == nil || data.State != 1 || data.Flags&2 == 0 {
 		return
 	}
@@ -127,7 +127,7 @@ func touchSecretWall548100(grid image.Point, obj *server.Object) {
 	data.OpenDelay = 0
 	y := uint32(data.Y)
 	pos := types.Ptf(float32(float64(int32(23*x))+11.5), float32(float64(int32(23*y))+11.5))
-	name := GetServer().S().Walls.DefByInd(int(w.Tile1)).OpenSound()
+	name := GetServer().S().Walls.DefByInd(int(w.TileIndex)).OpenSound()
 	GetServer().S().Audio.EventPos(sound.ByName(name), pos, 0, 0)
 }
 

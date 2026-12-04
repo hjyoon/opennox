@@ -125,7 +125,7 @@ func generateMapgenRoom(theme, raw *mapgenDecorByte) {
 		return
 	}
 	generateMapgenRoomFloor(theme, raw, surface)
-	Sub_526CA0(mapgenDecorString(&surface.wall_name[0]))
+	SelectMapgenWallDefinition_526CA0(mapgenDecorString(&surface.wall_name[0]))
 	mapgenPlaceRoomBoundary((*mapgenRoomGeometry)(unsafe.Pointer(raw)))
 
 	setMapgenWallMergeMode(0)

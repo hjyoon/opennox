@@ -336,8 +336,8 @@ func TestRigidCollisionNativeBoxWallSpringOriginal(t *testing.T) {
 				t.Fatal("native wall insertion failed")
 			}
 			rigidNativeAddress(t, unsafe.Pointer(wall))
-			wall.Dir0 = i.WallType
-			if s.Sub_57B500(grid, 0x40) != int8(i.WallType) {
+			wall.Direction = i.WallType
+			if s.WallDirectionAt_57B500(grid, 0x40) != int8(i.WallType) {
 				t.Fatal("real indexed wall lookup failed")
 			}
 			events := make([]event, 0)

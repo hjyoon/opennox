@@ -136,11 +136,11 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 					s.Doors.SetKeyHolder(creature)
 					switch directionIndex {
 					case 4:
-						southWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)+1), doorMask)))
+						southWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)+1), doorMask)))
 						if southWall != 1 && southWall != 6 && southWall != 10 && southWall != 9 && southWall != math.MaxUint8 {
 							continue
 						}
-						otherDiagonalWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX)+1, int(currentNode.CellY)), doorMask)))
+						otherDiagonalWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX)+1, int(currentNode.CellY)), doorMask)))
 						if otherDiagonalWall == 1 || otherDiagonalWall == 4 || otherDiagonalWall == 7 {
 							// nop
 						} else {
@@ -150,11 +150,11 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 							}
 						}
 					case 5:
-						westWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX)-1, int(currentNode.CellY)), doorMask)))
+						westWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX)-1, int(currentNode.CellY)), doorMask)))
 						if westWall != 1 && westWall != 6 && westWall != 10 && westWall != 9 && westWall != math.MaxUint8 {
 							continue
 						}
-						otherDiagonalWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)-1), doorMask)))
+						otherDiagonalWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)-1), doorMask)))
 						if otherDiagonalWall == 1 || otherDiagonalWall == 4 || otherDiagonalWall == 7 {
 							// nop
 						} else {
@@ -164,11 +164,11 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 							}
 						}
 					case 6:
-						southWallForWestStep = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)+1), doorMask)))
+						southWallForWestStep = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)+1), doorMask)))
 						if southWallForWestStep != 0 && southWallForWestStep != 5 && southWallForWestStep != 9 && southWallForWestStep != 8 && southWallForWestStep != math.MaxUint8 {
 							continue
 						}
-						otherDiagonalWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX)-1, int(currentNode.CellY)), doorMask)))
+						otherDiagonalWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX)-1, int(currentNode.CellY)), doorMask)))
 						if otherDiagonalWall == 0 || otherDiagonalWall == 3 || otherDiagonalWall == 10 {
 							// nop
 						} else {
@@ -178,11 +178,11 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 							}
 						}
 					case 7:
-						eastWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX)+1, int(currentNode.CellY)), doorMask)))
+						eastWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX)+1, int(currentNode.CellY)), doorMask)))
 						if eastWall != 0 && eastWall != 5 && eastWall != 9 && eastWall != 8 && eastWall != math.MaxUint8 {
 							continue
 						}
-						northWall = int32(uint8(s.Sub_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)-1), doorMask)))
+						northWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)-1), doorMask)))
 						if northWall != 0 && northWall != 3 && northWall != 10 && northWall != 7 && northWall != math.MaxUint8 {
 							continue
 						}
@@ -440,8 +440,8 @@ func (s *Server) pathBlockingWallDirection_57B630(creature *server.Object, x, y 
 	if wl == nil {
 		return -1
 	}
-	if wl.Flags4.Has(wall.FlagDoor) {
-		door := asObject(wl.Data).SObj()
+	if wl.WallFlags.Has(wall.FlagDoor) {
+		door := asObject(wl.ServerAttachment).SObj()
 		if door != nil {
 			ud := door.UpdateData
 			currentDirection := *(*uint32)(unsafe.Add(ud, 12))
@@ -499,13 +499,13 @@ func (s *Server) pathBlockingWallDirection_57B630(creature *server.Object, x, y 
 				}
 			}
 		}
-	} else if (creature.ObjFlags&0x4000) == 0 || !wl.Flags4.Has(wall.FlagWindow) {
-		if !wl.Flags4.Has(wall.FlagSecret) {
-			return int8(wl.Dir0)
+	} else if (creature.ObjFlags&0x4000) == 0 || !wl.WallFlags.Has(wall.FlagWindow) {
+		if !wl.WallFlags.Has(wall.FlagSecret) {
+			return int8(wl.Direction)
 		}
 		secret := wl.Secret()
 		if secret != nil && int32(secret.Flags)&2 == 0 && int32(secret.OpenDelay) <= 11 {
-			return int8(wl.Dir0)
+			return int8(wl.Direction)
 		}
 	}
 	return -1

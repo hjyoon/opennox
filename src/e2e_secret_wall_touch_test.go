@@ -258,7 +258,7 @@ func TestE2ESecretWallTouchPublicScenario(t *testing.T) {
 			if step.X == 256 && step.Y == 208 {
 				warriorClicks++
 			}
-		case "slow", "wait", "quit":
+		case "slow", "wait", "open-multiplayer", "quit":
 		default:
 			t.Fatalf("secret-wall scenario supplies state/results or a new PNG baseline: %s", step.Action)
 		}
@@ -286,8 +286,8 @@ func TestE2ESecretWallTouchDoesNotSupplyWallOrCollisionResults(t *testing.T) {
 	}
 	forbiddenFields := map[string]bool{
 		"State": true, "OpenDelay": true, "Flags": true, "OpenWait": true, "LastOpen": true, "PlayerBits": true,
-		"Next": true, "Wall": true, "Data": true, "CollisionWall": true, "Dir0": true, "Tile1": true, "Flags4": true,
-		"Field10": true, "UpdateData": true, "PosVec": true, "NewPos": true, "VelVec": true, "ForceVec": true,
+		"Next": true, "Wall": true, "ServerAttachment": true, "CollisionWall": true, "Direction": true, "TileIndex": true, "WallFlags": true,
+		"ReplicationID": true, "UpdateData": true, "PosVec": true, "NewPos": true, "VelVec": true, "ForceVec": true,
 	}
 	forbiddenCalls := map[string]bool{
 		"AttachSecret": true, "SetData": true, "Enable": true, "Toggle": true, "open": true, "close": true,

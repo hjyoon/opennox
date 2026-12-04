@@ -34,7 +34,7 @@ type serverWalls struct {
 	head     *Wall
 	freeList *Wall   // TODO: just allocate dynamically
 	byPos    []*Wall // index is wallArrayInd
-	indexY   []*Wall // TODO: replace the maps index with map[[2]int]*Wall when we can prove no access to NextByY24 is made
+	indexY   []*Wall // TODO: replace the maps index with map[[2]int]*Wall when we can prove no access to NextInRow is made
 	// Explicit high-address fixtures share one foreign owner. A separate
 	// Windows mapping for every wall makes repeated world setup prohibitively slow.
 	highStorage []Wall
@@ -60,54 +60,54 @@ func (s *serverWalls) DefByInd(i int) *WallDef {
 	return &s.defs[i]
 }
 
-func (s *serverWalls) ReadWall(f *binfile.MemFile) error {
+func (s *serverWalls) ReadWall(file *binfile.MemFile) error {
 	if s.defsCnt >= cap(s.defs) {
 		return errors.New("too many wall definitions")
 	}
-	p := &s.defs[s.defsCnt]
-	f.Skip(4)
-	name, _ := f.ReadString8()
-	alloc.StrCopyZero(p.Field0[:], name)
-	p.Flags32 = f.ReadU32()
-	p.Field36 = uint16(int16(f.ReadI32()))
-	p.Field38 = uint16(int16(f.ReadI32()))
-	p.Field40 = f.ReadU8()
-	p.Health41 = f.ReadU8()
-	v39 := f.ReadU64Align()
-	p.BrickType42 = uint8(int8(v39))
-	p.Brick43 = [8][64]byte{}
-	for i := 0; i < int(p.BrickType42); i++ {
-		if i >= len(p.Brick43) {
+	definition := &s.defs[s.defsCnt]
+	file.Skip(4)
+	name, _ := file.ReadString8()
+	alloc.StrCopyZero(definition.NameBytes[:], name)
+	definition.Flags = file.ReadU32()
+	definition.Material = uint16(int16(file.ReadI32()))
+	definition.Field38 = uint16(int16(file.ReadI32()))
+	definition.Field40 = file.ReadU8()
+	definition.Health = file.ReadU8()
+	brickCount := file.ReadU64Align()
+	definition.BrickCount = uint8(int8(brickCount))
+	definition.BrickNames = [8][64]byte{}
+	for i := 0; i < int(definition.BrickCount); i++ {
+		if i >= len(definition.BrickNames) {
 			return errors.New("too many wall sub defs")
 		}
-		v4, _ := f.ReadString8()
-		alloc.StrCopyZero(p.Brick43[i][:], v4)
+		brickName, _ := file.ReadString8()
+		alloc.StrCopyZero(definition.BrickNames[i][:], brickName)
 	}
-	v45, _ := f.ReadString8()
-	alloc.StrCopyZero(p.SoundOpen555[:], v45)
-	v46, _ := f.ReadString8()
-	alloc.StrCopyZero(p.SoundClose619[:], v46)
-	v47, _ := f.ReadString8()
-	alloc.StrCopyZero(p.Sound683[:], v47)
-	p.Field749 = f.ReadU8()
-	p.Sprite8432 = [4][15][16]unsafe.Pointer{}
+	openSound, _ := file.ReadString8()
+	alloc.StrCopyZero(definition.OpenSoundName[:], openSound)
+	closeSound, _ := file.ReadString8()
+	alloc.StrCopyZero(definition.CloseSoundName[:], closeSound)
+	breakSound, _ := file.ReadString8()
+	alloc.StrCopyZero(definition.BreakSoundName[:], breakSound)
+	definition.VariationPeriod = file.ReadU8()
+	definition.Sprites = [4][15][16]unsafe.Pointer{}
 
 	for dir := WallDirUp; dir <= WallDirLeftHalfArrowUp; dir++ {
-		sz := f.ReadU64Align()
-		for jj := 0; jj < int(sz); jj++ {
-			for kk := 0; kk < 4; kk++ {
-				p.Variations12272[kk][dir] = uint8(int8(sz))
-				v1 := int(f.ReadI32())
-				v2 := int(f.ReadI32())
-				p.DrawOffs752[kk][dir][jj] = image.Pt(v1, v2)
-				if f.ReadI32() == -1 {
-					f.Skip(1)
-					f.SkipString8()
+		variationCount := file.ReadU64Align()
+		for variation := 0; variation < int(variationCount); variation++ {
+			for variant := 0; variant < 4; variant++ {
+				definition.VariationCounts[variant][dir] = uint8(int8(variationCount))
+				drawX := int(file.ReadI32())
+				drawY := int(file.ReadI32())
+				definition.DrawOffsets[variant][dir][variation] = image.Pt(drawX, drawY)
+				if file.ReadI32() == -1 {
+					file.Skip(1)
+					file.SkipString8()
 				}
 			}
 		}
 	}
-	if f.ReadU32() != 0x454E4420 { // "END "
+	if file.ReadU32() != 0x454E4420 { // "END "
 		return errors.New("expected section end")
 	}
 	s.defsCnt++
@@ -147,17 +147,17 @@ func (s *serverWalls) InvisibleBlockingWallSetInd() int {
 }
 
 func (s *serverWalls) IsSysUse(wl *Wall) bool {
-	return int(wl.Tile1) == s.MagicWallSystemUseOnlyInd()
+	return int(wl.TileIndex) == s.MagicWallSystemUseOnlyInd()
 }
 
 func (s *serverWalls) IsInvisible(wl *Wall) bool {
-	return int(wl.Tile1) == s.InvisibleWallSetInd() || int(wl.Tile1) == s.InvisibleBlockingWallSetInd()
+	return int(wl.TileIndex) == s.InvisibleWallSetInd() || int(wl.TileIndex) == s.InvisibleBlockingWallSetInd()
 }
 
 func (s *serverWalls) ResetSprites() {
 	for i := range s.defs {
 		p := &s.defs[i]
-		p.Sprite8432 = [4][15][16]unsafe.Pointer{}
+		p.Sprites = [4][15][16]unsafe.Pointer{}
 	}
 }
 
@@ -185,7 +185,7 @@ func (s *serverWalls) init(highAddresses bool) int {
 		s.highStorage, _ = alloc.MakeHigh([]Wall{}, wallsPerBucket*WallGridSize)
 		for i := range s.highStorage {
 			ptr := &s.highStorage[i]
-			ptr.Next20 = s.freeList
+			ptr.NextInList = s.freeList
 			s.freeList = ptr
 		}
 	} else {
@@ -194,7 +194,7 @@ func (s *serverWalls) init(highAddresses bool) int {
 			if ptr == nil {
 				return 0
 			}
-			ptr.Next20 = s.freeList
+			ptr.NextInList = s.freeList
 			s.freeList = ptr
 		}
 	}
@@ -213,8 +213,8 @@ func (s *serverWalls) Reset() {
 		var next *Wall
 		prev := s.freeList
 		for it := ptr; it != nil; it = next {
-			next = it.NextByPos16
-			it.Next20 = prev
+			next = it.NextInBucket
+			it.NextInList = prev
 			s.freeList = it
 			prev = it
 		}
@@ -235,13 +235,13 @@ func (s *serverWalls) Free() {
 		for i := 0; i < wallsPerBucket*WallGridSize; i++ {
 			var next *Wall
 			for ptr := s.byPos[i]; ptr != nil; ptr = next {
-				next = ptr.NextByPos16
+				next = ptr.NextInBucket
 				alloc.Free(ptr)
 			}
 		}
 		var next *Wall
 		for ptr := s.freeList; ptr != nil; ptr = next {
-			next = ptr.Next20
+			next = ptr.NextInList
 			alloc.Free(ptr)
 		}
 	}
@@ -269,8 +269,8 @@ func (s *serverWalls) GetWallAtGrid(pos image.Point) *Wall {
 	if !ok {
 		return nil
 	}
-	for it := s.byPos[ind]; it != nil; it = it.NextByPos16 {
-		if pos == it.GridPos() && !it.Flags4.HasAny(wall.FlagDoor|wall.FlagBroken) {
+	for it := s.byPos[ind]; it != nil; it = it.NextInBucket {
+		if pos == it.GridPos() && !it.WallFlags.HasAny(wall.FlagDoor|wall.FlagBroken) {
 			return it
 		}
 	}
@@ -282,8 +282,8 @@ func (s *serverWalls) GetWallAtGrid2(pos image.Point) *Wall {
 	if !ok {
 		return nil
 	}
-	for it := s.byPos[ind]; it != nil; it = it.NextByPos16 {
-		if pos == it.GridPos() && !it.Flags4.Has(wall.FlagBroken) {
+	for it := s.byPos[ind]; it != nil; it = it.NextInBucket {
+		if pos == it.GridPos() && !it.WallFlags.Has(wall.FlagBroken) {
 			return it
 		}
 	}
@@ -295,7 +295,7 @@ func (s *serverWalls) GetWallAtGridRaw(pos image.Point) *Wall {
 	if !ok {
 		return nil
 	}
-	for it := s.byPos[ind]; it != nil; it = it.NextByPos16 {
+	for it := s.byPos[ind]; it != nil; it = it.NextInBucket {
 		if pos == it.GridPos() {
 			return it
 		}
@@ -320,16 +320,16 @@ func (s *serverWalls) EachMapWallInGridRect(r image.Rectangle, fnc func(*Wall)) 
 	r = r.Intersect(image.Rect(0, 0, WallGridSize, WallGridSize))
 	for y := r.Min.Y; y < r.Max.Y; y++ {
 		it := s.indexY[y]
-		for it != nil && int(it.X5) < r.Min.X {
-			it = it.NextByY24
+		for it != nil && int(it.GridX) < r.Min.X {
+			it = it.NextInRow
 		}
-		for it != nil && int(it.X5) < r.Max.X {
-			x := it.X5
+		for it != nil && int(it.GridX) < r.Max.X {
+			x := it.GridX
 			var w *Wall
 			// Equal coordinates are appended to the row in creation order.
 			// GetWallAtGrid selects the newest wall that passes its flags.
-			for ; it != nil && it.X5 == x; it = it.NextByY24 {
-				if !it.Flags4.HasAny(wall.FlagDoor | wall.FlagBroken) {
+			for ; it != nil && it.GridX == x; it = it.NextInRow {
+				if !it.WallFlags.HasAny(wall.FlagDoor | wall.FlagBroken) {
 					w = it
 				}
 			}
@@ -340,11 +340,11 @@ func (s *serverWalls) EachMapWallInGridRect(r image.Rectangle, fnc func(*Wall)) 
 	}
 }
 
-func (s *serverWalls) EachWallXxx(fnc func(it *Wall) bool) {
+func (s *serverWalls) EachMapWall_410640(fnc func(it *Wall) bool) {
 	var next *Wall
 	for it := s.head; it != nil; it = next {
-		next = it.Next20
-		if !it.Flags4.HasAny(wall.FlagDoor | wall.FlagBroken) {
+		next = it.NextInList
+		if !it.WallFlags.HasAny(wall.FlagDoor | wall.FlagBroken) {
 			if !fnc(it) {
 				return
 			}
@@ -355,7 +355,7 @@ func (s *serverWalls) EachWallXxx(fnc func(it *Wall) bool) {
 func (s *serverWalls) EachWallRaw(fnc func(it *Wall) bool) {
 	var next *Wall
 	for it := s.head; it != nil; it = next {
-		next = it.Next20
+		next = it.NextInList
 		if !fnc(it) {
 			return
 		}
@@ -364,7 +364,7 @@ func (s *serverWalls) EachWallRaw(fnc func(it *Wall) bool) {
 
 func (s *serverWalls) All() []*Wall {
 	var out []*Wall
-	for it := s.head; it != nil; it = it.Next20 {
+	for it := s.head; it != nil; it = it.NextInList {
 		out = append(out, it)
 	}
 	return out
@@ -465,35 +465,35 @@ func (s *serverWalls) addByPos(wl *Wall, pos image.Point) {
 	if !ok {
 		panic("adding wall outside of the grid")
 	}
-	wl.NextByPos16 = s.byPos[ind]
+	wl.NextInBucket = s.byPos[ind]
 	s.byPos[ind] = wl
 }
 
 func (s *serverWalls) add(wl *Wall) {
-	wl.Next20 = s.head
+	wl.NextInList = s.head
 	s.head = wl
 }
 
 func (s *serverWalls) addByY(wl *Wall, y int) {
 	var prev *Wall
-	for it := s.indexY[y]; it != nil; it = it.NextByY24 {
-		if wl.X5 < it.X5 {
+	for it := s.indexY[y]; it != nil; it = it.NextInRow {
+		if wl.GridX < it.GridX {
 			if prev != nil {
-				prev.NextByY24 = wl
+				prev.NextInRow = wl
 			} else {
 				s.indexY[y] = wl
 			}
-			wl.NextByY24 = it
+			wl.NextInRow = it
 			return
 		}
 		prev = it
 	}
 	if prev != nil {
-		prev.NextByY24 = wl
+		prev.NextInRow = wl
 	} else {
 		s.indexY[y] = wl
 	}
-	wl.NextByY24 = nil
+	wl.NextInRow = nil
 }
 
 func (s *serverWalls) getFree() *Wall {
@@ -501,7 +501,7 @@ func (s *serverWalls) getFree() *Wall {
 	if wl == nil {
 		return nil
 	}
-	s.freeList = wl.Next20
+	s.freeList = wl.NextInList
 	return wl
 }
 
@@ -517,8 +517,8 @@ func (s *serverWalls) CreateAtGrid(pos image.Point) *Wall {
 		return nil
 	}
 	*wl = Wall{
-		X5: byte(pos.X),
-		Y6: byte(pos.Y),
+		GridX: byte(pos.X),
+		GridY: byte(pos.Y),
 	}
 	s.add(wl)
 	s.addByPos(wl, pos)
@@ -531,8 +531,8 @@ func (s *serverWalls) findByPos(pos image.Point) (cur, prev *Wall) {
 	if !ok {
 		return nil, nil
 	}
-	for it := s.byPos[ind]; it != nil; it = it.NextByPos16 {
-		if it.X5 == byte(pos.X) && it.Y6 == byte(pos.Y) {
+	for it := s.byPos[ind]; it != nil; it = it.NextInBucket {
+		if it.GridX == byte(pos.X) && it.GridY == byte(pos.Y) {
 			return it, prev
 		}
 		prev = it
@@ -546,26 +546,26 @@ func (s *serverWalls) deleteByPos(pos image.Point) (*Wall, bool) {
 		return nil, false
 	}
 	if prev != nil {
-		prev.NextByPos16 = wl.NextByPos16
+		prev.NextInBucket = wl.NextInBucket
 	} else {
 		if ind, ok := wallArrayInd(pos); ok {
-			s.byPos[ind] = wl.NextByPos16
+			s.byPos[ind] = wl.NextInBucket
 		}
 	}
 	return wl, true
 }
 
 func (s *serverWalls) deleteByY(w *Wall) {
-	for link := &s.indexY[w.Y6]; *link != nil; link = &(*link).NextByY24 {
+	for link := &s.indexY[w.GridY]; *link != nil; link = &(*link).NextInRow {
 		if *link == w {
-			*link = w.NextByY24
+			*link = w.NextInRow
 			return
 		}
 	}
 }
 
 func (s *serverWalls) find(wl *Wall) (cur, prev *Wall) {
-	for it := s.head; it != nil; it = it.Next20 {
+	for it := s.head; it != nil; it = it.NextInList {
 		if it == wl {
 			return it, prev
 		}
@@ -576,9 +576,9 @@ func (s *serverWalls) find(wl *Wall) (cur, prev *Wall) {
 
 func (s *serverWalls) delete(wl *Wall) {
 	if _, prev := s.find(wl); prev != nil {
-		prev.Next20 = wl.Next20
+		prev.NextInList = wl.NextInList
 	} else {
-		s.head = wl.Next20
+		s.head = wl.NextInList
 	}
 }
 
@@ -589,21 +589,21 @@ func (s *serverWalls) DeleteAtGrid(pos image.Point) {
 	}
 	s.delete(wl)
 	s.deleteByY(wl)
-	wl.Next20 = s.freeList
+	wl.NextInList = s.freeList
 	s.freeList = wl
 }
 
 func (s *serverWalls) AddBreakable(wl *Wall) {
 	p, _ := alloc.New(BreakableWall{})
 	p.Wall = wl
-	p.NextPtr = s.breakableList
+	p.NextBreakable = s.breakableList
 	s.breakableList = p
 }
 
 func (s *serverWalls) ClearBreakable() {
 	it := s.breakableList
 	for it != nil {
-		next := it.NextPtr
+		next := it.NextBreakable
 		alloc.Free(it)
 		it = next
 	}
@@ -617,8 +617,8 @@ func (s *serverWalls) FirstBreakable() *BreakableWall {
 func (s *serverWalls) BreakByID(id uint16) {
 	for it := s.FirstBreakable(); it != nil; it = it.Next() {
 		wl := it.Wall
-		if wl.Field10 == id {
-			wl.Flags4 |= wall.FlagBroken
+		if wl.ReplicationID == id {
+			wl.WallFlags |= wall.FlagBroken
 			return
 		}
 	}
@@ -666,35 +666,36 @@ var wallDirNames = []string{
 	"ARROWRIGHT", "WINDOWUP", "WINDOWDOWN", "RIGHTHALFARROWUP", "LEFTHALFARROWUP",
 }
 
+// WallDef uses the GAME.EXE record at 00865C20 with a PE32 stride of 12332 bytes.
 type WallDef struct {
-	Field0          [32]byte                  // 0, 0
-	Flags32         uint32                    // 8, 32
-	Field36         uint16                    // 9, 36
-	Field38         uint16                    // 9, 38
-	Field40         byte                      // 10, 40
-	Health41        byte                      // 10, 41
-	BrickType42     byte                      // 10, 42
-	Brick43         [8][64]byte               // 10, 43
-	SoundOpen555    [64]byte                  // 138, 555
-	SoundClose619   [64]byte                  // 154, 619
-	Sound683        [64]byte                  // 170, 683
-	Field747        byte                      // 186, 747
-	Field748        byte                      // 187, 748
-	Field749        byte                      // 187, 749
-	Field750        byte                      // 187, 750
-	Field751        byte                      // 187, 751
-	DrawOffs752     [4][15][16]image.Point    // 188, 752
-	Sprite8432      [4][15][16]unsafe.Pointer // 2108, 8432, TODO: noxrender.ImageHandle
-	Variations12272 [4][15]byte               // 3068, 12272
+	NameBytes       [32]byte                  // PE32 offset 0.
+	Flags           uint32                    // PE32 offset 32.
+	Material        uint16                    // PE32 offset 36.
+	Field38         uint16                    // PE32 offset 38. Loaded at 004109DC.
+	Field40         byte                      // PE32 offset 40. Loaded at 00410A00.
+	Health          byte                      // PE32 offset 41.
+	BrickCount      byte                      // PE32 offset 42.
+	BrickNames      [8][64]byte               // PE32 offset 43.
+	OpenSoundName   [64]byte                  // PE32 offset 555.
+	CloseSoundName  [64]byte                  // PE32 offset 619.
+	BreakSoundName  [64]byte                  // PE32 offset 683.
+	Field747        byte                      // PE32 offset 747.
+	Field748        byte                      // PE32 offset 748.
+	VariationPeriod byte                      // PE32 offset 749. X-axis variation period read at 00410E12.
+	Field750        byte                      // PE32 offset 750.
+	Field751        byte                      // PE32 offset 751.
+	DrawOffsets     [4][15][16]image.Point    // PE32 offset 752.
+	Sprites         [4][15][16]unsafe.Pointer // PE32 offset 8432.
+	VariationCounts [4][15]byte               // PE32 offset 12272.
 }
 
 func (w *WallDef) Name() string {
-	return alloc.GoStringS(w.Field0[:])
+	return alloc.GoStringS(w.NameBytes[:])
 }
 
 func (w *WallDef) BrickObject(i int) string {
 	name := "Brick0"
-	if s := alloc.GoStringS(w.Brick43[i][:]); s != "" {
+	if s := alloc.GoStringS(w.BrickNames[i][:]); s != "" {
 		name = s
 	}
 	return name
@@ -702,7 +703,7 @@ func (w *WallDef) BrickObject(i int) string {
 
 func (w *WallDef) BreakSound() string {
 	name := "WallDestroyed"
-	if s := alloc.GoStringS(w.Sound683[:]); s != "" {
+	if s := alloc.GoStringS(w.BreakSoundName[:]); s != "" {
 		name = s
 	}
 	return name
@@ -710,7 +711,7 @@ func (w *WallDef) BreakSound() string {
 
 func (w *WallDef) OpenSound() string {
 	name := "SecretWallOpen"
-	if s := alloc.GoStringS(w.SoundOpen555[:]); s != "" {
+	if s := alloc.GoStringS(w.OpenSoundName[:]); s != "" {
 		name = s
 	}
 	return name
@@ -718,34 +719,34 @@ func (w *WallDef) OpenSound() string {
 
 func (w *WallDef) CloseSound() string {
 	name := "SecretWallClose"
-	if s := alloc.GoStringS(w.SoundClose619[:]); s != "" {
+	if s := alloc.GoStringS(w.CloseSoundName[:]); s != "" {
 		name = s
 	}
 	return name
 }
 
-func (w *WallDef) Variations(a2 int, a3 int) byte {
-	return w.Variations12272[a3][a2]
+func (w *WallDef) Variations(direction int, variant int) byte {
+	return w.VariationCounts[variant][direction]
 }
 
-func (w *WallDef) Sprite(a2 int, a3 int, a4 int) unsafe.Pointer {
-	return w.Sprite8432[a4][a2][a3]
+func (w *WallDef) Sprite(direction int, variation int, variant int) unsafe.Pointer {
+	return w.Sprites[variant][direction][variation]
 }
 
-func (w *WallDef) DrawOffset(a2 int, a3 int, a4 int) image.Point {
-	return w.DrawOffs752[a4][a2][a3]
+func (w *WallDef) DrawOffset(direction int, variation int, variant int) image.Point {
+	return w.DrawOffsets[variant][direction][variation]
 }
 
 type BreakableWall struct {
-	NextPtr *BreakableWall
-	Wall    *Wall
+	NextBreakable *BreakableWall
+	Wall          *Wall
 }
 
 func (wl *BreakableWall) Next() *BreakableWall {
 	if wl == nil {
 		return nil
 	}
-	return wl.NextPtr
+	return wl.NextBreakable
 }
 
 // SecretWall preserves the scalar layout used by GAME.EXE while allowing the
@@ -773,22 +774,22 @@ func (w *SecretWall) NextWall() *SecretWall {
 }
 
 type Wall struct {
-	Dir0        byte           // 0, 0
-	Tile1       byte           // 0, 1
-	Field2      byte           // 0, 2
-	Field3      byte           // 0, 3
-	Flags4      wall.Flags     // 1, 4
-	X5          byte           // 1, 5
-	Y6          byte           // 1, 6
-	Health7     byte           // 1, 7
-	Field8      uint16         // 2, 8
-	Field10     uint16         // 2, 10
-	Field12     uint32         // 3, 12
-	NextByPos16 *Wall          // 4, 16
-	Next20      *Wall          // 5, 20
-	NextByY24   *Wall          // 6, 24
-	Data        unsafe.Pointer // 7, 28, server door *Object
-	ClientData  unsafe.Pointer // 8, 32, client door drawable
+	Direction          byte           // PE32 offset 0.
+	TileIndex          byte           // PE32 offset 1.
+	Variation          byte           // PE32 offset 2.
+	SightSegments      byte           // PE32 offset 3. Visible wall segments for the renderer.
+	WallFlags          wall.Flags     // PE32 offset 4.
+	GridX              byte           // PE32 offset 5.
+	GridY              byte           // PE32 offset 6.
+	Health             byte           // PE32 offset 7.
+	AudioZoneWord      uint16         // PE32 offset 8. The low byte is the polygon's audio zone.
+	ReplicationID      uint16         // PE32 offset 10. Breakable and secret wall ID in network updates.
+	Explored           uint32         // PE32 offset 12. Recorded in saved maps and the minimap.
+	NextInBucket       *Wall          // PE32 offset 16. Collision cells are indexed by a coordinate hash.
+	NextInList         *Wall          // PE32 offset 20. Link shared by the active and free lists.
+	NextInRow          *Wall          // PE32 offset 24. Rows are sorted by X coordinate.
+	ServerAttachment   unsafe.Pointer // PE32 offset 28. Door object or secret wall record.
+	ClientDoorDrawable unsafe.Pointer // PE32 offset 32. Client door drawable.
 }
 
 func (w *Wall) C() unsafe.Pointer {
@@ -809,8 +810,8 @@ func (w *Wall) WallScriptID() int {
 }
 
 func (w *Wall) GridPos() image.Point {
-	x := int(w.X5)
-	y := int(w.Y6)
+	x := int(w.GridX)
+	y := int(w.GridY)
 	return image.Point{
 		X: x,
 		Y: y,
@@ -840,70 +841,70 @@ func (w *Wall) Flags() wall.Flags {
 	if w == nil {
 		return 0
 	}
-	return w.Flags4
+	return w.WallFlags
 }
 
 func (w *Wall) Door() *Object {
-	if !w.Flags4.Has(wall.FlagDoor) {
+	if !w.WallFlags.Has(wall.FlagDoor) {
 		return nil
 	}
-	return (*Object)(w.Data)
+	return (*Object)(w.ServerAttachment)
 }
 
 func (w *Wall) Secret() *SecretWall {
-	if w == nil || !w.Flags4.Has(wall.FlagSecret) || w.Data == nil {
+	if w == nil || !w.WallFlags.Has(wall.FlagSecret) || w.ServerAttachment == nil {
 		return nil
 	}
-	return (*SecretWall)(w.Data)
+	return (*SecretWall)(w.ServerAttachment)
 }
 
 func (w *Wall) AttachSecret(secret *SecretWall, id uint16) {
 	if w == nil {
 		return
 	}
-	w.Flags4 |= wall.FlagSecret
-	w.Field10 = id
-	w.Data = unsafe.Pointer(secret)
+	w.WallFlags |= wall.FlagSecret
+	w.ReplicationID = id
+	w.ServerAttachment = unsafe.Pointer(secret)
 }
 
 func (w *Wall) SetData(data unsafe.Pointer) {
 	if w == nil {
 		return
 	}
-	w.Data = data
+	w.ServerAttachment = data
 }
 
 func (w *Wall) AttachDoor(obj *Object) {
 	if w == nil {
 		return
 	}
-	w.Flags4 |= wall.FlagDoor
-	w.Data = unsafe.Pointer(obj)
+	w.WallFlags |= wall.FlagDoor
+	w.ServerAttachment = unsafe.Pointer(obj)
 }
 
 func (w *Wall) AttachClientDoor(drawable unsafe.Pointer, tile byte) {
 	if w == nil {
 		return
 	}
-	w.Flags4 |= wall.FlagDoor
-	w.ClientData = drawable
-	w.Field8 = (w.Field8 & 0xff00) | uint16(tile)
+	w.WallFlags |= wall.FlagDoor
+	w.ClientDoorDrawable = drawable
+	w.AudioZoneWord = (w.AudioZoneWord & 0xff00) | uint16(tile)
 }
 
 type debugWall struct {
-	GridPos  image.Point  `json:"grid"`
-	Pos      types.Pointf `json:"pos"`
-	ScriptID int          `json:"script_id"`
-	Dir      byte         `json:"dir"`
-	Tile     byte         `json:"tile"`
-	Flags    wall.Flags   `json:"flags,omitempty"`
-	Health   byte         `json:"health"`
-	Door     *debugObject `json:"door,omitempty"`
-	Field2   byte
-	Field3   byte
-	Field8   uint16
-	Field10  uint16
-	Field12  uint32
+	GridPos       image.Point  `json:"grid"`
+	Pos           types.Pointf `json:"pos"`
+	ScriptID      int          `json:"script_id"`
+	Dir           byte         `json:"dir"`
+	Tile          byte         `json:"tile"`
+	Flags         wall.Flags   `json:"flags,omitempty"`
+	Health        byte         `json:"health"`
+	Door          *debugObject `json:"door,omitempty"`
+	Variation     byte         `json:"Field2"`
+	SightSegments byte         `json:"Field3"`
+	AudioZoneWord uint16       `json:"Field8"`
+	ReplicationID uint16       `json:"Field10"`
+	Explored      uint32       `json:"Field12"`
 }
 
 func (w *Wall) dump() *debugWall {
@@ -911,23 +912,23 @@ func (w *Wall) dump() *debugWall {
 		return nil
 	}
 	var door *debugObject
-	if w.Flags4.Has(wall.FlagDoor) {
-		door = ((*Object)(w.Data)).dump()
+	if w.WallFlags.Has(wall.FlagDoor) {
+		door = ((*Object)(w.ServerAttachment)).dump()
 	}
 	return &debugWall{
-		ScriptID: w.ScriptID(),
-		Dir:      w.Dir0,
-		Tile:     w.Tile1,
-		Field2:   w.Field2,
-		Field3:   w.Field3,
-		Flags:    w.Flags4,
-		GridPos:  w.GridPos(),
-		Pos:      w.Pos(),
-		Health:   w.Health7,
-		Field8:   w.Field8,
-		Field10:  w.Field10,
-		Field12:  w.Field12,
-		Door:     door,
+		ScriptID:      w.ScriptID(),
+		Dir:           w.Direction,
+		Tile:          w.TileIndex,
+		Variation:     w.Variation,
+		SightSegments: w.SightSegments,
+		Flags:         w.WallFlags,
+		GridPos:       w.GridPos(),
+		Pos:           w.Pos(),
+		Health:        w.Health,
+		AudioZoneWord: w.AudioZoneWord,
+		ReplicationID: w.ReplicationID,
+		Explored:      w.Explored,
+		Door:          door,
 	}
 }
 
@@ -944,31 +945,31 @@ func (s *serverDoors) SetKeyHolder(v *Object) {
 	}
 }
 
-func (s *Server) Sub_57B500(pos image.Point, flags byte) int8 {
+func (s *Server) WallDirectionAt_57B500(pos image.Point, flags byte) int8 {
 	if pos.X < 0 || pos.X >= WallGridSize || pos.Y < 0 || pos.Y >= WallGridSize {
 		return -1
 	}
-	wl := s.Walls.GetWallAtGrid2(pos)
-	if wl == nil {
+	wallTile := s.Walls.GetWallAtGrid2(pos)
+	if wallTile == nil {
 		return -1
 	}
-	if !wl.Flags4.Has(wall.FlagDoor) {
-		secret := wl.Secret()
-		if flags&0x40 == 0 && wl.Flags4.Has(wall.FlagWindow) || secret != nil && int32(secret.OpenDelay) > 11 {
+	if !wallTile.WallFlags.Has(wall.FlagDoor) {
+		secret := wallTile.Secret()
+		if flags&0x40 == 0 && wallTile.WallFlags.Has(wall.FlagWindow) || secret != nil && int32(secret.OpenDelay) > 11 {
 			return -1
 		}
-		return int8(wl.Dir0)
+		return int8(wallTile.Direction)
 	}
 	if flags&0x10 == 0 {
 		return -1
 	}
-	obj := asObjectP(wl.Data)
+	obj := asObjectP(wallTile.ServerAttachment)
 	if obj == nil {
 		return -1
 	}
-	ud := obj.UpdateData // TODO: which one? door?
+	doorUpdate := obj.UpdateData // TODO: which one? door?
 	if flags&0x8 != 0 {
-		if *(*uint8)(unsafe.Add(ud, 1)) == 0 {
+		if *(*uint8)(unsafe.Add(doorUpdate, 1)) == 0 {
 			return -1
 		}
 		if s.Doors.keyHolderSet && s.DoorCheckKey(s.Doors.keyHolder, obj) != nil {
@@ -979,18 +980,18 @@ func (s *Server) Sub_57B500(pos image.Point, flags byte) int8 {
 	if int32(int8(flags)) >= 0 && obj.SubClass().Has(0x4) {
 		return -1
 	}
-	ang := *(*uint32)(unsafe.Add(ud, 12))
-	if ang != *(*uint32)(unsafe.Add(ud, 4)) {
+	currentAngle := *(*uint32)(unsafe.Add(doorUpdate, 12))
+	if currentAngle != *(*uint32)(unsafe.Add(doorUpdate, 4)) {
 		return -1
 	}
-	dp := DoorSize(byte(ang))
-	if dp.X > 0 && dp.Y > 0 {
+	doorOffset := DoorSize(byte(currentAngle))
+	if doorOffset.X > 0 && doorOffset.Y > 0 {
 		return 1
-	} else if dp.X < 0 && dp.Y < 0 {
+	} else if doorOffset.X < 0 && doorOffset.Y < 0 {
 		return 1
-	} else if dp.X < 0 && dp.Y > 0 {
+	} else if doorOffset.X < 0 && doorOffset.Y > 0 {
 		return 0
-	} else if dp.X > 0 && dp.Y < 0 {
+	} else if doorOffset.X > 0 && doorOffset.Y < 0 {
 		return 0
 	}
 	return -1
@@ -1004,75 +1005,75 @@ func (s *Server) MapTraceRay(p1, p2 types.Pointf, flags MapTraceFlags) bool {
 	return s.MapTraceRayAt(p1, p2, nil, nil, flags)
 }
 
-func (s *Server) MapTraceRayAt(p1, p2 types.Pointf, outPos *types.Pointf, outGrid *image.Point, flags MapTraceFlags) bool {
-	wx1 := int(p1.X / common.GridStep)
-	wy1 := int(p1.Y / common.GridStep)
-	if wx1 < 0 || wx1 >= 256 || wy1 < 0 || wy1 >= 256 {
+func (s *Server) MapTraceRayAt(start, end types.Pointf, outPos *types.Pointf, outGrid *image.Point, flags MapTraceFlags) bool {
+	startGridX := int(start.X / common.GridStep)
+	startGridY := int(start.Y / common.GridStep)
+	if startGridX < 0 || startGridX >= 256 || startGridY < 0 || startGridY >= 256 {
 		return false
 	}
-	wx2 := int(p2.X / common.GridStep)
-	wy2 := int(p2.Y / common.GridStep)
-	if wx1 == wx2 {
+	endGridX := int(end.X / common.GridStep)
+	endGridY := int(end.Y / common.GridStep)
+	if startGridX == endGridX {
 		step := +1
-		if p2.Y < p1.Y {
+		if end.Y < start.Y {
 			step = -1
 		}
-		if wy1 == wy2+step {
+		if startGridY == endGridY+step {
 			return true
 		}
-		for yi := wy1; yi != wy2+step; yi += step {
-			pi := image.Pt(wx1, yi)
-			if a4a := s.mapTraceRayImpl(pi, p1, p2, flags); len(a4a) != 0 {
+		for yi := startGridY; yi != endGridY+step; yi += step {
+			cell := image.Pt(startGridX, yi)
+			if intersections := s.mapTraceRayImpl(cell, start, end, flags); len(intersections) != 0 {
 				if outPos != nil {
-					*outPos = a4a[0]
+					*outPos = intersections[0]
 				}
 				if outGrid != nil {
-					*outGrid = pi
+					*outGrid = cell
 				}
 				return false
 			}
 		}
 		return true
 	}
-	if wy1 == wy2 {
+	if startGridY == endGridY {
 		step := +1
-		if p2.X < p1.X {
+		if end.X < start.X {
 			step = -1
 		}
-		if wx1 == wx2+step {
+		if startGridX == endGridX+step {
 			return true
 		}
-		for xi := wx1; xi != wx2+step; xi += step {
-			pi := image.Pt(xi, wy1)
-			if a4a := s.mapTraceRayImpl(pi, p1, p2, flags); len(a4a) != 0 {
+		for xi := startGridX; xi != endGridX+step; xi += step {
+			cell := image.Pt(xi, startGridY)
+			if intersections := s.mapTraceRayImpl(cell, start, end, flags); len(intersections) != 0 {
 				if outPos != nil {
-					*outPos = a4a[0]
+					*outPos = intersections[0]
 				}
 				if outGrid != nil {
-					*outGrid = pi
+					*outGrid = cell
 				}
 				return false
 			}
 		}
 		return true
 	}
-	dx := p2.X - p1.X
-	dy := p2.Y - p1.Y
+	dx := end.X - start.X
+	dy := end.Y - start.Y
 	if math.Abs(float64(dy)) >= math.Abs(float64(dx)) {
-		x1 := p1.X
-		x2 := p2.X
+		x1 := start.X
+		x2 := end.X
 		mulX := float32(+1.0)
 		if x1 >= x2 {
 			x1, x2 = x2, x1
 			mulX = -1.0
 		}
 		stepY := +1.0
-		if p1.Y >= p2.Y {
+		if start.Y >= end.Y {
 			stepY = -1.0
 		}
 		slope := dy / dx
 		var xnext float32
-		for x := p1.X; mulX*x <= mulX*p2.X; x = xnext + 0.1*mulX {
+		for x := start.X; mulX*x <= mulX*end.X; x = xnext + 0.1*mulX {
 			xi := int(math.Trunc(float64(x / common.GridStep)))
 			xmin := float32(xi+0) * common.GridStep
 			xmax := float32(xi+1) * common.GridStep
@@ -1080,28 +1081,28 @@ func (s *Server) MapTraceRayAt(p1, p2 types.Pointf, outPos *types.Pointf, outGri
 				xmax, xmin = xmin, xmax
 			}
 			xnext = xmax
-			y1 := p1.Y + (xmin-p1.X)*slope
-			if (stepY > 0 && y1 < p1.Y) || (stepY < 0 && y1 > p1.Y) {
-				y1 = p1.Y
+			y1 := start.Y + (xmin-start.X)*slope
+			if (stepY > 0 && y1 < start.Y) || (stepY < 0 && y1 > start.Y) {
+				y1 = start.Y
 			}
-			y2 := p1.Y + (xmax-p1.X)*slope
-			if (stepY > 0 && y2 > p2.Y) || (stepY < 0 && y2 < p2.Y) {
-				y2 = p2.Y
+			y2 := start.Y + (xmax-start.X)*slope
+			if (stepY > 0 && y2 > end.Y) || (stepY < 0 && y2 < end.Y) {
+				y2 = end.Y
 			}
-			yi1 := int(math.Trunc(float64(y1/common.GridStep)) - stepY)
-			yi2 := int(math.Trunc(float64(y2/common.GridStep)) + stepY)
-			ddy := 1
-			if yi1 >= yi2 {
-				ddy = -1
+			firstGridY := int(math.Trunc(float64(y1/common.GridStep)) - stepY)
+			lastGridY := int(math.Trunc(float64(y2/common.GridStep)) + stepY)
+			cellStep := 1
+			if firstGridY >= lastGridY {
+				cellStep = -1
 			}
-			for yi := yi1; yi != yi2+ddy; yi += ddy {
-				pi := image.Pt(xi, yi)
-				if a4a := s.mapTraceRayImpl(pi, p1, p2, flags); len(a4a) != 0 {
+			for yi := firstGridY; yi != lastGridY+cellStep; yi += cellStep {
+				cell := image.Pt(xi, yi)
+				if intersections := s.mapTraceRayImpl(cell, start, end, flags); len(intersections) != 0 {
 					if outPos != nil {
-						*outPos = a4a[0]
+						*outPos = intersections[0]
 					}
 					if outGrid != nil {
-						*outGrid = pi
+						*outGrid = cell
 					}
 					return false
 				}
@@ -1109,20 +1110,20 @@ func (s *Server) MapTraceRayAt(p1, p2 types.Pointf, outPos *types.Pointf, outGri
 		}
 		return true
 	} else {
-		y1 := p1.Y
-		y2 := p2.Y
+		y1 := start.Y
+		y2 := end.Y
 		mulY := float32(+1.0)
-		if p1.Y >= p2.Y {
+		if start.Y >= end.Y {
 			y1, y2 = y2, y1
 			mulY = -1.0
 		}
 		stepX := +1.0
-		if p1.X >= p2.X {
+		if start.X >= end.X {
 			stepX = -1.0
 		}
 		slope := dx / dy
 		var ynext float32
-		for y := p1.Y; mulY*y <= mulY*p2.Y; y = ynext + 0.1*mulY {
+		for y := start.Y; mulY*y <= mulY*end.Y; y = ynext + 0.1*mulY {
 			yi := int(math.Trunc(float64(y / common.GridStep)))
 			ymin := float32(yi+0) * common.GridStep
 			ymax := float32(yi+1) * common.GridStep
@@ -1130,28 +1131,28 @@ func (s *Server) MapTraceRayAt(p1, p2 types.Pointf, outPos *types.Pointf, outGri
 				ymin, ymax = ymax, ymin
 			}
 			ynext = ymax
-			x1 := p1.X + (ymin-p1.Y)*slope
-			if (stepX > 0 && x1 < p1.X) || (stepX < 0 && x1 > p1.X) {
-				x1 = p1.X
+			x1 := start.X + (ymin-start.Y)*slope
+			if (stepX > 0 && x1 < start.X) || (stepX < 0 && x1 > start.X) {
+				x1 = start.X
 			}
-			x2 := p1.X + (ymax-p1.Y)*slope
-			if (stepX > 0 && x2 > p2.X) || (stepX < 0 && x2 < p2.X) {
-				x2 = p2.X
+			x2 := start.X + (ymax-start.Y)*slope
+			if (stepX > 0 && x2 > end.X) || (stepX < 0 && x2 < end.X) {
+				x2 = end.X
 			}
-			xi1 := int(math.Trunc(float64(x1/common.GridStep)) - stepX)
-			xi2 := int(math.Trunc(float64(x2/common.GridStep)) + stepX)
-			ddy := 1
-			if xi1 >= xi2 {
-				ddy = -1
+			firstGridX := int(math.Trunc(float64(x1/common.GridStep)) - stepX)
+			lastGridX := int(math.Trunc(float64(x2/common.GridStep)) + stepX)
+			cellStep := 1
+			if firstGridX >= lastGridX {
+				cellStep = -1
 			}
-			for xi := xi1; xi != xi2+ddy; xi += ddy {
-				pi := image.Pt(xi, yi)
-				if out := s.mapTraceRayImpl(pi, p1, p2, flags); len(out) != 0 {
+			for xi := firstGridX; xi != lastGridX+cellStep; xi += cellStep {
+				cell := image.Pt(xi, yi)
+				if out := s.mapTraceRayImpl(cell, start, end, flags); len(out) != 0 {
 					if outPos != nil {
 						*outPos = out[0]
 					}
 					if outGrid != nil {
-						*outGrid = pi
+						*outGrid = cell
 					}
 					return false
 				}
@@ -1161,126 +1162,127 @@ func (s *Server) MapTraceRayAt(p1, p2 types.Pointf, outPos *types.Pointf, outGri
 	}
 }
 
-func (s *Server) mapTraceRayImpl(pi image.Point, p1, p2 types.Pointf, flags MapTraceFlags) []types.Pointf {
-	if pi.X < 0 || pi.X >= WallGridSize || pi.Y < 0 || pi.Y >= WallGridSize {
+func (s *Server) mapTraceRayImpl(cell image.Point, start, end types.Pointf, flags MapTraceFlags) []types.Pointf {
+	if cell.X < 0 || cell.X >= WallGridSize || cell.Y < 0 || cell.Y >= WallGridSize {
 		return nil
 	}
 	if flags.Has(MapTraceFlag4) {
-		v7 := float32(pi.X)*common.GridStep + 11.5 - p1.X
-		v8 := float32(pi.Y)*common.GridStep + 11.5 - p1.Y
-		if v8*v8+v7*v7 < 3600.0 {
+		cellCenterDX := float32(cell.X)*common.GridStep + 11.5 - start.X
+		cellCenterDY := float32(cell.Y)*common.GridStep + 11.5 - start.Y
+		if cellCenterDY*cellCenterDY+cellCenterDX*cellCenterDX < 3600.0 {
 			flags |= MapTraceFlag3
 		}
 	}
-	v30 := byte(^flags&MapTraceFlag3) << 4
+	directionFlags := byte(^flags&MapTraceFlag3) << 4
 	if flags.Has(MapTraceFlag1) {
-		v30 |= 0x10
+		directionFlags |= 0x10
 	}
-	tflag := s.Sub_57B500(pi, v30)
-	if tflag == -1 {
+	direction := s.WallDirectionAt_57B500(cell, directionFlags)
+	if direction == -1 {
 		return nil
 	}
 	var wl *Wall
 	if flags.Has(MapTraceFlag1) {
-		wl = s.Walls.GetWallAtGrid2(pi)
+		wl = s.Walls.GetWallAtGrid2(cell)
 	} else {
-		wl = s.Walls.GetWallAtGrid(pi)
+		wl = s.Walls.GetWallAtGrid(cell)
 	}
 	if wl == nil || flags.Has(MapTraceFlag8) && wl.Secret() != nil && wl.Secret().Flags&0x2 != 0 {
 		return nil
 	}
-	flags2 := s.Walls.DefByInd(int(wl.Tile1)).Flags32
-	if flags2&0x2 != 0 || flags.Has(MapTraceFlag7) && flags2&0x1 == 0 {
+	definitionFlags := s.Walls.DefByInd(int(wl.TileIndex)).Flags
+	if definitionFlags&0x2 != 0 || flags.Has(MapTraceFlag7) && definitionFlags&0x1 == 0 {
 		return nil
 	}
-	x1 := p1.X
-	x2 := p2.X
-	if p1.X >= p2.X {
-		x1, x2 = x2, x1
+	minX := start.X
+	maxX := end.X
+	if start.X >= end.X {
+		minX, maxX = maxX, minX
 	}
-	y1 := p1.Y
-	y2 := p2.Y
-	if p1.Y >= p2.Y {
-		y1, y2 = y2, y1
+	minY := start.Y
+	maxY := end.Y
+	if start.Y >= end.Y {
+		minY, maxY = maxY, minY
 	}
-	a2a := types.Pointf{
-		X: float32(common.GridStep * pi.X),
-		Y: float32(common.GridStep * pi.Y),
+	cellOrigin := types.Pointf{
+		X: float32(common.GridStep * cell.X),
+		Y: float32(common.GridStep * cell.Y),
 	}
 	var left types.Pointf
-	if tflag != 0 {
-		left = sub_57CD30(p1, p2, a2a)
+	if direction != 0 {
+		left = intersectPositiveWallDiagonal_57CD30(start, end, cellOrigin)
 	}
 	var right types.Pointf
-	if tflag != 1 {
-		right = sub_57CD70(p1, p2, a2a.Add(types.Pointf{X: common.GridStep}))
+	if direction != 1 {
+		right = intersectNegativeWallDiagonal_57CD70(start, end, cellOrigin.Add(types.Pointf{X: common.GridStep}))
 	}
-	var out []types.Pointf
-	if t := noxMapTable313272[2*int(tflag)+0]; t.Field0 != 0 &&
-		a2a.X+t.Field4 <= left.X &&
-		a2a.X+t.Field8 >= left.X &&
-		left.X >= x1 && left.X <= x2 &&
-		left.Y >= y1 && left.Y <= y2 {
-		out = append(out, left)
+	var intersections []types.Pointf
+	if segment := wallRaySegments_5D37B8[2*int(direction)+0]; segment.Present != 0 &&
+		cellOrigin.X+segment.MinXOffset <= left.X &&
+		cellOrigin.X+segment.MaxXOffset >= left.X &&
+		left.X >= minX && left.X <= maxX &&
+		left.Y >= minY && left.Y <= maxY {
+		intersections = append(intersections, left)
 	}
-	if t := noxMapTable313272[2*int(tflag)+1]; t.Field0 != 0 &&
-		a2a.X+t.Field4 <= right.X &&
-		a2a.X+t.Field8 >= right.X &&
-		right.X >= x1 && right.X <= x2 &&
-		right.Y >= y1 && right.Y <= y2 {
-		out = append(out, right)
+	if segment := wallRaySegments_5D37B8[2*int(direction)+1]; segment.Present != 0 &&
+		cellOrigin.X+segment.MinXOffset <= right.X &&
+		cellOrigin.X+segment.MaxXOffset >= right.X &&
+		right.X >= minX && right.X <= maxX &&
+		right.Y >= minY && right.Y <= maxY {
+		intersections = append(intersections, right)
 	}
-	if len(out) == 2 {
-		dxl := p1.X - left.X
-		dxr := p1.X - right.X
-		dyl := p1.Y - left.Y
-		dyr := p1.Y - right.Y
+	if len(intersections) == 2 {
+		dxl := start.X - left.X
+		dxr := start.X - right.X
+		dyl := start.Y - left.Y
+		dyr := start.Y - right.Y
 		if dyr*dyr+dxr*dxr < dyl*dyl+dxl*dxl {
-			out[0], out[1] = out[1], out[0]
+			intersections[0], intersections[1] = intersections[1], intersections[0]
 		}
 	}
-	return out
+	return intersections
 }
 
-var noxMapTable313272 = []struct {
-	Field0 byte
-	Field4 float32
-	Field8 float32
+// The original table at 005D37B8 has two 12-byte diagonal ranges per wall direction.
+var wallRaySegments_5D37B8 = []struct {
+	Present    byte
+	MinXOffset float32
+	MaxXOffset float32
 }{
-	{Field0: 0, Field4: 0, Field8: 0},
-	{Field0: 1, Field4: 0, Field8: 23},
-	{Field0: 1, Field4: 0, Field8: 23},
-	{Field0: 0, Field4: 0, Field8: 0},
-	{Field0: 1, Field4: 0, Field8: 23},
-	{Field0: 1, Field4: 0, Field8: 23},
-	{Field0: 1, Field4: 0, Field8: 11.5},
-	{Field0: 1, Field4: 0, Field8: 23},
-	{Field0: 1, Field4: 0, Field8: 23},
-	{Field0: 1, Field4: 11.5, Field8: 23},
-	{Field0: 1, Field4: 11.5, Field8: 23},
-	{Field0: 1, Field4: 0, Field8: 23},
-	{Field0: 1, Field4: 0, Field8: 23},
-	{Field0: 1, Field4: 0, Field8: 11.5},
-	{Field0: 1, Field4: 0, Field8: 11.5},
-	{Field0: 1, Field4: 11.5, Field8: 23},
-	{Field0: 1, Field4: 11.5, Field8: 23},
-	{Field0: 1, Field4: 11.5, Field8: 23},
-	{Field0: 1, Field4: 11.5, Field8: 23},
-	{Field0: 1, Field4: 0, Field8: 11.5},
-	{Field0: 1, Field4: 0, Field8: 11.5},
-	{Field0: 1, Field4: 0, Field8: 11.5},
+	{Present: 0, MinXOffset: 0, MaxXOffset: 0},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 23},
+	{Present: 0, MinXOffset: 0, MaxXOffset: 0},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 11.5},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 11.5, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 11.5, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 11.5},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 11.5},
+	{Present: 1, MinXOffset: 11.5, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 11.5, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 11.5, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 11.5, MaxXOffset: 23},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 11.5},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 11.5},
+	{Present: 1, MinXOffset: 0, MaxXOffset: 11.5},
 }
 
-func sub_57CD30(p1, p2, c types.Pointf) types.Pointf {
-	dx := p2.X - p1.X
-	dy := p2.Y - p1.Y
-	v := ((c.Y-p1.Y)*dx - (c.X-p1.X)*dy) / (dy - dx)
-	return c.Add(types.Pointf{X: v, Y: v})
+func intersectPositiveWallDiagonal_57CD30(start, end, anchor types.Pointf) types.Pointf {
+	dx := end.X - start.X
+	dy := end.Y - start.Y
+	distanceAlongDiagonal := ((anchor.Y-start.Y)*dx - (anchor.X-start.X)*dy) / (dy - dx)
+	return anchor.Add(types.Pointf{X: distanceAlongDiagonal, Y: distanceAlongDiagonal})
 }
 
-func sub_57CD70(p1, p2, a2 types.Pointf) types.Pointf {
-	dx := p2.X - p1.X
-	dy := p2.Y - p1.Y
-	v := ((a2.Y-p1.Y)*dx - (a2.X-p1.X)*dy) / (-dy - dx)
-	return a2.Add(types.Pointf{X: -v, Y: v})
+func intersectNegativeWallDiagonal_57CD70(start, end, anchor types.Pointf) types.Pointf {
+	dx := end.X - start.X
+	dy := end.Y - start.Y
+	distanceAlongDiagonal := ((anchor.Y-start.Y)*dx - (anchor.X-start.X)*dy) / (-dy - dx)
+	return anchor.Add(types.Pointf{X: -distanceAlongDiagonal, Y: distanceAlongDiagonal})
 }

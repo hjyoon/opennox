@@ -12,7 +12,7 @@ import (
 // collision path. The four-float bounds retain their in-place ABI layout.
 func (s *Server) BoxWallAt550580(grid image.Point, obj *Object, coefficient func() float32, addCollision func(*Object, types.Pointf)) bool {
 	return boxWallCollisionAt550580(grid, obj, boxWallCollisionHooks5504B0{
-		spring: coefficient, wallType: s.Sub_57B500,
+		spring: coefficient, wallType: s.WallDirectionAt_57B500,
 		wallDef: func(kind byte) boxWallDef5504B0 {
 			off := uintptr(kind) * 24
 			return boxWallDef5504B0{

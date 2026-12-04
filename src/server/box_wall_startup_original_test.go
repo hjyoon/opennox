@@ -212,7 +212,7 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 				s := newDirectedVisionMap(t)
 				w, freeWall := alloc.NewHigh(Wall{})
 				t.Cleanup(freeWall)
-				*w = Wall{X5: 15, Y6: 15, Dir0: i.WallType}
+				*w = Wall{GridX: 15, GridY: 15, Direction: i.WallType}
 				if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(w)) <= math.MaxUint32 {
 					t.Fatal("native wall below 4 GiB")
 				}
@@ -221,13 +221,13 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 					t.Fatal("invalid wall grid")
 				}
 				s.Walls.byPos[ind] = w
-				if w.GridPos() != image.Pt(i.Grid[0], i.Grid[1]) || s.Sub_57B500(w.GridPos(), 0x40) != int8(i.WallType) {
+				if w.GridPos() != image.Pt(i.Grid[0], i.Grid[1]) || s.WallDirectionAt_57B500(w.GridPos(), 0x40) != int8(i.WallType) {
 					t.Fatal("real wall lookup did not resolve stock definition")
 				}
 				if !bytes.Equal(memmap.Slice(0x587000, 292520)[:11*24], defs) {
 					t.Fatal("live stock definition table changed during fixture setup")
 				}
-				t.Logf("real indexed wall=%v type=%d first=%d len=%08x second=%d len=%08x bounds=%v..%v grid=%d..%d", w.GridPos(), w.Dir0, memmap.Uint8(0x587000, 292520+uintptr(i.WallType)*24), math.Float32bits(memmap.Float32(0x587000, 292528+uintptr(i.WallType)*24)), memmap.Uint8(0x587000, 292532+uintptr(i.WallType)*24), math.Float32bits(memmap.Float32(0x587000, 292540+uintptr(i.WallType)*24)), obj.CollideP1, obj.CollideP2, boxWallGrid5504B0(obj.CollideP1.X), boxWallGrid5504B0(obj.CollideP2.X))
+				t.Logf("real indexed wall=%v type=%d first=%d len=%08x second=%d len=%08x bounds=%v..%v grid=%d..%d", w.GridPos(), w.Direction, memmap.Uint8(0x587000, 292520+uintptr(i.WallType)*24), math.Float32bits(memmap.Float32(0x587000, 292528+uintptr(i.WallType)*24)), memmap.Uint8(0x587000, 292532+uintptr(i.WallType)*24), math.Float32bits(memmap.Float32(0x587000, 292540+uintptr(i.WallType)*24)), obj.CollideP1, obj.CollideP2, boxWallGrid5504B0(obj.CollideP1.X), boxWallGrid5504B0(obj.CollideP2.X))
 				wantEvents = make([]boxWallOriginalEvent5504B0, 0)
 				for _, event := range row.Events {
 					if event.Service != "wall" {

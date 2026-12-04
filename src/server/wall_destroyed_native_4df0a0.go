@@ -8,7 +8,7 @@ import "encoding/binary"
 func (wall *Wall) WallSendDestroyedNative4DF0A0(recipient int32, runtime SecretWallPacketRuntime4DF120) int32 {
 	var packet [3]byte
 	packet[0] = 58
-	binary.LittleEndian.PutUint16(packet[1:], wall.Field10)
+	binary.LittleEndian.PutUint16(packet[1:], wall.ReplicationID)
 	if recipient != 32 {
 		return int32(runtime.Send(int(recipient), packet[:], nil, 1))
 	}

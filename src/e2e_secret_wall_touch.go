@@ -123,17 +123,17 @@ func (f *e2eSecretWallTouchFixture) prepare() {
 	for _, wall := range walls {
 		secret := wall.Secret()
 		if secret == nil || secret.State != 1 || secret.OpenDelay != 0 || secret.Flags&2 == 0 || secret.Flags&4 != 0 ||
-			secret.Wall != wall || wall.Dir0 > 1 {
+			secret.Wall != wall || wall.Direction > 1 {
 			continue
 		}
-		center, start, end, normal, err := e2eSecretWallTouchLane(wall.GridPos(), wall.Dir0, radius,
+		center, start, end, normal, err := e2eSecretWallTouchLane(wall.GridPos(), wall.Direction, radius,
 			func(from, to types.Pointf) bool { return noxServer.MapTraceRay(from, to, server.MapTraceFlag1) },
 			func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.unit, from, to) })
 		if err != nil {
 			continue
 		}
 		f.wall, f.secret, f.before = wall, secret, *secret
-		f.grid, f.direction, f.tile = wall.GridPos(), wall.Dir0, wall.Tile1
+		f.grid, f.direction, f.tile = wall.GridPos(), wall.Direction, wall.TileIndex
 		f.center, f.start, f.end, f.normal = center, start, end, normal
 		break
 	}
@@ -141,13 +141,13 @@ func (f *e2eSecretWallTouchFixture) prepare() {
 		for _, wall := range walls {
 			if secret := wall.Secret(); secret != nil {
 				e2eLog.Printf("SECRET WALL CANDIDATE: grid=%v dir=%d flags=%#x state=%d delay=%d wait=%d", wall.GridPos(),
-					wall.Dir0, secret.Flags, secret.State, secret.OpenDelay, secret.OpenWait)
+					wall.Direction, secret.Flags, secret.State, secret.OpenDelay, secret.OpenWait)
 			}
 		}
 		e2eError(fmt.Errorf("G_Crypts has no closed touch-enabled stock wall with a clear lane on both sides"))
 		return
 	}
-	definition := noxServer.Walls.DefByInd(int(f.wall.Tile1))
+	definition := noxServer.Walls.DefByInd(int(f.wall.TileIndex))
 	if definition == nil || sound.ByName(definition.OpenSound()) == 0 {
 		e2eError(fmt.Errorf("stock secret wall lacks its tile open sound"))
 		return
@@ -162,13 +162,13 @@ func (f *e2eSecretWallTouchFixture) prepare() {
 	// contact and crossing must come from queued ordinary movement input.
 	asObjectS(f.unit).SetPos(f.start)
 	e2eLog.Printf("SECRET WALL PREPARED: wall=%p secret=%p unit=%p grid=%v dir=%d flags=%#x start=%v end=%v sound=%s",
-		f.wall, f.secret, f.unit, f.wall.GridPos(), f.wall.Dir0, f.secret.Flags, f.start, f.end, wantSound)
+		f.wall, f.secret, f.unit, f.wall.GridPos(), f.wall.Direction, f.secret.Flags, f.start, f.end, wantSound)
 }
 
 func (f *e2eSecretWallTouchFixture) binding() bool {
 	if f.wall == nil || f.unit == nil || f.unit.UpdateData == nil || noxClient.ClientPlayerUnit() == nil ||
 		f.wall.Secret() != f.secret || noxServer.Walls.GetWallAtGrid(f.wall.GridPos()) != f.wall ||
-		f.wall.GridPos() != f.grid || f.wall.Dir0 != f.direction || f.wall.Tile1 != f.tile ||
+		f.wall.GridPos() != f.grid || f.wall.Direction != f.direction || f.wall.TileIndex != f.tile ||
 		int(f.secret.X) != f.grid.X || int(f.secret.Y) != f.grid.Y ||
 		f.secret.Next != f.before.Next || f.secret.Wall != f.before.Wall || f.secret.X != f.before.X || f.secret.Y != f.before.Y ||
 		f.secret.Flags != f.before.Flags || f.secret.OpenWait != f.before.OpenWait {
@@ -223,7 +223,7 @@ func (f *e2eSecretWallTouchFixture) observeOpening() bool {
 	}
 	f.outcome.opening = f.outcome.opening || f.secret.State == 4
 	f.outcome.passable = f.outcome.passable || f.secret.OpenDelay > 11 &&
-		noxServer.Sub_57B500(f.wall.GridPos(), 64) == -1 && noxServer.MapTraceRay(f.start, f.end, server.MapTraceFlag1)
+		noxServer.WallDirectionAt_57B500(f.wall.GridPos(), 64) == -1 && noxServer.MapTraceRay(f.start, f.end, server.MapTraceFlag1)
 	if f.secret.State == 3 && f.secret.OpenDelay == 23 {
 		f.outcome.full = true
 		if !f.outcome.contact || !f.outcome.opening || !f.outcome.moved || !f.outcome.passable ||
@@ -268,7 +268,7 @@ func (f *e2eSecretWallTouchFixture) observeCrossing(index int, sign float32) boo
 func (f *e2eSecretWallTouchFixture) observeStable() bool {
 	f.outcome.bound = f.binding()
 	f.outcome.stable = f.outcome.bound && f.secret.State == 3 && f.secret.OpenDelay == 23 && f.outcome.sounds == 1 &&
-		noxServer.Sub_57B500(f.wall.GridPos(), 64) == -1 && noxServer.MapTraceRay(f.start, f.end, server.MapTraceFlag1)
+		noxServer.WallDirectionAt_57B500(f.wall.GridPos(), 64) == -1 && noxServer.MapTraceRay(f.start, f.end, server.MapTraceFlag1)
 	if err := f.outcome.validate(); err != nil {
 		e2eError(err)
 		return true

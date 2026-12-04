@@ -29,7 +29,7 @@ func (s *Server) MapDamageUnitsAroundNative4E25B0(center *types.Pointf, outer, i
 			target.CallDamage(source, nil, int(damage), typ)
 		},
 		DamageWalls: func(rect image.Rectangle, center *types.Pointf, radius float32, damage int32, typ object.DamageType, source *server.Object) {
-			s.Nox_xxx_mapDamageToWalls_534FC0(rect, *center, radius, int(damage), typ, source)
+			s.DamageWallsInArea_534FC0(rect, *center, radius, int(damage), typ, source)
 		},
 	})
 }

@@ -137,14 +137,14 @@ func TestWallAttachDefaultLinked410390(t *testing.T) {
 					if present == nil {
 						t.Fatal("actual pre-existing wall")
 					}
-					present.Flags4, present.Field8 = 0x80, 0xa6ff
+					present.WallFlags, present.AudioZoneWord = 0x80, 0xa6ff
 					beforeWall = waExtraSnapshot410390(unsafe.Pointer(present), unsafe.Sizeof(*present))
 				} else if srv.Walls.GetWallAtGridRaw(grid) != nil {
 					t.Fatal("actual create fixture starts empty")
 				}
 				t.Cleanup(func() {
 					if wall := srv.Walls.GetWallAtGridRaw(grid); wall != nil {
-						wall.ClientData = nil
+						wall.ClientDoorDrawable = nil
 					}
 				})
 				if wallAttachNativeObserverCurrent410390() != nil {
@@ -152,12 +152,12 @@ func TestWallAttachDefaultLinked410390(t *testing.T) {
 				}
 				got := waExtraCall410390(t, backend, unsafe.Pointer(drawable), int32(grid.X), int32(grid.Y))
 				wall := srv.Walls.GetWallAtGridRaw(grid)
-				if got != nil || wall == nil || present != nil && wall != present || wall.ClientData != unsafe.Pointer(drawable) || byte(wall.Flags4)&0x10 == 0 || byte(wall.Field8) != 1 {
+				if got != nil || wall == nil || present != nil && wall != present || wall.ClientDoorDrawable != unsafe.Pointer(drawable) || byte(wall.WallFlags)&0x10 == 0 || byte(wall.AudioZoneWord) != 1 {
 					t.Fatal("actual linked lookup/create and both empty polygon defaults")
 				}
 				waExtraWitness410390(t, unsafe.Pointer(wall))
 				if present != nil {
-					if wall.Field8 != 0xa601 || byte(wall.Flags4) != 0x90 {
+					if wall.AudioZoneWord != 0xa601 || byte(wall.WallFlags) != 0x90 {
 						t.Fatal("actual preserved wall scalar canaries")
 					}
 					waExtraUntouchedWall410390(t, beforeWall, wall)
@@ -182,13 +182,13 @@ func waExtraForeignObjects410390(t *testing.T) waExtraForeign410390 {
 	drawable := waExtraDrawable410390(t)
 	wall, freeWall := alloc.NewHigh(server.Wall{})
 	*wall = server.Wall{}
-	wall.Flags4, wall.Field8 = 0x80, 0xabcd
+	wall.WallFlags, wall.AudioZoneWord = 0x80, 0xabcd
 	polygon, freePolygon := alloc.MallocHigh(160)
 	for i := range unsafe.Slice((*byte)(polygon), 160) {
 		*(*byte)(unsafe.Add(polygon, i)) = byte(i*17 + 9)
 	}
 	*(*byte)(unsafe.Add(polygon, 130)) = 0xd7
-	t.Cleanup(func() { wall.ClientData = nil; freePolygon(); freeWall() })
+	t.Cleanup(func() { wall.ClientDoorDrawable = nil; freePolygon(); freeWall() })
 	for _, pointer := range []unsafe.Pointer{unsafe.Pointer(drawable), unsafe.Pointer(wall), polygon} {
 		waExtraWitness410390(t, pointer)
 	}
@@ -204,7 +204,7 @@ func waExtraForeignReply410390(t *testing.T, objects waExtraForeign410390, site 
 		if len(args) != 2 || !args[0].IsPointer || args[0].Pointer == nil || args[1].Word != 0 || *(*[2]int32)(args[0].Pointer) != [2]int32{31, -44} {
 			t.Fatal("actual current local8 in reentrant query")
 		}
-		if objects.Wall.ClientData != unsafe.Pointer(objects.Drawable) || byte(objects.Wall.Flags4) != 0x90 {
+		if objects.Wall.ClientDoorDrawable != unsafe.Pointer(objects.Drawable) || byte(objects.Wall.WallFlags) != 0x90 {
 			t.Fatal("pointer and flags already stored before query")
 		}
 		return wallAttachNativeReply410390{Pointer: objects.Polygon}
@@ -236,7 +236,7 @@ func TestWallAttachObserverControls410390(t *testing.T) {
 				}
 				if site == 0x4103e3 || site == 0x4103fa {
 					wall := srv.Walls.GetWallAtGridRaw(grid)
-					if wall == nil || wall.ClientData != unsafe.Pointer(drawable) || byte(wall.Flags4)&0x10 == 0 {
+					if wall == nil || wall.ClientDoorDrawable != unsafe.Pointer(drawable) || byte(wall.WallFlags)&0x10 == 0 {
 						t.Fatal("early pointer/flags visible before declined actual query")
 					}
 					if len(args) < 2 || !args[0].IsPointer || args[0].Pointer == nil || *(*[2]int32)(args[0].Pointer) != [2]int32{31, -44} {
@@ -254,7 +254,7 @@ func TestWallAttachObserverControls410390(t *testing.T) {
 			defer pop()
 			t.Cleanup(func() {
 				if wall := srv.Walls.GetWallAtGridRaw(grid); wall != nil {
-					wall.ClientData = nil
+					wall.ClientDoorDrawable = nil
 				}
 			})
 			got := waExtraCall410390(t, backend, unsafe.Pointer(drawable), int32(grid.X), int32(grid.Y))
@@ -336,7 +336,7 @@ func TestWallAttachPinnedGo410390(t *testing.T) {
 					wall, freeWall = alloc.NewHigh(server.Wall{})
 					*wall = server.Wall{}
 				}
-				wall.Flags4, wall.Field8 = 0x80, 0xabcd
+				wall.WallFlags, wall.AudioZoneWord = 0x80, 0xabcd
 				var pin runtime.Pinner
 				pin.Pin(drawable)
 				pin.Pin(polygon)
@@ -347,7 +347,7 @@ func TestWallAttachPinnedGo410390(t *testing.T) {
 				}
 				t.Cleanup(func() {
 					// Clear the actual C-retained Go reference before unpinning.
-					wall.ClientData = nil
+					wall.ClientDoorDrawable = nil
 					pin.Unpin()
 					freeWall()
 					runtime.KeepAlive(drawable)
@@ -388,7 +388,7 @@ func TestWallAttachPinnedGo410390(t *testing.T) {
 							t.Fatal("actual pinned local8 query argument")
 						}
 						bits := unsafe.Slice((*byte)(args[0].Pointer), 8)
-						if binary.LittleEndian.Uint32(bits[:4]) != 0x80000001 || binary.LittleEndian.Uint32(bits[4:]) != 0x7fffffff || wall.ClientData != unsafe.Pointer(drawable) || byte(wall.Flags4) != 0x90 {
+						if binary.LittleEndian.Uint32(bits[:4]) != 0x80000001 || binary.LittleEndian.Uint32(bits[4:]) != 0x7fffffff || wall.ClientDoorDrawable != unsafe.Pointer(drawable) || byte(wall.WallFlags) != 0x90 {
 							t.Fatal("nativeintptr narrowing and early full-pointer store survive GC")
 						}
 						return wallAttachNativeReply410390{Pointer: unsafe.Pointer(polygon)}, true
@@ -404,7 +404,7 @@ func TestWallAttachPinnedGo410390(t *testing.T) {
 					runtime.GC()
 					gcPost++
 				}
-				if got != unsafe.Pointer(polygon) || wall.ClientData != unsafe.Pointer(drawable) || wall.Field8 != 0xabe3 || xDone != 1 || query != 1 || gcInCall != 6 || gcPost != 3 {
+				if got != unsafe.Pointer(polygon) || wall.ClientDoorDrawable != unsafe.Pointer(drawable) || wall.AudioZoneWord != 0xabe3 || xDone != 1 || query != 1 || gcInCall != 6 || gcPost != 3 {
 					t.Fatal("actual pinned full stored/returned identities through in-call and retained-pointer GC")
 				}
 				waExtraUntouchedWall410390(t, beforeWall, wall)

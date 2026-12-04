@@ -48,7 +48,7 @@ func playerAttackTraceRuntime538330() server.PlayerAttackTraceRuntime538330 {
 				Min: image.Pt(int(bounds[0]), int(bounds[1])),
 				Max: image.Pt(int(bounds[2]), int(bounds[3])),
 			}
-			srv.Nox_xxx_mapDamageToWalls_534FC0(rect, *center, radius, int(damage), object.DamageType(damageType), source)
+			srv.DamageWallsInArea_534FC0(rect, *center, radius, int(damage), object.DamageType(damageType), source)
 		},
 		ItemDamage: func() float64 { return s.Balance.Float("ItemDamagePercentage") },
 		WeaponDamage: func(weapon, owner, source, effective *server.Object, damage float32, damageType uint8) {

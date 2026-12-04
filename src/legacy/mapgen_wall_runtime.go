@@ -93,7 +93,7 @@ func removeMapgenWall(pos *mapgenWaypointPoint) legacyInt32 {
 	if wall == nil {
 		return 0
 	}
-	if data := wall.Data; data != nil {
+	if data := wall.ServerAttachment; data != nil {
 		secretWallRemoveNative4107A0(data)
 		wall.SetData(nil)
 	}
@@ -123,26 +123,26 @@ func placeMapgenWall(position *mapgenDecorFloat) legacyInt32 {
 		}
 	}
 
-	target.Tile1 = memmap.Uint8(0x973F18, 35948)
+	target.TileIndex = memmap.Uint8(0x973F18, 35948)
 	direction := memmap.Uint8(0x973F18, 35952)
 	if exists && mapArchive.mergeWalls == 1 {
-		direction = WallMergeDirections(direction, target.Dir0)
+		direction = WallMergeDirections(direction, target.Direction)
 	}
-	target.Dir0 = direction
+	target.Direction = direction
 
-	definition := walls.DefByInd(int(target.Tile1))
+	definition := walls.DefByInd(int(target.TileIndex))
 	variation := memmap.Uint8(0x973F18, 35956)
 	if mapArchive.repeatWalls != 0 {
 		variation = 0
-		if period := definition.Field749; period != 0 {
-			variation = target.X5 % period
+		if period := definition.VariationPeriod; period != 0 {
+			variation = target.GridX % period
 		}
 	}
 	if variation >= definition.Variations(int(direction), 0) {
 		variation = 0
 	}
-	target.Field2 = variation
-	target.Flags4 = wall.Flag8
+	target.Variation = variation
+	target.WallFlags = wall.Flag8
 	return 1
 }
 func mapgenWallJunction(raw *mapgenDecorFloat) legacyInt32 {

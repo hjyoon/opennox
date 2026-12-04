@@ -35,7 +35,7 @@ func writeMapWallFrame(region *[8]int32) mapWallFrame {
 	} else {
 		*minX, *minY = server.WallGridSize, server.WallGridSize
 		*maxX, *maxY = 0, 0
-		GetServer().S().Walls.EachWallXxx(func(w *server.Wall) bool {
+		GetServer().S().Walls.EachMapWall_410640(func(w *server.Wall) bool {
 			wallMapBounds42A0F0(w, minX, maxX, minY, maxY)
 			return true
 		})
@@ -80,23 +80,23 @@ func mapWallForRead(x, y int32, direction byte, merge, temporary bool) *server.W
 		if w == nil {
 			w = grid.CreateAtGrid(pos)
 		} else if merge {
-			direction = WallMergeDirections(w.Dir0, direction)
+			direction = WallMergeDirections(w.Direction, direction)
 		}
 	}
 	if w != nil {
-		w.Dir0 = direction
+		w.Direction = direction
 	}
 	return w
 }
 
 func wallMapV2Variation(w *server.Wall) bool {
-	w.Field2 = 0
-	if w.Dir0 < 2 {
-		w.Field2 = w.X5 % 3
+	w.Variation = 0
+	if w.Direction < 2 {
+		w.Variation = w.GridX % 3
 	}
-	variant := (int(w.Flags4) >> 2) & 2
-	if GetServer().S().Walls.DefByInd(int(w.Tile1)).Sprite(int(w.Dir0), int(w.Field2), variant) == nil {
-		w.Field2 = 0
+	variant := (int(w.WallFlags) >> 2) & 2
+	if GetServer().S().Walls.DefByInd(int(w.TileIndex)).Sprite(int(w.Direction), int(w.Variation), variant) == nil {
+		w.Variation = 0
 		return false
 	}
 	return true
@@ -108,30 +108,30 @@ func readMapWall(cf *cryptfile.CryptFile, x, y int32, packed byte, version int16
 		return fmt.Errorf("create map wall at (%d, %d)", x, y)
 	}
 	if packed&0x80 != 0 {
-		w.Flags4 |= wall.Flag8
+		w.WallFlags |= wall.Flag8
 	}
 	zone := byte(1)
 	omitLoadedZone := sparse && version == 6
 	if version < 2 {
-		w.Tile1 = 0
-		w.Health7 = GetServer().S().Walls.DefByInd(0).Health41
-		w.Field8 = w.Field8&0xff00 | uint16(zone)
+		w.TileIndex = 0
+		w.Health = GetServer().S().Walls.DefByInd(0).Health
+		w.AudioZoneWord = w.AudioZoneWord&0xff00 | uint16(zone)
 		return nil
 	}
-	if w.Tile1, err = cf.ReadU8(); err != nil {
+	if w.TileIndex, err = cf.ReadU8(); err != nil {
 		return err
 	}
 	if version >= 3 {
-		if w.Field2, err = cf.ReadU8(); err != nil {
+		if w.Variation, err = cf.ReadU8(); err != nil {
 			return err
 		}
 	} else {
 		wallMapV2Variation(w)
 	}
-	if merge && w.Field2 >= GetServer().S().Walls.DefByInd(int(w.Tile1)).Variations(int(w.Dir0), 0) {
-		w.Field2 = 0
+	if merge && w.Variation >= GetServer().S().Walls.DefByInd(int(w.TileIndex)).Variations(int(w.Direction), 0) {
+		w.Variation = 0
 	}
-	w.Health7 = GetServer().S().Walls.DefByInd(int(w.Tile1)).Health41
+	w.Health = GetServer().S().Walls.DefByInd(int(w.TileIndex)).Health
 	if version >= 4 {
 		value, err := cf.ReadU8()
 		if err != nil {
@@ -141,19 +141,19 @@ func readMapWall(cf *cryptfile.CryptFile, x, y int32, packed byte, version int16
 			zone = value
 		}
 	}
-	w.Field8 = w.Field8&0xff00 | uint16(zone)
+	w.AudioZoneWord = w.AudioZoneWord&0xff00 | uint16(zone)
 	var extra byte
 	if version >= 5 && !omitLoadedZone {
 		if extra, err = cf.ReadU8(); err != nil {
 			return err
 		}
 	}
-	w.Field12 = uint32(extra)
+	w.Explored = uint32(extra)
 	return nil
 }
 
 func mapWallZone(w *server.Wall, fallback byte) byte {
-	point := [2]int32{wall.GridStep*int32(w.X5) + 11, wall.GridStep*int32(w.Y6) + 11}
+	point := [2]int32{wall.GridStep*int32(w.GridX) + 11, wall.GridStep*int32(w.GridY) + 11}
 	polygon := findMapPolygonAt(&point, 0, false)
 	if polygon == nil {
 		polygon = findMapPolygonNearPoint(&point, 10, 0)
@@ -165,12 +165,12 @@ func mapWallZone(w *server.Wall, fallback byte) byte {
 }
 
 func writeMapWall(cf *cryptfile.CryptFile, w *server.Wall, sparse bool) error {
-	extra, fallback := byte(w.Field12), byte(1)
+	extra, fallback := byte(w.Explored), byte(1)
 	if sparse {
-		if err := cf.WriteU8(w.X5); err != nil {
+		if err := cf.WriteU8(w.GridX); err != nil {
 			return err
 		}
-		if err := cf.WriteU8(w.Y6); err != nil {
+		if err := cf.WriteU8(w.GridY); err != nil {
 			return err
 		}
 		fallback = 100
@@ -180,7 +180,7 @@ func writeMapWall(cf *cryptfile.CryptFile, w *server.Wall, sparse bool) error {
 	}
 	// Each legacy byte is transferred separately because the map CRC follows
 	// the original transfer boundaries. The direction is stored as a byte.
-	for _, value := range [...]byte{w.Dir0, w.Tile1, w.Field2} {
+	for _, value := range [...]byte{w.Direction, w.TileIndex, w.Variation} {
 		if err := cf.WriteU8(value); err != nil {
 			return err
 		}
@@ -247,10 +247,10 @@ func mapWallGridIO(cf *cryptfile.CryptFile, region *[8]int32, version int16, spa
 				w = nil
 			}
 			if sparse {
-				if w == nil || w.Tile1 == magic {
+				if w == nil || w.TileIndex == magic {
 					continue
 				}
-			} else if w == nil || w.Dir0 == 0xff {
+			} else if w == nil || w.Direction == 0xff {
 				if err := cf.WriteU8(0xff); err != nil {
 					return err
 				}

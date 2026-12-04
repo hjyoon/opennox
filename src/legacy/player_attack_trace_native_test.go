@@ -63,7 +63,7 @@ func TestUnitRadiusNativeCABI518040(t *testing.T) {
 	}
 }
 
-func (s *playerAttackTraceWallServer538330) Nox_xxx_mapDamageToWalls_534FC0(
+func (s *playerAttackTraceWallServer538330) DamageWallsInArea_534FC0(
 	bounds image.Rectangle, _ types.Pointf, _ float32, _ int, _ object.DamageType, source *server.Object,
 ) bool {
 	s.bounds, s.source = bounds, source

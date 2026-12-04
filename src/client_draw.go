@@ -358,10 +358,10 @@ func (c *Client) queueWorldWalls_475810(vp *noxrender.Viewport, xmin, ymin int) 
 	xend := xmin + vp.Size.X/common.GridStep + 3
 	yend := ymin + vp.Size.Y/common.GridStep + 5
 	c.srv.Walls.EachMapWallInGridRect(image.Rect(xmin, ymin, xend, yend), func(wl *server.Wall) {
-		if c.srv.Walls.DefByInd(int(wl.Tile1)).Flags32&4 != 0 {
+		if c.srv.Walls.DefByInd(int(wl.TileIndex)).Flags&4 != 0 {
 			return
 		}
-		if wl.Flags4.Has(wall.FlagFront) {
+		if wl.WallFlags.Has(wall.FlagFront) {
 			c.FrontWalls = append(c.FrontWalls, wl)
 		} else {
 			c.BackWalls = append(c.BackWalls, wl)
@@ -383,8 +383,8 @@ func (c *Client) nox_client_maybeDrawFrontWalls(vp *noxrender.Viewport) { // nox
 		}
 	} else {
 		for _, wl := range c.FrontWalls {
-			wl.Field3 = 0
-			wl.Flags4 &^= wall.Flag1 | wall.FlagFront
+			wl.SightSegments = 0
+			wl.WallFlags &^= wall.Flag1 | wall.FlagFront
 		}
 	}
 	c.FrontWalls = c.FrontWalls[:0]

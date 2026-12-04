@@ -64,8 +64,8 @@ func TestGame5SecretWallPublicCStateAndAudio(t *testing.T) {
 	if wall == nil {
 		t.Fatal("wall allocation")
 	}
-	wall.Flags4 = 4
-	wall.Tile1 = 0
+	wall.WallFlags = 4
+	wall.TileIndex = 0
 	secret, free := alloc.NewHigh(server.SecretWall{})
 	defer free()
 	wall.SetData(unsafe.Pointer(secret))

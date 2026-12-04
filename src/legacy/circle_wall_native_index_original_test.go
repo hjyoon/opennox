@@ -102,7 +102,7 @@ func TestCircleCollisionNativeWallIndexOriginal(t *testing.T) {
 		}
 		selected++
 		t.Run(i.Name, func(t *testing.T) {
-			wall.Dir0 = i.WallType
+			wall.Direction = i.WallType
 			obj, free := alloc.NewHigh(server.Object{})
 			t.Cleanup(free)
 			rigidNativeAddress(t, unsafe.Pointer(obj))
@@ -116,7 +116,7 @@ func TestCircleCollisionNativeWallIndexOriginal(t *testing.T) {
 			}
 			// Use the actual world methods with the production definition
 			// and coefficient providers. Only declared output services observe.
-			r.WallType = s.Sub_57B500
+			r.WallType = s.WallDirectionAt_57B500
 			r.WallObject = s.Walls.GetWallAtGrid
 			events := make([]event, 0)
 			observe := func(e event) {

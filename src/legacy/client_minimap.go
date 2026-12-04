@@ -208,11 +208,11 @@ func drawClientMinimapBackground(top, size int32) {
 }
 
 func minimapWallVisible(tile *server.Wall) bool {
-	if !noxflags.HasGame(noxflags.GameNotQuest) && tile.Field12 == 0 {
+	if !noxflags.HasGame(noxflags.GameNotQuest) && tile.Explored == 0 {
 		return false
 	}
-	return (!tile.Flags4.Has(wall.FlagSecret) || !secretWallHiddenMinimap472600(tile.Data)) &&
-		!tile.Flags4.Has(wall.FlagBroken)
+	return (!tile.WallFlags.Has(wall.FlagSecret) || !secretWallHiddenMinimap472600(tile.ServerAttachment)) &&
+		!tile.WallFlags.Has(wall.FlagBroken)
 }
 
 func minimapWallAt(x, y int32) *server.Wall {
@@ -224,15 +224,15 @@ func minimapDoorVisible(x, y int32) bool {
 	for _, pair := range offsets {
 		dx, dy := pair[0], pair[1]
 		if diagonal := minimapWallAt(x+dx, y+dy); diagonal != nil {
-			if diagonal.Field12 != 0 {
+			if diagonal.Explored != 0 {
 				return true
 			}
 			continue
 		}
-		if neighbor := minimapWallAt(x+dx, y); neighbor != nil && neighbor.Field12 != 0 {
+		if neighbor := minimapWallAt(x+dx, y); neighbor != nil && neighbor.Explored != 0 {
 			return true
 		}
-		if neighbor := minimapWallAt(x, y+dy); neighbor != nil && neighbor.Field12 != 0 {
+		if neighbor := minimapWallAt(x, y+dy); neighbor != nil && neighbor.Explored != 0 {
 			return true
 		}
 	}
@@ -242,8 +242,8 @@ func minimapDoorVisible(x, y int32) bool {
 func minimapMutedColor() int32 { return memmap.Int32(0x85B3FC, 940) }
 
 func (m clientMinimapView) drawDoor(tile *server.Wall) {
-	drawable := AsDrawableP(tile.ClientData)
-	if drawable == nil || !minimapDoorVisible(int32(tile.X5), int32(tile.Y6)) {
+	drawable := AsDrawableP(tile.ClientDoorDrawable)
+	if drawable == nil || !minimapDoorVisible(int32(tile.GridX), int32(tile.GridY)) {
 		return
 	}
 	at := m.project(int32(drawable.PosVec.X), int32(drawable.PosVec.Y))
@@ -264,21 +264,21 @@ func (m clientMinimapView) drawWalls() {
 	minX, maxX := m.originX/wall.GridStep, (m.originX+m.worldSize)/wall.GridStep
 	minY, maxY := m.originY/wall.GridStep, (m.originY+m.worldSize)/wall.GridStep
 	for y := minY; y <= maxY; y++ {
-		for tile := GetServer().S().Walls.IndexByY(int(y)); tile != nil; tile = tile.NextByY24 {
-			layer := int32(byte(tile.Field8))
-			x := int32(tile.X5)
-			if tile.Tile1 == invisible[0] || tile.Tile1 == invisible[1] ||
+		for tile := GetServer().S().Walls.IndexByY(int(y)); tile != nil; tile = tile.NextInRow {
+			layer := int32(byte(tile.AudioZoneWord))
+			x := int32(tile.GridX)
+			if tile.TileIndex == invisible[0] || tile.TileIndex == invisible[1] ||
 				layer != 0 && layer != m.layer || x < minX {
 				continue
 			}
 			if x > maxX {
 				break
 			}
-			if tile.Flags4.Has(wall.FlagDoor) {
+			if tile.WallFlags.Has(wall.FlagDoor) {
 				m.drawDoor(tile)
 			} else if minimapWallVisible(tile) {
 				p := m.project(x*wall.GridStep, y*wall.GridStep)
-				drawMinimapWallShape(&p, byte(tile.Dir0), 100*wall.GridStep/m.zoom)
+				drawMinimapWallShape(&p, byte(tile.Direction), 100*wall.GridStep/m.zoom)
 			}
 		}
 	}

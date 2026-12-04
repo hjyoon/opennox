@@ -18,4 +18,4 @@ func nox_xxx_shopCancelSession_510DC0(ptr unsafe.Pointer) {
 }
 
 //export sub_510E20
-func sub_510E20(playerIndex C.int) { Sub_510E20(int(playerIndex)) }
+func sub_510E20(playerIndex C.int) { ReleaseCachedQuestShopSession_510E20(int(playerIndex)) }

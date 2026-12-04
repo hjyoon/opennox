@@ -60,7 +60,7 @@ func clientShopItemAttrs(item *client.Drawable) *itemAmountAttributes {
 }
 
 func tryClientShopClose() int32 {
-	if clientUIWords.shop_active == 0 {
+	if clientUIWords.shopActive_6E0914 == 0 {
 		return 0
 	}
 	tradeActionPacket(18)
@@ -98,8 +98,8 @@ func shopBuyTooHeavy() {
 }
 
 func openShopBuy(point ntype.Point32) {
-	col := (uint32(point.X) - memmap.Uint32(0x5D4594, 1098380)) / 50
-	row := (uint32(point.Y) - memmap.Uint32(0x5D4594, 1098384) + clientItemStorageNative.shopScroll) / 50
+	col := (uint32(point.X) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820)) / 50
+	row := (uint32(point.Y) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820+4) + clientItemStorageNative.shopScroll) / 50
 	cell := shopStockAt(int(min(row, shopRows-1)), int(min(col, shopCols-1)))
 	if cell.count == 0 {
 		return
@@ -122,11 +122,11 @@ func openClientShop(name *uint16, intro string, typeID int32) int32 {
 	root := shopWindow
 	label := legacyWindowChildByID(root, 3810)
 	HideEscapeMenu_445C20()
-	clientUIWords.shop_active, clientUIWords.shop_mode = 1, 1
+	clientUIWords.shopActive_6E0914, clientUIWords.shopMode_6E0918 = 1, ShopModeGreeting
 	root.Show()
 	root.SetEnabled(true)
 	root.ShowModal()
-	*memmap.PtrUint32(0x5D4594, 1098612) = uint32(Nox_client_getRenderGUI())
+	*memmap.PtrUint32(0x5D4594, shopSavedHUDOffset_6E0908) = uint32(Nox_client_getRenderGUI())
 	Nox_client_setRenderGUI(0)
 	openInventoryTray_467BB0()
 	if name == nil {

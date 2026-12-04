@@ -114,7 +114,7 @@ func destroyNPCDialogWindow() {
 
 func npcDialogRuntime479B00() gui.NPCDialogRuntime479B00 {
 	return gui.NPCDialogRuntime479B00{
-		Paused: Sub_45D9B0,
+		Paused: BookRewardActive_45D9B0,
 		ClickSound: func() {
 			Nox_xxx_clientPlaySoundSpecial_452D80(sound.ID(766), 100)
 		},

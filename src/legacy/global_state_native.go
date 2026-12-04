@@ -24,7 +24,7 @@ func globalStateNativeSlot(index int) unsafe.Pointer {
 	case 6:
 		return unsafe.Pointer(&tradeActive)
 	case 7:
-		return unsafe.Pointer(&clientUIWords.shop_mode)
+		return unsafe.Pointer(&clientUIWords.shopMode_6E0918)
 	case 8:
 		return unsafe.Pointer(&gameSetupWindows.help)
 	case 9:

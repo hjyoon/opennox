@@ -21,7 +21,7 @@ func TestQuestShopCacheEntry510E20UsesNativeRegistry(t *testing.T) {
 	GetServer = func() Server { return fake }
 	t.Cleanup(func() { GetServer = oldGetServer })
 
-	Sub_510E20(7)
+	ReleaseCachedQuestShopSession_510E20(7)
 	if fake.calls != 1 || fake.index != 7 {
 		t.Fatalf("native Quest cache clear = calls:%d index:%d, want 1/7", fake.calls, fake.index)
 	}
@@ -38,7 +38,7 @@ func TestQuestShopCacheEntry510E20RejectsMissingNativeSlotOn64Bit(t *testing.T) 
 
 	// A missing native entry must return before the C fallback interprets the
 	// fixed uint32 slot as a host pointer.
-	Sub_510E20(11)
+	ReleaseCachedQuestShopSession_510E20(11)
 	if fake.calls != 1 || fake.index != 11 {
 		t.Fatalf("missing Quest cache clear = calls:%d index:%d, want 1/11", fake.calls, fake.index)
 	}

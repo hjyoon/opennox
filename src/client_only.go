@@ -26,10 +26,10 @@ func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 	if legacy.NPCDialogActive_47A260() == 1 {
 		closeNPCDialog_47A1F0()
 	}
-	if legacy.Sub_478030() == 1 {
-		legacy.Sub_479280()
+	if legacy.ShopWindowActive_478030() == 1 {
+		legacy.CloseShopWindow_479280()
 	}
-	legacy.Sub_45D810()
+	legacy.DismissBookReward_45D810()
 	c.info.Free()
 	c.Server.NPCs.Init()
 	legacy.ResetRosterTeamJoinRequests_4573B0()

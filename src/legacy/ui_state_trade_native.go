@@ -62,10 +62,10 @@ func sub_46A4A0() C.int { return C.int(*clientChatActive) }
 func nox_xxx_playerGet_470A90() C.int { return C.int(meterState.barsVisible) }
 
 //export sub_478030
-func sub_478030() C.int { return C.int(clientUIWords.shop_active) }
+func sub_478030() C.int { return C.int(clientUIWords.shopActive_6E0914) }
 
 //export sub_479590
-func sub_479590() C.int { return C.int(clientUIWords.shop_mode) }
+func sub_479590() C.int { return C.int(clientUIWords.shopMode_6E0918) }
 
 //export sub_47A260
 func sub_47A260() C.int { return C.int(clientUIWords.dialog_active) }

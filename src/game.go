@@ -1046,10 +1046,10 @@ func nox_game_guiInit_473680() error {
 	if initCampaignSaveWindow_46C730() == 0 {
 		return errors.New("nox_savegame_sub_46C730 failed")
 	}
-	if legacy.Sub_4C09D0() == 0 {
+	if legacy.InitializeTradeWindow_4C09D0() == 0 {
 		return errors.New("sub_4C09D0 failed")
 	}
-	if legacy.Sub_478110() == 0 {
+	if legacy.InitializeShopWindow_478110() == 0 {
 		return errors.New("sub_478110 failed")
 	}
 	if legacy.Sub_49B3E0() == 0 {
@@ -1118,7 +1118,7 @@ func nox_game_guiInit_473680() error {
 		legacy.Sub_4721A0(0)
 		legacy.SetQuickbarVisible_460EA0(0)
 		legacy.Nox_window_set_visible_unk5(0)
-		legacy.Sub_45D500(0)
+		legacy.SetBookListVisible_45D500(0)
 		legacy.Sub_455A00(0)
 		legacy.Sub_455F10(0)
 	}
@@ -1445,7 +1445,7 @@ func destroyGameplayWindows_473840() {
 	legacy.Nox_xxx_closeP2PTradeWnd_4C12A0()
 	legacy.Sub_4BFD10()
 	legacy.Sub_49B490()
-	legacy.Sub_478F80()
+	legacy.DestroyShopWindow_478F80()
 	legacy.DestroyNPCDialogWindow_479D10()
 	legacy.DestroyDisconnectWindows_4AB470()
 	legacy.DestroyVoteIndicator_4C34A0()

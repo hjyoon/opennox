@@ -334,9 +334,9 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 	}
 	sprite := legacy.CursorInteractionTarget_476F90()
 	if sprite == nil {
-		if legacy.Sub_479590() == 2 {
+		if legacy.ShopInteractionMode_479590() == legacy.ShopModeStock {
 			c.Nox_client_setCursorType(gui.CursorBuy)
-		} else if legacy.Sub_479590() == 3 {
+		} else if legacy.ShopInteractionMode_479590() == legacy.ShopModeSell {
 			c.Nox_client_setCursorType(gui.CursorSell)
 		} else if completedLeftTap && c.Nox_client_getCursorType() == gui.CursorMoveArrow &&
 			legacy.HighlightedDrawable_476F80() == nil && c.ctrl.leftMouseIsActionOnly() {
@@ -381,7 +381,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 		if sprite.Class()&0x80000000 == 0 || c.dragndropGetItem() != nil {
 			if distanceSquared < 125*125 {
 				if p := getCurPlayer(); p != nil {
-					if p.StatusFlags&0x200 == 0 && legacy.Sub_478030() == 0 {
+					if p.StatusFlags&0x200 == 0 && legacy.ShopWindowActive_478030() == 0 {
 						if sprite.Class()&2 != 0 && sprite.XStatus()&0x10 != 0 {
 							c.Nox_client_setCursorType(gui.CursorTalk)
 						} else if sprite.Class()&2 != 0 && sprite.SubClass()&8 != 0 {
@@ -551,7 +551,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 		c.Nox_client_setCursorType(gui.CursorSelect)
 		switch input.MouseStateCode(mouseStates[input.NOX_MOUSE_LEFT]) {
 		case 0, input.NOX_MOUSE_LEFT_PRESSED:
-			if c.GUI.LeftButtonWindow.Flags.Has(4) && legacy.Sub_45D9B0() == 0 {
+			if c.GUI.LeftButtonWindow.Flags.Has(4) && legacy.BookRewardActive_45D9B0() == 0 {
 				mouseDelta := c.Inp.GetMouseRel()
 				windowOffset := c.GUI.LeftButtonWindow.Offs()
 				windowEnd := c.GUI.LeftButtonWindow.End()

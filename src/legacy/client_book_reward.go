@@ -8,13 +8,13 @@ import (
 )
 
 func completeBookReward() {
-	kind := uintptr(memmap.Uint32(0x5D4594, 1046676))
+	kind := uintptr(memmap.Uint32(0x5D4594, bookRewardKindOffset_6D3E28))
 	state := clientBookStateStorage
 	quickbarInsertBook45DBE0(kind, int32(state.rewardID), int32(state.rewardSlot))
-	Sub_45D810()
+	DismissBookReward_45D810()
 }
 
-func Sub_45D870() {
+func FinishBookRewardAnimation_45D870() {
 	state := clientBookStateStorage
 	if state.rewardActive == 0 {
 		return
@@ -25,8 +25,8 @@ func Sub_45D870() {
 	}
 	x := server.X87TruncateSignedDWORD419A70(math.Float32frombits(state.rewardXBits))
 	y := server.X87TruncateSignedDWORD419A70(math.Float32frombits(state.rewardYBits))
-	dx := (memmap.Int32(0x5D4594, 1046668) - x) / 50
-	dy := (memmap.Int32(0x5D4594, 1046672) - y) / 50
+	dx := (memmap.Int32(0x5D4594, bookRewardTargetXOffset_6D3E20) - x) / 50
+	dy := (memmap.Int32(0x5D4594, bookRewardTargetYOffset_6D3E24) - y) / 50
 	for range 50 {
 		radius := commonRandomIntMinMax(3, 4)
 		particleY := y - commonRandomIntMinMax(0, 30)

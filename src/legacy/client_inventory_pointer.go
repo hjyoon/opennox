@@ -25,7 +25,7 @@ func clientInventoryCheckTabs(point *ntype.Point32) bool {
 func handleInventoryPointer(event int, packed uintptr) int32 {
 	screen := ntype.Point32{X: int32(uint16(packed)), Y: int32(packed >> 16)}
 	local := inventoryLocalPoint(screen)
-	if Sub_45D9B0() != 0 || Nox_client_inventoryAnimationState() != 2 {
+	if BookRewardActive_45D9B0() != 0 || Nox_client_inventoryAnimationState() != 2 {
 		return 1
 	}
 	switch event {
@@ -88,7 +88,7 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 			if inventoryStateBounds464B40(column, row) != 0 {
 				inventoryTooltipItem = inventoryTooltipDrawable(saveInventoryCell(int(row), int(column)))
 			}
-		} else if clientUIWords.shop_active != 0 && clientUIWords.shop_mode == 2 && inventoryPointInRect(local, 0x5D4594, 1098380) {
+		} else if clientUIWords.shopActive_6E0914 != 0 && clientUIWords.shopMode_6E0918 == ShopModeStock && inventoryPointInRect(local, 0x5D4594, shopStockBoundsOffset_6E0820) {
 			inventoryTooltipItem = shopInventoryTooltipDrawable(local)
 		}
 	case inventoryShopMode:
@@ -112,7 +112,7 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 			return 1
 		}
 		inventoryWindowOwner.panel.Capture(true)
-		if clientUIWords.shop_mode == 3 {
+		if clientUIWords.shopMode_6E0918 == ShopModeSell {
 			requestInventoryShopSell(local)
 		} else {
 			beginInventoryPointerDrag(local)
@@ -413,8 +413,8 @@ func inventoryTooltipDrawable(cell *inventoryCell) *client.Drawable {
 }
 
 func shopInventoryTooltipDrawable(point *ntype.Point32) *client.Drawable {
-	column := (uint32(point.X) - memmap.Uint32(0x5D4594, 1098380)) / 50
-	row := (uint32(point.Y) - memmap.Uint32(0x5D4594, 1098384) + clientItemStorageNative.shopScroll) / 50
+	column := (uint32(point.X) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820)) / 50
+	row := (uint32(point.Y) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820+4) + clientItemStorageNative.shopScroll) / 50
 	cell := shopStockAt(int(min(row, shopRows-1)), int(min(column, shopCols-1)))
 	if cell.count == 0 {
 		return nil

@@ -27,7 +27,7 @@ func initShopViewport(width, height int32) {
 	*shopDrawViewport = noxrender.Viewport{Screen: image.Rectangle{Max: size}, Size: size}
 }
 
-func Sub_478110() int {
+func InitializeShopWindow_478110() int {
 	display := clientDisplayStorageNative
 	initShopViewport(display.width, display.height)
 	initialize := clientShopWindowEvent
@@ -66,7 +66,7 @@ func Sub_478110() int {
 	for i := range shopInventoryRuntime {
 		shopInventoryRuntime[i].drawable = nil
 	}
-	resetShopStock()
+	resetShopStock_478F10()
 	root.SetPos(image.Pt(int(display.width), int(display.height)).Sub(root.Size()))
 	root.AnchorToCanvas(gui.CanvasEnd, gui.CanvasEnd)
 	root.OnCanvasResize(func(_, size image.Point) { initShopViewport(int32(size.X), int32(size.Y)) })
@@ -91,7 +91,7 @@ func Sub_478110() int {
 	shopSlider = slider
 	origin := inventory.GlobalPos()
 	end := origin.Add(inventory.Size())
-	bounds := memmap.PtrT[[4]int32](0x5D4594, 1098380)
+	bounds := memmap.PtrT[[4]int32](0x5D4594, shopStockBoundsOffset_6E0820)
 	*bounds = [4]int32{int32(origin.X), int32(origin.Y), int32(end.X), int32(end.Y)}
 	slider.LastChildPtr.SizeVal = image.Pt(16, 12)
 	slider.LastChildPtr.DrawData().SetImagePoint(image.Pt(0, -15))
@@ -125,7 +125,7 @@ func handleShopEvent(event int, sender, value uintptr) int {
 	if event == 16393 {
 		storage.shopScroll = shopScrollLimit - uint32(value)
 	}
-	if event != 16391 || Sub_45D9B0() != 0 {
+	if event != 16391 || BookRewardActive_45D9B0() != 0 {
 		return 0
 	}
 	id := AsWindowP(alloc.PointerFromNativeWord(sender)).ID()
@@ -134,28 +134,28 @@ func handleShopEvent(event int, sender, value uintptr) int {
 	case 3801:
 		tryClientShopClose()
 	case 3802:
-		if clientUIWords.shop_active != 0 {
-			if clientUIWords.shop_mode == 4 {
+		if clientUIWords.shopActive_6E0914 != 0 {
+			if clientUIWords.shopMode_6E0918 == ShopModeRepair {
 				clearInventoryShopMode_467680()
 			}
 			GetClient().Nox_client_setCursorType(12)
-			clientUIWords.shop_mode = 3
+			clientUIWords.shopMode_6E0918 = ShopModeSell
 			if !inventoryTrayOpen() {
 				openInventoryTray_467BB0()
 			}
 		}
 	case 3803:
-		if clientUIWords.shop_active != 0 {
+		if clientUIWords.shopActive_6E0914 != 0 {
 			showInventoryRepair()
-			clientUIWords.shop_mode = 4
+			clientUIWords.shopMode_6E0918 = ShopModeRepair
 		}
 	case 3804:
-		if clientUIWords.shop_active != 0 {
-			if clientUIWords.shop_mode == 4 {
+		if clientUIWords.shopActive_6E0914 != 0 {
+			if clientUIWords.shopMode_6E0918 == ShopModeRepair {
 				clearInventoryShopMode_467680()
 			}
 			GetClient().Nox_client_setCursorType(11)
-			clientUIWords.shop_mode = 2
+			clientUIWords.shopMode_6E0918 = ShopModeStock
 		}
 	case 3808:
 		offset := storage.shopScroll - 50
@@ -180,17 +180,17 @@ func setShopScrollOffset(offset uint32) {
 }
 
 func handleShopPointer(event int, packed uintptr) int {
-	if Sub_45D9B0() != 0 {
+	if BookRewardActive_45D9B0() != 0 {
 		return 1
 	}
 	switch event {
 	case 5:
 		point := tradePackedPoint(packed)
-		if clientUIWords.shop_mode == 2 && guiGeometryPointInRect4281F0(&point, memmap.PtrT[[4]int32](0x5D4594, 1098380)) != 0 {
+		if clientUIWords.shopMode_6E0918 == ShopModeStock && guiGeometryPointInRect4281F0(&point, memmap.PtrT[[4]int32](0x5D4594, shopStockBoundsOffset_6E0820)) != 0 {
 			openShopBuy(point)
 		}
 	case 19, 20:
-		if clientUIWords.shop_mode == 2 {
+		if clientUIWords.shopMode_6E0918 == ShopModeStock {
 			button := legacyWindowChildByID(shopWindow, 3808+int32(event)-19)
 			ownedServerWindowText(shopWindow, 16391, button.C(), 0)
 		}
@@ -206,17 +206,17 @@ func drawClientShop(_ *gui.Window, _ *gui.WindowData) int {
 	render := GetClient().R2()
 	at := image.Pt(int(x), int(y))
 	render.DrawImageAt(shopImages.base, at)
-	switch clientUIWords.shop_mode {
-	case 2:
+	switch clientUIWords.shopMode_6E0918 {
+	case ShopModeStock:
 		render.DrawImageAt(shopImages.trade, at)
 		drawShopStock()
-	case 3:
+	case ShopModeSell:
 		render.DrawImageAt(shopImages.identify, at)
 		drawShopInstructions(x, y, &shopDialogText.sell, "SellInstructions", false)
-	case 1:
+	case ShopModeGreeting:
 		render.DrawImageAt(shopImages.repair, at)
 		drawShopInstructions(x, y, &shopDialogText.buy, "", true)
-	case 4:
+	case ShopModeRepair:
 		render.DrawImageAt(shopImages.repair, at)
 		drawShopInstructions(x, y, &shopDialogText.repair, "RepairInstructions", true)
 	}
@@ -245,7 +245,7 @@ func drawShopInstructions(x, y int32, text **uint16, key string, white bool) int
 func drawShopStock() int32 {
 	gold := clientUIWords.player_gold
 	saveRenderClip_49F7F0()
-	bounds := memmap.PtrT[[4]int32](0x5D4594, 1098380)
+	bounds := memmap.PtrT[[4]int32](0x5D4594, shopStockBoundsOffset_6E0820)
 	x0, y0, x1, y1 := int(bounds[0]), int(bounds[1]), int(bounds[2]), int(bounds[3])
 	applyCurrentRenderClip_49F6F0(int32(x0), int32(y0), int32(x1-x0), int32(y1-y0))
 	render := GetClient().R2()
@@ -280,10 +280,10 @@ func drawShopStock() int32 {
 }
 
 func shopTooltip(_ *gui.Window, _ *gui.WindowData, packed uintptr) {
-	if clientUIWords.shop_mode == 2 {
+	if clientUIWords.shopMode_6E0918 == ShopModeStock {
 		point := tradePackedPoint(packed)
-		col := (uint32(point.X) - memmap.Uint32(0x5D4594, 1098380)) / 50
-		row := int32(uint32(point.Y)-memmap.Uint32(0x5D4594, 1098384)+clientItemStorageNative.shopScroll) / 50
+		col := (uint32(point.X) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820)) / 50
+		row := int32(uint32(point.Y)-memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820+4)+clientItemStorageNative.shopScroll) / 50
 		cell := shopStockAt(int(max(0, min(row, shopRows-1))), int(min(col, shopCols-1)))
 		if cell.count != 0 {
 			item := cell.drawable

@@ -14,7 +14,7 @@ type clientItemState struct {
 	secondarySelected                   uintptr
 	secondaryPrevious                   uint32
 	equippedItemCode                    uint32
-	shopScroll                          uint32
+	shopScroll                          uint32 // GAME.EXE 00478F6C clears the pixel offset at 006E29F0.
 	lobbyJoinPending_69B558             uint32
 	centerMessageIndex                  uint32
 	timestampIntervalSampleCount_69B818 uint32 // GAME.EXE 0043C6D3 records the number of timing samples.

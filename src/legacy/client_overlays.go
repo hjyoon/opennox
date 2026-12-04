@@ -38,7 +38,7 @@ func Sub_437100() {
 	setClientMeterVisibility(visible)
 	setQuickbarVisible(visible)
 	Nox_window_set_visible_unk5(int(show))
-	updateBookVisibility(visible)
+	updateBookVisibility_45D500(visible)
 	showCTFHUD455A00(visible)
 	showFlagBallHUD455F10(visible)
 	UpdateFPSCounterVisibility_4706C0(int(show))

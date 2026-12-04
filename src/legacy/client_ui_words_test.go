@@ -14,8 +14,8 @@ func TestClientUIWordStateSignedABI(t *testing.T) {
 	old := *clientUIWords
 	t.Cleanup(func() { *clientUIWords = old })
 	clientUIWords.player_gold = 0xffffffff
-	clientUIWords.shop_active, clientUIWords.shop_mode, clientUIWords.dialog_active = 0xffffffff, 0x80000000, 0x7fffffff
-	if Nox_client_gold_4674A0() != 0xffffffff || Sub_478030() != -1 || Sub_479590() != -2147483648 || NPCDialogActive_47A260() != 2147483647 {
+	clientUIWords.shopActive_6E0914, clientUIWords.shopMode_6E0918, clientUIWords.dialog_active = 0xffffffff, 0x80000000, 0x7fffffff
+	if Nox_client_gold_4674A0() != 0xffffffff || ShopWindowActive_478030() != -1 || ShopInteractionMode_479590() != -2147483648 || NPCDialogActive_47A260() != 2147483647 {
 		t.Fatal("client UI readers changed the signed or unsigned ABI words")
 	}
 }

@@ -59,7 +59,7 @@ func clientInventoryIdentifyCursor() {
 	case inRect(0x587000, 136336):
 		GetClient().Nox_client_setCursorType(0)
 		return
-	case clientUIWords.shop_active != 0 && clientUIWords.shop_mode == 2 && inRect(0x5D4594, 1098380):
+	case clientUIWords.shopActive_6E0914 != 0 && clientUIWords.shopMode_6E0918 == ShopModeStock && inRect(0x5D4594, shopStockBoundsOffset_6E0820):
 	default:
 		GetClient().Nox_client_setCursorType(7)
 		return

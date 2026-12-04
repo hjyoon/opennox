@@ -173,7 +173,7 @@ func pauseFXNativeRuntime57AF30() pauseFXRuntime57AF30 {
 			GetServer().DelayedDelete(effect)
 		},
 		isSpellBookOpen: func() bool {
-			return Sub_45D9B0() != 0
+			return BookRewardActive_45D9B0() != 0
 		},
 	}
 }

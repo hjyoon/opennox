@@ -8435,7 +8435,7 @@ func (sc *e2eScenario) ClickInventoryItem(typeID, name string) {
 			e2eError(fmt.Errorf("client inventory item %q cell column:%d row:%d is outside the visible tray at offset %d (point %v)", typeID, column, row, offset, pos))
 			return
 		}
-		e2eLog.Printf("INVENTORY CLICK: item=%s column=%d row=%d netcode=%d offset=%d point=%v cursor_mode=%d shop_mode=%d", typeID, column, row, netCode, offset, pos, legacy.InventoryInteractionMode_4675B0(), legacy.Sub_479590())
+		e2eLog.Printf("INVENTORY CLICK: item=%s column=%d row=%d netcode=%d offset=%d point=%v cursor_mode=%d shop_mode=%d", typeID, column, row, netCode, offset, pos, legacy.InventoryInteractionMode_4675B0(), legacy.ShopInteractionMode_479590())
 		e2eQueueInput(
 			&seat.MouseMoveEvent{Pos: pos, Relative: false},
 			&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true},
@@ -8913,7 +8913,7 @@ func (sc *e2eScenario) OpenMapShopkeeper(id, name string) {
 			e2eError(fmt.Errorf("map shopkeeper %q wire code resolved to %p, want %p", id, resolved, e2e.shopMerchant))
 			return
 		}
-		if dialogState, inventoryState := legacy.NPCDialogActive_47A260(), legacy.Sub_478030(); dialogState != 0 || inventoryState != 0 || coopSaveRequested_4DB1B0() || serverUpdate.DialogWith != nil || serverUpdate.TradeSession != nil {
+		if dialogState, inventoryState := legacy.NPCDialogActive_47A260(), legacy.ShopWindowActive_478030(); dialogState != 0 || inventoryState != 0 || coopSaveRequested_4DB1B0() || serverUpdate.DialogWith != nil || serverUpdate.TradeSession != nil {
 			e2eError(fmt.Errorf("map shopkeeper %q request gates are active: cursor=%d client dialog=%d inventory=%d blocked=%t server dialog=%p trade=%p",
 				id, noxClient.Nox_client_getCursorType(), dialogState, inventoryState, coopSaveRequested_4DB1B0(), serverUpdate.DialogWith, serverUpdate.TradeSession))
 			return

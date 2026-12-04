@@ -102,7 +102,7 @@ func (c *Client) runClientFrame_435F80() bool {
 		return false
 	}
 	legacy.Sub_437100()
-	if legacy.Sub_478030() == 0 && inGameHUDHidden_477600() == 0 {
+	if legacy.ShopWindowActive_478030() == 0 && inGameHUDHidden_477600() == 0 {
 		legacy.Sub_470DE0()
 	}
 	c.ctrl.processControlBindings_42D220(c.Inp)

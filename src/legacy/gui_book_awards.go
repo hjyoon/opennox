@@ -174,7 +174,7 @@ func startBookQuickbarReward(kind, id int32) {
 		return
 	}
 	closeQuickbar()
-	*game2BookU(1046612) = uint32(quickbarRow())
+	*game2BookU(bookRewardSavedQuickbarRowOffset_6D3DE8) = uint32(quickbarRow())
 	if kind == 2 && bookSpellHasFlags(id, 0x15000) {
 		return
 	}
@@ -201,7 +201,7 @@ func startBookQuickbarReward(kind, id int32) {
 		state.pageMode = 0
 		state.guideMode = 0
 	}
-	coordinates := memmap.PtrT[[2]uint32](0x5D4594, 1046844)
+	coordinates := memmap.PtrT[[2]uint32](0x5D4594, bookRewardOriginOffset_6D3ED0)
 	if icon := bookDetailStorage.pageIcon; icon != nil {
 		pos := icon.GlobalPos()
 		coordinates[0], coordinates[1] = uint32(pos.X), uint32(pos.Y)
@@ -209,7 +209,7 @@ func startBookQuickbarReward(kind, id int32) {
 	x, y := int32(coordinates[0]), int32(coordinates[1])
 	state.rewardXBits, state.rewardYBits = math.Float32bits(float32(x)), math.Float32bits(float32(y))
 	bookDetailStorage.reward.SetPos(image.Pt(int(x), int(y)))
-	writeQuickbarButtonPosition(slot, memmap.PtrT[[2]uint32](0x5D4594, 1046668))
+	writeQuickbarButtonPosition(slot, memmap.PtrT[[2]uint32](0x5D4594, bookRewardTargetXOffset_6D3E20))
 	first := rayPoint{x: 400, y: -500}
 	second := rayPoint{x: 350, y: 400}
 	state.rewardID = uint32(id)
@@ -217,14 +217,14 @@ func startBookQuickbarReward(kind, id int32) {
 	if kind == 3 {
 		state.rewardAbility = 1
 	}
-	*game2BookU(1046676) = uint32(kind)
+	*game2BookU(bookRewardKindOffset_6D3E28) = uint32(kind)
 	Nox_client_setRenderGUI(1)
-	*game2BookU(1046680) = 0
-	samplePlasmaSpline_4BEDE0(*memmap.PtrT[rayPoint](0x5D4594, 1046844), *memmap.PtrT[rayPoint](0x5D4594, 1046668), first, second, 19, 0,
+	*game2BookU(bookRewardPathLengthOffset_6D3E2C) = 0
+	samplePlasmaSpline_4BEDE0(*memmap.PtrT[rayPoint](0x5D4594, bookRewardOriginOffset_6D3ED0), *memmap.PtrT[rayPoint](0x5D4594, bookRewardTargetXOffset_6D3E20), first, second, 19, 0,
 		func(from, to *rayPoint) { storeBookRewardPathSegment(from, to) })
-	*game2BookU(1046628) = 0
-	state.rewardVelocity[0] = float32(*memmap.PtrFloat32(0x5D4594, 1046692) - *memmap.PtrFloat32(0x5D4594, 1046684))
-	state.rewardVelocity[1] = float32(*memmap.PtrFloat32(0x5D4594, 1046696) - *memmap.PtrFloat32(0x5D4594, 1046688))
+	*game2BookU(bookRewardPathSegmentOffset_6D3DF8) = 0
+	state.rewardVelocity[0] = float32(*memmap.PtrFloat32(0x5D4594, bookRewardPathPointsOffset_6D3E30+8) - *memmap.PtrFloat32(0x5D4594, bookRewardPathPointsOffset_6D3E30))
+	state.rewardVelocity[1] = float32(*memmap.PtrFloat32(0x5D4594, bookRewardPathPointsOffset_6D3E30+12) - *memmap.PtrFloat32(0x5D4594, bookRewardPathPointsOffset_6D3E30+4))
 	server.NormalizeVector509F20((*types.Pointf)(unsafe.Pointer(&state.rewardVelocity)))
 	scale := float64(10)
 	if clientDisplayStorageNative.width < 1000 {
@@ -240,22 +240,24 @@ func startBookQuickbarReward(kind, id int32) {
 	if noxflags.HasGame(noxflags.GameFlag(2048)) {
 		pauseFXStartCall57AF30(nil, kind)
 	}
-	state.rewardStartFrame = uint32(GetClient().GetInputSeq())
+	state.rewardStartTick_6D3E0C = uint32(GetClient().GetInputSeq())
 	if !noxflags.HasGame(noxflags.GameFlag(2048)) || EscapeMenuVisible_446360() == 1 || CoopSaveRequested_4DB1B0() {
-		Sub_45D870()
+		FinishBookRewardAnimation_45D870()
 	}
 }
 
 func storeBookRewardPathSegment(a, b *rayPoint) int32 {
-	result := *game2BookU(1046680)
+	result := *game2BookU(bookRewardPathLengthOffset_6D3E2C)
 	if int32(result) < 20 {
 		result++
-		*memmap.PtrFloat32(0x5D4594, 1046676+8*uintptr(result)) = float32(a.x)
-		*memmap.PtrFloat32(0x5D4594, 1046680+8*uintptr(result)) = float32(a.y)
-		*memmap.PtrFloat32(0x5D4594, 1046684+8*uintptr(result)) = float32(b.x)
+		// GAME.EXE stores two endpoints eight bytes apart using the new count.
+		// Index 1 starts at 006D3E30, just after the kind and length words.
+		*memmap.PtrFloat32(0x5D4594, bookRewardKindOffset_6D3E28+8*uintptr(result)) = float32(a.x)
+		*memmap.PtrFloat32(0x5D4594, bookRewardPathLengthOffset_6D3E2C+8*uintptr(result)) = float32(a.y)
+		*memmap.PtrFloat32(0x5D4594, bookRewardPathPointsOffset_6D3E30+8*uintptr(result)) = float32(b.x)
 		last := float32(b.y)
-		*game2BookU(1046680) = result
-		*memmap.PtrFloat32(0x5D4594, 1046688+8*uintptr(result)) = last
+		*game2BookU(bookRewardPathLengthOffset_6D3E2C) = result
+		*memmap.PtrFloat32(0x5D4594, bookRewardPathPointsOffset_6D3E30+4+8*uintptr(result)) = last
 	}
 	return int32(result)
 }

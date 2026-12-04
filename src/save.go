@@ -343,7 +343,7 @@ func canSaveOrUseCoopExit_4DCC10(unit *server.Object) int {
 	if unit.Flags().Has(object.FlagDead) {
 		allowed = false
 	}
-	if legacy.Sub_45D9B0() == 1 {
+	if legacy.BookRewardActive_45D9B0() == 1 {
 		return 0
 	}
 	return bool2int(allowed)
@@ -721,8 +721,8 @@ func savePlayerClientData(path string) bool {
 }
 
 func savePlayerClientDataTo(cf *cryptfile.CryptFile) bool {
-	if legacy.Sub_45D9B0() != 0 {
-		legacy.Sub_45D870()
+	if legacy.BookRewardActive_45D9B0() != 0 {
+		legacy.FinishBookRewardAnimation_45D870()
 	}
 
 	for _, section := range clientSaveSections {

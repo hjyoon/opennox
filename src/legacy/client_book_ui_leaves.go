@@ -5,9 +5,9 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func Sub_45D500(show int) { updateBookVisibility(int32(show) != 0) }
+func SetBookListVisible_45D500(show int) { updateBookVisibility_45D500(int32(show) != 0) }
 
-func updateBookVisibility(show bool) int32 {
+func updateBookVisibility_45D500(show bool) int32 {
 	state := clientBookStateStorage
 	if state.openRequested == 0 {
 		return 0
@@ -25,15 +25,15 @@ func updateBookVisibility(show bool) int32 {
 	return 0
 }
 
-func Sub_45D810() {
+func DismissBookReward_45D810() {
 	state := clientBookStateStorage
 	if state.rewardActive == 0 {
 		return
 	}
 	state.rewardActive = 0
 	bookDetailStorage.reward.Hide()
-	state.rewardStartFrame = 0
-	setQuickbarRow(memmap.Int32(0x5D4594, 1046612))
+	state.rewardStartTick_6D3E0C = 0
+	setQuickbarRow(memmap.Int32(0x5D4594, bookRewardSavedQuickbarRowOffset_6D3DE8))
 	if noxflags.HasGame(noxflags.GameFlag(2048)) {
 		pauseFXFinishCall57B0A0()
 		SetCoopPaused_413A00(0)

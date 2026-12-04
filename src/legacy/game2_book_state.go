@@ -41,7 +41,7 @@ func nox_xxx_clientQuestDisableAbility_45D4A0(id C.int) C.int {
 }
 
 //export sub_45D500
-func sub_45D500(show C.int) C.int { return C.int(updateBookVisibility(int32(show) != 0)) }
+func sub_45D500(show C.int) C.int { return C.int(updateBookVisibility_45D500(int32(show) != 0)) }
 
 //export sub_45D550
 func sub_45D550(position *C.uint32_t) C.int {
@@ -63,4 +63,4 @@ func sub_45D7D0(a, b *C.int) C.int {
 }
 
 //export sub_45D810
-func sub_45D810() { Sub_45D810() }
+func sub_45D810() { DismissBookReward_45D810() }

@@ -33,7 +33,7 @@ func disconnectPlayer4DE7C0(index int32) {
 		Nox_xxx_shopCancelSession_510DC0(update.TradeSession)
 	}
 	update.TradeSession = nil
-	Sub_510E20(int(player.Index()))
+	ReleaseCachedQuestShopSession_510E20(int(player.Index()))
 	ClearMagicWallRecipientBits_4FF990(uint32(1) << (player.PlayerInd & 31))
 	if disconnectDedicatedBuild || !noxflags.HasGame(noxflags.GameClient) {
 		clear(unsafe.Slice(&player.Active, 4))

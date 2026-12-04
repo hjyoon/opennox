@@ -21,7 +21,7 @@ func init() {
 }
 
 //export sub_4C09D0
-func sub_4C09D0() C.int { return C.int(Sub_4C09D0()) }
+func sub_4C09D0() C.int { return C.int(InitializeTradeWindow_4C09D0()) }
 
 //export sub_4C0D00
 func sub_4C0D00(win *nox_window, draw *C.nox_window_data) C.int {

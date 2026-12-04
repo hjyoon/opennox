@@ -115,10 +115,11 @@ func cancelPE32TradeSession(session *server.TradeSession) {
 
 // questShopSessionSlotPE32 is used only when a native pointer fits the legacy slot.
 func questShopSessionSlotPE32(index int) *unsafe.Pointer {
-	return memmap.PtrPtr(0x5D4594, 2386364+4*uintptr(index))
+	const cachedQuestShopSessionsOffset_81AF50 = 2386364
+	return memmap.PtrPtr(0x5D4594, cachedQuestShopSessionsOffset_81AF50+4*uintptr(index))
 }
 
-func Sub_510E20(playerIndex int) {
+func ReleaseCachedQuestShopSession_510E20(playerIndex int) {
 	index := int(int32(playerIndex))
 	if index < 0 || index >= 32 {
 		return

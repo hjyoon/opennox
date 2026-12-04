@@ -12,17 +12,19 @@ const (
 )
 
 type tradeOfferSlot struct {
-	drawable *client.Drawable
-	count    uint32
-	itemIDs  [tradeSlotCapacity]uint32
-	total    uint32
+	drawable *client.Drawable          // PE32 +0x00.
+	count    uint32                    // PE32 +0x04.
+	itemIDs  [tradeSlotCapacity]uint32 // PE32 +0x08.
+	total    uint32                    // PE32 +0x88. Total gold value displayed at 004C0F77.
 }
 
-// Trade callbacks keep pointers to individual slots while items are dragged.
+// GAME.EXE uses 0x8C-byte offer slots at 00716708 (local) and 00716B08
+// (remote). Trade callbacks retain individual slot addresses during drags.
 var tradeClientStorage, _ = alloc.New([2][tradeSlotCount]tradeOfferSlot{})
 
-var tradeWindow *gui.Window
-var tradeActive, tradeLocalAccepted, tradeRemoteAccepted uint32
+var tradeWindow *gui.Window // PE32 00716D80. Trade.wnd root at 004C09E7.
+var tradeActive uint32      // PE32 00716D98. Set at 004C1345.
+var tradeLocalAccepted, tradeRemoteAccepted uint32
 
 func tradeOfferAt(remote bool, index int) *tradeOfferSlot {
 	if index < 0 || index >= tradeSlotCount {

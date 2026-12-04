@@ -156,9 +156,9 @@ func uiStateWordPublic(i int) int64 {
 	case 10:
 		return int64(Nox_xxx_playerGet_470A90())
 	case 11:
-		return int64(Sub_478030())
+		return int64(ShopWindowActive_478030())
 	case 12:
-		return int64(Sub_479590())
+		return int64(ShopInteractionMode_479590())
 	case 13:
 		return int64(NPCDialogActive_47A260())
 	}

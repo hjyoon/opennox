@@ -45,7 +45,7 @@ func bookTabTooltip(id uint32) int32 {
 }
 
 func game2BookInputBlocked() bool {
-	return clientBookStateStorage.rewardActive == 1 || (localQuickbarPlayerHasFlag(2) && clientUIWords.shop_active == 0 && clientUIWords.dialog_active == 0)
+	return clientBookStateStorage.rewardActive == 1 || (localQuickbarPlayerHasFlag(2) && clientUIWords.shopActive_6E0914 == 0 && clientUIWords.dialog_active == 0)
 }
 
 func handleBookNextPage(event int) int32 {
@@ -57,7 +57,7 @@ func handleBookNextPage(event int) int32 {
 		Nox_client_toggleSpellbook_45AC70()
 		return 1
 	}
-	if localQuickbarPlayerHasFlag(2) && clientUIWords.shop_active == 0 && clientUIWords.dialog_active == 0 {
+	if localQuickbarPlayerHasFlag(2) && clientUIWords.shopActive_6E0914 == 0 && clientUIWords.dialog_active == 0 {
 		return 1
 	}
 	if event != 5 {
@@ -98,7 +98,7 @@ func handleBookPreviousPage(event int) int32 {
 		Nox_client_toggleSpellbook_45AC70()
 		return 1
 	}
-	if localQuickbarPlayerHasFlag(2) && clientUIWords.shop_active == 0 && clientUIWords.dialog_active == 0 {
+	if localQuickbarPlayerHasFlag(2) && clientUIWords.shopActive_6E0914 == 0 && clientUIWords.dialog_active == 0 {
 		return 1
 	}
 	if event != 5 {

@@ -10,8 +10,8 @@ func Nox_xxx_consoleEsc_49B7A0() {
 	if closeClientChat() || closed {
 		return
 	}
-	if Sub_45D9B0() == 1 {
-		Sub_45D870()
+	if BookRewardActive_45D9B0() == 1 {
+		FinishBookRewardAnimation_45D870()
 		return
 	}
 
@@ -22,9 +22,9 @@ func Nox_xxx_consoleEsc_49B7A0() {
 	if CancelModalDialog_44A4E0() != 0 || closed {
 		return
 	}
-	switch clientUIWords.shop_mode {
-	case 2, 3, 4:
-		setShopMode(1)
+	switch clientUIWords.shopMode_6E0918 {
+	case ShopModeStock, ShopModeSell, ShopModeRepair:
+		setShopMode_4795A0(ShopModeGreeting)
 		return
 	}
 	if tryClientShopClose() != 0 || closeNPCDialogChoice() {

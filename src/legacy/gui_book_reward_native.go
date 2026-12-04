@@ -13,4 +13,4 @@ func nox_xxx_bookDrawFn_45C7D0(data *C.uint32_t) C.int {
 }
 
 //export sub_45D870
-func sub_45D870() { Sub_45D870() }
+func sub_45D870() { FinishBookRewardAnimation_45D870() }

@@ -15,7 +15,7 @@ import (
 
 var tradeWindowEventC, tradeWindowInputC, tradeWindowDrawC, tradeWindowTooltipC unsafe.Pointer
 
-func Sub_4C09D0() int {
+func InitializeTradeWindow_4C09D0() int {
 	initialize := clientTradeWindowEvent
 	if tradeWindowEventC != nil {
 		initialize = gui.WrapFuncC(tradeWindowEventC)

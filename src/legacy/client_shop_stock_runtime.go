@@ -15,18 +15,34 @@ const (
 	shopRows     = 10
 	shopCols     = 6
 	shopStackMax = 32
+
+	shopStockBoundsOffset_6E0820 = 1098380
+	shopSavedHUDOffset_6E0908    = 1098612
+)
+
+// GAME.EXE writes these interaction modes to 006E0918.
+const (
+	ShopModeClosed   = 0
+	ShopModeGreeting = 1
+	ShopModeStock    = 2
+	ShopModeSell     = 3
+	ShopModeRepair   = 4
 )
 
 type shopStockCell struct {
-	drawable *client.Drawable
-	count    uint32
-	netCodes [shopStackMax]uint32
-	price    uint32
+	drawable *client.Drawable     // PE32 +0x00.
+	count    uint32               // PE32 +0x04.
+	netCodes [shopStackMax]uint32 // PE32 +0x08. Network codes of the stacked items.
+	price    uint32               // PE32 +0x88. Unit price.
 }
 
-// The inventory and every cell keep their address across shop resets.
+// GAME.EXE 00478F15 starts at 006E0920. Each column contains ten 0x8C-byte
+// cells in PE32. The native cells retain their addresses across shop resets.
 var shopInventoryRuntime, _ = alloc.New([shopRows * shopCols]shopStockCell{})
-var shopWindow, shopSlider *gui.Window
+var (
+	shopWindow *gui.Window // PE32 006E08E4. Shop.wnd root at 00478163.
+	shopSlider *gui.Window // PE32 006E08E8. Stock scrollbar at 0047837C.
+)
 
 var shopDialogText, _ = alloc.New(struct {
 	sell, repair, buy *uint16
@@ -37,12 +53,12 @@ func Nox_gui_shopState() (active bool, mode, itemCount uint32) {
 	for _, cell := range shopInventoryRuntime {
 		itemCount += cell.count
 	}
-	return shopWindow != nil && clientUIWords.shop_active != 0, uint32(clientUIWords.shop_mode), itemCount
+	return shopWindow != nil && clientUIWords.shopActive_6E0914 != 0, uint32(clientUIWords.shopMode_6E0918), itemCount
 }
 
 // Nox_client_shopItemLocation locates an active stack entry in screen coordinates.
 func Nox_client_shopItemLocation(netCode uint32) (found bool, x, y int, thingType, count, price uint32) {
-	if netCode == 0 || clientUIWords.shop_active == 0 {
+	if netCode == 0 || clientUIWords.shopActive_6E0914 == 0 {
 		return
 	}
 	for row := range shopRows {
@@ -52,15 +68,15 @@ func Nox_client_shopItemLocation(netCode uint32) (found bool, x, y int, thingTyp
 				!slices.Contains(cell.netCodes[:cell.count], netCode) {
 				continue
 			}
-			x := memmap.Int32(0x5D4594, 1098380) + int32(50*col+25)
-			y := memmap.Int32(0x5D4594, 1098384) + int32(50*row+25) - int32(clientItemStorageNative.shopScroll)
+			x := memmap.Int32(0x5D4594, shopStockBoundsOffset_6E0820) + int32(50*col+25)
+			y := memmap.Int32(0x5D4594, shopStockBoundsOffset_6E0820+4) + int32(50*row+25) - int32(clientItemStorageNative.shopScroll)
 			return true, int(x), int(y), cell.drawable.TypeIDVal, cell.count, cell.price
 		}
 	}
 	return
 }
 
-func resetShopStock() {
+func resetShopStock_478F10() {
 	for row := range shopRows {
 		for col := range shopCols {
 			cell := &shopInventoryRuntime[row+shopRows*col]
@@ -73,12 +89,12 @@ func resetShopStock() {
 	clientItemStorageNative.shopScroll = 0
 }
 
-func Sub_478F80() {
-	resetShopStock()
+func DestroyShopWindow_478F80() {
+	resetShopStock_478F10()
 	Dialogs.ClearDialogRequest_44D8F0()
 	destroyClientWindow(shopWindow)
 	shopWindow, shopSlider = nil, nil
-	clientUIWords.shop_active, clientUIWords.shop_mode = 0, 1
+	clientUIWords.shopActive_6E0914, clientUIWords.shopMode_6E0918 = 0, ShopModeGreeting
 	shopDialogText.sell, shopDialogText.repair, shopDialogText.buy = nil, nil, nil
 	shopDialogText.file = nil
 	legacyWords.shopSellDialogActive_6E090C = 0
@@ -111,7 +127,7 @@ func findShopDrawable(code uint32) *client.Drawable {
 }
 
 func activeShopStock(code uint32) *shopStockCell {
-	if clientUIWords.shop_active == 0 {
+	if clientUIWords.shopActive_6E0914 == 0 {
 		return nil
 	}
 	return lookupShopStock(code)
@@ -157,19 +173,19 @@ func loadShopPortrait(typeID int32) *noxrender.Image {
 	return img
 }
 
-func Sub_479280() {
-	if clientUIWords.shop_active == 0 {
+func CloseShopWindow_479280() {
+	if clientUIWords.shopActive_6E0914 == 0 {
 		return
 	}
 	clearInventoryShopMode_467680()
-	clientUIWords.shop_active, clientUIWords.shop_mode = 0, 0
-	resetShopStock()
+	clientUIWords.shopActive_6E0914, clientUIWords.shopMode_6E0918 = 0, ShopModeClosed
+	resetShopStock_478F10()
 	Dialogs.ClearDialogRequest_44D8F0()
 	shopWindow.Hide()
 	shopWindow.SetEnabled(false)
 	CloseInventoryTray_467C10()
 	GetClient().Nox_client_setCursorType(0)
-	if Nox_client_getRenderGUI() == 0 && *memmap.PtrUint32(0x5D4594, 1098612) == 1 {
+	if Nox_client_getRenderGUI() == 0 && *memmap.PtrUint32(0x5D4594, shopSavedHUDOffset_6E0908) == 1 {
 		Nox_client_setRenderGUI(1)
 	}
 }
@@ -254,9 +270,9 @@ func removeShopStockCode(cell *shopStockCell, code uint32) int32 {
 	return shopStackMax
 }
 
-func setShopMode(mode int32) {
-	if clientUIWords.shop_mode == 4 && mode != 4 {
+func setShopMode_4795A0(mode int32) {
+	if clientUIWords.shopMode_6E0918 == ShopModeRepair && mode != ShopModeRepair {
 		clearInventoryShopMode_467680()
 	}
-	clientUIWords.shop_mode = uint32(mode)
+	clientUIWords.shopMode_6E0918 = uint32(mode)
 }

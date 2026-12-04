@@ -48,7 +48,7 @@ func clientTradePacket(data []byte) int {
 	case 1:
 		finishClientTrade()
 	case 2:
-		Sub_479280()
+		CloseShopWindow_479280()
 	case 3:
 		updateTradeOfferAccept(raw)
 	case 4:

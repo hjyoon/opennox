@@ -51,7 +51,7 @@ func sub_4780A0(code C.uint32_t) *shopInventoryCell {
 }
 
 //export sub_478F10
-func sub_478F10() { resetShopStock() }
+func sub_478F10() { resetShopStock_478F10() }
 
 //export nox_gui_shop_state
 func nox_gui_shop_state(mode, count *C.uint32_t) C.int {
@@ -66,7 +66,7 @@ func nox_gui_shop_state(mode, count *C.uint32_t) C.int {
 }
 
 //export sub_478F80
-func sub_478F80() C.int { Sub_478F80(); return 0 }
+func sub_478F80() C.int { DestroyShopWindow_478F80(); return 0 }
 
 //export nox_xxx_getShopPic_4790F0
 func nox_xxx_getShopPic_4790F0(typeID C.int) *nox_video_bag_image_t {
@@ -74,7 +74,7 @@ func nox_xxx_getShopPic_4790F0(typeID C.int) *nox_video_bag_image_t {
 }
 
 //export sub_479280
-func sub_479280() { Sub_479280() }
+func sub_479280() { CloseShopWindow_479280() }
 
 //export sub_479300
 func sub_479300(typeID, code, price C.uint32_t, durability C.uint16_t, modifiers *C.nox_shop_modifier_id_t) C.uint32_t {
@@ -100,7 +100,7 @@ func sub_4794D0(cell *shopInventoryCell, code C.uint32_t) C.int {
 }
 
 //export sub_4795A0
-func sub_4795A0(mode C.int) { setShopMode(int32(mode)) }
+func sub_4795A0(mode C.int) { setShopMode_4795A0(int32(mode)) }
 
 //export sub_479880
 func sub_479880(point *C.uint32_t) C.bool {

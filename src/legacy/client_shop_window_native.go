@@ -34,7 +34,7 @@ func nox_client_shop_viewport() *C.nox_shop_const_viewport_t {
 }
 
 //export sub_478110
-func sub_478110() C.int { return C.int(Sub_478110()) }
+func sub_478110() C.int { return C.int(InitializeShopWindow_478110()) }
 
 //export sub_478480
 func sub_478480(win *nox_window, event C.int, arg, value C.uintptr_t) C.int {

@@ -111,7 +111,7 @@ func ToggleEscapeMenu_445C40() {
 			return
 		}
 	}
-	if Sub_45D9B0() == 1 || checkPauseNative413A50() == 1 {
+	if BookRewardActive_45D9B0() == 1 || checkPauseNative413A50() == 1 {
 		return
 	}
 	Nox_xxx_clientPlaySoundSpecial_452D80(921, 100)

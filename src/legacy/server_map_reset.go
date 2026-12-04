@@ -56,9 +56,9 @@ func Nox_xxx_mapSwitchLevel_4D12E0_tileFree() {
 		offset := uintptr(column) * unsafe.Sizeof(worldTileCell411160{})
 		for _, row := range rows {
 			tile := (*worldTileCell411160)(unsafe.Add(unsafe.Pointer(row), offset))
-			tile.Flag, tile.Value1, tile.Value6 = 0, 255, 255
-			freeFloorSubtiles(&tile.List5)
-			freeFloorSubtiles(&tile.List10)
+			tile.LayerFlags, tile.UpperTileIndex, tile.LowerTileIndex = 0, 255, 255
+			freeFloorSubtiles(&tile.UpperEdges)
+			freeFloorSubtiles(&tile.LowerEdges)
 		}
 	}
 }

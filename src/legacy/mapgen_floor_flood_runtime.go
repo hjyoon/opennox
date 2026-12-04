@@ -37,7 +37,7 @@ func queueMapgenFloodTile(x, y, layer, tile int32) {
 		return
 	}
 	cell := mapgenFloorCellState(x, y)
-	if !(layer&2 != 0 && tile == cell.Value6 || layer&1 != 0 && tile == cell.Value1) || !floorFloodValidLayer(x, y, layer) {
+	if !(layer&2 != 0 && tile == cell.LowerTileIndex || layer&1 != 0 && tile == cell.UpperTileIndex) || !floorFloodValidLayer(x, y, layer) {
 		return
 	}
 	entry := floorFloodEntry{uint32(x), uint32(y), uint32(layer)}
@@ -120,9 +120,9 @@ func floodMapgenFloorEdge(position *int32, brush *mapgenFloorBrush, step int32) 
 			y--
 		}
 		cell := mapgenFloorCellState(x, y)
-		tile = cell.Value6
+		tile = cell.LowerTileIndex
 		if layer == 1 {
-			tile = cell.Value1
+			tile = cell.UpperTileIndex
 		}
 		queueMapgenFloodTile(x, y, layer, tile)
 	}
@@ -173,10 +173,10 @@ func paintMapgenFloodTile(x, y, layer, tile int32, brush *mapgenFloorBrush, edge
 		return
 	}
 	cell := mapgenFloorCellState(x, y)
-	if layer&2 != 0 && tile == cell.Value6 {
+	if layer&2 != 0 && tile == cell.LowerTileIndex {
 		return
 	}
-	if (layer&1 == 0 || tile != cell.Value1) && brush != nil {
+	if (layer&1 == 0 || tile != cell.UpperTileIndex) && brush != nil {
 		brush.edgeVariation = uint32(edgeVariation)
 		applyMapgenFloorBrush(x, y, brush, layer, 1)
 	}

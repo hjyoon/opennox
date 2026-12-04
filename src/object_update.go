@@ -141,10 +141,10 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 			runAnimationClock := int(unit.NetCode) + int(noxServer.Frame())
 			runFrame := runAnimationClock / (frameDelay + 1) % frameCount
 			if !(runFrame <= ((runAnimationClock-1)/(frameDelay+1)%frameCount) || runFrame != 2 && runFrame != 8) {
-				tiles := legacy.Get_nox_tile_defs_arr()
+				tiles := legacy.FloorTileDefinitions_8632E0()
 				if ti := legacy.Nox_xxx_tileNFromPoint_411160(unit.Pos()); ti >= 0 && ti < len(tiles) {
 					// emit sound based on the tile material
-					switch tiles[ti].Field36 {
+					switch tiles[ti].FootstepMaterial {
 					case 2:
 						// nop
 					case 8:
@@ -181,9 +181,9 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 			previousWalkFrame := (walkAnimationClock - 1) / (frameDelay + 1) % frameCount
 			walkFrame := walkAnimationClock / (frameDelay + 1) % frameCount
 			if (!s.Abils.IsActive(unit, server.AbilityTreadLightly) || runMovement) && walkFrame != previousWalkFrame && (walkFrame == 3 || walkFrame == 9) {
-				tiles := legacy.Get_nox_tile_defs_arr()
+				tiles := legacy.FloorTileDefinitions_8632E0()
 				if ti := legacy.Nox_xxx_tileNFromPoint_411160(unit.Pos()); ti >= 0 && ti < len(tiles) {
-					switch tiles[ti].Field36 {
+					switch tiles[ti].FootstepMaterial {
 					case 2:
 						// nop
 					case 8:

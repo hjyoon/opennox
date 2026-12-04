@@ -457,7 +457,7 @@ func TestWorldPlayerNativeTileOwnership411160(t *testing.T) {
 	var player server.Player
 	var object server.Object
 	var cell worldTileCell411160
-	expected := []uintptr{unsafe.Sizeof(player), unsafe.Offsetof(player.PlayerUnit), unsafe.Offsetof(player.StatusFlags), unsafe.Offsetof(player.Lessons), unsafe.Offsetof(player.DeathCount), unsafe.Offsetof(player.NameFinal), unsafe.Offsetof(object.UpdateData), unsafe.Offsetof(object.TeamVal), 0, unsafe.Sizeof(server.ModifierEff{}), unsafe.Sizeof(cell), unsafe.Offsetof(cell.List5), unsafe.Offsetof(cell.List10), unsafe.Sizeof(server.TileDef{})}
+	expected := []uintptr{unsafe.Sizeof(player), unsafe.Offsetof(player.PlayerUnit), unsafe.Offsetof(player.StatusFlags), unsafe.Offsetof(player.Lessons), unsafe.Offsetof(player.DeathCount), unsafe.Offsetof(player.NameFinal), unsafe.Offsetof(object.UpdateData), unsafe.Offsetof(object.TeamVal), 0, unsafe.Sizeof(server.ModifierEff{}), unsafe.Sizeof(cell), unsafe.Offsetof(cell.UpperEdges), unsafe.Offsetof(cell.LowerEdges), unsafe.Sizeof(server.TileDef{})}
 	for i, v := range expected {
 		if i != 8 && worldPlayerFixtureLayout40A830(i) != v {
 			t.Fatalf("actual C/Go named layout field%d", i)
@@ -507,8 +507,8 @@ func TestWorldPlayerNativeTileOwnership411160(t *testing.T) {
 				}
 				for y := 0; y < 128; y++ {
 					c := (*worldTileCell411160)(unsafe.Add(row, uintptr(y)*unsafe.Sizeof(cell)))
-					c.Value1, c.Value6 = 1000+x*128+int32(y), 2000+x*128+int32(y)
-					c.List5, c.List10 = node, node
+					c.UpperTileIndex, c.LowerTileIndex = 1000+x*128+int32(y), 2000+x*128+int32(y)
+					c.UpperEdges, c.LowerEdges = node, node
 				}
 			}
 			var got []uint32
@@ -530,8 +530,8 @@ func TestWorldPlayerNativeTileOwnership411160(t *testing.T) {
 				row := worldTileRow411160(head, x)
 				for y := 0; y < 128; y++ {
 					c := (*worldTileCell411160)(unsafe.Add(row, uintptr(y)*unsafe.Sizeof(cell)))
-					c.Value1, c.Value6 = 17, 17
-					c.List5, c.List10 = nil, nil
+					c.UpperTileIndex, c.LowerTileIndex = 17, 17
+					c.UpperEdges, c.LowerEdges = nil, nil
 				}
 			}
 			for i := range defs {

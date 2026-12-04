@@ -70,12 +70,12 @@ func drawFloorCellPart(pos *image.Point, tileIndex uint16, variation int32, edge
 		return
 	}
 	tile := &floorTileStorage.definitions[tileIndex]
-	index := int(variation) + int(tile.Field46)
-	if tile.Data32 == nil || index < 0 {
+	index := int(variation) + int(tile.ImageIndexOffset)
+	if tile.ImageReferences == nil || index < 0 {
 		floorCache.complete = false
 		return
 	}
-	handle := floorDrawImageAt(tile.Data32, index)
+	handle := floorDrawImageAt(tile.ImageReferences, index)
 	switch fn := floorTileDraw; fn {
 	case nil:
 		return
@@ -93,13 +93,13 @@ func drawFloorCellPart(pos *image.Point, tileIndex uint16, variation int32, edge
 }
 
 func drawFloorCell(cell *worldTileCell411160, x, y int32) {
-	if cell.Flag&2 != 0 {
+	if cell.LayerFlags&2 != 0 {
 		pos := image.Pt(int(x), int(y+23))
-		drawFloorCellPart(&pos, uint16(cell.Value6), cell.Field7, cell.List10)
+		drawFloorCellPart(&pos, uint16(cell.LowerTileIndex), cell.LowerVariantIndex, cell.LowerEdges)
 	}
-	if cell.Flag&1 != 0 {
+	if cell.LayerFlags&1 != 0 {
 		pos := image.Pt(int(x+23), int(y))
-		drawFloorCellPart(&pos, uint16(cell.Value1), cell.Field2, cell.List5)
+		drawFloorCellPart(&pos, uint16(cell.UpperTileIndex), cell.UpperVariantIndex, cell.UpperEdges)
 	}
 }
 
@@ -132,7 +132,7 @@ func floorVisibleCells(vp *noxrender.Viewport, width, height, capacity int32) (l
 }
 
 func floorTileNeedsTextures(tile int32) bool {
-	return tile >= 0 && uint32(tile) < floorTileStorage.count && floorTileStorage.definitions[tile].Field58&1 != 0
+	return tile >= 0 && uint32(tile) < floorTileStorage.count && floorTileStorage.definitions[tile].TextureFlags&1 != 0
 }
 
 func VisibleFloorRequiresTextures_482570(vp *noxrender.Viewport) int {
@@ -143,8 +143,8 @@ func VisibleFloorRequiresTextures_482570(vp *noxrender.Viewport) int {
 	for y := max(0, top); y < bottom; y++ {
 		for x := max(0, left); x < right; x++ {
 			cell := mapgenFloorCellState(x, y)
-			if (cell.Flag&1 != 0 && floorTileNeedsTextures(cell.Value1)) ||
-				(cell.Flag&2 != 0 && floorTileNeedsTextures(cell.Value6)) {
+			if (cell.LayerFlags&1 != 0 && floorTileNeedsTextures(cell.UpperTileIndex)) ||
+				(cell.LayerFlags&2 != 0 && floorTileNeedsTextures(cell.LowerTileIndex)) {
 				return 1
 			}
 		}
@@ -199,8 +199,8 @@ func retainFloorOverlap(buf []byte, stride int, cells, old [4]int32, stepX, step
 			runs := storage[:0]
 			first := -1
 			for col := keepLeft; col < keepRight; col++ {
-				a := row >= keepTop && row < keepBottom && mapgenFloorCellState(col, row).Flag&1 != 0
-				b := rowB >= keepTop && rowB < keepBottom && mapgenFloorCellState(col, rowB).Flag&2 != 0
+				a := row >= keepTop && row < keepBottom && mapgenFloorCellState(col, row).LayerFlags&1 != 0
+				b := rowB >= keepTop && rowB < keepBottom && mapgenFloorCellState(col, rowB).LayerFlags&2 != 0
 				// Each scanline alternates the two diamond parts, B then A.
 				for part, painted := range [2]bool{b, a} {
 					index := 2*int(col-keepLeft) + part

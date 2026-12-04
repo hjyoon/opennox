@@ -2525,7 +2525,7 @@ func (sc *e2eScenario) PlacePlayerOnLava(name string) {
 		// instead of calling the damage callback directly.
 		legacy.QueueObjectCollision_537610(player)
 		tileName := ""
-		if tiles := legacy.Get_nox_tile_defs_arr(); len(tiles) > 6 {
+		if tiles := legacy.FloorTileDefinitions_8632E0(); len(tiles) > 6 {
 			tileName = tiles[6].Name()
 		}
 		e2eLog.Printf("LAVA CONTACT ARMED: map=%q tile=6/%q pos=(%.3f,%.3f) player=%p update=%p collide=%p damage=%p health=%d/%d frame=%d flags=%#x->%#x buffs=%#x active=%d queue=%#x->%#x pending=%d tiles=%d/%d",

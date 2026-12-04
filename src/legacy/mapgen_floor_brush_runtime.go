@@ -30,7 +30,7 @@ func mapgenBrushVariation(brush *mapgenFloorBrush, x, y, layer int32) int32 {
 		}
 	}
 	def := &floorTileStorage.definitions[brush.tileID]
-	width, height := int32(def.Field52), int32(def.Field53)
+	width, height := int32(def.VariantColumns), int32(def.VariantRows)
 	column, row := (y+x)%width, (parity+y-x)%height
 	if column < 0 {
 		column += width
@@ -54,9 +54,9 @@ func applyMapgenFloorBrush(x, y int32, brush *mapgenFloorBrush, layer, merge int
 		return 0
 	}
 	cell := mapgenFloorCellState(x, y)
-	baseTile, baseVariation, head := &cell.Value1, &cell.Field2, &cell.List5
+	baseTile, baseVariation, head := &cell.UpperTileIndex, &cell.UpperVariantIndex, &cell.UpperEdges
 	if layer == 2 {
-		baseTile, baseVariation, head = &cell.Value6, &cell.Field7, &cell.List10
+		baseTile, baseVariation, head = &cell.LowerTileIndex, &cell.LowerVariantIndex, &cell.LowerEdges
 	}
 	if floorEditorState.brushMode == 1 {
 		edge, edgeVariation := int32(255), int32(0)
@@ -79,9 +79,9 @@ func applyMapgenFloorBrush(x, y int32, brush *mapgenFloorBrush, layer, merge int
 	}
 	bit := uint8(layer)
 	if brush != nil {
-		cell.Flag |= bit
+		cell.LayerFlags |= bit
 	} else {
-		cell.Flag &^= bit
+		cell.LayerFlags &^= bit
 	}
 	return 1
 }

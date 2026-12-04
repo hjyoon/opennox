@@ -25,7 +25,7 @@ func TestFloorFloodNativeCABI(t *testing.T) {
 	}
 	at := func(x, y int) *worldTileCell411160 { return &grid[x*rows+y] }
 	for i := range grid {
-		grid[i].Value1, grid[i].Value6 = tile, tile
+		grid[i].UpperTileIndex, grid[i].LowerTileIndex = tile, tile
 	}
 
 	owner := (*unsafe.Pointer)(worldTileHeadCell411160())
@@ -73,9 +73,9 @@ func TestFloorFloodNativeCABI(t *testing.T) {
 	}
 
 	def := &worldTileDefinitions411160()[tile]
-	oldWidth, oldHeight := def.Field52, def.Field53
-	t.Cleanup(func() { def.Field52, def.Field53 = oldWidth, oldHeight })
-	def.Field52, def.Field53 = 2, 3
+	oldWidth, oldHeight := def.VariantColumns, def.VariantRows
+	t.Cleanup(func() { def.VariantColumns, def.VariantRows = oldWidth, oldHeight })
+	def.VariantColumns, def.VariantRows = 2, 3
 	dims := thingEdgeBytes411850(edgeID, 28696, 2)
 	oldDims := [2]byte(dims)
 	t.Cleanup(func() { copy(dims, oldDims[:]) })
@@ -83,10 +83,10 @@ func TestFloorFloodNativeCABI(t *testing.T) {
 
 	// This seed belongs to the left quarter at (9, 11). The adjacent tiles
 	// have another base tile and receive the boundary subtiles in native order.
-	at(9, 11).Value1 = 5
+	at(9, 11).UpperTileIndex = 5
 	brush := mapgenFloorBrush{tileID: tile, edgeID: edgeID}
 	status := game4TilesTestApplyFlood(&[2]int32{449, 495}, &brush)
-	first := at(10, 11).List10
+	first := at(10, 11).LowerEdges
 	if status != 1 || *count != 0 || floorFloodTestOverflow() || brush.edgeVariation != 7 || first != &nodes[0] {
 		t.Fatalf("flood status = %d, count = %d, edge variation = %d", status, *count, brush.edgeVariation)
 	}
@@ -94,19 +94,19 @@ func TestFloorFloodNativeCABI(t *testing.T) {
 		node *tileListNativeNode411350
 		kind int32
 	}{
-		{first, 4}, {at(10, 10).List10, 1}, {at(9, 11).List10, 6}, {at(9, 10).List10, 3},
-		{at(9, 10).List5, 0}, {at(10, 11).List5, 2}, {at(8, 11).List5, 5}, {at(9, 12).List5, 7},
+		{first, 4}, {at(10, 10).LowerEdges, 1}, {at(9, 11).LowerEdges, 6}, {at(9, 10).LowerEdges, 3},
+		{at(9, 10).UpperEdges, 0}, {at(10, 11).UpperEdges, 2}, {at(8, 11).UpperEdges, 5}, {at(9, 12).UpperEdges, 7},
 	} {
 		node := &nodes[i]
 		if node != want.node || node.Value != tile || node.Edge != edgeID || node.Variation != want.kind || node.Next != nil {
 			t.Fatalf("flood emission %d = %+v at %p, want edge variation %d at %p", i, node, node, want.kind, want.node)
 		}
 	}
-	if cfixture.Game4TilesApplySubtile(448.5, 494.5) != 1 || *floorMode != 0 || at(9, 11).List5 == nil {
+	if cfixture.Game4TilesApplySubtile(448.5, 494.5) != 1 || *floorMode != 0 || at(9, 11).UpperEdges == nil {
 		t.Fatal("native subtile producer did not paint the selected quarter and reset the mode")
 	}
 	*selectedTile = 255
-	if cfixture.Game4TilesApplySubtile(448.5, 494.5) != 1 || *floorMode != 0 || at(9, 11).List5 != nil {
+	if cfixture.Game4TilesApplySubtile(448.5, 494.5) != 1 || *floorMode != 0 || at(9, 11).UpperEdges != nil {
 		t.Fatal("native no-tile sentinel did not clear the quarter and reset the mode")
 	}
 }

@@ -76,7 +76,7 @@ func selectMapgenTileVariation(variation int32) int32 {
 	// The name selector can leave the NONE sentinel in this slot.
 	if index < uint32(len(floorTileStorage.definitions)) {
 		def := &floorTileStorage.definitions[index]
-		if variation < int32(def.Field52)*int32(def.Field53) {
+		if variation < int32(def.VariantColumns)*int32(def.VariantRows) {
 			legacyWords.dword_5d4594_3835348 = legacyUint32(variation)
 			return 1
 		}

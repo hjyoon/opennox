@@ -88,7 +88,7 @@ func readFloorTileImages(f *binfile.MemFile, scratch []byte) int {
 	if !ok {
 		return 0
 	}
-	tiles.definitions[index].Data32 = unsafe.Pointer(images)
+	tiles.definitions[index].ImageReferences = unsafe.Pointer(images)
 	floorCache.valid = false
 	if debug {
 		fmt.Fprintf(os.Stderr, "[things-floor] images=%p\n[things-floor] done index=%d\n", images, index)
@@ -152,14 +152,14 @@ func freeFloorTileImages() {
 	count := min(int(tiles.count), len(tiles.definitions))
 	for i := range count {
 		tile := &tiles.definitions[i]
-		if tile.Data32 != nil {
-			freeDrawMemory(tile.Data32)
-			tile.Data32 = nil
+		if tile.ImageReferences != nil {
+			freeDrawMemory(tile.ImageReferences)
+			tile.ImageReferences = nil
 		}
 	}
 }
 
-func Sub_485CF0() {
+func FreeFloorTileImages_485CF0() {
 	freeFloorTileImages()
 }
 
@@ -176,11 +176,11 @@ func freeFloorEdgeImages() {
 	}
 }
 
-func Sub_485F30() {
+func FreeFloorEdgeImages_485F30() {
 	freeFloorEdgeImages()
 }
 
-func Nox_thing_read_floor_485B30(f *binfile.MemFile, buf []byte) int {
+func ReadFloorTileImages_485B30(f *binfile.MemFile, buf []byte) int {
 	if cap(buf) < 256*1024 {
 		panic(cap(buf))
 	}

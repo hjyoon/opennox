@@ -286,8 +286,8 @@ func sub_42BF10() {
 func nox_xxx_parseThingBinClient_44C840_read_things() error {
 	c := noxClient
 	c.Nox_things_free_44C580()
-	legacy.Sub_485CF0()
-	legacy.Sub_485F30()
+	legacy.FreeFloorTileImages_485CF0()
+	legacy.FreeFloorEdgeImages_485F30()
 	c.Server.Walls.ResetSprites()
 
 	thg, err := openThings()
@@ -317,7 +317,7 @@ func nox_xxx_parseThingBinClient_44C840_read_things() error {
 				return err
 			}
 		case 0x464C4F52: // "FLOR"
-			if legacy.Nox_thing_read_floor_485B30(thg, buf) == 0 {
+			if legacy.ReadFloorTileImages_485B30(thg, buf) == 0 {
 				return fmt.Errorf("nox_thing_read_floor_485B30 failed")
 			}
 		case 0x45444745: // "EDGE"

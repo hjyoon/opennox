@@ -38,5 +38,5 @@ func nox_xxx_drawTexEdgesProbably_481900(pos *C.int2, edge *C.nox_tile_list_node
 
 //export sub_476AE0
 func sub_476AE0(view *nox_draw_viewport_t, dr *nox_drawable) {
-	Sub_476AE0(nil, asDrawable(dr))
+	StampDrawableIntoFloor_476AE0(nil, asDrawable(dr))
 }

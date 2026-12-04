@@ -70,7 +70,7 @@ func (c *Client) drawPreFloorSprites_4745F0(vp *noxrender.Viewport) {
 			continue
 		}
 		dr.WasVisible = 1
-		legacy.Sub_476AE0(vp, dr)
+		legacy.StampDrawableIntoFloor_476AE0(vp, dr)
 		if dr.XStatus()&0x40 != 0 {
 			legacy.DrawShinySpot_4C4F40(vp, dr)
 		}

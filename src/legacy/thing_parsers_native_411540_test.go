@@ -16,7 +16,7 @@ func TestThingParserNativeLayout411540(t *testing.T) {
 	got := thingFixtureLayout411540()
 	f := nox_memfile{}
 	p := server.TileDef{}
-	want := []uintptr{unsafe.Sizeof(unsafe.Pointer(nil)), unsafe.Sizeof(f), unsafe.Offsetof(f.data), unsafe.Offsetof(f.size), unsafe.Offsetof(f.cur), unsafe.Offsetof(f.end), unsafe.Sizeof(p), unsafe.Offsetof(p.Data32), unsafe.Offsetof(p.Field36), unsafe.Offsetof(p.Color48), unsafe.Offsetof(p.Field58)}
+	want := []uintptr{unsafe.Sizeof(unsafe.Pointer(nil)), unsafe.Sizeof(f), unsafe.Offsetof(f.data), unsafe.Offsetof(f.size), unsafe.Offsetof(f.cur), unsafe.Offsetof(f.end), unsafe.Sizeof(p), unsafe.Offsetof(p.ImageReferences), unsafe.Offsetof(p.FootstepMaterial), unsafe.Offsetof(p.SolidColor), unsafe.Offsetof(p.TextureFlags)}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("actual C/Go layout %v != %v", got, want)
 	}
@@ -95,7 +95,7 @@ func TestThingParserRGBPolicy411540(t *testing.T) {
 				} else {
 					result = thingFixtureDirect411540(0x411540, f, nil)
 				}
-				if result != 1 || thingFixtureOffset411540(f) != len(w) || thingTileOwner411540(0).Color48 != thingFixtureRGB411540(rgb[0], rgb[1], rgb[2]) {
+				if result != 1 || thingFixtureOffset411540(f) != len(w) || thingTileOwner411540(0).SolidColor != thingFixtureRGB411540(rgb[0], rgb[1], rgb[2]) {
 					t.Fatal("three-channel/color-endpoint policy")
 				}
 			})
@@ -193,7 +193,7 @@ func TestThingParserMemfileAndPinned411540(t *testing.T) {
 			} else {
 				v = thingFixtureDirect411540(0x411540, mf, unsafe.Pointer(&scratch[0]))
 			}
-			if v != 1 || calls != 1 || badOwner || thingTileOwner411540(0).Field58 != 1 {
+			if v != 1 || calls != 1 || badOwner || thingTileOwner411540(0).TextureFlags != 1 {
 				t.Fatal("pinned owners/default facade service call")
 			}
 			runtime.KeepAlive(input)
@@ -300,7 +300,7 @@ func TestThingParserLimitsAndServices411540(t *testing.T) {
 func thingFixtureDirect411540(entry uint32, f *nox_memfile, p unsafe.Pointer) int32 {
 	switch entry {
 	case 0x411540:
-		return thingReadFloorNative411540((*binfile.MemFile)(unsafe.Pointer(f)), p)
+		return readFloorDefinition_411540((*binfile.MemFile)(unsafe.Pointer(f)), p)
 	case 0x411850:
 		return thingReadEdgeNative411850((*binfile.MemFile)(unsafe.Pointer(f)), p)
 	case 0x414D40:

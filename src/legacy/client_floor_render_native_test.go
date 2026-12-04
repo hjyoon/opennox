@@ -91,7 +91,7 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		pointers[x] = &bank[x][0]
 		for y := range bank[x] {
 			bank[x][y] = worldTileCell411160{
-				Flag: byte((x + 3*y) % 4), Value1: int32((x + y) % 3), Value6: int32((x*2 + y) % 3),
+				LayerFlags: byte((x + 3*y) % 4), UpperTileIndex: int32((x + y) % 3), LowerTileIndex: int32((x*2 + y) % 3),
 			}
 		}
 	}
@@ -132,7 +132,7 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 	floorTileStorage.count = 3
 	for i, color := range []uint32{0x11111111, 0x58585858, 0xaaaaaaaa} {
 		tile := &floorTileStorage.definitions[i]
-		tile.Data32, tile.Field46, tile.Color48, tile.Field58 = unsafe.Pointer(handle), 0, color, 0
+		tile.ImageReferences, tile.ImageIndexOffset, tile.SolidColor, tile.TextureFlags = unsafe.Pointer(handle), 0, color, 0
 	}
 	floorTileDraw, floorEdgeDraw, *shift = SolidFloorTileDrawAddress_481770(), Get_nox_xxx_drawNoEdges_4818F0(), 1
 	for row := range floorGridStep {

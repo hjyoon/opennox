@@ -33,7 +33,7 @@ func (grid floorMapGrid) bounds() (x0, y0, x1, y1 int32) {
 	x0, y0, x1, y1 = int32(len(grid)), int32(len(grid)), -1, -1
 	for x, row := range grid {
 		for y, tile := range unsafe.Slice(row, len(grid)) {
-			if tile.Flag != 0 {
+			if tile.LayerFlags != 0 {
 				x0, x1 = min(x0, int32(x)), max(x1, int32(x))
 				y0, y1 = min(y0, int32(y)), max(y1, int32(y))
 			}
@@ -46,7 +46,7 @@ func (grid floorMapGrid) clearFlags() {
 	for _, raw := range grid {
 		column := unsafe.Slice(raw, len(grid))
 		for y := range column {
-			column[y].Flag = 0
+			column[y].LayerFlags = 0
 		}
 	}
 }
@@ -61,12 +61,12 @@ func (grid floorMapGrid) writeBounds(region *[8]int32) (x0, y0, x1, y1 int32) {
 
 func floorGridLayerIO(cf *cryptfile.CryptFile, tile *worldTileCell411160, layer byte, dense bool) error {
 	if cf.ReadOnly() {
-		tile.Flag |= layer
+		tile.LayerFlags |= layer
 	}
 	if layer == 1 {
-		return floorTileLayerIO(cf, (*[4]uint32)(unsafe.Pointer(&tile.Value1)), &tile.List5, dense)
+		return floorTileLayerIO(cf, (*[4]uint32)(unsafe.Pointer(&tile.UpperTileIndex)), &tile.UpperEdges, dense)
 	}
-	return floorTileLayerIO(cf, (*[4]uint32)(unsafe.Pointer(&tile.Value6)), &tile.List10, dense)
+	return floorTileLayerIO(cf, (*[4]uint32)(unsafe.Pointer(&tile.LowerTileIndex)), &tile.LowerEdges, dense)
 }
 
 func floorRegionLayer(x, y int32) (column, row int32, layer byte) {
@@ -167,7 +167,7 @@ func floorRegionTileForWrite(grid floorMapGrid, region *[8]int32, x, y int32) (*
 	}
 	column, row, layer := floorRegionLayer(x, y)
 	tile := grid.cell(column, row)
-	if tile == nil || byte(tile.Flag)&layer == 0 ||
+	if tile == nil || byte(tile.LayerFlags)&layer == 0 ||
 		!mapWallRegionContains(wall.GridStep*x+11, wall.GridStep*y+34, region) {
 		return nil, 0
 	}
@@ -187,10 +187,10 @@ func writeFloorRegionTile(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8
 
 func writeFloorWholeTile(cf *cryptfile.CryptFile, grid floorMapGrid, x, y int32) error {
 	tile := grid.cell(x, y)
-	if tile == nil || tile.Flag&3 == 0 {
+	if tile == nil || tile.LayerFlags&3 == 0 {
 		return nil
 	}
-	flags := tile.Flag
+	flags := tile.LayerFlags
 	encoded := uint16(x)<<8 | uint16(byte(y))
 	if flags&1 != 0 {
 		encoded |= 0x8000

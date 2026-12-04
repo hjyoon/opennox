@@ -16,7 +16,7 @@ var _ [unsafe.Sizeof(server.TileDef{})]byte = [C.sizeof_nox_tileDef_t]byte{}
 
 //export nox_thing_read_FLOR_411540
 func nox_thing_read_FLOR_411540(f *nox_memfile, p *C.uchar) C.int {
-	return C.int(thingReadFloorNative411540((*binfile.MemFile)(unsafe.Pointer(f)), unsafe.Pointer(p)))
+	return C.int(readFloorDefinition_411540((*binfile.MemFile)(unsafe.Pointer(f)), unsafe.Pointer(p)))
 }
 
 //export nox_thing_read_EDGE_411850

@@ -22,11 +22,11 @@ func TestFloorMapV3DenseToV4SparseNativeWire(t *testing.T) {
 	}
 	tile := grid.cell(2, 3)
 	t.Cleanup(func() {
-		freeFloorSubtiles(&tile.List5)
-		freeFloorSubtiles(&tile.List10)
+		freeFloorSubtiles(&tile.UpperEdges)
+		freeFloorSubtiles(&tile.LowerEdges)
 	})
 	stale := grid.cell(7, 7)
-	stale.Flag, stale.Reserved, stale.ReservedWord = 3, 0xa5, 0xc6d7
+	stale.LayerFlags, stale.Reserved, stale.ReservedWord = 3, 0xa5, 0xc6d7
 
 	header := binary.LittleEndian.AppendUint32(nil, 1)
 	for _, field := range []uint32{2, 4, 3} {
@@ -75,14 +75,14 @@ func TestFloorMapV3DenseToV4SparseNativeWire(t *testing.T) {
 	if err := readDenseFloorMap(input, grid, nil); err != nil {
 		t.Fatal(err)
 	}
-	if stale.Flag != 0 || stale.Reserved != 0xa5 || stale.ReservedWord != 0xc6d7 {
+	if stale.LayerFlags != 0 || stale.Reserved != 0xa5 || stale.ReservedWord != 0xc6d7 {
 		t.Fatalf("v3 flag clear changed adjacent native fields: %+v", *stale)
 	}
-	if tile.Flag != 7 || tile.Value1 != 0xa1 || tile.Field2 != -1234 ||
-		tile.Value6 != 0xa2 || tile.Field7 != -2222 ||
-		tile.List5 == nil || tile.List5.Preserved != -42 ||
-		tile.List5.Next == nil || tile.List5.Next.Preserved != -84 || tile.List5.Next.Next != nil ||
-		tile.List10 == nil || tile.List10.Preserved != -126 || tile.List10.Next != nil {
+	if tile.LayerFlags != 7 || tile.UpperTileIndex != 0xa1 || tile.UpperVariantIndex != -1234 ||
+		tile.LowerTileIndex != 0xa2 || tile.LowerVariantIndex != -2222 ||
+		tile.UpperEdges == nil || tile.UpperEdges.Preserved != -42 ||
+		tile.UpperEdges.Next == nil || tile.UpperEdges.Next.Preserved != -84 || tile.UpperEdges.Next.Next != nil ||
+		tile.LowerEdges == nil || tile.LowerEdges.Preserved != -126 || tile.LowerEdges.Next != nil {
 		t.Fatalf("v3 fields or subtile links differ: %+v", *tile)
 	}
 

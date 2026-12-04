@@ -117,24 +117,24 @@ func thingParserScratch(p unsafe.Pointer, data []byte, nul bool) bool {
 	return true
 }
 
-func thingReadFloorNative411540(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
+func readFloorDefinition_411540(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
 	if *thingTileCountCell411540() >= 176 {
 		return 0
 	}
-	p := thingTileOwner411540(*thingTileCountCell411540())
-	s := newThingParserCursor(f)
-	s.skip(4)
-	n := s.u8()
-	if !s.ok {
+	definition := thingTileOwner411540(*thingTileCountCell411540())
+	cursor := newThingParserCursor(f)
+	cursor.skip(4)
+	nameLength := cursor.u8()
+	if !cursor.ok {
 		return 0
 	}
 	// The old stack name is 32 bytes. Long BYTE names are a declared rejected
 	// malformed domain, with the cursor immediately after the length byte.
-	if n >= 32 {
+	if nameLength >= 32 {
 		return 0
 	}
-	name := s.take(int(n))
-	if !s.ok {
+	name := cursor.take(int(nameLength))
+	if !cursor.ok {
 		return 0
 	}
 	ended := false
@@ -143,25 +143,25 @@ func thingReadFloorNative411540(f *binfile.MemFile, scratch unsafe.Pointer) int3
 			ended = true
 		}
 		if ended {
-			p.NameBuf[i] = 0
+			definition.NameBuf[i] = 0
 		} else {
-			p.NameBuf[i] = name[i]
+			definition.NameBuf[i] = name[i]
 		}
 	}
-	rgb := s.take(3)
-	if !s.ok {
+	rgb := cursor.take(3)
+	if !cursor.ok {
 		return 0
 	}
 	if rgb[0] == 255 && rgb[1] == 0 && rgb[2] == 255 {
-		p.Color48 = 0x80000000
+		definition.SolidColor = 0x80000000
 	} else {
 		// The real RGB endpoint narrows each original int argument to a BYTE;
 		// do not read the old uninitialized cbuf high bytes merely to discard them.
-		p.Color48 = thingParserColor411540(rgb[0], rgb[1], rgb[2])
+		definition.SolidColor = thingParserColor411540(rgb[0], rgb[1], rgb[2])
 	}
-	p.Field58 = 0
+	definition.TextureFlags = 0
 	hasNUL := false
-	for _, b := range p.NameBuf {
+	for _, b := range definition.NameBuf {
 		if b == 0 {
 			hasNUL = true
 			break
@@ -170,61 +170,61 @@ func thingReadFloorNative411540(f *binfile.MemFile, scratch unsafe.Pointer) int3
 	if !hasNUL {
 		return 0
 	} // Do not scan beyond an unterminated native name.
-	if thingParserFacade411540(p) == 1 {
-		p.Field58 |= 1
+	if thingParserFacade411540(definition) == 1 {
+		definition.TextureFlags |= 1
 	}
-	v := s.u32()
-	if !s.ok {
+	v := cursor.u32()
+	if !cursor.ok {
 		return 0
 	}
-	p.Field36 = int32(v)
-	v = s.u32()
-	if !s.ok {
+	definition.FootstepMaterial = int32(v)
+	v = cursor.u32()
+	if !cursor.ok {
 		return 0
 	}
-	p.Field40 = int32(v)
-	b := s.u8()
-	if !s.ok {
+	definition.Field40 = int32(v)
+	b := cursor.u8()
+	if !cursor.ok {
 		return 0
 	}
-	p.Field57 = b
-	b = s.u8()
-	if !s.ok {
+	definition.Field57 = b
+	b = cursor.u8()
+	if !cursor.ok {
 		return 0
 	}
-	p.Field53 = b
-	b = s.u8()
-	if !s.ok {
+	definition.VariantRows = b
+	b = cursor.u8()
+	if !cursor.ok {
 		return 0
 	}
-	p.Field52 = b
-	b = s.u8()
-	if !s.ok {
+	definition.VariantColumns = b
+	b = cursor.u8()
+	if !cursor.ok {
 		return 0
 	}
-	p.Field54 = b
-	p.Field46 = 0
-	b = s.u8()
-	if !s.ok {
+	definition.ImagesPerVariant = b
+	definition.ImageIndexOffset = 0
+	b = cursor.u8()
+	if !cursor.ok {
 		return 0
 	}
-	p.Field55, p.Field56 = b, b
-	p.Field44 = uint16(uint32(p.Field52) * uint32(p.Field53))
-	frames := int(p.Field52) * int(p.Field53) * int(p.Field54)
-	p.Data32 = nil
-	for i := 0; i < frames; i++ {
-		ref := s.u32()
-		if !s.ok {
+	definition.Field55, definition.Field56 = b, b
+	definition.VariantCount = uint16(uint32(definition.VariantColumns) * uint32(definition.VariantRows))
+	imageCount := int(definition.VariantColumns) * int(definition.VariantRows) * int(definition.ImagesPerVariant)
+	definition.ImageReferences = nil
+	for i := 0; i < imageCount; i++ {
+		imageRef := cursor.u32()
+		if !cursor.ok {
 			return 0
 		}
 		if !thingParserScratch(scratch, []byte{thingFloorScratchByte411540()}, false) {
 			return 0
 		}
-		if ref == 0xffffffff {
-			s.skip(1)
-			size := s.u8()
-			data := s.take(int(size))
-			if !s.ok {
+		if imageRef == 0xffffffff {
+			cursor.skip(1)
+			size := cursor.u8()
+			data := cursor.take(int(size))
+			if !cursor.ok {
 				return 0
 			}
 			if !thingParserScratch(scratch, data, true) {

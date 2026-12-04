@@ -130,7 +130,7 @@ func drawSolidFloorTile(pos *image.Point, tileIndex uint16) {
 		return
 	}
 	tile := &tiles.definitions[tileIndex]
-	if !Get_nox_client_texturedFloors_154956() && tile.Field58&1 != 0 {
+	if !Get_nox_client_texturedFloors_154956() && tile.TextureFlags&1 != 0 {
 		SetFloorTexturesRequired_6F7A58(1)
 	}
 	shift := memmap.Uint8(0x973F18, 7696)
@@ -138,7 +138,7 @@ func drawSolidFloorTile(pos *image.Point, tileIndex uint16) {
 	tables := memmap.Slice(0x973CE0, 0)
 	for row := range floorTileRows {
 		offset, count := floorTileRow(tables, base, row, shift)
-		fillFloorSpan(buffer, offset, tile.Color48, int(count)<<shift)
+		fillFloorSpan(buffer, offset, tile.SolidColor, int(count)<<shift)
 	}
 }
 
@@ -159,16 +159,16 @@ func drawTexturedFloorEdge(pos *image.Point, edge *tileListNativeNode411350) {
 	}
 	tile := &tiles.definitions[edge.Value]
 	images := clientDisplayStorageNative.edgeImages[edge.Edge]
-	if tile.Data32 == nil || images == nil {
+	if tile.ImageReferences == nil || images == nil {
 		return
 	}
-	tileIndex := int(edge.Preserved) + int(tile.Field46)
+	tileIndex := int(edge.Preserved) + int(tile.ImageIndexOffset)
 	edgeIndex := int(edge.Variation) + int(memmap.Uint16(0x85B3FC, 28690+60*uintptr(edge.Edge)))
 	if tileIndex < 0 || edgeIndex < 0 {
 		return
 	}
 	commands := floorImagePixels(floorDrawImageAt(images, edgeIndex))
-	texture := floorImagePixels(floorDrawImageAt(tile.Data32, tileIndex))
+	texture := floorImagePixels(floorDrawImageAt(tile.ImageReferences, tileIndex))
 	if len(commands) < 2 || len(texture) == 0 {
 		return
 	}
@@ -217,7 +217,7 @@ func drawTexturedFloorEdge(pos *image.Point, edge *tileListNativeNode411350) {
 	}
 }
 
-func Sub_476AE0(_ *noxrender.Viewport, dr *client.Drawable) {
+func StampDrawableIntoFloor_476AE0(_ *noxrender.Viewport, dr *client.Drawable) {
 	buffer := floorTileBuffer()
 	if dr == nil || dr.DrawData == nil || len(buffer) == 0 {
 		return

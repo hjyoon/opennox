@@ -40,7 +40,7 @@ func readDenseFloorMap(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]in
 			if tile == nil {
 				return fmt.Errorf("floor tile (%d, %d) is outside the grid", x, y)
 			}
-			tile.Flag = tileFlags
+			tile.LayerFlags = tileFlags
 			for _, layer := range [...]byte{1, 2} {
 				if tileFlags&layer != 0 {
 					if err := floorGridLayerIO(cf, tile, layer, true); err != nil {
@@ -76,11 +76,11 @@ func writeDenseFloorMap(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]i
 				continue
 			}
 			tile := grid.cell(x, y)
-			if err := cf.WriteU8(byte(tile.Flag)); err != nil {
+			if err := cf.WriteU8(byte(tile.LayerFlags)); err != nil {
 				return err
 			}
 			for _, layer := range [...]byte{1, 2} {
-				if byte(tile.Flag)&layer != 0 {
+				if byte(tile.LayerFlags)&layer != 0 {
 					if err := floorGridLayerIO(cf, tile, layer, true); err != nil {
 						return err
 					}

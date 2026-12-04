@@ -70,7 +70,7 @@ func Nox_thing_read_FLOR_411540(f *binfile.MemFile, buf []byte) int {
 	if cap(buf) < 256*1024 {
 		panic(cap(buf))
 	}
-	return int(thingReadFloorNative411540(f, unsafe.Pointer(&buf[0])))
+	return int(readFloorDefinition_411540(f, unsafe.Pointer(&buf[0])))
 }
 
 func Nox_thing_read_EDGE_411850(f *binfile.MemFile, buf []byte) int {

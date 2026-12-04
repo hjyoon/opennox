@@ -41,7 +41,7 @@ func (obj *Object) MaybePrintAIStack(event string) {
 	obj.SObj().MaybePrintAIStack(event)
 }
 
-func (a *aiData) nox_xxx_mobActionDependency(u *server.Object) {
+func (a *aiData) evaluateMonsterActionDependencies_546A70(u *server.Object) {
 	ud := u.UpdateDataMonster()
 	stack := ud.GetAIStack()
 	if len(stack) == 0 {
@@ -78,8 +78,8 @@ func (a *aiData) nox_xxx_mobActionDependency(u *server.Object) {
 		case ai.DEPENDENCY_UNDER_ATTACK:
 			if u.MonsterIsInjured() {
 				if u.DamageSource != nil {
-					v26 := u.DamageSource.GetOwnerUnit()
-					if v26 != nil && v26.Class().HasAny(object.MaskUnits) {
+					attacker := u.DamageSource.GetOwnerUnit()
+					if attacker != nil && attacker.Class().HasAny(object.MaskUnits) {
 						st.Args[0] = uintptr(a.s.Frame())
 					}
 				}
@@ -568,8 +568,9 @@ func nox_xxx_unitUpdateMonster_50A5C0(u *server.Object) {
 	}
 	if !u.Flags().HasAny(object.FlagDead | object.FlagDestroyed) {
 		if ud.StatusFlags.Has(object.MonStatusInjured) {
-			if v7 := legacy.Nox_xxx_monsterGetSoundSet_424300(u); v7 != nil {
-				s.Audio.EventObj(sound.ID(*(*uint32)(unsafe.Add(v7, 64))), u, 0, 0)
+			if soundSet := legacy.Nox_xxx_monsterGetSoundSet_424300(u); soundSet != nil {
+				// GAME.EXE 0050A64E reads the injured sound ID at sound set +0x40.
+				s.Audio.EventObj(sound.ID(*(*uint32)(unsafe.Add(soundSet, 0x40))), u, 0, 0)
 			}
 			s.noxScript.ScriptCallback(&ud.ScriptIsHit, u.DamageSource, u, server.NoxEventMonsterIsHit)
 			if noxflags.HasEngine(noxflags.EngineShowAI) {
@@ -587,7 +588,7 @@ func nox_xxx_unitUpdateMonster_50A5C0(u *server.Object) {
 	monsterRegenerateHP(u)
 	legacy.Nox_xxx_unitUpdateSightMB_5281F0(u)
 	legacy.Nox_xxx_monsterMainAIFn_547210(u)
-	s.ai.nox_xxx_mobActionDependency(u)
+	s.ai.evaluateMonsterActionDependencies_546A70(u)
 	legacy.Nox_xxx_updateNPCAnimData_50A850(u)
 	changedPrev := s.AI.StackChanged
 	curAct := ai.ACTION_IDLE

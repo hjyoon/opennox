@@ -144,7 +144,7 @@ func (s *Server) ObjectDeleteLast(obj *server.Object) {
 	legacy.RemoveObjectFromNetCodeCache_4ECFA0(obj)
 	legacy.ForgetCachedScriptObject_511DE0(obj)
 	if obj.Class().HasAny(object.MaskUnits) {
-		legacy.Sub_528990(obj)
+		legacy.ForgetTargetForMonsters_528990(obj)
 	}
 }
 

@@ -125,7 +125,7 @@ func sub_528910(monster, target *nox_object_t) C.int {
 
 //export sub_528990
 func sub_528990(target *nox_object_t) C.int {
-	Sub_528990(asObjectS(target))
+	ForgetTargetForMonsters_528990(asObjectS(target))
 	return 0
 }
 

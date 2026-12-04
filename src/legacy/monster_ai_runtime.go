@@ -168,12 +168,12 @@ func monsterUpdateSightNative5281F0(monster *server.Object) {
 	}
 }
 
-func Nox_xxx_unitUpdateSightMB_5281F0(a1 *server.Object) {
-	monsterUpdateSightNative5281F0(a1)
+func Nox_xxx_unitUpdateSightMB_5281F0(monster *server.Object) {
+	monsterUpdateSightNative5281F0(monster)
 }
 
-func Nox_xxx_monsterMainAIFn_547210(a1 *server.Object) {
-	if GetServer().S().MonsterMainNativeRuntime547210(a1, server.MonsterMainRuntime547210{
+func Nox_xxx_monsterMainAIFn_547210(monster *server.Object) {
+	if GetServer().S().MonsterMainNativeRuntime547210(monster, server.MonsterMainRuntime547210{
 		AudioEvent: func(id uint32, unit *server.Object) {
 			GetServer().S().Audio.EventObj(sound.ID(int32(id)), unit, 0, 0)
 		},
@@ -203,53 +203,58 @@ func Nox_xxx_monsterMainAIFn_547210(a1 *server.Object) {
 	// into it as a PE32 fallback on an unhandled/invalid owner.
 }
 
-func Nox_xxx_updateNPCAnimData_50A850(a1 *server.Object) {
-	server.MonsterAnimationUpdateNative50A850(a1, monsterAnimationUpdateRuntimeNative50A850())
+func Nox_xxx_updateNPCAnimData_50A850(monster *server.Object) {
+	server.MonsterAnimationUpdateNative50A850(monster, monsterAnimationUpdateRuntimeNative50A850())
 }
 
-func Nox_xxx_monsterMimicCheckMorph_534950(a1 *server.Object) {
-	mimicCheckMorphCall534950(a1)
+func Nox_xxx_monsterMimicCheckMorph_534950(mimic *server.Object) {
+	mimicCheckMorphCall534950(mimic)
 }
 
-func Nox_xxx_monsterTestBlockShield_533E70(a1 *server.Object) int {
-	return monsterTestBlockShield533E70(a1)
+func Nox_xxx_monsterTestBlockShield_533E70(defender *server.Object) int {
+	return monsterTestBlockShield533E70(defender)
 }
 
-var mimicCheckMorphCall534950 = func(obj *server.Object) {
-	GetServer().S().MimicCheckMorph534950(obj)
+var mimicCheckMorphCall534950 = func(mimic *server.Object) {
+	GetServer().S().MimicCheckMorph534950(mimic)
 }
 
-func monsterTestBlockShield533E70(unit *server.Object) int {
-	found := memmap.PtrUint32(0x5D4594, 2487956)
+const (
+	shieldBlockMissileFoundOffset_833C28    = 2487956 // GAME.EXE 00533E74 clears the result.
+	shieldBlockNearestDistanceOffset_833C48 = 2487988 // GAME.EXE 0053400C stores the closest accepted missile distance.
+)
+
+func monsterTestBlockShield533E70(defender *server.Object) int {
+	found := memmap.PtrUint32(0x5D4594, shieldBlockMissileFoundOffset_833C28)
 	*found = 0
 	// The radius is 100. GAME.EXE 00533E8D seeds the best distance with
 	// different bits (0x4e6e6b28, or 1e9), admitting the radius boundary.
-	*memmap.PtrUint32(0x5D4594, 2487988) = 0x4e6e6b28
-	GetServer().S().Map.EachMissileInCirclePtr518170(&unit.PosVec, 100, func(missile *server.Object) bool {
-		considerShieldBlockMissile533EB0(unit, missile)
+	*memmap.PtrUint32(0x5D4594, shieldBlockNearestDistanceOffset_833C48) = 0x4e6e6b28
+	GetServer().S().Map.EachMissileInCirclePtr518170(&defender.PosVec, 100, func(missile *server.Object) bool {
+		considerShieldBlockMissile533EB0(defender, missile)
 		return true
 	})
 	return int(*found)
 }
 
-func considerShieldBlockMissile533EB0(unit, missile *server.Object) {
-	previous := missile.PrevPos
-	if !canCollideExcludedTeam54E6F0(unit, missile) {
+func considerShieldBlockMissile533EB0(defender, missile *server.Object) {
+	previousMissilePos := missile.PrevPos
+	if !canCollideExcludedTeam54E6F0(defender, missile) {
 		return
 	}
-	dir := int32(int16(unit.Direction1))
-	if twoPointsAndDirection4E6E50(unit.PosVec, dir, previous)&1 == 0 {
+	facingIndex := int32(int16(defender.Direction1))
+	if twoPointsAndDirection4E6E50(defender.PosVec, facingIndex, previousMissilePos)&1 == 0 {
 		return
 	}
-	direction := *(*types.Pointf)(memmap.PtrOff(0x587000, uintptr(194136+8*dir)))
-	distance, incoming := server.ShieldBlockApproach533EB0(unit.PosVec, missile.PosVec, missile.VelVec, direction)
-	if !incoming || !GetServer().S().CanInteract(unit, missile, 0) {
+	facing := *(*types.Pointf)(memmap.PtrOff(0x587000, uintptr(194136+8*facingIndex)))
+	distance, incoming := server.ShieldBlockApproach533EB0(defender.PosVec, missile.PosVec, missile.VelVec, facing)
+	if !incoming || !GetServer().S().CanInteract(defender, missile, 0) {
 		return
 	}
-	best := memmap.PtrFloat32(0x5D4594, 2487988)
-	if !(distance >= *best) {
-		*memmap.PtrUint32(0x5D4594, 2487956) = 1
-		*best = distance
+	nearestDistance := memmap.PtrFloat32(0x5D4594, shieldBlockNearestDistanceOffset_833C48)
+	if !(distance >= *nearestDistance) {
+		*memmap.PtrUint32(0x5D4594, shieldBlockMissileFoundOffset_833C28) = 1
+		*nearestDistance = distance
 	}
 }
 
@@ -287,7 +292,8 @@ func forgetMonsterTarget(monster, target *server.Object) bool {
 	return monsterLostSightNative528560(monster, index)
 }
 
-func Sub_528990(target *server.Object) {
+// ForgetTargetForMonsters_528990 removes the target from visibility lists and reselects each monster's enemy.
+func ForgetTargetForMonsters_528990(target *server.Object) {
 	s := GetServer().S()
 	for monster := s.Objs.UpdatableList; monster != nil; monster = monster.UpdatableNext {
 		if !monster.Class().Has(object.ClassMonster) || monster.Flags().Has(object.FlagDestroyed) {

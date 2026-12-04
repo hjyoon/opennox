@@ -38,7 +38,7 @@ type serverObjTypes struct {
 	byID          map[string]*ObjectType
 	crc           uint32
 
-	playerAnimFrames [][2]int
+	playerAnimFrames [][2]int // GAME.EXE 00753430. 004F9F90 reads the frame count and delay.
 	dropSoundTable   audEventDropSoundTable536AC0
 	pickupSoundTable audEventPickupSoundTable5367B0
 
@@ -1275,12 +1275,12 @@ func (t *ObjectType) parseDraw(d things.Draw) error {
 	return nil
 }
 
-func (s *Server) PlayerAnimFrames(i int) (_, _ int) {
-	if i < 0 || i >= len(s.Types.playerAnimFrames) {
+func (s *Server) PlayerAnimFrames(animationIndex int) (frameCount, frameDelay int) {
+	if animationIndex < 0 || animationIndex >= len(s.Types.playerAnimFrames) {
 		return 0, 0
 	}
-	v := s.Types.playerAnimFrames[i]
-	return v[0], v[1]
+	timing := s.Types.playerAnimFrames[animationIndex]
+	return timing[0], timing[1]
 }
 
 var playerAnimTypes = []player.AnimType{

@@ -147,7 +147,7 @@ func TestAIVisibleLocationDependency546A70NativeStack(t *testing.T) {
 						update.AIStack[headIndex], update.AIStackIndex = head, int8(headIndex)
 						before := *condition
 						s.AI.StackChanged = false
-						(&aiData{s: s}).nox_xxx_mobActionDependency(unit)
+						(&aiData{s: s}).evaluateMonsterActionDependencies_546A70(unit)
 						// 00546E65..00546E75 fails only for a clear ray and no
 						// interaction. A blocked ray retains the action even
 						// with no target. Expectations are not derived from Go.
@@ -188,7 +188,7 @@ func TestAIVisibleLocationDependency546A70NativeLivePosition(t *testing.T) {
 			if !s.CanInteract(unit, target, 0) {
 				t.Fatal("ordinary live target not visible")
 			}
-			(&aiData{s: s}).nox_xxx_mobActionDependency(unit)
+			(&aiData{s: s}).evaluateMonsterActionDependencies_546A70(unit)
 			if update.AIStackIndex != 2 || condition.ArgPos(0) != target.PosVec || condition.Args[2] != before.Args[2] || condition.Args[3] != before.Args[3] || condition.Started != before.Started {
 				t.Fatalf("live target position/native identity not retained: index=%d condition=%+v target=%p pos=%v", update.AIStackIndex, condition, target, target.PosVec)
 			}

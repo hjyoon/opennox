@@ -71,14 +71,14 @@ func unitBuffPowerLegacy4FF570(unit *server.Object, buff int32) uint8 {
 	return unit.UnitBuffPower4FF570(buff)
 }
 
-func Nox_xxx_buffApplyTo_4FF380(a1 *server.Object, a2 server.EnchantID, dur int, power int) {
-	buffApplyLegacy4FF380(a1, int32(a2), int16(dur), int8(power))
+func Nox_xxx_buffApplyTo_4FF380(target *server.Object, enchant server.EnchantID, durationFrames int, power int) {
+	buffApplyLegacy4FF380(target, int32(enchant), int16(durationFrames), int8(power))
 }
 
-func Nox_xxx_spellBuffOff_4FF5B0(a1 *server.Object, a2 server.EnchantID) {
-	_ = spellBuffOffLegacy4FF5B0(a1, int32(a2))
+func Nox_xxx_spellBuffOff_4FF5B0(target *server.Object, enchant server.EnchantID) {
+	_ = spellBuffOffLegacy4FF5B0(target, int32(enchant))
 }
 
-func Nox_xxx_unitRaise_4E46F0(a1 *server.Object, a2 float32) {
-	a1.Raise(a2)
+func Nox_xxx_unitRaise_4E46F0(unit *server.Object, height float32) {
+	unit.Raise(height)
 }

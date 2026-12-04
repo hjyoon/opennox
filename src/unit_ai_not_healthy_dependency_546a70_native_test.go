@@ -23,7 +23,7 @@ func aiNotHealthyDependencyCheck546A70(t *testing.T, s *Server, unit *server.Obj
 	var fault any
 	func() {
 		defer func() { fault = recover() }()
-		(&aiData{s: s}).nox_xxx_mobActionDependency(unit)
+		(&aiData{s: s}).evaluateMonsterActionDependencies_546A70(unit)
 	}()
 	if (fault != nil) != wantFault {
 		t.Fatalf("NOT_HEALTHY original fault=%v wantFault=%t level=%08x native unit=%p health=%p", fault, wantFault, level, unit, unit.HealthData)

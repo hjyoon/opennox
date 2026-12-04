@@ -55,11 +55,11 @@ func Nox_xxx_mobCastRandomRecoil_541490(unit, target *server.Object, out *types.
 
 var Nox_xxx_castSpellByUser_4FDD20 func(int32, *server.Object, *server.SpellAcceptArg) int32
 
-func Nox_xxx_monsterGetSoundSet_424300(a1 *server.Object) unsafe.Pointer {
-	if a1 == nil || !a1.Class().Has(object.ClassMonster) {
+func Nox_xxx_monsterGetSoundSet_424300(monster *server.Object) unsafe.Pointer {
+	if monster == nil || !monster.Class().Has(object.ClassMonster) {
 		return nil
 	}
-	return a1.UpdateDataMonster().SoundSet
+	return monster.UpdateDataMonster().SoundSet
 }
 
 func Nox_xxx_mobCalcDir_533CC0(unit *server.Object, position *types.Pointf) {

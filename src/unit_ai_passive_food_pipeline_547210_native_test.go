@@ -152,7 +152,7 @@ func TestAIPassiveFoodPipeline547210NativeOriginalCancellation(t *testing.T) {
 						t.Fatal("actual Main rejected the admitted original scalar input")
 					}
 					check("main", wantStack, progress, corner, path, status)
-					(&aiData{s: s}).nox_xxx_mobActionDependency(unit)
+					(&aiData{s: s}).evaluateMonsterActionDependencies_546A70(unit)
 					if stalled {
 						wantStack = []uint32{0}
 					}

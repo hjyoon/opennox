@@ -8,9 +8,9 @@ import (
 )
 
 var (
-	Nox_xxx_unitIsUnitTT_4E7C80          func(a1 *server.Object, a2 int32) int32
+	CountOwnedObjectsOfType_4E7C80       func(owner *server.Object, typeIndex int32) int32
 	Nox_xxx_inventoryCountObjects_4E7D30 func(owner *server.Object, typeInd int32) int32
-	Nox_xxx_unitMove_4E7010              func(a1 *server.Object, pos types.Pointf)
+	Nox_xxx_unitMove_4E7010              func(unit *server.Object, destination types.Pointf)
 )
 
 func unitMovePoint4E7010(obj *server.Object, pos *types.Pointf) {

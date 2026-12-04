@@ -102,7 +102,7 @@ func aiAliveDependencyCheck546A70(t *testing.T, s *Server, unit, target *server.
 	var fault any
 	func() {
 		defer func() { fault = recover() }()
-		(&aiData{s: s}).nox_xxx_mobActionDependency(unit)
+		(&aiData{s: s}).evaluateMonsterActionDependencies_546A70(unit)
 	}()
 	if (fault != nil) != wantFault {
 		t.Fatalf("original ALIVE gate fault=%v wantFault=%t target=%p stack=%s", fault, wantFault, target, shape)

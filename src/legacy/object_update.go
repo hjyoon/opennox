@@ -122,18 +122,18 @@ func sub_5336D0(cobj *nox_object_t) C.double {
 }
 
 //export nox_xxx_updatePlayerObserver_4E62F0
-func nox_xxx_updatePlayerObserver_4E62F0(a1p *nox_object_t) {
-	Nox_xxx_updatePlayerObserver_4E62F0(asObjectS(a1p))
+func nox_xxx_updatePlayerObserver_4E62F0(observer *nox_object_t) {
+	Nox_xxx_updatePlayerObserver_4E62F0(asObjectS(observer))
 }
 
 //export nox_xxx_updateProjectile_53AC10
-func nox_xxx_updateProjectile_53AC10(a1 *nox_object_t) {
-	UpdateProjectileLifetime_53AC10(asObjectS(a1))
+func nox_xxx_updateProjectile_53AC10(projectile *nox_object_t) {
+	UpdateProjectileLifetime_53AC10(asObjectS(projectile))
 }
 
 //export nox_xxx_updateDeathBall_53D080
-func nox_xxx_updateDeathBall_53D080(a1 *nox_object_t) {
-	Nox_xxx_updateDeathBall_53D080(asObjectS(a1))
+func nox_xxx_updateDeathBall_53D080(deathBall *nox_object_t) {
+	Nox_xxx_updateDeathBall_53D080(asObjectS(deathBall))
 }
 
 func lifetimeUpdateExportCall53B8F0(source *server.Object) {
@@ -164,14 +164,14 @@ func nox_xxx_updateExpire_53DB00_go(source *nox_object_t) {
 }
 
 //export nox_xxx___mkgmtime_538280
-func nox_xxx___mkgmtime_538280(a1 *nox_object_t) {
-	DetonateGlyphOnUpdate_538280(asObjectS(a1))
+func nox_xxx___mkgmtime_538280(glyph *nox_object_t) {
+	DetonateGlyphOnUpdate_538280(asObjectS(glyph))
 }
 
-func Nox_call_objectType_parseUpdate_go(a1 unsafe.Pointer, a2 string, a3 unsafe.Pointer) int {
-	cstr := CString(a2)
-	defer StrFree(cstr)
-	return ccall.CallIntPtr2(a1, unsafe.Pointer(cstr), a3)
+func Nox_call_objectType_parseUpdate_go(parseFunc unsafe.Pointer, args string, updateData unsafe.Pointer) int {
+	nativeArgs := CString(args)
+	defer StrFree(nativeArgs)
+	return ccall.CallIntPtr2(parseFunc, unsafe.Pointer(nativeArgs), updateData)
 }
 
 //export nox_server_playerCanMove_4F9BC0
@@ -179,8 +179,8 @@ func nox_server_playerCanMove_4F9BC0(unit *nox_object_t) C.int {
 	return C.int(server.PlayerCanMove4F9BC0(asObjectS(unit)))
 }
 
-func Nox_xxx_playerConfusedGetDirection_4F7A40(a1 *server.Object) server.Dir16 {
-	return GetServer().S().PlayerConfusedDirection4F7A40(a1)
+func Nox_xxx_playerConfusedGetDirection_4F7A40(player *server.Object) server.Dir16 {
+	return GetServer().S().PlayerConfusedDirection4F7A40(player)
 }
 
 //export nox_server_playerCanAttack_4F9C40
@@ -226,6 +226,6 @@ func nox_xxx_playerAttackNative_538960(unit *nox_object_t) C.int {
 	return C.int(updateWeaponAttack_538960(asObjectS(unit)))
 }
 
-func Nox_common_mapPlrActionToStateId_4FA2B0(a1 *server.Object) int {
-	return int(GetServer().S().PlayerActionState4FA2B0(a1))
+func Nox_common_mapPlrActionToStateId_4FA2B0(player *server.Object) int {
+	return int(GetServer().S().PlayerActionState4FA2B0(player))
 }

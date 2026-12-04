@@ -17,7 +17,7 @@ import (
 
 //export nox_xxx_unitIsUnitTT_4E7C80
 func nox_xxx_unitIsUnitTT_4E7C80(owner *nox_object_t, typeIndex int32) int32 {
-	return Nox_xxx_unitIsUnitTT_4E7C80(asObjectS(owner), typeIndex)
+	return CountOwnedObjectsOfType_4E7C80(asObjectS(owner), typeIndex)
 }
 
 //export nox_xxx_inventoryCountObjects_4E7D30

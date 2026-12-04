@@ -39,10 +39,10 @@ func TestDeathFeed495500NativeWordThroughC(t *testing.T) {
 	data.SetClip(true)
 	data.SetImageClipBounds(image.Rect(0, 0, 640, 480))
 
-	oldWidth, oldRow, oldIcon := clientDisplayStorage.width, legacyWords.dword_5d4594_1203832, deathFeedFallbackIcon
-	clientDisplayStorage.width, legacyWords.dword_5d4594_1203832, deathFeedFallbackIcon = -50, 0, nil
+	oldWidth, oldRow, oldIcon := clientDisplayStorage.width, legacyWords.deathFeedDrawnRows_6FA40C, deathFeedFallbackIcon
+	clientDisplayStorage.width, legacyWords.deathFeedDrawnRows_6FA40C, deathFeedFallbackIcon = -50, 0, nil
 	defer func() {
-		clientDisplayStorage.width, legacyWords.dword_5d4594_1203832, deathFeedFallbackIcon = oldWidth, oldRow, oldIcon
+		clientDisplayStorage.width, legacyWords.deathFeedDrawnRows_6FA40C, deathFeedFallbackIcon = oldWidth, oldRow, oldIcon
 	}()
 	entry, free := alloc.NewHigh(deathFeedEntry{})
 	defer free()

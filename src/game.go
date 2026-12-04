@@ -575,7 +575,7 @@ func initGameSession435CC0() error {
 	if legacy.Nox_xxx_allocClassListFriends_495980() == 0 {
 		return errors.New("nox_xxx_allocClassListFriends_495980 failed")
 	}
-	legacy.Sub_4958F0()
+	legacy.InitDeathFeed_4958F0()
 	nox_xxx_gameSetCliConnected(false)
 	noxflags.SetGame(noxflags.GameMapChangePending)
 	if noxflags.HasGame(noxflags.GameHost) {

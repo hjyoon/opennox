@@ -266,7 +266,7 @@ func drawSummonCell(record *summonRecord, windowX, windowY int32) {
 	}
 	emptyColor, fillColor := clientRenderColors.violet, memmap.Uint32(0x85B3FC, 940)
 	if health.alternate != 0 {
-		emptyColor, fillColor = memmap.Uint32(0x85B3FC, 984), uint32(worldWordStorage.local_player_color)
+		emptyColor, fillColor = memmap.Uint32(0x85B3FC, 984), uint32(worldWordStorage.clientHighlightColor_853BAC)
 	}
 	setMeterColor(emptyColor)
 	drawMeterRect(int32(x+width-2), int32(y), 2, int32(height))

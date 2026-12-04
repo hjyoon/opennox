@@ -57,8 +57,8 @@ func teamEntriesCurrent417CF0() *teamEntriesRuntime417CF0 {
 	return &teamEntriesDefaults417CF0
 }
 
-func sub417CF0Native() int32 { return teamEntriesCurrent417CF0().RemoveActive() }
-func sub417DC0Native() int32 { return teamEntriesCurrent417CF0().Limit() }
+func sub417CF0Native() int32           { return teamEntriesCurrent417CF0().RemoveActive() }
+func mapFlagObjectCount_417DC0() int32 { return teamEntriesCurrent417CF0().Limit() }
 
 func sub417DE0Native() byte {
 	rt := teamEntriesCurrent417CF0()

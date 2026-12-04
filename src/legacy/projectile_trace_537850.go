@@ -9,10 +9,14 @@ import (
 	"github.com/opennox/opennox/v1/common/ntype"
 )
 
+const (
+	ProjectileWallTraceGridOffset_833EB8 = 2488612 // GAME.EXE 0053792A stores the wall trace grid's X coordinate before the Y coordinate.
+)
+
 // StoreProjectileTraceGrid537850 mirrors GAME.EXE's fixed-width wall-grid
 // output without carrying an Object pointer through C.
 func StoreProjectileTraceGrid537850(point image.Point) {
-	*memmap.PtrT[ntype.Point32](0x5D4594, 2488612) = ntype.Point32{
+	*memmap.PtrT[ntype.Point32](0x5D4594, ProjectileWallTraceGridOffset_833EB8) = ntype.Point32{
 		X: int32(point.X),
 		Y: int32(point.Y),
 	}

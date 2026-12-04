@@ -63,11 +63,11 @@ func TestObjectTraceNativeLayout(t *testing.T) {
 func TestObjectTraceNativeOriginal(t *testing.T) {
 	var cases []objectTraceNativeCase
 	npcVoiceOriginalDecode(t, objectTraceNativeOriginal, "061282c31e0413e3e12e52506147cb8e85d73ddd09844b822c4bc1dd928a911e", "3d255fba0c080112c4cc6a036be1121e7a523bb89bc942e2621aea7987bc4217", 1780, &cases)
-	point := memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
-	savedPoint, savedReady := *point, Get_dword_5d4594_2488620()
+	point := memmap.PtrT[ntype.Point32](0x5D4594, ProjectileWallTraceGridOffset_833EB8)
+	savedPoint, savedReady := *point, ProjectileWallTraceReady_833EC0()
 	defer func() {
 		*point = savedPoint
-		Set_dword_5d4594_2488620(savedReady)
+		SetProjectileWallTraceReady_833EC0(savedReady)
 	}()
 	entries := [7]string{"nox_xxx_objectGetNetCode_4E4C00", "nox_xxx_objectGetTypeInd_4E4C10", "nox_object_getInitData_4E4C30", "nox_xxx_objectGetID_4E4C80", "nox_xxx_inventoryGetNext_4E7990", "sub_537760", "sub_53B300"}
 	for route := 0; route < 3; route++ {
@@ -112,7 +112,7 @@ func TestObjectTraceNativeOriginal(t *testing.T) {
 						input[1] = 1
 					}
 					objectTraceNativeSeedC(unsafe.Pointer(&raw[0]), placement, &input)
-					if owner.NetCode != c.Input.NetCode || uint32(owner.TypeInd) != c.Input.TypeInd || uint32(owner.ObjFlags) != c.Input.Flags || owner.IDPtr != pointers["id"][c.Input.ID] || owner.InitData != pointers["init"][c.Input.Init] || unsafe.Pointer(owner.InvNextItem) != pointers["next"][c.Input.Next] || Get_dword_5d4594_2488620() != c.Input.Ready || uint32(point.X) != c.Input.X || uint32(point.Y) != c.Input.Y {
+					if owner.NetCode != c.Input.NetCode || uint32(owner.TypeInd) != c.Input.TypeInd || uint32(owner.ObjFlags) != c.Input.Flags || owner.IDPtr != pointers["id"][c.Input.ID] || owner.InitData != pointers["init"][c.Input.Init] || unsafe.Pointer(owner.InvNextItem) != pointers["next"][c.Input.Next] || ProjectileWallTraceReady_833EC0() != c.Input.Ready || uint32(point.X) != c.Input.X || uint32(point.Y) != c.Input.Y {
 						t.Fatal("actual C-seeded shared native Object/Point32 fields differ")
 					}
 					copy(expected, raw)
@@ -138,7 +138,7 @@ func TestObjectTraceNativeOriginal(t *testing.T) {
 							t.Fatalf("original declared scalar return: got %#x/%p want %#x", word, pointer, want)
 						}
 					}
-					if owner.IDPtr != project("id", c.Final.ID) || owner.InitData != project("init", c.Final.Init) || unsafe.Pointer(owner.InvNextItem) != project("next", c.Final.Next) || owner.NetCode != c.Final.NetCode || uint32(owner.TypeInd) != c.Final.TypeInd || uint32(owner.ObjFlags) != c.Final.Flags || Get_dword_5d4594_2488620() != c.Final.Ready || uint32(point.X) != c.Final.Point[0] || uint32(point.Y) != c.Final.Point[1] {
+					if owner.IDPtr != project("id", c.Final.ID) || owner.InitData != project("init", c.Final.Init) || unsafe.Pointer(owner.InvNextItem) != project("next", c.Final.Next) || owner.NetCode != c.Final.NetCode || uint32(owner.TypeInd) != c.Final.TypeInd || uint32(owner.ObjFlags) != c.Final.Flags || ProjectileWallTraceReady_833EC0() != c.Final.Ready || uint32(point.X) != c.Final.Point[0] || uint32(point.Y) != c.Final.Point[1] {
 						t.Fatal("original final native Object and trace words differ")
 					}
 					allowedFlags := c.Input.Flags

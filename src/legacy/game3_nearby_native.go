@@ -22,7 +22,7 @@ func sub_4A2560(xy *C.nox_cgo_const_uint32, s *C.nox_const_gui_server_ent) C.int
 	// native short load; the record's fixed 169-byte format is not a native node.
 	b := unsafe.Slice((*byte)(unsafe.Pointer(s)), 169)
 	x, y := int16(uint16(b[44])|uint16(b[45])<<8), int16(uint16(b[46])|uint16(b[47])<<8)
-	if game3NearbyDistance((*uint32)(unsafe.Pointer(xy)), x, y, *(*float64)(memmap.PtrOff(0x581450, 9720))) {
+	if withinNearbyServerRadius_4A2560((*uint32)(unsafe.Pointer(xy)), x, y, *(*float64)(memmap.PtrOff(0x581450, nearbyServerRadiusOffset_583A48))) {
 		return 1
 	}
 	return 0
@@ -46,10 +46,10 @@ func sub_4A2610(owner *C.nox_window, xy *C.uint32_t, head *C.nox_list_item_t) *C
 //export sub_4A2830
 func sub_4A2830(x, y C.int, out *C.uint32_t) *C.uint32_t {
 	if out != nil {
-		a, b := game3NearbyPosition(int32(x), int32(y))
+		left, top := nearbyWOLPopupPosition_4A2830(int32(x), int32(y))
 		p := unsafe.Slice(out, 2)
-		p[0] = C.uint32_t(a)
-		p[1] = C.uint32_t(b)
+		p[0] = C.uint32_t(left)
+		p[1] = C.uint32_t(top)
 	}
 	return out
 }
@@ -59,7 +59,7 @@ func sub_4A2890() C.int { return C.int(closeWOLNearby()) }
 
 //export sub_4A28B0
 func sub_4A28B0() C.int {
-	if game3NearbyWindow != nil {
+	if nearbyWOLPopup_7139D8 != nil {
 		return 1
 	}
 	return 0

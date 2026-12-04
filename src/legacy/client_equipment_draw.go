@@ -64,7 +64,7 @@ func drawFlagThing(viewport *noxrender.Viewport, drawable *client.Drawable) int3
 			server.X87TruncateSignedDWORD419A70(drawable.ZSizeMax) - int32(viewport.World.Min.Y)
 		if team := teamByFlagColor(flagDrawableColor(drawable)); team != nil {
 			render := GetClient().R2()
-			render.Data().SetTextColor(noxcolor.RGBA5551(int(int32(Get_dword_8531A0_2572()))))
+			render.Data().SetTextColor(noxcolor.RGBA5551(int(int32(ClientHighlightColor_853BAC()))))
 			font := render.GetFonts().AsFont(nil)
 			width := int32(render.GetStringSizeWrapped(font, GoWStringP(unsafe.Pointer(team.NameUTF16())), 0).X)
 			render.DrawString(font, GoWStringP(unsafe.Pointer(team.NameUTF16())), image.Pt(int(x-width/2), int(y)))

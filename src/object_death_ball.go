@@ -56,9 +56,9 @@ func nox_xxx_updateDeathBall_53D080(obj *server.Object) {
 func nox_xxx_collideDeathBall_4E9E90(ball *server.Object, targ *server.Object, pos *types.Pointf) {
 	s := noxServer
 	s.S().DeathBallCollide4E9E90(ball, targ, pos, server.DeathBallCollideRuntime4E9E90{
-		TraceReady: legacy.Get_dword_5d4594_2488620,
+		TraceReady: legacy.ProjectileWallTraceReady_833EC0,
 		TracePoint: func() *ntype.Point32 {
-			return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
+			return memmap.PtrT[ntype.Point32](0x5D4594, legacy.ProjectileWallTraceGridOffset_833EB8)
 		},
 		DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
 			s.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)

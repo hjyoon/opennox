@@ -19,7 +19,7 @@ func clientJournalColor(kind uint16) noxcolor.RGBA5551 {
 	case 8:
 		return noxcolor.RGBA5551(Get_nox_color_yellow_2589772())
 	default:
-		return noxcolor.RGBA5551(Get_dword_8531A0_2572())
+		return noxcolor.RGBA5551(ClientHighlightColor_853BAC())
 	}
 }
 

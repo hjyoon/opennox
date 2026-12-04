@@ -16,7 +16,7 @@ func TestWorldWordStatePackedABI(t *testing.T) {
 		t.Fatalf("critical defaults = %#x, %#x, %#x", raw[0], raw[1], raw[14])
 	}
 	if &raw[2] != &worldWordStorage.wolServiceCallsDisabled_5D707C ||
-		&raw[11] != &worldWordStorage.server_subflags ||
+		&raw[11] != &worldWordStorage.serverGameplayRules_5D5330 ||
 		unsafe.Pointer(&raw[11]) != settingFlagsNativeCell409E40(0) ||
 		unsafe.Pointer(settingsDirtyWord) != settingFlagsNativeCell409E40(1) {
 		t.Fatal("the settings paths do not share their live storage")

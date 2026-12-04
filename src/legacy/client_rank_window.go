@@ -118,7 +118,7 @@ func newClientRankWindow() *gui.Window {
 		{clientRankPositionOffset, height, clientRenderColors.yellow, "yourrank", 1772},
 		{clientRankLimitOffset, 2 * height, clientRenderColors.white, "WindowDir:Empty", 1782},
 		{clientRankTimerOffset, 3 * height, uint32(memmap.Uint32(0x85B3FC, 940)), "WindowDir:Empty", 1790},
-		{1090104, 0, uint32(worldWordStorage.local_player_color), "TeamPlayerRank", 1798},
+		{1090104, 0, uint32(worldWordStorage.clientHighlightColor_853BAC), "TeamPlayerRank", 1798},
 	}
 	for _, label := range labels {
 		draw.TextColorVal = label.color

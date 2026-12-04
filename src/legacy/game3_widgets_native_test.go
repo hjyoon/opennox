@@ -278,8 +278,8 @@ func game3WidgetCreateSlider(parent *gui.Window, draw *gui.WindowData, opts *gam
 
 func game3WidgetRegistryCheck() (uintptr, bool) {
 	return cfixture.Game3WidgetRegistryCheck(func(p unsafe.Pointer) func() {
-		old := game3NearbyServers
-		*(*unsafe.Pointer)(unsafe.Pointer(&game3NearbyServers[0])) = p
-		return func() { game3NearbyServers = old }
+		old := nearbyWOLRecords_713848
+		*(*unsafe.Pointer)(unsafe.Pointer(&nearbyWOLRecords_713848[0])) = p
+		return func() { nearbyWOLRecords_713848 = old }
 	})
 }

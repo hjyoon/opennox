@@ -45,10 +45,10 @@ var chakramCollideCall4EAF00 = func(source, target *server.Object, collision uns
 		(*types.Pointf)(collision),
 		server.ChakramCollideRuntime4EAF00{
 			TraceHitPoint: func() *ntype.Point32 {
-				if Get_dword_5d4594_2488620() == 0 {
+				if ProjectileWallTraceReady_833EC0() == 0 {
 					return nil
 				}
-				return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
+				return memmap.PtrT[ntype.Point32](0x5D4594, ProjectileWallTraceGridOffset_833EB8)
 			},
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
 				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)

@@ -108,7 +108,7 @@ func game3ListColor(i int32) uint32 {
 	case 8:
 		return *memmap.PtrUint32(0x85B3FC, 984)
 	case 9:
-		return uint32(worldWordStorage.local_player_color)
+		return uint32(worldWordStorage.clientHighlightColor_853BAC)
 	case 10:
 		return uint32(renderPalette.green)
 	case 11:

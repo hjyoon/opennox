@@ -2,16 +2,19 @@ package legacy
 
 import "github.com/opennox/opennox/v1/client/gui"
 
-var game3NearbyWindow *gui.Window
-var game3NearbyServers [2500]*Nox_gui_server_ent_t
+// GAME.EXE 004A2692 stores the popup window.
+var nearbyWOLPopup_7139D8 *gui.Window
+
+// GAME.EXE 004A2650 addresses the nearby record table.
+var nearbyWOLRecords_713848 [2500]*Nox_gui_server_ent_t
 
 func closeWOLNearby() int32 {
 	var result int32
-	if win := game3NearbyWindow; win != nil {
+	if win := nearbyWOLPopup_7139D8; win != nil {
 		result = destroyClientWindow(win)
-		game3NearbyWindow = nil
+		nearbyWOLPopup_7139D8 = nil
 	}
-	worldWordStorage.nearby_server_count = 0
-	clear(game3NearbyServers[:])
+	worldWordStorage.nearbyServerCount_7139DC = 0
+	clear(nearbyWOLRecords_713848[:])
 	return result
 }

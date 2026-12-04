@@ -107,7 +107,7 @@ func AssignPlayerTeam_4DF3C0(player *server.Player) {
 			maximum = min(maximum, 2)
 		}
 		if sub417DE0Native() >= maximum ||
-			noxflags.HasGame(objective) && int32(sub417DE0Native()) >= sub417DC0Native() {
+			noxflags.HasGame(objective) && int32(sub417DE0Native()) >= mapFlagObjectCount_417DC0() {
 			return
 		}
 		record := teamWithoutInd60418A10()

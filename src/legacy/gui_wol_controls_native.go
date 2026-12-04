@@ -34,7 +34,7 @@ func sub_438C80(win *nox_window, draw *C.nox_window_data) C.int {
 			nox_xxx_windowFocus_46B500(wolWindows.root)
 		}
 	}
-	if sub_4A28B0() != 0 && !bool(nox_xxx_wndPointInWnd_46AAB0((*nox_window)(game3NearbyWindow.C()), mouse.x, mouse.y)) {
+	if sub_4A28B0() != 0 && !bool(nox_xxx_wndPointInWnd_46AAB0((*nox_window)(nearbyWOLPopup_7139D8.C()), mouse.x, mouse.y)) {
 		sub_4A2890()
 		nox_xxx_windowFocus_46B500(wolWindows.root)
 	}

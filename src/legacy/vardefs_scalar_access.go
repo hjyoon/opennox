@@ -420,14 +420,14 @@ func Set_dword_5d4594_1123520(v int) {
 	clientUIWords.dialog_active = uint32(v)
 }
 
-func Get_dword_8531A0_2572() uint32 {
-	return uint32(worldWordStorage.local_player_color)
+func ClientHighlightColor_853BAC() uint32 {
+	return uint32(worldWordStorage.clientHighlightColor_853BAC)
 }
 
-func Get_dword_8531A0_2572_ptr() *uint32 {
-	return &worldWordStorage.local_player_color
+func ClientHighlightColorPtr_853BAC() *uint32 {
+	return &worldWordStorage.clientHighlightColor_853BAC
 }
 
-func Set_dword_8531A0_2572(v uint32) {
-	worldWordStorage.local_player_color = uint32(v)
+func SetClientHighlightColor_853BAC(color uint32) {
+	worldWordStorage.clientHighlightColor_853BAC = uint32(color)
 }

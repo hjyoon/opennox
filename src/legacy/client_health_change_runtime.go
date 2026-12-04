@@ -74,7 +74,7 @@ func drawHealthChanges(view *noxrender.Viewport, drawable *client.Drawable) {
 			value := int(change.delta)
 			color := damageColor
 			if value > 0 {
-				color = uint32(worldWordStorage.local_player_color)
+				color = uint32(worldWordStorage.clientHighlightColor_853BAC)
 			}
 			if value < 0 {
 				value = -value

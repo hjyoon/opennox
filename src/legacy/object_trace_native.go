@@ -52,10 +52,10 @@ func objectInitDataSize(item *server.Object) uint32 {
 }
 
 func objectTracePoint537760() *ntype.Point32 {
-	if Get_dword_5d4594_2488620() == 0 {
+	if ProjectileWallTraceReady_833EC0() == 0 {
 		return nil
 	}
-	return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
+	return memmap.PtrT[ntype.Point32](0x5D4594, ProjectileWallTraceGridOffset_833EB8)
 }
 
 func objectTraceFlags53B300(owner *server.Object) uint8 {

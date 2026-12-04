@@ -42,7 +42,7 @@ var legacyWords = struct {
 	dword_5d4594_1200796                      legacyUint32
 	mapChangeFrame_6F9838                     legacyUint32
 	clientNameChangeNoticePending_6F9854      legacyUint32 // GAME.EXE 0x491EBC marks the local player's name change.
-	dword_5d4594_1203832                      legacyUint32
+	deathFeedDrawnRows_6FA40C                 legacyUint32 // GAME.EXE 004954D8 advances the drawn row index.
 	dword_5d4594_1301796                      legacyUint32
 	dword_5d4594_1301808                      legacyUint32
 	dword_5d4594_1301812                      legacyUint32

@@ -287,7 +287,7 @@ func (m clientMinimapView) drawWalls() {
 func (m clientMinimapView) drawAI() {
 	points := GetServer().S().AI.Paths.Points()
 	if len(points) >= 2 {
-		setMinimapColor(int32(worldWordStorage.local_player_color))
+		setMinimapColor(int32(worldWordStorage.clientHighlightColor_853BAC))
 		for i := 1; i < len(points); i++ {
 			a, b := points[i-1], points[i]
 			p, q := m.projectDebug(a.X, a.Y), m.projectDebug(b.X, b.Y)
@@ -344,7 +344,7 @@ func (m clientMinimapView) drawTrackedObjects(local *client.Drawable) {
 		switch {
 		case item.TypeIDVal == *crown:
 			if minimapCrownShown() {
-				setMinimapColor(int32(worldWordStorage.local_player_color))
+				setMinimapColor(int32(worldWordStorage.clientHighlightColor_853BAC))
 				if member := teamObjectByNetCode418C80(item.NetCode32); member != nil {
 					minimapSetTeamColor(int32(member.ID))
 				}
@@ -390,7 +390,7 @@ func (m clientMinimapView) drawTrackedObjects(local *client.Drawable) {
 }
 
 func (m clientMinimapView) drawPlayers(local *client.Drawable, localTeam *server.ObjectTeam) {
-	playerColor := int32(worldWordStorage.local_player_color)
+	playerColor := int32(worldWordStorage.clientHighlightColor_853BAC)
 	for drawable := GetClient().Cli().Objs.FirstPlayerDrawable_45A000(); drawable != nil; drawable = drawable.NextPlayerDrawable_45A010() {
 		crowned := drawable.HasEnchant(30)
 		member := teamObjectByNetCode418C80(drawable.NetCode32)

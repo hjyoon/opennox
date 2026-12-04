@@ -31,10 +31,10 @@ var arrowCollideCall4EB490 = func(source, target *server.Object, collision unsaf
 		(*types.Pointf)(collision),
 		server.ArrowCollideRuntime4EB490{
 			TraceHitPoint: func() *ntype.Point32 {
-				if Get_dword_5d4594_2488620() == 0 {
+				if ProjectileWallTraceReady_833EC0() == 0 {
 					return nil
 				}
-				return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
+				return memmap.PtrT[ntype.Point32](0x5D4594, ProjectileWallTraceGridOffset_833EB8)
 			},
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
 				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
@@ -135,10 +135,10 @@ var boomCollideCall4E9770 = func(source, target *server.Object, collision unsafe
 				Nox_xxx_sMakeScorch_537AF0(pos, int(kind))
 			},
 			TraceHitPoint: func() *ntype.Point32 {
-				if Get_dword_5d4594_2488620() == 0 {
+				if ProjectileWallTraceReady_833EC0() == 0 {
 					return nil
 				}
-				return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
+				return memmap.PtrT[ntype.Point32](0x5D4594, ProjectileWallTraceGridOffset_833EB8)
 			},
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
 				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
@@ -348,10 +348,10 @@ var monsterArrowCollideCall4EB800 = func(source, target *server.Object, collisio
 		(*types.Pointf)(collision),
 		server.MonsterArrowCollideRuntime4EB800{
 			TraceHitPoint: func() *ntype.Point32 {
-				if Get_dword_5d4594_2488620() == 0 {
+				if ProjectileWallTraceReady_833EC0() == 0 {
 					return nil
 				}
-				return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
+				return memmap.PtrT[ntype.Point32](0x5D4594, ProjectileWallTraceGridOffset_833EB8)
 			},
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
 				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
@@ -472,10 +472,10 @@ var projectileCollideCall4E87B0 = func(projectile, other *server.Object, collisi
 		collision,
 		server.ProjectileCollideRuntime4E87B0{
 			TraceHitPoint: func() *ntype.Point32 {
-				if Get_dword_5d4594_2488620() == 0 {
+				if ProjectileWallTraceReady_833EC0() == 0 {
 					return nil
 				}
-				return memmap.PtrT[ntype.Point32](0x5D4594, 2488612)
+				return memmap.PtrT[ntype.Point32](0x5D4594, ProjectileWallTraceGridOffset_833EB8)
 			},
 			DamageMap: func(x, y, damage int32, damageType object.DamageType, source *server.Object) {
 				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)

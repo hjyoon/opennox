@@ -164,9 +164,9 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 		noxflags.SetGame(noxflags.GameClient)
 	}
 	t.Cleanup(func() { noxflags.ResetGame(); noxflags.SetGame(oldFlags) })
-	oldGreen := legacy.Get_dword_8531A0_2572()
-	legacy.Set_dword_8531A0_2572(nox_color_green.Color32())
-	t.Cleanup(func() { legacy.Set_dword_8531A0_2572(oldGreen) })
+	oldGreen := legacy.ClientHighlightColor_853BAC()
+	legacy.SetClientHighlightColor_853BAC(nox_color_green.Color32())
+	t.Cleanup(func() { legacy.SetClientHighlightColor_853BAC(oldGreen) })
 	connected := memmap.PtrUint32(0x5D4594, 815764)
 	oldConnected := *connected
 	*connected = 1

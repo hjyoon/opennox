@@ -214,7 +214,7 @@ func (c *Client) Update() bool {
 		timing.audio = time.Since(mark)
 	}
 	if !isDedicatedServer {
-		legacy.Sub_495430()
+		legacy.DrawDeathFeed_495430()
 	}
 	if noxflags.HasGame(noxflags.GameHost) && continueMenuOrHost && !mainloopStopError {
 		mainloopMaybeSwitchMapXXX()

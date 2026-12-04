@@ -27,7 +27,7 @@ func settingEligibilityNativeServiceDefault40AA70(site uint32, arguments []setti
 	case 0x40AB34, 0x40AB56:
 		return settingEligibilityNativeReply40AA70{Word: uint32(sub417DE0Native())}
 	case 0x40AB63:
-		return settingEligibilityNativeReply40AA70{Word: uint32(sub417DC0Native())}
+		return settingEligibilityNativeReply40AA70{Word: uint32(mapFlagObjectCount_417DC0())}
 	case 0x40AB94:
 		return settingEligibilityNativeReply40AA70{Pointer: unsafe.Pointer(GetServer().S().Players.First())}
 	case 0x40ABA8:

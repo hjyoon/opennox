@@ -69,19 +69,26 @@ func nox_xxx_netHandleSummonPacket_4B7C40(id C.short, xy *C.ushort, thing C.usho
 	return C.uint32_t(frame)
 }
 
+const (
+	summonEffectTypeOffset_715164               = 1313744 // GAME.EXE 004B7EF6 caches the SummonEffect drawable type.
+	sphericalShieldTypeTableOffset_715168       = 1313748 // GAME.EXE 004B7F9F starts the nine direction slots.
+	sphericalShieldUnusedDirectionOffset_715178 = 1313764 // GAME.EXE 004B800B clears the direction without a shield sprite.
+	sphericalShieldTypesLoadedOffset_71518C     = 1313784 // GAME.EXE 004B8015 marks the direction table initialized.
+)
+
 //export sub_4B7EE0
 func sub_4B7EE0(id C.short) {
 	h := game3EffectsFactory()
-	p := memmap.PtrUint32(0x5D4594, 1313744)
+	p := memmap.PtrUint32(0x5D4594, summonEffectTypeOffset_715164)
 	if *p == 0 {
 		*p = h.typeID("SummonEffect")
 	}
-	if worldWordStorage.map_effect_word_1313740 == 0 {
-		worldWordStorage.map_effect_word_1313740 = h.typeID("BlueSpark")
+	if worldWordStorage.summonBlueSparkTypeIndex_715160 == 0 {
+		worldWordStorage.summonBlueSparkTypeIndex_715160 = h.typeID("BlueSpark")
 	}
 	for d := h.first(); d != nil; d = d.Next() {
 		if d.TypeIDVal == *p && d.UnionSummon().ID == uint16(id) {
-			h.pointFX(uint32(worldWordStorage.map_effect_word_1313740), d.PosVec)
+			h.pointFX(uint32(worldWordStorage.summonBlueSparkTypeIndex_715160), d.PosVec)
 			h.deleteChild(d.UnionSummon().Child)
 			h.deleteSelf(d)
 			return
@@ -99,16 +106,16 @@ func nox_xxx_spriteShieldLoad_4B7F90() C.int {
 			continue
 		}
 		last = h.typeID(name)
-		*memmap.PtrUint32(0x5D4594, uintptr(1313748+4*i)) = last
+		*memmap.PtrUint32(0x5D4594, uintptr(sphericalShieldTypeTableOffset_715168+4*i)) = last
 	}
-	*memmap.PtrUint32(0x5D4594, 1313764) = 0
-	*memmap.PtrUint32(0x5D4594, 1313784) = 1
+	*memmap.PtrUint32(0x5D4594, sphericalShieldUnusedDirectionOffset_715178) = 0
+	*memmap.PtrUint32(0x5D4594, sphericalShieldTypesLoadedOffset_71518C) = 1
 	return C.int(last)
 }
 func game3ShieldScan(d *client.Drawable, code uint32) {
 	for i := 0; i < 9; i++ {
-		if d.TypeIDVal == memmap.Uint32(0x5D4594, uintptr(1313748+4*i)) && d.UnionEffect().Field_108 == code {
-			worldWordStorage.map_effect_word_1313788 = 1
+		if d.TypeIDVal == memmap.Uint32(0x5D4594, uintptr(sphericalShieldTypeTableOffset_715168+4*i)) && d.UnionEffect().Field_108 == code {
+			worldWordStorage.sphericalShieldSpriteFound_715190 = 1
 		}
 	}
 }
@@ -118,7 +125,7 @@ func nox_xxx_spriteScanForShield_4B81E0(dr *C.nox_drawable, data unsafe.Pointer)
 	game3ShieldScan(asDrawable(dr), *(*uint32)(data))
 }
 func game3Shield(code uint32, direction int32, h game3EffectServices) uintptr {
-	if memmap.Uint32(0x5D4594, 1313784) == 0 {
+	if memmap.Uint32(0x5D4594, sphericalShieldTypesLoadedOffset_71518C) == 0 {
 		nox_xxx_spriteShieldLoad_4B7F90()
 	}
 	names := map[int32]string{0: "SphericalShieldNW", 1: "ShpericalShieldN", 2: "SphericalShieldNW", 3: "SphericalShieldW", 5: "SphericalShieldE", 6: "SphericalShieldSW", 7: "SphericalShieldS", 8: "SphericalShieldSE"}
@@ -131,13 +138,13 @@ func game3Shield(code uint32, direction int32, h game3EffectServices) uintptr {
 	}
 	p := d.PosVec
 	rect := image.Rect(p.X-10, p.Y-10, p.X+10, p.Y+10)
-	worldWordStorage.map_effect_word_1313788 = 0
+	worldWordStorage.sphericalShieldSpriteFound_715190 = 0
 	h.each(rect, func(other *client.Drawable) { game3ShieldScan(other, code) })
-	if worldWordStorage.map_effect_word_1313788 == 1 {
+	if worldWordStorage.sphericalShieldSpriteFound_715190 == 1 {
 		return 1
 	}
 	p = d.PosVec
-	shield := h.load(memmap.Uint32(0x5D4594, uintptr(uint32(1313748+4*direction))), image.Pt(p.X, p.Y+3))
+	shield := h.load(memmap.Uint32(0x5D4594, uintptr(uint32(sphericalShieldTypeTableOffset_715168+4*direction))), image.Pt(p.X, p.Y+3))
 	if shield == nil {
 		return 0
 	}

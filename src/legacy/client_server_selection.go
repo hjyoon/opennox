@@ -71,7 +71,7 @@ func (s *Nox_gui_server_ent_t) NearWOLPoint(p image.Point) bool {
 		return false
 	}
 	point := [2]uint32{uint32(p.X), uint32(p.Y)}
-	return game3NearbyDistance(&point[0], s.MapX, s.MapY, memmap.Float64(0x581450, 9720))
+	return withinNearbyServerRadius_4A2560(&point[0], s.MapX, s.MapY, memmap.Float64(0x581450, nearbyServerRadiusOffset_583A48))
 }
 
 func (s *Nox_gui_server_ent_t) Players() int {
@@ -179,7 +179,7 @@ func (s *Nox_gui_server_ent_t) SetFlags(v noxflags.GameFlag) {
 	*(*uint16)(unsafe.Pointer(&s.FlagsVal)) = uint16(v) // flags
 }
 
-func game3NearbyDistance(xy *uint32, x, y int16, radius float64) bool {
+func withinNearbyServerRadius_4A2560(xy *uint32, x, y int16, radius float64) bool {
 	p := unsafe.Slice(xy, 2)
 	dx, dy := float64(int32(uint32(int32(x))-p[0])), float64(int32(uint32(int32(y))-p[1]))
 	return math.Sqrt(dy*dy+dx*dx) <= radius

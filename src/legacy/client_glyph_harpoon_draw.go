@@ -72,7 +72,7 @@ func drawGlyphThing(viewport *noxrender.Viewport, drawable *client.Drawable) int
 		return 1
 	}
 	if state.Colorize {
-		drawObjectSetTint(int32(Get_dword_8531A0_2572()))
+		drawObjectSetTint(int32(ClientHighlightColor_853BAC()))
 	}
 	drawObjectSetAlpha(state.Alpha)
 	result := drawAnimatedThing(viewport, drawable)

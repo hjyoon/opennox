@@ -126,7 +126,7 @@ func drawObjectInvisibility4C4770(dr, local *client.Drawable, player *server.Pla
 		return true
 	}
 	if !sameTeam && local.HasEnchant(server.ENCHANT_INFRAVISION) {
-		drawObjectSetTint(int32(worldWordStorage.local_player_color))
+		drawObjectSetTint(int32(worldWordStorage.clientHighlightColor_853BAC))
 		drawObjectSetAlpha(0xff)
 		return true
 	}
@@ -139,7 +139,7 @@ func drawObjectInvisibility4C4770(dr, local *client.Drawable, player *server.Pla
 	}
 	if sameTeam && alpha <= 1 &&
 		((dr.Class()&0x2 != 0 && dr.AnimationState == 8) || (dr.Class().Has(object.ClassPlayer) && dr.AnimationState == 0)) {
-		drawObjectSetTint(int32(worldWordStorage.local_player_color))
+		drawObjectSetTint(int32(worldWordStorage.clientHighlightColor_853BAC))
 		alpha = 0x80
 	}
 	drawObjectSetAlpha(alpha)

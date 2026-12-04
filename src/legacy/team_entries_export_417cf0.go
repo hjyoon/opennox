@@ -14,7 +14,7 @@ import (
 func sub_417CF0() C.int { return C.int(sub417CF0Native()) }
 
 //export sub_417DC0
-func sub_417DC0() C.int { return C.int(sub417DC0Native()) }
+func sub_417DC0() C.int { return C.int(mapFlagObjectCount_417DC0()) }
 
 //export sub_417DE0
 func sub_417DE0() C.char { return C.char(sub417DE0Native()) }

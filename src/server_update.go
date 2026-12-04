@@ -78,7 +78,7 @@ func (s *Server) updateUnitsCallUpdate() { // nox_xxx_updateUnits_51B100_callUpd
 		legacy.Nox_xxx_updateFallLogic_51B870(obj)
 		legacy.Sub_51B810(obj)
 		s.ProjectileCollisionDispatch537770(obj, server.ProjectileCollisionRuntime537770{
-			SetTraceReady:  legacy.Set_dword_5d4594_2488620,
+			SetTraceReady:  legacy.SetProjectileWallTraceReady_833EC0,
 			StoreTraceGrid: legacy.StoreProjectileTraceGrid537850,
 			WallNormal:     legacy.ProjectileWallNormal537850,
 		})

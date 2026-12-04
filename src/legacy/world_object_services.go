@@ -111,7 +111,7 @@ func UpdateUnitBuffs_4FF620(unit *server.Object) {
 }
 
 func SetFlagObjectCount417EC0(count uint32) {
-	worldWordStorage.team_entries_limit = uint32(count)
+	worldWordStorage.mapFlagObjectCount_654D58 = uint32(count)
 }
 
 func ClearObjectDecayQueue_5117B0() {

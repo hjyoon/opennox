@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	activeGameSettingsIndexOffset_62F17C      = 371688 // GAME.EXE 0x4165D4 stores the selected settings index.
+	ActiveGameSettingsIndexOffset_62F17C      = 371688 // GAME.EXE 0x4165D4 stores the selected settings index.
 	clientGameSettingsAcquiredOffset_62F18C   = 371704 // GAME.EXE 0x4169D4 stores the received settings flag.
 	activeGameSettingsServerNameOffset_62F051 = 371389 // GAME.EXE 0x416330 addresses the active record's server name.
 	activeGameSettingsSpellMaskOffset_62F060  = 371404 // GAME.EXE 0x416438 compares the five spell allowance words.
@@ -26,8 +26,8 @@ const (
 	publishedServerPlayerLimitOffset_62F138   = 371620 // GAME.EXE 0x41624C stores the advertised player limit.
 )
 
-const gameSettingsRecordOffset4161E0 = uintptr(371380)
-const gameSettingsRecordBytes4161E0 = uintptr(58)
+const GameSettingsRecordTableOffset_62F048 = uintptr(371380)
+const GameSettingsRecordSizePE32 = uintptr(58)
 const (
 	gameSettingsPlayerCount4161E0 = 1 + iota
 	gameSettingsPlayerLimit4161E0
@@ -77,7 +77,7 @@ func gameSettingsCurrent4161E0() *gameSettingsNativeObserver4161E0 {
 }
 func gameSettingsAddress4161E0(off uintptr) unsafe.Pointer {
 	if o := gameSettingsCurrent4161E0(); o != nil && o.Region != nil {
-		return unsafe.Add(o.Region, int64(off)-int64(gameSettingsRecordOffset4161E0))
+		return unsafe.Add(o.Region, int64(off)-int64(GameSettingsRecordTableOffset_62F048))
 	}
 	return memmap.PtrOff(0x5D4594, off)
 }
@@ -203,7 +203,7 @@ func refreshGameSettings_4161E0() int32 {
 		gameSettingsMark4161E0()
 	}
 	var mapname [server.SettingsMapNameSize]byte
-	mapField := (*[server.SettingsMapNameSize]byte)(gameSettingsAddress4161E0(gameSettingsRecordOffset4161E0))
+	mapField := (*[server.SettingsMapNameSize]byte)(gameSettingsAddress4161E0(GameSettingsRecordTableOffset_62F048))
 	gameSettingsStrncpy4161E0(unsafe.Pointer(&mapname[0]), unsafe.Pointer(mapField), len(mapname))
 	if !gameSettingsStrncmp4161E0(unsafe.Pointer(&mapname[0]), gameSettingsServiceString4161E0(gameSettingsMapName4161E0), len(mapname)) {
 		p := (*byte)(gameSettingsServiceString4161E0(gameSettingsMapName4161E0))
@@ -245,20 +245,20 @@ func refreshGameSettings_4161E0() int32 {
 }
 func clearGameSettingsDirty_4164F0() { *(*uint32)(gameSettingsDirtyCell4161E0()) = 0 }
 func activeGameSettingsIndex_416580() int32 {
-	return int32(gameSettingsDWORD4161E0(activeGameSettingsIndexOffset_62F17C))
+	return int32(gameSettingsDWORD4161E0(ActiveGameSettingsIndexOffset_62F17C))
 }
 
 // Unsigned index math wraps in uint32. Signed overflow has no C-defined
 // equivalence claim; deterministic int32 offsets never narrow native pointers.
 func activeGameSettingsRecord_4165B0() unsafe.Pointer {
-	return gameSettingsAddress4161E0(uintptr(uint32(371380) + 58*gameSettingsDWORD4161E0(activeGameSettingsIndexOffset_62F17C)))
+	return gameSettingsAddress4161E0(uintptr(uint32(371380) + 58*gameSettingsDWORD4161E0(ActiveGameSettingsIndexOffset_62F17C)))
 }
 func gameSettingsSignedRecord4161E0(index int32) unsafe.Pointer {
 	off := int32(uint32(371380) + 58*uint32(index))
 	return gameSettingsAddress4161E0(uintptr(int64(off)))
 }
 func selectGameSettingsRecord_4165D0(index int32) unsafe.Pointer {
-	gameSettingsPutDWORD4161E0(activeGameSettingsIndexOffset_62F17C, uint32(index))
+	gameSettingsPutDWORD4161E0(ActiveGameSettingsIndexOffset_62F17C, uint32(index))
 	return gameSettingsSignedRecord4161E0(index)
 }
 func copyGameSettingsRecord_4165F0(from, to int32) int32 {

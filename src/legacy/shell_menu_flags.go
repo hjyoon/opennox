@@ -14,6 +14,6 @@ func SetMouseSparksDisabled_43E8C0(value int) {
 }
 func Sub_4A7A70(value int) { *memmap.PtrUint32(0x5D4594, 1308168) = uint32(value) }
 
-var lastFlagStart unsafe.Pointer
+var lastFlagStart_74E688 unsafe.Pointer
 
-func Set_dword_5d4594_1548532(value unsafe.Pointer) { lastFlagStart = value }
+func SetLastFlagStart_74E688(flag unsafe.Pointer) { lastFlagStart_74E688 = flag }

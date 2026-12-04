@@ -50,7 +50,7 @@ func e2eReadQuestPlayer() (e2eQuestPlayerState, error) {
 	return e2eQuestPlayerState{
 		mapName: legacy.Nox_xxx_mapGetMapName_409B40(), stage: noxServer.nox_game_getQuestStage_4E3CC0(),
 		quest: noxflags.HasGame(noxflags.GameModeQuest), connected: nox_client_isConnected(),
-		loading:    legacy.Get_dword_5d4594_1548524() != 0,
+		loading:    legacy.MapTransitionPending_74E680() != 0,
 		briefing:   sub_450560() || noxClient.GUI.Captured() != nil,
 		serverCode: host.NetCode, clientCode: uint32(legacy.ClientPlayerNetCode()), drawCode: drawable.NetCode32,
 		phase: player.JoinPhase, status: player.StatusFlags, flags: host.Flags(),
@@ -242,7 +242,7 @@ func (sc *e2eScenario) EnterQuestExit(name string) {
 	var beforeStage int
 	sc.addWhen(0, name+" locate stock exit", 1200, func() bool {
 		return noxflags.HasGame(noxflags.GameModeQuest) &&
-			legacy.Get_dword_5d4594_1548524() == 0 &&
+			legacy.MapTransitionPending_74E680() == 0 &&
 			noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil && nox_client_isConnected()
 	}, func() {
 		host := noxServer.Players.HostUnit()
@@ -276,7 +276,7 @@ func (sc *e2eScenario) EnterQuestExit(name string) {
 	})
 	sc.addWhen(0, name+" destination ready", 2400, func() bool {
 		return noxServer.nox_game_getQuestStage_4E3CC0() == beforeStage+1 &&
-			legacy.Get_dword_5d4594_1548524() == 0 &&
+			legacy.MapTransitionPending_74E680() == 0 &&
 			noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil && nox_client_isConnected()
 	}, func() {
 		host := noxServer.Players.HostUnit()

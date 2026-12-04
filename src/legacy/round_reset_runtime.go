@@ -79,7 +79,7 @@ func initClientGameTime() uint64 {
 func Nox_xxx_initTime_435570() {
 	initClientGameTime()
 }
-func Sub_4D22B0() {
+func ResetPlayersForMapChange_4D22B0() {
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {
 		unit := player.PlayerUnit
@@ -111,8 +111,8 @@ func Sub_4D22B0() {
 	}
 }
 
-func Sub_500510(value string) {
+func SetQuestJournalMapName_500510(mapName string) {
 	slot := memmap.Slice(questJournalMemoryBase5009B0, questJournalMapNameOffset5009B0)
 	slot = slot[:questJournalScratchOffset5009B0-questJournalMapNameOffset5009B0]
-	alloc.StrCopy(slot, value)
+	alloc.StrCopy(slot, mapName)
 }

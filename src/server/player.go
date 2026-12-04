@@ -661,6 +661,9 @@ const (
 	PlayerJoinReady   = 3 // GAME.EXE 004DE01B completes incoming initialization; 0051C59F accepts MSG_RECEIVED_MAP.
 )
 
+// PlayerStatusMapReady is set by GAME.EXE 004DD180 after the client loads the map.
+const PlayerStatusMapReady = 0x10
+
 type Player struct {
 	ArmorEquip                 uint32                 // 0, 0
 	WeaponEquip                uint32                 // 1, 4

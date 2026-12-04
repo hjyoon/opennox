@@ -7,8 +7,8 @@ import "github.com/opennox/opennox/v1/legacy"
 // MainLoop skips that window, but operator commands still edit slot1.
 // Keep the existing packed C copy rather than assigning the padded Go struct.
 func initDedicatedHostSettings(refresh func()) {
-	sub_4165D0(0)
+	selectGameSettingsRecord_4165D0(0)
 	refresh()
 	legacy.CopyGameSettingsRecord_4165F0(0, 1)
-	sub_4165D0(1)
+	selectGameSettingsRecord_4165D0(1)
 }

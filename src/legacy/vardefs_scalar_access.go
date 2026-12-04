@@ -203,8 +203,8 @@ func HorizontalSpriteClipPending_973F30() int {
 	return int(legacyWords.horizontalSpriteClipPending_973F30)
 }
 
-func Get_dword_5d4594_1548524() int {
-	return int(legacyWords.dword_5d4594_1548524)
+func MapTransitionPending_74E680() int {
+	return int(legacyWords.mapTransitionPending_74E680)
 }
 
 func Get_nox_client_gui_flag_1556112() int {
@@ -291,8 +291,8 @@ func SetImportantRecipientMask_85B404(v uint32) {
 	legacyAddressableWords.importantRecipientMask_85B404 = uint32(v)
 }
 
-func Set_dword_5d4594_1548524(v int) {
-	legacyWords.dword_5d4594_1548524 = legacyUint32(v)
+func SetMapTransitionPending_74E680(pending int) {
+	legacyWords.mapTransitionPending_74E680 = legacyUint32(pending)
 }
 
 func Set_nox_client_gui_flag_1556112(v int) {

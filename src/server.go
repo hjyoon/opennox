@@ -340,8 +340,8 @@ func (s *Server) SetGameModeTimeLimit_40A040(modeFlags int, minutes int) {
 	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineOffset_5D5320) = platformTicks() + 60000*uint64(minutes)
 }
 
-func (s *Server) nox_xxx_gameTick_4D2580_server_B(ticks uint64) bool {
-	s.nox_xxx_updateServer_4D2DA0(ticks)
+func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
+	s.nox_xxx_updateServer_4D2DA0(tickTime)
 	s.Nox_server_netMaybeSendInitialPackets_4DEB30()
 	s.nox_xxx_netlist_4DEB50()
 	if !mainloopContinue {
@@ -385,7 +385,7 @@ func quitStartFrame_446040() uint32 {
 	return quitStartFrame_69DF3C
 }
 
-func (s *Server) nox_xxx_gameTick_4D2580_server_E() {
+func (s *Server) finishServerTick_4D2B4D() {
 	if noxflags.HasEngine(noxflags.EngineReplayWrite | noxflags.EngineReplayRead) {
 		legacy.Sub_4E76C0()
 	}
@@ -466,7 +466,7 @@ func (s *Server) updateRemotePlayers() error {
 			continue
 		}
 		sec := 30
-		if pl.StatusFlags&0x10 != 0 {
+		if pl.StatusFlags&server.PlayerStatusMapReady != 0 {
 			sec = 90
 		}
 		if s.Frame()-uint32(pl.LastPacketFrame) > s.SecToFrames(sec) {
@@ -481,7 +481,7 @@ func (s *Server) updateRemotePlayers() error {
 		if pl.StatusFlags&0x80 != 0 {
 			s.PlayerDisconnect(pl, 4)
 		}
-		if (pl.JoinPhase != server.PlayerJoinReady) || (pl.StatusFlags&0x10 == 0) {
+		if (pl.JoinPhase != server.PlayerJoinReady) || (pl.StatusFlags&server.PlayerStatusMapReady == 0) {
 			buf, err := netmsg.Append(nil, &noxnet.MsgTimestamp{
 				T: uint16(s.Frame()),
 			})
@@ -924,7 +924,7 @@ func (s *Server) SwitchMap(fname string) {
 	nox_common_checkMapFile(name)
 	legacy.SetQuestDefaultItemFlags_4CFDF0(int(memmap.Uint32(0x973F18, 3800)))
 	copy(ptr2408, v5[:])
-	legacy.Set_dword_5d4594_1548524(1)
+	legacy.SetMapTransitionPending_74E680(1)
 	mname := fname
 	if i := strings.IndexByte(fname, ':'); i >= 0 {
 		s.mapSwitchWPName = mname[i+1:]

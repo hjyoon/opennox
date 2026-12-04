@@ -23,7 +23,7 @@ func gameServerReady4DD180(index int32) int {
 	if player == nil {
 		return 0
 	}
-	world.NeedPlayerStatus4174F0(player, 16)
+	world.NeedPlayerStatus4174F0(player, server.PlayerStatusMapReady)
 	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
 		if player.PlayerUnit != nil {
 			const invulnerable = int32(server.ENCHANT_INVULNERABLE)

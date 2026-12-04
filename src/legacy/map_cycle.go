@@ -202,7 +202,7 @@ func checkMapFile4CFE10(name string) bool {
 
 func BuildQuestMapHistory_4D0E00() { selectQuestMapList() }
 
-func Nox_xxx_getSomeMapName_4D0CF0() string { return alloc.GoString(nextMapCycleName()) }
+func NextMapCycleName_4D0CF0() string { return alloc.GoString(nextMapCycleName()) }
 
 func Sub_4D0D70() int {
 	return bool2int(memmap.Uint32(0x5D4594, mapCycleEnabledOff) != 0 || noxflags.HasEngine(noxflags.EngineNoRendering))

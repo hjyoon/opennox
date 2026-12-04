@@ -24,7 +24,7 @@ func sub_4D10F0(name *C.char) {
 func sub_4D2160() { Sub_4D2160() }
 
 //export sub_4D22B0
-func sub_4D22B0() { Sub_4D22B0() }
+func sub_4D22B0() { ResetPlayersForMapChange_4D22B0() }
 
 //export sub_4E4170
 func sub_4E4170() {
@@ -34,7 +34,7 @@ func sub_4E4170() {
 //export sub_500510
 func sub_500510(name *C.nox_cgo_const_char) {
 	if name != nil {
-		Sub_500510(GoString((*C.char)(name)))
+		SetQuestJournalMapName_500510(GoString((*C.char)(name)))
 	}
 }
 

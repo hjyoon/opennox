@@ -66,7 +66,7 @@ var legacyWords = struct {
 	lightningSubdivisionDepth_715C20          legacyUint32
 	dword_5d4594_1321208                      legacyUint32
 	dword_5d4594_1321520                      legacyUint32
-	dword_5d4594_1548524                      legacyUint32
+	mapTransitionPending_74E680               legacyUint32
 	dword_5d4594_1556128                      legacyUint32
 	dword_5d4594_1556136                      legacyUint32
 	dword_5d4594_1556144                      legacyUint32

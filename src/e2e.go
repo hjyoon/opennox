@@ -688,7 +688,7 @@ func (sc *e2eScenario) SwitchMap(mapName, name string) {
 func (sc *e2eScenario) WaitMap(mapName, name string) {
 	want := e2eMapBaseName(mapName)
 	sc.addWhen(0, name, 2400, func() bool {
-		return legacy.Get_dword_5d4594_1548524() == 0 &&
+		return legacy.MapTransitionPending_74E680() == 0 &&
 			e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()) == want &&
 			noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil && nox_client_isConnected()
 	}, func() {
@@ -735,7 +735,7 @@ func (sc *e2eScenario) WaitForcedCoopAutosave(name string) {
 
 func (sc *e2eScenario) CallNoxScriptFunction(function, name string) {
 	sc.addWhen(0, name, 1200, func() bool {
-		return noxServer.Players.HostUnit() != nil && legacy.Get_dword_5d4594_1548524() == 0
+		return noxServer.Players.HostUnit() != nil && legacy.MapTransitionPending_74E680() == 0
 	}, func() {
 		if function == "" {
 			e2eError(fmt.Errorf("empty E2E NoxScript function name"))
@@ -781,7 +781,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 	sc.addWhen(0, name+" inspect map event", 1200, func() bool {
 		return e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()) == "con02a" &&
 			noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil &&
-			legacy.Get_dword_5d4594_1548524() == 0
+			legacy.MapTransitionPending_74E680() == 0
 	}, func() {
 		_, arrivalIndex := noxServer.S().NoxScriptVM.FuncByName("NecroInPosition")
 		_, startIndex := noxServer.S().NoxScriptVM.FuncByName("StartNecroPiece")
@@ -1050,7 +1050,7 @@ func (sc *e2eScenario) RunCon02aCharmWolfSetpiece(name string) {
 	sc.addWhen(0, name+" inspect map event", 1200, func() bool {
 		return e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()) == "con02a" &&
 			noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil &&
-			legacy.Get_dword_5d4594_1548524() == 0
+			legacy.MapTransitionPending_74E680() == 0
 	}, func() {
 		vm := &noxServer.S().NoxScriptVM
 		for _, function := range []string{
@@ -1279,7 +1279,7 @@ func (sc *e2eScenario) RunWar01aWizardSetpiece(name string) {
 	sc.addWhen(0, name+" enter polygon", 1200, func() bool {
 		return noxClient.ClientPlayerUnit() != nil && noxClient.Viewport() != nil &&
 			noxServer.Players.HostUnit() != nil && legacy.FirstActiveMapPolygon_4210A0() != nil &&
-			legacy.Get_dword_5d4594_1548524() == 0
+			legacy.MapTransitionPending_74E680() == 0
 	}, func() {
 		if got := strings.ToLower(legacy.Nox_xxx_mapGetMapName_409B40()); got != "war01a" {
 			e2eError(fmt.Errorf("War01a setpiece simulation is on map %q", got))
@@ -1478,7 +1478,7 @@ func (sc *e2eScenario) RunCon01aBearSetpiece(name string) {
 	sc.addWhen(0, name+" enter polygon", 1200, func() bool {
 		return noxClient.ClientPlayerUnit() != nil && noxClient.Viewport() != nil &&
 			noxServer.Players.HostUnit() != nil && legacy.FirstActiveMapPolygon_4210A0() != nil &&
-			legacy.Get_dword_5d4594_1548524() == 0
+			legacy.MapTransitionPending_74E680() == 0
 	}, func() {
 		if got := strings.ToLower(legacy.Nox_xxx_mapGetMapName_409B40()); got != "con01a" {
 			e2eError(fmt.Errorf("Con01a bear setpiece simulation is on map %q", got))
@@ -1807,7 +1807,7 @@ func e2eDoorTileCoordinate4F4CB0(component int32, position float32) int32 {
 func (sc *e2eScenario) AssertDoorXferLoaded(name string) {
 	sc.highObjectAddresses = true
 	sc.addWhen(0, name, 1200, func() bool {
-		return noxServer.Players.HostUnit() != nil && legacy.Get_dword_5d4594_1548524() == 0
+		return noxServer.Players.HostUnit() != nil && legacy.MapTransitionPending_74E680() == 0
 	}, func() {
 		xfer := legacy.Get_nox_xxx_XFerDoor_4F4CB0()
 		var count int
@@ -1865,7 +1865,7 @@ func (sc *e2eScenario) AssertDoorXferLoaded(name string) {
 func (sc *e2eScenario) AssertTriggerXferLoaded(name string) {
 	sc.highObjectAddresses = true
 	sc.addWhen(0, name, 1200, func() bool {
-		return noxServer.Players.HostUnit() != nil && legacy.Get_dword_5d4594_1548524() == 0
+		return noxServer.Players.HostUnit() != nil && legacy.MapTransitionPending_74E680() == 0
 	}, func() {
 		xfer := legacy.Get_nox_xxx_UnitTriggerXfer_4F4E50()
 		var count int
@@ -1924,7 +1924,7 @@ func (sc *e2eScenario) AssertTriggerXferLoaded(name string) {
 func (sc *e2eScenario) AssertHoleXferLoaded(name string) {
 	sc.highObjectAddresses = true
 	sc.addWhen(0, name, 1200, func() bool {
-		return noxServer.Players.HostUnit() != nil && legacy.Get_dword_5d4594_1548524() == 0
+		return noxServer.Players.HostUnit() != nil && legacy.MapTransitionPending_74E680() == 0
 	}, func() {
 		xfer := legacy.Get_nox_xxx_XFerHole_4F51D0()
 		var count int
@@ -1979,7 +1979,7 @@ func (sc *e2eScenario) AssertHoleXferLoaded(name string) {
 func (sc *e2eScenario) AssertTransporterXferLoaded(name string) {
 	sc.highObjectAddresses = true
 	sc.addWhen(0, name, 1200, func() bool {
-		return noxServer.Players.HostUnit() != nil && legacy.Get_dword_5d4594_1548524() == 0
+		return noxServer.Players.HostUnit() != nil && legacy.MapTransitionPending_74E680() == 0
 	}, func() {
 		xfer := legacy.Get_nox_xxx_XFerTransporter_4F5300()
 		var count int
@@ -2043,7 +2043,7 @@ func (sc *e2eScenario) AssertTransporterXferLoaded(name string) {
 func (sc *e2eScenario) AssertElevatorXferLoaded(name string) {
 	sc.highObjectAddresses = true
 	sc.addWhen(0, name, 1200, func() bool {
-		return noxServer.Players.HostUnit() != nil && legacy.Get_dword_5d4594_1548524() == 0
+		return noxServer.Players.HostUnit() != nil && legacy.MapTransitionPending_74E680() == 0
 	}, func() {
 		xfer := legacy.Get_nox_xxx_XFerElevator_4F53D0()
 		shaftXfer := legacy.Get_nox_xxx_XFerElevatorShaft_4F54A0()

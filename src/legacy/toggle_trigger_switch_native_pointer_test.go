@@ -26,7 +26,7 @@ func TestToggleTriggerSwitchCNativePointers(t *testing.T) {
 		source := (*server.Object)(unsafe.Pointer(&frame[32]))
 		recordFrame := radialCFrameOriginal(t, unsafe.Sizeof(server.TriggerUpdateData{}))
 		record := (*server.TriggerUpdateData)(unsafe.Pointer(&recordFrame[32]))
-		*record = server.TriggerUpdateData{Flags: 8, State: 5, Field4: 0xabbaabba}
+		*record = server.TriggerUpdateData{Flags: 8, State: 5, CollideTargetPE32: 0xabbaabba}
 		*source = server.Object{TypeInd: 17, ObjClass: object.ClassImmobile, ObjFlags: object.FlagEnabled, SyncAnimFrame: 9, StateFrame: 10, UpdateData: unsafe.Pointer(record)}
 		if kind == 2 {
 			source.ObjFlags |= object.FlagNoCollide

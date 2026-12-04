@@ -7,25 +7,24 @@ import (
 )
 
 // TriggerUpdateData is GAME.EXE's fixed-width 60-byte TriggerUpdate record.
-// Field4 is a transient PE32 object pointer in the original executable. Native
-// 64-bit builds keep that pointer in ObjectExt.triggerCollideTarget instead,
-// leaving this wire/template record identical on every architecture.
+// CollideTargetPE32 is the original transient object pointer slot.
+// ObjectExt.triggerCollideTarget holds the live pointer on native-width builds.
 type TriggerUpdateData struct {
-	Flags            uint32         // 0
-	Field4           uint32         // 4; PE32-only transient object pointer
-	State            uint8          // 8
-	Field9           uint8          // 9
-	_                [2]byte        // 10
-	ScriptCollide    ScriptCallback // 12
-	ScriptActivate   ScriptCallback // 20
-	ScriptDeactivate ScriptCallback // 28
-	SoundActivate    uint32         // 36
-	SoundDeactivate  uint32         // 40
-	ClassInclude     uint32         // 44
-	ClassExclude     uint32         // 48
-	TeamInclude      uint8          // 52
-	TeamExclude      uint8          // 53
-	Colors           [6]uint8       // 54
+	Flags             uint32         // PE32 +0x00. 0054FD6D stores the contact flag.
+	CollideTargetPE32 uint32         // PE32 +0x04. 0054FD68 stores the accepted collider.
+	State             uint8          // PE32 +0x08. 0053B084 initializes the state.
+	SavedStateByte    uint8          // PE32 +0x09. 004F515A serializes this byte after State.
+	_                 [2]byte        // PE32 +0x0A.
+	ScriptCollide     ScriptCallback // PE32 +0x0C. 0054FD53 passes the contact filter callback.
+	ScriptActivate    ScriptCallback // PE32 +0x14. 0053B160 passes the activation callback.
+	ScriptDeactivate  ScriptCallback // PE32 +0x1C. 0053B112 passes the deactivation callback.
+	SoundActivate     uint32         // PE32 +0x24. 0053B146 loads the activation sound ID.
+	SoundDeactivate   uint32         // PE32 +0x28. 0053B0FB loads the deactivation sound ID.
+	ClassInclude      uint32         // PE32 +0x2C. 0054FD1C loads the allowed class mask.
+	ClassExclude      uint32         // PE32 +0x30. 0054FD28 loads the rejected class mask.
+	TeamInclude       uint8          // PE32 +0x34. 0054FD34 loads the allowed team ID.
+	TeamExclude       uint8          // PE32 +0x35. 0054FD40 loads the rejected team ID.
+	Colors            [6]uint8       // PE32 +0x36. 0054CA60 initializes the six color bytes.
 }
 
 // ToggleUpdateData has the same fixed-width record as TriggerUpdateData.
@@ -35,8 +34,9 @@ type ToggleUpdateData = TriggerUpdateData
 var (
 	_ = [1]struct{}{}[60-unsafe.Sizeof(TriggerUpdateData{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(TriggerUpdateData{}.Flags)]
-	_ = [1]struct{}{}[4-unsafe.Offsetof(TriggerUpdateData{}.Field4)]
+	_ = [1]struct{}{}[4-unsafe.Offsetof(TriggerUpdateData{}.CollideTargetPE32)]
 	_ = [1]struct{}{}[8-unsafe.Offsetof(TriggerUpdateData{}.State)]
+	_ = [1]struct{}{}[9-unsafe.Offsetof(TriggerUpdateData{}.SavedStateByte)]
 	_ = [1]struct{}{}[12-unsafe.Offsetof(TriggerUpdateData{}.ScriptCollide)]
 	_ = [1]struct{}{}[20-unsafe.Offsetof(TriggerUpdateData{}.ScriptActivate)]
 	_ = [1]struct{}{}[28-unsafe.Offsetof(TriggerUpdateData{}.ScriptDeactivate)]

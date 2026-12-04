@@ -68,9 +68,9 @@ func TestTriggerXferNativeLayout4F4E50(t *testing.T) {
 		want uintptr
 	}{
 		{name: "Flags", got: unsafe.Offsetof(server.TriggerUpdateData{}.Flags), want: 0},
-		{name: "Field4", got: unsafe.Offsetof(server.TriggerUpdateData{}.Field4), want: 4},
+		{name: "CollideTargetPE32", got: unsafe.Offsetof(server.TriggerUpdateData{}.CollideTargetPE32), want: 4},
 		{name: "State", got: unsafe.Offsetof(server.TriggerUpdateData{}.State), want: 8},
-		{name: "Field9", got: unsafe.Offsetof(server.TriggerUpdateData{}.Field9), want: 9},
+		{name: "SavedStateByte", got: unsafe.Offsetof(server.TriggerUpdateData{}.SavedStateByte), want: 9},
 		{name: "ScriptCollide", got: unsafe.Offsetof(server.TriggerUpdateData{}.ScriptCollide), want: 12},
 		{name: "ScriptActivate", got: unsafe.Offsetof(server.TriggerUpdateData{}.ScriptActivate), want: 20},
 		{name: "ScriptDeactivate", got: unsafe.Offsetof(server.TriggerUpdateData{}.ScriptDeactivate), want: 28},
@@ -143,7 +143,7 @@ func TestTriggerXferNativeWrite4F4E50PreservesPointersAndWire(t *testing.T) {
 	colors := [6]uint8{1, 3, 5, 7, 9, 11}
 	update.Flags = triggerFlags
 	update.State = 0x12
-	update.Field9 = 0x34
+	update.SavedStateByte = 0x34
 	update.ScriptCollide = server.ScriptCallback{Flags: 0x11111111, Func: 1}
 	update.ScriptActivate = server.ScriptCallback{Flags: 0x22222222, Func: 2}
 	update.ScriptDeactivate = server.ScriptCallback{Flags: 0x33333333, Func: 3}
@@ -442,7 +442,7 @@ func TestTriggerXferNativeRead4F4E50PreservesNativePointersAndEntryCaches(t *tes
 	if update.Colors != colors || update.Flags != triggerFlags ||
 		update.ClassInclude != classInclude || update.ClassExclude != classExclude ||
 		update.TeamInclude != 0x5a || update.TeamExclude != 0xa5 ||
-		update.State != 3 || update.Field9 != 4 {
+		update.State != 3 || update.SavedStateByte != 4 {
 		t.Fatalf("cached Trigger update data = %+v, want serialized values", *update)
 	}
 	if liveUpdate.Flags != 0xdeadbeef || liveUpdate.ClassInclude != 0 || liveUpdate.Colors != [6]uint8{} {

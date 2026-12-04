@@ -155,13 +155,13 @@ func triggerXferNative4F4E50(
 			rwState: func(update *server.TriggerUpdateData) {
 				update.State = objectReadOldRWU8Native4F4170(cf, update.State)
 			},
-			rwField9: func(update *server.TriggerUpdateData) {
-				update.Field9 = objectReadOldRWU8Native4F4170(cf, update.Field9)
+			rwSavedStateByte: func(update *server.TriggerUpdateData) {
+				update.SavedStateByte = objectReadOldRWU8Native4F4170(cf, update.SavedStateByte)
 			},
-			rwField33: func(object *server.Object) {
+			rwAnimationFrame: func(object *server.Object) {
 				object.SyncAnimFrame = objectReadOldRWU32Native4F4170(cf, object.SyncAnimFrame)
 			},
-			loadField33: func(object *server.Object) uint32 {
+			loadAnimationFrame: func(object *server.Object) uint32 {
 				return object.SyncAnimFrame
 			},
 			markAnimationFrame: func(object *server.Object, frame uint32) {

@@ -258,15 +258,15 @@ func (w *triggerXferTestWorld4F4E50) deps() triggerXferDeps4F4E50[
 			update.state = 3
 			w.event("rw-state")
 		},
-		rwField9: func(update *triggerXferTestUpdate4F4E50) {
+		rwSavedStateByte: func(update *triggerXferTestUpdate4F4E50) {
 			update.field9 = 4
 			w.event("rw-field9")
 		},
-		rwField33: func(object *triggerXferTestObject4F4E50) {
+		rwAnimationFrame: func(object *triggerXferTestObject4F4E50) {
 			object.field33 = w.field33Result
 			w.event("rw-field33")
 		},
-		loadField33: func(object *triggerXferTestObject4F4E50) uint32 {
+		loadAnimationFrame: func(object *triggerXferTestObject4F4E50) uint32 {
 			w.field33Loads++
 			value := object.field33
 			w.event("load-field33")

@@ -8,7 +8,7 @@ type TriggerCollideRuntime54FCD0 struct {
 }
 
 // TriggerCollide54FCD0 ports GAME.EXE 0054FCD0 while keeping the current
-// collide target in ObjectExt instead of TriggerUpdateData's PE32 Field4.
+// collide target in ObjectExt instead of TriggerUpdateData's PE32 collision target slot.
 func (s *Server) TriggerCollide54FCD0(trigger, candidate *Object, runtime TriggerCollideRuntime54FCD0) {
 	if trigger == nil || trigger.UpdateData == nil {
 		return
@@ -16,10 +16,10 @@ func (s *Server) TriggerCollide54FCD0(trigger, candidate *Object, runtime Trigge
 	update := trigger.UpdateDataTrigger()
 	if !trigger.ObjFlags.Has(object.FlagEnabled) {
 		trigger.SetTriggerCollideTarget(nil)
-		update.Flags &^= 1
+		update.Flags &^= triggerContactPending
 		return
 	}
-	if update.State == 5 || candidate == nil || runtime.Mass(candidate) <= 0 {
+	if update.State == triggerStateSpent || candidate == nil || runtime.Mass(candidate) <= 0 {
 		return
 	}
 	class := uint32(candidate.ObjClass)
@@ -42,5 +42,5 @@ func (s *Server) TriggerCollide54FCD0(trigger, candidate *Object, runtime Trigge
 		return
 	}
 	trigger.SetTriggerCollideTarget(candidate)
-	update.Flags |= 1
+	update.Flags |= triggerContactPending
 }

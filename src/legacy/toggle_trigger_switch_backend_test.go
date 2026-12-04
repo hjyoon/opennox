@@ -19,7 +19,7 @@ func TestTriggerNativeSharedCacheAndCaller53B1B0(t *testing.T) {
 	source := (*server.Object)(unsafe.Pointer(&frame[32]))
 	df := radialCFrameOriginal(t, 60)
 	data := (*server.TriggerUpdateData)(unsafe.Pointer(&df[32]))
-	*data = server.TriggerUpdateData{Flags: 9, Field4: 0xabbaabba}
+	*data = server.TriggerUpdateData{Flags: 9, CollideTargetPE32: 0xabbaabba}
 	cf := radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 	caller := (*server.Object)(unsafe.Pointer(&cf[32]))
 	*caller = server.Object{}
@@ -73,7 +73,7 @@ func TestTriggerNativeSharedCacheAndCaller53B1B0(t *testing.T) {
 	if TriggerImmediateTypeNative53B1B0(source, lookup) {
 		t.Fatal("full DWORD type caches were truncated to uint16")
 	}
-	if data.Field4 != 0xabbaabba || source.SyncAnimFrame != 1 || source.PendingSyncMask != 0xffffffff {
+	if data.CollideTargetPE32 != 0xabbaabba || source.SyncAnimFrame != 1 || source.PendingSyncMask != 0xffffffff {
 		t.Fatal("fixed wire slot or real animation synchronization")
 	}
 }

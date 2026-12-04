@@ -1916,7 +1916,7 @@ func (sc *e2eScenario) AssertTriggerXferLoaded(name string) {
 		update := sample.UpdateDataTrigger()
 		e2eLog.Printf("TRIGGER XFER LOADED: map=%q count=%d scripts=%d callback=%p object=%p update=%p script=%p size=(%.3f,%.3f) flags=%#x state=%d/%d class=%#x/%#x team=%d/%d colors=%v pointers=native",
 			legacy.Nox_xxx_mapGetMapName_409B40(), count, scriptDataCount, xfer, sample, sample.UpdateData, sample.ExtendedMapData,
-			sample.Shape.Box.W, sample.Shape.Box.H, update.Flags, update.State, update.Field9,
+			sample.Shape.Box.W, sample.Shape.Box.H, update.Flags, update.State, update.SavedStateByte,
 			update.ClassInclude, update.ClassExclude, update.TeamInclude, update.TeamExclude, update.Colors)
 	})
 }

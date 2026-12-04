@@ -127,7 +127,7 @@ func ttsRun(t *testing.T, in ttsInput, sourceRef int, want ttsState) (ttsState, 
 	*o = server.Object{TypeInd: uint16(in.Type), ObjFlags: object.Flags(in.Flags), SyncAnimFrame: in.Anim, StateFrame: in.Next, PendingSyncMask: in.Sync, UpdateData: record(in.Update), Collide: callback(in.Collide)}
 	for n := range data {
 		*(*[15]uint32)(unsafe.Pointer(data[n])) = in.Records[n]
-		data[n].Field4 = 0xabbaabba
+		data[n].CollideTargetPE32 = 0xabbaabba
 	}
 	for n := range frames {
 		before[n] = append([]byte(nil), frames[n]...)

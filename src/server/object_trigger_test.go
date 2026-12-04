@@ -12,7 +12,7 @@ func TestTriggerUpdateDataLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"size", unsafe.Sizeof(TriggerUpdateData{}), 60},
-		{"Field4", unsafe.Offsetof(TriggerUpdateData{}.Field4), 4},
+		{"CollideTargetPE32", unsafe.Offsetof(TriggerUpdateData{}.CollideTargetPE32), 4},
 		{"State", unsafe.Offsetof(TriggerUpdateData{}.State), 8},
 		{"ScriptCollide", unsafe.Offsetof(TriggerUpdateData{}.ScriptCollide), 12},
 		{"ScriptActivate", unsafe.Offsetof(TriggerUpdateData{}.ScriptActivate), 20},

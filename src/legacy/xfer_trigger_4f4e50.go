@@ -52,9 +52,9 @@ type triggerXferDeps4F4E50[O comparable, U any, S any] struct {
 	rwTeamInclude      func(U)
 	rwTeamExclude      func(U)
 	rwState            func(U)
-	rwField9           func(U)
-	rwField33          func(O)
-	loadField33        func(O) uint32
+	rwSavedStateByte   func(U)
+	rwAnimationFrame   func(O)
+	loadAnimationFrame func(O) uint32
 	markAnimationFrame func(O, uint32)
 	transferInventory  func(uint16, O, int32) int32
 	storeStateFrame    func(O, uint32)
@@ -162,10 +162,10 @@ func triggerXfer4F4E50[O comparable, U any, S any](
 
 	if version >= triggerXferStateVersion4F4E50 {
 		deps.rwState(update)
-		deps.rwField9(update)
-		deps.rwField33(object)
+		deps.rwSavedStateByte(update)
+		deps.rwAnimationFrame(object)
 		if deps.readOnly() == 1 {
-			deps.markAnimationFrame(object, deps.loadField33(object))
+			deps.markAnimationFrame(object, deps.loadAnimationFrame(object))
 		}
 	}
 

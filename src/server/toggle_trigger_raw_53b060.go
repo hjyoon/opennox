@@ -4,6 +4,20 @@ import (
 	"github.com/opennox/libs/object"
 )
 
+const (
+	triggerContactPending   = 0x1 // GAME.EXE 0054FD6B records contact for the next update.
+	triggerSingleUse        = 0x2 // GAME.EXE 0053B122 selects the spent state after deactivation.
+	triggerHadContact       = 0x4 // GAME.EXE 0053B18A records the contact seen by this update.
+	triggerStateInitialized = 0x8 // GAME.EXE 0053B194 marks the state initialized.
+)
+
+const (
+	triggerStateIdle          = 0 // GAME.EXE 0053B084 initializes a toggle to idle.
+	triggerStateActive        = 1 // GAME.EXE 0053B2C0 marks a trigger active.
+	toggleStateWaitForRelease = 3 // GAME.EXE 0053B16D waits for contact to end.
+	triggerStateSpent         = 5 // GAME.EXE 0054FCF8 prevents contact with a spent trigger.
+)
+
 // ToggleTriggerRawRuntime53B060 keeps native object/script identities while
 // leaving the shared wire/template record at its original 60-byte size.
 type ToggleTriggerRawRuntime53B060 struct {
@@ -21,51 +35,51 @@ func ToggleUpdateRaw53B060(unit *Object, h ToggleTriggerRawRuntime53B060) uint8 
 
 func toggleUpdateState53B060(unit *Object, update *ToggleUpdateData, flags object.Flags, h ToggleTriggerRawRuntime53B060) uint8 {
 	if !flags.Has(object.FlagEnabled) {
-		update.Flags &^= 9
+		update.Flags &^= triggerContactPending | triggerStateInitialized
 		return uint8(update.Flags)
 	}
-	if update.Flags&8 == 0 {
-		update.State = 0
+	if update.Flags&triggerStateInitialized == 0 {
+		update.State = triggerStateIdle
 		unit.StateFrame = h.Frame()
 		h.MarkAnimFrame(unit, 0)
 	}
 	switch update.State {
-	case 0:
-		if h.Frame() > unit.StateFrame && update.Flags&1 != 0 {
+	case triggerStateIdle:
+		if h.Frame() > unit.StateFrame && update.Flags&triggerContactPending != 0 {
 			h.AudioEvent(update.SoundActivate, unit)
 			h.MarkAnimFrame(unit, 1)
 			h.ScriptCallback(&update.ScriptActivate, h.CollideTarget(unit, update), unit, NoxEventToggleActivated)
-			update.State = 3
+			update.State = toggleStateWaitForRelease
 			frame, fps := h.Frame(), h.FPS()
 			unit.StateFrame = frame + fps
 		}
-	case 1:
-		if h.Frame() > unit.StateFrame && update.Flags&1 != 0 {
+	case triggerStateActive:
+		if h.Frame() > unit.StateFrame && update.Flags&triggerContactPending != 0 {
 			h.AudioEvent(update.SoundDeactivate, unit)
 			h.MarkAnimFrame(unit, 0)
 			h.ScriptCallback(&update.ScriptDeactivate, nil, unit, NoxEventToggleDeactivated)
-			if update.Flags&2 != 0 {
-				update.State = 5
+			if update.Flags&triggerSingleUse != 0 {
+				update.State = triggerStateSpent
 			} else {
-				update.State = 0
+				update.State = triggerStateIdle
 			}
 			frame, fps := h.Frame(), h.FPS()
 			unit.StateFrame = frame + fps
 		}
-	case 3:
-		if h.Frame() > unit.StateFrame && update.Flags&1 == 0 {
-			update.State = 1
+	case toggleStateWaitForRelease:
+		if h.Frame() > unit.StateFrame && update.Flags&triggerContactPending == 0 {
+			update.State = triggerStateActive
 		}
 	}
-	word := update.Flags
-	if word&1 != 0 {
-		word |= 4
+	contactFlags := update.Flags
+	if contactFlags&triggerContactPending != 0 {
+		contactFlags |= triggerHadContact
 	} else {
-		word &^= 4
+		contactFlags &^= triggerHadContact
 	}
-	update.Flags = word
-	update.Flags = word&^1 | 8
-	return uint8(word)
+	update.Flags = contactFlags
+	update.Flags = contactFlags&^triggerContactPending | triggerStateInitialized
+	return uint8(contactFlags)
 }
 
 type TriggerUpdateRawRuntime53B1B0 struct {
@@ -78,51 +92,56 @@ func TriggerUpdateRaw53B1B0(unit *Object, h TriggerUpdateRawRuntime53B1B0) uint8
 }
 
 func triggerUpdateState53B1B0(unit *Object, update *TriggerUpdateData, h TriggerUpdateRawRuntime53B1B0) uint8 {
-	delay := uint32(0)
+	activationDelay := uint32(0)
 	if !h.ImmediateType(unit) {
-		delay = h.FPS()
+		activationDelay = h.FPS()
 	}
 	if !unit.ObjFlags.Has(object.FlagEnabled) {
-		update.Flags &^= 9
+		update.Flags &^= triggerContactPending | triggerStateInitialized
 		return uint8(update.Flags)
 	}
-	if update.Flags&8 == 0 {
-		update.State = 0
+	if update.Flags&triggerStateInitialized == 0 {
+		update.State = triggerStateIdle
 		unit.StateFrame = h.Frame()
 		h.MarkAnimFrame(unit, 0)
 	}
 	switch update.State {
-	case 0:
-		if update.Flags&1 != 0 {
+	case triggerStateIdle:
+		if update.Flags&triggerContactPending != 0 {
 			h.AudioEvent(update.SoundActivate, unit)
 			h.MarkAnimFrame(unit, 1)
 			h.ScriptCallback(&update.ScriptActivate, h.CollideTarget(unit, update), unit, NoxEventTriggerActivated)
-			update.State = 1
-			unit.StateFrame = h.Frame() + delay
+			update.State = triggerStateActive
+			unit.StateFrame = h.Frame() + activationDelay
 		}
-	case 1:
-		if h.Frame() > unit.StateFrame && update.Flags&1 == 0 {
+	case triggerStateActive:
+		if h.Frame() > unit.StateFrame && update.Flags&triggerContactPending == 0 {
 			h.AudioEvent(update.SoundDeactivate, unit)
 			h.MarkAnimFrame(unit, 0)
 			h.ScriptCallback(&update.ScriptDeactivate, nil, unit, NoxEventTriggerDeactivated)
-			if update.Flags&2 != 0 {
-				update.State = 5
+			if update.Flags&triggerSingleUse != 0 {
+				update.State = triggerStateSpent
 			} else {
-				update.State = 0
+				update.State = triggerStateIdle
 			}
 		}
 	}
-	word := update.Flags
-	if word&1 != 0 {
-		word |= 4
+	contactFlags := update.Flags
+	if contactFlags&triggerContactPending != 0 {
+		contactFlags |= triggerHadContact
 	} else {
-		word &^= 4
+		contactFlags &^= triggerHadContact
 	}
-	update.Flags = word
-	word = word&^1 | 8
-	update.Flags = word
-	return uint8(word)
+	update.Flags = contactFlags
+	contactFlags = contactFlags&^triggerContactPending | triggerStateInitialized
+	update.Flags = contactFlags
+	return uint8(contactFlags)
 }
+
+const (
+	triggerTypeCacheIndex       = 0 // GAME.EXE 0053B1D5 stores Trigger at 00833EFC.
+	pressurePlateTypeCacheIndex = 1 // GAME.EXE 0053B1E2 stores PressurePlate at 00833EF8.
+)
 
 // TriggerImmediateTypeRaw53B1B0 preserves the two original shared DWORD type
 // caches. A zero Trigger cache refreshes both; comparison uses full indices.
@@ -133,12 +152,12 @@ type TriggerTypeCacheRuntime53B1B0 struct {
 }
 
 func TriggerImmediateTypeRaw53B1B0(unit *Object, h TriggerTypeCacheRuntime53B1B0) bool {
-	if h.Load(0) == 0 {
+	if h.Load(triggerTypeCacheIndex) == 0 {
 		trigger := h.Lookup("Trigger")
-		h.Store(0, trigger)
+		h.Store(triggerTypeCacheIndex, trigger)
 		plate := h.Lookup("PressurePlate")
-		h.Store(1, plate)
+		h.Store(pressurePlateTypeCacheIndex, plate)
 	}
 	index := uint32(unit.TypeInd)
-	return index == h.Load(0) || index == h.Load(1)
+	return index == h.Load(triggerTypeCacheIndex) || index == h.Load(pressurePlateTypeCacheIndex)
 }

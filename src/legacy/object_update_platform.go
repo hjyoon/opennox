@@ -6,10 +6,16 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const triggerTypeCacheOffset_833EFC = 2488680 // GAME.EXE 0053B1D5. The PressurePlate cache precedes it at 00833EF8.
+
 func TriggerImmediateTypeNative53B1B0(unit *server.Object, lookup func(string) uint32) bool {
 	return server.TriggerImmediateTypeRaw53B1B0(unit, server.TriggerTypeCacheRuntime53B1B0{
-		Load:   func(n int) uint32 { return *memmap.PtrUint32(0x5D4594, uintptr(2488680-4*n)) },
-		Store:  func(n int, v uint32) { *memmap.PtrUint32(0x5D4594, uintptr(2488680-4*n)) = v },
+		Load: func(slot int) uint32 {
+			return *memmap.PtrUint32(0x5D4594, uintptr(triggerTypeCacheOffset_833EFC-4*slot))
+		},
+		Store: func(slot int, typeIndex uint32) {
+			*memmap.PtrUint32(0x5D4594, uintptr(triggerTypeCacheOffset_833EFC-4*slot)) = typeIndex
+		},
 		Lookup: lookup,
 	})
 }

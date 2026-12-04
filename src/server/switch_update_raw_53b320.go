@@ -12,10 +12,10 @@ type SwitchUpdateRawRuntime53B320 struct {
 func SwitchUpdateRaw53B320(unit *Object, h SwitchUpdateRawRuntime53B320) uint8 {
 	flags := unit.ObjFlags
 	if flags.Has(object.FlagEnabled) {
-		queue := unit.Collide != nil && flags.Has(object.FlagNoCollide)
+		needsCollisionCheck := unit.Collide != nil && flags.Has(object.FlagNoCollide)
 		flags &^= object.FlagNoCollide
 		unit.ObjFlags = flags
-		if queue {
+		if needsCollisionCheck {
 			return h.QueueCollision(unit)
 		}
 		return uint8(flags)

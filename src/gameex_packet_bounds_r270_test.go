@@ -20,14 +20,14 @@ import (
 func TestGameExPacketBoundsR270(t *testing.T) {
 	s := server.NewHigh(nil, nil, strman.New())
 	defer s.Close()
-	previous, previousFlags := noxServer, *legacy.Get_gameex_flags_ptr()
+	previous, previousFlags := noxServer, *legacy.GameExFlagsPtr_98085A()
 	previousGame := noxflags.GetGame()
 	noxServer = &Server{Server: s}
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameHost)
 	defer func() {
 		noxServer = previous
-		*legacy.Get_gameex_flags_ptr() = previousFlags
+		*legacy.GameExFlagsPtr_98085A() = previousFlags
 		noxflags.ResetGame()
 		noxflags.SetGame(previousGame)
 	}()
@@ -73,35 +73,35 @@ func TestGameExPacketBoundsR270(t *testing.T) {
 					t.Errorf("extension % x panicked: %v", data, r)
 				}
 			}()
-			MixRecvFromReplacer(nil, data, netip.MustParseAddrPort("127.0.0.1:12345"))
+			handleGameExPacket_10002680(nil, data, netip.MustParseAddrPort("127.0.0.1:12345"))
 		}()
 		if !bytes.Equal(data, before) {
 			t.Error("extension handler rewrote the received packet")
 		}
 	}
 	t.Run("short_header", func(t *testing.T) {
-		*legacy.Get_gameex_flags_ptr() = 0x3f
+		*legacy.GameExFlagsPtr_98085A() = 0x3f
 		data := packet(0, units[3].NetCode, 0)
 		for size := 0; size < 4; size++ {
 			check(t, data[:size])
 		}
 	})
 	t.Run("short_scroll", func(t *testing.T) {
-		*legacy.Get_gameex_flags_ptr() = 0x3f
+		*legacy.GameExFlagsPtr_98085A() = 0x3f
 		data := packet(0, units[3].NetCode, 0)
 		for size := 4; size < 9; size++ {
 			check(t, data[:size])
 		}
 	})
 	t.Run("short_trap", func(t *testing.T) {
-		*legacy.Get_gameex_flags_ptr() = 0x3f
+		*legacy.GameExFlagsPtr_98085A() = 0x3f
 		data := packet(9, units[3].NetCode, 0)
 		for size := 4; size < 8; size++ {
 			check(t, data[:size])
 		}
 	})
 	t.Run("invalid_player_reference", func(t *testing.T) {
-		*legacy.Get_gameex_flags_ptr() = 0x3f
+		*legacy.GameExFlagsPtr_98085A() = 0x3f
 		for _, code := range []uint32{0, 0xffffffff, units[0].NetCode, units[1].NetCode, units[2].NetCode} {
 			for _, op := range []uint16{0, 9} {
 				for _, direction := range []byte{0, 0x10, 0xff} {
@@ -115,7 +115,7 @@ func TestGameExPacketBoundsR270(t *testing.T) {
 		updateBytes := unsafe.Slice((*byte)(unsafe.Pointer(&updates[0])), len(updates)*int(unsafe.Sizeof(updates[0])))
 		beforeUnit, beforeUpdate := bytes.Clone(unitBytes), bytes.Clone(updateBytes)
 		for _, enabled := range []uint32{0, 8} {
-			*legacy.Get_gameex_flags_ptr() = enabled
+			*legacy.GameExFlagsPtr_98085A() = enabled
 			for _, class := range []player.Class{player.Warrior, player.Wizard, player.Conjurer} {
 				p.Info().SetPlayerClass(class)
 				for direction := 0; direction < 256; direction++ {

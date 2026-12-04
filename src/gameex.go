@@ -28,7 +28,9 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var modifyWndPntr *gui.Window
+// gameExOptionsWindow_10012BD0 corresponds to the window pointer in GameEx.dll.
+var gameExOptionsWindow_10012BD0 *gui.Window
+
 var gameex = struct {
 	Log        *log.Logger
 	configPath string
@@ -48,19 +50,28 @@ const (
 	configKeyGameExBerserkShieldBlock = "extensions.warrior.berserk_shield_block"
 )
 
+const (
+	gameExCycleWeaponOpcode      = 0
+	gameExCycleWeaponSoundOpcode = 2
+	gameExServerNameReplyOpcode  = 6
+	gameExDropTrapOpcode         = 9
+
+	gameExCycleAllClassesFlag = 0x10 // Direction byte at packet +0x08.
+)
+
 func gameexLoadConfig() {
 	for _, f := range []struct {
 		Key  string
-		Flag int
+		Flag uint32
 	}{
-		{Key: configKeyGameExGreatSwordBlock, Flag: 0x4},
-		{Key: configKeyGameExWarWeaponScroll, Flag: 0x8},
-		{Key: configKeyGameExBerserkShieldBlock, Flag: 0x10},
+		{Key: configKeyGameExGreatSwordBlock, Flag: legacy.GameExGreatSwordWalkingBlock},
+		{Key: configKeyGameExWarWeaponScroll, Flag: legacy.GameExWeaponCycle},
+		{Key: configKeyGameExBerserkShieldBlock, Flag: legacy.GameExBerserkShieldBlock},
 	} {
 		if viper.GetBool(f.Key) {
-			*legacy.Get_gameex_flags_ptr() |= uint32(f.Flag)
+			*legacy.GameExFlagsPtr_98085A() |= f.Flag
 		} else {
-			*legacy.Get_gameex_flags_ptr() &^= uint32(f.Flag)
+			*legacy.GameExFlagsPtr_98085A() &^= f.Flag
 		}
 	}
 }
@@ -130,9 +141,9 @@ func gameexReadConfig(path string) error {
 				return err
 			}
 			if v {
-				*legacy.Get_gameex_flags_ptr() |= 0x20
+				*legacy.GameExFlagsPtr_98085A() |= legacy.GameExExtensionMessages
 			} else {
-				*legacy.Get_gameex_flags_ptr() &^= 0x20
+				*legacy.GameExFlagsPtr_98085A() &^= legacy.GameExExtensionMessages
 			}
 		case "PANEL1", "PANEL2", "PANEL3", "PANEL4", "PANEL5", "TRAPKEY", "AUTO_SHIELD":
 		default:
@@ -142,123 +153,100 @@ func gameexReadConfig(path string) error {
 	return sc.Err()
 }
 
-func gameex_makeExtensionPacket(buf []byte, opcode uint16, needsPlayer bool) {
-	binary.LittleEndian.PutUint16(buf[0:], 0xF13A) // extension packet code
-	binary.LittleEndian.PutUint16(buf[2:], opcode)
-	if needsPlayer {
-		binary.LittleEndian.PutUint32(buf[4:], uint32(legacy.ClientPlayerNetCode())) // playerNetCode
+// writeGameExPacketHeader_10001AD0 writes the GameEx.dll marker, opcode and optional player code.
+func writeGameExPacketHeader_10001AD0(packet []byte, opcode uint16, includePlayerCode bool) {
+	binary.LittleEndian.PutUint16(packet, netstr.ExtensionDatagramMarker)
+	binary.LittleEndian.PutUint16(packet[2:], opcode)
+	if includePlayerCode {
+		binary.LittleEndian.PutUint32(packet[4:], uint32(legacy.ClientPlayerNetCode()))
 	}
 }
 
-func MixRecvFromReplacer(pc net.PacketConn, buf1 []byte, from netip.AddrPort) {
-	if len(buf1) < 4 {
+// handleGameExPacket_10002680 handles datagrams with the marker read by GameEx.dll at 0x100026F3.
+func handleGameExPacket_10002680(conn net.PacketConn, packet []byte, from netip.AddrPort) {
+	if len(packet) < 4 {
 		return
 	}
-	op := binary.LittleEndian.Uint16(buf1[2:])
-	buf1 = buf1[4:]
-	switch op {
-	case 0: // warrior weapon scroll
-		if (legacy.Get_gameex_flags()>>3)&1 != 0 {
-			if len(buf1) < 5 {
+	opcode := binary.LittleEndian.Uint16(packet[2:])
+	payload := packet[4:]
+	switch opcode {
+	case gameExCycleWeaponOpcode:
+		if legacy.GameExFlags_98085A()&legacy.GameExWeaponCycle != 0 {
+			if len(payload) < 5 {
 				return
 			}
-			ti := binary.LittleEndian.Uint32(buf1)
-			buf1 = buf1[4:]
-			v10 := noxServer.getObjectFromNetCode(int(ti))
-			if v10 == nil || !v10.Class().Has(object.ClassPlayer) || v10.UpdateData == nil {
+			playerCode := binary.LittleEndian.Uint32(payload)
+			playerUnit := noxServer.getObjectFromNetCode(int(playerCode))
+			if playerUnit == nil || !playerUnit.Class().Has(object.ClassPlayer) || playerUnit.UpdateData == nil {
 				return
 			}
-			pl := v10.ControllingPlayer()
-			if pl == nil {
+			controllingPlayer := playerUnit.ControllingPlayer()
+			if controllingPlayer == nil {
 				return
 			}
-			v9 := buf1[0]
-			buf1 = buf1[1:]
-			v36 := (uint32(v9)>>4)&1 != 0
-			if v36 {
-				v9 &= 0xEF
-			}
-			if pl.PlayerClass() == player.Warrior || v36 {
-				if legacy.Mix_MouseKeyboardWeaponRoll(v10, int8(v9)) != 0 {
-					var buf [4]byte
-					binary.LittleEndian.PutUint16(buf[0:], 0xF13A)
-					binary.LittleEndian.PutUint16(buf[2:], 2)
-					netstr.WriteTo(pc, buf[:4], from)
+			direction := payload[4]
+			allowAllClasses := direction&gameExCycleAllClassesFlag != 0
+			direction &^= gameExCycleAllClassesFlag
+			if controllingPlayer.PlayerClass() == player.Warrior || allowAllClasses {
+				if legacy.CyclePlayerWeapons_10001EE0(playerUnit, int8(direction)) != 0 {
+					var reply [4]byte
+					writeGameExPacketHeader_10001AD0(reply[:], gameExCycleWeaponSoundOpcode, false)
+					netstr.WriteTo(conn, reply[:], from)
 				}
 			}
 		}
-	case 2: // clientPlaySoundSpecial
+	case gameExCycleWeaponSoundOpcode:
 		clientPlaySoundSpecial(sound.SoundNextWeapon, 100)
 	case 4:
 		if noxflags.HasGame(noxflags.GameHost) {
-			if (legacy.Get_gameex_flags()>>5)&1 != 0 {
-				data := buf1[:alloc.StrLenS(buf1)]
-				v43, free := alloc.Make([]byte{}, 2+len(data)+1)
+			if legacy.GameExFlags_98085A()&legacy.GameExExtensionMessages != 0 {
+				name := payload[:alloc.StrLenS(payload)]
+				playerInfo, free := alloc.Make([]byte{}, 2+len(name)+1)
 				defer free()
-				copy(v43[2:], data)
-				if legacy.PlayerInfoStructParser_0(unsafe.Pointer(&v43[0])) != 0 {
-					var buf [22]byte
-					binary.LittleEndian.PutUint16(buf[0:], 0xF13A)
-					binary.LittleEndian.PutUint16(buf[2:], 6)
-					alloc.StrCopy(buf[4:22], noxServer.getServerName())
-					netstr.WriteTo(pc, buf[:22], from)
+				copy(playerInfo[2:], name)
+				if legacy.LookupGameExPlayerInfo(unsafe.Pointer(&playerInfo[0])) != 0 {
+					var reply [22]byte
+					writeGameExPacketHeader_10001AD0(reply[:], gameExServerNameReplyOpcode, false)
+					alloc.StrCopy(reply[4:], noxServer.getServerName())
+					netstr.WriteTo(conn, reply[:], from)
 				}
 			}
 		}
 	case 5:
-		if (legacy.Get_gameex_flags()>>5)&1 != 0 {
-			nox_xxx_printCentered_445490(alloc.GoStringS(buf1))
+		if legacy.GameExFlags_98085A()&legacy.GameExExtensionMessages != 0 {
+			nox_xxx_printCentered_445490(alloc.GoStringS(payload))
 			clientPlaySoundSpecial(sound.SoundManaClick, 100)
 		}
 	case 7:
-		nox_xxx_printCentered_445490(alloc.GoStringS(buf1))
+		nox_xxx_printCentered_445490(alloc.GoStringS(payload))
 		clientPlaySoundSpecial(sound.SoundManaClick, 100)
 	case 8:
-		if noxflags.HasGame(noxflags.GameHost) && ((legacy.Get_gameex_flags()>>5)&1 != 0) {
-			data := buf1[:alloc.StrLenS(buf1)]
-			v43, free := alloc.Make([]byte{}, 2+len(data)+1)
-			defer free()
-			v39, free39 := alloc.New(unsafe.Pointer(nil))
-			defer free39()
-			copy(v43[2:], data)
-			if legacy.PlayerInfoStructParser_1(unsafe.Pointer(&v43[0]), v39) != 0 {
-				// TODO: decipher it
-
-				//buf[2] = 7
-				//v29 = len(v43[2:]) - 1
-				//v30 = &buf[v29+4]
-				//v31 = strlen(v30)
-				//if v31 {
-				//	v32 = (*byte)(v44 - (*byte)(v30))
-				//	for {
-				//		v33 = *v30
-				//		v30[uint32(v32)] = *v30
-				//		v30++
-				//		if !(v33) {
-				//			break
-				//		}
-				//	}
-				//	memset(v26, 0, v29+v31)
-				//	strcpy(v26, v44)
-				//}
-			}
+		if noxflags.HasGame(noxflags.GameHost) && legacy.GameExFlags_98085A()&legacy.GameExExtensionMessages != 0 {
+			name := payload[:alloc.StrLenS(payload)]
+			playerInfo, freeInfo := alloc.Make([]byte{}, 2+len(name)+1)
+			defer freeInfo()
+			teamOut, freeTeam := alloc.New(unsafe.Pointer(nil))
+			defer freeTeam()
+			copy(playerInfo[2:], name)
+			// TODO: GameEx.dll constructs the opcode 7 reply at 0x10002B23 after a successful lookup.
+			legacy.LookupGameExPlayerInfoWithTeam_10001E10(unsafe.Pointer(&playerInfo[0]), teamOut)
 		}
-	case 9:
-		if (legacy.Get_gameex_flags()>>3)&1 != 0 {
-			if len(buf1) < 4 {
+	case gameExDropTrapOpcode:
+		if legacy.GameExFlags_98085A()&legacy.GameExWeaponCycle != 0 {
+			if len(payload) < 4 {
 				return
 			}
-			ti := binary.LittleEndian.Uint32(buf1)
-			v35 := noxServer.getObjectFromNetCode(int(ti))
-			if v35 == nil || !v35.Class().Has(object.ClassPlayer) || v35.UpdateData == nil || v35.ControllingPlayer() == nil {
+			playerCode := binary.LittleEndian.Uint32(payload)
+			playerUnit := noxServer.getObjectFromNetCode(int(playerCode))
+			if playerUnit == nil || !playerUnit.Class().Has(object.ClassPlayer) || playerUnit.UpdateData == nil || playerUnit.ControllingPlayer() == nil {
 				return
 			}
-			legacy.PlayerDropATrap(v35)
+			legacy.DropPlayerTrap_10002030(playerUnit)
 		}
 	}
 }
 
-var wndEntryNames = [...][35]uint16{
+var gameExOptionLabels = [...][35]uint16{
 	{119, 97, 108, 107, 105, 110, 103, 32, 119, 105, 116, 104, 32, 115, 119, 111, 114, 100, 32, 98, 108, 111, 99, 107, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 	{119, 101, 97, 112, 111, 110, 32, 114, 111, 108, 108, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 	{115, 104, 105, 101, 108, 100, 32, 38, 32, 98, 101, 114, 115, 101, 114, 107, 101, 114, 32, 98, 108, 111, 99, 107, 105, 110, 103, 0, 0, 0, 0, 0, 0, 0, 0},
@@ -268,19 +256,19 @@ var wndEntryNames = [...][35]uint16{
 func gameexDropTrap() {
 	c := noxClient
 	if noxflags.HasGame(noxflags.GameFlag3 | noxflags.GameModeCoopTeam) {
-		if legacy.Get_dword_5d4594_1064868() != 0 || c.GUI.Captured() != nil {
+		if legacy.ClientChatActive_6D8538() != 0 || c.GUI.Captured() != nil {
 			return
 		}
 		if noxflags.HasGame(noxflags.GameHost) { // checkGameFlags isServer
-			v9 := noxServer.getObjectFromNetCode(legacy.ClientPlayerNetCode())
-			legacy.PlayerDropATrap(v9)
+			playerUnit := noxServer.getObjectFromNetCode(legacy.ClientPlayerNetCode())
+			legacy.DropPlayerTrap_10002030(playerUnit)
 		} else {
 			// TODO: this currently relies on extension packets, which should not be required for this
 			//       it can be done the "natural way": find the trap in the client-side data structures
 			//       and ask server to drop that item, as the client does when doing the same manually
 			buf, freeBuf := alloc.Make([]byte{}, 10)
 			defer freeBuf()
-			gameex_makeExtensionPacket(buf, 9, true)
+			writeGameExPacketHeader_10001AD0(buf, gameExDropTrapOpcode, true)
 			c.Conn.SendSelfRaw(buf[:8])
 		}
 	}
@@ -288,11 +276,11 @@ func gameexDropTrap() {
 
 func (c *Client) gameexMouseWheel(delta int) {
 	// toggles weapons by mouse wheel
-	a2a := bool2int(delta > 0) // scroll weapons back or forth
+	direction := bool2int(delta > 0)
 	if !c.GUI.GameexCheck() {
 		return
 	}
-	if (legacy.Get_gameex_flags()>>3)&1 == 0 {
+	if legacy.GameExFlags_98085A()&legacy.GameExWeaponCycle == 0 {
 		return
 	}
 	if !noxflags.HasGame(noxflags.GameFlag3 | noxflags.GameModeCoopTeam) {
@@ -300,41 +288,41 @@ func (c *Client) gameexMouseWheel(delta int) {
 	}
 	if noxflags.HasGame(noxflags.GameHost) {
 		if pl := c.srv.Players.Host(); pl != nil && pl.PlayerClass() == player.Warrior && pl.PlayerUnit != nil {
-			if legacy.Mix_MouseKeyboardWeaponRoll(pl.PlayerUnit, int8(a2a)) != 0 {
+			if legacy.CyclePlayerWeapons_10001EE0(pl.PlayerUnit, int8(direction)) != 0 {
 				clientPlaySoundSpecial(sound.SoundNextWeapon, 100)
 			}
 		}
 	} else {
 		var buf [10]byte
-		gameex_makeExtensionPacket(buf[:], 0, true)
-		buf[8] = byte(a2a)
+		writeGameExPacketHeader_10001AD0(buf[:], gameExCycleWeaponOpcode, true)
+		buf[8] = byte(direction)
 		c.Conn.SendSelfRaw(buf[:9])
 	}
 }
 
-func gameexOnKeyboardPress(kcode keybind.Key) {
+func gameexOnKeyboardPress(key keybind.Key) {
 	c := noxClient
-	if ((legacy.Get_gameex_flags()>>3)&1 != 0) && (kcode == keybind.KeyLBracket || kcode == keybind.KeyRBracket) {
-		v8 := byte(bool2int(kcode == keybind.KeyLBracket))
+	if legacy.GameExFlags_98085A()&legacy.GameExWeaponCycle != 0 && (key == keybind.KeyLBracket || key == keybind.KeyRBracket) {
+		direction := byte(bool2int(key == keybind.KeyLBracket))
 		// checks some gameFlags that are yet undiscovered
 		if noxflags.HasGame(noxflags.GameFlag3 | noxflags.GameModeCoopTeam) {
-			if legacy.Get_dword_5d4594_1064868() != 0 || noxClient.GUI.Captured() != nil {
+			if legacy.ClientChatActive_6D8538() != 0 || noxClient.GUI.Captured() != nil {
 				return
 			}
 			if noxflags.HasGame(noxflags.GameHost) { // isServer
-				if u := noxServer.Players.HostUnit(); u != nil && legacy.Mix_MouseKeyboardWeaponRoll(u, int8(v8)) != 0 {
+				if unit := noxServer.Players.HostUnit(); unit != nil && legacy.CyclePlayerWeapons_10001EE0(unit, int8(direction)) != 0 {
 					clientPlaySoundSpecial(sound.SoundNextWeapon, 100)
 				}
 			} else {
 				buf, freeBuf := alloc.Make([]byte{}, 10)
 				defer freeBuf()
-				gameex_makeExtensionPacket(buf, 0, true)
-				buf[8] = v8 | 0x10 // TODO: should it be just v8?
+				writeGameExPacketHeader_10001AD0(buf, gameExCycleWeaponOpcode, true)
+				buf[8] = direction | gameExCycleAllClassesFlag
 				c.Conn.SendSelfRaw(buf[:9])
 			}
 		}
 	}
-	if kcode == keybind.KeyF8 { // TODO: should be configurable, or actually just set defaults and remove this window
+	if key == keybind.KeyF8 { // TODO: should be configurable, or actually just set defaults and remove this window
 		if !noxflags.HasGame(noxflags.GameHost) {
 			nox_xxx_printCentered_445490("only server can change these options")
 			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
@@ -344,44 +332,40 @@ func gameexOnKeyboardPress(kcode keybind.Key) {
 			return
 		}
 		clientPlaySoundSpecial(sound.SoundShellClick, 100)
-		if modifyWndPntr != nil {
+		if gameExOptionsWindow_10012BD0 != nil {
 			destroyGameExWindow()
-			modifyWndPntr = nil
 		} else {
-			modifyWndPntr = newWindowFromString(noxClient.GUI, gameexModifWnd, modifyWndInputHandler)
-			if modifyWndPntr == nil {
+			gameExOptionsWindow_10012BD0 = newWindowFromString(noxClient.GUI, gameExOptionsWindowSpec, handleGameExOptionsEvent_100024A0)
+			if gameExOptionsWindow_10012BD0 == nil {
 				return
 			}
 			if noxflags.HasGame(noxflags.GameModeCoopTeam) {
-				modifyWndPntr.ChildByID(1938).Hide()
-				v11 := modifyWndPntr.ChildByID(1524)
-				legacy.Nox_xxx_wnd_46ABB0(v11, 0)
+				gameExOptionsWindow_10012BD0.ChildByID(1938).Hide()
+				extensionMessagesCheckbox := gameExOptionsWindow_10012BD0.ChildByID(1524)
+				legacy.Nox_xxx_wnd_46ABB0(extensionMessagesCheckbox, 0)
 			}
-			modifyWndPntr.SetParent(nil)
-			a2b := modifyWndPntr.ChildByID(1981)
-			for i, entry := range wndEntryNames {
-				wstr := alloc.GoString16S(entry[:])
+			gameExOptionsWindow_10012BD0.SetParent(nil)
+			optionsList := gameExOptionsWindow_10012BD0.ChildByID(1981)
+			for i, entry := range gameExOptionLabels {
+				label := alloc.GoString16S(entry[:])
 				id := uint(1521 + i)
-				a2b.Func94(&WindowListAddText{Text: wstr, ColorIndex: -1})
-				if legacy.GetFlagValueFromFlagIndex(int(id)-1519)&legacy.Get_gameex_flags() != 0 {
-					v14 := modifyWndPntr.ChildByID(id)
-					v14.DrawData().StateFlags |= 0x4
-				} else {
-					v15 := modifyWndPntr.ChildByID(id)
-					v15.DrawData().StateFlags &= 0xFFFFFFFB
-				}
+				optionsList.Func94(&WindowListAddText{Text: label, ColorIndex: -1})
+				checked := legacy.GetFlagValueFromFlagIndex(int(id)-1519)&legacy.GameExFlags_98085A() != 0
+				checkbox := gameExOptionsWindow_10012BD0.ChildByID(id)
+				checkbox.DrawData().SetStateFlags(0x4, checked)
 			}
 		}
 	}
 }
 
 func destroyGameExWindow() {
-	modifyWndPntr.StackPop()
-	modifyWndPntr.Destroy()
-	modifyWndPntr = nil
+	gameExOptionsWindow_10012BD0.StackPop()
+	gameExOptionsWindow_10012BD0.Destroy()
+	gameExOptionsWindow_10012BD0 = nil
 }
 
-func modifyWndInputHandler(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+// handleGameExOptionsEvent_100024A0 handles the option window command IDs from GameEx.dll.
+func handleGameExOptionsEvent_100024A0(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	case *WindowControlActivated:
 		clientPlaySoundSpecial(sound.SoundButtonPress, 100)
@@ -394,28 +378,28 @@ func modifyWndInputHandler(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventRe
 				legacy.Get_dword_5d4594_1316972().SetPos(image.Point{X: 200, Y: 100})
 			}
 		case 1521:
-			if (legacy.Get_gameex_flags()>>2)&1 != 0 {
-				*legacy.Get_gameex_flags_ptr() &= 0xFFFFFFFB
+			if legacy.GameExFlags_98085A()&legacy.GameExGreatSwordWalkingBlock != 0 {
+				*legacy.GameExFlagsPtr_98085A() &^= legacy.GameExGreatSwordWalkingBlock
 			} else {
-				*legacy.Get_gameex_flags_ptr() |= 0x4
+				*legacy.GameExFlagsPtr_98085A() |= legacy.GameExGreatSwordWalkingBlock
 			}
 		case 1522:
-			if (legacy.Get_gameex_flags()>>3)&1 != 0 {
-				*legacy.Get_gameex_flags_ptr() &= 0xFFFFFFF7
+			if legacy.GameExFlags_98085A()&legacy.GameExWeaponCycle != 0 {
+				*legacy.GameExFlagsPtr_98085A() &^= legacy.GameExWeaponCycle
 			} else {
-				*legacy.Get_gameex_flags_ptr() |= 0x8
+				*legacy.GameExFlagsPtr_98085A() |= legacy.GameExWeaponCycle
 			}
 		case 1523:
-			if (legacy.Get_gameex_flags()>>4)&1 != 0 {
-				*legacy.Get_gameex_flags_ptr() &= 0xFFFFFFEF
+			if legacy.GameExFlags_98085A()&legacy.GameExBerserkShieldBlock != 0 {
+				*legacy.GameExFlagsPtr_98085A() &^= legacy.GameExBerserkShieldBlock
 			} else {
-				*legacy.Get_gameex_flags_ptr() |= 0x10
+				*legacy.GameExFlagsPtr_98085A() |= legacy.GameExBerserkShieldBlock
 			}
 		case 1524:
-			if (legacy.Get_gameex_flags()>>5)&1 != 0 {
-				*legacy.Get_gameex_flags_ptr() &= 0xFFFFFFDF
+			if legacy.GameExFlags_98085A()&legacy.GameExExtensionMessages != 0 {
+				*legacy.GameExFlagsPtr_98085A() &^= legacy.GameExExtensionMessages
 			} else {
-				*legacy.Get_gameex_flags_ptr() |= 0x20
+				*legacy.GameExFlagsPtr_98085A() |= legacy.GameExExtensionMessages
 			}
 		}
 		return nil
@@ -423,7 +407,7 @@ func modifyWndInputHandler(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventRe
 	return nil
 }
 
-const gameexModifWnd = `
+const gameExOptionsWindowSpec = `
 ENABLEDCOLOR = TRANSPARENT;
 HILITECOLOR = 255 192 192;
 DISABLEDCOLOR = 128 128 128;

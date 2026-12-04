@@ -37,7 +37,7 @@ func TestGameExPlayerLookupR269(t *testing.T) {
 			var lookupWithTeam func(unsafe.Pointer, *unsafe.Pointer) int
 			if parser == "1" {
 				var ok bool
-				lookupWithTeam, ok = any(PlayerInfoStructParser_1).(func(unsafe.Pointer, *unsafe.Pointer) int)
+				lookupWithTeam, ok = any(LookupGameExPlayerInfoWithTeam_10001E10).(func(unsafe.Pointer, *unsafe.Pointer) int)
 				if !ok {
 					t.Fatal("GameEx parser1 still exports a 32-bit team-pointer output")
 				}
@@ -126,7 +126,7 @@ func TestGameExPlayerLookupR269(t *testing.T) {
 					*out = teamOutput{before: ^uintptr(0) - 1, team: units[7].TeamVal.C(), after: ^uintptr(0) - 2}
 					got := 0
 					if parser == "0" {
-						got = PlayerInfoStructParser_0(unsafe.Pointer(&record[0]))
+						got = LookupGameExPlayerInfo(unsafe.Pointer(&record[0]))
 					} else {
 						got = lookupWithTeam(unsafe.Pointer(&record[0]), &out.team)
 						if tc.index < 0 {
@@ -149,7 +149,7 @@ func TestGameExPlayerLookupR269(t *testing.T) {
 			record, free := alloc.MakeHigh([]byte{}, 4)
 			defer free()
 			record[0], record[1] = 0xa5, 0x5a
-			got := PlayerInfoStructParser_0(unsafe.Pointer(&record[0]))
+			got := LookupGameExPlayerInfo(unsafe.Pointer(&record[0]))
 			if parser == "1" {
 				out, free := alloc.NewHigh(unsafe.Pointer(nil))
 				defer free()

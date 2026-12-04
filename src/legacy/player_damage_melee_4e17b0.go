@@ -10,7 +10,7 @@ import (
 func playerDamageMeleeRuntime4E17B0(s *server.Server) server.PlayerDamageMeleeRuntime4E17B0 {
 	return server.PlayerDamageMeleeRuntime4E17B0{
 		RandomInt:              s.Rand.Logic.IntClamp,
-		GreatSwordWalkingBlock: func() bool { return Get_gameex_flags()&4 != 0 },
+		GreatSwordWalkingBlock: func() bool { return GameExFlags_98085A()&GameExGreatSwordWalkingBlock != 0 },
 		MonsterBlockAction: func(unit *server.Object) {
 			unit.MonsterActionPushIfChanged50A360(ai.ACTION_WEAPON_BLOCK)
 		},

@@ -24,7 +24,8 @@ var (
 	clientChatWindowProcC, clientChatEntryProcC unsafe.Pointer
 )
 
-func Get_dword_5d4594_1064868() int { return int(*clientChatActive) }
+// ClientChatActive_6D8538 reads the original chat input visibility flag.
+func ClientChatActive_6D8538() int { return int(*clientChatActive) }
 
 func clientChatEntryData() *gui.EntryFieldData {
 	if clientChatEntry == nil {

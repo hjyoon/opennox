@@ -342,8 +342,11 @@ func (g *Streams) decodeDatagram(dst *bytes.Buffer, packet udpDatagram) int {
 	return len(packet.data)
 }
 
+// ExtensionDatagramMarker is the first little-endian word of a GameEx datagram.
+const ExtensionDatagramMarker = 0xF13A
+
 func isExtensionPacket(buf []byte) bool {
-	return len(buf) >= 2 && binary.LittleEndian.Uint16(buf[:2]) == 0xF13A
+	return len(buf) >= 2 && binary.LittleEndian.Uint16(buf[:2]) == ExtensionDatagramMarker
 }
 
 func (g *Streams) handleExtensionPacket(pc net.PacketConn, buf []byte, src netip.AddrPort) bool {

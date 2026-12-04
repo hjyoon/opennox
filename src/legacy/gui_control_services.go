@@ -35,8 +35,9 @@ func ClientQuickbarSnapshot() (entries [25][2]uint32, row int, ok bool) {
 	return entries, row, row < quickBarRows45DA50
 }
 
-func Mix_MouseKeyboardWeaponRoll(a1 *server.Object, a2 int8) int {
-	return int(weaponRollNative10001EE0(a1, a2, weaponRollNativeDeps10001EE0{
+// CyclePlayerWeapons_10001EE0 selects the next weapon in the GameEx.dll cycle direction.
+func CyclePlayerWeapons_10001EE0(playerUnit *server.Object, direction int8) int {
+	return int(weaponRollNative10001EE0(playerUnit, direction, weaponRollNativeDeps10001EE0{
 		loadWeaponFlags: objectNPCWeaponEquipFlags,
 		classCanUse:     PlayerClassCanUseItem_57B3D0,
 		checkStrength:   PlayerMeetsItemStrength_4F3180,
@@ -45,8 +46,9 @@ func Mix_MouseKeyboardWeaponRoll(a1 *server.Object, a2 int8) int {
 	}))
 }
 
-func PlayerDropATrap(a1 *server.Object) {
-	playerDropATrapNative10002030(a1, func(owner, item *server.Object, point *types.Pointf) {
+// DropPlayerTrap_10002030 drops the first eligible trap in playerUnit's GameEx inventory scan.
+func DropPlayerTrap_10002030(playerUnit *server.Object) {
+	playerDropATrapNative10002030(playerUnit, func(owner, item *server.Object, point *types.Pointf) {
 		objectDropBoundedCall4ED810(owner, item, point)
 	})
 }

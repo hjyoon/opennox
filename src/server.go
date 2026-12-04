@@ -71,7 +71,7 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 	s.Server.CurrentMapXxx = s.nox_server_currentMapGetFilename_409B30
 	s.NetSendPacketXxx = legacy.Nox_xxx_netSendPacket_4E5030
 	s.NetStr.OnDiscover = nox_xxx_servNetInitialPackets_552A80_discover
-	s.NetStr.OnExtPacket = MixRecvFromReplacer
+	s.NetStr.OnExtPacket = handleGameExPacket_10002680
 	s.NetStr.GetMaxPlayers = func() int {
 		return s.getServerMaxPlayers()
 	}

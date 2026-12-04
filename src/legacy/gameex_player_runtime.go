@@ -16,11 +16,13 @@ func gameExPlayerNameMatches(query *byte, name []uint16) bool {
 	return *(*byte)(unsafe.Add(unsafe.Pointer(query), len(name))) == 0
 }
 
-func PlayerInfoStructParser_0(record unsafe.Pointer) int {
-	return PlayerInfoStructParser_1(record, nil)
+func LookupGameExPlayerInfo(record unsafe.Pointer) int {
+	return LookupGameExPlayerInfoWithTeam_10001E10(record, nil)
 }
 
-func PlayerInfoStructParser_1(record unsafe.Pointer, teamOut *unsafe.Pointer) int {
+// LookupGameExPlayerInfoWithTeam_10001E10 follows the GameEx.dll record layout.
+// The PE32 record stores player class at +0x00, team ID at +0x01 and approved name at +0x02.
+func LookupGameExPlayerInfoWithTeam_10001E10(record unsafe.Pointer, teamOut *unsafe.Pointer) int {
 	if record == nil || uintptr(record) == ^uintptr(1) {
 		return 0
 	}

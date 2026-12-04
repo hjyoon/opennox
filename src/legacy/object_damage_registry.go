@@ -266,7 +266,7 @@ func playerDamageRuntime4E17B0(s *server.Server) server.PlayerDamageRuntime4E17B
 			)&1 != 0
 		},
 		BerserkShieldBlock: func(target *server.Object) bool {
-			return s.PlayerActionState4FA2B0(target) == 45 && Get_gameex_flags()&0x10 != 0
+			return s.PlayerActionState4FA2B0(target) == 45 && GameExFlags_98085A()&GameExBerserkShieldBlock != 0
 		},
 		ProjectileReflect: server.SpellProjectileReflect4E0A70,
 		ClearOwner:        s.ObjClearOwner,

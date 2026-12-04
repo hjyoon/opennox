@@ -8238,7 +8238,7 @@ func (sc *e2eScenario) DropGroundTrapByGameEx(name string) {
 		player := noxServer.Players.HostUnit()
 		item := e2e.groundItem
 		e2eLog.Printf("TRAP GAMEEX DROP: owner=%p item=%p class=%#x player_pos=%v", player, item, uint32(item.ObjClass), player.UpdateDataPlayer().Player.ViewCenter())
-		legacy.PlayerDropATrap(player)
+		legacy.DropPlayerTrap_10002030(player)
 	})
 }
 

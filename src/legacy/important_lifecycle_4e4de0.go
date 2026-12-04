@@ -30,8 +30,8 @@ func resetImportantQueue() int32 {
 
 func updateImportantRateControl(index int32) int32 {
 	divisor := uint32(1)
-	if serverNetworkMode == 1 {
-		divisor = uint32(headSettingsRate409470())
+	if internetGameFlag_85B7B0 == 1 {
+		divisor = uint32(serverUpdateRate_40A6C0())
 	}
 
 	rate := &importantRates4E4E50()[index]
@@ -75,7 +75,7 @@ func resetImportantPlayerRate(index int32) int32 {
 	rate := &importantRates4E4E50()[index]
 	rate.resend_interval = 2
 	rate.resends_per_update = 1
-	rate.update_rate = uint8(headSettingsRate409470())
+	rate.update_rate = uint8(serverUpdateRate_40A6C0())
 	return updateImportantRateControl(index)
 }
 

@@ -35,7 +35,7 @@ func headSettingsNotify409470(v int32) int32 {
 	if o := headSettingsObserved409470; o != nil && o.Notify != nil {
 		return o.Notify(v)
 	}
-	packet := [2]byte{0xec, byte(headSettingsRate409470())}
+	packet := [2]byte{0xec, byte(serverUpdateRate_40A6C0())}
 	return int32(GetServer().S().NetSendPacketXxx1(int(v), packet[:], nil, 1))
 }
 func headSettingsCompare409470(a, b unsafe.Pointer) int32 {

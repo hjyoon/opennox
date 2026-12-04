@@ -103,7 +103,7 @@ func sub_446190() {
 		sub_446380()
 	}
 LABEL_20:
-	if legacy.Get_dword_5d4594_2650652() != 0 {
+	if legacy.InternetGameFlag_85B7B0() != 0 {
 		if legacy.Sub_41E2F0() == 9 {
 			legacy.Sub_41F4B0()
 			legacy.Sub_41EC30()

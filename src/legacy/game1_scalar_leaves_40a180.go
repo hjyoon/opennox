@@ -34,20 +34,22 @@ func sub40A6B0Native() int32 {
 
 // The sealed original checks five live key/value pairs in order. A duplicate
 // key returns the first payload; an absent key returns the raw DWORD 1.
-func sub40A710TableNative(value int32, table unsafe.Pointer) int32 {
+func findConnectionTypeUpdateRate_40A710(connectionType int32, table unsafe.Pointer) int32 {
 	for index := 0; index < 5; index++ {
-		if *(*uint32)(unsafe.Add(table, 8*index)) == uint32(value) {
-			result := *(*uint32)(unsafe.Add(table, 8*index+4))
+		if *(*uint32)(unsafe.Add(table, 8*index)) == uint32(connectionType) {
+			rate := *(*uint32)(unsafe.Add(table, 8*index+4))
 			runtime.KeepAlive(table)
-			return int32(result)
+			return int32(rate)
 		}
 	}
 	runtime.KeepAlive(table)
 	return 1
 }
 
-func sub40A710Native(value int32) int32 {
-	return sub40A710TableNative(value, memmap.PtrOff(0x587000, 4664))
+func defaultServerUpdateRate_40A710(connectionType int32) int32 {
+	return findConnectionTypeUpdateRate_40A710(connectionType, memmap.PtrOff(0x587000, 4664))
 }
 
-func Sub_40A710(value int) uint32 { return uint32(sub40A710Native(int32(value))) }
+func DefaultServerUpdateRate_40A710(connectionType int) uint32 {
+	return uint32(defaultServerUpdateRate_40A710(int32(connectionType)))
+}

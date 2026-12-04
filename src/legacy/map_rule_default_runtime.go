@@ -50,7 +50,7 @@ func readMapRuleDefaultsWith(open func(string) (*os.File, error), settings *serv
 			readMapRuleFileWith(open, prefix+mapName+".rul", settings, list, selection)
 		}
 	}
-	if sources&ruleSourceInternet != 0 && serverNetworkMode != 0 {
+	if sources&ruleSourceInternet != 0 && internetGameFlag_85B7B0 != 0 {
 		readMapRuleFileWith(open, "internet.rul", settings, list, selection)
 	}
 	if noxflags.GameFlag(mode)&noxflags.GameModeFlagBall != 0 {

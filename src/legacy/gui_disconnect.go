@@ -100,7 +100,7 @@ func handleDisconnectWindow(event int32, sender *gui.Window) int32 {
 		Sub_43CF40()
 	case 577:
 		Sub_446380()
-		if serverNetworkMode != 0 && Sub_41E2F0() == 9 {
+		if internetGameFlag_85B7B0 != 0 && Sub_41E2F0() == 9 {
 			Sub_41F4B0()
 			Sub_41EC30()
 			Sub_446490(0)

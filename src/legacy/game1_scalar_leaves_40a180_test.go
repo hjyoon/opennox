@@ -375,7 +375,7 @@ func game1LeafCallGo40A180(entry, argument uint32) uint32 {
 	case 0x40a6b0:
 		return uint32(sub40A6B0Native())
 	case 0x40a710:
-		return uint32(sub40A710Native(int32(argument)))
+		return uint32(defaultServerUpdateRate_40A710(int32(argument)))
 	}
 	panic("selected scalar native leaf")
 }

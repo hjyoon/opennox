@@ -227,7 +227,7 @@ func (s *Server) playerReportSelfNative4D9900(unit *server.Object) {
 		},
 	})
 	// GAME.EXE 0043AF70 reads the primary connection mode.
-	if connectionMode43AF50 == 1 {
+	if connectionMode_59C56C == 1 {
 		legacy.ReportPlayerVitalsThrottled528030(s.Server, unit)
 		return
 	}

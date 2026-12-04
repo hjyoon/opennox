@@ -71,7 +71,7 @@ func respawnPlayerImplRuntime53FBC0() server.RespawnPlayerImplRuntime53FBC0 {
 		TypeIndex: respawnPlayerTypeIndex53FBC0,
 		Offset:    respawnPlayerOffset53FBC0,
 		NetworkMode: func() uint32 {
-			return uint32(Get_dword_5d4594_2650652())
+			return uint32(InternetGameFlag_85B7B0())
 		},
 		CreateAt: func(object *server.Object, position types.Pointf) {
 			outer.CreateObjectAt(object, nil, position)
@@ -101,7 +101,7 @@ func playerRespawnRuntime4F7EF0() server.PlayerRespawnRuntime4F7EF0 {
 			_ = playerMakeDefItemsCall4EF7D0(unit, restoreStats, keepItems)
 		},
 		NetworkMode: func() uint32 {
-			return uint32(Get_dword_5d4594_2650652())
+			return uint32(InternetGameFlag_85B7B0())
 		},
 		RespawnCorpse:        respawnPlayerImplCall53FBC0,
 		MapTileAllowTeleport: mapTileAllowTeleport411A90,

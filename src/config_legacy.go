@@ -292,9 +292,9 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			legacy.Nox_xxx_rateUpdate_40A6D0(v)
-			if nox_xxx_rateGet_40A6C0() <= 0 || nox_xxx_rateGet_40A6C0() > 4 {
-				legacy.Nox_xxx_rateUpdate_40A6D0(1)
+			legacy.SetServerUpdateRate_40A6D0(v)
+			if serverUpdateRate_40A6C0() <= 0 || serverUpdateRate_40A6C0() > 4 {
+				legacy.SetServerUpdateRate_40A6D0(1)
 			}
 		case "ConnectionType":
 			v, err := strconv.Atoi(kv.Value)
@@ -312,7 +312,7 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 				if v < 0 || v > 4 {
 					v = 4
 				}
-				legacy.Set_nox_server_connectionType_3596(v)
+				legacy.SetServerConnectionType_5D53A0(v)
 			}
 		case "MapCycle":
 			v, err := strconv.Atoi(kv.Value)
@@ -730,8 +730,8 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	sect.Set("MaxPacketLossPct", strconv.Itoa(int(memmap.Uint32(0x587000, 81280))))
 	sect.Set("SendMessageOfTheDay", strconv.Itoa(int(legacy.Get_nox_server_sendMotd_108752())))
 	sect.Set("MapCycle", strconv.Itoa(legacy.Sub_4D0D70()))
-	sect.Set("ConnectionType", strconv.Itoa(int(legacy.Get_nox_server_connectionType_3596())))
-	sect.Set("InternetUpdateRate", strconv.Itoa(nox_xxx_rateGet_40A6C0()))
+	sect.Set("ConnectionType", strconv.Itoa(int(legacy.ServerConnectionType_5D53A0())))
+	sect.Set("InternetUpdateRate", strconv.Itoa(serverUpdateRate_40A6C0()))
 	sect.Set("LessonLimit", sub_4337B0())
 	sect.Set("TimeLimit", sub_433820())
 	sect.Set("PlayerSkeletons", strconv.Itoa(int(*(*uint32)(unsafe.Pointer(&sst.PlayerSkeletons58)))))

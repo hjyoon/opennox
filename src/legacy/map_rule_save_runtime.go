@@ -36,7 +36,7 @@ func saveMapRules(filename string, settings *server.Settings2, rules *intrusiveL
 	}()
 
 	var online, mapDefaults server.Settings2
-	compareDefaults := serverNetworkMode != 0
+	compareDefaults := internetGameFlag_85B7B0 != 0
 	if compareDefaults {
 		online.Field0, mapDefaults.Field0 = settings.Field0, settings.Field0
 		readMapRuleDefaults(&online, nil, nil, ruleSourceInternet, mode)

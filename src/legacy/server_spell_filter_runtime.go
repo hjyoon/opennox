@@ -138,7 +138,7 @@ func setAllServerSpellFilters(names *gui.Window, enabled bool) {
 			}
 		}
 	}
-	if serverNetworkMode != 0 {
+	if internetGameFlag_85B7B0 != 0 {
 		var online server.Settings2
 		readMapRuleDefaults(&online, nil, nil, ruleSourceInternet, 6128)
 		for i := range mask.Vals {
@@ -170,7 +170,7 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 		Sub_459D50(1)
 		return
 	}
-	if serverNetworkMode != 0 {
+	if internetGameFlag_85B7B0 != 0 {
 		var online server.Settings2
 		readMapRuleDefaults(&online, nil, nil, ruleSourceInternet, 6128)
 		if !serverSpellFilterHas(unsafe.Pointer(&online.Field24), id) {

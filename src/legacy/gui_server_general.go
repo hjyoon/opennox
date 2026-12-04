@@ -56,7 +56,7 @@ func refreshServerGeneral4AD840() int32 {
 	if !usesInternetServerControls() {
 		return 0
 	}
-	conn := Get_nox_server_connectionType_3596()
+	conn := ServerConnectionType_5D53A0()
 	if conn < 1 || conn > 4 {
 		return 0
 	}
@@ -73,7 +73,7 @@ func refreshServerGeneral4AD840() int32 {
 		kind.Func94(gui.AsWindowPointerEvent(16385, unsafe.Pointer(label), ^uintptr(0)))
 	}
 	if g.OwnsWindow(rate) {
-		if result := rate.Func94(gui.AsWindowEvent(16394, uintptr(int64(4-headSettingsRate409470())), 0)); result != nil {
+		if result := rate.Func94(gui.AsWindowEvent(16394, uintptr(int64(4-serverUpdateRate_40A6C0())), 0)); result != nil {
 			return int32(result.EventRespC())
 		}
 	}
@@ -187,7 +187,7 @@ func serverGeneralEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventRes
 
 func handleServerGeneral(event int, pointer unsafe.Pointer, arg uintptr) int {
 	if event == 16393 {
-		headSettingsRateUpdate409470(4 - int32(arg))
+		setServerUpdateRate_40A6D0(4 - int32(arg))
 		return 0
 	}
 	sender := AsWindowP(pointer)
@@ -235,8 +235,8 @@ func handleServerGeneral(event int, pointer unsafe.Pointer, arg uintptr) int {
 		return 0
 	}
 	serverOptionEvent(kind, 16385, text, ^uintptr(0))
-	setServerConnectionType(int(selected + 1))
-	serverOptionEvent(rate, 16394, uintptr(4-headSettingsRate409470()), 0)
+	applyServerConnectionType(int(selected + 1))
+	serverOptionEvent(rate, 16394, uintptr(4-serverUpdateRate_40A6C0()), 0)
 	sender.SetHidden(true)
 	sender.Capture(false)
 	return 0

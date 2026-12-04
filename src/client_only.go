@@ -69,8 +69,8 @@ func sub_43CCA0() {
 	}
 	start := s.Frame()
 	c.Conn.RecvLoop(false)
-	if start != s.Frame() && legacy.Get_dword_5d4594_2650652() == 1 && !noxflags.HasGame(noxflags.GameHost) {
-		if v1 := legacy.Sub_40A710(1); sub_43C790() > v1 {
+	if start != s.Frame() && legacy.InternetGameFlag_85B7B0() == 1 && !noxflags.HasGame(noxflags.GameHost) {
+		if v1 := legacy.DefaultServerUpdateRate_40A710(1); sub_43C790() > v1 {
 			legacy.Sub_43CEB0()
 			v2 := memmap.Uint64(0x5D4594, 815740) + memmap.Uint64(0x587000, 91880)/uint64(sub_43C790())
 			if platformTicks() >= v2 {

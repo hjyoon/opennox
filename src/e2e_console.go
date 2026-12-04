@@ -151,7 +151,7 @@ func (sc *e2eScenario) CheckConsoleCommands(name string) {
 	sc.consoleCommand("SET CYCLE OFF", "", func() bool { return legacy.Sub_4D0D70() == 0 })
 	sc.consoleCommand("SET CYCLE ON", "", func() bool { return legacy.Sub_4D0D70() != 0 })
 	sc.consoleCommand("SET PLAYERS 7", "", func() bool { return legacy.Nox_xxx_servGetPlrLimit_409FA0() == 7 })
-	sc.consoleCommand("SET QUALITY lan", "", func() bool { return legacy.Get_nox_server_connectionType_3596() == 1 })
+	sc.consoleCommand("SET QUALITY lan", "", func() bool { return legacy.ServerConnectionType_5D53A0() == 1 })
 	sc.consoleCommand("SET FRAMERATELIMITER", "", func() bool { return useFrameLimit })
 	sc.consoleCommand("UNSET FRAMERATELIMITER", "", func() bool { return !useFrameLimit })
 	// E2E starts with the limiter disabled for its deterministic clock. Both

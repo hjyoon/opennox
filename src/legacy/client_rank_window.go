@@ -147,7 +147,7 @@ func clientRankMeasureColumns() *[5]int32 {
 	// GAME.EXE 46E8A4 measures a full nine-character account name in
 	// Westwood mode. Go's Westwood browser also uses the Network transport.
 	var secondary *uint16
-	if Get_dword_5d4594_2650652() != 0 || GetServer().S().Announce {
+	if InternetGameFlag_85B7B0() != 0 || GetServer().S().Announce {
 		secondary = alloc.InternCString16("(wwwwwwwww)")
 	} else {
 		secondary = clientRankLocalized("Flag", 1641)

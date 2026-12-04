@@ -32,5 +32,5 @@ func sub_40A6B0() C.int {
 
 //export sub_40A710
 func sub_40A710(value C.int) C.int {
-	return C.int(sub40A710Native(int32(value)))
+	return C.int(defaultServerUpdateRate_40A710(int32(value)))
 }

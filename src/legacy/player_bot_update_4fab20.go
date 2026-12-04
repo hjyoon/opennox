@@ -24,7 +24,7 @@ func playerBotRuntime4FAB20() server.PlayerBotRuntime4FAB20 {
 			return memmap.PtrT[server.Settings](playerRespawnSettingsBase4F7EF0, playerRespawnSettingsOffset4F7EF0)
 		},
 		NetworkMode: func() uint32 {
-			return uint32(Get_dword_5d4594_2650652())
+			return uint32(InternetGameFlag_85B7B0())
 		},
 		DefaultItems: func(unit *server.Object, first, second int32) {
 			_ = playerMakeDefItemsCall4EF7D0(unit, first, second)

@@ -12,7 +12,7 @@ func TestNetworkTables256V2LiveCgoRate(t *testing.T) {
 			continue
 		}
 		for _, pair := range row.Cases {
-			if got := Sub_40A710(int(int32(pair[0]))); got != pair[1] {
+			if got := DefaultServerUpdateRate_40A710(int(int32(pair[0]))); got != pair[1] {
 				t.Fatalf("rate %#x = %#x, GAME.EXE = %#x", pair[0], got, pair[1])
 			}
 		}

@@ -93,7 +93,7 @@ func handleGameConnectionTypeEvent(control *gui.Window) int {
 	if selected < 0 || selected >= gameConnectionTypes {
 		return 1
 	}
-	setServerConnectionType(selected + 1)
+	applyServerConnectionType(selected + 1)
 	win.StackPop()
 	win.Capture(false)
 	destroyClientWindow(win)
@@ -106,7 +106,7 @@ func handleGameConnectionTypeEvent(control *gui.Window) int {
 	return 1
 }
 
-func setServerConnectionType(kind int) {
-	Set_nox_server_connectionType_3596(kind)
-	headSettingsRateUpdate409470(sub40A710Native(int32(kind)))
+func applyServerConnectionType(connectionType int) {
+	SetServerConnectionType_5D53A0(connectionType)
+	setServerUpdateRate_40A6D0(defaultServerUpdateRate_40A710(int32(connectionType)))
 }

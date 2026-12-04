@@ -62,7 +62,7 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 	noxflags.ResetGame()
 	noxflags.ResetEngine()
 	noxflags.UnsetGamePlay(noxflags.GameplayFlag(math.MaxUint32))
-	Set_dword_5d4594_2650652(0)
+	SetInternetGameFlag_85B7B0(0)
 	playerDieAnkhType54D2B0 = 77              // Already-initialized native type-cache branch.
 	*memmap.PtrUint32(0x5D4594, 1567716) = 83 // Already-initialized Crown lookup.
 	var units [3]*server.Object

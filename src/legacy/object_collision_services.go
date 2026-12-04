@@ -267,7 +267,7 @@ func flagPickupBallRuntime4EA800(srv Server) server.FlagPickupBallRuntime4EA800 
 			return uint16(Nox_xxx_servGamedataGet_40A020(uint16(key)))
 		},
 		ObserverMode: func() uint32 {
-			return uint32(Get_dword_5d4594_2650652())
+			return uint32(InternetGameFlag_85B7B0())
 		},
 		ObserverUpdate: flagPickupObserverUpdate425CA0,
 		InformScore: func(code, netCode, teamID uint32) {

@@ -108,7 +108,7 @@ func TestPlayerHandleKotrDeath54DC40CgoNativeCrownTeamEntry(t *testing.T) {
 	noxflags.ResetGame()
 	noxflags.ResetEngine()
 	noxflags.UnsetGamePlay(noxflags.GameplayFlag(math.MaxUint32))
-	Set_dword_5d4594_2650652(0)
+	SetInternetGameFlag_85B7B0(0)
 	// Generated balance service input, not an edited stock/retained YAML file.
 	dataRoot := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dataRoot, "gamedata.yml"), []byte("KotRKingKillsKingPoints: 2.5\nKotRKingKillsPawnPoints: 1.5\nKotRPawnKillsKingPoints: -2.5\n"), 0600); err != nil {

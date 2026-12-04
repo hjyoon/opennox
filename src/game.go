@@ -296,7 +296,7 @@ func startServer() bool {
 		legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
 	}
 	legacy.Nox_xxx_cliSetMinimapZoom_472520(2300)
-	legacy.Sub_43AF50()
+	legacy.ResetInternetGameFlag_43AF50()
 	if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
 		nox_xxx_setContinueMenuOrHost_43DDD0(0)
 		nox_client_gui_flag_815132 = 0
@@ -776,10 +776,10 @@ func (s *Server) nox_xxx_gameTick_4D2580_server() bool {
 	defer s.RunTickHooks()
 	ticks := platformTicks()
 	v2 := false
-	if legacy.Get_dword_5d4594_2650652() == 0 {
+	if legacy.InternetGameFlag_85B7B0() == 0 {
 		s.NetList.ResetAllInd(netlist.Kind1)
 	} else {
-		v4 := nox_xxx_rateGet_40A6C0()
+		v4 := serverUpdateRate_40A6C0()
 		if legacy.Sub_416650() != 0 && legacy.Sub_41E2F0() == 8 {
 			v2 = true
 		}

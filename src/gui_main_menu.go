@@ -543,7 +543,7 @@ func nox_xxx_windowMainMenuProc_4A1DC0(a1 *gui.Window, ev gui.WindowEvent) gui.W
 				return nil
 			}
 			winMainMenuAnimTop.Func13Ptr = legacy.GetNoxGameShowConnection4AA270()
-			legacy.Sub_43AF50()
+			legacy.ResetInternetGameFlag_43AF50()
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 121:
 			path, ok := nox_game_setMovieFile_4CB230("intro.vqa")
@@ -586,7 +586,7 @@ func nox_xxx_windowMainMenuProc_4A1DC0(a1 *gui.Window, ev gui.WindowEvent) gui.W
 				return nil
 			}
 			winMainMenuAnimTop.Func13Ptr = legacy.GetNoxGameShowConnection4AA270()
-			legacy.Sub_43AF50()
+			legacy.ResetInternetGameFlag_43AF50()
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		default:
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)

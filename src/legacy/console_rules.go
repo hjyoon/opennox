@@ -239,9 +239,9 @@ func ConsoleSetConnectionQuality(rate int32, online bool) console.CommandLegacyF
 }
 
 func setConsoleConnectionQuality(rate int32, online bool) {
-	serverNetworkMode = uint32(bool2int(online))
-	headSettingsRateUpdate409470(sub40A710Native(rate))
-	Set_nox_server_connectionType_3596(int(rate))
+	internetGameFlag_85B7B0 = uint32(bool2int(online))
+	setServerUpdateRate_40A6D0(defaultServerUpdateRate_40A710(rate))
+	SetServerConnectionType_5D53A0(int(rate))
 	Sub_4AD840()
 }
 

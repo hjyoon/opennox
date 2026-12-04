@@ -131,7 +131,7 @@ var legacyWords = struct {
 	dword_5d4594_831256                   legacyUint32
 	nox_client_gui_flag_1556112           legacyUint32
 	nox_gameDisableMapDraw_5d4594_2650672 legacyUint32
-	nox_server_connectionType_3596        legacyUint32
+	serverConnectionType_5D53A0           legacyUint32
 	nox_server_sanctuaryHelp_54276        legacyUint32
 	nox_server_sendMotd_108752            legacyUint32
 	nox_wol_server_result_cnt_815088      legacyUint32

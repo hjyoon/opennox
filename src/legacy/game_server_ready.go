@@ -48,7 +48,7 @@ func gameServerReady4DD180(index int32) int {
 	}
 	if index == server.HostPlayerIndex && noxflags.HasGame(noxflags.GameModeChat) {
 		if gameSetupWindows.connection == nil && gameSetupWindows.help == nil {
-			if Get_nox_server_connectionType_3596() == 0 && usesInternetServerControls() {
+			if ServerConnectionType_5D53A0() == 0 && usesInternetServerControls() {
 				openGameConnectionType()
 			}
 			if gameSetupWindows.connection == nil {

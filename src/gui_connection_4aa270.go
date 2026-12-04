@@ -16,7 +16,7 @@ var winConnection4AA270 *connectionScreen4AA270
 
 // Original 59C56C was extracted from the blob; keep its primary mode in
 // Go-owned storage, separately from the legacy WOL predicate at 85B7B0.
-var connectionMode43AF50 uint32 = 2
+var connectionMode_59C56C uint32 = 2
 
 // Go owns callbacks and UI services; only native C function pointers are
 // stored in the C-allocated animation records.
@@ -53,11 +53,11 @@ func init() {
 	})
 }
 
-func connectionSetMode43AF50(mode int) {
+func setConnectionMode_43AF50(mode int) {
 	// GAME.EXE 43AF50 writes the primary mode at 59C56C, then stores the
 	// separate WOL predicate (mode == 1) at 85B7B0. Mode 2 is not WOL.
-	connectionMode43AF50 = uint32(mode)
-	legacy.Set_dword_5d4594_2650652(bool2int(mode == 1))
+	connectionMode_59C56C = uint32(mode)
+	legacy.SetInternetGameFlag_85B7B0(bool2int(mode == 1))
 }
 
 func noxGameShowConnection4AA270() int {
@@ -65,7 +65,7 @@ func noxGameShowConnection4AA270() int {
 		closeDialog:   sub_44A400,
 		pushState:     func(id gui.StateID) { noxClient.GameAddStateCode(id) },
 		enableOptions: sub_4A1A40,
-		setMode:       connectionSetMode43AF50,
+		setMode:       setConnectionMode_43AF50,
 		newWindow:     func() *gui.Window { return nox_new_window_from_file("ArnaMain.wnd", nil) },
 		setBackLabel:  func() { guiSetBackButtonText("OptsBack.wnd:Back") },
 		back: func() {

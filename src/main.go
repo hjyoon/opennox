@@ -288,7 +288,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	})
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient)
 	noxflags.SetEngine(noxflags.EngineSoftShadowEdge)
-	legacy.Sub_43AF50()
+	legacy.ResetInternetGameFlag_43AF50()
 	noxServer.SetTickRate(30)
 	noxServer.SetInitialFrame()
 	nox_ticks_reset_416D40()

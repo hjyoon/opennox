@@ -49,7 +49,7 @@ func playerUpdateScoreRuntime54D980(srv Server) server.PlayerUpdateScoreRuntime5
 		TeamChangeLessons: func(team *server.Team, value int32) {
 			s.TeamChangeLessons(team, int(value))
 		},
-		ObserverMode:   func() uint32 { return uint32(Get_dword_5d4594_2650652()) },
+		ObserverMode:   func() uint32 { return uint32(InternetGameFlag_85B7B0()) },
 		ObserverUpdate: flagPickupObserverUpdate425CA0,
 	}
 }

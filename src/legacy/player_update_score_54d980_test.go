@@ -115,7 +115,7 @@ func TestPlayerUpdateScore54D980CgoNativeEntry(t *testing.T) {
 	GetServer = func() Server { return bridge }
 	noxflags.ResetGame()
 	noxflags.ResetEngine()
-	Set_dword_5d4594_2650652(0)
+	SetInternetGameFlag_85B7B0(0)
 	var units [3]*server.Object
 	var players [3]*server.Player
 	for i := range units {

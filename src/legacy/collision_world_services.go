@@ -210,7 +210,7 @@ func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 		},
 		FlagStatus: Sub_4E82C0,
 		ObserverMode: func() uint32 {
-			return uint32(Get_dword_5d4594_2650652())
+			return uint32(InternetGameFlag_85B7B0())
 		},
 		ObserverUpdate: flagPickupObserverUpdate425CA0,
 		DetachInventory: func(owner, item *server.Object) {
@@ -252,7 +252,7 @@ func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 func homeBaseCollideRuntime4EBB80() server.HomeBaseCollideRuntime4EBB80 {
 	return server.HomeBaseCollideRuntime4EBB80{
 		ObserverMode: func() uint32 {
-			return uint32(Get_dword_5d4594_2650652())
+			return uint32(InternetGameFlag_85B7B0())
 		},
 		ObserverUpdate: flagPickupObserverUpdate425CA0,
 		MoveTo:         Nox_xxx_unitMove_4E7010,

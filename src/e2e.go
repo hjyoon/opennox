@@ -5541,7 +5541,7 @@ func (sc *e2eScenario) ArmRankWindow(name string) {
 				return
 			}
 		}
-		if noxServer.Announce || legacy.Get_dword_5d4594_2650652() != 0 {
+		if noxServer.Announce || legacy.InternetGameFlag_85B7B0() != 0 {
 			// GAME.EXE 46E8AE measures nine account characters and parentheses.
 			render := noxClient.r
 			nameWidth := render.GetStringSizeWrapped(render.GetFonts().AsFont(nil), "(wwwwwwwww)", 0).X

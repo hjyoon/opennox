@@ -499,7 +499,7 @@ func (s *Server) updateRemotePlayers() error {
 		}
 		if pl.PlayerUnit == s.Players.HostUnit() {
 			legacy.Nox_xxx_netImportant_4E5770(byte(pl.Index()), 1)
-		} else if legacy.Get_dword_5d4594_2650652() == 0 || (s.Frame()%uint32(nox_xxx_rateGet_40A6C0()) == 0) || noxflags.HasGame(noxflags.GameFlag4) {
+		} else if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0()) == 0) || noxflags.HasGame(noxflags.GameFlag4) {
 			s.NetStr.ByPlayer(pl).FlushAndPoll()
 		}
 	}
@@ -525,7 +525,7 @@ func (s *Server) nox_xxx_netUpdate_518EE0(u *server.Object) {
 	if pind != server.HostPlayerIndex && ((s.Frame()+uint32(pind))%s.SecToFrames(15)) == 0 {
 		s.netReportUnitHeightNative4D9020(pind, u)
 	}
-	if legacy.Get_dword_5d4594_2650652() == 0 || (s.Frame()%uint32(nox_xxx_rateGet_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameFlag4) {
+	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameFlag4) {
 		if pl.Field3680&0x40 != 0 {
 			buf, err := netmsg.Append(nil, &noxnet.MsgFullTimestamp{
 				T: noxnet.Timestamp(s.Frame()),
@@ -545,7 +545,7 @@ func (s *Server) nox_xxx_netUpdate_518EE0(u *server.Object) {
 			nox_netlist_addToMsgListSrv(pind, buf)
 		}
 	}
-	if legacy.Get_dword_5d4594_2650652() == 0 || u == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameFlag4) || (s.Frame()%uint32(nox_xxx_rateGet_40A6C0())) == 0 {
+	if legacy.InternetGameFlag_85B7B0() == 0 || u == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameFlag4) || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 {
 		if pl.Field3680&3 != 0 || noxflags.HasEngine(noxflags.EngineReplayRead) {
 			if !s.nox_xxx_netPlayerObjSendCamera_519330(u) {
 				return
@@ -599,7 +599,7 @@ func (s *Server) nox_xxx_netUpdate_518EE0(u *server.Object) {
 			}
 		}
 	}
-	if legacy.Get_dword_5d4594_2650652() == 0 || (s.Frame()%uint32(nox_xxx_rateGet_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameFlag4) {
+	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameFlag4) {
 		s.spells.walls.changeOrAddRemoteWalls(pl)
 		legacy.Sub_511100(pl.Index())
 	}

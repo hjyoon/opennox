@@ -192,11 +192,13 @@ func headSettingsSetPass409470(src unsafe.Pointer) unsafe.Pointer {
 	runtime.KeepAlive(src)
 	return dst
 }
-func headSettingsRate409470() int32 { return int32(*(*uint32)(headSettingsCell409470(0x587000, 4728))) }
-func headSettingsRateUpdate409470(v int32) int32 {
-	p := (*uint32)(headSettingsCell409470(0x587000, 4728))
-	result := int32(*p)
-	if uint32(v) != *p {
+func serverUpdateRate_40A6C0() int32 {
+	return int32(*(*uint32)(headSettingsCell409470(0x587000, 4728)))
+}
+func setServerUpdateRate_40A6D0(rate int32) int32 {
+	storedRate := (*uint32)(headSettingsCell409470(0x587000, 4728))
+	result := int32(*storedRate)
+	if uint32(rate) != *storedRate {
 		result = 0
 		if headSettingsFlags409470(0x20000) {
 			result = headSettingsNotify409470(159)
@@ -204,6 +206,6 @@ func headSettingsRateUpdate409470(v int32) int32 {
 	}
 	// In particular, callbacks see the OLD rate and their mutation is then
 	// overwritten by the supplied DWORD exactly as in the prior C body.
-	*p = uint32(v)
+	*storedRate = uint32(rate)
 	return result
 }

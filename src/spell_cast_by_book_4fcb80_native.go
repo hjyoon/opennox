@@ -274,7 +274,7 @@ func nox_xxx_spellCastByBook_4FCB80() {
 			return s.Spells.DefByInd(id).Def.Phonemes
 		},
 		loadSuppress: func() uint32 {
-			return uint32(legacy.Get_dword_5d4594_2650652())
+			return uint32(legacy.InternetGameFlag_85B7B0())
 		},
 		broadcast: func(object *server.Object, phoneme int8) {
 			s.PlayerPhonemeBroadcast4FC960(object, phoneme)

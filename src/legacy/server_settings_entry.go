@@ -12,7 +12,7 @@ func Nox_server_gameUnsetMapLoad_40A690() { headSettingsDirty409470(0) }
 
 func Nox_server_gameDoSwitchMap_40A680() int { return int(headSettingsDirtyGet409470()) }
 
-func Sub_43AF50() { Set_dword_5d4594_2650652(0) }
+func ResetInternetGameFlag_43AF50() { SetInternetGameFlag_85B7B0(0) }
 
 func Nox_xxx_gameSetMapPath_409D70(path string) {
 	headSettingsSetPath409470(unsafe.Pointer(alloc.InternCString(path)))
@@ -50,6 +50,6 @@ func Nox_server_doPlayersAutoRespawn_40A5F0() int { return int(headSettingsRespa
 
 func Nox_xxx_getServerSubFlags_409E60() uint32 { return uint32(headSettingsSubflags409470()) }
 
-func Nox_xxx_rateUpdate_40A6D0(value int) { headSettingsRateUpdate409470(int32(value)) }
+func SetServerUpdateRate_40A6D0(value int) { setServerUpdateRate_40A6D0(int32(value)) }
 
 func Sub_409EC0(value int) { sub409EC0Native(int32(value)) }

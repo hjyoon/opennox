@@ -14,7 +14,7 @@ import (
 	"github.com/opennox/opennox/v1/server/netlib"
 )
 
-func nox_xxx_rateGet_40A6C0() int {
+func serverUpdateRate_40A6C0() int {
 	return int(memmap.Uint32(0x587000, 4728))
 }
 
@@ -199,7 +199,7 @@ func (s *Server) sendPoll(conn netlib.StreamID, buf []byte) int {
 		}
 	}
 	for b := s.NetList.ByInd(pli, netlist.Kind1).Get(); len(b) != 0; b = s.NetList.ByInd(pli, netlist.Kind1).Get() {
-		if b[0] != byte(netmsg.MSG_FX_SENTRY_RAY) || legacy.Get_dword_5d4594_2650652() != 1 || (s.Frame()%uint32(nox_xxx_rateGet_40A6C0()) == 0) {
+		if b[0] != byte(netmsg.MSG_FX_SENTRY_RAY) || legacy.InternetGameFlag_85B7B0() != 1 || (s.Frame()%uint32(serverUpdateRate_40A6C0()) == 0) {
 			n := copyFull(buf[off:], b)
 			if n == 0 {
 				return off
@@ -208,7 +208,7 @@ func (s *Server) sendPoll(conn netlib.StreamID, buf []byte) int {
 		}
 	}
 	netPlayerBufSize = off
-	if legacy.Get_dword_5d4594_2650652() == 0 || (s.Frame()%uint32(nox_xxx_rateGet_40A6C0()) == 0) || noxflags.HasGame(noxflags.GameFlag4) {
+	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0()) == 0) || noxflags.HasGame(noxflags.GameFlag4) {
 		legacy.Nox_xxx_netImportant_4E5770(byte(pli), 1)
 		for b := s.NetList.ByInd(pli, netlist.Kind1).Get(); len(b) != 0; b = s.NetList.ByInd(pli, netlist.Kind1).Get() {
 			n := copyFull(buf[off:], b)

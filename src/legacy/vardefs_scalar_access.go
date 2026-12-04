@@ -109,8 +109,8 @@ func Get_nox_server_sendMotd_108752() int {
 	return int(legacyWords.nox_server_sendMotd_108752)
 }
 
-func Get_nox_server_connectionType_3596() int {
-	return int(legacyWords.nox_server_connectionType_3596)
+func ServerConnectionType_5D53A0() int {
+	return int(legacyWords.serverConnectionType_5D53A0)
 }
 
 func Get_dword_5d4594_816340() int {
@@ -367,8 +367,8 @@ func Set_nox_server_sendMotd_108752(v int) {
 	legacyWords.nox_server_sendMotd_108752 = legacyUint32(v)
 }
 
-func Set_nox_server_connectionType_3596(v int) {
-	legacyWords.nox_server_connectionType_3596 = legacyUint32(v)
+func SetServerConnectionType_5D53A0(v int) {
+	legacyWords.serverConnectionType_5D53A0 = legacyUint32(v)
 }
 
 func Set_dword_5d4594_2650676(v int) {

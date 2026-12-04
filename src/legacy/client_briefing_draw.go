@@ -79,7 +79,7 @@ func drawQuestScoreRow(font unsafe.Pointer, row *questWinRow450770, rank int, x,
 	drawBriefingWrappedText(font, &text[0], x, y, width, lineHeight)
 
 	format := alloc.InternCString16(" %d")
-	labelWidth := int32(*questWinWidthSlot450770())
+	labelWidth := int32(*questWinStatLabelWidthSlot_69F970())
 	y += spacing + spacing/2
 	fields := [...]struct {
 		key   string
@@ -113,7 +113,7 @@ func drawQuestBriefingScore(draw *gui.WindowData) int32 {
 	copyLegacyWide(&title[0], briefingLocalizedText("GUIBrief.c:GauntletStatTitle"))
 	copyLegacyWide(&details[0], briefingLocalizedText("Noxworld.c:Stage"))
 	appendLegacyWide(&details[0], alloc.InternCString16(" "))
-	appendLegacyWide(&details[0], alloc.InternCString16(strconv.FormatInt(int64(memmap.Int32(0x5D4594, 831228)), 10)))
+	appendLegacyWide(&details[0], alloc.InternCString16(strconv.FormatInt(int64(memmap.Int32(0x5D4594, questWinStageOffset_69F490)), 10)))
 	formatBriefingText(&text[0], briefingPairFormat, formatValue{text: unsafe.Pointer(&title[0])}, formatValue{text: unsafe.Pointer(&details[0])})
 	tw, lineHeight := briefingMeasure(font, &text[0])
 	setBriefingTextColor(Get_nox_color_white_2523948())
@@ -142,7 +142,7 @@ func drawQuestBriefingScore(draw *gui.WindowData) int32 {
 		drawQuestScoreRow(font, &row, i+1, x, y, nameWidth, rowWidth, lineHeight, spacing)
 	}
 
-	total := int32(memmap.Uint32(0x5D4594, 832356))
+	total := int32(memmap.Uint32(0x5D4594, questWinTotalSecretsOffset_69F8F8))
 	formatBriefingText(&title[0], briefingLocalizedText("GeneralPrint:SecretsTotal"), formatValue{number: int32(total)})
 	tw, th := briefingMeasure(font, &title[0])
 	setBriefingTextColor(Get_nox_color_orange_2614256())
@@ -168,7 +168,7 @@ func drawQuestBriefingScore(draw *gui.WindowData) int32 {
 	tw, th = briefingMeasure(font, &text[0])
 	setBriefingTextColor(Get_nox_color_orange_2614256())
 	drawBriefingText(font, &text[0], originX+320-tw/2, originY+2*(225-th))
-	return briefingContinue(font, &legacyAddressableWords.dword_587000_122956, originY+450)
+	return briefingContinue(font, &legacyAddressableWords.questWinContinueVisible_5A504C, originY+450)
 }
 
 func drawQuestBriefingStage(draw *gui.WindowData) int32 {
@@ -178,12 +178,12 @@ func drawQuestBriefingStage(draw *gui.WindowData) int32 {
 	setBriefingTextColor(Get_nox_color_white_2523948())
 	copyLegacyWide(&format[0], briefingLocalizedText("Noxworld.c:Stage"))
 	appendLegacyWide(&format[0], alloc.InternCString16(" %d"))
-	formatBriefingText(&stage[0], &format[0], formatValue{number: memmap.Int32(0x5D4594, 832468)})
+	formatBriefingText(&stage[0], &format[0], formatValue{number: memmap.Int32(0x5D4594, questBriefingStageOffset_69F968)})
 	tw, th := briefingMeasure(font, &stage[0])
 	drawBriefingText(font, &stage[0], width/2-tw/2, height/2+3*(th-80))
-	if message := (*uint16)(*memmap.PtrPtr(0x5D4594, 832464)); message != nil {
+	if message := (*uint16)(*memmap.PtrPtr(0x5D4594, questBriefingTextOffset_69F964)); message != nil {
 		tw, th = briefingMeasure(font, message)
 		drawBriefingText(font, message, width/2-tw/2, height/2+3*(80-th))
 	}
-	return briefingContinue(font, &legacyAddressableWords.nox_xxx_aSpellphoneme_3_587000_123008, (height-480)/2+462)
+	return briefingContinue(font, &legacyAddressableWords.questStageContinueVisible_5A5080, (height-480)/2+462)
 }

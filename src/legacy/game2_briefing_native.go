@@ -187,15 +187,19 @@ func sub_450AD0(image *C.nox_video_bag_image_t) *C.nox_video_bag_image_t {
 
 //export sub_450AF0
 func sub_450AF0(text *C.wchar2_t) *C.wchar2_t {
-	*memmap.PtrPtr(0x5D4594, 832464) = unsafe.Pointer(text)
+	*memmap.PtrPtr(0x5D4594, questBriefingTextOffset_69F964) = unsafe.Pointer(text)
 	return text
 }
 
 //export nox_gui_setQuestStage_450B00
-func nox_gui_setQuestStage_450B00(value C.int) { *memmap.PtrUint32(0x5D4594, 832468) = uint32(value) }
+func nox_gui_setQuestStage_450B00(value C.int) {
+	*memmap.PtrUint32(0x5D4594, questBriefingStageOffset_69F968) = uint32(value)
+}
 
 //export nox_gui_getQuestStage_450B10
-func nox_gui_getQuestStage_450B10() C.int { return C.int(memmap.Uint32(0x5D4594, 832468)) }
+func nox_gui_getQuestStage_450B10() C.int {
+	return C.int(memmap.Uint32(0x5D4594, questBriefingStageOffset_69F968))
+}
 
 func init() {
 	briefingWindowCallbacks.focus = unsafe.Pointer(C.nox_xxx_wndProc_44E6E0)

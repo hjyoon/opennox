@@ -38,6 +38,6 @@ func questWinCompareRows450960(a, b *questWinRowBytes450770) int {
 	return cmp.Compare(binary.LittleEndian.Uint32(b[score:]), binary.LittleEndian.Uint32(a[score:]))
 }
 
-func questWinWidthSlot450770() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_832476))
+func questWinStatLabelWidthSlot_69F970() *uint32 {
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.questWinStatLabelWidth_69F970))
 }

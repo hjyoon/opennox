@@ -48,7 +48,7 @@ func TestQuestStartBriefing450A30NativePacketAndCStorage(t *testing.T) {
 	t.Cleanup(freeText)
 	imageSlot, textSlot := memmap.PtrPtr(0x5D4594, 832460), memmap.PtrPtr(0x5D4594, 832464)
 	stageSlot := (*uint32)(memmap.Ptr(0x5D4594 + 832468))
-	stateSlot := questStartBriefingStatePtr450A30()
+	stateSlot := questStageEndSoundSlot_69F974()
 	oldImage, oldText, oldStage, oldState := *imageSlot, *textSlot, *stageSlot, *stateSlot
 	oldCall, oldLoader := questStartBriefingCall450A30, Nox_xxx_gLoadImg
 	t.Cleanup(func() {

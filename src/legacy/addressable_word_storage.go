@@ -4,7 +4,7 @@ import "github.com/opennox/opennox/v1/legacy/common/alloc"
 
 // Callbacks and fixtures retain addresses in this storage. Each word has PE32 width.
 type legacyAddressableWordState struct {
-	dword_587000_122956                     uint32
+	questWinContinueVisible_5A504C          uint32 // GAME.EXE 0044F059 toggles the continue prompt on the score screen.
 	dword_587000_292488                     uint32
 	dword_587000_292492                     uint32
 	inventoryAutoMapThingIndex_6D7C30       uint32 // GAME.EXE 0x466138 caches the AutoMap type.
@@ -43,15 +43,15 @@ type legacyAddressableWordState struct {
 	dword_5d4594_741652                     uint32
 	wolKickedNoticePending_69B58C           uint32 // GAME.EXE 0x43B73F saves the kick notice until the browser window exists.
 	wolTimeoutNoticePending_69B590          uint32 // GAME.EXE 0x43B7AF saves the timeout notice until the browser window exists.
-	dword_5d4594_831276                     uint32
-	dword_5d4594_832476                     uint32
-	dword_5d4594_832480                     uint32
+	briefingScrollYBits_69F4C0              uint32 // GAME.EXE 0044E700 stores the current briefing text Y as float bits.
+	questWinStatLabelWidth_69F970           uint32 // GAME.EXE 0045093C caps the score label width at 85 pixels.
+	questStageEndSoundPending_69F974        uint32 // GAME.EXE 00450A05 requests the sound played at 0044E823.
 	nox_client_fadeObjects_80836            uint32
 	nox_client_highResFloors_154952         uint32
 	nox_client_highResFrontWalls_80820      uint32
 	nox_client_translucentFrontWalls_805844 uint32
 	nox_wol_servers_sorting_166704          uint32
-	nox_xxx_aSpellphoneme_3_587000_123008   uint32
+	questStageContinueVisible_5A5080        uint32 // GAME.EXE 0044F23A toggles the continue prompt on the stage screen.
 	nox_xxx_minimap_587000_149232           uint32
 	floorStampPass_5ACD44                   uint32
 }
@@ -59,16 +59,16 @@ type legacyAddressableWordState struct {
 var legacyAddressableWords = func() *legacyAddressableWordState {
 	state, _ := alloc.New(legacyAddressableWordState{})
 	*state = legacyAddressableWordState{
-		dword_587000_122956:                   0x1,
-		dword_587000_292488:                   0x42200000,
-		dword_587000_292492:                   0x42c80000,
-		nox_client_fadeObjects_80836:          1,
-		nox_client_highResFloors_154952:       1,
-		nox_client_highResFrontWalls_80820:    0x1,
-		nox_wol_servers_sorting_166704:        0x6,
-		nox_xxx_aSpellphoneme_3_587000_123008: 0x1,
-		nox_xxx_minimap_587000_149232:         0x456,
-		floorStampPass_5ACD44:                 0xffffffff,
+		questWinContinueVisible_5A504C:     0x1,
+		dword_587000_292488:                0x42200000,
+		dword_587000_292492:                0x42c80000,
+		nox_client_fadeObjects_80836:       1,
+		nox_client_highResFloors_154952:    1,
+		nox_client_highResFrontWalls_80820: 0x1,
+		nox_wol_servers_sorting_166704:     0x6,
+		questStageContinueVisible_5A5080:   0x1,
+		nox_xxx_minimap_587000_149232:      0x456,
+		floorStampPass_5ACD44:              0xffffffff,
 	}
 	return state
 }()

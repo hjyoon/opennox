@@ -35,7 +35,7 @@ func TestQuestWin450770CEntryFullPacketAndSignedReturn(t *testing.T) {
 }
 
 func TestQuestWin450770CEntryNativeStorageSparseSlotsAndLiveFont(t *testing.T) {
-	rows, width := questWinRows450770(), questWinWidthSlot450770()
+	rows, width := questWinRows450770(), questWinStatLabelWidthSlot_69F970()
 	total, stage := memmap.PtrUint32(0x5D4594, 832356), memmap.PtrUint32(0x5D4594, 831228)
 	oldRows, oldWidth, oldTotal, oldStage, oldCall := *rows, *width, *total, *stage, questWinCall450770
 	t.Cleanup(func() {

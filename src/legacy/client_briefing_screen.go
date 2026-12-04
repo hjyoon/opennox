@@ -22,6 +22,16 @@ const (
 	BriefingPlaybackStartedAtOffset_69F4D0 = 831292
 	// GAME.EXE 0044E630 checks this word before accepting briefing input.
 	briefingInputEnabledOffset_69F4A4 = 831248
+
+	briefingScrollStopYOffset_69F4C4    = 831280 // GAME.EXE 0045045B stores the resting text Y.
+	briefingPanelXOffset_69F4C8         = 831284 // GAME.EXE 0044E57F stores the horizontal panel origin.
+	briefingPanelYOffset_69F4CC         = 831288 // GAME.EXE 0044E597 stores the vertical panel origin.
+	questWinStageOffset_69F490          = 831228 // GAME.EXE 0045079E stores the stage in the score packet.
+	questWinTotalSecretsOffset_69F8F8   = 832356 // GAME.EXE 00450794 stores the total secrets in the score packet.
+	questBriefingImageOffset_69F960     = 832460 // GAME.EXE 00450AE5 stores the stage briefing image.
+	questBriefingTextOffset_69F964      = 832464 // GAME.EXE 00450AF4 stores the stage briefing text.
+	questBriefingStageOffset_69F968     = 832468 // GAME.EXE 00450B04 stores the stage number for the briefing.
+	questBriefingPageFlagsOffset_69F96C = 832472 // GAME.EXE 0044E73B reads the Quest page flags for drawing.
 )
 
 type game2BriefingHooks struct {
@@ -104,8 +114,8 @@ func RefreshLocalizedBriefing() {
 	layoutClientBriefingText(textWin, state.mode == 255)
 }
 
-func briefingPosition() *float32 {
-	return (*float32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_831276))
+func briefingScrollY_69F4C0() *float32 {
+	return (*float32)(unsafe.Pointer(&legacyAddressableWords.briefingScrollYBits_69F4C0))
 }
 
 func Sub_44E560() unsafe.Pointer {
@@ -115,8 +125,8 @@ func Sub_44E560() unsafe.Pointer {
 func createClientBriefing() *gui.Window {
 	width, height := clientDisplayStorageNative.width, clientDisplayStorageNative.height
 	x, y := (width-640)/2, (height-480)/2
-	*memmap.PtrInt32(0x5D4594, 831284) = x
-	*memmap.PtrInt32(0x5D4594, 831288) = y
+	*memmap.PtrInt32(0x5D4594, briefingPanelXOffset_69F4C8) = x
+	*memmap.PtrInt32(0x5D4594, briefingPanelYOffset_69F4CC) = y
 	outer := GetClient().Cli().GUI.NewWindowRaw(nil, 56, 0, 0, int(width), int(height), nil)
 	if fn := briefingWindowCallbacks.focus; fn != nil {
 		outer.SetInitializerC(fn)
@@ -141,8 +151,8 @@ func createClientBriefing() *gui.Window {
 	panel.SetPos(image.Pt(int(x), int(y)))
 	outer.OnCanvasResize(func(_, size image.Point) {
 		pos := size.Sub(image.Pt(640, 480)).Div(2)
-		*memmap.PtrInt32(0x5D4594, 831284) = int32(pos.X)
-		*memmap.PtrInt32(0x5D4594, 831288) = int32(pos.Y)
+		*memmap.PtrInt32(0x5D4594, briefingPanelXOffset_69F4C8) = int32(pos.X)
+		*memmap.PtrInt32(0x5D4594, briefingPanelYOffset_69F4CC) = int32(pos.Y)
 		outer.SetSize(size)
 		panel.SetPos(pos)
 	})
@@ -206,7 +216,7 @@ func handleBriefingInput(event int) int {
 	case 0:
 		outer.Capture(false)
 		GetClient().Cli().GUI.Focus(nil)
-		legacyWords.dword_5d4594_831256 = 1
+		legacyWords.briefingSaveWindowOpened_69F4AC = 1
 		ShowCampaignSaveWindow_46D580()
 	}
 	briefingStorage.outer.SetFunc93(nil)
@@ -214,13 +224,13 @@ func handleBriefingInput(event int) int {
 }
 
 func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
-	pos := briefingPosition()
+	scrollY := briefingScrollY_69F4C0()
 	if briefingStorage.mode == 255 {
-		*pos = float32(float64(*pos) - 1)
+		*scrollY = float32(float64(*scrollY) - 1)
 	}
-	win.SetPos(image.Pt(0, int(server.X87TruncateSignedDWORD419A70(*pos))))
-	applyCurrentRenderClip_49F6F0(memmap.Int32(0x5D4594, 831284), memmap.Int32(0x5D4594, 831288), 640, 480)
-	flags := memmap.Uint8(0x5D4594, 832472)
+	win.SetPos(image.Pt(0, int(server.X87TruncateSignedDWORD419A70(*scrollY))))
+	applyCurrentRenderClip_49F6F0(memmap.Int32(0x5D4594, briefingPanelXOffset_69F4C8), memmap.Int32(0x5D4594, briefingPanelYOffset_69F4CC), 640, 480)
+	flags := memmap.Uint8(0x5D4594, questBriefingPageFlagsOffset_69F96C)
 	switch {
 	case flags&1 != 0:
 		drawQuestBriefingScore(draw)
@@ -232,18 +242,18 @@ func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
 		gui.StaticTextDrawNoImage(win, draw)
 	}
 	applyCurrentRenderClip_49F6F0(0, 0, int32(Nox_getBackbufWidth()), int32(Nox_getBackbufHeight()))
-	if int64(*pos) <= int64(memmap.Int32(0x5D4594, 831280)) && briefingStorage.readyForDialogEnd == 1 &&
+	if int64(*scrollY) <= int64(memmap.Int32(0x5D4594, briefingScrollStopYOffset_69F4C4)) && briefingStorage.readyForDialogEnd == 1 &&
 		!Dialogs.DialogAudioActive_44D930() && uint64(uint32(PlatformTicks()))-memmap.Uint64(0x5D4594, BriefingPlaybackStartedAtOffset_69F4D0) > uint64(int32(Nox_client_getBriefDuration())) &&
 		(memmap.Uint32(0x5D4594, BriefingReadyToFinishOffset_69F97C) == 1 || flags&5 == 0) {
-		if flags&2 != 0 && legacyAddressableWords.dword_5d4594_832480 != 0 {
+		if flags&2 != 0 && legacyAddressableWords.questStageEndSoundPending_69F974 != 0 {
 			g2qSound(582, 100)
 		}
 		FinishBriefingPlayback_450580()
 		if briefingStorage.mode != 0 {
 			fadeInAfterBriefing()
-		} else if legacyWords.dword_5d4594_831256 == 0 {
+		} else if legacyWords.briefingSaveWindowOpened_69F4AC == 0 {
 			briefingStorage.outer.Capture(false)
-			legacyWords.dword_5d4594_831256 = 1
+			legacyWords.briefingSaveWindowOpened_69F4AC = 1
 			ShowCampaignSaveWindow_46D580()
 			briefingStorage.outer.SetFunc93(nil)
 		}
@@ -266,12 +276,12 @@ func layoutClientBriefingText(textWin *gui.Window, credits bool) {
 	font := textWin.DrawData().Font()
 	textHeight := renderer.GetStringSizeWrapped(font, alloc.GoString16(text), 480).Y
 	textWin.SetSize(image.Pt(640, textHeight))
-	height := memmap.PtrInt32(0x5D4594, 831280)
+	stopY := memmap.PtrInt32(0x5D4594, briefingScrollStopYOffset_69F4C4)
 	if credits {
-		*height = -20 - int32(textHeight)
+		*stopY = -20 - int32(textHeight)
 	} else {
-		*height = (480 - int32(renderer.FontHeight(font)) - int32(textHeight)) / 2
-		*briefingPosition() = float32(*height)
+		*stopY = (480 - int32(renderer.FontHeight(font)) - int32(textHeight)) / 2
+		*briefingScrollY_69F4C0() = float32(*stopY)
 	}
 }
 
@@ -281,8 +291,8 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 	state.active, state.readyForDialogEnd = 1, 1
 	state.textSlot = 0
 	*memmap.PtrUint32(0x5D4594, BriefingReadyToFinishOffset_69F97C) = 0
-	*memmap.PtrUint32(0x5D4594, 832472) = 0
-	legacyWords.dword_5d4594_831256 = 0
+	*memmap.PtrUint32(0x5D4594, questBriefingPageFlagsOffset_69F96C) = 0
+	legacyWords.briefingSaveWindowOpened_69F4AC = 0
 	*memmap.PtrUint8(0x5D4594, CampaignSaveStageOffset_69F4A8) = byte(screen + 1)
 	class := mode
 	if player != nil {
@@ -315,15 +325,15 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 		setBriefingText(textWin, memmap.PtrOff(0x5D4594, 832540))
 		switch {
 		case flags&1 != 0:
-			*memmap.PtrUint32(0x5D4594, 832472) = 1
+			*memmap.PtrUint32(0x5D4594, questBriefingPageFlagsOffset_69F96C) = 1
 			windowFieldImage(panel, loadBriefingImage("MenuSystemBG"), 1)
 		case flags&4 != 0:
-			*memmap.PtrUint32(0x5D4594, 832472) = 4
+			*memmap.PtrUint32(0x5D4594, questBriefingPageFlagsOffset_69F96C) = 4
 			windowFieldImage(panel, loadBriefingImage("GauntletInstructionBackground"), 1)
 		default:
-			*memmap.PtrUint32(0x5D4594, 832472) = 2
-			windowFieldImage(panel, *memmap.PtrPtr(0x5D4594, 832460), 1)
-			if text := *memmap.PtrPtr(0x5D4594, 832464); text != nil {
+			*memmap.PtrUint32(0x5D4594, questBriefingPageFlagsOffset_69F96C) = 2
+			windowFieldImage(panel, *memmap.PtrPtr(0x5D4594, questBriefingImageOffset_69F960), 1)
+			if text := *memmap.PtrPtr(0x5D4594, questBriefingTextOffset_69F964); text != nil {
 				setBriefingText(textWin, text)
 			}
 		}
@@ -347,7 +357,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 	}
 	layoutClientBriefingText(textWin, screen == 255)
 	if screen == 255 {
-		legacyAddressableWords.dword_5d4594_831276 = 1140457472
+		legacyAddressableWords.briefingScrollYBits_69F4C0 = 1140457472
 	}
 	stopPlaybackAudioVoices_431290()
 	legacyWords.briefingNarrationEnabled_69F48C = 0
@@ -359,7 +369,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 		seen := player.ChapterLossSeen(int(screen))
 		if *seen != 0 {
 			outer.Capture(false)
-			legacyWords.dword_5d4594_831256 = 1
+			legacyWords.briefingSaveWindowOpened_69F4AC = 1
 			ShowCampaignSaveWindow_46D580()
 			outer.SetFunc93(nil)
 		} else {

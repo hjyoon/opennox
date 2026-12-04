@@ -48,7 +48,7 @@ func TestQuestStageBriefing450980NativePacketCStorageAndFallback(t *testing.T) {
 	t.Cleanup(freeImage)
 	t.Cleanup(freeText)
 	imageSlot, textSlot := memmap.PtrPtr(0x5D4594, 832460), memmap.PtrPtr(0x5D4594, 832464)
-	stageSlot, stateSlot := memmap.PtrUint32(0x5D4594, 832468), questStartBriefingStatePtr450A30()
+	stageSlot, stateSlot := memmap.PtrUint32(0x5D4594, 832468), questStageEndSoundSlot_69F974()
 	oldImage, oldText, oldStage, oldState := *imageSlot, *textSlot, *stageSlot, *stateSlot
 	oldCall, oldLoader := questStageBriefingCall450980, Nox_xxx_gLoadImg
 	t.Cleanup(func() {

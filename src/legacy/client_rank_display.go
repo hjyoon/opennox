@@ -109,7 +109,7 @@ func clientRankFillDisplay(mode int, limit int32) {
 		switch mode {
 		case 1:
 			text := alloc.GoString16(clientRankLocalized("Noxworld.c:Stage", 1499))
-			alloc.StrCopyZero16(label[:], fmt.Sprintf("%s %d", text, int32(memmap.Uint32(0x5D4594, 832468))))
+			alloc.StrCopyZero16(label[:], fmt.Sprintf("%s %d", text, int32(memmap.Uint32(0x5D4594, questBriefingStageOffset_69F968))))
 		case 3:
 			var position uint8
 			if team != nil {

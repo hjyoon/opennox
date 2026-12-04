@@ -436,7 +436,7 @@ func updateArenaKickVote506F80(vote *gameVote) {
 	}
 	if target := game4VotePlayer(vote.targetUnit); target != nil {
 		Nox_xxx_playerCallDisconnect_4DEAB0(ntype.PlayerInd(target.PlayerInd), 4)
-		sub416770Native(15, unsafe.Pointer(&target.NameFinal[0]), unsafe.Pointer(&target.SerialBuf[0]))
+		addServerBan_416770(15, unsafe.Pointer(&target.NameFinal[0]), unsafe.Pointer(&target.SerialBuf[0]))
 	}
 	removeVote5067B0(vote)
 }
@@ -509,7 +509,7 @@ func updateQuestKickVote507100(vote *gameVote) {
 		}
 	}
 	SaveAndDisconnectQuestPlayer_4DCFB0(vote.targetUnit)
-	sub416770Native(15, unsafe.Pointer(&target.NameFinal[0]), unsafe.Pointer(&target.SerialBuf[0]))
+	addServerBan_416770(15, unsafe.Pointer(&target.NameFinal[0]), unsafe.Pointer(&target.SerialBuf[0]))
 	removeVote5067B0(vote)
 }
 

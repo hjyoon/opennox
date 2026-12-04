@@ -115,11 +115,11 @@ func refreshServerAccessUI455800() {
 	}
 	ownedServerWindowEvent(s.bannedUsers_6D39AC, 16399, 0, 0)
 	ownedServerWindowEvent(s.allowedUsers_6D39B0, 16399, 0, 0)
-	for p := sub4168E0Native(); p != nil; p = sub4168F0Native(p) {
+	for p := firstAllowedUser_4168E0(); p != nil; p = nextAllowedUser_4168F0(p) {
 		entry := (*accessAllowed416720)(p)
 		ownedServerWindowText(s.allowedUsers_6D39B0, 16397, unsafe.Pointer(&entry.Name[0]), ^uintptr(0))
 	}
-	for p := sub416900Native(); p != nil; p = sub416910Native(p) {
+	for p := firstBannedUser_416900(); p != nil; p = nextBannedUser_416910(p) {
 		entry := (*accessBanned416720)(p)
 		if entry.Serial[0] != 0 {
 			ownedServerWindowText(s.bannedUsers_6D39AC, 16397, unsafe.Pointer(&entry.Name[0]), ^uintptr(0))

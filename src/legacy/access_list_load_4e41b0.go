@@ -58,7 +58,7 @@ func loadAccessBanned4E42C0(file *binfile.File) bool {
 			copy(serialBuf[:len(serialBuf)-1], serial)
 			serialPtr = unsafe.Pointer(&serialBuf[0])
 		}
-		sub416770Native(0, unsafe.Pointer(&wide[0]), serialPtr)
+		addServerBan_416770(0, unsafe.Pointer(&wide[0]), serialPtr)
 	}
 }
 
@@ -69,7 +69,7 @@ func loadAccessAllowed4E4390(file *binfile.File) {
 			return
 		}
 		wide := accessListWideName4E41B0(name)
-		sub4168A0Native(unsafe.Pointer(&wide[0]))
+		addAllowedUser_4168A0(unsafe.Pointer(&wide[0]))
 	}
 }
 

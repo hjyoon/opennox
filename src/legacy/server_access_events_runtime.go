@@ -111,20 +111,20 @@ func pressServerAccessControl(id uint) {
 	case 10112:
 		text := unsafe.Pointer(accessInputText(s.accessNameEntry_6D39B8))
 		if s.bannedUsers_6D39AC == nil || s.bannedUsers_6D39AC.GetFlags().IsHidden() {
-			sub4168A0Native(text)
+			addAllowedUser_4168A0(text)
 		} else {
-			sub416770Native(0, text, nil)
+			addServerBan_416770(0, text, nil)
 		}
 		ownedServerWindowText(s.accessNameEntry_6D39B8, 16414, memmap.PtrOff(0x5D4594, 1045600), 0)
 	case 10113:
 		if s.closedCheckbox_6D39A4.DrawData().Field0&4 != 0 {
 			selected := int32(ownedServerWindowEvent(s.allowedUsers_6D39B0, 16404, 0, 0))
 			ownedServerWindowEvent(s.allowedUsers_6D39B0, 16398, uintptr(selected), 0)
-			sub416860Native(selected)
+			removeAllowedUserAt_416860(selected)
 		} else {
 			selected := int32(ownedServerWindowEvent(s.bannedUsers_6D39AC, 16404, 0, 0))
 			ownedServerWindowEvent(s.bannedUsers_6D39AC, 16398, uintptr(selected), 0)
-			sub416820Native(selected)
+			removeBannedUserAt_416820(selected)
 		}
 	case 10124:
 		control := (*byte)(unsafe.Add(serverAccessFlagsAddress_416630(), 2))
@@ -182,7 +182,7 @@ func disconnectServerAccessSelection(list *gui.Window, ban bool) {
 			Nox_xxx_playerCallDisconnect_4DEAB0(ntype.PlayerInd(player.Index()), 4)
 		}
 		if ban {
-			sub416770Native(0, unsafe.Pointer(name), unsafe.Pointer(&player.SerialBuf[0]))
+			addServerBan_416770(0, unsafe.Pointer(name), unsafe.Pointer(&player.SerialBuf[0]))
 		}
 	}
 }

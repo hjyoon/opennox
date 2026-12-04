@@ -10,9 +10,9 @@ func saveAccessList4E43F0(path string) bool {
 	defer file.Close()
 
 	file.WriteString("[Banned Users]\n")
-	for p := sub416900Native(); p != nil; p = sub416910Native(p) {
+	for p := firstBannedUser_416900(); p != nil; p = nextBannedUser_416910(p) {
 		entry := (*accessBanned416720)(p)
-		if entry.Expires != 0 {
+		if entry.ExpiresAtMillis != 0 {
 			continue
 		}
 		file.WriteString(accessListNameLine4E43F0(&entry.Name))
@@ -23,7 +23,7 @@ func saveAccessList4E43F0(path string) bool {
 		file.WriteString(serial + "\n")
 	}
 	file.WriteString("\n[Allowed Users]\n")
-	for p := sub4168E0Native(); p != nil; p = sub4168F0Native(p) {
+	for p := firstAllowedUser_4168E0(); p != nil; p = nextAllowedUser_4168F0(p) {
 		entry := (*accessAllowed416720)(p)
 		file.WriteString(accessListNameLine4E43F0(&entry.Name))
 	}

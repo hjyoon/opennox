@@ -95,7 +95,7 @@ func accessNameHex416720(name [26]uint16) string {
 func TestAccessListNativeCLayout416720(t *testing.T) {
 	var a accessAllowed416720
 	var b accessBanned416720
-	got := [6]uintptr{unsafe.Sizeof(a.List), unsafe.Sizeof(a), unsafe.Sizeof(b), unsafe.Offsetof(a.Name), unsafe.Offsetof(b.Expires), unsafe.Offsetof(b.Serial)}
+	got := [6]uintptr{unsafe.Sizeof(a.List), unsafe.Sizeof(a), unsafe.Sizeof(b), unsafe.Offsetof(a.Name), unsafe.Offsetof(b.ExpiresAtMillis), unsafe.Offsetof(b.Serial)}
 	if want := accessListNativeCLayout416720(); got != want {
 		t.Fatalf("named Go/C layout got=%v C=%v", got, want)
 	}
@@ -178,7 +178,7 @@ func TestAccessListNativePreservedC416720(t *testing.T) {
 					h.Clock = func() uint32 { events = append(events, fmt.Sprintf("clock:%d", clock)); return clock }
 					h.Refresh = func() unsafe.Pointer { events = append(events, "refresh"); return refresh }
 					h.Load = func(p unsafe.Pointer) int32 {
-						if p != accessListNativeConfig416720() {
+						if p != serverAccessListPath_594408() {
 							t.Fatal("actual config address")
 						}
 						events = append(events, "load")
@@ -203,7 +203,7 @@ func TestAccessListNativePreservedC416720(t *testing.T) {
 						}
 						for n := accessListNativeNext416720(&bh); n != nil; n = accessListNativeNext416720(n) {
 							b := (*accessBanned416720)(unsafe.Pointer(n))
-							out.Banned = append(out.Banned, accessControlNode416720{ID: role(unsafe.Pointer(n)), Name: accessNameHex416720(b.Name), Expires: b.Expires, Serial: hex.EncodeToString(b.Serial[:])})
+							out.Banned = append(out.Banned, accessControlNode416720{ID: role(unsafe.Pointer(n)), Name: accessNameHex416720(b.Name), Expires: b.ExpiresAtMillis, Serial: hex.EncodeToString(b.Serial[:])})
 						}
 						return out
 					}
@@ -246,27 +246,27 @@ func TestAccessListNativePreservedC416720(t *testing.T) {
 							} else {
 								switch entry {
 								case 0x416720:
-									sub416720Native()
+									processBanExpirations_416720()
 								case 0x416770:
-									p = sub416770Native(op.Value, np, sp)
+									p = addServerBan_416770(op.Value, np, sp)
 								case 0x416820:
-									sub416820Native(op.Value)
+									removeBannedUserAt_416820(op.Value)
 								case 0x416860:
-									p = sub416860Native(op.Value)
+									p = removeAllowedUserAt_416860(op.Value)
 								case 0x4168a0:
-									p = sub4168A0Native(np)
+									p = addAllowedUser_4168A0(np)
 								case 0x4168e0:
-									p = sub4168E0Native()
+									p = firstAllowedUser_4168E0()
 								case 0x4168f0:
-									p = sub4168F0Native(np)
+									p = nextAllowedUser_4168F0(np)
 								case 0x416900:
-									p = sub416900Native()
+									p = firstBannedUser_416900()
 								case 0x416910:
-									p = sub416910Native(np)
+									p = nextBannedUser_416910(np)
 								case 0x416920:
-									word = uint32(sub416920Native())
+									word = uint32(loadServerAccessLists_416920())
 								case 0x416950:
-									p = sub416950Native()
+									p = saveAndReleaseServerAccessLists_416950()
 								}
 							}
 						}
@@ -315,7 +315,7 @@ func TestAccessListNativePinnedCachedNext416720(t *testing.T) {
 			if backend == "C" {
 				got, _ = cfixture.AccessListFixtureCall416720(0x416950, 0, nil, nil)
 			} else {
-				got = sub416950Native()
+				got = saveAndReleaseServerAccessLists_416950()
 			}
 			if got != unsafe.Pointer(c) || !reflect.DeepEqual(freed, []unsafe.Pointer{unsafe.Pointer(a), unsafe.Pointer(b), unsafe.Pointer(c)}) || ah.Next != ah || bh.Next != bh {
 				t.Fatal("cached next/free order/full opaque return")
@@ -339,7 +339,7 @@ func TestAccessListNativeProductionOwner416720(t *testing.T) {
 	n := (*accessAllowed416720)(p)
 	accessListNativeInit416720(&n.List)
 	accessListNativeAppend416720(ah, &n.List)
-	if sub4168E0Native() != p || Nox_server_accessAllowedFirst_4168E0() != p || sub4168F0Native(p) != nil || Nox_server_accessAllowedNext_4168F0(p) != nil || sub416900Native() != nil {
+	if firstAllowedUser_4168E0() != p || Nox_server_accessAllowedFirst_4168E0() != p || nextAllowedUser_4168F0(p) != nil || Nox_server_accessAllowedNext_4168F0(p) != nil || firstBannedUser_416900() != nil {
 		t.Fatal("actual C owner and existing consumer identity")
 	}
 }
@@ -354,19 +354,19 @@ func TestAccessListNativeDefaultAllocations416720(t *testing.T) {
 	})
 	defer pop()
 	defer func() {
-		for sub4168E0Native() != nil {
-			sub416860Native(0)
+		for firstAllowedUser_4168E0() != nil {
+			removeAllowedUserAt_416860(0)
 		}
 	}()
 
 	name := [3]uint16{'A', 'B', 0}
-	sub4168A0Native(unsafe.Pointer(&name[0]))
-	owned := sub4168E0Native()
+	addAllowedUser_4168A0(unsafe.Pointer(&name[0]))
+	owned := firstAllowedUser_4168E0()
 	if owned == nil || (*accessAllowed416720)(owned).Name[1] != 'B' {
 		t.Fatal("Go allocation did not enter the allowed list intact")
 	}
 	removed, _ := cfixture.AccessListFixtureCall416720(0x416860, 0, nil, nil)
-	if removed != owned || sub4168E0Native() != nil || alloc.TryFreePtr(owned) {
+	if removed != owned || firstAllowedUser_4168E0() != nil || alloc.TryFreePtr(owned) {
 		t.Fatal("the public C entry did not release the Go allocation")
 	}
 
@@ -377,7 +377,7 @@ func TestAccessListNativeDefaultAllocations416720(t *testing.T) {
 	node := &(*accessAllowed416720)(foreign).List
 	accessListNativeInit416720(node)
 	accessListNativeAppend416720(allowed, node)
-	if sub416860Native(0) != foreign || sub4168E0Native() != nil {
+	if removeAllowedUserAt_416860(0) != foreign || firstAllowedUser_4168E0() != nil {
 		t.Fatal("the Go removal did not unlink the CRT record")
 	}
 }

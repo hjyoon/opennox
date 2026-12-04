@@ -37,44 +37,46 @@ func nox_access_banned_serial_416900(entry *C.nox_access_banned_entry_t) *C.char
 }
 
 //export sub_416720
-func sub_416720() { sub416720Native() }
+func sub_416720() { processBanExpirations_416720() }
 
 //export sub_416770
 func sub_416770(minutes C.int, name *C.wchar2_t, serial *C.nox_access_serial_char) *C.int {
-	return (*C.int)(sub416770Native(int32(minutes), unsafe.Pointer(name), unsafe.Pointer(serial)))
+	return (*C.int)(addServerBan_416770(int32(minutes), unsafe.Pointer(name), unsafe.Pointer(serial)))
 }
 
 //export sub_416820
-func sub_416820(index C.int) { sub416820Native(int32(index)) }
+func sub_416820(index C.int) { removeBannedUserAt_416820(int32(index)) }
 
 //export sub_416860
-func sub_416860(index C.int) *C.int { return (*C.int)(sub416860Native(int32(index))) }
+func sub_416860(index C.int) *C.int { return (*C.int)(removeAllowedUserAt_416860(int32(index))) }
 
 //export sub_4168A0
-func sub_4168A0(name *C.wchar2_t) *C.int { return (*C.int)(sub4168A0Native(unsafe.Pointer(name))) }
+func sub_4168A0(name *C.wchar2_t) *C.int {
+	return (*C.int)(addAllowedUser_4168A0(unsafe.Pointer(name)))
+}
 
 //export sub_4168E0
 func sub_4168E0() *C.nox_access_allowed_entry_t {
-	return (*C.nox_access_allowed_entry_t)(sub4168E0Native())
+	return (*C.nox_access_allowed_entry_t)(firstAllowedUser_4168E0())
 }
 
 //export sub_4168F0
 func sub_4168F0(p *C.nox_access_allowed_entry_t) *C.nox_access_allowed_entry_t {
-	return (*C.nox_access_allowed_entry_t)(sub4168F0Native(unsafe.Pointer(p)))
+	return (*C.nox_access_allowed_entry_t)(nextAllowedUser_4168F0(unsafe.Pointer(p)))
 }
 
 //export sub_416900
 func sub_416900() *C.nox_access_banned_entry_t {
-	return (*C.nox_access_banned_entry_t)(sub416900Native())
+	return (*C.nox_access_banned_entry_t)(firstBannedUser_416900())
 }
 
 //export sub_416910
 func sub_416910(p *C.nox_access_banned_entry_t) *C.nox_access_banned_entry_t {
-	return (*C.nox_access_banned_entry_t)(sub416910Native(unsafe.Pointer(p)))
+	return (*C.nox_access_banned_entry_t)(nextBannedUser_416910(unsafe.Pointer(p)))
 }
 
 //export sub_416920
-func sub_416920() C.int { return C.int(sub416920Native()) }
+func sub_416920() C.int { return C.int(loadServerAccessLists_416920()) }
 
 //export sub_416950
-func sub_416950() *C.int { return (*C.int)(sub416950Native()) }
+func sub_416950() *C.int { return (*C.int)(saveAndReleaseServerAccessLists_416950()) }

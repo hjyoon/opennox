@@ -230,7 +230,7 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 		return
 	}
 	if noxflags.HasGame(noxflags.GameOnline) {
-		legacy.Sub_416720()
+		legacy.ProcessBanExpirations_416720()
 		if !noxflags.HasGame(noxflags.GameModeChat) && sub_409F40(0x2000) {
 			s.Players.Camper.Update()
 		}
@@ -748,7 +748,7 @@ func (s *Server) newSession() error {
 	if legacy.Nox_xxx_monsterList_517520() == 0 {
 		return errors.New("nox_xxx_monsterList_517520 failed")
 	}
-	legacy.Sub_416920()
+	legacy.LoadServerAccessLists_416920()
 	if !noxflags.HasGame(noxflags.GameModeCoop) {
 		if err := s.listen(context.Background(), s.ServerPort()); err != nil {
 			return err
@@ -801,7 +801,7 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	legacy.FreeVotePool_506720()
 	s.S().MonsterSpawnFree50D820()
 	s.S().TradeFree50E300()
-	legacy.Sub_416950()
+	legacy.SaveAndReleaseServerAccessLists_416950()
 	s.Objs.FreeObjects()
 	s.FreeObjectTypes()
 	freeMapObjectTypeTOC_42BF80()

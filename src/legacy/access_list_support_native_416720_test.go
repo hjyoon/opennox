@@ -127,7 +127,7 @@ func TestAccessListSupportDefaultHeadsAndGC416720(t *testing.T) {
 				t.Fatalf("C-observed native sentinel links: %v", got)
 			}
 		}
-		if sub4168E0Native() != nil || sub416900Native() != nil {
+		if firstAllowedUser_4168E0() != nil || firstBannedUser_416900() != nil {
 			t.Fatal("existing Go list functions must recognize the actual empty sentinels")
 		}
 	}
@@ -217,7 +217,7 @@ func TestAccessListSupportExistingListInterop416720(t *testing.T) {
 			for _, p := range []unsafe.Pointer{firstName, secondName} {
 				var result unsafe.Pointer
 				if backend == "Go" {
-					result = sub4168A0Native(p)
+					result = addAllowedUser_4168A0(p)
 				} else {
 					result, _ = cfixture.AccessListFixtureCall416720(0x4168A0, 0, p, nil)
 				}
@@ -226,7 +226,7 @@ func TestAccessListSupportExistingListInterop416720(t *testing.T) {
 				}
 			}
 			if backend == "Go" {
-				sub416770Native(0, bannedName, serial)
+				addServerBan_416770(0, bannedName, serial)
 			} else {
 				cfixture.AccessListFixtureCall416720(0x416770, 0, bannedName, serial)
 			}
@@ -239,10 +239,10 @@ func TestAccessListSupportExistingListInterop416720(t *testing.T) {
 				if cfixture.AccessSupportFixtureHead416720(0) != unsafe.Pointer(ah) || cfixture.AccessSupportFixtureHead416720(1) != unsafe.Pointer(bh) {
 					t.Fatal("head lookup/GC must not reset or replace a populated owner")
 				}
-				if sub4168E0Native() != a || Nox_server_accessAllowedFirst_4168E0() != a || sub4168F0Native(a) != b || Nox_server_accessAllowedNext_4168F0(a) != b || Nox_server_accessAllowedNext_4168F0(b) != nil {
+				if firstAllowedUser_4168E0() != a || Nox_server_accessAllowedFirst_4168E0() != a || nextAllowedUser_4168F0(a) != b || Nox_server_accessAllowedNext_4168F0(a) != b || Nox_server_accessAllowedNext_4168F0(b) != nil {
 					t.Fatal("Go and public C traversal must share the full allowed links")
 				}
-				if sub416900Native() != ban || Nox_server_accessBannedFirst_416900() != ban || Nox_server_accessBannedNext_416910(ban) != nil {
+				if firstBannedUser_416900() != ban || Nox_server_accessBannedFirst_416900() != ban || Nox_server_accessBannedNext_416910(ban) != nil {
 					t.Fatal("Go and public C traversal must share the banned link")
 				}
 				if Nox_server_accessAllowedName_4168E0(a) != "Alpha" || Nox_server_accessAllowedName_4168E0(b) != "Omega Ω" || Nox_server_accessBannedName_416900(ban) != "Banned 中" || Nox_server_accessBannedSerial_416900(ban) != "serial-0001" {
@@ -259,7 +259,7 @@ func TestAccessListSupportExistingListInterop416720(t *testing.T) {
 			if backend == "Go" {
 				removed, _ = cfixture.AccessListFixtureCall416720(0x416860, 0, nil, nil)
 			} else {
-				removed = sub416860Native(0)
+				removed = removeAllowedUserAt_416860(0)
 			}
 			if removed != a || Nox_server_accessAllowedFirst_4168E0() != b || Nox_server_accessAllowedNext_4168F0(b) != nil {
 				t.Fatal("cross-entry removal must preserve the remaining native links")
@@ -268,7 +268,7 @@ func TestAccessListSupportExistingListInterop416720(t *testing.T) {
 			if backend == "Go" {
 				cfixture.AccessListFixtureCall416720(0x416950, 0, nil, nil)
 			} else {
-				sub416950Native()
+				saveAndReleaseServerAccessLists_416950()
 			}
 			if saves != 1 || !reflect.DeepEqual(freed, []unsafe.Pointer{a, b, ban}) {
 				t.Fatal("existing clear/save/free order across actual C owners")

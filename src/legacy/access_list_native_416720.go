@@ -9,16 +9,20 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-type accessListNode416720 struct{ Next, Prev, Owner *accessListNode416720 }
+type accessListNode416720 struct {
+	Next     *accessListNode416720 // PE32 +0x00. Next link read by GAME.EXE 00425944.
+	Prev     *accessListNode416720 // PE32 +0x04. Previous link initialized by 00425766.
+	Sentinel *accessListNode416720 // PE32 +0x08. Self-link marks a list head at 0042594A.
+}
 type accessAllowed416720 struct {
 	List accessListNode416720
-	Name [26]uint16
+	Name [26]uint16 // PE32 +0x0C. UTF-16 name copied when the entry is added.
 }
 type accessBanned416720 struct {
-	List    accessListNode416720
-	Name    [26]uint16
-	Expires uint64
-	Serial  [24]byte
+	List            accessListNode416720
+	Name            [26]uint16 // PE32 +0x0C. UTF-16 name copied when the entry is added.
+	ExpiresAtMillis uint64     // PE32 +0x40. Deadline read by 00416738 and 00416742.
+	Serial          [24]byte   // PE32 +0x48. Client serial stored by 004167B2 and 004167B9.
 }
 
 var (
@@ -39,7 +43,8 @@ func accessListNativeDefaultHead416720(banned bool) unsafe.Pointer {
 	return unsafe.Pointer(&accessListHeads416720[0])
 }
 
-func accessListNativeConfig416720() unsafe.Pointer {
+// GAME.EXE 00416934 passes this path to the access-list loader.
+func serverAccessListPath_594408() unsafe.Pointer {
 	return memmap.PtrSizeOff(0x587000, 54280, 4)
 }
 
@@ -88,14 +93,14 @@ func accessListNativeHead416720(banned bool) *accessListNode416720 {
 	}
 	return (*accessListNode416720)(accessListNativeDefaultHead416720(banned))
 }
-func accessListNativeClear416720(n *accessListNode416720) { n.Next = n; n.Prev = n; n.Owner = n }
-func accessListNativeInit416720(n *accessListNode416720)  { n.Next = n; n.Prev = n; n.Owner = nil }
+func accessListNativeClear416720(n *accessListNode416720) { n.Next = n; n.Prev = n; n.Sentinel = n }
+func accessListNativeInit416720(n *accessListNode416720)  { n.Next = n; n.Prev = n; n.Sentinel = nil }
 func accessListNativeNext416720(n *accessListNode416720) *accessListNode416720 {
 	if n == nil {
 		return nil
 	}
 	next := n.Next
-	if next != nil && next == next.Owner {
+	if next != nil && next == next.Sentinel {
 		return nil
 	}
 	return next
@@ -152,8 +157,7 @@ func accessListNativeRefresh416720() unsafe.Pointer {
 	return nil
 }
 func accessListNativeCopyName416720(dst unsafe.Pointer, src unsafe.Pointer) {
-	// Preserve the original unbounded UTF16 copy. Public callers provide a
-	// terminated name fitting26 code units; this port adds no truncation guard.
+	// The original copy expects a terminated name fitting in 26 UTF-16 code units.
 	for i := uintptr(0); ; i += 2 {
 		v := *(*uint16)(unsafe.Add(src, i))
 		*(*uint16)(unsafe.Add(dst, i)) = v
@@ -163,19 +167,19 @@ func accessListNativeCopyName416720(dst unsafe.Pointer, src unsafe.Pointer) {
 	}
 	runtime.KeepAlive(src)
 }
-func sub416720Native() {
+func processBanExpirations_416720() {
 	index := int32(0)
-	for n := sub416900Native(); n != nil; {
-		next := sub416910Native(n) // Cache before expiry read/clock/removal.
-		expires := (*accessBanned416720)(n).Expires
+	for n := firstBannedUser_416900(); n != nil; {
+		next := nextBannedUser_416910(n) // Cache before expiry read/clock/removal.
+		expires := (*accessBanned416720)(n).ExpiresAtMillis
 		if expires != 0 && uint64(accessListNativeClock416720()) > expires {
-			sub416820Native(index)
+			removeBannedUserAt_416820(index)
 		}
 		index++
 		n = next
 	}
 }
-func sub416770Native(minutes int32, name, serial unsafe.Pointer) unsafe.Pointer {
+func addServerBan_416770(durationMinutes int32, nameUTF16, serialCString unsafe.Pointer) unsafe.Pointer {
 	head := accessListNativeHead416720(true)
 	p := accessListNativeAlloc416720(unsafe.Sizeof(accessBanned416720{}))
 	if p == nil {
@@ -183,13 +187,13 @@ func sub416770Native(minutes int32, name, serial unsafe.Pointer) unsafe.Pointer 
 	}
 	n := (*accessBanned416720)(p)
 	accessListNativeInit416720(&n.List)
-	accessListNativeCopyName416720(unsafe.Pointer(&n.Name[0]), name)
-	if serial != nil {
+	accessListNativeCopyName416720(unsafe.Pointer(&n.Name[0]), nameUTF16)
+	if serialCString != nil {
 		ended := false
 		for i := 0; i < 23; i++ {
 			var b byte
 			if !ended {
-				b = *(*byte)(unsafe.Add(serial, i))
+				b = *(*byte)(unsafe.Add(serialCString, i))
 				ended = b == 0
 			}
 			n.Serial[i] = b
@@ -199,24 +203,24 @@ func sub416770Native(minutes int32, name, serial unsafe.Pointer) unsafe.Pointer 
 		n.Serial[0] = 0
 	}
 	accessListNativeAppend416720(head, &n.List)
-	if minutes != 0 {
-		n.Expires = 60000*uint64(minutes) + uint64(accessListNativeClock416720())
+	if durationMinutes != 0 {
+		n.ExpiresAtMillis = 60000*uint64(durationMinutes) + uint64(accessListNativeClock416720())
 	} else {
-		n.Expires = 0
+		n.ExpiresAtMillis = 0
 	}
 	result := accessListNativeRefresh416720()
-	runtime.KeepAlive(name)
-	runtime.KeepAlive(serial)
+	runtime.KeepAlive(nameUTF16)
+	runtime.KeepAlive(serialCString)
 	return result
 }
-func sub416820Native(index int32) {
-	n := sub416900Native()
+func removeBannedUserAt_416820(index int32) {
+	n := firstBannedUser_416900()
 	if n == nil {
 		return
 	}
 	for index != 0 {
 		index--
-		n = sub416910Native(n)
+		n = nextBannedUser_416910(n)
 		if n == nil {
 			return
 		}
@@ -224,13 +228,13 @@ func sub416820Native(index int32) {
 	accessListNativeRemove416720((*accessListNode416720)(n))
 	accessListNativeFree416720(n)
 }
-func sub416860Native(index int32) unsafe.Pointer {
-	result := sub4168E0Native()
+func removeAllowedUserAt_416860(index int32) unsafe.Pointer {
+	result := firstAllowedUser_4168E0()
 	n := result
 	if n != nil {
 		for index != 0 {
 			index--
-			result = sub4168F0Native(n)
+			result = nextAllowedUser_4168F0(n)
 			n = result
 			if n == nil {
 				return nil
@@ -243,7 +247,7 @@ func sub416860Native(index int32) unsafe.Pointer {
 	// callers/tests must never dereference it after Free.
 	return result
 }
-func sub4168A0Native(name unsafe.Pointer) unsafe.Pointer {
+func addAllowedUser_4168A0(nameUTF16 unsafe.Pointer) unsafe.Pointer {
 	head := accessListNativeHead416720(false)
 	p := accessListNativeAlloc416720(unsafe.Sizeof(accessAllowed416720{}))
 	if p == nil {
@@ -251,34 +255,34 @@ func sub4168A0Native(name unsafe.Pointer) unsafe.Pointer {
 	}
 	n := (*accessAllowed416720)(p)
 	accessListNativeInit416720(&n.List)
-	accessListNativeCopyName416720(unsafe.Pointer(&n.Name[0]), name)
+	accessListNativeCopyName416720(unsafe.Pointer(&n.Name[0]), nameUTF16)
 	accessListNativeAppend416720(head, &n.List)
 	result := accessListNativeRefresh416720()
-	runtime.KeepAlive(name)
+	runtime.KeepAlive(nameUTF16)
 	return result
 }
-func sub4168E0Native() unsafe.Pointer {
+func firstAllowedUser_4168E0() unsafe.Pointer {
 	return unsafe.Pointer(accessListNativeNext416720(accessListNativeHead416720(false)))
 }
-func sub4168F0Native(p unsafe.Pointer) unsafe.Pointer {
-	// &a1->list is at offset0; current native C safe-next accepts nil.
+func nextAllowedUser_4168F0(p unsafe.Pointer) unsafe.Pointer {
+	// The list link is the first field of each entry.
 	n := accessListNativeNext416720((*accessListNode416720)(p))
 	runtime.KeepAlive(p)
 	return unsafe.Pointer(n)
 }
-func sub416900Native() unsafe.Pointer {
+func firstBannedUser_416900() unsafe.Pointer {
 	return unsafe.Pointer(accessListNativeNext416720(accessListNativeHead416720(true)))
 }
-func sub416910Native(p unsafe.Pointer) unsafe.Pointer {
+func nextBannedUser_416910(p unsafe.Pointer) unsafe.Pointer {
 	n := accessListNativeNext416720((*accessListNode416720)(p))
 	runtime.KeepAlive(p)
 	return unsafe.Pointer(n)
 }
-func sub416920Native() int32 {
+func loadServerAccessLists_416920() int32 {
 	allowed, banned := accessListNativeHead416720(false), accessListNativeHead416720(true)
 	accessListNativeClear416720(allowed)
 	accessListNativeClear416720(banned)
-	path := accessListNativeConfig416720()
+	path := serverAccessListPath_594408()
 	if h := accessListNativeCurrent416720(); h != nil && h.Load != nil {
 		return h.Load(path)
 	}
@@ -287,21 +291,21 @@ func sub416920Native() int32 {
 	}
 	return 0
 }
-func sub416950Native() unsafe.Pointer {
+func saveAndReleaseServerAccessLists_416950() unsafe.Pointer {
 	if h := accessListNativeCurrent416720(); h != nil && h.Save != nil {
 		h.Save("ban.txt")
 	} else {
 		saveAccessList4E43F0("ban.txt")
 	}
-	for n := sub4168E0Native(); n != nil; {
-		next := sub4168F0Native(n)
+	for n := firstAllowedUser_4168E0(); n != nil; {
+		next := nextAllowedUser_4168F0(n)
 		accessListNativeRemove416720((*accessListNode416720)(n))
 		accessListNativeFree416720(n)
 		n = next
 	}
-	first := sub416900Native()
+	first := firstBannedUser_416900()
 	for n := first; n != nil; {
-		next := sub416910Native(n)
+		next := nextBannedUser_416910(n)
 		accessListNativeRemove416720((*accessListNode416720)(n))
 		accessListNativeFree416720(n)
 		n = next
@@ -309,24 +313,24 @@ func sub416950Native() unsafe.Pointer {
 	return first // Old C's first banned allocation, opaque after Free.
 }
 
-func Sub_416720() { sub416720Native() }
-func Sub_416920() { sub416920Native() }
-func Sub_416950() { sub416950Native() }
+func ProcessBanExpirations_416720()           { processBanExpirations_416720() }
+func LoadServerAccessLists_416920()           { loadServerAccessLists_416920() }
+func SaveAndReleaseServerAccessLists_416950() { saveAndReleaseServerAccessLists_416950() }
 
 func Nox_server_accessAllowedFirst_4168E0() unsafe.Pointer {
-	return sub4168E0Native()
+	return firstAllowedUser_4168E0()
 }
 
 func Nox_server_accessAllowedNext_4168F0(entry unsafe.Pointer) unsafe.Pointer {
-	return sub4168F0Native(entry)
+	return nextAllowedUser_4168F0(entry)
 }
 
 func Nox_server_accessBannedFirst_416900() unsafe.Pointer {
-	return sub416900Native()
+	return firstBannedUser_416900()
 }
 
 func Nox_server_accessBannedNext_416910(entry unsafe.Pointer) unsafe.Pointer {
-	return sub416910Native(entry)
+	return nextBannedUser_416910(entry)
 }
 
 func Nox_server_accessAllowedName_4168E0(p unsafe.Pointer) string {

@@ -30,7 +30,7 @@ func TestAccessListSaveC4E43F0StockBytes(t *testing.T) {
 	} {
 		entry, free := alloc.NewHigh(accessBanned416720{})
 		defer free()
-		*entry = accessBanned416720{Name: value.name, Expires: value.expires}
+		*entry = accessBanned416720{Name: value.name, ExpiresAtMillis: value.expires}
 		copy(entry.Serial[:], value.serial)
 		accessListNativeAppend416720(banned, &entry.List)
 	}

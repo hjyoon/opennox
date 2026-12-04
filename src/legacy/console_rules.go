@@ -286,7 +286,7 @@ func ConsoleBan(index, count int, token func(int) *uint16) bool {
 	name := token(index)
 	pl := playerByNameNative4170D0(name)
 	if pl == nil {
-		sub416770Native(0, unsafe.Pointer(name), nil)
+		addServerBan_416770(0, unsafe.Pointer(name), nil)
 		centerConsoleName(consoleCommandString("banDisallow"), name)
 		return true
 	}
@@ -299,7 +299,7 @@ func ConsoleBan(index, count int, token func(int) *uint16) bool {
 	} else {
 		Nox_xxx_playerDisconnByPlrID_4DEB00(ntype.PlayerInd(pl.PlayerInd))
 	}
-	sub416770Native(0, unsafe.Pointer(name), unsafe.Pointer(&pl.SerialBuf[0]))
+	addServerBan_416770(0, unsafe.Pointer(name), unsafe.Pointer(&pl.SerialBuf[0]))
 	centerConsoleName(consoleCommandString("banned"), &pl.NameFinal[0])
 	return true
 }

@@ -228,20 +228,20 @@ func (s *Server) nox_xxx_netSendBySock_40EE10(conn *netstr.Conn, ind ntype.Playe
 	conn.Flush()
 }
 
-func sub_4168E0() unsafe.Pointer {
+func firstAllowedUser_4168E0() unsafe.Pointer {
 	return legacy.Nox_server_accessAllowedFirst_4168E0()
 }
 
-func sub_4168F0(a1 unsafe.Pointer) unsafe.Pointer {
-	return legacy.Nox_server_accessAllowedNext_4168F0(a1)
+func nextAllowedUser_4168F0(entry unsafe.Pointer) unsafe.Pointer {
+	return legacy.Nox_server_accessAllowedNext_4168F0(entry)
 }
 
-func sub_416900() unsafe.Pointer {
+func firstBannedUser_416900() unsafe.Pointer {
 	return legacy.Nox_server_accessBannedFirst_416900()
 }
 
-func sub_416910(a1 unsafe.Pointer) unsafe.Pointer {
-	return legacy.Nox_server_accessBannedNext_416910(a1)
+func nextBannedUser_416910(entry unsafe.Pointer) unsafe.Pointer {
+	return legacy.Nox_server_accessBannedNext_416910(entry)
 }
 
 func noxnetCheckPassword(request *noxnet.MsgServerPass) netmsg.Message {
@@ -319,7 +319,7 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 	}
 	if settings.AccessFlags&0x10 != 0 {
 		var found bool
-		for it := sub_4168E0(); it != nil; it = sub_4168F0(it) {
+		for it := firstAllowedUser_4168E0(); it != nil; it = nextAllowedUser_4168F0(it) {
 			if strings.EqualFold(legacy.Nox_server_accessAllowedName_4168E0(it), request.PlayerName) {
 				found = true
 				break
@@ -329,7 +329,7 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 			return &noxnet.MsgServerError{Err: noxnet.ErrClosed}
 		}
 	} else {
-		for it := sub_416900(); it != nil; it = sub_416910(it) {
+		for it := firstBannedUser_416900(); it != nil; it = nextBannedUser_416910(it) {
 			serial := legacy.Nox_server_accessBannedSerial_416900(it)
 			if serial == "0" {
 				if strings.EqualFold(legacy.Nox_server_accessBannedName_416900(it), request.PlayerName) {

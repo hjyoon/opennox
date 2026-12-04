@@ -233,7 +233,7 @@ func TestShopItemCostNative50E3D0QuestUsedItemMinimum(t *testing.T) {
 		TypeInd:    14,
 		ObjClass:   object.ClassWeapon,
 		InitData:   unsafe.Pointer(&ModifierInitData{}),
-		UpdateData: unsafe.Pointer(&WeaponArmorUpdateData{Field4: 1}),
+		UpdateData: unsafe.Pointer(&WeaponArmorUpdateData{ResaleFlags: 1}),
 	}
 	if got, ok := shopItemCostNative50E3D0(
 		testShopItemCostSession50E3D0(2, 0.25), item, shopPriceSell50E3D0, 0,

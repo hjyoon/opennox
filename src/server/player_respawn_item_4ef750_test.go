@@ -114,12 +114,12 @@ func (w *playerRespawnItemWorld4EF750) hooks() playerRespawnItemHooks4EF750[
 		applyAttrs: func(item *playerRespawnItemObject4EF750, attrs *playerRespawnItemAttrs4EF750) {
 			w.event("apply:" + item.name + ":" + attrs.name)
 		},
-		loadPlaceA5Arg: func() int32 {
+		loadEquipReportArg: func() int32 {
 			value := w.a5
 			w.event(fmt.Sprintf("a5:%d", value))
 			return value
 		},
-		loadPlaceA4Arg: func() int32 {
+		loadPickupReportArg: func() int32 {
 			value := w.a4
 			w.event(fmt.Sprintf("a4:%d", value))
 			return value
@@ -159,12 +159,12 @@ func (w *playerRespawnItemWorld4EF750) hooks() playerRespawnItemHooks4EF750[
 			w.event("update:" + name)
 			return value
 		},
-		loadUpdateMark: func(update *playerRespawnItemUpdate4EF750) uint32 {
+		loadResaleFlags: func(update *playerRespawnItemUpdate4EF750) uint32 {
 			value := update.mark
 			w.event(fmt.Sprintf("mark:%s:%#x", update.name, value))
 			return value
 		},
-		storeUpdateMark: func(update *playerRespawnItemUpdate4EF750, mark uint32) {
+		storeResaleFlags: func(update *playerRespawnItemUpdate4EF750, mark uint32) {
 			w.event(fmt.Sprintf("store-mark:%s:%#x", update.name, mark))
 			update.mark = mark
 		},

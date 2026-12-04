@@ -57,10 +57,10 @@ func observeItemDurabilityOriginalNative(t *testing.T, c itemDurabilityOriginalC
 	frees = append(frees, f)
 	old, f := alloc.NewHigh(WeaponArmorUpdateData{})
 	frees = append(frees, f)
-	*old = WeaponArmorUpdateData{Field0: c.Carry}
+	*old = WeaponArmorUpdateData{DurabilityCarryBits: c.Carry}
 	live, f := alloc.NewHigh(WeaponArmorUpdateData{})
 	frees = append(frees, f)
-	*live = WeaponArmorUpdateData{Field0: c.NewCarry}
+	*live = WeaponArmorUpdateData{DurabilityCarryBits: c.NewCarry}
 	init, f := alloc.NewHigh(ModifierInitData{})
 	frees = append(frees, f)
 	*init = ModifierInitData{}
@@ -172,8 +172,8 @@ func observeItemDurabilityOriginalNative(t *testing.T, c itemDurabilityOriginalC
 	if c.ExpectedSwap {
 		wantDefends = 1
 	}
-	match := handled && len(unsupported) == 0 && old.Field0 == c.ExpectedOldCarry && live.Field0 == c.ExpectedNewCarry && hp.Cur == c.ExpectedHealth && item.UpdateData == expectedUpdate && defends == wantDefends && reflect.DeepEqual(damage, c.ExpectedDamage) && reflect.DeepEqual(reports, c.ExpectedReports) && preserved
-	return map[string]any{"name": c.Name, "accepted_native_adapter": handled, "damage": damage, "old_carry_bits32": old.Field0, "new_carry_bits32": live.Field0, "health": hp.Cur, "reports": reports, "defends": defends, "unsupported": unsupported, "all_native_nonoutput_frames_preserved": preserved, "matches_original": match}
+	match := handled && len(unsupported) == 0 && old.DurabilityCarryBits == c.ExpectedOldCarry && live.DurabilityCarryBits == c.ExpectedNewCarry && hp.Cur == c.ExpectedHealth && item.UpdateData == expectedUpdate && defends == wantDefends && reflect.DeepEqual(damage, c.ExpectedDamage) && reflect.DeepEqual(reports, c.ExpectedReports) && preserved
+	return map[string]any{"name": c.Name, "accepted_native_adapter": handled, "damage": damage, "old_carry_bits32": old.DurabilityCarryBits, "new_carry_bits32": live.DurabilityCarryBits, "health": hp.Cur, "reports": reports, "defends": defends, "unsupported": unsupported, "all_native_nonoutput_frames_preserved": preserved, "matches_original": match}
 }
 
 func TestPlayerDamageItemsDurabilityPrecisionOriginalNative(t *testing.T) {

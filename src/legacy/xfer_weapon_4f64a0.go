@@ -62,7 +62,7 @@ type weaponXferDeps4F64A0[
 	storeHealthField2  func(H, uint16)
 
 	loadUpdateData    func(O) W
-	rwUpdateField4    func(W)
+	rwResaleFlags     func(W)
 	transferInventory func(uint16, O, int32) int32
 }
 
@@ -222,7 +222,7 @@ func weaponXfer4F64A0[
 		scratchByte = deps.rwByte(scratchByte)
 	}
 	if version >= 64 {
-		deps.rwUpdateField4(deps.loadUpdateData(object))
+		deps.rwResaleFlags(deps.loadUpdateData(object))
 	}
 
 	inventoryCount := deps.loadStateFrame(object)

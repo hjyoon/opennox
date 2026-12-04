@@ -62,7 +62,7 @@ func TestArmorXferNativeLayout4F6860(t *testing.T) {
 		{name: "HealthData.Baseline", got: unsafe.Offsetof(server.HealthData{}.Baseline), want: 2},
 		{name: "HealthData.Max", got: unsafe.Offsetof(server.HealthData{}.Max), want: 4},
 		{name: "WeaponArmorUpdateData size", got: unsafe.Sizeof(server.WeaponArmorUpdateData{}), want: 8},
-		{name: "WeaponArmorUpdateData.Field4", got: unsafe.Offsetof(server.WeaponArmorUpdateData{}.Field4), want: 4},
+		{name: "WeaponArmorUpdateData.ResaleFlags", got: unsafe.Offsetof(server.WeaponArmorUpdateData{}.ResaleFlags), want: 4},
 	}
 	for _, field := range fixed {
 		if field.got != field.want {
@@ -78,12 +78,12 @@ func TestArmorXferNativeWrite4F6860PreservesPointersAndExactWire(t *testing.T) {
 	defer freeInitData()
 	health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 73, Baseline: 90, Max: 100})
 	defer freeHealth()
-	update, freeUpdate := alloc.NewHigh(server.WeaponArmorUpdateData{Field0: 0x10203040, Field4: 0xa1b2c3d4})
+	update, freeUpdate := alloc.NewHigh(server.WeaponArmorUpdateData{DurabilityCarryBits: 0x10203040, ResaleFlags: 0xa1b2c3d4})
 	defer freeUpdate()
 	id, freeID := alloc.CStringHigh("armor-native")
 	defer freeID()
 	*health = server.HealthData{Cur: 73, Baseline: 90, Max: 100}
-	*update = server.WeaponArmorUpdateData{Field0: 0x10203040, Field4: 0xa1b2c3d4}
+	*update = server.WeaponArmorUpdateData{DurabilityCarryBits: 0x10203040, ResaleFlags: 0xa1b2c3d4}
 
 	for name, pointer := range map[string]unsafe.Pointer{
 		"object":      unsafe.Pointer(object),
@@ -159,7 +159,7 @@ func TestArmorXferNativeWrite4F6860PreservesPointersAndExactWire(t *testing.T) {
 	writeI32(int32(objectFrame - gameFrame))
 	want.Write([]byte{0, 0, 0, 0})
 	writeU16(health.Cur)
-	writeU32(update.Field4)
+	writeU32(update.ResaleFlags)
 
 	got, err := os.ReadFile(path)
 	if err != nil {
@@ -237,7 +237,7 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 	defer freeInitData()
 	health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 50, Baseline: 90, Max: 100})
 	defer freeHealth()
-	update, freeUpdate := alloc.NewHigh(server.WeaponArmorUpdateData{Field0: 0x10203040, Field4: 0xa1b2c3d4})
+	update, freeUpdate := alloc.NewHigh(server.WeaponArmorUpdateData{DurabilityCarryBits: 0x10203040, ResaleFlags: 0xa1b2c3d4})
 	defer freeUpdate()
 	oldID, freeOldID := alloc.CStringHigh("")
 	defer freeOldID()
@@ -245,7 +245,7 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 	defer freeArmor()
 	*initData = server.ModifierInitData{Field16: 0x11223344}
 	*health = server.HealthData{Cur: 50, Baseline: 90, Max: 100}
-	*update = server.WeaponArmorUpdateData{Field0: 0x10203040, Field4: 0xa1b2c3d4}
+	*update = server.WeaponArmorUpdateData{DurabilityCarryBits: 0x10203040, ResaleFlags: 0xa1b2c3d4}
 	*armor = server.Modifier{Durability: 0x12340077}
 	object.ObjClass = objectlib.ClassArmor | objectlib.ClassClientPersist
 	object.TypeInd = typeIndex
@@ -333,8 +333,8 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 			setHPCalls, health.Cur, health.Baseline, health.Max,
 			armorDurability, armorDurability, armorDurability, armorDurability)
 	}
-	if update.Field0 != 0x10203040 || update.Field4 != newUpdate {
-		t.Fatalf("update record = %#x/%#x, want %#x/%#x", update.Field0, update.Field4, uint32(0x10203040), newUpdate)
+	if update.DurabilityCarryBits != 0x10203040 || update.ResaleFlags != newUpdate {
+		t.Fatalf("update record = %#x/%#x, want %#x/%#x", update.DurabilityCarryBits, update.ResaleFlags, uint32(0x10203040), newUpdate)
 	}
 	if len(inventoryCalls) != 1 || inventoryCalls[0] != (armorXferNativeInventoryCall4F6860{
 		version: armorXferCurrentVersion4F6860,

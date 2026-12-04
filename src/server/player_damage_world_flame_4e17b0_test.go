@@ -54,7 +54,7 @@ func worldFlameArmorFixture4E17B0(t *testing.T, target *Object) *Object {
 		t.Cleanup(free)
 	}
 	*health = HealthData{Cur: 50, Max: 50}
-	*update = WeaponArmorUpdateData{Field0: math.Float32bits(.25)}
+	*update = WeaponArmorUpdateData{DurabilityCarryBits: math.Float32bits(.25)}
 	*init = ModifierInitData{}
 	*item = Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, HealthData: health, UpdateData: unsafe.Pointer(update), InitData: unsafe.Pointer(init), Damage: unsafe.Pointer(callback)}
 	target.InvFirstItem = item
@@ -155,7 +155,7 @@ func TestPlayerDamageWorldFlame4E17B0SignedArmorQuest(t *testing.T) {
 							want = append(want, "scale")
 						}
 						want = append(want, "default")
-						if !h || !result || !slices.Equal(events, want) || v.HealthData.Cur != 20 || armor.HealthData.Cur != uint16(50-max(raw, 0)) || armor.UpdateDataWeaponArmor().Field0 != wantItemCarryBits || *marker != wantMarker || *kind != wantKind {
+						if !h || !result || !slices.Equal(events, want) || v.HealthData.Cur != 20 || armor.HealthData.Cur != uint16(50-max(raw, 0)) || armor.UpdateDataWeaponArmor().DurabilityCarryBits != wantItemCarryBits || *marker != wantMarker || *kind != wantKind {
 							t.Fatalf("result=%t/%t events=%v want=%v", h, result, events, want)
 						}
 						if victim == "player" && v.UpdateDataPlayer().DamageCarryBits != math.Float32bits(.25) || victim == "NPC" && v.UpdateDataMonster().DamageCarryBits != math.Float32bits(.25) {

@@ -133,7 +133,7 @@ func TestPlayerDamageNPCMonsterSelfStrikeNative4E17B0HPAndDurability(t *testing.
 					if !target.CallDamage(source, source, 3, typ) {
 						t.Fatalf("registered self-strike %d rejected", hit)
 					}
-					if npcHP.Cur != wantHP || itemHP.Cur != wantArmor || ud.DamageCarryBits != math.Float32bits(carry) || itemUD.Field0 != 0 || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) || target.DamageSource != source || target.DamageFrame != 1400 || target.DamageOrigin != source.PrevPos || sourceUD.PendingHitFrame != 1400 || ownerReports != hit+1 || target.InvFirstItem != wantInventory || wantInventory != nil && item.InvHolder != target || s.Objs.DeletedList != nil {
+					if npcHP.Cur != wantHP || itemHP.Cur != wantArmor || ud.DamageCarryBits != math.Float32bits(carry) || itemUD.DurabilityCarryBits != 0 || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) || target.DamageSource != source || target.DamageFrame != 1400 || target.DamageOrigin != source.PrevPos || sourceUD.PendingHitFrame != 1400 || ownerReports != hit+1 || target.InvFirstItem != wantInventory || wantInventory != nil && item.InvHolder != target || s.Objs.DeletedList != nil {
 						t.Fatalf("hit=%d HP=%d/%d armor=%d/%d carry=%g/%g marker=%d/%d reports=%d", hit, npcHP.Cur, wantHP, itemHP.Cur, wantArmor, math.Float32frombits(ud.DamageCarryBits), carry, ud.LastHitKind, ud.LastHitCode, ownerReports)
 					}
 				}

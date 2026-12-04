@@ -38,8 +38,8 @@ func TestPlayerRespawnItem4EF750NativeLayout(t *testing.T) {
 		{"ModifierInitData size", unsafe.Sizeof(ModifierInitData{}), wantModifierSize},
 		{"ModifierInitData.Modifiers", unsafe.Offsetof(ModifierInitData{}.Modifiers), 0},
 		{"ModifierInitData.Field16", unsafe.Offsetof(ModifierInitData{}.Field16), wantModifierField16},
-		{"update prefix size", unsafe.Sizeof(playerRespawnItemUpdatePrefix4EF750{}), 8},
-		{"update prefix Mark4", unsafe.Offsetof(playerRespawnItemUpdatePrefix4EF750{}.Mark4), 4},
+		{"weapon and armor update size", unsafe.Sizeof(WeaponArmorUpdateData{}), 8},
+		{"weapon and armor resale flags", unsafe.Offsetof(WeaponArmorUpdateData{}.ResaleFlags), 4},
 		{"placement int32 size", unsafe.Sizeof(int32(0)), 4},
 	}
 	for _, check := range checks {
@@ -52,7 +52,7 @@ func TestPlayerRespawnItem4EF750NativeLayout(t *testing.T) {
 func TestPlayerRespawnItem4EF750NativeFieldsAndCallbacks(t *testing.T) {
 	player := &Object{}
 	attrs := &ModifierInitData{Field16: 0x12345678}
-	update := &playerRespawnItemUpdatePrefix4EF750{Field0: 0xaabbccdd, Mark4: 0x10}
+	update := &WeaponArmorUpdateData{DurabilityCarryBits: 0xaabbccdd, ResaleFlags: 0x10}
 	initToken := uint32(0xfeedface)
 	init := unsafe.Pointer(&initToken)
 	item := &Object{
@@ -103,8 +103,8 @@ func TestPlayerRespawnItem4EF750NativeFieldsAndCallbacks(t *testing.T) {
 			t.Fatalf("events = %v, want %v", events, wantEvents)
 		}
 	}
-	if uint32(item.ObjFlags) != 0xa5a00040 || update.Field0 != 0xaabbccdd || update.Mark4 != 0x11 {
-		t.Fatalf("native state = flags %#x update %#x/%#x", uint32(item.ObjFlags), update.Field0, update.Mark4)
+	if uint32(item.ObjFlags) != 0xa5a00040 || update.DurabilityCarryBits != 0xaabbccdd || update.ResaleFlags != 0x11 {
+		t.Fatalf("native state = flags %#x update %#x/%#x", uint32(item.ObjFlags), update.DurabilityCarryBits, update.ResaleFlags)
 	}
 }
 

@@ -147,7 +147,7 @@ func testPhysicalDamageNative4E17B0ProductionHP(t *testing.T, troll bool) {
 				}
 				beforeHP, beforeItem := target.HealthData.Cur, itemHP.Cur
 				ok := objectDamageDispatchCallNative(target, source, source, 3, typ)
-				if !ok || target.HealthData.Cur != beforeHP-uint16(expectedDamage) || itemHP.Cur != beforeItem-uint16(expectedArmor) || *carry != nextCarry || itemCarry.Field0 != 0 {
+				if !ok || target.HealthData.Cur != beforeHP-uint16(expectedDamage) || itemHP.Cur != beforeItem-uint16(expectedArmor) || *carry != nextCarry || itemCarry.DurabilityCarryBits != 0 {
 					t.Fatalf("native charge hit=%d result=%t HP=%d want=%d item HP=%d want=%d carry=%08x want=%08x", hit, ok, target.HealthData.Cur, beforeHP-uint16(expectedDamage), itemHP.Cur, beforeItem-uint16(expectedArmor), *carry, nextCarry)
 				}
 				t.Logf("actual C physical hit=%d HP=%d armor=%d carry=%08x", hit, target.HealthData.Cur, itemHP.Cur, *carry)

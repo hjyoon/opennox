@@ -113,9 +113,9 @@ func TestPlayerDamageWeaponEntry4E1560KeepsNativePointers(t *testing.T) {
 
 	playerDamageWeaponEntry4E1560(item, owner, source, effective, 1, object.DamageBlade)
 
-	if damageCalls != 1 || health.Cur != 4 || update.Field0 != 0 {
+	if damageCalls != 1 || health.Cur != 4 || update.DurabilityCarryBits != 0 {
 		t.Fatalf("durability state = calls:%d health:%d carry:%#x, want 1/4/0",
-			damageCalls, health.Cur, update.Field0)
+			damageCalls, health.Cur, update.DurabilityCarryBits)
 	}
 	wantPacket := server.BuildShopItemHealthPacket4D87A0(item)
 	if sends != 1 || recipient != player.Index() || !bytes.Equal(packet, wantPacket[:]) ||

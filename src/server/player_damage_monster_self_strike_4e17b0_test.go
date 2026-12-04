@@ -112,7 +112,7 @@ func TestPlayerDamageMonsterSelfStrikeCachedPrefix4E17B0(t *testing.T) {
 				t.Fatal("cached self-strike rejected")
 			}
 			wantWear, wantItemCarryBits := itemDurabilityHistoricalExpected(t, float32(5-amount)*0.25, 0.4)
-			if live.LastHitKind != 55 || cached.DamageCarryBits != math.Float32bits(0.125) || armor.HealthData.Cur != uint16(25-wantWear) || armor.UpdateDataWeaponArmor().Field0 != wantItemCarryBits {
+			if live.LastHitKind != 55 || cached.DamageCarryBits != math.Float32bits(0.125) || armor.HealthData.Cur != uint16(25-wantWear) || armor.UpdateDataWeaponArmor().DurabilityCarryBits != wantItemCarryBits {
 				t.Fatal("wrong record mutated")
 			}
 		})

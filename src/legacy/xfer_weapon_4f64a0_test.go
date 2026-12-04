@@ -394,7 +394,7 @@ func (w *weaponXferTestWorld4F64A0) deps() weaponXferDeps4F64A0[
 			w.event("load-update-data")
 			return update
 		},
-		rwUpdateField4: func(update *weaponXferTestUpdate4F64A0) {
+		rwResaleFlags: func(update *weaponXferTestUpdate4F64A0) {
 			w.updateTransfers++
 			w.event("rw-update-field4")
 			update.field4++

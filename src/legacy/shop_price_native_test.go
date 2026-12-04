@@ -147,7 +147,7 @@ func checkShopPriceNativeCase(t *testing.T, route int, row shopPriceNativeCase, 
 	}
 	item.InitData = unsafe.Pointer(initData)
 	if in.Used {
-		item.UpdateData = unsafe.Pointer(game4ConsumerValue(t, server.WeaponArmorUpdateData{Field4: 1}))
+		item.UpdateData = unsafe.Pointer(game4ConsumerValue(t, server.WeaponArmorUpdateData{ResaleFlags: 1}))
 	}
 	switch {
 	case in.Class.Has(object.ClassInfoBook) && in.Subclass&1 != 0:

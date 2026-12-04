@@ -345,7 +345,7 @@ func TestPlayerDamageNative4E17B0PierceSignedDamage(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 				update := target.UpdateDataPlayer()
 				update.ArmorAbsorptionBits, update.DamageCarryBits = math.Float32bits(tc.armor), math.Float32bits(tc.carry)
-				itemUpdate := &WeaponArmorUpdateData{Field0: math.Float32bits(0.125)}
+				itemUpdate := &WeaponArmorUpdateData{DurabilityCarryBits: math.Float32bits(0.125)}
 				armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, Damage: unsafe.Pointer(new(byte)), UpdateData: unsafe.Pointer(itemUpdate), InitData: unsafe.Pointer(&ModifierInitData{}), HealthData: &HealthData{Cur: 10, Max: 10}}
 				target.InvFirstItem = armor
 				r.ItemArmorValue = func(*Object) float32 { return tc.armor }
@@ -367,9 +367,9 @@ func TestPlayerDamageNative4E17B0PierceSignedDamage(t *testing.T) {
 				absorbed := tc.damage - playerDamageRound4E17B0(float32((1-float64(tc.armor))*float64(tc.damage))+tc.carry)
 				_, wantItemCarryBits := itemDurabilityHistoricalExpected(t, float32(absorbed), 0.125)
 				if !reflect.DeepEqual(*damages, []int32{tc.wantDamage}) || target.HealthData.Cur != uint16(20-tc.wantDamage) ||
-					update.DamageCarryBits != math.Float32bits(tc.wantCarry) || itemUpdate.Field0 != wantItemCarryBits || armor.HealthData.Cur != uint16(10-tc.wantWear) || len(wears) != int(tc.wantWear) ||
+					update.DamageCarryBits != math.Float32bits(tc.wantCarry) || itemUpdate.DurabilityCarryBits != wantItemCarryBits || armor.HealthData.Cur != uint16(10-tc.wantWear) || len(wears) != int(tc.wantWear) ||
 					update.LastHitKind != 1 || update.LastHitCode != 529 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 {
-					t.Fatalf("damage=%v HP=%d carry=%g wears=%v armor=%d item carry=%g", *damages, target.HealthData.Cur, math.Float32frombits(update.DamageCarryBits), wears, armor.HealthData.Cur, math.Float32frombits(itemUpdate.Field0))
+					t.Fatalf("damage=%v HP=%d carry=%g wears=%v armor=%d item carry=%g", *damages, target.HealthData.Cur, math.Float32frombits(update.DamageCarryBits), wears, armor.HealthData.Cur, math.Float32frombits(itemUpdate.DurabilityCarryBits))
 				}
 			})
 		}

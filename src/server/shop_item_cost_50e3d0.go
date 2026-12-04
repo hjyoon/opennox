@@ -184,7 +184,7 @@ func shopItemCostNative50E3D0(
 	}
 
 	if rt.quest && mode == shopPriceSell50E3D0 && class.HasAny(shopQuestUsedClassMask50E3D0) &&
-		item.UpdateData != nil && item.UpdateDataWeaponArmor().Field4&1 != 0 {
+		item.UpdateData != nil && item.UpdateDataWeaponArmor().ResaleFlags&itemResaleMinimumInQuest != 0 {
 		fullPrice = 0
 		price = 1
 	} else if !(price >= 1) {

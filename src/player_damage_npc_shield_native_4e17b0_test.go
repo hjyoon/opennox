@@ -190,7 +190,7 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 						// Reuse the native projectile for a second incoming flight,
 						// retaining its real owner-list state from the first block.
 						missile.Direction1, missile.VelVec, missile.NewPos = 128, types.Pointf{X: -4}, types.Pointf{}
-						if target.CallDamage(source, missile, 8, typ) || npcHP.Cur != 60 || blockAudio != hit || itemUpdate.Field0 != 0 || shield.DamageSource != missile || shield.DamageType != uint32(typ) || shield.DamageFrame != 1400 {
+						if target.CallDamage(source, missile, 8, typ) || npcHP.Cur != 60 || blockAudio != hit || itemUpdate.DurabilityCarryBits != 0 || shield.DamageSource != missile || shield.DamageType != uint32(typ) || shield.DamageFrame != 1400 {
 							t.Fatalf("registered NPC block hit=%d HP=%d item=%d audio=%d attribution=%p", hit, npcHP.Cur, shieldHP.Cur, blockAudio, shield.DamageSource)
 						}
 						if flags&0x70 == 0 {

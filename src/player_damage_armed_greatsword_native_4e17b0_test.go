@@ -166,7 +166,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 						result := v.CallDamage(a, w, 8, object.DamageExplosion)
 						if block {
 							if result || hp.Cur != 2000 || ihp.Cur != uint16(20-2*hit) || observeCalls != hit || audioCalls != hit ||
-								pu.State < server.PlayerState18 || pu.State > server.PlayerState20 || iu.Field0 != 0 ||
+								pu.State < server.PlayerState18 || pu.State > server.PlayerState20 || iu.DurabilityCarryBits != 0 ||
 								item.DamageSource != w || item.DamageType != 7 || item.DamageFrame != 1400 || v.DamageSource != nil {
 								t.Fatalf("actual block hit=%d result=%t HP=%d durability=%d observer=%d audio=%d state=%d", hit, result, hp.Cur, ihp.Cur, observeCalls, audioCalls, pu.State)
 							}

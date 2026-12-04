@@ -33,7 +33,7 @@ func damageMeleeRuntimeFixture4E17B0(t *testing.T) PlayerDamageRuntime4E17B0 {
 // Keep the scalar view used by carry assertions, but allocate the complete
 // eight-byte update record read by the real EquipDamage implementation.
 func damageArmorCarryFixture4E17B0(value float32) *float32 {
-	update := &WeaponArmorUpdateData{Field0: math.Float32bits(value)}
+	update := &WeaponArmorUpdateData{DurabilityCarryBits: math.Float32bits(value)}
 	return (*float32)(unsafe.Pointer(update))
 }
 

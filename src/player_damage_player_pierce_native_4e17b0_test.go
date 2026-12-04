@@ -158,7 +158,7 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 								t.Fatalf("broken armor flags=%x deleted=%d/%p, want frame 1400/previous head %p", item.ObjFlags, item.DeletedAt, item.DeletedNext, beforeDeleted)
 							}
 						}
-						if hp.Cur != expectedHP[hit] || itemHP.Cur != expectedArmor[hit] || ud.DamageCarryBits != math.Float32bits(carries[hit]) || itemUD.Field0 != 0 || ud.LastHitKind != 1 || ud.LastHitCode != 529 ||
+						if hp.Cur != expectedHP[hit] || itemHP.Cur != expectedArmor[hit] || ud.DamageCarryBits != math.Float32bits(carries[hit]) || itemUD.DurabilityCarryBits != 0 || ud.LastHitKind != 1 || ud.LastHitCode != 529 ||
 							ud.ElectricZapFrames != 0x1234 || ud.ElectricZapPadding != 0xabcd || ud.State != wantState || *player != beforePlayer || target.Buffs != beforeBuffs ||
 							target.InvFirstItem != wantInventory || item.InvHolder != wantHolder || *arrow != beforeArrow ||
 							(playerSource && (*source != beforeSource || *sourcePlayerUD != beforeSourcePlayerUD || *sourcePlayer != beforeSourcePlayer)) || s.Objs.DeletedList != wantDeleted {

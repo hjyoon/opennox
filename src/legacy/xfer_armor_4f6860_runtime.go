@@ -190,8 +190,8 @@ func armorXferNative4F6860(
 			loadUpdateData: func(object *server.Object) *server.WeaponArmorUpdateData {
 				return object.UpdateDataWeaponArmor()
 			},
-			rwUpdateField4: func(data *server.WeaponArmorUpdateData) {
-				data.Field4 = objectReadOldRWU32Native4F4170(cf, data.Field4)
+			rwResaleFlags: func(data *server.WeaponArmorUpdateData) {
+				data.ResaleFlags = objectReadOldRWU32Native4F4170(cf, data.ResaleFlags)
 			},
 			transferInventory: deps.transferInventory,
 		},

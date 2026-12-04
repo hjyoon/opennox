@@ -140,7 +140,7 @@ func (f *e2eGreatSwordMissileFixture) beginCast() {
 		return
 	}
 	f.swordHP = f.sword.HealthData.Cur
-	f.swordCarry = math.Float32frombits(f.sword.UpdateDataWeaponArmor().Field0)
+	f.swordCarry = math.Float32frombits(f.sword.UpdateDataWeaponArmor().DurabilityCarryBits)
 	f.percent = noxServer.Balance.Float("ItemDamageFromBlockPercentage")
 	if f.fromNPC {
 		var ready bool
@@ -214,7 +214,7 @@ func (f *e2eGreatSwordMissileFixture) complete() bool {
 			return false
 		}
 		if f.blocks != 0 || f.sword.HealthData.Cur != f.swordHP ||
-			math.Float32frombits(f.sword.UpdateDataWeaponArmor().Field0) != f.swordCarry {
+			math.Float32frombits(f.sword.UpdateDataWeaponArmor().DurabilityCarryBits) != f.swordCarry {
 			e2eError(fmt.Errorf("rear Fireball incorrectly blocked or wore GreatSword"))
 			return false
 		}
@@ -230,7 +230,7 @@ func (f *e2eGreatSwordMissileFixture) complete() bool {
 		}
 		wear, remaining := e2eGreatSwordExpectedWear(f.percent, f.damage, f.swordCarry)
 		if wear <= 0 || wear >= int32(f.swordHP) || f.sword.HealthData.Cur != f.swordHP-uint16(wear) ||
-			f.sword.UpdateDataWeaponArmor().Field0 != remaining ||
+			f.sword.UpdateDataWeaponArmor().DurabilityCarryBits != remaining ||
 			f.target.HealthData.Cur != f.health || !f.held() {
 			e2eError(fmt.Errorf("GreatSword real HP/wear mismatch: target=%d/%d sword=%d/%d wear=%d",
 				f.target.HealthData.Cur, f.health, f.swordHP, f.sword.HealthData.Cur, wear))

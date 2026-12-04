@@ -53,7 +53,7 @@ func TestPlayerDamageNPCMissileLiveNative4E17B0CRecords(t *testing.T) {
 				*playerUpdate = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 				*health = server.HealthData{Cur: 60, Max: 60, Baseline: 60}
 				*armorHealth = server.HealthData{Cur: 25, Max: 25, Baseline: 25}
-				*armorUpdate = server.WeaponArmorUpdateData{Field0: math.Float32bits(0.25)}
+				*armorUpdate = server.WeaponArmorUpdateData{DurabilityCarryBits: math.Float32bits(0.25)}
 				target.TypeInd, target.ObjClass, target.ObjSubClass, target.ObjFlags, target.Material = 71, object.ClassMonster, 0x11012, 0, 0x4000
 				target.UpdateData, target.HealthData, target.InvFirstItem = unsafe.Pointer(update), health, armor
 				source.TypeInd, source.ObjClass, source.ObjFlags = 72, object.ClassPlayer|object.ClassComplex|object.ClassLight, 0
@@ -128,7 +128,7 @@ func TestPlayerDamageNPCMissileLiveNative4E17B0CRecords(t *testing.T) {
 				}
 				wantEvents = append(wantEvents, "default")
 				if h, result := server.PlayerDamageNative4E17B0(target, source, missile, 8, typ, r); !h || !result || health.Cur != wantHP ||
-					armorHealth.Cur != 23 || armorUpdate.Field0 != math.Float32bits(0.25) || update.DamageCarryBits != math.Float32bits(0.25) ||
+					armorHealth.Cur != 23 || armorUpdate.DurabilityCarryBits != math.Float32bits(0.25) || update.DamageCarryBits != math.Float32bits(0.25) ||
 					update.LastHitKind != 1 || update.LastHitCode != uint32(missile.TypeInd) || !update.StatusFlags.Has(object.MonStatusInjured) ||
 					target.DamageSource != missile || target.DamageType != uint32(typ) || target.DamageFrame != srv.Frame() || target.DamageOrigin != source.PrevPos ||
 					*source != beforeSource || *playerUpdate != beforePlayerUpdate || *player != beforePlayer || *missile != beforeMissile ||

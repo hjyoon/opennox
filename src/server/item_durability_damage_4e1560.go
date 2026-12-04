@@ -74,7 +74,7 @@ func itemDurabilityDamage4E1560(
 		}
 	}
 
-	total := experienceSpill32TowardZero(experienceAdd53TowardZero(float64(amount), float64(math.Float32frombits(update.Field0))))
+	total := experienceSpill32TowardZero(experienceAdd53TowardZero(float64(amount), float64(math.Float32frombits(update.DurabilityCarryBits))))
 	damage := itemDurabilityRound4E1560(total)
 	if damage > 0 && (item.Damage == nil || runtime.Damage == nil) {
 		return itemDurabilityUnsupported4E1560(
@@ -82,7 +82,7 @@ func itemDurabilityDamage4E1560(
 		)
 	}
 
-	update.Field0 = math.Float32bits(experienceSpill32TowardZero(experienceAdd53TowardZero(float64(total), -float64(damage))))
+	update.DurabilityCarryBits = math.Float32bits(experienceSpill32TowardZero(experienceAdd53TowardZero(float64(total), -float64(damage))))
 	if damage <= 0 {
 		return true
 	}

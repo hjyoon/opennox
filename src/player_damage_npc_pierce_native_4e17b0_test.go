@@ -176,7 +176,7 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 								t.Fatalf("broken armor flags=%x deleted=%d/%p, want frame 1400/previous head %p", item.ObjFlags, item.DeletedAt, item.DeletedNext, beforeDeleted)
 							}
 						}
-						if npcHP.Cur != wantHP || itemHP.Cur != wantArmor || ud.DamageCarryBits != math.Float32bits(carry) || itemUD.Field0 != 0 ||
+						if npcHP.Cur != wantHP || itemHP.Cur != wantArmor || ud.DamageCarryBits != math.Float32bits(carry) || itemUD.DurabilityCarryBits != 0 ||
 							ud.LastHitKind != 1 || ud.LastHitCode != uint32(arrow.TypeInd) || ud.ElectricHitTicks != 0x34 || !ud.StatusFlags.Has(object.MonStatusInjured) ||
 							target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 1400 || target.DamageOrigin != wantPos || target.PendingSyncMask != math.MaxUint32 ||
 							item.DamageSource != arrow || item.DamageType != 3 || item.DamageFrame != 1400 || (!playerSource && sourceUD.PendingHitFrame != 1400) ||

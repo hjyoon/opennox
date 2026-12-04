@@ -204,7 +204,7 @@ func TestPlayerDamageItems4E2180OrderedEquipDamageUsesLiveRecords(t *testing.T) 
 	target.InvFirstItem = first
 	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	firstInit.Modifiers[1] = modifier
-	liveCarry := &WeaponArmorUpdateData{Field0: math.Float32bits(0.25)}
+	liveCarry := &WeaponArmorUpdateData{DurabilityCarryBits: math.Float32bits(0.25)}
 	liveHP := &HealthData{Cur: 6, Max: 10}
 	var events []string
 	durability := ItemDurabilityDamageRuntime4E1560{
@@ -224,7 +224,7 @@ func TestPlayerDamageItems4E2180OrderedEquipDamageUsesLiveRecords(t *testing.T) 
 			}
 			if item == first {
 				events = append(events, "damage:first")
-				if damage != 1 || liveCarry.Field0 != math.Float32bits(0.25) || oldCarry.Field0 != 0 {
+				if damage != 1 || liveCarry.DurabilityCarryBits != math.Float32bits(0.25) || oldCarry.DurabilityCarryBits != 0 {
 					t.Fatal("durability did not reload carry after modifier")
 				}
 				first.HealthData = liveHP
@@ -232,7 +232,7 @@ func TestPlayerDamageItems4E2180OrderedEquipDamageUsesLiveRecords(t *testing.T) 
 				later.ObjFlags = object.FlagEquipped
 			} else if item == later {
 				events = append(events, "damage:later")
-				if damage != 2 || laterCarry.Field0 != 0 {
+				if damage != 2 || laterCarry.DurabilityCarryBits != 0 {
 					t.Fatal("later item did not use captured denominator")
 				}
 				laterHP.Cur -= uint16(damage)
@@ -277,7 +277,7 @@ func TestPlayerDamageItems4E2180OrderedEquipDamageUsesLiveRecords(t *testing.T) 
 		},
 	})
 	want := []string{"lookup:first", "defend:first", "damage:first", "report:first", "lookup:later", "damage:later", "report:later", "lookup:no-health"}
-	if !reflect.DeepEqual(events, want) || firstHP.Cur != 10 || laterHP.Cur != 18 || oldCarry.Field0 != 0 {
+	if !reflect.DeepEqual(events, want) || firstHP.Cur != 10 || laterHP.Cur != 18 || oldCarry.DurabilityCarryBits != 0 {
 		t.Fatalf("events=%v, want %v; oldHP=%d laterHP=%d", events, want, firstHP.Cur, laterHP.Cur)
 	}
 }
@@ -288,7 +288,7 @@ func TestPlayerDamageItems4E2180ZeroDamageFlushesExistingCarry(t *testing.T) {
 	item.ObjFlags = object.FlagEquipped
 	target.InvFirstItem = item
 	init.Modifiers[1] = &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
-	carry.Field0 = math.Float32bits(0.75)
+	carry.DurabilityCarryBits = math.Float32bits(0.75)
 	defends, wears, reports := 0, 0, 0
 	runtime := ItemDurabilityDamageRuntime4E1560{
 		ApplyDefend: func(_ *ModifierEff, _, _, _, _ *Object, amount *float32) bool {
@@ -300,7 +300,7 @@ func TestPlayerDamageItems4E2180ZeroDamageFlushesExistingCarry(t *testing.T) {
 		},
 		Damage: func(got, _, _ *Object, damage int32, typ object.DamageType) bool {
 			wears++
-			if got != item || damage != 1 || typ != object.DamageImpale || carry.Field0 != math.Float32bits(-0.25) {
+			if got != item || damage != 1 || typ != object.DamageImpale || carry.DurabilityCarryBits != math.Float32bits(-0.25) {
 				t.Fatal("zero incoming wear did not flush carry before damage")
 			}
 			hp.Cur--
@@ -316,7 +316,7 @@ func TestPlayerDamageItems4E2180ZeroDamageFlushesExistingCarry(t *testing.T) {
 			}
 		},
 	})
-	if defends != 1 || wears != 0 || reports != 0 || hp.Cur != 4 || carry.Field0 != math.Float32bits(0.75) {
+	if defends != 1 || wears != 0 || reports != 0 || hp.Cur != 4 || carry.DurabilityCarryBits != math.Float32bits(0.75) {
 		t.Fatalf("defends=%d wears=%d reports=%d HP=%d", defends, wears, reports, hp.Cur)
 	}
 }

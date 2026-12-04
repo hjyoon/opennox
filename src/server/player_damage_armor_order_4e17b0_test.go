@@ -86,7 +86,7 @@ func TestPlayerDamageNative4E17B0OrderedArmorCallers(t *testing.T) {
 			oldCarry := first.UpdateDataWeaponArmor()
 			wantWear, wantCarryBits := itemDurabilityHistoricalExpected(t, portion, 0)
 			originalHP := first.HealthData
-			liveCarry := &WeaponArmorUpdateData{Field0: math.Float32bits(0.75)}
+			liveCarry := &WeaponArmorUpdateData{DurabilityCarryBits: math.Float32bits(0.75)}
 			liveHP := &HealthData{Cur: 9, Max: 20}
 			var hpDamages []int32
 			r := playerDamageRuntime4E17B0(t, nil, &hpDamages)
@@ -126,7 +126,7 @@ func TestPlayerDamageNative4E17B0OrderedArmorCallers(t *testing.T) {
 					t.Fatal("wear lost source/effective/raw type")
 				}
 				if item == first {
-					if damage != wantWear || oldCarry.Field0 != wantCarryBits || liveCarry.Field0 != math.Float32bits(0.75) {
+					if damage != wantWear || oldCarry.DurabilityCarryBits != wantCarryBits || liveCarry.DurabilityCarryBits != math.Float32bits(0.75) {
 						t.Fatal("wear lost the originally captured update data")
 					}
 					events = append(events, "damage-first")
@@ -175,7 +175,7 @@ func TestPlayerDamageNative4E17B0OrderedArmorCallers(t *testing.T) {
 			} else {
 				want = append(want, "lookup-stale")
 			}
-			if !slices.Equal(events, want) || stale.HealthData.Cur != 20 || first.HealthData != wantHP || oldCarry.Field0 != wantCarryBits || liveCarry.Field0 != math.Float32bits(0.75) || next.HealthData.Cur != uint16(20-wantWear) {
+			if !slices.Equal(events, want) || stale.HealthData.Cur != 20 || first.HealthData != wantHP || oldCarry.DurabilityCarryBits != wantCarryBits || liveCarry.DurabilityCarryBits != math.Float32bits(0.75) || next.HealthData.Cur != uint16(20-wantWear) {
 				t.Fatalf("events=%v, want %v", events, want)
 			}
 			wantMarker, wantType := marker, markerType
@@ -208,7 +208,7 @@ func TestPlayerDamageNative4E17B0ZeroSignedAndNoHealthArmor(t *testing.T) {
 				source := damageMeleeUnitFixture4E17B0(t, !player)
 				weapon := &Object{TypeInd: 701, ObjClass: object.ClassWeapon}
 				item := damageMeleeArmorFixture4E17B0(target, tc.armor, 0)
-				itemUD := &WeaponArmorUpdateData{Field0: math.Float32bits(tc.carry)}
+				itemUD := &WeaponArmorUpdateData{DurabilityCarryBits: math.Float32bits(tc.carry)}
 				item.UpdateData = unsafe.Pointer(itemUD)
 				modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 				item.InitDataModifier().Modifiers[1] = modifier
@@ -270,7 +270,7 @@ func TestPlayerDamageNative4E17B0ZeroSignedAndNoHealthArmor(t *testing.T) {
 					}
 				}
 				want = append(want, "default")
-				carry := math.Float32frombits(itemUD.Field0)
+				carry := math.Float32frombits(itemUD.DurabilityCarryBits)
 				if !slices.Equal(events, want) ||
 					!(carry == tc.wantCarry || (math.IsNaN(float64(carry)) && math.IsNaN(float64(tc.wantCarry)))) ||
 					(!tc.noHealth && item.HealthData.Cur != uint16(25-tc.wear)) {
@@ -314,7 +314,7 @@ func TestPlayerDamageNative4E17B0LiveArmorCallbackFailsClosed(t *testing.T) {
 		return true
 	}
 	if h, result := PlayerDamageNative4E17B0(target, source, weapon, 3, object.DamageBlade, r); !h || !result ||
-		!slices.Equal(events, []string{"lookup", "defend", "reject", "default"}) || item.HealthData.Cur != 25 || math.Abs(float64(math.Float32frombits(item.UpdateDataWeaponArmor().Field0)-0.4)) > 1e-6 {
+		!slices.Equal(events, []string{"lookup", "defend", "reject", "default"}) || item.HealthData.Cur != 25 || math.Abs(float64(math.Float32frombits(item.UpdateDataWeaponArmor().DurabilityCarryBits)-0.4)) > 1e-6 {
 		t.Fatalf("live rejection=%t/%t events=%v HP=%d", h, result, events, item.HealthData.Cur)
 	}
 }

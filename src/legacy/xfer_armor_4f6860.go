@@ -46,7 +46,7 @@ type armorXferDeps4F6860[
 
 	rwDummyByte       func()
 	loadUpdateData    func(O) W
-	rwUpdateField4    func(W)
+	rwResaleFlags     func(W)
 	transferInventory func(uint16, O, int32) int32
 }
 
@@ -156,7 +156,7 @@ func armorXfer4F6860[
 		deps.rwDummyByte()
 	}
 	if version >= 62 {
-		deps.rwUpdateField4(deps.loadUpdateData(object))
+		deps.rwResaleFlags(deps.loadUpdateData(object))
 	}
 
 	inventoryCount := deps.loadStateFrame(object)

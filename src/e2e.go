@@ -6687,7 +6687,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 				e2e.monsterShield = item
 				e2e.monsterShieldHP = item.HealthData.Cur
 				if item.UpdateData != nil {
-					e2e.monsterShieldCarry = item.UpdateDataWeaponArmor().Field0
+					e2e.monsterShieldCarry = item.UpdateDataWeaponArmor().DurabilityCarryBits
 				}
 				break
 			}
@@ -7408,7 +7408,7 @@ func (sc *e2eScenario) AssertMonsterShieldWear(name string) {
 		beforeHP := e2e.monsterShieldHP
 		afterHP := shield.HealthData.Cur
 		beforeCarry := math.Float32frombits(e2e.monsterShieldCarry)
-		afterCarry := math.Float32frombits(shield.UpdateDataWeaponArmor().Field0)
+		afterCarry := math.Float32frombits(shield.UpdateDataWeaponArmor().DurabilityCarryBits)
 		player := noxServer.Players.HostUnit()
 		monster := e2e.monster
 		var playerHP uint16

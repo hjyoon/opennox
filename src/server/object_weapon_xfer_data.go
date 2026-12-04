@@ -2,18 +2,21 @@ package server
 
 import "unsafe"
 
+// GAME.EXE 0050E718 prices flagged equipment at one gold in a Quest sale.
+const itemResaleMinimumInQuest = 1
+
 // WeaponArmorUpdateData is the exact fixed-width eight-byte record registered
 // for WeaponArmorUpdate and DamageRoundoffUpdate. WeaponXfer and ArmorXfer
-// transfer Field4 in their newest wire versions.
+// transfer ResaleFlags as a DWORD in their current save formats.
 type WeaponArmorUpdateData struct {
-	Field0 uint32
-	Field4 uint32
+	DurabilityCarryBits uint32 // PE32 +0x00. GAME.EXE 004E15CE adds the fractional carry and 004E15EF stores the remainder.
+	ResaleFlags         uint32 // PE32 +0x04. Set at 004EF7BC for granted gear and tested at 0050E718 in Quest sales.
 }
 
 var (
 	_ = [1]struct{}{}[8-unsafe.Sizeof(WeaponArmorUpdateData{})]
-	_ = [1]struct{}{}[0-unsafe.Offsetof(WeaponArmorUpdateData{}.Field0)]
-	_ = [1]struct{}{}[4-unsafe.Offsetof(WeaponArmorUpdateData{}.Field4)]
+	_ = [1]struct{}{}[0-unsafe.Offsetof(WeaponArmorUpdateData{}.DurabilityCarryBits)]
+	_ = [1]struct{}{}[4-unsafe.Offsetof(WeaponArmorUpdateData{}.ResaleFlags)]
 )
 
 func (obj *Object) UpdateDataWeaponArmor() *WeaponArmorUpdateData {

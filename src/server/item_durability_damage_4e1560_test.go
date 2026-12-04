@@ -45,8 +45,8 @@ func TestPlayerDamageWeaponNative4E1560NoOpGates(t *testing.T) {
 	if !PlayerDamageWeaponNative4E1560(item, nil, nil, nil, 7, object.DamageBlade, runtime) {
 		t.Fatal("excluded weapon was not handled")
 	}
-	if called || health.Cur != 9 || update.Field0 != 0 {
-		t.Fatalf("excluded weapon mutated state: called=%t health=%d carry=%#x", called, health.Cur, update.Field0)
+	if called || health.Cur != 9 || update.DurabilityCarryBits != 0 {
+		t.Fatalf("excluded weapon mutated state: called=%t health=%d carry=%#x", called, health.Cur, update.DurabilityCarryBits)
 	}
 }
 
@@ -77,14 +77,14 @@ func TestPlayerDamageWeaponNative4E1560CarriesAndRoundsToEven(t *testing.T) {
 	if !PlayerDamageWeaponNative4E1560(item, owner, source, effective, 0.5, object.DamageBlade, runtime) {
 		t.Fatal("first half point was not handled")
 	}
-	if len(damages) != 0 || health.Cur != 5 || math.Float32frombits(update.Field0) != 0.5 {
-		t.Fatalf("first half point = damages:%v health:%d carry:%g", damages, health.Cur, math.Float32frombits(update.Field0))
+	if len(damages) != 0 || health.Cur != 5 || math.Float32frombits(update.DurabilityCarryBits) != 0.5 {
+		t.Fatalf("first half point = damages:%v health:%d carry:%g", damages, health.Cur, math.Float32frombits(update.DurabilityCarryBits))
 	}
 	if !PlayerDamageWeaponNative4E1560(item, owner, source, effective, 0.5, object.DamageBlade, runtime) {
 		t.Fatal("second half point was not handled")
 	}
-	if len(damages) != 1 || damages[0] != 1 || health.Cur != 4 || math.Float32frombits(update.Field0) != 0 {
-		t.Fatalf("second half point = damages:%v health:%d carry:%g", damages, health.Cur, math.Float32frombits(update.Field0))
+	if len(damages) != 1 || damages[0] != 1 || health.Cur != 4 || math.Float32frombits(update.DurabilityCarryBits) != 0 {
+		t.Fatalf("second half point = damages:%v health:%d carry:%g", damages, health.Cur, math.Float32frombits(update.DurabilityCarryBits))
 	}
 	if len(reports) != 1 || reports[0] != [2]uint16{5, 4} {
 		t.Fatalf("health reports = %v, want [[5 4]]", reports)
@@ -138,12 +138,12 @@ func TestItemDurabilityDamageNative4E1560ModifierOrderAndEquipRules(t *testing.T
 			return true
 		},
 	}
-	update.Field0 = math.Float32bits(0.25)
+	update.DurabilityCarryBits = math.Float32bits(0.25)
 	if !EquipDamageNative4E16D0(item, owner, source, effective, 0.25, object.DamageCrush, runtime) {
 		t.Fatal("equipped-item damage was not handled")
 	}
-	if damage != 0 || health.Cur != 8 || math.Float32frombits(update.Field0) != 0.75 {
-		t.Fatalf("equipped-item damage = damage:%d health:%d carry:%g", damage, health.Cur, math.Float32frombits(update.Field0))
+	if damage != 0 || health.Cur != 8 || math.Float32frombits(update.DurabilityCarryBits) != 0.75 {
+		t.Fatalf("equipped-item damage = damage:%d health:%d carry:%g", damage, health.Cur, math.Float32frombits(update.DurabilityCarryBits))
 	}
 }
 
@@ -162,7 +162,7 @@ func TestItemDurabilityDamageNative4E1560FailsClosedBeforeCarryMutation(t *testi
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			item, health, update, init := durabilityItem4E1560(object.ClassArmor, 0, 6)
-			update.Field0 = math.Float32bits(0.25)
+			update.DurabilityCarryBits = math.Float32bits(0.25)
 			tc.mutate(item, init)
 			unsupported := 0
 			runtime := ItemDurabilityDamageRuntime4E1560{
@@ -175,8 +175,8 @@ func TestItemDurabilityDamageNative4E1560FailsClosedBeforeCarryMutation(t *testi
 			if EquipDamageNative4E16D0(item, nil, nil, nil, 1, object.DamageBlade, runtime) {
 				t.Fatal("unsupported branch reported handled")
 			}
-			if unsupported != 1 || health.Cur != 6 || math.Float32frombits(update.Field0) != 0.25 {
-				t.Fatalf("failed-closed state = unsupported:%d health:%d carry:%g", unsupported, health.Cur, math.Float32frombits(update.Field0))
+			if unsupported != 1 || health.Cur != 6 || math.Float32frombits(update.DurabilityCarryBits) != 0.25 {
+				t.Fatalf("failed-closed state = unsupported:%d health:%d carry:%g", unsupported, health.Cur, math.Float32frombits(update.DurabilityCarryBits))
 			}
 		})
 	}

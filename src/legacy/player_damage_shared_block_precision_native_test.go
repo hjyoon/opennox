@@ -104,7 +104,7 @@ func TestPlayerDamageSharedBlockNative4E17B0GearHP(t *testing.T) {
 			target.TeamVal.ID, source.TeamVal.ID = 2, 1
 			target.Damage = srv.Types.ByID("NativeSharedBlockPlayerDamage").Damage
 			weapon := selfWeaponElectricNativeAlloc(t, server.Object{TypeInd: 73, ObjClass: object.ClassMissile, ObjSubClass: 0x10, ObjOwner: source, PosVec: types.Ptf(19, 11), PrevPos: types.Ptf(17, 9)})
-			carry := selfWeaponElectricNativeAlloc(t, server.WeaponArmorUpdateData{Field0: math.Float32bits(.3)})
+			carry := selfWeaponElectricNativeAlloc(t, server.WeaponArmorUpdateData{DurabilityCarryBits: math.Float32bits(.3)})
 			hp := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 100, Max: 100, Baseline: 100})
 			init := selfWeaponElectricNativeAlloc(t, server.ModifierInitData{})
 			item := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped, InvHolder: target, HealthData: hp, UpdateData: unsafe.Pointer(carry), InitData: unsafe.Pointer(init), Damage: srv.Types.ByID("NativeSharedBlockArmorDamage").Damage})
@@ -116,10 +116,10 @@ func TestPlayerDamageSharedBlockNative4E17B0GearHP(t *testing.T) {
 				t.Fatal("native shield facing")
 			}
 			blockedResult := objectDamageDispatchCallNative(target, source, weapon, 9, object.DamageImpale)
-			if blockedResult || target.HealthData.Cur != 200 || hp.Cur != uint16(100-row.Damage[0]) || carry.Field0 != row.Carry {
-				t.Fatalf("real C shield: result=%t unit HP=%d item HP=%d carry=%08x want HP=%d carry=%08x", blockedResult, target.HealthData.Cur, hp.Cur, carry.Field0, 100-row.Damage[0], row.Carry)
+			if blockedResult || target.HealthData.Cur != 200 || hp.Cur != uint16(100-row.Damage[0]) || carry.DurabilityCarryBits != row.Carry {
+				t.Fatalf("real C shield: result=%t unit HP=%d item HP=%d carry=%08x want HP=%d carry=%08x", blockedResult, target.HealthData.Cur, hp.Cur, carry.DurabilityCarryBits, 100-row.Damage[0], row.Carry)
 			}
-			t.Logf("registered C PlayerDamage -> EquipDamage -> ArmorDamage: unit HP200, item HP100->%d carry=%08x", hp.Cur, carry.Field0)
+			t.Logf("registered C PlayerDamage -> EquipDamage -> ArmorDamage: unit HP200, item HP100->%d carry=%08x", hp.Cur, carry.DurabilityCarryBits)
 		})
 	}
 }

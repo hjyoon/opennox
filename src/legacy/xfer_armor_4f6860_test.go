@@ -319,7 +319,7 @@ func (w *armorXferTestWorld4F6860) deps() armorXferDeps4F6860[
 			w.event("load-update-data")
 			return update
 		},
-		rwUpdateField4: func(update *armorXferTestUpdate4F6860) {
+		rwResaleFlags: func(update *armorXferTestUpdate4F6860) {
 			w.updateTransfers++
 			w.event("rw-update-field4")
 			_ = update.field4

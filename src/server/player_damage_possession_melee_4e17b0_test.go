@@ -320,7 +320,7 @@ func TestPlayerDamagePossessionMeleeTail4E17B0(t *testing.T) {
 				if tc.clearMarker {
 					marker, markerType = 2, uint32(kind.typ)
 				}
-				if !h || !result || !slices.Equal(events, wantEvents) || live.DamageCarryBits != math.Float32bits(carry) || live.LastHitKind != 31 || live.LastHitCode != 33 || cached.DamageCarryBits != math.Float32bits(0.125) || cached.LastHitKind != marker || cached.LastHitCode != markerType || armor.UpdateDataWeaponArmor().Field0 != itemCarryBits {
+				if !h || !result || !slices.Equal(events, wantEvents) || live.DamageCarryBits != math.Float32bits(carry) || live.LastHitKind != 31 || live.LastHitCode != 33 || cached.DamageCarryBits != math.Float32bits(0.125) || cached.LastHitKind != marker || cached.LastHitCode != markerType || armor.UpdateDataWeaponArmor().DurabilityCarryBits != itemCarryBits {
 					t.Fatalf("tail=%t/%t marker=%d/%d events=%v want=%v", h, result, cached.LastHitKind, cached.LastHitCode, events, wantEvents)
 				}
 			})

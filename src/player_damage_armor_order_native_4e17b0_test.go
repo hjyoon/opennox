@@ -112,7 +112,7 @@ func TestPlayerDamageNative4E17B0RegisteredOrderedArmorDamage(t *testing.T) {
 				*sourcePlayer = server.Player{PlayerInd: 8}
 				*sourcePlayerUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
 				*sourceMonsterUD, *initData = server.MonsterUpdateData{}, server.ModifierInitData{}
-				*itemUD = server.WeaponArmorUpdateData{Field0: math.Float32bits(tc.itemCarry)}
+				*itemUD = server.WeaponArmorUpdateData{DurabilityCarryBits: math.Float32bits(tc.itemCarry)}
 				*hp, *itemHP = server.HealthData{Cur: 200, Max: 200, Baseline: 200}, server.HealthData{Cur: 25, Max: 25}
 				*armorDef = server.Modifier{TypeInd: uint32(item.TypeInd), DamageCoefficientOrArmor: tc.armorDef}
 				oldDef := s.Modif.ArmorDefinitions_611C6C
@@ -163,7 +163,7 @@ func TestPlayerDamageNative4E17B0RegisteredOrderedArmorDamage(t *testing.T) {
 				if playerTarget {
 					marker, markerType, hpCarry = playerUD.LastHitKind, playerUD.LastHitCode, math.Float32frombits(playerUD.DamageCarryBits)
 				}
-				carry := math.Float32frombits(itemUD.Field0)
+				carry := math.Float32frombits(itemUD.DurabilityCarryBits)
 				carryOK := math.Abs(float64(carry-tc.wantItemCarry)) < 1e-6 || (math.IsNaN(float64(carry)) && math.IsNaN(float64(tc.wantItemCarry)))
 				if hp.Cur != wantHP || itemHP.Cur != tc.wantArmor || !carryOK || math.Abs(float64(hpCarry-tc.wantHPCarry)) > 1e-6 || marker != 1 || markerType != 777 || target.InvFirstItem != item || item.InvHolder != target || s.Objs.DeletedList != nil {
 					t.Fatalf("HP=%d armor=%d carry=%g/%g marker=%d/%d, want HP=%d armor=%d", hp.Cur, itemHP.Cur, hpCarry, carry, marker, markerType, wantHP, tc.wantArmor)

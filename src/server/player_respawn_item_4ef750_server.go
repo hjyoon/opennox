@@ -14,11 +14,6 @@ type PlayerRespawnItemRuntime4EF750 struct {
 	PlaceInventory     func(*Object, *Object, int32, int32) bool
 }
 
-type playerRespawnItemUpdatePrefix4EF750 struct {
-	Field0 uint32
-	Mark4  uint32
-}
-
 type playerRespawnItemNativeDeps4EF750 struct {
 	newObject      func(string) *Object
 	callInit       func(unsafe.Pointer, *Object, uint32)
@@ -38,7 +33,7 @@ func playerRespawnItemNative4EF750(
 		*Object,
 		unsafe.Pointer,
 		*ModifierInitData,
-		*playerRespawnItemUpdatePrefix4EF750,
+		*WeaponArmorUpdateData,
 	]{
 		loadTypeIDArg: func() string {
 			return typeID
@@ -52,10 +47,10 @@ func playerRespawnItemNative4EF750(
 			return attrs
 		},
 		applyAttrs: deps.applyAttrs,
-		loadPlaceA5Arg: func() int32 {
+		loadEquipReportArg: func() int32 {
 			return equipReport
 		},
-		loadPlaceA4Arg: func() int32 {
+		loadPickupReportArg: func() int32 {
 			return pickupReport
 		},
 		loadPlayerArg: func() *Object {
@@ -73,14 +68,14 @@ func playerRespawnItemNative4EF750(
 		storeFlags: func(item *Object, flags uint32) {
 			item.ObjFlags = object.Flags(flags)
 		},
-		loadUpdateData: func(item *Object) *playerRespawnItemUpdatePrefix4EF750 {
-			return (*playerRespawnItemUpdatePrefix4EF750)(item.UpdateData)
+		loadUpdateData: func(item *Object) *WeaponArmorUpdateData {
+			return item.UpdateDataWeaponArmor()
 		},
-		loadUpdateMark: func(update *playerRespawnItemUpdatePrefix4EF750) uint32 {
-			return update.Mark4
+		loadResaleFlags: func(update *WeaponArmorUpdateData) uint32 {
+			return update.ResaleFlags
 		},
-		storeUpdateMark: func(update *playerRespawnItemUpdatePrefix4EF750, mark uint32) {
-			update.Mark4 = mark
+		storeResaleFlags: func(update *WeaponArmorUpdateData, flags uint32) {
+			update.ResaleFlags = flags
 		},
 	})
 }
@@ -105,7 +100,7 @@ func playerRespawnItemServerDeps4EF750(
 
 // PlayerRespawnItem4EF750 binds GAME.EXE 004EF750 to native-width Object,
 // initializer, modifier, and UpdateData pointers. Object flags, class bits,
-// the UpdateData mark at byte offset four, and placement scalars retain their
+// the resale flags at byte offset four, and placement scalars retain their
 // original fixed 32-bit widths.
 func (s *Server) PlayerRespawnItem4EF750(
 	player *Object,

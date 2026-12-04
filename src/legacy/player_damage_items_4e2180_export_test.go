@@ -56,7 +56,7 @@ func TestPlayerDamageItemsCEntry4E2180NativePointersAndLiveLinks(t *testing.T) {
 			if playerOwner {
 				owner.ObjClass, owner.UpdateData = object.ClassPlayer, unsafe.Pointer(playerUD)
 			}
-			*firstUD, *laterUD = server.WeaponArmorUpdateData{Field0: math.Float32bits(0.25)}, server.WeaponArmorUpdateData{}
+			*firstUD, *laterUD = server.WeaponArmorUpdateData{DurabilityCarryBits: math.Float32bits(0.25)}, server.WeaponArmorUpdateData{}
 			*firstInit, *laterInit = server.ModifierInitData{}, server.ModifierInitData{}
 			*firstHP, *liveHP, *laterHP = server.HealthData{Cur: 10, Max: 10}, server.HealthData{Cur: 6, Max: 10}, server.HealthData{Cur: 20, Max: 20}
 			*firstDef = server.Modifier{TypeInd: uint32(first.TypeInd), DamageCoefficientOrArmor: 0.25, Next: laterDef}
@@ -84,7 +84,7 @@ func TestPlayerDamageItemsCEntry4E2180NativePointersAndLiveLinks(t *testing.T) {
 					}
 					wears = append(wears, item.TypeInd)
 					if item == first {
-						if damage != 1 || firstUD.Field0 != math.Float32bits(0.25) {
+						if damage != 1 || firstUD.DurabilityCarryBits != math.Float32bits(0.25) {
 							t.Fatal("C armor lookup/slot-1 durability multiplier/carry order")
 						}
 						first.HealthData = liveHP
@@ -92,7 +92,7 @@ func TestPlayerDamageItemsCEntry4E2180NativePointersAndLiveLinks(t *testing.T) {
 						later.ObjFlags = object.FlagEquipped
 						playerUD.ArmorAbsorptionBits, monsterUD.ArmorAbsorptionBits = math.Float32bits(2), math.Float32bits(2)
 					} else if item == later {
-						if damage != 2 || laterUD.Field0 != 0 {
+						if damage != 2 || laterUD.DurabilityCarryBits != 0 {
 							t.Fatal("C entry recaptured armor denominator or snapshotted later flags")
 						}
 						laterHP.Cur -= uint16(damage)

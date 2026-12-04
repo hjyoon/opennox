@@ -1669,7 +1669,7 @@ func playerJournalWriteNative41BEC0(cf *cryptfile.CryptFile, unit *server.Object
 		return err
 	}
 	for it := oldest; it != nil; it = it.Prev {
-		name := it.EntryBuf[:]
+		name := it.MessageKeyBuf[:]
 		if ind := bytes.IndexByte(name, 0); ind >= 0 {
 			name = name[:ind]
 		}
@@ -1682,7 +1682,7 @@ func playerJournalWriteNative41BEC0(cf *cryptfile.CryptFile, unit *server.Object
 		if _, err := cf.Write(name); err != nil {
 			return err
 		}
-		if err := cf.WriteU16(it.Field3); err != nil {
+		if err := cf.WriteU16(it.EntryType); err != nil {
 			return err
 		}
 	}

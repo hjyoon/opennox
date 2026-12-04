@@ -48,7 +48,7 @@ func drawClientJournal(left, top, scroll int32) {
 		text := clientJournalText(sm, entry)
 		bottom := drawY + render.GetStringSizeWrapped(nil, text, clientJournalTextWidth).Y
 		if bottom > y {
-			render.Data().SetTextColor(clientJournalColor(entry.Field3))
+			render.Data().SetTextColor(clientJournalColor(entry.EntryType))
 			render.DrawStringWrapped(nil, text, image.Rect(textX, drawY, textX+clientJournalTextWidth, drawY))
 		}
 		drawY = bottom + fontHeight

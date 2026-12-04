@@ -81,10 +81,10 @@ func TestJournalEntryRemove427630FirstExactCStringMatch(t *testing.T) {
 }
 
 func TestJournalEntryUpdate427720FirstExactMatch(t *testing.T) {
-	older := &PlayerJournal{Field3: 1}
-	newer := &PlayerJournal{Field3: 2, Next: older}
-	copy(older.EntryBuf[:], "quest")
-	copy(newer.EntryBuf[:], "quest")
+	older := &PlayerJournal{EntryType: 1}
+	newer := &PlayerJournal{EntryType: 2, Next: older}
+	copy(older.MessageKeyBuf[:], "quest")
+	copy(newer.MessageKeyBuf[:], "quest")
 	older.Prev = newer
 	player := &Player{PlayerInd: HostPlayerIndex, Journal: newer}
 	update := &PlayerUpdateData{Player: player}
@@ -106,8 +106,8 @@ func TestJournalEntryUpdate427720FirstExactMatch(t *testing.T) {
 	s := new(Server)
 
 	got := s.JournalEntryUpdate427720(unit, "quest", 0x1234)
-	if got != newer || newer.Field3 != 0x1234 || older.Field3 != 1 {
-		t.Fatalf("first-match update = %p/%#x/%#x, want newer/0x1234/0x1", got, newer.Field3, older.Field3)
+	if got != newer || newer.EntryType != 0x1234 || older.EntryType != 1 {
+		t.Fatalf("first-match update = %p/%#x/%#x, want newer/0x1234/0x1", got, newer.EntryType, older.EntryType)
 	}
 	if got := s.JournalEntryUpdate427720(unit, "Quest", 7); got != nil {
 		t.Fatalf("case-mismatched update returned %p", got)
@@ -233,12 +233,12 @@ func TestJournalBroadcast427680427770UsesLivePlayers(t *testing.T) {
 			if len(recipients) != 2 || recipients[0] != 0 || recipients[1] != 2 {
 				t.Fatalf("broadcast recipients = %v, want [0 2]", recipients)
 			}
-			if entry := s.Players.list[1].Journal; entry == nil || entry.Field3 != 7 {
+			if entry := s.Players.list[1].Journal; entry == nil || entry.EntryType != 7 {
 				t.Fatal("broadcast changed the journal of a player deactivated during the call")
 			}
 			for _, index := range []byte{0, 2, HostPlayerIndex} {
 				entry := s.Players.list[index].Journal
-				if name == "remove" && entry != nil || name == "update" && (entry == nil || entry.Field3 != 0x8123) {
+				if name == "remove" && entry != nil || name == "update" && (entry == nil || entry.EntryType != 0x8123) {
 					t.Fatalf("player %d journal after %s = %+v", index, name, entry)
 				}
 			}

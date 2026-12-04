@@ -24,7 +24,7 @@ func journalPacket48EA70(action byte, message string, entryType uint16) []byte {
 func freeJournalEntries48EA70(t *testing.T, player *server.Player) {
 	t.Helper()
 	for player.Journal != nil {
-		message := string(bytes.TrimRight(player.Journal.EntryBuf[:], "\x00"))
+		message := string(bytes.TrimRight(player.Journal.MessageKeyBuf[:], "\x00"))
 		if _, ok := server.JournalEntryRemove427590(player, message); !ok {
 			t.Fatalf("failed to release journal entry %q", message)
 		}
@@ -118,8 +118,8 @@ func TestHandleJournalPacketNative48EA70MutatesNativeList(t *testing.T) {
 	if first == nil {
 		t.Fatal("first add did not publish an entry")
 	}
-	if message := string(bytes.TrimRight(first.EntryBuf[:], "\x00")); message != "first" || first.Field3 != 2 || rebuilds != 1 {
-		t.Fatalf("first add = %p/%q/%d, rebuilds %d", first, message, first.Field3, rebuilds)
+	if message := string(bytes.TrimRight(first.MessageKeyBuf[:], "\x00")); message != "first" || first.EntryType != 2 || rebuilds != 1 {
+		t.Fatalf("first add = %p/%q/%d, rebuilds %d", first, message, first.EntryType, rebuilds)
 	}
 
 	handleJournalPacketNative48EA70(journalPacket48EA70(1, "second", 8), hooks)
@@ -128,8 +128,8 @@ func TestHandleJournalPacketNative48EA70MutatesNativeList(t *testing.T) {
 		t.Fatal("second add did not preserve native-width doubly linked list")
 	}
 	handleJournalPacketNative48EA70(journalPacket48EA70(3, "first", 0x1234), hooks)
-	if first.Field3 != 0x1234 || rebuilds != 2 {
-		t.Fatalf("update type/rebuilds = %#x/%d", first.Field3, rebuilds)
+	if first.EntryType != 0x1234 || rebuilds != 2 {
+		t.Fatalf("update type/rebuilds = %#x/%d", first.EntryType, rebuilds)
 	}
 	handleJournalPacketNative48EA70(journalPacket48EA70(2, "second", 0), hooks)
 	if player.Journal != first || first.Prev != nil || first.Next != nil || rebuilds != 3 {

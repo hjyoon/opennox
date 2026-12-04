@@ -580,11 +580,11 @@ type PlayerObjectAlias struct {
 }
 
 type PlayerJournal struct {
-	EntryBuf [64]byte       // 0, 0
-	Next     *PlayerJournal // 1, 64
-	Prev     *PlayerJournal // 2, 68
-	Field3   uint16         // 3, 72
-	Field4   uint16         // 4, 74, likely just padding
+	MessageKeyBuf    [64]byte       // PE32 +0x00. GAME.EXE 004274B7 copies the localization key.
+	Next             *PlayerJournal // PE32 +0x40. GAME.EXE 004274DD links the previous head.
+	Prev             *PlayerJournal // PE32 +0x44. GAME.EXE 004274EB sets the next entry's back link.
+	EntryType        uint16         // PE32 +0x48. GAME.EXE 004274C5 stores the type used for labels and filtering.
+	EntryTypePadding uint16         // PE32 +0x4A. Padding cleared by the record initialization at 004274AD.
 }
 
 type MinimapItem struct {

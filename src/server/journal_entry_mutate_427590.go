@@ -14,11 +14,11 @@ func journalMessage427590(entry *PlayerJournal) string {
 	if entry == nil {
 		return ""
 	}
-	n := bytes.IndexByte(entry.EntryBuf[:], 0)
+	n := bytes.IndexByte(entry.MessageKeyBuf[:], 0)
 	if n < 0 {
-		n = len(entry.EntryBuf)
+		n = len(entry.MessageKeyBuf)
 	}
-	return string(entry.EntryBuf[:n])
+	return string(entry.MessageKeyBuf[:n])
 }
 
 func journalCString427590(message string) string {
@@ -55,7 +55,7 @@ func JournalEntryRemove427590(player *Player, message string) ([64]byte, bool) {
 	if entry == nil {
 		return [64]byte{}, false
 	}
-	entryBuf := entry.EntryBuf
+	entryBuf := entry.MessageKeyBuf
 	if entry.Prev != nil {
 		entry.Prev.Next = entry.Next
 	}
@@ -114,7 +114,7 @@ func JournalEntryUpdate4276B0(player *Player, message string, entryType uint16) 
 	if entry == nil {
 		return nil
 	}
-	entry.Field3 = entryType
+	entry.EntryType = entryType
 	return entry
 }
 
@@ -134,8 +134,8 @@ func (s *Server) JournalEntryUpdate427720(unit *Object, message string, entryTyp
 		var packet [68]byte
 		packet[0] = 0xd5 // MSG_JOURNAL
 		packet[1] = 3    // update
-		copy(packet[2:66], entry.EntryBuf[:])
-		binary.LittleEndian.PutUint16(packet[66:68], entry.Field3)
+		copy(packet[2:66], entry.MessageKeyBuf[:])
+		binary.LittleEndian.PutUint16(packet[66:68], entry.EntryType)
 		s.NetSendPacketXxx0(int(player.PlayerInd), packet[:], nil, 1)
 	}
 	return entry
@@ -158,7 +158,7 @@ func JournalEntriesRemoveByMask4277B0(unit *Object, mask uint16) int {
 	}
 	for entry := player.Journal; entry != nil; {
 		next := entry.Next
-		if mask&entry.Field3 != 0 {
+		if mask&entry.EntryType != 0 {
 			if entry.Prev != nil {
 				entry.Prev.Next = entry.Next
 			}

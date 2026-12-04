@@ -22,7 +22,7 @@ const (
 func clientJournalText(sm *strman.StringManager, entry *server.PlayerJournal) string {
 	const file = `C:\NoxPost\src\client\Gui\GUIJourn.c`
 	var label strman.ID
-	switch entry.Field3 {
+	switch entry.EntryType {
 	case 2:
 		label = "Journal:QuestLabel"
 	case 4:
@@ -34,7 +34,7 @@ func clientJournalText(sm *strman.StringManager, entry *server.PlayerJournal) st
 	if label != "" {
 		prefix = sm.GetStringInFile(label, file)
 	}
-	key := strman.ID("Journal:" + alloc.GoStringS(entry.EntryBuf[:]))
+	key := strman.ID("Journal:" + alloc.GoStringS(entry.MessageKeyBuf[:]))
 	return prefix + " " + sm.GetStringInFile(key, file)
 }
 

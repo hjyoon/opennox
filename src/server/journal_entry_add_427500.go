@@ -18,9 +18,9 @@ func JournalEntryAdd427490(player *Player, message string, entryType uint16) *Pl
 	}
 	entry, _ := alloc.New(PlayerJournal{})
 	message = journalCString427590(message)
-	copy(entry.EntryBuf[:63], message)
-	entry.EntryBuf[63] = 0
-	entry.Field3 = entryType
+	copy(entry.MessageKeyBuf[:63], message)
+	entry.MessageKeyBuf[63] = 0
+	entry.EntryType = entryType
 	entry.Next = player.Journal
 	if player.Journal != nil {
 		player.Journal.Prev = entry
@@ -49,8 +49,8 @@ func (s *Server) JournalEntryAdd427500(unit *Object, message string, entryType u
 		var packet [68]byte
 		packet[0] = 0xd5 // MSG_JOURNAL
 		packet[1] = 1    // add
-		copy(packet[2:66], entry.EntryBuf[:])
-		binary.LittleEndian.PutUint16(packet[66:68], entry.Field3)
+		copy(packet[2:66], entry.MessageKeyBuf[:])
+		binary.LittleEndian.PutUint16(packet[66:68], entry.EntryType)
 		s.NetSendPacketXxx0(int(player.PlayerInd), packet[:], nil, 1)
 	}
 	return entry

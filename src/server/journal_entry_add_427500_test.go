@@ -32,8 +32,8 @@ func TestJournalEntryAdd427500NativeLinksAndTruncates(t *testing.T) {
 	if first == nil || player.Journal != first {
 		t.Fatal("first journal entry was not linked")
 	}
-	if got := string(bytes.TrimRight(first.EntryBuf[:], "\x00")); got != "first" || first.Field3 != 2 {
-		t.Fatalf("first entry = %q/%d, want first/2", got, first.Field3)
+	if got := string(bytes.TrimRight(first.MessageKeyBuf[:], "\x00")); got != "first" || first.EntryType != 2 {
+		t.Fatalf("first entry = %q/%d, want first/2", got, first.EntryType)
 	}
 
 	message := "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-overflow"
@@ -41,8 +41,8 @@ func TestJournalEntryAdd427500NativeLinksAndTruncates(t *testing.T) {
 	if player.Journal != second || second.Next != first || first.Prev != second {
 		t.Fatal("native-width journal links do not match the original head insertion")
 	}
-	if got := string(second.EntryBuf[:63]); got != message[:63] || second.EntryBuf[63] != 0 {
-		t.Fatalf("truncated entry = %q/%d", got, second.EntryBuf[63])
+	if got := string(second.MessageKeyBuf[:63]); got != message[:63] || second.MessageKeyBuf[63] != 0 {
+		t.Fatalf("truncated entry = %q/%d", got, second.MessageKeyBuf[63])
 	}
 }
 
@@ -94,10 +94,10 @@ func TestJournalEntryAdd427490CStringAndNilPlayer(t *testing.T) {
 			t.Fatal("failed to release direct journal entry")
 		}
 	}()
-	if got := string(bytes.TrimRight(entry.EntryBuf[:], "\x00")); got != "prefix" {
+	if got := string(bytes.TrimRight(entry.MessageKeyBuf[:], "\x00")); got != "prefix" {
 		t.Fatalf("C-string entry = %q, want prefix", got)
 	}
-	if entry.Field3 != 0x1234 || entry.Next != nil || entry.Prev != nil {
-		t.Fatalf("direct entry fields = type:%#x next:%p prev:%p", entry.Field3, entry.Next, entry.Prev)
+	if entry.EntryType != 0x1234 || entry.Next != nil || entry.Prev != nil {
+		t.Fatalf("direct entry fields = type:%#x next:%p prev:%p", entry.EntryType, entry.Next, entry.Prev)
 	}
 }

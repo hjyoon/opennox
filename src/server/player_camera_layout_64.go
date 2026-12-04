@@ -10,7 +10,7 @@ var (
 	_ = [1]struct{}{}[88-unsafe.Sizeof(PlayerJournal{})]
 	_ = [1]struct{}{}[64-unsafe.Offsetof(PlayerJournal{}.Next)]
 	_ = [1]struct{}{}[72-unsafe.Offsetof(PlayerJournal{}.Prev)]
-	_ = [1]struct{}{}[80-unsafe.Offsetof(PlayerJournal{}.Field3)]
+	_ = [1]struct{}{}[80-unsafe.Offsetof(PlayerJournal{}.EntryType)]
 	_ = [1]struct{}{}[32-unsafe.Sizeof(MinimapItem{})]
 	_ = [1]struct{}{}[48-unsafe.Sizeof(EquipmentData{})]
 

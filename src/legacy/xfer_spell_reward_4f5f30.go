@@ -11,10 +11,10 @@ const (
 // Object and use-data identities remain generic so the contract cannot
 // inherit PE32 pointer truncation.
 type spellRewardXferDeps4F5F30[O, D any] struct {
-	loadField34  func(O) uint32
-	loadUseData  func(O) D
-	rwVersion    func(uint16) uint16
-	mapReadWrite func(O, int32) int32
+	loadStateFrame func(O) uint32
+	loadUseData    func(O) D
+	rwVersion      func(uint16) uint16
+	mapReadWrite   func(O, int32) int32
 
 	readMode   func() int32
 	rwByte     func(uint8) uint8
@@ -25,7 +25,7 @@ type spellRewardXferDeps4F5F30[O, D any] struct {
 	spellID    func(string) uint8
 
 	transferInventory func(uint16, O, int32) int32
-	storeField34      func(O, uint32)
+	storeStateFrame   func(O, uint32)
 }
 
 // spellRewardXferReadName4F5F30 reproduces the exact one-byte length gate.
@@ -71,7 +71,7 @@ func spellRewardXfer4F5F30[O, D any](
 	object O,
 	deps spellRewardXferDeps4F5F30[O, D],
 ) int32 {
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 	data := deps.loadUseData(object)
 
 	versionWord := deps.rwVersion(spellRewardXferCurrentVersion4F5F30)
@@ -126,12 +126,12 @@ func spellRewardXfer4F5F30[O, D any](
 		deps.storeSpell(data, value)
 	}
 
-	liveField34 := deps.loadField34(object)
-	if liveField34 != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(liveField34)) == 0 {
+	inventoryCount := deps.loadStateFrame(object)
+	if inventoryCount != 0 && deps.readMode() == 1 {
+		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

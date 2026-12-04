@@ -29,7 +29,7 @@ func undeadKillerUpdate53E190(obj *Object, data *UndeadKillerCollideData, h Unde
 		h.DelayedDelete(obj)
 		return
 	}
-	if h.Frame()-obj.Field34 > 70 {
+	if h.Frame()-obj.StateFrame > 70 {
 		h.DelayedDelete(obj)
 	}
 }

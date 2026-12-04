@@ -68,7 +68,7 @@ func TestAnkhCollide4EBF40NativeLayout(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantObjectClass},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantObjectPosition},
-		{"Object.Field34", unsafe.Offsetof(Object{}.Field34), wantObjectFrame},
+		{"Object.Field34", unsafe.Offsetof(Object{}.StateFrame), wantObjectFrame},
 		{"Object.InitData", unsafe.Offsetof(Object{}.InitData), wantObjectInitData},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdateData},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
@@ -180,8 +180,8 @@ func TestAnkhCollideNative4EBF40BindsCachedAndLiveFields(t *testing.T) {
 	}
 	deps.audio = func(id uint32, obj *Object, first, second int32) {
 		events = append(events, "audio")
-		if id != ankhAwardAudio4EBF40 || obj != source || first != 0 || second != 0 || source.Field34 != 111 {
-			t.Fatalf("audio = %d/%p/%d/%d, frame %d", id, obj, first, second, source.Field34)
+		if id != ankhAwardAudio4EBF40 || obj != source || first != 0 || second != 0 || source.StateFrame != 111 {
+			t.Fatalf("audio = %d/%p/%d/%d, frame %d", id, obj, first, second, source.StateFrame)
 		}
 	}
 	deps.pointFX = func(id uint32, position *types.Pointf) uint32 {
@@ -213,9 +213,9 @@ func TestAnkhCollideNative4EBF40BindsCachedAndLiveFields(t *testing.T) {
 	}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("events = %#v, want %#v", got, want)
 	}
-	if source.Field34 != 111 || source.PosVec.Y != 44 ||
+	if source.StateFrame != 111 || source.PosVec.Y != 44 ||
 		math.Float32bits(collision.X) != wantCollisionX || math.Float32bits(collision.Y) != wantCollisionY {
-		t.Fatalf("source/collision = frame %d, pos %v, collision bits %#x/%#x", source.Field34, source.PosVec, math.Float32bits(collision.X), math.Float32bits(collision.Y))
+		t.Fatalf("source/collision = frame %d, pos %v, collision bits %#x/%#x", source.StateFrame, source.PosVec, math.Float32bits(collision.X), math.Float32bits(collision.Y))
 	}
 	if livePlayer.QuestAnkhs[0] != source {
 		t.Fatalf("live Quest slot = %p, want source %p", livePlayer.QuestAnkhs[0], source)

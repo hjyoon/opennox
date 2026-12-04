@@ -73,8 +73,8 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 		o.ObjFlags = object.Flags(v[0])
 		o.XStatusFlags = v[1]
 		o.PosVec = types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3]))
-		o.Field32 = v[4]
-		o.Field34 = v[5]
+		o.LifetimeStartFrame = v[4]
+		o.StateFrame = v[5]
 		o.IsUpdatable = v[6]
 		o.ObjOwner = ref(in.Owners[n])
 	}
@@ -82,7 +82,7 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 	snapshot := func() stateOriginal53DA60 {
 		s := stateOriginal53DA60{Frame: in.Frame, FPS: in.FPS, Cache: in.Cache}
 		for n, o := range objs {
-			s.Objects[n] = [7]uint32{uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), o.Field32, o.Field34, o.IsUpdatable}
+			s.Objects[n] = [7]uint32{uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), o.LifetimeStartFrame, o.StateFrame, o.IsUpdatable}
 			s.Owners[n] = id(o.ObjOwner)
 		}
 		return s
@@ -113,9 +113,9 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 		case "position":
 			objs[0].PosVec = types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc12345))
 		case "created":
-			objs[0].Field32 = 0xfffffffa
+			objs[0].LifetimeStartFrame = 0xfffffffa
 		case "deadline":
-			objs[0].Field34 = 0x12345678
+			objs[0].StateFrame = 0x12345678
 		case "cache":
 			in.Cache = 99
 		case "flags":
@@ -238,7 +238,7 @@ func TestArachnaphobiaPublicAdapterReadsClockAfterRandom53DA60(t *testing.T) {
 	s := new(Server)
 	s.SetFrame(10)
 	s.SetTickRate(30)
-	source := &Object{Field32: 1, Field34: 9}
+	source := &Object{LifetimeStartFrame: 1, StateFrame: 9}
 	deleted := 0
 	s.ArachnaphobiaUpdate53DA60(source, ArachnaphobiaUpdateRuntime53DA60{
 		NewObjectByTypeID: func(string) *Object { return nil },
@@ -250,7 +250,7 @@ func TestArachnaphobiaPublicAdapterReadsClockAfterRandom53DA60(t *testing.T) {
 			deleted++
 		},
 	})
-	if source.Field34 != 103 || deleted != 1 {
-		t.Fatal("post-random deadline/lifetime", source.Field34, deleted)
+	if source.StateFrame != 103 || deleted != 1 {
+		t.Fatal("post-random deadline/lifetime", source.StateFrame, deleted)
 	}
 }

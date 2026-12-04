@@ -33,8 +33,8 @@ func doorXferNative4F4CB0(
 	return doorXfer4F4CB0(
 		object,
 		doorXferDeps4F4CB0[*server.Object, *server.DoorUpdateData]{
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
 			loadUpdateData: func(object *server.Object) *server.DoorUpdateData {
 				// This direct native-width load is intentional. The original transfer
@@ -103,8 +103,8 @@ func doorXferNative4F4CB0(
 				update.LockCode = value
 			},
 			transferInventory: deps.transferInventory,
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 		},
 	)

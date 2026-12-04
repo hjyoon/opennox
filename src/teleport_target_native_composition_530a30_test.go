@@ -122,7 +122,7 @@ func TestSpellTeleportTargetPublicCNativeComposition530A30(t *testing.T) {
 	kind := uint32(s.Types.IndByID("TeleportWake"))
 	if kind == 0 || *cache != kind || wake == nil || wake == previousPending || wake.CollideData == nil ||
 		uint32(wake.TypeInd) != kind || wake.ObjOwner != target || wake.PosVec != origin ||
-		(*server.TeleportWakeCollideData)(wake.CollideData).Destination != destination || wake.Field34 != 172 {
+		(*server.TeleportWakeCollideData)(wake.CollideData).Destination != destination || wake.StateFrame != 172 {
 		t.Fatalf("public update did not create its native wake: cache=%d wake=%p", *cache, wake)
 	}
 	for _, p := range []unsafe.Pointer{wake.CObj(), wake.CollideData} {

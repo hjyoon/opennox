@@ -85,7 +85,7 @@ func AntiSpellProjectileRaw53BB00(missile *Object, runtime AntiSpellProjectileRu
 		runtime.TargetState = new(AntiSpellTargetState53BD10)
 	}
 	frame := runtime.Frame()
-	created := missile.Field32
+	created := missile.LifetimeStartFrame
 	update := missile.UpdateDataMissile()
 	fps := runtime.FPS()
 	if frame-created > 5*fps {
@@ -96,9 +96,9 @@ func AntiSpellProjectileRaw53BB00(missile *Object, runtime AntiSpellProjectileRu
 		update.Target = nil
 		frame, fps = runtime.Frame(), runtime.FPS()
 	}
-	if update.Target == nil && frame-missile.Field34 > fps>>2 {
+	if update.Target == nil && frame-missile.StateFrame > fps>>2 {
 		update.Target = antiSpellFindTarget53BD10(missile, runtime)
-		missile.Field34 = runtime.Frame()
+		missile.StateFrame = runtime.Frame()
 	}
 	if target := update.Target; target != nil {
 		dx := objectForceSub53_52DF80(float64(target.PosVec.X), objectForceMemory32_52DF80(missile.PosVec.X))

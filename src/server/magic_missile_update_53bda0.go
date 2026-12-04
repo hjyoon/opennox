@@ -40,7 +40,7 @@ func MagicMissileUpdateRaw53BDA0(missile *Object, runtime MagicMissileUpdateRunt
 		return magicMissileCollision53BDA0(missile, runtime)
 	}
 	frame := runtime.Frame()
-	created := missile.Field32
+	created := missile.LifetimeStartFrame
 	if frame-created > 3*runtime.FPS() {
 		return magicMissileCollision53BDA0(missile, runtime)
 	}

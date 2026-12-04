@@ -62,8 +62,8 @@ func triggerXferNative4F4E50(
 	return triggerXfer4F4E50(
 		object,
 		triggerXferDeps4F4E50[*server.Object, *server.TriggerUpdateData, unsafe.Pointer]{
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
 			loadUpdateData: func(object *server.Object) *server.TriggerUpdateData {
 				// The original loads this pointer once and does not validate the
@@ -168,8 +168,8 @@ func triggerXferNative4F4E50(
 				object.MarkAnimFrame(frame)
 			},
 			transferInventory: deps.transferInventory,
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 		},
 	)

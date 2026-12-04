@@ -127,11 +127,11 @@ func (w *monsterGeneratorXferTestWorld4F7130) deps() monsterGeneratorXferDeps4F7
 			w.event("load-update-data")
 			return data
 		},
-		loadField34: func(object *monsterGeneratorXferTestObject4F7130) uint32 {
+		loadStateFrame: func(object *monsterGeneratorXferTestObject4F7130) uint32 {
 			w.event("load-field34")
 			return object.field34
 		},
-		storeField34: func(object *monsterGeneratorXferTestObject4F7130, value uint32) {
+		storeStateFrame: func(object *monsterGeneratorXferTestObject4F7130, value uint32) {
 			object.field34 = value
 			w.field34Stores++
 			w.event(fmt.Sprintf("store-field34:%d", value))

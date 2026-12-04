@@ -14,7 +14,7 @@ type MoonglowUpdateRuntime53D270 struct {
 }
 
 // MoonglowUpdate53D270 follows GAME.EXE 0053D270 without reading the PE32
-// ObjOwner and Field32 offsets from a native-width object.
+// ObjOwner and LifetimeStartFrame offsets from a native-width object.
 //
 //go:noinline
 func MoonglowUpdate53D270(visual *Object, runtime MoonglowUpdateRuntime53D270) {

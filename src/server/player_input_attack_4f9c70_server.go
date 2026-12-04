@@ -72,7 +72,7 @@ func playerInputAttackNative4F9C70(
 		},
 		loadFrame: s.Frame,
 		storeAttackFrame: func(unit *Object, frame uint32) {
-			unit.Field34 = frame
+			unit.StateFrame = frame
 		},
 		storeAnimFrame: func(update *PlayerUpdateData, frame uint8) {
 			update.AnimationFrame = frame

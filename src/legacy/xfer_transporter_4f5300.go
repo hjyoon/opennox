@@ -8,7 +8,7 @@ const transporterXferCurrentVersion4F5300 = uint16(60)
 // inherit PE32 pointer width.
 type transporterXferDeps4F5300[O comparable, D any] struct {
 	loadUpdateData      func(O) D
-	loadField34         func(O) uint32
+	loadStateFrame      func(O) uint32
 	rwVersion           func(uint16) uint16
 	mapReadWrite        func(O, int32) int32
 	readOnly            func() int32
@@ -17,10 +17,10 @@ type transporterXferDeps4F5300[O comparable, D any] struct {
 	loadTargetExtent    func(D) uint32
 	rwLocalTargetExtent func(uint32)
 	transferInventory   func(uint16, O, int32) int32
-	storeField34        func(O, uint32)
+	storeStateFrame     func(O, uint32)
 }
 
-// transporterXfer4F5300 preserves the entry-time UpdateData and Field34
+// transporterXfer4F5300 preserves the entry-time UpdateData and StateFrame
 // caches, signed version check, nonzero read-mode extent transfer, write-mode
 // target gate and local extent copy, live inventory-count load, exact-one
 // inventory gate, zero-extended inventory version, and failure prefixes.
@@ -30,7 +30,7 @@ func transporterXfer4F5300[O comparable, D any](
 	deps transporterXferDeps4F5300[O, D],
 ) int32 {
 	data := deps.loadUpdateData(object)
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 
 	versionWord := deps.rwVersion(transporterXferCurrentVersion4F5300)
 	version := int16(versionWord)
@@ -51,12 +51,12 @@ func transporterXfer4F5300[O comparable, D any](
 		deps.rwLocalTargetExtent(targetExtent)
 	}
 
-	inventoryCount := deps.loadField34(object)
+	inventoryCount := deps.loadStateFrame(object)
 	if inventoryCount != 0 && deps.readOnly() == 1 {
 		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

@@ -24,10 +24,10 @@ func TestMeteorShowerUpdateNative53D5A0SpawnsMeteor(t *testing.T) {
 	sourceData := &MeteorUpdateData{Damage: 41}
 	meteorData := new(MeteorUpdateData)
 	source := &Object{
-		PosVec:     types.Ptf(100, 200),
-		Field32:    10,
-		Field34:    20,
-		UpdateData: unsafe.Pointer(sourceData),
+		PosVec:             types.Ptf(100, 200),
+		LifetimeStartFrame: 10,
+		StateFrame:         20,
+		UpdateData:         unsafe.Pointer(sourceData),
 	}
 	meteor := &Object{UpdateData: unsafe.Pointer(meteorData)}
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
@@ -103,14 +103,14 @@ func TestMeteorShowerUpdateNative53D5A0SpawnsMeteor(t *testing.T) {
 		t.Fatalf("events = %s, want %s", got, want)
 	}
 	if meteorData.Damage != sourceData.Damage || meteor.XStatusFlags&meteorFallingXStatus53D5A0 == 0 ||
-		meteor.ZVal != 255 || meteor.VerticalSpeed != -8 || source.Field34 != 26 || randomCalls != 2 {
+		meteor.ZVal != 255 || meteor.VerticalSpeed != -8 || source.StateFrame != 26 || randomCalls != 2 {
 		t.Fatalf("meteor state = damage %d xstatus %#x z %v velocity %v next %d random calls %d",
-			meteorData.Damage, meteor.XStatusFlags, meteor.ZVal, meteor.VerticalSpeed, source.Field34, randomCalls)
+			meteorData.Damage, meteor.XStatusFlags, meteor.ZVal, meteor.VerticalSpeed, source.StateFrame, randomCalls)
 	}
 }
 
 func TestMeteorShowerUpdateNative53D5A0TimingAndBlockedTrace(t *testing.T) {
-	source := &Object{Field32: 10, Field34: 20}
+	source := &Object{LifetimeStartFrame: 10, StateFrame: 20}
 	deleted := 0
 	meteorShowerUpdateNative53D5A0(source, meteorShowerUpdateDeps53D5A0{
 		frame: func() uint32 { return 160 },
@@ -126,8 +126,8 @@ func TestMeteorShowerUpdateNative53D5A0TimingAndBlockedTrace(t *testing.T) {
 		t.Fatalf("deletes at lifetime boundary = %d, want 1", deleted)
 	}
 
-	source.Field32 = 20
-	source.Field34 = 21
+	source.LifetimeStartFrame = 20
+	source.StateFrame = 21
 	meteorShowerUpdateNative53D5A0(source, meteorShowerUpdateDeps53D5A0{
 		frame:         func() uint32 { return 20 },
 		fps:           func() uint32 { return 30 },
@@ -136,11 +136,11 @@ func TestMeteorShowerUpdateNative53D5A0TimingAndBlockedTrace(t *testing.T) {
 		traceRay:      func(types.Pointf, types.Pointf) bool { t.Fatal("waiting shower traced ray"); return false },
 		delayedDelete: func(*Object) { t.Fatal("waiting shower was deleted") },
 	})
-	if source.Field34 != 21 {
-		t.Fatalf("waiting next frame = %d, want 21", source.Field34)
+	if source.StateFrame != 21 {
+		t.Fatalf("waiting next frame = %d, want 21", source.StateFrame)
 	}
 
-	source.Field34 = 20
+	source.StateFrame = 20
 	randomCalls := 0
 	meteorShowerUpdateNative53D5A0(source, meteorShowerUpdateDeps53D5A0{
 		frame: func() uint32 { return 20 },
@@ -157,8 +157,8 @@ func TestMeteorShowerUpdateNative53D5A0TimingAndBlockedTrace(t *testing.T) {
 		newObjectByTypeID: func(string) *Object { t.Fatal("blocked trace created meteor"); return nil },
 		delayedDelete:     func(*Object) { t.Fatal("blocked trace deleted shower") },
 	})
-	if source.Field34 != 24 || randomCalls != 2 {
-		t.Fatalf("blocked trace scheduling = frame %d, random calls %d; want 24/2", source.Field34, randomCalls)
+	if source.StateFrame != 24 || randomCalls != 2 {
+		t.Fatalf("blocked trace scheduling = frame %d, random calls %d; want 24/2", source.StateFrame, randomCalls)
 	}
 }
 

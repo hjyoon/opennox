@@ -39,11 +39,11 @@ type MeteorRawRuntime53D6E0 struct {
 // MeteorShowerUpdateRaw53D5A0 preserves the required-pointer C entry contract.
 func MeteorShowerUpdateRaw53D5A0(source *Object, h MeteorShowerRawRuntime53D5A0) {
 	frame, fps := h.Frame(), h.FPS()
-	if frame-source.Field32 >= meteorShowerLifetimeSeconds53D5A0*fps {
+	if frame-source.LifetimeStartFrame >= meteorShowerLifetimeSeconds53D5A0*fps {
 		h.DelayedDelete(source)
 		return
 	}
-	if source.Field34 > frame {
+	if source.StateFrame > frame {
 		return
 	}
 	data := source.UpdateDataMeteor()
@@ -71,7 +71,7 @@ func MeteorShowerUpdateRaw53D5A0(source *Object, h MeteorShowerRawRuntime53D5A0)
 		}
 	}
 	delay := uint32(h.RandomInt(meteorShowerDelayMinimum53D5A0, meteorShowerDelayMaximum53D5A0))
-	source.Field34 = h.Frame() + delay
+	source.StateFrame = h.Frame() + delay
 }
 
 // MeteorUpdateRaw53D6E0 keeps the original unordered impact comparison,

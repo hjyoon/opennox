@@ -314,7 +314,7 @@ func (f *e2eAIFearFixture) tick() {
 	// Only new, live enemy-owned missiles after expiry qualify for a return
 	// hit. Stored pointers are identity keys, not reads of freed missiles.
 	for _, missile := range noxServer.Objs.AllMissiles() {
-		if missile.ObjOwner == target && missile.Field32 > f.expiredFrame &&
+		if missile.ObjOwner == target && missile.LifetimeStartFrame > f.expiredFrame &&
 			!missile.Flags().Has(object.FlagDestroyed) {
 			f.combat.projectiles[missile] = true
 		}

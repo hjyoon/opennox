@@ -12,12 +12,12 @@ func TestChakramUpdateNative53DCC0UsesNativeObjectAndUpdateFields(t *testing.T) 
 	owner := &Object{PosVec: types.Pointf{X: 13, Y: 24}}
 	update := &ChakramUpdateData{}
 	source := &Object{
-		InvFirstItem: item,
-		ObjOwner:     owner,
-		PosVec:       types.Pointf{X: 10, Y: 20},
-		SpeedCur:     11,
-		Field32:      100,
-		UpdateData:   unsafe.Pointer(update),
+		InvFirstItem:       item,
+		ObjOwner:           owner,
+		PosVec:             types.Pointf{X: 10, Y: 20},
+		SpeedCur:           11,
+		LifetimeStartFrame: 100,
+		UpdateData:         unsafe.Pointer(update),
 	}
 	var mapSource, mapOwner *Object
 	chakramUpdateNative53DCC0(source, chakramUpdateNativeDeps53DCC0{

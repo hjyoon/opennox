@@ -29,8 +29,8 @@ func TestExpireUpdateNative53DB00UsesNativeObjectAndInclusiveInterval(t *testing
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source.Field32 = tc.start
-			source.Field34 = tc.end
+			source.LifetimeStartFrame = tc.start
+			source.StateFrame = tc.end
 			var deleted *Object
 			expireUpdateNative53DB00(source, tc.frame, ExpireUpdateRuntime53DB00{
 				DelayedDelete: func(got *Object) { deleted = got },
@@ -46,7 +46,7 @@ func TestExpireUpdateNative53DB00UsesNativeObjectAndInclusiveInterval(t *testing
 }
 
 func TestExpireUpdateNative53DB00UsesUnsignedFrameComparisons(t *testing.T) {
-	source := &Object{Field32: math.MaxUint32 - 1, Field34: math.MaxUint32}
+	source := &Object{LifetimeStartFrame: math.MaxUint32 - 1, StateFrame: math.MaxUint32}
 	var deleted *Object
 	expireUpdateNative53DB00(source, 1, ExpireUpdateRuntime53DB00{
 		DelayedDelete: func(got *Object) { deleted = got },

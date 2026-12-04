@@ -7,10 +7,10 @@ const glyphXferCurrentVersion4F5890 = uint16(60)
 // Object, glyph-data, and spell-name identities remain generic so this
 // contract cannot inherit the original PE32 pointer width.
 type glyphXferDeps4F5890[O comparable, D, N any] struct {
-	loadGlyphData func(O) D
-	loadField34   func(O) uint32
-	rwVersion     func(uint16) uint16
-	mapReadWrite  func(O, int32) int32
+	loadGlyphData  func(O) D
+	loadStateFrame func(O) uint32
+	rwVersion      func(uint16) uint16
+	mapReadWrite   func(O, int32) int32
 
 	rwLegacyDword func()
 	rwDirection1  func(O)
@@ -35,10 +35,10 @@ type glyphXferDeps4F5890[O comparable, D, N any] struct {
 	copyDirection          func(O)
 	clearSpellTargetObject func(D)
 	transferInventory      func(uint16, O, int32) int32
-	storeField34           func(O, uint32)
+	storeStateFrame        func(O, uint32)
 }
 
-// glyphXfer4F5890 preserves the entry-time GlyphInitData and Field34 caches,
+// glyphXfer4F5890 preserves the entry-time GlyphInitData and StateFrame caches,
 // signed version thresholds, low-byte count semantics, repeated live spell
 // count/ID loads, exact-one mode gates, and the original inventory-failure
 // prefix. There are deliberately no object, glyph-data, spell-count, or spell
@@ -48,7 +48,7 @@ func glyphXfer4F5890[O comparable, D, N any](
 	deps glyphXferDeps4F5890[O, D, N],
 ) int32 {
 	data := deps.loadGlyphData(object)
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 
 	versionWord := deps.rwVersion(glyphXferCurrentVersion4F5890)
 	version := int16(versionWord)
@@ -121,12 +121,12 @@ func glyphXfer4F5890[O comparable, D, N any](
 		deps.clearSpellTargetObject(data)
 	}
 
-	liveField34 := deps.loadField34(object)
-	if liveField34 != 0 && deps.readOnly() == 1 {
-		if deps.transferInventory(versionWord, object, int32(liveField34)) == 0 {
+	inventoryCount := deps.loadStateFrame(object)
+	if inventoryCount != 0 && deps.readOnly() == 1 {
+		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

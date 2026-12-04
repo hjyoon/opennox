@@ -22,7 +22,7 @@ func TestTrapDoorUndeadCNativePointers(t *testing.T) {
 		}
 		frame := radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 		source := (*server.Object)(unsafe.Pointer(&frame[32]))
-		*source = server.Object{ObjClass: object.ClassImmobile, ObjFlags: object.FlagEnabled, XStatusFlags: 4, Field34: 10}
+		*source = server.Object{ObjClass: object.ClassImmobile, ObjFlags: object.FlagEnabled, XStatusFlags: 4, StateFrame: 10}
 		data := radialCFrameOriginal(t, unsafe.Sizeof(server.TrapDoorCollideData{}))
 		typed := (*server.TrapDoorCollideData)(unsafe.Pointer(&data[32]))
 		*typed = server.TrapDoorCollideData{NextFrame: 11, Activated: 7}

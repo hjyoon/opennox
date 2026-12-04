@@ -6,10 +6,10 @@ const teamXferCurrentVersion4F6D20 = uint16(60)
 // stream, mode, and inventory access in GAME.EXE 004F6D20. Pointer-bearing
 // identities remain generic so this contract cannot inherit PE32 width.
 type teamXferDeps4F6D20[O, I any, S comparable, M, U any] struct {
-	loadField34  func(O) uint32
-	storeField34 func(O, uint32)
-	rwVersion    func(uint16) uint16
-	mapReadWrite func(O, int32) int32
+	loadStateFrame  func(O) uint32
+	storeStateFrame func(O, uint32)
+	rwVersion       func(uint16) uint16
+	mapReadWrite    func(O, int32) int32
 
 	readMode           func() int32
 	loadModifierData   func(O) I
@@ -35,13 +35,13 @@ type teamXferDeps4F6D20[O, I any, S comparable, M, U any] struct {
 // teamXfer4F6D20 preserves the original PE32 transfer semantics while every
 // object-owned identity remains native-width. In particular it preserves:
 //
-//   - the entry Field34 cache, signed version gate, and common-object prefix;
+//   - the entry StateFrame cache, signed version gate, and common-object prefix;
 //   - one modifier-direction read and four low-byte name transfers;
 //   - the live write-slot reload after each name-length callback;
 //   - read-side modifier application before the live class/update/position
 //     accesses used to reset a team flag's home position;
-//   - a live Field34 reload, exact-one inventory gate, and success-only
-//     Field34 restoration.
+//   - a live StateFrame reload, exact-one inventory gate, and success-only
+//     StateFrame restoration.
 //
 // There are intentionally no nil guards. The original faults at the first
 // dereference reached in an invalid object-owned record. Stream callback
@@ -50,7 +50,7 @@ func teamXfer4F6D20[O, I any, S comparable, M, U any](
 	object O,
 	deps teamXferDeps4F6D20[O, I, S, M, U],
 ) int32 {
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 
 	versionWord := deps.rwVersion(teamXferCurrentVersion4F6D20)
 	version := int16(versionWord)
@@ -95,12 +95,12 @@ func teamXfer4F6D20[O, I any, S comparable, M, U any](
 		}
 	}
 
-	liveField34 := deps.loadField34(object)
-	if liveField34 != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(liveField34)) == 0 {
+	inventoryCount := deps.loadStateFrame(object)
+	if inventoryCount != 0 && deps.readMode() == 1 {
+		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

@@ -319,10 +319,10 @@ func (f *e2ePowderBarrelFixture) observeHit() {
 		e2eError(fmt.Errorf("powder barrel damaged the outside-radius control"))
 		return
 	}
-	if f.fuse == 0 && f.source.Field34 != f.source.Field32 {
-		f.fuse = f.source.Field34
-		if f.fuse <= f.start || f.fuse-f.source.Field32 > 6 {
-			e2eError(fmt.Errorf("powder barrel fuse was not naturally scheduled: creation=%d fuse=%d start=%d", f.source.Field32, f.fuse, f.start))
+	if f.fuse == 0 && f.source.StateFrame != f.source.LifetimeStartFrame {
+		f.fuse = f.source.StateFrame
+		if f.fuse <= f.start || f.fuse-f.source.LifetimeStartFrame > 6 {
+			e2eError(fmt.Errorf("powder barrel fuse was not naturally scheduled: creation=%d fuse=%d start=%d", f.source.LifetimeStartFrame, f.fuse, f.start))
 			return
 		}
 	}
@@ -405,7 +405,7 @@ func (f *e2ePowderBarrelFixture) complete() bool {
 		return false
 	}
 	e2eLog.Printf("POWDER BARREL PASS: kind=%s player/monster/NPC server/client-HP=verified outside-radius-HP=%d unchanged natural-fuse=%d explosion-audio=1 flames=4 path=%s",
-		f.kind, f.control.HealthData.Cur, f.fuse-f.source.Field32, path)
+		f.kind, f.control.HealthData.Cur, f.fuse-f.source.LifetimeStartFrame, path)
 	return true
 }
 

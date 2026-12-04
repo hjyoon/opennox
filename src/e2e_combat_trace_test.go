@@ -52,7 +52,7 @@ func TestE2ECombatTraceSnapshotPlayerNativeGraph(t *testing.T) {
 	update := &server.PlayerUpdateData{Player: player, EquippedWeapon: weapon, CursorTarget: cursor,
 		State: server.PlayerState1, AnimationFrame: 3, Stamina: 83, Field0: 708, Field57: 0x3cf5c28f}
 	unit := &server.Object{ObjClass: object.ClassPlayer, TypeInd: 713, UpdateData: unsafe.Pointer(update),
-		HealthData: &server.HealthData{Cur: 14, Max: 20, Field2: 20}, DamageSource: source, Field34: 687, DamageFrame: 700}
+		HealthData: &server.HealthData{Cur: 14, Max: 20, Field2: 20}, DamageSource: source, StateFrame: 687, DamageFrame: 700}
 	unit.PosVec.X, unit.PosVec.Y = math.Float32frombits(0x4589a400), math.Float32frombits(0x45038800)
 	unit.PrevPos, unit.VelVec, unit.Direction1, unit.Direction2 = unit.PosVec, unit.PosVec, 7, 8
 	beforeUnit, beforeUpdate, beforePlayer, beforeHealth := *unit, *update, *player, *unit.HealthData
@@ -92,7 +92,7 @@ func TestE2ECombatTraceSnapshotMonsterNativeWords(t *testing.T) {
 				update.AIStackInd = int8(len(update.AIStack))
 			}
 			unit := &server.Object{ObjClass: object.ClassMonster, TypeInd: 1314, ObjSubClass: 70210,
-				UpdateData: unsafe.Pointer(update), HealthData: &server.HealthData{Cur: 29, Max: 40, Field2: 40}, Field34: 689}
+				UpdateData: unsafe.Pointer(update), HealthData: &server.HealthData{Cur: 29, Max: 40, Field2: 40}, StateFrame: 689}
 			beforeUnit, beforeUpdate, beforeHealth := *unit, *update, *unit.HealthData
 			state, ok := e2eCombatTraceSnapshot(unit)
 			if !ok || state.StackIndex != update.AIStackInd || state.Animation != 5 || state.AnimationFlags != [3]uint8{8, 1, 0} ||

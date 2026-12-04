@@ -109,7 +109,7 @@ func popObjectMap4F4530[T any](values *[]T, fallback T) T {
 
 func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMapTestObject4F4530, int] {
 	return objectMapReadWriteDeps4F4530[*objectMapTestObject4F4530, int]{
-		loadField34: func(object *objectMapTestObject4F4530) uint32 {
+		loadStateFrame: func(object *objectMapTestObject4F4530) uint32 {
 			w.event("load-field34:" + objectMapTestName4F4530(object))
 			return object.field34
 		},
@@ -132,7 +132,7 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.oldCalls = append(w.oldCalls, objectMapOldCall4F4530{object, objectVersion, mapVersion})
 			return w.oldResult
 		},
-		storeField34: func(object *objectMapTestObject4F4530, value uint32) {
+		storeStateFrame: func(object *objectMapTestObject4F4530, value uint32) {
 			w.event("store-field34:" + objectMapTestName4F4530(object))
 			object.field34 = value
 		},
@@ -329,7 +329,7 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.event("game-frame")
 			return w.frame
 		},
-		storeField32: func(object *objectMapTestObject4F4530, value uint32) {
+		storeRemainingDecayFrames: func(object *objectMapTestObject4F4530, value uint32) {
 			w.event("store-field32:" + objectMapTestName4F4530(object))
 			object.field32 = value
 		},

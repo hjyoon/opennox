@@ -209,7 +209,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 		if legacy.Nox_xxx_playerAttack_538960(u) == 0 {
 			if pl.WeaponEquip&4 != 0 {
 				nox_xxx_playerSetState_4FA020(u, server.PlayerState14)
-				u.Field34 = s.Frame()
+				u.StateFrame = s.Frame()
 			} else {
 				nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 				pl.Field8 &^= 0xff
@@ -218,16 +218,16 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 		return a1, v68, true
 	case server.PlayerState2:
 		v67, v69 := s.PlayerAnimFrames(21)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.Field34)) / (v69 + 1))
+		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
 		if int(ud.AnimationFrame) >= v67 {
 			ud.AnimationFrame = uint8(v67 - 1)
 		}
 		return a1, v68, true
 	case server.PlayerState3:
-		if (int(s.Frame()) - int(u.Field34)) > int(s.TickRate()) {
+		if (int(s.Frame()) - int(u.StateFrame)) > int(s.TickRate()) {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState4)
 			ud.MovementFlags &^= 0x20
-			u.Field34 = s.Frame()
+			u.StateFrame = s.Frame()
 			u.ObjFlags |= object.FlagShort | object.FlagAllowOverlap
 			u.VelVec = types.Pointf{}
 			u.ForceVec = types.Pointf{}
@@ -237,7 +237,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 		}
 		return a1, v68, false
 	case server.PlayerState4:
-		if (int(s.Frame()) - int(u.Field34)) <= int(s.TickRate())/2 {
+		if (int(s.Frame()) - int(u.StateFrame)) <= int(s.TickRate())/2 {
 			return a1, v68, false
 		}
 		v41 := int(legacy.GameModeScoreLimit_40A020(1024))
@@ -289,7 +289,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 		return a1, v68, true
 	case server.PlayerState12:
 		v67, v69 := s.PlayerAnimFrames(3)
-		v49 := (int(s.Frame()) - int(u.Field34)) / (v69 + 1)
+		v49 := (int(s.Frame()) - int(u.StateFrame)) / (v69 + 1)
 
 		found := false
 		for _, it := range s.Players.ListUnits() {
@@ -306,7 +306,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 			// stop hovering after a jump?
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState0)
 			u.ObjFlags &= 0xFFFFBFFF
-			u.Field34 = s.Frame()
+			u.StateFrame = s.Frame()
 		}
 		a1 = v69 != 0
 		return a1, v68, false
@@ -316,7 +316,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState0)
 		}
 		if noxflags.HasGame(noxflags.GameModeChat) || (pl.ArmorEquip&0x3000000 == 0) || legacy.Nox_xxx_monsterTestBlockShield_533E70(u) == 0 &&
-			(int(s.Frame())-int(u.Field34)) <= int(s.TickRate())/4 {
+			(int(s.Frame())-int(u.StateFrame)) <= int(s.TickRate())/4 {
 			return a1, v68, true
 		}
 		nox_xxx_playerSetState_4FA020(u, server.PlayerState15)
@@ -325,13 +325,13 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 	case server.PlayerState14:
 		v69, _ := s.PlayerAnimFrames(33)
 		ud.AnimationFrame = uint8(v69 - 1)
-		if int(s.Frame())-int(u.Field34) > int(s.TickRate()) {
+		if int(s.Frame())-int(u.StateFrame) > int(s.TickRate()) {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
 		return a1, v68, true
 	case server.PlayerState15:
 		v67, v69 := s.PlayerAnimFrames(40)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.Field34)) / (v69 + 1))
+		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
 		if int(ud.AnimationFrame) >= v67 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState16)
 			ud.AnimationFrame = uint8(v67 - 1)
@@ -343,7 +343,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 		return a1, v68, true
 	case server.PlayerState17:
 		v67, v69 := s.PlayerAnimFrames(40)
-		v11 := v67 - (int(s.Frame())-int(u.Field34))/(v69+1)
+		v11 := v67 - (int(s.Frame())-int(u.StateFrame))/(v69+1)
 		if v11 >= v67 {
 			ud.AnimationFrame = uint8(v67 - 1)
 		} else {
@@ -356,28 +356,28 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 		return a1, v68, true
 	case server.PlayerState18:
 		v67, v69 := s.PlayerAnimFrames(48)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.Field34)) / (v69 + 1))
+		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
 		if int(ud.AnimationFrame) >= v67 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
 		return a1, v68, true
 	case server.PlayerState19:
 		v67, v69 := s.PlayerAnimFrames(49)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.Field34)) / (v69 + 1))
+		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
 		if int(ud.AnimationFrame) >= v67 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
 		return a1, v68, true
 	case server.PlayerState20:
 		v67, v69 := s.PlayerAnimFrames(47)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.Field34)) / (v69 + 1))
+		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
 		if int(ud.AnimationFrame) >= v67 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
 		return a1, v68, true
 	case server.PlayerState21:
 		v69, v67 := s.PlayerAnimFrames(30)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.Field34)) / (v67 + 1))
+		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v67 + 1))
 		if int(ud.AnimationFrame) >= v69 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
@@ -388,35 +388,35 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 		return a1, v68, true
 	case server.PlayerState23:
 		v67, v69 := s.PlayerAnimFrames(50)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.Field34)) / (v69 + 1))
+		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
 		if int(ud.AnimationFrame) >= v67 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
 		return a1, v68, true
 	case server.PlayerState24:
 		v67, v69 := s.PlayerAnimFrames(19)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.Field34)) / (v69 + 1))
+		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
 		if int(ud.AnimationFrame) >= v67 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
 		return a1, v68, true
 	case server.PlayerStateShakeFist:
 		v67, v69 := s.PlayerAnimFrames(20)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.Field34)) / (v69 + 1))
+		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
 		if int(ud.AnimationFrame) >= v67 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
 		return a1, v68, true
 	case server.PlayerStateLaugh:
 		v67, v69 := s.PlayerAnimFrames(15)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.Field34)) / (v69 + 1))
+		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
 		if int(ud.AnimationFrame) >= v67 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
 		return a1, v68, true
 	case server.PlayerState27:
 		v67, v69 := s.PlayerAnimFrames(16)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.Field34)) / (v69 + 1))
+		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
 		if int(ud.AnimationFrame) >= v67/2 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerStatePoint)
 			ud.AnimationFrame = uint8(v67 / 2)
@@ -425,21 +425,21 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 	case server.PlayerStatePoint:
 		v67, _ := s.PlayerAnimFrames(16)
 		ud.AnimationFrame = uint8(v67 / 2)
-		if (int(s.Frame()) - int(u.Field34)) > 0x14 {
+		if (int(s.Frame()) - int(u.StateFrame)) > 0x14 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState29)
 			ud.AnimationFrame = uint8(v67 / 2)
 		}
 		return a1, v68, true
 	case server.PlayerState29:
 		v67, v69 := s.PlayerAnimFrames(16)
-		ud.AnimationFrame = uint8(v67/2 + (int(s.Frame())-int(u.Field34))/(v69+1))
+		ud.AnimationFrame = uint8(v67/2 + (int(s.Frame())-int(u.StateFrame))/(v69+1))
 		if int(ud.AnimationFrame) >= v67 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
 		return a1, v68, true
 	case server.PlayerState30:
 		v67, v69 := s.PlayerAnimFrames(52)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.Field34)) / (v69 + 1))
+		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
 		if int(ud.AnimationFrame) >= v67 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 			ud.Field41 = 0
@@ -448,14 +448,14 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 	case server.PlayerState32:
 		v67, _ := s.PlayerAnimFrames(54)
 		ud.AnimationFrame = uint8(v67 / 2)
-		if (int(s.Frame()) - int(u.Field34)) > 0x14 {
+		if (int(s.Frame()) - int(u.StateFrame)) > 0x14 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState33)
 			ud.AnimationFrame = uint8(v67 / 2)
 		}
 		return a1, v68, true
 	case server.PlayerState33:
 		v67, v69 := s.PlayerAnimFrames(54)
-		ud.AnimationFrame = uint8(v67/2 + (int(s.Frame())-int(u.Field34))/(v69+1))
+		ud.AnimationFrame = uint8(v67/2 + (int(s.Frame())-int(u.StateFrame))/(v69+1))
 		if int(ud.AnimationFrame) >= v67 {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
@@ -473,7 +473,7 @@ func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
 	}
 	if (ud.State == server.PlayerState0 || ud.State == server.PlayerState5) && legacy.Sub_4F9A80(u) == 0 {
 		nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
-		u.Field34 = s.Frame()
+		u.StateFrame = s.Frame()
 	}
 	ud.MovementFlags &^= 0x2 | 0x4 | 0x8 | 0x10
 	if pl.StatusFlags&3 != 0 {
@@ -519,7 +519,7 @@ func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
 						case player.CCMoveRight:
 							ud.MovementFlags |= 0x2
 						}
-						u.Field34 = s.Frame()
+						u.StateFrame = s.Frame()
 					}
 				}
 			}
@@ -560,7 +560,7 @@ func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
 				}
 				u.ObjFlags |= 0x4000
 				nox_xxx_playerSetState_4FA020(u, server.PlayerState12)
-				u.Field34 = s.Frame()
+				u.StateFrame = s.Frame()
 				return
 			}
 		case player.CCSpellGestureUp, player.CCSpellGestureDown,
@@ -698,13 +698,13 @@ func nox_xxx_updatePixie_53CD20(u *server.Object) {
 	}
 	owner := u.ObjOwner
 	if u.Flags().Has(object.FlagEnabled) {
-		if s.Frame()-u.Field34 > s.TickRate()/4 {
+		if s.Frame()-u.StateFrame > s.TickRate()/4 {
 			targ := s.PixieFindTarget(u)
 			ud.Target = targ
 			if targ == owner {
 				ud.Target = nil
 			}
-			u.Field34 = s.Frame()
+			u.StateFrame = s.Frame()
 		}
 	} else {
 		ud.Target = nil
@@ -884,9 +884,9 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 	observer.ObserverMoveWasPressed = observer.ObserverMovePressed
 }
 
-func nox_xxx_updateProjectile_53AC10(obj *server.Object) {
-	if (noxServer.Frame() - obj.Field32) > 40 {
-		obj.CallCollide(0, 0)
-		asObjectS(obj).Delete()
+func updateProjectileLifetime_53AC10(projectile *server.Object) {
+	if (noxServer.Frame() - projectile.LifetimeStartFrame) > 40 {
+		projectile.CallCollide(0, 0)
+		asObjectS(projectile).Delete()
 	}
 }

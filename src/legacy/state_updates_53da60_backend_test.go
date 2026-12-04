@@ -24,7 +24,7 @@ func TestArachnaphobiaNativeSharedCache53DA60(t *testing.T) {
 	}
 	frame := radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 	source := (*server.Object)(unsafe.Pointer(&frame[32]))
-	*source = server.Object{Field34: 9, Field32: 1}
+	*source = server.Object{StateFrame: 9, LifetimeStartFrame: 1}
 	h.Frame = func() uint32 { return 10 }
 	h.FPS = func() uint32 { return 30 }
 	h.TypeIndexByID = func(string) uint32 { t.Fatal("nonzero cache looked up again"); return 0 }
@@ -39,12 +39,12 @@ func TestArachnaphobiaNativeSharedCache53DA60(t *testing.T) {
 	defer func() { arachnaphobiaRawRuntime53DA60 = oldRuntime }()
 	arachnaphobiaRawRuntime53DA60 = func() server.ArachnaphobiaRawRuntime53DA60 { return h }
 	stateUpdateNativeProbe53DA60(0, source)
-	if source.Field34 != 13 || *cache != 0xffffffff {
+	if source.StateFrame != 13 || *cache != 0xffffffff {
 		t.Fatal("cached allocation/deadline")
 	}
-	source.Field34 = 9
+	source.StateFrame = 9
 	arachnaphobiaUpdateNative53DA60(source)
-	if source.Field34 != 13 || *cache != 0xffffffff {
+	if source.StateFrame != 13 || *cache != 0xffffffff {
 		t.Fatal("registered Go path did not share cached-index core")
 	}
 }
@@ -73,7 +73,7 @@ func TestStateUpdateNativeStatusAndListServices53DB30(t *testing.T) {
 			defer func() { stateUpdateRawRuntime53DB30 = old }()
 			stateUpdateRawRuntime53DB30 = func() server.StateUpdateRawRuntime53DB30 { return h }
 			stateUpdateNativeProbe53DA60(kind, source)
-			if source.XStatusFlags != 4 || source.Field34 != 70 {
+			if source.XStatusFlags != 4 || source.StateFrame != 70 {
 				t.Fatal("initial status/deadline")
 			}
 			for _, v := range source.RecipientSyncFlags {

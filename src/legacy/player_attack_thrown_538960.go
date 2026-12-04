@@ -86,7 +86,7 @@ func playerAttackThrownNative538960(
 	if owner.Class().Has(object.ClassPlayer) && update.Field0 == 0 {
 		update.Field0 = deps.Frame() + uint32(frames)*step
 	}
-	current := uint8((deps.Frame() - owner.Field34) / step)
+	current := uint8((deps.Frame() - owner.StateFrame) / step)
 	if int(current) != frames/2 || current <= previous {
 		return playerAttackThrownFinish538960(owner, update, current, frames)
 	}

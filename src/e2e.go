@@ -3720,9 +3720,9 @@ func (sc *e2eScenario) ArmDeathBallFragment(name string) {
 		noxServer.CreateObjectAt(fragment, player, pos)
 		noxServer.ObjectsAddPending()
 		if !fragment.Flags().Has(object.FlagActive) || fragment.Flags().Has(object.FlagDestroyed) ||
-			fragment.Field32 != noxServer.Frame() || fragment.Owner() != player {
+			fragment.LifetimeStartFrame != noxServer.Frame() || fragment.Owner() != player {
 			e2eError(fmt.Errorf("DeathBallFragment creation state: object=%p owner=%p frame=%d/%d flags=%#x",
-				fragment, fragment.Owner(), fragment.Field32, noxServer.Frame(), uint32(fragment.Flags())))
+				fragment, fragment.Owner(), fragment.LifetimeStartFrame, noxServer.Frame(), uint32(fragment.Flags())))
 			return
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(fragment.CObj()) <= math.MaxUint32 {
@@ -3730,9 +3730,9 @@ func (sc *e2eScenario) ArmDeathBallFragment(name string) {
 			return
 		}
 		e2e.deathBallFrag = fragment
-		e2e.deathBallFragFrame = fragment.Field32
+		e2e.deathBallFragFrame = fragment.LifetimeStartFrame
 		e2eLog.Printf("DEATH BALL FRAGMENT ARMED: object=%p owner=%p frame=%d pos=%v pointers=native",
-			fragment, player, fragment.Field32, fragment.Pos())
+			fragment, player, fragment.LifetimeStartFrame, fragment.Pos())
 	})
 }
 
@@ -4382,10 +4382,10 @@ func (sc *e2eScenario) AssertBlinkCompleted(name string) {
 		destination := (*server.TeleportWakeCollideData)(wake.CollideData).Destination
 		if destination == e2e.blinkOrigin || wake.PosVec != e2e.blinkOrigin ||
 			e2e.blinkPlayer.PosVec != destination ||
-			wake.Field34 <= noxServer.Frame() {
+			wake.StateFrame <= noxServer.Frame() {
 			e2eError(fmt.Errorf("BLINK result: wake=%p origin=%v/%v destination=%v player=%v expires=%d frame=%d",
 				wake, wake.PosVec, e2e.blinkOrigin, destination, e2e.blinkPlayer.PosVec,
-				wake.Field34, noxServer.Frame()))
+				wake.StateFrame, noxServer.Frame()))
 			return
 		}
 		e2eLog.Printf("BLINK COMPLETED: record=%p player=%p wake=%p origin=%v destination=%v frame=%d",
@@ -4515,7 +4515,7 @@ func (sc *e2eScenario) AssertTeleportToTargetCompleted(name string) {
 		}
 		if wake == nil || wake.PosVec != e2e.teleportTargetOrigin ||
 			(*server.TeleportWakeCollideData)(wake.CollideData).Destination != e2e.teleportTargetPos ||
-			e2e.teleportTargetPlayer.PosVec != e2e.teleportTargetPos || wake.Field34 <= noxServer.Frame() {
+			e2e.teleportTargetPlayer.PosVec != e2e.teleportTargetPos || wake.StateFrame <= noxServer.Frame() {
 			e2eError(fmt.Errorf("TELEPORT TO TARGET result: wake=%p player=%v origin=%v destination=%v frame=%d",
 				wake, e2e.teleportTargetPlayer.PosVec, e2e.teleportTargetOrigin, e2e.teleportTargetPos, noxServer.Frame()))
 			return
@@ -4598,7 +4598,7 @@ func (sc *e2eScenario) AssertTeleportPopCompleted(name string) {
 		markerDelta := player.PosVec.Sub(e2e.teleportPopMarkerPos)
 		markerDistance := math.Hypot(float64(markerDelta.X), float64(markerDelta.Y))
 		if wake == nil || (*server.TeleportWakeCollideData)(wake.CollideData).Destination != e2e.teleportPopMarkerPos ||
-			player.PosVec.X <= e2e.teleportPopOrigin.X+15 || markerDistance >= 40 || wake.Field34 <= noxServer.Frame() {
+			player.PosVec.X <= e2e.teleportPopOrigin.X+15 || markerDistance >= 40 || wake.StateFrame <= noxServer.Frame() {
 			e2eError(fmt.Errorf("TELEPORT POP result: wake=%p player_pos=%v origin=%v marker_pos=%v distance=%.2f frame=%d",
 				wake, player.PosVec, e2e.teleportPopOrigin, e2e.teleportPopMarkerPos, markerDistance, noxServer.Frame()))
 			return
@@ -4687,7 +4687,7 @@ func (sc *e2eScenario) AssertTeleportToMarkCompleted(name string) {
 		markerDelta := player.PosVec.Sub(e2e.teleportMarkPos)
 		markerDistance := math.Hypot(float64(markerDelta.X), float64(markerDelta.Y))
 		if wake == nil || (*server.TeleportWakeCollideData)(wake.CollideData).Destination != e2e.teleportMarkPos ||
-			player.PosVec.X <= e2e.teleportMarkOrigin.X+15 || markerDistance >= 40 || wake.Field34 <= noxServer.Frame() {
+			player.PosVec.X <= e2e.teleportMarkOrigin.X+15 || markerDistance >= 40 || wake.StateFrame <= noxServer.Frame() {
 			e2eError(fmt.Errorf("TELEPORT TO MARK result: wake=%p wake_positions=%v player_pos=%v origin=%v marker_pos=%v distance=%.2f frame=%d",
 				wake, wakePositions, player.PosVec, e2e.teleportMarkOrigin, e2e.teleportMarkPos, markerDistance, noxServer.Frame()))
 			return

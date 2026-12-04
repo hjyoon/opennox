@@ -108,12 +108,12 @@ func (w *ammoXferTestWorld4F6B20) deps() ammoXferDeps4F6B20[
 			w.event("load-use-data")
 			return object.use
 		},
-		loadField34: func(object *ammoXferTestObject4F6B20) uint32 {
+		loadStateFrame: func(object *ammoXferTestObject4F6B20) uint32 {
 			w.field34Loads++
 			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
 			return object.field34
 		},
-		storeField34: func(object *ammoXferTestObject4F6B20, value uint32) {
+		storeStateFrame: func(object *ammoXferTestObject4F6B20, value uint32) {
 			w.field34Stores++
 			object.field34 = value
 			w.event("store-field34")

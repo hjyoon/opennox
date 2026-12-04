@@ -77,7 +77,7 @@ func playerAttackProjectileFrame538960(
 	if duration < 0 {
 		return 0, frames, false
 	}
-	current := uint8((runtime.Frame() - unit.Field34) / uint32(duration+1))
+	current := uint8((runtime.Frame() - unit.StateFrame) / uint32(duration+1))
 	return current, frames, true
 }
 

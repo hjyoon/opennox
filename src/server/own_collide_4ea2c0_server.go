@@ -15,7 +15,7 @@ func ownCollideNative4EA2C0(source, target *Object, deps ownCollideNativeDeps4EA
 		},
 		loadFrame: deps.frame,
 		storeSourceFrame: func(obj *Object, frame uint32) {
-			obj.Field34 = frame
+			obj.StateFrame = frame
 		},
 		setOwner: deps.setOwner,
 	})

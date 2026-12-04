@@ -127,7 +127,7 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 		db[i].allow(unsafe.Pointer(&data[i].Destination), unsafe.Sizeof(data[i].Destination))
 	}
 	objects[4].CollideData = unsafe.Pointer(data[0])
-	objects[4].Field34 = 0x13579bdf
+	objects[4].StateFrame = 0x13579bdf
 	dest, _ := tagOriginalAllocate530160[types.Pointf](t, &blocks)
 	*dest = types.Ptf(math.Float32frombits(input.Destination[0]), math.Float32frombits(input.Destination[1]))
 	cache, _ := tagOriginalAllocate530160[uint32](t, &blocks)
@@ -145,7 +145,7 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 		ob[i].allow(unsafe.Pointer(&o.PosVec), unsafe.Sizeof(o.PosVec))
 		ob[i].allow(unsafe.Pointer(&o.Buffs), unsafe.Sizeof(o.Buffs))
 	}
-	ob[4].allow(unsafe.Pointer(&objects[4].Field34), unsafe.Sizeof(objects[4].Field34))
+	ob[4].allow(unsafe.Pointer(&objects[4].StateFrame), unsafe.Sizeof(objects[4].StateFrame))
 	ob[4].allow(unsafe.Pointer(&objects[4].CollideData), unsafe.Sizeof(objects[4].CollideData))
 	ub[0].allow(unsafe.Pointer(&updates[0].SoulGate), unsafe.Sizeof(updates[0].SoulGate))
 	// Cache and caller destination have explicit original writes or mutations.
@@ -187,7 +187,7 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 		if dataIndex < 0 {
 			t.Fatal("unknown collision data")
 		}
-		return map[string]any{"source": index(record.Obj12), "caster": index(record.Caster16), "target": index(record.Target48), "spell": record.Spell, "level": record.Level, "flag": record.Flag20, "timer": record.Frame68, "frame": frame, "tick": tick, "cache": *cache, "positions": pos, "classes": cls, "flags": flags, "buffs": buffs, "gates": [2]int{index(updates[0].SoulGate), index(updates[1].SoulGate)}, "wake_expiry": objects[4].Field34, "wake_data": dataIndex, "wake_destinations": [2][2]uint32{words(data[0].Destination), words(data[1].Destination)}, "destination": words(*dest)}
+		return map[string]any{"source": index(record.Obj12), "caster": index(record.Caster16), "target": index(record.Target48), "spell": record.Spell, "level": record.Level, "flag": record.Flag20, "timer": record.Frame68, "frame": frame, "tick": tick, "cache": *cache, "positions": pos, "classes": cls, "flags": flags, "buffs": buffs, "gates": [2]int{index(updates[0].SoulGate), index(updates[1].SoulGate)}, "wake_expiry": objects[4].StateFrame, "wake_data": dataIndex, "wake_destinations": [2][2]uint32{words(data[0].Destination), words(data[1].Destination)}, "destination": words(*dest)}
 	}
 	calls := map[string]int{}
 	mutated := false

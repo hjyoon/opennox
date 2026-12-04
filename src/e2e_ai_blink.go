@@ -58,7 +58,7 @@ func e2eAIBlinkWake(target *server.Object) *server.Object {
 func e2eAIBlinkWakeValid(origin types.Pointf, wake *server.Object, destinations map[types.Pointf]bool, castFrame, tickRate uint32) bool {
 	return wake != nil && wake.CollideData != nil && wake.PosVec == origin &&
 		destinations[(*server.TeleportWakeCollideData)(wake.CollideData).Destination] &&
-		wake.Field34 == castFrame+tickRate
+		wake.StateFrame == castFrame+tickRate
 }
 
 type e2eAIBlinkFixture struct {
@@ -186,7 +186,7 @@ func (f *e2eAIBlinkFixture) observeWake() {
 			e2eError(fmt.Errorf("MainAI Blink wake/collision data is not native-width"))
 			return
 		}
-		f.wakeSeen, f.destination, f.wakeExpiry = true, (*server.TeleportWakeCollideData)(wake.CollideData).Destination, wake.Field34
+		f.wakeSeen, f.destination, f.wakeExpiry = true, (*server.TeleportWakeCollideData)(wake.CollideData).Destination, wake.StateFrame
 		if !f.durationSeen || !e2eAIBlinkWakeValid(f.origin, wake, f.destinations, f.castFrame, noxServer.TickRate()) {
 			e2eError(fmt.Errorf("MainAI Blink wake has wrong origin/destination/lifetime: %s origin=%v/%v destination=%v expires=%d cast=%d", f.mode, f.origin, wake.PosVec, f.destination, f.wakeExpiry, f.castFrame))
 			return

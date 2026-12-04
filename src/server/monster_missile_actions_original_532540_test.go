@@ -165,7 +165,7 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 	pos := c.vector("unit_pos")
 	u.PosVec = types.Pointf{X: math.Float32frombits(pos[0]), Y: math.Float32frombits(pos[1])}
 	u.Direction1 = Dir16(c.number("direction"))
-	u.Field34 = 97
+	u.StateFrame = 97
 	u.Shape.Circle.R = math.Float32frombits(c.number("radius"))
 	u.Buffs = c.number("buffs")
 	u.BuffsDur = [32]uint16{}
@@ -462,7 +462,7 @@ func (f *missileFixture532540) validate(t *testing.T, result uintptr, control, c
 		f.expect32(expected, unsafe.Pointer(&u.ObjClass), w.Class)
 		f.expect32(expected, unsafe.Pointer(&u.ObjSubClass), w.Subclass)
 		f.expectWord(expected, unsafe.Pointer(&u.UpdateData), f.word(w.Live))
-		f.expect32(expected, unsafe.Pointer(&u.Field34), w.Field34)
+		f.expect32(expected, unsafe.Pointer(&u.StateFrame), w.Field34)
 		f.expect32(expected, unsafe.Pointer(&u.PosVec.X), w.UnitPosition[0])
 		f.expect32(expected, unsafe.Pointer(&u.PosVec.Y), w.UnitPosition[1])
 		put16(unsafe.Pointer(&u.Direction1), uint16(w.Direction))

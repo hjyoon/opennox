@@ -8,10 +8,10 @@ import (
 
 func TestObjectNormalizeDirectionNative4E7680(t *testing.T) {
 	obj := &server.Object{
-		Mass:       17.5,
-		Direction1: server.Dir16(0xfeff),
-		Direction2: server.Dir16(0xa55a),
-		Field32:    0x89abcdef,
+		Mass:               17.5,
+		Direction1:         server.Dir16(0xfeff),
+		Direction2:         server.Dir16(0xa55a),
+		LifetimeStartFrame: 0x89abcdef,
 	}
 	got := objectNormalizeDirectionNative4E7680(obj)
 	if got != obj {
@@ -20,8 +20,8 @@ func TestObjectNormalizeDirectionNative4E7680(t *testing.T) {
 	if obj.Direction1 != 255 {
 		t.Fatalf("Direction1 = %#04x, want %#04x", obj.Direction1, server.Dir16(255))
 	}
-	if obj.Mass != 17.5 || obj.Direction2 != 0xa55a || obj.Field32 != 0x89abcdef {
-		t.Fatalf("adjacent fields changed: Mass=%v Direction2=%#04x Field32=%#08x", obj.Mass, obj.Direction2, obj.Field32)
+	if obj.Mass != 17.5 || obj.Direction2 != 0xa55a || obj.LifetimeStartFrame != 0x89abcdef {
+		t.Fatalf("adjacent fields changed: Mass=%v Direction2=%#04x Field32=%#08x", obj.Mass, obj.Direction2, obj.LifetimeStartFrame)
 	}
 }
 

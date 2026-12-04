@@ -25,7 +25,7 @@ func TestDecayNativeLayout511660(t *testing.T) {
 	got := map[string]uintptr{
 		"Object.ObjFlags":       unsafe.Offsetof(Object{}.ObjFlags),
 		"Object.Field5":         unsafe.Offsetof(Object{}.XStatusFlags),
-		"Object.Field34":        unsafe.Offsetof(Object{}.Field34),
+		"Object.Field34":        unsafe.Offsetof(Object{}.StateFrame),
 		"Object.ShadowNextPE32": unsafe.Offsetof(Object{}.ShadowNextPE32),
 		"Object.InvHolder":      unsafe.Offsetof(Object{}.InvHolder),
 	}
@@ -55,8 +55,8 @@ func TestDecayNativeSetTime511660UsesSidecarAndStableEqualOrder(t *testing.T) {
 	if s.decay.head != second || s.decay.next[second] != first || s.decay.next[first] != equal || s.decay.next[equal] != nil {
 		t.Fatalf("order = %p -> %p -> %p -> %p", s.decay.head, s.decay.next[second], s.decay.next[first], s.decay.next[equal])
 	}
-	if first.Field34 != 105 || second.Field34 != 103 || equal.Field34 != 105 {
-		t.Fatalf("deadlines = %d/%d/%d", first.Field34, second.Field34, equal.Field34)
+	if first.StateFrame != 105 || second.StateFrame != 103 || equal.StateFrame != 105 {
+		t.Fatalf("deadlines = %d/%d/%d", first.StateFrame, second.StateFrame, equal.StateFrame)
 	}
 	if first.ShadowNextPE32 != 0x11111111 || second.ShadowNextPE32 != 0x22222222 || equal.ShadowNextPE32 != 0x33333333 {
 		t.Fatalf("ABI32 shared fields changed: %08x/%08x/%08x", first.ShadowNextPE32, second.ShadowNextPE32, equal.ShadowNextPE32)
@@ -67,20 +67,20 @@ func TestDecayNativeSetTime511660UsesSidecarAndStableEqualOrder(t *testing.T) {
 	if s.decay.head != equal || s.decay.next[equal] != second || s.decay.next[second] != first || s.decay.next[first] != nil {
 		t.Fatalf("rescheduled order = %p -> %p -> %p -> %p", s.decay.head, s.decay.next[equal], s.decay.next[second], s.decay.next[first])
 	}
-	if equal.Field34 != 102 || uint32(equal.ObjFlags)&decayListedFlag511660 == 0 {
-		t.Fatalf("rescheduled state = deadline %d flags %08x", equal.Field34, uint32(equal.ObjFlags))
+	if equal.StateFrame != 102 || uint32(equal.ObjFlags)&decayListedFlag511660 == 0 {
+		t.Fatalf("rescheduled state = deadline %d flags %08x", equal.StateFrame, uint32(equal.ObjFlags))
 	}
 }
 
 func TestDecayNativeSetTime511660PendingObjectIsUntouched(t *testing.T) {
 	s := &Server{}
 	s.SetFrame(50)
-	obj := &Object{ObjFlags: 0x00010040, Field34: 17, ShadowNextPE32: 0xdeadbeef}
+	obj := &Object{ObjFlags: 0x00010040, StateFrame: 17, ShadowNextPE32: 0xdeadbeef}
 	if got := s.DecaySetTime511660(obj, 100); got != decayPendingFlag511660|0x40 {
 		t.Fatalf("result = %08x", got)
 	}
-	if s.decay.head != nil || obj.Field34 != 17 || obj.ShadowNextPE32 != 0xdeadbeef {
-		t.Fatalf("pending object changed: head %p deadline %d field117 %08x", s.decay.head, obj.Field34, obj.ShadowNextPE32)
+	if s.decay.head != nil || obj.StateFrame != 17 || obj.ShadowNextPE32 != 0xdeadbeef {
+		t.Fatalf("pending object changed: head %p deadline %d field117 %08x", s.decay.head, obj.StateFrame, obj.ShadowNextPE32)
 	}
 }
 

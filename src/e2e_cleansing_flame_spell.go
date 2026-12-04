@@ -57,7 +57,7 @@ func e2eCleansingFlameInput(obj *server.Object, frame uint32) e2eCleansingFlameU
 	// these post-physics values with the completed update frame, so the
 	// next original 0053D510 call and DeletedAt are exactly frame+1.
 	return e2eCleansingFlameUpdateInput{
-		frame: frame - 1, created: obj.Field32, current: obj.PosVec, previous: obj.PrevPos,
+		frame: frame - 1, created: obj.LifetimeStartFrame, current: obj.PosVec, previous: obj.PrevPos,
 		rayClear: noxServer.MapTraceRay(obj.ReferencePos, obj.PosVec, server.MapTraceFlags(65)),
 	}
 }
@@ -284,7 +284,7 @@ func (f *e2eCleansingFlameFixture) observeSound(id sound.ID, kind int, source *s
 		if blue != (f.mode == "blue-npc") || obj.ObjOwner != f.caster ||
 			obj.Update != legacy.Get_nox_xxx_updateFlameCleanse_53D510() || obj.IsUpdatable == 0 ||
 			!obj.Class().Has(object.ClassClientPredict) || obj.LinearDrag != 0 ||
-			obj.Direction1 != obj.Direction2 || obj.Field34-now < 3*fps || obj.Field34-now > 6*fps {
+			obj.Direction1 != obj.Direction2 || obj.StateFrame-now < 3*fps || obj.StateFrame-now > 6*fps {
 			e2eError(fmt.Errorf("Cleansing Flame lost stock type/owner/update/prediction/lifetime contract"))
 			return
 		}
@@ -294,7 +294,7 @@ func (f *e2eCleansingFlameFixture) observeSound(id sound.ID, kind int, source *s
 		}
 		f.flames = append(f.flames, e2eCleansingFlameRecord{
 			obj: obj, wire: obj.NetCode, script: obj.ScriptIDVal, kind: obj.TypeInd,
-			deadline: obj.Field34, last: now, direction: obj.Direction1,
+			deadline: obj.StateFrame, last: now, direction: obj.Direction1,
 			position: obj.PosVec, velocity: obj.VelVec,
 			input: e2eCleansingFlameInput(obj, now),
 		})
@@ -328,7 +328,7 @@ func (f *e2eCleansingFlameFixture) observeTick() {
 			}
 			p.last = now
 			p.moved = p.moved || p.obj.PosVec != p.position
-			if p.obj.Field34 != p.deadline || p.obj.ObjOwner != f.caster {
+			if p.obj.StateFrame != p.deadline || p.obj.ObjOwner != f.caster {
 				e2eError(fmt.Errorf("Cleansing Flame update altered deadline/owner"))
 				return
 			}

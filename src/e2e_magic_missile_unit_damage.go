@@ -303,7 +303,7 @@ func (f *e2eMagicMissileUnitFixture) observeDetonation(missile *server.Object, k
 			return
 		}
 	}
-	if kind != 0 || id.hit || noxServer.Frame()-missile.Field32 > 3*noxServer.TickRate() ||
+	if kind != 0 || id.hit || noxServer.Frame()-missile.LifetimeStartFrame > 3*noxServer.TickRate() ||
 		missile.UpdateDataMissile().Target != f.target || missile.UpdateDataMissile().Owner != f.caster ||
 		f.lastHP <= uint16(damage) || f.target.HealthData.Cur != f.lastHP-uint16(damage) ||
 		armor != f.armor || math.Float32bits(carry) != math.Float32bits(nextCarry) ||

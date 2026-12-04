@@ -28,7 +28,7 @@ func TestBarrelCollide4EAAA0NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantSize},
-		{"Object.Field34", unsafe.Offsetof(Object{}.Field34), wantFrame},
+		{"Object.Field34", unsafe.Offsetof(Object{}.StateFrame), wantFrame},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -38,8 +38,8 @@ func TestBarrelCollide4EAAA0NativeLayout(t *testing.T) {
 }
 
 func TestBarrelCollideNative4EAAA0UsesNativeFieldAndOrder(t *testing.T) {
-	source := &Object{Field34: 5}
-	target := &Object{Field34: 0x11223344}
+	source := &Object{StateFrame: 5}
+	target := &Object{StateFrame: 0x11223344}
 	collision := &types.Pointf{X: 1, Y: 2}
 	events := make([]string, 0, 2)
 	deps := defaultBarrelCollideNativeDeps4EAAA0()
@@ -49,8 +49,8 @@ func TestBarrelCollideNative4EAAA0UsesNativeFieldAndOrder(t *testing.T) {
 	}
 	deps.audio = func(id uint32, obj *Object) {
 		events = append(events, "audio")
-		if id != barrelCollideSound4EAAA0 || obj != source || obj.Field34 != 9 {
-			t.Fatalf("audio = %d/%p frame %#x", id, obj, obj.Field34)
+		if id != barrelCollideSound4EAAA0 || obj != source || obj.StateFrame != 9 {
+			t.Fatalf("audio = %d/%p frame %#x", id, obj, obj.StateFrame)
 		}
 	}
 
@@ -58,20 +58,20 @@ func TestBarrelCollideNative4EAAA0UsesNativeFieldAndOrder(t *testing.T) {
 	if want := []string{"frame", "audio"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}
-	if source.Field34 != 9 || target.Field34 != 0x11223344 || collision.X != 1 || collision.Y != 2 {
-		t.Fatalf("state = source %#x target %#x collision %+v", source.Field34, target.Field34, collision)
+	if source.StateFrame != 9 || target.StateFrame != 0x11223344 || collision.X != 1 || collision.Y != 2 {
+		t.Fatalf("state = source %#x target %#x collision %+v", source.StateFrame, target.StateFrame, collision)
 	}
 }
 
 func TestBarrelCollide4EAAA0ServerBinding(t *testing.T) {
 	s := &Server{}
 	s.SetFrame(9)
-	source := &Object{Field34: 5}
-	target := &Object{Field34: 0x55667788}
+	source := &Object{StateFrame: 5}
+	target := &Object{StateFrame: 0x55667788}
 	collision := &types.Pointf{X: 3, Y: 4}
 	s.BarrelCollide4EAAA0(source, target, collision)
-	if source.Field34 != 9 || target.Field34 != 0x55667788 || collision.X != 3 || collision.Y != 4 {
-		t.Fatalf("state = source %#x target %#x collision %+v", source.Field34, target.Field34, collision)
+	if source.StateFrame != 9 || target.StateFrame != 0x55667788 || collision.X != 3 || collision.Y != 4 {
+		t.Fatalf("state = source %#x target %#x collision %+v", source.StateFrame, target.StateFrame, collision)
 	}
 	if len(s.Audio.delayedObj) != 1 {
 		t.Fatalf("delayed audio = %d", len(s.Audio.delayedObj))

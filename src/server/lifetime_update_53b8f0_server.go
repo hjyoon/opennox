@@ -34,7 +34,7 @@ func lifetimeUpdateNative53B8F0(source *Object, deps lifetimeUpdateNativeDeps53B
 	]{
 		frame: deps.frame,
 		loadCreationFrame: func(obj *Object) uint32 {
-			return obj.Field32
+			return obj.LifetimeStartFrame
 		},
 		loadUpdateData: func(obj *Object) *LifetimeUpdateData53B8F0 {
 			return (*LifetimeUpdateData53B8F0)(obj.UpdateData)

@@ -75,8 +75,8 @@ func TestElevatorUpdate53B5D0StateCycle(t *testing.T) {
 
 	update.Field_4 = 63
 	elevatorUpdate53B5D0(elevator, hooks)
-	if update.Field_4 != 64 || update.Field_3 != 2 || elevator.Field34 != 32 {
-		t.Fatalf("upper stop = (%d,%d,%d), want (64,2,32)", update.Field_4, update.Field_3, elevator.Field34)
+	if update.Field_4 != 64 || update.Field_3 != 2 || elevator.StateFrame != 32 {
+		t.Fatalf("upper stop = (%d,%d,%d), want (64,2,32)", update.Field_4, update.Field_3, elevator.StateFrame)
 	}
 
 	events = nil
@@ -93,8 +93,8 @@ func TestElevatorUpdate53B5D0StateCycle(t *testing.T) {
 		t.Fatalf("lowering = height %d flags %#x", update.Field_4, elevator.ObjFlags)
 	}
 	elevatorUpdate53B5D0(elevator, hooks)
-	if update.Field_3 != 0 || elevator.Field34 != 63 {
-		t.Fatalf("lower stop = (%d,%d), want (0,63)", update.Field_3, elevator.Field34)
+	if update.Field_3 != 0 || elevator.StateFrame != 63 {
+		t.Fatalf("lower stop = (%d,%d), want (0,63)", update.Field_3, elevator.StateFrame)
 	}
 }
 

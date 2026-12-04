@@ -97,8 +97,8 @@ func TestLockCast52CE90ThirdCasterFourthAimAndGroupOrder(t *testing.T) {
 	tie := lockTestDoor52CE90(types.Ptf(320, 520), 8, 15, 23)
 	neighbor := lockTestDoor52CE90(types.Ptf(345, 525), 24, 15, 23)
 	previousOwner := new(Object)
-	neighbor.ObjOwner, neighbor.Field34, neighbor.ObjFlags = previousOwner, 99, object.FlagDestroyed
-	other := &Object{ObjClass: object.ClassMonster, ObjOwner: previousOwner, Field34: 97}
+	neighbor.ObjOwner, neighbor.StateFrame, neighbor.ObjFlags = previousOwner, 99, object.FlagDestroyed
+	other := &Object{ObjClass: object.ClassMonster, ObjOwner: previousOwner, StateFrame: 97}
 	w := &lockTestWorld52CE90{first: []*Object{other, far, door, tie}, group: []*Object{door, neighbor, other}, trace: true, fps: 30, frame: 100}
 	beforeCaster, beforeAim, beforeOther, beforeFar, beforeTie := *caster, *aim, *other, *far, *tie
 	beforeUpdate := *neighbor.UpdateDataDoor()
@@ -108,8 +108,8 @@ func TestLockCast52CE90ThirdCasterFourthAimAndGroupOrder(t *testing.T) {
 	if w.state.Selected != door || w.state.Nearest != 100 || w.state.GroupOwner != nil || w.audioTarget != door || w.messageTarget != nil {
 		t.Fatalf("selected/state/audio/message=%+v/%p/%p", w.state, w.audioTarget, w.messageTarget)
 	}
-	if door.ObjOwner != caster || neighbor.ObjOwner != caster || door.Field34 != 1900 || neighbor.Field34 != 1900 {
-		t.Fatalf("actual lock state=%p/%p/%d/%d", door.ObjOwner, neighbor.ObjOwner, door.Field34, neighbor.Field34)
+	if door.ObjOwner != caster || neighbor.ObjOwner != caster || door.StateFrame != 1900 || neighbor.StateFrame != 1900 {
+		t.Fatalf("actual lock state=%p/%p/%d/%d", door.ObjOwner, neighbor.ObjOwner, door.StateFrame, neighbor.StateFrame)
 	}
 	wantRects := []types.Rectf{{Min: types.Ptf(150, 350), Max: types.Ptf(450, 650)}, {Min: types.Ptf(311, 495), Max: types.Ptf(379, 563)}}
 	wantEvents := []string{"rect-0", "trace", "trace", "fps", "frame", "rect-1", "fps", "frame", "fps", "frame", "sound", "audio"}
@@ -134,9 +134,9 @@ func TestLockCast52CE90OwnerGateDoesNotExpireOrFilterFlags(t *testing.T) {
 				if owner == "other-expired" || owner == "other-live" {
 					door.ObjOwner = new(Object)
 				}
-				door.Field34 = 1
+				door.StateFrame = 1
 				if owner == "other-live" {
-					door.Field34 = 5000
+					door.StateFrame = 5000
 				}
 				before := *door
 				w := &lockTestWorld52CE90{first: []*Object{door}, trace: true, fps: 30, frame: 100}
@@ -145,7 +145,7 @@ func TestLockCast52CE90OwnerGateDoesNotExpireOrFilterFlags(t *testing.T) {
 					if got != 0 || *door != before || w.messageTarget != caster || !reflect.DeepEqual(w.events, []string{"rect-0", "trace", "message"}) {
 						t.Fatalf("denial=%d/%+v", got, w)
 					}
-				} else if got != 1 || door.ObjOwner != caster || door.Field34 != 1900 || w.messageTarget != nil {
+				} else if got != 1 || door.ObjOwner != caster || door.StateFrame != 1900 || w.messageTarget != nil {
 					t.Fatalf("lock=%d/%+v", got, w)
 				}
 			})
@@ -310,7 +310,7 @@ func TestLockGroup52CE60OwnerSnapshotFPSBeforeFrameAndUint32Wrap(t *testing.T) {
 					}
 				}
 				lockCastGroupDoor52CE60(door, w.hooks(t))
-				if door.ObjOwner != owner || door.Field34 != frame+60*fps || !reflect.DeepEqual(w.events, []string{"fps", "frame"}) {
+				if door.ObjOwner != owner || door.StateFrame != frame+60*fps || !reflect.DeepEqual(w.events, []string{"fps", "frame"}) {
 					t.Fatalf("state/order=%+v/%v", door, w.events)
 				}
 			})
@@ -356,7 +356,7 @@ func TestLockCast52CE90SharedReloadAfterTimerAndAudioSnapshot(t *testing.T) {
 			}
 			w.state.Selected = reloaded
 		case "rect-1":
-			if reloaded.Field34 != 1900 || w.state.GroupOwner != caster {
+			if reloaded.StateFrame != 1900 || w.state.GroupOwner != caster {
 				t.Fatal("live timer/group selected pointer missing")
 			}
 			w.state.Selected = audioTarget
@@ -364,7 +364,7 @@ func TestLockCast52CE90SharedReloadAfterTimerAndAudioSnapshot(t *testing.T) {
 			w.state.Selected = nil
 		}
 	}
-	if got := lockCast52CE90(math.MinInt32, caster, caster, w.hooks(t)); got != 1 || initial.Field34 != 0 || initial.ObjOwner != caster || reloaded.ObjOwner != nil || reloaded.Field34 != 1900 || w.audioTarget != audioTarget || w.state.Selected != nil || w.state.GroupOwner != nil {
+	if got := lockCast52CE90(math.MinInt32, caster, caster, w.hooks(t)); got != 1 || initial.StateFrame != 0 || initial.ObjOwner != caster || reloaded.ObjOwner != nil || reloaded.StateFrame != 1900 || w.audioTarget != audioTarget || w.state.Selected != nil || w.state.GroupOwner != nil {
 		t.Fatalf("result/state=%d/%+v", got, w)
 	}
 	if w.rects[1] != (types.Rectf{Min: types.Ptf(35, 58), Max: types.Ptf(103, 126)}) {
@@ -492,11 +492,11 @@ func TestLockCast52CE90RealIndexedDoorsNativeOwnersAndAudio(t *testing.T) {
 	door := makeDoor(types.Ptf(322, 322))
 	neighbor := makeDoor(types.Ptf(345, 340))
 	outside := makeDoor(types.Ptf(400, 400))
-	neighbor.ObjOwner, neighbor.Field34 = otherOwner, math.MaxUint32
+	neighbor.ObjOwner, neighbor.StateFrame = otherOwner, math.MaxUint32
 	beforeOutside := lockTestWithoutVisitToken52CE90(outside)
 	state := new(LockCastState52CE90)
-	if got := s.CastLock52CE90(int32(spell.SPELL_LOCK), nil, caster, aim, nil, math.MinInt32, LockCastRuntime52CE90{State: state}); got != 1 || state.Selected != door || state.GroupOwner != nil || door.ObjOwner != caster || neighbor.ObjOwner != caster || door.Field34 != 1923 || neighbor.Field34 != 1923 || lockTestWithoutVisitToken52CE90(outside) != beforeOutside || len(s.Audio.delayedObj) != 1 {
-		t.Fatalf("native indexed result=%d state=%+v door=%p/%d neighbor=%p/%d outside=%p/%d audio=%v", got, state, door.ObjOwner, door.Field34, neighbor.ObjOwner, neighbor.Field34, outside.ObjOwner, outside.Field34, s.Audio.delayedObj)
+	if got := s.CastLock52CE90(int32(spell.SPELL_LOCK), nil, caster, aim, nil, math.MinInt32, LockCastRuntime52CE90{State: state}); got != 1 || state.Selected != door || state.GroupOwner != nil || door.ObjOwner != caster || neighbor.ObjOwner != caster || door.StateFrame != 1923 || neighbor.StateFrame != 1923 || lockTestWithoutVisitToken52CE90(outside) != beforeOutside || len(s.Audio.delayedObj) != 1 {
+		t.Fatalf("native indexed result=%d state=%+v door=%p/%d neighbor=%p/%d outside=%p/%d audio=%v", got, state, door.ObjOwner, door.StateFrame, neighbor.ObjOwner, neighbor.StateFrame, outside.ObjOwner, outside.StateFrame, s.Audio.delayedObj)
 	}
 	if event := s.Audio.delayedObj[0]; event.ID != sound.SoundLockCast || event.Obj != door || event.Kind != 0 || event.Code != 0 {
 		t.Fatalf("actual audio=%+v", event)

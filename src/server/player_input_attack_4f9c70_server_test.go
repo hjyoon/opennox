@@ -8,14 +8,14 @@ import (
 
 func TestPlayerInputAttackNative4F9C70Layouts(t *testing.T) {
 	wantUpdate := uintptr(748)
-	wantField34 := uintptr(136)
+	wantStateFrame := uintptr(136)
 	wantAnim := uintptr(236)
 	wantPlayer := uintptr(276)
 	wantCursor := uintptr(288)
 	wantUseData := uintptr(736)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		wantUpdate = 872
-		wantField34 = 140
+		wantStateFrame = 140
 		wantAnim = 296
 		wantPlayer = 336
 		wantCursor = 360
@@ -26,7 +26,7 @@ func TestPlayerInputAttackNative4F9C70Layouts(t *testing.T) {
 		got  uintptr
 		want uintptr
 	}{
-		{"Object.Field34", unsafe.Offsetof(Object{}.Field34), wantField34},
+		{"Object.Field34", unsafe.Offsetof(Object{}.StateFrame), wantStateFrame},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"Object.UseData", unsafe.Offsetof(Object{}.UseData), wantUseData},
 		{"PlayerUpdateData.State", unsafe.Offsetof(PlayerUpdateData{}.State), 88},
@@ -121,8 +121,8 @@ func TestPlayerInputAttackNative4F9C70ReloadsNativeWeaponAndUse(t *testing.T) {
 	if len(buffCalls) != 2 || buffCalls[0] != 0 || buffCalls[1] != 23 {
 		t.Fatalf("buff calls = %v, want [0 23]", buffCalls)
 	}
-	if unit.Field34 != 0xfedcba98 || update.AnimationFrame != 0 {
-		t.Fatalf("frame/anim = %#x/%d, want %#x/0", unit.Field34, update.AnimationFrame, uint32(0xfedcba98))
+	if unit.StateFrame != 0xfedcba98 || update.AnimationFrame != 0 {
+		t.Fatalf("frame/anim = %#x/%d, want %#x/0", unit.StateFrame, update.AnimationFrame, uint32(0xfedcba98))
 	}
 }
 

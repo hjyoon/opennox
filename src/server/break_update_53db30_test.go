@@ -22,8 +22,8 @@ func TestBreakUpdate53DB30TransitionsAndNativePointer(t *testing.T) {
 		t.Fatalf("source pointer = %p, want address above the ABI32 range", source)
 	}
 	s.BreakUpdate53DB30(source)
-	if source.XStatusFlags != 0x104 || source.ObjFlags != 0x8040 || source.Field34 != 2 {
-		t.Fatalf("opening state = (%#x, %#x, %d), want (0x104, 0x8040, 2)", source.XStatusFlags, source.ObjFlags, source.Field34)
+	if source.XStatusFlags != 0x104 || source.ObjFlags != 0x8040 || source.StateFrame != 2 {
+		t.Fatalf("opening state = (%#x, %#x, %d), want (0x104, 0x8040, 2)", source.XStatusFlags, source.ObjFlags, source.StateFrame)
 	}
 
 	// The middle phase uses a strict greater-than comparison.
@@ -52,15 +52,15 @@ func TestBreakUpdate53DB30BitPriorityAndFlagGate(t *testing.T) {
 
 	withoutFlag := &Object{ObjClass: object.ClassImmobile, XStatusFlags: 0x2}
 	s.BreakUpdate53DB30(withoutFlag)
-	if withoutFlag.XStatusFlags != 0x2 || withoutFlag.Field34 != 0 {
-		t.Fatalf("opening without flag = (%#x, %d), want (0x2, 0)", withoutFlag.XStatusFlags, withoutFlag.Field34)
+	if withoutFlag.XStatusFlags != 0x2 || withoutFlag.StateFrame != 0 {
+		t.Fatalf("opening without flag = (%#x, %d), want (0x2, 0)", withoutFlag.XStatusFlags, withoutFlag.StateFrame)
 	}
 
 	// Bit 2 wins over bit 4, matching the original if/else-if chain.
 	priority := &Object{ObjClass: object.ClassImmobile, ObjFlags: 0x8000, XStatusFlags: 0x6}
 	s.BreakUpdate53DB30(priority)
-	if priority.XStatusFlags != 0x4 || priority.Field34 != 160 {
-		t.Fatalf("priority state = (%#x, %d), want (0x4, 160)", priority.XStatusFlags, priority.Field34)
+	if priority.XStatusFlags != 0x4 || priority.StateFrame != 160 {
+		t.Fatalf("priority state = (%#x, %d), want (0x4, 160)", priority.XStatusFlags, priority.StateFrame)
 	}
 	s.BreakUpdate53DB30(nil)
 }
@@ -73,14 +73,14 @@ func TestBreakAndRemoveUpdate53DC30ExactStates(t *testing.T) {
 	// This updater switches on the whole word: extra bits suppress every case.
 	extraBits := &Object{ObjClass: object.ClassImmobile, ObjFlags: 0x8000, XStatusFlags: 0x102}
 	s.BreakAndRemoveUpdate53DC30(extraBits, BreakAndRemoveUpdateRuntime53DC30{})
-	if extraBits.XStatusFlags != 0x102 || extraBits.Field34 != 0 || extraBits.ObjFlags != 0x8000 {
-		t.Fatalf("extra-bit state changed: (%#x, %d, %#x)", extraBits.XStatusFlags, extraBits.Field34, extraBits.ObjFlags)
+	if extraBits.XStatusFlags != 0x102 || extraBits.StateFrame != 0 || extraBits.ObjFlags != 0x8000 {
+		t.Fatalf("extra-bit state changed: (%#x, %d, %#x)", extraBits.XStatusFlags, extraBits.StateFrame, extraBits.ObjFlags)
 	}
 
 	source := &Object{ObjClass: object.ClassImmobile, ObjFlags: 0x8000, XStatusFlags: 0x2}
 	s.BreakAndRemoveUpdate53DC30(source, BreakAndRemoveUpdateRuntime53DC30{})
-	if source.XStatusFlags != 0x4 || source.Field34 != 160 || source.ObjFlags != 0x8040 {
-		t.Fatalf("opening state = (%#x, %d, %#x), want (0x4, 160, 0x8040)", source.XStatusFlags, source.Field34, source.ObjFlags)
+	if source.XStatusFlags != 0x4 || source.StateFrame != 160 || source.ObjFlags != 0x8040 {
+		t.Fatalf("opening state = (%#x, %d, %#x), want (0x4, 160, 0x8040)", source.XStatusFlags, source.StateFrame, source.ObjFlags)
 	}
 	s.SetFrame(160)
 	s.BreakAndRemoveUpdate53DC30(source, BreakAndRemoveUpdateRuntime53DC30{})

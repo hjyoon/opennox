@@ -463,7 +463,7 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 	p := c.vector("unit_pos")
 	u.PosVec = types.Pointf{X: math.Float32frombits(p[0]), Y: math.Float32frombits(p[1])}
 	u.Direction1 = Dir16(c.number("direction"))
-	u.Field34 = 97
+	u.StateFrame = 97
 	u.Buffs = c.number("buffs")
 	u.BuffsDur = [32]uint16{}
 	u.BuffsPower = [32]uint8{}
@@ -636,7 +636,7 @@ func (f *meleeFixture532130) validate(t *testing.T, result uintptr, control bool
 		f.expect32(expected, unsafe.Pointer(&u.ObjClass), w.Class)
 		f.expect32(expected, unsafe.Pointer(&u.ObjSubClass), w.Subclass)
 		f.expectWord(expected, unsafe.Pointer(&u.UpdateData), f.word(w.Live))
-		f.expect32(expected, unsafe.Pointer(&u.Field34), w.Field34)
+		f.expect32(expected, unsafe.Pointer(&u.StateFrame), w.Field34)
 		f.expect32(expected, unsafe.Pointer(&u.Buffs), w.Buffs)
 		for i, e := range []int{0, 23} {
 			var raw [2]byte

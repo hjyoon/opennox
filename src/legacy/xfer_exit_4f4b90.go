@@ -8,7 +8,7 @@ const exitXferCurrentVersion4F4B90 = uint16(60)
 type exitXferDeps4F4B90[O comparable, D any] struct {
 	loadCollideData     func(O) D
 	mapNameSizeWithNUL  func(D) uint32
-	loadField34         func(O) uint32
+	loadStateFrame      func(O) uint32
 	rwVersion           func(uint16) uint16
 	mapReadWrite        func(O, int32) int32
 	readOnly            func() int32
@@ -19,11 +19,11 @@ type exitXferDeps4F4B90[O comparable, D any] struct {
 	rwDestinationX      func(D)
 	rwDestinationY      func(D)
 	transferInventory   func(uint16, O, int32) int32
-	storeField34        func(O, uint32)
+	storeStateFrame     func(O, uint32)
 }
 
 // exitXfer4F4B90 preserves the original entry-time CollideData/map-name-size
-// and Field34 caches, signed version branches, unbounded old/new map-name
+// and StateFrame caches, signed version branches, unbounded old/new map-name
 // transfers, cached destination payload, exact-one inventory gate, live count,
 // and failure prefixes. There is deliberately no object, data, or size guard.
 func exitXfer4F4B90[O comparable, D any](
@@ -32,7 +32,7 @@ func exitXfer4F4B90[O comparable, D any](
 ) int32 {
 	data := deps.loadCollideData(object)
 	mapNameSize := deps.mapNameSizeWithNUL(data)
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 
 	versionWord := deps.rwVersion(exitXferCurrentVersion4F4B90)
 	version := int16(versionWord)
@@ -64,12 +64,12 @@ func exitXfer4F4B90[O comparable, D any](
 		deps.rwDestinationY(data)
 	}
 
-	inventoryCount := deps.loadField34(object)
+	inventoryCount := deps.loadStateFrame(object)
 	if inventoryCount != 0 && deps.readOnly() == 1 {
 		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

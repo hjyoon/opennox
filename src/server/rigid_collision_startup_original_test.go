@@ -236,7 +236,7 @@ func testRigidObjectsOriginal(t *testing.T, row rigidRowOriginal, tables map[str
 			t.Fatal("native rigid input below 4 GiB")
 		}
 	}
-	*a = Object{NewPos: rigidPointOriginal(i.FirstNew), ExternalAccel: rigidPointOriginal(i.FirstAccumulator), Mass: math.Float32frombits(i.FirstMass), ObjClass: object.Class(i.FirstClass), ObjFlags: object.Flags(i.FirstFlags), Field34: i.Field34, BounceScaleBits: 0x13572468, SyncAnimFrame: 77, PosVec: types.Ptf(10, 20), UpdateData: unsafe.Pointer(u)}
+	*a = Object{NewPos: rigidPointOriginal(i.FirstNew), ExternalAccel: rigidPointOriginal(i.FirstAccumulator), Mass: math.Float32frombits(i.FirstMass), ObjClass: object.Class(i.FirstClass), ObjFlags: object.Flags(i.FirstFlags), StateFrame: i.Field34, BounceScaleBits: 0x13572468, SyncAnimFrame: 77, PosVec: types.Ptf(10, 20), UpdateData: unsafe.Pointer(u)}
 	*b = Object{NewPos: rigidPointOriginal(i.SecondNew), ExternalAccel: rigidPointOriginal(i.SecondAccumulator), VelVec: rigidPointOriginal(i.Velocity), Mass: math.Float32frombits(i.SecondMass), ObjClass: object.Class(i.SecondClass), ObjFlags: object.Flags(i.SecondFlags), BounceScaleBits: 0x87654321, SyncAnimFrame: 99, PosVec: types.Ptf(30, 40)}
 	*other = Object{}
 	a.Shape.Kind, b.Shape.Kind = ShapeKindBox, ShapeKindBox
@@ -314,7 +314,7 @@ func testRigidObjectsOriginal(t *testing.T, row rigidRowOriginal, tables map[str
 		}
 	}
 	state := func(p *Object) rigidObjectOriginal {
-		return rigidObjectOriginal{New: rigidBitsOriginal(p.NewPos), Velocity: rigidBitsOriginal(p.VelVec), Accumulator: rigidBitsOriginal(p.ExternalAccel), Class: uint32(p.ObjClass), Flags: uint32(p.ObjFlags), Mass: math.Float32bits(p.Mass), Radius: math.Float32bits(p.Shape.Circle.R), Size: [2]uint32{math.Float32bits(p.Shape.Box.W), math.Float32bits(p.Shape.Box.H)}, Field34: p.Field34, Team: byte(p.TeamVal.ID), Owner: label(p.ObjOwner), Update: updateLabel(p.UpdateData)}
+		return rigidObjectOriginal{New: rigidBitsOriginal(p.NewPos), Velocity: rigidBitsOriginal(p.VelVec), Accumulator: rigidBitsOriginal(p.ExternalAccel), Class: uint32(p.ObjClass), Flags: uint32(p.ObjFlags), Mass: math.Float32bits(p.Mass), Radius: math.Float32bits(p.Shape.Circle.R), Size: [2]uint32{math.Float32bits(p.Shape.Box.W), math.Float32bits(p.Shape.Box.H)}, Field34: p.StateFrame, Team: byte(p.TeamVal.ID), Owner: label(p.ObjOwner), Update: updateLabel(p.UpdateData)}
 	}
 	updateState := func(p *DoorUpdateData) rigidUpdateOriginal {
 		return rigidUpdateOriginal{Lock: p.LockCode, Target: p.TargetDirection, Current: p.CurrentDirection, Queued: p.Queued, Angular: math.Float32bits(p.AngularVelocity), Fractional: p.FractionalDir, LastMove: p.LastMoveFrame}
@@ -347,7 +347,7 @@ func testRigidObjectsOriginal(t *testing.T, row rigidRowOriginal, tables map[str
 		write(unsafe.Pointer(&p.Shape.Circle.R), w.Radius)
 		write(unsafe.Pointer(&p.Shape.Box.W), w.Size[0])
 		write(unsafe.Pointer(&p.Shape.Box.H), w.Size[1])
-		write(unsafe.Pointer(&p.Field34), w.Field34)
+		write(unsafe.Pointer(&p.StateFrame), w.Field34)
 		result[uintptr(unsafe.Pointer(&p.TeamVal.ID))-base] = w.Team
 		writePointer(unsafe.Pointer(&p.ObjOwner), unsafe.Pointer(objectByLabel(w.Owner)))
 		var update unsafe.Pointer

@@ -69,8 +69,8 @@ func TestMonsterActionMeleeStart532130AttackStateAndOrder(t *testing.T) {
 			events = append(events, "buff:"+string(rune(enchant)))
 		},
 		audio: func(id uint32, got *Object) {
-			if id != 606 || got != unit || unit.Field34 != 100 || update.NextAttackFrame != 124 {
-				t.Fatalf("audio state = %d/%p/%d/%d", id, got, unit.Field34, update.NextAttackFrame)
+			if id != 606 || got != unit || unit.StateFrame != 100 || update.NextAttackFrame != 124 {
+				t.Fatalf("audio state = %d/%p/%d/%d", id, got, unit.StateFrame, update.NextAttackFrame)
 			}
 			events = append(events, "audio")
 		},
@@ -192,8 +192,8 @@ func TestMonsterActionMeleeStart532130NPCFriendlyHammerAvoidsBlocker(t *testing.
 	if update.Stamina != 231 {
 		t.Fatalf("wrapped NPC stamina = %d, want 231", update.Stamina)
 	}
-	if unit.Field34 != 0 || update.NextAttackFrame != 0 {
-		t.Fatalf("avoidance entered attack state: frame=%d cooldown=%d", unit.Field34, update.NextAttackFrame)
+	if unit.StateFrame != 0 || update.NextAttackFrame != 0 {
+		t.Fatalf("avoidance entered attack state: frame=%d cooldown=%d", unit.StateFrame, update.NextAttackFrame)
 	}
 }
 
@@ -239,9 +239,9 @@ func TestMonsterActionMeleeStart532130NPCEnemyStillAttacks(t *testing.T) {
 		},
 	})
 	if !handled || update.Stamina != 0 || buffs != 2 || audio != 1 ||
-		unit.Field34 != 40 || update.NextAttackFrame != 65 {
+		unit.StateFrame != 40 || update.NextAttackFrame != 65 {
 		t.Fatalf("NPC attack state = handled:%v stamina:%d buffs:%d audio:%d frame:%d cooldown:%d",
-			handled, update.Stamina, buffs, audio, unit.Field34, update.NextAttackFrame)
+			handled, update.Stamina, buffs, audio, unit.StateFrame, update.NextAttackFrame)
 	}
 }
 

@@ -32,7 +32,7 @@ func TestTransporterXferNativeLayout4F5300(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -100,7 +100,7 @@ func TestTransporterXferNativeWrite4F5300KeepsCachedExtentBesideNativePointer(t 
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.UpdateData = unsafe.Pointer(data)
 
 	path := filepath.Join(t.TempDir(), "transporter-write.bin")
@@ -167,9 +167,9 @@ func TestTransporterXferNativeWrite4F5300KeepsCachedExtentBesideNativePointer(t 
 	if !reflect.DeepEqual(targetCalls, []*server.TransporterUpdateData{data}) {
 		t.Fatalf("target-data calls = %p, want cached %p", targetCalls, data)
 	}
-	if object.UpdateData != unsafe.Pointer(liveData) || object.Field34 != objectFrame {
+	if object.UpdateData != unsafe.Pointer(liveData) || object.StateFrame != objectFrame {
 		t.Fatalf("live UpdateData/Field34 = %p/%#x, want %p/%#x",
-			object.UpdateData, object.Field34, liveData, objectFrame)
+			object.UpdateData, object.StateFrame, liveData, objectFrame)
 	}
 	if data.TargetPE32 != 0 || data.TargetExtent != targetExtent || liveData.TargetExtent != 0x55667788 {
 		t.Fatalf("cached PE32/extent/live extent = %#x/%#x/%#x",
@@ -242,7 +242,7 @@ func TestTransporterXferNativeRead4F5300WritesCachedExtentAndRestoresCount(t *te
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.UpdateData = unsafe.Pointer(data)
 
@@ -266,7 +266,7 @@ func TestTransporterXferNativeRead4F5300WritesCachedExtentAndRestoresCount(t *te
 				version: version, object: gotObject, count: count,
 			})
 			gotObject.UpdateData = unsafe.Pointer(liveData)
-			gotObject.Field34 = 0x11223344
+			gotObject.StateFrame = 0x11223344
 			return 1
 		},
 	}
@@ -290,8 +290,8 @@ func TestTransporterXferNativeRead4F5300WritesCachedExtentAndRestoresCount(t *te
 		t.Fatalf("live extent/UpdateData = %#x/%p, want 0x12345678/%p",
 			liveData.TargetExtent, object.UpdateData, liveData)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#x, want entry %#x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#x, want entry %#x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("zero-length ID changed native pointer: got %p want %p", object.IDPtr, oldID)

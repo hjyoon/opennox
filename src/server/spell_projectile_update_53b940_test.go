@@ -15,7 +15,7 @@ func TestSpellProjectileUpdate53B940TracksNativeTarget(t *testing.T) {
 	source := new(Object)
 	target := &Object{PosVec: types.Ptf(13, 14)}
 	update := &SpellProjectileUpdateData{Field0: owner, Target: target, Field8: source, Spell12: 42}
-	missile := &Object{PosVec: types.Ptf(10, 10), VelVec: types.Ptf(-1, 0), SpeedCur: 10, Field32: 10, UpdateData: unsafe.Pointer(update)}
+	missile := &Object{PosVec: types.Ptf(10, 10), VelVec: types.Ptf(-1, 0), SpeedCur: 10, LifetimeStartFrame: 10, UpdateData: unsafe.Pointer(update)}
 	lifetimeCalls := 0
 	SpellProjectileUpdate53B940(missile, SpellProjectileUpdateRuntime53B940{
 		Frame:    func() uint32 { return 12 },
@@ -52,7 +52,7 @@ func TestSpellProjectileUpdate53B940ClearsDestroyedPointersAndRetargets(t *testi
 	deadTarget := &Object{ObjFlags: object.FlagDead}
 	newTarget := &Object{PosVec: types.Ptf(0, 10)}
 	update := &SpellProjectileUpdateData{Field0: owner, Target: deadTarget, Field8: source, Spell12: 31}
-	missile := &Object{VelVec: types.Ptf(3, 4), SpeedCur: 10, Field32: 10, Field34: 15, UpdateData: unsafe.Pointer(update)}
+	missile := &Object{VelVec: types.Ptf(3, 4), SpeedCur: 10, LifetimeStartFrame: 10, StateFrame: 15, UpdateData: unsafe.Pointer(update)}
 	frame := uint32(20)
 	searches := 0
 	lifetimeKeys := []string{}
@@ -88,14 +88,14 @@ func TestSpellProjectileUpdate53B940ClearsDestroyedPointersAndRetargets(t *testi
 	if len(lifetimeKeys) != 2 || lifetimeKeys[1] != "UnTargetedSpellLifetime" {
 		t.Fatalf("second lifetime key = %v", lifetimeKeys)
 	}
-	if searches != 1 || update.Target != newTarget || missile.Field34 != 23 || missile.ForceVec.Y < 9.8 {
-		t.Fatalf("retarget state = searches=%d target=%p frame=%d force=%v", searches, update.Target, missile.Field34, missile.ForceVec)
+	if searches != 1 || update.Target != newTarget || missile.StateFrame != 23 || missile.ForceVec.Y < 9.8 {
+		t.Fatalf("retarget state = searches=%d target=%p frame=%d force=%v", searches, update.Target, missile.StateFrame, missile.ForceVec)
 	}
 }
 
 func TestSpellProjectileUpdate53B940ExpiresAfterRoundedUntargetedLifetime(t *testing.T) {
 	update := &SpellProjectileUpdateData{}
-	missile := &Object{PosVec: types.Ptf(8, 9), Field32: 10, Field34: 12, UpdateData: unsafe.Pointer(update)}
+	missile := &Object{PosVec: types.Ptf(8, 9), LifetimeStartFrame: 10, StateFrame: 12, UpdateData: unsafe.Pointer(update)}
 	frame := uint32(12)
 	var calls []string
 	runtime := SpellProjectileUpdateRuntime53B940{

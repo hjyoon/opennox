@@ -43,11 +43,11 @@ type LifetimeEffectRuntime53CC90 struct {
 func LifetimeEffectUpdateRaw53CC90(kind LifetimeEffectKind53CC90, source *Object, h LifetimeEffectRuntime53CC90) {
 	switch kind {
 	case LifetimeEffectSelfDestruct53CC90:
-		if h.Frame()-source.Field32 > 2 {
+		if h.Frame()-source.LifetimeStartFrame > 2 {
 			h.DelayedDelete(source)
 		}
 	case LifetimeEffectDeathBallFragment53D220:
-		age := int32(h.Frame() - source.Field32)
+		age := int32(h.Frame() - source.LifetimeStartFrame)
 		if age > 10 {
 			h.DamageAround(&source.PosVec, 25, 0, 20, object.DamageCrush, source, nil)
 		}
@@ -66,7 +66,7 @@ func LifetimeEffectUpdateRaw53CC90(kind LifetimeEffectKind53CC90, source *Object
 		}
 		flags := uint8(owner.ObjFlags)
 		update := (*PlayerUpdateData)(owner.UpdateData)
-		if flags&0x20 != 0 || h.Frame()-source.Field32 > 300*h.FPS() {
+		if flags&0x20 != 0 || h.Frame()-source.LifetimeStartFrame > 300*h.FPS() {
 			h.DelayedDelete(source)
 			h.BuffOff(source.ObjOwner, ENCHANT_MOONGLOW)
 			return
@@ -96,11 +96,11 @@ func LifetimeEffectUpdateRaw53CC90(kind LifetimeEffectKind53CC90, source *Object
 		if source.ZVal >= 200 && int32(source.ObjFlags) < 0 {
 			h.DelayedDelete(source)
 		}
-		if h.Frame()-source.Field32 > 3*h.FPS() {
+		if h.Frame()-source.LifetimeStartFrame > 3*h.FPS() {
 			h.DelayedDelete(source)
 		}
 	case LifetimeEffectFlameCleanse53D510:
-		if h.Frame() >= source.Field34 {
+		if h.Frame() >= source.StateFrame {
 			h.DelayedDelete(source)
 			return
 		}
@@ -109,7 +109,7 @@ func LifetimeEffectUpdateRaw53CC90(kind LifetimeEffectKind53CC90, source *Object
 			h.DelayedDelete(source)
 			return
 		}
-		if h.Frame()-source.Field32 > 3 && flameCleanseEqual53D510(source.PrevPos.X, source.PosVec.X) && flameCleanseEqual53D510(source.PrevPos.Y, source.PosVec.Y) {
+		if h.Frame()-source.LifetimeStartFrame > 3 && flameCleanseEqual53D510(source.PrevPos.X, source.PosVec.X) && flameCleanseEqual53D510(source.PrevPos.Y, source.PosVec.Y) {
 			h.DelayedDelete(source)
 		}
 	default:
@@ -132,7 +132,7 @@ func lifetimeTelekinesis53D330(source *Object, h LifetimeEffectRuntime53CC90, gu
 	}
 	flags := owner.ObjFlags
 	update := (*PlayerUpdateData)(owner.UpdateData)
-	if uint32(flags)&0x8020 != 0 || h.Frame()-source.Field32 > 20*h.FPS() {
+	if uint32(flags)&0x8020 != 0 || h.Frame()-source.LifetimeStartFrame > 20*h.FPS() {
 		id := h.SpellSound(spell.SPELL_TELEKINESIS, 2)
 		h.Audio(id, owner)
 		h.DelayedDelete(source)

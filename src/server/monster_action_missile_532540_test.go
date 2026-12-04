@@ -80,8 +80,8 @@ func TestMonsterActionMissileStart532540AttackStateAndOracleOrder(t *testing.T) 
 			}
 		},
 		audio: func(id uint32, got *Object) {
-			if id != 1010 || got != unit || unit.Field34 != 101 || update.NextAttackFrame != 126 {
-				t.Fatalf("audio state = %d/%p/%d/%d", id, got, unit.Field34, update.NextAttackFrame)
+			if id != 1010 || got != unit || unit.StateFrame != 101 || update.NextAttackFrame != 126 {
+				t.Fatalf("audio state = %d/%p/%d/%d", id, got, unit.StateFrame, update.NextAttackFrame)
 			}
 			events = append(events, "audio")
 		},

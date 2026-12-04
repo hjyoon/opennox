@@ -243,8 +243,8 @@ func doorBoxCollision551250(door, box *Object, moveBox int32, hooks doorBoxColli
 		return
 	}
 	frame := hooks.frame()
-	if frame > door.Field34 {
-		door.Field34 = frame + hooks.tickRate()
+	if frame > door.StateFrame {
+		door.StateFrame = frame + hooks.tickRate()
 		hooks.priorityMessage(box, "objcoll.c:GateLockedMechanism")
 	}
 }

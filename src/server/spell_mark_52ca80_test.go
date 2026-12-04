@@ -57,7 +57,7 @@ func newMarkCastTestWorld52CA80(t *testing.T) *markCastTestWorld52CA80 {
 	*w.aim = Object{TypeInd: 42, PosVec: types.Ptf(330, 520)}
 	for i := range w.markers {
 		w.markers[i] = newObject()
-		w.markers[i].Field34 = []uint32{91, 81, 81, math.MaxUint32}[i]
+		w.markers[i].StateFrame = []uint32{91, 81, 81, math.MaxUint32}[i]
 		w.markers[i].PosVec = types.Ptf(float32(i+1), float32(i+11))
 	}
 	return w
@@ -99,7 +99,7 @@ func (w *markCastTestWorld52CA80) hooks(t *testing.T) markCastHooks52CA80 {
 		},
 		createAt: func(marker, owner *Object, point types.Pointf) {
 			w.created, w.owner, w.createPosition = marker, owner, point
-			marker.PosVec, marker.ObjOwner, marker.Field34 = point, owner, w.createdStamp
+			marker.PosVec, marker.ObjOwner, marker.StateFrame = point, owner, w.createdStamp
 			w.record("create")
 		},
 		castSound: func(id int32) sound.ID {
@@ -152,13 +152,13 @@ func TestMarkCast52CA80FirstEmptyAndUnsignedOldestSlots(t *testing.T) {
 				wantEvents := []string{"cache", "new", "create", "sound", "audio"}
 				if mask == 15 {
 					wantEvents = []string{"cache", "frame", "move", "frame", "sound", "audio"}
-					if w.moved != w.markers[index] || w.movePosition != point || w.moved.PosVec != *point || w.moved.Field34 != 100 || w.created != nil {
+					if w.moved != w.markers[index] || w.movePosition != point || w.moved.PosVec != *point || w.moved.StateFrame != 100 || w.created != nil {
 						t.Fatal("oldest marker relocation/frame/position changed")
 					}
 				} else {
 					beforeSlots[index] = w.allocated
 					if w.name != fmt.Sprintf("TeleportGlyph%d", index+1) || w.created != w.allocated || w.owner != w.caster ||
-						w.createPosition != *point || w.created.Field34 != w.createdStamp || w.moved != nil {
+						w.createPosition != *point || w.created.StateFrame != w.createdStamp || w.moved != nil {
 						t.Fatal("first-empty marker allocation/placement or creation-owned timestamp changed")
 					}
 				}
@@ -289,7 +289,7 @@ func TestMarkCast52CA80MoveReloadsSlotBeforeFrame(t *testing.T) {
 				}
 			}
 			if got := markCast52CA80(-17, w.caster, w.aim, w.hooks(t)); got != 1 || w.moved != w.markers[1] ||
-				w.replacement.Field34 != 123 || w.allocated.Field34 != 0 || w.markers[1].Field34 != 81 ||
+				w.replacement.StateFrame != 123 || w.allocated.StateFrame != 0 || w.markers[1].StateFrame != 81 ||
 				w.data.TeleportMarkers[1] != w.allocated || w.data.TeleportMarkerCharges != 0x10200340 || w.replacementData.TeleportMarkerCharges != 0xa1b2c3d4 || frames != 2 {
 				t.Fatalf("move reload/frame/charge result=%d frames=%d data=%+v", got, frames, *w.data)
 			}
@@ -318,7 +318,7 @@ func TestMarkCast52CA80OriginalRequiredFaultPrefixes(t *testing.T) {
 			case "all-marks-not-older":
 				w.data.TeleportMarkers = w.markers
 				for _, marker := range w.markers {
-					marker.Field34 = 100
+					marker.StateFrame = 100
 				}
 				want = append(want, "frame")
 			case "slot-cleared-by-move":
@@ -397,9 +397,9 @@ func TestMarkCast52CA80UnsignedTimestampBoundaries(t *testing.T) {
 			w := newMarkCastTestWorld52CA80(t)
 			w.frame, w.data.TeleportMarkers = tc.frame, w.markers
 			for i, stamp := range tc.stamps {
-				w.markers[i].Field34 = stamp
+				w.markers[i].StateFrame = stamp
 			}
-			if got := markCast52CA80(-17, w.caster, nil, w.hooks(t)); got != 1 || w.moved != w.markers[tc.index] || w.moved.Field34 != tc.frame ||
+			if got := markCast52CA80(-17, w.caster, nil, w.hooks(t)); got != 1 || w.moved != w.markers[tc.index] || w.moved.StateFrame != tc.frame ||
 				!reflect.DeepEqual(w.events, []string{"cache", "frame", "move", "frame", "sound", "audio"}) {
 				t.Fatalf("unsigned oldest index/result/events=%p/%d/%v, want marker %d", w.moved, got, w.events, tc.index)
 			}

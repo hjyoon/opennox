@@ -26,21 +26,21 @@ func toggleUpdateState53B060(unit *Object, update *ToggleUpdateData, flags objec
 	}
 	if update.Flags&8 == 0 {
 		update.State = 0
-		unit.Field34 = h.Frame()
+		unit.StateFrame = h.Frame()
 		h.MarkAnimFrame(unit, 0)
 	}
 	switch update.State {
 	case 0:
-		if h.Frame() > unit.Field34 && update.Flags&1 != 0 {
+		if h.Frame() > unit.StateFrame && update.Flags&1 != 0 {
 			h.AudioEvent(update.SoundActivate, unit)
 			h.MarkAnimFrame(unit, 1)
 			h.ScriptCallback(&update.ScriptActivate, h.CollideTarget(unit, update), unit, NoxEventToggleXXX)
 			update.State = 3
 			frame, fps := h.Frame(), h.FPS()
-			unit.Field34 = frame + fps
+			unit.StateFrame = frame + fps
 		}
 	case 1:
-		if h.Frame() > unit.Field34 && update.Flags&1 != 0 {
+		if h.Frame() > unit.StateFrame && update.Flags&1 != 0 {
 			h.AudioEvent(update.SoundDeactivate, unit)
 			h.MarkAnimFrame(unit, 0)
 			h.ScriptCallback(&update.ScriptDeactivate, nil, unit, NoxEventToggleYYY)
@@ -50,10 +50,10 @@ func toggleUpdateState53B060(unit *Object, update *ToggleUpdateData, flags objec
 				update.State = 0
 			}
 			frame, fps := h.Frame(), h.FPS()
-			unit.Field34 = frame + fps
+			unit.StateFrame = frame + fps
 		}
 	case 3:
-		if h.Frame() > unit.Field34 && update.Flags&1 == 0 {
+		if h.Frame() > unit.StateFrame && update.Flags&1 == 0 {
 			update.State = 1
 		}
 	}
@@ -88,7 +88,7 @@ func triggerUpdateState53B1B0(unit *Object, update *TriggerUpdateData, h Trigger
 	}
 	if update.Flags&8 == 0 {
 		update.State = 0
-		unit.Field34 = h.Frame()
+		unit.StateFrame = h.Frame()
 		h.MarkAnimFrame(unit, 0)
 	}
 	switch update.State {
@@ -98,10 +98,10 @@ func triggerUpdateState53B1B0(unit *Object, update *TriggerUpdateData, h Trigger
 			h.MarkAnimFrame(unit, 1)
 			h.ScriptCallback(&update.ScriptActivate, h.CollideTarget(unit, update), unit, NoxEventTriggerActivated)
 			update.State = 1
-			unit.Field34 = h.Frame() + delay
+			unit.StateFrame = h.Frame() + delay
 		}
 	case 1:
-		if h.Frame() > unit.Field34 && update.Flags&1 == 0 {
+		if h.Frame() > unit.StateFrame && update.Flags&1 == 0 {
 			h.AudioEvent(update.SoundDeactivate, unit)
 			h.MarkAnimFrame(unit, 0)
 			h.ScriptCallback(&update.ScriptDeactivate, nil, unit, NoxEventTriggerDeactivated)

@@ -130,7 +130,7 @@ func monsterMeleeStartNative532130(unit *Object, state MonsterMeleeBlockerState5
 		hooks.buffOff(unit, 0)
 		hooks.buffOff(unit, 23)
 	}
-	unit.Field34 = hooks.frame()
+	unit.StateFrame = hooks.frame()
 	definition := update.MonsterDef
 	delay := hooks.random(int(int32(definition.MeleeAttackDelayMin128)), int(int32(definition.MeleeAttackDelayMax132)))
 	update.NextAttackFrame = hooks.frame() + uint32(delay)

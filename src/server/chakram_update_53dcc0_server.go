@@ -73,7 +73,7 @@ func chakramUpdateNative53DCC0(source *Object, deps chakramUpdateNativeDeps53DCC
 		},
 		frame: deps.frame,
 		loadCreateFrame: func(obj *Object) uint32 {
-			return obj.Field32
+			return obj.LifetimeStartFrame
 		},
 		frameRate:     deps.frameRate,
 		delayedDelete: deps.delayedDelete,

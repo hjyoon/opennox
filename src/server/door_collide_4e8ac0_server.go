@@ -57,7 +57,7 @@ func doorCollideNative4E8AC0(
 			return obj.ObjOwner
 		},
 		loadOwnerExpiryFrame: func(obj *Object) uint32 {
-			return obj.Field34
+			return obj.StateFrame
 		},
 		frame: deps.frame,
 		storeOwner: func(obj, owner *Object) {

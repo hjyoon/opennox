@@ -36,7 +36,7 @@ func TestMoonglowUpdate53D270PlayerMovementAndExpiry(t *testing.T) {
 	player := &Player{CursorVec: image.Point{X: -321, Y: 654}}
 	update := &PlayerUpdateData{Player: player}
 	owner := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
-	visual := &Object{ObjOwner: owner, Field32: 100}
+	visual := &Object{ObjOwner: owner, LifetimeStartFrame: 100}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(owner)) <= 0xffffffff {
 		t.Fatal("expected owner pointer above 4 GiB")
 	}

@@ -61,7 +61,7 @@ func (w *defaultXferTestWorld4F49A0) event(name string) {
 
 func (w *defaultXferTestWorld4F49A0) deps() defaultXferDeps4F49A0[*defaultXferTestObject4F49A0] {
 	return defaultXferDeps4F49A0[*defaultXferTestObject4F49A0]{
-		loadField34: func(object *defaultXferTestObject4F49A0) uint32 {
+		loadStateFrame: func(object *defaultXferTestObject4F49A0) uint32 {
 			w.loadCalls++
 			value := object.field34
 			w.event(fmt.Sprintf("load-field34:%d", w.loadCalls))
@@ -92,7 +92,7 @@ func (w *defaultXferTestWorld4F49A0) deps() defaultXferDeps4F49A0[*defaultXferTe
 			w.event("transfer-inventory")
 			return w.inventoryResult
 		},
-		storeField34: func(object *defaultXferTestObject4F49A0, value uint32) {
+		storeStateFrame: func(object *defaultXferTestObject4F49A0, value uint32) {
 			w.storeCalls++
 			w.event("store-field34")
 			object.field34 = value

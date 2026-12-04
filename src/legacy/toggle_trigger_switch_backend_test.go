@@ -60,7 +60,7 @@ func TestTriggerNativeSharedCacheAndCaller53B1B0(t *testing.T) {
 	defer func() { toggleTriggerRawRuntime53B060 = oldH; triggerImmediateType53B1B0 = oldI }()
 	toggleTriggerRawRuntime53B060 = func() server.ToggleTriggerRawRuntime53B060 { return h }
 	triggerImmediateType53B1B0 = func(o *server.Object) bool { return TriggerImmediateTypeNative53B1B0(o, lookup) }
-	if got := toggleTriggerSwitchProbe(1, source); got != 12 || data.State != 1 || source.Field34 != 10 || lookups != 2 || scripts != 1 {
+	if got := toggleTriggerSwitchProbe(1, source); got != 12 || data.State != 1 || source.StateFrame != 10 || lookups != 2 || scripts != 1 {
 		t.Fatal("cold native cache/activation", got, lookups, scripts)
 	}
 	data.Flags = 9

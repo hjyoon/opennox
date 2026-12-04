@@ -146,8 +146,8 @@ func TestSpellTeleportToMarkUpdate530650Visible(t *testing.T) {
 		},
 	}
 	if got := SpellTeleportToMarkUpdate530650(record, rt); got != 1 || player.PosVec != marker.PosVec ||
-		data.TeleportMarkers[2] != nil || byte(data.TeleportMarkerCharges>>16) != 0 || marker.Field34 != 100 ||
-		wakeData.Destination != marker.PosVec || wake.Field34 != 130 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
+		data.TeleportMarkers[2] != nil || byte(data.TeleportMarkerCharges>>16) != 0 || marker.StateFrame != 100 ||
+		wakeData.Destination != marker.PosVec || wake.StateFrame != 130 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
 		t.Fatalf("result = %d, pos = %v, charge = %#x, mark = %p", got, player.PosVec, data.TeleportMarkerCharges, data.TeleportMarkers[2])
 	}
 	want := []string{"new wake", "create wake", "on sound", "audio", "teleport", "fx teleport", "fx teleport", "on sound", "audio", "fx sparks", "delete", "attribution"}
@@ -194,7 +194,7 @@ func TestSpellTeleportToMarkUpdate530650OtherInvisible(t *testing.T) {
 		},
 	}
 	if got := SpellTeleportToMarkUpdate530650(record, rt); got != 1 || target.PosVec != marker.PosVec ||
-		byte(data.TeleportMarkerCharges>>8) != 1 || data.TeleportMarkers[1] != marker || marker.Field34 != 100 ||
+		byte(data.TeleportMarkerCharges>>8) != 1 || data.TeleportMarkers[1] != marker || marker.StateFrame != 100 ||
 		audioCount != 1 || attributionCount != 1 {
 		t.Fatalf("result = %d, pos = %v, charge = %#x, audio = %d, attribution = %d",
 			got, target.PosVec, data.TeleportMarkerCharges, audioCount, attributionCount)

@@ -35,7 +35,7 @@ func TestObjectReadOldNativeLayout4F4170(t *testing.T) {
 		{name: "TeamVal.ID", got: unsafe.Offsetof(server.Object{}.TeamVal) + unsafe.Offsetof(server.ObjectTeam{}.ID), pe32: 52, wide: 56},
 		{name: "PosVec", got: unsafe.Offsetof(server.Object{}.PosVec), pe32: 56, wide: 60},
 		{name: "NewPos", got: unsafe.Offsetof(server.Object{}.NewPos), pe32: 64, wide: 68},
-		{name: "Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "InvNextItem", got: unsafe.Offsetof(server.Object{}.InvNextItem), pe32: 496, wide: 528},
 		{name: "InvFirstItem", got: unsafe.Offsetof(server.Object{}.InvFirstItem), pe32: 504, wide: 544},
 		{name: "Field128", got: unsafe.Offsetof(server.Object{}.OwnedNext), pe32: 512, wide: 560},
@@ -187,7 +187,7 @@ func TestObjectReadOldNativeRead4F4170RestoresOldPositionAndNativeID(t *testing.
 	obj.ObjClass = objectlib.ClassPlayer
 	obj.ObjFlags = objectlib.Flags(originalFlag)
 	obj.XStatusFlags = 0xa5
-	obj.Field34 = math.MaxUint32
+	obj.StateFrame = math.MaxUint32
 
 	if got := objectReadOldNative4F4170(cf, obj, 3, 40); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
@@ -217,8 +217,8 @@ func TestObjectReadOldNativeRead4F4170RestoresOldPositionAndNativeID(t *testing.
 	if uint8(obj.TeamVal.ID) != teamID {
 		t.Errorf("team ID = %d, want %d", obj.TeamVal.ID, teamID)
 	}
-	if obj.Field34 != uint32(inventory) {
-		t.Errorf("inventory count = %d, want %d", obj.Field34, inventory)
+	if obj.StateFrame != uint32(inventory) {
+		t.Errorf("inventory count = %d, want %d", obj.StateFrame, inventory)
 	}
 	if obj.ScriptIDVal != scriptID {
 		t.Errorf("script ID = %#08x, want %#08x", uint32(obj.ScriptIDVal), uint32(scriptID))

@@ -51,11 +51,11 @@ type blackPowderBarrelUpdateDeps53C9A0 struct {
 }
 
 func blackPowderBarrelUpdateNative53C9A0(source *Object, deps blackPowderBarrelUpdateDeps53C9A0) {
-	fuseFrame := source.Field34
-	creationFrame := source.Field32
+	fuseFrame := source.StateFrame
+	creationFrame := source.LifetimeStartFrame
 	if fuseFrame == creationFrame {
 		delay := uint32(deps.randomInt(1, 5))
-		source.Field34 = deps.frame() + delay
+		source.StateFrame = deps.frame() + delay
 		return
 	}
 	if fuseFrame == deps.frame() {

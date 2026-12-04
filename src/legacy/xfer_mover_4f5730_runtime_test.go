@@ -33,7 +33,7 @@ func TestMoverXferNativeLayout4F5730(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.SpeedCur", got: unsafe.Offsetof(server.Object{}.SpeedCur), pe32: 544, wide: 604},
 		{name: "Object.SpeedBase", got: unsafe.Offsetof(server.Object{}.SpeedBase), pe32: 548, wide: 608},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
@@ -132,7 +132,7 @@ func TestMoverXferNativeWrite4F5730UsesCachedRecordAndNativeWaypointIndexes(t *t
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.SpeedBase = speedBase
 	object.SpeedCur = speedCur
 	object.UpdateData = unsafe.Pointer(data)
@@ -214,9 +214,9 @@ func TestMoverXferNativeWrite4F5730UsesCachedRecordAndNativeWaypointIndexes(t *t
 		!reflect.DeepEqual(waypointData, []*server.MoverUpdateData{data, data}) {
 		t.Fatalf("waypoint slots/data = %v/%p, want [3 5]/cached %p", waypointSlots, waypointData, data)
 	}
-	if object.UpdateData != unsafe.Pointer(liveData) || object.Field34 != objectFrame {
+	if object.UpdateData != unsafe.Pointer(liveData) || object.StateFrame != objectFrame {
 		t.Fatalf("live UpdateData/Field34 = %p/%#x, want %p/%#x",
-			object.UpdateData, object.Field34, liveData, objectFrame)
+			object.UpdateData, object.StateFrame, liveData, objectFrame)
 	}
 	wantData := server.MoverUpdateData{
 		Field_0: field0, Field_1: field1, Field_2: field2,
@@ -313,7 +313,7 @@ func TestMoverXferNativeRead4F5730WritesCachedRecordAndRestoresCount(t *testing.
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.SpeedBase = 2.5
 	object.SpeedCur = 3.5
 	object.ScriptPickup.Func = -1
@@ -339,7 +339,7 @@ func TestMoverXferNativeRead4F5730WritesCachedRecordAndRestoresCount(t *testing.
 				version: version, object: gotObject, count: count,
 			})
 			gotObject.UpdateData = unsafe.Pointer(liveData)
-			gotObject.Field34 = 0x11223344
+			gotObject.StateFrame = 0x11223344
 			return 1
 		},
 	}
@@ -371,8 +371,8 @@ func TestMoverXferNativeRead4F5730WritesCachedRecordAndRestoresCount(t *testing.
 		t.Fatalf("live extent/UpdateData = %#x/%p, want 0x44444444/%p",
 			liveData.Field_8, object.UpdateData, liveData)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#x, want entry %#x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#x, want entry %#x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("zero-length ID changed native pointer: got %p want %p", object.IDPtr, oldID)

@@ -85,7 +85,7 @@ var (
 	Nox_xxx_updatePlayer_4F8100                           func(up *server.Object)
 	Nox_xxx_updatePixie_53CD20                            func(cobj *server.Object)
 	Nox_xxx_updatePlayerObserver_4E62F0                   func(a1p *server.Object)
-	Nox_xxx_updateProjectile_53AC10                       func(a1 *server.Object)
+	UpdateProjectileLifetime_53AC10                       func(a1 *server.Object)
 	Nox_xxx_updateDeathBall_53D080                        func(a1 *server.Object)
 	Nox_xxx___mkgmtime_538280                             func(a1 *server.Object)
 	Nox_xxx_playerDisconnByPlrID_4DEB00                   func(id ntype.PlayerInd)

@@ -54,8 +54,8 @@ func objectReadOldNative4F4170(
 				}
 				return 0
 			},
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 			rwExtent: func(object *server.Object) {
 				object.Extent = objectReadOldRWU32Native4F4170(cf, object.Extent)

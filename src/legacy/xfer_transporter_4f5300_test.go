@@ -85,7 +85,7 @@ func (w *transporterXferTestWorld4F5300) deps() transporterXferDeps4F5300[
 			w.event("load-update-data")
 			return value
 		},
-		loadField34: func(object *transporterXferTestObject4F5300) uint32 {
+		loadStateFrame: func(object *transporterXferTestObject4F5300) uint32 {
 			w.field34Loads++
 			value := object.field34
 			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
@@ -139,7 +139,7 @@ func (w *transporterXferTestWorld4F5300) deps() transporterXferDeps4F5300[
 			w.event("transfer-inventory")
 			return w.inventoryResult
 		},
-		storeField34: func(object *transporterXferTestObject4F5300, value uint32) {
+		storeStateFrame: func(object *transporterXferTestObject4F5300, value uint32) {
 			w.field34Stores++
 			object.field34 = value
 			w.event("store-field34")

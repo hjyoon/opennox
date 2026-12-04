@@ -21,7 +21,7 @@ func TestSelfDestructUpdate53CC90BoundaryAndNativePointer(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source := &Object{Field32: tc.creationFrame}
+			source := &Object{LifetimeStartFrame: tc.creationFrame}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= math.MaxUint32 {
 				t.Fatalf("source pointer = %p, want address above the ABI32 range", source)
 			}

@@ -98,7 +98,7 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 	origin, destination := types.Ptf(100, 200), types.Ptf(float32(300+60*slot), float32(400+40*slot))
 	s.CreateObjectAt(target, nil, origin)
 	s.CreateObjectAt(marker, nil, destination)
-	marker.Field34 = 0x12345678
+	marker.StateFrame = 0x12345678
 	type sourceFrame struct {
 		Before [32]byte
 		Object server.Object
@@ -177,7 +177,7 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 	}
 	wake := s.Objs.Pending
 	kind := uint32(s.Types.IndByID("TeleportWake"))
-	if kind == 0 || *cache != kind || wake == nil || wake == previousPending || wake.CollideData == nil || uint32(wake.TypeInd) != kind || wake.ObjOwner != target || wake.PosVec != origin || (*server.TeleportWakeCollideData)(wake.CollideData).Destination != destination || wake.Field34 != 172 {
+	if kind == 0 || *cache != kind || wake == nil || wake == previousPending || wake.CollideData == nil || uint32(wake.TypeInd) != kind || wake.ObjOwner != target || wake.PosVec != origin || (*server.TeleportWakeCollideData)(wake.CollideData).Destination != destination || wake.StateFrame != 172 {
 		t.Fatalf("native wake/cache mismatch: kind=%d cache=%d wake=%p", kind, *cache, wake)
 	}
 	if target.PosVec != destination || target.NewPos != destination || target.PrevPos != destination || !target.Flags().Has(object.FlagPartitioned) || target.Flags().Has(object.FlagDestroyed) {
@@ -186,8 +186,8 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 	if !bytes.Equal(sourceBefore, raw(unsafe.Pointer(source), unsafe.Sizeof(*source))) || !bytes.Equal(expectedData, raw(unsafe.Pointer(data), unsafe.Sizeof(*data))) {
 		t.Fatal("source/marker data/canary mismatch")
 	}
-	if family != "pop" && marker.Field34 != 142 || family == "pop" && charges == 2 && marker.Field34 != 0x12345678 {
-		t.Fatalf("marker timer=%#x", marker.Field34)
+	if family != "pop" && marker.StateFrame != 142 || family == "pop" && charges == 2 && marker.StateFrame != 0x12345678 {
+		t.Fatalf("marker timer=%#x", marker.StateFrame)
 	}
 	if charges == 1 && (!marker.Flags().Has(object.FlagDestroyed) || s.Objs.DeletedList != marker) || charges == 2 && marker.Flags().Has(object.FlagDestroyed) {
 		t.Fatal("marker delayed deletion mismatch")
@@ -197,5 +197,5 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 			t.Fatal("native wake link below4GiB")
 		}
 	}
-	t.Logf("public C markers mode=%s record=%p source=%p data=%p target=%p marker=%p wake=%p charge=%d->%d expiry=%#x native-canaries=intact spatial-index=true", mode, &f.Record, &source.Object, &data.Data, target, marker, wake, charges, charges-1, marker.Field34)
+	t.Logf("public C markers mode=%s record=%p source=%p data=%p target=%p marker=%p wake=%p charge=%d->%d expiry=%#x native-canaries=intact spatial-index=true", mode, &f.Record, &source.Object, &data.Data, target, marker, wake, charges, charges-1, marker.StateFrame)
 }

@@ -43,8 +43,8 @@ func spellRewardXferNative4F5F30(
 	return spellRewardXfer4F5F30(
 		object,
 		spellRewardXferDeps4F5F30[*server.Object, *server.SpellRewardUseData]{
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
 			loadUseData: func(object *server.Object) *server.SpellRewardUseData {
 				return object.UseDataSpellReward()
@@ -76,8 +76,8 @@ func spellRewardXferNative4F5F30(
 			spellName:         deps.spellName,
 			spellID:           deps.spellID,
 			transferInventory: deps.transferInventory,
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 		},
 	)

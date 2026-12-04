@@ -47,8 +47,8 @@ func holeXferNative4F51D0(
 	return holeXfer4F51D0(
 		object,
 		holeXferDeps4F51D0[*server.Object, *server.HoleCollideData, unsafe.Pointer]{
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
 			loadScriptData: func(object *server.Object) unsafe.Pointer {
 				return object.Field189
@@ -100,8 +100,8 @@ func holeXferNative4F51D0(
 				return 0
 			},
 			transferInventory: deps.transferInventory,
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 		},
 	)

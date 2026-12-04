@@ -81,8 +81,8 @@ func sentryXferNative4F5E50(
 			loadUpdateData: func(object *server.Object) *server.SentryUpdateData {
 				return object.UpdateDataSentry()
 			},
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
 			rwVersion: func(value uint16) uint16 {
 				return objectReadOldRWU16Native4F4170(cf, value)
@@ -107,8 +107,8 @@ func sentryXferNative4F5E50(
 				sentryXferStoreUpdateNative4F5E50(data, offset, value)
 			},
 			transferInventory: deps.transferInventory,
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 		},
 	)

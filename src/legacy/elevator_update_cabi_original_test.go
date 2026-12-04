@@ -139,7 +139,7 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 			}
 			owner := objs[0]
 			owner.ObjFlags = object.Flags(i.Flags)
-			owner.Field34 = i.Last
+			owner.StateFrame = i.Last
 			owner.Material = i.Material
 			owner.ObjSubClass = object.SubClass(i.Subclass)
 			rawUD := func(p *server.ElevatorUpdateData) []byte {
@@ -177,7 +177,7 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 					srv.Objs.FreeObject(p)
 				}
 			})
-			offsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.ZVal), unsafe.Offsetof(owner.VerticalSpeed), unsafe.Offsetof(owner.Field34), unsafe.Offsetof(owner.KnownPlayerMask), unsafe.Offsetof(owner.PendingSyncMask)}
+			offsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.ZVal), unsafe.Offsetof(owner.VerticalSpeed), unsafe.Offsetof(owner.StateFrame), unsafe.Offsetof(owner.KnownPlayerMask), unsafe.Offsetof(owner.PendingSyncMask)}
 			for k := 0; k < 32; k++ {
 				offsets = append(offsets, unsafe.Offsetof(owner.RecipientSyncFlags)+uintptr(4*k))
 			}

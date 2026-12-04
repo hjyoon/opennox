@@ -3,7 +3,7 @@ package server
 import "testing"
 
 func TestMonsterMarkUpdateNative4E8020UsesNativeFields(t *testing.T) {
-	obj := &Object{Field34: 0x11223344, HostilityDirtyMask: 0x11, HostilityMask: 0x1, KnownPlayerMask: 0x55667788}
+	obj := &Object{StateFrame: 0x11223344, HostilityDirtyMask: 0x11, HostilityMask: 0x1, KnownPlayerMask: 0x55667788}
 	hostileUnit := &Object{TypeInd: 17}
 	second := &Player{PlayerInd: 34, PlayerUnit: hostileUnit}
 	first := &Player{PlayerInd: 32}
@@ -30,7 +30,7 @@ func TestMonsterMarkUpdateNative4E8020UsesNativeFields(t *testing.T) {
 	if obj.HostilityDirtyMask != 0x14 || obj.HostilityMask != 0x4 {
 		t.Fatalf("masks = (%#x, %#x), want (0x14, 0x4)", obj.HostilityDirtyMask, obj.HostilityMask)
 	}
-	if obj.Field34 != 0x11223344 || obj.KnownPlayerMask != 0x55667788 || first.PlayerInd != 32 || second.PlayerInd != 34 {
+	if obj.StateFrame != 0x11223344 || obj.KnownPlayerMask != 0x55667788 || first.PlayerInd != 32 || second.PlayerInd != 34 {
 		t.Fatal("native adapter changed an unrelated field")
 	}
 }

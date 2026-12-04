@@ -126,8 +126,8 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 				o.PosVec = types.Ptf(math.Float32frombits(v[3]), math.Float32frombits(v[4]))
 				o.ZVal = math.Float32frombits(v[5])
 				o.VerticalSpeed = math.Float32frombits(v[6])
-				o.Field32 = v[7]
-				o.Field34 = v[8]
+				o.LifetimeStartFrame = v[7]
+				o.StateFrame = v[8]
 				o.ObjOwner = ref(input.Owners[n])
 				if k := input.Updates[n]; k >= 0 {
 					o.UpdateData = unsafe.Pointer(data[k])
@@ -136,7 +136,7 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 			snapshot := func() meteorOriginalState53D5A0 {
 				out := meteorOriginalState53D5A0{Frame: frame, FPS: fps}
 				for n, o := range objs {
-					out.Objects[n] = [9]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.ZVal), math.Float32bits(o.VerticalSpeed), o.Field32, o.Field34}
+					out.Objects[n] = [9]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.ZVal), math.Float32bits(o.VerticalSpeed), o.LifetimeStartFrame, o.StateFrame}
 					out.Owners[n] = objID(o.ObjOwner)
 					out.Updates[n] = dataID(o.UpdateData)
 				}
@@ -176,7 +176,7 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 					frame = 0xfffffffc
 					fps = 0
 				case "created":
-					objs[0].Field32 = frame
+					objs[0].LifetimeStartFrame = frame
 				case "flags":
 					objs[1].XStatusFlags = 0x400
 				case "velocity":

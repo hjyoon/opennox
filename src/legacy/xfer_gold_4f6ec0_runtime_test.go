@@ -33,7 +33,7 @@ func TestGoldXferNativeLayout4F6EC0(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.InitData", got: unsafe.Offsetof(server.Object{}.InitData), pe32: 692, wide: 760},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -99,7 +99,7 @@ func TestGoldXferNativeWrite4F6EC0PreservesPointerAndExactWire(t *testing.T) {
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.InitData = unsafe.Pointer(data)
 
 	path := filepath.Join(t.TempDir(), "gold-write.bin")
@@ -147,8 +147,8 @@ func TestGoldXferNativeWrite4F6EC0PreservesPointerAndExactWire(t *testing.T) {
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("wire payload = %x, want %x", got, want.Bytes())
 	}
-	if object.Field34 != objectFrame || object.InitData != unsafe.Pointer(data) {
-		t.Fatalf("native records changed: Field34=%#x init=%p", object.Field34, object.InitData)
+	if object.StateFrame != objectFrame || object.InitData != unsafe.Pointer(data) {
+		t.Fatalf("native records changed: Field34=%#x init=%p", object.StateFrame, object.InitData)
 	}
 	if data.Amount != 0xdecafbad {
 		t.Fatalf("gold amount = %#x, want %#x", data.Amount, uint32(0xdecafbad))
@@ -217,7 +217,7 @@ func TestGoldXferNativeRead4F6EC0TransfersAmountAndRestoresCount(t *testing.T) {
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.InitData = unsafe.Pointer(data)
 
@@ -237,7 +237,7 @@ func TestGoldXferNativeRead4F6EC0TransfersAmountAndRestoresCount(t *testing.T) {
 			object:  gotObject,
 			count:   count,
 		})
-		gotObject.Field34 = 0x11223344
+		gotObject.StateFrame = 0x11223344
 		return 1
 	}
 
@@ -254,8 +254,8 @@ func TestGoldXferNativeRead4F6EC0TransfersAmountAndRestoresCount(t *testing.T) {
 	}) {
 		t.Fatalf("inventory calls = %+v", inventoryCalls)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#x, want entry %#x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#x, want entry %#x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) || object.InitData != unsafe.Pointer(data) {
 		t.Fatalf("native object-owned pointers changed")

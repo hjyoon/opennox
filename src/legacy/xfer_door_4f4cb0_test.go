@@ -122,7 +122,7 @@ func (w *doorXferTestWorld4F4CB0) deps() doorXferDeps4F4CB0[
 		*doorXferTestObject4F4CB0,
 		*doorXferTestUpdate4F4CB0,
 	]{
-		loadField34: func(object *doorXferTestObject4F4CB0) uint32 {
+		loadStateFrame: func(object *doorXferTestObject4F4CB0) uint32 {
 			w.field34Loads++
 			value := object.field34
 			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
@@ -263,7 +263,7 @@ func (w *doorXferTestWorld4F4CB0) deps() doorXferDeps4F4CB0[
 			w.event("transfer-inventory")
 			return w.inventoryResult
 		},
-		storeField34: func(object *doorXferTestObject4F4CB0, value uint32) {
+		storeStateFrame: func(object *doorXferTestObject4F4CB0, value uint32) {
 			w.field34Stores++
 			w.event("store-field34")
 			object.field34 = value

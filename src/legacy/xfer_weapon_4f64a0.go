@@ -18,10 +18,10 @@ type weaponXferDeps4F64A0[
 	P comparable,
 	W any,
 ] struct {
-	loadField34  func(O) uint32
-	storeField34 func(O, uint32)
-	rwVersion    func(uint16) uint16
-	mapReadWrite func(O, int32) int32
+	loadStateFrame  func(O) uint32
+	storeStateFrame func(O, uint32)
+	rwVersion       func(uint16) uint16
+	mapReadWrite    func(O, int32) int32
 
 	readMode                  func() int32
 	applyLegacyEmptyModifiers func(O)
@@ -75,7 +75,7 @@ type weaponXferDeps4F64A0[
 //   - the version-62 subclass exception and cached charge validation values;
 //   - the HP clamp, short-circuit mode gates, and live fallback reloads;
 //   - the version-63 dummy byte, version-64 update field, and failure prefixes;
-//   - Field34 restoration only after the complete suffix succeeds.
+//   - StateFrame restoration only after the complete suffix succeeds.
 //
 // There are intentionally no nil guards. The original faults at the first
 // dereference that an invalid object-owned record reaches. Stream callback
@@ -87,7 +87,7 @@ func weaponXfer4F64A0[
 	P comparable,
 	W any,
 ](object O, deps weaponXferDeps4F64A0[O, I, S, M, U, H, P, W]) int32 {
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 	versionWord := deps.rwVersion(weaponXferCurrentVersion4F64A0)
 	version := int16(versionWord)
 	if version > int16(weaponXferCurrentVersion4F64A0) {
@@ -225,12 +225,12 @@ func weaponXfer4F64A0[
 		deps.rwUpdateField4(deps.loadUpdateData(object))
 	}
 
-	liveField34 := deps.loadField34(object)
-	if liveField34 != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(liveField34)) == 0 {
+	inventoryCount := deps.loadStateFrame(object)
+	if inventoryCount != 0 && deps.readMode() == 1 {
+		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

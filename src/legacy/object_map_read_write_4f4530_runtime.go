@@ -18,8 +18,8 @@ func objectMapReadWriteNative4F4530(
 ) int32 {
 	return objectMapReadWrite4F4530(object, mapVersion,
 		objectMapReadWriteDeps4F4530[*server.Object, unsafe.Pointer]{
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
 			readOnly: func() int32 {
 				if cf.ReadOnly() {
@@ -33,8 +33,8 @@ func objectMapReadWriteNative4F4530(
 			readOld: func(object *server.Object, objectVersion, mapVersion int32) int32 {
 				return objectReadOldNative4F4170(cf, object, objectVersion, mapVersion)
 			},
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 			rwExtent: func(object *server.Object) {
 				object.Extent = objectReadOldRWU32Native4F4170(cf, object.Extent)
@@ -167,8 +167,8 @@ func objectMapReadWriteNative4F4530(
 				return objectMapScriptHandlerNative4F4530(object, context)
 			},
 			gameFrame: gameFrameHook,
-			storeField32: func(object *server.Object, value uint32) {
-				object.Field32 = value
+			storeRemainingDecayFrames: func(object *server.Object, value uint32) {
+				object.LifetimeStartFrame = value
 			},
 		})
 }

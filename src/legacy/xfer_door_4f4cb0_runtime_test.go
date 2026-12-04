@@ -39,7 +39,7 @@ func TestDoorXferNativeLayout4F4CB0(t *testing.T) {
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
 		{name: "Object.PosVec", got: unsafe.Offsetof(server.Object{}.PosVec), pe32: 56, wide: 60},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -114,7 +114,7 @@ func TestDoorXferNativeWrite4F4CB0PreservesPointersAndWire(t *testing.T) {
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.UpdateData = unsafe.Pointer(update)
 
 	path := filepath.Join(t.TempDir(), "door-write.bin")
@@ -164,8 +164,8 @@ func TestDoorXferNativeWrite4F4CB0PreservesPointersAndWire(t *testing.T) {
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("wire payload = %x, want %x", got, want.Bytes())
 	}
-	if object.Field34 != objectFrame {
-		t.Errorf("Field34 = %#08x, want entry value %#08x", object.Field34, objectFrame)
+	if object.StateFrame != objectFrame {
+		t.Errorf("Field34 = %#08x, want entry value %#08x", object.StateFrame, objectFrame)
 	}
 	if object.IDPtr != unsafe.Pointer(id) || object.UpdateData != unsafe.Pointer(update) {
 		t.Errorf("native pointers changed: ID=%p update=%p", object.IDPtr, object.UpdateData)
@@ -251,7 +251,7 @@ func TestDoorXferNativeRead4F4CB0PreservesNativePointersAndEntryCaches(t *testin
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.UpdateData = unsafe.Pointer(update)
 
@@ -287,7 +287,7 @@ func TestDoorXferNativeRead4F4CB0PreservesNativePointersAndEntryCaches(t *testin
 				object:  gotObject,
 				count:   count,
 			})
-			gotObject.Field34 = 0x11223344
+			gotObject.StateFrame = 0x11223344
 			return 1
 		},
 	}
@@ -295,8 +295,8 @@ func TestDoorXferNativeRead4F4CB0PreservesNativePointersAndEntryCaches(t *testin
 		t.Fatalf("result = %d, want 1", got)
 	}
 
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) || object.UpdateData != unsafe.Pointer(liveUpdate) {
 		t.Fatalf("native pointers changed unexpectedly: ID=%p update=%p", object.IDPtr, object.UpdateData)

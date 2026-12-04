@@ -24,7 +24,7 @@ func TestUndeadKillerUpdate53E190CancelledOrExpired(t *testing.T) {
 		{"frame wrap expired", 21, ^uint32(0) - 49, 0, true, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			obj := &Object{Field34: tc.created}
+			obj := &Object{StateFrame: tc.created}
 			if tc.data {
 				obj.CollideData = unsafe.Pointer(&UndeadKillerCollideData{Spell: &DurSpell{Flags88: tc.flags}})
 			}

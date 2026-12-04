@@ -144,7 +144,7 @@ func playerAttackBowNative538960(owner, weapon *server.Object, update *server.Pl
 	}
 	var current uint8
 	if action == 33 {
-		base := (h.Frame() - owner.Field34) / step
+		base := (h.Frame() - owner.StateFrame) / step
 		adjusted := int32(base) + h.Readiness(weapon)
 		current = uint8(adjusted)
 		if adjusted >= int32(frames)-1 && adjusted > int32(previous) {
@@ -152,7 +152,7 @@ func playerAttackBowNative538960(owner, weapon *server.Object, update *server.Pl
 			current = uint8(frames)
 		}
 	} else {
-		current = uint8((h.Frame() - owner.Field34) / step)
+		current = uint8((h.Frame() - owner.StateFrame) / step)
 		if current == 1 && previous == 0 {
 			playerAttackBowShoot1_539BD0(owner, weapon, h)
 		}

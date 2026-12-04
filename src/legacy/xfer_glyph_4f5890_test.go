@@ -93,7 +93,7 @@ func (w *glyphXferTestWorld4F5890) deps() glyphXferDeps4F5890[
 			w.event("load-glyph-data")
 			return value
 		},
-		loadField34: func(object *glyphXferTestObject4F5890) uint32 {
+		loadStateFrame: func(object *glyphXferTestObject4F5890) uint32 {
 			w.field34Loads++
 			value := object.field34
 			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
@@ -202,7 +202,7 @@ func (w *glyphXferTestWorld4F5890) deps() glyphXferDeps4F5890[
 			w.event("transfer-inventory")
 			return w.inventoryResult
 		},
-		storeField34: func(object *glyphXferTestObject4F5890, value uint32) {
+		storeStateFrame: func(object *glyphXferTestObject4F5890, value uint32) {
 			w.field34Stores++
 			object.field34 = value
 			w.event("store-field34")

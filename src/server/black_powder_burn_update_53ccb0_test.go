@@ -10,7 +10,7 @@ import (
 )
 
 func TestBlackPowderBurnUpdateNative53CCB0InitializesFuseOnNativeObject(t *testing.T) {
-	source := &Object{Field32: 100, Field34: 100}
+	source := &Object{LifetimeStartFrame: 100, StateFrame: 100}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= math.MaxUint32 {
 		t.Fatalf("source pointer = %p, want address above the ABI32 range", source)
 	}
@@ -27,13 +27,13 @@ func TestBlackPowderBurnUpdateNative53CCB0InitializesFuseOnNativeObject(t *testi
 		},
 		delayedDelete: func(*Object) { deleteCalls++ },
 	})
-	if source.Field34 != 1 || damageCalls != 0 || deleteCalls != 0 {
-		t.Fatalf("fuse/damage/delete = %d/%d/%d, want 1/0/0", source.Field34, damageCalls, deleteCalls)
+	if source.StateFrame != 1 || damageCalls != 0 || deleteCalls != 0 {
+		t.Fatalf("fuse/damage/delete = %d/%d/%d, want 1/0/0", source.StateFrame, damageCalls, deleteCalls)
 	}
 }
 
 func TestBlackPowderBurnUpdateNative53CCB0DamagePrecedesExpiry(t *testing.T) {
-	source := &Object{Field32: 10, Field34: 100, PosVec: types.Ptf(12, 34)}
+	source := &Object{LifetimeStartFrame: 10, StateFrame: 100, PosVec: types.Ptf(12, 34)}
 	damageCalls := 0
 	deleteCalls := 0
 	blackPowderBurnUpdateNative53CCB0(source, blackPowderBurnUpdateDeps53CCB0{
@@ -51,8 +51,8 @@ func TestBlackPowderBurnUpdateNative53CCB0DamagePrecedesExpiry(t *testing.T) {
 		},
 		delayedDelete: func(*Object) { deleteCalls++ },
 	})
-	if damageCalls != 1 || deleteCalls != 0 || source.Field34 != 100 {
-		t.Fatalf("damage/delete/fuse = %d/%d/%d, want 1/0/100", damageCalls, deleteCalls, source.Field34)
+	if damageCalls != 1 || deleteCalls != 0 || source.StateFrame != 100 {
+		t.Fatalf("damage/delete/fuse = %d/%d/%d, want 1/0/100", damageCalls, deleteCalls, source.StateFrame)
 	}
 }
 
@@ -72,7 +72,7 @@ func TestBlackPowderBurnUpdateNative53CCB0ExpiryBoundaryAndWraparound(t *testing
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source := &Object{Field32: tc.creationFrame, Field34: 77}
+			source := &Object{LifetimeStartFrame: tc.creationFrame, StateFrame: 77}
 			deleteCalls := 0
 			blackPowderBurnUpdateNative53CCB0(source, blackPowderBurnUpdateDeps53CCB0{
 				frame: func() uint32 { return tc.frame },

@@ -32,14 +32,14 @@ func ToxicCloudUpdateRaw53D850(cloud *Object, small bool, h ToxicCloudRawRuntime
 
 func toxicCloudUpdateRaw53D850(cloud *Object, radius float32, small bool, h ToxicCloudRawRuntime53D850) {
 	frame := h.Frame()
-	next := cloud.Field34
+	next := cloud.StateFrame
 	data := (*ToxicCloudUpdateData)(cloud.UpdateData)
 	if next < frame {
 		h.EachInCircle(&cloud.PosVec, radius, func(target *Object) {
 			ToxicCloudAffectTargetRaw53D8C0(target, cloud, small, h)
 		})
 		delay := uint32(h.RandomInt(toxicCloudDelayMinimum53D850, toxicCloudDelayMaximum53D850))
-		cloud.Field34 = h.Frame() + delay
+		cloud.StateFrame = h.Frame() + delay
 	}
 	if data.Duration != 0 {
 		data.Duration--

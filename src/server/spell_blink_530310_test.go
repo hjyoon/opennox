@@ -153,8 +153,8 @@ func TestSpellBlinkUpdate530380VisibleAndNativePointers(t *testing.T) {
 	if got := SpellBlinkUpdate530380(record, runtime); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}
-	if wake.Field34 != 130 || wakeData.Destination != destination || target.PosVec != destination {
-		t.Fatalf("post-update state: wake frame=%d dest=%v player=%v", wake.Field34, wakeData.Destination, target.PosVec)
+	if wake.StateFrame != 130 || wakeData.Destination != destination || target.PosVec != destination {
+		t.Fatalf("post-update state: wake frame=%d dest=%v player=%v", wake.StateFrame, wakeData.Destination, target.PosVec)
 	}
 	if want := []types.Pointf{origin, origin, destination, destination}; !reflect.DeepEqual(pointFX, want) {
 		t.Fatalf("point FX = %v, want %v", pointFX, want)

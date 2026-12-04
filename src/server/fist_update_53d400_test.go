@@ -15,10 +15,10 @@ func TestFistUpdate53D400ImpactEffectsWithNativePointer(t *testing.T) {
 	s.SetFrame(100)
 	s.SetTickRate(30)
 	source := &Object{
-		ObjFlags: object.FlagEnabled,
-		PosVec:   types.Ptf(10, 20),
-		ZVal:     0,
-		Field32:  100,
+		ObjFlags:           object.FlagEnabled,
+		PosVec:             types.Ptf(10, 20),
+		ZVal:               0,
+		LifetimeStartFrame: 100,
 	}
 	source.Shape.Circle.R = 5
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= math.MaxUint32 {
@@ -63,10 +63,10 @@ func TestFistUpdate53D400MarkedFistDoesNotImpactTwice(t *testing.T) {
 	s.SetFrame(100)
 	s.SetTickRate(30)
 	source := &Object{
-		ObjFlags: object.FlagMarked,
-		PosVec:   types.Ptf(10, 20),
-		ZVal:     0,
-		Field32:  100,
+		ObjFlags:           object.FlagMarked,
+		PosVec:             types.Ptf(10, 20),
+		ZVal:               0,
+		LifetimeStartFrame: 100,
 	}
 	runtime := FistUpdateRuntime53D400{
 		AudioEvent:    func(uint32, *Object) { t.Fatal("replayed impact audio") },
@@ -83,9 +83,9 @@ func TestFistUpdate53D400HeightAndLifetimeDeletion(t *testing.T) {
 	s := new(Server)
 	s.SetTickRate(30)
 	source := &Object{
-		ObjFlags: object.FlagMarked,
-		ZVal:     fistDeleteHeight53D400,
-		Field32:  100,
+		ObjFlags:           object.FlagMarked,
+		ZVal:               fistDeleteHeight53D400,
+		LifetimeStartFrame: 100,
 	}
 	deleted := 0
 	runtime := FistUpdateRuntime53D400{
@@ -118,7 +118,7 @@ func TestFistUpdate53D400HeightAndLifetimeDeletion(t *testing.T) {
 	}
 
 	source.ZVal = 1
-	source.Field32 = math.MaxUint32 - 10
+	source.LifetimeStartFrame = math.MaxUint32 - 10
 	s.SetFrame(80)
 	s.FistUpdate53D400(source, runtime)
 	if deleted != 4 {

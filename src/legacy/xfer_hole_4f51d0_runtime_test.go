@@ -37,7 +37,7 @@ func TestHoleXferNativeLayout4F51D0(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.CollideData", got: unsafe.Offsetof(server.Object{}.CollideData), pe32: 700, wide: 776},
 		{name: "Object.Field189", got: unsafe.Offsetof(server.Object{}.Field189), pe32: 756, wide: 888},
 	}
@@ -146,7 +146,7 @@ func TestHoleXferNativeWrite4F51D0PreservesPointersAndWire(t *testing.T) {
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.CollideData = unsafe.Pointer(data)
 	object.Field189 = scriptData
 
@@ -226,8 +226,8 @@ func TestHoleXferNativeWrite4F51D0PreservesPointersAndWire(t *testing.T) {
 	if inventoryCalls != 0 {
 		t.Errorf("inventory calls = %d, want 0 in write mode", inventoryCalls)
 	}
-	if object.Field34 != objectFrame {
-		t.Errorf("Field34 = %#08x, want entry value %#08x", object.Field34, objectFrame)
+	if object.StateFrame != objectFrame {
+		t.Errorf("Field34 = %#08x, want entry value %#08x", object.StateFrame, objectFrame)
 	}
 	if object.CollideData != unsafe.Pointer(liveData) || object.Field189 != liveScriptData {
 		t.Errorf("live pointers were not retained: collide=%p script=%p", object.CollideData, object.Field189)
@@ -320,7 +320,7 @@ func TestHoleXferNativeRead4F51D0PreservesNativePointersAndEntryCaches(t *testin
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.CollideData = unsafe.Pointer(data)
 	object.Field189 = scriptData
@@ -358,7 +358,7 @@ func TestHoleXferNativeRead4F51D0PreservesNativePointersAndEntryCaches(t *testin
 				object:  gotObject,
 				count:   count,
 			})
-			gotObject.Field34 = 0x11223344
+			gotObject.StateFrame = 0x11223344
 			return 1
 		},
 	}
@@ -381,8 +381,8 @@ func TestHoleXferNativeRead4F51D0PreservesNativePointersAndEntryCaches(t *testin
 	if !reflect.DeepEqual(inventoryCalls, wantInventoryCalls) {
 		t.Fatalf("inventory calls = %#v, want %#v", inventoryCalls, wantInventoryCalls)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.StateFrame, originalCount)
 	}
 	if object.CollideData != unsafe.Pointer(liveData) || object.Field189 != liveScriptData {
 		t.Fatalf("live pointers changed unexpectedly: collide=%p script=%p", object.CollideData, object.Field189)

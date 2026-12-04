@@ -17,7 +17,7 @@ func TestToxicCloudUpdate53D850PreservesCachedDataAndReloadsOwner(t *testing.T) 
 	oldData := &ToxicCloudUpdateData{Duration: 2}
 	newData := &ToxicCloudUpdateData{Duration: 99}
 	cloud := &Object{
-		Field34:    99,
+		StateFrame: 99,
 		PosVec:     types.Ptf(10, 20),
 		ObjOwner:   oldOwner,
 		UpdateData: unsafe.Pointer(oldData),
@@ -119,8 +119,8 @@ func TestToxicCloudUpdate53D850PreservesCachedDataAndReloadsOwner(t *testing.T) 
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events =\n%q\nwant\n%q", events, wantEvents)
 	}
-	if cloud.Field34 != 107 {
-		t.Fatalf("next frame = %d, want 107", cloud.Field34)
+	if cloud.StateFrame != 107 {
+		t.Fatalf("next frame = %d, want 107", cloud.StateFrame)
 	}
 	if oldData.Duration != 1 || newData.Duration != 99 {
 		t.Fatalf("durations = old %d new %d, want 1/99", oldData.Duration, newData.Duration)
@@ -129,7 +129,7 @@ func TestToxicCloudUpdate53D850PreservesCachedDataAndReloadsOwner(t *testing.T) 
 
 func TestSmallToxicCloudUpdate53D960UsesZeroDamageAndDeletesAtZero(t *testing.T) {
 	data := &ToxicCloudUpdateData{Duration: 1}
-	cloud := &Object{Field34: 49, PosVec: types.Ptf(1, 2), UpdateData: unsafe.Pointer(data)}
+	cloud := &Object{StateFrame: 49, PosVec: types.Ptf(1, 2), UpdateData: unsafe.Pointer(data)}
 	target := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(3, 4)}
 	frame := uint32(50)
 	deleted := 0
@@ -173,15 +173,15 @@ func TestSmallToxicCloudUpdate53D960UsesZeroDamageAndDeletesAtZero(t *testing.T)
 			deleted++
 		},
 	})
-	if cloud.Field34 != 58 || data.Duration != 0 || deleted != 1 || poisoned != 0 {
+	if cloud.StateFrame != 58 || data.Duration != 0 || deleted != 1 || poisoned != 0 {
 		t.Fatalf("state = next %d duration %d deleted %d poisoned %d, want 58/0/1/0",
-			cloud.Field34, data.Duration, deleted, poisoned)
+			cloud.StateFrame, data.Duration, deleted, poisoned)
 	}
 }
 
 func TestToxicCloudUpdate53D850StrictFrameBoundaryAndSignedWrap(t *testing.T) {
 	data := &ToxicCloudUpdateData{Duration: math.MinInt32}
-	cloud := &Object{Field34: 100, UpdateData: unsafe.Pointer(data)}
+	cloud := &Object{StateFrame: 100, UpdateData: unsafe.Pointer(data)}
 	deleted := 0
 	toxicCloudUpdateNative53D850(cloud, toxicCloudRadius53D850, true, toxicCloudUpdateDeps53D850{
 		frame: func() uint32 { return 100 },
@@ -191,8 +191,8 @@ func TestToxicCloudUpdate53D850StrictFrameBoundaryAndSignedWrap(t *testing.T) {
 		randomInt:     func(int, int) int { t.Fatal("Field34 == frame must not draw random"); return 0 },
 		delayedDelete: func(*Object) { deleted++ },
 	})
-	if data.Duration != math.MaxInt32 || deleted != 0 || cloud.Field34 != 100 {
+	if data.Duration != math.MaxInt32 || deleted != 0 || cloud.StateFrame != 100 {
 		t.Fatalf("state = duration %d deleted %d frame %d, want %d/0/100",
-			data.Duration, deleted, cloud.Field34, math.MaxInt32)
+			data.Duration, deleted, cloud.StateFrame, math.MaxInt32)
 	}
 }

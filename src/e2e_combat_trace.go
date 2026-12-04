@@ -48,7 +48,7 @@ func e2eCombatTraceSnapshot(unit *server.Object) (e2eCombatTraceUnit, bool) {
 		PreviousBits: [2]uint32{math.Float32bits(unit.PrevPos.X), math.Float32bits(unit.PrevPos.Y)},
 		VelocityBits: [2]uint32{math.Float32bits(unit.VelVec.X), math.Float32bits(unit.VelVec.Y)},
 		Direction:    [2]uint16{uint16(unit.Direction1), uint16(unit.Direction2)},
-		AttackStart:  unit.Field34, DamageFrame: unit.DamageFrame, StackIndex: -1,
+		AttackStart:  unit.StateFrame, DamageFrame: unit.DamageFrame, StackIndex: -1,
 	}
 	if unit.HealthData != nil {
 		state.Health = [3]uint16{unit.HealthData.Cur, unit.HealthData.Max, unit.HealthData.Field2}

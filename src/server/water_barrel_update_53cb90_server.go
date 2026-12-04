@@ -26,7 +26,7 @@ const waterBarrelAudioID53CB90 = sound.ID(283)
 
 func waterBarrelUpdateNative53CB90(source *Object, deps waterBarrelUpdateNativeDeps53CB90) {
 	// The original subtracts two unsigned 32-bit frames before branching.
-	age := deps.frame() - source.Field32
+	age := deps.frame() - source.LifetimeStartFrame
 	if age == 8 {
 		pos := source.PosVec
 		rect := types.Rectf{

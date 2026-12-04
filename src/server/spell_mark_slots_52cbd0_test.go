@@ -43,7 +43,7 @@ func TestMarkSlotCast52CBD0SelectsNamedSlotNotEmptyOrOldest(t *testing.T) {
 						}
 						// Deliberately future/equal stamps: named slots never
 						// scan oldest timestamps, even with all slots occupied.
-						w.markers[i].Field34 = math.MaxUint32
+						w.markers[i].StateFrame = math.MaxUint32
 					}
 					point, aim := &w.caster.PosVec, w.aim
 					switch location {
@@ -65,12 +65,12 @@ func TestMarkSlotCast52CBD0SelectsNamedSlotNotEmptyOrOldest(t *testing.T) {
 					if beforeSlots[index] == nil {
 						beforeSlots[index] = w.allocated
 						if w.name != fmt.Sprintf("TeleportGlyph%d", index+1) || w.created != w.allocated || w.owner != w.caster ||
-							w.createPosition != *point || w.created.Field34 != w.createdStamp || w.moved != nil {
+							w.createPosition != *point || w.created.StateFrame != w.createdStamp || w.moved != nil {
 							t.Fatal("named-slot allocation/creation position or timestamp changed")
 						}
 					} else {
 						wantEvents = []string{"cache", "move", "frame", "sound", "audio"}
-						if w.moved != w.markers[index] || w.movePosition != point || w.moved.PosVec != *point || w.moved.Field34 != 100 || w.created != nil {
+						if w.moved != w.markers[index] || w.movePosition != point || w.moved.PosVec != *point || w.moved.StateFrame != 100 || w.created != nil {
 							t.Fatal("named-slot movement changed target or loaded an oldest-selection frame")
 						}
 					}
@@ -155,7 +155,7 @@ func TestMarkSlotCast52CBD0AllocationFailureAndCallbackReloads(t *testing.T) {
 						w.markers[index].ObjClass = object.ClassImmobile
 					}
 				}
-				beforePosition, beforeStamp := w.markers[index].PosVec, w.markers[index].Field34
+				beforePosition, beforeStamp := w.markers[index].PosVec, w.markers[index].StateFrame
 				w.after = func(stage string) {
 					switch stage {
 					case "new":
@@ -198,13 +198,13 @@ func TestMarkSlotCast52CBD0AllocationFailureAndCallbackReloads(t *testing.T) {
 					if mode == "immobile" {
 						wantPosition = beforePosition
 					}
-					if w.moved != w.markers[index] || w.moved.PosVec != wantPosition || w.moved.Field34 != beforeStamp ||
-						w.replacement.Field34 != 123 || w.allocated.Field34 != 0 || w.data.TeleportMarkers[index] != w.allocated ||
+					if w.moved != w.markers[index] || w.moved.PosVec != wantPosition || w.moved.StateFrame != beforeStamp ||
+						w.replacement.StateFrame != 123 || w.allocated.StateFrame != 0 || w.data.TeleportMarkers[index] != w.allocated ||
 						!reflect.DeepEqual(w.events, []string{"cache", "move", "frame", "sound", "audio"}) {
 						t.Fatal("move did not reload the slot before frame or preserve the immobile gate")
 					}
 				} else if w.createPosition != types.Ptf(901, 902) || w.created != w.allocated || w.data.TeleportMarkers[index] != w.replacement ||
-					w.created.Field34 != w.createdStamp || !reflect.DeepEqual(w.events, []string{"cache", "new", "create", "sound", "audio"}) {
+					w.created.StateFrame != w.createdStamp || !reflect.DeepEqual(w.events, []string{"cache", "new", "create", "sound", "audio"}) {
 					t.Fatal("new marker lost entry-selected live point, cached data, or creation-owned timestamp")
 				}
 			})

@@ -80,11 +80,11 @@ func rewardMarkerXferNative4F74D0(
 			loadInitData: func(object *server.Object) *server.RewardMarkerInitData {
 				return (*server.RewardMarkerInitData)(object.InitData)
 			},
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 			rwVersion: func(value uint16) uint16 {
 				return objectReadOldRWU16Native4F4170(cf, value)

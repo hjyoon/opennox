@@ -105,8 +105,8 @@ func pentagramUpdateNativeHooks53BEF0(
 			return obj.ObjFlags.Has(object.FlagEnabled)
 		},
 		frame: s.Frame,
-		storeField34: func(obj *Object, value uint32) {
-			obj.Field34 = value
+		storeStateFrame: func(obj *Object, value uint32) {
+			obj.StateFrame = value
 		},
 	}
 }

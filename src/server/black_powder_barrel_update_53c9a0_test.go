@@ -12,7 +12,7 @@ import (
 func TestBlackPowderBarrelUpdate53C9A0SchedulesFuseWithNativePointer(t *testing.T) {
 	s := new(Server)
 	s.SetFrame(math.MaxUint32 - 2)
-	source := &Object{Field32: 77, Field34: 77}
+	source := &Object{LifetimeStartFrame: 77, StateFrame: 77}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= math.MaxUint32 {
 		t.Fatalf("source pointer = %p, want address above the ABI32 range", source)
 	}
@@ -24,8 +24,8 @@ func TestBlackPowderBarrelUpdate53C9A0SchedulesFuseWithNativePointer(t *testing.
 			return 5
 		},
 	})
-	if source.Field34 != 2 {
-		t.Fatalf("fuse frame = %d, want 2", source.Field34)
+	if source.StateFrame != 2 {
+		t.Fatalf("fuse frame = %d, want 2", source.StateFrame)
 	}
 }
 
@@ -33,7 +33,7 @@ func TestBlackPowderBarrelUpdate53C9A0ExplodesAndCreatesFlames(t *testing.T) {
 	s := new(Server)
 	s.SetFrame(105)
 	s.SetTickRate(30)
-	source := &Object{Field32: 100, Field34: 105, PosVec: types.Ptf(10, 20)}
+	source := &Object{LifetimeStartFrame: 100, StateFrame: 105, PosVec: types.Ptf(10, 20)}
 
 	var damaged, pushed bool
 	var typeNames []string
@@ -127,7 +127,7 @@ func TestBlackPowderBarrelUpdate53C9A0ExplodesAndCreatesFlames(t *testing.T) {
 func TestBlackPowderBarrelUpdate53C9A0LifetimeBoundaryAndWrap(t *testing.T) {
 	s := new(Server)
 	s.SetTickRate(30)
-	source := &Object{Field32: 100, Field34: 101}
+	source := &Object{LifetimeStartFrame: 100, StateFrame: 101}
 	deleted := 0
 	runtime := BlackPowderBarrelUpdateRuntime53C9A0{
 		DelayedDelete: func(got *Object) {
@@ -147,8 +147,8 @@ func TestBlackPowderBarrelUpdate53C9A0LifetimeBoundaryAndWrap(t *testing.T) {
 	if deleted != 1 {
 		t.Fatalf("deleted at boundary = %d, want 1", deleted)
 	}
-	source.Field32 = math.MaxUint32 - 10
-	source.Field34 = math.MaxUint32 - 9
+	source.LifetimeStartFrame = math.MaxUint32 - 10
+	source.StateFrame = math.MaxUint32 - 9
 	s.SetFrame(20)
 	s.BlackPowderBarrelUpdate53C9A0(source, runtime)
 	if deleted != 2 {

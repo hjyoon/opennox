@@ -92,7 +92,7 @@ func (w *moverXferTestWorld4F5730) deps() moverXferDeps4F5730[
 			w.event("load-update-data")
 			return value
 		},
-		loadField34: func(object *moverXferTestObject4F5730) uint32 {
+		loadStateFrame: func(object *moverXferTestObject4F5730) uint32 {
 			w.field34Loads++
 			value := object.field34
 			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
@@ -141,7 +141,7 @@ func (w *moverXferTestWorld4F5730) deps() moverXferDeps4F5730[
 			w.event("transfer-inventory")
 			return w.inventoryResult
 		},
-		storeField34: func(object *moverXferTestObject4F5730, value uint32) {
+		storeStateFrame: func(object *moverXferTestObject4F5730, value uint32) {
 			w.field34Stores++
 			object.field34 = value
 			w.event("store-field34")
@@ -323,10 +323,10 @@ func TestMoverXfer4F5730ZeroExtendsNegativeVersionForInventory(t *testing.T) {
 
 func TestMoverXfer4F5730FailurePrefixesDoNotRollback(t *testing.T) {
 	tests := []struct {
-		name        string
-		configure   func(*moverXferTestWorld4F5730, *moverXferTestObject4F5730)
-		wantField34 uint32
-		wantEvents  []string
+		name           string
+		configure      func(*moverXferTestWorld4F5730, *moverXferTestObject4F5730)
+		wantStateFrame uint32
+		wantEvents     []string
 	}{
 		{
 			name: "version greater than sixty",
@@ -334,8 +334,8 @@ func TestMoverXfer4F5730FailurePrefixesDoNotRollback(t *testing.T) {
 				w.version = 61
 				w.after["rw-version"] = func() { object.field34 = 19 }
 			},
-			wantField34: 19,
-			wantEvents:  []string{"load-update-data", "load-field34:1", "rw-version"},
+			wantStateFrame: 19,
+			wantEvents:     []string{"load-update-data", "load-field34:1", "rw-version"},
 		},
 		{
 			name: "map serializer failure",
@@ -343,8 +343,8 @@ func TestMoverXfer4F5730FailurePrefixesDoNotRollback(t *testing.T) {
 				w.mapResult = 0
 				w.after["map-read-write"] = func() { object.field34 = 23 }
 			},
-			wantField34: 23,
-			wantEvents:  []string{"load-update-data", "load-field34:1", "rw-version", "map-read-write"},
+			wantStateFrame: 23,
+			wantEvents:     []string{"load-update-data", "load-field34:1", "rw-version", "map-read-write"},
 		},
 		{
 			name: "inventory failure",
@@ -353,7 +353,7 @@ func TestMoverXfer4F5730FailurePrefixesDoNotRollback(t *testing.T) {
 				w.after["rw-speed-cur"] = func() { object.field34 = 3 }
 				w.after["transfer-inventory"] = func() { object.field34 = 29 }
 			},
-			wantField34: 29,
+			wantStateFrame: 29,
 			wantEvents: []string{
 				"load-update-data", "load-field34:1", "rw-version", "map-read-write",
 				"rw-field1", "rw-field2", "rw-field8", "rw-field0", "read-only:1",
@@ -373,8 +373,8 @@ func TestMoverXfer4F5730FailurePrefixesDoNotRollback(t *testing.T) {
 			if got := moverXfer4F5730(object, w.deps()); got != 0 {
 				t.Fatalf("result = %d, want 0", got)
 			}
-			if object.field34 != tc.wantField34 || w.field34Stores != 0 {
-				t.Fatalf("Field34/stores = %d/%d, want %d/0", object.field34, w.field34Stores, tc.wantField34)
+			if object.field34 != tc.wantStateFrame || w.field34Stores != 0 {
+				t.Fatalf("Field34/stores = %d/%d, want %d/0", object.field34, w.field34Stores, tc.wantStateFrame)
 			}
 			if !reflect.DeepEqual(w.events, tc.wantEvents) {
 				t.Fatalf("events = %v, want %v", w.events, tc.wantEvents)

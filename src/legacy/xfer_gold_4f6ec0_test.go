@@ -69,13 +69,13 @@ func (w *goldXferTestWorld4F6EC0) deps() goldXferDeps4F6EC0[
 			w.event("load-init-data")
 			return value
 		},
-		loadField34: func(object *goldXferTestObject4F6EC0) uint32 {
+		loadStateFrame: func(object *goldXferTestObject4F6EC0) uint32 {
 			value := object.field34
 			w.field34Loads++
 			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
 			return value
 		},
-		storeField34: func(object *goldXferTestObject4F6EC0, value uint32) {
+		storeStateFrame: func(object *goldXferTestObject4F6EC0, value uint32) {
 			object.field34 = value
 			w.field34Stores++
 			w.event("store-field34")

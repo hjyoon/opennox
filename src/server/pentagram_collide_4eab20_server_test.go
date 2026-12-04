@@ -147,13 +147,13 @@ func TestTeleportPentagramUpdate53BEF0UsesNativeDestinationSidecar(t *testing.T)
 	if uint32(got) != frame {
 		t.Fatalf("return = %#x, want %#x", uint32(got), frame)
 	}
-	if sourceData.State != 1 || sourceData.Triggered != 0 || source.Field34 != frame {
+	if sourceData.State != 1 || sourceData.Triggered != 0 || source.StateFrame != frame {
 		t.Fatalf("source state/trigger/frame = %d/%d/%#x, want 1/0/%#x",
-			sourceData.State, sourceData.Triggered, source.Field34, frame)
+			sourceData.State, sourceData.Triggered, source.StateFrame, frame)
 	}
 	if destinationData.State != 2 || destinationData.AnimationFrame != 0 ||
-		destinationData.AnimationTick != 0 || destination.Field34 != frame {
-		t.Fatalf("destination data/frame = %+v/%#x", destinationData, destination.Field34)
+		destinationData.AnimationTick != 0 || destination.StateFrame != frame {
+		t.Fatalf("destination data/frame = %+v/%#x", destinationData, destination.StateFrame)
 	}
 	if sourceData.DestinationPE32 != 0 || sourceData.DestinationExtent != 0x87654321 {
 		t.Fatalf("source PE32/extent = %#x/%#x, want 0/0x87654321",

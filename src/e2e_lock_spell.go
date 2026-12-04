@@ -112,7 +112,7 @@ func (f *e2eLockFixture) prepare() {
 		return
 	}
 	e2eLog.Printf("LOCK LAYOUT: level=%d group=%v actual-footprints-included=%v", f.level, groupBounds, groupSeen)
-	f.outsideOwner, f.outsideExpiry = f.doors[2].ObjOwner, f.doors[2].Field34
+	f.outsideOwner, f.outsideExpiry = f.doors[2].ObjOwner, f.doors[2].StateFrame
 	f.castSound = noxServer.Spells.DefByInd(spell.SPELL_LOCK).GetCastSound()
 	if f.castSound == 0 || noxServer.TickRate() == 0 || noxServer.TickRate() > 60 {
 		e2eError(fmt.Errorf("Lock stock audio/tick rate is invalid"))
@@ -133,9 +133,9 @@ func (f *e2eLockFixture) prepare() {
 }
 
 func (f *e2eLockFixture) unchangedOutsideAndUnits() {
-	if f.doors[2].ObjOwner != f.outsideOwner || f.doors[2].Field34 != f.outsideExpiry ||
+	if f.doors[2].ObjOwner != f.outsideOwner || f.doors[2].StateFrame != f.outsideExpiry ||
 		f.host.HealthData.Cur != f.health || f.host.UpdateDataPlayer().ManaCur != f.mana || f.npc.HealthData.Cur != f.npcHP {
-		e2eError(fmt.Errorf("Lock changed outside Door ownership/expiry or live HP/mana: outside=%p owner=%p want=%p expiry=%d want=%d HP=%d want=%d mana=%d want=%d NPC-HP=%d want=%d", f.doors[2], f.doors[2].ObjOwner, f.outsideOwner, f.doors[2].Field34, f.outsideExpiry, f.host.HealthData.Cur, f.health, f.host.UpdateDataPlayer().ManaCur, f.mana, f.npc.HealthData.Cur, f.npcHP))
+		e2eError(fmt.Errorf("Lock changed outside Door ownership/expiry or live HP/mana: outside=%p owner=%p want=%p expiry=%d want=%d HP=%d want=%d mana=%d want=%d NPC-HP=%d want=%d", f.doors[2], f.doors[2].ObjOwner, f.outsideOwner, f.doors[2].StateFrame, f.outsideExpiry, f.host.HealthData.Cur, f.health, f.host.UpdateDataPlayer().ManaCur, f.mana, f.npc.HealthData.Cur, f.npcHP))
 	}
 }
 
@@ -145,8 +145,8 @@ func (f *e2eLockFixture) castOwned(caster *server.Object, stage string) {
 	api.CastSpellLvl(nsp.Spell("SPELL_LOCK"), f.level, api.toObj(caster), api.toObj(caster))
 	want := frame + 60*fps
 	for _, door := range f.doors[:2] {
-		if door.ObjOwner != caster || door.Field34 != want {
-			e2eError(fmt.Errorf("Lock %s nearest/group owner/timer mismatch: door=%p owner=%p expiry=%d want=%p/%d", stage, door, door.ObjOwner, door.Field34, caster, want))
+		if door.ObjOwner != caster || door.StateFrame != want {
+			e2eError(fmt.Errorf("Lock %s nearest/group owner/timer mismatch: door=%p owner=%p expiry=%d want=%p/%d", stage, door, door.ObjOwner, door.StateFrame, caster, want))
 			return
 		}
 	}
@@ -166,7 +166,7 @@ func (f *e2eLockFixture) denied(caster *server.Object, stage string) {
 	api := noxServer.noxScriptP()
 	api.CastSpellLvl(nsp.Spell("SPELL_LOCK"), f.level, api.toObj(caster), api.toObj(caster))
 	for _, door := range f.doors[:2] {
-		if door.ObjOwner != owner || door.Field34 != f.expiry {
+		if door.ObjOwner != owner || door.StateFrame != f.expiry {
 			e2eError(fmt.Errorf("Lock %s changed a foreign-owned Door", stage))
 			return
 		}
@@ -182,7 +182,7 @@ func (f *e2eLockFixture) reclaim() {
 	f.denied(f.npc, "expired-foreign")
 	for _, door := range f.doors[:2] {
 		server.CallObjectCollide(door.Collide, door, f.npc, nil)
-		if door.ObjOwner != nil || door.Field34 != f.expiry {
+		if door.ObjOwner != nil || door.StateFrame != f.expiry {
 			e2eError(fmt.Errorf("Lock normal DoorCollide failed to release naturally expired owner"))
 			return
 		}
@@ -231,7 +231,7 @@ func (sc *e2eScenario) CheckLockSpell(level int, name string) {
 		}
 		f.unchangedOutsideAndUnits()
 		for _, door := range f.doors[:2] {
-			if door.ObjOwner != f.host || door.Field34 != f.expiry {
+			if door.ObjOwner != f.host || door.StateFrame != f.expiry {
 				e2eError(fmt.Errorf("Lock owner/timer changed before registered expiry collision"))
 				return false
 			}

@@ -94,7 +94,7 @@ func CleansingFlameNative52D5C0(id int32, second, recipient, caster *Object, lev
 		flame.VelVec.Y = float32(monsterMoveToRunSpill544440(float64(vector.Y) * 4))
 		fps := rt.Fps()
 		duration := rt.Random(int32(3*fps), int32(6*fps))
-		flame.Field34 = rt.Frame() + uint32(duration)
+		flame.StateFrame = rt.Frame() + uint32(duration)
 		flame.ReferencePos = caster.PosVec
 		flame.Update = rt.UpdateCallback
 		rt.AddUpdatable(flame)

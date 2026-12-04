@@ -12,10 +12,10 @@ const (
 // Object and use-data identities remain generic so the contract cannot
 // inherit PE32 pointer truncation.
 type abilityRewardXferDeps4F6240[O, D any] struct {
-	loadField34  func(O) uint32
-	loadUseData  func(O) D
-	rwVersion    func(uint16) uint16
-	mapReadWrite func(O, int32) int32
+	loadStateFrame func(O) uint32
+	loadUseData    func(O) D
+	rwVersion      func(uint16) uint16
+	mapReadWrite   func(O, int32) int32
 
 	loadAbility  func(D) uint8
 	abilityName  func(uint8) string
@@ -26,12 +26,12 @@ type abilityRewardXferDeps4F6240[O, D any] struct {
 
 	readMode          func() int32
 	transferInventory func(uint16, O, int32) int32
-	storeField34      func(O, uint32)
+	storeStateFrame   func(O, uint32)
 }
 
 // abilityRewardXfer4F6240 preserves the PE32 cache order, signed version
 // gate, unconditional name round trip, one-byte length gate, low-byte ability
-// store, live Field34 reload, exact-one read mode, zero-extended inventory
+// store, live StateFrame reload, exact-one read mode, zero-extended inventory
 // version, and failure prefixes.
 //
 // UseData deliberately has no nil guard. The original caches the pointer on
@@ -43,7 +43,7 @@ func abilityRewardXfer4F6240[O, D any](
 	object O,
 	deps abilityRewardXferDeps4F6240[O, D],
 ) int32 {
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 	data := deps.loadUseData(object)
 
 	versionWord := deps.rwVersion(abilityRewardXferCurrentVersion4F6240)
@@ -73,12 +73,12 @@ func abilityRewardXfer4F6240[O, D any](
 	}
 	deps.storeAbility(data, uint8(deps.abilityID(string(cname))))
 
-	liveField34 := deps.loadField34(object)
-	if liveField34 != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(liveField34)) == 0 {
+	inventoryCount := deps.loadStateFrame(object)
+	if inventoryCount != 0 && deps.readMode() == 1 {
+		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

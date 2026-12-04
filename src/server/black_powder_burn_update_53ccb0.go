@@ -27,10 +27,10 @@ type blackPowderBurnUpdateDeps53CCB0 struct {
 }
 
 func blackPowderBurnUpdateNative53CCB0(source *Object, deps blackPowderBurnUpdateDeps53CCB0) {
-	fuseFrame := source.Field34
-	creationFrame := source.Field32
+	fuseFrame := source.StateFrame
+	creationFrame := source.LifetimeStartFrame
 	if fuseFrame == creationFrame {
-		source.Field34 = deps.frame() + blackPowderBurnFuseDelay53CCB0
+		source.StateFrame = deps.frame() + blackPowderBurnFuseDelay53CCB0
 		return
 	}
 	if fuseFrame == deps.frame() {

@@ -89,9 +89,9 @@ func TestExportBackedObjectUpdatesDispatchDirectlyInGo(t *testing.T) {
 		{
 			name: "ProjectileUpdate",
 			install: func(call func(*server.Object)) func() {
-				old := Nox_xxx_updateProjectile_53AC10
-				Nox_xxx_updateProjectile_53AC10 = call
-				return func() { Nox_xxx_updateProjectile_53AC10 = old }
+				old := UpdateProjectileLifetime_53AC10
+				UpdateProjectileLifetime_53AC10 = call
+				return func() { UpdateProjectileLifetime_53AC10 = old }
 			},
 		},
 		{

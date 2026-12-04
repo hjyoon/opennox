@@ -131,8 +131,8 @@ func TestPotionDrop4EDDE0ServerBindingUsesFlagsTickRateAudioAndNativeDecay(t *te
 	if s.decay.head != item || s.decay.next[item] != nil {
 		t.Fatalf("decay links = head %p next %p", s.decay.head, s.decay.next[item])
 	}
-	if item.Field34 != 100+wantDelay || uint32(item.ObjFlags)&decayListedFlag511660 == 0 {
-		t.Fatalf("decay state = deadline %d flags %08x", item.Field34, uint32(item.ObjFlags))
+	if item.StateFrame != 100+wantDelay || uint32(item.ObjFlags)&decayListedFlag511660 == 0 {
+		t.Fatalf("decay state = deadline %d flags %08x", item.StateFrame, uint32(item.ObjFlags))
 	}
 }
 

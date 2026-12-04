@@ -92,7 +92,7 @@ func nox_xxx_changeOwner_52BE40(mis, own *server.Object) {
 		ud.Owner = own
 		mis.SetOwner(nil)
 		mis.SetOwner(own)
-		mis.Field32 = s.Frame()
+		mis.LifetimeStartFrame = s.Frame()
 		s.Audio.EventObj(sound.SoundInversionCast, own, 0, 0)
 	}
 }

@@ -80,8 +80,8 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 		o.ObjFlags = object.Flags(v[0])
 		o.XStatusFlags = v[1]
 		o.PosVec = types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3]))
-		o.Field32 = v[4]
-		o.Field34 = v[5]
+		o.LifetimeStartFrame = v[4]
+		o.StateFrame = v[5]
 		o.IsUpdatable = v[6]
 		o.ObjOwner = ref(in.Owners[n])
 	}
@@ -91,7 +91,7 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 	snapshot := func() stateOriginal53DA60 {
 		s := stateOriginal53DA60{Frame: in.Frame, FPS: in.FPS, Cache: in.Cache}
 		for n, o := range objs {
-			s.Objects[n] = [7]uint32{uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), o.Field32, o.Field34, o.IsUpdatable}
+			s.Objects[n] = [7]uint32{uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), o.LifetimeStartFrame, o.StateFrame, o.IsUpdatable}
 			s.Owners[n] = id(o.ObjOwner)
 		}
 		return s
@@ -122,9 +122,9 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 		case "position":
 			objs[0].PosVec = types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc12345))
 		case "created":
-			objs[0].Field32 = 0xfffffffa
+			objs[0].LifetimeStartFrame = 0xfffffffa
 		case "deadline":
-			objs[0].Field34 = 0x12345678
+			objs[0].StateFrame = 0x12345678
 		case "cache":
 			in.Cache = 99
 		case "flags":
@@ -180,7 +180,7 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 	}()
 	for n, o := range objs {
 		expected := append([]byte(nil), before[n]...)
-		offsets := []uintptr{unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.XStatusFlags), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.Field32), unsafe.Offsetof(o.Field34), unsafe.Offsetof(o.IsUpdatable)}
+		offsets := []uintptr{unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.XStatusFlags), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.LifetimeStartFrame), unsafe.Offsetof(o.StateFrame), unsafe.Offsetof(o.IsUpdatable)}
 		for k, off := range offsets {
 			binary.LittleEndian.PutUint32(expected[32+off:], want.Objects[n][k])
 		}

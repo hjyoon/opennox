@@ -135,8 +135,8 @@ func TestLifetimeEffectsOriginal53CC90(t *testing.T) {
 				o.PosVec = types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3]))
 				o.PrevPos = types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5]))
 				o.ZVal = math.Float32frombits(v[6])
-				o.Field32 = v[7]
-				o.Field34 = v[8]
+				o.LifetimeStartFrame = v[7]
+				o.StateFrame = v[8]
 				o.ReferencePos = types.Ptf(math.Float32frombits(v[9]), math.Float32frombits(v[10]))
 				o.Shape.Circle.R = math.Float32frombits(v[11])
 				o.ObjOwner = ref(input.Owners[n])
@@ -155,7 +155,7 @@ func TestLifetimeEffectsOriginal53CC90(t *testing.T) {
 			snapshot := func() lifetimeOriginalState53CC90 {
 				out := lifetimeOriginalState53CC90{Frame: frame, FPS: fps}
 				for n, o := range objs {
-					out.Objects[n] = [12]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.PrevPos.X), math.Float32bits(o.PrevPos.Y), math.Float32bits(o.ZVal), o.Field32, o.Field34, math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y), math.Float32bits(o.Shape.Circle.R)}
+					out.Objects[n] = [12]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.PrevPos.X), math.Float32bits(o.PrevPos.Y), math.Float32bits(o.ZVal), o.LifetimeStartFrame, o.StateFrame, math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y), math.Float32bits(o.Shape.Circle.R)}
 					out.Owners[n] = objID(o.ObjOwner)
 					out.Updates[n] = updID(o.UpdateData)
 				}
@@ -206,9 +206,9 @@ func TestLifetimeEffectsOriginal53CC90(t *testing.T) {
 				case "unmark":
 					objs[0].ObjFlags = 0
 				case "deadline":
-					objs[0].Field34 = 0
+					objs[0].StateFrame = 0
 				case "created":
-					objs[0].Field32 = frame
+					objs[0].LifetimeStartFrame = frame
 				case "clock":
 					frame = 0xffffffff
 					fps = 0

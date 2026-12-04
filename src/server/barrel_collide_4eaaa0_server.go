@@ -19,10 +19,10 @@ func barrelCollideNative4EAAA0(
 	barrelCollide4EAAA0(source, target, collision, barrelCollideHooks4EAAA0[*Object]{
 		loadFrame: deps.frame,
 		loadLastFrame: func(obj *Object) uint32 {
-			return obj.Field34
+			return obj.StateFrame
 		},
 		storeFrame: func(obj *Object, frame uint32) {
-			obj.Field34 = frame
+			obj.StateFrame = frame
 		},
 		audio: deps.audio,
 	})

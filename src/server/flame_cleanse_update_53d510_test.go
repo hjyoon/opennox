@@ -29,7 +29,7 @@ func TestFlameCleanseUpdate53D510LifetimeTraceAndAge(t *testing.T) {
 		{"wrapped age four", 1, 3, 100, 0xffffffff, true, true, true, []string{"frame", "trace", "frame", "delete"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			obj := &Object{Field34: tc.deadline, Field32: tc.created, ReferencePos: types.Ptf(11, 22), PosVec: types.Ptf(33, 44), PrevPos: types.Ptf(33, 44)}
+			obj := &Object{StateFrame: tc.deadline, LifetimeStartFrame: tc.created, ReferencePos: types.Ptf(11, 22), PosVec: types.Ptf(33, 44), PrevPos: types.Ptf(33, 44)}
 			if !tc.stationary {
 				obj.PrevPos.X = 32
 			}
@@ -68,7 +68,7 @@ func TestFlameCleanseUpdate53D510LifetimeTraceAndAge(t *testing.T) {
 }
 
 func TestFlameCleanseUpdate53D510ReloadsAfterTrace(t *testing.T) {
-	obj := &Object{Field34: 200, Field32: 100, ReferencePos: types.Ptf(11, 22), PosVec: types.Ptf(33, 44), PrevPos: types.Ptf(0, 0)}
+	obj := &Object{StateFrame: 200, LifetimeStartFrame: 100, ReferencePos: types.Ptf(11, 22), PosVec: types.Ptf(33, 44), PrevPos: types.Ptf(0, 0)}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 {
 		t.Fatalf("object=%p, want actual pointer above 4 GiB", obj)
 	}
@@ -77,8 +77,8 @@ func TestFlameCleanseUpdate53D510ReloadsAfterTrace(t *testing.T) {
 		frame: func() uint32 { reads++; return frame },
 		traceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
 			frame = 104
-			obj.Field32 = 99
-			obj.Field34 = 0 // The deadline is not tested again after this callback.
+			obj.LifetimeStartFrame = 99
+			obj.StateFrame = 0 // The deadline is not tested again after this callback.
 			obj.PosVec, obj.PrevPos = types.Ptf(88, 99), types.Ptf(88, 99)
 			if from != types.Ptf(11, 22) || to != types.Ptf(33, 44) || flags != 65 {
 				t.Fatal("trace did not snapshot coordinates")
@@ -104,7 +104,7 @@ func TestFlameCleanseUpdate53D510X87C3(t *testing.T) {
 			want := a == b || math.IsNaN(float64(a)) || math.IsNaN(float64(b))
 			for _, axis := range []string{"X", "Y"} {
 				t.Run(fmt.Sprintf("%s/%08x/%08x", axis, math.Float32bits(a), math.Float32bits(b)), func(t *testing.T) {
-					obj := &Object{Field34: 1000, PosVec: types.Ptf(7, 9), PrevPos: types.Ptf(7, 9)}
+					obj := &Object{StateFrame: 1000, PosVec: types.Ptf(7, 9), PrevPos: types.Ptf(7, 9)}
 					if axis == "X" {
 						obj.PrevPos.X, obj.PosVec.X = a, b
 					} else {

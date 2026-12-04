@@ -50,8 +50,8 @@ func TestMeteorRawPointerContracts53D5A0(t *testing.T) {
 				o := objs[n]
 				o.PosVec = types.Ptf(math.Float32frombits(v[3]), math.Float32frombits(v[4]))
 				o.ZVal = math.Float32frombits(v[5])
-				o.Field32 = v[7]
-				o.Field34 = v[8]
+				o.LifetimeStartFrame = v[7]
+				o.StateFrame = v[8]
 				if k := input.Updates[n]; k >= 0 {
 					o.UpdateData = unsafe.Pointer(data[k])
 				}

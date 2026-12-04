@@ -12,8 +12,8 @@ func Nox_xxx_XFerSpellPagePedestalNative4F4A20(
 	return spellPagePedestalXfer4F4A20(
 		object,
 		spellPagePedestalXferDeps4F4A20[*server.Object, *server.AwardSpellCollideData]{
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
 			rwVersion: func(value uint16) uint16 {
 				return objectReadOldRWU16Native4F4170(cf, value)
@@ -36,8 +36,8 @@ func Nox_xxx_XFerSpellPagePedestalNative4F4A20(
 			transferInventory: func(version uint16, object *server.Object, count int32) int32 {
 				return xferInventoryCall4F3E30(object, version, count)
 			},
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 		},
 	)

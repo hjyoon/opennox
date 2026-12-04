@@ -18,13 +18,13 @@ func TestE2ELockInvariantRejectsAndReportsActualDrift(t *testing.T) {
 			host := &server.Object{ObjClass: object.ClassPlayer, HealthData: &server.HealthData{Cur: 75}, UpdateData: unsafe.Pointer(hostUpdate)}
 			npc := &server.Object{HealthData: &server.HealthData{Cur: 100}}
 			owner, changedOwner := &server.Object{}, &server.Object{}
-			outside := &server.Object{ObjOwner: owner, Field34: 512}
+			outside := &server.Object{ObjOwner: owner, StateFrame: 512}
 			f := &e2eLockFixture{host: host, npc: npc, doors: [3]*server.Object{nil, nil, outside}, outsideOwner: owner, outsideExpiry: 512, health: 75, mana: 150, npcHP: 100}
 			switch kind {
 			case "owner":
 				outside.ObjOwner = changedOwner
 			case "expiry":
-				outside.Field34++
+				outside.StateFrame++
 			case "HP":
 				host.HealthData.Cur--
 			case "mana":
@@ -48,7 +48,7 @@ func TestE2ELockInvariantRejectsAndReportsActualDrift(t *testing.T) {
 					t.Fatal("original drift assertion no longer rejects")
 				}
 				want := fmt.Sprintf("outside=%p owner=%p want=%p expiry=%d want=%d HP=%d want=%d mana=%d want=%d NPC-HP=%d want=%d",
-					outside, outside.ObjOwner, owner, outside.Field34, f.outsideExpiry, host.HealthData.Cur, f.health, hostUpdate.ManaCur, f.mana, npc.HealthData.Cur, f.npcHP)
+					outside, outside.ObjOwner, owner, outside.StateFrame, f.outsideExpiry, host.HealthData.Cur, f.health, hostUpdate.ManaCur, f.mana, npc.HealthData.Cur, f.npcHP)
 				if !strings.Contains(fmt.Sprint(caught), want) {
 					t.Fatalf("actual invariant values absent: got=%v want=%s", caught, want)
 				}

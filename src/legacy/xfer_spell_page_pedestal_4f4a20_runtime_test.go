@@ -25,7 +25,7 @@ func TestSpellPagePedestalXferNativeLayout4F4A20(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.CollideData", got: unsafe.Offsetof(server.Object{}.CollideData), pe32: 700, wide: 776},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -81,7 +81,7 @@ func TestSpellPagePedestalXferNativeWrite4F4A20PreservesPointersAndWire(t *testi
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.CollideData = unsafe.Pointer(data)
 
 	path := filepath.Join(t.TempDir(), "spell-page-pedestal-write.bin")
@@ -129,8 +129,8 @@ func TestSpellPagePedestalXferNativeWrite4F4A20PreservesPointersAndWire(t *testi
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("wire payload = %x, want %x", got, want.Bytes())
 	}
-	if object.Field34 != objectFrame {
-		t.Errorf("Field34 = %#08x, want entry value %#08x", object.Field34, objectFrame)
+	if object.StateFrame != objectFrame {
+		t.Errorf("Field34 = %#08x, want entry value %#08x", object.StateFrame, objectFrame)
 	}
 	if object.IDPtr != unsafe.Pointer(id) || object.CollideData != unsafe.Pointer(data) {
 		t.Errorf("native pointers changed: ID=%p collide=%p", object.IDPtr, object.CollideData)
@@ -201,7 +201,7 @@ func TestSpellPagePedestalXferNativeRead4F4A20RestoresEntryState(t *testing.T) {
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.CollideData = unsafe.Pointer(data)
 
@@ -211,8 +211,8 @@ func TestSpellPagePedestalXferNativeRead4F4A20RestoresEntryState(t *testing.T) {
 	if got := Nox_xxx_XFerSpellPagePedestalNative4F4A20(cf, object); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) || object.CollideData != unsafe.Pointer(data) {
 		t.Fatalf("native pointers changed: ID=%p collide=%p", object.IDPtr, object.CollideData)

@@ -74,7 +74,7 @@ func trapUndeadRun(t *testing.T, in trapUndeadInput, sourceRef int, want trapUnd
 		}
 		return unsafe.Pointer(undead[n])
 	}
-	*source = Object{ObjFlags: object.Flags(in.Flags), XStatusFlags: in.Status, Field34: in.Next, CollideData: recordRef(in.Collide)}
+	*source = Object{ObjFlags: object.Flags(in.Flags), XStatusFlags: in.Status, StateFrame: in.Next, CollideData: recordRef(in.Collide)}
 	for n := range traps {
 		*(*[7]uint32)(unsafe.Pointer(traps[n])) = in.Traps[n]
 		undead[n].Spell = spellRef(in.Undead[n])
@@ -82,7 +82,7 @@ func trapUndeadRun(t *testing.T, in trapUndeadInput, sourceRef int, want trapUnd
 	}
 
 	snapshot := func() trapUndeadState {
-		s := trapUndeadState{Flags: uint32(source.ObjFlags), Status: source.XStatusFlags, Next: source.Field34, Collide: -1, Frame: in.Frame, FPS: in.FPS}
+		s := trapUndeadState{Flags: uint32(source.ObjFlags), Status: source.XStatusFlags, Next: source.StateFrame, Collide: -1, Frame: in.Frame, FPS: in.FPS}
 		if source.CollideData != nil {
 			for n := range traps {
 				if source.CollideData == recordRef(n) {
@@ -131,7 +131,7 @@ func trapUndeadRun(t *testing.T, in trapUndeadInput, sourceRef int, want trapUnd
 		case "status":
 			source.XStatusFlags = 0x10000002
 		case "next":
-			source.Field34 = 0x12345678
+			source.StateFrame = 0x12345678
 		case "deadline":
 			traps[0].NextFrame = 0xfffffffc
 		case "replacement-deadline":

@@ -78,7 +78,7 @@ func (w *invLightXferTestWorld4F5AA0) deps() invLightXferDeps4F5AA0[
 		*invLightXferTestObject4F5AA0,
 		*invLightXferTestDrawable4F5AA0,
 	]{
-		loadField34: func(object *invLightXferTestObject4F5AA0) uint32 {
+		loadStateFrame: func(object *invLightXferTestObject4F5AA0) uint32 {
 			w.event("field34:%#x", object.field34)
 			return object.field34
 		},
@@ -177,7 +177,7 @@ func (w *invLightXferTestWorld4F5AA0) deps() invLightXferDeps4F5AA0[
 			w.inventoryCount = count
 			return w.inventoryResult
 		},
-		storeField34: func(object *invLightXferTestObject4F5AA0, value uint32) {
+		storeStateFrame: func(object *invLightXferTestObject4F5AA0, value uint32) {
 			w.event("store-field34:%#x", value)
 			object.field34 = value
 		},

@@ -162,12 +162,12 @@ func (w *weaponXferTestWorld4F64A0) deps() weaponXferDeps4F64A0[
 		*weaponXferTestProjectile4F64A0,
 		*weaponXferTestUpdate4F64A0,
 	]{
-		loadField34: func(object *weaponXferTestObject4F64A0) uint32 {
+		loadStateFrame: func(object *weaponXferTestObject4F64A0) uint32 {
 			w.field34Loads++
 			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
 			return object.field34
 		},
-		storeField34: func(object *weaponXferTestObject4F64A0, value uint32) {
+		storeStateFrame: func(object *weaponXferTestObject4F64A0, value uint32) {
 			w.field34Stores++
 			object.field34 = value
 			w.event("store-field34")

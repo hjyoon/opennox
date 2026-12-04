@@ -7,7 +7,7 @@ type ExpireUpdateRuntime53DB00 struct {
 }
 
 func expireUpdateNative53DB00(source *Object, frame uint32, runtime ExpireUpdateRuntime53DB00) {
-	if source.Field32 > frame || source.Field34 < frame {
+	if source.LifetimeStartFrame > frame || source.StateFrame < frame {
 		runtime.DelayedDelete(source)
 	}
 }

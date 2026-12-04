@@ -60,7 +60,7 @@ func TestE2EAIInversionReflectionIdentityAndNativeFields(t *testing.T) {
 			missile := &server.Object{
 				NetCode: 914, ScriptIDVal: 270, ObjClass: object.ClassMissile,
 				ObjSubClass: object.SubClass(object.MissileMagic), ObjOwner: defender,
-				Field32: 712, UpdateData: unsafe.Pointer(data),
+				LifetimeStartFrame: 712, UpdateData: unsafe.Pointer(data),
 			}
 			switch mode {
 			case "nil missile":
@@ -88,7 +88,7 @@ func TestE2EAIInversionReflectionIdentityAndNativeFields(t *testing.T) {
 			case "spell":
 				data.SpellID = int32(spell.SPELL_SWAP)
 			case "lifetime":
-				missile.Field32--
+				missile.LifetimeStartFrame--
 			}
 			before := *data
 			if got := e2eAIInversionReflection(missile, attacker, defender, 914, 270, 712); got != (mode == "valid") {

@@ -154,7 +154,7 @@ func (f *e2ePlayerHammerFixture) input() {
 		return
 	}
 	f.cycle++
-	f.frame, f.attackFrame, f.lastLog = noxServer.Frame(), f.unit.Field34, 0
+	f.frame, f.attackFrame, f.lastLog = noxServer.Frame(), f.unit.StateFrame, 0
 	f.outcome = e2ePlayerHammerOutcome{}
 	for i, target := range f.targets {
 		if !e2eObjectInWorld(target) || target.HealthData == nil || target.HealthData.Cur == 0 {
@@ -181,7 +181,7 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 		f.outcome.after[i] = target.HealthData.Cur
 		f.outcome.attributed[i] = target.DamageSource == f.weapon && target.DamageType == uint32(object.DamageCrush) && target.DamageFrame >= f.frame
 	}
-	if f.unit.Field34 != f.attackFrame && noxServer.PlayerActionState4FA2B0(f.unit) == 39 && f.unit.UpdateDataPlayer().Field0 != 0 {
+	if f.unit.StateFrame != f.attackFrame && noxServer.PlayerActionState4FA2B0(f.unit) == 39 && f.unit.UpdateDataPlayer().Field0 != 0 {
 		f.outcome.started = true
 	}
 	if drawable := noxClient.ClientPlayerUnit(); drawable != nil && drawable.AnimInd == 39 {

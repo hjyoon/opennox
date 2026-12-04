@@ -32,7 +32,7 @@ func TestFieldGuideXferNativeLayout4F6390(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.UseData", got: unsafe.Offsetof(server.Object{}.UseData), pe32: 736, wide: 848},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -109,7 +109,7 @@ func TestFieldGuideXferNativeWrite4F6390PreservesPointersAndExactWire(t *testing
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.UseData.Ptr = unsafe.Pointer(data)
 
 	path := filepath.Join(t.TempDir(), "field-guide-write.bin")
@@ -158,9 +158,9 @@ func TestFieldGuideXferNativeWrite4F6390PreservesPointersAndExactWire(t *testing
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("wire payload = %x, want %x", got, want.Bytes())
 	}
-	if object.Field34 != objectFrame || object.UseData.Ptr != unsafe.Pointer(data) {
+	if object.StateFrame != objectFrame || object.UseData.Ptr != unsafe.Pointer(data) {
 		t.Fatalf("Field34/UseData = %#x/%p, want %#x/%p",
-			object.Field34, object.UseData.Ptr, objectFrame, data)
+			object.StateFrame, object.UseData.Ptr, objectFrame, data)
 	}
 	if object.IDPtr != unsafe.Pointer(id) || data.Creature() != creatureName {
 		t.Fatalf("ID/creature changed: %p/%q", object.IDPtr, data.Creature())
@@ -233,7 +233,7 @@ func TestFieldGuideXferNativeRead4F6390UsesCachedRecordAndRestoresCount(t *testi
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.UseData.Ptr = unsafe.Pointer(data)
 
@@ -255,7 +255,7 @@ func TestFieldGuideXferNativeRead4F6390UsesCachedRecordAndRestoresCount(t *testi
 			count:   count,
 		})
 		gotObject.UseData.Ptr = unsafe.Pointer(liveData)
-		gotObject.Field34 = 0x11223344
+		gotObject.StateFrame = 0x11223344
 		return 1
 	}
 	if got := fieldGuideXferNative4F6390(cf, object, deps); got != 1 {
@@ -277,8 +277,8 @@ func TestFieldGuideXferNativeRead4F6390UsesCachedRecordAndRestoresCount(t *testi
 		t.Fatalf("live FieldGuide record/pointer = %q/%p, want Spider/%p",
 			liveData.Creature(), object.UseData.Ptr, liveData)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#x, want entry %#x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#x, want entry %#x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("zero-length ID changed native pointer: got %p want %p", object.IDPtr, oldID)

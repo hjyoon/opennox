@@ -60,8 +60,8 @@ func glyphXferNative4F5890(
 				// Preserve the entry pointer without allocation or class validation.
 				return object.InitDataGlyph()
 			},
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
 			rwVersion: func(value uint16) uint16 {
 				return objectReadOldRWU16Native4F4170(cf, value)
@@ -128,8 +128,8 @@ func glyphXferNative4F5890(
 				data.SpellArg.Obj = nil
 			},
 			transferInventory: deps.transferInventory,
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 		},
 	)

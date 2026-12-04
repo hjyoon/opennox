@@ -8,7 +8,7 @@ type ToggleUpdateRuntime53B060 struct {
 
 // ToggleUpdate53B060 ports GAME.EXE 0053B060 to native Object pointers while
 // retaining the original fixed-width 60-byte update record. Its cooldown
-// belongs to Field34 (PE32 object+136), not the separate damage timestamp.
+// belongs to StateFrame (PE32 object+136), not the separate damage timestamp.
 func (s *Server) ToggleUpdate53B060(unit *Object, runtime ToggleUpdateRuntime53B060) uint8 {
 	update := unit.UpdateDataToggle()
 	return toggleUpdateState53B060(unit, update, unit.ObjFlags, ToggleTriggerRawRuntime53B060{

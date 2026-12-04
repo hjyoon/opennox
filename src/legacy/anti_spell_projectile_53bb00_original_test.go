@@ -88,7 +88,7 @@ func TestAntiSpellOriginalNative53BB00(t *testing.T) {
 						frames[n] = radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 						objects[n] = (*server.Object)(unsafe.Pointer(&frames[n][32]))
 						o := objects[n]
-						*o = server.Object{PosVec: types.Ptf(math.Float32frombits(w[0]), math.Float32frombits(w[1])), VelVec: types.Ptf(math.Float32frombits(w[2]), math.Float32frombits(w[3])), ForceVec: types.Ptf(math.Float32frombits(w[4]), math.Float32frombits(w[5])), SpeedCur: math.Float32frombits(w[6]), ObjFlags: object.Flags(w[7]), ObjClass: object.Class(w[8]), ObjSubClass: object.SubClass(w[9]), Field32: w[10], Field34: w[11]}
+						*o = server.Object{PosVec: types.Ptf(math.Float32frombits(w[0]), math.Float32frombits(w[1])), VelVec: types.Ptf(math.Float32frombits(w[2]), math.Float32frombits(w[3])), ForceVec: types.Ptf(math.Float32frombits(w[4]), math.Float32frombits(w[5])), SpeedCur: math.Float32frombits(w[6]), ObjFlags: object.Flags(w[7]), ObjClass: object.Class(w[8]), ObjSubClass: object.SubClass(w[9]), LifetimeStartFrame: w[10], StateFrame: w[11]}
 						o.NewPos = o.PosVec
 						o.PrevPos = o.PosVec
 						o.Shape.Kind = server.ShapeKindCircle
@@ -172,7 +172,7 @@ func TestAntiSpellOriginalNative53BB00(t *testing.T) {
 					state := func() antiSpellState53BB00 {
 						s := antiSpellState53BB00{Selected: index(selection.Target), Best: math.Float32bits(selection.BestDistance), Frame: frame, FPS: fps, RNG: rng.Index(), UpdateRefs: [2]int{-1, -1}}
 						for n, o := range objects {
-							s.Objects[n] = [12]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.VelVec.X), math.Float32bits(o.VelVec.Y), math.Float32bits(o.ForceVec.X), math.Float32bits(o.ForceVec.Y), math.Float32bits(o.SpeedCur), uint32(o.ObjFlags), uint32(o.ObjClass), uint32(o.ObjSubClass), o.Field32, o.Field34}
+							s.Objects[n] = [12]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.VelVec.X), math.Float32bits(o.VelVec.Y), math.Float32bits(o.ForceVec.X), math.Float32bits(o.ForceVec.Y), math.Float32bits(o.SpeedCur), uint32(o.ObjFlags), uint32(o.ObjClass), uint32(o.ObjSubClass), o.LifetimeStartFrame, o.StateFrame}
 							s.Owners[n] = index(o.ObjOwner)
 						}
 						for n, u := range updates {
@@ -338,7 +338,7 @@ func TestAntiSpellOriginalNative53BB00(t *testing.T) {
 					}
 					for n, o := range objects {
 						want := bytes.Clone(before[n])
-						offsets := []uintptr{unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.VelVec), unsafe.Offsetof(o.VelVec) + 4, unsafe.Offsetof(o.ForceVec), unsafe.Offsetof(o.ForceVec) + 4, unsafe.Offsetof(o.SpeedCur), unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.Field32), unsafe.Offsetof(o.Field34)}
+						offsets := []uintptr{unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.VelVec), unsafe.Offsetof(o.VelVec) + 4, unsafe.Offsetof(o.ForceVec), unsafe.Offsetof(o.ForceVec) + 4, unsafe.Offsetof(o.SpeedCur), unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.LifetimeStartFrame), unsafe.Offsetof(o.StateFrame)}
 						for k, off := range offsets {
 							binary.LittleEndian.PutUint32(want[32+off:], row.Objects[n][k])
 						}

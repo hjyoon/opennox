@@ -344,14 +344,14 @@ func (f *e2eTrapProjectileFixture) observeLaunch() {
 	}
 	if f.kind == "Polyp" {
 		noxServer.Map.EachObjInCircle(f.origin, 8, func(obj *server.Object) bool {
-			if obj.ObjectTypeC().ID() == f.projectileID && obj.Field32 >= f.start {
+			if obj.ObjectTypeC().ID() == f.projectileID && obj.LifetimeStartFrame >= f.start {
 				f.projectile = obj
 			}
 			return true
 		})
 	} else {
 		for obj, limit := f.source.OwnedFirst, 4096; obj != nil && limit > 0; obj, limit = obj.OwnedNext, limit-1 {
-			if obj.ObjectTypeC().ID() == f.projectileID && obj.Field32 >= f.start && !obj.Flags().Has(object.FlagDestroyed) {
+			if obj.ObjectTypeC().ID() == f.projectileID && obj.LifetimeStartFrame >= f.start && !obj.Flags().Has(object.FlagDestroyed) {
 				f.projectile = obj
 				break
 			}
@@ -390,7 +390,7 @@ func (f *e2eTrapProjectileFixture) observeLaunch() {
 	if f.kind == "chapter8-tower" {
 		f.place(f.unit, f.contact)
 	}
-	e2eLog.Printf("TRAP NATURAL LAUNCH: kind=%s target=%s object=%p type=%s owner=%p position=%v direction=%d velocity=%v frame=%d age=%d", f.kind, f.victim, p, p.ObjectTypeC().ID(), p.ObjOwner, p.PosVec, p.Direction1, p.VelVec, noxServer.Frame(), noxServer.Frame()-p.Field32)
+	e2eLog.Printf("TRAP NATURAL LAUNCH: kind=%s target=%s object=%p type=%s owner=%p position=%v direction=%d velocity=%v frame=%d age=%d", f.kind, f.victim, p, p.ObjectTypeC().ID(), p.ObjOwner, p.PosVec, p.Direction1, p.VelVec, noxServer.Frame(), noxServer.Frame()-p.LifetimeStartFrame)
 }
 
 func (f *e2eTrapProjectileFixture) observe() {

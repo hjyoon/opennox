@@ -29,7 +29,7 @@ func pickupCollideNative4E8DF0(
 			},
 			frame: deps.frame,
 			loadPickupFrame: func(obj *Object) uint32 {
-				return obj.Field32
+				return obj.LifetimeStartFrame
 			},
 			fps: deps.fps,
 			loadUpdateData: func(obj *Object) *PlayerUpdateData {

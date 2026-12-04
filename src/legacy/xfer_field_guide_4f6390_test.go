@@ -84,7 +84,7 @@ func (w *fieldGuideXferTestWorld4F6390) deps() fieldGuideXferDeps4F6390[
 			w.event("load-use-data")
 			return object.data
 		},
-		loadField34: func(object *fieldGuideXferTestObject4F6390) uint32 {
+		loadStateFrame: func(object *fieldGuideXferTestObject4F6390) uint32 {
 			w.field34Loads++
 			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
 			return object.field34
@@ -157,7 +157,7 @@ func (w *fieldGuideXferTestWorld4F6390) deps() fieldGuideXferDeps4F6390[
 			w.event("transfer-inventory")
 			return w.inventoryResult
 		},
-		storeField34: func(object *fieldGuideXferTestObject4F6390, value uint32) {
+		storeStateFrame: func(object *fieldGuideXferTestObject4F6390, value uint32) {
 			w.field34Stores++
 			object.field34 = value
 			w.event("store-field34")

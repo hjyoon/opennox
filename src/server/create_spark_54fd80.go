@@ -26,7 +26,7 @@ func CreateSpark54FD80(
 		return nil
 	}
 	runtime.CreateAt(spark, owner, pos)
-	spark.Field34 = runtime.Frame()
+	spark.StateFrame = runtime.Frame()
 	update := (*SparkUpdateData)(spark.UpdateData)
 	update.LifetimeInitial = uint32(lifetime)
 	update.LifetimeRemaining = uint32(lifetime)

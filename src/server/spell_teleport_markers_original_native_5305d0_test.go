@@ -102,7 +102,7 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 		return objects[i]
 	}
 	for i, o := range objects {
-		*o = Object{ObjClass: object.Class(input.Classes[i]), ObjFlags: object.Flags(input.Flags[i]), Buffs: input.Buffs[i], NetCode: input.Netcodes[i], Field34: input.Field34[i],
+		*o = Object{ObjClass: object.Class(input.Classes[i]), ObjFlags: object.Flags(input.Flags[i]), Buffs: input.Buffs[i], NetCode: input.Netcodes[i], StateFrame: input.Field34[i],
 			PosVec: types.Ptf(math.Float32frombits(input.Positions[i][0]), math.Float32frombits(input.Positions[i][1]))}
 		if input.ObjectUpdates[i] >= 0 {
 			o.UpdateData = unsafe.Pointer(updates[input.ObjectUpdates[i]])
@@ -111,7 +111,7 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 			ob[i].allow(unsafe.Pointer(&o.PosVec), unsafe.Sizeof(o.PosVec))
 		}
 		if input.Kind == "mark-update" {
-			ob[i].allow(unsafe.Pointer(&o.Field34), unsafe.Sizeof(o.Field34))
+			ob[i].allow(unsafe.Pointer(&o.StateFrame), unsafe.Sizeof(o.StateFrame))
 		}
 	}
 	for i, data := range updates {
@@ -175,7 +175,7 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 		var markers [4][4]int
 		var charges [4]uint32
 		for i, o := range objects {
-			positions[i], classes[i], flags[i], buffs[i], netcodes[i], field34[i] = words(o.PosVec), uint32(o.ObjClass), uint32(o.ObjFlags), o.Buffs, o.NetCode, o.Field34
+			positions[i], classes[i], flags[i], buffs[i], netcodes[i], field34[i] = words(o.PosVec), uint32(o.ObjClass), uint32(o.ObjFlags), o.Buffs, o.NetCode, o.StateFrame
 			objectUpdates[i] = -1
 			for j, d := range updates {
 				if unsafe.Pointer(d) == o.UpdateData {

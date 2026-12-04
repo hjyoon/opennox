@@ -15,7 +15,7 @@ import (
 func nox_xxx_updateDeathBall_53D080(obj *server.Object) {
 	sobj := asObjectS(obj)
 	s := sobj.getServer()
-	df := s.Frame() - obj.Field32
+	df := s.Frame() - obj.LifetimeStartFrame
 	if s.Frame()%(s.TickRate()/3) != 0 {
 		found := false
 		r := float32(s.Balance.Float("DeathBallCancelRange"))

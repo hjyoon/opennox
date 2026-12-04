@@ -94,11 +94,11 @@ func monsterGeneratorXferNative4F7130(
 				// Do not call UpdateDataMonsterGen: GAME.EXE has no class gate.
 				return (*server.MonsterGenUpdateData)(object.UpdateData)
 			},
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 			loadScriptData: func(object *server.Object) unsafe.Pointer {
 				return object.Field189

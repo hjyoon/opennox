@@ -35,8 +35,8 @@ func TestObjectMapReadWriteNativeLayout4F4530(t *testing.T) {
 		{name: "TeamVal.ID", got: unsafe.Offsetof(server.Object{}.TeamVal) + unsafe.Offsetof(server.ObjectTeam{}.ID), pe32: 52, wide: 56},
 		{name: "PosVec", got: unsafe.Offsetof(server.Object{}.PosVec), pe32: 56, wide: 60},
 		{name: "NewPos", got: unsafe.Offsetof(server.Object{}.NewPos), pe32: 64, wide: 68},
-		{name: "Field32", got: unsafe.Offsetof(server.Object{}.Field32), pe32: 128, wide: 132},
-		{name: "Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Field32", got: unsafe.Offsetof(server.Object{}.LifetimeStartFrame), pe32: 128, wide: 132},
+		{name: "Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "InvNextItem", got: unsafe.Offsetof(server.Object{}.InvNextItem), pe32: 496, wide: 528},
 		{name: "InvFirstItem", got: unsafe.Offsetof(server.Object{}.InvFirstItem), pe32: 504, wide: 544},
 		{name: "Field128", got: unsafe.Offsetof(server.Object{}.OwnedNext), pe32: 512, wide: 560},
@@ -142,7 +142,7 @@ func TestObjectMapReadWriteNativeWriteV64_4F4530PreservesPointersAndWire(t *test
 	first.InvNextItem = second
 	obj.XStatusFlags = status
 	obj.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	obj.Field34 = objectFrame
+	obj.StateFrame = objectFrame
 
 	path := filepath.Join(t.TempDir(), "object-modern-v64.bin")
 	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, -1)
@@ -193,8 +193,8 @@ func TestObjectMapReadWriteNativeWriteV64_4F4530PreservesPointersAndWire(t *test
 	if obj.XStatusFlags != status {
 		t.Errorf("post-write status = %#08x, want %#08x", obj.XStatusFlags, status)
 	}
-	if obj.Field34 != objectFrame {
-		t.Errorf("post-write Field34 = %#08x, want %#08x", obj.Field34, objectFrame)
+	if obj.StateFrame != objectFrame {
+		t.Errorf("post-write Field34 = %#08x, want %#08x", obj.StateFrame, objectFrame)
 	}
 }
 
@@ -255,7 +255,7 @@ func TestObjectMapReadWriteNativeReadV64_4F4530RestoresNativeState(t *testing.T)
 	obj.IDPtr = unsafe.Pointer(oldID) // Forces the original admission result to -1 before wire input.
 	obj.ObjFlags = objectlib.Flags(originalFlags)
 	obj.XStatusFlags = originalState
-	obj.Field34 = math.MaxUint32
+	obj.StateFrame = math.MaxUint32
 	obj.ScriptPickup.Func = -1
 
 	assertObjectMapNativePointer4F4530(t, "object", unsafe.Pointer(obj))
@@ -287,8 +287,8 @@ func TestObjectMapReadWriteNativeReadV64_4F4530RestoresNativeState(t *testing.T)
 	if uint8(obj.TeamVal.ID) != teamID {
 		t.Errorf("team ID = %d, want %d", obj.TeamVal.ID, teamID)
 	}
-	if obj.Field34 != uint32(inventory) {
-		t.Errorf("inventory count = %d, want %d", obj.Field34, inventory)
+	if obj.StateFrame != uint32(inventory) {
+		t.Errorf("inventory count = %d, want %d", obj.StateFrame, inventory)
 	}
 	wantFlags := originalFlags&objectMapFlagsKeepMask4F4530 |
 		objectMapPreserveFlag4F4530 | serialized
@@ -302,7 +302,7 @@ func TestObjectMapReadWriteNativeReadV64_4F4530RestoresNativeState(t *testing.T)
 	if obj.ScriptPickup.Flags != handlerFlags || obj.ScriptPickup.Func != -1 {
 		t.Errorf("script callback = {%#08x, %d}, want {%#08x, -1}", obj.ScriptPickup.Flags, obj.ScriptPickup.Func, handlerFlags)
 	}
-	if obj.Field32 != uint32(frameDelta) {
-		t.Errorf("decay frame = %#08x, want %#08x", obj.Field32, uint32(frameDelta))
+	if obj.LifetimeStartFrame != uint32(frameDelta) {
+		t.Errorf("decay frame = %#08x, want %#08x", obj.LifetimeStartFrame, uint32(frameDelta))
 	}
 }

@@ -30,11 +30,11 @@ func toxicCloudXferNative4F70A0(
 				// liveness checks that the original PE32 routine did not perform.
 				return (*server.ToxicCloudUpdateData)(object.UpdateData)
 			},
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 			rwVersion: func(value uint16) uint16 {
 				return objectReadOldRWU16Native4F4170(cf, value)

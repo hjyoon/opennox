@@ -109,13 +109,13 @@ func (w *teamXferTestWorld4F6D20) deps() teamXferDeps4F6D20[
 		int32,
 		*teamXferTestUpdate4F6D20,
 	]{
-		loadField34: func(object *teamXferTestObject4F6D20) uint32 {
+		loadStateFrame: func(object *teamXferTestObject4F6D20) uint32 {
 			w.field34Loads++
 			value := object.field34
 			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
 			return value
 		},
-		storeField34: func(object *teamXferTestObject4F6D20, value uint32) {
+		storeStateFrame: func(object *teamXferTestObject4F6D20, value uint32) {
 			w.field34Stores++
 			object.field34 = value
 			w.event("store-field34")

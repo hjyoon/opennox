@@ -74,7 +74,7 @@ func lockCastGroupDoor52CE60(door *Object, h lockCastHooks52CE90) {
 	door.ObjOwner = h.state.GroupOwner
 	fps := h.fps()
 	frame := h.frame()
-	door.Field34 = frame + 60*fps
+	door.StateFrame = frame + 60*fps
 }
 
 // 0052D060 caches the selected DoorUpdate pointer, uses wrapping signed
@@ -116,7 +116,7 @@ func lockCast52CE90(id int32, caster, aim *Object, h lockCastHooks52CE90) int32 
 	selected.ObjOwner = caster
 	fps := h.fps()
 	frame := h.frame()
-	h.state.Selected.Field34 = frame + 60*fps
+	h.state.Selected.StateFrame = frame + 60*fps
 	lockCastGroup52D060(h.state.Selected, caster, h)
 	selected = h.state.Selected
 	idSound := h.castSound(id)

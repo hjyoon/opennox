@@ -30,7 +30,7 @@ func TestWaterBarrelUpdate53CB90NativeLayout(t *testing.T) {
 	}{
 		{"class", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"position", unsafe.Offsetof(Object{}.PosVec), wantPosition},
-		{"creation frame", unsafe.Offsetof(Object{}.Field32), wantCreated},
+		{"creation frame", unsafe.Offsetof(Object{}.LifetimeStartFrame), wantCreated},
 		{"circle radius", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.R), wantRadius},
 	} {
 		if field.got != field.want {
@@ -59,7 +59,7 @@ func TestWaterBarrelUpdate53CB90AgeAndWrap(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source := &Object{Field32: tc.created}
+			source := &Object{LifetimeStartFrame: tc.created}
 			var rectCalls, deletes, audio int
 			waterBarrelUpdateNative53CB90(source, waterBarrelUpdateNativeDeps53CB90{
 				frame: func() uint32 { return tc.frame },
@@ -82,7 +82,7 @@ func TestWaterBarrelUpdate53CB90AgeAndWrap(t *testing.T) {
 }
 
 func TestWaterBarrelUpdate53CB90FireFilterRectAndAudioOrder(t *testing.T) {
-	source := &Object{Field32: 100, PosVec: types.Ptf(100, 200)}
+	source := &Object{LifetimeStartFrame: 100, PosVec: types.Ptf(100, 200)}
 	fire := &Object{ObjClass: object.ClassFire, PosVec: types.Ptf(100, 200)}
 	boundary := &Object{ObjClass: object.ClassFire, PosVec: types.Ptf(145, 200)}
 	boundary.Shape.Circle.R = 5
@@ -138,7 +138,7 @@ func TestWaterBarrelUpdate53CB90FireFilterRectAndAudioOrder(t *testing.T) {
 }
 
 func TestWaterBarrelUpdate53CB90LoadsLiveSourcePositionDuringEnumeration(t *testing.T) {
-	source := &Object{Field32: 100, PosVec: types.Ptf(0, 0)}
+	source := &Object{LifetimeStartFrame: 100, PosVec: types.Ptf(0, 0)}
 	first := &Object{ObjClass: object.ClassFire, PosVec: types.Ptf(0, 0)}
 	second := &Object{ObjClass: object.ClassFire, PosVec: types.Ptf(1, 0)}
 	var deleted []*Object

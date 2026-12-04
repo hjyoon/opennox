@@ -167,7 +167,7 @@ func testElevatorPassengerOriginal(t *testing.T, row elevatorPassengerRowOrigina
 	}
 	owner := objects[0]
 	owner.ObjFlags = object.Flags(i.Flags)
-	owner.Field34 = i.Last
+	owner.StateFrame = i.Last
 	owner.Material = i.Material
 	owner.ObjSubClass = object.SubClass(i.Subclass)
 	for n := range updates {
@@ -226,7 +226,7 @@ func testElevatorPassengerOriginal(t *testing.T, row elevatorPassengerRowOrigina
 		t.Fatal("unknown update")
 		return -2
 	}
-	wordOffsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.ZVal), unsafe.Offsetof(owner.VerticalSpeed), unsafe.Offsetof(owner.Field34), unsafe.Offsetof(owner.KnownPlayerMask), unsafe.Offsetof(owner.PendingSyncMask)}
+	wordOffsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.ZVal), unsafe.Offsetof(owner.VerticalSpeed), unsafe.Offsetof(owner.StateFrame), unsafe.Offsetof(owner.KnownPlayerMask), unsafe.Offsetof(owner.PendingSyncMask)}
 	for n := 0; n < 32; n++ {
 		wordOffsets = append(wordOffsets, unsafe.Offsetof(owner.RecipientSyncFlags)+uintptr(4*n))
 	}

@@ -11,7 +11,7 @@ const (
 // Object, collide-data, and script-data identities remain generic so this
 // contract cannot inherit PE32 pointer width.
 type holeXferDeps4F51D0[O comparable, D any, S any] struct {
-	loadField34             func(O) uint32
+	loadStateFrame          func(O) uint32
 	loadScriptData          func(O) S
 	loadCollideData         func(O) D
 	rwVersion               func(uint16) uint16
@@ -28,12 +28,12 @@ type holeXferDeps4F51D0[O comparable, D any, S any] struct {
 	storeDestinationNetCode func(D, uint16)
 	readOnly                func() int32
 	transferInventory       func(uint16, O, int32) int32
-	storeField34            func(O, uint32)
+	storeStateFrame         func(O, uint32)
 }
 
-// holeXfer4F51D0 preserves the original entry-time Field34, ScriptData, and
+// holeXfer4F51D0 preserves the original entry-time StateFrame, ScriptData, and
 // CollideData caches; signed version branches; legacy initialization order;
-// exact-one inventory gate; live Field34 read; zero-extended inventory
+// exact-one inventory gate; live StateFrame read; zero-extended inventory
 // version; and failure prefixes. There are deliberately no object or
 // collide-data guards. The native adapter separately maps a null ScriptData
 // cache to the null script callback context used by the original.
@@ -41,7 +41,7 @@ func holeXfer4F51D0[O comparable, D any, S any](
 	object O,
 	deps holeXferDeps4F51D0[O, D, S],
 ) int32 {
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 	scriptData := deps.loadScriptData(object)
 	data := deps.loadCollideData(object)
 
@@ -73,12 +73,12 @@ func holeXfer4F51D0[O comparable, D any, S any](
 		deps.rwDestinationNetCode(data)
 	}
 
-	inventoryCount := deps.loadField34(object)
+	inventoryCount := deps.loadStateFrame(object)
 	if inventoryCount != 0 && deps.readOnly() == 1 {
 		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

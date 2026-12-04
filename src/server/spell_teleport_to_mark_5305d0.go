@@ -111,7 +111,7 @@ func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRun
 			play(target, 2, target.NetCode)
 		}
 		marker = data.TeleportMarkers[index]
-		marker.Field34 = rt.Frame()
+		marker.StateFrame = rt.Frame()
 		shift := uint(index * 8)
 		charge := byte(data.TeleportMarkerCharges >> shift)
 		charge--

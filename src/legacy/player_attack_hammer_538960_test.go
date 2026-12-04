@@ -99,7 +99,7 @@ func newPlayerAttackHammerFixture538960(t *testing.T) *playerAttackHammerFixture
 	oldX, oldY := *x, *y
 	*x, *y = 1, 0
 	t.Cleanup(func() { *x, *y = oldX, oldY })
-	f.unit = &server.Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(321, 654), Field34: 100}
+	f.unit = &server.Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(321, 654), StateFrame: 100}
 	f.unit.Shape.Kind, f.unit.Shape.Circle.R, f.unit.Shape.Circle.R2 = server.ShapeKindCircle, 5, 25
 	f.update = &server.PlayerUpdateData{AnimationFrame: 0}
 	f.weapon = &server.Object{

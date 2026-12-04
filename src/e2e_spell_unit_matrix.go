@@ -556,7 +556,7 @@ func (f *e2eSpellUnitMatrixFixture) observeMissileDetonation(missile *server.Obj
 	damage := direct + splash
 	wantMarker, wantType := e2eSpellUnitMatrixExplosionMarker(f.to, splashApplied, uint32(missile.TypeInd))
 	marker, markerType, _ := e2eSpellUnitMatrixMarker(p.target)
-	if kind != 0 || identity.hit || noxServer.Frame()-missile.Field32 > 3*noxServer.TickRate() ||
+	if kind != 0 || identity.hit || noxServer.Frame()-missile.LifetimeStartFrame > 3*noxServer.TickRate() ||
 		missile.UpdateDataMissile().Target != p.target || missile.UpdateDataMissile().Owner != p.caster ||
 		p.lastHP <= uint16(damage) || p.target.HealthData.Cur != p.lastHP-uint16(damage) || armor != p.armor || math.Float32bits(carry) != math.Float32bits(nextCarry) ||
 		p.target.DamageSource != missile || p.target.DamageType != uint32(object.DamageExplosion) || p.target.DamageFrame != noxServer.Frame() || marker != wantMarker || markerType != wantType ||

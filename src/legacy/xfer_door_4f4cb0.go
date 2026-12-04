@@ -13,7 +13,7 @@ const (
 // GAME.EXE 004F4CB0. Object and update-data identities remain generic so the
 // contract cannot inherit PE32 pointer width.
 type doorXferDeps4F4CB0[O comparable, U any] struct {
-	loadField34           func(O) uint32
+	loadStateFrame        func(O) uint32
 	loadUpdateData        func(O) U
 	rwVersion             func(uint16) uint16
 	mapReadWrite          func(O, int32) int32
@@ -38,7 +38,7 @@ type doorXferDeps4F4CB0[O comparable, U any] struct {
 	storeTileY            func(U, int32)
 	storeLockCode         func(U, uint8)
 	transferInventory     func(uint16, O, int32) int32
-	storeField34          func(O, uint32)
+	storeStateFrame       func(O, uint32)
 }
 
 // Keep the original x87 53-bit precision boundaries explicit and prevent a
@@ -78,7 +78,7 @@ func doorXferFractionalDirection4F4CB0(direction int32) int16 {
 	return int16(shifted / 32)
 }
 
-// doorXfer4F4CB0 preserves the original entry-time Field34 and UpdateData
+// doorXfer4F4CB0 preserves the original entry-time StateFrame and UpdateData
 // caches, signed version branches, exact-zero write cache, exact-one read
 // application, 32-bit wrapping direction arithmetic, x87 tile conversion,
 // live inventory gate, and failure prefixes. There are deliberately no
@@ -87,7 +87,7 @@ func doorXfer4F4CB0[O comparable, U any](
 	object O,
 	deps doorXferDeps4F4CB0[O, U],
 ) int32 {
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 	update := deps.loadUpdateData(object)
 
 	versionWord := deps.rwVersion(doorXferCurrentVersion4F4CB0)
@@ -134,12 +134,12 @@ func doorXfer4F4CB0[O comparable, U any](
 		deps.storeLockCode(update, uint8(lockCode))
 	}
 
-	inventoryCount := deps.loadField34(object)
+	inventoryCount := deps.loadStateFrame(object)
 	if inventoryCount != 0 && deps.readOnly() == 1 {
 		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

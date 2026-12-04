@@ -50,7 +50,7 @@ func TestDefaultXferNativeWrite4F49A0PreservesPointersAndWire(t *testing.T) {
 	object.InvFirstItem = item
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 
 	path := filepath.Join(t.TempDir(), "default-xfer-write.bin")
 	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, -1)
@@ -97,8 +97,8 @@ func TestDefaultXferNativeWrite4F49A0PreservesPointersAndWire(t *testing.T) {
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("wire payload = %x, want %x", got, want.Bytes())
 	}
-	if object.Field34 != objectFrame {
-		t.Errorf("Field34 = %#08x, want entry value %#08x", object.Field34, objectFrame)
+	if object.StateFrame != objectFrame {
+		t.Errorf("Field34 = %#08x, want entry value %#08x", object.StateFrame, objectFrame)
 	}
 	if object.IDPtr != unsafe.Pointer(id) || object.InvFirstItem != item {
 		t.Errorf("native pointers changed: ID=%p item=%p", object.IDPtr, object.InvFirstItem)
@@ -161,7 +161,7 @@ func TestDefaultXferNativeRead4F49A0RestoresEntryField34AfterSerializer(t *testi
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 
 	assertObjectMapNativePointer4F4530(t, "object", unsafe.Pointer(object))
@@ -169,8 +169,8 @@ func TestDefaultXferNativeRead4F49A0RestoresEntryField34AfterSerializer(t *testi
 	if got := Nox_xxx_XFerDefaultNative4F49A0(cf, object); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("zero-length ID changed native pointer: got %p want %p", object.IDPtr, oldID)

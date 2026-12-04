@@ -9,8 +9,8 @@ import (
 func TestObjectPlayerMasksRebuildNative4E8110UsesNativeFields(t *testing.T) {
 	unit := &Object{TypeInd: 17}
 	player := &Player{PlayerUnit: unit}
-	second := &Object{ObjClass: object.ClassPlayer, Field34: 0x55667788, HostilityDirtyMask: 0xffffffff, HostilityMask: 0xffffffff, KnownPlayerMask: 0x99aabbcc}
-	first := &Object{ObjClass: object.ClassMonster, Field34: 0x11223344, HostilityDirtyMask: 0x1f, HostilityMask: 0x0f, KnownPlayerMask: 0x55667788, ObjNext: second}
+	second := &Object{ObjClass: object.ClassPlayer, StateFrame: 0x55667788, HostilityDirtyMask: 0xffffffff, HostilityMask: 0xffffffff, KnownPlayerMask: 0x99aabbcc}
+	first := &Object{ObjClass: object.ClassMonster, StateFrame: 0x11223344, HostilityDirtyMask: 0x1f, HostilityMask: 0x0f, KnownPlayerMask: 0x55667788, ObjNext: second}
 	got := objectPlayerMasksRebuildNative4E8110(34, objectPlayerMasksRebuildNativeDeps4E8110{
 		playerByInd: func(ind int32) *Player {
 			if ind != 34 {
@@ -33,7 +33,7 @@ func TestObjectPlayerMasksRebuildNative4E8110UsesNativeFields(t *testing.T) {
 	if first.HostilityDirtyMask != 0x1f || first.HostilityMask != 0x0f || second.HostilityDirtyMask != 0xffffffff || second.HostilityMask != 0xffffffff {
 		t.Fatalf("masks = (%#x, %#x), (%#x, %#x)", first.HostilityDirtyMask, first.HostilityMask, second.HostilityDirtyMask, second.HostilityMask)
 	}
-	if first.Field34 != 0x11223344 || first.KnownPlayerMask != 0x55667788 || second.Field34 != 0x55667788 || second.KnownPlayerMask != 0x99aabbcc {
+	if first.StateFrame != 0x11223344 || first.KnownPlayerMask != 0x55667788 || second.StateFrame != 0x55667788 || second.KnownPlayerMask != 0x99aabbcc {
 		t.Fatal("native adapter changed an adjacent field")
 	}
 }

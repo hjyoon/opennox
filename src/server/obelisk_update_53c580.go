@@ -190,11 +190,11 @@ func obeliskUpdateNative53C580(obelisk *Object, deps obeliskUpdateNativeDeps53C5
 			if data.Mana%obeliskUpdateSyncStep53C580 == 0 && deps.needSync != nil {
 				deps.needSync(obelisk)
 			}
-			if deps.frame()-obelisk.Field34 > deps.tickRate()>>1 {
+			if deps.frame()-obelisk.StateFrame > deps.tickRate()>>1 {
 				if deps.audioManaRecharge != nil {
 					deps.audioManaRecharge(obelisk)
 				}
-				obelisk.Field34 = deps.frame()
+				obelisk.StateFrame = deps.frame()
 			}
 		}
 	}

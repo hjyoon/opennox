@@ -115,8 +115,8 @@ func doorCircleCollision5488B0(door, circle *Object, moveCircle int32, hooks doo
 		return
 	}
 	frame := hooks.frame()
-	if frame > door.Field34 {
-		door.Field34 = frame + hooks.tickRate()
+	if frame > door.StateFrame {
+		door.StateFrame = frame + hooks.tickRate()
 		hooks.priorityMessage(circle, "objcoll.c:GateLockedMechanism")
 	}
 }

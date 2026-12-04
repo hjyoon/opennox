@@ -18,9 +18,9 @@ func TestObjectCallUpdateRoutesLifetimeUpdateWithNativePointer53B8F0(t *testing.
 
 	data := &server.LifetimeUpdateData53B8F0{Duration: 30}
 	source := &server.Object{
-		Field32:    1,
-		Update:     legacy.Get_nox_xxx_updateLifetime_53B8F0(),
-		UpdateData: unsafe.Pointer(data),
+		LifetimeStartFrame: 1,
+		Update:             legacy.Get_nox_xxx_updateLifetime_53B8F0(),
+		UpdateData:         unsafe.Pointer(data),
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(source.CObj()) <= math.MaxUint32 {
 		t.Fatalf("source pointer = %p, want address above the ABI32 range", source)

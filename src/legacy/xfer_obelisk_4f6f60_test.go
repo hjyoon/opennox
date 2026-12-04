@@ -96,13 +96,13 @@ func (w *obeliskXferTestWorld4F6F60) deps() obeliskXferDeps4F6F60[
 			w.event("load-update-data")
 			return value
 		},
-		loadField34: func(object *obeliskXferTestObject4F6F60) uint32 {
+		loadStateFrame: func(object *obeliskXferTestObject4F6F60) uint32 {
 			value := object.field34
 			w.field34Loads++
 			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
 			return value
 		},
-		storeField34: func(object *obeliskXferTestObject4F6F60, value uint32) {
+		storeStateFrame: func(object *obeliskXferTestObject4F6F60, value uint32) {
 			object.field34 = value
 			w.field34Stores++
 			w.event("store-field34")

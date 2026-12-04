@@ -30,7 +30,7 @@ func TestLifetimeUpdateNative53B8F0Layout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
-		{"Object.Field32", unsafe.Offsetof(Object{}.Field32), wantCreation},
+		{"Object.Field32", unsafe.Offsetof(Object{}.LifetimeStartFrame), wantCreation},
 		{"Object.Death", unsafe.Offsetof(Object{}.Death), wantDeath},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdateData},
 		{"LifetimeUpdateData size", unsafe.Sizeof(LifetimeUpdateData53B8F0{}), 4},
@@ -46,10 +46,10 @@ func TestLifetimeUpdateNative53B8F0KeepsWidePointersAndCallOrder(t *testing.T) {
 	data := &LifetimeUpdateData53B8F0{Duration: 30}
 	deathToken := new(uint32)
 	source := &Object{
-		Field32:    999,
-		ObjFlags:   object.Flags(0xa5001234),
-		Death:      unsafe.Pointer(deathToken),
-		UpdateData: unsafe.Pointer(data),
+		LifetimeStartFrame: 999,
+		ObjFlags:           object.Flags(0xa5001234),
+		Death:              unsafe.Pointer(deathToken),
+		UpdateData:         unsafe.Pointer(data),
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, ptr := range map[string]unsafe.Pointer{
@@ -69,7 +69,7 @@ func TestLifetimeUpdateNative53B8F0KeepsWidePointersAndCallOrder(t *testing.T) {
 		frame: func() uint32 {
 			events = append(events, "frame")
 			// GAME.EXE samples the frame before loading the creation frame.
-			source.Field32 = 100
+			source.LifetimeStartFrame = 100
 			return 131
 		},
 		callDeath: func(death unsafe.Pointer, got *Object) {

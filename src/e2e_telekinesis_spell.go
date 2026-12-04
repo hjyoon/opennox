@@ -131,7 +131,7 @@ func (f *e2eTelekinesisFixture) observeCreation() {
 		return
 	}
 	hand := hands[0]
-	if hand.ObjOwner != f.host || hand.Field32 != noxServer.Frame() || hand.PosVec != f.host.PosVec ||
+	if hand.ObjOwner != f.host || hand.LifetimeStartFrame != noxServer.Frame() || hand.PosVec != f.host.PosVec ||
 		!f.host.HasEnchant(server.ENCHANT_TELEKINESIS) || f.host.EnchantDur(server.ENCHANT_TELEKINESIS) != int(f.duration) ||
 		f.host.EnchantPower(server.ENCHANT_TELEKINESIS) != f.power || f.host.HealthData.Cur != f.health || f.host.UpdateDataPlayer().ManaCur != f.mana {
 		e2eError(fmt.Errorf("Telekinesis creation owner/position/buff/timer/power/HP/mana mismatch"))
@@ -141,7 +141,7 @@ func (f *e2eTelekinesisFixture) observeCreation() {
 		e2eError(fmt.Errorf("Telekinesis hand below 4 GiB"))
 		return
 	}
-	f.hand, f.wire, f.scriptID, f.created = hand, hand.NetCode, hand.ScriptIDVal, hand.Field32
+	f.hand, f.wire, f.scriptID, f.created = hand, hand.NetCode, hand.ScriptIDVal, hand.LifetimeStartFrame
 	f.previousDuration = int(f.duration)
 	e2eLog.Printf("TELEKINESIS CAST: mode=%s level=%d power=%d caster=%p hand=%p owner=%p timer=%d created=%d position=%v", f.mode, f.level, f.power, f.caster, hand, hand.ObjOwner, f.duration, f.created, hand.PosVec)
 }
@@ -173,7 +173,7 @@ func (f *e2eTelekinesisFixture) observeSound(id sound.ID, kind int, target *serv
 			if data == nil || data.Spell12 != uint32(spell.SPELL_TELEKINESIS) {
 				continue
 			}
-			if obj.ObjOwner != f.caster || obj.Field32 != noxServer.Frame() || data.Target != f.host ||
+			if obj.ObjOwner != f.caster || obj.LifetimeStartFrame != noxServer.Frame() || data.Target != f.host ||
 				data.Field0 != f.caster || data.Field8 != f.caster || data.Level16 != uint32(f.power) ||
 				unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 || uintptr(obj.UpdateData) <= math.MaxUint32) {
 				e2eError(fmt.Errorf("Telekinesis NPC projectile lost native source/target/power"))

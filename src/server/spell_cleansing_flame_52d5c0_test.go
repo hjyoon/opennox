@@ -99,7 +99,7 @@ func (w *cleansingFlameWorld52D5C0) hooks() cleansingFlameCastDeps52D5C0 {
 		fps: func() uint32 { return 30 }, frame: func() uint32 { return 1000 },
 		addUpdatable: func(flame *Object) {
 			w.adds++
-			if flame.Direction2 != 64 || flame.VelVec != types.Ptf(2, -1) || flame.Field34 != 1123 || flame.ReferencePos != w.owner.PosVec {
+			if flame.Direction2 != 64 || flame.VelVec != types.Ptf(2, -1) || flame.StateFrame != 1123 || flame.ReferencePos != w.owner.PosVec {
 				w.t.Fatalf("incomplete updatable flame=%+v", flame)
 			}
 		},
@@ -282,7 +282,7 @@ func TestCleansingFlameCast52D5C0LiveWritesAndCallOrder(t *testing.T) {
 	}
 	h.addUpdatable = func(flame *Object) {
 		events = append(events, "add")
-		if flame.Direction2 != 23 || flame.VelVec != types.Ptf(2, -1) || flame.Field34 != 9 || flame.ReferencePos != types.Ptf(70, 80) || flame.Update != callback {
+		if flame.Direction2 != 23 || flame.VelVec != types.Ptf(2, -1) || flame.StateFrame != 9 || flame.ReferencePos != types.Ptf(70, 80) || flame.Update != callback {
 			t.Fatalf("post-callback flame=%+v", flame)
 		}
 		flame.ObjClass = object.ClassPlayer

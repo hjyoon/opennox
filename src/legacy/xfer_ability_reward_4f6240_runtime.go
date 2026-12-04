@@ -38,8 +38,8 @@ func abilityRewardXferNative4F6240(
 	return abilityRewardXfer4F6240(
 		object,
 		abilityRewardXferDeps4F6240[*server.Object, *server.AbilityRewardUseData]{
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
 			loadUseData: func(object *server.Object) *server.AbilityRewardUseData {
 				return object.UseDataAbilityReward()
@@ -71,8 +71,8 @@ func abilityRewardXferNative4F6240(
 				return 0
 			},
 			transferInventory: deps.transferInventory,
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 		},
 	)

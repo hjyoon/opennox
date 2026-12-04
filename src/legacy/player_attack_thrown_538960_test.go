@@ -351,7 +351,7 @@ func TestPlayerAttackThrown538960FrameGatesAndDeadline(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newPlayerAttackThrownFixture538960(t, object.WeaponShuriken)
-			f.owner.Field34 = tc.started
+			f.owner.StateFrame = tc.started
 			f.update.Field0, f.update.AnimationFrame = tc.deadline, tc.previous
 			var clocks, traces int
 			f.deps.Frame = func() uint32 { clocks++; return tc.frame }

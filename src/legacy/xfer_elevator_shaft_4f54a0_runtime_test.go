@@ -33,7 +33,7 @@ func TestElevatorShaftXferNativeLayout4F54A0(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -111,7 +111,7 @@ func TestElevatorShaftXferNativeWrite4F54A0PreservesFixedRecordAndWire(t *testin
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.UpdateData = unsafe.Pointer(data)
 
 	path := filepath.Join(t.TempDir(), "elevator-shaft-write.bin")
@@ -170,9 +170,9 @@ func TestElevatorShaftXferNativeWrite4F54A0PreservesFixedRecordAndWire(t *testin
 		data.Field_2 != elevatorExtent || data.Field_3 != field3 {
 		t.Fatalf("fixed update record changed: %+v", *data)
 	}
-	if object.Field34 != objectFrame || object.UpdateData != unsafe.Pointer(data) {
+	if object.StateFrame != objectFrame || object.UpdateData != unsafe.Pointer(data) {
 		t.Fatalf("Field34/UpdateData = %#x/%p, want %#x/%p",
-			object.Field34, object.UpdateData, objectFrame, data)
+			object.StateFrame, object.UpdateData, objectFrame, data)
 	}
 }
 
@@ -244,7 +244,7 @@ func TestElevatorShaftXferNativeRead4F54A0WritesCachedRecordAndRestoresCount(t *
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.UpdateData = unsafe.Pointer(data)
 
@@ -264,7 +264,7 @@ func TestElevatorShaftXferNativeRead4F54A0WritesCachedRecordAndRestoresCount(t *
 				version: version, object: gotObject, count: count,
 			})
 			gotObject.UpdateData = unsafe.Pointer(liveData)
-			gotObject.Field34 = 0x11223344
+			gotObject.StateFrame = 0x11223344
 			return 1
 		},
 	}
@@ -288,8 +288,8 @@ func TestElevatorShaftXferNativeRead4F54A0WritesCachedRecordAndRestoresCount(t *
 		t.Fatalf("live extent/UpdateData = %#x/%p, want 0x44444444/%p",
 			liveData.Field_2, object.UpdateData, liveData)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#x, want entry %#x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#x, want entry %#x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("zero-length ID changed native pointer: got %p want %p", object.IDPtr, oldID)

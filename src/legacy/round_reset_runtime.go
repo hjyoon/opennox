@@ -107,7 +107,7 @@ func Sub_4D22B0() {
 			Nox_xxx_playerCameraUnlock_4E6040(player.PlayerUnit)
 		}
 		unit = player.PlayerUnit
-		unit.Field34 = gameFrameHook()
+		unit.StateFrame = gameFrameHook()
 	}
 }
 

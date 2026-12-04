@@ -36,7 +36,7 @@ func TestGlyphXferNativeLayout4F5890(t *testing.T) {
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
 		{name: "Object.Direction1", got: unsafe.Offsetof(server.Object{}.Direction1), pe32: 124, wide: 128},
 		{name: "Object.Direction2", got: unsafe.Offsetof(server.Object{}.Direction2), pe32: 126, wide: 130},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.InitData", got: unsafe.Offsetof(server.Object{}.InitData), pe32: 692, wide: 760},
 		{name: "GlyphInitData size", got: unsafe.Sizeof(server.GlyphInitData{}), pe32: 36, wide: 40},
 		{name: "GlyphInitData point", got: unsafe.Offsetof(server.GlyphInitData{}.SpellArg) + unsafe.Offsetof(server.SpellAcceptArg{}.Pos), pe32: 28, wide: 32},
@@ -128,7 +128,7 @@ func TestGlyphXferNativeWrite4F5890UsesCachedDataAndExactWire(t *testing.T) {
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.Direction1 = server.Dir16(0xabcd)
 	object.Direction2 = server.Dir16(0x1234)
 	object.InitData = unsafe.Pointer(data)
@@ -215,9 +215,9 @@ func TestGlyphXferNativeWrite4F5890UsesCachedDataAndExactWire(t *testing.T) {
 	if !reflect.DeepEqual(spellNameIDs, []uint32{10, 10, 11, 11}) {
 		t.Fatalf("spell name IDs = %v, want each cached spell reloaded", spellNameIDs)
 	}
-	if object.InitData != unsafe.Pointer(liveData) || object.Field34 != objectFrame {
+	if object.InitData != unsafe.Pointer(liveData) || object.StateFrame != objectFrame {
 		t.Fatalf("live InitData/Field34 = %p/%#x, want %p/%#x",
-			object.InitData, object.Field34, liveData, objectFrame)
+			object.InitData, object.StateFrame, liveData, objectFrame)
 	}
 	if data.SpellArg.Obj != target || data.SpellsCnt != 0xa1b2c302 || liveData.Spells[0] != 99 {
 		t.Fatalf("cached/live Glyph data changed = %+v/%+v", *data, *liveData)
@@ -305,7 +305,7 @@ func TestGlyphXferNativeRead4F5890ClearsNativeTargetAndRestoresCount(t *testing.
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.Direction1 = server.Dir16(0xab00)
 	object.Direction2 = server.Dir16(0x1234)
 	object.ScriptPickup.Func = -1
@@ -348,7 +348,7 @@ func TestGlyphXferNativeRead4F5890ClearsNativeTargetAndRestoresCount(t *testing.
 				t.Fatalf("inventory transfer observed uncleared target %p", data.SpellArg.Obj)
 			}
 			gotObject.InitData = unsafe.Pointer(liveData)
-			gotObject.Field34 = 0x11223344
+			gotObject.StateFrame = 0x11223344
 			return 1
 		},
 	}
@@ -383,9 +383,9 @@ func TestGlyphXferNativeRead4F5890ClearsNativeTargetAndRestoresCount(t *testing.
 	if object.Direction1 != wantDirection || object.Direction2 != wantDirection {
 		t.Fatalf("directions = %#x/%#x, want %#x", object.Direction1, object.Direction2, wantDirection)
 	}
-	if object.InitData != unsafe.Pointer(liveData) || object.Field34 != originalCount {
+	if object.InitData != unsafe.Pointer(liveData) || object.StateFrame != originalCount {
 		t.Fatalf("live InitData/Field34 = %p/%#x, want %p/%#x",
-			object.InitData, object.Field34, liveData, originalCount)
+			object.InitData, object.StateFrame, liveData, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("zero-length ID changed native pointer: got %p want %p", object.IDPtr, oldID)

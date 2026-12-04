@@ -160,7 +160,7 @@ func ankhCollideNative4EBF40(
 			newObject:  deps.newObject,
 			callPickup: deps.callPickup,
 			storeSourceFrame: func(obj *Object, frame uint32) {
-				obj.Field34 = frame
+				obj.StateFrame = frame
 			},
 			pointFX: func(id uint32, obj *Object) uint32 {
 				return deps.pointFX(id, &obj.PosVec)

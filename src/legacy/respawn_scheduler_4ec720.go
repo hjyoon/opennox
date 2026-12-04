@@ -130,7 +130,7 @@ func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 			return obj.InvHolder
 		},
 		LoadField32: func(obj *server.Object) uint32 {
-			return obj.Field32
+			return obj.LifetimeStartFrame
 		},
 		LoadObjectX: func(obj *server.Object) float32 {
 			return obj.PosVec.X

@@ -34,7 +34,7 @@ func markSlotCast52CBD0(id int32, caster, aim *Object, h markCastHooks52CA80) in
 		// 0052CC35 frame read, even if movement replaced the live record.
 		marker = data.TeleportMarkers[index]
 		frame := h.frame()
-		marker.Field34 = frame
+		marker.StateFrame = frame
 	} else {
 		names := [4]string{"TeleportGlyph1", "TeleportGlyph2", "TeleportGlyph3", "TeleportGlyph4"}
 		marker = h.newObject(names[index])

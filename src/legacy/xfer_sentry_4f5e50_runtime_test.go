@@ -32,7 +32,7 @@ func TestSentryXferNativeLayout4F5E50(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -107,7 +107,7 @@ func TestSentryXferNativeWrite4F5E50PreservesFixedRecordAndExactWire(t *testing.
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.UpdateData = unsafe.Pointer(data)
 
 	path := filepath.Join(t.TempDir(), "sentry-write.bin")
@@ -178,9 +178,9 @@ func TestSentryXferNativeWrite4F5E50PreservesFixedRecordAndExactWire(t *testing.
 	if data.Field0 != field4 || data.Field4 != field4 || data.Field8 != field8 {
 		t.Fatalf("fixed update record = %+v, want {%#x %#x %#x}", *data, field4, field4, field8)
 	}
-	if object.Field34 != objectFrame || object.UpdateData != unsafe.Pointer(data) {
+	if object.StateFrame != objectFrame || object.UpdateData != unsafe.Pointer(data) {
 		t.Fatalf("Field34/UpdateData = %#x/%p, want %#x/%p",
-			object.Field34, object.UpdateData, objectFrame, data)
+			object.StateFrame, object.UpdateData, objectFrame, data)
 	}
 }
 
@@ -257,7 +257,7 @@ func TestSentryXferNativeRead4F5E50UsesCachedRecordAndRestoresCount(t *testing.T
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.UpdateData = unsafe.Pointer(data)
 
@@ -283,7 +283,7 @@ func TestSentryXferNativeRead4F5E50UsesCachedRecordAndRestoresCount(t *testing.T
 				count:   count,
 			})
 			gotObject.UpdateData = unsafe.Pointer(liveData)
-			gotObject.Field34 = 0x11223344
+			gotObject.StateFrame = 0x11223344
 			return 1
 		},
 	}
@@ -310,8 +310,8 @@ func TestSentryXferNativeRead4F5E50UsesCachedRecordAndRestoresCount(t *testing.T
 		t.Fatalf("live update record/UpdateData = %+v/%p, want unchanged/%p",
 			*liveData, object.UpdateData, liveData)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#x, want entry %#x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#x, want entry %#x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("zero-length ID changed native pointer: got %p want %p", object.IDPtr, oldID)

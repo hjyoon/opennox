@@ -128,7 +128,7 @@ func nox_xxx_updatePlayerObserver_4E62F0(a1p *nox_object_t) {
 
 //export nox_xxx_updateProjectile_53AC10
 func nox_xxx_updateProjectile_53AC10(a1 *nox_object_t) {
-	Nox_xxx_updateProjectile_53AC10(asObjectS(a1))
+	UpdateProjectileLifetime_53AC10(asObjectS(a1))
 }
 
 //export nox_xxx_updateDeathBall_53D080

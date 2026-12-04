@@ -46,7 +46,7 @@ func markCast52CA80(id int32, caster, aim *Object, h markCastHooks52CA80) int32 
 		// An out-of-range index preserves the original fault when every mark
 		// is at least as recent as the current frame.
 		for i := 0; i < 4; i++ {
-			stamp := data.TeleportMarkers[i].Field34
+			stamp := data.TeleportMarkers[i].StateFrame
 			if stamp < oldest {
 				oldest, index = stamp, i
 			}
@@ -59,7 +59,7 @@ func markCast52CA80(id int32, caster, aim *Object, h markCastHooks52CA80) int32 
 		// before the frame read, after the movement callback returns.
 		marker = data.TeleportMarkers[index]
 		frame := h.frame()
-		marker.Field34 = frame
+		marker.StateFrame = frame
 	} else {
 		names := [4]string{"TeleportGlyph1", "TeleportGlyph2", "TeleportGlyph3", "TeleportGlyph4"}
 		marker = h.newObject(names[index])

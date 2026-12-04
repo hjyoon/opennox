@@ -23,7 +23,7 @@ func TestStateUpdateCNativePointers53DA60(t *testing.T) {
 		}
 		frame := radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 		source := (*server.Object)(unsafe.Pointer(&frame[32]))
-		*source = server.Object{ObjClass: object.ClassImmobile, ObjFlags: 0x8000, XStatusFlags: 2, Field32: 1, Field34: 11}
+		*source = server.Object{ObjClass: object.ClassImmobile, ObjFlags: 0x8000, XStatusFlags: 2, LifetimeStartFrame: 1, StateFrame: 11}
 		want := append([]byte(nil), frame...)
 		gameFrameHook = func() uint32 { return 10 }
 		gameFPSHook = func() uint32 { return 30 }
@@ -41,13 +41,13 @@ func TestStateUpdateCNativePointers53DA60(t *testing.T) {
 		stateUpdateNativeProbe53DA60(kind, source)
 		if kind != 0 {
 			binary.LittleEndian.PutUint32(want[32+unsafe.Offsetof(server.Object{}.XStatusFlags):], 4)
-			binary.LittleEndian.PutUint32(want[32+unsafe.Offsetof(server.Object{}.Field34):], 70)
+			binary.LittleEndian.PutUint32(want[32+unsafe.Offsetof(server.Object{}.StateFrame):], 70)
 			if kind != 2 {
 				binary.LittleEndian.PutUint32(want[32+unsafe.Offsetof(server.Object{}.ObjFlags):], 0x8040)
 			}
 		}
 		if !bytes.Equal(want, frame) {
-			t.Fatalf("native state/frame/canary differs: status=%#x flags=%#x next=%d", source.XStatusFlags, source.ObjFlags, source.Field34)
+			t.Fatalf("native state/frame/canary differs: status=%#x flags=%#x next=%d", source.XStatusFlags, source.ObjFlags, source.StateFrame)
 		}
 		fmt.Println("NATIVE_STATE_OK")
 		return

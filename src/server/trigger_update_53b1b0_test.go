@@ -42,8 +42,8 @@ func TestTriggerUpdate53B1B0ActivationAndDeactivation(t *testing.T) {
 	if got := server.TriggerUpdate53B1B0(unit, runtime); got != 0xc {
 		t.Fatalf("activation result = %#x, want 0xc", got)
 	}
-	if update.State != 1 || unit.Field34 != 130 || unit.SyncAnimFrame != 1 {
-		t.Fatalf("activation state = (%d,%d,%d), want (1,130,1)", update.State, unit.Field34, unit.SyncAnimFrame)
+	if update.State != 1 || unit.StateFrame != 130 || unit.SyncAnimFrame != 1 {
+		t.Fatalf("activation state = (%d,%d,%d), want (1,130,1)", update.State, unit.StateFrame, unit.SyncAnimFrame)
 	}
 	wantActivate := []string{"audio:101:true", "script:8:true:true"}
 	if fmt.Sprint(events) != fmt.Sprint(wantActivate) {
@@ -77,8 +77,8 @@ func TestTriggerUpdate53B1B0ImmediateAndDisabledPaths(t *testing.T) {
 			AudioEvent:     func(uint32, *Object) {},
 			ScriptCallback: func(*ScriptCallback, *Object, *Object, ScriptEventType) {},
 		})
-		if unit.Field34 != 77 {
-			t.Fatalf("immediate deadline = %d, want 77", unit.Field34)
+		if unit.StateFrame != 77 {
+			t.Fatalf("immediate deadline = %d, want 77", unit.StateFrame)
 		}
 	})
 	t.Run("disabled", func(t *testing.T) {

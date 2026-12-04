@@ -16,7 +16,7 @@ func oneSecondDieUpdateNative53CB60(source *Object, deps oneSecondDieUpdateNativ
 	// GAME.EXE loads these values in this order. In particular, the source
 	// creation frame is read between the two shared-clock loads.
 	frame := deps.frame()
-	creationFrame := source.Field32
+	creationFrame := source.LifetimeStartFrame
 	fps := deps.fps()
 	if frame-creationFrame >= fps {
 		deps.delayedDelete(source)

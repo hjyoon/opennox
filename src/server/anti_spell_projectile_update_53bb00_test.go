@@ -13,7 +13,7 @@ import (
 func TestAntiSpellProjectileUpdate53BB00RetargetsNativePointers(t *testing.T) {
 	owner := new(Object)
 	update := &MissileUpdateData{}
-	missile := &Object{PosVec: types.Ptf(10, 10), SpeedCur: 6, Field32: 1, UpdateData: unsafe.Pointer(update), ObjOwner: owner}
+	missile := &Object{PosVec: types.Ptf(10, 10), SpeedCur: 6, LifetimeStartFrame: 1, UpdateData: unsafe.Pointer(update), ObjOwner: owner}
 	tooFar := &Object{PosVec: types.Ptf(100, 10), ObjClass: object.ClassMissile, ObjSubClass: 2}
 	near := &Object{PosVec: types.Ptf(30, 10), ObjClass: object.ClassMissile, ObjSubClass: 2}
 	ownerChild := &Object{PosVec: types.Ptf(15, 10), ObjOwner: owner}
@@ -50,8 +50,8 @@ func TestAntiSpellProjectileUpdate53BB00RetargetsNativePointers(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(near)) <= 0xffffffff {
 		t.Fatal("target pointer unexpectedly below 4 GiB")
 	}
-	if update.Target != near || missile.Field34 != 10 || searches != 1 || sparks != 1 || missile.ForceVec.X < 5.9 || missile.ForceVec.Y != 0 {
-		t.Fatalf("target/frame/searches/sparks/force = %p/%d/%d/%d/%v", update.Target, missile.Field34, searches, sparks, missile.ForceVec)
+	if update.Target != near || missile.StateFrame != 10 || searches != 1 || sparks != 1 || missile.ForceVec.X < 5.9 || missile.ForceVec.Y != 0 {
+		t.Fatalf("target/frame/searches/sparks/force = %p/%d/%d/%d/%v", update.Target, missile.StateFrame, searches, sparks, missile.ForceVec)
 	}
 	AntiSpellProjectileUpdate53BB00(missile, runtime)
 	if searches != 1 || sparks != 2 {
@@ -121,7 +121,7 @@ func TestAntiSpellProjectileUpdate53BB00HitAndSparkRandomOrder(t *testing.T) {
 
 func TestAntiSpellProjectileUpdate53BB00NoTargetAndExpiry(t *testing.T) {
 	update := &MissileUpdateData{Target: &Object{ObjFlags: object.FlagDestroyed}}
-	missile := &Object{VelVec: types.Ptf(3, 4), SpeedCur: 10, Field32: 1, Field34: 5, UpdateData: unsafe.Pointer(update)}
+	missile := &Object{VelVec: types.Ptf(3, 4), SpeedCur: 10, LifetimeStartFrame: 1, StateFrame: 5, UpdateData: unsafe.Pointer(update)}
 	frame, searches, deletions, sparks := uint32(10), 0, 0, 0
 	runtime := AntiSpellProjectileRuntime53BB00{
 		Frame: func() uint32 { return frame }, FPS: func() uint32 { return 30 },
@@ -139,8 +139,8 @@ func TestAntiSpellProjectileUpdate53BB00NoTargetAndExpiry(t *testing.T) {
 	}
 	frame = 13
 	AntiSpellProjectileUpdate53BB00(missile, runtime)
-	if searches != 1 || missile.Field34 != 13 {
-		t.Fatalf("retarget timing = %d/%d", searches, missile.Field34)
+	if searches != 1 || missile.StateFrame != 13 {
+		t.Fatalf("retarget timing = %d/%d", searches, missile.StateFrame)
 	}
 	frame = 152
 	AntiSpellProjectileUpdate53BB00(missile, runtime)

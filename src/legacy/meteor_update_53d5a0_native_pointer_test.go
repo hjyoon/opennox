@@ -21,7 +21,7 @@ func TestMeteorCNativePointers53D5A0(t *testing.T) {
 		}
 		frame := radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 		source := (*server.Object)(unsafe.Pointer(&frame[32]))
-		*source = server.Object{Field32: 1, Field34: 11, ZVal: 1}
+		*source = server.Object{LifetimeStartFrame: 1, StateFrame: 11, ZVal: 1}
 		before := append([]byte(nil), frame...)
 		gameFrameHook = func() uint32 { return 10 }
 		gameFPSHook = func() uint32 { return 30 }

@@ -25,16 +25,16 @@ func TestRewardMarkerXferNativeLayout4F74D0(t *testing.T) {
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
 	wantObjectSize := uintptr(780)
-	wantField34 := uintptr(136)
+	wantStateFrame := uintptr(136)
 	wantInitData := uintptr(692)
 	if wide {
 		wantObjectSize = 928
-		wantField34 = 140
+		wantStateFrame = 140
 		wantInitData = 760
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), want: wantObjectSize},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), want: wantField34},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), want: wantStateFrame},
 		{name: "Object.InitData", got: unsafe.Offsetof(server.Object{}.InitData), want: wantInitData},
 		{name: "RewardMarkerInitData size", got: unsafe.Sizeof(server.RewardMarkerInitData{}), want: 220},
 		{name: "CategoryMask", got: unsafe.Offsetof(server.RewardMarkerInitData{}.CategoryMask), want: 0},
@@ -198,8 +198,8 @@ func TestRewardMarkerXferNativeRoundTrip4F74D0PreservesPointersAndWire(t *testin
 	if !bytes.HasSuffix(wire, wantSpecific) {
 		t.Fatalf("RewardMarker wire suffix = %x, want exact suffix %x", wire, wantSpecific)
 	}
-	if object.InitData != unsafe.Pointer(data) || object.Field34 != 0 || data.Field216 != 0xaabbccdd {
-		t.Fatalf("write pointers/fields changed: InitData=%p Field34=%#x Field216=%#x", object.InitData, object.Field34, data.Field216)
+	if object.InitData != unsafe.Pointer(data) || object.StateFrame != 0 || data.Field216 != 0xaabbccdd {
+		t.Fatalf("write pointers/fields changed: InitData=%p Field34=%#x Field216=%#x", object.InitData, object.StateFrame, data.Field216)
 	}
 
 	readObject, freeReadObject := alloc.NewHigh(server.Object{})
@@ -230,8 +230,8 @@ func TestRewardMarkerXferNativeRoundTrip4F74D0PreservesPointersAndWire(t *testin
 	if got := rewardMarkerXferNative4F74D0(readFile, readObject, rewardMarkerXferNativeTestDeps4F74D0()); got != 1 {
 		t.Fatalf("read result = %d, want 1", got)
 	}
-	if readObject.InitData != unsafe.Pointer(readData) || readObject.Field34 != 0 {
-		t.Fatalf("read InitData/Field34 = %p/%#x, want cached pointer/zero", readObject.InitData, readObject.Field34)
+	if readObject.InitData != unsafe.Pointer(readData) || readObject.StateFrame != 0 {
+		t.Fatalf("read InitData/Field34 = %p/%#x, want cached pointer/zero", readObject.InitData, readObject.StateFrame)
 	}
 	if readData.CategoryMask != data.CategoryMask || readData.RewardFlags != data.RewardFlags || readData.Field5 != data.Field5 {
 		t.Fatalf("read header = %#x/%#x/%x, want %#x/%#x/%x",

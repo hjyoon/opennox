@@ -123,7 +123,7 @@ func monsterDeadDebrisTestRuntime549D80(
 			}
 			obj.Mass = float32(force)
 		},
-		DecaySetTime: func(obj *Object, delay uint32) { obj.Field32 = delay },
+		DecaySetTime: func(obj *Object, delay uint32) { obj.LifetimeStartFrame = delay },
 		TickRate:     func() uint32 { return 30 },
 	}
 }
@@ -159,7 +159,7 @@ func TestMonsterDeadCallbackMechGolem549E90Debris(t *testing.T) {
 	}
 	for i, obj := range objects {
 		if obj.PosVec != (types.Ptf(80, 30)) || obj.ZVal != 10 || obj.VerticalSpeed != -2 ||
-			obj.BounceScaleBits != math.Float32bits(2) || !obj.ObjFlags.Has(object.FlagBouncy) || obj.Field32 != 300 {
+			obj.BounceScaleBits != math.Float32bits(2) || !obj.ObjFlags.Has(object.FlagBouncy) || obj.LifetimeStartFrame != 300 {
 			t.Fatalf("part %d = %#v", i, obj)
 		}
 	}
@@ -187,7 +187,7 @@ func TestMonsterDeadCallbackGolem549FA0CyclesParts(t *testing.T) {
 	}
 	wantHeights := []float32{5, 1, 3, 5, 3, 5}
 	for i, obj := range objects {
-		if obj.BounceScaleBits != math.Float32bits(wantHeights[i]) || obj.Mass != 5 || obj.Field32 != 150 ||
+		if obj.BounceScaleBits != math.Float32bits(wantHeights[i]) || obj.Mass != 5 || obj.LifetimeStartFrame != 150 ||
 			!obj.ObjFlags.Has(object.FlagBouncy) {
 			t.Fatalf("part %d = %#v", i, obj)
 		}
@@ -228,12 +228,12 @@ func TestMonsterDeadCallbackSkeleton54A310DebrisAndDrops(t *testing.T) {
 	if len(drops) != 0 || index != 0 {
 		t.Fatalf("drops/index = %v/%d", drops, index)
 	}
-	if objects[0].ZVal != 40 || objects[0].Field32 != 60 || objects[0].BounceScaleBits != math.Float32bits(4) {
+	if objects[0].ZVal != 40 || objects[0].LifetimeStartFrame != 60 || objects[0].BounceScaleBits != math.Float32bits(4) {
 		t.Fatalf("skull = %#v", objects[0])
 	}
 	for i, obj := range objects[1:] {
 		if obj.ZVal != 10 || obj.VerticalSpeed != -2 || obj.BounceScaleBits != math.Float32bits(4) ||
-			obj.Mass != 5 || obj.Field32 != 60 || !obj.ObjFlags.Has(object.FlagBouncy) {
+			obj.Mass != 5 || obj.LifetimeStartFrame != 60 || !obj.ObjFlags.Has(object.FlagBouncy) {
 			t.Fatalf("bone %d = %#v", i, obj)
 		}
 	}

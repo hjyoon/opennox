@@ -7,11 +7,11 @@ const ammoXferCurrentVersion4F6B20 = uint16(60)
 // Pointer-bearing identities remain generic so this contract cannot inherit
 // the original PE32 pointer width.
 type ammoXferDeps4F6B20[O, I any, S comparable, M, U any] struct {
-	loadUseData  func(O) U
-	loadField34  func(O) uint32
-	storeField34 func(O, uint32)
-	rwVersion    func(uint16) uint16
-	mapReadWrite func(O, int32) int32
+	loadUseData     func(O) U
+	loadStateFrame  func(O) uint32
+	storeStateFrame func(O, uint32)
+	rwVersion       func(uint16) uint16
+	mapReadWrite    func(O, int32) int32
 
 	readMode           func() int32
 	loadModifierData   func(O) I
@@ -34,13 +34,13 @@ type ammoXferDeps4F6B20[O, I any, S comparable, M, U any] struct {
 // ammoXfer4F6B20 preserves the original PE32 transfer semantics while all
 // object-owned identities remain native-width. In particular it preserves:
 //
-//   - entry UseData/Field34 cache order and the signed version gate;
+//   - entry UseData/StateFrame cache order and the signed version gate;
 //   - one modifier-direction read, four low-byte modifier-name transfers,
 //     and the live write-slot reload after each length callback;
 //   - cached AmmoUseData wire order byte 1 then byte 0;
 //   - the read-only quest reset of byte 2 before charge stores;
-//   - a live Field34 reload, exact-one inventory gate, and success-only
-//     Field34 restoration.
+//   - a live StateFrame reload, exact-one inventory gate, and success-only
+//     StateFrame restoration.
 //
 // There are intentionally no nil guards. The original faults at the first
 // dereference reached in an invalid object-owned record. Stream callback
@@ -50,7 +50,7 @@ func ammoXfer4F6B20[O, I any, S comparable, M, U any](
 	deps ammoXferDeps4F6B20[O, I, S, M, U],
 ) int32 {
 	useData := deps.loadUseData(object)
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 
 	versionWord := deps.rwVersion(ammoXferCurrentVersion4F6B20)
 	version := int16(versionWord)
@@ -98,12 +98,12 @@ func ammoXfer4F6B20[O, I any, S comparable, M, U any](
 		deps.rwByte(deps.loadUseByte(useData, 0))
 	}
 
-	liveField34 := deps.loadField34(object)
-	if liveField34 != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(liveField34)) == 0 {
+	inventoryCount := deps.loadStateFrame(object)
+	if inventoryCount != 0 && deps.readMode() == 1 {
+		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

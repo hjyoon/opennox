@@ -15,10 +15,10 @@ func TestArachnaphobiaUpdate53DA60SpawnsWithNativeOwner(t *testing.T) {
 	owner := new(Object)
 	spider := new(Object)
 	source := &Object{
-		Field32:  95,
-		Field34:  99,
-		ObjOwner: owner,
-		PosVec:   types.Pointf{X: 12.5, Y: -7.25},
+		LifetimeStartFrame: 95,
+		StateFrame:         99,
+		ObjOwner:           owner,
+		PosVec:             types.Pointf{X: 12.5, Y: -7.25},
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= math.MaxUint32 {
 		t.Fatalf("source pointer = %p, want address above the ABI32 range", source)
@@ -47,8 +47,8 @@ func TestArachnaphobiaUpdate53DA60SpawnsWithNativeOwner(t *testing.T) {
 	if gotObject != spider || gotOwner != owner || gotPosition != source.PosVec {
 		t.Fatalf("create = %p/%p/%+v, want %p/%p/%+v", gotObject, gotOwner, gotPosition, spider, owner, source.PosVec)
 	}
-	if source.Field34 != 104 {
-		t.Fatalf("next spawn frame = %d, want 104", source.Field34)
+	if source.StateFrame != 104 {
+		t.Fatalf("next spawn frame = %d, want 104", source.StateFrame)
 	}
 }
 
@@ -56,7 +56,7 @@ func TestArachnaphobiaUpdate53DA60StrictBoundariesAndWrap(t *testing.T) {
 	s := new(Server)
 	s.SetTickRate(30)
 	s.SetFrame(100)
-	source := &Object{Field32: 10, Field34: 100}
+	source := &Object{LifetimeStartFrame: 10, StateFrame: 100}
 	spawned := 0
 	deleted := 0
 	runtime := ArachnaphobiaUpdateRuntime53DA60{
@@ -66,22 +66,22 @@ func TestArachnaphobiaUpdate53DA60StrictBoundariesAndWrap(t *testing.T) {
 		DelayedDelete:     func(*Object) { deleted++ },
 	}
 	s.ArachnaphobiaUpdate53DA60(source, runtime)
-	if spawned != 0 || deleted != 0 || source.Field34 != 100 {
-		t.Fatalf("at boundary = spawned %d, deleted %d, next %d", spawned, deleted, source.Field34)
+	if spawned != 0 || deleted != 0 || source.StateFrame != 100 {
+		t.Fatalf("at boundary = spawned %d, deleted %d, next %d", spawned, deleted, source.StateFrame)
 	}
 
 	s.SetFrame(101)
 	s.ArachnaphobiaUpdate53DA60(source, runtime)
-	if spawned != 1 || deleted != 1 || source.Field34 != 106 {
-		t.Fatalf("after boundary = spawned %d, deleted %d, next %d; want 1/1/106", spawned, deleted, source.Field34)
+	if spawned != 1 || deleted != 1 || source.StateFrame != 106 {
+		t.Fatalf("after boundary = spawned %d, deleted %d, next %d; want 1/1/106", spawned, deleted, source.StateFrame)
 	}
 
 	s.SetFrame(math.MaxUint32 - 1)
-	source.Field32 = math.MaxUint32 - 1
-	source.Field34 = math.MaxUint32 - 2
+	source.LifetimeStartFrame = math.MaxUint32 - 1
+	source.StateFrame = math.MaxUint32 - 2
 	s.ArachnaphobiaUpdate53DA60(source, runtime)
-	if source.Field34 != 3 || deleted != 1 {
-		t.Fatalf("wrapped state = next %d, deleted %d; want 3/1", source.Field34, deleted)
+	if source.StateFrame != 3 || deleted != 1 {
+		t.Fatalf("wrapped state = next %d, deleted %d; want 3/1", source.StateFrame, deleted)
 	}
 	s.ArachnaphobiaUpdate53DA60(nil, runtime)
 }

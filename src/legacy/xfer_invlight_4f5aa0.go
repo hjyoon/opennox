@@ -32,9 +32,9 @@ var invLightXferLegacyParts4F5AA0 = [...]invLightXferPart4F5AA0{
 // drawable identities remain generic so the contract cannot inherit PE32
 // pointer truncation.
 type invLightXferDeps4F5AA0[O any, D comparable] struct {
-	loadField34  func(O) uint32
-	rwVersion    func(uint16) uint16
-	mapReadWrite func(O, int32) int32
+	loadStateFrame func(O) uint32
+	rwVersion      func(uint16) uint16
+	mapReadWrite   func(O, int32) int32
 
 	readMode          func() int32
 	gameFlags         func(uint32) int32
@@ -53,10 +53,10 @@ type invLightXferDeps4F5AA0[O any, D comparable] struct {
 	clampLegacyLight  func(*[invLightXferPayloadSize4F5AA0]byte)
 	copyObjectLight   func(O, *[invLightXferPayloadSize4F5AA0]byte)
 	transferInventory func(uint16, O, int32) int32
-	storeField34      func(O, uint32)
+	storeStateFrame   func(O, uint32)
 }
 
-// invLightXfer4F5AA0 preserves the entry Field34 cache, signed version gates,
+// invLightXfer4F5AA0 preserves the entry StateFrame cache, signed version gates,
 // exact 140-byte PE32 light stream, mode and game-flag reload points, legacy
 // defaults and clamp, and the inventory-failure prefix. Static/dynamic
 // drawable and object light destinations deliberately have no nil guard.
@@ -64,7 +64,7 @@ func invLightXfer4F5AA0[O any, D comparable](
 	object O,
 	deps invLightXferDeps4F5AA0[O, D],
 ) int32 {
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 	var light [invLightXferPayloadSize4F5AA0]byte
 
 	versionWord := deps.rwVersion(invLightXferCurrentVersion4F5AA0)
@@ -134,13 +134,13 @@ func invLightXfer4F5AA0[O any, D comparable](
 		deps.copyObjectLight(object, &light)
 	}
 
-	liveField34 := deps.loadField34(object)
-	if liveField34 != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(liveField34)) == 0 {
+	inventoryCount := deps.loadStateFrame(object)
+	if inventoryCount != 0 && deps.readMode() == 1 {
+		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }
 

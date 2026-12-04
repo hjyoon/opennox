@@ -74,7 +74,7 @@ func (w *spellRewardXferTestWorld4F5F30) deps() spellRewardXferDeps4F5F30[
 		*spellRewardXferTestObject4F5F30,
 		*spellRewardXferTestData4F5F30,
 	]{
-		loadField34: func(object *spellRewardXferTestObject4F5F30) uint32 {
+		loadStateFrame: func(object *spellRewardXferTestObject4F5F30) uint32 {
 			w.field34Loads++
 			value := object.field34
 			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
@@ -162,7 +162,7 @@ func (w *spellRewardXferTestWorld4F5F30) deps() spellRewardXferDeps4F5F30[
 			w.event("transfer-inventory")
 			return w.inventoryResult
 		},
-		storeField34: func(object *spellRewardXferTestObject4F5F30, value uint32) {
+		storeStateFrame: func(object *spellRewardXferTestObject4F5F30, value uint32) {
 			w.field34Stores++
 			object.field34 = value
 			w.event("store-field34")

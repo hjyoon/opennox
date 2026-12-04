@@ -126,5 +126,5 @@ func SpellTeleportCreateWake530560(target *Object, origin, destination *types.Po
 	data.Destination.X = destination.X
 	data.Destination.Y = destination.Y
 	runtime.CreateAt(wake, target, *origin)
-	wake.Field34 = runtime.Frame() + runtime.TickRate()
+	wake.StateFrame = runtime.Frame() + runtime.TickRate()
 }

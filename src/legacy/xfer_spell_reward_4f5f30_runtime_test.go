@@ -33,7 +33,7 @@ func TestSpellRewardXferNativeLayout4F5F30(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.UseData", got: unsafe.Offsetof(server.Object{}.UseData), pe32: 736, wide: 848},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -92,7 +92,7 @@ func TestSpellRewardXferNativeWrite4F5F30PreservesPointersAndExactWire(t *testin
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.UseData.Ptr = unsafe.Pointer(data)
 
 	path := filepath.Join(t.TempDir(), "spell-reward-write.bin")
@@ -141,9 +141,9 @@ func TestSpellRewardXferNativeWrite4F5F30PreservesPointersAndExactWire(t *testin
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("wire payload = %x, want %x", got, want.Bytes())
 	}
-	if object.Field34 != objectFrame || object.UseData.Ptr != unsafe.Pointer(data) {
+	if object.StateFrame != objectFrame || object.UseData.Ptr != unsafe.Pointer(data) {
 		t.Fatalf("Field34/UseData = %#x/%p, want %#x/%p",
-			object.Field34, object.UseData.Ptr, objectFrame, data)
+			object.StateFrame, object.UseData.Ptr, objectFrame, data)
 	}
 	if object.IDPtr != unsafe.Pointer(id) || data.Spell != uint8(spell.SPELL_BLINK) {
 		t.Fatalf("ID/spell changed: %p/%d", object.IDPtr, data.Spell)
@@ -215,7 +215,7 @@ func TestSpellRewardXferNativeRead4F5F30UsesCachedRecordAndRestoresCount(t *test
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.UseData.Ptr = unsafe.Pointer(data)
 
@@ -237,7 +237,7 @@ func TestSpellRewardXferNativeRead4F5F30UsesCachedRecordAndRestoresCount(t *test
 			count:   count,
 		})
 		gotObject.UseData.Ptr = unsafe.Pointer(liveData)
-		gotObject.Field34 = 0x11223344
+		gotObject.StateFrame = 0x11223344
 		return 1
 	}
 	if got := spellRewardXferNative4F5F30(cf, object, deps); got != 1 {
@@ -258,8 +258,8 @@ func TestSpellRewardXferNativeRead4F5F30UsesCachedRecordAndRestoresCount(t *test
 		t.Fatalf("live SpellReward record/pointer = %d/%p, want %d/%p",
 			liveData.Spell, object.UseData.Ptr, spell.SPELL_BURN, liveData)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#x, want entry %#x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#x, want entry %#x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("zero-length ID changed native pointer: got %p want %p", object.IDPtr, oldID)

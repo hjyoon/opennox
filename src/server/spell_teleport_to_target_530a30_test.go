@@ -223,8 +223,8 @@ func TestSpellTeleportToTargetUpdate530B70Effects(t *testing.T) {
 				},
 			}
 			if got := SpellTeleportToTargetUpdate530B70(record, rt); got != 1 || target.PosVec != record.Pos2 ||
-				wakeData.Destination != record.Pos2 || wake.Field34 != 130 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
-				t.Fatalf("result = %d, target = %v, wake = %v/%d", got, target.PosVec, wakeData.Destination, wake.Field34)
+				wakeData.Destination != record.Pos2 || wake.StateFrame != 130 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
+				t.Fatalf("result = %d, target = %v, wake = %v/%d", got, target.PosVec, wakeData.Destination, wake.StateFrame)
 			}
 			if !reflect.DeepEqual(calls, tc.wantCalls) {
 				t.Fatalf("calls = %v, want %v", calls, tc.wantCalls)

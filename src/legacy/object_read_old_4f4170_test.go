@@ -95,7 +95,7 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 			w.event("read-only")
 			return popFirst4F4170(&w.readOnlyValues, w.readOnlyValue)
 		},
-		storeField34: func(object *objectReadOldTestObject4F4170, value uint32) {
+		storeStateFrame: func(object *objectReadOldTestObject4F4170, value uint32) {
 			w.event("store-field34:" + objectReadOldTestName4F4170(object))
 			object.field34 = value
 		},

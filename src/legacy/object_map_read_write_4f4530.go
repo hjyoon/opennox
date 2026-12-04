@@ -22,18 +22,18 @@ const (
 // Object and text identities stay generic so this contract cannot silently
 // inherit the original PE32 pointer width.
 type objectMapReadWriteDeps4F4530[O comparable, P comparable] struct {
-	loadField34 func(O) uint32
-	readOnly    func() int32
-	rwU16       func(uint16) uint16
-	readOld     func(O, int32, int32) int32
+	loadStateFrame func(O) uint32
+	readOnly       func() int32
+	rwU16          func(uint16) uint16
+	readOld        func(O, int32, int32) int32
 
-	storeField34  func(O, uint32)
-	rwExtent      func(O)
-	rwScriptID    func(O)
-	loadScriptID  func(O) int32
-	gameFlags     func(uint32) int32
-	nextScriptID  func() int32
-	storeScriptID func(O, int32)
+	storeStateFrame func(O, uint32)
+	rwExtent        func(O)
+	rwScriptID      func(O)
+	loadScriptID    func(O) int32
+	gameFlags       func(uint32) int32
+	nextScriptID    func() int32
+	storeScriptID   func(O, int32)
 
 	rwPositionX       func(O)
 	rwPositionY       func(O)
@@ -74,10 +74,10 @@ type objectMapReadWriteDeps4F4530[O comparable, P comparable] struct {
 	unsetStatus      func(O, uint32)
 	setStatus        func(O, uint32)
 
-	loadField189  func(O) P
-	scriptHandler func(O, P) int32
-	gameFrame     func() uint32
-	storeField32  func(O, uint32)
+	loadField189              func(O) P
+	scriptHandler             func(O, P) int32
+	gameFrame                 func() uint32
+	storeRemainingDecayFrames func(O, uint32)
 }
 
 func objectMapOwned4F4530[O comparable, P comparable](
@@ -99,7 +99,7 @@ func objectMapReadWrite4F4530[O comparable, P comparable](
 	mapVersion int32,
 	deps objectMapReadWriteDeps4F4530[O, P],
 ) int32 {
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 
 	var objectVersion int32
 	if mapVersion >= objectMapVersionedMap4F4530 || deps.readOnly() == 0 {
@@ -115,7 +115,7 @@ func objectMapReadWrite4F4530[O comparable, P comparable](
 	}
 
 	if deps.readOnly() == 1 {
-		deps.storeField34(object, 0)
+		deps.storeStateFrame(object, 0)
 	}
 	deps.rwExtent(object)
 	deps.rwScriptID(object)
@@ -192,7 +192,7 @@ func objectMapReadWrite4F4530[O comparable, P comparable](
 	}
 	inventoryCount = deps.rwU8(inventoryCount)
 	if deps.readOnly() == 1 {
-		deps.storeField34(object, uint32(inventoryCount))
+		deps.storeStateFrame(object, uint32(inventoryCount))
 	}
 
 	var ownedCount uint32
@@ -231,12 +231,12 @@ func objectMapReadWrite4F4530[O comparable, P comparable](
 		}
 	}
 	if objectVersion >= objectMapFrameVersion4F4530 {
-		frameDelta := int32(originalField34 - deps.gameFrame())
+		frameDelta := int32(savedStateFrame - deps.gameFrame())
 		frameDelta = deps.rwI32(frameDelta)
 		if frameDelta > 0 &&
 			deps.readOnly() == 1 &&
 			deps.loadFlags(object)&objectMapDecayFlag4F4530 != 0 {
-			deps.storeField32(object, uint32(frameDelta))
+			deps.storeRemainingDecayFrames(object, uint32(frameDelta))
 		}
 	}
 	return 1

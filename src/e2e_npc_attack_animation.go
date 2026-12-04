@@ -81,12 +81,12 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 			if len(cycles) != 0 {
 				cycle = cycles[len(cycles)-1]
 			}
-			if attacking && (cycle == nil || cycle.start != f.enemy.Field34) {
+			if attacking && (cycle == nil || cycle.start != f.enemy.StateFrame) {
 				if cycle != nil && !cycle.completed {
 					e2eError(fmt.Errorf("NPC %s started its next attack before completion: %+v", item, *cycle))
 					return
 				}
-				cycle = &e2eNPCAttackCycle{start: f.enemy.Field34}
+				cycle = &e2eNPCAttackCycle{start: f.enemy.StateFrame}
 				cycles = append(cycles, cycle)
 			}
 			if cycle == nil || cycle.completed {

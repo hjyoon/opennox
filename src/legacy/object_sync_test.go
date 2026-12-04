@@ -520,10 +520,10 @@ func TestObjectHasSyncDataCWrapperPreservesWidth(t *testing.T) {
 	}()
 
 	obj := &server.Object{
-		TypeInd:  0xFEDC,
-		Field1_2: 0x2468,
-		Field32:  0x13579BDF,
-		Field34:  0x89ABCDEF,
+		TypeInd:            0xFEDC,
+		Field1_2:           0x2468,
+		LifetimeStartFrame: 0x13579BDF,
+		StateFrame:         0x89ABCDEF,
 	}
 	var keys []uint32
 	objectHasSyncData = func(got *server.Object, key uint32) bool {
@@ -543,7 +543,7 @@ func TestObjectHasSyncDataCWrapperPreservesWidth(t *testing.T) {
 	if len(keys) != 2 || keys[0] != ^uint32(0) || keys[1] != 0x80000000 {
 		t.Fatalf("keys across CGo: got %#v, want [%#x %#x]", keys, ^uint32(0), uint32(0x80000000))
 	}
-	if obj.TypeInd != 0xFEDC || obj.Field1_2 != 0x2468 || obj.Field32 != 0x13579BDF || obj.Field34 != 0x89ABCDEF {
+	if obj.TypeInd != 0xFEDC || obj.Field1_2 != 0x2468 || obj.LifetimeStartFrame != 0x13579BDF || obj.StateFrame != 0x89ABCDEF {
 		t.Fatal("C wrapper modified the object or an adjacent field")
 	}
 }

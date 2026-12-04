@@ -78,7 +78,7 @@ func TestWaterBarrelPrecisionOriginal53CB90Native(t *testing.T) {
 					}
 					source := objects[0]
 					source.PosVec = types.Ptf(math.Float32frombits(c.Pos[0]), math.Float32frombits(c.Pos[1]))
-					source.Field32 = c.Frame - c.Age
+					source.LifetimeStartFrame = c.Frame - c.Age
 					for i, input := range c.Candidates {
 						if len(input.Pos) != 2 {
 							t.Fatal("incomplete candidate position words")

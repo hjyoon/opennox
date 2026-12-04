@@ -159,8 +159,8 @@ func TestEquipmentDropServerBindingsUseObjectFieldsAudioFlagsAndDecay(t *testing
 			if s.decay.head != tc.item || s.decay.next[tc.item] != nil {
 				t.Fatalf("decay links = head %p next %p", s.decay.head, s.decay.next[tc.item])
 			}
-			if tc.item.Field34 != 100+wantDelay || uint32(tc.item.ObjFlags)&decayListedFlag511660 == 0 {
-				t.Fatalf("decay state = deadline %d flags %08x", tc.item.Field34, uint32(tc.item.ObjFlags))
+			if tc.item.StateFrame != 100+wantDelay || uint32(tc.item.ObjFlags)&decayListedFlag511660 == 0 {
+				t.Fatalf("decay state = deadline %d flags %08x", tc.item.StateFrame, uint32(tc.item.ObjFlags))
 			}
 		})
 	}

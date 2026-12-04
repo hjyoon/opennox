@@ -34,7 +34,7 @@ func TestObeliskXferNativeLayout4F6F60(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -101,7 +101,7 @@ func TestObeliskXferNativeWrite4F6F60PreservesPointersAndExactWire(t *testing.T)
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.UpdateData = unsafe.Pointer(data)
 
 	path := filepath.Join(t.TempDir(), "obelisk-write.bin")
@@ -150,8 +150,8 @@ func TestObeliskXferNativeWrite4F6F60PreservesPointersAndExactWire(t *testing.T)
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("wire payload = %x, want %x", got, want.Bytes())
 	}
-	if object.Field34 != objectFrame || object.UpdateData != unsafe.Pointer(data) {
-		t.Fatalf("native records changed: Field34=%#x update=%p", object.Field34, object.UpdateData)
+	if object.StateFrame != objectFrame || object.UpdateData != unsafe.Pointer(data) {
+		t.Fatalf("native records changed: Field34=%#x update=%p", object.StateFrame, object.UpdateData)
 	}
 	if data.Mana != -0x1020304 {
 		t.Fatalf("mana = %d, want %d", data.Mana, int32(-0x1020304))
@@ -227,7 +227,7 @@ func TestObeliskXferNativeRead4F6F60UsesNativeDrawablesAndRestoresCount(t *testi
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.UpdateData = unsafe.Pointer(data)
 
@@ -279,7 +279,7 @@ func TestObeliskXferNativeRead4F6F60UsesNativeDrawablesAndRestoresCount(t *testi
 			object:  gotObject,
 			count:   count,
 		})
-		gotObject.Field34 = 0x11223344
+		gotObject.StateFrame = 0x11223344
 		return 1
 	}
 
@@ -300,8 +300,8 @@ func TestObeliskXferNativeRead4F6F60UsesNativeDrawablesAndRestoresCount(t *testi
 	}) {
 		t.Fatalf("inventory calls = %+v", inventoryCalls)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#x, want entry %#x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#x, want entry %#x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) || object.UpdateData != unsafe.Pointer(data) {
 		t.Fatalf("native object-owned pointers changed")

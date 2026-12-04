@@ -127,7 +127,7 @@ func pentagramUpdateTestHooks53BEF0(
 			event("frame:%d", value)
 			return value
 		},
-		storeField34: func(obj *pentagramUpdateTestObject53BEF0, value uint32) {
+		storeStateFrame: func(obj *pentagramUpdateTestObject53BEF0, value uint32) {
 			obj.field34 = value
 			event("field34:%s:%d", obj.name, value)
 		},

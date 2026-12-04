@@ -38,7 +38,7 @@ func TestTriggerXferNativeLayout4F4E50(t *testing.T) {
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
 		{name: "Object.Field33", got: unsafe.Offsetof(server.Object{}.SyncAnimFrame), pe32: 132, wide: 136},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.Shape", got: unsafe.Offsetof(server.Object{}.Shape), pe32: 172, wide: 176},
 		{name: "Object.Shape.Box.W", got: unsafe.Offsetof(server.Object{}.Shape) + unsafe.Offsetof(server.Shape{}.Box) + unsafe.Offsetof(server.ShapeBox{}.W), pe32: 184, wide: 188},
 		{name: "Object.Shape.Box.H", got: unsafe.Offsetof(server.Object{}.Shape) + unsafe.Offsetof(server.Shape{}.Box) + unsafe.Offsetof(server.ShapeBox{}.H), pe32: 188, wide: 192},
@@ -164,7 +164,7 @@ func TestTriggerXferNativeWrite4F4E50PreservesPointersAndWire(t *testing.T) {
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
 	object.SyncAnimFrame = field33
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.Shape.Kind = server.ShapeKindBox
 	object.Shape.Box.W = width
 	object.Shape.Box.H = height
@@ -259,8 +259,8 @@ func TestTriggerXferNativeWrite4F4E50PreservesPointersAndWire(t *testing.T) {
 	if inventoryCalls != 0 {
 		t.Errorf("inventory calls = %d, want 0 in write mode", inventoryCalls)
 	}
-	if object.Field34 != objectFrame {
-		t.Errorf("Field34 = %#08x, want entry value %#08x", object.Field34, objectFrame)
+	if object.StateFrame != objectFrame {
+		t.Errorf("Field34 = %#08x, want entry value %#08x", object.StateFrame, objectFrame)
 	}
 	if object.UpdateData != unsafe.Pointer(liveUpdate) || object.Field189 != liveScriptData {
 		t.Errorf("live pointers were not retained: update=%p script=%p", object.UpdateData, object.Field189)
@@ -363,7 +363,7 @@ func TestTriggerXferNativeRead4F4E50PreservesNativePointersAndEntryCaches(t *tes
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
 	object.SyncAnimFrame = 0x11111111
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.Shape.Kind = server.ShapeKindBox
 	object.UpdateData = unsafe.Pointer(update)
@@ -405,7 +405,7 @@ func TestTriggerXferNativeRead4F4E50PreservesNativePointersAndEntryCaches(t *tes
 				object:  gotObject,
 				count:   count,
 			})
-			gotObject.Field34 = 0x11223344
+			gotObject.StateFrame = 0x11223344
 			return 1
 		},
 	}
@@ -427,8 +427,8 @@ func TestTriggerXferNativeRead4F4E50PreservesNativePointersAndEntryCaches(t *tes
 	if !reflect.DeepEqual(inventoryCalls, wantInventoryCalls) {
 		t.Fatalf("inventory calls = %#v, want %#v", inventoryCalls, wantInventoryCalls)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.StateFrame, originalCount)
 	}
 	if object.UpdateData != unsafe.Pointer(liveUpdate) || object.Field189 != liveScriptData {
 		t.Fatalf("live pointers changed unexpectedly: update=%p script=%p", object.UpdateData, object.Field189)

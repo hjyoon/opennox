@@ -137,7 +137,7 @@ func TestMonsterDeadRandomFloat549D80ActualRuntimeBinding(t *testing.T) {
 					t.Errorf("part %d actual production height/velocity=%08x/%08x want original FSTPS=%08x/%08x", i,
 						math.Float32bits(part.object.ZVal), math.Float32bits(part.object.VerticalSpeed), math.Float32bits(height), math.Float32bits(velocity))
 				}
-				if part.object.Field34 != 1400+30*uint32(seconds) || part.object.BounceScaleBits != math.Float32bits(2) ||
+				if part.object.StateFrame != 1400+30*uint32(seconds) || part.object.BounceScaleBits != math.Float32bits(2) ||
 					!part.object.Flags().Has(object.FlagBouncy|object.Flags(0x00400000)) {
 					t.Fatal("production debris lost its real lifetime/bounce fields")
 				}

@@ -13,13 +13,13 @@ func TestOpenUpdate53DBB0Transitions(t *testing.T) {
 
 	opening := &Object{ObjClass: object.ClassImmobile, XStatusFlags: 0x102}
 	s.OpenUpdate53DBB0(opening)
-	if opening.XStatusFlags != 0x102 || opening.Field34 != 0 {
-		t.Fatalf("opening without flag = (%#x, %d), want (0x102, 0)", opening.XStatusFlags, opening.Field34)
+	if opening.XStatusFlags != 0x102 || opening.StateFrame != 0 {
+		t.Fatalf("opening without flag = (%#x, %d), want (0x102, 0)", opening.XStatusFlags, opening.StateFrame)
 	}
 	opening.ObjFlags = 0x8000
 	s.OpenUpdate53DBB0(opening)
-	if opening.XStatusFlags != 0x104 || opening.Field34 != 160 {
-		t.Fatalf("opening = (%#x, %d), want (0x104, 160)", opening.XStatusFlags, opening.Field34)
+	if opening.XStatusFlags != 0x104 || opening.StateFrame != 160 {
+		t.Fatalf("opening = (%#x, %d), want (0x104, 160)", opening.XStatusFlags, opening.StateFrame)
 	}
 
 	// The closing phase uses a strict greater-than deadline.

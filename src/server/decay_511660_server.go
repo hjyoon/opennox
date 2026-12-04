@@ -27,10 +27,10 @@ func (s *Server) decayHooks511660(obj *Object, delay uint32, delayedDelete func(
 		},
 		loadFrame: s.Frame,
 		loadDeadline: func(obj *Object) uint32 {
-			return obj.Field34
+			return obj.StateFrame
 		},
 		storeDeadline: func(obj *Object, value uint32) {
-			obj.Field34 = value
+			obj.StateFrame = value
 		},
 		loadHead: func() *Object {
 			return s.decay.head

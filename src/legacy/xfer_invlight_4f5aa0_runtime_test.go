@@ -33,7 +33,7 @@ func TestInvLightXferNativeLayout4F5AA0(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.Field189", got: unsafe.Offsetof(server.Object{}.Field189), pe32: 756, wide: 888},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -109,7 +109,7 @@ func TestInvLightXferNativeWrite4F5AA0UsesNativeDrawableAndExactWire(t *testing.
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 
 	path := filepath.Join(t.TempDir(), "invlight-write.bin")
 	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, -1)
@@ -189,8 +189,8 @@ func TestInvLightXferNativeWrite4F5AA0UsesNativeDrawableAndExactWire(t *testing.
 	if gameFlagCalls != 1 {
 		t.Errorf("game flag calls = %d, want 1", gameFlagCalls)
 	}
-	if object.Field34 != objectFrame {
-		t.Errorf("Field34 = %#x, want %#x", object.Field34, objectFrame)
+	if object.StateFrame != objectFrame {
+		t.Errorf("Field34 = %#x, want %#x", object.StateFrame, objectFrame)
 	}
 	runtime.KeepAlive(drawable)
 }
@@ -268,7 +268,7 @@ func TestInvLightXferNativeRead4F5AA0AppliesToWideField189AndRestoresCount(t *te
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.Field189 = unsafe.Pointer(&scriptData[0])
 	object.ScriptPickup.Func = -1
 
@@ -309,7 +309,7 @@ func TestInvLightXferNativeRead4F5AA0AppliesToWideField189AndRestoresCount(t *te
 				object:  gotObject,
 				count:   count,
 			})
-			object.Field34 = 0x44
+			object.StateFrame = 0x44
 			return 1
 		},
 	}
@@ -334,8 +334,8 @@ func TestInvLightXferNativeRead4F5AA0AppliesToWideField189AndRestoresCount(t *te
 	}) {
 		t.Fatalf("inventory calls = %+v", inventoryCalls)
 	}
-	if object.Field34 != originalCount {
-		t.Errorf("Field34 = %#x, want original %#x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Errorf("Field34 = %#x, want original %#x", object.StateFrame, originalCount)
 	}
 	if object.Field189 != unsafe.Pointer(&scriptData[0]) {
 		t.Errorf("Field189 changed = %p, want %p", object.Field189, &scriptData[0])

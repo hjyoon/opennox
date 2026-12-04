@@ -141,7 +141,7 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 	}
 	ud := obj.UpdateDataMonster()
 	refs := new(server.MonsterActionRefs)
-	savedField34 := obj.Field34
+	savedStateFrame := obj.StateFrame
 
 	versionWord, err := monsterRWU16(cf, monsterXferVersion528DB0)
 	if err != nil {
@@ -171,8 +171,8 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 
 	if cf.ReadOnly() {
 		obj.StoreMonsterActionRefs(refs)
-		if obj.Field34 != 0 {
-			if err := monsterXferInventory4F3E30(cf, obj, version, obj.Field34); err != nil {
+		if obj.StateFrame != 0 {
+			if err := monsterXferInventory4F3E30(cf, obj, version, obj.StateFrame); err != nil {
 				obj.TakeMonsterActionRefs()
 				return err
 			}
@@ -182,7 +182,7 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 		}
 		monsterEnsureGlyph528DB0(obj)
 	}
-	obj.Field34 = savedField34
+	obj.StateFrame = savedStateFrame
 	return nil
 }
 

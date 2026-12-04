@@ -48,8 +48,8 @@ func invLightXferNative4F5AA0(
 	return invLightXfer4F5AA0(
 		object,
 		invLightXferDeps4F5AA0[*server.Object, *client.Drawable]{
-			loadField34: func(object *server.Object) uint32 {
-				return object.Field34
+			loadStateFrame: func(object *server.Object) uint32 {
+				return object.StateFrame
 			},
 			rwVersion: func(value uint16) uint16 {
 				return objectReadOldRWU16Native4F4170(cf, value)
@@ -107,8 +107,8 @@ func invLightXferNative4F5AA0(
 				)
 			},
 			transferInventory: deps.transferInventory,
-			storeField34: func(object *server.Object, value uint32) {
-				object.Field34 = value
+			storeStateFrame: func(object *server.Object, value uint32) {
+				object.StateFrame = value
 			},
 		},
 	)

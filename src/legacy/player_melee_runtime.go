@@ -73,7 +73,7 @@ func (a *playerMeleeAttack538960) frame(animation int, schedule playerAttackDead
 		}
 		a.update.Field0 = deadline
 	}
-	return uint8((gameFrame() - a.unit.Field34) / uint32(duration+1)), count
+	return uint8((gameFrame() - a.unit.StateFrame) / uint32(duration+1)), count
 }
 
 func (a *playerMeleeAttack538960) finish(current uint8, count int) int {

@@ -53,10 +53,10 @@ func TestPlayerAttackNPC538960CompleteFrameCycle(t *testing.T) {
 				defer pin.Unpin()
 				step := uint32(duration + 1)
 				for cycle := uint32(0); cycle < 3; cycle++ {
-					unit.Field34, update.Field120_1 = 100+cycle*100, 0
+					unit.StateFrame, update.Field120_1 = 100+cycle*100, 0
 					beforeHits := bridge.wallDamageCalls
 					for tick := uint32(0); tick <= 6*step; tick++ {
-						srv.SetFrame(unit.Field34 + tick)
+						srv.SetFrame(unit.StateFrame + tick)
 						wantFrame, wantResult := uint8(min(tick/step, 5)), 1
 						if tick >= 6*step {
 							wantResult = 0

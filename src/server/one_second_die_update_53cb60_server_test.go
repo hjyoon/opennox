@@ -12,19 +12,19 @@ func TestOneSecondDieUpdateNative53CB60UsesNativeObjectAndExactLoadOrder(t *test
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= math.MaxUint32 {
 		t.Fatalf("source pointer = %p, want address above the ABI32 range", source)
 	}
-	source.Field32 = 999
+	source.LifetimeStartFrame = 999
 	events := make([]string, 0, 4)
 	oneSecondDieUpdateNative53CB60(source, oneSecondDieUpdateNativeDeps53CB60{
 		frame: func() uint32 {
 			events = append(events, "frame")
-			source.Field32 = 100
+			source.LifetimeStartFrame = 100
 			return 130
 		},
 		fps: func() uint32 {
 			events = append(events, "fps")
 			// A reload after this callback would observe age 10 and skip the
 			// deletion. GAME.EXE already cached the value 100 at this point.
-			source.Field32 = 120
+			source.LifetimeStartFrame = 120
 			return 30
 		},
 		delayedDelete: func(got *Object) {
@@ -55,7 +55,7 @@ func TestOneSecondDieUpdateNative53CB60BoundaryAndUnsignedWrap(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source := &Object{Field32: tc.creationFrame}
+			source := &Object{LifetimeStartFrame: tc.creationFrame}
 			var deleted *Object
 			oneSecondDieUpdateNative53CB60(source, oneSecondDieUpdateNativeDeps53CB60{
 				frame: func() uint32 { return tc.frame },

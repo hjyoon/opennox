@@ -281,8 +281,8 @@ func TestFoodDrop4EDE50ServerBindingUsesFlagsTickRateAudioAndNativeDecay(t *test
 	if s.decay.head != food || s.decay.next[food] != nil {
 		t.Fatalf("decay links = head %p next %p", s.decay.head, s.decay.next[food])
 	}
-	if food.Field34 != 100+wantDelay || uint32(food.ObjFlags)&decayListedFlag511660 == 0 {
-		t.Fatalf("decay state = deadline %d flags %08x", food.Field34, uint32(food.ObjFlags))
+	if food.StateFrame != 100+wantDelay || uint32(food.ObjFlags)&decayListedFlag511660 == 0 {
+		t.Fatalf("decay state = deadline %d flags %08x", food.StateFrame, uint32(food.ObjFlags))
 	}
 }
 

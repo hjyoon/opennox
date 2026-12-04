@@ -33,7 +33,7 @@ func TestToxicCloudNativeDamageDispatch53D8C0(t *testing.T) {
 	data := (*server.ToxicCloudUpdateData)(unsafe.Pointer(&frame[32]))
 	*data = server.ToxicCloudUpdateData{Duration: 2}
 	cloud.UpdateData = unsafe.Pointer(data)
-	cloud.Field34 = 9
+	cloud.StateFrame = 9
 	cloud.ObjOwner = owner
 	target.ObjClass = object.ClassPlayer
 	fn0, fn1 := cfixture.ToxicCloudDamageProbePtr53D850(0), cfixture.ToxicCloudDamageProbePtr53D850(1)
@@ -109,7 +109,7 @@ func TestToxicCloudNativeDamageDispatch53D8C0(t *testing.T) {
 	toxicCloudRawRuntime53D850 = func() server.ToxicCloudRawRuntime53D850 { return h }
 	defer func() { toxicCloudRawRuntime53D850 = old }()
 	cfixture.ToxicCloudNativeProbe53D850(0, cloud, target)
-	if calls != 2 || poisons != 2 || ownerReads != 4 || circles != 1 || cloud.Field34 != 26 || data.Duration != 1 {
-		t.Fatalf("native dispatch calls=%d poison=%d owners=%d circle=%d next=%d duration=%d", calls, poisons, ownerReads, circles, cloud.Field34, data.Duration)
+	if calls != 2 || poisons != 2 || ownerReads != 4 || circles != 1 || cloud.StateFrame != 26 || data.Duration != 1 {
+		t.Fatalf("native dispatch calls=%d poison=%d owners=%d circle=%d next=%d duration=%d", calls, poisons, ownerReads, circles, cloud.StateFrame, data.Duration)
 	}
 }

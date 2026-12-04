@@ -104,7 +104,7 @@ func init() {
 		Nox_xxx_updatePlayer_4F8100(obj)
 	}, unsafe.Sizeof(server.PlayerUpdateData{}))
 	server.RegisterObjectUpdateGo("ProjectileUpdate", objectUpdateIDs.Projectile, func(obj *server.Object) {
-		Nox_xxx_updateProjectile_53AC10(obj)
+		UpdateProjectileLifetime_53AC10(obj)
 	}, 0)
 	server.RegisterObjectUpdateGo("SpellProjectileUpdate", objectUpdateIDs.SpellProjectile, spellProjectileUpdateCall53B940, unsafe.Sizeof(server.SpellProjectileUpdateData{}))
 	server.RegisterObjectUpdateGo("AntiSpellProjectileUpdate", objectUpdateIDs.AntiSpellProjectile, antiSpellProjectileUpdateCall53BB00, unsafe.Sizeof(server.MissileUpdateData{}))

@@ -114,7 +114,7 @@ func (f *e2eMeteorShowerFixture) observeCreation() {
 		return
 	}
 	f.shower = found[0]
-	f.wire, f.scriptID, f.birth = f.shower.NetCode, f.shower.ScriptIDVal, f.shower.Field32
+	f.wire, f.scriptID, f.birth = f.shower.NetCode, f.shower.ScriptIDVal, f.shower.LifetimeStartFrame
 	data := f.shower.UpdateDataMeteor()
 	if data == nil || data.Damage != f.units.damage || f.shower.ObjOwner != f.units.caster ||
 		f.shower.ZVal != 0 || f.shower.VerticalSpeed != 0 || f.shower.XStatusFlags&0x20 != 0 {

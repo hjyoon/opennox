@@ -378,44 +378,44 @@ func nox_xxx_mapCliReadAll_4AC2B0(path string) error {
 
 func nox_server_mapRWObjectData_504CF0_Read(cf *cryptfile.CryptFile, a2 unsafe.Pointer, v16 unsafe.Pointer) error {
 	s := noxServer
-	v12, _ := cf.ReadU16()
-	if v12 == 0 {
+	typeCode, _ := cf.ReadU16()
+	if typeCode == 0 {
 		return nil
 	}
 	for {
 		_, _ = cf.ReadAlignedU32()
-		typInd := nox_xxx_objectTOCgetTT(v12)
+		typInd := nox_xxx_objectTOCgetTT(typeCode)
 		typ := s.Types.ByInd(typInd)
 		if typ == nil {
 			cf.Close()
 			return fmt.Errorf("cannot find object with type: %d", typInd)
 		}
 		obj := s.Objs.NewObject(typ)
-		var v9a2 unsafe.Pointer
+		var xferArg unsafe.Pointer
 		if a2 != nil {
-			v9a2 = v16
+			xferArg = v16
 		}
-		if err := obj.CallXfer(v9a2); err != nil {
+		if err := obj.CallXfer(xferArg); err != nil {
 			cf.Close()
 			return fmt.Errorf("xfer decode failed for %s: %w", typ.String(), err)
 		}
 		var (
-			v11 bool
-			v7  int
+			restoreDecay bool
+			decayFrames  int
 		)
 		if obj.Flags().Has(object.FlagTransient) {
-			v7 = int(obj.Field32)
-			v11 = true
+			decayFrames = int(obj.LifetimeStartFrame)
+			restoreDecay = true
 		}
-		var v16a2 *ntype.Point32
+		var placementOffset *ntype.Point32
 		if a2 != nil {
-			v16a2 = (*ntype.Point32)(v16)
+			placementOffset = (*ntype.Point32)(v16)
 		}
-		if legacy.Nox_xxx_servMapLoadPlaceObj_4F3F50(obj, nil, v16a2) == 1 && v11 {
-			legacy.Nox_xxx_unitSetDecayTime_511660(obj, v7)
+		if legacy.Nox_xxx_servMapLoadPlaceObj_4F3F50(obj, nil, placementOffset) == 1 && restoreDecay {
+			legacy.Nox_xxx_unitSetDecayTime_511660(obj, decayFrames)
 		}
-		v12, _ = cf.ReadU16()
-		if v12 == 0 {
+		typeCode, _ = cf.ReadU16()
+		if typeCode == 0 {
 			return nil
 		}
 	}

@@ -257,8 +257,8 @@ func (s *Server) sub_4DAE50(obj *server.Object) {
 	}
 }
 
-func (s *Server) CreateObjectAt(a11 server.Obj, owner server.Obj, pos types.Pointf) {
-	obj := server.ToObject(a11)
+func (s *Server) CreateObjectAt(objectRef server.Obj, owner server.Obj, pos types.Pointf) {
+	obj := server.ToObject(objectRef)
 	if obj.Flags().HasAny(object.FlagActive | object.FlagDestroyed) {
 		return
 	}
@@ -277,8 +277,8 @@ func (s *Server) CreateObjectAt(a11 server.Obj, owner server.Obj, pos types.Poin
 	obj.VelVec = types.Pointf{}
 	obj.ForceVec = types.Pointf{}
 	obj.ObjFlags |= object.FlagActive
-	obj.Field32 = s.Frame()
-	obj.Field34 = s.Frame()
+	obj.LifetimeStartFrame = s.Frame()
+	obj.StateFrame = s.Frame()
 	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) && !obj.Class().Has(object.ClassMissile) &&
 		(int(obj.TypeInd) == s.Types.GoldID() ||
 			obj.Class().HasAny(object.ClassFood|object.ClassInfoBook|object.ClassWand|object.ClassWeapon|object.ClassArmor)) {
@@ -1478,7 +1478,7 @@ LABEL_42:
 	if ud.State != st {
 		ud.State2 = ud.State
 		ud.State = st
-		u.Field34 = s.Frame()
+		u.StateFrame = s.Frame()
 		ud.AnimationFrame = 0
 	}
 	if st == server.PlayerState30 {

@@ -145,7 +145,7 @@ func (f *e2eMarkFixture) cast(ordinal int) {
 	api.CastSpellLvl(nsp.Spell("SPELL_MARK"), f.level, api.toObj(f.host), api.toObj(f.host))
 	marker := data.TeleportMarkers[index]
 	if marker == nil || marker.ObjectTypeC() == nil || marker.ObjectTypeC().ID() != fmt.Sprintf("TeleportGlyph%d", index+1) ||
-		marker.ObjOwner != f.host || marker.PosVec != point || marker.Field34 != frame ||
+		marker.ObjOwner != f.host || marker.PosVec != point || marker.StateFrame != frame ||
 		unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(marker)) <= math.MaxUint32 {
 		e2eError(fmt.Errorf("Mark real allocation/placement/timestamp/owner/native-width mismatch: level=%d ordinal=%d marker=%p frame=%d point=%v", f.level, ordinal, marker, frame, point))
 		return
@@ -160,7 +160,7 @@ func (f *e2eMarkFixture) cast(ordinal int) {
 		return
 	}
 	for i := 0; i < 4; i++ {
-		if i != index && (data.TeleportMarkers[i] != before[i] || before[i] != nil && (before[i].PosVec != f.points[i] || before[i].Field34 != f.stamps[i])) {
+		if i != index && (data.TeleportMarkers[i] != before[i] || before[i] != nil && (before[i].PosVec != f.points[i] || before[i].StateFrame != f.stamps[i])) {
 			e2eError(fmt.Errorf("Mark changed an unrelated marker slot %d", i))
 			return
 		}
@@ -192,7 +192,7 @@ func (f *e2eMarkFixture) published(ordinal int) bool {
 		if !e2eFistInWorld(marker, f.wires[index], f.scriptIDs[index]) {
 			return false
 		}
-		if marker.ObjOwner != f.host || marker.PosVec != f.points[index] || marker.Field34 != f.stamps[index] {
+		if marker.ObjOwner != f.host || marker.PosVec != f.points[index] || marker.StateFrame != f.stamps[index] {
 			e2eError(fmt.Errorf("Mark live owner/position/timestamp changed in slot %d", index))
 			return false
 		}

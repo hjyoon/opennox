@@ -18,7 +18,7 @@ type ArachnaphobiaRawRuntime53DA60 struct {
 // ArachnaphobiaUpdateRaw53DA60 is the required-pointer C entry contract.
 func ArachnaphobiaUpdateRaw53DA60(source *Object, h ArachnaphobiaRawRuntime53DA60) {
 	ageFrame := h.Frame()
-	if source.Field34 < ageFrame {
+	if source.StateFrame < ageFrame {
 		index := h.LoadTypeIndex()
 		if index == 0 {
 			index = h.TypeIndexByID("SmallSpider")
@@ -29,10 +29,10 @@ func ArachnaphobiaUpdateRaw53DA60(source *Object, h ArachnaphobiaRawRuntime53DA6
 			h.CreateAt(spider, source.ObjOwner, source.PosVec)
 		}
 		delay := uint32(h.RandomInt(1, 5))
-		source.Field34 = h.Frame() + delay
+		source.StateFrame = h.Frame() + delay
 		ageFrame = h.Frame()
 	}
-	if ageFrame-source.Field32 > arachnaphobiaLifetimeSeconds53DA60*h.FPS() {
+	if ageFrame-source.LifetimeStartFrame > arachnaphobiaLifetimeSeconds53DA60*h.FPS() {
 		h.DelayedDelete(source)
 	}
 }
@@ -83,16 +83,16 @@ func stateUpdateRaw53DB30(source *Object, kind int, h StateUpdateRawRuntime53DB3
 		frame, fps := h.Frame(), h.FPS()
 		if kind == 0 {
 			flags := source.ObjFlags | 0x40
-			source.Field34 = frame + breakUpdateDelaySeconds53DB30*fps
+			source.StateFrame = frame + breakUpdateDelaySeconds53DB30*fps
 			source.ObjFlags = flags
 		} else {
-			source.Field34 = frame + breakUpdateDelaySeconds53DB30*fps
+			source.StateFrame = frame + breakUpdateDelaySeconds53DB30*fps
 			if kind == 2 {
 				source.ObjFlags |= 0x40
 			}
 		}
 	case 4:
-		if h.Frame() > source.Field34 {
+		if h.Frame() > source.StateFrame {
 			h.UnsetXStatus(source, 4)
 			h.SetXStatus(source, 8)
 		}

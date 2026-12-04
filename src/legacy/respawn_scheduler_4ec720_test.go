@@ -240,7 +240,7 @@ func TestRespawnSchedulerNative4EC720RestoresMovedWand(t *testing.T) {
 		rec.Y = 0
 		obj.TypeInd = 8
 		obj.ObjClass = object.ClassWand
-		obj.Field32 = 0
+		obj.LifetimeStartFrame = 0
 		obj.PosVec = types.Pointf{}
 		obj.UseData.Ptr = unsafe.Pointer(data)
 		obj.HealthData = health

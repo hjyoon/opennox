@@ -35,7 +35,7 @@ func TestOwnCollide4EA2C0NativeLayout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantSize},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
-		{"Object.Field34", unsafe.Offsetof(Object{}.Field34), wantFrame},
+		{"Object.Field34", unsafe.Offsetof(Object{}.StateFrame), wantFrame},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
 	}
 	for _, check := range checks {
@@ -46,7 +46,7 @@ func TestOwnCollide4EA2C0NativeLayout(t *testing.T) {
 }
 
 func TestOwnCollideNative4EA2C0UsesNativeFieldsAndOrder(t *testing.T) {
-	source := &Object{Field34: 0x11111111}
+	source := &Object{StateFrame: 0x11111111}
 	target := &Object{ObjClass: object.ClassPlayer}
 	events := make([]string, 0, 2)
 	deps := defaultOwnCollideNativeDeps4EA2C0()
@@ -56,8 +56,8 @@ func TestOwnCollideNative4EA2C0UsesNativeFieldsAndOrder(t *testing.T) {
 	}
 	deps.setOwner = func(owner, obj *Object) {
 		events = append(events, "set-owner")
-		if owner != target || obj != source || obj.Field34 != 0xfedcba98 {
-			t.Fatalf("set owner = %p/%p frame %#x", owner, obj, obj.Field34)
+		if owner != target || obj != source || obj.StateFrame != 0xfedcba98 {
+			t.Fatalf("set owner = %p/%p frame %#x", owner, obj, obj.StateFrame)
 		}
 		obj.ObjOwner = owner
 	}
@@ -65,19 +65,19 @@ func TestOwnCollideNative4EA2C0UsesNativeFieldsAndOrder(t *testing.T) {
 	if !reflect.DeepEqual(events, []string{"frame", "set-owner"}) {
 		t.Fatalf("events = %v", events)
 	}
-	if source.ObjOwner != target || source.Field34 != 0xfedcba98 {
-		t.Fatalf("source = owner %p frame %#x", source.ObjOwner, source.Field34)
+	if source.ObjOwner != target || source.StateFrame != 0xfedcba98 {
+		t.Fatalf("source = owner %p frame %#x", source.ObjOwner, source.StateFrame)
 	}
 }
 
 func TestOwnCollide4EA2C0ServerBinding(t *testing.T) {
 	s := &Server{}
 	s.SetFrame(0x89abcdef)
-	source := &Object{Field34: 0x11223344}
+	source := &Object{StateFrame: 0x11223344}
 	target := &Object{ObjClass: object.ClassPlayer}
 	s.OwnCollide4EA2C0(source, target)
-	if source.Field34 != 0x89abcdef || source.ObjOwner != target {
-		t.Fatalf("source = frame %#x owner %p", source.Field34, source.ObjOwner)
+	if source.StateFrame != 0x89abcdef || source.ObjOwner != target {
+		t.Fatalf("source = frame %#x owner %p", source.StateFrame, source.ObjOwner)
 	}
 	if target.OwnedFirst != source || source.OwnedNext != nil {
 		t.Fatalf("owner list = head %p next %p", target.OwnedFirst, source.OwnedNext)

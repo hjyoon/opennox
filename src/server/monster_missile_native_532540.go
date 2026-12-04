@@ -29,7 +29,7 @@ func monsterMissileStartNative532540(unit *Object, hooks monsterActionMissileSta
 		hooks.buffOff(unit, 0)
 		hooks.buffOff(unit, 23)
 	}
-	unit.Field34 = hooks.frame()
+	unit.StateFrame = hooks.frame()
 	definition := update.MonsterDef
 	delay := hooks.random(int(int32(definition.MissileAttackDelayMin220)), int(int32(definition.MissileAttackDelayMax224)))
 	update.NextAttackFrame = hooks.frame() + uint32(delay)

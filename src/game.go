@@ -1212,7 +1212,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 	}
 	for _, v22 := range s.Objs.AllNonMissiles() {
 		if v22.Class().Has(0x10000000) {
-			v22.Field34 = 0
+			v22.StateFrame = 0
 			legacy.Set_dword_5d4594_1548532(v22.CObj())
 			starts.flagN++
 		}

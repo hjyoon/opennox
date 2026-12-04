@@ -60,8 +60,8 @@ func TestCreateSpark54FD80NativeDataAndKinds(t *testing.T) {
 			if got != spark || created != 1 || raised != 1 {
 				t.Fatalf("object/create/raise = %p/%d/%d", got, created, raised)
 			}
-			if spark.Field34 != 123 || data.LifetimeInitial != 25 || data.LifetimeRemaining != 25 || data.Kind != uint32(tc.kind) {
-				t.Fatalf("frame/update = %d/%+v", spark.Field34, *data)
+			if spark.StateFrame != 123 || data.LifetimeInitial != 25 || data.LifetimeRemaining != 25 || data.Kind != uint32(tc.kind) {
+				t.Fatalf("frame/update = %d/%+v", spark.StateFrame, *data)
 			}
 			if spark.ObjClass != tc.class || spark.ObjFlags != tc.flags || *collision != tc.collision ||
 				spark.VerticalSpeed != 9 || spark.BounceScaleBits != math.Float32bits(tc.field29) || spark.VelVec != velocity {

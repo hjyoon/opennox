@@ -16,10 +16,10 @@ const (
 )
 
 type monsterGeneratorXferDeps4F7130[O comparable, U, S any] struct {
-	loadUpdateData func(O) U
-	loadField34    func(O) uint32
-	storeField34   func(O, uint32)
-	loadScriptData func(O) S
+	loadUpdateData  func(O) U
+	loadStateFrame  func(O) uint32
+	storeStateFrame func(O, uint32)
+	loadScriptData  func(O) S
 
 	rwVersion    func(uint16) uint16
 	mapReadWrite func(O, int32) int32
@@ -64,14 +64,14 @@ type monsterGeneratorXferDeps4F7130[O comparable, U, S any] struct {
 //
 // Stream and script-handler return values ignored by GAME.EXE are also ignored
 // here. Only the common object prefix, object allocation/xfer, and suffix
-// inventory operations can return failure. Field34 is restored to its entry
+// inventory operations can return failure. StateFrame is restored to its entry
 // value on success only.
 func monsterGeneratorXfer4F7130[O comparable, U, S any](
 	object O,
 	deps monsterGeneratorXferDeps4F7130[O, U, S],
 ) int32 {
 	updateData := deps.loadUpdateData(object)
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 	scriptData := deps.loadScriptData(object)
 
 	versionWord := deps.rwVersion(monsterGeneratorXferCurrentVersion4F7130)
@@ -154,12 +154,12 @@ func monsterGeneratorXfer4F7130[O comparable, U, S any](
 		deps.rwField92(updateData)
 	}
 
-	liveField34 := deps.loadField34(object)
-	if liveField34 != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(liveField34)) == 0 {
+	inventoryCount := deps.loadStateFrame(object)
+	if inventoryCount != 0 && deps.readMode() == 1 {
+		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

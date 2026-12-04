@@ -65,7 +65,7 @@ func TestObeliskUpdate53C580NormalRechargeSequence(t *testing.T) {
 	}
 	unit := &Object{PosVec: types.Ptf(1, 1), UpdateData: unsafe.Pointer(update)}
 	data := &ObeliskUpdateData{Mana: 2}
-	obelisk := &Object{Field34: 1, UpdateData: unsafe.Pointer(data)}
+	obelisk := &Object{StateFrame: 1, UpdateData: unsafe.Pointer(data)}
 
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, ptr := range map[string]unsafe.Pointer{
@@ -117,8 +117,8 @@ func TestObeliskUpdate53C580NormalRechargeSequence(t *testing.T) {
 	if data.Mana != 0 || wand.Progress != 100 || wand.Charge != 10 || update.ManaCur != 9 {
 		t.Fatalf("mana/wand/player = %d/%d/%d/%d, want 0/100/10/9", data.Mana, wand.Progress, wand.Charge, update.ManaCur)
 	}
-	if obelisk.Field34 != 20 {
-		t.Fatalf("audio frame = %d, want 20", obelisk.Field34)
+	if obelisk.StateFrame != 20 {
+		t.Fatalf("audio frame = %d, want 20", obelisk.StateFrame)
 	}
 	if want := []string{"report", "protect", "sync", "audio"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
@@ -150,7 +150,7 @@ func TestObeliskUpdate53C580QuestDoesNotConsumeMana(t *testing.T) {
 	}
 	unit := &Object{UpdateData: unsafe.Pointer(update)}
 	data := &ObeliskUpdateData{Mana: 2}
-	obelisk := &Object{Field34: 11, UpdateData: unsafe.Pointer(data)}
+	obelisk := &Object{StateFrame: 11, UpdateData: unsafe.Pointer(data)}
 
 	var events []string
 	deps := obeliskTestDeps53C580(unit)
@@ -190,8 +190,8 @@ func TestObeliskUpdate53C580QuestDoesNotConsumeMana(t *testing.T) {
 	if data.Mana != 2 || wand.Progress != 100 || wand.Charge != 10 || update.ManaCur != 10 {
 		t.Fatalf("mana/wand/player = %d/%d/%d/%d, want 2/100/10/10", data.Mana, wand.Progress, wand.Charge, update.ManaCur)
 	}
-	if obelisk.Field34 != 11 {
-		t.Fatalf("quest mode changed audio throttle frame to %d", obelisk.Field34)
+	if obelisk.StateFrame != 11 {
+		t.Fatalf("quest mode changed audio throttle frame to %d", obelisk.StateFrame)
 	}
 	if want := []string{"audio", "report", "protect", "clamp", "audio"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)

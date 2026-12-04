@@ -30,7 +30,7 @@ func TestFlameCleanseUpdate53D510NativeDispatch(t *testing.T) {
 	}
 	outer := &flameCleanseLegacyServer53D510{srv: new(server.Server)}
 	outer.srv.SetFrame(8)
-	obj.Field34, obj.Update = 8, callback
+	obj.StateFrame, obj.Update = 8, callback
 	before := *obj
 	previous := GetServer
 	t.Cleanup(func() { GetServer = previous })

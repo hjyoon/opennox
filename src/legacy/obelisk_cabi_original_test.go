@@ -104,7 +104,7 @@ func TestObeliskCEntryOriginal(t *testing.T) {
 			effect, effectFrame := obeliskCFrameOriginal[server.ModifierEff](t)
 			owner.PosVec = rigidNativePoint(i.Source)
 			owner.UpdateData = unsafe.Pointer(mana)
-			owner.Field34 = i.LastFrame
+			owner.StateFrame = i.LastFrame
 			item.ObjClass, item.ObjSubClass = object.Class(i.ItemClass), object.SubClass(i.ItemSubclass)
 			item.InitData, item.UseData.Ptr = unsafe.Pointer(attrs), unsafe.Pointer(wand)
 			if i.NilUse {
@@ -125,7 +125,7 @@ func TestObeliskCEntryOriginal(t *testing.T) {
 				want[n] = bytes.Clone(p)
 			}
 			binary.LittleEndian.PutUint32(want[0][32+unsafe.Offsetof(owner.ObjFlags):], row.ObjectWords[0][0])
-			binary.LittleEndian.PutUint32(want[0][32+unsafe.Offsetof(owner.Field34):], row.ObjectWords[0][1])
+			binary.LittleEndian.PutUint32(want[0][32+unsafe.Offsetof(owner.StateFrame):], row.ObjectWords[0][1])
 			binary.LittleEndian.PutUint32(want[0][32+unsafe.Offsetof(owner.PendingSyncMask):], row.ObjectWords[0][2])
 			binary.LittleEndian.PutUint32(want[2][32:], row.Mana[0])
 			want[3][32+unsafe.Offsetof(wand.Charge)] = byte(row.Wands[0][0])

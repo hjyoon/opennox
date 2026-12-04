@@ -170,7 +170,7 @@ func TestSpellTeleportPopUpdate530880MarkerSelectionAndCharge(t *testing.T) {
 				},
 			}
 			if got := SpellTeleportPopUpdate530880(record, rt); got != 1 || target.PosVec != marker.PosVec ||
-				wakeData.Destination != marker.PosVec || wake.Field34 != 130 ||
+				wakeData.Destination != marker.PosVec || wake.StateFrame != 130 ||
 				byte(data.TeleportMarkerCharges>>16) != tc.charges-1 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
 				t.Fatalf("result = %d, target = %v, charge = %#x", got, target.PosVec, data.TeleportMarkerCharges)
 			}

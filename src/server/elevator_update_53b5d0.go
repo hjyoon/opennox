@@ -115,7 +115,7 @@ func elevatorUpdate53B5D0(unit *Object, hooks elevatorUpdateHooks53B5D0) {
 	update := unit.UpdateDataElevator()
 	switch update.Field_3 {
 	case 0:
-		if unit.ObjFlags.Has(object.FlagEnabled) && hooks.frame()-unit.Field34 > hooks.tickRate() {
+		if unit.ObjFlags.Has(object.FlagEnabled) && hooks.frame()-unit.StateFrame > hooks.tickRate() {
 			update.Field_3 = 3
 			hooks.audio(unit, true)
 		}
@@ -124,7 +124,7 @@ func elevatorUpdate53B5D0(unit *Object, hooks elevatorUpdateHooks53B5D0) {
 			update.Field_4 -= 2
 		} else {
 			update.Field_3 = 0
-			unit.Field34 = hooks.frame()
+			unit.StateFrame = hooks.frame()
 		}
 		hooks.needSync(unit)
 		if shaft := hooks.link(unit, unsafe.Pointer(update)); shaft != nil {
@@ -134,7 +134,7 @@ func elevatorUpdate53B5D0(unit *Object, hooks elevatorUpdateHooks53B5D0) {
 			unit.ObjFlags |= object.FlagShort
 		}
 	case 2:
-		if unit.ObjFlags.Has(object.FlagEnabled) && hooks.frame()-unit.Field34 > hooks.tickRate() {
+		if unit.ObjFlags.Has(object.FlagEnabled) && hooks.frame()-unit.StateFrame > hooks.tickRate() {
 			update.Field_3 = 1
 			hooks.audio(unit, false)
 		}
@@ -153,7 +153,7 @@ func elevatorUpdate53B5D0(unit *Object, hooks elevatorUpdateHooks53B5D0) {
 		if int32(update.Field_4) >= 64 {
 			update.Field_4 = 64
 			update.Field_3 = 2
-			unit.Field34 = hooks.frame()
+			unit.StateFrame = hooks.frame()
 		}
 	}
 }

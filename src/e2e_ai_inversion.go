@@ -45,7 +45,7 @@ func e2eAIInversionReflection(missile, attacker, defender *server.Object, wire u
 	if missile == nil || missile.UpdateData == nil || missile.NetCode != wire || missile.ScriptIDVal != script ||
 		missile.Flags().HasAny(object.FlagDestroyed|object.FlagDead) ||
 		!missile.Class().Has(object.ClassMissile) || !missile.SubClass().AsMissile().Has(object.MissileMagic) ||
-		missile.ObjOwner != defender || missile.Field32 != frame {
+		missile.ObjOwner != defender || missile.LifetimeStartFrame != frame {
 		return false
 	}
 	data := missile.UpdateDataMissile()
@@ -189,7 +189,7 @@ func (f *e2eAIInversionFixture) observeMissiles() {
 			}
 			record.reflected, record.frame, record.pos = true, noxServer.Frame(), missile.PosVec
 			f.reflections++
-			e2eLog.Printf("AI INVERSION REFLECTED: mode=%s frame=%d missile=%p update=%p native-owner=%p target=%p lifetime-reset=%d", f.mode, record.frame, missile, missile.UpdateData, data.Owner, data.Target, missile.Field32)
+			e2eLog.Printf("AI INVERSION REFLECTED: mode=%s frame=%d missile=%p update=%p native-owner=%p target=%p lifetime-reset=%d", f.mode, record.frame, missile, missile.UpdateData, data.Owner, data.Target, missile.LifetimeStartFrame)
 		}
 		if record.reflected && noxServer.Frame() > record.frame && !record.returned {
 			movement, toward := missile.PosVec.Sub(record.pos), f.host.PosVec.Sub(record.pos)

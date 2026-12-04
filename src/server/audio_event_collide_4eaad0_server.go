@@ -34,10 +34,10 @@ func audioEventCollideNative4EAAD0(
 			},
 			loadFrame: deps.frame,
 			loadLastFrame: func(obj *Object) uint32 {
-				return obj.Field34
+				return obj.StateFrame
 			},
 			storeFrame: func(obj *Object, frame uint32) {
-				obj.Field34 = frame
+				obj.StateFrame = frame
 			},
 			loadCollideData: func(obj *Object) *AudioEventCollideData {
 				return (*AudioEventCollideData)(obj.CollideData)

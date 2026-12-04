@@ -25,7 +25,7 @@ func TestExitXferNativeLayout4F4B90(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.CollideData", got: unsafe.Offsetof(server.Object{}.CollideData), pe32: 700, wide: 776},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -91,7 +91,7 @@ func TestExitXferNativeWrite4F4B90PreservesPointersAndUnboundedWire(t *testing.T
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.CollideData = rawData
 
 	path := filepath.Join(t.TempDir(), "exit-write.bin")
@@ -141,8 +141,8 @@ func TestExitXferNativeWrite4F4B90PreservesPointersAndUnboundedWire(t *testing.T
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("wire payload = %x, want %x", got, want.Bytes())
 	}
-	if object.Field34 != objectFrame {
-		t.Errorf("Field34 = %#08x, want entry value %#08x", object.Field34, objectFrame)
+	if object.StateFrame != objectFrame {
+		t.Errorf("Field34 = %#08x, want entry value %#08x", object.StateFrame, objectFrame)
 	}
 	if object.IDPtr != unsafe.Pointer(id) || object.CollideData != rawData {
 		t.Errorf("native pointers changed: ID=%p collide=%p", object.IDPtr, object.CollideData)
@@ -218,7 +218,7 @@ func TestExitXferNativeRead4F4B90RestoresEntryState(t *testing.T) {
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.CollideData = unsafe.Pointer(data)
 
@@ -228,8 +228,8 @@ func TestExitXferNativeRead4F4B90RestoresEntryState(t *testing.T) {
 	if got := Nox_xxx_XFerExitNative4F4B90(cf, object); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) || object.CollideData != unsafe.Pointer(data) {
 		t.Fatalf("native pointers changed: ID=%p collide=%p", object.IDPtr, object.CollideData)

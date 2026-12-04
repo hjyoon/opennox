@@ -24,7 +24,7 @@ const (
 // update-data, and script-data identities remain generic so the contract
 // cannot inherit PE32 pointer width.
 type triggerXferDeps4F4E50[O comparable, U any, S any] struct {
-	loadField34        func(O) uint32
+	loadStateFrame     func(O) uint32
 	loadUpdateData     func(O) U
 	rwVersion          func(uint16) uint16
 	mapReadWrite       func(O, int32) int32
@@ -57,7 +57,7 @@ type triggerXferDeps4F4E50[O comparable, U any, S any] struct {
 	loadField33        func(O) uint32
 	markAnimationFrame func(O, uint32)
 	transferInventory  func(uint16, O, int32) int32
-	storeField34       func(O, uint32)
+	storeStateFrame    func(O, uint32)
 }
 
 // triggerXferTruncFloatDword4F4E50 models the low dword returned by the x87
@@ -71,17 +71,17 @@ func triggerXferTruncFloatDword4F4E50(value float32) int32 {
 	return int32(int64(math.Trunc(v)))
 }
 
-// triggerXfer4F4E50 preserves the original entry-time Field34 and UpdateData
+// triggerXfer4F4E50 preserves the original entry-time StateFrame and UpdateData
 // caches, signed version branches, truthy shape-read mode, exact-one legacy
 // skips/team/animation/inventory gates, shared scratch reuse, callback order,
-// live SyncAnimFrame/Field34 reads, and failure prefixes. There are deliberately no
+// live SyncAnimFrame/StateFrame reads, and failure prefixes. There are deliberately no
 // object, update-data, shape, or class guards. The native adapter separately
 // preserves the original null script-data to null callback-context mapping.
 func triggerXfer4F4E50[O comparable, U any, S any](
 	object O,
 	deps triggerXferDeps4F4E50[O, U, S],
 ) int32 {
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 	update := deps.loadUpdateData(object)
 
 	versionWord := deps.rwVersion(triggerXferCurrentVersion4F4E50)
@@ -169,12 +169,12 @@ func triggerXfer4F4E50[O comparable, U any, S any](
 		}
 	}
 
-	inventoryCount := deps.loadField34(object)
+	inventoryCount := deps.loadStateFrame(object)
 	if inventoryCount != 0 && deps.readOnly() == 1 {
 		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

@@ -10,7 +10,7 @@ import (
 )
 
 func TestDeathBallFragmentUpdateNative53D220UsesNativeObjectAndOriginalOrder(t *testing.T) {
-	source := &Object{Field32: 100, PosVec: types.Ptf(12, 34)}
+	source := &Object{LifetimeStartFrame: 100, PosVec: types.Ptf(12, 34)}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= 0xffffffff {
 		t.Fatalf("fragment pointer = %p, want above 4 GiB", source)
 	}
@@ -62,7 +62,7 @@ func TestDeathBallFragmentUpdateNative53D220BoundariesAndMixedSignedness(t *test
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source := &Object{Field32: tc.creationFrame}
+			source := &Object{LifetimeStartFrame: tc.creationFrame}
 			damageCalls := 0
 			deleteCalls := 0
 			deathBallFragmentUpdateNative53D220(source, deathBallFragmentUpdateNativeDeps53D220{

@@ -56,9 +56,9 @@ func rewardMarkerXferListSize4F74D0(list rewardMarkerXferList4F74D0) int {
 // Object and InitData identities stay generic so the semantic contract cannot
 // inherit PE32 pointer truncation.
 type rewardMarkerXferDeps4F74D0[O, D any] struct {
-	loadInitData func(O) D
-	loadField34  func(O) uint32
-	storeField34 func(O, uint32)
+	loadInitData    func(O) D
+	loadStateFrame  func(O) uint32
+	storeStateFrame func(O, uint32)
 
 	rwVersion    func(uint16) uint16
 	mapReadWrite func(O, int32) int32
@@ -135,14 +135,14 @@ func rewardMarkerXferNames4F74D0[O, D any](
 // Versions are gated as signed 16-bit values. List counts are not clamped,
 // read-mode is sampled afresh for all three lists and the suffix, and stream
 // return values are ignored. A failed name lookup or inventory transfer does
-// not restore Field34. Only a successful or skipped suffix restores the entry
+// not restore StateFrame. Only a successful or skipped suffix restores the entry
 // value. There are deliberately no nil, callback, or resolved-ID guards.
 func rewardMarkerXfer4F74D0[O, D any](
 	object O,
 	deps rewardMarkerXferDeps4F74D0[O, D],
 ) int32 {
 	data := deps.loadInitData(object)
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 
 	versionWord := deps.rwVersion(rewardMarkerXferCurrentVersion4F74D0)
 	version := int16(versionWord)
@@ -181,12 +181,12 @@ func rewardMarkerXfer4F74D0[O, D any](
 		deps.rwField(data, rewardMarkerXferField216Low_4F74D0)
 	}
 
-	liveField34 := deps.loadField34(object)
-	if liveField34 != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(liveField34)) == 0 {
+	inventoryCount := deps.loadStateFrame(object)
+	if inventoryCount != 0 && deps.readMode() == 1 {
+		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

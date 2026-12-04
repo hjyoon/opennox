@@ -21,7 +21,7 @@ func TestTelekinesisUpdateNative53D330MovesToSignedCursorWithNativePointers(t *t
 		PosVec:     types.Ptf(12, 34),
 		UpdateData: unsafe.Pointer(update),
 	}
-	source := &Object{ObjOwner: owner, Field32: 100}
+	source := &Object{ObjOwner: owner, LifetimeStartFrame: 100}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, ptr := range map[string]uintptr{
 			"source": uintptr(unsafe.Pointer(source)),
@@ -167,7 +167,7 @@ func TestTelekinesisUpdateNative53D330StrictLifetimeAndUnsignedWrap(t *testing.T
 			player := &Player{}
 			update := &PlayerUpdateData{Player: player}
 			owner := &Object{UpdateData: unsafe.Pointer(update)}
-			source := &Object{ObjOwner: owner, Field32: tc.creationFrame}
+			source := &Object{ObjOwner: owner, LifetimeStartFrame: tc.creationFrame}
 			frameCalls, fpsCalls, traceCalls := 0, 0, 0
 			soundCalls, audioCalls, deleteCalls, offCalls := 0, 0, 0, 0
 

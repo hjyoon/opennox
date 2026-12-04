@@ -113,7 +113,7 @@ func TestMagicMissileOriginalNative53BDA0(t *testing.T) {
 					for n, w := range i.Objects {
 						frames[n] = radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 						objects[n] = (*server.Object)(unsafe.Pointer(&frames[n][32]))
-						*objects[n] = server.Object{PosVec: types.Ptf(math.Float32frombits(w[0]), math.Float32frombits(w[1])), VelVec: types.Ptf(math.Float32frombits(w[2]), math.Float32frombits(w[3])), ForceVec: types.Ptf(math.Float32frombits(w[4]), math.Float32frombits(w[5])), LinearDrag: math.Float32frombits(w[6]), Field32: w[7], SpeedCur: math.Float32frombits(w[8]), ObjFlags: object.Flags(w[9]), Direction2: server.Dir16(i.Directions[n])}
+						*objects[n] = server.Object{PosVec: types.Ptf(math.Float32frombits(w[0]), math.Float32frombits(w[1])), VelVec: types.Ptf(math.Float32frombits(w[2]), math.Float32frombits(w[3])), ForceVec: types.Ptf(math.Float32frombits(w[4]), math.Float32frombits(w[5])), LinearDrag: math.Float32frombits(w[6]), LifetimeStartFrame: w[7], SpeedCur: math.Float32frombits(w[8]), ObjFlags: object.Flags(w[9]), Direction2: server.Dir16(i.Directions[n])}
 					}
 					pointer := func(n int64) *server.Object {
 						if n < 0 {
@@ -152,7 +152,7 @@ func TestMagicMissileOriginalNative53BDA0(t *testing.T) {
 					state := func() magicMissileState53BDA0 {
 						s := magicMissileState53BDA0{Frame: frame, FPS: fps}
 						for n, o := range objects {
-							s.Objects[n] = [10]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.VelVec.X), math.Float32bits(o.VelVec.Y), math.Float32bits(o.ForceVec.X), math.Float32bits(o.ForceVec.Y), math.Float32bits(o.LinearDrag), o.Field32, math.Float32bits(o.SpeedCur), uint32(o.ObjFlags)}
+							s.Objects[n] = [10]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.VelVec.X), math.Float32bits(o.VelVec.Y), math.Float32bits(o.ForceVec.X), math.Float32bits(o.ForceVec.Y), math.Float32bits(o.LinearDrag), o.LifetimeStartFrame, math.Float32bits(o.SpeedCur), uint32(o.ObjFlags)}
 							s.Directions[n] = uint16(o.Direction2)
 							s.Owners[n] = index(o.ObjOwner)
 						}

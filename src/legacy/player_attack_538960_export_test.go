@@ -847,10 +847,10 @@ func TestPlayerAttackExport538960RestoresWarcryWithNativePointers(t *testing.T) 
 	t.Cleanup(func() { GetServer = oldGetServer })
 
 	unit := &server.Object{
-		ObjClass: object.ClassPlayer,
-		PosVec:   types.Ptf(400, 500),
-		NewPos:   types.Ptf(400, 500),
-		Field34:  0,
+		ObjClass:   object.ClassPlayer,
+		PosVec:     types.Ptf(400, 500),
+		NewPos:     types.Ptf(400, 500),
+		StateFrame: 0,
 	}
 	update := &server.PlayerUpdateData{AnimationFrame: 2}
 	player := &server.Player{Field8: 23}
@@ -926,7 +926,7 @@ func TestPlayerAttackExport538960RestoresBerserkWithNativePointers(t *testing.T)
 
 	unit := &server.Object{
 		ObjClass:   object.ClassPlayer,
-		Field34:    0,
+		StateFrame: 0,
 		Direction1: 64,
 		ForceVec:   types.Ptf(1, -2),
 		SpeedCur:   -1,

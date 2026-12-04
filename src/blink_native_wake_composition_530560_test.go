@@ -101,11 +101,11 @@ func TestSpellBlinkPublicCNativeWakeComposition530560(t *testing.T) {
 			}
 		}
 		if *cache != kind || uint32(wake.TypeInd) != kind || wake.ObjOwner != owner || wake.PosVec != *from ||
-			(*server.TeleportWakeCollideData)(wake.CollideData).Destination != destination.Point || wake.Field34 != 14 ||
+			(*server.TeleportWakeCollideData)(wake.CollideData).Destination != destination.Point || wake.StateFrame != 14 ||
 			wake.Flags()&(object.FlagActive|object.FlagPending) != object.FlagActive|object.FlagPending || wake.ObjNext != previousPending ||
 			*origin != beforeOrigin || *destination != beforeDestination || owner.PosVec != types.Ptf(2, 3) {
 			t.Fatalf("public C helper/cache/CreateObjectAt: alias=%t cache=%d wake=%+v", alias, *cache, wake)
 		}
-		t.Logf("public C helper alias=%t cache=%d owner=%p wake=%p collision=%p origin=%v destination=%v expiry=%d", alias, *cache, owner, wake, wake.CollideData, wake.PosVec, destination.Point, wake.Field34)
+		t.Logf("public C helper alias=%t cache=%d owner=%p wake=%p collision=%p origin=%v destination=%v expiry=%d", alias, *cache, owner, wake, wake.CollideData, wake.PosVec, destination.Point, wake.StateFrame)
 	}
 }

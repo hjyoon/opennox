@@ -94,7 +94,7 @@ func TestMarkNative52CA80MoveBindingAndPackedRecharge(t *testing.T) {
 			for i := range data.TeleportMarkers {
 				marker, free := alloc.NewHigh(server.Object{})
 				t.Cleanup(free)
-				*marker = server.Object{Field34: uint32(i + 20), PosVec: types.Ptf(100, 200)}
+				*marker = server.Object{StateFrame: uint32(i + 20), PosVec: types.Ptf(100, 200)}
 				data.TeleportMarkers[i] = marker
 			}
 			if immobile {
@@ -115,8 +115,8 @@ func TestMarkNative52CA80MoveBindingAndPackedRecharge(t *testing.T) {
 				}
 				marker.PosVec = point
 			}
-			if got := CastMark_52CA80(spell.SPELL_MARK, nil, caster, aim, nil, math.MinInt32); got != 1 || data.TeleportMarkerCharges != 0x10203003 || data.TeleportMarkers[0].Field34 != 100 {
-				t.Fatalf("native move result/charges/frame=%d/%08x/%d", got, data.TeleportMarkerCharges, data.TeleportMarkers[0].Field34)
+			if got := CastMark_52CA80(spell.SPELL_MARK, nil, caster, aim, nil, math.MinInt32); got != 1 || data.TeleportMarkerCharges != 0x10203003 || data.TeleportMarkers[0].StateFrame != 100 {
+				t.Fatalf("native move result/charges/frame=%d/%08x/%d", got, data.TeleportMarkerCharges, data.TeleportMarkers[0].StateFrame)
 			}
 			wantCalls, wantPoint := 1, aim.PosVec
 			if immobile {

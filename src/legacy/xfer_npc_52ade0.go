@@ -30,7 +30,7 @@ func xferNPCNative52ADE0(cf *cryptfile.CryptFile, obj *server.Object) error {
 		obj.TakeMonsterActionRefs()
 	}
 	ud := obj.UpdateDataMonster()
-	savedField34 := obj.Field34
+	savedStateFrame := obj.StateFrame
 
 	versionWord, err := monsterRWU16(cf, npcXferVersion52ADE0)
 	if err != nil {
@@ -74,8 +74,8 @@ func xferNPCNative52ADE0(cf *cryptfile.CryptFile, obj *server.Object) error {
 	if err := npcXferTail52ADE0(cf, obj, version); err != nil {
 		return err
 	}
-	if obj.Field34 != 0 && cf.ReadOnly() {
-		if err := monsterXferInventory4F3E30(cf, obj, version, obj.Field34); err != nil {
+	if obj.StateFrame != 0 && cf.ReadOnly() {
+		if err := monsterXferInventory4F3E30(cf, obj, version, obj.StateFrame); err != nil {
 			return err
 		}
 	}
@@ -87,7 +87,7 @@ func xferNPCNative52ADE0(cf *cryptfile.CryptFile, obj *server.Object) error {
 	if cf.ReadOnly() {
 		obj.StoreMonsterActionRefs(refs)
 	}
-	obj.Field34 = savedField34
+	obj.StateFrame = savedStateFrame
 	return nil
 }
 

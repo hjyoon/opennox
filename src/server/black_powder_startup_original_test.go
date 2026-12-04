@@ -133,21 +133,21 @@ func testBlackPowderOriginal(t *testing.T, row blackPowderRowOriginal) {
 	}
 	source := objs[0]
 	source.PosVec = rigidPointOriginal(i.Position)
-	source.Field32 = i.Creation
-	source.Field34 = i.Fuse
+	source.LifetimeStartFrame = i.Creation
+	source.StateFrame = i.Fuse
 	for n, p := range frames {
 		want[n] = bytes.Clone(p)
 		o := objs[n]
 		binary.LittleEndian.PutUint32(want[n][32+unsafe.Offsetof(o.PosVec):], row.Objects[n][0])
 		binary.LittleEndian.PutUint32(want[n][36+unsafe.Offsetof(o.PosVec):], row.Objects[n][1])
-		binary.LittleEndian.PutUint32(want[n][32+unsafe.Offsetof(o.Field34):], row.Objects[n][3])
+		binary.LittleEndian.PutUint32(want[n][32+unsafe.Offsetof(o.StateFrame):], row.Objects[n][3])
 	}
 	frame, fps, cache := i.Frame, i.FPS, i.Cache
 	random := prand.New(i.RNG)
 	state := func() blackPowderStateOriginal {
 		s := blackPowderStateOriginal{Objects: make([][6]uint32, 5), Cache: cache, Frame: frame, FPS: fps, RNG: random.Index()}
 		for n, o := range objs {
-			s.Objects[n] = [6]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), o.Field32, o.Field34, o.PendingSyncMask, uint32(o.ObjFlags)}
+			s.Objects[n] = [6]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), o.LifetimeStartFrame, o.StateFrame, o.PendingSyncMask, uint32(o.ObjFlags)}
 		}
 		return s
 	}

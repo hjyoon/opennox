@@ -106,12 +106,12 @@ func (w *rewardMarkerXferTestWorld4F74D0) deps() rewardMarkerXferDeps4F74D0[
 			w.events = append(w.events, "load-init-data")
 			return object.data
 		},
-		loadField34: func(object *rewardMarkerXferTestObject4F74D0) uint32 {
+		loadStateFrame: func(object *rewardMarkerXferTestObject4F74D0) uint32 {
 			w.field34Loads++
 			w.events = append(w.events, fmt.Sprintf("load-field34:%d", w.field34Loads))
 			return object.field34
 		},
-		storeField34: func(object *rewardMarkerXferTestObject4F74D0, value uint32) {
+		storeStateFrame: func(object *rewardMarkerXferTestObject4F74D0, value uint32) {
 			w.field34Stores++
 			object.field34 = value
 			w.events = append(w.events, "store-field34")

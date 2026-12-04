@@ -114,7 +114,7 @@ func TestPlayerDamagePlayerZapRayNative4E17B0HPAndHurt(t *testing.T) {
 						if observe && (player.StatusFlags != 0x20 || player.ObserveTarget() != nil) {
 							t.Fatal("real ObserveClear did not return possession")
 						}
-						if wantState == server.PlayerState30 && (ud.State2 != state || ud.Field41 != 1400 || target.Field34 != 1400) {
+						if wantState == server.PlayerState30 && (ud.State2 != state || ud.Field41 != 1400 || target.StateFrame != 1400) {
 							t.Fatal("real PlayerSetState animation/frame stores")
 						}
 						if owner == "NPC" && s.IsEnemyTo(target, source) && npcUD.PendingHitFrame != 1400 {

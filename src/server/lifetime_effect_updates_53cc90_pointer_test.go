@@ -48,7 +48,7 @@ func TestLifetimeEffectRawPointerContracts53CC90(t *testing.T) {
 			if c.withUpdate {
 				owner.UpdateData = unsafe.Pointer(&PlayerUpdateData{})
 			}
-			source := &Object{ObjOwner: owner, Field34: 100}
+			source := &Object{ObjOwner: owner, StateFrame: 100}
 			if c.nilOwner {
 				source.ObjOwner = nil
 			}

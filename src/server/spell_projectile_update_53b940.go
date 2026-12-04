@@ -48,7 +48,7 @@ func spellProjectileUpdate53B940(missile *Object, update *SpellProjectileUpdateD
 		lifetimeFrames = int32(lifetime)
 	}
 	frame := runtime.Frame()
-	if frame-missile.Field32 > uint32(lifetimeFrames) {
+	if frame-missile.LifetimeStartFrame > uint32(lifetimeFrames) {
 		runtime.SendPointFX(missile.PosVec)
 		runtime.Expire(missile)
 		return
@@ -63,9 +63,9 @@ func spellProjectileUpdate53B940(missile *Object, update *SpellProjectileUpdateD
 	if update.Target != nil && update.Target.ObjFlags.HasAny(object.FlagDestroyed|object.FlagDead) {
 		update.Target = nil
 	}
-	if update.Target == nil && (frame-missile.Field34 > runtime.TickRate()>>2 || missile.Field34 == missile.Field32) {
+	if update.Target == nil && (frame-missile.StateFrame > runtime.TickRate()>>2 || missile.StateFrame == missile.LifetimeStartFrame) {
 		update.Target = runtime.SearchTarget(missile, update.Field0, update.Spell12)
-		missile.Field34 = runtime.Frame()
+		missile.StateFrame = runtime.Frame()
 	}
 
 	var dx, dy float32

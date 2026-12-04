@@ -32,7 +32,7 @@ func TestArmorXferNativeLayout4F6860(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
+		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.HealthData", got: unsafe.Offsetof(server.Object{}.HealthData), pe32: 556, wide: 616},
 		{name: "Object.InitData", got: unsafe.Offsetof(server.Object{}.InitData), pe32: 692, wide: 760},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
@@ -116,7 +116,7 @@ func TestArmorXferNativeWrite4F6860PreservesPointersAndExactWire(t *testing.T) {
 	object.TeamVal.ID = server.TeamID(7)
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field34 = objectFrame
+	object.StateFrame = objectFrame
 	object.InitData = unsafe.Pointer(initData)
 	object.HealthData = health
 	object.UpdateData = unsafe.Pointer(update)
@@ -168,10 +168,10 @@ func TestArmorXferNativeWrite4F6860PreservesPointersAndExactWire(t *testing.T) {
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatalf("wire payload = %x, want %x", got, want.Bytes())
 	}
-	if object.Field34 != objectFrame || object.InitData != unsafe.Pointer(initData) ||
+	if object.StateFrame != objectFrame || object.InitData != unsafe.Pointer(initData) ||
 		object.HealthData != health || object.UpdateData != unsafe.Pointer(update) {
 		t.Fatalf("native records changed: Field34=%#x init=%p health=%p update=%p",
-			object.Field34, object.InitData, object.HealthData, object.UpdateData)
+			object.StateFrame, object.InitData, object.HealthData, object.UpdateData)
 	}
 }
 
@@ -252,7 +252,7 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
-	object.Field34 = originalCount
+	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.InitData = unsafe.Pointer(initData)
 	object.HealthData = health
@@ -317,7 +317,7 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 			object:  gotObject,
 			count:   count,
 		})
-		gotObject.Field34 = 0x11223344
+		gotObject.StateFrame = 0x11223344
 		return 1
 	}
 
@@ -343,8 +343,8 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 	}) {
 		t.Fatalf("inventory calls = %+v", inventoryCalls)
 	}
-	if object.Field34 != originalCount {
-		t.Fatalf("Field34 = %#x, want entry %#x", object.Field34, originalCount)
+	if object.StateFrame != originalCount {
+		t.Fatalf("Field34 = %#x, want entry %#x", object.StateFrame, originalCount)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) || object.InitData != unsafe.Pointer(initData) ||
 		object.HealthData != health || object.UpdateData != unsafe.Pointer(update) {

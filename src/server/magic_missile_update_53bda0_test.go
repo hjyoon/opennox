@@ -25,12 +25,12 @@ func TestMagicMissileUpdate53BDA0NativeLayoutAndHoming(t *testing.T) {
 	target := &Object{PosVec: types.Ptf(10, 20)}
 	update := &MissileUpdateData{Owner: owner, Target: target, SpellID: 50}
 	missile := &Object{
-		PosVec:     types.Ptf(10, 10),
-		Direction1: 77,
-		Direction2: 250,
-		Field32:    100,
-		SpeedCur:   8,
-		UpdateData: unsafe.Pointer(update),
+		PosVec:             types.Ptf(10, 10),
+		Direction1:         77,
+		Direction2:         250,
+		LifetimeStartFrame: 100,
+		SpeedCur:           8,
+		UpdateData:         unsafe.Pointer(update),
 	}
 	if ptrSize == 8 && (uintptr(unsafe.Pointer(update)) <= 0xffffffff || uintptr(unsafe.Pointer(target)) <= 0xffffffff) {
 		t.Fatal("expected missile and target pointers above 4 GiB")
@@ -69,7 +69,7 @@ func TestMagicMissileUpdate53BDA0RetargetAndExpiry(t *testing.T) {
 	oldTarget := &Object{ObjFlags: object.FlagDead}
 	newTarget := &Object{PosVec: types.Ptf(20, 0)}
 	update := &MissileUpdateData{Owner: owner, Target: oldTarget}
-	missile := &Object{UpdateData: unsafe.Pointer(update), Field32: 100, SpeedCur: 5}
+	missile := &Object{UpdateData: unsafe.Pointer(update), LifetimeStartFrame: 100, SpeedCur: 5}
 	frame, searches, collisions := uint32(103), 0, 0
 	runtime := MagicMissileUpdateRuntime53BDA0{
 		Frame: func() uint32 { return frame },

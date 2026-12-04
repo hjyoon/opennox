@@ -17,13 +17,13 @@ const (
 type objectReadOldDeps4F4170[O comparable, P comparable] struct {
 	readOnly func() int32
 
-	storeField34 func(O, uint32)
-	rwExtent     func(O)
-	loadFlags    func(O) uint32
-	rwU32        func(uint32) uint32
-	storeFlags   func(O, uint32)
-	setOn        func(O)
-	setOff       func(O)
+	storeStateFrame func(O, uint32)
+	rwExtent        func(O)
+	loadFlags       func(O) uint32
+	rwU32           func(uint32) uint32
+	storeFlags      func(O, uint32)
+	setOn           func(O)
+	setOff          func(O)
 
 	rwPositionX       func(O)
 	rwPositionY       func(O)
@@ -87,7 +87,7 @@ func objectReadOldVer4F4170[O comparable, P comparable](
 	deps objectReadOldDeps4F4170[O, P],
 ) int32 {
 	if deps.readOnly() == 1 {
-		deps.storeField34(object, 0)
+		deps.storeStateFrame(object, 0)
 	}
 	deps.rwExtent(object)
 
@@ -164,7 +164,7 @@ func objectReadOldVer4F4170[O comparable, P comparable](
 		}
 		count = deps.rwU8(count)
 		if deps.readOnly() == 1 {
-			deps.storeField34(object, uint32(count))
+			deps.storeStateFrame(object, uint32(count))
 		}
 	}
 

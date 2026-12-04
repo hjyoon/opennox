@@ -57,7 +57,7 @@ func TestMarkSlotNative52CBD0SharedCacheAndMoveBinding(t *testing.T) {
 				*data = server.PlayerUpdateData{TeleportMarkerCharges: 0x10203040}
 				*caster = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data), PosVec: types.Ptf(300, 500)}
 				*aim = server.Object{TypeInd: 321, PosVec: types.Ptf(330, 520)}
-				*marker = server.Object{Field34: 99, PosVec: types.Ptf(100, 200)}
+				*marker = server.Object{StateFrame: 99, PosVec: types.Ptf(100, 200)}
 				if unsafe.Sizeof(uintptr(0)) == 8 {
 					for _, ptr := range []unsafe.Pointer{unsafe.Pointer(caster), unsafe.Pointer(aim), unsafe.Pointer(marker), unsafe.Pointer(data)} {
 						if uintptr(ptr) <= math.MaxUint32 {
@@ -109,8 +109,8 @@ func TestMarkSlotNative52CBD0SharedCacheAndMoveBinding(t *testing.T) {
 				if mode == "immobile" {
 					wantCalls, wantPoint = 0, types.Ptf(100, 200)
 				}
-				if calls != wantCalls || marker.PosVec != wantPoint || marker.Field34 != 100 || data.TeleportMarkerCharges != wantCharges {
-					t.Fatalf("move/position/stamp/charges=%d/%v/%d/%08x", calls, marker.PosVec, marker.Field34, data.TeleportMarkerCharges)
+				if calls != wantCalls || marker.PosVec != wantPoint || marker.StateFrame != 100 || data.TeleportMarkerCharges != wantCharges {
+					t.Fatalf("move/position/stamp/charges=%d/%v/%d/%08x", calls, marker.PosVec, marker.StateFrame, data.TeleportMarkerCharges)
 				}
 			})
 		}

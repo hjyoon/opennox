@@ -290,8 +290,8 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 		if int32(in.Level) < 2 && uint32(flame.TypeInd) != typeIDs[0] {
 			t.Fatal("signed original level must select SmallFlame")
 		}
-		if flame.Field34 != 150+expectedDelays[i] || uint32(flame.ObjFlags)&0x00400000 == 0 {
-			t.Fatalf("actual decay deadline=%d original delay=%d", flame.Field34, expectedDelays[i])
+		if flame.StateFrame != 150+expectedDelays[i] || uint32(flame.ObjFlags)&0x00400000 == 0 {
+			t.Fatalf("actual decay deadline=%d original delay=%d", flame.StateFrame, expectedDelays[i])
 		}
 		if !flame.ObjFlags.Has(object.FlagPending) {
 			t.Fatal("ordinary CreateObjectAt pending flag was changed")

@@ -31,7 +31,7 @@ type pentagramUpdateHooks53BEF0[O comparable, D, P any] struct {
 	teleportInvisible   func(O, P)
 	isEnabled           func(O) bool
 	frame               func() uint32
-	storeField34        func(O, uint32)
+	storeStateFrame     func(O, uint32)
 }
 
 type pentagramTeleportHooks53C060[O, P any] struct {
@@ -173,12 +173,12 @@ func pentagramUpdate53BEF0[O comparable, D, P any](
 			hooks.storeState(update, 1)
 			hooks.storeAnimationFrame(update, 0)
 			hooks.storeAnimationTick(update, 0)
-			hooks.storeField34(pentagram, hooks.frame())
+			hooks.storeStateFrame(pentagram, hooks.frame())
 			hooks.storeState(destinationUpdate, 2)
 			hooks.storeAnimationFrame(destinationUpdate, 0)
 			hooks.storeAnimationTick(destinationUpdate, 0)
 			result = int32(hooks.frame())
-			hooks.storeField34(destination, uint32(result))
+			hooks.storeStateFrame(destination, uint32(result))
 		}
 	}
 	hooks.storeTriggered(update, 0)

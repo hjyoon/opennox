@@ -35,7 +35,7 @@ func TestInversionSpell52BEB0RealSelectorAndOwnershipService(t *testing.T) {
 			caster.PosVec = types.Ptf(300, 300)
 			missile.PosVec, missile.NewPos = caster.PosVec, caster.PosVec
 			missile.ObjClass, missile.ObjSubClass, missile.ObjFlags = object.ClassMissile, object.SubClass(object.MissileMagic), object.FlagActive
-			missile.Field32 = 123
+			missile.LifetimeStartFrame = 123
 			data, freeData := alloc.NewHigh(server.MissileUpdateData{})
 			t.Cleanup(freeData)
 			*data = server.MissileUpdateData{Owner: caster, Target: owner, SpellID: int32(spell.SPELL_MAGIC_MISSILE)}
@@ -60,10 +60,10 @@ func TestInversionSpell52BEB0RealSelectorAndOwnershipService(t *testing.T) {
 				t.Fatalf("real selector result=%d", got)
 			}
 			if mode == "targeted" {
-				if data.Target != caster || data.Owner != owner || missile.ObjOwner != owner || missile.Field32 != 712 || caster.OwnedFirst != nil || owner.OwnedFirst != missile {
-					t.Fatalf("real inversion ownership: update=%+v owner=%p frame=%d linked=%p/%p", *data, missile.ObjOwner, missile.Field32, caster.OwnedFirst, owner.OwnedFirst)
+				if data.Target != caster || data.Owner != owner || missile.ObjOwner != owner || missile.LifetimeStartFrame != 712 || caster.OwnedFirst != nil || owner.OwnedFirst != missile {
+					t.Fatalf("real inversion ownership: update=%+v owner=%p frame=%d linked=%p/%p", *data, missile.ObjOwner, missile.LifetimeStartFrame, caster.OwnedFirst, owner.OwnedFirst)
 				}
-			} else if *data != before || missile.ObjOwner != caster || missile.Field32 != 123 {
+			} else if *data != before || missile.ObjOwner != caster || missile.LifetimeStartFrame != 123 {
 				t.Fatal("inert missile changed native ownership")
 			}
 		})

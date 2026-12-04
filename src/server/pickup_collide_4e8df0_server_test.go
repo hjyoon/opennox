@@ -36,7 +36,7 @@ func TestPickupCollideNative4E8DF0InventoryResultAndArguments(t *testing.T) {
 	s := &Server{}
 	s.SetFrame(100)
 	s.SetTickRate(20)
-	item := &Object{Field32: 90}
+	item := &Object{LifetimeStartFrame: 90}
 	unit := &Object{ObjClass: 0x80}
 	called := 0
 	runtime := PickupCollideRuntime4E8DF0{
@@ -127,7 +127,7 @@ func TestPickupCollideNative4E8DF0Layouts(t *testing.T) {
 		want uintptr
 	}{
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
-		{"Object.Field32", unsafe.Offsetof(Object{}.Field32), wantFrame},
+		{"Object.Field32", unsafe.Offsetof(Object{}.LifetimeStartFrame), wantFrame},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"PlayerUpdateData.MovementFlags", unsafe.Offsetof(PlayerUpdateData{}.MovementFlags), wantMovement},
 	}

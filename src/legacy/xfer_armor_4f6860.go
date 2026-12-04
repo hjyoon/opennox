@@ -12,10 +12,10 @@ type armorXferDeps4F6860[
 	A comparable,
 	W any,
 ] struct {
-	loadField34  func(O) uint32
-	storeField34 func(O, uint32)
-	rwVersion    func(uint16) uint16
-	mapReadWrite func(O, int32) int32
+	loadStateFrame  func(O) uint32
+	storeStateFrame func(O, uint32)
+	rwVersion       func(uint16) uint16
+	mapReadWrite    func(O, int32) int32
 
 	readMode                  func() int32
 	applyLegacyEmptyModifiers func(O)
@@ -53,12 +53,12 @@ type armorXferDeps4F6860[
 // armorXfer4F6860 preserves the original PE32 transfer semantics while
 // keeping all object identities native-width. In particular it preserves:
 //
-//   - the entry Field34 cache, signed version gate, and sign-extended common version;
+//   - the entry StateFrame cache, signed version gate, and sign-extended common version;
 //   - one cached modifier-mode read and the exact-one pre-v11 shortcut;
 //   - four low-byte modifier-name transfers with live write-slot reloads;
 //   - the HP clamp, exact-one apply gate, short-circuit predicates, and live fallback loads;
 //   - the version-61 dummy byte, version-62 update field, and failure prefixes;
-//   - Field34 restoration only after the complete suffix succeeds.
+//   - StateFrame restoration only after the complete suffix succeeds.
 //
 // There are intentionally no nil guards. The original faults at the first
 // dereference reached in an invalid object-owned record. Stream callback
@@ -70,7 +70,7 @@ func armorXfer4F6860[
 	A comparable,
 	W any,
 ](object O, deps armorXferDeps4F6860[O, I, S, M, H, A, W]) int32 {
-	originalField34 := deps.loadField34(object)
+	savedStateFrame := deps.loadStateFrame(object)
 	versionWord := deps.rwVersion(armorXferCurrentVersion4F6860)
 	version := int16(versionWord)
 	if version > int16(armorXferCurrentVersion4F6860) {
@@ -159,12 +159,12 @@ func armorXfer4F6860[
 		deps.rwUpdateField4(deps.loadUpdateData(object))
 	}
 
-	liveField34 := deps.loadField34(object)
-	if liveField34 != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(liveField34)) == 0 {
+	inventoryCount := deps.loadStateFrame(object)
+	if inventoryCount != 0 && deps.readMode() == 1 {
+		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
 			return 0
 		}
 	}
-	deps.storeField34(object, originalField34)
+	deps.storeStateFrame(object, savedStateFrame)
 	return 1
 }

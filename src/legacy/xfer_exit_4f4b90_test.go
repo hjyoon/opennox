@@ -105,7 +105,7 @@ func (w *exitXferTestWorld4F4B90) deps() exitXferDeps4F4B90[
 			w.event("map-name-size")
 			return value
 		},
-		loadField34: func(object *exitXferTestObject4F4B90) uint32 {
+		loadStateFrame: func(object *exitXferTestObject4F4B90) uint32 {
 			w.field34Loads++
 			value := object.field34
 			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
@@ -164,7 +164,7 @@ func (w *exitXferTestWorld4F4B90) deps() exitXferDeps4F4B90[
 			w.event("transfer-inventory")
 			return w.inventoryResult
 		},
-		storeField34: func(object *exitXferTestObject4F4B90, value uint32) {
+		storeStateFrame: func(object *exitXferTestObject4F4B90, value uint32) {
 			w.field34Stores++
 			w.event("store-field34")
 			object.field34 = value

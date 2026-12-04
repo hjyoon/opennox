@@ -27,7 +27,7 @@ func TestToxicCloudCNativePointers53D850(t *testing.T) {
 		cloud := (*server.Object)(unsafe.Pointer(&cloudFrame[32]))
 		target := (*server.Object)(unsafe.Pointer(&targetFrame[32]))
 		data := (*server.ToxicCloudUpdateData)(unsafe.Pointer(&dataFrame[32]))
-		*cloud = server.Object{Field34: 11, UpdateData: unsafe.Pointer(data)}
+		*cloud = server.Object{StateFrame: 11, UpdateData: unsafe.Pointer(data)}
 		*target = server.Object{}
 		*data = server.ToxicCloudUpdateData{Duration: 2}
 		beforeCloud := append([]byte(nil), cloudFrame...)

@@ -34,7 +34,7 @@ func playerDieQuestNative54D2B0(unit *Object, update *PlayerUpdateData, runtime 
 		recordDeath:        func(unit *Object) unsafe.Pointer { return runtime.Quest.RecordDeath(unit) },
 		frame:              runtime.Frame,
 		loadPlayer:         func(update *PlayerUpdateData) *Player { return update.Player },
-		storeFrame:         func(update *PlayerUpdateData, value uint32) { update.Field137 = value },
+		storeFrame:         func(update *PlayerUpdateData, value uint32) { update.QuestEliminationFrame = value },
 		loadStage:          func(player *Player) uint16 { return uint16(player.field4688) },
 		loadGenerators:     func(player *Player) uint16 { return uint16(player.field4668) },
 		loadMonsters:       func(player *Player) uint16 { return uint16(player.field4664) },

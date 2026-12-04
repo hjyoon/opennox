@@ -72,7 +72,7 @@ func clientQuestPacket(data []byte) int {
 	case 1:
 		Nox_xxx_clientPlaySoundSpecial_452D80(1008, 100)
 		if player := lookupPlayerByNetCode417040(uint32(word(2))); player != nil && !noxflags.HasGame(noxflags.GameHost) {
-			player.Field4792 = 1
+			player.QuestParticipation = 1
 		}
 	case 2:
 		showQuestGameOver(&data[0])

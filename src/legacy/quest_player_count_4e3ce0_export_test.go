@@ -43,7 +43,7 @@ func TestQuestPlayerCount4E3CE0CEntryNativePointersAndExactState(t *testing.T) {
 		t.Cleanup(freeUnit)
 		update.Player = player
 		*unit = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
-		player.PlayerUnit, player.PlayerInd, player.Field4792 = unit, uint8(indices[i]), state
+		player.PlayerUnit, player.PlayerInd, player.QuestParticipation = unit, uint8(indices[i]), state
 		if unsafe.Sizeof(uintptr(0)) > 4 {
 			for _, ptr := range []unsafe.Pointer{unsafe.Pointer(player), unsafe.Pointer(update), unsafe.Pointer(unit)} {
 				if uintptr(ptr) <= math.MaxUint32 {
@@ -70,7 +70,7 @@ func TestQuestPlayerCount4E3CE0CEntryNativePointersAndExactState(t *testing.T) {
 			t.Fatalf("host=%t noRendering=%t C entry = %d, want %d", tc.host, tc.noRendering, got, tc.want)
 		}
 		for i, player := range srv.Players.List() {
-			if player.Field4792 != states[i] || player.PlayerInd != uint8(indices[i]) ||
+			if player.QuestParticipation != states[i] || player.PlayerInd != uint8(indices[i]) ||
 				player.PlayerUnit == nil || player.PlayerUnit.UpdateData == nil ||
 				(*server.PlayerUpdateData)(player.PlayerUnit.UpdateData).Player != player {
 				t.Fatal("read-only C count changed native player fields")

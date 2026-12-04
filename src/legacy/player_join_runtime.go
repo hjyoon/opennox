@@ -77,7 +77,7 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		for peer := world.Players.FirstUnit(); peer != nil; peer = world.NextPlayerUnit4DA7F0(peer) {
-			if peer.UpdateDataPlayer().Player.Field4792 == 1 {
+			if peer.UpdateDataPlayer().Player.QuestParticipation == 1 {
 				world.QuestNotifyPlayer4D9D20(int(index), peer)
 			}
 		}
@@ -115,7 +115,7 @@ func sendIncomingObjectiveStatus4DDF60(world *server.Server, index int32) {
 // layout. GAME.EXE writes PE32 +552 before the incoming Quest callbacks; that
 // offset is inside RespawnMarkers after native pointers widen the structure.
 func playerIncomingQuest4DDF60(unit *server.Object) {
-	(*server.PlayerUpdateData)(unit.UpdateData).Field138 = 1
+	(*server.PlayerUpdateData)(unit.UpdateData).QuestSavePending = 1
 }
 
 func aliasTable57B920(data unsafe.Pointer) netalias.Table {

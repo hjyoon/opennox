@@ -19,7 +19,7 @@ func questCanJoinNative4E4100(deps questCanJoinNativeDeps4E4100) uint32 {
 		if deps.gameHost() && deps.noRendering() && update.Player.PlayerInd == HostPlayerIndex {
 			continue
 		}
-		if update.Player.Field4792 != 0 {
+		if update.Player.QuestParticipation != 0 {
 			count++
 		}
 	}

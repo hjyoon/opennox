@@ -14,13 +14,13 @@ func TestDoorCheckKey4E8910NativeUsesLowTypeWordAndNamedDoorFields(t *testing.T)
 
 	key := &Object{TypeInd: 2, ObjClass: object.ClassKey}
 	unit := &Object{InvFirstItem: key}
-	data := &DoorUpdateData{LockCode: 2, TileX: 0x1020304, TileY: -17, QuestSync: 0xa5}
+	data := &DoorUpdateData{LockCode: 2, TileX: 0x1020304, TileY: -17, QuestUnlockSync: 0xa5}
 	door := &Object{UpdateData: unsafe.Pointer(data)}
 
 	if got := s.DoorCheckKey(unit, door); got != key {
 		t.Fatalf("result = %p, want key %p", got, key)
 	}
-	if data.LockCode != 2 || data.TileX != 0x1020304 || data.TileY != -17 || data.QuestSync != 0xa5 {
+	if data.LockCode != 2 || data.TileX != 0x1020304 || data.TileY != -17 || data.QuestUnlockSync != 0xa5 {
 		t.Fatalf("door update data changed: %+v", data)
 	}
 	if key.TypeInd != 2 || key.ObjClass != object.ClassKey || unit.InvFirstItem != key {

@@ -32,8 +32,8 @@ type mapTransitionPlayerInitHooks4FC6D0[Unit comparable, UpdateData, Player any]
 
 	loadUpdateData          func(Unit) UpdateData
 	loadPlayer              func(UpdateData) Player
-	loadPlayerField4792     func(Player) int32
-	loadUpdateField138      func(UpdateData) int32
+	loadQuestParticipation  func(Player) int32
+	loadQuestSavePending    func(UpdateData) int32
 	loadPlayerIndex         func(Player) uint8
 	loadPlayerStatusLowByte func(Player) uint8
 
@@ -82,7 +82,7 @@ func mapTransitionPlayerInit4FC6D0[Unit comparable, UpdateData, Player any](hook
 					for unit != nilUnit {
 						ud := hooks.loadUpdateData(unit)
 						player := hooks.loadPlayer(ud)
-						if hooks.loadPlayerField4792(player) == 1 && hooks.loadUpdateField138(ud) == 0 {
+						if hooks.loadQuestParticipation(player) == 1 && hooks.loadQuestSavePending(ud) == 0 {
 							player = hooks.loadPlayer(ud)
 							index := hooks.loadPlayerIndex(player)
 							if hooks.savePlayerData(path, index) != 0 {

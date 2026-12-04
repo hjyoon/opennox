@@ -54,7 +54,7 @@ func playerLeaveObserver_4E6AA0(pl *server.Player, h playerLeaveObserverHooks_4E
 	}
 	if h.gameFlag(noxflags.GameModeQuest) {
 		for it := h.firstPlayerUnit(); it != nil; it = h.nextPlayerUnit(it) {
-			if it.UpdateDataPlayer().Player.Field4792 == 1 {
+			if it.UpdateDataPlayer().Player.QuestParticipation == 1 {
 				h.reportEnchant(ntype.PlayerInd(pl.PlayerInd), it)
 			}
 		}

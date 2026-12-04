@@ -39,7 +39,7 @@ func QuestScore4D66E0(generators, secrets, monsters, stage uint32, exponent floa
 // ABI. Unsigned accumulation and binary32 scaling match GAME.EXE 004D6540.
 func (s *Server) QuestPlayerScore4D6540(ind ntype.PlayerInd, exponent float64) uint32 {
 	target := s.Players.ByInd(ind)
-	if target == nil || target.Field4792 == 0 {
+	if target == nil || target.QuestParticipation == 0 {
 		return 0
 	}
 
@@ -101,7 +101,7 @@ func (s *Server) SendQuestStats4D6770(recipient ntype.PlayerInd, questCounter ui
 	entries := 0
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
 		player := (*PlayerUpdateData)(unit.UpdateData).Player
-		if player.Field4792 != 1 || entries >= questStatsMaxPlayers4D6770 {
+		if player.QuestParticipation != 1 || entries >= questStatsMaxPlayers4D6770 {
 			continue
 		}
 		off := 6 + entries*14

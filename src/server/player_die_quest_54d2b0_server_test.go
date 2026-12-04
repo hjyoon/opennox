@@ -48,7 +48,7 @@ func TestPlayerDieNative54D2B0QuestLivesAndZeroLifeSequence(t *testing.T) {
 		r.Quest.SendStats = func(index uint8, packet [14]byte) {
 			events = append(events, "stats")
 			want := [14]byte{0xf0, 2, 0x34, 0x12, 0x78, 0x56, 0xbc, 0x9a, 0xf0, 0xde}
-			if index != 31 || packet != want || p.field4660 != math.MaxUint32 || update.Field137 != 1000 {
+			if index != 31 || packet != want || p.field4660 != math.MaxUint32 || update.QuestEliminationFrame != 1000 {
 				t.Fatalf("pre-reset stats = %d/%x", index, packet)
 			}
 		}
@@ -64,7 +64,7 @@ func TestPlayerDieNative54D2B0QuestLivesAndZeroLifeSequence(t *testing.T) {
 		want := []string{"ankh", "audio:" + string(rune(playerDieMaleSound54D2B0)), "state", "shadow", "notify", "mana", "buff", "abilities", "spells", "buff"}
 		if lives != 0 {
 			want = append(want, "record")
-			if update.ExtraLives != lives-1 || p.field4660 != 0 || p.field4692 != 0x80000023 || update.Field137 != 0 || update.RespawnMarkers[31] != 0x77 {
+			if update.ExtraLives != lives-1 || p.field4660 != 0 || p.field4692 != 0x80000023 || update.QuestEliminationFrame != 0 || update.RespawnMarkers[31] != 0x77 {
 				t.Fatalf("positive-life state = %d/%d/%#x", update.ExtraLives, p.field4660, p.field4692)
 			}
 		} else {
@@ -134,7 +134,7 @@ func TestPlayerDieQuestNative54D2B0NativeZeroLifeLinksAndReturn(t *testing.T) {
 	r := playerDieQuestRuntimeTest54D2B0(t, &events)
 	r.Frame = func() uint32 { entry.Player = packetPlayer; return 0xffffffff }
 	r.Quest.SendStats = func(index uint8, packet [14]byte) {
-		if index != 7 || binary.LittleEndian.Uint16(packet[8:]) != 0xdef0 || entry.Field137 != math.MaxUint32 {
+		if index != 7 || binary.LittleEndian.Uint16(packet[8:]) != 0xdef0 || entry.QuestEliminationFrame != math.MaxUint32 {
 			t.Fatal("frame-before-Player/stat narrowing")
 		}
 		unit.UpdateData = unsafe.Pointer(live)
@@ -182,7 +182,7 @@ func TestPlayerDieQuestNative54D2B0PreservesMissingPlayerFault(t *testing.T) {
 	r.Frame = func() uint32 { events = append(events, "frame"); return 123 }
 	update.Player = nil
 	defer func() {
-		if recover() == nil || !reflect.DeepEqual(events, []string{"frame"}) || update.Field137 != 123 || update.ExtraLives != 0 {
+		if recover() == nil || !reflect.DeepEqual(events, []string{"frame"}) || update.QuestEliminationFrame != 123 || update.ExtraLives != 0 {
 			t.Fatalf("missing Player fault prefix/state = %v/%+v", events, update)
 		}
 	}()

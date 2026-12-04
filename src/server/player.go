@@ -762,7 +762,7 @@ type Player struct {
 	Field4700           uint32       // 1175, 4700
 	NameFinal           [28]uint16   // 4704, server-approved player name // TODO: size is a wild guess
 	SaveNameBuf         [32]byte     // 1190, 4760; fixed GAME.EXE map-name save buffer
-	Field4792           uint32       // 1198, 4792
+	QuestParticipation  uint32       // PE32 offset 4792. Cleared at 004D6CE4 and assigned at 004D6D4D.
 	QuestAnkhs          [5]*Object   // 1199, 4796; active Quest Ankh sources
 	QuestClientRank     uint32       // first tail word, low byte is a rank value
 	QuestClientDetails  uint32       // second tail word, Quest details packet

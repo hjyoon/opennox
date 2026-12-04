@@ -44,7 +44,7 @@ func e2eReadQuestDeathState(unit *server.Object) (e2eQuestDeathState, error) {
 	}
 	update, player := unit.UpdateDataPlayer(), unit.ControllingPlayer()
 	state := e2eQuestDeathState{
-		lives: update.ExtraLives, gold: player.GoldVal, blocker: update.Field137,
+		lives: update.ExtraLives, gold: player.GoldVal, blocker: update.QuestEliminationFrame,
 		health: unit.HealthData.Cur, maximum: unit.HealthData.Max, state: update.State, flags: unit.Flags(),
 	}
 	for _, member := range []struct {

@@ -35,9 +35,9 @@ type QuestWarpGateRuntime4D71F0 struct {
 	PriMessage              func(*Object, strman.ID, byte)
 }
 
-// QuestExitTimeout4D71F0 preserves GAME.EXE 004D71F0. Once the unsigned
-// 9000-frame countdown expires, a multiplayer party occupying an exit opens
-// the Quest doors and broadcasts their state.
+// QuestExitTimeout4D71F0 preserves GAME.EXE 004D71F0. After 9000 frames,
+// a multiplayer party with a player at the exit can share silver keys.
+// The server broadcasts the new sharing state.
 func (s *Server) QuestExitTimeout4D71F0(runtime QuestWarpGateRuntime4D71F0) uint32 {
 	start := runtime.ExitCountdownStart()
 	if start == 0 || s.Frame()-start < questExitTimeoutFrames4D71F0 {
@@ -60,11 +60,11 @@ func (s *Server) QuestExitTimeout4D71F0(runtime QuestWarpGateRuntime4D71F0) uint
 		return uint32(players)
 	}
 	runtime.StoreExitCountdownStart(0)
-	if s.Doors.Sub_4D72C0() {
+	if s.Doors.QuestSilverKeySharing_4D72C0() {
 		return 1
 	}
-	s.Doors.Sub_4D72B0(true)
-	return uint32(s.Sub_4D7280(255, s.Doors.Sub_4D72C0()))
+	s.Doors.SetQuestSilverKeySharing_4D72B0(true)
+	return uint32(s.SendQuestSilverKeySharing_4D7280(255, s.Doors.QuestSilverKeySharing_4D72C0()))
 }
 
 // QuestLeaveWarpGate4D7480 preserves GAME.EXE 004D7480. The destination is
@@ -103,7 +103,7 @@ func (s *Server) QuestSetWarpEnabled4D7520(enabled int32, runtime QuestWarpGateR
 
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
 		update := (*PlayerUpdateData)(unit.UpdateData)
-		if update.Player.Field4792 != 0 && update.QuestWarpGate != nil {
+		if update.Player.QuestParticipation != 0 && update.QuestWarpGate != nil {
 			s.QuestLeaveWarpGate4D7480(unit, runtime)
 		}
 	}
@@ -138,7 +138,7 @@ func (s *Server) QuestCheckWarpGate4D7600(runtime QuestWarpGateRuntime4D71F0) {
 	inGate := 0
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
 		update := (*PlayerUpdateData)(unit.UpdateData)
-		if update.Player.Field4792 != 0 && update.QuestWarpGate != nil {
+		if update.Player.QuestParticipation != 0 && update.QuestWarpGate != nil {
 			inGate++
 		}
 	}
@@ -152,7 +152,7 @@ func (s *Server) QuestCheckWarpGate4D7600(runtime QuestWarpGateRuntime4D71F0) {
 	}
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
 		update := (*PlayerUpdateData)(unit.UpdateData)
-		if update.Player.Field4792 != 0 && update.QuestWarpGate != nil {
+		if update.Player.QuestParticipation != 0 && update.QuestWarpGate != nil {
 			s.QuestLeaveWarpGate4D7480(unit, runtime)
 			runtime.PriMessage(unit, message, 0)
 		}

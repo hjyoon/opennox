@@ -88,7 +88,7 @@ func buildQuestStatsPlayers(columns *questStatsColumnStorage, header []byte) {
 		index := 0
 		srv := GetServer().S()
 		for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
-			if player.Field4792 == 0 {
+			if player.QuestParticipation == 0 {
 				continue
 			}
 			dst := unsafe.Slice((*byte)(unsafe.Pointer(names[index])), nameSize)

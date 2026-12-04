@@ -477,9 +477,9 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
 		if pl.PlayerUnit != nil {
 			legacy.Sub_506740(pl.PlayerUnit)
 		}
-		if pl.Field4792 != 0 && pl.PlayerUnit != nil && noxflags.HasGame(noxflags.GameModeQuest) {
+		if pl.QuestParticipation != 0 && pl.PlayerUnit != nil && noxflags.HasGame(noxflags.GameModeQuest) {
 			s.Audio.EventObj(sound.SoundQuestPlayerExitGame, pl.PlayerUnit, 0, 0)
-			pl.Field4792 = 0
+			pl.QuestParticipation = 0
 			if legacy.Nox_xxx_player_4E3CE0() == 0 {
 				v5 := legacy.Nox_xxx_getQuestMapFile_4D0F60()
 				s.nox_game_setQuestStage_4E3CD0(0)
@@ -593,7 +593,7 @@ func findPlayerWithFewerKeys() *server.Object {
 		}
 		u := pl.PlayerUnit
 		ud := u.UpdateDataPlayer()
-		if ud.Player.Field4792 != 1 {
+		if ud.Player.QuestParticipation != 1 {
 			continue
 		}
 		hasKeys := 0

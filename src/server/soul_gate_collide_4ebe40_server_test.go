@@ -66,7 +66,7 @@ func TestSoulGateCollide4EBE40NativeLayout(t *testing.T) {
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayerPointer},
 		{"PlayerUpdateData.SoulGate", unsafe.Offsetof(PlayerUpdateData{}.SoulGate), wantSoulGate},
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
-		{"Player.Field4792", unsafe.Offsetof(Player{}.Field4792), wantQuestState},
+		{"Player.Field4792", unsafe.Offsetof(Player{}.QuestParticipation), wantQuestState},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
 	}
 	for _, check := range checks {
@@ -90,7 +90,7 @@ func TestSoulGateCollideNative4EBE40BindsNativeFieldsAndCachesPointers(t *testin
 		UpdateData: unsafe.Pointer(targetUpdate),
 	}
 	readyUpdate := &PlayerUpdateData{
-		Player:   &Player{Field4792: soulGateReadyState4EBE40},
+		Player:   &Player{QuestParticipation: soulGateReadyState4EBE40},
 		SoulGate: source,
 	}
 	ready := &Object{UpdateData: unsafe.Pointer(readyUpdate)}

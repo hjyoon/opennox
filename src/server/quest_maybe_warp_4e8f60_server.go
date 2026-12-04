@@ -38,7 +38,7 @@ func questMaybeWarpNative4E8F60(deps questMaybeWarpNativeDeps4E8F60) int32 {
 			return player.PlayerInd
 		},
 		loadQuestState: func(player *Player) uint32 {
-			return player.Field4792
+			return player.QuestParticipation
 		},
 		loadQuestWarpGate: func(update *PlayerUpdateData) *Object {
 			return update.QuestWarpGate

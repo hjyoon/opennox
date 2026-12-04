@@ -16,7 +16,7 @@ func TestExitCollideNativeHelpers4E9090PreserveFixedWidthState(t *testing.T) {
 		t.Fatalf("CurTraps = %08x, want a1b2c3fe", update.CurTraps)
 	}
 
-	player := &Player{Field4792: 1, field4652: ^uint32(0), field4692: 0x10}
+	player := &Player{QuestParticipation: 1, field4652: ^uint32(0), field4692: 0x10}
 	unit := &Object{UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: player})}
 	server := &Server{}
 	server.exitCollideRecordProgress4D60E0(unit)
@@ -24,7 +24,7 @@ func TestExitCollideNativeHelpers4E9090PreserveFixedWidthState(t *testing.T) {
 		t.Fatalf("progress = (%08x,%08x), want (00000000,00000011)", player.field4652, player.field4692)
 	}
 
-	player.Field4792 = 2
+	player.QuestParticipation = 2
 	player.field4652 = 9
 	player.field4692 = 0x20
 	server.exitCollideRecordProgress4D60E0(unit)
@@ -33,7 +33,7 @@ func TestExitCollideNativeHelpers4E9090PreserveFixedWidthState(t *testing.T) {
 	}
 
 	unit.ObjFlags = 0x20
-	player.Field4792 = 1
+	player.QuestParticipation = 1
 	server.exitCollideRecordProgress4D60E0(unit)
 	if player.field4652 != 9 || player.field4692 != 0x20 {
 		t.Fatalf("flagged unit changed progress to (%d,%08x)", player.field4652, player.field4692)

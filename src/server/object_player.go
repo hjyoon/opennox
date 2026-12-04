@@ -128,8 +128,8 @@ type PlayerUpdateData struct {
 	RespawnMarkers        [32]byte           // 113..120, 452..483; indexed by PlayerInd in Quest respawn
 	QuestPlayerFlagsA     [32]byte           // 121..128, 484..515; indexed by PlayerInd
 	QuestPlayerFlagsB     [32]byte           // 129..136, 516..547; indexed by PlayerInd
-	Field137              uint32             // 137, 548, TODO: some timestamp
-	Field138              uint32             // 138, 552
+	QuestEliminationFrame uint32             // PE32 offset 548. Elimination frame set at 0054D6D0 and read by 004F7EF0.
+	QuestSavePending      uint32             // PE32 offset 552. Set at 004DDF9D while the incoming character save is pending.
 }
 
 func (obj *Object) ChangeScore(val int) {

@@ -34,7 +34,7 @@ func TestQuestCanJoinCEntry4E4100PreservesHighPlayerPointers(t *testing.T) {
 		noxflags.ResetEngine()
 		noxflags.SetEngine(oldEngine)
 	})
-	if got := Sub_4E4100(); got != 1 {
+	if got := QuestCanJoin_4E4100(); got != 1 {
 		t.Fatalf("empty C entry = %d, want 1", got)
 	}
 	for i, state := range []uint32{1, 2, math.MaxUint32, 3, 0x80000000, 7, 1} {
@@ -49,7 +49,7 @@ func TestQuestCanJoinCEntry4E4100PreservesHighPlayerPointers(t *testing.T) {
 		update.Player = player
 		*unit = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 		player.PlayerUnit = unit
-		player.Field4792 = state
+		player.QuestParticipation = state
 		if unsafe.Sizeof(uintptr(0)) > 4 {
 			for _, pointer := range []unsafe.Pointer{unsafe.Pointer(player), unsafe.Pointer(update), unsafe.Pointer(unit)} {
 				if uintptr(pointer) <= math.MaxUint32 {
@@ -61,10 +61,10 @@ func TestQuestCanJoinCEntry4E4100PreservesHighPlayerPointers(t *testing.T) {
 		if i >= 5 {
 			want = 0
 		}
-		if got := Sub_4E4100(); got != want {
+		if got := QuestCanJoin_4E4100(); got != want {
 			t.Fatalf("C entry with %d players = %d, want %d", i+1, got, want)
 		}
-		if player.Field4792 != state || player.PlayerUnit != unit || update.Player != player ||
+		if player.QuestParticipation != state || player.PlayerUnit != unit || update.Player != player ||
 			unit.UpdateData != unsafe.Pointer(update) {
 			t.Fatal("C entry mutated native player fields")
 		}

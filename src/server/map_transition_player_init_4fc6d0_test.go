@@ -154,12 +154,12 @@ func (w *mapTransitionPlayerInitTestWorld4FC6D0) hooks() mapTransitionPlayerInit
 			w.record(fmt.Sprintf("player:%s:%s", data, player))
 			return player
 		},
-		loadPlayerField4792: func(player string) int32 {
+		loadQuestParticipation: func(player string) int32 {
 			value := w.playerField4792[player]
 			w.record(fmt.Sprintf("field4792:%s:%d", player, value))
 			return value
 		},
-		loadUpdateField138: func(data string) int32 {
+		loadQuestSavePending: func(data string) int32 {
 			value := w.updateField138[data]
 			w.record(fmt.Sprintf("field138:%s:%d", data, value))
 			return value

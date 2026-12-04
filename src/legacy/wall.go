@@ -172,12 +172,12 @@ func sub_57B500(x_cgo, y_cgo int32, flags C.char) C.char {
 
 //export sub_4D72C0
 func sub_4D72C0() C.int {
-	return C.int(bool2int(GetServer().S().Doors.Sub_4D72C0()))
+	return C.int(bool2int(GetServer().S().Doors.QuestSilverKeySharing_4D72C0()))
 }
 
 //export sub_4D72B0
 func sub_4D72B0(v C.int) {
-	GetServer().S().Doors.Sub_4D72B0(v != 0)
+	GetServer().S().Doors.SetQuestSilverKeySharing_4D72B0(v != 0)
 }
 
 //export nox_xxx_wallFlags

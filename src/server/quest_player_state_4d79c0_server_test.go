@@ -27,7 +27,7 @@ func newQuestPlayerStateFixture4D79C0(count int) *questPlayerStateFixture4D79C0 
 	f.server.Players.list = make([]Player, count)
 	for index := 0; index < count; index++ {
 		player := &f.server.Players.list[index]
-		*player = Player{Active: 1, PlayerInd: uint8(index), Field4792: 1}
+		*player = Player{Active: 1, PlayerInd: uint8(index), QuestParticipation: 1}
 		f.updates[index].Player = player
 		f.units[index] = Object{
 			ObjClass:   object.ClassPlayer,
@@ -134,7 +134,7 @@ func TestQuestPlayerStateExpire4D7A80UsesExactQuestStateStrictDeadlineAndUnsigne
 	f := newQuestPlayerStateFixture4D79C0(2)
 	f.server.SetFrame(4)
 	f.server.SetTickRate(2)
-	f.server.Players.list[1].Field4792 = 2
+	f.server.Players.list[1].QuestParticipation = 2
 
 	var timestamps [questPlayerStateSlots4D79C0]uint32
 	timestamps[0] = 123

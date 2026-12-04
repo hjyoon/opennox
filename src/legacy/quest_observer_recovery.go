@@ -8,7 +8,7 @@ func questObserverReadyPlayer4D7150(unit *server.Object) *server.Player {
 		return nil
 	}
 	player := update.Player
-	if player.StatusFlags&0x11 != 0x11 || player.Field4792 != 1 ||
+	if player.StatusFlags&0x11 != 0x11 || player.QuestParticipation != 1 ||
 		update.QuestExit != nil || update.QuestWarpGate != nil {
 		return nil
 	}

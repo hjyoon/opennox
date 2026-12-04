@@ -68,7 +68,7 @@ func playerRespawnNative4F7EF0(
 		},
 		gameFlag: deps.gameFlag,
 		loadQuestBlock: func(update *PlayerUpdateData) uint32 {
-			return update.Field137
+			return update.QuestEliminationFrame
 		},
 		storePlayerDone: func(player *Player, value uint32) {
 			player.Field4700 = value

@@ -108,7 +108,7 @@ func clientRankDisplayQuest() byte {
 	for i := range count {
 		row := clientRankPlayerAt(i)
 		player := lookupPlayerByNetCode417040(row.NetCode)
-		if player == nil || player.Field4792 == 0 {
+		if player == nil || player.QuestParticipation == 0 {
 			continue
 		}
 		color := byte(9)

@@ -201,5 +201,5 @@ func MonsterGeneratorDieNative54E630(source *Object, runtime MonsterGeneratorDea
 func (obj *Object) ObserveSpecialDeathPlayer54E460() [4]uint32 {
 	update := obj.UpdateDataPlayer()
 	player := update.Player
-	return [4]uint32{player.field4668, player.field4692, uint32(update.ExtraLives), uint32(update.Field137)}
+	return [4]uint32{player.field4668, player.field4692, uint32(update.ExtraLives), uint32(update.QuestEliminationFrame)}
 }

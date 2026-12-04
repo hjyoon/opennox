@@ -313,7 +313,7 @@ func submitQuestResetVote506B00(kind int32, unit *server.Object) *gameVote {
 		return nil
 	}
 	voter := game4VotePlayer(unit)
-	if voter == nil || voter.PlayerInd >= 32 || voter.Field4792 == 0 {
+	if voter == nil || voter.PlayerInd >= 32 || voter.QuestParticipation == 0 {
 		return nil
 	}
 	vote := game4VoteFind(uint32(kind), nil)
@@ -333,11 +333,11 @@ func submitQuestKickVote506B80(kind int32, unit *server.Object, name *uint16) *g
 		return nil
 	}
 	voter := game4VotePlayer(unit)
-	if voter == nil || voter.PlayerInd >= 32 || voter.Field4792 == 0 {
+	if voter == nil || voter.PlayerInd >= 32 || voter.QuestParticipation == 0 {
 		return nil
 	}
 	targetPlayer := game4VoteFindPlayer(name)
-	if targetPlayer == nil || targetPlayer.PlayerInd == 31 || targetPlayer.Field4792 == 0 || targetPlayer.PlayerUnit == nil || targetPlayer.PlayerUnit == unit {
+	if targetPlayer == nil || targetPlayer.PlayerInd == 31 || targetPlayer.QuestParticipation == 0 || targetPlayer.PlayerUnit == nil || targetPlayer.PlayerUnit == unit {
 		return nil
 	}
 	target := targetPlayer.PlayerUnit
@@ -465,7 +465,7 @@ func game4VoteQuestPlayerCount() uint32 {
 		if p == nil {
 			continue
 		}
-		if (!noxflags.HasGame(noxflags.GameHost) || !noxflags.HasEngine(noxflags.EngineNoRendering) || p.PlayerInd != 31) && p.Field4792 == 1 {
+		if (!noxflags.HasGame(noxflags.GameHost) || !noxflags.HasEngine(noxflags.EngineNoRendering) || p.PlayerInd != 31) && p.QuestParticipation == 1 {
 			count++
 		}
 	}
@@ -478,7 +478,7 @@ func updateQuestResetVote507090(vote *gameVote) {
 	}
 	for unit := GetServer().S().Players.FirstUnit(); unit != nil; unit = GetServer().S().NextPlayerUnit4DA7F0(unit) {
 		p := game4VotePlayer(unit)
-		if p != nil && p.Field4792 == 1 {
+		if p != nil && p.QuestParticipation == 1 {
 			playerRespawnCall4F7EF0(p.PlayerUnit)
 		}
 	}
@@ -493,7 +493,7 @@ func updateQuestKickVote507100(vote *gameVote) {
 		return
 	}
 	target := game4VotePlayer(vote.target)
-	if target == nil || target.Field4792 == 0 {
+	if target == nil || target.QuestParticipation == 0 {
 		removeVote5067B0(vote)
 		return
 	}

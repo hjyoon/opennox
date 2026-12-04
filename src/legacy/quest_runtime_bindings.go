@@ -145,7 +145,7 @@ func Sub_4D9CF0(recipient int) {
 	sendQuestStartNotice(int32(recipient))
 }
 
-func Sub_4E4100() uint32 {
+func QuestCanJoin_4E4100() uint32 {
 	return uint32(GetServer().S().QuestCanJoin4E4100())
 }
 

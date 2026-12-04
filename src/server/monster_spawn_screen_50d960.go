@@ -160,7 +160,7 @@ func (s *Server) MonsterSpawnCullDistant50D8D0(rt MonsterSpawnDeleteRuntime50E21
 		for unit := rt.FirstPlayerUnit(); unit != nil; unit = rt.NextPlayerUnit(unit) {
 			update := unit.UpdateDataPlayer()
 			player := update.Player
-			if player != nil && player.Field4792 == 1 && update.QuestExit == nil && rt.Distance(unit, link.Object) < 700 {
+			if player != nil && player.QuestParticipation == 1 && update.QuestExit == nil && rt.Distance(unit, link.Object) < 700 {
 				keep = true
 			}
 		}
@@ -196,7 +196,7 @@ func (s *Server) MonsterSpawnCanPlaceWithRuntime50DE80(point types.Pointf, rt Mo
 	maximum := monsterSpawnLimit50D960(rt.MaxOnscreen())
 	for unit := rt.FirstPlayerUnit(); unit != nil; unit = rt.NextPlayerUnit(unit) {
 		player := unit.UpdateDataPlayer().Player
-		if player == nil || player.Field4792 == 0 {
+		if player == nil || player.QuestParticipation == 0 {
 			continue
 		}
 		rect := monsterSpawnPlayerRect50DE80(player, unit)
@@ -227,7 +227,7 @@ func (s *Server) MonsterSpawnCullVisible50D960(rt MonsterSpawnDeleteRuntime50E21
 		}
 		index := player.PlayerInd
 		counts[index] = 0
-		if player.Field4792 == 0 {
+		if player.QuestParticipation == 0 {
 			continue
 		}
 		rect := monsterSpawnPlayerRect50DE80(player, unit)

@@ -119,12 +119,12 @@ func playerObserverMustLeaveForGameState_4E62F0(
 }
 
 type playerObserverQuestHooks_4E62F0 struct {
-	loading func(*server.Object)
-	join    func() uint32
-	joined  func(*server.Object)
-	full    func(*server.Object)
-	field79 func(*server.Object)
-	leave   func(*server.Player)
+	loading       func(*server.Object)
+	join          func() uint32
+	joined        func(*server.Object)
+	full          func(*server.Object)
+	leaveWarpGate func(*server.Object)
+	leave         func(*server.Player)
 }
 
 // playerObserverHandleQuest_4E62F0 returns true when the current control event
@@ -137,13 +137,13 @@ func playerObserverHandleQuest_4E62F0(
 	event *server.PlayerCtrl,
 	h playerObserverQuestHooks_4E62F0,
 ) bool {
-	if ud.Player.Field4792 == 0 {
-		if ud.Field138 == 1 {
+	if ud.Player.QuestParticipation == 0 {
+		if ud.QuestSavePending == 1 {
 			h.loading(unit)
 		} else {
-			value := h.join()
-			ud.Player.Field4792 = value
-			if ud.Player.Field4792 == 1 {
+			joinAllowed := h.join()
+			ud.Player.QuestParticipation = joinAllowed
+			if ud.Player.QuestParticipation == 1 {
 				h.joined(unit)
 			} else {
 				h.full(unit)
@@ -151,7 +151,7 @@ func playerObserverHandleQuest_4E62F0(
 		}
 	}
 	if ud.QuestWarpGate != nil {
-		h.field79(unit)
+		h.leaveWarpGate(unit)
 		return true
 	}
 	if ud.QuestExit != nil {
@@ -159,7 +159,7 @@ func playerObserverHandleQuest_4E62F0(
 		event.Active = false
 		return true
 	}
-	if ud.Player.Field4792 == 0 {
+	if ud.Player.QuestParticipation == 0 {
 		h.leave(cachedPlayer)
 		event.Active = false
 		return true

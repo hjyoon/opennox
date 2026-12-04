@@ -68,9 +68,9 @@ func TestPlayerLeaveObserver4E6AA0ReloadsAndOrder(t *testing.T) {
 	flag := &server.Object{}
 	pl := &server.Player{PlayerUnit: cached, PlayerInd: 7}
 
-	quest1 := playerUnitWithQuestState4E6AA0(&server.Player{Field4792: 1})
-	quest2 := playerUnitWithQuestState4E6AA0(&server.Player{Field4792: 1})
-	quest3 := playerUnitWithQuestState4E6AA0(&server.Player{Field4792: 1})
+	quest1 := playerUnitWithQuestState4E6AA0(&server.Player{QuestParticipation: 1})
+	quest2 := playerUnitWithQuestState4E6AA0(&server.Player{QuestParticipation: 1})
+	quest3 := playerUnitWithQuestState4E6AA0(&server.Player{QuestParticipation: 1})
 	next := map[*server.Object]*server.Object{quest1: quest2, quest2: quest3}
 	name := map[*server.Object]string{quest1: "q1", quest2: "q2", quest3: "q3"}
 
@@ -189,7 +189,7 @@ func TestPlayerLeaveObserver4E6AA0ExactGates(t *testing.T) {
 	cached := &server.Object{ObjFlags: object.FlagNoCollide}
 	pl := &server.Player{PlayerUnit: cached}
 	flagInInventory := &server.Object{InvHolder: &server.Object{}}
-	quest := playerUnitWithQuestState4E6AA0(&server.Player{Field4792: 2})
+	quest := playerUnitWithQuestState4E6AA0(&server.Player{QuestParticipation: 2})
 
 	var pickup, remember, report bool
 	h := failPlayerLeaveObserverHooks4E6AA0(t)

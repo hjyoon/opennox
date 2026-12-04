@@ -41,11 +41,11 @@ func mapTransitionPlayerInitNative4FC6D0(s *Server, deps mapTransitionPlayerInit
 		loadPlayer: func(data *PlayerUpdateData) *Player {
 			return data.Player
 		},
-		loadPlayerField4792: func(player *Player) int32 {
-			return int32(player.Field4792)
+		loadQuestParticipation: func(player *Player) int32 {
+			return int32(player.QuestParticipation)
 		},
-		loadUpdateField138: func(data *PlayerUpdateData) int32 {
-			return int32(data.Field138)
+		loadQuestSavePending: func(data *PlayerUpdateData) int32 {
+			return int32(data.QuestSavePending)
 		},
 		loadPlayerIndex: func(player *Player) uint8 {
 			return player.PlayerInd

@@ -71,7 +71,7 @@ func (s *Server) doorCheckKeyNative4E8910(unit, door *Object) *Object {
 			return noxflags.HasGame(noxflags.GameModeQuest)
 		},
 		loadQuestKeyState: func() int32 {
-			if s.Doors.Sub_4D72C0() {
+			if s.Doors.QuestSilverKeySharing_4D72C0() {
 				return 1
 			}
 			return 0

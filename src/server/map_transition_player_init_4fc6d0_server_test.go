@@ -45,19 +45,19 @@ func TestMapTransitionPlayerInitNative4FC6D0LayoutAndWidths(t *testing.T) {
 	got := layout{
 		objectUpdateData: unsafe.Offsetof(Object{}.UpdateData),
 		updatePlayer:     unsafe.Offsetof(PlayerUpdateData{}.Player),
-		updateField138:   unsafe.Offsetof(PlayerUpdateData{}.Field138),
+		updateField138:   unsafe.Offsetof(PlayerUpdateData{}.QuestSavePending),
 		playerIndex:      unsafe.Offsetof(Player{}.PlayerInd),
 		playerField3680:  unsafe.Offsetof(Player{}.StatusFlags),
-		playerField4792:  unsafe.Offsetof(Player{}.Field4792),
+		playerField4792:  unsafe.Offsetof(Player{}.QuestParticipation),
 		updateSize:       unsafe.Sizeof(PlayerUpdateData{}),
 		playerSize:       unsafe.Sizeof(Player{}),
 	}
 	if got != want {
 		t.Fatalf("native layout = %+v, want %+v", got, want)
 	}
-	if unsafe.Sizeof(PlayerUpdateData{}.Field138) != 4 ||
+	if unsafe.Sizeof(PlayerUpdateData{}.QuestSavePending) != 4 ||
 		unsafe.Sizeof(Player{}.StatusFlags) != 4 ||
-		unsafe.Sizeof(Player{}.Field4792) != 4 ||
+		unsafe.Sizeof(Player{}.QuestParticipation) != 4 ||
 		unsafe.Sizeof(Player{}.PlayerInd) != 1 {
 		t.Fatal("map-transition fields lost their original scalar widths")
 	}
@@ -69,7 +69,7 @@ func TestMapTransitionPlayerInitNative4FC6D0ReloadsPlayerAndIndexAndTraversesLiv
 	s.Players.list = make([]Player, 2)
 	firstPlayer := &s.Players.list[0]
 	secondPlayer := &s.Players.list[1]
-	*firstPlayer = Player{Active: 1, PlayerInd: 0, Field4792: 1}
+	*firstPlayer = Player{Active: 1, PlayerInd: 0, QuestParticipation: 1}
 	*secondPlayer = Player{Active: 1, PlayerInd: 1}
 
 	firstUnit := &Object{ObjClass: object.ClassPlayer}

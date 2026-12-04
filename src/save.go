@@ -416,7 +416,7 @@ func xferDataCallback40AF90(ind ntype.PlayerInd, data netxfer.Data) {
 						if pl := s.Players.ByInd(ind); pl != nil {
 							if u := pl.PlayerUnit; u != nil {
 								ud := u.UpdateDataPlayer()
-								ud.Field138 = 0
+								ud.QuestSavePending = 0
 							}
 						}
 					} else {
@@ -528,7 +528,7 @@ func sub_4DCD40() {
 	for _, u := range noxServer.Players.ListUnits() {
 		ud := u.UpdateDataPlayer()
 		pl := ud.Player
-		if pl.Field4792 != 0 && ud.Field138 != 1 {
+		if pl.QuestParticipation != 0 && ud.QuestSavePending != 1 {
 			if savePlayerServerData(path, pl.PlayerIndex()) {
 				sub41CFA0(path, pl.PlayerIndex())
 			}
@@ -548,7 +548,7 @@ func sub_4DCFB0(a1p *server.Object) {
 	if pl.Index() == server.HostPlayerIndex {
 		return
 	}
-	if pl.Field4792 != 0 && ud.Field138 != 1 {
+	if pl.QuestParticipation != 0 && ud.QuestSavePending != 1 {
 		if sub_419EE0(pl.PlayerIndex()) {
 			nox_xxx_player_4D7960(pl.Index())
 			return

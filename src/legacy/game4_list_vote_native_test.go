@@ -184,8 +184,8 @@ func game4SupportTargetCacheControl(t *testing.T) {
 	unit.ObjClass = object.ClassPlayer
 	unit.UpdateData = unsafe.Pointer(update)
 	update.Player = voter
-	voter.Field4792 = 1
-	targetPlayer.Field4792 = 1
+	voter.QuestParticipation = 1
+	targetPlayer.QuestParticipation = 1
 	targetPlayer.SetName("cache")
 	oldObserver := game4VotePacketObserver
 	defer func() { game4VotePacketObserver = oldObserver }()

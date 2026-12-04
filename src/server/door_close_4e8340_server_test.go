@@ -30,7 +30,7 @@ func TestDoorUpdateDataAndTilePointNativeLayout(t *testing.T) {
 	if got := unsafe.Offsetof(DoorUpdateData{}.TileY); got != 20 {
 		t.Fatalf("TileY offset = %d, want 20", got)
 	}
-	if got := unsafe.Offsetof(DoorUpdateData{}.QuestSync); got != 48 {
+	if got := unsafe.Offsetof(DoorUpdateData{}.QuestUnlockSync); got != 48 {
 		t.Fatalf("QuestSync offset = %d, want 48", got)
 	}
 	if got := unsafe.Sizeof(DoorTilePoint{}); got != 8 {
@@ -89,14 +89,14 @@ func TestDoorCloseNative4E8340UsesNamedFieldsOnly(t *testing.T) {
 }
 
 func TestDoorQuestSyncAndExtentPacketNative4E8390(t *testing.T) {
-	update := &DoorUpdateData{LockCode: 3, TileX: 11, TileY: 22, QuestSync: 0x7a}
+	update := &DoorUpdateData{LockCode: 3, TileX: 11, TileY: 22, QuestUnlockSync: 0x7a}
 	door := &Object{Extent: 0xa5a5bcde, UpdateData: unsafe.Pointer(update)}
 	s := &Server{}
 	calls := 0
 	s.NetSendPacketXxx = func(recipient int, buf []byte, related *Object, removeIfDisconnected, sequenceEnabled int) int {
 		calls++
-		if update.QuestSync != 1 {
-			t.Fatalf("send observed QuestSync = %d, want 1", update.QuestSync)
+		if update.QuestUnlockSync != 1 {
+			t.Fatalf("send observed QuestSync = %d, want 1", update.QuestUnlockSync)
 		}
 		if recipient != 255 || string(buf) != string([]byte{0xf0, 0x0f, 0xde, 0xbc}) || related != nil ||
 			removeIfDisconnected != 1 || sequenceEnabled != 0 {

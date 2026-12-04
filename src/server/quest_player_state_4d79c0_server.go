@@ -53,7 +53,7 @@ func (s *Server) QuestPlayerStateExpire4D7A80(runtime QuestPlayerStateRuntime4D7
 	threshold := uint32(30) * s.TickRate()
 	for index := 0; index < questPlayerStateSlots4D79C0; index++ {
 		player := s.Players.ByIndRaw(ntype.PlayerInd(index))
-		if player != nil && player.Active != 0 && player.PlayerUnit != nil && player.Field4792 == 1 {
+		if player != nil && player.Active != 0 && player.PlayerUnit != nil && player.QuestParticipation == 1 {
 			runtime.StoreTimestamp(index, 0)
 			continue
 		}

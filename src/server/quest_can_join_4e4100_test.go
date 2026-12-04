@@ -29,7 +29,7 @@ func TestQuestCanJoin4E4100ThresholdAndNonzeroStates(t *testing.T) {
 			updates := make([]PlayerUpdateData, len(test.states))
 			units := make([]Object, len(test.states))
 			for i, state := range test.states {
-				players[i].Field4792 = state
+				players[i].QuestParticipation = state
 				updates[i].Player = &players[i]
 				units[i].UpdateData = unsafe.Pointer(&updates[i])
 				if unsafe.Sizeof(uintptr(0)) > 4 {
@@ -72,7 +72,7 @@ func TestQuestCanJoin4E4100ThresholdAndNonzeroStates(t *testing.T) {
 					test.want, len(units), len(units))
 			}
 			for i, state := range test.states {
-				if players[i].Field4792 != state || updates[i].Player != &players[i] ||
+				if players[i].QuestParticipation != state || updates[i].Player != &players[i] ||
 					units[i].UpdateData != unsafe.Pointer(&updates[i]) {
 					t.Fatal("read-only admission check mutated native fields")
 				}
@@ -85,8 +85,8 @@ func TestQuestCanJoin4E4100ThresholdAndNonzeroStates(t *testing.T) {
 }
 
 func TestQuestCanJoin4E4100LiveFlagsAndCachedUpdate(t *testing.T) {
-	old := &PlayerUpdateData{Player: &Player{Field4792: 1}}
-	replacement := &PlayerUpdateData{Player: &Player{Field4792: 0}}
+	old := &PlayerUpdateData{Player: &Player{QuestParticipation: 1}}
+	replacement := &PlayerUpdateData{Player: &Player{QuestParticipation: 0}}
 	unit := &Object{UpdateData: unsafe.Pointer(old)}
 	var flags, rendering, next int
 	got := questCanJoinNative4E4100(questCanJoinNativeDeps4E4100{
@@ -130,7 +130,7 @@ func TestQuestCanJoin4E4100DedicatedHostAndNativeLayout(t *testing.T) {
 	updates := make([]PlayerUpdateData, 6)
 	for i, index := range []int{0, 1, 2, 3, 4, HostPlayerIndex} {
 		player := &s.Players.list[index]
-		*player = Player{Active: 1, PlayerInd: uint8(index), Field4792: 2}
+		*player = Player{Active: 1, PlayerInd: uint8(index), QuestParticipation: 2}
 		updates[i].Player = player
 		units[i] = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&updates[i])}
 		player.PlayerUnit = &units[i]
@@ -155,11 +155,11 @@ func TestQuestCanJoin4E4100DedicatedHostAndNativeLayout(t *testing.T) {
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		if unsafe.Offsetof(Object{}.UpdateData) != 872 || unsafe.Offsetof(PlayerUpdateData{}.Player) != 336 ||
-			unsafe.Offsetof(Player{}.PlayerInd) != 2068 || unsafe.Offsetof(Player{}.Field4792) != 6096 {
+			unsafe.Offsetof(Player{}.PlayerInd) != 2068 || unsafe.Offsetof(Player{}.QuestParticipation) != 6096 {
 			t.Fatal("native Quest admission field layout changed")
 		}
 	} else if unsafe.Offsetof(Object{}.UpdateData) != 748 || unsafe.Offsetof(PlayerUpdateData{}.Player) != 276 ||
-		unsafe.Offsetof(Player{}.PlayerInd) != 2064 || unsafe.Offsetof(Player{}.Field4792) != 4792 {
+		unsafe.Offsetof(Player{}.PlayerInd) != 2064 || unsafe.Offsetof(Player{}.QuestParticipation) != 4792 {
 		t.Fatal("PE32 Quest admission field layout changed")
 	}
 	runtime.KeepAlive(updates)

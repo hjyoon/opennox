@@ -351,7 +351,7 @@ func TestMonsterSpawnRegistryNativeLiveScratchQuery(t *testing.T) {
 				if uintptr(unsafe.Pointer(info))+unsafe.Sizeof(*info) > uintptr(unsafe.Pointer(&o.bytes[len(o.bytes)-32])) {
 					t.Fatal("player owner extent")
 				}
-				*info = server.Player{Field4792: 1, Field10: 300, Field12: 200}
+				*info = server.Player{QuestParticipation: 1, Field10: 300, Field12: 200}
 				*update = server.PlayerUpdateData{Player: info}
 				*player = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 				queries := 0

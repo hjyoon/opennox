@@ -50,7 +50,7 @@ func (s *Server) matchLimitStateNative5096F0(
 			return update.Player
 		},
 		loadQuestState: func(player *Player) uint32 {
-			return player.Field4792
+			return player.QuestParticipation
 		},
 		recordQuestProgress: s.exitCollideRecordProgress4D60E0,
 		matchStateActive:    runtime.MatchStateActive,

@@ -49,7 +49,7 @@ func TestSpellGrant4FB550NativeLayout(t *testing.T) {
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
 		{"Player.SpellLvl", unsafe.Offsetof(Player{}.SpellLvl), wantSpellLevels},
 		{"Player.Prot4636", unsafe.Offsetof(Player{}.Prot4636), wantProtection},
-		{"Player.Field4792", unsafe.Offsetof(Player{}.Field4792), wantNotifyField},
+		{"Player.Field4792", unsafe.Offsetof(Player{}.QuestParticipation), wantNotifyField},
 		{"TradeSession size", unsafe.Sizeof(TradeSession{}), wantTradeSize},
 		{"spell level width", unsafe.Sizeof(Player{}.SpellLvl[0]), 4},
 		{"spell level count", uintptr(len(Player{}.SpellLvl)), 137},
@@ -65,7 +65,7 @@ func TestSpellGrantToPlayerNative4FB550PreservesNativePointersAndArguments(t *te
 	const spellID = int32(10)
 	override := int32(-0x1234567)
 	trade := new(TradeSession)
-	player := &Player{Prot4636: 0x89abcdef, Field4792: 0x10203040}
+	player := &Player{Prot4636: 0x89abcdef, QuestParticipation: 0x10203040}
 	update := &PlayerUpdateData{Player: player, TradeSession: trade}
 	unit := &Object{ObjClass: 4, UpdateData: unsafe.Pointer(update)}
 

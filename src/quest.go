@@ -229,7 +229,7 @@ func (s *Server) setupQuestGame() {
 	noxflags.UnsetGame(noxflags.GameNotQuest)
 	legacy.Sub_4D9CF0(255)
 	for _, u := range s.Players.ListUnits() {
-		u.ControllingPlayer().Field4792 = 0
+		u.ControllingPlayer().QuestParticipation = 0
 	}
 
 	for _, u := range s.Players.ListUnits() {
@@ -237,14 +237,14 @@ func (s *Server) setupQuestGame() {
 		pl := u.ControllingPlayer()
 		if noxflags.HasGame(noxflags.GameHost) && noxflags.HasEngine(noxflags.EngineNoRendering) {
 			if pl.Index() == server.HostPlayerIndex {
-				pl.Field4792 = 0
+				pl.QuestParticipation = 0
 			} else {
-				pl.Field4792 = legacy.Sub_4E4100()
+				pl.QuestParticipation = legacy.QuestCanJoin_4E4100()
 			}
 		} else {
-			pl.Field4792 = legacy.Sub_4E4100()
+			pl.QuestParticipation = legacy.QuestCanJoin_4E4100()
 		}
-		if pl.Field4792 == 1 {
+		if pl.QuestParticipation == 1 {
 			legacy.Sub_4D9D20(255, u)
 		}
 		legacy.Nox_xxx_unitInitPlayer_4EFE80(u)
@@ -277,7 +277,7 @@ func (s *Server) setupQuestGame() {
 		case player.Conjurer:
 			legacy.Nox_xxx_playerRespawnItem_4EF750(u, "Bow", nil, 1, 1)
 		}
-		if pl.Field4792 == 0 {
+		if pl.QuestParticipation == 0 {
 			s.PlayerGoObserver(pl, false, false)
 		}
 	}
@@ -289,7 +289,7 @@ func (s *Server) setupQuestGame() {
 	}
 	legacy.Sub_4184D0(t.C())
 	for _, u := range s.Players.ListUnits() {
-		if u.ControllingPlayer().Field4792 == 1 {
+		if u.ControllingPlayer().QuestParticipation == 1 {
 			legacy.Nox_xxx_createAtImpl_4191D0(t.ID(), u.TeamPtr(), 1, int(u.NetCode), 0)
 		}
 	}

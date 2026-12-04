@@ -248,8 +248,8 @@ func TestPlayerObserverHandleQuest4E62F0ReloadsPlayer(t *testing.T) {
 			calls = append(calls, "joined")
 			ud.Player = afterJoined
 		},
-		full:    func(*server.Object) { calls = append(calls, "full") },
-		field79: func(*server.Object) { calls = append(calls, "field79") },
+		full:          func(*server.Object) { calls = append(calls, "full") },
+		leaveWarpGate: func(*server.Object) { calls = append(calls, "leaveWarpGate") },
 		leave: func(pl *server.Player) {
 			calls = append(calls, "leave")
 			if pl != cached {
@@ -257,8 +257,8 @@ func TestPlayerObserverHandleQuest4E62F0ReloadsPlayer(t *testing.T) {
 			}
 		},
 	})
-	if !handled || event.Active || afterJoin.Field4792 != 1 || afterJoined.Field4792 != 0 {
-		t.Fatalf("handled=%v active=%v joined fields=%d/%d", handled, event.Active, afterJoin.Field4792, afterJoined.Field4792)
+	if !handled || event.Active || afterJoin.QuestParticipation != 1 || afterJoined.QuestParticipation != 0 {
+		t.Fatalf("handled=%v active=%v joined fields=%d/%d", handled, event.Active, afterJoin.QuestParticipation, afterJoined.QuestParticipation)
 	}
 	want := []string{"join", "joined", "leave"}
 	if !reflect.DeepEqual(calls, want) {
@@ -268,7 +268,7 @@ func TestPlayerObserverHandleQuest4E62F0ReloadsPlayer(t *testing.T) {
 
 func TestPlayerObserverHandleQuest4E62F0QuestWarpGateKeepsEvent(t *testing.T) {
 	unit := &server.Object{}
-	pl := &server.Player{Field4792: 1}
+	pl := &server.Player{QuestParticipation: 1}
 	ud := &server.PlayerUpdateData{Player: pl, QuestWarpGate: &server.Object{}, QuestExit: &server.Object{}}
 	event := &server.PlayerCtrl{Active: true}
 	var calls []string
@@ -277,15 +277,15 @@ func TestPlayerObserverHandleQuest4E62F0QuestWarpGateKeepsEvent(t *testing.T) {
 		join:    func() uint32 { calls = append(calls, "join"); return 0 },
 		joined:  func(*server.Object) { calls = append(calls, "joined") },
 		full:    func(*server.Object) { calls = append(calls, "full") },
-		field79: func(got *server.Object) {
-			calls = append(calls, "field79")
+		leaveWarpGate: func(got *server.Object) {
+			calls = append(calls, "leaveWarpGate")
 			if got != unit {
-				t.Fatalf("field79 unit = %p, want %p", got, unit)
+				t.Fatalf("leaveWarpGate unit = %p, want %p", got, unit)
 			}
 		},
 		leave: func(*server.Player) { calls = append(calls, "leave") },
 	})
-	if !handled || !event.Active || !reflect.DeepEqual(calls, []string{"field79"}) {
+	if !handled || !event.Active || !reflect.DeepEqual(calls, []string{"leaveWarpGate"}) {
 		t.Fatalf("handled=%v active=%v calls=%v", handled, event.Active, calls)
 	}
 }

@@ -27,7 +27,7 @@ func TestIncomingQuest4DDF60CEntryPreservesNativeUpdate(t *testing.T) {
 	update.Player = player
 	update.EquippedWeapon = unit
 	update.ExtraLives = 0x11223344
-	update.Field137 = 0x55667788
+	update.QuestEliminationFrame = 0x55667788
 	for i := range update.RespawnMarkers {
 		update.RespawnMarkers[i] = byte(0x80 + i)
 		update.QuestPlayerFlagsA[i] = byte(0x40 + i)
@@ -38,22 +38,22 @@ func TestIncomingQuest4DDF60CEntryPreservesNativeUpdate(t *testing.T) {
 		if uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 || uintptr(unsafe.Pointer(update)) <= math.MaxUint32 {
 			t.Fatalf("fixture needs native addresses: unit=%p update=%p", unit, update)
 		}
-		if unsafe.Offsetof(update.Field138) != 648 || unsafe.Offsetof(update.RespawnMarkers)+4 != 552 {
+		if unsafe.Offsetof(update.QuestSavePending) != 648 || unsafe.Offsetof(update.RespawnMarkers)+4 != 552 {
 			t.Fatal("native layout no longer exposes the original pending-load overwrite")
 		}
 	}
 	for _, initial := range []uint32{0, 1, 0x87654321, math.MaxUint32} {
-		update.Field138 = initial
+		update.QuestSavePending = initial
 		actual := unsafe.Slice((*byte)(unsafe.Pointer(update)), int(unsafe.Sizeof(*update)))
 		want := append([]byte(nil), actual...)
-		binary.LittleEndian.PutUint32(want[int(unsafe.Offsetof(update.Field138)):], 1)
+		binary.LittleEndian.PutUint32(want[int(unsafe.Offsetof(update.QuestSavePending)):], 1)
 		unitBytes := unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit)))
 		playerBytes := unsafe.Slice((*byte)(unsafe.Pointer(player)), int(unsafe.Sizeof(*player)))
 		unitBefore := append([]byte(nil), unitBytes...)
 		playerBefore := append([]byte(nil), playerBytes...)
 		playerIncomingQuestCEntry4DDF60(unit)
 		if !bytes.Equal(actual, want) || !bytes.Equal(unitBytes, unitBefore) || !bytes.Equal(playerBytes, playerBefore) {
-			t.Fatalf("pending-load CGo store changed unrelated state: initial=%#x pending=%#x", initial, update.Field138)
+			t.Fatalf("pending-load CGo store changed unrelated state: initial=%#x pending=%#x", initial, update.QuestSavePending)
 		}
 	}
 	runtime.KeepAlive(unit)

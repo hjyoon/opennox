@@ -586,22 +586,22 @@ func (s *Server) Sub_507190(a1 int, a2 byte) int {
 	return s.NetSendPacketXxx1(a1, buf[:3], nil, 1)
 }
 
-func (s *Server) Sub_4D6A20(a1 int, a2 *Object) int {
+func (s *Server) SendQuestDoorUnlock_4D6A20(recipient int, door *Object) int {
 	var buf [4]byte
 	buf[0] = byte(netmsg.MSG_GAUNTLET)
 	buf[1] = 15
-	binary.LittleEndian.PutUint16(buf[2:], uint16(a2.Extent))
-	return s.NetSendPacketXxx0(a1, buf[:4], nil, 1)
+	binary.LittleEndian.PutUint16(buf[2:], uint16(door.Extent))
+	return s.NetSendPacketXxx0(recipient, buf[:4], nil, 1)
 }
 
-func (s *Server) Sub_4D7280(a1 int, a2 bool) int {
+func (s *Server) SendQuestSilverKeySharing_4D7280(recipient int, enabled bool) int {
 	var buf [3]byte
 	buf[0] = byte(netmsg.MSG_GAUNTLET)
 	buf[1] = 24
-	if a2 {
+	if enabled {
 		buf[2] = 1
 	}
-	return s.NetSendPacketXxx1(a1, buf[:3], nil, 1)
+	return s.NetSendPacketXxx1(recipient, buf[:3], nil, 1)
 }
 
 func (s *Server) Nox_xxx_netSendFxAllCli_523030(pos types.Pointf, data []byte) {

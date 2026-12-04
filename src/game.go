@@ -1351,10 +1351,10 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 	s.flag1548704 = false
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		legacy.Sub_4D71E0(0)
-		if s.Doors.Sub_4D72C0() {
-			s.Doors.Sub_4D72B0(false)
-			v57 := s.Doors.Sub_4D72C0()
-			s.Sub_4D7280(255, v57)
+		if s.Doors.QuestSilverKeySharing_4D72C0() {
+			s.Doors.SetQuestSilverKeySharing_4D72B0(false)
+			keySharing := s.Doors.QuestSilverKeySharing_4D72C0()
+			s.SendQuestSilverKeySharing_4D7280(255, keySharing)
 		}
 	}
 	return nil

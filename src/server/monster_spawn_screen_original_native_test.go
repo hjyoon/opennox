@@ -143,12 +143,12 @@ func TestMonsterSpawnScreenOriginalNative50D960(t *testing.T) {
 			players := make([]*Object, len(c.Players))
 			playerIndices := make(map[*Object]int)
 			for i, p := range c.Players {
-				info := &Player{PlayerInd: uint8(i), Field4792: 1, Field10: 300, Field12: 200}
+				info := &Player{PlayerInd: uint8(i), QuestParticipation: 1, Field10: 300, Field12: 200}
 				if p.Index != nil {
 					info.PlayerInd = *p.Index
 				}
 				if p.Active != nil {
-					info.Field4792 = *p.Active
+					info.QuestParticipation = *p.Active
 				}
 				if p.Width != nil {
 					info.Field10 = *p.Width
@@ -348,7 +348,7 @@ func TestMonsterSpawnDistantNativeCollisionSurface(t *testing.T) {
 	generator, _ := monsterSpawnTestGenerator50D780(0)
 	spawned, _ := monsterSpawnTestMonster50D780(0)
 	s.MonsterSpawnRegister50E030(generator, spawned, MonsterSpawnRegisterRuntime50E030{})
-	player := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{Field4792: 1}})}
+	player := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{QuestParticipation: 1}})}
 	player.Shape.Kind = ShapeKindCircle
 	player.Shape.Circle.R = 20
 	deleted := 0

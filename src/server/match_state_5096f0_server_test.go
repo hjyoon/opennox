@@ -40,7 +40,7 @@ func TestMatchState5096F0NativeLayouts(t *testing.T) {
 		{"PlayerUpdateData.QuestExit", unsafe.Offsetof(PlayerUpdateData{}.QuestExit), wantUpdateQuestExit},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
 		{"Player.Pos3632Vec", unsafe.Offsetof(Player{}.Pos3632Vec), wantPlayerPosition},
-		{"Player.Field4792", unsafe.Offsetof(Player{}.Field4792), wantPlayerQuestState},
+		{"Player.Field4792", unsafe.Offsetof(Player{}.QuestParticipation), wantPlayerQuestState},
 		{"Team.IDVal", unsafe.Offsetof(Team{}.IDVal), 57},
 	}
 	for _, check := range checks {

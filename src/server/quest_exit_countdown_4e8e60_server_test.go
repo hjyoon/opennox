@@ -10,8 +10,8 @@ import (
 )
 
 func TestQuestExitCountdownNative4E8E60UsesNamedPointers(t *testing.T) {
-	player1 := &Player{Field4792: 1}
-	player2 := &Player{Field4792: 1}
+	player1 := &Player{QuestParticipation: 1}
+	player2 := &Player{QuestParticipation: 1}
 	exit := &Object{}
 	update1 := &PlayerUpdateData{Player: player1, QuestExit: exit}
 	update2 := &PlayerUpdateData{Player: player2}
@@ -108,7 +108,7 @@ func TestQuestExitCountdownNativeLayout4E8E60(t *testing.T) {
 	if got := unsafe.Offsetof(PlayerUpdateData{}.QuestWarpGate); got != wantWarp {
 		t.Fatalf("QuestWarpGate offset = %d, want %d", got, wantWarp)
 	}
-	if got := unsafe.Offsetof(Player{}.Field4792); got != wantState {
+	if got := unsafe.Offsetof(Player{}.QuestParticipation); got != wantState {
 		t.Fatalf("Player.Field4792 offset = %d, want %d", got, wantState)
 	}
 }

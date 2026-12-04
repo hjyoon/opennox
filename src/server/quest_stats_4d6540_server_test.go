@@ -30,14 +30,14 @@ func newQuestStatsServer4D6540(fixtures []questStatsPlayerFixture4D6540) (*Serve
 	for i, fixture := range fixtures {
 		player := &s.Players.list[i]
 		*player = Player{
-			Active:    1,
-			PlayerInd: byte(i),
-			field4664: fixture.monsters,
-			field4668: fixture.generators,
-			field4672: fixture.secrets,
-			field4680: fixture.bonus,
-			field4688: fixture.stage,
-			Field4792: fixture.state,
+			Active:             1,
+			PlayerInd:          byte(i),
+			field4664:          fixture.monsters,
+			field4668:          fixture.generators,
+			field4672:          fixture.secrets,
+			field4680:          fixture.bonus,
+			field4688:          fixture.stage,
+			QuestParticipation: fixture.state,
 		}
 		updates[i].Player = player
 		units[i] = Object{

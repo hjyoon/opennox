@@ -86,7 +86,7 @@ func spellGrantToPlayerNative4FB550(
 			spellIsValid:    deps.spellIsValid,
 			audio:           deps.audio,
 			loadNotifyField: func(player *Player) uint32 {
-				return player.Field4792
+				return player.QuestParticipation
 			},
 			rewardNotify:     deps.rewardNotify,
 			checkPlayerState: deps.checkPlayerState,
@@ -234,6 +234,6 @@ var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.SpellLvl[0])]
 	_ = [1]struct{}{}[137-len(Player{}.SpellLvl)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.Prot4636)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.Field4792)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.QuestParticipation)]
 	_ = [1]struct{}{}[1-unsafe.Sizeof(Player{}.PlayerInd)]
 )

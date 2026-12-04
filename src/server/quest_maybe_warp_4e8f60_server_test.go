@@ -7,8 +7,8 @@ import (
 
 func TestQuestMaybeWarpNative4E8F60UsesNamedPointersAndProgress(t *testing.T) {
 	gate := &Object{}
-	player1 := &Player{PlayerInd: 4, Field4792: 1, QuestStage: 7}
-	player2 := &Player{PlayerInd: 5, Field4792: 1, QuestStage: 12}
+	player1 := &Player{PlayerInd: 4, QuestParticipation: 1, QuestStage: 7}
+	player2 := &Player{PlayerInd: 5, QuestParticipation: 1, QuestStage: 12}
 	update1 := &PlayerUpdateData{Player: player1, QuestWarpGate: gate}
 	update2 := &PlayerUpdateData{Player: player2, QuestWarpGate: gate}
 	unit1 := &Object{UpdateData: unsafe.Pointer(update1)}
@@ -42,7 +42,7 @@ func TestQuestMaybeWarpNative4E8F60UsesNamedPointersAndProgress(t *testing.T) {
 }
 
 func TestQuestMaybeWarpNative4E8F60MissingWarpGateFails(t *testing.T) {
-	player := &Player{PlayerInd: 3, Field4792: 2, QuestStage: ^uint32(0)}
+	player := &Player{PlayerInd: 3, QuestParticipation: 2, QuestStage: ^uint32(0)}
 	update := &PlayerUpdateData{Player: player}
 	unit := &Object{UpdateData: unsafe.Pointer(update)}
 	got := questMaybeWarpNative4E8F60(questMaybeWarpNativeDeps4E8F60{
@@ -74,7 +74,7 @@ func TestQuestMaybeWarpNativeLayout4E8F60(t *testing.T) {
 		{"PlayerUpdateData.QuestWarpGate", unsafe.Offsetof(PlayerUpdateData{}.QuestWarpGate), wantWarp},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantIndex},
 		{"Player.QuestStage", unsafe.Offsetof(Player{}.QuestStage), wantQuestStage},
-		{"Player.Field4792", unsafe.Offsetof(Player{}.Field4792), wantState},
+		{"Player.Field4792", unsafe.Offsetof(Player{}.QuestParticipation), wantState},
 	}
 	for _, check := range checks {
 		if check.got != check.want {

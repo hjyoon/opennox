@@ -23,7 +23,7 @@ type DoorUpdateData struct {
 	FractionalDir    int16   // 10, 40
 	_                [2]byte // 10, 42
 	LastMoveFrame    uint32  // 11, 44
-	QuestSync        uint8   // 12, 48
+	QuestUnlockSync  uint8   // PE32 offset 48. Set at 004E83A0 and read for newly joined clients at 004DF258.
 	_                [3]byte // 12, 49
 }
 
@@ -38,23 +38,24 @@ var _ = [1]struct{}{}[28-unsafe.Offsetof(DoorUpdateData{}.Queued)]
 var _ = [1]struct{}{}[32-unsafe.Offsetof(DoorUpdateData{}.AngularVelocity)]
 var _ = [1]struct{}{}[40-unsafe.Offsetof(DoorUpdateData{}.FractionalDir)]
 var _ = [1]struct{}{}[44-unsafe.Offsetof(DoorUpdateData{}.LastMoveFrame)]
-var _ = [1]struct{}{}[48-unsafe.Offsetof(DoorUpdateData{}.QuestSync)]
+var _ = [1]struct{}{}[48-unsafe.Offsetof(DoorUpdateData{}.QuestUnlockSync)]
 
 func (obj *Object) UpdateDataDoor() *DoorUpdateData {
 	return (*DoorUpdateData)(obj.UpdateData)
 }
 
 type serverDoors struct {
-	flagXxx bool
+	questSilverKeySharing bool // GAME.EXE global VA 00750440.
 
 	keyHolder    *Object
 	keyHolderSet bool
 }
 
-func (s *serverDoors) Sub_4D72C0() bool {
-	return s.flagXxx
+// QuestSilverKeySharing_4D72C0 reports whether party members can use each other's silver keys.
+func (s *serverDoors) QuestSilverKeySharing_4D72C0() bool {
+	return s.questSilverKeySharing
 }
 
-func (s *serverDoors) Sub_4D72B0(a1 bool) {
-	s.flagXxx = a1
+func (s *serverDoors) SetQuestSilverKeySharing_4D72B0(enabled bool) {
+	s.questSilverKeySharing = enabled
 }

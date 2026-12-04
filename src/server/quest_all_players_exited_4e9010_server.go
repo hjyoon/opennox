@@ -25,7 +25,7 @@ func questAllPlayersExitedNative4E9010(deps questAllPlayersExitedNativeDeps4E901
 			return player.PlayerInd
 		},
 		loadQuestState: func(player *Player) uint32 {
-			return player.Field4792
+			return player.QuestParticipation
 		},
 		loadQuestExit: func(update *PlayerUpdateData) *Object {
 			return update.QuestExit

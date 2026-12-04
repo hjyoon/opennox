@@ -46,7 +46,7 @@ func doorQuestSyncNative4E8390(
 			return obj.UpdateDataDoor()
 		},
 		storeSyncByte: func(update *DoorUpdateData, value uint8) {
-			update.QuestSync = value
+			update.QuestUnlockSync = value
 		},
 		sendExtent: sendExtent,
 	})

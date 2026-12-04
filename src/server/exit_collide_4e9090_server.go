@@ -106,7 +106,7 @@ func (s *Server) exitCollideRecordProgress4D60E0(unit *Object) {
 	}
 	update := (*PlayerUpdateData)(unit.UpdateData)
 	player := update.Player
-	if player.Field4792 == 1 {
+	if player.QuestParticipation == 1 {
 		player.field4652++
 		player = update.Player
 		player.field4692 |= 1

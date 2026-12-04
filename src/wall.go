@@ -364,12 +364,12 @@ func (s *Server) SendWallAndDoorState_4DF1E0(recipient int) {
 	}
 	for it := s.Objs.First(); it != nil; it = it.Next() {
 		if it.Class().Has(object.ClassDoor) && *(*byte)(unsafe.Add(it.UpdateData, 48)) != 0 {
-			s.Sub_4D6A20(recipient, it)
+			s.SendQuestDoorUnlock_4D6A20(recipient, it)
 		}
 	}
-	if s.Doors.Sub_4D72C0() {
-		v5 := s.Doors.Sub_4D72C0()
-		s.Sub_4D7280(recipient, v5)
+	if s.Doors.QuestSilverKeySharing_4D72C0() {
+		keySharing := s.Doors.QuestSilverKeySharing_4D72C0()
+		s.SendQuestSilverKeySharing_4D7280(recipient, keySharing)
 	}
 }
 func markSecretWallStateForPlayer_4DF2A0(recipient int8) {

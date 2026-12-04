@@ -37,7 +37,7 @@ func questExitCountdownNative4E8E60(deps questExitCountdownNativeDeps4E8E60) int
 			return update.Player
 		},
 		loadQuestState: func(player *Player) uint32 {
-			return player.Field4792
+			return player.QuestParticipation
 		},
 		loadQuestExit: func(update *PlayerUpdateData) *Object {
 			return update.QuestExit

@@ -271,7 +271,7 @@ func openClientVoteWindow(mode int32) uintptr {
 	legacyWords.dword_5d4594_1197308 = legacyUint32(mode)
 	switch mode {
 	case 4:
-		if p := Get_dword_8531A0_2576(); p != nil && p.Field4792 == 0 {
+		if p := Get_dword_8531A0_2576(); p != nil && p.QuestParticipation == 0 {
 			message := voteText("GUIVote.c:NotAllowedVote", 452)
 			title := voteText("guiquit.c:Vote", 451)
 			Nox_xxx_dialogMsgBoxCreate_449A10(nil, alloc.GoString16(title), alloc.GoString16(message), 33, nil, nil)

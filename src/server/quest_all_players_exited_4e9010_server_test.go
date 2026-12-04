@@ -7,8 +7,8 @@ import (
 
 func TestQuestAllPlayersExitedNative4E9010UsesNamedPointers(t *testing.T) {
 	exit := &Object{}
-	player1 := &Player{PlayerInd: 4, Field4792: 1}
-	player2 := &Player{PlayerInd: 5, Field4792: 2}
+	player1 := &Player{PlayerInd: 4, QuestParticipation: 1}
+	player2 := &Player{PlayerInd: 5, QuestParticipation: 2}
 	update1 := &PlayerUpdateData{Player: player1, QuestExit: exit}
 	update2 := &PlayerUpdateData{Player: player2, QuestExit: exit}
 	unit1 := &Object{UpdateData: unsafe.Pointer(update1)}
@@ -35,7 +35,7 @@ func TestQuestAllPlayersExitedNative4E9010UsesNamedPointers(t *testing.T) {
 }
 
 func TestQuestAllPlayersExitedNative4E9010MissingExitFails(t *testing.T) {
-	player := &Player{PlayerInd: 3, Field4792: 0xffffffff}
+	player := &Player{PlayerInd: 3, QuestParticipation: 0xffffffff}
 	update := &PlayerUpdateData{Player: player}
 	unit := &Object{UpdateData: unsafe.Pointer(update)}
 	got := questAllPlayersExitedNative4E9010(questAllPlayersExitedNativeDeps4E9010{
@@ -64,7 +64,7 @@ func TestQuestAllPlayersExitedNativeLayout4E9010(t *testing.T) {
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"PlayerUpdateData.QuestExit", unsafe.Offsetof(PlayerUpdateData{}.QuestExit), wantExit},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantIndex},
-		{"Player.Field4792", unsafe.Offsetof(Player{}.Field4792), wantState},
+		{"Player.Field4792", unsafe.Offsetof(Player{}.QuestParticipation), wantState},
 	}
 	for _, check := range checks {
 		if check.got != check.want {

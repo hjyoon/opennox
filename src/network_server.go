@@ -303,7 +303,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		if len(data) < 3 {
 			return 0, false
 		}
-		if noxflags.HasGame(noxflags.GameModeQuest) && pl.Index() != server.HostPlayerIndex && pl.IsActive() && u != nil && u.UpdateDataPlayer().Field138 == 1 {
+		if noxflags.HasGame(noxflags.GameModeQuest) && pl.Index() != server.HostPlayerIndex && pl.IsActive() && u != nil && u.UpdateDataPlayer().QuestSavePending == 1 {
 			s.PlayerDisconnect(pl, 2)
 		} else {
 			fname := datapath.Save("_temp_.dat")

@@ -41,7 +41,7 @@ func nox_xxx_updatePlayer_4F8100(u *server.Object) {
 		u.ForceVec = types.Pointf{}
 		u.VelVec = types.Pointf{}
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) && ud.Field137 != 0 && ud.Player.Index() != server.HostPlayerIndex && (s.Frame()-ud.Field137 > s.SecToFrames(30)) {
+	if noxflags.HasGame(noxflags.GameModeQuest) && ud.QuestEliminationFrame != 0 && ud.Player.Index() != server.HostPlayerIndex && (s.Frame()-ud.QuestEliminationFrame > s.SecToFrames(30)) {
 		sub_4DCFB0(u)
 		return
 	}
@@ -837,14 +837,14 @@ func nox_xxx_updatePlayerObserver_4E62F0(a1p *server.Object) {
 					loading: func(unit *server.Object) {
 						s.NetPriMsgToPlayer(unit, "MainBG.wnd:Loading", 0)
 					},
-					join: legacy.Sub_4E4100,
+					join: legacy.QuestCanJoin_4E4100,
 					joined: func(unit *server.Object) {
 						legacy.Sub_4D79C0(unit)
 					},
 					full: func(unit *server.Object) {
 						s.NetPriMsgToPlayer(unit, "GeneralPrint:QuestGameFull", 0)
 					},
-					field79: func(unit *server.Object) {
+					leaveWarpGate: func(unit *server.Object) {
 						legacy.Sub_4D7480(unit)
 					},
 					leave: s.PlayerLeaveMonsterObserver,

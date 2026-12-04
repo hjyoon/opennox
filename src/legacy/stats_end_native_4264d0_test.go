@@ -190,7 +190,7 @@ func TestStatsEnd4264D0CgoEntry(t *testing.T) {
 	slots := srv.Players.ListSlots()
 	for _, index := range []int{0, 2, server.HostPlayerIndex} {
 		player := slots[index]
-		player.Active, player.PlayerInd, player.Field4792 = 1, byte(index), 1
+		player.Active, player.PlayerInd, player.QuestParticipation = 1, byte(index), 1
 		player.SetField2096("ArmQuest")
 		update, releaseUpdate := alloc.NewHigh(server.PlayerUpdateData{})
 		defer releaseUpdate()
@@ -211,9 +211,9 @@ func TestStatsEnd4264D0CgoEntry(t *testing.T) {
 	noxflags.SetGame(noxflags.GameModeQuest)
 	for cycle, count := range []uint16{3, 0, 1, 3} {
 		for i, index := range []int{0, 2, server.HostPlayerIndex} {
-			slots[index].Field4792 = 0
+			slots[index].QuestParticipation = 0
 			if i < int(count) {
-				slots[index].Field4792 = 1
+				slots[index].QuestParticipation = 1
 			}
 		}
 		if got := Nox_xxx_player_4E3CE0(); got != int(count) {

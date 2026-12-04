@@ -32,7 +32,7 @@ var (
 	_ = [1]struct{}{}[452-unsafe.Offsetof(PlayerUpdateData{}.RespawnMarkers)]
 	_ = [1]struct{}{}[484-unsafe.Offsetof(PlayerUpdateData{}.QuestPlayerFlagsA)]
 	_ = [1]struct{}{}[516-unsafe.Offsetof(PlayerUpdateData{}.QuestPlayerFlagsB)]
-	_ = [1]struct{}{}[552-unsafe.Offsetof(PlayerUpdateData{}.Field138)]
+	_ = [1]struct{}{}[552-unsafe.Offsetof(PlayerUpdateData{}.QuestSavePending)]
 
 	_ = [1]struct{}{}[4828-unsafe.Sizeof(Player{})]
 	_ = [1]struct{}{}[2056-unsafe.Offsetof(Player{}.PlayerUnit)]
@@ -64,7 +64,7 @@ var (
 	_ = [1]struct{}{}[4688-unsafe.Offsetof(Player{}.field4688)]
 	_ = [1]struct{}{}[4692-unsafe.Offsetof(Player{}.field4692)]
 	_ = [1]struct{}{}[4696-unsafe.Offsetof(Player{}.QuestStage)]
-	_ = [1]struct{}{}[4792-unsafe.Offsetof(Player{}.Field4792)]
+	_ = [1]struct{}{}[4792-unsafe.Offsetof(Player{}.QuestParticipation)]
 	_ = [1]struct{}{}[4796-unsafe.Offsetof(Player{}.QuestAnkhs)]
 	_ = [1]struct{}{}[20-unsafe.Sizeof(Player{}.QuestAnkhs)]
 	_ = [1]struct{}{}[66-unsafe.Offsetof(PlayerInfo{}.playerClass)]

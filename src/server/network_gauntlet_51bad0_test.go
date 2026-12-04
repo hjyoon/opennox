@@ -126,7 +126,7 @@ func TestNetworkGauntletExitAndInvalid51BAD0(t *testing.T) {
 func TestNetworkGauntletNativePointers51BAD0(t *testing.T) {
 	first := &Object{ObjFlags: object.FlagDead}
 	player := &Player{PlayerUnit: first}
-	update := &PlayerUpdateData{Player: player, Field137: 0x89abcdef}
+	update := &PlayerUpdateData{Player: player, QuestEliminationFrame: 0x89abcdef}
 	packetUnit := &Object{UpdateData: unsafe.Pointer(update)}
 	packet := &[NetworkGauntletPacketSize51BAD0]byte{0xf0, networkGauntletRespawn51BAD0}
 
@@ -146,8 +146,8 @@ func TestNetworkGauntletNativePointers51BAD0(t *testing.T) {
 			Exit: func(*Object) { exits++ },
 		},
 	)
-	if got != 2 || update.Field137 != 0 || respawns != 1 || exits != 0 {
-		t.Fatalf("result = (%d, field %#x, respawns %d, exits %d), want (2,0,1,0)", got, update.Field137, respawns, exits)
+	if got != 2 || update.QuestEliminationFrame != 0 || respawns != 1 || exits != 0 {
+		t.Fatalf("result = (%d, field %#x, respawns %d, exits %d), want (2,0,1,0)", got, update.QuestEliminationFrame, respawns, exits)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, pointer := range map[string]uintptr{

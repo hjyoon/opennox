@@ -105,7 +105,7 @@ func TestE2EPlayerQuestKeysReportPublicScenario(t *testing.T) {
 			if step.X == 184 && step.Y == 200 {
 				questClicks++
 			}
-		case "wait", "slow", "quit":
+		case "open-multiplayer", "wait", "slow", "quit":
 		default:
 			t.Fatalf("Quest key scenario supplies an unapproved action: %s", step.Action)
 		}

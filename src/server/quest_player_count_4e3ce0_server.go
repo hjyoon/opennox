@@ -15,7 +15,7 @@ func (s *Server) QuestPlayerCount4E3CE0() int32 {
 		},
 		loadPlayer:      func(update *PlayerUpdateData) *Player { return update.Player },
 		loadPlayerIndex: func(player *Player) uint8 { return player.PlayerInd },
-		loadQuestState:  func(player *Player) uint32 { return player.Field4792 },
+		loadQuestState:  func(player *Player) uint32 { return player.QuestParticipation },
 	})
 }
 

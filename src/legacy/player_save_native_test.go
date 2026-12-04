@@ -1024,7 +1024,7 @@ func TestPlayerMapNamePayload41C080FixedBuffer(t *testing.T) {
 	if len(pl.SaveNameBuf) != 32 {
 		t.Fatalf("map-name buffer = %d bytes, want 32", len(pl.SaveNameBuf))
 	}
-	if delta := unsafe.Offsetof(pl.Field4792) - unsafe.Offsetof(pl.SaveNameBuf); delta != 32 {
+	if delta := unsafe.Offsetof(pl.QuestParticipation) - unsafe.Offsetof(pl.SaveNameBuf); delta != 32 {
 		t.Fatalf("Field4792 follows map-name buffer by %d bytes, want 32", delta)
 	}
 	if _, err := playerMapNamePayload41C080(pl, "12345678901234567"); err == nil {

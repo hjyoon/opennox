@@ -35,7 +35,7 @@ func newQuestWarpGateFixture4D71F0(count int) *questWarpGateFixture4D71F0 {
 	f.server.Players.list = make([]Player, count)
 	for i := 0; i < count; i++ {
 		player := &f.server.Players.list[i]
-		*player = Player{Active: 1, PlayerInd: uint8(i), Field4792: 1}
+		*player = Player{Active: 1, PlayerInd: uint8(i), QuestParticipation: 1}
 		f.destinations[i].DestinationX = float32(100 + i)
 		f.destinations[i].DestinationY = float32(200 + i)
 		f.gates[i].CollideData = unsafe.Pointer(&f.destinations[i])
@@ -159,8 +159,8 @@ func TestQuestExitTimeout4D71F0UsesUnsignedFrameWrapAndBroadcasts(t *testing.T) 
 	if stored != 0 {
 		t.Fatalf("countdown start = %#x, want 0", stored)
 	}
-	if !f.server.Doors.Sub_4D72C0() {
-		t.Fatal("Quest doors were not opened")
+	if !f.server.Doors.QuestSilverKeySharing_4D72C0() {
+		t.Fatal("Quest silver-key sharing remained disabled")
 	}
 	if recipient != 255 || remove != 1 || sequence != 1 {
 		t.Fatalf("send args = (%d, %d, %d), want (255, 1, 1)", recipient, remove, sequence)

@@ -77,7 +77,7 @@ func TestAnkhCollide4EBF40NativeLayout(t *testing.T) {
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
 		{"Player.SerialBuf", unsafe.Offsetof(Player{}.SerialBuf), wantSerial},
 		{"Player.info", unsafe.Offsetof(Player{}.info), wantInfo},
-		{"Player.Field4792", unsafe.Offsetof(Player{}.Field4792), wantQuestState},
+		{"Player.Field4792", unsafe.Offsetof(Player{}.QuestParticipation), wantQuestState},
 		{"Player.QuestAnkhs", unsafe.Offsetof(Player{}.QuestAnkhs), wantQuestAnkhs},
 		{"Player.QuestAnkhs size", unsafe.Sizeof(Player{}.QuestAnkhs), 5 * unsafe.Sizeof(uintptr(0))},
 		{"PlayerInfo size", unsafe.Sizeof(PlayerInfo{}), 97},

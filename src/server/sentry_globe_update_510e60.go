@@ -13,7 +13,7 @@ import (
 const sentryGlobeRange510E60 = float32(600)
 
 type sentryGlobeState510E60 struct {
-	head *Object
+	head_81B018 *Object // GAME.EXE 00510E9F updates the active sentry list.
 }
 
 type sentryGlobeUpdateDeps510E60 struct {
@@ -33,7 +33,7 @@ func (st *sentryGlobeState510E60) remove(source *Object) {
 }
 
 func (st *sentryGlobeState510E60) listRuntime510E60() SentryGlobeListRuntime510E60 {
-	return SentryGlobeListRuntime510E60{Head: func() *Object { return st.head }, SetHead: func(o *Object) { st.head = o }}
+	return SentryGlobeListRuntime510E60{Head: func() *Object { return st.head_81B018 }, SetHead: func(o *Object) { st.head_81B018 = o }}
 }
 
 // update restores GAME.EXE 00510E60 and its scan callback 00511020 without

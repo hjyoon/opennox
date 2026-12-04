@@ -20,7 +20,7 @@ func sentryGlobeTestObject510E60(data *SentryUpdateData) *Object {
 }
 
 func TestSentryGlobeUpdate510E60TracesDamagesAndLinksNativePointers(t *testing.T) {
-	data := &SentryUpdateData{Field8: math.Float32bits(0.25)}
+	data := &SentryUpdateData{AngleStepBits: math.Float32bits(0.25)}
 	owner := &Object{ObjClass: object.ClassPlayer}
 	source := sentryGlobeTestObject510E60(data)
 	source.ObjFlags = object.FlagEnabled
@@ -61,13 +61,13 @@ func TestSentryGlobeUpdate510E60TracesDamagesAndLinksNativePointers(t *testing.T
 		audio: func(target *Object) { sounded = append(sounded, target) },
 	})
 
-	if state.head != source || !source.ObjFlags.Has(object.FlagMarked) {
-		t.Fatalf("list head/marker = %p/%v, want source/marked", state.head, source.ObjFlags)
+	if state.head_81B018 != source || !source.ObjFlags.Has(object.FlagMarked) {
+		t.Fatalf("list head/marker = %p/%v, want source/marked", state.head_81B018, source.ObjFlags)
 	}
 	if source.ReferencePos != (types.Ptf(150, 200)) {
 		t.Fatalf("beam end = %v, want {150 200}", source.ReferencePos)
 	}
-	if got := math.Float32frombits(data.Field0); got != 0.25 {
+	if got := math.Float32frombits(data.CurrentAngleBits); got != 0.25 {
 		t.Fatalf("angle = %v, want 0.25", got)
 	}
 	wantRect := types.RectFromPointsf(types.Ptf(100, 200), types.Ptf(150, 200))
@@ -80,21 +80,21 @@ func TestSentryGlobeUpdate510E60TracesDamagesAndLinksNativePointers(t *testing.T
 }
 
 func TestSentryGlobeUpdate510E60DestroyedRemovesAndDisabledResetsAngle(t *testing.T) {
-	data := &SentryUpdateData{Field0: math.Float32bits(1), Field4: math.Float32bits(2.5)}
+	data := &SentryUpdateData{CurrentAngleBits: math.Float32bits(1), RestAngleBits: math.Float32bits(2.5)}
 	source := sentryGlobeTestObject510E60(data)
 	var state sentryGlobeState510E60
 	state.update(source, sentryGlobeUpdateDeps510E60{})
-	if state.head != source || !source.ObjFlags.Has(object.FlagMarked) {
+	if state.head_81B018 != source || !source.ObjFlags.Has(object.FlagMarked) {
 		t.Fatal("initial disabled update did not link the sentry")
 	}
-	if data.Field0 != data.Field4 {
+	if data.CurrentAngleBits != data.RestAngleBits {
 		t.Fatal("disabled update did not reset the angle")
 	}
 
 	source.ObjFlags |= object.FlagDestroyed
 	state.update(source, sentryGlobeUpdateDeps510E60{})
-	if state.head != nil || source.ObjFlags.Has(object.FlagMarked) {
-		t.Fatalf("destroyed sentry remained linked: head=%p flags=%v", state.head, source.ObjFlags)
+	if state.head_81B018 != nil || source.ObjFlags.Has(object.FlagMarked) {
+		t.Fatalf("destroyed sentry remained linked: head=%p flags=%v", state.head_81B018, source.ObjFlags)
 	}
 }
 
@@ -104,7 +104,7 @@ func TestSentryGlobeSendToPlayer511100PacketAndDisabledReset(t *testing.T) {
 	visible.ObjFlags = object.FlagEnabled | object.FlagMarked
 	visible.PosVec = types.Ptf(90.4, 95.6)
 	visible.ReferencePos = types.Ptf(110.6, 105.4)
-	disabledData := &SentryUpdateData{Field0: math.Float32bits(1), Field4: math.Float32bits(3)}
+	disabledData := &SentryUpdateData{CurrentAngleBits: math.Float32bits(1), RestAngleBits: math.Float32bits(3)}
 	disabled := sentryGlobeTestObject510E60(disabledData)
 	disabled.ObjFlags = object.FlagMarked
 	visible.InvNextItem = disabled
@@ -121,7 +121,7 @@ func TestSentryGlobeSendToPlayer511100PacketAndDisabledReset(t *testing.T) {
 	player.ViewportHalfWidth = 20
 	player.ViewportHalfHeight = 20
 	player.ViewCenterPos = types.Ptf(100, 100)
-	s.sentryGlobe510E60.head = visible
+	s.sentryGlobe510E60.head_81B018 = visible
 
 	s.SentryGlobeSendToPlayer511100(int(index))
 	packet := s.NetList.CopyPacketsA(index, netlist.Kind1)
@@ -135,7 +135,7 @@ func TestSentryGlobeSendToPlayer511100PacketAndDisabledReset(t *testing.T) {
 			t.Fatalf("packet coordinate at %d = %d, want %d", offset, got, want)
 		}
 	}
-	if disabledData.Field0 != disabledData.Field4 {
+	if disabledData.CurrentAngleBits != disabledData.RestAngleBits {
 		t.Fatal("network walk did not reset a disabled sentry angle")
 	}
 }

@@ -54,9 +54,9 @@ func TestSentryXferNativeLayout4F5E50(t *testing.T) {
 		got  uintptr
 		want uintptr
 	}{
-		{name: "Field0", got: unsafe.Offsetof(server.SentryUpdateData{}.Field0), want: 0},
-		{name: "Field4", got: unsafe.Offsetof(server.SentryUpdateData{}.Field4), want: 4},
-		{name: "Field8", got: unsafe.Offsetof(server.SentryUpdateData{}.Field8), want: 8},
+		{name: "CurrentAngleBits", got: unsafe.Offsetof(server.SentryUpdateData{}.CurrentAngleBits), want: 0},
+		{name: "RestAngleBits", got: unsafe.Offsetof(server.SentryUpdateData{}.RestAngleBits), want: 4},
+		{name: "AngleStepBits", got: unsafe.Offsetof(server.SentryUpdateData{}.AngleStepBits), want: 8},
 	} {
 		if field.got != field.want {
 			t.Errorf("Sentry update-data %s offset = %d, want %d", field.name, field.got, field.want)
@@ -94,9 +94,9 @@ func TestSentryXferNativeWrite4F5E50PreservesFixedRecordAndExactWire(t *testing.
 		field4       = uint32(0x55667788)
 		field8       = uint32(0x99aabbcc)
 	)
-	data.Field0 = field0
-	data.Field4 = field4
-	data.Field8 = field8
+	data.CurrentAngleBits = field0
+	data.RestAngleBits = field4
+	data.AngleStepBits = field8
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.Extent = extent
 	object.ScriptIDVal = scriptID
@@ -175,7 +175,7 @@ func TestSentryXferNativeWrite4F5E50PreservesFixedRecordAndExactWire(t *testing.
 	if gameFlagCalls != 1 {
 		t.Errorf("game flag calls = %d, want 1", gameFlagCalls)
 	}
-	if data.Field0 != field4 || data.Field4 != field4 || data.Field8 != field8 {
+	if data.CurrentAngleBits != field4 || data.RestAngleBits != field4 || data.AngleStepBits != field8 {
 		t.Fatalf("fixed update record = %+v, want {%#x %#x %#x}", *data, field4, field4, field8)
 	}
 	if object.StateFrame != objectFrame || object.UpdateData != unsafe.Pointer(data) {
@@ -247,12 +247,12 @@ func TestSentryXferNativeRead4F5E50UsesCachedRecordAndRestoresCount(t *testing.T
 	defer freeLiveData()
 	oldID, freeOldID := alloc.CStringHigh("")
 	defer freeOldID()
-	data.Field0 = 0x0badcafe
-	data.Field4 = 0x11111111
-	data.Field8 = 0x22222222
-	liveData.Field0 = 0x33333333
-	liveData.Field4 = 0x44444444
-	liveData.Field8 = 0x55555555
+	data.CurrentAngleBits = 0x0badcafe
+	data.RestAngleBits = 0x11111111
+	data.AngleStepBits = 0x22222222
+	liveData.CurrentAngleBits = 0x33333333
+	liveData.RestAngleBits = 0x44444444
+	liveData.AngleStepBits = 0x55555555
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
@@ -298,14 +298,14 @@ func TestSentryXferNativeRead4F5E50UsesCachedRecordAndRestoresCount(t *testing.T
 	}) {
 		t.Fatalf("inventory calls = %+v", inventoryCalls)
 	}
-	if data.Field0 != serializedField0 || data.Field4 != serializedField4 || data.Field8 != serializedField8 {
+	if data.CurrentAngleBits != serializedField0 || data.RestAngleBits != serializedField4 || data.AngleStepBits != serializedField8 {
 		t.Fatalf("cached update record = %+v, want {%#x %#x %#x}",
 			*data, serializedField0, serializedField4, serializedField8)
 	}
 	if *liveData != (server.SentryUpdateData{
-		Field0: 0x33333333,
-		Field4: 0x44444444,
-		Field8: 0x55555555,
+		CurrentAngleBits: 0x33333333,
+		RestAngleBits:    0x44444444,
+		AngleStepBits:    0x55555555,
 	}) || object.UpdateData != unsafe.Pointer(liveData) {
 		t.Fatalf("live update record/UpdateData = %+v/%p, want unchanged/%p",
 			*liveData, object.UpdateData, liveData)

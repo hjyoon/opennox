@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"math"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -780,6 +781,10 @@ const (
 	// GAME.EXE 004D1BB7 and 004D1BD1 cache the two starting-point type indices.
 	playerStartTypeOffset_74E738   = 1548708
 	gameBallStartTypeOffset_74E73C = 1548712
+
+	// The map's SentryGlobe record uses degrees for the initial angle and turns per second for the speed.
+	sentryRadiansPerDegreeOffset_583B68 = 10008
+	sentryRadiansPerTurnOffset_583B60   = 10000
 )
 
 func (s *Server) tickServer_4D2580() bool {
@@ -1271,12 +1276,12 @@ func (s *Server) loadNextServerMap_4D1860() error {
 			if fields := strings.Fields(val); len(fields) >= 3 {
 				sentryID, _ := strconv.Atoi(fields[0])
 				if sentry := s.Objs.GetObjectByInd(sentryID); sentry != nil {
-					sentryUpdate := unsafe.Slice((*float32)(sentry.UpdateData), 3)
-					initialAngle, _ := strconv.ParseFloat(fields[1], 64)
-					sentryUpdate[0] = float32(initialAngle * memmap.Float64(0x581450, 10008))
-					sentryUpdate[1] = sentryUpdate[0]
-					angularSpeed, _ := strconv.ParseFloat(fields[2], 64)
-					sentryUpdate[2] = float32(angularSpeed * memmap.Float64(0x581450, 10000) / float64(s.TickRate()))
+					sentryUpdate := sentry.UpdateDataSentry()
+					angleDegrees, _ := strconv.ParseFloat(fields[1], 64)
+					sentryUpdate.CurrentAngleBits = math.Float32bits(float32(angleDegrees * memmap.Float64(0x581450, sentryRadiansPerDegreeOffset_583B68)))
+					sentryUpdate.RestAngleBits = sentryUpdate.CurrentAngleBits
+					turnsPerSecond, _ := strconv.ParseFloat(fields[2], 64)
+					sentryUpdate.AngleStepBits = math.Float32bits(float32(turnsPerSecond * memmap.Float64(0x581450, sentryRadiansPerTurnOffset_583B60) / float64(s.TickRate())))
 				}
 			}
 		}

@@ -29,7 +29,7 @@ func TestSentryGlobeCNativePointers(t *testing.T) {
 		*source = server.Object{PosVec: types.Ptf(10, 20), ReferencePos: types.Ptf(30, 40)}
 		df := radialCFrameOriginal(t, 12)
 		data := (*server.SentryUpdateData)(unsafe.Pointer(&df[32]))
-		*data = server.SentryUpdateData{Field4: 0x3f800000}
+		*data = server.SentryUpdateData{RestAngleBits: 0x3f800000}
 		source.UpdateData = unsafe.Pointer(data)
 		if kind == 1 {
 			source.ObjFlags = object.FlagMarked
@@ -58,7 +58,7 @@ func TestSentryGlobeCNativePointers(t *testing.T) {
 			binary.LittleEndian.PutUint32(wantObject[32+unsafe.Offsetof(source.ObjFlags):], uint32(source.ObjFlags|object.FlagMarked))
 		}
 		if kind == 0 || kind == 5 {
-			binary.LittleEndian.PutUint32(wantData[32:], data.Field4)
+			binary.LittleEndian.PutUint32(wantData[32:], data.RestAngleBits)
 		}
 		if kind == 1 {
 			binary.LittleEndian.PutUint32(wantObject[32+unsafe.Offsetof(source.ObjFlags):], uint32(source.ObjFlags&^object.FlagMarked))
@@ -67,7 +67,7 @@ func TestSentryGlobeCNativePointers(t *testing.T) {
 		result := sentryGlobeProbe(kind, source, nil)
 		switch kind {
 		case 0:
-			if !source.ObjFlags.Has(object.FlagMarked) || data.Field0 != data.Field4 {
+			if !source.ObjFlags.Has(object.FlagMarked) || data.CurrentAngleBits != data.RestAngleBits {
 				t.Fatal("native list insertion/disabled angle")
 			}
 		case 1:

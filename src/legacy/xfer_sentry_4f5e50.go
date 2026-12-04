@@ -4,6 +4,10 @@ const (
 	sentryXferCurrentVersion4F5E50 = uint16(61)
 	sentryXferUpdateSize4F5E50     = 12
 	sentryXferGameMask4F5E50       = uint32(0x00200000)
+
+	sentryCurrentAngleOffset = 0x00 // GAME.EXE 004F5EE4.
+	sentryRestAngleOffset    = 0x04 // GAME.EXE 004F5EA0.
+	sentryAngleStepOffset    = 0x08 // GAME.EXE 004F5EAB.
 )
 
 // sentryXferDeps4F5E50 exposes every observable object, update-data, stream,
@@ -11,19 +15,19 @@ const (
 // update-data identities remain generic so the contract cannot inherit PE32
 // pointer truncation.
 type sentryXferDeps4F5E50[O, D any] struct {
-	loadUpdateData func(O) D
-	loadStateFrame func(O) uint32
-	rwVersion      func(uint16) uint16
-	mapReadWrite   func(O, int32) int32
+	loadUpdateData func(object O) D
+	loadStateFrame func(object O) uint32
+	rwVersion      func(version uint16) uint16
+	mapReadWrite   func(object O, version int32) int32
 
-	rwUpdateData   func(D, int)
+	rwUpdateData   func(data D, offset int)
 	readMode       func() int32
-	gameFlags      func(uint32) int32
-	loadUpdateU32  func(D, int) uint32
-	storeUpdateU32 func(D, int, uint32)
+	gameFlags      func(mask uint32) int32
+	loadUpdateU32  func(data D, offset int) uint32
+	storeUpdateU32 func(data D, offset int, value uint32)
 
-	transferInventory func(uint16, O, int32) int32
-	storeStateFrame   func(O, uint32)
+	transferInventory func(version uint16, object O, count int32) int32
+	storeStateFrame   func(object O, frame uint32)
 }
 
 // sentryXfer4F5E50 preserves the entry-time UpdateData and StateFrame caches,
@@ -47,15 +51,15 @@ func sentryXfer4F5E50[O, D any](
 		return 0
 	}
 
-	deps.rwUpdateData(data, 4)
-	deps.rwUpdateData(data, 8)
+	deps.rwUpdateData(data, sentryRestAngleOffset)
+	deps.rwUpdateData(data, sentryAngleStepOffset)
 	mode := deps.readMode()
 	if mode == 1 || deps.gameFlags(sentryXferGameMask4F5E50) == 1 {
-		value := deps.loadUpdateU32(data, 4)
-		deps.storeUpdateU32(data, 0, value)
+		restAngle := deps.loadUpdateU32(data, sentryRestAngleOffset)
+		deps.storeUpdateU32(data, sentryCurrentAngleOffset, restAngle)
 	}
 	if version >= int16(sentryXferCurrentVersion4F5E50) {
-		deps.rwUpdateData(data, 0)
+		deps.rwUpdateData(data, sentryCurrentAngleOffset)
 	}
 
 	inventoryCount := deps.loadStateFrame(object)

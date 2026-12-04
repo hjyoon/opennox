@@ -14,28 +14,28 @@ import (
 // SentryGlobeRayContext511020 is a transient native stack context, not a
 // serialized update record. Both pointers remain native-width.
 type SentryGlobeRayContext511020 struct {
-	Source *Object
-	Ray    *types.Rectf
+	Source *Object      // PE32 +0x00.
+	Ray    *types.Rectf // PE32 +0x04.
 }
 
 var _ = [1]struct{}{}[2*unsafe.Sizeof(uintptr(0))-unsafe.Sizeof(SentryGlobeRayContext511020{})]
 
 type SentryGlobeListRuntime510E60 struct {
 	Head    func() *Object
-	SetHead func(*Object)
+	SetHead func(head *Object)
 }
 
 type SentryGlobeRawRuntime510E60 struct {
 	List        SentryGlobeListRuntime510E60
-	TraceRay    func(*types.Rectf, *types.Pointf, uint32) int32
-	EachInRect  func(*types.Rectf, *SentryGlobeRayContext511020)
-	GameFlags   func(uint32) uint32
-	PointOnLine func(*types.Rectf, *types.Pointf, *types.Pointf) int32
-	FindParent  func(*Object) *Object
-	Damage      func(*Object, *Object, *Object, int, object.DamageType)
-	Audio       func(uint32, *Object)
-	Player      func(int32) *Player
-	Packet      func(int32, int32, []byte) int32
+	TraceRay    func(ray *types.Rectf, hit *types.Pointf, flags uint32) int32
+	EachInRect  func(bounds *types.Rectf, context *SentryGlobeRayContext511020)
+	GameFlags   func(mask uint32) uint32
+	PointOnLine func(ray *types.Rectf, position, projected *types.Pointf) int32
+	FindParent  func(source *Object) *Object
+	Damage      func(target, parent, source *Object, amount int, damageType object.DamageType)
+	Audio       func(soundID uint32, target *Object)
+	Player      func(playerIndex int32) *Player
+	Packet      func(playerIndex, kind int32, packet []byte) int32
 }
 
 func sentryGlobeInsertRaw510E60(source *Object, list SentryGlobeListRuntime510E60) {
@@ -146,13 +146,13 @@ func SentryGlobeUpdateRaw510E60(source *Object, h SentryGlobeRawRuntime510E60) {
 		SentryGlobeUnlinkRaw510FD0(source, h.List)
 	}
 	if !source.ObjFlags.Has(object.FlagEnabled) {
-		data.Field0 = data.Field4
+		data.CurrentAngleBits = data.RestAngleBits
 		return
 	}
 	ray := types.Rectf{Min: source.PosVec}
-	x := objectForceMul53_52DF80(sentryGlobeTrig510E60(math.Float32frombits(data.Field0), true), 600)
+	x := objectForceMul53_52DF80(sentryGlobeTrig510E60(math.Float32frombits(data.CurrentAngleBits), true), 600)
 	ray.Max.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(source.PosVec.X)))
-	y := objectForceMul53_52DF80(sentryGlobeTrig510E60(math.Float32frombits(data.Field0), false), 600)
+	y := objectForceMul53_52DF80(sentryGlobeTrig510E60(math.Float32frombits(data.CurrentAngleBits), false), 600)
 	ray.Max.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(source.PosVec.Y)))
 	var hit types.Pointf
 	if h.TraceRay(&ray, &hit, 5) == 0 {
@@ -161,7 +161,7 @@ func SentryGlobeUpdateRaw510E60(source *Object, h SentryGlobeRawRuntime510E60) {
 	source.ReferencePos = ray.Max
 	// Trace can change the record and object. Retain the entry record pointer
 	// while reloading both of its angle words after that service.
-	data.Field0 = math.Float32bits(experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(math.Float32frombits(data.Field8)), objectForceMemory32_52DF80(math.Float32frombits(data.Field0)))))
+	data.CurrentAngleBits = math.Float32bits(experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(math.Float32frombits(data.AngleStepBits)), objectForceMemory32_52DF80(math.Float32frombits(data.CurrentAngleBits)))))
 	bounds := sentryGlobeBounds510E60(ray)
 	context := SentryGlobeRayContext511020{Source: source, Ray: &ray}
 	h.EachInRect(&bounds, &context)
@@ -233,7 +233,7 @@ func SentryGlobeSendRaw511100(index int32, h SentryGlobeRawRuntime510E60) {
 	for source := head; source != nil; source = source.InvNextItem {
 		if !source.ObjFlags.Has(object.FlagEnabled) {
 			data := source.UpdateDataSentry()
-			data.Field0 = data.Field4
+			data.CurrentAngleBits = data.RestAngleBits
 			continue
 		}
 		beam := sentryGlobeBounds510E60(types.Rectf{Min: source.PosVec, Max: source.ReferencePos})

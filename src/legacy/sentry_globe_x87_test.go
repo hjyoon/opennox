@@ -34,7 +34,7 @@ func TestSentryGlobeNativeX87Endpoint510E60(t *testing.T) {
 	}
 	angles := []uint32{0, 0x80000000, 1, 0x80000001, 0x3e99999a, 0x4b000001, 0x4f000000, 0x5effffff, 0x5f000000, 0x5f000001, 0xdf000000, 0x7f7fffff, 0xff7fffff, 0x7f800000, 0xff800000, 0x7fc12345}
 	for _, bits := range angles {
-		data := &server.SentryUpdateData{Field0: bits}
+		data := &server.SentryUpdateData{CurrentAngleBits: bits}
 		source := &server.Object{ObjFlags: object.FlagEnabled, PosVec: types.Ptf(100.1, 50.7), UpdateData: unsafe.Pointer(data)}
 		var head *server.Object
 		var actual types.Pointf

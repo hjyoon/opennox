@@ -33,12 +33,12 @@ func sentryXferReadWriteUpdateNative4F5E50(
 	offset int,
 ) {
 	switch offset {
-	case 0:
-		data.Field0 = objectReadOldRWU32Native4F4170(cf, data.Field0)
-	case 4:
-		data.Field4 = objectReadOldRWU32Native4F4170(cf, data.Field4)
-	case 8:
-		data.Field8 = objectReadOldRWU32Native4F4170(cf, data.Field8)
+	case sentryCurrentAngleOffset:
+		data.CurrentAngleBits = objectReadOldRWU32Native4F4170(cf, data.CurrentAngleBits)
+	case sentryRestAngleOffset:
+		data.RestAngleBits = objectReadOldRWU32Native4F4170(cf, data.RestAngleBits)
+	case sentryAngleStepOffset:
+		data.AngleStepBits = objectReadOldRWU32Native4F4170(cf, data.AngleStepBits)
 	default:
 		panic(fmt.Sprintf("SentryXfer update offset %d", offset))
 	}
@@ -46,12 +46,12 @@ func sentryXferReadWriteUpdateNative4F5E50(
 
 func sentryXferLoadUpdateNative4F5E50(data *server.SentryUpdateData, offset int) uint32 {
 	switch offset {
-	case 0:
-		return data.Field0
-	case 4:
-		return data.Field4
-	case 8:
-		return data.Field8
+	case sentryCurrentAngleOffset:
+		return data.CurrentAngleBits
+	case sentryRestAngleOffset:
+		return data.RestAngleBits
+	case sentryAngleStepOffset:
+		return data.AngleStepBits
 	default:
 		panic(fmt.Sprintf("SentryXfer update offset %d", offset))
 	}
@@ -59,12 +59,12 @@ func sentryXferLoadUpdateNative4F5E50(data *server.SentryUpdateData, offset int)
 
 func sentryXferStoreUpdateNative4F5E50(data *server.SentryUpdateData, offset int, value uint32) {
 	switch offset {
-	case 0:
-		data.Field0 = value
-	case 4:
-		data.Field4 = value
-	case 8:
-		data.Field8 = value
+	case sentryCurrentAngleOffset:
+		data.CurrentAngleBits = value
+	case sentryRestAngleOffset:
+		data.RestAngleBits = value
+	case sentryAngleStepOffset:
+		data.AngleStepBits = value
 	default:
 		panic(fmt.Sprintf("SentryXfer update offset %d", offset))
 	}

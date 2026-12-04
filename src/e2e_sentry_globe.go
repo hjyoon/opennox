@@ -173,7 +173,7 @@ func (f *e2eSentryFixture) prepare() {
 	}
 	asObjectS(f.globe).Enable(false)
 	data := f.globe.UpdateDataSentry()
-	data.Field0, data.Field4, data.Field8 = math.Float32bits(f.angle), math.Float32bits(f.angle), 0
+	data.CurrentAngleBits, data.RestAngleBits, data.AngleStepBits = math.Float32bits(f.angle), math.Float32bits(f.angle), 0
 	noxServer.CreateObjectAt(f.globe, f.owner, origin)
 	noxServer.ObjectsAddPending()
 	if !e2eObjectInWorld(f.globe) || f.globe.Update == nil || f.globe.Update != f.globe.ObjectTypeC().Update ||
@@ -255,7 +255,7 @@ func (f *e2eSentryFixture) renderedHit() bool {
 		wantMarker, wantType = 2, 16
 	}
 	if marker != wantMarker || markerType != wantType || carry != f.carry || armor != f.armor ||
-		f.globe.UpdateDataSentry().Field0 != math.Float32bits(f.angle) || !f.globe.Flags().Has(object.FlagMarked) {
+		f.globe.UpdateDataSentry().CurrentAngleBits != math.Float32bits(f.angle) || !f.globe.Flags().Has(object.FlagMarked) {
 		e2eError(fmt.Errorf("Sentry marker/armor/carry mismatch: mode=%s marker=%d/%d want=%d/%d carry=%x/%x armor=%x/%x", f.mode, marker, markerType, wantMarker, wantType, carry, f.carry, armor, f.armor))
 		return true
 	}
@@ -300,7 +300,7 @@ func (f *e2eSentryFixture) ended() bool {
 	if !ok || count > f.baselinePixels+4 {
 		return false
 	}
-	if f.target.HealthData.Cur < f.stoppedHP || f.target.DamageFrame != f.hitFrame || f.globe.UpdateDataSentry().Field0 != f.globe.UpdateDataSentry().Field4 || legacy.SentryRayCount4C5020() != 0 {
+	if f.target.HealthData.Cur < f.stoppedHP || f.target.DamageFrame != f.hitFrame || f.globe.UpdateDataSentry().CurrentAngleBits != f.globe.UpdateDataSentry().RestAngleBits || legacy.SentryRayCount4C5020() != 0 {
 		e2eError(fmt.Errorf("Sentry disabled/consumed queue regression: mode=%s HP=%d/%d rays=%d", f.mode, f.target.HealthData.Cur, f.stoppedHP, legacy.SentryRayCount4C5020()))
 		return true
 	}

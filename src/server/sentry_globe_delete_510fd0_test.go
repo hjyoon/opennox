@@ -37,7 +37,7 @@ func TestSentryGlobeFreeObject510FD0UnlinksBeforeRelease(t *testing.T) {
 
 				var linked []*Object
 				for i := 0; i < 3; i++ {
-					data, freeData := alloc.NewHigh(SentryUpdateData{Field4: 0x3f800000})
+					data, freeData := alloc.NewHigh(SentryUpdateData{RestAngleBits: 0x3f800000})
 					t.Cleanup(freeData)
 					obj := s.Objs.alloc.NewObject()
 					*obj = Object{serverHandle: s.handle, NetCode: uint32(i + 1),
@@ -77,7 +77,7 @@ func TestSentryGlobeFreeObject510FD0UnlinksBeforeRelease(t *testing.T) {
 					t.Fatalf("free accounting/code = %d/%d, want %d/%d", got, target.NetCode, alive-1, code)
 				}
 
-				node := s.sentryGlobe510E60.head
+				node := s.sentryGlobe510E60.head_81B018
 				var previous *Object
 				for i, expected := range want {
 					if node != expected || node == target {

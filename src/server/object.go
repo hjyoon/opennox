@@ -302,7 +302,7 @@ func (s *serverObjects) FreeObject(obj *Object) int {
 	// Check the current list, not only FlagMarked: map reset drops its head
 	// without clearing the individual markers, and other classes reuse it.
 	st := &obj.Server().sentryGlobe510E60
-	for linked := st.head; linked != nil; linked = linked.InvNextItem {
+	for linked := st.head_81B018; linked != nil; linked = linked.InvNextItem {
 		if linked == obj {
 			st.remove(obj)
 			break
